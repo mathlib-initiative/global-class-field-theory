@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-205-lattice-herbrand-upstream
 title: "Ch4 First inequality: Dependency change (CFT_clean): Herbrand quotients of lattices in a real representation"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-01-scaffold
@@ -108,3 +108,34 @@ notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Dependency-change task: 1 declaration(s) / 1 sorry kept until the pin bump; proposal
   number reserved: upstream/cft/0004-herbrand-lattice/. No worker session yet.
+
+  Worker session (2026-11-21) — DONE: proposal filed and verified; local declaration kept sorried.
+  - Proposal: upstream/cft/0004-herbrand-lattice/ (series.patch = 1 commit `git format-patch`ed against
+    CFT_clean e73f1a875; README.md = PR title + body + adoption diff). It adds the new CFT_clean module
+    CFT/RepresentationTheory/Homological/GroupCohomology/FiniteCyclic/HerbrandLattice.lean (sibling of
+    HerbrandG.lean, wired into the FiniteCyclic aggregator, recorded under `new_modules` in
+    tasks/sources/reshaped_modules.json) proving `groupCohomology.herbrandG_eq_of_isZLattice` with
+    EXACTLY this repo's statement: the `pp.all` types elaborated in the two build environments are
+    byte-identical (and Expr-equal to a verbatim copy inside CFT_clean). Axioms: propext,
+    Classical.choice, Quot.sound. No set_option / erw / change / sorry; 0 new CFT warnings.
+  - Route (matches the blueprint's "det is a nonzero polynomial", on integral matrices): Z-bases of A, B
+    that are R-bases of V (ZLattice.rank, Basis.ofZLatticeBasis) turn the actions into integral matrices
+    R_A, R_B conjugate over R by the change-of-basis matrix P; det(sum_g R_B(g) X R_A(g^-1)) is an
+    integral polynomial with value #G^d det P != 0 at X = P, so nonzero at an integral Z
+    (MvPolynomial.funext); Y = sum_g R_B(g) Z R_A(g^-1) is an injective G-map A -> B whose cokernel is
+    killed by det Y (adjugate) hence finite; herbrandG_mul + herbrandG_eq_one_of_finite, definedness by
+    TateCohomology.finite_tateCohomology. The blueprint proof of def:lattice-herbrand now records this.
+  - Verification: `bash scripts/upstream_check.sh cft upstream/cft/0004-herbrand-lattice` -> `UPSTREAM
+    CHECK cft upstream/cft/0004-herbrand-lattice: PASS` (lake build green; CFT warnings 7, all the
+    documented residuals; banned tokens 0; dashboard strict 792 -> 792); final block pasted in the
+    README. Gate-tool finding for the reviewer: the summary line `STATEMENT-HEADERS CHANGED` always
+    prints 0 because scripts/upstream_gate_lib.sh computes UGL_HEADERS_CHANGED inside `$(...)`; the
+    detector's own log lists 8 added headers here (the theorem + 7 private helpers), none changed.
+  - Kept (rule 8 (d)): `groupCohomology.herbrandG_eq_of_isZLattice` in
+    GlobalClassFieldTheory/FirstInequality/HerbrandLattice.lean stays `sorry` with its
+    `-- blueprint: def:lattice-herbrand` anchor; its docstring now points to the proposal. Census
+    delta 0 (369 -> 369, baseline unchanged); strict debt delta 0; dashboard lists 1 open proposal.
+  - Downstream: gcft-208 (thm:herbrand-s-units) uses the statement as it stands and inherits the
+    pending-upstream sorry until the pin bump. At the bump, apply the README's adoption diff: delete
+    the local theorem, import the CFT module, \leanok def:lattice-herbrand (statement + proof),
+    census -1, remove the proposal dir, regenerate the dashboard.

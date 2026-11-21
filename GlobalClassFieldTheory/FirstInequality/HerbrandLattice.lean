@@ -63,7 +63,12 @@ theorem herbrandG_coind {G : Type} [CommGroup G] [Finite G] [IsCyclic G] (H : Su
 /-- **Herbrand quotients of lattices**: for `G` finite cyclic acting `ℝ`-linearly on a
 finite-dimensional real vector space `V`, and two `G`-modules `A`, `B` embedded `G`-equivariantly
 in `V` as full `ℤ`-lattices, both Herbrand quotients are defined and `h(G, A) = h(G, B)`. (Proof of
-NSW (8.1.1), not in NSW. Dependency-change candidate for CFT_clean; hard node 3.) -/
+NSW (8.1.1), not in NSW. Dependency-change candidate for CFT_clean; hard node 3.)
+
+Proved upstream, with this exact statement, by the CFT_clean proposal
+`upstream/cft/0004-herbrand-lattice/` (module
+`CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.HerbrandLattice`); this
+declaration stays `sorry` until the pin bump, which deletes it in favour of the upstream one. -/
 -- blueprint: def:lattice-herbrand
 theorem herbrandG_eq_of_isZLattice {G : Type} [CommGroup G] [Finite G] [IsCyclic G] {V : Type}
     [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V] (ρ : Representation ℝ G V)
