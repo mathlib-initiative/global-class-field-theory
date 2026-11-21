@@ -131,7 +131,8 @@ open scoped WithZero in
 /-- For `L / K` finite, `L_w` is finite-dimensional over `K_v`, and in fact `L_w = K_v · L`: the
 `K_v`-span of a `K`-basis of `L` is a finite-dimensional, hence closed, subspace of `L_w` (`K_v` is
 a complete nontrivially normed field for any rank-one normalisation of its valuation), and it
-contains the dense image of `L`. (NSW VIII §1: the completion `K_𝔓` is `i_𝔭(K) k_𝔭`.) -/
+contains the dense image of `L`. (NSW VIII §1: the completion `K_𝔓` is `i_𝔭(K) k_𝔭`. Deviation:
+stated for any Dedekind `A ⊆ B`, without NSW's global-field hypothesis.) -/
 -- blueprint: def:local-extension
 theorem adicCompletion.finiteDimensional_of_liesOver [FiniteDimensional K L] :
     letI := adicCompletion.algebraOfLiesOver K L v w
@@ -193,7 +194,8 @@ theorem adicCompletion.valued_liesOver (x : v.adicCompletion K) :
 
 /-- `K_v → L_w` is a valuative extension: by `adicCompletion.valued_liesOver`, comparing valuations
 of elements of `K_v` in `L_w` compares their `e(w|v)`-th powers, and `e(w|v) > 0`. (NSW VIII §1:
-`K_𝔓 | k_𝔭` is an extension of local fields.) -/
+for global fields `K_𝔓 | k_𝔭` is an extension of local fields. Deviation: stated for any Dedekind
+`A ⊆ B`.) -/
 -- blueprint: def:local-extension
 theorem adicCompletion.valuativeExtension_of_liesOver :
     letI := adicCompletion.algebraOfLiesOver K L v w
