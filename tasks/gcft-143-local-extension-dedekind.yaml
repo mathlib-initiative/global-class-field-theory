@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-143-local-extension-dedekind
 title: "Ch1 Galois structure: Extensions of adic completions of Dedekind domains (general form)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-01-scaffold
@@ -80,3 +80,57 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  DONE (gcft-143, 2026-11-21). Both listed sorries proved, statements unchanged (blueprint-pinned), in
+  `GlobalClassFieldTheory/Galois/PlacesOver.lean`; census 369 -> 367 (-2, = target), baseline reset to 367;
+  no new strict or soft debt (no `change`/`convert`/`erw`/`set_option`/seam), 0 own-module warnings.
+  `#print axioms` on all eight declarations below: [propext, Classical.choice, Quot.sound] (no sorryAx: the
+  general Dedekind statements need no `Ring.HasFiniteQuotients`, so neither the sorried gateway instance
+  nor Mathlib's finite-quotient normed structure can enter).
+
+  WHAT LANDED (all anchored to `def:local-extension`, `-- blueprint:` comment, in node order, helpers
+  immediately above their users):
+  - `adicCompletion.algebraMap_coe_of_liesOver` (`K_v -> L_w` sends `(k : K_v)` to `(algebraMap K L k : L_w)`;
+    term proof via `adicCompletion.ext` + `Completion.mapRingHom_coe`, Mathlib's `AbsoluteValue.Completion.map_coe`
+    pattern), `adicCompletion.continuous_algebraMap_of_liesOver`, `adicCompletion.isScalarTower_of_liesOver`
+    (`K ⊆ K_v ⊆ L_w`), `adicCompletion.continuousSMul_of_liesOver` -- NEW proved helpers, stated with the same
+    `letI := algebraOfLiesOver K L v w` shape as the scaffold theorems (theorems, not instances, to keep
+    instance search in this shared file unchanged; use them with `have := ...`).
+  - `adicCompletion.finiteDimensional_of_liesOver` (target 1): NSW's `K_P = i_p(K) k_p`. Inside the proof only,
+    `K_v` is made a complete nontrivially normed field with its own topology (`Valued.toNontriviallyNormedField`
+    for the rank-one structure `IsRankOneDiscrete.rankOne` with base 2); the `K_v`-span `W` of the image of
+    `Module.finBasis K L` is finite-dimensional, hence closed (`Submodule.isClosed_of_finiteDimensional`), contains
+    `algebraMap L L_w` (basis expansion + `Submodule.smul_of_tower_mem`), so `W = ⊤` by `denseRange_algebraMap`.
+    The `IsRankOneDiscrete (Valued.v : Valuation K_v ℤᵐ⁰)` instance is Mathlib's, proved in
+    `NumberTheory/NumberField/Completion/FinitePlace.lean`, which PlacesOver does not import (importing it would
+    put `NumberField.FinitePlace` next to `open NumberField` in a dozen downstream modules and the finite-quotient
+    normed instance on every completion); its three-line proof is restated as a local `have` with a comment, and
+    the relocation is recorded under upstream suggestion S10.
+  - `adicCompletion.valued_liesOver` (NEW proved helper): `Valued.v x ^ e(w|v) = Valued.v (algebraMap K_v L_w x)`,
+    the completed form of Mathlib's `valuation_liesOver` (same orientation): both sides locally constant at
+    `x ≠ 0` (`Valued.locally_const` + continuity of `K_v -> L_w`), agree on `K` (dense).
+  - `adicCompletion.valuativeExtension_of_liesOver` (target 2): `Valuation.Compatible.vle_iff_le` on both sides,
+    `valued_liesOver`, `pow_le_pow_iff_left₀` with `e(w|v) > 0` (`Ideal.ramificationIdx_pos_of_isDedekindDomain'`).
+  Module docstring (Main statements, Implementation notes) updated.
+
+  BLUEPRINT: `def:local-extension` lists the four helpers + `valued_liesOver` in `\lean{}` (all proved), its
+  statement mentions the tower/continuity and `w = v^e` on `K_v`, and it gains a `proof` environment with the
+  route above (Dedekind form; one sentence on the place-level specialisation). NO `\leanok`: the node is
+  pre-split with gcft-144-local-extension-places, whose five declarations are still sorried -- gcft-144, as the
+  last owner, adds `\leanok` to the statement AND the new proof environment. `python3 scripts/blueprint_dag_check.py`:
+  OK.
+
+  FOR gcft-144: `FinitePlace.instAlgebraCompletion` is literally the construction of `algebraOfLiesOver` for
+  `A = v.val`, `B = w.val` (same `equiv`/`mapRingHom`/`algebraMap (WithVal _) (WithVal _)`); once its continuity
+  `sorry` is filled by `(uniformContinuous_algebraMap_liesOver K L v.toHeightOneSpectrum w.toHeightOneSpectrum).continuous`
+  (needs the DVR instances `Algebra v.val w.val`, `w.asIdeal.LiesOver v.asIdeal`, scalar towers, torsion-freeness),
+  the two instances are these theorems up to proof irrelevance.
+
+  UPSTREAM: `dashboard/upstream-suggestions.md` S10 updated -- drafted part, the eight names, and a correction to
+  "Not already in Mathlib" (Mathlib's `FinitePlace.lean` has an NF-only `Module.Finite Kv Lw` over an assumed
+  algebra); the instance relocation (`IsRankOneDiscrete` to `AdicValuation/Completion.lean`) is part of the
+  suggested PR. No dependency-change proposal needed (Mathlib-only).
+
+  VALIDATION: `lake build` -> Build completed successfully (293 sorry notices, 0 other own-module warnings);
+  `python3 dashboard/generate.py` -> sorries 367; `python3 scripts/sorry_census.py --set-baseline` -> 367;
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS.
