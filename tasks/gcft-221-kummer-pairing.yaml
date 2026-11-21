@@ -74,3 +74,63 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  Worker session 2026-11-22 (from main@7ecaccb). Status LEFT OPEN for review: one of the two listed
+  sorries is a WRONG statement (protocol: stop, record the counterexample, leave the task open). The
+  other half of the deliverable landed. Census 369 -> 368 (baseline set to 368); strict debt 0 -> 0;
+  no marker added, none touched; 0 own-module warnings.
+
+  DONE: `Field.kummerPairing` (sorry-valued data, pin taxonomy (ii)) is now explicit data (taxonomy
+  (i)), axiom-clean [propext, Classical.choice, Quot.sound]. If every `a ∈ Δ` has an `n`-th root in
+  `K(Δ^{1/n})` (equivalently in `Ω`) and `n ≠ 0`, then `σ ↦ (a ↦ σ(α_a)/α_a)` for a chosen root `α_a`.
+  The value is taken in `μ_n(K)` via `rootsOfUnityEquivOfPrimitiveRoots`, the same device as Mathlib's
+  cyclic `AdjoinRootXPowSubCEquivToRootsOfUnity`. Otherwise the pairing is the trivial pairing (a junk
+  value; the root-existence case split is `open scoped Classical in`, not a debt marker). Without
+  roots there is in general no bimultiplicative pairing extending the formula; see OPEN below.
+  New sorry-free declarations, each `-- blueprint: def:kummer-pairing` and added to the node's
+  `\lean{}` list:
+    - `Field.mem_kummerExtension_of_pow_eq`;
+    - `Field.apply_div_self_pow_eq_one`, `Field.apply_div_self_eq_of_pow_eq` (`σ(α)/α` only
+      depends on `αⁿ`), which are local-cft M10 PR 2's names and shapes, in `Field`;
+    - `Field.kummerRootOfUnity` (`σ(α)/α ∈ μ_n(K)`) and `Field.algebraMap_kummerRootOfUnity`;
+    - `Field.kummerRootOfUnity_mul_left` (in `σ`) and `Field.kummerRootOfUnity_mul_right` (in the root);
+    - `Field.kummerPairing_spec_of_forall_exists_pow_eq`, the defining property whenever every element
+      of `Δ` has an `n`-th root in `Ω` (`[NeZero n]`).
+  The node text now describes the Lean construction. There is no `\leanok`, because
+  `kummerPairing_spec` is still sorried. S9 in `dashboard/upstream-suggestions.md` records the
+  landed API.
+
+  OPEN: `Field.kummerPairing_spec` is FALSE as stated, whatever `kummerPairing` is. The scaffold
+  dropped the blueprint's standing hypothesis "Ω a separable closure"; the statement has no
+  `[IsSepClosed Ω]`.
+  Counterexample. Take `K = ℚ(i)`, `n = 4`, `Δ = ⟨3⟩·Kˣ⁴` and `Ω = K(√3)`. Then `√3⁴ = 9 ∈ Δ`, so
+  `K(Δ^{1/4}) = Ω` and `Gal = {1, τ}` with `τ(√3) = -√3` and `τ² = 1`. At `(τ, 3², √3)` the spec
+  forces `⟨τ, 3²⟩ = -1`. But both hom structures give
+  `⟨τ, 3²⟩ = ⟨τ, 3⟩² = ⟨τ², 3⟩ = ⟨1, 3⟩ = 1`.
+  Only the hom structures are used, so the statement fails for every definition of `kummerPairing`;
+  `3` has no 4th root in `Ω`. For prime `n` the hom extension exists, by a non-canonical choice of a
+  complement over `F_p`. For `n = 4` it does not exist at all.
+  Machine-checked in a scratch file, not committed (the reviewer re-runs it):
+  `/tmp/gcft221/Counterexample.lean`, run with `/tmp/gcft221/lean.sh /tmp/gcft221/Counterexample.lean`
+  (`lake env lean` with the lakefile's options). It uses the same obstruction over
+  `K = ZMod 5` (`2` a primitive 4th root of unity), `n = 4`, `Δ = ⊤` and
+  `Ω = AdjoinRoot (X² − 2) = K(√2)`, where `√2 ↦ -√2` has order 2 and `(√2)⁴ = 2·2`.
+  `spec_obstruction` (any pairing `P` obeying the spec fixes `n`-th roots of squares under
+  involutions) and `not_kummerPairing_spec` (the scaffold statement, specialised to `K = 𝔽₅`,
+  `Ω = 𝔽₅(√2)`, is false) are axiom-clean. `kummerPairing_spec_inconsistent : False`, proved from
+  the sorried lemma, shows `[propext, sorryAx, Classical.choice, Quot.sound]`.
+  Proposed fix (statement edit, reviewer to approve; NOT applied, per protocol): insert
+  `[IsSepClosed Ω]` before `(Δ : Subgroup Kˣ)`, as in every other theorem of the file, and prove it by
+      haveI : NeZero n := ⟨by rintro rfl; exact hn Nat.cast_zero⟩
+      haveI : NeZero (n : Ω) := ⟨by rwa [← map_natCast (algebraMap K Ω), map_ne_zero]⟩
+      kummerPairing_spec_of_forall_exists_pow_eq K Ω Δ n
+        (fun _ ↦ IsSepClosed.exists_pow_nat_eq _ n) σ a α hα
+  This was verified against the built module (axiom-clean) in `/tmp/gcft221/CorrectedSpec.lean`.
+  Then drop the docstring warning on `kummerPairing_spec`, add `\leanok` to `def:kummer-pairing`,
+  and set this task complete (census 368 -> 367).
+  Until then, downstream tasks 222-225 must use `kummerPairing_spec_of_forall_exists_pow_eq` with
+  `IsSepClosed.exists_pow_nat_eq`, never the sorried `kummerPairing_spec`, to stay axiom-clean. The
+  other statements of the file assume `[IsSepClosed Ω]` and `hn`, under which the explicit pairing
+  is the blueprint's. They stay true with this definition. For example, `kummerGalEquiv`'s
+  `QuotientGroup.lift` obligation (the pairing kills `Kˣⁿ ∩ Δ`) follows from
+  `apply_div_self_eq_of_pow_eq` with `α = b`.
