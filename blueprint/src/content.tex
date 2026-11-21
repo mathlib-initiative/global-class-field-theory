@@ -441,13 +441,19 @@ classes of the finitely many embeddings (Mathlib's \texttt{Fintype (InfinitePlac
 \lean{FunctionField.ringOfIntegersAtInfinity, FunctionField.ringOfIntegersAtInfinity.instIsDedekindDomain,
   FunctionField.InfinitePlace, FunctionField.ringOfIntegersAtInfinity.instIsFractionRing}
 \uses{def:function-field}
+\leanok
 For \texttt{FunctionField Fq K}, \texttt{FunctionField.ringOfIntegersAtInfinity Fq K} is the integral
 closure in $K$ of the valuation ring $\OO_\infty=\{f\in\F_q(t):\deg f\le0\}$ of
 \texttt{RatFunc.inftyValuation} (a Dedekind domain with fraction field $K$, semilocal, when $K/\F_q(t)$ is
 separable), and \texttt{FunctionField.InfinitePlace Fq K :=
 HeightOneSpectrum (ringOfIntegersAtInfinity Fq K)} (an \texttt{abbrev}). (NSW VIII~\S1, implicit.
 Correction to the brief: the integral closure of $\F_q[t^{-1}]$ would also contain the finite places
-with $v(t)=0$; see Remark~\ref{rem:lean-conventions}~B.)
+with $v(t)=0$; see Remark~\ref{rem:lean-conventions}~B.) The two instances: $\OO_\infty$ is a
+discrete valuation ring, since the value group of \texttt{inftyValuation} is cyclic and nontrivial
+(Mathlib's \texttt{Valuation.valuationSubring\_isDiscreteValuationRing}), hence Dedekind with fraction
+field $\F_q(t)$; its integral closure in the finite separable extension $K$ is Dedekind
+(\texttt{integralClosure.isDedekindDomain}), and in any finite extension it has fraction field $K$
+(\texttt{integralClosure.isFractionRing\_of\_finite\_extension}).
 \end{definition}
 
 \begin{theorem}[Ostrowski for $\F_q(t)$]

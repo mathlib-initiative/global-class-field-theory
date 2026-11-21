@@ -133,3 +133,18 @@ notes: |
   FAIL is pre-existing and unrelated (upstream `\leanok` names not imported by the root module, 4
   aux-cache artifacts). The blueprint PDF (`pdflatex print.tex`, two passes) builds with no undefined
   reference.
+
+  Merge revision 2026-11-22 (orchestrator feedback: merge into `main` failed). Merged `main @8028bcf`
+  (gcft-108-ff-infinite-places) into this branch. `Place.lean`, `content.tex`, `SUMMARY.md`,
+  `.sorry-baseline` and the gcft-108 task file auto-merged (disjoint hunks). The two conflicts,
+  `TechDebt.md` and `dashboard/upstream-suggestions.md`, were resolved by keeping this branch's copies,
+  as the reviewer's gcft-106 merge note says: both were written on top of `main`'s copies (gcft-108
+  entry, M4, S14 note included) and differ from them only by this review's additions and the re-synced
+  mirror block, so nothing from `main` is lost. Both branches had made the same edit, census 369 -> 367,
+  so the auto-merged baseline and dashboard were stale. They were regenerated in the merge commit:
+  `python3 dashboard/generate.py` (365 sorries, `Foundations.Place` 4, strict 0) and `python3
+  scripts/sorry_census.py --set-baseline` (367 -> 365). Validation on the merged tree: `lake build`
+  green (0 errors, 0 own-module warnings, 291 anchored sorry notices); `bash
+  scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 365 <= 365, dashboard fresh, axiom sweep
+  1041 decls / 517 sorryAx users, anchoring/naming/debt/pins OK); `python3
+  scripts/blueprint_dag_check.py` -> OK (38 \leanok nodes = 36 + this task's 2).
