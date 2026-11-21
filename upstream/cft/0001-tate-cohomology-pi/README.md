@@ -89,8 +89,10 @@ bump.
   definitions that Mathlib does not make `implicit_reducible`:
   `isClosedUnderLimitsOfShape_preservesLimitsOfShape` (`IsLimit.conePointUniqueUpToIso`,
   `limit.lift`, `ObjectProperty.limitsOfShape`, `Cone.forget` — the proof is the line-by-line dual
-  of Mathlib's own closure instance in `ObjectProperty/FunctorCategory/ExactColimits.lean`, which
-  unfolds the same constants), `preservesLimitsOfShape_cochainsFunctor_eval`
+  of Mathlib's own closure instances in `ObjectProperty/FunctorCategory/ExactColimits.lean`, and the
+  same tool run on that Mathlib module reports 3 of its 4 instances failing on the same constants:
+  `IsLimit.conePointUniqueUpToIso`, `limit.lift`, `Cone.forget`, resp. the dual
+  `ObjectProperty.colimitsOfShape`), `preservesLimitsOfShape_cochainsFunctor_eval`
   (`groupCohomology.cochainsFunctor`, `cochainsMap`, `LinearMap.compLeft`, `LinearMap.funLeft`),
   `preservesLimitsOfShape_chainsFunctor_eval` (`groupHomology.chainsFunctor`,
   `Finsupp.mapRange.linearMap`) and the private `bijective_mapRange_pi_π_apply` (`Pi.map`,
@@ -134,8 +136,10 @@ it applies `series.patch` with `git am` to a scratch clone of CFT_clean at the p
 the prebuilt shared closure, and runs CFT_clean's own gate: `lake build`, own-module warnings vs the
 7 documented residuals, banned tokens on added lines, dashboard strict total patched ≤ unpatched,
 statement-header detector). Run 2026-11-21 on this exact `series.patch`; `lake build` of the whole
-patched CFT_clean (10688 jobs) green, the 7 warnings are the 7 documented residuals (none in the
-new files). Final block:
+patched CFT_clean green (10688 jobs: the staged prebuilt build is the global repository's partial
+build of CFT_clean, so the gate also compiles the CFT_clean modules the global repository does not
+import — the patch itself only adds the two new modules); the 7 warnings are the 7 documented
+residuals (none in the new files). Final block:
 
 ```
 UPSTREAM CHECK cft upstream/cft/0001-tate-cohomology-pi: PASS
@@ -159,6 +163,17 @@ subshell). The detector's own output in the same run (`<logs>/statement-headers.
 no existing declaration header is modified. So this PR is *not* eligible for header-free
 auto-merge; it adds declarations and needs a human review.
 
+**Adoption dry run (global side).** In a throwaway copy of global-class-field-theory at the commit
+that files this proposal, with `.lake/packages/cft` pointing at a CFT_clean checkout carrying exactly
+these two commits (manifest rev edited in the copy only; local-cft a private copy; the other
+packages symlinks to the pinned shared closure, verified untouched afterwards), the Lean part of the
+adoption diff below (step 1) was applied and `lake build` run: **Build
+completed successfully**, 0 own-module warnings (294 `declaration uses sorry` notices, one fewer than
+before: the deleted placeholder), no CFT_clean module rebuilt, and in that build
+`TateCohomology.tateCohomologyPiIso` is declared in
+`CFT.RepresentationTheory.Homological.TateCohomology.Products` with `#print axioms` =
+`[propext, Classical.choice, Quot.sound]`.
+
 ## Adoption diff for the operator's pin bump (global-class-field-theory)
 
 Same-named declarations in both repositories would clash, but only once the global repository
@@ -172,12 +187,16 @@ or right after it):
      `def TateCohomology.tateCohomologyPiIso … := sorry`), keeping
      `TateCohomology.isColimitTateCohomologyOfIsFiltered` (`thm:tate-cohomology-colimit`, proposal
      `0002`);
-   - module docstring: `tateCohomologyPiIso` moves from "Main definitions" to a sentence "Products:
-     CFT_clean's `TateCohomology.tateCohomologyPiIso` (`Products.lean`)".
+   - module docstring: drop `tateCohomologyPiIso` from "Main definitions", and replace the
+     "proved upstream … by the proposal `upstream/cft/0001-tate-cohomology-pi` …; the declaration
+     here stays a sorried placeholder until the operator's pin bump" sentences of "Implementation
+     notes" by "Products: CFT_clean's `TateCohomology.tateCohomologyPiIso` (`Products.lean`)".
 2. `blueprint/src/content.tex`, node `thm:tate-cohomology-pi`: keep
    `\lean{TateCohomology.tateCohomologyPiIso}` (same name, now CFT_clean's), add `\leanok` to the
-   statement and to its `proof`, and replace "Dependency-change candidate for CFT\_clean; built here
-   first." by "CFT\_clean, \texttt{CFT/RepresentationTheory/Homological/TateCohomology/Products.lean}."
+   statement and to its `proof`, and replace the statement's sentence "Dependency change for
+   CFT\_clean: proposal \texttt{upstream/cft/0001-tate-cohomology-pi}, … re-pointed to the
+   CFT\_clean declaration at the pin bump." by "CFT\_clean,
+   \texttt{CFT/RepresentationTheory/Homological/TateCohomology/Products.lean}."
 3. `scripts/blueprint_dag_check.py`: add
    `"CFT.RepresentationTheory.Homological.TateCohomology.Products"` to the `imports` probe list of
    `lean_check` (so the now-`\leanok` name resolves).

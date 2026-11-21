@@ -146,6 +146,11 @@ notes: |
   14 checked, 0 `ours` seams, 4 hidden upstream-only (Mathlib's plain defs cochainsFunctor /
   chainsFunctor / Finsupp internals, and the closure instance mirroring Mathlib's own dual proof) —
   listed in the README.
+  ADOPTION DRY RUN (README "Verification"): throwaway copy of this repo + a CFT_clean checkout with the two
+  commits (manifest edited in the copy only, shared closure untouched — verified): import Products + delete
+  the local decl → `lake build` green, 0 own-module warnings, 294 sorry notices (one fewer), and
+  `TateCohomology.tateCohomologyPiIso` resolves to CFT.RepresentationTheory.Homological.TateCohomology.Products,
+  axioms [propext, Classical.choice, Quot.sound]. So the pin bump + adoption is a mechanical, tested diff.
   TOOLING BUG (not fixed here: shared host-side script, outside this task): scripts/upstream_gate_lib.sh
   `ugl_run_gate` captures `ugl_statement_headers` in `$(...)`, so the summary line always prints
   `STATEMENT-HEADERS CHANGED: 0`; the detector itself printed 14 for this patch (all `+` lines of new
