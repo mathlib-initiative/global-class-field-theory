@@ -31,8 +31,9 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions) | `thm:decomposition-equiv-local-galois` | proposed |
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group`, `thm:ray-class-group-finite` | proposed |
-| S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed |
-| S15 | Tate cohomology of a finite group preserves filtered colimits | `RepresentationTheory/Homological/TateCohomology` | `thm:tate-cohomology-colimit` (via CFT_clean proposal `upstream/cft/0002`) | proposed |
+| S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed (definition half proved at gcft-108 → `TechDebt.md` M4, PR-ready; partition half open) |
+| S15 | `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion) | `FieldTheory/KummerExtension` (+ glue in `RingTheory/Valuation/ValuationSubring`) | `thm:kummer-unramified-criterion` (via local-cft proposal `upstream/local-cft/0002`; `TechDebt.md` M5) | proposed |
+| S16 | Tate cohomology of a finite group preserves filtered colimits | `RepresentationTheory/Homological/TateCohomology` | `thm:tate-cohomology-colimit` (via CFT_clean proposal `upstream/cft/0002`) | proposed |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -204,10 +205,36 @@ pinned Mathlib `6c9a0a07`.
   classification (`NumberTheory/RatFunc/Ostrowski.lean`) exist; nothing for finite extensions of `𝔽_q(t)` at `∞`
   (grep `ringOfIntegersAtInfinity`, `inftyValuation` in `FunctionField.lean`: none).
 - **Retires here.** `def:ff-infinite-places`, `thm:ff-places-partition`.
-- **Status.** proposed
+- **Status.** proposed. *Progress (2026-11-21, review of `gcft-108-ff-infinite-places`):* the definition half is now
+  sorry-free and axiom-clean in this repo — `ringOfIntegersAtInfinity`, `instIsDedekindDomain :=
+  integralClosure.isDedekindDomain (inftyValuation Fq).valuationSubring (RatFunc Fq) K`, `instIsFractionRing :=
+  integralClosure.isFractionRing_of_finite_extension (RatFunc Fq) K`, `InfinitePlace` — four declarations in exactly
+  the pattern of Mathlib's `FunctionField.ringOfIntegers` (same file, same three instances over `F[X]`), with every
+  fact about `𝒪_∞` itself instance-found at `6c9a0a07`. Graduated to `TechDebt.md` Part IV **M4** (target, statement,
+  probe evidence there); `thm:ff-places-partition` (`FunctionField.finitePlaceEquiv`, still sorried, task gcft-109)
+  remains the open half of this entry.
 
-### S15 — Tate cohomology of a finite group preserves filtered colimits
-*(added 2026-11-21 at the review of `gcft-175`; the immediate route is the CFT_clean dependency-change proposal
+
+### S15 — `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion)
+- **Target.** `Mathlib/FieldTheory/KummerExtension.lean` (next to `…_of_root_adjoin_eq_top`); secondary glue
+  `v.valuationSubring.unitGroup = (Units.map v.integer.subtype).range` in `Mathlib/RingTheory/Valuation/ValuationSubring.lean`.
+- **Statement.** `IntermediateField.adjoin_simple_eq_bot_iff_mem_range_powMonoidHom {K L : Type*} [Field K] [Field L]
+  [Algebra K L] (n : ℕ) [NeZero n] [HasEnoughRootsOfUnity K n] {a : Kˣ} {α : L} (ha : α ^ n = algebraMap K L a) :
+  K⟮α⟯ = ⊥ ↔ a ∈ (powMonoidHom n : Kˣ →* Kˣ).range` — proved, axiom-clean, in the local-cft proposal
+  `upstream/local-cft/0002-kummer-unramified-criterion/` (`LocalClassFieldTheory/Unramified/Kummer.lean`); the glue
+  `Valuation.valuationSubring_unitGroup_eq_range` is proved in that proposal's adoption diff.
+- **Not already in Mathlib.** `6c9a0a07`: no `adjoin`/`⊥`/`powMonoidHom` statement about `K⟮α⟯` in `KummerExtension.lean`
+  (only `adjoin_root_eq_top_of_isSplittingField`, `exists_root_adjoin_eq_top_of_isCyclic`, the `…_of_root_adjoin_eq_top`
+  family); no `unitGroup`↔`integerˣ` equality in `RingTheory/Valuation/` (only `unitGroupMulEquiv`, `mem_unitGroup_iff`).
+- **Retires here.** `LocalField.finrank_kummer_eq_one_iff` (`thm:kummer-unramified-criterion`, proved from it at the
+  pin bump) and the adoption helper `Valuation.valuationSubring_unitGroup_eq_range`; graduated to `TechDebt.md` Part IV
+  **M5** (target, statement, probe evidence there). Index row: added at the next sync of this file (kept out of the
+  S14 row's neighbourhood so the merge with `main`'s gcft-108 edit of that row stays clean).
+- **Status.** proposed (2026-11-21, review of `gcft-226-kummer-unramified-criterion-upstream`)
+
+### S16 — Tate cohomology of a finite group preserves filtered colimits
+*(added 2026-11-21 at the review of `gcft-175` as S15; renumbered S16 at the merge with `main`, whose S15 —
+gcft-226 — landed first; the immediate route is the CFT_clean dependency-change proposal
 `upstream/cft/0002-tate-cohomology-colimit/`, whose final home is Mathlib)*
 - **Target.** `Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean` (or a new `…/TateCohomology/Colimits.lean`),
   after the two inputs it needs: `groupCohomology.cochainsFunctor k G` preserves filtered colimits for finite `G`
@@ -228,4 +255,3 @@ pinned Mathlib `6c9a0a07`.
 - **Retires here.** `thm:tate-cohomology-colimit` (`TateCohomology.isColimitTateCohomologyOfIsFiltered`: local sorry until
   the `0002` pin bump; a Mathlib landing would then retire the CFT_clean module instead).
 - **Status.** proposed (CFT_clean proposal `0002` filed and reviewer-verified 2026-11-21; Mathlib PR not opened).
-

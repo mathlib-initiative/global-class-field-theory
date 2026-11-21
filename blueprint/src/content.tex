@@ -312,6 +312,7 @@ $\F_q[t]$, which has finite quotients.
 \begin{definition}[Global fields]
 \label{def:global-field}
 \lean{IsGlobalField, IsGlobalField.ofNumberField, IsGlobalField.of_functionField}
+\leanok
 \uses{def:number-field, def:function-field}
 \texttt{class IsGlobalField (K : Type*) [Field K] : Prop}: $K$ is a number field, or there are a
 prime $p$ and an embedding $\F_p(t)\to K$ (\texttt{Algebra (RatFunc (ZMod p)) K}) making $K$ a
@@ -320,6 +321,14 @@ in one variable over a finite field''. \texttt{IsGlobalField.ofNumberField} is a
 \texttt{IsGlobalField.of\_functionField} (any finite $\F_q$ and \texttt{FunctionField Fq K}) is a
 theorem (Remark~\ref{rem:lean-conventions}, item 2).
 \end{definition}
+\begin{proof}
+\leanok
+Number fields: the first alternative. Function fields (\texttt{IsGlobalField.of\_functionField}):
+the characteristic $p$ of the finite field $\F_q$ is prime and $\F_q/\F_p$ is finite, so
+$\F_q(t)/\F_p(t)$ is finite with $[\F_q(t):\F_p(t)]=[\F_q:\F_p]$ (Mathlib's
+\texttt{RatFunc.rank\_ratFunc\_ratFunc}); hence $K$ is finite over $\F_p(t)$ through the tower
+$\F_p(t)\subseteq\F_q(t)\subseteq K$.
+\end{proof}
 
 \begin{theorem}[Separating transcendentals]
 \label{thm:ff-separating-transcendental}
@@ -423,13 +432,19 @@ classes of the finitely many embeddings (Mathlib's \texttt{Fintype (InfinitePlac
 \lean{FunctionField.ringOfIntegersAtInfinity, FunctionField.ringOfIntegersAtInfinity.instIsDedekindDomain,
   FunctionField.InfinitePlace, FunctionField.ringOfIntegersAtInfinity.instIsFractionRing}
 \uses{def:function-field}
+\leanok
 For \texttt{FunctionField Fq K}, \texttt{FunctionField.ringOfIntegersAtInfinity Fq K} is the integral
 closure in $K$ of the valuation ring $\OO_\infty=\{f\in\F_q(t):\deg f\le0\}$ of
 \texttt{RatFunc.inftyValuation} (a Dedekind domain with fraction field $K$, semilocal, when $K/\F_q(t)$ is
 separable), and \texttt{FunctionField.InfinitePlace Fq K :=
 HeightOneSpectrum (ringOfIntegersAtInfinity Fq K)} (an \texttt{abbrev}). (NSW VIII~\S1, implicit.
 Correction to the brief: the integral closure of $\F_q[t^{-1}]$ would also contain the finite places
-with $v(t)=0$; see Remark~\ref{rem:lean-conventions}~B.)
+with $v(t)=0$; see Remark~\ref{rem:lean-conventions}~B.) The two instances: $\OO_\infty$ is a
+discrete valuation ring, since the value group of \texttt{inftyValuation} is cyclic and nontrivial
+(Mathlib's \texttt{Valuation.valuationSubring\_isDiscreteValuationRing}), hence Dedekind with fraction
+field $\F_q(t)$; its integral closure in the finite separable extension $K$ is Dedekind
+(\texttt{integralClosure.isDedekindDomain}), and in any finite extension it has fraction field $K$
+(\texttt{integralClosure.isFractionRing\_of\_finite\_extension}).
 \end{definition}
 
 \begin{theorem}[Ostrowski for $\F_q(t)$]
@@ -1734,11 +1749,21 @@ subextensions: $H^1(\Gal(L/K),\mu_n)=\Hom(\Gal(L/K),\mu_n)$ and $L^{\times n}\ca
 Let $K_v$ be a nonarchimedean local field with $n$ invertible in its residue field and
 $\mu_n\subseteq K_v$, and $a\in K_v^\times$. Then $K_v(a^{1/n})/K_v$ is unramified iff
 $a\in\OO_v^\times K_v^{\times n}$, and trivial iff $a\in K_v^{\times n}$. (Not in NSW; standard.
-Dependency-change candidate for local-cft.)
+Dependency change for local-cft, filed as \texttt{upstream/local-cft/0002-kummer-unramified-criterion}:
+local-cft's \texttt{LocalField.isUnramified\_iff\_of\_pow\_eq\_of\_adjoin\_eq\_top} states the criterion
+for any finite $L=K_v(\alpha)$ with $\alpha^n=a$, and
+\texttt{IntermediateField.adjoin\_simple\_eq\_bot\_iff\_mem\_range\_powMonoidHom} the triviality criterion;
+the two declarations here follow from them at the pin bump, with
+$K_v(a^{1/n})=$ \texttt{Field.kummerExtension} of $\langle a\rangle K_v^{\times n}$ $=K_v(\alpha)$.)
 \end{theorem}
 \begin{proof}
-If $a=u b^n$ with $u$ a unit, $X^n-u$ is separable mod $\mathfrak m_v$ and Hensel gives an unramified
-extension; conversely in an unramified extension $v(\alpha)\in\Z$ forces $n\mid v(a)$.
+In an unramified extension a uniformiser of $K_v$ stays one, so $v(a)=v(\alpha^n)=n\,v(\alpha)$ and
+$a\in\OO_v^\times K_v^{\times n}$. Conversely, if $a=ub^n$ with $u$ a unit, $L=K_v(\beta)$ with
+$\beta=\alpha/b$, $\beta^n=u$; $L$ is the splitting field of the separable $X^n-u$ ($\mu_n\subseteq K_v$),
+hence Galois, and an automorphism acting trivially on the residue field fixes $\beta$ (the roots
+$\zeta\beta$, $\zeta\in\mu_n$, have distinct residues as $n$ is a unit), so
+$[L:K_v]\le\#\Gal(\ell/k)=f(L/K_v)$ and $L/K_v$ is unramified. Finally $\alpha\in K_v$ iff
+$a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
 \end{proof}
 
 \begin{theorem}[Index of $n$-th powers in local fields]
