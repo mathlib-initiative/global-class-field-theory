@@ -218,14 +218,23 @@ instance isGalois_completion [IsGlobalField K] [FiniteDimensional K L] [IsGalois
     (v : Place K) (w : Place L) [w.LiesOver v] : IsGalois v.completion w.completion :=
   sorry
 
-/-- The restriction `Gal(L_w / K_v) →* Gal(L/K)` at every place `w` of a finite Galois extension
-(injective, with image `G_w`): `restrictDecompositionGroup` at finite places and the inverse of
+/-- The restriction `Gal(L_w / K_{w|_K}) →* Gal(L/K)` at every place `w` of a finite Galois
+extension: `restrictDecompositionGroup` at finite places and the inverse of
 `NumberField.InfinitePlace.decompositionGroupMulEquivGal` at infinite places. -/
-def restrictGal [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] :
+def restrictGalComap [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] :
     (w : Place L) → Gal(w.completion/(w.comap K).completion) →* Gal(L/K)
   | .inl w => (decompositionGroup K (.inl w)).subtype.comp
       (FinitePlace.restrictDecompositionGroup K w)
   | .inr w => (MulAction.stabilizer Gal(L/K) w).subtype.comp
       (NumberField.InfinitePlace.decompositionGroupMulEquivGal w).symm.toMonoidHom
+
+variable {K}
+
+/-- The restriction `Gal(L_w / K_v) →* Gal(L/K)` at a place `w` over `v` of a finite Galois
+extension (injective, with image `G_w`), transported from `restrictGalComap` along `w|_K = v`. -/
+def restrictGal [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] (v : Place K)
+    (w : Place L) [h : w.LiesOver v] : Gal(w.completion/v.completion) →* Gal(L/K) := by
+  obtain rfl := h.comap_eq
+  exact restrictGalComap K w
 
 end IsGlobalField.Place
