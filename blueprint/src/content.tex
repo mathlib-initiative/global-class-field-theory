@@ -1734,11 +1734,21 @@ subextensions: $H^1(\Gal(L/K),\mu_n)=\Hom(\Gal(L/K),\mu_n)$ and $L^{\times n}\ca
 Let $K_v$ be a nonarchimedean local field with $n$ invertible in its residue field and
 $\mu_n\subseteq K_v$, and $a\in K_v^\times$. Then $K_v(a^{1/n})/K_v$ is unramified iff
 $a\in\OO_v^\times K_v^{\times n}$, and trivial iff $a\in K_v^{\times n}$. (Not in NSW; standard.
-Dependency-change candidate for local-cft.)
+Dependency change for local-cft, filed as \texttt{upstream/local-cft/0002-kummer-unramified-criterion}:
+local-cft's \texttt{LocalField.isUnramified\_iff\_of\_pow\_eq\_of\_adjoin\_eq\_top} states the criterion
+for any finite $L=K_v(\alpha)$ with $\alpha^n=a$, and
+\texttt{IntermediateField.adjoin\_simple\_eq\_bot\_iff\_mem\_range\_powMonoidHom} the triviality criterion;
+the two declarations here follow from them at the pin bump, with
+$K_v(a^{1/n})=$ \texttt{Field.kummerExtension} of $\langle a\rangle K_v^{\times n}$ $=K_v(\alpha)$.)
 \end{theorem}
 \begin{proof}
-If $a=u b^n$ with $u$ a unit, $X^n-u$ is separable mod $\mathfrak m_v$ and Hensel gives an unramified
-extension; conversely in an unramified extension $v(\alpha)\in\Z$ forces $n\mid v(a)$.
+In an unramified extension a uniformiser of $K_v$ stays one, so $v(a)=v(\alpha^n)=n\,v(\alpha)$ and
+$a\in\OO_v^\times K_v^{\times n}$. Conversely, if $a=ub^n$ with $u$ a unit, $L=K_v(\beta)$ with
+$\beta=\alpha/b$, $\beta^n=u$; $L$ is the splitting field of the separable $X^n-u$ ($\mu_n\subseteq K_v$),
+hence Galois, and an automorphism acting trivially on the residue field fixes $\beta$ (the roots
+$\zeta\beta$, $\zeta\in\mu_n$, have distinct residues as $n$ is a unit), so
+$[L:K_v]\le\#\Gal(\ell/k)=f(L/K_v)$ and $L/K_v$ is unramified. Finally $\alpha\in K_v$ iff
+$a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
 \end{proof}
 
 \begin{theorem}[Index of $n$-th powers in local fields]
