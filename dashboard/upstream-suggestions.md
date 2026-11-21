@@ -32,6 +32,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group`, `thm:ray-class-group-finite` | proposed |
 | S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed |
+| S15 | Three generic lemmas behind `[Kˣ : Kˣⁿ]` (finite-index invariance of `[G : f(G)]·#ker f⁻¹`, `#(R/xR) = #𝓀^{v(x)}` in a DVR, the binomial theorem in Hensel form) — landing in local-cft via `upstream/local-cft/0003-local-pow-index` | `GroupTheory/Index`, `RingTheory/DiscreteValuationRing/Basic`, `Algebra/Polynomial/…` | nothing here directly (shortens local-cft's `Existence/Kummer.lean`; `thm:local-pow-index` after the pin bump) | proposed (owner: local-cft's UPSTREAM list once the proposal merges) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -205,3 +206,26 @@ pinned Mathlib `6c9a0a07`.
 - **Retires here.** `def:ff-infinite-places`, `thm:ff-places-partition`.
 - **Status.** proposed
 
+### S15 — three generic lemmas behind `[Kˣ : Kˣⁿ] = n · #μ_n(K) · q^{v_K(n)}` *(recorded at the gcft-227 review)*
+- **Target.** Three files, one lemma each: `Mathlib/GroupTheory/Index.lean` (next to `Subgroup.index_range`, which is the
+  finite-kernel special case), `Mathlib/RingTheory/DiscreteValuationRing/Basic.lean` (or beside `cardQuot_pow_of_prime` in
+  `RingTheory/Ideal/Norm/AbsNorm.lean`), and the polynomial/binomial API (`Mathlib/Algebra/Polynomial/…`, near
+  `add_pow`).
+- **Statement.** As in `upstream/local-cft/0003-local-pow-index/series.patch` (`LocalClassFieldTheory/Existence/Kummer.lean`):
+  `Subgroup.index_range_eq_relIndex_map_mul_relIndex_ker (f : G →* G) (H : Subgroup G) [H.Normal] [H.FiniteIndex]
+  (hH : H.map f ≤ H) : f.range.index = (H.map f).relIndex H * H.relIndex f.ker` (the invariance of the Herbrand
+  quotient `[G : f(G)] / #ker f` under finite-index subgroups); `IsDiscreteValuationRing.natCard_quotient_span_singleton
+  (hx : x ≠ 0) : Nat.card (R ⧸ Ideal.span {x}) = Nat.card (IsLocalRing.ResidueField R) ^ (addVal R x).toNat`;
+  `one_add_mul_pow_succ (n : ℕ) (c y : R) : (1 + c * y) ^ (n + 1) = 1 + ((n + 1 : ℕ) : R) * c * y + c ^ 2 * (X ^ 2 *
+  ∑ i ∈ range n, C (((n + 1).choose (i + 2) : R) * c ^ i) * X ^ i).eval y` (explicit remainder, any exponent).
+- **Not already in Mathlib.** Probed at the gcft-227 review against Mathlib `6c9a0a07`: `Subgroup.index_range` needs
+  `[f.ker.FiniteIndex]` and gives `f.range.index = Nat.card f.ker` only; `GroupTheory/Index.lean` has `index_map`,
+  `index_map_of_injective`, `relIndex_map_map` but no finite-index-subgroup invariance; `cardQuot_pow_of_prime` exists
+  (`Ideal/Norm/AbsNorm.lean:159`) but no DVR `#(R / xR)` corollary (grep `natCard_quotient_span`, `cardQuot_span_singleton`:
+  none); `RingTheory/ZMod/UnitsCyclic.lean` has the existential prime-exponent form `exists_one_add_mul_pow_prime_eq`
+  (`(1 + u x)^p = 1 + p u (x + v y)` for some `y`), not the explicit-remainder identity for every exponent.
+- **Retires here.** Nothing in this repository directly: the lemmas live in local-cft (proposal 0003) and the global
+  node `thm:local-pow-index` consumes only `LocalField.index_range_powMonoidHom`. In Mathlib they would shorten
+  local-cft's `Existence/Kummer.lean` by ~45 lines and make the index formula a 20-line corollary; local-cft's own
+  `UPSTREAM.md`/Part IV is the right owner once the proposal merges — recorded here so the ask is not lost.
+- **Status.** proposed

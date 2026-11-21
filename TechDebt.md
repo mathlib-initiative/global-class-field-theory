@@ -19,15 +19,19 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-21 by the reviewer at the review of `gcft-02-nodetasks` (worker commit `555d84a`; task files
-only — 184 node tasks, no Lean/blueprint/dashboard/baseline change). Regenerated at review: `dashboard/SUMMARY.md`
-byte-identical to the committed file after `python3 dashboard/generate.py`; every figure below is unchanged from the
-`gcft-01-scaffold` sync (worker commit `72caa2a`), which was the one permitted RAISE of the frontier (369 anchored
-sorries in 295 declarations, baseline 0 → 369); strict debt stays 0; the only movement in a marker class remains the 2
-soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable — Mathlib's
-`RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; its retirement is now routed to task `gcft-116`).
-Dependency rows unchanged (pins not moved). See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the
-dependencies' headline figures.*
+*Last synced: 2026-11-21 by the reviewer at the review of `gcft-227-local-pow-index-upstream` (worker commit `b922105`;
+the first dependency-change proposal, `upstream/local-cft/0003-local-pow-index/`, plus a docstring, a blueprint
+parenthetical, the dashboard's proposal line and a gate-library fix — no statement, baseline, annotation or pin change).
+Regenerated at review: `dashboard/SUMMARY.md` byte-identical to the committed file after `python3 dashboard/generate.py`;
+every figure in the two tables below is unchanged since the `gcft-01-scaffold` sync (worker commit `72caa2a`), which was
+the one permitted RAISE of the frontier (369 anchored sorries in 295 declarations, baseline 0 → 369); strict debt stays
+0; the only movement in a marker class remains the 2 soft `change` sites under one key
+(`Foundations.AdeleRing::change::mulSingle`, annotated removable — Mathlib's `RestrictedProduct.mulSingle_one`/
+`mulSingle_mul` retire them; its retirement is routed to task `gcft-116`). Dependency rows unchanged (pins not moved;
+the proposal is verified against the pinned local-cft `3a963635f` and is NOT yet adopted — the sorried global copy of
+`LocalField.index_range_powMonoidHom` stays counted until the operator's bump). The only line that moves is the
+proposal count below (0 → 1). See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies'
+headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -48,11 +52,14 @@ dependencies' headline figures.*
 | `localClassFieldTheory` | `3a963635f` | 0 | 0 | 0 | `.lake/packages/localClassFieldTheory/TechDebt.md`; its `dashboard/SUMMARY.md`: 6 soft `convert` sites in 3 modules — `Foundations.Layers` 1 (`isDiscrete_unitsRep`, annotated removable), `InvariantMap.Order` 4 (`NormalBasisLatticeBound.*`, annotated `removable:false`, cause `idiomatic`), `Unramified.Basic` 1 (`frobenius_restrict`, annotated `removable:false`, cause `idiomatic`); all 6 carry entries in its `annotations.json` |
 | `mathlib` | `6c9a0a07` | — | — | — | (pin only) |
 
-Open dependency-change proposals under `upstream/`: 0. Reserved by the task set (gcft-02; a proposal is the
-deliverable of each of these tasks, none filed yet): `upstream/local-cft/0001-adic-completion-local-field` (gcft-113),
-`0002-kummer-unramified-criterion` (gcft-226), `0003-local-pow-index` (gcft-227), `0004-cyclotomic-local-symbol`
-(gcft-271); `upstream/cft/0001-tate-cohomology-pi` (gcft-173), `0002-tate-cohomology-colimit` (gcft-175),
-`0003-herbrand-coind` (gcft-201), `0004-herbrand-lattice` (gcft-205).
+Open dependency-change proposals under `upstream/`: **1** — `upstream/local-cft/0003-local-pow-index/` (gcft-227;
+`LocalField.index_range_powMonoidHom` proved in local-cft with this repo's exact statement; re-verified by the reviewer
+with `scripts/upstream_check.sh`: `LOCAL-CFT GATE PASS`, `STATEMENT-HEADERS CHANGED: 7`, all seven `+theorem` additions,
+no existing header modified — so NOT auto-mergeable under the operator's "0" rule; held for Edison; its adoption diff is
+in the proposal README and `git apply --check`s cleanly on the branch). Reserved by the task set (gcft-02; a proposal is
+the deliverable of each of these tasks, not filed yet): `upstream/local-cft/0001-adic-completion-local-field` (gcft-113),
+`0002-kummer-unramified-criterion` (gcft-226), `0004-cyclotomic-local-symbol` (gcft-271); `upstream/cft/0001-tate-cohomology-pi`
+(gcft-173), `0002-tate-cohomology-colimit` (gcft-175), `0003-herbrand-coind` (gcft-201), `0004-herbrand-lattice` (gcft-205).
 
 ---
 
@@ -292,6 +299,50 @@ adoption sweep (Part I §3 step 6). This is honest because the inherited sorries
 census is textual) and the blueprint never claims more than the kernel proves; it is *not* a licence to reach
 `sorryAx` through anything else — any other `sorryAx` means a dependency is not done and the task stays open.
 Reviewers of proof tasks should re-run the trace, not read it.
+
+**A shell function that sets a global must not be called inside `$(...)` — the gate library printed
+`STATEMENT-HEADERS CHANGED: 0` for every proposal (gcft-227).** `scripts/upstream_gate_lib.sh`'s `ugl_run_gate` ran the
+statement-change detector as `headers="$(ugl_statement_headers …)"`; the function sets `UGL_HEADERS_CHANGED` as a side
+effect, which a command substitution's subshell cannot export, so the summary block (and `$logdir/summary.txt`) always
+reported `0` while the detector's own listing, printed just above it, showed the real lines. The first PASS block of
+proposal 0003 printed exactly that contradiction (7 `+theorem` lines, summary `0`). The fix (commit `8134977`, worker
+gcft-227; reviewer-verified by re-running the check: summary `7`) runs the function in the current shell and `cat`s the
+log file. Two lessons: (i) when a gate prints a derived number, *compare it with the raw listing it summarises*; (ii) the
+operator's auto-merge rule ("0 required") was silently satisfied by every proposal until this fix — no earlier proposal
+existed, so nothing was wrongly auto-merged, but any tooling that reads `summary.txt` must be re-pointed at the fixed
+library. A gate-script edit is a gate-semantics change: record the exact hunk in the review notes (done in Part III).
+
+**An additive proposal reports `STATEMENT-HEADERS CHANGED: N > 0`; read the lines, not the number (gcft-227).** The
+detector is a diff-line regex over declaration headers, so N counts *every* `+`/`-` header line between the pinned rev
+and the patched HEAD. A patch that only adds declarations therefore reports N = (number of new declarations) and can
+never satisfy the operator's "0 required" auto-merge criterion, although no existing statement moved. The reviewer's job
+is to classify: for 0003, 7 lines, all `+theorem`, 0 `-` lines, and the one pre-existing declaration the patch touches
+(`LocalField.exists_forall_exists_pow_eq`) keeps its header byte for byte (only its proof body lost the inline binomial
+`hbinom`, now the shared lemma `one_add_mul_pow_succ`). State that classification verbatim in the notes so the operator
+can hold-for-Edison on the right grounds. Tooling follow-up for the operator (not a worker task): make the detector
+report `added / removed / modified` header counts separately, so that "0 modified" can be the auto-merge criterion.
+
+**Same-name upstream proposals: prove type identity with a probe in the dependency's own namespace (gcft-227).** When a
+proposal deliberately reuses the global declaration's name (so that the pin bump is a deletion, not a rename), the claim
+"same statement" must be checked at the `Expr` level, not by eye: in the kept scratch, restate the global text verbatim
+under a primed name *inside the same namespace and `open`s as the global file* (`namespace LocalField`, `open
+ValuativeRel`), give it the upstream theorem as its body (`:= LocalField.index_range_powMonoidHom K n hn` — a defeq
+check), and `#eval` `ConstantInfo.type` equality with `==` (a syntactic check; `consumeMData` both sides too). Trap: a
+probe under `namespace Test` fails to elaborate (`addVal` is `LocalField.addVal`, resolved only inside the namespace),
+which is a context error, not a mismatch. For 0003 both checks hold (`Expr == : true`), so the adoption at the bump is
+exactly the README's deletion diff (`git apply --check` passes on the proposal commit).
+
+**The index of `n`-th powers without the `p`-adic logarithm — the Herbrand quotient of the power map is invariant under
+finite-index subgroups (gcft-227 / local-cft proposal 0003).** The blueprint sketch of `thm:local-pow-index` goes through
+`U^{(m)} ≅ 𝒪_v` by the logarithm, which is char-0 only and needs convergence estimates. The proposal's route is uniform in
+all characteristics with `(n : K) ≠ 0`: for an endomorphism `f` of `G` and a normal finite-index `H` with `f(H) ≤ H`,
+`[G : f(G)] = [H : f(H)] · [ker f : ker f ∩ H]` (`Subgroup.index_range_eq_relIndex_map_mul_relIndex_ker`, from
+`index_map` + `relIndex_mul_index` + `relIndex_sup_left`); apply it to `x ↦ xⁿ` on `𝒪ˣ` with `H = V = 1 + nπ𝒪`, where the
+binomial identity `(1 + cy)ⁿ = 1 + nc (y + π h(y))`, `h(y) ∈ y²𝒪`, makes the power map injective on `V` and (by the
+polynomial Hensel lemma `IsAdicComplete.exists_eq_add_mul_eval`) onto `W = 1 + n²π𝒪`, and `1 + cy ↦ y mod n` gives
+`[V : W] = #(𝒪 / n𝒪) = q^{v(n)}`; `[Kˣ : Kˣⁿ] = n [𝒪ˣ : 𝒪ˣⁿ]` by `addVal` mod `n` and `unitPart`. When the pin bump adopts
+the proposal, replace the node's logarithm sketch by this one (the local-cft node `thm:pow-subgroup-index` already
+states it) so the blueprint's proof matches the Lean proof.
 
 ---
 
@@ -680,6 +731,100 @@ as the single anchored sorry". (b) `gcft-271`'s local statement reaches the gate
 compile the *adoption* locally needs 113/115 merged, the proposal itself does not. (c) When the first proposal lands,
 the operator's bump should come with the adoption task described in Part I §3 step 6 — no task file can be written
 for it in advance.
+
+### 2026-11-21 — task gcft-227-local-pow-index-upstream (review of `b922105`; verdict approve)
+
+**Scope.** The first dependency-change proposal: `upstream/local-cft/0003-local-pow-index/{series.patch,README.md}` (one
+`git format-patch` commit against local-cft `3a963635f`; `LocalClassFieldTheory/Existence/Kummer.lean` +273/−17,
+`blueprint/src/content.tex` +41/−1). It proves `LocalField.index_range_powMonoidHom` — `[Kˣ : Kˣⁿ] = n · #μ_n(K) ·
+q^{v_K(n)}` for `(n : K) ≠ 0` — with this repo's statement, plus six supporting theorems (`index_range_powMonoidHom_eq_mul_
+index_integerUnits`, `index_range_powMonoidHom_integerUnits`, `natCard_rootsOfUnity_integer`,
+`Subgroup.index_range_eq_relIndex_map_mul_relIndex_ker`, `IsDiscreteValuationRing.natCard_quotient_span_singleton`,
+`one_add_mul_pow_succ`), and factors the inline binomial `hbinom` of `exists_forall_exists_pow_eq` into the last one
+(that theorem's header is unchanged). On the global side (rule 8 (d)): `SecondInequality/LocalIndices.lean` keeps
+`LocalField.index_range_powMonoidHom` sorried and anchored (docstring now points at the proposal), the node
+`thm:local-pow-index` gains the pointer in its parenthetical (no `\lean{}`/`\uses{}` change), `dashboard/SUMMARY.md` counts
+1 open proposal, the task file is `complete` with the record in `notes:`. One tooling commit (`8134977`):
+`scripts/upstream_gate_lib.sh` runs `ugl_statement_headers` in the current shell instead of `$(...)` (Part II, **A shell
+function that sets a global…**); exact hunk: `headers="$(ugl_statement_headers "$scratch" "$base")"; printf '%s\n'
+"$headers" | tee -- "$logdir/statement-headers.txt"` → `ugl_statement_headers "$scratch" "$base" >
+"$logdir/statement-headers.txt"; cat -- "$logdir/statement-headers.txt"` (+ the dead `local … headers` dropped). Diff
+`main...HEAD`: 7 files, +794/−8, 4 commits; no pin, baseline, `annotations.json`, aggregator or Lean-statement change.
+
+**Gate (global).** `bash scripts/global-cft-gate.sh` re-run by me on the committed tree → `GLOBAL-CFT GATE PASS` (build
+green, 10882 jobs; census 369 ≤ baseline 369; dashboard fresh and agreeing (regenerated: byte-identical, 1 open proposal);
+aggregator complete; axiom sweep PASS, 1018 project decls, 521 reach `sorryAx` (the anchored frontier), 0 other axioms;
+anchoring OK; naming lint OK; **own-module warnings 0**, 295 "declaration uses sorry" notices = 295 sorried declarations;
+0 strict sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`). `scripts/blueprint_dag_check.py` → OK
+(220 nodes, 35 `\leanok`, 596 `\lean` names, critical path 41).
+
+**Dependency proposal — re-verified by me, not read.** `bash scripts/upstream_check.sh local-cft
+upstream/local-cft/0003-local-pow-index` (fresh scratch `upstream-localClassFieldTheory-1226436-0003-local-pow-index`, tree
+diff against `3a963635f` byte-identical to the worker's kept scratch and to the `series.patch` body) → `UPSTREAM CHECK
+localClassFieldTheory …: PASS`, exit 0: local-cft's own gate `LOCAL-CFT GATE PASS` (patched `Existence.Kummer` rebuilt in
+3.5 s, build green 10453 jobs; census 0 ≤ 0; dashboard fresh — the patch rightly does not touch local-cft's `SUMMARY.md`;
+aggregator OK; `AXIOM SWEEP PASS — 956 project decls scanned, 0 use sorryAx`; anchoring OK; naming OK; 0 own-module
+notices); **`STATEMENT-HEADERS CHANGED: 7`** — all seven lines are `+theorem` additions, there is no `-` header line, and
+the only pre-existing declaration the patch touches (`exists_forall_exists_pow_eq`) keeps its header byte for byte; so the
+count is **not 0** and under the operator's auto-merge rule the proposal is **held for Edison** (Part II, **An additive
+proposal reports…**). My own probes in the scratch: `#print axioms` on all seven new theorems and on
+`exists_forall_exists_pow_eq` = `[propext, Classical.choice, Quot.sound]`; the global statement restated verbatim inside
+`namespace LocalField`/`open ValuativeRel` with the upstream theorem as body elaborates, and the two `ConstantInfo.type`s
+are `==` (`consumeMData` too) — the README's "identical `Expr`" claim holds (Part II, **Same-name upstream proposals…**);
+local-cft's `blueprint_uses_walk.py` passes on the patched scratch (0 real unreachable pairs) and the eight labels the new
+node `thm:pow-subgroup-index` cites all exist; the README's adoption diff `git apply --check`s cleanly on `b922105`; no
+other global Lean file references `LocalField.index_range_powMonoidHom`. Against local-cft's ledger: no marker, no
+`change`/`convert`, no `set_option`, no new import (its *Import hygiene* and `Henselian` lessons respected), the unit-part
+step uses the `unitPart` API (its *a base-field unit API* follow-up, not a third inline copy); no ledger entry is needed
+in the patch because it adds no debt. Mathlib neighbours probed (`Subgroup.index_range` needs a finite-index kernel;
+`exists_one_add_mul_pow_prime_eq` is existential and prime-exponent; no DVR `#(R/xR)` lemma) — no redefinition.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — the global statement is unchanged from the
+scaffold and says what the node and the brief say (`n · #μ_n(K_v) / |n|_v` with `|n|_v = q^{-v(n)}`, `addVal` normalised
+with `v(π) = 1`, hypothesis `(n : K) ≠ 0` = "`n` invertible", `K : Type`); sanity: `ℚ_p`, `n = p` odd gives `p²`, `ℚ_2`,
+`n = 2` gives `8`, `𝔽_q((t))`, `p ∤ n` gives `n · gcd(n, q−1)`; "not in NSW; standard" is the honest citation (NSW
+(1.7.5)–(1.7.6) only for the Herbrand-quotient idiom). 2 right stacks: **PASS** — the proof lives in local-cft on
+local-cft's `addVal`/`unitPart`/`uniformizerUnit`/`IsAdicComplete.exists_eq_add_mul_eval` + Mathlib; the global side
+stays a sorried anchored copy, no local re-proof, no second local theory. 3 reference discipline: **PASS** (NSW/Serre
+only; grep of patch and README for other formalisations: none). 4 genuinely proved: **PASS** — axiom-clean, no banned
+token on any added line, no hypothesis beyond `(n : K) ≠ 0`; `choose` appears only inside a proof of a `Prop`. 5 quality:
+**PASS** — docstrings on all seven, `-- blueprint:` anchors, no line over 100 characters, no `erw`/`set_option`, mid-proof
+`simp only` calls carry explicit lemma lists (the moved `hbinom` block and one `eval_*` normalisation before `ring`);
+Mathlib namespaces for the three generic lemmas; 0 own-module notices under local-cft's linter set. Proposal checks
+(a)–(e): **PASS** (a: dependency gate PASS; b: no marker, no hidden debt; c: 7 headers, all additive, justified in the
+README; d: honest anchored `sorry` with the `notes:` pointer; e: README states what/why/which node, the exact statement,
+the files touched, the verification block and the adoption diff). Debt ledger updated and committed: this entry.
+
+**Mirror.** Re-synced from a regeneration at review (byte-identical to the committed `SUMMARY.md`): sorry frontier 369
+(52 files), strict 0, soft 2 (1 file, 1 key); dependency rows unchanged (`cft` `e73f1a875` 792 strict / 431
+respectTransparency; `localClassFieldTheory` `3a963635f` 0/0/0, 6 soft; `mathlib` `6c9a0a07`); open proposals 0 → **1**
+(`upstream/local-cft/0003-local-pow-index/`), 7 reserved. **Debt added:** none (strict 0, soft 2, `annotations.json`
+untouched). **Debt removed:** none (no marked declaration touched). **Net delta:** strict 0 → 0, soft 2 → 2, inherited
+0 → 0. **Frontier:** 369 → 369 sorries / 295 → 295 sorried declarations (baseline 369) — unchanged by design: the
+proposal's theorem is not adopted until the operator's pin bump, when `LocalField.index_range_powMonoidHom` is deleted here
+(README adoption diff; the worker's simulated bump measured census 369 → 368, 1017 decls in the axiom sweep, gate PASS).
+**Where the remaining difficulty lies:** nothing is left on this node's local half; the place-level corollary
+`IsGlobalField.Place.index_range_powMonoidHom` (gcft-228) still needs the archimedean cases (`[ℝˣ : ℝˣⁿ] = gcd(n, 2)`,
+`[ℂˣ : ℂˣⁿ] = 1`) and, at finite places, the gateway instance (gcft-113) to apply the upstream theorem at
+`v.adicCompletion K` — until the bump it will reach `sorryAx` through the kept copy, to be recorded in its `notes:` per
+*"Pending upstream" completion* (Part II).
+
+**Inherited.** Nothing leaned on: the contribution contains no global proof. Prospective exposure after the bump:
+`LocalField.index_range_powMonoidHom`'s closure is local-cft (0 strict, 0 `respectTransparency`; its module
+`Existence/Kummer.lean` carries none of local-cft's 6 soft sites) over Mathlib; the CFT_clean seams of the gcft-01 list are
+not in play for this node. Dependency ledgers unchanged (CFT_clean's latest entry is still §G43; local-cft's
+`dashboard/SUMMARY.md` still 6 soft sites, 0 strict, 0 sorries).
+
+**For the operator (at the pin bump).** (1) Land the bump together with the README's adoption diff (Part I §3 step 6):
+delete the sorried copy, move the name into `def:local-kummer` (`\leanok`), reword `thm:local-pow-index` as the place-level
+node, `--set-baseline` 369 → 368, regenerate the dashboard, remove the proposal directory. (2) Also update the node's
+proof sketch to the Herbrand-quotient route (Part II, **The index of `n`-th powers without the `p`-adic logarithm**).
+(3) Consider the detector refinement in Part II (**An additive proposal reports…**) so that purely additive proposals
+can satisfy an honest "0 modified headers" auto-merge rule. (4) local-cft-side nits the host may fold into the PR, none
+blocking: the one term-mode cast `h ▸ index_dvd_of_le le_sup_left` in `Subgroup.index_range_eq_relIndex_map_mul_relIndex_ker`
+has a cast-free form (`haveI := Subgroup.finiteIndex_of_le (le_sup_left : H ≤ H ⊔ f.ker); FiniteIndex.index_ne_zero`),
+in the spirit of local-cft's Part II *Cast-free forms for term-mode `▸`*; the three generic lemmas are Mathlib-shaped and
+now recorded as S15 in `dashboard/upstream-suggestions.md` for local-cft's upstream list.
 
 ---
 
