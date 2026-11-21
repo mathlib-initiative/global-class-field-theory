@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-111-adic-residue-finite
 title: "Ch0 Foundations: Residue fields of adic completions are R ⧸ v (finite)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-01-scaffold
@@ -63,4 +63,38 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 3 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 3 in 2 declaration(s).
+
+  Worker session 2026-11-21 (main @7ecaccb): COMPLETE. All 3 listed sorries are gone; every decl of
+  `thm:adic-residue-finite` is axiom-clean ([propext, Classical.choice, Quot.sound]); census
+  369 -> 366 (delta -3, baseline reset); 0 new debt markers; no dependency proposal needed (Mathlib only).
+  Scaffolded statements and the explicit data of `residueFieldEquivAdicCompletion`
+  (`Ideal.quotEquivOfEq ... |>.trans (RingHom.quotientKerEquivOfSurjective ...)`) are unchanged; only
+  the two proof slots were filled, by two helpers placed immediately above it:
+  - `ker_residue_comp_algebraMap_adicCompletionIntegers` : `RingHom.ker (residue ∘ algebraMap R 𝒪_v) =
+    v.asIdeal` (used via `.symm`) — residue = 0 iff maximal ideal iff non-unit iff `Valued.v ≠ 1`
+    (`adicCompletionIntegers.isUnit_iff_valued_eq_one`, `valuedAdicCompletion_eq_valuation'`,
+    `valuation_eq_one_iff_notMem`).
+  - `residue_comp_algebraMap_adicCompletionIntegers_surjective` — the blueprint route: density of `K` in
+    `K_v` (`denseRange_algebraMap` + `Valued.mem_nhds`) gives `k ∈ K` with `v(x - k) < 1`, hence
+    `v(k) ≤ 1`; Mathlib's `exists_valuation_sub_lt_of_integer` gives `a ∈ R` with `v(a - k) < 1`; the
+    ultrametric inequality gives `v(a - x) < 1`, i.e. equal residues.
+  - `residueFieldEquivAdicCompletion_mk` (new `@[simp]`, `rfl`): `[r] ↦ residue (algebraMap R 𝒪_v r)`.
+  - `finite_residueField_adicCompletionIntegers`: `Finite (R ⧸ v)` from
+    `Ring.HasFiniteQuotients.finiteQuotient v.ne_bot`, transported along the equivalence.
+  Blueprint: the three new helper names added to the `\lean{}` list of `thm:adic-residue-finite`
+  (uses-walk: all its edges are same-node), `\leanok` on the statement and on the proof.
+  `dashboard/upstream-suggestions.md` S2 -> drafted (in-repo names listed). Mathlib `#lint` (15
+  linters incl. simpNF, docBlame) clean on the module.
+  For gcft-112: use `haveI := finite_residueField_adicCompletionIntegers K v`. For gcft-113: the chain
+  to copy into the local-cft gateway proposal is these 5 decls (Mathlib-only imports).
+  Review-tool note (not a gate check): `scripts/blueprint_dag_check.py --lean` now prints
+  "\leanok NAME DOES NOT RESOLVE" for the 5 names of this node, because its probe imports only the
+  upstream packages (it was written when `\leanok` meant "exists upstream"); this node is the first
+  in-repo `\leanok`. Suggested fix for the reviewer: also import `GlobalClassFieldTheory` and accept a
+  `\leanok` name defined in a project module (ideally checking it is sorryAx-free), while keeping the
+  NEW-name check against the upstream packages only. Not changed here (shared tool; avoids conflicting
+  edits from parallel proof tasks).
+  Validation: `lake build` green (0 own-module warnings); `python3 dashboard/generate.py`;
+  `python3 scripts/sorry_census.py --set-baseline` (366); `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS.
