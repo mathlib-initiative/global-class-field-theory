@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-173-tate-cohomology-pi-upstream
 title: "Ch2 Idèle cohomology: Dependency change (CFT_clean): Tate cohomology of a finite group commutes with products"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-01-scaffold
@@ -118,4 +118,52 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Dependency-change task: 1 declaration(s) / 1 sorry kept until the pin bump; proposal
-  number reserved: upstream/cft/0001-tate-cohomology-pi/. No worker session yet.
+  number reserved: upstream/cft/0001-tate-cohomology-pi/.
+
+  Worker session 2026-11-21 — DONE (deliverable met; local sorry kept by design, rule 8 (d)).
+  PROPOSAL: upstream/cft/0001-tate-cohomology-pi/ (series.patch = `git format-patch` of 2 commits on
+  CFT_clean e73f1a875; README.md = PR title/body, exact statements, files, verification, adoption diff).
+  Two NEW CFT_clean files, no existing file touched, imported by nothing (lakefile globs build them):
+  - CFT/Algebra/Homology/HomologyFunctorLimits.lean ("For Mathlib", 118 lines): homology preserves
+    exact limits — instances ShortComplex.preservesLimitsOfShape_{opcyclesFunctor,homologyFunctor},
+    HomologicalComplex.preservesLimitsOfShape_homologyFunctor under [HasExactLimitsOfShape J C], and
+    ObjectProperty.isClosedUnderLimitsOfShape_preservesLimitsOfShape (dual of Mathlib's closure
+    instance). Duals of Mathlib's HomologyFunctorAccessible.lean; ModuleCat has AB4* in Mathlib.
+  - CFT/RepresentationTheory/Homological/TateCohomology/Products.lean (194 lines):
+    groupCohomology.preservesLimitsOfShape_cochainsFunctor_eval (any G),
+    groupHomology.preservesLimitsOfShape_chainsFunctor_eval ([Finite G]),
+    TateCohomology.preservesLimitsOfShape_{tateComplexFunctor,tateCohomologyFunctor} ([Fintype G]),
+    `TateCohomology.tateCohomologyPiIso := PreservesProduct.iso (tateCohomologyFunctor n) A` with
+    EXACTLY this repo's statement (binders and type checked against a copy of the global statement),
+    and the spec lemma `tateCohomologyPiIso_hom_comp_π` (@[reassoc (attr := simp)]).
+  Route = blueprint sketch: Tate complex degreewise = cochains Map(G^m, A) / chains G^m →₀ A, both
+  commute with products (G finite for chains); limits of complexes degreewise; homology commutes
+  with products (AB4*). #print axioms = [propext, Classical.choice, Quot.sound].
+  VERIFIED: `bash scripts/upstream_check.sh cft upstream/cft/0001-tate-cohomology-pi` → PASS (block
+  pasted in the README): full patched CFT_clean `lake build` green (10688 jobs), warnings 7 = the 7
+  documented residuals (0 in the new files), banned tokens 0, dashboard strict 792 -> 792. No
+  set_option / erw / change / attribute[local] in the patch. CFT_clean seamcheck on the 2 modules:
+  14 checked, 0 `ours` seams, 4 hidden upstream-only (Mathlib's plain defs cochainsFunctor /
+  chainsFunctor / Finsupp internals, and the closure instance mirroring Mathlib's own dual proof) —
+  listed in the README.
+  TOOLING BUG (not fixed here: shared host-side script, outside this task): scripts/upstream_gate_lib.sh
+  `ugl_run_gate` captures `ugl_statement_headers` in `$(...)`, so the summary line always prints
+  `STATEMENT-HEADERS CHANGED: 0`; the detector itself printed 14 for this patch (all `+` lines of new
+  declarations, no existing header touched). The README says so explicitly; a header-count-based
+  auto-merge policy would currently mis-classify every proposal. Reviewer/operator: fix by computing
+  the count outside the command substitution (e.g. from `$logdir/statement-headers.txt`).
+  KEPT (anchored, census delta 0, census 369): `TateCohomology.tateCohomologyPiIso` in
+  GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean (`-- blueprint: thm:tate-cohomology-pi`);
+  its docstring, the module docstring and the blueprint node text now point to the proposal (statement
+  untouched). Downstream tasks (gcft-174-s-idele-cohomology and its dependents) use the statement as is
+  and inherit "pending upstream 0001".
+  ADOPTION at the operator's pin bump (spelled out in the README): the patch adds `Products` to NO CFT
+  aggregator (deliberate: avoids rebuilding the ClassFormations tower, and the new name stays invisible
+  here until adopted), so bumping the cft pin alone does not break this build; then (1) TateCohomology.lean:
+  `public import CFT.RepresentationTheory.Homological.TateCohomology.Products`, delete the local decl
+  (keep isColimitTateCohomologyOfIsFiltered, proposal 0002 / gcft-175); (2) blueprint node: \leanok on
+  statement + proof, \lean name unchanged; (3) add the Products module to the import probe of
+  scripts/blueprint_dag_check.py; (4) sorry_census --set-baseline (369 -> 368), dashboard regenerate,
+  delete upstream/cft/0001-tate-cohomology-pi/, gate.
+  For the reviewer's upstream-suggestions curation: HomologyFunctorLimits.lean is Mathlib-shaped (target
+  files named in its header); it lives in the CFT_clean proposal, not here, so no S-entry was added.
