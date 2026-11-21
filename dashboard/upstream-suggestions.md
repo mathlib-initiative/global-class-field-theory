@@ -172,9 +172,16 @@ pinned Mathlib `6c9a0a07`.
   `IsRankOneDiscrete (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)` from `NumberField/Completion/FinitePlace.lean`
   to `AdicValuation/Completion.lean` (the finite-dimension proof re-derives it locally because `PlacesOver.lean`
   does not import the number-field file), and state the FinitePlace NF instance as a corollary.
+- **Reviewer verification (gcft-143 review).** `#print axioms` on all eight Dedekind-form declarations:
+  `[propext, Classical.choice, Quot.sound]`; greps at `6c9a0a07` confirm no `Algebra (v.adicCompletion K)
+  (w.adicCompletion L)` is *defined* in Mathlib (only assumed, `FinitePlace.lean:431`) and the only `ValuativeExtension`
+  instance is `K → Completion K` (`Topology/Algebra/ValuativeRel/Completion.lean:475`); `#synth IsRankOneDiscrete
+  (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)` fails in a file importing only `PlacesOver` (the number-field module
+  is not in its import closure), so the proof-local restatement is justified. The proved part is now Part IV **M4** of
+  `TechDebt.md` (exact statements, target file, the instance relocation as a prerequisite of the same PR).
 - **Retires here.** `def:local-extension`, `thm:local-degree`.
-- **Status.** proposed (the Dedekind-form `FiniteDimensional` / `ValuativeExtension` part drafted; `[L_w:K_v] = e f`
-  open, gcft-145)
+- **Status.** proposed (the Dedekind-form `FiniteDimensional` / `ValuativeExtension` part drafted and reviewer-verified,
+  see `TechDebt.md` M4; `[L_w:K_v] = e f` open, gcft-145)
 
 ### S11 — decomposition groups are local Galois groups
 - **Target.** `Mathlib/NumberTheory/RamificationInertia/HilbertTheory.lean` (with S10).
