@@ -134,3 +134,25 @@ notes: |
   VALIDATION: `lake build` -> Build completed successfully (293 sorry notices, 0 other own-module warnings);
   `python3 dashboard/generate.py` -> sorries 367; `python3 scripts/sorry_census.py --set-baseline` -> 367;
   `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS.
+
+  MERGE WITH main (revision, discussion turn 3, 2026-11-21). The orchestrator's merge into `main` failed: `main` had
+  meanwhile gained gcft-108-ff-infinite-places, gcft-103-global-field (+ its merge f7ce081) and
+  gcft-226-kummer-unramified-criterion-upstream, all branched from `7ecaccb` like this task. `git merge main` (`main` @
+  8d6db21) into the approved branch (72e9962), following TechDebt.md Part II "A merge race between two approved proof
+  tasks ...": the Lean files, blueprint, task files, `upstream/` and `dashboard/upstream-suggestions.md` merged without
+  conflict (different modules, different blueprint nodes); the three bookkeeping conflicts were resolved by
+  regeneration (`scripts/.sorry-baseline`, `dashboard/SUMMARY.md`) and, in the reviewer-owned `TechDebt.md`, by keeping
+  `main`'s and this task's Part II notes and Part III entries byte-for-byte plus a labelled Part II merge note and a
+  labelled Part III merge entry ("not a review"), with the mirror re-synced to the merged tree as a worker sync.
+  Mathlib TODO numbering: this task's review had numbered its Part IV entry M4, but `main` had taken M4 (gcft-108) and
+  M5 (gcft-226), so it is now **M6** (appended after M5; `dashboard/upstream-suggestions.md` S10 renumbered with a
+  parenthetical). The falls add up exactly: 369 -> 364 (gcft-108 -2, gcft-103 -1, gcft-143 -2, gcft-226 0), baseline
+  364. Statements and proofs of this task are untouched by the merge (no other contribution touches
+  `Galois/PlacesOver.lean`).
+  Merged-tree validation: `lake build` -> Build completed successfully (48 own modules rebuilt, 5 replayed; 290 sorry
+  notices = 295 - 2 - 1 - 2, 0 other own-module warnings, 0 errors); `python3 dashboard/generate.py` -> sorries 364;
+  `python3 scripts/sorry_census.py --set-baseline` -> 364; `python3 scripts/blueprint_dag_check.py` -> OK (220 nodes,
+  37 \leanok, 601 \lean names); `bash scripts/global-cft-gate.sh` (resolution staged, since check (2b) diffs
+  SUMMARY.md against the index) -> GLOBAL-CFT GATE PASS (census 364 <= 364; AXIOM SWEEP PASS 1023 decls / 516 use
+  sorryAx; 0 strict sites; pins unchanged); `#print axioms` on the eight Dedekind-form declarations (and on the seven
+  \lean{} names of the two \leanok nodes now on `main`): [propext, Classical.choice, Quot.sound] each.
