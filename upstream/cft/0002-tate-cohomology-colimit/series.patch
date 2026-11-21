@@ -1,4 +1,4 @@
-From e062ba166eabd8e1b8220556a1a20831fba5fddb Mon Sep 17 00:00:00 2001
+From d31602de1b2b00be1d23099f7589b6013a0231d6 Mon Sep 17 00:00:00 2001
 From: Edison Xie <yx3021@ic.ac.uk>
 Date: Sat, 21 Nov 2026 22:26:57 +0100
 Subject: [PATCH] feat(TateCohomology): Tate cohomology of a finite group
@@ -190,7 +190,7 @@ index 00000000..d3f02611
 +
 +end TateCohomology
 diff --git a/tasks/sources/reshaped_modules.json b/tasks/sources/reshaped_modules.json
-index 596f4bdb..46e8778e 100644
+index 596f4bdb..e852cc77 100644
 --- a/tasks/sources/reshaped_modules.json
 +++ b/tasks/sources/reshaped_modules.json
 @@ -548,5 +548,7 @@
@@ -199,7 +199,7 @@ index 596f4bdb..46e8778e 100644
   },
 - "new_modules": {}
 + "new_modules": {
-+  "CFT/RepresentationTheory/Homological/TateCohomology/FilteredColimit.lean": "genuinely new (no port-source counterpart): Tate cohomology of a finite group commutes with filtered colimits (TateCohomology.isColimitTateCohomologyOfIsFiltered, preservesColimitsOfShape_tateComplexFunctor/_tateCohomologyFunctor, groupHomology.preservesColimitsOfShape_chainsFunctor), the Tate counterpart of ContinuousCohomology.preservesColimitsOfShape_groupCohomologyFunctor and proved from it; requested by global-class-field-theory (NSW (8.1.2), blueprint node thm:tate-cohomology-colimit) as its upstream proposal upstream/cft/0002-tate-cohomology-colimit"
++  "CFT/RepresentationTheory/Homological/TateCohomology/FilteredColimit.lean": "genuinely new (no port-source counterpart): Tate cohomology of a finite group commutes with filtered colimits (TateCohomology.isColimitTateCohomologyOfIsFiltered, preservesColimitsOfShape_tateComplexFunctor/_tateCohomologyFunctor, groupHomology.preservesColimitsOfShape_chainsFunctor), the Tate counterpart of ContinuousCohomology.preservesColimitsOfShape_groupCohomologyFunctor, proved from the same CFT_clean ingredients (preservesColimitsOfShape_cochainsFunctor, CofilteredSystem.preservesColimitsOfShape_homologyFunctor); requested by global-class-field-theory (NSW (8.1.2), blueprint node thm:tate-cohomology-colimit) as its upstream proposal upstream/cft/0002-tate-cohomology-colimit"
 + }
  }
 -- 

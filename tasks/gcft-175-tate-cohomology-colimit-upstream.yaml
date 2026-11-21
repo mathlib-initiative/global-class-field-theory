@@ -139,7 +139,8 @@ notes: |
   - Verification: `bash scripts/upstream_check.sh cft upstream/cft/0002-tate-cohomology-colimit` →
     `UPSTREAM CHECK cft upstream/cft/0002-tate-cohomology-colimit: PASS` (lake build of all of CFT_clean
     green, 10680 jobs; 7 CFT/ warnings = the 7 documented residuals; 0 banned tokens; dashboard strict
-    792 -> 792); final block pasted in the README. Run twice (pids 803181 and 843608), both PASS.
+    792 -> 792); final block pasted in the README. Three runs, all PASS: 803181 and 843608 on the first
+    version of the patch, 880120 on the final one (only the wording of the `new_modules` reason changed).
   - Adoption dry run (scratch, not committed): global repo main@7ecaccb with `cft` = the patched scratch
     (manifest + .dependency-pins set to it) and adoption.diff applied: `lake build` green,
     `#print axioms TateCohomology.isColimitTateCohomologyOfIsFiltered` = [propext, Classical.choice,
