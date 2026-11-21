@@ -1,0 +1,57 @@
+schema_version: "1"
+id: gcft-01-scaffold
+title: "Lay down the blueprint-anchored sorried Lean scaffold for the whole NSW global spine"
+status: open
+priority: high
+depends_on:
+  - gcft-00-blueprint
+summary: >
+  Create the Lean modules of docs/spine-brief.md §2 under GlobalClassFieldTheory/, each declaration carrying its
+  blueprint-faithful statement with a `sorry` body, named exactly as its `\lean{}` blueprint node. Wire every
+  module into the root aggregator, build green with sorries and ZERO own-module warnings, raise the census
+  baseline to the new total (the ONLY task allowed to raise it), regenerate the dashboard. No proofs yet.
+description: |
+  The blueprint DAG (gcft-00) now fixes the statements and the Lean decl names. Realise it as a typechecking
+  sorried scaffold.
+
+  ## Deliverables
+  1. The module tree of `docs/spine-brief.md` §2 (adapt file granularity to the blueprint you were given, but
+     keep its directory structure: Foundations/, Galois/, Archimedean/, IdeleCohomology/, FirstInequality/,
+     SecondInequality/, Cohomology/, InvariantMap/, FormationModule/, Reciprocity/, IdealTheoretic/,
+     FunctionField/, Analytic/). Module system throughout (`module`; `public import`; `@[expose] public section`);
+     the standard copyright header; a Mathlib-shaped module docstring (`# Title`, summary, `## Main
+     definitions`, `## Main statements`, `## Implementation notes` incl. "This file formalises blueprint chapter
+     `chap:…`", `## References` (NSW chapter/section), `## Tags`).
+  2. Each declaration has the EXACT statement its blueprint node specifies and a `sorry` body; its fully
+     qualified name equals its `\lean{}` node; `-- blueprint: <label>` sits directly above it (below the
+     docstring). Definitions whose VALUE is the deliverable may use `sorry` as the value with a faithful TYPE,
+     pinned by spec lemmas; REAL (sorry-free) definitions wherever the brief's convention says "thin wrapper"
+     (`IsGlobalField`, `Place`, `Place.completion`, `IsGlobalField.IdeleClassGroup`, `Place.inv`, …).
+  3. Wire every new module into `GlobalClassFieldTheory.lean` (directly or via a sub-aggregator it imports) so
+     none escapes the axiom sweep (`scripts/aggregator_check.py`).
+  4. `lake build` green (sorries are well-typed holes — no `error:`, and NO `warning:` on any own module: fix
+     unused variables, long lines, numeric projections (`x.1 → x.val`), unused simp args at source). Then:
+       python3 dashboard/generate.py
+       python3 scripts/sorry_census.py --set-baseline     # raise the baseline to the scaffold total
+     and commit `dashboard/SUMMARY.md` + `scripts/.sorry-baseline`.
+  5. `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`.
+
+  ## Honesty rules (binding)
+  - A `sorry` is the ONLY placeholder. No `native_decide`/`admit`/`sorryAx`/raw `axiom`/`unsafe`/
+    `@[implemented_by]`. Do not make any statement vacuous or type-degenerate to make it typecheck — the
+    statement must be the real theorem (NSW-faithful).
+  - Signatures pin CFT_clean's profinite `layerCohH*` stack and local-cft's `LocalField.*` API; `K : Type`.
+  - Mathlib naming, no umbrella namespace, zero own-module warnings, no strict debt (any unavoidable marker
+    gets a `dashboard/annotations.json` entry with its cause — the gate refuses unannotated markers).
+  - Never edit lakefile.toml / lean-toolchain / lake-manifest.json / scripts/.dependency-pins; never `lake update`.
+
+  ## Generate the proof frontier
+  After the scaffold lands, do NOT attempt proofs here. Report (in `notes` and `tasks_created`) the per-node
+  sorry counts and the blueprint `\uses` edges, so gcft-02 can emit one proof task per node with correct
+  `depends_on`. This task is complete when the sorried scaffold builds green and warning-free and the gate passes.
+notes: |
+  Filed by the operator at bootstrap, 2026-11-21. This raises the census baseline from 0 to the scaffold
+  total — the ONLY task permitted to raise it with anchored holes. Every later proof task ratchets it DOWN.
+  Keep node granularity aligned with the blueprint so critical-path depth is measurable once this lands.
+  Expect the dependency-change candidates of the brief (§4) to appear as sorried global declarations whose
+  honest proof is upstream; leave them sorried and anchored — the proof tasks file the `upstream/` proposals.

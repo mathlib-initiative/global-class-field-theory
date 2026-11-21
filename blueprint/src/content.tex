@@ -1,0 +1,28 @@
+% Global Class Field Theory — blueprint content (the NSW cohomological route, CNF Chapter VIII).
+%
+% BOOTSTRAP STUB. This file exists only to fix the location and the node convention. Task
+% gcft-00-blueprint replaces it with the full node graph (the DAG) authored from
+% docs/spine-brief.md and wires up the surrounding leanblueprint project (web.tex / print.tex /
+% macros).
+%
+% Node convention (see blueprint/README.md). Every spine node is a
+% \begin{definition}/\begin{theorem}/\begin{lemma}/... carrying
+%     \label{...}     a stable blueprint label (prefixed def: / thm: / lem: / rem: / chap:),
+%     \lean{<decl>}   the FULLY-QUALIFIED Lean declaration(s) realising it (comma separated),
+%     \uses{<labels>} its blueprint dependencies (the DAG edges),
+%     \leanok         ONLY on nodes whose declaration already exists upstream (Mathlib, the `cft`
+%                     dependency CFT_clean, or `localClassFieldTheory`): reused, never redefined,
+% and the precise mathematical statement. All other \lean{} names are the names the scaffold
+% must realise verbatim (with a `sorry` body until proved; the gate anchors every sorried decl
+% to its \lean{} node).
+%
+% Naming: Mathlib conventions, object-named namespaces (`NumberField`, `IsDedekindDomain`,
+% `groupCohomology`, `ClassFieldTheory`, ...), NO umbrella namespace `GlobalClassFieldTheory`.
+
+\chapter{Overview and conventions}\label{chap:overview}
+
+This blueprint is not yet authored. Task \texttt{gcft-00-blueprint} authors the node graph (the
+DAG of definitions and theorems, each tagged with the Lean declaration realising it and with its
+dependencies) from \texttt{docs/spine-brief.md}; until then the scaffold under
+\texttt{GlobalClassFieldTheory/} is empty and the gate's blueprint-anchoring check passes
+trivially (there is no sorried declaration to anchor).

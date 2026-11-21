@@ -1,0 +1,68 @@
+schema_version: "1"
+id: gcft-02-nodetasks
+title: "Generate one proof task per blueprint node from the committed DAG and scaffold"
+status: open
+priority: high
+depends_on:
+  - gcft-01-scaffold
+summary: >
+  Read the committed blueprint and the sorried scaffold and WRITE one task file per blueprint node (or
+  pre-split sub-node) under tasks/, with depends_on mirroring the \uses edges, so the orchestrator can schedule
+  the whole proof frontier in dependency order — chapters 0–10 first, the analytic chapter 11 last and marked
+  research-level. No Lean changes.
+description: |
+  This task turns the DAG into the swarm's work queue. It writes task files only.
+
+  ## Deliverables
+  1. For every blueprint node that names at least one sorried declaration, one `tasks/gcft-<NN>-<slug>.yaml`
+     in the house style (schema_version/id/title/status/priority/depends_on/summary/description/notes), small
+     and single-purpose. Hard nodes (`docs/spine-brief.md` §3: decomposition-equiv-local-galois,
+     local-factor-induced / idele-cohomology, herbrand-s-units, kummer-correspondence, kummer-norm-group /
+     second-inequality-kummer, sum-inv-zero-cyclic, artin-map-local, and the Ch11 analytic nodes) are split
+     along the brief's sub-steps into several tasks with explicit `depends_on` chains.
+  2. `depends_on` = the tasks owning the node's `\uses` dependencies (statement + proof); nodes already
+     `\leanok` (Mathlib / CFT_clean / local-cft) need no task. Dependency-change nodes (whose honest proof is
+     upstream — brief §4) get a task whose deliverable is the `upstream/<dep>/NNNN-<slug>/` proposal verified by
+     `scripts/upstream_check.sh`, NOT a local re-proof.
+  3. Priorities: critical-path nodes (brief §3) and Chapter 0's gateway node `thm:adic-is-local-field` get
+     `priority: high`; Chapter 11 tasks get `priority: default` and their descriptions start with
+     "RESEARCH-LEVEL (analytic): …" plus the brief's warning that no deliverable (a)–(d) depends on them.
+  4. Each task body carries the binding Protocol block (copy it once, verbatim, into every task):
+     - Fill the listed sorries in order, in the existing scaffold, using CFT_clean's PROFINITE stack and
+       local-cft's `LocalField.*` API at completions + Mathlib; read the blueprint node first — its NSW proof
+       sketch is the route.
+     - Statements are blueprint-pinned. Do not edit a signature to make it easier. If a statement is WRONG,
+       stop, record the counterexample/obstruction in `notes:`, leave the task open.
+     - Sorry-valued data is replaced by the blueprint's explicit construction, never an arbitrary
+       `Classical.choice` witness.
+     - Honesty: axiom-clean (`propext`, `Classical.choice`, `Quot.sound`); banned `native_decide`, `admit`,
+       `sorryAx`, raw `axiom`, `unsafe`, `@[implemented_by]`; zero own-module warnings fixed at source (never
+       `set_option linter.* false` / `@[nolint]` / `@[allow_numeric_proj]`); no new strict debt unless genuinely
+       necessary, then annotated in `dashboard/annotations.json` with its cause — debt is never hidden; a task
+       touching a marked declaration tries to retire the marker.
+     - Dependency changes go through `upstream/` proposals (worker brief rule 8); never copy a dependency's
+       definitions; never `lake update`; never edit the pin files.
+     - Out-of-reach goals stay `sorry` with their `-- blueprint:` anchor and a precise `notes:` obstruction;
+       new sorried helpers must be added to the `\lean{}` list of their node; the census may rise only by such
+       anchored helpers and the task's net effect must be a fall.
+     - Shared files: keep edits local to your decls; helpers immediately above their user; no reordering of
+       unrelated declarations.
+     - Blueprint status: when all Lean decls of a node are sorry-free and axiom-clean, add `\leanok` to the
+       node's statement and its `proof` environment.
+     - Ratchet and gate: `lake build` · `python3 dashboard/generate.py` · `python3 scripts/sorry_census.py
+       --set-baseline` · `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`; commit Lean, blueprint,
+       `dashboard/SUMMARY.md`, `dashboard/annotations.json`, `scripts/.sorry-baseline`, `upstream/*`, the task file.
+     - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
+  5. Validate: `uv run tend-task verify tasks` (from `/home/edison/workspace/tend`) must print "task set is
+     valid"; every YAML parses; ids unique; depends_on acyclic; a `complete` task never depends on an `open` one.
+  6. Record in `notes:`: the number of tasks generated per chapter, the roots, the longest chain (= measured
+     critical-path depth in tasks), and the ids of the dependency-change tasks.
+
+  ## Rules & gate
+  No Lean changes; census stays at the scaffold total; `bash scripts/global-cft-gate.sh` must still print
+  `GLOBAL-CFT GATE PASS` on the tree that adds the task files (task-only merges skip the build gate, but run it
+  anyway). Commit the task files and this file (`status: complete`, notes filled).
+notes: |
+  Filed by the operator at bootstrap, 2026-11-21. Mirror local-cft's lcft-02-nodetasks (which generated 44
+  tasks from a 96-node DAG with hard nodes 2/4 split); the global DAG is ~163 nodes with 8 hard nodes
+  pre-split, so expect 100+ tasks. Chebotarev (Ch11) LAST by construction of the depends_on graph.

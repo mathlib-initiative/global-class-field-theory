@@ -1,0 +1,84 @@
+schema_version: "1"
+id: gcft-00-blueprint
+title: "Author the leanblueprint DAG for the NSW cohomological route to global class field theory"
+status: open
+priority: high
+depends_on: []
+summary: >
+  Realise docs/spine-brief.md as blueprint/src/content.tex: the full Neukirch–Schmidt–Wingberg (Ch. VIII and
+  VII) dependency DAG for global class field theory over global fields (number fields AND function fields) —
+  every node a \begin{definition}/\begin{theorem}/\begin{lemma} with \label/\lean/\uses, every reused
+  Mathlib/CFT_clean/local-cft declaration a \leanok node, the rem:lean-conventions remark fixing every
+  Lean-facing decision — so the scaffold (gcft-01) can lay down the sorried Lean verbatim. No Lean content
+  changes; the gate must stay green (zero sorries).
+description: |
+  Blueprint-first means the statement graph comes before any Lean. You author the blueprint; the next task
+  lays down the matching sorried scaffold. The specification is `docs/spine-brief.md` — read ALL of it first
+  (the standing shapes, the 12 chapters, the module layout, the critical path and hard-node splits, the
+  dependency-change candidates, the 16 `rem:lean-conventions` decisions, the 7 ambiguities).
+
+  ## Deliverables
+  1. A working leanblueprint project under `blueprint/` (the `src/web.tex`, `print.tex`, `macros/*`,
+     `plastex.cfg`, `latexmkrc` are in place — verify they build) and `src/content.tex` replacing the stub.
+  2. `src/content.tex` encodes the brief as a dependency DAG. Each node carries:
+       - `\label{...}` — the stable label from the brief (`def:…`/`thm:…`; keep the brief's labels so the
+         critical path and the hard-node splits stay traceable),
+       - `\lean{<decl>, …}` — the FULLY-QUALIFIED Lean declaration name(s) that will realise it, in Mathlib
+         object-named namespaces (`IsGlobalField.Place.completion`, `NumberField.IdeleClassGroup.galRep`,
+         `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion`, …) — NEVER
+         `GlobalClassFieldTheory.*` (the naming lint rejects it),
+       - `\leanok` on every node whose declaration already exists upstream (Mathlib / `cft` / `localClassFieldTheory`),
+         which is then REUSED, never redefined — and `#check`ed against the pinned build (`lake env lean` on a
+         scratch file; keep the scratch under /tmp),
+       - `\uses{<labels>}` — the DAG edges (statement dependencies in the statement, proof-only ones in a
+         `\uses{}` inside the `proof` environment),
+       - the precise mathematical statement, with the **NSW theorem/proposition number** it formalises and any
+         deviation from NSW stated explicitly.
+  3. Chapter 0 opens with `\begin{remark}[Lean-facing conventions]\label{rem:lean-conventions}` recording ALL 16
+     decisions of the brief §5 plus your resolutions of the brief's §6 ambiguities (FF adele ring as one
+     restricted product; the `A^N ↔ C_{L^N}` bridge; whether chapters 4–7 stay on `J_{L,S}`; hard node 6's
+     ramified cyclotomic symbol; `HasFiniteQuotients` for FF rings of integers; FF Chebotarev optional).
+  4. Chapter order and sequencing: Ch0 Foundations → Ch1 Galois structure → Ch2 idèle cohomology → Ch3
+     archimedean → Ch4 first inequality → Ch5 second inequality (ALGEBRAIC, Chevalley/Kummer) → Ch6 general
+     `L/K` → Ch7 invariant map and Brauer–Hasse–Noether → Ch8 formation module → Ch9 reciprocity and existence
+     → Ch10 ideal-theoretic forms (ray class groups, conductors, Artin map on ideals, Kronecker–Weber, Hilbert
+     class field, function-field constant extensions) → Ch11 analytic (Hecke L-series, Chebotarev) LAST, with
+     its research-level nodes marked `\notready`-style in the prose (no deliverable of Ch8–10 may `\uses` Ch11).
+  5. Hard nodes (brief §3) are pre-split into their sub-lemmas as separate nodes; hard node 6
+     (`thm:sum-inv-zero-cyclic`) carries the brief's research-level warning in its prose.
+  6. A script check (record it in `notes:`): labels unique; every `\uses` resolves; graph acyclic; no `\lean`
+     name repeated across nodes; no umbrella namespace; every `\leanok` name resolves against the pinned build;
+     PDF builds with zero undefined references (`cd blueprint/src && latexmk -pdf -interaction=nonstopmode
+     -halt-on-error print.tex` from a /tmp copy if the toolchain is available; otherwise say so).
+
+  ## The two dependencies you reuse (never redefine)
+  `cft` (CFT_clean): `ClassFieldTheory.FormationModule`, `layerCohH2/H1`, `layerInf/Res/Cor`, `cyclicTarget/
+  Incl/Mul`, `layerIndex`, `rec`, `recMul`, `rec_denseRange`, `rec_ker`, `finiteRec*`, `nakayamaTateProfinite`,
+  `groupCohomology.herbrandG` (+ `_mul`, `_eq_one_of_finite`, `chi0`, `span_chi0`), cyclic periodicity,
+  `TateCohomology.IsInduced`/`tateSh`. `localClassFieldTheory`: `LocalField.*` (formationModule, inv, layerInv,
+  localReciprocityMap, normResidueMulEquiv(_unramified), brauerAddEquiv, herbrandG_units, integerUnits,
+  IsUnramified.*, frobenius, galMaximalUnramifiedEquivZHat, the existence theorem) and the field-generic
+  `SeparableClosure.*` layer bridge. Mathlib `6c9a0a07`: adeles/idèles, places and completions, Hilbert
+  decomposition theory, `arithFrobAt`, the unit theorem, class-group finiteness, cyclic Kummer theory,
+  cyclotomic Galois groups, Hilbert 90, `dedekindZeta` + class number formula, `HeckeCharacter` (defs only).
+  The sources are under `.lake/packages/cft/CFT/`, `.lake/packages/localClassFieldTheory/LocalClassFieldTheory/`
+  and `.lake/packages/mathlib/Mathlib/`.
+
+  ## Rules & gate
+  - Choose Lean decl names once, here, and keep gcft-01 faithful to them (`scripts/blueprint_anchor.py`
+    matches every sorried decl to a `\lean{}` node).
+  - `K : Type` (universe 0). `G_K = Gal(SeparableClosure K/K)`. NSW only as reference.
+  - No umbrella namespace (`scripts/naming_lint.py`). Mathlib conventions throughout.
+  - This task adds no Lean, so the sorry census stays 0; still run `bash scripts/global-cft-gate.sh` and
+    confirm `GLOBAL-CFT GATE PASS` before marking complete. Regenerate + commit `dashboard/SUMMARY.md` if
+    anything changed it.
+  - Commit `blueprint/**`. Do not edit lakefile.toml / lean-toolchain / lake-manifest.json /
+    scripts/.dependency-pins; never `lake update`.
+  - Record in `notes:` the node count, the `\leanok` count, the number of NEW Lean names for gcft-01, the
+    measured critical-path depth (longest `\uses` chain of to-prove nodes), and every brief ambiguity you
+    resolved and how.
+notes: |
+  Filed by the operator at bootstrap, 2026-11-21. First task of the global-CFT swarm. The blueprint README
+  (blueprint/README.md) states the \lean{}/\uses{} convention with a worked node example; local-cft's blueprint
+  (`.lake/packages/localClassFieldTheory/blueprint/src/content.tex`, esp. its rem:lean-conventions) is the house
+  style to match, and CFT_clean's source anchors (`-- blueprint.tex cf:...`) show the dependency's labels.
