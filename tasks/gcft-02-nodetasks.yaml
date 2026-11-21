@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-02-nodetasks
 title: "Generate one proof task per blueprint node from the committed DAG and scaffold"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-01-scaffold
@@ -66,3 +66,113 @@ notes: |
   Filed by the operator at bootstrap, 2026-11-21. Mirror local-cft's lcft-02-nodetasks (which generated 44
   tasks from a 96-node DAG with hard nodes 2/4 split); the global DAG is ~163 nodes with 8 hard nodes
   pre-split, so expect 100+ tasks. Chebotarev (Ch11) LAST by construction of the depends_on graph.
+
+  DONE (gcft-02, 2026-11-21). 184 task files under tasks/ (gcft-101 ... gcft-361; chapter blocks in
+  blueprint order: Ch0 1xx-13x, Ch1 14x-15x, Ch2 16x-18x, Ch3 19x, Ch4 20x-21x, Ch5 22x-24x, Ch6 25x,
+  Ch7 26x-28x, Ch8 29x-300, Ch9 31x-32x, Ch10 33x-34x, Ch11 35x-36x), generated from the committed
+  blueprint DAG (220 nodes, 184 to-prove), the sorried scaffold (main @487df02: 295 sorried declarations,
+  369 sorries) and a kernel-level sorry trace of the built scaffold. Task files only: no Lean, blueprint,
+  script, dashboard or baseline change (census 369 = baseline 369). `uv run tend-task verify tasks` ->
+  "task set is valid"; all 187 YAMLs parse; GLOBAL-CFT GATE PASS on the tree with the task files.
+
+  TASKS PER CHAPTER (184 = 174 proof + 8 dependency-change + 1 assessment + 1 certification milestone):
+  Ch0 foundations 32 . Ch1 galois 12 . Ch2 idele-cohomology 21 . Ch3 archimedean 7 . Ch4 first-inequality 11
+  . Ch5 second-inequality 23 . Ch6 h1-h2 5 . Ch7 invariant-map 21 . Ch8 formation-module 10 . Ch9
+  reciprocity 17 . Ch10 ideal-theoretic 14 . Ch11 analytic 11. One task per sorried node (169) plus pre-split
+  sub-node tasks: def:local-extension 2 (hard 1 (a): Dedekind form / global places), thm:idele-topology 2,
+  def:idele-galois-action 2, thm:s-units-log-lattice 2 (hard 3), thm:kummer-correspondence 3 (hard 4
+  (b)-(c) / (d) / converse), thm:local-pow-index 2 (hard 5 (a): upstream LocalField statement / place-level
+  corollary), thm:chevalley-intersection 3 (hard 5 (c)(a)/(b)/(c)), thm:second-inequality-reduction 2,
+  thm:abhn 2, thm:artin-map-local 2 (hard 7: finite / real places), thm:hecke-l-continuation 2 (hard 8);
+  plus gcft-267-sum-inv-zero-assessment (hard node 6, brief §3 item 6: assess before any research proof)
+  and gcft-300-formation-module-certify (deliverable (a) milestone certifying the sorry-free
+  def:global-formation-module, thm:is-class-formation, def:artin-map, def:tate-nakayama-global).
+  Coverage (scratch checker): every one of the 295 sorried declarations / 369 sorries is listed by exactly
+  one task.
+
+  ROOTS (17; depends_on only gcft-01-scaffold): gcft-101-polynomial-finite-quotients, gcft-103-global-field,
+  gcft-106-height-one-to-finite-place, gcft-108-ff-infinite-places, gcft-111-adic-residue-finite,
+  gcft-141-place-action, gcft-143-local-extension-dedekind, gcft-173-tate-cohomology-pi-upstream,
+  gcft-175-tate-cohomology-colimit-upstream, gcft-191-arch-units-rep, gcft-201-herbrand-induced-upstream,
+  gcft-205-lattice-herbrand-upstream, gcft-221-kummer-pairing, gcft-226-kummer-unramified-criterion-upstream,
+  gcft-227-local-pow-index-upstream, gcft-267-sum-inv-zero-assessment, gcft-331-ray-class-group.
+
+  LONGEST CHAIN (measured critical-path depth in tasks): 46, ending at gcft-359-chebotarev (tied with its
+  sibling leaf gcft-360-bauer); 42 without the Ch11 sequencing edges below (blueprint node depth 41; the
+  pre-splits add one level). One longest chain (several tie): 106 -> 110 -> 114 -> 115 -> 144 -> 162 ->
+  163 -> 168 -> 169 -> 170 -> 174 -> 202 -> 209 -> 210 -> 211 -> 229 -> 231 -> 236 -> 237 -> 238 -> 241 ->
+  242 -> 243 -> 252 -> 254 -> 255 -> 265 -> 273 -> 275 -> 276 -> 277 -> 278 -> 298 -> 299 -> 300 -> 312 ->
+  326 -> 327 -> 351 -> 352 -> 353 -> 354 -> 356 -> 357 -> 358 -> 359. Depth of the deliverables: gcft-300 formation module 35, gcft-324
+  existence 36, gcft-280 ABHN 31, gcft-281 Hasse norm 24, gcft-339 Artin reciprocity for ideals 37,
+  gcft-340 Kronecker-Weber 38, gcft-341 Hilbert class field 38.
+  CHAPTER 11 LAST BY CONSTRUCTION: the two roots of the Ch11 subgraph (gcft-351-ray-class-character,
+  gcft-361-ff-chebotarev) carry 10 sequencing edges each, to the 10 sinks of the Ch0-10 subgraph (102, 164,
+  177, 280, 281, 327, 340, 341, 343, 344), so no Ch11 task is ready before every Ch0-10 task is complete;
+  these 20 edges are operator sequencing ("Chapter 11 is sequenced LAST"), not \uses edges, and are labelled
+  so in the two task bodies (dropping them restores pure \uses mirroring). Isolation checked the other way:
+  no Ch0-10 task has a Ch11 task in its depends_on closure.
+
+  DEPENDENCY-CHANGE TASKS (8; deliverable = upstream/<dep>/NNNN-<slug>/ verified by
+  scripts/upstream_check.sh, NOT a local re-proof; proposal numbers reserved; the local declarations stay
+  sorried + anchored with a notes: pointer, rule 8 (d)): local-cft — gcft-113-adic-is-local-field-upstream
+  (0001, the gateway; its residue-field/compactness chain is Mathlib infrastructure proved HERE by
+  gcft-111/112, rule 5, and copied into the patch), gcft-226-kummer-unramified-criterion-upstream (0002,
+  restated without this repo's Field.kummerExtension), gcft-227-local-pow-index-upstream (0003,
+  LocalField.index_range_powMonoidHom; the place-level corollary is proof task gcft-228),
+  gcft-271-local-symbol-cyclotomic-upstream (0004, RESEARCH, restated for an abstract local field per the
+  gcft-01 review follow-up (v)); CFT_clean — gcft-173-tate-cohomology-pi-upstream (0001),
+  gcft-175-tate-cohomology-colimit-upstream (0002), gcft-201-herbrand-induced-upstream (0003),
+  gcft-205-lattice-herbrand-upstream (0004). Deliberately NOT routed upstream (recorded in the tasks):
+  thm:isUnramified-compare (gcft-149: local-cft's LocalField.ramificationIdx/inertiaDeg/IsUnramified are
+  definitional wrappers of Mathlib's notions, so unfolding them is the thin rfl use rule 3 allows; a proposal
+  only if a genuinely local lemma is missing) and thm:artin-map-local (gcft-317/318: the finite-level route
+  accepted at the gcft-00 review; upstream/cft only if rec functoriality turns out to be needed).
+  Completion semantics: a dependency-change task completes when its proposal is filed and verified; the
+  pin bump that brings it must land the adoption diff its README spells out (same-named declarations in both
+  repositories would break the build). Every task whose closure contains one carries a "Pending upstream"
+  paragraph: before the bump its declarations may reach sorryAx ONLY through the kept declarations (trace
+  recorded in notes:), and such nodes get \leanok only after the bump (the post-bump adoption sweeps it).
+
+  EDGES. depends_on = blueprint \uses (statement + proof) mapped to the owning tasks, traced through the 15
+  sorry-free to-prove nodes (which own no task, except the four certified by the milestone gcft-300, whose
+  users depend on it), plus 7 KERNEL edges found by a scratch walk of the built scaffold's kernel graph
+  (every sorried declaration a task's statements reach is owned by a task in its depends_on closure):
+  116/117/129/228/333 -> 114 (C_K and IdeleGroup.unitEmbedding use Place.eventually_algebraMap_mem_integers;
+  Place.normalizedAbs uses FinitePlace.finite_residueField), 208 -> 142 (Place.over), 341 -> 332
+  (hilbertClassField via the ray class group); and 10 MANUAL edges where a node's proof needs a node its
+  \uses omits (found by reading the proofs/definitions; a \ref-in-prose scan found only one more, the
+  almost-all-unramified one): 145 -> 142, 148 -> 152, 151 -> 149, 180 -> 142, 180 -> 145, 228 -> 115,
+  264 -> 149, 268 -> 151, 268 -> 149, 279 -> 275. Each blueprint gap is a hygiene item ("add \uses{...}") of
+  the owning or certifying task, so the blueprint catches up with the queue. Scratch checker results: the
+  depends_on closure of every task contains the owners of the full transitive \uses closure of its nodes
+  (sub-node overrides respected), and the kernel requirements; acyclic; ids unique.
+
+  CERTIFICATION of the 15 sorry-free to-prove nodes (each exactly once): gcft-300 (def:global-formation-module,
+  thm:is-class-formation, def:artin-map, def:tate-nakayama-global); folded into the earliest using task whose
+  closure covers the node's needs: def:finite-place-intrinsic -> 106, def:place -> 141, def:idele-class-group
+  -> 116, def:global-ramification -> 145, def:decomposition-group -> 152, def:place-inv -> 197,
+  thm:fixed-field-global -> 292, def:layer-inv -> 299, def:modulus -> 331, def:hilbert-class-field -> 341,
+  def:global-dirichlet-density -> 361.
+
+  PRIORITIES: high 94 = slack 0 (64) or 1 (11) on the longest chain to the Ch8-10 deliverables, every brief
+  §3 critical-path node (40 task hits, incl. all pre-split sub-tasks), the gateway gcft-113, the 8
+  dependency-change tasks (external PR / pin-bump latency) and the hard-node-6 research chain (267, 271,
+  272, 273: research starts on day one and has ~20 task levels of slack before it blocks 273's critical
+  position); default 90, including all 11 Ch11 tasks, whose descriptions start with "RESEARCH-LEVEL
+  (analytic): ..." and quote the brief's warning that no deliverable (a)-(d) depends on them.
+
+  ROUTED gcft-01 REVIEW FOLLOW-UPS: (i) the sorry-free helpers go into their nodes' \lean{} lists via the task
+  owning/certifying the node (normalizedAbs/ord/degree/constantFieldCard -> 122; evalRingHom/mulSingle/
+  component/ofCompletion -> 116; Place.over -> 142; restrictGal(Comap) -> 148; invComap -> 197;
+  localSymbol(Comap) -> 268; IsChevalleySet -> 230; IsChevalleyPlaces -> 231; Modulus.one -> 341;
+  cyclotomicModulus -> 340; sepClosureEmbedding -> 316; openNormalCore/topOpenNormal/ideleClassLayer/
+  ideleClassTransition/ideleClassLayerAction -> 292; absoluteGaloisEmbeddingAb -> 317); (ii) align the
+  thm:local-factor-induced text -> 169; (iii) optional FiniteIndex strengthening -> 234, 238; (v) restate the
+  cyclotomic symbol for an abstract local field -> 271; (vi) retire the two soft `change`s of
+  AdeleRing.mulSingle and its annotations.json key -> 116. The TechDebt Part II idioms (pin taxonomy for the
+  32 sorry-valued data declarations, LiesOver-transport unfolding lemmas, inherited Shapiro debt) are quoted
+  in the tasks that meet them. Every task body carries the binding Protocol block verbatim (checked).
+
+  Generator and checker are scratch tooling under /tmp (not committed, as in lcft-02): Python over
+  scripts/blueprint_dag_check.py's parser + the dashboard's comment stripper, and a Lean kernel walk
+  mirroring scripts/axiom_sweep.lean.
