@@ -167,6 +167,8 @@ notes: |
     proof is field theory; otherwise the unusedSectionVars linter warns and the gate fails). Dry run:
     the post-adoption LocalIndices.lean compiles against the patched local-cft with the global
     lakefile options (only the 2 sorry notices of index_range_powMonoidHom, owned by gcft-227/228);
-    the diff applies with git apply --check. Census -2 at the bump.
+    the diff applies with git apply --check. Census -2 at the bump. Bump-alone dry run: the global
+    root module GlobalClassFieldTheory.lean (the only global module importing the local-cft root)
+    compiles against the patched local-cft and sees both the upstream and the local names.
   - Downstream (gcft-233/234/235/236/237, then 238) use the local statements as they stand and
     inherit "pending upstream" from this proposal until the pin bump.

@@ -150,17 +150,23 @@ Global nodes that need it:
    `IsGlobalField.Place.index_range_powMonoidHom` (owned by the global tasks gcft-227/gcft-228); the
    two consumer theorems, with their statements verbatim, are proved and axiom-clean
    (`[propext, Classical.choice, Quot.sound]`).
-6. `bash scripts/upstream_check.sh local-cft upstream/local-cft/0002-kummer-unramified-criterion`
+6. Bump-alone dry run: global-class-field-theory's root module `GlobalClassFieldTheory.lean` (it
+   imports every global module and the local-cft root, the only global module that does) compiles
+   with `lean` against the patched local-cft build, and a file importing it sees both
+   `LocalField.isUnramified_iff_of_pow_eq_of_adjoin_eq_top` and the global
+   `LocalField.isUnramified_kummer_iff`: no clash. (Every global content module imports specific
+   local-cft modules, none of which the series changes.)
+7. `bash scripts/upstream_check.sh local-cft upstream/local-cft/0002-kummer-unramified-criterion`
    (global repo; local-cft's own gate `scripts/local-cft-gate.sh` on a scratch of the pinned rev with
    this series applied) — `PASS`, final block at the end.
 
 ## Adoption at the pin bump (global-class-field-theory; operator)
 
 No name clashes: none of the five new names, nor the two adoption helpers below, is declared in
-global-class-field-theory, Mathlib or CFT_clean (checked by `grep` on the pinned trees; the
-adoption dry run also loads the global modules together with the patched local-cft), and the new
-file adds no instance, `simp` lemma or notation, so the bump alone changes nothing downstream. The
-pin bump that brings this PR in should land together with:
+global-class-field-theory, Mathlib or CFT_clean (checked by `grep` on the pinned trees, and by the
+bump-alone dry run, verification item 6), and the new file adds no instance, `simp` lemma or
+notation, so the bump alone changes nothing downstream. The pin bump that brings this PR in should
+land together with:
 
 1. the diff below: `GlobalClassFieldTheory/SecondInequality/LocalIndices.lean` imports
    `LocalClassFieldTheory.Unramified.Kummer` and proves `LocalField.isUnramified_kummer_iff` and
