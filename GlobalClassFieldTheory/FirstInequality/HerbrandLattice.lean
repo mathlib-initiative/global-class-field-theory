@@ -18,6 +18,10 @@ degrees `0` and `-1`), and two `G`-stable full lattices in the same real represe
 same Herbrand quotient (they are commensurable up to isomorphism, finite modules have `h = 1`, and
 `h` is multiplicative).
 
+## Main definitions
+
+None: this file only states theorems.
+
 ## Main statements
 
 * `groupCohomology.herbrandG_coind`: `h(G, Coind_H^G A) = h(H, A)`.

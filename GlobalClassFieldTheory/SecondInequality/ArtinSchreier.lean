@@ -16,6 +16,10 @@ For a global field `K` of characteristic `p` and a cyclic extension `L / K` of d
 through with Artin–Schreier theory in place of Kummer theory, using the additive local indices
 `[K_v : ℘(K_v) + 𝒪_v]` (local-cft's Artin–Schreier counting).
 
+## Main definitions
+
+None: this file only states theorems.
+
 ## Main statements
 
 * `IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_charP`.

@@ -16,6 +16,10 @@ For a finite Galois extension `L / K` of global fields, `#H²(Gal(L/K), C_L) ∣
 sequence `0 → H²(G, Lˣ) → H²(G, J_L) → H²(G, C_L)` is exact, so a global Brauer class which is split
 at every place is trivial (NSW (8.1.17)).
 
+## Main definitions
+
+None: this file only states theorems.
+
 ## Main statements
 
 * `IsGlobalField.IdeleClassGroup.natCard_groupCohomology_two_dvd`: `#H²(G, C_L) ∣ [L : K]`.

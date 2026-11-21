@@ -1302,7 +1302,7 @@ many $v\in S$.
 
 \begin{theorem}[Tate cohomology commutes with directed unions]
 \label{thm:tate-cohomology-colimit}
-\lean{TateCohomology.isColimit_tateCohomology_of_directed}
+\lean{TateCohomology.isColimitTateCohomologyOfIsFiltered}
 \uses{def:galois-units-rep}
 For a finite group $G$, a $G$-module $A$ and a directed family of $G$-submodules $A_i$ with
 $\bigcup_iA_i=A$, $\Hhat^q(G,A)=\varinjlim_i\Hhat^q(G,A_i)$ (an \texttt{IsColimit} in
@@ -1417,7 +1417,7 @@ Mathlib's \texttt{Complex.real\_algHom\_eq\_id\_or\_conj}.
 
 \begin{theorem}[Tate cohomology of $\C^\times$]
 \label{thm:arch-tate-cohomology}
-\lean{Complex.tateCohomology_units_even_addEquiv, Complex.isZero_tateCohomology_units_odd,
+\lean{Complex.tateCohomologyUnitsEvenAddEquiv, Complex.isZero_tateCohomology_units_odd,
   Complex.natCard_groupCohomology_two_units}
 \uses{def:arch-units-rep, def:herbrand}
 For $G=\Gal(\C/\R)$: $\Hhat^{2k}(G,\C^\times)\cong\R^\times/\R_{>0}\cong\Z/2$, $\Hhat^{2k+1}(G,\C^\times)=0$,

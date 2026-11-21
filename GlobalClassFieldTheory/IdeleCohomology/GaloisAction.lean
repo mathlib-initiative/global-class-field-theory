@@ -33,6 +33,15 @@ local norms.
 * `IsGlobalField.IdeleClassGroup.galoisMap`: its effect on cohomology (inflation, restriction).
 * `IsGlobalField.IdeleGroup.norm`, `IsGlobalField.IdeleClassGroup.norm`: idèlic norms.
 
+## Main statements
+
+* `IsGlobalField.AdeleRing.galAction_apply`, `IsGlobalField.AdeleRing.continuous_galAction`,
+  `IsGlobalField.IdeleGroup.galAction_principalSubgroup`: the Galois action.
+* `IsGlobalField.IdeleClassGroup.shortComplex_shortExact`: `0 → Lˣ → J_L → C_L → 0` is exact.
+* `IsGlobalField.IdeleClassGroup.map_injective`, `IsGlobalField.IdeleClassGroup.map_comp`,
+  `IsGlobalField.IdeleClassGroup.map_smul`: the transition maps.
+* `IsGlobalField.IdeleGroup.norm_unitEmbedding`: the idèlic norm extends the field norm.
+
 ## Implementation notes
 
 This file formalises the first part of blueprint chapter `chap:idele-cohomology` (nodes

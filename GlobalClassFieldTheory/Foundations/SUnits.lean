@@ -15,6 +15,10 @@ For a global field `K` and a finite nonempty set `S ⊇ S_∞` of places, the gr
 `K`). For function fields this is proved through the divisor map and the finiteness of the class
 group; for number fields from Dirichlet's unit theorem.
 
+## Main definitions
+
+None: this file only states theorems.
+
 ## Main statements
 
 * `FunctionField.rank_sUnits`: the `S`-unit theorem for function fields.

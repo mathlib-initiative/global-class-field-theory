@@ -14,6 +14,10 @@ A global field `K` is dense in `∏_{v ∈ S} K_v` for every finite set `S` of p
 give inequivalent nontrivial absolute values, so Mathlib's abstract weak approximation theorem
 applies, together with the density of `K` in each completion.
 
+## Main definitions
+
+None: this file only states theorems.
+
 ## Main statements
 
 * `IsGlobalField.denseRange_algebraMap_pi_completion`: weak approximation.

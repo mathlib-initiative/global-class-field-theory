@@ -18,8 +18,12 @@ pieces of homological algebra behind NSW (8.1.2), `Ĥ^q(G, J_L) = ⊕_v Ĥ^q(G_w
 ## Main definitions
 
 * `TateCohomology.tateCohomologyPiIso`: `Ĥ^q(G, ∏_i A_i) ≅ ∏_i Ĥ^q(G, A_i)`.
-* `TateCohomology.isColimit_tateCohomology_of_directed`: Tate cohomology preserves filtered
+* `TateCohomology.isColimitTateCohomologyOfIsFiltered`: Tate cohomology preserves filtered
   colimits.
+
+## Main statements
+
+The two definitions above are the statements: an isomorphism and a colimit structure.
 
 ## Implementation notes
 
@@ -60,7 +64,7 @@ def tateCohomologyPiIso {ι : Type u} (A : ι → Rep.{u} k G) (n : ℤ) :
 `c`, the image of `c` under `Ĥ^q(G, -)` is a colimit cocone in `ModuleCat`, i.e.
 `Ĥ^q(G, A) = lim→ Ĥ^q(G, A_i)`. (NSW (8.1.2) proof. Dependency-change candidate for CFT_clean.) -/
 -- blueprint: thm:tate-cohomology-colimit
-def isColimit_tateCohomology_of_directed {J : Type u} [SmallCategory J] [IsFiltered J]
+def isColimitTateCohomologyOfIsFiltered {J : Type u} [SmallCategory J] [IsFiltered J]
     (F : J ⥤ Rep.{u} k G) (c : Cocone F) (hc : IsColimit c) (n : ℤ) :
     IsColimit ((tateCohomologyFunctor n).mapCocone c) :=
   sorry

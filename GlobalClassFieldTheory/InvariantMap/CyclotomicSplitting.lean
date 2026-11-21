@@ -16,6 +16,10 @@ extension whose local degrees at the finite places of `S` are divisible by `m` a
 real places of `S` complex (NSW (8.1.9)). Taking `S` the support of the local invariants of a
 global Brauer class and `m = [L : K]`, the class is split by a cyclic extension (NSW (8.1.14)(i)).
 
+## Main definitions
+
+None: this file only states theorems.
+
 ## Main statements
 
 * `IsGlobalField.exists_isCyclic_finrank_eq`: cyclic extensions of every degree.

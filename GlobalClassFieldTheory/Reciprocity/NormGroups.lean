@@ -14,6 +14,10 @@ Norm groups `N_{L/K} C_L` of finite separable extensions are open of finite inde
 subgroups of the compact group `C_K^0` have finite index, and for number fields every open subgroup
 of `C_K` has finite index.
 
+## Main definitions
+
+None: this file only states theorems.
+
 ## Main statements
 
 * `IsGlobalField.IdeleClassGroup.isOpen_range_norm`,

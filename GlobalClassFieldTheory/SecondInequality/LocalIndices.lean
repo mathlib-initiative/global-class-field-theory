@@ -17,6 +17,10 @@ the Kummer extension `K_v(a^{1/n})` is unramified iff `a ∈ 𝒪_vˣ K_vˣⁿ`,
 `a ∈ K_vˣⁿ`. The index of the `n`-th powers is `[K_vˣ : K_vˣⁿ] = n · #μ_n(K_v) / |n|_v`, which also
 holds at the archimedean places with the normalised absolute values.
 
+## Main definitions
+
+None: this file only states theorems.
+
 ## Main statements
 
 * `LocalField.isUnramified_kummer_iff`, `LocalField.finrank_kummer_eq_one_iff`.

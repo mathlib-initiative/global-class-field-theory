@@ -18,6 +18,10 @@ product of the `L`-series of the ray class characters of modulus `𝔪` that fac
 `ζ_L` at `s = 1` with this factorisation gives `L(1, χ) ≠ 0` for every nontrivial ray class
 character `χ`.
 
+## Main definitions
+
+None: this file only states theorems.
+
 ## Main statements
 
 * `NumberField.dedekindZeta_eq_prod_LSeries`: `ζ_L(s) = ∏_{𝔓 ∣ 𝔪_f} (1 - N𝔓^{-s})⁻¹ ∏_χ L(s, χ)`

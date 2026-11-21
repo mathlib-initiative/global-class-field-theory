@@ -17,6 +17,10 @@ every place splits completely in the constant-field extension `K_d`, so
 `N_{K_d/K} C_{K_d} = C_K` and `K_d = K` by the first inequality. Hence
 `0 → C_K^0 → C_K → ℤ → 0` is exact (NSW (8.1.26)).
 
+## Main definitions
+
+None: this file only states theorems.
+
 ## Main statements
 
 * `IsGlobalField.IdeleClassGroup.degree_surjective`: F. K. Schmidt's theorem.

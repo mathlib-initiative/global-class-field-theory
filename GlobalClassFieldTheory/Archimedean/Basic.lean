@@ -17,7 +17,7 @@ public import Mathlib.LinearAlgebra.Complex.Module
 
 ## Main definitions
 
-* `Complex.tateCohomology_units_even_addEquiv`: `Ĥ^{2k}(Gal(ℂ/ℝ), ℂˣ) ≃+ ℤ/2`.
+* `Complex.tateCohomologyUnitsEvenAddEquiv`: `Ĥ^{2k}(Gal(ℂ/ℝ), ℂˣ) ≃+ ℤ/2`.
 
 ## Main statements
 
@@ -29,7 +29,7 @@ public import Mathlib.LinearAlgebra.Complex.Module
 This file formalises the first half of blueprint chapter `chap:archimedean` (nodes
 `def:arch-units-rep`, `thm:arch-tate-cohomology`), with the statement shapes of local-cft so that
 the place-wise constructions of the later chapters are uniform over all places. The isomorphism
-`tateCohomology_units_even_addEquiv` is between groups of order two, hence unique.
+`tateCohomologyUnitsEvenAddEquiv` is between groups of order two, hence unique.
 
 ## References
 
@@ -59,7 +59,7 @@ theorem natCard_algEquivReal : Nat.card (ℂ ≃ₐ[ℝ] ℂ) = 2 :=
 /-- `Ĥ^{2k}(Gal(ℂ/ℝ), ℂˣ) ≅ ℝˣ / N(ℂˣ) = ℝˣ / ℝ_{>0} ≅ ℤ/2` (periodicity; unique, both groups having
 order two). (NSW (7.2.17).) -/
 -- blueprint: thm:arch-tate-cohomology
-def tateCohomology_units_even_addEquiv (k : ℤ) :
+def tateCohomologyUnitsEvenAddEquiv (k : ℤ) :
     tateCohomology (Rep.ofAlgebraAutOnUnits ℝ ℂ) (2 * k) ≃+ ZMod 2 :=
   sorry
 

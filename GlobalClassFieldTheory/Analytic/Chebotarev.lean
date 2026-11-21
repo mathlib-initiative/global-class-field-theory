@@ -17,6 +17,10 @@ primes of `K` unramified in `L` whose Frobenius class is `C` have Dirichlet dens
 of completely split primes up to a set of density zero (Bauer). The function-field analogue holds
 for the Dirichlet density of sets of places.
 
+## Main definitions
+
+None: this file only states theorems.
+
 ## Main statements
 
 * `NumberField.hasDirichletDensity_arithFrobAt_mem_conjClass`: **Čebotarev's density theorem**.
