@@ -312,6 +312,7 @@ $\F_q[t]$, which has finite quotients.
 \begin{definition}[Global fields]
 \label{def:global-field}
 \lean{IsGlobalField, IsGlobalField.ofNumberField, IsGlobalField.of_functionField}
+\leanok
 \uses{def:number-field, def:function-field}
 \texttt{class IsGlobalField (K : Type*) [Field K] : Prop}: $K$ is a number field, or there are a
 prime $p$ and an embedding $\F_p(t)\to K$ (\texttt{Algebra (RatFunc (ZMod p)) K}) making $K$ a
@@ -320,6 +321,14 @@ in one variable over a finite field''. \texttt{IsGlobalField.ofNumberField} is a
 \texttt{IsGlobalField.of\_functionField} (any finite $\F_q$ and \texttt{FunctionField Fq K}) is a
 theorem (Remark~\ref{rem:lean-conventions}, item 2).
 \end{definition}
+\begin{proof}
+\leanok
+Number fields: the first alternative. Function fields (\texttt{IsGlobalField.of\_functionField}):
+the characteristic $p$ of the finite field $\F_q$ is prime and $\F_q/\F_p$ is finite, so
+$\F_q(t)/\F_p(t)$ is finite with $[\F_q(t):\F_p(t)]=[\F_q:\F_p]$ (Mathlib's
+\texttt{RatFunc.rank\_ratFunc\_ratFunc}); hence $K$ is finite over $\F_p(t)$ through the tower
+$\F_p(t)\subseteq\F_q(t)\subseteq K$.
+\end{proof}
 
 \begin{theorem}[Separating transcendentals]
 \label{thm:ff-separating-transcendental}
