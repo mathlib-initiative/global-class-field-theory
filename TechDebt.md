@@ -54,11 +54,23 @@ localClassFieldTheory=3a96363 mathlib=6c9a0a0`), and neither proof's kernel clos
 | `localClassFieldTheory` | `3a963635f` | 0 | 0 | 0 | `.lake/packages/localClassFieldTheory/TechDebt.md`; its `dashboard/SUMMARY.md`: 6 soft `convert` sites in 3 modules — `Foundations.Layers` 1 (`isDiscrete_unitsRep`, annotated removable), `InvariantMap.Order` 4 (`NormalBasisLatticeBound.*`, annotated `removable:false`, cause `idiomatic`), `Unramified.Basic` 1 (`frobenius_restrict`, annotated `removable:false`, cause `idiomatic`); all 6 carry entries in its `annotations.json` |
 | `mathlib` | `6c9a0a07` | — | — | — | (pin only) |
 
-Open dependency-change proposals under `upstream/`: 0. Reserved by the task set (gcft-02; a proposal is the
-deliverable of each of these tasks, none filed yet): `upstream/local-cft/0001-adic-completion-local-field` (gcft-113),
-`0002-kummer-unramified-criterion` (gcft-226), `0003-local-pow-index` (gcft-227), `0004-cyclotomic-local-symbol`
-(gcft-271); `upstream/cft/0001-tate-cohomology-pi` (gcft-173), `0002-tate-cohomology-colimit` (gcft-175),
+Open dependency-change proposals under `upstream/`: **1** — `upstream/local-cft/0002-kummer-unramified-criterion/`
+(gcft-226; filed 2026-11-21, re-verified at its review: local-cft's own gate PASS on the patched scratch, 5 new
+headers / 0 existing headers changed, 0 markers added — Part III, the gcft-226 entry). Reserved by the task set
+(gcft-02; a proposal is the deliverable of each of these tasks, not yet filed): `upstream/local-cft/0001-adic-completion-local-field`
+(gcft-113), `0003-local-pow-index` (gcft-227), `0004-cyclotomic-local-symbol` (gcft-271);
+`upstream/cft/0001-tate-cohomology-pi` (gcft-173), `0002-tate-cohomology-colimit` (gcft-175),
 `0003-herbrand-coind` (gcft-201), `0004-herbrand-lattice` (gcft-205).
+
+*Sync addendum (2026-11-21, review of `gcft-226-kummer-unramified-criterion-upstream`, worker commit `c6d70f6`, branch
+base `7ecaccb`): the gate's `python3 dashboard/generate.py` on the branch is byte-identical to the committed
+`dashboard/SUMMARY.md`; on this branch no figure of the table above moves (frontier 369 / 52 files, strict 0, soft 2
+under one key, dependency rows unchanged, pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`) — the
+only movement is the proposals line just above (0 → 1). `main` has moved on in parallel (local `main` `f0dcdba`, `origin/main` `8028bcf`;
+gcft-108 and gcft-103 merged: frontier 366 / baseline 366); the "Last synced" paragraph above is deliberately left for `main`'s version (it rewrites
+those lines), the merge `main`+this branch is conflict-free (`git merge-tree --write-tree main HEAD`), and on the merged
+tree the generator reproduces the committed `SUMMARY.md` byte-for-byte (366 sorries, 1 open proposal; census 366 ≤
+baseline 366) — so the post-merge mirror is `main`'s frontier row plus this proposals line.*
 
 ---
 
@@ -217,6 +229,32 @@ until then it is inherited exposure recorded in Part III. The `HomologyIndIsoCoi
 `maxHeartbeats 400000` + `respectTransparency false` pair on the Shapiro/coinflation compatibility — precisely the
 machinery `thm:local-factor-shapiro`/`thm:idele-cohomology` will import; the scaffold reviewer should list it under
 inherited debt the moment `IdeleCohomology/LocalFactors.lean` imports `TateCohomology.Shapiro*`.
+
+**Re-verifying a dependency-change proposal is four mechanical checks, and the summary's `STATEMENT-HEADERS CHANGED`
+line is not one of them (gcft-226 review).** (1) *The dependency's own gate*: `bash scripts/upstream_check.sh <dep>
+<dir>` on the reviewer's side — it keeps the scratch on PASS, and the scratch is where every further probe runs
+(`lake env lean` there sees the patched dependency: `#print axioms` of each new name, `#lint in LocalClassFieldTheory`,
+the dependency's `scripts/blueprint_uses_walk.py`, and — because local-cft's playbook Part I §3 demands it when
+`blueprint/src/` is touched — `latexmk -pdf … print.tex` from a `/tmp` copy of the patched blueprint, compared against
+the unpatched one for new warnings). (2) *The header count*: on `main`'s `scripts/upstream_gate_lib.sh` the final block
+prints `STATEMENT-HEADERS CHANGED: 0` for EVERY proposal, because `headers="$(ugl_statement_headers …)"` runs the
+detector in a `$(…)` subshell and the `UGL_HEADERS_CHANGED` it sets never reaches the summary (gcft-201's branch fixes
+it; not on `main` at this writing). Read the detector's own output — `<scratch>.logs/statement-headers.txt`, or the
+`(gate) statement-change detector` section of the run — and report *that*: it lists every `-`/`+` declaration-header
+line, so a proposal that only ADDS declarations shows `+` lines only (gcft-226: 5 `+`, 0 `-`), and "no existing
+statement changed" is the absence of `-` lines, not a `0`. (3) *The adoption claim*: the README's "post-adoption
+file compiles" is reproducible without a second build of this repo — extract the README's ```diff block, `git apply
+--check` it on the branch, apply it to a `git archive` copy of the touched files, and compile the Lean file with
+`lean` under `LEAN_PATH` = this repo's `lake env printenv LEAN_PATH` with the dependency's `.lake/build/lib/lean` entry
+replaced by the scratch's (the scratch copied the prebuilt build, so every other `.olean` is byte-identical and only
+the new module differs), passing the lakefile's `leanOptions` as `-D` flags; append `#print axioms` for the adopted
+names. For gcft-226 that gave exactly the two sorry notices the README predicts (the `index_range_powMonoidHom` pair,
+owned by gcft-227/228) and `[propext, Classical.choice, Quot.sound]` for both consumer theorems and both helpers.
+(4) *Inherited exposure*: a kernel walk from a non-`module` scratch file sees only the TYPES of imported theorems
+(proof bodies live in `.olean.private`), so "reaches N dependency declarations" from `getUsedConstantsAsSet` is an
+undercount; settle reachability of the dependency's marker sites by import closure plus declaration order instead
+(gcft-226: the new file imports only `Unramified.Basic` ← `Foundations.Basic`, neither of which holds a strict site,
+and the one soft site of `Unramified.Basic`, `frobenius_restrict`, is declared after everything the patch uses).
 
 **The gate tolerates exactly one own-module notice — "declaration uses `sorry`" — and the exception is measured, not
 assumed (gcft-01 review).** A sorried scaffold cannot pass a gate that counts every own-module `warning:` line, because
@@ -1041,6 +1079,124 @@ Part II note (**A merge race between two approved proof tasks …**) now prescri
 
 ---
 
+### 2026-11-21 — task gcft-226-kummer-unramified-criterion-upstream (review of `c6d70f6`; verdict approve)
+
+**Scope.** The first dependency-change proposal of the repo: `upstream/local-cft/0002-kummer-unramified-criterion/`
+(`series.patch`, one mailbox commit against local-cft `3a963635f`, 4 files, +301/−2: the new module
+`LocalClassFieldTheory/Unramified/Kummer.lean` with five sorry-free declarations, the root import + root docstring
+line, the `\leanok` node `thm:kummer-unramified` at the end of `chap:unramified`, the regenerated local-cft
+`dashboard/SUMMARY.md` (23 → 24 modules, still 0 sorries / 0 strict / 6 soft); `README.md`, 435 lines: PR title, what,
+why upstream, global users, exact statements, local-cft reviewer notes, verification, the adoption diff for the bump,
+the pasted `upstream_check.sh` block). Global side: docstrings only in `SecondInequality/LocalIndices.lean` (the two
+kept `sorry`s `LocalField.isUnramified_kummer_iff`, `LocalField.finrank_kummer_eq_one_iff` now point at the proposal;
+statements, anchors and `sorry` bodies untouched — checked on the diff), the node `thm:kummer-unramified-criterion`
+(statement text unchanged; parenthetical now names the proposal and the two upstream names; the proof sketch replaced
+by the route the upstream proof takes), `dashboard/SUMMARY.md` (proposals 0 → 1), the task file (`complete`, notes).
+No Lean statement, baseline, pin, script, `annotations.json` or ledger change by the worker (2 commits, `main...HEAD`
+from base `7ecaccb`).
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by me on `c6d70f6` → `GLOBAL-CFT GATE PASS` (build green, 0
+`error:`; census 369 ≤ baseline 369; dashboard fresh and agreeing (369 sorries, 1 open proposal); aggregator complete;
+`AXIOM SWEEP PASS — 1018 project decls scanned, 521 use sorryAx`; anchoring OK; naming lint OK; **own-module warnings
+0**, 295 "declaration uses sorry" notices; 0 strict sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363
+mathlib=6c9a0a0`). `python3 scripts/blueprint_dag_check.py` → OK (critical-path depth 41). The global blueprint PDF
+builds from a `/tmp` copy (`latexmk -pdf -halt-on-error print.tex`, no undefined reference / control sequence).
+
+**Dependency proposal — re-verified by me (every item reproduced, not read).** `bash scripts/upstream_check.sh
+local-cft upstream/local-cft/0002-kummer-unramified-criterion` → `UPSTREAM CHECK localClassFieldTheory …: PASS`:
+`git am --3way` applies on `3a963635f`; local-cft's own `scripts/local-cft-gate.sh` → `LOCAL-CFT GATE PASS` (incremental
+build: `Built LocalClassFieldTheory.Unramified.Kummer (4.6s)`, `Built LocalClassFieldTheory (3.2s)`; census 0 ≤ 0;
+dashboard fresh; aggregator OK; `AXIOM SWEEP PASS — 955 project decls scanned, 0 use sorryAx`; anchoring OK; naming
+lint OK; `warning: LocalClassFieldTheory…` lines in the gate log: **0**). In the kept scratch: `#print axioms` of all
+five new names → `[propext, Classical.choice, Quot.sound]`; `#lint in LocalClassFieldTheory` → `Found 0 errors in 459
+declarations`; local-cft's `scripts/blueprint_uses_walk.py` → PASS; the 11 `\uses`/chapter labels of the new node all
+resolve in local-cft's `content.tex`; the patched local-cft blueprint PDF builds with exactly the warnings the unpatched
+one has (two `OMS/cmtt` font-shape notices, pre-existing). **`STATEMENT-HEADERS CHANGED`:** the detector lists **5
+lines, all `+`** (the headers of the five new theorems in the new file) and **0 `-` lines** — no existing declaration,
+statement or proof of local-cft is touched (the only `-` lines of the whole series are a root-docstring bullet and the
+dashboard's module count); the final block prints `0` only because of the subshell bug recorded in Part II
+(*Re-verifying a dependency-change proposal…*). So: zero statement *changes*, five statement *additions* — for the
+operator's auto-merge policy this is the "additions only" case; I state it explicitly rather than report the summary's
+`0`. Debt in the patch: 0 added lines match `sorry|admit|native_decide|erw|set_option|attribute|change|convert|
+implemented_by|unsafe|axiom|nolint` (grep on the series); local-cft's soft count stays 6, strict 0, so no
+`annotations.json`/ledger entry is owed in the dependency. **Adoption claim reproduced** (method in Part II): the
+README's diff `git apply --check`s on `c6d70f6`; the post-adoption `LocalIndices.lean` compiles under the global
+`leanOptions` against the patched scratch with exactly two notices — the `sorry`s of `LocalField.index_range_powMonoidHom`
+and `IsGlobalField.Place.index_range_powMonoidHom` (gcft-227/228) — and `#print axioms` gives the whitelist for
+`LocalField.isUnramified_kummer_iff`, `LocalField.finrank_kummer_eq_one_iff`,
+`Field.kummerExtension_closure_singleton_sup_eq_adjoin`, `Valuation.valuationSubring_unitGroup_eq_range`; none of the
+five upstream names nor the two helper names exists in this repo, Mathlib `6c9a0a07` or CFT_clean (grep), so the bump
+alone cannot clash. Mathematics of the upstream statements (checked against the global node, not only the README):
+`valuation K n = 1` is `n ∈ 𝒪_Kˣ`, i.e. `n` invertible in the residue field; `(Units.map 𝒪[K].subtype).range ⊔
+(powMonoidHom n).range` is `𝒪_Kˣ Kˣⁿ`; the two `_of_pow_eq_of_adjoin_eq_top` hypotheses encode `L = K(α)`, `αⁿ = a`
+exactly as Mathlib's `isSplittingField_X_pow_sub_C_of_root_adjoin_eq_top`; the necessity half and
+`mem_sup_range_powMonoidHom_iff_dvd_addVal` hold for every `n` (the `n = 0` cases are handled, not excluded);
+`adjoin_simple_eq_bot_iff_mem_range_powMonoidHom` is universe-polymorphic pure field theory. One non-generality,
+recorded as info only: the sufficiency half assumes `μ_n ⊆ K` (its proof goes through "`L/K` is Galois and
+`Gal(L/K) → Gal(ℓ/k)` is injective"), although `K(u^{1/n})/K` is unramified for a unit `u` and `n ∈ 𝒪_Kˣ` without
+roots of unity; the consumer has the hypothesis, and this is a NEW upstream theorem, not a weakening of an existing one.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — the two anchored global statements are
+untouched and match the node (unramified ⇔ `a ∈ 𝒪_vˣ K_vˣⁿ`; trivial ⇔ `a ∈ K_vˣⁿ`; `n` invertible in the residue field,
+`μ_n ⊆ K_v`, `K : Type`, local-cft's `IsUnramified` on `valuativeRelOfFinite`); the upstream restatement is
+meaning-equivalent to the node under `K_v(a^{1/n}) = K_v(α)`, which the adoption helper proves; the
+`[FiniteDimensional K (kummerExtension …)]` binder of `isUnramified_kummer_iff` is always satisfiable (`kummerExtension
+(⟨a⟩ ⊔ Kˣⁿ) n = K⟮α₀⟯`, `α₀` algebraic), hence not a weakening. 2 right stacks: **PASS** — the proof lives in local-cft,
+in local-cft's own vocabulary (`IsUnramified`, `addVal`, `ker_addVal`, `addVal_surjective`, `galResidueHom`,
+`natCard_residueGal_eq_inertiaDeg`, `isUnramified_iff_inertiaDeg_eq_finrank`, the extended valuation), no second local
+theory and no copy of a dependency definition here; the consumer stays an honest anchored `sorry` with a `notes:`
+pointer. 3 reference discipline: **PASS** (NSW-only repo; the fact is "not in NSW; standard" as the gcft-00 node already
+says; no other formalisation cited or copied). 4 genuinely proved: **PASS** for the upstream proofs (axiom-clean under
+the dependency's gate and by my `#print axioms`; no smuggled hypothesis beyond the node's; no `Classical.choice`-valued
+data — all five are theorems). 5 quality: **PASS** — `rw`/`simp`-terminal/`calc`/`omega`, no `erw`, no `set_option`, no
+`change`/`convert`, docstrings on all five, module docstring in local-cft's house shape, Mathlib naming
+(`IsUnramified.dvd_addVal_of_pow_eq` dot-notation, `…_iff_dvd_addVal`, `…_of_pow_eq_of_adjoin_eq_top` after Mathlib's
+`…_of_root_adjoin_eq_top`), `Type*` for the field-theory lemma and local-cft's `K : Type` for the rest; 0 own-module
+warnings in both repositories. 6 debt ledger: this entry, committed. 7 proposal re-verified: yes (above).
+
+**Mirror.** Regenerated at review: byte-identical to the committed `dashboard/SUMMARY.md`. On the branch: frontier
+369 / 52 files (baseline 369), strict 0, soft 2 under one key, dependency rows unchanged (pins not moved), **open
+proposals 0 → 1**. The "Last synced" paragraph of the mirror is left to `main`'s version (see the *Sync addendum*
+under the table): local `main` is at `f0dcdba` (gcft-108 and gcft-103 merged, 366/366; `origin/main` `8028bcf`); `git merge-tree --write-tree main HEAD` is
+conflict-free, and on the merged tree `generate.py` reproduces the committed `SUMMARY.md` (366 sorries, 1 proposal) and
+`sorry_census.py --check` passes (366 ≤ 366). **Debt added:** none here (0 strict, soft 2 → 2); none in the
+dependency (local-cft strict 0 → 0, soft 6 → 6; no marker on any added line). **Debt removed:** none (no marked
+declaration touched; the only marked key, `Foundations.AdeleRing::change::mulSingle`, stays routed to gcft-116).
+**Net delta:** strict 0 → 0, soft 2 → 2, inherited 0 → 0. **Frontier:** 369 → 369 sorries / 295 → 295 declarations
+on the branch (delta 0 by the task's design: rule 8 (d) keeps the two local `sorry`s until the pin bump; the bump's
+adoption takes the census down by 2 — `LocalIndices` 4 → 2 — and `\leanok`s `thm:kummer-unramified-criterion`).
+
+**Inherited.** Nothing new: the proposal's proofs reach no local-cft marker (import closure `Unramified.Basic` ←
+`Foundations.Basic`, both strict-free; the single soft site of `Unramified.Basic`, `frobenius_restrict`, is declared
+after every lemma the patch uses; `Foundations.Layers` and `InvariantMap.Order`, which hold the other 5 soft sites,
+are outside the closure) and no CFT_clean declaration at all. CFT_clean's ledger is unchanged since the gcft-01 entry
+(latest §G43); local-cft's `TechDebt.md`/`dashboard/SUMMARY.md` unchanged (6 soft sites, 0 strict, census 0) — the
+patch adds a module without a marker, so local-cft's own policy ("never hand-copy a number"; the dashboard is the
+tracker) owes no ledger line until its reviewer logs the PR. Prospective exposure of the gcft-01 entry unchanged.
+
+**For the operator's bump (not a defect; the README spells it out).** (i) Bump alone is safe (fresh names, no new
+instance/`simp`/notation in the patch). (ii) The adoption commit must carry the README's diff (import, two helpers,
+two proofs, the `omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] in` on `finrank_kummer_eq_one_iff` — a
+generalisation forced by `unusedSectionVars`, not a weakening — the blueprint `\leanok` + the two names added to
+`def:local-kummer`), `sorry_census.py --set-baseline` (−2), deletion of the proposal directory and a dashboard
+regeneration; re-cut the diff if `0003-local-pow-index` lands in the same file first. (iii) Tooling follow-up outside
+this task's and my write scope: the `STATEMENT-HEADERS CHANGED` subshell bug in `scripts/upstream_gate_lib.sh` on
+`main` (gcft-201's branch carries the fix) — until it lands, every proposal review must quote
+`statement-headers.txt`, as this one does. (iv) Mathlib asks recorded: Part IV **M5** / `upstream-suggestions.md` S15
+(`IntermediateField.adjoin_simple_eq_bot_iff_mem_range_powMonoidHom` for `Mathlib/FieldTheory/KummerExtension.lean`,
+with the `unitGroup = range (Units.map integer.subtype)` glue as a secondary ask).
+
+**Placement.** This entry sits after Part III's closing `---` and carries its own `---`, because `main` (`f0dcdba`)
+has inserted four entries (gcft-108, gcft-103, the gcft-103 merge note, gcft-103's second review) at the end of
+Part III, directly after the gcft-02 entry; appending there would conflict on merge (local-cft Part I §3 step 4, the
+"two log entries appended at the same point always conflict" rule). Likewise the Part II bullet is placed after
+*Replayed dependency warnings…* (not at the end of Part II, where `main` appended two bullets), the Part IV entry M5
+after the closing S-paragraph (where `main` inserted M4 after M3), and the mirror's "Last synced" paragraph is left
+untouched (the *Sync addendum* carries this review's sync). Verified with `git merge-tree --write-tree main HEAD` on
+the final commit: clean. The next reviewer appending to Part III should fold the doubled `---`.
+
+---
+
 # Part IV — Mathlib TODOs
 
 *The Mathlib changes this repo wants: the exact change, where it goes, what it retires here. Curate — update an
@@ -1177,3 +1333,36 @@ places at `∞`) keep their S-entries in `dashboard/upstream-suggestions.md`: th
 declarations each entry names) but their Mathlib shape should be fixed by the proof, not before it (the intrinsic
 `IsGlobalField.Place` is not Mathlib's `HeightOneSpectrum`-indexed vocabulary, so S10–S12 will be restated over
 Dedekind pairs `A ⊆ B` when proposed).*
+
+### M5 — `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` when `K` contains the `n`-th roots of unity *(proposed; gcft-226-kummer-unramified-criterion-upstream; S15)*
+- **Target.** `Mathlib/FieldTheory/KummerExtension.lean`, next to `irreducible_X_pow_sub_C_of_root_adjoin_eq_top` /
+  `isSplittingField_X_pow_sub_C_of_root_adjoin_eq_top` (same hypotheses shape `α ^ n = algebraMap K L a`; imports
+  `Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity` for the `HasEnoughRootsOfUnity` spelling, or state it with an
+  explicit `IsPrimitiveRoot ζ n`, `ζ : K`, as that file does).
+- **Statement.** As proved in the local-cft proposal `upstream/local-cft/0002-kummer-unramified-criterion/series.patch`
+  (`LocalClassFieldTheory/Unramified/Kummer.lean`; axiom-clean, 20 lines):
+  ```lean
+  theorem IntermediateField.adjoin_simple_eq_bot_iff_mem_range_powMonoidHom {K L : Type*} [Field K]
+      [Field L] [Algebra K L] (n : ℕ) [NeZero n] [HasEnoughRootsOfUnity K n] {a : Kˣ} {α : L}
+      (ha : α ^ n = algebraMap K L a) :
+      K⟮α⟯ = ⊥ ↔ a ∈ (powMonoidHom n : Kˣ →* Kˣ).range
+  ```
+  Secondary glue, from the adoption diff in the proposal's README (target `Mathlib/RingTheory/Valuation/ValuationSubring.lean`,
+  next to `Valuation.mem_unitGroup_iff`): `Valuation.valuationSubring_unitGroup_eq_range (v : Valuation K Γ₀) :
+  v.valuationSubring.unitGroup = (Units.map (v.integer.subtype : v.integer →* K)).range` — the bridge between the two
+  spellings of `𝒪ˣ ≤ Kˣ` that Mathlib (`unitGroup`) and local-cft (`ker_addVal`'s `Units.map 𝒪[K].subtype`) use.
+- **Not already in Mathlib.** At `6c9a0a07`, `grep -n "adjoin\|bot\|mem_range\|powMonoidHom"` over the theorem/lemma lines
+  of `FieldTheory/KummerExtension.lean` finds only the `adjoin_root_eq_top_of_isSplittingField` /
+  `exists_root_adjoin_eq_top_of_isCyclic` / `…_of_root_adjoin_eq_top` family (none states triviality of `K⟮α⟯`);
+  `HasEnoughRootsOfUnity` does not occur in that file. For the glue: `ValuationSubring.lean` has `unitGroupMulEquiv :
+  A.unitGroup ≃* Aˣ` and `mem_unitGroup_iff`, but no equality with the image of `v.integerˣ` (grep `integer.*unitGroup`
+  in `RingTheory/Valuation/`: none).
+- **Retires here.** At the pin bump the consumer `LocalField.finrank_kummer_eq_one_iff` (the "trivial iff `a ∈ K_vˣⁿ`"
+  half of `thm:kummer-unramified-criterion`) is proved from it through `IntermediateField.finrank_eq_one_iff`; with the
+  lemma in Mathlib the local-cft copy goes, and the glue lemma retires the adoption helper
+  `Valuation.valuationSubring_unitGroup_eq_range` from `SecondInequality/LocalIndices.lean`. Also the local input of
+  `thm:chevalley-units-intersection` / `thm:chevalley-intersection` ("`c` is a local `n`-th power iff `v` splits in
+  `K(c^{1/n})`").
+- **Status.** Not opened (lives in the local-cft proposal; PR to Mathlib once local-cft has merged it). *Placement:*
+  after the closing S-paragraph rather than after M3, because `main` inserted M4 at that point (gcft-108) — see the
+  gcft-226 entry's *Placement* line.

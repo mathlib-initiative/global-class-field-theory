@@ -212,3 +212,20 @@ pinned Mathlib `6c9a0a07`.
   probe evidence there); `thm:ff-places-partition` (`FunctionField.finitePlaceEquiv`, still sorried, task gcft-109)
   remains the open half of this entry.
 
+
+### S15 — `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion)
+- **Target.** `Mathlib/FieldTheory/KummerExtension.lean` (next to `…_of_root_adjoin_eq_top`); secondary glue
+  `v.valuationSubring.unitGroup = (Units.map v.integer.subtype).range` in `Mathlib/RingTheory/Valuation/ValuationSubring.lean`.
+- **Statement.** `IntermediateField.adjoin_simple_eq_bot_iff_mem_range_powMonoidHom {K L : Type*} [Field K] [Field L]
+  [Algebra K L] (n : ℕ) [NeZero n] [HasEnoughRootsOfUnity K n] {a : Kˣ} {α : L} (ha : α ^ n = algebraMap K L a) :
+  K⟮α⟯ = ⊥ ↔ a ∈ (powMonoidHom n : Kˣ →* Kˣ).range` — proved, axiom-clean, in the local-cft proposal
+  `upstream/local-cft/0002-kummer-unramified-criterion/` (`LocalClassFieldTheory/Unramified/Kummer.lean`); the glue
+  `Valuation.valuationSubring_unitGroup_eq_range` is proved in that proposal's adoption diff.
+- **Not already in Mathlib.** `6c9a0a07`: no `adjoin`/`⊥`/`powMonoidHom` statement about `K⟮α⟯` in `KummerExtension.lean`
+  (only `adjoin_root_eq_top_of_isSplittingField`, `exists_root_adjoin_eq_top_of_isCyclic`, the `…_of_root_adjoin_eq_top`
+  family); no `unitGroup`↔`integerˣ` equality in `RingTheory/Valuation/` (only `unitGroupMulEquiv`, `mem_unitGroup_iff`).
+- **Retires here.** `LocalField.finrank_kummer_eq_one_iff` (`thm:kummer-unramified-criterion`, proved from it at the
+  pin bump) and the adoption helper `Valuation.valuationSubring_unitGroup_eq_range`; graduated to `TechDebt.md` Part IV
+  **M5** (target, statement, probe evidence there). Index row: added at the next sync of this file (kept out of the
+  S14 row's neighbourhood so the merge with `main`'s gcft-108 edit of that row stays clean).
+- **Status.** proposed (2026-11-21, review of `gcft-226-kummer-unramified-criterion-upstream`)
