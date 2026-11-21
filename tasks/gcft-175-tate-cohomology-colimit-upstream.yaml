@@ -162,3 +162,31 @@ notes: |
     block although its detector printed 5 (`ugl_statement_headers` runs in a command substitution, so
     `UGL_HEADERS_CHANGED` never reaches `UGL_SUMMARY`); the 5 are the 5 new declarations (no existing
     statement changed). Not fixed here (shared gate script, out of this task's scope).
+
+  ## Session 2 (worker, 2026-11-22) — merge race resolved: `main` merged into the branch; status stays complete
+  - The orchestrator could not merge the approved branch (`a996939`): `main` had taken gcft-108 and gcft-103,
+    and took gcft-226 during this session. `git merge main` (`8d6db21`) → merge commit `0b03de8`. Only
+    bookkeeping files conflicted: `TechDebt.md`, `dashboard/upstream-suggestions.md` and `dashboard/SUMMARY.md`
+    (the last regenerated, not hand-merged). Lean, the blueprint, the task files, the baseline and the gcft-226
+    proposal merged cleanly; no file of this proposal conflicted.
+  - `dashboard/upstream-suggestions.md`: the review's S-entry for this proposal collided with gcft-226's S15,
+    which landed first, so it is renumbered **S16** (index row + section). gcft-226's deferred S15 index row was
+    added from its section.
+  - `TechDebt.md` is reviewer-owned, so edits were confined to conflict resolution plus labelled merge texts, as
+    its Part II note on merge races prescribes:
+    - `main`'s "Last synced" paragraph is kept; this branch's review sync is folded into a worker *Sync addendum*;
+    - the proposals line lists both open proposals (`upstream/cft/0002-…`, `upstream/local-cft/0002-…`);
+    - both sides' Part II notes and Part III entries are kept verbatim, `main`'s first (append-only);
+    - added: a Part II cross-reference (the `STATEMENT-HEADERS` subshell bug, found independently by the gcft-175
+      and gcft-226 reviews) and a Part III merge entry ("not a review").
+  - Verified on the merged tree:
+    - `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS` (census 366 ≤ 366; axiom sweep 1018 decls /
+      518 sorryAx; 0 own-module warnings, 292 sorry notices; 2 open proposals; pins unchanged);
+    - `python3 dashboard/generate.py` reproduces the committed `SUMMARY.md`; `--set-baseline` keeps 366;
+    - `git apply --check upstream/cft/0002-tate-cohomology-colimit/adoption.diff` is clean (`content.tex` hunk at
+      offset +15).
+    `upstream_check.sh` was not re-run: `series.patch` and the `cft` pin are unchanged, so its PASS stands.
+  - README: adoption step 3 now states the census fall as −1. On the merged tree the bump is 366 → 365; the
+    369 → 368 of session 1 was the dry run on `main@7ecaccb`. Nothing else in the proposal changed.
+  - Still kept (rule 8 (d)): `TateCohomology.isColimitTateCohomologyOfIsFiltered` stays sorried and anchored;
+    census delta 0.

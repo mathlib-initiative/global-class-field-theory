@@ -101,9 +101,11 @@ the new CFT_clean module, so the bump and the adoption land together:
    `\leanok` to the node's statement and to its `proof`; add the new module to the import list of
    `scripts/blueprint_dag_check.py` (its `--lean` probe imports a fixed list of dependency modules,
    so a `\leanok` name from a module outside that list would not resolve);
-3. `python3 scripts/sorry_census.py --set-baseline` (369 → 368), `python3 dashboard/generate.py`,
-   and delete this directory `upstream/cft/0002-tate-cohomology-colimit/` (the dashboard counts
-   every directory under `upstream/<pkg>/` as an open proposal);
+3. `python3 scripts/sorry_census.py --set-baseline` (the census falls by exactly 1: the deleted
+   declaration's single anchored `sorry`; 369 → 368 in the dry run below, on `main@7ecaccb`),
+   `python3 dashboard/generate.py`, and delete this directory
+   `upstream/cft/0002-tate-cohomology-colimit/` (the dashboard counts every directory under
+   `upstream/<pkg>/` as an open proposal);
 4. `\leanok` sweep: no downstream node becomes sorry-free by this alone (`thm:idele-cohomology` still
    waits for `thm:s-idele-cohomology`), so only `thm:tate-cohomology-colimit` gets `\leanok`.
 
