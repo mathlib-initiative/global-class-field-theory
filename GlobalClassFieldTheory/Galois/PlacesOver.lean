@@ -132,7 +132,7 @@ theorem ne_top_of_isDiscreteValuationRing (A : ValuationSubring L) [IsDiscreteVa
     A ≠ ⊤ := by
   obtain ⟨x, hx0, hx1⟩ := Valuation.IsNontrivial.exists_lt_one (v := A.valuation)
   intro h
-  have : x⁻¹ ∈ A := h ▸ trivial
+  have : x⁻¹ ∈ A := h ▸ mem_top _
   rw [← A.valuation_le_one_iff, map_inv₀, inv_le_one₀ (A.valuation.pos_iff.mpr hx0)] at this
   exact (this.trans_lt hx1).false
 
@@ -167,9 +167,7 @@ theorem comap_algebraMap_ne_top [Algebra K L] [Algebra.IsAlgebraic K L] {A : Val
     (hA : A ≠ ⊤) : A.comap (algebraMap K L) ≠ ⊤ := by
   intro h
   apply hA
-  have hK (k : K) : algebraMap K L k ∈ A := by
-    have : k ∈ A.comap (algebraMap K L) := h ▸ trivial
-    exact this
+  have hK (k : K) : algebraMap K L k ∈ A := mem_comap.mp (h ▸ mem_top k)
   let S : Subalgebra K L := { A.toSubring with algebraMap_mem' := hK }
   refine top_unique fun x _ => ?_
   rcases A.mem_or_inv_mem x with hx | hx
@@ -197,7 +195,7 @@ theorem isDiscreteValuationRing_pointwise_smul (g : G) (A : ValuationSubring L)
   rw [pointwise_smul_eq_comap]
   refine isDiscreteValuationRing_comap A fun h => A.ne_top_of_isDiscreteValuationRing ?_
   refine top_unique fun x _ => ?_
-  have : g • x ∈ A.comap (MulSemiringAction.toRingHom G L g⁻¹) := h ▸ trivial
+  have : g • x ∈ A.comap (MulSemiringAction.toRingHom G L g⁻¹) := h ▸ mem_top _
   simpa using this
 
 end PointwiseActions
