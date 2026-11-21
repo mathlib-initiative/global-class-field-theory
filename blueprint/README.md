@@ -13,7 +13,7 @@ fields and function fields.
 
 ## Layout
 
-- `src/content.tex` — the node graph (218 nodes incl. the conventions remark, plus 13 chapter labels), in twelve chapters matching the brief:
+- `src/content.tex` — the node graph (220 nodes incl. the conventions remark, plus 13 chapter labels), in twelve chapters matching the brief:
   0 Foundations (global fields, intrinsic places, completions as local fields, adèles/idèles, `C_K`,
   S-idèles, S-units) · 1 Galois structure (places over places, decomposition groups ≃ local Galois groups,
   ramification, Frobenius) · 2 Cohomology of the idèle group (`Ĥ^q(G,J_L) = ⊕_v Ĥ^q(G_w, L_wˣ)`, NSW (8.1.2))

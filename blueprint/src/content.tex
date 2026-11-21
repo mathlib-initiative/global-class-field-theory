@@ -688,10 +688,15 @@ fractions).
 \uses{def:idele-class-group, thm:global-valuation-subring-dvr}
 $\lvert\cdot\rvert:J_K\to\R_{>0}$, $\lvert\alpha\rvert=\prod_v\lvert\alpha_v\rvert_v$ with the
 normalised absolute values ($\lvert x\rvert_v=q_v^{-v(x)}$ at finite $v$, $q_v=\#\kappa(v)$; the
-usual absolute value, squared at complex places), as a continuous monoid homomorphism
-\texttt{absValue : IdeleGroup K →* ℝ≥0}; $C_K^0$ (\texttt{absValueOne}) is the subgroup of classes of
-absolute value $1$. For a function field with constant field of order $q$,
-\texttt{degree : IdeleGroup K →* Multiplicative ℤ}, $\deg\alpha=\sum_v v(\alpha_v)[\kappa(v):\kappa]$,
+usual absolute value, squared at complex places), as a continuous homomorphism of groups
+\texttt{absValue K : IdeleGroup K →ₜ* ℝ≥0ˣ}: the codomain $\R_{>0}$ is realised as the unit group
+\texttt{ℝ≥0ˣ} of \texttt{ℝ≥0} (a topological group, so that $C_K^0$ is a kernel and the splitting of
+Theorem~\ref{thm:idele-class-one-split} has the factor \texttt{ℝ≥0ˣ}; the real value of
+$\lvert x\rvert$ is the coercion \texttt{((absValue K x : ℝ≥0) : ℝ)}). $C_K^0$
+(\texttt{absValueOne K : Subgroup (IdeleClassGroup K)}) is the image in $C_K$ of the kernel of
+\texttt{absValue K}, the subgroup of classes of absolute value $1$. For a function field with constant
+field of order $q$,
+\texttt{degree K : IdeleGroup K →* Multiplicative ℤ}, $\deg\alpha=\sum_v v(\alpha_v)[\kappa(v):\kappa]$,
 with $\lvert\alpha\rvert=q^{-\deg\alpha}$. (NSW VIII~\S1 before (8.1.25) and (8.1.26).)
 \end{definition}
 
@@ -734,17 +739,20 @@ then $J_K^0=K^\times\cdot(J_K^0\cap\{\alpha:\alpha,\alpha^{-1}\in W\cdot W\})$, 
 
 \begin{theorem}[Splitting off the absolute value]
 \label{thm:idele-class-one-split}
-\lean{IsGlobalField.IdeleClassGroup.absValueOneProdEquiv, IsGlobalField.IdeleClassGroup.degree_surjective}
+\lean{IsGlobalField.IdeleClassGroup.absValueOneProdEquiv}
 \uses{def:idele-norm, thm:product-formula}
-For a number field, $C_K\cong C_K^0\times\R_{>0}$ as topological groups (a section of
-$\lvert\cdot\rvert$ at an infinite place); for a function field, $\deg:C_K\to\Z$ is surjective, so
-$0\to C_K^0\to C_K\to\Z\to0$. (NSW VIII~\S1 (8.1.26) and its footnote; NSW VIII~\S2.)
+For a number field, $C_K\cong C_K^0\times\R_{>0}$ as topological groups,
+\texttt{absValueOneProdEquiv : IdeleClassGroup K ≃ₜ* absValueOne K × ℝ≥0ˣ} (a section of
+$\lvert\cdot\rvert$ at an infinite place). For a function field, $C_K^0$ is the kernel of $\deg$ on
+$C_K$ ($\lvert\alpha\rvert=q^{-\deg\alpha}$, Definition~\ref{def:idele-norm}); the surjectivity of
+$\deg:C_K\to\Z$ (F.~K.~Schmidt) needs the first inequality and is therefore its own node,
+Theorem~\ref{thm:ff-degree-surjective}. (NSW VIII~\S1 (8.1.26); NSW VIII~\S2.)
 \end{theorem}
 \begin{proof}
-Number fields: $\R_{>0}\subseteq K_v^\times$ at one infinite place maps isomorphically by
-$\lvert\cdot\rvert$. Function fields: the degrees of places generate $\Z$ (the constant field
-extensions of each degree exist and the gcd of place degrees is $1$); NSW gives the injection
-$\mathrm{coker}(\deg)\hookrightarrow\Br(\kappa)=0$.
+Number fields: $\R_{>0}\subseteq K_v^\times$ at one infinite place $v$ maps isomorphically onto $\R_{>0}$ by
+$\lvert\cdot\rvert$; let $s$ be the inverse, followed by $K_v^\times\to C_K$ ($s(x)=x$ at a real place,
+$s(x)=\sqrt x$ at a complex place, where the normalised absolute value is squared). Then
+$\alpha\mapsto(\alpha\,s(\lvert\alpha\rvert)^{-1},\lvert\alpha\rvert)$ is the homeomorphism.
 \end{proof}
 
 \begin{definition}[Approximation, Krasner, units of restricted products (Mathlib)]
@@ -1053,7 +1061,8 @@ For $L/K$ Galois and $w\mid v$ finite with $v$ unramified in $L$,
 $\Frob_w:=$ \texttt{decompositionGroupMulEquivGal}$^{-1}$(\texttt{LocalField.frobenius $K_v$ $L_w$})
 $\in G_w$ is an arithmetic Frobenius (\texttt{AlgHom.IsArithFrobAt}) at $\mathfrak m_w$ over the
 integral closure of $v$ in $L$; for number fields it is Mathlib's \texttt{arithFrobAt (𝓞 K) Gal(L/K)
-𝔓} for the prime $\mathfrak P$ of $\OO_L$ under $w$. (NSW (9.1.2): $\Frob_\mathfrak p$.)
+𝔓} for the prime $\mathfrak P$ of $\OO_L$ under $w$. (NSW, the paragraph before (9.1.3):
+$\Frob_\mathfrak p$.)
 \end{theorem}
 \begin{proof}
 \texttt{LocalField.isArithFrobAt\_frobenius} on the completion; the congruence
@@ -1767,14 +1776,22 @@ $[K_S^\times:K_S^{\times p}]=p^s$ by the $S$-unit theorem ($\mu_p$ torsion, rank
 \begin{theorem}[Chevalley's auxiliary places]
 \label{thm:chevalley-places}
 \lean{IsGlobalField.exists_chevalley_places}
-\uses{def:second-inequality-setup, thm:frobenius-generate}
-For a cyclic subextension $L\subseteq T$ of degree $p$ there is a finite set $S'$ of places outside $S$, each
-splitting completely in $L$, whose Frobenius elements generate $\Gal(T/L)$. (Proof of NSW (8.1.1); hard node 5.)
+\uses{def:second-inequality-setup, thm:frobenius-generate, thm:frobenius-compare}
+For a subextension $L\subseteq T$ cyclic of degree $p$ over $K$ there is a set $S'$ of exactly $s-1$ finite
+places of $K$ outside $S$, each splitting completely in $L$, whose Frobenius elements $\Frob_v(T/K)$ ($T/K$ is
+unramified outside $S$) lie in $\Gal(T/L)$ and form a basis of the $\F_p$-vector space
+$\Gal(T/L)\cong(\Z/p)^{s-1}$. (Proof of NSW (8.1.1), not in NSW; hard node 5. The count $\#S'=s-1$ is what
+Theorem~\ref{thm:chevalley-intersection} and the index computation of
+Theorem~\ref{thm:second-inequality-kummer} need.)
 \end{theorem}
 \begin{proof}
-Theorem~\ref{thm:frobenius-generate} for $T/L$ outside the places over $S$; a place of $L$ inert over $K$ has
-Frobenius $\Frob_v^p=1$ in $\Gal(T/L)$ ($\Gal(T/K)$ has exponent $p$), so the generators can be taken at places
-split over $K$ (avoiding \v{C}ebotarev).
+Theorem~\ref{thm:frobenius-generate} for $T/L$ outside the places over $S$: the $\Frob_w(T/L)$ generate
+$\Gal(T/L)$. Let $v=w|_K$; it is unramified in $L$, so as $[L:K]=p$ is prime either $v$ is inert in $L$, and
+then $\Frob_w(T/L)=\Frob_v(T/K)^p=1$ ($\Gal(T/K)$ has exponent $p$), or $v$ splits completely in $L$, and then
+$\Frob_w(T/L)=\Frob_v(T/K)$. So the $\Frob_v(T/K)$ for the places $v\notin S$ split in $L$ generate
+$\Gal(T/L)$ (avoiding \v{C}ebotarev). A generating set of an $\F_p$-vector space of dimension $s-1$
+($[T:K]=p^s$, $\Gal(T/K)$ of exponent $p$) contains a basis; distinct basis vectors come from distinct
+places.
 \end{proof}
 
 \begin{theorem}[Index of Chevalley's subgroup]
@@ -1819,24 +1836,86 @@ theory at $v\in S$; $T/K$ is unramified outside $S$, so units are norms there
 $[J_K:K^\times E_S]=[J_{K,S}:E_S]/[K_S^\times:K_S^\times\cap E_S]=p^{2s}/p^s$.
 \end{proof}
 
+\begin{theorem}[Chevalley's core subgroup and its global elements]
+\label{thm:chevalley-intersection}
+\lean{IsGlobalField.IdeleGroup.chevalleyCoreSubgroup,
+  IsGlobalField.IdeleGroup.chevalleyCoreSubgroup_le_range_norm,
+  IsGlobalField.exists_mem_sUnits_forall_exists_pow_eq_mul, IsGlobalField.inf_chevalleyCoreSubgroup_eq_pow}
+\uses{def:second-inequality-setup, thm:chevalley-places, def:s-ideles, def:s-units, def:idele-norm-map}
+In the setting of Definition~\ref{def:second-inequality-setup}, let $L\subseteq T$ be cyclic of degree $p$ over
+$K$, let $S'$ be a set of $s-1$ places as in Theorem~\ref{thm:chevalley-places}, and let
+\[D=\prod_{v\in S}K_v^{\times p}\times\prod_{v\in S'}K_v^\times\times\prod_{v\notin S\cup S'}\OO_v^\times\ \le\ J_{K,S\cup S'}\]
+(\texttt{chevalleyCoreSubgroup K S S' p}). Then:
+\begin{enumerate}
+  \item[(a)] $D\subseteq N_{L/K}J_L$ (\texttt{chevalleyCoreSubgroup\_le\_range\_norm});
+  \item[(b)] for every family $(u_v)_{v\in S'}$ of units $u_v\in\OO_v^\times$ there is $c\in K_S^\times$ with
+    $c\,u_v\in\OO_v^{\times p}$ for all $v\in S'$; that is, $K_S^\times\to\prod_{v\in S'}\OO_v^\times/\OO_v^{\times p}
+    \cong(\Z/p)^{s-1}$ is onto (\texttt{exists\_mem\_sUnits\_forall\_exists\_pow\_eq\_mul});
+  \item[(c)] $K^\times\cap D=(K^\times_{S\cup S'})^p$ (\texttt{inf\_chevalleyCoreSubgroup\_eq\_pow}).
+\end{enumerate}
+(Proof of NSW (8.1.1), not in NSW; hard node 5 (c), the core of Chevalley's argument. The classical
+argument below uses Kummer theory and the first inequality, but no reciprocity law.)
+\end{theorem}
+\begin{proof}
+\uses{def:kummer-cyclic, thm:kummer-correspondence, thm:kummer-unramified-criterion, thm:frobenius-compare,
+  thm:isUnramified-compare, thm:first-inequality-corollaries, thm:idele-norm-image, def:tate-toolkit,
+  thm:idele-class-finite-index-S, thm:s-unit-theorem}
+(a) \emph{Local norms.} $L=K(a^{1/p})$ with $a\in K_S^\times$ (Theorem~\ref{thm:kummer-correspondence}: $L\subseteq T$
+is cut out by a subgroup of $K_S^\times K^{\times p}/K^{\times p}$), so $L/K$ is unramified outside $S$
+(Theorem~\ref{thm:kummer-unramified-criterion}; $S$ contains the places above $p$). At $v\in S$: for $x\in K_v^\times$,
+$N_{L_w/K_v}(x)=x^{[L_w:K_v]}$ with $[L_w:K_v]\mid p$, so $K_v^{\times p}\subseteq N_{L_w/K_v}L_w^\times$. At $v\in S'$:
+$v$ splits completely in $L$, so $L_w=K_v$. At $v\notin S\cup S'$: $L_w/K_v$ is unramified, so every unit is a
+norm (\texttt{LocalField.IsUnramified.norm\_units\_surjective}). Hence $D\subseteq N_{L/K}J_L$ by
+Theorem~\ref{thm:idele-norm-image}.
+
+(b) \emph{Kummer duality with the Frobenius basis.} For $v\in S'$ ($v\nmid p$, $\mu_p\subseteq K_v$),
+$\OO_v^\times/\OO_v^{\times p}\cong\kappa(v)^\times/\kappa(v)^{\times p}$ has order $p$, so the target has order
+$p^{s-1}$. The Kummer pairing $\Gal(T/K)\times K_S^\times/K_S^{\times p}\to\mu_p$ is perfect
+(Theorem~\ref{thm:kummer-correspondence}; $\#K_S^\times/K_S^{\times p}=p^s$ by Theorem~\ref{thm:s-unit-theorem}). For
+$c\in K_S^\times$ and $v\in S'$: $c\in\OO_v^{\times p}$ iff $c\in K_v^{\times p}$ iff $v$ splits completely in
+$K(c^{1/p})$ (Theorem~\ref{thm:kummer-unramified-criterion}) iff $\Frob_v(T/K)$ fixes $c^{1/p}$ ($v$ is unramified
+in $T$, and the restriction of $\Frob_v(T/K)$ to $K(c^{1/p})$ is its Frobenius, Theorem~\ref{thm:frobenius-compare})
+iff $\langle\Frob_v(T/K),c\rangle=1$. So the kernel of the map is the annihilator of
+$\langle\Frob_v(T/K):v\in S'\rangle=\Gal(T/L)$ (Theorem~\ref{thm:chevalley-places}); modulo $K_S^{\times p}$ it has order
+$[T:K]/[T:L]=p$, so the image has order $p^s/p=p^{s-1}$ and the map is onto.
+
+(c) ``$\supseteq$'' is clear. Let $b\in K^\times\cap D$; then $b\in K^\times_{S\cup S'}$. Put $M=K(b^{1/p})$, cyclic of
+degree $1$ or $p$ (Definition~\ref{def:kummer-cyclic}). Its local norm groups contain: all of $K_v^\times$ at
+$v\in S$ ($b\in K_v^{\times p}$, so $M_w=K_v$); $\OO_v^\times$ at $v\notin S\cup S'$ ($b$ is a unit and $v\nmid p$, so
+$M/K$ is unramified at $v$, Theorems~\ref{thm:kummer-unramified-criterion} and~\ref{thm:isUnramified-compare});
+$K_v^{\times p}\supseteq\OO_v^{\times p}$ at $v\in S'$ (local degree dividing $p$). Given $\alpha\in J_K$, write
+$\alpha=x\beta$ with $x\in K^\times$, $\beta\in J_{K,S}$ ($J_K=K^\times J_{K,S}$,
+Theorem~\ref{thm:idele-class-finite-index-S}), and choose $c\in K_S^\times$ by (b) with $c\beta_v\in\OO_v^{\times p}$
+for all $v\in S'$. Every component of $c\beta$ is then a local norm from $M$, so $c\beta\in N_{M/K}J_M$
+(Theorem~\ref{thm:idele-norm-image}) and $\alpha\in K^\times N_{M/K}J_M$. Thus $N_{M/K}C_M=C_K$, and $M=K$ by
+Theorem~\ref{thm:first-inequality-corollaries}: $b=y^p$ with $y\in K^\times$, and $y\in K^\times_{S\cup S'}$ because
+$v(y)=v(b)/p=0$ for $v\notin S\cup S'$.
+\end{proof}
+
 \begin{theorem}[The second inequality, Kummer case]
 \label{thm:second-inequality-kummer}
 \lean{IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_prime_of_hasEnoughRootsOfUnity}
-\uses{thm:kummer-norm-group, thm:chevalley-places, thm:chevalley-units-intersection,
-  thm:first-inequality, thm:idele-norm-image, def:kummer-cyclic}
+\uses{def:idele-norm-map, def:kummer-cyclic}
 If $L/K$ is cyclic of prime degree $p\ne\mathrm{char}K$ and $\mu_p\subseteq K$, then
-$[C_K:N_{L/K}C_L]\le p$. (NSW (8.1.1); proof not in NSW. Hard node 5.)
+$[C_K:N_{L/K}C_L]\le p$. (NSW (8.1.1); proof not in NSW. Hard node 5 (d), assembling
+Theorems~\ref{thm:s-ideles-pow-index}, \ref{thm:chevalley-places} and~\ref{thm:chevalley-intersection}.)
 \end{theorem}
 \begin{proof}
-$L=K(a^{1/p})$; enlarge $S$ so that $a\in K_S^\times$, so $L\subseteq T$. Chevalley: with the auxiliary places $S'$
-of Theorem~\ref{thm:chevalley-places} (split in $L$, Frobenii generating $\Gal(T/L)$),
-$D=E_S\cdot\prod_{v\in S'}K_v^\times\subseteq N_{L/K}J_L$ and $[J_K:K^\times D]=p$, i.e.
-$[J_{K,S\cup S'}:D]=p^{2s}$ and $K^\times\cap D=(K_{S\cup S'}^\times)^p$. The $p$-th power part of this last identity
-(elements of $K^\times\cap D$ with valuations divisible by $p$ on $S'$) follows from
-Theorem~\ref{thm:chevalley-units-intersection} for $S\cup S'$; the vanishing of the valuations mod $p$ on $S'$
-is the delicate core of Chevalley's argument, where the choice of $S'$ enters. \textbf{Warning for the
-hard-node task:} NSW does not contain this computation; reconstruct it before formalising, without using any
-reciprocity law (which is only proved in Chapter~\ref{chap:invariant-map}).
+\uses{def:second-inequality-setup, thm:idele-class-finite-index-S, thm:chevalley-places,
+  thm:chevalley-intersection, thm:s-ideles-pow-index, thm:s-unit-theorem}
+$L=K(a^{1/p})$ (Definition~\ref{def:kummer-cyclic}). Choose $S$ as in Definition~\ref{def:second-inequality-setup}
+and containing the finitely many places with $v(a)\ne0$ (enlarging $S$ keeps $J_K=K^\times J_{K,S}$,
+Theorem~\ref{thm:idele-class-finite-index-S}), so that $a\in K_S^\times$ and $L\subseteq T$; $s=\#S$. Take $S'$
+($\#S'=s-1$) from Theorem~\ref{thm:chevalley-places} and $D$ from Theorem~\ref{thm:chevalley-intersection}. Since
+$J_K=K^\times J_{K,S\cup S'}$, $D\le J_{K,S\cup S'}$ and $K^\times\cap J_{K,S\cup S'}=K^\times_{S\cup S'}$,
+\[[J_K:K^\times D]=\frac{[J_{K,S\cup S'}:D]}{[K^\times_{S\cup S'}:K^\times\cap D]}=\frac{p^{2s}}{p^{2s-1}}=p:\]
+$J_{K,S\cup S'}/D\cong\prod_{v\in S}K_v^\times/K_v^{\times p}\cong J_{K,S}/E_S$ has order $p^{2s}$
+(Theorem~\ref{thm:s-ideles-pow-index}), and $K^\times\cap D=(K^\times_{S\cup S'})^p$
+(Theorem~\ref{thm:chevalley-intersection}(c)) has index $p^{\#(S\cup S')}=p^{2s-1}$ in $K^\times_{S\cup S'}$ by the
+$S$-unit theorem (rank $2s-2$, torsion the cyclic group $\mu(K)\ni\zeta_p$). As $D\subseteq N_{L/K}J_L$
+(Theorem~\ref{thm:chevalley-intersection}(a)),
+$[C_K:N_{L/K}C_L]=[J_K:K^\times N_{L/K}J_L]\le[J_K:K^\times D]=p$. (This index computation is not in NSW,
+which refers to other texts for (8.1.1).)
 \end{proof}
 
 \begin{theorem}[The second inequality, Artin--Schreier case]
@@ -2008,9 +2087,15 @@ For every $n\ge1$ there is a cyclic extension $M/K$ of degree $n$ inside $\Ksep$
 (8.1.9): the cyclotomic, resp.\ constant-field, $\Zhat$-extension $\tilde k$ has a layer of each degree.)
 \end{theorem}
 \begin{proof}
-Function fields: the constant-field extension of degree $n$. Number fields: a cyclic $M_0/\Q$ of degree
-$n[K:\Q]$ inside a cyclotomic field ($\Q(\zeta_{\ell^r})$ for odd primes $\ell$ is cyclic, combine coprime
-prime powers); $KM_0/K$ is cyclic of degree divisible by $n$; take its layer of degree $n$.
+\uses{def:ff-constant-extension, def:cyclotomic-mathlib}
+Function fields: the constant-field extension of degree $n$ (Definition~\ref{def:ff-constant-extension}).
+Number fields: a cyclic $M_0/\Q$ of degree $N=n[K:\Q]$ inside a cyclotomic field. Write $N=2^a\prod_\ell\ell^{b_\ell}$
+over odd primes $\ell$. For odd $\ell$, $\Gal(\Q(\zeta_{\ell^{b+1}})/\Q)\cong(\Z/\ell^{b+1})^\times$ is cyclic of
+order $\ell^b(\ell-1)$ (\texttt{IsCyclotomicExtension.autEquivPow}), so it has a cyclic subfield of degree
+$\ell^b$; for the $2$-part, the maximal real subfield $\Q(\zeta_{2^{a+2}})^+$ is cyclic of degree $2^a$, as
+$(\Z/2^{a+2})^\times/\{\pm1\}$ is cyclic, generated by the class of $5$. The compositum $M_0$ of these fields of
+pairwise coprime degrees is cyclic of degree $N$. Then $\Gal(KM_0/K)\cong\Gal(M_0/M_0\cap K)$ is cyclic of order
+$N/[M_0\cap K:\Q]$, divisible by $n$; take its layer of degree $n$.
 \end{proof}
 
 \begin{theorem}[Cyclic extensions with prescribed local degrees]
@@ -2679,8 +2764,18 @@ fields, $C_K$ is totally disconnected for function fields), and these are the no
 \lean{IsGlobalField.surjective_artinMap_of_charZero, IsGlobalField.injective_artinMap_of_charP}
 \uses{thm:norm-group-connected-component, thm:artin-map-dense, thm:idele-class-one-split}
 For number fields $0\to D_K\to C_K\to\GK^{\ab}\to0$ is exact (the Artin map is surjective); for function
-fields $C_K\to\GK^{\ab}$ is injective with cokernel $\Zhat/\Z$. (NSW (8.1.25), (8.1.26), (8.2.2).)
+fields $C_K\to\GK^{\ab}$ is injective. (NSW (8.1.25), (8.1.26), (8.2.2). NSW (8.1.26) moreover identifies
+the function-field cokernel with $\Zhat/\Z$; that refinement is recorded in prose in
+Theorem~\ref{thm:ff-hilbert-class-field} and is not realised by a declaration.)
 \end{theorem}
+\begin{proof}
+\uses{thm:artin-map-ker, thm:idele-class-one-compact}
+The kernel of the Artin map is the group of universal norms (Theorem~\ref{thm:artin-map-ker}), which is
+the connected component $D_K$ (Theorem~\ref{thm:norm-group-connected-component}), trivial for function
+fields. For number fields $\R_{>0}\subseteq D_K$ (it is connected), so by
+Theorem~\ref{thm:idele-class-one-split} the image of $C_K$ is the image of the compact group $C_K^0$,
+hence closed; it is dense (Theorem~\ref{thm:artin-map-dense}), so the Artin map is onto.
+\end{proof}
 
 \begin{definition}[Global Tate--Nakayama duality]
 \label{def:tate-nakayama-global}
@@ -2855,12 +2950,44 @@ $K\F_{q^r}$: cyclic of degree $r$, unramified at every place, with local degree 
 VIII~\S1 before (8.1.9): $k(\mu)$, $G(k(\mu)|k)\cong\Zhat$.)
 \end{definition}
 
+\begin{theorem}[The degree is surjective (F.~K.~Schmidt)]
+\label{thm:ff-degree-surjective}
+\lean{IsGlobalField.IdeleClassGroup.degree_surjective}
+\uses{def:idele-norm, thm:product-formula}
+For a global function field $K$ with constant field $\kappa$ of order $q$, the degree
+$\deg:J_K\to\Z$ of Definition~\ref{def:idele-norm}, which factors through $C_K$ by the product formula,
+is surjective: the degrees $[\kappa(v):\kappa]$ of the places of $K$ have greatest common divisor $1$.
+Hence $0\to C_K^0\to C_K\xrightarrow{\deg}\Z\to0$ is exact. (NSW (8.1.26) and its footnote.) Although
+stated with the degree map of Chapter~\ref{chap:foundations}, it is proved with the first inequality
+(Chapter~\ref{chap:first-inequality}), so its Lean declaration lives in a module importing
+\texttt{FirstInequality/Basic.lean} and the constant-field extensions, not in
+\texttt{Foundations/IdeleNorm.lean}. (Split out of Theorem~\ref{thm:idele-class-one-split}, whose
+function-field half it was; the \texttt{\textbackslash lean} name is unchanged.)
+\end{theorem}
+\begin{proof}
+\uses{def:ff-constant-extension, thm:first-inequality-corollaries, thm:idele-norm-image}
+Let $d\ge1$ be the index of $\deg(C_K)=\deg(J_K)$ in $\Z$, i.e.\ the gcd of the degrees of the places
+($\deg(\iota_v\pi_v)=\deg v$). In the constant-field extension $K_d=$ \texttt{constantFieldExtension K d}
+(Definition~\ref{def:ff-constant-extension}: cyclic of degree $d$, unramified, with local degree
+$d/\gcd(d,\deg v)=1$ at every $v$, since $d\mid\deg v$) every place splits completely, so every
+id\`ele of $K$ is a norm from $J_{K_d}$ (Theorem~\ref{thm:idele-norm-image}) and
+$N_{K_d/K}C_{K_d}=C_K$. By Theorem~\ref{thm:first-inequality-corollaries}, $K_d=K$, i.e.\ $d=1$.
+(NSW's footnote to (8.1.26), $\mathrm{coker}(\deg)\hookrightarrow\Br(\kappa)=0$, is the same
+argument in cohomological form.)
+\end{proof}
+
 \begin{theorem}[The Artin map of a function field and the degree]
 \label{thm:ff-hilbert-class-field}
 \lean{FunctionField.artinMap_degree, FunctionField.galMaximalConstantExtensionEquivZHat}
 \uses{def:ff-constant-extension, thm:artin-map-local, def:idele-norm}
 $\Gal(K\bar\kappa/K)\cong\Zhat$ generated by $\Frob_q$, and the image of $\mathtt{artinMap}\ K(\alpha)$ in it is
-$\Frob_q^{\deg\alpha}$. (NSW (8.1.26).)
+$\Frob_q^{\deg\alpha}$. (NSW (8.1.26).) \emph{Prose only, not realised by a declaration:} with the
+injectivity of the Artin map (Theorem~\ref{thm:artin-map-injective-mod-D}) and the surjectivity of
+$\deg$ (Theorem~\ref{thm:ff-degree-surjective}), NSW (8.1.26) completes this to the commutative diagram
+with exact rows $0\to C_K^0\to C_K\xrightarrow{\deg}\Z\to0$ and
+$0\to\Gal(K^{\ab}/K\bar\kappa)\to\GK^{\ab}\to\Zhat\to0$, whose vertical maps are induced by the Artin map:
+$C_K^0\cong\Gal(K^{\ab}/K\bar\kappa)$ on the left and $\Z\hookrightarrow\Zhat$, $1\mapsto\Frob_q$, on the right;
+in particular the cokernel of $C_K\to\GK^{\ab}$ is $\Zhat/\Z$.
 \end{theorem}
 
 % =====================================================================================

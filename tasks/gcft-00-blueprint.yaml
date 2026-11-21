@@ -86,36 +86,45 @@ notes: |
   DONE (gcft-00, 2026-11-21). blueprint/src/content.tex authored from docs/spine-brief.md, checked against the
   NSW 2nd-ed. text (v2.3 PDF, Ch. I, III, VI-IX) and the pinned build. No Lean content changes; census 0.
 
-  COUNTS. 218 nodes (217 definition/theorem nodes + rem:lean-conventions, which opens Chapter 0) in 12 chapters
-  + an overview chapter (prose only, 0 nodes): foundations 48 (incl. the remark), galois 16, idele-cohomology 23, archimedean 8, first-inequality 12, second-inequality 18, h1-h2 6,
-  invariant-map 19, formation-module 16, reciprocity 21, ideal-theoretic 17, analytic 14. \leanok nodes: 35
-  (238 reused upstream names: Mathlib / CFT_clean / local-cft); to-prove nodes: 182; NEW Lean names for
-  gcft-01: 323 (63 IsGlobalField.IdeleClassGroup.*, 47 IsGlobalField.IdeleGroup.*, 26 IsGlobalField.FinitePlace.*,
-  20 IsGlobalField.Place.*, 7 IsGlobalField.AdeleRing.*, 12 IsDedekindDomain.HeightOneSpectrum.*, 11
-  SeparableClosure.*, ~30 other IsGlobalField.*, NumberField.* (Ch10-11, NF bridges), FunctionField.*,
-  Field.* (Kummer), Complex/Real (archimedean), TateCohomology/groupCohomology (4, CFT_clean candidates),
-  LocalField (3, local-cft candidates), Padic, Rat, Polynomial). Critical-path depth (longest \uses chain of
-  to-prove nodes, statement+proof edges): 40, ending at thm:chebotarev; to the deliverables:
-  is-class-formation 34, artin-map 35, existence 34, abhn 28, hasse-norm 22, artin-reciprocity-ideals 35,
-  kronecker-weber 36, hilbert-class-field 38. Chain: def:finite-place-intrinsic -> height-one-to-finite-place
-  -> nf-places -> global-valuation-subring-dvr -> finite-place-local-field -> local-extension -> local-degree
-  -> decomposition-card -> decomposition-equiv-local-galois -> local-factor-induced -> local-factor-shapiro ->
-  s-idele-cohomology -> herbrand-s-ideles -> herbrand-idele-class -> first-inequality -> ... corollaries ->
-  frobenius-generate -> second-inequality-setup/chevalley-places -> kummer-norm-group ->
-  second-inequality-kummer -> second-inequality-reduction -> second-inequality -> h1-idele-class-trivial ->
-  brauer-ses -> global-brauer-injects-local -> brauer-split-cyclic -> sum-inv-zero-cyclic ->
-  global-inv-cyclic -> h2-cyclic-comparison -> global-inv -> global-inv-iso -> finite-artin -> ... .
+  COUNTS (after revision 1, see REVISION 1 below). 220 nodes (219 definition/theorem nodes +
+  rem:lean-conventions, which opens Chapter 0) in 12 chapters + an overview chapter (prose only, 0 nodes):
+  foundations 48 (incl. the remark), galois 16, idele-cohomology 23, archimedean 8, first-inequality 12,
+  second-inequality 19, h1-h2 6, invariant-map 19, formation-module 16, reciprocity 21, ideal-theoretic 18,
+  analytic 14. \leanok nodes: 35 (238 reused upstream names: Mathlib / CFT_clean / local-cft); to-prove nodes:
+  184; NEW Lean names for gcft-01: 327 (63 IsGlobalField.IdeleClassGroup*, 49 IsGlobalField.IdeleGroup*,
+  26 IsGlobalField.FinitePlace*, 20 IsGlobalField.Place*, 7 IsGlobalField.AdeleRing* (each count includes
+  the type itself), 50 other IsGlobalField.* + the class IsGlobalField, 45 NumberField.* (Ch10-11, NF
+  bridges), 15 FunctionField.*,
+  12 IsDedekindDomain.*, 11 SeparableClosure.*, 8 Field.* (Kummer), 6 Complex.* + 2 Real.* (archimedean),
+  2 TateCohomology.* + 2 groupCohomology.* (CFT_clean candidates), 3 LocalField.* (local-cft candidates),
+  3 Rat.*, 1 Padic.*, 1 Polynomial.*). Critical-path depth (longest \uses chain of to-prove nodes,
+  statement+proof edges): 41, ending at thm:chebotarev; to the deliverables: is-class-formation 35,
+  artin-map 36, existence 35, abhn 29, hasse-norm 23, artin-reciprocity-ideals 36, kronecker-weber 37,
+  hilbert-class-field 39 (each +1 against 631d2a1: the honest hard-node-5 chain runs through
+  chevalley-places and the new chevalley-intersection). Chain: def:finite-place-intrinsic ->
+  height-one-to-finite-place -> nf-places -> global-valuation-subring-dvr -> finite-place-local-field ->
+  local-extension -> local-degree -> decomposition-card -> decomposition-equiv-local-galois ->
+  local-factor-induced -> local-factor-shapiro -> s-idele-cohomology -> herbrand-s-ideles ->
+  herbrand-idele-class -> first-inequality -> first-inequality-corollaries -> frobenius-generate ->
+  chevalley-places -> chevalley-intersection -> second-inequality-kummer -> second-inequality-reduction ->
+  second-inequality -> h1-idele-class-trivial -> brauer-ses -> global-brauer-injects-local ->
+  brauer-split-cyclic -> sum-inv-zero-cyclic -> global-inv-cyclic -> h2-cyclic-comparison -> global-inv ->
+  global-inv-iso -> finite-artin -> finite-artin-local -> finite-artin-frobenius -> artin-map-ideals ->
+  artin-reciprocity-ideals -> zeta-factorisation -> hecke-l-nonvanishing -> density-ray-classes ->
+  density-split-primes -> chebotarev.
 
   SCRIPT CHECK (committed as scripts/blueprint_dag_check.py; review tool, not a gate check):
   `python3 scripts/blueprint_dag_check.py --lean` -> labels unique; every \uses resolves; graph acyclic; no
   \lean name listed by two nodes; no umbrella namespace; "lean: all 238 \leanok names resolve; none of the
-  323 NEW names exists yet" (also re-checked with ALL 1076 built CFT_clean modules imported: no NEW name
-  exists); analytic chapter isolated (no node of chap:formation-module/reciprocity/ideal-theoretic reaches
+  327 NEW names exists yet" (also re-checked with ALL 1076 built CFT_clean modules + LocalClassFieldTheory +
+  Mathlib imported: no NEW name exists; for revision 1 re-run on the 4 new names and the 2 re-homed ones);
+  analytic chapter isolated (no node of chap:formation-module/reciprocity/ideal-theoretic reaches
   chap:analytic; the checker's isolation test was validated on a known positive case). PDF: `latexmk -pdf
-  -interaction=nonstopmode -halt-on-error print.tex` from a /tmp copy -> exit 0, 41 pages, 0 undefined
-  references (print.tex now declares the Lean-notation Unicode used inside \texttt). plasTeX web build
-  (`uv tool run --from leanblueprint plastex -c plastex.cfg web.tex`) -> exit 0, dep graph generated.
-  GLOBAL-CFT GATE PASS on the final tree.
+  -interaction=nonstopmode -halt-on-error print.tex` from a clean /tmp copy of blueprint/src -> exit 0,
+  42 pages (631d2a1: 40), 0 undefined references; the only pdfTeX warning (duplicate `page.1` destination)
+  is pre-existing (print.tex declares the Lean-notation Unicode used inside \texttt; revision 1 adds U+209C
+  for `→ₜ*`/`≃ₜ*`). plasTeX web build (`uv tool run --from leanblueprint plastex -c plastex.cfg web.tex`)
+  -> exit 0, dep graph generated. GLOBAL-CFT GATE PASS on the final tree.
 
   DESIGN REFINEMENTS forced by the pinned build / NSW (all recorded in rem:lean-conventions):
   (1) IsGlobalField is an intrinsic Prop ("finite over Q or F_p(t)", NSW VIII §1); the FF direction
@@ -155,11 +164,15 @@ notes: |
 
   RESEARCH-LEVEL (\notready): thm:local-symbol-cyclotomic, thm:reciprocity-cyclotomic-rat, thm:sum-inv-zero-cyclic,
   thm:hecke-l-continuation, thm:hecke-l-nonvanishing, thm:chebotarev; optional: def:global-dirichlet-density,
-  thm:ff-chebotarev. WARNING for hard node 5: thm:second-inequality-kummer's Chevalley index computation
-  ([J:K^×D]=p, D = E_S·∏_{S'}K_v^×) is not in NSW and must be reconstructed WITHOUT any reciprocity law; its
-  T-level ingredients (thm:s-ideles-pow-index, thm:chevalley-units-intersection, thm:kummer-norm-group:
-  [C_K : N C_T] <= [T:K]) are verified, as is the existence of Chevalley's places (thm:chevalley-places, via
-  thm:frobenius-generate, avoiding Čebotarev).
+  thm:ff-chebotarev. HARD NODE 5 (Chevalley; resolved in revision 1, no reciprocity law used): the index
+  computation [J_K : K^×D] = p for D = ∏_S K_v^{×p} × ∏_{S'} K_v^× × ∏ U_v is not in NSW; it is now split as
+  (a) thm:local-pow-index, (b) thm:s-ideles-pow-index ([J_{K,S∪S'} : D] = [J_{K,S} : E_S] = p^{2s}),
+  (c) thm:chevalley-intersection (D ⊆ N_{L/K}J_L; K_S^× -> ∏_{S'} U_v/U_v^p onto by Kummer duality with the
+  Frobenius basis of Gal(T/L); K^× ∩ D = (K^×_{S∪S'})^p via N C_M = C_K for M = K(b^{1/p}) and the first
+  inequality), (d) thm:second-inequality-kummer (p^{2s}/p^{2s-1} = p by the S-unit theorem). The places S'
+  (#S' = s-1, Frobenii a basis of Gal(T/L)) come from thm:chevalley-places via thm:frobenius-generate,
+  avoiding Čebotarev. The T-level nodes thm:chevalley-units-intersection / thm:kummer-norm-group
+  ([C_K : N C_T] <= [T:K]) remain, used by thm:existence-kummer.
 
   DEPENDENCY-CHANGE CANDIDATES flagged in node prose (built here first, then upstream/ proposals by the proof
   tasks): local-cft: thm:adic-is-local-field (gateway), local half of thm:isUnramified-compare,
@@ -168,11 +181,38 @@ notes: |
   CFT_clean: thm:tate-cohomology-pi, thm:tate-cohomology-colimit, thm:herbrand-induced, def:lattice-herbrand.
   Hard nodes pre-split: 1 (local-extension, decomposition-restrict, decomposition-card), 2 (local-factor-induced,
   tate-cohomology-pi, s-idele-cohomology, tate-cohomology-colimit), 3 (lattice-herbrand, herbrand-induced,
-  s-units-log-lattice), 4 (kummer-pairing, kummer-galois-abelian, kummer-correspondence), 5 (above),
+  s-units-log-lattice), 4 (kummer-pairing, kummer-galois-abelian, kummer-correspondence), 5 (above:
+  chevalley-places, s-ideles-pow-index, chevalley-intersection, chevalley-units-intersection, kummer-norm-group),
   6 (above + idele-norm-residue(-cup)), 7 (decomposition-embedding, finite-artin-local), 8 (Ch11).
 
   FOR gcft-01: realise every NEW \lean name verbatim; the "thin" objects (IsGlobalField, FinitePlace, Place,
   completions, integers, AdeleRing, IdeleGroup, IdeleClassGroup, galRep, ideleClassRep, Place.inv, layerInv,
   formationModule, artinMap) are real sorry-free definitions where the construction is explicit; the module
   layout of docs/spine-brief.md §2 still applies (def:ff-constant-extension in FunctionField/ is imported by
-  InvariantMap/Reciprocity.lean; thm:weak-approximation moved to Foundations).
+  InvariantMap/Reciprocity.lean; thm:weak-approximation moved to Foundations; IdeleClassGroup.degree_surjective
+  (thm:ff-degree-surjective) is NOT in Foundations/IdeleNorm.lean: its proof needs the first inequality, so it
+  lives in a FunctionField/ module importing FirstInequality/Basic.lean and the constant-field extensions).
+
+  REVISION 1 (review of 631d2a1, request_changes; reviewer ledger 1499a4e). Every existing label and \lean name
+  kept. BLOCKING 1: F. K. Schmidt's theorem (IsGlobalField.IdeleClassGroup.degree_surjective) had only Chapter-0
+  edges and a circular sketch. It is moved, \lean name unchanged, out of thm:idele-class-one-split (which keeps
+  absValueOneProdEquiv, the NF splitting) into the new node thm:ff-degree-surjective (Ch10, next to
+  def:ff-constant-extension) with proof \uses{def:ff-constant-extension, thm:first-inequality-corollaries,
+  thm:idele-norm-image} and the honest proof: in K_d, d = gcd of place degrees, every place splits completely,
+  so N C_{K_d} = C_K and d = 1 (= NSW's footnote coker(deg) -> Br(kappa) = 0). Chosen over a proof-only edge
+  on the Chapter-0 node because the Lean module of a Chapter-0 node cannot import the first inequality. It is
+  a leaf: no other node needs it formally. BLOCKING 2: new node thm:chevalley-intersection (D, D <= N_{L/K}J_L,
+  surjectivity of K_S^× -> ∏_{S'} U_v/U_v^p, K^× ∩ D = (K^×_{S∪S'})^p; the classical argument handed over in
+  the review, checked step by step); thm:chevalley-places now states #S' = s-1 with Frobenii a basis of
+  Gal(T/L) (the count needs it) and \uses thm:frobenius-compare; thm:second-inequality-kummer assembles
+  [J_K : K^×D] = p^{2s}/p^{2s-1} = p from s-ideles-pow-index, chevalley-intersection and the S-unit theorem;
+  the false attribution to thm:chevalley-units-intersection and the "reconstruct it" warning are gone, the
+  "not in NSW" remark is kept. OPTIONAL, all done: (a) absValue : IdeleGroup K →ₜ* ℝ≥0ˣ (ℝ_{>0} as the
+  units of ℝ≥0: a topological group, so absValueOne is a kernel; absValueOneProdEquiv : IdeleClassGroup K
+  ≃ₜ* absValueOne K × ℝ≥0ˣ; #synth-probed); (b) the FF cokernel Ẑ/ℤ of NSW (8.1.26) moved out of
+  thm:artin-map-injective-mod-D into explicitly-prose-only text in thm:ff-hilbert-class-field (with the
+  (8.1.26) diagram), and thm:artin-map-injective-mod-D got a proof sketch with proof \uses{thm:artin-map-ker,
+  thm:idele-class-one-compact}; (c) thm:exists-cyclic-of-degree: 2-part via ℚ(ζ_{2^{a+2}})^+ (cyclic of degree
+  2^a), odd parts via subfields of ℚ(ζ_{ℓ^{b+1}}), plus proof \uses{def:ff-constant-extension,
+  def:cyclotomic-mathlib} which its sketch already relied on; (d) thm:frobenius-compare cites "NSW, the
+  paragraph before (9.1.3)". Net: +2 nodes (218 -> 220), +4 NEW names (323 -> 327), depth 40 -> 41.
