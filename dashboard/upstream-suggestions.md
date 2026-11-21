@@ -32,7 +32,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group`, `thm:ray-class-group-finite` | proposed |
 | S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed (definition half proved at gcft-108 → `TechDebt.md` M4, PR-ready; partition half open) |
-| S15 | Equivalent surjective `ℤᵐ⁰`-valued valuations are equal; `adicCompletion` at `v` ≃ at the localisation `R_v` | `RingTheory/Valuation/Discrete/Basic`, `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:height-one-to-finite-place` (proved here) | proposed (proved at gcft-106 → `TechDebt.md` M5; the valuation lemma PR-ready, the comparison to be restated in Mathlib vocabulary) |
+| S16 | Equivalent surjective `ℤᵐ⁰`-valued valuations are equal; `adicCompletion` at `v` ≃ at the localisation `R_v` | `RingTheory/Valuation/Discrete/Basic`, `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:height-one-to-finite-place` (proved here) | proposed (proved at gcft-106 → `TechDebt.md` M6; the valuation lemma PR-ready, the comparison to be restated in Mathlib vocabulary; filed as S15 on the gcft-106 branch, renumbered S16 at its second review because `main`'s S15 is gcft-226's Kummer entry) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -213,7 +213,10 @@ pinned Mathlib `6c9a0a07`.
   probe evidence there); `thm:ff-places-partition` (`FunctionField.finitePlaceEquiv`, still sorried, task gcft-109)
   remains the open half of this entry.
 
-### S15 — equivalent normalised valuations are equal; the completion at `v` is the completion at `R_v`
+### S16 — equivalent normalised valuations are equal; the completion at `v` is the completion at `R_v`
+*(Filed as S15 on the gcft-106 branch on 2026-11-21; renumbered S16 at the task's second review on 2026-11-22 because
+`main` had meanwhile taken S15 for gcft-226's `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` entry. The gcft-106 task file's `notes:` still say
+"S15"; they mean this entry.)*
 - **Target.** `Mathlib/RingTheory/Valuation/Discrete/Basic.lean` (next to `IsRankOneDiscrete.of_isEquiv`) for the
   valuation lemma; `Mathlib/RingTheory/Valuation/Discrete/IsDiscreteValuationRing.lean` /
   `Mathlib/RingTheory/DedekindDomain/AdicValuation/Completion.lean` for the comparison.
@@ -236,6 +239,8 @@ pinned Mathlib `6c9a0a07`.
 - **Status.** proposed. *Review of `gcft-106-height-one-to-finite-place` (2026-11-21):* the probe above re-run by the
   reviewer at `6c9a0a07` (no `IsEquiv → =` lemma for `ℤᵐ⁰`-valued valuations — Mathlib has `IsEquiv.orderMonoidIso₀`
   between value groups and nothing about the automorphism of `ℤᵐ⁰` being trivial; no `adicCompletion` under
-  `Valuation/Discrete/`); all nine declarations axiom-clean. Graduated to `TechDebt.md` Part IV **M5** with the
-  comparison restated in Mathlib vocabulary (`IsDiscreteValuationRing.maximalIdeal (v.valuationSubringAtPrime K)`,
-  which is what `(toFinitePlace K v).toHeightOneSpectrum` is definitionally).
+  `Valuation/Discrete/`); all nine declarations axiom-clean. Graduated to `TechDebt.md` Part IV **M6** (written as
+  M5 at that review, renumbered with this entry) with the comparison restated in Mathlib vocabulary
+  (`IsDiscreteValuationRing.maximalIdeal (v.valuationSubringAtPrime K)`, which is what
+  `(toFinitePlace K v).toHeightOneSpectrum` is definitionally). *Second review (2026-11-22, merge commit `f840104`):*
+  statement unchanged; all nine declarations re-checked axiom-clean on the merged tree.
