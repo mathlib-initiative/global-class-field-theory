@@ -19,15 +19,16 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-21 by the reviewer at the review of `gcft-02-nodetasks` (worker commit `555d84a`; task files
-only — 184 node tasks, no Lean/blueprint/dashboard/baseline change). Regenerated at review: `dashboard/SUMMARY.md`
-byte-identical to the committed file after `python3 dashboard/generate.py`; every figure below is unchanged from the
-`gcft-01-scaffold` sync (worker commit `72caa2a`), which was the one permitted RAISE of the frontier (369 anchored
-sorries in 295 declarations, baseline 0 → 369); strict debt stays 0; the only movement in a marker class remains the 2
-soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable — Mathlib's
-`RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; its retirement is now routed to task `gcft-116`).
-Dependency rows unchanged (pins not moved). See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the
-dependencies' headline figures.*
+*Last synced: 2026-11-21 by the reviewer at the review of `gcft-191-arch-units-rep` (worker commit `76bacee`; the
+first PROOF task to land: `Complex.mem_zpowers_conjAe` and `Complex.natCard_algEquivReal` proved, node
+`def:arch-units-rep` `\leanok`). Regenerated at review: `dashboard/SUMMARY.md` byte-identical to the committed file
+after `python3 dashboard/generate.py`. Movement since the `gcft-02-nodetasks` sync: sorry frontier 369 → 367 (the
+first FALL; baseline 369 → 367; `Archimedean.Basic` 5 → 3; sorried declarations 295 → 293; `sorryAx` users in the
+axiom sweep 521 → 519). Strict debt stays 0; the only marker class with sites remains the 2 soft `change` sites
+under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable — Mathlib's
+`RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; retirement routed to task `gcft-116`). Dependency rows
+unchanged (pins not moved). See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies'
+headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -40,7 +41,7 @@ dependencies' headline figures.*
 | seam | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | | |
 | change / convert *(soft)* | 2 | 1 | `Foundations.AdeleRing` 2 (both in `AdeleRing.mulSingle`, one key, annotated removable) | 0 |
-| **sorry frontier** | **369** | **52** | baseline 369 (`scripts/.sorry-baseline`); densest: `IdeleCohomology.GaloisAction` 35 · `Galois.PlacesOver` 18 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `IdeleCohomology.LocalFactors` 15 · `Foundations.AdeleRing` 13 · `FormationModule.IdeleClassRep` 12; per directory (summed from the dashboard's per-module table): `Foundations` 56 (8 modules) · `Galois` 37 (3) · `IdeleCohomology` 70 (4) · `Archimedean` 16 (2) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 32 (5) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 30 (6) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
+| **sorry frontier** | **367** | **52** | baseline 367 (`scripts/.sorry-baseline`); densest: `IdeleCohomology.GaloisAction` 35 · `Galois.PlacesOver` 18 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `IdeleCohomology.LocalFactors` 15 · `Foundations.AdeleRing` 13 · `FormationModule.IdeleClassRep` 12; per directory (summed from the dashboard's per-module table): `Foundations` 56 (8 modules) · `Galois` 37 (3) · `IdeleCohomology` 70 (4) · `Archimedean` 14 (2: `Basic` 3, `InvariantMap` 11) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 32 (5) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 30 (6) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
 
 | dependency | pinned rev | strict | respectTransparency | sorries | ledger |
 |---|---|---:|---:|---:|---|
@@ -292,6 +293,23 @@ adoption sweep (Part I §3 step 6). This is honest because the inherited sorries
 census is textual) and the blueprint never claims more than the kernel proves; it is *not* a licence to reach
 `sorryAx` through anything else — any other `sorryAx` means a dependency is not done and the task stays open.
 Reviewers of proof tasks should re-run the trace, not read it.
+
+**`\leanok` now has two readers with two meanings — trust the README and the kernel, not `blueprint_dag_check.py --lean`
+(gcft-191 review).** Since the first proof landed, `\leanok` marks BOTH "exists upstream, reused" (the gcft-00 meaning,
+still in the header comment of `blueprint/src/content.tex`) AND "in-repo node proved sorry-free and axiom-clean" (the
+`blueprint/README.md` rule and the task protocol, which the worker rightly followed). `scripts/blueprint_dag_check.py
+--lean` still implements only the first meaning: its check 6 imports Mathlib / CFT_clean / local-cft and prints
+`\leanok NAME DOES NOT RESOLVE` for every proved in-repo name (today `Complex.mem_zpowers_conjAe`,
+`Complex.natCard_algEquivReal`; the list grows with every proof task), so its overall verdict is now FAILED for the wrong
+reason while its static checks (labels, `\uses`, acyclicity, umbrella namespace, isolation, depth) remain sound and
+the non-`--lean` run is OK. Until the tool is fixed (operator tooling task: import `GlobalClassFieldTheory` as well and
+accept a `\leanok` name that resolves in a project module *and* is sorry-free — cross-check against
+`scripts/sorry_census.py --list` or the axiom sweep, since a mere `env.contains` would let a sorried node claim
+`\leanok`), a reviewer verifies a `\leanok` promotion by hand: the node's `\lean{}` list is exactly the proved
+declarations, each `#print axioms` shows only `propext`/`Classical.choice`/`Quot.sound`, and the node's `proof`
+environment carries `\leanok` too. Also fix the stale header comment of `content.tex` in the same tooling task (a
+blueprint file: not a reviewer edit). The `blueprint_uses_walk.py` residual FAIL (12 upstream `\leanok` names whose
+Mathlib modules nothing imports yet + 4 aux-cache artifacts) is unchanged and unrelated.
 
 ---
 
@@ -680,6 +698,93 @@ as the single anchored sorry". (b) `gcft-271`'s local statement reaches the gate
 compile the *adoption* locally needs 113/115 merged, the proposal itself does not. (c) When the first proposal lands,
 the operator's bump should come with the adoption task described in Part I §3 step 6 — no task file can be written
 for it in advance.
+
+### 2026-11-21 — task gcft-191-arch-units-rep (review of `76bacee`; verdict approve)
+
+**Scope.** The first proof task to land. `GlobalClassFieldTheory/Archimedean/Basic.lean` (+19/−7): the two sorries of
+node `def:arch-units-rep` proved — `Complex.mem_zpowers_conjAe : ∀ σ : Gal(ℂ/ℝ), σ ∈ Subgroup.zpowers conjAe` (from
+Mathlib's `Complex.real_algHom_eq_id_or_conj` on `σ.toAlgHom`, `AlgEquiv.ext`) and `Complex.natCard_algEquivReal :
+Nat.card Gal(ℂ/ℝ) = 2` (`zpowers conjAe = ⊤` ⇒ `Nat.card = orderOf conjAe` via `Subgroup.card_top`/`Nat.card_zpowers`;
+`orderOf_eq_prime` with `conjAe ^ 2 = 1` and `conjAe ≠ 1` from `conj I = -I ≠ I`); docstrings expanded (NSW (7.2.17)
+kept); no helper declaration, no signature change. `blueprint/src/content.tex`: `\leanok` on the statement and the
+`proof` of `def:arch-units-rep`, sketch rewritten to the route taken. `dashboard/SUMMARY.md`, `scripts/.sorry-baseline`
+369 → 367, the task file (`status: complete`, DONE record + a tooling note). No `upstream/` proposal; no touch of any
+pin file, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `annotations.json`, this ledger or any other module
+(checked on the whole range `main...HEAD`, 2 commits, 5 files).
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by me on the committed tree → `GLOBAL-CFT GATE PASS`: build green,
+0 `error:`; census 367 ≤ baseline 367; dashboard fresh and agreeing (367; byte-identical after my own regeneration);
+aggregator complete; `AXIOM SWEEP PASS — 1020 project decls scanned, 519 use sorryAx` (521 at gcft-01: exactly the two
+proved declarations left the set); anchoring OK; naming lint OK; **own-module warnings 0** — the only notices on
+`Archimedean/Basic.lean` are the three `declaration uses sorry` lines of its remaining anchored holes (lines 74/80/86,
+node `thm:arch-tate-cohomology`), and the log's 293 sorry notices equal the 293 sorried declarations; 0 strict sites;
+pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0` (= `scripts/.dependency-pins`).
+
+**Reviewer's own mechanical checks (beyond the gate).** (a) `#print axioms` of both theorems in a `lake env lean`
+scratch: `[propext, Classical.choice, Quot.sound]` each; `#check` shows the elaborated statements `∀ (σ : Gal(ℂ/ℝ)),
+σ ∈ Subgroup.zpowers Complex.conjAe` and `Nat.card Gal(ℂ/ℝ) = 2` — byte-for-byte the scaffold's pinned statements
+(`git diff main...HEAD` touches only the bodies and docstrings). (b) Kernel reach: a BFS over `type ++ value`
+constants from the two theorems walks 16 338 constants and meets **0** constants of a `CFT.*` or
+`LocalClassFieldTheory.*` module — the proofs are Mathlib-only, so no dependency marker is load-bearing. (c) NSW
+(7.2.17) re-read in the text (`/tmp/gcft00/nsw.txt`, p. 390): "Let `G = G(ℂ|ℝ)` … the generator `σ` of `G` acts as
+…" — the duality theorem for `ℂ|ℝ`, which presupposes exactly `G = {1, σ}` with `σ` complex conjugation; the
+citation is apt for a node that pins that group. (d) NEW-ness re-probed at the pin: no `zpowers conjAe`, no
+`Nat.card Gal(ℂ/ℝ)`, no `IsGalois ℝ ℂ` instance in Mathlib `6c9a0a07` (`#synth IsGalois ℝ ℂ` fails), so the direct
+route through `real_algHom_eq_id_or_conj` was the right one and `IsGalois.card_aut_eq_finrank` was not available as a
+shortcut; the pair is an immediate Mathlib candidate (S15 in `dashboard/upstream-suggestions.md`). (e)
+`scripts/blueprint_uses_walk.py --decl` for both names: only same-node hits (`natCard_algEquivReal` →
+`mem_zpowers_conjAe` + two private `_simp_1_*` auxiliaries); whole-walk residual unchanged (12 + 4, Part II). (f)
+`scripts/blueprint_dag_check.py` (static) OK; `--lean` FAILED solely on the two proved names — the tool's stale
+`\leanok` semantics, not a blueprint defect (Part II, **`\leanok` now has two readers…**). (g) No line of the module
+exceeds 100 characters (counted in characters; the byte count misleads on the `Ĥ` docstrings).
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — statements unchanged from the pinned scaffold
+and equal to the node text (`Gal(ℂ/ℝ)` cyclic of order 2 generated by `Complex.conjAe`; the `Rep.ofAlgebraAutOnUnits ℝ ℂ`
+half is the `\leanok` reuse `def:galois-units-rep` named in `\uses`); NSW (7.2.17) verified; universes/`SeparableClosure`/
+NF-FF/`inv` normalisation do not arise (a pure `ℂ/ℝ` node of the NF-only archimedean chapter). The `\leanok` promotion
+follows `blueprint/README.md` and the task protocol and is kernel-true (a). 2 right stacks: **PASS** — Mathlib
+`Complex.*`/`Subgroup.*`/`orderOf_eq_prime` only; nothing redefined; 0 dependency constants reached (b). 3 reference
+discipline: **PASS** — NSW cited in both docstrings; the proof is the blueprint's own sketch over a Mathlib lemma; no
+other formalisation referenced. 4 genuinely proved: **PASS** — both axiom-clean (a); `Prop`-valued, so no
+`Classical.choice`-data question; no hypothesis added. 5 quality: **PASS** — 0 own-module warnings; no `set_option`,
+`erw`, `respectTransparency`, `change`/`convert`; `simp` only terminal (`simp only […] at hI` closes the goal by
+contradiction; `by simp [pow_two]` under `AlgEquiv.ext`); explicit lemma lists; docstrings on both declarations with
+the NSW number; Mathlib names (`mem_zpowers_conjAe`, `natCard_algEquivReal`). Style nits only (not blocking, not worth
+a round trip): `hσ ▸ Subgroup.one_mem _` would read as `obtain rfl | rfl : σ = 1 ∨ σ = conjAe := …` in Mathlib house
+style. Debt ledger updated and committed: this entry.
+
+**Mirror.** Re-synced from a regeneration at review (byte-identical to the committed `SUMMARY.md`): sorry frontier 369
+→ **367** (52 files; `Archimedean.Basic` 5 → 3), strict 0, soft 2 (1 file, 1 key); dependency rows unchanged (`cft`
+792 strict / 431 respectTransparency; `localClassFieldTheory` 0/0/0, 6 soft); 0 open proposals, 8 reserved. **Debt
+added:** none (no marker of any class; `annotations.json` untouched and still complete — gate check 6: 0 strict
+sites). **Debt removed:** none to remove in the touched declarations (they carried no marker). **Net delta:** strict 0
+→ 0, soft 2 → 2, inherited 0 → 0. **Frontier:** 369 → 367 sorries / 295 → 293 sorried declarations (baseline 369 →
+367) — the first fall; `def:arch-units-rep` is the first in-repo node to reach `\leanok`.
+
+**Inherited.** Nothing leaned on: the two proofs reach no CFT_clean / local-cft constant (b). The module still
+`public import`s `CFT.NumberTheory.ClassFieldTheory.ClassFormations` for its three remaining `tateCohomology` /
+`groupCohomology` statements (`thm:arch-tate-cohomology`, task `gcft-192`), whose proofs WILL compile against
+CFT_clean's `TateCohomology.Tate` (17 strict sites, level 0) and `FiniteCyclic.Periodicity` (`cyclic_periodicity`): the
+first such proof records them here with the §-reference (gcft-01 entry, *Inherited*). Dependency ledgers unchanged
+(pins not moved; CFT_clean's latest entry still §G43; local-cft still 0 strict / 6 soft).
+
+**Frontier / where the difficulty lies next (for `gcft-192`, same module).** `Complex.tateCohomologyUnitsEvenAddEquiv
+(k) : tateCohomology (Rep.ofAlgebraAutOnUnits ℝ ℂ) (2 * k) ≃+ ZMod 2` is sorry-VALUED data: by the pin taxonomy (Part
+II, case (iii) *unique by type*) it may be filled by any explicit construction once both sides are shown to have order
+2 — the honest route is `Ĥ⁰ = ℝˣ/Nℂˣ` (`Complex.normSq`/`Complex.norm` surjective onto `ℝ_{>0}`, `ℝˣ/ℝ_{>0} ≅ ZMod 2` via
+`SignType`/`Real.sign`) transported along CFT_clean's `cyclic_periodicity` with the generator `conjAe` and
+`natCard_algEquivReal`; `isZero_tateCohomology_units_odd` is Hilbert 90 in degree `−1` (`z = u/ū` for `|z| = 1`, `u` a
+square root) plus periodicity; `natCard_groupCohomology_two_units` is then `Nat.card` of the `k = 1` iso. All three need
+CFT_clean's cyclic machinery (`[CommGroup G]` convention: `letI := IsCyclic.commGroup`, Part II of local-cft) — that is
+the inherited exposure named above.
+
+**Tooling follow-ups (operator; non-blocking, not the worker's scope).** (i) `scripts/blueprint_dag_check.py --lean`
+check 6 and the header comment of `blueprint/src/content.tex` still encode `\leanok` = "exists upstream" (Part II,
+**`\leanok` now has two readers…**): a small tooling task should import the project root, accept `\leanok` names that
+resolve in project modules AND are sorry-free, and update the comment; until then the reviewer verifies promotions by
+hand as in (a). (ii) S15 filed for the two lemmas (Mathlib `LinearAlgebra/Complex/Module.lean`, next to
+`real_algHom_eq_id_or_conj`); a PR would also give Mathlib `IsGalois ℝ ℂ` for free via `IsGalois.of_card_aut_eq_finrank`
+and `Complex.finrank_real_complex`.
 
 ---
 
