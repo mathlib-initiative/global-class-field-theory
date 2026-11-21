@@ -19,15 +19,15 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-21 by the reviewer at the review of `gcft-02-nodetasks` (worker commit `555d84a`; task files
-only — 184 node tasks, no Lean/blueprint/dashboard/baseline change). Regenerated at review: `dashboard/SUMMARY.md`
-byte-identical to the committed file after `python3 dashboard/generate.py`; every figure below is unchanged from the
-`gcft-01-scaffold` sync (worker commit `72caa2a`), which was the one permitted RAISE of the frontier (369 anchored
-sorries in 295 declarations, baseline 0 → 369); strict debt stays 0; the only movement in a marker class remains the 2
-soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable — Mathlib's
-`RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; its retirement is now routed to task `gcft-116`).
-Dependency rows unchanged (pins not moved). See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the
-dependencies' headline figures.*
+*Last synced: 2026-11-21 by the reviewer at the review of `gcft-141-place-action` (worker commit `0cb7d93`; the first
+PROOF task to land: 6 sorries in 4 declarations of `Galois/PlacesOver.lean` proved, 5 sorry-free `ValuationSubring`
+helpers added, baseline 369 → 363). Regenerated at review: `dashboard/SUMMARY.md` byte-identical to the committed file
+after `python3 dashboard/generate.py`. The frontier FELL for the first time: 369 → 363 anchored sorries, 295 → 291
+sorried declarations (gate check (5) notice count), 521 → 475 project constants transitively using `sorryAx` (axiom
+sweep); strict debt stays 0; the only marker-class movement remains the 2 soft `change` sites under one key
+(`Foundations.AdeleRing::change::mulSingle`, annotated removable — Mathlib's `RestrictedProduct.mulSingle_one`/
+`mulSingle_mul` retire them; retirement routed to task `gcft-116`). Dependency rows unchanged (pins not moved). See the
+`Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -40,7 +40,7 @@ dependencies' headline figures.*
 | seam | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | | |
 | change / convert *(soft)* | 2 | 1 | `Foundations.AdeleRing` 2 (both in `AdeleRing.mulSingle`, one key, annotated removable) | 0 |
-| **sorry frontier** | **369** | **52** | baseline 369 (`scripts/.sorry-baseline`); densest: `IdeleCohomology.GaloisAction` 35 · `Galois.PlacesOver` 18 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `IdeleCohomology.LocalFactors` 15 · `Foundations.AdeleRing` 13 · `FormationModule.IdeleClassRep` 12; per directory (summed from the dashboard's per-module table): `Foundations` 56 (8 modules) · `Galois` 37 (3) · `IdeleCohomology` 70 (4) · `Archimedean` 16 (2) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 32 (5) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 30 (6) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
+| **sorry frontier** | **363** | **52** | baseline 363 (`scripts/.sorry-baseline`); densest: `IdeleCohomology.GaloisAction` 35 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `IdeleCohomology.LocalFactors` 15 · `Foundations.AdeleRing` 13 · `FormationModule.IdeleClassRep` 12 · `Galois.PlacesOver` 12; per directory (summed from the dashboard's per-module table): `Foundations` 56 (8 modules) · `Galois` 31 (3) · `IdeleCohomology` 70 (4) · `Archimedean` 16 (2) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 32 (5) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 30 (6) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
 
 | dependency | pinned rev | strict | respectTransparency | sorries | ledger |
 |---|---|---:|---:|---:|---|
@@ -292,6 +292,38 @@ adoption sweep (Part I §3 step 6). This is honest because the inherited sorries
 census is textual) and the blueprint never claims more than the kernel proves; it is *not* a licence to reach
 `sorryAx` through anything else — any other `sorryAx` means a dependency is not done and the task stays open.
 Reviewers of proof tasks should re-run the trace, not read it.
+
+**A discrete-valuation-ring obligation on a restricted or translated place is a value-group statement, not a ring
+statement (gcft-141 review).** The intrinsic-place design makes every `FinitePlace` construction owe a proof of
+`IsDiscreteValuationRing` for a `ValuationSubring` it did not build from a Dedekind prime: `w ∩ K` for `L/K` algebraic,
+`σ(w)` under the Galois action, and (coming: gcft-142, gcft-143/144) localisations and completions. The route that closed
+the first two in ~60 lines and should be reused: (i) a DVR valuation subring `A` has `IsRankOneDiscrete A.valuation`
+(Mathlib `ValuationSubring.isRankOneDiscrete_valuation`, import `Mathlib.RingTheory.Valuation.Discrete.
+IsDiscreteValuationRing`), i.e. a cyclic nontrivial value group; (ii) `A.comap f` is the valuation subring of
+`A.valuation.comap f`, whose value group is a *subgroup* of `A`'s (`Subgroup.isCyclic_of_le` + `Subgroup.closure_mono`),
+nontrivial as soon as `A.comap f ≠ ⊤`; (iii) Mathlib's `Valuation.valuationSubring_isDiscreteValuationRing` finishes.
+The only arithmetic input is `A.comap (algebraMap K L) ≠ ⊤` for `L/K` algebraic (a valuation ring containing `K` is
+`L`: `Subalgebra.inv_mem_of_algebraic` + `mem_or_inv_mem`), and the Galois translate costs nothing because
+`g • A = A.comap (MulSemiringAction.toRingHom G L g⁻¹)` (the `ValuationSubring` twin of `Ideal.pointwise_smul_eq_comap`).
+Two traps: Mathlib DOES have a transfer of `IsDiscreteValuationRing` along a ring isomorphism
+(`RingEquivClass.isDiscreteValuationRing`, `RingTheory/DiscreteValuationRing/Basic.lean`), but no ring equivalence
+`A ≃+* g • A` for subrings (`Algebra/Ring/Subring/Pointwise.lean` carries the TODO "add `equivSMul` like we have for
+subgroup"), so the comap route is the short one; and `hf : A.comap f ≠ ⊤` is genuinely needed (restricting to a
+subfield on which the valuation is trivial — `𝔽_q ⊂ K` — gives a field, not a DVR), so never state the comap lemma
+without it. The five lemmas are Mathlib-shaped and sit in Part IV as M4 (S15).
+
+**`\leanok` now has two populations, and the gcft-00-era probe only knows one (gcft-141 review).** The gcft-02
+certification protocol (binding on every proof task) adds `\leanok` to a *project* node once its `\lean{}` names are
+sorry-free and axiom-clean; `scripts/blueprint_dag_check.py --lean` still reads every `\leanok` name as an UPSTREAM name
+(its probe imports Mathlib + CFT_clean + local-cft only) and now prints `\leanok NAME DOES NOT RESOLVE` for the 15 names
+of `def:place` and `def:place-action` — a FAIL of the review tool, not of the blueprint (the static run without `--lean`
+is OK and the gate never calls the script). Until the tool is taught the second population, reviewers certify a project
+`\leanok` by hand exactly as this review did: `#print axioms` on every `\lean{}` name of the node (all must show only
+`propext`, `Classical.choice`, `Quot.sound`) plus the kernel-reach probe of Part II (*"Pending upstream" completion*).
+The tool fix is small and worth a tooling task: classify a `\leanok` name that fails the upstream probe but resolves
+under `import GlobalClassFieldTheory` as *project-certified*, and for those REQUIRE axiom-cleanliness (that turns the
+protocol's honesty rule into a mechanical check); a `\leanok` name resolving nowhere stays a FAIL. The reviewer's write
+scope excludes `scripts/`, so this is recorded here rather than fixed here.
 
 ---
 
@@ -681,6 +713,106 @@ compile the *adoption* locally needs 113/115 merged, the proposal itself does no
 the operator's bump should come with the adoption task described in Part I §3 step 6 — no task file can be written
 for it in advance.
 
+### 2026-11-21 — task gcft-141-place-action (review of `0cb7d93`; verdict approve)
+
+**Scope.** The first proof task to land. `GlobalClassFieldTheory/Galois/PlacesOver.lean` (+114/−9): the 6 sorries of
+node `def:place-action` filled — `IsGlobalField.FinitePlace.comap` (the DVR obligation of `w ∩ K`),
+`IsGlobalField.Place.instMulAction` (the DVR obligation of `σ(w)` plus `one_smul`/`mul_smul`),
+`IsGlobalField.Place.comap_smul`, `IsGlobalField.Place.comap_comap` — and five sorry-free, universe-polymorphic,
+field-agnostic helpers in `namespace ValuationSubring` directly above their first user
+(`ne_top_of_isDiscreteValuationRing`, `isDiscreteValuationRing_comap`, `comap_algebraMap_ne_top`,
+`pointwise_smul_eq_comap`, `isDiscreteValuationRing_pointwise_smul`), one new Mathlib import
+(`Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing`), module docstring extended; `blueprint/src/content.tex`
+(+15/−2: the five helpers joined `def:place-action`'s `\lean{}` list, the node text gained the tower identity and the DVR
+argument in Mathlib form, `\leanok` on `def:place-action` and on the certification node `def:place`);
+`scripts/.sorry-baseline` 369 → 363; `dashboard/SUMMARY.md`; `dashboard/upstream-suggestions.md` (S15); the task file
+(`status: complete`, full record in `notes:`). Two commits (`47b1209`, `0cb7d93`). No `upstream/` proposal; no edit to
+any pin file, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `annotations.json`, `scripts/` or this ledger
+(checked on the whole range `main...HEAD`); worktree clean after the gate.
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by me (21 s, cached build) → `GLOBAL-CFT GATE PASS`: build green, 0
+`error:`; census 363 ≤ baseline 363; dashboard fresh and agreeing (363); aggregator complete; `AXIOM SWEEP PASS — 1033
+project decls scanned, 475 use sorryAx` (gcft-01: 1018 / 521); anchoring OK; naming lint OK; **own-module warnings: 0**,
+291 "declaration uses sorry" notices (295 − 4 = the four declarations proved); 0 strict sites; pins `cft=e73f1a8
+localClassFieldTheory=3a96363 mathlib=6c9a0a0`. Independently: `lake env lean GlobalClassFieldTheory/Galois/PlacesOver.lean`
+from source → exit 0, 12 sorry notices (= the module's 12 remaining sorries), no other output;
+`python3 scripts/blueprint_dag_check.py` (static) → OK (220 nodes, 37 `\leanok`, 182 to-prove, 601 names, acyclic,
+depth 41); `--lean` → the expected tooling FAIL on the 15 project-certified names only (Part II, **`\leanok` now has two
+populations…**); the printed blueprint rebuilt from a `/tmp` copy with `latexmk -pdf -halt-on-error` → exit 0, 0
+undefined references.
+
+**Reviewer's own mechanical checks.** (a) `#print axioms` on all 10 `\lean{}` names of `def:place-action`, all 5 of
+`def:place`, and the three side-effect declarations the worker reports (`Place.decompositionGroup`,
+`FinitePlace.ramificationIdx`/`inertiaDeg`/`IsUnramifiedIn`, plus `algebraComap`, `liesOver_comap`,
+`liesOver_comap_comap`): every one shows exactly `[propext, Classical.choice, Quot.sound]`. (b) Kernel reach (a 10 s
+`lake env lean` BFS over `type ++ value` constants from each of the 13 certified declarations): **no constant of any
+`CFT.*` or `LocalClassFieldTheory.*` module is reached, no `sorryAx`**; the only project modules reached are
+`Foundations.Place` and `Galois.PlacesOver` — so nothing of either dependency's debt is leaned on by this contribution.
+(c) The five helper names grep to nothing in Mathlib `6c9a0a07`, CFT_clean and local-cft. (d) Mathlib API the proofs
+rest on re-read at the pin: `Valuation.valuationSubring_isDiscreteValuationRing` (`[IsCyclic v.valueGroup] [Nontrivial
+v.valueGroup]`, `RingTheory/Valuation/Discrete/Basic.lean:442`), `ValuationSubring.isRankOneDiscrete_valuation`,
+`Valuation.IsNontrivial.exists_lt_one`, `ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem`,
+`NumberField.InfinitePlace.comap_smul` (`rfl`; the action is `w.comap σ.symm`), `InfinitePlace.comap_comp`,
+`ValuationSubring.comap_comap` (`rfl`), `Gal(L/K)` = Mathlib's `L ≃ₐ[K] L` macro (`FieldTheory/Galois/Notation.lean`).
+(e) Mathematics of the two new general lemmas checked by hand: the value group of `A.valuation.comap f` is a subgroup
+of `A`'s, cyclic, nontrivial iff `A.comap f ≠ ⊤` (the hypothesis is necessary — restriction to `𝔽_q ⊂ K` is a field);
+a valuation ring of `L` containing `K` with `L/K` algebraic is `L`. (f) Data unchanged: `comap`'s value is still
+`w.val.comap (algebraMap K L)` and `instMulAction`'s `smul` is still Mathlib's pointwise action / `InfinitePlace` action
+on the two summands — pin taxonomy (i), explicit data with its proof fields filled, no `Classical.choice`-valued data.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — no signature changed (diff is proof bodies, five
+new helper statements, imports and docstrings); each anchored declaration says what `def:place-action` says and the node
+says what NSW VIII §1 says (`𝔓 | 𝔭`, `σ𝔓`, restriction invariant under `G`, transitive in towers); `K L : Type` on the
+`IsGlobalField` declarations, `Type*` only on the field-agnostic helpers (convention 1); hypotheses exactly the node's
+(`Algebra.IsAlgebraic K L` for restriction; the action for every `Gal(L/K)`); the five helper statements are true,
+general, Mathlib-shaped. 2 right stacks: **PASS** — Mathlib's `ValuationSubring.comap`/`pointwiseMulAction` and
+`InfinitePlace` action exactly as `def:places-over` pins; nothing of CFT_clean/local-cft touched or redefined (check (b)).
+3 reference discipline: **PASS** — NSW VIII §1 cited in every docstring; no other formalisation referenced or echoed.
+4 genuinely proved: **PASS** — axiom-clean by my own `#print axioms` and kernel walk; no smuggled hypothesis (the only
+hypothesis beyond the node's is the *necessary* `A.comap f ≠ ⊤` on the general helper, discharged for the algebraic
+case by `comap_algebraMap_ne_top`). 5 quality: **PASS** — zero own-module warnings from a from-source compile;
+`simp`/`simpa` only terminal (`hu`, `comap_smul`'s finite case, the two `simpa using this`); `rw` only, no `erw`; no
+`set_option`, no seam, no suppression; docstrings on every new declaration; module docstring's *Main statements* and
+*Implementation notes* updated; Mathlib naming (`ne_top_of_isDiscreteValuationRing`, `isDiscreteValuationRing_comap`,
+`pointwise_smul_eq_comap` mirroring `Ideal.pointwise_smul_eq_comap`); helpers immediately above their user, no
+reordering. Debt ledger updated and committed: this entry. Dependency proposal: none (`STATEMENT-HEADERS CHANGED`: n/a).
+
+**Mirror.** Re-synced from a regeneration at review (byte-identical to the committed `SUMMARY.md`): sorry frontier
+369 → 363 (52 files; `Galois.PlacesOver` 18 → 12, `Galois` directory 37 → 31), strict 0, soft 2 (1 file, 1 key);
+dependency rows unchanged (`cft` 792 strict / 431 respectTransparency, latest ledger entry still §G43;
+`localClassFieldTheory` 0/0/0, 6 soft; pins not moved); 0 open proposals. **Debt added:** none (no marker of any class;
+`annotations.json` untouched, 0 strict sites). **Debt removed:** none to remove in the touched declarations (none carried a
+marker); the one soft key (`Foundations.AdeleRing::change::mulSingle`) is in an untouched module and stays routed to
+`gcft-116`. **Net delta:** strict 0 → 0, soft 2 → 2, inherited 0 → 0 leaned-on. **Frontier:** 369 → 363 sorries / 295 →
+291 sorried declarations (baseline 369 → 363); 521 → 475 project constants transitively using `sorryAx` (the 4 proved
+declarations plus 42 further project constants downstream of `FinitePlace.comap` and the action — `Place.comap`, the
+`LiesOver` instances, `decompositionGroup`, `ramificationIdx`/`inertiaDeg`/`IsUnramifiedIn`, `algebraComap` and their
+auxiliary `match`/`proof` constants — which are now kernel-clean; the blueprint certification of the two nodes among
+them stays with their owning tasks `gcft-152`/`gcft-145`).
+
+**Inherited.** Nothing leaned on: the kernel walk (b) reaches no CFT_clean or local-cft constant from any certified
+declaration (the module's `public import` of `Foundations.LocalFieldAtPlace` brings local-cft into the import closure,
+but no proof of this task uses it). The three ledgers were read; both dependency ledgers are unchanged since the gcft-02
+review (pins not moved: CFT_clean's latest entry §G43 with its 7 replayed residual warnings, none ours; local-cft's 6
+soft sites). The prospective-exposure list of the gcft-01 entry stands for the modules the next proof tasks import.
+
+**Lessons learnt.** Recorded in Part II (**A discrete-valuation-ring obligation … is a value-group statement**): the
+`comap` + value-group route is the reusable idiom for every DVR obligation the intrinsic-place design owes
+(`gcft-142`'s localisations, `gcft-143/144`'s completions), the `g • A = A.comap (g⁻¹)` identity makes Galois translates
+free, and the `≠ ⊤` hypothesis is load-bearing. S15 graduates to Part IV as **M4** (statements proved, target files
+fixed); one factual slip in the worker's S15 probe note ("no transfer of `IsDiscreteValuationRing` along a ring
+isomorphism anywhere" — Mathlib has `RingEquivClass.isDiscreteValuationRing`; what is missing is `Subring.equivSMul`)
+corrected by me in `dashboard/upstream-suggestions.md`.
+
+**Follow-ups (non-blocking).** (i) Tooling: teach `scripts/blueprint_dag_check.py --lean` the project-certified
+`\leanok` population and make it require axiom-cleanliness for that population (spec in Part II); until then every
+reviewer of a proof task certifies `\leanok` by `#print axioms` as above. Operator: a small tooling task, or fold into the
+next task that touches `scripts/`. (ii) `def:decomposition-group` (gcft-152) and `def:global-ramification` (gcft-145) are
+already axiom-clean; their owners should tick them on arrival without re-proving anything. (iii) `comap_comap` carries
+`[Algebra.IsAlgebraic K M]` as an instance argument although it follows from the other two in the tower; it is needed to
+*state* `comap K w` and was fixed by the scaffold — fine as is, but if a proof task ever restates it, derive it rather
+than assume it.
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -771,6 +903,40 @@ and the exact Mathlib target file is fixed. Entry format (from local-cft):*
   (gcft-00 review); `grep -n "IsEmpty" Mathlib/NumberTheory/NumberField/InfinitePlace/Basic.lean` finds nothing.
 - **Retires here.** `thm:infinite-place-global`'s second declaration (1 sorry); it is what makes `S_∞ = ∅` for
   function fields in every `IsGlobalField`-level statement with an `infinitePlaces K ⊆ S` hypothesis.
+- **Status.** Not opened
+
+### M4 — Restriction and Galois translates of discrete valuation subrings are discrete valuation rings *(proposed; gcft-141-place-action; S15)*
+- **Target.** `Mathlib/RingTheory/Valuation/Discrete/IsDiscreteValuationRing.lean`, next to
+  `ValuationSubring.isRankOneDiscrete_valuation` (whose `IsRankOneDiscrete` is the only input), for the first three; the
+  `PointwiseActions` section of `Mathlib/RingTheory/Valuation/ValuationSubring.lean` for `pointwise_smul_eq_comap` (no new
+  import there) and the former file for `isDiscreteValuationRing_pointwise_smul`.
+- **Statement.** `GlobalClassFieldTheory/Galois/PlacesOver.lean`, `namespace ValuationSubring`, all PROVED (axiom-clean,
+  no sorry), inside `variable {K L : Type*} [Field K] [Field L]` and, for the last two,
+  `{G : Type*} [Group G] [MulSemiringAction G L]` with `open scoped Pointwise`:
+  ```lean
+  theorem ne_top_of_isDiscreteValuationRing (A : ValuationSubring L) [IsDiscreteValuationRing A] : A ≠ ⊤
+  theorem isDiscreteValuationRing_comap (A : ValuationSubring L) [IsDiscreteValuationRing A] {f : K →+* L}
+      (hf : A.comap f ≠ ⊤) : IsDiscreteValuationRing (A.comap f)
+  theorem comap_algebraMap_ne_top [Algebra K L] [Algebra.IsAlgebraic K L] {A : ValuationSubring L} (hA : A ≠ ⊤) :
+      A.comap (algebraMap K L) ≠ ⊤
+  theorem pointwise_smul_eq_comap (g : G) (A : ValuationSubring L) :
+      g • A = A.comap (MulSemiringAction.toRingHom G L g⁻¹)
+  theorem isDiscreteValuationRing_pointwise_smul (g : G) (A : ValuationSubring L) [IsDiscreteValuationRing A] :
+      IsDiscreteValuationRing (g • A : ValuationSubring L)
+  ```
+  Proof shape (Part II, **A discrete-valuation-ring obligation …**): the value group of `A.valuation.comap f` is a
+  subgroup of the cyclic value group of `A`, nontrivial by `hf`, then `Valuation.valuationSubring_isDiscreteValuationRing`;
+  the algebraic case by `Subalgebra.inv_mem_of_algebraic` + `mem_or_inv_mem`; the translate by the `comap` identity. The
+  `hf` hypothesis is necessary (restriction to a subfield on which the valuation is trivial is a field).
+- **Not already in Mathlib.** The five names grep to nothing in Mathlib `6c9a0a07` (reviewer re-grep at the gcft-141
+  review); `grep -rn IsDiscreteValuationRing Mathlib/RingTheory/Valuation/` finds only `ValuationRing.lean`,
+  `Discrete/Basic.lean` (`valuationSubring_isDiscreteValuationRing`) and `Discrete/IsDiscreteValuationRing.lean`
+  (`isRankOneDiscrete_valuation`, `equivValuationSubring`) — nothing relating `IsDiscreteValuationRing` to `comap` or to
+  the pointwise action. Mathlib DOES have `RingEquivClass.isDiscreteValuationRing` (transfer along a ring isomorphism,
+  `RingTheory/DiscreteValuationRing/Basic.lean`), but no `Subring.equivSMul : A ≃+* g • A` to feed it
+  (`Algebra/Ring/Subring/Pointwise.lean:133` is the TODO), so the pointwise lemma cannot be a one-liner upstream either.
+- **Retires here.** No sorry (all five are proved); upstreaming moves the `ValuationSubring` block (≈60 lines) out of
+  `Galois/PlacesOver.lean` and lets `IsGlobalField.FinitePlace.comap` / `Place.instMulAction` cite Mathlib directly.
 - **Status.** Not opened
 
 *S5 (`LocallyCompactSpace (AdeleRing K)`), S6 (`K` discrete / `𝔸_K ⧸ K` compact), S8 (the `S`-unit theorem), S9–S14
