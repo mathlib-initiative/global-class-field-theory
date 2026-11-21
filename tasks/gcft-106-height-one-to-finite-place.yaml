@@ -1,0 +1,79 @@
+schema_version: "1"
+id: gcft-106-height-one-to-finite-place
+title: "Ch0 Foundations: Height-one primes give finite places; completion comparison"
+status: open
+priority: high
+depends_on:
+  - gcft-01-scaffold
+summary: >
+  Prove `HeightOneSpectrum.toFinitePlace_injective` and construct
+  `HeightOneSpectrum.adicCompletionRingEquiv` (completion at v ≅ completion at its finite place).
+description: |
+  Proof task for blueprint node(s) `thm:height-one-to-finite-place` — Height-one primes give finite
+  places (Ch0 Foundations).
+  File(s): `GlobalClassFieldTheory/Foundations/Place.lean`.
+
+  ## Sorries to ratchet down (2 textual `sorry`; census delta target −2)
+  - `IsDedekindDomain.HeightOneSpectrum.toFinitePlace_injective` (1)
+  - `IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv` (1) — sorry-VALUED data: replace by
+    the blueprint's explicit construction (TechDebt Part II, *pin taxonomy*), then prove its pins
+    against it
+
+  ## Route
+  Read the blueprint node(s) first — `thm:height-one-to-finite-place` in `blueprint/src/content.tex`
+  (statement, NSW reference, proof sketch); the sketch is the route.
+  `R_v` determines `v = 𝔪_{R_v} ∩ R`. The two valuations of `K` (w.r.t. `R` at `v` and w.r.t. the
+  DVR `R_v` at its maximal ideal) coincide, so the identity of `K` is uniformly continuous both ways
+  and extends to a ring isomorphism + homeomorphism of completions carrying `𝒪_v` onto the integers.
+  `adicCompletionRingEquiv` is sorry-valued data that is *unique by type* (TechDebt Part II, pin
+  taxonomy (iii)): build it as the continuous extension of `id_K`, never by `Classical.choice`.
+
+  ## Dependencies
+  `depends_on` mirrors the blueprint `\uses{}` edges (statement + proof) of the node(s) above, mapped
+  to the tasks that own the used nodes — traced through sorry-free nodes, which own no task — plus the
+  kernel-level sorry trace of the scaffold (every sorried declaration this task's statements reach is
+  owned by a task in its `depends_on` closure) and the few documented manual edges; `\leanok` nodes
+  (Mathlib / CFT_clean / local-cft) need no task.
+  - `gcft-01-scaffold` — root: no to-prove dependency (the scaffold provides the statements)
+  Reused upstream nodes (`\leanok`, no task): `def:finite-place`.
+
+  ## Blueprint certification (sorry-free nodes assigned to this task)
+  These nodes have no sorry of their own (complete definitions / derived results); they become
+  `\leanok` once their dependencies are axiom-clean. This task owns or transitively depends on every
+  task their declarations need, so when you finish, check `#print axioms` on their declarations
+  (scratch file under /tmp) and, if clean, add `\leanok` to their statement and proof environments (if
+  the only `sorryAx` left comes from pending-upstream declarations, record that in `notes:` instead;
+  the post-bump adoption adds the `\leanok`):
+  - `def:finite-place-intrinsic` — Finite places: `IsGlobalField.FinitePlace`,
+    `IsGlobalField.FinitePlace.toHeightOneSpectrum`, `IsGlobalField.FinitePlace.completion`,
+    `IsGlobalField.FinitePlace.integers`, `IsDedekindDomain.HeightOneSpectrum.toFinitePlace`
+
+  ## Protocol (binding — read before starting)
+  - Fill the listed sorries in order, in the existing scaffold, using CFT_clean's PROFINITE stack and
+    local-cft's `LocalField.*` API at completions + Mathlib; read the blueprint node first — its NSW proof
+    sketch is the route.
+  - Statements are blueprint-pinned. Do not edit a signature to make it easier. If a statement is WRONG,
+    stop, record the counterexample/obstruction in `notes:`, leave the task open.
+  - Sorry-valued data is replaced by the blueprint's explicit construction, never an arbitrary
+    `Classical.choice` witness.
+  - Honesty: axiom-clean (`propext`, `Classical.choice`, `Quot.sound`); banned `native_decide`, `admit`,
+    `sorryAx`, raw `axiom`, `unsafe`, `@[implemented_by]`; zero own-module warnings fixed at source (never
+    `set_option linter.* false` / `@[nolint]` / `@[allow_numeric_proj]`); no new strict debt unless genuinely
+    necessary, then annotated in `dashboard/annotations.json` with its cause — debt is never hidden; a task
+    touching a marked declaration tries to retire the marker.
+  - Dependency changes go through `upstream/` proposals (worker brief rule 8); never copy a dependency's
+    definitions; never `lake update`; never edit the pin files.
+  - Out-of-reach goals stay `sorry` with their `-- blueprint:` anchor and a precise `notes:` obstruction;
+    new sorried helpers must be added to the `\lean{}` list of their node; the census may rise only by such
+    anchored helpers and the task's net effect must be a fall.
+  - Shared files: keep edits local to your decls; helpers immediately above their user; no reordering of
+    unrelated declarations.
+  - Blueprint status: when all Lean decls of a node are sorry-free and axiom-clean, add `\leanok` to the
+    node's statement and its `proof` environment.
+  - Ratchet and gate: `lake build` · `python3 dashboard/generate.py` · `python3 scripts/sorry_census.py
+    --set-baseline` · `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`; commit Lean, blueprint,
+    `dashboard/SUMMARY.md`, `dashboard/annotations.json`, `scripts/.sorry-baseline`, `upstream/*`, the task file.
+  - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
+notes: |
+  Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
+  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.

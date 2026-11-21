@@ -1,0 +1,88 @@
+schema_version: "1"
+id: gcft-267-sum-inv-zero-assessment
+title: "Ch7 Invariant map: Hard node 6 assessment: how to prove the reciprocity law ∑_v inv_v = 0"
+status: open
+priority: high
+depends_on:
+  - gcft-01-scaffold
+summary: >
+  Before any proof on `InvariantMap/Reciprocity.lean`'s research chain, assess (brief §3 item 6)
+  whether ∑_v inv_v(x) = 0 for cyclic L/K needs the ramified cyclotomic local symbols, record the
+  finding and the chosen route in notes: (and adjust the hard-node-6 tasks if the route changes).
+description: |
+  RESEARCH-LEVEL assessment (hard node 6), no sorries of its own.
+  Assessment task for the reciprocity law `thm:sum-inv-zero-cyclic`
+  (`IsGlobalField.inv_map_units_eq_zero_of_isCyclic`) and its research chain
+  (`thm:local-symbol-cyclotomic`, `thm:reciprocity-cyclotomic-rat`), all in
+  `GlobalClassFieldTheory/InvariantMap/Reciprocity.lean`.
+
+  ## What to do (written assessment; no Lean change expected)
+  docs/spine-brief.md §3 item 6 (binding): "The first worker on `InvariantMap/Reciprocity.lean` must
+  assess whether the sum-zero statement can be derived from `#H²(G, C_L) ∣ n` + surjectivity + a single
+  nonvanishing computation, or whether a ramified local computation is needed (then a local-cft
+  dependency change is the honest route). Record the finding in `notes:` and the ledger before
+  attempting proofs." Read NSW (8.1.15) (the function-field case via constant-field extensions is
+  `thm:reciprocity-constant-field`, not research; the number-field case reduces to `ℚ(ζ_n)/ℚ`, whose
+  ramified symbols `u ↦ σ_{u⁻¹}` on `ℚ_p(ζ_{p^r})/ℚ_p` are `thm:local-symbol-cyclotomic`), the blueprint
+  nodes of hard node 6, and local-cft's API (`LocalField.normResidueMulEquiv(_unramified)`,
+  `localReciprocityMap`, the local existence theorem, `ContainsNormSubgroup`); decide between
+  (i) the NSW route with the ramified symbol via an elementary, Lubin–Tate-free norm-group computation
+  (`N(ℚ_p(ζ_{p^r})ˣ) = ⟨p⟩ × (1 + p^rℤ_p)` + a normalisation argument) filed upstream to local-cft
+  (gcft-271), (ii) an alternative global argument avoiding ramified symbols, with a precise sketch, or
+  (iii) another route. Deliverable: the written assessment in this file's `notes:` (route, why, which
+  existing nodes/tasks change), and, if the route changes the DAG, the corresponding blueprint edits
+  (statements unchanged unless wrong) and task-file edits (keep `uv run tend-task verify tasks` valid).
+  No Lean change is expected; the reviewer copies the finding into the ledger.
+
+  ## Hard node 6 decomposition (docs/spine-brief.md §3: thm:sum-inv-zero-cyclic — the reciprocity law (RESEARCH-LEVEL))
+  Pre-split into these tasks (`a ← b, c` means a depends on b, c within the group):
+  - gcft-264-cyclotomic-local-degrees: `thm:cyclotomic-local-degrees`
+  - gcft-265-brauer-split-cyclic ← 264: `thm:brauer-split-cyclic`
+  - gcft-267-sum-inv-zero-assessment: (assessment)
+  - gcft-268-idele-norm-residue: `def:idele-norm-residue`
+  - gcft-269-idele-norm-residue-cup ← 268: `thm:idele-norm-residue-cup`
+  - gcft-270-reciprocity-constant-field ← 268: `thm:reciprocity-constant-field`
+  - gcft-271-local-symbol-cyclotomic-upstream ← 267: `thm:local-symbol-cyclotomic`
+  - gcft-272-reciprocity-cyclotomic-rat ← 268, 271, 267: `thm:reciprocity-cyclotomic-rat`
+  - gcft-273-sum-inv-zero-cyclic ← 265, 269, 270, 272, 264, 267: `thm:sum-inv-zero-cyclic`
+
+  ## Dependencies
+  `depends_on` mirrors the blueprint `\uses{}` edges (statement + proof) of the node(s) above, mapped
+  to the tasks that own the used nodes — traced through sorry-free nodes, which own no task — plus the
+  kernel-level sorry trace of the scaffold (every sorried declaration this task's statements reach is
+  owned by a task in its `depends_on` closure) and the few documented manual edges; `\leanok` nodes
+  (Mathlib / CFT_clean / local-cft) need no task.
+  - `gcft-01-scaffold` — root: no to-prove dependency (the scaffold provides the statements)
+
+  ## Protocol (binding — read before starting)
+  For this assessment task the Protocol applies with the deliverable above: it lists no sorry;
+  "complete" means the assessment is recorded in `notes:` (route + reasons + affected nodes/tasks),
+  any resulting blueprint/task edits are committed, and the gate passes.
+  - Fill the listed sorries in order, in the existing scaffold, using CFT_clean's PROFINITE stack and
+    local-cft's `LocalField.*` API at completions + Mathlib; read the blueprint node first — its NSW proof
+    sketch is the route.
+  - Statements are blueprint-pinned. Do not edit a signature to make it easier. If a statement is WRONG,
+    stop, record the counterexample/obstruction in `notes:`, leave the task open.
+  - Sorry-valued data is replaced by the blueprint's explicit construction, never an arbitrary
+    `Classical.choice` witness.
+  - Honesty: axiom-clean (`propext`, `Classical.choice`, `Quot.sound`); banned `native_decide`, `admit`,
+    `sorryAx`, raw `axiom`, `unsafe`, `@[implemented_by]`; zero own-module warnings fixed at source (never
+    `set_option linter.* false` / `@[nolint]` / `@[allow_numeric_proj]`); no new strict debt unless genuinely
+    necessary, then annotated in `dashboard/annotations.json` with its cause — debt is never hidden; a task
+    touching a marked declaration tries to retire the marker.
+  - Dependency changes go through `upstream/` proposals (worker brief rule 8); never copy a dependency's
+    definitions; never `lake update`; never edit the pin files.
+  - Out-of-reach goals stay `sorry` with their `-- blueprint:` anchor and a precise `notes:` obstruction;
+    new sorried helpers must be added to the `\lean{}` list of their node; the census may rise only by such
+    anchored helpers and the task's net effect must be a fall.
+  - Shared files: keep edits local to your decls; helpers immediately above their user; no reordering of
+    unrelated declarations.
+  - Blueprint status: when all Lean decls of a node are sorry-free and axiom-clean, add `\leanok` to the
+    node's statement and its `proof` environment.
+  - Ratchet and gate: `lake build` · `python3 dashboard/generate.py` · `python3 scripts/sorry_census.py
+    --set-baseline` · `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`; commit Lean, blueprint,
+    `dashboard/SUMMARY.md`, `dashboard/annotations.json`, `scripts/.sorry-baseline`, `upstream/*`, the task file.
+  - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
+notes: |
+  Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
+  @487df02). No sorry of its own. No worker session yet.

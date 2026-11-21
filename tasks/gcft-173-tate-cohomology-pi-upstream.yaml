@@ -1,0 +1,121 @@
+schema_version: "1"
+id: gcft-173-tate-cohomology-pi-upstream
+title: "Ch2 Idèle cohomology: Dependency change (CFT_clean): Tate cohomology of a finite group commutes with products"
+status: open
+priority: high
+depends_on:
+  - gcft-01-scaffold
+summary: >
+  File the CFT_clean proposal adding `TateCohomology.tateCohomologyPiIso`, verified by
+  scripts/upstream_check.sh; the local declaration stays sorried and anchored until the pin bump.
+description: |
+  Dependency-change task for blueprint node(s) `thm:tate-cohomology-pi` — Tate cohomology commutes
+  with products (Ch2 Idèle cohomology): the honest proof is upstream in CFT_clean (docs/spine-brief.md
+  §4; worker brief rule 8). Deliverable: the proposal `upstream/cft/0001-tate-cohomology-pi/`,
+  verified by `scripts/upstream_check.sh` — NOT a local re-proof.
+  File(s) here (declarations kept sorried + anchored):
+  `GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean`.
+
+  ## Deliverable
+  Brief §4 (CFT_clean row "Tate cohomology commutes with filtered colimits and finite products") and
+  hard node 2 (b). The statement uses only Mathlib/CFT_clean notions, so the proposal adds it to
+  CFT_clean's `TateCohomology` namespace (next to `TateCohomology.Tate`, e.g.
+  `CFT/RepresentationTheory/Homological/TateCohomology/Products.lean`) with EXACTLY this repo's statement
+  ```lean
+  def TateCohomology.tateCohomologyPiIso {k G : Type u} [CommRing k] [Group G] [Fintype G]
+      {ι : Type u} (A : ι → Rep.{u} k G) (n : ℤ) :
+      tateCohomology (∏ᶜ A) n ≅ ∏ᶜ fun i => tateCohomology (A i) n
+  ```
+  (the complete standard resolution is degreewise finitely generated free, so `Hom_G(P_•, ∏ A_i) =
+  ∏ Hom_G(P_•, A_i)`; homology commutes with products of abelian groups). CFT_clean's gate (via
+  upstream_check.sh) requires 0 added sorries, no new warnings and a non-increasing strict-debt total.
+  The README lists the adoption diff (delete the local declaration; re-point `thm:tate-cohomology-pi`
+  to the CFT_clean name with `\leanok`) for the operator's pin bump.
+
+  Steps (worker brief rule 8):
+  - (a) develop the change against the pinned CFT_clean rev `e73f1a875` (`scripts/.dependency-pins`;
+    read-only shared checkout `.lake/packages/cft` — never edit `.lake/`; work in a scratch clone
+    under /tmp, e.g. the one `upstream_check.sh` keeps);
+  - (b) write `upstream/cft/0001-tate-cohomology-pi/series.patch` (`git format-patch` against
+    `e73f1a875`) and `upstream/cft/0001-tate-cohomology-pi/README.md` (first line = PR title; body:
+    what, why, which global node(s) need it — `thm:tate-cohomology-pi` and their users —, the exact
+    Lean statement(s), the CFT_clean file(s) touched, and the adoption diff for the operator's pin
+    bump);
+  - (c) verify: `bash scripts/upstream_check.sh cft upstream/cft/0001-tate-cohomology-pi` must end
+    with `UPSTREAM CHECK cft upstream/cft/0001-tate-cohomology-pi: PASS` (it runs CFT_clean's OWN gate
+    on the patched dependency); paste its final block into the README;
+  - (d) keep the global declaration(s) below sorried and anchored, with a `notes:` pointer in this
+    file to the proposal;
+  - (e) commit the proposal directory with the task file and the regenerated `dashboard/SUMMARY.md`
+    (the dashboard counts open proposals). The proposal number `0001` is reserved for this task by
+    gcft-02.
+
+  ## Sorries kept (anchored) until the pin bump (1 textual `sorry`; census delta 0)
+  - `TateCohomology.tateCohomologyPiIso` (1) — sorry-VALUED data: replace by the blueprint's explicit
+    construction (TechDebt Part II, *pin taxonomy*), then prove its pins against it
+  The census does not move in this task. Downstream tasks use these statements as they stand and
+  record the pending-upstream inheritance in their `notes:`.
+
+  ## After the pin bump (not this task)
+  The reviewer re-runs `upstream_check.sh`, the host opens the PR, and the operator merges it and
+  bumps the pin. The bump must land together with the adoption described in the README: delete (or
+  reduce to a thin `rfl`/one-line corollary of the upstream declaration) the local declaration(s)
+  above, re-point the node's `\lean{}` to the upstream name(s) and mark it `\leanok`, and sweep
+  `\leanok` onto the downstream nodes that become axiom-clean. Same-named declarations in both
+  repositories break the build, so the README must spell that diff out.
+
+  ## Hard node 2 decomposition (docs/spine-brief.md §3: thm:local-factor-induced / thm:idele-cohomology — Ĥ^q(G, J_L) = ⊕_v Ĥ^q(G_w, L_wˣ))
+  Pre-split into these tasks (`a ← b, c` means a depends on b, c within the group):
+  - gcft-168-local-factor-rep: `def:local-factor-rep`
+  - gcft-169-local-factor-induced ← 168: `thm:local-factor-induced`
+  - gcft-170-local-factor-shapiro ← 169: `thm:local-factor-shapiro`
+  - gcft-171-local-units-unramified-trivial ← 169: `thm:local-units-unramified-trivial`
+  - gcft-172-s-idele-rep ← 168: `def:s-idele-rep`
+  - gcft-173-tate-cohomology-pi-upstream: `thm:tate-cohomology-pi`
+  - gcft-174-s-idele-cohomology ← 172, 170, 171, 173: `thm:s-idele-cohomology`
+  - gcft-175-tate-cohomology-colimit-upstream: `thm:tate-cohomology-colimit`
+  - gcft-176-idele-cohomology ← 174, 175: `thm:idele-cohomology`
+
+  ## Dependencies
+  `depends_on` mirrors the blueprint `\uses{}` edges (statement + proof) of the node(s) above, mapped
+  to the tasks that own the used nodes — traced through sorry-free nodes, which own no task — plus the
+  kernel-level sorry trace of the scaffold (every sorried declaration this task's statements reach is
+  owned by a task in its `depends_on` closure) and the few documented manual edges; `\leanok` nodes
+  (Mathlib / CFT_clean / local-cft) need no task.
+  - `gcft-01-scaffold` — root: no to-prove dependency (the scaffold provides the statements)
+  Reused upstream nodes (`\leanok`, no task): `def:galois-units-rep`.
+
+  ## Protocol (binding — read before starting)
+  For this dependency-change task the Protocol applies with the Deliverable above: there are no listed
+  sorries to fill here (rule 8 (d) keeps them, anchored, until the pin bump), and "complete" means:
+  proposal filed, `upstream_check.sh` PASS block pasted in its README, the local declarations still
+  sorried + anchored with the `notes:` pointer, gate PASS.
+  - Fill the listed sorries in order, in the existing scaffold, using CFT_clean's PROFINITE stack and
+    local-cft's `LocalField.*` API at completions + Mathlib; read the blueprint node first — its NSW proof
+    sketch is the route.
+  - Statements are blueprint-pinned. Do not edit a signature to make it easier. If a statement is WRONG,
+    stop, record the counterexample/obstruction in `notes:`, leave the task open.
+  - Sorry-valued data is replaced by the blueprint's explicit construction, never an arbitrary
+    `Classical.choice` witness.
+  - Honesty: axiom-clean (`propext`, `Classical.choice`, `Quot.sound`); banned `native_decide`, `admit`,
+    `sorryAx`, raw `axiom`, `unsafe`, `@[implemented_by]`; zero own-module warnings fixed at source (never
+    `set_option linter.* false` / `@[nolint]` / `@[allow_numeric_proj]`); no new strict debt unless genuinely
+    necessary, then annotated in `dashboard/annotations.json` with its cause — debt is never hidden; a task
+    touching a marked declaration tries to retire the marker.
+  - Dependency changes go through `upstream/` proposals (worker brief rule 8); never copy a dependency's
+    definitions; never `lake update`; never edit the pin files.
+  - Out-of-reach goals stay `sorry` with their `-- blueprint:` anchor and a precise `notes:` obstruction;
+    new sorried helpers must be added to the `\lean{}` list of their node; the census may rise only by such
+    anchored helpers and the task's net effect must be a fall.
+  - Shared files: keep edits local to your decls; helpers immediately above their user; no reordering of
+    unrelated declarations.
+  - Blueprint status: when all Lean decls of a node are sorry-free and axiom-clean, add `\leanok` to the
+    node's statement and its `proof` environment.
+  - Ratchet and gate: `lake build` · `python3 dashboard/generate.py` · `python3 scripts/sorry_census.py
+    --set-baseline` · `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`; commit Lean, blueprint,
+    `dashboard/SUMMARY.md`, `dashboard/annotations.json`, `scripts/.sorry-baseline`, `upstream/*`, the task file.
+  - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
+notes: |
+  Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
+  @487df02). Dependency-change task: 1 declaration(s) / 1 sorry kept until the pin bump; proposal
+  number reserved: upstream/cft/0001-tate-cohomology-pi/. No worker session yet.

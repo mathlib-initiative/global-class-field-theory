@@ -1,0 +1,122 @@
+schema_version: "1"
+id: gcft-113-adic-is-local-field-upstream
+title: "Ch0 Foundations: Dependency change (local-cft): the gateway instance IsNonarchimedeanLocalField (v.adicCompletion K)"
+status: open
+priority: high
+depends_on:
+  - gcft-111-adic-residue-finite
+  - gcft-112-adic-locally-compact
+summary: >
+  File the local-cft proposal adding
+  `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion` (with the
+  residue-field / compactness chain it needs), verified by scripts/upstream_check.sh. The local
+  declaration stays sorried and anchored until the pin bump.
+description: |
+  Dependency-change task for blueprint node(s) `thm:adic-is-local-field` — Completions are
+  nonarchimedean local fields (Ch0 Foundations): the honest proof is upstream in
+  local-class-field-theory (docs/spine-brief.md §4; worker brief rule 8). Deliverable: the proposal
+  `upstream/local-cft/0001-adic-completion-local-field/`, verified by `scripts/upstream_check.sh` —
+  NOT a local re-proof.
+  File(s) here (declarations kept sorried + anchored):
+  `GlobalClassFieldTheory/Foundations/LocalFieldAtPlace.lean`.
+
+  ## Deliverable
+  The gateway (brief §4 row 1; worker brief rule 8 names it explicitly): "belongs next to
+  `LocalField.isNonarchimedeanLocalField_of_finite`". The proposal adds to local-cft (e.g. a new
+  `LocalClassFieldTheory/Foundations/AdicCompletion.lean`, imported where
+  `isNonarchimedeanLocalField_of_finite` lives) the instance with EXACTLY this repo's statement
+  ```lean
+  instance IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion
+      {R : Type*} [CommRing R] [IsDedekindDomain R] (K : Type*) [Field K] [Algebra R K]
+      [IsFractionRing R K] (v : HeightOneSpectrum R) [Ring.HasFiniteQuotients R] :
+      IsNonarchimedeanLocalField (v.adicCompletion K)
+  ```
+  (locally compact + Mathlib's valuative topology + a uniformiser of valuation `< 1`), together with the
+  chain proved here by gcft-111/gcft-112 (`residueFieldEquivAdicCompletion`,
+  `finite_residueField_adicCompletionIntegers`, `instCompactSpaceAdicCompletionIntegers`,
+  `instLocallyCompactSpaceAdicCompletion`), same names and statements — local-cft cannot import this
+  repository. The README must list the declarations that become duplicates here and the adoption diff
+  (delete them here, re-point `thm:adic-residue-finite`/`thm:adic-locally-compact`/`thm:adic-is-local-field`
+  to the local-cft names with `\leanok`), because a pin bump that brings same-named declarations
+  without that deletion breaks the build. Whichever of this proposal and Mathlib M1 lands first retires
+  the other.
+
+  Steps (worker brief rule 8):
+  - (a) develop the change against the pinned local-class-field-theory rev `3a963635f`
+    (`scripts/.dependency-pins`; read-only shared checkout `.lake/packages/localClassFieldTheory` —
+    never edit `.lake/`; work in a scratch clone under /tmp, e.g. the one `upstream_check.sh` keeps);
+  - (b) write `upstream/local-cft/0001-adic-completion-local-field/series.patch` (`git format-patch`
+    against `3a963635f`) and `upstream/local-cft/0001-adic-completion-local-field/README.md` (first
+    line = PR title; body: what, why, which global node(s) need it — `thm:adic-is-local-field` and
+    their users —, the exact Lean statement(s), the local-class-field-theory file(s) touched, and the
+    adoption diff for the operator's pin bump);
+  - (c) verify: `bash scripts/upstream_check.sh local-cft
+    upstream/local-cft/0001-adic-completion-local-field` must end with `UPSTREAM CHECK
+    localClassFieldTheory upstream/local-cft/0001-adic-completion-local-field: PASS` (it runs
+    local-class-field-theory's OWN gate on the patched dependency); paste its final block into the
+    README;
+  - (d) keep the global declaration(s) below sorried and anchored, with a `notes:` pointer in this
+    file to the proposal;
+  - (e) commit the proposal directory with the task file and the regenerated `dashboard/SUMMARY.md`
+    (the dashboard counts open proposals). The proposal number `0001` is reserved for this task by
+    gcft-02.
+
+  ## Sorries kept (anchored) until the pin bump (1 textual `sorry`; census delta 0)
+  - `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion` (1)
+  The census does not move in this task. Downstream tasks use these statements as they stand and
+  record the pending-upstream inheritance in their `notes:`.
+
+  ## After the pin bump (not this task)
+  The reviewer re-runs `upstream_check.sh`, the host opens the PR, and the operator merges it and
+  bumps the pin. The bump must land together with the adoption described in the README: delete (or
+  reduce to a thin `rfl`/one-line corollary of the upstream declaration) the local declaration(s)
+  above, re-point the node's `\lean{}` to the upstream name(s) and mark it `\leanok`, and sweep
+  `\leanok` onto the downstream nodes that become axiom-clean. Same-named declarations in both
+  repositories break the build, so the README must spell that diff out.
+
+  ## Dependencies
+  `depends_on` mirrors the blueprint `\uses{}` edges (statement + proof) of the node(s) above, mapped
+  to the tasks that own the used nodes — traced through sorry-free nodes, which own no task — plus the
+  kernel-level sorry trace of the scaffold (every sorried declaration this task's statements reach is
+  owned by a task in its `depends_on` closure) and the few documented manual edges; `\leanok` nodes
+  (Mathlib / CFT_clean / local-cft) need no task.
+  - `gcft-111-adic-residue-finite` — `thm:adic-residue-finite`: the proposal copies the residue-field
+    chain proved there
+  - `gcft-112-adic-locally-compact` — `thm:adic-locally-compact`: the proposal copies the compactness
+    chain proved there
+  Reused upstream nodes (`\leanok`, no task): `def:local-field`.
+
+  ## Protocol (binding — read before starting)
+  For this dependency-change task the Protocol applies with the Deliverable above: there are no listed
+  sorries to fill here (rule 8 (d) keeps them, anchored, until the pin bump), and "complete" means:
+  proposal filed, `upstream_check.sh` PASS block pasted in its README, the local declarations still
+  sorried + anchored with the `notes:` pointer, gate PASS.
+  - Fill the listed sorries in order, in the existing scaffold, using CFT_clean's PROFINITE stack and
+    local-cft's `LocalField.*` API at completions + Mathlib; read the blueprint node first — its NSW proof
+    sketch is the route.
+  - Statements are blueprint-pinned. Do not edit a signature to make it easier. If a statement is WRONG,
+    stop, record the counterexample/obstruction in `notes:`, leave the task open.
+  - Sorry-valued data is replaced by the blueprint's explicit construction, never an arbitrary
+    `Classical.choice` witness.
+  - Honesty: axiom-clean (`propext`, `Classical.choice`, `Quot.sound`); banned `native_decide`, `admit`,
+    `sorryAx`, raw `axiom`, `unsafe`, `@[implemented_by]`; zero own-module warnings fixed at source (never
+    `set_option linter.* false` / `@[nolint]` / `@[allow_numeric_proj]`); no new strict debt unless genuinely
+    necessary, then annotated in `dashboard/annotations.json` with its cause — debt is never hidden; a task
+    touching a marked declaration tries to retire the marker.
+  - Dependency changes go through `upstream/` proposals (worker brief rule 8); never copy a dependency's
+    definitions; never `lake update`; never edit the pin files.
+  - Out-of-reach goals stay `sorry` with their `-- blueprint:` anchor and a precise `notes:` obstruction;
+    new sorried helpers must be added to the `\lean{}` list of their node; the census may rise only by such
+    anchored helpers and the task's net effect must be a fall.
+  - Shared files: keep edits local to your decls; helpers immediately above their user; no reordering of
+    unrelated declarations.
+  - Blueprint status: when all Lean decls of a node are sorry-free and axiom-clean, add `\leanok` to the
+    node's statement and its `proof` environment.
+  - Ratchet and gate: `lake build` · `python3 dashboard/generate.py` · `python3 scripts/sorry_census.py
+    --set-baseline` · `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`; commit Lean, blueprint,
+    `dashboard/SUMMARY.md`, `dashboard/annotations.json`, `scripts/.sorry-baseline`, `upstream/*`, the task file.
+  - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
+notes: |
+  Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
+  @487df02). Dependency-change task: 1 declaration(s) / 1 sorry kept until the pin bump; proposal
+  number reserved: upstream/local-cft/0001-adic-completion-local-field/. No worker session yet.

@@ -1,0 +1,109 @@
+schema_version: "1"
+id: gcft-340-kronecker-weber
+title: "Ch10 Ideal-theoretic: Kronecker–Weber"
+status: open
+priority: high
+depends_on:
+  - gcft-324-existence
+  - gcft-334-congruence-subgroups-basis
+  - gcft-335-idele-class-ray-class
+  - gcft-339-artin-reciprocity-ideals
+summary: >
+  Prove `Rat.exists_isCyclotomicExtension_of_isAbelianGalois`, construct
+  `Rat.rayClassGroupEquivZModUnits` and prove its pin `_apply`.
+description: |
+  Proof task for blueprint node(s) `thm:kronecker-weber` — Kronecker–Weber (Ch10 Ideal-theoretic).
+  File(s): `GlobalClassFieldTheory/IdealTheoretic/KroneckerWeber.lean`.
+
+  ## Sorries to ratchet down (3 textual `sorry`; census delta target −3)
+  - `Rat.exists_isCyclotomicExtension_of_isAbelianGalois` (1)
+  - `Rat.rayClassGroupEquivZModUnits` (1) — sorry-VALUED data: replace by the blueprint's explicit
+    construction (TechDebt Part II, *pin taxonomy*), then prove its pins against it
+  - `Rat.rayClassGroupEquivZModUnits_apply` (1)
+
+  ## Route
+  Read the blueprint node(s) first — `thm:kronecker-weber` in `blueprint/src/content.tex` (statement,
+  NSW reference, proof sketch); the sketch is the route.
+  The norm group of `L` contains some `C_ℚ^{(m)∞}`, which is the norm group of `ℚ(ζ_m)` (both of index
+  `φ(m)`; the Artin map of `ℚ(ζ_m)` sends `p ∤ m` to `ζ ↦ ζ^p`); the existence theorem is inclusion
+  reversing. `Cl_{(m)∞}(ℚ) ≅ (ℤ/m)ˣ`, `(n) ↦ n mod m` (sorry-valued data pinned by `_apply`). Add the
+  cyclotomic Mathlib imports gcft-01 deferred.
+
+  ## Dependencies
+  `depends_on` mirrors the blueprint `\uses{}` edges (statement + proof) of the node(s) above, mapped
+  to the tasks that own the used nodes — traced through sorry-free nodes, which own no task — plus the
+  kernel-level sorry trace of the scaffold (every sorried declaration this task's statements reach is
+  owned by a task in its `depends_on` closure) and the few documented manual edges; `\leanok` nodes
+  (Mathlib / CFT_clean / local-cft) need no task.
+  - `gcft-324-existence` — `thm:existence`: statement \uses of `thm:kronecker-weber`
+  - `gcft-334-congruence-subgroups-basis` — `thm:congruence-subgroups-basis`: statement \uses of
+    `thm:kronecker-weber`
+  - `gcft-335-idele-class-ray-class` — `thm:idele-class-ray-class`: statement \uses of
+    `thm:kronecker-weber`
+  - `gcft-339-artin-reciprocity-ideals` — `thm:artin-reciprocity-ideals`: statement \uses of
+    `thm:kronecker-weber`
+  Reused upstream nodes (`\leanok`, no task): `def:cyclotomic-mathlib`.
+
+  Pending upstream (worker brief rule 8): this task's closure contains dependency-change task(s) whose
+  local declarations stay sorried until the operator bumps the pin:
+  - `gcft-113-adic-is-local-field-upstream` keeps
+    `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion` (proposal
+    `upstream/local-cft/0001-adic-completion-local-field/`).
+  - `gcft-173-tate-cohomology-pi-upstream` keeps `TateCohomology.tateCohomologyPiIso` (proposal
+    `upstream/cft/0001-tate-cohomology-pi/`).
+  - `gcft-175-tate-cohomology-colimit-upstream` keeps
+    `TateCohomology.isColimitTateCohomologyOfIsFiltered` (proposal
+    `upstream/cft/0002-tate-cohomology-colimit/`).
+  - `gcft-201-herbrand-induced-upstream` keeps `groupCohomology.herbrandG_coind` (proposal
+    `upstream/cft/0003-herbrand-coind/`).
+  - `gcft-205-lattice-herbrand-upstream` keeps `groupCohomology.herbrandG_eq_of_isZLattice` (proposal
+    `upstream/cft/0004-herbrand-lattice/`).
+  - `gcft-226-kummer-unramified-criterion-upstream` keeps `LocalField.isUnramified_kummer_iff`,
+    `LocalField.finrank_kummer_eq_one_iff` (proposal
+    `upstream/local-cft/0002-kummer-unramified-criterion/`).
+  - `gcft-227-local-pow-index-upstream` keeps `LocalField.index_range_powMonoidHom` (proposal
+    `upstream/local-cft/0003-local-pow-index/`).
+  - `gcft-271-local-symbol-cyclotomic-upstream` keeps `Padic.normResidueMulEquiv_cyclotomic` (proposal
+    `upstream/local-cft/0004-cyclotomic-local-symbol/`).
+  Use those statements freely. Before the bump the declarations of this task may reach `sorryAx` ONLY
+  through them: for this task's completion, "axiom-clean" means `#print axioms` shows nothing beyond
+  `propext`, `Classical.choice`, `Quot.sound` and a `sorryAx` that a reachability trace attributes
+  exclusively to the declarations listed above — record that trace in `notes:`; such a node gets
+  `\leanok` only after the bump (the post-bump adoption sweeps it). Any other `sorryAx` means a
+  dependency is not done: leave the task open.
+
+  ## Blueprint hygiene (reviewer follow-ups routed to this task)
+  - gcft-01 review follow-up (i): add the sorry-free helper(s) `Rat.cyclotomicModulus` to the
+    `\lean{}` list of `thm:kronecker-weber` (each with the usual `-- blueprint:` comment naming the
+    node), so the blueprint stays the complete specification; they then fall under this node's
+    `\leanok`.
+
+  ## Protocol (binding — read before starting)
+  - Fill the listed sorries in order, in the existing scaffold, using CFT_clean's PROFINITE stack and
+    local-cft's `LocalField.*` API at completions + Mathlib; read the blueprint node first — its NSW proof
+    sketch is the route.
+  - Statements are blueprint-pinned. Do not edit a signature to make it easier. If a statement is WRONG,
+    stop, record the counterexample/obstruction in `notes:`, leave the task open.
+  - Sorry-valued data is replaced by the blueprint's explicit construction, never an arbitrary
+    `Classical.choice` witness.
+  - Honesty: axiom-clean (`propext`, `Classical.choice`, `Quot.sound`); banned `native_decide`, `admit`,
+    `sorryAx`, raw `axiom`, `unsafe`, `@[implemented_by]`; zero own-module warnings fixed at source (never
+    `set_option linter.* false` / `@[nolint]` / `@[allow_numeric_proj]`); no new strict debt unless genuinely
+    necessary, then annotated in `dashboard/annotations.json` with its cause — debt is never hidden; a task
+    touching a marked declaration tries to retire the marker.
+  - Dependency changes go through `upstream/` proposals (worker brief rule 8); never copy a dependency's
+    definitions; never `lake update`; never edit the pin files.
+  - Out-of-reach goals stay `sorry` with their `-- blueprint:` anchor and a precise `notes:` obstruction;
+    new sorried helpers must be added to the `\lean{}` list of their node; the census may rise only by such
+    anchored helpers and the task's net effect must be a fall.
+  - Shared files: keep edits local to your decls; helpers immediately above their user; no reordering of
+    unrelated declarations.
+  - Blueprint status: when all Lean decls of a node are sorry-free and axiom-clean, add `\leanok` to the
+    node's statement and its `proof` environment.
+  - Ratchet and gate: `lake build` · `python3 dashboard/generate.py` · `python3 scripts/sorry_census.py
+    --set-baseline` · `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`; commit Lean, blueprint,
+    `dashboard/SUMMARY.md`, `dashboard/annotations.json`, `scripts/.sorry-baseline`, `upstream/*`, the task file.
+  - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
+notes: |
+  Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
+  @487df02). Sorry count at filing: 3 in 3 declaration(s). No worker session yet.

@@ -1,0 +1,68 @@
+schema_version: "1"
+id: gcft-125-idele-class-one-split
+title: "Ch0 Foundations: C_K ≅ C_K^0 × ℝ_{>0} for number fields"
+status: open
+priority: default
+depends_on:
+  - gcft-122-idele-norm
+  - gcft-123-product-formula
+summary: >
+  Construct `absValueOneProdEquiv` and prove its `_apply` pin (second component = |·|, identity on
+  C_K^0).
+description: |
+  Proof task for blueprint node(s) `thm:idele-class-one-split` — Splitting off the absolute value (Ch0
+  Foundations).
+  File(s): `GlobalClassFieldTheory/Foundations/IdeleNorm.lean`.
+
+  ## Sorries to ratchet down (2 textual `sorry`; census delta target −2)
+  - `IsGlobalField.IdeleClassGroup.absValueOneProdEquiv` (1) — sorry-VALUED data: replace by the
+    blueprint's explicit construction (TechDebt Part II, *pin taxonomy*), then prove its pins against
+    it
+  - `IsGlobalField.IdeleClassGroup.absValueOneProdEquiv_apply` (1)
+
+  ## Route
+  Read the blueprint node(s) first — `thm:idele-class-one-split` in `blueprint/src/content.tex`
+  (statement, NSW reference, proof sketch); the sketch is the route.
+  `ℝ_{>0} ⊆ K_vˣ` at one infinite place `v` maps isomorphically onto `ℝ_{>0}` by `|·|` (at a complex
+  place take `√x`: the normalised absolute value is squared); let `s` be the inverse, then
+  `α ↦ (α s(|α|)⁻¹, |α|)` is the homeomorphism. Sorry-valued data pinned by `_apply` (pin taxonomy (ii)).
+  The function-field half (F. K. Schmidt) is `thm:ff-degree-surjective` (gcft-343).
+
+  ## Dependencies
+  `depends_on` mirrors the blueprint `\uses{}` edges (statement + proof) of the node(s) above, mapped
+  to the tasks that own the used nodes — traced through sorry-free nodes, which own no task — plus the
+  kernel-level sorry trace of the scaffold (every sorried declaration this task's statements reach is
+  owned by a task in its `depends_on` closure) and the few documented manual edges; `\leanok` nodes
+  (Mathlib / CFT_clean / local-cft) need no task.
+  - `gcft-122-idele-norm` — `def:idele-norm`: statement \uses of `thm:idele-class-one-split`
+  - `gcft-123-product-formula` — `thm:product-formula`: statement \uses of `thm:idele-class-one-split`
+
+  ## Protocol (binding — read before starting)
+  - Fill the listed sorries in order, in the existing scaffold, using CFT_clean's PROFINITE stack and
+    local-cft's `LocalField.*` API at completions + Mathlib; read the blueprint node first — its NSW proof
+    sketch is the route.
+  - Statements are blueprint-pinned. Do not edit a signature to make it easier. If a statement is WRONG,
+    stop, record the counterexample/obstruction in `notes:`, leave the task open.
+  - Sorry-valued data is replaced by the blueprint's explicit construction, never an arbitrary
+    `Classical.choice` witness.
+  - Honesty: axiom-clean (`propext`, `Classical.choice`, `Quot.sound`); banned `native_decide`, `admit`,
+    `sorryAx`, raw `axiom`, `unsafe`, `@[implemented_by]`; zero own-module warnings fixed at source (never
+    `set_option linter.* false` / `@[nolint]` / `@[allow_numeric_proj]`); no new strict debt unless genuinely
+    necessary, then annotated in `dashboard/annotations.json` with its cause — debt is never hidden; a task
+    touching a marked declaration tries to retire the marker.
+  - Dependency changes go through `upstream/` proposals (worker brief rule 8); never copy a dependency's
+    definitions; never `lake update`; never edit the pin files.
+  - Out-of-reach goals stay `sorry` with their `-- blueprint:` anchor and a precise `notes:` obstruction;
+    new sorried helpers must be added to the `\lean{}` list of their node; the census may rise only by such
+    anchored helpers and the task's net effect must be a fall.
+  - Shared files: keep edits local to your decls; helpers immediately above their user; no reordering of
+    unrelated declarations.
+  - Blueprint status: when all Lean decls of a node are sorry-free and axiom-clean, add `\leanok` to the
+    node's statement and its `proof` environment.
+  - Ratchet and gate: `lake build` · `python3 dashboard/generate.py` · `python3 scripts/sorry_census.py
+    --set-baseline` · `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`; commit Lean, blueprint,
+    `dashboard/SUMMARY.md`, `dashboard/annotations.json`, `scripts/.sorry-baseline`, `upstream/*`, the task file.
+  - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
+notes: |
+  Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
+  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.

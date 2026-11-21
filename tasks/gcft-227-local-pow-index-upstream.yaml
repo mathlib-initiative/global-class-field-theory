@@ -1,0 +1,123 @@
+schema_version: "1"
+id: gcft-227-local-pow-index-upstream
+title: "Ch5 Second inequality: Dependency change (local-cft): [K_vˣ : K_vˣⁿ] = n·#μ_n(K_v)/|n|_v"
+status: open
+priority: high
+depends_on:
+  - gcft-01-scaffold
+summary: >
+  File the local-cft proposal adding `LocalField.index_range_powMonoidHom`, verified by
+  scripts/upstream_check.sh; the local declaration stays sorried and anchored until the pin bump
+  (pre-split: the place-level corollary is gcft-228).
+description: |
+  Dependency-change task for blueprint node(s) `thm:local-pow-index` — Index of n-th powers in local
+  fields (Ch5 Second inequality): the honest proof is upstream in local-class-field-theory
+  (docs/spine-brief.md §4; worker brief rule 8). Deliverable: the proposal
+  `upstream/local-cft/0003-local-pow-index/`, verified by `scripts/upstream_check.sh` — NOT a local
+  re-proof.
+  File(s) here (declarations kept sorried + anchored):
+  `GlobalClassFieldTheory/SecondInequality/LocalIndices.lean`.
+
+  ## Deliverable
+  Brief §4 row 3 ("same toolkit as `ArtinSchreierCounting`"; local-cft already proves finiteness,
+  `LocalField.finiteIndex_range_powMonoidHom`) and hard node 5 (a). The statement uses only local-cft
+  and Mathlib notions, so the proposal adds it with EXACTLY this repo's statement
+  (`GlobalClassFieldTheory/SecondInequality/LocalIndices.lean`) next to `finiteIndex_range_powMonoidHom`.
+  Proof (blueprint): Herbrand-quotient argument for the trivial action,
+  `q_{0,n}(K_vˣ) = q_{0,n}(ℤ) q_{0,n}(𝒪_vˣ)` and `q_{0,n}(𝒪_vˣ) = q_{0,n}(U^{(m)}) = q_{0,n}(𝒪_v) = 1/|n|_v`
+  for small `U^{(m)} ≅ 𝒪_v` (logarithm). README: adoption diff for the pin bump.
+
+  Steps (worker brief rule 8):
+  - (a) develop the change against the pinned local-class-field-theory rev `3a963635f`
+    (`scripts/.dependency-pins`; read-only shared checkout `.lake/packages/localClassFieldTheory` —
+    never edit `.lake/`; work in a scratch clone under /tmp, e.g. the one `upstream_check.sh` keeps);
+  - (b) write `upstream/local-cft/0003-local-pow-index/series.patch` (`git format-patch` against
+    `3a963635f`) and `upstream/local-cft/0003-local-pow-index/README.md` (first line = PR title; body:
+    what, why, which global node(s) need it — `thm:local-pow-index` and their users —, the exact Lean
+    statement(s), the local-class-field-theory file(s) touched, and the adoption diff for the
+    operator's pin bump);
+  - (c) verify: `bash scripts/upstream_check.sh local-cft upstream/local-cft/0003-local-pow-index`
+    must end with `UPSTREAM CHECK localClassFieldTheory upstream/local-cft/0003-local-pow-index: PASS`
+    (it runs local-class-field-theory's OWN gate on the patched dependency); paste its final block
+    into the README;
+  - (d) keep the global declaration(s) below sorried and anchored, with a `notes:` pointer in this
+    file to the proposal;
+  - (e) commit the proposal directory with the task file and the regenerated `dashboard/SUMMARY.md`
+    (the dashboard counts open proposals). The proposal number `0003` is reserved for this task by
+    gcft-02.
+
+  ## Sorries kept (anchored) until the pin bump (1 textual `sorry`; census delta 0)
+  - `LocalField.index_range_powMonoidHom` (1)
+  The census does not move in this task. Downstream tasks use these statements as they stand and
+  record the pending-upstream inheritance in their `notes:`.
+
+  ## After the pin bump (not this task)
+  The reviewer re-runs `upstream_check.sh`, the host opens the PR, and the operator merges it and
+  bumps the pin. The bump must land together with the adoption described in the README: delete (or
+  reduce to a thin `rfl`/one-line corollary of the upstream declaration) the local declaration(s)
+  above, re-point the node's `\lean{}` to the upstream name(s) and mark it `\leanok`, and sweep
+  `\leanok` onto the downstream nodes that become axiom-clean. Same-named declarations in both
+  repositories break the build, so the README must spell that diff out.
+
+  ## Hard node 5 decomposition (docs/spine-brief.md §3: thm:kummer-norm-group / thm:second-inequality-kummer — Chevalley's algebraic second inequality)
+  Pre-split into these tasks (`a ← b, c` means a depends on b, c within the group):
+  - gcft-226-kummer-unramified-criterion-upstream: `thm:kummer-unramified-criterion`
+  - gcft-227-local-pow-index-upstream: `thm:local-pow-index` [`LocalField.index_range_powMonoidHom`]
+  - gcft-228-place-pow-index ← 227: `thm:local-pow-index` [`Place.index_range_powMonoidHom`]
+  - gcft-229-frobenius-generate: `thm:frobenius-generate`
+  - gcft-230-second-inequality-setup: `def:second-inequality-setup`
+  - gcft-231-chevalley-places ← 230, 229: `thm:chevalley-places`
+  - gcft-232-s-ideles-pow-index ← 230, 227, 228: `thm:s-ideles-pow-index`
+  - gcft-233-chevalley-units-intersection ← 232, 226: `thm:chevalley-units-intersection`
+  - gcft-234-kummer-norm-group ← 233, 232, 226: `thm:kummer-norm-group`
+  - gcft-235-chevalley-core-norm ← 230, 231, 226: `thm:chevalley-intersection`
+    [`IdeleGroup.chevalleyCoreSubgroup_le_range_norm`]
+  - gcft-236-chevalley-core-surjective ← 230, 231, 226: `thm:chevalley-intersection`
+    [`IsGlobalField.exists_mem_sUnits_forall_exists_pow_eq_mul`]
+  - gcft-237-chevalley-core-intersection ← 230, 231, 226, 236: `thm:chevalley-intersection`
+    [`IsGlobalField.inf_chevalleyCoreSubgroup_eq_pow`]
+  - gcft-238-second-inequality-kummer ← 230, 231, 235, 236, 237, 232: `thm:second-inequality-kummer`
+
+  ## Dependencies
+  `depends_on` mirrors the blueprint `\uses{}` edges (statement + proof) of the node(s) above, mapped
+  to the tasks that own the used nodes — traced through sorry-free nodes, which own no task — plus the
+  kernel-level sorry trace of the scaffold (every sorried declaration this task's statements reach is
+  owned by a task in its `depends_on` closure) and the few documented manual edges; `\leanok` nodes
+  (Mathlib / CFT_clean / local-cft) need no task.
+  - `gcft-01-scaffold` — root: no to-prove dependency (the scaffold provides the statements)
+  Reused upstream nodes (`\leanok`, no task): `def:local-field`, `def:local-kummer`.
+
+  ## Protocol (binding — read before starting)
+  For this dependency-change task the Protocol applies with the Deliverable above: there are no listed
+  sorries to fill here (rule 8 (d) keeps them, anchored, until the pin bump), and "complete" means:
+  proposal filed, `upstream_check.sh` PASS block pasted in its README, the local declarations still
+  sorried + anchored with the `notes:` pointer, gate PASS.
+  - Fill the listed sorries in order, in the existing scaffold, using CFT_clean's PROFINITE stack and
+    local-cft's `LocalField.*` API at completions + Mathlib; read the blueprint node first — its NSW proof
+    sketch is the route.
+  - Statements are blueprint-pinned. Do not edit a signature to make it easier. If a statement is WRONG,
+    stop, record the counterexample/obstruction in `notes:`, leave the task open.
+  - Sorry-valued data is replaced by the blueprint's explicit construction, never an arbitrary
+    `Classical.choice` witness.
+  - Honesty: axiom-clean (`propext`, `Classical.choice`, `Quot.sound`); banned `native_decide`, `admit`,
+    `sorryAx`, raw `axiom`, `unsafe`, `@[implemented_by]`; zero own-module warnings fixed at source (never
+    `set_option linter.* false` / `@[nolint]` / `@[allow_numeric_proj]`); no new strict debt unless genuinely
+    necessary, then annotated in `dashboard/annotations.json` with its cause — debt is never hidden; a task
+    touching a marked declaration tries to retire the marker.
+  - Dependency changes go through `upstream/` proposals (worker brief rule 8); never copy a dependency's
+    definitions; never `lake update`; never edit the pin files.
+  - Out-of-reach goals stay `sorry` with their `-- blueprint:` anchor and a precise `notes:` obstruction;
+    new sorried helpers must be added to the `\lean{}` list of their node; the census may rise only by such
+    anchored helpers and the task's net effect must be a fall.
+  - Shared files: keep edits local to your decls; helpers immediately above their user; no reordering of
+    unrelated declarations.
+  - Blueprint status: when all Lean decls of a node are sorry-free and axiom-clean, add `\leanok` to the
+    node's statement and its `proof` environment.
+  - Ratchet and gate: `lake build` · `python3 dashboard/generate.py` · `python3 scripts/sorry_census.py
+    --set-baseline` · `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`; commit Lean, blueprint,
+    `dashboard/SUMMARY.md`, `dashboard/annotations.json`, `scripts/.sorry-baseline`, `upstream/*`, the task file.
+  - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
+notes: |
+  Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
+  @487df02). Dependency-change task: 1 declaration(s) / 1 sorry kept until the pin bump; proposal
+  number reserved: upstream/local-cft/0003-local-pow-index/. No worker session yet.

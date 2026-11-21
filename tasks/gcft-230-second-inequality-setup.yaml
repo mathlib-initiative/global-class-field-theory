@@ -1,0 +1,99 @@
+schema_version: "1"
+id: gcft-230-second-inequality-setup
+title: "Ch5 Second inequality: Chevalley's field T = K((K_Sˣ)^{1/p}) of degree p^s"
+status: open
+priority: default
+depends_on:
+  - gcft-223-kummer-nondegenerate
+  - gcft-224-kummer-gal-equiv
+  - gcft-225-kummer-exists
+  - gcft-131-s-unit-theorem
+  - gcft-132-idele-class-finite-index-s
+  - gcft-103-global-field
+summary: >
+  Prove `IsGlobalField.finrank_chevalleyField`.
+description: |
+  Proof task for blueprint node(s) `def:second-inequality-setup` — The full Kummer extension of the
+  S-units (Ch5 Second inequality).
+  File(s): `GlobalClassFieldTheory/SecondInequality/Chevalley.lean`.
+
+  ## Sorries to ratchet down (1 textual `sorry`; census delta target −1)
+  - `IsGlobalField.finrank_chevalleyField` (1)
+
+  ## Route
+  Read the blueprint node(s) first — `def:second-inequality-setup` in `blueprint/src/content.tex`
+  (statement, NSW reference, proof sketch); the sketch is the route.
+  `[K_Sˣ : K_Sˣᵖ] = p^s` by the S-unit theorem (`μ_p` torsion, rank `s − 1`) and Kummer theory
+  (`Field.finrank_kummerExtension`).
+
+  ## Hard node 5 decomposition (docs/spine-brief.md §3: thm:kummer-norm-group / thm:second-inequality-kummer — Chevalley's algebraic second inequality)
+  Pre-split into these tasks (`a ← b, c` means a depends on b, c within the group):
+  - gcft-226-kummer-unramified-criterion-upstream: `thm:kummer-unramified-criterion`
+  - gcft-227-local-pow-index-upstream: `thm:local-pow-index` [`LocalField.index_range_powMonoidHom`]
+  - gcft-228-place-pow-index ← 227: `thm:local-pow-index` [`Place.index_range_powMonoidHom`]
+  - gcft-229-frobenius-generate: `thm:frobenius-generate`
+  - gcft-230-second-inequality-setup: `def:second-inequality-setup`
+  - gcft-231-chevalley-places ← 230, 229: `thm:chevalley-places`
+  - gcft-232-s-ideles-pow-index ← 230, 227, 228: `thm:s-ideles-pow-index`
+  - gcft-233-chevalley-units-intersection ← 232, 226: `thm:chevalley-units-intersection`
+  - gcft-234-kummer-norm-group ← 233, 232, 226: `thm:kummer-norm-group`
+  - gcft-235-chevalley-core-norm ← 230, 231, 226: `thm:chevalley-intersection`
+    [`IdeleGroup.chevalleyCoreSubgroup_le_range_norm`]
+  - gcft-236-chevalley-core-surjective ← 230, 231, 226: `thm:chevalley-intersection`
+    [`IsGlobalField.exists_mem_sUnits_forall_exists_pow_eq_mul`]
+  - gcft-237-chevalley-core-intersection ← 230, 231, 226, 236: `thm:chevalley-intersection`
+    [`IsGlobalField.inf_chevalleyCoreSubgroup_eq_pow`]
+  - gcft-238-second-inequality-kummer ← 230, 231, 235, 236, 237, 232: `thm:second-inequality-kummer`
+
+  ## Dependencies
+  `depends_on` mirrors the blueprint `\uses{}` edges (statement + proof) of the node(s) above, mapped
+  to the tasks that own the used nodes — traced through sorry-free nodes, which own no task — plus the
+  kernel-level sorry trace of the scaffold (every sorried declaration this task's statements reach is
+  owned by a task in its `depends_on` closure) and the few documented manual edges; `\leanok` nodes
+  (Mathlib / CFT_clean / local-cft) need no task.
+  - `gcft-223-kummer-nondegenerate` — `thm:kummer-correspondence`: statement \uses of
+    `def:second-inequality-setup`
+  - `gcft-224-kummer-gal-equiv` — `thm:kummer-correspondence`: statement \uses of
+    `def:second-inequality-setup`
+  - `gcft-225-kummer-exists` — `thm:kummer-correspondence`: statement \uses of
+    `def:second-inequality-setup`
+  - `gcft-131-s-unit-theorem` — `thm:s-unit-theorem`: statement \uses of `def:second-inequality-setup`
+  - `gcft-132-idele-class-finite-index-s` — `thm:idele-class-finite-index-S`: statement \uses of
+    `def:second-inequality-setup`
+  - `gcft-103-global-field` — `def:global-field`: statement \uses of `def:second-inequality-setup`
+
+  ## Blueprint hygiene (reviewer follow-ups routed to this task)
+  - gcft-01 review follow-up (i): add the sorry-free helper(s) `IsGlobalField.IsChevalleySet` to the
+    `\lean{}` list of `def:second-inequality-setup` (each with the usual `-- blueprint:` comment
+    naming the node), so the blueprint stays the complete specification; they then fall under this
+    node's `\leanok`.
+
+  ## Protocol (binding — read before starting)
+  - Fill the listed sorries in order, in the existing scaffold, using CFT_clean's PROFINITE stack and
+    local-cft's `LocalField.*` API at completions + Mathlib; read the blueprint node first — its NSW proof
+    sketch is the route.
+  - Statements are blueprint-pinned. Do not edit a signature to make it easier. If a statement is WRONG,
+    stop, record the counterexample/obstruction in `notes:`, leave the task open.
+  - Sorry-valued data is replaced by the blueprint's explicit construction, never an arbitrary
+    `Classical.choice` witness.
+  - Honesty: axiom-clean (`propext`, `Classical.choice`, `Quot.sound`); banned `native_decide`, `admit`,
+    `sorryAx`, raw `axiom`, `unsafe`, `@[implemented_by]`; zero own-module warnings fixed at source (never
+    `set_option linter.* false` / `@[nolint]` / `@[allow_numeric_proj]`); no new strict debt unless genuinely
+    necessary, then annotated in `dashboard/annotations.json` with its cause — debt is never hidden; a task
+    touching a marked declaration tries to retire the marker.
+  - Dependency changes go through `upstream/` proposals (worker brief rule 8); never copy a dependency's
+    definitions; never `lake update`; never edit the pin files.
+  - Out-of-reach goals stay `sorry` with their `-- blueprint:` anchor and a precise `notes:` obstruction;
+    new sorried helpers must be added to the `\lean{}` list of their node; the census may rise only by such
+    anchored helpers and the task's net effect must be a fall.
+  - Shared files: keep edits local to your decls; helpers immediately above their user; no reordering of
+    unrelated declarations.
+  - Blueprint status: when all Lean decls of a node are sorry-free and axiom-clean, add `\leanok` to the
+    node's statement and its `proof` environment.
+  - Ratchet and gate: `lake build` · `python3 dashboard/generate.py` · `python3 scripts/sorry_census.py
+    --set-baseline` · `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`; commit Lean, blueprint,
+    `dashboard/SUMMARY.md`, `dashboard/annotations.json`, `scripts/.sorry-baseline`, `upstream/*`, the task file.
+  - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
+notes: |
+  Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
+  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.

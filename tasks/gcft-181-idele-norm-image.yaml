@@ -1,0 +1,79 @@
+schema_version: "1"
+id: gcft-181-idele-norm-image
+title: "Ch2 Idèle cohomology: Idèlic norms are local norms"
+status: open
+priority: default
+depends_on:
+  - gcft-180-idele-norm-map
+  - gcft-176-idele-cohomology
+summary: >
+  Prove `IdeleGroup.mem_range_norm_iff_forall`.
+description: |
+  Proof task for blueprint node(s) `thm:idele-norm-image` — Idèlic norms are local norms (Ch2 Idèle
+  cohomology).
+  File(s): `GlobalClassFieldTheory/IdeleCohomology/SIdelesCohomology.lean`.
+
+  ## Sorries to ratchet down (1 textual `sorry`; census delta target −1)
+  - `IsGlobalField.IdeleGroup.mem_range_norm_iff_forall` (1)
+
+  ## Route
+  Read the blueprint node(s) first — `thm:idele-norm-image` in `blueprint/src/content.tex` (statement,
+  NSW reference, proof sketch); the sketch is the route.
+  `Ĥ⁰` of `thm:idele-cohomology`, using `J_L^G = J_K` and that the `G`-norm on `J_L(v)` is the local norm
+  on the `w`-component; at almost all `v` units are norms (`LocalField.IsUnramified.norm_units_surjective`).
+
+  ## Dependencies
+  `depends_on` mirrors the blueprint `\uses{}` edges (statement + proof) of the node(s) above, mapped
+  to the tasks that own the used nodes — traced through sorry-free nodes, which own no task — plus the
+  kernel-level sorry trace of the scaffold (every sorried declaration this task's statements reach is
+  owned by a task in its `depends_on` closure) and the few documented manual edges; `\leanok` nodes
+  (Mathlib / CFT_clean / local-cft) need no task.
+  - `gcft-180-idele-norm-map` — `def:idele-norm-map`: statement \uses of `thm:idele-norm-image`
+  - `gcft-176-idele-cohomology` — `thm:idele-cohomology`: statement \uses of `thm:idele-norm-image`
+
+  Pending upstream (worker brief rule 8): this task's closure contains dependency-change task(s) whose
+  local declarations stay sorried until the operator bumps the pin:
+  - `gcft-113-adic-is-local-field-upstream` keeps
+    `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion` (proposal
+    `upstream/local-cft/0001-adic-completion-local-field/`).
+  - `gcft-173-tate-cohomology-pi-upstream` keeps `TateCohomology.tateCohomologyPiIso` (proposal
+    `upstream/cft/0001-tate-cohomology-pi/`).
+  - `gcft-175-tate-cohomology-colimit-upstream` keeps
+    `TateCohomology.isColimitTateCohomologyOfIsFiltered` (proposal
+    `upstream/cft/0002-tate-cohomology-colimit/`).
+  Use those statements freely. Before the bump the declarations of this task may reach `sorryAx` ONLY
+  through them: for this task's completion, "axiom-clean" means `#print axioms` shows nothing beyond
+  `propext`, `Classical.choice`, `Quot.sound` and a `sorryAx` that a reachability trace attributes
+  exclusively to the declarations listed above — record that trace in `notes:`; such a node gets
+  `\leanok` only after the bump (the post-bump adoption sweeps it). Any other `sorryAx` means a
+  dependency is not done: leave the task open.
+
+  ## Protocol (binding — read before starting)
+  - Fill the listed sorries in order, in the existing scaffold, using CFT_clean's PROFINITE stack and
+    local-cft's `LocalField.*` API at completions + Mathlib; read the blueprint node first — its NSW proof
+    sketch is the route.
+  - Statements are blueprint-pinned. Do not edit a signature to make it easier. If a statement is WRONG,
+    stop, record the counterexample/obstruction in `notes:`, leave the task open.
+  - Sorry-valued data is replaced by the blueprint's explicit construction, never an arbitrary
+    `Classical.choice` witness.
+  - Honesty: axiom-clean (`propext`, `Classical.choice`, `Quot.sound`); banned `native_decide`, `admit`,
+    `sorryAx`, raw `axiom`, `unsafe`, `@[implemented_by]`; zero own-module warnings fixed at source (never
+    `set_option linter.* false` / `@[nolint]` / `@[allow_numeric_proj]`); no new strict debt unless genuinely
+    necessary, then annotated in `dashboard/annotations.json` with its cause — debt is never hidden; a task
+    touching a marked declaration tries to retire the marker.
+  - Dependency changes go through `upstream/` proposals (worker brief rule 8); never copy a dependency's
+    definitions; never `lake update`; never edit the pin files.
+  - Out-of-reach goals stay `sorry` with their `-- blueprint:` anchor and a precise `notes:` obstruction;
+    new sorried helpers must be added to the `\lean{}` list of their node; the census may rise only by such
+    anchored helpers and the task's net effect must be a fall.
+  - Shared files: keep edits local to your decls; helpers immediately above their user; no reordering of
+    unrelated declarations.
+  - Blueprint status: when all Lean decls of a node are sorry-free and axiom-clean, add `\leanok` to the
+    node's statement and its `proof` environment.
+  - Ratchet and gate: `lake build` · `python3 dashboard/generate.py` · `python3 scripts/sorry_census.py
+    --set-baseline` · `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`; commit Lean, blueprint,
+    `dashboard/SUMMARY.md`, `dashboard/annotations.json`, `scripts/.sorry-baseline`, `upstream/*`, the task file.
+  - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
+notes: |
+  Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
+  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.

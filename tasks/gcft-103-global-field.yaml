@@ -1,0 +1,63 @@
+schema_version: "1"
+id: gcft-103-global-field
+title: "Ch0 Foundations: The class IsGlobalField and its function-field direction"
+status: open
+priority: high
+depends_on:
+  - gcft-01-scaffold
+summary: >
+  Fill the sorry of `def:global-field` (the function-field direction
+  `IsGlobalField.of_functionField`).
+description: |
+  Proof task for blueprint node(s) `def:global-field` — Global fields (Ch0 Foundations).
+  File(s): `GlobalClassFieldTheory/Foundations/GlobalField.lean`.
+
+  ## Sorries to ratchet down (1 textual `sorry`; census delta target −1)
+  - `IsGlobalField.of_functionField` (1)
+
+  ## Route
+  Read the blueprint node(s) first — `def:global-field` in `blueprint/src/content.tex` (statement, NSW
+  reference, proof sketch); the sketch is the route.
+  `IsGlobalField` is intrinsic (NSW VIII §1): number field, or finite over `𝔽_p(t)`. For
+  `FunctionField Fq K` with `Fq` finite, produce the prime `p = ringChar Fq` and an embedding
+  `RatFunc (ZMod p) → K` with `K` finite over it (`𝔽_p(t) ⊆ 𝔽_q(t) ⊆ K`, `𝔽_q/𝔽_p` finite). The
+  number-field instance `IsGlobalField.ofNumberField` is already sorry-free.
+
+  ## Dependencies
+  `depends_on` mirrors the blueprint `\uses{}` edges (statement + proof) of the node(s) above, mapped
+  to the tasks that own the used nodes — traced through sorry-free nodes, which own no task — plus the
+  kernel-level sorry trace of the scaffold (every sorried declaration this task's statements reach is
+  owned by a task in its `depends_on` closure) and the few documented manual edges; `\leanok` nodes
+  (Mathlib / CFT_clean / local-cft) need no task.
+  - `gcft-01-scaffold` — root: no to-prove dependency (the scaffold provides the statements)
+  Reused upstream nodes (`\leanok`, no task): `def:function-field`, `def:number-field`.
+
+  ## Protocol (binding — read before starting)
+  - Fill the listed sorries in order, in the existing scaffold, using CFT_clean's PROFINITE stack and
+    local-cft's `LocalField.*` API at completions + Mathlib; read the blueprint node first — its NSW proof
+    sketch is the route.
+  - Statements are blueprint-pinned. Do not edit a signature to make it easier. If a statement is WRONG,
+    stop, record the counterexample/obstruction in `notes:`, leave the task open.
+  - Sorry-valued data is replaced by the blueprint's explicit construction, never an arbitrary
+    `Classical.choice` witness.
+  - Honesty: axiom-clean (`propext`, `Classical.choice`, `Quot.sound`); banned `native_decide`, `admit`,
+    `sorryAx`, raw `axiom`, `unsafe`, `@[implemented_by]`; zero own-module warnings fixed at source (never
+    `set_option linter.* false` / `@[nolint]` / `@[allow_numeric_proj]`); no new strict debt unless genuinely
+    necessary, then annotated in `dashboard/annotations.json` with its cause — debt is never hidden; a task
+    touching a marked declaration tries to retire the marker.
+  - Dependency changes go through `upstream/` proposals (worker brief rule 8); never copy a dependency's
+    definitions; never `lake update`; never edit the pin files.
+  - Out-of-reach goals stay `sorry` with their `-- blueprint:` anchor and a precise `notes:` obstruction;
+    new sorried helpers must be added to the `\lean{}` list of their node; the census may rise only by such
+    anchored helpers and the task's net effect must be a fall.
+  - Shared files: keep edits local to your decls; helpers immediately above their user; no reordering of
+    unrelated declarations.
+  - Blueprint status: when all Lean decls of a node are sorry-free and axiom-clean, add `\leanok` to the
+    node's statement and its `proof` environment.
+  - Ratchet and gate: `lake build` · `python3 dashboard/generate.py` · `python3 scripts/sorry_census.py
+    --set-baseline` · `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`; commit Lean, blueprint,
+    `dashboard/SUMMARY.md`, `dashboard/annotations.json`, `scripts/.sorry-baseline`, `upstream/*`, the task file.
+  - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
+notes: |
+  Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
+  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
