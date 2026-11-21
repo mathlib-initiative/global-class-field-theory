@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-191-arch-units-rep
 title: "Ch3 Archimedean: The group Gal(ℂ/ℝ)"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-01-scaffold
@@ -57,4 +57,31 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 2 in 2 declaration(s).
+
+  DONE (gcft-191, 2026-11-21). Both listed sorries proved in
+  `GlobalClassFieldTheory/Archimedean/Basic.lean`, axiom-clean (`#print axioms`: propext,
+  Classical.choice, Quot.sound; the gate's kernel sweep agrees). Census 369 -> 367 (-2), baseline 367.
+  Strict debt delta 0 (no marker added or touched); 0 own-module warnings.
+  - `Complex.mem_zpowers_conjAe`: the blueprint route, Mathlib's `Complex.real_algHom_eq_id_or_conj`
+    on `σ.toAlgHom` gives `σ = 1` or `σ = conjAe` (`AlgEquiv.ext`), both in `Subgroup.zpowers conjAe`.
+  - `Complex.natCard_algEquivReal`: `zpowers conjAe = ⊤` by the previous lemma
+    (`Subgroup.eq_top_iff'`), so `Nat.card = Nat.card (zpowers conjAe) = orderOf conjAe`
+    (`Subgroup.card_top`, `Nat.card_zpowers`) `= 2` by `orderOf_eq_prime`: `conjAe ^ 2 = 1`
+    (`conj (conj z) = z`) and `conjAe ≠ 1` (`conj I = -I ≠ I`). No new helper declarations.
+  - Blueprint: `\leanok` added to the statement and the proof of `def:arch-units-rep` (all its `\lean{}`
+    decls are now sorry-free and axiom-clean); proof sketch expanded to the route actually taken.
+    `scripts/blueprint_uses_walk.py --decl`: both decls hit only same-node constants (the walk's overall
+    FAIL is pre-existing and unrelated: 12 `\lean{}` names that are not constants + 4 aux-cache artifacts).
+  - Tooling note for the reviewer (not changed here: shared tooling, outside this task's scope):
+    `python3 scripts/blueprint_dag_check.py --lean` (a review tool, NOT a gate check) now prints
+    "\leanok NAME DOES NOT RESOLVE" for `Complex.mem_zpowers_conjAe` and `Complex.natCard_algEquivReal`,
+    because its check 6 probes only the upstream imports (Mathlib / CFT_clean / local-cft) and still
+    assumes `\leanok` = "exists upstream" (as does the header comment of `blueprint/src/content.tex`),
+    whereas the task protocol and `blueprint/README.md` put `\leanok` on in-repo nodes once proved.
+    Suggested fix: let check 6 also import `GlobalClassFieldTheory` and accept a `\leanok` name that
+    resolves in a project module and is axiom-clean. The static check (without `--lean`) is OK.
+  - Validation: `lake build` (Build completed successfully, 0 own-module warnings) · `python3
+    dashboard/generate.py` · `python3 scripts/sorry_census.py --set-baseline` (367) · `bash
+    scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS · blueprint PDF (`latexmk -pdf print.tex`) builds
+    with no undefined reference.
