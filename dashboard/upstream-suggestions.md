@@ -32,6 +32,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group`, `thm:ray-class-group-finite` | proposed |
 | S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed |
+| S15 | Tate cohomology of a finite group preserves filtered colimits | `RepresentationTheory/Homological/TateCohomology` | `thm:tate-cohomology-colimit` (via CFT_clean proposal `upstream/cft/0002`) | proposed |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -204,4 +205,27 @@ pinned Mathlib `6c9a0a07`.
   (grep `ringOfIntegersAtInfinity`, `inftyValuation` in `FunctionField.lean`: none).
 - **Retires here.** `def:ff-infinite-places`, `thm:ff-places-partition`.
 - **Status.** proposed
+
+### S15 — Tate cohomology of a finite group preserves filtered colimits
+*(added 2026-11-21 at the review of `gcft-175`; the immediate route is the CFT_clean dependency-change proposal
+`upstream/cft/0002-tate-cohomology-colimit/`, whose final home is Mathlib)*
+- **Target.** `Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean` (or a new `…/TateCohomology/Colimits.lean`),
+  after the two inputs it needs: `groupCohomology.cochainsFunctor k G` preserves filtered colimits for finite `G`
+  (`GroupCohomology/Basic.lean`) and `HomologicalComplex.homologyFunctor (ModuleCat k) c n` preserves filtered colimits
+  (AB5; `Algebra/Homology/…` next to `ModuleCat/AB`). CFT_clean has both
+  (`ContinuousCohomology.preservesColimitsOfShape_cochainsFunctor`, `CofilteredSystem.preservesColimitsOfShape_homologyFunctor`).
+- **Statement.** CFT_clean proposal `0002`, module `CFT/RepresentationTheory/Homological/TateCohomology/FilteredColimit.lean`:
+  `groupHomology.chainsEvalIsoCochainsEval [Finite G] (n : ℕ) : chainsFunctor k G ⋙ eval n ≅ cochainsFunctor k G ⋙ eval n`,
+  `groupHomology.preservesColimitsOfShape_chainsFunctor`, `TateCohomology.preservesColimitsOfShape_tateComplexFunctor`,
+  `TateCohomology.preservesColimitsOfShape_tateCohomologyFunctor (n : ℤ) : PreservesColimitsOfShape J (tateCohomologyFunctor n)`
+  (`[Fintype G] [SmallCategory J] [IsFiltered J]`) and the cocone form `TateCohomology.isColimitTateCohomologyOfIsFiltered`;
+  in Mathlib the `PreservesColimitsOfShape` facts would be instances.
+- **Not already in Mathlib.** `6c9a0a07`: grep `PreservesColimitsOfShape`/`preservesColimit` in
+  `RepresentationTheory/Homological/TateCohomology/`, `GroupCohomology/Basic.lean`, `GroupHomology/Basic.lean`: none;
+  `tateComplex.evalNonneg`/`evalNeg` (`.refl _`) and `HomologicalComplex.preservesColimitsOfShape_of_eval` exist and are
+  what the proof uses. A Mathlib-side `rfl` API lemma `TateCohomology.functor_map`/`tateCohomologyFunctor_eq` would also
+  remove the upstream-only term seam at `unfold tateCohomologyFunctor` (CFT_clean Part IV already asks for it).
+- **Retires here.** `thm:tate-cohomology-colimit` (`TateCohomology.isColimitTateCohomologyOfIsFiltered`: local sorry until
+  the `0002` pin bump; a Mathlib landing would then retire the CFT_clean module instead).
+- **Status.** proposed (CFT_clean proposal `0002` filed and reviewer-verified 2026-11-21; Mathlib PR not opened).
 
