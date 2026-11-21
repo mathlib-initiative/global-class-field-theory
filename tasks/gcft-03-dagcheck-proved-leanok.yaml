@@ -1,0 +1,58 @@
+schema_version: "1"
+id: gcft-03-dagcheck-proved-leanok
+title: "Tooling: blueprint_dag_check.py --lean must accept leanok on nodes proved in this repository"
+status: open
+priority: default
+depends_on:
+  - gcft-103-global-field
+summary: >
+  Teach check 6 of the review tool `scripts/blueprint_dag_check.py --lean` the proof-phase meaning of
+  `\leanok` (a NEW node all of whose declarations are proved here, sorry-free and axiom-clean), so the
+  tool stops reporting proved in-repo nodes as "\leanok NAME DOES NOT RESOLVE". Review tooling only.
+description: |
+  ## Why
+  `scripts/blueprint_dag_check.py --lean` (a review tool, NOT a gate check) implements the scaffold-time
+  meaning of `\leanok` written in the header comment of `blueprint/src/content.tex` ("`\leanok` ONLY on
+  nodes whose declarations ALL already exist upstream"): its check 6 probes an environment importing only
+  Mathlib + CFT_clean + local-cft and requires every `\leanok` name to resolve there and every NEW name
+  not to. The proof-phase convention is different and binding: every node task's Protocol block (gcft-02)
+  says "when all Lean decls of a node are sorry-free and axiom-clean, add `\leanok` to the node's statement
+  and its `proof` environment", `blueprint/README.md` says the same, local-cft's blueprint marks its
+  proved nodes the same way, and TechDebt.md Part I §3 step 6 sweeps `\leanok` onto proved downstream
+  nodes.
+
+  gcft-103-global-field is the first proof task to complete a node: it proved
+  `IsGlobalField.of_functionField` and marked `def:global-field` `\leanok` (its three declarations
+  `IsGlobalField`, `IsGlobalField.ofNumberField`, `IsGlobalField.of_functionField` are all axiom-clean:
+  `propext`, `Classical.choice`, `Quot.sound`). Since then the tool prints
+  `\leanok NAME DOES NOT RESOLVE: IsGlobalField (def:global-field)` (and the other two) and ends
+  `blueprint DAG check: FAILED`. Every later task that completes a node adds to that list. The gate is
+  unaffected (it does not run this tool) and passes.
+
+  ## Deliverable (no Lean change)
+  1. Check 6 becomes two-tier. A `\leanok` name must resolve either upstream (reused: defined in a
+     Mathlib / `CFT.*` / `LocalClassFieldTheory.*` module) or in a `GlobalClassFieldTheory.*` module
+     (proved in-repo). An in-repo `\leanok` name must also be sorry-free at the kernel level: no `sorryAx`
+     among its axioms. Compute this in one pass, reusing `scripts/axiom_sweep.lean`'s reachability walk.
+     Do not call `collectAxioms` once per name: each call re-walks the Mathlib closure, about 0.7 s per
+     name, and there will be hundreds of proved names. A NEW (non-`\leanok`) name must still not resolve
+     upstream. If the probe imports the root `GlobalClassFieldTheory`, decide "upstream" by the defining
+     module's prefix, as the axiom sweep's `projectDecls` does. A node's `\lean{}` list stays homogeneous:
+     all reused upstream, or all NEW (proved or not).
+  2. Statistics: split "reused upstream" from "proved in-repo" in the `\lean names:` line and in the
+     `\leanok nodes` count. The critical-path depth already treats every `\leanok` node as done; keep that.
+  3. Update the header comment of `blueprint/src/content.tex` (lines 8-11) and the tool's module docstring
+     to state both meanings of `\leanok`.
+
+  ## Acceptance
+  - `python3 scripts/blueprint_dag_check.py --lean` -> `blueprint DAG check: OK` on a tree where
+    `def:global-field` is `\leanok`.
+  - Negative test (scratch copy, not committed): mark a node that still has a sorried declaration
+    `\leanok` -> the tool FAILS and names that declaration. Mark a NEW node's name as one that exists
+    upstream -> it still FAILS.
+  - `bash scripts/global-cft-gate.sh` -> `GLOBAL-CFT GATE PASS`; the census is unchanged.
+notes: |
+  Filed by gcft-103-global-field (2026-11-21) when its `\leanok` on `def:global-field` (which the protocol
+  requires) turned check 6 of the review tool red. That task did not change the tool itself: the script is
+  shared review tooling, and the fix needs a design choice (a one-pass kernel sorry check) that belongs to
+  the reviewer or to this task. No worker session yet.
