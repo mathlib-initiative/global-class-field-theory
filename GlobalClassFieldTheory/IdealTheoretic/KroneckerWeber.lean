@@ -43,6 +43,8 @@ Kronecker–Weber, cyclotomic field, abelian extension, rational numbers
 
 open NumberField
 
+open scoped nonZeroDivisors
+
 namespace Rat
 
 open Classical in
@@ -65,6 +67,16 @@ theorem exists_isCyclotomicExtension_of_isAbelianGalois (L : Type) [Field L] [Al
 -- blueprint: thm:kronecker-weber
 def rayClassGroupEquivZModUnits (m : ℕ) [NeZero m] :
     NumberField.RayClassGroup (cyclotomicModulus m) ≃* (ZMod m)ˣ :=
+  sorry
+
+/-- `rayClassGroupEquivZModUnits` sends the class of the ideal `(n)`, for `n > 0` prime to `m`, to
+`n mod m`. -/
+-- blueprint: thm:kronecker-weber
+theorem rayClassGroupEquivZModUnits_apply (m : ℕ) [NeZero m] (n : ℕ) (hn : Nat.Coprime n m)
+    (I : (cyclotomicModulus m).idealsCoprime)
+    (hI : ((I : (FractionalIdeal (𝓞 ℚ)⁰ ℚ)ˣ) : FractionalIdeal (𝓞 ℚ)⁰ ℚ) =
+      ((Ideal.span {(n : 𝓞 ℚ)} : Ideal (𝓞 ℚ)) : FractionalIdeal (𝓞 ℚ)⁰ ℚ)) :
+    rayClassGroupEquivZModUnits m (QuotientGroup.mk I) = ZMod.unitOfCoprime n hn :=
   sorry
 
 end Rat

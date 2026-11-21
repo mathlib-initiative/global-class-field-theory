@@ -59,6 +59,20 @@ def galMaximalConstantExtensionEquivZHat (K : Type) [Field K] [IsGlobalField K] 
       ProfiniteGrp.ProfiniteCompletion.completion (GrpCat.of (Multiplicative ℤ)) :=
   sorry
 
+/-- `galMaximalConstantExtensionEquivZHat` sends the Frobenius (acting as `x ↦ x^q` on the constants
+`x ∈ 𝔽_{q^n}`) to the topological generator `1 ∈ Ẑ`. -/
+-- blueprint: thm:ff-hilbert-class-field
+theorem galMaximalConstantExtensionEquivZHat_frobenius (K : Type) [Field K] [IsGlobalField K]
+    (p : ℕ) [Fact p.Prime] [CharP K p]
+    (σ : Gal(↥(⨆ r : ℕ, constantFieldExtension K (r + 1))/K))
+    (hσ : ∀ x : ↥(⨆ r : ℕ, constantFieldExtension K (r + 1)),
+      (∃ n : ℕ, 0 < n ∧ x ^ (IsGlobalField.constantFieldCard K ^ n) = x) →
+        σ x = x ^ IsGlobalField.constantFieldCard K) :
+    galMaximalConstantExtensionEquivZHat K p σ =
+      ProfiniteGrp.ProfiniteCompletion.etaFn (GrpCat.of (Multiplicative ℤ))
+        (Multiplicative.ofAdd 1) :=
+  sorry
+
 /-- **The Artin map and the degree**: for an idèle `α` of a global function field, `artinMap(α)`
 acts on the constants as `Frob_q^{deg α}`: if `σ ∈ G_K` has image `artinMap(α)` in `G_Kᵃᵇ` and `x`
 lies in `𝔽_{q^n}`, then `σ x = x^{q^{deg α mod n}}`. (NSW (8.1.26).) -/

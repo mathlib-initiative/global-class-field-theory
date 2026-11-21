@@ -87,6 +87,17 @@ instance : IsAbelianGalois K (hilbertClassField K) :=
 def galHilbertClassFieldEquivClassGroup : Gal(hilbertClassField K/K) ≃* ClassGroup (𝓞 K) :=
   sorry
 
+/-- `galHilbertClassFieldEquivClassGroup` is the inverse of the Artin map: it sends the Frobenius
+`Frob_w` of a place `w` of `H_K` over a prime `𝔭` of `𝓞 K` (unramified, `H_K / K` being unramified)
+to the ideal class of `𝔭`. -/
+-- blueprint: thm:hilbert-class-field
+theorem galHilbertClassFieldEquivClassGroup_frobenius (P : HeightOneSpectrum (𝓞 K))
+    (w : IsGlobalField.FinitePlace (hilbertClassField K)) (hw : w.comap K = P.toFinitePlace K) :
+    haveI := IsGlobalField.of_finiteDimensional K (hilbertClassField K)
+    galHilbertClassFieldEquivClassGroup K (w.frobenius K) =
+      ClassGroup.mk0 ⟨P.asIdeal, mem_nonZeroDivisors_of_ne_zero P.ne_bot⟩ :=
+  sorry
+
 /-- `[H_K : K] = h_K`. -/
 -- blueprint: thm:hilbert-class-field
 theorem finrank_hilbertClassField :

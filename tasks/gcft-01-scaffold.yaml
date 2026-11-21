@@ -57,14 +57,14 @@ notes: |
   honest proof is upstream; leave them sorried and anchored — the proof tasks file the `upstream/` proposals.
 
   DONE (gcft-01, 2026-11-21). The sorried, blueprint-anchored scaffold of the whole NSW spine builds green with
-  ZERO own-module warnings; GLOBAL-CFT GATE PASS (26 s). Census baseline raised 0 -> 365 (the one permitted
-  raise): 365 textual sorries in 291 sorried declarations, every one anchored by FULL name to a \lean{} node
+  ZERO own-module warnings; GLOBAL-CFT GATE PASS (~26 s). Census baseline raised 0 -> 369 (the one permitted
+  raise): 369 textual sorries in 295 sorried declarations, every one anchored by FULL name to a \lean{} node
   (checked beyond the gate's short-name match). 52 content modules + the root aggregator (which now
   `public import`s every module; scripts/aggregator_check.py OK) in the 13 directories of the brief:
   Foundations/ 8, Galois/ 3, IdeleCohomology/ 4, Archimedean/ 2, FirstInequality/ 3, SecondInequality/ 5,
   Cohomology/ 2, InvariantMap/ 5, FormationModule/ 3, Reciprocity/ 3, IdealTheoretic/ 6, FunctionField/ 3,
-  Analytic/ 5 (RayClassCharacter, Continuation, Nonvanishing, Density, Chebotarev). All 354 NEW \lean{} names
-  exist in the build (1014 project constants); real (sorry-free) definitions where the conventions say thin
+  Analytic/ 5 (RayClassCharacter, Continuation, Nonvanishing, Density, Chebotarev). All 358 NEW \lean{} names
+  exist in the build (1018 project constants); real (sorry-free) definitions where the conventions say thin
   wrapper (IsGlobalField, FinitePlace/Place, Place.completion, AdeleRing/IdeleGroup/IdeleClassGroup, Place.inv,
   layerInv, formationModule, isClassFormation, artinMap, ...). Sorry-valued DATA is confined to objects pinned
   by spec lemmas or unique by type (AdeleRing.galAction <- galAction_apply; absoluteGaloisEmbedding <- _apply;
@@ -72,7 +72,13 @@ notes: |
   invOfIsCyclic <- inv_eq_invOfIsCyclic, inv_map_ideles, inv_inf, range_inflation_eq_of_isCyclic;
   normResidueMulEquiv <- normResidueMulEquiv_mk; conductor <- congruenceSubgroup_conductor_le_range_norm;
   quotientCongruenceSubgroupEquivRayClassGroup <- _uniformizer; kummerPairing <- kummerPairing_spec;
-  archimedean inv / normResidueMulEquiv / brauerAddEquiv between groups of order <= 2). Strict debt: 0 sites.
+  archimedean inv / normResidueMulEquiv / brauerAddEquiv between groups of order <= 2; and, added in this
+  session, Rat.rayClassGroupEquivZModUnits <- _apply ((n) |-> n mod m),
+  NumberField.galHilbertClassFieldEquivClassGroup <- _frobenius (Frob_p |-> [p]),
+  FunctionField.galMaximalConstantExtensionEquivZHat <- _frobenius (Frob_q |-> 1),
+  IsGlobalField.IdeleClassGroup.absValueOneProdEquiv <- _apply (second factor = |.|, identity on C_K^0)).
+  Pure existence isomorphisms (Shapiro isos, coinduction isos, Tate-cohomology/products/colimits) stay
+  unpinned: their existence is the content. Strict debt: 0 sites.
 
   CHANGES OUTSIDE THE LEAN TREE (for the reviewer; each forced by the scaffold being the first tree with sorries):
   (1) scripts/global-cft-gate.sh step (5): Lean's `declaration uses 'sorry'` notice is no longer counted as an
@@ -80,7 +86,7 @@ notes: |
       Without this the gate could never pass with an honest anchored hole, contradicting its own header
       ("progress is the monotone fall of the sorry frontier, not a hard zero"); the notices stay governed by
       (2) census, (2b) dashboard, (3) sorryAx whitelist and (4) anchoring, and the gate now prints their count
-      (291 = sorried decls).
+      (295 = sorried decls).
   (2) scripts/axiom_sweep.lean: the old sweep called `Lean.collectAxioms` once per project decl on an
       environment imported without extension data, re-walking the whole Mathlib/CFT_clean closure each time:
       733 s for the scaffold (the first gate run timed out at 590 s). It now walks the kernel dependency graph
@@ -90,25 +96,26 @@ notes: |
       (b) a throwaway module with a raw `axiom`, a user of it, a structure default using it, `native_decide`
       (which in v4.36 produces an auxiliary `..._native.native_decide.ax_1_1` axiom) and a `sorry` gave the
       SAME 5 violations under the old and the new sweep (module deleted afterwards). No `unsafe`, no extension
-      loading; output format unchanged ("AXIOM SWEEP PASS — 1014 project decls scanned, 517 use sorryAx").
+      loading; output format unchanged ("AXIOM SWEEP PASS — 1018 project decls scanned, ... use sorryAx").
   (3) blueprint/src/content.tex: 25 helper declarations that carry proof-obligation sorries (subgroup axioms,
       intertwining, `_apply` pins, instances such as FinitePlace.instFiniteDimensionalCompletion) added to the
       \lean{} list of the node their `-- blueprint:` comment names (gcft-02 protocol: sorried helpers join their
       node), plus the two new sorry-free analytic helper defs NumberField.partialZeta and
-      NumberField.splitsCompletelySet; 2 renames to Mathlib data-naming (Complex.tateCohomologyUnitsEvenAddEquiv,
-      TateCohomology.isColimitTateCohomologyOfIsFiltered, both lowerCamelCase as they return data);
-      scripts/blueprint_uses_walk.py statement edges: 20 missing \uses added (mostly def:global-field /
-      def:place / def:adele-map / def:place-inv / thm:finite-place-local-field / thm:nf-adele-ring-equiv),
-      2 INVERTED anchors fixed by moving the carrier (IsGlobalField.IdeleClassGroup.map ->
-      def:adele-map; IsGlobalField.IdeleClassGroup.galoisMap -> def:idele-class-transition, where the Lean
-      comment already put it) -- walk now: 0 real unreachable pairs (4 aux-cache artifacts); its residual
-      FAIL is only the 12 upstream \leanok names whose Mathlib modules the scaffold does not import yet
-      (FunctionField.classNumber, ...instFintypeClassGroup..., IsCyclotomicExtension.autEquivPow,
-      IsCyclotomicExtension.Rat.inertiaDeg_eq/ramificationIdxIn_eq, IsDecompositionField, IsKrasner.krasner,
-      InfinitePlace.IsRamified.finrank_eq_two/IsUnramified.finrank_eq_one, RatFunc.valuation_isEquiv_infty_or_adic,
-      Set.unit, Set.unitEquivUnitsInteger): the proof tasks that use them add the import (no speculative
-      imports here). blueprint_dag_check.py: OK, 220 nodes, 35 \leanok, 184 to-prove, 592 \lean names
-      (354 NEW), critical-path depth 41 (unchanged).
+      NumberField.splitsCompletelySet and the four new pin lemmas above; 2 renames to Mathlib data-naming
+      (Complex.tateCohomologyUnitsEvenAddEquiv, TateCohomology.isColimitTateCohomologyOfIsFiltered, both
+      lowerCamelCase as they return data); scripts/blueprint_uses_walk.py statement edges: 20 missing \uses
+      added (mostly def:global-field / def:place / def:adele-map / def:place-inv / thm:finite-place-local-field /
+      thm:nf-adele-ring-equiv), 2 INVERTED anchors fixed by moving the carrier
+      (IsGlobalField.IdeleClassGroup.map -> def:adele-map; IsGlobalField.IdeleClassGroup.galoisMap ->
+      def:idele-class-transition, where the Lean comment already put it) -- walk now: 0 real unreachable pairs
+      (4 aux-cache artifacts); its residual FAIL is only the 12 upstream \leanok names whose Mathlib modules the
+      scaffold does not import yet (FunctionField.classNumber, ...instFintypeClassGroup...,
+      IsCyclotomicExtension.autEquivPow, IsCyclotomicExtension.Rat.inertiaDeg_eq/ramificationIdxIn_eq,
+      IsDecompositionField, IsKrasner.krasner, InfinitePlace.IsRamified.finrank_eq_two/
+      IsUnramified.finrank_eq_one, RatFunc.valuation_isEquiv_infty_or_adic, Set.unit, Set.unitEquivUnitsInteger):
+      the proof tasks that use them add the import (no speculative imports here). blueprint_dag_check.py: OK,
+      220 nodes, 35 \leanok, 184 to-prove, critical-path depth 41 (unchanged). PDF (latexmk from a /tmp copy):
+      42 pages, 0 undefined references.
   (4) STATEMENT CORRECTION (analytic, thm:hecke-l-continuation): the blueprint's residue of a partial zeta
       function, res zeta_K / #Cl_m, is WRONG for m_f != 1; the scaffold states (and the node now says)
       res zeta_K * phi(m_f) / (N m_f * #Cl_m) [sum_c zeta(s,c) = zeta_K(s) prod_{p | m_f}(1 - Np^{-s}); for
@@ -119,7 +126,7 @@ notes: |
       decomposition group = local Galois group, Galois action on adeles/idele classes, ray class groups,
       function-field places at infinity), each naming its scaffold declaration and re-probed by grep.
   Module docstrings all carry # Title / Main definitions / Main statements / Implementation notes (with the
-  `chap:` label) / References (NSW) / Tags.
+  `chap:` label) / References (NSW) / Tags. README Status updated.
 
   DEPENDENCY-CHANGE CANDIDATES (sorried here, anchored; the honest proof is an upstream/ proposal, filed by the
   proof tasks): local-cft -- thm:adic-is-local-field (the gateway instance), thm:isUnramified-compare (local
@@ -128,10 +135,10 @@ notes: |
   thm:tate-cohomology-pi, thm:tate-cohomology-colimit (hard node 2), thm:artin-map-local (rec functoriality,
   hard node 7).
 
-  PROOF FRONTIER FOR gcft-02. Per chapter (to-prove nodes / sorries): foundations 34/55, galois 13/34,
+  PROOF FRONTIER FOR gcft-02. Per chapter (to-prove nodes / sorries): foundations 34/56, galois 13/34,
   idele-cohomology 20/66, archimedean 8/16, first-inequality 10/22, second-inequality 17/33, h1-h2 5/5,
-  invariant-map 19/32, formation-module 13/30, reciprocity 18/25, ideal-theoretic 16/34, analytic 11/13;
-  total 184 nodes / 365 sorries. 169 nodes carry sorries; 15 to-prove nodes are sorry-free in text (complete
+  invariant-map 19/32, formation-module 13/30, reciprocity 18/25, ideal-theoretic 16/37, analytic 11/13;
+  total 184 nodes / 369 sorries. 169 nodes carry sorries; 15 to-prove nodes are sorry-free in text (complete
   definitions or derived results that close, and get \leanok, once their dependencies are axiom-clean -- no
   proof task needed): def:finite-place-intrinsic, def:place, def:idele-class-group, def:decomposition-group,
   def:global-ramification, def:place-inv, thm:fixed-field-global, def:layer-inv, def:global-formation-module,
@@ -166,7 +173,7 @@ notes: |
   def:idele-norm (6) <- def:idele-class-group, thm:global-valuation-subring-dvr
   thm:product-formula (1) <- def:idele-norm | proof <- thm:nf-adele-ring-equiv, thm:ff-places-partition
   thm:idele-class-one-compact (1) <- def:idele-norm, thm:product-formula | proof <- thm:adele-discrete-cocompact, thm:idele-topology
-  thm:idele-class-one-split (1) <- def:idele-norm, thm:product-formula
+  thm:idele-class-one-split (2) <- def:idele-norm, thm:product-formula
   thm:weak-approximation (1) <- def:place, thm:global-valuation-subring-dvr
   def:s-ideles (1) <- def:idele-class-group
   thm:ideles-union-s-ideles (1) <- def:s-ideles
@@ -317,12 +324,12 @@ notes: |
   thm:conductor-ramified (1) <- def:conductor, thm:artin-map-local, thm:isUnramified-compare
   def:artin-map-ideals (2) <- thm:idele-class-ray-class, thm:finite-artin-frobenius, def:conductor
   thm:artin-reciprocity-ideals (2) <- def:artin-map-ideals, thm:finite-artin
-  thm:kronecker-weber (2) <- thm:existence, thm:congruence-subgroups-basis, thm:idele-class-ray-class, thm:artin-reciprocity-ideals
+  thm:kronecker-weber (3) <- thm:existence, thm:congruence-subgroups-basis, thm:idele-class-ray-class, thm:artin-reciprocity-ideals
   def:hilbert-class-field (0) <- thm:existence, def:congruence-subgroup
-  thm:hilbert-class-field (3) <- def:hilbert-class-field, thm:idele-class-ray-class, def:artin-map-ideals, thm:conductor-ramified
+  thm:hilbert-class-field (4) <- def:hilbert-class-field, thm:idele-class-ray-class, def:artin-map-ideals, thm:conductor-ramified
   def:ff-constant-extension (3) <- def:global-field, def:global-ramification, def:local-extension, thm:local-degree
   thm:ff-degree-surjective (1) <- def:idele-norm, thm:product-formula | proof <- def:ff-constant-extension, thm:first-inequality-corollaries, thm:idele-norm-image
-  thm:ff-hilbert-class-field (2) <- def:ff-constant-extension, thm:artin-map-local, def:idele-norm
+  thm:ff-hilbert-class-field (3) <- def:ff-constant-extension, thm:artin-map-local, def:idele-norm
   [chap:analytic]
   def:ray-class-character (2) <- thm:idele-class-ray-class, thm:nf-adele-ring-equiv
   thm:hecke-l-convergence (2) <- def:ray-class-character

@@ -159,6 +159,15 @@ kernel of the degree and the surjectivity of `deg` is
 def absValueOneProdEquiv [NumberField K] : IdeleClassGroup K ≃ₜ* absValueOne K × ℝ≥0ˣ :=
   sorry
 
+/-- `absValueOneProdEquiv` is the absolute value on the second factor and the identity on
+`C_K^0`. -/
+-- blueprint: thm:idele-class-one-split
+theorem absValueOneProdEquiv_apply [NumberField K] :
+    (∀ α : IdeleGroup K,
+      (absValueOneProdEquiv K (QuotientGroup.mk α)).2 = IdeleGroup.absValue K α) ∧
+      ∀ x : absValueOne K, absValueOneProdEquiv K x = (x, 1) :=
+  sorry
+
 end IdeleClassGroup
 
 end IsGlobalField
