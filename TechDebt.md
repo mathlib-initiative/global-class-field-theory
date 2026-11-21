@@ -19,15 +19,16 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-21 by the reviewer at the review of `gcft-02-nodetasks` (worker commit `555d84a`; task files
-only — 184 node tasks, no Lean/blueprint/dashboard/baseline change). Regenerated at review: `dashboard/SUMMARY.md`
-byte-identical to the committed file after `python3 dashboard/generate.py`; every figure below is unchanged from the
-`gcft-01-scaffold` sync (worker commit `72caa2a`), which was the one permitted RAISE of the frontier (369 anchored
-sorries in 295 declarations, baseline 0 → 369); strict debt stays 0; the only movement in a marker class remains the 2
-soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable — Mathlib's
-`RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; its retirement is now routed to task `gcft-116`).
-Dependency rows unchanged (pins not moved). See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the
-dependencies' headline figures.*
+*Last synced: 2026-11-21 by the reviewer at the review of `gcft-201-herbrand-induced-upstream` (worker commit `42930c1`;
+the repo's first dependency-change proposal, `upstream/cft/0003-herbrand-coind/`, plus a docstring/node-text refresh
+of the one anchored declaration it concerns — no proof, no new or changed Lean statement here). Regenerated at review:
+`dashboard/SUMMARY.md` byte-identical to the committed file after `python3 dashboard/generate.py`; every count below is
+unchanged since the `gcft-01-scaffold` sync (worker commit `72caa2a`), the one permitted RAISE of the frontier (369
+anchored sorries in 295 declarations, baseline 0 → 369); strict debt stays 0; the only marker-class movement remains the
+2 soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable — Mathlib's
+`RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; routed to task `gcft-116`). The only figure that moved is
+the proposals line: 0 → 1 open (below). Dependency rows unchanged (pins not moved). See the `Dependencies` block of
+`dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -48,11 +49,15 @@ dependencies' headline figures.*
 | `localClassFieldTheory` | `3a963635f` | 0 | 0 | 0 | `.lake/packages/localClassFieldTheory/TechDebt.md`; its `dashboard/SUMMARY.md`: 6 soft `convert` sites in 3 modules — `Foundations.Layers` 1 (`isDiscrete_unitsRep`, annotated removable), `InvariantMap.Order` 4 (`NormalBasisLatticeBound.*`, annotated `removable:false`, cause `idiomatic`), `Unramified.Basic` 1 (`frobenius_restrict`, annotated `removable:false`, cause `idiomatic`); all 6 carry entries in its `annotations.json` |
 | `mathlib` | `6c9a0a07` | — | — | — | (pin only) |
 
-Open dependency-change proposals under `upstream/`: 0. Reserved by the task set (gcft-02; a proposal is the
-deliverable of each of these tasks, none filed yet): `upstream/local-cft/0001-adic-completion-local-field` (gcft-113),
-`0002-kummer-unramified-criterion` (gcft-226), `0003-local-pow-index` (gcft-227), `0004-cyclotomic-local-symbol`
-(gcft-271); `upstream/cft/0001-tate-cohomology-pi` (gcft-173), `0002-tate-cohomology-colimit` (gcft-175),
-`0003-herbrand-coind` (gcft-201), `0004-herbrand-lattice` (gcft-205).
+Open dependency-change proposals under `upstream/`: **1** — `upstream/cft/0003-herbrand-coind/` (gcft-201;
+`groupCohomology.herbrandG_coind` proved in CFT_clean's `FiniteCyclic/HerbrandG.lean`; reviewer re-run of
+`scripts/upstream_check.sh`: PASS, CFT_clean strict 792 → 792, 0 unexpected warnings, `STATEMENT-HEADERS CHANGED: 1` =
+the new theorem's own `+theorem` line, 0 existing headers touched; adoption diff in its README verified to apply and to
+compile; held for the operator/Edison under the non-zero-count policy — see the 2026-11-21 gcft-201 entry in Part III).
+Reserved by the task set (gcft-02; a proposal is the deliverable of each of these tasks, not filed yet):
+`upstream/local-cft/0001-adic-completion-local-field` (gcft-113), `0002-kummer-unramified-criterion` (gcft-226),
+`0003-local-pow-index` (gcft-227), `0004-cyclotomic-local-symbol` (gcft-271); `upstream/cft/0001-tate-cohomology-pi`
+(gcft-173), `0002-tate-cohomology-colimit` (gcft-175), `0004-herbrand-lattice` (gcft-205).
 
 ---
 
@@ -292,6 +297,48 @@ adoption sweep (Part I §3 step 6). This is honest because the inherited sorries
 census is textual) and the blueprint never claims more than the kernel proves; it is *not* a licence to reach
 `sorryAx` through anything else — any other `sorryAx` means a dependency is not done and the task stays open.
 Reviewers of proof tasks should re-run the trace, not read it.
+
+**A dependency-change proposal is re-verified, not re-read (gcft-201 review).** The recipe that took ~25 minutes on
+`upstream/cft/0003-herbrand-coind` and is the minimum for every proposal: (1) `bash scripts/upstream_check.sh <dep>
+<dir>` from the worktree (CFT_clean: 10678 jobs, ~12 min on the warm shared closure; the scratch is kept on PASS);
+(2) in the kept scratch, a `lake env lean` probe with the CONSUMER module's imports that states the consumer's
+declaration verbatim, closes it by the upstream name, `#print axioms` both, and compares the two `ConstantInfo.type`s
+with `==` — the README's "`Expr`-identical" claim is exactly this, and it is what makes the adoption a pure deletion;
+(3) extract the README's adoption diff (`awk` on its ```` ```diff ```` fence) and `git apply --check` it against the
+worktree; (4) compile the post-adoption consumer file against the patched scratch with the global lakefile's options
+(`lake env lean -Dweak.linter.mathlibStandardSet=true -DrelaxedAutoImplicit=false …`) — the ONLY acceptable message is
+the `declaration uses sorry` notice of declarations other tasks own — and compile the un-adopted file too: the
+"has already been declared" error is the proof that the pin bump cannot land without the adoption (Part I §3 step 6);
+(5) the dependency's own seam tool when it has one (CFT_clean: `python3 dashboard/tools/seamcheck.py --repo . --cache
+none --jobs 4 --out … <module>` in the scratch, ~3 min — the new declaration must be an `OK` row, every `FAIL` row must
+pre-exist with `hidden_needs_ours: 0`); (6) grep the patch's `+` lines for
+`set_option|erw|attribute|implicit_reducible|change |convert |simp|sorry|admit|native_decide|@\[` — any hit must come
+with the dependency's own annotation/ledger entry in the same series; (7) check the NSW numbers the docstring cites
+against the text (`/tmp/gcft00/nsw.txt`). Read the `STATEMENT-HEADERS` figure from `<scratch>.logs/statement-headers.txt`,
+never from the summary alone (next note).
+
+**`STATEMENT-HEADERS CHANGED` counts `+` headers too — and until gcft-201 the summary could not count at all (gcft-201
+review).** `ugl_statement_headers` sets `UGL_HEADERS_CHANGED` as a shell global; `ugl_run_gate` used to call it inside
+`$(…)`, so the assignment died in the subshell and every final block printed `0` whatever the detector listed (0003's
+first run: detector 2, summary 0). The worker's fix — call it in the current shell, output to `statement-headers.txt`,
+then `cat` — is correct and minimal (`bash -n`/shellcheck clean; my re-run reports 1 in both places). Consequences for
+the operator: (a) summaries produced with the unfixed lib (proposals 0001/0002, other workers, same window) must be
+re-derived from their `statement-headers.txt`; (b) `UGL_HEADER_RE` matches `+` lines as well as `-` lines, so a purely
+additive proposal reports ≥ 1 and the "0 required for auto-merge" policy holds EVERY additive proposal for Edison —
+conservative, possibly intended; if not, split the count into `-` headers (existing statements changed/removed: the
+real blocker) and `+` headers (additions: informational); (c) the regex also matches docstring lines that begin with
+`lemma`/`def`/… (0003's first run tripped on a wrapped "lemma `TateCohomology.tateSh` …" bullet; the worker reworded
+the docstring, not the detector). Reviewers never edit scripts: (b)–(c) are operator items.
+
+**An unused instance binder in a pinned statement is a `#lint` finding, not a build warning — name it in the README
+(gcft-201 review).** `herbrandG_coind` carries `[IsCyclic G]` that its proof never uses (Shapiro holds for every finite
+`G`); `lake build` with the Mathlib standard linter set is silent on unused instance-implicit binders, only
+`#lint unusedArguments` reports them, so neither gate sees it. Here it is deliberate: the statement is blueprint-pinned
+("for `G` finite cyclic", the setting in which `herbrandG` is the Herbrand quotient) and the drop-in adoption needs the
+`Expr`-identical type; the README says so and notes that dropping the binder upstream stays a drop-in for the consumer.
+The rule: when a consumer forces a proposal's statement, list every binder the proof does not use in the README so the
+dependency's reviewer decides with the facts — and say what the neighbours do (CFT_clean's `HerbrandG.lean` takes an
+explicit generator `(σ : G) (hσ : ∀ g, g ∈ Subgroup.zpowers σ)` instead of `[IsCyclic G]`).
 
 ---
 
@@ -680,6 +727,93 @@ as the single anchored sorry". (b) `gcft-271`'s local statement reaches the gate
 compile the *adoption* locally needs 113/115 merged, the proposal itself does not. (c) When the first proposal lands,
 the operator's bump should come with the adoption task described in Part I §3 step 6 — no task file can be written
 for it in advance.
+
+### 2026-11-21 — task gcft-201-herbrand-induced-upstream (review of `42930c1`; verdict approve)
+
+**Scope.** The repo's first dependency-change proposal: `upstream/cft/0003-herbrand-coind/` — `series.patch` (1 commit on
+CFT_clean `e73f1a875`, 1 file, +20/−0: `groupCohomology.herbrandG_coind` proved in
+`CFT/RepresentationTheory/Homological/GroupCohomology/FiniteCyclic/HerbrandG.lean` by `TateCohomology.tateSh H A n` at
+`n = 0, −1` (`Finite.of_equiv`, `Nat.card_congr`; 5 lines), a direct `public import …TateCohomology.Shapiro` already in
+the module's transitive closure, one module-docstring bullet) and `README.md` (PR title line, what/why, the global nodes
+that need it, the exact statement, notes for the CFT_clean reviewer, verification, the adoption diff for the bump, the
+pasted `upstream_check.sh` PASS block). Here: the anchored declaration `groupCohomology.herbrandG_coind`
+(`FirstInequality/HerbrandLattice.lean`) keeps its `sorry` and `-- blueprint: thm:herbrand-induced`; only its docstring
+and the node text changed (NSW citation corrected from "(1.7.5) ff." to "(1.7.4) with the Tate form of Shapiro, the
+remark after (1.6.4)", plus the pointer to the proposal); `dashboard/SUMMARY.md` regenerated (open proposals 0 → 1);
+task file `complete` with a full record; and an 8-line fix to `scripts/upstream_gate_lib.sh` (Part II). `+391/−8` over 7
+files, 1 commit; no `annotations.json`, baseline, pin or blueprint-structure change.
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by me on the committed tree → `GLOBAL-CFT GATE PASS` (build green, 0
+`error:`; census 369 ≤ baseline 369; dashboard fresh and agreeing — byte-identical after my regeneration; aggregator
+complete; `AXIOM SWEEP PASS — 1018 project decls scanned, 521 use sorryAx`, identical to the gcft-02 review; anchoring
+OK; naming lint OK; **own-module warnings 0**, 295 "declaration uses sorry" notices; 0 strict sites, all annotated; pins
+`cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`). `python3 scripts/blueprint_dag_check.py`: OK (596 `\lean`
+names, critical depth 41, unchanged).
+
+**Proposal re-verified (Part I §3 step 5; the recipe is now Part II).** `bash scripts/upstream_check.sh cft
+upstream/cft/0003-herbrand-coind` → `UPSTREAM CHECK cft upstream/cft/0003-herbrand-coind: PASS`: `lake build` green (10678
+jobs), `warnings (CFT/) 7 (unexpected: 0; documented residuals: 7)`, banned tokens 0, dashboard strict 792 → 792,
+dashboard not regenerated by the patch (informational; the README asks for regeneration at merge — the stamp lives in
+the 5.9 MB `index.html`); **`STATEMENT-HEADERS CHANGED: 1`** — `statement-headers.txt` holds exactly one line,
+`+theorem herbrandG_coind [IsCyclic G] (H : Subgroup G) (A : Rep ℤ H) (hA : HerbrandGDefined A) :`, the NEW theorem's
+own header; **0 `-` lines: no existing CFT_clean statement was modified or removed** (scratch kept at
+`/tmp/global-cft/scratch/upstream-cft-936777-0003-herbrand-coind`, logs beside it). In that scratch:
+`#print axioms groupCohomology.herbrandG_coind` = `[propext, Classical.choice, Quot.sound]`; the consumer's statement typed
+verbatim under the consumer module's three imports is closed by `herbrandG_coind H A hA` and the two `ConstantInfo.type`s
+are `Expr`-equal (`== true`); CFT_clean's `dashboard/tools/seamcheck.py` on the patched module: 11 checked, 7 `OK`
+including `herbrandG_coind`, 4 `FAIL` all pre-existing (`normEnd_apply`, `normCoinvariants_mk_coe`,
+`natCard_tateCohomology_zero_eq`, `natCard_tateCohomology_negOne_eq`; `hidden_needs_upstream_only: 4`,
+`hidden_needs_ours: 0`); the patch's `+` lines contain no `set_option`/`erw`/`attribute`/`implicit_reducible`/`change`/
+`simp`/banned token, so no CFT_clean annotation is owed. README adoption diff: `git apply --check` clean on this tree;
+the post-adoption `HerbrandLattice.lean` compiles against the patched scratch with the global lakefile's `-D` options
+(sole message: the `sorry` notice of `herbrandG_eq_of_isZLattice`, owned by gcft-205); the un-adopted file fails there
+with "`groupCohomology.herbrandG_coind` has already been declared" — the bump MUST carry the adoption in the same commit
+(Part I §3 step 6). NSW checked against the text (`/tmp/gcft00/nsw.txt`): (1.7.4) is the Definition of `h(G,A)` for
+finite cyclic `G`; the Remark after (1.6.4) is `Ĥⁿ(G, Ind_H^G A) ≅ Ĥⁿ(H, A)` for all `n ∈ ℤ`, `G` finite — the proof route
+verbatim. Shell fix: `bash -n` and `shellcheck -S warning` clean; the summary now agrees with the detector.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — the Lean statement is NSW's
+`h(G, Ind_H^G A) = h(H, A)` with definedness transported (`Rep.coind H.subtype A` is NSW's `Ind_H^G A`; finite index, so
+Ind = Coind), `{G : Type}`, no hypothesis or universe drift; the one-directional definedness (`h(H,A)` defined ⇒
+`h(G, Coind)` defined) is what `thm:herbrand-s-ideles`/`thm:herbrand-s-units` consume and does not weaken the equation.
+2 right stacks: **PASS** — CFT_clean's own `herbrandG`/`HerbrandGDefined`/`tateSh`, nothing re-derived; the local
+declaration stays the honest anchored `sorry` with the `notes:` pointer, no copy of a dependency definition. 3 reference
+discipline: **PASS** (NSW only in patch, README, node and task). 4 genuinely proved: **PASS** upstream (axiom-clean;
+`tateSh` is a theorem of the stack; no hypothesis smuggled in — the unused `[IsCyclic G]` makes the statement *more*
+special, not weaker, and is declared in the README). 5 quality: **PASS** — `rw`-only terminal proof, no `simp`/`erw`/
+`set_option`, docstring with the NSW numbers, module-docstring bullet, 0 warnings in the module; the shell change is
+minimal and commented. Dependency proposal re-verified by me: **PASS** on (a) gate, (b) ledger/no hidden debt, (c)
+statements (1 header, additive only), (d) honest local `sorry`, (e) README contents. Debt ledger updated and committed:
+this entry.
+
+**Mirror.** Re-synced from a regeneration at review (byte-identical to the committed `SUMMARY.md`): frontier 369
+(52 files / 295 declarations), strict 0, soft 2 (1 file, 1 key); dependency rows unchanged (`cft` 792 strict / 431
+respectTransparency; `localClassFieldTheory` 0 / 0 / 0, 6 soft); open proposals 0 → 1 (`upstream/cft/0003-herbrand-coind/`).
+**Debt added:** none (no marker; `annotations.json` untouched). **Debt removed:** none (no marked declaration touched;
+the only Lean edit is a docstring). **Net delta:** strict 0 → 0, soft 2 → 2, inherited 0 → 0 leaned-on. **Frontier:**
+369 → 369 sorries / 295 → 295 declarations (baseline 369) — by design (rule 8 (d)); the first fall this task earns is
+the −1 of the bump's adoption.
+
+**Inherited (prospective — this repo leans on it the day the pin bump lands).** The upstream proof of `herbrandG_coind` is
+seam-free in itself (seamcheck `OK`; no flag, no budget), but both of its inputs are CFT_clean constructs carrying
+scanner-invisible seams (CFT_clean `dashboard/SUMMARY.md`, Open items — "Debt the scanner cannot see"):
+`TateCohomology.tateSh` is `attribute [implicit_reducible] tateSh` (`TateCohomology/Shapiro.lean:440`), a thin wrapper of
+`tateCohomologyCoindIso` (`TateChangeOfGroup.lean:423`, whose file carries `@[implicit_reducible]` on
+`restrictedTateComplex`/`restrictedRes`/`restrictedCor` and `attribute [local instance] Fintype.ofFinite in` seams, 0
+flags, 0 live budgets); `HerbrandGDefined` is `@[implicit_reducible]` in a module opened with
+`attribute [local instance] Fintype.ofFinite` (`FiniteCyclic/HerbrandG.lean:50, 262`). `Shapiro.lean` itself holds one
+`set_option backward.isDefEq.respectTransparency false in` (line 1256, section `DegreeZero`, off the `tateSh` path) and the
+`δSquares` tag section (CFT_clean open item "Sweep the files that gained local `implicit_reducible` tags after §C19").
+None of it could have been avoided by the contribution: the only honest proof IS Shapiro, and `tateSh` is the stack's
+name for it. The prospective exposure list of the gcft-01 entry stands; the direct users `gcft-202`/`gcft-208` record
+`herbrandG_coind` as pending-upstream in their `notes:` and inherit the above the day their proofs compile.
+
+**For the operator.** (1) The proposal is clean on every axis I can check; its only non-zero figure is the additive
+`STATEMENT-HEADERS CHANGED: 1`, which the current policy routes to Edison — it is an addition, not a change. (2) The
+bump must land with the README's adoption diff in the same commit (clash verified above); re-cut it by the same rule if
+`HerbrandLattice.lean` has moved (e.g. gcft-205's adoption). (3) Re-read proposals 0001/0002's `STATEMENT-HEADERS` lines
+from their `statement-headers.txt` (Part II). (4) Decide whether additive proposals should auto-merge; if so, split the
+detector's count (Part II). (5) The host's `cut-upstream-pr-globalcft.sh` must run the fixed `upstream_gate_lib.sh`.
 
 ---
 
