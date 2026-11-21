@@ -421,7 +421,7 @@ classes of the finitely many embeddings (Mathlib's \texttt{Fintype (InfinitePlac
 \begin{definition}[Places over $\infty$ of a function field]
 \label{def:ff-infinite-places}
 \lean{FunctionField.ringOfIntegersAtInfinity, FunctionField.ringOfIntegersAtInfinity.instIsDedekindDomain,
-  FunctionField.InfinitePlace}
+  FunctionField.InfinitePlace, FunctionField.ringOfIntegersAtInfinity.instIsFractionRing}
 \uses{def:function-field}
 For \texttt{FunctionField Fq K}, \texttt{FunctionField.ringOfIntegersAtInfinity Fq K} is the integral
 closure in $K$ of the valuation ring $\OO_\infty=\{f\in\F_q(t):\deg f\le0\}$ of
@@ -545,9 +545,10 @@ valuation is nontrivial (a uniformiser of $v$ has valuation $<1$).
 
 \begin{theorem}[Places of global fields are discrete]
 \label{thm:global-valuation-subring-dvr}
-\lean{IsGlobalField.isDiscreteValuationRing_of_ne_top, IsGlobalField.FinitePlace.finite_residueField}
+\lean{IsGlobalField.isDiscreteValuationRing_of_ne_top, IsGlobalField.FinitePlace.finite_residueField,
+  IsGlobalField.Place.eventually_algebraMap_mem_integers}
 \uses{def:finite-place-intrinsic, def:global-field, thm:nf-places, thm:ff-places-partition,
-  thm:ff-separating-transcendental}
+  thm:ff-separating-transcendental, def:place}
 In a global field every valuation subring $A\ne K$ is a discrete valuation ring (so
 \texttt{FinitePlace K} is the set of all nontrivial valuation subrings), and every finite place has
 finite residue field. (NSW VIII~\S1, implicit: ``primes of $k$''.)
@@ -592,7 +593,7 @@ gives no Galois action and no topological lemmas on the id\`eles. (Mathlib.)
 \lean{IsGlobalField.AdeleRing, IsGlobalField.IdeleGroup, IsGlobalField.IdeleClassGroup,
   IsGlobalField.IdeleGroup.unitEmbedding, IsGlobalField.IdeleGroup.principalSubgroup,
   IsGlobalField.IdeleClassGroup.ofCompletion}
-\uses{def:place}
+\uses{def:place, def:global-field}
 \texttt{IsGlobalField.AdeleRing K := Πʳ v : Place K, [v.completion, v.integers]} (cofinite
 restricted product, with its ring structure and restricted-product topology);
 \texttt{IdeleGroup K := (AdeleRing K)ˣ}; \texttt{IdeleGroup.unitEmbedding : Kˣ →* IdeleGroup K} is
@@ -604,8 +605,9 @@ $I_k=\prod'_\mathfrak p k_\mathfrak p^\times$ with respect to the unit groups, $
 
 \begin{theorem}[Comparison with Mathlib's number-field ad\`eles]
 \label{thm:nf-adele-ring-equiv}
-\lean{NumberField.AdeleRing.isGlobalFieldRingEquiv, NumberField.IdeleClassGroup.isGlobalFieldMulEquiv}
-\uses{def:adele-ring, def:idele-class-group, thm:nf-places}
+\lean{NumberField.AdeleRing.isGlobalFieldRingEquiv, NumberField.IdeleClassGroup.isGlobalFieldMulEquiv,
+  NumberField.AdeleRing.isGlobalFieldRingEquiv_apply}
+\uses{def:adele-ring, def:idele-class-group, thm:nf-places, def:global-field}
 For a number field $K$ there is a ring isomorphism and homeomorphism
 $\mathtt{NumberField.AdeleRing}\ (\OO_K)\ K\cong\mathtt{IsGlobalField.AdeleRing}\ K$ compatible
 with the diagonal embeddings of $K$ and the embeddings of completions; it induces
@@ -622,7 +624,7 @@ $J$ (here $J$ finite).
 
 \begin{definition}[Function-field ad\`eles as a product]
 \label{def:ff-adele-ring}
-\lean{FunctionField.adeleRingEquiv}
+\lean{FunctionField.adeleRingEquiv, FunctionField.adeleRingEquiv_apply}
 \uses{def:idele-class-group, thm:ff-places-partition, thm:infinite-place-global}
 For \texttt{FunctionField Fq K} with $K/\F_q(t)$ separable, a ring isomorphism and homeomorphism
 $\mathtt{IsGlobalField.AdeleRing}\ K\cong\mathtt{FiniteAdeleRing}\ (\mathtt{ringOfIntegers\ Fq\ K})\ K
@@ -809,7 +811,7 @@ of $K$ and their identification with the units of the $S$-integers. (Mathlib.)
 \begin{definition}[$S$-units]
 \label{def:s-units}
 \lean{IsGlobalField.sUnits, IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff}
-\uses{def:s-ideles}
+\uses{def:s-ideles, def:global-field}
 For a set $S$ of places, $K_S^\times=\{x\in K^\times:x\in\OO_v^\times\text{ for all finite }v\notin S\}$
 (\texttt{IsGlobalField.sUnits K S : Subgroup Kˣ}); $x\in K_S^\times$ iff its principal id\`ele lies in
 $J_{K,S}$. For number fields with $S\supseteq\Sinf$ this is Mathlib's \texttt{Set.unit} along
@@ -839,7 +841,7 @@ function fields), is finite. (Mathlib.)
 \begin{theorem}[The $S$-unit theorem for function fields]
 \label{thm:ff-units}
 \lean{FunctionField.rank_sUnits}
-\uses{def:s-units, thm:ff-places-partition, thm:class-group-finite}
+\uses{def:s-units, thm:ff-places-partition, thm:class-group-finite, def:global-field}
 For a global function field and a finite nonempty set $S$ of places, $K_S^\times$ is finitely
 generated with torsion the nonzero constants and rank $\#S-1$. (NSW VIII~\S3 uses it; proof not in
 NSW.)
@@ -854,7 +856,7 @@ degree), giving rank $\#S-1$.
 \begin{theorem}[The $S$-unit theorem]
 \label{thm:s-unit-theorem}
 \lean{IsGlobalField.sUnits_fg, IsGlobalField.rank_sUnits}
-\uses{def:s-units, def:dirichlet-unit, thm:ff-units, thm:nf-places}
+\uses{def:s-units, def:dirichlet-unit, thm:ff-units, thm:nf-places, def:global-field}
 For a global field and a finite set $S$ of places with $S\supseteq\Sinf$ and $S\ne\emptyset$,
 $K_S^\times$ is finitely generated with torsion the roots of unity of $K$, of rank $\#S-1$. (NSW
 VIII~\S3 uses it; proof not in NSW. A stated Mathlib TODO in \texttt{SInteger.lean}; upstream
@@ -871,7 +873,7 @@ Theorem~\ref{thm:ff-units}.
 \label{thm:idele-class-finite-index-S}
 \lean{IsGlobalField.IdeleGroup.exists_finset_mul_sIdeles_eq_top,
   IsGlobalField.IdeleClassGroup.sIdelesQuotEquiv}
-\uses{def:s-ideles, def:s-units, thm:class-group-finite}
+\uses{def:s-ideles, def:s-units, thm:class-group-finite, def:global-field}
 For a global field there is a finite $S_0\supseteq\Sinf$, $S_0\ne\emptyset$, such that
 $J_K=K^\times J_{K,S}$ for every finite $S\supseteq S_0$; for such $S$,
 $C_K\cong J_{K,S}/K_S^\times$. (NSW VIII~\S3: ``$\mathrm{Cl}_S$ is finite''.)
@@ -905,7 +907,7 @@ pointwise Galois action of valuation subrings; stabilisers. (Mathlib.)
 \begin{definition}[Restriction of places and the Galois action]
 \label{def:place-action}
 \lean{IsGlobalField.FinitePlace.comap, IsGlobalField.Place.comap, IsGlobalField.Place.instMulAction,
-  IsGlobalField.Place.comap_smul}
+  IsGlobalField.Place.comap_smul, IsGlobalField.Place.comap_comap}
 \uses{def:place, def:places-over}
 For $L/K$ algebraic, \texttt{FinitePlace.comap K w} is $w\cap K$ (\texttt{ValuationSubring.comap};
 a discrete valuation ring because $L/K$ is algebraic and $w\ne L$); \texttt{Place.comap K} restricts
@@ -916,7 +918,8 @@ $(\sigma w)|_K=w|_K$. (NSW VIII~\S1: ``primes $\mathfrak P\mid\mathfrak p$'', $\
 
 \begin{theorem}[Transitivity on fibres]
 \label{thm:place-action-transitive}
-\lean{IsGlobalField.Place.exists_smul_eq_of_comap_eq, IsGlobalField.Place.finite_comap_eq}
+\lean{IsGlobalField.Place.exists_smul_eq_of_comap_eq, IsGlobalField.Place.finite_comap_eq,
+  IsGlobalField.Place.exists_comap_eq}
 \uses{def:place-action}
 For $L/K$ finite Galois, $\Gal(L/K)$ acts transitively on the places of $L$ over a given place of $K$,
 and there are finitely many of them. (NSW VIII~\S1: $I_K(\mathfrak p)=\prod_{\sigma\in G/G_\mathfrak p}K^\times_{\sigma\mathfrak P}$.)
@@ -940,7 +943,10 @@ $G_w=\mathtt{MulAction.stabilizer}\ \Gal(L/K)\ w$ (an \texttt{abbrev}). (NSW VII
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.finiteDimensional_of_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.valuativeExtension_of_liesOver,
   IsGlobalField.FinitePlace.LiesOver, IsGlobalField.FinitePlace.instAlgebraCompletion,
-  IsGlobalField.Place.algebraCompletion, IsGlobalField.Place.localDegree}
+  IsGlobalField.Place.algebraCompletion, IsGlobalField.Place.localDegree,
+  IsGlobalField.FinitePlace.instFiniteDimensionalCompletion,
+  IsGlobalField.FinitePlace.instValuativeExtensionCompletion,
+  IsGlobalField.Place.finiteDimensional_completion, IsGlobalField.Place.isScalarTower_completion}
 \uses{def:place-action, thm:finite-place-local-field, def:infinite-place, def:arch-local-field}
 For Dedekind $A\subseteq B$ with fraction fields $K\subseteq L$ ($L/K$ finite) and $w\mid v$
 height-one primes: the continuous extension $K_v\to L_w$ of $K\to L$ (Mathlib's
@@ -999,7 +1005,7 @@ $\sum_{w'\mid v}[L_{w'}:K_v]=[L:K]$ gives $\#G_w=[L_w:K_v]$.
 \begin{theorem}[Decomposition groups are local Galois groups]
 \label{thm:decomposition-equiv-local-galois}
 \lean{IsGlobalField.FinitePlace.isGalois_completion, IsGlobalField.FinitePlace.decompositionGroupMulEquivGal,
-  IsGlobalField.FinitePlace.decompositionGroupMulEquivGal_apply}
+  IsGlobalField.FinitePlace.decompositionGroupMulEquivGal_apply, IsGlobalField.Place.isGalois_completion}
 \uses{thm:decomposition-restrict, thm:decomposition-card}
 For $L/K$ Galois and a finite place $w\mid v$: $L_w/K_v$ is Galois, and restriction is an isomorphism
 $\Gal(L_w/K_v)\cong G_w$ whose inverse $\sigma\mapsto\hat\sigma$ is characterised by
@@ -1073,7 +1079,7 @@ the Frobenius at an unramified prime.
 \begin{theorem}[Almost all places are unramified]
 \label{thm:almost-all-unramified}
 \lean{IsGlobalField.FinitePlace.finite_setOf_not_isUnramifiedIn}
-\uses{def:global-ramification, thm:nf-places, thm:ff-places-partition}
+\uses{def:global-ramification, thm:nf-places, thm:ff-places-partition, def:global-field}
 For $L/K$ finite separable, only finitely many places of $K$ ramify in $L$. (NSW VIII~\S1, used in
 (8.1.2).)
 \end{theorem}
@@ -1142,17 +1148,19 @@ units $\OO_L^\times$ as a $\Gal(L/K)$-module, cohomologically trivial for $L/K$ 
 
 \begin{definition}[Functoriality of ad\`eles in the field]
 \label{def:adele-map}
-\lean{IsGlobalField.AdeleRing.map, IsGlobalField.IdeleGroup.map}
+\lean{IsGlobalField.AdeleRing.map, IsGlobalField.IdeleGroup.map, IsGlobalField.IdeleClassGroup.map}
 \uses{def:idele-class-group, def:local-extension}
 For $L/K$ finite, $\Ad_K\to\Ad_L$, $(x_v)_v\mapsto(x_{w|_K})_w$ (componentwise the embeddings
 $K_v\to L_w$), an injective continuous ring homomorphism extending $K\to L$; on units
-$J_K\to J_L$. (NSW VIII~\S1: ``$I_k$ naturally injects into $I_K$''.)
+$J_K\to J_L$, and on id\`ele classes the induced $C_K\to C_L$ ($K^\times$ goes into $L^\times$).
+(NSW VIII~\S1: ``$I_k$ naturally injects into $I_K$''.)
 \end{definition}
 
 \begin{definition}[The Galois action on ad\`eles, id\`eles and id\`ele classes]
 \label{def:idele-galois-action}
 \lean{IsGlobalField.AdeleRing.galAction, IsGlobalField.IdeleGroup.galRep,
-  IsGlobalField.IdeleClassGroup.instMulDistribMulAction, IsGlobalField.IdeleClassGroup.galRep}
+  IsGlobalField.IdeleClassGroup.instMulDistribMulAction, IsGlobalField.IdeleClassGroup.galRep,
+  IsGlobalField.AdeleRing.galAction_apply}
 \uses{def:place-action, def:idele-class-group, def:local-extension}
 $\Gal(L/K)$ acts on $\Ad_L$ by ring automorphisms, $(\sigma x)_{\sigma w}=\sigma_w(x_w)$ where
 $\sigma_w:L_w\to L_{\sigma w}$ is the continuous extension of $\sigma$
@@ -1342,7 +1350,8 @@ By Theorem~\ref{thm:idele-cohomology} and Hilbert's Satz~90 for each $L_w/K_v$.
 
 \begin{theorem}[$H^2$ of the id\`eles and local components]
 \label{thm:idele-h2-local-brauer}
-\lean{IsGlobalField.IdeleGroup.groupCohomologyTwoIso, IsGlobalField.IdeleGroup.localComponent}
+\lean{IsGlobalField.IdeleGroup.groupCohomologyTwoIso, IsGlobalField.IdeleGroup.localComponent,
+  IsGlobalField.IdeleGroup.groupCohomologyTwoIso_hom_apply}
 \uses{thm:idele-cohomology, def:local-inv}
 $H^2(G,J_L)\cong\bigoplus_vH^2(\Gal(L_w/K_v),L_w^\times)$; the $v$-component of
 $c\in H^2(G,J_L)$ is $c_v=\pi_w(\res^G_{G_w}c)$, with $\pi_w$ induced by $J_L\to L_w^\times$
@@ -1356,8 +1365,9 @@ restriction and projection, matching Shapiro's isomorphism.
 \begin{theorem}[Local components and inflation, restriction, corestriction]
 \label{thm:local-components-inf-res}
 \lean{IsGlobalField.IdeleGroup.localComponent_inf, IsGlobalField.IdeleGroup.localComponent_res,
-  IsGlobalField.IdeleGroup.localComponent_cor}
-\uses{thm:idele-h2-local-brauer}
+  IsGlobalField.IdeleGroup.localComponent_cor, IsGlobalField.IdeleGroup.cor,
+  IsGlobalField.IdeleGroup.galoisMap}
+\uses{thm:idele-h2-local-brauer, def:adele-map, def:place-inv}
 For $L\supseteq K'\supseteq K$: $(\infl c)_v=\infl(c_v)$, $(\res c)_{w'}=\res(c_v)$ and
 $(\cor c)_v=\sum_{\sigma}\sigma^{-1}_*\cor(c_{\sigma w'})$ as in NSW. (NSW (8.1.4).)
 \end{theorem}
@@ -1675,7 +1685,7 @@ Artin--Schreier symbol and range of a local field of characteristic $p$. (local-
 
 \begin{definition}[Kummer extensions and the Kummer pairing]
 \label{def:kummer-pairing}
-\lean{Field.kummerExtension, Field.kummerPairing}
+\lean{Field.kummerExtension, Field.kummerPairing, Field.kummerPairing_spec}
 \uses{def:kummer-cyclic}
 Let $n$ be invertible in $K$, $\mu_n\subseteq K$, $\Omega$ a separable closure, and
 $K^{\times n}\le\Delta\le K^\times$ with $\Delta/K^{\times n}$ finite.
@@ -1732,7 +1742,7 @@ extension; conversely in an unramified extension $v(\alpha)\in\Z$ forces $n\mid 
 \begin{theorem}[Index of $n$-th powers in local fields]
 \label{thm:local-pow-index}
 \lean{LocalField.index_range_powMonoidHom, IsGlobalField.Place.index_range_powMonoidHom}
-\uses{def:local-kummer, def:local-field, def:place}
+\uses{def:local-kummer, def:local-field, def:place, def:global-field}
 For a nonarchimedean local field $K_v$ and $n$ invertible in $K_v$,
 $[K_v^\times:K_v^{\times n}]=n\cdot\#\mu_n(K_v)/\lvert n\rvert_v$; at an infinite place,
 $[\R^\times:\R^{\times n}]=\gcd(n,2)$ and $[\C^\times:\C^{\times n}]=1$. (Not in NSW; standard.
@@ -1763,7 +1773,7 @@ subextension $M'\ne L$ of $M^H$, contradicting Theorem~\ref{thm:first-inequality
 \begin{definition}[The full Kummer extension of the $S$-units]
 \label{def:second-inequality-setup}
 \lean{IsGlobalField.chevalleyField, IsGlobalField.finrank_chevalleyField}
-\uses{thm:kummer-correspondence, thm:s-unit-theorem, thm:idele-class-finite-index-S}
+\uses{thm:kummer-correspondence, thm:s-unit-theorem, thm:idele-class-finite-index-S, def:global-field}
 Let $p\ne\mathrm{char}K$ be prime with $\mu_p\subseteq K$, and $S\supseteq\Sinf$ finite, nonempty, containing the
 places above $p$, with $J_K=K^\times J_{K,S}$; $s=\#S$. Then
 $T=$ \texttt{chevalleyField K S p} $:=K((K_S^\times)^{1/p})$ has degree $p^s$ (\texttt{finrank\_chevalleyField}).
@@ -2158,7 +2168,8 @@ $J_K\to\Gal(L/K)^{\ab}$. (NSW VIII~\S1 before (8.1.11).)
 \begin{theorem}[The cup-product formula for the id\`elic symbol]
 \label{thm:idele-norm-residue-cup}
 \lean{IsGlobalField.IdeleGroup.char_normResidueSymbol_eq_inv_cup}
-\uses{def:idele-norm-residue, def:sum-local-inv, thm:idele-h2-local-brauer, def:local-reciprocity}
+\uses{def:idele-norm-residue, def:sum-local-inv, thm:idele-h2-local-brauer, def:local-reciprocity,
+  def:adele-map}
 For $\chi\in H^1(G,\QZ)$ and $\alpha\in J_K=H^0(G,J_L)$: $\chi((\alpha,L/K))=\inv_{L/K}(\alpha\cup\delta\chi)$.
 (NSW (8.1.11).)
 \end{theorem}
@@ -2186,7 +2197,7 @@ formula $\sum_vv(a)\deg v=0$.
 \begin{theorem}[Ramified cyclotomic local symbols]
 \label{thm:local-symbol-cyclotomic}
 \lean{Padic.normResidueMulEquiv_cyclotomic}
-\uses{def:local-reciprocity}
+\uses{def:local-reciprocity, def:finite-place-intrinsic, thm:finite-place-local-field}
 \notready
 For a prime $p$, $r\ge1$ and $u\in\Z_p^\times$, the local norm residue isomorphism of
 $\Q_p(\zeta_{p^r})/\Q_p$ sends $u$ to $\sigma_{u^{-1}}$ ($\sigma_a\zeta=\zeta^a$) and $p$ to $1$. (Used in
@@ -2249,7 +2260,7 @@ Inflate to a common Galois extension containing a cyclic splitting field $M$
 
 \begin{definition}[The invariant map of a cyclic layer]
 \label{def:global-inv-cyclic}
-\lean{IsGlobalField.IdeleClassGroup.invOfIsCyclic}
+\lean{IsGlobalField.IdeleClassGroup.invOfIsCyclic, IsGlobalField.IdeleClassGroup.invOfIsCyclic_map_ideles}
 \uses{thm:sum-inv-zero-cyclic, thm:sum-local-inv-surjective, thm:second-inequality, def:brauer-ses,
   def:galois-units-rep, def:herbrand}
 For $L/K$ cyclic: $0\to H^2(G,L^\times)\to H^2(G,J_L)\to H^2(G,C_L)\to0$ is exact ($H^3(G,L^\times)\cong
@@ -2265,7 +2276,7 @@ $H^2(G,C_L)\to\cyc n$ between groups of order $n$ (Theorem~\ref{thm:second-inequ
 \label{thm:h2-cyclic-comparison}
 \lean{IsGlobalField.IdeleClassGroup.range_inflation_eq_of_isCyclic}
 \uses{def:global-inv-cyclic, thm:h2-idele-class-dvd, thm:sum-local-inv-inf-res,
-  thm:idele-class-quotient-invariants, thm:exists-cyclic-of-degree}
+  thm:idele-class-quotient-invariants, thm:exists-cyclic-of-degree, def:idele-class-transition}
 Let $L/K$ be finite Galois of degree $n$, $M/K$ cyclic of degree $n$ and $N\supseteq LM$ finite Galois
 over $K$. Then the inflations of $H^2(\Gal(L/K),C_L)$ and $H^2(\Gal(M/K),C_M)$ to $H^2(\Gal(N/K),C_N)$
 coincide. (NSW (8.1.20), proof of the claim $H^2(K|k)=H^2(k_n|k)$.)
@@ -2395,11 +2406,13 @@ $F_U/K$ is finite (\texttt{SeparableClosure.finiteDimensional\_fixedField}).
 
 \begin{definition}[Transition maps between id\`ele class groups]
 \label{def:idele-class-transition}
-\lean{IsGlobalField.IdeleClassGroup.map, IsGlobalField.IdeleClassGroup.map_injective,
-  IsGlobalField.IdeleClassGroup.map_comp, IsGlobalField.IdeleClassGroup.map_smul}
+\lean{IsGlobalField.IdeleClassGroup.map_injective, IsGlobalField.IdeleClassGroup.map_comp,
+  IsGlobalField.IdeleClassGroup.map_smul, IsGlobalField.IdeleClassGroup.galoisMap}
 \uses{def:adele-map, thm:idele-class-invariants, def:idele-galois-action}
-For $L/K$ finite, $C_K\to C_L$ induced by $J_K\to J_L$; it is injective, functorial in towers, and
-equivariant: $\sigma(\mathrm{map}\,x)=\mathrm{map}(\sigma|_{\cdot}x)$ for compatible automorphisms. (NSW
+For $L/K$ finite, the map $C_K\to C_L$ induced by $J_K\to J_L$ (Definition~\ref{def:adele-map}) is injective,
+functorial in towers, and equivariant: $\sigma(\mathrm{map}\,x)=\mathrm{map}(\sigma|_{\cdot}x)$ for compatible
+automorphisms; \texttt{IsGlobalField.IdeleClassGroup.galoisMap} is the induced change-of-layer map
+$H^n(\Gal(M/K),C_M)\to H^n(\Gal(N/L),C_N)$ (the analogue of \texttt{groupCohomology.galoisUnitsMap}). (NSW
 VIII~\S1: $C=\varinjlim C_K$, and injectivity from $C_K=C_L^{\Gal(L/K)}$.)
 \end{definition}
 \begin{proof}
@@ -2446,7 +2459,8 @@ $C_{F_U}$ (Theorem~\ref{thm:idele-class-invariants}).
 \begin{theorem}[The id\`ele class layer bridge]
 \label{thm:layer-coeff-iso}
 \lean{SeparableClosure.layerCohH2IdeleClassIso, SeparableClosure.layerCohH1IdeleClassIso,
-  SeparableClosure.quotientCohH2IdeleClassIso}
+  SeparableClosure.quotientCohH2IdeleClassIso, SeparableClosure.layerCoeffIdeleClassHom,
+  SeparableClosure.quotientIdeleClassHom}
 \uses{thm:idele-class-rep-invariants, def:units-layer-bridge, def:formation-module}
 For open $V\trianglelefteq U$:
 $\Hhat^2(U/V,C^V)\cong H^2(\Gal(F_V/F_U),C_{F_V})$ and $\Hhat^1(U/V,C^V)\cong H^1(\Gal(F_V/F_U),C_{F_V})$;
@@ -2460,13 +2474,11 @@ for $U\trianglelefteq\GK$ open, the colimit-system layer $H^2(\GK/U,C^U)\cong H^
 
 \begin{theorem}[The bridge and inflation, restriction]
 \label{thm:layer-coeff-iso-inf-res}
-\lean{SeparableClosure.layerCohH2IdeleClassIso_inf, SeparableClosure.layerCohH2IdeleClassIso_res,
-  IsGlobalField.IdeleClassGroup.galoisMap}
+\lean{SeparableClosure.layerCohH2IdeleClassIso_inf, SeparableClosure.layerCohH2IdeleClassIso_res}
 \uses{thm:layer-coeff-iso, def:idele-class-transition}
-\texttt{IsGlobalField.IdeleClassGroup.galoisMap} is the change-of-layer map
-$H^n(\Gal(M/K),C_M)\to H^n(\Gal(N/L),C_N)$ (the analogue of \texttt{groupCohomology.galoisUnitsMap});
-the bridge carries \texttt{layerInf} and \texttt{layerRes} to the inflation and restriction instances of
-\texttt{galoisMap}. (Mirrors local-cft's \texttt{layerCohH2UnitsIso\_inf}/\texttt{\_res}.)
+The bridge carries \texttt{layerInf} and \texttt{layerRes} to the inflation and restriction instances of
+the change-of-layer map \texttt{IsGlobalField.IdeleClassGroup.galoisMap}
+(Definition~\ref{def:idele-class-transition}). (Mirrors local-cft's \texttt{layerCohH2UnitsIso\_inf}/\texttt{\_res}.)
 \end{theorem}
 
 \begin{theorem}[Axiom (I)]
@@ -2618,7 +2630,8 @@ Remark~\ref{rem:lean-conventions}, item 10.)
 
 \begin{definition}[Decomposition embeddings of absolute Galois groups]
 \label{def:decomposition-embedding}
-\lean{IsGlobalField.Place.absoluteGaloisEmbedding, IsGlobalField.Place.range_absoluteGaloisEmbedding}
+\lean{IsGlobalField.Place.absoluteGaloisEmbedding, IsGlobalField.Place.range_absoluteGaloisEmbedding,
+  IsGlobalField.Place.absoluteGaloisEmbedding_apply}
 \uses{def:absolute-galois, def:local-extension, thm:decomposition-equiv-local-galois, def:approximation-mathlib}
 For a place $v$ of $K$, a choice of $K$-embedding $\Ksep\to K_v^{\mathrm{sep}}$ over $K\to K_v$ (Mathlib's
 \texttt{IsSepClosed.lift}) defines a continuous injective homomorphism $G_{K_v}\to\GK$ by restriction; its
@@ -2666,7 +2679,7 @@ $\prod_{v\in S}N(L_w^\times)\times\prod_{v\notin S}\OO_v^\times$ for $S$ contain
 \label{def:contains-norm-subgroup}
 \lean{IsGlobalField.IdeleClassGroup.ContainsNormSubgroup, IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.mono,
   IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.top, IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.of_comap_norm}
-\uses{def:idele-norm-map}
+\uses{def:idele-norm-map, thm:finite-ext-global}
 $H\le C_K$ \emph{contains a norm subgroup} if $N_{L/K}C_L\le H$ for some finite separable $L/K$; upward
 closed, true for $C_K$, and descends along norms from finite separable $K'/K$. (Mirrors local-cft's
 \texttt{LocalField.ContainsNormSubgroup}.)
@@ -2805,7 +2818,7 @@ finite set $\mathfrak m_\infty$ of real places (\texttt{structure NumberField.Mo
 
 \begin{definition}[Ray class groups]
 \label{def:ray-class-group}
-\lean{NumberField.RayClassGroup}
+\lean{NumberField.RayClassGroup, NumberField.Modulus.idealsCoprime, NumberField.Modulus.raySubgroup}
 \uses{def:modulus, def:class-group-mathlib}
 $\mathrm{Cl}_\mathfrak m=I^\mathfrak m/P_{\mathfrak m,1}$: fractional ideals prime to $\mathfrak m_f$ modulo
 principal ideals $(a)$ with $a\equiv1\bmod^\times\mathfrak m_f$ and $a$ positive at $\mathfrak m_\infty$.
@@ -2820,7 +2833,8 @@ principal ideals $(a)$ with $a\equiv1\bmod^\times\mathfrak m_f$ and $a$ positive
 
 \begin{theorem}[Ray class groups are finite]
 \label{thm:ray-class-group-finite}
-\lean{NumberField.RayClassGroup.finite, NumberField.RayClassGroup.toClassGroup_surjective}
+\lean{NumberField.RayClassGroup.finite, NumberField.RayClassGroup.toClassGroup_surjective,
+  NumberField.RayClassGroup.toClassGroup}
 \uses{def:ray-class-group, thm:class-group-finite}
 $\mathrm{Cl}_\mathfrak m$ is finite: it surjects onto $\mathrm{Cl}(\OO_K)$ with kernel a quotient of
 $(\OO_K/\mathfrak m_f)^\times\times\{\pm1\}^{\mathfrak m_\infty}$.
@@ -2833,7 +2847,7 @@ principal ideals prime to $\mathfrak m$, classified by their residues mod $\math
 \begin{definition}[Congruence subgroups of $C_K$]
 \label{def:congruence-subgroup}
 \lean{NumberField.Modulus.congruenceSubgroup, NumberField.Modulus.isOpen_congruenceSubgroup}
-\uses{def:modulus, def:s-ideles, def:idele-class-group, thm:nf-places}
+\uses{def:modulus, def:s-ideles, def:idele-class-group, thm:nf-places, def:global-field}
 $C_K^\mathfrak m\le C_K$ is the image of $\prod_{v\mid\mathfrak m_f}U_v^{(n_v)}\times\prod_{v\in\mathfrak m_\infty}
 \R_{>0}\times\prod_{\text{other }v}\OO_v^\times$ (resp.\ $K_v^\times$ at the other infinite places); it is open.
 (NSW (8.3.14) proof: $U_k$.)
@@ -2852,8 +2866,10 @@ almost everywhere, and $V_v\supseteq\R_{>0}$ (resp.\ $\C^\times$) at infinite pl
 
 \begin{theorem}[Id\`ele classes and ray classes]
 \label{thm:idele-class-ray-class}
-\lean{NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup}
-\uses{def:congruence-subgroup, def:ray-class-group, thm:weak-approximation, thm:nf-places}
+\lean{NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup,
+  NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup_uniformizer}
+\uses{def:congruence-subgroup, def:ray-class-group, thm:weak-approximation, thm:nf-places,
+  thm:finite-place-local-field}
 $C_K/C_K^\mathfrak m\cong\mathrm{Cl}_\mathfrak m$, sending the class of a uniformiser at $v\nmid\mathfrak m$ to
 the class of the prime of $v$. (NSW (8.3.14) proof, $\mathfrak m=1$ narrow case.)
 \end{theorem}
@@ -3023,10 +3039,12 @@ Hecke characters and their formal $L$-functions (definitions only). (Mathlib.)
 
 \begin{definition}[Ray class characters and their $L$-series]
 \label{def:ray-class-character}
-\lean{NumberField.RayClassCharacter, NumberField.RayClassCharacter.toHeckeCharacter, NumberField.RayClassCharacter.LSeries}
-\uses{thm:idele-class-ray-class, def:hecke-character}
+\lean{NumberField.RayClassCharacter, NumberField.RayClassCharacter.toHeckeCharacter, NumberField.RayClassCharacter.LSeries,
+  NumberField.RayClassGroup.ofIdeal}
+\uses{thm:idele-class-ray-class, def:hecke-character, thm:nf-adele-ring-equiv}
 Characters $\chi:\mathrm{Cl}_\mathfrak m\to\C^\times$, the corresponding finite-order Hecke characters, and
-$L(s,\chi)=\sum_{\mathfrak a\text{ prime to }\mathfrak m}\chi(\mathfrak a)N\mathfrak a^{-s}$.
+$L(s,\chi)=\sum_{\mathfrak a\text{ prime to }\mathfrak m}\chi(\mathfrak a)N\mathfrak a^{-s}$, the sum over the nonzero
+integral ideals prime to $\mathfrak m_f$; \texttt{RayClassGroup.ofIdeal} is the ray class of such an ideal.
 \end{definition}
 
 \begin{theorem}[Convergence and Euler product]
@@ -3038,12 +3056,18 @@ $L(s,\chi)$ converges absolutely for $\Re s>1$ and equals $\prod_{\mathfrak p\nm
 
 \begin{theorem}[Continuation to $\Re s\ge1$]
 \label{thm:hecke-l-continuation}
-\lean{NumberField.RayClassCharacter.LSeries_differentiableAt_of_ne_one, NumberField.partialZeta_residue}
+\lean{NumberField.RayClassCharacter.LSeries_differentiableAt_of_ne_one, NumberField.partialZeta_residue,
+  NumberField.partialZeta}
 \uses{thm:hecke-l-convergence, def:dedekind-zeta}
 \notready
 \textbf{RESEARCH-LEVEL.} For $\chi\ne1$, $L(s,\chi)$ extends holomorphically to a neighbourhood of $\Re
-s\ge1$; partial zeta functions of ray classes have residue $\mathrm{res}_{s=1}\zeta_K/\#\mathrm{Cl}_\mathfrak m$
-(lattice-point counting in ray classes, as for Mathlib's \texttt{dedekindZeta\_residue}).
+s\ge1$; the partial zeta function $\zeta(s,c)=\sum_{\mathfrak a\in c}N\mathfrak a^{-s}$ of a ray class $c$ (integral
+$\mathfrak a$ prime to $\mathfrak m_f$) has a simple pole at $s=1$ with residue
+$\mathrm{res}_{s=1}\zeta_K\cdot\varphi(\mathfrak m_f)/(N\mathfrak m_f\cdot\#\mathrm{Cl}_\mathfrak m)$, independent of $c$
+(lattice-point counting in ray classes, as for Mathlib's \texttt{dedekindZeta\_residue}). Correction (gcft-01):
+the factor $\varphi(\mathfrak m_f)/N\mathfrak m_f=\prod_{\mathfrak p\mid\mathfrak m_f}(1-N\mathfrak p^{-1})$ was missing
+from the first formulation: $\sum_c\zeta(s,c)=\zeta_K(s)\prod_{\mathfrak p\mid\mathfrak m_f}(1-N\mathfrak p^{-s})$
+(for $K=\Q$, $\mathfrak m=m\infty$ the residue is $1/m$, not $1/\varphi(m)$).
 \end{theorem}
 
 \begin{theorem}[Factorisation of $\zeta_L$]
@@ -3052,7 +3076,10 @@ s\ge1$; partial zeta functions of ray classes have residue $\mathrm{res}_{s=1}\z
 \uses{thm:artin-reciprocity-ideals, thm:hecke-l-convergence, def:dedekind-zeta}
 For $L/K$ abelian with $\mathfrak f(L/K)\mid\mathfrak m$: $\zeta_L(s)=\prod_\chi L(s,\chi)$ up to finitely many
 Euler factors, $\chi$ over the characters of $\mathrm{Cl}_\mathfrak m$ trivial on the kernel of
-\texttt{artinMapIdeal}.
+\texttt{artinMapIdeal}. Precisely, for $\Re s>1$:
+$\zeta_L(s)=\prod_{\mathfrak P\mid\mathfrak m_f}(1-N\mathfrak P^{-s})^{-1}\cdot\prod_\chi L(s,\chi)$, the first product
+over the primes of $\OO_L$ above the primes dividing $\mathfrak m_f$ (the Euler factors that the $L(s,\chi)$,
+summed over ideals prime to $\mathfrak m_f$, omit).
 \end{theorem}
 
 \begin{theorem}[Nonvanishing at $s=1$]
@@ -3061,7 +3088,7 @@ Euler factors, $\chi$ over the characters of $\mathrm{Cl}_\mathfrak m$ trivial o
 \uses{thm:hecke-l-continuation, thm:zeta-factorisation}
 \notready
 \textbf{RESEARCH-LEVEL.} $L(1,\chi)\ne0$ for $\chi\ne1$ (from the simple pole of $\zeta_L$ and the
-factorisation).
+factorisation): $L(s,\chi)$ tends to a nonzero limit as $s\to1^+$ (the series does not converge at $s=1$).
 \end{theorem}
 
 \begin{theorem}[Primes in ray classes]
@@ -3073,9 +3100,10 @@ The primes in a fixed class of $\mathrm{Cl}_\mathfrak m$ have Dirichlet density 
 
 \begin{theorem}[Primes splitting completely]
 \label{thm:density-split-primes}
-\lean{NumberField.hasDirichletDensity_splitsCompletely}
+\lean{NumberField.hasDirichletDensity_splitsCompletely, NumberField.splitsCompletelySet}
 \uses{thm:density-ray-classes, thm:artin-reciprocity-ideals}
-For $L/K$ finite Galois, the primes of $K$ splitting completely in $L$ have density $1/[L:K]$. (NSW (9.1.2)
+For $L/K$ finite Galois, the primes of $K$ splitting completely in $L$ (\texttt{splitsCompletelySet}: every prime
+of $\OO_L$ above them has $e=f=1$) have density $1/[L:K]$. (NSW (9.1.2)
 remark: $\delta_\Omega(S)=\delta_k(S\cap cs(\Omega|k))[\Omega:k]$.)
 \end{theorem}
 

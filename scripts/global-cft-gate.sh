@@ -17,6 +17,8 @@
 #   (4) blueprint-anchored                  — every sorried decl maps to a \lean{} blueprint node
 #   (5) naming lint + own-module warnings   — no project-umbrella namespace (Mathlib-style naming);
 #                                             ANY `warning:` on an own module in the build log FAILS
+#                                             (Lean's `declaration uses 'sorry'` notice excepted:
+#                                             it is the anchored frontier governed by (2)-(4))
 #   (6) debt tracking                       — every strict marker site (respectTransparency,
 #                                             maxHeartbeats, maxRecDepth, set_option, erw,
 #                                             native_decide, seam) has a cause + note in
@@ -133,14 +135,21 @@ step "(5) naming lint (no umbrella namespace)"
 # which are their owners' debt (tracked in their own ledgers), not ours. A warning line is
 # `warning: <path>:<line>:<col>: …`; ours reference the root `GlobalClassFieldTheory.lean` or the
 # `GlobalClassFieldTheory/` tree. The fix is always at source — a suppression is itself banned by (6).
+# The ONE exception is Lean's `declaration uses 'sorry'` notice: it is not a linter finding but the
+# footprint of an anchored scaffold hole, which this gate already governs — counted and ratcheted
+# by (2), cross-checked by (2b), whitelisted as `sorryAx` (and nothing else) by (3), anchored to a
+# `\lean{}` node by (4) — and it cannot be "fixed at source" except by the proof itself. Excluding
+# exactly that message (and only it) keeps the hard fail on every genuine own-module warning.
 WARN_RE='^warning: GlobalClassFieldTheory(\.lean|/)'
-WARNS="$(grep -cE "$WARN_RE" "$BUILD_LOG" 2>/dev/null || true)"
+SORRY_NOTICE_RE=': declaration uses `sorry`$'
+SORRY_NOTICES="$(grep -E "$WARN_RE" "$BUILD_LOG" 2>/dev/null | grep -cE "$SORRY_NOTICE_RE" || true)"
+WARNS="$(grep -E "$WARN_RE" "$BUILD_LOG" 2>/dev/null | grep -cvE "$SORRY_NOTICE_RE" || true)"
 WARNS="${WARNS:-0}"
 if [[ "$WARNS" -gt 0 ]]; then
-  grep -E "$WARN_RE" "$BUILD_LOG" | head -40 >&2
+  grep -E "$WARN_RE" "$BUILD_LOG" | grep -vE "$SORRY_NOTICE_RE" | head -40 >&2
   fail "$WARNS own-module linter warning(s) — fix at source (never set_option linter.* false / @[nolint] / @[allow_numeric_proj])"
 fi
-echo "own-module warnings: 0 (any own-module warning fails the gate)"
+echo "own-module warnings: 0 (any own-module warning fails the gate); ${SORRY_NOTICES:-0} 'declaration uses sorry' notice(s) = the anchored frontier of (2)/(4)"
 
 # --- (6) debt tracking: every strict marker site annotated -----------------------------------------
 step "(6) debt tracking (every strict marker site has a cause + note in dashboard/annotations.json)"

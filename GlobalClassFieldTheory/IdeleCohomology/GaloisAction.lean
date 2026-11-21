@@ -168,7 +168,7 @@ theorem IdeleClassGroup.shortComplex_shortExact [IsGlobalField L] :
   sorry
 
 /-- The transition map `C_K → C_L` induced by `J_K → J_L`. (NSW VIII §1: `C = lim C_K`.) -/
--- blueprint: def:idele-class-transition
+-- blueprint: def:adele-map
 def IdeleClassGroup.map [IsGlobalField K] [IsGlobalField L] [FiniteDimensional K L] :
     IdeleClassGroup K →* IdeleClassGroup L :=
   QuotientGroup.map _ _ (IdeleGroup.map K L) sorry
