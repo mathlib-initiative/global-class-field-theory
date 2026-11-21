@@ -32,6 +32,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group`, `thm:ray-class-group-finite` | proposed |
 | S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed |
+| S15 | Restriction and Galois translates of discrete valuation subrings are discrete valuation rings | `RingTheory/Valuation/Discrete/IsDiscreteValuationRing`, `RingTheory/Valuation/ValuationSubring` | `def:place-action` (sorry-free, gcft-141) | proposed |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -205,3 +206,31 @@ pinned Mathlib `6c9a0a07`.
 - **Retires here.** `def:ff-infinite-places`, `thm:ff-places-partition`.
 - **Status.** proposed
 
+Entry S15 was added 2026-11-21 by `gcft-141-place-action`, which built (sorry-free) the Mathlib-shaped lemmas
+it needed under `ValuationSubring`; probed by name against the pinned Mathlib `6c9a0a07` + CFT_clean + local-cft
+in a `lake env lean` scratch (none exists).
+
+### S15 — restriction and Galois translates of discrete valuation subrings
+- **Target.** `Mathlib/RingTheory/Valuation/Discrete/IsDiscreteValuationRing.lean` (next to
+  `ValuationSubring.isRankOneDiscrete_valuation`) for the first three; the `PointwiseActions` section of
+  `Mathlib/RingTheory/Valuation/ValuationSubring.lean` (plus the former file) for the last two.
+- **Statement.** `GlobalClassFieldTheory/Galois/PlacesOver.lean`, all proved (no sorry), for fields `K`, `L`:
+  `ValuationSubring.ne_top_of_isDiscreteValuationRing (A : ValuationSubring L) [IsDiscreteValuationRing A] : A ≠ ⊤`;
+  `ValuationSubring.isDiscreteValuationRing_comap (A : ValuationSubring L) [IsDiscreteValuationRing A] {f : K →+* L}
+  (hf : A.comap f ≠ ⊤) : IsDiscreteValuationRing (A.comap f)` (the value group of `A.valuation.comap f` is a subgroup
+  of the cyclic value group of `A`, nontrivial by `hf`; then `Valuation.valuationSubring_isDiscreteValuationRing`);
+  `ValuationSubring.comap_algebraMap_ne_top [Algebra K L] [Algebra.IsAlgebraic K L] {A : ValuationSubring L}
+  (hA : A ≠ ⊤) : A.comap (algebraMap K L) ≠ ⊤` (via `Subalgebra.inv_mem_of_algebraic`);
+  `ValuationSubring.pointwise_smul_eq_comap (g : G) (A : ValuationSubring L) :
+  g • A = A.comap (MulSemiringAction.toRingHom G L g⁻¹)` (the analogue of `Ideal.pointwise_smul_eq_comap`);
+  `ValuationSubring.isDiscreteValuationRing_pointwise_smul (g : G) (A : ValuationSubring L)
+  [IsDiscreteValuationRing A] : IsDiscreteValuationRing (g • A : ValuationSubring L)`.
+- **Not already in Mathlib.** Mathlib has `Valuation.valuationSubring_isDiscreteValuationRing` (cyclic nontrivial
+  value group ⇒ DVR), `ValuationSubring.isRankOneDiscrete_valuation` (DVR ⇒ rank-one discrete), `ValuationSubring.comap`
+  and `ValuationSubring.pointwiseMulAction`, but nothing relating `IsDiscreteValuationRing` to `comap` or to the
+  pointwise action, and no transfer of `IsDiscreteValuationRing` along a ring isomorphism (grep: the only
+  `IsDiscreteValuationRing` results under `RingTheory/Valuation/` are the two named above; no `of_ringEquiv`-style
+  transfer lemma for `IsDiscreteValuationRing` anywhere).
+- **Retires here.** nothing open: these lemmas discharge the DVR proof obligations of `IsGlobalField.FinitePlace.comap`
+  and `IsGlobalField.Place.instMulAction` (`def:place-action`); upstreaming them would only move them.
+- **Status.** proposed

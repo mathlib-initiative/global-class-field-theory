@@ -9,6 +9,7 @@ public import GlobalClassFieldTheory.Foundations.LocalFieldAtPlace
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.Ramification
 public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Ramification
 public import Mathlib.RingTheory.RamificationInertia.Inertia
+public import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 public import Mathlib.RingTheory.Valuation.ValuationSubring
 public import Mathlib.Topology.Algebra.Valued.ValuativeRel
 
@@ -37,6 +38,11 @@ For `w` over `v` the completion `L_w` is an algebra over `K_v` (the continuous e
 
 ## Main statements
 
+* `ValuationSubring.isDiscreteValuationRing_comap`, `ValuationSubring.comap_algebraMap_ne_top`,
+  `ValuationSubring.isDiscreteValuationRing_pointwise_smul`: the restriction of a discrete
+  valuation subring along an algebraic extension, and its pointwise translates by ring
+  automorphisms, are discrete valuation rings.
+* `IsGlobalField.Place.comap_smul`, `IsGlobalField.Place.comap_comap`.
 * `IsGlobalField.Place.exists_smul_eq_of_comap_eq`, `IsGlobalField.Place.finite_comap_eq`.
 * `IsDedekindDomain.HeightOneSpectrum.finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg`,
   `IsGlobalField.Place.sum_localDegree_eq`: local degrees.
@@ -45,7 +51,10 @@ For `w` over `v` the completion `L_w` is an algebra over `K_v` (the continuous e
 
 This file formalises the first half of blueprint chapter `chap:galois` (nodes `def:place-action`,
 `thm:place-action-transitive`, `def:decomposition-group`, `def:local-extension`,
-`thm:local-degree`, `def:global-ramification`). The extension `K_v → L_w` is the completion of the
+`thm:local-degree`, `def:global-ramification`). The discrete valuation ring obligations of
+restriction and of the Galois action are discharged by Mathlib-shaped `ValuationSubring` lemmas
+(the value group of `A ∩ K` is a nontrivial subgroup of the value group `ℤ` of `A`, hence cyclic;
+`dashboard/upstream-suggestions.md`, S15). The extension `K_v → L_w` is the completion of the
 uniformly continuous `K → L`: explicit in the Dedekind form (Mathlib's
 `uniformContinuous_algebraMap_liesOver`), and with the uniform continuity as a proof obligation
 for intrinsic finite places. The `FiniteDimensional` and `ValuativeExtension` instances on
@@ -113,6 +122,88 @@ end AKLB
 
 end IsDedekindDomain.HeightOneSpectrum
 
+namespace ValuationSubring
+
+variable {K L : Type*} [Field K] [Field L]
+
+/-- A discrete valuation subring of a field is a proper subring: its valuation is nontrivial. -/
+-- blueprint: def:place-action
+theorem ne_top_of_isDiscreteValuationRing (A : ValuationSubring L) [IsDiscreteValuationRing A] :
+    A ≠ ⊤ := by
+  obtain ⟨x, hx0, hx1⟩ := Valuation.IsNontrivial.exists_lt_one (v := A.valuation)
+  intro h
+  have : x⁻¹ ∈ A := h ▸ trivial
+  rw [← A.valuation_le_one_iff, map_inv₀, inv_le_one₀ (A.valuation.pos_iff.mpr hx0)] at this
+  exact (this.trans_lt hx1).false
+
+/-- The restriction `A ∩ K` of a discrete valuation subring `A` of `L` along a field embedding
+`f : K → L` is a discrete valuation ring unless it is all of `K`: its value group is a nontrivial
+subgroup of the value group `ℤ` of `A`. -/
+-- blueprint: def:place-action
+theorem isDiscreteValuationRing_comap (A : ValuationSubring L) [IsDiscreteValuationRing A]
+    {f : K →+* L} (hf : A.comap f ≠ ⊤) : IsDiscreteValuationRing (A.comap f) := by
+  set u := A.valuation.comap f
+  have hu : u.valuationSubring = A.comap f := by
+    ext x
+    simp [u, Valuation.mem_valuationSubring_iff, ValuationSubring.valuation_le_one_iff]
+  have : IsCyclic u.valueGroup := Subgroup.isCyclic_of_le (H' := A.valuation.valueGroup)
+    (Subgroup.closure_mono fun _ ⟨x, hx⟩ => ⟨f x, hx⟩)
+  have : u.IsNontrivial := by
+    obtain ⟨x, hx⟩ : ∃ x, x ∉ A.comap f := by
+      by_contra! H
+      exact hf (top_unique fun x _ => H x)
+    have hx' : 1 < u x := by
+      rw [← not_le]
+      exact fun h => hx ((A.valuation_le_one_iff _).mp h)
+    exact ⟨x, (zero_lt_one.trans hx').ne', hx'.ne'⟩
+  rw [← hu]
+  infer_instance
+
+/-- For `L / K` algebraic, a proper valuation subring of `L` restricts to a proper valuation subring
+of `K`: a valuation subring of `L` containing `K` contains the inverse of each of its nonzero
+elements, all of which are algebraic over `K`. -/
+-- blueprint: def:place-action
+theorem comap_algebraMap_ne_top [Algebra K L] [Algebra.IsAlgebraic K L] {A : ValuationSubring L}
+    (hA : A ≠ ⊤) : A.comap (algebraMap K L) ≠ ⊤ := by
+  intro h
+  apply hA
+  have hK (k : K) : algebraMap K L k ∈ A := by
+    have : k ∈ A.comap (algebraMap K L) := h ▸ trivial
+    exact this
+  let S : Subalgebra K L := { A.toSubring with algebraMap_mem' := hK }
+  refine top_unique fun x _ => ?_
+  rcases A.mem_or_inv_mem x with hx | hx
+  · exact hx
+  · have : x ∈ S := by
+      simpa using S.inv_mem_of_algebraic (x := ⟨x⁻¹, hx⟩) (Algebra.IsAlgebraic.isAlgebraic _)
+    exact this
+
+section PointwiseActions
+
+variable {G : Type*} [Group G] [MulSemiringAction G L]
+
+/-- The pointwise translate `g • A` of a valuation subring is its pullback along `g⁻¹`. -/
+-- blueprint: def:place-action
+theorem pointwise_smul_eq_comap (g : G) (A : ValuationSubring L) :
+    g • A = A.comap (MulSemiringAction.toRingHom G L g⁻¹) := by
+  ext x
+  exact mem_pointwise_smul_iff_inv_smul_mem
+
+/-- The pointwise translate `g • A` of a discrete valuation subring is a discrete valuation
+ring. -/
+-- blueprint: def:place-action
+theorem isDiscreteValuationRing_pointwise_smul (g : G) (A : ValuationSubring L)
+    [IsDiscreteValuationRing A] : IsDiscreteValuationRing (g • A : ValuationSubring L) := by
+  rw [pointwise_smul_eq_comap]
+  refine isDiscreteValuationRing_comap A fun h => A.ne_top_of_isDiscreteValuationRing ?_
+  refine top_unique fun x _ => ?_
+  have : g • x ∈ A.comap (MulSemiringAction.toRingHom G L g⁻¹) := h ▸ trivial
+  simpa using this
+
+end PointwiseActions
+
+end ValuationSubring
+
 namespace IsGlobalField
 
 variable {K L : Type} [Field K] [Field L] [Algebra K L]
@@ -124,7 +215,8 @@ variable (K) in
 valuation ring because `L / K` is algebraic and `w ≠ L`. (NSW VIII §1: `𝔓 ∣ 𝔭`.) -/
 -- blueprint: def:place-action
 def comap [Algebra.IsAlgebraic K L] (w : FinitePlace L) : FinitePlace K :=
-  ⟨w.val.comap (algebraMap K L), sorry⟩
+  ⟨w.val.comap (algebraMap K L), w.val.isDiscreteValuationRing_comap
+    (ValuationSubring.comap_algebraMap_ne_top w.val.ne_top_of_isDiscreteValuationRing)⟩
 
 /-- `w` *lies over* `v`: `w|_K = v`. -/
 -- blueprint: def:local-extension
@@ -207,16 +299,27 @@ Mathlib's action on infinite places. (NSW VIII §1: `σ𝔓`.) -/
 -- blueprint: def:place-action
 instance instMulAction : MulAction Gal(L/K) (Place L) where
   smul σ v := match v with
-    | .inl w => .inl ⟨σ • w.val, sorry⟩
+    | .inl w => .inl ⟨σ • w.val, w.val.isDiscreteValuationRing_pointwise_smul σ⟩
     | .inr w => .inr (σ • w)
-  one_smul := sorry
-  mul_smul := sorry
+  one_smul
+    | .inl w => congrArg Sum.inl (Subtype.ext (one_smul _ w.val))
+    | .inr w => congrArg Sum.inr (one_smul _ w)
+  mul_smul σ τ
+    | .inl w => congrArg Sum.inl (Subtype.ext (mul_smul σ τ w.val))
+    | .inr w => congrArg Sum.inr (mul_smul σ τ w)
 
 /-- Restriction to `K` is invariant under `Gal(L/K)`: `(σ w)|_K = w|_K`. -/
 -- blueprint: def:place-action
 theorem comap_smul [Algebra.IsAlgebraic K L] (σ : Gal(L/K)) (w : Place L) :
-    (σ • w).comap K = w.comap K :=
-  sorry
+    (σ • w).comap K = w.comap K := by
+  rcases w with w | w
+  · refine congrArg Sum.inl (Subtype.ext ?_)
+    ext x
+    simp [FinitePlace.comap, ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem]
+  · refine congrArg Sum.inr ?_
+    rw [NumberField.InfinitePlace.comap_smul]
+    congr 1
+    exact RingHom.ext fun x => σ.symm.commutes x
 
 /-- For `L / K` finite Galois, `Gal(L/K)` acts transitively on the places of `L` over a given place
 of `K`. (NSW VIII §1: `I_K(𝔭) = ∏_{σ ∈ G/G_𝔭} K_{σ𝔓}ˣ`.) -/
@@ -270,8 +373,12 @@ instance algebraOfLiesOver [Algebra.IsAlgebraic K L] (v : Place K) (w : Place L)
 -- blueprint: def:place-action
 theorem comap_comap {M : Type} [Field M] [Algebra L M] [Algebra K M] [IsScalarTower K L M]
     [Algebra.IsAlgebraic K L] [Algebra.IsAlgebraic L M] [Algebra.IsAlgebraic K M] (w : Place M) :
-    comap K (comap L w) = comap K w :=
-  sorry
+    comap K (comap L w) = comap K w := by
+  rcases w with w | w
+  · exact congrArg Sum.inl (Subtype.ext (congrArg w.val.comap
+      (IsScalarTower.algebraMap_eq K L M).symm))
+  · exact congrArg Sum.inr (by
+      rw [← NumberField.InfinitePlace.comap_comp, ← IsScalarTower.algebraMap_eq])
 
 instance liesOver_comap_comap {M : Type} [Field M] [Algebra L M] [Algebra K M]
     [IsScalarTower K L M] [Algebra.IsAlgebraic K L] [Algebra.IsAlgebraic L M]

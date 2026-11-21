@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-141-place-action
 title: "Ch1 Galois structure: Restriction of places and the Galois action on places"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-01-scaffold
@@ -77,3 +77,41 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 6 in 4 declaration(s). No worker session yet.
+
+  DONE (gcft-141, 2026-11-21). All 6 listed sorries proved, axiom-clean (`#print axioms`: propext,
+  Classical.choice, Quot.sound only); census 369 -> 363 (-6, exactly the target), baseline set to 363;
+  strict debt 0 -> 0 (no new marker of any kind); 0 own-module warnings; GLOBAL-CFT GATE PASS.
+  Data and signatures unchanged (pin taxonomy (i): only the proof obligations were filled):
+  - `IsGlobalField.FinitePlace.comap`: `w ∩ K` is a DVR via the new Mathlib-shaped
+    `ValuationSubring.isDiscreteValuationRing_comap` (for any field embedding `f : K →+* L` with
+    `A.comap f ≠ ⊤`: the value group of `A.valuation.comap f` is a subgroup of the cyclic value group of
+    the DVR `A` (`Subgroup.isCyclic_of_le`), nontrivial because some `x` has `v(f x) > 1`; then Mathlib's
+    `Valuation.valuationSubring_isDiscreteValuationRing`) and `ValuationSubring.comap_algebraMap_ne_top`
+    (`L/K` algebraic: if `K ⊆ A` then `A` is a `K`-subalgebra, so `Subalgebra.inv_mem_of_algebraic` +
+    `mem_or_inv_mem` give `A = L`), with `ValuationSubring.ne_top_of_isDiscreteValuationRing`.
+  - `IsGlobalField.Place.instMulAction`: `σ • w` is a DVR via `ValuationSubring.pointwise_smul_eq_comap`
+    (`g • A = A.comap (g⁻¹ •)`, the analogue of `Ideal.pointwise_smul_eq_comap`) and
+    `ValuationSubring.isDiscreteValuationRing_pointwise_smul`; `one_smul`/`mul_smul` componentwise from
+    Mathlib's `ValuationSubring.pointwiseMulAction` and the `InfinitePlace` action.
+  - `IsGlobalField.Place.comap_smul`: `σ⁻¹` fixes `algebraMap K L`; infinite places via
+    `NumberField.InfinitePlace.comap_smul` + `AlgEquiv.commutes`.
+  - `IsGlobalField.Place.comap_comap`: `ValuationSubring.comap_comap` (rfl) / `InfinitePlace.comap_comp`
+    + `IsScalarTower.algebraMap_eq`.
+  The five `ValuationSubring` helpers sit immediately above `FinitePlace.comap` (own `namespace
+  ValuationSubring` block, universe-polymorphic, field-agnostic), each with `-- blueprint: def:place-action`,
+  added to that node's \lean{} list, and recorded as Mathlib suggestion S15 in
+  dashboard/upstream-suggestions.md (name-probed against Mathlib 6c9a0a07 + CFT_clean + local-cft: none
+  exists). New import: Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing (for
+  `ValuationSubring.isRankOneDiscrete_valuation`).
+
+  Blueprint: `def:place-action` (all 10 decls sorry-free, axiom-clean) and `def:place` (certification:
+  `IsGlobalField.Place`, `.completion`, `.integers`, `.IsFinite`, `IsGlobalField.infinitePlaces` all
+  axiom-clean) now carry \leanok (definition nodes, no proof environment). Also now axiom-clean, but owned
+  for certification by other tasks (left untouched): `IsGlobalField.Place.decompositionGroup`
+  (`def:decomposition-group`, gcft-152) and `FinitePlace.ramificationIdx`/`inertiaDeg`/`IsUnramifiedIn`
+  (`def:global-ramification`, gcft-145).
+  For the reviewer (tooling, not in the gate): `scripts/blueprint_dag_check.py --lean` reads every \leanok
+  name as an UPSTREAM name (its probe imports only Mathlib/CFT_clean/local-cft), so the 15 names of the two
+  project-certified nodes now print "\leanok NAME DOES NOT RESOLVE" — the per-task certification protocol
+  (gcft-02) and the gcft-00-era check disagree; the check wants a second probe with `import
+  GlobalClassFieldTheory` for project-certified \leanok nodes. The static check (without --lean) is OK.
