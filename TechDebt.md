@@ -19,13 +19,15 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-21 by the reviewer at the review of `gcft-01-scaffold` (worker commit `72caa2a`; the
-sorried scaffold of the whole spine: 52 modules + the root aggregator). Regenerated at review: `dashboard/SUMMARY.md`
-byte-identical to the committed file after `python3 dashboard/generate.py`. This is the one permitted RAISE of the
-frontier (369 anchored sorries in 295 declarations, baseline 0 → 369); strict debt stays 0; the only movement in a
-marker class is 2 soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated
-removable — Mathlib's `RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them). Dependency rows unchanged (pins
-not moved). See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
+*Last synced: 2026-11-21 by the reviewer at the review of `gcft-02-nodetasks` (worker commit `555d84a`; task files
+only — 184 node tasks, no Lean/blueprint/dashboard/baseline change). Regenerated at review: `dashboard/SUMMARY.md`
+byte-identical to the committed file after `python3 dashboard/generate.py`; every figure below is unchanged from the
+`gcft-01-scaffold` sync (worker commit `72caa2a`), which was the one permitted RAISE of the frontier (369 anchored
+sorries in 295 declarations, baseline 0 → 369); strict debt stays 0; the only movement in a marker class remains the 2
+soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable — Mathlib's
+`RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; its retirement is now routed to task `gcft-116`).
+Dependency rows unchanged (pins not moved). See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the
+dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -46,7 +48,11 @@ not moved). See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins 
 | `localClassFieldTheory` | `3a963635f` | 0 | 0 | 0 | `.lake/packages/localClassFieldTheory/TechDebt.md`; its `dashboard/SUMMARY.md`: 6 soft `convert` sites in 3 modules — `Foundations.Layers` 1 (`isDiscrete_unitsRep`, annotated removable), `InvariantMap.Order` 4 (`NormalBasisLatticeBound.*`, annotated `removable:false`, cause `idiomatic`), `Unramified.Basic` 1 (`frobenius_restrict`, annotated `removable:false`, cause `idiomatic`); all 6 carry entries in its `annotations.json` |
 | `mathlib` | `6c9a0a07` | — | — | — | (pin only) |
 
-Open dependency-change proposals under `upstream/`: 0.
+Open dependency-change proposals under `upstream/`: 0. Reserved by the task set (gcft-02; a proposal is the
+deliverable of each of these tasks, none filed yet): `upstream/local-cft/0001-adic-completion-local-field` (gcft-113),
+`0002-kummer-unramified-criterion` (gcft-226), `0003-local-pow-index` (gcft-227), `0004-cyclotomic-local-symbol`
+(gcft-271); `upstream/cft/0001-tate-cohomology-pi` (gcft-173), `0002-tate-cohomology-colimit` (gcft-175),
+`0003-herbrand-coind` (gcft-201), `0004-herbrand-lattice` (gcft-205).
 
 ---
 
@@ -116,7 +122,12 @@ Comments are stripped before counting (a `sorry` in a `--` line or `/- … -/` b
    (reviewer approve + dependency gate green + zero statement changes) and bumps the pins; anything else is held
    for Edison.
 6. **Pins are operator-owned.** `lake-manifest.json` and `scripts/.dependency-pins` move together, by the operator,
-   between merge batches, with a full rebuild of the shared dependency closure.
+   between merge batches, with a full rebuild of the shared dependency closure. *(Reviewer refinement, gcft-02 review.)*
+   A bump that brings a merged `upstream/` proposal home must land **with its adoption**: delete (or reduce to a thin
+   `rfl` corollary) the local declaration the proposal duplicates, re-point the node's `\lean{}` to the upstream name
+   with `\leanok`, and sweep `\leanok` onto the downstream nodes whose only remaining `sorryAx` came through it (each
+   downstream task records that trace in its `notes:` — see Part II, *"Pending upstream" completion*). The operator
+   files that adoption as a task at bump time; same-named declarations in both repositories break the build.
 
 ---
 
@@ -252,6 +263,35 @@ declaration on `w.comap K` and derive the `v`-indexed form.
 `RestrictedProduct.mulSingle_mul`, `coe_mulSingle_apply` (`Topology/Algebra/RestrictedProduct/Basic.lean`), which
 close both goals without restating them. Recorded removable in `annotations.json`; the first task touching the module
 retires them.
+
+**Reviewing a task graph against the scaffold — two closures, both mechanical (gcft-02 review).** A task set is honest
+when (a) every sorried declaration is listed by exactly one task with its count, and (b) a task never becomes ready
+before the owners of everything its statements and proof sketch need. Both are checkable without trusting the
+worker's scratch tooling. *Trap first:* the census's `nearest_decl` (shared with the dashboard) returns the name *as
+written at the site* — relative to the enclosing `namespace` — so it reports 286 "declarations" for the 295 sorried
+sites (`inv`, `inv_inf`, `inv_res` collide across namespaces) and a naive match against fully-qualified task listings
+flags 295 false phantoms; resolve full names by tracking `namespace … end` over the comment-stripped lines (295 sites,
+369 sorries, 295 distinct names, 0 anonymous) before comparing. Then: (1) coverage = census full names vs the
+`- \`Name\` (n)` lines under each task's `## Sorries` heading (exactly one owner each, counts equal, no phantom);
+(2) the `\uses` closure from `scripts/blueprint_dag_check.py`'s parser — for a node split over several tasks, demand
+the *last* owner (the one whose `depends_on` closure contains the others) reach an owner of every used to-prove node,
+tracing through sorry-free nodes; (3) the kernel reach — a 14 s `lake env lean --run` script in the style of
+`scripts/axiom_sweep.lean` that BFS-walks `type ++ value` constants restricted to project declarations and reports,
+per declaration, the sorried project declarations it reaches; every one of them must be owned inside the listing
+task's `depends_on` closure (the `\uses` graph alone misses instance arguments: `C_K` itself reaches
+`Place.eventually_algebraMap_mem_integers`, and every `LocalField.*` statement at a place reaches the gateway
+instance). The scratch scripts of this review live under `/tmp/review_gcft02/` (not committed; 15 minutes to rewrite).
+
+**"Pending upstream" completion — the accepted convention for tasks downstream of a dependency-change task (gcft-02
+review).** Rule 8 (d) keeps a dependency-change node's local declaration sorried until the operator's pin bump, so no
+downstream declaration can be `sorryAx`-free before that bump. The task set therefore completes such a task when all
+its *own* listed sorries are gone and `#print axioms` shows nothing beyond `propext`, `Classical.choice`, `Quot.sound`
+and a `sorryAx` that a reachability trace attributes *exclusively* to the kept upstream declarations named in the
+task's "Pending upstream" paragraph — the trace goes in `notes:`, the node gets **no** `\leanok` until the bump's
+adoption sweep (Part I §3 step 6). This is honest because the inherited sorries stay counted at their own sites (the
+census is textual) and the blueprint never claims more than the kernel proves; it is *not* a licence to reach
+`sorryAx` through anything else — any other `sorryAx` means a dependency is not done and the task stays open.
+Reviewers of proof tasks should re-run the trace, not read it.
 
 ---
 
@@ -547,6 +587,99 @@ namespace although it never mentions `ℚ_[p]`; when it becomes the local-cft pr
 abstract `[IsNonarchimedeanLocalField K]` with residue characteristic `p` and absolute ramification index 1. (vi) Retire
 the two soft `change`s (Part II). (vii) S1–S14 now have Lean statements; S1–S4 and S7 graduate to M1–M3 below, the
 rest stay S-entries until their proofs fix the exact Mathlib shape.
+
+### 2026-11-21 — task gcft-02-nodetasks (review of `555d84a`; verdict approve)
+
+**Scope.** Task files only: 184 new `tasks/gcft-1xx–3xx-*.yaml` (ids 101–361 in blueprint-chapter blocks) plus
+`tasks/gcft-02-nodetasks.yaml` set `complete` with the required record in `notes:` (`+17257/−1` over 185 files). No Lean,
+blueprint, script, dashboard, baseline, pin, `annotations.json`, `upstream/` or ledger change (checked on the whole
+range `main...HEAD`, 2 commits). Composition: 174 proof tasks, 8 dependency-change tasks (deliverable = a verified
+`upstream/` proposal, local declaration kept sorried + anchored, rule 8 (d)), 1 assessment (`gcft-267`, brief §3 item 6,
+before any proof on the reciprocity law), 1 certification milestone (`gcft-300`: deliverable (a) — the four sorry-free
+assemblies `formationModule`/`isClassFormation`/`artinMap`/`tateNakayamaDuality`). Hard nodes 1–7 of the brief are
+pre-split along its sub-steps (11 nodes over 2–3 tasks each; e.g. `def:local-extension` 143/144,
+`thm:kummer-correspondence` 223/224/225, `thm:chevalley-intersection` 235/236/237, `thm:artin-map-local` 317/318), hard
+node 8 (Ch11) is 11 `default`-priority tasks each opening with "RESEARCH-LEVEL (analytic): …" and the brief's warning.
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by me on the committed tree → `GLOBAL-CFT GATE PASS` (cached build,
+green, 0 `error:`; census 369 ≤ baseline 369; dashboard fresh and agreeing; aggregator complete; axiom sweep PASS;
+anchoring OK; naming lint OK; **own-module warnings 0**, 295 "declaration uses sorry" notices; 0 strict sites; pins
+`cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`). `uv run tend-task verify tasks` (from
+`/home/edison/workspace/tend`) → "task set is valid" (187 YAMLs, ids unique and equal to file stems, every `depends_on`
+resolves, acyclic, no `complete` task depends on an `open` one).
+
+**Reviewer's own mechanical checks (scripts under `/tmp/review_gcft02/`, method in Part II).** (a) Coverage: after
+resolving the census's site-relative names to full names (295 sites / 369 sorries / 295 distinct names), every sorried
+declaration is listed by exactly one task with the right count — 0 missing, 0 phantom, 0 double-listed, 0 count
+mismatches; per-task `## Sorries` headers and `notes:` counts agree with their lists. (b) Nodes: 220 blueprint nodes, 35
+`\leanok`, 184 to-prove; 169 to-prove nodes carry sorries and each has ≥ 1 owner task; the 15 sorry-free to-prove nodes
+are exactly the worker's list (4 certified by `gcft-300`, 11 folded into the earliest covering user), and every listed
+declaration belongs to the `\lean{}` list of its task's header node. (c) `\uses` closure (statement + proof, traced
+through sorry-free nodes, split-aware "last owner"): 0 violations among proof tasks; the only two residuals are the
+upstream tasks `gcft-226` (drops `def:kummer-pairing` because the local-cft restatement cannot use this repo's
+`Field.kummerExtension`) and `gcft-271` (restates for an abstract local field) — both documented in the task bodies,
+both correct since neither task touches its local declaration. (d) Kernel reach (14 s script): for all 295 sorried
+declarations, every sorried declaration their statements reach is owned inside the listing task's `depends_on`
+closure, except `Padic.normResidueMulEquiv_cyclotomic` (gcft-271, upstream) which reaches the gateway instance
+(gcft-113) and `FinitePlace.instHasFiniteQuotients` (gcft-115) — expected for an upstream task; all sorry-free
+`\lean{}` declarations of to-prove nodes (incl. `IsGlobalField.IdeleClassGroup` → `gcft-114`, `formationModule`,
+`artinMap`, `hilbertClassField`) have a certifying task whose closure covers their kernel needs; the worker's 7 kernel
+edges and 10 manual edges are real (e.g. `thm:almost-all-unramified`'s proof cites `thm:isUnramified-compare` while its
+`\uses` omits it). (e) The "Pending upstream" paragraph of every task equals the set of dependency-change tasks in its
+closure (184/184). (f) Protocol block verbatim (modulo line wrapping) in all 184 tasks against the spec. (g) Priorities:
+94 high / 90 default; every owner of a brief-§3 critical-path node outside Ch11 is `high`, the gateway, the 8
+dependency-change tasks and the hard-node-6 chain (267/271/272/273) are `high`; all 11 Ch11 tasks are `default` with
+the prefix and warning. (h) Isolation: no Ch0–10 task has a Ch11 task in its closure. (i) Notes record recomputed:
+per-chapter 32/12/21/7/11/23/5/21/10/17/14/11 = 184, 17 roots (same ids), longest chain 46 (→ `gcft-359`/`360`), 42
+without the 20 Ch11 sequencing edges (351/361 → the 10 Ch0–10 sinks), deliverable depths 35/36/31/24/37/38/38 — all
+match. (j) NSW citations in task bodies (41) all agree with the blueprint; `Lubin–Tate` appears only as NSW's own
+deferral; no other formalisation or author is referenced. (k) gcft-01 follow-ups (i)–(vi) are each routed to a named
+task (26 helper names → 122/116/142/148/197/230/231/268/292/316/317/340/341; (ii) → 169; (iii) → 234/238 as an
+*optional strengthening* with the blueprint updated in the same commit; (v) → 271; (vi) → 116 with the exact
+`annotations.json` key); the Part II idioms (pin taxonomy: 32 sorry-valued data declarations flagged; `LiesOver`
+transports; the inherited Shapiro debt hand-off in `gcft-170`) are quoted where they bite.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** (n/a for Lean — no declaration or node changed;
+no task instructs a signature change; the only statement edits licensed are the gcft-01 (iii) *strengthening* and the
+upstream restatements of 226/271, each with blueprint update required). 2 right stacks: **PASS** — every Route points
+at CFT_clean's profinite stack / `TateCohomology.tateSh` / `groupCohomology.coindIso`, local-cft's `LocalField.*` at
+completions, Mathlib's `IdeleClassGroup`; `gcft-149` keeps `thm:isUnramified-compare` local with the right reason
+(verified in local-cft `Foundations/Basic.lean`: `ramificationIdx`/`inertiaDeg`/`IsUnramified` are definitional
+wrappers of `Ideal.ramificationIdx`/`inertiaDeg`/`Algebra.Unramified` on `𝒪[K] → 𝒪[L]`); `gcft-317/318` keep the
+finite-level route the blueprint records. 3 reference discipline: **PASS**. 4 genuinely proved: n/a (no proofs).
+5 quality: **PASS** for a task set — house style (schema/id/title/status/priority/depends_on/summary/description/notes),
+single-purpose, every cross-reference resolves, proposal numbers unique per dependency. Debt ledger updated and
+committed: this entry.
+
+**Mirror.** Re-synced from a regeneration at review (byte-identical to the committed `SUMMARY.md`): sorry frontier 369
+(52 files), strict 0, soft 2 (1 file, 1 key); dependency rows unchanged (`cft` 792 strict / 431 respectTransparency;
+`localClassFieldTheory` 0/0/0, 6 soft); 0 open proposals, 8 reserved (listed under the mirror). **Debt added:** none.
+**Debt removed:** none (no Lean touched). **Net delta:** strict 0 → 0, soft 2 → 2, inherited 0 → 0. **Frontier:**
+369 → 369 sorries / 295 → 295 declarations (baseline 369) — unchanged by design (task-only contribution). Routing of
+the existing debt: the one soft key retires in `gcft-116`; the inherited-exposure list of the gcft-01 entry is handed to
+`gcft-170` (Shapiro/`HomologyIndIsoCoinf`), the Ch2–4 `tateCohomology` users and `gcft-292`/`gcft-300`
+(`ContCohomology.*`), each told to record it as inherited in `notes:` the day a proof compiles against it.
+
+**Inherited.** Nothing leaned on (no proof). Prospective exposure as in the gcft-01 entry, unchanged; the dependency
+ledgers are unchanged (pins not moved; CFT_clean's latest entry is still §G43, local-cft's `dashboard/SUMMARY.md` still
+6 soft sites).
+
+**Design choices accepted at review (operator levers, not defects).** (1) *Ch11 strictly last*: the two Ch11 roots
+(351, 361) carry 10 sequencing edges each to the Ch0–10 sinks, so no analytic task is ready before *every* Ch0–10 task
+(including the optional FF nodes 343/344 and the leaf 102) is complete; the edges are labelled as operator sequencing
+in both task bodies and dropping them restores pure `\uses` mirroring (chain 46 → 42). (2) *Dependency-change tasks
+complete when the proposal is filed and verified*, and downstream tasks complete under the "Pending upstream" rule
+(Part II) — `\leanok` waits for the bump's adoption task (Part I §3 step 6). (3) Not routed upstream, with reasons I
+verified: `thm:isUnramified-compare` (rfl-level wrappers), `thm:artin-map-local` (finite-level route), the brief's
+§4 row 5 (migrating local-cft's field-free lemmas to CFT_clean — pure hygiene, this repo imports local-cft wholesale;
+an optional task can be filed later) and its last row (`FormationModule.ofLayerIsos`, a refactor).
+
+**Non-blocking notes for the task owners.** (a) `gcft-273`'s Route says landing the function-field half as a helper
+keeps the census falling — a *proved* helper does not move the census; read it as "bank the FF half, keep the NF half
+as the single anchored sorry". (b) `gcft-271`'s local statement reaches the gateway instance; a worker who wants to
+compile the *adoption* locally needs 113/115 merged, the proposal itself does not. (c) When the first proposal lands,
+the operator's bump should come with the adoption task described in Part I §3 step 6 — no task file can be written
+for it in advance.
 
 ---
 
