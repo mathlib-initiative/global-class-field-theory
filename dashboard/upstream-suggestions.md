@@ -32,6 +32,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group`, `thm:ray-class-group-finite` | proposed |
 | S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed |
+| S15 | Equivalent surjective `ℤᵐ⁰`-valued valuations are equal; `adicCompletion` at `v` ≃ at the localisation `R_v` | `RingTheory/Valuation/Discrete/Basic`, `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:height-one-to-finite-place` (proved here) | proposed |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -205,3 +206,24 @@ pinned Mathlib `6c9a0a07`.
 - **Retires here.** `def:ff-infinite-places`, `thm:ff-places-partition`.
 - **Status.** proposed
 
+### S15 — equivalent normalised valuations are equal; the completion at `v` is the completion at `R_v`
+- **Target.** `Mathlib/RingTheory/Valuation/Discrete/Basic.lean` (next to `IsRankOneDiscrete.of_isEquiv`) for the
+  valuation lemma; `Mathlib/RingTheory/Valuation/Discrete/IsDiscreteValuationRing.lean` /
+  `Mathlib/RingTheory/DedekindDomain/AdicValuation/Completion.lean` for the comparison.
+- **Statement.** `theorem Valuation.IsEquiv.eq_of_surjective {F : Type*} [Field F] {v w : Valuation F ℤᵐ⁰}
+  (h : v.IsEquiv w) (hv : Function.Surjective v) (hw : Function.Surjective w) : v = w`; and, for `v` a height-one
+  prime of a Dedekind domain `R` with fraction field `K` and `A := v.valuationSubringAtPrime K` (a DVR):
+  `(IsDiscreteValuationRing.maximalIdeal A).valuation K = v.valuation K`, plus the continuous `K`-algebra isomorphism
+  `v.adicCompletion K ≃A[K] (IsDiscreteValuationRing.maximalIdeal A).adicCompletion K` (completion of the identity of
+  `K` along `Valuation.IsEquiv.uniformEquiv`), unique, valuation-preserving, carrying integers onto integers.
+- **Not already in Mathlib.** `#check Valuation.IsEquiv.eq_of_surjective` fails against `import Mathlib` at `6c9a0a07`;
+  Mathlib has only `IsDiscreteValuationRing.maximalIdeal_valuation_isEquiv` (equivalence, not equality),
+  `Valuation.IsEquiv.uniformEquiv` (on `WithVal`) and `Valuation.IsEquiv.valuedCompletion_le_one_iff`; no
+  `adicCompletion` comparison along localisation (grep `adicCompletion` in `Valuation/Discrete/`: none).
+- **Retires here.** Proved in `GlobalClassFieldTheory/Foundations/Place.lean` (task `gcft-106`):
+  `Valuation.IsEquiv.eq_of_surjective`, `HeightOneSpectrum.valuation_toHeightOneSpectrum_toFinitePlace`,
+  `HeightOneSpectrum.adicCompletionRingEquiv` and its pins (`eq_adicCompletionRingEquiv`,
+  `valued_adicCompletionRingEquiv_apply`, `adicCompletionRingEquiv_mem_integers_iff`, …) — node
+  `thm:height-one-to-finite-place`. Upstreamed, the general lemma and the comparison would move to Mathlib and the
+  `toFinitePlace`-indexed declarations here would become thin wrappers.
+- **Status.** proposed

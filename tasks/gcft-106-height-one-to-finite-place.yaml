@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-106-height-one-to-finite-place
 title: "Ch0 Foundations: Height-one primes give finite places; completion comparison"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-01-scaffold
@@ -76,4 +76,51 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 2 in 2 declaration(s).
+
+  Worker session 2026-11-21 (branch from main @7ecaccb) — COMPLETE. Both listed sorries are gone,
+  axiom-clean (`#print axioms`: propext, Classical.choice, Quot.sound only). Census 369 -> 367
+  (delta -2, baseline lowered); strict debt 0 -> 0 (no marker, no annotation needed; no
+  change/convert); no dependency proposal (none needed: everything is Mathlib + this file).
+
+  What landed (`GlobalClassFieldTheory/Foundations/Place.lean`, all in
+  `IsDedekindDomain.HeightOneSpectrum` unless noted, each `-- blueprint: thm:height-one-to-finite-place`
+  and listed in the node's `\lean{}`):
+  - `toFinitePlace_injective` — proved: `R_v = (v.valuation K).valuationSubring`
+    (`valuationSubringAtPrime_eq_valuationSubring`) and Mathlib's
+    `valuationSubring_valuation_injective`.
+  - `_root_.Valuation.IsEquiv.eq_of_surjective` (new general helper, Mathlib-shaped; recorded as S15 in
+    `dashboard/upstream-suggestions.md`): two equivalent surjective `ℤᵐ⁰`-valued valuations of a field
+    are equal.
+  - `valuation_toHeightOneSpectrum_toFinitePlace` (@[simp]) — the blueprint sketch's key fact: the
+    adic valuation of `K` at the maximal ideal of `R_v = toFinitePlace K v` EQUALS `v.valuation K`
+    (equivalent via Mathlib's `IsDiscreteValuationRing.maximalIdeal_valuation_isEquiv` +
+    `isEquiv_iff_valuationSubring`, then equal by the helper + `valuation_surjective`).
+    `(toFinitePlace K v).toHeightOneSpectrum` is defeq to `IsDiscreteValuationRing.maximalIdeal _`.
+  - `adicCompletionRingEquiv` — sorry-valued data replaced by the explicit construction (pin taxonomy
+    (iii), unique by type; no `Classical.choice` witness): `adicCompletion.equiv` ∘
+    `UniformSpace.Completion.mapRingEquiv (WithVal.congr _ _ (RingEquiv.refl K))` ∘
+    `adicCompletion.equiv.symm`, continuity both ways from `Valuation.IsEquiv.uniformContinuous_congr`,
+    `commutes'` from `Completion.map_coe`. I.e. the completion of the identity of `K`.
+  - Pins proved against it: `eq_adicCompletionRingEquiv` (ANY `v.adicCompletion K ≃A[K]
+    (toFinitePlace K v).completion` equals it — density of `K` + Hausdorff target; this is the
+    "unique by type" content made a theorem); `valued_adicCompletionRingEquiv_apply` /
+    `_symm_apply` (@[simp]; valuations preserved: equal on dense `K`, locally constant off `0`);
+    `adicCompletionRingEquiv_mem_integers_iff`,
+    `adicCompletionRingEquiv_symm_mem_adicCompletionIntegers_iff` (@[simp]; carries `𝒪_v` onto the
+    integers both ways — what `thm:nf-adele-ring-equiv` (`AdeleRing.isGlobalFieldRingEquiv` and its
+    `_apply` pins, Foundations/AdeleRing.lean) needs to build the restricted-product map).
+  - New import: `Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing` (for
+    `maximalIdeal_valuation_isEquiv`); full `lake build` green after it.
+  - `#lint in GlobalClassFieldTheory` (scratch importing Foundations.Place; 15 linters incl. simpNF):
+    all checks passed.
+
+  Blueprint: `thm:height-one-to-finite-place` — statement/proof text updated to what is proved
+  (equality of valuations, uniqueness, valuation preservation), the seven new names added to its
+  `\lean{}`, `\leanok` on statement and proof. Certification of `def:finite-place-intrinsic`:
+  `#print axioms` on `IsGlobalField.FinitePlace`, `.toHeightOneSpectrum`, `.completion`, `.integers`,
+  `IsDedekindDomain.HeightOneSpectrum.toFinitePlace` = [propext, Classical.choice, Quot.sound] ->
+  `\leanok` added (definition node, no proof environment). `scripts/blueprint_dag_check.py` (static):
+  OK (37 \leanok nodes). Note for reviewers: its `--lean` mode probes `\leanok` names against
+  Mathlib/CFT/local-cft only, so project nodes certified `\leanok` by proof tasks will show there as
+  "missing" by construction (review tool, not a gate check).

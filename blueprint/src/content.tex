@@ -366,6 +366,7 @@ subring of $K$, and the density of $K$ in $K_v$. (Mathlib.)
 \lean{IsGlobalField.FinitePlace, IsGlobalField.FinitePlace.toHeightOneSpectrum,
   IsGlobalField.FinitePlace.completion, IsGlobalField.FinitePlace.integers,
   IsDedekindDomain.HeightOneSpectrum.toFinitePlace}
+\leanok
 \uses{def:finite-place}
 For a field $K$, \texttt{IsGlobalField.FinitePlace K := \{A : ValuationSubring K //
 IsDiscreteValuationRing A\}}. For $v$ a finite place, the maximal ideal of the discrete valuation
@@ -381,17 +382,34 @@ equivalence classes of absolute values (Remark~\ref{rem:lean-conventions}, item 
 \begin{theorem}[Height-one primes give finite places]
 \label{thm:height-one-to-finite-place}
 \lean{IsDedekindDomain.HeightOneSpectrum.toFinitePlace_injective,
-  IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv}
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv,
+  Valuation.IsEquiv.eq_of_surjective,
+  IsDedekindDomain.HeightOneSpectrum.valuation_toHeightOneSpectrum_toFinitePlace,
+  IsDedekindDomain.HeightOneSpectrum.eq_adicCompletionRingEquiv,
+  IsDedekindDomain.HeightOneSpectrum.valued_adicCompletionRingEquiv_apply,
+  IsDedekindDomain.HeightOneSpectrum.valued_adicCompletionRingEquiv_symm_apply,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv_mem_integers_iff,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv_symm_mem_adicCompletionIntegers_iff}
+\leanok
 \uses{def:finite-place-intrinsic}
 For a Dedekind domain $R$ with fraction field $K$, \texttt{toFinitePlace} is injective, and for every
-$v$ there is a ring isomorphism, a homeomorphism compatible with $K$,
-$v.\mathtt{adicCompletion}\,K\cong(\mathtt{toFinitePlace}\,v).\mathtt{completion}$ carrying
+$v$ the $v$-adic valuation of $K$ equals the adic valuation of $K$ at the maximal ideal of $R_v$;
+hence there is a ring isomorphism, a homeomorphism compatible with $K$,
+$v.\mathtt{adicCompletion}\,K\cong(\mathtt{toFinitePlace}\,v).\mathtt{completion}$, the only
+continuous $K$-algebra isomorphism between the two, preserving the valuations and so carrying
 $\OO_v$ onto the integers. (Not in NSW; bookkeeping.)
 \end{theorem}
 \begin{proof}
-$R_v$ determines $v=\mathfrak m_{R_v}\cap R$. The two valuations of $K$ (with respect to $R$ at $v$
-and to $R_v$ at its maximal ideal) coincide as $\Z_{\le0}\cup\{0\}$-valued functions, so the identity
-of $K$ is uniformly continuous in both directions and extends to the completions.
+\leanok
+$R_v$ is the valuation subring of the $v$-adic valuation, which determines $v$
+(\texttt{valuationSubring\_valuation\_injective}). The two valuations of $K$ (with respect to $R$ at
+$v$ and to $R_v$ at its maximal ideal) have the same valuation subring $R_v$, so they are
+equivalent; both are surjective onto $\Z\cup\{0\}$ (multiplicatively written), and two equivalent
+surjective such valuations are equal (a uniformiser of one is a uniformiser of the other, and
+$x\pi^{n}$ has valuation $1$ for both when $v(x)=\exp(n)$). So the identity of $K$ is uniformly
+continuous in both directions and extends to a ring isomorphism of the completions, which is
+$K$-linear and continuous both ways. It is unique and preserves the valuations because $K$ is dense,
+the completions are Hausdorff and the valuations are locally constant away from $0$.
 \end{proof}
 
 \begin{definition}[Infinite places]
