@@ -19,8 +19,9 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-21 by the operator at bootstrap (the empty shell). All counts zero; see the
-`Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
+*Last synced: 2026-11-21 by the reviewer at the review of `gcft-00-blueprint` (worker commit `631d2a1`;
+blueprint only, no Lean). All counts zero, unchanged from bootstrap; see the `Dependencies` block of
+`dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -37,8 +38,11 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 | dependency | pinned rev | strict | respectTransparency | sorries | ledger |
 |---|---|---:|---:|---:|---|
-| `cft` (CFT_clean) | `e73f1a875` | 792 | 431 (4 upstream-mirrored) | 0 | `.lake/packages/cft/TechDebt.md` (§G43 is the latest bump entry) |
-| `localClassFieldTheory` | `3a963635f` | 0 | 0 | 0 | `.lake/packages/localClassFieldTheory/TechDebt.md` |
+| `cft` (CFT_clean) | `e73f1a875` | 792 | 431 (4 upstream-mirrored; 427 removable) | n/a in its SUMMARY (0 by its axiom sweep) | `.lake/packages/cft/TechDebt.md` (§G43 is the latest bump entry); `dashboard/SUMMARY.md` there: 170 `erw`, 33 `maxHeartbeats`, 1688 soft `change` |
+| `localClassFieldTheory` | `3a963635f` | 0 | 0 | 0 | `.lake/packages/localClassFieldTheory/TechDebt.md` (6 soft `change`/`convert`, all annotated removable) |
+| `mathlib` | `6c9a0a07` | — | — | — | (pin only) |
+
+Open dependency-change proposals under `upstream/`: 0.
 
 ---
 
@@ -114,10 +118,60 @@ Comments are stripped before counting (a `sorry` in a `--` line or `/- … -/` b
 
 # Part II — Field notes
 
-*Techniques, traps and lessons, each under a bold title (cite by title). Empty at bootstrap. Start from
-CFT_clean's Part II (§§ on respectTransparency sealing, `erw → rw`, numericProjections) and local-cft's Part II
-(the shared-build trap, `rem:lean-conventions` idioms, the Herbrand/`IsCyclic.commGroup` convention) — they
-apply here verbatim.*
+*Techniques, traps and lessons, each under a bold title (cite by title). Start from CFT_clean's Part II (§§ on
+respectTransparency sealing, `erw → rw`, numericProjections) and local-cft's Part II (the shared-build trap,
+`rem:lean-conventions` idioms, the Herbrand/`IsCyclic.commGroup` convention) — they apply here verbatim.*
+
+**`env.contains` is an existence check, not a statement check (gcft-00 review).** `scripts/blueprint_dag_check.py
+--lean` proves that every `\leanok` name resolves and that no NEW name exists upstream — nothing more. A
+`\leanok` node is only honest if the *shape* of the upstream declaration is the shape the node (and every NEW node
+built on it) assumes. At the gcft-00 review the architecture-critical shapes were `#check`ed by hand in a
+`lake env lean` scratch: `LocalField.inv K L : H²(Rep.ofAlgebraAutOnUnits K L) ≃+ cyclicTarget (finrank K L)`
+(needs only `[IsNonarchimedeanLocalField K]` and `L` finite Galois); `LocalField.inv_res` multiplies by
+`finrank K K'` and needs `[IsNonarchimedeanLocalField K'] [ValuativeExtension K K']` on the intermediate field;
+`LocalField.normResidueMulEquiv_unramified x = of (frobenius ^ addVal x)` (the `+v(x)` sign the blueprint's item 10
+relies on); `LocalField.layerInv U V hVU : layerCohH2 (unitsRep K) U V hVU ≃+ cyclicTarget (layerIndex U V)`;
+`groupCohomology.natCard_H2_dvd_of_cyclic_layers` takes exactly `(Rep.res H.subtype A).quotientToInvariants
+(N.subgroupOf H)` on cyclic layers (the shape of the `A^N ↔ C_{L^N}` bridge node); `groupCohomology.herbrandG_*`
+want `[CommGroup G]` (hence `letI := IsCyclic.commGroup`). Keep doing this for every new `\leanok` node; the
+scaffold reviewer should additionally `#check` the NEW declarations against the node text.
+
+**Instance-shaped NEW nodes must be `#synth`-probed, not only name-probed (gcft-00 review).** A NEW instance
+(`instLocallyCompactSpaceAdicCompletion`, `instIsNonarchimedeanLocalFieldAdicCompletion`, `Polynomial.instHasFiniteQuotients`,
+`isEmpty_of_charP`, …) can duplicate an upstream instance that carries an auto-generated name the name-probe cannot
+guess. At the gcft-00 review all of them were probed with `#synth` against Mathlib `6c9a0a07` + local-cft and none
+synthesises (`Ring.HasFiniteQuotients (Polynomial (ZMod 5))`, `LocallyCompactSpace (v.adicCompletion K)`,
+`CompactSpace (v.adicCompletionIntegers K)`, `IsNonarchimedeanLocalField (v.adicCompletion K)`,
+`Finite (ResidueField (v.adicCompletionIntegers K))`, `LocallyCompactSpace (FiniteAdeleRing (𝓞 K) K)`,
+`CompactSpace (AdeleRing ⧸ principalSubgroup)`, `IsEmpty (NumberField.InfinitePlace F)` for `CharP F 5`), while the
+infrastructure the intrinsic-place design needs *does* exist (`IsPrincipalIdealRing.isDedekindDomain` for a DVR
+valuation subring, `ValuationSubring.instIsFractionRingSubtypeMem`, `adicCompletion.instValuativeRel`,
+`adicCompletion.instIsValuativeTopology`). Re-probe at every Mathlib bump: an instance landing upstream turns a NEW
+node into a `\leanok` node and a scaffold declaration into a duplicate to delete.
+
+**A `Prop` class cannot case-split into a `Type` (gcft-00).** The brief's `IsGlobalField.Place K := (NF: HeightOneSpectrum
+(𝓞 K) ⊕ InfinitePlace K | FF: HeightOneSpectrum (ringOfIntegers Fq K) ⊕ …)` and the "uniform `IdeleClassGroup K` as an
+`abbrev` by cases" are not definable from a `Prop`-valued `IsGlobalField K`: the FF branch needs the data `Fq`, `t`,
+which a `Prop` cannot supply (only `Classical.choice` of an arbitrary presentation per field, with no compatibility
+along extensions). The blueprint resolved this with *intrinsic* places (`{A : ValuationSubring K // IsDiscreteValuationRing A}`
+⊕ `NumberField.InfinitePlace K`, completions as `adicCompletion` over the place's own DVR) and ONE restricted product over
+them, exactly the brief's §6.1 recommendation; Mathlib's `NumberField.AdeleRing/IdeleClassGroup` are reused through a
+comparison isomorphism (`thm:nf-adele-ring-equiv`), not as a `rfl` wrapper. The cost is real and must be paid early: every
+Mathlib number-field idèle lemma (product formula, `ofCompletion`, …) is transported along that isomorphism, so
+`NumberField.AdeleRing.isGlobalFieldRingEquiv` is on the critical path of every NF-specific reuse.
+
+**Where the brief was wrong (gcft-00 found, NSW confirms).** (i) `H²(G,J_L) → H²(G,C_L)` is *not* surjective for
+non-cyclic `L/K` (NSW, paragraph before (8.1.20); cokernel `⊆ H³(G,L^×) = H_2(G,ℤ)`, nonzero e.g. for biquadratic
+`L/K` with all decomposition groups cyclic), so the brief's `def:global-inv` "induced on the cokernel" is unsound; the
+blueprint defines `inv` on cyclic layers and transports along a cyclic extension of the same degree
+(`thm:exists-cyclic-of-degree`, `thm:h2-cyclic-comparison`, the finite-level form of NSW (8.1.20)–(8.1.21)); the
+finite-layer ABHN sequence is onto `(1/n)ℤ/ℤ` only for cyclic `L/K`. (ii) The FF places over `∞` are the height-one
+primes of the integral closure of the valuation ring of `RatFunc.inftyValuation`, not of `𝔽_q[t⁻¹]` (which also contains
+the finite places with `v(t) = 0`). (iii) NSW Ch. VII is *Cohomology of Local Fields*; NSW assumes the class field
+axiom (8.1.1) and the existence theorem (8.1.24) and refers to Artin–Tate/Neukirch for them; Čebotarev is (9.1.3), stated
+without proof. Nodes proving such results say "proof not in NSW" and sketch the classical argument. Any future
+statement that disagrees with the brief must be checked against the NSW text (a PDF-to-text extraction lives at
+`/tmp/gcft00/nsw.txt` on the box; grep `(8.1.n)`), never resolved in favour of the brief by default.
 
 ---
 
@@ -139,13 +193,75 @@ conventions); the three bootstrap tasks; `upstream/` protocol tooling. No mathem
 **Mirror.** All zero; dependency rows as above. **Debt added:** none. **Inherited:** none yet (no proofs).
 **Frontier:** 0, baseline 0 — the scaffold task `gcft-01` is the only task permitted to raise it.
 
+### 2026-11-21 — task gcft-00-blueprint (review of `631d2a1`; verdict request_changes)
+
+**Scope.** Blueprint only: `blueprint/src/content.tex` authored from `docs/spine-brief.md` (218 nodes incl.
+`rem:lean-conventions`, 12 chapters; all 165 brief labels kept, 52 sub-nodes added for the hard-node splits and the
+Mathlib/CFT_clean/local-cft toolkits), `blueprint/README.md`, `print.tex` Unicode declarations, `macros/common.tex`,
+the review tool `scripts/blueprint_dag_check.py`, and the task file. No Lean; no `upstream/` proposal.
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by the reviewer → `GLOBAL-CFT GATE PASS` (build green, 0 sorries,
+dashboard fresh, aggregator OK, axiom sweep 0/0, anchoring vacuous, naming lint OK, 0 own-module warnings, 0 strict
+sites, pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`). `python3 scripts/blueprint_dag_check.py --lean`
+re-run → OK (labels unique, `\uses` resolve, acyclic, no `\lean` name twice, no umbrella namespace, all 238 `\leanok`
+names resolve, none of the 323 NEW names exists, analytic chapter isolated, critical-path depth 40). PDF rebuilt from a
+`/tmp` copy with `latexmk -pdf -halt-on-error`: exit 0, 40 pages, 0 undefined references in the final log.
+Reviewer's own `#check`/`#synth` probes: see Part II (**`env.contains` is an existence check…**, **Instance-shaped NEW
+nodes must be `#synth`-probed…**). NSW citations spot-checked against the text ((8.1.1)–(8.1.26), (7.1.1), (7.1.2)(i),
+(7.2.17), (9.1.2)–(9.1.3), the Ch. VII title): all correct, including the three corrections to the brief.
+
+**Verdict reasoning.** Statements, stacks, conventions and NSW fidelity PASS; two DAG defects block: (1)
+`thm:idele-class-one-split`'s function-field half (`IsGlobalField.IdeleClassGroup.degree_surjective`, F.K. Schmidt's
+theorem) is declared with `\uses{def:idele-norm, thm:product-formula}` and a circular sketch ("the gcd of place degrees is
+1" *is* the claim); it needs the constant-field extension of degree `d = gcd` (every place splits completely, so
+`N C_{K_d} = C_K`) and `thm:first-inequality-corollaries` — as written gcft-02 would schedule it as a Chapter-0 node;
+(2) hard node 5's core, `K^× ∩ D ⊆ K^{×p}` for Chevalley's `D = ∏_S K_v^{×p} × ∏_{S'} K_v^× × ∏ U_v`, is not a node, and
+the inlined sketch in `thm:second-inequality-kummer` misattributes it to `thm:chevalley-units-intersection` for
+`S ∪ S'` (false: elements of `K^× ∩ D` are local `p`-th powers at `S` only). The classical argument (Kummer duality
+with the Frobenius basis of `Gal(T/L)` makes `K_S → ∏_{v∈S'} U_v/U_v^p` surjective, hence `N C_M = C_K` for
+`M = K(b^{1/p})`, hence `M = K` by the first inequality) was handed to the worker in the review feedback. Minor,
+non-blocking: `absValue` codomain `ℝ≥0` vs the prose's `ℝ_{>0}`; the FF cokernel `Ẑ/ℤ` claim of
+`thm:artin-map-injective-mod-D` has no `\lean` name; the 2-part of `thm:exists-cyclic-of-degree`'s sketch.
+
+**Mirror.** Re-synced (regenerated at review): all zero; dependency rows unchanged (`cft` 792 strict / 431
+respectTransparency; `localClassFieldTheory` 0/0/0); 0 open proposals. **Debt added:** none (no Lean). **Debt
+removed:** none. **Net delta:** strict 0 → 0, soft 0 → 0, inherited 0 → 0. **Frontier:** 0 → 0 (baseline 0).
+
+**Inherited — none yet, prospective exposure recorded.** No proof exists, so nothing is leaned on. The blueprint
+commits the proof tasks to these dependency surfaces, whose debt will become inherited the day a proof imports them
+(record it then, with the §-reference): CFT_clean `TateCohomology.Induced` (23 strict sites, dependency level 1 — the
+`IsInduced`/`tateTrivial_of_isInduced` machinery of `def:tate-toolkit`, `thm:local-units-unramified-trivial`,
+`thm:s-idele-cohomology`), `TateCohomology.Tate` (17 strict, level 0 — under every `tateCohomology` use),
+`TateCohomology.Shapiro`/`ShapiroGlue` (the `tateSh` of `thm:local-factor-shapiro`; CFT_clean SUMMARY "Open items"
+records Mathlib-#40156 kernel floors in `Shapiro` statements and local `implicit_reducible` tags in `ShapiroGlue`),
+`NumberTheory.ClassFieldTheory.ClassFormations.*` (the `FormationModule`/`rec` stack of Chapters 8–9; its
+"Difficult definitions" table lists intrinsic `respectTransparency` seams at `homFixedRepIsoOfSubgroup`,
+`normKerTowerFunctor`, `unSnakeCycleLift`, `unSnakeScNegOneMor`), and the `FiniteCyclic.HerbrandG`/`Periodicity`
+modules of Chapter 4. local-cft carries no strict debt; its 6 soft markers sit in `Foundations.Layers` and
+`GroupCohomology.Galois`, i.e. under the `SeparableClosure.*` layer bridge that Chapter 8 mirrors line by line.
+The scaffold reviewer should seed the inherited list from the modules actually imported by
+`GlobalClassFieldTheory/**`.
+
+**Design decisions accepted at review (do not relitigate without NSW evidence).** Intrinsic places and ONE
+restricted product over them (brief §6.1); `IsGlobalField.of_functionField` a theorem, not an instance (no
+synthesisation order for `Fq`); cyclic-first global `inv` (NSW (8.1.20)–(8.1.21) at finite level); FF places over
+`∞` via the valuation ring of `inftyValuation`; `thm:finite-artin-local` route for hard node 7 (no CFT_clean `rec`
+functoriality change needed); `H³(G,J_L)=0` dropped (needs local duality, unused). Mathlib asks nominated by the
+blueprint are seeded as S1–S8 in `dashboard/upstream-suggestions.md` (status proposed; evidence = the review's
+`#synth` probes).
+
 ---
 
 # Part IV — Mathlib TODOs
 
 *The Mathlib changes this repo wants: the exact change, where it goes, what it retires here. Curate — update an
-entry when its PR opens or lands. Empty at bootstrap; the first candidates are listed in
-`docs/spine-brief.md` §4 (Mathlib row) and `dashboard/upstream-suggestions.md`. Entry format (from local-cft):*
+entry when its PR opens or lands. The running list of asks with their probe evidence is
+`dashboard/upstream-suggestions.md` (S1–S8 seeded at the gcft-00 review from the blueprint's Mathlib-shaped NEW nodes:
+`Ring.HasFiniteQuotients` for `𝔽_q[X]` and function-field rings of integers; finite residue field, compact integers,
+local compactness and `IsNonarchimedeanLocalField` for `v.adicCompletion K`; local compactness of
+`FiniteAdeleRing`/`AdeleRing`; `K` discrete and cocompact in `𝔸_K`; `IsEmpty (InfinitePlace K)` in positive
+characteristic). An S-entry graduates to an M-entry here once a Lean statement exists in this repo (after gcft-01)
+and the exact Mathlib target file is fixed. Entry format (from local-cft):*
 
 ```
 ### M<n> — <title> *(proposed; <task id>)*
