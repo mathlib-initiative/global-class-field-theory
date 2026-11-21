@@ -32,6 +32,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group`, `thm:ray-class-group-finite` | proposed |
 | S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed |
+| S15 | Integral representations conjugate over `ℝ` are isogenous over `ℤ` (an integral intertwiner of nonzero determinant) | `RepresentationTheory/Intertwining` or `LinearAlgebra/Matrix/…` | the matrix half of `def:lattice-herbrand` (CFT_clean proposal `upstream/cft/0004-herbrand-lattice`, private helper `exists_int_intertwiner`) | proposed |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -205,3 +206,30 @@ pinned Mathlib `6c9a0a07`.
 - **Retires here.** `def:ff-infinite-places`, `thm:ff-places-partition`.
 - **Status.** proposed
 
+### S15 — integral representations conjugate over `ℝ` admit an integral intertwiner of nonzero determinant
+- **Target.** `Mathlib/RepresentationTheory/Intertwining.lean` (or `Mathlib/LinearAlgebra/Matrix/` next to
+  `Matrix.exists_mulVec_eq_zero_iff`); field-free apart from `ℝ`, which can be any infinite field of characteristic 0
+  (any field in which `#G ≠ 0` and over which `ℤ` is infinite — the proof only needs `(#G : R) ≠ 0` and
+  `MvPolynomial.funext` over `ℤ`).
+- **Statement.** the private helper of the CFT_clean proposal `upstream/cft/0004-herbrand-lattice`
+  (`CFT/RepresentationTheory/Homological/GroupCohomology/FiniteCyclic/HerbrandLattice.lean`), made public and generalised:
+  ```lean
+  theorem exists_int_intertwiner {G : Type*} [Group G] [Finite G] {n : Type*} [Fintype n] [DecidableEq n]
+      (RA RB : G →* Matrix n n ℤ) (P : Matrix n n ℝ) (hP : P.det ≠ 0)
+      (hPR : ∀ g, P * (RA g).map (Int.castRingHom ℝ) = (RB g).map (Int.castRingHom ℝ) * P) :
+      ∃ Y : Matrix n n ℤ, Y.det ≠ 0 ∧ ∀ g, Y * RA g = RB g * Y
+  ```
+  with the companion `exists_basis_of_isZLattice` (a `ℤ`-basis of a full lattice indexed by `Fin (finrank ℝ V)` whose
+  image is an `ℝ`-basis with the same coordinates — `Basis.ofZLatticeBasis` repackaged) and the lattice corollary "two
+  `G`-stable full `ℤ`-lattices in a finite-dimensional real representation of a finite group are isogenous: an injective
+  `G`-map `A → B` with `m • B ⊆ f(A)` for some `m ≠ 0`" (`exists_intertwiningMap_of_isZLattice` there). The proof is the
+  averaging trick: `det (∑_g R_B(g) X R_A(g⁻¹))` is an integral polynomial in the entries of `X` with value
+  `#G ^ card n * det P ≠ 0` at `X = P`, hence nonzero at an integral point.
+- **Not already in Mathlib.** `Mathlib/RepresentationTheory/Intertwining.lean` has the structure `IntertwiningMap` and
+  no existence theorem; `Mathlib/Algebra/Module/ZLattice/*` has `ZLattice.rank`, `Basis.ofZLatticeBasis`, covolume, no
+  group action (grep `intertwin.*det`, `isogen` outside elliptic curves / root systems: none, Mathlib `6c9a0a07`).
+- **Retires here.** Nothing in this repository directly (the statement lives upstream by design); it would reduce the
+  CFT_clean module to its cohomological half (`herbrandG_eq_of_injective` + the public theorem) and give
+  `thm:s-units-log-lattice`/`thm:herbrand-s-units` (gcft-206–208) a Mathlib name for the lattice comparison.
+  (Added at the gcft-205 review, 2026-11-21.)
+- **Status.** proposed

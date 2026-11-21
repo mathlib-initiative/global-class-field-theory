@@ -19,15 +19,19 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-21 by the reviewer at the review of `gcft-02-nodetasks` (worker commit `555d84a`; task files
-only — 184 node tasks, no Lean/blueprint/dashboard/baseline change). Regenerated at review: `dashboard/SUMMARY.md`
-byte-identical to the committed file after `python3 dashboard/generate.py`; every figure below is unchanged from the
-`gcft-01-scaffold` sync (worker commit `72caa2a`), which was the one permitted RAISE of the frontier (369 anchored
-sorries in 295 declarations, baseline 0 → 369); strict debt stays 0; the only movement in a marker class remains the 2
-soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable — Mathlib's
-`RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; its retirement is now routed to task `gcft-116`).
-Dependency rows unchanged (pins not moved). See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the
-dependencies' headline figures.*
+*Last synced: 2026-11-21 by the reviewer at the review of `gcft-205-lattice-herbrand-upstream` (worker commit `b1b0290`;
+the first dependency-change proposal filed — `upstream/cft/0004-herbrand-lattice/` — plus a docstring, a blueprint
+`proof` paragraph, the task file and the regenerated dashboard; no proof, no marker, no baseline change). Regenerated at
+review: `dashboard/SUMMARY.md` byte-identical to the committed file after `python3 dashboard/generate.py`. The figures
+below are those of THIS branch, whose base (`7ecaccb`) predates the merge of `gcft-108-ff-infinite-places` on `main`
+(369 → 367 there): on this branch the frontier is the scaffold's 369 anchored sorries in 295 declarations (baseline 369,
+unchanged by design — rule 8 (d) keeps the proposal's local declaration sorried until the pin bump); after the merge the
+repository figure is `main`'s 367 + this contribution's delta 0. Strict debt stays 0; the only movement in a marker class
+remains the 2 soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable —
+Mathlib's `RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; retirement routed to task `gcft-116`).
+Dependency rows unchanged (pins not moved; the proposal is verified against the pinned CFT_clean `e73f1a875` and does not
+move its strict total, 792 → 792). Open proposals 0 → 1. See the `Dependencies` block of `dashboard/SUMMARY.md` for the
+pins and the dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -48,11 +52,13 @@ dependencies' headline figures.*
 | `localClassFieldTheory` | `3a963635f` | 0 | 0 | 0 | `.lake/packages/localClassFieldTheory/TechDebt.md`; its `dashboard/SUMMARY.md`: 6 soft `convert` sites in 3 modules — `Foundations.Layers` 1 (`isDiscrete_unitsRep`, annotated removable), `InvariantMap.Order` 4 (`NormalBasisLatticeBound.*`, annotated `removable:false`, cause `idiomatic`), `Unramified.Basic` 1 (`frobenius_restrict`, annotated `removable:false`, cause `idiomatic`); all 6 carry entries in its `annotations.json` |
 | `mathlib` | `6c9a0a07` | — | — | — | (pin only) |
 
-Open dependency-change proposals under `upstream/`: 0. Reserved by the task set (gcft-02; a proposal is the
-deliverable of each of these tasks, none filed yet): `upstream/local-cft/0001-adic-completion-local-field` (gcft-113),
-`0002-kummer-unramified-criterion` (gcft-226), `0003-local-pow-index` (gcft-227), `0004-cyclotomic-local-symbol`
-(gcft-271); `upstream/cft/0001-tate-cohomology-pi` (gcft-173), `0002-tate-cohomology-colimit` (gcft-175),
-`0003-herbrand-coind` (gcft-201), `0004-herbrand-lattice` (gcft-205).
+Open dependency-change proposals under `upstream/`: **1** — `upstream/cft/0004-herbrand-lattice/` (gcft-205;
+`groupCohomology.herbrandG_eq_of_isZLattice`, re-verified at review: CFT_clean gate PASS, 792 → 792 strict, axiom-clean,
+`pp.all` statement byte-identical to the local anchored declaration; adoption diff in its README; see the Part III entry).
+Reserved by the task set (gcft-02; a proposal is the deliverable of each of these tasks, not yet filed on this branch):
+`upstream/local-cft/0001-adic-completion-local-field` (gcft-113), `0002-kummer-unramified-criterion` (gcft-226),
+`0003-local-pow-index` (gcft-227), `0004-cyclotomic-local-symbol` (gcft-271); `upstream/cft/0001-tate-cohomology-pi`
+(gcft-173), `0002-tate-cohomology-colimit` (gcft-175), `0003-herbrand-coind` (gcft-201).
 
 ---
 
@@ -292,6 +298,46 @@ adoption sweep (Part I §3 step 6). This is honest because the inherited sorries
 census is textual) and the blueprint never claims more than the kernel proves; it is *not* a licence to reach
 `sorryAx` through anything else — any other `sorryAx` means a dependency is not done and the task stays open.
 Reviewers of proof tasks should re-run the trace, not read it.
+
+**Reviewing an `upstream/` proposal — what `upstream_check.sh` proves, what it does not, and how to close the gap
+(gcft-205 review).** (1) *Statement exactness is a kernel question, not a diff question.* The proposal's theorem must be
+THE anchored statement, not a lookalike: elaborate both — `lake env lean` in the patched scratch
+(`/tmp/global-cft/scratch/upstream-cft-<pid>-<slug>/`, kept on PASS) and in this repo — with a `run_cmd` that writes
+`ppExpr ci.type` under `pp.all` to a file, and `cmp` the two files (75 055 bytes, byte-identical for
+`herbrandG_eq_of_isZLattice`). A textual comparison of the two `theorem` headers misses instance paths and universe
+levels; `pp.all` does not. (2) *`STATEMENT-HEADERS CHANGED` in the final block is a subshell artefact.*
+`scripts/upstream_gate_lib.sh` sets `UGL_HEADERS_CHANGED` inside `headers="$(ugl_statement_headers …)"`, so the summary
+ALWAYS prints 0; the truth is the last line of `<scratch>.logs/statement-headers.txt`. Read that file and split it by
+sign: `+` lines in a NEW file are added declarations (fine), `-` lines are removed or rewritten existing statements (the
+thing the operator's auto-merge policy forbids). gcft-205: 8 `+` (1 public theorem + 7 private helpers, all in the new
+module), 0 `-`. The one-line fix for the operator is to recompute the count outside the substitution
+(`UGL_HEADERS_CHANGED=$(printf '%s\n' "$headers" | grep -cE "$UGL_HEADER_RE" || true)`) — and to print `+`/`-` separately.
+(3) *The cft branch of `upstream_check.sh` is an approximation of CFT_clean's gate, not the gate.* It runs `lake build`,
+the 7-residual warning filter, banned tokens and the dashboard strict total; CFT_clean's own `scripts/port-gate.sh`
+additionally runs `port_gate_check.py tasks`, rule 1 (`global-options`: no file-level `set_option`/`attribute [local
+instance]`), rule 5 (`warnings <build.log>`, `sigdiff port-source` — which is where a new `CFT/` module must be recorded
+under `new_modules` in `tasks/sources/reshaped_modules.json` or fail), `sorry_check.py --check`, and rules 2–4
+(`dashboard/tools/seamcheck.py` at the gate's settings, judged by `port_gate_check.py seams`). All of them run in the kept
+scratch in under three minutes for a small module (`export PORT_GATE_BASE=<pin>`; the seam check for 8 short proofs took
+~1 s of Lean time): do it, and read the seam JSON's `fails[].needs_ours` — rows failing at `.implicit` with
+`needs_ours: []` unfold only Mathlib (`Matrix.of`, `dotProduct`, `DFunLike.coe`) and are NOT charged by PORT_STANDARD.
+(4) *What the proposal leans on in the dependency is inherited exposure here, even before the bump*: list the dependency
+modules its proof imports and grep them for strict markers and file-wide blankets before writing "none".
+
+**The `Module ℤ` diamond on `Rep ℤ G` carriers decides which Mathlib finiteness lemma you can use (gcft-205 review).**
+`↑B` for `B : Rep ℤ G` carries two `Module ℤ` structures — the `ModuleCat` one and `AddCommGroup.toIntModule ↑B` — and two
+`SMul ℤ` paths (`Module.toSMul` vs `ZSMul.toSMul` through `SubNegMonoid.SMulInt`); they are propositionally equal
+(`Subsingleton (Module ℤ M)`) but not reducibly defeq, and the quotient `B ⧸ W` picks `AddCommGroup.toIntModule` unless
+the quotient instance is named (`let : Module ℤ (B ⧸ W) := Submodule.Quotient.module W`). Consequences, measured in the
+gcft-205 scratch: `Module.Finite.iff_addGroup_fg` is stated for `AddCommGroup.toIntModule`, so bridging from
+`[Module.Finite ℤ B]` costs a `convert … ; exact Subsingleton.elim _ _` (the proposal's one soft site — justified, not
+lazy); `Module.Finite.quotient ℤ W` wants `IsScalarTower ℤ ℤ ↑B`, which the two `SMul` paths refuse to synthesise;
+`Module.Finite.of_surjective W.mkQ W.mkQ_surjective` and `Module.finite_of_fg_torsion` (stated for an ARBITRARY
+`[Module ℤ M]`) DO accept the named quotient instance, and the remaining obstacle is only the torsion witness
+`(⟨m, _⟩ : ℤ⁰) • q = 0`, where `Submonoid.mk_smul`/`smul_def` synthesise `ZSMul.toSMul` against the goal's
+`Module.toSMul`. A `convert`-free proof therefore exists but needs the witness rewritten through `map_zsmul` on the named
+instance (or a small lemma `Submodule.Quotient.mk_zsmul_eq_zero_of …`); it is a 20-minute task for whoever next touches
+that step, not a review blocker. HerbrandG.lean's own docstring records the same diamond for `Representation.norm`.
 
 ---
 
@@ -680,6 +726,109 @@ as the single anchored sorry". (b) `gcft-271`'s local statement reaches the gate
 compile the *adoption* locally needs 113/115 merged, the proposal itself does not. (c) When the first proposal lands,
 the operator's bump should come with the adoption task described in Part I §3 step 6 — no task file can be written
 for it in advance.
+
+### 2026-11-21 — task gcft-205-lattice-herbrand-upstream (review of `b1b0290`; verdict approve)
+
+**Scope.** The first dependency-change proposal: `upstream/cft/0004-herbrand-lattice/` (`series.patch`, one
+`git format-patch` commit against CFT_clean `e73f1a875292`, 3 files: NEW module
+`CFT/RepresentationTheory/Homological/GroupCohomology/FiniteCyclic/HerbrandLattice.lean` (292 lines, 1 public theorem
+`groupCohomology.herbrandG_eq_of_isZLattice` + 7 `private` helpers), the `FiniteCyclic` aggregator import, and the
+`new_modules` record in `tasks/sources/reshaped_modules.json`; `README.md` = PR title + what/why/which node/exact
+statement/files touched/proof/verification block/adoption diff). In this repo: the docstring of the still-sorried local
+`herbrandG_eq_of_isZLattice` now points at the proposal (anchor `-- blueprint: def:lattice-herbrand` untouched), the
+blueprint `proof` of `def:lattice-herbrand` records the integral-matrix route (node statement untouched), the task file is
+`complete` with the required `notes:`, `dashboard/SUMMARY.md` lists 1 open proposal. No proof, no marker, no
+`annotations.json`/baseline/pin/script change (`main...HEAD`, 1 commit, 6 files, +552/−3).
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by me on the committed tree → `GLOBAL-CFT GATE PASS` (build green;
+census 369 ≤ baseline 369; dashboard fresh and agreeing; aggregator complete; axiom sweep PASS (1018 decls, 521 use
+`sorryAx`); anchoring OK; naming lint OK; **own-module warnings 0** (295 "declaration uses sorry" notices); 0 strict
+sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`). `scripts/blueprint_dag_check.py` OK (critical
+path 41, unchanged).
+
+**Proposal re-verified by me (brief: "even more carefully").** (a) `bash scripts/upstream_check.sh cft
+upstream/cft/0004-herbrand-lattice` → `UPSTREAM CHECK cft upstream/cft/0004-herbrand-lattice: PASS` — patch applies on
+`e73f1a875292`; `lake build` "Build completed successfully" (10692 jobs); `warning: CFT/…` 7 = the 7 documented residuals
+(§G43(C)), 0 in the new module; banned tokens on added lines 0; dashboard strict 792 → 792. (b) **`STATEMENT-HEADERS
+CHANGED`: the summary line prints 0 and that number is a script artefact** (subshell bug, Part II); the detector's log
+`statement-headers.txt` lists **8 header lines, all `+`, all in the NEW file** (the public theorem and the 7 private
+helpers) and **0 `-` lines — no existing CFT_clean statement is removed or rewritten**; `port_gate_check.py sigdiff` on
+the touched aggregator confirms "statements preserved". The operator should read the proposal as "adds 8 declarations,
+changes 0" and hold it for Edison only if the auto-merge rule is meant to count additions. (c) CFT_clean's OWN port gate
+pieces that `upstream_check.sh` does not run, executed in the kept scratch
+(`/tmp/global-cft/scratch/upstream-cft-1046069-0004-herbrand-lattice`): `port_gate_check.py tasks` OK; rule 1
+`global-options` OK (no file-level option; the module uses a proof-local `have := Fintype.ofFinite G`, not a blanket);
+rule 5 `warnings` 0 in changed files; rule 5 `sigdiff port-source` OK via the `new_modules` record; `sorry_check.py
+--check` PASS (0/0/0); rules 2–4 `seamcheck.py` (gate settings: `--cache none --upstream superset-ours`, hb 40M,
+uncaptured 1M) → 8 theorems checked, `hidden ours 0; declared ours 0; rules 2-4 OK` — 5 rows fail at `.implicit`
+with `needs_ours: []` (they unfold Mathlib's `Matrix.of`/`dotProduct`/`DFunLike.coe`/`Equiv.refl`; PORT_STANDARD does
+not charge upstream-only unfoldings). (d) Axioms of the upstream theorem in the patched scratch (`#print axioms`):
+`[propext, Classical.choice, Quot.sound]`. (e) **Statement exactness**: `pp.all` renderings of
+`groupCohomology.herbrandG_eq_of_isZLattice`'s type, elaborated in the patched CFT_clean and in this repo, are
+byte-identical (`cmp`, 75 055 bytes, same md5) — the proposal proves THE anchored statement. (f) The patch adds no
+marker (0 `set_option`, 0 `erw`, 0 `change`, 0 `sorry`/`admit`/`native_decide`, 0 `nolint`), so no CFT_clean ledger or
+annotation entry is owed; its one soft site is a `convert … ; exact Subsingleton.elim _ _` across the `Module ℤ`
+diamond on `↑B` (Part II; not counted by CFT_clean's scanner, which counts `change` only; counted as soft by ours if it
+lived here). (g) README: states what/why-upstream (pure Herbrand algebra, no field; brief §4 row), which nodes need it
+(`def:lattice-herbrand` → `thm:herbrand-s-units` → `thm:herbrand-idele-class` → `thm:first-inequality`), the exact
+statement, files touched, proof, the pasted PASS block WITH an honest note on the header-count line, and an adoption
+diff that matches Part I §3 step 6 (delete the local theorem, import the CFT module, `\leanok` the node, census −1, remove
+the proposal dir). (h) Rule 8 (d): the local declaration is still an anchored `sorry` with the same statement and a
+`notes:` pointer — not a local copy of anything upstream.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — node `def:lattice-herbrand` ("`G` finite cyclic
+acting `ℝ`-linearly on f.d. real `V`, two `G`-stable full lattices `M₁, M₂ ⊆ V` ⇒ both `h` defined and equal"; proof of
+NSW (8.1.1), the lemma itself not in NSW, as the gcft-00 review settled) = the Lean statement (two `Rep ℤ G` embedded
+`G`-equivariantly by injective `ℤ`-linear maps with `DiscreteTopology` + `IsZLattice ℝ` ranges — Mathlib's full-lattice
+convention; conclusion `HerbrandGDefined A ∧ HerbrandGDefined B ∧ herbrandG A = herbrandG B`); universes `G V : Type`;
+no hypothesis added, none weakened; the upstream copy is byte-identical under `pp.all`. 2 right stacks: **PASS** — only
+CFT_clean's `herbrandG`/`HerbrandGDefined`/`herbrandG_mul`/`herbrandG_eq_one_of_finite`/`chi0`/`span_chi0`/
+`TateCohomology.finite_tateCohomology` and Mathlib's `IsZLattice`/`ZLattice.rank`/`Basis.ofZLatticeBasis`/
+`MvPolynomial.funext`/`Matrix.exists_mulVec_eq_zero_iff`; nothing redefined. 3 reference discipline: **PASS** (NSW only;
+grep for other formalisations/authors in patch, README and module: none). 4 genuinely proved: **PASS** — axiom-clean
+upstream (my `#print axioms`); the seven helpers' extra hypotheses are all discharged inside the module; the argument is
+the blueprint's ("det is a nonzero polynomial") on integral matrices — `p(X) = det ∑_g R_B(g) X R_A(g⁻¹)` has value
+`#G^d·det P ≠ 0` at the real change-of-basis matrix, so an integral `Z` with `p(Z) ≠ 0` exists, `Y = ∑_g R_B(g) Z R_A(g⁻¹)`
+intertwines with `det Y ≠ 0`, cokernel killed by `det Y` hence finite, `herbrandG_mul` + `herbrandG_eq_one_of_finite` —
+I checked each step's algebra (reindexing by `Equiv.mulLeft h⁻¹`, `P R_A(g) R_A(g⁻¹) = P`, adjugate identity) against the
+Lean. 5 quality: **PASS** — CFT_clean house header/module docstring (`## Main declarations`, `## Proof`), docstrings on
+all 8 declarations, Mathlib naming, `simp only` with explicit lemma lists (terminal or followed by `rw`), no `erw`, no
+`set_option`, no `change`, longest proof 39 lines (< PORT_STANDARD rule 7's 40), zero warnings in the module, zero
+own-module warnings here. Debt ledger updated and committed: this entry.
+
+**Mirror.** Re-synced (byte-identical regeneration): sorry frontier 369 (52 files) on this branch — `main` is at 367
+after `gcft-108`, this contribution's delta is 0; strict 0; soft 2 (1 file, 1 key); dependency rows unchanged (`cft`
+792 strict / 431 respectTransparency; `localClassFieldTheory` 0/0/0, 6 soft); **open proposals 0 → 1**
+(`upstream/cft/0004-herbrand-lattice/`), 7 reserved. **Debt added:** none here (0 strict sites, `annotations.json`
+untouched); none in CFT_clean (0 strict, 0 counted-soft; 1 uncounted `convert`, justified in Part II).
+**Debt removed:** none (no marked declaration touched; the module edited here carries no marker). **Net delta:** strict
+0 → 0, soft 2 → 2, inherited 0 → 0 (nothing here compiles against the proposal yet). **Frontier:** 369 → 369 sorries /
+295 → 295 declarations on this branch (baseline 369) — unchanged by design: rule 8 (d) keeps `herbrandG_eq_of_isZLattice`
+sorried until the operator's pin bump, whose adoption (README §"Adoption diff"; Part I §3 step 6) takes it to −1 and
+`\leanok`s `def:lattice-herbrand` (the user `thm:herbrand-s-units` keeps its own sorries, tasks gcft-206/207/208).
+
+**Inherited (prospective — becomes real at the bump, when `thm:herbrand-s-units` compiles against the CFT module).**
+The proposal's proof imports four CFT_clean modules; at the pin they carry **no strict marker** (0 `set_option`, 0 `erw`
+in `FiniteCyclic/HerbrandG.lean`, `FiniteCyclic/Periodicity.lean`, `FiniteCyclic/Herbrand.lean`,
+`TateCohomology/Annihilation.lean`), only seam-class and soft items: file-wide `attribute [local instance]
+Fintype.ofFinite` blankets in `HerbrandG.lean` and `Periodicity.lean` (CFT_clean §H narrows these on a HELD branch; 226
+files carry one at `e73f1a875`), the decl-scoped `attribute [local instance 10000] Fintype.ofFinite in
+Annihilation::card_smul_tateCohomology` straggler (§H) upstream of `finite_tateCohomology`, `@[implicit_reducible]` on
+`HerbrandGDefined` (not load-bearing for the proposal: anonymous-constructor elaboration unfolds at default
+transparency), and 19 + 1 soft `change` in `Periodicity`/`Annihilation`. The new module adds none of these (its one
+`Fintype` need is a proof-local `have`). Record as inherited the day a global proof term reaches them. The dependency
+ledgers are unchanged (pins not moved; CFT_clean's latest entry is still §G43; local-cft's `SUMMARY.md` still 6 soft).
+
+**Where the difficulty lies / open items (non-blocking, routed).** (1) `scripts/upstream_gate_lib.sh` subshell bug:
+`STATEMENT-HEADERS CHANGED` always prints 0 — operator fix (Part II has the one-liner; also print `+` and `-` counts
+separately, since the auto-merge rule means "no existing statement changed"). Outside the reviewer's write scope. (2) The
+`convert` over the `Module ℤ` diamond in `herbrandG_eq_of_injective`: a diamond-free route is three-quarters verified
+(Part II); worth doing when the PR is cut, not worth a round trip. (3) CFT_clean's dashboard is not regenerated in the
+patch (README says why: several proposals share the base; strict total unchanged); the check labels this informational
+and the host regenerates at PR time per CFT_clean's maintenance protocol. (4) The S-entry S15
+(`dashboard/upstream-suggestions.md`): the integral-intertwiner lemma (`exists_int_intertwiner`: integral representations
+of a finite group conjugate over `ℝ` admit an integral intertwiner of nonzero determinant) is Mathlib-shaped and
+field-free; it would shorten the CFT module to the cohomological half.
 
 ---
 
