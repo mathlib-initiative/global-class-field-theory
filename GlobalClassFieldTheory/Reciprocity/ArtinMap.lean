@@ -168,8 +168,8 @@ theorem artinMap_ofCompletion_infinite (v : NumberField.InfinitePlace K) (hv : v
 variable (K)
 
 /-- **Global Tate–Nakayama duality**: for a finitely generated `ℤ`-free discrete `G_K`-module `A`
-and `i ∈ ℤ`, `Ĥⁱ(G_K, Hom(A, C)) ≃ Ĥ²⁻ⁱ(G_K, A)^∨` (CFT_clean's `nakayamaTateProfinite` for the global
-formation module). (NSW (3.1.9) applied to (8.1.22).) -/
+and `i ∈ ℤ`, `Ĥⁱ(G_K, Hom(A, C)) ≃ Ĥ²⁻ⁱ(G_K, A)^∨` (CFT_clean's `nakayamaTateProfinite` for the
+global formation module). (NSW (3.1.9) applied to (8.1.22).) -/
 -- blueprint: def:tate-nakayama-global
 def tateNakayamaDuality (A : Rep ℤ Gal(SeparableClosure K/K)) [Module.Finite ℤ A]
     [Module.Free ℤ A] (hA : IsDiscrete A) (i : ℤ) :
