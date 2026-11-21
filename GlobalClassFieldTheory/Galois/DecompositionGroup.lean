@@ -206,3 +206,26 @@ def decompositionGroupMulEquivGal [FiniteDimensional K L] [IsGalois K L] (w : In
 end InfinitePlace
 
 end NumberField
+
+namespace IsGlobalField.Place
+
+variable (K : Type) {L : Type} [Field K] [Field L] [Algebra K L]
+
+/-- For `L / K` finite Galois and a place `w` of `L` over `v`, `L_w / K_v` is Galois
+(`FinitePlace.isGalois_completion`, `NumberField.InfinitePlace.isGalois_completion`). -/
+-- blueprint: thm:decomposition-equiv-local-galois
+instance isGalois_completion [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (v : Place K) (w : Place L) [w.LiesOver v] : IsGalois v.completion w.completion :=
+  sorry
+
+/-- The restriction `Gal(L_w / K_v) →* Gal(L/K)` at every place `w` of a finite Galois extension
+(injective, with image `G_w`): `restrictDecompositionGroup` at finite places and the inverse of
+`NumberField.InfinitePlace.decompositionGroupMulEquivGal` at infinite places. -/
+def restrictGal [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] :
+    (w : Place L) → Gal(w.completion/(w.comap K).completion) →* Gal(L/K)
+  | .inl w => (decompositionGroup K (.inl w)).subtype.comp
+      (FinitePlace.restrictDecompositionGroup K w)
+  | .inr w => (MulAction.stabilizer Gal(L/K) w).subtype.comp
+      (NumberField.InfinitePlace.decompositionGroupMulEquivGal w).symm.toMonoidHom
+
+end IsGlobalField.Place

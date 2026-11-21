@@ -30,6 +30,8 @@ For `w` over `v` the completion `L_w` is an algebra over `K_v` (the continuous e
   Dedekind form.
 * `IsGlobalField.FinitePlace.LiesOver`, `IsGlobalField.FinitePlace.instAlgebraCompletion`,
   `IsGlobalField.Place.algebraCompletion`, `IsGlobalField.Place.localDegree`.
+* `IsGlobalField.Place.LiesOver`, `IsGlobalField.Place.algebraOfLiesOver`,
+  `IsGlobalField.Place.over`: places over places, and a chosen place over each place.
 * `IsGlobalField.FinitePlace.ramificationIdx`, `IsGlobalField.FinitePlace.inertiaDeg`,
   `IsGlobalField.FinitePlace.IsUnramifiedIn`: intrinsic ramification of places.
 
@@ -241,12 +243,70 @@ variable (K) in
 `FinitePlace.instAlgebraCompletion` at finite places and Mathlib's
 `AbsoluteValue.Completion.algebraOfLiesOver` at infinite places. -/
 -- blueprint: def:local-extension
-instance algebraCompletion [Algebra.IsAlgebraic K L] :
+@[instance_reducible]
+def algebraCompletion [Algebra.IsAlgebraic K L] :
     ∀ w : Place L, Algebra (w.comap K).completion w.completion
   | .inl w => FinitePlace.instAlgebraCompletion (v := w.comap K) (w := w)
   | .inr w =>
     letI : w.val.LiesOver (w.comap (algebraMap K L)).val := ⟨rfl⟩
     AbsoluteValue.Completion.algebraOfLiesOver (w.comap (algebraMap K L)).val w.val
+
+/-- A place `w` of `L` *lies over* a place `v` of `K` if `w|_K = v`. -/
+class LiesOver [Algebra.IsAlgebraic K L] (w : Place L) (v : Place K) : Prop where
+  /-- The restriction of `w` to `K` is `v`. -/
+  comap_eq : w.comap K = v
+
+instance liesOver_comap [Algebra.IsAlgebraic K L] (w : Place L) : w.LiesOver (w.comap K) :=
+  ⟨rfl⟩
+
+/-- For `w` over `v`, the algebra `K_v → L_w` (transported from `algebraCompletion` along
+`w|_K = v`). -/
+@[instance_reducible]
+instance algebraOfLiesOver [Algebra.IsAlgebraic K L] (v : Place K) (w : Place L)
+    [h : w.LiesOver v] : Algebra v.completion w.completion :=
+  h.comap_eq ▸ algebraCompletion K w
+
+/-- Restriction of places is transitive in towers: `(w|_L)|_K = w|_K`. -/
+-- blueprint: def:place-action
+theorem comap_comap {M : Type} [Field M] [Algebra L M] [Algebra K M] [IsScalarTower K L M]
+    [Algebra.IsAlgebraic K L] [Algebra.IsAlgebraic L M] [Algebra.IsAlgebraic K M] (w : Place M) :
+    comap K (comap L w) = comap K w :=
+  sorry
+
+instance liesOver_comap_comap {M : Type} [Field M] [Algebra L M] [Algebra K M]
+    [IsScalarTower K L M] [Algebra.IsAlgebraic K L] [Algebra.IsAlgebraic L M]
+    [Algebra.IsAlgebraic K M] (w : Place M) : (comap L w).LiesOver (comap K w) :=
+  ⟨comap_comap w⟩
+
+/-- For `L / K` finite and `w` over `v`, `L_w` is finite-dimensional over `K_v`. -/
+-- blueprint: def:local-extension
+instance finiteDimensional_completion [FiniteDimensional K L] (v : Place K) (w : Place L)
+    [w.LiesOver v] : FiniteDimensional v.completion w.completion :=
+  sorry
+
+/-- The completions in a tower `K ⊆ L ⊆ M` of places `u`, `v ∣ u`, `w ∣ v` form a scalar tower
+`K_u ⊆ L_v ⊆ M_w`. -/
+-- blueprint: def:local-extension
+instance isScalarTower_completion {M : Type} [Field M] [Algebra L M] [Algebra K M]
+    [IsScalarTower K L M] [Algebra.IsAlgebraic K L] [Algebra.IsAlgebraic L M]
+    [Algebra.IsAlgebraic K M] (u : Place K) (v : Place L) (w : Place M) [v.LiesOver u]
+    [w.LiesOver v] [w.LiesOver u] :
+    IsScalarTower u.completion v.completion w.completion :=
+  sorry
+
+/-- Every place of `K` has a place of the algebraic extension `L` above it. -/
+-- blueprint: thm:place-action-transitive
+theorem exists_comap_eq [Algebra.IsAlgebraic K L] (v : Place K) : ∃ w : Place L, w.comap K = v :=
+  sorry
+
+variable (L) in
+/-- A chosen place `w ∣ v` of `L` above a place `v` of `K` (NSW VIII §1: "for each `𝔭` we fix a
+prime `𝔓 ∣ 𝔭`"); the constructions below do not depend on the choice. -/
+def over [Algebra.IsAlgebraic K L] (v : Place K) : Place L :=
+  (exists_comap_eq (L := L) v).choose
+
+instance liesOver_over [Algebra.IsAlgebraic K L] (v : Place K) : (over L v).LiesOver v :=
+  ⟨(exists_comap_eq (L := L) v).choose_spec⟩
 
 variable (K) in
 /-- The local degree `[L_w : K_v]` of a place `w` of `L` over `v = w|_K`. -/
