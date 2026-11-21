@@ -1,0 +1,11 @@
+/.lake
+*.olean
+*.ilean
+*.trace
+
+# generated dashboard view (SUMMARY.md is the tracked tracker)
+dashboard/index.html
+
+# python bytecode (the gate imports dashboard/generate.py as a module)
+__pycache__/
+*.pyc

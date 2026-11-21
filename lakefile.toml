@@ -1,0 +1,41 @@
+name = "globalClassFieldTheory"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["GlobalClassFieldTheory"]
+
+# Linter / elaboration options mirror CFT_clean and local-class-field-theory (and Mathlib master), so
+# this repo is held to the same upstream-ready bar from day one: Mathlib's standard linter set is on,
+# auto-implicits are off. The gate FAILS on any own-module warning (fix at source, never suppress).
+[leanOptions]
+pp.unicode.fun = true          # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+# --- Dependencies: the two repos this one instantiates -------------------------------------------
+# Both are PRIVATE (git over SSH, needs repo access) and pinned by `lake-manifest.json` to exact `main`
+# commits; `lake update cft localClassFieldTheory` moves the pins (an OPERATOR action — workers never
+# run `lake update` or edit the pins; the gate checks the pins against the dashboard). Mathlib and
+# every other transitive dependency are NOT required here: `lake update` takes their revisions from
+# the two dependency manifests (which agree by construction: local-cft takes its Mathlib from CFT_clean),
+# so this repo always builds against exactly the Mathlib the dependencies were built against.
+[[require]]
+name = "cft"
+git = "git@github.com:mathlib-initiative/CFT_clean.git"
+rev = "main"
+
+[[require]]
+name = "localClassFieldTheory"
+git = "git@github.com:mathlib-initiative/local-class-field-theory.git"
+rev = "main"
+
+[[lean_lib]]
+name = "GlobalClassFieldTheory"
+# Build the root module AND every module under it, so the gate checks the whole tree (not just what
+# the root happens to import). The root is listed EXPLICITLY in addition to the `.+` subtree glob:
+# while `GlobalClassFieldTheory/` is still empty, a bare `["GlobalClassFieldTheory.+"]` builds
+# NOTHING (the local-cft bootstrap verified this), and without the root `.olean` the honesty sweep
+# (`lake env lean --run scripts/axiom_sweep.lean`) cannot import the project.
+globs = ["GlobalClassFieldTheory", "GlobalClassFieldTheory.+"]
+# Every module here uses the Lean module system (matching Mathlib master, CFT_clean and local-cft).
+requiresModuleSystem = true
