@@ -13,8 +13,8 @@ public import GlobalClassFieldTheory.FunctionField.ConstantFieldExtension
 
 For a global function field `K` with constant field `κ`, the degree `deg : J_K → ℤ` is surjective:
 the degrees `[κ(v) : κ]` of the places of `K` have greatest common divisor `1`. With `d` the gcd,
-every place splits completely in the constant-field extension `K_d`, so `N_{K_d/K} C_{K_d} = C_K` and
-`K_d = K` by the first inequality. Hence `0 → C_K^0 → C_K → ℤ → 0` is exact (NSW (8.1.26)).
+every place splits completely in the constant-field extension `K_d`, so
+`N_{K_d/K} C_{K_d} = C_K` and `K_d = K` by the first inequality. Hence `0 → C_K^0 → C_K → ℤ → 0` is exact (NSW (8.1.26)).
 
 ## Main statements
 
