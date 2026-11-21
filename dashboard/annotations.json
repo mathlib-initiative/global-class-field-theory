@@ -1,4 +1,15 @@
 {
   "_README": "Per-item justifications for debt markers, read by dashboard/generate.py and by the gate's check (6). Keyed `module::marker::decl` (e.g. `GlobalClassFieldTheory.Foundations.Place::respectTransparency::completion_isLocalField`), with marker one of respectTransparency | maxHeartbeats | maxRecDepth | set_option | erw | native_decide | seam — exactly the keys `generate.strict_sites()` emits (soft `change`/`convert` sites may be recorded under the same shape). This key survives line drift. Every strict marker site MUST have an entry (gate check 6) — an entry is a justification or a dated promise to remove, never a hiding place. A respectTransparency item with `removable:false` AND a `cause` is counted as JUSTIFIED debt (kept visible in source, moved out of the removable count); everything else is removable. Fields: {removable:bool, cause:'upstream'|'intrinsic'|'pending-removal'|..., note:'why, concretely', needs:[...], date:'YYYY-MM-DD'}. An honest `removable:false` must survive the honesty test — see TechDebt.md Part I. Empty to start; the swarm's reviewer curates it.",
-  "items": {}
+  "items": {
+    "GlobalClassFieldTheory.Foundations.AdeleRing::change::mulSingle": {
+      "removable": true,
+      "cause": "pending-removal",
+      "note": "Two soft `change` sites in the `map_one'`/`map_mul'` fields of `AdeleRing.mulSingle` restate `(RestrictedProduct.mulSingle _ v x).val = Pi.mulSingle v x` goals. Mathlib 6c9a0a07 already proves both as named lemmas: `RestrictedProduct.mulSingle_one` and `RestrictedProduct.mulSingle_mul` (Mathlib/Topology/Algebra/RestrictedProduct/Basic.lean), with `coe_mulSingle_apply` (rfl) for the componentwise form. Replace the two fields by those lemmas (no `change`, no `Subtype.ext`); the first task that touches `Foundations/AdeleRing.lean` retires this key (recorded at the gcft-01 review, TechDebt.md Part II/III).",
+      "needs": [
+        "RestrictedProduct.mulSingle_one",
+        "RestrictedProduct.mulSingle_mul"
+      ],
+      "date": "2026-11-21"
+    }
+  }
 }

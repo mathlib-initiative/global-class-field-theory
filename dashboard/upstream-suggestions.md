@@ -141,6 +141,12 @@ pinned Mathlib `6c9a0a07`.
   `autEquivZmod`); no pairing, no multi-generator classification (grep `kummerPairing`, `KummerExtension` beyond the
   `K[n√a]` notation: none).
 - **Retires here.** `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` (hard node 4).
+- **Coordinate with.** local-class-field-theory's Part IV **M10** (*multi-generator Kummer theory*, proposed at lcft-95;
+  `.lake/packages/localClassFieldTheory/TechDebt.md`): it proposes, for the same Mathlib file, `kummerHom : (Kˣ ∩ Lˣⁿ) →*
+  (Gal(L/K) →* μₙ)` with `ker_kummerHom`, `kummerHom_surjective`, `kummerEquiv` for an arbitrary finite Galois `L/K`, i.e.
+  the pairing indexed by the field; the scaffold's `Field.kummerPairing` is indexed by `Δ` (the field is `K(Δ^{1/n})`).
+  One Mathlib PR should carry both shapes (the `Δ`-indexed statements follow from the field-indexed ones with
+  `Δ = Kˣ ∩ Lˣⁿ`, `L = K(Δ^{1/n})`); do not file two. (Added at the gcft-01 review, 2026-11-21.)
 - **Status.** proposed
 
 ### S10 — extensions of adic completions

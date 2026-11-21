@@ -19,11 +19,13 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-21 by the reviewer at the second-round review of `gcft-00-blueprint` (worker commit
-`51c83f1`, the revision of `631d2a1`; blueprint only, no Lean). Regenerated at review: `dashboard/SUMMARY.md`
-byte-identical to the committed file (`git status` clean after `python3 dashboard/generate.py`). All counts zero,
-unchanged from bootstrap; see the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the
-dependencies' headline figures.*
+*Last synced: 2026-11-21 by the reviewer at the review of `gcft-01-scaffold` (worker commit `72caa2a`; the
+sorried scaffold of the whole spine: 52 modules + the root aggregator). Regenerated at review: `dashboard/SUMMARY.md`
+byte-identical to the committed file after `python3 dashboard/generate.py`. This is the one permitted RAISE of the
+frontier (369 anchored sorries in 295 declarations, baseline 0 → 369); strict debt stays 0; the only movement in a
+marker class is 2 soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated
+removable — Mathlib's `RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them). Dependency rows unchanged (pins
+not moved). See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -35,8 +37,8 @@ dependencies' headline figures.*
 | native_decide | 0 | 0 | — | 0 |
 | seam | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | | |
-| change / convert *(soft)* | 0 | 0 | — | 0 |
-| **sorry frontier** | **0** | **0** | baseline 0 (`scripts/.sorry-baseline`) | |
+| change / convert *(soft)* | 2 | 1 | `Foundations.AdeleRing` 2 (both in `AdeleRing.mulSingle`, one key, annotated removable) | 0 |
+| **sorry frontier** | **369** | **52** | baseline 369 (`scripts/.sorry-baseline`); densest: `IdeleCohomology.GaloisAction` 35 · `Galois.PlacesOver` 18 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `IdeleCohomology.LocalFactors` 15 · `Foundations.AdeleRing` 13 · `FormationModule.IdeleClassRep` 12; per directory (summed from the dashboard's per-module table): `Foundations` 56 (8 modules) · `Galois` 37 (3) · `IdeleCohomology` 70 (4) · `Archimedean` 16 (2) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 32 (5) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 30 (6) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
 
 | dependency | pinned rev | strict | respectTransparency | sorries | ledger |
 |---|---|---:|---:|---:|---|
@@ -198,6 +200,58 @@ until then it is inherited exposure recorded in Part III. The `HomologyIndIsoCoi
 `maxHeartbeats 400000` + `respectTransparency false` pair on the Shapiro/coinflation compatibility — precisely the
 machinery `thm:local-factor-shapiro`/`thm:idele-cohomology` will import; the scaffold reviewer should list it under
 inherited debt the moment `IdeleCohomology/LocalFactors.lean` imports `TateCohomology.Shapiro*`.
+
+**The gate tolerates exactly one own-module notice — "declaration uses `sorry`" — and the exception is measured, not
+assumed (gcft-01 review).** A sorried scaffold cannot pass a gate that counts every own-module `warning:` line, because
+Lean emits one notice per sorried declaration (295 on the scaffold) and it cannot be "fixed at source" except by the
+proof. The gate's check (5) now excludes lines matching the anchored pattern `SORRY_NOTICE_RE` (": declaration uses"
+followed by the back-quoted word `sorry` at end of line) and nothing else (the regex
+is anchored on the message, not on the word `sorry`, so a linter warning mentioning sorry would still fail), prints the
+count, and leaves the notices governed by (2) census ≤ baseline, (2b) dashboard agreement, (3) the `sorryAx`-only
+whitelist and (4) anchoring. At review the printed count (295) was checked to equal the number of textually sorried
+declarations (295 from the census, 384 constants transitively using `sorryAx` by `#print axioms`). Any future edit of
+that regex is a gate-semantics change and goes in the review notes verbatim.
+
+**The axiom sweep is one kernel-graph walk; it is only as honest as its last validation against `Lean.collectAxioms`
+(gcft-01 review).** `scripts/axiom_sweep.lean` no longer calls `collectAxioms` once per declaration (≈1 s per
+declaration on an `importModules` environment without the `exportedAxiomsExt` cache: 12 min for the scaffold, past the
+gate timeout); it walks the kernel dependency graph once from all project constants along exactly the edges Lean
+v4.36's `CollectAxioms.collect` follows (type + value of defs/thms/opaques, ctors of inductives, and the TYPE of an axiom
+— v4.36 walks that too) and propagates each axiom back along reversed edges (~20 s). The reviewer re-derived the
+per-declaration answers with the official `Lean.collectAxioms` in `CoreM` (467 non-internal project constants, 7 min)
+and diffed them against a patched copy of the sweep that dumps its `sorryUsers` set: 384 = 384, **0 mismatches**, 0
+non-whitelist axioms either way; a separate probe found 0 constants with `sorryAx` literally in their *type*. Re-run
+that diff whenever `axiom_sweep.lean` or the toolchain changes (the harness lives in the review notes; it is ~40 lines).
+
+**How a sorry-valued definition stays honest — the pin taxonomy the scaffold uses (gcft-01 review).** The task licence
+("sorry as the value with a faithful TYPE, pinned by spec lemmas") was met in four distinct ways, and a proof task
+should recognise which one it is filling: (i) *explicit data, sorried proof fields* — the honest default
+(`AdeleRing.map`, `IdeleGroup.norm`, `ideleClassRep` as `Module.DirectLimit` + `DirectLimit.map`, `localFactorRep` as
+`Rep.ofMulDistribMulAction` on an explicit subgroup, `instAlgebraCompletion` as `Completion.mapRingHom` with the
+continuity proof sorried, `kummerGalEquiv` via `QuotientGroup.lift` of the pairing); (ii) *sorry value + spec lemma that
+determines it* (`galAction` ← `galAction_apply` through uniqueness of continuous extension; `absoluteGaloisEmbedding` ←
+`_apply`; `isGlobalFieldRingEquiv`/`adeleRingEquiv`/`absValueOneProdEquiv` ← `_apply`; `kummerPairing` ← `_spec`;
+`invOfIsCyclic` ← `_map_ideles` (onto for cyclic layers); `inv` ← `inv_eq_invOfIsCyclic` + `inv_map_ideles` + `inv_inf`;
+`normResidueMulEquiv` ← `_mk`; `conductor` ← minimality; the ray-class/Hilbert/Ẑ isos ← values on generators); (iii)
+*unique by type* (every archimedean iso between groups of order ≤ 2; `adicCompletionRingEquiv`, a continuous `K`-algebra
+map between completions of `K`); (iv) *existence is the content* (Shapiro/coinduction isos, `tateCohomologyPiIso`,
+`isColimitTateCohomologyOfIsFiltered`, `quotientToInvariantsIso`). Filling a (ii)–(iv) definition by `Classical.choice`
+over its own spec lemma is sorry-in-disguise unless the spec lemma is proved from the explicit construction first.
+
+**`LiesOver` transports (`h.comap_eq ▸ …`, `obtain rfl := h.comap_eq`) are a maintenance seam, not debt (gcft-01
+review).** `Place.algebraOfLiesOver`, `Place.inv`, `Place.localSymbol`, `Place.restrictGal` are defined by transporting
+the canonical `w.comap K`-indexed object along `w|_K = v`; they reduce by `rfl` only at the canonical instance
+`liesOver_comap : w.LiesOver (w.comap K) := ⟨rfl⟩`. Proof tasks should state the unfolding lemmas once
+(`inv_comap : inv (w.comap K) w = invComap K w := rfl`, likewise `localSymbol_comap`, `restrictGal_comap`) and never
+reach for `change`/`convert` on the transport; a `▸` transport that stops reducing is the signal to restate the
+declaration on `w.comap K` and derive the `v`-indexed form.
+
+**`RestrictedProduct` bookkeeping has named Mathlib lemmas — do not `change` through `mulSingle` (gcft-01 review).**
+`AdeleRing.mulSingle`'s `map_one'`/`map_mul'` are the scaffold's only soft sites (2 `change`s, key
+`Foundations.AdeleRing::change::mulSingle`); Mathlib `6c9a0a07` has `RestrictedProduct.mulSingle_one`,
+`RestrictedProduct.mulSingle_mul`, `coe_mulSingle_apply` (`Topology/Algebra/RestrictedProduct/Basic.lean`), which
+close both goals without restating them. Recorded removable in `annotations.json`; the first task touching the module
+retires them.
 
 ---
 
@@ -363,6 +417,137 @@ fine for its importers `InvariantMap/*`. `absValue` has codomain `ℝ≥0ˣ` as 
 `thm:chevalley-places`' conclusion (`#S' = s−1`, Frobenii a basis of `Gal(T/L)`) — the scaffold should state (b)/(c)
 with that hypothesis explicit, not re-choose `S'` inside.
 
+### 2026-11-21 — task gcft-01-scaffold (review of `72caa2a`; verdict approve)
+
+**Scope.** The sorried, blueprint-anchored Lean scaffold of the whole NSW spine: 52 content modules in the 13
+directories of the brief + the root aggregator (`+7800/−105` lines, 61 files), every module in the module system with
+the standard header and a complete Mathlib-shaped docstring; `blueprint/src/content.tex` (+102/−68: 25 sorried helpers
+and 6 new pin/helper names joined their nodes' `\lean{}` lists, 2 renames to Mathlib data-naming, 20 statement `\uses`
+edges, 2 inverted anchors moved to the carrier's node, and one STATEMENT CORRECTION in `thm:hecke-l-continuation`);
+`scripts/global-cft-gate.sh` (check (5) exception, see Part II); `scripts/axiom_sweep.lean` (one-pass kernel walk, see
+Part II); `scripts/.sorry-baseline` 0 → 369 (the one permitted raise); `dashboard/SUMMARY.md`; `dashboard/
+upstream-suggestions.md` (S9–S14); `README.md` status; the task file (`status: complete`, the per-node proof frontier
+for gcft-02 in `notes:`). No `upstream/` proposal; no edit to any pin file, `lakefile.toml`, `lean-toolchain`,
+`lake-manifest.json`, `annotations.json` or this ledger (checked on the whole range, 24 commits).
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by me (26 s, cached build) → `GLOBAL-CFT GATE PASS`: build green, 0
+`error:`; census 369 ≤ baseline 369; dashboard fresh and agreeing (369); aggregator complete (every module `public
+import`ed by the root); `AXIOM SWEEP PASS — 1018 project decls scanned, 521 use sorryAx`; anchoring OK; naming lint OK;
+**own-module warnings: 0**, 295 "declaration uses sorry" notices (= the sorried declarations); 0 strict sites; pins
+`cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`. The build log replays the same 5 CFT_clean residual
+warnings as at gcft-00 (§G43(C) there), none ours. `python3 scripts/blueprint_dag_check.py --lean` → OK (220 nodes, 35
+`\leanok`, 184 to-prove, 596 `\lean{}` names = 238 reused + 358 NEW, acyclic, depth 41). `scripts/blueprint_uses_walk.py`
+→ 0 real unreachable pairs (4 aux-cache artifacts); its residual FAIL is the 12 upstream `\leanok` names whose Mathlib
+modules the scaffold does not import yet (`IsCyclotomicExtension.autEquivPow`, `Set.unit`, `IsDecompositionField`,
+`IsKrasner.krasner`, …) — accepted (no speculative imports; the proof tasks that use them add the import).
+
+**Reviewer's own mechanical checks (beyond the gate).** (a) Ground-truth axiom audit: `Lean.collectAxioms` per
+constant in `CoreM` over all 467 non-internal project constants (197 defs, 252 thms, 6 structures + ctors/recs): 384
+use `sorryAx`, **0 non-whitelist axioms**; the rewritten sweep's per-declaration `sorryUsers` set agrees on all 467
+(0 mismatches), so the 12 min → 20 s rewrite is sound (Part II). (b) 0 constants with `sorryAx` literally in their
+type. (c) Full-name anchoring: all 357 declarations carrying a `-- blueprint:` comment (295 sorried + 62 sorry-free)
+resolve, as fully qualified constants of their module, to a name in the `\lean{}` list of the node their comment
+names — the gate's short-name match has no residual. (d) All 358 NEW `\lean{}` names exist in the build. (e) 109
+sorry-free helper constants are named by no node (instances, structure projections, and the helpers listed under
+*Follow-ups*). (f) `#check` of the architecture-critical shapes: `Place.inv v w : H²(Rep.ofAlgebraAutOnUnits v.completion
+w.completion) ≃+ cyclicTarget (finrank K_v L_w)`; `IdeleGroup.inv K L : H²(galRep K L) →+ cyclicTarget (finrank K L)`;
+`formationModule K : FormationModule (ideleClassRep K)` with `inv := layerInv`, `h1_trivial`, `inf_square`,
+`res_square` the scaffold's own anchored theorems; `artinMap K : IdeleClassGroup K →* profiniteAbelianization G_K` =
+`recMul (formationModule K) ∘ (ideleClassRepInvariantsEquiv K).symm` with `map_one'`/`map_mul'` genuinely proved;
+`ideleClassRep K : Rep.{0,0,0} ℤ Gal(SeparableClosure K/K)`; the density statements elaborate to REAL division
+(`↑(Nat.card C.carrier) / ↑(finrank K L)`), not `ℕ` division. (g) NSW re-reads for every statement I judged delicate:
+(8.1.2)/(8.1.4)(i)–(iii) local components and `inv ∘ cor`; (8.1.10) `inv = Σ inv_v` via `cyclicIncl`; (8.1.11) the
+cup-product formula `χ((α,L/K)) = inv(α ∪ δχ)` (shape of local-cft's `hOneQModZIsoHom_finiteRec_H0Iso_inv`); (8.1.15)
+constant-field and cyclotomic reciprocity, the ramified `ℚ_p(ζ_{p^r})/ℚ_p` symbol `u ↦ σ_{u⁻¹}`, `p ↦ 1` (arithmetic
+normalisation, consistent with `LocalField.normResidueMulEquiv_unramified : x ↦ Frob^{+v(x)}`); (8.1.20)–(8.1.21)
+cyclic-first `inv`; (8.1.22) the formation module; (8.1.23)–(8.1.26) Artin map, kernel, `C_K/D_K`, FF injectivity and
+`deg`; (8.3.14) congruence subgroups `U_v^{(n_v)}` (`v(α_v − 1) ≤ ofAdd(−n_v)` in Mathlib's `ℤₘ₀`, positivity at `𝔪_∞`);
+the second inequality's `[J_S : E_S] = p^{2s}` (real places force `p = 2`, `[ℝˣ : ℝˣ²] = 2 = p·#μ_p/|p|_v`); and the
+analytic corrections: `Σ_c ζ(s,c) = ζ_K(s)∏_{𝔭|𝔪_f}(1 − N𝔭^{-s})` gives residue `κ_K·φ(𝔪_f)/(N𝔪_f·#Cl_𝔪)` per class
+(for `ℚ`, `𝔪 = m∞`: `1/m`, not `1/φ(m)`) — the worker's correction is right; `ζ_L = ∏_{𝔓|𝔪_f}(1−N𝔓^{-s})^{-1}·∏_χ L(s,χ)`
+is exact because every prime ramified in `L` divides `𝔣_f | 𝔪_f`.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — every anchored declaration says what its node
+says (full-name check (c) + reading all 52 modules against the node texts); `K : Type` wherever `Rep`/CFT_clean is
+touched (the `Foundations/` carriers are `Type*`-polymorphic, a harmless generalisation of convention 1);
+`Gal(SeparableClosure K/K)` throughout; NF/FF discipline per convention 2 (uniform `IsGlobalField` statements, `NumberField.*`
+and `FunctionField.*` per-case nodes, `CharP K p` for the FF-only ones); `inv_∞(ℂ/ℝ) = 1/2` forced by `Complex.invReal :
+H² ≃+ cyclicTarget 2` (unique); `normResidueMulEquiv (ι_v π_v) = Frob_w` with `addVal π = 1` (`thm:finite-artin-frobenius`),
+`artinMap_degree` acting as `Frob_q^{deg α}` on constants, and `localDegree_constantFieldExtension = r/gcd(r, deg v)` all
+consistent. The previous review's three scaffold instructions are honoured: `degree_surjective` lives in
+`FunctionField/DegreeSurjective.lean`, which imports `FirstInequality/Basic.lean`; `absValue : IdeleGroup K →ₜ* ℝ≥0ˣ` and
+`absValueOneProdEquiv : IdeleClassGroup K ≃ₜ* absValueOne K × ℝ≥0ˣ`; `thm:chevalley-intersection`'s (a)–(c) take `S'` as
+data with `IsChevalleyPlaces K S p L S'` explicit. 2 right stacks: **PASS** — `FormationModule`, `layerCohH2/H1`,
+`layerInf/Res`, `cyclicTarget/Incl/Mul`, `layerIndex_*`, `recMul`, `TateCohomology.cor`, `nakayamaTateProfinite` from
+CFT_clean; `LocalField.inv/inv_inf/inv_res/normResidueMulEquiv/frobenius/integerUnitsRep/addVal`, the field-generic
+`SeparableClosure.*` bridge and `layerMulEquiv`/`layerIndex_eq_finrank` from local-cft, applied at completions only
+through the gateway instance `FinitePlace.instIsNonarchimedeanLocalFieldCompletion`; Mathlib's `NumberField.AdeleRing/
+IdeleClassGroup` reused through the comparison isos of `thm:nf-adele-ring-equiv` (the blueprint's recorded decision), the
+analytic chapter on Mathlib's `dedekindZeta_residue`, `HeckeCharacter`, `Set.HasDirichletDensity`; no second local theory;
+the only redefinition-shaped objects are the sanctioned thin wrappers (`FinitePlace.completion`, `Place.completion`,
+`Place.inv`/`invComap` case split). `Field.kummerExtension`/`kummerPairing` is NEW, not a local-cft notion (local-cft's
+`Existence/Kummer.lean` has only the existence/finite-index results; its Part IV M10 is a *proposal* — cross-referenced
+from S9 below). 3 reference discipline: **PASS** — NSW numbers in every docstring, "not in NSW" marked where NSW
+defers, a grep for other formalisations/authors finds nothing. 4 genuinely proved: n/a (no proofs yet; the sorry-free
+terms are definitions and the `artinMap` monoid-hom laws); sorry-valued data audited one by one against the pin
+taxonomy of Part II — every sorry value is either pinned, unique by type, or an existence iso; the only sorry-valued
+*data instance* is `AdeleRing.galAction`, pinned componentwise by `galAction_apply`; `hilbertClassField` and `Place.over`
+are the two `Classical.choice` definitions and both are what their nodes specify ("given by the existence theorem";
+"fix a prime `𝔓 | 𝔭`"). 5 quality: **PASS** — zero own-module warnings, no `set_option`/`erw`/`native_decide`/
+suppression anywhere, `simp` only terminal (`by simp [recMul]`, `simpa using h.1`, a terminal `simp only`), docstrings on
+every public declaration, Mathlib naming (data lowerCamelCase, `_apply`/`_mk`/`_spec` pins), `rfl` for the one
+unfolding lemma (`coe_layerInv_apply`). Debt ledger updated and committed: this entry.
+
+**Mirror.** Re-synced from a regeneration at review (byte-identical to the committed `SUMMARY.md`): sorry frontier
+0 → 369 (52 files), strict 0 → 0, soft 0 → 2 (1 file, 1 key); dependency rows unchanged (`cft` 792 strict / 431
+respectTransparency; `localClassFieldTheory` 0/0/0, 6 soft); 0 open proposals. **Debt added:** strict none; soft
+`Foundations.AdeleRing::change::mulSingle` (2 sites) — annotated by me in `annotations.json` as `removable:true`,
+`cause: pending-removal`, with the named Mathlib replacements (`RestrictedProduct.mulSingle_one`/`mulSingle_mul`). **Debt
+removed:** none (nothing to remove). **Net delta:** strict 0 → 0, soft 0 → 2, inherited 0 → 0 leaned-on (prospective
+exposure now attached to concrete modules, below). **Frontier:** 0 → 369 sorries / 0 → 295 sorried declarations
+(baseline 0 → 369); from here it only falls.
+
+**Inherited — still nothing leaned on by a proof, but the exposure is now concrete.** No proof exists, so no
+dependency marker is load-bearing for a project theorem. The sorry-free *terms* of the scaffold already reference:
+CFT_clean `NumberTheory.ClassFieldTheory.ClassFormations.*` (`FormationModule` structure, `recMul`, `cyclicIncl`,
+`cyclicMul`, `layerIndex_dvd_inf`, `layerIndex_mul`, `nakayamaTateProfinite`, `TateCohomology.cor`) — its "Difficult
+definitions" table records intrinsic `respectTransparency` seams at `homFixedRepIsoOfSubgroup`, `normKerTowerFunctor`,
+`unSnakeCycleLift`, `unSnakeScNegOneMor`, and `FiniteNakayamaTatePontryaginNat` carries 5 `erw`,
+`CofinalLayerHomTNNonposStepC` 4 (CFT_clean `dashboard/SUMMARY.md`, "erw defeq bridges"); and local-cft
+`Foundations.Layers` (`fixedFieldAlgebra`, `layerMulEquiv`, `layerIndex_eq_finrank`, `isGalois_fixedField_of_normal`,
+`finiteDimensional_fixedField`; 1 soft `convert`, 0 strict). The modules the proof tasks will import next, with the
+markers they will inherit the day a proof depends on them: `TateCohomology.Tate` (17 strict, level 0, under every
+`tateCohomology` use: Ch2–4), `TateCohomology.Induced` (23 strict, level 1: `TateTrivial`, `IsInduced` for
+`thm:local-units-unramified-trivial`, `thm:s-idele-cohomology`), `TateCohomology.Shapiro*`/`ShapiroGlue` (6 `erw`; Mathlib
+#40156 kernel floors; `thm:local-factor-shapiro` — note `IdeleCohomology/LocalFactors.lean` imports only
+`LocalClassFieldTheory.UnitsCohomology.Basic` so far, so the §G43(C) `HomologyIndIsoCoinf` pair is not yet in its import
+closure by name, only through the root's wholesale imports), `FiniteCyclic.HerbrandG`/`Periodicity` (Ch4; `herbrandG_*`
+want `[CommGroup G]`, hence the scaffold's `letI := IsCyclic.commGroup`), `ContCohomology.*` (`tateProfinite`,
+`profiniteAbelianization`, `finiteLayerSystem`: `thm:abhn`'s `brauerGroup_exact`, `tateNakayamaDuality`). local-cft's
+`Compatibility.lean` (`inv_inf`/`inv_res`, 0 strict) is imported by `Archimedean/InvariantMap.lean` and sets the exact
+shapes the archimedean and place-level `inv_inf`/`inv_res` copy. Record each as inherited with the §-reference the
+first time a proof of ours compiles against it.
+
+**Follow-ups (non-blocking; for gcft-02 / the first proof task of each module).** (i) Name the sorry-free helpers
+that fix normalisations or hypothesis bundles in their nodes' `\lean{}` lists so the blueprint stays the complete
+specification: `IsGlobalField.FinitePlace.normalizedAbs`/`Place.normalizedAbs` (`|·|_v`, squared at complex places),
+`FinitePlace.ord`, `FinitePlace.degree`, `IsGlobalField.constantFieldCard`, `IsChevalleySet`, `IsChevalleyPlaces`,
+`Place.over`, `Place.restrictGal`/`restrictGalComap`, `Place.localSymbol`/`localSymbolComap`, `Place.invComap`,
+`IdeleGroup.component`/`ofCompletion`, `AdeleRing.evalRingHom`/`mulSingle`, `Modulus.one`, `Rat.cyclotomicModulus`,
+`Place.sepClosureEmbedding`, `SeparableClosure.openNormalCore`/`topOpenNormal`/`ideleClassLayer`/`ideleClassTransition`/
+`ideleClassLayerAction`, `Place.absoluteGaloisEmbeddingAb`. (ii) `thm:local-factor-induced`'s Lean form coinduces along
+the injective `restrictGal v (over L v)` directly (equivalent to the node's `res` along `G_w ≃ Gal(L_w/K_v)` then
+`coind G_w.subtype`); align the node text. (iii) The second-inequality nodes are stated as `index ≤ p` in `ℕ`
+(`Subgroup.index = 0` for infinite index): no loophole — `Nat.card (C_K ⧸ N) ≤ p` cannot be proved without
+`Finite (C_K ⧸ N)` — and `index_norm_eq_finrank_of_isCyclic` is exact; a proof task may prefer to add
+`(norm K L).range.FiniteIndex` to the conclusions of `index_le_of_kummer` and `index_norm_le_of_isCyclic*` for
+readability. (iv) `brauerGroup_exact` omits the (trivial in that encoding) surjectivity of `⊕_v Br(K_v) → ℚ/ℤ`; fine.
+(v) `Padic.normResidueMulEquiv_cyclotomic` is stated for `v : FinitePlace ℚ` with `v(p) < 1` and lives in the `Padic`
+namespace although it never mentions `ℚ_[p]`; when it becomes the local-cft proposal of hard node 6, restate it for an
+abstract `[IsNonarchimedeanLocalField K]` with residue characteristic `p` and absolute ramification index 1. (vi) Retire
+the two soft `change`s (Part II). (vii) S1–S14 now have Lean statements; S1–S4 and S7 graduate to M1–M3 below, the
+rest stay S-entries until their proofs fix the exact Mathlib shape.
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -384,3 +569,82 @@ and the exact Mathlib target file is fixed. Entry format (from local-cft):*
 - **Retires here.** <declarations deleted or proofs shortened — separately compiled>
 - **Status.** Not opened
 ```
+
+### M1 — `v.adicCompletion K` is a nonarchimedean local field when `R` has finite quotients *(proposed; gcft-01-scaffold; S2–S4)*
+- **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Completion.lean` (where `adicCompletion.instValuativeRel`
+  and `instIsValuativeTopology` live), importing `Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic` and
+  `Mathlib.NumberTheory.LocalField.Basic` (or a new `…/AdicValuation/LocalField.lean` if the import closure is too
+  heavy for `Completion.lean`). The chain belongs in one file because each step is the previous one's only input.
+- **Statement.** Scaffold `GlobalClassFieldTheory/Foundations/LocalFieldAtPlace.lean`, inside Mathlib's own
+  `variable {R : Type*} [CommRing R] [IsDedekindDomain R] (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K]
+  (v : HeightOneSpectrum R)`:
+  ```lean
+  def residueFieldEquivAdicCompletion :
+      R ⧸ v.asIdeal ≃+* IsLocalRing.ResidueField (v.adicCompletionIntegers K)
+  theorem finite_residueField_adicCompletionIntegers [Ring.HasFiniteQuotients R] :
+      Finite (IsLocalRing.ResidueField (v.adicCompletionIntegers K))
+  instance instCompactSpaceAdicCompletionIntegers [Ring.HasFiniteQuotients R] :
+      CompactSpace (v.adicCompletionIntegers K)
+  instance instLocallyCompactSpaceAdicCompletion [Ring.HasFiniteQuotients R] :
+      LocallyCompactSpace (v.adicCompletion K)
+  instance instIsNonarchimedeanLocalFieldAdicCompletion [Ring.HasFiniteQuotients R] :
+      IsNonarchimedeanLocalField (v.adicCompletion K)
+  ```
+  (namespace `IsDedekindDomain.HeightOneSpectrum`; the last three are the nodes `thm:adic-locally-compact`,
+  `thm:adic-is-local-field`). The compactness step is Mathlib's own bridge
+  `Valued.integer.compactSpace_iff_completeSpace_and_isDiscreteValuationRing_and_finite_residueField`.
+- **Not already in Mathlib.** gcft-00 review `#synth` probes at `6c9a0a07`: `IsNonarchimedeanLocalField
+  (v.adicCompletion K)`, `LocallyCompactSpace (v.adicCompletion K)`, `CompactSpace (v.adicCompletionIntegers K)`,
+  `Finite (ResidueField (v.adicCompletionIntegers K))` all fail to synthesise; `grep -rn "adicCompletion" Mathlib/NumberTheory/LocalField/` finds nothing;
+  the only `IsNonarchimedeanLocalField` instances are `ℚ_[p]` and `isNonarchimedeanLocalField_of_finite` (local-cft).
+  Also the local-cft dependency-change candidate of the brief §4 (row 1); whichever lands first retires the other.
+- **Retires here.** The five declarations above (10 sorries of `thm:adic-residue-finite`/`thm:adic-locally-compact`/
+  `thm:adic-is-local-field`), and with them the gateway `IsGlobalField.FinitePlace.instIsNonarchimedeanLocalFieldCompletion`
+  becomes a one-line application.
+- **Status.** Not opened
+
+### M2 — `Ring.HasFiniteQuotients` for `𝔽_q[X]` and for the ring of integers of a function field *(proposed; gcft-01-scaffold; S1)*
+- **Target.** `Mathlib/RingTheory/Ideal/Quotient/HasFiniteQuotients/Basic.lean` for the polynomial instance (next to
+  `instance : HasFiniteQuotients ℤ`, the same `Finite (R ⧸ I)` argument via `Polynomial.degreeLT`-quotient finiteness);
+  `Mathlib/NumberTheory/FunctionField.lean` for the ring-of-integers instance, by
+  `Ring.HasFiniteQuotients.of_module_finite Fq[X] _` exactly as `NumberField/Basic.lean:321` does over `ℤ`.
+- **Statement.** Scaffold `GlobalClassFieldTheory/Foundations/GlobalField.lean`:
+  ```lean
+  instance Polynomial.instHasFiniteQuotients (Fq : Type*) [Field Fq] [Finite Fq] :
+      Ring.HasFiniteQuotients Fq[X]
+  instance FunctionField.ringOfIntegers.instHasFiniteQuotients (Fq K : Type*) [Field Fq] [Finite Fq] [Field K]
+      [Algebra Fq[X] K] [Algebra (RatFunc Fq) K] [IsScalarTower Fq[X] (RatFunc Fq) K] [FunctionField Fq K]
+      [Algebra.IsSeparable (RatFunc Fq) K] : Ring.HasFiniteQuotients (FunctionField.ringOfIntegers Fq K)
+  ```
+  (the separability hypothesis is the one Mathlib's `IsNoetherian Fq[X] (ringOfIntegers Fq K)` needs; it costs nothing
+  by `thm:ff-separating-transcendental`).
+- **Not already in Mathlib.** `#synth Ring.HasFiniteQuotients (Polynomial (ZMod 5))` fails at `6c9a0a07` (gcft-00
+  review); the only instances are `[Finite R]`, `ℤ`, `𝓞 K` and `of_module_finite`.
+- **Retires here.** `thm:polynomial-finite-quotients`, `thm:function-field-finite-quotients` (2 sorries), the inputs of
+  `thm:finite-place-local-field`'s function-field case.
+- **Status.** Not opened
+
+### M3 — `IsEmpty (NumberField.InfinitePlace K)` in positive characteristic *(proposed; gcft-01-scaffold; S7)*
+- **Target.** `Mathlib/NumberTheory/NumberField/InfinitePlace/Basic.lean`, next to the `Fintype`/`Nonempty` instances
+  (the statement needs only `RingHom.charZero` for `K →+* ℂ`).
+- **Statement.** Scaffold `GlobalClassFieldTheory/Foundations/Place.lean`:
+  ```lean
+  theorem NumberField.InfinitePlace.isEmpty_of_charP (K : Type*) [Field K] (p : ℕ) [Fact p.Prime] [CharP K p] :
+      IsEmpty (InfinitePlace K)
+  ```
+  (as an `instance` in Mathlib if `CharP K p` can be found by unification; here a theorem, `p` not being determined by
+  the goal).
+- **Not already in Mathlib.** `#synth IsEmpty (NumberField.InfinitePlace F)` for `CharP F 5` fails at `6c9a0a07`
+  (gcft-00 review); `grep -n "IsEmpty" Mathlib/NumberTheory/NumberField/InfinitePlace/Basic.lean` finds nothing.
+- **Retires here.** `thm:infinite-place-global`'s second declaration (1 sorry); it is what makes `S_∞ = ∅` for
+  function fields in every `IsGlobalField`-level statement with an `infinitePlaces K ⊆ S` hypothesis.
+- **Status.** Not opened
+
+*S5 (`LocallyCompactSpace (AdeleRing K)`), S6 (`K` discrete / `𝔸_K ⧸ K` compact), S8 (the `S`-unit theorem), S9–S14
+(non-cyclic Kummer theory — coordinate with local-cft's Part IV M10, which proposes the pairing on `Kˣ ∩ Lˣⁿ` for an
+arbitrary finite Galois `L/K`, while the scaffold's `Field.kummerPairing` is indexed by `Δ`; extensions of adic
+completions; decomposition group ≃ local Galois group; the Galois action on adèles; ray class groups; function-field
+places at `∞`) keep their S-entries in `dashboard/upstream-suggestions.md`: their Lean statements exist (the scaffold
+declarations each entry names) but their Mathlib shape should be fixed by the proof, not before it (the intrinsic
+`IsGlobalField.Place` is not Mathlib's `HeightOneSpectrum`-indexed vocabulary, so S10–S12 will be restated over
+Dedekind pairs `A ⊆ B` when proposed).*
