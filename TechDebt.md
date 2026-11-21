@@ -19,19 +19,21 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-21 at the merge of `main` (`8028bcf`, which carries `gcft-108-ff-infinite-places`, reviewed at
-worker commit `835f0ef`) into the `gcft-103-global-field` branch (reviewed at worker commit `71d2851`, ledger
-`60c9a34`). The gcft-103 worker re-synced it while resolving the merge conflict; this is not a review, and the next
-review re-syncs it. These are the first two proof tasks: both branched from `7ecaccb`, and each was reviewed against the
-scaffold's 369. Regenerated on the merged tree with `python3 dashboard/generate.py` and `python3 scripts/sorry_census.py
---set-baseline`. The two falls add up exactly: 369 → 366 anchored sorries, 295 → 292 sorried declarations,
-baseline 369 → 366 (gcft-108 −2, `Foundations.Place` 8 → 6; gcft-103 −1, `Foundations.GlobalField` 5 → 4). Strict
-debt stays 0. Neither proof adds a marker: gcft-103 binds Mathlib's non-global instances inside the proof, so it adds
-no `attribute [local instance]` seam (see Part II). The only marker-class figure is still the 2 soft `change` sites
-under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable; Mathlib's
-`RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them, and their retirement is routed to task `gcft-116`).
-Dependency rows are unchanged: the pins did not move, and neither proof reaches either package. See the `Dependencies`
-block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
+*Last synced: 2026-11-21 by the reviewer at the second review of `gcft-103-global-field` (merge commit `f7ce081` =
+the approved branch `60c9a34` with `main` `8028bcf` — which carries `gcft-108-ff-infinite-places` — merged in by the
+worker after the orchestrator's merge race; `main` is an ancestor of `f7ce081`). Regenerated at review by the gate's
+`python3 dashboard/generate.py` on the merged tree: byte-identical to the committed `dashboard/SUMMARY.md`, and the
+per-directory sums below were recomputed from its per-module table. The interim sync the worker wrote while resolving
+the conflict (see the merge entry in Part III) was correct and is superseded by this one. The first two proof tasks
+both branched from `7ecaccb` and were each reviewed against the scaffold's 369; their falls add up exactly: 369 → 366
+anchored sorries, 295 → 292 sorried declarations, baseline 369 → 366 (gcft-108 −2, `Foundations.Place` 8 → 6;
+gcft-103 −1, `Foundations.GlobalField` 5 → 4). Strict debt stays 0. Neither proof adds a marker: gcft-103 binds
+Mathlib's non-global instances inside the proof, so it adds no `attribute [local instance]` seam (see Part II). The
+only marker-class figure is still the 2 soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`,
+annotated removable; Mathlib's `RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them, and their retirement is
+routed to task `gcft-116`). Dependency rows are unchanged: the pins did not move (gate check 7: `cft=e73f1a8
+localClassFieldTheory=3a96363 mathlib=6c9a0a0`), and neither proof's kernel closure reaches either package. See the
+`Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -363,6 +365,23 @@ cite them by title. On the merged tree, `--lean` check 6 flags exactly the 7 nam
 `def:global-field`, and `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for each. Both reviews ask for
 the same tooling fix, and `gcft-03-dagcheck-proved-leanok` is that task. The gcft-103 worker filed it; its scope now
 covers both nodes.*
+
+**A merge race between two approved proof tasks touches only the three generated/ledger files; resolve it by
+regeneration, never by hand-merging numbers (gcft-103 second review).** Two parallel proof tasks that prove different
+modules merge cleanly in Lean, in the blueprint and in the task files; what conflicts is `scripts/.sorry-baseline`,
+`dashboard/SUMMARY.md` and this file (mirror paragraph, Part II, Part III), because each branch ratcheted from the same
+baseline. The honest resolution, as done at `f7ce081`: (i) `python3 dashboard/generate.py` and `python3
+scripts/sorry_census.py --set-baseline` on the merged tree — the falls must add up exactly (369 → 367 and 369 → 368
+gave 366; if they do not, a proof was lost in the merge); (ii) in this file keep BOTH reviews' Part II notes and Part III
+entries byte-for-byte (the second reviewer checked this mechanically — section text identical to `main` and to the
+branch's ledger commit) in review order, and re-sync the mirror with a paragraph that says who synced it and that it is
+not a review; (iii) the next review re-runs the gate on the MERGED tree (lake rebuilds the other branch's module and
+everything downstream — 46 modules here — so a green merged build is new evidence, not a replay), re-verifies every
+`\leanok` name of both nodes by `#print axioms`, and re-syncs the mirror as a review-time sync. A worker edit to this
+reviewer-owned file is acceptable in exactly this situation (the orchestrator asked the worker to resolve the
+conflict) and must be confined to conflict resolution plus a clearly labelled merge entry; the reviewer takes it over
+at the next review. Entries written on parallel branches may each claim "first" (first proof task, first fall, first
+`\leanok`) — true on their own branch; the merge entry says so rather than rewriting history.
 
 ---
 
@@ -946,6 +965,79 @@ Other checks on the merged tree:
 declarations; baseline 366. Strict 0 → 0; soft 2 → 2 (1 file, 1 key); inherited 0 → 0. Dependency rows unchanged.
 **Debt added / removed:** none (a merge). **Inherited:** nothing; neither proof reaches `cft` or
 `localClassFieldTheory`, as the two entries above record.
+
+### 2026-11-21 — task gcft-103-global-field (second review, of merge commit `f7ce081`; verdict approve)
+
+**Scope.** Re-review after the orchestrator's merge race: the approved branch (`71d2851` + ledger `60c9a34`, entry
+above) could not be merged because `main` had meanwhile taken `gcft-108-ff-infinite-places` (`8028bcf`). The worker
+merged `main` into the branch (`f7ce081`); `main` is now an ancestor of `HEAD`, so `git diff main...HEAD` is the net
+contribution: `GlobalClassFieldTheory/Foundations/GlobalField.lean` +23/−4 (the proof of
+`IsGlobalField.of_functionField`, signature byte-identical to the scaffold; nothing else in the file changed),
+`blueprint/src/content.tex` +9 (`\leanok` + `proof` on `def:global-field`), `scripts/.sorry-baseline` 367 → 366,
+`dashboard/SUMMARY.md` regenerated, this ledger (+177 net), `tasks/gcft-103-global-field.yaml` (complete; merge
+recorded in `notes:`), `tasks/gcft-03-dagcheck-proved-leanok.yaml` (new; now names both nodes and `depends_on` both
+tasks). The merge commit itself touched only the three bookkeeping files by hand (see the merge entry above); the
+files gcft-108 owns (`Foundations/Place.lean`, its task file, `upstream-suggestions.md`, `annotations.json`) are
+byte-identical to `main` (checked). No conflict markers anywhere. No `upstream/` proposal; no pin/lakefile/manifest
+edit; `annotations.json` unchanged.
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by me on `f7ce081` → `GLOBAL-CFT GATE PASS`: build green
+(10882 jobs, 0 `error:`, `Foundations.GlobalField` and `Foundations.Place` replayed from their current source
+hashes); census 366 ≤ baseline 366; dashboard fresh and agreeing (366; `git status` clean after the gate's
+regeneration); aggregator complete; `AXIOM SWEEP PASS — 1018 project decls scanned, 518 use sorryAx` (521 at the
+scaffold: exactly the three declarations proved by the two tasks left the set); anchoring OK; naming lint OK;
+**own-module warnings 0** (292 `declaration uses sorry` notices = 295 − 2 − 1; `GlobalField.lean` notices only lines
+103/113/124/136, the four sorries owned by tasks 104/105/101/102); 0 strict sites; pins `cft=e73f1a8
+localClassFieldTheory=3a96363 mathlib=6c9a0a0` (= `scripts/.dependency-pins` = `lake-manifest.json`).
+
+**Reviewer's own checks (beyond the gate).** (a) `lake env lean` scratch importing `Foundations.GlobalField` and
+`Foundations.Place`: `#print axioms` = `[propext, Classical.choice, Quot.sound]` for all 7 `\lean{}` names of the
+two `\leanok` nodes (`IsGlobalField`, `.ofNumberField`, `.of_functionField`; `FunctionField.InfinitePlace`,
+`.ringOfIntegersAtInfinity`, `.instIsDedekindDomain`, `.instIsFractionRing`); `#print IsGlobalField` unchanged
+(`NumberField K ∨ ∃ p, Fact p.Prime, Algebra (RatFunc (ZMod p)) K, FiniteDimensional (RatFunc (ZMod p)) K`);
+`#check @IsGlobalField.of_functionField` shows the scaffold's binders `(Fq K : Type*) [Field Fq] [Finite Fq] [Field K]
+[Algebra (RatFunc Fq) K] [FunctionField Fq K]`; and the theorem applies to a concrete instance (`example (Fq) [Field
+Fq] [Finite Fq] : IsGlobalField (RatFunc Fq) := of_functionField Fq (RatFunc Fq)` elaborates) — so the statement
+is neither vacuous nor type-degenerate. (b) NSW re-read at VIII §1's opening (`/tmp/gcft00/nsw.txt`, page 439):
+"global fields, i.e. algebraic number fields and function fields in one variable over a finite field" — the node
+quotes it and the class is the standard equivalent (finite over `𝔽_p(t)`, `p` prime). (c) Proof re-read: every
+hypothesis is load-bearing (`Finite Fq` → `CharP.char_is_prime` and `Module.Finite.of_finite`; `FunctionField Fq K`
+= `FiniteDimensional (RatFunc Fq) K` → `Module.Finite.trans`); the embedding is the explicit `RingHom.comp` through
+`𝔽_q(t)` (no choice-valued data; the conclusion is a `Prop` anyway); no `simp`/`erw`/`set_option`/`change`/
+`attribute [local instance]`; no line over 100 characters (character count — an `awk length` on this file reports
+bytes and over-counts `𝔽`/`→`/`§`); module docstring still accurate. (d) `blueprint_dag_check.py` static → OK
+(220 nodes, 37 `\leanok`, depth 41); `--lean` → `FAILED` on exactly the 7 names above and nothing else — the known
+stale check 6 (Part II, both `\leanok` notes), each name verified at the kernel in (a). (e) PDF from a `/tmp` copy
+(`latexmk -pdf -halt-on-error print.tex`): exit 0, 43 pages, 0 `!` errors, no undefined references in the final
+pass. (f) `uv run tend-task verify tasks` → "task set is valid". (g) This ledger: the gcft-108 and gcft-103 review
+entries are byte-identical to `main`'s and to `60c9a34`'s respectively; every Part II paragraph of both parents is
+present; Part IV identical to `main`.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS**. 2 right stacks: **PASS** (Mathlib-only kernel
+closure; no dependency notion redefined). 3 reference discipline: **PASS** (NSW VIII §1 in docstring and node; no
+other formalisation). 4 genuinely proved: **PASS** (kernel-clean, explicit construction). 5 quality: **PASS** (zero
+own-module warnings; Mathlib idiom for the non-global instances). Debt ledger updated and committed: this entry.
+Dependency proposals: none (`STATEMENT-HEADERS CHANGED`: n/a). Three ledgers read: this one; CFT_clean's
+(`.lake/packages/cft/TechDebt.md`, latest §G43: 792 strict / 431 respectTransparency at pin `e73f1a8`, Mathlib
+`6c9a0a07`); local-cft's (`.lake/packages/localClassFieldTheory/TechDebt.md` + its `dashboard/SUMMARY.md`: 0 strict,
+6 soft `convert`, 0 sorries at pin `3a96363`).
+
+**Mirror.** Re-synced as a review-time sync (paragraph above the table rewritten; the table's numbers were already
+right and were re-derived: 366/52, per-directory sums from the per-module table, strict 0, soft 2 in 1 file / 1 key,
+dependency rows unchanged). **Debt added:** none. **Debt removed:** none (the touched declaration carried no
+marker). **Net delta (this contribution, `main...HEAD`):** strict 0 → 0, soft 2 → 2, inherited 0 → 0.
+**Frontier:** `main` 367 → 366 sorries (293 → 292 sorried declarations; baseline 367 → 366); cumulatively since the
+scaffold 369 → 366. `Foundations.GlobalField` 5 → 4.
+
+**Inherited.** Nothing: the proof's import closure and kernel closure are Mathlib-only (`Mathlib.Algebra.Field.ZMod`,
+`Mathlib.NumberTheory.FunctionField`, `Mathlib.NumberTheory.NumberField.Basic`,
+`Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic`). The dependency pins did not move.
+
+**Follow-ups (non-blocking).** (i) `gcft-03-dagcheck-proved-leanok` is now the single tooling task for the
+`--lean` check-6 false alarm (7 names and counting); it should be scheduled before the next node completes. (ii) The
+worker's edit of this reviewer-owned file was confined to conflict resolution and a labelled merge entry, as the new
+Part II note (**A merge race between two approved proof tasks …**) now prescribes. (iii) Nothing uses
+`of_functionField` yet; `gcft-104`/`gcft-105` and every `IsGlobalField`-level FF statement are its first consumers.
 
 ---
 
