@@ -504,12 +504,17 @@ local field is local and the normalised valuation $v_K:K^\times\to\Z$. (Mathlib,
 \begin{theorem}[Residue fields of completions]
 \label{thm:adic-residue-finite}
 \lean{IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletion,
-  IsDedekindDomain.HeightOneSpectrum.finite_residueField_adicCompletionIntegers}
+  IsDedekindDomain.HeightOneSpectrum.finite_residueField_adicCompletionIntegers,
+  IsDedekindDomain.HeightOneSpectrum.ker_residue_comp_algebraMap_adicCompletionIntegers,
+  IsDedekindDomain.HeightOneSpectrum.residue_comp_algebraMap_adicCompletionIntegers_surjective,
+  IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletion_mk}
+\leanok
 \uses{def:finite-place}
 For $R$ Dedekind and $v$ a height-one prime, the residue field of $\OO_v$ is isomorphic to $R/v$;
 hence it is finite when \texttt{Ring.HasFiniteQuotients R}. (Not in NSW; standard.)
 \end{theorem}
 \begin{proof}
+\leanok
 $R\to\OO_v\to\OO_v/\mathfrak m_v$ is surjective by density of $K$ (approximate by elements of $R$)
 with kernel $v$.
 \end{proof}

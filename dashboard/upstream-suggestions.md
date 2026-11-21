@@ -19,7 +19,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | id | title | target | retires here | status |
 |---|---|---|---|---|
 | S1 | `Ring.HasFiniteQuotients 𝔽_q[X]` and for function-field rings of integers | `RingTheory/Ideal/Quotient/HasFiniteQuotients`, `NumberTheory/FunctionField` | `thm:polynomial-finite-quotients`, `thm:function-field-finite-quotients` | proposed |
-| S2 | Finite residue field of `v.adicCompletionIntegers K` under `HasFiniteQuotients R` | `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:adic-residue-finite` | proposed |
+| S2 | Finite residue field of `v.adicCompletionIntegers K` under `HasFiniteQuotients R` | `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:adic-residue-finite` | drafted (in-repo, gcft-111) |
 | S3 | `CompactSpace (v.adicCompletionIntegers K)`, `LocallyCompactSpace (v.adicCompletion K)` | same | `thm:adic-locally-compact` | proposed |
 | S4 | `IsNonarchimedeanLocalField (v.adicCompletion K)` (the gateway instance) | same (or `Topology/Algebra/Valued/LocalField`) | `thm:adic-is-local-field` | proposed (also a local-cft dependency-change candidate) |
 | S5 | `LocallyCompactSpace (FiniteAdeleRing R K)` / `(NumberField.AdeleRing (𝓞 K) K)` | `RingTheory/DedekindDomain/FiniteAdeleRing`, `NumberTheory/NumberField/AdeleRing` | `thm:finite-adele-locally-compact` | proposed |
@@ -68,7 +68,13 @@ over all places (`def:ff-infinite-places`, `def:ff-adele-ring`).
 - **Not already in Mathlib.** `#synth Finite (IsLocalRing.ResidueField (v.adicCompletionIntegers K))` fails for a number
   field `K`; no `residueField` lemma in the completion files (grep).
 - **Retires here.** `thm:adic-residue-finite`.
-- **Status.** proposed
+- **Status.** drafted — proved axiom-clean in-repo by gcft-111 (`GlobalClassFieldTheory/Foundations/LocalFieldAtPlace.lean`,
+  namespace `IsDedekindDomain.HeightOneSpectrum`): `ker_residue_comp_algebraMap_adicCompletionIntegers` (`R → κ(𝒪_v)` has
+  kernel `v.asIdeal`), `residue_comp_algebraMap_adicCompletionIntegers_surjective` (density of `K` in `K_v` + Mathlib's
+  `exists_valuation_sub_lt_of_integer`), `residueFieldEquivAdicCompletion : R ⧸ v.asIdeal ≃+* IsLocalRing.ResidueField
+  (v.adicCompletionIntegers K)` with the `rfl` simp lemma `residueFieldEquivAdicCompletion_mk`, and
+  `finite_residueField_adicCompletionIntegers` (a theorem here; upstream it would be the instance above). Uses only
+  Mathlib, so it moves verbatim.
 
 ### S3 — compact integers, locally compact completion
 - **Target.** same file as S2.
