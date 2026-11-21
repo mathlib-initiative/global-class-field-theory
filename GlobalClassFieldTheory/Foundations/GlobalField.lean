@@ -1,0 +1,123 @@
+/-
+Copyright (c) 2026 Global Class Field Theory contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Global Class Field Theory contributors
+-/
+module
+
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.NumberTheory.FunctionField
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic
+
+/-!
+# Global fields
+
+A *global field* is an algebraic number field or a function field in one variable over a finite
+field (NSW VIII §1: "a finite extension of `ℚ` or of `𝔽_p(t)`"). This file defines the class
+`IsGlobalField K` intrinsically and records the basic finiteness facts used throughout.
+
+## Main definitions
+
+* `IsGlobalField K`: `K` is a number field, or a finite extension of `𝔽_p(t)` for some prime `p`.
+
+## Main statements
+
+* `IsGlobalField.ofNumberField`: number fields are global fields (an instance).
+* `IsGlobalField.of_functionField`: function fields over finite fields are global fields.
+* `IsGlobalField.exists_isSeparable_functionField`: a global field of characteristic `p` is a
+  finite separable extension of `𝔽_p(t)` for a suitable embedding.
+* `IsGlobalField.of_finiteDimensional`: finite extensions of global fields are global fields.
+* `Polynomial.instHasFiniteQuotients`, `FunctionField.ringOfIntegers.instHasFiniteQuotients`:
+  finite quotients of `𝔽_q[t]` and of the rings of integers of function fields.
+
+## Implementation notes
+
+This file formalises the section "Global fields" of blueprint chapter `chap:foundations`
+(nodes `def:global-field`, `thm:polynomial-finite-quotients`,
+`thm:function-field-finite-quotients`, `thm:ff-separating-transcendental`,
+`thm:finite-ext-global`). Following `rem:lean-conventions` (item 2), `IsGlobalField` is an
+intrinsic `Prop`-valued class; the function-field direction is a theorem, not an instance, since
+its hypotheses mention a field `Fq` that does not occur in the conclusion.
+
+## References
+
+* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., Chapter VIII §1
+
+## Tags
+
+global field, number field, function field, finite quotients
+-/
+
+@[expose] public section
+
+open Polynomial
+
+/-- A field `K` is a *global field* if it is a number field, or if there are a prime `p` and an
+embedding `𝔽_p(t) → K` making `K` a finite extension of `𝔽_p(t)` (NSW VIII §1: "algebraic number
+fields and function fields in one variable over a finite field"). -/
+-- blueprint: def:global-field
+class IsGlobalField (K : Type*) [Field K] : Prop where
+  /-- `K` is a number field or a finite extension of `𝔽_p(t)`. -/
+  out : NumberField K ∨ ∃ (p : ℕ) (_ : Fact p.Prime) (_ : Algebra (RatFunc (ZMod p)) K),
+    FiniteDimensional (RatFunc (ZMod p)) K
+
+namespace IsGlobalField
+
+/-- Number fields are global fields. -/
+-- blueprint: def:global-field
+instance (priority := 100) ofNumberField (K : Type*) [Field K] [NumberField K] :
+    IsGlobalField K :=
+  ⟨Or.inl inferInstance⟩
+
+/-- A function field over a finite field is a global field. This is a theorem, not an instance
+(`rem:lean-conventions`, item 2): the field `Fq` does not occur in the conclusion. -/
+-- blueprint: def:global-field
+theorem of_functionField (Fq K : Type*) [Field Fq] [Finite Fq] [Field K]
+    [Algebra (RatFunc Fq) K] [FunctionField Fq K] : IsGlobalField K :=
+  sorry
+
+/-- **Separating transcendentals.** A global field of characteristic `p > 0` admits an embedding
+`𝔽_p(t) → K` for which `K / 𝔽_p(t)` is finite and separable, so Mathlib's function-field API
+applies with `Fq = 𝔽_p`. (Not in NSW; standard: `𝔽_p` is perfect.) -/
+-- blueprint: thm:ff-separating-transcendental
+theorem exists_isSeparable_functionField (K : Type*) [Field K] [IsGlobalField K] (p : ℕ)
+    [Fact p.Prime] [CharP K p] :
+    ∃ _ : Algebra (RatFunc (ZMod p)) K,
+      FiniteDimensional (RatFunc (ZMod p)) K ∧ Algebra.IsSeparable (RatFunc (ZMod p)) K :=
+  sorry
+
+/-- A finite extension of a global field is a global field (NSW VIII §1, tacitly). This is a
+theorem used through `haveI` (`rem:lean-conventions`, item 4): `K` does not occur in the
+conclusion. -/
+-- blueprint: thm:finite-ext-global
+theorem of_finiteDimensional (K L : Type*) [Field K] [Field L] [Algebra K L] [IsGlobalField K]
+    [FiniteDimensional K L] : IsGlobalField L :=
+  sorry
+
+end IsGlobalField
+
+namespace Polynomial
+
+/-- For a finite field `𝔽_q`, every quotient of `𝔽_q[t]` by a nonzero ideal is finite. (Not in
+NSW; standard.) -/
+-- blueprint: thm:polynomial-finite-quotients
+instance instHasFiniteQuotients (Fq : Type*) [Field Fq] [Finite Fq] :
+    Ring.HasFiniteQuotients Fq[X] :=
+  sorry
+
+end Polynomial
+
+namespace FunctionField.ringOfIntegers
+
+/-- The ring of integers of a function field `K / 𝔽_q(t)`, finite separable over `𝔽_q(t)` with
+`𝔽_q` finite, has finite quotients. (Not in NSW. Deviation: the separability hypothesis is
+Mathlib's; it is harmless by `IsGlobalField.exists_isSeparable_functionField`.) -/
+-- blueprint: thm:function-field-finite-quotients
+instance instHasFiniteQuotients (Fq K : Type*) [Field Fq] [Finite Fq] [Field K]
+    [Algebra Fq[X] K] [Algebra (RatFunc Fq) K] [IsScalarTower Fq[X] (RatFunc Fq) K]
+    [FunctionField Fq K] [Algebra.IsSeparable (RatFunc Fq) K] :
+    Ring.HasFiniteQuotients (FunctionField.ringOfIntegers Fq K) :=
+  sorry
+
+end FunctionField.ringOfIntegers

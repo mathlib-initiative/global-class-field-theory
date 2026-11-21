@@ -1,0 +1,113 @@
+/-
+Copyright (c) 2026 Global Class Field Theory contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Global Class Field Theory contributors
+-/
+module
+
+public import GlobalClassFieldTheory.Foundations.AdeleRing
+
+/-!
+# `S`-idèles and `S`-units
+
+For a finite set `S` of places of a field `K`, the `S`-idèles
+`J_{K,S} = ∏_{v ∈ S} K_vˣ × ∏_{v ∉ S} 𝒪_vˣ` form an open subgroup of `J_K`, and `J_K` is the
+directed union of the `J_{K,S}`. The `S`-units `K_Sˣ` are the elements of `Kˣ` which are units at
+every finite place outside `S`; for a global field and `S` large, `C_K = J_{K,S} / K_Sˣ`.
+
+## Main definitions
+
+* `IsGlobalField.IdeleGroup.sIdeles`: `J_{K,S} ≤ J_K`.
+* `IsGlobalField.sUnits`: `K_Sˣ ≤ Kˣ`.
+* `IsGlobalField.IdeleClassGroup.sIdelesQuotEquiv`: `J_{K,S} / K_Sˣ ≃* C_K` for `S` large.
+
+## Main statements
+
+* `IsGlobalField.IdeleGroup.isOpen_sIdeles`, `IsGlobalField.IdeleGroup.iSup_sIdeles_eq_top`.
+* `IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff`: `x ∈ K_Sˣ` iff its principal idèle
+  lies in `J_{K,S}`.
+* `IsGlobalField.IdeleGroup.exists_finset_mul_sIdeles_eq_top`: `J_K = Kˣ J_{K,S}` for `S` large.
+
+## Implementation notes
+
+This file formalises the section "`S`-idèles and `S`-units" of blueprint chapter
+`chap:foundations` (nodes `def:s-ideles`, `thm:ideles-union-s-ideles`, `def:s-units`,
+`thm:idele-class-finite-index-S`). Both `J_{K,S}` and `K_Sˣ` are explicit infima of subgroups.
+
+## References
+
+* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., Chapter VIII §1
+  (proof of (8.1.2)) and §3
+
+## Tags
+
+`S`-idèles, `S`-units, idèle class group
+-/
+
+@[expose] public noncomputable section
+
+namespace IsGlobalField
+
+variable (K : Type*) [Field K]
+
+namespace IdeleGroup
+
+/-- The **`S`-idèles** `J_{K,S} = ∏_{v ∈ S} K_vˣ × ∏_{v ∉ S} 𝒪_vˣ ≤ J_K` for a finite set `S` of
+places: the idèles whose component at every `v ∉ S` is a unit of `𝒪_v`. (NSW VIII §1, proof of
+(8.1.2): `I_K^S`.) -/
+-- blueprint: def:s-ideles
+def sIdeles (S : Finset (Place K)) : Subgroup (IdeleGroup K) :=
+  ⨅ (v : Place K) (_ : v ∉ S), (v.integers.toSubmonoid.units).comap (component K v)
+
+/-- `J_{K,S}` is open in `J_K`. -/
+-- blueprint: def:s-ideles
+theorem isOpen_sIdeles (S : Finset (Place K)) : IsOpen (sIdeles K S : Set (IdeleGroup K)) :=
+  sorry
+
+/-- `J_K` is the directed union of the `J_{K,S}`: an idèle is a unit at almost all places. (NSW
+(8.1.2) proof: `I_K = lim_S I_K^S`.) -/
+-- blueprint: thm:ideles-union-s-ideles
+theorem iSup_sIdeles_eq_top : ⨆ S : Finset (Place K), sIdeles K S = ⊤ :=
+  sorry
+
+end IdeleGroup
+
+/-- The **`S`-units** `K_Sˣ = {x ∈ Kˣ : x ∈ 𝒪_vˣ for all finite v ∉ S}` for a set `S` of places.
+For number fields with `S ⊇ S_∞` this is Mathlib's `Set.unit` along `NumberField.finitePlaceEquiv`.
+(NSW VIII §3: `𝒪_{K,S}ˣ`.) -/
+-- blueprint: def:s-units
+def sUnits (S : Set (Place K)) : Subgroup Kˣ :=
+  ⨅ (v : FinitePlace K) (_ : Sum.inl v ∉ S), v.val.unitGroup
+
+/-- An element `x ∈ Kˣ` is an `S`-unit iff its principal idèle is an `S`-idèle. -/
+-- blueprint: def:s-units
+theorem IdeleGroup.unitEmbedding_mem_sIdeles_iff [IsGlobalField K] (S : Finset (Place K))
+    (x : Kˣ) : IdeleGroup.unitEmbedding K x ∈ IdeleGroup.sIdeles K S ↔ x ∈ sUnits K S :=
+  sorry
+
+/-- For a global field there is a finite nonempty set `S₀ ⊇ S_∞` of places such that
+`J_K = Kˣ J_{K,S}` for every finite `S ⊇ S₀` (NSW VIII §3: "`Cl_S` is finite"). -/
+-- blueprint: thm:idele-class-finite-index-S
+theorem IdeleGroup.exists_finset_mul_sIdeles_eq_top [IsGlobalField K] :
+    ∃ S₀ : Finset (Place K), infinitePlaces K ⊆ S₀ ∧ S₀.Nonempty ∧
+      ∀ S : Finset (Place K), S₀ ⊆ S →
+        IdeleGroup.principalSubgroup K ⊔ IdeleGroup.sIdeles K S = ⊤ :=
+  sorry
+
+/-- If `J_K = Kˣ J_{K,S}`, then `C_K ≅ J_{K,S} / K_Sˣ`: the map `J_{K,S} → C_K` is onto with kernel
+the principal `S`-idèles (`= K_Sˣ` by `unitEmbedding_mem_sIdeles_iff`). (NSW VIII §3.) -/
+-- blueprint: thm:idele-class-finite-index-S
+def IdeleClassGroup.sIdelesQuotEquiv [IsGlobalField K] (S : Finset (Place K))
+    (hS : IdeleGroup.principalSubgroup K ⊔ IdeleGroup.sIdeles K S = ⊤) :
+    IdeleGroup.sIdeles K S ⧸
+        (IdeleGroup.principalSubgroup K).subgroupOf (IdeleGroup.sIdeles K S) ≃*
+      IdeleClassGroup K :=
+  (QuotientGroup.quotientMulEquivOfEq (sorry :
+      (IdeleGroup.principalSubgroup K).subgroupOf (IdeleGroup.sIdeles K S) =
+        ((QuotientGroup.mk' (IdeleGroup.principalSubgroup K)).comp
+          (IdeleGroup.sIdeles K S).subtype).ker)).trans
+    (QuotientGroup.quotientKerEquivOfSurjective _ (sorry : Function.Surjective
+      ((QuotientGroup.mk' (IdeleGroup.principalSubgroup K)).comp
+        (IdeleGroup.sIdeles K S).subtype)))
+
+end IsGlobalField
