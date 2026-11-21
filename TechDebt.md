@@ -19,14 +19,21 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-21 by the reviewer at the review of `gcft-02-nodetasks` (worker commit `555d84a`; task files
-only — 184 node tasks, no Lean/blueprint/dashboard/baseline change). Regenerated at review: `dashboard/SUMMARY.md`
-byte-identical to the committed file after `python3 dashboard/generate.py`; every figure below is unchanged from the
-`gcft-01-scaffold` sync (worker commit `72caa2a`), which was the one permitted RAISE of the frontier (369 anchored
-sorries in 295 declarations, baseline 0 → 369); strict debt stays 0; the only movement in a marker class remains the 2
-soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable — Mathlib's
-`RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; its retirement is now routed to task `gcft-116`).
-Dependency rows unchanged (pins not moved). See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the
+*Last synced: 2026-11-21 by the reviewer at the review of `gcft-106-height-one-to-finite-place` (worker commit
+`f759dee`, branched from `main @7ecaccb`; the second proof task — `thm:height-one-to-finite-place` proved and its
+sorry-valued `adicCompletionRingEquiv` replaced by the explicit construction, no marker touched). Regenerated at
+review in the worker's tree: `dashboard/SUMMARY.md` byte-identical to the committed file after `python3
+dashboard/generate.py`; the figures below are those of THAT tree: 369 → 367 anchored sorries, 295 → 293 sorried
+declarations, baseline 369 → 367, `Foundations.Place` 8 → 6 — numerically the same as the `gcft-108` sync because
+both tasks took 2 sorries out of `Foundations/Place.lean` independently of each other (gcft-108 the two FF instances,
+gcft-106 `toFinitePlace_injective` + `adicCompletionRingEquiv`). **Merge arithmetic (operator):** on the merged tree
+the census is 365 (`Place` 4, `Foundations` 52, 291 sorried declarations) while the auto-merged `.sorry-baseline` and
+`SUMMARY.md` both still say 367, so the merge commit must re-run `python3 dashboard/generate.py` and `python3
+scripts/sorry_census.py --set-baseline` (→ 365) or check (2b) fails on `main`. Strict debt stays 0; the only movement
+in a marker class remains the 2 soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`,
+annotated removable — Mathlib's `RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; its retirement is
+routed to task `gcft-116`). Dependency rows unchanged (pins not moved; neither package is reached by the new proof
+terms — kernel walk at review). See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the
 dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
@@ -40,7 +47,7 @@ dependencies' headline figures.*
 | seam | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | | |
 | change / convert *(soft)* | 2 | 1 | `Foundations.AdeleRing` 2 (both in `AdeleRing.mulSingle`, one key, annotated removable) | 0 |
-| **sorry frontier** | **369** | **52** | baseline 369 (`scripts/.sorry-baseline`); densest: `IdeleCohomology.GaloisAction` 35 · `Galois.PlacesOver` 18 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `IdeleCohomology.LocalFactors` 15 · `Foundations.AdeleRing` 13 · `FormationModule.IdeleClassRep` 12; per directory (summed from the dashboard's per-module table): `Foundations` 56 (8 modules) · `Galois` 37 (3) · `IdeleCohomology` 70 (4) · `Archimedean` 16 (2) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 32 (5) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 30 (6) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
+| **sorry frontier** | **367** | **52** | baseline 367 (`scripts/.sorry-baseline`) in the gcft-106 tree (365 / `Place` 4 once merged with gcft-108 — see the sync note); densest: `IdeleCohomology.GaloisAction` 35 · `Galois.PlacesOver` 18 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `IdeleCohomology.LocalFactors` 15 · `Foundations.AdeleRing` 13 · `FormationModule.IdeleClassRep` 12; per directory (summed from the dashboard's per-module table): `Foundations` 54 (8 modules; `Place` 8 → 6 in each of the gcft-108 and gcft-106 trees, 4 merged) · `Galois` 37 (3) · `IdeleCohomology` 70 (4) · `Archimedean` 16 (2) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 32 (5) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 30 (6) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
 
 | dependency | pinned rev | strict | respectTransparency | sorries | ledger |
 |---|---|---:|---:|---:|---|
@@ -292,6 +299,77 @@ adoption sweep (Part I §3 step 6). This is honest because the inherited sorries
 census is textual) and the blueprint never claims more than the kernel proves; it is *not* a licence to reach
 `sorryAx` through anything else — any other `sorryAx` means a dependency is not done and the task stays open.
 Reviewers of proof tasks should re-run the trace, not read it.
+
+**`\leanok` now also means "proved here, axiom-clean" — and `blueprint_dag_check.py --lean` has not caught up (gcft-108
+review).** `blueprint/README.md` fixes the convention for the proof phase: once every `\lean{}` declaration of a node is
+sorry-free and axiom-clean, `\leanok` goes on the node's statement and its `proof` (a `definition` has no `proof`
+environment, so the statement alone). The `--lean` probe's check 6 still equates `\leanok` with "exists upstream" and
+imports only Mathlib/CFT_clean/local-cft, so from the first proved in-repo node on it prints `\leanok NAME DOES NOT
+RESOLVE` for every proved name — a tooling false alarm, not a defect of the contribution (first seen at gcft-108 on the
+four names of `def:ff-infinite-places`). The gate never runs `--lean` (its check (4) is `scripts/blueprint_anchor.py`);
+the static `blueprint_dag_check.py` that the task protocol requires still passes, but its "reused upstream / NEW" split
+now counts proved in-repo names as reused (242/354 instead of 238/358), so those two figures are no longer the
+upstream-reuse census. *What a reviewer does until the probe is fixed:* for every node whose `\leanok` the contribution
+adds, re-derive `#print axioms` for each of its `\lean{}` names in a `lake env lean` scratch importing the project
+module — the honesty content of a proved node's `\leanok` is exactly "`[propext, Classical.choice, Quot.sound]` in the
+project build". *The fix (a tooling task, outside a proof task's write scope and outside the reviewer's):* check 6 should
+accept a `\leanok` name missing upstream iff it resolves in `GlobalClassFieldTheory` and `collectAxioms` stays inside the
+whitelist, report the proved-in-repo names as a third class, and the header comment of `blueprint/src/content.tex`
+("`\leanok` ONLY on nodes whose declarations ALL already exist upstream") must be aligned with `blueprint/README.md`.
+
+**`#synth`-first turns a "medium" node into two one-liners (gcft-108).** Before writing any proof of an instance-shaped
+node, probe the whole chain the target Mathlib lemma wants. For `def:ff-infinite-places` the chain behind
+`integralClosure.isDedekindDomain (inftyValuation Fq).valuationSubring (RatFunc Fq) K` is entirely instance-found at
+`6c9a0a07`: `IsDiscreteValuationRing (inftyValuation Fq).valuationSubring` ← `Valuation.valuationSubring_isDiscreteValuationRing`
+(with `IsCyclic`/`Nontrivial` of the value group from `IsRankOneDiscrete (inftyValuation Fq)`), `IsDedekindDomain` of a
+DVR ← `IsPrincipalIdealRing.isDedekindDomain`, `IsFractionRing 𝒪_∞ (RatFunc Fq)` ← `ValuationSubring.instIsFractionRingSubtypeMem`,
+`IsScalarTower 𝒪_∞ (RatFunc Fq) K` ← `Submonoid.instIsScalarTowerSubtypeMem`, and `FunctionField Fq K` *is*
+`FiniteDimensional (RatFunc Fq) K`; `integralClosure.isFractionRing_of_finite_extension (RatFunc Fq) K` needs no
+separability, which is why `instIsFractionRing` is honestly stated without it. The pattern is Mathlib's own
+(`FunctionField.ringOfIntegers` in `Mathlib/NumberTheory/FunctionField.lean` has the same three instances over `F[X]`),
+so Mathlib's `integralClosure.*` API — stated for `A ⊆ K ⊆ L` with `[IsFractionRing A K] [IsScalarTower A K L]`, which a
+valuation subring of `K` satisfies automatically — is the first thing to reach for at any "integral closure of a DVR /
+Dedekind ring in a finite extension" node (`thm:ff-places-partition`'s localisation step, `def:local-extension`'s
+integral closures). Record the probe output in `notes:`; it is the proof.
+
+**Filling pin-taxonomy (iii) honestly: build the map, then prove the uniqueness that made it "unique by type"
+(gcft-106).** `adicCompletionRingEquiv : v.adicCompletion K ≃A[K] (toFinitePlace K v).completion` was sorry-valued data
+classified *unique by type* at gcft-01. The honest fill has three parts and all three landed: (1) the **construction** —
+the completion of the identity of `K`: `(adicCompletion.equiv K v).trans (UniformSpace.Completion.mapRingEquiv
+(WithVal.congr _ _ (RingEquiv.refl K)) h.uniformContinuous_congr.continuous h.symm.uniformContinuous_congr.continuous)
+|>.trans (adicCompletion.equiv K _).symm`, where `h : (v.valuation K).IsEquiv (… R_v …)` comes from Mathlib's
+`IsDiscreteValuationRing.maximalIdeal_valuation_isEquiv` + `isEquiv_iff_valuationSubring` +
+`valuationSubringAtPrime_eq_valuationSubring`; `commutes'` is `Completion.map_coe`, continuity is
+`continuous_ofCompletion ∘ continuous_map ∘ continuous_toCompletion`; no `Classical.choice` witness anywhere (kernel walk
+at review: Mathlib constants only). (2) The **uniqueness theorem** `eq_adicCompletionRingEquiv` (`DenseRange.equalizer`
+on `denseRange_algebraMap K v` + `ContinuousAlgEquiv.ext`): "unique by type" is now a *theorem*, so any later
+construction of the same map is interchangeable by `rw`. (3) The **pins the downstream user needs**
+(`valued_adicCompletionRingEquiv_apply`, `_mem_integers_iff` and their `symm` forms), proved by `DenseRange.induction_on`
+with the closed set `{x | v (e x) = v x}` — closed because `Valued.locally_const` makes both sides locally constant off
+`0` — and the dense case by `valuation_toHeightOneSpectrum_toFinitePlace`. Two reusable sub-lessons. *Equivalence is
+not enough for `rw`:* Mathlib states the comparison of the two adic valuations of `K` as `IsEquiv`; the bridge to an
+*equality* usable in `rw`/`simp` is `Valuation.IsEquiv.eq_of_surjective` (two equivalent valuations onto `ℤᵐ⁰` are
+equal — a uniformiser of one is one of the other, and `x π^{log v x}` has valuation `1` for both), with both
+surjectivities from `HeightOneSpectrum.valuation_surjective`; the same bridge will be wanted wherever a completion is
+compared along an `IsEquiv` (`thm:nf-adele-ring-equiv`'s restricted-product map, gcft-116; `def:local-extension`'s
+`K_v → L_w`, gcft-143/144). *The `rfl`-level identification carries the whole thing:* `(toFinitePlace K v).toHeightOneSpectrum`
+is definitionally `IsDiscreteValuationRing.maximalIdeal (toFinitePlace K v).val` (same `asIdeal`, Prop fields), so
+Mathlib's `maximalIdeal_*` API applies to the project's `FinitePlace.toHeightOneSpectrum` without a transport lemma —
+checked by `example : … = … := rfl` at review; keep that defeq (do not wrap `toHeightOneSpectrum` in an irreducible
+`def`), or every `FinitePlace` lemma downstream (`thm:global-valuation-subring-dvr`, `thm:finite-place-local-field`) pays
+for it.
+
+**A general helper in a shared file: `_root_` next to its user is the accepted compromise, and the S-entry is the
+exit (gcft-106).** `Valuation.IsEquiv.eq_of_surjective` is a Mathlib-shaped lemma about valuations that has nothing to do
+with `HeightOneSpectrum`; Mathlib would put it in `RingTheory/Valuation/Discrete/Basic.lean`. Five tasks (gcft-106–110)
+edit `Foundations/Place.lean` concurrently, so the worker declared it `_root_.Valuation.IsEquiv.eq_of_surjective` with
+`open scoped WithZero in`, directly above its only user and inside the `IsDedekindDomain.HeightOneSpectrum` namespace
+block — zero reordering, zero new `open`, a clean signature (`#check`: `{F} [Field F] {v w : Valuation F ℤᵐ⁰}`, no stray
+`R`/`K` binder, because Lean 4 only includes `variable`s the statement mentions). Accepted at review as
+merge-hygiene, on two conditions that are both met: the helper is named in the node's `\lean{}` list (the blueprint stays
+the complete specification) and it carries an S-entry (S15 → M5) so that it *leaves* this file by upstreaming rather
+than accreting. When the concurrent edits to `Place.lean` are all merged, a no-Lean-change tidy may move it to a
+`section`/`namespace Valuation.IsEquiv` block at the top of the file.
 
 ---
 
@@ -681,6 +759,200 @@ compile the *adoption* locally needs 113/115 merged, the proposal itself does no
 the operator's bump should come with the adoption task described in Part I §3 step 6 — no task file can be written
 for it in advance.
 
+### 2026-11-21 — task gcft-108-ff-infinite-places (review of `835f0ef`; verdict approve)
+
+**Scope.** The swarm's first proof task. `GlobalClassFieldTheory/Foundations/Place.lean` (+13/−4): the two instances of
+`def:ff-infinite-places` — `FunctionField.ringOfIntegersAtInfinity.instIsDedekindDomain` and
+`FunctionField.ringOfIntegersAtInfinity.instIsFractionRing` — filled in term mode by
+`integralClosure.isDedekindDomain (RatFunc.inftyValuation Fq).valuationSubring (RatFunc Fq) K` and
+`integralClosure.isFractionRing_of_finite_extension (RatFunc Fq) K`, their docstrings extended with the route and the
+NSW citation; `blueprint/src/content.tex` (+7/−1): `\leanok` on `def:ff-infinite-places` (a `definition`: statement
+only, no `proof` environment) and one sentence naming the route; `dashboard/SUMMARY.md` regenerated;
+`scripts/.sorry-baseline` 369 → 367; the task file (`status: complete`, notes with the `#synth` probes, the
+`#print axioms` results and the downstream kernel trace). Signatures untouched (the diff changes bodies and docstrings
+only; `#check` shows the binder lists of the scaffold). No `upstream/` proposal; no edit to any pin file, script,
+`annotations.json` or this ledger (2 commits, 5 files, all in the worker's write scope).
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by me on the committed tree → `GLOBAL-CFT GATE PASS` (23 s, replayed
+build; green, 0 `error:`; census 367 ≤ baseline 367; dashboard fresh and agreeing (367); aggregator complete; `AXIOM
+SWEEP PASS — 1018 project decls scanned, 519 use sorryAx` (521 at gcft-01: exactly the two instances left the set);
+anchoring OK; naming lint OK; **own-module warnings 0**, 293 "declaration uses sorry" notices (295 − 2 — Lake *replays*
+the cached per-module logs, so the count is measured, not assumed; `Place.lean`'s notices are now at lines
+120/128/138/147/196/208, the six remaining holes); 0 strict sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363
+mathlib=6c9a0a0`). `python3 dashboard/generate.py` at review: `SUMMARY.md` byte-identical to the committed file.
+`python3 scripts/blueprint_dag_check.py` (static) → OK (220 nodes, 36 `\leanok`, 183 to-prove, acyclic, depth 41);
+`--lean` → FAILED on the four names of the node, the tooling false alarm recorded in Part II (**`\leanok` now also
+means …**), not a defect. PDF rebuilt from a `/tmp` copy with `latexmk -pdf -halt-on-error`: exit 0, 43 pages, 0
+undefined references in the final log.
+
+**Reviewer's own checks.** (a) `#print axioms` in a `lake env lean` scratch importing `Foundations.Place`, for all
+four `\lean{}` names of the node (`ringOfIntegersAtInfinity`, `instIsDedekindDomain`, `instIsFractionRing`,
+`InfinitePlace`): `[propext, Classical.choice, Quot.sound]` each — the `\leanok` is earned. (b) `#synth` of every link
+the two Mathlib lemmas need (listed in Part II, **`#synth`-first …**): all found, none supplied by hand. (c) Mathlib
+hypotheses against the statements: `integralClosure.isDedekindDomain A K L` (`RingTheory/DedekindDomain/IntegralClosure.lean`)
+wants `[IsDedekindDomain A] [IsFractionRing A K] [IsScalarTower A K L] [FiniteDimensional K L] [Algebra.IsSeparable K L]`
+— exactly `[FunctionField Fq K] [Algebra.IsSeparable (RatFunc Fq) K]`; `integralClosure.isFractionRing_of_finite_extension`
+(`RingTheory/Localization/Integral.lean`) needs no separability, matching the weaker binder list of `instIsFractionRing`.
+(d) The node's `𝒪_∞ = {f : deg f ≤ 0}` is literally the Lean term: `inftyValuationDef r = exp r.intDegree` for `r ≠ 0`, so
+`v(f) ≤ 1 ↔ intDegree f ≤ 0`. (e) NSW VIII §1 re-read (`/tmp/gcft00/nsw.txt`): NSW works with "all primes of k" and
+refers to [160] for the basics — "NSW VIII §1, implicit" is the honest citation; no other formalisation or author is
+referenced anywhere in the diff. (f) Line lengths ≤ 100 characters (the awk byte count flags four lines only because of
+`𝒪`/`𝔽`/`∞`; the character count is clean, as Lean's linter confirms).
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — both instances say what the node says (Dedekind
+under separability; fraction field `K` for any finite extension, a strictly stronger reading of the node's "when
+separable" that the mathematics supports), the node says what the mathematics says, no signature changed; `Type*`
+carriers as accepted for `Foundations/` at gcft-01; FF-only node, so the `SeparableClosure`/`inv`/case-split items do
+not arise. 2 right stacks: **PASS** — Mathlib's `integralClosure` and `Valuation.valuationSubring_isDiscreteValuationRing`
+API, nothing re-derived; no CFT_clean or local-cft declaration is reached by the new terms. 3 reference discipline:
+**PASS**. 4 genuinely proved: **PASS** — Prop-valued instances closed by term-mode one-liners, axiom-clean by my own run,
+no hypothesis added, no `Classical.choice`-valued data in play (not a brief-§3 hard node). 5 quality: **PASS** — no
+tactic block at all (no `simp`, `erw`, `set_option`, suppression), docstrings state route and citation, zero own-module
+warnings, Mathlib naming (the instances mirror `FunctionField.ringOfIntegers`'s own `IsFractionRing`/`IsDedekindDomain`
+instances in `Mathlib/NumberTheory/FunctionField.lean`). Debt ledger updated and committed: this entry.
+
+**Mirror.** Re-synced from a regeneration at review (byte-identical): sorry frontier 369 → 367 (52 files;
+`Foundations.Place` 8 → 6, directory `Foundations` 56 → 54; densest modules unchanged), strict 0 → 0, soft 2 → 2 (same
+key, same module, untouched); dependency rows unchanged (pins not moved; `cft` 792 strict / 431 respectTransparency,
+latest ledger entry still §G43; `localClassFieldTheory` 0/0/0 with its 6 soft sites); 0 open proposals, 8 reserved.
+**Debt added:** none. **Debt removed:** none — the touched declarations carried no marker, so there was nothing to retire;
+the one soft key (`Foundations.AdeleRing::change::mulSingle`) lives in a module this task did not touch and stays routed
+to `gcft-116`. **Net delta:** strict 0 → 0, soft 2 → 2, inherited 0 → 0. **Frontier:** 369 → 367 sorries / 295 → 293
+sorried declarations (baseline 369 → 367) — the first fall.
+
+**Inherited.** Nothing from `cft` or `localClassFieldTheory`: the two proof terms reach neither package (pure Mathlib),
+so no dependency marker is load-bearing. For the record only (Mathlib has no ledger here and is not a tracked
+dependency class): under `integralClosure.isDedekindDomain`, Mathlib's `IsIntegralClosure.isLocalization`
+(`RingTheory/DedekindDomain/IntegralClosure.lean`) is guarded by `set_option backward.isDefEq.respectTransparency.types
+false in`; nothing here depends on that seam's shape, and a Mathlib bump that retires it changes nothing for us.
+
+**Follow-ups (non-blocking).** (i) *Tooling (operator to file a small no-Lean task):* give `scripts/blueprint_dag_check.py
+--lean` check 6 the in-repo branch described in Part II, and align the header comment of `blueprint/src/content.tex`
+("`\leanok` ONLY on nodes whose declarations ALL already exist upstream") with `blueprint/README.md`'s proved-node
+convention — both files are outside a proof task's write scope and outside the reviewer's; until then every completed
+node will trip `--lean`, and reviewers verify `\leanok` by `#print axioms` as in (a). (ii) *Mathlib ask:* the definition
+half of S14 is now a proved, Mathlib-shaped chunk (one `def`, two instances, one `abbrev`; the pattern of
+`FunctionField.ringOfIntegers`) → graduated to **M4** below; `thm:ff-places-partition` stays in S14 (status note added
+in `dashboard/upstream-suggestions.md`). (iii) *Downstream:* `FunctionField.finitePlaceEquiv` (gcft-109) and
+`FunctionField.adeleRingEquiv`/`adeleRingEquiv_apply` (gcft-117) now reach `sorryAx` only through their own holes
+(worker's kernel trace; consistent with the sweep's 521 → 519) — their tasks inherit nothing from this one.
+
+### 2026-11-21 — task gcft-106-height-one-to-finite-place (review of `f759dee`; verdict approve)
+
+**Scope.** Proof task for `thm:height-one-to-finite-place` (Ch0, "Height-one primes give finite places"; not in NSW,
+bookkeeping of the intrinsic-place design) plus the certification of `def:finite-place-intrinsic`. Branched from `main
+@7ecaccb` (before gcft-108 merged; the two contributions touch disjoint hunks of `Place.lean`, auto-merge clean — see
+*Merge* below). `GlobalClassFieldTheory/Foundations/Place.lean` (+139/−9): `toFinitePlace_injective` proved;
+`adicCompletionRingEquiv` — sorry-valued data of pin-taxonomy class (iii) — replaced by the explicit construction
+(completion of `id_K`; Part II, **Filling pin-taxonomy (iii) honestly …**); seven sorry-free helpers/pins added, each
+anchored `-- blueprint: thm:height-one-to-finite-place` and named in the node's `\lean{}`: `_root_.Valuation.IsEquiv.
+eq_of_surjective`, `valuation_toHeightOneSpectrum_toFinitePlace` (`@[simp]`), `eq_adicCompletionRingEquiv`,
+`valued_adicCompletionRingEquiv_apply`/`_symm_apply` (`@[simp]`), `adicCompletionRingEquiv_mem_integers_iff`/
+`adicCompletionRingEquiv_symm_mem_adicCompletionIntegers_iff` (`@[simp]`); one new import
+(`Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing`); module docstring (`Main statements`, `Implementation
+notes`) extended. `blueprint/src/content.tex` (+26/−4): the node's statement and sketch now say what is proved (the
+two adic valuations of `K` are *equal*; the isomorphism is *the only* continuous `K`-algebra isomorphism; it preserves the
+valuations, hence the integers) — a strengthening, the two original Lean signatures untouched; `\leanok` on the node's
+statement and proof, and on `def:finite-place-intrinsic` (a `definition`, statement only). `dashboard/SUMMARY.md`
+regenerated; `scripts/.sorry-baseline` 369 → 367; `dashboard/upstream-suggestions.md` S15 (row + section); the task
+file (`status: complete`, notes with route, validation, downstream pointers). No `upstream/` proposal; no edit to any pin
+file, script, `annotations.json` or this ledger (2 commits, 6 files, all in the worker's write scope).
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by me on the committed tree → `GLOBAL-CFT GATE PASS` (replayed build,
+green, 0 `error:`; census 367 ≤ baseline 367; dashboard fresh and agreeing (367); aggregator complete; `AXIOM SWEEP PASS
+— 1041 project decls scanned, 519 use sorryAx` (1018 → 1041 constants: the 7 new declarations and their
+auto-generated `_proof_n`/`simps` auxiliaries; 521 → 519 `sorryAx` users: exactly the two filled holes); anchoring
+OK; naming lint OK; **own-module warnings 0**, 293 "declaration uses sorry" notices (= 295 − 2); 0 strict sites; pins
+`cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`). `python3 scripts/blueprint_dag_check.py` (static) → OK
+(220 nodes, 37 `\leanok`, 182 to-prove, acyclic, depth 40). `scripts/blueprint_uses_walk.py` → the pre-existing FAIL
+(12 upstream `\leanok` names not yet imported, 4 aux-cache artifacts), nothing new. PDF rebuilt from a `/tmp` copy with
+`latexmk -pdf -halt-on-error`: exit 0, 0 undefined references.
+
+**Reviewer's own checks.** (a) `#print axioms` in a `lake env lean` scratch importing `Foundations.Place` for all 9
+`\lean{}` names of `thm:height-one-to-finite-place` and all 5 of `def:finite-place-intrinsic`: `[propext,
+Classical.choice, Quot.sound]` each — both `\leanok`s earned. (b) Kernel walk from the 14 declarations (type + value +
+ctors, 3878 constants): package roots `Init`, `Batteries`, `Mathlib`, `GlobalClassFieldTheory` only — **0** `CFT.*` or
+`LocalClassFieldTheory.*` constants, no `sorryAx`. (c) `#check` of the 7 new signatures against the node text (recorded
+above); `Valuation.IsEquiv.eq_of_surjective` elaborates with no stray `R`/`K` binder. (d) `example : (toFinitePlace K
+v).toHeightOneSpectrum = IsDiscreteValuationRing.maximalIdeal (toFinitePlace K v).val := rfl` — the defeq the proof
+of `valuation_toHeightOneSpectrum_toFinitePlace` silently uses. (e) `#lint in GlobalClassFieldTheory` (15 linters incl.
+`simpNF`, 43 declarations + 170 auto-generated): all checks passed — the five new `@[simp]` lemmas are in simp-normal
+form. (f) Mathematics of `eq_of_surjective` re-derived by hand (`w π = exp(−1)` by antisymmetry through `lt_one_iff_lt_one`
+and `le_iff_le`; `x π^{log(v x)}` has `v = 1`, hence `w = 1`, hence `w x = exp(log(v x)) = v x`). (g) Mathlib hypotheses:
+`IsDiscreteValuationRing.maximalIdeal_valuation_isEquiv (A : ValuationSubring F) [IsDiscreteValuationRing A]`,
+`Valuation.isEquiv_iff_valuationSubring`, `ValuationSubring.valuationSubring_valuation`,
+`HeightOneSpectrum.valuationSubringAtPrime_eq_valuationSubring`, `valuationSubring_valuation_injective`,
+`Valuation.IsEquiv.uniformContinuous_congr`, `UniformSpace.Completion.mapRingEquiv`, `Valued.locally_const`,
+`DenseRange.equalizer`/`induction_on` — all as used. (h) S15 "not already in Mathlib" re-probed: no `IsEquiv → =`
+lemma for `ℤᵐ⁰`-valued valuations in `RingTheory/Valuation/` (Mathlib has `IsEquiv.orderMonoidIso₀` between value
+groups but nothing saying the automorphism of `ℤᵐ⁰` is trivial), no `adicCompletion` in `Valuation/Discrete/`. (i)
+Reference discipline: NSW is the only reference; "Not in NSW; bookkeeping/standard" on every new docstring; no other
+formalisation or author named. (j) No `erw`, `set_option`, `change`, `convert`, `native_decide`, suppression in the diff;
+the two mid-proof `simp` uses are a single-lemma `simp only [← valuationSubringAtPrime_eq_valuationSubring]` (needed for
+the β-redex `(fun p ↦ …) v = (fun p ↦ …) w` that `rw` would not see) and a terminal `simp_all` closing the
+`filter_upwards` branch; all other `simp`s terminal.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — the Lean says exactly what the node says
+(injectivity; equality of the two adic valuations; `≃A[K]` = ring isomorphism + homeomorphism compatible with `K`;
+uniqueness; valuation- and integer-preservation both ways); the node's text was *strengthened* to what is proved and
+the two original signatures are byte-identical to the scaffold's; the node is NSW-neutral bookkeeping of the intrinsic
+places accepted at gcft-00 (NSW VIII §1 "the primes `𝔭` of `k`", `k_𝔭`); `Type*` carriers as accepted for `Foundations/`;
+stated for any Dedekind `R`, so NF and FF alike; `SeparableClosure`/`inv` items do not arise. 2 right stacks: **PASS** —
+Mathlib's `adicCompletion`/`WithVal`/`UniformSpace.Completion` API only, nothing re-derived, no second local theory;
+CFT_clean and local-cft untouched and unreached (kernel walk (b)). 3 reference discipline: **PASS**. 4 genuinely proved:
+**PASS** — axiom-clean by my own run; no hypothesis added; the sorry-VALUED definition is now the blueprint's explicit
+construction with no `Classical.choice` witness, and its "unique by type" licence is discharged as the theorem
+`eq_adicCompletionRingEquiv` (not a brief-§3 hard node). 5 quality: **PASS** — zero own-module warnings, docstrings on
+all 7 public declarations with route and citation, module docstring updated, Mathlib naming (`valuation_toHeightOneSpectrum_toFinitePlace`
+reads the LHS inside-out; `eq_adicCompletionRingEquiv` is the uniqueness idiom; `_apply`/`_symm_apply`/`_mem_…_iff`
+pins), `#lint` clean, `rw` over `erw`; the `_root_`-in-namespace placement of the general helper is accepted as
+merge-hygiene with its exit recorded (Part II, **A general helper in a shared file …**). Debt ledger updated and
+committed: this entry.
+
+**Mirror.** Re-synced from a regeneration at review in the worker's tree (byte-identical): sorry frontier 369 → 367
+(52 files; `Foundations.Place` 8 → 6, `Foundations` 56 → 54; densest modules unchanged), strict 0 → 0, soft 2 → 2
+(same key, same module, untouched); dependency rows unchanged (pins not moved; `cft` 792 strict / 431
+respectTransparency, latest ledger entry still §G43; `localClassFieldTheory` 0/0/0 with its 6 soft sites); 0 open
+proposals, 8 reserved. **Debt added:** none (no marker, no annotation). **Debt removed:** none — the two touched
+declarations carried no marker; the one soft key (`Foundations.AdeleRing::change::mulSingle`) lives in a module this
+task did not touch and stays routed to `gcft-116`. **Net delta:** strict 0 → 0, soft 2 → 2, inherited 0 → 0.
+**Frontier:** 369 → 367 sorries / 295 → 293 sorried declarations in this tree (baseline 369 → 367); **365 / 291 once
+merged with gcft-108** (independent −2 each in `Place.lean`).
+
+**Merge (operator).** `git merge-tree main HEAD` at review (informational; no merge performed): `Place.lean`,
+`content.tex`, `SUMMARY.md`, `.sorry-baseline` and the task file auto-merge (the dashboard and baseline because both
+branches made the identical 369 → 367 edit). The worker's `dashboard/upstream-suggestions.md` conflicted with gcft-108's
+S14 status note (S15 appended at the same place), and this ledger necessarily conflicts with main's gcft-108 entry (two
+reviews cannot both rewrite the mirror block without a textual conflict). Both files on this branch are therefore
+written **on top of `main`'s copies** (`git show main:…`, gcft-108's entry, M4 and S14 note included, then this review's
+additions): `git diff main HEAD -- dashboard/upstream-suggestions.md` is 27 insertions / 0 deletions and `-- TechDebt.md`
+deletes only the 11 lines of the mirror block it re-syncs. **Resolution = take this branch's copy of both files**
+(`git checkout --theirs TechDebt.md dashboard/upstream-suggestions.md` when merging this branch into `main`); nothing
+from `main` is lost. After the merge the regenerated `SUMMARY.md` reads 365 / `Place` 4 while the committed one and the
+baseline say 367: run `python3 dashboard/generate.py` and `python3 scripts/sorry_census.py --set-baseline` in the merge
+commit, or check (2b) fails on `main` (check (2) itself passes: 365 ≤ 367). `python3 scripts/blueprint_dag_check.py` on
+the merged `content.tex` should report 38 `\leanok` nodes (36 + `thm:height-one-to-finite-place` +
+`def:finite-place-intrinsic`).
+
+**Inherited.** Nothing from `cft` or `localClassFieldTheory` (kernel walk (b): neither package is reached). For the
+record only (Mathlib is not a tracked ledger): `UniformSpace.Completion.mapRingEquiv` (`Topology/Algebra/UniformRing.lean`),
+through which `adicCompletionRingEquiv` is built, is guarded in Mathlib by `set_option backward.isDefEq.respectTransparency.types
+false in` ("changes the auto-generated lemmas' signature"); nothing here depends on the shape of its `simps` lemmas (the
+proofs use `Completion.map_coe`, `continuous_map`, `DenseRange.*`), so a Mathlib bump that retires it changes nothing
+for us.
+
+**Follow-ups (non-blocking).** (i) *Mathlib ask:* S15 graduates to **M5** below — the valuation lemma is PR-ready as is
+(general, `Field F`, `ℤᵐ⁰`), the completion comparison needs restating in Mathlib vocabulary
+(`IsDiscreteValuationRing.maximalIdeal (v.valuationSubringAtPrime K)` instead of `toFinitePlace`). (ii) *Downstream:*
+`NumberField.AdeleRing.isGlobalFieldRingEquiv` and its `_apply` pins (gcft-116) should build their restricted-product
+map from `adicCompletionRingEquiv_mem_integers_iff`/`_symm_mem_adicCompletionIntegers_iff` and
+`valued_adicCompletionRingEquiv_apply`, never by re-proving the comparison; `NumberField.finitePlaceEquiv` (gcft-110)
+and `FunctionField.finitePlaceEquiv` (gcft-109) get injectivity from `toFinitePlace_injective` for free and now reach
+`sorryAx` only through their own surjectivity holes. (iii) *Tidy (no Lean change, after gcft-107–110 land):* move
+`Valuation.IsEquiv.eq_of_surjective` out of the `HeightOneSpectrum` namespace block into its own section at the top of
+`Place.lean` (or delete it when M5 lands). (iv) The gcft-108 tooling follow-up (i) stands: `--lean` now trips on 13 proved
+in-repo names (4 + 9).
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -773,8 +1045,95 @@ and the exact Mathlib target file is fixed. Entry format (from local-cft):*
   function fields in every `IsGlobalField`-level statement with an `infinitePlaces K ⊆ S` hypothesis.
 - **Status.** Not opened
 
+### M4 — `FunctionField.ringOfIntegersAtInfinity`: the integral closure of `𝒪_∞` in a function field is Dedekind with fraction field `K` *(proposed; gcft-108-ff-infinite-places; S14, definition half)*
+- **Target.** `Mathlib/NumberTheory/FunctionField.lean`, directly after `namespace ringOfIntegers … end ringOfIntegers`
+  (the file already `public import`s `Mathlib.FieldTheory.RatFunc.Valuation` and imports
+  `Mathlib.RingTheory.DedekindDomain.IntegralClosure`, so no new import; `F⟮X⟯` is its scoped notation for `RatFunc F`).
+- **Statement.** `GlobalClassFieldTheory/Foundations/Place.lean` (sorry-free and axiom-clean since gcft-108), inside the
+  target's own `variable (F K : Type*) [Field F] [Field K]` plus the binders `RatFunc.inftyValuation` carries:
+  ```lean
+  variable [DecidableEq (RatFunc F)] [Algebra F⟮X⟯ K]
+
+  /-- The integral closure in `K` of the valuation ring `𝒪_∞ = {f : deg f ≤ 0}` of `inftyValuation`:
+  its height-one primes are the places of `K` over `∞`. -/
+  def ringOfIntegersAtInfinity : Subalgebra (inftyValuation F).valuationSubring K :=
+    integralClosure (inftyValuation F).valuationSubring K
+
+  instance ringOfIntegersAtInfinity.instIsDedekindDomain [FunctionField F K]
+      [Algebra.IsSeparable F⟮X⟯ K] : IsDedekindDomain (ringOfIntegersAtInfinity F K) :=
+    integralClosure.isDedekindDomain (inftyValuation F).valuationSubring F⟮X⟯ K
+
+  instance ringOfIntegersAtInfinity.instIsFractionRing [FunctionField F K] :
+      IsFractionRing (ringOfIntegersAtInfinity F K) K :=
+    integralClosure.isFractionRing_of_finite_extension F⟮X⟯ K
+
+  abbrev InfinitePlace : Type _ := HeightOneSpectrum (ringOfIntegersAtInfinity F K)
+  ```
+  (everything about `𝒪_∞` itself is found by instance search at `6c9a0a07`: `Valuation.valuationSubring_isDiscreteValuationRing`
+  via `IsRankOneDiscrete (inftyValuation F)`, `IsPrincipalIdealRing.isDedekindDomain`,
+  `ValuationSubring.instIsFractionRingSubtypeMem`, `Submonoid.instIsScalarTowerSubtypeMem`).
+- **Not already in Mathlib.** `grep -n "inftyValuation\|AtInfinity" Mathlib/NumberTheory/FunctionField.lean` finds only
+  the deprecation-era import; the file has `ringOfIntegers := integralClosure F[X] K` with the same three instances
+  (the finite places) and nothing over `∞`; `NumberTheory/RatFunc/Ostrowski.lean` classifies the places of `F(X)` but
+  builds nothing in a finite extension. Probed at `6c9a0a07` (gcft-108 review).
+- **Retires here.** The four declarations of `def:ff-infinite-places` become `\leanok` reuse (0 sorries retired — they
+  are already proved — but 4 declarations deleted and the route paragraphs of their docstrings with them);
+  `FunctionField.finitePlaceEquiv` (`thm:ff-places-partition`, S14's other half) would then be stated in Mathlib
+  vocabulary only.
+- **Status.** Not opened (PR-ready as is: 4 declarations, 0 sorries, Mathlib's own `ringOfIntegers` pattern; the
+  `DecidableEq (RatFunc F)` binder is the one `RatFunc.inftyValuation` already carries)
+
+### M5 — equivalent surjective `ℤᵐ⁰`-valued valuations are equal; the adic completion at `v` is the adic completion of the DVR `R_v` *(proposed; gcft-106-height-one-to-finite-place; S15)*
+- **Target.** Part (a), the valuation lemma: `Mathlib/RingTheory/Valuation/Discrete/Basic.lean`, section `IsEquiv` at the
+  end of the file (where `IsRankOneDiscrete.of_isEquiv` lives; `generator_eq_exp_neg_one_of_surjective` in the same file
+  is the "normalised = surjective onto `ℤᵐ⁰`" convention it completes). Part (b), the comparison:
+  `Mathlib/RingTheory/DedekindDomain/AdicValuation/Completion.lean` (where `adicCompletion.equiv`, `valued_coe`,
+  `denseRange_algebraMap` live), importing `Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing` for
+  `IsDiscreteValuationRing.maximalIdeal` and `maximalIdeal_valuation_isEquiv`.
+- **Statement.** `GlobalClassFieldTheory/Foundations/Place.lean` (sorry-free and axiom-clean since gcft-106). Part (a),
+  verbatim:
+  ```lean
+  theorem Valuation.IsEquiv.eq_of_surjective {F : Type*} [Field F] {v w : Valuation F ℤᵐ⁰}
+      (h : v.IsEquiv w) (hv : Function.Surjective v) (hw : Function.Surjective w) : v = w
+  ```
+  Part (b), restated in Mathlib vocabulary (here `toFinitePlace K v` is the subtype `⟨v.valuationSubringAtPrime K, _⟩`
+  and `(toFinitePlace K v).toHeightOneSpectrum` is definitionally `IsDiscreteValuationRing.maximalIdeal
+  (v.valuationSubringAtPrime K)`), inside the target's `variable {R : Type*} [CommRing R] [IsDedekindDomain R]
+  (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K] (v : HeightOneSpectrum R)` and with
+  `local notation "𝔪" => IsDiscreteValuationRing.maximalIdeal (v.valuationSubringAtPrime K)`:
+  ```lean
+  @[simp] theorem valuation_maximalIdeal_valuationSubringAtPrime : 𝔪.valuation K = v.valuation K
+  /-- The completion of the identity of `K`: `adicCompletion.equiv`, then
+  `UniformSpace.Completion.mapRingEquiv (WithVal.congr _ _ (RingEquiv.refl K))` along
+  `Valuation.IsEquiv.uniformContinuous_congr`, then `adicCompletion.equiv.symm`. -/
+  def adicCompletionEquivValuationSubringAtPrime : v.adicCompletion K ≃A[K] 𝔪.adicCompletion K
+  theorem eq_adicCompletionEquivValuationSubringAtPrime (f : v.adicCompletion K ≃A[K] 𝔪.adicCompletion K) :
+      f = adicCompletionEquivValuationSubringAtPrime K v
+  @[simp] theorem valued_adicCompletionEquivValuationSubringAtPrime_apply (x : v.adicCompletion K) :
+      Valued.v (adicCompletionEquivValuationSubringAtPrime K v x) = Valued.v x
+  @[simp] theorem adicCompletionEquivValuationSubringAtPrime_mem_adicCompletionIntegers_iff {x} :
+      adicCompletionEquivValuationSubringAtPrime K v x ∈ 𝔪.adicCompletionIntegers K ↔ x ∈ v.adicCompletionIntegers K
+  ```
+  (+ the two `symm` forms). Proofs as in `Place.lean`: (a) a uniformiser of `v` is one of `w` (`lt_one_iff_lt_one`,
+  `le_iff_le`), then `x π^{log(v x)}` has `v = 1 ⇔ w = 1`; (b) `IsEquiv` from `maximalIdeal_valuation_isEquiv` +
+  `isEquiv_iff_valuationSubring` + `valuationSubringAtPrime_eq_valuationSubring`, upgraded to `=` by (a) with both
+  `valuation_surjective`s; uniqueness by `DenseRange.equalizer`; the pins by `DenseRange.induction_on` with the closed
+  set from `Valued.locally_const`.
+- **Not already in Mathlib.** At `6c9a0a07` (gcft-106 review): `RingTheory/Valuation/` has `IsEquiv.orderMonoidIso₀`
+  (an order isomorphism of value groups) but no lemma that an `IsEquiv` between surjective `ℤᵐ⁰`-valued valuations is
+  an equality; `IsDiscreteValuationRing.maximalIdeal_valuation_isEquiv` gives only `IsEquiv` with `A.valuation`;
+  `grep adicCompletion Mathlib/RingTheory/Valuation/Discrete/` is empty; `Valuation.IsEquiv.uniformEquiv`/`uniformContinuous_congr`
+  exist on `WithVal` but are not applied to `adicCompletion`.
+- **Retires here.** `Valuation.IsEquiv.eq_of_surjective` (deleted); `valuation_toHeightOneSpectrum_toFinitePlace`,
+  `adicCompletionRingEquiv`, `eq_adicCompletionRingEquiv`, `valued_adicCompletionRingEquiv_apply`/`_symm_apply`,
+  `adicCompletionRingEquiv_mem_integers_iff`/`_symm_mem_adicCompletionIntegers_iff` become `rfl`/one-line wrappers over
+  the Mathlib names (0 sorries retired — already proved; ~110 lines of proof leave the repo); `toFinitePlace_injective`
+  stays (it is about the project's `toFinitePlace`).
+- **Status.** Not opened (part (a) PR-ready as is: one 25-line lemma, `Field F`, `ℤᵐ⁰`; part (b) needs the restatement
+  above, mechanical)
+
 *S5 (`LocallyCompactSpace (AdeleRing K)`), S6 (`K` discrete / `𝔸_K ⧸ K` compact), S8 (the `S`-unit theorem), S9–S14
-(non-cyclic Kummer theory — coordinate with local-cft's Part IV M10, which proposes the pairing on `Kˣ ∩ Lˣⁿ` for an
+(S14 only in its `thm:ff-places-partition` half after M4; non-cyclic Kummer theory — coordinate with local-cft's Part IV M10, which proposes the pairing on `Kˣ ∩ Lˣⁿ` for an
 arbitrary finite Galois `L/K`, while the scaffold's `Field.kummerPairing` is indexed by `Δ`; extensions of adic
 completions; decomposition group ≃ local Galois group; the Galois action on adèles; ray class groups; function-field
 places at `∞`) keep their S-entries in `dashboard/upstream-suggestions.md`: their Lean statements exist (the scaffold

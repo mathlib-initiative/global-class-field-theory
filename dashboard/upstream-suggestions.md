@@ -31,8 +31,8 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions) | `thm:decomposition-equiv-local-galois` | proposed |
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group`, `thm:ray-class-group-finite` | proposed |
-| S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed |
-| S15 | Equivalent surjective `ℤᵐ⁰`-valued valuations are equal; `adicCompletion` at `v` ≃ at the localisation `R_v` | `RingTheory/Valuation/Discrete/Basic`, `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:height-one-to-finite-place` (proved here) | proposed |
+| S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed (definition half proved at gcft-108 → `TechDebt.md` M4, PR-ready; partition half open) |
+| S15 | Equivalent surjective `ℤᵐ⁰`-valued valuations are equal; `adicCompletion` at `v` ≃ at the localisation `R_v` | `RingTheory/Valuation/Discrete/Basic`, `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:height-one-to-finite-place` (proved here) | proposed (proved at gcft-106 → `TechDebt.md` M5; the valuation lemma PR-ready, the comparison to be restated in Mathlib vocabulary) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -204,7 +204,14 @@ pinned Mathlib `6c9a0a07`.
   classification (`NumberTheory/RatFunc/Ostrowski.lean`) exist; nothing for finite extensions of `𝔽_q(t)` at `∞`
   (grep `ringOfIntegersAtInfinity`, `inftyValuation` in `FunctionField.lean`: none).
 - **Retires here.** `def:ff-infinite-places`, `thm:ff-places-partition`.
-- **Status.** proposed
+- **Status.** proposed. *Progress (2026-11-21, review of `gcft-108-ff-infinite-places`):* the definition half is now
+  sorry-free and axiom-clean in this repo — `ringOfIntegersAtInfinity`, `instIsDedekindDomain :=
+  integralClosure.isDedekindDomain (inftyValuation Fq).valuationSubring (RatFunc Fq) K`, `instIsFractionRing :=
+  integralClosure.isFractionRing_of_finite_extension (RatFunc Fq) K`, `InfinitePlace` — four declarations in exactly
+  the pattern of Mathlib's `FunctionField.ringOfIntegers` (same file, same three instances over `F[X]`), with every
+  fact about `𝒪_∞` itself instance-found at `6c9a0a07`. Graduated to `TechDebt.md` Part IV **M4** (target, statement,
+  probe evidence there); `thm:ff-places-partition` (`FunctionField.finitePlaceEquiv`, still sorried, task gcft-109)
+  remains the open half of this entry.
 
 ### S15 — equivalent normalised valuations are equal; the completion at `v` is the completion at `R_v`
 - **Target.** `Mathlib/RingTheory/Valuation/Discrete/Basic.lean` (next to `IsRankOneDiscrete.of_isEquiv`) for the
@@ -226,4 +233,9 @@ pinned Mathlib `6c9a0a07`.
   `valued_adicCompletionRingEquiv_apply`, `adicCompletionRingEquiv_mem_integers_iff`, …) — node
   `thm:height-one-to-finite-place`. Upstreamed, the general lemma and the comparison would move to Mathlib and the
   `toFinitePlace`-indexed declarations here would become thin wrappers.
-- **Status.** proposed
+- **Status.** proposed. *Review of `gcft-106-height-one-to-finite-place` (2026-11-21):* the probe above re-run by the
+  reviewer at `6c9a0a07` (no `IsEquiv → =` lemma for `ℤᵐ⁰`-valued valuations — Mathlib has `IsEquiv.orderMonoidIso₀`
+  between value groups and nothing about the automorphism of `ℤᵐ⁰` being trivial; no `adicCompletion` under
+  `Valuation/Discrete/`); all nine declarations axiom-clean. Graduated to `TechDebt.md` Part IV **M5** with the
+  comparison restated in Mathlib vocabulary (`IsDiscreteValuationRing.maximalIdeal (v.valuationSubringAtPrime K)`,
+  which is what `(toFinitePlace K v).toHeightOneSpectrum` is definitionally).
