@@ -128,6 +128,17 @@ def localComponent [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] (v :
       { toLinearMap := (component L w).toAdditive.toIntLinearMap
         isIntertwining' := sorry }) 2
 
+/-- The isomorphism `H²(G, J_L) ≅ ⊕_v H²(Gal(L_w/K_v), L_wˣ)` is `c ↦ ∑_v ι_v(c_v)` (a finite sum),
+with the local components `c_v` at the chosen places `w = over L v`. -/
+-- blueprint: thm:idele-h2-local-brauer
+theorem groupCohomologyTwoIso_hom_apply [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (c : groupCohomology (galRep K L) 2) :
+    (groupCohomologyTwoIso K L).hom.hom c =
+      ∑ᶠ v : Place K, (Sigma.ι (fun v : Place K =>
+          groupCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) 2)
+        v).hom ((localComponent K L v (Place.over L v)).hom c) :=
+  sorry
+
 /-- The change-of-layer map `Hⁿ(Gal(M/K), J_M) → Hⁿ(Gal(N/L), J_N)` for compatible towers (the
 analogue of local-cft's `groupCohomology.galoisUnitsMap`): inflation for `K = L`, restriction for
 `M = N`. -/

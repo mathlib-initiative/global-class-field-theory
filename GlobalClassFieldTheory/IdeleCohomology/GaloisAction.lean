@@ -8,6 +8,7 @@ module
 public import GlobalClassFieldTheory.Foundations.AdeleRing
 public import GlobalClassFieldTheory.Galois.DecompositionGroup
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations
+public import LocalClassFieldTheory.Foundations.GaloisUnitsMap
 
 /-!
 # The Galois action on adèles, idèles and idèle classes
@@ -29,6 +30,7 @@ local norms.
 * `IsGlobalField.IdeleGroup.galRepInvariantsEquiv`,
   `IsGlobalField.IdeleClassGroup.galRepInvariantsEquiv`: the invariants of `J_L` and `C_L`.
 * `IsGlobalField.IdeleClassGroup.map`: the transition map `C_K → C_L`.
+* `IsGlobalField.IdeleClassGroup.galoisMap`: its effect on cohomology (inflation, restriction).
 * `IsGlobalField.IdeleGroup.norm`, `IsGlobalField.IdeleClassGroup.norm`: idèlic norms.
 
 ## Implementation notes
@@ -194,6 +196,21 @@ theorem IdeleClassGroup.map_smul {M : Type} [Field M] [Algebra L M] [Algebra K M
     [Normal K L] (σ : Gal(M/K)) (x : IdeleClassGroup L) :
     σ • IdeleClassGroup.map L M x = IdeleClassGroup.map L M (AlgEquiv.restrictNormal σ L • x) :=
   sorry
+
+/-- The change-of-layer map `Hⁿ(Gal(M/K), C_M) → Hⁿ(Gal(N/L), C_N)` for compatible towers, induced
+by the transition map `C_M → C_N` (the analogue of local-cft's `groupCohomology.galoisUnitsMap`):
+inflation for `K = L`, restriction for `M = N`. -/
+-- blueprint: def:idele-class-transition
+def IdeleClassGroup.galoisMap (K L M N : Type) [Field K] [Field L] [Field M] [Field N]
+    [Algebra K L] [Algebra K M] [Algebra K N] [Algebra L N] [Algebra M N] [IsScalarTower K L N]
+    [IsScalarTower K M N] [Normal K M] [IsGlobalField M] [IsGlobalField N] [FiniteDimensional M N]
+    (n : ℕ) :
+    groupCohomology (IdeleClassGroup.galRep K M) n ⟶
+      groupCohomology (IdeleClassGroup.galRep L N) n :=
+  groupCohomology.map (groupCohomology.galoisRestrictHom K L M N)
+    (Rep.ofHom
+      { toLinearMap := (IdeleClassGroup.map M N).toAdditive.toIntLinearMap
+        isIntertwining' := sorry }) n
 
 /-- **Invariant idèle classes**: `C_L^{Gal(L/K)} = C_K` via `C_K → C_L` (Hilbert 90 for `Lˣ`). (NSW
 VIII §1: "a straightforward application of Hilbert's Satz 90 implies `C_K = C^{G_K}`".) -/
