@@ -124,3 +124,12 @@ notes: |
   OK (37 \leanok nodes). Note for reviewers: its `--lean` mode probes `\leanok` names against
   Mathlib/CFT/local-cft only, so project nodes certified `\leanok` by proof tasks will show there as
   "missing" by construction (review tool, not a gate check).
+
+  Validation: `lake build` green (0 own-module warnings besides the 293 anchored sorry notices,
+  295 -> 293); `python3 dashboard/generate.py` (367 sorries, strict 0); `python3
+  scripts/sorry_census.py --set-baseline` (369 -> 367); `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (axiom sweep pass, anchoring OK, naming OK, debt 0 sites, pins OK). Review
+  tool `scripts/blueprint_uses_walk.py`: this node's edges are all `direct`/`same-node`; its overall
+  FAIL is pre-existing and unrelated (upstream `\leanok` names not imported by the root module, 4
+  aux-cache artifacts). The blueprint PDF (`pdflatex print.tex`, two passes) builds with no undefined
+  reference.
