@@ -27,6 +27,13 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S7 | `IsEmpty (NumberField.InfinitePlace K)` in positive characteristic | `NumberTheory/NumberField/InfinitePlace/Basic` | `thm:infinite-place-global` | proposed |
 | S8 | The `S`-unit theorem (`Set.unit K` f.g. of rank `#S − 1`), declared TODO in Mathlib's `SInteger.lean` | `NumberTheory/NumberField/Units/…` / `RingTheory/DedekindDomain/SInteger` | `thm:s-unit-theorem` | proposed |
 
+Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
+(`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
+leaning on Mathlib's cyclic Kummer theory and local-cft's `norm_units_surjective`), so **no new S-entry**; S1–S8 stand
+unchanged, re-confirmed against the same pins. One shape note for S-entries to come: `IdeleGroup.absValue` now lands as
+a `ContinuousMonoidHom` into `ℝ≥0ˣ`; if Mathlib's `NumberField.AdeleRing` norm grows a multiplicative/continuous form,
+the NF half of `def:idele-norm` becomes reuse through `thm:nf-adele-ring-equiv` rather than a new definition.
+
 Further Mathlib-shaped nodes nominated by the blueprint but **not yet probed beyond the name check** (add an
 S-entry when a scaffold statement exists): non-cyclic Kummer theory (`Field.kummerExtension`, `kummerPairing_nondegenerate`,
 `thm:kummer-correspondence`); `adicCompletion` algebra/`ValuativeExtension`/`FiniteDimensional` for `w ∣ v` and

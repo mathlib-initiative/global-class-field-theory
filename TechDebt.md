@@ -19,9 +19,11 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-21 by the reviewer at the review of `gcft-00-blueprint` (worker commit `631d2a1`;
-blueprint only, no Lean). All counts zero, unchanged from bootstrap; see the `Dependencies` block of
-`dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
+*Last synced: 2026-11-21 by the reviewer at the second-round review of `gcft-00-blueprint` (worker commit
+`51c83f1`, the revision of `631d2a1`; blueprint only, no Lean). Regenerated at review: `dashboard/SUMMARY.md`
+byte-identical to the committed file (`git status` clean after `python3 dashboard/generate.py`). All counts zero,
+unchanged from bootstrap; see the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the
+dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -39,7 +41,7 @@ blueprint only, no Lean). All counts zero, unchanged from bootstrap; see the `De
 | dependency | pinned rev | strict | respectTransparency | sorries | ledger |
 |---|---|---:|---:|---:|---|
 | `cft` (CFT_clean) | `e73f1a875` | 792 | 431 (4 upstream-mirrored; 427 removable) | n/a in its SUMMARY (0 by its axiom sweep) | `.lake/packages/cft/TechDebt.md` (§G43 is the latest bump entry); `dashboard/SUMMARY.md` there: 170 `erw`, 33 `maxHeartbeats`, 1688 soft `change` |
-| `localClassFieldTheory` | `3a963635f` | 0 | 0 | 0 | `.lake/packages/localClassFieldTheory/TechDebt.md` (6 soft `change`/`convert`, all annotated removable) |
+| `localClassFieldTheory` | `3a963635f` | 0 | 0 | 0 | `.lake/packages/localClassFieldTheory/TechDebt.md`; its `dashboard/SUMMARY.md`: 6 soft `convert` sites in 3 modules — `Foundations.Layers` 1 (`isDiscrete_unitsRep`, annotated removable), `InvariantMap.Order` 4 (`NormalBasisLatticeBound.*`, annotated `removable:false`, cause `idiomatic`), `Unramified.Basic` 1 (`frobenius_restrict`, annotated `removable:false`, cause `idiomatic`); all 6 carry entries in its `annotations.json` |
 | `mathlib` | `6c9a0a07` | — | — | — | (pin only) |
 
 Open dependency-change proposals under `upstream/`: 0.
@@ -173,6 +175,30 @@ without proof. Nodes proving such results say "proof not in NSW" and sketch the 
 statement that disagrees with the brief must be checked against the NSW text (a PDF-to-text extraction lives at
 `/tmp/gcft00/nsw.txt` on the box; grep `(8.1.n)`), never resolved in favour of the brief by default.
 
+**A `\uses` edge audit is a correctness check, not bookkeeping (gcft-00 round 2).** The two blocking defects of
+round 1 were both *edge* defects with no wrong statement behind them: a true theorem (F. K. Schmidt, `degree_surjective`)
+declared with Chapter-0 edges and a sketch that restated the claim, and a true inequality whose sketch attributed its
+core step to a node that does not prove it. Neither the DAG checker nor the PDF build can see this; only reading each
+sketch and asking "does the cited node actually give this?" does. The fix pattern worth keeping: when a node's honest
+proof needs a *later* chapter, do **not** add a forward proof-only edge to the early node — a Lean module cannot import
+forward — **move the node** (keep the `\lean` name) to the chapter whose module can import what the proof needs
+(`thm:ff-degree-surjective` now sits next to `def:ff-constant-extension` and must live in a module importing
+`FirstInequality/Basic.lean`; the scaffold must honour that, see Part III). And when a sketch names a sub-lemma
+("the delicate core"), that sub-lemma is a node, with its own `\lean` names and edges (`thm:chevalley-intersection`
+(a)–(c)); a sketch that says "reconstruct it before formalising" is a request for a node, not a proof.
+
+**Replayed dependency warnings in `lake build` are the dependency's documented residuals, not ours (gcft-00 round 2).**
+The gate's build log replays CFT_clean warnings (`GroupHomologyIsoComparison:64` unusedDecidableInType,
+`HomologyIndIsoCoinf:683` "Unscoped option maxHeartbeats", `DiagonalCornerBridge:162` / `Compat:2990` /
+`DeflationCupProjectionGenuineDecoupledBase:163` concreteInstances). They are exactly the 7 residuals CFT_clean's ledger
+records at the pinned rev (`.lake/packages/cft/TechDebt.md` §G43(C), with §C25/§C27 for their origin); the gate's
+own-module filter correctly reports `own-module warnings: 0`. Never "fix" them here (no `set_option linter.X false`,
+no edits under `.lake/`); if one of them ever matters to a proof of ours it becomes an `upstream/cft/` proposal, and
+until then it is inherited exposure recorded in Part III. The `HomologyIndIsoCoinf` site is a measured, commented
+`maxHeartbeats 400000` + `respectTransparency false` pair on the Shapiro/coinflation compatibility — precisely the
+machinery `thm:local-factor-shapiro`/`thm:idele-cohomology` will import; the scaffold reviewer should list it under
+inherited debt the moment `IdeleCohomology/LocalFactors.lean` imports `TateCohomology.Shapiro*`.
+
 ---
 
 # Part III — Log
@@ -249,6 +275,93 @@ synthesisation order for `Fq`); cyclic-first global `inv` (NSW (8.1.20)–(8.1.2
 functoriality change needed); `H³(G,J_L)=0` dropped (needs local duality, unused). Mathlib asks nominated by the
 blueprint are seeded as S1–S8 in `dashboard/upstream-suggestions.md` (status proposed; evidence = the review's
 `#synth` probes).
+
+### 2026-11-21 — task gcft-00-blueprint (review of `51c83f1`, revision of `631d2a1`; verdict approve)
+
+**Scope.** The worker's response to the round-1 `request_changes` (ledger `1499a4e`): `blueprint/src/content.tex`
+(+203/−29 lines), `blueprint/src/print.tex` (one Unicode declaration, U+209C for `→ₜ*`/`≃ₜ*`), `blueprint/README.md`
+(node count), `tasks/gcft-00-blueprint.yaml` (REVISION 1 notes). Still blueprint only: no Lean, no `upstream/`
+proposal, no edit to any reviewer-owned or operator-owned file (checked per commit: the worker's two commits touch
+only `blueprint/**`, `scripts/blueprint_dag_check.py`, `tasks/`). Net: 218 → 220 nodes, 323 → 327 NEW `\lean` names,
+critical-path depth 40 → 41 (the honest hard-node-5 chain now runs `frobenius-generate → chevalley-places →
+chevalley-intersection → second-inequality-kummer`).
+
+**Both blocking items verified fixed, mathematics checked step by step.** (1) F. K. Schmidt: `degree_surjective`
+moved, `\lean` name unchanged, into the new leaf node `thm:ff-degree-surjective` (Ch10, after
+`def:ff-constant-extension`) with proof-edges `{def:ff-constant-extension, thm:first-inequality-corollaries,
+thm:idele-norm-image}`; the proof (in `K_d`, `d = gcd` of place degrees, every place has local degree
+`d/gcd(d, deg v) = 1`, so `N C_{K_d} = C_K` and `d = 1` by the first inequality) is correct; the node is referenced
+only in prose, `def:ff-constant-extension` depends only on Ch0/Ch1 nodes, so no cycle; `thm:idele-class-one-split`
+keeps the NF splitting with an explicit section (`√x` at a complex place). (2) Hard node 5: new node
+`thm:chevalley-intersection` with `D = ∏_S K_v^{×p} × ∏_{S'} K_v^× × ∏ U_v` and (a) `D ⊆ N_{L/K} J_L` (three local
+cases), (b) `K_S^× → ∏_{S'} U_v/U_v^p` onto by Kummer duality against the Frobenius basis of `Gal(T/L)` (kernel = the
+annihilator of `Gal(T/L)`, of order `p^s/p^{s−1} = p`), (c) `K^× ∩ D = (K^×_{S∪S'})^p` via `M = K(b^{1/p})`, the local
+norm groups, `J_K = K^× J_{K,S}` and (b), then the first inequality; `thm:chevalley-places` now states `#S' = s−1`
+with Frobenii a basis (the inert/split dichotomy for prime degree is right); `thm:second-inequality-kummer`
+assembles `[J_K : K^× D] = p^{2s}/p^{2s−1} = p` (the archimedean factors of `[K_v^× : K_v^{×p}]` are consistent: a
+real place forces `p = 2`, where `[ℝ^× : ℝ^{×2}] = 2 = p·#μ_p/|p|_v`). I also re-derived `K_S^× ∩ K^{×p} = K_S^{×p}`
+(needed for the perfect pairing to be on `K_S^×/K_S^{×p}`) and the `s = 1` degenerate case (FF, class number 1:
+`S' = ∅`, `T = L` a constant-field extension; the argument collapses to `thm:chevalley-units-intersection`). The
+false attribution and the "reconstruct it" warning are gone; the "not in NSW" remark is kept. All four optional
+items done as suggested (`absValue : IdeleGroup K →ₜ* ℝ≥0ˣ`; the FF cokernel `Ẑ/ℤ` as explicit prose in
+`thm:ff-hilbert-class-field` with the (8.1.26) diagram; the 2-part of `thm:exists-cyclic-of-degree` via
+`ℚ(ζ_{2^{a+2}})^+`, `(ℤ/2^{a+2})^×/{±1}` cyclic generated by `5`; `thm:frobenius-compare` cites the paragraph before
+(9.1.3)).
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by me → `GLOBAL-CFT GATE PASS` (build green 10456 jobs, census 0 ≤
+baseline 0, dashboard fresh, aggregator OK, axiom sweep 0/0, anchoring vacuous, naming lint OK, **own-module warnings:
+0**, 0 strict sites, pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`). The build log replays 5 of
+CFT_clean's 7 documented residual warnings (§G43(C)) — not ours, see Part II (**Replayed dependency warnings…**).
+`python3 scripts/blueprint_dag_check.py --lean` re-run → OK: 220 nodes, 35 `\leanok`, all 238 reused names resolve
+in the pinned build, none of the 327 NEW names exists, acyclic, no `\lean` name twice, no umbrella namespace, analytic
+chapter isolated, depth 41. PDF rebuilt from a `/tmp` copy (`latexmk -pdf -interaction=nonstopmode -halt-on-error
+print.tex`): exit 0, 42 pages, 0 undefined references, only the pre-existing cosmetic `page.1` duplicate-destination
+warning. plasTeX web build (`uv tool run --from leanblueprint plastex -c plastex.cfg web.tex`): exit 0, dependency
+graph generated and containing both new nodes. NSW re-verified against the text for everything this revision touches
+or leans on: the paragraph before (8.1.20) ("in general not surjective" — correction I), the (8.1.20) proof (=
+`thm:h2-cyclic-comparison`), (8.1.24)–(8.1.26) and the F. K. Schmidt footnote, (8.2.1)(ii)/(iii) and its Remark
+deferring "all open subgroups have finite index" to (8.3.14), (9.1.2) (density definition), the Frobenius paragraph
+before (9.1.3), (9.1.3) stated without proof. One citation nit (non-blocking, left as an info comment): the relation
+`δ_Ω(S) = δ_k(S ∩ cs(Ω|k))·[Ω:k]` quoted by `thm:density-split-primes` as "(9.1.2) remark" is printed just after
+(9.1.3).
+
+**Checks (per the review brief).** 1 statement faithfulness: PASS (round-1 defects closed; no statement weakened; `K :
+Type`, `Gal(SeparableClosure K/K)`, NF/FF discipline, `inv_∞ = 1/2` and `π_v ↦ Frob` unchanged). 2 right stacks: PASS
+(unchanged: CFT_clean profinite layer stack, local-cft at completions through the gateway instance, Mathlib NF
+idèles via `thm:nf-adele-ring-equiv`; the new node names live in `IsGlobalField.*`, no second local theory, no
+redefinition). 3 reference discipline: PASS (the Chevalley core is explicitly "not in NSW" with the classical argument
+in the node; no other formalisation cited). 4 genuinely proved: n/a (no proofs); hard-node splits 1–8 now all PASS
+(5 was the open one). 5 quality: PASS (no Lean; blueprint builds both ways; task notes and README counts updated).
+
+**Mirror.** Re-synced from a regeneration at review: all zero; dependency rows unchanged (`cft` 792 strict / 431
+respectTransparency / 170 erw / 33 maxHeartbeats; `localClassFieldTheory` 0/0/0, 6 soft); 0 open proposals.
+*Correction to the round-1 entry:* local-cft's 6 soft markers sit in `Foundations.Layers` (1), `InvariantMap.Order`
+(4) and `Unramified.Basic` (1) per its `dashboard/SUMMARY.md`, not in `GroupCohomology.Galois`; all 6 are annotated in
+its `annotations.json` (1 removable, 5 `removable:false` cause `idiomatic`). **Debt added:** none (no Lean).
+**Debt removed:** none. **Net delta:** strict 0 → 0, soft 0 → 0, inherited 0 → 0. **Frontier:** 0 → 0 (baseline 0;
+the scaffold `gcft-01` will raise it by exactly the anchored NEW names — 327 names across 184 to-prove nodes is the
+expected order of magnitude; the scaffold reviewer compares the census against that figure).
+
+**Inherited — still none; the prospective list of the round-1 entry stands, with two refinements.** (i) The
+Shapiro/coinflation compatibility `HomologyIndIsoCoinf` carries CFT_clean's only *measured* `maxHeartbeats 400000` +
+`respectTransparency` pair in the blast radius of `thm:local-factor-shapiro`/`thm:idele-cohomology` (§G43(C) lists it
+as an unscoped-option residual); record it the day `IdeleCohomology/LocalFactors.lean` imports it. (ii) local-cft's
+soft `convert` in `isDiscrete_unitsRep` (`Foundations.Layers`) is the template `thm:idele-class-rep-discrete` mirrors
+line by line, and `frobenius_restrict` (`Unramified.Basic`) sits under `LocalField.frobenius` used by
+`thm:frobenius-compare`; if the mirrored proofs inherit the same `convert`, annotate them with local-cft's
+`needs:` (a carrier-typed `AddEquiv` with its `ρ` lemma) rather than a fresh justification. The hard-node-5 chain adds
+no new dependency surface: `thm:chevalley-intersection` leans on Mathlib's cyclic Kummer theory, local-cft's
+`LocalField.IsUnramified.norm_units_surjective` (0 strict) and this repo's own Ch0–4 nodes.
+
+**For the scaffold (gcft-01) — consequences of this revision the reviewer will check.** `degree_surjective` must
+*not* be laid down in `Foundations/IdeleNorm.lean` (its proof needs `FirstInequality/Basic.lean`); the module that
+holds it (`FunctionField/ConstantFieldExtension.lean` or a sibling) imports `FirstInequality/Basic.lean`, which is
+fine for its importers `InvariantMap/*`. `absValue` has codomain `ℝ≥0ˣ` as a `ContinuousMonoidHom`;
+`absValueOneProdEquiv : IdeleClassGroup K ≃ₜ* absValueOne K × ℝ≥0ˣ`. The four new names of
+`thm:chevalley-intersection` (`IdeleGroup.chevalleyCoreSubgroup`, `chevalleyCoreSubgroup_le_range_norm`,
+`exists_mem_sUnits_forall_exists_pow_eq_mul`, `inf_chevalleyCoreSubgroup_eq_pow`) take `S'` as data satisfying
+`thm:chevalley-places`' conclusion (`#S' = s−1`, Frobenii a basis of `Gal(T/L)`) — the scaffold should state (b)/(c)
+with that hypothesis explicit, not re-choose `S'` inside.
 
 ---
 
