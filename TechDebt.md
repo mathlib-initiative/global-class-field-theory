@@ -19,15 +19,19 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-21 by the reviewer at the review of `gcft-02-nodetasks` (worker commit `555d84a`; task files
-only — 184 node tasks, no Lean/blueprint/dashboard/baseline change). Regenerated at review: `dashboard/SUMMARY.md`
-byte-identical to the committed file after `python3 dashboard/generate.py`; every figure below is unchanged from the
-`gcft-01-scaffold` sync (worker commit `72caa2a`), which was the one permitted RAISE of the frontier (369 anchored
-sorries in 295 declarations, baseline 0 → 369); strict debt stays 0; the only movement in a marker class remains the 2
-soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable — Mathlib's
-`RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; its retirement is now routed to task `gcft-116`).
-Dependency rows unchanged (pins not moved). See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the
-dependencies' headline figures.*
+*Last synced: 2026-11-21 by the reviewer at the review of `gcft-101-polynomial-finite-quotients` (worker commit
+`0b7966f`; `Polynomial.instHasFiniteQuotients` proved, no marker touched). Regenerated at review: `dashboard/SUMMARY.md`
+byte-identical to the committed file after `python3 dashboard/generate.py`. **Figures are those of the reviewed branch**,
+which forked from `main` at `7ecaccb`, BEFORE `gcft-108-ff-infinite-places` (`Foundations.Place` 8 → 6) merged: on this
+branch the frontier is 369 → 368 anchored sorries, 295 → 294 sorried declarations, baseline 369 → 368
+(`Foundations.GlobalField` 5 → 4); `main` stands at 367 after gcft-108; the two tasks touch disjoint modules, so the merged
+tree measures **366** (the merge is a known race on `scripts/.sorry-baseline` and `dashboard/SUMMARY.md` — see the Part III
+entry's *Merge* paragraph for the mechanical resolution; the mirror is re-synced at the next review from the merged tree).
+Strict debt stays 0; the only movement in a marker class remains the 2 soft `change` sites under one key
+(`Foundations.AdeleRing::change::mulSingle`, annotated removable — Mathlib's `RestrictedProduct.mulSingle_one`/
+`mulSingle_mul` retire them; its retirement is routed to task `gcft-116`). Dependency rows unchanged (pins not moved;
+neither package is reached by the new proof term). See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins
+and the dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -40,7 +44,7 @@ dependencies' headline figures.*
 | seam | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | | |
 | change / convert *(soft)* | 2 | 1 | `Foundations.AdeleRing` 2 (both in `AdeleRing.mulSingle`, one key, annotated removable) | 0 |
-| **sorry frontier** | **369** | **52** | baseline 369 (`scripts/.sorry-baseline`); densest: `IdeleCohomology.GaloisAction` 35 · `Galois.PlacesOver` 18 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `IdeleCohomology.LocalFactors` 15 · `Foundations.AdeleRing` 13 · `FormationModule.IdeleClassRep` 12; per directory (summed from the dashboard's per-module table): `Foundations` 56 (8 modules) · `Galois` 37 (3) · `IdeleCohomology` 70 (4) · `Archimedean` 16 (2) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 32 (5) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 30 (6) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
+| **sorry frontier** | **368** (this branch; `main` 367; merged tree 366) | **52** | baseline 368 on this branch (`scripts/.sorry-baseline`; 366 after the merge with `main`); densest: `IdeleCohomology.GaloisAction` 35 · `Galois.PlacesOver` 18 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `IdeleCohomology.LocalFactors` 15 · `Foundations.AdeleRing` 13 · `FormationModule.IdeleClassRep` 12; per directory (summed from the dashboard's per-module table, this branch): `Foundations` 55 (8 modules; `GlobalField` 5 → 4 at gcft-101; `Place` 8 → 6 at gcft-108 on `main`, so 53 once merged) · `Galois` 37 (3) · `IdeleCohomology` 70 (4) · `Archimedean` 16 (2) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 32 (5) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 30 (6) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
 
 | dependency | pinned rev | strict | respectTransparency | sorries | ledger |
 |---|---|---:|---:|---:|---|
@@ -292,6 +296,58 @@ adoption sweep (Part I §3 step 6). This is honest because the inherited sorries
 census is textual) and the blueprint never claims more than the kernel proves; it is *not* a licence to reach
 `sorryAx` through anything else — any other `sorryAx` means a dependency is not done and the task stays open.
 Reviewers of proof tasks should re-run the trace, not read it.
+
+**`\leanok` now also means "proved here, axiom-clean" — and `blueprint_dag_check.py --lean` has not caught up (gcft-108
+review).** `blueprint/README.md` fixes the convention for the proof phase: once every `\lean{}` declaration of a node is
+sorry-free and axiom-clean, `\leanok` goes on the node's statement and its `proof` (a `definition` has no `proof`
+environment, so the statement alone). The `--lean` probe's check 6 still equates `\leanok` with "exists upstream" and
+imports only Mathlib/CFT_clean/local-cft, so from the first proved in-repo node on it prints `\leanok NAME DOES NOT
+RESOLVE` for every proved name — a tooling false alarm, not a defect of the contribution (first seen at gcft-108 on the
+four names of `def:ff-infinite-places`). The gate never runs `--lean` (its check (4) is `scripts/blueprint_anchor.py`);
+the static `blueprint_dag_check.py` that the task protocol requires still passes, but its "reused upstream / NEW" split
+now counts proved in-repo names as reused (242/354 instead of 238/358), so those two figures are no longer the
+upstream-reuse census. *What a reviewer does until the probe is fixed:* for every node whose `\leanok` the contribution
+adds, re-derive `#print axioms` for each of its `\lean{}` names in a `lake env lean` scratch importing the project
+module — the honesty content of a proved node's `\leanok` is exactly "`[propext, Classical.choice, Quot.sound]` in the
+project build". *The fix (a tooling task, outside a proof task's write scope and outside the reviewer's):* check 6 should
+accept a `\leanok` name missing upstream iff it resolves in `GlobalClassFieldTheory` and `collectAxioms` stays inside the
+whitelist, report the proved-in-repo names as a third class, and the header comment of `blueprint/src/content.tex`
+("`\leanok` ONLY on nodes whose declarations ALL already exist upstream") must be aligned with `blueprint/README.md`.
+
+**`#synth`-first turns a "medium" node into two one-liners (gcft-108).** Before writing any proof of an instance-shaped
+node, probe the whole chain the target Mathlib lemma wants. For `def:ff-infinite-places` the chain behind
+`integralClosure.isDedekindDomain (inftyValuation Fq).valuationSubring (RatFunc Fq) K` is entirely instance-found at
+`6c9a0a07`: `IsDiscreteValuationRing (inftyValuation Fq).valuationSubring` ← `Valuation.valuationSubring_isDiscreteValuationRing`
+(with `IsCyclic`/`Nontrivial` of the value group from `IsRankOneDiscrete (inftyValuation Fq)`), `IsDedekindDomain` of a
+DVR ← `IsPrincipalIdealRing.isDedekindDomain`, `IsFractionRing 𝒪_∞ (RatFunc Fq)` ← `ValuationSubring.instIsFractionRingSubtypeMem`,
+`IsScalarTower 𝒪_∞ (RatFunc Fq) K` ← `Submonoid.instIsScalarTowerSubtypeMem`, and `FunctionField Fq K` *is*
+`FiniteDimensional (RatFunc Fq) K`; `integralClosure.isFractionRing_of_finite_extension (RatFunc Fq) K` needs no
+separability, which is why `instIsFractionRing` is honestly stated without it. The pattern is Mathlib's own
+(`FunctionField.ringOfIntegers` in `Mathlib/NumberTheory/FunctionField.lean` has the same three instances over `F[X]`),
+so Mathlib's `integralClosure.*` API — stated for `A ⊆ K ⊆ L` with `[IsFractionRing A K] [IsScalarTower A K L]`, which a
+valuation subring of `K` satisfies automatically — is the first thing to reach for at any "integral closure of a DVR /
+Dedekind ring in a finite extension" node (`thm:ff-places-partition`'s localisation step, `def:local-extension`'s
+integral closures). Record the probe output in `notes:`; it is the proof.
+
+**Mathlib-shaped node ⇒ copy Mathlib's own proof shape, then prove PR-readiness by an import-minimal scratch (gcft-101).**
+`Polynomial.instHasFiniteQuotients` is Mathlib's `instance : HasFiniteQuotients ℤ`
+(`RingTheory/Ideal/Quotient/HasFiniteQuotients/Basic.lean`) with `ℤ` replaced by `Fq[X]`: `Submodule.IsPrincipal.principal I`
+turns the ideal into `(f)` (a PID — `obtain ⟨f, rfl⟩`), `simpa using hI` turns `(f) ≠ ⊥` into `f ≠ 0`, and the finiteness
+witness for the quotient is whatever Mathlib already knows about *that* quotient — `ZMod`'s `Finite` for `ℤ`, and for `Fq[X]`
+the fact that `Fq[X] ⧸ span {f}` **is** `AdjoinRoot f` by definition (`def AdjoinRoot f := R[X] ⧸ span {f}`), so
+`(AdjoinRoot.powerBasis hf).finite : Module.Finite Fq (AdjoinRoot f)` and `Module.finite_of_finite Fq (M := AdjoinRoot f)`
+close it; the named `(M := …)` carries the defeq through `exact` (instance search would not unfold `AdjoinRoot`, which is
+not reducible). Two reusable points. (i) *The dimension argument of the blueprint is a power basis, not a `degreeLT`
+quotient*: Part IV's M2 sketched `Polynomial.degreeLT`-quotient finiteness; `AdjoinRoot.powerBasis` is the one-line
+version and is what the Mathlib PR should use. (ii) *PR-readiness is a probe, not a claim*: before marking an S/M entry
+"ready to draft", compile the proof in a `lake env lean` scratch whose ONLY import is the Mathlib target file
+(`import Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic` here) and `#print axioms` it — the worker did, the
+reviewer repeated it: it elaborates and is axiom-clean, so the instance can sit next to the `ℤ` instance with no new import
+(`AdjoinRoot` is already in that file's closure). For the record only (Mathlib keeps no ledger here): `AdjoinRoot.powerBasis`
+→ `powerBasisAux` → `minpoly_root`, and `minpoly_root` is proved under `set_option backward.isDefEq.respectTransparency.types
+false in` (`Mathlib/RingTheory/AdjoinRoot.lean`) — a Prop-level seam inside Mathlib whose shape nothing here depends on.
+The next consumers are `FunctionField.ringOfIntegers.instHasFiniteQuotients` (gcft-102: `of_module_finite Fq[X] _`, now
+unblocked) and `IsGlobalField.FinitePlace.instHasFiniteQuotients` (gcft-115).
 
 ---
 
@@ -681,6 +737,168 @@ compile the *adoption* locally needs 113/115 merged, the proposal itself does no
 the operator's bump should come with the adoption task described in Part I §3 step 6 — no task file can be written
 for it in advance.
 
+### 2026-11-21 — task gcft-108-ff-infinite-places (review of `835f0ef`; verdict approve)
+
+**Scope.** The swarm's first proof task. `GlobalClassFieldTheory/Foundations/Place.lean` (+13/−4): the two instances of
+`def:ff-infinite-places` — `FunctionField.ringOfIntegersAtInfinity.instIsDedekindDomain` and
+`FunctionField.ringOfIntegersAtInfinity.instIsFractionRing` — filled in term mode by
+`integralClosure.isDedekindDomain (RatFunc.inftyValuation Fq).valuationSubring (RatFunc Fq) K` and
+`integralClosure.isFractionRing_of_finite_extension (RatFunc Fq) K`, their docstrings extended with the route and the
+NSW citation; `blueprint/src/content.tex` (+7/−1): `\leanok` on `def:ff-infinite-places` (a `definition`: statement
+only, no `proof` environment) and one sentence naming the route; `dashboard/SUMMARY.md` regenerated;
+`scripts/.sorry-baseline` 369 → 367; the task file (`status: complete`, notes with the `#synth` probes, the
+`#print axioms` results and the downstream kernel trace). Signatures untouched (the diff changes bodies and docstrings
+only; `#check` shows the binder lists of the scaffold). No `upstream/` proposal; no edit to any pin file, script,
+`annotations.json` or this ledger (2 commits, 5 files, all in the worker's write scope).
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by me on the committed tree → `GLOBAL-CFT GATE PASS` (23 s, replayed
+build; green, 0 `error:`; census 367 ≤ baseline 367; dashboard fresh and agreeing (367); aggregator complete; `AXIOM
+SWEEP PASS — 1018 project decls scanned, 519 use sorryAx` (521 at gcft-01: exactly the two instances left the set);
+anchoring OK; naming lint OK; **own-module warnings 0**, 293 "declaration uses sorry" notices (295 − 2 — Lake *replays*
+the cached per-module logs, so the count is measured, not assumed; `Place.lean`'s notices are now at lines
+120/128/138/147/196/208, the six remaining holes); 0 strict sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363
+mathlib=6c9a0a0`). `python3 dashboard/generate.py` at review: `SUMMARY.md` byte-identical to the committed file.
+`python3 scripts/blueprint_dag_check.py` (static) → OK (220 nodes, 36 `\leanok`, 183 to-prove, acyclic, depth 41);
+`--lean` → FAILED on the four names of the node, the tooling false alarm recorded in Part II (**`\leanok` now also
+means …**), not a defect. PDF rebuilt from a `/tmp` copy with `latexmk -pdf -halt-on-error`: exit 0, 43 pages, 0
+undefined references in the final log.
+
+**Reviewer's own checks.** (a) `#print axioms` in a `lake env lean` scratch importing `Foundations.Place`, for all
+four `\lean{}` names of the node (`ringOfIntegersAtInfinity`, `instIsDedekindDomain`, `instIsFractionRing`,
+`InfinitePlace`): `[propext, Classical.choice, Quot.sound]` each — the `\leanok` is earned. (b) `#synth` of every link
+the two Mathlib lemmas need (listed in Part II, **`#synth`-first …**): all found, none supplied by hand. (c) Mathlib
+hypotheses against the statements: `integralClosure.isDedekindDomain A K L` (`RingTheory/DedekindDomain/IntegralClosure.lean`)
+wants `[IsDedekindDomain A] [IsFractionRing A K] [IsScalarTower A K L] [FiniteDimensional K L] [Algebra.IsSeparable K L]`
+— exactly `[FunctionField Fq K] [Algebra.IsSeparable (RatFunc Fq) K]`; `integralClosure.isFractionRing_of_finite_extension`
+(`RingTheory/Localization/Integral.lean`) needs no separability, matching the weaker binder list of `instIsFractionRing`.
+(d) The node's `𝒪_∞ = {f : deg f ≤ 0}` is literally the Lean term: `inftyValuationDef r = exp r.intDegree` for `r ≠ 0`, so
+`v(f) ≤ 1 ↔ intDegree f ≤ 0`. (e) NSW VIII §1 re-read (`/tmp/gcft00/nsw.txt`): NSW works with "all primes of k" and
+refers to [160] for the basics — "NSW VIII §1, implicit" is the honest citation; no other formalisation or author is
+referenced anywhere in the diff. (f) Line lengths ≤ 100 characters (the awk byte count flags four lines only because of
+`𝒪`/`𝔽`/`∞`; the character count is clean, as Lean's linter confirms).
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — both instances say what the node says (Dedekind
+under separability; fraction field `K` for any finite extension, a strictly stronger reading of the node's "when
+separable" that the mathematics supports), the node says what the mathematics says, no signature changed; `Type*`
+carriers as accepted for `Foundations/` at gcft-01; FF-only node, so the `SeparableClosure`/`inv`/case-split items do
+not arise. 2 right stacks: **PASS** — Mathlib's `integralClosure` and `Valuation.valuationSubring_isDiscreteValuationRing`
+API, nothing re-derived; no CFT_clean or local-cft declaration is reached by the new terms. 3 reference discipline:
+**PASS**. 4 genuinely proved: **PASS** — Prop-valued instances closed by term-mode one-liners, axiom-clean by my own run,
+no hypothesis added, no `Classical.choice`-valued data in play (not a brief-§3 hard node). 5 quality: **PASS** — no
+tactic block at all (no `simp`, `erw`, `set_option`, suppression), docstrings state route and citation, zero own-module
+warnings, Mathlib naming (the instances mirror `FunctionField.ringOfIntegers`'s own `IsFractionRing`/`IsDedekindDomain`
+instances in `Mathlib/NumberTheory/FunctionField.lean`). Debt ledger updated and committed: this entry.
+
+**Mirror.** Re-synced from a regeneration at review (byte-identical): sorry frontier 369 → 367 (52 files;
+`Foundations.Place` 8 → 6, directory `Foundations` 56 → 54; densest modules unchanged), strict 0 → 0, soft 2 → 2 (same
+key, same module, untouched); dependency rows unchanged (pins not moved; `cft` 792 strict / 431 respectTransparency,
+latest ledger entry still §G43; `localClassFieldTheory` 0/0/0 with its 6 soft sites); 0 open proposals, 8 reserved.
+**Debt added:** none. **Debt removed:** none — the touched declarations carried no marker, so there was nothing to retire;
+the one soft key (`Foundations.AdeleRing::change::mulSingle`) lives in a module this task did not touch and stays routed
+to `gcft-116`. **Net delta:** strict 0 → 0, soft 2 → 2, inherited 0 → 0. **Frontier:** 369 → 367 sorries / 295 → 293
+sorried declarations (baseline 369 → 367) — the first fall.
+
+**Inherited.** Nothing from `cft` or `localClassFieldTheory`: the two proof terms reach neither package (pure Mathlib),
+so no dependency marker is load-bearing. For the record only (Mathlib has no ledger here and is not a tracked
+dependency class): under `integralClosure.isDedekindDomain`, Mathlib's `IsIntegralClosure.isLocalization`
+(`RingTheory/DedekindDomain/IntegralClosure.lean`) is guarded by `set_option backward.isDefEq.respectTransparency.types
+false in`; nothing here depends on that seam's shape, and a Mathlib bump that retires it changes nothing for us.
+
+**Follow-ups (non-blocking).** (i) *Tooling (operator to file a small no-Lean task):* give `scripts/blueprint_dag_check.py
+--lean` check 6 the in-repo branch described in Part II, and align the header comment of `blueprint/src/content.tex`
+("`\leanok` ONLY on nodes whose declarations ALL already exist upstream") with `blueprint/README.md`'s proved-node
+convention — both files are outside a proof task's write scope and outside the reviewer's; until then every completed
+node will trip `--lean`, and reviewers verify `\leanok` by `#print axioms` as in (a). (ii) *Mathlib ask:* the definition
+half of S14 is now a proved, Mathlib-shaped chunk (one `def`, two instances, one `abbrev`; the pattern of
+`FunctionField.ringOfIntegers`) → graduated to **M4** below; `thm:ff-places-partition` stays in S14 (status note added
+in `dashboard/upstream-suggestions.md`). (iii) *Downstream:* `FunctionField.finitePlaceEquiv` (gcft-109) and
+`FunctionField.adeleRingEquiv`/`adeleRingEquiv_apply` (gcft-117) now reach `sorryAx` only through their own holes
+(worker's kernel trace; consistent with the sweep's 521 → 519) — their tasks inherit nothing from this one.
+
+### 2026-11-21 — task gcft-101-polynomial-finite-quotients (review of `0b7966f`; verdict approve)
+
+**Scope.** Proof task for `thm:polynomial-finite-quotients` (Ch0 Foundations; "not in NSW; standard").
+`GlobalClassFieldTheory/Foundations/GlobalField.lean` (+8/−3): the single `sorry` of
+`Polynomial.instHasFiniteQuotients (Fq : Type*) [Field Fq] [Finite Fq] : Ring.HasFiniteQuotients Fq[X]` replaced by a
+four-line tactic proof — `obtain ⟨f, rfl⟩ := Submodule.IsPrincipal.principal I`; `have hf : f ≠ 0 := by simpa using hI`;
+`have : Module.Finite Fq (AdjoinRoot f) := (AdjoinRoot.powerBasis hf).finite`;
+`exact Module.finite_of_finite Fq (M := AdjoinRoot f)` — and the docstring extended with the route; `blueprint/src/content.tex`
+(+2): `\leanok` on the node's statement and `proof`; `dashboard/SUMMARY.md` regenerated; `scripts/.sorry-baseline` 369 → 368;
+the task file (`status: complete`, notes with `#print axioms`, the `#synth` sanity probes, and the import-minimal scratch).
+Signature untouched (the diff touches body and docstring only). One commit, five files, all in the worker's write scope; no
+`upstream/` proposal; no edit to a pin file, a script, `annotations.json` or this ledger. The branch forked from `main` at
+`7ecaccb`, before `gcft-108` merged (see *Merge* below).
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by me on the committed tree → `GLOBAL-CFT GATE PASS` (replayed build,
+green, 0 `error:`; census 368 ≤ baseline 368; dashboard fresh and agreeing (368); aggregator complete; `AXIOM SWEEP PASS —
+1018 project decls scanned, 520 use sorryAx` (521 at gcft-01: exactly this instance left the set); anchoring OK; naming
+lint OK; **own-module warnings 0**, 294 "declaration uses sorry" notices (295 − 1); 0 strict sites; pins `cft=e73f1a8
+localClassFieldTheory=3a96363 mathlib=6c9a0a0`). `python3 dashboard/generate.py` at review: `SUMMARY.md` byte-identical.
+`python3 scripts/blueprint_dag_check.py` (static) → OK (220 nodes, 36 `\leanok` nodes, 183 to-prove, acyclic, depth 41);
+`--lean` not re-run — it trips on every proved in-repo name (Part II, **`\leanok` now also means …**); the worker reported
+the same false alarm independently. `lake env lean GlobalClassFieldTheory/Foundations/GlobalField.lean` from source (not a
+replay): only the four `declaration uses sorry` notices of the remaining holes (lines 76/84/94/122), nothing else.
+
+**Reviewer's own checks.** (a) `#print axioms Polynomial.instHasFiniteQuotients` in a `lake env lean` scratch importing
+`Foundations.GlobalField`: `[propext, Classical.choice, Quot.sound]` — the `\leanok` is earned. (b) Sanity consumers in the
+same scratch: `Ring.HasFiniteQuotients (ZMod 5)[X]` found by `infer_instance` under `Fact (Nat.Prime 5)`;
+`Ring.HasFiniteQuotients F[X]` and `IsNoetherianRing F[X]` for generic `[Field F] [Fintype F]`;
+`Finite (F[X] ⧸ Ideal.span {f})` from `f ≠ 0` through `finiteQuotient`; `AdjoinRoot f = (R[X] ⧸ span {f})` by `rfl` (the
+defeq the last line relies on is literal). (c) The named `(M := AdjoinRoot f)` is load-bearing, not decoration: the same
+proof with a bare `exact Module.finite_of_finite Fq` fails with `failed to synthesize Module.Finite Fq (Fq[X] ⧸ span {f})`
+(instance search does not unfold `AdjoinRoot`). (d) PR-readiness (the worker's M2/S1 claim) repeated: the identical proof
+elaborates, axiom-clean, in a scratch whose only import is `Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic` — so
+it can sit next to `instance : HasFiniteQuotients ℤ` with no new import. (e) Line lengths ≤ 100 characters (`awk`'s byte
+count flags one docstring line only because of `𝔽`). (f) The proof is Mathlib's own `ℤ` instance with the quotient's
+finiteness witness swapped (Part II, **Mathlib-shaped node ⇒ …**); no other formalisation or author is referenced.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — the instance says exactly what the node says (every
+quotient of `𝔽_q[t]` by a nonzero ideal is finite, `𝔽_q` any finite field), the node is honestly labelled "not in NSW;
+standard", the signature is the scaffold's (`Type*` carrier as accepted for `Foundations/` at gcft-01; `[Finite Fq]`, the
+Prop-valued form appropriate to a Prop class); a Ch0 helper, so the `SeparableClosure`/`inv`/NF-FF case-split items do not
+arise. 2 right stacks: **PASS** — pure Mathlib (`Submodule.IsPrincipal.principal`, `AdjoinRoot.powerBasis`, `PowerBasis.finite`,
+`Module.finite_of_finite`); nothing re-derived, no second local theory, no CFT_clean or local-cft declaration reached (the
+module imports Mathlib only). 3 reference discipline: **PASS**. 4 genuinely proved: **PASS** — a Prop-valued instance,
+axiom-clean by my own run, no hypothesis added, no `Classical.choice`-valued data (not a brief-§3 hard node). 5 quality:
+**PASS** — the one `simpa` is terminal for its `have` (the idiom of Mathlib's `ℤ` instance), no mid-proof `simp`, no `erw`,
+no `set_option`, no suppression, docstring states the route, module docstring still accurate (it already listed the
+instance under *Main statements*), zero own-module warnings, Mathlib naming (`Polynomial.instHasFiniteQuotients` is the
+name Mathlib's auto-naming would give the anonymous instance in `namespace Polynomial`). Debt ledger updated and
+committed: this entry. No dependency proposal to re-verify (`STATEMENT-HEADERS CHANGED`: n/a).
+
+**Mirror.** Re-synced from a regeneration at review (byte-identical), **on this branch**: sorry frontier 369 → 368
+(52 files; `Foundations.GlobalField` 5 → 4, directory `Foundations` 56 → 55; densest modules unchanged), strict 0 → 0,
+soft 2 → 2 (same key, same module, untouched); dependency rows unchanged (pins not moved; `cft` 792 strict / 431
+respectTransparency, latest ledger entry still §G43; `localClassFieldTheory` 0/0/0 with its 6 soft sites); 0 open
+proposals, 8 reserved. **Debt added:** none. **Debt removed:** none — the touched declaration carried no marker, so there
+was nothing to retire; the one soft key (`Foundations.AdeleRing::change::mulSingle`) lives in a module this task did not
+touch and stays routed to `gcft-116`. **Net delta:** strict 0 → 0, soft 2 → 2, inherited 0 → 0. **Frontier:** 369 → 368
+sorries / 295 → 294 sorried declarations on this branch (baseline 369 → 368); relative to `main` (367 after gcft-108) the
+merged tree is 366 / 292.
+
+**Inherited.** Nothing from `cft` or `localClassFieldTheory`: the proof term reaches neither package (the module imports
+Mathlib only), so no dependency marker is load-bearing. For the record only (Mathlib keeps no ledger here and is not a
+tracked dependency class): `AdjoinRoot.powerBasis` → `powerBasisAux` → `minpoly_root`, and `minpoly_root` is proved under
+`set_option backward.isDefEq.respectTransparency.types false in` (`Mathlib/RingTheory/AdjoinRoot.lean`); a Prop-level seam
+whose shape nothing here depends on — a Mathlib bump that retires it changes nothing for us.
+
+**Merge (known race, mechanical).** This branch and `main` both moved `scripts/.sorry-baseline` (368 vs 367) and the same
+rows of `dashboard/SUMMARY.md`; a trial `git merge` of `0b7966f` onto `main@8028bcf` in a scratch clone conflicts in exactly
+those two files (`blueprint/src/content.tex` auto-merges; the Lean files are disjoint). The two tasks are independent
+(`Foundations.Place` vs `Foundations.GlobalField`), so the resolution is the standard recipe, no judgement involved:
+`git merge main` → `python3 scripts/sorry_census.py --set-baseline` (expect 366) → `python3 dashboard/generate.py` → for
+`TechDebt.md` and `dashboard/upstream-suggestions.md` take THIS branch's version (it was written on top of `main`'s text and
+contains the gcft-108 entry verbatim plus this one) → `bash scripts/global-cft-gate.sh` (`GLOBAL-CFT GATE PASS`) → commit.
+The next review re-syncs the mirror from the merged tree.
+
+**Follow-ups (non-blocking).** (i) *Mathlib ask:* the polynomial half of S1/M2 is now a proved, import-minimal,
+Mathlib-shaped instance (route `AdjoinRoot.powerBasis`, not the `degreeLT` quotient M2 sketched) — M2 and S1 updated with
+the route and the probe; the `FunctionField.ringOfIntegers` half waits for gcft-102, which this task unblocks. (ii) *Tooling:*
+the `blueprint_dag_check.py --lean` false alarm and the `content.tex` header comment remain as filed at gcft-108 (i); the
+worker re-reported both, which confirms the operator task is worth filing soon — every proof task will mention it until
+then. (iii) *Downstream:* gcft-102 (`of_module_finite Fq[X] _`) and, through it, the function-field inputs of
+`thm:finite-place-local-field` (gcft-115) now reach `sorryAx` only through their own holes.
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -736,9 +954,11 @@ and the exact Mathlib target file is fixed. Entry format (from local-cft):*
   becomes a one-line application.
 - **Status.** Not opened
 
-### M2 — `Ring.HasFiniteQuotients` for `𝔽_q[X]` and for the ring of integers of a function field *(proposed; gcft-01-scaffold; S1)*
+### M2 — `Ring.HasFiniteQuotients` for `𝔽_q[X]` and for the ring of integers of a function field *(proposed; gcft-01-scaffold; S1; polynomial half proved at gcft-101)*
 - **Target.** `Mathlib/RingTheory/Ideal/Quotient/HasFiniteQuotients/Basic.lean` for the polynomial instance (next to
-  `instance : HasFiniteQuotients ℤ`, the same `Finite (R ⧸ I)` argument via `Polynomial.degreeLT`-quotient finiteness);
+  `instance : HasFiniteQuotients ℤ`, the same proof shape: principal generator, `simpa` for `f ≠ 0`, then the quotient's
+  finiteness — for `Fq[X]` via `AdjoinRoot.powerBasis hf` + `Module.finite_of_finite Fq (M := AdjoinRoot f)`, since
+  `Fq[X] ⧸ span {f}` is `AdjoinRoot f` by definition; NOT the `Polynomial.degreeLT`-quotient route first sketched here);
   `Mathlib/NumberTheory/FunctionField.lean` for the ring-of-integers instance, by
   `Ring.HasFiniteQuotients.of_module_finite Fq[X] _` exactly as `NumberField/Basic.lean:321` does over `ℤ`.
 - **Statement.** Scaffold `GlobalClassFieldTheory/Foundations/GlobalField.lean`:
@@ -753,9 +973,14 @@ and the exact Mathlib target file is fixed. Entry format (from local-cft):*
   by `thm:ff-separating-transcendental`).
 - **Not already in Mathlib.** `#synth Ring.HasFiniteQuotients (Polynomial (ZMod 5))` fails at `6c9a0a07` (gcft-00
   review); the only instances are `[Finite R]`, `ℤ`, `𝓞 K` and `of_module_finite`.
-- **Retires here.** `thm:polynomial-finite-quotients`, `thm:function-field-finite-quotients` (2 sorries), the inputs of
+- **Retires here.** `thm:polynomial-finite-quotients` (proved in-repo at gcft-101, `\leanok`; the in-repo instance is deleted
+  when the Mathlib pin brings the upstream one), `thm:function-field-finite-quotients` (1 sorry, gcft-102), the inputs of
   `thm:finite-place-local-field`'s function-field case.
-- **Status.** Not opened
+- **Status.** Not opened. Polynomial half **PR-ready** (gcft-101 review): the in-repo proof elaborates, axiom-clean, in a
+  scratch whose only import is the target file itself (`import Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic`),
+  so it needs no new import; draft it as one anonymous `instance` in `namespace Polynomial` (or in the file's
+  `Ring.HasFiniteQuotients` namespace, matching the `ℤ` instance) once the function-field half (gcft-102) is proved, so
+  that S1 ships as one PR.
 
 ### M3 — `IsEmpty (NumberField.InfinitePlace K)` in positive characteristic *(proposed; gcft-01-scaffold; S7)*
 - **Target.** `Mathlib/NumberTheory/NumberField/InfinitePlace/Basic.lean`, next to the `Fintype`/`Nonempty` instances
@@ -773,8 +998,46 @@ and the exact Mathlib target file is fixed. Entry format (from local-cft):*
   function fields in every `IsGlobalField`-level statement with an `infinitePlaces K ⊆ S` hypothesis.
 - **Status.** Not opened
 
+### M4 — `FunctionField.ringOfIntegersAtInfinity`: the integral closure of `𝒪_∞` in a function field is Dedekind with fraction field `K` *(proposed; gcft-108-ff-infinite-places; S14, definition half)*
+- **Target.** `Mathlib/NumberTheory/FunctionField.lean`, directly after `namespace ringOfIntegers … end ringOfIntegers`
+  (the file already `public import`s `Mathlib.FieldTheory.RatFunc.Valuation` and imports
+  `Mathlib.RingTheory.DedekindDomain.IntegralClosure`, so no new import; `F⟮X⟯` is its scoped notation for `RatFunc F`).
+- **Statement.** `GlobalClassFieldTheory/Foundations/Place.lean` (sorry-free and axiom-clean since gcft-108), inside the
+  target's own `variable (F K : Type*) [Field F] [Field K]` plus the binders `RatFunc.inftyValuation` carries:
+  ```lean
+  variable [DecidableEq (RatFunc F)] [Algebra F⟮X⟯ K]
+
+  /-- The integral closure in `K` of the valuation ring `𝒪_∞ = {f : deg f ≤ 0}` of `inftyValuation`:
+  its height-one primes are the places of `K` over `∞`. -/
+  def ringOfIntegersAtInfinity : Subalgebra (inftyValuation F).valuationSubring K :=
+    integralClosure (inftyValuation F).valuationSubring K
+
+  instance ringOfIntegersAtInfinity.instIsDedekindDomain [FunctionField F K]
+      [Algebra.IsSeparable F⟮X⟯ K] : IsDedekindDomain (ringOfIntegersAtInfinity F K) :=
+    integralClosure.isDedekindDomain (inftyValuation F).valuationSubring F⟮X⟯ K
+
+  instance ringOfIntegersAtInfinity.instIsFractionRing [FunctionField F K] :
+      IsFractionRing (ringOfIntegersAtInfinity F K) K :=
+    integralClosure.isFractionRing_of_finite_extension F⟮X⟯ K
+
+  abbrev InfinitePlace : Type _ := HeightOneSpectrum (ringOfIntegersAtInfinity F K)
+  ```
+  (everything about `𝒪_∞` itself is found by instance search at `6c9a0a07`: `Valuation.valuationSubring_isDiscreteValuationRing`
+  via `IsRankOneDiscrete (inftyValuation F)`, `IsPrincipalIdealRing.isDedekindDomain`,
+  `ValuationSubring.instIsFractionRingSubtypeMem`, `Submonoid.instIsScalarTowerSubtypeMem`).
+- **Not already in Mathlib.** `grep -n "inftyValuation\|AtInfinity" Mathlib/NumberTheory/FunctionField.lean` finds only
+  the deprecation-era import; the file has `ringOfIntegers := integralClosure F[X] K` with the same three instances
+  (the finite places) and nothing over `∞`; `NumberTheory/RatFunc/Ostrowski.lean` classifies the places of `F(X)` but
+  builds nothing in a finite extension. Probed at `6c9a0a07` (gcft-108 review).
+- **Retires here.** The four declarations of `def:ff-infinite-places` become `\leanok` reuse (0 sorries retired — they
+  are already proved — but 4 declarations deleted and the route paragraphs of their docstrings with them);
+  `FunctionField.finitePlaceEquiv` (`thm:ff-places-partition`, S14's other half) would then be stated in Mathlib
+  vocabulary only.
+- **Status.** Not opened (PR-ready as is: 4 declarations, 0 sorries, Mathlib's own `ringOfIntegers` pattern; the
+  `DecidableEq (RatFunc F)` binder is the one `RatFunc.inftyValuation` already carries)
+
 *S5 (`LocallyCompactSpace (AdeleRing K)`), S6 (`K` discrete / `𝔸_K ⧸ K` compact), S8 (the `S`-unit theorem), S9–S14
-(non-cyclic Kummer theory — coordinate with local-cft's Part IV M10, which proposes the pairing on `Kˣ ∩ Lˣⁿ` for an
+(S14 only in its `thm:ff-places-partition` half after M4; non-cyclic Kummer theory — coordinate with local-cft's Part IV M10, which proposes the pairing on `Kˣ ∩ Lˣⁿ` for an
 arbitrary finite Galois `L/K`, while the scaffold's `Field.kummerPairing` is indexed by `Δ`; extensions of adic
 completions; decomposition group ≃ local Galois group; the Galois action on adèles; ray class groups; function-field
 places at `∞`) keep their S-entries in `dashboard/upstream-suggestions.md`: their Lean statements exist (the scaffold

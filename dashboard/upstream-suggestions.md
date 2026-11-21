@@ -18,7 +18,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 
 | id | title | target | retires here | status |
 |---|---|---|---|---|
-| S1 | `Ring.HasFiniteQuotients 𝔽_q[X]` and for function-field rings of integers | `RingTheory/Ideal/Quotient/HasFiniteQuotients`, `NumberTheory/FunctionField` | `thm:polynomial-finite-quotients`, `thm:function-field-finite-quotients` | proposed |
+| S1 | `Ring.HasFiniteQuotients 𝔽_q[X]` and for function-field rings of integers | `RingTheory/Ideal/Quotient/HasFiniteQuotients`, `NumberTheory/FunctionField` | `thm:polynomial-finite-quotients`, `thm:function-field-finite-quotients` | proposed (polynomial half proved at gcft-101 → `TechDebt.md` M2, PR-ready with no new import; ring-of-integers half open, gcft-102) |
 | S2 | Finite residue field of `v.adicCompletionIntegers K` under `HasFiniteQuotients R` | `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:adic-residue-finite` | proposed |
 | S3 | `CompactSpace (v.adicCompletionIntegers K)`, `LocallyCompactSpace (v.adicCompletion K)` | same | `thm:adic-locally-compact` | proposed |
 | S4 | `IsNonarchimedeanLocalField (v.adicCompletion K)` (the gateway instance) | same (or `Topology/Algebra/Valued/LocalField`) | `thm:adic-is-local-field` | proposed (also a local-cft dependency-change candidate) |
@@ -31,7 +31,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions) | `thm:decomposition-equiv-local-galois` | proposed |
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group`, `thm:ray-class-group-finite` | proposed |
-| S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed |
+| S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed (definition half proved at gcft-108 → `TechDebt.md` M4, PR-ready; partition half open) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -59,7 +59,15 @@ over all places (`def:ff-infinite-places`, `def:ff-adele-ring`).
   `[Finite R]`, `ℤ`, `NumberField.RingOfIntegers.instHasFiniteQuotients` and `of_module_finite`.
 - **Retires here.** `thm:polynomial-finite-quotients`, `thm:function-field-finite-quotients` (gateway to applying
   `FiniteAdeleRing`/local-cft to function fields).
-- **Status.** proposed
+- **Status.** proposed. *Progress (2026-11-21, review of `gcft-101-polynomial-finite-quotients`):* the polynomial half is
+  sorry-free and axiom-clean in this repo — `Polynomial.instHasFiniteQuotients (Fq : Type*) [Field Fq] [Finite Fq] :
+  Ring.HasFiniteQuotients Fq[X]`, proved exactly like the file's own `ℤ` instance (`Submodule.IsPrincipal.principal I`,
+  `simpa` for `f ≠ 0`) with the quotient's finiteness from `(AdjoinRoot.powerBasis hf).finite` and
+  `Module.finite_of_finite Fq (M := AdjoinRoot f)` (`Fq[X] ⧸ span {f}` *is* `AdjoinRoot f` by definition). Probe (worker,
+  repeated by the reviewer): the identical proof elaborates, axiom-clean, in a scratch whose only import is
+  `Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic` — no new import needed in the target file. Details in
+  `TechDebt.md` Part IV **M2**; the `FunctionField.ringOfIntegers` half (`of_module_finite Fq[X] _`, task gcft-102) remains
+  the open half, and S1 should ship as one PR once it lands.
 
 ### S2 — finite residue field of `adicCompletionIntegers`
 - **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Completion.lean`.
@@ -203,5 +211,12 @@ pinned Mathlib `6c9a0a07`.
   classification (`NumberTheory/RatFunc/Ostrowski.lean`) exist; nothing for finite extensions of `𝔽_q(t)` at `∞`
   (grep `ringOfIntegersAtInfinity`, `inftyValuation` in `FunctionField.lean`: none).
 - **Retires here.** `def:ff-infinite-places`, `thm:ff-places-partition`.
-- **Status.** proposed
+- **Status.** proposed. *Progress (2026-11-21, review of `gcft-108-ff-infinite-places`):* the definition half is now
+  sorry-free and axiom-clean in this repo — `ringOfIntegersAtInfinity`, `instIsDedekindDomain :=
+  integralClosure.isDedekindDomain (inftyValuation Fq).valuationSubring (RatFunc Fq) K`, `instIsFractionRing :=
+  integralClosure.isFractionRing_of_finite_extension (RatFunc Fq) K`, `InfinitePlace` — four declarations in exactly
+  the pattern of Mathlib's `FunctionField.ringOfIntegers` (same file, same three instances over `F[X]`), with every
+  fact about `𝒪_∞` itself instance-found at `6c9a0a07`. Graduated to `TechDebt.md` Part IV **M4** (target, statement,
+  probe evidence there); `thm:ff-places-partition` (`FunctionField.finitePlaceEquiv`, still sorried, task gcft-109)
+  remains the open half of this entry.
 
