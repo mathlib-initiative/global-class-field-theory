@@ -7,26 +7,33 @@ corresponds to) and `\uses{<labels>}` (its blueprint dependencies). The Lean sca
 named by a `\lean{}` node** (`scripts/blueprint_anchor.py`) — no orphan scaffolding.
 
 The specification the blueprint realises is `docs/spine-brief.md` (the operator's design input): twelve
-chapters following Neukirch–Schmidt–Wingberg, *Cohomology of Number Fields* 2nd ed., Chapter VIII (and VII
-for the analytic tail), for global fields — number fields and function fields.
+chapters following Neukirch–Schmidt–Wingberg, *Cohomology of Number Fields* 2nd ed., Chapter VIII (with
+(9.1.2)–(9.1.3) for the analytic tail; NSW's Chapter VII is the local theory), for global fields — number
+fields and function fields.
 
 ## Layout
 
-- `src/content.tex` — the node graph, in twelve chapters matching the brief:
-  0 Foundations (global fields, places, completions as local fields, adèles/idèles, `C_K`, S-idèles, S-units) ·
-  1 Galois structure (places over places, decomposition groups ≃ local Galois groups, Frobenius) ·
-  2 Cohomology of the idèle group (`H^q(J_L) = ⊕_v H^q(G_w, L_wˣ)` via Shapiro + local-cft) ·
-  3 Archimedean local theory (ℝ, ℂ) · 4 First inequality (Herbrand quotients) · 5 Second inequality
-  (algebraic: Kummer theory, Chevalley) · 6 `H¹(C_L)=0`, `#H²(C_L) ∣ [L:K]` · 7 Invariant map and
-  Brauer–Hasse–Noether · 8 The global `FormationModule` · 9 Artin reciprocity, norm groups, existence theorem ·
-  10 Ideal-theoretic forms (ray class groups, conductors, Kronecker–Weber, Hilbert class field, function-field
-  constant extensions) · 11 Analytic (Hecke L-series, Chebotarev) — last, research-level, nothing in 8–10
-  depends on it.
-  The opening remark `rem:lean-conventions` fixes the Lean-facing conventions every node obeys (`K : Type`;
-  `IsGlobalField` with number-field / function-field instances; `G_K = Gal(SeparableClosure K / K)`; places as
-  `HeightOneSpectrum ⊕ InfinitePlace`; `NumberField.IdeleClassGroup` reused; `C_L` as `Rep ℤ Gal(L/K)`; the
-  profinite module as a direct limit; CFT_clean's profinite layer stack; local-cft's `LocalField.*` API at
-  completions; the Serre/NSW normalisation of `inv`).
+- `src/content.tex` — the node graph (218 nodes incl. the conventions remark, plus 13 chapter labels), in twelve chapters matching the brief:
+  0 Foundations (global fields, intrinsic places, completions as local fields, adèles/idèles, `C_K`,
+  S-idèles, S-units) · 1 Galois structure (places over places, decomposition groups ≃ local Galois groups,
+  ramification, Frobenius) · 2 Cohomology of the idèle group (`Ĥ^q(G,J_L) = ⊕_v Ĥ^q(G_w, L_wˣ)`, NSW (8.1.2))
+  · 3 Archimedean local theory (ℝ, ℂ) · 4 First inequality (Herbrand quotients) · 5 Second inequality
+  (algebraic: Kummer theory, Chevalley, Artin–Schreier) · 6 `H¹(C_L)=0`, `#H²(C_L) ∣ [L:K]` · 7 Invariant map,
+  reciprocity law and Brauer–Hasse–Noether · 8 The global `FormationModule` · 9 Artin reciprocity, norm
+  groups, existence theorem · 10 Ideal-theoretic forms (ray class groups, conductors, Kronecker–Weber, Hilbert
+  class field, function-field constant extensions) · 11 Analytic (Hecke L-series, Čebotarev) — last,
+  research-level nodes marked `\notready`, nothing in 8–10 depends on it.
+  The opening remark `rem:lean-conventions` fixes the Lean-facing conventions every node obeys: `K : Type`;
+  `IsGlobalField` an intrinsic `Prop` class (NF instance; the FF direction is a theorem, since `Fq` cannot be
+  synthesised); `G_K = Gal(SeparableClosure K / K)`; **intrinsic places** `IsGlobalField.Place K :=
+  IsGlobalField.FinitePlace K ⊕ NumberField.InfinitePlace K`, finite places being the discrete valuation
+  subrings of `K`, with completions Mathlib's `adicCompletion` over the place's own DVR; ONE restricted product
+  `IsGlobalField.AdeleRing K` over all places for number fields and function fields alike, compared with
+  Mathlib's `NumberField.AdeleRing (𝓞 K) K` by an isomorphism; `C_L` as `Rep ℤ Gal(L/K)`; the profinite module
+  as a direct limit; CFT_clean's profinite layer stack; local-cft's `LocalField.*` API at completions; the
+  Serre/NSW normalisation of `inv`; plus the resolutions of the brief's §6 ambiguities and the corrections
+  found while checking the brief against NSW and the pinned build (places over ∞ of a function field; the
+  global invariant map for non-cyclic layers; NSW Ch. VII is local, not L-series).
 - `src/web.tex`, `src/print.tex` — the HTML (plasTeX) and PDF entry points.
 - `src/macros/common.tex` (shared), `src/macros/web.tex`, `src/macros/print.tex` (dummy `\lean`,
   `\uses`, … for the PDF build; `\uses` arguments are `\ref`-checked there, so a dangling edge shows
@@ -44,6 +51,17 @@ leanblueprint pdf                  # PDF -> blueprint/print/
 (cd blueprint/src && plastex -c plastex.cfg web.tex)
 (cd blueprint/src && latexmk -pdf print.tex)
 ```
+
+Static DAG check (labels unique, every `\uses` resolves, acyclic, no `\lean` name listed twice, no
+umbrella namespace, every `\leanok` name resolves and no NEW name exists yet in the pinned build, the
+analytic chapter isolated, critical-path depth):
+
+```bash
+python3 scripts/blueprint_dag_check.py --lean     # needs a built tree (`lake build`)
+```
+
+The PDF build uses `pdflatex`; `print.tex` declares the few Unicode characters of Lean notation used inside
+`\texttt` in `content.tex`.
 
 Build outputs (`web/`, `print/`, `lean_decls`, aux files) are git-ignored. `leanblueprint checkdecls`
 needs the `checkdecls` Lean package, which is not a dependency of this repo (the lakefile is

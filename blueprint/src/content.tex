@@ -1,28 +1,2989 @@
 % Global Class Field Theory — blueprint content (the NSW cohomological route, CNF Chapter VIII).
 %
-% BOOTSTRAP STUB. This file exists only to fix the location and the node convention. Task
-% gcft-00-blueprint replaces it with the full node graph (the DAG) authored from
-% docs/spine-brief.md and wires up the surrounding leanblueprint project (web.tex / print.tex /
-% macros).
-%
 % Node convention (see blueprint/README.md). Every spine node is a
 % \begin{definition}/\begin{theorem}/\begin{lemma}/... carrying
-%     \label{...}     a stable blueprint label (prefixed def: / thm: / lem: / rem: / chap:),
+%     \label{...}     a stable blueprint label (the labels of docs/spine-brief.md are kept),
 %     \lean{<decl>}   the FULLY-QUALIFIED Lean declaration(s) realising it (comma separated),
-%     \uses{<labels>} its blueprint dependencies (the DAG edges),
-%     \leanok         ONLY on nodes whose declaration already exists upstream (Mathlib, the `cft`
-%                     dependency CFT_clean, or `localClassFieldTheory`): reused, never redefined,
-% and the precise mathematical statement. All other \lean{} names are the names the scaffold
-% must realise verbatim (with a `sorry` body until proved; the gate anchors every sorried decl
-% to its \lean{} node).
+%     \uses{<labels>} its blueprint dependencies (the DAG edges; proof-only edges sit in the proof),
+%     \leanok         ONLY on nodes whose declarations ALL already exist upstream (Mathlib, the `cft`
+%                     dependency CFT_clean, or `localClassFieldTheory`): reused, never redefined.
+% A node's \lean{} list is homogeneous: either every name exists upstream (\leanok node) or every
+% name is NEW (to be realised verbatim by the scaffold gcft-01, with a `sorry` body until proved).
+% Upstream names that a NEW node merely mentions are written in \texttt{} in the prose.
 %
-% Naming: Mathlib conventions, object-named namespaces (`NumberField`, `IsDedekindDomain`,
-% `groupCohomology`, `ClassFieldTheory`, ...), NO umbrella namespace `GlobalClassFieldTheory`.
+% Naming: Mathlib conventions, object-named namespaces (`IsGlobalField`, `NumberField`,
+% `FunctionField`, `IsDedekindDomain`, `SeparableClosure`, `groupCohomology`, `Complex`, ...),
+% NO umbrella namespace `GlobalClassFieldTheory`.
+%
+% Static check: `python3 scripts/blueprint_dag_check.py --lean` (labels unique, \uses resolve,
+% acyclic, no \lean name repeated, no umbrella namespace, \leanok names resolve, NEW names do not
+% exist yet, analytic chapter isolated, critical-path depth).
 
-\chapter{Overview and conventions}\label{chap:overview}
+\chapter{Overview and conventions}
+\label{chap:overview}
 
-This blueprint is not yet authored. Task \texttt{gcft-00-blueprint} authors the node graph (the
-DAG of definitions and theorems, each tagged with the Lean declaration realising it and with its
-dependencies) from \texttt{docs/spine-brief.md}; until then the scaffold under
-\texttt{GlobalClassFieldTheory/} is empty and the gate's blueprint-anchoring check passes
-trivially (there is no sorried declaration to anchor).
+Let $K$ be a global field: a number field or a function field in one variable over a finite field.
+Write $\Ksep$ for a separable closure, $\GK = \Gal(\Ksep/K)$, and $C_K = J_K/K^\times$ for the
+id\`ele class group. This blueprint constructs a \emph{formation module} structure, in the sense of
+CFT\_clean (Definition~\ref{def:formation-module}), on the discrete $\GK$-module
+$C = \varinjlim_{F} C_F$ ($F$ running over the finite Galois subextensions of $\Ksep/K$), following
+Neukirch--Schmidt--Wingberg, \emph{Cohomology of Number Fields}, 2nd ed.\ (NSW), Chapter~VIII~\S1,
+and then derives the deliverables:
+\begin{enumerate}
+  \item[0.] \textbf{Foundations} (Chapter~\ref{chap:foundations}): global fields, their places
+    (intrinsically defined), completions as local fields, ad\`eles, id\`eles, $C_K$, $S$-id\`eles,
+    $S$-units.
+  \item[1.] \textbf{Galois structure} (Chapter~\ref{chap:galois}): places in extensions,
+    decomposition groups $=$ local Galois groups, ramification and Frobenius.
+  \item[2.] \textbf{Cohomology of the id\`ele group} (Chapter~\ref{chap:idele-cohomology}):
+    $\Hhat^q(G,J_L)=\bigoplus_v\Hhat^q(G_w,L_w^\times)$ (NSW (8.1.2)).
+  \item[3.] \textbf{Archimedean local theory} (Chapter~\ref{chap:archimedean}): $\R$ and $\C$.
+  \item[4.] \textbf{The first inequality} (Chapter~\ref{chap:first-inequality}), via Herbrand
+    quotients.
+  \item[5.] \textbf{The second inequality} (Chapter~\ref{chap:second-inequality}), algebraically
+    (Chevalley/Kummer, Artin--Schreier). Chapters 4--5 prove NSW's class field axiom (8.1.1).
+  \item[6.] $H^1(G,C_L)=0$ and $\#H^2(G,C_L)\mid[L:K]$ (Chapter~\ref{chap:h1-h2}).
+  \item[7.] \textbf{The invariant map and the Brauer group} (Chapter~\ref{chap:invariant-map}):
+    $\inv_{L/K}=\sum_v\inv_v$, the reciprocity law, Albert--Brauer--Hasse--Noether.
+  \item[8.] \textbf{The global formation module} (Chapter~\ref{chap:formation-module}).
+  \item[9.] \textbf{Artin reciprocity and the existence theorem} (Chapter~\ref{chap:reciprocity}).
+  \item[10.] \textbf{Ideal-theoretic forms} (Chapter~\ref{chap:ideal-theoretic}): ray class groups,
+    conductors, the Artin map on ideals, Kronecker--Weber, the Hilbert class field, constant-field
+    extensions of function fields.
+  \item[11.] \textbf{Analytic} (Chapter~\ref{chap:analytic}): Hecke $L$-series and \v{C}ebotarev
+    --- sequenced last; no node of Chapters 8--10 depends on it.
+\end{enumerate}
+Chapter~0 opens with the remark fixing the Lean-facing conventions
+(Remark~\ref{rem:lean-conventions}), which every node below obeys.
+
+
+% =====================================================================================
+\chapter{Foundations: global fields, places, completions, ad\`eles}
+\label{chap:foundations}
+
+\begin{remark}[Lean-facing conventions]
+\label{rem:lean-conventions}
+These conventions fix the shape of every Lean declaration named below. Items 1--16 are the
+decisions of \texttt{docs/spine-brief.md} \S5, with the refinements that the pinned build forced
+(each refinement is stated and justified); items A--I resolve the ambiguities of the brief's \S6 and
+record the corrections found while checking the brief against NSW and the pinned build.
+\begin{enumerate}
+  \item \emph{Universe.} Every field is \texttt{K : Type} (universe $0$): CFT\_clean's
+    \texttt{ClassFieldTheory.rec} needs its profinite group in \texttt{Type}, and local-cft is
+    stated for \texttt{K : Type}. Field-agnostic helper lemmas may be universe polymorphic.
+  \item \emph{Global fields.} \texttt{IsGlobalField K} is a \texttt{Prop}-valued class on
+    \texttt{[Field K]}, defined \emph{intrinsically} as in NSW VIII~\S1 (``a global field is a
+    finite extension of $\Q$ or of $\F_p(t)$''): \texttt{NumberField K} or there are a prime $p$
+    and an algebra \texttt{RatFunc (ZMod p) $\to$ K} with \texttt{FiniteDimensional}. The number
+    field direction is the instance \texttt{IsGlobalField.ofNumberField}. \emph{Refinement:} the
+    function field direction \texttt{IsGlobalField.of\_functionField} is a \emph{theorem}, not an
+    instance: its hypotheses \texttt{[Field Fq] [Fintype Fq] [Algebra (RatFunc Fq) K]
+    [FunctionField Fq K]} mention a type \texttt{Fq} that does not occur in the conclusion, and
+    Lean~4 rejects such an instance (no synthesisation order); function-field developments
+    \texttt{haveI} it. Nodes whose proofs differ are stated per case (\texttt{NumberField.*} under
+    \texttt{[NumberField K]}; \texttt{FunctionField.*} under Mathlib's function-field hypotheses
+    \texttt{(Fq : Type) [Field Fq] [Fintype Fq] [Algebra Fq[X] K] [Algebra (RatFunc Fq) K]
+    [IsScalarTower Fq[X] (RatFunc Fq) K] [FunctionField Fq K] [Algebra.IsSeparable (RatFunc Fq) K]})
+    and glued by a case split in the proof of the uniform \texttt{IsGlobalField}-level node; the
+    headline deliverables are stated at the \texttt{IsGlobalField} level, for objects that depend on
+    $K$ alone (item 5).
+  \item \emph{Galois group.} $\GK$ is \texttt{Gal(SeparableClosure K/K)} with the Krull topology
+    (function fields are imperfect). local-cft's field-generic \texttt{SeparableClosure.*} layer API
+    (stated for any \texttt{[Field K]}) is reused verbatim.
+  \item \emph{Finite extensions.} \texttt{(L : Type) [Field L] [Algebra K L] [FiniteDimensional K L]}
+    (and \texttt{[IsGalois K L]} where needed); \texttt{IsGlobalField L} is \emph{derived}
+    (\texttt{IsGlobalField.of\_finiteDimensional}, a theorem used by \texttt{haveI}, since $K$ is not
+    determined by the goal). Towers use \texttt{IsScalarTower}; inside $\Ksep$ extensions are
+    \texttt{IntermediateField K (SeparableClosure K)} with \texttt{SeparableClosure.fixedFieldAlgebra};
+    for fixed fields the global-field structure is the instance
+    \texttt{SeparableClosure.isGlobalField\_fixedField}.
+  \item \emph{Places (refined: intrinsic).} \texttt{IsGlobalField.FinitePlace K} is the type of
+    valuation subrings $A\subseteq K$ that are discrete valuation rings,
+    \texttt{\{A : ValuationSubring K // IsDiscreteValuationRing A\}} (NSW's finite primes), and
+    \texttt{IsGlobalField.Place K := IsGlobalField.FinitePlace K $\oplus$ NumberField.InfinitePlace K}
+    (Mathlib's archimedean places, defined for every field and empty in positive characteristic).
+    $\Sinf$ is the set of archimedean places (\texttt{IsGlobalField.infinitePlaces}), as in NSW; it is
+    empty for function fields, where NSW requires $S\ne\emptyset$ instead. The completion at a finite
+    place $v$ is Mathlib's \texttt{adicCompletion} of $K$ over the Dedekind ring $v$ itself at its
+    maximal ideal (\texttt{IsGlobalField.FinitePlace.completion}, an \texttt{abbrev}); at an infinite
+    place it is \texttt{NumberField.InfinitePlace.Completion}. The comparison with height-one primes
+    is \texttt{IsDedekindDomain.HeightOneSpectrum.toFinitePlace} (built on Mathlib's
+    \texttt{valuationSubringAtPrime}); it is a bijection from \texttt{HeightOneSpectrum (𝓞 K)} for
+    number fields, and from \texttt{HeightOneSpectrum (ringOfIntegers Fq K) $\oplus$
+    HeightOneSpectrum (ringOfIntegersAtInfinity Fq K)} for function fields.
+    \emph{Why refined:} the brief's \texttt{Place K := HeightOneSpectrum (𝓞 K) $\oplus$
+    InfinitePlace K} (number fields) and \texttt{HeightOneSpectrum (ringOfIntegers Fq K) $\oplus$
+    HeightOneSpectrum (ringOfIntegersAtInfinity Fq K)} (function fields) cannot be one definition of
+    a type depending on $K$ alone: the function-field data \texttt{Fq}, $t$ are not determined by
+    $K$, so a ``uniform \texttt{IsGlobalField.IdeleClassGroup K} by cases'' would need a
+    \texttt{Classical.choice} of a presentation for $K$ and an \emph{independent} one for every
+    finite extension, with no compatibility between them. Valuation subrings are canonical, so
+    restriction to subfields (\texttt{ValuationSubring.comap}) and the Galois action
+    (\texttt{ValuationSubring.pointwiseMulAction}) are canonical too. Both presentations are kept as
+    \emph{theorems} (Theorems~\ref{thm:nf-places}, \ref{thm:ff-places-partition}).
+  \item \emph{Ad\`eles, id\`eles, id\`ele class group.} \texttt{IsGlobalField.AdeleRing K} is ONE
+    restricted product (Mathlib \texttt{RestrictedProduct}) over \texttt{IsGlobalField.Place K} of
+    the completions with respect to the integer rings at the finite places (the whole completion at
+    the finitely many infinite places), exactly NSW VIII~\S1's $I_k=\prod'_\mathfrak p k_\mathfrak p^\times$;
+    \texttt{IsGlobalField.IdeleGroup K} is its unit group and
+    \texttt{IsGlobalField.IdeleClassGroup K} the quotient by the principal id\`eles. For number
+    fields Mathlib's \texttt{NumberField.AdeleRing (𝓞 K) K}, \texttt{NumberField.IdeleGroup},
+    \texttt{NumberField.IdeleClassGroup} are reused through a comparison isomorphism
+    (Theorem~\ref{thm:nf-adele-ring-equiv}); for function fields the uniform object \emph{is} the
+    ad\`ele ring over ALL places that the brief asks for (never
+    \texttt{NumberField.IdeleClassGroup (ringOfIntegers Fq K) K}, which omits the places over
+    $\infty$). The brief's \texttt{NumberField.IdeleClassGroup.*} names for nodes of scope ``both''
+    are therefore realised in the \texttt{IsGlobalField.IdeleClassGroup.*} namespace. $C_K$ is
+    multiplicative; \texttt{Additive} appears only inside \texttt{Rep}.
+  \item \emph{$C_L$ as a representation and the profinite module.} For $L/K$ finite Galois,
+    $\Gal(L/K)$ acts on the places of $L$ and on the ad\`eles
+    (\texttt{IsGlobalField.AdeleRing.galAction}); \texttt{IsGlobalField.IdeleClassGroup.galRep K L :
+    Rep ℤ Gal(L/K)} is \texttt{Rep.ofMulDistribMulAction} of the induced action on $C_L$ (likewise
+    \texttt{IsGlobalField.IdeleGroup.galRep}). The profinite module
+    \texttt{SeparableClosure.ideleClassRep K : Rep ℤ Gal(SeparableClosure K/K)} is the directed
+    colimit over \texttt{(OpenNormalSubgroup Gal(SeparableClosure K/K))ᵒᵈ} of
+    \texttt{Additive (IsGlobalField.IdeleClassGroup (fixedField U))} along the injective transition
+    maps, $\GK$ acting on the $U$-layer through \texttt{InfiniteGalois.normalAutEquivQuotient}
+    (NSW: $C=\varinjlim_K C_K$). Discreteness and $C^U=C_{F_U}$ are theorems. The layer bridge mirrors
+    local-cft's \texttt{SeparableClosure.layerCohH2UnitsIso} line by line.
+  \item \emph{Local fields at places.} \texttt{IsNonarchimedeanLocalField (v.adicCompletion K)} for
+    every Dedekind $R$ with \texttt{Ring.HasFiniteQuotients R} is an in-repo instance (the gateway,
+    Theorem~\ref{thm:adic-is-local-field}); it applies to the completion at a finite place of a
+    global field because the place's discrete valuation ring has finite residue field
+    (Theorem~\ref{thm:finite-place-local-field}). For $w\mid v$ finite, $L_w/K_v$ carries
+    \texttt{[Algebra K\_v L\_w] [ValuativeExtension K\_v L\_w] [FiniteDimensional K\_v L\_w]}, so every
+    \texttt{LocalField.*} statement applies unchanged; archimedean completions use the
+    \texttt{NumberField.InfinitePlace.*} wrappers with the same statement shapes.
+  \item \emph{Two ramification vocabularies.} Global statements use the intrinsic
+    \texttt{IsGlobalField.FinitePlace.ramificationIdx} (Mathlib's \texttt{Ideal.ramificationIdx} of
+    the map of discrete valuation rings $A_v\to A_w$) and \texttt{IsUnramifiedIn}; local statements use
+    local-cft's \texttt{LocalField.IsUnramified K\_v L\_w}; the bridge is one node
+    (Theorem~\ref{thm:isUnramified-compare}), which also compares with Mathlib's ideal-theoretic
+    notions for number fields. Infinite places use \texttt{NumberField.InfinitePlace.IsUnramified}.
+  \item \emph{Normalisation of $\inv$.} Serre/NSW: $\inv_v=$ \texttt{LocalField.inv} at finite
+    places; at a real place $\inv_\infty$ sends the fundamental class of $\C/\R$ to $\tfrac12$;
+    $\inv_{L/K}:=\sum_v\inv_v$ on $H^2(G,J_L)$ (NSW (8.1.10)). Sign check:
+    $\rec(\iota_v\pi_v)=\Frob_v$ at unramified $v$ (Theorem~\ref{thm:finite-artin-frobenius}),
+    against \texttt{LocalField.normResidueMulEquiv\_unramified} ($\Frob^{+v(x)}$).
+  \item \emph{\texttt{FormationModule} layers.} Indexed by pairs $V\le U$ of
+    \texttt{OpenSubgroup Gal(SeparableClosure K/K)} with
+    \texttt{[((V : Subgroup \_).subgroupOf U).Normal]}, exactly as CFT\_clean;
+    \texttt{IsGlobalField.layerInv U V hVU} transports \texttt{IsGlobalField.IdeleClassGroup.inv
+    (fixedField U) (fixedField V)} along the layer bridge and
+    \texttt{SeparableClosure.layerIndex\_eq\_finrank}, with
+    \texttt{SeparableClosure.isGlobalField\_fixedField} supplying the global-field instance (the
+    analogue of local-cft's \texttt{isNonarchimedeanLocalField\_of\_finite} in
+    \texttt{LocalField.layerInv}).
+  \item \emph{Cohomology.} Finite-layer cohomology is \texttt{groupCohomology (IdeleClassGroup.galRep K
+    L) n}; Tate groups are Mathlib's \texttt{tateCohomology} (which needs \texttt{[Fintype G]});
+    Herbrand quotients and periodicity come from CFT\_clean with \texttt{[IsCyclic Gal(L/K)]},
+    \texttt{letI := IsCyclic.commGroup}, a generator $\sigma$ and \texttt{groupCohomology.chi0 σ hσ} with
+    \texttt{groupCohomology.span\_chi0} (local-cft convention 7, verbatim; CFT\_clean's
+    \texttt{HerbrandG} and \texttt{Periodicity} modules are imported explicitly). Shapiro is
+    \texttt{groupCohomology.coindIso} / CFT\_clean's \texttt{TateCohomology.tateSh}. Profinite Tate
+    groups are \texttt{ContinuousCohomology.tateProfinite};
+    $\Br(K):=$\texttt{tateProfinite (SeparableClosure.unitsRep K) 2}.
+  \item \emph{Reuse, never redefine.} Every Mathlib/CFT\_clean/local-cft notion has a
+    \texttt{\textbackslash leanok} node; the wrappers \texttt{IsGlobalField.FinitePlace.completion},
+    \texttt{IsGlobalField.Place.completion}, \texttt{IsGlobalField.Place.inv} are thin
+    \texttt{abbrev}s/case splits unfolding by \texttt{rfl}.
+  \item \emph{Analytic chapter} isolated (module \texttt{Analytic/}); no deliverable of
+    Chapters~8--10 \texttt{\textbackslash uses} it (checked by \texttt{scripts/blueprint\_dag\_check.py}).
+  \item \emph{NSW citations.} Every node cites the NSW number it formalises and states deviations.
+    NSW VIII~\S1 \emph{assumes} the class field axiom (8.1.1) and the existence theorem (8.1.24),
+    deferring their proofs to other texts, and does not treat ray class groups, conductors,
+    Kronecker--Weber, the Hilbert class field or $L$-series; NSW~(9.1.3) states \v{C}ebotarev
+    without proof. Nodes formalising such results cite the NSW statement they feed and say ``proof
+    not in NSW'': the classical argument is sketched in the node itself, and no other text is used
+    as a source. (NSW Chapter~VII is \emph{Cohomology of Local Fields}, not $L$-series; the brief's
+    attribution of the analytic chapter to NSW~VII is corrected accordingly.)
+  \item \emph{Verification duty.} Every \texttt{\textbackslash leanok} name was \texttt{\#check}ed against
+    the pinned build (Mathlib \texttt{6c9a0a07}, CFT\_clean \texttt{e73f1a87}, local-cft
+    \texttt{3a963635}) by \texttt{scripts/blueprint\_dag\_check.py --lean}; brief names that did not
+    resolve were corrected (e.g.\ \texttt{IsDecompositionField} is root-level, the function-field
+    Dedekind/class-group instances carry their auto-generated names) or re-classified NEW, and NEW
+    names that already existed upstream were turned into reuse.
+\end{enumerate}
+Resolutions of the brief's \S6 ambiguities and further corrections:
+\begin{enumerate}
+  \item[A.] \emph{Function-field ad\`ele ring with $\infty$:} one restricted product over the
+    intrinsic \texttt{Place K}, for number fields and function fields alike (item 6); the number
+    field comparison with Mathlib is Theorem~\ref{thm:nf-adele-ring-equiv}, the function-field
+    comparison with Mathlib's \texttt{FiniteAdeleRing (ringOfIntegers Fq K) K} times the places
+    over $\infty$ is Definition~\ref{def:ff-adele-ring}.
+  \item[B.] \emph{Correction to the places at $\infty$ of a function field:} the height-one primes
+    of the integral closure of $\F_q[t^{-1}]$ are \emph{all} places with $v(t)\le0$, which double
+    counts the finite places with $v(t)=0$. \texttt{FunctionField.ringOfIntegersAtInfinity Fq K} is
+    the integral closure of the valuation ring $\OO_\infty=\{f:\deg f\le0\}$ of
+    \texttt{RatFunc.inftyValuation} instead; its height-one primes are exactly the places over
+    $\infty$ (Definition~\ref{def:ff-infinite-places}).
+  \item[C.] \emph{Cyclotomic API:} Theorem~\ref{thm:cyclotomic-local-degrees} is proved from
+    \texttt{IsCyclotomicExtension.autEquivPow}, \texttt{IsCyclotomicExtension.Rat.inertiaDeg\_eq} and
+    \texttt{ramificationIdxIn\_eq}; \texttt{cyclotomicCharacter} (algebraically closed target) is
+    avoided. NSW's version is the cyclotomic $\Zhat$-extension of (8.1.9).
+  \item[D.] \emph{The bridge $A^N\leftrightarrow C_{L^N}$} needed by
+    \texttt{groupCohomology.natCard\_H2\_dvd\_of\_cyclic\_layers} is its own node
+    (Theorem~\ref{thm:idele-class-quotient-invariants}), the analogue of local-cft's
+    \texttt{natCard\_H2\_quotientToInvariants\_units\_of\_isCyclic}.
+  \item[E.] \emph{Full $J_L$ versus $J_{L,S}$:} Chapters~4--5 work with $J_{L,S}$ and pass to $C_L$
+    through $0\to L_S^\times\to J_{L,S}\to C_L\to0$ (Theorem~\ref{thm:idele-class-S-ses}); the full
+    decomposition $\Hhat^q(G,J_L)=\bigoplus_v\Hhat^q(G_w,L_w^\times)$ (NSW (8.1.2)) is needed only for
+    $H^1(G,J_L)=0$, $H^2(G,J_L)=\bigoplus_v\Br$ and the local norm criterion, and is obtained from the
+    $S$-level by the filtered-colimit lemma of Theorem~\ref{thm:tate-cohomology-colimit} (as in
+    NSW's proof of (8.1.2)).
+  \item[F.] \emph{Hard node 6 (the reciprocity law, Theorem~\ref{thm:sum-inv-zero-cyclic}):} NSW
+    (8.1.15) reduces to constant-field extensions (function fields), where every local symbol is
+    unramified and the law is the degree formula --- \emph{not} research level, its own node
+    (Theorem~\ref{thm:reciprocity-constant-field}) --- and, for number fields, to $\Q(\zeta_n)/\Q$,
+    where the ramified symbols of $\Q_p(\zeta_{p^r})/\Q_p$ are needed; NSW defers them to a
+    Lubin--Tate computation that local-cft does not provide (local-cft never uses Lubin--Tate). That
+    local computation is isolated as Theorem~\ref{thm:local-symbol-cyclotomic}, a dependency-change
+    candidate for local-cft; the number-field reciprocity law
+    (Theorem~\ref{thm:reciprocity-cyclotomic-rat}) carries the research-level warning.
+  \item[G.] \emph{\texttt{Ring.HasFiniteQuotients} for function-field rings of integers:} Mathlib
+    gives \texttt{IsNoetherian Fq[X] (ringOfIntegers Fq K)} and \texttt{IsDedekindDomain} only under
+    \texttt{Algebra.IsSeparable (RatFunc Fq) K}; the statement is proved under that hypothesis
+    (Theorem~\ref{thm:function-field-finite-quotients}), which loses no generality because every
+    global function field has a separating transcendental
+    (Theorem~\ref{thm:ff-separating-transcendental}). The uniform theory needs finite quotients only
+    for the discrete valuation rings of finite places (Theorem~\ref{thm:finite-place-local-field}).
+  \item[H.] \emph{Function-field \v{C}ebotarev} stays optional (Theorem~\ref{thm:ff-chebotarev}).
+  \item[I.] \emph{Correction to the global invariant map:} $H^2(G,J_L)\to H^2(G,C_L)$ is \emph{not}
+    surjective for non-cyclic $L/K$ (NSW, before (8.1.20); e.g.\ a biquadratic $L/K$ all of whose
+    decomposition groups are cyclic), so $\inv_{L/K}$ on $H^2(G,C_L)$ cannot in general be induced
+    from the id\`eles as the brief's \texttt{def:global-inv} proposed. Following NSW (8.1.20)--(8.1.21),
+    $\inv$ is first defined for cyclic $L/K$ (Definition~\ref{def:global-inv-cyclic}) and transported
+    to arbitrary $L/K$ through a cyclic $M/K$ of the same degree, using
+    $H^2(L|K)=H^2(M|K)$ inside $H^2(LM|K)$ (Theorem~\ref{thm:h2-cyclic-comparison}); NSW uses the
+    layer of the cyclotomic $\Zhat$-extension for $M$.
+\end{enumerate}
+\end{remark}
+
+\section{Global fields}
+
+\begin{definition}[Number fields]
+\label{def:number-field}
+\lean{NumberField, NumberField.RingOfIntegers, NumberField.RingOfIntegers.instHasFiniteQuotients}
+\leanok
+A number field is a field of characteristic $0$ finite over $\Q$; $\OO_K$ (\texttt{𝓞 K}) is its
+ring of integers, a Dedekind domain all of whose quotients by nonzero ideals are finite
+(\texttt{Ring.HasFiniteQuotients}). (Mathlib.)
+\end{definition}
+
+\begin{definition}[Function fields and their rings of integers]
+\label{def:function-field}
+\lean{FunctionField, FunctionField.ringOfIntegers,
+  FunctionField.ringOfIntegers.instIsDedekindDomainSubtypeMemSubalgebraPolynomialOfIsSeparableRatFunc,
+  FunctionField.ringOfIntegers.instIsNoetherianPolynomialSubtypeMemSubalgebraOfIsSeparableRatFunc}
+\leanok
+For a field $\F_q$, \texttt{FunctionField Fq K} means $K$ is finite over $\F_q(t)$
+(\texttt{RatFunc Fq}); \texttt{FunctionField.ringOfIntegers Fq K} is the integral closure of
+$\F_q[t]$ in $K$. Mathlib proves it is Noetherian over $\F_q[t]$ and a Dedekind domain when
+$K/\F_q(t)$ is separable. (Mathlib.)
+\end{definition}
+
+\begin{theorem}[Polynomial rings over finite fields have finite quotients]
+\label{thm:polynomial-finite-quotients}
+\lean{Polynomial.instHasFiniteQuotients}
+For a finite field $\F_q$, every quotient of $\F_q[t]$ by a nonzero ideal is finite. (Not in NSW;
+standard.)
+\end{theorem}
+\begin{proof}
+A nonzero ideal is principal, $(f)$ with $f\ne0$, and $\F_q[t]/(f)$ is an $\F_q$-vector space of
+dimension $\deg f$.
+\end{proof}
+
+\begin{theorem}[Function-field rings of integers have finite quotients]
+\label{thm:function-field-finite-quotients}
+\lean{FunctionField.ringOfIntegers.instHasFiniteQuotients}
+\uses{def:function-field}
+Let $\F_q$ be finite and $K/\F_q(t)$ finite separable. Then
+\texttt{Ring.HasFiniteQuotients (FunctionField.ringOfIntegers Fq K)}. (Not in NSW. Deviation: the
+separability hypothesis is Mathlib's; it is harmless by
+Theorem~\ref{thm:ff-separating-transcendental}.)
+\end{theorem}
+\begin{proof}
+\uses{thm:polynomial-finite-quotients}
+The ring of integers is a finite $\F_q[t]$-module (Mathlib's Noetherian instance under
+separability) and a domain, so \texttt{Ring.HasFiniteQuotients.of\_module\_finite} applies to
+$\F_q[t]$, which has finite quotients.
+\end{proof}
+
+\begin{definition}[Global fields]
+\label{def:global-field}
+\lean{IsGlobalField, IsGlobalField.ofNumberField, IsGlobalField.of_functionField}
+\uses{def:number-field, def:function-field}
+\texttt{class IsGlobalField (K : Type*) [Field K] : Prop}: $K$ is a number field, or there are a
+prime $p$ and an embedding $\F_p(t)\to K$ (\texttt{Algebra (RatFunc (ZMod p)) K}) making $K$ a
+finite extension of $\F_p(t)$. This is NSW VIII~\S1's ``algebraic number fields and function fields
+in one variable over a finite field''. \texttt{IsGlobalField.ofNumberField} is an instance;
+\texttt{IsGlobalField.of\_functionField} (any finite $\F_q$ and \texttt{FunctionField Fq K}) is a
+theorem (Remark~\ref{rem:lean-conventions}, item 2).
+\end{definition}
+
+\begin{theorem}[Separating transcendentals]
+\label{thm:ff-separating-transcendental}
+\lean{IsGlobalField.exists_isSeparable_functionField}
+\uses{def:global-field}
+If $K$ is a global field of characteristic $p>0$, there is an embedding $\F_p(t)\to K$ for which
+$K/\F_p(t)$ is finite and separable (so Mathlib's function-field API with $\F_q=\F_p$ applies). (Not
+in NSW; standard: $\F_p$ is perfect, so $K/\F_p$ is separably generated.)
+\end{theorem}
+\begin{proof}
+$K$ is finitely generated of transcendence degree one over the perfect field $\F_p$, so $[K:K^p]=p$
+and every $x\in K\setminus K^p$ is a separating transcendental: $K/\F_p(x)$ is finite and separable
+(MacLane's criterion).
+\end{proof}
+
+\begin{theorem}[Finite extensions of global fields]
+\label{thm:finite-ext-global}
+\lean{IsGlobalField.of_finiteDimensional}
+\uses{def:global-field}
+If $K$ is a global field and $L/K$ is finite, then $L$ is a global field. (NSW VIII~\S1 tacitly.)
+For number fields this is Mathlib's \texttt{NumberField.of\_module\_finite}.
+\end{theorem}
+\begin{proof}
+Number fields: \texttt{NumberField.of\_module\_finite}. Function fields: $L$ is finite over $K$,
+which is finite over $\F_p(t)$; compose the algebra maps and use transitivity of finiteness.
+\end{proof}
+
+\section{Places and completions}
+
+\begin{definition}[Height-one primes and adic completions]
+\label{def:finite-place}
+\lean{IsDedekindDomain.HeightOneSpectrum, IsDedekindDomain.HeightOneSpectrum.adicCompletion,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers, IsDedekindDomain.HeightOneSpectrum.valuation,
+  IsDedekindDomain.HeightOneSpectrum.valuationSubringAtPrime,
+  IsDedekindDomain.HeightOneSpectrum.denseRange_algebraMap}
+\leanok
+For a Dedekind domain $R$ with fraction field $K$ and a height-one prime $v$: the $v$-adic valuation
+on $K$, the completion $K_v$, its valuation ring $\OO_v$, the localisation $R_v$ as a valuation
+subring of $K$, and the density of $K$ in $K_v$. (Mathlib.)
+\end{definition}
+
+\begin{definition}[Finite places]
+\label{def:finite-place-intrinsic}
+\lean{IsGlobalField.FinitePlace, IsGlobalField.FinitePlace.toHeightOneSpectrum,
+  IsGlobalField.FinitePlace.completion, IsGlobalField.FinitePlace.integers,
+  IsDedekindDomain.HeightOneSpectrum.toFinitePlace}
+\uses{def:finite-place}
+For a field $K$, \texttt{IsGlobalField.FinitePlace K := \{A : ValuationSubring K //
+IsDiscreteValuationRing A\}}. For $v$ a finite place, the maximal ideal of the discrete valuation
+ring $v$ is a height-one prime (\texttt{toHeightOneSpectrum v : HeightOneSpectrum v}); the
+completion is \texttt{v.completion := v.toHeightOneSpectrum.adicCompletion K} and
+\texttt{v.integers} its valuation ring (\texttt{abbrev}s). For a Dedekind domain $R$ with fraction
+field $K$, \texttt{HeightOneSpectrum.toFinitePlace v} is the localisation
+\texttt{valuationSubringAtPrime K v}. NSW VIII~\S1: ``the primes $\mathfrak p$ of $k$'' and their
+completions $k_\mathfrak p$; deviation: places are realised as valuation subrings rather than as
+equivalence classes of absolute values (Remark~\ref{rem:lean-conventions}, item 5).
+\end{definition}
+
+\begin{theorem}[Height-one primes give finite places]
+\label{thm:height-one-to-finite-place}
+\lean{IsDedekindDomain.HeightOneSpectrum.toFinitePlace_injective,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv}
+\uses{def:finite-place-intrinsic}
+For a Dedekind domain $R$ with fraction field $K$, \texttt{toFinitePlace} is injective, and for every
+$v$ there is a ring isomorphism, a homeomorphism compatible with $K$,
+$v.\mathtt{adicCompletion}\,K\cong(\mathtt{toFinitePlace}\,v).\mathtt{completion}$ carrying
+$\OO_v$ onto the integers. (Not in NSW; bookkeeping.)
+\end{theorem}
+\begin{proof}
+$R_v$ determines $v=\mathfrak m_{R_v}\cap R$. The two valuations of $K$ (with respect to $R$ at $v$
+and to $R_v$ at its maximal ideal) coincide as $\Z_{\le0}\cup\{0\}$-valued functions, so the identity
+of $K$ is uniformly continuous in both directions and extends to the completions.
+\end{proof}
+
+\begin{definition}[Infinite places]
+\label{def:infinite-place}
+\lean{NumberField.InfinitePlace, NumberField.InfinitePlace.Completion,
+  NumberField.InfinitePlace.Completion.ringEquivRealOfIsReal,
+  NumberField.InfinitePlace.Completion.ringEquivComplexOfIsComplex, NumberField.InfinitePlace.mult,
+  NumberField.InfinitePlace.IsReal, NumberField.InfinitePlace.IsComplex,
+  NumberField.InfinitePlace.Completion.locallyCompactSpace}
+\leanok
+For any field $K$, \texttt{InfinitePlace K} is the set of absolute values induced by embeddings
+$K\to\C$; the completion is $\R$ or $\C$ according as the place is real or complex. (Mathlib.)
+\end{definition}
+
+\begin{theorem}[Archimedean places of a global field]
+\label{thm:infinite-place-global}
+\lean{IsGlobalField.finite_infinitePlace, NumberField.InfinitePlace.isEmpty_of_charP}
+\uses{def:infinite-place, def:global-field}
+A global field has finitely many infinite places; a field of positive characteristic has none. So
+$\Sinf=\emptyset$ for function fields, as in NSW VIII~\S3. (NSW VIII~\S1.)
+\end{theorem}
+\begin{proof}
+A ring homomorphism $K\to\C$ forces characteristic $0$; for number fields the places are the
+classes of the finitely many embeddings (Mathlib's \texttt{Fintype (InfinitePlace K)}).
+\end{proof}
+
+\begin{definition}[Places over $\infty$ of a function field]
+\label{def:ff-infinite-places}
+\lean{FunctionField.ringOfIntegersAtInfinity, FunctionField.ringOfIntegersAtInfinity.instIsDedekindDomain,
+  FunctionField.InfinitePlace}
+\uses{def:function-field}
+For \texttt{FunctionField Fq K}, \texttt{FunctionField.ringOfIntegersAtInfinity Fq K} is the integral
+closure in $K$ of the valuation ring $\OO_\infty=\{f\in\F_q(t):\deg f\le0\}$ of
+\texttt{RatFunc.inftyValuation} (a Dedekind domain with fraction field $K$, semilocal, when $K/\F_q(t)$ is
+separable), and \texttt{FunctionField.InfinitePlace Fq K :=
+HeightOneSpectrum (ringOfIntegersAtInfinity Fq K)} (an \texttt{abbrev}). (NSW VIII~\S1, implicit.
+Correction to the brief: the integral closure of $\F_q[t^{-1}]$ would also contain the finite places
+with $v(t)=0$; see Remark~\ref{rem:lean-conventions}~B.)
+\end{definition}
+
+\begin{theorem}[Ostrowski for $\F_q(t)$]
+\label{thm:ff-ostrowski}
+\lean{RatFunc.valuation_isEquiv_infty_or_adic, RatFunc.inftyValuation}
+\leanok
+Every nontrivial valuation of $\F_q(t)$ trivial on $\F_q$ is equivalent to a $\mathfrak p$-adic
+valuation for a prime $\mathfrak p$ of $\F_q[t]$ or to the valuation at $\infty$. (Mathlib.)
+\end{theorem}
+
+\begin{theorem}[Places of a function field]
+\label{thm:ff-places-partition}
+\lean{FunctionField.finitePlaceEquiv}
+\uses{def:finite-place-intrinsic, def:ff-infinite-places, thm:height-one-to-finite-place}
+For \texttt{FunctionField Fq K} with $K/\F_q(t)$ separable, \texttt{toFinitePlace} on both
+summands is a bijection
+$\mathtt{HeightOneSpectrum}(\mathtt{ringOfIntegers\ Fq\ K})\oplus\mathtt{FunctionField.InfinitePlace\ Fq\ K}
+\simeq\mathtt{IsGlobalField.FinitePlace\ K}$. (NSW VIII~\S1, implicit.)
+\end{theorem}
+\begin{proof}
+\uses{thm:ff-ostrowski}
+Both summands land in the finite places by Theorem~\ref{thm:height-one-to-finite-place}. A
+discrete valuation subring $A$ of $K$ contains $\F_q$ (whose units are roots of unity) and restricts
+to a nontrivial valuation ring of $\F_q(t)$ (as $K/\F_q(t)$ is algebraic). By Ostrowski it is
+$\mathfrak p$-adic, then $A\supseteq\F_q[t]$, hence $A$ contains the ring of integers and is the
+localisation at the prime below its maximal ideal; or it is the place at $\infty$, then
+$A\supseteq\OO_\infty$ and $A$ is a localisation of \texttt{ringOfIntegersAtInfinity}. The two cases
+are exclusive ($t\in A$, resp.\ $t^{-1}\in\mathfrak m_A$).
+\end{proof}
+
+\begin{theorem}[Places of a number field]
+\label{thm:nf-places}
+\lean{NumberField.finitePlaceEquiv}
+\uses{def:finite-place-intrinsic, def:number-field, thm:height-one-to-finite-place}
+For a number field $K$, \texttt{toFinitePlace} is a bijection
+$\mathtt{HeightOneSpectrum}(\OO_K)\simeq\mathtt{IsGlobalField.FinitePlace\ K}$. (NSW VIII~\S1,
+implicit.)
+\end{theorem}
+\begin{proof}
+A discrete valuation subring $A$ contains $\Z$ and is integrally closed, hence contains $\OO_K$, and
+is the localisation of $\OO_K$ at $\mathfrak m_A\cap\OO_K\ne0$.
+\end{proof}
+
+\begin{definition}[Places of a global field]
+\label{def:place}
+\lean{IsGlobalField.Place, IsGlobalField.Place.completion, IsGlobalField.Place.integers,
+  IsGlobalField.Place.IsFinite, IsGlobalField.infinitePlaces}
+\uses{def:finite-place-intrinsic, def:infinite-place}
+\texttt{IsGlobalField.Place K := IsGlobalField.FinitePlace K $\oplus$ NumberField.InfinitePlace K};
+\texttt{Place.completion v : Type} is \texttt{v.completion} or \texttt{w.Completion};
+\texttt{Place.integers v : Subring v.completion} is $\OO_v$ at finite places and $\top$ at infinite
+places; \texttt{Place.IsFinite v} says $v$ is a left summand; \texttt{infinitePlaces K = Set.range
+Sum.inr} is $\Sinf$. (NSW VIII~\S1: all primes including the archimedean ones.)
+\end{definition}
+
+\begin{theorem}[Compactness criterion for valued fields]
+\label{thm:local-field-of-compactSpace}
+\lean{Valued.integer.compactSpace_iff_completeSpace_and_isDiscreteValuationRing_and_finite_residueField}
+\leanok
+For a valued field, $\OO$ is compact iff it is complete, a discrete valuation ring and has finite
+residue field. (Mathlib.)
+\end{theorem}
+
+\begin{definition}[Nonarchimedean local fields]
+\label{def:local-field}
+\lean{IsNonarchimedeanLocalField, LocalField.isNonarchimedeanLocalField_of_finite, LocalField.addVal}
+\leanok
+Mathlib's \texttt{IsNonarchimedeanLocalField}, and local-cft's facts that a finite extension of a
+local field is local and the normalised valuation $v_K:K^\times\to\Z$. (Mathlib, local-cft.)
+\end{definition}
+
+\begin{theorem}[Residue fields of completions]
+\label{thm:adic-residue-finite}
+\lean{IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletion,
+  IsDedekindDomain.HeightOneSpectrum.finite_residueField_adicCompletionIntegers}
+\uses{def:finite-place}
+For $R$ Dedekind and $v$ a height-one prime, the residue field of $\OO_v$ is isomorphic to $R/v$;
+hence it is finite when \texttt{Ring.HasFiniteQuotients R}. (Not in NSW; standard.)
+\end{theorem}
+\begin{proof}
+$R\to\OO_v\to\OO_v/\mathfrak m_v$ is surjective by density of $K$ (approximate by elements of $R$)
+with kernel $v$.
+\end{proof}
+
+\begin{theorem}[Completions are locally compact]
+\label{thm:adic-locally-compact}
+\lean{IsDedekindDomain.HeightOneSpectrum.instCompactSpaceAdicCompletionIntegers,
+  IsDedekindDomain.HeightOneSpectrum.instLocallyCompactSpaceAdicCompletion}
+\uses{thm:adic-residue-finite, thm:local-field-of-compactSpace}
+If \texttt{Ring.HasFiniteQuotients R}, then $\OO_v$ is compact and $K_v$ is locally compact. (Not in
+NSW; standard.)
+\end{theorem}
+\begin{proof}
+$\OO_v$ is complete and a discrete valuation ring (Mathlib), with finite residue field; apply the
+compactness criterion. $\OO_v$ is an open neighbourhood of $0$.
+\end{proof}
+
+\begin{theorem}[Completions are nonarchimedean local fields]
+\label{thm:adic-is-local-field}
+\lean{IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion}
+\uses{thm:adic-locally-compact, def:local-field}
+For a Dedekind domain $R$ with \texttt{Ring.HasFiniteQuotients R} and fraction field $K$, and $v$ a
+height-one prime, \texttt{IsNonarchimedeanLocalField (v.adicCompletion K)} (with Mathlib's
+\texttt{ValuativeRel} and \texttt{IsValuativeTopology} instances on the completion). \textbf{The
+gateway node}: no \texttt{LocalField.*} result applies at a place before it. (NSW VII~\S1's standing
+hypothesis on $k_\mathfrak p$. Dependency-change candidate: belongs in local-cft next to
+\texttt{isNonarchimedeanLocalField\_of\_finite}; built here first.)
+\end{theorem}
+\begin{proof}
+Locally compact (Theorem~\ref{thm:adic-locally-compact}), valuative topology (Mathlib), and the
+valuation is nontrivial (a uniformiser of $v$ has valuation $<1$).
+\end{proof}
+
+\begin{theorem}[Places of global fields are discrete]
+\label{thm:global-valuation-subring-dvr}
+\lean{IsGlobalField.isDiscreteValuationRing_of_ne_top, IsGlobalField.FinitePlace.finite_residueField}
+\uses{def:finite-place-intrinsic, def:global-field, thm:nf-places, thm:ff-places-partition,
+  thm:ff-separating-transcendental}
+In a global field every valuation subring $A\ne K$ is a discrete valuation ring (so
+\texttt{FinitePlace K} is the set of all nontrivial valuation subrings), and every finite place has
+finite residue field. (NSW VIII~\S1, implicit: ``primes of $k$''.)
+\end{theorem}
+\begin{proof}
+Number fields: $A\supseteq\OO_K$ (integrally closed, contains $\Z$), so $A=(\OO_K)_\mathfrak p$ with
+residue field $\OO_K/\mathfrak p$. Function fields: choose a separable presentation; $A$ restricts to
+a nontrivial valuation ring of $\F_p(t)$ (Ostrowski), and a valuation ring of a finite extension
+lying over a discrete valuation ring is discrete with residue field finite over that of the base;
+equivalently use Theorem~\ref{thm:ff-places-partition}.
+\end{proof}
+
+\begin{theorem}[Completions of global fields are local fields]
+\label{thm:finite-place-local-field}
+\lean{IsGlobalField.FinitePlace.instHasFiniteQuotients,
+  IsGlobalField.FinitePlace.instIsNonarchimedeanLocalFieldCompletion}
+\uses{thm:global-valuation-subring-dvr, thm:adic-is-local-field}
+For a global field $K$ and a finite place $v$: \texttt{Ring.HasFiniteQuotients v} and
+\texttt{IsNonarchimedeanLocalField v.completion}. (NSW VIII~\S1: $k_\mathfrak p$ is a local field.)
+\end{theorem}
+\begin{proof}
+A discrete valuation ring with finite residue field has finite quotients $A/\mathfrak m^n$; then
+apply the gateway (Theorem~\ref{thm:adic-is-local-field}) with $R=v$.
+\end{proof}
+
+\section{Ad\`eles and id\`eles}
+
+\begin{definition}[Mathlib's ad\`eles of a number field]
+\label{def:adele-ring}
+\lean{NumberField.AdeleRing, NumberField.IdeleGroup, NumberField.IdeleClassGroup,
+  NumberField.IdeleGroup.principalSubgroup, NumberField.IdeleClassGroup.ofAdicCompletion,
+  NumberField.IdeleClassGroup.ofCompletion, NumberField.InfiniteAdeleRing,
+  IsDedekindDomain.FiniteAdeleRing}
+\leanok
+For a number field, $\Ad_K=K_\infty\times\Ad_K^f$ (\texttt{NumberField.AdeleRing (𝓞 K) K}), its unit
+group, and the quotient by the principal id\`eles, with the embeddings of the completions. Mathlib
+gives no Galois action and no topological lemmas on the id\`eles. (Mathlib.)
+\end{definition}
+
+\begin{definition}[The ad\`ele ring, id\`ele group and id\`ele class group of a global field]
+\label{def:idele-class-group}
+\lean{IsGlobalField.AdeleRing, IsGlobalField.IdeleGroup, IsGlobalField.IdeleClassGroup,
+  IsGlobalField.IdeleGroup.unitEmbedding, IsGlobalField.IdeleGroup.principalSubgroup,
+  IsGlobalField.IdeleClassGroup.ofCompletion}
+\uses{def:place}
+\texttt{IsGlobalField.AdeleRing K := Πʳ v : Place K, [v.completion, v.integers]} (cofinite
+restricted product, with its ring structure and restricted-product topology);
+\texttt{IdeleGroup K := (AdeleRing K)ˣ}; \texttt{IdeleGroup.unitEmbedding : Kˣ →* IdeleGroup K} is
+the diagonal embedding, \texttt{principalSubgroup} its range;
+\texttt{IdeleClassGroup K := IdeleGroup K ⧸ principalSubgroup} ($=C_K$), and
+\texttt{IdeleClassGroup.ofCompletion v : (v.completion)ˣ →* IdeleClassGroup K}. (NSW VIII~\S1:
+$I_k=\prod'_\mathfrak p k_\mathfrak p^\times$ with respect to the unit groups, $C_k=I_k/k^\times$.)
+\end{definition}
+
+\begin{theorem}[Comparison with Mathlib's number-field ad\`eles]
+\label{thm:nf-adele-ring-equiv}
+\lean{NumberField.AdeleRing.isGlobalFieldRingEquiv, NumberField.IdeleClassGroup.isGlobalFieldMulEquiv}
+\uses{def:adele-ring, def:idele-class-group, thm:nf-places}
+For a number field $K$ there is a ring isomorphism and homeomorphism
+$\mathtt{NumberField.AdeleRing}\ (\OO_K)\ K\cong\mathtt{IsGlobalField.AdeleRing}\ K$ compatible
+with the diagonal embeddings of $K$ and the embeddings of completions; it induces
+$\mathtt{NumberField.IdeleClassGroup}\ (\OO_K)\ K\cong\mathtt{IsGlobalField.IdeleClassGroup}\ K$.
+(Not in NSW; this is how Mathlib's objects are reused, Remark~\ref{rem:lean-conventions}, item 6.)
+\end{theorem}
+\begin{proof}
+\uses{thm:height-one-to-finite-place}
+Reindex the finite part along \texttt{NumberField.finitePlaceEquiv} and the completion isomorphisms
+of Theorem~\ref{thm:height-one-to-finite-place}, which match the integer rings; the infinite parts
+agree. A restricted product over $I\oplus J$ is the product of the restricted products over $I$ and
+$J$ (here $J$ finite).
+\end{proof}
+
+\begin{definition}[Function-field ad\`eles as a product]
+\label{def:ff-adele-ring}
+\lean{FunctionField.adeleRingEquiv}
+\uses{def:idele-class-group, thm:ff-places-partition, thm:infinite-place-global}
+For \texttt{FunctionField Fq K} with $K/\F_q(t)$ separable, a ring isomorphism and homeomorphism
+$\mathtt{IsGlobalField.AdeleRing}\ K\cong\mathtt{FiniteAdeleRing}\ (\mathtt{ringOfIntegers\ Fq\ K})\ K
+\times\prod_{w\in\mathtt{FunctionField.InfinitePlace\ Fq\ K}}w.\mathtt{adicCompletion}\ K$. It realises
+the brief's ``function-field ad\`ele ring over ALL places'' and lets function-field proofs use
+Mathlib's \texttt{FiniteAdeleRing}. (NSW VIII~\S1.)
+\end{definition}
+
+\begin{theorem}[Ad\`eles are locally compact]
+\label{thm:finite-adele-locally-compact}
+\lean{IsGlobalField.AdeleRing.instLocallyCompactSpace}
+\uses{def:idele-class-group, thm:adic-locally-compact, thm:finite-place-local-field, def:approximation-mathlib}
+For a global field $K$, $\Ad_K$ is a locally compact topological ring. (NSW VIII~\S1, citing
+standard facts.)
+\end{theorem}
+\begin{proof}
+Mathlib's \texttt{RestrictedProduct.locallyCompactSpace\_of\_addGroup}: each completion is locally
+compact (Theorem~\ref{thm:adic-locally-compact}, Mathlib at infinite places) and $\OO_v$ is open and
+compact at all but the finitely many infinite places.
+\end{proof}
+
+\begin{theorem}[Topology of the id\`eles]
+\label{thm:idele-topology}
+\lean{IsGlobalField.IdeleGroup.homeomorphRestrictedProduct,
+  IsGlobalField.IdeleGroup.discreteTopology_principalSubgroup,
+  IsGlobalField.IdeleGroup.isClosed_principalSubgroup, IsGlobalField.IdeleClassGroup.instT2Space}
+\uses{def:idele-class-group, thm:finite-adele-locally-compact, thm:adele-discrete-cocompact,
+  def:approximation-mathlib}
+The unit-group topology on $J_K$ (Mathlib's topology on \texttt{Units}) coincides with the
+restricted-product topology of the $K_v^\times$ with respect to the $\OO_v^\times$
+(\texttt{homeomorphRestrictedProduct}); $K^\times$ is a discrete closed subgroup of $J_K$, so $C_K$
+is a Hausdorff locally compact topological group. (NSW VIII~\S1, (8.1.24) ff.: ``$k^\times$ is a
+discrete, closed subgroup''.)
+\end{theorem}
+\begin{proof}
+Mathlib's \texttt{RestrictedProduct.unitsEquiv} is the algebraic statement. Units of a topological ring
+carry the topology induced by $x\mapsto(x,x^{-1})$; on a basic open set
+$\prod_{v\in S}U_v\times\prod_{v\notin S}\OO_v^\times$ both topologies agree. Discreteness of
+$K^\times$ in $J_K$ follows from that of $K$ in $\Ad_K$.
+\end{proof}
+
+\begin{theorem}[$K$ is discrete and cocompact in $\Ad_K$]
+\label{thm:adele-discrete-cocompact}
+\lean{IsGlobalField.AdeleRing.discreteTopology_principalSubgroup,
+  IsGlobalField.AdeleRing.compactSpace_quotient}
+\uses{def:idele-class-group, thm:finite-adele-locally-compact, thm:nf-adele-ring-equiv,
+  def:ff-adele-ring}
+For a global field, the diagonal image of $K$ in $\Ad_K$ is discrete and $\Ad_K/K$ is compact.
+(NSW VIII~\S1 refers to standard texts; proof not in NSW.)
+\end{theorem}
+\begin{proof}
+Reduce to $\Q$, resp.\ $\F_p(t)$, by $\Ad_K\cong\Ad_{k}\otimes_k K$ for the base $k$ and a basis of
+$K/k$. For $\Q$: $\Q\cap(\widehat\Z\times(-\tfrac12,\tfrac12))=0$ and
+$\Ad_\Q=\Q+\widehat\Z\times[0,1]$. For $\F_p(t)$: $\F_p[t]$ and the valuation ring at $\infty$
+intersect in $\F_p$, and every ad\`ele is a principal ad\`ele plus an integral one (partial
+fractions).
+\end{proof}
+
+\begin{definition}[Absolute value, degree and norm-one id\`eles]
+\label{def:idele-norm}
+\lean{IsGlobalField.IdeleGroup.absValue, IsGlobalField.IdeleClassGroup.absValueOne,
+  IsGlobalField.IdeleGroup.degree}
+\uses{def:idele-class-group, thm:global-valuation-subring-dvr}
+$\lvert\cdot\rvert:J_K\to\R_{>0}$, $\lvert\alpha\rvert=\prod_v\lvert\alpha_v\rvert_v$ with the
+normalised absolute values ($\lvert x\rvert_v=q_v^{-v(x)}$ at finite $v$, $q_v=\#\kappa(v)$; the
+usual absolute value, squared at complex places), as a continuous monoid homomorphism
+\texttt{absValue : IdeleGroup K →* ℝ≥0}; $C_K^0$ (\texttt{absValueOne}) is the subgroup of classes of
+absolute value $1$. For a function field with constant field of order $q$,
+\texttt{degree : IdeleGroup K →* Multiplicative ℤ}, $\deg\alpha=\sum_v v(\alpha_v)[\kappa(v):\kappa]$,
+with $\lvert\alpha\rvert=q^{-\deg\alpha}$. (NSW VIII~\S1 before (8.1.25) and (8.1.26).)
+\end{definition}
+
+\begin{theorem}[Mathlib's number-field product formula]
+\label{thm:nf-product-formula}
+\lean{NumberField.prod_abs_eq_one, NumberField.AdeleRing.norm_algebraMap_eq_one_of_ne_zero}
+\leanok
+For a number field and $x\ne0$: $\prod_w\lvert x\rvert_w^{m_w}\prod_v\lvert x\rvert_v=1$, and the
+ad\`elic norm of the principal ad\`ele $x$ is $1$. (Mathlib.)
+\end{theorem}
+
+\begin{theorem}[Product formula]
+\label{thm:product-formula}
+\lean{IsGlobalField.IdeleGroup.absValue_unitEmbedding}
+\uses{def:idele-norm}
+For a global field and $x\in K^\times$, $\lvert x\rvert=1$; so $\lvert\cdot\rvert$ and $\deg$ factor
+through $C_K$. (NSW VIII~\S1: ``which is trivial on $k^\times$''.)
+\end{theorem}
+\begin{proof}
+\uses{thm:nf-product-formula, thm:nf-adele-ring-equiv, thm:ff-places-partition}
+Number fields: Mathlib's product formula transported along
+Theorem~\ref{thm:nf-adele-ring-equiv}. Function fields: $\sum_v v(x)\deg v=0$, the degree of the
+divisor of $x$, which is $[K:\F_q(x)]-[K:\F_q(x)]$ (zeros minus poles, by
+$\sum_{w\mid v}e_wf_w=[K:\F_q(x)]$ over $0$ and $\infty$ of $\F_q(x)$).
+\end{proof}
+
+\begin{theorem}[$C_K^0$ is compact]
+\label{thm:idele-class-one-compact}
+\lean{IsGlobalField.IdeleClassGroup.compactSpace_absValueOne}
+\uses{def:idele-norm, thm:product-formula}
+For a global field, $C_K^0$ is compact. (NSW VIII~\S1 before (8.1.25), citing other texts; proof not
+in NSW.)
+\end{theorem}
+\begin{proof}
+\uses{thm:adele-discrete-cocompact, thm:idele-topology}
+Fujisaki: there is a compact $W\subseteq\Ad_K$ such that every id\`ele $\alpha$ of absolute value $1$
+has $\alpha W\cap K^\times\ne\emptyset$ (Minkowski/Blichfeldt with the Haar measure of $\Ad_K/K$);
+then $J_K^0=K^\times\cdot(J_K^0\cap\{\alpha:\alpha,\alpha^{-1}\in W\cdot W\})$, a compact set.
+\end{proof}
+
+\begin{theorem}[Splitting off the absolute value]
+\label{thm:idele-class-one-split}
+\lean{IsGlobalField.IdeleClassGroup.absValueOneProdEquiv, IsGlobalField.IdeleClassGroup.degree_surjective}
+\uses{def:idele-norm, thm:product-formula}
+For a number field, $C_K\cong C_K^0\times\R_{>0}$ as topological groups (a section of
+$\lvert\cdot\rvert$ at an infinite place); for a function field, $\deg:C_K\to\Z$ is surjective, so
+$0\to C_K^0\to C_K\to\Z\to0$. (NSW VIII~\S1 (8.1.26) and its footnote; NSW VIII~\S2.)
+\end{theorem}
+\begin{proof}
+Number fields: $\R_{>0}\subseteq K_v^\times$ at one infinite place maps isomorphically by
+$\lvert\cdot\rvert$. Function fields: the degrees of places generate $\Z$ (the constant field
+extensions of each degree exist and the gcd of place degrees is $1$); NSW gives the injection
+$\mathrm{coker}(\deg)\hookrightarrow\Br(\kappa)=0$.
+\end{proof}
+
+\begin{definition}[Approximation, Krasner, units of restricted products (Mathlib)]
+\label{def:approximation-mathlib}
+\lean{AbsoluteValue.denseRange_algebraMap_pi, NumberField.InfinitePlace.denseRange_algebraMap_pi, IsKrasner.krasner,
+  RestrictedProduct.unitsEquiv, RestrictedProduct.locallyCompactSpace_of_group,
+  RestrictedProduct.locallyCompactSpace_of_addGroup, IsSepClosed.lift}
+\leanok
+The abstract weak approximation theorem for finitely many inequivalent nontrivial absolute values, its
+number-field case, Krasner's lemma, the algebraic identification of the units of a restricted product,
+local compactness of restricted products, and lifting into separably closed fields. (Mathlib.)
+\end{definition}
+
+\begin{theorem}[Weak approximation]
+\label{thm:weak-approximation}
+\lean{IsGlobalField.denseRange_algebraMap_pi_completion}
+\uses{def:place, def:approximation-mathlib, thm:global-valuation-subring-dvr}
+For a global field and a finite set $S$ of places, $K$ is dense in $\prod_{v\in S}K_v$. (Not in NSW;
+standard.)
+\end{theorem}
+\begin{proof}
+Distinct places give inequivalent nontrivial absolute values; apply
+\texttt{AbsoluteValue.denseRange\_algebraMap\_pi} and the density of $K$ in each completion.
+\end{proof}
+
+\section{$S$-id\`eles and $S$-units}
+
+\begin{definition}[$S$-id\`eles]
+\label{def:s-ideles}
+\lean{IsGlobalField.IdeleGroup.sIdeles, IsGlobalField.IdeleGroup.isOpen_sIdeles}
+\uses{def:idele-class-group}
+For a finite set $S$ of places, $J_{K,S}=\prod_{v\in S}K_v^\times\times\prod_{v\notin S}\OO_v^\times$,
+an open subgroup of $J_K$. (NSW VIII~\S1, proof of (8.1.2): $I_K^S$.)
+\end{definition}
+
+\begin{theorem}[$J_K$ is the union of the $J_{K,S}$]
+\label{thm:ideles-union-s-ideles}
+\lean{IsGlobalField.IdeleGroup.iSup_sIdeles_eq_top}
+\uses{def:s-ideles}
+$J_K=\bigcup_SJ_{K,S}$, a directed union. (NSW (8.1.2) proof: $I_K=\varinjlim_SI^S_K$.)
+\end{theorem}
+\begin{proof}
+An id\`ele is a unit at all but finitely many places.
+\end{proof}
+
+\begin{definition}[Mathlib's $S$-units]
+\label{def:s-units-mathlib}
+\lean{Set.unit, Set.unitEquivUnitsInteger}
+\leanok
+For a Dedekind domain $R$ with fraction field $K$ and a set $S$ of height-one primes, the $S$-units
+of $K$ and their identification with the units of the $S$-integers. (Mathlib.)
+\end{definition}
+
+\begin{definition}[$S$-units]
+\label{def:s-units}
+\lean{IsGlobalField.sUnits, IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff}
+\uses{def:s-ideles}
+For a set $S$ of places, $K_S^\times=\{x\in K^\times:x\in\OO_v^\times\text{ for all finite }v\notin S\}$
+(\texttt{IsGlobalField.sUnits K S : Subgroup Kˣ}); $x\in K_S^\times$ iff its principal id\`ele lies in
+$J_{K,S}$. For number fields with $S\supseteq\Sinf$ this is Mathlib's \texttt{Set.unit} along
+\texttt{NumberField.finitePlaceEquiv}. (NSW VIII~\S3: $\OO^\times_{K,S}$.)
+\end{definition}
+
+\begin{definition}[Dirichlet's unit theorem]
+\label{def:dirichlet-unit}
+\lean{NumberField.Units.rank, NumberField.Units.basisModTorsion, NumberField.Units.fundSystem,
+  NumberField.Units.instFGUnitsRingOfIntegers, NumberField.Units.logEmbedding,
+  NumberField.Units.unitLattice, NumberField.Units.finrank_eq_rank}
+\leanok
+$\OO_K^\times$ is finitely generated of rank $r_1+r_2-1$; the logarithmic embedding has image a full
+lattice in the trace-zero hyperplane. (Mathlib.)
+\end{definition}
+
+\begin{theorem}[Class groups are finite]
+\label{thm:class-group-finite}
+\lean{NumberField.RingOfIntegers.instFintypeClassGroup,
+  FunctionField.RingOfIntegers.instFintypeClassGroupSubtypeMemSubalgebraPolynomialRingOfIntegers,
+  NumberField.classNumber, FunctionField.classNumber}
+\leanok
+The class group of $\OO_K$ (number fields), resp.\ of \texttt{ringOfIntegers Fq K} (separable
+function fields), is finite. (Mathlib.)
+\end{theorem}
+
+\begin{theorem}[The $S$-unit theorem for function fields]
+\label{thm:ff-units}
+\lean{FunctionField.rank_sUnits}
+\uses{def:s-units, thm:ff-places-partition, thm:class-group-finite}
+For a global function field and a finite nonempty set $S$ of places, $K_S^\times$ is finitely
+generated with torsion the nonzero constants and rank $\#S-1$. (NSW VIII~\S3 uses it; proof not in
+NSW.)
+\end{theorem}
+\begin{proof}
+The divisor map $K_S^\times/\kappa^\times\to\Z^S$ is injective (a function without zeros or poles is
+constant) with image contained in the degree-zero sublattice; the image has finite index there
+because $\mathrm{Pic}^0$ of the $S$-integers is finite (finiteness of the class group plus the
+degree), giving rank $\#S-1$.
+\end{proof}
+
+\begin{theorem}[The $S$-unit theorem]
+\label{thm:s-unit-theorem}
+\lean{IsGlobalField.sUnits_fg, IsGlobalField.rank_sUnits}
+\uses{def:s-units, def:dirichlet-unit, thm:ff-units, thm:nf-places}
+For a global field and a finite set $S$ of places with $S\supseteq\Sinf$ and $S\ne\emptyset$,
+$K_S^\times$ is finitely generated with torsion the roots of unity of $K$, of rank $\#S-1$. (NSW
+VIII~\S3 uses it; proof not in NSW. A stated Mathlib TODO in \texttt{SInteger.lean}; upstream
+suggestion.)
+\end{theorem}
+\begin{proof}
+Number fields: $0\to\OO_K^\times\to K_S^\times\to\Z^{S\setminus\Sinf}\to\mathrm{Cl}$-torsion; the
+image of the valuation map has finite index since $\mathrm{Cl}(\OO_K)$ is finite, so the rank is
+$(r_1+r_2-1)+\#(S\setminus\Sinf)=\#S-1$ by Dirichlet. Function fields:
+Theorem~\ref{thm:ff-units}.
+\end{proof}
+
+\begin{theorem}[$C_K$ is a quotient of $S$-id\`eles]
+\label{thm:idele-class-finite-index-S}
+\lean{IsGlobalField.IdeleGroup.exists_finset_mul_sIdeles_eq_top,
+  IsGlobalField.IdeleClassGroup.sIdelesQuotEquiv}
+\uses{def:s-ideles, def:s-units, thm:class-group-finite}
+For a global field there is a finite $S_0\supseteq\Sinf$, $S_0\ne\emptyset$, such that
+$J_K=K^\times J_{K,S}$ for every finite $S\supseteq S_0$; for such $S$,
+$C_K\cong J_{K,S}/K_S^\times$. (NSW VIII~\S3: ``$\mathrm{Cl}_S$ is finite''.)
+\end{theorem}
+\begin{proof}
+\uses{thm:nf-places, thm:ff-places-partition}
+$J_K/K^\times J_{K,S}\cong\mathrm{Cl}_S(K)$, the class group of the $S$-integers, a quotient of a
+finite class group; it vanishes once $S$ contains generators of the class group. Then
+$J_{K,S}\cap K^\times=K_S^\times$.
+\end{proof}
+
+% =====================================================================================
+\chapter{Galois structure: places in extensions, decomposition groups}
+\label{chap:galois}
+
+Throughout, $K$ is a global field and $L/K$ a finite extension, Galois with group $G=\Gal(L/K)$
+when the Galois action is mentioned.
+
+\begin{definition}[Primes over primes, Galois actions (Mathlib)]
+\label{def:places-over}
+\lean{Ideal.primesOver, Ideal.LiesOver, Ideal.isPretransitive_of_isGaloisGroup,
+  NumberField.InfinitePlace.comap, NumberField.InfinitePlace.instMulActionAlgEquiv,
+  NumberField.InfinitePlace.exists_smul_eq_of_comap_eq, ValuationSubring.comap,
+  ValuationSubring.pointwiseMulAction, MulAction.stabilizer}
+\leanok
+Primes of a ring extension lying over a prime and transitivity of the Galois action on them;
+restriction of infinite places and the Galois action on them (transitive on fibres); restriction and
+pointwise Galois action of valuation subrings; stabilisers. (Mathlib.)
+\end{definition}
+
+\begin{definition}[Restriction of places and the Galois action]
+\label{def:place-action}
+\lean{IsGlobalField.FinitePlace.comap, IsGlobalField.Place.comap, IsGlobalField.Place.instMulAction,
+  IsGlobalField.Place.comap_smul}
+\uses{def:place, def:places-over}
+For $L/K$ algebraic, \texttt{FinitePlace.comap K w} is $w\cap K$ (\texttt{ValuationSubring.comap};
+a discrete valuation ring because $L/K$ is algebraic and $w\ne L$); \texttt{Place.comap K} restricts
+both kinds of places. For $L/K$ Galois, $\Gal(L/K)$ acts on \texttt{Place L} ($\sigma w=\sigma(w)$ on
+valuation subrings, Mathlib's action on infinite places), and restriction is invariant:
+$(\sigma w)|_K=w|_K$. (NSW VIII~\S1: ``primes $\mathfrak P\mid\mathfrak p$'', $\sigma\mathfrak P$.)
+\end{definition}
+
+\begin{theorem}[Transitivity on fibres]
+\label{thm:place-action-transitive}
+\lean{IsGlobalField.Place.exists_smul_eq_of_comap_eq, IsGlobalField.Place.finite_comap_eq}
+\uses{def:place-action}
+For $L/K$ finite Galois, $\Gal(L/K)$ acts transitively on the places of $L$ over a given place of $K$,
+and there are finitely many of them. (NSW VIII~\S1: $I_K(\mathfrak p)=\prod_{\sigma\in G/G_\mathfrak p}K^\times_{\sigma\mathfrak P}$.)
+\end{theorem}
+\begin{proof}
+Infinite places: Mathlib. Finite places $w,w'$ over $v$: they are localisations of the integral
+closure $B$ of the discrete valuation ring $v$ in $L$ at maximal ideals over $\mathfrak m_v$; apply
+\texttt{Ideal.isPretransitive\_of\_isGaloisGroup} to $v\to B$; $B$ is semilocal.
+\end{proof}
+
+\begin{definition}[Decomposition groups]
+\label{def:decomposition-group}
+\lean{IsGlobalField.Place.decompositionGroup}
+\uses{def:place-action}
+$G_w=\mathtt{MulAction.stabilizer}\ \Gal(L/K)\ w$ (an \texttt{abbrev}). (NSW VIII~\S1: $G_\mathfrak p$.)
+\end{definition}
+
+\begin{definition}[Extensions of completions]
+\label{def:local-extension}
+\lean{IsDedekindDomain.HeightOneSpectrum.adicCompletion.algebraOfLiesOver,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.finiteDimensional_of_liesOver,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.valuativeExtension_of_liesOver,
+  IsGlobalField.FinitePlace.LiesOver, IsGlobalField.FinitePlace.instAlgebraCompletion,
+  IsGlobalField.Place.algebraCompletion, IsGlobalField.Place.localDegree}
+\uses{def:place-action, thm:finite-place-local-field, def:infinite-place, def:arch-local-field}
+For Dedekind $A\subseteq B$ with fraction fields $K\subseteq L$ ($L/K$ finite) and $w\mid v$
+height-one primes: the continuous extension $K_v\to L_w$ of $K\to L$ (Mathlib's
+\texttt{uniformContinuous\_algebraMap\_liesOver}), with \texttt{FiniteDimensional} and
+\texttt{ValuativeExtension} (general Dedekind form, Mathlib-shaped). For finite places of global
+fields, the class \texttt{FinitePlace.LiesOver w v} ($w|_K=v$) and the resulting instance
+\texttt{Algebra v.completion w.completion}; \texttt{Place.algebraCompletion} combines it with
+Mathlib's \texttt{AbsoluteValue.Completion.algebraOfLiesOver} at infinite places, and
+\texttt{Place.localDegree w} $=[L_w:K_{w|_K}]$. Thus every \texttt{LocalField.*} result applies to
+$L_w/K_v$. (NSW VIII~\S1: $K_\mathfrak p=i_\mathfrak p(K)k_\mathfrak p$. Mathlib has the infinite
+case only.)
+\end{definition}
+
+\begin{theorem}[Local degrees]
+\label{thm:local-degree}
+\lean{IsDedekindDomain.HeightOneSpectrum.finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg,
+  IsGlobalField.Place.sum_localDegree_eq}
+\uses{def:local-extension, def:global-ramification}
+$[L_w:K_v]=e(w|v)f(w|v)$ for finite places, and $\sum_{w\mid v}[L_w:K_v]=[L:K]$ for every place $v$
+of $K$. (NSW VIII~\S1, used in the proof of (8.1.10).)
+\end{theorem}
+\begin{proof}
+For the first, $\OO_w$ is free of rank $ef$ over $\OO_v$ (complete discrete valuation rings). For the
+second, $L\otimes_KK_v\cong\prod_{w\mid v}L_w$ (finite places: complete the semilocal integral
+closure; Mathlib's \texttt{Ideal.sum\_ramification\_inertia\_eq\_finrank}; infinite places: Mathlib's
+\texttt{NumberField.InfinitePlace.mult} counting).
+\end{proof}
+
+\begin{theorem}[Restriction from local to global Galois groups]
+\label{thm:decomposition-restrict}
+\lean{IsGlobalField.FinitePlace.restrictDecompositionGroup,
+  IsGlobalField.FinitePlace.restrictDecompositionGroup_injective}
+\uses{def:local-extension, def:decomposition-group}
+For $L/K$ Galois and a finite place $w$ of $L$ over $v$: every $\tau\in\Gal(L_w/K_v)$ preserves the
+image of $L$ and restricts to an element of $G_w$; this gives an injective homomorphism
+$\Gal(L_w/K_v)\to G_w$. (NSW VIII~\S1: $G_\mathfrak p(K|k)=G(K_\mathfrak p|k_\mathfrak p)$; hard node 1
+(b).)
+\end{theorem}
+\begin{proof}
+$L$ is normal over $K$, so $\tau$ permutes the roots in $L_w$ of minimal polynomials of elements of
+$L$; the restriction preserves $w$ because it is continuous for the $w$-topology; injectivity by
+density of $L$ in $L_w$.
+\end{proof}
+
+\begin{theorem}[Order of the decomposition group]
+\label{thm:decomposition-card}
+\lean{IsGlobalField.FinitePlace.card_decompositionGroup}
+\uses{def:decomposition-group, thm:local-degree, thm:place-action-transitive}
+$\#G_w=[L_w:K_v]$. (Hard node 1 (c).)
+\end{theorem}
+\begin{proof}
+Orbit--stabiliser: $\#G=\#G_w\cdot\#\{w'\mid v\}$, and all $[L_{w'}:K_v]$ are equal (conjugate), so
+$\sum_{w'\mid v}[L_{w'}:K_v]=[L:K]$ gives $\#G_w=[L_w:K_v]$.
+\end{proof}
+
+\begin{theorem}[Decomposition groups are local Galois groups]
+\label{thm:decomposition-equiv-local-galois}
+\lean{IsGlobalField.FinitePlace.isGalois_completion, IsGlobalField.FinitePlace.decompositionGroupMulEquivGal,
+  IsGlobalField.FinitePlace.decompositionGroupMulEquivGal_apply}
+\uses{thm:decomposition-restrict, thm:decomposition-card}
+For $L/K$ Galois and a finite place $w\mid v$: $L_w/K_v$ is Galois, and restriction is an isomorphism
+$\Gal(L_w/K_v)\cong G_w$ whose inverse $\sigma\mapsto\hat\sigma$ is characterised by
+$\hat\sigma(x)=\sigma(x)$ for $x\in L\subseteq L_w$. (NSW VIII~\S1; hard node 1.)
+\end{theorem}
+\begin{proof}
+Injective of source order $\#\mathrm{Aut}(L_w/K_v)\le[L_w:K_v]=\#G_w$; conversely each $\sigma\in G_w$
+is $w$-continuous and extends to $L_w$, giving $[L_w:K_v]$ automorphisms, so $L_w/K_v$ is Galois.
+\end{proof}
+
+\begin{definition}[Local ramification of places]
+\label{def:global-ramification}
+\lean{IsGlobalField.FinitePlace.ramificationIdx, IsGlobalField.FinitePlace.inertiaDeg,
+  IsGlobalField.FinitePlace.IsUnramifiedIn}
+\uses{def:place-action}
+For a finite place $w$ of $L$ over $v=w|_K$: $e(w|v)$ and $f(w|v)$ are Mathlib's
+\texttt{Ideal.ramificationIdx}/\texttt{Ideal.inertiaDeg} of $\mathfrak m_w$ over the local map
+$v\to w$ of discrete valuation rings; $v$ is \emph{unramified in} $L$ if $e(w|v)=1$ for all
+$w\mid v$ (residue fields are finite, so separability is automatic). (NSW VIII~\S1.)
+\end{definition}
+
+\begin{definition}[Local-cft's ramification and Frobenius]
+\label{def:local-ramification}
+\lean{LocalField.IsUnramified, LocalField.ramificationIdx, LocalField.inertiaDeg, LocalField.frobenius,
+  LocalField.isArithFrobAt_frobenius, Algebra.IsUnramifiedAt, Ideal.ramificationIdx, Ideal.inertiaDeg,
+  Ideal.sum_ramification_inertia_eq_finrank, arithFrobAt, AlgHom.IsArithFrobAt, isConj_arithFrobAt,
+  IsDecompositionField}
+\leanok
+local-cft's $e$, $f$, \texttt{IsUnramified} for an extension of local fields (thin wrappers of
+Mathlib's notions) and the Frobenius of an unramified Galois extension; Mathlib's ideal-theoretic
+$e$, $f$, $\sum ef=[L:K]$, unramified locus, arithmetic Frobenius and decomposition fields. (Mathlib,
+local-cft.)
+\end{definition}
+
+\begin{theorem}[The two ramification vocabularies agree]
+\label{thm:isUnramified-compare}
+\lean{IsGlobalField.FinitePlace.ramificationIdx_eq_localField, IsGlobalField.FinitePlace.inertiaDeg_eq_localField,
+  IsGlobalField.FinitePlace.isUnramified_completion_iff, NumberField.ramificationIdx_toFinitePlace}
+\uses{def:global-ramification, def:local-ramification, def:local-extension, thm:nf-places}
+For $w\mid v$ finite: $e(w|v)=$ \texttt{LocalField.ramificationIdx $K_v$ $L_w$},
+$f(w|v)=$ \texttt{LocalField.inertiaDeg $K_v$ $L_w$}, and $e(w|v)=1$ iff
+\texttt{LocalField.IsUnramified $K_v$ $L_w$}. For number fields, Mathlib's
+\texttt{Ideal.ramificationIdx} of primes $\mathfrak P\mid\mathfrak p$ of $\OO_L$ over $\OO_K$ equals
+the intrinsic $e$ of the corresponding places. (Not in NSW; bookkeeping. Dependency-change candidate:
+the local half belongs in local-cft.)
+\end{theorem}
+\begin{proof}
+Completion does not change $e$ and $f$: $\mathfrak m_w\OO_{L_w}$ and the residue fields are preserved
+($\OO_w/\mathfrak m_w^n=\OO_{L_w}/\mathfrak m_{L_w}^n$); local-cft's notions are by definition Mathlib's
+on the completed rings.
+\end{proof}
+
+\begin{theorem}[Global and local Frobenius]
+\label{thm:frobenius-compare}
+\lean{IsGlobalField.FinitePlace.frobenius, IsGlobalField.FinitePlace.isArithFrobAt_frobenius,
+  NumberField.arithFrobAt_eq_frobenius}
+\uses{thm:decomposition-equiv-local-galois, thm:isUnramified-compare}
+For $L/K$ Galois and $w\mid v$ finite with $v$ unramified in $L$,
+$\Frob_w:=$ \texttt{decompositionGroupMulEquivGal}$^{-1}$(\texttt{LocalField.frobenius $K_v$ $L_w$})
+$\in G_w$ is an arithmetic Frobenius (\texttt{AlgHom.IsArithFrobAt}) at $\mathfrak m_w$ over the
+integral closure of $v$ in $L$; for number fields it is Mathlib's \texttt{arithFrobAt (𝓞 K) Gal(L/K)
+𝔓} for the prime $\mathfrak P$ of $\OO_L$ under $w$. (NSW (9.1.2): $\Frob_\mathfrak p$.)
+\end{theorem}
+\begin{proof}
+\texttt{LocalField.isArithFrobAt\_frobenius} on the completion; the congruence
+$\sigma(x)\equiv x^{q}\bmod\mathfrak m_w$ for $x$ integral restricts from $L_w$ to $L$; uniqueness of
+the Frobenius at an unramified prime.
+\end{proof}
+
+\begin{theorem}[Almost all places are unramified]
+\label{thm:almost-all-unramified}
+\lean{IsGlobalField.FinitePlace.finite_setOf_not_isUnramifiedIn}
+\uses{def:global-ramification, thm:nf-places, thm:ff-places-partition}
+For $L/K$ finite separable, only finitely many places of $K$ ramify in $L$. (NSW VIII~\S1, used in
+(8.1.2).)
+\end{theorem}
+\begin{proof}
+Number fields: the ramified primes divide the discriminant (Mathlib's
+\texttt{NumberField.not\_dvd\_discr\_iff\_isUnramifiedIn} and the comparison of
+Theorem~\ref{thm:isUnramified-compare}). Function fields: with a primitive element $\alpha$ integral
+over the ring of integers, only primes dividing the discriminant of its minimal polynomial, and the
+finitely many places over $\infty$, can ramify.
+\end{proof}
+
+\begin{definition}[Archimedean completions in extensions]
+\label{def:arch-local-field}
+\lean{NumberField.InfinitePlace.LiesOver, AbsoluteValue.Completion.algebraOfLiesOver,
+  NumberField.InfinitePlace.IsRamified.finrank_eq_two, NumberField.InfinitePlace.IsUnramified.finrank_eq_one,
+  NumberField.InfinitePlace.IsUnramified, NumberField.InfinitePlace.isUnramified_iff_stabilizer_eq_bot,
+  NumberField.InfinitePlace.not_isUnramified_iff_card_stabilizer_eq_two}
+\leanok
+For $w\mid v$ infinite places: the algebra $K_v\to L_w$, $[L_w:K_v]\in\{1,2\}$ ($2$ iff $v$ real and
+$w$ complex), and the stabiliser of $w$ in $\Gal(L/K)$ is trivial, resp.\ of order $2$. (Mathlib.)
+\end{definition}
+
+\begin{theorem}[Archimedean decomposition groups]
+\label{thm:arch-galois}
+\lean{NumberField.InfinitePlace.isGalois_completion, NumberField.InfinitePlace.decompositionGroupMulEquivGal}
+\uses{def:arch-local-field, def:decomposition-group}
+For $L/K$ Galois and $w\mid v$ infinite places, $L_w/K_v$ is Galois and restriction gives
+$\Gal(L_w/K_v)\cong G_w$ (order $1$ or $2$), compatible with $L\subseteq L_w$. (NSW VIII~\S1.)
+\end{theorem}
+\begin{proof}
+If $G_w=1$ both are trivial; otherwise $G_w=\{1,\sigma\}$ with $\sigma$ complex conjugation on $L_w=\C$
+over $K_v=\R$.
+\end{proof}
+
+% =====================================================================================
+\chapter{Cohomology of the id\`ele group}
+\label{chap:idele-cohomology}
+
+Throughout, $L/K$ is a finite Galois extension of global fields with group $G$; for a place $v$ of
+$K$ we fix $w\mid v$ and write $G_w$ for its decomposition group, $n_v=[L_w:K_v]=\#G_w$.
+
+\begin{definition}[Group cohomology toolkit (Mathlib)]
+\label{def:galois-units-rep}
+\lean{Rep.ofAlgebraAutOnUnits, Rep.ofAlgebraAut, Rep.ofMulDistribMulAction, Rep.coind, Rep.res,
+  Rep.quotientToInvariants, groupCohomology, groupCohomology.map, groupCohomology.coindIso,
+  groupCohomology.H1ofAutOnUnitsUnique, groupCohomology.exists_div_of_norm_eq_one,
+  groupCohomology.H1InfRes, tateCohomology}
+\leanok
+Galois representations on $L$ and $L^\times$, representations from multiplicative actions,
+coinduction and restriction, $G/N$-representations on $N$-invariants, functoriality of group
+cohomology, Shapiro's lemma, Hilbert's Satz~90 (NSW (6.2.1)), inflation--restriction in degree one
+(NSW (1.6.7)) and Tate cohomology of finite groups. (Mathlib.)
+\end{definition}
+
+\begin{definition}[Tate cohomology toolkit (CFT\_clean, local-cft)]
+\label{def:tate-toolkit}
+\lean{TateCohomology.tateSh, TateCohomology.IsInduced, groupCohomology.TateTrivial,
+  groupCohomology.tateTrivial_of_isInduced, groupCohomology.tateTrivial_of_groupCohomology_vanishing,
+  groupCohomology.TateTrivial.of_iso_res, LocalField.integerUnitsRep,
+  LocalField.IsUnramified.tateTrivial_integerUnits, LocalField.IsUnramified.norm_units_surjective}
+\leanok
+Shapiro for Tate cohomology, induced modules, cohomological triviality and its criteria; local
+units $\OO_L^\times$ as a $\Gal(L/K)$-module, cohomologically trivial for $L/K$ unramified (NSW
+(7.1.2)(i)), with surjective norm on units. (CFT\_clean, local-cft.)
+\end{definition}
+
+\begin{definition}[Functoriality of ad\`eles in the field]
+\label{def:adele-map}
+\lean{IsGlobalField.AdeleRing.map, IsGlobalField.IdeleGroup.map}
+\uses{def:idele-class-group, def:local-extension}
+For $L/K$ finite, $\Ad_K\to\Ad_L$, $(x_v)_v\mapsto(x_{w|_K})_w$ (componentwise the embeddings
+$K_v\to L_w$), an injective continuous ring homomorphism extending $K\to L$; on units
+$J_K\to J_L$. (NSW VIII~\S1: ``$I_k$ naturally injects into $I_K$''.)
+\end{definition}
+
+\begin{definition}[The Galois action on ad\`eles, id\`eles and id\`ele classes]
+\label{def:idele-galois-action}
+\lean{IsGlobalField.AdeleRing.galAction, IsGlobalField.IdeleGroup.galRep,
+  IsGlobalField.IdeleClassGroup.instMulDistribMulAction, IsGlobalField.IdeleClassGroup.galRep}
+\uses{def:place-action, def:idele-class-group, def:local-extension}
+$\Gal(L/K)$ acts on $\Ad_L$ by ring automorphisms, $(\sigma x)_{\sigma w}=\sigma_w(x_w)$ where
+$\sigma_w:L_w\to L_{\sigma w}$ is the continuous extension of $\sigma$
+(\texttt{AdeleRing.galAction}, a \texttt{MulSemiringAction}); it preserves $L^\times$, so it
+induces a \texttt{MulDistribMulAction} on $C_L$. \texttt{IdeleGroup.galRep K L} and
+\texttt{IdeleClassGroup.galRep K L : Rep ℤ Gal(L/K)} are \texttt{Rep.ofMulDistribMulAction}.
+(NSW VIII~\S1: ``the id\`ele group $I_K$ is then a $G$-module''.)
+\end{definition}
+
+\begin{theorem}[The action is continuous and preserves principal id\`eles]
+\label{thm:idele-galois-action-continuous}
+\lean{IsGlobalField.AdeleRing.continuous_galAction, IsGlobalField.IdeleGroup.galAction_principalSubgroup}
+\uses{def:idele-galois-action, thm:idele-topology}
+Each $\sigma$ acts on $\Ad_L$ and $J_L$ by homeomorphisms, and $\sigma(L^\times)=L^\times$. (NSW
+VIII~\S1.)
+\end{theorem}
+\begin{proof}
+$\sigma$ permutes the places, maps $\OO_w$ onto $\OO_{\sigma w}$ and is an isometry
+$L_w\to L_{\sigma w}$; on principal id\`eles it is $\sigma$ on $L^\times$.
+\end{proof}
+
+\begin{theorem}[Invariant id\`eles]
+\label{thm:idele-invariants}
+\lean{IsGlobalField.IdeleGroup.galRepInvariantsEquiv}
+\uses{def:idele-galois-action, def:adele-map, thm:decomposition-equiv-local-galois, thm:arch-galois}
+$J_L^{G}=J_K$: the map $J_K\to J_L$ is an isomorphism onto the invariants. (NSW VIII~\S1:
+``$I_K=I^{G_K}$''.)
+\end{theorem}
+\begin{proof}
+An invariant id\`ele has $x_{\sigma w}=\sigma_w(x_w)$, so it is determined by $x_w$ for one $w\mid v$,
+with $x_w\in(L_w^\times)^{G_w}=K_v^\times$ (Galois theory of $L_w/K_v$); integrality is preserved.
+\end{proof}
+
+\begin{definition}[The id\`ele class sequence]
+\label{def:idele-class-ses}
+\lean{IsGlobalField.IdeleClassGroup.shortComplex, IsGlobalField.IdeleClassGroup.shortComplex_shortExact}
+\uses{def:idele-galois-action, def:galois-units-rep}
+The short exact sequence $0\to L^\times\to J_L\to C_L\to0$ in \texttt{Rep ℤ Gal(L/K)}, with first term
+\texttt{Rep.ofAlgebraAutOnUnits K L}. (NSW VIII~\S1.)
+\end{definition}
+
+\begin{theorem}[Invariant id\`ele classes]
+\label{thm:idele-class-invariants}
+\lean{IsGlobalField.IdeleClassGroup.galRepInvariantsEquiv}
+\uses{thm:idele-invariants, def:idele-class-ses, def:galois-units-rep}
+$C_L^G=C_K$ via the induced map $C_K\to C_L$. (NSW VIII~\S1: ``a straightforward application of
+Hilbert's Satz~90 implies $C_K=C^{G_K}$''.)
+\end{theorem}
+\begin{proof}
+The long exact sequence gives $0\to K^\times\to J_K\to C_L^G\to H^1(G,L^\times)=0$.
+\end{proof}
+
+\begin{definition}[Local factors]
+\label{def:local-factor-rep}
+\lean{IsGlobalField.IdeleGroup.localFactorRep, IsGlobalField.IdeleGroup.localUnitsRep}
+\uses{def:idele-galois-action, def:place-action}
+For a place $v$ of $K$: $J_L(v)=\prod_{w\mid v}L_w^\times$ and $U_L(v)=\prod_{w\mid v}\OO_w^\times$
+($U_L(v)=J_L(v)$ for infinite $v$), as objects of \texttt{Rep ℤ Gal(L/K)}. (NSW VIII~\S1:
+$I_K(\mathfrak p)$, $U_K(\mathfrak p)$.)
+\end{definition}
+
+\begin{theorem}[Local factors are coinduced]
+\label{thm:local-factor-induced}
+\lean{IsGlobalField.IdeleGroup.localFactorRepIsoCoind, IsGlobalField.IdeleGroup.localUnitsRepIsoCoind}
+\uses{def:local-factor-rep, thm:place-action-transitive, thm:decomposition-equiv-local-galois,
+  thm:arch-galois, def:galois-units-rep, def:tate-toolkit}
+$J_L(v)\cong\mathtt{Rep.coind}\ G_w.\mathtt{subtype}\ (L_w^\times)$ and
+$U_L(v)\cong\mathtt{Rep.coind}\ G_w.\mathtt{subtype}\ (\OO_w^\times)$, where $L_w^\times$ is
+\texttt{Rep.ofAlgebraAutOnUnits $K_v$ $L_w$} (resp.\ \texttt{LocalField.integerUnitsRep}) restricted
+along $G_w\cong\Gal(L_w/K_v)$. (NSW VIII~\S1: $I_K(\mathfrak p)=\Ind_G^{G_\mathfrak p}(K_\mathfrak p^\times)$;
+hard node 2 (a).)
+\end{theorem}
+\begin{proof}
+A function $f:G\to L_w^\times$ with $f(h g)=h f(g)$ for $h\in G_w$ corresponds to
+$(x_{g^{-1}w})$; orbit--stabiliser $G/G_w\cong\{w'\mid v\}$.
+\end{proof}
+
+\begin{theorem}[Shapiro for local factors]
+\label{thm:local-factor-shapiro}
+\lean{IsGlobalField.IdeleGroup.groupCohomologyLocalFactorIso, IsGlobalField.IdeleGroup.tateCohomologyLocalFactorIso}
+\uses{thm:local-factor-induced}
+$H^q(G,J_L(v))\cong H^q(\Gal(L_w/K_v),L_w^\times)$ for $q\ge0$ and
+$\Hhat^q(G,J_L(v))\cong\Hhat^q(\Gal(L_w/K_v),L_w^\times)$ for $q\in\Z$. (NSW VIII~\S1 before (8.1.2).)
+\end{theorem}
+\begin{proof}
+\texttt{groupCohomology.coindIso}, resp.\ \texttt{TateCohomology.tateSh} (coinduction equals
+induction for finite index), and the isomorphism $G_w\cong\Gal(L_w/K_v)$.
+\end{proof}
+
+\begin{theorem}[Unramified local units are cohomologically trivial]
+\label{thm:local-units-unramified-trivial}
+\lean{IsGlobalField.IdeleGroup.tateTrivial_localUnitsRep_of_isUnramifiedIn}
+\uses{thm:local-factor-induced, thm:isUnramified-compare, def:tate-toolkit}
+If $v$ is finite and unramified in $L$, $U_L(v)$ is cohomologically trivial. (NSW VIII~\S1 before
+(8.1.2), by (7.1.2)(i).)
+\end{theorem}
+\begin{proof}
+Coinduced from $\OO_w^\times$, which is cohomologically trivial for the unramified $L_w/K_v$
+(\texttt{LocalField.IsUnramified.tateTrivial\_integerUnits}); Shapiro for every subgroup.
+\end{proof}
+
+\begin{definition}[$S$-id\`eles of $L$ as a representation]
+\label{def:s-idele-rep}
+\lean{IsGlobalField.IdeleGroup.sIdelesRep}
+\uses{def:local-factor-rep, def:s-ideles}
+For a finite set $S$ of places of $K$,
+$J_{L,S}=\prod_{v\in S}J_L(v)\times\prod_{v\notin S}U_L(v)$, a sub-$\Gal(L/K)$-module of $J_L$.
+(NSW (8.1.2) proof: $I^S_K$.)
+\end{definition}
+
+\begin{theorem}[Tate cohomology commutes with products]
+\label{thm:tate-cohomology-pi}
+\lean{TateCohomology.tateCohomologyPiIso}
+\uses{def:galois-units-rep}
+For a finite group $G$ and any family of $G$-modules $(A_i)$,
+$\Hhat^q(G,\prod_iA_i)\cong\prod_i\Hhat^q(G,A_i)$. (NSW (8.1.2) proof. Dependency-change candidate for
+CFT\_clean; built here first.)
+\end{theorem}
+\begin{proof}
+The complete standard resolution of a finite group is degreewise finitely generated free, so
+$\mathrm{Hom}_G(P_\bullet,\prod A_i)=\prod\mathrm{Hom}_G(P_\bullet,A_i)$, and homology commutes with
+products of abelian groups.
+\end{proof}
+
+\begin{theorem}[Cohomology of $S$-id\`eles]
+\label{thm:s-idele-cohomology}
+\lean{IsGlobalField.IdeleGroup.tateCohomologySIdelesIso}
+\uses{def:s-idele-rep, thm:local-factor-shapiro, thm:local-units-unramified-trivial,
+  thm:almost-all-unramified, thm:tate-cohomology-pi}
+If $S\supseteq\Sinf$ contains all places ramified in $L$, then
+$\Hhat^q(G,J_{L,S})\cong\bigoplus_{v\in S}\Hhat^q(\Gal(L_w/K_v),L_w^\times)$ for all $q\in\Z$. (NSW (8.1.2)
+proof; hard node 2 (b).)
+\end{theorem}
+\begin{proof}
+Products commute with Tate cohomology; the factor $\prod_{v\notin S}U_L(v)$ is cohomologically
+trivial (each factor is, Theorem~\ref{thm:local-units-unramified-trivial}); Shapiro on the finitely
+many $v\in S$.
+\end{proof}
+
+\begin{theorem}[Tate cohomology commutes with directed unions]
+\label{thm:tate-cohomology-colimit}
+\lean{TateCohomology.isColimit_tateCohomology_of_directed}
+\uses{def:galois-units-rep}
+For a finite group $G$, a $G$-module $A$ and a directed family of $G$-submodules $A_i$ with
+$\bigcup_iA_i=A$, $\Hhat^q(G,A)=\varinjlim_i\Hhat^q(G,A_i)$ (an \texttt{IsColimit} in
+\texttt{ModuleCat}). (NSW (8.1.2) proof. Dependency-change candidate for CFT\_clean; hard node
+2 (c).)
+\end{theorem}
+\begin{proof}
+Cochains of a finite group with values in a directed union are the directed union of cochains;
+filtered colimits are exact.
+\end{proof}
+
+\begin{theorem}[Cohomology of the id\`ele group]
+\label{thm:idele-cohomology}
+\lean{IsGlobalField.IdeleGroup.tateCohomologyIso}
+\uses{thm:s-idele-cohomology, thm:ideles-union-s-ideles, thm:tate-cohomology-colimit}
+$\Hhat^q(G,J_L)\cong\bigoplus_v\Hhat^q(\Gal(L_w/K_v),L_w^\times)$ for all $q\in\Z$, the sum over all
+places $v$ of $K$. (NSW (8.1.2); hard node 2.)
+\end{theorem}
+\begin{proof}
+$J_L=\bigcup_SJ_{L,S}$ over $S$ as in Theorem~\ref{thm:s-idele-cohomology}, compatibly with the
+inclusions $\bigoplus_{v\in S}\subseteq\bigoplus_{v\in S'}$.
+\end{proof}
+
+\begin{definition}[Local cohomology of local fields (local-cft)]
+\label{def:local-inv}
+\lean{LocalField.inv, LocalField.invUnramified, LocalField.inv_inf, LocalField.inv_res,
+  LocalField.natCard_H2_units, LocalField.isClassModule_units, LocalField.brauerAddEquiv,
+  LocalField.brauerAddEquiv_apply_layer, LocalField.brauer_split_unramified, LocalField.fundamentalClass}
+\leanok
+For a finite Galois extension of nonarchimedean local fields, $\inv:H^2(\Gal(L/K),L^\times)\cong
+\cyc{[L:K]}$ compatible with inflation and restriction, $\#H^2=[L:K]$, $L^\times$ is a class module,
+and $\Br(K)\cong\QZ$. (local-cft; NSW (7.1.4)--(7.1.8).)
+\end{definition}
+
+\begin{theorem}[$H^1$ of the id\`eles vanishes]
+\label{thm:idele-h1}
+\lean{IsGlobalField.IdeleGroup.isZero_groupCohomology_one}
+\uses{thm:idele-cohomology, def:galois-units-rep}
+$H^1(G,J_L)=0$. (NSW (8.1.3), first half; the vanishing of $H^3(G,J_L)$, which needs local duality
+(NSW (7.2.2)), is not used by this blueprint.)
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:idele-cohomology} and Hilbert's Satz~90 for each $L_w/K_v$.
+\end{proof}
+
+\begin{theorem}[$H^2$ of the id\`eles and local components]
+\label{thm:idele-h2-local-brauer}
+\lean{IsGlobalField.IdeleGroup.groupCohomologyTwoIso, IsGlobalField.IdeleGroup.localComponent}
+\uses{thm:idele-cohomology, def:local-inv}
+$H^2(G,J_L)\cong\bigoplus_vH^2(\Gal(L_w/K_v),L_w^\times)$; the $v$-component of
+$c\in H^2(G,J_L)$ is $c_v=\pi_w(\res^G_{G_w}c)$, with $\pi_w$ induced by $J_L\to L_w^\times$
+(\texttt{localComponent}). (NSW (8.1.2), (8.1.4) preamble.)
+\end{theorem}
+\begin{proof}
+Degree two of Theorem~\ref{thm:idele-cohomology}; the explicit component map is the composite of
+restriction and projection, matching Shapiro's isomorphism.
+\end{proof}
+
+\begin{theorem}[Local components and inflation, restriction, corestriction]
+\label{thm:local-components-inf-res}
+\lean{IsGlobalField.IdeleGroup.localComponent_inf, IsGlobalField.IdeleGroup.localComponent_res,
+  IsGlobalField.IdeleGroup.localComponent_cor}
+\uses{thm:idele-h2-local-brauer}
+For $L\supseteq K'\supseteq K$: $(\infl c)_v=\infl(c_v)$, $(\res c)_{w'}=\res(c_v)$ and
+$(\cor c)_v=\sum_{\sigma}\sigma^{-1}_*\cor(c_{\sigma w'})$ as in NSW. (NSW (8.1.4).)
+\end{theorem}
+\begin{proof}
+The maps commute with restriction to decomposition groups and with the projections (functoriality of
+\texttt{groupCohomology.map}); the corestriction formula is the double coset formula.
+\end{proof}
+
+\begin{definition}[Norms of id\`eles and id\`ele classes]
+\label{def:idele-norm-map}
+\lean{IsGlobalField.IdeleGroup.norm, IsGlobalField.IdeleClassGroup.norm,
+  IsGlobalField.IdeleGroup.norm_unitEmbedding}
+\uses{def:adele-map, def:local-extension, def:idele-class-group}
+For $L/K$ finite, $N_{L/K}:J_L\to J_K$, $(N\alpha)_v=\prod_{w\mid v}N_{L_w/K_v}(\alpha_w)$; it extends the
+field norm on $L^\times$ and induces $N_{L/K}:C_L\to C_K$. (NSW VIII~\S1.)
+\end{definition}
+
+\begin{theorem}[Id\`elic norms are local norms]
+\label{thm:idele-norm-image}
+\lean{IsGlobalField.IdeleGroup.mem_range_norm_iff_forall}
+\uses{def:idele-norm-map, thm:idele-cohomology}
+For $L/K$ Galois, $\alpha\in J_K$ is a norm from $J_L$ iff every $\alpha_v$ is a norm from $L_w^\times$;
+$J_K/N_{L/K}J_L\cong\bigoplus_vK_v^\times/N_{L_w/K_v}L_w^\times$. (NSW (8.1.2) in degree $0$.)
+\end{theorem}
+\begin{proof}
+$\Hhat^0$ of Theorem~\ref{thm:idele-cohomology}, using $J_L^G=J_K$ and that the $G$-norm on $J_L(v)$
+is the local norm on the $w$-component; at almost all $v$ units are norms.
+\end{proof}
+
+% =====================================================================================
+\chapter{Archimedean local theory}
+\label{chap:archimedean}
+
+Built in this repository (operator decision), with the statement shapes of local-cft so that the
+place-wise constructions of Chapters~2--7 are uniform over all places.
+
+\begin{definition}[The group $\Gal(\C/\R)$]
+\label{def:arch-units-rep}
+\lean{Complex.mem_zpowers_conjAe, Complex.natCard_algEquivReal}
+\uses{def:galois-units-rep}
+$\Gal(\C/\R)=\{1,\overline{\phantom{x}}\}$ is cyclic of order $2$ generated by \texttt{Complex.conjAe};
+$\C^\times$ is the $\Gal(\C/\R)$-module \texttt{Rep.ofAlgebraAutOnUnits ℝ ℂ}. (NSW (7.2.17).)
+\end{definition}
+\begin{proof}
+Mathlib's \texttt{Complex.real\_algHom\_eq\_id\_or\_conj}.
+\end{proof}
+
+\begin{theorem}[Tate cohomology of $\C^\times$]
+\label{thm:arch-tate-cohomology}
+\lean{Complex.tateCohomology_units_even_addEquiv, Complex.isZero_tateCohomology_units_odd,
+  Complex.natCard_groupCohomology_two_units}
+\uses{def:arch-units-rep, def:herbrand}
+For $G=\Gal(\C/\R)$: $\Hhat^{2k}(G,\C^\times)\cong\R^\times/\R_{>0}\cong\Z/2$, $\Hhat^{2k+1}(G,\C^\times)=0$,
+so $\#H^2(G,\C^\times)=2$. (NSW (7.2.17): $H^2(G,\C^\times)\cong\cyc2$.)
+\end{theorem}
+\begin{proof}
+$\Hhat^0=\R^\times/N\C^\times=\R^\times/\R_{>0}$; $\Hhat^{-1}=\{z:z\bar z=1\}/\{z/\bar z\}=0$ (every
+$z$ with $\lvert z\rvert=1$ is $u/\bar u$ for $u=\sqrt z$); periodicity
+(\texttt{groupCohomology.cyclic\_periodicity}).
+\end{proof}
+
+\begin{definition}[Archimedean invariant maps]
+\label{def:arch-inv}
+\lean{Complex.invReal, NumberField.InfinitePlace.inv}
+\uses{thm:arch-tate-cohomology, thm:arch-galois, def:formation-module}
+\texttt{Complex.invReal : H²(Gal(ℂ/ℝ), ℂˣ) ≃+ cyclicTarget 2} sends the fundamental class (the
+nonzero class) to $\tfrac12$; for $w\mid v$ infinite places of $L/K$,
+\texttt{NumberField.InfinitePlace.inv : H²(Gal(L\_w/K\_v), L\_wˣ) ≃+ cyclicTarget [L\_w:K\_v]} is its
+transport along $L_w\cong\C$, $K_v\cong\R$ when $[L_w:K_v]=2$ and the zero map of the zero group
+otherwise. (NSW (7.2.17); normalisation of Remark~\ref{rem:lean-conventions}, item 10.)
+\end{definition}
+
+\begin{theorem}[Archimedean Brauer groups]
+\label{thm:arch-brauer}
+\lean{NumberField.InfinitePlace.inv_inf, NumberField.InfinitePlace.inv_res, Real.brauerAddEquiv}
+\uses{def:arch-inv}
+$\Br(\R)\cong\cyc2$ (\texttt{tateProfinite (SeparableClosure.unitsRep ℝ) 2 ≃+ cyclicTarget 2}),
+$\Br(\C)=0$; the archimedean $\inv$ satisfies the inflation and restriction identities of
+\texttt{LocalField.inv\_inf}/\texttt{LocalField.inv\_res} (restriction from $\R$ to $\C$ is
+multiplication by $2$, i.e.\ zero). (NSW (7.2.17).)
+\end{theorem}
+\begin{proof}
+All finite Galois extensions of $\R$ are $\R$ and $\C$; the layer $\C/\R$ carries $H^2\cong\cyc2$.
+\end{proof}
+
+\begin{theorem}[Archimedean Herbrand quotients]
+\label{thm:arch-herbrand}
+\lean{NumberField.InfinitePlace.herbrandG_units, IsGlobalField.Place.herbrandG_units}
+\uses{thm:arch-tate-cohomology, def:herbrand-local, def:local-extension}
+For $w\mid v$ infinite with $L_w/K_v$ Galois, $h(\Gal(L_w/K_v),L_w^\times)=[L_w:K_v]$; consequently, for
+every place $w\mid v$ of a cyclic $L/K$, $h(\Gal(L_w/K_v),L_w^\times)=[L_w:K_v]$
+(\texttt{IsGlobalField.Place.herbrandG\_units}, by \texttt{LocalField.herbrandG\_units} at finite places).
+(NSW (7.1.1) proof, (7.2.17).)
+\end{theorem}
+\begin{proof}
+$h=\#\Hhat^0/\#\Hhat^{-1}=2/1$ for $\C/\R$, and $1$ for the trivial extension.
+\end{proof}
+
+\begin{theorem}[Archimedean norm residue symbol]
+\label{thm:arch-norm-index}
+\lean{Real.index_range_norm_complex, NumberField.InfinitePlace.normResidueMulEquiv}
+\uses{thm:arch-tate-cohomology, def:arch-inv}
+$[\R^\times:N_{\C/\R}\C^\times]=2$, and for $w\mid v$ infinite there is an isomorphism
+$K_v^\times/N L_w^\times\cong\Gal(L_w/K_v)$ (the sign map at a real place becoming complex),
+characterised as in NSW (7.2.12) by $\chi((a,L_w/K_v))=\inv(a\cup\delta\chi)$. (NSW (7.2.17).)
+\end{theorem}
+\begin{proof}
+$N_{\C/\R}\C^\times=\R_{>0}$; the class module $\C^\times$ of $\Gal(\C/\R)$ with fundamental class
+$\inv^{-1}(\tfrac12)$ and CFT\_clean's \texttt{finiteRec}.
+\end{proof}
+
+\begin{definition}[Local invariant maps at all places]
+\label{def:place-inv}
+\lean{IsGlobalField.Place.inv}
+\uses{def:local-inv, def:arch-inv, def:local-extension, thm:decomposition-equiv-local-galois}
+For $L/K$ Galois and a place $w$ of $L$ over $v$,
+\texttt{IsGlobalField.Place.inv w : H²(Gal(L\_w/K\_v), L\_wˣ) ≃+ cyclicTarget (Place.localDegree w)} is
+\texttt{LocalField.inv} at finite places and \texttt{NumberField.InfinitePlace.inv} at infinite ones.
+(NSW (8.1.10): $\inv_{K_\mathfrak p|k_\mathfrak p}$.)
+\end{definition}
+
+\begin{theorem}[Local invariants and inflation, restriction]
+\label{thm:place-inv-inf-res}
+\lean{IsGlobalField.Place.inv_inf, IsGlobalField.Place.inv_res}
+\uses{def:place-inv, thm:arch-brauer}
+\texttt{IsGlobalField.Place.inv} satisfies the inflation and restriction identities of
+\texttt{LocalField.inv\_inf}/\texttt{inv\_res} at every place. (NSW (7.1.4), (7.2.17).)
+\end{theorem}
+\begin{proof}
+Case split: \texttt{LocalField.inv\_inf}/\texttt{inv\_res} at finite places (with
+\texttt{LocalField.isNonarchimedeanLocalField\_of\_finite} for intermediate completions),
+Theorem~\ref{thm:arch-brauer} at infinite places.
+\end{proof}
+
+% =====================================================================================
+\chapter{The first inequality}
+\label{chap:first-inequality}
+
+Throughout, $L/K$ is a cyclic extension of global fields of degree $n$, $G=\Gal(L/K)$ with the local
+\texttt{letI := IsCyclic.commGroup}, a generator $\sigma$ and $\chi=$
+\texttt{groupCohomology.chi0 σ hσ} (Remark~\ref{rem:lean-conventions}, item 12). This chapter and
+the next prove NSW's class field axiom (8.1.1), which NSW assumes; the proofs are not in NSW.
+
+\begin{definition}[Herbrand quotients (CFT\_clean)]
+\label{def:herbrand}
+\lean{groupCohomology.herbrandG, groupCohomology.HerbrandGDefined, groupCohomology.herbrandG_mul,
+  groupCohomology.herbrandG_eq_one_of_finite, groupCohomology.chi0, groupCohomology.span_chi0,
+  groupCohomology.cyclic_periodicity}
+\leanok
+For a finite cyclic $G$, $h(G,A)=\#\Hhat^0(G,A)/\#\Hhat^{-1}(G,A)$ when both are finite;
+multiplicativity in short exact sequences, $h=1$ for finite modules, and periodicity of Tate
+cohomology. (CFT\_clean; NSW (1.7.1)--(1.7.6).)
+\end{definition}
+
+\begin{definition}[Local Herbrand quotients (local-cft)]
+\label{def:herbrand-local}
+\lean{LocalField.herbrandG_units, LocalField.herbrandG_integerUnits,
+  groupCohomology.herbrandGDefined_trivial_int_and_herbrandG_eq_card, groupCohomology.herbrandGDefined_of_finite,
+  groupCohomology.herbrandGDefined_and_herbrandG_eq_one_of_tateTrivial, groupCohomology.H2TrivialIntAddEquiv}
+\leanok
+$h(L^\times)=[L:K]$ and $h(\OO_L^\times)=1$ for cyclic extensions of local fields, $h(\Z)=\#G$, and the
+field-free Herbrand lemmas. (local-cft; NSW (7.1.1) proof. The field-free lemmas are
+dependency-change candidates to migrate to CFT\_clean.)
+\end{definition}
+
+\begin{theorem}[Herbrand quotients of coinduced modules]
+\label{thm:herbrand-induced}
+\lean{groupCohomology.herbrandG_coind}
+\uses{def:herbrand, def:tate-toolkit}
+For $G$ finite cyclic, $H\le G$ and an $H$-module $A$ with $h(H,A)$ defined,
+$h(G,\mathtt{Rep.coind}\ H.\mathtt{subtype}\ A)=h(H,A)$. (NSW (1.7.5) ff. Dependency-change candidate for
+CFT\_clean.)
+\end{theorem}
+\begin{proof}
+Shapiro in degrees $0$ and $-1$ (\texttt{TateCohomology.tateSh}).
+\end{proof}
+
+\begin{theorem}[Herbrand quotient of the $S$-id\`eles]
+\label{thm:herbrand-s-ideles}
+\lean{IsGlobalField.IdeleGroup.herbrandG_sIdelesRep}
+\uses{thm:s-idele-cohomology, def:herbrand-local, thm:arch-herbrand, thm:herbrand-induced}
+If $S\supseteq\Sinf$ is finite and contains the places ramified in $L$, then
+$h(G,J_{L,S})=\prod_{v\in S}n_v$. (Proof of NSW (8.1.1), not in NSW.)
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:s-idele-cohomology}, $\Hhat^q(G,J_{L,S})=\bigoplus_{v\in S}\Hhat^q(G_w,L_w^\times)$
+for $q=0,-1$, so $h=\prod_{v\in S}h(G_w,L_w^\times)=\prod_{v\in S}n_v$
+(\texttt{IsGlobalField.Place.herbrandG\_units}).
+\end{proof}
+
+\begin{definition}[$S$-units as a representation]
+\label{def:s-units-rep}
+\lean{IsGlobalField.sUnitsRep}
+\uses{def:s-units, def:idele-galois-action}
+For a finite set $S$ of places of $K$, $L_S^\times$ (the $S_L$-units, $S_L$ the places over $S$) as a
+$\Gal(L/K)$-module (\texttt{Rep.ofMulDistribMulAction}). (NSW VIII~\S3: $\OO_{K,S}^\times$.)
+\end{definition}
+
+\begin{theorem}[The $S$-unit sequence]
+\label{thm:idele-class-S-ses}
+\lean{IsGlobalField.IdeleClassGroup.sUnitsShortComplex, IsGlobalField.IdeleClassGroup.sUnitsShortComplex_shortExact}
+\uses{def:s-units-rep, def:s-idele-rep, thm:idele-class-finite-index-S, def:idele-class-ses}
+If $S$ is large enough that $J_L=L^\times J_{L,S}$ (Theorem~\ref{thm:idele-class-finite-index-S} for $L$
+and the places over $S$), then $0\to L_S^\times\to J_{L,S}\to C_L\to0$ is short exact in
+\texttt{Rep ℤ Gal(L/K)}. (Proof of NSW (8.1.1), not in NSW.)
+\end{theorem}
+\begin{proof}
+$J_{L,S}\cap L^\times=L_S^\times$ and $J_{L,S}\to J_L/L^\times$ is onto.
+\end{proof}
+
+\begin{definition}[Herbrand quotients of lattices]
+\label{def:lattice-herbrand}
+\lean{groupCohomology.herbrandG_eq_of_isZLattice}
+\uses{def:herbrand}
+For $G$ finite cyclic acting $\R$-linearly on a finite-dimensional real vector space $V$, and two
+$G$-stable full lattices $M_1,M_2\subseteq V$, both Herbrand quotients are defined and
+$h(G,M_1)=h(G,M_2)$. (Proof of NSW (8.1.1), not in NSW. Dependency-change candidate for CFT\_clean;
+hard node 3.)
+\end{definition}
+\begin{proof}
+$\Q M_1\cong\Q M_2$ as $\Q[G]$-modules: they become isomorphic over $\R$, and a $\Q[G]$-module
+isomorphism exists because $\mathrm{Hom}_{\Q[G]}(\Q M_1,\Q M_2)\otimes\R=\mathrm{Hom}_{\R[G]}(V,V)$ and
+$\det$ is a nonzero polynomial on it. So $M_2$ contains a $G$-stable sublattice isomorphic to $M_1$
+of finite index; finite modules have $h=1$ (\texttt{herbrandG\_eq\_one\_of\_finite}) and $h$ is
+multiplicative (\texttt{herbrandG\_mul}).
+\end{proof}
+
+\begin{theorem}[The $S$-unit logarithmic lattice]
+\label{thm:s-units-log-lattice}
+\lean{IsGlobalField.sUnitsLogEmbedding, IsGlobalField.isZLattice_sUnitsLogLattice,
+  IsGlobalField.sUnitsLogEmbedding_smul}
+\uses{thm:s-unit-theorem, def:s-units-rep, def:idele-norm, thm:product-formula}
+For $S\supseteq\Sinf$ nonempty, $\lambda:L_S^\times\to\R^{S_L}$, $x\mapsto(\log\lvert x\rvert_w)_{w\in S_L}$ is
+$G$-equivariant for the permutation action on $\R^{S_L}$, has kernel the roots of unity and image a
+full lattice in the trace-zero hyperplane $H$; moreover $\R^{S_L}=H\oplus\R(1,\dots,1)$ as
+$\R[G]$-modules and $\R^{S_L}=\bigoplus_{v\in S}\Ind_{G_w}^G\R$. (Proof of NSW (8.1.1), not in NSW;
+generalises Mathlib's \texttt{NumberField.Units.logEmbedding}.)
+\end{theorem}
+\begin{proof}
+Equivariance: $\lvert\sigma x\rvert_{\sigma w}=\lvert x\rvert_w$. Image in $H$ by the product formula;
+discreteness since the $\lvert x\rvert_w$ are bounded only for finitely many $x$ (number fields:
+Mathlib's argument for $\OO_K^\times$ extended by valuations at finite $w\in S$; function fields: values
+in $\Z\log q$); full rank by the $S$-unit theorem.
+\end{proof}
+
+\begin{theorem}[Herbrand quotient of the $S$-units]
+\label{thm:herbrand-s-units}
+\lean{IsGlobalField.herbrandG_sUnitsRep}
+\uses{def:lattice-herbrand, thm:s-units-log-lattice, def:herbrand-local, thm:herbrand-induced}
+For $S\supseteq\Sinf$ nonempty, $h(G,L_S^\times)=\frac1n\prod_{v\in S}n_v$. (Proof of NSW (8.1.1),
+not in NSW; hard node 3.)
+\end{theorem}
+\begin{proof}
+Up to the finite group of roots of unity, $L_S^\times$ is a full lattice in $H$; $H\oplus\R$ contains the
+lattice $\bigoplus_{v\in S}\Ind_{G_w}^G\Z$ with $h=\prod_vh(G_w,\Z)=\prod_vn_v$, and $\Z(1,\dots,1)$ with
+$h(G,\Z)=n$. Compare lattices by Definition~\ref{def:lattice-herbrand}.
+\end{proof}
+
+\begin{theorem}[Herbrand quotient of the id\`ele class group]
+\label{thm:herbrand-idele-class}
+\lean{IsGlobalField.IdeleClassGroup.herbrandG_eq_finrank}
+\uses{thm:herbrand-s-ideles, thm:herbrand-s-units, thm:idele-class-S-ses, def:herbrand}
+$h(G,C_L)=n$. (Proof of NSW (8.1.1), not in NSW.)
+\end{theorem}
+\begin{proof}
+Multiplicativity on $0\to L_S^\times\to J_{L,S}\to C_L\to0$ for $S$ large:
+$h(C_L)=\prod_vn_v\big/\big(\frac1n\prod_vn_v\big)=n$.
+\end{proof}
+
+\begin{theorem}[The first inequality]
+\label{thm:first-inequality}
+\lean{IsGlobalField.IdeleClassGroup.finrank_dvd_natCard_tateCohomology_zero,
+  IsGlobalField.IdeleClassGroup.finrank_le_index_norm}
+\uses{thm:herbrand-idele-class, def:idele-norm-map, thm:idele-class-invariants}
+$n\mid\#\Hhat^0(G,C_L)$; in particular $[C_K:N_{L/K}C_L]\ge n$. (NSW (8.1.1), $i=0$, one inequality;
+proof not in NSW.)
+\end{theorem}
+\begin{proof}
+$\#\Hhat^0=n\cdot\#\Hhat^{-1}$, and $\Hhat^0(G,C_L)=C_L^G/N_GC_L=C_K/N_{L/K}C_L$.
+\end{proof}
+
+\begin{theorem}[Norm groups of cyclic extensions are proper]
+\label{thm:first-inequality-corollaries}
+\lean{IsGlobalField.IdeleClassGroup.range_norm_ne_top_of_isCyclic}
+\uses{thm:first-inequality}
+If $L\ne K$ is cyclic over $K$, then $N_{L/K}C_L\ne C_K$. (Used in NSW (8.1.15).)
+\end{theorem}
+
+% =====================================================================================
+\chapter{Kummer theory and the algebraic second inequality}
+\label{chap:second-inequality}
+
+The second inequality $[C_K:N_{L/K}C_L]\le[L:K]$ for cyclic $L/K$ is proved algebraically (operator
+decision): Kummer theory and Chevalley's choice of auxiliary places for prime degree $p\ne\mathrm{char}K$
+with $\mu_p\subseteq K$, Artin--Schreier theory for $p=\mathrm{char}K$, then reduction steps. Together
+with Chapter~\ref{chap:first-inequality} this is NSW's class field axiom (8.1.1); the proofs are not
+in NSW (NSW refers to other texts for them).
+
+\begin{definition}[Cyclic Kummer theory (Mathlib)]
+\label{def:kummer-cyclic}
+\lean{isCyclic_tfae, autEquivRootsOfUnity, autEquivZmod, exists_root_adjoin_eq_top_of_isCyclic}
+\leanok
+If $K$ contains a primitive $n$-th root of unity, $K(a^{1/n})/K$ is cyclic with group embedded in
+$\mu_n$, and every cyclic extension of degree $n$ has this form. (Mathlib; NSW (6.2.2).)
+\end{definition}
+
+\begin{definition}[Local Kummer and Artin--Schreier tools (local-cft)]
+\label{def:local-kummer}
+\lean{LocalField.exists_forall_exists_pow_eq, LocalField.finiteIndex_range_powMonoidHom,
+  LocalField.artinSchreierSymbol, LocalField.artinSchreierRange}
+\leanok
+Units close to $1$ are $n$-th powers ($n$ invertible), $K^{\times n}$ has finite index, and the
+Artin--Schreier symbol and range of a local field of characteristic $p$. (local-cft.)
+\end{definition}
+
+\begin{definition}[Kummer extensions and the Kummer pairing]
+\label{def:kummer-pairing}
+\lean{Field.kummerExtension, Field.kummerPairing}
+\uses{def:kummer-cyclic}
+Let $n$ be invertible in $K$, $\mu_n\subseteq K$, $\Omega$ a separable closure, and
+$K^{\times n}\le\Delta\le K^\times$ with $\Delta/K^{\times n}$ finite.
+\texttt{Field.kummerExtension Ω Δ n : IntermediateField K Ω} is $K(\{a^{1/n}:a\in\Delta\})$, and
+\texttt{Field.kummerPairing} is
+$\Gal(K(\Delta^{1/n})/K)\times\Delta/K^{\times n}\to\mu_n$, $(\sigma,a)\mapsto\sigma(\alpha)/\alpha$ for any
+$\alpha^n=a$. (NSW VII~\S2 uses Kummer theory; statement standard.)
+\end{definition}
+
+\begin{theorem}[Kummer extensions are abelian of exponent $n$]
+\label{thm:kummer-galois-abelian}
+\lean{Field.isGalois_kummerExtension, Field.isAbelianGalois_kummerExtension}
+\uses{def:kummer-pairing}
+$K(\Delta^{1/n})/K$ is a finite abelian Galois extension of exponent dividing $n$. (Hard node 4 (a).)
+\end{theorem}
+\begin{proof}
+It is the splitting field of the separable polynomials $X^n-a$, $a$ running over representatives of
+$\Delta/K^{\times n}$; every automorphism multiplies each $\alpha$ by an $n$-th root of unity, so
+automorphisms commute and have order dividing $n$.
+\end{proof}
+
+\begin{theorem}[The Kummer correspondence]
+\label{thm:kummer-correspondence}
+\lean{Field.kummerPairing_nondegenerate, Field.kummerGalEquiv, Field.finrank_kummerExtension,
+  Field.exists_kummerExtension_eq}
+\uses{thm:kummer-galois-abelian, def:kummer-pairing, def:galois-units-rep}
+The Kummer pairing is well defined, bimultiplicative and nondegenerate, so
+$\Gal(K(\Delta^{1/n})/K)\cong\Hom(\Delta/K^{\times n},\mu_n)$ and $[K(\Delta^{1/n}):K]=[\Delta:K^{\times n}]$;
+every finite abelian $L/K$ of exponent dividing $n$ equals $K(\Delta^{1/n})$ for
+$\Delta=L^{\times n}\cap K^\times$. (Hard node 4.)
+\end{theorem}
+\begin{proof}
+Left kernel: $\sigma$ fixing all $\alpha$ fixes $K(\Delta^{1/n})$. Right kernel: if $\sigma(\alpha)=\alpha$ for
+all $\sigma$ then $\alpha\in K$ and $a\in K^{\times n}$. A nondegenerate pairing of finite abelian groups of
+exponent dividing $n$ into $\mu_n$ is perfect (counting). The converse uses Hilbert~90 for the cyclic
+subextensions: $H^1(\Gal(L/K),\mu_n)=\Hom(\Gal(L/K),\mu_n)$ and $L^{\times n}\cap K^\times/K^{\times n}
+\cong H^1(\Gal(L/K),\mu_n)$.
+\end{proof}
+
+\begin{theorem}[Unramified Kummer extensions of local fields]
+\label{thm:kummer-unramified-criterion}
+\lean{LocalField.isUnramified_kummer_iff, LocalField.finrank_kummer_eq_one_iff}
+\uses{def:kummer-pairing, def:local-ramification, def:local-kummer}
+Let $K_v$ be a nonarchimedean local field with $n$ invertible in its residue field and
+$\mu_n\subseteq K_v$, and $a\in K_v^\times$. Then $K_v(a^{1/n})/K_v$ is unramified iff
+$a\in\OO_v^\times K_v^{\times n}$, and trivial iff $a\in K_v^{\times n}$. (Not in NSW; standard.
+Dependency-change candidate for local-cft.)
+\end{theorem}
+\begin{proof}
+If $a=u b^n$ with $u$ a unit, $X^n-u$ is separable mod $\mathfrak m_v$ and Hensel gives an unramified
+extension; conversely in an unramified extension $v(\alpha)\in\Z$ forces $n\mid v(a)$.
+\end{proof}
+
+\begin{theorem}[Index of $n$-th powers in local fields]
+\label{thm:local-pow-index}
+\lean{LocalField.index_range_powMonoidHom, IsGlobalField.Place.index_range_powMonoidHom}
+\uses{def:local-kummer, def:local-field, def:place}
+For a nonarchimedean local field $K_v$ and $n$ invertible in $K_v$,
+$[K_v^\times:K_v^{\times n}]=n\cdot\#\mu_n(K_v)/\lvert n\rvert_v$; at an infinite place,
+$[\R^\times:\R^{\times n}]=\gcd(n,2)$ and $[\C^\times:\C^{\times n}]=1$. (Not in NSW; standard.
+Dependency-change candidate for local-cft, which already proves finiteness.)
+\end{theorem}
+\begin{proof}
+Herbrand-quotient argument for the trivial action: $q_{0,n}(K_v^\times)=q_{0,n}(\Z)q_{0,n}(\OO_v^\times)$
+and $q_{0,n}(\OO_v^\times)=q_{0,n}(U^{(m)})$ for small open $U^{(m)}\cong\OO_v$ (logarithm), with
+$q_{0,n}(\OO_v)=1/\lvert n\rvert_v$ (NSW (1.7.5)--(1.7.6) for $q_{0,n}$).
+\end{proof}
+
+\begin{theorem}[Frobenius elements generate abelian Galois groups]
+\label{thm:frobenius-generate}
+\lean{IsGlobalField.closure_frobenius_eq_top}
+\uses{thm:first-inequality-corollaries, thm:weak-approximation, thm:frobenius-compare, thm:idele-norm-image,
+  thm:almost-all-unramified}
+For $M/L$ finite abelian and a finite set $T$ of places of $L$, the Frobenius elements $\Frob_v\in\Gal(M/L)$
+of the finite places $v\notin T$ of $L$ unramified in $M$ generate $\Gal(M/L)$. (Proof of NSW (8.1.1), not in NSW; this
+replaces \v{C}ebotarev in Chevalley's argument.)
+\end{theorem}
+\begin{proof}
+If they generated a proper subgroup $H$, every place outside $T$ would split completely in the field
+$M^H\ne L$; then the local norms of $M^H/L$ are surjective outside $T$, and with weak approximation
+at $T$ (local norm groups are open) $L^\times N_{M^H/L}J_{M^H}=J_L$, so $N C_{M'}=C_L$ for a cyclic
+subextension $M'\ne L$ of $M^H$, contradicting Theorem~\ref{thm:first-inequality-corollaries}.
+\end{proof}
+
+\begin{definition}[The full Kummer extension of the $S$-units]
+\label{def:second-inequality-setup}
+\lean{IsGlobalField.chevalleyField, IsGlobalField.finrank_chevalleyField}
+\uses{thm:kummer-correspondence, thm:s-unit-theorem, thm:idele-class-finite-index-S}
+Let $p\ne\mathrm{char}K$ be prime with $\mu_p\subseteq K$, and $S\supseteq\Sinf$ finite, nonempty, containing the
+places above $p$, with $J_K=K^\times J_{K,S}$; $s=\#S$. Then
+$T=$ \texttt{chevalleyField K S p} $:=K((K_S^\times)^{1/p})$ has degree $p^s$ (\texttt{finrank\_chevalleyField}).
+(Proof of NSW (8.1.1); hard node 5.)
+\end{definition}
+\begin{proof}
+$[K_S^\times:K_S^{\times p}]=p^s$ by the $S$-unit theorem ($\mu_p$ torsion, rank $s-1$); Kummer theory.
+\end{proof}
+
+\begin{theorem}[Chevalley's auxiliary places]
+\label{thm:chevalley-places}
+\lean{IsGlobalField.exists_chevalley_places}
+\uses{def:second-inequality-setup, thm:frobenius-generate}
+For a cyclic subextension $L\subseteq T$ of degree $p$ there is a finite set $S'$ of places outside $S$, each
+splitting completely in $L$, whose Frobenius elements generate $\Gal(T/L)$. (Proof of NSW (8.1.1); hard node 5.)
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:frobenius-generate} for $T/L$ outside the places over $S$; a place of $L$ inert over $K$ has
+Frobenius $\Frob_v^p=1$ in $\Gal(T/L)$ ($\Gal(T/K)$ has exponent $p$), so the generators can be taken at places
+split over $K$ (avoiding \v{C}ebotarev).
+\end{proof}
+
+\begin{theorem}[Index of Chevalley's subgroup]
+\label{thm:s-ideles-pow-index}
+\lean{IsGlobalField.IdeleGroup.chevalleySubgroup, IsGlobalField.IdeleGroup.index_chevalleySubgroup}
+\uses{def:second-inequality-setup, thm:local-pow-index, thm:product-formula}
+In the setting of Definition~\ref{def:second-inequality-setup}, let
+$E_S=\prod_{v\in S}K_v^{\times p}\times\prod_{v\notin S}\OO_v^\times$ (\texttt{chevalleySubgroup K S p}). Then
+$[J_{K,S}:E_S]=\prod_{v\in S}[K_v^\times:K_v^{\times p}]=p^{2s}$. (Hard node 5 (b).)
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:local-pow-index} with $\#\mu_p(K_v)=p$, and $\prod_{v\in S}\lvert p\rvert_v=1$ (product
+formula; $p$ is an $S$-unit).
+\end{proof}
+
+\begin{theorem}[Global elements of Chevalley's subgroup]
+\label{thm:chevalley-units-intersection}
+\lean{IsGlobalField.sUnits_inf_chevalleySubgroup}
+\uses{thm:s-ideles-pow-index, thm:kummer-unramified-criterion, thm:kummer-correspondence,
+  thm:first-inequality-corollaries, thm:idele-norm-image}
+$K_S^\times\cap E_S=(K_S^\times)^p$: an $S$-unit which is a $p$-th power at every place of $S$ is a global $p$-th
+power. (Hard node 5 (c).)
+\end{theorem}
+\begin{proof}
+For $x\in K_S^\times\cap E_S$, $M=K(x^{1/p})$ is split at $S$ and unramified outside $S$
+(Theorem~\ref{thm:kummer-unramified-criterion}), so its id\`elic norm group contains $K^\times J_{K,S}=J_K$; by
+the first inequality (Theorem~\ref{thm:first-inequality-corollaries}) $M=K$.
+\end{proof}
+
+\begin{theorem}[The norm index of the full Kummer extension]
+\label{thm:kummer-norm-group}
+\lean{IsGlobalField.IdeleClassGroup.index_le_of_kummer}
+\uses{thm:chevalley-units-intersection, thm:s-ideles-pow-index, thm:idele-norm-image,
+  thm:kummer-unramified-criterion, def:idele-norm-map, def:local-reciprocity}
+For $T=K((K_S^\times)^{1/p})$: $E_S\subseteq N_{T/K}J_T$ and
+$[C_K:N_{T/K}C_T]\le[J_K:K^\times E_S]=p^s=[T:K]$. (Hard node 5 (a)--(c) assembled.)
+\end{theorem}
+\begin{proof}
+Local norms: $T_w/K_v$ is abelian of exponent $p$, so $K_v^{\times p}\subseteq N(T_w^\times)$ by local class field
+theory at $v\in S$; $T/K$ is unramified outside $S$, so units are norms there
+(Theorem~\ref{thm:idele-norm-image}). Index: $J_K=K^\times J_{K,S}$ gives
+$[J_K:K^\times E_S]=[J_{K,S}:E_S]/[K_S^\times:K_S^\times\cap E_S]=p^{2s}/p^s$.
+\end{proof}
+
+\begin{theorem}[The second inequality, Kummer case]
+\label{thm:second-inequality-kummer}
+\lean{IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_prime_of_hasEnoughRootsOfUnity}
+\uses{thm:kummer-norm-group, thm:chevalley-places, thm:chevalley-units-intersection,
+  thm:first-inequality, thm:idele-norm-image, def:kummer-cyclic}
+If $L/K$ is cyclic of prime degree $p\ne\mathrm{char}K$ and $\mu_p\subseteq K$, then
+$[C_K:N_{L/K}C_L]\le p$. (NSW (8.1.1); proof not in NSW. Hard node 5.)
+\end{theorem}
+\begin{proof}
+$L=K(a^{1/p})$; enlarge $S$ so that $a\in K_S^\times$, so $L\subseteq T$. Chevalley: with the auxiliary places $S'$
+of Theorem~\ref{thm:chevalley-places} (split in $L$, Frobenii generating $\Gal(T/L)$),
+$D=E_S\cdot\prod_{v\in S'}K_v^\times\subseteq N_{L/K}J_L$ and $[J_K:K^\times D]=p$, i.e.
+$[J_{K,S\cup S'}:D]=p^{2s}$ and $K^\times\cap D=(K_{S\cup S'}^\times)^p$. The $p$-th power part of this last identity
+(elements of $K^\times\cap D$ with valuations divisible by $p$ on $S'$) follows from
+Theorem~\ref{thm:chevalley-units-intersection} for $S\cup S'$; the vanishing of the valuations mod $p$ on $S'$
+is the delicate core of Chevalley's argument, where the choice of $S'$ enters. \textbf{Warning for the
+hard-node task:} NSW does not contain this computation; reconstruct it before formalising, without using any
+reciprocity law (which is only proved in Chapter~\ref{chap:invariant-map}).
+\end{proof}
+
+\begin{theorem}[The second inequality, Artin--Schreier case]
+\label{thm:second-inequality-artin-schreier}
+\lean{IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_charP}
+\uses{thm:first-inequality, def:local-kummer, thm:idele-norm-image, thm:ff-units,
+  thm:idele-class-finite-index-S}
+If $K$ has characteristic $p$ and $L/K$ is cyclic of degree $p$, then $[C_K:N_{L/K}C_L]\le p$. (NSW
+(8.1.1); proof not in NSW.)
+\end{theorem}
+\begin{proof}
+$L=K(\wp^{-1}(a))$ with $\wp(x)=x^p-x$. Replace Kummer theory by Artin--Schreier theory: for $S$ large,
+the group $\{b\in K: b\in\OO_v+\wp(K_v)\ \forall v\notin S\}/\wp(K)$ is finite and Chevalley's count
+goes through with the additive local indices $[K_v:\wp(K_v)+\OO_v]$ (local-cft's Artin--Schreier
+counting).
+\end{proof}
+
+\begin{theorem}[Base change for id\`ele classes]
+\label{thm:idele-class-base-change}
+\lean{IsGlobalField.IdeleClassGroup.galRepResIso, IsGlobalField.IdeleClassGroup.norm_map_eq_prod_smul}
+\uses{def:idele-galois-action, def:idele-norm-map, thm:idele-class-invariants}
+For $K\subseteq K'\subseteq L$ with $L/K$ Galois: \texttt{Rep.res} of \texttt{IdeleClassGroup.galRep K L}
+along $\Gal(L/K')\le\Gal(L/K)$ is \texttt{IdeleClassGroup.galRep K' L}; and the composite
+$C_{K'}\xrightarrow{N}C_K\to C_L$ is $x\mapsto\prod_{\sigma}\sigma x$ over $\sigma\in\Gal(L/K)/\Gal(L/K')$
+(corestriction in degree $0$). (NSW VIII~\S1.)
+\end{theorem}
+\begin{proof}
+The Galois action on $J_L$ does not depend on the base; the local norms are products of conjugates.
+\end{proof}
+
+\begin{theorem}[Reduction to the Kummer and Artin--Schreier cases]
+\label{thm:second-inequality-reduction}
+\lean{IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_prime,
+  IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic}
+\uses{thm:second-inequality-kummer, thm:second-inequality-artin-schreier, thm:idele-class-base-change,
+  thm:finite-ext-global}
+For every cyclic $L/K$ of degree $n$, $[C_K:N_{L/K}C_L]\le n$. (NSW (8.1.1); proof not in NSW.)
+\end{theorem}
+\begin{proof}
+Prime degree $p\ne\mathrm{char}K$: put $K'=K(\mu_p)$, $[K':K]\mid p-1$ prime to $p$; $LK'/K'$ is cyclic of
+degree $p$ with $\mu_p\subseteq K'$, and $\Hhat^0(\Gal(L/K),C_L)\to\Hhat^0(\Gal(LK'/K'),C_{LK'})$ is
+injective on $p$-primary parts since $\cor\circ\res=[K':K]$. General $n$: induct along a composition series
+of the cyclic group, using $[C_K:N_{L/K}C_L]\le[C_K:N_{M/K}C_M][C_M:N_{L/M}C_L]$ (transitivity of norms).
+\end{proof}
+
+\begin{theorem}[The class field axiom]
+\label{thm:second-inequality}
+\lean{IsGlobalField.IdeleClassGroup.index_norm_eq_finrank_of_isCyclic,
+  IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one_of_isCyclic,
+  IsGlobalField.IdeleClassGroup.natCard_groupCohomology_two_of_isCyclic}
+\uses{thm:second-inequality-reduction, thm:herbrand-idele-class, def:herbrand}
+For $L/K$ cyclic of degree $n$: $[C_K:N_{L/K}C_L]=\#\Hhat^0(G,C_L)=n$, $\Hhat^{-1}(G,C_L)=0$, hence
+$H^1(G,C_L)=0$ and $\#H^2(G,C_L)=n$. (NSW (8.1.1), the class field axiom; proof not in NSW.)
+\end{theorem}
+\begin{proof}
+$\#\Hhat^0\le n$ (second inequality) and $\#\Hhat^0=n\#\Hhat^{-1}$ (Herbrand); periodicity
+$H^1\cong\Hhat^{-1}$, $H^2\cong\Hhat^0$.
+\end{proof}
+
+% =====================================================================================
+\chapter{$H^1(G,C_L)=0$ and $\#H^2(G,C_L)\mid[L:K]$}
+\label{chap:h1-h2}
+
+Throughout, $L/K$ is a finite Galois extension of global fields with group $G$.
+
+\begin{theorem}[Invariants of id\`ele classes under a normal subgroup]
+\label{thm:idele-class-quotient-invariants}
+\lean{IsGlobalField.IdeleClassGroup.quotientToInvariantsIso}
+\uses{thm:idele-class-invariants, thm:idele-class-base-change, def:galois-units-rep}
+For subgroups $N\trianglelefteq H\le G$ with fixed fields $L^N\supseteq L^H$:
+\texttt{(Rep.res H.subtype (IdeleClassGroup.galRep K L)).quotientToInvariants (N.subgroupOf H)} is
+isomorphic to \texttt{IdeleClassGroup.galRep $L^H$ $L^N$} restricted along
+$H/N\cong\Gal(L^N/L^H)$. (NSW VIII~\S1: $C_K=C^{G_K}$; the bridge of
+Remark~\ref{rem:lean-conventions}~D, analogue of local-cft's
+\texttt{natCard\_H2\_quotientToInvariants\_units\_of\_isCyclic}.)
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:idele-class-invariants} for $L/L^N$, equivariantly for $H$.
+\end{proof}
+
+\begin{theorem}[$H^1$ of the id\`ele class group vanishes]
+\label{thm:h1-idele-class-trivial}
+\lean{IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one}
+\uses{thm:second-inequality, thm:idele-class-quotient-invariants, thm:idele-class-base-change,
+  def:galois-units-rep}
+$H^1(G,C_L)=0$. (NSW (8.1.12).)
+\end{theorem}
+\begin{proof}
+Cyclic: Theorem~\ref{thm:second-inequality}. $p$-groups: induction on $[L:K]$ through a cyclic
+subextension $M/K$ of degree $p$, using $0\to H^1(G/N,C_L^N)\to H^1(G,C_L)\to H^1(N,C_L)$
+(\texttt{groupCohomology.H1InfRes}) and $C_L^N=C_M$. General: restriction to the Sylow subgroups is
+injective on $H^1$ (NSW (1.6.10)).
+\end{proof}
+
+\begin{theorem}[Order of $H^2$ through cyclic layers (local-cft)]
+\label{thm:card-h2-dvd-abstract}
+\lean{groupCohomology.natCard_H2_dvd_of_cyclic_layers, LocalField.natCard_H2_quotientToInvariants_units_of_isCyclic}
+\leanok
+If $H^1(N,A)=0$ for all $N\le G$ and $\#H^2(H/N,A^N)\mid[H:N]$ on all cyclic layers $N\trianglelefteq H$, then
+$\#H^2(G,A)\mid\#G$; the local instance. (local-cft; dependency-change candidate to migrate to
+CFT\_clean.)
+\end{theorem}
+
+\begin{theorem}[$\#H^2(G,C_L)$ divides the degree]
+\label{thm:h2-idele-class-dvd}
+\lean{IsGlobalField.IdeleClassGroup.natCard_groupCohomology_two_dvd}
+\uses{thm:card-h2-dvd-abstract, thm:second-inequality, thm:h1-idele-class-trivial,
+  thm:idele-class-quotient-invariants}
+$\#H^2(G,C_L)\mid[L:K]$. (NSW (8.1.19).)
+\end{theorem}
+\begin{proof}
+Apply \texttt{natCard\_H2\_dvd\_of\_cyclic\_layers}: $H^1$ vanishes on all subgroups
+(Theorem~\ref{thm:h1-idele-class-trivial} for $L/L^N$), and on cyclic layers
+$\#H^2(H/N,C_L^N)=\#H^2(\Gal(L^N/L^H),C_{L^N})=[H:N]$ by Theorem~\ref{thm:second-inequality} and the
+bridge.
+\end{proof}
+
+\begin{definition}[The Brauer sequence of a finite layer]
+\label{def:brauer-ses}
+\lean{IsGlobalField.IdeleClassGroup.groupCohomologyTwo_exact}
+\uses{def:idele-class-ses, thm:h1-idele-class-trivial}
+$0\to H^2(G,L^\times)\to H^2(G,J_L)\to H^2(G,C_L)$ is exact. (NSW (8.1.15) proof, (8.1.14) diagram.)
+\end{definition}
+\begin{proof}
+Long exact sequence of $0\to L^\times\to J_L\to C_L\to0$ and $H^1(G,C_L)=0$.
+\end{proof}
+
+\begin{theorem}[Hasse principle for $H^2(G,L^\times)$]
+\label{thm:global-brauer-injects-local}
+\lean{IsGlobalField.groupCohomologyTwo_units_injective_localization}
+\uses{def:brauer-ses, thm:idele-h2-local-brauer}
+$H^2(G,L^\times)\to\bigoplus_vH^2(\Gal(L_w/K_v),L_w^\times)$, $x\mapsto(x_v)_v$, is injective: a global
+Brauer class split everywhere locally is trivial. (NSW (8.1.17), injectivity.)
+\end{theorem}
+
+% =====================================================================================
+\chapter{The invariant map and the Brauer group}
+\label{chap:invariant-map}
+
+Throughout, $L/K$ is a finite Galois extension of global fields with group $G$, $n=[L:K]$.
+
+\begin{definition}[The id\`elic invariant map]
+\label{def:sum-local-inv}
+\lean{IsGlobalField.IdeleGroup.inv}
+\uses{thm:idele-h2-local-brauer, def:place-inv, def:formation-module}
+\texttt{IsGlobalField.IdeleGroup.inv K L : groupCohomology (IdeleGroup.galRep K L) 2 →+ cyclicTarget
+(finrank K L)}, $c\mapsto\sum_v\inv_v(c_v)$ (finite sum), each $\inv_v(c_v)\in\cyc{n_v}$ included into
+$\cyc n$ by \texttt{ClassFieldTheory.cyclicIncl}. (NSW (8.1.10).)
+\end{definition}
+
+\begin{theorem}[The id\`elic invariant map and inflation, restriction, corestriction]
+\label{thm:sum-local-inv-inf-res}
+\lean{IsGlobalField.IdeleGroup.inv_inf, IsGlobalField.IdeleGroup.inv_res, IsGlobalField.IdeleGroup.inv_cor}
+\uses{def:sum-local-inv, thm:local-components-inf-res, thm:place-inv-inf-res, thm:local-degree}
+For $L\supseteq K'\supseteq K$: $\inv_{L/K}\circ\infl=\inv_{K'/K}$ ($K'/K$ Galois),
+$\inv_{L/K'}\circ\res=[K':K]\cdot\inv_{L/K}$ and $\inv_{L/K}\circ\cor=\inv_{L/K'}$. (NSW (8.1.10).)
+\end{theorem}
+\begin{proof}
+NSW's computation: local components commute with the three maps
+(Theorem~\ref{thm:local-components-inf-res}), local $\inv$ satisfies the local identities, and
+$\sum_{w'\mid v}[K'_{w'}:K_v]=[K':K]$.
+\end{proof}
+
+\begin{theorem}[Cyclic extensions of every degree]
+\label{thm:exists-cyclic-of-degree}
+\lean{IsGlobalField.exists_isCyclic_finrank_eq}
+\uses{def:global-field}
+For every $n\ge1$ there is a cyclic extension $M/K$ of degree $n$ inside $\Ksep$. (NSW VIII~\S1 before
+(8.1.9): the cyclotomic, resp.\ constant-field, $\Zhat$-extension $\tilde k$ has a layer of each degree.)
+\end{theorem}
+\begin{proof}
+Function fields: the constant-field extension of degree $n$. Number fields: a cyclic $M_0/\Q$ of degree
+$n[K:\Q]$ inside a cyclotomic field ($\Q(\zeta_{\ell^r})$ for odd primes $\ell$ is cyclic, combine coprime
+prime powers); $KM_0/K$ is cyclic of degree divisible by $n$; take its layer of degree $n$.
+\end{proof}
+
+\begin{theorem}[Cyclic extensions with prescribed local degrees]
+\label{thm:cyclotomic-local-degrees}
+\lean{IsGlobalField.exists_isCyclic_forall_dvd_localDegree}
+\uses{def:local-extension, thm:exists-cyclic-of-degree, def:global-ramification}
+For a finite set $S$ of places of $K$ and $m\ge1$ there is a finite cyclic $M/K$ with $m\mid[M_w:K_v]$
+for every finite $v\in S$ and $w\mid v$, and in which every real place of $S$ becomes complex. (NSW
+(8.1.9) and its proof: decomposition groups of finite primes in $\tilde k$ are open; the real places are
+handled by NSW's auxiliary totally imaginary quadratic $k_1$.)
+\end{theorem}
+\begin{proof}
+Function fields: constant-field extensions, $[M_w:K_v]=r/\gcd(r,\deg v)$ for the extension of degree $r$;
+take $r=m\prod_{v\in S}\deg v$. Number fields: for each finite $v\in S$ above $p$ the cyclotomic
+$\Q(\zeta_{\ell^r})$ ($\ell$ odd, $\ell\ne p$) has residue degree at $p$ equal to the order of $p$ mod
+$\ell^r$, unbounded in $r$ (\texttt{IsCyclotomicExtension.Rat.inertiaDeg\_eq},
+\texttt{IsCyclotomicExtension.autEquivPow}); combine as in NSW's proof of (8.1.9) with a quadratic
+twist for the real places.
+\end{proof}
+
+\begin{theorem}[Brauer classes are split by cyclic extensions]
+\label{thm:brauer-split-cyclic}
+\lean{IsGlobalField.exists_isCyclic_mem_range_inflation}
+\uses{thm:cyclotomic-local-degrees, thm:global-brauer-injects-local, thm:sum-local-inv-inf-res}
+Every $x\in H^2(G,L^\times)$ becomes, after inflation to a common finite Galois extension, the inflation
+of a class of $H^2(\Gal(M/K),M^\times)$ for some finite cyclic $M/K$. (NSW (8.1.14)(i).)
+\end{theorem}
+\begin{proof}
+Take $S=\{v:x_v\ne0\}$ and $m=n$, and $M$ from Theorem~\ref{thm:cyclotomic-local-degrees}. Over $M$ the
+restriction of $x$ (to $LM/M$) has local invariants $[M_w:K_v]\inv_v(x)=0$, so it vanishes by the
+Hasse principle (Theorem~\ref{thm:global-brauer-injects-local}); inflation--restriction for
+$\Gal(LM/K)\supseteq\Gal(LM/M)$ ($H^1(\Gal(LM/M),(LM)^\times)=0$).
+\end{proof}
+
+\begin{theorem}[Surjectivity of the id\`elic invariant map for cyclic extensions]
+\label{thm:sum-local-inv-surjective}
+\lean{IsGlobalField.IdeleGroup.inv_surjective_of_isCyclic}
+\uses{def:sum-local-inv, thm:first-inequality-corollaries, thm:idele-norm-image, def:local-inv,
+  thm:sum-local-inv-inf-res}
+For $L/K$ cyclic, $\inv_{L/K}:H^2(G,J_L)\to\cyc n$ is surjective. (NSW (8.1.15), first part.)
+\end{theorem}
+\begin{proof}
+NSW: for $n=p^r$ let $K'\subseteq L$ have degree $p$; if every place split in $K'$, the norm
+$C_{K'}\to C_K$ would be surjective (Theorem~\ref{thm:idele-norm-image}), contradicting
+Theorem~\ref{thm:first-inequality-corollaries}. So some $v$ is inert in $K'$, hence in $L$, $G_v=G$ and
+$\inv_v$ is bijective onto $\cyc n$. General $n$: combine prime powers with
+Theorem~\ref{thm:sum-local-inv-inf-res}.
+\end{proof}
+
+\begin{definition}[The id\`elic norm residue symbol]
+\label{def:idele-norm-residue}
+\lean{IsGlobalField.IdeleGroup.normResidueSymbol}
+\uses{def:local-reciprocity, thm:arch-norm-index, thm:decomposition-equiv-local-galois, thm:arch-galois,
+  def:idele-galois-action}
+For $L/K$ finite Galois, $(\alpha,L/K)=\prod_v(\alpha_v,L_w/K_v)\in\Gal(L/K)^{\ab}$ (local symbols mapped
+through $G_w\hookrightarrow G$; almost all factors are $1$), a homomorphism
+$J_K\to\Gal(L/K)^{\ab}$. (NSW VIII~\S1 before (8.1.11).)
+\end{definition}
+
+\begin{theorem}[The cup-product formula for the id\`elic symbol]
+\label{thm:idele-norm-residue-cup}
+\lean{IsGlobalField.IdeleGroup.char_normResidueSymbol_eq_inv_cup}
+\uses{def:idele-norm-residue, def:sum-local-inv, thm:idele-h2-local-brauer, def:local-reciprocity}
+For $\chi\in H^1(G,\QZ)$ and $\alpha\in J_K=H^0(G,J_L)$: $\chi((\alpha,L/K))=\inv_{L/K}(\alpha\cup\delta\chi)$.
+(NSW (8.1.11).)
+\end{theorem}
+\begin{proof}
+NSW: the local component of $\alpha\cup\delta\chi$ is $\alpha_v\cup\delta\chi_v$, and locally
+$\chi_v((\alpha_v,L_w/K_v))=\inv_v(\alpha_v\cup\delta\chi_v)$ (NSW (7.2.12); local-cft's
+\texttt{hOneQModZIsoHom\_finiteRec\_H0Iso\_inv}).
+\end{proof}
+
+\begin{theorem}[Reciprocity for constant-field extensions]
+\label{thm:reciprocity-constant-field}
+\lean{FunctionField.normResidueSymbol_eq_one_constantFieldExtension}
+\uses{def:idele-norm-residue, def:ff-constant-extension, def:local-reciprocity, thm:product-formula}
+For a global function field $K$, a constant-field extension $M/K$ and $a\in K^\times$, $(a,M/K)=1$. (NSW
+(8.1.15) proof, function-field case: $(a,k_\mathfrak p)\zeta_n=\zeta_n^{\#k(\mathfrak p)^{v_\mathfrak p(a)}}$
+and the product formula.)
+\end{theorem}
+\begin{proof}
+Every place is unramified in $M$, so $(a,M_w/K_v)=\Frob_v^{v(a)}$
+(\texttt{LocalField.normResidueMulEquiv\_unramified}); $\Frob_v$ acts on constants as
+$x\mapsto x^{q^{\deg v}}$, so $(a,M/K)$ acts as $x\mapsto x^{q^{\sum_vv(a)\deg v}}=x$ by the product
+formula $\sum_vv(a)\deg v=0$.
+\end{proof}
+
+\begin{theorem}[Ramified cyclotomic local symbols]
+\label{thm:local-symbol-cyclotomic}
+\lean{Padic.normResidueMulEquiv_cyclotomic}
+\uses{def:local-reciprocity}
+\notready
+For a prime $p$, $r\ge1$ and $u\in\Z_p^\times$, the local norm residue isomorphism of
+$\Q_p(\zeta_{p^r})/\Q_p$ sends $u$ to $\sigma_{u^{-1}}$ ($\sigma_a\zeta=\zeta^a$) and $p$ to $1$. (Used in
+NSW (8.1.15) for $k=\Q$; NSW defers it to a Lubin--Tate computation in another text, which local-cft
+does not contain. \textbf{RESEARCH-LEVEL here}: a dependency-change candidate for local-cft --- the first
+worker must decide between a Lubin--Tate-free proof (e.g.\ norm groups $N(\Q_p(\zeta_{p^r})^\times)=
+\langle p\rangle\times(1+p^r\Z_p)$ by elementary norm computations, plus a normalisation argument) and an
+upstream proposal, and record the decision in the ledger before attempting proofs.)
+\end{theorem}
+
+\begin{theorem}[Reciprocity for cyclotomic extensions of $\Q$]
+\label{thm:reciprocity-cyclotomic-rat}
+\lean{Rat.normResidueSymbol_eq_one_cyclotomic}
+\uses{def:idele-norm-residue, thm:local-symbol-cyclotomic, thm:frobenius-compare, def:local-reciprocity}
+\notready
+For $n\ge1$ and $a\in\Q^\times$, $(a,\Q(\zeta_n)/\Q)=1$. (NSW (8.1.15) proof, case $k=\Q$.
+\textbf{RESEARCH-LEVEL} through Theorem~\ref{thm:local-symbol-cyclotomic}.)
+\end{theorem}
+\begin{proof}
+By multiplicativity reduce to $a=-1$ and $a=\ell$ prime. For $a=\ell$: at $\ell\nmid n$ the symbol is
+$\Frob_\ell=\sigma_\ell$; at the primes $p\mid n$ the unit $\ell$ gives $\sigma_{\ell^{-1}}$ on the
+$p$-part (Theorem~\ref{thm:local-symbol-cyclotomic}); all other places contribute $1$. For $\ell\mid n$
+and for $-1$ similarly, using the sign at $\infty$.
+\end{proof}
+
+\begin{theorem}[The reciprocity law for cyclic extensions]
+\label{thm:sum-inv-zero-cyclic}
+\lean{IsGlobalField.inv_map_units_eq_zero_of_isCyclic}
+\uses{def:sum-local-inv, def:brauer-ses, thm:second-inequality}
+\notready
+For $L/K$ cyclic, the composite $H^2(G,L^\times)\to H^2(G,J_L)\xrightarrow{\inv_{L/K}}\cyc n$ is zero.
+(NSW (8.1.15), second part. \textbf{RESEARCH-LEVEL} (hard node 6): its proof needs the reciprocity law
+for $\Q(\zeta_n)/\Q$, whose ramified local symbols are not available in local-cft; the function-field
+case only needs Theorem~\ref{thm:reciprocity-constant-field}. See Remark~\ref{rem:lean-conventions}~F.)
+\end{theorem}
+\begin{proof}
+\uses{thm:brauer-split-cyclic, thm:sum-local-inv-inf-res, thm:idele-norm-residue-cup,
+  thm:reciprocity-constant-field, thm:reciprocity-cyclotomic-rat, thm:cyclotomic-local-degrees}
+NSW: let $\alpha\in\Br(L|K)$. Function fields: by Theorem~\ref{thm:brauer-split-cyclic} (with the
+constant-field version of Theorem~\ref{thm:cyclotomic-local-degrees}) $\alpha$ comes from a constant-field
+extension $M$. Number fields: inflate to $K'$ Galois over $\Q$ and use
+$\inv_K(\alpha)=\inv_{K'|\Q}(\cor\alpha)$ (Theorem~\ref{thm:sum-local-inv-inf-res}) to reduce to $K=\Q$,
+then to a cyclic $M\subseteq\Q(\zeta_n)$. For cyclic $M$, periodicity writes every class as
+$\bar a\cup\delta\chi$ with $a\in K^\times$, and $\inv(\bar a\cup\delta\chi)=\chi((a,M/K))=0$ by
+Theorem~\ref{thm:idele-norm-residue-cup} and the explicit reciprocity laws.
+\end{proof}
+
+\begin{theorem}[The reciprocity law]
+\label{thm:sum-inv-zero}
+\lean{IsGlobalField.inv_map_units_eq_zero}
+\uses{thm:sum-inv-zero-cyclic, thm:brauer-split-cyclic, thm:sum-local-inv-inf-res}
+For every finite Galois $L/K$, $H^2(G,L^\times)\to H^2(G,J_L)\xrightarrow{\inv_{L/K}}\cyc n$ is zero:
+$\sum_v\inv_v(x)=0$ for every global Brauer class. (NSW (8.1.15) proof: ``without the assumption of
+$K|k$ being cyclic''.)
+\end{theorem}
+\begin{proof}
+Inflate to a common Galois extension containing a cyclic splitting field $M$
+(Theorem~\ref{thm:brauer-split-cyclic}); $\inv$ is compatible with inflation; apply the cyclic case.
+\end{proof}
+
+\begin{definition}[The invariant map of a cyclic layer]
+\label{def:global-inv-cyclic}
+\lean{IsGlobalField.IdeleClassGroup.invOfIsCyclic}
+\uses{thm:sum-inv-zero-cyclic, thm:sum-local-inv-surjective, thm:second-inequality, def:brauer-ses,
+  def:galois-units-rep, def:herbrand}
+For $L/K$ cyclic: $0\to H^2(G,L^\times)\to H^2(G,J_L)\to H^2(G,C_L)\to0$ is exact ($H^3(G,L^\times)\cong
+H^1(G,L^\times)=0$) and $\inv_{L/K}$ induces
+\texttt{invOfIsCyclic : H²(G, C\_L) ≃+ cyclicTarget n}. (NSW (8.1.15) and the paragraph after (8.1.19).)
+\end{definition}
+\begin{proof}
+$\inv_{L/K}$ kills the image of $H^2(G,L^\times)$ and is onto $\cyc n$, so it induces a surjection
+$H^2(G,C_L)\to\cyc n$ between groups of order $n$ (Theorem~\ref{thm:second-inequality}).
+\end{proof}
+
+\begin{theorem}[Comparison with a cyclic layer of the same degree]
+\label{thm:h2-cyclic-comparison}
+\lean{IsGlobalField.IdeleClassGroup.range_inflation_eq_of_isCyclic}
+\uses{def:global-inv-cyclic, thm:h2-idele-class-dvd, thm:sum-local-inv-inf-res,
+  thm:idele-class-quotient-invariants, thm:exists-cyclic-of-degree}
+Let $L/K$ be finite Galois of degree $n$, $M/K$ cyclic of degree $n$ and $N\supseteq LM$ finite Galois
+over $K$. Then the inflations of $H^2(\Gal(L/K),C_L)$ and $H^2(\Gal(M/K),C_M)$ to $H^2(\Gal(N/K),C_N)$
+coincide. (NSW (8.1.20), proof of the claim $H^2(K|k)=H^2(k_n|k)$.)
+\end{theorem}
+\begin{proof}
+NSW: inflation is injective ($H^1$ vanishes), $\#H^2(L|K)\mid n=\#H^2(M|K)$, and the image of
+$H^2(M|K)$ restricts to $0$ in $H^2(N|L)$: its restriction to $LM/L$ has cyclic invariant
+$n\cdot\inv_{M/K}=0$ (Theorem~\ref{thm:sum-local-inv-inf-res} and the cyclic isomorphism), so it lies in
+$\ker(\res)=\mathrm{im}(\infl\colon H^2(L|K)\to H^2(N|K))$.
+\end{proof}
+
+\begin{definition}[The global invariant map]
+\label{def:global-inv}
+\lean{IsGlobalField.IdeleClassGroup.inv}
+\uses{def:global-inv-cyclic, thm:h2-cyclic-comparison, thm:exists-cyclic-of-degree, thm:sum-inv-zero}
+\texttt{IsGlobalField.IdeleClassGroup.inv K L : groupCohomology (IdeleClassGroup.galRep K L) 2 ≃+
+cyclicTarget (finrank K L)}: for $x$, choose a cyclic $M/K$ of degree $n$ and $y\in H^2(M|K)$ with the
+same inflation to $LM$ (Theorem~\ref{thm:h2-cyclic-comparison}) and put $\inv(x)=$ \texttt{invOfIsCyclic}
+$(y)$; independent of the choices. (NSW (8.1.21). Deviation from the brief: not induced from the id\`eles
+for non-cyclic $L/K$, see Remark~\ref{rem:lean-conventions}~I.)
+\end{definition}
+\begin{proof}
+Independence: two cyclic choices $M,M'$ give classes with the same inflation to $LMM'$; their invariants
+agree because both are induced by the id\`elic $\inv$, compatible with inflation, which vanishes on the
+image of $H^2(\Gal(MM'/K),(MM')^\times)$ (Theorem~\ref{thm:sum-inv-zero}).
+\end{proof}
+
+\begin{theorem}[{$H^2(G,C_L)$ is cyclic of order $[L:K]$}]
+\label{thm:global-inv-iso}
+\lean{IsGlobalField.IdeleClassGroup.natCard_groupCohomology_two, IsGlobalField.IdeleClassGroup.inv_eq_invOfIsCyclic,
+  IsGlobalField.IdeleClassGroup.inv_map_ideles}
+\uses{def:global-inv}
+$\#H^2(G,C_L)=[L:K]$; $\inv$ agrees with \texttt{invOfIsCyclic} for cyclic $L/K$; and
+$\inv(\bar c)=\inv_{L/K}(c)$ for the image $\bar c$ of $c\in H^2(G,J_L)$. (NSW (8.1.21) and the
+diagram after it.)
+\end{theorem}
+
+\begin{theorem}[Albert--Brauer--Hasse--Noether]
+\label{thm:abhn}
+\lean{IsGlobalField.brauerShortComplex, IsGlobalField.brauerShortComplex_exact, IsGlobalField.brauerGroup_exact}
+\uses{thm:global-brauer-injects-local, thm:sum-inv-zero, thm:sum-local-inv-surjective, thm:brauer-split-cyclic,
+  def:local-inv, thm:arch-brauer, def:place-inv}
+For $L/K$ finite Galois,
+$0\to H^2(G,L^\times)\to\bigoplus_vH^2(\Gal(L_w/K_v),L_w^\times)\xrightarrow{\sum\inv_v}\cyc n$ is exact,
+and onto $\cyc n$ when $L/K$ is cyclic; in the limit
+$0\to\Br(K)\to\bigoplus_v\Br(K_v)\xrightarrow{\sum\inv_v}\QZ\to0$ is exact, with
+$\Br(K)=$ \texttt{tateProfinite (SeparableClosure.unitsRep K) 2} and $\Br(K_v)$ local-cft's (resp.\
+Theorem~\ref{thm:arch-brauer}). (NSW (8.1.16), (8.1.17).)
+\end{theorem}
+\begin{proof}
+Injectivity: Theorem~\ref{thm:global-brauer-injects-local}. Exactness in the middle for cyclic layers:
+$\ker(\inv)/\mathrm{im}$ injects into $\ker(\mathtt{invOfIsCyclic})=0$; in general pass to a cyclic
+splitting field (Theorem~\ref{thm:brauer-split-cyclic}) and to the limit.
+\end{proof}
+
+\begin{theorem}[Hasse's norm theorem]
+\label{thm:hasse-norm}
+\lean{IsGlobalField.exists_norm_eq_of_forall_isLocalNorm}
+\uses{thm:second-inequality, thm:idele-norm-image, def:idele-class-ses}
+For $L/K$ cyclic and $a\in K^\times$: if $a$ is a norm from $L_w^\times$ at every place, then $a$ is a norm
+from $L^\times$. (Consequence of NSW (8.1.1) and (8.1.2); not stated in NSW.)
+\end{theorem}
+\begin{proof}
+$a$ is an id\`elic norm (Theorem~\ref{thm:idele-norm-image}); the exact sequence
+$\Hhat^{-1}(G,C_L)\to\Hhat^0(G,L^\times)\to\Hhat^0(G,J_L)$ and $\Hhat^{-1}(G,C_L)=0$.
+\end{proof}
+
+% =====================================================================================
+\chapter{The global class formation}
+\label{chap:formation-module}
+
+For an open subgroup $U\le\GK$ write $F_U=(\Ksep)^U$ (\texttt{IntermediateField.fixedField U}).
+
+\begin{definition}[Formation modules (CFT\_clean)]
+\label{def:formation-module}
+\lean{ClassFieldTheory.FormationModule, ClassFieldTheory.IsClassFormation, ClassFieldTheory.layerCohH2,
+  ClassFieldTheory.layerCohH1, ClassFieldTheory.layerInf, ClassFieldTheory.layerRes, ClassFieldTheory.layerCor,
+  ClassFieldTheory.layerIndex, ClassFieldTheory.cyclicTarget, ClassFieldTheory.cyclicIncl,
+  ClassFieldTheory.cyclicMul, ClassFieldTheory.QModZ, ClassFieldTheory.invMap_cor_square}
+\leanok
+A formation module for a profinite $G$ on a discrete $G$-module $C$: isomorphisms
+$\inv_{U/V}:\Hhat^2(U/V,C^V)\cong\cyc{[U:V]}$ for open $V\trianglelefteq U$, $[U:V]\ne0$, axiom (I)
+$\Hhat^1(U/V,C^V)=0$ and axiom (II) the inflation and restriction squares; $\QZ$, $\cyc n$ and the maps
+between them. (CFT\_clean; NSW (3.1.8).)
+\end{definition}
+
+\begin{definition}[Open subgroups of $\GK$ and their fixed fields (local-cft)]
+\label{def:absolute-galois}
+\lean{SeparableClosure.fixedFieldAlgebra, SeparableClosure.layerMulEquiv, SeparableClosure.layerIndex_eq_finrank,
+  SeparableClosure.finiteDimensional_fixedField, SeparableClosure.isGalois_fixedField_of_normal,
+  SeparableClosure.isGalois_fixedField, SeparableClosure.layerIndex_ne_zero,
+  SeparableClosure.exists_openNormalSubgroup_coe_eq, SeparableClosure.fixedField_inf,
+  InfiniteGalois.normalAutEquivQuotient, krullTopology, OpenNormalSubgroup, Module.DirectLimit}
+\leanok
+For open $V\trianglelefteq U\le\GK$: $F_V/F_U$ is finite Galois (algebra by inclusion),
+$U/V\cong\Gal(F_V/F_U)$, $[U:V]=[F_V:F_U]\ne0$; open normal subgroups correspond to finite Galois
+subextensions; $\GK/U\cong\Gal(F_U/K)$; directed colimits of modules. (local-cft, for any field; Mathlib.)
+\end{definition}
+
+\begin{definition}[The units layer bridge (local-cft), the template mirrored here]
+\label{def:units-layer-bridge}
+\lean{SeparableClosure.unitsRep, SeparableClosure.layerCohH2UnitsIso, SeparableClosure.layerCohH1UnitsIso,
+  SeparableClosure.quotientCohH2UnitsIso, SeparableClosure.layerCohH2UnitsIso_inf,
+  SeparableClosure.layerCohH2UnitsIso_res, SeparableClosure.layerCoeffUnitsHom, SeparableClosure.quotientUnitsHom,
+  SeparableClosure.unitsRepInvariantsEquiv, SeparableClosure.unitsRepInvariantsEquivFixedField,
+  SeparableClosure.isDiscrete_unitsRep, SeparableClosure.isZero_layerCohH1_unitsRep,
+  groupCohomology.isIso_map_of_mulEquiv, groupCohomology.galoisUnitsMap, groupCohomology.galoisRestrictHom,
+  groupCohomology.galoisUnitsMap_comp, ModuleCat.hom_apply_eq_of_inv_comp_eq, ContinuousCohomology.tateProfinite,
+  ContinuousCohomology.IsDiscrete, ClassFieldTheory.classInv}
+\leanok
+$(\Ksep)^\times$ as a discrete $\GK$-module, its invariants, and the isomorphisms
+$\Hhat^n(U/V,(\Ksep)^{\times V})\cong H^n(\Gal(F_V/F_U),F_V^\times)$ intertwining the layer inflation and
+restriction with the Galois-cohomology change-of-layer maps; profinite Tate cohomology. (local-cft,
+CFT\_clean.)
+\end{definition}
+
+\begin{theorem}[Fixed fields of open subgroups are global fields]
+\label{thm:fixed-field-global}
+\lean{SeparableClosure.isGlobalField_fixedField}
+\uses{thm:finite-ext-global, def:absolute-galois}
+For a global field $K$ and $U\le\GK$ open, \texttt{IsGlobalField (fixedField U)} (an instance). (NSW
+VIII~\S1.)
+\end{theorem}
+\begin{proof}
+$F_U/K$ is finite (\texttt{SeparableClosure.finiteDimensional\_fixedField}).
+\end{proof}
+
+\begin{definition}[Transition maps between id\`ele class groups]
+\label{def:idele-class-transition}
+\lean{IsGlobalField.IdeleClassGroup.map, IsGlobalField.IdeleClassGroup.map_injective,
+  IsGlobalField.IdeleClassGroup.map_comp, IsGlobalField.IdeleClassGroup.map_smul}
+\uses{def:adele-map, thm:idele-class-invariants, def:idele-galois-action}
+For $L/K$ finite, $C_K\to C_L$ induced by $J_K\to J_L$; it is injective, functorial in towers, and
+equivariant: $\sigma(\mathrm{map}\,x)=\mathrm{map}(\sigma|_{\cdot}x)$ for compatible automorphisms. (NSW
+VIII~\S1: $C=\varinjlim C_K$, and injectivity from $C_K=C_L^{\Gal(L/K)}$.)
+\end{definition}
+\begin{proof}
+\uses{thm:idele-class-base-change}
+Injectivity: for $L/K$ Galois $C_K=C_L^{\Gal(L/K)}$ (Theorem~\ref{thm:idele-class-invariants}); in
+general pass to a Galois closure.
+\end{proof}
+
+\begin{definition}[The id\`ele class module of $\Ksep$]
+\label{def:idele-class-rep}
+\lean{SeparableClosure.ideleClassRep}
+\uses{def:idele-class-transition, def:absolute-galois, thm:fixed-field-global, def:idele-galois-action}
+\texttt{SeparableClosure.ideleClassRep K : Rep ℤ Gal(SeparableClosure K/K)}: the directed colimit over
+open normal $U\trianglelefteq\GK$ (ordered by reverse inclusion) of
+\texttt{Additive (IsGlobalField.IdeleClassGroup (fixedField U))} along the injective transition maps, with
+$\GK$ acting on the $U$-layer through $\GK/U\cong\Gal(F_U/K)$. (NSW VIII~\S1: $C=I/\bar k^\times=\varinjlim
+C_K$.)
+\end{definition}
+
+\begin{theorem}[$C$ is discrete]
+\label{thm:idele-class-rep-discrete}
+\lean{SeparableClosure.isDiscrete_ideleClassRep}
+\uses{def:idele-class-rep, def:units-layer-bridge}
+\texttt{ContinuousCohomology.IsDiscrete (ideleClassRep K)}: stabilisers are open. (NSW VIII~\S1: ``$I$ is
+a discrete $G_k$-module''.)
+\end{theorem}
+\begin{proof}
+An element of the $U$-layer is fixed by the open subgroup $U$.
+\end{proof}
+
+\begin{theorem}[Invariants of $C$]
+\label{thm:idele-class-rep-invariants}
+\lean{SeparableClosure.ideleClassRepInvariantsEquiv, SeparableClosure.ideleClassRepInvariantsEquivFixedField}
+\uses{def:idele-class-rep, thm:idele-class-invariants, thm:idele-class-quotient-invariants, def:units-layer-bridge}
+\texttt{classInv (ideleClassRep K) ≃+ Additive (IdeleClassGroup K)}, and for every open $U$ the
+$U$-invariants of \texttt{Rep.res U.subtype (ideleClassRep K)} are \texttt{Additive (IdeleClassGroup (fixedField
+U))}. (NSW VIII~\S1: $C_K=C^{G_K}$.)
+\end{theorem}
+\begin{proof}
+An invariant element lies in some layer $V\le U$ normal, where it is $\Gal(F_V/F_U)$-invariant, i.e.\ in
+$C_{F_U}$ (Theorem~\ref{thm:idele-class-invariants}).
+\end{proof}
+
+\begin{theorem}[The id\`ele class layer bridge]
+\label{thm:layer-coeff-iso}
+\lean{SeparableClosure.layerCohH2IdeleClassIso, SeparableClosure.layerCohH1IdeleClassIso,
+  SeparableClosure.quotientCohH2IdeleClassIso}
+\uses{thm:idele-class-rep-invariants, def:units-layer-bridge, def:formation-module}
+For open $V\trianglelefteq U$:
+$\Hhat^2(U/V,C^V)\cong H^2(\Gal(F_V/F_U),C_{F_V})$ and $\Hhat^1(U/V,C^V)\cong H^1(\Gal(F_V/F_U),C_{F_V})$;
+for $U\trianglelefteq\GK$ open, the colimit-system layer $H^2(\GK/U,C^U)\cong H^2(\Gal(F_U/K),C_{F_U})$.
+(Mirrors local-cft's \texttt{SeparableClosure.layerCohH2UnitsIso}.)
+\end{theorem}
+\begin{proof}
+\texttt{groupCohomology.isIso\_map\_of\_mulEquiv} for the compatible pair
+($U/V\cong\Gal(F_V/F_U)$, $C_{F_V}\cong C^V$), exactly as local-cft.
+\end{proof}
+
+\begin{theorem}[The bridge and inflation, restriction]
+\label{thm:layer-coeff-iso-inf-res}
+\lean{SeparableClosure.layerCohH2IdeleClassIso_inf, SeparableClosure.layerCohH2IdeleClassIso_res,
+  IsGlobalField.IdeleClassGroup.galoisMap}
+\uses{thm:layer-coeff-iso, def:idele-class-transition}
+\texttt{IsGlobalField.IdeleClassGroup.galoisMap} is the change-of-layer map
+$H^n(\Gal(M/K),C_M)\to H^n(\Gal(N/L),C_N)$ (the analogue of \texttt{groupCohomology.galoisUnitsMap});
+the bridge carries \texttt{layerInf} and \texttt{layerRes} to the inflation and restriction instances of
+\texttt{galoisMap}. (Mirrors local-cft's \texttt{layerCohH2UnitsIso\_inf}/\texttt{\_res}.)
+\end{theorem}
+
+\begin{theorem}[Axiom (I)]
+\label{thm:h1-layer-trivial}
+\lean{SeparableClosure.isZero_layerCohH1_ideleClassRep}
+\uses{thm:h1-idele-class-trivial, thm:layer-coeff-iso, thm:fixed-field-global}
+$\Hhat^1(U/V,C^V)=0$ for open $V\trianglelefteq U$. (NSW (8.1.12), (8.1.13).)
+\end{theorem}
+
+\begin{theorem}[The global invariant map and inflation, restriction]
+\label{thm:global-inv-inf-res}
+\lean{IsGlobalField.IdeleClassGroup.inv_inf, IsGlobalField.IdeleClassGroup.inv_res}
+\uses{def:global-inv, thm:global-inv-iso, thm:sum-local-inv-inf-res, thm:layer-coeff-iso-inf-res}
+For $K\subseteq K'\subseteq L\subseteq L'$ finite Galois over the relevant bases:
+$\inv_{L'/K}\circ\infl=\inv_{L/K}$ (in $\QZ$) and $\inv_{L/K'}\circ\res=[K':K]\inv_{L/K}$. (NSW (8.1.21)
+and the compatibility ``which follows from (8.1.10)''.)
+\end{theorem}
+\begin{proof}
+Reduce to classes inflated from cyclic layers (Theorem~\ref{thm:h2-cyclic-comparison}), where $\inv$ is
+induced from the id\`elic invariant map, and apply Theorem~\ref{thm:sum-local-inv-inf-res}.
+\end{proof}
+
+\begin{definition}[Layer invariant maps]
+\label{def:layer-inv}
+\lean{IsGlobalField.layerInv, IsGlobalField.coe_layerInv_apply}
+\uses{def:global-inv, thm:layer-coeff-iso, thm:fixed-field-global, def:absolute-galois}
+\texttt{IsGlobalField.layerInv K U V hVU : layerCohH2 (ideleClassRep K) U V hVU ≃+ cyclicTarget
+(layerIndex U V)} is the transport of \texttt{IdeleClassGroup.inv (fixedField U) (fixedField V)} along the
+bridge and $[U:V]=[F_V:F_U]$. (NSW (8.1.21)--(8.1.22); mirrors \texttt{LocalField.layerInv}.)
+\end{definition}
+
+\begin{theorem}[Axiom (II)]
+\label{thm:layer-inv-inf-res}
+\lean{IsGlobalField.layerInv_inf, IsGlobalField.layerInv_res}
+\uses{def:layer-inv, thm:global-inv-inf-res, thm:layer-coeff-iso-inf-res}
+The layer invariant maps satisfy CFT\_clean's \texttt{FormationModule.inf\_square} and
+\texttt{res\_square} exactly. (NSW (8.1.22); mirrors \texttt{LocalField.layerInv\_inf}/\texttt{\_res}.)
+\end{theorem}
+
+\begin{definition}[The global formation module]
+\label{def:global-formation-module}
+\lean{IsGlobalField.formationModule}
+\uses{def:layer-inv, thm:h1-layer-trivial, thm:layer-inv-inf-res, def:absolute-galois, thm:idele-class-rep-discrete}
+\texttt{IsGlobalField.formationModule K : ClassFieldTheory.FormationModule (SeparableClosure.ideleClassRep
+K)} with $\inv_{U/V}=$ \texttt{IsGlobalField.layerInv}. (NSW (8.1.22): ``$C$ is a formation module''.)
+\end{definition}
+
+\begin{theorem}[The global class formation]
+\label{thm:is-class-formation}
+\lean{IsGlobalField.isClassFormation}
+\uses{def:global-formation-module}
+$(\GK,C)$ is a class formation. (NSW (8.1.22).)
+\end{theorem}
+
+% =====================================================================================
+\chapter{Artin reciprocity, norm groups and the existence theorem}
+\label{chap:reciprocity}
+
+\begin{definition}[Abstract reciprocity (CFT\_clean)]
+\label{def:abstract-rec}
+\lean{ClassFieldTheory.rec, ClassFieldTheory.recMul, ClassFieldTheory.rec_denseRange, ClassFieldTheory.rec_ker,
+  ClassFieldTheory.universalNorms, ClassFieldTheory.finiteRec, ClassFieldTheory.finiteRec_surjective,
+  ClassFieldTheory.finiteRec_ker, ClassFieldTheory.normResidueSymbol_eq_zero_iff, ClassFieldTheory.reciprocityIso,
+  ClassFieldTheory.nakayamaTateProfinite, ContinuousCohomology.profiniteAbelianization,
+  TateCohomology.IsClassModule, TateCohomology.IsFundamentalClass}
+\leanok
+For a formation module $C$ over profinite $G$: $\rec_G:C^G\to G^{\ab}$ with dense image and kernel the
+universal norms; for a class module of a finite group, the reciprocity isomorphism $C^G/N_GC\cong G^{\ab}$;
+profinite Tate--Nakayama duality. (CFT\_clean; NSW (3.1.6), (3.1.8) Remark 5, (3.1.9).)
+\end{definition}
+
+\begin{definition}[Local reciprocity (local-cft)]
+\label{def:local-reciprocity}
+\lean{LocalField.localReciprocityMap, LocalField.localReciprocityMap_apply, LocalField.denseRange_localReciprocityMap,
+  LocalField.normResidueMulEquiv, LocalField.normResidueMulEquiv_unramified, LocalField.universalNormSubgroup,
+  LocalField.localReciprocityMap_eq_one_iff, LocalField.localReciprocityMap_injective, LocalField.formationModule,
+  LocalField.layerInv, ClassFieldTheory.hOneQModZIsoHom_finiteRec_H0Iso_inv}
+\leanok
+The local reciprocity map $K_v^\times\to G_{K_v}^{\ab}$ (injective, dense image), the norm residue
+isomorphism $K_v^\times/N L_w^\times\cong\Gal(L_w/K_v)^{\ab}$, its unramified normalisation
+$x\mapsto\Frob^{v(x)}$, and the character formula $\chi(\rec a)=\inv(a\cup\delta\chi)$. (local-cft; NSW
+(7.2.11), (7.2.12).)
+\end{definition}
+
+\begin{definition}[The Artin map]
+\label{def:artin-map}
+\lean{IsGlobalField.artinMap, IsGlobalField.artinMap_apply}
+\uses{thm:is-class-formation, thm:idele-class-rep-invariants, def:abstract-rec, def:global-formation-module}
+\texttt{IsGlobalField.artinMap K : IdeleClassGroup K →* profiniteAbelianization Gal(SeparableClosure K/K)}
+is \texttt{ClassFieldTheory.recMul (formationModule K)} precomposed with $C_K\cong C^{\GK}$. (NSW (8.1.23):
+``$\rec:C_k\to G_k^{\ab}$''.)
+\end{definition}
+
+\begin{theorem}[The Artin map has dense image]
+\label{thm:artin-map-dense}
+\lean{IsGlobalField.denseRange_artinMap}
+\uses{def:artin-map, def:abstract-rec}
+(NSW (8.1.23).)
+\end{theorem}
+
+\begin{theorem}[Kernel of the Artin map]
+\label{thm:artin-map-ker}
+\lean{IsGlobalField.universalNormSubgroup, IsGlobalField.artinMap_eq_one_iff}
+\uses{def:artin-map, def:abstract-rec, def:idele-norm-map}
+$\ker(\mathtt{artinMap}\ K)=\bigcap_LN_{L/K}C_L$ over finite Galois $L\subseteq\Ksep$
+(\texttt{universalNormSubgroup}). (NSW (8.1.23).)
+\end{theorem}
+\begin{proof}
+\uses{thm:idele-class-base-change, thm:layer-coeff-iso}
+\texttt{ClassFieldTheory.rec\_ker}, and the layer norm of $C$ is the id\`elic norm
+(Theorem~\ref{thm:idele-class-base-change}), as in local-cft's \texttt{localReciprocityMap\_eq\_one\_iff}.
+\end{proof}
+
+\begin{theorem}[Finite global reciprocity]
+\label{thm:finite-artin}
+\lean{IsGlobalField.IdeleClassGroup.normResidueMulEquiv}
+\uses{thm:global-inv-iso, thm:h1-idele-class-trivial, def:abstract-rec, thm:idele-class-invariants,
+  def:idele-norm-map}
+For $L/K$ finite Galois, $C_K/N_{L/K}C_L\cong\Gal(L/K)^{\ab}$, induced by \texttt{ClassFieldTheory.finiteRec}
+for the class module $C_L$ and the fundamental class $\inv^{-1}(1/n)$. (NSW (8.1.23), the global
+reciprocity law.)
+\end{theorem}
+\begin{proof}
+$C_L$ is a class module (Theorems~\ref{thm:h1-idele-class-trivial}, \ref{thm:global-inv-iso} for all
+subextensions); as local-cft's \texttt{normResidueMulEquiv}.
+\end{proof}
+
+\begin{theorem}[The global symbol is the product of local symbols]
+\label{thm:finite-artin-local}
+\lean{IsGlobalField.IdeleClassGroup.normResidueMulEquiv_mk}
+\uses{thm:finite-artin, def:idele-norm-residue, thm:idele-norm-residue-cup, thm:global-inv-iso}
+For $L/K$ finite Galois and $\alpha\in J_K$, the image of $\alpha$ under $C_K\to C_K/N_{L/K}C_L\cong\Gal(L/K)^{\ab}$
+is $(\alpha,L/K)=\prod_v(\alpha_v,L_w/K_v)$. (NSW (8.1.11), (8.1.23).)
+\end{theorem}
+\begin{proof}
+Both sides satisfy $\chi(\cdot)=\inv_{L/K}(\alpha\cup\delta\chi)$ for every character $\chi$
+(Theorem~\ref{thm:idele-norm-residue-cup}, CFT\_clean's characterisation of \texttt{finiteRec}, and
+$\inv(\bar c)=\inv_{L/K}(c)$); characters separate points of $\Gal(L/K)^{\ab}$.
+\end{proof}
+
+\begin{theorem}[Frobenius elements]
+\label{thm:finite-artin-frobenius}
+\lean{IsGlobalField.IdeleClassGroup.normResidueMulEquiv_uniformizer}
+\uses{thm:finite-artin-local, thm:frobenius-compare, def:local-reciprocity}
+For $L/K$ abelian and $v$ a finite place unramified in $L$, a uniformiser $\pi_v\in K_v^\times\subseteq C_K$
+maps to $\Frob_w$ (which depends only on $v$). (NSW VIII~\S3 and (8.1.26): the sign of the Frobenius;
+Remark~\ref{rem:lean-conventions}, item 10.)
+\end{theorem}
+
+\begin{definition}[Decomposition embeddings of absolute Galois groups]
+\label{def:decomposition-embedding}
+\lean{IsGlobalField.Place.absoluteGaloisEmbedding, IsGlobalField.Place.range_absoluteGaloisEmbedding}
+\uses{def:absolute-galois, def:local-extension, thm:decomposition-equiv-local-galois, def:approximation-mathlib}
+For a place $v$ of $K$, a choice of $K$-embedding $\Ksep\to K_v^{\mathrm{sep}}$ over $K\to K_v$ (Mathlib's
+\texttt{IsSepClosed.lift}) defines a continuous injective homomorphism $G_{K_v}\to\GK$ by restriction; its
+image is the decomposition group of the induced place of $\Ksep$. (NSW (8.1.5): $(\bar k)_\mathfrak
+p=\overline{(k_\mathfrak p)}$, Krasner.)
+\end{definition}
+\begin{proof}
+The image of $\Ksep$ is the separable closure of $K$ in $K_v^{\mathrm{sep}}$, stable under $G_{K_v}$;
+injectivity is NSW's Krasner argument ((8.1.6); Mathlib's \texttt{IsKrasner.krasner}): $\Ksep$ is dense in
+$K_v^{\mathrm{sep}}$.
+\end{proof}
+
+\begin{theorem}[Local--global compatibility of the Artin map]
+\label{thm:artin-map-local}
+\lean{IsGlobalField.artinMap_ofCompletion, IsGlobalField.artinMap_ofCompletion_infinite}
+\uses{def:artin-map, def:decomposition-embedding, def:local-reciprocity, thm:arch-norm-index}
+For a finite place $v$, $\mathtt{artinMap}\ K\circ\iota_v=(G_{K_v}\to\GK)^{\ab}\circ\mathtt{localReciprocityMap}\
+K_v$ on $K_v^\times$; at a real place the composite is the sign map into the image of $\Gal(\C/\R)$. (NSW
+(8.1.11), (8.1.23); hard node 7.)
+\end{theorem}
+\begin{proof}
+\uses{thm:finite-artin-local, thm:layer-coeff-iso}
+Both sides are compatible systems over the finite layers $\Gal(L/K)^{\ab}$; on each layer the global side is
+$\prod_v(\cdot)$ (Theorem~\ref{thm:finite-artin-local}), whose restriction to $\iota_vK_v^\times$ is the local
+symbol of $L_w/K_v$ pushed into $\Gal(L/K)^{\ab}$. This finite-level route avoids a general functoriality
+of \texttt{rec} along morphisms of class formations (a dependency-change candidate for CFT\_clean, not
+needed here).
+\end{proof}
+
+\begin{theorem}[Norm groups are open of finite index]
+\label{thm:norm-group-open}
+\lean{IsGlobalField.IdeleClassGroup.isOpen_range_norm, IsGlobalField.IdeleClassGroup.finiteIndex_range_norm}
+\uses{thm:finite-artin, def:idele-norm-map, thm:local-units-unramified-trivial, thm:idele-topology}
+For $L/K$ finite separable, $N_{L/K}C_L$ is an open subgroup of finite index in $C_K$. (NSW (8.1.24) and
+(8.2.1).)
+\end{theorem}
+\begin{proof}
+Finite index: Theorem~\ref{thm:finite-artin} for the Galois closure. Open: it contains the image of
+$\prod_{v\in S}N(L_w^\times)\times\prod_{v\notin S}\OO_v^\times$ for $S$ containing the ramified places
+(local norm groups are open; units are norms at unramified places,
+\texttt{LocalField.IsUnramified.norm\_units\_surjective}).
+\end{proof}
+
+\begin{definition}[Subgroups containing a norm group]
+\label{def:contains-norm-subgroup}
+\lean{IsGlobalField.IdeleClassGroup.ContainsNormSubgroup, IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.mono,
+  IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.top, IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.of_comap_norm}
+\uses{def:idele-norm-map}
+$H\le C_K$ \emph{contains a norm subgroup} if $N_{L/K}C_L\le H$ for some finite separable $L/K$; upward
+closed, true for $C_K$, and descends along norms from finite separable $K'/K$. (Mirrors local-cft's
+\texttt{LocalField.ContainsNormSubgroup}.)
+\end{definition}
+
+\begin{definition}[Local existence (local-cft)]
+\label{def:local-existence}
+\lean{LocalField.ContainsNormSubgroup, LocalField.ContainsNormSubgroup.mono, LocalField.ContainsNormSubgroup.top,
+  LocalField.containsNormSubgroup_of_index_eq_charP, LocalField.exists_range_units_map_norm_le,
+  LocalField.containsNormSubgroup_of_index_prime, LocalField.containsNormSubgroup_of_forall_index_prime}
+\leanok
+The local existence theorem and its Kummer and Artin--Schreier steps. (local-cft.)
+\end{definition}
+
+\begin{theorem}[Reduction to prime index]
+\label{thm:existence-reduction-prime}
+\lean{IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_forall_index_prime}
+\uses{def:contains-norm-subgroup, thm:idele-class-base-change, thm:finite-ext-global, thm:norm-group-open}
+If, for every finite separable $K'/K$, every open subgroup of $C_{K'}$ of prime index $p$ contains a norm
+subgroup, where moreover $\mu_p\subseteq K'$ when $p\ne\mathrm{char}K$, then every open subgroup of finite
+index of $C_K$ contains one. (Proof of NSW (8.1.24), not in NSW; mirrors local-cft's
+\texttt{containsNormSubgroup\_of\_forall\_index\_prime}.)
+\end{theorem}
+\begin{proof}
+Induct on the index: a subgroup of finite index lies in a chain with prime-index steps after base change to
+$K'=K(\mu_p)$ (degree prime to $p$), using \texttt{ContainsNormSubgroup.of\_comap\_norm}.
+\end{proof}
+
+\begin{theorem}[Existence, Kummer step]
+\label{thm:existence-kummer}
+\lean{IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_index_prime_of_hasEnoughRootsOfUnity}
+\uses{thm:kummer-norm-group, thm:kummer-correspondence, thm:norm-group-open, def:contains-norm-subgroup,
+  thm:finite-artin}
+If $p\ne\mathrm{char}K$, $\mu_p\subseteq K$ and $H\le C_K$ is open of index $p$, then $H\supseteq N_{L/K}C_L$
+for a Kummer extension $L=K(\Delta^{1/p})$. (Proof of NSW (8.1.24), not in NSW; NSW (8.2.1)(vi) proof:
+``$(C_K)^\ell\bar U^S_K$ is the norm group of $K(\sqrt[\ell]{\OO_S^\times})$''.)
+\end{theorem}
+\begin{proof}
+$H$ contains $C_K^p$ and the image of $\prod_{v\notin S}\OO_v^\times$ for some $S$ as in
+Definition~\ref{def:second-inequality-setup}, hence the image of $K^\times E_S$. For
+$T=K((K_S^\times)^{1/p})$, $N_{T/K}C_T\supseteq K^\times E_S/K^\times$ with $[C_K:K^\times E_S/K^\times]=p^s$
+(Theorem~\ref{thm:kummer-norm-group}) and $[C_K:N_{T/K}C_T]=[T:K]=p^s$ (Theorem~\ref{thm:finite-artin}), so
+$N_{T/K}C_T=K^\times E_S/K^\times\subseteq H$.
+\end{proof}
+
+\begin{theorem}[Existence, Artin--Schreier step]
+\label{thm:existence-artin-schreier}
+\lean{IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_index_eq_charP}
+\uses{thm:second-inequality-artin-schreier, def:contains-norm-subgroup, def:local-existence, thm:finite-artin}
+If $K$ has characteristic $p$ and $H\le C_K$ is open of index $p$, then $H$ contains a norm subgroup. (Proof
+of NSW (8.1.24), not in NSW.)
+\end{theorem}
+
+\begin{theorem}[The existence theorem]
+\label{thm:existence}
+\lean{IsGlobalField.IdeleClassGroup.exists_range_norm_eq, IsGlobalField.IdeleClassGroup.normGroupOrderIso}
+\uses{thm:existence-reduction-prime, thm:existence-kummer, thm:existence-artin-schreier, thm:finite-artin,
+  thm:norm-group-open}
+The norm groups $N_{L/K}C_L$ ($L/K$ finite separable) are exactly the open subgroups of finite index of
+$C_K$; $L\mapsto N_{L/K}C_L$ is an inclusion-reversing bijection from finite abelian extensions inside $\Ksep$
+onto them (\texttt{normGroupOrderIso}). (NSW (8.1.24); proof not in NSW.)
+\end{theorem}
+\begin{proof}
+An open subgroup of finite index contains a norm group $N_{L/K}C_L$; by Theorem~\ref{thm:finite-artin} the
+subgroups containing it correspond to subgroups of $\Gal(L/K)^{\ab}$, hence to abelian subextensions.
+\end{proof}
+
+\begin{theorem}[Open subgroups of $C_K^0$ have finite index]
+\label{thm:existence-compact}
+\lean{IsGlobalField.IdeleClassGroup.finiteIndex_of_isOpen_absValueOne,
+  IsGlobalField.IdeleClassGroup.finiteIndex_of_isOpen_of_charZero}
+\uses{thm:idele-class-one-compact, thm:idele-class-one-split}
+Open subgroups of the compact group $C_K^0$ have finite index; for number fields every open subgroup of $C_K$
+has finite index. (NSW (8.3.14), (8.2.1) Remark.)
+\end{theorem}
+\begin{proof}
+Compactness; for number fields an open subgroup contains $\R_{>0}$, which has no proper open subgroups, so
+it is determined by its intersection with $C_K^0$.
+\end{proof}
+
+\begin{theorem}[Universal norms and the connected component]
+\label{thm:norm-group-connected-component}
+\lean{IsGlobalField.universalNormSubgroup_eq_connectedComponent}
+\uses{thm:artin-map-ker, thm:existence, thm:existence-compact}
+$\bigcap_LN_{L/K}C_L$ is the connected component $D_K$ of $1$ in $C_K$ (so it is trivial for function
+fields). (NSW (8.2.1)(ii),(iii).)
+\end{theorem}
+\begin{proof}
+NSW: $D_K$ is the intersection of the open subgroups of finite index ($C_K/D_K$ is profinite for number
+fields, $C_K$ is totally disconnected for function fields), and these are the norm groups.
+\end{proof}
+
+\begin{theorem}[The reciprocity sequences]
+\label{thm:artin-map-injective-mod-D}
+\lean{IsGlobalField.surjective_artinMap_of_charZero, IsGlobalField.injective_artinMap_of_charP}
+\uses{thm:norm-group-connected-component, thm:artin-map-dense, thm:idele-class-one-split}
+For number fields $0\to D_K\to C_K\to\GK^{\ab}\to0$ is exact (the Artin map is surjective); for function
+fields $C_K\to\GK^{\ab}$ is injective with cokernel $\Zhat/\Z$. (NSW (8.1.25), (8.1.26), (8.2.2).)
+\end{theorem}
+
+\begin{definition}[Global Tate--Nakayama duality]
+\label{def:tate-nakayama-global}
+\lean{IsGlobalField.tateNakayamaDuality}
+\uses{def:global-formation-module, def:abstract-rec, thm:idele-class-rep-discrete}
+For a finitely generated $\Z$-free discrete $\GK$-module $A$ and $i\in\Z$,
+$\Hhat^i(\GK,\Hom(A,C))\cong\Hhat^{2-i}(\GK,A)^\vee$ (CFT\_clean's \texttt{nakayamaTateProfinite} for the
+global formation module). (NSW (3.1.9) applied to (8.1.22).)
+\end{definition}
+
+% =====================================================================================
+\chapter{Ideal-theoretic forms}
+\label{chap:ideal-theoretic}
+
+NSW states class field theory id\`elically and does not treat ray class groups, conductors, the Artin map
+on ideals, Kronecker--Weber or the Hilbert class field; the nodes of this chapter are derived from NSW
+(8.1.23), (8.1.24), (8.2.1) and (8.3.14) (whose proof identifies $I_k/k^\times U_k$ with the narrow class
+group), with proofs sketched here. $K$ is a number field unless said otherwise.
+
+\begin{definition}[Moduli]
+\label{def:modulus}
+\lean{NumberField.Modulus}
+\uses{def:number-field, def:infinite-place}
+A modulus $\mathfrak m=(\mathfrak m_f,\mathfrak m_\infty)$: a nonzero ideal $\mathfrak m_f$ of $\OO_K$ and a
+finite set $\mathfrak m_\infty$ of real places (\texttt{structure NumberField.Modulus}).
+\end{definition}
+
+\begin{definition}[Ray class groups]
+\label{def:ray-class-group}
+\lean{NumberField.RayClassGroup}
+\uses{def:modulus, def:class-group-mathlib}
+$\mathrm{Cl}_\mathfrak m=I^\mathfrak m/P_{\mathfrak m,1}$: fractional ideals prime to $\mathfrak m_f$ modulo
+principal ideals $(a)$ with $a\equiv1\bmod^\times\mathfrak m_f$ and $a$ positive at $\mathfrak m_\infty$.
+\end{definition}
+
+\begin{definition}[Fractional ideals and class groups (Mathlib)]
+\label{def:class-group-mathlib}
+\lean{FractionalIdeal, ClassGroup, ClassGroup.mk0}
+\leanok
+(Mathlib.)
+\end{definition}
+
+\begin{theorem}[Ray class groups are finite]
+\label{thm:ray-class-group-finite}
+\lean{NumberField.RayClassGroup.finite, NumberField.RayClassGroup.toClassGroup_surjective}
+\uses{def:ray-class-group, thm:class-group-finite}
+$\mathrm{Cl}_\mathfrak m$ is finite: it surjects onto $\mathrm{Cl}(\OO_K)$ with kernel a quotient of
+$(\OO_K/\mathfrak m_f)^\times\times\{\pm1\}^{\mathfrak m_\infty}$.
+\end{theorem}
+\begin{proof}
+Every ideal class contains ideals prime to $\mathfrak m_f$ (approximation); the kernel is generated by
+principal ideals prime to $\mathfrak m$, classified by their residues mod $\mathfrak m_f$ and signs.
+\end{proof}
+
+\begin{definition}[Congruence subgroups of $C_K$]
+\label{def:congruence-subgroup}
+\lean{NumberField.Modulus.congruenceSubgroup, NumberField.Modulus.isOpen_congruenceSubgroup}
+\uses{def:modulus, def:s-ideles, def:idele-class-group, thm:nf-places}
+$C_K^\mathfrak m\le C_K$ is the image of $\prod_{v\mid\mathfrak m_f}U_v^{(n_v)}\times\prod_{v\in\mathfrak m_\infty}
+\R_{>0}\times\prod_{\text{other }v}\OO_v^\times$ (resp.\ $K_v^\times$ at the other infinite places); it is open.
+(NSW (8.3.14) proof: $U_k$.)
+\end{definition}
+
+\begin{theorem}[Congruence subgroups are cofinal]
+\label{thm:congruence-subgroups-basis}
+\lean{NumberField.Modulus.exists_congruenceSubgroup_le}
+\uses{def:congruence-subgroup, thm:existence-compact}
+Every open subgroup of finite index of $C_K$ contains some $C_K^\mathfrak m$. (NSW (8.3.14) proof.)
+\end{theorem}
+\begin{proof}
+NSW: the preimage in $J_K$ contains a product $\prod_vV_v$ with $V_v$ open in $U_v$, equal to $\OO_v^\times$
+almost everywhere, and $V_v\supseteq\R_{>0}$ (resp.\ $\C^\times$) at infinite places.
+\end{proof}
+
+\begin{theorem}[Id\`ele classes and ray classes]
+\label{thm:idele-class-ray-class}
+\lean{NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup}
+\uses{def:congruence-subgroup, def:ray-class-group, thm:weak-approximation, thm:nf-places}
+$C_K/C_K^\mathfrak m\cong\mathrm{Cl}_\mathfrak m$, sending the class of a uniformiser at $v\nmid\mathfrak m$ to
+the class of the prime of $v$. (NSW (8.3.14) proof, $\mathfrak m=1$ narrow case.)
+\end{theorem}
+\begin{proof}
+Every id\`ele class has a representative $\alpha$ with $\alpha_v\in U_v^{(n_v)}$ at $v\mid\mathfrak m_f$ and
+$\alpha_v>0$ at $\mathfrak m_\infty$ (weak approximation); map it to $\prod_{v\nmid\mathfrak m}\mathfrak
+p_v^{v(\alpha_v)}$; the kernel is $C_K^\mathfrak m$.
+\end{proof}
+
+\begin{definition}[Conductors]
+\label{def:conductor}
+\lean{NumberField.conductor, NumberField.congruenceSubgroup_conductor_le_range_norm}
+\uses{thm:congruence-subgroups-basis, thm:norm-group-open, def:idele-norm-map}
+For $L/K$ finite abelian, $\mathfrak f(L/K)$ is the smallest modulus $\mathfrak m$ with
+$C_K^\mathfrak m\le N_{L/K}C_L$.
+\end{definition}
+
+\begin{theorem}[The conductor detects ramification]
+\label{thm:conductor-ramified}
+\lean{NumberField.dvd_conductor_iff_isRamified}
+\uses{def:conductor, thm:artin-map-local, def:tate-toolkit, thm:isUnramified-compare}
+A finite place divides $\mathfrak f(L/K)$ iff it ramifies in $L$, and a real place lies in
+$\mathfrak f_\infty$ iff it becomes complex. (NSW VIII~\S3, citing the local theory.)
+\end{theorem}
+\begin{proof}
+By local--global compatibility, $\OO_v^\times\le N_{L/K}C_L\cap K_v^\times=N(L_w^\times)$ iff the local symbol is
+trivial on units iff $L_w/K_v$ is unramified (\texttt{LocalField.IsUnramified.norm\_units\_surjective} and
+the local existence theorem).
+\end{proof}
+
+\begin{definition}[The Artin map on ideals]
+\label{def:artin-map-ideals}
+\lean{NumberField.artinMapIdeal, NumberField.artinMapIdeal_prime_eq_frobenius}
+\uses{thm:idele-class-ray-class, thm:finite-artin-frobenius, def:conductor}
+For $L/K$ abelian and $\mathfrak f(L/K)\mid\mathfrak m$, the composite
+$\mathrm{Cl}_\mathfrak m\cong C_K/C_K^\mathfrak m\to C_K/N_{L/K}C_L\cong\Gal(L/K)$, sending $\mathfrak p\nmid\mathfrak m$
+to $\Frob_\mathfrak p$.
+\end{definition}
+
+\begin{theorem}[Artin reciprocity for ideals]
+\label{thm:artin-reciprocity-ideals}
+\lean{NumberField.artinMapIdeal_surjective, NumberField.ker_artinMapIdeal}
+\uses{def:artin-map-ideals, thm:finite-artin}
+\texttt{artinMapIdeal} is surjective with kernel $P_{\mathfrak m,1}N_{L/K}(I_L^\mathfrak m)$.
+\end{theorem}
+
+\begin{theorem}[Kronecker--Weber]
+\label{thm:kronecker-weber}
+\lean{Rat.exists_isCyclotomicExtension_of_isAbelianGalois, Rat.rayClassGroupEquivZModUnits}
+\uses{thm:existence, thm:congruence-subgroups-basis, thm:idele-class-ray-class, thm:artin-reciprocity-ideals,
+  def:cyclotomic-mathlib}
+Every finite abelian extension of $\Q$ is contained in some $\Q(\zeta_m)$;
+$\mathrm{Cl}_{(m)\infty}(\Q)\cong(\Z/m)^\times$. (NSW VIII~\S3 mentions it.)
+\end{theorem}
+\begin{proof}
+The norm group of $L$ contains some $C_\Q^{(m)\infty}$, which is the norm group of $\Q(\zeta_m)$ (both have
+index $\varphi(m)$ and the Artin map of $\Q(\zeta_m)$ sends $p\nmid m$ to $\zeta\mapsto\zeta^p$); the existence
+theorem is inclusion reversing.
+\end{proof}
+
+\begin{definition}[Cyclotomic extensions (Mathlib)]
+\label{def:cyclotomic-mathlib}
+\lean{IsCyclotomicExtension, IsCyclotomicExtension.autEquivPow, IsCyclotomicExtension.Rat.inertiaDeg_eq,
+  IsCyclotomicExtension.Rat.ramificationIdxIn_eq, IsAbelianGalois}
+\leanok
+(Mathlib.)
+\end{definition}
+
+\begin{definition}[The Hilbert class field]
+\label{def:hilbert-class-field}
+\lean{NumberField.hilbertClassField}
+\uses{thm:existence, def:congruence-subgroup}
+\texttt{NumberField.hilbertClassField K : IntermediateField K (SeparableClosure K)} is the abelian
+extension with norm group $C_K^{(1)}$ (modulus $\mathfrak m=1$).
+\end{definition}
+
+\begin{theorem}[Properties of the Hilbert class field]
+\label{thm:hilbert-class-field}
+\lean{NumberField.galHilbertClassFieldEquivClassGroup, NumberField.finrank_hilbertClassField,
+  NumberField.splitsCompletely_hilbertClassField_iff_isPrincipal}
+\uses{def:hilbert-class-field, thm:idele-class-ray-class, def:artin-map-ideals, thm:conductor-ramified}
+$\Gal(H_K/K)\cong\mathrm{Cl}(\OO_K)$, $[H_K:K]=h_K$, and a prime splits completely in $H_K$ iff it is
+principal; $H_K$ is the maximal abelian extension unramified at all places.
+\end{theorem}
+
+\begin{definition}[Constant-field extensions]
+\label{def:ff-constant-extension}
+\lean{FunctionField.constantFieldExtension, FunctionField.isCyclic_constantFieldExtension,
+  FunctionField.isUnramifiedIn_constantFieldExtension, FunctionField.localDegree_constantFieldExtension}
+\uses{def:global-field, def:global-ramification, def:local-extension, thm:local-degree}
+For a global function field $K$ with constant field $\kappa$ of order $q$ and $r\ge1$,
+\texttt{FunctionField.constantFieldExtension K r : IntermediateField K (SeparableClosure K)} is
+$K\F_{q^r}$: cyclic of degree $r$, unramified at every place, with local degree $r/\gcd(r,\deg v)$. (NSW
+VIII~\S1 before (8.1.9): $k(\mu)$, $G(k(\mu)|k)\cong\Zhat$.)
+\end{definition}
+
+\begin{theorem}[The Artin map of a function field and the degree]
+\label{thm:ff-hilbert-class-field}
+\lean{FunctionField.artinMap_degree, FunctionField.galMaximalConstantExtensionEquivZHat}
+\uses{def:ff-constant-extension, thm:artin-map-local, def:idele-norm}
+$\Gal(K\bar\kappa/K)\cong\Zhat$ generated by $\Frob_q$, and the image of $\mathtt{artinMap}\ K(\alpha)$ in it is
+$\Frob_q^{\deg\alpha}$. (NSW (8.1.26).)
+\end{theorem}
+
+% =====================================================================================
+\chapter{Analytic: $L$-series and \v{C}ebotarev}
+\label{chap:analytic}
+
+Sequenced LAST (operator decision); no node of Chapters~8--10 depends on this chapter. NSW 2nd ed.\ has no
+chapter on $L$-series; it states Dirichlet densities and \v{C}ebotarev's theorem in (9.1.2)--(9.1.3) and
+refers to other texts for the proof. The research-level nodes are marked \texttt{\textbackslash notready}.
+$K$ is a number field.
+
+\begin{definition}[Dedekind zeta functions (Mathlib)]
+\label{def:dedekind-zeta}
+\lean{NumberField.dedekindZeta, NumberField.dedekindZeta_residue, NumberField.tendsto_sub_one_mul_dedekindZeta_nhdsGT}
+\leanok
+$\zeta_K$ and the class number formula for its residue at $s=1$. (Mathlib.)
+\end{definition}
+
+\begin{definition}[Dirichlet density (Mathlib)]
+\label{def:dirichlet-density}
+\lean{NumberField.Set.HasDirichletDensity, NumberField.Set.dirichletDensity}
+\leanok
+(Mathlib; NSW (9.1.2).)
+\end{definition}
+
+\begin{definition}[Hecke characters (Mathlib)]
+\label{def:hecke-character}
+\lean{NumberField.HeckeCharacter, NumberField.HeckeCharacter.restrict, NumberField.HeckeCharacter.IsUnramifiedAt,
+  NumberField.HeckeCharacter.LFunction, NumberField.HeckeCharacter.localEulerFactor, LSeries}
+\leanok
+Hecke characters and their formal $L$-functions (definitions only). (Mathlib.)
+\end{definition}
+
+\begin{definition}[Ray class characters and their $L$-series]
+\label{def:ray-class-character}
+\lean{NumberField.RayClassCharacter, NumberField.RayClassCharacter.toHeckeCharacter, NumberField.RayClassCharacter.LSeries}
+\uses{thm:idele-class-ray-class, def:hecke-character}
+Characters $\chi:\mathrm{Cl}_\mathfrak m\to\C^\times$, the corresponding finite-order Hecke characters, and
+$L(s,\chi)=\sum_{\mathfrak a\text{ prime to }\mathfrak m}\chi(\mathfrak a)N\mathfrak a^{-s}$.
+\end{definition}
+
+\begin{theorem}[Convergence and Euler product]
+\label{thm:hecke-l-convergence}
+\lean{NumberField.RayClassCharacter.LSeries_hasSum_of_one_lt_re, NumberField.RayClassCharacter.LSeries_eulerProduct}
+\uses{def:ray-class-character, def:dedekind-zeta}
+$L(s,\chi)$ converges absolutely for $\Re s>1$ and equals $\prod_{\mathfrak p\nmid\mathfrak m}(1-\chi(\mathfrak p)N\mathfrak p^{-s})^{-1}$.
+\end{theorem}
+
+\begin{theorem}[Continuation to $\Re s\ge1$]
+\label{thm:hecke-l-continuation}
+\lean{NumberField.RayClassCharacter.LSeries_differentiableAt_of_ne_one, NumberField.partialZeta_residue}
+\uses{thm:hecke-l-convergence, def:dedekind-zeta}
+\notready
+\textbf{RESEARCH-LEVEL.} For $\chi\ne1$, $L(s,\chi)$ extends holomorphically to a neighbourhood of $\Re
+s\ge1$; partial zeta functions of ray classes have residue $\mathrm{res}_{s=1}\zeta_K/\#\mathrm{Cl}_\mathfrak m$
+(lattice-point counting in ray classes, as for Mathlib's \texttt{dedekindZeta\_residue}).
+\end{theorem}
+
+\begin{theorem}[Factorisation of $\zeta_L$]
+\label{thm:zeta-factorisation}
+\lean{NumberField.dedekindZeta_eq_prod_LSeries}
+\uses{thm:artin-reciprocity-ideals, thm:hecke-l-convergence, def:dedekind-zeta}
+For $L/K$ abelian with $\mathfrak f(L/K)\mid\mathfrak m$: $\zeta_L(s)=\prod_\chi L(s,\chi)$ up to finitely many
+Euler factors, $\chi$ over the characters of $\mathrm{Cl}_\mathfrak m$ trivial on the kernel of
+\texttt{artinMapIdeal}.
+\end{theorem}
+
+\begin{theorem}[Nonvanishing at $s=1$]
+\label{thm:hecke-l-nonvanishing}
+\lean{NumberField.RayClassCharacter.LSeries_one_ne_zero}
+\uses{thm:hecke-l-continuation, thm:zeta-factorisation}
+\notready
+\textbf{RESEARCH-LEVEL.} $L(1,\chi)\ne0$ for $\chi\ne1$ (from the simple pole of $\zeta_L$ and the
+factorisation).
+\end{theorem}
+
+\begin{theorem}[Primes in ray classes]
+\label{thm:density-ray-classes}
+\lean{NumberField.hasDirichletDensity_rayClass}
+\uses{thm:hecke-l-nonvanishing, def:dirichlet-density, def:ray-class-character}
+The primes in a fixed class of $\mathrm{Cl}_\mathfrak m$ have Dirichlet density $1/\#\mathrm{Cl}_\mathfrak m$.
+\end{theorem}
+
+\begin{theorem}[Primes splitting completely]
+\label{thm:density-split-primes}
+\lean{NumberField.hasDirichletDensity_splitsCompletely}
+\uses{thm:density-ray-classes, thm:artin-reciprocity-ideals}
+For $L/K$ finite Galois, the primes of $K$ splitting completely in $L$ have density $1/[L:K]$. (NSW (9.1.2)
+remark: $\delta_\Omega(S)=\delta_k(S\cap cs(\Omega|k))[\Omega:k]$.)
+\end{theorem}
+
+\begin{theorem}[\v{C}ebotarev's density theorem]
+\label{thm:chebotarev}
+\lean{NumberField.hasDirichletDensity_arithFrobAt_mem_conjClass}
+\uses{thm:density-split-primes, thm:density-ray-classes, def:local-ramification, def:dirichlet-density}
+\notready
+\textbf{RESEARCH-LEVEL.} For $L/K$ finite Galois and a conjugacy class $C\subseteq\Gal(L/K)$, the unramified
+primes $\mathfrak p$ with $\Frob_\mathfrak p\in C$ have Dirichlet density $\#C/[L:K]$. (NSW (9.1.3); proof not in
+NSW: Deuring's reduction to the cyclic case and Theorem~\ref{thm:density-ray-classes}.)
+\end{theorem}
+
+\begin{theorem}[Bauer]
+\label{thm:bauer}
+\lean{NumberField.eq_of_splitsCompletely_eq}
+\uses{thm:density-split-primes}
+Galois extensions $L,L'$ of $K$ inside $\Ksep$ with the same set of completely split primes (up to density
+zero) are equal. (NSW XII~\S2 uses it in the proof of (12.2.1).)
+\end{theorem}
+
+\begin{definition}[Dirichlet density for global fields]
+\label{def:global-dirichlet-density}
+\lean{IsGlobalField.FinitePlace.HasDirichletDensity}
+\uses{def:finite-place-intrinsic, thm:global-valuation-subring-dvr}
+\notready
+Optional. $\delta(S)=\lim_{s\to1^+}\sum_{v\in S}q_v^{-s}/\sum_vq_v^{-s}$ for sets of finite places of a
+global field. (NSW (9.1.2).)
+\end{definition}
+
+\begin{theorem}[\v{C}ebotarev for function fields]
+\label{thm:ff-chebotarev}
+\lean{FunctionField.hasDirichletDensity_frobenius_mem_conjClass}
+\uses{def:global-dirichlet-density, thm:frobenius-compare}
+\notready
+\textbf{Optional, RESEARCH-LEVEL.} The function-field analogue of Theorem~\ref{thm:chebotarev}. (NSW (9.1.3)
+covers function fields, referring to another text for the proof; not in scope of the deliverables.)
+\end{theorem}
