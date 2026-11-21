@@ -106,7 +106,7 @@ theorem apply_div_self_eq_of_pow_eq {α β : L} (hα : α ≠ 0) (h : β ^ n = �
 /-- The **Kummer character** value: for `αⁿ = a ∈ Kˣ` and `σ ∈ Gal(L/K)`, the `n`-th root of
 unity `σ(α)/α`, as an element of `μ_n(K)` (the `n`-th roots of unity of `L` are those of `K`). -/
 -- blueprint: def:kummer-pairing
-noncomputable def kummerRootOfUnity (σ : Gal(L/K)) {α : L} {a : Kˣ}
+def kummerRootOfUnity (σ : Gal(L/K)) {α : L} {a : Kˣ}
     (hα : α ^ n = algebraMap K L (a : K)) : rootsOfUnity n K :=
   (rootsOfUnityEquivOfPrimitiveRoots (algebraMap K L).injective
       (Finset.nonempty_def.2 ⟨_, (mem_primitiveRoots (NeZero.pos n)).2
