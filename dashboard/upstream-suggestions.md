@@ -32,6 +32,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group`, `thm:ray-class-group-finite` | proposed |
 | S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed |
+| S15 | Homology preserves exact limits (dual of `HomologyFunctorAccessible`) + closure of `preservesLimitsOfShape K` under limits | `Algebra/Homology/…`, `Abelian/GrothendieckCategory/HomologyFunctorAccessible`, `ObjectProperty/FunctorCategory/PreservesLimits` | the staged file `CFT/Algebra/Homology/HomologyFunctorLimits.lean` of `upstream/cft/0001-tate-cohomology-pi` (input of `thm:tate-cohomology-pi`) | proposed (staged in the CFT_clean proposal; PR to be opened from CFT_clean) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -204,4 +205,37 @@ pinned Mathlib `6c9a0a07`.
   (grep `ringOfIntegersAtInfinity`, `inftyValuation` in `FunctionField.lean`: none).
 - **Retires here.** `def:ff-infinite-places`, `thm:ff-places-partition`.
 - **Status.** proposed
+
+### S15 — homology preserves exact limits; functors preserving limits are closed under limits
+*(added 2026-11-21 at the review of `gcft-173-tate-cohomology-pi-upstream`; the Lean lives in the CFT_clean proposal
+`upstream/cft/0001-tate-cohomology-pi/series.patch`, file `CFT/Algebra/Homology/HomologyFunctorLimits.lean`, whose
+header names these targets and says "delete this file when the bump containing the PR lands". Recorded here so the
+Mathlib ask is not lost between the two repositories; the M-entry proper belongs in CFT_clean's `TechDebt.md` Part IV
+once the proposal merges there.)*
+- **Target.** `Mathlib/CategoryTheory/ObjectProperty/FunctorCategory/PreservesLimits.lean` (the closure instance, next to
+  its dual in `…/ExactColimits.lean`: `preservesColimitsOfShape K` closed under colimits) and the dual half of
+  `Mathlib/CategoryTheory/Abelian/GrothendieckCategory/HomologyFunctorAccessible.lean` (whose first section proves the
+  colimit statements for `cyclesFunctor`/`opcyclesFunctor`/`homologyFunctor` under `HasExactColimitsOfShape J C`) — or a
+  new `Mathlib/Algebra/Homology/ShortComplex/PreservesLimits.lean` if the maintainers prefer homology files.
+- **Statement.** (verbatim from the staged file)
+  ```lean
+  instance ObjectProperty.isClosedUnderLimitsOfShape_preservesLimitsOfShape [HasLimitsOfShape K' C] :
+      IsClosedUnderLimitsOfShape (preservesLimitsOfShape K : ObjectProperty (J ⥤ C)) K'
+  -- [Abelian C] [HasLimitsOfShape J C] [HasExactLimitsOfShape J C]
+  instance ShortComplex.preservesLimitsOfShape_opcyclesFunctor : PreservesLimitsOfShape J (opcyclesFunctor C)
+  instance ShortComplex.preservesLimitsOfShape_homologyFunctor : PreservesLimitsOfShape J (homologyFunctor C)
+  instance HomologicalComplex.preservesLimitsOfShape_homologyFunctor (i : ι) :
+      PreservesLimitsOfShape J (homologyFunctor C c i)
+  ```
+  (the `cyclesFunctor` case is also true and should be added for symmetry: it is a kernel, hence closed under all
+  limits, like `homologyFunctor`).
+- **Not already in Mathlib.** At `6c9a0a07`: `grep -rn "PreservesLimitsOfShape.*homologyFunctor\|HasExactLimitsOfShape"
+  Mathlib/Algebra/Homology/ Mathlib/CategoryTheory/Abelian/GrothendieckCategory/` → nothing; the only
+  `IsClosedUnderLimitsOfShape` instance in `ObjectProperty/FunctorCategory/` is for `preservesColimitsOfShape K'`
+  (`ExactColimits.lean:44`); `AB4Star (ModuleCat R)` (`Algebra/Category/ModuleCat/AB.lean:37`) exists and is the consumer's
+  input. Proof: line-by-line dual of the Mathlib originals (verified by the reviewer against the two Mathlib files).
+- **Retires here.** Nothing in this repository directly; in CFT_clean the staged file (118 lines) and, through it, the
+  AB4* step of `TateCohomology.tateCohomologyPiIso` — the input of `thm:tate-cohomology-pi`, hence of
+  `thm:s-idele-cohomology` and the whole `Ĥ^q(G, J_L) = ⊕_v Ĥ^q(G_w, L_wˣ)` computation.
+- **Status.** proposed (staged in `upstream/cft/0001-tate-cohomology-pi`; not opened against Mathlib)
 

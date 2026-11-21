@@ -19,15 +19,16 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-21 by the reviewer at the review of `gcft-02-nodetasks` (worker commit `555d84a`; task files
-only — 184 node tasks, no Lean/blueprint/dashboard/baseline change). Regenerated at review: `dashboard/SUMMARY.md`
-byte-identical to the committed file after `python3 dashboard/generate.py`; every figure below is unchanged from the
-`gcft-01-scaffold` sync (worker commit `72caa2a`), which was the one permitted RAISE of the frontier (369 anchored
+*Last synced: 2026-11-21 by the reviewer at the review of `gcft-173-tate-cohomology-pi-upstream` (worker commit
+`ae34b62`; the first dependency-change proposal, `upstream/cft/0001-tate-cohomology-pi/`, plus docstring/blueprint-text
+pointers to it — no statement, no proof, no baseline change). Regenerated at review: `dashboard/SUMMARY.md`
+byte-identical to the committed file after `python3 dashboard/generate.py`; every marker figure below is unchanged from
+the `gcft-01-scaffold` sync (worker commit `72caa2a`), which was the one permitted RAISE of the frontier (369 anchored
 sorries in 295 declarations, baseline 0 → 369); strict debt stays 0; the only movement in a marker class remains the 2
 soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable — Mathlib's
-`RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; its retirement is now routed to task `gcft-116`).
-Dependency rows unchanged (pins not moved). See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the
-dependencies' headline figures.*
+`RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; its retirement is routed to task `gcft-116`). The one
+moving figure is the proposals line: 0 → 1 open. Dependency rows unchanged (pins not moved). See the `Dependencies`
+block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -48,11 +49,16 @@ dependencies' headline figures.*
 | `localClassFieldTheory` | `3a963635f` | 0 | 0 | 0 | `.lake/packages/localClassFieldTheory/TechDebt.md`; its `dashboard/SUMMARY.md`: 6 soft `convert` sites in 3 modules — `Foundations.Layers` 1 (`isDiscrete_unitsRep`, annotated removable), `InvariantMap.Order` 4 (`NormalBasisLatticeBound.*`, annotated `removable:false`, cause `idiomatic`), `Unramified.Basic` 1 (`frobenius_restrict`, annotated `removable:false`, cause `idiomatic`); all 6 carry entries in its `annotations.json` |
 | `mathlib` | `6c9a0a07` | — | — | — | (pin only) |
 
-Open dependency-change proposals under `upstream/`: 0. Reserved by the task set (gcft-02; a proposal is the
-deliverable of each of these tasks, none filed yet): `upstream/local-cft/0001-adic-completion-local-field` (gcft-113),
-`0002-kummer-unramified-criterion` (gcft-226), `0003-local-pow-index` (gcft-227), `0004-cyclotomic-local-symbol`
-(gcft-271); `upstream/cft/0001-tate-cohomology-pi` (gcft-173), `0002-tate-cohomology-colimit` (gcft-175),
-`0003-herbrand-coind` (gcft-201), `0004-herbrand-lattice` (gcft-205).
+Open dependency-change proposals under `upstream/`: **1** — `upstream/cft/0001-tate-cohomology-pi/` (gcft-173;
+`TateCohomology.tateCohomologyPiIso`, 2 new CFT_clean files, no existing file touched; re-verified at review:
+`UPSTREAM CHECK cft … PASS`, CFT_clean strict 792 → 792, detector `STATEMENT-HEADERS CHANGED: 14` = 14 `+` headers of
+NEW declarations and 0 `-` lines, i.e. no existing dependency statement changed — but see Part II, **The
+`STATEMENT-HEADERS CHANGED` summary line is wrong by construction**; held for the operator as a human-reviewed PR, not
+the header-free auto-merge path). Reserved by the task set (gcft-02; a proposal is the deliverable of each of these
+tasks, not filed yet): `upstream/local-cft/0001-adic-completion-local-field` (gcft-113), `0002-kummer-unramified-criterion`
+(gcft-226), `0003-local-pow-index` (gcft-227), `0004-cyclotomic-local-symbol` (gcft-271);
+`upstream/cft/0002-tate-cohomology-colimit` (gcft-175), `0003-herbrand-coind` (gcft-201), `0004-herbrand-lattice`
+(gcft-205).
 
 ---
 
@@ -292,6 +298,35 @@ adoption sweep (Part I §3 step 6). This is honest because the inherited sorries
 census is textual) and the blueprint never claims more than the kernel proves; it is *not* a licence to reach
 `sorryAx` through anything else — any other `sorryAx` means a dependency is not done and the task stays open.
 Reviewers of proof tasks should re-run the trace, not read it.
+
+**The `STATEMENT-HEADERS CHANGED` summary line is wrong by construction — read the detector's own output (gcft-173
+review).** `scripts/upstream_gate_lib.sh::ugl_run_gate` calls `headers="$(ugl_statement_headers …)"`: the function sets
+`UGL_HEADERS_CHANGED` inside the command substitution's subshell, so the parent never sees it and the final block
+*always* prints `STATEMENT-HEADERS CHANGED: 0`, whatever the patch does. The true count is the last line of the
+detector's `tee`d output, kept at `<scratch>.logs/statement-headers.txt` (and printed just above the final block). On
+proposal 0001 the detector said **14** (14 `+` lines, 0 `-` lines) while the summary said 0. Until the script is fixed
+(a one-line change: set the variable outside the substitution, or re-read it from the log file — **open process-debt item,
+owner: operator/tooling**, since `upstream_gate_lib.sh` is shared with the host-side `cut-upstream-pr-globalcft.sh`),
+**no reviewer may quote the summary line** — quote the detector line and say how many of its lines are `-` (edited or
+deleted existing headers: the auto-merge blocker) versus `+` of brand-new declarations. The operator's "zero statement
+changes" merge rule needs the `-` count, which the detector prints but does not separate; count it by hand
+(`grep -c '^-' statement-headers.txt`).
+
+**Re-verifying a CFT_clean proposal: the four checks beyond `upstream_check.sh` that caught nothing on 0001 but take
+ten minutes and would catch the next one (gcft-173 review).** (1) `#print axioms` of *every* new declaration in a
+`lake env lean` scratch inside the kept patched scratch clone (the dependency gate only greps added lines for banned
+tokens). (2) For a sorry-VALUED placeholder replaced upstream by a construction, check by `rfl` that the upstream term is
+the blueprint's construction and not a `Classical.choice` of its own spec: `(tateCohomologyPiIso A n).hom = piComparison
+(tateCohomologyFunctor n) A := rfl` closes. (3) `python3 dashboard/tools/seamcheck.py --repo <scratch> …` on the new
+modules, then on the Mathlib module the proof claims to dualise, as the noise floor: 0001 shows 4 hidden `upstream`-only
+term-level seams (all on plain Mathlib `def`s: `IsLimit.conePointUniqueUpToIso`, `limit.lift`,
+`ObjectProperty.limitsOfShape`, `Cone.forget`; `cochainsFunctor`/`cochainsMap`/`LinearMap.funLeft`/`compLeft`;
+`chainsFunctor`/`Finsupp.mapRange.linearMap`; `Pi.map`/`Finsupp.onFinset`/`Finsupp.mapRange`) and **0 `ours`**, and
+Mathlib's own `ObjectProperty/FunctorCategory/ExactColimits.lean` fails 3 of its 4 instances on the same constants — so
+these are the floor of the Mathlib API, measured and not counted (CFT_clean Part II §20), not debt the patch adds. (4)
+`grep` the pinned CFT_clean for an existing statement of the same fact (`∏ᶜ`, `piComparison`, `PreservesLimitsOfShape
+(Discrete`): a proposal that duplicates a CFT_clean lemma under a new name is a statement-faithfulness failure even when
+every gate is green.
 
 ---
 
@@ -680,6 +715,96 @@ as the single anchored sorry". (b) `gcft-271`'s local statement reaches the gate
 compile the *adoption* locally needs 113/115 merged, the proposal itself does not. (c) When the first proposal lands,
 the operator's bump should come with the adoption task described in Part I §3 step 6 — no task file can be written
 for it in advance.
+
+### 2026-11-21 — task gcft-173-tate-cohomology-pi-upstream (review of `ae34b62`; verdict approve)
+
+**Scope.** The first dependency-change proposal: `upstream/cft/0001-tate-cohomology-pi/{series.patch,README.md}`
+(`git format-patch`, 2 commits on CFT_clean `e73f1a875`, 2 NEW files, no existing CFT_clean file touched, nothing
+imports them — `lakefile.toml` `globs = ["CFT.+"]` builds them): `CFT/Algebra/Homology/HomologyFunctorLimits.lean`
+(118 lines, "staged for Mathlib": the dual of the first section of Mathlib's
+`CategoryTheory/Abelian/GrothendieckCategory/HomologyFunctorAccessible.lean` — `ShortComplex.opcyclesFunctor`,
+`ShortComplex.homologyFunctor`, `HomologicalComplex.homologyFunctor C c i` preserve exact limits — plus the dual closure
+instance `ObjectProperty.isClosedUnderLimitsOfShape_preservesLimitsOfShape`) and
+`CFT/RepresentationTheory/Homological/TateCohomology/Products.lean` (194 lines: cochains/chains commute with products
+degreewise, `tateComplexFunctor`/`tateCohomologyFunctor` preserve `Discrete ι`-limits, `TateCohomology.tateCohomologyPiIso
+:= PreservesProduct.iso (tateCohomologyFunctor n) A` with EXACTLY the global statement, spec lemma
+`tateCohomologyPiIso_hom_comp_π`). Global side: `IdeleCohomology/TateCohomology.lean` docstrings and the blueprint node
+`thm:tate-cohomology-pi` now point at the proposal (statement and `sorry` untouched — rule 8 (d)); `dashboard/SUMMARY.md`
+(proposals 0 → 1); the task file (`complete`, with the tooling-bug report and the adoption dry run in `notes:`). No pin
+file, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `scripts/`, `annotations.json`, baseline or ledger edit
+(checked on `main...HEAD`, 2 commits, 6 files).
+
+**Gate (global).** `bash scripts/global-cft-gate.sh` re-run by me → `GLOBAL-CFT GATE PASS`: build green; census 369 ≤
+baseline 369; dashboard fresh and agreeing; aggregator complete; `AXIOM SWEEP PASS — 1018 project decls scanned, 521 use
+sorryAx`; anchoring OK; naming lint OK; **own-module warnings 0** (295 "declaration uses sorry" notices); 0 strict sites;
+pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`. `python3 scripts/blueprint_dag_check.py` → OK (220
+nodes, depth 41, unchanged). `git status` clean after my regeneration.
+
+**Proposal re-verified by me (Part I §3 step 5 + the four extra checks of Part II, **Re-verifying a CFT_clean
+proposal…**).** `bash scripts/upstream_check.sh cft upstream/cft/0001-tate-cohomology-pi` (fresh scratch
+`upstream-cft-946479-…`, prebuilt build staged, mirror `cft.git`) → **`UPSTREAM CHECK cft …: PASS`**: `git am` clean;
+full patched CFT_clean `lake build` green (10688 jobs; both new modules built with no `⚠`); `warnings (CFT/) 7
+(unexpected 0; documented residuals 7)` = §G43(C)'s list; banned tokens 0; **dashboard strict 792 → 792** (and its
+soft/`erw`/`maxHeartbeats` lines identical: `622 set_options, 170 erw, 1688 change`); detector output
+**`STATEMENT-HEADERS CHANGED: 14`** — all 14 are `+` lines of the new declarations (4 in `HomologyFunctorLimits`, 10 in
+`Products` incl. 4 `private` helpers), **0 `-` lines: no existing CFT_clean statement is edited or deleted**; the final
+block's `STATEMENT-HEADERS CHANGED: 0` is the subshell bug (Part II). Then: `#print axioms` of all 10 new declarations
+(`tateCohomologyPiIso`, its `_hom_comp_π`, the 6 instances, the 2 ShortComplex instances) = `[propext, Classical.choice,
+Quot.sound]`; `(tateCohomologyPiIso A n).hom = piComparison (tateCohomologyFunctor n) A := rfl` (the blueprint's
+construction, pin taxonomy class (iv) → explicit, not a `Classical.choice` of a spec); a copy of the global statement
+elaborates against the upstream term (same binders `{ι : Type u} (A : ι → Rep.{u} k G) (n : ℤ)`, same universe, same
+`[Fintype G]`); `seamcheck.py` on the two modules: 14 checked, 10 OK, 4 hidden `upstream`-only, **0 `ours`**, and the
+same tool on Mathlib's `ObjectProperty/FunctorCategory/ExactColimits.lean` fails 3/4 instances on the same constants
+(noise floor confirmed); no `set_option`/`erw`/`change`/`attribute [local`/`nolint`/`implicit_reducible` on any added
+line; no line over 100 characters; CFT_clean has no prior statement of the fact (`∏ᶜ` appears once, in
+`InflationRestriction.lean`, unrelated; no `piComparison`/`PreservesProduct` site); Mathlib `6c9a0a07` has neither
+"homology preserves exact limits" nor the closure instance (grep over `Algebra/Homology/`,
+`Abelian/GrothendieckCategory/`, `ObjectProperty/FunctorCategory/`), while `AB4Star (ModuleCat R)` exists
+(`ModuleCat/AB.lean:37`) — the proof's one real input. Patch hygiene against CFT_clean's ledger: no marker added, so no
+CFT_clean `annotations.json` entry is owed; the patch does not regenerate CFT_clean's dashboard (its maintenance protocol
+asks for regeneration "after changing the debt itself" — nothing moved; informational in the gate); the staged-for-Mathlib
+file has no CFT_clean Part IV M-entry inside the patch — **ask for the host to add one when the PR opens** (CFT_clean
+maintenance protocol: "a new upstream candidate gets the next free M-number"), cross-referenced from S15 below.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — the global declaration is byte-identical in
+statement to the scaffold's (`tateCohomology (∏ᶜ A) n ≅ ∏ᶜ fun i => tateCohomology (A i) n`, arbitrary `ι : Type u`, so
+the *infinite* product `∏_{v∉S} U_L(v)` of NSW's proof is covered); the node says what NSW (8.1.2)'s proof uses
+(re-read: `Ĥⁱ(G, ∏_{p∈S} I_K(p)) × Ĥⁱ(G, ∏_{p∉S} U_K(p)) = ∏ Ĥⁱ(G, …)`); the upstream declaration has the same
+name, binders and type. 2 right stacks: **PASS** — Mathlib's `tateCohomology` of a finite group at finite layers
+(convention 12) proved inside CFT_clean's `TateCohomology` namespace; no local re-proof, no copy of a dependency
+definition here. 3 reference discipline: **PASS** — NSW (8.1.2) cited in both files and the node; the homological
+algebra is modelled on Mathlib's own file (Mathlib is the library, not another formalisation). 4 genuinely proved:
+**PASS** (upstream) — axiom-clean, canonical construction, no smuggled hypothesis (`[Fintype G]` is what
+`tateCohomology` itself needs; `[Finite G]` only where the chains need it). 5 quality: **PASS** — module docstrings
+complete (`# / Main definitions / Main statements / Implementation notes / References / Tags`), docstrings on every
+declaration incl. the `private` ones, Mathlib naming, `simp` only terminal inside `ext`/`funext` goals, `rw` throughout,
+0 warnings in the new modules under `mathlibStandardSet`. Proposal (a)–(e): all **PASS** (gate PASS; no hidden debt;
+0 `-` headers / 14 `+` headers, meaning-preserving by construction; the global decl an honest anchored `sorry` with a
+`notes:` pointer; README states what / why upstream / which node, with the adoption diff). Debt ledger updated and
+committed: this entry.
+
+**Mirror.** Re-synced from a regeneration at review (byte-identical to the committed `SUMMARY.md`): sorry frontier 369
+(52 files), strict 0, soft 2 (1 file, 1 key); dependency rows unchanged (`cft` 792 strict / 431 respectTransparency;
+`localClassFieldTheory` 0/0/0, 6 soft); **open proposals 0 → 1**. **Debt added:** none in this repo; none in the patch
+(CFT_clean strict 792 → 792 verified on the patched tree). **Debt removed:** none. **Net delta:** strict 0 → 0, soft
+2 → 2, inherited 0 → 0. **Frontier:** 369 → 369 sorries / 295 → 295 declarations (baseline 369) — by design: the
+local `sorry` stays until the bump (the adoption drops it to 368; the worker's dry run against a patched CFT_clean
+checkout reports exactly that, with 0 own-module warnings).
+
+**Inherited.** Nothing leaned on in this repo (no proof here). The proposal's proofs import only Mathlib and the new
+`HomologyFunctorLimits` module — no debt-carrying CFT_clean module (`TateCohomology.Tate`, `Induced`, `Shapiro*` are not
+in its import closure), so the pin bump that adopts it adds no inherited marker; the 4 term-level `upstream` seams are
+the Mathlib API floor, measured, not counted. **Process debt opened (not a marker; owner operator/tooling):**
+`scripts/upstream_gate_lib.sh` prints `STATEMENT-HEADERS CHANGED: 0` unconditionally in the final block (Part II) —
+every proposal's summary is wrong until fixed; reviewers quote the detector line instead.
+
+**For the operator (pin bump / PR).** (i) The patch deliberately adds `Products` to no CFT_clean aggregator, so
+bumping the `cft` pin alone keeps this build green; the adoption (README steps 1–5: import `Products`, delete the local
+declaration, `\leanok` the node, extend `blueprint_dag_check.py`'s import probe, baseline 369 → 368, delete the proposal
+directory) is the bump's adoption task (Part I §3 step 6). If the host prefers the module in the
+`TateCohomology.lean` aggregator, the adoption must land in the *same* bump (same-named declarations clash). (ii) Hold
+for Edison as a human-reviewed PR — it adds 14 declaration headers; it edits none. (iii) Ask the host to add the CFT_clean
+Part IV M-entry for `HomologyFunctorLimits.lean` (target files are named in its header) when opening the PR.
 
 ---
 
