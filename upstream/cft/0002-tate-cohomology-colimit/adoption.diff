@@ -1,0 +1,91 @@
+diff --git a/GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean b/GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean
+index 8c69de1..24ad3a1 100644
+--- a/GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean
++++ b/GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean
+@@ -6,6 +6,7 @@ Authors: Global Class Field Theory contributors
+ module
+ 
+ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations
++public import CFT.RepresentationTheory.Homological.TateCohomology.FilteredColimit
+ 
+ /-!
+ # Tate cohomology of finite groups, products and filtered colimits
+@@ -18,19 +19,21 @@ pieces of homological algebra behind NSW (8.1.2), `Ĥ^q(G, J_L) = ⊕_v Ĥ^q(G_w
+ ## Main definitions
+ 
+ * `TateCohomology.tateCohomologyPiIso`: `Ĥ^q(G, ∏_i A_i) ≅ ∏_i Ĥ^q(G, A_i)`.
+-* `TateCohomology.isColimitTateCohomologyOfIsFiltered`: Tate cohomology preserves filtered
+-  colimits.
+ 
+ ## Main statements
+ 
+-The two definitions above are the statements: an isomorphism and a colimit structure.
++The definition above is the statement: an isomorphism. The filtered-colimit statement
++`TateCohomology.isColimitTateCohomologyOfIsFiltered` (Tate cohomology preserves filtered colimits)
++is CFT_clean's, imported from `CFT.RepresentationTheory.Homological.TateCohomology.FilteredColimit`.
+ 
+ ## Implementation notes
+ 
+-This file formalises the nodes `thm:tate-cohomology-pi` and `thm:tate-cohomology-colimit` of
+-blueprint chapter `chap:idele-cohomology` (hard node 2 (b), (c)). Both are dependency-change
+-candidates for CFT_clean (spec brief §4), built here first. The colimit statement is phrased for an
+-arbitrary filtered diagram of `G`-modules (a directed union of submodules being a special case).
++This file formalises the node `thm:tate-cohomology-pi` of blueprint chapter
++`chap:idele-cohomology` (hard node 2 (b)), a dependency-change candidate for CFT_clean (spec brief
++§4), built here first. The node `thm:tate-cohomology-colimit` (hard node 2 (c)) landed in CFT_clean
++(upstream proposal `upstream/cft/0002-tate-cohomology-colimit`) and is imported; its statement is
++phrased for an arbitrary filtered diagram of `G`-modules (a directed union of submodules being a
++special case).
+ 
+ ## References
+ 
+@@ -59,14 +62,4 @@ def tateCohomologyPiIso {ι : Type u} (A : ι → Rep.{u} k G) (n : ℤ) :
+     tateCohomology (∏ᶜ A) n ≅ ∏ᶜ fun i => tateCohomology (A i) n :=
+   sorry
+ 
+-/-- **Tate cohomology commutes with filtered colimits**: for a finite group `G`, a filtered diagram
+-`F` of `G`-modules (e.g. a directed family of submodules of `A` with union `A`) and a colimit cocone
+-`c`, the image of `c` under `Ĥ^q(G, -)` is a colimit cocone in `ModuleCat`, i.e.
+-`Ĥ^q(G, A) = lim→ Ĥ^q(G, A_i)`. (NSW (8.1.2) proof. Dependency-change candidate for CFT_clean.) -/
+--- blueprint: thm:tate-cohomology-colimit
+-def isColimitTateCohomologyOfIsFiltered {J : Type u} [SmallCategory J] [IsFiltered J]
+-    (F : J ⥤ Rep.{u} k G) (c : Cocone F) (hc : IsColimit c) (n : ℤ) :
+-    IsColimit ((tateCohomologyFunctor n).mapCocone c) :=
+-  sorry
+-
+ end TateCohomology
+diff --git a/blueprint/src/content.tex b/blueprint/src/content.tex
+index 5acdc32..ccfa1db 100644
+--- a/blueprint/src/content.tex
++++ b/blueprint/src/content.tex
+@@ -1305,13 +1305,16 @@ many $v\in S$.
+ \begin{theorem}[Tate cohomology commutes with directed unions]
+ \label{thm:tate-cohomology-colimit}
+ \lean{TateCohomology.isColimitTateCohomologyOfIsFiltered}
++\leanok
+ \uses{def:galois-units-rep}
+ For a finite group $G$, a $G$-module $A$ and a directed family of $G$-submodules $A_i$ with
+ $\bigcup_iA_i=A$, $\Hhat^q(G,A)=\varinjlim_i\Hhat^q(G,A_i)$ (an \texttt{IsColimit} in
+-\texttt{ModuleCat}). (NSW (8.1.2) proof. Dependency-change candidate for CFT\_clean; hard node
+-2 (c).)
++\texttt{ModuleCat}). (NSW (8.1.2) proof. CFT\_clean,
++\texttt{CFT.RepresentationTheory.Homological.TateCohomology.FilteredColimit}, from the upstream
++proposal \texttt{upstream/cft/0002-tate-cohomology-colimit}; hard node 2 (c).)
+ \end{theorem}
+ \begin{proof}
++\leanok
+ Cochains of a finite group with values in a directed union are the directed union of cochains;
+ filtered colimits are exact.
+ \end{proof}
+diff --git a/scripts/blueprint_dag_check.py b/scripts/blueprint_dag_check.py
+index 6d32ca7..4046133 100644
+--- a/scripts/blueprint_dag_check.py
++++ b/scripts/blueprint_dag_check.py
+@@ -154,6 +154,7 @@ def lean_check(names_ok: list[str], names_new: list[str]) -> tuple[list[str], li
+                "CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NakayamaMap",
+                "CFT.RepresentationTheory.Homological.TateCohomology.Shapiro",
+                "CFT.RepresentationTheory.Homological.TateCohomology.Induced",
++               "CFT.RepresentationTheory.Homological.TateCohomology.FilteredColimit",
+                "LocalClassFieldTheory"]
+     allnames = sorted(set(names_ok) | set(names_new))
+     src = "\n".join(f"import {i}" for i in imports) + "\n"

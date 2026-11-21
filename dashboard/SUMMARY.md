@@ -158,6 +158,7 @@ Pinned revisions from `lake-manifest.json` (pins are operator-owned; the gate's 
 | localClassFieldTheory | `3a963635f03a` | 0 | 0 | 0 |
 | mathlib | `6c9a0a07bbbc` | — | — | — |
 
-Open dependency-change proposals: 0
+Open dependency-change proposals: 1
+- `upstream/cft/0002-tate-cohomology-colimit/`
 
 _Scanned 53 module(s)._

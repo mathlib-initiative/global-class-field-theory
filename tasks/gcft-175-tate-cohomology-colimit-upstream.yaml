@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-175-tate-cohomology-colimit-upstream
 title: "Ch2 Idèle cohomology: Dependency change (CFT_clean): Tate cohomology commutes with filtered colimits"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-01-scaffold
@@ -117,3 +117,47 @@ notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Dependency-change task: 1 declaration(s) / 1 sorry kept until the pin bump; proposal
   number reserved: upstream/cft/0002-tate-cohomology-colimit/. No worker session yet.
+
+  ## Session 1 (worker, 2026-11-21) — proposal filed and verified; status complete
+  - Proposal: `upstream/cft/0002-tate-cohomology-colimit/` = `series.patch` (1 commit, `git format-patch`
+    against CFT_clean `e73f1a875`), `README.md` (first line = PR title "feat(TateCohomology): Tate cohomology
+    of a finite group commutes with filtered colimits"; what/why/statements/files/adoption/verification) and
+    `adoption.diff` (the global-repo diff for the pin bump, reproduced inline in the README).
+  - CFT_clean change: NEW module `CFT/RepresentationTheory/Homological/TateCohomology/FilteredColimit.lean`
+    (153 lines, sorry-free, axiom-clean [propext, Classical.choice, Quot.sound], no set_option / erw /
+    marker / warning) + its `new_modules` entry in `tasks/sources/reshaped_modules.json` (CFT_clean
+    PORT_STANDARD rule 5). Declarations: `groupHomology.chainsEvalIsoCochainsEval`,
+    `groupHomology.preservesColimitsOfShape_chainsFunctor`,
+    `TateCohomology.preservesColimitsOfShape_tateComplexFunctor`,
+    `TateCohomology.preservesColimitsOfShape_tateCohomologyFunctor`, and
+    `TateCohomology.isColimitTateCohomologyOfIsFiltered` with EXACTLY this repo's statement (elaborated
+    types compared: identical). Proof = the Tate counterpart of CFT_clean's
+    `ContinuousCohomology.preservesColimitsOfShape_groupCohomologyFunctor`, reusing
+    `preservesColimitsOfShape_cochainsFunctor` (degrees >= 0), chains ≅ cochains for finite G
+    (`Finsupp.linearEquivFunOnFinite`; degrees < 0) and
+    `CofilteredSystem.preservesColimitsOfShape_homologyFunctor` (AB5) — no re-derivation.
+  - Verification: `bash scripts/upstream_check.sh cft upstream/cft/0002-tate-cohomology-colimit` →
+    `UPSTREAM CHECK cft upstream/cft/0002-tate-cohomology-colimit: PASS` (lake build of all of CFT_clean
+    green, 10680 jobs; 7 CFT/ warnings = the 7 documented residuals; 0 banned tokens; dashboard strict
+    792 -> 792); final block pasted in the README. Run twice (pids 803181 and 843608), both PASS.
+  - Adoption dry run (scratch, not committed): global repo main@7ecaccb with `cft` = the patched scratch
+    (manifest + .dependency-pins set to it) and adoption.diff applied: `lake build` green,
+    `#print axioms TateCohomology.isColimitTateCohomologyOfIsFiltered` = [propext, Classical.choice,
+    Quot.sound], `scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS (census 368), and
+    `scripts/blueprint_dag_check.py --lean` OK. The adoption needs `blueprint_dag_check.py`'s import list
+    extended by the new module (in adoption.diff).
+  - Kept (rule 8 (d)): `TateCohomology.isColimitTateCohomologyOfIsFiltered` in
+    `GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean` stays sorry-valued and anchored
+    (`-- blueprint: thm:tate-cohomology-colimit`), census unchanged (369); POINTER: proposal
+    `upstream/cft/0002-tate-cohomology-colimit/` — delete the local decl, mark the node `\leanok` and drop
+    the proposal dir at the pin bump (README "Adoption diff"). Downstream tasks (gcft-176
+    `thm:idele-cohomology` and its users) inherit "pending upstream 0002" until then.
+  - Dashboard: CFT_clean's dashboard is NOT regenerated in the patch on purpose — regenerating rewrites the
+    JSON-payload line of `dashboard/index.html`, which contains the word `sorry`, and the upstream gate's
+    banned-token scan then counts one added `sorry` line (checked: 1 hit, 11.9 MB patch); metrics are
+    unchanged (strict 792), so CFT_clean regenerates at merge. Here `dashboard/SUMMARY.md` regenerated
+    (open proposals 0 -> 1).
+  - For the reviewer: `scripts/upstream_gate_lib.sh` reports `STATEMENT-HEADERS CHANGED: 0` in the summary
+    block although its detector printed 5 (`ugl_statement_headers` runs in a command substitution, so
+    `UGL_HEADERS_CHANGED` never reaches `UGL_SUMMARY`); the 5 are the 5 new declarations (no existing
+    statement changed). Not fixed here (shared gate script, out of this task's scope).
