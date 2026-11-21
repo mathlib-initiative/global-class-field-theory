@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-01-scaffold
 title: "Lay down the blueprint-anchored sorried Lean scaffold for the whole NSW global spine"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-00-blueprint
@@ -55,3 +55,283 @@ notes: |
   Keep node granularity aligned with the blueprint so critical-path depth is measurable once this lands.
   Expect the dependency-change candidates of the brief (§4) to appear as sorried global declarations whose
   honest proof is upstream; leave them sorried and anchored — the proof tasks file the `upstream/` proposals.
+
+  DONE (gcft-01, 2026-11-21). The sorried, blueprint-anchored scaffold of the whole NSW spine builds green with
+  ZERO own-module warnings; GLOBAL-CFT GATE PASS (26 s). Census baseline raised 0 -> 365 (the one permitted
+  raise): 365 textual sorries in 291 sorried declarations, every one anchored by FULL name to a \lean{} node
+  (checked beyond the gate's short-name match). 52 content modules + the root aggregator (which now
+  `public import`s every module; scripts/aggregator_check.py OK) in the 13 directories of the brief:
+  Foundations/ 8, Galois/ 3, IdeleCohomology/ 4, Archimedean/ 2, FirstInequality/ 3, SecondInequality/ 5,
+  Cohomology/ 2, InvariantMap/ 5, FormationModule/ 3, Reciprocity/ 3, IdealTheoretic/ 6, FunctionField/ 3,
+  Analytic/ 5 (RayClassCharacter, Continuation, Nonvanishing, Density, Chebotarev). All 354 NEW \lean{} names
+  exist in the build (1014 project constants); real (sorry-free) definitions where the conventions say thin
+  wrapper (IsGlobalField, FinitePlace/Place, Place.completion, AdeleRing/IdeleGroup/IdeleClassGroup, Place.inv,
+  layerInv, formationModule, isClassFormation, artinMap, ...). Sorry-valued DATA is confined to objects pinned
+  by spec lemmas or unique by type (AdeleRing.galAction <- galAction_apply; absoluteGaloisEmbedding <- _apply;
+  restrictDecompositionGroup / decompositionGroupMulEquivGal <- _apply; IdeleClassGroup.inv /
+  invOfIsCyclic <- inv_eq_invOfIsCyclic, inv_map_ideles, inv_inf, range_inflation_eq_of_isCyclic;
+  normResidueMulEquiv <- normResidueMulEquiv_mk; conductor <- congruenceSubgroup_conductor_le_range_norm;
+  quotientCongruenceSubgroupEquivRayClassGroup <- _uniformizer; kummerPairing <- kummerPairing_spec;
+  archimedean inv / normResidueMulEquiv / brauerAddEquiv between groups of order <= 2). Strict debt: 0 sites.
+
+  CHANGES OUTSIDE THE LEAN TREE (for the reviewer; each forced by the scaffold being the first tree with sorries):
+  (1) scripts/global-cft-gate.sh step (5): Lean's `declaration uses 'sorry'` notice is no longer counted as an
+      own-module LINTER warning (exactly that message, nothing else: every other own-module warning still fails).
+      Without this the gate could never pass with an honest anchored hole, contradicting its own header
+      ("progress is the monotone fall of the sorry frontier, not a hard zero"); the notices stay governed by
+      (2) census, (2b) dashboard, (3) sorryAx whitelist and (4) anchoring, and the gate now prints their count
+      (291 = sorried decls).
+  (2) scripts/axiom_sweep.lean: the old sweep called `Lean.collectAxioms` once per project decl on an
+      environment imported without extension data, re-walking the whole Mathlib/CFT_clean closure each time:
+      733 s for the scaffold (the first gate run timed out at 590 s). It now walks the kernel dependency graph
+      ONCE from all project decls (the exact edges `CollectAxioms.collect` follows) and propagates each axiom
+      back along reversed edges: plain reachability, same answers, ~20 s. Validated: (a) identical full axiom
+      set for all 1014 project decls against per-decl `collectAxioms` (scratch harness, 0 mismatches);
+      (b) a throwaway module with a raw `axiom`, a user of it, a structure default using it, `native_decide`
+      (which in v4.36 produces an auxiliary `..._native.native_decide.ax_1_1` axiom) and a `sorry` gave the
+      SAME 5 violations under the old and the new sweep (module deleted afterwards). No `unsafe`, no extension
+      loading; output format unchanged ("AXIOM SWEEP PASS — 1014 project decls scanned, 517 use sorryAx").
+  (3) blueprint/src/content.tex: 25 helper declarations that carry proof-obligation sorries (subgroup axioms,
+      intertwining, `_apply` pins, instances such as FinitePlace.instFiniteDimensionalCompletion) added to the
+      \lean{} list of the node their `-- blueprint:` comment names (gcft-02 protocol: sorried helpers join their
+      node), plus the two new sorry-free analytic helper defs NumberField.partialZeta and
+      NumberField.splitsCompletelySet; 2 renames to Mathlib data-naming (Complex.tateCohomologyUnitsEvenAddEquiv,
+      TateCohomology.isColimitTateCohomologyOfIsFiltered, both lowerCamelCase as they return data);
+      scripts/blueprint_uses_walk.py statement edges: 20 missing \uses added (mostly def:global-field /
+      def:place / def:adele-map / def:place-inv / thm:finite-place-local-field / thm:nf-adele-ring-equiv),
+      2 INVERTED anchors fixed by moving the carrier (IsGlobalField.IdeleClassGroup.map ->
+      def:adele-map; IsGlobalField.IdeleClassGroup.galoisMap -> def:idele-class-transition, where the Lean
+      comment already put it) -- walk now: 0 real unreachable pairs (4 aux-cache artifacts); its residual
+      FAIL is only the 12 upstream \leanok names whose Mathlib modules the scaffold does not import yet
+      (FunctionField.classNumber, ...instFintypeClassGroup..., IsCyclotomicExtension.autEquivPow,
+      IsCyclotomicExtension.Rat.inertiaDeg_eq/ramificationIdxIn_eq, IsDecompositionField, IsKrasner.krasner,
+      InfinitePlace.IsRamified.finrank_eq_two/IsUnramified.finrank_eq_one, RatFunc.valuation_isEquiv_infty_or_adic,
+      Set.unit, Set.unitEquivUnitsInteger): the proof tasks that use them add the import (no speculative
+      imports here). blueprint_dag_check.py: OK, 220 nodes, 35 \leanok, 184 to-prove, 592 \lean names
+      (354 NEW), critical-path depth 41 (unchanged).
+  (4) STATEMENT CORRECTION (analytic, thm:hecke-l-continuation): the blueprint's residue of a partial zeta
+      function, res zeta_K / #Cl_m, is WRONG for m_f != 1; the scaffold states (and the node now says)
+      res zeta_K * phi(m_f) / (N m_f * #Cl_m) [sum_c zeta(s,c) = zeta_K(s) prod_{p | m_f}(1 - Np^{-s}); for
+      K = Q, m = m*inf the residue is 1/m, not 1/phi(m)]. thm:zeta-factorisation made exact (the Euler factors at
+      primes over m_f written out); L(1, chi) != 0 stated as a nonzero limit as s -> 1+ (the series diverges at
+      s = 1); holomorphy near Re s >= 1 as differentiability on a neighbourhood of each such point.
+  (5) dashboard/upstream-suggestions.md: S9-S14 (non-cyclic Kummer theory, extensions of adic completions,
+      decomposition group = local Galois group, Galois action on adeles/idele classes, ray class groups,
+      function-field places at infinity), each naming its scaffold declaration and re-probed by grep.
+  Module docstrings all carry # Title / Main definitions / Main statements / Implementation notes (with the
+  `chap:` label) / References (NSW) / Tags.
+
+  DEPENDENCY-CHANGE CANDIDATES (sorried here, anchored; the honest proof is an upstream/ proposal, filed by the
+  proof tasks): local-cft -- thm:adic-is-local-field (the gateway instance), thm:isUnramified-compare (local
+  half), thm:local-pow-index, thm:kummer-unramified-criterion, thm:local-symbol-cyclotomic (ramified cyclotomic
+  symbol; hard node 6); CFT_clean -- thm:herbrand-induced, def:lattice-herbrand (hard node 3),
+  thm:tate-cohomology-pi, thm:tate-cohomology-colimit (hard node 2), thm:artin-map-local (rec functoriality,
+  hard node 7).
+
+  PROOF FRONTIER FOR gcft-02. Per chapter (to-prove nodes / sorries): foundations 34/55, galois 13/34,
+  idele-cohomology 20/66, archimedean 8/16, first-inequality 10/22, second-inequality 17/33, h1-h2 5/5,
+  invariant-map 19/32, formation-module 13/30, reciprocity 18/25, ideal-theoretic 16/34, analytic 11/13;
+  total 184 nodes / 365 sorries. 169 nodes carry sorries; 15 to-prove nodes are sorry-free in text (complete
+  definitions or derived results that close, and get \leanok, once their dependencies are axiom-clean -- no
+  proof task needed): def:finite-place-intrinsic, def:place, def:idele-class-group, def:decomposition-group,
+  def:global-ramification, def:place-inv, thm:fixed-field-global, def:layer-inv, def:global-formation-module,
+  thm:is-class-formation, def:artin-map, def:tate-nakayama-global, def:modulus, def:hilbert-class-field,
+  def:global-dirichlet-density. Below, one line per to-prove node: `label (textual sorries) <- statement
+  \uses | proof <- extra proof \uses`, restricted to to-prove (non-\leanok) targets, i.e. exactly the
+  depends_on edges between proof tasks:
+  [chap:foundations]
+  thm:polynomial-finite-quotients (1)
+  thm:function-field-finite-quotients (1) | proof <- thm:polynomial-finite-quotients
+  def:global-field (1)
+  thm:ff-separating-transcendental (1) <- def:global-field
+  thm:finite-ext-global (1) <- def:global-field
+  def:finite-place-intrinsic (0)
+  thm:height-one-to-finite-place (2) <- def:finite-place-intrinsic
+  thm:infinite-place-global (2) <- def:global-field
+  def:ff-infinite-places (2)
+  thm:ff-places-partition (1) <- def:finite-place-intrinsic, def:ff-infinite-places, thm:height-one-to-finite-place
+  thm:nf-places (1) <- def:finite-place-intrinsic, thm:height-one-to-finite-place
+  def:place (0) <- def:finite-place-intrinsic
+  thm:adic-residue-finite (3)
+  thm:adic-locally-compact (2) <- thm:adic-residue-finite
+  thm:adic-is-local-field (1) <- thm:adic-locally-compact
+  thm:global-valuation-subring-dvr (3) <- def:finite-place-intrinsic, def:global-field, thm:nf-places, thm:ff-places-partition, thm:ff-separating-transcendental, def:place
+  thm:finite-place-local-field (1) <- thm:global-valuation-subring-dvr, thm:adic-is-local-field
+  def:idele-class-group (0) <- def:place, def:global-field
+  thm:nf-adele-ring-equiv (3) <- def:idele-class-group, thm:nf-places, def:global-field | proof <- thm:height-one-to-finite-place
+  def:ff-adele-ring (2) <- def:idele-class-group, thm:ff-places-partition, thm:infinite-place-global
+  thm:finite-adele-locally-compact (1) <- def:idele-class-group, thm:adic-locally-compact, thm:finite-place-local-field
+  thm:idele-topology (5) <- def:idele-class-group, thm:finite-adele-locally-compact, thm:adele-discrete-cocompact
+  thm:adele-discrete-cocompact (2) <- def:idele-class-group, thm:finite-adele-locally-compact, thm:nf-adele-ring-equiv, def:ff-adele-ring
+  def:idele-norm (6) <- def:idele-class-group, thm:global-valuation-subring-dvr
+  thm:product-formula (1) <- def:idele-norm | proof <- thm:nf-adele-ring-equiv, thm:ff-places-partition
+  thm:idele-class-one-compact (1) <- def:idele-norm, thm:product-formula | proof <- thm:adele-discrete-cocompact, thm:idele-topology
+  thm:idele-class-one-split (1) <- def:idele-norm, thm:product-formula
+  thm:weak-approximation (1) <- def:place, thm:global-valuation-subring-dvr
+  def:s-ideles (1) <- def:idele-class-group
+  thm:ideles-union-s-ideles (1) <- def:s-ideles
+  def:s-units (1) <- def:s-ideles, def:global-field
+  thm:ff-units (1) <- def:s-units, thm:ff-places-partition, def:global-field
+  thm:s-unit-theorem (2) <- def:s-units, thm:ff-units, thm:nf-places, def:global-field
+  thm:idele-class-finite-index-S (3) <- def:s-ideles, def:s-units, def:global-field | proof <- thm:nf-places, thm:ff-places-partition
+  [chap:galois]
+  def:place-action (6) <- def:place
+  thm:place-action-transitive (3) <- def:place-action
+  def:decomposition-group (0) <- def:place-action
+  def:local-extension (7) <- def:place-action, thm:finite-place-local-field
+  thm:local-degree (2) <- def:local-extension, def:global-ramification
+  thm:decomposition-restrict (2) <- def:local-extension, def:decomposition-group
+  thm:decomposition-card (1) <- def:decomposition-group, thm:local-degree, thm:place-action-transitive
+  thm:decomposition-equiv-local-galois (4) <- thm:decomposition-restrict, thm:decomposition-card
+  def:global-ramification (0) <- def:place-action
+  thm:isUnramified-compare (4) <- def:global-ramification, def:local-extension, thm:nf-places
+  thm:frobenius-compare (2) <- thm:decomposition-equiv-local-galois, thm:isUnramified-compare
+  thm:almost-all-unramified (1) <- def:global-ramification, thm:nf-places, thm:ff-places-partition, def:global-field
+  thm:arch-galois (2) <- def:decomposition-group
+  [chap:idele-cohomology]
+  def:adele-map (2) <- def:idele-class-group, def:local-extension
+  def:idele-galois-action (7) <- def:place-action, def:idele-class-group, def:local-extension
+  thm:idele-galois-action-continuous (2) <- def:idele-galois-action, thm:idele-topology
+  thm:idele-invariants (4) <- def:idele-galois-action, def:adele-map, thm:decomposition-equiv-local-galois, thm:arch-galois
+  def:idele-class-ses (4) <- def:idele-galois-action
+  thm:idele-class-invariants (4) <- thm:idele-invariants, def:idele-class-ses
+  def:local-factor-rep (10) <- def:idele-galois-action, def:place-action
+  thm:local-factor-induced (2) <- def:local-factor-rep, thm:place-action-transitive, thm:decomposition-equiv-local-galois, thm:arch-galois
+  thm:local-factor-shapiro (2) <- thm:local-factor-induced
+  thm:local-units-unramified-trivial (1) <- thm:local-factor-induced, thm:isUnramified-compare
+  def:s-idele-rep (5) <- def:local-factor-rep, def:s-ideles
+  thm:tate-cohomology-pi (1)
+  thm:s-idele-cohomology (1) <- def:s-idele-rep, thm:local-factor-shapiro, thm:local-units-unramified-trivial, thm:almost-all-unramified, thm:tate-cohomology-pi
+  thm:tate-cohomology-colimit (1)
+  thm:idele-cohomology (1) <- thm:s-idele-cohomology, thm:ideles-union-s-ideles, thm:tate-cohomology-colimit
+  thm:idele-h1 (1) <- thm:idele-cohomology
+  thm:idele-h2-local-brauer (3) <- thm:idele-cohomology
+  thm:local-components-inf-res (6) <- thm:idele-h2-local-brauer, def:adele-map, def:place-inv
+  def:idele-norm-map (8) <- def:adele-map, def:local-extension, def:idele-class-group
+  thm:idele-norm-image (1) <- def:idele-norm-map, thm:idele-cohomology
+  [chap:archimedean]
+  def:arch-units-rep (2)
+  thm:arch-tate-cohomology (3) <- def:arch-units-rep
+  def:arch-inv (2) <- thm:arch-tate-cohomology, thm:arch-galois
+  thm:arch-brauer (3) <- def:arch-inv
+  thm:arch-herbrand (2) <- thm:arch-tate-cohomology, def:local-extension
+  thm:arch-norm-index (2) <- thm:arch-tate-cohomology, def:arch-inv
+  def:place-inv (0) <- def:arch-inv, def:local-extension, thm:decomposition-equiv-local-galois
+  thm:place-inv-inf-res (2) <- def:place-inv, thm:arch-brauer
+  [chap:first-inequality]
+  thm:herbrand-induced (1)
+  thm:herbrand-s-ideles (1) <- thm:s-idele-cohomology, thm:arch-herbrand, thm:herbrand-induced
+  def:s-units-rep (5) <- def:s-units, def:idele-galois-action
+  thm:idele-class-S-ses (5) <- def:s-units-rep, def:s-idele-rep, thm:idele-class-finite-index-S, def:idele-class-ses
+  def:lattice-herbrand (1)
+  thm:s-units-log-lattice (4) <- thm:s-unit-theorem, def:s-units-rep, def:idele-norm, thm:product-formula
+  thm:herbrand-s-units (1) <- def:lattice-herbrand, thm:s-units-log-lattice, thm:herbrand-induced
+  thm:herbrand-idele-class (1) <- thm:herbrand-s-ideles, thm:herbrand-s-units, thm:idele-class-S-ses
+  thm:first-inequality (2) <- thm:herbrand-idele-class, def:idele-norm-map, thm:idele-class-invariants
+  thm:first-inequality-corollaries (1) <- thm:first-inequality
+  [chap:second-inequality]
+  def:kummer-pairing (2)
+  thm:kummer-galois-abelian (2) <- def:kummer-pairing
+  thm:kummer-correspondence (7) <- thm:kummer-galois-abelian, def:kummer-pairing
+  thm:kummer-unramified-criterion (2) <- def:kummer-pairing
+  thm:local-pow-index (2) <- def:place, def:global-field
+  thm:frobenius-generate (1) <- thm:first-inequality-corollaries, thm:weak-approximation, thm:frobenius-compare, thm:idele-norm-image, thm:almost-all-unramified
+  def:second-inequality-setup (1) <- thm:kummer-correspondence, thm:s-unit-theorem, thm:idele-class-finite-index-S, def:global-field
+  thm:chevalley-places (1) <- def:second-inequality-setup, thm:frobenius-generate, thm:frobenius-compare
+  thm:s-ideles-pow-index (1) <- def:second-inequality-setup, thm:local-pow-index, thm:product-formula
+  thm:chevalley-units-intersection (1) <- thm:s-ideles-pow-index, thm:kummer-unramified-criterion, thm:kummer-correspondence, thm:first-inequality-corollaries, thm:idele-norm-image
+  thm:kummer-norm-group (1) <- thm:chevalley-units-intersection, thm:s-ideles-pow-index, thm:idele-norm-image, thm:kummer-unramified-criterion, def:idele-norm-map
+  thm:chevalley-intersection (3) <- def:second-inequality-setup, thm:chevalley-places, def:s-ideles, def:s-units, def:idele-norm-map | proof <- thm:kummer-correspondence, thm:kummer-unramified-criterion, thm:frobenius-compare, thm:isUnramified-compare, thm:first-inequality-corollaries, thm:idele-norm-image, thm:idele-class-finite-index-S, thm:s-unit-theorem
+  thm:second-inequality-kummer (1) <- def:idele-norm-map | proof <- def:second-inequality-setup, thm:idele-class-finite-index-S, thm:chevalley-places, thm:chevalley-intersection, thm:s-ideles-pow-index, thm:s-unit-theorem
+  thm:second-inequality-artin-schreier (1) <- thm:first-inequality, thm:idele-norm-image, thm:ff-units, thm:idele-class-finite-index-S
+  thm:idele-class-base-change (2) <- def:idele-galois-action, def:idele-norm-map, thm:idele-class-invariants
+  thm:second-inequality-reduction (2) <- thm:second-inequality-kummer, thm:second-inequality-artin-schreier, thm:idele-class-base-change, thm:finite-ext-global
+  thm:second-inequality (3) <- thm:second-inequality-reduction, thm:herbrand-idele-class
+  [chap:h1-h2]
+  thm:idele-class-quotient-invariants (1) <- thm:idele-class-invariants, thm:idele-class-base-change
+  thm:h1-idele-class-trivial (1) <- thm:second-inequality, thm:idele-class-quotient-invariants, thm:idele-class-base-change
+  thm:h2-idele-class-dvd (1) <- thm:second-inequality, thm:h1-idele-class-trivial, thm:idele-class-quotient-invariants
+  def:brauer-ses (1) <- def:idele-class-ses, thm:h1-idele-class-trivial
+  thm:global-brauer-injects-local (1) <- def:brauer-ses, thm:idele-h2-local-brauer
+  [chap:invariant-map]
+  def:sum-local-inv (3) <- thm:idele-h2-local-brauer, def:place-inv
+  thm:sum-local-inv-inf-res (3) <- def:sum-local-inv, thm:local-components-inf-res, thm:place-inv-inf-res, thm:local-degree
+  thm:exists-cyclic-of-degree (1) <- def:global-field | proof <- def:ff-constant-extension
+  thm:cyclotomic-local-degrees (1) <- def:local-extension, thm:exists-cyclic-of-degree, def:global-ramification
+  thm:brauer-split-cyclic (1) <- thm:cyclotomic-local-degrees, thm:global-brauer-injects-local, thm:sum-local-inv-inf-res
+  thm:sum-local-inv-surjective (1) <- def:sum-local-inv, thm:first-inequality-corollaries, thm:idele-norm-image, thm:sum-local-inv-inf-res
+  def:idele-norm-residue (2) <- thm:arch-norm-index, thm:decomposition-equiv-local-galois, thm:arch-galois, def:idele-galois-action
+  thm:idele-norm-residue-cup (1) <- def:idele-norm-residue, def:sum-local-inv, thm:idele-h2-local-brauer, def:adele-map
+  thm:reciprocity-constant-field (1) <- def:idele-norm-residue, def:ff-constant-extension, thm:product-formula
+  thm:local-symbol-cyclotomic (1) <- def:finite-place-intrinsic, thm:finite-place-local-field
+  thm:reciprocity-cyclotomic-rat (1) <- def:idele-norm-residue, thm:local-symbol-cyclotomic, thm:frobenius-compare
+  thm:sum-inv-zero-cyclic (1) <- def:sum-local-inv, def:brauer-ses, thm:second-inequality | proof <- thm:brauer-split-cyclic, thm:sum-local-inv-inf-res, thm:idele-norm-residue-cup, thm:reciprocity-constant-field, thm:reciprocity-cyclotomic-rat, thm:cyclotomic-local-degrees
+  thm:sum-inv-zero (1) <- thm:sum-inv-zero-cyclic, thm:brauer-split-cyclic, thm:sum-local-inv-inf-res
+  def:global-inv-cyclic (2) <- thm:sum-inv-zero-cyclic, thm:sum-local-inv-surjective, thm:second-inequality, def:brauer-ses
+  thm:h2-cyclic-comparison (1) <- def:global-inv-cyclic, thm:h2-idele-class-dvd, thm:sum-local-inv-inf-res, thm:idele-class-quotient-invariants, thm:exists-cyclic-of-degree, def:idele-class-transition
+  def:global-inv (1) <- def:global-inv-cyclic, thm:h2-cyclic-comparison, thm:exists-cyclic-of-degree, thm:sum-inv-zero
+  thm:global-inv-iso (3) <- def:global-inv
+  thm:abhn (6) <- thm:global-brauer-injects-local, thm:sum-inv-zero, thm:sum-local-inv-surjective, thm:brauer-split-cyclic, thm:arch-brauer, def:place-inv
+  thm:hasse-norm (1) <- thm:second-inequality, thm:idele-norm-image, def:idele-class-ses
+  [chap:formation-module]
+  thm:fixed-field-global (0) <- thm:finite-ext-global
+  def:idele-class-transition (4) <- def:adele-map, thm:idele-class-invariants, def:idele-galois-action | proof <- thm:idele-class-base-change
+  def:idele-class-rep (3) <- def:idele-class-transition, thm:fixed-field-global, def:idele-galois-action
+  thm:idele-class-rep-discrete (1) <- def:idele-class-rep
+  thm:idele-class-rep-invariants (8) <- def:idele-class-rep, thm:idele-class-invariants, thm:idele-class-quotient-invariants
+  thm:layer-coeff-iso (7) <- thm:idele-class-rep-invariants
+  thm:layer-coeff-iso-inf-res (2) <- thm:layer-coeff-iso, def:idele-class-transition
+  thm:h1-layer-trivial (1) <- thm:h1-idele-class-trivial, thm:layer-coeff-iso, thm:fixed-field-global
+  thm:global-inv-inf-res (2) <- def:global-inv, thm:global-inv-iso, thm:sum-local-inv-inf-res, thm:layer-coeff-iso-inf-res
+  def:layer-inv (0) <- def:global-inv, thm:layer-coeff-iso, thm:fixed-field-global
+  thm:layer-inv-inf-res (2) <- def:layer-inv, thm:global-inv-inf-res, thm:layer-coeff-iso-inf-res
+  def:global-formation-module (0) <- def:layer-inv, thm:h1-layer-trivial, thm:layer-inv-inf-res, thm:idele-class-rep-discrete
+  thm:is-class-formation (0) <- def:global-formation-module
+  [chap:reciprocity]
+  def:artin-map (0) <- thm:is-class-formation, thm:idele-class-rep-invariants, def:global-formation-module
+  thm:artin-map-dense (1) <- def:artin-map
+  thm:artin-map-ker (1) <- def:artin-map, def:idele-norm-map | proof <- thm:idele-class-base-change, thm:layer-coeff-iso
+  thm:finite-artin (1) <- thm:global-inv-iso, thm:h1-idele-class-trivial, thm:idele-class-invariants, def:idele-norm-map
+  thm:finite-artin-local (1) <- thm:finite-artin, def:idele-norm-residue, thm:idele-norm-residue-cup, thm:global-inv-iso
+  thm:finite-artin-frobenius (1) <- thm:finite-artin-local, thm:frobenius-compare
+  def:decomposition-embedding (3) <- def:local-extension, thm:decomposition-equiv-local-galois
+  thm:artin-map-local (2) <- def:artin-map, def:decomposition-embedding, thm:arch-norm-index | proof <- thm:finite-artin-local, thm:layer-coeff-iso
+  thm:norm-group-open (2) <- thm:finite-artin, def:idele-norm-map, thm:local-units-unramified-trivial, thm:idele-topology
+  def:contains-norm-subgroup (1) <- def:idele-norm-map, thm:finite-ext-global
+  thm:existence-reduction-prime (1) <- def:contains-norm-subgroup, thm:idele-class-base-change, thm:finite-ext-global, thm:norm-group-open
+  thm:existence-kummer (1) <- thm:kummer-norm-group, thm:kummer-correspondence, thm:norm-group-open, def:contains-norm-subgroup, thm:finite-artin
+  thm:existence-artin-schreier (1) <- thm:second-inequality-artin-schreier, def:contains-norm-subgroup, thm:finite-artin
+  thm:existence (4) <- thm:existence-reduction-prime, thm:existence-kummer, thm:existence-artin-schreier, thm:finite-artin, thm:norm-group-open
+  thm:existence-compact (2) <- thm:idele-class-one-compact, thm:idele-class-one-split
+  thm:norm-group-connected-component (1) <- thm:artin-map-ker, thm:existence, thm:existence-compact
+  thm:artin-map-injective-mod-D (2) <- thm:norm-group-connected-component, thm:artin-map-dense, thm:idele-class-one-split | proof <- thm:artin-map-ker, thm:idele-class-one-compact
+  def:tate-nakayama-global (0) <- def:global-formation-module, thm:idele-class-rep-discrete
+  [chap:ideal-theoretic]
+  def:modulus (0)
+  def:ray-class-group (6) <- def:modulus
+  thm:ray-class-group-finite (3) <- def:ray-class-group
+  def:congruence-subgroup (4) <- def:modulus, def:s-ideles, def:idele-class-group, thm:nf-places, def:global-field
+  thm:congruence-subgroups-basis (1) <- def:congruence-subgroup, thm:existence-compact
+  thm:idele-class-ray-class (2) <- def:congruence-subgroup, def:ray-class-group, thm:weak-approximation, thm:nf-places, thm:finite-place-local-field
+  def:conductor (2) <- thm:congruence-subgroups-basis, thm:norm-group-open, def:idele-norm-map
+  thm:conductor-ramified (1) <- def:conductor, thm:artin-map-local, thm:isUnramified-compare
+  def:artin-map-ideals (2) <- thm:idele-class-ray-class, thm:finite-artin-frobenius, def:conductor
+  thm:artin-reciprocity-ideals (2) <- def:artin-map-ideals, thm:finite-artin
+  thm:kronecker-weber (2) <- thm:existence, thm:congruence-subgroups-basis, thm:idele-class-ray-class, thm:artin-reciprocity-ideals
+  def:hilbert-class-field (0) <- thm:existence, def:congruence-subgroup
+  thm:hilbert-class-field (3) <- def:hilbert-class-field, thm:idele-class-ray-class, def:artin-map-ideals, thm:conductor-ramified
+  def:ff-constant-extension (3) <- def:global-field, def:global-ramification, def:local-extension, thm:local-degree
+  thm:ff-degree-surjective (1) <- def:idele-norm, thm:product-formula | proof <- def:ff-constant-extension, thm:first-inequality-corollaries, thm:idele-norm-image
+  thm:ff-hilbert-class-field (2) <- def:ff-constant-extension, thm:artin-map-local, def:idele-norm
+  [chap:analytic]
+  def:ray-class-character (2) <- thm:idele-class-ray-class, thm:nf-adele-ring-equiv
+  thm:hecke-l-convergence (2) <- def:ray-class-character
+  thm:hecke-l-continuation (2) <- thm:hecke-l-convergence
+  thm:zeta-factorisation (1) <- thm:artin-reciprocity-ideals, thm:hecke-l-convergence
+  thm:hecke-l-nonvanishing (1) <- thm:hecke-l-continuation, thm:zeta-factorisation
+  thm:density-ray-classes (1) <- thm:hecke-l-nonvanishing, def:ray-class-character
+  thm:density-split-primes (1) <- thm:density-ray-classes, thm:artin-reciprocity-ideals
+  thm:chebotarev (1) <- thm:density-split-primes, thm:density-ray-classes
+  thm:bauer (1) <- thm:density-split-primes
+  def:global-dirichlet-density (0) <- def:finite-place-intrinsic, thm:global-valuation-subring-dvr
+  thm:ff-chebotarev (1) <- def:global-dirichlet-density, thm:frobenius-compare

@@ -59,6 +59,7 @@ The pins are mirrored in `scripts/.dependency-pins`; the gate refuses a tree who
 
 ## Status
 
-Bootstrap: the Lake shell builds against both dependencies, the gate passes on the empty tree, and the three
-bootstrap tasks (`tasks/gcft-00-blueprint`, `gcft-01-scaffold`, `gcft-02-nodetasks`) are filed. The sorry
-census, strict debt and the dependency pins are in `dashboard/SUMMARY.md`.
+Scaffold: the blueprint (`gcft-00-blueprint`) is realised as a sorried Lean scaffold (`gcft-01-scaffold`) —
+52 modules under `GlobalClassFieldTheory/`, every declaration NSW-faithful and anchored to its `\lean{}` node,
+the census baseline set to the scaffold total — and the gate passes; `gcft-02-nodetasks` turns the DAG into proof
+tasks. The sorry census, strict debt and the dependency pins are in `dashboard/SUMMARY.md`.
