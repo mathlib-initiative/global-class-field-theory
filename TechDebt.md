@@ -19,15 +19,16 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-21 by the reviewer at the review of `gcft-02-nodetasks` (worker commit `555d84a`; task files
-only — 184 node tasks, no Lean/blueprint/dashboard/baseline change). Regenerated at review: `dashboard/SUMMARY.md`
-byte-identical to the committed file after `python3 dashboard/generate.py`; every figure below is unchanged from the
-`gcft-01-scaffold` sync (worker commit `72caa2a`), which was the one permitted RAISE of the frontier (369 anchored
-sorries in 295 declarations, baseline 0 → 369); strict debt stays 0; the only movement in a marker class remains the 2
-soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable — Mathlib's
-`RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; its retirement is now routed to task `gcft-116`).
-Dependency rows unchanged (pins not moved). See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the
-dependencies' headline figures.*
+*Last synced: 2026-11-21 by the reviewer at the review of `gcft-103-global-field` (worker commit `71d2851`; the FIRST
+proof task to land: `IsGlobalField.of_functionField` proved, axiom-clean). Regenerated at review: `dashboard/SUMMARY.md`
+byte-identical to the committed file after `python3 dashboard/generate.py`. The sorry frontier moved for the first time
+since the scaffold: 369 → 368 sorries (295 → 294 sorried declarations; `Foundations.GlobalField` 5 → 4; baseline
+`scripts/.sorry-baseline` 369 → 368, ratcheted DOWN by the worker). Strict debt stays 0 (the proof binds Mathlib's
+non-global instances `Polynomial.algebra`/`RatFunc.liftAlgebra` inside the proof, so no `attribute [local instance]`
+seam was added — see Part II); the only marker-class figure remains the 2 soft `change` sites under one key
+(`Foundations.AdeleRing::change::mulSingle`, annotated removable — Mathlib's `RestrictedProduct.mulSingle_one`/
+`mulSingle_mul` retire them; routed to task `gcft-116`). Dependency rows unchanged (pins not moved). See the
+`Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -40,7 +41,7 @@ dependencies' headline figures.*
 | seam | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | | |
 | change / convert *(soft)* | 2 | 1 | `Foundations.AdeleRing` 2 (both in `AdeleRing.mulSingle`, one key, annotated removable) | 0 |
-| **sorry frontier** | **369** | **52** | baseline 369 (`scripts/.sorry-baseline`); densest: `IdeleCohomology.GaloisAction` 35 · `Galois.PlacesOver` 18 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `IdeleCohomology.LocalFactors` 15 · `Foundations.AdeleRing` 13 · `FormationModule.IdeleClassRep` 12; per directory (summed from the dashboard's per-module table): `Foundations` 56 (8 modules) · `Galois` 37 (3) · `IdeleCohomology` 70 (4) · `Archimedean` 16 (2) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 32 (5) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 30 (6) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
+| **sorry frontier** | **368** | **52** | baseline 368 (`scripts/.sorry-baseline`); densest: `IdeleCohomology.GaloisAction` 35 · `Galois.PlacesOver` 18 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `IdeleCohomology.LocalFactors` 15 · `Foundations.AdeleRing` 13 · `FormationModule.IdeleClassRep` 12; per directory (summed from the dashboard's per-module table): `Foundations` 55 (8 modules; `GlobalField` 5 → 4) · `Galois` 37 (3) · `IdeleCohomology` 70 (4) · `Archimedean` 16 (2) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 32 (5) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 30 (6) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
 
 | dependency | pinned rev | strict | respectTransparency | sorries | ledger |
 |---|---|---:|---:|---:|---|
@@ -292,6 +293,33 @@ adoption sweep (Part I §3 step 6). This is honest because the inherited sorries
 census is textual) and the blueprint never claims more than the kernel proves; it is *not* a licence to reach
 `sorryAx` through anything else — any other `sorryAx` means a dependency is not done and the task stays open.
 Reviewers of proof tasks should re-run the trace, not read it.
+
+**Mathlib's deliberately non-global instances go in an in-proof `let`, never a module-level `attribute [local instance]`
+(gcft-103 review).** `Polynomial.algebra : Algebra R[X] A[X]` (a `@[reducible] def`, diamond for `R[X][X]`),
+`RatFunc.liftAlgebra` (a *scoped* instance, diamond for `L = R⟮X⟯`) and `ZMod.algebra` are not global instances in
+Mathlib; Mathlib itself activates them with `attribute [local instance]`, which this repo's scanner counts as a `seam`
+(strict, LOW; gate check 6 then demands an `annotations.json` entry). When ONE declaration needs them, bind them inside
+the proof — tactic-mode `let : Algebra … := Polynomial.algebra _ _` suffices (local instances are recomputed on every
+new goal, so `letI` is not required) — and the Mathlib lemmas stated under those local instances (`rank_ratFunc_ratFunc`,
+`finrank_ratFunc_ratFunc`, `RatFunc.faithfulSMul`) apply by unification because the instance terms are literally
+Mathlib's. `IsGlobalField.of_functionField` did exactly this (`𝔽_p(t) → 𝔽_q(t) → K` as an explicit `RingHom.comp`
+`.toAlgebra`, `IsScalarTower` by `rfl`, `Module.Finite.trans`): 0 markers, 0 new imports, ~2 s elaboration. Reserve
+module-level activation for a whole section of declarations, and annotate it the moment it lands. Smaller cousin:
+`ZMod.castHom dvd_rfl Fq` gives `Algebra (ZMod (ringChar Fq)) Fq` from the imports a module already has, where
+`ZMod.algebra` would have pulled `Mathlib.Algebra.Algebra.ZMod` into a shared file.
+
+**`\leanok` has two meanings from the first proof task on; the review tool only knows the first (gcft-103 review).**
+Scaffold-time (header of `content.tex`, `blueprint_dag_check.py --lean` check 6): a `\leanok` name exists UPSTREAM.
+Proof-phase (every node task's Protocol block, `blueprint/README.md`, local-cft's blueprint): a NEW node whose
+declarations are ALL sorry-free and axiom-clean gets `\leanok` on its statement and `proof`. The second is binding and the
+worker was right to follow it; the consequence is that `python3 scripts/blueprint_dag_check.py --lean` now ends
+`FAILED` with `\leanok NAME DOES NOT RESOLVE: IsGlobalField …` (3 names) although nothing is wrong, and every further
+completed node lengthens that list. Until task `gcft-03-dagcheck-proved-leanok` (filed by the worker; two-tier check 6:
+upstream OR in-repo + kernel `sorryAx`-free, one reachability pass) lands, reviewers must treat check 6's in-repo
+`DOES NOT RESOLVE` lines as *claims to verify*, not failures: `#print axioms` each listed name (all three of
+`def:global-field` are `[propext, Classical.choice, Quot.sound]`) and confirm the node's `\lean{}` list is homogeneous
+(all upstream or all NEW). The gate is unaffected (it never runs this tool); the PDF still builds (43 pages, 0 undefined
+references, a `proof` environment after a `definition` is fine for amsthm and plasTeX).
 
 ---
 
@@ -680,6 +708,76 @@ as the single anchored sorry". (b) `gcft-271`'s local statement reaches the gate
 compile the *adoption* locally needs 113/115 merged, the proposal itself does not. (c) When the first proposal lands,
 the operator's bump should come with the adoption task described in Part I §3 step 6 — no task file can be written
 for it in advance.
+
+### 2026-11-21 — task gcft-103-global-field (review of `71d2851`; verdict approve)
+
+**Scope.** The first proof task of the spine: the single sorry of `def:global-field`, `IsGlobalField.of_functionField`
+(`GlobalClassFieldTheory/Foundations/GlobalField.lean`, +23/−4 lines: a 15-line tactic proof and an extended docstring;
+the SIGNATURE is byte-identical to the scaffold's); `blueprint/src/content.tex` (+9: `\leanok` on the node and a new
+`proof` environment, also `\leanok`, with the route); `dashboard/SUMMARY.md` regenerated; `scripts/.sorry-baseline`
+369 → 368; the task file (`status: complete`, route + validation in `notes:`); and one new task file
+`tasks/gcft-03-dagcheck-proved-leanok.yaml` (tooling, see Part II). Two commits, both the worker's; no `upstream/`
+proposal; no edit to any pin file, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `annotations.json`,
+`upstream-suggestions.md` or this ledger (checked on `main...HEAD`).
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by me on the committed tree (21 s, cached build; lake *replayed*
+`Foundations.GlobalField` from the current source hash) → `GLOBAL-CFT GATE PASS`: build green, 0 `error:`; census 368 ≤
+baseline 368; dashboard fresh and agreeing (368); aggregator complete; `AXIOM SWEEP PASS — 1018 project decls scanned,
+520 use sorryAx` (521 before: exactly the one proved declaration left the set); anchoring OK; naming lint OK;
+**own-module warnings 0**, 294 "declaration uses sorry" notices (295 before; `GlobalField.lean` now notices lines 103,
+113, 124, 136 — the four declarations owned by tasks 104/105/101/102 — and nothing at `of_functionField`); 0 strict
+sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`. The build log replays the same CFT_clean
+residuals as before (§G43(C) there), none ours. `uv run tend-task verify tasks` → "task set is valid" (188 YAMLs).
+PDF rebuilt from a `/tmp` copy with `latexmk -pdf -halt-on-error`: exit 0, 43 pages, 0 `!` errors, 0 undefined references.
+
+**Reviewer's own checks (beyond the gate).** (a) `#print axioms IsGlobalField.of_functionField` in a `lake env lean`
+scratch → `[propext, Classical.choice, Quot.sound]`; likewise `ofNumberField`; `#print IsGlobalField` shows the class
+unchanged (`NumberField K ∨ ∃ p, ∃ (_ : Fact p.Prime), ∃ (_ : Algebra (RatFunc (ZMod p)) K), FiniteDimensional
+(RatFunc (ZMod p)) K`). (b) NSW text re-read at the opening of VIII §1 (`/tmp/gcft00/nsw.txt` line 18089): "global
+fields, i.e. algebraic number fields and function fields in one variable over a finite field" — the node quotes it
+verbatim and the Lean class is the standard equivalent (finite over `𝔽_p(t)`); `of_functionField` ("any finite `𝔽_q`
+and `FunctionField Fq K`") is the function-field direction the node promises, hypotheses unchanged. (c) The proof is the
+blueprint sketch and the task's Route, construction for construction: `p := ringChar Fq` prime by `CharP.char_is_prime`
+(needs `Finite Fq` — the hypothesis is load-bearing, not decorative); `Algebra (ZMod p) Fq := (ZMod.castHom dvd_rfl
+Fq).toAlgebra`, `Module.Finite` by `.of_finite`; Mathlib's own non-global `Polynomial.algebra` and `RatFunc.liftAlgebra`
+bound by in-proof `let`s (the instance terms are literally those `rank_ratFunc_ratFunc` is stated under, so it applies
+by unification); `FiniteDimensional 𝔽_p(t) 𝔽_q(t)` from `Module.rank_lt_aleph0_iff` both ways; the embedding
+`𝔽_p(t) → K` is the explicit `RingHom.comp` through `𝔽_q(t)` with `IsScalarTower` by `rfl` and `Module.Finite.trans`.
+No `Classical.choice`-valued data (the conclusion is a `Prop`), no helper declarations, no import change, no
+`simp`/`erw`/`set_option`/`change`; whole-file elaboration ≈ 2 s. (d) `blueprint_dag_check.py --lean` re-run: 220 nodes,
+acyclic, depth 41, and the expected `FAILED` from its stale check 6 on exactly the three `def:global-field` names —
+verified as proved, not as failures (Part II, **`\leanok` has two meanings…**). (e) Import closure of the touched module
+is Mathlib-only (`Algebra.Field.ZMod`, `NumberTheory.FunctionField`, `NumberTheory.NumberField.Basic`,
+`RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic`): the proof leans on no CFT_clean or local-cft declaration.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** (signature unchanged; node = NSW VIII §1;
+`\leanok` now honest for all three names of the node). 2 right stacks: **PASS** (Mathlib's `RatFunc`/`Polynomial`/`ZMod`
+API reused as-is; no hand-rolled embedding, no dependency notion touched). 3 reference discipline: **PASS** (NSW VIII §1
+in docstring and node; no other formalisation referenced; the route credits only Mathlib lemmas by name). 4 genuinely
+proved: **PASS** (kernel-clean, explicit construction, hypotheses all used). 5 quality: **PASS** (zero own-module
+warnings; docstring states the construction; module docstring still accurate; Mathlib idiom for the local instances;
+the only stylistic alternative — `letI`/`haveI` — is a matter of taste in tactic mode). Debt ledger updated and committed:
+this entry. No dependency proposal (`STATEMENT-HEADERS CHANGED`: n/a).
+
+**Mirror.** Re-synced from a regeneration at review (byte-identical to the committed `SUMMARY.md`): sorry frontier
+369 → 368 (52 files; `Foundations` 56 → 55), strict 0 → 0, soft 2 → 2 (1 file, 1 key); dependency rows unchanged (`cft`
+792 strict / 431 respectTransparency; `localClassFieldTheory` 0/0/0, 6 soft); 0 open proposals, 8 reserved.
+**Debt added:** none — and one *avoided*: the natural `attribute [local instance] Polynomial.algebra` (a counted
+`seam`) was replaced by in-proof binding (Part II). **Debt removed:** none to remove in the touched declaration (it
+carried no marker). **Net delta:** strict 0 → 0, soft 2 → 2, inherited 0 → 0. **Frontier:** 369 → 368 sorries / 295 → 294
+sorried declarations (baseline 369 → 368) — the first fall; `def:global-field` is the first NEW node to turn `\leanok`.
+
+**Inherited.** Nothing leaned on: the proof's kernel closure is Mathlib-only (check (e)). The dependency ledgers are
+unchanged (pins not moved; CFT_clean's latest entry is still §G43, local-cft's `dashboard/SUMMARY.md` still 6 soft sites).
+The prospective-exposure list of the gcft-01 entry stands.
+
+**Follow-ups (non-blocking).** (i) `gcft-03-dagcheck-proved-leanok` (filed by the worker, `depends_on: gcft-103`,
+priority default) — the review tool's check 6 must learn the proof-phase `\leanok`; until then every reviewer of a
+completing node re-verifies the listed names by `#print axioms` (Part II). (ii) The downstream users of
+`of_functionField` (`thm:finite-ext-global`/`gcft-105`, `thm:ff-separating-transcendental`/`gcft-104`, and every
+`IsGlobalField`-level FF statement) are now unblocked; nothing changes status yet because no proof uses it. (iii) The
+universe-polymorphic `Type*` of `IsGlobalField`/`of_functionField` is the scaffold's accepted generalisation of
+convention 1 (gcft-01 entry), not a drift introduced here.
 
 ---
 
