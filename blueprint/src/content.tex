@@ -1748,7 +1748,9 @@ extension; conversely in an unramified extension $v(\alpha)\in\Z$ forces $n\mid 
 For a nonarchimedean local field $K_v$ and $n$ invertible in $K_v$,
 $[K_v^\times:K_v^{\times n}]=n\cdot\#\mu_n(K_v)/\lvert n\rvert_v$; at an infinite place,
 $[\R^\times:\R^{\times n}]=\gcd(n,2)$ and $[\C^\times:\C^{\times n}]=1$. (Not in NSW; standard.
-Dependency-change candidate for local-cft, which already proves finiteness.)
+Dependency change for local-cft, which already proves finiteness: the nonarchimedean statement is
+proved upstream by the proposal \texttt{upstream/local-cft/0003-local-pow-index}, local-cft node
+\texttt{thm:pow-subgroup-index}.)
 \end{theorem}
 \begin{proof}
 Herbrand-quotient argument for the trivial action: $q_{0,n}(K_v^\times)=q_{0,n}(\Z)q_{0,n}(\OO_v^\times)$

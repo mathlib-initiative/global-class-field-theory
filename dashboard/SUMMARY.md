@@ -158,6 +158,7 @@ Pinned revisions from `lake-manifest.json` (pins are operator-owned; the gate's 
 | localClassFieldTheory | `3a963635f03a` | 0 | 0 | 0 |
 | mathlib | `6c9a0a07bbbc` | — | — | — |
 
-Open dependency-change proposals: 0
+Open dependency-change proposals: 1
+- `upstream/local-cft/0003-local-pow-index/`
 
 _Scanned 53 module(s)._
