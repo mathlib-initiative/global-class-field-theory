@@ -106,10 +106,56 @@ declarations. No existing declaration's statement changes.
 
 `bash scripts/upstream_check.sh local-cft upstream/local-cft/0003-local-pow-index` (in
 global-class-field-theory; it runs local-cft's own `scripts/local-cft-gate.sh` on the patched
-dependency). Final block:
+dependency). Below are the gate's results, from `build: green` on, and the final block. Lake's
+`info: … remote URL changed` lines are omitted; they are environment noise from the scratch's
+manifest URLs.
+
+This run used `scripts/upstream_gate_lib.sh` as fixed in the same global-class-field-theory branch.
+Before the fix, the summary line always printed `STATEMENT-HEADERS CHANGED: 0`, because the
+detector ran in a `$(...)` subshell and its count never reached the summary. An earlier PASS run
+of this same patch with the unfixed library printed exactly that, even though the detector listed
+the seven lines below. The `local-cft-gate.sh` verdict is the same in both runs.
 
 ```
-(pending)
+Build completed successfully (10453 jobs).
+build: green
+=== (2) sorry census (<= baseline) ===
+sorry census OK: 0 <= baseline 0
+=== (2b) dashboard fresh + census agreement ===
+scanned 23 file(s)
+  sorries        : 0
+  strict debt    : 0
+  respectT (rm/just): 0/0
+wrote dashboard/SUMMARY.md and dashboard/index.html
+dashboard: fresh; census agrees (0 sorries)
+=== (2c) aggregator completeness (every module reachable from the root) ===
+aggregator OK: every content module is reachable from the root import
+=== (3) axiom honesty (kernel #print-axioms sweep) ===
+AXIOM SWEEP PASS — 956 project decls scanned, 0 use sorryAx
+=== (4) blueprint anchoring ===
+blueprint anchoring OK: every sorried decl maps to a \lean{} node
+=== (5) naming lint (no umbrella namespace) ===
+naming lint OK: no umbrella namespace; Mathlib-style naming
+local-cft standard-linter notices (own modules): 0 (tracked debt; see TechDebt.md)
+LOCAL-CFT GATE PASS
+
+=== (gate) statement-change detector (3a96363..HEAD, *.lean) ===
++theorem one_add_mul_pow_succ {R : Type*} [CommRing R] (n : ℕ) (c y : R) :
++theorem Subgroup.index_range_eq_relIndex_map_mul_relIndex_ker {G : Type*} [Group G] (f : G →* G)
++theorem IsDiscreteValuationRing.natCard_quotient_span_singleton {R : Type*} [CommRing R]
++theorem index_range_powMonoidHom_eq_mul_index_integerUnits (n : ℕ) :
++theorem index_range_powMonoidHom_integerUnits (n : ℕ) (hn : (n : K) ≠ 0) :
++theorem natCard_rootsOfUnity_integer (n : ℕ) (hn : n ≠ 0) :
++theorem index_range_powMonoidHom (n : ℕ) (hn : (n : K) ≠ 0) :
+STATEMENT-HEADERS CHANGED: 7
+
+UPSTREAM CHECK localClassFieldTheory upstream/local-cft/0003-local-pow-index: PASS
+  gate              : PASS (local-cft-gate.sh: LOCAL-CFT GATE PASS)
+  warnings (own)    : 0 (LocalClassFieldTheory/ linter notices; tracked debt, not a failure)
+  STATEMENT-HEADERS CHANGED: 7
+  patch           : 1 commit(s), 2 file(s), base 3a963635f03a
+  scratch         : /tmp/global-cft/scratch/upstream-localClassFieldTheory-1116499-0003-local-pow-index (kept for inspection)
+  logs            : /tmp/global-cft/scratch/upstream-localClassFieldTheory-1116499-0003-local-pow-index.logs
 ```
 
 ## Adoption diff for the pin bump (global-class-field-theory)
@@ -117,7 +163,7 @@ dependency). Final block:
 The PR adds `LocalField.index_range_powMonoidHom` with the same name and statement as the sorried
 declaration in global-class-field-theory. **The pin bump must land together with this diff.**
 Otherwise the two declarations clash: `environment already contains
-'LocalField.index_range_powMonoidHom'`. The diff does three things:
+'LocalField.index_range_powMonoidHom'`. The adoption has three parts:
 
 1. It deletes the sorried `LocalField.index_range_powMonoidHom` from
    `GlobalClassFieldTheory/SecondInequality/LocalIndices.lean` and updates the module docstring.
@@ -130,14 +176,16 @@ Otherwise the two declarations clash: `environment already contains
    Without the move, `scripts/blueprint_dag_check.py --lean` reports "NEW NAME ALREADY EXISTS
    UPSTREAM". `\uses{thm:local-pow-index}` of `thm:s-ideles-pow-index` stays correct: that node
    uses the place-level statement.
-3. The bump itself is left to the operator, as always: `lake-manifest.json` and
-   `scripts/.dependency-pins` move together. Then `python3 scripts/sorry_census.py --set-baseline`
-   (369 → 368) and `python3 dashboard/generate.py`, and the operator deletes
-   `upstream/local-cft/0003-local-pow-index/`.
+3. The bump itself is the operator's, as always: `lake-manifest.json` and
+   `scripts/.dependency-pins` move together. Then run `python3 scripts/sorry_census.py
+   --set-baseline` (369 → 368) and `python3 dashboard/generate.py`, and remove the proposal
+   directory `upstream/local-cft/0003-local-pow-index/` (the dashboard counts open proposals).
 
-The diff was verified in a scratch. The scratch was this repository at the proposal commit with
-`.lake/packages/localClassFieldTheory` pointing at local-cft `3a96363` plus this patch, and with
-`lake-manifest.json` and `scripts/.dependency-pins` moved to that rev (the simulated bump). Results:
+The diff was verified in a scratch. The scratch was this repository at main `7ecaccb` with the
+adoption applied; this gives the same two files, byte for byte, as applying the diff below to the
+proposal commit. In the scratch, `.lake/packages/localClassFieldTheory` pointed at local-cft
+`3a96363` plus this patch, and `lake-manifest.json` and `scripts/.dependency-pins` were moved to
+that rev (the simulated bump). Results:
 `lake build` completed successfully with 0 own-module warnings. The sorry notices went from 295 to
 294. `scripts/global-cft-gate.sh` printed `GLOBAL-CFT GATE PASS` (census 368, axiom sweep 1017
 declarations), and `scripts/blueprint_dag_check.py --lean` printed OK (239 `\leanok` names
@@ -145,5 +193,96 @@ resolve, none of the 357 new ones exists). `git apply --check` of the diff succe
 commit.
 
 ```diff
-(pending)
+--- a/GlobalClassFieldTheory/SecondInequality/LocalIndices.lean
++++ b/GlobalClassFieldTheory/SecondInequality/LocalIndices.lean
+@@ -24,13 +24,15 @@
+ ## Main statements
+ 
+ * `LocalField.isUnramified_kummer_iff`, `LocalField.finrank_kummer_eq_one_iff`.
+-* `LocalField.index_range_powMonoidHom`, `IsGlobalField.Place.index_range_powMonoidHom`.
++* `IsGlobalField.Place.index_range_powMonoidHom`.
+ 
+ ## Implementation notes
+ 
+ This file formalises the nodes `thm:kummer-unramified-criterion` and `thm:local-pow-index` of
+-blueprint chapter `chap:second-inequality`. Both are dependency-change candidates for local-cft
+-(which proves the finiteness of `[K_vˣ : K_vˣⁿ]`, `LocalField.finiteIndex_range_powMonoidHom`).
++blueprint chapter `chap:second-inequality`. The index of `n`-th powers of a nonarchimedean local
++field is local-cft's `LocalField.index_range_powMonoidHom` (node `def:local-kummer`), next to its
++finiteness `LocalField.finiteIndex_range_powMonoidHom`; `thm:local-pow-index` is its place-level
++form. `thm:kummer-unramified-criterion` is a dependency-change candidate for local-cft.
+ The Kummer extension `K_v(a^{1/n})` is `Field.kummerExtension` of `⟨a⟩ K_vˣⁿ` inside `K_vˢᵉᵖ`, with
+ local-cft's extended valuative relation `LocalField.valuativeRelOfFinite`. The normalised
+ absolute value `|n|_v = q^{-v(n)}` is written through the residue field cardinality and
+@@ -81,18 +83,6 @@
+       a ∈ (powMonoidHom n : Kˣ →* Kˣ).range :=
+   sorry
+ 
+-/-- **Index of `n`-th powers**: for `n` invertible in `K_v`,
+-`[K_vˣ : K_vˣⁿ] = n · #μ_n(K_v) / |n|_v = n · #μ_n(K_v) · q^{v(n)}`. (Not in NSW; standard.
+-Proved in local-cft by the dependency-change proposal `upstream/local-cft/0003-local-pow-index`,
+-with this exact statement; this sorried copy is deleted at the pin bump.) -/
+--- blueprint: thm:local-pow-index
+-theorem index_range_powMonoidHom (n : ℕ) (hn : (n : K) ≠ 0) :
+-    (powMonoidHom n : Kˣ →* Kˣ).range.index =
+-      n * Nat.card (rootsOfUnity n K) *
+-        Nat.card (IsLocalRing.ResidueField (valuation K).integer) ^
+-          (addVal K (Additive.ofMul (Units.mk0 (n : K) hn))).toNat :=
+-  sorry
+-
+ end LocalField
+ 
+ namespace IsGlobalField.Place
+--- a/blueprint/src/content.tex
++++ b/blueprint/src/content.tex
+@@ -1679,10 +1679,13 @@
+ \begin{definition}[Local Kummer and Artin--Schreier tools (local-cft)]
+ \label{def:local-kummer}
+ \lean{LocalField.exists_forall_exists_pow_eq, LocalField.finiteIndex_range_powMonoidHom,
+-  LocalField.artinSchreierSymbol, LocalField.artinSchreierRange}
++  LocalField.index_range_powMonoidHom, LocalField.artinSchreierSymbol,
++  LocalField.artinSchreierRange}
+ \leanok
+-Units close to $1$ are $n$-th powers ($n$ invertible), $K^{\times n}$ has finite index, and the
+-Artin--Schreier symbol and range of a local field of characteristic $p$. (local-cft.)
++Units close to $1$ are $n$-th powers ($n$ invertible), $K^{\times n}$ has finite index, in fact
++$[K^\times:K^{\times n}]=n\cdot\#\mu_n(K)\cdot q^{v_K(n)}=n\cdot\#\mu_n(K)/\lvert n\rvert_K$
++(\texttt{LocalField.index\_range\_powMonoidHom}), and the Artin--Schreier symbol and range of a
++local field of characteristic $p$. (local-cft.)
+ \end{definition}
+ 
+ \begin{definition}[Kummer extensions and the Kummer pairing]
+@@ -1741,21 +1744,21 @@
+ extension; conversely in an unramified extension $v(\alpha)\in\Z$ forces $n\mid v(a)$.
+ \end{proof}
+ 
+-\begin{theorem}[Index of $n$-th powers in local fields]
++\begin{theorem}[Index of $n$-th powers at the places of a global field]
+ \label{thm:local-pow-index}
+-\lean{LocalField.index_range_powMonoidHom, IsGlobalField.Place.index_range_powMonoidHom}
++\lean{IsGlobalField.Place.index_range_powMonoidHom}
+ \uses{def:local-kummer, def:local-field, def:place, def:global-field}
+-For a nonarchimedean local field $K_v$ and $n$ invertible in $K_v$,
+-$[K_v^\times:K_v^{\times n}]=n\cdot\#\mu_n(K_v)/\lvert n\rvert_v$; at an infinite place,
+-$[\R^\times:\R^{\times n}]=\gcd(n,2)$ and $[\C^\times:\C^{\times n}]=1$. (Not in NSW; standard.
+-Dependency change for local-cft, which already proves finiteness: the nonarchimedean statement is
+-proved upstream by the proposal \texttt{upstream/local-cft/0003-local-pow-index}, local-cft node
+-\texttt{thm:pow-subgroup-index}.)
++For a place $v$ of a global field $K$ and $n$ invertible in $K$,
++$[K_v^\times:K_v^{\times n}]=n\cdot\#\mu_n(K_v)/\lvert n\rvert_v$ with the normalised absolute value;
++at an infinite place, $[\R^\times:\R^{\times n}]=\gcd(n,2)$ and $[\C^\times:\C^{\times n}]=1$.
++(Not in NSW; standard.)
+ \end{theorem}
+ \begin{proof}
+-Herbrand-quotient argument for the trivial action: $q_{0,n}(K_v^\times)=q_{0,n}(\Z)q_{0,n}(\OO_v^\times)$
+-and $q_{0,n}(\OO_v^\times)=q_{0,n}(U^{(m)})$ for small open $U^{(m)}\cong\OO_v$ (logarithm), with
+-$q_{0,n}(\OO_v)=1/\lvert n\rvert_v$ (NSW (1.7.5)--(1.7.6) for $q_{0,n}$).
++At a finite place $K_v$ is a nonarchimedean local field and this is local-cft's
++\texttt{LocalField.index\_range\_powMonoidHom} (Definition~\ref{def:local-kummer}), as
++$\lvert n\rvert_v=q_v^{-v(n)}$. At a real place $\R^{\times n}$ is $\R_{>0}$ for $n$ even and
++$\R^\times$ for $n$ odd, while $\#\mu_n(\R)=\gcd(n,2)$ and $\lvert n\rvert_v=n$; at a complex place
++$\C^{\times n}=\C^\times$, $\#\mu_n(\C)=n$ and $\lvert n\rvert_v=n^2$.
+ \end{proof}
+ 
+ \begin{theorem}[Frobenius elements generate abelian Galois groups]
 ```

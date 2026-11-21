@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-227-local-pow-index-upstream
 title: "Ch5 Second inequality: Dependency change (local-cft): [K_vˣ : K_vˣⁿ] = n·#μ_n(K_v)/|n|_v"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-01-scaffold
@@ -120,4 +120,56 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Dependency-change task: 1 declaration(s) / 1 sorry kept until the pin bump; proposal
-  number reserved: upstream/local-cft/0003-local-pow-index/. No worker session yet.
+  number reserved: upstream/local-cft/0003-local-pow-index/.
+
+  gcft-227 worker (2026-11-21), complete. The proposal is filed and verified. The global declaration
+  stays sorried and anchored until the pin bump, so the census delta is 0.
+  - PROPOSAL: upstream/local-cft/0003-local-pow-index/{series.patch,README.md}. One commit,
+    `git format-patch` against local-cft 3a963635f. It touches
+    LocalClassFieldTheory/Existence/Kummer.lean (+273 -17) and blueprint/src/content.tex (+41 -1;
+    new \leanok node thm:pow-subgroup-index; one_add_mul_pow_succ joins thm:units-pow-hensel).
+    It proves `LocalField.index_range_powMonoidHom` with EXACTLY this repo's statement. A probe
+    checked that the two elaborated types are equal as Exprs. The patch is axiom-clean
+    (propext, Classical.choice, Quot.sound), has 0 sorries and adds no debt marker,
+    change/convert or own-module warning. Seven new theorems, all proved:
+    LocalField.{index_range_powMonoidHom, index_range_powMonoidHom_eq_mul_index_integerUnits,
+    index_range_powMonoidHom_integerUnits, natCard_rootsOfUnity_integer},
+    Subgroup.index_range_eq_relIndex_map_mul_relIndex_ker,
+    IsDiscreteValuationRing.natCard_quotient_span_singleton and one_add_mul_pow_succ. The
+    binomial `have hbinom` of exists_forall_exists_pow_eq now calls one_add_mul_pow_succ; no
+    existing statement changes.
+  - PROOF ROUTE. It differs from the blueprint sketch and needs no logarithm: the Herbrand
+    quotient of the n-th power map is invariant under finite-index subgroups,
+    [G:f(G)] = [H:f(H)][ker f : ker f ⊓ H]. First [Kˣ:Kˣⁿ] = n[𝒪ˣ:𝒪ˣⁿ], via the valuation mod n
+    and unitPart. Then take V = 1 + nπ𝒪. The n-th power map is injective on V and maps it onto
+    W = 1 + n²π𝒪 (binomial theorem + Hensel's lemma IsAdicComplete.exists_eq_add_mul_eval), and
+    [V:W] = #(𝒪/n𝒪) via 1 + cy ↦ y mod n. Finally #(𝒪/n𝒪) = q^{v(n)} (cardQuot_pow_of_prime),
+    and #μ_n(𝒪) = #μ_n(K).
+  - VERIFIED. `bash scripts/upstream_check.sh local-cft upstream/local-cft/0003-local-pow-index`
+    printed `UPSTREAM CHECK localClassFieldTheory upstream/local-cft/0003-local-pow-index: PASS`.
+    The local-cft gate passed: build green, 0 own-module warnings, census 0 <= 0, dashboard
+    fresh, aggregator OK, axiom sweep 956 decls with 0 sorryAx, anchoring and naming OK. The
+    detector reported STATEMENT-HEADERS CHANGED: 7, all `+theorem` additions. The final block is
+    pasted in the README. Scratch kept:
+    /tmp/global-cft/scratch/upstream-localClassFieldTheory-1116499-0003-local-pow-index.
+    blueprint_uses_walk.py passes (new edges same-node or direct), and the local-cft PDF
+    blueprint builds with no undefined reference.
+  - GLOBAL SIDE (rule 8 (d)). `LocalField.index_range_powMonoidHom` in
+    GlobalClassFieldTheory/SecondInequality/LocalIndices.lean stays `sorry` with its
+    `-- blueprint: thm:local-pow-index` anchor. Its docstring and the blueprint node text now
+    point at the proposal. Downstream gcft-228 (IsGlobalField.Place.index_range_powMonoidHom) and
+    gcft-232 (thm:s-ideles-pow-index) use the statement as it stands; until the pin bump they
+    inherit this sorry (pending upstream proposal 0003).
+  - ADOPTION, at the pin bump (not this task). The README spells out the diff, which applies with
+    `git apply`: delete the global declaration, move the name into the reused node
+    def:local-kummer, and reword thm:local-pow-index as the place-level node; then set the census
+    baseline 369 -> 368 and remove the proposal dir. It was verified by simulating the bump in a
+    scratch (local-cft = 3a96363 + patch; manifest and .dependency-pins moved): lake build green
+    with 0 own-module warnings, census 368, GLOBAL-CFT GATE PASS, and blueprint_dag_check.py
+    --lean OK.
+  - TOOLING FIX, in a separate commit. scripts/upstream_gate_lib.sh ran ugl_statement_headers
+    inside `$(...)`, so the count it set in UGL_HEADERS_CHANGED never reached the summary, which
+    always printed `STATEMENT-HEADERS CHANGED: 0`. The first PASS run of this proposal printed 0
+    in its summary next to a detector listing 7 lines. It now runs in the current shell, so the
+    summary shows the real count. This matters for the operator's auto-merge policy, which
+    requires 0.
