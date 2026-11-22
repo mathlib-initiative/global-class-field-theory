@@ -1810,6 +1810,15 @@ isomorphism exists because $\mathrm{Hom}_{\Q[G]}(\Q M_1,\Q M_2)\otimes\R=\mathrm
 $\det$ is a nonzero polynomial on it. So $M_2$ contains a $G$-stable sublattice isomorphic to $M_1$
 of finite index; finite modules have $h=1$ (\texttt{herbrandG\_eq\_one\_of\_finite}) and $h$ is
 multiplicative (\texttt{herbrandG\_mul}).
+
+Formalised in this form on integral matrices by the CFT\_clean proposal
+\texttt{upstream/cft/0004-herbrand-lattice} (pending the pin bump): in $\Z$-bases of $M_1$, $M_2$
+that are $\R$-bases of $V$ the actions are integral matrices $R_1(g)$, $R_2(g)$, conjugate over $\R$
+by the change-of-basis matrix $P$; the integral polynomial $X\mapsto\det\sum_{g\in G}R_2(g)XR_1(g)^{-1}$
+takes the value $(\#G)^{\dim V}\det P\neq0$ at $X=P$, hence is nonzero at some integral matrix $Z$,
+and $Y=\sum_{g}R_2(g)ZR_1(g)^{-1}$ defines an injective $G$-map $M_1\to M_2$ whose cokernel is killed by
+$\det Y$. Both Herbrand quotients are defined because $M_1$, $M_2$ are finitely generated
+(\texttt{TateCohomology.finite\_tateCohomology}).
 \end{proof}
 
 \begin{theorem}[The $S$-unit logarithmic lattice]

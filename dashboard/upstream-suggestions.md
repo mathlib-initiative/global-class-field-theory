@@ -41,6 +41,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S21 | A separating transcendental in transcendence degree one over a perfect field (`trdeg k K = 1`, `k` perfect, `K/k` f.g. ⇒ `∃ x`, `K/k⟮x⟯` finite separable) | `FieldTheory/SeparablyGenerated` | nothing sorried; shortens `IsGlobalField.exists_isSeparable_functionField` (`thm:ff-separating-transcendental`, proved at gcft-104) | proposed (low priority; S17 at the gcft-104 review, S18 at its reviewer merge with `main` @ `e1955d5`, S20 since the gcft-104 worker's merge with `main` @ `7e450d0`, which had meanwhile taken S18 and S19 for gcft-119 and gcft-106; **S21** since the gcft-104 second review's merge with `main` @ `1affa23`, where gcft-141 had taken S20) |
 | S22 | `IsGalois ℝ ℂ` as an instance; `(Lˣ)^H = (L^H)ˣ` for `H ≤ Gal(L/K)` (local-cft's `IsGalois.mem_unitsInvariants_iff`, already in its `UPSTREAM.md`) | `RingTheory/Complex` (+ `FieldTheory/Galois/Basic`), `RepresentationTheory/Homological/GroupCohomology/Hilbert90` | nothing sorried; shrinks `Complex.mem_invariants_ofAlgebraAutOnUnits_iff` and `Complex.coe_toMul_norm_ofAlgebraAutOnUnits` (`thm:arch-tate-cohomology`, proved at gcft-192) to one-liners and pre-pays `thm:arch-herbrand` / `thm:arch-norm-index` → `TechDebt.md` M12 | proposed |
 | S23 | A valuation subring `A ≠ K` containing a Dedekind domain `R` is a localisation `R_v`; every valuation subring of `K` contains `𝓞 K` | `RingTheory/DedekindDomain/AdicValuation/Valuation` (next to `valuationSubringAtPrime_eq_valuationSubring`), `NumberTheory/NumberField/Basic` | `thm:nf-places` (proved here, gcft-110) | proposed (→ `TechDebt.md` M13; proved at gcft-110; PR = verbatim move, the Dedekind lemma with no new import — both import-minimal probes and the `exact?` gap re-run by the reviewer, 2026-11-22) |
+| S24 | Integral representations conjugate over `ℝ` are isogenous over `ℤ` (an integral intertwiner of nonzero determinant) | `RepresentationTheory/Intertwining` or `LinearAlgebra/Matrix/…` | the matrix half of `def:lattice-herbrand` (CFT_clean proposal `upstream/cft/0004-herbrand-lattice`, private helper `exists_int_intertwiner`) | proposed |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -636,3 +637,35 @@ exists).
   in a scratch whose only import is `Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation` (no new import in the
   target file); the ring-of-integers lemma in a scratch importing `Mathlib.RingTheory.Valuation.LocalSubring` and
   `Mathlib.NumberTheory.NumberField.Basic`.
+
+### S24 — integral representations conjugate over `ℝ` admit an integral intertwiner of nonzero determinant
+- **Target.** `Mathlib/RepresentationTheory/Intertwining.lean` (or `Mathlib/LinearAlgebra/Matrix/` next to
+  `Matrix.exists_mulVec_eq_zero_iff`); field-free apart from `ℝ`, which can be any infinite field of characteristic 0
+  (any field in which `#G ≠ 0` and over which `ℤ` is infinite — the proof only needs `(#G : R) ≠ 0` and
+  `MvPolynomial.funext` over `ℤ`).
+- **Statement.** the private helper of the CFT_clean proposal `upstream/cft/0004-herbrand-lattice`
+  (`CFT/RepresentationTheory/Homological/GroupCohomology/FiniteCyclic/HerbrandLattice.lean`), made public and generalised:
+  ```lean
+  theorem exists_int_intertwiner {G : Type*} [Group G] [Finite G] {n : Type*} [Fintype n] [DecidableEq n]
+      (RA RB : G →* Matrix n n ℤ) (P : Matrix n n ℝ) (hP : P.det ≠ 0)
+      (hPR : ∀ g, P * (RA g).map (Int.castRingHom ℝ) = (RB g).map (Int.castRingHom ℝ) * P) :
+      ∃ Y : Matrix n n ℤ, Y.det ≠ 0 ∧ ∀ g, Y * RA g = RB g * Y
+  ```
+  with the companion `exists_basis_of_isZLattice` (a `ℤ`-basis of a full lattice indexed by `Fin (finrank ℝ V)` whose
+  image is an `ℝ`-basis with the same coordinates — `Basis.ofZLatticeBasis` repackaged) and the lattice corollary "two
+  `G`-stable full `ℤ`-lattices in a finite-dimensional real representation of a finite group are isogenous: an injective
+  `G`-map `A → B` with `m • B ⊆ f(A)` for some `m ≠ 0`" (`exists_intertwiningMap_of_isZLattice` there). The proof is the
+  averaging trick: `det (∑_g R_B(g) X R_A(g⁻¹))` is an integral polynomial in the entries of `X` with value
+  `#G ^ card n * det P ≠ 0` at `X = P`, hence nonzero at an integral point.
+- **Not already in Mathlib.** `Mathlib/RepresentationTheory/Intertwining.lean` has the structure `IntertwiningMap` and
+  no existence theorem; `Mathlib/Algebra/Module/ZLattice/*` has `ZLattice.rank`, `Basis.ofZLatticeBasis`, covolume, no
+  group action (grep `intertwin.*det`, `isogen` outside elliptic curves / root systems: none, Mathlib `6c9a0a07`).
+- **Retires here.** Nothing in this repository directly (the statement lives upstream by design); it would reduce the
+  CFT_clean module to its cohomological half (`herbrandG_eq_of_injective` + the public theorem) and give
+  `thm:s-units-log-lattice`/`thm:herbrand-s-units` (gcft-206–208) a Mathlib name for the lattice comparison.
+  (Added at the gcft-205 review, 2026-11-21, as S15; renumbered S18 at the merge with `main`, where the gcft-226,
+  gcft-191 and gcft-331 reviews had taken S15, S16 and S17; renumbered S23 at the gcft-205 worker's merge with `main`
+  @ `746a042` (revision after the second review, 2026-11-22), where gcft-119, gcft-106, gcft-141, gcft-104 and gcft-192
+  had meanwhile taken S18–S22; renumbered S24 at the gcft-205 worker's merge with `main` @ `46fd418`, where gcft-110
+  had meanwhile taken S23. The gcft-205 notes and `TechDebt.md` entries, kept verbatim, still say S15 / S18 / S23.)
+- **Status.** proposed
