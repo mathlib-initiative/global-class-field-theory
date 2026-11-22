@@ -285,10 +285,12 @@ $K/\F_q(t)$ is separable. (Mathlib.)
 \begin{theorem}[Polynomial rings over finite fields have finite quotients]
 \label{thm:polynomial-finite-quotients}
 \lean{Polynomial.instHasFiniteQuotients}
+\leanok
 For a finite field $\F_q$, every quotient of $\F_q[t]$ by a nonzero ideal is finite. (Not in NSW;
 standard.)
 \end{theorem}
 \begin{proof}
+\leanok
 A nonzero ideal is principal, $(f)$ with $f\ne0$, and $\F_q[t]/(f)$ is an $\F_q$-vector space of
 dimension $\deg f$.
 \end{proof}
@@ -969,7 +971,12 @@ $G_w=\mathtt{MulAction.stabilizer}\ \Gal(L/K)\ w$ (an \texttt{abbrev}). (NSW VII
 \begin{definition}[Extensions of completions]
 \label{def:local-extension}
 \lean{IsDedekindDomain.HeightOneSpectrum.adicCompletion.algebraOfLiesOver,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.algebraMap_coe_of_liesOver,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuous_algebraMap_of_liesOver,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.isScalarTower_of_liesOver,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuousSMul_of_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.finiteDimensional_of_liesOver,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.valuativeExtension_of_liesOver,
   IsGlobalField.FinitePlace.LiesOver, IsGlobalField.FinitePlace.instAlgebraCompletion,
   IsGlobalField.Place.algebraCompletion, IsGlobalField.Place.localDegree,
@@ -979,8 +986,10 @@ $G_w=\mathtt{MulAction.stabilizer}\ \Gal(L/K)\ w$ (an \texttt{abbrev}). (NSW VII
 \uses{def:place-action, thm:finite-place-local-field, def:infinite-place, def:arch-local-field}
 For Dedekind $A\subseteq B$ with fraction fields $K\subseteq L$ ($L/K$ finite) and $w\mid v$
 height-one primes: the continuous extension $K_v\to L_w$ of $K\to L$ (Mathlib's
-\texttt{uniformContinuous\_algebraMap\_liesOver}), with \texttt{FiniteDimensional} and
-\texttt{ValuativeExtension} (general Dedekind form, Mathlib-shaped). For finite places of global
+\texttt{uniformContinuous\_algebraMap\_liesOver}; a scalar tower $K\subseteq K_v\subseteq L_w$
+and a topological $K_v$-module), with \texttt{FiniteDimensional} and \texttt{ValuativeExtension},
+and $w=v^{e(w|v)}$ on $K_v$ for the multiplicative valuations (general Dedekind form,
+Mathlib-shaped). For finite places of global
 fields, the class \texttt{FinitePlace.LiesOver w v} ($w|_K=v$) and the resulting instance
 \texttt{Algebra v.completion w.completion}; \texttt{Place.algebraCompletion} combines it with
 Mathlib's \texttt{AbsoluteValue.Completion.algebraOfLiesOver} at infinite places, and
@@ -988,6 +997,18 @@ Mathlib's \texttt{AbsoluteValue.Completion.algebraOfLiesOver} at infinite places
 $L_w/K_v$. (NSW VIII~\S1: $K_\mathfrak p=i_\mathfrak p(K)k_\mathfrak p$. Mathlib has the infinite
 case only.)
 \end{definition}
+\begin{proof}
+General Dedekind form. On $K$ the map $K_v\to L_w$ is $K\to L$, so $K\subseteq K_v\subseteq L_w$ is a
+scalar tower; it is continuous, so $L_w$ is a topological $K_v$-module. \emph{Valuative
+extension:} $w(x)=v(x)^{e(w|v)}$ for $x\in K_v$, because both sides are locally constant away
+from $0$ and agree on the dense subfield $K$ (Mathlib's \texttt{valuation\_liesOver}); as
+$e(w|v)>0$, $w(x)\le w(y)\iff v(x)\le v(y)$ on $K_v$. \emph{Finite dimension} (NSW's
+$K_\mathfrak p=i_\mathfrak p(K)k_\mathfrak p$): normalise $|x|_v=2^{-v(x)}$, making $K_v$ a complete
+nontrivially normed field with its own topology; the $K_v$-span of a $K$-basis of $L$ is a
+finite-dimensional, hence closed, subspace of $L_w$ containing the dense image of $L$, so it is
+$L_w=K_v\cdot L$. Finite places of global fields: specialise to the discrete valuation rings
+$A=v$, $B=w$; infinite places: Mathlib.
+\end{proof}
 
 \begin{theorem}[Local degrees]
 \label{thm:local-degree}
@@ -1567,8 +1588,10 @@ dependency-change candidates to migrate to CFT\_clean.)
 \lean{groupCohomology.herbrandG_coind}
 \uses{def:herbrand, def:tate-toolkit}
 For $G$ finite cyclic, $H\le G$ and an $H$-module $A$ with $h(H,A)$ defined,
-$h(G,\mathtt{Rep.coind}\ H.\mathtt{subtype}\ A)=h(H,A)$. (NSW (1.7.5) ff. Dependency-change candidate for
-CFT\_clean.)
+$h(G,\mathtt{Rep.coind}\ H.\mathtt{subtype}\ A)=h(H,A)$. (NSW (1.7.4) with the Tate form of Shapiro's
+lemma, the remark after (1.6.4). Dependency change for CFT\_clean, filed as
+\texttt{upstream/cft/0003-herbrand-coind}: the same statement, proved, in CFT\_clean's
+\texttt{FiniteCyclic/HerbrandG.lean}; the local declaration is deleted at the pin bump.)
 \end{theorem}
 \begin{proof}
 Shapiro in degrees $0$ and $-1$ (\texttt{TateCohomology.tateSh}).
@@ -1761,11 +1784,21 @@ subextensions: $H^1(\Gal(L/K),\mu_n)=\Hom(\Gal(L/K),\mu_n)$ and $L^{\times n}\ca
 Let $K_v$ be a nonarchimedean local field with $n$ invertible in its residue field and
 $\mu_n\subseteq K_v$, and $a\in K_v^\times$. Then $K_v(a^{1/n})/K_v$ is unramified iff
 $a\in\OO_v^\times K_v^{\times n}$, and trivial iff $a\in K_v^{\times n}$. (Not in NSW; standard.
-Dependency-change candidate for local-cft.)
+Dependency change for local-cft, filed as \texttt{upstream/local-cft/0002-kummer-unramified-criterion}:
+local-cft's \texttt{LocalField.isUnramified\_iff\_of\_pow\_eq\_of\_adjoin\_eq\_top} states the criterion
+for any finite $L=K_v(\alpha)$ with $\alpha^n=a$, and
+\texttt{IntermediateField.adjoin\_simple\_eq\_bot\_iff\_mem\_range\_powMonoidHom} the triviality criterion;
+the two declarations here follow from them at the pin bump, with
+$K_v(a^{1/n})=$ \texttt{Field.kummerExtension} of $\langle a\rangle K_v^{\times n}$ $=K_v(\alpha)$.)
 \end{theorem}
 \begin{proof}
-If $a=u b^n$ with $u$ a unit, $X^n-u$ is separable mod $\mathfrak m_v$ and Hensel gives an unramified
-extension; conversely in an unramified extension $v(\alpha)\in\Z$ forces $n\mid v(a)$.
+In an unramified extension a uniformiser of $K_v$ stays one, so $v(a)=v(\alpha^n)=n\,v(\alpha)$ and
+$a\in\OO_v^\times K_v^{\times n}$. Conversely, if $a=ub^n$ with $u$ a unit, $L=K_v(\beta)$ with
+$\beta=\alpha/b$, $\beta^n=u$; $L$ is the splitting field of the separable $X^n-u$ ($\mu_n\subseteq K_v$),
+hence Galois, and an automorphism acting trivially on the residue field fixes $\beta$ (the roots
+$\zeta\beta$, $\zeta\in\mu_n$, have distinct residues as $n$ is a unit), so
+$[L:K_v]\le\#\Gal(\ell/k)=f(L/K_v)$ and $L/K_v$ is unramified. Finally $\alpha\in K_v$ iff
+$a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
 \end{proof}
 
 \begin{theorem}[Index of $n$-th powers in local fields]
