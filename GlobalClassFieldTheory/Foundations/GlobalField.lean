@@ -163,11 +163,20 @@ theorem exists_isSeparable_functionField (K : Type*) [Field K] [IsGlobalField K]
 
 /-- A finite extension of a global field is a global field (NSW VIII §1, tacitly). This is a
 theorem used through `haveI` (`rem:lean-conventions`, item 4): `K` does not occur in the
-conclusion. -/
+conclusion.
+
+If `K` is a number field, so is `L` (`NumberField.of_module_finite`). If `K` is finite over
+`𝔽_p(t)`, then `L` is finite over `𝔽_p(t)` through the tower `𝔽_p(t) ⊆ K ⊆ L`. -/
 -- blueprint: thm:finite-ext-global
 theorem of_finiteDimensional (K L : Type*) [Field K] [Field L] [Algebra K L] [IsGlobalField K]
-    [FiniteDimensional K L] : IsGlobalField L :=
-  sorry
+    [FiniteDimensional K L] : IsGlobalField L := by
+  obtain _ | ⟨p, _, _, _⟩ := IsGlobalField.out (K := K)
+  · exact ⟨.inl (NumberField.of_module_finite K L)⟩
+  -- `L / 𝔽_p(t)` is finite through the tower `𝔽_p(t) ⊆ K ⊆ L`
+  let : Algebra (RatFunc (ZMod p)) L :=
+    ((algebraMap K L).comp (algebraMap (RatFunc (ZMod p)) K)).toAlgebra
+  have : IsScalarTower (RatFunc (ZMod p)) K L := .of_algebraMap_eq fun _ ↦ rfl
+  exact ⟨.inr ⟨p, inferInstance, inferInstance, Module.Finite.trans K L⟩⟩
 
 end IsGlobalField
 
@@ -191,12 +200,16 @@ namespace FunctionField.ringOfIntegers
 
 /-- The ring of integers of a function field `K / 𝔽_q(t)`, finite separable over `𝔽_q(t)` with
 `𝔽_q` finite, has finite quotients. (Not in NSW. Deviation: the separability hypothesis is
-Mathlib's; it is harmless by `IsGlobalField.exists_isSeparable_functionField`.) -/
+Mathlib's; it is harmless by `IsGlobalField.exists_isSeparable_functionField`.)
+
+As Mathlib does for `𝓞 K` over `ℤ`: under separability the ring of integers is a Noetherian,
+hence finite, `𝔽_q[t]`-module and a domain, so `Ring.HasFiniteQuotients.of_module_finite` applies
+over `𝔽_q[t]`, which has finite quotients (`Polynomial.instHasFiniteQuotients`). -/
 -- blueprint: thm:function-field-finite-quotients
 instance instHasFiniteQuotients (Fq K : Type*) [Field Fq] [Finite Fq] [Field K]
     [Algebra Fq[X] K] [Algebra (RatFunc Fq) K] [IsScalarTower Fq[X] (RatFunc Fq) K]
     [FunctionField Fq K] [Algebra.IsSeparable (RatFunc Fq) K] :
     Ring.HasFiniteQuotients (FunctionField.ringOfIntegers Fq K) :=
-  sorry
+  .of_module_finite Fq[X] _
 
 end FunctionField.ringOfIntegers
