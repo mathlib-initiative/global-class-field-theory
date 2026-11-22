@@ -118,7 +118,15 @@ fi
 # The real check: kernel-level axiom sweep (scripts/axiom_sweep.lean). INVOCATION is
 # confirmed by the axiom-sweep driver's own contract; see scripts/axiom_sweep.lean header.
 if [[ -f scripts/axiom_sweep.lean ]]; then
-  lake env lean --run scripts/axiom_sweep.lean || fail "axiom sweep found a non-whitelist axiom"
+  # The driver prints "AXIOM SWEEP PASS …" or "AXIOM SWEEP FAIL …"; anything else with a non-zero
+  # exit is the sweep NOT running (lake/lean/git error — e.g. the 2026-11-22 shared-packages
+  # `.git/config` lock race), which must not be reported as an axiom finding.
+  SWEEP_OUT="$(lake env lean --run scripts/axiom_sweep.lean 2>&1)"; SWEEP_RC=$?
+  printf '%s\n' "$SWEEP_OUT"
+  if (( SWEEP_RC != 0 )); then
+    if grep -q 'AXIOM SWEEP FAIL' <<<"$SWEEP_OUT"; then fail "axiom sweep found a non-whitelist axiom"
+    else fail "axiom sweep did not complete (lake/lean error above, not an axiom finding) — rerun"; fi
+  fi
 else
   fail "scripts/axiom_sweep.lean missing (the honesty sweep is mandatory)"
 fi

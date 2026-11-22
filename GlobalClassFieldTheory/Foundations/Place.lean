@@ -131,22 +131,33 @@ def adicCompletionRingEquiv (v : HeightOneSpectrum R) :
 
 end IsDedekindDomain.HeightOneSpectrum
 
-namespace IsGlobalField
-
-/-- A global field has finitely many archimedean places (NSW VIII §1). -/
--- blueprint: thm:infinite-place-global
-theorem finite_infinitePlace (K : Type*) [Field K] [IsGlobalField K] :
-    Finite (InfinitePlace K) :=
-  sorry
-
-end IsGlobalField
-
 /-- A field of positive characteristic has no archimedean places: a ring homomorphism into `ℂ`
-forces characteristic zero. So `S_∞ = ∅` for function fields, as in NSW VIII §3. -/
+forces characteristic zero (`RingHom.charZero`). So `S_∞ = ∅` for function fields, as in
+NSW VIII §3. -/
 -- blueprint: thm:infinite-place-global
 theorem NumberField.InfinitePlace.isEmpty_of_charP (K : Type*) [Field K] (p : ℕ) [Fact p.Prime]
     [CharP K p] : IsEmpty (InfinitePlace K) :=
-  sorry
+  ⟨fun w ↦ by
+    obtain ⟨φ, -⟩ := w.prop
+    have := φ.charZero
+    exact (Fact.out : p.Prime).ne_zero (CharP.eq K ‹_› (.ofCharZero K))⟩
+
+namespace IsGlobalField
+
+/-- A global field has finitely many archimedean places (NSW VIII §1): a number field has finitely
+many complex embeddings (`NumberField.InfinitePlace.fintype`), and a global field of
+characteristic `p > 0`, a finite extension of `𝔽_p(t)`, has none
+(`NumberField.InfinitePlace.isEmpty_of_charP`). -/
+-- blueprint: thm:infinite-place-global
+theorem finite_infinitePlace (K : Type*) [Field K] [IsGlobalField K] :
+    Finite (InfinitePlace K) := by
+  obtain _ | ⟨p, _, _, _⟩ := IsGlobalField.out (K := K)
+  · infer_instance
+  · have := charP_of_injective_algebraMap (algebraMap (RatFunc (ZMod p)) K).injective p
+    have := NumberField.InfinitePlace.isEmpty_of_charP K p
+    infer_instance
+
+end IsGlobalField
 
 namespace FunctionField
 
@@ -161,18 +172,27 @@ def ringOfIntegersAtInfinity : Subalgebra (RatFunc.inftyValuation Fq).valuationS
   integralClosure (RatFunc.inftyValuation Fq).valuationSubring K
 
 /-- For `K / 𝔽_q(t)` finite separable, `ringOfIntegersAtInfinity Fq K` is a Dedekind domain (a
-semilocal one: the integral closure of a discrete valuation ring). -/
+semilocal one: the integral closure of a discrete valuation ring). (NSW VIII §1, implicit.)
+
+The valuation ring `𝒪_∞` is a discrete valuation ring, the value group of
+`RatFunc.inftyValuation` being cyclic and nontrivial
+(`Valuation.valuationSubring_isDiscreteValuationRing`), hence Dedekind; its integral closure in
+the finite separable extension `K` of its fraction field `𝔽_q(t)` is Dedekind
+(`integralClosure.isDedekindDomain`). -/
 -- blueprint: def:ff-infinite-places
 instance ringOfIntegersAtInfinity.instIsDedekindDomain [FunctionField Fq K]
     [Algebra.IsSeparable (RatFunc Fq) K] :
     IsDedekindDomain (ringOfIntegersAtInfinity Fq K) :=
-  sorry
+  integralClosure.isDedekindDomain (RatFunc.inftyValuation Fq).valuationSubring (RatFunc Fq) K
 
-/-- For `K / 𝔽_q(t)` finite, `K` is the fraction field of `ringOfIntegersAtInfinity Fq K`. -/
+/-- For `K / 𝔽_q(t)` finite, `K` is the fraction field of `ringOfIntegersAtInfinity Fq K`: the
+fraction field of the valuation ring `𝒪_∞` is `𝔽_q(t)`, and the integral closure of a domain in a
+finite extension of its fraction field has that extension as fraction field
+(`integralClosure.isFractionRing_of_finite_extension`). (NSW VIII §1, implicit.) -/
 -- blueprint: def:ff-infinite-places
 instance ringOfIntegersAtInfinity.instIsFractionRing [FunctionField Fq K] :
     IsFractionRing (ringOfIntegersAtInfinity Fq K) K :=
-  sorry
+  integralClosure.isFractionRing_of_finite_extension (RatFunc Fq) K
 
 /-- The places of `K` over the place `∞` of `𝔽_q(t)`: the height-one primes of
 `ringOfIntegersAtInfinity Fq K`. -/
