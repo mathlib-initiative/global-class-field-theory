@@ -7,6 +7,7 @@ depends_on:
   - gcft-101-polynomial-finite-quotients
   - gcft-103-global-field
   - gcft-105-finite-ext-global
+  - gcft-106-height-one-to-finite-place
   - gcft-107-infinite-place-global
   - gcft-108-ff-infinite-places
   - gcft-111-adic-residue-finite
@@ -29,7 +30,7 @@ description: |
   proved nodes the same way, and TechDebt.md Part I §3 step 6 sweeps `\leanok` onto proved downstream
   nodes.
 
-  So far nine proof tasks have completed nodes (six of them in parallel from main @7ecaccb):
+  So far ten proof tasks have completed nodes (seven of them in parallel from main @7ecaccb):
   - gcft-108-ff-infinite-places (merged first) proved the two instances of `def:ff-infinite-places` and
     marked the node `\leanok` (a `definition`, so the statement only). Its four declarations are
     `FunctionField.ringOfIntegersAtInfinity`, `FunctionField.ringOfIntegersAtInfinity.instIsDedekindDomain`,
@@ -68,14 +69,30 @@ description: |
     `IsGlobalField.IdeleGroup.mem_sIdeles`, and marked `def:s-ideles` `\leanok` (statement and `proof`).
     Its three names are `IsGlobalField.IdeleGroup.sIdeles`, `IsGlobalField.IdeleGroup.mem_sIdeles` and
     `IsGlobalField.IdeleGroup.isOpen_sIdeles`.
-  All twenty-nine names are axiom-clean (`propext`, `Classical.choice`, `Quot.sound`; re-checked by
-  `#print axioms` on each merged tree). On the tree carrying all eleven nodes the tool prints `\leanok
-  NAME DOES NOT RESOLVE` for exactly these twenty-nine names and ends `blueprint DAG check: FAILED`.
+  - gcft-106-height-one-to-finite-place proved `toFinitePlace_injective`, built
+    `adicCompletionRingEquiv` with five pins and two helpers, and marked
+    `thm:height-one-to-finite-place` (statement and `proof`) and `def:finite-place-intrinsic` (a
+    `definition`, so the statement only) `\leanok`. The nine names of the first node are
+    `IsDedekindDomain.HeightOneSpectrum.toFinitePlace_injective`,
+    `IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv`, `Valuation.IsEquiv.eq_of_surjective`,
+    `IsDedekindDomain.HeightOneSpectrum.valuation_toHeightOneSpectrum_toFinitePlace`,
+    `IsDedekindDomain.HeightOneSpectrum.eq_adicCompletionRingEquiv`,
+    `IsDedekindDomain.HeightOneSpectrum.valued_adicCompletionRingEquiv_apply`,
+    `IsDedekindDomain.HeightOneSpectrum.valued_adicCompletionRingEquiv_symm_apply`,
+    `IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv_mem_integers_iff` and
+    `IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv_symm_mem_adicCompletionIntegers_iff`; the
+    five of the second are `IsGlobalField.FinitePlace`, `IsGlobalField.FinitePlace.toHeightOneSpectrum`,
+    `IsGlobalField.FinitePlace.completion`, `IsGlobalField.FinitePlace.integers` and
+    `IsDedekindDomain.HeightOneSpectrum.toFinitePlace`.
+  All forty-three names are axiom-clean (`propext`, `Classical.choice`, `Quot.sound`; re-checked by
+  `#print axioms` on each merged tree). On the tree carrying all thirteen nodes the tool prints `\leanok
+  NAME DOES NOT RESOLVE` for exactly these forty-three names and ends `blueprint DAG check: FAILED`.
   Every later task that completes a node adds to that list. The static run (without `--lean`) still
-  prints OK, but its "reused upstream" figure now counts the proved in-repo names as reused: 267 reused
-  / 343 NEW on that tree (610 names, including gcft-143's five NEW helpers, gcft-331's three API lemmas,
-  gcft-111's three helpers, gcft-119's two lemmas and gcft-127's API lemma), against 238 / 358 at the
-  scaffold. The gate is unaffected (it does not run this tool) and passes. Five reviews recorded the
+  prints OK, but its "reused upstream" figure now counts the proved in-repo names as reused: 281 reused
+  / 336 NEW on that tree (617 names, including gcft-143's five NEW helpers, gcft-331's three API lemmas,
+  gcft-111's three helpers, gcft-119's two lemmas, gcft-127's API lemma and gcft-106's seven helpers and
+  pins), against 238 / 358 at the scaffold. The gate is unaffected (it does not run this tool) and
+  passes. Five reviews recorded the
   finding in TechDebt.md Part II (**`\leanok` now also means …**, gcft-108; **`\leanok` has two meanings
   …**, gcft-103; **`\leanok` now has two readers …**, gcft-191; **The first in-repo `\leanok` nodes make
   `blueprint_dag_check.py --lean` check 6 report false negatives …**, gcft-331; **`\leanok` now has two
@@ -103,8 +120,9 @@ description: |
   - `python3 scripts/blueprint_dag_check.py --lean` -> `blueprint DAG check: OK` on a tree where
     `def:ff-infinite-places`, `def:global-field`, `thm:polynomial-finite-quotients`, `def:arch-units-rep`,
     `def:modulus`, `def:ray-class-group`, `thm:infinite-place-global`, `thm:finite-ext-global`,
-    `thm:fixed-field-global`, `thm:adic-residue-finite` and `def:s-ideles` are `\leanok` (plus any node
-    completed since). The twenty-nine names above are reported as proved in-repo.
+    `thm:fixed-field-global`, `thm:adic-residue-finite`, `def:s-ideles`,
+    `thm:height-one-to-finite-place` and `def:finite-place-intrinsic` are `\leanok` (plus any node
+    completed since). The forty-three names above are reported as proved in-repo.
   - Negative test (scratch copy, not committed): mark a node that still has a sorried declaration
     `\leanok` -> the tool FAILS and names that declaration. Mark a NEW node's name as one that exists
     upstream -> it still FAILS.
@@ -184,3 +202,24 @@ notes: |
   Quot.sound]` by `#print axioms` (and by a kernel-environment closure walk). The scope now covers the
   eleven nodes, and `depends_on` also lists gcft-105-finite-ext-global, gcft-111-adic-residue-finite and
   gcft-127-s-ideles. The deliverables are unchanged.
+
+  Updated 2026-11-22, when main @27c1400 was merged into the gcft-106-height-one-to-finite-place
+  branch (merge-conflict resolution by the gcft-106 worker). gcft-106 had marked
+  `thm:height-one-to-finite-place` and `def:finite-place-intrinsic` `\leanok` and hit the same false
+  alarm on their fourteen names (its task notes). Three nodes marked `\leanok` on main without an update
+  of this file are added at the same time, as the follow-ups of their reviews ask: gcft-105's
+  `thm:finite-ext-global` and `thm:fixed-field-global`, and gcft-127's `def:s-ideles`. On the merged tree
+  `--lean` FAILS on exactly thirty-eight names and nothing else: the nineteen above, gcft-105's two,
+  gcft-127's three and gcft-106's fourteen, each `[propext, Classical.choice, Quot.sound]` by
+  `#print axioms`. None of gcft-106's fourteen resolves in the upstream-only probe, so none duplicates a
+  Mathlib declaration. The scope now covers the twelve nodes, and `depends_on` also lists
+  gcft-105-finite-ext-global, gcft-106-height-one-to-finite-place and gcft-127-s-ideles. The deliverables
+  are unchanged.
+
+  Updated 2026-11-22, when main @8b394a1 (carrying gcft-111) was merged into the
+  gcft-106-height-one-to-finite-place branch by the reviewer at its third review (bookkeeping-only
+  conflict resolution, both updates above kept). On the merged tree `--lean` FAILS on exactly forty-three
+  names: the twenty-nine of the gcft-111 update and the fourteen of gcft-106, each `[propext,
+  Classical.choice, Quot.sound]` by `#print axioms`. The scope now covers the thirteen nodes, and
+  `depends_on` lists gcft-106-height-one-to-finite-place and gcft-111-adic-residue-finite. The
+  deliverables are unchanged.
