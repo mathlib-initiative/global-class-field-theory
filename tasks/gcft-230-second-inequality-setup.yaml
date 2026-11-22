@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-230-second-inequality-setup
 title: "Ch5 Second inequality: Chevalley's field T = K((K_Sˣ)^{1/p}) of degree p^s"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-223-kummer-nondegenerate
@@ -96,4 +96,40 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  gcft-230 worker (2026-11-22, on main @ 2bef5b2): `IsGlobalField.finrank_chevalleyField` PROVED,
+  axiom-clean ([propext, Classical.choice, Quot.sound]); statement unchanged. Census 274 -> 273
+  (-1, the target). Route (the blueprint sketch): `Field.finrank_kummerExtension` gives
+  `[T : K] = [K_S^x K^xp : K^xp]` (`Subgroup.relIndex`), which is `[K_S^x : K_S^x ∩ K^xp]`
+  (`Subgroup.relIndex_sup_right`), and `K_S^x ∩ K^xp = (K_S^x)^p` because `x^n` an S-unit forces
+  `x` an S-unit for `n != 0`; then `[K_S^x : (K_S^x)^p] = p^s` from the S-unit theorem
+  (`sUnits_fg`, `rank_sUnits`: rank `s - 1`) and the `p`-torsion `mu_p(K)` of order `p`. New
+  sorry-free helpers, each directly above its user in `SecondInequality/Chevalley.lean` with a
+  `-- blueprint: def:second-inequality-setup` anchor and added to the node's `\lean{}` list:
+  - `AddSubgroup.index_range_nsmul_eq_pow_finrank_mul_card_ker`: `[M : nM] = n ^ rank M * #M[n]`
+    for any finitely generated abelian `M` and any `n` (n = 0 included); Mathlib has only the
+    free case `AddSubgroup.index_range_nsmul`. Proof: torsion `T` finite
+    (`Module.finite_of_fg_torsion`), `M/T` free of the same rank
+    (`finrank_quotient_eq_of_le_torsion`), `[nM + T : nM] = [T : nT] = #T[n] = #M[n]`.
+  - `Subgroup.index_range_powMonoidHom_eq_pow_finrank_mul_card_ker`: its multiplicative form
+    (rank of `Additive G`).
+  - `ValuationSubring.pow_mem_unitGroup_iff`: `x^n ∈ A.unitGroup ↔ x ∈ A.unitGroup` (n != 0).
+  - `IsGlobalField.pow_mem_sUnits_iff`: the same for `sUnits K S`.
+  - `IsGlobalField.index_range_powMonoidHom_sUnits`: `[K_S^x : (K_S^x)^n] = n ^ #S` for
+    `mu_n ⊆ K`, `S ⊇ S_inf` nonempty — reusable by gcft-232/234 (the index count of
+    `thm:kummer-norm-group` needs `[K_S^x : K_S^xp] = p^s` again).
+  Blueprint hygiene follow-up (i) done: `IsGlobalField.IsChevalleySet` got its
+  `-- blueprint: def:second-inequality-setup` anchor and is in the node's `\lean{}` list.
+  Node `def:second-inequality-setup`: `\leanok` on statement and proof, `\lean{}` += the 5 helpers
+  and `IsChevalleySet`, statement `\uses{}` += `def:s-units` (`chevalleyField`'s body uses `sUnits`; reported
+  `direct` by `scripts/blueprint_uses_walk.py`, 0 real unreachable pairs), an "In Lean" paragraph.
+  Only `S ⊇ S_inf` and `S != ∅` of `IsChevalleySet` are used, and of `[Fact p.Prime]` only
+  `p != 0` (recorded in the docstring; the pinned statement is kept). New non-public imports in
+  Chevalley.lean: `Mathlib.GroupTheory.IndexNSmul`, `Mathlib.LinearAlgebra.Dimension.Torsion.Basic`
+  (proof-only). No new strict debt (0 markers), 0 own-module warnings.
+  Upstream suggestion S43 filed in `dashboard/upstream-suggestions.md` (index row + section): the
+  index formula (a) and `ValuationSubring.pow_mem_unitGroup_iff` (b); `exact?` fails on all three
+  under `import Mathlib`; import-minimal probes /tmp/gcft230/ProbeS43a.lean (IndexNSmul +
+  FiniteAbelian.Basic + Dimension.Torsion.Basic) and ProbeS43b.lean (ValuationSubring) axiom-clean.
+  No dependency (cft / local-cft) change needed.

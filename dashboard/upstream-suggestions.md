@@ -60,6 +60,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S40 | Characters into `μ_n`: `#Hom(G, μ_n) = #G` for `G` finite abelian of exponent dividing `n`; a nondegenerate pairing into `μ_n` is perfect; `G ⧸ N` has exponent dividing `n` when every `gⁿ ∈ N` | `GroupTheory/FiniteAbelian/Duality`, `GroupTheory/Exponent` | nothing sorried; the counting step of `thm:kummer-correspondence` (d) (`Field.kummerGalEquiv`, `Field.finrank_kummerExtension`, proved here, gcft-224) | proposed (→ `TechDebt.md` M28 (M22 until the worker's merge with `main` @ `6d6d9f0`, where gcft-126, gcft-115, gcft-117, gcft-196 and gcft-132 had meanwhile taken M22–M26); proofs ready; both import-minimal probes run by the worker and re-run by the reviewer at the gcft-224 review, 2026-11-22; S29 on the branch, S32 at the worker's merge with `main` @ `d21ac13`, where gcft-142, gcft-116 and gcft-194 had meanwhile taken S29–S31, renumbered S33 at its merge with `main` @ `b04818c`, where gcft-129 had taken S32, S34 at the reviewer's merge with `main` @ `9e1c1d8` at the gcft-224 approval review, where gcft-333 had meanwhile taken S33, and **S40** since the worker's merge with `main` @ `6d6d9f0` after that approval, where gcft-126, gcft-115, gcft-117, gcft-196 and gcft-132 had meanwhile taken S34–S38 — the gcft-224 task notes ("S33") and its `TechDebt.md` entries ("S33" / "S34", "M22"), kept verbatim, mean this row and M28; **S40** / **M28** since the second gcft-224 review's merge with `main` @ `7d997b2` (2026-11-22), where gcft-130 had meanwhile taken S39 and M27) |
 | S41 | Principal units of `ℤ_[p]` as `p`-th and `(p − 1)`-th powers (`PadicInt.exists_one_add_pow_mul_pow_eq`, `PadicInt.exists_pow_pred_eq`, `PadicInt.exists_pow_totient_eq`, `PadicInt.exists_pow_two_pow_eq`); `[ℤ_pˣ : 1 + p^r ℤ_p] = φ(p^r)` (`PadicInt.units_map_toZModPow_surjective`, `PadicInt.card_quotient_ker_units_map_toZModPow`); `ℚ_pˣ = p^ℤ ℤ_pˣ` (`Padic.exists_eq_zpow_mul_units`); `Φ_{p^r}` irreducible over `ℚ_[p]` (`Padic.irreducible_cyclotomic_prime_pow`); `(1 + c y)^p` with `p ∣ C(p, j)` factored out (`Nat.Prime.one_add_mul_pow_eq`) (proofs ready) | `NumberTheory/Padics/RingHoms` (or a new `NumberTheory/Padics/PrincipalUnits`), `NumberTheory/Padics/PadicIntegers`, `RingTheory/Polynomial/Cyclotomic/Eisenstein`, `Data/Nat/Choose/Dvd` | nothing sorried; the `ℚ_[p]` half of `thm:cyclotomic-norm-group` (proved at gcft-282; PR = move) | proposed (→ `TechDebt.md` M29, numbered at the gcft-282 review; filed by the gcft-282 worker, 2026-11-22; three import-minimal probes run by the worker and re-run by the reviewer at the gcft-282 review under `-DmaxSynthPendingDepth=3`, all clean and axiom-clean; the not-in-Mathlib greps re-run at `6c9a0a07` — genuine gaps) |
 | S42 | The product formula's norm form over Dedekind domains: `∏_v |x|_v = #(R ⧸ x)⁻¹` for any Dedekind `R` with finite quotients; `#(S ⧸ I) = #(R ⧸ relNorm I)` for separable extensions (Mathlib has only the `ℤ`-free case); `∏_w |x|_w = ∏_v |N_{L/K} x|_v`; for `𝔽_q(t)`: `v_∞` is surjective, `𝒪_∞` has residue field `𝔽_q`, `#(𝔽_q[t] ⧸ f) = q ^ deg f`, the product formula; `finprod` over a sum type | `RingTheory/Ideal/Norm/RelNorm`, `NumberTheory/NumberField/ProductFormula` (generalised to Dedekind domains), `FieldTheory/RatFunc/Valuation`, `RingTheory/Polynomial/…` (or `AdjoinRoot`), `Algebra/BigOperators/Finprod` | `thm:product-formula` (sorry-free since gcft-123) | proposed (→ `TechDebt.md` M30, numbered at the gcft-123 review; filed by the gcft-123 worker, 2026-11-22, as S41 on the branch (merged tree `main` @ `6af1996` + gcft-123); **S42** since the reviewer's merge with `main` @ `908975e` at the gcft-123 review, where gcft-282 had meanwhile taken S41 and M29 — the gcft-123 task notes ("S41"), kept verbatim, mean this row; proofs ready, all 24 names axiom-clean by the reviewer's own `#print axioms`) |
+| S43 | The index of the `n`-th powers in a finitely generated abelian group, `[M : nM] = n ^ rank M · #M[n]` (additive and multiplicative; Mathlib has only the free case `AddSubgroup.index_range_nsmul`); `xⁿ` is a unit of a valuation subring iff `x` is | `GroupTheory/IndexNSmul` (next to `index_range_nsmul`), `RingTheory/Valuation/ValuationSubring` (next to `mem_unitGroup_iff`) | nothing sorried; the group-theoretic and valuation steps of `IsGlobalField.index_range_powMonoidHom_sUnits` (`[K_Sˣ : K_Sˣⁿ] = n ^ #S`) and `IsGlobalField.finrank_chevalleyField` (`def:second-inequality-setup`, proved at gcft-230; PR = move) | proposed (filed by the gcft-230 worker, 2026-11-22; proofs ready, axiom-clean; both import-minimal probes and the `exact?` gaps under `import Mathlib` run by the worker) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -1791,3 +1792,47 @@ S40)*
   `𝒪_∞`, `Ring.HasFiniteQuotients`) ship with S14.
 - **Status.** proposed (proofs ready; all 24 `\lean{}` names of `thm:product-formula` `[propext, Classical.choice,
   Quot.sound]` in a `lake env lean` scratch on the gcft-123 tree).
+
+### S43 — the index of the `n`-th powers in a finitely generated abelian group; `n`-th roots of units of a valuation subring *(filed by the gcft-230 worker, 2026-11-22, on `main` @ `2bef5b2` + gcft-230)*
+- **Target.** (a) `Mathlib/GroupTheory/IndexNSmul.lean`, after `AddSubgroup.index_range_nsmul` (the free case), with
+  the new imports `Mathlib.GroupTheory.FiniteAbelian.Basic` (`Module.finite_of_fg_torsion`) and
+  `Mathlib.LinearAlgebra.Dimension.Torsion.Basic` (`finrank_quotient_eq_of_le_torsion`) — or a new file
+  `GroupTheory/FiniteAbelian/IndexNSmul.lean` importing both, if the import cost of `IndexNSmul.lean` should stay low.
+  (b) `Mathlib/RingTheory/Valuation/ValuationSubring.lean`, next to `ValuationSubring.mem_unitGroup_iff` (no new import).
+- **Statement.** Verbatim from `GlobalClassFieldTheory/SecondInequality/Chevalley.lean` (all three proved, axiom-clean,
+  0 warnings):
+  ```lean
+  -- (a) the general index formula, and its multiplicative form
+  theorem AddSubgroup.index_range_nsmul_eq_pow_finrank_mul_card_ker {M : Type*}
+      [AddCommGroup M] [Module.Finite ℤ M] (n : ℕ) :
+      (nsmulAddMonoidHom (α := M) n).range.index =
+        n ^ Module.finrank ℤ M * Nat.card (nsmulAddMonoidHom (α := M) n).ker
+  theorem Subgroup.index_range_powMonoidHom_eq_pow_finrank_mul_card_ker {G : Type*}
+      [CommGroup G] [Group.FG G] (n : ℕ) :
+      (powMonoidHom n : G →* G).range.index =
+        n ^ Module.finrank ℤ (Additive G) * Nat.card (powMonoidHom n : G →* G).ker
+  -- (b)
+  theorem ValuationSubring.pow_mem_unitGroup_iff {F : Type*} [Field F]
+      (A : ValuationSubring F) {x : Fˣ} {n : ℕ} (hn : n ≠ 0) :
+      x ^ n ∈ A.unitGroup ↔ x ∈ A.unitGroup
+  ```
+  (a) holds for every `n`, `n = 0` included (both sides are `#M`, which is `0` when `rank M ≠ 0`). The proof for `n ≠ 0`
+  splits off the torsion submodule `T` (finite): `[M : nM + T] = [M/T : n(M/T)] = n ^ rank M` by the free case, and
+  `[nM + T : nM] = [T : T ∩ nM] = [T : nT] = #T[n] = #M[n]`. The multiplicative form is the additive one on
+  `Additive G`; it is a separate statement, not an `@[to_additive]` pair, because `to_additive` cannot translate the
+  rank `Module.finrank ℤ (Additive G)` into `Module.finrank ℤ M`. (b) is `pow_eq_one_iff_of_nonneg` in the value
+  group.
+- **Not already in Mathlib.** At `6c9a0a07`: `GroupTheory/IndexNSmul.lean` has only the free case
+  `AddSubgroup.index_range_nsmul` (and `relIndex_map_nsmul`); grep `index_range_pow`, `pow_mem_unitGroup`: none;
+  under `import Mathlib`, `exact?` fails on all three statements (`/tmp/gcft230/Probe.lean`). The three names are absent
+  from the pinned build (`blueprint_dag_check.py --lean`: no NEW name exists upstream).
+- **Retires here.** Nothing sorried: they are the group-theoretic and valuation-theoretic steps of
+  `IsGlobalField.index_range_powMonoidHom_sUnits` (`[K_Sˣ : K_Sˣⁿ] = n ^ #S` for `μ_n ⊆ K`) and
+  `IsGlobalField.pow_mem_sUnits_iff` (`K_Sˣ ∩ Kˣⁿ = K_Sˣⁿ`), hence of `IsGlobalField.finrank_chevalleyField`
+  (`def:second-inequality-setup`, proved at gcft-230). The two `S`-unit statements belong with the `S`-unit theorem
+  (S8) once that is in Mathlib.
+- **Status.** proposed. Import-minimal probes (worker, 2026-11-22): (a) elaborates verbatim, axiom-clean, in a scratch
+  whose only imports are `Mathlib.GroupTheory.IndexNSmul`, `Mathlib.GroupTheory.FiniteAbelian.Basic` and
+  `Mathlib.LinearAlgebra.Dimension.Torsion.Basic` (`/tmp/gcft230/ProbeS43a.lean`), (b) in one whose only import is
+  `Mathlib.RingTheory.Valuation.ValuationSubring` (`/tmp/gcft230/ProbeS43b.lean`), both run with the lakefile's
+  `-DmaxSynthPendingDepth=3`: `[propext, Classical.choice, Quot.sound]`.
