@@ -19,44 +19,46 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-22 by the gcft-173 worker at the fourth merge of `main` — @ `bbbf90d` (gcft-152, gcft-128 and
-gcft-109, with their merges and review-time syncs since `2c9ce6d`) — into the gcft-173 branch, after its fourth review
-(ledger `f3043a1`, verdict approve) and the orchestrator's failed merge of that branch into `main`. This is a
-merge-conflict resolution, not a review (Part III: the gcft-173 fourth-merge entry after the fourth-review entry; Part II:
-**A merge race between two approved proof tasks …**). Regenerated on the merged tree by `python3 dashboard/generate.py`
-(the committed `dashboard/SUMMARY.md` is its output; it differs from `main`'s only in its proposals list, 3 → 4) and
-checked by `python3 scripts/sorry_census.py --set-baseline` (323 = `--total` = `main`'s baseline, unchanged); the
-per-directory sums below are `main`'s. gcft-173 moves no figure of the table: its one `sorry`
-(`TateCohomology.tateCohomologyPiIso`) stays anchored until the pin bump (rule 8 (d)), so the frontier is `main`'s —
-**323** anchored sorries in **48** files, 257 sorried declarations, baseline 323 — with the falls as itemised in the
-gcft-109 reviewer's sync this paragraph replaces: the proof tasks merged so far fall 369 → 321 anchored sorries / 295 →
-255 sorried declarations (gcft-108 −2, gcft-107 −2, gcft-106 −2, gcft-110 −1, gcft-109 −1; gcft-103 −1, gcft-101 −1,
+*Last synced: 2026-11-22 by the reviewer at the fifth review of `gcft-173-tate-cohomology-pi-upstream` (reviewed HEAD
+`bbd429b` = the fourth-review-approved content `f3043a1` + the worker's fourth merge of `main`, `5652bde` @ `bbbf90d`,
+bookkeeping-only, + its task-notes commit; HEAD already contains `main` @ `bbbf90d`, `git merge-base --is-ancestor main
+HEAD` true before and after the ledger commit — Part III, the gcft-173 fifth-review entry). This review-time sync
+supersedes the gcft-173 worker's fourth-merge sync (same figures, confirmed below) and, through it, the gcft-109 second
+review's sync at `e806f2e`. Regenerated on the reviewed tree by `python3 dashboard/generate.py`: the committed
+`dashboard/SUMMARY.md` is its output byte for byte (the gate's check 2b; `git status` clean after a fresh regeneration at
+this review) and differs from `main`'s only in the proposals list (3 → 4: this branch's `cft/0001` joins `main`'s three);
+`python3 scripts/sorry_census.py --total` = **323** = the committed baseline = `main`'s. gcft-173 moves no figure of the
+table: its one `sorry` (`TateCohomology.tateCohomologyPiIso`) stays anchored until the pin bump (rule 8 (d)), so the
+frontier is `main`'s — **323** anchored sorries in **48** files, 257 sorried declarations, baseline 323 — with the falls
+as itemised in the gcft-109 reviewer's sync: the proof tasks merged so far fall 369 → 321 anchored sorries / 295 → 255
+sorried declarations (gcft-108 −2, gcft-107 −2, gcft-106 −2, gcft-110 −1, gcft-109 −1; gcft-103 −1, gcft-101 −1,
 gcft-105 −1, gcft-102 −1, gcft-104 −1; gcft-119 −2; gcft-127 −1, gcft-128 −1; gcft-111 −3, gcft-112 −2; gcft-143 −2,
 gcft-141 −6, gcft-152 −2; gcft-191 −2, gcft-192 −3; gcft-221 −2; gcft-331 −6, gcft-332 −3; gcft-226, gcft-201, gcft-205
-and gcft-173 — rule 8 (d) — and gcft-03 move no figure), and gcft-267 adds its +2 anchored scaffold. Gate on the merged
-tree (my run): `GLOBAL-CFT GATE PASS` — build green (10936 jobs), census 323 ≤ 323, dashboard fresh and agreeing (323; 4
-open proposals), aggregator complete, `AXIOM SWEEP PASS — 1219 project decls scanned, 407 use sorryAx` (= `main`'s: this
-branch adds no declaration), anchoring OK, naming lint OK, **own-module warnings 0** with 257 `declaration uses sorry`
-notices, 0 strict sites, pins unchanged. The build-certified figures are `main`'s too: `python3
-scripts/blueprint_dag_check.py --lean` on the merged tree gives 222 nodes, 61 `\leanok` nodes (35 reused upstream + 26
-proved in-repo), 687 `\lean{}` names (242 reused upstream + 136 proved in-repo + 309 to prove, all realised in-repo), no
-`LISTED TWICE` line, `blueprint DAG check: OK` (critical-path depth 38), and the same 2 standing `\leanok` candidates
-(`def:global-ramification`, `def:global-dirichlet-density`). Strict debt stays 0; gcft-173 adds no marker here, and its
-patch adds none to CFT_clean (strict 792 → 792, `respectTransparency` 431 → 431 at the fourth review's re-run,
-`upstream-cft-2890574-…`; the series is byte-identical since). The only marker-class figure is still the 2 soft `change`
-sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable; routed to `gcft-116`). The one
-moving figure is the proposals line below the dependency table: 3 → 4 open (`main`'s `cft/0003`, `cft/0004`,
-`local-cft/0002`, and this branch's `cft/0001`). Dependency rows unchanged: the pins did not move (gate check 7:
-`cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`), and the `cft` row describes the PIN, which is what this
-build uses. CFT_clean's real `main` has moved past the figure the previous syncs give (§G44, `822d37df`): the mirror's
-`main` ref, updated 2026-11-22 10:14 +0100, is `66d91e10` = PR #63 = our `0004` (cut by the host 08:01 UTC, merged 08:24
-UTC), whose ledger entry is §G45 — two PRs past the pin; its Part IV still ends at M48. So `0001` is the series cut
-second and its CFT_clean entry becomes §G46 at the cut, the case its README provides for (Part III, the fourth-merge
-entry). **Inherited debt is unchanged at gcft-192's 135 CFT_clean marker sites** (itemised in the gcft-192 Part III
-entry): gcft-173's only Lean edit is the docstrings of its kept, anchored declaration, so it adds no dependency contact.
-The gcft-109 reviewer's sync written at `e806f2e` and the gcft-173 fourth-review sync written at `4445dac` are superseded
-by this one; the next review re-syncs this paragraph as a review-time sync. See the `Dependencies` block of
-`dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
+and gcft-173 — rule 8 (d) — and gcft-03 move no figure), and gcft-267 adds its +2 anchored scaffold. Gate on the reviewed
+tree (my run): `GLOBAL-CFT GATE PASS` — build green (10936 jobs, 0 `error:`), census 323 ≤ 323, dashboard fresh and
+agreeing (323; 4 open proposals), aggregator complete, `AXIOM SWEEP PASS — 1219 project decls scanned, 407 use sorryAx`
+(= `main`'s: this branch adds no declaration), anchoring OK, naming lint OK, **own-module warnings 0** with 257
+`declaration uses sorry` notices, 0 strict sites, pins unchanged. `python3 scripts/blueprint_dag_check.py` → OK
+(critical-path depth 38); the build-certified `--lean` figures are `main`'s (222 nodes, 61 `\leanok` = 35 reused
+upstream + 26 proved in-repo, 687 `\lean{}` names, no `LISTED TWICE`, the same 2 standing `\leanok` candidates
+`def:global-ramification`, `def:global-dirichlet-density`), the worker's merge run of `--lean` being on this very tree.
+Strict debt stays 0; gcft-173 adds no marker here (`annotations.json` byte-identical to `main`'s), and its patch adds
+none to CFT_clean (strict 792 → 792, `respectTransparency` 431 → 431 at this review's own re-run of
+`scripts/upstream_check.sh`, `upstream-cft-3437645-…`, on the byte-identical series). The only marker-class figure is
+still the 2 soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable; routed
+to `gcft-116`). The one moving figure is the proposals line below the dependency table: 3 → 4 open (`main`'s
+`cft/0003`, `cft/0004`, `local-cft/0002`, and this branch's `cft/0001`). Dependency rows unchanged: the pins did not
+move (gate check 7: `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`), and the `cft` row describes the PIN,
+which is what this build uses. Both dependency ledgers re-read at this review: CFT_clean's pinned ledger ends at §G43
+and its `main` mirror (`66d91e10`, updated 2026-11-22 10:14 +0100 = PR #63 = our `0004`) at **§G45**, Part IV at M48 —
+two PRs past the pin, so `0001`'s §G45 is the one renumbered to §G46 at the cut (verified by me: `git am --3way` of the
+series on `66d91e10` applies the two Lean commits cleanly and stops at commit 3 on the §G44+§G45/§G45 adjacent insert
+and the two dashboard stamps — Part III, the fifth-review entry); local-cft's latest Part III entry is still the
+2026-11-20 bump, its `SUMMARY.md` 0 strict / 0 sorries / 6 soft `convert`. **Inherited debt is unchanged at gcft-192's
+135 CFT_clean marker sites** (itemised in the gcft-192 Part III entry): gcft-173's only Lean edit is the docstrings of
+its kept, anchored declaration, so it adds no dependency contact, and the proposal's import closure is Mathlib plus its
+own `HomologyFunctorLimits`, so the prospective exposure at the bump is 0 marker sites. The next review re-syncs this
+paragraph. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -131,7 +133,17 @@ the two new modules, 7 documented residuals, banned 0, strict 792 → 792, `STAT
 reviewer behaves exactly as the README says (Lean commits clean, commit 3 stops on the §G44/§G45 adjacent insert and the
 two stamps); the upstream term `#print axioms` = `[propext, Classical.choice, Quot.sound]` and inhabits the verbatim
 global statement; held for the operator/Edison as a human-reviewed PR under the non-zero-count policy, the count being
-14 additions and 0 existing headers — Part III, the fourth gcft-173 entry). Reserved by the task set
+14 additions and 0 existing headers — Part III, the fourth gcft-173 entry; **fifth review 2026-11-22: approve** — after the
+worker's fourth merge of `main` (bookkeeping-only; the series, README and pin byte-identical to the fourth review's), the
+three-commit series re-verified by the reviewer again from scratch: `upstream_check.sh` PASS (`upstream-cft-3437645-…`:
+10688 jobs green, 0 warnings in the two new modules, 7 documented residuals, banned 0, strict 792 → 792,
+`STATEMENT-HEADERS CHANGED: 14` = 14 `+` / 0 `-`), tree `61a33ec6…` reproduced, all ten public declarations `#print
+axioms` = `[propext, Classical.choice, Quot.sound]`, the upstream type `Expr`-identical (`==`) to the verbatim global
+statement, the dashboard fresh modulo `meta.head`; new fact for the cut: CFT_clean `main` is now `66d91e10` = PR #63 =
+`cft/0004`, whose entry took §G45, so `0001`'s entry becomes **§G46** at the cut — `git am --3way` on `66d91e10`
+rehearsed by the reviewer: Lean commits clean, commit 3 stops on the adjacent insert (§G44+§G45 / §G45) and the two
+stamps, exactly the README's case "cut second takes §G46"; held for the operator/Edison as a human-reviewed PR under the
+non-zero-count policy — Part III, the fifth gcft-173 entry). Reserved by the task set
 (gcft-02; a proposal is the deliverable of each of these tasks, not yet filed):
 `upstream/local-cft/0001-adic-completion-local-field` (gcft-113), `0003-local-pow-index` (gcft-227);
 `upstream/cft/0002-tate-cohomology-colimit` (gcft-175).
@@ -1810,6 +1822,23 @@ does carry the regenerated files. The reviewer reads the series (`git format-pat
 `TechDebt.md`, `dashboard/SUMMARY.md`, `dashboard/index.html`, and is the only difference from a fresh regeneration the
 stamp?), not that line. (6) **Re-read (b) at every re-review.** Two approvals of a series are not transferable across a
 rule change; the re-review of a merge-race bounce re-derives the proposal checks (a)–(e) under the brief of the day.
+
+**A series' provisional §G number goes stale the moment a sibling PR lands in CFT_clean; the brief assigns the renumbering
+to the cutter, so an approved series is NOT re-cut for the number alone (gcft-173 fifth review).** Facts: proposal `0001`
+took §G45 at its revision (the next free number on CFT_clean `main` `822d37df`, §G44 = PR #62); `cft/0004` was cut first
+and merged as PR #63 (`66d91e10`, 10:14 +0100) with ITS entry as §G45, so `0001`'s §G45 now collides. The worker brief
+(rule 8 (b)) says what happens: "if two in-flight proposals collide the operator renumbers at cut time, and the
+`TechDebt.md` hunk is expected to need a 3-way resolution against current `main`". The reviewer's job is therefore to
+(1) re-derive the collision on the mirror (`git -C /tmp/global-cft/mirrors/cft.git show main:TechDebt.md | grep -oE
+'^### G[0-9]+' | sort -V | tail -1` → §G45), (2) rehearse `git am --3way` on current `main` in a `--shared --no-checkout`
+throwaway clone (`git -c user.name=… -c user.email=…` — the clone has no identity), confirm the Lean commits apply
+cleanly and commit 3 stops ONLY on the adjacent `TechDebt.md` insert and the two dashboard stamps, `git am --abort`,
+delete the clone, and (3) record the two strings the cutter renames (the `### G45.` heading and commit 3's subject) and
+that the body cites only §G43/§G44 and asks for Part IV M49 (still free). Re-cutting the approved series for the number
+would re-open a verified deliverable, cost a review round, and go stale again if a third series lands first; the
+README's "whichever is cut second takes §G46" already tells the host. What WOULD force a re-cut: a Lean conflict of the
+series with current `main` (none here: the two files are new and in no aggregator), or the pin moving (then the series
+is re-based on the new pin anyway, per the README).
 
 ---
 
@@ -10314,6 +10343,120 @@ strict 0; soft 2 under one key; inherited unchanged (gcft-192's 135 CFT_clean ma
 proposals 3 → 4 (this task's `0001`). `TateCohomology.tateCohomologyPiIso` stays sorried and anchored until the pin bump
 (rule 8 (d)). The adoption then takes the census 323 → 322, still exactly the one `sorry` of the deleted declaration, so
 the README's "drops by 1" needs no edit.
+
+### 2026-11-22 — task gcft-173-tate-cohomology-pi-upstream (fifth review, of `bbd429b` = the fourth-review-approved content `f3043a1` + the worker's fourth merge of `main` @ `bbbf90d`; HEAD already contained `main`; verdict approve)
+
+**Scope.** A merge-race bounce, not new work: the fourth review approved `4445dac` (ledger `f3043a1`); the orchestrator's
+merge into `main` failed on a `TechDebt.md` content conflict after gcft-152, gcft-128 and gcft-109 landed; the worker
+merged `main` @ `bbbf90d` (`5652bde`, bookkeeping conflicts only) and recorded it (`bbd429b`: task notes, the worker's
+labelled Part III fourth-merge entry, a worker-time mirror sync). `main...HEAD`: 8 files, +2032/−65 — the same content as
+the fourth review (`upstream/cft/0001-tate-cohomology-pi/` `series.patch` + `README.md`, both **byte-identical** to
+`f3043a1`'s — md5 `b7ad240a…` / `5d1cc255…`; the docstrings of `IdeleCohomology/TateCohomology.lean`, the statement,
+anchor and `sorry` of `tateCohomologyPiIso` untouched; the `thm:tate-cohomology-pi` node text; S25; `dashboard/SUMMARY.md`
+with 4 open proposals; the task file) plus this file. Against `main`, the only Lean difference in the whole tree is the
+docstring hunk of `TateCohomology.lean` (`git diff --stat main HEAD -- GlobalClassFieldTheory/ scripts/ lake-manifest.json
+lakefile.toml lean-toolchain dashboard/annotations.json` → that one file, +11/−5); `annotations.json`, the baseline (323),
+the pins and `scripts/` are `main`'s. Working tree clean.
+
+**Gate (run by me on `bbd429b`).** `bash scripts/global-cft-gate.sh` → **`GLOBAL-CFT GATE PASS`**: build green (10936 jobs,
+0 `error:`); census 323 ≤ baseline 323; dashboard fresh and agreeing (regeneration byte-identical; 323; 4 open proposals;
+dependencies line `cft@e73f1a875292 strict=792 respectT=431 · localClassFieldTheory@3a963635f03a strict=0 respectT=0
+sorry=0 · mathlib@6c9a0a07bbbc`); aggregator complete; `AXIOM SWEEP PASS — 1219 project decls scanned, 407 use sorryAx`
+(= `main`'s); anchoring OK; naming lint OK; **own-module warnings 0** (257 `declaration uses sorry` notices); `0 strict
+site(s), all annotated`; pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`. `python3
+scripts/blueprint_dag_check.py` → OK (depth 38). `git merge-base --is-ancestor main HEAD` true (`main` @ `bbbf90d`,
+unchanged during the review), so no review-time merge.
+
+**Merge-resolution integrity of the reviewer-owned ledger (the one thing new since the fourth review).** Line-multiset
+diff of `main`'s `TechDebt.md` against HEAD's: the only lines of `main` absent from HEAD are the 50 lines of `main`'s
+mirror paragraph (superseded by the sync) and the 4 lines of the proposals paragraph that the union rewrites (`**3**` →
+`**4**`, the `0001` clause, the reserved list); all 87 `###` headings and all bold Part II titles of `main` are present
+(the one "missing" bold string is the mirror paragraph's own). The worker's fourth-merge entry and its Part II claims
+match what I measured. `dashboard/upstream-suggestions.md`: 25 `### S` headings, 25 index rows, S25 unrenumbered
+(`main` filed no new S-entry since `2c9ce6d`). `dashboard/SUMMARY.md` differs from `main`'s only in the proposals list.
+
+**Proposal re-verified by me, again from scratch (rule: two approvals are not transferable; the brief of the day is the
+fourth review's).** (a) `KEEP_SCRATCH=1 bash scripts/upstream_check.sh cft upstream/cft/0001-tate-cohomology-pi` →
+**`UPSTREAM CHECK cft upstream/cft/0001-tate-cohomology-pi: PASS`** (logs `/tmp/global-cft/scratch/upstream-cft-3437645-
+0001-tate-cohomology-pi.logs`; scratch deleted after the probes below, inode hygiene): `git am --3way` applies the 3
+commits / 5 files on `base e73f1a875292`, tree **`61a33ec6d25c…`** (the README's hash); full patched CFT_clean `lake build`
+"Build completed successfully" (10688 jobs; `HomologyFunctorLimits` 1.6 s, `Products` 6.5 s, **0 warnings in the two new
+modules**); `warning: CFT/…` 7 = the 7 documented residuals (§G43 (C)), 0 unexpected; banned tokens on added lines 0;
+**dashboard strict 792 → 792**; **`STATEMENT-HEADERS CHANGED: 14`** — `statement-headers.txt` lists exactly 14 `+` lines
+(4 `HomologyFunctorLimits`, 10 `Products` incl. the 4 `private` helpers) and **0 `-` lines: no existing CFT_clean statement
+edited or removed**. (b) In the kept scratch, a probe file importing `Products`: `#print axioms` of all ten public
+declarations (`tateCohomologyPiIso`, `tateCohomologyPiIso_hom_comp_π`, the four `preservesLimitsOfShape_*` instances of
+`Products`, the three of `HomologyFunctorLimits`, the closure instance) = `[propext, Classical.choice, Quot.sound]`; the
+verbatim global statement `{k G : Type u} [CommRing k] [Group G] [Fintype G] {ι : Type u} (A : ι → Rep.{u} k G) (n : ℤ) :
+tateCohomology (∏ᶜ A) n ≅ ∏ᶜ fun i => tateCohomology (A i) n` restated and closed by the upstream term, `rfl`-equal to it,
+and the two `ConstantInfo.type`s **`Expr`-identical (`==`)**. Hygiene re-measured on the applied files: 0
+`set_option`/`erw`/`change`/`attribute [local …]`/`implicit_reducible`/`nolint`/banned tokens, no URL or other
+formalisation named, every line ≤ 100 characters (counted in characters), docstrings on all 14 declarations. (c) CFT_clean's
+own bookkeeping in the series and fresh: the applied `TechDebt.md` carries §G45 after §G43 (+9 lines, 0 removed); `git diff
+e73f1a87 HEAD -- dashboard/` = the `SUMMARY.md` stamp line and `index.html`'s stamp + JSON `meta` line (`totalModules`
+1267 → 1269); CFT_clean's `python3 dashboard/generate.py` re-run by me at the applied tip (`UPSTREAM_GIT_MIRROR` = the
+mirror; strict 792 / `erw` 170 / soft `change` 1688 / 86 resolved unchanged) differs from the committed dashboard **only in
+`meta.head`** (`1ef05cdd5` → the re-created tip) — `items`, `graph`, `resolved`, `roadmap`, `seams` equal as parsed JSON,
+`SUMMARY.md` identical but for the stamp. (d) **New fact, verified on the mirror:** CFT_clean `main` is `66d91e10` = PR #63
+= `cft/0004` (`80347756 docs(debt): G45 HerbrandLattice ledger entry`), its highest §G is **§G45** and Part IV ends at M48;
+so `0001` is the series cut second and its entry becomes **§G46**, the case its README names ("whichever of the two PRs is
+cut second takes §G46 (the operator renumbers at cut time)") and the worker brief assigns to the cutter. Rehearsed by me
+in a `--shared --no-checkout` throwaway clone of the mirror at `66d91e10` (deleted afterwards): `git am --3way series.patch`
+applies the two Lean commits cleanly (`98945a11`, `061ab55d`) and stops at commit 3 with `UU TechDebt.md` (the adjacent
+insert: HEAD's §G44 + §G45 against ours), `UU dashboard/SUMMARY.md`, `UU dashboard/index.html` (the stamps) — nothing else.
+The cutter renames two strings (`### G45.` → `### G46.`; commit 3's subject); the entry's body cites only §G43/§G44; M49 is
+still free. Re-cutting now for the number alone is not asked (Part II, **A series' provisional §G number goes stale …**).
+(e) Rule 8 (d): the local declaration is the honest anchored `sorry` with THE statement (byte-identical to the scaffold)
+and the docstring/`notes:` pointer; of the 13 short names the patch declares only `tateCohomologyPiIso` (the one the
+adoption deletes) is declared in `GlobalClassFieldTheory/`, and it has no user outside its file; `Products` is in no
+CFT_clean aggregator, so the pin bump alone cannot clash. (f) README unchanged since the fourth review and still accurate
+except for the dated facts it declares provisional (`main` `822d37df` → `66d91e10`; §G45 → §G46) — both covered by its
+own "cut second" clause; the adoption diff's anchors are present on this tree.
+
+**Checks (brief).** 1 statement faithfulness: **PASS** — declaration = node = the step of NSW (8.1.2)'s proof "Tate
+cohomology of a finite group commutes with direct products"; arbitrary `ι : Type u` covers the infinite `∏_{v∉S} U_L(v)`;
+`[Fintype G]` is Mathlib's `tateCohomology`'s own hypothesis; the upstream type is `Expr`-identical to the global one;
+`K : Type`/`SeparableClosure`/`IsGlobalField`/`inv` conventions not touched by this node. 2 right stacks: **PASS** —
+Mathlib's `tateCohomology` at finite layers, proved inside CFT_clean's `TateCohomology` namespace as the canonical
+comparison map `PreservesProduct.iso (tateCohomologyFunctor n) A`; no local re-proof, no dependency definition copied.
+3 reference discipline: **PASS** (NSW only; the homological algebra dualises Mathlib's own files, named as such). 4
+genuinely proved: **PASS** upstream — axiom-clean; the blueprint's canonical construction, with the spec lemma
+`tateCohomologyPiIso_hom_comp_π`; `[Finite G]` enters only in the chains instance, where NSW's "degreewise finitely
+generated free" does. 5 quality: **PASS** — module docstrings complete, docstrings on every declaration incl. `private`,
+Mathlib naming, terminal `simp` only (two closing sites), `rw` throughout, 0 warnings in the new modules; global side 0
+own-module warnings. Dependency proposal (a)–(e): **all PASS** — gate PASS; no marker added or hidden and the series carries
+CFT_clean's §G-entry + regenerated dashboard, fresh modulo the stamp; `STATEMENT-HEADERS CHANGED: 14`, all additions, 0
+existing — NOT auto-mergeable, held for Edison as a human-reviewed PR; honest anchored `sorry` with the `notes:` pointer;
+README complete. Debt ledger updated and committed: this entry.
+
+**Mirror.** Re-synced at `bbd429b` as a review-time sync (paragraph above the table; the gate's regeneration
+byte-identical): 323 sorries / 48 files / 257 sorried declarations / baseline 323; strict 0; soft 2 (1 file, 1 key); open
+proposals 4 (`cft/0001`, `cft/0003`, `cft/0004`, `local-cft/0002`), 3 reserved; dependency rows unchanged (`cft`
+`e73f1a875` 792 / 431; `localClassFieldTheory` `3a963635f` 0 / 0 / 0, 6 soft `convert`; `mathlib` `6c9a0a07`).
+**Debt added:** none here (0 strict sites, `annotations.json` = `main`'s); none in CFT_clean under the series (strict
+792 → 792, `respectTransparency` 431 → 431, `erw` 170, soft `change` 1688; the one uncounted `convert … using 1` is named in
+§G45 (B)). **Debt removed:** none to remove (no marked declaration touched). **Net delta:** strict 0 → 0; soft 2 → 2;
+inherited 0 → 0. **Frontier (against `main`):** 323 → 323 anchored sorries (baseline 323), 257 → 257 sorried declarations —
+delta 0 by design (rule 8 (d)); the pin bump with the README's adoption drops exactly the one `sorry` of the deleted
+placeholder (323 → 322 on today's `main`) and takes `thm:tate-cohomology-pi` to `\leanok`. **Inherited:** none — this repo
+gains no proof; the patch's import closure is Mathlib plus its own `HomologyFunctorLimits`, no debt-carrying CFT_clean
+module (prospective exposure at the bump: 0 marker sites). **Dependency pins seen:** cft `e73f1a875292` (792 strict / 431
+`respectTransparency`; pinned ledger ends §G43; mirror `main` `66d91e10` ends §G45, Part IV M48), localClassFieldTheory
+`3a963635f03a` (0 / 0 / 0; 6 soft `convert`; latest Part III entry the 2026-11-20 bump), mathlib `6c9a0a07bbbc`. Three
+ledgers read. **Sync:** `main` `bbbf90d` is an ancestor of HEAD at review time and after the ledger commit; no
+review-time merge.
+
+**Where the difficulty lies / open items (non-blocking, routed).** (1) Operator items at PR-cut time: renumber `0001`'s
+entry to §G46 (two strings) and resolve the adjacent-insert conflict as the README describes; the `dashboard files` line of
+`upstream_gate_lib.sh` still cannot certify a stamped dashboard; `upstream_check.sh` (and any `lake env lean` in its
+scratch) still writes the shared closure's git config (10 `remote URL changed` per run — this review made two such runs;
+the global builds read only, and the gate run after them passed). (2) The Mathlib ask of `HomologyFunctorLimits.lean` is
+S25 here and a Part IV M-entry (M49) in CFT_clean once the PR merges — no M-entry in this repo's Part IV, by design.
+(3) Adoption at the pin bump: README steps 1–5; gcft-174 and its dependents inherit "pending upstream 0001" until then.
+(4) Merge-race exposure: this is the fifth review of a deliverable approved four times; every bounce was a `TechDebt.md`
+content conflict with a sibling ledger commit. Nothing in this branch can shrink that window further (its only moving
+part is bookkeeping); the structural fix — ledger entries appended under per-task anchors or merged by the orchestrator
+with a union driver for `TechDebt.md` — is an operator item, recorded here so it is not re-discovered.
 
 ---
 
