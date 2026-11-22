@@ -178,3 +178,29 @@ notes: |
   `python3 scripts/sorry_census.py --set-baseline` -> 281; `python3 scripts/blueprint_dag_check.py --lean` -> OK;
   `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 281 <= 281; AXIOM SWEEP PASS 1531 decls / 284 use
   sorryAx; anchoring OK; naming OK; 0 own-module warnings; 0 strict sites; pins OK).
+
+  MERGE 2 (after the approval; orchestrator merge-race feedback, 2026-11-22). The orchestrator's merge of the approved
+  tip `7bbbe5a` (the gcft-144 review's ledger commit on `0bdd520`) into `main` failed: `main` had moved on from
+  `6d6d9f0` (gcft-130-ff-units, gcft-224-kummer-gal-equiv; then, during this merge, gcft-282-cyclotomic-norm-group, so
+  a first resolution against `6af1996` was discarded and this is ONE merge commit, of `main` @ `908975e`, on the
+  approved tip). `git merge main` conflicted in `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`
+  only; Lean (`Foundations/SUnits.lean`, `SecondInequality/KummerTheory.lean`,
+  `InvariantMap/CyclotomicNormGroup.lean`, `InvariantMap/Reciprocity.lean`, the root import), blueprint,
+  `dashboard/upstream-suggestions.md` and the three task files auto-merged, disjoint (`git diff main` on
+  `GlobalClassFieldTheory/`, `blueprint/` and `upstream-suggestions.md` equals `git diff 6d6d9f0 7bbbe5a` there,
+  index/hunk lines stripped; `Galois/PlacesOver.lean` byte-identical to the reviewed file). Resolution: `SUMMARY.md`
+  and the baseline regenerated on the merged tree, 274 = 279 (main) - 5 (differs from main's only in the total and the
+  two `Galois.PlacesOver` rows); `TechDebt.md` by the union rule — main's "Last synced" paragraph + a labelled worker
+  *Sync addendum*, frontier row = main's with this task's three edits on top, main's Part II notes and Part III
+  entries first and this task's after them (byte-identical), a labelled Part III merge entry that also keeps the
+  superseded gcft-144 review sync verbatim; Part IV auto-merged (this task's M6 paragraph). No S-/M-number claimed,
+  so nothing renumbered (main's S39-S41, M27-M29 untouched). Union checked by script: every block of both parents
+  byte-identical and in order except the mirror table (frontier row), M6 (branch's), M14 and the proposals paragraph
+  (main's) and the moved review sync. Merged-tree validation: `lake build` green (10976 jobs; 218 sorry notices =
+  main's 223 - 5); GLOBAL-CFT GATE PASS (census 274 <= 274; AXIOM SWEEP PASS 1615 decls / 280 sorryAx vs main 1602 /
+  309, i.e. the review's +13 / -29; 0 own-module warnings; 0 strict sites; 6 open proposals; pins OK);
+  `blueprint_dag_check.py --lean` OK (79 \leanok = 36 + 43; 894 \lean{} names; all 633 \leanok names resolve; 261 NEW
+  realised; depth 36); `#print axioms` of the 25 \lean{} names of def:local-extension (+ Place.algebraOfLiesOver,
+  Place.denseRange_algebraMap) on the merged oleans: [propext, Classical.choice, Quot.sound], no sorryAx; kernel
+  closure 39 298 constants, 0 CFT.* / 0 LocalClassFieldTheory.*; fresh `lake env lean` of PlacesOver.lean with the
+  lakefile options: exit 0, two notices (thm:local-degree, gcft-145). Status stays complete.

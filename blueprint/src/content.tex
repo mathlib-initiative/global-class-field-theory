@@ -1232,17 +1232,78 @@ function fields), is finite. (Mathlib.)
 
 \begin{theorem}[The $S$-unit theorem for function fields]
 \label{thm:ff-units}
-\lean{FunctionField.rank_sUnits}
+\lean{FunctionField.rank_sUnits, FunctionField.finite_setOf_forall_mem,
+  FunctionField.finite_quotient_ringOfIntegers_sup_ringOfIntegersAtInfinity,
+  FunctionField.exists_notMem_forall_ne_mem, FunctionField.closure_insert_range_frobenius_eq_top,
+  FunctionField.isOfFinOrder_of_forall_mem, FunctionField.valuationOfNeZero_eq_one_of_forall_ne,
+  FunctionField.exists_valuationOfNeZero_ne_one,
+  RatFunc.exists_mem_degreeLT_X_pow_mul_sub_mem_valuationSubring,
+  Algebra.IsSeparable.of_adjoin_range_frobenius_eq_top,
+  Subfield.closure_insert_range_frobenius_eq_top_of_notMem,
+  IsGlobalField.FinitePlace.mem_iff_valuation_le_one,
+  IsGlobalField.FinitePlace.mem_iff_valuationOfNeZero_le_one,
+  IsGlobalField.FinitePlace.mem_unitGroup_iff_valuationOfNeZero_eq_one,
+  IsGlobalField.FinitePlace.exists_notMem_forall_ne_mem_notMem_range_frobenius,
+  IsGlobalField.finiteDimensional_adjoin_of_transcendental,
+  IsGlobalField.isSeparable_adjoin_of_transcendental,
+  IsGlobalField.exists_valuationOfNeZero_of_forall_ne_mem}
 \uses{def:s-units, thm:ff-places-partition, thm:class-group-finite, def:global-field}
+\leanok
 For a global function field and a finite nonempty set $S$ of places, $K_S^\times$ is finitely
-generated with torsion the nonzero constants and rank $\#S-1$. (NSW VIII~\S3 uses it; proof not in
-NSW.)
+generated of rank $\#S-1$ (\texttt{rank\_sUnits}; the rank is
+\texttt{Module.finrank ℤ (Additive (sUnits K S))}, the rank of the free part, the torsion being the
+nonzero constants). (NSW VIII~\S3 uses it; proof not in NSW.) On the way: the constants, the elements
+of $K$ lying in every finite place, are finitely many (\texttt{finite\_setOf\_forall\_mem}); the genus
+is finite, $K/(R+R_\infty)$ being finite for the rings of integers $R$ away from and $R_\infty$ at
+infinity (\texttt{finite\_quotient\_ringOfIntegers\_sup\_ringOfIntegersAtInfinity}); some function has
+a pole at one place only (\texttt{exists\_notMem\_forall\_ne\_mem}); and for two places $v\ne v'$ some
+function has a zero or pole at $v$ and divisor supported on $\{v,v'\}$
+(\texttt{exists\_valuationOfNeZero\_ne\_one}).
 \end{theorem}
 \begin{proof}
-The divisor map $K_S^\times/\kappa^\times\to\Z^S$ is injective (a function without zeros or poles is
-constant) with image contained in the degree-zero sublattice; the image has finite index there
-because $\mathrm{Pic}^0$ of the $S$-integers is finite (finiteness of the class group plus the
-degree), giving rank $\#S-1$.
+\leanok
+\uses{thm:ff-separating-transcendental, thm:height-one-to-finite-place, def:ff-adele-ring,
+  def:ff-infinite-places, thm:infinite-place-global, def:finite-place-intrinsic, def:finite-place}
+The route avoids divisors and Riemann--Roch, and deviates from the scaffold sketch (which went through
+$\mathrm{Pic}^0$). All places are finite (Theorem~\ref{thm:infinite-place-global}).
+
+\emph{Constants.} An $x$ lying in every finite place lies in every localisation of $R$ and of
+$R_\infty$, so it is integral over $\F_q[t]$ and over $\OO_\infty$; the coefficients of its minimal
+polynomial over $\F_q[t]$ lie in $\F_q[t]\cap\OO_\infty=\F_q$
+(\texttt{minpoly.isIntegrallyClosed\_eq\_field\_fractions'}), so $x$ is a root of one of the finitely
+many nonzero polynomials over $\F_q$ of degree $\le[K:\F_q(t)]$. Hence a unit lying in every finite
+place has finite order, and a unit without zeros or poles outside one place $v$ has none at $v$ either
+(it or its inverse lies in every finite place).
+
+\emph{Upper bound.} Fix $v_1\in S$. The valuations at $S\setminus\{v_1\}$ map $K_S^\times$ to
+$\Z^{S\setminus\{v_1\}}$ with finite kernel (constants), so $K_S^\times$ is finitely generated of rank
+$\le\#S-1$ (rank--nullity over $\Z$).
+
+\emph{Genus and a function with one pole.} For a basis $b_i\in R$ of $K/\F_q(t)$ and $c$ with
+$t^{-c}b_i\in R_\infty$, expanding the coordinates of $x\in K$ at $\infty$ to order $c$
+($f=P+A/t^c+Q$, $\deg A<c$, $t^cQ\in\OO_\infty$) writes $x\equiv\sum(A_i/t^c)b_i$ modulo
+$R+R_\infty$: finitely many classes. $R_\infty$ has finitely many height-one primes (the places over
+$\infty$, Definition~\ref{def:ff-adele-ring}), so it is a principal ideal domain; for a generator $\pi$ of one of them, $v_0$, the
+classes of the powers of $z=\pi^{-1}$ repeat: $z^{j+1}-z^{i+1}=r+s$ with $i<j$, $r\in R$,
+$s\in R_\infty$, and $g=r$ has a pole at $v_0$ and at no other place.
+
+\emph{A separating such function.} Taking $g$ of minimal pole order, $g$ is not a $p$-th power. For a
+separable presentation $K/\F_p(t)$ (Theorem~\ref{thm:ff-separating-transcendental}),
+$K=\F_p(t)(K^p)=K^p(t)$ ($\F_p$ is perfect), so $[K:K^p]\le p$, while $g\notin K^p$ has degree $p$
+over $K^p$ ($K/K^p$ is purely inseparable): $K=K^p(g)=\F_p(g)(K^p)$. A finite extension $K/F$ with
+$K=F(K^p)$ is separable ($K=L(K^{p^m})$ for all $m$, $L$ the separable closure of $F$, and
+$K^{p^e}\subseteq L$ for the exponent $e$ of $K/L$); $K/\F_p(g)$ is finite as $g$ is transcendental
+and $K$ has transcendence degree one.
+
+\emph{Lower bound.} The integral closure $A$ of $\F_p[g]$ in $K$ (for the presentation
+$t\mapsto g$) has finite class group (Theorem~\ref{thm:class-group-finite}); its height-one primes are
+the places other than $v_0$, which contain $g$ (Theorems~\ref{thm:ff-places-partition},
+\ref{thm:height-one-to-finite-place}). For $u\ne v_0$ a power $\mathfrak p_u^n=(a_u)$ is principal:
+$a_u$ has a zero at $u$, a pole at $v_0$ and no other zero or pole. For $v\ne v'$, $a_v$, $a_{v'}$
+(or $a_{v'}$ alone, or $a_v$ alone, when $v$ or $v'$ is $v_0$) combine to a unit with divisor
+supported on $\{v,v'\}$, nonzero at $v$. For $v\in S\setminus\{v_1\}$ these units, supported on
+$\{v,v_1\}\subseteq S$, are $S$-units whose images in $\Z^{S\setminus\{v_1\}}$ form a diagonal family
+with nonzero diagonal, so the rank is $\ge\#S-1$.
 \end{proof}
 
 \begin{theorem}[The $S$-unit theorem]
@@ -2430,7 +2491,10 @@ $\sigma^n=1$ (\texttt{Field.isAbelianGalois\_kummerExtension}).
 \begin{theorem}[The Kummer correspondence]
 \label{thm:kummer-correspondence}
 \lean{Field.kummerPairing_nondegenerate, Field.kummerGalEquiv, Field.finrank_kummerExtension,
-  Field.exists_kummerExtension_eq}
+  Field.exists_kummerExtension_eq, Field.kummerGalEquiv_apply_mk,
+  Field.range_powMonoidHom_subgroupOf_le_ker_kummerPairing,
+  CommGroup.card_monoidHom_rootsOfUnity_of_exponent_dvd,
+  MonoidHom.bijective_of_injective_of_injective_flip, QuotientGroup.exponent_dvd_of_forall_pow_mem}
 \uses{thm:kummer-galois-abelian, def:kummer-pairing, def:galois-units-rep}
 The Kummer pairing is well defined, bimultiplicative and nondegenerate, so
 $\Gal(K(\Delta^{1/n})/K)\cong\Hom(\Delta/K^{\times n},\mu_n)$ and $[K(\Delta^{1/n}):K]=[\Delta:K^{\times n}]$;
@@ -2450,6 +2514,22 @@ pairing trivially with $\Delta$ fixes the generators and is the identity
 (\texttt{Field.kummerExtension\_algHom\_ext}); an $n$-th root $\alpha\in K(\Delta^{1/n})$ of $a$ fixed by every
 $\sigma$ lies in $K$ because $K(\Delta^{1/n})/K$ is finite Galois (\texttt{Field.isGalois\_kummerExtension}),
 so $a=\alpha^n\in K^{\times n}$; conversely an $n$-th root $b\in K^\times$ of $a=b^n$ is fixed by every $\sigma$.
+
+In Lean, the isomorphism and the degree (\texttt{Field.kummerGalEquiv}, \texttt{Field.finrank\_kummerExtension};
+hard node 4 (d)): since $K^{\times n}$ lies in the right kernel
+(\texttt{Field.range\_powMonoidHom\_subgroupOf\_le\_ker\_kummerPairing}), $\sigma\mapsto(aK^{\times n}\mapsto
+\langle\sigma,a\rangle)$ is a homomorphism $\Gal(K(\Delta^{1/n})/K)\to\Hom(\Delta/K^{\times n},\mu_n)$, explicit data
+(\texttt{QuotientGroup.lift} of the pairing; \texttt{Field.kummerGalEquiv\_apply\_mk}). The counting: for a
+finite abelian group $G$ of exponent dividing $n$, every homomorphism $G\to K^\times$ lands in $\mu_n(K)$, so
+$\#\Hom(G,\mu_n)=\#G$ by the duality of finite abelian groups
+(\texttt{CommGroup.card\_monoidHom\_rootsOfUnity\_of\_exponent\_dvd}). A pairing $A\times B\to\mu_n$ with both kernels
+trivial, $B$ finite abelian of exponent dividing $n$, embeds $A$ into $\Hom(B,\mu_n)$, so $A$ is finite abelian of
+exponent dividing $n$ and $\#A\le\#B$; it embeds $B$ into $\Hom(A,\mu_n)$, so $\#B\le\#A$; hence
+$A\to\Hom(B,\mu_n)$ is bijective (\texttt{MonoidHom.bijective\_of\_injective\_of\_injective\_flip}). Here
+$A=\Gal(K(\Delta^{1/n})/K)$ and $B=\Delta/K^{\times n}$, of exponent dividing $n$
+(\texttt{QuotientGroup.exponent\_dvd\_of\_forall\_pow\_mem}), with the kernels of
+\texttt{Field.kummerPairing\_nondegenerate}; and $[K(\Delta^{1/n}):K]=\#\Gal(K(\Delta^{1/n})/K)=
+\#\Hom(\Delta/K^{\times n},\mu_n)=[\Delta:K^{\times n}]$.
 \end{proof}
 
 \begin{theorem}[Unramified Kummer extensions of local fields]
@@ -2931,28 +3011,66 @@ $x\mapsto x^{q^{\deg v}}$, so $(a,M/K)$ acts as $x\mapsto x^{q^{\sum_vv(a)\deg v
 formula $\sum_vv(a)\deg v=0$.
 \end{proof}
 
+\begin{definition}[$p$-adic numbers and cyclotomic Eisenstein polynomials (Mathlib, local-cft)]
+\label{def:padic-mathlib}
+\lean{Padic, PadicInt, PadicInt.toZModPow, PadicInt.ker_toZModPow, instIsNonarchimedeanLocalFieldPadic,
+  Rat.HeightOneSpectrum.primesEquiv, Rat.HeightOneSpectrum.adicCompletion.padicEquiv,
+  Rat.HeightOneSpectrum.adicCompletion.padicEquiv_bijOn, cyclotomic_prime_pow_comp_X_add_one_isEisensteinAt,
+  IsPrimitiveRoot.sub_one_norm_isPrimePow, IsAdicComplete.exists_eq_add_mul_eval}
+\leanok
+Mathlib's $p$-adic numbers $\Q_p$ and integers $\Z_p$, the reductions $\Z_p\to\Z/p^r$ (kernel
+$p^r\Z_p$), the nonarchimedean local field structure of $\Q_p$, and the isomorphism between the
+completion of $\Q$ at a height-one prime $(q)$ of $\Z$ and $\Q_q$, which carries the integers onto
+$\Z_q$; the Eisenstein property of $\Phi_{p^r}(X+1)$ at $p$ and the norm $N(\zeta-1)=p$ of a
+primitive $p^r$-th root of unity ($p^r\ne2$) over a field where $\Phi_{p^r}$ is irreducible; and
+local-cft's Hensel lemma without monic polynomial ($y=t+c\,h(y)$ is solvable for $c$ in the ideal of
+definition of a complete ring). (Mathlib; local-cft.)
+\end{definition}
+
 \begin{theorem}[Norm groups of the cyclotomic extensions of $\Q_p$]
 \label{thm:cyclotomic-norm-group}
-\lean{Padic.mem_range_norm_cyclotomic_iff}
+\lean{Padic.mem_range_norm_cyclotomic_iff, IsCyclotomicExtension.Padic.mem_range_norm_iff,
+  IsGlobalField.FinitePlace.exists_padic_ringEquiv, Padic.irreducible_cyclotomic_prime_pow,
+  Padic.exists_eq_zpow_mul_units, PadicInt.exists_one_add_pow_mul_pow_eq, PadicInt.exists_pow_pred_eq,
+  PadicInt.exists_pow_totient_eq, PadicInt.exists_pow_two_pow_eq, PadicInt.exists_isUnit_five_pow_two_pow,
+  PadicInt.exists_sub_eq_two_mul_of_isUnit, PadicInt.units_map_toZModPow_surjective,
+  PadicInt.card_quotient_ker_units_map_toZModPow, PadicInt.toZModPow_eq_one_iff,
+  PadicInt.toZModPow_eq_one_iff_norm, IsPrimitiveRoot.norm_two_add_pow_eq, Nat.Prime.one_add_mul_pow_eq}
+\leanok
 \uses{def:finite-place-intrinsic, def:cyclotomic-mathlib}
 For a prime $p$ and $r\ge0$, $N_{\Q_p(\zeta_{p^r})/\Q_p}(\Q_p(\zeta_{p^r})^\times)=\langle p\rangle\times
 (1+p^r\Z_p)$: a unit $x$ of $\Q_p$ is a norm iff $x=p^ku$ with $k\in\Z$, $u\in\Z_p^\times$,
 $u\equiv1\bmod p^r$ ($\Q_p$ being the completion of $\Q$ at the finite place above $p$). (Not an NSW
 statement: the only ramified input of the route of Theorem~\ref{thm:sum-inv-zero-rat}; NSW (8.1.15)
-evaluates the local symbols instead, see Remark~\ref{rem:lean-conventions}~F.)
+evaluates the local symbols instead, see Remark~\ref{rem:lean-conventions}~F.) The same statement
+holds over Mathlib's $\Q_p$ (\texttt{IsCyclotomicExtension.Padic.mem\_range\_norm\_iff}).
 \end{theorem}
 \begin{proof}
-\uses{def:local-reciprocity, thm:finite-place-local-field}
-Let $L=\Q_p(\zeta_{p^r})$, totally ramified of degree $m=\varphi(p^r)$ ($\Phi_{p^r}(X+1)$ is
-Eisenstein), so $N(L^\times)=\langle p\rangle\times N(\Z_p[\zeta]^\times)$ with $p=\Phi_{p^r}(1)=N(1-\zeta)$,
-and $[\Z_p^\times:N(\Z_p[\zeta]^\times)]=[\Q_p^\times:N(L^\times)]=\#\Gal(L/\Q_p)=m$ by local-cft's
-\texttt{LocalField.normResidueMulEquiv}; also $N(y)=y^m$ for $y\in\Q_p$. For $p$ odd, $x\mapsto x^{p-1}$
-is bijective on the pro-$p$ group $1+p\Z_p$ and $(1+p^k\Z_p)^p=1+p^{k+1}\Z_p$ ($k\ge1$), so
-$1+p^r\Z_p=(1+p\Z_p)^m\subseteq N(\Z_p[\zeta]^\times)$, with equality as both have index $m$ in
-$\Z_p^\times$. For $p=2$, $r\ge2$: $1+2^{r+1}\Z_2=(1+4\Z_2)^{2^{r-1}}\subseteq N(\Z_2[\zeta]^\times)\subseteq
-N_{\Q_2(i)/\Q_2}(\Z_2[i]^\times)\subseteq1+4\Z_2$ (a unit $a+bi$ has exactly one of $a,b$ a unit); as
-$1+4\Z_2$ is procyclic, the index $2^{r-1}$ forces $N(\Z_2[\zeta]^\times)=1+2^r\Z_2$. The cases $r=0$, and
-$p=2$, $r=1$, are trivial ($L=\Q_p$).
+\leanok
+\uses{def:local-reciprocity, def:padic-mathlib, thm:height-one-to-finite-place}
+First over Mathlib's $\Q_p$, a nonarchimedean local field in Mathlib, to which local-cft's
+\texttt{LocalField.normResidueMulEquiv} applies. Let $L=\Q_p(\zeta_{p^r})$ and $m=\varphi(p^r)$.
+$\Phi_{p^r}(X+1)$ is Eisenstein at $p$ over $\Z_p$, so $\Phi_{p^r}$ is irreducible over $\Q_p$ (Gauss)
+and $[L:\Q_p]=m$; $L/\Q_p$ is abelian, so $[\Q_p^\times:N(L^\times)]=\#\Gal(L/\Q_p)=m$. The subgroup
+$H=\langle p\rangle\times(1+p^r\Z_p)$ has index at most $m$, since
+$\Z_p^\times/(1+p^r\Z_p)\cong(\Z/p^r)^\times$ maps onto $\Q_p^\times/H$. So it suffices that $H\subseteq
+N(L^\times)$. If $m=1$ there is nothing to prove; otherwise $p=N(\zeta-1)$, and $N(y)=y^m$ for
+$y\in\Q_p$. For $p$ odd every $u\equiv1\bmod p^r$ is an $m$-th power: $(p-1)$-th roots of elements of
+$1+p\Z_p$ exist by Hensel's lemma, and $(1+p^k\Z_p)^p\supseteq1+p^{k+1}\Z_p$ for $k\ge1$, writing
+$(1+p^ky)^p=1+p^{k+1}y+p^{k+2}h(y)$ ($p$ divides the inner binomial coefficients) and solving
+$y=s-p\,h(y)$ in the complete ring $\Z_p$. For $p=2$, $r=n+2$, the same argument gives
+$1+2^{r+1}\Z_2\subseteq(\Z_2^\times)^{2^{r-1}}\subseteq N(L^\times)$, and
+$1+2^r\Z_2=(1+2^{r+1}\Z_2)\cup5^{2^n}(1+2^{r+1}\Z_2)$, as $5^{2^n}\in(1+2^r\Z_2)\setminus(1+2^{r+1}\Z_2)$
+and the units of $\Z_2$ are congruent modulo $2$; finally $5^{2^n}=N(2+i)$ for $i=\zeta^{2^n}$: the
+minimal polynomial of $2+i$ is $(X-2)^2+1$ and $[L:\Q_2(i)]=2^n$. (This replaces the inclusion
+$N(\Z_2[\zeta]^\times)\subseteq N(\Z_2[i]^\times)\subseteq1+4\Z_2$ and the procyclicity of $1+4\Z_2$.)
+
+The completion $K_v$ of $\Q$ at the finite place $v$ above $p$ is the localisation of $\Z$ at a
+height-one prime $(q)$ (Theorem~\ref{thm:height-one-to-finite-place}), with $q=p$ as $v(p)<1$; Mathlib's
+isomorphism of $\Q_q$ with that completion carries its integers onto $\Z_q$, hence identifies the
+valuation of $K_v$ with the $p$-adic norm. Through it $L$ is a cyclotomic extension of $\Q_p$ with the
+same norms, and the statement transfers. In particular the proof does not use the local-field
+instance of $K_v$ (Theorem~\ref{thm:finite-place-local-field}).
 \end{proof}
 
 \begin{theorem}[The reciprocity law over $\Q$]
