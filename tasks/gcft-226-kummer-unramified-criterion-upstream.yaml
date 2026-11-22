@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-226-kummer-unramified-criterion-upstream
 title: "Ch5 Second inequality: Dependency change (local-cft): unramified Kummer extensions of local fields"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-01-scaffold
@@ -124,4 +124,51 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Dependency-change task: 2 declaration(s) / 2 sorry kept until the pin bump; proposal
-  number reserved: upstream/local-cft/0002-kummer-unramified-criterion/. No worker session yet.
+  number reserved: upstream/local-cft/0002-kummer-unramified-criterion/.
+
+  Worker session gcft-226 (2026-11-21, base main@7ecaccb) — COMPLETE: proposal filed and verified,
+  local declarations kept sorried + anchored, census 369 -> 369 (delta 0, as specified).
+  - Proposal: upstream/local-cft/0002-kummer-unramified-criterion/ — series.patch (1 commit against
+    local-cft 3a963635f, 4 files, +301/-2: new LocalClassFieldTheory/Unramified/Kummer.lean, root
+    import, blueprint node thm:kummer-unramified (\leanok, chap:unramified), regenerated
+    dashboard/SUMMARY.md) and README.md (PR title; what/why; global users; exact statements;
+    reviewer notes; verification; adoption diff; pasted upstream_check block).
+  - Upstream statements (local-cft vocabulary, fresh names so nothing clashes with the local ones):
+    LocalField.isUnramified_iff_of_pow_eq_of_adjoin_eq_top — for L/K local, alpha^n = a,
+    K(alpha) = L, valuation K n = 1, HasEnoughRootsOfUnity K n:
+    IsUnramified K L <-> a in (Units.map O[K].subtype).range ⊔ (powMonoidHom n).range;
+    LocalField.isUnramified_of_pow_eq_of_adjoin_eq_top (sufficiency, u a unit: L/K Galois and
+    Gal(L/K) -> Gal(l/k) injective, so [L:K] <= f); LocalField.IsUnramified.dvd_addVal_of_pow_eq
+    (necessity, any n); LocalField.mem_sup_range_powMonoidHom_iff_dvd_addVal;
+    IntermediateField.adjoin_simple_eq_bot_iff_mem_range_powMonoidHom (K(alpha) = K <-> a in K^xn,
+    field theory). All sorry-free, axiom-clean [propext, Classical.choice, Quot.sound]; #lint in
+    LocalClassFieldTheory 0 errors; local-cft blueprint_uses_walk PASS.
+  - Verification: bash scripts/upstream_check.sh local-cft
+    upstream/local-cft/0002-kummer-unramified-criterion -> "UPSTREAM CHECK localClassFieldTheory
+    upstream/local-cft/0002-kummer-unramified-criterion: PASS" (LOCAL-CFT GATE PASS, 0 own-module
+    warnings, axiom sweep 955 decls, 0 sorries); scratch kept at
+    /tmp/global-cft/scratch/upstream-localClassFieldTheory-1024370-0002-kummer-unramified-criterion.
+    Its summary prints "STATEMENT-HEADERS CHANGED: 0" because this base's upstream_gate_lib.sh runs
+    the detector in a subshell (fixed by gcft-201's commit, not on main yet); the detector itself
+    listed exactly the 5 added headers (no existing header touched).
+  - Kept (sorry + `-- blueprint: thm:kummer-unramified-criterion`), statements untouched:
+    LocalField.isUnramified_kummer_iff, LocalField.finrank_kummer_eq_one_iff
+    (GlobalClassFieldTheory/SecondInequality/LocalIndices.lean). Their docstrings and the blueprint
+    node now point to the proposal (pending until the pin bump); the node's proof sketch is the route
+    the upstream proof takes.
+  - Adoption (README, for the operator's pin bump): fresh names, so the bump alone breaks nothing;
+    the adoption commit proves both local declarations from the upstream theorems through two
+    sorry-free helpers (Field.kummerExtension_closure_singleton_sup_eq_adjoin:
+    kummerExtension (closure {a} ⊔ K^xn) n = K(alpha0) for alpha0^n = a; and
+    Valuation.valuationSubring_unitGroup_eq_range) plus Mathlib's IsSepClosed.exists_pow_nat_eq,
+    adds the upstream names to the \leanok reuse node def:local-kummer and \leanok's
+    thm:kummer-unramified-criterion. One signature generalisation is needed:
+    `omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] in` on finrank_kummer_eq_one_iff (its
+    proof is field theory; otherwise the unusedSectionVars linter warns and the gate fails). Dry run:
+    the post-adoption LocalIndices.lean compiles against the patched local-cft with the global
+    lakefile options (only the 2 sorry notices of index_range_powMonoidHom, owned by gcft-227/228);
+    the diff applies with git apply --check. Census -2 at the bump. Bump-alone dry run: the global
+    root module GlobalClassFieldTheory.lean (the only global module importing the local-cft root)
+    compiles against the patched local-cft and sees both the upstream and the local names.
+  - Downstream (gcft-233/234/235/236/237, then 238) use the local statements as they stand and
+    inherit "pending upstream" from this proposal until the pin bump.
