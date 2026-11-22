@@ -22,11 +22,11 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S2 | Finite residue field of `v.adicCompletionIntegers K` under `HasFiniteQuotients R` | `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:adic-residue-finite` | drafted (in-repo, gcft-111) |
 | S3 | `CompactSpace (v.adicCompletionIntegers K)`, `LocallyCompactSpace (v.adicCompletion K)` | same | `thm:adic-locally-compact` | drafted (in-repo, gcft-112) |
 | S4 | `IsNonarchimedeanLocalField (v.adicCompletion K)` (the gateway instance) | same (or `Topology/Algebra/Valued/LocalField`) | `thm:adic-is-local-field` | proposed (proved axiom-clean in the local-cft dependency change `upstream/local-cft/0001-adic-completion-local-field`, gcft-113, which carries S2 + S3 along; the in-repo declaration stays sorried until the pin bump) |
-| S5 | `LocallyCompactSpace (FiniteAdeleRing R K)` / `(NumberField.AdeleRing (𝓞 K) K)` | `RingTheory/DedekindDomain/FiniteAdeleRing`, `NumberTheory/NumberField/AdeleRing` | `thm:finite-adele-locally-compact` | proposed |
+| S5 | `LocallyCompactSpace (FiniteAdeleRing R K)` / `(NumberField.AdeleRing (𝓞 K) K)` | `RingTheory/DedekindDomain/FiniteAdeleRing`, `NumberTheory/NumberField/AdeleRing` | `thm:finite-adele-locally-compact` (sorry-free since gcft-118, in its all-places form) | proposed (the all-places form `IsGlobalField.AdeleRing.instLocallyCompactSpace` proved axiom-clean at gcft-118; both Mathlib forms proof-ready on top of S3 — worker probe, see the S5 section; ships with or after S3); graduated to `TechDebt.md` Part IV **M31** at the gcft-118 review, the worker's probe re-run there (numbered M28 at that review; M30 since the gcft-118 worker's merge with `main` @ `908975e`, 2026-11-22, where gcft-224 and gcft-282 had meanwhile taken M28 and M29; **M31** since the second review's merge with `main` @ `52d07e1`, where gcft-123 had taken M30)) |
 | S6 | `K` discrete and `𝔸_K / K` compact | `NumberTheory/NumberField/AdeleRing` | `thm:adele-discrete-cocompact` | proposed |
 | S7 | `IsEmpty (NumberField.InfinitePlace K)` in positive characteristic | `NumberTheory/NumberField/InfinitePlace/Basic` | `thm:infinite-place-global` | proposed (proved at gcft-107 → `TechDebt.md` M3, PR-ready with no new import) |
-| S8 | The `S`-unit theorem (`Set.unit K` f.g. of rank `#S − 1`), declared TODO in Mathlib's `SInteger.lean` | `NumberTheory/NumberField/Units/…` / `RingTheory/DedekindDomain/SInteger` | `thm:s-unit-theorem` | proposed |
-| S9 | Non-cyclic Kummer theory (`K(Δ^{1/n})`, the Kummer pairing, `[L:K] = [Δ:Kˣⁿ]`) | `FieldTheory/KummerExtension` | `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` | proposed |
+| S8 | The `S`-unit theorem (`Set.unit K` f.g. of rank `#S − 1`), declared TODO in Mathlib's `SInteger.lean`; the Dedekind lemma "a height-one prime is the radical of a principal ideal when the class group is finite" | `NumberTheory/NumberField/Units/…` / `RingTheory/DedekindDomain/SInteger` | `thm:s-unit-theorem` (sorry-free since gcft-131) | proposed (both halves proved: function fields at gcft-130, ingredients S39; number fields, the Dedekind lemma `HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq` and the `IsGlobalField` assembly at gcft-131, 2026-11-22; proofs ready, axiom-clean; → `TechDebt.md` M32 (M31 on the branch; renumbered at the reviewer's second merge with `main` @ `d9cae2e`, where gcft-118 had taken M31)) |
+| S9 | Non-cyclic Kummer theory (`K(Δ^{1/n})`, the Kummer pairing, `[L:K] = [Δ:Kˣⁿ]`) | `FieldTheory/KummerExtension` | `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` | proposed (all three nodes proved here, gcft-221–225: hard node 4 closed; one PR together with local-cft's M10, see **Coordinate with**) |
 | S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension`, `thm:local-degree` | proposed (Dedekind-form `FiniteDimensional`/`ValuativeExtension` drafted sorry-free, gcft-143; `e f` open) |
 | S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions); infinite places: `NumberTheory/NumberField/Completion/Ramification`, `Analysis/Normed/Field/WithAbs` | `thm:decomposition-equiv-local-galois`, `thm:arch-galois` (sorry-free since gcft-152) | proposed (infinite-place half proved at gcft-152, with the generic `AbsoluteValue.Completion.congr` → `TechDebt.md` M15, PR-ready — both import-minimal probes re-run by the reviewer, 2026-11-22; finite half open) |
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
@@ -207,7 +207,24 @@ exists at the pin.
 - **Not already in Mathlib.** both `#synth`s fail; `RestrictedProduct.locallyCompactSpace_of_addGroup` exists with exactly
   the hypotheses S3 supplies.
 - **Retires here.** `thm:finite-adele-locally-compact`.
-- **Status.** proposed
+- **Status.** proposed. *Progress (2026-11-22, gcft-118):* the all-places form
+  `IsGlobalField.AdeleRing.instLocallyCompactSpace` (`thm:finite-adele-locally-compact`, `\leanok`) is proved axiom-clean
+  in `Foundations/AdeleRing.lean` from `RestrictedProduct.locallyCompactSpace_of_addGroup`, S3 at the finite places
+  (named explicitly: `LocallyCompactSpace` is also a parent of `IsNonarchimedeanLocalField`, whose in-repo instance is
+  S4's still-sorried gateway) and Mathlib's `InfinitePlace.Completion.locallyCompactSpace`. The two Mathlib forms are
+  proof-ready on top of S3 (worker probe in a `lake env lean` scratch, both `[propext, Classical.choice, Quot.sound]`):
+  for `FiniteAdeleRing R K` every `𝒪_v` is compact, so Mathlib's
+  `instance [∀ i, CompactSpace (B i)] : LocallyCompactSpace (Πʳ i, [R i, B i])` applies through `inferInstanceAs`, once
+  `Fact (∀ v, IsOpen (v.adicCompletionIntegers K : Set (v.adicCompletion K)))` is in scope — Mathlib has it only as a
+  `haveI` inside `FiniteAdeleRing.lean`, which is why `#synth` fails even with S3; the PR makes it an instance or repeats
+  the `haveI` — and `NumberField.AdeleRing (𝓞 K) K = InfiniteAdeleRing K × FiniteAdeleRing (𝓞 K) K` is then a product of
+  locally compact spaces (`NumberField.InfiniteAdeleRing.locallyCompactSpace`). *Reviewer (gcft-118 review, 2026-11-22):*
+  both probe statements re-run (`/tmp/gcft118-scratch/S5probe.lean`, `[propext, Classical.choice, Quot.sound]` on top of the
+  in-repo S3 copies) and both `#synth`s re-confirmed to fail at the pin; the entry graduates to `TechDebt.md` Part IV **M31**
+  (exact statements and target lines there; numbered M28 at the review, M30 since the gcft-118 worker's merge with
+  `main` @ `908975e`, where gcft-224 and gcft-282 had meanwhile taken M28 and M29, and **M31** since the second review's
+  merge with `main` @ `52d07e1`, 2026-11-22, where gcft-123 had meanwhile taken M30), with M1 (S2–S4) as its prerequisite
+  PR.
 
 ### S6 — `K` discrete and cocompact in `𝔸_K`
 - **Target.** `Mathlib/NumberTheory/NumberField/AdeleRing.lean`.
@@ -236,14 +253,49 @@ exists at the pin.
   `inferInstance` closes the `[CharP F 5] [Fact (Nat.Prime 5)]` goal); `TechDebt.md` Part IV M3 now records PR-ready.
 
 ### S8 — the `S`-unit theorem
-- **Target.** Mathlib's `SInteger.lean` states it as a TODO; natural home next to `NumberField.Units.rank`.
+- **Target.** Mathlib's `SInteger.lean` states it as a TODO; natural home next to `NumberField.Units.rank` (a new
+  `NumberTheory/NumberField/Units/SUnits.lean`, which needs `DirichletTheorem` and `ClassNumber`). The Dedekind lemma
+  below belongs in `RingTheory/DedekindDomain/SInteger.lean` itself (it imports both `ClassGroup/Basic` and
+  `AdicValuation/Valuation`), or next to `Ideal.IsPrincipal.of_isPrincipal_pow_of_coprime` in `RingTheory/ClassGroup/Basic`
+  once that file sees `HeightOneSpectrum`.
 - **Statement.** for a number field and a finite `S : Set (HeightOneSpectrum (𝓞 K))`: `Module.Finite ℤ (Additive (S.unit K))`
-  and `Module.finrank ℤ (Additive (S.unit K) ⧸ torsion) = NumberField.Units.rank K + #S`.
+  and `Module.finrank ℤ (Additive (S.unit K) ⧸ torsion) = NumberField.Units.rank K + #S`. The number-field proof
+  (gcft-131) needs one Dedekind-domain lemma:
+  ```lean
+  -- a height-one prime is the radical of a principal ideal when the class group is finite
+  theorem IsDedekindDomain.HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq {R : Type*}
+      [CommRing R] [IsDedekindDomain R] [Finite (ClassGroup R)] (𝔭 : HeightOneSpectrum R) :
+      ∃ a : R, a ≠ 0 ∧ ∀ 𝔮 : HeightOneSpectrum R, a ∈ 𝔮.asIdeal ↔ 𝔮 = 𝔭
+  ```
+  (a generator of `𝔭 ^ Nat.card (ClassGroup R)`, principal by `pow_card_eq_one'` and `ClassGroup.mk0_eq_one_iff`).
+  In-repo the theorem is stated for the intrinsic places of `IsGlobalField` (`NumberField.rank_sUnits`:
+  `Group.FG (IsGlobalField.sUnits K S) ∧ Module.finrank ℤ (Additive (IsGlobalField.sUnits K S)) = S.card - 1` for
+  `infinitePlaces K ⊆ S`); a Mathlib PR restates it on `Set.unit` along `NumberField.finitePlaceEquiv` (S23), with
+  `#S_∞ = r₁ + r₂` absorbed into `NumberField.Units.rank K + #S`.
 - **Not already in Mathlib.** `Set.unit`, `Set.unitEquivUnitsInteger` exist (checked); no rank statement (grep for
-  `unit.*rank` in `SInteger`/`Units` finds only the Dirichlet rank of `(𝓞 K)ˣ`).
-- **Retires here.** `thm:s-unit-theorem` (hard node 3's arithmetic input via `thm:s-units-log-lattice`).
-- **Status.** proposed (the function-field half, `FunctionField.rank_sUnits` for the intrinsic places of
-  `IsGlobalField`, proved at gcft-130 — its Mathlib-shaped ingredients are S39)
+  `unit.*rank` in `SInteger`/`Units` finds only the Dirichlet rank of `(𝓞 K)ˣ`); `SInteger.lean` lines 37–38 keep "TODO:
+  proof that `S`-units is the kernel of a map to a product" and "TODO: finite generation of `S`-units and Dirichlet's
+  `S`-unit theorem" (re-checked at `6c9a0a07` by the gcft-131 worker, 2026-11-22). For the Dedekind lemma: no
+  `Nat.card (ClassGroup _)` / `pow_card` statement about ideals in `RingTheory/ClassGroup`, `RingTheory/DedekindDomain`,
+  `NumberTheory/NumberField`, `NumberTheory/ClassNumber`; the nearest are the coprime-power lemmas
+  `Ideal.IsPrincipal.of_isPrincipal_pow_of_coprime` / `FractionalIdeal.isPrincipal.of_isPrincipal_pow_of_coprime`.
+- **Retires here.** `thm:s-unit-theorem` (hard node 3's arithmetic input via `thm:s-units-log-lattice`) — proved, so
+  nothing sorried remains; upstream the PR would retire the in-repo `NumberField.rank_sUnits` route in favour of
+  Mathlib's `Set.unit` statement.
+- **Status.** proposed. The function-field half, `FunctionField.rank_sUnits` for the intrinsic places of `IsGlobalField`,
+  proved at gcft-130 — its Mathlib-shaped ingredients are S39; the number-field half `NumberField.rank_sUnits`, the
+  Dedekind lemma above and the `IsGlobalField` assembly (`IsGlobalField.sUnits_fg`, `IsGlobalField.rank_sUnits`) proved at
+  gcft-131 (2026-11-22), axiom-clean. The number-field proof: valuations at the finite places of `S` map `K_Sˣ` to
+  `ℤ^{S_f}` with kernel `(𝓞 K)ˣ` (Dirichlet: `NumberField.Units.finrank_eq`) and image of full rank (the generators of
+  `𝔭_v ^ h`, `v ∈ S_f`); rank–nullity over `ℤ`. The function-field lemma
+  `IsGlobalField.exists_valuationOfNeZero_of_forall_ne_mem` (gcft-130) inlines the same class-group step and could call
+  the Dedekind lemma (left untouched here: the task protocol keeps edits local to the task's declarations).
+  *gcft-131 review (2026-11-22):* graduated to `TechDebt.md` Part IV **M32** (M31 on the branch; renumbered at the reviewer's second merge with `main` @
+  `d9cae2e`, where gcft-118's second review had taken M31) — the Dedekind lemma in `SInteger.lean`'s own
+  hypothesis `[Fact (IsMulTorsion (ClassGroup R))]` (reviewer-probed: compiles under `import
+  Mathlib.RingTheory.DedekindDomain.SInteger` alone, axiom-clean, 0 warnings, `isOfFinOrder_iff_pow_eq_one` in place of
+  `pow_card_eq_one'`), where it also shortens Mathlib's own `exists_mul_algebraMap_eq_algebraMap` (`SInteger.lean:132–165`
+  at `6c9a0a07` inlines exactly this step); the number-field theorem on `Set.unit` along `finitePlaceEquiv` (S23).
 
 Entries S9–S14 were added 2026-11-21 by the scaffold (`gcft-01-scaffold`), from the Mathlib-shaped nodes the
 gcft-00 review nominated "when a scaffold statement exists"; each **Statement** names the scaffold declaration that
@@ -287,6 +339,19 @@ pinned Mathlib `6c9a0a07`.
   `QuotientGroup.exponent_dvd_of_forall_pow_mem`). These do not use `Kˣⁿ ≤ Δ` either (`hΔ` is only passed on to
   `Field.kummerPairing_nondegenerate` and `Field.isGalois_kummerExtension`; the quotient is `Δ / (Δ ∩ Kˣⁿ)` in any
   case), so a Mathlib PR should drop it from them too.
+  Landed sorry-free at gcft-225 (`thm:kummer-correspondence`, the converse; with it the pre-split node is `\leanok`
+  and hard node 4 is closed): `Field.exists_kummerExtension_eq` (a finite abelian `L ⊆ Ω` of exponent dividing `n`
+  is `K(Δ^{1/n})` for `Δ = Lˣⁿ ∩ Kˣ`) and `Field.exists_apply_eq_algebraMap_mul` (Hilbert 90 for a character: for
+  any finite `L / K`, every `χ : Gal(L/K) →* Kˣ` is `σ ↦ σ(β)/β` for some `β ∈ Lˣ`, from Mathlib's
+  `groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units`). The converse goes by the Galois
+  correspondence, not by counting: an automorphism of `L` fixing `K(Δ^{1/n}) ≤ L` is killed by every character into
+  `μ_n` (`CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity` + Hilbert 90), so no finiteness of `Δ / Kˣⁿ` is
+  needed. It uses neither `[IsSepClosed Ω]` nor more of `hn` than `n ≠ 0`; a Mathlib PR should state it for any `Ω`
+  with `[NeZero n]` (that form compiles with the same proof, checked in a scratch). `Field.exists_apply_eq_algebraMap_mul`
+  is, statement for statement, M10 PR 3's `exists_apply_eq_algebraMap_mul` (root namespace there); here it costs the
+  non-public import `Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90` of `KummerTheory.lean` (M10
+  measured 524 more modules in the closure of `KummerExtension.lean`), so the Mathlib PR should prove it as M10 PR 3
+  does, by Dedekind independence (`linearIndependent_monoidHom`), and keep the target import-light.
 - **Not already in Mathlib.** `KummerExtension.lean` treats one generator (`isCyclic_tfae`, `autEquivRootsOfUnity`,
   `autEquivZmod`); no pairing, no multi-generator classification (grep `kummerPairing`, `KummerExtension` beyond the
   `K[n√a]` notation: none).
@@ -321,6 +386,13 @@ pinned Mathlib `6c9a0a07`.
   **S40** (S33 before the merge with `main` @ `9e1c1d8`, S34 before the merge with `main` @ `6d6d9f0`, S39 before the second review's merge with `main` @ `7d997b2`, where gcft-130 had taken S39 and M27) → `TechDebt.md` M28 (M22 before the `6d6d9f0` merge, M27 before the `7d997b2` merge); M14 records the PR shape (drop `Kˣⁿ ≤ Δ` from these too; state the node with `[NeZero n]`).
   Hard node 4 is now (a)–(d) closed, the converse (`exists_kummerExtension_eq`, Hilbert 90) open in gcft-225, which also
   owns the pre-split node's `\leanok`; the PR still waits for it.
+  *gcft-225 review (2026-11-22):* `Field.exists_kummerExtension_eq` and `Field.exists_apply_eq_algebraMap_mul` proved
+  (axiom-clean by the reviewer's own `#print axioms`; the pinned signature byte-identical to the scaffold; the gcft-225
+  paragraph above is accurate — its "any `Ω` with `[NeZero n]`" PR-shape claim was reproduced by the reviewer in a scratch:
+  same proof, axiom-clean, 0 warnings). `thm:kummer-correspondence` is `\leanok` and **hard node 4 is closed**; `TechDebt.md`
+  **M14** records the final PR shape (drop `[IsSepClosed Ω]` and state `[NeZero n]` for the converse; the character form of
+  Hilbert 90 from Mathlib's cocycle form or by Dedekind independence, as the import closure of `KummerExtension.lean`
+  decides; one PR with local-cft's M10). Nothing in this repo blocks the PR any longer — an operator/Track-D item.
 
 ### S10 — extensions of adic completions
 - **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Ramification.lean`.

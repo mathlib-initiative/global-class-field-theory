@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-131-s-unit-theorem
 title: "Ch0 Foundations: The S-unit theorem"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-129-s-units
@@ -65,4 +65,61 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 2 in 2 declaration(s).
+
+  gcft-131 worker (2026-11-22): both sorries proved, axiom-clean ([propext, Classical.choice,
+  Quot.sound]); statements unchanged. Census −2 (285 → 283 on the branch). No new strict debt, no
+  annotation, no dependency proposal.
+
+  Route (GlobalClassFieldTheory/Foundations/SUnits.lean, all new declarations above their user):
+  - `IsDedekindDomain.HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq` (NEW, Mathlib-shaped): in a
+    Dedekind domain with finite class group some nonzero `a` lies in a given height-one prime `𝔭` and
+    in no other — a generator of `𝔭 ^ Nat.card (ClassGroup R)` (`pow_card_eq_one'`,
+    `ClassGroup.mk0_eq_one_iff`).
+  - `NumberField.rank_sUnits` (NEW; same shape as gcft-130's `FunctionField.rank_sUnits`:
+    `Group.FG (sUnits K S) ∧ finrank ℤ (Additive (sUnits K S)) = S.card - 1` for `infinitePlaces K ⊆
+    S`): ψ = valuations at the finite places T of S, `K_Sˣ → ℤ^T`; ker ψ = range of `(𝓞 K)ˣ → K_Sˣ`
+    (`HeightOneSpectrum.mem_integers_of_valuation_le_one` for `𝓞 K`; every finite place contains `𝓞 K`,
+    `RingOfIntegers.algebraMap_mem_valuationSubring`), so finrank ker = `Units.rank K` (Mathlib
+    `NumberField.Units.finrank_eq`); range ψ has finrank #T (≤ by `Submodule.finrank_le`, ≥ by the
+    diagonal family of generators of `𝔭_v ^ h`); FG by `Submodule.fg_of_fg_map_of_fg_inf_ker`; rank–
+    nullity (`LinearMap.finrank_range_add_finrank_ker`) and `#S = #T + #InfinitePlace K`
+    (`Finset.card_disjSum`).
+  - `IsGlobalField.sUnits_fg`, `IsGlobalField.rank_sUnits`: case split on `IsGlobalField.out`; NF →
+    `NumberField.rank_sUnits`; char p → separable presentation over 𝔽_p(t)
+    (`exists_isSeparable_functionField`, the SIdeles.lean pattern) and `FunctionField.rank_sUnits`.
+  New private imports: Mathlib.NumberTheory.NumberField.ClassNumber,
+  Mathlib.NumberTheory.NumberField.Units.DirichletTheorem.
+
+  Blueprint: `thm:s-unit-theorem` \lean{} += NumberField.rank_sUnits,
+  IsDedekindDomain.HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq; \leanok on statement and proof;
+  statement \uses += def:class-group-mathlib (the helper's statement mentions ClassGroup; flagged by the
+  deep uses walk); proof \uses{thm:class-group-finite, thm:height-one-to-finite-place,
+  def:finite-place-intrinsic, def:finite-place, def:place, def:number-field,
+  thm:ff-separating-transcendental}; statement text now says the torsion description is not part of the
+  Lean statement; proof sketch rewritten to the formal route. `def:dirichlet-unit` (\leanok, Mathlib)
+  \lean{} += NumberField.Units.finrank_eq, NumberField.Units.instFiniteIntAdditiveUnitsRingOfIntegers
+  (the Mathlib inputs used). Checks: blueprint_dag_check.py --lean OK; uses walk (reviewer) 0 real
+  pairs, deep walk: no pair for thm:s-unit-theorem (78 real pairs remain, all pre-existing in other
+  nodes; was 79 before the def:class-group-mathlib edge); print.tex builds (52 pages, no undefined
+  reference).
+
+  Upstream: dashboard/upstream-suggestions.md S8 updated (index row + section: both halves proved, the
+  Dedekind lemma's statement / target / not-in-Mathlib grep at 6c9a0a07).
+
+  Follow-up for the reviewer (not done, protocol "keep edits local to your decls"): gcft-130's
+  `IsGlobalField.exists_valuationOfNeZero_of_forall_ne_mem` inlines the same class-group step (~20
+  lines) and could call `HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq`.
+
+  Sync with `main` (2026-11-22): merged `main` @ 908975e (gcft-282, gcft-224 since this task's
+  base 7d997b2). Conflicts only in the generated files dashboard/SUMMARY.md and
+  scripts/.sorry-baseline, regenerated on the merged tree: census 277 = main's 279 − 2 (this task).
+  Lean (InvariantMap/CyclotomicNormGroup.lean, InvariantMap/Reciprocity.lean,
+  SecondInequality/KummerTheory.lean, the root aggregator), blueprint, TechDebt.md,
+  dashboard/upstream-suggestions.md and task files auto-merged, disjoint from this task (no
+  S-number collision: this task files no new suggestion, it only updates S8). Merged-tree checks:
+  lake build green, 0 own-module warnings; blueprint_dag_check.py --lean OK; gate PASS (census 277 ≤
+  277, dashboard fresh, axiom sweep 1609 decls / 307 sorryAx, anchoring OK, 0 strict sites, pins
+  OK); #print axioms of IsGlobalField.sUnits_fg, IsGlobalField.rank_sUnits, NumberField.rank_sUnits,
+  IsDedekindDomain.HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq and FunctionField.rank_sUnits
+  = [propext, Classical.choice, Quot.sound].

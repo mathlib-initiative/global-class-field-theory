@@ -888,14 +888,24 @@ topology, and each component is continuous
 \begin{theorem}[Ad\`eles are locally compact]
 \label{thm:finite-adele-locally-compact}
 \lean{IsGlobalField.AdeleRing.instLocallyCompactSpace}
-\uses{def:idele-class-group, thm:adic-locally-compact, thm:finite-place-local-field, def:approximation-mathlib}
+\leanok
+\uses{def:idele-class-group, def:global-field}
 For a global field $K$, $\Ad_K$ is a locally compact topological ring. (NSW VIII~\S1, citing
 standard facts.)
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{def:approximation-mathlib, thm:adic-locally-compact, thm:finite-place-local-field,
+  def:infinite-place, thm:infinite-place-global}
 Mathlib's \texttt{RestrictedProduct.locallyCompactSpace\_of\_addGroup}: each completion is locally
-compact (Theorem~\ref{thm:adic-locally-compact}, Mathlib at infinite places) and $\OO_v$ is open and
-compact at all but the finitely many infinite places.
+compact (at a finite place $v$, Theorem~\ref{thm:adic-locally-compact} for the discrete valuation
+ring $v$, which has finite quotients by Theorem~\ref{thm:finite-place-local-field}; Mathlib at the
+infinite places), $\OO_v$ is open at every place, and $\OO_v$ is compact at every finite place
+(Theorem~\ref{thm:adic-locally-compact}), hence at all but the finitely many infinite places
+(Theorem~\ref{thm:infinite-place-global}). Only the locally compact space and the compact space
+of Theorem~\ref{thm:adic-locally-compact} are used at the finite places, not the local-field
+instance of Theorem~\ref{thm:finite-place-local-field}: the proof does not go through the gateway
+(Theorem~\ref{thm:adic-is-local-field}).
 \end{proof}
 
 \begin{theorem}[Topology of the id\`eles]
@@ -1330,7 +1340,8 @@ $v_A(x^{-1})=v_A(x)^{-1}\le1$.
 \label{def:dirichlet-unit}
 \lean{NumberField.Units.rank, NumberField.Units.basisModTorsion, NumberField.Units.fundSystem,
   NumberField.Units.instFGUnitsRingOfIntegers, NumberField.Units.logEmbedding,
-  NumberField.Units.unitLattice, NumberField.Units.finrank_eq_rank}
+  NumberField.Units.unitLattice, NumberField.Units.finrank_eq_rank, NumberField.Units.finrank_eq,
+  NumberField.Units.instFiniteIntAdditiveUnitsRingOfIntegers}
 \leanok
 $\OO_K^\times$ is finitely generated of rank $r_1+r_2-1$; the logarithmic embedding has image a full
 lattice in the trace-zero hyperplane. (Mathlib.)
@@ -1424,18 +1435,39 @@ with nonzero diagonal, so the rank is $\ge\#S-1$.
 
 \begin{theorem}[The $S$-unit theorem]
 \label{thm:s-unit-theorem}
-\lean{IsGlobalField.sUnits_fg, IsGlobalField.rank_sUnits}
-\uses{def:s-units, def:dirichlet-unit, thm:ff-units, thm:nf-places, def:global-field}
+\lean{IsGlobalField.sUnits_fg, IsGlobalField.rank_sUnits, NumberField.rank_sUnits,
+  IsDedekindDomain.HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq}
+\uses{def:s-units, def:dirichlet-unit, thm:ff-units, thm:nf-places, def:global-field,
+  def:class-group-mathlib}
+\leanok
 For a global field and a finite set $S$ of places with $S\supseteq\Sinf$ and $S\ne\emptyset$,
-$K_S^\times$ is finitely generated with torsion the roots of unity of $K$, of rank $\#S-1$. (NSW
-VIII~\S3 uses it; proof not in NSW. A stated Mathlib TODO in \texttt{SInteger.lean}; upstream
-suggestion.)
+$K_S^\times$ is finitely generated with torsion the roots of unity of $K$, of rank $\#S-1$
+(\texttt{sUnits\_fg}, \texttt{rank\_sUnits}; the rank is
+\texttt{Module.finrank ℤ (Additive (sUnits K S))}, the rank of the free part; the description of
+the torsion is not part of the Lean statement). For number fields this is
+\texttt{NumberField.rank\_sUnits}. (NSW VIII~\S3 uses it; proof not in NSW. A stated Mathlib TODO
+in \texttt{SInteger.lean}; upstream suggestion.) On the way: in a Dedekind domain with finite class
+group, some nonzero element lies in a given height-one prime and in no other
+(\texttt{HeightOneSpectrum.exists\_ne\_zero\_forall\_mem\_iff\_eq}).
 \end{theorem}
 \begin{proof}
-Number fields: $0\to\OO_K^\times\to K_S^\times\to\Z^{S\setminus\Sinf}\to\mathrm{Cl}$-torsion; the
-image of the valuation map has finite index since $\mathrm{Cl}(\OO_K)$ is finite, so the rank is
-$(r_1+r_2-1)+\#(S\setminus\Sinf)=\#S-1$ by Dirichlet. Function fields:
-Theorem~\ref{thm:ff-units}.
+\leanok
+\uses{thm:class-group-finite, thm:height-one-to-finite-place, def:finite-place-intrinsic,
+  def:finite-place, def:place, def:number-field, thm:ff-separating-transcendental}
+\emph{Number fields.} The valuations at the finite places $S_f$ of $S$ map $K_S^\times$ to
+$\Z^{S_f}$. The kernel is $\OO_K^\times$: an element of $K$ lying in every finite place lies in
+every localisation of $\OO_K$, hence in $\OO_K$, and conversely every finite place contains $\OO_K$
+(Theorem~\ref{thm:nf-places}); by Dirichlet's unit theorem it is finitely generated of rank
+$r_1+r_2-1=\#\Sinf-1$. The image is a subgroup of $\Z^{S_f}$ of full rank $\#S_f$: for $v\in S_f$
+with prime $\mathfrak p_v$ of $\OO_K$, a generator $a_v$ of the principal ideal $\mathfrak p_v^h$,
+$h$ the class number (Theorem~\ref{thm:class-group-finite}), lies in $\mathfrak p_v$ and in no other
+prime, so it is an $S$-unit with a zero at $v$ and no other zero or pole, and the images of the
+$a_v$ form a diagonal family with nonzero diagonal. So $K_S^\times$ is finitely generated, of rank
+$(\#\Sinf-1)+\#S_f=\#S-1$ (rank--nullity over $\Z$). This replaces the exact sequence
+$0\to\OO_K^\times\to K_S^\times\to\Z^{S_f}\to\mathrm{Cl}(\OO_K)$ of the scaffold sketch by its
+consequence that the image has finite index. \emph{Global fields of characteristic $p$.} A
+separable presentation over $\F_p(t)$ (Theorem~\ref{thm:ff-separating-transcendental}) and
+Theorem~\ref{thm:ff-units}; here $\Sinf=\emptyset$ and $S\ne\emptyset$ is needed.
 \end{proof}
 
 \begin{theorem}[$C_K$ is a quotient of $S$-id\`eles]
@@ -1824,6 +1856,7 @@ $K$ we fix $w\mid v$ and write $G_w$ for its decomposition group, $n_v=[L_w:K_v]
 \lean{Rep.ofAlgebraAutOnUnits, Rep.ofAlgebraAut, Rep.ofMulDistribMulAction, Rep.coind, Rep.res,
   Rep.quotientToInvariants, groupCohomology, groupCohomology.map, groupCohomology.coindIso,
   groupCohomology.H1ofAutOnUnitsUnique, groupCohomology.exists_div_of_norm_eq_one,
+  groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units,
   groupCohomology.H1InfRes, tateCohomology}
 \leanok
 Galois representations on $L$ and $L^\times$, representations from multiplicative actions,
@@ -2586,14 +2619,17 @@ $\sigma^n=1$ (\texttt{Field.isAbelianGalois\_kummerExtension}).
   Field.exists_kummerExtension_eq, Field.kummerGalEquiv_apply_mk,
   Field.range_powMonoidHom_subgroupOf_le_ker_kummerPairing,
   CommGroup.card_monoidHom_rootsOfUnity_of_exponent_dvd,
-  MonoidHom.bijective_of_injective_of_injective_flip, QuotientGroup.exponent_dvd_of_forall_pow_mem}
+  MonoidHom.bijective_of_injective_of_injective_flip, QuotientGroup.exponent_dvd_of_forall_pow_mem,
+  Field.exists_apply_eq_algebraMap_mul}
 \uses{thm:kummer-galois-abelian, def:kummer-pairing, def:galois-units-rep}
+\leanok
 The Kummer pairing is well defined, bimultiplicative and nondegenerate, so
 $\Gal(K(\Delta^{1/n})/K)\cong\Hom(\Delta/K^{\times n},\mu_n)$ and $[K(\Delta^{1/n}):K]=[\Delta:K^{\times n}]$;
 every finite abelian $L/K$ of exponent dividing $n$ equals $K(\Delta^{1/n})$ for
 $\Delta=L^{\times n}\cap K^\times$. (NSW (6.2.2), finite level; hard node 4.)
 \end{theorem}
 \begin{proof}
+\leanok
 Left kernel: $\sigma$ fixing all $\alpha$ fixes $K(\Delta^{1/n})$. Right kernel: if $\sigma(\alpha)=\alpha$ for
 all $\sigma$ then $\alpha\in K$ and $a\in K^{\times n}$. A nondegenerate pairing of finite abelian groups of
 exponent dividing $n$ into $\mu_n$ is perfect (counting). The converse uses Hilbert~90 for the cyclic
@@ -2622,6 +2658,26 @@ $A=\Gal(K(\Delta^{1/n})/K)$ and $B=\Delta/K^{\times n}$, of exponent dividing $n
 (\texttt{QuotientGroup.exponent\_dvd\_of\_forall\_pow\_mem}), with the kernels of
 \texttt{Field.kummerPairing\_nondegenerate}; and $[K(\Delta^{1/n}):K]=\#\Gal(K(\Delta^{1/n})/K)=
 \#\Hom(\Delta/K^{\times n},\mu_n)=[\Delta:K^{\times n}]$.
+
+In Lean, the converse (\texttt{Field.exists\_kummerExtension\_eq}) needs no comparison of degrees, hence no
+finiteness of $\Delta/K^{\times n}$. Let $L/K$ be finite abelian of exponent dividing $n$ and
+$\Delta=L^{\times n}\cap K^\times$. First $K(\Delta^{1/n})\subseteq L$: an $n$-th root $\alpha$ of $a=\beta^n$,
+$\beta\in L^\times$, is $\zeta\beta$ with $\zeta\in\mu_n\subseteq K$. Hilbert~90 for a character
+(\texttt{Field.exists\_apply\_eq\_algebraMap\_mul}): every homomorphism $\chi:\Gal(L/K)\to K^\times$ is
+$\tau\mapsto\tau(\beta)/\beta$ for some $\beta\in L^\times$, since $\chi$, viewed in $L^\times$, is a $1$-cocycle
+($\Gal(L/K)$ fixes $K$), hence a coboundary by Mathlib's cocycle form of Hilbert~90
+(\texttt{groupCohomology.isMulCoboundary₁\_of\_isMulCocycle₁\_of\_aut\_to\_units}, the cocycle version of
+\texttt{groupCohomology.H1ofAutOnUnitsUnique} in Definition~\ref{def:galois-units-rep}). By the Galois
+correspondence for $L/K$ (\texttt{IsGalois.fixedField\_fixingSubgroup}) it suffices that an automorphism
+$\sigma\in\Gal(L/K)$ fixing $K(\Delta^{1/n})$ is the identity. Otherwise some character
+$\chi:\Gal(L/K)\to\mu_n(K)$ has $\chi(\sigma)\ne1$, because $\Gal(L/K)$ is finite abelian of exponent
+dividing $n$ (\texttt{CommGroup.exists\_apply\_ne\_one\_of\_hasEnoughRootsOfUnity}); write
+$\chi(\tau)=\tau(\beta)/\beta$. Then $\beta^n$ is fixed by $\Gal(L/K)$, as $\chi(\tau)^n=\chi(\tau^n)=1$, so
+$\beta^n\in L^{\times n}\cap K^\times=\Delta$ and $\beta\in K(\Delta^{1/n})$; hence $\sigma(\beta)=\beta$ and
+$\chi(\sigma)=1$, a contradiction. This is the surjectivity of
+$L^{\times n}\cap K^\times/K^{\times n}\to H^1(\Gal(L/K),\mu_n)=\Hom(\Gal(L/K),\mu_n)$ above, with the Galois
+correspondence in place of the counting. That $\Omega$ is separably closed is not used, and of the
+invertibility of $n$ in $K$ only $n\ne0$ is.
 \end{proof}
 
 \begin{theorem}[Unramified Kummer extensions of local fields]

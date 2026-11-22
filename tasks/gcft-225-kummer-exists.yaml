@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-225-kummer-exists
 title: "Ch5 Second inequality: Every finite abelian extension of exponent n is a Kummer extension"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-222-kummer-galois-abelian
@@ -80,3 +80,64 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session 2026-11-22 (from main @6af1996). COMPLETE: the listed sorry is gone,
+  `Field.exists_kummerExtension_eq` is axiom-clean [propext, Classical.choice, Quot.sound]; census 280 -> 279
+  on the branch, 278 on the merged tree (main @908975e: 279, minus 1); strict debt 0 -> 0 (no marker added or
+  touched; annotations.json untouched); 0 own-module warnings. The pinned statement is unchanged (its five
+  signature lines are byte-identical in `git diff`, only `:=` became `:= by`).
+  - Route (the blueprint sketch, with the Galois correspondence in place of the comparison of degrees, so the
+    finiteness of `Δ / Kˣⁿ` is never needed). (1) `K(Δ^{1/n}) ≤ L` (`IntermediateField.adjoin_le_iff`): for
+    `αⁿ = a = βⁿ`, `β ∈ Lˣ`, `α/β` is an `n`-th root of unity, a power of the image of a primitive `ζ ∈ K`
+    (`IsPrimitiveRoot.eq_pow_of_pow_eq_one`), so `α ∈ L`. (2) `L ≤ K(Δ^{1/n})`: by
+    `IsGalois.fixedField_fixingSubgroup` for `IntermediateField.restrict hle` it suffices that every
+    `σ ∈ Gal(L/K)` fixing `K(Δ^{1/n})` is `1`. Otherwise `CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity`
+    (with `open scoped IsMulCommutative in` for the `CommGroup` structure on `Gal(L/K)` and
+    `HasEnoughRootsOfUnity.of_dvd K hL`) gives `χ : Gal(L/K) →* Kˣ` with `χ σ ≠ 1`; Hilbert 90 gives `β ∈ Lˣ` with
+    `τ β = χ(τ) β`; `βⁿ` is fixed (`χ(τ)ⁿ = χ(τⁿ) = 1` by `Monoid.exponent_dvd_iff_forall_pow_eq_one`), so
+    `βⁿ = a ∈ K` (`IsGalois.mem_range_algebraMap_iff_fixed`), `a ∈ Δ`, `β ∈ K(Δ^{1/n})`
+    (`Field.mem_kummerExtension_of_pow_eq`), `σ β = β` and `χ σ = 1`.
+  - New declaration (1, sorry-free and axiom-clean, `-- blueprint: thm:kummer-correspondence`, added to the node's
+    `\lean{}`, immediately above its user): `Field.exists_apply_eq_algebraMap_mul` — Hilbert 90 for a character,
+    `∃ β : Lˣ, ∀ σ, σ β = algebraMap K L (χ σ) * β` for any finite `L / K` and `χ : Gal(L/K) →* Kˣ`, from Mathlib's
+    `groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units` (χ viewed in `Lˣ` is a 1-cocycle, the
+    Galois action on `K` being trivial). Same statement as local-cft's M10 PR 3 `exists_apply_eq_algebraMap_mul`.
+    New NON-public import `Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90` (proof-only use, as
+    in SUnits.lean/SIdeles.lean); Mathlib's Hilbert 90 is reused, not re-derived.
+  - Hypotheses, for the reviewer: `[IsSepClosed Ω]` is not used and `hn` only for `NeZero n` (the docstring says
+    so; the `[NeZero n]`, any-`Ω` form compiles with the same proof, scratch-checked). Binder names as pinned; no
+    unused-variable finding.
+  - Docstrings cite NSW (6.2.2), finite level, and (6.2.1) for Hilbert 90, and describe the route; the module
+    docstring's Main statements / Implementation notes / References follow.
+  - Blueprint: `thm:kummer-correspondence` gets `\leanok` on statement and proof (this is the last of the pre-split
+    tasks 223–225; all 10 `\lean{}` names axiom-clean), `\lean{}` += `Field.exists_apply_eq_algebraMap_mul`, and a
+    closing "In Lean, the converse …" paragraph (existing text untouched); no `\uses` change (the proof's in-repo
+    uses are `Field.kummerExtension`, `Field.mem_kummerExtension_of_pow_eq` (def:kummer-pairing, direct) and the
+    helper (same node) — `blueprint_uses_walk.py --decl Field.exists_kummerExtension_eq`). `def:galois-units-rep`
+    (reused Mathlib node, Hilbert's Satz 90) `\lean{}` += `groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units`,
+    the form used. `print.tex` declares U+2081 (`₁`, in that name inside `\texttt`). PDF (latexmk into
+    .lake/scratch/bp): 53 pages, 0 errors, 0 LaTeX warnings, no missing characters.
+  - `dashboard/upstream-suggestions.md`: S9 gets a gcft-225 paragraph in **Statement** (what landed; PR shape: state the
+    converse for any `Ω` with `[NeZero n]`; prove the character form of Hilbert 90 by Dedekind independence as M10 PR 3
+    does, to keep `KummerExtension.lean` import-light) and its index row says hard node 4 is closed. TechDebt.md not
+    edited (reviewer-owned).
+  Validation (merged tree, HEAD = merge of main @908975e (gcft-282) + this task's bookkeeping):
+  - `lake build`: Build completed successfully (10976 jobs); 0 own-module warnings.
+  - `python3 dashboard/generate.py` (278 sorries, 6 open proposals); `python3 scripts/sorry_census.py
+    --set-baseline` -> 278.
+  - `#print axioms` of the 10 names of `thm:kummer-correspondence` (scratch .lake/scratch/Axioms.lean, importing the
+    root): all [propext, Classical.choice, Quot.sound].
+  - `bash scripts/global-cft-gate.sh`: GLOBAL-CFT GATE PASS — build green; census 278 <= 278; dashboard fresh and
+    agreeing; aggregator OK; AXIOM SWEEP PASS 1603 decls / 308 sorryAx (main @908975e: 1602 / 309 — the helper is
+    the +1, the filled theorem leaves the sorryAx list); anchoring OK; naming lint OK; 0 own-module warnings (222
+    sorry notices, main 223); 0 strict sites; pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0.
+    (Also PASS on the branch before the merge: census 279, sweep 1560 / 309.)
+  - `blueprint_dag_check.py --lean`: OK — 79 \leanok nodes = 36 reused + 43 proved in-repo (main: 78 = 36 + 42);
+    all 619 \leanok names resolve, 260 upstream (incl. the Hilbert 90 cocycle form) + 359 in-repo, axiom-clean.
+    `blueprint_uses_walk.py`: 0 real unreachable pairs (5 aux-cache artifacts and 7 upstream names absent from the
+    root-importing probe, all pre-existing and outside this node).
+  Merge of main @908975e (gcft-282 and its ledger commit; same session): the one conflict was
+  `dashboard/SUMMARY.md` (regenerated on the merged tree); `scripts/.sorry-baseline` auto-merged (both sides 279) and
+  was re-set on the merged tree to 278; Lean (InvariantMap/CyclotomicNormGroup.lean, InvariantMap/Reciprocity.lean,
+  root aggregator), blueprint, TechDebt.md, upstream-suggestions (main's S41) and the gcft-282 task file auto-merged,
+  disjoint from this task.
