@@ -106,3 +106,17 @@ notes: |
   @487df02). No sorry of its own. No worker session yet.
   OPERATOR (2026-11-22 02:5xZ): attempts 1–3 produced no notes (see the OPERATOR NOTE at the top of
   description); the worker session was reset so attempt 4 starts fresh with these working rules.
+
+  ASSESSMENT (attempt 4, built incrementally; each sub-question is appended as it is settled)
+  Q1 What NSW (8.1.15) proves and how (proof steps, which local symbols it evaluates). status: open
+  Q2 The hard-node-6 blueprint nodes + Lean decls in InvariantMap/Reciprocity.lean (statements,
+     \uses edges). status: open
+  Q3 Which local symbols the number-field reduction to Q(zeta_m)/Q actually needs (unramified only,
+     or the ramified u -> sigma_{u^-1} on Q_l(zeta_{l^r})/Q_l, and for which u). status: open
+  Q4 Can sum-inv = 0 be derived from #H^2(G,C_L) | n + surjectivity + one nonvanishing computation
+     (brief section 3 item 6, alternative (ii))? status: open
+  Q5 What local-cft provides (#check'd names: normResidueMulEquiv(_unramified), localReciprocityMap,
+     local existence, ContainsNormSubgroup, functoriality/norm compatibility). status: open
+  Q6 Is route (i) (elementary norm-group computation N(Q_l(zeta_{l^r})^x) = <l> x (1 + l^r Z_l) +
+     normalisation) sound and Lubin-Tate-free; what exactly must be filed upstream (gcft-271)? status: open
+  Q7 Route decision, affected nodes/tasks, blueprint/task edits. status: open
