@@ -5,10 +5,17 @@
 %     \label{...}     a stable blueprint label (the labels of docs/spine-brief.md are kept),
 %     \lean{<decl>}   the FULLY-QUALIFIED Lean declaration(s) realising it (comma separated),
 %     \uses{<labels>} its blueprint dependencies (the DAG edges; proof-only edges sit in the proof),
-%     \leanok         ONLY on nodes whose declarations ALL already exist upstream (Mathlib, the `cft`
-%                     dependency CFT_clean, or `localClassFieldTheory`): reused, never redefined.
-% A node's \lean{} list is homogeneous: either every name exists upstream (\leanok node) or every
-% name is NEW (to be realised verbatim by the scaffold gcft-01, with a `sorry` body until proved).
+%     \leanok         in two senses (blueprint/README.md), never otherwise:
+%                     (a) reused upstream: the node's declarations ALL already exist upstream
+%                         (Mathlib, the `cft` dependency CFT_clean, or `localClassFieldTheory`):
+%                         reused, never redefined (set when the node is authored);
+%                     (b) proved in-repo: the node's declarations are ALL NEW, realised in a
+%                         `GlobalClassFieldTheory` module, and ALL sorry-free and axiom-clean
+%                         (`propext`, `Classical.choice`, `Quot.sound`); \leanok then goes on the
+%                         statement and on its `proof` (set by the task that completes the node).
+% A node's \lean{} list is homogeneous: either every name exists upstream (a reused \leanok node)
+% or every name is NEW (realised verbatim by the scaffold gcft-01, each declaration under a
+% `-- blueprint: <label>` anchor, with a `sorry` body until proved; once all are proved: (b)).
 % Upstream names that a NEW node merely mentions are written in \texttt{} in the prose.
 %
 % Naming: Mathlib conventions, object-named namespaces (`IsGlobalField`, `NumberField`,
@@ -16,8 +23,9 @@
 % NO umbrella namespace `GlobalClassFieldTheory`.
 %
 % Static check: `python3 scripts/blueprint_dag_check.py --lean` (labels unique, \uses resolve,
-% acyclic, no \lean name repeated, no umbrella namespace, \leanok names resolve, NEW names do not
-% exist yet, analytic chapter isolated, critical-path depth).
+% acyclic, no \lean name repeated, no umbrella namespace, every \leanok name reused upstream or
+% proved in-repo and axiom-clean, no NEW name exists upstream, analytic chapter isolated,
+% critical-path depth).
 
 \chapter{Overview and conventions}
 \label{chap:overview}
