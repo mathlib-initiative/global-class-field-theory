@@ -16,6 +16,7 @@ depends_on:
   - gcft-127-s-ideles
   - gcft-141-place-action
   - gcft-191-arch-units-rep
+  - gcft-192-arch-tate-cohomology
   - gcft-331-ray-class-group
   - gcft-332-ray-class-group-finite
 summary: >
@@ -34,7 +35,7 @@ description: |
   proved nodes the same way, and TechDebt.md Part I §3 step 6 sweeps `\leanok` onto proved downstream
   nodes.
 
-  So far fourteen proof tasks have completed nodes (eight of them in parallel from main @7ecaccb):
+  So far fifteen proof tasks have completed nodes (eight of them in parallel from main @7ecaccb):
   - gcft-108-ff-infinite-places (merged first) proved the two instances of `def:ff-infinite-places` and
     marked the node `\leanok` (a `definition`, so the statement only). Its four declarations are
     `FunctionField.ringOfIntegersAtInfinity`, `FunctionField.ringOfIntegersAtInfinity.instIsDedekindDomain`,
@@ -115,14 +116,25 @@ description: |
     of `thm:ray-class-group-finite` are `NumberField.RayClassGroup.finite`,
     `NumberField.RayClassGroup.toClassGroup`, `NumberField.RayClassGroup.toClassGroup_mk`,
     `NumberField.RayClassGroup.toClassGroup_surjective` and `IsDedekindDomain.exists_div_eq_of_count_nonneg`.
-  All seventy-four names are axiom-clean (`propext`, `Classical.choice`, `Quot.sound`; re-checked by
-  `#print axioms` on each merged tree). On the tree carrying all eighteen nodes the tool prints `\leanok
-  NAME DOES NOT RESOLVE` for exactly these seventy-four names and ends `blueprint DAG check: FAILED`.
+  - gcft-192-arch-tate-cohomology built `Complex.tateCohomologyUnitsEvenAddEquiv`, proved the two
+    theorems of `thm:arch-tate-cohomology` with six helpers, and marked the node `\leanok` (statement and
+    `proof`). It also added three helpers to the already `\leanok` `def:arch-units-rep`. The nine names of
+    the first node are `Complex.tateCohomologyUnitsEvenAddEquiv`,
+    `Complex.isZero_tateCohomology_units_odd`, `Complex.natCard_groupCohomology_two_units`,
+    `Complex.mem_invariants_ofAlgebraAutOnUnits_iff`, `Complex.coe_toMul_norm_ofAlgebraAutOnUnits`,
+    `Complex.unitsInvariantsSign`, `Complex.unitsInvariantsSign_apply`,
+    `Complex.unitsInvariantsSign_surjective` and `Complex.ker_unitsInvariantsSign`; the three new names
+    of the second are `Complex.algEquivReal_eq_one_or_conjAe`, `Complex.conjAe_ne_one` and
+    `Complex.isCyclic_algEquivReal`.
+  All eighty-six names are axiom-clean (`propext`, `Classical.choice`, `Quot.sound`; re-checked by
+  `#print axioms` on each merged tree). On the tree carrying all nineteen nodes the tool prints `\leanok
+  NAME DOES NOT RESOLVE` for exactly these eighty-six names and ends `blueprint DAG check: FAILED`.
   Every later task that completes a node adds to that list. The static run (without `--lean`) still
-  prints OK, but its "reused upstream" figure now counts the proved in-repo names as reused: 312 reused
-  / 321 NEW on that tree (633 names, including gcft-143's five NEW helpers, gcft-331's three API lemmas,
+  prints OK, but its "reused upstream" figure now counts the proved in-repo names as reused: 327 reused
+  / 318 NEW on that tree (645 names, including gcft-143's five NEW helpers, gcft-331's three API lemmas,
   gcft-111's three helpers, gcft-119's two lemmas, gcft-127's API lemma, gcft-106's seven helpers and
-  pins, gcft-141's five helpers and gcft-332's eleven API names), against 238 / 358 at the scaffold. The
+  pins, gcft-141's five helpers, gcft-332's eleven API names, and gcft-192's nine helpers plus three
+  CFT_clean names added to the `\leanok` `def:tate-toolkit`), against 238 / 358 at the scaffold. The
   gate is unaffected (it does not run this tool) and passes. Seven reviews recorded the
   finding in TechDebt.md Part II (**`\leanok` now also means …**, gcft-108; **`\leanok` has two meanings
   …**, gcft-103; **`\leanok` now has two readers …**, gcft-191; **The first in-repo `\leanok` nodes make
@@ -155,8 +167,8 @@ description: |
     `thm:fixed-field-global`, `thm:adic-residue-finite`, `def:s-ideles`,
     `thm:height-one-to-finite-place`, `def:finite-place-intrinsic`,
     `thm:function-field-finite-quotients`, `def:place`, `def:place-action` and
-    `thm:ff-separating-transcendental` and `thm:ray-class-group-finite` are `\leanok` (plus any node
-    completed since). The seventy-four names above are reported as proved in-repo.
+    `thm:ff-separating-transcendental`, `thm:ray-class-group-finite` and `thm:arch-tate-cohomology` are
+    `\leanok` (plus any node completed since). The eighty-six names above are reported as proved in-repo.
   - Negative test (scratch copy, not committed): mark a node that still has a sorried declaration
     `\leanok` -> the tool FAILS and names that declaration. Mark a NEW node's name as one that exists
     upstream -> it still FAILS.
@@ -353,3 +365,42 @@ notes: |
   seventy-four names on eighteen nodes (the merged-tree static run: 53 `\leanok` nodes, 633 names,
   312 reused / 321 NEW). The scope now covers the eighteen nodes, and `depends_on` is the union of
   both sides. The deliverables are unchanged.
+
+  Updated 2026-11-22 by the gcft-192-arch-tate-cohomology worker, after merging main @7e450d0 (carrying
+  gcft-102) into its branch (a clean merge: gcft-192 touches only `Archimedean/Basic.lean` among the Lean
+  files). gcft-192 marked `thm:arch-tate-cohomology` `\leanok` (statement and `proof`) and added three
+  sorry-free helpers to the `\leanok` node `def:arch-units-rep`; it hit the same false alarm on those
+  twelve names (the nine of `thm:arch-tate-cohomology`, three of them its anchored declarations, and the
+  three new ones of `def:arch-units-rep`), each `[propext, Classical.choice, Quot.sound]` by `#print
+  axioms`. None of them resolves in the upstream-only probe, so none duplicates a Mathlib declaration. It
+  also added three CFT_clean names (`TateCohomology.normCoinvariantsToInvariants`,
+  `TateCohomology.tateCohomologyIsoNormQuotient`, `TateCohomology.tateCohomologyIsoGroupCohomology`) to the
+  reuse node `def:tate-toolkit`; they resolve upstream and are not reported. On the tree merged with main
+  @7e450d0 `--lean` FAILED on exactly fifty-six names and nothing else: the forty-four of the gcft-102
+  update and these twelve.
+
+  Updated 2026-11-22 by the gcft-192-arch-tate-cohomology worker, after merging main @1affa23 (carrying
+  gcft-141) into its branch (bookkeeping-only conflict resolution: both tasks' entries in this file are
+  kept, the counts re-taken on the merged tree). On the merged tree `--lean` FAILS on exactly
+  seventy-one names and for no other reason: the forty-four of the gcft-102 update, gcft-141's fifteen
+  and gcft-192's twelve, each `[propext, Classical.choice, Quot.sound]`. The static run on that tree
+  prints OK: 52 `\leanok` nodes, 634 names, 312 reused / 322 NEW. The scope now covers the seventeen
+  nodes, and `depends_on` lists both gcft-141-place-action and gcft-192-arch-tate-cohomology. The
+  deliverables are unchanged.
+
+  Updated 2026-11-22 by the gcft-192-arch-tate-cohomology worker, after merging main @d35c636 (carrying
+  gcft-104) into its branch (bookkeeping-only conflict resolution: every update above is kept, main's
+  first since they landed first). On the merged tree `--lean` FAILS on exactly seventy-two names and for
+  no other reason: the sixty of the gcft-104 update and gcft-192's twelve, each `[propext,
+  Classical.choice, Quot.sound]`. The static run on that tree prints OK: 53 `\leanok` nodes, 634 names,
+  313 reused / 321 NEW. The scope now covers the eighteen nodes, and `depends_on` is the union of both
+  sides. The
+  deliverables are unchanged.
+
+  Updated 2026-11-22 by the gcft-192-arch-tate-cohomology reviewer, when main @d9386c5 (carrying
+  gcft-332) was merged into the gcft-192 branch at review (bookkeeping-only conflict resolution: this
+  file and `dashboard/upstream-suggestions.md`; every update above is kept, main's first; no `.lean`
+  conflict). On the merged tree the tool's `--lean` false alarm covers the union: the seventy-four names
+  of the gcft-332 second merge update and gcft-192's twelve, eighty-six names on nineteen nodes (the
+  merged-tree static run: 54 `\leanok` nodes, 645 names, 327 reused / 318 NEW). The scope now
+  covers the nineteen nodes, and `depends_on` is the union of both sides. The deliverables are unchanged.
