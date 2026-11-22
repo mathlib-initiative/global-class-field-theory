@@ -34,6 +34,10 @@ every finite place outside `S`; for a global field and `S` large, `C_K = J_{K,S}
 This file formalises the section "`S`-idèles and `S`-units" of blueprint chapter
 `chap:foundations` (nodes `def:s-ideles`, `thm:ideles-union-s-ideles`, `def:s-units`,
 `thm:idele-class-finite-index-S`). Both `J_{K,S}` and `K_Sˣ` are explicit infima of subgroups.
+The generic `ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem` (stated in the namespace Mathlib
+would use, directly above its user `IsGlobalField.mem_sUnits`; upstream suggestion S31) puts `K_Sˣ`
+in the same unit-of-a-submonoid form as `J_{K,S}` (`IsGlobalField.IdeleGroup.mem_sIdeles`), so that
+`IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff` is a place-by-place comparison.
 
 ## References
 
@@ -119,11 +123,49 @@ For number fields with `S ⊇ S_∞` this is Mathlib's `Set.unit` along `NumberF
 def sUnits (S : Set (Place K)) : Subgroup Kˣ :=
   ⨅ (v : FinitePlace K) (_ : Sum.inl v ∉ S), v.val.unitGroup
 
-/-- An element `x ∈ Kˣ` is an `S`-unit iff its principal idèle is an `S`-idèle. -/
+/-- An element `x` of `Fˣ` lies in the unit group of a valuation subring `A` of a field `F` iff
+`x` and `x⁻¹` both lie in `A`: `A.valuation x = 1` iff `A.valuation x ≤ 1` and
+`A.valuation x⁻¹ = (A.valuation x)⁻¹ ≤ 1`. So `A.unitGroup` is the group of units of `A` viewed as
+a submonoid of `F`, in the form of `Submonoid.mem_units_iff`. (Not in NSW; standard. Upstream
+suggestion S31.) -/
+-- blueprint: def:s-units
+theorem _root_.ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem {F : Type*} [Field F]
+    (A : ValuationSubring F) (x : Fˣ) :
+    x ∈ A.unitGroup ↔ (x : F) ∈ A ∧ ((x⁻¹ : Fˣ) : F) ∈ A := by
+  rw [A.mem_unitGroup_iff, le_antisymm_iff, Units.val_inv_eq_inv_val, A.valuation_le_one_iff,
+    Valuation.one_le_val_iff _ x.ne_zero, A.valuation_le_one_iff]
+
+variable {K} in
+/-- An element `x ∈ Kˣ` is an `S`-unit iff `x` and `x⁻¹` lie in the valuation subring `v` of `K`
+at every finite place `v ∉ S` (NSW VIII §3: `𝒪_{K,S}ˣ` is the unit group of the ring of `S`-integers
+`𝒪_{K,S} = {a ∈ K : v_𝔓(a) ≥ 0 for all 𝔓 ∉ S}`). -/
+-- blueprint: def:s-units
+theorem mem_sUnits {S : Set (Place K)} {x : Kˣ} :
+    x ∈ sUnits K S ↔
+      ∀ v : FinitePlace K, Sum.inl v ∉ S → (x : K) ∈ v.val ∧ ((x⁻¹ : Kˣ) : K) ∈ v.val := by
+  simp only [sUnits, Subgroup.mem_iInf, ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem]
+
+/-- An element `x ∈ Kˣ` is an `S`-unit iff its principal idèle is an `S`-idèle:
+`K_Sˣ = Kˣ ∩ J_{K,S}` (NSW VIII §3: `𝒪_{K,S}ˣ`, with `J_{K,S}` the `I_K^S` of the proof of
+(8.1.2)). Both sides are conditions at the places `v ∉ S` (`IdeleGroup.mem_sIdeles`,
+`mem_sUnits`). At a finite place `v` the components of the principal idèle of `x` and of its
+inverse are `x, x⁻¹ ∈ K ⊆ K_v`, which lie in `𝒪_v` iff they lie in the valuation subring `v`
+(`FinitePlace.algebraMap_mem_integers_iff`); at an infinite place `𝒪_v = K_v`, so there is no
+condition. Deviation from NSW: `S` is any finite set of places (NSW takes `S ⊇ S_∞`); whether `S`
+contains the infinite places is irrelevant on both sides. -/
 -- blueprint: def:s-units
 theorem IdeleGroup.unitEmbedding_mem_sIdeles_iff [IsGlobalField K] (S : Finset (Place K))
-    (x : Kˣ) : IdeleGroup.unitEmbedding K x ∈ IdeleGroup.sIdeles K S ↔ x ∈ sUnits K S :=
-  sorry
+    (x : Kˣ) : IdeleGroup.unitEmbedding K x ∈ IdeleGroup.sIdeles K S ↔ x ∈ sUnits K S := by
+  rw [IdeleGroup.mem_sIdeles, mem_sUnits]
+  refine ⟨fun h v hv ↦ ?_, ?_⟩
+  · -- a finite place `v ∉ S`: the components of the principal idèle of `x` and of its inverse
+    exact ⟨(v.algebraMap_mem_integers_iff _).1 (h (.inl v) hv).1,
+      (v.algebraMap_mem_integers_iff _).1 (h (.inl v) hv).2⟩
+  · rintro h (v | w) hv
+    · exact ⟨(v.algebraMap_mem_integers_iff _).2 (h v hv).1,
+        (v.algebraMap_mem_integers_iff _).2 (h v hv).2⟩
+    · -- an infinite place `w`: `𝒪_w = K_w` (`Place.integers (.inr w) = ⊤`), no condition
+      exact ⟨trivial, trivial⟩
 
 /-- For a global field there is a finite nonempty set `S₀ ⊇ S_∞` of places such that
 `J_K = Kˣ J_{K,S}` for every finite `S ⊇ S₀` (NSW VIII §3: "`Cl_S` is finite"). -/

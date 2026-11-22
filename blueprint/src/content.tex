@@ -1000,14 +1000,41 @@ local compactness of restricted products, and lifting into separably closed fiel
 
 \begin{theorem}[Weak approximation]
 \label{thm:weak-approximation}
-\lean{IsGlobalField.denseRange_algebraMap_pi_completion}
-\uses{def:place, def:approximation-mathlib, thm:global-valuation-subring-dvr}
+\lean{IsGlobalField.denseRange_algebraMap_pi_completion, IsGlobalField.Place.denseRange_algebraMap,
+  IsGlobalField.FinitePlace.valuation_le_one_iff, IsGlobalField.FinitePlace.eq_of_isEquiv_adicAbv,
+  IsDedekindDomain.HeightOneSpectrum.adicAbv_apply, IsDedekindDomain.HeightOneSpectrum.adicAbv_le_one_iff,
+  IsDedekindDomain.HeightOneSpectrum.isNontrivial_adicAbv,
+  IsDedekindDomain.HeightOneSpectrum.continuous_algebraMap_comp_ofAbs,
+  AbsoluteValue.Completion.algebraMap_ofAbs, AbsoluteValue.Completion.denseRange_algebraMap,
+  NumberField.InfinitePlace.not_isEquiv_of_isNonarchimedean}
+\leanok
+\uses{def:global-field, def:place}
 For a global field and a finite set $S$ of places, $K$ is dense in $\prod_{v\in S}K_v$. (Not in NSW;
-standard.)
+standard.) On the way: $K$ is dense in each completion $K_v$; for a Dedekind domain $R$ with fraction
+field $K$, a height-one prime $v$ and a base $b>1$, the $v$-adic absolute value
+$\lvert x\rvert_v=b^{-v(x)}$ (Mathlib's \texttt{HeightOneSpectrum.adicAbv}) is nontrivial, has
+$\lvert x\rvert_v\le1$ iff $x$ is $v$-integral, and makes $K\to K_v$ continuous; distinct finite
+places have inequivalent adic absolute values; an archimedean place is not equivalent to a
+nonarchimedean absolute value.
 \end{theorem}
 \begin{proof}
-Distinct places give inequivalent nontrivial absolute values; apply
-\texttt{AbsoluteValue.denseRange\_algebraMap\_pi} and the density of $K$ in each completion.
+\leanok
+\uses{def:approximation-mathlib, def:finite-place, def:finite-place-intrinsic, def:infinite-place}
+Attach to each $v\in S$ an absolute value $\lvert\cdot\rvert_v$ on $K$: the adic absolute value
+$2^{-v(x)}$ at a finite place (any base $b>1$ defines the same topology) and the archimedean
+absolute value itself at an infinite place. They are nontrivial (a nonzero element of the prime has
+$\lvert x\rvert_v<1$; Mathlib's \texttt{InfinitePlace.isNontrivial}) and pairwise inequivalent: a
+finite place is its valuation ring $\{x:\lvert x\rvert_v\le1\}$, which equivalent absolute values
+share; a nonarchimedean absolute value has $\lvert2\rvert\le1$, whereas $\lvert2\rvert_w=2$ at an
+infinite place $w$; two infinite places are told apart by Mathlib's
+\texttt{InfinitePlace.eq\_iff\_isEquiv}. So \texttt{AbsoluteValue.denseRange\_algebraMap\_pi} makes
+$K$ dense in $\prod_{v\in S}(K,\lvert\cdot\rvert_v)$. The identity $(K,\lvert\cdot\rvert_v)\to K_v$
+is continuous (a ball $\lvert x\rvert_v<b^{-n}$ lies in $\{v(x)>n\}$; at an infinite place it is the
+coercion into the completion) with dense image ($K$ is dense in $K_v$), so the product map
+$\prod_{v\in S}(K,\lvert\cdot\rvert_v)\to\prod_{v\in S}K_v$ is continuous with dense image, and so is
+the composite $K\to\prod_{v\in S}K_v$. No arithmetic of global fields enters: the argument holds for
+the places of any field (finite places are discrete valuation rings by definition), so the hypothesis
+that $K$ is global is not used.
 \end{proof}
 
 \section{$S$-id\`eles and $S$-units}
@@ -1061,13 +1088,33 @@ of $K$ and their identification with the units of the $S$-integers. (Mathlib.)
 
 \begin{definition}[$S$-units]
 \label{def:s-units}
-\lean{IsGlobalField.sUnits, IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff}
+\lean{IsGlobalField.sUnits, IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff,
+  IsGlobalField.mem_sUnits, ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem}
 \uses{def:s-ideles, def:global-field}
+\leanok
 For a set $S$ of places, $K_S^\times=\{x\in K^\times:x\in\OO_v^\times\text{ for all finite }v\notin S\}$
 (\texttt{IsGlobalField.sUnits K S : Subgroup Kˣ}); $x\in K_S^\times$ iff its principal id\`ele lies in
 $J_{K,S}$. For number fields with $S\supseteq\Sinf$ this is Mathlib's \texttt{Set.unit} along
-\texttt{NumberField.finitePlaceEquiv}. (NSW VIII~\S3: $\OO^\times_{K,S}$.)
+\texttt{NumberField.finitePlaceEquiv}. (NSW VIII~\S3: $\OO^\times_{K,S}$, the unit group of the ring
+of $S$-integers $\OO_{K,S}=\{a\in K: v_\mathfrak P(a)\ge0\text{ for all }\mathfrak P\notin S\}$.)
+Explicitly, $x\in K_S^\times$ iff $x$ and $x^{-1}$ lie in the valuation subring $v\subseteq K$ for
+every finite place $v\notin S$ (\texttt{mem\_sUnits}); for a valuation subring $A$ of a field,
+$x\in A^\times$ iff $x\in A$ and $x^{-1}\in A$
+(\texttt{ValuationSubring.mem\_unitGroup\_iff\_mem\_and\_inv\_mem}). Deviation from NSW: $S$ need not
+be nonempty or contain $\Sinf$; the infinite places impose no condition on either side.
 \end{definition}
+\begin{proof}
+\leanok
+\uses{thm:global-valuation-subring-dvr}
+Both sides are conditions at the places $v\notin S$: by \texttt{mem\_sIdeles} the principal id\`ele
+of $x$ lies in $J_{K,S}$ iff its components $x$ and $x^{-1}$ at every $v\notin S$ lie in $\OO_v$,
+and by \texttt{mem\_sUnits} $x\in K_S^\times$ iff $x$ and $x^{-1}$ lie in the valuation subring $v$
+at every finite $v\notin S$. At a finite place $v$, an element of $K$ lies in $\OO_v\subseteq K_v$ iff
+it lies in $v$ (Theorem~\ref{thm:global-valuation-subring-dvr},
+\texttt{FinitePlace.algebraMap\_mem\_integers\_iff}); at an infinite place $\OO_v=K_v$ and there is
+no condition. For the valuation subring: $x\in A^\times$ iff $v_A(x)=1$, iff $v_A(x)\le1$ and
+$v_A(x^{-1})=v_A(x)^{-1}\le1$.
+\end{proof}
 
 \begin{definition}[Dirichlet's unit theorem]
 \label{def:dirichlet-unit}
@@ -1843,15 +1890,49 @@ and $[L_w:K_v]\le2$; an isomorphism into it therefore sends every nonzero class 
 
 \begin{theorem}[Archimedean Brauer groups]
 \label{thm:arch-brauer}
-\lean{NumberField.InfinitePlace.inv_inf, NumberField.InfinitePlace.inv_res, Real.brauerAddEquiv}
-\uses{def:arch-inv}
+\lean{NumberField.InfinitePlace.inv_inf, NumberField.InfinitePlace.inv_res, Real.brauerAddEquiv,
+  Real.coe_brauerAddEquiv_of_ne_zero, Real.eq_brauerAddEquiv,
+  Real.coe_brauerAddEquiv_apply_layer_of_ne_zero, Real.natCard_algEquivSeparableClosure,
+  Real.fixedFieldBotAlgEquiv, Real.finiteDimensional_separableClosure,
+  Complex.isZero_tateProfinite_unitsRep_two, Complex.isAlgClosure, OpenNormalSubgroup.instBot,
+  OpenNormalSubgroup.coe_bot, OpenNormalSubgroup.instOrderBot,
+  groupCohomology.galoisUnitsMap_eq_galoisUnitsIso_hom}
+\uses{def:arch-inv, def:units-layer-bridge, def:absolute-galois}
+\leanok
 $\Br(\R)\cong\cyc2$ (\texttt{tateProfinite (SeparableClosure.unitsRep ℝ) 2 ≃+ cyclicTarget 2}),
+sending every nonzero class, also of every layer $H^2(G_\R/U,((\R^{\mathrm{sep}})^\times)^U)$, to
+$\tfrac12$, and the unique such isomorphism (\texttt{Real.eq\_brauerAddEquiv});
 $\Br(\C)=0$; the archimedean $\inv$ satisfies the inflation and restriction identities of
 \texttt{LocalField.inv\_inf}/\texttt{LocalField.inv\_res} (restriction from $\R$ to $\C$ is
 multiplication by $2$, i.e.\ zero). (NSW (7.2.17).)
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{def:arch-local-field, def:galois-units-rep}
 All finite Galois extensions of $\R$ are $\R$ and $\C$; the layer $\C/\R$ carries $H^2\cong\cyc2$.
+\emph{Inflation and restriction.} Both identities hold at $0$. A class $x\ne0$ of
+$H^2(\Gal(L_w/K_v),L_w^\times)$ forces $L_w/K_v=\C/\R$ (at $w$ unramified over $K$ the group
+$\Gal(L_w/K_v)$ is trivial, \texttt{IsUnramified.subsingleton\_groupCohomology}), and then
+$\inv(x)=\tfrac12$ (\texttt{coe\_inv\_of\_ne\_zero}). For $w'\mid w$ the place $w'$ is complex, so
+$L_w\to L'_{w'}$ is an isomorphism; a change-of-layer map along isomorphisms of fields is the
+transport \texttt{groupCohomology.galoisUnitsIso}
+(\texttt{groupCohomology.galoisUnitsMap\_eq\_galoisUnitsIso\_hom}), so $\infl x\ne0$ and both sides
+are $\tfrac12$. For $v'\mid v$: if $[K'_{v'}:K_v]=1$ the restriction is an isomorphism in the same way
+and both sides are $\tfrac12$; if $[K'_{v'}:K_v]=2$ then $v'$ is complex, $L_w/K'_{v'}$ is trivial,
+$\res x=0$, and $2\cdot\tfrac12=0$.
+\emph{$\Br(\R)$.} $\C$ is an algebraic closure of $\R$, so $\R^{\mathrm{sep}}\cong\C$
+(\texttt{IsAlgClosure.equiv}) is finite over $\R$, the Krull topology of $G_\R$ is discrete and the
+trivial subgroup is the least open normal subgroup (\texttt{OpenNormalSubgroup.instOrderBot}): the
+terminal index of CFT\_clean's finite layer system, whose colimit $\Br(\R)$ is therefore its layer
+(the coprojection is an isomorphism). Local-cft's layer bridge
+(\texttt{SeparableClosure.quotientCohH2UnitsIso}) identifies that layer with
+$H^2(\Gal(\R^{\mathrm{sep}}/\R),(\R^{\mathrm{sep}})^\times)$, the transport along
+$\R^{\mathrm{sep}}\cong\C$ with $H^2(\Gal(\C/\R),\C^\times)$, and \texttt{Complex.invReal} gives
+$\cyc2$. Uniqueness: $\cyc2$ has a single nonzero element, $\tfrac12$. Layers: $\#G_\R=2$, so an open
+normal subgroup is $G_\R$, whose layer is the cohomology of the trivial group, or $1$, whose layer is
+terminal; every layer injects into $\Br(\R)$.
+\emph{$\Br(\C)$.} $\C$ is algebraically closed, so $\Gal(\C^{\mathrm{sep}}/\C)=1$, the trivial
+subgroup is again terminal, and its layer is the cohomology of the trivial group.
 \end{proof}
 
 \begin{theorem}[Archimedean Herbrand quotients]
@@ -3478,10 +3559,29 @@ quotients), and $\mathrm{Cl}(\OO_K)$ is finite.
 \label{def:congruence-subgroup}
 \lean{NumberField.Modulus.congruenceSubgroup, NumberField.Modulus.isOpen_congruenceSubgroup}
 \uses{def:modulus, def:s-ideles, def:idele-class-group, thm:nf-places, def:global-field}
+\leanok
 $C_K^\mathfrak m\le C_K$ is the image of $\prod_{v\mid\mathfrak m_f}U_v^{(n_v)}\times\prod_{v\in\mathfrak m_\infty}
 \R_{>0}\times\prod_{\text{other }v}\OO_v^\times$ (resp.\ $K_v^\times$ at the other infinite places); it is open.
-(NSW (8.3.14) proof: $U_k$.)
+(NSW (8.3.14) proof: $U_k$.) Explicitly, \texttt{congruenceSubgroup} is the image under $J_K\to C_K$ of
+the id\`eles $\alpha$ with $\alpha_v\in\OO_v^\times$ and $v(\alpha_v-1)\ge n_v$ at every finite place
+$v$ (the place of a height-one prime $\mathfrak p$ of $\OO_K$, $n_v$ the exponent of $\mathfrak p$ in
+$\mathfrak m_f$; no congruence condition when $n_v=0$) and $\alpha_v>0$ at the real places of
+$\mathfrak m_\infty$. These id\`eles form a subgroup: for units $x,y$ of $\OO_v$,
+$xy-1=x(y-1)+(x-1)$ and $x^{-1}-1=-x^{-1}(x-1)$, so $v(xy-1)$ and $v(x^{-1}-1)$ are $\ge n_v$ when
+$v(x-1)$ and $v(y-1)$ are.
 \end{definition}
+\begin{proof}
+\leanok
+Openness (\texttt{isOpen\_congruenceSubgroup}): the quotient map $J_K\to C_K$ is open, so it suffices
+that the subgroup of id\`eles above is a neighbourhood of $1$ (an open subgroup). Near $1$ an id\`ele
+lies in the open subgroup $J_{K,\emptyset}$ (\texttt{isOpen\_sIdeles}), i.e.\ is a unit at every finite
+place. The remaining conditions are finitely many: $v(\alpha_v-1)\ge n_v$ at the primes
+$v\mid\mathfrak m_f$ (finitely many, $\mathfrak m_f\ne0$) is open, being the preimage under the
+continuous map $\alpha\mapsto\alpha_v-1$ of the closed ball $\{x\in K_v: v(x)\ge n_v\}$, which is open
+(Mathlib's \texttt{Valued.isOpen\_closedBall}; the radius is a value of the surjective valuation of
+$K_v$); and $\alpha_v>0$ at the real places of $\mathfrak m_\infty$ is open by continuity of
+$\alpha\mapsto\alpha_v\in K_v\cong\R$.
+\end{proof}
 
 \begin{theorem}[Congruence subgroups are cofinal]
 \label{thm:congruence-subgroups-basis}
