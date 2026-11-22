@@ -30,10 +30,12 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension`, `thm:local-degree` | proposed (Dedekind-form `FiniteDimensional`/`ValuativeExtension` drafted sorry-free, gcft-143; `e f` open) |
 | S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions) | `thm:decomposition-equiv-local-galois` | proposed |
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
-| S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group`, `thm:ray-class-group-finite` | proposed |
+| S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group` (sorry-free since gcft-331), `thm:ray-class-group-finite` | proposed (definitions proved here) |
 | S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed (definition half proved at gcft-108 → `TechDebt.md` M4, PR-ready; partition half open) |
-| S15 | `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion) | `FieldTheory/KummerExtension` (+ glue in `RingTheory/Valuation/ValuationSubring`) | `thm:kummer-unramified-criterion` (`LocalField.finrank_kummer_eq_one_iff`, at the pin bump of the local-cft proposal `upstream/local-cft/0002-kummer-unramified-criterion`) | proposed (→ `TechDebt.md` M5) |
-| S16 | Integral representations conjugate over `ℝ` are isogenous over `ℤ` (an integral intertwiner of nonzero determinant) | `RepresentationTheory/Intertwining` or `LinearAlgebra/Matrix/…` | the matrix half of `def:lattice-herbrand` (CFT_clean proposal `upstream/cft/0004-herbrand-lattice`, private helper `exists_int_intertwiner`) | proposed |
+| S15 | `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion; proved in `upstream/local-cft/0002`) | `FieldTheory/KummerExtension` (+ `RingTheory/Valuation/ValuationSubring` glue) | `thm:kummer-unramified-criterion` (`LocalField.finrank_kummer_eq_one_iff` at the pin bump) → `TechDebt.md` M5 | proposed |
+| S16 | `Gal(ℂ/ℝ) = ⟨conj⟩` has order 2 (`Complex.mem_zpowers_conjAe`, `Complex.natCard_algEquivReal`; proofs ready) | `LinearAlgebra/Complex/Module` | `def:arch-units-rep` (proved here; PR = move) | proposed |
+| S17 | `FractionalIdeal.count` of a principal fractional ideal `spanSingleton (algebraMap x)` | `RingTheory/DedekindDomain/Factorization` (next to `count_coeIdeal`) | the inline `key` of `Modulus.map_raySubgroup_le_idealsCoprime`; gcft-332's kernel computation | proposed |
+| S18 | Integral representations conjugate over `ℝ` are isogenous over `ℤ` (an integral intertwiner of nonzero determinant) | `RepresentationTheory/Intertwining` or `LinearAlgebra/Matrix/…` | the matrix half of `def:lattice-herbrand` (CFT_clean proposal `upstream/cft/0004-herbrand-lattice`, private helper `exists_int_intertwiner`) | proposed |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -219,12 +221,18 @@ pinned Mathlib `6c9a0a07`.
 
 ### S13 — moduli and ray class groups
 - **Target.** a new `Mathlib/NumberTheory/NumberField/RayClassGroup.lean` (next to `ClassNumber.lean`).
-- **Statement.** scaffold `GlobalClassFieldTheory/IdealTheoretic/Modulus.lean`: `NumberField.Modulus K` (nonzero
-  `𝔪_f : Ideal (𝓞 K)` and a finite set of real places), `Modulus.idealsCoprime`, `Modulus.raySubgroup`,
-  `NumberField.RayClassGroup 𝔪 := I^𝔪 / P_{𝔪,1}`, `RayClassGroup.finite`, `RayClassGroup.toClassGroup_surjective`.
-- **Not already in Mathlib.** grep `RayClassGroup`, `rayClass`, `Modulus` in `NumberTheory/`: none (only `ClassGroup`).
-- **Retires here.** `def:modulus`, `def:ray-class-group`, `thm:ray-class-group-finite`.
-- **Status.** proposed
+- **Statement.** `GlobalClassFieldTheory/IdealTheoretic/Modulus.lean`: `NumberField.Modulus K` (nonzero
+  `𝔪_f : Ideal (𝓞 K)` and a finite set of real places; needs only `[Field K]`), `Modulus.idealsCoprime`
+  (`I^𝔪`, as `{I : (FractionalIdeal (𝓞 K)⁰ K)ˣ | ∀ v, v.asIdeal ∣ 𝔪_f → FractionalIdeal.count K v I = 0}`),
+  `Modulus.raySubgroup` (`K_{𝔪,1} ≤ Kˣ`: `a = b / c`, `(c) + 𝔪_f = ⊤`, `b − c ∈ 𝔪_f`, `0 < σ_v a` at `v ∈ 𝔪_∞`),
+  `Modulus.mem_idealsCoprime`, `Modulus.mem_raySubgroup`, `Modulus.map_raySubgroup_le_idealsCoprime` (`P_{𝔪,1} ≤ I^𝔪`),
+  `NumberField.RayClassGroup 𝔪 := I^𝔪 / P_{𝔪,1}` with its `CommGroup` instance — all **sorry-free and axiom-clean since
+  gcft-331 (2026-11-21)**, so this part is PR-shaped as it stands; `RayClassGroup.toClassGroup`, `RayClassGroup.finite`,
+  `RayClassGroup.toClassGroup_surjective` (gcft-332) still sorried.
+- **Not already in Mathlib.** grep `RayClassGroup`, `rayClass`, `Modulus` in `NumberTheory/`: none (only `ClassGroup`);
+  re-checked at `6c9a0a07` (gcft-331 review).
+- **Retires here.** `def:modulus`, `def:ray-class-group` (now proved here — would become a `\leanok` reuse), `thm:ray-class-group-finite`.
+- **Status.** proposed (definitions proved here; the finiteness theorem pending gcft-332)
 
 ### S14 — places at infinity of a function field
 - **Target.** `Mathlib/NumberTheory/FunctionField.lean`.
@@ -259,11 +267,56 @@ pinned Mathlib `6c9a0a07`.
   family); no `unitGroup`↔`integerˣ` equality in `RingTheory/Valuation/` (only `unitGroupMulEquiv`, `mem_unitGroup_iff`).
 - **Retires here.** `LocalField.finrank_kummer_eq_one_iff` (`thm:kummer-unramified-criterion`, proved from it at the
   pin bump) and the adoption helper `Valuation.valuationSubring_unitGroup_eq_range`; graduated to `TechDebt.md` Part IV
-  **M5** (target, statement, probe evidence there). Index row: added at the next sync of this file (kept out of the
-  S14 row's neighbourhood so the merge with `main`'s gcft-108 edit of that row stays clean).
+  **M5** (target, statement, probe evidence there). Index row: deferred at filing (kept out of the S14 row's
+  neighbourhood so the merge with `main`'s gcft-108 edit of that row stayed clean); added at the next sync of this file,
+  the gcft-191 second review (2026-11-22).
 - **Status.** proposed (2026-11-21, review of `gcft-226-kummer-unramified-criterion-upstream`)
 
-### S16 — integral representations conjugate over `ℝ` admit an integral intertwiner of nonzero determinant
+### S16 — `Gal(ℂ/ℝ)` is generated by `conjAe` and has order two *(filed at the gcft-191 review, 2026-11-21; numbered S15 there, renumbered S16 at the merge with `main`, where gcft-226 had taken S15)*
+- **Target.** `Mathlib/LinearAlgebra/Complex/Module.lean`, directly after `Complex.real_algHom_eq_id_or_conj` (the
+  only input), namespace `Complex`. The file already imports everything needed except possibly
+  `Mathlib.GroupTheory.OrderOfElement`/`Mathlib.GroupTheory.SpecificGroups.Cyclic` for `Nat.card_zpowers` and
+  `orderOf_eq_prime` (check the import closure at PR time; the lemmas could otherwise sit in
+  `Mathlib/Analysis/Complex/Basic.lean` next to `Complex.algEquivReal`-style results).
+- **Statement.** Verbatim from `GlobalClassFieldTheory/Archimedean/Basic.lean` (both proved, axiom-clean, 0 warnings):
+  `theorem mem_zpowers_conjAe (σ : ℂ ≃ₐ[ℝ] ℂ) : σ ∈ Subgroup.zpowers conjAe` and
+  `theorem natCard_algEquivReal : Nat.card (ℂ ≃ₐ[ℝ] ℂ) = 2`. By-products a PR should add in the same file:
+  `instance : IsGalois ℝ ℂ := IsGalois.of_card_aut_eq_finrank ℝ ℂ (by rw [natCard_algEquivReal, finrank_real_complex])`
+  (`#synth IsGalois ℝ ℂ` fails at `6c9a0a07`) and `instance : IsCyclic (ℂ ≃ₐ[ℝ] ℂ) := ⟨⟨conjAe, mem_zpowers_conjAe⟩⟩`
+  — both checked in a `lake env lean` scratch against this repository's module at the review.
+- **Not already in Mathlib.** grep `zpowers conjAe`, `card (ℂ ≃ₐ[ℝ] ℂ)`, `card Gal(ℂ/ℝ)`, `IsGalois ℝ ℂ` over
+  `Mathlib/` at `6c9a0a07`: none; `real_algHom_eq_id_or_conj` is stated for `ℂ →ₐ[ℝ] ℂ` only, and
+  `IsGalois.card_aut_eq_finrank` is unusable without the (missing) `IsGalois ℝ ℂ` instance.
+- **Retires here.** `def:arch-units-rep`'s two declarations become a `\leanok` reuse (delete the local copies at the
+  Mathlib bump that contains them; the three `thm:arch-tate-cohomology` proofs of `gcft-192` are unaffected).
+- **Status.** proposed (proofs complete in this repository; a PR is a verbatim move plus the two by-products)
+
+### S17 — `FractionalIdeal.count` of a principal fractional ideal
+- **Target.** `Mathlib/RingTheory/DedekindDomain/Factorization.lean`, `namespace FractionalIdeal`, next to `count_coeIdeal`
+  (same `variable (K) (v : HeightOneSpectrum R)` block, `[IsDedekindDomain R] [IsFractionRing R K]`).
+- **Statement.**
+  ```lean
+  theorem count_spanSingleton {x : R} (hx : x ≠ 0) :
+      count K v (spanSingleton R⁰ (algebraMap R K x)) =
+        ((Associates.mk v.asIdeal).count (Associates.mk (Ideal.span {x})).factors : ℤ)
+  theorem count_spanSingleton_eq_zero_of_notMem {x : R} (hx : x ∉ v.asIdeal) :
+      count K v (spanSingleton R⁰ (algebraMap R K x)) = 0
+  ```
+  (the first by `coeIdeal_span_singleton` + `count_coeIdeal`; the second from it by
+  `Associates.count_ne_zero_iff_dvd` + `Ideal.span_singleton_le_iff_mem`, exactly the inline `key` of
+  `Modulus.map_raySubgroup_le_idealsCoprime`.)
+- **Not already in Mathlib.** `grep -rn "count.*spanSingleton\|spanSingleton.*count" Mathlib/` at `6c9a0a07`: nothing; the
+  `count_*` API of `Factorization.lean` stops at `count_coeIdeal`/`count_coeIdeal_nonneg`/`count_mono` (gcft-331 review).
+- **Retires here.** The 15-line inline `key`/`hne` block of `Modulus.map_raySubgroup_le_idealsCoprime`; the same fact is
+  needed again in gcft-332 (`RayClassGroup.toClassGroup_surjective`: every class contains an ideal prime to `𝔪_f`) and in
+  `thm:idele-class-ray-class` (the valuation of `(a)` at `𝔭 ∣ 𝔪_f` against `U_v^{(n_v)}`).
+- **Status.** proposed. *Numbering:* S15 at the gcft-331 review (ledger commit `a43cced`); S16 at the gcft-331 worker's
+  merge with `main`, which had meanwhile taken S15 (gcft-226, the Kummer triviality criterion above); **S17** since the
+  reviewer's sync at the gcft-331 second review (2026-11-22), `main` having meanwhile taken S16 (gcft-191, `Gal(ℂ/ℝ)`
+  above). The section moved from after S13 to the end of the file. The gcft-331 Part II notes and Part III entries of
+  `TechDebt.md`, kept verbatim, still say S15 / S16.
+
+### S18 — integral representations conjugate over `ℝ` admit an integral intertwiner of nonzero determinant
 - **Target.** `Mathlib/RepresentationTheory/Intertwining.lean` (or `Mathlib/LinearAlgebra/Matrix/` next to
   `Matrix.exists_mulVec_eq_zero_iff`); field-free apart from `ℝ`, which can be any infinite field of characteristic 0
   (any field in which `#G ≠ 0` and over which `ℤ` is infinite — the proof only needs `(#G : R) ≠ 0` and
@@ -288,6 +341,6 @@ pinned Mathlib `6c9a0a07`.
 - **Retires here.** Nothing in this repository directly (the statement lives upstream by design); it would reduce the
   CFT_clean module to its cohomological half (`herbrandG_eq_of_injective` + the public theorem) and give
   `thm:s-units-log-lattice`/`thm:herbrand-s-units` (gcft-206–208) a Mathlib name for the lattice comparison.
-  (Added at the gcft-205 review, 2026-11-21, as S15; renumbered S16 at the merge with `main`, where the gcft-226
-  review had taken S15.)
+  (Added at the gcft-205 review, 2026-11-21, as S15; renumbered S18 at the merge with `main`, where the gcft-226,
+  gcft-191 and gcft-331 reviews had taken S15, S16 and S17.)
 - **Status.** proposed

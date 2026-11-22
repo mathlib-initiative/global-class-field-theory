@@ -141,40 +141,39 @@ notes: |
     census -1, remove the proposal dir, regenerate the dashboard.
 
   MERGE WITH main (revision, discussion turn 3, 2026-11-22). The orchestrator's merge into `main` failed: `main` had
-  meanwhile gained gcft-108, gcft-103 (+ merge f7ce081), gcft-226 and gcft-143 (+ merge afdc6a0), and it moved twice
-  more while the conflict was being resolved (gcft-201 at d7fa2af, gcft-101 at 6466f2f); all branched from `7ecaccb`
-  like this task. Two merge commits into the approved branch (bf6e6d4): 5093626 (`main` @ 57fa3d2) and the final one
-  (`main` @ 6466f2f), following TechDebt.md Part II "A merge race between two approved proof tasks ..." (union rule).
-  Lean, blueprint, task files, scripts and `upstream/` merged without conflict. This task touches only the docstring of
-  FirstInequality/HerbrandLattice.lean (CFT/Mathlib imports only), the proof of def:lattice-herbrand, this file and its
-  own proposal directory. gcft-201 edits the other declaration's docstring in the same module; the hunks are disjoint.
+  meanwhile gained gcft-108, gcft-103 (+ merge f7ce081), gcft-226 and gcft-143 (+ merge afdc6a0), and it moved five more
+  times while the conflict was being resolved (d7fa2af gcft-201, 6466f2f gcft-101, 8242008 ops, ed79784 gcft-191,
+  e1955d5 gcft-331); all task branches start at `7ecaccb`. Merge commits into the approved branch (bf6e6d4): 5093626
+  (`main` @ 57fa3d2), a0142f4 (@ 6466f2f), 1009490 (@ 8242008, conflict-free) and the final one (@ e1955d5); half-done
+  merges with d7fa2af and ed79784 were aborted in favour of the newer `main`. Resolution per TechDebt.md Part II
+  "A merge race between two approved proof tasks ..." (union rule). Lean, blueprint, task files, scripts and
+  `upstream/` merged without conflict. This task touches only the docstring of FirstInequality/HerbrandLattice.lean
+  (CFT/Mathlib imports only), the proof of def:lattice-herbrand, this file and its own proposal directory. gcft-201
+  edits the other declaration's docstring in the same module; the hunks are disjoint.
   Bookkeeping conflicts:
-  - dashboard/SUMMARY.md: regenerated (363 sorries; 3 open proposals: this one, gcft-201's
+  - dashboard/SUMMARY.md: regenerated (355 sorries; 3 open proposals: this one, gcft-201's
     upstream/cft/0003-herbrand-coind/ and gcft-226's upstream/local-cft/0002-kummer-unramified-criterion/).
-  - scripts/.sorry-baseline: not in conflict; `--set-baseline` leaves main's 363 (this task's delta 0).
-  - dashboard/upstream-suggestions.md: the S-entry added at this task's review is renumbered S15 -> S16, because
-    gcft-226's review took S15 on `main`. The S15 index row that review had deferred is added.
+  - scripts/.sorry-baseline: not in conflict; `--set-baseline` leaves main's 355 (this task's delta 0).
+  - dashboard/upstream-suggestions.md: the S-entry added at this task's review (as S15) is now S18, because the
+    gcft-226, gcft-191 and gcft-331 reviews took S15, S16 and S17 on `main`; main's S15 index row is kept.
   - TechDebt.md: `main`'s text verbatim (undoing the merge's four edits gives main:TechDebt.md byte for byte); this
     task's two Part II notes and its review entry byte-for-byte from bf6e6d4; a labelled Part II merge note and Part III
     merge entry ("not a review"); mirror re-synced as a worker sync; proposals line = union (3 open, 5 reserved).
-  The proposal on the merged tree: series.patch and the pins are unchanged since bf6e6d4, but the merge brought
-  gcft-201's fix of scripts/upstream_gate_lib.sh, so the check was re-run rather than carried over:
+  The proposal on the merged tree: series.patch and the pinned revisions are unchanged since bf6e6d4, but the merge
+  brought gcft-201's fix of scripts/upstream_gate_lib.sh, so the check was re-run rather than carried over:
   - `bash scripts/upstream_check.sh cft upstream/cft/0004-herbrand-lattice` -> `UPSTREAM CHECK cft
     upstream/cft/0004-herbrand-lattice: PASS`, now with `STATEMENT-HEADERS CHANGED: 8` (= the detector's 8 `+` lines;
     0 `-` lines). The README's pasted block is replaced by this run's, and its header-count note is updated. These are
     the only README changes.
   - Axioms of the upstream theorem in the fresh scratch: [propext, Classical.choice, Quot.sound]. The `pp.all` `#check`
-    is byte-identical in that scratch and on the merged tree (cmp, 75 115 bytes).
+    is byte-identical in that scratch and on the final merged tree (cmp, 75 115 bytes).
   - Informational: 0003 + 0004 as one two-commit series also PASS (disjoint CFT_clean files; `STATEMENT-HEADERS
-    CHANGED: 9` = 1 + 8; strict 792 -> 792).
+    CHANGED: 9` = 1 + 8; strict 792 -> 792). Both scratches were deleted afterwards (logs kept).
   - The README's adoption anchors (import lines, the declaration block, the module-docstring entry, the blueprint
     phrase) are all present on the merged tree. Both cft adoption diffs edit HerbrandLattice.lean, so the second bump
     re-cuts its diff.
-  Then a conflict-free sync with `main` @ 8242008 (ops: lake-manifest.json package URLs, the gate's sweep reporting,
-  upstream_check scratch deletion; no pinned revision, figure or ledger change).
-  Merged-tree validation (final tree):
-  - `lake build` -> Build completed successfully (49 own modules rebuilt, 4 replayed; 289 sorry notices, 0 other
-    own-module warnings, 0 errors).
-  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 363 <= 363; AXIOM SWEEP PASS 1023 decls / 515
-    use sorryAx; 0 strict sites; pins unchanged), before and after the sync with 8242008.
-  - blueprint_dag_check OK (220 nodes, 38 \leanok, 601 \lean names); `tend-task verify tasks`: valid.
+  Merged-tree validation (final tree, `main` @ e1955d5):
+  - `lake build` -> Build completed successfully (0 errors; 285 sorry notices, 0 other own-module warnings).
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 355 <= 355; AXIOM SWEEP PASS 1034 decls / 490
+    use sorryAx; 0 strict sites; pins unchanged). Every earlier merge commit passed the gate against its `main`.
+  - blueprint_dag_check OK; `tend-task verify tasks`: valid.
