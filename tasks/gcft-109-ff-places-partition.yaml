@@ -162,3 +162,63 @@ notes: |
   task's 12, axiom-clean); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS on the merged tree
   (census 329 <= 329, dashboard fresh, axiom sweep 1155 decls / 413 sorryAx users, 0 own-module warnings
   with 263 anchored sorry notices, anchoring/naming/debt (0 strict sites)/pins OK).
+
+  Revision round 2026-11-22 (reviewer feedback, discussion turn 2: request_changes for a merge race only —
+  `main` @ `46fd418` (gcft-110-nf-places) had independently added the same two Dedekind lemmas to
+  `Place.lean`). Two merges of `main` into this branch: `5dd5efa` (`main` @ `fad94cd`: gcft-110, gcft-221,
+  gcft-205, gcft-152) resolves the `.lean` conflict; `3f521cd` (`main` @ `5708b6d`: gcft-128) was
+  bookkeeping-only (TechDebt.md Part II union, SUMMARY.md/baseline regenerated). HEAD contains `main` @
+  `5708b6d`.
+  - Signature kept: THIS branch's implicit-`K` forms (`variable {K} in`, Mathlib's rule: `K` is inferable
+    from `A : ValuationSubring K` / `w : FinitePlace K`) — exactly one declaration each of
+    `IsDedekindDomain.HeightOneSpectrum.exists_valuationSubringAtPrime_eq` (`{A : ValuationSubring K}`) and
+    `exists_toFinitePlace_eq` (binder `w`, as on `main`), this branch's proofs, the two docstrings merged
+    into one each. `main`'s single call site in `NumberField.finitePlaceEquiv` drops the explicit `K`
+    (`exists_toFinitePlace_eq w (RingOfIntegers.algebraMap_mem_valuationSubring w.val)`); the two call sites
+    in `FunctionField.finitePlaceEquiv` are unchanged. One import line for
+    `Mathlib.RingTheory.Valuation.LocalSubring` (`main`'s `public import`; this branch's plain import of it
+    deleted; `Mathlib.FieldTheory.Finite.Valuation` and `Mathlib.NumberTheory.RatFunc.Ostrowski` stay plain,
+    proof-only). Module docstring: one merged "Main statements" bullet (the converse lemmas,
+    `ValuationSubring.mem_of_isIntegral`, `NumberField.RingOfIntegers.algebraMap_mem_valuationSubring`).
+  - Anchor kept: `-- blueprint: thm:height-one-to-finite-place` (the Dedekind-generic node that both
+    `thm:nf-places` and `thm:ff-places-partition` already `\uses`). `content.tex`: the two names are listed
+    by that node only — removed from `thm:nf-places`' `\lean{}`, which stays `\leanok` on its three
+    remaining names (`NumberField.finitePlaceEquiv`, `_apply`, `RingOfIntegers.algebraMap_mem_valuationSubring`);
+    its statement and proof now cite the converse in Theorem `thm:height-one-to-finite-place`. No new
+    `\uses` edge.
+  - Soft debt retired (clean-when-touched, the reviewer's compiled route): new `@[simp] theorem
+    HeightOneSpectrum.coe_toFinitePlace (v) : (toFinitePlace K v).val = v.valuationSubringAtPrime K := rfl`
+    next to `toFinitePlace` (added to `def:finite-place-intrinsic`'s `\lean{}`, anchored there);
+    `algebraMap_mem_toFinitePlace` = `rw [coe_toFinitePlace, valuationSubringAtPrime_eq_valuationSubring];
+    exact v.valuation_le_one r`; `algebraMap_X_mem_toFinitePlace` = `rwa [Subalgebra.algebraMap_mk,
+    Algebra.algebraMap_self_apply, IsScalarTower.algebraMap_apply Fq[X] (RatFunc Fq) K, RatFunc.algebraMap_X]
+    at h`. No `change`/`show` left in the contribution; both `annotations.json` keys
+    (`…Foundations.Place::change::algebraMap_mem_toFinitePlace`, `…::change::algebraMap_X_mem_toFinitePlace`)
+    deleted, so `annotations.json` equals `main`'s; soft debt 4 -> 2 (= `main`'s, the AdeleRing pair).
+  - Bookkeeping (union rule): `TechDebt.md` mirror paragraph/tables = `main`'s (the reviewer re-syncs); Part II
+    = `main`'s notes, then the gcft-109 review note; Part III = both entries (gcft-110's and the gcft-109
+    review entry, verbatim); Part IV = `main`'s M13 (gcft-110), M14 (gcft-221), M15 (gcft-152), then the
+    gcft-109 entry renumbered **M16** (M14 was taken on `main` meanwhile) with a *Numbering* note per Part II
+    rule (ii) "Part IV M-numbers are assigned on the merged tree", the live references patched (the Part II
+    note's "Retires here" pointer, the M4 status line, `upstream-suggestions.md` S14 parenthetical); the
+    verbatim Part III entry still says M14 and means M16. S19 / S23 / M8 (c) / M13, which now describe the
+    same two lemmas, are left as merged for the reviewer to reconcile. Line-set check: every line of
+    `main`'s `TechDebt.md` survives except the one M4 status line the gcft-109 review extended.
+  - Merged-tree figures (final tree, `main` @ `5708b6d` + this branch): census 324 (`main`) - 1 = **323**
+    (`python3 dashboard/generate.py`, `python3 scripts/sorry_census.py --set-baseline`; `Foundations.Place`
+    1 -> 0, the file is sorry-free). `lake build` green (10936 jobs). `bash scripts/global-cft-gate.sh` ->
+    GLOBAL-CFT GATE PASS (census 323 <= 323; dashboard fresh and agreeing, 3 open proposals; aggregator OK;
+    AXIOM SWEEP PASS 1219 project decls / 407 sorryAx users, against `main`'s 1207 / 408; anchoring OK; naming
+    OK; 0 own-module warnings, 257 sorry notices (258 on `main`); 0 strict sites; pins cft=e73f1a8
+    localClassFieldTheory=3a96363 mathlib=6c9a0a0). `python3 scripts/blueprint_dag_check.py --lean` ->
+    `blueprint DAG check: OK`, no "LISTED TWICE" line: 222 nodes, 61 `\leanok` (35 reused + 26 proved
+    in-repo; `main` 60 = 35 + 25), 687 names, all 378 `\leanok` names resolve (242 reused upstream + 136
+    proved in-repo, axiom-clean; `main` 241 + 125), 309 NEW names of to-prove nodes (`main` 310), depth 38.
+    `python3 scripts/blueprint_uses_walk.py` -> 0 real unreachable pairs (5 aux-cache artifacts, none on a
+    `Place.lean` node; 9 un-imported upstream `\leanok` names, none of these nodes' — the printed FAIL is
+    those, as on `main`). Scratch (`lake env lean`, importing the module): `#print axioms` = [propext,
+    Classical.choice, Quot.sound] for all 16 declarations of the touched nodes (the 13 of this task incl.
+    `coe_toFinitePlace`, and `NumberField.finitePlaceEquiv`/`_apply`/`algebraMap_mem_valuationSubring`);
+    `#check` confirms implicit `K` on both converse lemmas; `#lint in GlobalClassFieldTheory.Foundations.Place`
+    -> 0 errors in 47 declarations, 15 linters (simpNF accepts `coe_toFinitePlace`). No line > 100 chars;
+    every `-- blueprint:` anchor in `Place.lean` names a node whose `\lean{}` lists the declaration.
