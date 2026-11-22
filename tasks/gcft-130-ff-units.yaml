@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-130-ff-units
 title: "Ch0 Foundations: The S-unit theorem for function fields"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-129-s-units
@@ -64,3 +64,63 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-130 worker (2026-11-22): DONE. `FunctionField.rank_sUnits` is proved, axiom-clean
+  (`propext`, `Classical.choice`, `Quot.sound`; `#print axioms` and the gate's sweep), statement
+  untouched. Census: main's baseline - 1 (the target; see the merge line below); no new sorry, no
+  strict debt, no soft debt (no `change`/`convert`), 0 own-module warnings.
+
+  Route (not NSW's; NSW only uses the theorem). The blueprint sketch (divisor map + Pic^0 finite)
+  needs divisors, degrees and Pic^0, none of which exist here; the proof instead uses three
+  finiteness inputs, all in `Foundations/SUnits.lean`:
+  (1) constants: `FunctionField.finite_setOf_forall_mem` -- an x in every finite place is integral
+      over F_q[t] and over O_inf (`HeightOneSpectrum.mem_integers_of_valuation_le_one` for R and
+      R_inf), so the coefficients of its minimal polynomial over F_q[t] lie in F_q[t] cap O_inf =
+      F_q; finitely many polynomials of degree <= [K:F_q(t)]. Consequences:
+      `isOfFinOrder_of_forall_mem`, `valuationOfNeZero_eq_one_of_forall_ne` (no zero/pole outside v
+      => none at v).
+  (2) genus: `FunctionField.finite_quotient_ringOfIntegers_sup_ringOfIntegersAtInfinity`
+      (K/(R + R_inf) finite) via a basis of K/F_q(t) in R, `exists_integral_multiples` over O_inf and
+      `RatFunc.exists_mem_degreeLT_X_pow_mul_sub_mem_valuationSubring` (expansion at inf). Then
+      `FunctionField.exists_notMem_forall_ne_mem`: R_inf is a PID (finitely many primes, gcft-117's
+      `InfinitePlace.instFinite`), pigeonhole on the classes of the powers of pi^-1 gives a
+      function with a single pole v0.
+  (3) class group (Mathlib `FunctionField.RingOfIntegers.instFintypeClassGroup`): a single-pole g of
+      minimal pole order is not a p-th power
+      (`IsGlobalField.FinitePlace.exists_notMem_forall_ne_mem_notMem_range_frobenius`), hence
+      separating: `FunctionField.closure_insert_range_frobenius_eq_top` (K = K^p(t)),
+      `Subfield.closure_insert_range_frobenius_eq_top_of_notMem` ([K:K^p] <= p => K = K^p(g)),
+      `Algebra.IsSeparable.of_adjoin_range_frobenius_eq_top` (K = F(K^p), K/F finite => separable;
+      the converse of Mathlib's `adjoin_eq_adjoin_pow_expChar_of_isSeparable'`),
+      `IsGlobalField.finiteDimensional_adjoin_of_transcendental`,
+      `IsGlobalField.isSeparable_adjoin_of_transcendental`. For the presentation t |-> g over F_p,
+      the height-one primes of the integral closure of F_p[g] are the places other than v0 and a
+      power of each is principal: `IsGlobalField.exists_valuationOfNeZero_of_forall_ne_mem`
+      (divisor on {u, v0}); two such combine in `FunctionField.exists_valuationOfNeZero_ne_one`
+      (divisor on {v, v'} for any v != v').
+  Assembly: valuations at S \ {v1} map K_S^x to Z^(S \ {v1}) with finite kernel (constants) =>
+  finitely generated, rank <= #S - 1 (rank-nullity over Z); the units on {v, v1}, v in S \ {v1},
+  give a diagonal family => rank >= #S - 1. `IsGlobalField.FinitePlace.mem_iff_valuation_le_one`,
+  `mem_iff_valuationOfNeZero_le_one`, `mem_unitGroup_iff_valuationOfNeZero_eq_one` are the
+  valuation bookkeeping (`valuationOfNeZero` from Mathlib's `SelmerGroup.lean`, new public import).
+
+  Blueprint: `thm:ff-units` \lean{} += the 17 helpers above; \leanok on statement and proof;
+  statement text made faithful to the Lean (f.g. + rank; torsion = constants is a remark); proof
+  rewritten to the formal route; proof \uses += thm:ff-separating-transcendental,
+  thm:height-one-to-finite-place, def:ff-adele-ring, def:ff-infinite-places,
+  thm:infinite-place-global, def:finite-place-intrinsic, def:finite-place (all sorry-free).
+  `blueprint_dag_check.py --lean` OK; `blueprint_uses_walk.py`: 0 real unreachable pairs (its exit 1
+  is the pre-existing list of upstream \lean{} names the root does not import: Set.unit, ...).
+
+  Upstream: Mathlib suggestion S39 filed in `dashboard/upstream-suggestions.md` (the separability
+  criterion, [K:K^p] <= p, the expansion at inf, constants/genus finiteness, single-pole function;
+  numbered S37 on the branch, S38 after the merge with main @5a5fbf8 where gcft-196 took S37, S39
+  after the merge with main @6d6d9f0 where gcft-132 took S38); S8's status notes the
+  function-field half. No dependency (CFT_clean / local-cft) change needed.
+  `IsGlobalField.sUnits_fg` / `rank_sUnits` (gcft-131) can reuse `FunctionField.rank_sUnits` for
+  char p through `exists_isSeparable_functionField` (Fq := ZMod p).
+
+  Merges (worker): main @061bbb7 (gcft-115/117/122/126/333; no conflict), main @5a5fbf8 (gcft-196;
+  upstream-suggestions only: this entry S37 -> S38), main @6d6d9f0 (gcft-132; upstream-suggestions
+  S38 -> S39, SUMMARY.md and .sorry-baseline regenerated). Final merged tree: census 285 = main's
+  286 - 1; `lake build` green, 0 own-module warnings; gate PASS (see the session's final report).

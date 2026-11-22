@@ -264,36 +264,9 @@ end NumberField.Modulus
 
 namespace FractionalIdeal
 
-variable {R : Type*} [CommRing R] [IsDedekindDomain R] (K : Type*) [Field K] [Algebra R K]
-  [IsFractionRing R K] (v : HeightOneSpectrum R)
+variable {R : Type*} [CommRing R] [IsDedekindDomain R] {K : Type*} [Field K] [Algebra R K]
+  [IsFractionRing R K]
 
-/-- The valuation at `v` of the principal fractional ideal of `x ≠ 0` is the `v`-adic valuation of
-`x`, written additively: `v((x)) = -log v(x)`. Writing `x = a / b` with `a, b ∈ R`, both sides are
-`v((a)) - v((b))` (`count_coeIdeal`, `HeightOneSpectrum.intValuation_if_neg`). (Not in NSW;
-Dedekind-domain arithmetic.) -/
--- blueprint: thm:idele-class-ray-class
-theorem count_spanSingleton_eq_neg_log_valuation {x : K} (hx : x ≠ 0) :
-    count K v (spanSingleton R⁰ x) = -WithZero.log (v.valuation K x) := by
-  classical
-  obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective R x
-  have hb0 : b ≠ 0 := nonZeroDivisors.ne_zero hb
-  have ha0 : a ≠ 0 := by
-    rintro rfl
-    simp at hx
-  have hspan (r : R) (hr : r ≠ 0) : count K v (spanSingleton R⁰ (algebraMap R K r)) =
-      (Associates.mk v.asIdeal).count (Associates.mk (Ideal.span {r})).factors := by
-    rw [← coeIdeal_span_singleton, count_coeIdeal K v (by simpa using hr)]
-  have hne (r : R) (hr : r ≠ 0) : spanSingleton R⁰ (algebraMap R K r) ≠ 0 := by
-    rw [spanSingleton_ne_zero_iff]
-    exact (map_ne_zero_iff _ (IsFractionRing.injective R K)).mpr hr
-  rw [div_eq_mul_inv, map_mul, ← spanSingleton_inv, count_mul K v (hne a ha0)
-    (inv_ne_zero (hne b hb0)), count_inv, hspan a ha0, hspan b hb0, map_mul, map_inv₀,
-    HeightOneSpectrum.valuation_of_algebraMap, HeightOneSpectrum.valuation_of_algebraMap,
-    HeightOneSpectrum.intValuation_if_neg _ ha0, HeightOneSpectrum.intValuation_if_neg _ hb0,
-    WithZero.inv_exp, ← WithZero.exp_add, WithZero.log_exp]
-  ring
-
-variable {K} in
 /-- Two nonzero fractional ideals with the same valuations at every height-one prime are equal:
 both are `∏_v v^{v(I)}` (`finprod_heightOneSpectrum_factorization'`). (Not in NSW; Dedekind-domain
 arithmetic.) -/
@@ -500,7 +473,7 @@ theorem toFractionalIdeal_unitEmbedding (a : Kˣ) :
     toFractionalIdeal (unitEmbedding K a) = toPrincipalIdeal (𝓞 K) K a := by
   refine Units.ext (FractionalIdeal.eq_of_count_eq (Units.ne_zero _) (Units.ne_zero _) fun P ↦ ?_)
   rw [count_toFractionalIdeal, coe_toPrincipalIdeal,
-    FractionalIdeal.count_spanSingleton_eq_neg_log_valuation K P a.ne_zero, ordAt_unitEmbedding]
+    FractionalIdeal.count_spanSingleton_eq_neg_log_valuation P (a : K), ordAt_unitEmbedding]
 
 /-- The kernel of `J_K → I_K` is the group `J_{K,∅}` of idèles which are units at every finite
 place (every finite place of a number field is the place of a height-one prime of `𝓞 K`,
@@ -668,7 +641,7 @@ theorem unitEmbedding_mem_rayIdeles_iff (𝔪 : Modulus K) (a : Kˣ) :
       -- `a = y / c` with `c ≡ 1 mod 𝔪_f`
       obtain ⟨y, c, hc0, hc1, hyc⟩ := exists_div_eq_of_count_nonneg 𝔪.finite_ne_bot (x := (a : K))
         fun P hP ↦ by
-          rw [FractionalIdeal.count_spanSingleton_eq_neg_log_valuation K P a.ne_zero, (h P hP).1,
+          rw [FractionalIdeal.count_spanSingleton_eq_neg_log_valuation P (a : K), (h P hP).1,
             WithZero.log_one, neg_zero]
       have hc : IsCoprime (Ideal.span {c}) 𝔪.finite := by
         rw [Ideal.isCoprime_iff_sup_eq, Ideal.eq_top_iff_one, show (1 : 𝓞 K) = c - (c - 1) by ring]
@@ -849,19 +822,17 @@ theorem exists_unitEmbedding_mul_mem_rayIdeles (𝔪 : Modulus K)
         v.val.property).continuous.comp (hcont ⟨_, hSi v⟩
           (IsGlobalField.IdeleGroup.infiniteComponent K v.val.val β : v.val.val.Completion)))
   -- `U` contains `(β_v⁻¹)_{v ∈ S}`
+  let t : (v : S) → (v : IsGlobalField.Place K).completion := fun
+    | ⟨.inl w, _⟩ =>
+      (((IsGlobalField.IdeleGroup.finiteComponent K w β)⁻¹ : (w.completion)ˣ) : w.completion)
+    | ⟨.inr w, _⟩ =>
+      (((IsGlobalField.IdeleGroup.infiniteComponent K w β)⁻¹ : (w.Completion)ˣ) : w.Completion)
   have hne : U.Nonempty := by
-    refine ⟨fun v ↦ ((IsGlobalField.IdeleGroup.component K v β)⁻¹ : (v.val.completion)ˣ),
-      Set.mem_iInter.2 fun P ↦ ?_, Set.mem_iInter.2 fun v ↦ ?_⟩
-    · change Valued.v ((((IsGlobalField.IdeleGroup.finiteComponent K (P.val.toFinitePlace K) β)⁻¹ :
-          ((P.val.toFinitePlace K).completion)ˣ) : (P.val.toFinitePlace K).completion) *
-          (IsGlobalField.IdeleGroup.finiteComponent K (P.val.toFinitePlace K) β :
-            (P.val.toFinitePlace K).completion) - 1) ≤ _
+    refine ⟨t, Set.mem_iInter.2 fun P ↦ ?_, Set.mem_iInter.2 fun v ↦ ?_⟩
+    · simp only [Set.mem_preimage, Set.mem_ofPred_eq, evf, t]
       rw [Units.inv_mul, sub_self, Valuation.map_zero]
       exact zero_le
-    · change 0 < InfinitePlace.Completion.extensionEmbeddingOfIsReal v.val.property
-          ((((IsGlobalField.IdeleGroup.infiniteComponent K v.val.val β)⁻¹ :
-            (v.val.val.Completion)ˣ) : v.val.val.Completion) *
-          (IsGlobalField.IdeleGroup.infiniteComponent K v.val.val β : v.val.val.Completion))
+    · simp only [Set.mem_preimage, Set.mem_Ioi, evi, t]
       rw [Units.inv_mul, map_one]
       exact one_pos
   obtain ⟨a, ha⟩ := (IsGlobalField.denseRange_algebraMap_pi_completion K S).exists_mem_open hU hne
@@ -926,8 +897,7 @@ theorem rayIdelesToQuotient_surjective (𝔪 : Modulus K) :
   obtain ⟨β, rfl⟩ := QuotientGroup.mk_surjective y
   obtain ⟨a, ha⟩ := 𝔪.exists_unitEmbedding_mul_mem_rayIdeles β
   refine ⟨⟨_, ha⟩, congrArg QuotientGroup.mk ((QuotientGroup.eq_iff_div_mem).2 ?_)⟩
-  change IsGlobalField.IdeleGroup.unitEmbedding K a * β / β ∈ _
-  rw [mul_div_cancel_right]
+  rw [Subgroup.subtype_apply, Subgroup.coe_mk, mul_div_cancel_right]
   exact ⟨a, rfl⟩
 
 /-- `J^𝔪 → Cl_𝔪` is surjective (`exists_mem_rayIdeles_toFractionalIdeal_eq`). -/
@@ -1050,7 +1020,7 @@ theorem quotientCongruenceSubgroupEquivRayClassGroup_uniformizer (𝔪 : Modulus
           (IsGlobalField.IdeleClassGroup.ofCompletion K (Sum.inl (P.toFinitePlace K)) π)) =
       (QuotientGroup.mk I : RayClassGroup 𝔪) := by
   -- the idèle `π` (at `P`, `1` elsewhere) lies in `J^𝔪`
-  set α : 𝔪.rayIdeles := ⟨_, ofCompletion_mem_rayIdeles 𝔪 hP π⟩
+  set α : 𝔪.rayIdeles := ⟨_, ofCompletion_mem_rayIdeles 𝔪 hP π⟩ with hαdef
   have hα : (QuotientGroup.mk
       (IsGlobalField.IdeleClassGroup.ofCompletion K (Sum.inl (P.toFinitePlace K)) π) :
         IsGlobalField.IdeleClassGroup K ⧸ 𝔪.congruenceSubgroup) = 𝔪.rayIdelesToQuotient α :=
@@ -1066,9 +1036,7 @@ theorem quotientCongruenceSubgroupEquivRayClassGroup_uniformizer (𝔪 : Modulus
     rw [← LocalField.addVal_eq_neg_log
       (HeightOneSpectrum.valuedAdicCompletion_surjective K _), hπ]
   refine congrArg (RayClassGroup.mk 𝔪) (Subtype.ext (Units.ext ?_))
-  change (IsGlobalField.IdeleGroup.toFractionalIdeal
-    (IsGlobalField.IdeleGroup.ofCompletion K (Sum.inl (P.toFinitePlace K)) π) :
-      FractionalIdeal (𝓞 K)⁰ K) = _
+  simp only [MonoidHom.codRestrict_apply, MonoidHom.comp_apply, Subgroup.subtype_apply, hαdef]
   rw [IsGlobalField.IdeleGroup.coe_toFractionalIdeal_ofCompletion, hv, zpow_one, hI]
 
 end NumberField.Modulus
