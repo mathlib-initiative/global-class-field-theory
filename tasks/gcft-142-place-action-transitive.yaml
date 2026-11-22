@@ -69,3 +69,15 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 3 in 3 declaration(s). No worker session yet.
+
+  WORKER SESSION (gcft-142, 2026-11-22) — IN PROGRESS (skeleton; superseded by the final note below).
+  Q1 `exists_smul_eq_of_comap_eq`: status open (route: Mathlib at infinite places; finite places via
+     the integral closure B of v in L, `Algebra.IsInvariant.exists_smul_of_under_eq`, and
+     `w = B_Q` (`HeightOneSpectrum.valuationSubringAtPrime`)).
+  Q2 `finite_comap_eq`: status open (route: separable closure E; L/E purely inseparable =>
+     restriction injective via `IsPurelyInseparable.iterateFrobenius`; E/K separable => w ↦ center
+     injective into the finite `primesOver`; infinite places via finitely many `L →ₐ[K] ℂ`).
+  Q3 `exists_comap_eq`: statement WRONG as stated with only `[Algebra.IsAlgebraic K L]`:
+     for `K = ℚ`, `L = AlgebraicClosure ℚ` there is no discrete valuation subring of `L` (a uniformiser
+     would have a square root), so `FinitePlace L` is empty and no place of `L` lies over a finite place
+     of `ℚ`. True for `[FiniteDimensional K L]` (every user of `over` has it).
