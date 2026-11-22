@@ -183,3 +183,10 @@ notes: |
   `def:place -> thm:arch-norm-index [INVERTED]` is carried by the pre-existing unanchored helper
   IsGlobalField.Place.localSymbolComap (InvariantMap/Reciprocity.lean, unchanged), which already used
   normResidueMulEquiv.
+
+  Merged-tree validation (main @ a8f934f merged, HEAD 095fa84): `lake build` green (10942 jobs, 0
+  own-module warnings); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 310 <= 310;
+  dashboard fresh; AXIOM SWEEP PASS — 1340 project decls scanned, 334 use sorryAx; 244 sorry notices;
+  0 own-module warnings; 0 strict sites; pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0);
+  `python3 scripts/blueprint_dag_check.py --lean` -> OK (460 \leanok names resolve: 248 upstream, 212
+  in-repo axiom-clean).
