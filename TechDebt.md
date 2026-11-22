@@ -19,9 +19,17 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-22 by the gcft-205 worker at the merge of `main` @ `e1955d5` into the approved
-`gcft-205-lattice-herbrand-upstream` branch (`bf6e6d4`) — a merge-conflict resolution, not a review (Part III: the merge
-entry after the gcft-205 review entry; Part II: **A merge race between two approved proof tasks …**). `main` moved five
+*Last synced: 2026-11-22 by the reviewer at the second review of `gcft-205-lattice-herbrand-upstream` (merge commit
+`0a2b324` = the approved branch `bf6e6d4` + four merges of `main`, the last @ `e1955d5`; verdict **request_changes** —
+the proposal series lacks CFT_clean's own bookkeeping, Part III). The gate's `python3 dashboard/generate.py` on that
+tree reproduces the committed `dashboard/SUMMARY.md` byte for byte, so every figure below is the worker's sync figure,
+unchanged: 355 / 52 files / 285 declarations / baseline 355 / strict 0 / soft 2 / 3 open proposals / pins unchanged.
+`main` has meanwhile moved to `d6d3f56` (gcft-105 −1, gcft-107 −2: 352 sorries, baseline 352, 2 open proposals); the
+revision must merge it (worker brief step 7), and the post-merge mirror is `main`'s frontier row plus this branch's
+proposals line. The worker's sync paragraph follows, kept as written: 2026-11-22 by the gcft-205 worker at the merge
+of `main` @ `e1955d5` into the approved `gcft-205-lattice-herbrand-upstream` branch (`bf6e6d4`) — a merge-conflict
+resolution, not a review (Part III: the merge entry after the gcft-205 review entry; Part II: **A merge race between
+two approved proof tasks …**). `main` moved five
 times while the conflict was being resolved (`57fa3d2` → `d7fa2af` → `6466f2f` → `8242008` → `ed79784` → `e1955d5`); the
 branch carries four merge commits, the last against `e1955d5`. Regenerated on the merged tree by `python3
 dashboard/generate.py` (it differs from `main`'s committed `SUMMARY.md` only by the third open proposal) and `python3
@@ -69,7 +77,12 @@ module `FiniteCyclic/HerbrandLattice.lean`; re-verified at its review: CFT_clean
 axiom-clean, `pp.all` statement byte-identical to the local anchored declaration, detector 8 `+` / 0 `-` header lines;
 re-run at the merge with the fixed lib: PASS, `STATEMENT-HEADERS CHANGED: 8` = those eight `+` lines, so it too is held
 for the operator/Edison under that policy; the two-commit series 0003 + 0004 also passes; adoption diff in its README —
-Part III, the gcft-205 entry and the merge entry after it) and `upstream/local-cft/0002-kummer-unramified-criterion/`
+Part III, the gcft-205 entry and the merge entry after it; **second review 2026-11-22: request_changes** — re-verified
+again (CFT_clean gate PASS, 792 → 792, 8 `+` / 0 `-`, axiom-clean, `pp.all` byte-identical), but the series carries no
+CFT_clean `TechDebt.md` §G-entry and no regenerated `dashboard/SUMMARY.md`/`index.html`, which the operator's
+2026-11-22 brief update makes mandatory for every proposal series (Part I §3 step 5; Part II, **A dependency-change
+series carries the dependency's own bookkeeping …**); the same gap exists in 0003 and in local-cft's 0002, both merged
+before the rule — an operator item at PR-cut time) and `upstream/local-cft/0002-kummer-unramified-criterion/`
 (gcft-226; filed 2026-11-21, re-verified at its review: local-cft's own gate PASS on the patched scratch, 5 new
 headers / 0 existing headers changed, 0 markers added — Part III, the gcft-226 entry). Reserved by the task set
 (gcft-02; a proposal is the deliverable of each of these tasks, not yet filed):
@@ -153,7 +166,17 @@ Comments are stripped before counting (a `sorry` in a `--` line or `/- … -/` b
    the dependency's ledger (no hidden debt there either), and states whether any dependency statement changed
    (`STATEMENT-HEADERS CHANGED`). The host opens the PR; the operator merges only fully-clean proposals
    (reviewer approve + dependency gate green + zero statement changes) and bumps the pins; anything else is held
-   for Edison.
+   for Edison. *(Reviewer refinement, gcft-205 second review, after the operator's 2026-11-22 update of both briefs.)*
+   **The series itself must carry the dependency's own bookkeeping**, because it becomes a PR there and both
+   dependencies require "dashboard + TechDebt.md move with every PR": CFT_clean → a new `TechDebt.md` §G-entry (next
+   free number; what was added/changed; strict/`respectTransparency` totals before → after from the check's summary;
+   the warnings residual count; "additive, no existing statement changed" or the justified exception) plus the
+   regenerated `dashboard/SUMMARY.md` + `index.html` (`python3 dashboard/generate.py` in the scratch, which needs
+   history: `UPSTREAM_GIT_MIRROR=/tmp/global-cft/mirrors/cft.git` or a full clone); local-cft → a `TechDebt.md` Part
+   III entry (the shape of its reviews) plus regenerated `dashboard/SUMMARY.md`. A series without it is
+   `request_changes`, however clean the Lean. The check's `dashboard files` summary line cannot certify this (Part II,
+   **A dependency-change series carries the dependency's own bookkeeping …**): the reviewer reads the series' file
+   list.
 6. **Pins are operator-owned.** `lake-manifest.json` and `scripts/.dependency-pins` move together, by the operator,
    between merge batches, with a full rebuild of the shared dependency closure. *(Reviewer refinement, gcft-02 review.)*
    A bump that brings a merged `upstream/` proposal home must land **with its adoption**: delete (or reduce to a thin
@@ -747,6 +770,38 @@ run complements that note's step (5) (`seamcheck.py`). All of these notes are ke
 III entry points to its own. The gcft-205 Part III entry's "S-entry S15" is **S18** in
 `dashboard/upstream-suggestions.md`: the gcft-226, gcft-191 and gcft-331 reviews had meanwhile taken S15, S16 and S17
 on `main`.*
+
+**A dependency-change series carries the dependency's own bookkeeping, and the check's `dashboard files` line cannot
+certify it (gcft-205 second review).** On 2026-11-22 (02:30) the operator amended both briefs: a `series.patch` must
+contain, besides the Lean, the dependency's own PR bookkeeping — CFT_clean: a new `TechDebt.md` §G-entry (next free
+number after §G43 at pin `e73f1a875`) and the regenerated `dashboard/SUMMARY.md` + `index.html`; local-cft: a
+`TechDebt.md` Part III entry and the regenerated `dashboard/SUMMARY.md` — "because dashboard + TechDebt.md move with
+every PR holds there too" (CFT_clean's own words, its Part §G preamble), and a series without it is `request_changes`.
+All three proposals filed before the rule (`cft/0003`, `cft/0004`, `local-cft/0002`) argued the opposite in their READMEs
+("several proposals share the base, so regenerated dashboards would only conflict with each other; regenerate at
+merge"); that argument is now overruled — the host should not have to author a dependency's ledger entry when cutting
+the PR. Mechanics that work, measured in the kept 0004 scratch: (1) `python3 dashboard/generate.py` runs in the
+`upstream_check.sh` scratch (its history is complete when the mirror `/tmp/global-cft/mirrors/cft.git` was found; set
+`UPSTREAM_GIT_MIRROR` otherwise) in ~45 s and, for a purely additive module, changes only the stamp line
+(`Generated <date> at <HEAD>`) and the `blast` column of the level table (+1 on every debt-carrying module the new
+module transitively imports — 21 rows for 0004; strict 792 unchanged) in `SUMMARY.md`, and 4 lines of `index.html`
+(the 5.9 MB file diffs cleanly; `git format-patch` carries it). (2) Make it a **two-commit series**: commit 1 = Lean +
+aggregator + `reshaped_modules.json`; commit 2 = `TechDebt.md` §G-entry + the dashboard regenerated at commit 1 — the
+stamp then names the Lean commit, which is what CFT_clean does itself (§G43: "dashboard regenerated at the §G43
+commit"). (3) The §G-entry's figures come from the check's own summary block (strict 792 → 792, `respectTransparency`
+431 → 431 from the dependency's `SUMMARY.md`, warnings residual 7, banned tokens 0, `STATEMENT-HEADERS CHANGED: N` read
+as `+`/`-`) plus `#print axioms` of each new public name. (4) **The summary's `dashboard files` line stays
+"NOT regenerated" even when the dashboard IS in the series**: `ugl_run_gate` decides by re-running the generator and
+testing `git status -- dashboard` for cleanliness, but the generator stamps `HEAD`'s short hash, and `git am` re-creates
+the commits with the scratch's committer identity and date, so the hash (and on another day the date) can never match.
+The line is informational; the reviewer verifies inclusion from `series.patch`'s file list and the diff of the
+dashboard files, and verifies freshness by regenerating in the scratch and diffing modulo the stamp line (for 0004 that
+is what the `44 ++--` `SUMMARY.md` diff above is). Operator item (outside the reviewer's write scope): compare modulo
+the stamp line (`grep -v '^Generated '`) and report "regenerated (fresh)" / "regenerated (stale)" / "absent", and fail
+on "absent" now that the rule is binding. (5) Numbering race: parallel proposals against the same pin all want "the
+next free §G number"; the series takes it (§G44 for 0004 at `e73f1a875`) and the README says so, and the host
+renumbers at PR-cut time if another series lands in CFT_clean first — §-numbers in CFT_clean's log are ordinal,
+unlike its M-numbers.
 
 ---
 
@@ -3152,6 +3207,87 @@ dependency-change proposals 2 → 3 (gcft-201's, gcft-205's and gcft-226's; none
 refreshed verification block), 5 reserved. **Debt added / removed:** none (a merge). **Inherited:** nothing; no proof
 here compiles against any proposal before its pin bump. The prospective exposure of gcft-205's bump stays as its review
 entry records.
+
+### 2026-11-22 — task gcft-205-lattice-herbrand-upstream (second review, of merge commit `0a2b324`; verdict request_changes)
+
+**Scope.** The approved branch `bf6e6d4` (worker `b1b0290` + the first review's ledger) after the worker's four merges
+of `main` (`5093626`, `a0142f4`, `1009490`, `0a2b324`; the last contains `main` @ `e1955d5`). `main...HEAD`: 8 files,
++929/−29 — the deliverable `upstream/cft/0004-herbrand-lattice/` (`series.patch` **byte-identical** to the one reviewed
+at `bf6e6d4`, `git diff --quiet` empty; `README.md` differs only in the refreshed verification block and its header-count
+note), the docstring pointer on the still-sorried `groupCohomology.herbrandG_eq_of_isZLattice` (anchor and statement
+untouched; the rest of `FirstInequality/HerbrandLattice.lean` is `main`'s, incl. gcft-201's docstring), the `proof`
+paragraph of `def:lattice-herbrand` (node statement untouched), the task file, S18 in `dashboard/upstream-suggestions.md`,
+`dashboard/SUMMARY.md` (3 open proposals), this file. No Lean proof, no marker, no `annotations.json`/baseline/pin/script
+change; the merge introduced no hand edit outside the bookkeeping files (checked: the Lean/blueprint/task/script hunks
+vs `main` are exactly the branch's own).
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by me on `0a2b324` → `GLOBAL-CFT GATE PASS`: build green (10882
+jobs, 0 `error:`); census 355 ≤ baseline 355; dashboard fresh and agreeing (regeneration byte-identical to the committed
+`SUMMARY.md`); aggregator complete; `AXIOM SWEEP PASS — 1034 project decls scanned, 490 use sorryAx`; anchoring OK;
+naming lint OK; **own-module warnings 0** (285 "declaration uses sorry" notices); 0 strict sites; pins `cft=e73f1a8
+localClassFieldTheory=3a96363 mathlib=6c9a0a0`. `python3 scripts/blueprint_dag_check.py` → OK (604 `\lean` names,
+critical depth 41).
+
+**Proposal re-verified by me (again, on the merged tree).** (a) `KEEP_SCRATCH=1 bash scripts/upstream_check.sh cft
+upstream/cft/0004-herbrand-lattice` → `UPSTREAM CHECK cft upstream/cft/0004-herbrand-lattice: PASS` (scratch
+`upstream-cft-1731534-…`, mirror found, history complete; patch applies on `e73f1a875292`; `lake build` "Build completed
+successfully" (10692 jobs); `warning: CFT/…` 7 = the 7 documented residuals (§G43(C)), 0 in the new module; banned tokens
+0; dashboard strict 792 → 792; **`STATEMENT-HEADERS CHANGED: 8`** = the detector's eight `+` lines (the public theorem +
+7 `private` helpers, all in the new file), **0 `-` lines** — no existing CFT_clean statement modified or removed).
+(b) In that scratch: `#print axioms groupCohomology.herbrandG_eq_of_isZLattice` = `[propext, Classical.choice,
+Quot.sound]`; the `pp.all` `#check` of the theorem there and of the local anchored declaration on `0a2b324` are
+byte-identical (`cmp`, 75 115 bytes, md5 `7413de59…`). CFT_clean's own port-gate pieces that the check omits, run in the
+scratch with `PORT_GATE_BASE=e73f1a875292`: `port_gate_check.py tasks` OK (774 task files); `sorry_check.py --check`
+PASS (0/0/0/0); rule 1 `global-options` OK on the 2 changed Lean files; rule 5 `warnings` 0 in changed files; rule 5
+`sigdiff port-source` OK for the new module via its `new_modules` record and `sigdiff <base>` OK on the aggregator
+("statements preserved"); rules 2–4 not re-run (the patch is byte-identical to the one whose seam check the first
+review recorded: hidden ours 0, declared ours 0). (c) CFT_clean's ledger for the imported modules at the pin:
+`FiniteCyclic/HerbrandG`, `FiniteCyclic/Herbrand`, `FiniteCyclic/Periodicity`, `TateCohomology/Annihilation` carry 0
+`set_option`/`erw` (grep); the patch's `+` lines carry no `set_option`/`erw`/`change`/`nolint`/banned token and one
+`convert` (the `Module ℤ` diamond, Part II — soft, justified). (d) The local declaration is still an honest anchored
+`sorry` with the exact statement and the `notes:` pointer; no dependency definition copied. (e) README: title / what /
+why upstream / which nodes / exact statement / files / proof / fresh PASS block / adoption diff — all present and
+accurate, except the paragraph quoted in the next item.
+
+**Why request_changes — the one failing check, (b) of the proposal checklist as amended on 2026-11-22.** The series
+touches 3 CFT_clean files (`FiniteCyclic.lean`, the new module, `tasks/sources/reshaped_modules.json`) and **no
+`TechDebt.md` §G-entry and no regenerated `dashboard/SUMMARY.md`/`index.html`**; its README says so explicitly ("The
+dashboard … is deliberately not regenerated in the patch … regenerate at merge"). Both briefs now require the
+dependency's own bookkeeping in the series (worker brief rule 8 (b); reviewer brief, proposal check (b); Part I §3 step
+5 refined above), and the reviewer brief says in so many words that a series without it is `request_changes`. The rule
+postdates the first review (prompts amended 02:30; first review 23:54 the day before) and the worker's merge session
+changed nothing in the series, so this is a rule change caught at re-review, not a regression — but it binds now, and
+the cost is a mechanical round (Part II, **A dependency-change series carries the dependency's own bookkeeping …**,
+mechanics (1)–(5)): §G44 + regenerated dashboard as a second commit on the same base, `upstream_check.sh` re-run, the
+fresh block pasted, the README paragraph replaced, then merge `main` (now `d6d3f56`). Everything else in the proposal
+stands as reviewed; the requested revision must not touch the Lean of the module (a changed `series.patch` commit 1
+would re-open checks (a)–(c)).
+
+**Checks (brief).** 1 statement faithfulness: **PASS** (node = Lean = upstream copy, byte-identical; `G V : Type`; no
+hypothesis drift). 2 right stacks: **PASS** (CFT_clean's Herbrand API + Mathlib `IsZLattice`; nothing redefined; the
+local declaration stays sorried, no copy). 3 reference discipline: **PASS** (NSW only; grep for other formalisations:
+none). 4 genuinely proved: **PASS** for the upstream theorem (axiom-clean; each helper's extra hypotheses discharged; the
+argument re-read step by step: `p(P) = #G^d det P ≠ 0`, `MvPolynomial.funext` over `ℤ`, `Y` intertwines and `det Y ≠ 0`,
+cokernel f.g. + `det Y`-torsion ⇒ finite, `herbrandG_mul` + `herbrandG_eq_one_of_finite`). 5 quality: **PASS** (0
+warnings in the module; docstrings on all 8 declarations; `simp only` with explicit lists; longest proof 39 lines; 0
+own-module warnings here). Dependency proposal: (a) PASS, **(b) FAIL — bookkeeping absent**, (c) PASS (8 `+` / 0 `-`;
+held under the non-zero-count policy), (d) PASS, (e) PASS modulo the paragraph to replace. Verdict: **request_changes**.
+
+**Mirror.** Re-synced at `0a2b324` (byte-identical regeneration; figures unchanged: 355 / 52 / 285 / baseline 355 /
+strict 0 / soft 2 / 3 open proposals / pins unchanged); `main` is at `d6d3f56` (352, 2 open proposals) and the
+revision's merge will carry its row. **Debt added:** none. **Removed:** none. **Net delta:** strict 0 → 0; soft 2 → 2
+(1 file, 1 key); inherited 0 → 0. CFT_clean: 792 → 792 strict, 431 → 431 `respectTransparency` under the patch (0
+strict / 0 counted-soft added). **Frontier:** 355 → 355 anchored sorries (52 files), 285 → 285 declarations — delta 0 by
+design (rule 8 (d)); the bump takes it to −1. **Inherited:** nothing compiles against the proposal before the bump;
+prospective exposure at the bump unchanged from the first review (seam-class only: the file-wide `Fintype.ofFinite`
+blankets in `HerbrandG`/`Periodicity` (CFT_clean §H), the §H priority-10000 straggler on
+`Annihilation::card_smul_tateCohomology`, `@[implicit_reducible]` on `HerbrandGDefined`, 19 + 1 soft `change` in
+`Periodicity`/`Annihilation` — re-grepped at the pin). **Dependency pins seen:** cft `e73f1a875292` (792 strict / 431
+respectTransparency / latest §G43), localClassFieldTheory `3a963635f03a` (0/0/0, 6 soft), mathlib `6c9a0a07bbbc`.
+**Where the difficulty lies:** nowhere in the mathematics — the only open item is the dependency's bookkeeping, plus
+the script limitation that the check cannot see it (Part II item (4), operator item). The scratch
+`upstream-cft-1731534-…` was deleted after these probes (its `.logs/` kept), per the 2026-11-22 ops policy. The S-entry
+for the integral-intertwiner lemma stays S18; `annotations.json` unchanged (no new sites).
 
 ---
 
