@@ -88,3 +88,38 @@ notes: |
     "\leanok ONLY on nodes whose declarations ALL already exist upstream") predates the proof phase;
     `blueprint/README.md` ("After a node is proved sorry-free and axiom-clean, \leanok is added to its
     statement and proof") and the task protocol govern.
+
+  MERGE WITH main (revision, discussion turn 3, 2026-11-22). The orchestrator's merge into `main` failed:
+  `main` (@57fa3d2) had meanwhile gained gcft-108-ff-infinite-places, gcft-103-global-field (+ its merge
+  f7ce081), gcft-226-kummer-unramified-criterion-upstream and gcft-143-local-extension-dedekind (+ its
+  merge afdc6a0), all branched from `7ecaccb` like this task. `git merge main` into the approved branch
+  (253c898), following TechDebt.md Part II "A merge race between two approved proof tasks ...":
+  - Lean, blueprint, task files, `upstream/` and `dashboard/upstream-suggestions.md` merged without
+    conflict. `Foundations/GlobalField.lean` is shared with gcft-103 (`IsGlobalField.of_functionField`),
+    but the hunks are disjoint: `git diff main` on the merged file is exactly this task's hunk, so the
+    statement and proof of `Polynomial.instHasFiniteQuotients` are untouched by the merge.
+  - `scripts/.sorry-baseline` and `dashboard/SUMMARY.md` regenerated on the merged tree, not merged by
+    hand. The falls add up exactly: 369 -> 363 (gcft-108 -2, gcft-103 -1, gcft-143 -2, gcft-101 -1,
+    gcft-226 0), baseline 363; `Foundations.GlobalField` 5 -> 3 (remaining: gcft-102/104/105).
+  - `TechDebt.md` (reviewer-owned; conflict resolution only): `main`'s Part II notes, Part III entries and
+    Part IV kept verbatim and in place; this task's Part II note and review entry appended byte-for-byte
+    from 253c898; M2 takes this branch's edit (`main` never touched M2; number unchanged); mirror
+    re-synced as a labelled worker sync; a labelled Part III merge entry ("not a review"). The review
+    entry's own merge recipe ("take THIS branch's TechDebt.md") was written against main @8028bcf and
+    would now delete the gcft-103/226/143 entries, M5, M6 and S15, so the union rule was applied instead
+    (the merge entry explains this).
+  - `tasks/gcft-03-dagcheck-proved-leanok.yaml` (the tooling task for the `--lean` false alarm reported
+    above, filed by gcft-103, arrived with `main`): scope extended to this node (8 names in all),
+    `depends_on` += this task.
+  Merged-tree validation: `lake build` -> Build completed successfully (48 own modules rebuilt, 5
+  replayed; 289 sorry notices = 295 - 2 - 1 - 2 - 1, 0 other own-module warnings, 0 errors);
+  `bash scripts/global-cft-gate.sh` (resolution staged) -> GLOBAL-CFT GATE PASS (census 363 <= 363;
+  AXIOM SWEEP PASS 1023 decls / 515 use sorryAx; 0 strict sites; pins unchanged); `lake env lean
+  GlobalClassFieldTheory/Foundations/GlobalField.lean` -> only the 3 sorry notices of gcft-104/105/102
+  (lines 103/113/141); `#print axioms` on the 8 `\lean{}` names of the three in-repo `\leanok` nodes
+  (this one, def:ff-infinite-places, def:global-field) -> [propext, Classical.choice, Quot.sound] each;
+  kernel closure of `Polynomial.instHasFiniteQuotients`: 10537 constants, module roots
+  Init/Batteries/Mathlib + own `Foundations.GlobalField` only (no CFT.*, no LocalClassFieldTheory.*);
+  `blueprint_dag_check.py` static -> OK (220 nodes, 38 \leanok, 181 to-prove), `--lean` -> FAILED on
+  exactly the 8 proved names (the gcft-03 false alarm) and nothing else; PDF 44 pages, 0 errors, 0
+  undefined references; `tend-task verify tasks` -> task set is valid.
