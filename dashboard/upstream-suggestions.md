@@ -83,6 +83,16 @@ over all places (`def:ff-infinite-places`, `def:ff-adele-ring`).
   `namespace FunctionField.ringOfIntegers`), axiom-clean — `HasFiniteQuotients.Basic` is already in that file's PUBLIC
   import closure (via `RatFunc.Valuation → … → NumberField.Basic`), so S1 needs no new import in either target file and
   can now be drafted as one PR.
+  *Review (2026-11-22, gcft-102):* probe repeated by the reviewer, same result (both instances `[propext, Classical.choice,
+  Quot.sound]` under the single `public import Mathlib.NumberTheory.FunctionField`). One caveat for the PR drafter: the
+  chain that supplies `Ring.HasFiniteQuotients` to `FunctionField.lean` starts at its `public import
+  Mathlib.FieldTheory.RatFunc.Valuation`, which Mathlib annotates "import originally for deprecation, TODO: shake"; the
+  file's private `import Mathlib.FieldTheory.RatFunc.Degree` reaches the same module but cannot carry a public statement
+  (a `module` scratch with only a private import of `HasFiniteQuotients.Basic` fails on `Ring.HasFiniteQuotients` with
+  "exists but is imported privately"). So the PR should add an explicit `public import
+  Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic` to `NumberTheory/FunctionField.lean` (zero build cost; the
+  module is already in its closure) rather than rely on the shakeable import. `TechDebt.md` Part IV **M2** now records
+  both halves as PR-ready with this import note.
 
 ### S2 — finite residue field of `adicCompletionIntegers`
 - **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Completion.lean`.
