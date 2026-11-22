@@ -215,6 +215,12 @@ pinned Mathlib `6c9a0a07`.
   `Field.kummerExtension_algHom_ext` (algebra maps out of `K(Δ^{1/n})` are determined by their values on the
   `n`-th roots of the elements of `Δ`). The Galois half uses neither `[HasEnoughRootsOfUnity K n]` nor
   `Kˣⁿ ≤ Δ` (the pinned binder is `_hΔ`); a Mathlib PR should drop both from that statement.
+  Landed sorry-free at gcft-223 (`thm:kummer-correspondence` (b)–(c)): `Field.kummerPairing_nondegenerate` (left
+  kernel trivial: an automorphism pairing trivially with `Δ` fixes the generators, `Field.kummerPairing_spec` +
+  `Field.kummerExtension_algHom_ext`; right kernel `Kˣⁿ`: an `n`-th root of `a` fixed by `Gal(K(Δ^{1/n})/K)` lies in
+  `K`, `IsGalois.mem_range_algebraMap_iff_fixed`). It does not use `Kˣⁿ ≤ Δ` either (`hΔ` is only passed on to
+  `Field.isGalois_kummerExtension`, which ignores it), and the finiteness of `Δ/Kˣⁿ` only serves to make
+  `K(Δ^{1/n})/K` finite Galois; a Mathlib PR should drop `Kˣⁿ ≤ Δ` from that statement too.
 - **Not already in Mathlib.** `KummerExtension.lean` treats one generator (`isCyclic_tfae`, `autEquivRootsOfUnity`,
   `autEquivZmod`); no pairing, no multi-generator classification (grep `kummerPairing`, `KummerExtension` beyond the
   `K[n√a]` notation: none).

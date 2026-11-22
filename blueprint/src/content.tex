@@ -2010,7 +2010,7 @@ $\sigma^n=1$ (\texttt{Field.isAbelianGalois\_kummerExtension}).
 The Kummer pairing is well defined, bimultiplicative and nondegenerate, so
 $\Gal(K(\Delta^{1/n})/K)\cong\Hom(\Delta/K^{\times n},\mu_n)$ and $[K(\Delta^{1/n}):K]=[\Delta:K^{\times n}]$;
 every finite abelian $L/K$ of exponent dividing $n$ equals $K(\Delta^{1/n})$ for
-$\Delta=L^{\times n}\cap K^\times$. (Hard node 4.)
+$\Delta=L^{\times n}\cap K^\times$. (NSW (6.2.2), finite level; hard node 4.)
 \end{theorem}
 \begin{proof}
 Left kernel: $\sigma$ fixing all $\alpha$ fixes $K(\Delta^{1/n})$. Right kernel: if $\sigma(\alpha)=\alpha$ for
@@ -2018,6 +2018,13 @@ all $\sigma$ then $\alpha\in K$ and $a\in K^{\times n}$. A nondegenerate pairing
 exponent dividing $n$ into $\mu_n$ is perfect (counting). The converse uses Hilbert~90 for the cyclic
 subextensions: $H^1(\Gal(L/K),\mu_n)=\Hom(\Gal(L/K),\mu_n)$ and $L^{\times n}\cap K^\times/K^{\times n}
 \cong H^1(\Gal(L/K),\mu_n)$.
+
+In Lean, nondegeneracy (\texttt{Field.kummerPairing\_nondegenerate}; hard node 4 (b), (c)):
+$\sigma(\alpha)=\langle\sigma,\alpha^n\rangle\alpha$ (\texttt{Field.kummerPairing\_spec}), so an automorphism
+pairing trivially with $\Delta$ fixes the generators and is the identity
+(\texttt{Field.kummerExtension\_algHom\_ext}); an $n$-th root $\alpha\in K(\Delta^{1/n})$ of $a$ fixed by every
+$\sigma$ lies in $K$ because $K(\Delta^{1/n})/K$ is finite Galois (\texttt{Field.isGalois\_kummerExtension}),
+so $a=\alpha^n\in K^{\times n}$; conversely an $n$-th root $b\in K^\times$ of $a=b^n$ is fixed by every $\sigma$.
 \end{proof}
 
 \begin{theorem}[Unramified Kummer extensions of local fields]
