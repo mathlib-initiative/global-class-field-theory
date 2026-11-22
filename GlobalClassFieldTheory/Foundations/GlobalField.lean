@@ -136,12 +136,16 @@ namespace FunctionField.ringOfIntegers
 
 /-- The ring of integers of a function field `K / 𝔽_q(t)`, finite separable over `𝔽_q(t)` with
 `𝔽_q` finite, has finite quotients. (Not in NSW. Deviation: the separability hypothesis is
-Mathlib's; it is harmless by `IsGlobalField.exists_isSeparable_functionField`.) -/
+Mathlib's; it is harmless by `IsGlobalField.exists_isSeparable_functionField`.)
+
+As Mathlib does for `𝓞 K` over `ℤ`: under separability the ring of integers is a Noetherian,
+hence finite, `𝔽_q[t]`-module and a domain, so `Ring.HasFiniteQuotients.of_module_finite` applies
+over `𝔽_q[t]`, which has finite quotients (`Polynomial.instHasFiniteQuotients`). -/
 -- blueprint: thm:function-field-finite-quotients
 instance instHasFiniteQuotients (Fq K : Type*) [Field Fq] [Finite Fq] [Field K]
     [Algebra Fq[X] K] [Algebra (RatFunc Fq) K] [IsScalarTower Fq[X] (RatFunc Fq) K]
     [FunctionField Fq K] [Algebra.IsSeparable (RatFunc Fq) K] :
     Ring.HasFiniteQuotients (FunctionField.ringOfIntegers Fq K) :=
-  sorry
+  .of_module_finite Fq[X] _
 
 end FunctionField.ringOfIntegers

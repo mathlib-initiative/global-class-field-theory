@@ -298,6 +298,7 @@ dimension $\deg f$.
 \begin{theorem}[Function-field rings of integers have finite quotients]
 \label{thm:function-field-finite-quotients}
 \lean{FunctionField.ringOfIntegers.instHasFiniteQuotients}
+\leanok
 \uses{def:function-field}
 Let $\F_q$ be finite and $K/\F_q(t)$ finite separable. Then
 \texttt{Ring.HasFiniteQuotients (FunctionField.ringOfIntegers Fq K)}. (Not in NSW. Deviation: the
@@ -305,6 +306,7 @@ separability hypothesis is Mathlib's; it is harmless by
 Theorem~\ref{thm:ff-separating-transcendental}.)
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:polynomial-finite-quotients}
 The ring of integers is a finite $\F_q[t]$-module (Mathlib's Noetherian instance under
 separability) and a domain, so \texttt{Ring.HasFiniteQuotients.of\_module\_finite} applies to
