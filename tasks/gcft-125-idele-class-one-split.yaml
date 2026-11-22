@@ -143,3 +143,6 @@ notes: |
   tree): reviewer walk 0 real pairs (the 5 standing aux-cache artifacts), no deep-walk pair involves this node, its
   names or `def:idele-norm`/`thm:product-formula` (84 standing pairs, all elsewhere); `pdflatex print.tex` (two
   passes, merged tree) clean (the 15 standing hyperref Unicode warnings, as on main); gate result below.
+  `bash scripts/global-cft-gate.sh` on the committed merged tree -> GLOBAL-CFT GATE PASS (10976 jobs; census 272 <= 272;
+  dashboard fresh; aggregator OK; AXIOM SWEEP PASS 1676 decls / 302 sorryAx; anchoring OK; naming lint OK; 0 own-module
+  warnings, 216 sorry notices; 0 strict sites; pins OK).
