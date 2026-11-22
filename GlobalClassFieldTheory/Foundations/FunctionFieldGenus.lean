@@ -51,7 +51,6 @@ function field, constants, genus, ring of integers at infinity
 @[expose] public section
 
 open Polynomial IsDedekindDomain
-open scoped IntermediateField WithZero
 
 /-- Every rational function `f ∈ F(t)` is, for every `c ∈ ℕ`, of the form `P + A / tᶜ + Q` with
 `P, A ∈ F[t]`, `deg A < c` and `tᶜ Q ∈ 𝒪_∞` (the "Laurent expansion at `∞` to order `c`"): divide
