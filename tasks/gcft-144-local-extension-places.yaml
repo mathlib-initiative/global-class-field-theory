@@ -204,3 +204,38 @@ notes: |
   Place.denseRange_algebraMap) on the merged oleans: [propext, Classical.choice, Quot.sound], no sorryAx; kernel
   closure 39 298 constants, 0 CFT.* / 0 LocalClassFieldTheory.*; fresh `lake env lean` of PlacesOver.lean with the
   lakefile options: exit 0, two notices (thm:local-degree, gcft-145). Status stays complete.
+
+  MERGE 3 (after the second approval; orchestrator merge-race feedback, 2026-11-22). The orchestrator's merge of the
+  twice-approved tip `04b639b` (the second gcft-144 review's merge of `main` @ `d9cae2e`) into `main` failed: `main` had
+  moved on to `2bef5b2` (gcft-131-s-unit-theorem) and, while this merge was being resolved, to `9c8d125` (gcft-335),
+  `20f1729` (gcft-125) and `892e280` (gcft-230-second-inequality-setup). Resolutions against `2bef5b2` (never
+  committed), `9c8d125` (local commit `e29fc53`, gate PASS, never published) and `20f1729` (never committed, gate PASS)
+  were overtaken and discarded, so this is ONE merge commit, of `main` @ `892e280`, on the approved tip. `git merge main`
+  conflicted in `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` only; Lean (`Foundations/SUnits.lean`,
+  `IdealTheoretic/CongruenceSubgroup.lean`, `Foundations/IdeleNorm.lean`, `SecondInequality/Chevalley.lean`), blueprint,
+  `dashboard/annotations.json` (gcft-125's), `dashboard/upstream-suggestions.md` and the four task files auto-merged,
+  disjoint (`git diff main` on `GlobalClassFieldTheory/`, `blueprint/`, `annotations.json`, `tasks/` (before these notes),
+  `upstream/`, the root import and the pins equals `git diff d9cae2e 04b639b` there, index/hunk lines stripped; on
+  `upstream-suggestions.md` the +/- lines are equal; `Galois/PlacesOver.lean` byte-identical to the reviewed file).
+  Resolution: `SUMMARY.md` and the baseline regenerated on the merged tree, 264 = 269 (main) - 5 (differs from main's only
+  in the total and the two `Galois.PlacesOver` rows); `TechDebt.md` by the union rule, built from `main`'s file by script
+  (`/tmp/m144c/resolve.py`) — main's gcft-230 "Last synced" paragraph + a labelled worker *Sync addendum*; soft row
+  main's (0); frontier row = main's with this task's three edits on top (token-level edit script checked equal to the
+  branch's, figures normalised); Part II tail in landing order (main's two gcft-125 notes, then this task's two);
+  Part III in landing order (main's gcft-131, gcft-335, gcft-125 and gcft-230 entries first, then the three gcft-144
+  entries byte-identical, then a labelled merge entry that keeps the superseded second-review sync verbatim); main's two
+  `---` separators around the gcft-118 merge note kept; Part IV auto-merged (this task's M6 paragraph; main's M32-M35).
+  No S-/M-number claimed, nothing renumbered (main took S43-S45, M32-M35). Union checked by script
+  (`/tmp/m144c/unioncheck.py`): all 1284 blocks of main but the mirror table and M6 (branch's) byte-identical and in
+  order; all 1270 blocks of `04b639b` but seven (the superseded sync, kept verbatim in the merge entry; the mirror table;
+  four blocks main extended or re-terminated: gcft-123's soft-change note and M30's Change paragraph (gcft-125's
+  appendices), the gcft-225 merge addendum (with its `---`), M31 (trailing newline); main's Part IV S5 paragraph)
+  byte-identical and in order; no conflict marker. Merged-tree validation: `lake build` green (10978 jobs; 208 sorry
+  notices = main's 213 - 5); GLOBAL-CFT GATE PASS (census 264 <= 264; AXIOM SWEEP PASS 1791 decls / 270 sorryAx vs main
+  1778 / 299, i.e. +13 / -29 as at every earlier measurement; 0 own-module warnings; 0 strict sites; 6 open proposals;
+  pins OK); `blueprint_dag_check.py --lean` OK (85 \leanok = 36 + 49; 986 \lean{} names; all 707 \leanok names resolve;
+  279 NEW realised; depth 36); `#print axioms` of the 25 \lean{} names of def:local-extension (+ Place.algebraOfLiesOver,
+  Place.denseRange_algebraMap) on the merged oleans: [propext, Classical.choice, Quot.sound] (27 of 27), no sorryAx;
+  kernel closure 39 304 constants, 0 CFT.* / 0 LocalClassFieldTheory.*, with the positive control (gateway and sorryAx
+  found for FinitePlace.instIsNonarchimedeanLocalFieldCompletion); fresh `lake env lean` of PlacesOver.lean with the
+  lakefile options: exit 0, two notices (thm:local-degree, gcft-145). Status stays complete.

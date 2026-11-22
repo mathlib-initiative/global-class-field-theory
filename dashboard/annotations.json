@@ -1,33 +1,4 @@
 {
   "_README": "Per-item justifications for debt markers, read by dashboard/generate.py and by the gate's check (6). Keyed `module::marker::decl` (e.g. `GlobalClassFieldTheory.Foundations.Place::respectTransparency::completion_isLocalField`), with marker one of respectTransparency | maxHeartbeats | maxRecDepth | set_option | erw | native_decide | seam — exactly the keys `generate.strict_sites()` emits (soft `change`/`convert` sites may be recorded under the same shape). This key survives line drift. Every strict marker site MUST have an entry (gate check 6) — an entry is a justification or a dated promise to remove, never a hiding place. A respectTransparency item with `removable:false` AND a `cause` is counted as JUSTIFIED debt (kept visible in source, moved out of the removable count); everything else is removable. Fields: {removable:bool, cause:'upstream'|'intrinsic'|'pending-removal'|..., note:'why, concretely', needs:[...], date:'YYYY-MM-DD'}. An honest `removable:false` must survive the honesty test — see TechDebt.md Part I. Empty to start; the swarm's reviewer curates it.",
-  "items": {
-    "GlobalClassFieldTheory.Foundations.IdeleNorm::change::hasFiniteMulSupport_toNNReal_valuation": {
-      "removable": true,
-      "cause": "pending-removal",
-      "note": "soft `change 1 < v.valuation K x⁻¹` (1 site) restating membership in Mathlib's bare `def HeightOneSpectrum.Support` (no `mem_Support` API). Compiled retirement route (reviewer, gcft-123 review, `/tmp/gcft123-review/Soft1.lean`): `refine Or.inr ?_; rw [HeightOneSpectrum.Support, Set.mem_ofPred_eq, map_inv₀]; exact one_lt_inv_iff₀.2 ⟨…⟩` — unfold the definition by name instead of restating the goal. owner: the next proof task in `Foundations/IdeleNorm.lean` — `gcft-124-idele-class-one-compact` or `gcft-125-idele-class-one-split`, whichever touches the file first (clean-when-touched, worker brief rule 7); delete this key the moment the build proves the site gone (`python3 dashboard/generate.py` soft count down), never relocate it onto `show`",
-      "needs": [],
-      "date": "2026-11-22"
-    },
-    "GlobalClassFieldTheory.Foundations.IdeleNorm::change::finprod_mul_finprod_toNNReal_valuation_eq_one": {
-      "removable": true,
-      "cause": "pending-removal",
-      "note": "soft `change P x = 1` (1 site) folding the goal into the local `let P`. Compiled retirement route (reviewer, gcft-123 review, `/tmp/gcft123-review/Soft1.lean`): drop the `change` — the final `exact h.symm` already unifies `P (a / b) = 1` with the goal up to the `let` (zeta-delta), no restatement needed. owner: the next proof task in `Foundations/IdeleNorm.lean` — `gcft-124-idele-class-one-compact` or `gcft-125-idele-class-one-split`, whichever touches the file first (clean-when-touched, worker brief rule 7); delete this key the moment the build proves the site gone (`python3 dashboard/generate.py` soft count down), never relocate it onto `show`",
-      "needs": [],
-      "date": "2026-11-22"
-    },
-    "GlobalClassFieldTheory.Foundations.IdeleNorm::change::finprod_normalizedAbs_algebraMap": {
-      "removable": true,
-      "cause": "pending-removal",
-      "note": "`FunctionField.finprod_normalizedAbs_algebraMap`: soft `change ∏ᶠ v, φ v = 1` (1 site) folding the goal into the local `let φ`. Compiled retirement route (reviewer, gcft-123 review, `/tmp/gcft123-review/Soft2.lean`, on the number-field twin, same shape): `set φ : IsGlobalField.Place K → ℝ≥0 := fun v ↦ … with hφdef` replaces the occurrence in the goal itself, so the `rw [← finprod_comp_equiv …]` line applies directly. owner: the next proof task in `Foundations/IdeleNorm.lean` — `gcft-124-idele-class-one-compact` or `gcft-125-idele-class-one-split`, whichever touches the file first (clean-when-touched, worker brief rule 7); delete this key the moment the build proves the site gone (`python3 dashboard/generate.py` soft count down), never relocate it onto `show`",
-      "needs": [],
-      "date": "2026-11-22"
-    },
-    "GlobalClassFieldTheory.Foundations.IdeleNorm::change::NumberField.finprod_normalizedAbs_algebraMap": {
-      "removable": true,
-      "cause": "pending-removal",
-      "note": "2 soft sites: `change ∏ᶠ v, φ v = 1` (the `let φ` fold — route: `set φ … with hφdef`, as for the function-field twin) and `change ((‖algebraMap K w.Completion x‖₊ ^ w.mult : ℝ≥0) : ℝ) = w x ^ w.mult` inside `h2`, which unfolds the `.inr w` branch of the pattern-matching `def Place.normalizedAbs` (def:idele-norm, gcft-122) by defeq. Compiled retirement route (reviewer, gcft-123 review, `/tmp/gcft123-review/Soft2.lean`, the whole proof re-run without any `change`): ship the projection lemma at the definition — `theorem IsGlobalField.Place.normalizedAbs_inr (w : InfinitePlace K) (y : w.Completion) : Place.normalizedAbs (Sum.inr w) y = ‖y‖₊ ^ w.mult := rfl` (and its `_inl` twin; anchor `def:idele-norm`, which keeps `\\leanok`; the gcft-109 lesson: a def by cases ships its `rfl` projection lemmas in the same commit) — then `rw [hφdef]; dsimp only [IsGlobalField.Place.completion]; rw [Place.normalizedAbs_inr, NNReal.coe_pow, coe_nnNorm]; exact congrArg (· ^ w.mult) (AbsoluteValue.Completion.norm_coe (v := w.val) ((WithAbs.equiv w.val).symm x))` (the last step is `exact` because the `Algebra K w.Completion` instance reached through `Place.instAlgebraCompletion` is not syntactically `AbsoluteValue.Completion`'s, so `rw [algebraMap_def]` does not fire; `Place K` being a `def`, not an `abbrev`, is why `Sum.inr w` needs the `Place K` ascription for instance search). owner: the next proof task in `Foundations/IdeleNorm.lean` — `gcft-124-idele-class-one-compact` or `gcft-125-idele-class-one-split`, whichever touches the file first (clean-when-touched, worker brief rule 7); delete this key the moment the build proves the site gone (`python3 dashboard/generate.py` soft count down), never relocate it onto `show`",
-      "needs": [],
-      "date": "2026-11-22"
-    }
-  }
+  "items": {}
 }

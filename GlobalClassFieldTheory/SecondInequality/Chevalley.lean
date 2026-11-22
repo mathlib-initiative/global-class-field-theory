@@ -9,6 +9,9 @@ public import GlobalClassFieldTheory.FirstInequality.Basic
 public import GlobalClassFieldTheory.SecondInequality.LocalIndices
 public import GlobalClassFieldTheory.Foundations.WeakApproximation
 
+import Mathlib.GroupTheory.IndexNSmul
+import Mathlib.LinearAlgebra.Dimension.Torsion.Basic
+
 /-!
 # Chevalley's algebraic proof of the second inequality (Kummer case)
 
@@ -31,6 +34,10 @@ and the subgroup `D = ∏_S K_vˣᵖ × ∏_{S'} K_vˣ × ∏ 𝒪_vˣ` give
 ## Main statements
 
 * `IsGlobalField.closure_frobenius_eq_top`: Frobenius elements generate abelian Galois groups.
+* `AddSubgroup.index_range_nsmul_eq_pow_finrank_mul_card_ker`,
+  `Subgroup.index_range_powMonoidHom_eq_pow_finrank_mul_card_ker`: `[M : nM] = n ^ rank M · #M[n]`
+  for a finitely generated abelian group `M`.
+* `IsGlobalField.index_range_powMonoidHom_sUnits`: `[K_Sˣ : K_Sˣⁿ] = n ^ #S` if `μ_n ⊆ K`.
 * `IsGlobalField.finrank_chevalleyField`, `IsGlobalField.exists_chevalley_places`.
 * `IsGlobalField.IdeleGroup.index_chevalleySubgroup`, `IsGlobalField.sUnits_inf_chevalleySubgroup`,
   `IsGlobalField.IdeleClassGroup.index_le_of_kummer`.
@@ -48,6 +55,11 @@ This file formalises the Chevalley part of blueprint chapter `chap:second-inequa
 `thm:chevalley-intersection`, `thm:second-inequality-kummer`; hard node 5). The cyclic subextension
 `L` of `T` is an intermediate field of `T / K`, so that `Gal(T/L)` is `L.fixingSubgroup`. The
 predicates `IsChevalleySet` and `IsChevalleyPlaces` only bundle hypotheses.
+
+The degree `[T : K] = [K_Sˣ Kˣᵖ : Kˣᵖ] = [K_Sˣ : K_Sˣᵖ]` (`Field.finrank_kummerExtension`) is
+computed from the `S`-unit theorem by the index formula `[G : Gⁿ] = n ^ rank G · #G[n]` for a
+finitely generated abelian group `G` (upstream suggestion S44; Mathlib's
+`AddSubgroup.index_range_nsmul` is the free case), the `p`-torsion of `K_Sˣ` being `μ_p(K)`.
 
 ## References
 
@@ -78,7 +90,9 @@ theorem closure_frobenius_eq_top {L M : Type} [Field L] [Field M] [Algebra L M] 
   sorry
 
 /-- The standing hypotheses on the finite set `S` of places in Chevalley's argument for the prime
-`p`: `S ⊇ S_∞`, `S ≠ ∅`, `S` contains the places above `p`, and `J_K = Kˣ J_{K,S}`. -/
+`p`: `S ⊇ S_∞`, `S ≠ ∅`, `S` contains the places above `p`, and `J_K = Kˣ J_{K,S}`. (Proof of NSW
+(8.1.1); hard node 5.) -/
+-- blueprint: def:second-inequality-setup
 structure IsChevalleySet [IsGlobalField K] (S : Finset (Place K)) (p : ℕ) : Prop where
   /-- `S` contains the archimedean places. -/
   infinitePlaces_subset : infinitePlaces K ⊆ S
@@ -95,13 +109,186 @@ structure IsChevalleySet [IsGlobalField K] (S : Finset (Place K)) (p : ℕ) : Pr
 def chevalleyField (S : Finset (Place K)) (p : ℕ) : IntermediateField K (SeparableClosure K) :=
   Field.kummerExtension K (SeparableClosure K) (sUnits K S ⊔ (powMonoidHom p).range) p
 
-/-- `[T : K] = p^s` (`[K_Sˣ : K_Sˣᵖ] = p^s` by the `S`-unit theorem; Kummer theory). -/
+/-- **The index of the `n`-multiples in a finitely generated abelian group**: for a finitely
+generated additive commutative group `M` and `n : ℕ`, `[M : nM] = n ^ rank M · #M[n]`, where
+`M[n]` is the `n`-torsion of `M` and the rank is `Module.finrank ℤ M`. Mathlib's
+`AddSubgroup.index_range_nsmul` is the case of a free `M`. (Not in NSW; standard. Upstream
+suggestion S44.)
+
+For `n ≠ 0` let `T` be the torsion submodule of `M`, which is finite
+(`Module.finite_of_fg_torsion`). Then `[M : nM + T] = [M/T : n(M/T)] = n ^ rank M`, the quotient
+`M/T` being free of the same rank (`finrank_quotient_eq_of_le_torsion`), and
+`[nM + T : nM] = [T : T ∩ nM] = [T : nT] = #T[n]`: `T ∩ nM = nT`, as `ny` torsion forces `y`
+torsion, and in the finite group `T` the image of multiplication by `n` has index the order of its
+kernel. Finally `T[n] = M[n]`. For `n = 0` both sides are `#M`, which is `0` (`M` infinite) if
+`rank M ≠ 0`. -/
+-- blueprint: def:second-inequality-setup
+theorem _root_.AddSubgroup.index_range_nsmul_eq_pow_finrank_mul_card_ker {M : Type*}
+    [AddCommGroup M] [Module.Finite ℤ M] (n : ℕ) :
+    (nsmulAddMonoidHom (α := M) n).range.index =
+      n ^ Module.finrank ℤ M * Nat.card (nsmulAddMonoidHom (α := M) n).ker := by
+  rcases eq_or_ne n 0 with rfl | hn
+  · -- `n = 0`: both sides are `#M`, which is infinite (`0`) if `finrank ℤ M ≠ 0`
+    have h0 : nsmulAddMonoidHom (α := M) 0 = 0 := by ext; simp
+    rw [h0, AddMonoidHom.range_zero, AddMonoidHom.ker_zero, AddSubgroup.index_bot,
+      AddSubgroup.card_top]
+    rcases eq_or_ne (Module.finrank ℤ M) 0 with h | h
+    · rw [h, pow_zero, one_mul]
+    rw [zero_pow h, zero_mul]
+    have : Infinite M := by
+      refine not_finite_iff_infinite.1 fun hM ↦ h (Module.finrank_eq_zero_iff.2 fun x ↦ ?_)
+      have := Fintype.ofFinite M
+      exact ⟨Fintype.card M, by exact_mod_cast Fintype.card_ne_zero, by simp⟩
+    exact Nat.card_eq_zero_of_infinite
+  set T := Submodule.torsion ℤ M
+  set P := (nsmulAddMonoidHom (α := M) n).range
+  have hmemT {x : M} : x ∈ T ↔ IsOfFinAddOrder x := by
+    rw [← Submodule.mem_toAddSubgroup, Submodule.torsion_int]
+    rfl
+  rw [← AddSubgroup.relIndex_mul_index (le_sup_left : P ≤ P ⊔ T.toAddSubgroup), mul_comm]
+  congr 1
+  · -- `[M : nM + T] = [M/T : n(M/T)] = n ^ finrank ℤ (M/T)`, `M/T` being free
+    have hsup : P ⊔ T.toAddSubgroup =
+        (nsmulAddMonoidHom (α := M ⧸ T) n).range.comap T.mkQ.toAddMonoidHom := by
+      ext x
+      simp only [AddSubgroup.mem_sup, AddSubgroup.mem_comap, AddMonoidHom.mem_range,
+        nsmulAddMonoidHom_apply, Submodule.mem_toAddSubgroup, P]
+      constructor
+      · rintro ⟨_, ⟨y, rfl⟩, z, hz, rfl⟩
+        exact ⟨T.mkQ y, by simp [(Submodule.Quotient.mk_eq_zero T).2 hz]⟩
+      · rintro ⟨q, hq⟩
+        obtain ⟨y, rfl⟩ := Submodule.mkQ_surjective T q
+        refine ⟨n • y, ⟨y, rfl⟩, x - n • y, ?_, add_sub_cancel _ _⟩
+        rw [← Submodule.Quotient.mk_eq_zero, Submodule.Quotient.mk_sub]
+        simpa [sub_eq_zero] using hq.symm
+    rw [hsup, AddSubgroup.index_comap_of_surjective _ (Submodule.mkQ_surjective T),
+      AddSubgroup.index_range_nsmul, finrank_quotient_eq_of_le_torsion le_rfl]
+  · -- `[nM + T : nM] = [T : nT] = #T[n] = #M[n]`, `T` being finite
+    rw [AddSubgroup.relIndex_sup_left, AddSubgroup.relIndex]
+    -- `T ∩ nM = nT`
+    have hP : P.addSubgroupOf T.toAddSubgroup =
+        (nsmulAddMonoidHom (α := T.toAddSubgroup) n).range := by
+      ext ⟨x, hx⟩
+      simp only [AddSubgroup.mem_addSubgroupOf, AddMonoidHom.mem_range, nsmulAddMonoidHom_apply,
+        P]
+      constructor
+      · rintro ⟨y, rfl⟩
+        exact ⟨⟨y, hmemT.2 ((hmemT.1 hx).of_nsmul hn)⟩, rfl⟩
+      · rintro ⟨⟨y, hy⟩, h⟩
+        exact ⟨y, congrArg Subtype.val h⟩
+    -- the `n`-torsion of `M` lies in `T`
+    have hker : (nsmulAddMonoidHom (α := M) n).ker ≤ T.toAddSubgroup := fun x hx ↦
+      hmemT.2 (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨n, Nat.pos_of_ne_zero hn, hx⟩)
+    have hker' : (nsmulAddMonoidHom (α := M) n).ker.addSubgroupOf T.toAddSubgroup =
+        (nsmulAddMonoidHom (α := T.toAddSubgroup) n).ker := by
+      ext ⟨x, hx⟩
+      simp [AddSubgroup.mem_addSubgroupOf, AddMonoidHom.mem_ker]
+    have hT : Finite T := Module.finite_of_fg_torsion _ Submodule.torsion_isTorsion
+    have : Finite T.toAddSubgroup := hT
+    -- in the finite group `T`, `[T : nT] = #T[n]`
+    have h := (AddSubgroup.card_mul_index (nsmulAddMonoidHom (α := T.toAddSubgroup) n).ker).trans
+      (AddSubgroup.card_mul_index (nsmulAddMonoidHom (α := T.toAddSubgroup) n).range).symm
+    rw [AddSubgroup.index_ker, mul_comm] at h
+    rw [hP, Nat.card_congr (AddSubgroup.addSubgroupOfEquivOfLe hker).toEquiv.symm, hker']
+    exact (Nat.eq_of_mul_eq_mul_left Nat.card_pos h).symm
+
+/-- **The index of the `n`-th powers in a finitely generated abelian group**: for a finitely
+generated commutative group `G` and `n : ℕ`, `[G : Gⁿ] = n ^ rank G · #G[n]`, where `G[n]` is
+the kernel of `g ↦ gⁿ` and the rank is `Module.finrank ℤ (Additive G)`; the multiplicative form
+of `AddSubgroup.index_range_nsmul_eq_pow_finrank_mul_card_ker`. (Not in NSW; standard. Upstream
+suggestion S44.) -/
+-- blueprint: def:second-inequality-setup
+theorem _root_.Subgroup.index_range_powMonoidHom_eq_pow_finrank_mul_card_ker {G : Type*}
+    [CommGroup G] [Group.FG G] (n : ℕ) :
+    (powMonoidHom n : G →* G).range.index =
+      n ^ Module.finrank ℤ (Additive G) * Nat.card (powMonoidHom n : G →* G).ker := by
+  have hr : (powMonoidHom n : G →* G).range.toAddSubgroup =
+      (nsmulAddMonoidHom (α := Additive G) n).range := by
+    ext x
+    simp only [Additive.mem_toAddSubgroup, MonoidHom.mem_range, powMonoidHom_apply,
+      AddMonoidHom.mem_range, nsmulAddMonoidHom_apply]
+    exact ⟨fun ⟨y, hy⟩ ↦ ⟨.ofMul y, by rw [← ofMul_pow, hy, ofMul_toMul]⟩,
+      fun ⟨y, hy⟩ ↦ ⟨y.toMul, by rw [← toMul_nsmul, hy]⟩⟩
+  have hk : (powMonoidHom n : G →* G).ker.toAddSubgroup =
+      (nsmulAddMonoidHom (α := Additive G) n).ker := by
+    ext x
+    simp [← toMul_nsmul]
+  rw [← Subgroup.index_toAddSubgroup, hr,
+    AddSubgroup.index_range_nsmul_eq_pow_finrank_mul_card_ker, ← hk]
+  rfl
+
+/-- For `n ≠ 0`, `xⁿ` lies in the unit group of a valuation subring `A` of a field `F` iff `x`
+does: the value group of `A` is linearly ordered, so `v(x)ⁿ = 1` forces `v(x) = 1`
+(`pow_eq_one_iff_of_nonneg`). (Not in NSW; standard. Upstream suggestion S44.) -/
+-- blueprint: def:second-inequality-setup
+theorem _root_.ValuationSubring.pow_mem_unitGroup_iff {F : Type*} [Field F]
+    (A : ValuationSubring F) {x : Fˣ} {n : ℕ} (hn : n ≠ 0) :
+    x ^ n ∈ A.unitGroup ↔ x ∈ A.unitGroup := by
+  refine ⟨fun h ↦ ?_, fun h ↦ pow_mem h n⟩
+  rw [A.mem_unitGroup_iff] at h ⊢
+  rw [Units.val_pow_eq_pow_val, map_pow] at h
+  exact (pow_eq_one_iff_of_nonneg zero_le hn).1 h
+
+variable {K} in
+/-- For `n ≠ 0`, `xⁿ ∈ Kˣ` is an `S`-unit iff `x` is (`ValuationSubring.pow_mem_unitGroup_iff` at
+every finite place outside `S`). So the roots of unity of `K` are `S`-units, and an `S`-unit
+which is an `n`-th power in `Kˣ` is the `n`-th power of an `S`-unit: `K_Sˣ ∩ Kˣⁿ = K_Sˣⁿ`. (Proof
+of NSW (8.1.1); hard node 5.) -/
+-- blueprint: def:second-inequality-setup
+theorem pow_mem_sUnits_iff {S : Set (Place K)} {x : Kˣ} {n : ℕ} (hn : n ≠ 0) :
+    x ^ n ∈ sUnits K S ↔ x ∈ sUnits K S := by
+  simp only [sUnits, Subgroup.mem_iInf, ValuationSubring.pow_mem_unitGroup_iff _ hn]
+
+/-- `[K_Sˣ : K_Sˣⁿ] = n ^ #S` for `μ_n ⊆ K` and a finite nonempty set `S ⊇ S_∞` of places. By the
+`S`-unit theorem `K_Sˣ` is finitely generated of rank `#S - 1` (`sUnits_fg`, `rank_sUnits`), so
+`[K_Sˣ : K_Sˣⁿ] = n ^ (#S - 1) · #K_Sˣ[n]`
+(`Subgroup.index_range_powMonoidHom_eq_pow_finrank_mul_card_ker`), and the `n`-torsion of `K_Sˣ`
+is `μ_n(K)`, of order `n`, the roots of unity being `S`-units (`pow_mem_sUnits_iff`). (Proof of
+NSW (8.1.1); hard node 5.) -/
+-- blueprint: def:second-inequality-setup
+theorem index_range_powMonoidHom_sUnits [IsGlobalField K] (n : ℕ) [NeZero n]
+    [HasEnoughRootsOfUnity K n] (S : Finset (Place K)) (hS₁ : infinitePlaces K ⊆ S)
+    (hS₂ : S.Nonempty) :
+    (powMonoidHom n : sUnits K S →* sUnits K S).range.index = n ^ S.card := by
+  have := sUnits_fg K S hS₁ hS₂
+  -- the `n`-torsion of `K_Sˣ` is `μ_n(K)`
+  have hμ : rootsOfUnity n K ≤ sUnits K S := fun ζ hζ ↦
+    (pow_mem_sUnits_iff (NeZero.ne n)).1 (((mem_rootsOfUnity n ζ).1 hζ).symm ▸ one_mem _)
+  have hker : (powMonoidHom n : sUnits K S →* sUnits K S).ker =
+      (rootsOfUnity n K).subgroupOf (sUnits K S) := by
+    ext u
+    simp [Subgroup.mem_subgroupOf, mem_rootsOfUnity, Subtype.ext_iff]
+  rw [Subgroup.index_range_powMonoidHom_eq_pow_finrank_mul_card_ker, rank_sUnits K S hS₁ hS₂,
+    hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hμ).toEquiv,
+    HasEnoughRootsOfUnity.natCard_rootsOfUnity, ← pow_succ,
+    Nat.sub_add_cancel (Finset.card_pos.2 hS₂)]
+
+/-- `[T : K] = p^s` (`[K_Sˣ : K_Sˣᵖ] = p^s` by the `S`-unit theorem; Kummer theory). (Proof of NSW
+(8.1.1); hard node 5.)
+
+By Kummer theory (`Field.finrank_kummerExtension`), `[T : K] = [K_Sˣ Kˣᵖ : Kˣᵖ]`, which is
+`[K_Sˣ : K_Sˣ ∩ Kˣᵖ] = [K_Sˣ : K_Sˣᵖ]` (`pow_mem_sUnits_iff`), and that is `p^s`
+(`index_range_powMonoidHom_sUnits`). Of the hypotheses on `S` only `S ⊇ S_∞` and `S ≠ ∅` are
+used, and of the primality of `p` only `p ≠ 0`. -/
 -- blueprint: def:second-inequality-setup
 theorem finrank_chevalleyField [IsGlobalField K] (p : ℕ) [Fact p.Prime]
     [HasEnoughRootsOfUnity K p] (hp : (p : K) ≠ 0) (S : Finset (Place K))
     (hS : IsChevalleySet K S p) :
-    Module.finrank K (chevalleyField K S p) = p ^ S.card :=
-  sorry
+    Module.finrank K (chevalleyField K S p) = p ^ S.card := by
+  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
+  -- `[K_Sˣ Kˣᵖ : Kˣᵖ] = [K_Sˣ : K_Sˣ ∩ Kˣᵖ] = [K_Sˣ : K_Sˣᵖ] = p^s`
+  have hidx : ((powMonoidHom p : Kˣ →* Kˣ).range.subgroupOf
+      (sUnits K S ⊔ (powMonoidHom p).range)).index = p ^ S.card := by
+    have h : (powMonoidHom p : Kˣ →* Kˣ).range.subgroupOf (sUnits K S) =
+        (powMonoidHom p : sUnits K S →* sUnits K S).range := by
+      ext ⟨u, hu⟩
+      simp only [Subgroup.mem_subgroupOf, MonoidHom.mem_range, powMonoidHom_apply]
+      exact ⟨fun ⟨y, hy⟩ ↦ ⟨⟨y, (pow_mem_sUnits_iff (NeZero.ne p)).1 (hy ▸ hu)⟩, Subtype.ext hy⟩,
+        fun ⟨y, hy⟩ ↦ ⟨y, congrArg Subtype.val hy⟩⟩
+    rw [← Subgroup.relIndex, Subgroup.relIndex_sup_right, Subgroup.relIndex, h,
+      index_range_powMonoidHom_sUnits K p S hS.infinitePlaces_subset hS.nonempty]
+  rw [chevalleyField, Field.finrank_kummerExtension K (SeparableClosure K) _ p hp le_sup_right
+    (Subgroup.finiteIndex_iff.2 (hidx ▸ pow_ne_zero _ (NeZero.ne p))), hidx]
 
 /-- Chevalley's auxiliary places for a subextension `L ⊆ T` cyclic of degree `p`: a set `S'` of
 exactly `s - 1` finite places outside `S`, each splitting completely in `L`, whose Frobenius
