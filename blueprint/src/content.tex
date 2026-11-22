@@ -1232,17 +1232,78 @@ function fields), is finite. (Mathlib.)
 
 \begin{theorem}[The $S$-unit theorem for function fields]
 \label{thm:ff-units}
-\lean{FunctionField.rank_sUnits}
+\lean{FunctionField.rank_sUnits, FunctionField.finite_setOf_forall_mem,
+  FunctionField.finite_quotient_ringOfIntegers_sup_ringOfIntegersAtInfinity,
+  FunctionField.exists_notMem_forall_ne_mem, FunctionField.closure_insert_range_frobenius_eq_top,
+  FunctionField.isOfFinOrder_of_forall_mem, FunctionField.valuationOfNeZero_eq_one_of_forall_ne,
+  FunctionField.exists_valuationOfNeZero_ne_one,
+  RatFunc.exists_mem_degreeLT_X_pow_mul_sub_mem_valuationSubring,
+  Algebra.IsSeparable.of_adjoin_range_frobenius_eq_top,
+  Subfield.closure_insert_range_frobenius_eq_top_of_notMem,
+  IsGlobalField.FinitePlace.mem_iff_valuation_le_one,
+  IsGlobalField.FinitePlace.mem_iff_valuationOfNeZero_le_one,
+  IsGlobalField.FinitePlace.mem_unitGroup_iff_valuationOfNeZero_eq_one,
+  IsGlobalField.FinitePlace.exists_notMem_forall_ne_mem_notMem_range_frobenius,
+  IsGlobalField.finiteDimensional_adjoin_of_transcendental,
+  IsGlobalField.isSeparable_adjoin_of_transcendental,
+  IsGlobalField.exists_valuationOfNeZero_of_forall_ne_mem}
 \uses{def:s-units, thm:ff-places-partition, thm:class-group-finite, def:global-field}
+\leanok
 For a global function field and a finite nonempty set $S$ of places, $K_S^\times$ is finitely
-generated with torsion the nonzero constants and rank $\#S-1$. (NSW VIII~\S3 uses it; proof not in
-NSW.)
+generated of rank $\#S-1$ (\texttt{rank\_sUnits}; the rank is
+\texttt{Module.finrank ℤ (Additive (sUnits K S))}, the rank of the free part, the torsion being the
+nonzero constants). (NSW VIII~\S3 uses it; proof not in NSW.) On the way: the constants, the elements
+of $K$ lying in every finite place, are finitely many (\texttt{finite\_setOf\_forall\_mem}); the genus
+is finite, $K/(R+R_\infty)$ being finite for the rings of integers $R$ away from and $R_\infty$ at
+infinity (\texttt{finite\_quotient\_ringOfIntegers\_sup\_ringOfIntegersAtInfinity}); some function has
+a pole at one place only (\texttt{exists\_notMem\_forall\_ne\_mem}); and for two places $v\ne v'$ some
+function has a zero or pole at $v$ and divisor supported on $\{v,v'\}$
+(\texttt{exists\_valuationOfNeZero\_ne\_one}).
 \end{theorem}
 \begin{proof}
-The divisor map $K_S^\times/\kappa^\times\to\Z^S$ is injective (a function without zeros or poles is
-constant) with image contained in the degree-zero sublattice; the image has finite index there
-because $\mathrm{Pic}^0$ of the $S$-integers is finite (finiteness of the class group plus the
-degree), giving rank $\#S-1$.
+\leanok
+\uses{thm:ff-separating-transcendental, thm:height-one-to-finite-place, def:ff-adele-ring,
+  def:ff-infinite-places, thm:infinite-place-global, def:finite-place-intrinsic, def:finite-place}
+The route avoids divisors and Riemann--Roch, and deviates from the scaffold sketch (which went through
+$\mathrm{Pic}^0$). All places are finite (Theorem~\ref{thm:infinite-place-global}).
+
+\emph{Constants.} An $x$ lying in every finite place lies in every localisation of $R$ and of
+$R_\infty$, so it is integral over $\F_q[t]$ and over $\OO_\infty$; the coefficients of its minimal
+polynomial over $\F_q[t]$ lie in $\F_q[t]\cap\OO_\infty=\F_q$
+(\texttt{minpoly.isIntegrallyClosed\_eq\_field\_fractions'}), so $x$ is a root of one of the finitely
+many nonzero polynomials over $\F_q$ of degree $\le[K:\F_q(t)]$. Hence a unit lying in every finite
+place has finite order, and a unit without zeros or poles outside one place $v$ has none at $v$ either
+(it or its inverse lies in every finite place).
+
+\emph{Upper bound.} Fix $v_1\in S$. The valuations at $S\setminus\{v_1\}$ map $K_S^\times$ to
+$\Z^{S\setminus\{v_1\}}$ with finite kernel (constants), so $K_S^\times$ is finitely generated of rank
+$\le\#S-1$ (rank--nullity over $\Z$).
+
+\emph{Genus and a function with one pole.} For a basis $b_i\in R$ of $K/\F_q(t)$ and $c$ with
+$t^{-c}b_i\in R_\infty$, expanding the coordinates of $x\in K$ at $\infty$ to order $c$
+($f=P+A/t^c+Q$, $\deg A<c$, $t^cQ\in\OO_\infty$) writes $x\equiv\sum(A_i/t^c)b_i$ modulo
+$R+R_\infty$: finitely many classes. $R_\infty$ has finitely many height-one primes (the places over
+$\infty$, Definition~\ref{def:ff-adele-ring}), so it is a principal ideal domain; for a generator $\pi$ of one of them, $v_0$, the
+classes of the powers of $z=\pi^{-1}$ repeat: $z^{j+1}-z^{i+1}=r+s$ with $i<j$, $r\in R$,
+$s\in R_\infty$, and $g=r$ has a pole at $v_0$ and at no other place.
+
+\emph{A separating such function.} Taking $g$ of minimal pole order, $g$ is not a $p$-th power. For a
+separable presentation $K/\F_p(t)$ (Theorem~\ref{thm:ff-separating-transcendental}),
+$K=\F_p(t)(K^p)=K^p(t)$ ($\F_p$ is perfect), so $[K:K^p]\le p$, while $g\notin K^p$ has degree $p$
+over $K^p$ ($K/K^p$ is purely inseparable): $K=K^p(g)=\F_p(g)(K^p)$. A finite extension $K/F$ with
+$K=F(K^p)$ is separable ($K=L(K^{p^m})$ for all $m$, $L$ the separable closure of $F$, and
+$K^{p^e}\subseteq L$ for the exponent $e$ of $K/L$); $K/\F_p(g)$ is finite as $g$ is transcendental
+and $K$ has transcendence degree one.
+
+\emph{Lower bound.} The integral closure $A$ of $\F_p[g]$ in $K$ (for the presentation
+$t\mapsto g$) has finite class group (Theorem~\ref{thm:class-group-finite}); its height-one primes are
+the places other than $v_0$, which contain $g$ (Theorems~\ref{thm:ff-places-partition},
+\ref{thm:height-one-to-finite-place}). For $u\ne v_0$ a power $\mathfrak p_u^n=(a_u)$ is principal:
+$a_u$ has a zero at $u$, a pole at $v_0$ and no other zero or pole. For $v\ne v'$, $a_v$, $a_{v'}$
+(or $a_{v'}$ alone, or $a_v$ alone, when $v$ or $v'$ is $v_0$) combine to a unit with divisor
+supported on $\{v,v'\}$, nonzero at $v$. For $v\in S\setminus\{v_1\}$ these units, supported on
+$\{v,v_1\}\subseteq S$, are $S$-units whose images in $\Z^{S\setminus\{v_1\}}$ form a diagonal family
+with nonzero diagonal, so the rank is $\ge\#S-1$.
 \end{proof}
 
 \begin{theorem}[The $S$-unit theorem]
