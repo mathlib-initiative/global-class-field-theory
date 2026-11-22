@@ -1037,6 +1037,7 @@ at the end of its module, after the comparison isomorphisms it is proved with.)
   IsGlobalField.FinitePlace.ord_eq_zero_of_mem_integers, IsGlobalField.Place.normalizedAbs,
   IsGlobalField.Place.normalizedAbs_mul, IsGlobalField.Place.normalizedAbs_one,
   IsGlobalField.Place.normalizedAbs_ne_zero, IsGlobalField.Place.continuous_normalizedAbs_units,
+  IsGlobalField.Place.normalizedAbs_inl, IsGlobalField.Place.normalizedAbs_inr,
   IsGlobalField.IdeleGroup.continuous_component, IsGlobalField.IdeleGroup.exists_mem_sIdeles,
   IsGlobalField.IdeleGroup.mulSupport_normalizedAbs_subset,
   IsGlobalField.IdeleGroup.hasFiniteMulSupport_normalizedAbs,
@@ -1063,7 +1064,9 @@ The local data: \texttt{constantFieldCard K} is $q$, the order of the algebraic 
 the prime field in $K$ (\texttt{Nat.card}, a junk $0$ for a number field);
 \texttt{FinitePlace.normalizedAbs} is $\lvert x\rvert_v=q_v^{-v(x)}$
 (\texttt{WithZeroMulInt.toNNReal} of the valuation of $K_v$, with base $q_v\ne0$ by
-\texttt{natCard\_residueField\_ne\_zero}), \texttt{Place.normalizedAbs} adds the archimedean places,
+\texttt{natCard\_residueField\_ne\_zero}), \texttt{Place.normalizedAbs} adds the archimedean places
+(a definition by cases on $\mathtt{Place}\ K=\mathtt{FinitePlace}\ K\oplus\mathtt{InfinitePlace}\ K$, with
+its two \texttt{rfl} projections \texttt{normalizedAbs\_inl}, \texttt{normalizedAbs\_inr}),
 \texttt{FinitePlace.ord} is the normalised order $v(x)\in\Z$ of a unit of $K_v$ and
 \texttt{FinitePlace.degree} is $\deg v=[\kappa(v):\kappa]=\log_q\#\kappa(v)$. The values are
 \texttt{coe\_absValue\_apply} and \texttt{toAdd\_degree\_apply}.
@@ -1193,21 +1196,75 @@ then $J_K^0=K^\times\cdot(J_K^0\cap\{\alpha:\alpha,\alpha^{-1}\in W\cdot W\})$, 
 \begin{theorem}[Splitting off the absolute value]
 \label{thm:idele-class-one-split}
 \lean{IsGlobalField.IdeleClassGroup.absValueOneProdEquiv,
-  IsGlobalField.IdeleClassGroup.absValueOneProdEquiv_apply}
-\uses{def:idele-norm, thm:product-formula}
+  IsGlobalField.IdeleClassGroup.absValueOneProdEquiv_apply,
+  ContinuousMulEquiv.kerProdOfRightInverse, ContinuousMulEquiv.coe_fst_kerProdOfRightInverse,
+  ContinuousMulEquiv.snd_kerProdOfRightInverse, ContinuousMulEquiv.kerProdOfRightInverse_symm_apply,
+  ContinuousMulEquiv.kerProdOfRightInverse_apply_coe, RestrictedProduct.continuous_mulSingle,
+  NumberField.InfinitePlace.Completion.ofReal, NumberField.InfinitePlace.Completion.norm_ofReal,
+  NumberField.InfinitePlace.Completion.isometry_ofReal,
+  IsGlobalField.IdeleGroup.continuous_ofCompletion, IsGlobalField.IdeleGroup.absValue_ofCompletion,
+  IsGlobalField.IdeleGroup.absValue_ofCompletion_inr,
+  IsGlobalField.IdeleGroup.principalSubgroup_le_ker_absValue,
+  IsGlobalField.IdeleClassGroup.continuous_ofCompletion, IsGlobalField.IdeleClassGroup.absValue,
+  IsGlobalField.IdeleClassGroup.absValue_mk, IsGlobalField.IdeleClassGroup.absValueOne_eq_ker,
+  IsGlobalField.IdeleClassGroup.mem_absValueOne_iff,
+  IsGlobalField.IdeleClassGroup.absValueSection,
+  IsGlobalField.IdeleClassGroup.absValue_absValueSection}
+\uses{def:idele-norm, thm:product-formula, def:idele-class-group, def:infinite-place, def:place,
+  def:finite-place-intrinsic, def:global-field}
+\leanok
 For a number field, $C_K\cong C_K^0\times\R_{>0}$ as topological groups,
 \texttt{absValueOneProdEquiv : IdeleClassGroup K ≃ₜ* absValueOne K × ℝ≥0ˣ} (a section of
 $\lvert\cdot\rvert$ at an infinite place), pinned by \texttt{absValueOneProdEquiv\_apply}: the second component
-is the absolute value and $C_K^0$ maps by $x\mapsto(x,1)$. For a function field, $C_K^0$ is the kernel of $\deg$ on
-$C_K$ ($\lvert\alpha\rvert=q^{-\deg\alpha}$, Definition~\ref{def:idele-norm}); the surjectivity of
-$\deg:C_K\to\Z$ (F.~K.~Schmidt) needs the first inequality and is therefore its own node,
-Theorem~\ref{thm:ff-degree-surjective}. (NSW VIII~\S1 (8.1.26); NSW VIII~\S2.)
+is the absolute value and $C_K^0$ maps by $x\mapsto(x,1)$. On the way, for any global field: the absolute value
+induces a continuous homomorphism \texttt{IdeleClassGroup.absValue K : IdeleClassGroup K →ₜ* ℝ≥0ˣ}, with kernel
+$C_K^0$ (\texttt{absValueOne\_eq\_ker}, \texttt{mem\_absValueOne\_iff}); the embeddings $K_v^\times\to J_K\to C_K$
+are continuous (\texttt{IdeleGroup.continuous\_ofCompletion}, \texttt{IdeleClassGroup.continuous\_ofCompletion});
+the id\`ele $x$ at $v$, $1$ elsewhere, has absolute value $\lvert x\rvert_v$ (\texttt{absValue\_ofCompletion};
+$\lVert x\rVert^{m_w}$ at an infinite place $w$, \texttt{absValue\_ofCompletion\_inr}); and
+at an infinite place $w$, \texttt{absValueSection K w : ℝ≥0ˣ →ₜ* IdeleClassGroup K} is a continuous section of
+$\lvert\cdot\rvert$ (\texttt{absValue\_absValueSection}). The general facts used, stated in the namespaces Mathlib
+would use: a continuous homomorphism $f:G\to H$ of topological groups, $G$ commutative, with a continuous
+homomorphic section $s$ gives $G\cong\ker f\times H$, $x\mapsto(x\,s(f x)^{-1},f x)$
+(\texttt{ContinuousMulEquiv.kerProdOfRightInverse}, with its components, its inverse $(n,h)\mapsto n\,s(h)$ and
+$n\mapsto(n,1)$ on the kernel: \texttt{coe\_fst\_kerProdOfRightInverse}, \texttt{snd\_kerProdOfRightInverse},
+\texttt{kerProdOfRightInverse\_symm\_apply}, \texttt{kerProdOfRightInverse\_apply\_coe}); the embedding of a
+factor into a restricted product is
+continuous (\texttt{RestrictedProduct.continuous\_mulSingle}); $\R$ embeds isometrically into the completion at an
+infinite place (\texttt{InfinitePlace.Completion.ofReal}, \texttt{norm\_ofReal}, \texttt{isometry\_ofReal}). For a
+function field, $C_K^0$ is the kernel of $\deg$ on $C_K$ ($\lvert\alpha\rvert=q^{-\deg\alpha}$,
+Definition~\ref{def:idele-norm}); the surjectivity of $\deg:C_K\to\Z$ (F.~K.~Schmidt) needs the first inequality
+and is therefore its own node, Theorem~\ref{thm:ff-degree-surjective}. (NSW VIII~\S2, before (8.2.1); for function
+fields NSW VIII~\S1, before (8.1.26).)
 \end{theorem}
 \begin{proof}
-Number fields: $\R_{>0}\subseteq K_v^\times$ at one infinite place $v$ maps isomorphically onto $\R_{>0}$ by
-$\lvert\cdot\rvert$; let $s$ be the inverse, followed by $K_v^\times\to C_K$ ($s(x)=x$ at a real place,
+\leanok
+Number fields (NSW VIII~\S2): $\R_{>0}\subseteq K_w^\times$ at one infinite place $w$ maps isomorphically onto
+$\R_{>0}$ by $\lvert\cdot\rvert$; let $s$ be the inverse, followed by $K_w^\times\to C_K$ ($s(x)=x$ at a real place,
 $s(x)=\sqrt x$ at a complex place, where the normalised absolute value is squared). Then
 $\alpha\mapsto(\alpha\,s(\lvert\alpha\rvert)^{-1},\lvert\alpha\rvert)$ is the homeomorphism.
+
+In detail. The absolute value is trivial on $K^\times$ (Theorem~\ref{thm:product-formula}), so it induces a
+homomorphism on $C_K$, continuous because $C_K$ carries the quotient topology; its kernel is the image $C_K^0$ of
+the kernel on $J_K$ (Mathlib's \texttt{QuotientGroup.ker\_lift}). The embedding of $K_v$ into $\Ad_K$, $x$ at
+$v$ and $1$ elsewhere, is continuous: it lands in the ad\`eles integral outside $v$, i.e.\ in the
+restricted product along the principal filter of the cofinite set $\{v\}^c$, which carries the product topology,
+and the inclusion of that restricted product is continuous; so $K_v^\times\to J_K$ (units) and $K_v^\times\to C_K$
+are continuous, and $\lvert x\rvert=\lvert x\rvert_v$ for the id\`ele $x$ at $v$ ($\lvert1\rvert_u=1$ at the other
+places). At an infinite place $w$ let $\iota:\R\to K_w$ be the inverse of $K_w\cong\R$ at a real place and
+$\R\subseteq\C\cong K_w$ at a complex place (Mathlib's \texttt{ringEquivRealOfIsReal},
+\texttt{ringEquivComplexOfIsComplex}; complex conjugation fixes $\R$, so $\iota$ does not depend on the
+identification); both identifications are isometries, so $\lVert\iota(x)\rVert=\lvert x\rvert$. With $m_w=1$ at a
+real and $m_w=2$ at a complex place, $s(r)=\iota(r^{1/m_w})\in K_w^\times\to C_K$ is a continuous homomorphism
+$\R_{>0}\to C_K$ ($r\mapsto r^{1/m_w}$ is multiplicative and continuous) with
+$\lvert s(r)\rvert=\lVert\iota(r^{1/m_w})\rVert^{m_w}=(r^{1/m_w})^{m_w}=r$. Finally, for a commutative topological
+group $G$, a continuous homomorphism $f:G\to H$ and a continuous homomorphic section $s$ of $f$, the maps
+$x\mapsto(x\,s(f x)^{-1},f x)$ and $(n,h)\mapsto n\,s(h)$ are mutually inverse continuous homomorphisms between
+$G$ and $\ker f\times H$ ($f(x\,s(f x)^{-1})=f(x)f(x)^{-1}=1$; $G$ is commutative for multiplicativity; continuity
+of multiplication and inversion). For $f=\lvert\cdot\rvert$ on $C_K$ and $s$ at an arbitrary infinite place $w_0$
+(NSW: ``for any infinite prime''; the isomorphism depends on $w_0$) this is \texttt{absValueOneProdEquiv}, and its
+pin holds by construction: the second component is $\lvert\alpha\rvert$, and for $x\in C_K^0$,
+$x\,s(\lvert x\rvert)^{-1}=x\,s(1)^{-1}=x$.
 \end{proof}
 
 \begin{definition}[Approximation, Krasner, units of restricted products (Mathlib)]
