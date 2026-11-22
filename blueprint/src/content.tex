@@ -4022,16 +4022,87 @@ almost everywhere, and $V_v\supseteq\R_{>0}$ (resp.\ $\C^\times$) at infinite pl
 \begin{theorem}[Id\`ele classes and ray classes]
 \label{thm:idele-class-ray-class}
 \lean{NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup,
-  NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup_uniformizer}
-\uses{def:congruence-subgroup, def:ray-class-group, thm:weak-approximation, thm:nf-places,
-  thm:finite-place-local-field}
+  NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup_uniformizer,
+  NumberField.Modulus.rayIdeles, NumberField.Modulus.mem_rayIdeles,
+  NumberField.Modulus.congruenceSubgroup_eq_map,
+  NumberField.Modulus.unitEmbedding_mem_rayIdeles_iff,
+  NumberField.Modulus.ofCompletion_mem_rayIdeles,
+  NumberField.Modulus.toFractionalIdeal_mem_idealsCoprime,
+  NumberField.Modulus.exists_mem_rayIdeles_toFractionalIdeal_eq,
+  NumberField.Modulus.exists_unitEmbedding_mul_mem_rayIdeles,
+  NumberField.Modulus.rayIdelesToQuotient, NumberField.Modulus.rayIdelesToRayClassGroup,
+  NumberField.Modulus.rayIdelesToQuotient_surjective,
+  NumberField.Modulus.rayIdelesToRayClassGroup_surjective,
+  NumberField.Modulus.ker_rayIdelesToQuotient,
+  IsGlobalField.IdeleGroup.toFractionalIdeal, IsGlobalField.IdeleGroup.count_toFractionalIdeal,
+  IsGlobalField.IdeleGroup.toFractionalIdeal_unitEmbedding,
+  IsGlobalField.IdeleGroup.toFractionalIdeal_eq_one_iff,
+  IsGlobalField.IdeleGroup.coe_toFractionalIdeal_ofCompletion,
+  IsGlobalField.IdeleGroup.ordAt, IsGlobalField.IdeleGroup.ordAt_mul,
+  IsGlobalField.IdeleGroup.ordAt_one, IsGlobalField.IdeleGroup.ordAt_eq_zero_iff,
+  IsGlobalField.IdeleGroup.eventually_ordAt_eq_zero, IsGlobalField.IdeleGroup.ordAt_unitEmbedding,
+  IsGlobalField.IdeleGroup.finiteComponent, IsGlobalField.IdeleGroup.infiniteComponent,
+  IsGlobalField.IdeleGroup.finiteComponent_unitEmbedding,
+  IsGlobalField.IdeleGroup.infiniteComponent_unitEmbedding,
+  IsGlobalField.IdeleGroup.finiteComponent_ofCompletion_self,
+  IsGlobalField.IdeleGroup.finiteComponent_ofCompletion_of_ne,
+  IsGlobalField.IdeleGroup.infiniteComponent_ofCompletion_inl,
+  IsGlobalField.FinitePlace.mem_units_integers_iff,
+  FractionalIdeal.eq_of_count_eq,
+  IsDedekindDomain.mem_iff_forall_intValuation_le, LocalField.addVal_eq_neg_log}
+\uses{def:congruence-subgroup, def:ray-class-group, thm:finite-place-local-field,
+  def:idele-class-group, def:s-ideles, def:finite-place, def:finite-place-intrinsic,
+  def:infinite-place, def:local-field, def:class-group-mathlib}
 $C_K/C_K^\mathfrak m\cong\mathrm{Cl}_\mathfrak m$, sending the class of a uniformiser at $v\nmid\mathfrak m$ to
-the class of the prime of $v$. (NSW (8.3.14) proof, $\mathfrak m=1$ narrow case.)
+the class of the prime of $v$. (NSW (8.3.14) proof, $\mathfrak m=1$ narrow case.) Explicitly (no
+choice): let $J^\mathfrak m\le J_K$ (\texttt{Modulus.rayIdeles}) be the group of id\`eles $\alpha$ with
+$\alpha_v\in U_v^{(n_v)}$ at the finite places $v\mid\mathfrak m_f$ and $\alpha_v>0$ at the real places of
+$\mathfrak m_\infty$, with no condition at the other places, and let
+$J_K\to I_K$, $\alpha\mapsto\prod_\mathfrak p\mathfrak p^{v_\mathfrak p(\alpha_\mathfrak p)}$
+(\texttt{IdeleGroup.toFractionalIdeal}; \texttt{IdeleGroup.ordAt} is $v_\mathfrak p(\alpha_\mathfrak p)$) be
+the fractional ideal of an id\`ele. The isomorphism sends the class of $\alpha\in J^\mathfrak m$ to the ray
+class of its fractional ideal. On the way, local-cft's normalised valuation of $K_v$ is
+$-\log$ of Mathlib's valuation of the completion (\texttt{LocalField.addVal\_eq\_neg\_log}, for any
+compatible valuation of a local field onto $\{0\}\cup e^{\Z}$).
 \end{theorem}
 \begin{proof}
+\uses{thm:weak-approximation, thm:nf-places, thm:height-one-to-finite-place,
+  thm:ray-class-group-finite, thm:idele-class-finite-index-S}
 Every id\`ele class has a representative $\alpha$ with $\alpha_v\in U_v^{(n_v)}$ at $v\mid\mathfrak m_f$ and
 $\alpha_v>0$ at $\mathfrak m_\infty$ (weak approximation); map it to $\prod_{v\nmid\mathfrak m}\mathfrak
-p_v^{v(\alpha_v)}$; the kernel is $C_K^\mathfrak m$.
+p_v^{v(\alpha_v)}$; the kernel is $C_K^\mathfrak m$. In detail:
+(1) $J_K\to I_K$ is well defined (an id\`ele is a unit at almost every place,
+\texttt{eventually\_ordAt\_eq\_zero}) and a homomorphism: two nonzero fractional ideals with the same
+valuations are equal (\texttt{FractionalIdeal.eq\_of\_count\_eq}, from
+$I=\prod_\mathfrak p\mathfrak p^{v_\mathfrak p(I)}$). It sends $a\in K^\times$ to $(a)$, since
+$v_\mathfrak p((a))=-\log\lvert a\rvert_\mathfrak p$
+(\texttt{FractionalIdeal.count\_spanSingleton\_eq\_neg\_log\_valuation},
+Theorem~\ref{thm:idele-class-finite-index-S}), and its kernel is
+$J_{K,\emptyset}$, the id\`eles which are units at every finite place
+(\texttt{toFractionalIdeal\_eq\_one\_iff}).
+(2) $C_K^\mathfrak m$ is the image of $J^\mathfrak m\cap J_{K,\emptyset}$ (\texttt{congruenceSubgroup\_eq\_map}),
+and $K^\times\cap J^\mathfrak m=K_{\mathfrak m,1}$ (\texttt{unitEmbedding\_mem\_rayIdeles\_iff}): if
+$v_\mathfrak p(a-1)\ge n_\mathfrak p$ at the primes $\mathfrak p\mid\mathfrak m_f$, write $a=y/c$ with
+$c\equiv1\bmod\mathfrak m_f$ (\texttt{IsDedekindDomain.exists\_div\_eq\_of\_count\_nonneg}); then
+$v_\mathfrak p(y-c)=v_\mathfrak p(a-1)\ge n_\mathfrak p$, so $y-c\in\mathfrak m_f=\bigcap_\mathfrak p\mathfrak p^{n_\mathfrak p}$
+(\texttt{IsDedekindDomain.mem\_iff\_forall\_intValuation\_le}); conversely $a=b/c$ with $c$ prime to
+$\mathfrak m_f$ and $b\equiv c\bmod\mathfrak m_f$ has $a-1=(b-c)/c$.
+(3) $J_K=K^\times J^\mathfrak m$ (\texttt{exists\_unitEmbedding\_mul\_mem\_rayIdeles}): approximate
+$(\beta_v^{-1})_{v\mid\mathfrak m}$ by $a\in K$ in $\prod_{v\mid\mathfrak m}K_v$ (weak approximation); the
+conditions $v(a\beta_v-1)\ge n_v$ and $a\beta_v>0$ are open. So $J^\mathfrak m\to C_K/C_K^\mathfrak m$ is
+surjective, and so is $J^\mathfrak m\to\mathrm{Cl}_\mathfrak m$: an ideal $I$ prime to $\mathfrak m_f$ is the
+fractional ideal of $\prod_\mathfrak p\pi_\mathfrak p^{v_\mathfrak p(I)}\in J^\mathfrak m$ for uniformisers
+$\pi_\mathfrak p$ (\texttt{exists\_mem\_rayIdeles\_toFractionalIdeal\_eq}).
+(4) Both maps have kernel $(J^\mathfrak m\cap J_{K,\emptyset})K_{\mathfrak m,1}$
+(\texttt{ker\_rayIdelesToQuotient}): $\alpha\in J^\mathfrak m$ maps into $C_K^\mathfrak m$ iff $\alpha=au$ with
+$u\in J^\mathfrak m\cap J_{K,\emptyset}$, $a\in K^\times$, and then $a\in K^\times\cap J^\mathfrak m=K_{\mathfrak m,1}$
+and $(\alpha)=(a)$; conversely if $(\alpha)=(a)$ with $a\in K_{\mathfrak m,1}$, then $a^{-1}\alpha\in J^\mathfrak m$
+has trivial fractional ideal, so lies in $J_{K,\emptyset}$. Hence
+$C_K/C_K^\mathfrak m\cong J^\mathfrak m/\ker\cong\mathrm{Cl}_\mathfrak m$.
+(5) A uniformiser $\pi$ at $\mathfrak p\nmid\mathfrak m_f$ (at $\mathfrak p$, $1$ elsewhere) lies in $J^\mathfrak m$
+and has fractional ideal $\mathfrak p^{v_\mathfrak p(\pi)}=\mathfrak p$: local-cft's $v_\mathfrak p(\pi)=1$ is
+$-\log v(\pi)$ (\texttt{LocalField.addVal\_eq\_neg\_log}: $v(y)=v(\varpi)^{v_\mathfrak p(y)}$ for the chosen
+uniformiser $\varpi$, and $v(\varpi)=e^{-1}$, as $v(\varpi)\le1$ and some element has valuation $e^{-1}$).
 \end{proof}
 
 \begin{definition}[Conductors]
