@@ -77,6 +77,16 @@ index is elaborated at type `FinitePlace K ⊕ InfinitePlace K`) is not found. L
 such an index therefore name the family explicitly (`(R := fun v : Place K => v.completion)`,
 `(M := IsGlobalField.Place.completion)`).
 
+The local compactness `IsGlobalField.AdeleRing.instLocallyCompactSpace` is Mathlib's
+`RestrictedProduct.locallyCompactSpace_of_addGroup`. At a finite place `v` it names
+`HeightOneSpectrum.instLocallyCompactSpaceAdicCompletion` and
+`HeightOneSpectrum.instCompactSpaceAdicCompletionIntegers` for the discrete valuation ring `v`
+instead of leaving them to instance search: `LocallyCompactSpace` is also a parent of
+`IsNonarchimedeanLocalField`, whose instance at the completions is the still-sorried gateway
+`HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion`, and the proof must not depend on
+it. For the reason of the previous paragraph, the compactness of `𝒪_v` is elaborated at
+`v.integers` (`v : FinitePlace K`) and only then used at the index `Sum.inl v`.
+
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., Chapter VIII §1
@@ -184,12 +194,31 @@ def IdeleClassGroup.ofCompletion [IsGlobalField K] (v : Place K) :
     (v.completion)ˣ →* IdeleClassGroup K :=
   (QuotientGroup.mk' _).comp (IdeleGroup.ofCompletion K v)
 
-/-- The adèles of a global field are locally compact (NSW VIII §1, citing standard facts): each
-completion is locally compact and `𝒪_v` is compact open at all finite places. -/
+/-- The adèles of a global field are locally compact (NSW VIII §1, citing standard facts). This is
+Mathlib's `RestrictedProduct.locallyCompactSpace_of_addGroup`: every completion `K_v` is locally
+compact (`HeightOneSpectrum.instLocallyCompactSpaceAdicCompletion` at a finite place, whose discrete
+valuation ring has finite quotients, `FinitePlace.instHasFiniteQuotients`; Mathlib's
+`InfinitePlace.Completion.locallyCompactSpace` at an infinite place), every `𝒪_v` is open, and
+`𝒪_v` is compact at every finite place (`HeightOneSpectrum.instCompactSpaceAdicCompletionIntegers`),
+hence at all but the finitely many infinite places (`IsGlobalField.finite_infinitePlace`). -/
 -- blueprint: thm:finite-adele-locally-compact
 instance AdeleRing.instLocallyCompactSpace [IsGlobalField K] :
-    LocallyCompactSpace (AdeleRing K) :=
-  sorry
+    LocallyCompactSpace (AdeleRing K) := by
+  -- every completion is locally compact
+  have (v : Place K) : LocallyCompactSpace v.completion := by
+    rcases v with v | w
+    · exact HeightOneSpectrum.instLocallyCompactSpaceAdicCompletion K v.toHeightOneSpectrum
+    · exact InfinitePlace.Completion.locallyCompactSpace w
+  -- `𝒪_v` is compact at every finite place, and there are finitely many infinite places
+  have hc : ∀ᶠ v : Place K in Filter.cofinite, IsCompact (v.integers : Set v.completion) := by
+    have := finite_infinitePlace K
+    refine Filter.eventually_cofinite.2 ((Set.finite_range Sum.inr).subset ?_)
+    rintro (v | w) hv
+    · exact (hv (isCompact_iff_compactSpace.2
+        (HeightOneSpectrum.instCompactSpaceAdicCompletionIntegers K v.toHeightOneSpectrum) :
+          IsCompact (v.integers : Set v.completion))).elim
+    · exact ⟨w, rfl⟩
+  exact RestrictedProduct.locallyCompactSpace_of_addGroup (fun v : Place K => v.completion) hc
 
 /-- **Units of a restricted product: `unitsEquiv` is continuous.** Let the `R i` be monoids with
 topologies and the `B i` open submonoids. The canonical isomorphism `RestrictedProduct.unitsEquiv`,
