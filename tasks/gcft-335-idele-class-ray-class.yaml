@@ -86,9 +86,9 @@ notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
 
-  Worker session gcft-335 (2026-11-22; started on main@4c9ca72, merged main@6af1996, main@908975e and
-  main@52d07e1 before finishing) — COMPLETE: both listed sorries are gone, census 277 (main@52d07e1) ->
-  275 (delta -2, as targeted).
+  Worker session gcft-335 (2026-11-22; started on main@4c9ca72, merged main@6af1996, main@908975e,
+  main@52d07e1 and main@d9cae2e before finishing) — COMPLETE: both listed sorries are gone, census 276
+  (main@d9cae2e) -> 274 (delta -2, as targeted).
   - `NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup` is no longer sorry-valued: it is
     the blueprint's explicit construction (NSW (8.3.14) proof), `C_K/C_K^𝔪 ≃ J^𝔪/ker ≃ Cl_𝔪`
     (`QuotientGroup.quotientKerEquivOfSurjective` twice + `quotientMulEquivOfEq`): `J^𝔪`
@@ -161,6 +161,11 @@ notes: |
     two bullets above mean S43) and dashboard/SUMMARY.md (regenerated); scripts/.sorry-baseline
     auto-merged (both sides 277) and re-set on the merged tree: 275 = main's 277 - 2; blueprint,
     TechDebt.md, dashboard/annotations.json and the gcft-123/gcft-225 task files auto-merged.
+  - Merge with main@d9cae2e (gcft-118, finite adèles locally compact, Foundations/AdeleRing.lean;
+    disjoint from this task, no name collision): conflicts only in the generated dashboard/SUMMARY.md and
+    scripts/.sorry-baseline (both regenerated on the merged tree: 274 = main's 276 - 2);
+    dashboard/upstream-suggestions.md (gcft-118's S5 progress note), blueprint, TechDebt.md and the
+    gcft-118 task file auto-merged; S43 unchanged.
   - Upstream suggestion S43 (dashboard/upstream-suggestions.md): `FractionalIdeal.eq_of_count_eq`,
     `IsDedekindDomain.mem_iff_forall_intValuation_le` and the finite-idèle→ideal map; import-minimal
     `module` probe (Factorization + AdicValuation/Valuation) axiom-clean, `exact?` under `import Mathlib`

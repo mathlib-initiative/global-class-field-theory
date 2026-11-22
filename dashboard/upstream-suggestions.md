@@ -22,7 +22,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S2 | Finite residue field of `v.adicCompletionIntegers K` under `HasFiniteQuotients R` | `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:adic-residue-finite` | drafted (in-repo, gcft-111) |
 | S3 | `CompactSpace (v.adicCompletionIntegers K)`, `LocallyCompactSpace (v.adicCompletion K)` | same | `thm:adic-locally-compact` | drafted (in-repo, gcft-112) |
 | S4 | `IsNonarchimedeanLocalField (v.adicCompletion K)` (the gateway instance) | same (or `Topology/Algebra/Valued/LocalField`) | `thm:adic-is-local-field` | proposed (proved axiom-clean in the local-cft dependency change `upstream/local-cft/0001-adic-completion-local-field`, gcft-113, which carries S2 + S3 along; the in-repo declaration stays sorried until the pin bump) |
-| S5 | `LocallyCompactSpace (FiniteAdeleRing R K)` / `(NumberField.AdeleRing (𝓞 K) K)` | `RingTheory/DedekindDomain/FiniteAdeleRing`, `NumberTheory/NumberField/AdeleRing` | `thm:finite-adele-locally-compact` | proposed |
+| S5 | `LocallyCompactSpace (FiniteAdeleRing R K)` / `(NumberField.AdeleRing (𝓞 K) K)` | `RingTheory/DedekindDomain/FiniteAdeleRing`, `NumberTheory/NumberField/AdeleRing` | `thm:finite-adele-locally-compact` (sorry-free since gcft-118, in its all-places form) | proposed (the all-places form `IsGlobalField.AdeleRing.instLocallyCompactSpace` proved axiom-clean at gcft-118; both Mathlib forms proof-ready on top of S3 — worker probe, see the S5 section; ships with or after S3); graduated to `TechDebt.md` Part IV **M31** at the gcft-118 review, the worker's probe re-run there (numbered M28 at that review; M30 since the gcft-118 worker's merge with `main` @ `908975e`, 2026-11-22, where gcft-224 and gcft-282 had meanwhile taken M28 and M29; **M31** since the second review's merge with `main` @ `52d07e1`, where gcft-123 had taken M30)) |
 | S6 | `K` discrete and `𝔸_K / K` compact | `NumberTheory/NumberField/AdeleRing` | `thm:adele-discrete-cocompact` | proposed |
 | S7 | `IsEmpty (NumberField.InfinitePlace K)` in positive characteristic | `NumberTheory/NumberField/InfinitePlace/Basic` | `thm:infinite-place-global` | proposed (proved at gcft-107 → `TechDebt.md` M3, PR-ready with no new import) |
 | S8 | The `S`-unit theorem (`Set.unit K` f.g. of rank `#S − 1`), declared TODO in Mathlib's `SInteger.lean` | `NumberTheory/NumberField/Units/…` / `RingTheory/DedekindDomain/SInteger` | `thm:s-unit-theorem` | proposed |
@@ -207,7 +207,24 @@ exists at the pin.
 - **Not already in Mathlib.** both `#synth`s fail; `RestrictedProduct.locallyCompactSpace_of_addGroup` exists with exactly
   the hypotheses S3 supplies.
 - **Retires here.** `thm:finite-adele-locally-compact`.
-- **Status.** proposed
+- **Status.** proposed. *Progress (2026-11-22, gcft-118):* the all-places form
+  `IsGlobalField.AdeleRing.instLocallyCompactSpace` (`thm:finite-adele-locally-compact`, `\leanok`) is proved axiom-clean
+  in `Foundations/AdeleRing.lean` from `RestrictedProduct.locallyCompactSpace_of_addGroup`, S3 at the finite places
+  (named explicitly: `LocallyCompactSpace` is also a parent of `IsNonarchimedeanLocalField`, whose in-repo instance is
+  S4's still-sorried gateway) and Mathlib's `InfinitePlace.Completion.locallyCompactSpace`. The two Mathlib forms are
+  proof-ready on top of S3 (worker probe in a `lake env lean` scratch, both `[propext, Classical.choice, Quot.sound]`):
+  for `FiniteAdeleRing R K` every `𝒪_v` is compact, so Mathlib's
+  `instance [∀ i, CompactSpace (B i)] : LocallyCompactSpace (Πʳ i, [R i, B i])` applies through `inferInstanceAs`, once
+  `Fact (∀ v, IsOpen (v.adicCompletionIntegers K : Set (v.adicCompletion K)))` is in scope — Mathlib has it only as a
+  `haveI` inside `FiniteAdeleRing.lean`, which is why `#synth` fails even with S3; the PR makes it an instance or repeats
+  the `haveI` — and `NumberField.AdeleRing (𝓞 K) K = InfiniteAdeleRing K × FiniteAdeleRing (𝓞 K) K` is then a product of
+  locally compact spaces (`NumberField.InfiniteAdeleRing.locallyCompactSpace`). *Reviewer (gcft-118 review, 2026-11-22):*
+  both probe statements re-run (`/tmp/gcft118-scratch/S5probe.lean`, `[propext, Classical.choice, Quot.sound]` on top of the
+  in-repo S3 copies) and both `#synth`s re-confirmed to fail at the pin; the entry graduates to `TechDebt.md` Part IV **M31**
+  (exact statements and target lines there; numbered M28 at the review, M30 since the gcft-118 worker's merge with
+  `main` @ `908975e`, where gcft-224 and gcft-282 had meanwhile taken M28 and M29, and **M31** since the second review's
+  merge with `main` @ `52d07e1`, 2026-11-22, where gcft-123 had meanwhile taken M30), with M1 (S2–S4) as its prerequisite
+  PR.
 
 ### S6 — `K` discrete and cocompact in `𝔸_K`
 - **Target.** `Mathlib/NumberTheory/NumberField/AdeleRing.lean`.
