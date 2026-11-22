@@ -952,14 +952,41 @@ local compactness of restricted products, and lifting into separably closed fiel
 
 \begin{theorem}[Weak approximation]
 \label{thm:weak-approximation}
-\lean{IsGlobalField.denseRange_algebraMap_pi_completion}
-\uses{def:place, def:approximation-mathlib, thm:global-valuation-subring-dvr}
+\lean{IsGlobalField.denseRange_algebraMap_pi_completion, IsGlobalField.Place.denseRange_algebraMap,
+  IsGlobalField.FinitePlace.valuation_le_one_iff, IsGlobalField.FinitePlace.eq_of_isEquiv_adicAbv,
+  IsDedekindDomain.HeightOneSpectrum.adicAbv_apply, IsDedekindDomain.HeightOneSpectrum.adicAbv_le_one_iff,
+  IsDedekindDomain.HeightOneSpectrum.isNontrivial_adicAbv,
+  IsDedekindDomain.HeightOneSpectrum.continuous_algebraMap_comp_ofAbs,
+  AbsoluteValue.Completion.algebraMap_ofAbs, AbsoluteValue.Completion.denseRange_algebraMap,
+  NumberField.InfinitePlace.not_isEquiv_of_isNonarchimedean}
+\leanok
+\uses{def:global-field, def:place}
 For a global field and a finite set $S$ of places, $K$ is dense in $\prod_{v\in S}K_v$. (Not in NSW;
-standard.)
+standard.) On the way: $K$ is dense in each completion $K_v$; for a Dedekind domain $R$ with fraction
+field $K$, a height-one prime $v$ and a base $b>1$, the $v$-adic absolute value
+$\lvert x\rvert_v=b^{-v(x)}$ (Mathlib's \texttt{HeightOneSpectrum.adicAbv}) is nontrivial, has
+$\lvert x\rvert_v\le1$ iff $x$ is $v$-integral, and makes $K\to K_v$ continuous; distinct finite
+places have inequivalent adic absolute values; an archimedean place is not equivalent to a
+nonarchimedean absolute value.
 \end{theorem}
 \begin{proof}
-Distinct places give inequivalent nontrivial absolute values; apply
-\texttt{AbsoluteValue.denseRange\_algebraMap\_pi} and the density of $K$ in each completion.
+\leanok
+\uses{def:approximation-mathlib, def:finite-place, def:finite-place-intrinsic, def:infinite-place}
+Attach to each $v\in S$ an absolute value $\lvert\cdot\rvert_v$ on $K$: the adic absolute value
+$2^{-v(x)}$ at a finite place (any base $b>1$ defines the same topology) and the archimedean
+absolute value itself at an infinite place. They are nontrivial (a nonzero element of the prime has
+$\lvert x\rvert_v<1$; Mathlib's \texttt{InfinitePlace.isNontrivial}) and pairwise inequivalent: a
+finite place is its valuation ring $\{x:\lvert x\rvert_v\le1\}$, which equivalent absolute values
+share; a nonarchimedean absolute value has $\lvert2\rvert\le1$, whereas $\lvert2\rvert_w=2$ at an
+infinite place $w$; two infinite places are told apart by Mathlib's
+\texttt{InfinitePlace.eq\_iff\_isEquiv}. So \texttt{AbsoluteValue.denseRange\_algebraMap\_pi} makes
+$K$ dense in $\prod_{v\in S}(K,\lvert\cdot\rvert_v)$. The identity $(K,\lvert\cdot\rvert_v)\to K_v$
+is continuous (a ball $\lvert x\rvert_v<b^{-n}$ lies in $\{v(x)>n\}$; at an infinite place it is the
+coercion into the completion) with dense image ($K$ is dense in $K_v$), so the product map
+$\prod_{v\in S}(K,\lvert\cdot\rvert_v)\to\prod_{v\in S}K_v$ is continuous with dense image, and so is
+the composite $K\to\prod_{v\in S}K_v$. No arithmetic of global fields enters: the argument holds for
+the places of any field (finite places are discrete valuation rings by definition), so the hypothesis
+that $K$ is global is not used.
 \end{proof}
 
 \section{$S$-id\`eles and $S$-units}
