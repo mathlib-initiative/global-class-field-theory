@@ -123,8 +123,9 @@ notes: |
   `\leanok` on statement and proof. `thm:height-one-to-finite-place` — four names added, statement and proof
   extended by the converse (stays `\leanok`). `thm:ff-ostrowski` (upstream `\leanok`) — Mathlib's
   `RatFunc.valuation_isEquiv_inftyValuation_of_one_lt_valuation_X` added to its `\lean{}` (the name the proof
-  uses; resolves upstream). `tasks/gcft-03-dagcheck-proved-leanok.yaml` scope extended by this node (the
-  convention of every node-completing task).
+  uses; resolves upstream). (`tasks/gcft-03-dagcheck-proved-leanok.yaml` scope was extended by this node
+  on the branch, the convention of node-completing tasks; that edit was dropped at the merge with `main`
+  below, where gcft-03 is complete and the review tool reports proved in-repo names itself.)
 
   Validation: `lake build` green, 0 own-module warnings (266 anchored sorry notices); `#lint in
   GlobalClassFieldTheory` (scratch importing `Foundations.Place`, 15 linters incl. simpNF and docBlame): all
@@ -136,3 +137,16 @@ notes: |
   the added Mathlib name resolves); `python3 scripts/blueprint_uses_walk.py` -> 0 real unreachable pairs, every
   edge of the two touched nodes `direct`/`same-node`, the same 4 aux-cache artifacts and now 11 un-imported
   upstream names. Blueprint PDF (`latexmk -pdf print.tex` in a /tmp copy): 45 pages, 0 undefined references.
+
+  Sync with `main` 2026-11-22 (worker, before finishing): merged `main @95aa623` (gcft-192, gcft-267,
+  gcft-03 and their reviews) into this branch. Conflicts were bookkeeping only: `dashboard/SUMMARY.md`
+  (regenerated) and `tasks/gcft-03-dagcheck-proved-leanok.yaml` (`main`'s copy taken verbatim: gcft-03 is
+  `status: complete` there, its fixed `blueprint_dag_check.py --lean` now classifies proved in-repo names
+  itself, so this branch's scope addition is obsolete). `content.tex`, `upstream-suggestions.md` and
+  `.sorry-baseline` auto-merged (disjoint hunks); the baseline was stale (both sides had written 332) and
+  was regenerated. Merged-tree figures: census 332 (`main`) - 1 = 331 (`python3 dashboard/generate.py`,
+  `python3 scripts/sorry_census.py --set-baseline`); `lake build` green, 0 own-module warnings;
+  `python3 scripts/blueprint_dag_check.py --lean` -> OK (55 `\leanok` nodes = 35 reused + 20 proved
+  in-repo; 659 names; all 340 `\leanok` names resolve, 98 proved in-repo = `main`'s 86 + this task's 12,
+  axiom-clean); `python3 scripts/blueprint_uses_walk.py` -> 0 real unreachable pairs (the same 4 aux-cache
+  artifacts, 11 un-imported upstream names); `bash scripts/global-cft-gate.sh` -> see the merge commit.

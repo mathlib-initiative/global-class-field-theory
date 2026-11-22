@@ -33,12 +33,13 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group` (sorry-free since gcft-331), `thm:ray-class-group-finite` (sorry-free since gcft-332) | proposed (whole file proved here → `TechDebt.md` M11; PR = move, after M10) |
 | S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed (definition half proved at gcft-108 → `TechDebt.md` M4, PR-ready; partition half proved at gcft-109, PR form to be restated on `{A : ValuationSubring K // IsDiscreteValuationRing A}`) |
 | S15 | `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion; proved in `upstream/local-cft/0002`) | `FieldTheory/KummerExtension` (+ `RingTheory/Valuation/ValuationSubring` glue) | `thm:kummer-unramified-criterion` (`LocalField.finrank_kummer_eq_one_iff` at the pin bump) → `TechDebt.md` M5 | proposed |
-| S16 | `Gal(ℂ/ℝ) = ⟨conj⟩` has order 2 (`Complex.mem_zpowers_conjAe`, `Complex.natCard_algEquivReal`; proofs ready) | `LinearAlgebra/Complex/Module` | `def:arch-units-rep` (proved here; PR = move) | proposed |
+| S16 | `Gal(ℂ/ℝ) = ⟨conj⟩` has order 2 (`Complex.mem_zpowers_conjAe`, `Complex.natCard_algEquivReal`, `Complex.algEquivReal_eq_one_or_conjAe`, `Complex.conjAe_ne_one`, `IsCyclic` instance; proofs ready) | `LinearAlgebra/Complex/Module` | `def:arch-units-rep` (proved here; PR = move) | proposed |
 | S17 | `FractionalIdeal.count` of a principal fractional ideal `spanSingleton (algebraMap x)` | `RingTheory/DedekindDomain/Factorization` (next to `count_coeIdeal`) | the inline `key` of `Modulus.map_raySubgroup_le_idealsCoprime` (retired at gcft-332); gcft-332's kernel computation | proposed (drafted sorry-free at gcft-332, with two companion Dedekind lemmas → `TechDebt.md` M10; PR-ready) |
 | S18 | Units of a restricted product: `RestrictedProduct.unitsEquiv` is a homeomorphism (`continuous_unitsEquiv`, `continuous_unitsEquiv_symm`; proofs ready) | `Topology/Algebra/RestrictedProduct/TopologicalSpace` (+ `RestrictedProduct/Units`) | `thm:idele-topology` half (a), `IdeleGroup.homeomorphRestrictedProduct` (proved here, gcft-119; PR = move) | proposed (proved at gcft-119 → `TechDebt.md` M7; PR = verbatim move + the bundled `≃ₜ*`) |
 | S19 | Equivalent surjective `ℤᵐ⁰`-valued valuations are equal; `adicCompletion` at `v` ≃ at the localisation `R_v`; conversely a valuation subring `A ≠ K` containing `R` is `R_v` (gcft-109) | `RingTheory/Valuation/Discrete/Basic`, `RingTheory/DedekindDomain/AdicValuation/Completion`, `…/AdicValuation/Valuation`, `RingTheory/Valuation/LocalSubring` | `thm:height-one-to-finite-place` (proved here) | proposed (proved at gcft-106 → `TechDebt.md` M8; the valuation lemma PR-ready, the comparison to be restated in Mathlib vocabulary; S15 on the gcft-106 branch, S16 at its second review, S19 since the gcft-106 worker's second merge with `main`, which had meanwhile taken S15–S18 for gcft-226, gcft-191, gcft-331 and gcft-119) |
 | S20 | Restriction and Galois translates of discrete valuation subrings are discrete valuation rings | `RingTheory/Valuation/Discrete/IsDiscreteValuationRing`, `RingTheory/Valuation/ValuationSubring` | `def:place-action` (sorry-free, gcft-141) | proposed (→ `TechDebt.md` M9; S15 on the gcft-141 branch, S16 at its first merge with `main`, S20 since its second, `main` having meanwhile taken S16–S19 for gcft-191, gcft-331, gcft-119 and gcft-106) |
 | S21 | A separating transcendental in transcendence degree one over a perfect field (`trdeg k K = 1`, `k` perfect, `K/k` f.g. ⇒ `∃ x`, `K/k⟮x⟯` finite separable) | `FieldTheory/SeparablyGenerated` | nothing sorried; shortens `IsGlobalField.exists_isSeparable_functionField` (`thm:ff-separating-transcendental`, proved at gcft-104) | proposed (low priority; S17 at the gcft-104 review, S18 at its reviewer merge with `main` @ `e1955d5`, S20 since the gcft-104 worker's merge with `main` @ `7e450d0`, which had meanwhile taken S18 and S19 for gcft-119 and gcft-106; **S21** since the gcft-104 second review's merge with `main` @ `1affa23`, where gcft-141 had taken S20) |
+| S22 | `IsGalois ℝ ℂ` as an instance; `(Lˣ)^H = (L^H)ˣ` for `H ≤ Gal(L/K)` (local-cft's `IsGalois.mem_unitsInvariants_iff`, already in its `UPSTREAM.md`) | `RingTheory/Complex` (+ `FieldTheory/Galois/Basic`), `RepresentationTheory/Homological/GroupCohomology/Hilbert90` | nothing sorried; shrinks `Complex.mem_invariants_ofAlgebraAutOnUnits_iff` and `Complex.coe_toMul_norm_ofAlgebraAutOnUnits` (`thm:arch-tate-cohomology`, proved at gcft-192) to one-liners and pre-pays `thm:arch-herbrand` / `thm:arch-norm-index` → `TechDebt.md` M12 | proposed |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -344,9 +345,15 @@ pinned Mathlib `6c9a0a07`.
 - **Not already in Mathlib.** grep `zpowers conjAe`, `card (ℂ ≃ₐ[ℝ] ℂ)`, `card Gal(ℂ/ℝ)`, `IsGalois ℝ ℂ` over
   `Mathlib/` at `6c9a0a07`: none; `real_algHom_eq_id_or_conj` is stated for `ℂ →ₐ[ℝ] ℂ` only, and
   `IsGalois.card_aut_eq_finrank` is unusable without the (missing) `IsGalois ℝ ℂ` instance.
-- **Retires here.** `def:arch-units-rep`'s two declarations become a `\leanok` reuse (delete the local copies at the
+- **Retires here.** `def:arch-units-rep`'s declarations become a `\leanok` reuse (delete the local copies at the
   Mathlib bump that contains them; the three `thm:arch-tate-cohomology` proofs of `gcft-192` are unaffected).
-- **Status.** proposed (proofs complete in this repository; a PR is a verbatim move plus the two by-products)
+- **Update (gcft-192 worker, 2026-11-22).** `gcft-192` added three more declarations of the same shape to
+  `def:arch-units-rep` (proved, axiom-clean, 0 warnings), which the PR should move with the two above:
+  `theorem algEquivReal_eq_one_or_conjAe (σ : ℂ ≃ₐ[ℝ] ℂ) : σ = 1 ∨ σ = conjAe` (the `ℂ ≃ₐ[ℝ] ℂ` form of
+  `real_algHom_eq_id_or_conj`), `theorem conjAe_ne_one : (conjAe : ℂ ≃ₐ[ℝ] ℂ) ≠ 1`, and the `IsCyclic` by-product
+  above as `instance isCyclic_algEquivReal : IsCyclic (ℂ ≃ₐ[ℝ] ℂ)`. grep `conjAe_ne_one`, `eq_one_or_conjAe`,
+  `IsCyclic (ℂ` over `Mathlib/` at `6c9a0a07`: none. `IsGalois ℝ ℂ` is still not needed here and not added.
+- **Status.** proposed (proofs complete in this repository; a PR is a verbatim move plus the `IsGalois` by-product)
 
 ### S17 — `FractionalIdeal.count` of a principal fractional ideal
 - **Target.** `Mathlib/RingTheory/DedekindDomain/Factorization.lean`, `namespace FractionalIdeal`, next to `count_coeIdeal`
@@ -561,3 +568,30 @@ exists).
   `7e450d0` (2026-11-22), which had meanwhile taken S18 (gcft-119, units of a restricted product) and S19 (gcft-106,
   equivalent normalised valuations), both above. The section is otherwise byte-identical to the branch's (`6fefbde`).
   The gcft-104 Part II note and Part III entries of `TechDebt.md`, kept verbatim, say S18 (and S17) or S20; they mean **S21** — renumbered once more at the gcft-104 second review's merge with `main` @ `1affa23` (2026-11-22), where gcft-141 had taken S20 (restriction and Galois translates of discrete valuation subrings, above).
+
+### S22 — `IsGalois ℝ ℂ`, and the invariant units of a Galois extension *(filed at the gcft-192 review, 2026-11-22)*
+- **Target.** (a) `Mathlib/RingTheory/Complex.lean`, next to `Algebra.norm_complex_apply` (add the import
+  `Mathlib/FieldTheory/Galois/Basic` for `IsGalois.of_card_aut_eq_finrank`); (b)
+  `Mathlib/RepresentationTheory/Homological/GroupCohomology/Hilbert90.lean`, next to `groupCohomology.norm_ofAlgebraAutOnUnits_eq`.
+- **Statement.** (a) `instance : IsGalois ℝ ℂ := IsGalois.of_card_aut_eq_finrank (by rw [Complex.natCard_algEquivReal,
+  Complex.finrank_real_complex])` (with S16's `natCard_algEquivReal`; or directly from `Complex.real_algHom_eq_id_or_conj`).
+  (b) In the file's `variable {K L : Type*} [Field K] [Field L] [Algebra K L]` setting (no finiteness, no `IsGalois` needed):
+  ```lean
+  theorem mem_invariants_ofAlgebraAutOnUnits_iff (H : Subgroup (L ≃ₐ[K] L)) (x : Additive Lˣ) :
+      x ∈ ((Rep.ofAlgebraAutOnUnits K L).ρ.comp H.subtype).invariants ↔
+        ((Additive.toMul x : Lˣ) : L) ∈ IntermediateField.fixedField H
+  ```
+  — verbatim local-cft's `IsGalois.mem_unitsInvariants_iff` (`LocalClassFieldTheory/GroupCohomology/Galois.lean`, proved,
+  listed in local-cft's `UPSTREAM.md`); the `H = ⊤` form plus `IsGalois.fixedField_top` is `(Lˣ)^{Gal(L/K)} = Kˣ`.
+- **Not already in Mathlib.** `#synth IsGalois ℝ ℂ` fails at `6c9a0a07` (reviewer probe, scratch importing
+  `GlobalClassFieldTheory.Archimedean.Basic`); `grep -rn "IsGalois ℝ ℂ" Mathlib/`: none (S16 recorded the same gap);
+  `grep -n invariants Mathlib/RepresentationTheory/Homological/GroupCohomology/Hilbert90.lean`: none — the file has the
+  norm identity `norm_ofAlgebraAutOnUnits_eq` (under `[IsGalois K L]`) but nothing on the invariants; local-cft's lemma is
+  the only formal source.
+- **Retires here.** Nothing sorried. `Complex.mem_invariants_ofAlgebraAutOnUnits_iff` (`(ℂˣ)^G = ℝˣ`, stated as `im = 0`)
+  becomes (b) at `H = ⊤` + `fixedField_top` + `Complex.conj_eq_iff_im`; `Complex.coe_toMul_norm_ofAlgebraAutOnUnits`
+  (`N_G z = normSq z`, currently through `Representation.norm_ofMulDistribMulAction_eq` and the two-element product because
+  `IsGalois ℝ ℂ` is unavailable) becomes `norm_ofAlgebraAutOnUnits_eq` + `Algebra.norm_complex_apply`. The same two facts
+  are the opening moves of `thm:arch-herbrand` (`gcft-195`) and `thm:arch-norm-index` (`gcft-196`), and (a) also unlocks
+  `IsGalois.card_aut_eq_finrank` and `Algebra.norm_eq_prod_automorphisms` for `ℂ/ℝ` there.
+- **Status.** proposed (both halves have proofs: (a) one line over S16, (b) local-cft's; one PR with S16 is natural).
