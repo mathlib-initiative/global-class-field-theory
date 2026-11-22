@@ -125,7 +125,8 @@ notes: |
     `depends_on` lists both gcft-107 and gcft-331.
   Census on the merged tree: main's 355 -> 353 (this task's -2), baseline 353.
   Validation on the merged tree:
-  - `lake build` is green, with 0 own-module warnings.
+  - `lake build` is green, with 0 own-module warnings and 283 `declaration uses sorry` notices.
   - `blueprint_dag_check.py` (static) is OK: 42 `\leanok` nodes, 604 names, 257 reused / 347 NEW.
     `--lean` FAILS on exactly the 19 in-repo `\leanok` names (gcft-03).
-  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (see the final_result validation).
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 353 <= baseline 353; axiom
+    sweep: 1034 declarations, 488 use `sorryAx`; 0 strict sites; pins locked).
