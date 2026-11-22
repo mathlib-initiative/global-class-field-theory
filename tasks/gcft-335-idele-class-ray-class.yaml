@@ -190,7 +190,7 @@ notes: |
     environment, unchanged by this task); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
     (census 278 <= 278, dashboard fresh, AXIOM SWEEP PASS 1634 decls / 308 sorryAx (main 1559 / 310),
     anchoring and naming OK, 0 own-module warnings, 222 sorry notices, 0 strict, pins OK).
-  - Validation on the final merged tree (main@52d07e1 + this task, commit 02434d7): `lake build` green
+  - Validation on the merged tree (main@52d07e1 + this task, commit 02434d7): `lake build` green
     (10976 jobs, 0 own-module warnings); `#print axioms`: the equivalence, `toFractionalIdeal` and
     `LocalField.addVal_eq_neg_log` = [propext, Classical.choice, Quot.sound], the pin = [propext, sorryAx,
     Classical.choice, Quot.sound] (/tmp/scratch335/ax_merged3.out), the trace as above;
@@ -200,9 +200,15 @@ notes: |
     `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 275 <= 275, dashboard fresh,
     aggregator OK, AXIOM SWEEP PASS 1705 decls / 305 sorryAx, anchoring and naming OK, 0 own-module
     warnings, 219 sorry notices, 0 strict, pins OK).
-  - Validation on the final merged tree (main@d9cae2e + this task, commit 1f1df43): `bash
+  - Validation on the merged tree (main@d9cae2e + this task, commit 1f1df43): `bash
     scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (10976 jobs, census 274 <= 274, dashboard fresh,
     aggregator OK, AXIOM SWEEP PASS 1705 decls / 304 sorryAx, anchoring and naming OK, 0 own-module
     warnings, 218 sorry notices, 0 strict, pins OK); reachability trace re-run
     (/tmp/scratch335/trace_merged4.txt): the equivalence and its 35 helpers reach no sorryAx, the pin
     reaches it only through the gateway.
+  - Validation on the FINAL merged tree (main@2bef5b2 + this task, commit 7c8b870): `bash
+    scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (10976 jobs, census 272 <= 272, dashboard fresh,
+    aggregator OK, AXIOM SWEEP PASS 1712 decls / 302 sorryAx, anchoring and naming OK, 0 own-module
+    warnings, 216 sorry notices, 0 strict, pins OK); reachability trace re-run
+    (/tmp/scratch335/trace_merged5.txt): same result (37 roots sorryAx-free, the pin only through the
+    gateway).
