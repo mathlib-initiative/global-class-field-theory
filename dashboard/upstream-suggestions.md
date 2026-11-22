@@ -38,6 +38,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S18 | Units of a restricted product: `RestrictedProduct.unitsEquiv` is a homeomorphism (`continuous_unitsEquiv`, `continuous_unitsEquiv_symm`; proofs ready) | `Topology/Algebra/RestrictedProduct/TopologicalSpace` (+ `RestrictedProduct/Units`) | `thm:idele-topology` half (a), `IdeleGroup.homeomorphRestrictedProduct` (proved here, gcft-119; PR = move) | proposed (proved at gcft-119 → `TechDebt.md` M7; PR = verbatim move + the bundled `≃ₜ*`) |
 | S19 | Equivalent surjective `ℤᵐ⁰`-valued valuations are equal; `adicCompletion` at `v` ≃ at the localisation `R_v` | `RingTheory/Valuation/Discrete/Basic`, `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:height-one-to-finite-place` (proved here) | proposed (proved at gcft-106 → `TechDebt.md` M8; the valuation lemma PR-ready, the comparison to be restated in Mathlib vocabulary; S15 on the gcft-106 branch, S16 at its second review, S19 since the gcft-106 worker's second merge with `main`, which had meanwhile taken S15–S18 for gcft-226, gcft-191, gcft-331 and gcft-119) |
 | S20 | Restriction and Galois translates of discrete valuation subrings are discrete valuation rings | `RingTheory/Valuation/Discrete/IsDiscreteValuationRing`, `RingTheory/Valuation/ValuationSubring` | `def:place-action` (sorry-free, gcft-141) | proposed (→ `TechDebt.md` M9; S15 on the gcft-141 branch, S16 at its first merge with `main`, S20 since its second, `main` having meanwhile taken S16–S19 for gcft-191, gcft-331, gcft-119 and gcft-106) |
+| S21 | A separating transcendental in transcendence degree one over a perfect field (`trdeg k K = 1`, `k` perfect, `K/k` f.g. ⇒ `∃ x`, `K/k⟮x⟯` finite separable) | `FieldTheory/SeparablyGenerated` | nothing sorried; shortens `IsGlobalField.exists_isSeparable_functionField` (`thm:ff-separating-transcendental`, proved at gcft-104) | proposed (low priority; S17 at the gcft-104 review, S18 at its reviewer merge with `main` @ `e1955d5`, S20 since the gcft-104 worker's merge with `main` @ `7e450d0`, which had meanwhile taken S18 and S19 for gcft-119 and gcft-106; **S21** since the gcft-104 second review's merge with `main` @ `1affa23`, where gcft-141 had taken S20) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -499,3 +500,39 @@ exists).
   and M8 (gcft-106) in Part IV. The section is otherwise byte-identical to the branch's (`bce315c`). The gcft-141
   task file's `notes:` and its Part II notes and Part III entries in `TechDebt.md`, kept verbatim, still say
   S15/S16 and M4/M7; they mean S20 and M9.
+
+### S21 — a separating transcendental in transcendence degree one over a perfect field *(filed at the gcft-104 review, 2026-11-22; numbered S17 at the ledger commit `7041571`, renumbered S18 at the reviewer's merge with `main` @ `e1955d5`, where gcft-331 had meanwhile taken S17, S20 at the gcft-104 worker's merge with `main` @ `7e450d0`, where gcft-119 and gcft-106 had meanwhile taken S18 and S19, and S21 at the gcft-104 second review's merge with `main` @ `1affa23`, where gcft-141 had meanwhile taken S20)*
+- **Target.** `Mathlib/FieldTheory/SeparablyGenerated.lean`, directly after
+  `exists_isTranscendenceBasis_and_isSeparable_of_perfectField` (the file's main result and this corollary's only
+  non-trivial input). The other inputs are already in that file's import closure at `6c9a0a07` (checked by a scratch whose
+  only import is the target: `Algebra.trdeg`, `IsTranscendenceBasis.lift_cardinalMk_eq`,
+  `IsTranscendenceBasis.isAlgebraic_field`, `Algebra.finite_of_essFiniteType_of_isAlgebraic`, `Algebra.IsSeparable.isAlgebraic`
+  all resolve; `RatFunc.algEquivOfTranscendental` does NOT, which is why the Mathlib shape is the `∃ x` form below and
+  not the `RatFunc k ≃ₐ[k] …` form this repository needs).
+- **Statement.** In the target's own `variable {k K : Type*} [Field k] [Field K] [Algebra k K]` setting:
+  ```lean
+  /-- A finitely generated extension of transcendence degree one of a perfect field has a *separating
+  transcendental*: an `x` with `K / k(x)` finite separable. -/
+  theorem exists_transcendental_and_isSeparable_adjoin_simple_of_perfectField [PerfectField k]
+      [Algebra.EssFiniteType k K] (h : Algebra.trdeg k K = 1) :
+      ∃ x : K, Transcendental k x ∧ Module.Finite k⟮x⟯ K ∧ Algebra.IsSeparable k⟮x⟯ K
+  ```
+  Proof: `exists_isTranscendenceBasis_and_isSeparable_of_perfectField` gives `s : Finset K`; `trdeg = 1` (or any
+  transcendence basis indexed by `Unit`, via `lift_cardinalMk_eq`) gives `s.card = 1`, so `s = {x}`; `x` is transcendental
+  as a member of a transcendence basis; `K / k⟮x⟯` is separable hence algebraic, and essentially of finite type
+  (`EssFiniteType.of_comp`), hence finite. (Stichtenoth, *Algebraic Function Fields and Codes*, Prop. 3.10.2; the
+  classical "separating element" of a function field.)
+- **Not already in Mathlib.** `grep -n "separating\|trdeg\|Transcendental k" Mathlib/FieldTheory/SeparablyGenerated.lean`
+  at `6c9a0a07`: the file ends with the general `Finset`-valued statement and has no singleton / `trdeg = 1` corollary;
+  `Mathlib/FieldTheory/FinTrdeg.lean` has `exists_finset_isTranscendenceBasis` only; no `separating` lemma anywhere under
+  `Mathlib/FieldTheory` or `Mathlib/RingTheory`.
+- **Retires here.** Nothing sorried. `IsGlobalField.exists_isSeparable_functionField`
+  (`GlobalClassFieldTheory/Foundations/GlobalField.lean`, proved and axiom-clean at gcft-104) would shrink from a 45-line
+  proof to the `𝔽_p(t) ≃ 𝔽_p(x)` transport: its lines 128–153 are this corollary specialised to `k = 𝔽_p`, with
+  `trdeg = 1` pinned by exhibiting the second basis `{t}` (`IsTranscendenceBasis.polynomial Unit`).
+- **Status.** proposed (low priority — a convenience corollary of ~20 lines over existing API; the in-repo proof is a
+  working draft of it). *Numbering:* S17 at the gcft-104 review (ledger commit `7041571`); S18 at the reviewer's
+  merge with `main` @ `e1955d5` (gcft-331 had taken S17); S20 at the gcft-104 worker's merge with `main` @
+  `7e450d0` (2026-11-22), which had meanwhile taken S18 (gcft-119, units of a restricted product) and S19 (gcft-106,
+  equivalent normalised valuations), both above. The section is otherwise byte-identical to the branch's (`6fefbde`).
+  The gcft-104 Part II note and Part III entries of `TechDebt.md`, kept verbatim, say S18 (and S17) or S20; they mean **S21** — renumbered once more at the gcft-104 second review's merge with `main` @ `1affa23` (2026-11-22), where gcft-141 had taken S20 (restriction and Galois translates of discrete valuation subrings, above).
