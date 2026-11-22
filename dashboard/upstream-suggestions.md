@@ -219,10 +219,11 @@ pinned Mathlib `6c9a0a07`.
 - **Status.** proposed. *gcft-221 review (2026-11-22):* the character half (`kummerRootOfUnity`,
   `apply_div_self_pow_eq_one`, `apply_div_self_eq_of_pow_eq`, `algebraMap_kummerRootOfUnity`,
   `kummerRootOfUnity_mul_left`/`_mul_right`) is proved in its final Mathlib shape and graduated to `TechDebt.md` Part IV
-  **M13** (numbered M6 at that review; renumbered M8 at the second gcft-221 review, 2026-11-22, because `main` had
-  meanwhile taken M6 and M7 for gcft-143 and gcft-119; **M13** since the gcft-221 worker's merge with `main` @ `b5ee9b7`,
-  2026-11-22, `main` having meanwhile taken M8–M12 for gcft-106, gcft-141, gcft-332, gcft-331 + gcft-332 and gcft-192);
-  the pairing + correspondence half stays here until tasks 222–225 fix its shape. The `[IsSepClosed Ω]` correction of `Field.kummerPairing_spec` noted above was authorised at that review and
+  **M14** (numbered M6 at that review; renumbered M8 at the second gcft-221 review, 2026-11-22, because `main` had
+  meanwhile taken M6 and M7 for gcft-143 and gcft-119; M13 since the gcft-221 worker's merge with `main` @ `b5ee9b7`,
+  2026-11-22, `main` having meanwhile taken M8–M12 for gcft-106, gcft-141, gcft-332, gcft-331 + gcft-332 and gcft-192;
+  **M14** since the third gcft-221 review, 2026-11-22, synced with `main` @ `46fd418`, which had meanwhile taken M13 for
+  gcft-110 / S23); the pairing + correspondence half stays here until tasks 222–225 fix its shape. The `[IsSepClosed Ω]` correction of `Field.kummerPairing_spec` noted above was authorised at that review and
   landed in the task's revision (`2ee036a`): `Field.kummerPairing_spec` is proved axiom-clean under `[IsSepClosed Ω]`,
   `def:kummer-pairing` is `\leanok`, and the general form `Field.kummerPairing_spec_of_forall_exists_pow_eq` is the one
   a Mathlib PR should state (approved at the second review).
