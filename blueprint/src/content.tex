@@ -674,19 +674,54 @@ valuation is nontrivial (a uniformiser of $v$ has valuation $<1$).
 \begin{theorem}[Places of global fields are discrete]
 \label{thm:global-valuation-subring-dvr}
 \lean{IsGlobalField.isDiscreteValuationRing_of_ne_top, IsGlobalField.FinitePlace.finite_residueField,
-  IsGlobalField.Place.eventually_algebraMap_mem_integers}
+  IsGlobalField.Place.eventually_algebraMap_mem_integers,
+  IsGlobalField.isDiscreteValuationRing_and_finite_residueField_of_ne_top,
+  IsGlobalField.exists_isSeparable_functionField_mem,
+  IsGlobalField.FinitePlace.algebraMap_mem_integers_iff, IsGlobalField.FinitePlace.finite_setOf_notMem,
+  IsDedekindDomain.HeightOneSpectrum.finite_residueField_valuationSubringAtPrime,
+  IsDedekindDomain.HeightOneSpectrum.finite_setOf_notMem_valuationSubringAtPrime,
+  RatFunc.transcendental_inv_X, RatFunc.invert, RatFunc.invert_algebraMap, RatFunc.invert_X,
+  RatFunc.invert_symm}
+\leanok
 \uses{def:finite-place-intrinsic, def:global-field, thm:nf-places, thm:ff-places-partition,
   thm:ff-separating-transcendental, def:place}
 In a global field every valuation subring $A\ne K$ is a discrete valuation ring (so
-\texttt{FinitePlace K} is the set of all nontrivial valuation subrings), and every finite place has
-finite residue field. (NSW VIII~\S1, implicit: ``primes of $k$''.)
+\texttt{FinitePlace K} is the set of all nontrivial valuation subrings), every finite place has
+finite residue field, and every $x\in K$ lies in $\OO_v$ for all but finitely many places $v$ (which
+makes the diagonal embedding of $K$ land in the ad\`eles). (NSW VIII~\S1, implicit: ``primes of
+$k$''.) On the way: for a Dedekind domain $R$ with fraction field $K$ the residue field of the
+localisation $R_v$ at a height-one prime $v$ is $R/v$ (finite if \texttt{Ring.HasFiniteQuotients R}),
+and $x\in R_v$ for all but finitely many $v$; a global field of characteristic $p$ has, for every
+valuation subring $A$, a finite separable presentation over $\F_p(t)$ with $t\in A$; and the
+$\F$-automorphism $t\mapsto t^{-1}$ of $\F(t)$ (\texttt{RatFunc.invert}, the analogue of Mathlib's
+\texttt{LaurentPolynomial.invert}).
 \end{theorem}
 \begin{proof}
-Number fields: $A\supseteq\OO_K$ (integrally closed, contains $\Z$), so $A=(\OO_K)_\mathfrak p$ with
-residue field $\OO_K/\mathfrak p$. Function fields: choose a separable presentation; $A$ restricts to
-a nontrivial valuation ring of $\F_p(t)$ (Ostrowski), and a valuation ring of a finite extension
-lying over a discrete valuation ring is discrete with residue field finite over that of the base;
-equivalently use Theorem~\ref{thm:ff-places-partition}.
+\leanok
+\uses{thm:height-one-to-finite-place, def:finite-place, def:number-field, def:function-field,
+  thm:function-field-finite-quotients, def:ff-infinite-places}
+A valuation subring $A\ne K$ containing a Dedekind domain $R$ with fraction field $K$ is the
+localisation $R_v$ at the height-one prime $v=\mathfrak m_A\cap R$
+(Theorem~\ref{thm:height-one-to-finite-place}), a discrete valuation ring with residue field $R/v$.
+Number fields: $A\supseteq\OO_K$ (integrally closed, contains $\Z$; Theorem~\ref{thm:nf-places}), so
+$A=(\OO_K)_\mathfrak p$ with residue field $\OO_K/\mathfrak p$, finite. Function fields of
+characteristic $p$: choose a separating transcendental $t$
+(Theorem~\ref{thm:ff-separating-transcendental}). If $t\notin A$ then $t^{-1}\in A$, and $t^{-1}$ is a
+separating transcendental too, since $\F_p(t^{-1})=\F_p(t)$; in Lean the embedding $\F_p(t)\to K$ is
+twisted by the automorphism $t\mapsto t^{-1}$ of $\F_p(t)$, the extension to the fraction field of
+$f(t)\mapsto f(t^{-1})$ (injective, $t^{-1}$ being transcendental), an involution. So $A$ contains $t$
+for some separable presentation, hence contains its ring of integers
+(Theorem~\ref{thm:ff-places-partition}: a valuation ring containing $t$ contains
+\texttt{ringOfIntegers}), a Dedekind domain with finite quotients
+(Theorem~\ref{thm:function-field-finite-quotients}). \emph{Integrality almost everywhere.} At an
+infinite place $\OO_v=K_v$; at a finite place $v$, $x\in\OO_v$ iff $x\in v$, the valuation of
+$K_v$ restricting to the valuation of the discrete valuation ring $v$. Every finite place is the
+localisation at a height-one prime of $\OO_K$ (Theorem~\ref{thm:nf-places}), resp.\ of
+\texttt{ringOfIntegers} or \texttt{ringOfIntegersAtInfinity} (Theorem~\ref{thm:ff-places-partition}),
+and for a Dedekind domain $R$, $x\notin R_v$ means $v(x)>1$, which happens only on the finite support
+of $x$. (Deviation from the scaffold's sketch, which went through Ostrowski and the residue extension
+over $\F_p(t)$: the places over $\infty$ are reached through the inverted presentation, so neither
+residue-degree bounds nor finite quotients of \texttt{ringOfIntegersAtInfinity} are needed.)
 \end{proof}
 
 \begin{theorem}[Completions of global fields are local fields]
