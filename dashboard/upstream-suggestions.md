@@ -25,7 +25,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S5 | `LocallyCompactSpace (FiniteAdeleRing R K)` / `(NumberField.AdeleRing (𝓞 K) K)` | `RingTheory/DedekindDomain/FiniteAdeleRing`, `NumberTheory/NumberField/AdeleRing` | `thm:finite-adele-locally-compact` | proposed |
 | S6 | `K` discrete and `𝔸_K / K` compact | `NumberTheory/NumberField/AdeleRing` | `thm:adele-discrete-cocompact` | proposed |
 | S7 | `IsEmpty (NumberField.InfinitePlace K)` in positive characteristic | `NumberTheory/NumberField/InfinitePlace/Basic` | `thm:infinite-place-global` | proposed (proved at gcft-107 → `TechDebt.md` M3, PR-ready with no new import) |
-| S8 | The `S`-unit theorem (`Set.unit K` f.g. of rank `#S − 1`), declared TODO in Mathlib's `SInteger.lean` | `NumberTheory/NumberField/Units/…` / `RingTheory/DedekindDomain/SInteger` | `thm:s-unit-theorem` | proposed |
+| S8 | The `S`-unit theorem (`Set.unit K` f.g. of rank `#S − 1`), declared TODO in Mathlib's `SInteger.lean`; the Dedekind lemma "a height-one prime is the radical of a principal ideal when the class group is finite" | `NumberTheory/NumberField/Units/…` / `RingTheory/DedekindDomain/SInteger` | `thm:s-unit-theorem` (sorry-free since gcft-131) | proposed (both halves proved: function fields at gcft-130, ingredients S39; number fields, the Dedekind lemma `HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq` and the `IsGlobalField` assembly at gcft-131, 2026-11-22; proofs ready, axiom-clean) |
 | S9 | Non-cyclic Kummer theory (`K(Δ^{1/n})`, the Kummer pairing, `[L:K] = [Δ:Kˣⁿ]`) | `FieldTheory/KummerExtension` | `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` | proposed |
 | S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension`, `thm:local-degree` | proposed (Dedekind-form `FiniteDimensional`/`ValuativeExtension` drafted sorry-free, gcft-143; `e f` open) |
 | S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions); infinite places: `NumberTheory/NumberField/Completion/Ramification`, `Analysis/Normed/Field/WithAbs` | `thm:decomposition-equiv-local-galois`, `thm:arch-galois` (sorry-free since gcft-152) | proposed (infinite-place half proved at gcft-152, with the generic `AbsoluteValue.Completion.congr` → `TechDebt.md` M15, PR-ready — both import-minimal probes re-run by the reviewer, 2026-11-22; finite half open) |
@@ -232,14 +232,43 @@ exists at the pin.
   `inferInstance` closes the `[CharP F 5] [Fact (Nat.Prime 5)]` goal); `TechDebt.md` Part IV M3 now records PR-ready.
 
 ### S8 — the `S`-unit theorem
-- **Target.** Mathlib's `SInteger.lean` states it as a TODO; natural home next to `NumberField.Units.rank`.
+- **Target.** Mathlib's `SInteger.lean` states it as a TODO; natural home next to `NumberField.Units.rank` (a new
+  `NumberTheory/NumberField/Units/SUnits.lean`, which needs `DirichletTheorem` and `ClassNumber`). The Dedekind lemma
+  below belongs in `RingTheory/DedekindDomain/SInteger.lean` itself (it imports both `ClassGroup/Basic` and
+  `AdicValuation/Valuation`), or next to `Ideal.IsPrincipal.of_isPrincipal_pow_of_coprime` in `RingTheory/ClassGroup/Basic`
+  once that file sees `HeightOneSpectrum`.
 - **Statement.** for a number field and a finite `S : Set (HeightOneSpectrum (𝓞 K))`: `Module.Finite ℤ (Additive (S.unit K))`
-  and `Module.finrank ℤ (Additive (S.unit K) ⧸ torsion) = NumberField.Units.rank K + #S`.
+  and `Module.finrank ℤ (Additive (S.unit K) ⧸ torsion) = NumberField.Units.rank K + #S`. The number-field proof
+  (gcft-131) needs one Dedekind-domain lemma:
+  ```lean
+  -- a height-one prime is the radical of a principal ideal when the class group is finite
+  theorem IsDedekindDomain.HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq {R : Type*}
+      [CommRing R] [IsDedekindDomain R] [Finite (ClassGroup R)] (𝔭 : HeightOneSpectrum R) :
+      ∃ a : R, a ≠ 0 ∧ ∀ 𝔮 : HeightOneSpectrum R, a ∈ 𝔮.asIdeal ↔ 𝔮 = 𝔭
+  ```
+  (a generator of `𝔭 ^ Nat.card (ClassGroup R)`, principal by `pow_card_eq_one'` and `ClassGroup.mk0_eq_one_iff`).
+  In-repo the theorem is stated for the intrinsic places of `IsGlobalField` (`NumberField.rank_sUnits`:
+  `Group.FG (IsGlobalField.sUnits K S) ∧ Module.finrank ℤ (Additive (IsGlobalField.sUnits K S)) = S.card - 1` for
+  `infinitePlaces K ⊆ S`); a Mathlib PR restates it on `Set.unit` along `NumberField.finitePlaceEquiv` (S23), with
+  `#S_∞ = r₁ + r₂` absorbed into `NumberField.Units.rank K + #S`.
 - **Not already in Mathlib.** `Set.unit`, `Set.unitEquivUnitsInteger` exist (checked); no rank statement (grep for
-  `unit.*rank` in `SInteger`/`Units` finds only the Dirichlet rank of `(𝓞 K)ˣ`).
-- **Retires here.** `thm:s-unit-theorem` (hard node 3's arithmetic input via `thm:s-units-log-lattice`).
-- **Status.** proposed (the function-field half, `FunctionField.rank_sUnits` for the intrinsic places of
-  `IsGlobalField`, proved at gcft-130 — its Mathlib-shaped ingredients are S39)
+  `unit.*rank` in `SInteger`/`Units` finds only the Dirichlet rank of `(𝓞 K)ˣ`); `SInteger.lean` lines 37–38 keep "TODO:
+  proof that `S`-units is the kernel of a map to a product" and "TODO: finite generation of `S`-units and Dirichlet's
+  `S`-unit theorem" (re-checked at `6c9a0a07` by the gcft-131 worker, 2026-11-22). For the Dedekind lemma: no
+  `Nat.card (ClassGroup _)` / `pow_card` statement about ideals in `RingTheory/ClassGroup`, `RingTheory/DedekindDomain`,
+  `NumberTheory/NumberField`, `NumberTheory/ClassNumber`; the nearest are the coprime-power lemmas
+  `Ideal.IsPrincipal.of_isPrincipal_pow_of_coprime` / `FractionalIdeal.isPrincipal.of_isPrincipal_pow_of_coprime`.
+- **Retires here.** `thm:s-unit-theorem` (hard node 3's arithmetic input via `thm:s-units-log-lattice`) — proved, so
+  nothing sorried remains; upstream the PR would retire the in-repo `NumberField.rank_sUnits` route in favour of
+  Mathlib's `Set.unit` statement.
+- **Status.** proposed. The function-field half, `FunctionField.rank_sUnits` for the intrinsic places of `IsGlobalField`,
+  proved at gcft-130 — its Mathlib-shaped ingredients are S39; the number-field half `NumberField.rank_sUnits`, the
+  Dedekind lemma above and the `IsGlobalField` assembly (`IsGlobalField.sUnits_fg`, `IsGlobalField.rank_sUnits`) proved at
+  gcft-131 (2026-11-22), axiom-clean. The number-field proof: valuations at the finite places of `S` map `K_Sˣ` to
+  `ℤ^{S_f}` with kernel `(𝓞 K)ˣ` (Dirichlet: `NumberField.Units.finrank_eq`) and image of full rank (the generators of
+  `𝔭_v ^ h`, `v ∈ S_f`); rank–nullity over `ℤ`. The function-field lemma
+  `IsGlobalField.exists_valuationOfNeZero_of_forall_ne_mem` (gcft-130) inlines the same class-group step and could call
+  the Dedekind lemma (left untouched here: the task protocol keeps edits local to the task's declarations).
 
 Entries S9–S14 were added 2026-11-21 by the scaffold (`gcft-01-scaffold`), from the Mathlib-shaped nodes the
 gcft-00 review nominated "when a scaffold statement exists"; each **Statement** names the scaffold declaration that

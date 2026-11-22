@@ -11,15 +11,18 @@ public import Mathlib.RingTheory.DedekindDomain.SelmerGroup
 import Mathlib.FieldTheory.PurelyInseparable.Exponent
 import Mathlib.FieldTheory.PurelyInseparable.PerfectClosure
 import Mathlib.NumberTheory.ClassNumber.FunctionField
+import Mathlib.NumberTheory.NumberField.ClassNumber
+import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
 import Mathlib.RingTheory.DedekindDomain.PID
 
 /-!
 # The `S`-unit theorem
 
 For a global field `K` and a finite nonempty set `S ⊇ S_∞` of places, the group `K_Sˣ` of
-`S`-units is finitely generated of rank `#S - 1` (its torsion is the group of roots of unity of
-`K`). For function fields this is proved from the finiteness of the constants, of the genus and of
-the class group; for number fields from Dirichlet's unit theorem.
+`S`-units is finitely generated of rank `#S - 1` (its torsion, the group of roots of unity of `K`,
+is not described here). For function fields this is proved from the finiteness of the constants,
+of the genus and of the class group; for number fields from Dirichlet's unit theorem and the
+finiteness of the class group.
 
 ## Main definitions
 
@@ -27,7 +30,8 @@ None: this file only states theorems.
 
 ## Main statements
 
-* `FunctionField.rank_sUnits`: the `S`-unit theorem for function fields.
+* `FunctionField.rank_sUnits`, `NumberField.rank_sUnits`: the `S`-unit theorem for function fields
+  and for number fields.
 * `IsGlobalField.sUnits_fg`, `IsGlobalField.rank_sUnits`: the `S`-unit theorem.
 * `FunctionField.finite_setOf_forall_mem`: the elements of a function field lying in every finite
   place (the constants) are finitely many.
@@ -42,14 +46,27 @@ None: this file only states theorems.
   (`[K : Kᵖ] ≤ p`).
 * `FunctionField.exists_valuationOfNeZero_ne_one`: for two places `v ≠ v'` there is a function
   with a zero or pole at `v` and divisor supported on `{v, v'}`.
+* `IsDedekindDomain.HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq`: in a Dedekind domain with
+  finite class group, some nonzero element lies in a given height-one prime and in no other.
 
 ## Implementation notes
 
 This file formalises the section "`S`-idèles and `S`-units" (the unit theorems) of blueprint
 chapter `chap:foundations` (nodes `thm:ff-units`, `thm:s-unit-theorem`). The rank is
 `Module.finrank ℤ (Additive (sUnits K S))`, the rank of the free part. The `S`-unit theorem is a
-stated Mathlib TODO (`Mathlib.RingTheory.DedekindDomain.SInteger`); upstream suggestion S8, with
-the Mathlib-shaped ingredients of the function-field proof below as upstream suggestion S39.
+stated Mathlib TODO (`Mathlib.RingTheory.DedekindDomain.SInteger`); upstream suggestion S8 (with
+the Dedekind-domain lemma `HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq` of the number-field
+proof), with the Mathlib-shaped ingredients of the function-field proof below as upstream
+suggestion S39.
+
+The proof of `NumberField.rank_sUnits` (not in NSW) is the classical one. The valuations at the
+finite places of `S` map `K_Sˣ` to `ℤ^{S_f}` with kernel `(𝓞 K)ˣ` (an element of `K` lying in every
+finite place lies in `𝓞 K`), finitely generated of rank `#S_∞ - 1` by Dirichlet's unit theorem
+(`NumberField.Units.finrank_eq`); the image has full rank `#S_f`, since for `v ∈ S_f` a generator of
+the principal ideal `𝔭_v ^ h`, `h` the class number, is an `S`-unit with a zero at `v` only.
+`IsGlobalField.sUnits_fg` and `IsGlobalField.rank_sUnits` split into the number-field case and the
+function-field case, the latter through a separable presentation over `𝔽_p(t)`
+(`IsGlobalField.exists_isSeparable_functionField`).
 
 The proof of `FunctionField.rank_sUnits` (not in NSW) avoids divisors and Riemann–Roch. The
 valuations at the places of `S` other than one place `v₁ ∈ S` map `K_Sˣ` to `ℤ^{S ∖ {v₁}}` with
@@ -988,22 +1005,240 @@ theorem rank_sUnits (Fq K : Type*) [Field Fq] [Finite Fq] [Field K] [Algebra Fq[
 
 end FunctionField
 
+/-- In a Dedekind domain with finite class group, some nonzero element lies in a given height-one
+prime `𝔭` and in no other height-one prime: a generator of the principal ideal `𝔭 ^ h`, `h` the
+class number (`pow_card_eq_one'` in the class group). (Not in NSW; standard.) -/
+-- blueprint: thm:s-unit-theorem
+theorem IsDedekindDomain.HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq {R : Type*}
+    [CommRing R] [IsDedekindDomain R] [Finite (ClassGroup R)] (𝔭 : HeightOneSpectrum R) :
+    ∃ a : R, a ≠ 0 ∧ ∀ 𝔮 : HeightOneSpectrum R, a ∈ 𝔮.asIdeal ↔ 𝔮 = 𝔭 := by
+  -- `𝔭 ^ h = (a)` is principal, `h` the class number
+  have h𝔭 : 𝔭.asIdeal ∈ nonZeroDivisors (Ideal R) := mem_nonZeroDivisors_of_ne_zero 𝔭.ne_bot
+  have hn : Nat.card (ClassGroup R) ≠ 0 := Nat.card_pos.ne'
+  have hprinc : (𝔭.asIdeal ^ Nat.card (ClassGroup R)).IsPrincipal := by
+    rw [← ClassGroup.mk0_eq_one_iff (pow_mem h𝔭 _)]
+    have h1 := pow_card_eq_one' (x := ClassGroup.mk0 ⟨𝔭.asIdeal, h𝔭⟩)
+    rwa [← map_pow] at h1
+  obtain ⟨a, ha⟩ := hprinc.principal
+  refine ⟨a, ?_, fun 𝔮 ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩⟩
+  · rintro rfl
+    rw [Submodule.span_singleton_eq_bot.2 rfl] at ha
+    exact 𝔭.ne_bot ((pow_eq_zero_iff hn).1 ha)
+  · -- a height-one prime containing `a` contains `𝔭 ^ h`, hence `𝔭`, and `𝔭` is maximal
+    have hle : 𝔭.asIdeal ^ Nat.card (ClassGroup R) ≤ 𝔮.asIdeal := by
+      rw [ha, Submodule.span_le, Set.singleton_subset_iff]
+      exact h
+    exact (HeightOneSpectrum.ext
+      (𝔭.isMaximal.eq_of_le 𝔮.isPrime.ne_top (𝔮.isPrime.le_of_pow_le hle))).symm
+  · subst h
+    exact Ideal.pow_le_self hn (ha ▸ Submodule.mem_span_singleton_self a)
+
+namespace NumberField
+
+/-- **The `S`-unit theorem for number fields.** For a number field `K` and a finite set `S` of
+places containing the infinite places, `K_Sˣ` is finitely generated of rank `#S - 1`. (NSW VIII §3
+uses it; proof not in NSW. A stated Mathlib TODO in `SInteger.lean`; upstream suggestion S8.)
+
+The valuations at the finite places of `S` map `K_Sˣ` to `ℤ^{S_f}`. The kernel is `(𝓞 K)ˣ`: an
+element of `K` lying in every finite place lies in every localisation of `𝓞 K`, hence in `𝓞 K`
+(`HeightOneSpectrum.mem_integers_of_valuation_le_one`), and conversely every finite place contains
+`𝓞 K` (`RingOfIntegers.algebraMap_mem_valuationSubring`); by Dirichlet's unit theorem it is finitely
+generated of rank `r₁ + r₂ - 1 = #S_∞ - 1` (`NumberField.Units.finrank_eq`). The image is finitely
+generated and has full rank `#S_f`: for `v ∈ S_f`, a generator of the principal ideal `𝔭_v ^ h`, `h`
+the class number, is an `S`-unit with a zero at `v` and no other zero or pole
+(`HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq`), and these form a diagonal family with
+nonzero diagonal. So the rank is `(#S_∞ - 1) + #S_f = #S - 1`. -/
+-- blueprint: thm:s-unit-theorem
+theorem rank_sUnits (K : Type*) [Field K] [NumberField K] (S : Finset (IsGlobalField.Place K))
+    (hS : IsGlobalField.infinitePlaces K ⊆ S) :
+    Group.FG (IsGlobalField.sUnits K S) ∧
+      Module.finrank ℤ (Additive (IsGlobalField.sUnits K S)) = S.card - 1 := by
+  classical
+  -- the finite places in `S`; `S` contains every infinite place
+  set T : Finset (IsGlobalField.FinitePlace K) := S.preimage Sum.inl Sum.inl_injective.injOn
+  have hTS (v : IsGlobalField.FinitePlace K) : v ∈ T ↔ Sum.inl v ∈ S := Finset.mem_preimage
+  have hcard : S.card = T.card + Fintype.card (InfinitePlace K) := by
+    rw [← Finset.card_univ, ← Finset.card_disjSum]
+    refine congrArg Finset.card (Finset.ext fun v ↦ ?_)
+    rcases v with v | w
+    · exact (hTS v).symm.trans Finset.inl_mem_disjSum.symm
+    · exact iff_of_true (hS ⟨w, rfl⟩) (Finset.inr_mem_disjSum.2 (Finset.mem_univ w))
+  have hmem (x : Kˣ) : x ∈ IsGlobalField.sUnits K S ↔ ∀ v : IsGlobalField.FinitePlace K,
+      Sum.inl v ∉ (S : Set (IsGlobalField.Place K)) →
+        v.toHeightOneSpectrum.valuationOfNeZero x = 1 := by
+    simp only [IsGlobalField.sUnits, Subgroup.mem_iInf,
+      IsGlobalField.FinitePlace.mem_unitGroup_iff_valuationOfNeZero_eq_one]
+  -- the units of `𝓞 K` have neither zeros nor poles: they are `S`-units
+  have hunit (u : (𝓞 K)ˣ) (v : IsGlobalField.FinitePlace K) :
+      v.toHeightOneSpectrum.valuationOfNeZero (Units.map (algebraMap (𝓞 K) K).toMonoidHom u) =
+        1 := by
+    rw [← IsGlobalField.FinitePlace.mem_unitGroup_iff_valuationOfNeZero_eq_one,
+      ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem, ← map_inv, Units.coe_map,
+      Units.coe_map]
+    exact ⟨RingOfIntegers.algebraMap_mem_valuationSubring _ _,
+      RingOfIntegers.algebraMap_mem_valuationSubring _ _⟩
+  let φ : Additive (𝓞 K)ˣ →+ Additive (IsGlobalField.sUnits K S) := MonoidHom.toAdditive
+    ((Units.map (algebraMap (𝓞 K) K).toMonoidHom).codRestrict _
+      fun u ↦ (hmem _).2 fun v _ ↦ hunit u v)
+  have hφ (u : Additive (𝓞 K)ˣ) :
+      (((Additive.toMul (φ u) : IsGlobalField.sUnits K S) : Kˣ) : K) =
+        algebraMap (𝓞 K) K ((Additive.toMul u : (𝓞 K)ˣ) : 𝓞 K) :=
+    rfl
+  have hφinj : Function.Injective φ := fun u u' h ↦ by
+    have h' := congrArg (fun x ↦ (((Additive.toMul x : IsGlobalField.sUnits K S) : Kˣ) : K)) h
+    simp only [hφ] at h'
+    exact Additive.toMul.injective (Units.ext (IsFractionRing.injective (𝓞 K) K h'))
+  -- the valuations at the finite places of `S`
+  let ψ : Additive (IsGlobalField.sUnits K S) →+ (T → ℤ) :=
+    { toFun := fun x v ↦ Multiplicative.toAdd (v.val.toHeightOneSpectrum.valuationOfNeZero
+        ((Additive.toMul x : IsGlobalField.sUnits K S) : Kˣ))
+      map_zero' := by
+        ext v
+        simp
+      map_add' := fun x y ↦ by
+        ext v
+        simp [toMul_add, toAdd_mul] }
+  have hψ (x : Additive (IsGlobalField.sUnits K S)) (v : T) :
+      ψ x v = Multiplicative.toAdd (v.val.toHeightOneSpectrum.valuationOfNeZero
+        ((Additive.toMul x : IsGlobalField.sUnits K S) : Kˣ)) :=
+    rfl
+  -- an element of `K` lying in every finite place is an integer
+  have hint (z : K) (hz : ∀ v : IsGlobalField.FinitePlace K, z ∈ v.val) :
+      ∃ a : 𝓞 K, algebraMap (𝓞 K) K a = z :=
+    HeightOneSpectrum.mem_integers_of_valuation_le_one (R := 𝓞 K) K z fun 𝔮 ↦ by
+      have := hz (HeightOneSpectrum.toFinitePlace K 𝔮)
+      rwa [HeightOneSpectrum.coe_toFinitePlace,
+        HeightOneSpectrum.valuationSubringAtPrime_eq_valuationSubring,
+        Valuation.mem_valuationSubring_iff] at this
+  -- the kernel of `ψ` is `(𝓞 K)ˣ`
+  have hker : LinearMap.ker ψ.toIntLinearMap = LinearMap.range φ.toIntLinearMap := by
+    refine le_antisymm (fun x hx ↦ ?_) ?_
+    · rw [LinearMap.mem_ker] at hx
+      set y := ((Additive.toMul x : IsGlobalField.sUnits K S) : Kˣ)
+      have hy (v : IsGlobalField.FinitePlace K) : y ∈ v.val.unitGroup := by
+        rw [IsGlobalField.FinitePlace.mem_unitGroup_iff_valuationOfNeZero_eq_one]
+        by_cases hvS : Sum.inl v ∈ S
+        · have := congrFun hx ⟨v, (hTS v).2 hvS⟩
+          rwa [AddMonoidHom.coe_toIntLinearMap, hψ, Pi.zero_apply, toAdd_eq_zero] at this
+        · exact (hmem _).1 (Additive.toMul x).property v hvS
+      -- `y` and `y⁻¹` are integers, so `y` is a unit of `𝓞 K`
+      obtain ⟨a, ha⟩ := hint y fun v ↦
+        ((ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem _ _).1 (hy v)).1
+      obtain ⟨b, hb⟩ := hint ((y⁻¹ : Kˣ) : K) fun v ↦
+        ((ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem _ _).1 (hy v)).2
+      have hab : a * b = 1 := IsFractionRing.injective (𝓞 K) K (by
+        rw [map_mul, ha, hb, Units.mul_inv, map_one])
+      refine ⟨Additive.ofMul ⟨a, b, hab, mul_comm b a ▸ hab⟩, ?_⟩
+      exact Additive.toMul.injective (Subtype.ext (Units.ext ((hφ _).trans ha)))
+    · rintro _ ⟨u, rfl⟩
+      rw [LinearMap.mem_ker]
+      ext v
+      rw [AddMonoidHom.coe_toIntLinearMap, AddMonoidHom.coe_toIntLinearMap, hψ, Pi.zero_apply,
+        toAdd_eq_zero]
+      exact hunit _ _
+  -- `K_Sˣ` is finitely generated: so are the kernel `(𝓞 K)ˣ` and the image of `ψ`
+  have hfin : Module.Finite ℤ (Additive (IsGlobalField.sUnits K S)) := by
+    rw [Module.finite_def]
+    refine Submodule.fg_of_fg_map_of_fg_inf_ker ψ.toIntLinearMap (IsNoetherian.noetherian _) ?_
+    rw [top_inf_eq, hker, LinearMap.range_eq_map]
+    exact (Module.finite_def.1 inferInstance).map _
+  refine ⟨GroupFG.iff_add_fg.2 (Module.Finite.iff_addGroup_fg.1 hfin), ?_⟩
+  -- the rank of the kernel is that of `(𝓞 K)ˣ`, the Dirichlet rank
+  have hk : Module.finrank ℤ (LinearMap.ker ψ.toIntLinearMap) = Units.rank K := by
+    rw [hker, LinearMap.finrank_range_of_inj hφinj, Units.finrank_eq]
+  -- the image of `ψ` has full rank `#T`: for `v ∈ T`, an `S`-unit with a zero at `v` only
+  have hr : Module.finrank ℤ (LinearMap.range ψ.toIntLinearMap) = T.card := by
+    refine le_antisymm ?_ ?_
+    · calc _ ≤ Module.finrank ℤ (T → ℤ) := Submodule.finrank_le _
+        _ = T.card := by rw [Module.finrank_fintype_fun_eq_card, Fintype.card_coe]
+    have hf (v : T) : ∃ a : Kˣ, v.val.toHeightOneSpectrum.valuationOfNeZero a ≠ 1 ∧
+        ∀ w : IsGlobalField.FinitePlace K, w ≠ v.val →
+          w.toHeightOneSpectrum.valuationOfNeZero a = 1 := by
+      obtain ⟨𝔭, h𝔭⟩ := (finitePlaceEquiv K).surjective v.val
+      obtain ⟨a, ha0, ha⟩ := 𝔭.exists_ne_zero_forall_mem_iff_eq
+      have ha0' : algebraMap (𝓞 K) K a ≠ 0 :=
+        (map_ne_zero_iff _ (IsFractionRing.injective _ _)).2 ha0
+      have hval (𝔮 : HeightOneSpectrum (𝓞 K)) :
+          ((HeightOneSpectrum.toFinitePlace K 𝔮).toHeightOneSpectrum.valuationOfNeZero
+            (Units.mk0 _ ha0') : ℤᵐ⁰) = 𝔮.intValuation a := by
+        rw [HeightOneSpectrum.valuationOfNeZero_eq, Units.val_mk0,
+          HeightOneSpectrum.valuation_toHeightOneSpectrum_toFinitePlace,
+          HeightOneSpectrum.valuation_of_algebraMap]
+      refine ⟨Units.mk0 _ ha0', ?_, fun w hw ↦ ?_⟩
+      · rw [← h𝔭, finitePlaceEquiv_apply, Ne, ← WithZero.coe_inj, hval, WithZero.coe_one,
+          HeightOneSpectrum.intValuation_eq_one_iff, not_not, ha]
+      · obtain ⟨𝔮, rfl⟩ := (finitePlaceEquiv K).surjective w
+        rw [finitePlaceEquiv_apply, ← WithZero.coe_inj, hval, WithZero.coe_one,
+          HeightOneSpectrum.intValuation_eq_one_iff, ha]
+        exact fun h ↦ hw (h ▸ h𝔭)
+    choose f hfv hfw using hf
+    have hfS (v : T) : f v ∈ IsGlobalField.sUnits K S :=
+      (hmem _).2 fun w hw ↦ hfw v w fun h ↦ hw (h ▸ (hTS _).1 v.property)
+    -- their images form a diagonal family with nonzero diagonal
+    have hli : LinearIndependent ℤ (fun v : T ↦ (⟨ψ (Additive.ofMul ⟨f v, hfS v⟩),
+        LinearMap.mem_range_self ψ.toIntLinearMap _⟩ : LinearMap.range ψ.toIntLinearMap)) := by
+      refine LinearIndependent.of_comp (LinearMap.range ψ.toIntLinearMap).subtype ?_
+      rw [Fintype.linearIndependent_iff]
+      intro g hg i
+      have := congrFun hg i
+      rw [Finset.sum_apply, Finset.sum_eq_single i] at this
+      · simp only [Function.comp_apply, Submodule.subtype_apply, Pi.smul_apply, hψ,
+          toMul_ofMul, smul_eq_mul, Pi.zero_apply, mul_eq_zero] at this
+        exact this.resolve_right fun h0 ↦ hfv i (toAdd_eq_zero.1 h0)
+      · intro j _ hji
+        simp only [Function.comp_apply, Submodule.subtype_apply, Pi.smul_apply, hψ,
+          toMul_ofMul, smul_eq_mul]
+        rw [hfw j i.val (fun h ↦ hji (Subtype.ext h).symm), toAdd_one, mul_zero]
+      · simp
+    simpa using hli.fintype_card_le_finrank
+  -- rank–nullity: `#T + (#S_∞ - 1) = #S - 1`
+  rw [← LinearMap.finrank_range_add_finrank_ker ψ.toIntLinearMap, hk, hr, hcard, Units.rank]
+  have := Fintype.card_pos (α := InfinitePlace K)
+  omega
+
+end NumberField
+
 namespace IsGlobalField
 
 variable (K : Type*) [Field K] [IsGlobalField K]
 
 /-- **The `S`-unit theorem**, finite generation: for a finite nonempty set `S ⊇ S_∞` of places of a
-global field, `K_Sˣ` is finitely generated. (NSW VIII §3 uses it; proof not in NSW.) -/
+global field, `K_Sˣ` is finitely generated. (NSW VIII §3 uses it; proof not in NSW.) For a number
+field this is `NumberField.rank_sUnits`; a global field of characteristic `p` has a separable
+presentation over `𝔽_p(t)` (`exists_isSeparable_functionField`), for which it is
+`FunctionField.rank_sUnits` (here `S_∞ = ∅` and `S ≠ ∅` is needed). -/
 -- blueprint: thm:s-unit-theorem
 theorem sUnits_fg (S : Finset (Place K)) (hS₁ : infinitePlaces K ⊆ S) (hS₂ : S.Nonempty) :
-    Group.FG (sUnits K S) :=
-  sorry
+    Group.FG (sUnits K S) := by
+  obtain _ | ⟨p, _, alg, hfin⟩ := IsGlobalField.out (K := K)
+  · exact (NumberField.rank_sUnits K S hS₁).1
+  -- function fields: a separable presentation over `𝔽_p(t)`
+  have : CharP K p := charP_of_injective_algebraMap (algebraMap (RatFunc (ZMod p)) K).injective p
+  clear hfin alg
+  obtain ⟨_, _, _⟩ := exists_isSeparable_functionField K p
+  let : Algebra (ZMod p)[X] K :=
+    ((algebraMap (RatFunc (ZMod p)) K).comp (algebraMap (ZMod p)[X] _)).toAlgebra
+  have : IsScalarTower (ZMod p)[X] (RatFunc (ZMod p)) K := .of_algebraMap_eq fun _ ↦ rfl
+  exact (FunctionField.rank_sUnits (ZMod p) K S hS₂).1
 
 /-- **The `S`-unit theorem**, rank: for a finite nonempty set `S ⊇ S_∞` of places of a global
-field, `K_Sˣ` has rank `#S - 1` (its torsion being the roots of unity of `K`). -/
+field, `K_Sˣ` has rank `#S - 1`, the rank of its free part (its torsion, the roots of unity of `K`,
+is not part of this statement). (NSW VIII §3 uses it; proof not in NSW.) For a number field this is
+`NumberField.rank_sUnits`; a global field of characteristic `p` has a separable presentation over
+`𝔽_p(t)` (`exists_isSeparable_functionField`), for which it is `FunctionField.rank_sUnits` (here
+`S_∞ = ∅` and `S ≠ ∅` is needed). -/
 -- blueprint: thm:s-unit-theorem
 theorem rank_sUnits (S : Finset (Place K)) (hS₁ : infinitePlaces K ⊆ S) (hS₂ : S.Nonempty) :
-    Module.finrank ℤ (Additive (sUnits K S)) = S.card - 1 :=
-  sorry
+    Module.finrank ℤ (Additive (sUnits K S)) = S.card - 1 := by
+  obtain _ | ⟨p, _, alg, hfin⟩ := IsGlobalField.out (K := K)
+  · exact (NumberField.rank_sUnits K S hS₁).2
+  -- function fields: a separable presentation over `𝔽_p(t)`
+  have : CharP K p := charP_of_injective_algebraMap (algebraMap (RatFunc (ZMod p)) K).injective p
+  clear hfin alg
+  obtain ⟨_, _, _⟩ := exists_isSeparable_functionField K p
+  let : Algebra (ZMod p)[X] K :=
+    ((algebraMap (RatFunc (ZMod p)) K).comp (algebraMap (ZMod p)[X] _)).toAlgebra
+  have : IsScalarTower (ZMod p)[X] (RatFunc (ZMod p)) K := .of_algebraMap_eq fun _ ↦ rfl
+  exact (FunctionField.rank_sUnits (ZMod p) K S hS₂).2
 
 end IsGlobalField
