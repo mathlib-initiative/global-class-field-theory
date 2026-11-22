@@ -114,3 +114,5 @@ notes: |
     --set-baseline` -> 362.
   - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (axiom sweep: 1023 project decls, 514 use
     `sorryAx`).
+  - Blueprint PDF (`latexmk -pdf print.tex` from a /tmp copy of `blueprint/src`): 44 pages, no errors, no
+    LaTeX warnings.
