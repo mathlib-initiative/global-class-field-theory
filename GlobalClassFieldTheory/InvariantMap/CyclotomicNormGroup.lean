@@ -72,6 +72,10 @@ independent of the gateway instance `HeightOneSpectrum.instIsNonarchimedeanLocal
 Mathlib's isomorphism `Rat.HeightOneSpectrum.adicCompletion.padicEquiv` and this repository's
 `HeightOneSpectrum.adicCompletionRingEquiv`.
 
+The `ℤ_[p]` and `ℚ_[p]` lemmas of this file are Mathlib-shaped and recorded as an upstream
+suggestion in `dashboard/upstream-suggestions.md` (filed by task gcft-282); the norm-group theorem
+itself needs local class field theory, so its natural home is local-cft.
+
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (8.1.15) (whose
@@ -487,8 +491,9 @@ theorem IsCyclotomicExtension.Padic.mem_range_norm_iff (p : ℕ) [hp : Fact p.Pr
       rw [PadicInt.coe_eq_zero] at h
       rw [h, zero_pow htot] at hy
       exact u.ne_zero hy.symm
-    convert hnorm (Units.mk0 _ hy0) using 1
-    exact Units.ext (by rw [hι, ← hy, Units.val_pow_eq_pow_val, Units.val_mk0, PadicInt.coe_pow])
+    have he : Units.mk0 (y : ℚ_[p]) hy0 ^ (p ^ r).totient = ι u :=
+      Units.ext (by rw [hι, ← hy, Units.val_pow_eq_pow_val, Units.val_mk0, PadicInt.coe_pow])
+    exact he ▸ hnorm (Units.mk0 _ hy0)
   -- `H ≤ N`
   have hHN : H ≤ N := by
     by_cases h1 : (p ^ r).totient = 1

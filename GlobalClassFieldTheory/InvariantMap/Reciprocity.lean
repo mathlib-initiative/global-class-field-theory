@@ -207,9 +207,10 @@ theorem Padic.mem_range_norm_cyclotomic_iff (p : ℕ) [Fact p.Prime] (r : ℕ)
   have h1 : ‖e 1‖ = 1 := by simp
   have hunit (u : (v.completion)ˣ) :
       u ∈ v.integers.toSubring.toSubmonoid.units ↔ ‖e u‖ = 1 := by
-    rw [Submonoid.mem_units_iff]
-    change Valued.v (u : v.completion) ≤ 1 ∧
-      Valued.v ((u⁻¹ : (v.completion)ˣ) : v.completion) ≤ 1 ↔ _
+    rw [Submonoid.mem_units_iff, Subring.mem_toSubmonoid, Subring.mem_toSubmonoid,
+      ValuationSubring.mem_toSubring, ValuationSubring.mem_toSubring,
+      IsDedekindDomain.HeightOneSpectrum.mem_adicCompletionIntegers,
+      IsDedekindDomain.HeightOneSpectrum.mem_adicCompletionIntegers]
     have hv1 : Valued.v (1 : v.completion) = 1 := Valuation.map_one _
     rw [← hv1, he, he, h1]
     have hmul : ‖e u‖ * ‖e ((u⁻¹ : (v.completion)ˣ) : v.completion)‖ = 1 := by
