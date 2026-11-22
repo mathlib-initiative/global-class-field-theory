@@ -87,3 +87,17 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  WORKER (gcft-152, session 1, 2026-11-22) — plan, worked one step at a time:
+  - Q1 (status: open) the explicit construction: for `σ ∈ G_w`, `w ∘ σ = w`, so `σ` is an isometry
+    of `WithAbs w` (`WithAbs.congr`), and its completion (`UniformSpace.Completion.mapRingEquiv`,
+    transported along `AbsoluteValue.Completion.equiv`, as `adicCompletionRingEquiv` does) is the
+    continuous extension `σ̂ : L_w ≃+* L_w`; it is `K_v`-linear because it fixes `K`, `K` is dense
+    in `K_v` and `K_v → L_w` is continuous.
+  - Q2 (status: open) `σ ↦ σ̂` is a group homomorphism `G_w →* Gal(L_w/K_v)` (density of `L`),
+    injective (`L → L_w` injective), with `σ̂(x) = σ(x)` on `L ⊆ L_w` (the pin).
+  - Q3 (status: open) `#G_w = [L_w : K_v]` from Mathlib (`card_stabilizer`,
+    `IsUnramified.finrank_eq_one`, `IsRamified.finrank_eq_two`) and `#Aut(L_w/K_v) ≤ [L_w : K_v]`;
+    hence bijective and `IsGalois` (`IsGalois.of_card_aut_eq_finrank`).
+  - Q4 (status: open) `decompositionGroupMulEquivGal := MulEquiv.ofBijective` of the extension
+    hom; its inverse is restriction; pin lemma `decompositionGroupMulEquivGal_apply` (new, proved,
+    added to `\lean{}` of `thm:arch-galois`).
