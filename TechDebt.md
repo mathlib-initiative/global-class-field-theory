@@ -21,38 +21,43 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 *Last synced: 2026-11-22 by the reviewer at the second review of `gcft-03-dagcheck-proved-leanok` (reviewed HEAD
 `536962a` = the worker's merge-conflict resolution of the once-approved branch `2b2959d` against `main` @ `d9386c5`), after
-merging `main` @ `0c64630` (gcft-192-arch-tate-cohomology, landed while this review ran) into the branch at review —
-bookkeeping-only (this file: the mirror paragraph, the Part II tail and the Part III tail; `tasks/gcft-03-dagcheck-proved-
-leanok.yaml`: `notes:` — both resolved by the union rule, `main`'s side first; `blueprint/src/content.tex` auto-merged, the
-branch's header comment against `main`'s `\leanok` lines; `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` taken from
-`main` and then REGENERATED on the merged tree, byte-identical; no `.lean` conflict — the branch has no Lean); Part III, the
-gcft-03 second-review entry. Regenerated on the merged tree after `lake build` (green, 10924 jobs) by `python3
-dashboard/generate.py` (the committed `dashboard/SUMMARY.md` is its output byte-for-byte; `git status` clean after the
-gate) and `python3 scripts/sorry_census.py --set-baseline` = **330** = `main`'s baseline (gcft-03 moves no sorry); the
-per-directory sums below are `main`'s at `0c64630`. The seventeen proof tasks merged so far were each reviewed against the
-frontier they branched from and their falls add up exactly: 369 → 330 anchored sorries, 295 → 264 sorried declarations,
-baseline 330 (gcft-108 −2, gcft-107 −2 and gcft-106 −2, `Foundations.Place` 8 → 2; gcft-103 −1, gcft-101 −1, gcft-105 −1,
-gcft-102 −1 and gcft-104 −1, `Foundations.GlobalField` 5 → 0; gcft-119 −2, `Foundations.AdeleRing` 13 → 11; gcft-127 −1,
-`Foundations.SIdeles` 6 → 5; gcft-111 −3, `Foundations.LocalFieldAtPlace` 10 → 7; gcft-143 −2 and gcft-141 −6,
-`Galois.PlacesOver` 18 → 16 → 10; gcft-191 −2 and gcft-192 −3, `Archimedean.Basic` 5 → 3 → 0; gcft-331 −6 and gcft-332 −3,
-`IdealTheoretic.Modulus` 9 → 3 → 0; gcft-226, gcft-201 and gcft-03 move no figure of the table — rule 8 (d)). The second,
-*build-certified* set of frontier figures — `python3 scripts/blueprint_dag_check.py --lean`, the deliverable of gcft-03
-(Part II, **`blueprint_dag_check.py --lean` now implements both senses of `\leanok` …**) — on the merged tree: 54 `\leanok`
-nodes = 35 reused upstream + 19 proved in-repo; 645 `\lean{}` names = 241 reused upstream + 86 proved in-repo (kernel
-axiom-clean, re-derived by `#print axioms` at this review) + 318 to prove (291 reach `sorryAx`, 27 already axiom-clean);
-3 to-prove nodes whose declarations are all axiom-clean (`def:decomposition-group`, `def:global-ramification`,
-`def:global-dirichlet-density`). Strict debt stays 0; gcft-03 adds no marker of any class (gate check 6: 0 strict sites;
-`annotations.json` not in its diff). The only marker-class figure is still the 2 soft `change` sites under one key
-(`Foundations.AdeleRing::change::mulSingle`, annotated removable; Mathlib's `RestrictedProduct.mulSingle_one`/`mulSingle_mul`
-retire them; routed to `gcft-116` by name since the gcft-119 review). Open proposals: 2 (below; gcft-03 files none).
-Dependency rows unchanged: the pins did not move (gate check 7: `cft=e73f1a8 localClassFieldTheory=3a96363
-mathlib=6c9a0a0`; the generated dashboard still reads `cft` 792 strict / 431 respectTransparency and `localClassFieldTheory`
-0 / 0 / 0; both dependency ledgers re-read at this review, unchanged since the gcft-02 review). Inherited debt is `main`'s
-(gcft-192 review): the kernel closure of gcft-192's twelve certified declarations reaches CFT_clean's marker-carrying
-modules (15 `respectTransparency`, 2 `maxRecDepth`, 14 `erw`, 104 seams, all in CFT_clean's own count and annotated
-there; itemised in the gcft-192 Part III entry); gcft-03 adds no dependency contact (no Lean). This review-time sync
-supersedes the gcft-192 review's sync written at `0c64630` and the gcft-03 worker's merge-time sync written at `536962a`.
-See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
+merging `main` twice during the review — `0c64630` (gcft-192, as `3c18de6`) and `746a042` (gcft-267, as the merge commit
+carrying this paragraph) — both bookkeeping-only (this file: the mirror paragraph and the Part II tail both times, the
+Part III tail the first time; `tasks/gcft-03-dagcheck-proved-leanok.yaml` `notes:` the first time; all resolved by the
+union rule, `main`'s side first; `blueprint/src/content.tex` auto-merged both times — the branch's header comment against
+`main`'s node edits; `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` taken from `main` and REGENERATED on each merged
+tree, byte-identical; no `.lean` conflict — the branch has no Lean); Part III, the gcft-03 second-review entry.
+Regenerated on the final merged tree after `lake build` (green, 10924 jobs) by `python3 dashboard/generate.py` (the
+committed `dashboard/SUMMARY.md` is its output byte-for-byte; `git status` clean after the gate) and `python3
+scripts/sorry_census.py --set-baseline` = **332** = `main`'s baseline at `746a042` (gcft-03 moves no sorry; the +2 over
+gcft-192's 330 is gcft-267's anchored scaffold of `thm:cyclotomic-norm-group` / `thm:sum-inv-zero-rat`, the scaffold
+exception of Part I §1 as its own entry records); the per-directory sums below are `main`'s. The seventeen proof tasks
+merged so far were each reviewed against the frontier they branched from and their falls add up exactly: 369 → 330
+anchored sorries, 295 → 264 sorried declarations (gcft-108 −2, gcft-107 −2 and gcft-106 −2, `Foundations.Place` 8 → 2;
+gcft-103 −1, gcft-101 −1, gcft-105 −1, gcft-102 −1 and gcft-104 −1, `Foundations.GlobalField` 5 → 0; gcft-119 −2,
+`Foundations.AdeleRing` 13 → 11; gcft-127 −1, `Foundations.SIdeles` 6 → 5; gcft-111 −3, `Foundations.LocalFieldAtPlace` 10 →
+7; gcft-143 −2 and gcft-141 −6, `Galois.PlacesOver` 18 → 16 → 10; gcft-191 −2 and gcft-192 −3, `Archimedean.Basic` 5 → 3 →
+0; gcft-331 −6 and gcft-332 −3, `IdealTheoretic.Modulus` 9 → 3 → 0; gcft-226, gcft-201 and gcft-03 move no figure of the
+table — rule 8 (d)); gcft-267 then adds its +2 scaffold (`InvariantMap.Reciprocity` 8 → 10): **332** sorries / 266 sorried
+declarations / baseline 332. The second, *build-certified* set of frontier figures — `python3
+scripts/blueprint_dag_check.py --lean`, the deliverable of gcft-03 (Part II, **`blueprint_dag_check.py --lean` now
+implements both senses of `\leanok` …**) — on the final merged tree: 222 nodes; 54 `\leanok` nodes = 35 reused upstream +
+19 proved in-repo; 647 `\lean{}` names = 241 reused upstream + 86 proved in-repo (kernel axiom-clean; re-derived by
+`#print axioms` at this review on the tree before gcft-267, which adds no `\leanok`) + 320 to prove (293 reach `sorryAx`,
+among them gcft-267's two new names, 27 already axiom-clean); 3 to-prove nodes whose declarations are all axiom-clean
+(`def:decomposition-group`, `def:global-ramification`, `def:global-dirichlet-density`). Strict debt stays 0; gcft-03 adds
+no marker of any class (gate check 6: 0 strict sites; `annotations.json` not in its diff). The only marker-class figure is
+still the 2 soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable; Mathlib's
+`RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; routed to `gcft-116` by name since the gcft-119 review).
+Open proposals: 2 (below; gcft-03 files none; gcft-267 released the reservation `upstream/local-cft/0004-cyclotomic-local-
+symbol`, see its entry). Dependency rows unchanged: the pins did not move (gate check 7: `cft=e73f1a8
+localClassFieldTheory=3a96363 mathlib=6c9a0a0`; the generated dashboard still reads `cft` 792 strict / 431
+respectTransparency and `localClassFieldTheory` 0 / 0 / 0; both dependency ledgers re-read at this review, unchanged since
+the gcft-02 review). Inherited debt unchanged by this task (no Lean, no dependency contact): the itemised CFT_clean contact
+of gcft-192 (15 `respectTransparency`, 2 `maxRecDepth`, 14 `erw`, 104 seams, all in CFT_clean's own count and annotated
+there) and gcft-105's marker-free local-cft contact stand as recorded. This review-time sync supersedes the gcft-267
+review's sync written at `746a042`, the gcft-192 review's at `0c64630` and the gcft-03 worker's merge-time sync at
+`536962a`. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -65,7 +70,7 @@ See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the depe
 | seam | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | | |
 | change / convert *(soft)* | 2 | 1 | `Foundations.AdeleRing` 2 (both in `AdeleRing.mulSingle`, one key, annotated removable, routed to `gcft-116`) | 0 |
-| **sorry frontier** | **330** | **49** | baseline 330 (`scripts/.sorry-baseline`); densest: `IdeleCohomology.GaloisAction` 35 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `IdeleCohomology.LocalFactors` 15 · `FormationModule.IdeleClassRep` 12 · `Archimedean.InvariantMap` 11 · `Foundations.AdeleRing` 11 · `Reciprocity.Existence` 11 · `SecondInequality.KummerTheory` 11; per directory (summed from the dashboard's per-module table): `Foundations` 39 (7 modules; `Place` 8 → 6 at gcft-108, 6 → 4 at gcft-107 and 4 → 2 at gcft-106, `GlobalField` 5 → 2 at gcft-103, gcft-101 and gcft-105, 2 → 1 at gcft-102 and 1 → 0 at gcft-104 (sorry-free), `AdeleRing` 13 → 11 at gcft-119, `SIdeles` 6 → 5 at gcft-127, `LocalFieldAtPlace` 10 → 7 at gcft-111) · `Galois` 29 (3; `PlacesOver` 18 → 16 at gcft-143 and 16 → 10 at gcft-141) · `IdeleCohomology` 70 (4) · `Archimedean` 11 (1; `Basic` 5 → 3 at gcft-191 and 3 → 0 at gcft-192 (sorry-free)) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 32 (5) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 21 (5; `Modulus` 9 → 3 at gcft-331 and 3 → 0 at gcft-332 (sorry-free)) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
+| **sorry frontier** | **332** | **49** | baseline 332 (`scripts/.sorry-baseline`; 330 + 2 anchored scaffold at gcft-267, the hard-node-6 route change); densest: `IdeleCohomology.GaloisAction` 35 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `IdeleCohomology.LocalFactors` 15 · `FormationModule.IdeleClassRep` 12 · `Archimedean.InvariantMap` 11 · `Foundations.AdeleRing` 11 · `Reciprocity.Existence` 11 · `SecondInequality.KummerTheory` 11; per directory (summed from the dashboard's per-module table): `Foundations` 39 (7 modules; `Place` 8 → 6 at gcft-108, 6 → 4 at gcft-107 and 4 → 2 at gcft-106, `GlobalField` 5 → 2 at gcft-103, gcft-101 and gcft-105, 2 → 1 at gcft-102 and 1 → 0 at gcft-104 (sorry-free), `AdeleRing` 13 → 11 at gcft-119, `SIdeles` 6 → 5 at gcft-127, `LocalFieldAtPlace` 10 → 7 at gcft-111) · `Galois` 29 (3; `PlacesOver` 18 → 16 at gcft-143 and 16 → 10 at gcft-141) · `IdeleCohomology` 70 (4) · `Archimedean` 11 (1; `Basic` 5 → 3 at gcft-191 and 3 → 0 at gcft-192 (sorry-free)) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 34 (5; `Reciprocity` 8 → 10 at gcft-267: +2 anchored scaffold, `thm:cyclotomic-norm-group` and `thm:sum-inv-zero-rat`) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 21 (5; `Modulus` 9 → 3 at gcft-331 and 3 → 0 at gcft-332 (sorry-free)) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
 
 | dependency | pinned rev | strict | respectTransparency | sorries | ledger |
 |---|---|---:|---:|---:|---|
@@ -81,9 +86,11 @@ compile; held for the operator/Edison under the non-zero-count policy — see th
 and `upstream/local-cft/0002-kummer-unramified-criterion/` (gcft-226; filed 2026-11-21, re-verified at its review:
 local-cft's own gate PASS on the patched scratch, 5 new headers / 0 existing headers changed, 0 markers added — Part
 III, the gcft-226 entry). Reserved by the task set (gcft-02; a proposal is the deliverable of each of these tasks, not
-yet filed): `upstream/local-cft/0001-adic-completion-local-field` (gcft-113), `0003-local-pow-index` (gcft-227),
-`0004-cyclotomic-local-symbol` (gcft-271); `upstream/cft/0001-tate-cohomology-pi` (gcft-173),
-`0002-tate-cohomology-colimit` (gcft-175), `0004-herbrand-lattice` (gcft-205).
+yet filed): `upstream/local-cft/0001-adic-completion-local-field` (gcft-113), `0003-local-pow-index` (gcft-227);
+`upstream/cft/0001-tate-cohomology-pi` (gcft-173), `0002-tate-cohomology-colimit` (gcft-175), `0004-herbrand-lattice`
+(gcft-205). **Released** (2026-11-22, gcft-267 review): `upstream/local-cft/0004-cyclotomic-local-symbol` (gcft-271) — the
+hard-node-6 assessment re-scoped gcft-271 to an in-repo corollary of the reciprocity law over `ℚ`; no local-cft change is
+needed for `∑_v inv_v = 0` (Part III, the gcft-267 entry); the number `0004` may be reused by the next local-cft proposal.
 
 *Sync addendum (2026-11-21, review of `gcft-226-kummer-unramified-criterion-upstream`, worker commit `c6d70f6`, branch
 base `7ecaccb`): the gate's `python3 dashboard/generate.py` on the branch is byte-identical to the committed
@@ -1184,6 +1191,39 @@ data-level `tateCohomologyPeriodicIso χ σ hσ hχ A j i : tateCohomology A (j 
 Chapters 4–7 (`thm:herbrand-s-ideles`, `thm:second-inequality`, local-cft's `natCard_H2_quotientToInvariants_units_of_isCyclic`
 pattern) stops re-iterating `cupWithChi`. Non-blocking nit kept for the next task touching the file: `natCard_algEquivReal`
 (gcft-191) inlines the three lines that are now `conjAe_ne_one`; fold them when `Archimedean/Basic.lean` is next edited.
+
+**Hard node 6 is not research: counting is blind at ramified places, and the law over `ℚ` needs only norm groups
+(gcft-267 review).** The brief (§3 item 6, §4, §6.5) left open whether `∑_v inv_v = 0` for cyclic `L/K` needs NSW's
+ramified cyclotomic symbols `(u, ℚ_p(ζ_{p^r})/ℚ_p) = σ_{u⁻¹}` (a Lubin–Tate computation local-cft does not contain) or
+follows from `#H²(G, C_L) = n` + surjectivity of `inv` + "a single nonvanishing computation". The gcft-267 assessment
+settled it by evidence, and the reviewer re-derived each step by hand: (i) NSW (8.1.15) uses the ramified symbols in
+exactly one place — step (c) for `k = ℚ` ("the computation of the local norm residue symbols at the primes `p | n` is much
+more involved, see [160] VI (5.3), V (2.4)", verified in the text extraction) — and the law for `ℚ(ζ_{ℓ^r})/ℚ` is
+*equivalent* to the full ramified formula on `ℤ_ℓˣ` (its wild part included), so route (i) was never "elementary norm
+groups + a normalisation": the norm group `N(ℚ_ℓ(ζ_{ℓ^r})ˣ) = ⟨ℓ⟩ × (1 + ℓ^rℤ_ℓ)` pins the symbol only up to an
+automorphism of `(ℤ/ℓ^r)ˣ`, and no local, Lubin–Tate-free proof of the wild part is known. (ii) The counting alternative is
+*impossible*: multiply `inv_ℓ` at one ramified place by a unit `c ∈ (ℤ/n)ˣ` — every premise (orders, exactness,
+surjectivity through an inert unramified place) survives, but for `L = ℚ(ζ_{ℓ^r})` the global image projects onto
+`Br(L_ℓ/ℚ_ℓ)`, so the twisted sum is nonzero; any proof must use a property of the ramified symbols beyond
+`K_vˣ/N ≅ G_v`. (iii) The property that suffices is *not* a value but two facts local-cft already has — the local cup
+formula `χ(rec a) = inv(ā ∪ δχ)` (NSW (7.2.12), `ClassFieldTheory.hOneQModZIsoHom_finiteRec_H0Iso_inv`) and injectivity
+of `normResidueMulEquiv` — together with the unramified normalisation `rec = Frob^{v}` (`normResidueMulEquiv_unramified`,
+Serre's sign) on classes split by fields *unramified* at `ℓ`: correct an `ℓ`-primary `α ∈ Br(ℚ)` by `β = (ℓb)‾ ∪ δχ'`
+for the `ℓ`-power cyclic subfield of `ℚ(ζ_q)`, `q ∣ Φ_{ℓ^K}(ℓ)`, `ℓb ≡ 1 mod q` (all of `β`'s invariants are Frobenius
+values or `0`, `∑ = χ'(σ_{ℓb}) = 0`, and `inv_ℓ(β) = χ'(σ_ℓ)` has order `ℓ^K`), then split the corrected class by
+`ℚ(ζ_{ℓ^r})` (ℓ = 2: `ℚ(ζ_{2^r})⁺` after the Hamilton quaternions kill `inv_∞`), write it as `ā ∪ δχ`, and read
+`inv_ℓ = 0` as "`a` is a local norm at `ℓ`", i.e. a congruence `≡ 1 mod ℓ^r` on the prime-to-`ℓ` part of `a` — which
+makes the sum of the unramified Frobenius values and the sign vanish. The blueprint records this as
+`thm:sum-inv-zero-rat` (a declared deviation from NSW) + `thm:cyclotomic-norm-group` (not an NSW statement; the only
+ramified input, elementary given `[ℚ_pˣ : N] = [L : ℚ_p]`), and the former research leaves `thm:local-symbol-cyclotomic`
+and `thm:reciprocity-cyclotomic-rat` become corollaries. Three lessons. (a) *An assessment task is a document built by
+tool calls* — three earlier attempts produced 64k tokens of silent deliberation and nothing on disk; the fourth wrote a
+Q1–Q7 skeleton first and settled one question per commit, and that is the shape to copy for the remaining research-level
+nodes (Ch11). (b) *"Research-level" in the brief means "NSW's proof uses an input we lack", not "no proof exists"*: before
+filing a dependency change, ask what property of the missing input the proof really uses — here the value of the
+symbol was never needed, only that it is injective with a known kernel. (c) *A route change lands as anchored scaffold*:
+the baseline may rise (here +2) when the DAG genuinely gains nodes whose statements must be pinned before their proof
+tasks start; the ledger says so in the mirror and the entry, and the proof tasks (gcft-282, gcft-283) repay it.
 
 **`blueprint_dag_check.py --lean` now implements both senses of `\leanok` in one kernel walk — it is the first check on
 any `\leanok` promotion, and it supersedes the interim `#print axioms` procedure (gcft-03 review).** The four notes above
@@ -6561,6 +6601,24 @@ as the standing rule requires: `lake build` (green), `python3 scripts/sorry_cens
 `main`'s baseline, as it must be — the branch has no Lean), `python3 dashboard/generate.py` (byte-identical to `main`'s
 committed `SUMMARY.md`), the gate (PASS, figures under *Gate*) and `--lean` (OK, figures under (a)).
 
+*Second sync (same review).* After the ledger commit `39ec95f`, `main` had moved again, to `746a042`
+(gcft-267-sum-inv-zero-assessment: `InvariantMap/Reciprocity.lean` +2 anchored scaffold sorries for the two new nodes
+`thm:cyclotomic-norm-group` / `thm:sum-inv-zero-rat`, 158 blueprint lines, 48 task files, its two ledger entries), so
+`git merge --no-edit main` once more: conflicts in `TechDebt.md` only (the mirror paragraph and the Part II tail — the
+gcft-267 note vs the gcft-03 notes; Part III auto-merged), resolved by the union rule, `main`'s side first, the mirror
+rewritten for the final tree; `content.tex` (gcft-267's node edits vs the branch's header comment), `SUMMARY.md`,
+`.sorry-baseline`, `Reciprocity.lean` and the task files auto-merged from `main`. Then `lake build` (green, 10924 jobs,
+0 own-module warnings, 266 sorry notices), `python3 scripts/sorry_census.py --set-baseline` (**332** = `--total` =
+`main`'s baseline — gcft-267's +2 is the scaffold exception its own entry records; this branch still moves no sorry),
+`python3 dashboard/generate.py` (byte-identical to `main`'s committed `SUMMARY.md`), the gate → `GLOBAL-CFT GATE PASS`
+(census 332 ≤ 332, dashboard fresh, `AXIOM SWEEP PASS — 1141 project decls scanned, 416 use sorryAx`, anchoring/naming
+OK, 0 own-module warnings, 0 strict sites, pins unchanged), and `--lean` → OK in 22 s: 222 nodes, 54 `\leanok` (35 + 19),
+167 to-prove; 647 names = 241 reused upstream + 86 proved in-repo + 320 to prove (293 reach `sorryAx`, including
+gcft-267's `Padic.mem_range_norm_cyclotomic_iff` and `Rat.inv_map_units_eq_zero`, classed `to prove, reaches sorryAx` as
+they must be; 27 axiom-clean); info line unchanged (the same 3 nodes). The *Mirror* figures below are those of the tree
+before this second sync (`main` @ `0c64630`); the mirror paragraph at the top of the file and this addendum carry the
+final tree's (332 / 49 files / 266 / 222 / 647).
+
 **Mirror.** Re-synced to the merged tree (the paragraph at the top): sorry frontier **330** (49 files), 264 sorried
 declarations, baseline 330; strict 0; soft 2 (1 file, 1 key); dependency rows unchanged (`cft` `e73f1a875` 792 / 431;
 `localClassFieldTheory` `3a963635f` 0 / 0 / 0, 6 soft; `mathlib` `6c9a0a07`); 2 open proposals, 6 reserved; the
@@ -6586,6 +6644,185 @@ axiom-clean and await `\leanok` from their certifying tasks: `def:decomposition-
 (iv) With this task merged, `tasks/gcft-03-dagcheck-proved-leanok.yaml` stops being the standing conflict site: no
 further "Updated" paragraph is needed there — a task that promotes a node now runs `--lean` and records its OK line in
 its own task file and review entry instead.
+
+---
+
+### 2026-11-22 — task gcft-267-sum-inv-zero-assessment (review of `aa8423e`, synced to `main` @ `0c64630` as `3da2058`; verdict approve)
+
+**Scope.** The hard-node-6 **assessment** (brief §3 item 6, binding: "the first worker on `InvariantMap/Reciprocity.lean`
+must assess whether the sum-zero statement can be derived from `#H²(G,C_L) ∣ n` + surjectivity + a single nonvanishing
+computation, or whether a ramified local computation is needed … record the finding in `notes:` and the ledger before
+attempting proofs"). Fourth attempt: the first three produced no artefact (64k tokens of silent deliberation, twice at
+`max_tokens`, once killed at 19 min); the operator's working rules (skeleton first, one sub-question per commit) are in the
+task description, and the worker followed them — commits `800fe8e` (Q1–Q7 skeleton) → `1090744` (Q1–Q3) → `9cea7d1` (Q4)
+→ `60d888a` (Q5) → `2180cc3` (Q6) → `2cd61d9` (Q7, decision) → `e8c2187` (edit plan) → `cc369dd` (scaffold) → `6b7db33`
+(blueprint) → `5265983` (two new tasks) → `bf1e0a9` (re-scope) → `ed25036` (bookkeeping) → `5e7cba5` (complete) →
+`d95388b` (merge `main` @ `d9386c5`) → `aa8423e` (merged-tree notes). `git diff --stat main...HEAD` at `aa8423e` (against
+`d9386c5`): 57 files, +832/−279. **Finding (copied into the ledger as the task requires):** `∑_v inv_v = 0` needs NEITHER
+the ramified cyclotomic symbols NOR a local-cft dependency change; the brief's counting alternative is impossible (twist
+countermodel); the chosen route (ii) reduces to `Br(ℚ)` as NSW does and then kills the invariant at `ℓ` with explicit
+classes split by fields unramified at `ℓ`, after which only the norm groups `N(ℚ_ℓ(ζ_{ℓ^r})ˣ) = ⟨ℓ⟩ × (1 + ℓ^rℤ_ℓ)` are
+needed — Part II, **Hard node 6 is not research …**, has the mathematics and my re-derivation. **What landed:** (1)
+`blueprint/src/content.tex` +125/−33 — two NEW nodes `thm:cyclotomic-norm-group` (`\lean{Padic.mem_range_norm_cyclotomic_iff}`;
+declared "not an NSW statement", with a complete proof sketch for `p` odd, `p = 2`, and the trivial `r = 0`, `(2,1)` cases)
+and `thm:sum-inv-zero-rat` (`\lean{Rat.inv_map_units_eq_zero}`; "NSW (8.1.15) after its reduction to `k = ℚ`; deviation from
+NSW: no ramified local symbol is evaluated", Steps 1, 2 (`ℓ` odd), 2 (`ℓ = 2`) written out); `thm:sum-inv-zero-cyclic`'s
+proof now `\uses` `thm:sum-inv-zero-rat` instead of `thm:reciprocity-cyclotomic-rat`; `thm:reciprocity-cyclotomic-rat` and
+`thm:local-symbol-cyclotomic` become corollaries (proof `\uses` rewritten; statements and `\lean{}` names unchanged);
+`\notready` and "RESEARCH-LEVEL" dropped from the three nodes; `rem:lean-conventions` F rewritten as the record of the
+decision. (2) `GlobalClassFieldTheory/InvariantMap/Reciprocity.lean` +82/−36 — the two anchored sorried statements, the
+module docstring and the docstrings of the three re-routed theorems updated, the two corollaries moved below
+`Rat.inv_map_units_eq_zero` (a related reorder: their future proofs use it); **every pre-existing statement
+byte-identical** (my check below). (3) Tasks: NEW `gcft-282-cyclotomic-norm-group` (← 115, 267) and
+`gcft-283-sum-inv-zero-rat` (← 261, 254, 282, 269, 150, 196, 255, 262, 115, 267); `gcft-273` ← 283 (not 272); `gcft-272`
+re-scoped as a corollary (← 268, 269, 283, 267); `gcft-271` re-scoped from "dependency change (local-cft), research" to an
+in-repo corollary (← 272, 282, 150, 267; keeps its `-upstream` id; proposal number `0004` released); the hard-node-6
+decomposition block refreshed in 264/265/268/269/270/271/272/273/282/283; the stale "gcft-271 keeps … (proposal 0004)"
+pending-upstream bullet removed from 43 downstream task files; `gcft-267` itself `complete` with the Q1–Q7 record, the
+edit plan, validation and two open points. (4) `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` 333 → 335 on the
+worker's merged tree. No `upstream/` proposal, no `annotations.json` change, no pin/script edit, no `docs/spine-brief.md`
+edit (operator-owned; the worker flagged that §3 item 6 / §4 / §6.5 are now superseded by `rem:lean-conventions` F).
+
+**Gate (my runs).** On `aa8423e`: `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS` (build green 10924 jobs, 0
+`error:`; census 335 ≤ baseline 335; dashboard fresh and agreeing; aggregator complete; `AXIOM SWEEP PASS — 1112 project
+decls scanned, 419 use sorryAx`; anchoring OK; naming lint OK; **own-module warnings 0**, 269 `declaration uses sorry`
+notices; 0 strict sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`). On the merged tree (`3da2058`
+= `aa8423e` + `main` @ `0c64630`): **PASS** — build green (10924 jobs), census **332 ≤ 332** (= 330 + 2), dashboard fresh
+and agreeing (`git status` clean after the gate), aggregator complete, `AXIOM SWEEP PASS — 1141 project decls scanned, 416
+use sorryAx` (gcft-192's 1141 / 414 on `main` + this branch's two sorried statements), anchoring OK, naming lint OK,
+**own-module warnings 0**, 266 notices, 0 strict sites, pins unchanged. `python3 scripts/blueprint_dag_check.py` (static)
+on both trees → OK: **222** nodes (220 + the two new), 221 with `\lean{}`, 635 names (312 reused / 323 NEW), 54 `\leanok`,
+167 to-prove, acyclic, depth 39, `chap:invariant-map` 19 → 21; `blueprint_uses_walk.py` → the same 4 aux-cache artifacts
+and 12 un-imported upstream names as at every review since gcft-01, nothing touching the hard-node-6 nodes;
+`uv run tend-task verify tasks` valid on both trees.
+
+**Reviewer's own checks (not replayed from the notes).** (a) Statement stability: a script extracted the statements of
+all six pre-existing theorems (`char_normResidueSymbol_eq_inv_cup`, `normResidueSymbol_eq_one_constantFieldExtension`,
+`Padic.normResidueMulEquiv_cyclotomic`, `Rat.normResidueSymbol_eq_one_cyclotomic`, `inv_map_units_eq_zero_of_isCyclic`,
+`inv_map_units_eq_zero`) and the three defs (`localSymbolComap`, `localSymbol`, `normResidueSymbol`) from `main` and from
+`HEAD`: **all byte-identical** — the "no statement changed" claim holds; `Rat.inv_map_units_eq_zero` is literally
+`IsGlobalField.inv_map_units_eq_zero` at `K := ℚ` (same instance arguments, same `(groupCohomology.functor ℤ Gal(L/ℚ)
+2).map (shortComplex ℚ L).f`, `K : Type`). (b) The new statements, `#check`ed in a `lake env lean` scratch and read against
+the blueprint: `Padic.mem_range_norm_cyclotomic_iff` says `x ∈ (Units.map (Algebra.norm v.completion : L →* _)).range ↔
+∃ (k : ℤ) (u : v.completionˣ), u ∈ v.integers.units ∧ Valued.v (u − 1) ≤ Valued.v (p ^ r) ∧ x = p ^ k * u` for `v` the place
+of `ℚ` with `v(p) < 1` (the shape of the pre-existing `Padic.normResidueMulEquiv_cyclotomic`), `L` an
+`IsCyclotomicExtension {p ^ r}` of `v.completion`, finite-dimensional — exactly `N(Lˣ) = ⟨p⟩ × (1 + p^rℤ_p)`, true for
+every `p`, `r` (I checked `r = 0`: `Valued.v (u − 1) ≤ 1` is vacuous for a unit and `⟨p⟩ × ℤ_pˣ = ℚ_pˣ`; `(2, 1)`: `L = ℚ_2`;
+`(2, 2)`: `⟨2⟩ × (1 + 4ℤ_2)` is the norm group of `ℚ_2(i)`, `5 = N(2 + i)`, `−1 ∉ N`), not vacuous, not weakened; the
+statement-level kernel closure reaches **no sorried project constant and no `CFT.*`/`LocalClassFieldTheory.*` constant**
+(Mathlib + `Foundations/Place` only). `Rat.inv_map_units_eq_zero`'s type reaches the sorried `IdeleGroup.inv` (gcft-261),
+`IdeleGroup.galRep` (gcft-163) and `IdeleClassGroup.shortComplex` (gcft-254) — all inside gcft-283's `depends_on` closure —
+and CFT_clean's `ClassFieldTheory.QModZ` / `cyclicTarget` (`AxiomsSubstrate`, marker-free `abbrev`/`def`s; the module's
+seams sit on `layer*`). (c) The mathematics of the route, re-derived by hand (Part II): `Φ_{ℓ^K}(ℓ) ≡ 1 mod ℓ` so `q ≠ ℓ` and
+`ord_q(ℓ) = ℓ^K`; `σ_ℓ` has order exactly `ℓ^K` in the `ℓ`-Sylow quotient of `(ℤ/q)ˣ` (the subgroup of order `ℓ^K` lies in
+the Sylow, on which the quotient is injective); every invariant of `β` is a Frobenius value or `0` (`ℓb ∈ 1 + qℤ_q ⊆
+N(ℚ_q(ζ_q)ˣ)`, `ℓb > 0`), `∑ = χ'(σ_{ℓb}) = χ'(1) = 0`; Step 2: `inv_ℓ(α') = 0` + local (7.2.12) + `G_ℓ = G` + `χ` faithful ⇒
+`a ∈ N(M_ℓˣ)` ⇒ `u := sign(a) ∏_{p≠ℓ} p^{v_p(a)} ≡ 1 mod ℓ^r` ⇒ `χ(σ_u) = 0`; `ℓ = 2`: `(−1,−1)` has invariants `½` at `∞`
+and `2` only; `M_+ = ℚ(ζ_{2^r})⁺` is real cyclic with `N(M_{+,2}ˣ) = ⟨2⟩ × {±1}(1 + 2^rℤ_2)` — `2 = N(2 + η_r)` from
+`(1+ζ)(1+ζ⁻¹) = 2 + η_r` and `N_{ℚ(ζ)/ℚ}(1+ζ) = Φ_{2^r}(−1) = 2`, `−1 = N(1 + η_r)` from `ψ_r(x) = ψ_{r−1}(x² − 2)`, `ψ_3 =
+x² − 2`, `ψ_r(−1) = −1` (checked at `r = 3`: `N_{ℚ(√2)/ℚ}(1 + √2) = −1`, `5 ∉ N`), index `2^{r−2} = [M_+ : ℚ]`; the norm
+groups for `p` odd (`(1 + pℤ_p)^{φ(p^r)} = 1 + p^rℤ_p`, index `φ(p^r)` both sides) and `p = 2` (`N(ℤ_2[ζ]ˣ) ⊆ N(ℤ_2[i]ˣ) ⊆ 1 +
+4ℤ_2` since a unit `a + bi` has exactly one of `a, b` odd; procyclic `1 + 4ℤ_2` forces `1 + 2^rℤ_2`); the worked example
+`ℓ = 3, q = 13, b = 22, a = 66`. (d) The Q4 countermodel is valid: the twist `inv_ℓ ↦ c·inv_ℓ` (`c ∈ (ℤ/n)ˣ`) preserves
+`#(A/B) = n`, exactness and surjectivity (witnessed at an inert unramified place) but, for `L = ℚ(ζ_{ℓ^r})`, `B ↠ A_ℓ`
+(density of `ℚ` in `ℚ_ℓ` against the open norm group) makes the twisted sum nonzero — so no derivation from those premises
+exists; what breaks the twist is precisely the unramified normalisation of `inv_ℓ` on `Br(ℚ_ℓ)` transported through
+`inv_inf`, which is what route (ii) uses. (e) NSW (8.1.15) re-read in the text extraction (`/tmp/gcft00/nsw.txt`, pp.
+435–437): the proof structure the worker reports — surjectivity via an inert prime, `#H²(G,C_K) = [K:k]`, "it remains to
+show that inv is trivial on the image of `H²(G,Kˣ)` … without the assumption of `K|k` being cyclic", reduction to `k = ℚ`
+and a cyclic `K ⊆ ℚ(ζ_n)`, periodicity `ā ∪ δχ`, `(a, K|k) = 1` — and the sentence "The argument in the case `k = ℚ` is
+similar, but the computation of the local norm residue symbols at the primes `p | n` is much more involved, see, e.g.,
+[160], chap. VI, (5.3) and chap. V, (2.4)" are verbatim; the deviation is therefore exactly where the worker says. (f)
+The local-cft / CFT_clean names cited in Q5 re-grepped in the pinned packages: `normResidueMulEquiv(_unramified)` (with
+the `+v_K(x)` Serre sign in its docstring), `localReciprocityMap*`, `exists_range_units_map_norm_le`, `inv_inf`, `inv_res`,
+`hOneQModZIsoHom_finiteRec_H0Iso_inv`, `naturality_cor_rec`, `recLayer_compatible`,
+`abelianizedProj_localReciprocityMap_eq_one_iff`, `universalNormSubgroup_eq_bot` all present; `inv_cor` absent, as
+claimed. (g) Task graph: the `depends_on` closures of gcft-271/272/273/282/283 recomputed from the YAML; the
+"Pending upstream" lists match the `-upstream` tasks in each closure exactly (7 / 7 / 7 / 1 / 7); every proof-`\uses`
+edge of the three rewritten nodes maps to a `depends_on` entry (283 ↔ 282, 269, 150, 196, 255, 262; 272 ↔ 283, 269, 268;
+271 ↔ 272, 282, 150); no new `\leanok`, so gcft-03's scope is untouched. (h) No marker of any class in the diff (`grep`
+for `erw`, `set_option`, `respectTransparency`, `maxHeartbeats`, `change`, `convert`, `nolint`, `native_decide`,
+`unsafe`, `implemented_by`: nothing); both new declarations carry docstrings naming their NSW status; module docstring
+updated (Main statements, Implementation notes); character line lengths ≤ 100 (0 warnings from source). (i) Both
+dependency ledgers re-read (`cft` §G43 latest, 792 / 431; `localClassFieldTheory` 0 / 0 / 0, 6 soft sites annotated) —
+unchanged.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — pre-existing statements byte-identical; the two
+new statements say what their nodes say and the nodes say what NSW says where NSW says it (`thm:sum-inv-zero-rat` = NSW
+(8.1.15) at `k = ℚ`, with the deviation in the proof declared in the node, the docstring and `rem:lean-conventions` F;
+`thm:cyclotomic-norm-group` declared "not an NSW statement" and verified true for all `p, r`); `K : Type`; NF-only
+declarations under `Rat.*`/`Padic.*` as the pre-existing scaffold; the `inv` normalisation the route relies on
+(`rec = Frob^{+v}`, Serre) is local-cft's documented convention; `SeparableClosure` does not arise. 2 right stacks: **PASS**
+— the route uses local-cft's `normResidueMulEquiv` (injectivity, unramified normalisation), `inv_inf`/`inv_res`, the local
+cup formula, and CFT_clean's periodicity; no second local theory, nothing re-derived (the norm-group lemma is a *new*
+statement local-cft does not have, stated at `v.completion` through the gateway instance). 3 reference discipline: **PASS**
+— NSW only; the dipole correction is the worker's own argument from NSW's ingredients, documented as a deviation; no other
+formalisation named or copied. 4 genuinely proved: **n/a for proofs** (none) — for the assessment: the finding is
+evidence-based (NSW text, `#check`ed API, a valid countermodel, a hand-verified route) and the one unproved element — the
+dipole route itself — is stated by the worker as "checked by hand, not formalised; gcft-283 is where it is proved; route (i)
++ the Lubin–Tate/Dwork core upstream is the fallback", which is the honest framing; the brief's hard-node discipline
+("record before attempting proofs") is met. 5 quality: **PASS** — 0 own-module warnings, no marker, docstrings, Mathlib
+naming (`mem_range_norm_cyclotomic_iff`; the pre-existing `Padic` namespace for statements at `v.completion` is kept for
+consistency — see follow-up (iv)). Debt ledger updated and committed: this entry, the Part II note, the mirror (frontier,
+proposals line). Dependency proposals: none filed (`STATEMENT-HEADERS CHANGED`: n/a); the two open proposals on `main`
+untouched; the reservation `local-cft/0004` released. Sync: `main` moved once during the review (`0c64630`, gcft-192);
+merged by me before the ledger commit (`3da2058`): conflicts only in `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`
+(both regenerated on the merged tree), `TechDebt.md`/`content.tex`/`upstream-suggestions.md`/task files auto-merged, no
+`.lean` overlap; gate PASS on the merged tree; HEAD contains `main` @ `0c64630`.
+
+**Mirror.** Re-synced (paragraph and frontier row at the top of this file, regenerated on the merged tree): **332** sorries
+/ **49** files / 266 sorried declarations / baseline 332; `InvariantMap` 32 (5) → 34 (5) — `Reciprocity` 8 → 10; strict 0,
+soft 2 (one key, routed to `gcft-116`); dependency rows unchanged; open proposals 2 (`cft/0003`, `local-cft/0002`),
+reservation `local-cft/0004` released. **Debt added:** none (no marker, no annotation). **Debt removed:** none (the touched
+declarations carried none). **Net delta:** strict 0 → 0, soft 2 → 2, inherited: no proof added, 0 new (statement-level
+contacts only, itemised in check (b)). **Frontier:** against `main` @ `d9386c5` (the worker's base) 333 → 335; against
+`main` @ `0c64630` (the merge target) **330 → 332** sorries / 264 → 266 sorried declarations (baseline 330 → 332) — the
+**anchored-scaffold exception** (Part I §1; worker brief step 3), the first rise since the scaffold, justified by the DAG
+change and recorded as such in the mirror; 369 → 332 since the scaffold; `\leanok` 54 → 54, to-prove 165 → 167 (two new
+nodes), `\notready` nodes 8 → 5 — the three of hard node 6 gone (now "hard", not "research"), the five of Ch11
+(`thm:hecke-l-continuation`, `thm:hecke-l-nonvanishing`, `thm:chebotarev`, `def:global-dirichlet-density`,
+`thm:ff-chebotarev`) remain, so Ch11 is the only research chapter. **Lessons learnt:** Part II, **Hard node 6 is not research …** (the three lessons: assessments are documents
+built by tool calls; "research-level" means a missing NSW input, so ask which *property* of it the proof uses; a route
+change lands as anchored scaffold and the ledger says so). **Where the difficulty lies (for the owners of the new
+nodes):** *gcft-283* — (α) the splitting step needs "the `ℓ`-part of `[ℚ_p(ζ_{ℓ^r}) : ℚ_p]` is unbounded in `r` for
+`p ≠ ℓ`", which the *existential* statement of `thm:cyclotomic-local-degrees` does not deliver (the node's proof derives it
+from `IsCyclotomicExtension.Rat.inertiaDeg_eq` + `autEquivPow`); state it once as an anchored helper shared with
+gcft-264's number-field proof rather than twice; (β) "`res_M α' = 0` ⇒ `α' = ā ∪ δχ`" is inflation–restriction in degree
+2 (Hilbert 90 for `H¹`) + CFT_clean's cyclic periodicity (`groupCohomology.cyclic_periodicity`, as gcft-192 used it) —
+check the degree-2 inf–res shape in CFT_clean/Mathlib before writing it; (γ) the bookkeeping across three splitting fields
+(`L`, `M'`, `M`) runs through `thm:sum-local-inv-inf-res` and the finite-level Hasse principle for `LM'M/M`; (δ) the
+`ℓ = 2` norm group of `ℚ_2(ζ_{2^r})⁺` is NOT an instance of `thm:cyclotomic-norm-group` and must be its own anchored
+helper of `thm:sum-inv-zero-rat` (the task file already says so); (ε) `Padic.mem_range_norm_cyclotomic_iff` is used at
+`r = 1` for `q` (Step 1) and at `r` for `ℓ` (Step 2) — the `r = 1` use needs `M'_q ⊆ ℚ_q(ζ_q)` ⇒ `N(ℚ_q(ζ_q)ˣ) ⊆ N(M'_qˣ)`
+(norm transitivity), plus the identification of the completion of the global `M'` at `q` with a subfield of the local
+cyclotomic field — the same comparison gcft-271 needs. *gcft-282* — total ramification of `ℚ_p(ζ_{p^r})/ℚ_p`
+(`cyclotomic_prime_pow_comp_X_add_one_isEisensteinAt` + `IsEisensteinAt.irreducible` over the DVR `v.integers`),
+`[ℚ_pˣ : N] = [L : ℚ_p]` from `normResidueMulEquiv` (needs `IsGalois`, from `IsCyclotomicExtension.isGalois`), and the
+`1 + p^kℤ_p` filtration arithmetic (`(1 + p^kℤ_p)^p = 1 + p^{k+1}ℤ_p`, surjectivity of `x ↦ x^{p−1}`) at `v.completion`,
+where Mathlib's `Padic`/`PadicInt` API does not apply — that is where the work is; compare with `ℚ_[p]` only through a
+ring isomorphism if one pays off. *gcft-271* — the statement's abstract `L` versus the completion of the global
+`ℚ(ζ_{p^r})` at `p`: naturality of `normResidueMulEquiv` along an `≃ₐ` of extensions is not stated in local-cft (Q5); if
+the in-repo transport is heavy, a thin upstream lemma is the honest route (a *new* local-cft proposal, numbered after
+`0003`). *gcft-273/272*: formal once 283 lands (inflation + corestriction; characters separate points of a finite abelian
+group).
+
+**Inherited.** Nothing new: the contribution adds no proof. For the record, the proofs this route will produce lean on
+exactly the CFT_clean surface gcft-192 itemised (cyclic periodicity, `TateCohomology.tateCohomologyIsoNormQuotient`; 15
+`respectTransparency` flags, 2 `maxRecDepth`, 14 `erw`, 104 seams in CFT_clean's own count, §G-referenced there) plus
+local-cft (0 strict, 0 respectTransparency; its 6 soft `convert` sites annotated); the two new statements' kernel contact is
+`QModZ`/`cyclicTarget` only (marker-free).
+
+**Follow-ups (non-blocking).** (i) **Operator:** `docs/spine-brief.md` §3 item 6, §4 (row "ramified cyclotomic reciprocity
+symbol, if hard node 6 needs it") and §6.5 are superseded by `rem:lean-conventions` F — a one-line pointer in the brief
+would stop the next reader from re-opening the question; the brief is operator-owned, so no worker/reviewer edit. (ii) The
+hard-node-6 critical path is unchanged in length (depth 39) but its research marker is gone: the longest to-prove chain
+still runs `… → thm:sum-inv-zero-cyclic → def:global-inv-cyclic → …`; gcft-282 (elementary, `← 115`) is a day-one
+parallel front and should be scheduled ahead of 283. (iii) `tasks/gcft-271-…-upstream.yaml` keeps its `-upstream` id
+although it no longer files a proposal (no tooling keys on the suffix, per the worker; the title and body say so) — rename
+only if the task tooling gains such a key. (iv) `Padic.*` as the namespace of statements about `v.completion` for `v ∣ p`
+(gcft-01 review note (v)) is now a permanent in-repo choice rather than a pre-proposal one; a Mathlib move would re-home the
+three `Padic.*` names under the namespace of the actual type — record at PR time, not now. (v)
+`tasks/gcft-03-dagcheck-proved-leanok.yaml` remains the standing conflict site (unchanged by this task: no `\leanok` moved).
 
 ---
 
