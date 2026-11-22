@@ -98,3 +98,14 @@ notes: |
     needs no new import in either target file. The S1 row and progress paragraph of
     `dashboard/upstream-suggestions.md` are updated; M2 in `TechDebt.md` is left to the reviewer
     (reviewer-owned ledger).
+  - Sync with main (2026-11-22): merged main @8b394a1 (gcft-103/105/107/111/119/127/191/331/226/143/201/
+    101 work, ops changes, the gcft-267 operator note). Lean merged cleanly (gcft-105's
+    `of_finiteDimensional` and this task's instance are disjoint hunks of `GlobalField.lean`, which is now
+    down to 1 sorry, gcft-104's). Bookkeeping conflicts resolved: `dashboard/SUMMARY.md` and
+    `scripts/.sorry-baseline` regenerated on the merged tree (census main 346 -> merged 345, this task's
+    -1); `dashboard/upstream-suggestions.md` index keeps this branch's S1 row and main's S2 row
+    ("drafted (in-repo, gcft-111)"). gcft-03 scope += `thm:function-field-finite-quotients` (on the merged
+    tree `blueprint_dag_check.py --lean` FAILS on exactly thirty names, the twenty-nine recorded there and
+    this one; static run OK, 268 reused / 342 NEW). Kernel walk on the merged tree (scratch, same graph
+    as `scripts/axiom_sweep.lean`): no project declaration depends on the instance yet, so no downstream
+    `\leanok` sweep applies; 469 of 1048 project decls use sorryAx. `tend-task verify tasks`: valid.

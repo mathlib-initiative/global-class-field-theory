@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-331-ray-class-group
 title: "Ch10 Ideal-theoretic: Ray class groups Cl_𝔪 = I^𝔪 / P_{𝔪,1}"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-01-scaffold
@@ -72,3 +72,56 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 6 in 2 declaration(s). No worker session yet.
+
+  DONE (worker session, 2026-11-21; branch off main @7ecaccb). All 6 listed sorries filled, explicit data
+  unchanged (the scaffold carriers are the blueprint's explicit subgroups — no choice); census 369 -> 363
+  (delta -6, baseline set to 363); 0 new strict debt; no dependency proposal needed.
+  - `NumberField.Modulus.idealsCoprime` (I^m): one/mul/inv from Mathlib's `FractionalIdeal.count_one`,
+    `count_mul` (units are nonzero), `count_inv`.
+  - `NumberField.Modulus.raySubgroup` (K_{m,1}): one = 1/1; mul: (bb')/(cc') with
+    `(cc') = (c)(c')` coprime to m_f (`IsCoprime.mul_left`) and bb' - cc' = b(b' - c') + c'(b - c);
+    inv: c/b, with (b) + m_f >= (c) + m_f = (1) because c = b - (b - c); positivity at m_inf through
+    the real embedding (`map_mul`, `map_inv0`).
+  - New sorry-free API (listed in the `\lean{}` of def:ray-class-group, `-- blueprint:` anchored):
+    `Modulus.mem_idealsCoprime`, `Modulus.mem_raySubgroup` (Iff.rfl; the latter `omit [NumberField K]`,
+    as `raySubgroup` only needs `[Field K]`) and `Modulus.map_raySubgroup_le_idealsCoprime`
+    (P_{m,1} <= I^m: for a = b/c neither b nor c lies in a prime p | m_f, so v_p(a) = 0 via
+    `count_coeIdeal` + `Associates.count_ne_zero_iff_dvd`) — so the `subgroupOf` in `RayClassGroup` is
+    the honest P_{m,1}; meant for gcft-332 (kernel of `toClassGroup`) and the idele/ray class comparison.
+  - Blueprint certification: `#print axioms` (scratch) = [propext, Classical.choice, Quot.sound] for
+    `NumberField.Modulus`, `Modulus.idealsCoprime`, `Modulus.raySubgroup`, the three API lemmas,
+    `NumberField.RayClassGroup` and its `CommGroup` instance -> `\leanok` added to def:modulus and
+    def:ray-class-group (definitions, no proof environment); the def:ray-class-group prose now spells
+    out the explicit Lean encoding. The remaining 3 sorries of Modulus.lean (`toClassGroup`, `finite`,
+    `toClassGroup_surjective`) are thm:ray-class-group-finite = gcft-332, untouched.
+  - Review-tool remarks (not gate checks, pre-existing): `blueprint_dag_check.py --lean` check 6 probes
+    only the upstream imports, so it will report in-repo `\leanok` names as unresolved (static mode OK);
+    the `blueprint_uses_walk.py --deep` owner heuristic maps the auto-named instance
+    `NumberField.instCommGroupRayClassGroup` to def:number-field (prefix `NumberField`) and so reports an
+    inverted def:number-field -> def:modulus pair; the default reviewer walk shows no pair for these
+    nodes. The reviewer may want to bump S13 in dashboard/upstream-suggestions.md (definitions done).
+  - Validation: `lake build` green (0 own-module warnings); `python3 dashboard/generate.py`;
+    `python3 scripts/sorry_census.py --set-baseline` (363); `bash scripts/global-cft-gate.sh` ->
+    GLOBAL-CFT GATE PASS (axiom sweep 1027 decls); `python3 scripts/blueprint_dag_check.py` OK;
+    `pdflatex print.tex` OK.
+
+  MERGE (2026-11-22, worker; merge-conflict resolution, not a review). The orchestrator's merge into main
+  failed (merge race: main had received gcft-108, gcft-103, gcft-226, gcft-143, gcft-201 and gcft-101, all
+  branched from 7ecaccb). Merged main @6466f2f into the branch as one merge commit (resolutions against
+  57fa3d2 and d7fa2af were aborted when main moved). Lean, blueprint, upstream/ and scripts merged clean;
+  bookkeeping resolved per TechDebt.md Part II **A merge race between two approved proof tasks ...**:
+  - `scripts/.sorry-baseline` + `dashboard/SUMMARY.md` regenerated: 363 -> 357 against main (this task's
+    -6); 369 -> 357 since the scaffold = gcft-108 -2, gcft-103 -1, gcft-143 -2, gcft-101 -1, gcft-331 -6.
+    The baseline file had merged WITHOUT a conflict as 363 (both sides fell 369 -> 363); regenerated anyway.
+  - `dashboard/upstream-suggestions.md`: S13 ours, S1/S14 main's; the review's S15 (`FractionalIdeal.count`)
+    renumbered S16 (gcft-226 had taken S15), section moved after S15; index row added for main's S15.
+  - TechDebt.md: both parents' sections verbatim (union verified mechanically), gcft-331's two Part II
+    notes and review entry appended byte-for-byte from a43cced, mirror re-synced as a worker sync, a Part
+    II merge note and a Part III merge entry.
+  - tasks/gcft-03-dagcheck-proved-leanok.yaml: scope += def:modulus, def:ray-class-group (15 in-repo
+    \leanok names); depends_on += this task (as the gcft-103 and gcft-101 merges did).
+  Merged-tree validation: GLOBAL-CFT GATE PASS (357 <= 357; AXIOM SWEEP 1032 decls / 492 sorryAx; 287
+  sorry notices, 0 other own-module warnings); `#print axioms` of this task's 8 names = [propext,
+  Classical.choice, Quot.sound]; Modulus.lean compiles from source (only gcft-332's 3 sorry notices);
+  kernel closure Mathlib-only; blueprint_dag_check static OK (40 \leanok); PDF 44 pages; tend-task verify:
+  task set is valid. Status stays complete.
