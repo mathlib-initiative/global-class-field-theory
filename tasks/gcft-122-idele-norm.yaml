@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-122-idele-norm
 title: "Ch0 Foundations: The idèle absolute value and the degree"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-103-global-field
@@ -77,3 +77,79 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 6 in 2 declaration(s). No worker session yet.
+
+  Worker session 2026-11-22 (detached HEAD fast-forwarded to main @a8f934f before any edit) — COMPLETE. All 6 listed
+  sorries are gone: `IsGlobalField.IdeleGroup.absValue` (Units.mk0 nonzero proof, map_one', map_mul',
+  continuous_toFun) and `IsGlobalField.IdeleGroup.degree` (map_one', map_mul') are sorry-free and axiom-clean
+  (`#print axioms`: propext, Classical.choice, Quot.sound), and so is `IsGlobalField.IdeleClassGroup.absValueOne`.
+  Data and signatures unchanged (the pinned `toFun`s are kept verbatim; only the proof fields were filled). Census
+  312 -> 306 on the branch (delta -6), 309 (main @5557f05) - 6 = 303 on the merged tree; strict debt 0 -> 0 (no
+  marker, no annotation, no `change`/`erw`/`set_option`); no dependency proposal (Mathlib + in-repo only).
+
+  Route (node `def:idele-norm`; a `proof` environment with the route below was added, `\leanok` on statement and
+  proof):
+  - Local API: `|·|_v` multiplicative, `|1|_v = 1`, `|x|_v ≠ 0` for `x ≠ 0` (`FinitePlace.normalizedAbs_*` via
+    `map_mul`/`map_one` of `WithZeroMulInt.toNNReal` and `Valued.v`; `Place.normalizedAbs_*` add `nnNorm_mul`/
+    `nnNorm_one` at the archimedean places); `v(xy) = v(x) + v(y)`, `v(1) = 0` through `ord_eq_neg_log`
+    (`v(x) = -WithZero.log (Valued.v x)`, `WithZero.toAdd_unzero_eq_log`, `WithZero.log_mul`). A unit `u` of `K_v` with
+    `u, u⁻¹ ∈ 𝒪_v` has valuation 1 (`valued_eq_one_of_mem_integers`, from Mathlib's
+    `adicCompletionIntegers.isUnit_iff_valued_eq_one`), so `|u|_v = 1` and `v(u) = 0`.
+  - Finiteness: every idèle is an `S`-idèle (gcft-127's `sIdeles`/`mem_sIdeles`) for a finite `S ⊇ S_∞`
+    (`exists_mem_sIdeles`: the non-integral places of `α`, `α⁻¹` plus the finitely many archimedean places,
+    `IsGlobalField.finite_infinitePlace`), and `|α_v|_v = 1` off `S` (`mulSupport_normalizedAbs_subset`). Hence
+    `hasFiniteMulSupport_normalizedAbs` (map_mul' by `finprod_mul_distrib`), `finprod_normalizedAbs_ne_zero`
+    (`finprod_induction`), and `hasFiniteSupport_ord_mul_degree` (degree's map_mul' by `finsum_add_distrib`).
+  - Continuity (`continuous_finprod_normalizedAbs`), pointwise and without using the hom property: near `α₀ ∈ J_{K,S}`,
+    on the open `J_{K,S}` (gcft-127's `isOpen_sIdeles`), `∏ᶠ` is the finite product over `S`
+    (`finprod_eq_prod_of_mulSupport_subset`), continuous by `continuous_finsetProd`, the continuous components
+    (`continuous_component`: `Units.map` of the continuous evaluation) and `Place.continuous_normalizedAbs_units`
+    (norm at `∞`; locally constant at a finite place by `Valued.locally_const`). Into the units `ℝ≥0ˣ`:
+    `Units.continuous_iff`, the inverse half by `Continuous.inv₀` (`ContinuousInv₀ ℝ≥0`).
+  - Import: `Foundations/IdeleNorm.lean` now imports `Foundations/SIdeles.lean` (which publicly imports `AdeleRing`)
+    instead of `AdeleRing` directly, to reuse `sIdeles`, `mem_sIdeles`, `isOpen_sIdeles` rather than re-proving the
+    openness; no cycle (SIdeles imports only AdeleRing).
+
+  What landed (`GlobalClassFieldTheory/Foundations/IdeleNorm.lean`; every declaration of the node carries
+  `-- blueprint: def:idele-norm` and is in the node's `\lean{}`, 32 names): the 3 original names; the 6 pre-existing
+  sorry-free helpers anchored per the gcft-01 hygiene item (`constantFieldCard`, `FinitePlace.natCard_residueField_ne_zero`
+  (not in the hygiene list, anchored for completeness), `FinitePlace.normalizedAbs`, `FinitePlace.degree`,
+  `FinitePlace.ord`, `Place.normalizedAbs`); 23 new sorry-free helpers — `FinitePlace.{normalizedAbs_mul,
+  normalizedAbs_one, normalizedAbs_ne_zero, valued_eq_one_of_mem_integers, normalizedAbs_eq_one_of_mem_integers,
+  continuous_normalizedAbs_units, ord_eq_neg_log, ord_mul, ord_one, ord_eq_zero_of_mem_integers}`,
+  `Place.{normalizedAbs_mul, normalizedAbs_one, normalizedAbs_ne_zero, continuous_normalizedAbs_units}`,
+  `IdeleGroup.{continuous_component, exists_mem_sIdeles, mulSupport_normalizedAbs_subset,
+  hasFiniteMulSupport_normalizedAbs, finprod_normalizedAbs_ne_zero, continuous_finprod_normalizedAbs,
+  coe_absValue_apply, hasFiniteSupport_ord_mul_degree, toAdd_degree_apply}` (the last two `rfl` value lemmas are for
+  gcft-123's product formula and the degree users). Helpers sit in their namespace sections immediately above their
+  users; nothing reordered; `omit [IsGlobalField K] in` on the 6 lemmas that do not need it (the `unusedSectionVars`
+  linter), as in `LocalFieldAtPlace.lean`. Module docstring (Main definitions/statements, Implementation notes) and the
+  `degree` docstring updated. `#lint in GlobalClassFieldTheory.Foundations.IdeleNorm`: 0 errors in 36 declarations.
+
+  Blueprint: `def:idele-norm` — `\lean{}` = the 32 names, statement text extended by the local data (no change to the
+  mathematical statement), proof environment added with `\uses{def:s-ideles, thm:infinite-place-global}`, `\leanok`
+  on both. Hygiene edges exposed by the anchoring (the reviewer walk showed them as the only 2 real unreachable pairs):
+  `def:idele-norm` added to the statement `\uses` of `thm:local-pow-index` (`Place.index_range_powMonoidHom` mentions
+  `Place.normalizedAbs` in its type) and of `def:ff-constant-extension` (`constantFieldExtension` uses
+  `constantFieldCard`, `localDegree_constantFieldExtension` mentions `FinitePlace.degree`); both acyclic.
+
+  Not done, on purpose (for the reviewer): NSW's identity `|α| = q^{-deg α}` for function fields is prose in the node
+  (not one of the node's Lean declarations, and not a listed sorry); it is now marked "\emph{Prose only, not realised
+  by a declaration}" in the node, the module docstring and the `degree` docstring. It needs `#κ(v) = q^{deg v}`, i.e. the
+  constant field `κ = integralClosure ⊥ K` is finite (linear disjointness of `κ` and `𝔽_p(t)`) and embeds in every
+  `κ(v)`; a natural follow-up node if a downstream proof needs `absValueOne = ker degree` for function fields. No
+  upstream-suggestions entry: the new lemmas are `IsGlobalField`-level (Mathlib has no `IsGlobalField.AdeleRing`); the
+  Mathlib inputs used all exist (`isUnit_iff_valued_eq_one`, `Valued.locally_const`, `WithZero.log_mul`,
+  `finprod_mul_distrib`, `continuous_finsetProd`, `Units.continuous_iff`). Pre-existing curiosity confirmed: instance
+  search fails on `Place.completion (Sum.inl v)` (the `Sum.inl` term has type `FinitePlace K ⊕ InfinitePlace K`, not
+  `Place K`, and `Place` is not reducible, so `Place.instFieldCompletion ?v` cannot be assigned at instance
+  transparency); the proofs avoid it by proving the `.inl`/`.inr` cases from `FinitePlace`/`w.Completion` lemmas
+  (`exact`, explicit `(α := w.Completion)` arguments), never synthesising at `Place.completion (Sum.inl _)`.
+
+  Validation (merged tree = main @5557f05 + this branch): `lake build` green (10938 jobs), 0 own-module warnings, 241
+  anchored `declaration uses sorry` notices; `python3 dashboard/generate.py` (303 sorries, strict 0);
+  `python3 scripts/sorry_census.py --set-baseline` (303); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
+  (see final_result); `python3 scripts/blueprint_dag_check.py --lean` -> OK (492 `\leanok` names resolve: 242 upstream +
+  250 proved in-repo, axiom-clean); `python3 scripts/blueprint_uses_walk.py --deep` -> reviewer walk 0 real
+  unreachable pairs (5 aux-cache artifacts, as on main), deep walk 80 real pairs, none involving `def:idele-norm`; the
+  printed FAIL is the standing one. `pdflatex print.tex` (two passes) clean, no undefined reference. Pre-merge branch
+  figures (on main @a8f934f): census 312 -> 306, gate PASS (1338 decls / 333 sorryAx against main's 1298 / 336).
