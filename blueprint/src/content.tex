@@ -1291,17 +1291,78 @@ function fields), is finite. (Mathlib.)
 
 \begin{theorem}[The $S$-unit theorem for function fields]
 \label{thm:ff-units}
-\lean{FunctionField.rank_sUnits}
+\lean{FunctionField.rank_sUnits, FunctionField.finite_setOf_forall_mem,
+  FunctionField.finite_quotient_ringOfIntegers_sup_ringOfIntegersAtInfinity,
+  FunctionField.exists_notMem_forall_ne_mem, FunctionField.closure_insert_range_frobenius_eq_top,
+  FunctionField.isOfFinOrder_of_forall_mem, FunctionField.valuationOfNeZero_eq_one_of_forall_ne,
+  FunctionField.exists_valuationOfNeZero_ne_one,
+  RatFunc.exists_mem_degreeLT_X_pow_mul_sub_mem_valuationSubring,
+  Algebra.IsSeparable.of_adjoin_range_frobenius_eq_top,
+  Subfield.closure_insert_range_frobenius_eq_top_of_notMem,
+  IsGlobalField.FinitePlace.mem_iff_valuation_le_one,
+  IsGlobalField.FinitePlace.mem_iff_valuationOfNeZero_le_one,
+  IsGlobalField.FinitePlace.mem_unitGroup_iff_valuationOfNeZero_eq_one,
+  IsGlobalField.FinitePlace.exists_notMem_forall_ne_mem_notMem_range_frobenius,
+  IsGlobalField.finiteDimensional_adjoin_of_transcendental,
+  IsGlobalField.isSeparable_adjoin_of_transcendental,
+  IsGlobalField.exists_valuationOfNeZero_of_forall_ne_mem}
 \uses{def:s-units, thm:ff-places-partition, thm:class-group-finite, def:global-field}
+\leanok
 For a global function field and a finite nonempty set $S$ of places, $K_S^\times$ is finitely
-generated with torsion the nonzero constants and rank $\#S-1$. (NSW VIII~\S3 uses it; proof not in
-NSW.)
+generated of rank $\#S-1$ (\texttt{rank\_sUnits}; the rank is
+\texttt{Module.finrank ℤ (Additive (sUnits K S))}, the rank of the free part, the torsion being the
+nonzero constants). (NSW VIII~\S3 uses it; proof not in NSW.) On the way: the constants, the elements
+of $K$ lying in every finite place, are finitely many (\texttt{finite\_setOf\_forall\_mem}); the genus
+is finite, $K/(R+R_\infty)$ being finite for the rings of integers $R$ away from and $R_\infty$ at
+infinity (\texttt{finite\_quotient\_ringOfIntegers\_sup\_ringOfIntegersAtInfinity}); some function has
+a pole at one place only (\texttt{exists\_notMem\_forall\_ne\_mem}); and for two places $v\ne v'$ some
+function has a zero or pole at $v$ and divisor supported on $\{v,v'\}$
+(\texttt{exists\_valuationOfNeZero\_ne\_one}).
 \end{theorem}
 \begin{proof}
-The divisor map $K_S^\times/\kappa^\times\to\Z^S$ is injective (a function without zeros or poles is
-constant) with image contained in the degree-zero sublattice; the image has finite index there
-because $\mathrm{Pic}^0$ of the $S$-integers is finite (finiteness of the class group plus the
-degree), giving rank $\#S-1$.
+\leanok
+\uses{thm:ff-separating-transcendental, thm:height-one-to-finite-place, def:ff-adele-ring,
+  def:ff-infinite-places, thm:infinite-place-global, def:finite-place-intrinsic, def:finite-place}
+The route avoids divisors and Riemann--Roch, and deviates from the scaffold sketch (which went through
+$\mathrm{Pic}^0$). All places are finite (Theorem~\ref{thm:infinite-place-global}).
+
+\emph{Constants.} An $x$ lying in every finite place lies in every localisation of $R$ and of
+$R_\infty$, so it is integral over $\F_q[t]$ and over $\OO_\infty$; the coefficients of its minimal
+polynomial over $\F_q[t]$ lie in $\F_q[t]\cap\OO_\infty=\F_q$
+(\texttt{minpoly.isIntegrallyClosed\_eq\_field\_fractions'}), so $x$ is a root of one of the finitely
+many nonzero polynomials over $\F_q$ of degree $\le[K:\F_q(t)]$. Hence a unit lying in every finite
+place has finite order, and a unit without zeros or poles outside one place $v$ has none at $v$ either
+(it or its inverse lies in every finite place).
+
+\emph{Upper bound.} Fix $v_1\in S$. The valuations at $S\setminus\{v_1\}$ map $K_S^\times$ to
+$\Z^{S\setminus\{v_1\}}$ with finite kernel (constants), so $K_S^\times$ is finitely generated of rank
+$\le\#S-1$ (rank--nullity over $\Z$).
+
+\emph{Genus and a function with one pole.} For a basis $b_i\in R$ of $K/\F_q(t)$ and $c$ with
+$t^{-c}b_i\in R_\infty$, expanding the coordinates of $x\in K$ at $\infty$ to order $c$
+($f=P+A/t^c+Q$, $\deg A<c$, $t^cQ\in\OO_\infty$) writes $x\equiv\sum(A_i/t^c)b_i$ modulo
+$R+R_\infty$: finitely many classes. $R_\infty$ has finitely many height-one primes (the places over
+$\infty$, Definition~\ref{def:ff-adele-ring}), so it is a principal ideal domain; for a generator $\pi$ of one of them, $v_0$, the
+classes of the powers of $z=\pi^{-1}$ repeat: $z^{j+1}-z^{i+1}=r+s$ with $i<j$, $r\in R$,
+$s\in R_\infty$, and $g=r$ has a pole at $v_0$ and at no other place.
+
+\emph{A separating such function.} Taking $g$ of minimal pole order, $g$ is not a $p$-th power. For a
+separable presentation $K/\F_p(t)$ (Theorem~\ref{thm:ff-separating-transcendental}),
+$K=\F_p(t)(K^p)=K^p(t)$ ($\F_p$ is perfect), so $[K:K^p]\le p$, while $g\notin K^p$ has degree $p$
+over $K^p$ ($K/K^p$ is purely inseparable): $K=K^p(g)=\F_p(g)(K^p)$. A finite extension $K/F$ with
+$K=F(K^p)$ is separable ($K=L(K^{p^m})$ for all $m$, $L$ the separable closure of $F$, and
+$K^{p^e}\subseteq L$ for the exponent $e$ of $K/L$); $K/\F_p(g)$ is finite as $g$ is transcendental
+and $K$ has transcendence degree one.
+
+\emph{Lower bound.} The integral closure $A$ of $\F_p[g]$ in $K$ (for the presentation
+$t\mapsto g$) has finite class group (Theorem~\ref{thm:class-group-finite}); its height-one primes are
+the places other than $v_0$, which contain $g$ (Theorems~\ref{thm:ff-places-partition},
+\ref{thm:height-one-to-finite-place}). For $u\ne v_0$ a power $\mathfrak p_u^n=(a_u)$ is principal:
+$a_u$ has a zero at $u$, a pole at $v_0$ and no other zero or pole. For $v\ne v'$, $a_v$, $a_{v'}$
+(or $a_{v'}$ alone, or $a_v$ alone, when $v$ or $v'$ is $v_0$) combine to a unit with divisor
+supported on $\{v,v'\}$, nonzero at $v$. For $v\in S\setminus\{v_1\}$ these units, supported on
+$\{v,v_1\}\subseteq S$, are $S$-units whose images in $\Z^{S\setminus\{v_1\}}$ form a diagonal family
+with nonzero diagonal, so the rank is $\ge\#S-1$.
 \end{proof}
 
 \begin{theorem}[The $S$-unit theorem]
@@ -1323,17 +1384,58 @@ Theorem~\ref{thm:ff-units}.
 \begin{theorem}[$C_K$ is a quotient of $S$-id\`eles]
 \label{thm:idele-class-finite-index-S}
 \lean{IsGlobalField.IdeleGroup.exists_finset_mul_sIdeles_eq_top,
-  IsGlobalField.IdeleClassGroup.sIdelesQuotEquiv}
+  IsGlobalField.IdeleClassGroup.sIdelesQuotEquiv, IsGlobalField.IdeleClassGroup.sIdelesQuotEquiv_mk,
+  IsGlobalField.IdeleGroup.exists_finset_mul_sIdeles_eq_top_of_finite_classGroup,
+  ClassGroup.exists_finite_forall_exists_valuation_eq,
+  FractionalIdeal.count_spanSingleton_eq_neg_log_valuation}
 \uses{def:s-ideles, def:s-units, thm:class-group-finite, def:global-field}
+\leanok
 For a global field there is a finite $S_0\supseteq\Sinf$, $S_0\ne\emptyset$, such that
 $J_K=K^\times J_{K,S}$ for every finite $S\supseteq S_0$; for such $S$,
-$C_K\cong J_{K,S}/K_S^\times$. (NSW VIII~\S3: ``$\mathrm{Cl}_S$ is finite''.)
+$C_K\cong J_{K,S}/K_S^\times$, the class of an $S$-id\`ele going to its id\`ele class
+(\texttt{sIdelesQuotEquiv\_mk}). (NSW VIII~\S3: ``$\mathrm{Cl}_S$ is finite''.) The first
+statement holds for every global field $K$ containing a Dedekind domain $R$ with fraction field
+$K$, not a field, with finite class group, which lies in every finite place outside a finite set
+(\texttt{exists\_finset\_mul\_sIdeles\_eq\_top\_of\_finite\_classGroup}). On the way, for a
+Dedekind domain $R$ with fraction field $F$: the order at $v$ of a principal fractional ideal $(x)$
+is the $v$-adic order of $x$, $\mathrm{ord}_v(x)=-\log v(x)$
+(\texttt{FractionalIdeal.count\_spanSingleton\_eq\_neg\_log\_valuation}); and if the class group of
+$R$ is finite, there is a finite set $P$ of height-one primes away from which every divisor is
+principal: for every finitely supported $f\colon\mathrm{HeightOneSpectrum}(R)\to\Z$ there is
+$a\in F^\times$ with $\mathrm{ord}_v(a)=f(v)$ for all $v\notin P$
+(\texttt{ClassGroup.exists\_finite\_forall\_exists\_valuation\_eq}), i.e.\ the ring of $P$-integers
+has trivial class group.
 \end{theorem}
 \begin{proof}
-\uses{thm:nf-places, thm:ff-places-partition}
+\leanok
+\uses{thm:nf-places, thm:ff-places-partition, thm:height-one-to-finite-place,
+  thm:global-valuation-subring-dvr, thm:ff-separating-transcendental, thm:infinite-place-global}
 $J_K/K^\times J_{K,S}\cong\mathrm{Cl}_S(K)$, the class group of the $S$-integers, a quotient of a
 finite class group; it vanishes once $S$ contains generators of the class group. Then
-$J_{K,S}\cap K^\times=K_S^\times$.
+$J_{K,S}\cap K^\times=K_S^\times$. In Lean no id\`ele-to-ideal map is built. \emph{The Dedekind
+lemmas.} Write $x=r/s$ with $r,s\in R$; then $(x)=(s)^{-1}(r)$, and both $\mathrm{ord}_v((x))$ and
+$-\log v(x)$ are $\mathrm{ord}_v(r)-\mathrm{ord}_v(s)$. For the finite class group, choose a
+fractional ideal $I_c$ in every class $c$ and let $P$ be the union of their supports; given $f$,
+the fractional ideal $J=\prod_vv^{f(v)}$ has order $f(v)$ at $v$, $JI_c^{-1}=(a)$ is principal for
+$c$ the class of $J$, and $\mathrm{ord}_v(a)=f(v)-\mathrm{ord}_v(I_c)=f(v)$ for $v\notin P$.
+\emph{The id\`eles.} Let $R\subseteq K$ be as in the statement, lying in all finite places outside
+the finite set $T$. Take $S_0=\Sinf\cup T\cup\{\mathfrak p_0\}\cup P$ ($\Sinf$ is finite,
+Theorem~\ref{thm:infinite-place-global}), with $P$ as above and $\mathfrak p_0$ any height-one
+prime of $R$ (there is one, $R$ not being a field). For $x\in J_K$,
+$f(\mathfrak p)=\log v_\mathfrak p(x_\mathfrak p)$ vanishes for almost all $\mathfrak p$ ($x$ is a
+unit at almost all places); choose $a\in K^\times$ with
+$v_\mathfrak p(a)=v_\mathfrak p(x_\mathfrak p)^{-1}$ for all $\mathfrak p\notin P$. Then
+$ax\in J_{K,S}$ for $S\supseteq S_0$: there is no
+condition at the infinite places, and a finite place $w\notin S$ contains $R$, so it is the
+localisation $R_\mathfrak p$ at a height-one prime $\mathfrak p\notin P$, whose valuation on $K$ is
+$v_\mathfrak p$ (Theorem~\ref{thm:height-one-to-finite-place}), and $(ax)_w$ has valuation $1$.
+Number fields: $R=\OO_K$, which lies in every finite place (Theorem~\ref{thm:nf-places}),
+$T=\emptyset$. Function fields of characteristic $p$: $R$ is the ring of integers of a separable
+presentation over $\F_p(t)$ (Theorem~\ref{thm:ff-separating-transcendental}), which lies in every
+finite place containing $t$ (Theorem~\ref{thm:ff-places-partition}); $T$ is the finite set of finite
+places not containing $t$ (Theorem~\ref{thm:global-valuation-subring-dvr}). Both class groups are
+finite (Theorem~\ref{thm:class-group-finite}). Finally, the kernel of $J_{K,S}\to J_K\to C_K$ is
+$K^\times\cap J_{K,S}$, and the map is onto as $J_K=K^\times J_{K,S}$.
 \end{proof}
 
 % =====================================================================================
@@ -2103,15 +2205,51 @@ $h=\#\Hhat^0/\#\Hhat^{-1}=2/1$ for $\C/\R$, and $1$ for the trivial extension.
 
 \begin{theorem}[Archimedean norm residue symbol]
 \label{thm:arch-norm-index}
-\lean{Real.index_range_norm_complex, NumberField.InfinitePlace.normResidueMulEquiv}
-\uses{thm:arch-tate-cohomology, def:arch-inv}
+\lean{Real.index_range_norm_complex, NumberField.InfinitePlace.normResidueMulEquiv,
+  Real.range_norm_complex, NumberField.InfinitePlace.char_normResidueMulEquiv_eq_inv_cup,
+  NumberField.InfinitePlace.IsRamified.normResidueMulEquiv_mk_eq_one_iff,
+  NumberField.InfinitePlace.eq_normResidueMulEquiv, NumberField.InfinitePlace.IsRamified.mem_range_norm_iff,
+  NumberField.InfinitePlace.finiteDimensional_completion_of_liesOver,
+  NumberField.InfinitePlace.isGalois_completion_of_liesOver,
+  NumberField.InfinitePlace.natCard_algEquiv_completion_le_two, NumberField.InfinitePlace.isClassModule_units,
+  ClassFieldTheory.unitsNormResidueMulEquiv, ClassFieldTheory.hOneQModZIsoHom_unitsNormResidueMulEquiv_mk,
+  ClassFieldTheory.isFundamentalClass_symm_cyclicGen, TateCohomology.isClassModule_of_forall_eq_bot_or_eq_top,
+  Group.Abelianization.equivOfIsMulCommutative, Subgroup.eq_bot_or_eq_top_of_natCard_le_two,
+  eq_of_ne_one_of_natCard_le_two, isMulCommutative_of_natCard_le_two}
+\uses{thm:arch-tate-cohomology, def:arch-inv, def:abstract-rec, def:local-reciprocity, def:formation-module}
+\leanok
 $[\R^\times:N_{\C/\R}\C^\times]=2$, and for $w\mid v$ infinite there is an isomorphism
 $K_v^\times/N L_w^\times\cong\Gal(L_w/K_v)$ (the sign map at a real place becoming complex),
 characterised as in NSW (7.2.12) by $\chi((a,L_w/K_v))=\inv(a\cup\delta\chi)$. (NSW (7.2.17).)
+\texttt{NumberField.InfinitePlace.normResidueMulEquiv v w : K\_vˣ ⧸ N(L\_wˣ) ≃* Gal(L\_w/K\_v)}
+satisfies NSW (7.2.12) with $\inv=$ \texttt{NumberField.InfinitePlace.inv}
+(\texttt{char\_normResidueMulEquiv\_eq\_inv\_cup}); for $w$ ramified over $K$ it sends the class of $x$
+to $1$ exactly when $x>0$ in $K_v\cong\R$ (\texttt{IsRamified.normResidueMulEquiv\_mk\_eq\_one\_iff});
+and it is the unique isomorphism of its type (\texttt{eq\_normResidueMulEquiv}).
 \end{theorem}
 \begin{proof}
-$N_{\C/\R}\C^\times=\R_{>0}$; the class module $\C^\times$ of $\Gal(\C/\R)$ with fundamental class
-$\inv^{-1}(\tfrac12)$ and CFT\_clean's \texttt{finiteRec}.
+\leanok
+\uses{def:arch-local-field, def:arch-units-rep, def:galois-units-rep, def:tate-toolkit}
+\emph{Index.} The norm of $z\in\C^\times$ is $z\bar z=\lvert z\rvert^2>0$
+(\texttt{Algebra.norm\_complex\_apply}) and $r=N(\sqrt r)$ for $r>0$, so $N_{\C/\R}\C^\times=\R_{>0}$
+(\texttt{Real.range\_norm\_complex}), of index $2$ (Mathlib's \texttt{Units.index\_posSubgroup}). For $w\mid v$
+ramified over $K$, the norm of $L_w/K_v$ is that of $\C/\R$ along $K_v\cong\R$, $L_w\cong\C$
+(\texttt{Algebra.norm\_eq\_of\_equiv\_equiv}), so $N L_w^\times$ is the positive part of $K_v^\times$.
+\emph{Construction.} For $w\mid v$ infinite, $L_w/K_v$ is Galois of degree $n=[L_w:K_v]\le2$ (trivial, or
+$\Gal(L_w/K_v)\cong\Gal(\C/\R)$ of order $2$), so the only subgroups of $\Gal(L_w/K_v)$ are $1$ and
+$\Gal(L_w/K_v)$. As $\Hhat^1=H^1=0$ (Hilbert's Satz~90, \texttt{groupCohomology.H1ofAutOnUnitsUnique}) and
+$\Hhat^2=H^2\cong\cyc n\cong\Z/n$ by $\inv$ (Definition~\ref{def:arch-inv}), $L_w^\times$ is a class module
+(NSW (3.1.3); at the subgroup $\Gal(L_w/K_v)$ itself through CFT\_clean's
+\texttt{TateCohomology.tateCohomologyResTopIso}) with fundamental class $u=\inv^{-1}(\tfrac1n)$, i.e.\
+$\inv^{-1}(\tfrac12)$ for $\C/\R$. CFT\_clean's \texttt{finiteRec} for $(L_w^\times,u)$, precomposed with
+$K_v^\times\to(L_w^\times)^{\Gal(L_w/K_v)}$, has kernel $N L_w^\times$ (local-cft's
+\texttt{finiteRec\_ofAlgebraAutOnUnits\_H0Iso\_inv\_eq\_zero\_iff}) and is onto
+(\texttt{ClassFieldTheory.unitsNormResidueMulEquiv}, field-generic; local-cft's
+\texttt{LocalField.normResidueMulEquiv} is, by definition, the same construction at its fundamental class);
+$\Gal(L_w/K_v)$, of order at most $2$, is commutative, hence its own abelianization.
+\emph{Pins.} NSW (7.2.12) is local-cft's \texttt{hOneQModZIsoHom\_finiteRec\_H0Iso\_inv} for $I=\inv$, which
+is normalised by $\inv(u)=\tfrac1n=1/\#\Gal(L_w/K_v)$; the sign is the index computation; uniqueness holds
+because both groups have order at most $2$.
 \end{proof}
 
 \begin{definition}[Local invariant maps at all places]
@@ -2388,7 +2526,10 @@ $\sigma^n=1$ (\texttt{Field.isAbelianGalois\_kummerExtension}).
 \begin{theorem}[The Kummer correspondence]
 \label{thm:kummer-correspondence}
 \lean{Field.kummerPairing_nondegenerate, Field.kummerGalEquiv, Field.finrank_kummerExtension,
-  Field.exists_kummerExtension_eq}
+  Field.exists_kummerExtension_eq, Field.kummerGalEquiv_apply_mk,
+  Field.range_powMonoidHom_subgroupOf_le_ker_kummerPairing,
+  CommGroup.card_monoidHom_rootsOfUnity_of_exponent_dvd,
+  MonoidHom.bijective_of_injective_of_injective_flip, QuotientGroup.exponent_dvd_of_forall_pow_mem}
 \uses{thm:kummer-galois-abelian, def:kummer-pairing, def:galois-units-rep}
 The Kummer pairing is well defined, bimultiplicative and nondegenerate, so
 $\Gal(K(\Delta^{1/n})/K)\cong\Hom(\Delta/K^{\times n},\mu_n)$ and $[K(\Delta^{1/n}):K]=[\Delta:K^{\times n}]$;
@@ -2408,6 +2549,22 @@ pairing trivially with $\Delta$ fixes the generators and is the identity
 (\texttt{Field.kummerExtension\_algHom\_ext}); an $n$-th root $\alpha\in K(\Delta^{1/n})$ of $a$ fixed by every
 $\sigma$ lies in $K$ because $K(\Delta^{1/n})/K$ is finite Galois (\texttt{Field.isGalois\_kummerExtension}),
 so $a=\alpha^n\in K^{\times n}$; conversely an $n$-th root $b\in K^\times$ of $a=b^n$ is fixed by every $\sigma$.
+
+In Lean, the isomorphism and the degree (\texttt{Field.kummerGalEquiv}, \texttt{Field.finrank\_kummerExtension};
+hard node 4 (d)): since $K^{\times n}$ lies in the right kernel
+(\texttt{Field.range\_powMonoidHom\_subgroupOf\_le\_ker\_kummerPairing}), $\sigma\mapsto(aK^{\times n}\mapsto
+\langle\sigma,a\rangle)$ is a homomorphism $\Gal(K(\Delta^{1/n})/K)\to\Hom(\Delta/K^{\times n},\mu_n)$, explicit data
+(\texttt{QuotientGroup.lift} of the pairing; \texttt{Field.kummerGalEquiv\_apply\_mk}). The counting: for a
+finite abelian group $G$ of exponent dividing $n$, every homomorphism $G\to K^\times$ lands in $\mu_n(K)$, so
+$\#\Hom(G,\mu_n)=\#G$ by the duality of finite abelian groups
+(\texttt{CommGroup.card\_monoidHom\_rootsOfUnity\_of\_exponent\_dvd}). A pairing $A\times B\to\mu_n$ with both kernels
+trivial, $B$ finite abelian of exponent dividing $n$, embeds $A$ into $\Hom(B,\mu_n)$, so $A$ is finite abelian of
+exponent dividing $n$ and $\#A\le\#B$; it embeds $B$ into $\Hom(A,\mu_n)$, so $\#B\le\#A$; hence
+$A\to\Hom(B,\mu_n)$ is bijective (\texttt{MonoidHom.bijective\_of\_injective\_of\_injective\_flip}). Here
+$A=\Gal(K(\Delta^{1/n})/K)$ and $B=\Delta/K^{\times n}$, of exponent dividing $n$
+(\texttt{QuotientGroup.exponent\_dvd\_of\_forall\_pow\_mem}), with the kernels of
+\texttt{Field.kummerPairing\_nondegenerate}; and $[K(\Delta^{1/n}):K]=\#\Gal(K(\Delta^{1/n})/K)=
+\#\Hom(\Delta/K^{\times n},\mu_n)=[\Delta:K^{\times n}]$.
 \end{proof}
 
 \begin{theorem}[Unramified Kummer extensions of local fields]
@@ -3322,11 +3479,14 @@ $(\GK,C)$ is a class formation. (NSW (8.1.22).)
   ClassFieldTheory.universalNorms, ClassFieldTheory.finiteRec, ClassFieldTheory.finiteRec_surjective,
   ClassFieldTheory.finiteRec_ker, ClassFieldTheory.normResidueSymbol_eq_zero_iff, ClassFieldTheory.reciprocityIso,
   ClassFieldTheory.nakayamaTateProfinite, ContinuousCohomology.profiniteAbelianization,
-  TateCohomology.IsClassModule, TateCohomology.IsFundamentalClass}
+  TateCohomology.IsClassModule, TateCohomology.IsFundamentalClass, TateCohomology.hOneQModZIsoHom,
+  TateCohomology.hTwoZIsoHOneQModZ, TateCohomology.QZMod, TateCohomology.tateCohomologyResTopIso}
 \leanok
 For a formation module $C$ over profinite $G$: $\rec_G:C^G\to G^{\ab}$ with dense image and kernel the
 universal norms; for a class module of a finite group, the reciprocity isomorphism $C^G/N_GC\cong G^{\ab}$;
-profinite Tate--Nakayama duality. (CFT\_clean; NSW (3.1.6), (3.1.8) Remark 5, (3.1.9).)
+profinite Tate--Nakayama duality; the identifications $H^2(G,\Z)\cong H^1(G,\QZ)\cong\Hom(G^{\ab},\QZ)$ of a
+finite group and $\Hhat^n(G,\mathrm{Res}^G_G A)\cong\Hhat^n(G,A)$. (CFT\_clean; NSW (3.1.6), (3.1.8) Remark 5,
+(3.1.9).)
 \end{definition}
 
 \begin{definition}[Local reciprocity (local-cft)]
@@ -3334,12 +3494,14 @@ profinite Tate--Nakayama duality. (CFT\_clean; NSW (3.1.6), (3.1.8) Remark 5, (3
 \lean{LocalField.localReciprocityMap, LocalField.localReciprocityMap_apply, LocalField.denseRange_localReciprocityMap,
   LocalField.normResidueMulEquiv, LocalField.normResidueMulEquiv_unramified, LocalField.universalNormSubgroup,
   LocalField.localReciprocityMap_eq_one_iff, LocalField.localReciprocityMap_injective, LocalField.formationModule,
-  LocalField.layerInv, ClassFieldTheory.hOneQModZIsoHom_finiteRec_H0Iso_inv}
+  LocalField.layerInv, ClassFieldTheory.hOneQModZIsoHom_finiteRec_H0Iso_inv, Rep.intHomOfInvariant,
+  ClassFieldTheory.finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff}
 \leanok
 The local reciprocity map $K_v^\times\to G_{K_v}^{\ab}$ (injective, dense image), the norm residue
 isomorphism $K_v^\times/N L_w^\times\cong\Gal(L_w/K_v)^{\ab}$, its unramified normalisation
-$x\mapsto\Frob^{v(x)}$, and the character formula $\chi(\rec a)=\inv(a\cup\delta\chi)$. (local-cft; NSW
-(7.2.11), (7.2.12).)
+$x\mapsto\Frob^{v(x)}$, and the character formula $\chi(\rec a)=\inv(a\cup\delta\chi)$ ($a\cup$ being the
+map $\Z\to C$, $m\mapsto ma$); for any class module of units $L^\times$, the kernel of \texttt{finiteRec}
+on $K^\times$ is $N_{L/K}L^\times$. (local-cft; NSW (7.2.11), (7.2.12).)
 \end{definition}
 
 \begin{definition}[The Artin map]
