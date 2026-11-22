@@ -49,6 +49,8 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S29 | Places over a place: valuation subrings over `A` are localisations of the integral closure of `A`; restriction is injective in purely inseparable extensions (Frobenius); finitely many infinite places over a place | `RingTheory/DedekindDomain/AdicValuation/Valuation`, `RingTheory/Valuation/ValuationSubring`, `FieldTheory/PurelyInseparable/Exponent`, `NumberTheory/NumberField/InfinitePlace/Ramification` | `thm:place-action-transitive` (`Place.exists_smul_eq_of_comap_eq`, `Place.finite_comap_eq`, proved at gcft-142; `Place.exists_comap_eq`, proved at its revision; `\leanok`) | proposed (→ `TechDebt.md` M19, numbered M15 at the gcft-142 review and M17 at the gcft-142 worker's merge with `main` @ `bbbf90d`; S25 until the worker's merge with `main` @ `e95bb0f`, where gcft-173, gcft-193 and gcft-114 had meanwhile taken S25–S27 (gcft-193 and gcft-114 also M17 and M18); S28 until the reviewer's merge with `main` @ `a8005ae` at the gcft-142 approval review, where gcft-175 had meanwhile taken S28 — the gcft-142 ledger entries, task notes and the module docstring of `Galois/PlacesOver.lean`, kept verbatim, still say S28 and mean this row; proved here, gcft-142; name grep and `exact?` probes re-run by the reviewer 2026-11-22 — genuine gaps; the Dedekind half ships after S23 / M13, the Frobenius and infinite-place halves are independent) |
 | S30 | Reindexing a restricted product: `RestrictedProduct.congr` along `ι ≃ ι'` with compatible factor isomorphisms (as `≃ₜ+*`), and the splitting `Πʳ (i : ι ⊕ κ) ≃ₜ+* Πʳ ι × Πʳ κ` (`∏ κ` for `κ` finite) | `Topology/Algebra/RestrictedProduct/Basic` (+ `TopologicalSpace`) | the by-hand reindexing `NumberField.AdeleRing.toIsGlobalFieldAdeleRing` + `continuous_toIsGlobalFieldAdeleRing` (~60 lines of `thm:nf-adele-ring-equiv`, proved at gcft-116) and the same construction gcft-117 (`def:ff-adele-ring`) is about to repeat | proposed (filed by the reviewer at the gcft-116 review, 2026-11-22) |
 | S31 | The trivial open normal subgroup of a discrete group (`Bot`/`OrderBot (OpenNormalSubgroup G)` under `[DiscreteTopology G]`, `@[to_additive]`); `IsAlgClosure ℝ ℂ`; `FiniteDimensional ℝ (SeparableClosure ℝ)` (proofs ready) | `Topology/Algebra/OpenSubgroup` (next to the `OpenNormalSubgroup` lattice), `Analysis/Complex/Polynomial/Basic` (next to `Complex.isAlgClosed`) | nothing sorried; the terminal layer of `Real.brauerAddEquiv`, `Complex.isZero_tateProfinite_unitsRep_two` (`thm:arch-brauer`, proved at gcft-194; PR = move) | proposed (→ `TechDebt.md` M20; numbered S30 on the branch and S31 at the reviewer's merge with `main` @ `5557f05`, where gcft-116 had taken S30; proved at gcft-194; both import-minimal probes, the not-in-Mathlib greps and `#synth IsAlgClosure ℝ ℂ` under `import Mathlib` re-run by the reviewer, 2026-11-22 — genuine gaps) |
+| S32 | Membership in the unit group of a valuation subring: `x ∈ A.unitGroup ↔ ↑x ∈ A ∧ ↑x⁻¹ ∈ A` (`ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem`; proof ready) | `RingTheory/Valuation/ValuationSubring` (next to `mem_unitGroup_iff`) | nothing sorried; the one Mathlib-shaped step of `IsGlobalField.mem_sUnits`, hence of `IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff` (`def:s-units`, proved at gcft-129; PR = move) | proposed (→ `TechDebt.md` M21; S28 on the branch, S31 at the worker's merge with `main` @ `5557f05`, **S32** since the reviewer's merge with `main` @ `d21ac13` at the gcft-129 approval review, where gcft-194 had meanwhile taken S31 — the gcft-129 task notes and the two `S31` tokens in the docstrings of `Foundations/SIdeles.lean`, kept verbatim, mean this row) |
+| S33 | Higher unit groups `U^{(γ)} = {u ∈ Kˣ : v(u) = 1, v(u − 1) ≤ γ}` of a valued field as a `Subgroup Kˣ` (generalising `ValuationSubring.principalUnitGroup`), filtered in `γ`, open when `[Valued K Γ₀]` | `RingTheory/Valuation/ValuationSubring` (algebra), `Topology/Algebra/Valued/ValuationTopology` (openness) | nothing sorried; the three subgroup obligations of `NumberField.Modulus.congruenceSubgroup` (`def:congruence-subgroup`, proved at gcft-333 by hand) and `U_v^{(n)}` by name for `thm:idele-class-ray-class`, `def:conductor`, `thm:conductor-ramified` | proposed (filed by the reviewer at the gcft-333 review; local-cft's `LocalField.higherUnitGroup` is the local-field `ℕ`-indexed specialisation, listed in its `UPSTREAM.md`) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -1087,3 +1089,79 @@ notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route
   `[propext, Classical.choice, Quot.sound]`), the greps re-run at `6c9a0a07` (nothing), and `#synth IsAlgClosure ℝ ℂ` fails
   under `import Mathlib` — genuine gaps; graduated to `TechDebt.md` **M20** (Part IV), highest entry M19 on `main` @
   `a8f934f` at review time.
+
+### S32 — membership in the unit group of a valuation subring *(filed by the gcft-129 worker, 2026-11-22; numbered S28 on the branch, renumbered S31 at the worker's merge with `main` @ `5557f05`, where gcft-175, gcft-142 and gcft-116 had meanwhile taken S28–S30, and **S32** at the reviewer's merge with `main` @ `d21ac13` at the gcft-129 approval review, where gcft-194 had meanwhile taken S31; the gcft-129 task notes and the two `S31` tokens in the docstrings of `Foundations/SIdeles.lean`, kept verbatim, mean this entry)*
+- **Target.** `Mathlib/RingTheory/Valuation/ValuationSubring.lean`, section `UnitGroup`, directly after
+  `ValuationSubring.mem_unitGroup_iff`.
+- **Statement.**
+  ```lean
+  theorem ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem {K : Type*} [Field K]
+      (A : ValuationSubring K) (x : Kˣ) :
+      x ∈ A.unitGroup ↔ (x : K) ∈ A ∧ ((x⁻¹ : Kˣ) : K) ∈ A
+  ```
+  i.e. `A.unitGroup` is the group of units of `A` viewed as a submonoid of `K`, in the form of
+  `Submonoid.mem_units_iff` (equivalently `A.unitGroup = A.toSubring.toSubmonoid.units`, by `Subgroup.ext` of the
+  statement; that form needs `Mathlib.Algebra.Group.Submonoid.Units`, not imported by the target file). Proof: one `rw`
+  chain through `mem_unitGroup_iff`, `le_antisymm_iff`, `Units.val_inv_eq_inv_val`, `valuation_le_one_iff` and
+  `Valuation.one_le_val_iff`. Not a `simp` lemma (its left side is that of the `simp` lemma `mem_unitGroup_iff`).
+- **Not already in Mathlib.** grep at `6c9a0a07`: `unitGroup` occurs only in `RingTheory/Valuation/ValuationSubring.lean`
+  (`mem_unitGroup_iff`, the valuation form `A.valuation x = 1`; `unitGroupMulEquiv : A.unitGroup ≃* Aˣ`; the order
+  embedding; principal units) and in `RingTheory/DedekindDomain/SInteger.lean` (`Set.unit`, again in valuation form);
+  nothing is stated in terms of `x ∈ A ∧ x⁻¹ ∈ A`. `exact?` in a scratch with `import Mathlib` fails on both the `↑x⁻¹`
+  and the `(↑x)⁻¹` form of the statement.
+- **Retires here.** Nothing sorried. It is the one Mathlib-shaped step of `IsGlobalField.mem_sUnits` (`def:s-units`,
+  proved in `GlobalClassFieldTheory/Foundations/SIdeles.lean`, task gcft-129), which puts `K_Sˣ` in the same
+  unit-of-a-submonoid form as `J_{K,S}` (`IsGlobalField.IdeleGroup.mem_sIdeles`, via `Submonoid.mem_units_iff`), so that
+  `IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff` is a place-by-place comparison. The `IsGlobalField.*`
+  statements stay project-level (Mathlib has no `IsGlobalField`).
+- **Status.** proposed (→ `TechDebt.md` M21, numbered at the gcft-129 review on the merged tree). Import-minimal probe (worker, 2026-11-22): the statement and proof above elaborate verbatim,
+  axiom-clean (`propext`, `Classical.choice`, `Quot.sound`), in a scratch whose only import is
+  `Mathlib.RingTheory.Valuation.ValuationSubring` (no new import in the target file).
+
+### S33 — higher unit groups `U^{(γ)}` of a valued field as subgroups of `Kˣ`, generalising `principalUnitGroup` *(filed by the reviewer at the gcft-333 review, 2026-11-22, on the merged tree `main` @ `b04818c` + gcft-333, where gcft-129 had taken S32)*
+- **Target.** `Mathlib/RingTheory/Valuation/ValuationSubring.lean`, section `PrincipalUnitGroup` (next to
+  `ValuationSubring.principalUnitGroup`, whose carrier is `{x | A.valuation (x - 1) < 1}` — the case `γ = v(π)` of a
+  discrete valuation, i.e. `U^{(1)}`), stated for a `Valuation K Γ₀` rather than a `ValuationSubring` so that
+  `Valued.v` of a completion applies directly; openness in `Mathlib/Topology/Algebra/Valued/ValuationTopology.lean`, next
+  to `Valued.isOpen_closedBall`.
+- **Statement.** (in the file's own variables `{K : Type*} [Field K] {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]`)
+  ```lean
+  /-- The higher unit group `U^{(γ)} = {u ∈ Kˣ : v u = 1 ∧ v (u - 1) ≤ γ}` of a valuation; for `γ ≥ 1` it is the
+  unit group `𝒪ˣ`, for `γ < 1` the units `≡ 1 mod {x : v x ≤ γ}`. -/
+  def Valuation.higherUnitGroup (v : Valuation K Γ₀) (γ : Γ₀) : Subgroup Kˣ where
+    carrier := {u | v u = 1 ∧ v ((u : K) - 1) ≤ γ}
+    one_mem' := by simp
+    mul_mem' := …  -- `xy - 1 = x (y - 1) + (x - 1)`, `v x = 1`
+    inv_mem' := …  -- `x⁻¹ - 1 = -(x⁻¹ (x - 1))`, `v x⁻¹ = 1`
+  theorem Valuation.mem_higherUnitGroup_iff (v : Valuation K Γ₀) (γ : Γ₀) (u : Kˣ) :
+      u ∈ v.higherUnitGroup γ ↔ v u = 1 ∧ v ((u : K) - 1) ≤ γ := Iff.rfl
+  theorem Valuation.higherUnitGroup_antitone (v : Valuation K Γ₀) : Antitone v.higherUnitGroup
+  theorem Valuation.higherUnitGroup_eq_unitGroup (v : Valuation K Γ₀) {γ : Γ₀} (hγ : 1 ≤ γ) :
+      v.higherUnitGroup γ = v.valuationSubring.unitGroup   -- `v(u - 1) ≤ max (v u) 1 = 1 ≤ γ`
+  theorem ValuationSubring.principalUnitGroup_eq_higherUnitGroup_of_isDiscrete … -- `U^{(1)}` for a discrete valuation
+  theorem Valued.isOpen_higherUnitGroup [Valued K Γ₀] {γ : Γ₀} (hγ : γ ≠ 0) :
+      IsOpen ((Valued.v.higherUnitGroup γ : Subgroup Kˣ) : Set Kˣ)   -- `Units.continuous_val` + `isOpen_closedBall`
+  ```
+  The `v u = 1` conjunct is what makes `U^{(γ)} ≤ 𝒪ˣ` for every `γ` (including `γ ≥ 1`, where the second conjunct is
+  vacuous); with the `ℤᵐ⁰` value group and `γ = ofAdd (−n)` this is `U^{(n)} = 1 + 𝔪ⁿ` for `n ≥ 1` and `𝒪ˣ` for `n = 0`.
+- **Not already in Mathlib.** At `6c9a0a07`: `grep -rn "higherUnit\|oneUnits\|principalUnit" Mathlib/RingTheory/Valuation
+  Mathlib/Topology/Algebra/Valued Mathlib/NumberTheory/LocalField` finds only `ValuationSubring.principalUnitGroup`
+  (`ValuationSubring.lean:629`, the `< 1` case, as a subgroup of `Kˣ` with `mem_principalUnitGroup_iff`,
+  `principal_units_le_units`, `principalUnitGroup_le_principalUnitGroup`, `principalUnitGroup_injective`) and no `γ`-indexed
+  version, no openness lemma for it; `Valued.isOpen_closedBall` (`ValuationTopology.lean:253`) is the additive ingredient.
+  local-cft has `LocalField.higherUnitGroup K n : Subgroup Kˣ` (`Existence/ArtinSchreierCounting.lean:122`, carrier
+  `{x | valuation K x = 1 ∧ valuation K (x - 1) ≤ valuation K ϖ ^ n}`) for `[IsNonarchimedeanLocalField K]` with its
+  `uniformizerUnit`, listed in its `UPSTREAM.md` for a new `NumberTheory/LocalField/HigherUnitGroup`; the generic
+  `Valuation`-level form above is the Mathlib-idiomatic one and would make local-cft's the instance `γ = v(ϖ)ⁿ`.
+- **Retires here.** Nothing sorried. With it, the three obligations `one_mem'`/`mul_mem'`/`inv_mem'` of
+  `NumberField.Modulus.congruenceSubgroup` (`GlobalClassFieldTheory/IdealTheoretic/CongruenceSubgroup.lean`, ~60 of the
+  lines gcft-333 added — the carrier would be a `Subgroup.comap (IdeleGroup.component K (Sum.inl w))` of
+  `Valued.v.higherUnitGroup (ofAdd (−n_P))` intersected over `P`, so the subgroup structure is free) and the closed-ball
+  step of `isOpen_congruenceSubgroup` collapse; the successors `thm:idele-class-ray-class` (gcft-335), `def:conductor`
+  (gcft-336) and `thm:conductor-ramified` (gcft-337), which quantify over `U_v^{(n)}` and need `U_v^{(n)} ⊆ N L_wˣ` by
+  name, get the object instead of restating it. A carrier change of `congruenceSubgroup` is a blueprint change
+  (`def:congruence-subgroup` is `\leanok`), so this is a follow-up for the operator, not a worker edit; the comparison
+  with local-cft's `higherUnitGroup` at `w.completion` waits for the gateway instance (`local-cft/0001`, pin bump).
+- **Status.** proposed (not drafted: the in-repo proofs are the special case inside the carrier, not the generic
+  statement; an M-entry is due when someone states the `Valuation`-level form in Lean — gcft-336's worker is the natural
+  author, since `def:conductor` is the first node that needs `U_v^{(n)}` as a named object).
