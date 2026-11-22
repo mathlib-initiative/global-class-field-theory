@@ -195,3 +195,9 @@ notes: |
     `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 275 <= 275, dashboard fresh,
     aggregator OK, AXIOM SWEEP PASS 1705 decls / 305 sorryAx, anchoring and naming OK, 0 own-module
     warnings, 219 sorry notices, 0 strict, pins OK).
+  - Validation on the final merged tree (main@d9cae2e + this task, commit 1f1df43): `bash
+    scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (10976 jobs, census 274 <= 274, dashboard fresh,
+    aggregator OK, AXIOM SWEEP PASS 1705 decls / 304 sorryAx, anchoring and naming OK, 0 own-module
+    warnings, 218 sorry notices, 0 strict, pins OK); reachability trace re-run
+    (/tmp/scratch335/trace_merged4.txt): the equivalence and its 35 helpers reach no sorryAx, the pin
+    reaches it only through the gateway.
