@@ -731,14 +731,22 @@ residue-degree bounds nor finite quotients of \texttt{ringOfIntegersAtInfinity} 
 \begin{theorem}[Completions of global fields are local fields]
 \label{thm:finite-place-local-field}
 \lean{IsGlobalField.FinitePlace.instHasFiniteQuotients,
-  IsGlobalField.FinitePlace.instIsNonarchimedeanLocalFieldCompletion}
+  IsGlobalField.FinitePlace.instIsNonarchimedeanLocalFieldCompletion,
+  Ring.HasFiniteQuotients.of_isDiscreteValuationRing}
 \uses{thm:global-valuation-subring-dvr, thm:adic-is-local-field}
 For a global field $K$ and a finite place $v$: \texttt{Ring.HasFiniteQuotients v} and
 \texttt{IsNonarchimedeanLocalField v.completion}. (NSW VIII~\S1: $k_\mathfrak p$ is a local field.)
+On the way: a discrete valuation ring with finite residue field has finite quotients
+(\texttt{Ring.HasFiniteQuotients.of\_isDiscreteValuationRing}; not in NSW, standard).
 \end{theorem}
 \begin{proof}
-A discrete valuation ring with finite residue field has finite quotients $A/\mathfrak m^n$; then
-apply the gateway (Theorem~\ref{thm:adic-is-local-field}) with $R=v$.
+A discrete valuation ring $A$ with finite residue field has finite quotients: a nonzero ideal is a
+power $\mathfrak m^n=(\varpi^n)$ of the maximal ideal, and $A/\mathfrak m^n$ is finite, being filtered
+by the $\mathfrak m^i/\mathfrak m^{i+1}$, quotients of finitely many copies of $A/\mathfrak m$
+(Mathlib's \texttt{IsLocalRing.finite\_quotient\_iff} for noetherian local rings with finite residue
+field). The discrete valuation ring of a finite place has finite residue field
+(Theorem~\ref{thm:global-valuation-subring-dvr}), hence finite quotients; then apply the gateway
+(Theorem~\ref{thm:adic-is-local-field}) with $R=v$.
 \end{proof}
 
 \section{Ad\`eles and id\`eles}
@@ -835,14 +843,47 @@ hand on the two summands.)
 
 \begin{definition}[Function-field ad\`eles as a product]
 \label{def:ff-adele-ring}
-\lean{FunctionField.adeleRingEquiv, FunctionField.adeleRingEquiv_apply}
+\lean{FunctionField.adeleRingEquiv, FunctionField.adeleRingEquiv_apply,
+  FunctionField.InfinitePlace.instFinite, FunctionField.placeEquiv, FunctionField.placeEquiv_inl,
+  FunctionField.placeEquiv_inr, RestrictedProduct.continuous_rng_of_le_principal}
+\leanok
 \uses{def:idele-class-group, thm:ff-places-partition, thm:infinite-place-global}
 For \texttt{FunctionField Fq K} with $K/\F_q(t)$ separable, a ring isomorphism and homeomorphism
 $\mathtt{IsGlobalField.AdeleRing}\ K\cong\mathtt{FiniteAdeleRing}\ (\mathtt{ringOfIntegers\ Fq\ K})\ K
 \times\prod_{w\in\mathtt{FunctionField.InfinitePlace\ Fq\ K}}w.\mathtt{adicCompletion}\ K$. It realises
 the brief's ``function-field ad\`ele ring over ALL places'' and lets function-field proofs use
-Mathlib's \texttt{FiniteAdeleRing}. (NSW VIII~\S1.)
+Mathlib's \texttt{FiniteAdeleRing}. (NSW VIII~\S1.) On the way: $K$ has finitely many places over
+$\infty$ (\texttt{InfinitePlace.instFinite}), and the places of $K$ are the height-one primes of
+\texttt{ringOfIntegers Fq K} and the places over $\infty$:
+$\mathtt{placeEquiv}:\mathtt{HeightOneSpectrum}\ (\mathtt{ringOfIntegers\ Fq\ K})\oplus
+\mathtt{InfinitePlace\ Fq\ K}\simeq\mathtt{IsGlobalField.Place}\ K$ (\texttt{toFinitePlace} on both
+summands, \texttt{placeEquiv\_inl}, \texttt{placeEquiv\_inr}).
 \end{definition}
+\begin{proof}
+\leanok
+\uses{thm:height-one-to-finite-place, def:ff-infinite-places}
+\emph{Places.} A height-one prime $w$ of \texttt{ringOfIntegersAtInfinity Fq K} lies over a nonzero
+prime of the discrete valuation ring $\OO_\infty$ (the extension is integral), that is over its
+maximal ideal, so $t^{-1}\in w$; and only finitely many height-one primes divide the nonzero ideal
+$(t^{-1})$. A field of characteristic $p$ has no archimedean place
+(Theorem~\ref{thm:infinite-place-global}), so the places of $K$ are its finite places, which
+Theorem~\ref{thm:ff-places-partition} splits into the two summands. \emph{The isomorphism.} At the
+finite place $\mathtt{toFinitePlace}\,w$ the completion is Mathlib's \texttt{adicCompletion} at $w$,
+by the continuous $K$-algebra isomorphism of Theorem~\ref{thm:height-one-to-finite-place}, which
+matches the integer rings. The forward map takes the components through these isomorphisms (an
+ad\`ele stays integral at almost all height-one primes of \texttt{ringOfIntegers}, as
+\texttt{toFinitePlace} is injective); the inverse reassembles a pair along \texttt{placeEquiv}
+(Mathlib's \texttt{Equiv.piCongrLeft}), integral at almost all places since there are finitely many
+places over $\infty$. Both are computed componentwise, so they are mutually inverse $K$-algebra
+homomorphisms. \emph{Topology.} The forward map is continuous componentwise (Mathlib's
+\texttt{RestrictedProduct.mapAlong\_continuous}). For the inverse, by the universal property of the
+restricted product with parameters (\texttt{RestrictedProduct.continuous\_dom\_prod\_right}) it
+suffices to check continuity on the pairs whose finite part is integral on a cofinite set $S$ of
+height-one primes. There the inverse takes values integral on the image $T$ of $S$, so it factors
+through the restricted product along the principal filter of $T$, which carries the product
+topology, and each component is continuous
+(\texttt{RestrictedProduct.continuous\_rng\_of\_le\_principal}, for any restricted product).
+\end{proof}
 
 \begin{theorem}[Ad\`eles are locally compact]
 \label{thm:finite-adele-locally-compact}
@@ -914,8 +955,28 @@ fractions).
 \begin{definition}[Absolute value, degree and norm-one id\`eles]
 \label{def:idele-norm}
 \lean{IsGlobalField.IdeleGroup.absValue, IsGlobalField.IdeleClassGroup.absValueOne,
-  IsGlobalField.IdeleGroup.degree}
+  IsGlobalField.IdeleGroup.degree, IsGlobalField.constantFieldCard,
+  IsGlobalField.FinitePlace.natCard_residueField_ne_zero, IsGlobalField.FinitePlace.normalizedAbs,
+  IsGlobalField.FinitePlace.normalizedAbs_mul, IsGlobalField.FinitePlace.normalizedAbs_one,
+  IsGlobalField.FinitePlace.normalizedAbs_ne_zero,
+  IsGlobalField.FinitePlace.valued_eq_one_of_mem_integers,
+  IsGlobalField.FinitePlace.normalizedAbs_eq_one_of_mem_integers,
+  IsGlobalField.FinitePlace.continuous_normalizedAbs_units, IsGlobalField.FinitePlace.degree,
+  IsGlobalField.FinitePlace.ord, IsGlobalField.FinitePlace.ord_eq_neg_log,
+  IsGlobalField.FinitePlace.ord_mul, IsGlobalField.FinitePlace.ord_one,
+  IsGlobalField.FinitePlace.ord_eq_zero_of_mem_integers, IsGlobalField.Place.normalizedAbs,
+  IsGlobalField.Place.normalizedAbs_mul, IsGlobalField.Place.normalizedAbs_one,
+  IsGlobalField.Place.normalizedAbs_ne_zero, IsGlobalField.Place.continuous_normalizedAbs_units,
+  IsGlobalField.IdeleGroup.continuous_component, IsGlobalField.IdeleGroup.exists_mem_sIdeles,
+  IsGlobalField.IdeleGroup.mulSupport_normalizedAbs_subset,
+  IsGlobalField.IdeleGroup.hasFiniteMulSupport_normalizedAbs,
+  IsGlobalField.IdeleGroup.finprod_normalizedAbs_ne_zero,
+  IsGlobalField.IdeleGroup.continuous_finprod_normalizedAbs,
+  IsGlobalField.IdeleGroup.coe_absValue_apply,
+  IsGlobalField.IdeleGroup.hasFiniteSupport_ord_mul_degree,
+  IsGlobalField.IdeleGroup.toAdd_degree_apply}
 \uses{def:idele-class-group, thm:global-valuation-subring-dvr}
+\leanok
 $\lvert\cdot\rvert:J_K\to\R_{>0}$, $\lvert\alpha\rvert=\prod_v\lvert\alpha_v\rvert_v$ with the
 normalised absolute values ($\lvert x\rvert_v=q_v^{-v(x)}$ at finite $v$, $q_v=\#\kappa(v)$; the
 usual absolute value, squared at complex places), as a continuous homomorphism of groups
@@ -928,7 +989,40 @@ $\lvert x\rvert$ is the coercion \texttt{((absValue K x : ℝ≥0) : ℝ)}). $C_
 field of order $q$,
 \texttt{degree K : IdeleGroup K →* Multiplicative ℤ}, $\deg\alpha=\sum_v v(\alpha_v)[\kappa(v):\kappa]$,
 with $\lvert\alpha\rvert=q^{-\deg\alpha}$. (NSW VIII~\S1 before (8.1.25) and (8.1.26).)
+The local data: \texttt{constantFieldCard K} is $q$, the order of the algebraic closure $\kappa$ of
+the prime field in $K$ (\texttt{Nat.card}, a junk $0$ for a number field);
+\texttt{FinitePlace.normalizedAbs} is $\lvert x\rvert_v=q_v^{-v(x)}$
+(\texttt{WithZeroMulInt.toNNReal} of the valuation of $K_v$, with base $q_v\ne0$ by
+\texttt{natCard\_residueField\_ne\_zero}), \texttt{Place.normalizedAbs} adds the archimedean places,
+\texttt{FinitePlace.ord} is the normalised order $v(x)\in\Z$ of a unit of $K_v$ and
+\texttt{FinitePlace.degree} is $\deg v=[\kappa(v):\kappa]=\log_q\#\kappa(v)$. The values are
+\texttt{coe\_absValue\_apply} and \texttt{toAdd\_degree\_apply}.
+\emph{Prose only, not realised by a declaration:} the identity $\lvert\alpha\rvert=q^{-\deg\alpha}$
+for function fields, which needs $\#\kappa(v)=q^{\deg v}$ ($\kappa(v)$ a finite extension of the
+finite constant field $\kappa$).
 \end{definition}
+\begin{proof}
+\uses{def:s-ideles, thm:infinite-place-global}
+\leanok
+The local absolute values are multiplicative, with $\lvert1\rvert_v=1$ and $\lvert x\rvert_v\ne0$ for
+$x\ne0$ (\texttt{Place.normalizedAbs\_mul}, \texttt{normalizedAbs\_one},
+\texttt{normalizedAbs\_ne\_zero}), and $v(xy)=v(x)+v(y)$, $v(1)=0$ (\texttt{ord\_mul},
+\texttt{ord\_one}). A unit $u$ of $\OO_v$ at a finite place has valuation $1$
+(\texttt{valued\_eq\_one\_of\_mem\_integers}), so $\lvert u\rvert_v=1$ and $v(u)=0$. Every id\`ele
+$\alpha$ lies in $J_{K,S}$ (Definition~\ref{def:s-ideles}) for a finite set $S\supseteq\Sinf$ of places:
+the places where $\alpha$ or $\alpha^{-1}$ is not integral are finitely many, and so are the archimedean
+places (Theorem~\ref{thm:infinite-place-global}; \texttt{exists\_mem\_sIdeles}); and then
+$\lvert\alpha_v\rvert_v=1$ for all $v\notin S$ (\texttt{mulSupport\_normalizedAbs\_subset}). Hence
+$\prod_v\lvert\alpha_v\rvert_v$ is a finite product of nonzero factors, multiplicative in $\alpha$, and
+$\sum_vv(\alpha_v)\deg v$ is a finite sum, additive in $\alpha$
+(\texttt{hasFiniteSupport\_ord\_mul\_degree}). Continuity
+(\texttt{continuous\_finprod\_normalizedAbs}): near $\alpha_0\in J_{K,S}$, on the open subgroup
+$J_{K,S}$, $\lvert\alpha\rvert=\prod_{v\in S}\lvert\alpha_v\rvert_v$ is a finite product of continuous
+functions of $\alpha$, since the components $J_K\to K_v^\times$ are continuous
+(\texttt{continuous\_component}) and $\lvert\cdot\rvert_v$ is continuous on $K_v^\times$ (the norm at an
+archimedean place; locally constant at a finite place, the valuation being locally constant away from
+$0$). Continuity into the unit group $\R_{\ge0}^\times$ follows, inversion being continuous on $\R_{>0}$.
+\end{proof}
 
 \begin{theorem}[Mathlib's number-field product formula]
 \label{thm:nf-product-formula}
@@ -1000,14 +1094,41 @@ local compactness of restricted products, and lifting into separably closed fiel
 
 \begin{theorem}[Weak approximation]
 \label{thm:weak-approximation}
-\lean{IsGlobalField.denseRange_algebraMap_pi_completion}
-\uses{def:place, def:approximation-mathlib, thm:global-valuation-subring-dvr}
+\lean{IsGlobalField.denseRange_algebraMap_pi_completion, IsGlobalField.Place.denseRange_algebraMap,
+  IsGlobalField.FinitePlace.valuation_le_one_iff, IsGlobalField.FinitePlace.eq_of_isEquiv_adicAbv,
+  IsDedekindDomain.HeightOneSpectrum.adicAbv_apply, IsDedekindDomain.HeightOneSpectrum.adicAbv_le_one_iff,
+  IsDedekindDomain.HeightOneSpectrum.isNontrivial_adicAbv,
+  IsDedekindDomain.HeightOneSpectrum.continuous_algebraMap_comp_ofAbs,
+  AbsoluteValue.Completion.algebraMap_ofAbs, AbsoluteValue.Completion.denseRange_algebraMap,
+  NumberField.InfinitePlace.not_isEquiv_of_isNonarchimedean}
+\leanok
+\uses{def:global-field, def:place}
 For a global field and a finite set $S$ of places, $K$ is dense in $\prod_{v\in S}K_v$. (Not in NSW;
-standard.)
+standard.) On the way: $K$ is dense in each completion $K_v$; for a Dedekind domain $R$ with fraction
+field $K$, a height-one prime $v$ and a base $b>1$, the $v$-adic absolute value
+$\lvert x\rvert_v=b^{-v(x)}$ (Mathlib's \texttt{HeightOneSpectrum.adicAbv}) is nontrivial, has
+$\lvert x\rvert_v\le1$ iff $x$ is $v$-integral, and makes $K\to K_v$ continuous; distinct finite
+places have inequivalent adic absolute values; an archimedean place is not equivalent to a
+nonarchimedean absolute value.
 \end{theorem}
 \begin{proof}
-Distinct places give inequivalent nontrivial absolute values; apply
-\texttt{AbsoluteValue.denseRange\_algebraMap\_pi} and the density of $K$ in each completion.
+\leanok
+\uses{def:approximation-mathlib, def:finite-place, def:finite-place-intrinsic, def:infinite-place}
+Attach to each $v\in S$ an absolute value $\lvert\cdot\rvert_v$ on $K$: the adic absolute value
+$2^{-v(x)}$ at a finite place (any base $b>1$ defines the same topology) and the archimedean
+absolute value itself at an infinite place. They are nontrivial (a nonzero element of the prime has
+$\lvert x\rvert_v<1$; Mathlib's \texttt{InfinitePlace.isNontrivial}) and pairwise inequivalent: a
+finite place is its valuation ring $\{x:\lvert x\rvert_v\le1\}$, which equivalent absolute values
+share; a nonarchimedean absolute value has $\lvert2\rvert\le1$, whereas $\lvert2\rvert_w=2$ at an
+infinite place $w$; two infinite places are told apart by Mathlib's
+\texttt{InfinitePlace.eq\_iff\_isEquiv}. So \texttt{AbsoluteValue.denseRange\_algebraMap\_pi} makes
+$K$ dense in $\prod_{v\in S}(K,\lvert\cdot\rvert_v)$. The identity $(K,\lvert\cdot\rvert_v)\to K_v$
+is continuous (a ball $\lvert x\rvert_v<b^{-n}$ lies in $\{v(x)>n\}$; at an infinite place it is the
+coercion into the completion) with dense image ($K$ is dense in $K_v$), so the product map
+$\prod_{v\in S}(K,\lvert\cdot\rvert_v)\to\prod_{v\in S}K_v$ is continuous with dense image, and so is
+the composite $K\to\prod_{v\in S}K_v$. No arithmetic of global fields enters: the argument holds for
+the places of any field (finite places are discrete valuation rings by definition), so the hypothesis
+that $K$ is global is not used.
 \end{proof}
 
 \section{$S$-id\`eles and $S$-units}
@@ -2319,7 +2440,7 @@ $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
 \begin{theorem}[Index of $n$-th powers in local fields]
 \label{thm:local-pow-index}
 \lean{LocalField.index_range_powMonoidHom, IsGlobalField.Place.index_range_powMonoidHom}
-\uses{def:local-kummer, def:local-field, def:place, def:global-field}
+\uses{def:local-kummer, def:local-field, def:place, def:global-field, def:idele-norm}
 For a nonarchimedean local field $K_v$ and $n$ invertible in $K_v$,
 $[K_v^\times:K_v^{\times n}]=n\cdot\#\mu_n(K_v)/\lvert n\rvert_v$; at an infinite place,
 $[\R^\times:\R^{\times n}]=\gcd(n,2)$ and $[\C^\times:\C^{\times n}]=1$. (Not in NSW; standard.
@@ -3553,10 +3674,29 @@ quotients), and $\mathrm{Cl}(\OO_K)$ is finite.
 \label{def:congruence-subgroup}
 \lean{NumberField.Modulus.congruenceSubgroup, NumberField.Modulus.isOpen_congruenceSubgroup}
 \uses{def:modulus, def:s-ideles, def:idele-class-group, thm:nf-places, def:global-field}
+\leanok
 $C_K^\mathfrak m\le C_K$ is the image of $\prod_{v\mid\mathfrak m_f}U_v^{(n_v)}\times\prod_{v\in\mathfrak m_\infty}
 \R_{>0}\times\prod_{\text{other }v}\OO_v^\times$ (resp.\ $K_v^\times$ at the other infinite places); it is open.
-(NSW (8.3.14) proof: $U_k$.)
+(NSW (8.3.14) proof: $U_k$.) Explicitly, \texttt{congruenceSubgroup} is the image under $J_K\to C_K$ of
+the id\`eles $\alpha$ with $\alpha_v\in\OO_v^\times$ and $v(\alpha_v-1)\ge n_v$ at every finite place
+$v$ (the place of a height-one prime $\mathfrak p$ of $\OO_K$, $n_v$ the exponent of $\mathfrak p$ in
+$\mathfrak m_f$; no congruence condition when $n_v=0$) and $\alpha_v>0$ at the real places of
+$\mathfrak m_\infty$. These id\`eles form a subgroup: for units $x,y$ of $\OO_v$,
+$xy-1=x(y-1)+(x-1)$ and $x^{-1}-1=-x^{-1}(x-1)$, so $v(xy-1)$ and $v(x^{-1}-1)$ are $\ge n_v$ when
+$v(x-1)$ and $v(y-1)$ are.
 \end{definition}
+\begin{proof}
+\leanok
+Openness (\texttt{isOpen\_congruenceSubgroup}): the quotient map $J_K\to C_K$ is open, so it suffices
+that the subgroup of id\`eles above is a neighbourhood of $1$ (an open subgroup). Near $1$ an id\`ele
+lies in the open subgroup $J_{K,\emptyset}$ (\texttt{isOpen\_sIdeles}), i.e.\ is a unit at every finite
+place. The remaining conditions are finitely many: $v(\alpha_v-1)\ge n_v$ at the primes
+$v\mid\mathfrak m_f$ (finitely many, $\mathfrak m_f\ne0$) is open, being the preimage under the
+continuous map $\alpha\mapsto\alpha_v-1$ of the closed ball $\{x\in K_v: v(x)\ge n_v\}$, which is open
+(Mathlib's \texttt{Valued.isOpen\_closedBall}; the radius is a value of the surjective valuation of
+$K_v$); and $\alpha_v>0$ at the real places of $\mathfrak m_\infty$ is open by continuity of
+$\alpha\mapsto\alpha_v\in K_v\cong\R$.
+\end{proof}
 
 \begin{theorem}[Congruence subgroups are cofinal]
 \label{thm:congruence-subgroups-basis}
@@ -3667,7 +3807,8 @@ $[H_K:K]=h_K$, and a prime splits completely in $H_K$ iff it is principal; $H_K$
 \label{def:ff-constant-extension}
 \lean{FunctionField.constantFieldExtension, FunctionField.isCyclic_constantFieldExtension,
   FunctionField.isUnramifiedIn_constantFieldExtension, FunctionField.localDegree_constantFieldExtension}
-\uses{def:global-field, def:global-ramification, def:local-extension, thm:local-degree}
+\uses{def:global-field, def:global-ramification, def:local-extension, thm:local-degree,
+  def:idele-norm}
 For a global function field $K$ with constant field $\kappa$ of order $q$ and $r\ge1$,
 \texttt{FunctionField.constantFieldExtension K r : IntermediateField K (SeparableClosure K)} is
 $K\F_{q^r}$: cyclic of degree $r$, unramified at every place, with local degree $r/\gcd(r,\deg v)$. (NSW
