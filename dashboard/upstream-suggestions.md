@@ -985,3 +985,8 @@ notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route
   `finite_setOf_comap_eq` by `exact?` in a Mathlib-only scratch (`/tmp/review142/probe.lean`: not closable) — genuine gaps;
   `#print axioms` of all 19 statements `[propext, Classical.choice, Quot.sound]`. Ships as two PRs: (b)+(c)+(d) of M19
   independent; (a) after S23 / M13.
+  *Reviewer (2026-11-22, second gcft-142 review, approve):* the authorised revision re-verified — `Place.exists_comap_eq`,
+  `over`, `liesOver_over` under `[FiniteDimensional K L]`, all 22 names of `thm:place-action-transitive` `#print axioms` =
+  `[propext, Classical.choice, Quot.sound]` on the merged tree (`main` @ `2c79736`), kernel closure 0 `CFT.*` / 0
+  `LocalClassFieldTheory.*`; renumbered **S29** at this review's merge (gcft-175 took S28 on `main`); the module docstring
+  of `Galois/PlacesOver.lean` still says S28 and means this entry (one-word follow-up for the next task on the module).
