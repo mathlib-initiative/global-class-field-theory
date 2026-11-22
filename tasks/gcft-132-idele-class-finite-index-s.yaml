@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-132-idele-class-finite-index-s
 title: "Ch0 Foundations: C_K is a quotient of S-idèles for S large"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-127-s-ideles
@@ -70,4 +70,86 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 3 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 3 in 2 declaration(s).
+
+  Worker session 2026-11-22 (detached HEAD at main @b04818c; merged with main @061bbb7 before finishing) — COMPLETE.
+  All three listed sorries are gone: `IsGlobalField.IdeleGroup.exists_finset_mul_sIdeles_eq_top` is proved and both
+  proof obligations of the explicit `IsGlobalField.IdeleClassGroup.sIdelesQuotEquiv` are filled; every declaration is
+  axiom-clean (`#print axioms`: propext, Classical.choice, Quot.sound; `blueprint_dag_check.py --lean` on the merged
+  tree). Both statements are byte-identical to the scaffold's (only the bodies and docstrings changed); the data of
+  `sIdelesQuotEquiv` is unchanged (`quotientMulEquivOfEq` then `quotientKerEquivOfSurjective`). Census 305 -> 302 on
+  the branch (delta -3, the target); 291 (main @061bbb7) - 3 = 288 on the merged tree. Strict debt 0 -> 0 (no marker,
+  no annotation, no `set_option`, no seam; the one `change` of a draft was replaced by two `rfl` unfolding `have`s,
+  so soft debt stays 0). No dependency proposal (Mathlib + in-repo only; nothing of CFT_clean / local-cft is needed).
+
+  Route (the blueprint sketch "`Cl_S` is finite", without building an idèle-to-ideal map):
+  - `FractionalIdeal.count_spanSingleton_eq_neg_log_valuation` (new, general Dedekind, no side condition):
+    `count F v (spanSingleton R⁰ x) = -WithZero.log (v.valuation F x)`; `x = r / s`, `(x) = (s)⁻¹ (r)`,
+    `count_well_defined` against `valuation_of_algebraMap` + `intValuation_if_neg`.
+  - `ClassGroup.exists_finite_forall_exists_valuation_eq` (new, general Dedekind, `[Finite (ClassGroup R)]`): a finite
+    set `P` of height-one primes such that every finitely supported `f` is the order function of some `a ≠ 0` away
+    from `P` (`v(a) = exp (-f v)` for `v ∉ P`), i.e. `Cl_P(R) = 1`. Representatives `I c` of the classes
+    (`ClassGroup.induction`), `P` = union of their supports (`finite_factors`), `J = ∏ᶠ v ^ f v` (`count_finprod`),
+    `J (I c)⁻¹` principal for `c` the class of `J` (`ClassGroup.mk_eq_one_iff`).
+  - `IsGlobalField.IdeleGroup.exists_finset_mul_sIdeles_eq_top_of_finite_classGroup` (new): the target's conclusion for
+    any Dedekind `R ⊆ K` (fraction field `K`, not a field, finite class group) contained in every finite place outside
+    a finite set `T`. `S₀ = S_∞ ∪ T ∪ {𝔭₀} ∪ P` (`𝔭₀` a height-one prime of `R`, from a maximal ideal, `R` not being a
+    field — this gives `S₀.Nonempty` uniformly). For `x ∈ J_K`: `f 𝔭 = log v(x_𝔭)` (almost all zero: `x` and `x⁻¹` are
+    adèles; injectivity of `𝔭 ↦ inl (toFinitePlace 𝔭)`), `a` from the class-group lemma, and `a x ∈ J_{K,S}` place by
+    place: a finite `w ∉ S` contains `R`, so `w = toFinitePlace 𝔭` with `𝔭 ∉ P` (`exists_toFinitePlace_eq`), the
+    valuation of `K_w` restricts to `v_𝔭` (`valuedAdicCompletion_eq_valuation'` +
+    `valuation_toHeightOneSpectrum_toFinitePlace`), so `v((a x)_w) = v(x_w)⁻¹ v(x_w) = 1`; valuation `1` iff unit of
+    `𝒪_w` (`Valuation.one_le_val_iff` on `x_w⁻¹ = (x⁻¹)_w`); infinite places: `⟨trivial, trivial⟩` as in gcft-129.
+    Components are handled through a local `let c y w : w.completion := (y : AdeleRing K) (.inl w)` with `rfl`
+    unfolding lemmas (`c (y * z) w = c y w * c z w`, `c (unitEmbedding K b) w = algebraMap K _ b`), which sidesteps the
+    `Place.completion (Sum.inl w)` instance-synthesis quirk recorded by gcft-114/gcft-129.
+  - The target: number fields `R = 𝓞 K`, `T = ∅` (`RingOfIntegers.algebraMap_mem_valuationSubring`); function fields of
+    characteristic `p`: a separable presentation (`exists_isSeparable_functionField`), `R` its ring of integers,
+    `T = {v | t ∉ v}` (finite by `FinitePlace.finite_setOf_notMem`; `v ∉ T` contains `R` by
+    `FunctionField.algebraMap_ringOfIntegers_mem_of_X_mem`). Class groups finite by Mathlib
+    (`NumberField.RingOfIntegers.instFintypeClassGroup`, `FunctionField.RingOfIntegers.instFintypeClassGroup…`), via the
+    two new private imports `Mathlib.NumberTheory.NumberField.ClassNumber`, `Mathlib.NumberTheory.ClassNumber.FunctionField`.
+  - `sIdelesQuotEquiv`: kernel obligation `rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk']; rfl` (`subgroupOf` is
+    `comap subtype`); surjectivity from `hS` by `Subgroup.mem_sup` (`x = y z`, `y ∈ Kˣ`, `z ∈ J_{K,S}`) and
+    `QuotientGroup.eq`. New pin `IsGlobalField.IdeleClassGroup.sIdelesQuotEquiv_mk` (`@[simp]`, `rfl`): the class of an
+    `S`-idèle goes to its idèle class — the computation rule `thm:idele-class-S-ses` will need.
+
+  What landed (`GlobalClassFieldTheory/Foundations/SIdeles.lean`; all `-- blueprint: thm:idele-class-finite-index-S`,
+  all in that node's `\lean{}`): the two targets, the pin, and the three helpers, placed between
+  `unitEmbedding_mem_sIdeles_iff` and the target (helpers immediately above their users; the two Mathlib-shaped
+  Dedekind lemmas as `_root_.FractionalIdeal.*` / `_root_.ClassGroup.*`, with the field named `F` to avoid the section
+  variable `K`); module docstring (Main statements, Implementation notes) updated; the two stale `S31` docstring tokens
+  of gcft-129 (meaning S32 since the gcft-129 review) updated to S32, and the S32 index row says so. NSW citations: VIII
+  §3 ("`Cl_S` is finite", `S` large) in the target docstrings; the general lemmas are marked "Not in NSW;
+  Dedekind-domain arithmetic" resp. "NSW VIII §3 uses it". Not in Mathlib: `exact?` under `import Mathlib` fails on the
+  count/valuation statement in both forms (log and `exp (-count)`); grep at `6c9a0a07` finds no lemma relating
+  `FractionalIdeal.count` and `HeightOneSpectrum.valuation` (the two files do not import each other) and no
+  "finite class group dies away from finitely many primes" statement (`SInteger.lean` uses the class group only for
+  `isLocalizationSInteger`).
+
+  Blueprint `thm:idele-class-finite-index-S`: `\lean{}` += `sIdelesQuotEquiv_mk`,
+  `exists_finset_mul_sIdeles_eq_top_of_finite_classGroup`, `ClassGroup.exists_finite_forall_exists_valuation_eq`,
+  `FractionalIdeal.count_spanSingleton_eq_neg_log_valuation`; `\leanok` on the statement and the proof; statement text
+  extended (the pin, the general form, the two Dedekind lemmas); proof `\uses` += `thm:height-one-to-finite-place`,
+  `thm:global-valuation-subring-dvr`, `thm:ff-separating-transcendental`, `thm:infinite-place-global` (all direct uses
+  per `blueprint_uses_walk.py --decl`; statement `\uses` unchanged); proof text = the Lean route. PDF build (latexmk) of
+  the blueprint: no undefined reference. Upstream suggestion **S37** (filed as S33 on the branch, renumbered at the
+  merge below): index row + section, import-minimal probe (both lemmas verbatim, imports
+  `Mathlib.RingTheory.DedekindDomain.Factorization` + `…AdicValuation.Valuation` only — the target file needs that new
+  import, recorded in the entry — axiom-clean, warning-free under `weak.linter.mathlibStandardSet`).
+
+  Merge of main @061bbb7 (gcft-115, gcft-117, gcft-122, gcft-126, gcft-333) into the branch: conflicts only in
+  `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` (regenerated on the merged tree: 288 = 291 - 3) and
+  `dashboard/upstream-suggestions.md` (main's S33–S36 kept first, verbatim — checked by script, the only main line
+  replaced is the S32 index row, by the same row plus the token note — and this task's entry renumbered S37 in the
+  index row and the section; the three `S33` mentions in `SIdeles.lean` docstrings updated to S37); Lean and
+  blueprint auto-merged, disjoint from this task; the proofs needed no change.
+
+  Validation (merged tree = main @061bbb7 + this branch): `lake build` -> Build completed successfully (10944 jobs),
+  0 own-module warnings, 229 anchored `declaration uses sorry` notices; `python3 dashboard/generate.py` -> sorries 288,
+  strict 0, 6 open proposals; `python3 scripts/sorry_census.py --set-baseline` -> 288;
+  `python3 scripts/blueprint_dag_check.py --lean` -> OK (537 `\leanok` names resolve, axiom-clean);
+  `python3 scripts/blueprint_uses_walk.py` -> 0 real unreachable pairs (5 pre-existing aux-cache artifacts; its FAIL
+  status comes from the pre-existing non-constant `\lean{}` names `Set.unit`, `IsKrasner.krasner`, …, untouched here);
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (sweep 1476 project decls / 315 sorryAx, 0 strict sites,
+  pins OK).
