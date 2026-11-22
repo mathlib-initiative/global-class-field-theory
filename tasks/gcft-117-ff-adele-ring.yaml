@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-117-ff-adele-ring
 title: "Ch0 Foundations: Function-field adèles as finite adèles × places at ∞"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-103-global-field
@@ -74,3 +74,73 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  Worker session 1 (2026-11-22, from main @a8005ae): COMPLETE. Both listed sorries filled, axiom-clean
+  ([propext, Classical.choice, Quot.sound]); census 316 -> 314 (-2, the target) on the branch, 312 (main
+  @a8f934f) - 2 = 310 on the merged tree. Signatures unchanged.
+  - `FunctionField.adeleRingEquiv`: the sorry-valued data is replaced by the blueprint's explicit
+    construction (no `Classical.choice` witness): forward map `x ↦ ((adicCompletionRingEquiv K v).symm
+    (x (inl (toFinitePlace K v))))_v, ((adicCompletionRingEquiv K w).symm (x (inl (toFinitePlace K w))))_w`;
+    the inverse reassembles a pair along the new `FunctionField.placeEquiv` (`Equiv.piCongrLeft` of the
+    `Sum.rec` of the `adicCompletionRingEquiv`s). Ring and `K`-algebra laws componentwise; continuity of the
+    forward map by `RestrictedProduct.mapAlong_continuous` + `continuous_pi`, of the inverse by
+    `RestrictedProduct.continuous_dom_prod_right` + the new `RestrictedProduct.continuous_rng_of_le_principal`
+    (on pairs integral on a cofinite `S`, the inverse is integral on the image of `S`).
+  - `FunctionField.adeleRingEquiv_apply`: `⟨fun _ => rfl, fun _ => rfl⟩` from the construction.
+  - New sorry-free helpers, each `-- blueprint: def:ff-adele-ring`-anchored, on the node's `\lean{}` list and
+    directly above their user: `FunctionField.InfinitePlace.instFinite` (finitely many places over `∞`: a
+    height-one prime of `ringOfIntegersAtInfinity` lies over the maximal ideal of `𝒪_∞`, so divides `(t⁻¹)`;
+    `Ideal.finite_factors`) — genuinely needed, the statement's full product over the places over `∞` is the
+    restricted product only because that index set is finite; `FunctionField.placeEquiv` (+ `placeEquiv_inl`,
+    `placeEquiv_inr`, `@[simp]`, `rfl`): `HeightOneSpectrum (ringOfIntegers Fq K) ⊕ InfinitePlace Fq K ≃
+    IsGlobalField.Place K`, from `finitePlaceEquiv` and `NumberField.InfinitePlace.isEmpty_of_charP`
+    (`CharP K (ringChar Fq)` via `charP_of_injective_ringHom`); `RestrictedProduct.continuous_rng_of_le_principal`
+    (generic, Mathlib-shaped).
+  - Blueprint: `def:ff-adele-ring` gets `\leanok` on its statement and a new `proof` environment (`\leanok`,
+    proof `\uses{thm:height-one-to-finite-place, def:ff-infinite-places}`); `blueprint_dag_check.py --lean` OK
+    (178 proved in-repo names on the branch, 200 on the merged tree, all axiom-clean).
+  - `dashboard/upstream-suggestions.md` S30 (S29 on the branch; renumbered at the merge with `main` @ `a8f934f`,
+    where gcft-142 had taken S29): the `RestrictedProduct` lemma and the finiteness of the places over `∞` (with
+    S14); import-minimal probes and the `exact?` gap run and recorded there.
+  - Debt: none added (no strict marker, no `change`/`convert`); 0 own-module warnings. Edits confined to the
+    `FunctionField` section of `Foundations/AdeleRing.lean` and its module docstring (Main definitions/statements
+    and the Implementation-notes sentence on the comparison isomorphisms, whose NF half gcft-116 owns).
+  - For gcft-116 (NF comparison, same file): the same route applies — reindex `FinitePlace K` along
+    `NumberField.finitePlaceEquiv` with `Equiv.piCongrLeft`, the archimedean part a finite product; continuity
+    of the inverse through `continuous_dom_prod_right` + `RestrictedProduct.continuous_rng_of_le_principal`.
+  - Validation: branch gate PASS (1313 decls / 346 sorryAx); merged with `main` @ `a8f934f` (bookkeeping
+    conflicts only, see the merge commit), merged-tree `lake build` green, GLOBAL-CFT GATE PASS (census 310 <=
+    310, sweep 1326 decls / 334 sorryAx, 0 own-module warnings, 0 strict sites, pins locked).
+
+  Worker session 2 (2026-11-22, revision after the gcft-117 review's request_changes, which was for the merge only:
+  the content is approved as reviewed and no Lean declaration or proof is changed). Merged `main` @ `9e1c1d8`
+  (gcft-116 `5557f05`, gcft-194 `d21ac13`, gcft-129 `b04818c`, gcft-333 `9e1c1d8`), merge commit `bb9036b`. `main`
+  moved twice more while this ran: a first resolution against `b04818c` (gate PASS, census 303) was aborted before
+  committing and redone against `9e1c1d8`.
+  - Conflicts: `GlobalClassFieldTheory/Foundations/AdeleRing.lean` (two hunks, both in the module docstring),
+    `TechDebt.md`, `dashboard/upstream-suggestions.md`, `dashboard/SUMMARY.md`, `scripts/.sorry-baseline`. The
+    blueprint, the other Lean modules and the task files auto-merged and do not overlap with this task.
+  - Resolution: in the docstring, "Main definitions" keeps main's extended NF bullet followed by the
+    `FunctionField.placeEquiv` bullet. "Implementation notes" keeps main's NF-construction paragraph; its sentence
+    saying the FF comparison is still sorry-valued is replaced by the explicit-construction sentence, and the
+    closing sentence now covers the three `RestrictedProduct` lemmas and their users. All lines are <= 100
+    characters. The `FunctionField` section is byte-identical to the reviewed `b606a02`, and no declaration name
+    clashes. `upstream-suggestions.md`: main's S30–S33 are kept, and this task's entry is now **S34** (S29 on the
+    branch, S30 after the first merge). The S31 the review expected was taken by gcft-194, gcft-129 and gcft-333
+    merging first. One sentence was added cross-referencing S30, the Mathlib-level generalisation of this
+    construction. `TechDebt.md` (union rule): main's mirror paragraph and rows plus a labelled worker-merge sync
+    addendum; both Part II notes; in Part III, main's blocks first, then the gcft-117 review entry; in Part IV,
+    main's M20 (gcft-194) and M21 (gcft-129), then this task's entry renumbered **M22** (it was M20).
+    `SUMMARY.md` and the baseline were regenerated. Where the notes above, the Part II note and the Part III entry
+    say S30 / M20 (or S31), they mean S34 / M22.
+  - Merged-tree validation: `lake build` green (10938 jobs; `Foundations.AdeleRing` compiled fresh from the merged
+    file, with 6 sorry notices, none in the `FunctionField` section); `python3 dashboard/generate.py`; `python3
+    scripts/sorry_census.py --set-baseline` = 299 = 301 (main) - 2; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT
+    GATE PASS (census 299 <= 299, sweep 1417 decls / 322 sorryAx vs main 1389 / 324, own-module warnings 0, 235
+    notices, 0 strict sites, 6 open proposals, pins locked); `python3 scripts/blueprint_dag_check.py --lean` OK (71
+    `\leanok` = 35 + 36; 488 names resolve, axiom-clean); `#print axioms` of the node's 7 names on the merged tree =
+    [propext, Classical.choice, Quot.sound].
+  - Not touched (routed): the `--deep` uses-walk pair `def:ff-adele-ring -> def:adele-ring` (the statement names
+    `IsDedekindDomain.FiniteAdeleRing`, which is anchored by the reuse node `def:adele-ring`) predates this task.
+    This merge did not edit the node's `\uses`, so the one-label fix (add `def:adele-ring` to the statement
+    `\uses`) goes to the next task on the node.
