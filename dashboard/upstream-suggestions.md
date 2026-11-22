@@ -1370,7 +1370,8 @@ notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route
   the `Galois` and `FiniteDimensional` halves of gcft-152's `NumberField.InfinitePlace.isGalois_completion` /
   `finiteDimensional_completion` without the hypothesis `IsGalois K L`.
 - **Status.** proposed → `TechDebt.md` **M25** (numbered M21 at the gcft-196 review, 2026-11-22, after `main` @ `d21ac13`'s M20, gcft-194's; renumbered M23 at the worker's merge with `main` @ `b5cda3d`, where gcft-129 and gcft-126 had meanwhile taken M21 and M22, and M25 at its merge with `main` @ `c08e4ff`, where gcft-115 and gcft-117 had taken M23 and M24; the three probes below re-run by the reviewer in
-  `/tmp/rev196/S30{a,b,c}.lean`, no output, and the not-in-Mathlib greps repeated). Import-minimal probes by the gcft-196 worker, 2026-11-22, in `module` scratches with the
+  `/tmp/rev196/S30{a,b,c}.lean`, no output, and the not-in-Mathlib greps repeated; re-run once more at the second gcft-196 review on the
+  merged tree `3879aea`, `/tmp/rev196b/S37{a,b,c}.out`, all three empty). Import-minimal probes by the gcft-196 worker, 2026-11-22, in `module` scratches with the
   standard linter set: (a) elaborates verbatim with the only import `Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup`,
   (b) with `Mathlib.GroupTheory.Abelianization.Defs`, (c) with `Mathlib.RingTheory.Complex`,
   `Mathlib.Algebra.Order.Ring.Units` and `Mathlib.Analysis.Real.Sqrt`; no output, axiom-clean). The other generic
