@@ -63,6 +63,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S43 | Valuations of fractional ideals of a Dedekind domain: nonzero fractional ideals with the same valuations are equal (`FractionalIdeal.eq_of_count_eq`), `z ∈ I ↔ ∀ v, v(z) ≥ v(I)` (`IsDedekindDomain.mem_iff_forall_intValuation_le`); the fractional ideal `∏_P P^{v_P(x_P)}` of a finite idèle (`IsGlobalField.IdeleGroup.toFractionalIdeal`; proofs ready) | `RingTheory/DedekindDomain/Factorization` (with the import of `…/AdicValuation/Valuation` that S38 adds), `RingTheory/DedekindDomain/FiniteAdeleRing` (the idèle map, restated on `(FiniteAdeleRing R K)ˣ`) | nothing sorried; the Dedekind arithmetic and the map `J_K → I_K` of `thm:idele-class-ray-class` (proved at gcft-335; PR = move, the idèle map restated in Mathlib's vocabulary) | proposed (→ `TechDebt.md` **M33**, numbered at the gcft-335 review, 2026-11-22; filed by the gcft-335 worker, 2026-11-22; numbered S36 on the branch, S41 at the worker's merge with `main` @ `6af1996`, where gcft-117, gcft-196, gcft-132, gcft-130 and gcft-224 had meanwhile taken S36–S40, S42 at its merge with `main` @ `908975e`, where gcft-282 had meanwhile taken S41, **S43** since its merge with `main` @ `52d07e1`, where gcft-123 had meanwhile taken S42 — the branch commit messages and the gcft-335 task notes say S36, S41 or S42 and mean this row; S38 (gcft-132) already carries the valuation of a principal fractional ideal, which the branch had proved under the same name and now uses from `main`; import-minimal `module` probe and the not-in-Mathlib greps / `exact?` under `import Mathlib` run by the worker) |
 | S44 | A continuous homomorphism of commutative topological groups with a continuous homomorphic section splits off its kernel (`ContinuousMulEquiv.kerProdOfRightInverse` and its four projection lemmas); `RestrictedProduct.mulSingle` is continuous (`RestrictedProduct.continuous_mulSingle`); the isometric embedding `ℝ → K_v` at an infinite place (`NumberField.InfinitePlace.Completion.ofReal`, `norm_ofReal`, `isometry_ofReal`) (proofs ready) | `Topology/Algebra/ContinuousMonoidHom` (or a new `Topology/Algebra/Group/Splitting`), `Topology/Algebra/RestrictedProduct/TopologicalSpace`, `NumberTheory/NumberField/Completion/InfinitePlace` | nothing sorried; the general inputs of `thm:idele-class-one-split` (`IsGlobalField.IdeleClassGroup.absValueOneProdEquiv`, proved at gcft-125; PR = move) | proposed (→ `TechDebt.md` M34, numbered at the gcft-125 review; filed by the gcft-125 worker, 2026-11-22, on `main` @ `ebd4ea2` + gcft-125 as S43 (still S43 on the worker's merged tree `main` @ `2bef5b2` + gcft-125); **S44** since the reviewer's merge with `main` @ `9c8d125` at the gcft-125 review, where gcft-335 had meanwhile taken S43 and M33 — the gcft-125 task notes ("S43") and its Part III entry's branch figures, kept verbatim, mean this row and M34; `exact?` under `import Mathlib` fails on all three, see the S44 section; the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07` — genuine gaps; all 22 `\lean{}` names of the node axiom-clean by the reviewer's own `#print axioms`) |
 | S45 | The index of the `n`-th powers in a finitely generated abelian group, `[M : nM] = n ^ rank M · #M[n]` (additive and multiplicative; Mathlib has only the free case `AddSubgroup.index_range_nsmul`); `xⁿ` is a unit of a valuation subring iff `x` is | `GroupTheory/IndexNSmul` (next to `index_range_nsmul`), `RingTheory/Valuation/ValuationSubring` (next to `mem_unitGroup_iff`) | nothing sorried; the group-theoretic and valuation steps of `IsGlobalField.index_range_powMonoidHom_sUnits` (`[K_Sˣ : K_Sˣⁿ] = n ^ #S`) and `IsGlobalField.finrank_chevalleyField` (`def:second-inequality-setup`, proved at gcft-230; PR = move) | proposed (→ `TechDebt.md` **M35**, numbered at the gcft-230 review, 2026-11-22; filed by the gcft-230 worker, 2026-11-22; S43 on the branch, S44 since the worker's merge with `main` @ `9c8d125`, where gcft-335 had meanwhile taken S43, **S45** since the reviewer's merge with `main` @ `20f1729` at the gcft-230 review, where gcft-125 had meanwhile taken S44 — the four "upstream suggestion S44" docstring tokens of `SecondInequality/Chevalley.lean` and the gcft-230 task notes / commit messages ("S43"/"S44") mean this row; proofs ready, axiom-clean; both import-minimal probes and the `exact?` gaps under `import Mathlib` run by the worker) |
+| S46 | Valuation rings are preserved by homeomorphic ring isomorphisms of valued fields (the converse `Valued.v_lt_one_of_tendsto_zero_pow` of Mathlib's `tendsto_zero_pow_of_v_lt_one`: topologically nilpotent = valuation `< 1`; `v_map_lt_one_of_continuous`, `v_map_le_one_of_continuous_symm`, `v_map_le_one_iff_of_continuous`); linear maps out of finite-dimensional Hausdorff topological vector spaces over `adicCompletion K v` are continuous (`adicCompletion.continuous_linearMap_of_finiteDimensional`) (proofs ready) | `Topology/Algebra/Valued/WithZeroMulInt` (next to `tendsto_zero_pow_of_v_lt_one`); `RingTheory/DedekindDomain/AdicValuation/Completion` (with S10's relocation of the `IsRankOneDiscrete` instance) | nothing sorried; the topological steps of `IsGlobalField.FinitePlace.restrictDecompositionGroup` and `restrictDecompositionGroup_injective` (`thm:decomposition-restrict`, proved at gcft-146: every `τ ∈ Gal(L_w/K_v)` is continuous and preserves `𝒪_w`; PR = move) | proposed (filed by the gcft-146 worker, 2026-11-22, on `main` @ `ae57920` + gcft-146; both import-minimal probes and the `exact?` gaps under `import Mathlib` run by the worker) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -2014,3 +2015,55 @@ S38's and this entry does not repeat it.)*
   identical): all three `[propext, Classical.choice, Quot.sound]`, no output; the not-in-Mathlib greps re-run at `6c9a0a07`
   (`IndexNSmul.lean`: only the free `index_range_nsmul` and `relIndex_map_nsmul`; no `index_range_pow*`, no `pow_mem_unitGroup*`)
   — genuine gaps. The repo's `#print axioms` of all eight `\lean{}` names of `def:second-inequality-setup` agree.*
+
+### S46 — homeomorphic ring isomorphisms of valued fields preserve the valuation rings; continuity of linear maps over `K_v` *(filed by the gcft-146 worker, 2026-11-22, on `main` @ `ae57920` + gcft-146)*
+- **Target.** (a) `Mathlib/Topology/Algebra/Valued/WithZeroMulInt.lean`, next to `Valued.tendsto_zero_pow_of_v_lt_one`
+  (no new import; the file's `-- TODO: use ValuativeRel` applies to both). (b)
+  `Mathlib/RingTheory/DedekindDomain/AdicValuation/Completion.lean` — together with S10's relocation of the instance
+  `IsRankOneDiscrete (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)` from `NumberTheory/NumberField/Completion/FinitePlace.lean`
+  (which would shorten the proof below by its first four lines), plus the imports `Topology.Algebra.Module.FiniteDimension`
+  and `Topology.Algebra.Valued.NormedValued` (or in a small new file importing both, if that import cost is unwanted there).
+- **Statement.** Verbatim from `GlobalClassFieldTheory/Galois/DecompositionGroup.lean` (all five proved, axiom-clean,
+  0 warnings):
+  ```lean
+  -- (a), with `{R S Γ₀ Γ₀' : Type*} [LinearOrderedCommGroupWithZero Γ₀] [LinearOrderedCommGroupWithZero Γ₀']`
+  theorem Valued.v_lt_one_of_tendsto_zero_pow [Ring R] [Valued R Γ₀] {x : R}
+      (h : Tendsto (fun n : ℕ ↦ x ^ n) atTop (𝓝 0)) : v x < 1
+  theorem Valued.v_map_lt_one_of_continuous [Ring R] [Ring S] [Valued R Γ₀] [Valued S Γ₀']
+      [MulArchimedean Γ₀] {f : R →+* S} (hf : Continuous f) {x : R} (hx : v x < 1) : v (f x) < 1
+  theorem Valued.v_map_le_one_of_continuous_symm [Field R] [Field S] [Valued R Γ₀] [Valued S Γ₀']
+      [MulArchimedean Γ₀'] (e : R ≃+* S) (he : Continuous e.symm) {x : R} (hx : v x ≤ 1) : v (e x) ≤ 1
+  theorem Valued.v_map_le_one_iff_of_continuous [Field R] [Field S] [Valued R Γ₀] [Valued S Γ₀']
+      [MulArchimedean Γ₀] [MulArchimedean Γ₀'] (e : R ≃+* S) (he : Continuous e)
+      (he' : Continuous e.symm) {x : R} : v (e x) ≤ 1 ↔ v x ≤ 1
+  -- (b), for a Dedekind domain `R` with fraction field `K` and `v : HeightOneSpectrum R`
+  theorem IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuous_linearMap_of_finiteDimensional
+      {E F : Type*} [AddCommGroup E] [Module (v.adicCompletion K) E] [TopologicalSpace E]
+      [IsTopologicalAddGroup E] [ContinuousSMul (v.adicCompletion K) E] [T2Space E]
+      [FiniteDimensional (v.adicCompletion K) E] [AddCommGroup F] [Module (v.adicCompletion K) F]
+      [TopologicalSpace F] [IsTopologicalAddGroup F] [ContinuousSMul (v.adicCompletion K) F]
+      (f : E →ₗ[v.adicCompletion K] F) : Continuous f
+  ```
+  (a): the ball `{v < 1}` is a neighbourhood of `0` (`Valued.mem_nhds_zero`, `Valuation.restrict_lt_one_iff`), so
+  `x ^ n → 0` forces `v x < 1`; a continuous ring map preserves `x ^ n → 0`; for a homeomorphic ring isomorphism,
+  `v (e x) > 1` gives `v (e x)⁻¹ < 1`, hence `v x⁻¹ < 1` along `e.symm`. (b): `K_v` normed by `‖x‖ = 2 ^ (-v(x))`
+  (`Valued.toNontriviallyNormedField` for the rank-one structure `IsRankOneDiscrete.rankOne (e := 2)`) is a complete
+  nontrivially normed field whose topology is the valued one, so `LinearMap.continuous_of_finiteDimensional` applies.
+- **Not already in Mathlib.** At `6c9a0a07`: grep `tendsto_zero_pow`, `v_lt_one_of`, `lt_one_of_tendsto`: only the
+  forward `Valued.tendsto_zero_pow_of_v_lt_one` (and its `exp (-1)` variant) in `WithZeroMulInt.lean`; no statement that
+  continuous maps or homeomorphic ring isomorphisms of valued rings preserve `{v < 1}` / `{v ≤ 1}`; no normed or
+  `NontriviallyNormedField` structure on `adicCompletion K v` outside the number-field file (which needs
+  `Ring.HasFiniteQuotients` for its `NormedField` instance). Under `import Mathlib` (lakefile's `-DmaxSynthPendingDepth=3`),
+  `exact?` fails on the converse lemma, on the `≤ 1 ↔ ≤ 1` statement and on (b) (`/tmp/scratch146/probe/S46c.lean`).
+- **Retires here.** Nothing sorried: the topological steps of `thm:decomposition-restrict` (proved at gcft-146):
+  `IsGlobalField.FinitePlace.continuous_algEquiv_completion` (every `τ ∈ Gal(L_w/K_v)` is continuous, by (b)) and
+  `IsGlobalField.FinitePlace.algEquiv_mem_integers_iff` (`τ` preserves `𝒪_w`, by (a)), hence that restriction
+  `τ ↦ τ|_L` lands in `G_w` (`restrictNormal_mem_decompositionGroup`) and is injective (density of `L` in `L_w`). The
+  `IsGlobalField.FinitePlace.*` specialisations belong with S10 / M6 and the decomposition-group comparison
+  (`thm:decomposition-equiv-local-galois`, "decomposition group ≃ local Galois group" in the nominated list above).
+- **Status.** proposed. Import-minimal `module` probes (worker, 2026-11-22, `-DmaxSynthPendingDepth=3`): (a) elaborates
+  verbatim with the single import `Mathlib.Topology.Algebra.Valued.WithZeroMulInt` (`/tmp/scratch146/probe/S46a.lean`),
+  (b) with the imports `Mathlib.RingTheory.DedekindDomain.AdicValuation.Completion`,
+  `Mathlib.Topology.Algebra.Module.FiniteDimension`, `Mathlib.Topology.Algebra.Valued.NormedValued` and
+  `Mathlib.RingTheory.Valuation.Discrete.RankOne` (`/tmp/scratch146/probe/S46b.lean`); `#print axioms`:
+  `[propext, Classical.choice, Quot.sound]`.
