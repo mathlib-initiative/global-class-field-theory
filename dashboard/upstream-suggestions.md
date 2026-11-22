@@ -62,6 +62,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S42 | The product formula's norm form over Dedekind domains: `∏_v |x|_v = #(R ⧸ x)⁻¹` for any Dedekind `R` with finite quotients; `#(S ⧸ I) = #(R ⧸ relNorm I)` for separable extensions (Mathlib has only the `ℤ`-free case); `∏_w |x|_w = ∏_v |N_{L/K} x|_v`; for `𝔽_q(t)`: `v_∞` is surjective, `𝒪_∞` has residue field `𝔽_q`, `#(𝔽_q[t] ⧸ f) = q ^ deg f`, the product formula; `finprod` over a sum type | `RingTheory/Ideal/Norm/RelNorm`, `NumberTheory/NumberField/ProductFormula` (generalised to Dedekind domains), `FieldTheory/RatFunc/Valuation`, `RingTheory/Polynomial/…` (or `AdjoinRoot`), `Algebra/BigOperators/Finprod` | `thm:product-formula` (sorry-free since gcft-123) | proposed (→ `TechDebt.md` M30, numbered at the gcft-123 review; filed by the gcft-123 worker, 2026-11-22, as S41 on the branch (merged tree `main` @ `6af1996` + gcft-123); **S42** since the reviewer's merge with `main` @ `908975e` at the gcft-123 review, where gcft-282 had meanwhile taken S41 and M29 — the gcft-123 task notes ("S41"), kept verbatim, mean this row; proofs ready, all 24 names axiom-clean by the reviewer's own `#print axioms`) |
 | S43 | Valuations of fractional ideals of a Dedekind domain: nonzero fractional ideals with the same valuations are equal (`FractionalIdeal.eq_of_count_eq`), `z ∈ I ↔ ∀ v, v(z) ≥ v(I)` (`IsDedekindDomain.mem_iff_forall_intValuation_le`); the fractional ideal `∏_P P^{v_P(x_P)}` of a finite idèle (`IsGlobalField.IdeleGroup.toFractionalIdeal`; proofs ready) | `RingTheory/DedekindDomain/Factorization` (with the import of `…/AdicValuation/Valuation` that S38 adds), `RingTheory/DedekindDomain/FiniteAdeleRing` (the idèle map, restated on `(FiniteAdeleRing R K)ˣ`) | nothing sorried; the Dedekind arithmetic and the map `J_K → I_K` of `thm:idele-class-ray-class` (proved at gcft-335; PR = move, the idèle map restated in Mathlib's vocabulary) | proposed (→ `TechDebt.md` **M33**, numbered at the gcft-335 review, 2026-11-22; filed by the gcft-335 worker, 2026-11-22; numbered S36 on the branch, S41 at the worker's merge with `main` @ `6af1996`, where gcft-117, gcft-196, gcft-132, gcft-130 and gcft-224 had meanwhile taken S36–S40, S42 at its merge with `main` @ `908975e`, where gcft-282 had meanwhile taken S41, **S43** since its merge with `main` @ `52d07e1`, where gcft-123 had meanwhile taken S42 — the branch commit messages and the gcft-335 task notes say S36, S41 or S42 and mean this row; S38 (gcft-132) already carries the valuation of a principal fractional ideal, which the branch had proved under the same name and now uses from `main`; import-minimal `module` probe and the not-in-Mathlib greps / `exact?` under `import Mathlib` run by the worker) |
 | S44 | A continuous homomorphism of commutative topological groups with a continuous homomorphic section splits off its kernel (`ContinuousMulEquiv.kerProdOfRightInverse` and its four projection lemmas); `RestrictedProduct.mulSingle` is continuous (`RestrictedProduct.continuous_mulSingle`); the isometric embedding `ℝ → K_v` at an infinite place (`NumberField.InfinitePlace.Completion.ofReal`, `norm_ofReal`, `isometry_ofReal`) (proofs ready) | `Topology/Algebra/ContinuousMonoidHom` (or a new `Topology/Algebra/Group/Splitting`), `Topology/Algebra/RestrictedProduct/TopologicalSpace`, `NumberTheory/NumberField/Completion/InfinitePlace` | nothing sorried; the general inputs of `thm:idele-class-one-split` (`IsGlobalField.IdeleClassGroup.absValueOneProdEquiv`, proved at gcft-125; PR = move) | proposed (→ `TechDebt.md` M34, numbered at the gcft-125 review; filed by the gcft-125 worker, 2026-11-22, on `main` @ `ebd4ea2` + gcft-125 as S43 (still S43 on the worker's merged tree `main` @ `2bef5b2` + gcft-125); **S44** since the reviewer's merge with `main` @ `9c8d125` at the gcft-125 review, where gcft-335 had meanwhile taken S43 and M33 — the gcft-125 task notes ("S43") and its Part III entry's branch figures, kept verbatim, mean this row and M34; `exact?` under `import Mathlib` fails on all three, see the S44 section; the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07` — genuine gaps; all 22 `\lean{}` names of the node axiom-clean by the reviewer's own `#print axioms`) |
+| S45 | The index of the `n`-th powers in a finitely generated abelian group, `[M : nM] = n ^ rank M · #M[n]` (additive and multiplicative; Mathlib has only the free case `AddSubgroup.index_range_nsmul`); `xⁿ` is a unit of a valuation subring iff `x` is | `GroupTheory/IndexNSmul` (next to `index_range_nsmul`), `RingTheory/Valuation/ValuationSubring` (next to `mem_unitGroup_iff`) | nothing sorried; the group-theoretic and valuation steps of `IsGlobalField.index_range_powMonoidHom_sUnits` (`[K_Sˣ : K_Sˣⁿ] = n ^ #S`) and `IsGlobalField.finrank_chevalleyField` (`def:second-inequality-setup`, proved at gcft-230; PR = move) | proposed (→ `TechDebt.md` **M35**, numbered at the gcft-230 review, 2026-11-22; filed by the gcft-230 worker, 2026-11-22; S43 on the branch, S44 since the worker's merge with `main` @ `9c8d125`, where gcft-335 had meanwhile taken S43, **S45** since the reviewer's merge with `main` @ `20f1729` at the gcft-230 review, where gcft-125 had meanwhile taken S44 — the four "upstream suggestion S44" docstring tokens of `SecondInequality/Chevalley.lean` and the gcft-230 task notes / commit messages ("S43"/"S44") mean this row; proofs ready, axiom-clean; both import-minimal probes and the `exact?` gaps under `import Mathlib` run by the worker) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -1947,3 +1948,51 @@ S38's and this entry does not repeat it.)*
   claims re-grepped at `6c9a0a07` (`equivOfRightInverse` only in `Topology/Algebra/Module/{Equiv/Basic,Complement}.lean`; no
   `mulSingle` continuity in `RestrictedProduct/TopologicalSpace.lean`; no `ofReal`/`Algebra ℝ` in `Completion/InfinitePlace.lean`).
   Polish for the PR: `absValueOneProdEquiv_apply`'s `by exact ⟨fun α ↦ …⟩` is the warning-free term `⟨fun _ ↦ …, fun _ ↦ …⟩`.
+
+### S45 — the index of the `n`-th powers in a finitely generated abelian group; `n`-th roots of units of a valuation subring *(filed by the gcft-230 worker, 2026-11-22, on `main` @ `2bef5b2` + gcft-230; numbered S43 on the branch (commit `0f66c87`), S44 since the worker's merge with `main` @ `9c8d125`, where gcft-335 had meanwhile taken S43, **S45** since the reviewer's merge with `main` @ `20f1729` at the gcft-230 review (2026-11-22), where gcft-125 had meanwhile taken S44 — the branch commit messages ("S43"), the gcft-230 task notes ("S44") and the four "upstream suggestion S44" tokens in the docstrings of `GlobalClassFieldTheory/SecondInequality/Chevalley.lean` (module docstring *Implementation notes*, `AddSubgroup.index_range_nsmul_eq_pow_finrank_mul_card_ker`, `Subgroup.index_range_powMonoidHom_eq_pow_finrank_mul_card_ker`, `ValuationSubring.pow_mem_unitGroup_iff`) all mean this entry; the tokens are outside the reviewer's write scope and are a one-word follow-up for the next task touching the module (gcft-231/232))*
+- **Target.** (a) `Mathlib/GroupTheory/IndexNSmul.lean`, after `AddSubgroup.index_range_nsmul` (the free case), with
+  the new imports `Mathlib.GroupTheory.FiniteAbelian.Basic` (`Module.finite_of_fg_torsion`) and
+  `Mathlib.LinearAlgebra.Dimension.Torsion.Basic` (`finrank_quotient_eq_of_le_torsion`) — or a new file
+  `GroupTheory/FiniteAbelian/IndexNSmul.lean` importing both, if the import cost of `IndexNSmul.lean` should stay low.
+  (b) `Mathlib/RingTheory/Valuation/ValuationSubring.lean`, next to `ValuationSubring.mem_unitGroup_iff` (no new import).
+- **Statement.** Verbatim from `GlobalClassFieldTheory/SecondInequality/Chevalley.lean` (all three proved, axiom-clean,
+  0 warnings):
+  ```lean
+  -- (a) the general index formula, and its multiplicative form
+  theorem AddSubgroup.index_range_nsmul_eq_pow_finrank_mul_card_ker {M : Type*}
+      [AddCommGroup M] [Module.Finite ℤ M] (n : ℕ) :
+      (nsmulAddMonoidHom (α := M) n).range.index =
+        n ^ Module.finrank ℤ M * Nat.card (nsmulAddMonoidHom (α := M) n).ker
+  theorem Subgroup.index_range_powMonoidHom_eq_pow_finrank_mul_card_ker {G : Type*}
+      [CommGroup G] [Group.FG G] (n : ℕ) :
+      (powMonoidHom n : G →* G).range.index =
+        n ^ Module.finrank ℤ (Additive G) * Nat.card (powMonoidHom n : G →* G).ker
+  -- (b)
+  theorem ValuationSubring.pow_mem_unitGroup_iff {F : Type*} [Field F]
+      (A : ValuationSubring F) {x : Fˣ} {n : ℕ} (hn : n ≠ 0) :
+      x ^ n ∈ A.unitGroup ↔ x ∈ A.unitGroup
+  ```
+  (a) holds for every `n`, `n = 0` included (both sides are `#M`, which is `0` when `rank M ≠ 0`). The proof for `n ≠ 0`
+  splits off the torsion submodule `T` (finite): `[M : nM + T] = [M/T : n(M/T)] = n ^ rank M` by the free case, and
+  `[nM + T : nM] = [T : T ∩ nM] = [T : nT] = #T[n] = #M[n]`. The multiplicative form is the additive one on
+  `Additive G`; it is a separate statement, not an `@[to_additive]` pair, because `to_additive` cannot translate the
+  rank `Module.finrank ℤ (Additive G)` into `Module.finrank ℤ M`. (b) is `pow_eq_one_iff_of_nonneg` in the value
+  group.
+- **Not already in Mathlib.** At `6c9a0a07`: `GroupTheory/IndexNSmul.lean` has only the free case
+  `AddSubgroup.index_range_nsmul` (and `relIndex_map_nsmul`); grep `index_range_pow`, `pow_mem_unitGroup`: none;
+  under `import Mathlib`, `exact?` fails on all three statements (`/tmp/gcft230/Probe.lean`). The three names are absent
+  from the pinned build (`blueprint_dag_check.py --lean`: no NEW name exists upstream).
+- **Retires here.** Nothing sorried: they are the group-theoretic and valuation-theoretic steps of
+  `IsGlobalField.index_range_powMonoidHom_sUnits` (`[K_Sˣ : K_Sˣⁿ] = n ^ #S` for `μ_n ⊆ K`) and
+  `IsGlobalField.pow_mem_sUnits_iff` (`K_Sˣ ∩ Kˣⁿ = K_Sˣⁿ`), hence of `IsGlobalField.finrank_chevalleyField`
+  (`def:second-inequality-setup`, proved at gcft-230). The two `S`-unit statements belong with the `S`-unit theorem
+  (S8) once that is in Mathlib.
+- **Status.** proposed. Import-minimal probes (worker, 2026-11-22): (a) elaborates verbatim, axiom-clean, in a scratch
+  whose only imports are `Mathlib.GroupTheory.IndexNSmul`, `Mathlib.GroupTheory.FiniteAbelian.Basic` and
+  `Mathlib.LinearAlgebra.Dimension.Torsion.Basic` (`/tmp/gcft230/ProbeS43a.lean`), (b) in one whose only import is
+  `Mathlib.RingTheory.Valuation.ValuationSubring` (`/tmp/gcft230/ProbeS43b.lean`), both run with the lakefile's
+  `-DmaxSynthPendingDepth=3`: `[propext, Classical.choice, Quot.sound]`. *Reviewer (gcft-230 review, 2026-11-22): → `TechDebt.md` **M35**; both probes
+  re-run verbatim by the reviewer (`/tmp/review230/probe/S44a.lean`, `S44b.lean`; the (a) body diffed against the repo's —
+  identical): all three `[propext, Classical.choice, Quot.sound]`, no output; the not-in-Mathlib greps re-run at `6c9a0a07`
+  (`IndexNSmul.lean`: only the free `index_range_nsmul` and `relIndex_map_nsmul`; no `index_range_pow*`, no `pow_mem_unitGroup*`)
+  — genuine gaps. The repo's `#print axioms` of all eight `\lean{}` names of `def:second-inequality-setup` agree.*

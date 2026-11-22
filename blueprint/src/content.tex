@@ -2797,15 +2797,40 @@ subextension $M'\ne L$ of $M^H$, contradicting Theorem~\ref{thm:first-inequality
 
 \begin{definition}[The full Kummer extension of the $S$-units]
 \label{def:second-inequality-setup}
-\lean{IsGlobalField.chevalleyField, IsGlobalField.finrank_chevalleyField}
-\uses{thm:kummer-correspondence, thm:s-unit-theorem, thm:idele-class-finite-index-S, def:global-field}
+\lean{IsGlobalField.chevalleyField, IsGlobalField.finrank_chevalleyField, IsGlobalField.IsChevalleySet,
+  IsGlobalField.index_range_powMonoidHom_sUnits, IsGlobalField.pow_mem_sUnits_iff,
+  ValuationSubring.pow_mem_unitGroup_iff,
+  Subgroup.index_range_powMonoidHom_eq_pow_finrank_mul_card_ker,
+  AddSubgroup.index_range_nsmul_eq_pow_finrank_mul_card_ker}
+\uses{thm:kummer-correspondence, thm:s-unit-theorem, thm:idele-class-finite-index-S, def:global-field,
+  def:s-units}
+\leanok
 Let $p\ne\mathrm{char}K$ be prime with $\mu_p\subseteq K$, and $S\supseteq\Sinf$ finite, nonempty, containing the
-places above $p$, with $J_K=K^\times J_{K,S}$; $s=\#S$. Then
+places above $p$, with $J_K=K^\times J_{K,S}$ (\texttt{IsChevalleySet K S p}); $s=\#S$. Then
 $T=$ \texttt{chevalleyField K S p} $:=K((K_S^\times)^{1/p})$ has degree $p^s$ (\texttt{finrank\_chevalleyField}).
-(Proof of NSW (8.1.1); hard node 5.)
+(Proof of NSW (8.1.1); hard node 5.) On the way: $[K_S^\times:K_S^{\times n}]=n^s$ whenever $\mu_n\subseteq K$
+(\texttt{index\_range\_powMonoidHom\_sUnits}), and $[M:nM]=n^{\operatorname{rk}M}\cdot\#M[n]$ for a finitely
+generated abelian group $M$ with $n$-torsion $M[n]$
+(\texttt{AddSubgroup.index\_range\_nsmul\_eq\_pow\_finrank\_mul\_card\_ker}; not in NSW, standard; Mathlib has the
+free case \texttt{AddSubgroup.index\_range\_nsmul}).
 \end{definition}
 \begin{proof}
+\leanok
 $[K_S^\times:K_S^{\times p}]=p^s$ by the $S$-unit theorem ($\mu_p$ torsion, rank $s-1$); Kummer theory.
+
+In Lean: by Kummer theory (\texttt{Field.finrank\_kummerExtension}),
+$[T:K]=[K_S^\times K^{\times p}:K^{\times p}]=[K_S^\times:K_S^\times\cap K^{\times p}]$, and
+$K_S^\times\cap K^{\times p}=K_S^{\times p}$: for $n\ne0$, if $x^n$ is an $S$-unit then so is $x$, the value
+groups of the finite places being torsion-free (\texttt{IsGlobalField.pow\_mem\_sUnits\_iff},
+\texttt{ValuationSubring.pow\_mem\_unitGroup\_iff}). For a finitely generated abelian group $M$ with (finite)
+torsion subgroup $T$ and $n\ne0$, $[M:nM+T]=[M/T:n(M/T)]=n^{\operatorname{rk}M}$, the quotient $M/T$ being free of
+the same rank, and $[nM+T:nM]=[T:T\cap nM]=[T:nT]=\#T[n]=\#M[n]$; for $n=0$ both sides are $\#M$
+(\texttt{AddSubgroup.index\_range\_nsmul\_eq\_pow\_finrank\_mul\_card\_ker}, multiplicatively
+\texttt{Subgroup.index\_range\_powMonoidHom\_eq\_pow\_finrank\_mul\_card\_ker}). For $M=K_S^\times$, finitely
+generated of rank $s-1$ (\texttt{IsGlobalField.sUnits\_fg}, \texttt{IsGlobalField.rank\_sUnits}), the $n$-torsion is
+$\mu_n(K)$, of order $n$, the roots of unity being $S$-units, so $[K_S^\times:K_S^{\times n}]=n^{s-1}\cdot n=n^s$.
+Only $S\supseteq\Sinf$ and $S\ne\emptyset$ are used, and of the primality of $p$ only $p\ne0$; the torsion of
+$K_S^\times$ is not described beyond its $n$-torsion.
 \end{proof}
 
 \begin{theorem}[Chevalley's auxiliary places]
