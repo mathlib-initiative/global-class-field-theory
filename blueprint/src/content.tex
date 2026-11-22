@@ -535,6 +535,7 @@ is the localisation of $\OO_K$ at $\mathfrak m_A\cap\OO_K\ne0$.
 \label{def:place}
 \lean{IsGlobalField.Place, IsGlobalField.Place.completion, IsGlobalField.Place.integers,
   IsGlobalField.Place.IsFinite, IsGlobalField.infinitePlaces}
+\leanok
 \uses{def:finite-place-intrinsic, def:infinite-place}
 \texttt{IsGlobalField.Place K := IsGlobalField.FinitePlace K $\oplus$ NumberField.InfinitePlace K};
 \texttt{Place.completion v : Type} is \texttt{v.completion} or \texttt{w.Completion};
@@ -1001,13 +1002,25 @@ pointwise Galois action of valuation subrings; stabilisers. (Mathlib.)
 \begin{definition}[Restriction of places and the Galois action]
 \label{def:place-action}
 \lean{IsGlobalField.FinitePlace.comap, IsGlobalField.Place.comap, IsGlobalField.Place.instMulAction,
-  IsGlobalField.Place.comap_smul, IsGlobalField.Place.comap_comap}
+  IsGlobalField.Place.comap_smul, IsGlobalField.Place.comap_comap,
+  ValuationSubring.ne_top_of_isDiscreteValuationRing, ValuationSubring.isDiscreteValuationRing_comap,
+  ValuationSubring.comap_algebraMap_ne_top, ValuationSubring.pointwise_smul_eq_comap,
+  ValuationSubring.isDiscreteValuationRing_pointwise_smul}
+\leanok
 \uses{def:place, def:places-over}
 For $L/K$ algebraic, \texttt{FinitePlace.comap K w} is $w\cap K$ (\texttt{ValuationSubring.comap};
 a discrete valuation ring because $L/K$ is algebraic and $w\ne L$); \texttt{Place.comap K} restricts
 both kinds of places. For $L/K$ Galois, $\Gal(L/K)$ acts on \texttt{Place L} ($\sigma w=\sigma(w)$ on
 valuation subrings, Mathlib's action on infinite places), and restriction is invariant:
-$(\sigma w)|_K=w|_K$. (NSW VIII~\S1: ``primes $\mathfrak P\mid\mathfrak p$'', $\sigma\mathfrak P$.)
+$(\sigma w)|_K=w|_K$; restriction is transitive in towers, $(w|_L)|_K=w|_K$. (NSW VIII~\S1: ``primes
+$\mathfrak P\mid\mathfrak p$'', $\sigma\mathfrak P$.) The discrete valuation ring property, in
+Mathlib form (\texttt{ValuationSubring}): the restriction $A\cap K$ of a discrete valuation subring
+$A$ of $L$ along any field embedding $K\to L$ is $K$ or a discrete valuation ring (its value group
+is a subgroup of the value group $\Z$ of $A$, cyclic, and nontrivial unless $A\cap K=K$); for $L/K$
+algebraic it is not $K$: if $A\supseteq K$, then $A$ contains the inverse of each of its nonzero
+elements (they are algebraic over $K$), so $A=L$ as $x\in A$ or $x^{-1}\in A$ for every
+$x\in L^\times$; and $\sigma(A)$ is the preimage of $A$ under $\sigma^{-1}$, i.e.\ its restriction
+along the automorphism $\sigma^{-1}$, hence again a discrete valuation ring.
 \end{definition}
 
 \begin{theorem}[Transitivity on fibres]

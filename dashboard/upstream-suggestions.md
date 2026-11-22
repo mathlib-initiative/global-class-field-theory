@@ -37,7 +37,8 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S17 | `FractionalIdeal.count` of a principal fractional ideal `spanSingleton (algebraMap x)` | `RingTheory/DedekindDomain/Factorization` (next to `count_coeIdeal`) | the inline `key` of `Modulus.map_raySubgroup_le_idealsCoprime`; gcft-332's kernel computation | proposed |
 | S18 | Units of a restricted product: `RestrictedProduct.unitsEquiv` is a homeomorphism (`continuous_unitsEquiv`, `continuous_unitsEquiv_symm`; proofs ready) | `Topology/Algebra/RestrictedProduct/TopologicalSpace` (+ `RestrictedProduct/Units`) | `thm:idele-topology` half (a), `IdeleGroup.homeomorphRestrictedProduct` (proved here, gcft-119; PR = move) | proposed (proved at gcft-119 → `TechDebt.md` M7; PR = verbatim move + the bundled `≃ₜ*`) |
 | S19 | Equivalent surjective `ℤᵐ⁰`-valued valuations are equal; `adicCompletion` at `v` ≃ at the localisation `R_v` | `RingTheory/Valuation/Discrete/Basic`, `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:height-one-to-finite-place` (proved here) | proposed (proved at gcft-106 → `TechDebt.md` M8; the valuation lemma PR-ready, the comparison to be restated in Mathlib vocabulary; S15 on the gcft-106 branch, S16 at its second review, S19 since the gcft-106 worker's second merge with `main`, which had meanwhile taken S15–S18 for gcft-226, gcft-191, gcft-331 and gcft-119) |
-| S20 | A separating transcendental in transcendence degree one over a perfect field (`trdeg k K = 1`, `k` perfect, `K/k` f.g. ⇒ `∃ x`, `K/k⟮x⟯` finite separable) | `FieldTheory/SeparablyGenerated` | nothing sorried; shortens `IsGlobalField.exists_isSeparable_functionField` (`thm:ff-separating-transcendental`, proved at gcft-104) | proposed (low priority; S17 at the gcft-104 review, S18 at its reviewer merge with `main` @ `e1955d5`, S20 since the gcft-104 worker's merge with `main` @ `7e450d0`, which had meanwhile taken S18 and S19 for gcft-119 and gcft-106) |
+| S20 | Restriction and Galois translates of discrete valuation subrings are discrete valuation rings | `RingTheory/Valuation/Discrete/IsDiscreteValuationRing`, `RingTheory/Valuation/ValuationSubring` | `def:place-action` (sorry-free, gcft-141) | proposed (→ `TechDebt.md` M9; S15 on the gcft-141 branch, S16 at its first merge with `main`, S20 since its second, `main` having meanwhile taken S16–S19 for gcft-191, gcft-331, gcft-119 and gcft-106) |
+| S21 | A separating transcendental in transcendence degree one over a perfect field (`trdeg k K = 1`, `k` perfect, `K/k` f.g. ⇒ `∃ x`, `K/k⟮x⟯` finite separable) | `FieldTheory/SeparablyGenerated` | nothing sorried; shortens `IsGlobalField.exists_isSeparable_functionField` (`thm:ff-separating-transcendental`, proved at gcft-104) | proposed (low priority; S17 at the gcft-104 review, S18 at its reviewer merge with `main` @ `e1955d5`, S20 since the gcft-104 worker's merge with `main` @ `7e450d0`, which had meanwhile taken S18 and S19 for gcft-119 and gcft-106; **S21** since the gcft-104 second review's merge with `main` @ `1affa23`, where gcft-141 had taken S20) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -427,7 +428,50 @@ pinned Mathlib `6c9a0a07`.
   its Part II notes and Part III entries in `TechDebt.md`, kept verbatim, still say S15/S16 and M5/M6; they mean S19
   and M8.
 
-### S20 — a separating transcendental in transcendence degree one over a perfect field *(filed at the gcft-104 review, 2026-11-22; numbered S17 at the ledger commit `7041571`, renumbered S18 at the reviewer's merge with `main` @ `e1955d5`, where gcft-331 had meanwhile taken S17, and S20 at the gcft-104 worker's merge with `main` @ `7e450d0`, where gcft-119 and gcft-106 had meanwhile taken S18 and S19)*
+Entry S20 was added 2026-11-21 by `gcft-141-place-action` (as S15; renumbered S16 at its first merge with `main`, where
+gcft-226 had taken S15, and S20 at its second, where gcft-191, gcft-331, gcft-119 and gcft-106 had taken S16–S19),
+which built (sorry-free) the Mathlib-shaped lemmas it needed under `ValuationSubring`;
+probed by name against the pinned Mathlib `6c9a0a07` + CFT_clean + local-cft in a `lake env lean` scratch (none
+exists).
+
+### S20 — restriction and Galois translates of discrete valuation subrings
+- **Target.** `Mathlib/RingTheory/Valuation/Discrete/IsDiscreteValuationRing.lean` (next to
+  `ValuationSubring.isRankOneDiscrete_valuation`) for the first three; the `PointwiseActions` section of
+  `Mathlib/RingTheory/Valuation/ValuationSubring.lean` (plus the former file) for the last two.
+- **Statement.** `GlobalClassFieldTheory/Galois/PlacesOver.lean`, all proved (no sorry), for fields `K`, `L`:
+  `ValuationSubring.ne_top_of_isDiscreteValuationRing (A : ValuationSubring L) [IsDiscreteValuationRing A] : A ≠ ⊤`;
+  `ValuationSubring.isDiscreteValuationRing_comap (A : ValuationSubring L) [IsDiscreteValuationRing A] {f : K →+* L}
+  (hf : A.comap f ≠ ⊤) : IsDiscreteValuationRing (A.comap f)` (the value group of `A.valuation.comap f` is a subgroup
+  of the cyclic value group of `A`, nontrivial by `hf`; then `Valuation.valuationSubring_isDiscreteValuationRing`);
+  `ValuationSubring.comap_algebraMap_ne_top [Algebra K L] [Algebra.IsAlgebraic K L] {A : ValuationSubring L}
+  (hA : A ≠ ⊤) : A.comap (algebraMap K L) ≠ ⊤` (via `Subalgebra.inv_mem_of_algebraic`);
+  `ValuationSubring.pointwise_smul_eq_comap (g : G) (A : ValuationSubring L) :
+  g • A = A.comap (MulSemiringAction.toRingHom G L g⁻¹)` (the analogue of `Ideal.pointwise_smul_eq_comap`);
+  `ValuationSubring.isDiscreteValuationRing_pointwise_smul (g : G) (A : ValuationSubring L)
+  [IsDiscreteValuationRing A] : IsDiscreteValuationRing (g • A : ValuationSubring L)`.
+- **Not already in Mathlib.** Mathlib has `Valuation.valuationSubring_isDiscreteValuationRing` (cyclic nontrivial
+  value group ⇒ DVR), `ValuationSubring.isRankOneDiscrete_valuation` (DVR ⇒ rank-one discrete), `ValuationSubring.comap`
+  and `ValuationSubring.pointwiseMulAction`, but nothing relating `IsDiscreteValuationRing` to `comap` or to the
+  pointwise action (grep: the only `IsDiscreteValuationRing` results under `RingTheory/Valuation/` are the two named
+  above and `IsDiscreteValuationRing.equivValuationSubring`). *Reviewer correction (gcft-141 review):* Mathlib DOES have
+  a transfer of `IsDiscreteValuationRing` along a ring isomorphism — `RingEquivClass.isDiscreteValuationRing` in
+  `Mathlib/RingTheory/DiscreteValuationRing/Basic.lean` — but no ring equivalence `A ≃+* g • A` for subrings to feed it
+  (`Mathlib/Algebra/Ring/Subring/Pointwise.lean:133`: "TODO: add `equivSMul` like we have for subgroup"), so the
+  `comap` route of `isDiscreteValuationRing_pointwise_smul` is the short one; the five names themselves exist nowhere
+  (re-grepped against Mathlib `6c9a0a07`, CFT_clean and local-cft at review).
+- **Retires here.** nothing open: these lemmas discharge the DVR proof obligations of `IsGlobalField.FinitePlace.comap`
+  and `IsGlobalField.Place.instMulAction` (`def:place-action`); upstreaming them would only move them.
+- **Status.** proposed — graduated to `TechDebt.md` Part IV **M9** at the gcft-141 review (statements proved, target
+  files fixed; numbered S15 / M4 at that review, renumbered S16 / M7 at the merge with `main`, where gcft-226 had
+  taken S15, and gcft-108, gcft-226, gcft-143 had taken M4, M5, M6).
+  *Numbering:* **S20 / M9** since the gcft-141 worker's second merge with `main` (2026-11-22, `main` @ `7e450d0`),
+  which had meanwhile taken S16 (gcft-191, `Gal(ℂ/ℝ)`), S17 (gcft-331, `FractionalIdeal.count`), S18 (gcft-119,
+  units of a restricted product) and S19 (gcft-106, equivalent normalised valuations), all above, and M7 (gcft-119)
+  and M8 (gcft-106) in Part IV. The section is otherwise byte-identical to the branch's (`bce315c`). The gcft-141
+  task file's `notes:` and its Part II notes and Part III entries in `TechDebt.md`, kept verbatim, still say
+  S15/S16 and M4/M7; they mean S20 and M9.
+
+### S21 — a separating transcendental in transcendence degree one over a perfect field *(filed at the gcft-104 review, 2026-11-22; numbered S17 at the ledger commit `7041571`, renumbered S18 at the reviewer's merge with `main` @ `e1955d5`, where gcft-331 had meanwhile taken S17, S20 at the gcft-104 worker's merge with `main` @ `7e450d0`, where gcft-119 and gcft-106 had meanwhile taken S18 and S19, and S21 at the gcft-104 second review's merge with `main` @ `1affa23`, where gcft-141 had meanwhile taken S20)*
 - **Target.** `Mathlib/FieldTheory/SeparablyGenerated.lean`, directly after
   `exists_isTranscendenceBasis_and_isSeparable_of_perfectField` (the file's main result and this corollary's only
   non-trivial input). The other inputs are already in that file's import closure at `6c9a0a07` (checked by a scratch whose
@@ -458,7 +502,7 @@ pinned Mathlib `6c9a0a07`.
   `trdeg = 1` pinned by exhibiting the second basis `{t}` (`IsTranscendenceBasis.polynomial Unit`).
 - **Status.** proposed (low priority — a convenience corollary of ~20 lines over existing API; the in-repo proof is a
   working draft of it). *Numbering:* S17 at the gcft-104 review (ledger commit `7041571`); S18 at the reviewer's
-  merge with `main` @ `e1955d5` (gcft-331 had taken S17); **S20** since the gcft-104 worker's merge with `main` @
+  merge with `main` @ `e1955d5` (gcft-331 had taken S17); S20 at the gcft-104 worker's merge with `main` @
   `7e450d0` (2026-11-22), which had meanwhile taken S18 (gcft-119, units of a restricted product) and S19 (gcft-106,
-  equivalent normalised valuations), both above. The section is otherwise byte-identical to the branch's (`0b07e21`).
-  The gcft-104 Part II note and Part III entry of `TechDebt.md`, kept verbatim, say S18 (and S17); they mean S20.
+  equivalent normalised valuations), both above. The section is otherwise byte-identical to the branch's (`6fefbde`).
+  The gcft-104 Part II note and Part III entries of `TechDebt.md`, kept verbatim, say S18 (and S17) or S20; they mean **S21** — renumbered once more at the gcft-104 second review's merge with `main` @ `1affa23` (2026-11-22), where gcft-141 had taken S20 (restriction and Galois translates of discrete valuation subrings, above).
