@@ -108,11 +108,20 @@ theorem exists_isSeparable_functionField (K : Type*) [Field K] [IsGlobalField K]
 
 /-- A finite extension of a global field is a global field (NSW VIII §1, tacitly). This is a
 theorem used through `haveI` (`rem:lean-conventions`, item 4): `K` does not occur in the
-conclusion. -/
+conclusion.
+
+If `K` is a number field, so is `L` (`NumberField.of_module_finite`). If `K` is finite over
+`𝔽_p(t)`, then `L` is finite over `𝔽_p(t)` through the tower `𝔽_p(t) ⊆ K ⊆ L`. -/
 -- blueprint: thm:finite-ext-global
 theorem of_finiteDimensional (K L : Type*) [Field K] [Field L] [Algebra K L] [IsGlobalField K]
-    [FiniteDimensional K L] : IsGlobalField L :=
-  sorry
+    [FiniteDimensional K L] : IsGlobalField L := by
+  obtain _ | ⟨p, _, _, _⟩ := IsGlobalField.out (K := K)
+  · exact ⟨.inl (NumberField.of_module_finite K L)⟩
+  -- `L / 𝔽_p(t)` is finite through the tower `𝔽_p(t) ⊆ K ⊆ L`
+  let : Algebra (RatFunc (ZMod p)) L :=
+    ((algebraMap K L).comp (algebraMap (RatFunc (ZMod p)) K)).toAlgebra
+  have : IsScalarTower (RatFunc (ZMod p)) K L := .of_algebraMap_eq fun _ ↦ rfl
+  exact ⟨.inr ⟨p, inferInstance, inferInstance, Module.Finite.trans K L⟩⟩
 
 end IsGlobalField
 

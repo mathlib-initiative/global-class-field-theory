@@ -347,13 +347,17 @@ and every $x\in K\setminus K^p$ is a separating transcendental: $K/\F_p(x)$ is f
 \begin{theorem}[Finite extensions of global fields]
 \label{thm:finite-ext-global}
 \lean{IsGlobalField.of_finiteDimensional}
+\leanok
 \uses{def:global-field}
 If $K$ is a global field and $L/K$ is finite, then $L$ is a global field. (NSW VIII~\S1 tacitly.)
 For number fields this is Mathlib's \texttt{NumberField.of\_module\_finite}.
 \end{theorem}
 \begin{proof}
+\leanok
 Number fields: \texttt{NumberField.of\_module\_finite}. Function fields: $L$ is finite over $K$,
-which is finite over $\F_p(t)$; compose the algebra maps and use transitivity of finiteness.
+which is finite over $\F_p(t)$; the composite $\F_p(t)\to K\to L$ makes $L$ an $\F_p(t)$-algebra
+(the tower $\F_p(t)\subseteq K\subseteq L$ commutes by definition), and $L/\F_p(t)$ is finite by
+transitivity of finiteness (\texttt{Module.Finite.trans}).
 \end{proof}
 
 \section{Places and completions}
@@ -2413,12 +2417,15 @@ CFT\_clean.)
 \begin{theorem}[Fixed fields of open subgroups are global fields]
 \label{thm:fixed-field-global}
 \lean{SeparableClosure.isGlobalField_fixedField}
+\leanok
 \uses{thm:finite-ext-global, def:absolute-galois}
 For a global field $K$ and $U\le\GK$ open, \texttt{IsGlobalField (fixedField U)} (an instance). (NSW
 VIII~\S1.)
 \end{theorem}
 \begin{proof}
-$F_U/K$ is finite (\texttt{SeparableClosure.finiteDimensional\_fixedField}).
+\leanok
+$F_U/K$ is finite (\texttt{SeparableClosure.finiteDimensional\_fixedField}), so
+Theorem~\ref{thm:finite-ext-global} applies.
 \end{proof}
 
 \begin{definition}[Transition maps between id\`ele class groups]
