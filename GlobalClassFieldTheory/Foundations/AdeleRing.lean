@@ -29,6 +29,8 @@ quotient by the principal idèles (NSW VIII §1: `I_k = ∏'_𝔭 k_𝔭ˣ`, `C_
   `NumberField.IdeleClassGroup.isGlobalFieldMulEquiv`: comparison with Mathlib's number-field
   adèles, built from the explicit maps `NumberField.AdeleRing.toIsGlobalFieldAdeleRing` and
   `NumberField.AdeleRing.ofIsGlobalFieldAdeleRing`.
+* `FunctionField.placeEquiv`: the places of a function field are the height-one primes of
+  `ringOfIntegers Fq K` and the places over `∞`.
 * `FunctionField.adeleRingEquiv`: the function-field adèles as a product.
 * `IsGlobalField.IdeleGroup.homeomorphRestrictedProduct`: `J_K` as a restricted product of units.
 
@@ -48,6 +50,9 @@ quotient by the principal idèles (NSW VIII §1: `I_k = ∏'_𝔭 k_𝔭ˣ`, `C_
 * `IsGlobalField.IdeleGroup.discreteTopology_principalSubgroup`,
   `IsGlobalField.IdeleGroup.isClosed_principalSubgroup`,
   `IsGlobalField.IdeleClassGroup.instT2Space`.
+* `FunctionField.InfinitePlace.instFinite`: a function field has finitely many places over `∞`.
+* `RestrictedProduct.continuous_rng_of_le_principal`: a map into a restricted product whose values
+  are all integral on a fixed set `T` with `𝓕 ≤ 𝓟 T` is continuous if its coordinates are.
 
 ## Implementation notes
 
@@ -65,11 +70,12 @@ finite part along the bijection `NumberField.finitePlaceEquiv` (`Equiv.piCongrLe
 computation rule is at the places `toFinitePlace v`, `toIsGlobalFieldAdeleRing_apply_inl`); it is
 additive, being inverse to a ring map, hence continuous once it is continuous at `0`, which holds
 because on the open set of adèles integral at every finite place it factors through the structure
-map `∏_v 𝒪_v → 𝔸_K`. The function-field comparison `FunctionField.adeleRingEquiv` is still a
-`sorry`-valued continuous `K`-algebra isomorphism pinned by its componentwise description
-`FunctionField.adeleRingEquiv_apply`. The two `RestrictedProduct` lemmas hold for any restricted
-product; they are stated in the namespace Mathlib would use, directly above their only user
-`IsGlobalField.IdeleGroup.homeomorphRestrictedProduct`.
+map `∏_v 𝒪_v → 𝔸_K`. The function-field comparison `FunctionField.adeleRingEquiv` is constructed
+explicitly, by reindexing along `FunctionField.placeEquiv` (with `Equiv.piCongrLeft`) through the
+completion isomorphisms `HeightOneSpectrum.adicCompletionRingEquiv`, so its pin
+`FunctionField.adeleRingEquiv_apply` holds by `rfl`. The three `RestrictedProduct` lemmas hold for
+any restricted product; they are stated in the namespace Mathlib would use, directly above their
+users (`IsGlobalField.IdeleGroup.homeomorphRestrictedProduct`, `FunctionField.adeleRingEquiv`).
 
 The places are indexed by `IsGlobalField.Place K`, a `def` for `FinitePlace K ⊕ InfinitePlace K`:
 instance synthesis does not see through it, so an instance on `Place.completion (Sum.inr w)` (whose
@@ -633,17 +639,188 @@ variable (Fq K : Type*) [Field Fq] [DecidableEq (RatFunc Fq)] [Field K]
   [Algebra Fq[X] K] [Algebra (RatFunc Fq) K] [IsScalarTower Fq[X] (RatFunc Fq) K]
   [FunctionField Fq K] [Algebra.IsSeparable (RatFunc Fq) K] [IsGlobalField K]
 
+omit [Algebra Fq[X] K] [IsScalarTower Fq[X] (RatFunc Fq) K] [IsGlobalField K] in
+/-- **A function field has finitely many places over `∞`** (NSW VIII §1, implicit: the set of
+places of `K` over the place `∞` of `𝔽_q(t)` is finite). Every height-one prime `w` of
+`ringOfIntegersAtInfinity Fq K` lies over a nonzero prime of the discrete valuation ring `𝒪_∞`
+(`HeightOneSpectrum.under`, the extension being integral), that is over its maximal ideal, so `w`
+contains the uniformiser `t⁻¹`; and only finitely many height-one primes divide the nonzero ideal
+`(t⁻¹)` (`Ideal.finite_factors`). -/
+-- blueprint: def:ff-adele-ring
+instance InfinitePlace.instFinite : Finite (InfinitePlace Fq K) := by
+  set A := (RatFunc.inftyValuation Fq).valuationSubring
+  have : Algebra.IsIntegral A (ringOfIntegersAtInfinity Fq K) :=
+    inferInstanceAs (Algebra.IsIntegral A (integralClosure A K))
+  have hlt : RatFunc.inftyValuation Fq RatFunc.X⁻¹ < 1 := by
+    rw [map_inv₀, RatFunc.inftyValuation.X]
+    simp
+  let π : A := ⟨RatFunc.X⁻¹, (Valuation.mem_valuationSubring_iff _ _).2 hlt.le⟩
+  have hπ : π ∈ IsLocalRing.maximalIdeal A := by
+    rw [ValuationSubring.valuation_lt_one_iff,
+      ← (Valuation.isEquiv_valuation_valuationSubring _).lt_one_iff_lt_one]
+    exact hlt
+  have hπ0 : algebraMap A (ringOfIntegersAtInfinity Fq K) π ≠ 0 := fun h => by
+    have h' : algebraMap (RatFunc Fq) K RatFunc.X⁻¹ = 0 :=
+      (congrArg (algebraMap (ringOfIntegersAtInfinity Fq K) K) h).trans (map_zero _)
+    simp [RatFunc.X_ne_zero] at h'
+  refine Set.finite_univ_iff.mp ((Ideal.finite_factors
+    (I := Ideal.span {algebraMap A (ringOfIntegersAtInfinity Fq K) π}) ?_).subset fun w _ => ?_)
+  · rw [Ne, Submodule.zero_eq_bot, Ideal.span_singleton_eq_bot]
+    exact hπ0
+  · rw [Set.mem_ofPred_eq, Ideal.dvd_iff_le, Ideal.span_singleton_le_iff_mem]
+    have hw : π ∈ (w.under A).asIdeal := IsLocalRing.eq_maximalIdeal (w.under A).isMaximal ▸ hπ
+    exact hw
+
+omit [IsGlobalField K] in
+/-- **The places of a function field.** For `K / 𝔽_q(t)` finite separable with `𝔽_q` finite, the
+height-one primes of `ringOfIntegers Fq K` and the places over `∞` are all the places of `K`
+(NSW VIII §1, implicit): `K` has characteristic `p > 0`, so it has no archimedean place
+(`NumberField.InfinitePlace.isEmpty_of_charP`, `thm:infinite-place-global`), and its finite places
+are the images of the two summands under `toFinitePlace` (`FunctionField.finitePlaceEquiv`). -/
+-- blueprint: def:ff-adele-ring
+def placeEquiv [Finite Fq] :
+    HeightOneSpectrum (ringOfIntegers Fq K) ⊕ InfinitePlace Fq K ≃ IsGlobalField.Place K :=
+  have : Fact (ringChar Fq).Prime := ⟨CharP.prime_ringChar Fq⟩
+  have : CharP K (ringChar Fq) := charP_of_injective_ringHom
+    ((algebraMap (RatFunc Fq) K).comp (algebraMap Fq (RatFunc Fq))).injective (ringChar Fq)
+  have := NumberField.InfinitePlace.isEmpty_of_charP K (ringChar Fq)
+  (finitePlaceEquiv Fq K).trans (Equiv.sumEmpty _ _).symm
+
+omit [IsGlobalField K] in
+/-- `placeEquiv` is `toFinitePlace` on the height-one primes of `ringOfIntegers Fq K`. -/
+-- blueprint: def:ff-adele-ring
+@[simp]
+theorem placeEquiv_inl [Finite Fq] (v : HeightOneSpectrum (ringOfIntegers Fq K)) :
+    placeEquiv Fq K (.inl v) = .inl (HeightOneSpectrum.toFinitePlace K v) :=
+  rfl
+
+omit [IsGlobalField K] in
+/-- `placeEquiv` is `toFinitePlace` on the places over `∞`. -/
+-- blueprint: def:ff-adele-ring
+@[simp]
+theorem placeEquiv_inr [Finite Fq] (w : InfinitePlace Fq K) :
+    placeEquiv Fq K (.inr w) = .inl (HeightOneSpectrum.toFinitePlace K w) :=
+  rfl
+
+/-- **Maps into a restricted product, through a principal factor.** A map `f` into
+`Πʳ i, [R i, A i]_[𝓕]` whose values all lie in `A i` for every `i` in a fixed set `T` with
+`𝓕 ≤ 𝓟 T` is continuous as soon as each coordinate `x ↦ f x i` is: it factors through
+`Πʳ i, [R i, A i]_[𝓟 T]`, which carries the product topology
+(`RestrictedProduct.continuous_rng_of_principal_iff_forall`), followed by the continuous inclusion
+(`RestrictedProduct.continuous_inclusion`). (Not in NSW: a general fact about restricted products,
+in the namespace Mathlib would use; here it gives the continuity of the inverse of
+`FunctionField.adeleRingEquiv`.) -/
+-- blueprint: def:ff-adele-ring
+theorem _root_.RestrictedProduct.continuous_rng_of_le_principal {ι : Type*} {R : ι → Type*}
+    {A : (i : ι) → Set (R i)} [∀ i, TopologicalSpace (R i)] {𝓕 : Filter ι} {T : Set ι}
+    (hT : 𝓕 ≤ Filter.principal T) {X : Type*} [TopologicalSpace X]
+    {f : X → Πʳ i, [R i, A i]_[𝓕]} (hf : ∀ x, ∀ i ∈ T, f x i ∈ A i)
+    (hc : ∀ i, Continuous fun x => f x i) : Continuous f :=
+  (RestrictedProduct.continuous_inclusion hT).comp
+    (RestrictedProduct.continuous_rng_of_principal_iff_forall.2 hc : Continuous fun x =>
+      RestrictedProduct.mk (A := A) (f x) (Filter.eventually_principal.2 (hf x)))
+
 /-- **Function-field adèles as a product.** For `K / 𝔽_q(t)` finite separable, the adèle ring over
 all places of `K` is isomorphic, as a topological `K`-algebra, to Mathlib's finite adèle ring of
 `ringOfIntegers Fq K` times the product of the completions at the places over `∞`. This realises
 the "function-field adèle ring over ALL places" of the spec brief and lets function-field proofs
-use Mathlib's `FiniteAdeleRing`. Pinned by `FunctionField.adeleRingEquiv_apply`. (NSW VIII §1.) -/
+use Mathlib's `FiniteAdeleRing`. Pinned by `FunctionField.adeleRingEquiv_apply`. (NSW VIII §1.)
+
+Construction: the places of `K` are the height-one primes of `ringOfIntegers Fq K` and the
+finitely many places over `∞` (`FunctionField.placeEquiv`, `InfinitePlace.instFinite`), and at
+each of them the completion is identified with Mathlib's `adicCompletion` by
+`HeightOneSpectrum.adicCompletionRingEquiv`, which matches the integer rings. The forward map
+takes the components through these isomorphisms; the inverse reassembles a pair along
+`placeEquiv` (`Equiv.piCongrLeft`). The forward map is continuous componentwise
+(`RestrictedProduct.mapAlong_continuous`); the inverse by the universal property of the
+restricted product with parameters (`RestrictedProduct.continuous_dom_prod_right`): on the pairs
+integral on a cofinite set `S` of finite places it lands in the adèles integral on the image of
+`S` (`RestrictedProduct.continuous_rng_of_le_principal`). -/
 -- blueprint: def:ff-adele-ring
 def adeleRingEquiv [Finite Fq] :
     IsGlobalField.AdeleRing K ≃A[K]
       FiniteAdeleRing (ringOfIntegers Fq K) K ×
-        ((w : FunctionField.InfinitePlace Fq K) → w.adicCompletion K) :=
-  sorry
+        ((w : FunctionField.InfinitePlace Fq K) → w.adicCompletion K) where
+  toFun x := (⟨fun v => (v.adicCompletionRingEquiv K).symm (x (Sum.inl (v.toFinitePlace K))),
+      ((Sum.inl_injective.comp (HeightOneSpectrum.toFinitePlace_injective K)).tendsto_cofinite
+        |>.eventually x.property).mono fun v hv =>
+        (HeightOneSpectrum.adicCompletionRingEquiv_symm_mem_adicCompletionIntegers_iff K v).2 hv⟩,
+    fun w => (w.adicCompletionRingEquiv K).symm (x (Sum.inl (w.toFinitePlace K))))
+  invFun y := ⟨Equiv.piCongrLeft IsGlobalField.Place.completion (placeEquiv Fq K)
+      (Sum.rec (motive := fun i => IsGlobalField.Place.completion (placeEquiv Fq K i))
+        (fun v => v.adicCompletionRingEquiv K (y.1 v))
+        (fun w => w.adicCompletionRingEquiv K (y.2 w))), by
+      rw [Filter.eventually_cofinite]
+      refine (((Filter.eventually_cofinite.1 y.1.property).image
+        fun v => placeEquiv Fq K (.inl v)).union
+        (Set.finite_range fun w => placeEquiv Fq K (.inr w))).subset fun p hp => ?_
+      obtain ⟨i, rfl⟩ := (placeEquiv Fq K).surjective p
+      rcases i with v | w
+      · refine Or.inl ⟨v, fun h => hp ?_, rfl⟩
+        exact (congrArg (· ∈ IsGlobalField.Place.integers (placeEquiv Fq K (.inl v)))
+          (Equiv.piCongrLeft_apply_apply IsGlobalField.Place.completion (placeEquiv Fq K) _
+            (.inl v))).mpr ((HeightOneSpectrum.adicCompletionRingEquiv_mem_integers_iff K v).2 h)
+      · exact Or.inr ⟨w, rfl⟩⟩
+  left_inv x := Subtype.ext <| _root_.funext fun p => by
+    obtain ⟨i, rfl⟩ := (placeEquiv Fq K).surjective p
+    refine (Equiv.piCongrLeft_apply_apply _ _ _ i).trans ?_
+    rcases i with v | w
+    · exact (v.adicCompletionRingEquiv K).apply_symm_apply _
+    · exact (w.adicCompletionRingEquiv K).apply_symm_apply _
+  right_inv y := by
+    refine Prod.ext (FiniteAdeleRing.ext K fun v => ?_) (_root_.funext fun w => ?_)
+    · exact (congrArg (v.adicCompletionRingEquiv K).symm
+        (Equiv.piCongrLeft_apply_apply _ (placeEquiv Fq K) _ (.inl v))).trans
+        ((v.adicCompletionRingEquiv K).symm_apply_apply _)
+    · exact (congrArg (w.adicCompletionRingEquiv K).symm
+        (Equiv.piCongrLeft_apply_apply _ (placeEquiv Fq K) _ (.inr w))).trans
+        ((w.adicCompletionRingEquiv K).symm_apply_apply _)
+  map_mul' x y := Prod.ext
+    (FiniteAdeleRing.ext K fun v => map_mul (v.adicCompletionRingEquiv K).symm _ _)
+    (_root_.funext fun w => map_mul (w.adicCompletionRingEquiv K).symm _ _)
+  map_add' x y := Prod.ext
+    (FiniteAdeleRing.ext K fun v => map_add (v.adicCompletionRingEquiv K).symm _ _)
+    (_root_.funext fun w => map_add (w.adicCompletionRingEquiv K).symm _ _)
+  commutes' k := Prod.ext
+    (FiniteAdeleRing.ext K fun v => AlgHomClass.commutes (v.adicCompletionRingEquiv K).symm k)
+    (_root_.funext fun w => AlgHomClass.commutes (w.adicCompletionRingEquiv K).symm k)
+  continuous_toFun := by
+    refine .prodMk ?_ (continuous_pi fun w => (w.adicCompletionRingEquiv K).symm.continuous.comp
+      (RestrictedProduct.continuous_eval _))
+    exact RestrictedProduct.mapAlong_continuous (fun p : IsGlobalField.Place K => p.completion)
+      (fun v : HeightOneSpectrum (ringOfIntegers Fq K) => v.adicCompletion K)
+      (fun v => Sum.inl (v.toFinitePlace K))
+      (Sum.inl_injective.comp (HeightOneSpectrum.toFinitePlace_injective K)).tendsto_cofinite
+      (fun v => (v.adicCompletionRingEquiv K).symm)
+      (.of_forall fun v _ hx =>
+        (HeightOneSpectrum.adicCompletionRingEquiv_symm_mem_adicCompletionIntegers_iff K v).2 hx)
+      fun v => (v.adicCompletionRingEquiv K).symm.continuous
+  continuous_invFun := by
+    refine (RestrictedProduct.continuous_dom_prod_right
+      (fun v => Valued.isOpen_valuationSubring (v.adicCompletion K))).2 fun S hS => ?_
+    have hT : Filter.cofinite ≤ Filter.principal (placeEquiv Fq K '' (Sum.inl '' S)) := by
+      rw [Filter.le_principal_iff, Filter.mem_cofinite]
+      refine (((Filter.mem_cofinite.1 (Filter.le_principal_iff.1 hS)).image
+        fun v => placeEquiv Fq K (.inl v)).union
+        (Set.finite_range fun w => placeEquiv Fq K (.inr w))).subset fun p hp => ?_
+      obtain ⟨i, rfl⟩ := (placeEquiv Fq K).surjective p
+      rcases i with v | w
+      · exact Or.inl ⟨v, fun hv => hp ⟨.inl v, ⟨v, hv, rfl⟩, rfl⟩, rfl⟩
+      · exact Or.inr ⟨w, rfl⟩
+    refine RestrictedProduct.continuous_rng_of_le_principal hT ?_ fun p => ?_
+    · rintro y _ ⟨_, ⟨v, hv, rfl⟩, rfl⟩
+      exact (congrArg (· ∈ IsGlobalField.Place.integers (placeEquiv Fq K (.inl v)))
+        (Equiv.piCongrLeft_apply_apply IsGlobalField.Place.completion (placeEquiv Fq K) _
+          (.inl v))).mpr ((HeightOneSpectrum.adicCompletionRingEquiv_mem_integers_iff K v).2
+            (y.1.property hv))
+    · obtain ⟨i, rfl⟩ := (placeEquiv Fq K).surjective p
+      rcases i with v | w
+      · refine (continuous_congr fun y => ?_).2 ((v.adicCompletionRingEquiv K).continuous.comp
+          ((RestrictedProduct.continuous_eval v).comp continuous_fst))
+        exact Equiv.piCongrLeft_apply_apply _ _ _ _
+      · refine (continuous_congr fun y => ?_).2 ((w.adicCompletionRingEquiv K).continuous.comp
+          ((continuous_apply w).comp continuous_snd))
+        exact Equiv.piCongrLeft_apply_apply _ _ _ _
 
 /-- The componentwise description of `FunctionField.adeleRingEquiv`, through the completion
 isomorphisms `HeightOneSpectrum.adicCompletionRingEquiv`. -/
@@ -655,6 +832,6 @@ theorem adeleRingEquiv_apply [Finite Fq] (x : IsGlobalField.AdeleRing K) :
     ∀ w : FunctionField.InfinitePlace Fq K,
       (adeleRingEquiv Fq K x).2 w =
         (w.adicCompletionRingEquiv K).symm (x (Sum.inl (w.toFinitePlace K))) :=
-  sorry
+  ⟨fun _ => rfl, fun _ => rfl⟩
 
 end FunctionField
