@@ -123,3 +123,20 @@ notes: |
     in-repo `\leanok` names, the known gcft-03 false negative); `blueprint_uses_walk.py`: no edge of the
     two ray-class nodes is inverted or unreachable (its residual FAIL = the 4 pre-existing aux-cache
     artifacts); `pdflatex print.tex` OK (44 pages); `tend-task verify tasks` valid.
+
+  MERGE (2026-11-22, worker; sync with main before finishing, not a review). main had moved from
+  e1955d5 to 7e450d0 (gcft-105, gcft-107, gcft-119, gcft-127, gcft-111, gcft-106, gcft-102, gcft-267
+  operator note). Merged main into the branch as one merge commit; Lean (main touched only
+  `Foundations/*`), blueprint and TechDebt.md merged clean. Bookkeeping conflicts resolved:
+  - `scripts/.sorry-baseline` + `dashboard/SUMMARY.md` regenerated on the merged tree: 343 (main) - 3
+    (this task) = 340.
+  - `dashboard/upstream-suggestions.md`: index rows S13/S17 ours, S18/S19 main's (gcft-119, gcft-106);
+    the S13/S17 sections merged clean.
+  - `tasks/gcft-03-dagcheck-proved-leanok.yaml`: union of both sides (main's eleven-task list and notes
+    verbatim, plus the gcft-332 bullet/acceptance node/notes paragraph re-counted for the merged tree:
+    fifteen nodes, fifty-eight names).
+  Merged-tree validation: `lake build` green (10884 jobs), 0 own-module warnings; GLOBAL-CFT GATE PASS
+  (census 340 <= 340; AXIOM SWEEP 1095 decls / 464 sorryAx; 272 sorry notices); `blueprint_dag_check.py`
+  static OK (628 names), `--lean` check 6 lists exactly the 58 in-repo `\leanok` names (known gcft-03
+  false negative); `tend-task verify tasks` valid. Status stays complete.
+

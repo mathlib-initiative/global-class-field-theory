@@ -298,6 +298,7 @@ dimension $\deg f$.
 \begin{theorem}[Function-field rings of integers have finite quotients]
 \label{thm:function-field-finite-quotients}
 \lean{FunctionField.ringOfIntegers.instHasFiniteQuotients}
+\leanok
 \uses{def:function-field}
 Let $\F_q$ be finite and $K/\F_q(t)$ finite separable. Then
 \texttt{Ring.HasFiniteQuotients (FunctionField.ringOfIntegers Fq K)}. (Not in NSW. Deviation: the
@@ -305,6 +306,7 @@ separability hypothesis is Mathlib's; it is harmless by
 Theorem~\ref{thm:ff-separating-transcendental}.)
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:polynomial-finite-quotients}
 The ring of integers is a finite $\F_q[t]$-module (Mathlib's Noetherian instance under
 separability) and a domain, so \texttt{Ring.HasFiniteQuotients.of\_module\_finite} applies to
@@ -349,13 +351,17 @@ and every $x\in K\setminus K^p$ is a separating transcendental: $K/\F_p(x)$ is f
 \begin{theorem}[Finite extensions of global fields]
 \label{thm:finite-ext-global}
 \lean{IsGlobalField.of_finiteDimensional}
+\leanok
 \uses{def:global-field}
 If $K$ is a global field and $L/K$ is finite, then $L$ is a global field. (NSW VIII~\S1 tacitly.)
 For number fields this is Mathlib's \texttt{NumberField.of\_module\_finite}.
 \end{theorem}
 \begin{proof}
+\leanok
 Number fields: \texttt{NumberField.of\_module\_finite}. Function fields: $L$ is finite over $K$,
-which is finite over $\F_p(t)$; compose the algebra maps and use transitivity of finiteness.
+which is finite over $\F_p(t)$; the composite $\F_p(t)\to K\to L$ makes $L$ an $\F_p(t)$-algebra
+(the tower $\F_p(t)\subseteq K\subseteq L$ commutes by definition), and $L/\F_p(t)$ is finite by
+transitivity of finiteness (\texttt{Module.Finite.trans}).
 \end{proof}
 
 \section{Places and completions}
@@ -377,6 +383,7 @@ subring of $K$, and the density of $K$ in $K_v$. (Mathlib.)
 \lean{IsGlobalField.FinitePlace, IsGlobalField.FinitePlace.toHeightOneSpectrum,
   IsGlobalField.FinitePlace.completion, IsGlobalField.FinitePlace.integers,
   IsDedekindDomain.HeightOneSpectrum.toFinitePlace}
+\leanok
 \uses{def:finite-place}
 For a field $K$, \texttt{IsGlobalField.FinitePlace K := \{A : ValuationSubring K //
 IsDiscreteValuationRing A\}}. For $v$ a finite place, the maximal ideal of the discrete valuation
@@ -392,17 +399,34 @@ equivalence classes of absolute values (Remark~\ref{rem:lean-conventions}, item 
 \begin{theorem}[Height-one primes give finite places]
 \label{thm:height-one-to-finite-place}
 \lean{IsDedekindDomain.HeightOneSpectrum.toFinitePlace_injective,
-  IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv}
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv,
+  Valuation.IsEquiv.eq_of_surjective,
+  IsDedekindDomain.HeightOneSpectrum.valuation_toHeightOneSpectrum_toFinitePlace,
+  IsDedekindDomain.HeightOneSpectrum.eq_adicCompletionRingEquiv,
+  IsDedekindDomain.HeightOneSpectrum.valued_adicCompletionRingEquiv_apply,
+  IsDedekindDomain.HeightOneSpectrum.valued_adicCompletionRingEquiv_symm_apply,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv_mem_integers_iff,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv_symm_mem_adicCompletionIntegers_iff}
+\leanok
 \uses{def:finite-place-intrinsic}
 For a Dedekind domain $R$ with fraction field $K$, \texttt{toFinitePlace} is injective, and for every
-$v$ there is a ring isomorphism, a homeomorphism compatible with $K$,
-$v.\mathtt{adicCompletion}\,K\cong(\mathtt{toFinitePlace}\,v).\mathtt{completion}$ carrying
+$v$ the $v$-adic valuation of $K$ equals the adic valuation of $K$ at the maximal ideal of $R_v$;
+hence there is a ring isomorphism, a homeomorphism compatible with $K$,
+$v.\mathtt{adicCompletion}\,K\cong(\mathtt{toFinitePlace}\,v).\mathtt{completion}$, the only
+continuous $K$-algebra isomorphism between the two, preserving the valuations and so carrying
 $\OO_v$ onto the integers. (Not in NSW; bookkeeping.)
 \end{theorem}
 \begin{proof}
-$R_v$ determines $v=\mathfrak m_{R_v}\cap R$. The two valuations of $K$ (with respect to $R$ at $v$
-and to $R_v$ at its maximal ideal) coincide as $\Z_{\le0}\cup\{0\}$-valued functions, so the identity
-of $K$ is uniformly continuous in both directions and extends to the completions.
+\leanok
+$R_v$ is the valuation subring of the $v$-adic valuation, which determines $v$
+(\texttt{valuationSubring\_valuation\_injective}). The two valuations of $K$ (with respect to $R$ at
+$v$ and to $R_v$ at its maximal ideal) have the same valuation subring $R_v$, so they are
+equivalent; both are surjective onto $\Z\cup\{0\}$ (multiplicatively written), and two equivalent
+surjective such valuations are equal (a uniformiser of one is a uniformiser of the other, and
+$x\pi^{n}$ has valuation $1$ for both when $v(x)=\exp(n)$). So the identity of $K$ is uniformly
+continuous in both directions and extends to a ring isomorphism of the completions, which is
+$K$-linear and continuous both ways. It is unique and preserves the valuations because $K$ is dense,
+the completions are Hausdorff and the valuations are locally constant away from $0$.
 \end{proof}
 
 \begin{definition}[Infinite places]
@@ -420,13 +444,18 @@ $K\to\C$; the completion is $\R$ or $\C$ according as the place is real or compl
 \begin{theorem}[Archimedean places of a global field]
 \label{thm:infinite-place-global}
 \lean{IsGlobalField.finite_infinitePlace, NumberField.InfinitePlace.isEmpty_of_charP}
+\leanok
 \uses{def:infinite-place, def:global-field}
 A global field has finitely many infinite places; a field of positive characteristic has none. So
 $\Sinf=\emptyset$ for function fields, as in NSW VIII~\S3. (NSW VIII~\S1.)
 \end{theorem}
 \begin{proof}
-A ring homomorphism $K\to\C$ forces characteristic $0$; for number fields the places are the
-classes of the finitely many embeddings (Mathlib's \texttt{Fintype (InfinitePlace K)}).
+\leanok
+A ring homomorphism $K\to\C$ forces characteristic $0$ (Mathlib's \texttt{RingHom.charZero}), so a
+field of characteristic $p>0$ has no infinite place. For a global field, the two alternatives of
+\texttt{IsGlobalField}: for number fields the places are the classes of the finitely many
+embeddings (Mathlib's \texttt{Fintype (InfinitePlace K)}); a finite extension of $\F_p(t)$ has
+characteristic $p$, hence no infinite place.
 \end{proof}
 
 \begin{definition}[Places over $\infty$ of a function field]
@@ -521,12 +550,17 @@ local field is local and the normalised valuation $v_K:K^\times\to\Z$. (Mathlib,
 \begin{theorem}[Residue fields of completions]
 \label{thm:adic-residue-finite}
 \lean{IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletion,
-  IsDedekindDomain.HeightOneSpectrum.finite_residueField_adicCompletionIntegers}
+  IsDedekindDomain.HeightOneSpectrum.finite_residueField_adicCompletionIntegers,
+  IsDedekindDomain.HeightOneSpectrum.ker_residue_comp_algebraMap_adicCompletionIntegers,
+  IsDedekindDomain.HeightOneSpectrum.residue_comp_algebraMap_adicCompletionIntegers_surjective,
+  IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletion_mk}
+\leanok
 \uses{def:finite-place}
 For $R$ Dedekind and $v$ a height-one prime, the residue field of $\OO_v$ is isomorphic to $R/v$;
 hence it is finite when \texttt{Ring.HasFiniteQuotients R}. (Not in NSW; standard.)
 \end{theorem}
 \begin{proof}
+\leanok
 $R\to\OO_v\to\OO_v/\mathfrak m_v$ is surjective by density of $K$ (approximate by elements of $R$)
 with kernel $v$.
 \end{proof}
@@ -666,21 +700,38 @@ compact at all but the finitely many infinite places.
 \begin{theorem}[Topology of the id\`eles]
 \label{thm:idele-topology}
 \lean{IsGlobalField.IdeleGroup.homeomorphRestrictedProduct,
+  RestrictedProduct.continuous_unitsEquiv, RestrictedProduct.continuous_unitsEquiv_symm,
   IsGlobalField.IdeleGroup.discreteTopology_principalSubgroup,
   IsGlobalField.IdeleGroup.isClosed_principalSubgroup, IsGlobalField.IdeleClassGroup.instT2Space}
 \uses{def:idele-class-group, thm:finite-adele-locally-compact, thm:adele-discrete-cocompact,
   def:approximation-mathlib}
 The unit-group topology on $J_K$ (Mathlib's topology on \texttt{Units}) coincides with the
 restricted-product topology of the $K_v^\times$ with respect to the $\OO_v^\times$
-(\texttt{homeomorphRestrictedProduct}); $K^\times$ is a discrete closed subgroup of $J_K$, so $C_K$
+(\texttt{homeomorphRestrictedProduct}). This holds for every restricted product of topological
+monoids $R_i$ with respect to open submonoids $B_i$: the canonical isomorphism
+$(\prod'_i(R_i,B_i))^\times\cong\prod'_i(R_i^\times,B_i^\times)$ and its inverse are continuous
+(\texttt{continuous\_unitsEquiv} and \texttt{continuous\_unitsEquiv\_symm}, Mathlib-shaped, in the
+namespace \texttt{RestrictedProduct}). $K^\times$ is a discrete closed subgroup of $J_K$, so $C_K$
 is a Hausdorff locally compact topological group. (NSW VIII~\S1, (8.1.24) ff.: ``$k^\times$ is a
-discrete, closed subgroup''.)
+discrete, closed subgroup''. Deviation: NSW gives $I_k$ the restricted-product topology by definition;
+here $J_K$ is the unit group of $\Ad_K$ with Mathlib's topology on units, and the two topologies
+are identified by \texttt{homeomorphRestrictedProduct}.)
 \end{theorem}
 \begin{proof}
-Mathlib's \texttt{RestrictedProduct.unitsEquiv} is the algebraic statement. Units of a topological ring
-carry the topology induced by $x\mapsto(x,x^{-1})$; on a basic open set
-$\prod_{v\in S}U_v\times\prod_{v\notin S}\OO_v^\times$ both topologies agree. Discreteness of
-$K^\times$ in $J_K$ follows from that of $K$ in $\Ad_K$.
+Mathlib's \texttt{RestrictedProduct.unitsEquiv} is the algebraic statement; it remains to check that it
+is continuous in both directions, for any restricted product $\prod'_i(R_i,B_i)$ of topological
+monoids with respect to open submonoids. Units carry the topology induced by $x\mapsto(x,x^{-1})$, so
+a map into units is continuous iff it and its pointwise inverse are continuous as maps into the
+monoid. For the inverse of
+\texttt{unitsEquiv}, these are the maps $\prod'_i(R_i^\times,B_i^\times)\to\prod'_i(R_i,B_i)$ induced
+by the continuous maps $u\mapsto u$ and $u\mapsto u^{-1}$, which send $B_i^\times$ into $B_i$
+(Mathlib's \texttt{RestrictedProduct.mapAlong\_continuous}). For \texttt{unitsEquiv} itself, fix a unit
+$u$ and let $T$ be the cofinite set of $i$ with $u_i\in B_i^\times$. The units $w$ with
+$w_i,w_i^{-1}\in B_i$ for all $i\in T$ form an open neighbourhood of $u$, because the $B_i$ are open.
+On it, \texttt{unitsEquiv} factors through
+$\prod_{i\in T}B_i^\times\times\prod_{i\notin T}R_i^\times$ with the product topology, and there it is
+continuous componentwise. For the id\`eles take $R_v=K_v$ and $B_v=\OO_v$, which is open in $K_v$.
+Discreteness of $K^\times$ in $J_K$ follows from that of $K$ in $\Ad_K$.
 \end{proof}
 
 \begin{theorem}[$K$ is discrete and cocompact in $\Ad_K$]
@@ -803,11 +854,23 @@ Distinct places give inequivalent nontrivial absolute values; apply
 
 \begin{definition}[$S$-id\`eles]
 \label{def:s-ideles}
-\lean{IsGlobalField.IdeleGroup.sIdeles, IsGlobalField.IdeleGroup.isOpen_sIdeles}
+\lean{IsGlobalField.IdeleGroup.sIdeles, IsGlobalField.IdeleGroup.mem_sIdeles,
+  IsGlobalField.IdeleGroup.isOpen_sIdeles}
 \uses{def:idele-class-group}
+\leanok
 For a finite set $S$ of places, $J_{K,S}=\prod_{v\in S}K_v^\times\times\prod_{v\notin S}\OO_v^\times$,
-an open subgroup of $J_K$. (NSW VIII~\S1, proof of (8.1.2): $I_K^S$.)
+an open subgroup of $J_K$. (NSW VIII~\S1, proof of (8.1.2): $I_K^S$.) Explicitly,
+\texttt{sIdeles K S} is the intersection over $v\notin S$ of the preimages of $\OO_v^\times$ under the
+components $J_K\to K_v^\times$: an id\`ele $x$ lies in $J_{K,S}$ iff $x_v\in\OO_v$ and
+$(x^{-1})_v\in\OO_v$ for every $v\notin S$ (\texttt{mem\_sIdeles}).
 \end{definition}
+\begin{proof}
+\leanok
+Openness (\texttt{isOpen\_sIdeles}): every $\OO_v$ is open in $K_v$, so
+$U_S=\prod_{v\in S}K_v\times\prod_{v\notin S}\OO_v$ is open in the restricted product $\Ad_K$
+(Mathlib's \texttt{RestrictedProduct.isOpen\_forall\_imp\_mem}). The topology of $J_K=\Ad_K^\times$ is
+induced by $x\mapsto(x,x^{-1})$, so $J_{K,S}=\{x\in J_K: x\in U_S,\ x^{-1}\in U_S\}$ is open.
+\end{proof}
 
 \begin{theorem}[$J_K$ is the union of the $J_{K,S}$]
 \label{thm:ideles-union-s-ideles}
@@ -2450,12 +2513,15 @@ CFT\_clean.)
 \begin{theorem}[Fixed fields of open subgroups are global fields]
 \label{thm:fixed-field-global}
 \lean{SeparableClosure.isGlobalField_fixedField}
+\leanok
 \uses{thm:finite-ext-global, def:absolute-galois}
 For a global field $K$ and $U\le\GK$ open, \texttt{IsGlobalField (fixedField U)} (an instance). (NSW
 VIII~\S1.)
 \end{theorem}
 \begin{proof}
-$F_U/K$ is finite (\texttt{SeparableClosure.finiteDimensional\_fixedField}).
+\leanok
+$F_U/K$ is finite (\texttt{SeparableClosure.finiteDimensional\_fixedField}), so
+Theorem~\ref{thm:finite-ext-global} applies.
 \end{proof}
 
 \begin{definition}[Transition maps between id\`ele class groups]
