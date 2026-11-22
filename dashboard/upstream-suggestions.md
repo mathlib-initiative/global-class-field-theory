@@ -45,7 +45,8 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S25 | Homology preserves exact limits (dual of `HomologyFunctorAccessible`) + closure of `preservesLimitsOfShape K` under limits | `Algebra/Homology/…`, `Abelian/GrothendieckCategory/HomologyFunctorAccessible`, `ObjectProperty/FunctorCategory/PreservesLimits` | the staged file `CFT/Algebra/Homology/HomologyFunctorLimits.lean` of `upstream/cft/0001-tate-cohomology-pi` (input of `thm:tate-cohomology-pi`) | proposed (staged in the CFT_clean proposal; PR to be opened from CFT_clean) |
 | S26 | Automorphism groups and Galois cohomology of units transported along compatible ring isomorphisms (`AlgEquiv.autCongrOfRingEquiv`, `groupCohomology.galoisUnitsIso`; proofs ready) | `Algebra/Algebra/Equiv` (next to `AlgEquiv.autCongr`), `RepresentationTheory/Homological/GroupCohomology/Functoriality` (next to `groupCohomology.mapIso`) | nothing sorried; the transport step of `NumberField.InfinitePlace.inv` (`def:arch-inv`, proved at gcft-193; PR = move) | proposed (→ `TechDebt.md` M17; both import-minimal probes and the not-in-Mathlib greps re-run by the reviewer, 2026-11-22) |
 | S27 | The automorphism `t ↦ t⁻¹` of `F(t)` (`RatFunc.invert`); the residue field of `R_v` is `R ⧸ v`; `x ∈ R_v` for almost all `v` | `FieldTheory/RatFunc/AsPolynomial`, `RingTheory/DedekindDomain/FiniteAdeleRing` (or `…/AdicValuation/Valuation`) | `thm:global-valuation-subring-dvr` (sorry-free since gcft-114) | proposed (→ `TechDebt.md` M18; proved at gcft-114; both import-minimal probes and the not-in-Mathlib greps re-run by the reviewer, 2026-11-22 — no new import for the `RatFunc` part and the support lemma) |
-| S28 | Places over a place: valuation subrings over `A` are localisations of the integral closure of `A`; restriction is injective in purely inseparable extensions (Frobenius); finitely many infinite places over a place | `RingTheory/DedekindDomain/AdicValuation/Valuation`, `RingTheory/Valuation/ValuationSubring`, `FieldTheory/PurelyInseparable/Exponent`, `NumberTheory/NumberField/InfinitePlace/Ramification` | `thm:place-action-transitive` (`Place.exists_smul_eq_of_comap_eq`, `Place.finite_comap_eq`, proved at gcft-142; `Place.exists_comap_eq`, proved at its revision; `\leanok`) | proposed (→ `TechDebt.md` M19, numbered M15 at the gcft-142 review and M17 at the gcft-142 worker's merge with `main` @ `bbbf90d`; S25 until the worker's merge with `main` @ `e95bb0f`, where gcft-173, gcft-193 and gcft-114 had meanwhile taken S25–S27 (gcft-193 and gcft-114 also M17 and M18); proved here, gcft-142; name grep and `exact?` probes re-run by the reviewer 2026-11-22 — genuine gaps; the Dedekind half ships after S23 / M13, the Frobenius and infinite-place halves are independent) |
+| S28 | Tate cohomology of a finite group preserves filtered colimits | `RepresentationTheory/Homological/TateCohomology` | `thm:tate-cohomology-colimit` (via CFT_clean proposal `upstream/cft/0002`) | proposed |
+| S29 | Places over a place: valuation subrings over `A` are localisations of the integral closure of `A`; restriction is injective in purely inseparable extensions (Frobenius); finitely many infinite places over a place | `RingTheory/DedekindDomain/AdicValuation/Valuation`, `RingTheory/Valuation/ValuationSubring`, `FieldTheory/PurelyInseparable/Exponent`, `NumberTheory/NumberField/InfinitePlace/Ramification` | `thm:place-action-transitive` (`Place.exists_smul_eq_of_comap_eq`, `Place.finite_comap_eq`, proved at gcft-142; `Place.exists_comap_eq`, proved at its revision; `\leanok`) | proposed (→ `TechDebt.md` M19, numbered M15 at the gcft-142 review and M17 at the gcft-142 worker's merge with `main` @ `bbbf90d`; S25 until the worker's merge with `main` @ `e95bb0f`, where gcft-173, gcft-193 and gcft-114 had meanwhile taken S25–S27 (gcft-193 and gcft-114 also M17 and M18); S28 until the reviewer's merge with `main` @ `a8005ae` at the gcft-142 approval review, where gcft-175 had meanwhile taken S28 — the gcft-142 ledger entries, task notes and the module docstring of `Galois/PlacesOver.lean`, kept verbatim, still say S28 and mean this row; proved here, gcft-142; name grep and `exact?` probes re-run by the reviewer 2026-11-22 — genuine gaps; the Dedekind half ships after S23 / M13, the Frobenius and infinite-place halves are independent) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -886,7 +887,47 @@ gcft-173 notes and entries of `TechDebt.md`, kept verbatim, still say S15 / S16 
   `Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic` (the latter is new for `FiniteAdeleRing.lean`, needed
   only by the residue-field lemma's `Ring.HasFiniteQuotients` hypothesis; the equivalence form above needs neither).
 
-### S28 — places over a place: integral closures of valuation subrings, purely inseparable restriction, infinite places *(filed by the gcft-142 worker, 2026-11-22; numbered S24 on the branch, S25 from the worker's merge with `main` @ `2c9ce6d`, where gcft-205 had taken S24, and renumbered **S28** at the worker's merge with `main` @ `e95bb0f`, where gcft-173, gcft-193 and gcft-114 had meanwhile taken S25–S27; the gcft-142 notes and `TechDebt.md` entries, kept verbatim, still say S25)*
+### S28 — Tate cohomology of a finite group preserves filtered colimits
+*(added 2026-11-21 at the review of `gcft-175` as S15; renumbered S16 at the gcft-175 worker's first merge with `main`,
+whose S15 — gcft-226 — landed first; renumbered S20 at its second merge with `main` (2026-11-22), which had
+meanwhile taken S16 (gcft-191), S17 (gcft-331), S18 (gcft-119) and S19 (gcft-106); renumbered S25 at its third
+merge with `main` (`2c9ce6d`, 2026-11-22), which had meanwhile taken S20 (gcft-141), S21 (gcft-104), S22 (gcft-192),
+S23 (gcft-110) and S24 (gcft-205); renumbered S26 at its merge with `main` @ `f628403` (2026-11-22), whose S25
+(gcft-173) had landed first; renumbered **S28** at its merge with `main` @ `e95bb0f` (2026-11-22), which had
+meanwhile taken S26 (gcft-193) and S27 (gcft-114). The gcft-175 entries of `TechDebt.md` and the gcft-175 task
+notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route is the CFT_clean dependency-change proposal
+`upstream/cft/0002-tate-cohomology-colimit/`, whose final home is Mathlib)*
+- **Target.** `Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean` (or a new `…/TateCohomology/Colimits.lean`),
+  after the two inputs it needs: `groupCohomology.cochainsFunctor k G` preserves filtered colimits for finite `G`
+  (`GroupCohomology/Basic.lean`) and `HomologicalComplex.homologyFunctor (ModuleCat k) c n` preserves filtered colimits
+  (AB5; `Algebra/Homology/…` next to `ModuleCat/AB`). CFT_clean has both
+  (`ContinuousCohomology.preservesColimitsOfShape_cochainsFunctor`, `CofilteredSystem.preservesColimitsOfShape_homologyFunctor`).
+- **Statement.** CFT_clean proposal `0002`, module `CFT/RepresentationTheory/Homological/TateCohomology/FilteredColimit.lean`:
+  `groupHomology.chainsEvalIsoCochainsEval [Finite G] (n : ℕ) : chainsFunctor k G ⋙ eval n ≅ cochainsFunctor k G ⋙ eval n`,
+  `groupHomology.preservesColimitsOfShape_chainsFunctor`, `TateCohomology.preservesColimitsOfShape_tateComplexFunctor`,
+  `TateCohomology.preservesColimitsOfShape_tateCohomologyFunctor (n : ℤ) : PreservesColimitsOfShape J (tateCohomologyFunctor n)`
+  (`[Fintype G] [SmallCategory J] [IsFiltered J]`) and the cocone form `TateCohomology.isColimitTateCohomologyOfIsFiltered`;
+  in Mathlib the `PreservesColimitsOfShape` facts would be instances.
+- **Not already in Mathlib.** `6c9a0a07`: grep `PreservesColimitsOfShape`/`preservesColimit` in
+  `RepresentationTheory/Homological/TateCohomology/`, `GroupCohomology/Basic.lean`, `GroupHomology/Basic.lean`: none;
+  `tateComplex.evalNonneg`/`evalNeg` (`.refl _`) and `HomologicalComplex.preservesColimitsOfShape_of_eval` exist and are
+  what the proof uses. A Mathlib-side `rfl` API lemma `TateCohomology.functor_map`/`tateCohomologyFunctor_eq` would also
+  remove the upstream-only term seam at `unfold tateCohomologyFunctor` (CFT_clean Part IV already asks for it).
+- **Retires here.** `thm:tate-cohomology-colimit` (`TateCohomology.isColimitTateCohomologyOfIsFiltered`: local sorry until
+  the `0002` pin bump; a Mathlib landing would then retire the CFT_clean module instead).
+- **Status.** proposed (CFT_clean proposal `0002` filed and reviewer-verified 2026-11-21, re-verified at the second
+  review 2026-11-22 after the merge with `main` — CFT_clean gate PASS, 5 `+` / 0 `-` header lines; Mathlib PR not opened).
+  Third review 2026-11-22 (after the branch's second merge with `main`): CFT_clean gate PASS again (run 2098909, same
+  5 `+` / 0 `-`), Lean and statement unchanged; returned for the series' missing CFT_clean bookkeeping (§G-entry +
+  regenerated dashboard — `TechDebt.md` Part II, *A dependency-change series carries the dependency's own bookkeeping …*).
+  The Mathlib ask itself is unaffected. Fourth review 2026-11-22 (after the worker's session-4 revision and its fourth to
+  ninth merges with `main`): the three-commit series (Lean + CFT_clean §G45 + regenerated dashboard) re-verified by the
+  reviewer — CFT_clean gate PASS (run 4036126, 5 `+` / 0 `-`, strict 792 → 792, banned 0 of 153 added `*.lean` lines,
+  dashboard regenerated by the patch), all five declarations axiom-clean, statement `rfl`-identical to the local anchored
+  declaration; **approved**, held for the operator/Edison as a human-reviewed PR (5 additions, 0 existing headers); the §G
+  number is renumbered at the cut (CFT_clean `main` `d2537cc5` already has two `### G45.`). Mathlib PR not opened.
+
+### S29 — places over a place: integral closures of valuation subrings, purely inseparable restriction, infinite places *(filed by the gcft-142 worker, 2026-11-22; numbered S24 on the branch, S25 from the worker's merge with `main` @ `2c9ce6d`, where gcft-205 had taken S24, renumbered S28 at the worker's merge with `main` @ `e95bb0f`, where gcft-173, gcft-193 and gcft-114 had meanwhile taken S25–S27, and renumbered **S29** at the reviewer's merge with `main` @ `a8005ae` at the gcft-142 approval review (2026-11-22), where gcft-175 had meanwhile taken S28; the gcft-142 task notes, the gcft-142 `TechDebt.md` entries (M19 included) and the *Implementation notes* of the module docstring of `GlobalClassFieldTheory/Galois/PlacesOver.lean`, kept verbatim, still say S25 / S28 and mean this entry — the docstring token is a one-word follow-up for the next task that touches the module)*
 - **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Valuation.lean`, next to
   `valuationSubringAtPrime_eq_valuationSubring` (and S23's `exists_valuationSubringAtPrime_eq`), for the four
   `HeightOneSpectrum` lemmas and the two integral-closure lemmas; `Mathlib/RingTheory/Valuation/ValuationSubring.lean`
