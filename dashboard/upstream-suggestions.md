@@ -35,6 +35,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S15 | `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion; proved in `upstream/local-cft/0002`) | `FieldTheory/KummerExtension` (+ `RingTheory/Valuation/ValuationSubring` glue) | `thm:kummer-unramified-criterion` (`LocalField.finrank_kummer_eq_one_iff` at the pin bump) → `TechDebt.md` M5 | proposed |
 | S16 | `Gal(ℂ/ℝ) = ⟨conj⟩` has order 2 (`Complex.mem_zpowers_conjAe`, `Complex.natCard_algEquivReal`; proofs ready) | `LinearAlgebra/Complex/Module` | `def:arch-units-rep` (proved here; PR = move) | proposed |
 | S17 | `FractionalIdeal.count` of a principal fractional ideal `spanSingleton (algebraMap x)` | `RingTheory/DedekindDomain/Factorization` (next to `count_coeIdeal`) | the inline `key` of `Modulus.map_raySubgroup_le_idealsCoprime`; gcft-332's kernel computation | proposed |
+| S18 | Units of a restricted product: `RestrictedProduct.unitsEquiv` is a homeomorphism (`continuous_unitsEquiv`, `continuous_unitsEquiv_symm`; proofs ready) | `Topology/Algebra/RestrictedProduct/TopologicalSpace` (+ `RestrictedProduct/Units`) | `thm:idele-topology` half (a), `IdeleGroup.homeomorphRestrictedProduct` (proved here, gcft-119; PR = move) | proposed |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -314,3 +315,36 @@ pinned Mathlib `6c9a0a07`.
   reviewer's sync at the gcft-331 second review (2026-11-22), `main` having meanwhile taken S16 (gcft-191, `Gal(ℂ/ℝ)`
   above). The section moved from after S13 to the end of the file. The gcft-331 Part II notes and Part III entries of
   `TechDebt.md`, kept verbatim, still say S15 / S16.
+
+### S18 — units of a restricted product: `RestrictedProduct.unitsEquiv` is a homeomorphism *(filed by the gcft-119 worker, 2026-11-22)*
+- **Target.** `Mathlib/Topology/Algebra/RestrictedProduct/TopologicalSpace.lean`, a new section after `section cofinite`
+  (it needs the topology of that file and the algebraic `RestrictedProduct.unitsEquiv` of
+  `Mathlib/Topology/Algebra/RestrictedProduct/Units.lean`, which imports only `Basic.lean`; so either one of the two
+  files imports the other, or a new file imports both). Namespace `RestrictedProduct`.
+- **Statement.** Verbatim from `GlobalClassFieldTheory/Foundations/AdeleRing.lean` (both proved, axiom-clean, 0 warnings;
+  there declared as `_root_.RestrictedProduct.*` directly above their user):
+  ```lean
+  theorem continuous_unitsEquiv {ι : Type*} {R : ι → Type*} [∀ i, Monoid (R i)] [∀ i, TopologicalSpace (R i)]
+      {S : ι → Type*} [∀ i, SetLike (S i) (R i)] [∀ i, SubmonoidClass (S i) (R i)] {B : ∀ i, S i}
+      (hB : ∀ i, IsOpen (B i : Set (R i))) :
+      Continuous (RestrictedProduct.unitsEquiv R (B := B) (𝓕 := Filter.cofinite))
+  theorem continuous_unitsEquiv_symm {…} {𝓕 : Filter ι} :   -- same variables, no openness, any filter
+      Continuous (RestrictedProduct.unitsEquiv R (B := B) (𝓕 := 𝓕)).symm
+  ```
+  The forward proof is local: near a unit `u`, the units `w` with `w i, w⁻¹ i ∈ B i` on the cofinite set where
+  `u i ∈ (B i)ˣ` form an open set (`isOpen_forall_imp_mem`), on which `unitsEquiv` factors through
+  `inclusion` from the `𝓟 T`-restricted product (`continuous_rng_of_principal`). The inverse is `Units.continuous_iff`
+  plus `mapAlong_continuous` for `Units.val` and `u ↦ ↑u⁻¹`. A PR should also add the bundled
+  `Πʳ i, [R i, B i]ˣ ≃ₜ* Πʳ i, [(R i)ˣ, (Submonoid.ofClass (B i)).units]` under `[Fact (∀ i, IsOpen (B i : Set (R i)))]`
+  (the instance form Mathlib's `isTopologicalGroup` already uses). That is exactly the shape of
+  `IsGlobalField.IdeleGroup.homeomorphRestrictedProduct` here.
+- **Not already in Mathlib.** At `6c9a0a07`, grep `unitsEquiv` / `Units` over `Mathlib/Topology/Algebra/RestrictedProduct/`
+  finds only the algebraic `≃*` in `Units.lean`. `RestrictedProduct` appears outside that directory only in
+  `RingTheory/DedekindDomain/FiniteAdeleRing.lean` (algebraic: `unitsEquiv_finite_valued_eq_one`). No `≃ₜ*` has a
+  restricted product on either side (grep `≃ₜ\*.*Πʳ`, `Πʳ.*≃ₜ\*`: none).
+- **Retires here.** `IsGlobalField.IdeleGroup.homeomorphRestrictedProduct` (`thm:idele-topology` half (a)) becomes a
+  one-line specialisation of the bundled Mathlib equivalence, and the two local lemmas are deleted at the Mathlib bump
+  that contains them. In Mathlib itself the lemmas apply at once to `FiniteAdeleRing R K` (a `RestrictedProduct` over
+  `HeightOneSpectrum R` with respect to the open `adicCompletionIntegers`): they identify the finite idèles
+  `(FiniteAdeleRing R K)ˣ` with the restricted product of the `K_vˣ` with respect to the `𝒪_vˣ`, as topological groups.
+- **Status.** proposed (proofs complete in this repository; a PR is a verbatim move plus the bundled equivalence).
