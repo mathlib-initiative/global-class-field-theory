@@ -134,9 +134,10 @@ notes: |
   unchanged.
 
   Worker session 2026-11-22 (gcft-03 worker): COMPLETE. Review tooling only: no change under
-  `GlobalClassFieldTheory/`, census unchanged (355 = baseline on the merged tree), no strict debt, no
+  `GlobalClassFieldTheory/`, census unchanged (354 = baseline on the final merged tree), no strict debt, no
   dependency proposal. Commits: d7a7591 (the tooling), 0d9528c (merge of main @e1955d5, no conflict),
-  then this task-file commit.
+  8b2ab21 (this task file), ab5ba2b (merge of main @67e8f45, carrying gcft-105; no conflict), and the
+  final notes refresh.
 
   What landed:
   - `scripts/axiom_sweep.lean`: the reachability walk is now `AxiomSweep.axiomUsers kenv roots` (one
@@ -157,8 +158,8 @@ notes: |
     module). 6d: the static split agrees with the build. Statistics: `\leanok nodes: N (reused upstream:
     a, proved in-repo: b)` and `\lean names: M (reused upstream: x; NEW: y = proved in-repo p + to prove
     q)`. The static run still needs no build: a `\leanok` node counts as proved in-repo iff some project
-    declaration carries its `-- blueprint: <label>` anchor (merged tree: 184 anchored labels = the 178
-    to-prove nodes + the 6 proved in-repo nodes; no reused node is anchored). 6d fails as soon as that
+    declaration carries its `-- blueprint: <label>` anchor (final tree: 184 anchored labels = the 176
+    to-prove nodes + the 8 proved in-repo nodes; no reused node is anchored). 6d fails as soon as that
     disagrees with the defining modules, so every passing `--lean` run certifies the static figures. The
     critical-path depth is unchanged (every `\leanok` node counts as done). Extras: `--list` (every
     `\lean{}` name with its class and module), `--content <file>` (check a scratch copy), and an info line
@@ -167,25 +168,29 @@ notes: |
     the check list), the tool's module docstring, and the tool paragraph and `\leanok` bullet of
     `blueprint/README.md`.
 
-  Validation on the merged tree (main @e1955d5 + this branch; `lake build` green):
-  - `python3 scripts/blueprint_dag_check.py` -> OK: 220 nodes, 41 `\leanok` (35 reused upstream, 6 proved
-    in-repo), 178 to-prove; 604 names = 238 reused upstream + 366 NEW (17 proved in-repo + 349 to prove);
+  Validation on the final merged tree (main @67e8f45 + this branch; `lake build` green). The same runs
+  also passed on the main @e1955d5 merge (6 proved in-repo nodes, 17 names) and on the pre-merge tree.
+  - `python3 scripts/blueprint_dag_check.py` -> OK: 220 nodes, 43 `\leanok` (35 reused upstream, 8 proved
+    in-repo), 176 to-prove; 604 names = 238 reused upstream + 366 NEW (19 proved in-repo + 347 to prove);
     depth 41.
-  - `python3 scripts/blueprint_dag_check.py --lean` -> OK in 19 s: "all 255 \leanok names resolve: 238
-    reused upstream, 17 proved in-repo (axioms within propext, Classical.choice, Quot.sound); none of the
-    349 NEW names of to-prove nodes exists upstream (349 realised in-repo, 0 not yet)". `--lean --list`
-    reports exactly the seventeen names of the description as `proved in-repo`. Info line:
-    def:finite-place-intrinsic, def:place, def:global-dirichlet-density are already axiom-clean. Their
+  - `python3 scripts/blueprint_dag_check.py --lean` -> OK in about 20 s: "all 257 \leanok names resolve:
+    238 reused upstream, 19 proved in-repo (axioms within propext, Classical.choice, Quot.sound); none of
+    the 347 NEW names of to-prove nodes exists upstream (347 realised in-repo, 0 not yet)".
+    `--lean --list` reports as `proved in-repo` exactly the seventeen names of the description plus the
+    two that gcft-105 completed since (`IsGlobalField.of_finiteDimensional`, thm:finite-ext-global;
+    `SeparableClosure.isGlobalField_fixedField`, thm:fixed-field-global). Info line:
+    def:finite-place-intrinsic, def:place and def:global-dirichlet-density are already axiom-clean. Their
     `\leanok` belongs to the tasks that certify them (e.g. gcft-106's "Blueprint certification"), so it is
     not added here.
   - Equivalence: for all 604 `\lean{}` names the per-name mode gives the same status, defining module and
     axiom set as `collectAxioms` (= `#print axioms`) in a scratch elaboration probe (diffed: identical;
-    48 project names clean, 318 reach sorryAx, 238 upstream). Same result on the pre-merge tree (596 names).
-  - Gate sweep unchanged: the refactored and the original script both print `AXIOM SWEEP PASS — 1018
-    project decls scanned, 518 use sorryAx` (pre-merge) and `… 1034 …, 490 use sorryAx` (merged). On a
-    scratch-polluted tree (a raw axiom, a `native_decide` and a `sorry` in a module temporarily imported
-    by the root, removed and rebuilt afterwards) the two print byte-identical output: 4 VIOLATION lines
-    and `AXIOM SWEEP FAIL — 4 … across 1023 project decls scanned`.
+    50 project names clean, 316 reach sorryAx, 238 upstream). Same on the e1955d5 merge and pre-merge.
+  - Gate sweep unchanged: the refactored and the original script print the same line on every tree:
+    `AXIOM SWEEP PASS — 1018 project decls scanned, 518 use sorryAx` (pre-merge), `… 1034 …, 490 …`
+    (e1955d5 merge), `… 1034 …, 476 use sorryAx` (final). On a scratch-polluted tree (a raw axiom, a
+    `native_decide` and a `sorry` in a module temporarily imported by the root, removed and rebuilt
+    afterwards) the two print byte-identical output: 4 VIOLATION lines and `AXIOM SWEEP FAIL — 4 …
+    across 1023 project decls scanned`.
   - Negative tests (scratch copies of content.tex under /tmp, run with `--content`, not committed; each
     ends `blueprint DAG check: FAILED`, exit 1): `\leanok` on thm:ff-separating-transcendental -> NOT
     AXIOM-CLEAN naming `IsGlobalField.exists_isSeparable_functionField` (sorryAx); `\leanok` on
@@ -196,12 +201,14 @@ notes: |
     `Polynomial.degree` -> SPLIT DISAGREES (upstream, but anchored); a new `\leanok` node naming the
     unanchored project constant `IsGlobalField.out` -> SPLIT DISAGREES (in-repo, no anchor); on the
     polluted tree, a `\leanok` node naming the raw-axiom and `native_decide` theorems -> NOT AXIOM-CLEAN,
-    reaching `scratchSweepAxiom` and `…._native.native_decide.ax_1_1`.
-  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 355 <= 355; dashboard fresh; axiom
-    sweep PASS, 1034 decls; 0 own-module warnings; 0 strict sites; pins locked).
+    reaching `scratchSweepAxiom` and `…._native.native_decide.ax_1_1`. The two required tests were
+    re-run on the final tree with the same result.
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS on the final tree (census 354 <= 354,
+    unchanged by this task; dashboard fresh; axiom sweep PASS, 1034 decls; 0 own-module warnings;
+    0 strict sites; pins locked). Also PASS on the e1955d5 merge (census 355 <= 355).
 
   For the reviewer:
-  (1) Speed. A `--lean` run takes about 20 s, because it walks the closure of all ~370 project `\lean{}`
+  (1) Speed. A `--lean` run takes about 20 s, because it walks the closure of all 366 project `\lean{}`
       names (the same order of cost as the gate's 19 s sweep). The 0.7 s per name quoted for
       `collectAxioms` holds in the sweep's environment (`importModules` without extension data). In an
       elaborated probe, Lean v4.36 answers `collectAxioms` from the per-module `exportedAxiomsExt` table:
