@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-221-kummer-pairing
 title: "Ch5 Second inequality: Kummer extensions and the Kummer pairing"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-01-scaffold
@@ -100,9 +100,9 @@ notes: |
   `kummerPairing_spec` is still sorried. S9 in `dashboard/upstream-suggestions.md` records the
   landed API.
 
-  OPEN: `Field.kummerPairing_spec` is FALSE as stated, whatever `kummerPairing` is. The scaffold
-  dropped the blueprint's standing hypothesis "Ω a separable closure"; the statement has no
-  `[IsSepClosed Ω]`.
+  OPEN at that session (closed by the revision below): `Field.kummerPairing_spec` was FALSE as
+  stated, whatever `kummerPairing` is. The scaffold dropped the blueprint's standing hypothesis
+  "Ω a separable closure"; the statement had no `[IsSepClosed Ω]`.
   Counterexample. Take `K = ℚ(i)`, `n = 4`, `Δ = ⟨3⟩·Kˣ⁴` and `Ω = K(√3)`. Then `√3⁴ = 9 ∈ Δ`, so
   `K(Δ^{1/4}) = Ω` and `Gal = {1, τ}` with `τ(√3) = -√3` and `τ² = 1`. At `(τ, 3², √3)` the spec
   forces `⟨τ, 3²⟩ = -1`. But both hom structures give
@@ -128,9 +128,80 @@ notes: |
   This was verified against the built module (axiom-clean) in `/tmp/gcft221/CorrectedSpec.lean`.
   Then drop the docstring warning on `kummerPairing_spec`, add `\leanok` to `def:kummer-pairing`,
   and set this task complete (census 368 -> 367).
-  Until then, downstream tasks 222-225 must use `kummerPairing_spec_of_forall_exists_pow_eq` with
-  `IsSepClosed.exists_pow_nat_eq`, never the sorried `kummerPairing_spec`, to stay axiom-clean. The
+  Until the revision, downstream tasks 222-225 had to use `kummerPairing_spec_of_forall_exists_pow_eq`
+  with `IsSepClosed.exists_pow_nat_eq`, never the sorried `kummerPairing_spec`, to stay axiom-clean. The
   other statements of the file assume `[IsSepClosed Ω]` and `hn`, under which the explicit pairing
   is the blueprint's. They stay true with this definition. For example, `kummerGalEquiv`'s
   `QuotientGroup.lift` obligation (the pairing kills `Kˣⁿ ∩ Δ`) follows from
   `apply_div_self_eq_of_pow_eq` with `α = b`.
+
+  Revision session 2026-11-22 (same worktree; review feedback on 65c57ce, discussion turn 2). COMPLETE.
+  Statement correction authorised at review 2026-11-22; applied; census 368 -> 367 on the branch (347
+  on the tree merged with main, below). Strict debt 0 -> 0, no marker added or touched, 0 own-module
+  warnings.
+  - `Field.kummerPairing_spec`: `[IsSepClosed Ω]` inserted before `(Δ : Subgroup Kˣ)`. `hn` is kept,
+    since it is NSW's "n prime to the characteristic". The `sorry` is replaced by the verified term:
+    `NeZero n` from `hn`, `NeZero (n : Ω)` by `map_natCast`/`map_ne_zero`, then
+    `kummerPairing_spec_of_forall_exists_pow_eq … (fun _ ↦ IsSepClosed.exists_pow_nat_eq _ n)`.
+    No other signature moved.
+  - Docstrings. The **Warning** on `kummerPairing_spec` is now a normal docstring with a two-line
+    necessity remark (the ℚ(i), n = 4, √3 example). `kummerPairing`'s docstring points at that remark
+    and at both spec lemmas, and the module docstring's implementation notes name both spec forms.
+  - Citations (the optional review item, done). The module docstring, `kummerPairing`'s docstring and
+    the node now cite NSW (6.2.2): the finite-Δ form is its standard finite-level version. This
+    replaces "(cyclic case)" and "(NSW VII §2 uses Kummer theory; statement standard.)".
+  - Blueprint. `def:kummer-pairing` gets `\leanok` after `\uses{}` (a definition, so the statement
+    only), plus one sentence naming `Field.kummerPairing_spec` as the node-hypothesis form derived from
+    the general one. `thm:kummer-galois-abelian` and `thm:kummer-correspondence` are untouched (still
+    sorried).
+  - `dashboard/upstream-suggestions.md` S9: the `kummerPairing_spec` sentence is now in the past tense.
+    The reviewer's status line is left as is. The revision does not edit TechDebt.md (the merge below
+    only resolves its conflict).
+  #print axioms, from a `lake env lean` scratch importing the module (/tmp/gcft221/Revision.lean),
+  run on the branch and again on the merged tree:
+    'Field.kummerPairing_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+  The other ten `\lean{}` names of the node give the same: kummerExtension, kummerPairing,
+  kummerPairing_spec_of_forall_exists_pow_eq, mem_kummerExtension_of_pow_eq,
+  apply_div_self_pow_eq_one, apply_div_self_eq_of_pow_eq, kummerRootOfUnity,
+  algebraMap_kummerRootOfUnity, kummerRootOfUnity_mul_right and kummerRootOfUnity_mul_left.
+  The counterexample record above stays as it was: /tmp/gcft221/Counterexample.lean is unchanged and
+  still uncommitted.
+  Validation on the branch (2ee036a, before the merge):
+  - `lake build` of the module: 6 sorry notices (7 before) and no other warning.
+  - `python3 dashboard/generate.py`, then `--set-baseline` 368 -> 367.
+  - Gate: GLOBAL-CFT GATE PASS. Census 367 <= 367. AXIOM SWEEP PASS 1042 decls / 519 sorryAx (520
+    before, so exactly `kummerPairing_spec` left). 0 own-module warnings, 293 sorry notices. 0 strict
+    sites. Pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0.
+  Merge of main @27c1400 (96b6594). Since the base 7ecaccb, main had received
+  gcft-108/103/226/143/201/101/191/331/105/107/119/127 and ops 8242008. The ops commit's manifest URLs
+  stop Lake rewriting the shared packages' remotes, and on the merged tree no build logs "remote URL
+  changed". Only the bookkeeping files conflicted:
+  - `.sorry-baseline` and `SUMMARY.md` were regenerated on the merged tree.
+  - TechDebt.md was resolved as the verbatim union, following the recipe in the review's sync
+    addendum. main's text is kept everywhere. This branch's ledger text from 0596332 follows it: the
+    sync addendum, the two Part II notes, the Part III entry (after main's last) and the Part IV entry
+    (after M7). `git diff main -- TechDebt.md` shows 0 deleted lines.
+  Gate on the merged tree: GLOBAL-CFT GATE PASS.
+  - Build green (10882 jobs).
+  - Census 347 <= 347 (main's 349 - 2); dashboard fresh and agreeing (347; 2 open proposals);
+    aggregator OK.
+  - AXIOM SWEEP PASS 1068 decls / 470 sorryAx. main has 1044 / 472, so exactly `kummerPairing` and
+    `kummerPairing_spec` left.
+  - Anchoring OK, naming lint OK. 0 own-module warnings, 278 sorry notices (main 280). 0 strict sites;
+    pins unchanged.
+  Other checks on the merged tree:
+  - `blueprint_dag_check.py` (static) OK: 220 nodes, 46 `\leanok` (main 45), 173 to-prove, 615 names
+    (main's 607 plus this node's 8 helpers), depth 41.
+  - `--lean` FAILED only on the known proved-in-repo false alarm (gcft-03): 35 names, main's 24 plus
+    this node's 11. No NEW name resolves upstream.
+  - Blueprint PDF (latexmk into a /tmp out dir): 44 pages, 0 errors, 0 undefined references.
+  For the reviewer (ledger owner; not edited here):
+  - main's gcft-143 and gcft-119 took M6 and M7 after the gcft-221 review gave "M6" to the Kummer
+    character. The merged Part IV therefore has two M6 headings, and the "M6" in the S9 status line is
+    ambiguous. That entry's Status asks the merger to change the closing S-paragraph to "S9's character
+    half is M6"; I did not apply this, because the number has to move first (the next free one is M8).
+  - `tasks/gcft-03-dagcheck-proved-leanok.yaml` is not edited. This follows the gcft-127 precedent, and
+    its acceptance already covers "any node completed since". Its false-alarm list on the merged tree
+    is 35 names, including the 11 of `def:kummer-pairing`.
+  Downstream (tasks 222-225): use `kummerPairing_spec` under `[IsSepClosed Ω]` + `hn`, or the general
+  `kummerPairing_spec_of_forall_exists_pow_eq`. Never unfold the `if` in `kummerPairing`.
