@@ -948,18 +948,78 @@ Discreteness of $K^\times$ in $J_K$ follows from that of $K$ in $\Ad_K$.
 \begin{theorem}[$K$ is discrete and cocompact in $\Ad_K$]
 \label{thm:adele-discrete-cocompact}
 \lean{IsGlobalField.AdeleRing.discreteTopology_principalSubgroup,
-  IsGlobalField.AdeleRing.compactSpace_quotient}
+  IsGlobalField.AdeleRing.compactSpace_quotient,
+  IsDedekindDomain.FiniteAdeleRing.exists_forall_sub_mem_adicCompletionIntegers,
+  IsDedekindDomain.FiniteAdeleRing.exists_nonZeroDivisor_mul_mem,
+  IsDedekindDomain.FiniteAdeleRing.isCompact_setOf_forall_mem_adicCompletionIntegers,
+  IsDedekindDomain.HeightOneSpectrum.exists_valued_sub_algebraMap_lt,
+  IsDedekindDomain.HeightOneSpectrum.algebraMap_mem_adicCompletionIntegers,
+  AbsoluteValue.Completion.norm_algebraMap,
+  NumberField.InfiniteAdeleRing.exists_isCompact_forall_exists_sub_mem,
+  NumberField.AdeleRing.exists_isCompact_forall_exists_sub_mem,
+  FunctionField.exists_isCompact_forall_exists_sub_mem}
 \uses{def:idele-class-group, thm:finite-adele-locally-compact, thm:nf-adele-ring-equiv,
   def:ff-adele-ring}
+\leanok
 For a global field, the diagonal image of $K$ in $\Ad_K$ is discrete and $\Ad_K/K$ is compact.
-(NSW VIII~\S1 refers to standard texts; proof not in NSW.)
+(NSW VIII~\S1 refers to standard texts; proof not in NSW.) On the way, for a Dedekind domain $R$
+with fraction field $K$: \emph{strong approximation}, every finite ad\`ele of Mathlib's
+\texttt{FiniteAdeleRing R K} lies in $K+\prod_v\OO_v$
+(\texttt{exists\_forall\_sub\_mem\_adicCompletionIntegers}), with $R$ dense in every $\OO_v$
+(\texttt{exists\_valued\_sub\_algebraMap\_lt}) and a common denominator $d\in R$ of a finite ad\`ele
+(\texttt{exists\_nonZeroDivisor\_mul\_mem}); the integral finite ad\`eles form a compact set when
+$R$ has finite quotients (\texttt{isCompact\_setOf\_forall\_mem\_adicCompletionIntegers}); and
+$\Ad_K=K+C$ for a compact set $C$, in Mathlib's ad\`eles $K_\infty\times\Ad_K^f$ of a number field,
+where $\OO_K$ is cocompact in $K_\infty$
+(\texttt{NumberField.InfiniteAdeleRing.exists\_isCompact\_forall\_exists\_sub\_mem}), and in the
+product $\Ad_K^f\times\prod_{w\mid\infty}K_w$ of Definition~\ref{def:ff-adele-ring} for a function
+field (\texttt{FunctionField.exists\_isCompact\_forall\_exists\_sub\_mem}).
 \end{theorem}
 \begin{proof}
-Reduce to $\Q$, resp.\ $\F_p(t)$, by $\Ad_K\cong\Ad_{k}\otimes_k K$ for the base $k$ and a basis of
-$K/k$. For $\Q$: $\Q\cap(\widehat\Z\times(-\tfrac12,\tfrac12))=0$ and
-$\Ad_\Q=\Q+\widehat\Z\times[0,1]$. For $\F_p(t)$: $\F_p[t]$ and the valuation ring at $\infty$
-intersect in $\F_p$, and every ad\`ele is a principal ad\`ele plus an integral one (partial
-fractions).
+\leanok
+\uses{def:adele-ring, def:finite-place, def:infinite-place, def:finite-place-intrinsic,
+  thm:height-one-to-finite-place, thm:global-valuation-subring-dvr, thm:adic-locally-compact,
+  thm:finite-place-local-field, thm:function-field-finite-quotients, def:ff-infinite-places,
+  thm:ff-separating-transcendental, thm:ff-units}
+\emph{Strong approximation.} A finite ad\`ele $a$ is integral outside a finite set of places, at
+each of which some nonzero $b_v\in R$ makes $b_va_v$ integral; their product $d$ makes $da$
+integral. $R$ is dense in $\OO_v$: $K$ is dense in $K_v$, an element $k\in K$ close to $z\in\OO_v$
+lies in $R_v$, and $R$ is dense in $R_v$ (Mathlib). At the finitely many $v\mid d$ choose
+$r_v\in R$ with $v(da_v-r_v)<v(d)$; the Chinese remainder theorem gives $t\in R$ with
+$t\equiv r_v\bmod v^{\operatorname{ord}_v d}$, so $v(da_v-t)\le v(d)$ for all $v$ (trivially for
+$v\nmid d$), and $a-t/d$ is integral everywhere. The integral finite ad\`eles are the image of
+the compact product $\prod_v\OO_v$ (Theorem~\ref{thm:adic-locally-compact}).
+
+\emph{Discreteness.} The ad\`eles integral at every finite place form an open neighbourhood $W$
+of $0$, and $x\in K$ lies in $W$ iff it lies in every finite place
+(Theorem~\ref{thm:global-valuation-subring-dvr}). For a number field such an $x$ lies in $\OO_K$,
+and if moreover $|x|_w<1$ at every infinite place then $x=0$, the norm of a nonzero algebraic
+integer being at least $1$. For a function field (with a separable presentation,
+Theorem~\ref{thm:ff-separating-transcendental}) the elements of $K$ lying in every finite place,
+the constants, are finitely many (Theorem~\ref{thm:ff-units}), and the ad\`ele ring is Hausdorff,
+so $W$ minus the finitely many nonzero constants is an open neighbourhood of $0$ meeting $K$ only
+in $0$.
+
+\emph{Cocompactness.} It suffices to find a compact $C$ with $\Ad_K=K+C$; it is transported along
+the comparison isomorphisms of Theorem~\ref{thm:nf-adele-ring-equiv} and
+Definition~\ref{def:ff-adele-ring}. Number fields: strong approximation for $\OO_K$ makes the
+finite part of an ad\`ele integral; $K$ is dense in $K_\infty$, and every $y\in K$ is
+$r+\sum_ic_ib_i$ with $r\in\OO_K$ and $0\le c_i<1$ for an integral basis $(b_i)$, so subtracting
+$r$ (which keeps the finite part integral) puts the infinite part in the product of the closed
+balls of radius $1+\sum_iw(b_i)$, compact since each $K_w$ embeds isometrically onto a closed
+subset of $\C$. Function fields: strong approximation for the ring of integers $R$ makes the finite
+part integral up to $y_1\in K$; the places over $\infty$ are the finitely many height-one primes
+of the ring of integers at infinity $R_\infty$ (Definition~\ref{def:ff-adele-ring}), so strong
+approximation for $R_\infty$ makes the components at $\infty$ integral up to $y_2\in K$; the genus
+is finite (Theorem~\ref{thm:ff-units}): $y_2=q+r+s$ with $r\in R$, $s\in R_\infty$ and $q$ one of
+finitely many representatives of $K/(R+R_\infty)$, and then $a-y_1-r$ is integral at the finite
+places and congruent to $q$ modulo $\prod_{w\mid\infty}\OO_w$. So $C$ is a finite union of
+products of compact sets ($\OO_w$ is compact, being carried onto the integers at the finite place
+of $w$ by the isomorphism of completions of Theorem~\ref{thm:height-one-to-finite-place}, and
+Theorem~\ref{thm:finite-place-local-field}). (Deviation from the scaffold's sketch, which reduced to
+$\Q$ and $\F_p(t)$ through $\Ad_K\cong\Ad_k\otimes_kK$: strong approximation and the lattices at
+the infinite places replace the base change of ad\`eles. In Lean the cocompactness statement sits
+at the end of its module, after the comparison isomorphisms it is proved with.)
 \end{proof}
 
 \begin{definition}[Absolute value, degree and norm-one id\`eles]

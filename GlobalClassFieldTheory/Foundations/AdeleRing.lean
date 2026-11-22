@@ -6,6 +6,7 @@ Authors: Global Class Field Theory contributors
 module
 
 public import GlobalClassFieldTheory.Foundations.LocalFieldAtPlace
+public import GlobalClassFieldTheory.Foundations.StrongApproximation
 public import Mathlib.NumberTheory.NumberField.AdeleRing
 public import Mathlib.Topology.Algebra.RestrictedProduct.TopologicalSpace
 public import Mathlib.Topology.Algebra.RestrictedProduct.Units
@@ -43,7 +44,9 @@ quotient by the principal idèles (NSW VIII §1: `I_k = ∏'_𝔭 k_𝔭ˣ`, `C_
   versions: it is compatible with the embeddings of the completions.
 * `IsGlobalField.AdeleRing.instLocallyCompactSpace`: `𝔸_K` is locally compact.
 * `IsGlobalField.AdeleRing.discreteTopology_principalSubgroup`,
-  `IsGlobalField.AdeleRing.compactSpace_quotient`: `K ⊆ 𝔸_K` is discrete and cocompact.
+  `IsGlobalField.AdeleRing.compactSpace_quotient`: `K ⊆ 𝔸_K` is discrete and cocompact; on the way
+  `FunctionField.exists_isCompact_forall_exists_sub_mem` (`𝔸_K = K + C` for a compact `C`, for a
+  function field, in the target of `FunctionField.adeleRingEquiv`).
 * `RestrictedProduct.continuous_unitsEquiv`, `RestrictedProduct.continuous_unitsEquiv_symm`: for a
   restricted product with respect to open submonoids, the canonical isomorphism from its units to
   the restricted product of the unit groups is a homeomorphism.
@@ -92,6 +95,21 @@ instead of leaving them to instance search: `LocallyCompactSpace` is also a pare
 `HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion`, and the proof must not depend on
 it. For the reason of the previous paragraph, the compactness of `𝒪_v` is elaborated at
 `v.integers` (`v : FinitePlace K`) and only then used at the index `Sum.inl v`.
+
+`K ⊆ 𝔸_K` is discrete because an element of `K` integral at every finite place is an algebraic
+integer (number fields), resp. one of the finitely many constants (function fields,
+`FunctionField.finite_setOf_forall_mem`); the unit balls at the infinite places, resp. the
+complement of the finitely many nonzero constants, then cut out `0`. It is cocompact because
+`𝔸_K = K + C` for a compact `C`: Mathlib's adèles of a number field
+(`NumberField.AdeleRing.exists_isCompact_forall_exists_sub_mem`, from strong approximation and the
+lattice `𝒪 K ⊆ K_∞`, in `GlobalClassFieldTheory.Foundations.StrongApproximation`) and the
+product `𝔸_K^f × ∏_{w ∣ ∞} K_w` of a function field
+(`FunctionField.exists_isCompact_forall_exists_sub_mem`, from strong approximation for the rings of
+integers away from and at `∞` and the finiteness of the genus) carry such a `C`, and the comparison
+isomorphisms transport it; this is why `IsGlobalField.AdeleRing.compactSpace_quotient` is stated at
+the end of the file, after `FunctionField.adeleRingEquiv`. The finiteness of the places over `∞`
+(`FunctionField.InfinitePlace.instFinite`) is what makes the components at `∞` a finite adèle of
+the ring of integers at infinity, so the function-field half lives here as well.
 
 ## References
 
@@ -324,17 +342,86 @@ instance IdeleClassGroup.instT2Space [IsGlobalField K] : T2Space (IdeleClassGrou
   sorry
 
 /-- The diagonal image of a global field `K` in `𝔸_K` is discrete. (NSW VIII §1 refers to standard
-texts; proof not in NSW.) -/
+texts; proof not in NSW.)
+
+It suffices to find an open neighbourhood `U` of `0` meeting `K` only in `0`. The adèles integral
+at every finite place form an open neighbourhood `W` of `0` (the `𝒪_v` are open), and an element of
+`K` lies in `W` iff it lies in every finite place (`FinitePlace.algebraMap_mem_integers_iff`).
+Number fields: such an element lies in `𝓞 K` (it lies in the localisation at every height-one
+prime, `HeightOneSpectrum.mem_integers_of_valuation_le_one`), and `U = W ∩ {|a_w| < 1 for all
+infinite w}` meets `K` in the `x ∈ 𝓞 K` with `w(x) < 1` at every infinite place, i.e. in `0`
+(Mathlib's `InfinitePlace.one_le_of_lt_one`: the norm of a nonzero integer is at least `1`).
+Function fields: the elements of `K` lying in every finite place, the constants, are finitely many
+(`FunctionField.finite_setOf_forall_mem`, for a separable presentation
+`exists_isSeparable_functionField`), so `U = W` minus their nonzero images, which form a finite,
+hence closed, set (`𝔸_K` is Hausdorff). (Deviation from the blueprint's first sketch, a reduction to
+`ℚ` and `𝔽_p(t)`: no base change of adèles is needed.) -/
 -- blueprint: thm:adele-discrete-cocompact
 theorem AdeleRing.discreteTopology_principalSubgroup [IsGlobalField K] :
-    DiscreteTopology (algebraMap K (AdeleRing K)).range :=
-  sorry
-
-/-- `𝔸_K / K` is compact. (NSW VIII §1 refers to standard texts; proof not in NSW.) -/
--- blueprint: thm:adele-discrete-cocompact
-theorem AdeleRing.compactSpace_quotient [IsGlobalField K] :
-    CompactSpace (AdeleRing K ⧸ (algebraMap K (AdeleRing K)).range.toAddSubgroup) :=
-  sorry
+    DiscreteTopology (algebraMap K (AdeleRing K)).range := by
+  -- `W`: the adèles integral at every finite place, an open neighbourhood of `0`
+  set W : Set (AdeleRing K) := {a | ∀ v, a v ∈ v.integers}
+  have hW : IsOpen W := RestrictedProduct.isOpen_forall_mem Place.isOpen_integers.out
+  have hW0 : (0 : AdeleRing K) ∈ W := fun v ↦ zero_mem _
+  -- an element of `K` in `W` lies in every finite place
+  have hWK (x : K) (hx : algebraMap K (AdeleRing K) x ∈ W) (p : FinitePlace K) : x ∈ p.val :=
+    (p.algebraMap_mem_integers_iff x).1 (hx (Sum.inl p))
+  -- an open neighbourhood `U` of `0` meeting `K` only in `0`
+  obtain ⟨U, hU, hU0, hUK⟩ : ∃ U : Set (AdeleRing K), IsOpen U ∧ (0 : AdeleRing K) ∈ U ∧
+      ∀ x : K, algebraMap K (AdeleRing K) x ∈ U → algebraMap K (AdeleRing K) x = 0 := by
+    obtain _ | ⟨p, _, alg, hfin⟩ := IsGlobalField.out (K := K)
+    · -- number fields: `W` and the open unit balls `B w` at the infinite places
+      let B (w : InfinitePlace K) : Set w.Completion := Metric.ball 0 1
+      have hc (w : InfinitePlace K) :
+          @Continuous (AdeleRing K) w.Completion _ _ fun a ↦ a (Sum.inr w) :=
+        RestrictedProduct.continuous_eval (R := fun v : Place K ↦ v.completion) (Sum.inr w)
+      refine ⟨W ∩ ⋂ w : InfinitePlace K, (fun a : AdeleRing K ↦ a (Sum.inr w)) ⁻¹' B w,
+        hW.inter (isOpen_iInter_of_finite fun w ↦ (hc w).isOpen_preimage _ Metric.isOpen_ball),
+        ⟨hW0, Set.mem_iInter.2 fun w ↦ Metric.mem_ball_self one_pos⟩, fun x hx ↦ ?_⟩
+      -- `x ∈ 𝓞 K`
+      obtain ⟨y, rfl⟩ := HeightOneSpectrum.mem_integers_of_valuation_le_one (R := 𝓞 K) K x
+        fun v ↦ by
+          have := hWK x hx.1 (HeightOneSpectrum.toFinitePlace K v)
+          rwa [HeightOneSpectrum.coe_toFinitePlace,
+            HeightOneSpectrum.valuationSubringAtPrime_eq_valuationSubring,
+            Valuation.mem_valuationSubring_iff] at this
+      -- `w(y) < 1` at every infinite place `w`, so `y = 0`
+      have hy (w : InfinitePlace K) : w (algebraMap (𝓞 K) K y) < 1 := by
+        have h : ‖algebraMap K w.Completion (algebraMap (𝓞 K) K y)‖ < 1 :=
+          mem_ball_zero_iff.1 (Set.mem_iInter.1 hx.2 w)
+        rwa [AbsoluteValue.Completion.norm_algebraMap] at h
+      by_contra h0
+      have hy0 : y ≠ 0 := fun h ↦ h0 (by rw [h, map_zero, map_zero])
+      obtain ⟨w⟩ := (inferInstance : Nonempty (InfinitePlace K))
+      exact (InfinitePlace.one_le_of_lt_one hy0 fun z _ ↦ hy z).not_gt (hy w)
+    · -- function fields: `W` minus the finitely many nonzero constants
+      have : CharP K p :=
+        charP_of_injective_algebraMap (algebraMap (RatFunc (ZMod p)) K).injective p
+      clear hfin alg
+      obtain ⟨_, _, _⟩ := exists_isSeparable_functionField K p
+      let : Algebra (ZMod p)[X] K :=
+        ((algebraMap (RatFunc (ZMod p)) K).comp (algebraMap (ZMod p)[X] _)).toAlgebra
+      have : IsScalarTower (ZMod p)[X] (RatFunc (ZMod p)) K := .of_algebraMap_eq fun _ ↦ rfl
+      have hF := FunctionField.finite_setOf_forall_mem (ZMod p) K
+      have (v : Place K) : T1Space v.completion := by
+        rcases v with v | w
+        · exact inferInstanceAs (T1Space (v.toHeightOneSpectrum.adicCompletion K))
+        · exact inferInstanceAs (T1Space w.Completion)
+      have : T1Space (AdeleRing K) :=
+        inferInstanceAs (T1Space (Πʳ v : Place K, [v.completion, v.integers]))
+      refine ⟨W ∩ (algebraMap K (AdeleRing K) '' {x | ∀ v : FinitePlace K, x ∈ v.val} \ {0})ᶜ,
+        hW.inter ((hF.image _).sdiff.isClosed.isOpen_compl), ⟨hW0, fun h ↦ h.2 rfl⟩,
+        fun x hx ↦ ?_⟩
+      by_contra h0
+      exact hx.2 ⟨⟨x, hWK x hx.1, rfl⟩, h0⟩
+  -- `{0} = U ∩ K` is open in `K`
+  refine discreteTopology_of_isOpen_singleton_zero ?_
+  have h : ({0} : Set (algebraMap K (AdeleRing K)).range) = Subtype.val ⁻¹' U := by
+    ext ⟨_, x, rfl⟩
+    rw [Set.mem_singleton_iff, Set.mem_preimage, Subtype.ext_iff, ZeroMemClass.coe_zero]
+    exact ⟨fun h ↦ h ▸ hU0, hUK x⟩
+  rw [h]
+  exact hU.preimage continuous_subtypeVal
 
 end IsGlobalField
 
@@ -834,4 +921,155 @@ theorem adeleRingEquiv_apply [Finite Fq] (x : IsGlobalField.AdeleRing K) :
         (w.adicCompletionRingEquiv K).symm (x (Sum.inl (w.toFinitePlace K))) :=
   ⟨fun _ => rfl, fun _ => rfl⟩
 
+/-- **`𝔸_K / K` is compact for a function field**, in the product of Mathlib's finite adèles of
+`ringOfIntegers Fq K` and the completions at the places over `∞` (the target of
+`FunctionField.adeleRingEquiv`): some compact `C` has `𝔸_K = K + C`. (NSW VIII §1 refers to standard
+texts; proof not in NSW.)
+
+Strong approximation for the ring of integers `R`
+(`IsDedekindDomain.FiniteAdeleRing.exists_forall_sub_mem_adicCompletionIntegers`) makes the finite
+part integral up to `y₁ ∈ K`. The places over `∞` are the finitely many height-one primes of the
+ring of integers at infinity `R_∞` (`InfinitePlace.instFinite`), so strong approximation for `R_∞`
+makes the remaining components at `∞` integral up to `y₂ ∈ K`. By the finiteness of the genus
+(`finite_quotient_ringOfIntegers_sup_ringOfIntegersAtInfinity`), `y₂ = q + r + s` with `r ∈ R`,
+`s ∈ R_∞` and `q` the representative of the class of `y₂` in the finite group `K ⧸ (R + R_∞)`;
+then `a - (y₁ + r)` is integral at the finite places and congruent to `q` modulo `𝒪_w` at the
+places over `∞`. `C` is the finite union over the classes `q` of these compact sets; `𝒪_w` is
+compact, being carried by `HeightOneSpectrum.adicCompletionRingEquiv` onto the integers at the
+finite place `toFinitePlace w`. -/
+-- blueprint: thm:adele-discrete-cocompact
+theorem exists_isCompact_forall_exists_sub_mem [Finite Fq] :
+    ∃ C : Set (FiniteAdeleRing (ringOfIntegers Fq K) K ×
+        ((w : FunctionField.InfinitePlace Fq K) → w.adicCompletion K)), IsCompact C ∧
+      ∀ a, ∃ x : K, a - algebraMap K _ x ∈ C := by
+  set H := (ringOfIntegers Fq K).toSubring.toAddSubgroup ⊔
+    (ringOfIntegersAtInfinity Fq K).toSubring.toAddSubgroup
+  have : Finite (K ⧸ H) := finite_quotient_ringOfIntegers_sup_ringOfIntegersAtInfinity Fq K
+  -- `𝒪_w` is compact at the places over `∞`: `adicCompletionRingEquiv` carries it onto the
+  -- integers at the finite place `toFinitePlace w`
+  have hcpt (w : InfinitePlace Fq K) :
+      IsCompact (w.adicCompletionIntegers K : Set (w.adicCompletion K)) := by
+    have h : IsCompact ((w.toFinitePlace K).integers : Set (w.toFinitePlace K).completion) :=
+      isCompact_iff_compactSpace.2 (HeightOneSpectrum.instCompactSpaceAdicCompletionIntegers K
+        (w.toFinitePlace K).toHeightOneSpectrum)
+    have he : (w.adicCompletionIntegers K : Set (w.adicCompletion K)) =
+        (w.adicCompletionRingEquiv K).toHomeomorph ⁻¹'
+          ((w.toFinitePlace K).integers : Set (w.toFinitePlace K).completion) := by
+      ext x
+      exact (HeightOneSpectrum.adicCompletionRingEquiv_mem_integers_iff K w).symm
+    rw [he]
+    exact (Homeomorph.isCompact_preimage _).2 h
+  -- at the places over `∞`: the translates of `∏_w 𝒪_w` by the representatives of `K ⧸ H`
+  let D (c : K ⧸ H) : Set ((w : InfinitePlace Fq K) → w.adicCompletion K) :=
+    Set.univ.pi fun w ↦
+      {u | u - algebraMap K (w.adicCompletion K) c.out ∈ w.adicCompletionIntegers K}
+  have hD (c : K ⧸ H) : IsCompact (D c) := isCompact_univ_pi fun w ↦ by
+    have he : {u | u - algebraMap K (w.adicCompletion K) c.out ∈ w.adicCompletionIntegers K} =
+        (· + algebraMap K (w.adicCompletion K) c.out) ''
+          (w.adicCompletionIntegers K : Set (w.adicCompletion K)) := by
+      ext u
+      refine ⟨fun hu ↦ ⟨_, hu, sub_add_cancel _ _⟩, ?_⟩
+      rintro ⟨o, ho, rfl⟩
+      rwa [Set.mem_ofPred_eq, add_sub_cancel_right]
+    rw [he]
+    exact (hcpt w).image (continuous_id.add continuous_const)
+  refine ⟨⋃ c : K ⧸ H, {b : FiniteAdeleRing (ringOfIntegers Fq K) K |
+      ∀ v, b v ∈ v.adicCompletionIntegers K} ×ˢ D c,
+    isCompact_iUnion fun c ↦
+      FiniteAdeleRing.isCompact_setOf_forall_mem_adicCompletionIntegers.prod (hD c),
+    fun a ↦ ?_⟩
+  -- strong approximation away from `∞`, then at the finitely many places over `∞`
+  obtain ⟨y₁, hy₁⟩ := FiniteAdeleRing.exists_forall_sub_mem_adicCompletionIntegers a.1
+  obtain ⟨y₂, hy₂⟩ := FiniteAdeleRing.exists_forall_sub_mem_adicCompletionIntegers
+    (⟨fun w ↦ a.2 w - algebraMap K (w.adicCompletion K) y₁,
+      Filter.eventually_cofinite.2 (Set.toFinite _)⟩ :
+        FiniteAdeleRing (ringOfIntegersAtInfinity Fq K) K)
+  -- `y₂ = q + r + s` with `q` the representative of its class, `r ∈ R` and `s ∈ R_∞`
+  obtain ⟨r, hr, s, hs, hrs⟩ := AddSubgroup.mem_sup.1
+    (QuotientAddGroup.eq.1 (QuotientAddGroup.out_eq' (y₂ : K ⧸ H)))
+  refine ⟨y₁ + r, Set.mem_iUnion.2 ⟨(y₂ : K ⧸ H), fun v ↦ ?_, fun w _ ↦ ?_⟩⟩
+  · -- the finite places: `a_v - y₁ - r ∈ 𝒪_v`
+    obtain ⟨r, rfl⟩ : ∃ r' : ringOfIntegers Fq K, algebraMap _ K r' = r := ⟨⟨r, hr⟩, rfl⟩
+    rw [map_add, ← sub_sub]
+    refine sub_mem (hy₁ v) ?_
+    rw [← IsScalarTower.algebraMap_apply]
+    exact v.algebraMap_mem_adicCompletionIntegers r
+  · -- the places over `∞`: `a_w - y₁ - r - q = (a_w - y₁ - y₂) + s ∈ 𝒪_w`
+    generalize (y₂ : K ⧸ H).out = q at hrs ⊢
+    have hy : y₂ = q + (r + s) := by rw [hrs, add_neg_cancel_left]
+    have hs' : algebraMap K (w.adicCompletion K) s ∈ w.adicCompletionIntegers K := by
+      obtain ⟨s, rfl⟩ : ∃ s' : ringOfIntegersAtInfinity Fq K, algebraMap _ K s' = s :=
+        ⟨⟨s, hs⟩, rfl⟩
+      rw [← IsScalarTower.algebraMap_apply]
+      exact w.algebraMap_mem_adicCompletionIntegers s
+    have e : (a - algebraMap K _ (y₁ + r)).2 w = a.2 w - algebraMap K (w.adicCompletion K) y₁ -
+        algebraMap K (w.adicCompletion K) r := by
+      rw [map_add, ← sub_sub]
+      rfl
+    have e' : a.2 w - algebraMap K (w.adicCompletion K) y₁ - algebraMap K (w.adicCompletion K) r -
+        algebraMap K (w.adicCompletion K) q = a.2 w - algebraMap K (w.adicCompletion K) y₁ -
+          algebraMap K (w.adicCompletion K) y₂ + algebraMap K (w.adicCompletion K) s := by
+      rw [hy, map_add, map_add]
+      ring
+    rw [Set.mem_ofPred_eq, e, e']
+    exact add_mem (hy₂ w) hs'
+
 end FunctionField
+
+namespace IsGlobalField
+
+variable (K : Type*) [Field K]
+
+/-- `𝔸_K / K` is compact. (NSW VIII §1 refers to standard texts; proof not in NSW.)
+
+It suffices to find a compact `C ⊆ 𝔸_K` with `𝔸_K = K + C`: then `C` maps onto the quotient. For a
+number field, `C` is the image under `NumberField.AdeleRing.isGlobalFieldRingEquiv` of the compact
+set of `NumberField.AdeleRing.exists_isCompact_forall_exists_sub_mem` (Mathlib's adèles); for a
+global field of characteristic `p`, the image under `FunctionField.adeleRingEquiv`, for a
+separable presentation over `𝔽_p(t)` (`exists_isSeparable_functionField`), of the compact set of
+`FunctionField.exists_isCompact_forall_exists_sub_mem`; both isomorphisms are continuous
+`K`-algebra isomorphisms. (Deviation from the blueprint's first sketch, a reduction to `ℚ` and
+`𝔽_p(t)` through `𝔸_K ≅ 𝔸_k ⊗_k K`: strong approximation and the lattice of integers at the
+infinite places replace the base change of adèles. The statement sits after the comparison
+isomorphisms it is proved with.) -/
+-- blueprint: thm:adele-discrete-cocompact
+theorem AdeleRing.compactSpace_quotient [IsGlobalField K] :
+    CompactSpace (AdeleRing K ⧸ (algebraMap K (AdeleRing K)).range.toAddSubgroup) := by
+  -- a compact `C` with `𝔸_K = K + C`
+  obtain ⟨C, hC, hKC⟩ : ∃ C : Set (AdeleRing K), IsCompact C ∧
+      ∀ a, ∃ x : K, a - algebraMap K (AdeleRing K) x ∈ C := by
+    obtain _ | ⟨p, _, alg, hfin⟩ := IsGlobalField.out (K := K)
+    · -- number fields: transport along `NumberField.AdeleRing.isGlobalFieldRingEquiv`
+      obtain ⟨C, hC, hKC⟩ := NumberField.AdeleRing.exists_isCompact_forall_exists_sub_mem K
+      set e := NumberField.AdeleRing.isGlobalFieldRingEquiv K
+      refine ⟨e '' C, hC.image e.continuous, fun a ↦ ?_⟩
+      obtain ⟨x, hx⟩ := hKC (e.symm a)
+      refine ⟨x, _, hx, ?_⟩
+      rw [map_sub, ContinuousAlgEquiv.apply_symm_apply, AlgHomClass.commutes]
+    · -- global fields of characteristic `p`: transport along `FunctionField.adeleRingEquiv`
+      have : CharP K p :=
+        charP_of_injective_algebraMap (algebraMap (RatFunc (ZMod p)) K).injective p
+      clear hfin alg
+      classical
+      obtain ⟨_, _, _⟩ := exists_isSeparable_functionField K p
+      let : Algebra (ZMod p)[X] K :=
+        ((algebraMap (RatFunc (ZMod p)) K).comp (algebraMap (ZMod p)[X] _)).toAlgebra
+      have : IsScalarTower (ZMod p)[X] (RatFunc (ZMod p)) K := .of_algebraMap_eq fun _ ↦ rfl
+      obtain ⟨C, hC, hKC⟩ := FunctionField.exists_isCompact_forall_exists_sub_mem (ZMod p) K
+      set e := FunctionField.adeleRingEquiv (ZMod p) K
+      refine ⟨e.symm '' C, hC.image e.symm.continuous, fun a ↦ ?_⟩
+      obtain ⟨x, hx⟩ := hKC (e a)
+      refine ⟨x, _, hx, ?_⟩
+      rw [map_sub, ContinuousAlgEquiv.symm_apply_apply, AlgHomClass.commutes]
+  -- the quotient map is onto from `C`
+  have h : QuotientAddGroup.mk '' C =
+      (Set.univ : Set (AdeleRing K ⧸ (algebraMap K (AdeleRing K)).range.toAddSubgroup)) := by
+    refine Set.eq_univ_of_forall fun c ↦ ?_
+    obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective c
+    obtain ⟨x, hx⟩ := hKC a
+    exact ⟨_, hx, QuotientAddGroup.eq.2 (Subring.mem_toAddSubgroup.2
+      (RingHom.mem_range.2 ⟨x, by rw [neg_sub, sub_add_cancel]⟩))⟩
+  rw [← isCompact_univ_iff, ← h]
+  exact hC.image continuous_quot_mk
+
+end IsGlobalField
