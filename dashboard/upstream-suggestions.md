@@ -47,7 +47,8 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S27 | The automorphism `t ↦ t⁻¹` of `F(t)` (`RatFunc.invert`); the residue field of `R_v` is `R ⧸ v`; `x ∈ R_v` for almost all `v` | `FieldTheory/RatFunc/AsPolynomial`, `RingTheory/DedekindDomain/FiniteAdeleRing` (or `…/AdicValuation/Valuation`) | `thm:global-valuation-subring-dvr` (sorry-free since gcft-114) | proposed (→ `TechDebt.md` M18; proved at gcft-114; both import-minimal probes and the not-in-Mathlib greps re-run by the reviewer, 2026-11-22 — no new import for the `RatFunc` part and the support lemma) |
 | S28 | Tate cohomology of a finite group preserves filtered colimits | `RepresentationTheory/Homological/TateCohomology` | `thm:tate-cohomology-colimit` (via CFT_clean proposal `upstream/cft/0002`) | proposed |
 | S29 | Places over a place: valuation subrings over `A` are localisations of the integral closure of `A`; restriction is injective in purely inseparable extensions (Frobenius); finitely many infinite places over a place | `RingTheory/DedekindDomain/AdicValuation/Valuation`, `RingTheory/Valuation/ValuationSubring`, `FieldTheory/PurelyInseparable/Exponent`, `NumberTheory/NumberField/InfinitePlace/Ramification` | `thm:place-action-transitive` (`Place.exists_smul_eq_of_comap_eq`, `Place.finite_comap_eq`, proved at gcft-142; `Place.exists_comap_eq`, proved at its revision; `\leanok`) | proposed (→ `TechDebt.md` M19, numbered M15 at the gcft-142 review and M17 at the gcft-142 worker's merge with `main` @ `bbbf90d`; S25 until the worker's merge with `main` @ `e95bb0f`, where gcft-173, gcft-193 and gcft-114 had meanwhile taken S25–S27 (gcft-193 and gcft-114 also M17 and M18); S28 until the reviewer's merge with `main` @ `a8005ae` at the gcft-142 approval review, where gcft-175 had meanwhile taken S28 — the gcft-142 ledger entries, task notes and the module docstring of `Galois/PlacesOver.lean`, kept verbatim, still say S28 and mean this row; proved here, gcft-142; name grep and `exact?` probes re-run by the reviewer 2026-11-22 — genuine gaps; the Dedekind half ships after S23 / M13, the Frobenius and infinite-place halves are independent) |
-| S30 | Groups of order at most two (two non-identity elements coincide, commutative, subgroups `⊥`/`⊤`); `H ≃* Hᵃᵇ` for an `IsMulCommutative` group; `N_{ℂ/ℝ}(ℂˣ) = ℝ_{>0}` (index `2`); `L_w / K_v` finite Galois at every infinite place `w ∣ v` of any `L / K` (proofs ready) | `GroupTheory/SpecificGroups/Cyclic/Subgroup` (next to `Subgroup.eq_bot_or_eq_top_of_prime_card`), `GroupTheory/Abelianization/Defs` (next to `equivOfComm`), `Analysis/Complex/…` (needs `Real.sqrt`), `NumberTheory/NumberField/Completion/Ramification` | nothing sorried; helpers of `NumberField.InfinitePlace.normResidueMulEquiv` and `Real.index_range_norm_complex` (`thm:arch-norm-index`, proved at gcft-196; PR = move) | proposed |
+| S30 | Reindexing a restricted product: `RestrictedProduct.congr` along `ι ≃ ι'` with compatible factor isomorphisms (as `≃ₜ+*`), and the splitting `Πʳ (i : ι ⊕ κ) ≃ₜ+* Πʳ ι × Πʳ κ` (`∏ κ` for `κ` finite) | `Topology/Algebra/RestrictedProduct/Basic` (+ `TopologicalSpace`) | the by-hand reindexing `NumberField.AdeleRing.toIsGlobalFieldAdeleRing` + `continuous_toIsGlobalFieldAdeleRing` (~60 lines of `thm:nf-adele-ring-equiv`, proved at gcft-116) and the same construction gcft-117 (`def:ff-adele-ring`) is about to repeat | proposed (filed by the reviewer at the gcft-116 review, 2026-11-22) |
+| S31 | Groups of order at most two (two non-identity elements coincide, commutative, subgroups `⊥`/`⊤`); `H ≃* Hᵃᵇ` for an `IsMulCommutative` group; `N_{ℂ/ℝ}(ℂˣ) = ℝ_{>0}` (index `2`); `L_w / K_v` finite Galois at every infinite place `w ∣ v` of any `L / K` (proofs ready) | `GroupTheory/SpecificGroups/Cyclic/Subgroup` (next to `Subgroup.eq_bot_or_eq_top_of_prime_card`), `GroupTheory/Abelianization/Defs` (next to `equivOfComm`), `Analysis/Complex/…` (needs `Real.sqrt`), `NumberTheory/NumberField/Completion/Ramification` | nothing sorried; helpers of `NumberField.InfinitePlace.normResidueMulEquiv` and `Real.index_range_norm_complex` (`thm:arch-norm-index`, proved at gcft-196; PR = move) | proposed |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -1005,8 +1006,45 @@ notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route
   `LocalClassFieldTheory.*`; renumbered **S29** at this review's merge (gcft-175 took S28 on `main`); the module docstring
   of `Galois/PlacesOver.lean` still says S28 and means this entry (one-word follow-up for the next task on the module).
 
-### S30 — groups of order at most two; the abelianization of an `IsMulCommutative` group; norms from `ℂ`; completions at infinite places are finite Galois
-*(added 2026-11-22 by the gcft-196 worker, on `main` @ `2c79736`, where S28 was the last entry; numbered S29 on the branch, renumbered S30 at the worker's merge with `main` @ `a8f934f`, where gcft-142 had meanwhile taken S29.)*
+### S30 — reindexing a restricted product along an equivalence of index types; splitting over `ι ⊕ κ` *(filed by the reviewer at the gcft-116 review, 2026-11-22)*
+- **Target.** `Mathlib/Topology/Algebra/RestrictedProduct/Basic.lean` (algebra: next to `mapAlongRingHom`, which is the
+  building block) and `Mathlib/Topology/Algebra/RestrictedProduct/TopologicalSpace.lean` (continuity, next to
+  `mapAlong_continuous`). Namespace `RestrictedProduct`.
+- **Statement.** Two pieces, in Mathlib's own variables (`R : ι → Type*`, `B : ∀ i, S i`, filters `𝓕`):
+  ```lean
+  /-- Reindex a restricted product along an equivalence of index types, with compatible isomorphisms of the factors
+  carrying `B₁ i` onto `B₂ (e i)`. -/
+  def congr {ι ι' : Type*} (e : ι ≃ ι') {R₁ : ι → Type*} {R₂ : ι' → Type*} [∀ i, Ring (R₁ i)] [∀ j, Ring (R₂ j)]
+      [∀ i, TopologicalSpace (R₁ i)] [∀ j, TopologicalSpace (R₂ j)] {B₁ : ∀ i, Subring (R₁ i)} {B₂ : ∀ j, Subring (R₂ j)}
+      {𝓕 : Filter ι} (φ : ∀ i, R₁ i ≃ₜ+* R₂ (e i)) (hφ : ∀ᶠ i in 𝓕, ∀ x, φ i x ∈ B₂ (e i) ↔ x ∈ B₁ i) :
+      Πʳ i, [R₁ i, B₁ i]_[𝓕] ≃ₜ+* Πʳ j, [R₂ j, B₂ j]_[𝓕.map e]
+  /-- A restricted product over a sum of index types is the product of the restricted products (cofinite filter:
+  for `κ` finite the second factor is the full product `∀ k, R (.inr k)`). -/
+  def sumEquiv {ι κ : Type*} (R : ι ⊕ κ → Type*) … :
+      Πʳ i, [R i, B i] ≃ₜ+* (Πʳ i, [R (.inl i), B (.inl i)]) × (Πʳ k, [R (.inr k), B (.inr k)])
+  ```
+  (the `SetLike`/`SubringClass` generality of the file and the `Monoid`/`Submonoid` variants by `to_additive` as in the
+  rest of the file). Both directions of `congr` are `mapAlongRingHom` along `e.symm` / `e` with `φ`/`φ⁻¹` as factor maps
+  (one direction needs the transport `R₂ (e (e.symm j)) = R₂ j`, exactly `Equiv.piCongrLeft`'s cast), so continuity is
+  `mapAlong_continuous` twice — no local argument. The proof shape is the one gcft-116 wrote by hand for the special case
+  `NumberField.AdeleRing (𝓞 K) K ≃A[K] IsGlobalField.AdeleRing K` (`GlobalClassFieldTheory/Foundations/AdeleRing.lean`:
+  `toIsGlobalFieldAdeleRing` via `Equiv.piCongrLeft` + `continuous_toIsGlobalFieldAdeleRing` by continuity at `0`
+  through `isEmbedding_structureMap`; `ofIsGlobalFieldAdeleRing` via `mapAlongRingHom`).
+- **Not already in Mathlib.** At `6c9a0a07`, grep `congrLeft|reindex|piCongrLeft|sumArrow|prodEquiv|sumEquiv|def congr`
+  over `Mathlib/Topology/Algebra/RestrictedProduct/`: no hit. `mapAlong`/`mapAlongRingHom`/`mapAlong_continuous` exist
+  (a map *along* `f : ι₂ → ι₁` with factor maps and a `Tendsto` hypothesis) and are the ingredients; nothing packages the
+  equivalence or the `Sum` splitting. The only reindexing in the library is `Equiv.piCongrLeft` for plain `Pi` types.
+- **Retires here.** With `congr`, `NumberField.AdeleRing.toIsGlobalFieldAdeleRing`, `toIsGlobalFieldAdeleRing_apply_inl`,
+  `continuous_toIsGlobalFieldAdeleRing` and the two inverse laws collapse into one application composed with Mathlib's
+  `(∏ w, w.Completion) × 𝔸ᶠ ≃ Πʳ (HeightOneSpectrum ⊕ InfinitePlace)` splitting (`sumEquiv`), i.e. ~60 of the 317 lines
+  gcft-116 added; the FF comparison `FunctionField.adeleRingEquiv` (`def:ff-adele-ring`, gcft-117, still sorried) is
+  the same construction over `HeightOneSpectrum (ringOfIntegers) ⊕ HeightOneSpectrum (ringOfIntegersAtInfinity)` and would
+  become a two-liner. Not a debt site: no marker, no sorry of this node is affected — a simplification and a Mathlib gap.
+- **Status.** proposed (not drafted: the in-repo proof is the special case, not the generic statement; an M-entry is
+  due when someone states the generic form in Lean — gcft-117's worker is the natural author, since it needs both
+  pieces).
+### S31 — groups of order at most two; the abelianization of an `IsMulCommutative` group; norms from `ℂ`; completions at infinite places are finite Galois
+*(added 2026-11-22 by the gcft-196 worker, on `main` @ `2c79736`, where S28 was the last entry; numbered S29 on the branch, renumbered S30 at the worker's merge with `main` @ `a8f934f`, where gcft-142 had meanwhile taken S29, and renumbered **S31** at the reviewer's merge with `main` @ `5557f05`, where gcft-116 had meanwhile taken S30 — the gcft-196 task notes and the Part III entries written before that merge say S30 and mean this row.)*
 - **Target.** (a) `Mathlib/GroupTheory/SpecificGroups/Cyclic/Subgroup.lean`, next to
   `Subgroup.eq_bot_or_eq_top_of_prime_card`; (b) `Mathlib/GroupTheory/Abelianization/Defs.lean`, next to
   `Group.Abelianization.equivOfComm`; (c) a file with both `Algebra.norm_complex_apply` (`RingTheory/Complex.lean`) and
