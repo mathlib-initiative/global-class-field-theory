@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-192-arch-tate-cohomology
 title: "Ch3 Archimedean: Tate cohomology of ℂˣ under Gal(ℂ/ℝ)"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-191-arch-units-rep
@@ -63,4 +63,54 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 3 in 3 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 3 in 3 declaration(s).
+
+  Completed 2026-11-22 by the gcft-192 worker (branched at main @ed79784; merged with main @7e450d0 —
+  clean, nothing on main touches `Archimedean/Basic.lean` — then with main @1affa23 (gcft-141) and main
+  @d35c636 (gcft-104), each time with bookkeeping-only conflicts in `dashboard/SUMMARY.md`,
+  `scripts/.sorry-baseline` (both regenerated on the merged tree) and
+  `tasks/gcft-03-dagcheck-proved-leanok.yaml` (union of the tasks' entries, counts re-taken on the merged
+  tree)). All three listed sorries are gone: census 343 -> 340 against main @7e450d0, 337 -> 334 against
+  main @1affa23, and 336 (main @d35c636) -> 333 on the final merged tree (baseline reset to 333). Every
+  declaration of the node, old and new, is axiom-clean (`[propext, Classical.choice, Quot.sound]` by `#print axioms`); 0 own-module
+  warnings; no debt marker of any class (no `set_option`, `erw`, `change`/`convert`, `attribute [local
+  instance]`, `@[implicit_reducible]`); `dashboard/annotations.json` untouched. No statement edited (the
+  three anchored signatures are byte-identical; only `:=` became `:= by`).
+
+  Route (the blueprint sketch, made explicit):
+  - `Complex.tateCohomologyUnitsEvenAddEquiv` (sorry-valued data, pin taxonomy (iii)) is an explicit
+    composite, not a `Classical.choice` witness: (1) the periodicity isomorphism `Ĥ^{2k} ≅ Ĥ⁰`, defined by
+    `Int.inductionOn'` iterating `asIso (groupCohomology.cupWithChi (chi0 conjAe _) A i)` (CFT_clean's
+    `cyclic_periodicity`: cup product with `δ²(1)` is an isomorphism `Ĥⁱ ≅ Ĥⁱ⁺²`); (2) CFT_clean's
+    `tateCohomologyIsoNormQuotient ≪≫ cokernelTateToNorm0` and Mathlib's `cokernelIsoRangeQuotient`:
+    `Ĥ⁰ ≅ Aᴳ ⧸ range N_G`; (3) the sign, `QuotientAddGroup.quotientAddEquivOfEq
+    ker_unitsInvariantsSign.symm` then `quotientKerEquivOfSurjective unitsInvariantsSign`, where
+    `unitsInvariantsSign x = if 0 < re x then 0 else 1` on `(ℂˣ)^G = ℝˣ`.
+  - `isZero_tateCohomology_units_odd`: CFT_clean's `tateCohomology_periodic_iso` (`Ĥ^{1+2k} ≅ Ĥ¹`),
+    `tateCohomologyIsoGroupCohomology` (`Ĥ¹ ≅ H¹`) and Mathlib's Hilbert 90 `H1ofAutOnUnitsUnique ℝ ℂ` (new
+    `public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90`). Deviation from
+    the sketch: `Ĥ^{2k+1}` is reduced to `Ĥ¹ = H¹ = 0` (Hilbert 90) instead of computing
+    `Ĥ⁻¹ = {|z| = 1}/{u/ū}` by hand; the blueprint proof text now says so.
+  - `natCard_groupCohomology_two_units`: Mathlib's `TateCohomology.isoGroupCohomology 2` (`Ĥ² ≅ H²`) and
+    `Nat.card` of `tateCohomologyUnitsEvenAddEquiv 1`.
+  Helpers (sorry-free, each with a `-- blueprint:` comment and listed in its node's `\lean{}`):
+  `def:arch-units-rep` += `algEquivReal_eq_one_or_conjAe`, `conjAe_ne_one`, `instance
+  isCyclic_algEquivReal`; `thm:arch-tate-cohomology` += `mem_invariants_ofAlgebraAutOnUnits_iff`
+  (`(ℂˣ)^G = ℝˣ`), `coe_toMul_norm_ofAlgebraAutOnUnits` (`N(z) = |z|²`), `unitsInvariantsSign` (+ `_apply`,
+  `_surjective`), `ker_unitsInvariantsSign` (`ker sign = N_G(ℂˣ) = ℝ_{>0}`).
+  Instance plumbing: CFT_clean's Tate API needs a `CommGroup` and binds `Fintype` through
+  `Fintype.ofFinite`; the proofs take `letI := IsCyclic.commGroup` (convention 12) and pass to the
+  statements' `AlgEquiv.fintype ℝ ℂ` by `Subsingleton.elim` (an `eqToIso` in the data, a `rw` in proofs).
+  Blueprint: `\leanok` on `thm:arch-tate-cohomology` (statement and `proof`); proof text rewritten to the
+  formal route; proof-level `\uses{def:galois-units-rep, def:tate-toolkit}`; the reuse node
+  `def:tate-toolkit` lists the three CFT_clean names now used (`TateCohomology.normCoinvariantsToInvariants`,
+  `tateCohomologyIsoNormQuotient`, `tateCohomologyIsoGroupCohomology`; they resolve upstream).
+  `blueprint_dag_check.py`: static OK (53 `\leanok` nodes, 634 names, 313 reused / 321 NEW on the final
+  merged tree); `--lean` FAILS only on the known proved-in-repo false alarm, now 72 names (the 60 of main
+  @d35c636 + this task's 12) -> recorded in `tasks/gcft-03-dagcheck-proved-leanok.yaml` (scope +=
+  `thm:arch-tate-cohomology`, `depends_on` += this task).
+  Bookkeeping: `dashboard/upstream-suggestions.md` S16 updated (three more PR-able `Gal(ℂ/ℝ)`
+  declarations; index row and an *Update* paragraph).
+  Inherited (for the reviewer's ledger): the proofs now compile against CFT_clean's `TateCohomology.Tate`
+  (low-degree identifications) and `FiniteCyclic.Periodicity` (`cupWithChi`, `cyclic_periodicity`,
+  `chi0`, `span_chi0`, `tateCohomology_periodic_iso`); dependency pins and debt rows unchanged.

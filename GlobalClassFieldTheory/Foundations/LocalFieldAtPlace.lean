@@ -7,6 +7,7 @@ module
 
 public import GlobalClassFieldTheory.Foundations.Place
 public import Mathlib.NumberTheory.LocalField.Basic
+public import Mathlib.RingTheory.Valuation.Discrete.RankOne
 
 /-!
 # Completions of global fields are local fields
@@ -43,7 +44,11 @@ This file formalises the section "Places and completions" (second half) of bluep
 `chap:foundations` (nodes `thm:adic-residue-finite`, `thm:adic-locally-compact`,
 `thm:adic-is-local-field`, `thm:global-valuation-subring-dvr`, `thm:finite-place-local-field`).
 The gateway instance is a dependency-change candidate for local-cft (spec brief §4); it is built
-here first.
+here first. The compactness of `𝒪_v` is Mathlib's criterion
+`Valued.integer.compactSpace_iff_completeSpace_and_isDiscreteValuationRing_and_finite_residueField`;
+the discreteness of the valuation of `K_v` it needs is restated inside the proof, because Mathlib
+proves it in `NumberTheory/NumberField/Completion/FinitePlace.lean`, which this file does not
+import (upstream suggestion S10).
 
 ## References
 
@@ -137,19 +142,39 @@ theorem finite_residueField_adicCompletionIntegers [Ring.HasFiniteQuotients R] :
   have : Finite (R ⧸ v.asIdeal) := Ring.HasFiniteQuotients.finiteQuotient v.ne_bot
   .of_equiv _ (residueFieldEquivAdicCompletion K v).toEquiv
 
+open scoped WithZero in
+open Valued.integer in
 /-- If `R` has finite quotients, the valuation ring `𝒪_v` of `K_v` is compact: it is complete, a
 discrete valuation ring and has finite residue field. (Not in NSW; standard.) -/
 -- blueprint: thm:adic-locally-compact
 instance instCompactSpaceAdicCompletionIntegers [Ring.HasFiniteQuotients R] :
-    CompactSpace (v.adicCompletionIntegers K) :=
-  sorry
+    CompactSpace (v.adicCompletionIntegers K) := by
+  -- The valuation of `K_v` is discrete. Mathlib proves this instance in
+  -- `NumberTheory/NumberField/Completion/FinitePlace.lean`, which this file does not import (it
+  -- belongs in `AdicValuation/Completion.lean`, see upstream suggestion S10): same three lines.
+  have : (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰).IsRankOneDiscrete := by
+    have h : (v.valuation K).IsRankOneDiscrete := Valuation.IsRankOneDiscrete.mk' _
+    exact ⟨⟨h.generator, by rw [h.generator_zpowers_eq_valueGroup,
+      adicCompletion_valueGroup_eq], h.generator_lt_one⟩⟩
+  -- Mathlib's compactness criterion wants a rank-one normalisation; any one will do.
+  let : (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰).RankOne :=
+    Valuation.IsRankOneDiscrete.rankOne _ (e := 2) one_lt_two
+  -- `𝒪_v` is closed in the complete field `K_v`, a discrete valuation ring (its valuation is
+  -- discrete) and has finite residue field `R ⧸ v`.
+  exact compactSpace_iff_completeSpace_and_isDiscreteValuationRing_and_finite_residueField.mpr
+    ⟨(Valued.isClosed_valuationSubring _).completeSpace_coe,
+      inferInstanceAs (IsDiscreteValuationRing Valued.v.valuationSubring),
+      finite_residueField_adicCompletionIntegers K v⟩
 
 /-- If `R` has finite quotients, `K_v` is locally compact: `𝒪_v` is a compact open neighbourhood
 of `0`. (Not in NSW; standard.) -/
 -- blueprint: thm:adic-locally-compact
 instance instLocallyCompactSpaceAdicCompletion [Ring.HasFiniteQuotients R] :
     LocallyCompactSpace (v.adicCompletion K) :=
-  sorry
+  have hc : IsCompact (v.adicCompletionIntegers K : Set (v.adicCompletion K)) :=
+    isCompact_iff_compactSpace.mpr (instCompactSpaceAdicCompletionIntegers K v)
+  hc.locallyCompactSpace_of_mem_nhds_of_addGroup <|
+    (Valued.isOpen_valuationSubring (v.adicCompletion K)).mem_nhds (zero_mem _)
 
 /-- **The gateway.** For a Dedekind domain `R` with finite quotients and fraction field `K`, and a
 height-one prime `v`, the completion `K_v` (with Mathlib's `ValuativeRel` and

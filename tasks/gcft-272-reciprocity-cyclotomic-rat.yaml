@@ -1,18 +1,18 @@
 schema_version: "1"
 id: gcft-272-reciprocity-cyclotomic-rat
-title: "Ch7 Invariant map: Reciprocity for cyclotomic extensions of ℚ (RESEARCH-LEVEL)"
+title: "Ch7 Invariant map: Reciprocity for cyclotomic extensions of ℚ (corollary of the law over ℚ)"
 status: open
 priority: high
 depends_on:
   - gcft-268-idele-norm-residue
-  - gcft-271-local-symbol-cyclotomic-upstream
-  - gcft-150-frobenius-compare
+  - gcft-269-idele-norm-residue-cup
+  - gcft-283-sum-inv-zero-rat
   - gcft-267-sum-inv-zero-assessment
 summary: >
   Prove `Rat.normResidueSymbol_eq_one_cyclotomic`: (a, ℚ(ζ_n)/ℚ) = 1 for a ∈ ℚˣ.
 description: |
-  RESEARCH-LEVEL (blueprint `\notready`): read the warning in the node and in `rem:lean-conventions` F
-  before starting.
+  Route revised by gcft-267 (hard-node-6 assessment): no longer research level and no longer an
+  input of the reciprocity law — a corollary of it (`rem:lean-conventions` F).
 
   Proof task for blueprint node(s) `thm:reciprocity-cyclotomic-rat` — Reciprocity for cyclotomic
   extensions of ℚ (Ch7 Invariant map).
@@ -24,12 +24,13 @@ description: |
   ## Route
   Read the blueprint node(s) first — `thm:reciprocity-cyclotomic-rat` in `blueprint/src/content.tex`
   (statement, NSW reference, proof sketch); the sketch is the route.
-  RESEARCH-LEVEL through `thm:local-symbol-cyclotomic`. By multiplicativity reduce to `a = −1` and `a = ℓ`
-  prime; for `a = ℓ`: at `ℓ ∤ n` the symbol is `Frob_ℓ = σ_ℓ`, at `p ∣ n` the unit `ℓ` gives `σ_{ℓ⁻¹}` on
-  the `p`-part (`thm:local-symbol-cyclotomic`), all other places contribute 1; `ℓ ∣ n` and `−1` similarly
-  (sign at `∞`). Follow gcft-267's assessment.
+  Corollary (gcft-267): for every character `χ` of `Gal(ℚ(ζ_n)/ℚ)`, `χ((a, ℚ(ζ_n)/ℚ)) = inv(ā ∪ δχ)`
+  (`IsGlobalField.IdeleGroup.char_normResidueSymbol_eq_inv_cup`), and `ā ∪ δχ` is the image of a
+  global class, so it vanishes by `Rat.inv_map_units_eq_zero` (`thm:sum-inv-zero-rat`); the
+  characters separate the points of the abelian group `Gal(ℚ(ζ_n)/ℚ)`. Do not evaluate ramified
+  local symbols (they are a further corollary, gcft-271).
 
-  ## Hard node 6 decomposition (docs/spine-brief.md §3: thm:sum-inv-zero-cyclic — the reciprocity law (RESEARCH-LEVEL))
+  ## Hard node 6 decomposition (docs/spine-brief.md §3: thm:sum-inv-zero-cyclic; route revised by gcft-267)
   Pre-split into these tasks (`a ← b, c` means a depends on b, c within the group):
   - gcft-264-cyclotomic-local-degrees: `thm:cyclotomic-local-degrees`
   - gcft-265-brauer-split-cyclic ← 264: `thm:brauer-split-cyclic`
@@ -37,9 +38,13 @@ description: |
   - gcft-268-idele-norm-residue: `def:idele-norm-residue`
   - gcft-269-idele-norm-residue-cup ← 268: `thm:idele-norm-residue-cup`
   - gcft-270-reciprocity-constant-field ← 268: `thm:reciprocity-constant-field`
-  - gcft-271-local-symbol-cyclotomic-upstream ← 267: `thm:local-symbol-cyclotomic`
-  - gcft-272-reciprocity-cyclotomic-rat ← 268, 271, 267: `thm:reciprocity-cyclotomic-rat`
-  - gcft-273-sum-inv-zero-cyclic ← 265, 269, 270, 272, 264, 267: `thm:sum-inv-zero-cyclic`
+  - gcft-282-cyclotomic-norm-group ← 267: `thm:cyclotomic-norm-group` (filed by gcft-267)
+  - gcft-283-sum-inv-zero-rat ← 282, 269, 267: `thm:sum-inv-zero-rat` (filed by gcft-267)
+  - gcft-273-sum-inv-zero-cyclic ← 265, 269, 270, 283, 264, 267: `thm:sum-inv-zero-cyclic`
+  - gcft-272-reciprocity-cyclotomic-rat ← 268, 269, 283, 267: `thm:reciprocity-cyclotomic-rat`
+    (corollary)
+  - gcft-271-local-symbol-cyclotomic-upstream ← 272, 282, 267: `thm:local-symbol-cyclotomic`
+    (corollary; no dependency change)
 
   ## Dependencies
   `depends_on` mirrors the blueprint `\uses{}` edges (statement + proof) of the node(s) above, mapped
@@ -49,26 +54,39 @@ description: |
   (Mathlib / CFT_clean / local-cft) need no task.
   - `gcft-268-idele-norm-residue` — `def:idele-norm-residue`: statement \uses of
     `thm:reciprocity-cyclotomic-rat`
-  - `gcft-271-local-symbol-cyclotomic-upstream` — `thm:local-symbol-cyclotomic`: statement \uses of
+  - `gcft-269-idele-norm-residue-cup` — `thm:idele-norm-residue-cup`: proof \uses of
     `thm:reciprocity-cyclotomic-rat`
-  - `gcft-150-frobenius-compare` — `thm:frobenius-compare`: statement \uses of
+  - `gcft-283-sum-inv-zero-rat` — `thm:sum-inv-zero-rat`: proof \uses of
     `thm:reciprocity-cyclotomic-rat`
   - `gcft-267-sum-inv-zero-assessment` — assessment: hard-node-6 assessment decides the route first
-  Reused upstream nodes (`\leanok`, no task): `def:local-reciprocity`.
+  Reused upstream nodes (`\leanok`, no task): none.
 
   Pending upstream (worker brief rule 8): this task's closure contains dependency-change task(s) whose
   local declarations stay sorried until the operator bumps the pin:
   - `gcft-113-adic-is-local-field-upstream` keeps
     `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion` (proposal
     `upstream/local-cft/0001-adic-completion-local-field/`).
-  - `gcft-271-local-symbol-cyclotomic-upstream` keeps `Padic.normResidueMulEquiv_cyclotomic` (proposal
-    `upstream/local-cft/0004-cyclotomic-local-symbol/`).
+  - `gcft-173-tate-cohomology-pi-upstream` keeps `TateCohomology.tateCohomologyPiIso` (proposal
+    `upstream/cft/0001-tate-cohomology-pi/`).
+  - `gcft-175-tate-cohomology-colimit-upstream` keeps
+    `TateCohomology.isColimitTateCohomologyOfIsFiltered` (proposal
+    `upstream/cft/0002-tate-cohomology-colimit/`).
+  - `gcft-201-herbrand-induced-upstream` keeps `groupCohomology.herbrandG_coind` (proposal
+    `upstream/cft/0003-herbrand-coind/`).
+  - `gcft-205-lattice-herbrand-upstream` keeps `groupCohomology.herbrandG_eq_of_isZLattice` (proposal
+    `upstream/cft/0004-herbrand-lattice/`).
+  - `gcft-226-kummer-unramified-criterion-upstream` keeps `LocalField.isUnramified_kummer_iff`,
+    `LocalField.finrank_kummer_eq_one_iff` (proposal
+    `upstream/local-cft/0002-kummer-unramified-criterion/`).
+  - `gcft-227-local-pow-index-upstream` keeps `LocalField.index_range_powMonoidHom` (proposal
+    `upstream/local-cft/0003-local-pow-index/`).
   Use those statements freely. Before the bump the declarations of this task may reach `sorryAx` ONLY
   through them: for this task's completion, "axiom-clean" means `#print axioms` shows nothing beyond
   `propext`, `Classical.choice`, `Quot.sound` and a `sorryAx` that a reachability trace attributes
   exclusively to the declarations listed above — record that trace in `notes:`; such a node gets
   `\leanok` only after the bump (the post-bump adoption sweeps it). Any other `sorryAx` means a
   dependency is not done: leave the task open.
+
 
   ## Protocol (binding — read before starting)
   - Fill the listed sorries in order, in the existing scaffold, using CFT_clean's PROFINITE stack and
@@ -99,3 +117,5 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  gcft-267 (2026-11-22): hard-node-6 route revised (`rem:lean-conventions` F; gcft-267 `notes:` Q7);
+  this file was updated accordingly (decomposition, dependencies, pending-upstream list).
