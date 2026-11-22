@@ -1077,6 +1077,7 @@ closure $B$ of the discrete valuation ring $v$ in $L$ at maximal ideals over $\m
 \begin{definition}[Decomposition groups]
 \label{def:decomposition-group}
 \lean{IsGlobalField.Place.decompositionGroup}
+\leanok
 \uses{def:place-action}
 $G_w=\mathtt{MulAction.stabilizer}\ \Gal(L/K)\ w$ (an \texttt{abbrev}). (NSW VIII~\S1: $G_\mathfrak p$.)
 \end{definition}
@@ -1267,14 +1268,39 @@ $w$ complex), and the stabiliser of $w$ in $\Gal(L/K)$ is trivial, resp.\ of ord
 
 \begin{theorem}[Archimedean decomposition groups]
 \label{thm:arch-galois}
-\lean{NumberField.InfinitePlace.isGalois_completion, NumberField.InfinitePlace.decompositionGroupMulEquivGal}
+\lean{NumberField.InfinitePlace.isGalois_completion, NumberField.InfinitePlace.decompositionGroupMulEquivGal,
+  NumberField.InfinitePlace.decompositionGroupMulEquivGal_apply,
+  NumberField.InfinitePlace.apply_eq_of_mem_stabilizer,
+  NumberField.InfinitePlace.finiteDimensional_completion,
+  NumberField.InfinitePlace.extendDecompositionGroup,
+  NumberField.InfinitePlace.extendDecompositionGroup_algebraMap,
+  NumberField.InfinitePlace.extendDecompositionGroup_injective,
+  NumberField.InfinitePlace.card_stabilizer_eq_finrank,
+  NumberField.InfinitePlace.bijective_extendDecompositionGroup,
+  WithAbs.isometry_congr, AbsoluteValue.Completion.congr, AbsoluteValue.Completion.coe_congr,
+  AbsoluteValue.Completion.congr_coe, AbsoluteValue.Completion.isometry_congr,
+  AbsoluteValue.Completion.continuous_congr, AbsoluteValue.Completion.congr_refl,
+  AbsoluteValue.Completion.congr_trans}
+\leanok
 \uses{def:arch-local-field, def:decomposition-group}
 For $L/K$ Galois and $w\mid v$ infinite places, $L_w/K_v$ is Galois and restriction gives
-$\Gal(L_w/K_v)\cong G_w$ (order $1$ or $2$), compatible with $L\subseteq L_w$. (NSW VIII~\S1.)
+$\Gal(L_w/K_v)\cong G_w$ (order $1$ or $2$), compatible with $L\subseteq L_w$: the inverse
+$\sigma\mapsto\hat\sigma$ satisfies $\hat\sigma(x)=\sigma(x)$ for $x\in L\subseteq L_w$. (NSW VIII~\S1.)
+Mathlib form of the extension step: a ring isomorphism $f\colon K\to L$ with $w\circ f=v$ for absolute
+values $v$, $w$ extends to a ring isomorphism of the completions $K_v\to L_w$
+(\texttt{AbsoluteValue.Completion.congr}).
 \end{theorem}
 \begin{proof}
-If $G_w=1$ both are trivial; otherwise $G_w=\{1,\sigma\}$ with $\sigma$ complex conjugation on $L_w=\C$
-over $K_v=\R$.
+\leanok
+An element $\sigma\in G_w$ satisfies $w\circ\sigma^{-1}=\sigma w=w$, so $\sigma$ is an isometry of $L$
+for $w$ and extends by continuity to a ring automorphism $\hat\sigma$ of $L_w$; it fixes $K$, which
+is dense in $K_v$, so $\hat\sigma$ is $K_v$-linear, and $\sigma\mapsto\hat\sigma$ is a homomorphism
+$G_w\to\Gal(L_w/K_v)$ with $\hat\sigma|_L=\sigma$, injective because $L\to L_w$ is. Both $\#G_w$ and
+$[L_w:K_v]$ are $1$ if $w$ is unramified over $K$ and $2$ otherwise (Mathlib's
+\texttt{card\_stabilizer}, \texttt{IsUnramified.finrank\_eq\_one}, \texttt{IsRamified.finrank\_eq\_two}:
+if $G_w=\{1,\sigma\}$, then $\sigma$ is complex conjugation on $L_w=\C$ over $K_v=\R$). Hence
+$\#\mathrm{Aut}(L_w/K_v)\le[L_w:K_v]=\#G_w$ makes $\sigma\mapsto\hat\sigma$ bijective, so
+$\#\mathrm{Aut}(L_w/K_v)=[L_w:K_v]$ and $L_w/K_v$ is Galois.
 \end{proof}
 
 % =====================================================================================

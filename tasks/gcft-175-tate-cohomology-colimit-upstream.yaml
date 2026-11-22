@@ -324,12 +324,17 @@ notes: |
       `UPSTREAM_IMPORTS` (the probe now also imports the root), so the third hunk no longer applied. It is rebased onto
       that list: one added line, same module, new `index` line from the merged blobs. The other two hunks are
       byte-identical. The README's inline copy equals the file, and step 2 says why the line is now redundant but kept.
-      `git apply --check` on the merged tree is clean (`content.tex` at offset +164). This is the only change to
-      `adoption.diff`.
-  - Gate on the merged tree (regenerated `SUMMARY.md` staged, baseline re-set to 327 = `main`'s): **GLOBAL-CFT GATE
-    PASS**. Build 10930 jobs; census 327 <= 327; dashboard fresh (327; 4 open proposals); aggregator OK; AXIOM SWEEP
-    PASS, 1171 decls / 411 sorryAx; anchoring OK; naming OK; own-module warnings 0, 261 sorry notices; 0 strict sites;
-    pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`. The first gate attempt failed (2b) only
+      `git apply --check` on the merged tree is clean (`content.tex` at offset +164; +190 after the fifth merge). This
+      is the only change to `adoption.diff`.
+    - **Fifth merge.** `main` then moved to `fad94cd` (gcft-152), and it was merged too. Only `TechDebt.md` conflicted
+      (the Part II and Part III tails), and it was resolved by the same union rule, `main` first. The mechanical
+      line-set and heading checks were repeated. `SUMMARY.md` was regenerated and the baseline re-set to 325 (`main`'s).
+      The labelled texts (*Sync addendum*, merge note, Part III entry) now cover both merges.
+  - Gate on the final merged tree (`main` @ `fad94cd`; regenerated `SUMMARY.md` staged, baseline re-set to 325 =
+    `main`'s): **GLOBAL-CFT GATE PASS**. Build 10932 jobs; census 325 <= 325; dashboard fresh (325; 4 open proposals);
+    aggregator OK; AXIOM SWEEP PASS, 1206 decls / 409 sorryAx; anchoring OK; naming OK; own-module warnings 0, 259
+    sorry notices; 0 strict sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`. The gate had also
+    passed on the `2c9ce6d` merge (10930 jobs; 327; 1171 / 411; 261). There, the first gate attempt failed (2b) only
     because the regenerated `SUMMARY.md` was not yet staged during the merge.
   - Still kept (rule 8 (d)): `TateCohomology.isColimitTateCohomologyOfIsFiltered` is sorried and anchored; census
-    delta 0. At the pin bump the census falls by 1 (327 -> 326 on this tree).
+    delta 0. At the pin bump the census falls by 1 (325 -> 324 on this tree).
