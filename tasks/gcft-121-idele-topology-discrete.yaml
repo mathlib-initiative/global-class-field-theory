@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-121-idele-topology-discrete
 title: "Ch0 Foundations: Kˣ is a discrete closed subgroup of J_K; C_K is Hausdorff"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-103-global-field
@@ -89,3 +89,81 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 3 in 3 declaration(s). No worker session yet.
+
+  gcft-121 worker (2026-11-22): all three sorries proved, axiom-clean ([propext, Classical.choice,
+  Quot.sound] by `#print axioms` and by the per-name kernel walk `axiom_sweep.lean --names`, with
+  the sorried gateway instIsNonarchimedeanLocalFieldAdicCompletion as positive control -> sorryAx).
+  No sorryAx at all, so the pending gateway upstream/local-cft/0001 is NOT reached. Statements
+  unchanged (verbatim). Census 267 -> 264 (-3, the target; Foundations.AdeleRing 3 -> 0). No strict
+  marker, no soft change/convert, no seam, no annotation, no dependency proposal.
+
+  Route (the blueprint sketch; Mathlib's units topology directly, homeomorphRestrictedProduct is not
+  needed):
+  - IdeleGroup.discreteTopology_principalSubgroup: Units.val : J_K -> A_K is continuous (the units
+    topology is induced by u |-> (u, u^-1)) and injective and carries K^x into the diagonal image of
+    K, discrete by AdeleRing.discreteTopology_principalSubgroup (gcft-120);
+    DiscreteTopology.of_continuous_injective.
+  - IdeleGroup.isClosed_principalSubgroup: Subgroup.isClosed_of_discreteTopology in the Hausdorff
+    topological group J_K = A_K^x (Units.instT2Space; IsTopologicalGroup on units needs the NEW import
+    Mathlib.Topology.Algebra.Group.Units in AdeleRing.lean — load-bearing: without it
+    `IsTopologicalGroup (IdeleGroup K)` does not synthesise).
+  - IdeleClassGroup.instT2Space: QuotientGroup.instT3Space with the closedness as a local instance.
+  Two new proved helpers, anchored `-- blueprint: thm:idele-topology` and added to the node's
+  \lean{} list, directly above their user:
+  - IsGlobalField.Place.instT2SpaceCompletion (v : Place K) : T2Space v.completion — at a finite place
+    it NAMES Mathlib's HeightOneSpectrum.adicCompletion.instIsValuativeTopology for
+    IsValuativeTopology.instT2Space (synthesis does pick that route today, but IsValuativeTopology is
+    also a parent of IsNonarchimedeanLocalField, the sorried gateway — the gcft-118 lesson); `rcases`
+    rather than a `match`, because a match auxiliary of this instance was reused by the later
+    NumberField comparison lemmas of the same module (an INVERTED aux-cache artifact
+    thm:nf-adele-ring-equiv -> thm:idele-topology in blueprint_uses_walk; gone with `rcases`).
+  - IsGlobalField.AdeleRing.instT2Space : T2Space (AdeleRing K) (restricted product of T2 spaces).
+  With these, `LocallyCompactSpace` and `IsTopologicalGroup` for IdeleGroup K and IdeleClassGroup K
+  are Mathlib instances (units of a T1 locally compact ring, quotient groups) on top of gcft-118's
+  AdeleRing.instLocallyCompactSpace: scratch probes `inferInstance` for all four (plus T2 of J_K,
+  T3 of C_K) are [propext, Classical.choice, Quot.sound] — the node's "Hausdorff locally compact
+  topological group" claim is fully realised.
+
+  MOVE (no statement change): the three declarations sat ABOVE
+  AdeleRing.discreteTopology_principalSubgroup in AdeleRing.lean (scaffold order; gcft-120's
+  heads-up); they now sit right after it, at the end of the first `namespace IsGlobalField` block,
+  with the two helpers between the first and the second.
+  No other declaration moved. Module docstring: Main statements entry extended (+ the two instances),
+  one Implementation-notes paragraph (route, the move, the import, the named finite-place instance).
+
+  Downstream \leanok sweep (kernel, not the \uses graph): a full sorryAx-user listing of every project
+  declaration before/after (the gate's own axiomUsers walk, printing the users) differs by exactly the
+  three filled declarations (297 -> 294), so no other declaration — in particular no instance-search
+  user of the old sorried IdeleClassGroup.instT2Space — changed status, and no node other than
+  thm:idele-topology changes \leanok. The new global instances introduce no new sorryAx user.
+
+  Blueprint thm:idele-topology (pre-split with gcft-119, which is complete; this is the last of the
+  two): \lean{} += IsGlobalField.Place.instT2SpaceCompletion, IsGlobalField.AdeleRing.instT2Space;
+  \leanok on statement and proof (all 8 names axiom-clean); statement text names the two helpers and
+  says the topological-group/local-compactness structures are Mathlib instances; proof gains a
+  paragraph on K^x and C_K (route above, the named valuative topology and why). \uses unchanged:
+  blueprint_uses_walk --decl on the five names of this task — every edge same-node, direct or
+  reachable-only, 0 unreachable (the walk's overall FAIL line is pre-existing: seven upstream \lean{}
+  names not in the probe's environment, e.g. IsCyclotomicExtension.Rat.inertiaDeg_eq; 5 aux-cache
+  artifacts, all pre-existing and unrelated). blueprint_dag_check --lean OK (86 \leanok = 36 + 50, 701
+  names resolve); its info line (def:global-ramification, def:global-dirichlet-density ready for
+  \leanok) is pre-existing, unrelated to this task (their declarations were sorry-free before it).
+  Blueprint PDF (latexmk from a /tmp copy): 57 pages, 0 errors, 0 undefined references, 160 overfull
+  boxes = main's 160 (one introduced by a first wording, fixed).
+
+  Upstream suggestions: S6 (index row + a new "idele corollaries" bullet in its section) — Mathlib-form
+  T2Space instances for FiniteAdeleRing / InfiniteAdeleRing / NumberField.AdeleRing (O K) K and
+  NumberField.IdeleGroup.{discreteTopology,isClosed}_principalSubgroup, T2Space of
+  NumberField.IdeleClassGroup; not-in-Mathlib probe under `import Mathlib` at 6c9a0a07: #synth fails
+  for all of them. No new S-number (they ship with S6's adele theorems).
+
+  Follow-up note (not done here, shared-file rule): Foundations/IdeleNorm.lean's own
+  `public import Mathlib.Topology.Algebra.Group.Units` (and the sentence of its module docstring that
+  explains it) is now redundant, the import coming in through AdeleRing.lean — harmless, no warning;
+  the next task touching IdeleNorm.lean may drop it.
+
+  Validation (branch = main @ 663d55b + gcft-121; HEAD contained main at the start): lake build green
+  (10982 jobs, 0 own-module warnings, 208 sorry notices = 211 - 3); dashboard regenerated;
+  sorry_census --set-baseline -> 264; bash scripts/global-cft-gate.sh -> GLOBAL-CFT GATE PASS (census
+  264 <= 264, AXIOM SWEEP 1795 decls / 294 sorryAx, 208 notices, 0 own-module warnings, 0 strict, pins
+  OK).
