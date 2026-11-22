@@ -154,7 +154,8 @@ notes: |
   cokernelTateH0NormTrivialIsoZMod_apply) and the @[implicit_reducible] seams of NakayamaMap.lean
   (rhoNormQuot / finiteRec family), all CFT_clean's annotated debt; local-cft's strict count is 0.
 
-  Upstream: S29 filed in dashboard/upstream-suggestions.md (group-of-order-≤2 lemmas,
+  Upstream: S30 filed in dashboard/upstream-suggestions.md (S29 on the branch; renumbered at the merge
+  with main @ a8f934f, where gcft-142 had taken S29) (group-of-order-≤2 lemmas,
   Group.Abelianization.equivOfIsMulCommutative, Real.range_norm_complex/index_range_norm_complex, the
   infinite-place FiniteDimensional/IsGalois/card lemmas; import-minimal module probes (a)–(c) elaborate
   verbatim and axiom-clean). The dependency-shaped generic declarations (unitsNormResidueMulEquiv + its
@@ -164,7 +165,14 @@ notes: |
   copied or redefined), so no upstream/ proposal was filed — candidates for the next bundles, as with
   gcft-193's cyclicTarget lemmas.
 
-  Validation: `lake build` green (10940 jobs; 0 own-module warnings, 247 sorry notices);
+  Sync: merged main @ a8f934f (gcft-142, gcft-113) — bookkeeping conflicts only: dashboard/SUMMARY.md and
+  scripts/.sorry-baseline regenerated on the merged tree (312 (main) − 2 = 310),
+  dashboard/upstream-suggestions.md (gcft-142 took S29 on main; this task's entry renumbered S30, both
+  kept); content.tex and the Lean files auto-merged (main's edits are in PlacesOver.lean,
+  LocalFieldAtPlace.lean and other nodes, disjoint from this task).
+
+  Validation (pre-merge figures; the merged-tree run is recorded below): `lake build` green (10940 jobs;
+  0 own-module warnings, 247 sorry notices);
   `python3 dashboard/generate.py`; `python3 scripts/sorry_census.py --set-baseline` -> 313;
   `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 313 <= 313; AXIOM SWEEP PASS 1327
   decls / 345 sorryAx; 0 strict sites; pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0);
