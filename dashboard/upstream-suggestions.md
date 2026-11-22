@@ -49,7 +49,8 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S29 | Places over a place: valuation subrings over `A` are localisations of the integral closure of `A`; restriction is injective in purely inseparable extensions (Frobenius); finitely many infinite places over a place | `RingTheory/DedekindDomain/AdicValuation/Valuation`, `RingTheory/Valuation/ValuationSubring`, `FieldTheory/PurelyInseparable/Exponent`, `NumberTheory/NumberField/InfinitePlace/Ramification` | `thm:place-action-transitive` (`Place.exists_smul_eq_of_comap_eq`, `Place.finite_comap_eq`, proved at gcft-142; `Place.exists_comap_eq`, proved at its revision; `\leanok`) | proposed (→ `TechDebt.md` M19, numbered M15 at the gcft-142 review and M17 at the gcft-142 worker's merge with `main` @ `bbbf90d`; S25 until the worker's merge with `main` @ `e95bb0f`, where gcft-173, gcft-193 and gcft-114 had meanwhile taken S25–S27 (gcft-193 and gcft-114 also M17 and M18); S28 until the reviewer's merge with `main` @ `a8005ae` at the gcft-142 approval review, where gcft-175 had meanwhile taken S28 — the gcft-142 ledger entries, task notes and the module docstring of `Galois/PlacesOver.lean`, kept verbatim, still say S28 and mean this row; proved here, gcft-142; name grep and `exact?` probes re-run by the reviewer 2026-11-22 — genuine gaps; the Dedekind half ships after S23 / M13, the Frobenius and infinite-place halves are independent) |
 | S30 | Reindexing a restricted product: `RestrictedProduct.congr` along `ι ≃ ι'` with compatible factor isomorphisms (as `≃ₜ+*`), and the splitting `Πʳ (i : ι ⊕ κ) ≃ₜ+* Πʳ ι × Πʳ κ` (`∏ κ` for `κ` finite) | `Topology/Algebra/RestrictedProduct/Basic` (+ `TopologicalSpace`) | the by-hand reindexing `NumberField.AdeleRing.toIsGlobalFieldAdeleRing` + `continuous_toIsGlobalFieldAdeleRing` (~60 lines of `thm:nf-adele-ring-equiv`, proved at gcft-116) and the same construction gcft-117 (`def:ff-adele-ring`) is about to repeat | proposed (filed by the reviewer at the gcft-116 review, 2026-11-22) |
 | S31 | The trivial open normal subgroup of a discrete group (`Bot`/`OrderBot (OpenNormalSubgroup G)` under `[DiscreteTopology G]`, `@[to_additive]`); `IsAlgClosure ℝ ℂ`; `FiniteDimensional ℝ (SeparableClosure ℝ)` (proofs ready) | `Topology/Algebra/OpenSubgroup` (next to the `OpenNormalSubgroup` lattice), `Analysis/Complex/Polynomial/Basic` (next to `Complex.isAlgClosed`) | nothing sorried; the terminal layer of `Real.brauerAddEquiv`, `Complex.isZero_tateProfinite_unitsRep_two` (`thm:arch-brauer`, proved at gcft-194; PR = move) | proposed (→ `TechDebt.md` M20; numbered S30 on the branch and S31 at the reviewer's merge with `main` @ `5557f05`, where gcft-116 had taken S30; proved at gcft-194; both import-minimal probes, the not-in-Mathlib greps and `#synth IsAlgClosure ℝ ℂ` under `import Mathlib` re-run by the reviewer, 2026-11-22 — genuine gaps) |
-| S32 | Characters into `μ_n`: `#Hom(G, μ_n) = #G` for `G` finite abelian of exponent dividing `n`; a nondegenerate pairing into `μ_n` is perfect; `G ⧸ N` has exponent dividing `n` when every `gⁿ ∈ N` | `GroupTheory/FiniteAbelian/Duality`, `GroupTheory/Exponent` | nothing sorried; the counting step of `thm:kummer-correspondence` (d) (`Field.kummerGalEquiv`, `Field.finrank_kummerExtension`, proved here, gcft-224) | proposed (proofs ready; both import-minimal probes run by the worker; S29 on the branch, renumbered S32 at the worker's merge with `main` @ `d21ac13`, where gcft-142, gcft-116 and gcft-194 had meanwhile taken S29–S31) |
+| S32 | Membership in the unit group of a valuation subring: `x ∈ A.unitGroup ↔ ↑x ∈ A ∧ ↑x⁻¹ ∈ A` (`ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem`; proof ready) | `RingTheory/Valuation/ValuationSubring` (next to `mem_unitGroup_iff`) | nothing sorried; the one Mathlib-shaped step of `IsGlobalField.mem_sUnits`, hence of `IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff` (`def:s-units`, proved at gcft-129; PR = move) | proposed (→ `TechDebt.md` M21; S28 on the branch, S31 at the worker's merge with `main` @ `5557f05`, **S32** since the reviewer's merge with `main` @ `d21ac13` at the gcft-129 approval review, where gcft-194 had meanwhile taken S31 — the gcft-129 task notes and the two `S31` tokens in the docstrings of `Foundations/SIdeles.lean`, kept verbatim, mean this row) |
+| S33 | Characters into `μ_n`: `#Hom(G, μ_n) = #G` for `G` finite abelian of exponent dividing `n`; a nondegenerate pairing into `μ_n` is perfect; `G ⧸ N` has exponent dividing `n` when every `gⁿ ∈ N` | `GroupTheory/FiniteAbelian/Duality`, `GroupTheory/Exponent` | nothing sorried; the counting step of `thm:kummer-correspondence` (d) (`Field.kummerGalEquiv`, `Field.finrank_kummerExtension`, proved here, gcft-224) | proposed (proofs ready; both import-minimal probes run by the worker; S29 on the branch, S32 at the worker's merge with `main` @ `d21ac13`, where gcft-142, gcft-116 and gcft-194 had meanwhile taken S29–S31, renumbered S33 at its merge with `main` @ `b04818c`, where gcft-129 had taken S32) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -245,7 +246,7 @@ pinned Mathlib `6c9a0a07`.
   `QuotientGroup.lift` of the pairing, bijective by counting), its value lemma `Field.kummerGalEquiv_apply_mk`
   (`σ ↦ (a Kˣⁿ ↦ ⟨σ, a⟩)`, `rfl`), `Field.range_powMonoidHom_subgroupOf_le_ker_kummerPairing` (`Kˣⁿ` lies in the right
   kernel, so the pairing descends to `Δ / Kˣⁿ`) and `Field.finrank_kummerExtension` (`[K(Δ^{1/n}) : K] = [Δ : Kˣⁿ]`, via
-  `IsGalois.card_aut_eq_finrank`). The counting is three general group-theory lemmas, filed separately as **S32**
+  `IsGalois.card_aut_eq_finrank`). The counting is three general group-theory lemmas, filed separately as **S33**
   (`CommGroup.card_monoidHom_rootsOfUnity_of_exponent_dvd`, `MonoidHom.bijective_of_injective_of_injective_flip`,
   `QuotientGroup.exponent_dvd_of_forall_pow_mem`). These do not use `Kˣⁿ ≤ Δ` either (`hΔ` is only passed on to
   `Field.kummerPairing_nondegenerate` and `Field.isGalois_kummerExtension`; the quotient is `Δ / (Δ ∩ Kˣⁿ)` in any
@@ -1098,7 +1099,35 @@ notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route
   under `import Mathlib` — genuine gaps; graduated to `TechDebt.md` **M20** (Part IV), highest entry M19 on `main` @
   `a8f934f` at review time.
 
-### S32 — characters into `μ_n`: counting them, and nondegenerate pairings into `μ_n` are perfect *(filed by the gcft-224 worker, 2026-11-22; numbered S29 on the branch, renumbered S32 at the worker's merge with `main` @ `d21ac13`, where gcft-142, gcft-116 and gcft-194 had meanwhile taken S29–S31)*
+### S32 — membership in the unit group of a valuation subring *(filed by the gcft-129 worker, 2026-11-22; numbered S28 on the branch, renumbered S31 at the worker's merge with `main` @ `5557f05`, where gcft-175, gcft-142 and gcft-116 had meanwhile taken S28–S30, and **S32** at the reviewer's merge with `main` @ `d21ac13` at the gcft-129 approval review, where gcft-194 had meanwhile taken S31; the gcft-129 task notes and the two `S31` tokens in the docstrings of `Foundations/SIdeles.lean`, kept verbatim, mean this entry)*
+- **Target.** `Mathlib/RingTheory/Valuation/ValuationSubring.lean`, section `UnitGroup`, directly after
+  `ValuationSubring.mem_unitGroup_iff`.
+- **Statement.**
+  ```lean
+  theorem ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem {K : Type*} [Field K]
+      (A : ValuationSubring K) (x : Kˣ) :
+      x ∈ A.unitGroup ↔ (x : K) ∈ A ∧ ((x⁻¹ : Kˣ) : K) ∈ A
+  ```
+  i.e. `A.unitGroup` is the group of units of `A` viewed as a submonoid of `K`, in the form of
+  `Submonoid.mem_units_iff` (equivalently `A.unitGroup = A.toSubring.toSubmonoid.units`, by `Subgroup.ext` of the
+  statement; that form needs `Mathlib.Algebra.Group.Submonoid.Units`, not imported by the target file). Proof: one `rw`
+  chain through `mem_unitGroup_iff`, `le_antisymm_iff`, `Units.val_inv_eq_inv_val`, `valuation_le_one_iff` and
+  `Valuation.one_le_val_iff`. Not a `simp` lemma (its left side is that of the `simp` lemma `mem_unitGroup_iff`).
+- **Not already in Mathlib.** grep at `6c9a0a07`: `unitGroup` occurs only in `RingTheory/Valuation/ValuationSubring.lean`
+  (`mem_unitGroup_iff`, the valuation form `A.valuation x = 1`; `unitGroupMulEquiv : A.unitGroup ≃* Aˣ`; the order
+  embedding; principal units) and in `RingTheory/DedekindDomain/SInteger.lean` (`Set.unit`, again in valuation form);
+  nothing is stated in terms of `x ∈ A ∧ x⁻¹ ∈ A`. `exact?` in a scratch with `import Mathlib` fails on both the `↑x⁻¹`
+  and the `(↑x)⁻¹` form of the statement.
+- **Retires here.** Nothing sorried. It is the one Mathlib-shaped step of `IsGlobalField.mem_sUnits` (`def:s-units`,
+  proved in `GlobalClassFieldTheory/Foundations/SIdeles.lean`, task gcft-129), which puts `K_Sˣ` in the same
+  unit-of-a-submonoid form as `J_{K,S}` (`IsGlobalField.IdeleGroup.mem_sIdeles`, via `Submonoid.mem_units_iff`), so that
+  `IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff` is a place-by-place comparison. The `IsGlobalField.*`
+  statements stay project-level (Mathlib has no `IsGlobalField`).
+- **Status.** proposed (→ `TechDebt.md` M21, numbered at the gcft-129 review on the merged tree). Import-minimal probe (worker, 2026-11-22): the statement and proof above elaborate verbatim,
+  axiom-clean (`propext`, `Classical.choice`, `Quot.sound`), in a scratch whose only import is
+  `Mathlib.RingTheory.Valuation.ValuationSubring` (no new import in the target file).
+
+### S33 — characters into `μ_n`: counting them, and nondegenerate pairings into `μ_n` are perfect *(filed by the gcft-224 worker, 2026-11-22; numbered S29 on the branch, S32 at the worker's merge with `main` @ `d21ac13`, where gcft-142, gcft-116 and gcft-194 had meanwhile taken S29–S31, and S33 since its merge with `main` @ `b04818c`, where gcft-129 had taken S32)*
 - **Target.** `Mathlib/GroupTheory/FiniteAbelian/Duality.lean` (after `CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity`)
   for the two duality lemmas; `Mathlib/GroupTheory/Exponent.lean` (next to `Group.exponent_quotient_dvd`) for the
   exponent lemma.

@@ -1061,13 +1061,33 @@ of $K$ and their identification with the units of the $S$-integers. (Mathlib.)
 
 \begin{definition}[$S$-units]
 \label{def:s-units}
-\lean{IsGlobalField.sUnits, IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff}
+\lean{IsGlobalField.sUnits, IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff,
+  IsGlobalField.mem_sUnits, ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem}
 \uses{def:s-ideles, def:global-field}
+\leanok
 For a set $S$ of places, $K_S^\times=\{x\in K^\times:x\in\OO_v^\times\text{ for all finite }v\notin S\}$
 (\texttt{IsGlobalField.sUnits K S : Subgroup Kˣ}); $x\in K_S^\times$ iff its principal id\`ele lies in
 $J_{K,S}$. For number fields with $S\supseteq\Sinf$ this is Mathlib's \texttt{Set.unit} along
-\texttt{NumberField.finitePlaceEquiv}. (NSW VIII~\S3: $\OO^\times_{K,S}$.)
+\texttt{NumberField.finitePlaceEquiv}. (NSW VIII~\S3: $\OO^\times_{K,S}$, the unit group of the ring
+of $S$-integers $\OO_{K,S}=\{a\in K: v_\mathfrak P(a)\ge0\text{ for all }\mathfrak P\notin S\}$.)
+Explicitly, $x\in K_S^\times$ iff $x$ and $x^{-1}$ lie in the valuation subring $v\subseteq K$ for
+every finite place $v\notin S$ (\texttt{mem\_sUnits}); for a valuation subring $A$ of a field,
+$x\in A^\times$ iff $x\in A$ and $x^{-1}\in A$
+(\texttt{ValuationSubring.mem\_unitGroup\_iff\_mem\_and\_inv\_mem}). Deviation from NSW: $S$ need not
+be nonempty or contain $\Sinf$; the infinite places impose no condition on either side.
 \end{definition}
+\begin{proof}
+\leanok
+\uses{thm:global-valuation-subring-dvr}
+Both sides are conditions at the places $v\notin S$: by \texttt{mem\_sIdeles} the principal id\`ele
+of $x$ lies in $J_{K,S}$ iff its components $x$ and $x^{-1}$ at every $v\notin S$ lie in $\OO_v$,
+and by \texttt{mem\_sUnits} $x\in K_S^\times$ iff $x$ and $x^{-1}$ lie in the valuation subring $v$
+at every finite $v\notin S$. At a finite place $v$, an element of $K$ lies in $\OO_v\subseteq K_v$ iff
+it lies in $v$ (Theorem~\ref{thm:global-valuation-subring-dvr},
+\texttt{FinitePlace.algebraMap\_mem\_integers\_iff}); at an infinite place $\OO_v=K_v$ and there is
+no condition. For the valuation subring: $x\in A^\times$ iff $v_A(x)=1$, iff $v_A(x)\le1$ and
+$v_A(x^{-1})=v_A(x)^{-1}\le1$.
+\end{proof}
 
 \begin{definition}[Dirichlet's unit theorem]
 \label{def:dirichlet-unit}
