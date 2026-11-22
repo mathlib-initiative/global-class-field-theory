@@ -235,11 +235,22 @@ Resolutions of the brief's \S6 ambiguities and further corrections:
     (8.1.15) reduces to constant-field extensions (function fields), where every local symbol is
     unramified and the law is the degree formula --- \emph{not} research level, its own node
     (Theorem~\ref{thm:reciprocity-constant-field}) --- and, for number fields, to $\Q(\zeta_n)/\Q$,
-    where the ramified symbols of $\Q_p(\zeta_{p^r})/\Q_p$ are needed; NSW defers them to a
-    Lubin--Tate computation that local-cft does not provide (local-cft never uses Lubin--Tate). That
-    local computation is isolated as Theorem~\ref{thm:local-symbol-cyclotomic}, a dependency-change
-    candidate for local-cft; the number-field reciprocity law
-    (Theorem~\ref{thm:reciprocity-cyclotomic-rat}) carries the research-level warning.
+    where NSW evaluates the ramified symbols of $\Q_p(\zeta_{p^r})/\Q_p$, deferring them to a
+    Lubin--Tate computation that local-cft does not provide (local-cft never uses Lubin--Tate).
+    \emph{Route decided by the hard-node-6 assessment (task gcft-267):} no ramified symbol is
+    evaluated. The norm groups $N(\Q_p(\zeta_{p^r})^\times)=\langle p\rangle\times(1+p^r\Z_p)$ are
+    elementary given local-cft (Theorem~\ref{thm:cyclotomic-norm-group}), whereas the symbol's
+    values on the wild part need the Lubin--Tate/Dwork core (the norm group pins the symbol only up
+    to an automorphism of $(\Z/p^r)^\times$); counting arguments ($\#H^2(G,C_L)=n$, surjectivity of
+    $\inv$) cannot replace them, since they are blind to the local invariant maps at ramified
+    places. Instead, Theorem~\ref{thm:sum-inv-zero-rat} first corrects an $\ell$-primary class of
+    $\Br(\Q)$ by explicit classes split by fields \emph{unramified} at $\ell$, all of whose
+    invariants are computed by Frobenius, so that its invariant at $\ell$ vanishes; the corrected
+    class is split by $\Q(\zeta_{\ell^r})$, where vanishing at $\ell$ means ``local norm'', i.e.\ a
+    congruence modulo $\ell^r$. The explicit laws for $\Q(\zeta_n)/\Q$
+    (Theorem~\ref{thm:reciprocity-cyclotomic-rat}) and the ramified symbols
+    (Theorem~\ref{thm:local-symbol-cyclotomic}) are then corollaries of the global law; no
+    dependency change is needed, and no node of the chain is research level.
   \item[G.] \emph{\texttt{Ring.HasFiniteQuotients} for function-field rings of integers:} Mathlib
     gives \texttt{IsNoetherian Fq[X] (ringOfIntegers Fq K)} and \texttt{IsDedekindDomain} only under
     \texttt{Algebra.IsSeparable (RatFunc Fq) K}; the statement is proved under that hypothesis
@@ -2311,55 +2322,136 @@ $x\mapsto x^{q^{\deg v}}$, so $(a,M/K)$ acts as $x\mapsto x^{q^{\sum_vv(a)\deg v
 formula $\sum_vv(a)\deg v=0$.
 \end{proof}
 
-\begin{theorem}[Ramified cyclotomic local symbols]
-\label{thm:local-symbol-cyclotomic}
-\lean{Padic.normResidueMulEquiv_cyclotomic}
-\uses{def:local-reciprocity, def:finite-place-intrinsic, thm:finite-place-local-field}
-\notready
-For a prime $p$, $r\ge1$ and $u\in\Z_p^\times$, the local norm residue isomorphism of
-$\Q_p(\zeta_{p^r})/\Q_p$ sends $u$ to $\sigma_{u^{-1}}$ ($\sigma_a\zeta=\zeta^a$) and $p$ to $1$. (Used in
-NSW (8.1.15) for $k=\Q$; NSW defers it to a Lubin--Tate computation in another text, which local-cft
-does not contain. \textbf{RESEARCH-LEVEL here}: a dependency-change candidate for local-cft --- the first
-worker must decide between a Lubin--Tate-free proof (e.g.\ norm groups $N(\Q_p(\zeta_{p^r})^\times)=
-\langle p\rangle\times(1+p^r\Z_p)$ by elementary norm computations, plus a normalisation argument) and an
-upstream proposal, and record the decision in the ledger before attempting proofs.)
+\begin{theorem}[Norm groups of the cyclotomic extensions of $\Q_p$]
+\label{thm:cyclotomic-norm-group}
+\lean{Padic.mem_range_norm_cyclotomic_iff}
+\uses{def:finite-place-intrinsic, def:cyclotomic-mathlib}
+For a prime $p$ and $r\ge0$, $N_{\Q_p(\zeta_{p^r})/\Q_p}(\Q_p(\zeta_{p^r})^\times)=\langle p\rangle\times
+(1+p^r\Z_p)$: a unit $x$ of $\Q_p$ is a norm iff $x=p^ku$ with $k\in\Z$, $u\in\Z_p^\times$,
+$u\equiv1\bmod p^r$ ($\Q_p$ being the completion of $\Q$ at the finite place above $p$). (Not an NSW
+statement: the only ramified input of the route of Theorem~\ref{thm:sum-inv-zero-rat}; NSW (8.1.15)
+evaluates the local symbols instead, see Remark~\ref{rem:lean-conventions}~F.)
 \end{theorem}
+\begin{proof}
+\uses{def:local-reciprocity, thm:finite-place-local-field}
+Let $L=\Q_p(\zeta_{p^r})$, totally ramified of degree $m=\varphi(p^r)$ ($\Phi_{p^r}(X+1)$ is
+Eisenstein), so $N(L^\times)=\langle p\rangle\times N(\Z_p[\zeta]^\times)$ with $p=\Phi_{p^r}(1)=N(1-\zeta)$,
+and $[\Z_p^\times:N(\Z_p[\zeta]^\times)]=[\Q_p^\times:N(L^\times)]=\#\Gal(L/\Q_p)=m$ by local-cft's
+\texttt{LocalField.normResidueMulEquiv}; also $N(y)=y^m$ for $y\in\Q_p$. For $p$ odd, $x\mapsto x^{p-1}$
+is bijective on the pro-$p$ group $1+p\Z_p$ and $(1+p^k\Z_p)^p=1+p^{k+1}\Z_p$ ($k\ge1$), so
+$1+p^r\Z_p=(1+p\Z_p)^m\subseteq N(\Z_p[\zeta]^\times)$, with equality as both have index $m$ in
+$\Z_p^\times$. For $p=2$, $r\ge2$: $1+2^{r+1}\Z_2=(1+4\Z_2)^{2^{r-1}}\subseteq N(\Z_2[\zeta]^\times)\subseteq
+N_{\Q_2(i)/\Q_2}(\Z_2[i]^\times)\subseteq1+4\Z_2$ (a unit $a+bi$ has exactly one of $a,b$ a unit); as
+$1+4\Z_2$ is procyclic, the index $2^{r-1}$ forces $N(\Z_2[\zeta]^\times)=1+2^r\Z_2$. The cases $r=0$, and
+$p=2$, $r=1$, are trivial ($L=\Q_p$).
+\end{proof}
+
+\begin{theorem}[The reciprocity law over $\Q$]
+\label{thm:sum-inv-zero-rat}
+\lean{Rat.inv_map_units_eq_zero}
+\uses{def:sum-local-inv, def:brauer-ses}
+For every finite Galois $L/\Q$ with group $G$, the composite $H^2(G,L^\times)\to H^2(G,J_L)
+\xrightarrow{\inv_{L/\Q}}\cyc{[L:\Q]}$ is zero. (NSW (8.1.15) proof, after its reduction to $k=\Q$.
+\emph{Deviation from NSW} (Remark~\ref{rem:lean-conventions}~F; route decided by task gcft-267): no
+ramified local symbol is evaluated.)
+\end{theorem}
+\begin{proof}
+\uses{thm:cyclotomic-norm-group, thm:idele-norm-residue-cup, thm:frobenius-compare, thm:arch-norm-index,
+  thm:global-brauer-injects-local, thm:sum-local-inv-inf-res, def:local-reciprocity,
+  def:cyclotomic-mathlib}
+Inflating, it suffices that $\sum_v\inv_v(\alpha)=0$ for $\alpha\in\Br(\Q)$, and by additivity for
+$\alpha$ of order $\ell^k$, $\ell$ prime; let $S(\alpha)=\{v:\inv_v(\alpha)\ne0\}$. For a cyclic $M/\Q$, a
+generator $\chi$ of $H^1(\Gal(M/\Q),\QZ)$ and $a\in\Q^\times$ put $\beta_{M,\chi,a}=\bar a\cup\delta\chi$. By
+Theorem~\ref{thm:idele-norm-residue-cup}, $\inv_v(\beta_{M,\chi,a})=\chi_v((a,M_w/\Q_v))$: this is
+$\chi(\sigma_p^{v_p(a)})$ at $v=p$ unramified in $M$ ($\sigma_p$ the Frobenius,
+Theorem~\ref{thm:frobenius-compare}), the sign character at $\infty$ (Theorem~\ref{thm:arch-norm-index}),
+and $0$ wherever $a$ is a local norm.
+
+\emph{Step 1 (kill the invariant at $\ell$).} Pick a prime $q\mid\Phi_{\ell^K}(\ell)$, $K\ge k$ (it exists as
+$\Phi_{\ell^K}(\ell)>1$ is $\equiv1\bmod\ell$, and then $\ell$ has order exactly $\ell^K$ modulo $q$); let $M'$ be
+the cyclic subfield of $\Q(\zeta_q)$ whose degree is the $\ell$-part of $q-1$, $\chi'$ a generator, and
+$b>0$ prime to $\ell q$ with $\ell b\equiv1\bmod q$. For $\beta=\beta_{M',\chi',\ell b}$: $M'$ is unramified at
+$\ell$, so $\inv_\ell(\beta)=\chi'(\sigma_\ell)$ has order $\ell^K$; at $q$, $\ell b\in1+q\Z_q\subseteq
+N(\Q_q(\zeta_q)^\times)$ (Theorem~\ref{thm:cyclotomic-norm-group}, $r=1$), so $\inv_q(\beta)=0$; $\ell b>0$
+gives $0$ at $\infty$; the remaining invariants are $\chi'(\sigma_p^{v_p(b)})$. Hence $\sum_v\inv_v(\beta)=
+\chi'(\sigma_{\ell b})=\chi'(\sigma_1)=0$, and $\alpha'=\alpha-c\beta$ with $c\chi'(\sigma_\ell)=\inv_\ell(\alpha)$ is
+$\ell$-primary with $\ell\notin S(\alpha')$.
+
+\emph{Step 2 ($\ell$ odd).} For $r\gg0$, $M=\Q(\zeta_{\ell^r})$ (cyclic, ramified only at $\ell$ and
+$\infty$) has local degrees with large $\ell$-part at all $p\in S(\alpha')$, so $\alpha'$ dies in $\Br(M)$
+(Theorem~\ref{thm:global-brauer-injects-local} and \texttt{LocalField.inv\_res}) and, by
+inflation--restriction and periodicity, $\alpha'=\beta_{M,\chi,a}$ for some $a\in\Q^\times$. As $\ell$ is totally
+ramified and $\chi$ is faithful, $\inv_\ell(\alpha')=0$ gives $(a,M_\ell/\Q_\ell)=1$, so $a\in N(M_\ell^\times)=
+\langle\ell\rangle\times(1+\ell^r\Z_\ell)$ (injectivity of local-cft's symbol and
+Theorem~\ref{thm:cyclotomic-norm-group}), i.e.\ $u=\mathrm{sign}(a)\prod_{p\ne\ell}p^{v_p(a)}\equiv1\bmod\ell^r$.
+Summing, $\sum_v\inv_v(\alpha')=\chi\bigl(\prod_{p\ne\ell}\sigma_p^{v_p(a)}\cdot\sigma_{-1}^{[a<0]}\bigr)=
+\chi(\sigma_u)=0$, hence $\sum_v\inv_v(\alpha)=\sum_v\inv_v(\alpha')+c\sum_v\inv_v(\beta)=0$.
+
+\emph{Step 2 ($\ell=2$).} First subtract a multiple of the Hamilton quaternions $\beta_{\Q(i),\chi,-1}$,
+whose invariants are $\frac12$ at $\infty$ and at $2$ ($-1\notin N(\Q_2(i)^\times)=\langle2\rangle\times
+(1+4\Z_2)$, and $\#\Gal(\Q_2(i)/\Q_2)=2$) and $0$ elsewhere, so that $\inv_\infty=0$; Step~1 (with $q$ a
+prime factor of the Fermat number $\Phi_{2^K}(2)$) creates no archimedean invariant. Then use the real
+cyclic field $M_+=\Q(\zeta_{2^r})^+$, $\Gal(M_+/\Q)=(\Z/2^r)^\times/\{\pm1\}$: its norm group at $2$ is
+$\langle2\rangle\times\{\pm1\}(1+2^r\Z_2)$, which has the right index and lies in it, as it contains
+$N(\Q_2(\zeta_{2^r})^\times)$, $2=N(2+\eta_r)$ and $-1=N(1+\eta_r)$, where $\eta_r=\zeta_{2^r}+\zeta_{2^r}^{-1}$
+has minimal polynomial $\psi_r(x)=\psi_{r-1}(x^2-2)$, $\psi_3=x^2-2$, so $\psi_r(-1)=-1$. Conclude as for $\ell$
+odd.
+\end{proof}
 
 \begin{theorem}[Reciprocity for cyclotomic extensions of $\Q$]
 \label{thm:reciprocity-cyclotomic-rat}
 \lean{Rat.normResidueSymbol_eq_one_cyclotomic}
-\uses{def:idele-norm-residue, thm:local-symbol-cyclotomic, thm:frobenius-compare, def:local-reciprocity}
-\notready
-For $n\ge1$ and $a\in\Q^\times$, $(a,\Q(\zeta_n)/\Q)=1$. (NSW (8.1.15) proof, case $k=\Q$.
-\textbf{RESEARCH-LEVEL} through Theorem~\ref{thm:local-symbol-cyclotomic}.)
+\uses{def:idele-norm-residue}
+For $n\ge1$ and $a\in\Q^\times$, $(a,\Q(\zeta_n)/\Q)=1$. (NSW (8.1.15) proof, case $k=\Q$, where it is the
+input; here a corollary of Theorem~\ref{thm:sum-inv-zero-rat}, see Remark~\ref{rem:lean-conventions}~F.)
 \end{theorem}
 \begin{proof}
-By multiplicativity reduce to $a=-1$ and $a=\ell$ prime. For $a=\ell$: at $\ell\nmid n$ the symbol is
-$\Frob_\ell=\sigma_\ell$; at the primes $p\mid n$ the unit $\ell$ gives $\sigma_{\ell^{-1}}$ on the
-$p$-part (Theorem~\ref{thm:local-symbol-cyclotomic}); all other places contribute $1$. For $\ell\mid n$
-and for $-1$ similarly, using the sign at $\infty$.
+\uses{thm:sum-inv-zero-rat, thm:idele-norm-residue-cup}
+For every $\chi\in H^1(\Gal(\Q(\zeta_n)/\Q),\QZ)$, $\chi((a,\Q(\zeta_n)/\Q))=\inv(\bar a\cup\delta\chi)$
+(Theorem~\ref{thm:idele-norm-residue-cup}), and $\bar a\cup\delta\chi$ is the image of a global class, so
+this vanishes by Theorem~\ref{thm:sum-inv-zero-rat}; the characters separate the points of the abelian
+group $\Gal(\Q(\zeta_n)/\Q)$.
+\end{proof}
+
+\begin{theorem}[Ramified cyclotomic local symbols]
+\label{thm:local-symbol-cyclotomic}
+\lean{Padic.normResidueMulEquiv_cyclotomic}
+\uses{def:local-reciprocity, def:finite-place-intrinsic, thm:finite-place-local-field}
+For a prime $p$, $r\ge1$ and $u\in\Z_p^\times$, the local norm residue isomorphism of
+$\Q_p(\zeta_{p^r})/\Q_p$ sends $u$ to $\sigma_{u^{-1}}$ ($\sigma_a\zeta=\zeta^a$) and $p$ to $1$. (Used in
+NSW (8.1.15) for $k=\Q$, deferred there to a Lubin--Tate computation that local-cft does not contain;
+here a corollary of the global law, see Remark~\ref{rem:lean-conventions}~F --- no dependency change.)
+\end{theorem}
+\begin{proof}
+\uses{thm:reciprocity-cyclotomic-rat, thm:cyclotomic-norm-group, thm:frobenius-compare}
+$p=N(1-\zeta)$ is a norm. For $u\in\Z_p^\times$ choose an integer $a>0$ with $a\equiv u\bmod p^r$; then
+$u/a\in1+p^r\Z_p$ is a norm (Theorem~\ref{thm:cyclotomic-norm-group}), so $(u,\cdot)=(a,\cdot)$. By
+Theorem~\ref{thm:reciprocity-cyclotomic-rat} for $\Q(\zeta_{p^r})$ the local symbol of $a$ at $p$ is the
+inverse of the product of the others: $\sigma_\ell^{v_\ell(a)}$ at the primes $\ell\ne p$
+(Theorem~\ref{thm:frobenius-compare}) and $1$ at $\infty$ ($a>0$). Hence $(u,\cdot)=\sigma_a^{-1}=
+\sigma_{u^{-1}}$.
 \end{proof}
 
 \begin{theorem}[The reciprocity law for cyclic extensions]
 \label{thm:sum-inv-zero-cyclic}
 \lean{IsGlobalField.inv_map_units_eq_zero_of_isCyclic}
 \uses{def:sum-local-inv, def:brauer-ses, thm:second-inequality}
-\notready
 For $L/K$ cyclic, the composite $H^2(G,L^\times)\to H^2(G,J_L)\xrightarrow{\inv_{L/K}}\cyc n$ is zero.
-(NSW (8.1.15), second part. \textbf{RESEARCH-LEVEL} (hard node 6): its proof needs the reciprocity law
-for $\Q(\zeta_n)/\Q$, whose ramified local symbols are not available in local-cft; the function-field
-case only needs Theorem~\ref{thm:reciprocity-constant-field}. See Remark~\ref{rem:lean-conventions}~F.)
+(NSW (8.1.15), second part. Hard node 6: the number-field case rests on
+Theorem~\ref{thm:sum-inv-zero-rat}, whose route avoids the ramified local symbols NSW uses; the
+function-field case only needs Theorem~\ref{thm:reciprocity-constant-field}. See
+Remark~\ref{rem:lean-conventions}~F.)
 \end{theorem}
 \begin{proof}
 \uses{thm:brauer-split-cyclic, thm:sum-local-inv-inf-res, thm:idele-norm-residue-cup,
-  thm:reciprocity-constant-field, thm:reciprocity-cyclotomic-rat, thm:cyclotomic-local-degrees}
+  thm:reciprocity-constant-field, thm:sum-inv-zero-rat, thm:cyclotomic-local-degrees}
 NSW: let $\alpha\in\Br(L|K)$. Function fields: by Theorem~\ref{thm:brauer-split-cyclic} (with the
 constant-field version of Theorem~\ref{thm:cyclotomic-local-degrees}) $\alpha$ comes from a constant-field
-extension $M$. Number fields: inflate to $K'$ Galois over $\Q$ and use
+extension $M$; periodicity writes it as $\bar a\cup\delta\chi$ with $a\in K^\times$, and
+$\inv(\bar a\cup\delta\chi)=\chi((a,M/K))=0$ by Theorems~\ref{thm:idele-norm-residue-cup}
+and~\ref{thm:reciprocity-constant-field}. Number fields: inflate to $K'$ Galois over $\Q$ and use
 $\inv_K(\alpha)=\inv_{K'|\Q}(\cor\alpha)$ (Theorem~\ref{thm:sum-local-inv-inf-res}) to reduce to $K=\Q$,
-then to a cyclic $M\subseteq\Q(\zeta_n)$. For cyclic $M$, periodicity writes every class as
-$\bar a\cup\delta\chi$ with $a\in K^\times$, and $\inv(\bar a\cup\delta\chi)=\chi((a,M/K))=0$ by
-Theorem~\ref{thm:idele-norm-residue-cup} and the explicit reciprocity laws.
+which is Theorem~\ref{thm:sum-inv-zero-rat}.
 \end{proof}
 
 \begin{theorem}[The reciprocity law]
