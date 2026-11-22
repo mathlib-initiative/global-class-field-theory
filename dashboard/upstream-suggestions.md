@@ -26,7 +26,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S6 | `K` discrete and `𝔸_K / K` compact | `NumberTheory/NumberField/AdeleRing` | `thm:adele-discrete-cocompact` | proposed |
 | S7 | `IsEmpty (NumberField.InfinitePlace K)` in positive characteristic | `NumberTheory/NumberField/InfinitePlace/Basic` | `thm:infinite-place-global` | proposed (proved at gcft-107 → `TechDebt.md` M3, PR-ready with no new import) |
 | S8 | The `S`-unit theorem (`Set.unit K` f.g. of rank `#S − 1`), declared TODO in Mathlib's `SInteger.lean` | `NumberTheory/NumberField/Units/…` / `RingTheory/DedekindDomain/SInteger` | `thm:s-unit-theorem` | proposed |
-| S9 | Non-cyclic Kummer theory (`K(Δ^{1/n})`, the Kummer pairing, `[L:K] = [Δ:Kˣⁿ]`) | `FieldTheory/KummerExtension` | `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` | proposed |
+| S9 | Non-cyclic Kummer theory (`K(Δ^{1/n})`, the Kummer pairing, `[L:K] = [Δ:Kˣⁿ]`) | `FieldTheory/KummerExtension` | `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` | proposed (all three nodes proved here, gcft-221–225: hard node 4 closed; one PR together with local-cft's M10, see **Coordinate with**) |
 | S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension`, `thm:local-degree` | proposed (Dedekind-form `FiniteDimensional`/`ValuativeExtension` drafted sorry-free, gcft-143; `e f` open) |
 | S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions); infinite places: `NumberTheory/NumberField/Completion/Ramification`, `Analysis/Normed/Field/WithAbs` | `thm:decomposition-equiv-local-galois`, `thm:arch-galois` (sorry-free since gcft-152) | proposed (infinite-place half proved at gcft-152, with the generic `AbsoluteValue.Completion.congr` → `TechDebt.md` M15, PR-ready — both import-minimal probes re-run by the reviewer, 2026-11-22; finite half open) |
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
@@ -285,6 +285,19 @@ pinned Mathlib `6c9a0a07`.
   `QuotientGroup.exponent_dvd_of_forall_pow_mem`). These do not use `Kˣⁿ ≤ Δ` either (`hΔ` is only passed on to
   `Field.kummerPairing_nondegenerate` and `Field.isGalois_kummerExtension`; the quotient is `Δ / (Δ ∩ Kˣⁿ)` in any
   case), so a Mathlib PR should drop it from them too.
+  Landed sorry-free at gcft-225 (`thm:kummer-correspondence`, the converse; with it the pre-split node is `\leanok`
+  and hard node 4 is closed): `Field.exists_kummerExtension_eq` (a finite abelian `L ⊆ Ω` of exponent dividing `n`
+  is `K(Δ^{1/n})` for `Δ = Lˣⁿ ∩ Kˣ`) and `Field.exists_apply_eq_algebraMap_mul` (Hilbert 90 for a character: for
+  any finite `L / K`, every `χ : Gal(L/K) →* Kˣ` is `σ ↦ σ(β)/β` for some `β ∈ Lˣ`, from Mathlib's
+  `groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units`). The converse goes by the Galois
+  correspondence, not by counting: an automorphism of `L` fixing `K(Δ^{1/n}) ≤ L` is killed by every character into
+  `μ_n` (`CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity` + Hilbert 90), so no finiteness of `Δ / Kˣⁿ` is
+  needed. It uses neither `[IsSepClosed Ω]` nor more of `hn` than `n ≠ 0`; a Mathlib PR should state it for any `Ω`
+  with `[NeZero n]` (that form compiles with the same proof, checked in a scratch). `Field.exists_apply_eq_algebraMap_mul`
+  is, statement for statement, M10 PR 3's `exists_apply_eq_algebraMap_mul` (root namespace there); here it costs the
+  non-public import `Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90` of `KummerTheory.lean` (M10
+  measured 524 more modules in the closure of `KummerExtension.lean`), so the Mathlib PR should prove it as M10 PR 3
+  does, by Dedekind independence (`linearIndependent_monoidHom`), and keep the target import-light.
 - **Not already in Mathlib.** `KummerExtension.lean` treats one generator (`isCyclic_tfae`, `autEquivRootsOfUnity`,
   `autEquivZmod`); no pairing, no multi-generator classification (grep `kummerPairing`, `KummerExtension` beyond the
   `K[n√a]` notation: none).
