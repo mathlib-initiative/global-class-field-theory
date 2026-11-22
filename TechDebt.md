@@ -19,29 +19,24 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-22 by the reviewer at the review of `gcft-105-finite-ext-global`, on the merged tree `274d9f5` = the
-reviewed branch `555419c` (worker commits: `5be0129` the proof, `62ccdac` completion, `5262cc3`/`5375451` the worker's two
-syncs with `main` @ `8242008` and `ed79784`, `555419c` notes) with `main` @ `e1955d5` (gcft-331-ray-class-group, −6, and
-its reviewer sync) merged in by the reviewer *before* the ledger commit, so that one entry describes the final tree (the
-only conflicts were the two generated files, resolved by regeneration — Part III, the gcft-105 entry). Regenerated on
-that tree by `python3 dashboard/generate.py` (the committed `dashboard/SUMMARY.md` is its output; `git status` clean after
-the gate) and `python3 scripts/sorry_census.py --set-baseline` (354 = `--total`); the per-directory sums below are summed
-from its per-module table. The seven proof tasks merged so far were each reviewed against the frontier they branched
-from and their falls add up exactly: 369 → 354 anchored sorries, 295 → 284 sorried declarations, baseline 354 (gcft-108
-−2, `Foundations.Place` 8 → 6; gcft-103 −1, gcft-101 −1 and gcft-105 −1, `Foundations.GlobalField` 5 → 2; gcft-143 −2,
-`Galois.PlacesOver` 18 → 16; gcft-191 −2, `Archimedean.Basic` 5 → 3; gcft-331 −6, `IdealTheoretic.Modulus` 9 → 3;
-gcft-226 and gcft-201 move no figure of the table — rule 8 (d)). Strict debt stays 0; gcft-105 adds no marker. The only
-marker-class figure is still the 2 soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`,
-annotated removable; Mathlib's `RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them, routed to task
-`gcft-116`). Open proposals: 2 (below; none from gcft-105). Dependency rows unchanged: the pins did not move (gate check
-7: `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`). First kernel-level contact between a proved in-repo
-node and a dependency: `SeparableClosure.isGlobalField_fixedField` (`thm:fixed-field-global`, promoted to `\leanok` by
-this task's downstream sweep) reaches exactly one local-cft constant, `SeparableClosure.finiteDimensional_fixedField`
-(`Foundations.Layers`, a three-line Mathlib-only proof with no marker of any class in its closure) — recorded under
-*Inherited* in Part III; inherited debt stays 0. All 12 earlier in-repo `\leanok` names were re-walked at the kernel
-level at this review (Part II, **Kernel-closure walks must read the kernel environment …**): Mathlib-only, every one.
-The gcft-331 reviewer's sync written at `e1955d5` is superseded by this one. See the `Dependencies` block of
-`dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
+*Last synced: 2026-11-22 by the reviewer at the review of `gcft-03-dagcheck-proved-leanok` (review tooling only), on
+the branch HEAD `4882624` = worker commits `d7a7591` (the tooling), `8b2ab21` and `4882624` (task file) with `main` @
+`e1955d5` and @ `67e8f45` (gcft-105 and its reviewer sync) merged in by the worker (`0d9528c`, `ab5ba2b`, both without
+conflict); HEAD already contains `main` @ `67e8f45`, so no reviewer sync was needed. The contribution changes no Lean
+module, no pin and no generated file: the gate's `python3 dashboard/generate.py` reproduces the committed
+`dashboard/SUMMARY.md` byte-for-byte (`git status` clean after the gate), `python3 scripts/sorry_census.py --total` =
+baseline 354, and every figure of both tables below is identical to the gcft-105 sync (whose derivation — 369 → 354
+anchored sorries over seven proof tasks, the per-module falls, the one soft key — stands in that entry of Part III and
+is not repeated). What this sync adds is a *second, build-certified* set of frontier figures, because
+`python3 scripts/blueprint_dag_check.py --lean` now passes on this tree (Part II, **`blueprint_dag_check.py --lean` now
+implements both senses of `\leanok` …**): 43 `\leanok` nodes = 35 reused upstream + 8 proved in-repo; 604 `\lean{}`
+names = 238 reused upstream + 19 proved in-repo (kernel axiom-clean) + 347 to prove (316 reach `sorryAx`, 31 already
+axiom-clean); 3 to-prove nodes whose declarations are all axiom-clean (`def:finite-place-intrinsic`, `def:place`,
+`def:global-dirichlet-density` — their `\leanok` belongs to the certifying tasks, Part III follow-up (iii) of the gcft-03
+entry). Strict debt 0; soft 2 under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable, routed to
+`gcft-116`); open proposals 2; dependency rows unchanged (gate check 7: `cft=e73f1a8 localClassFieldTheory=3a96363
+mathlib=6c9a0a0`); inherited debt 0 (no Lean touched). The gcft-105 sync written at `274d9f5` is superseded by this one.
+See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -366,6 +361,10 @@ accept a `\leanok` name missing upstream iff it resolves in `GlobalClassFieldThe
 whitelist, report the proved-in-repo names as a third class, and the header comment of `blueprint/src/content.tex`
 ("`\leanok` ONLY on nodes whose declarations ALL already exist upstream") must be aligned with `blueprint/README.md`.
 
+*Resolved (2026-11-22, gcft-03 review): the tooling fix this note asks for has landed — see Part II, the note
+titled **`blueprint_dag_check.py --lean` now implements both senses of `\leanok` …**; the interim `#print axioms`
+procedure is no longer required (the tool is the kernel check); this note is kept verbatim for the entries that cite it.*
+
 **`#synth`-first turns a "medium" node into two one-liners (gcft-108).** Before writing any proof of an instance-shaped
 node, probe the whole chain the target Mathlib lemma wants. For `def:ff-infinite-places` the chain behind
 `integralClosure.isDedekindDomain (inftyValuation Fq).valuationSubring (RatFunc Fq) K` is entirely instance-found at
@@ -415,6 +414,10 @@ cite them by title. On the merged tree, `--lean` check 6 flags exactly the 7 nam
 `def:global-field`, and `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for each. Both reviews ask for
 the same tooling fix, and `gcft-03-dagcheck-proved-leanok` is that task. The gcft-103 worker filed it; its scope now
 covers both nodes.*
+
+*Resolved (2026-11-22, gcft-03 review): the tooling fix this note asks for has landed — see Part II, the note
+titled **`blueprint_dag_check.py --lean` now implements both senses of `\leanok` …**; the interim `#print axioms`
+procedure is no longer required (the tool is the kernel check); this note is kept verbatim for the entries that cite it.*
 
 **A merge race between two approved proof tasks touches only the three generated/ledger files; resolve it by
 regeneration, never by hand-merging numbers (gcft-103 second review).** Two parallel proof tasks that prove different
@@ -619,6 +622,10 @@ Classical.choice, Quot.sound]` for each. The "operator tooling task" it asks for
 (filed by the gcft-103 worker), whose deliverables include the header comment of `content.tex`. Its scope now also
 covers `def:arch-units-rep`, and its `depends_on` lists gcft-191; no second task was filed.*
 
+*Resolved (2026-11-22, gcft-03 review): the tooling fix this note asks for has landed — see Part II, the note
+titled **`blueprint_dag_check.py --lean` now implements both senses of `\leanok` …**; the interim `#print axioms`
+procedure is no longer required (the tool is the kernel check); this note is kept verbatim for the entries that cite it.*
+
 **`a ≡ 1 mod^× 𝔪_f` is encoded as `b / c`; the valuation-theoretic form is a theorem the next tasks must prove, not the
 definition (gcft-331 review).** `Modulus.raySubgroup` keeps the scaffold's encoding of `K_{𝔪,1}`: `a = b / c` with `b, c ∈ 𝓞 K`,
 `(c) + 𝔪_f = (1)` and `b − c ∈ 𝔪_f`, plus `0 < σ_v(a)` through `InfinitePlace.embedding_of_isReal` at `v ∈ 𝔪_∞`. I re-derived
@@ -663,6 +670,10 @@ reused upstream / proved here / NEW, keeping the "NEW name already exists upstre
 `gcft-03-dagcheck-proved-leanok`, which the gcft-103 worker filed. That task therefore also discharges follow-up (ii) of
 the gcft-331 entry. As the gcft-103 and gcft-101 workers did at their merges, its description and acceptance now also
 name the two gcft-331 nodes (15 names), and its `depends_on` also lists `gcft-331-ray-class-group`.*
+
+*Resolved (2026-11-22, gcft-03 review): the tooling fix this note asks for has landed — see Part II, the note
+titled **`blueprint_dag_check.py --lean` now implements both senses of `\leanok` …**; the interim `#print axioms`
+procedure is no longer required (the tool is the kernel check); this note is kept verbatim for the entries that cite it.*
 
 
 **A generated file that merges WITHOUT a conflict is not thereby correct — regenerate `scripts/.sorry-baseline` and
@@ -725,6 +736,55 @@ set above contains no further `\lean{}` name), and the `--lean` check-6 count (1
 17 of the gcft-331 merge note plus these two; false alarm, task `gcft-03`). A worker that promotes a downstream node
 should also extend `tasks/gcft-03-dagcheck-proved-leanok.yaml`'s running list, as gcft-108/103/101/191/331 did; gcft-105
 did not, which costs nothing (its acceptance says "plus any node completed since") but is the convention.
+
+*Resolved in part (2026-11-22, gcft-03 review): the "false alarm" is gone (Part II, the note
+titled **`blueprint_dag_check.py --lean` now implements both senses of `\leanok` …**), and the running list in
+`tasks/gcft-03-dagcheck-proved-leanok.yaml` is closed with that task; the kernel re-derivation of every `\leanok`
+promotion stays the rule, now as `--lean`'s check 6b.*
+
+**`blueprint_dag_check.py --lean` now implements both senses of `\leanok` in one kernel walk — it is the first check on
+any `\leanok` promotion, and it supersedes the interim `#print axioms` procedure (gcft-03 review).** The four notes above
+(**`\leanok` now also means …**, gcft-108; **`\leanok` has two meanings …**, gcft-103; **`\leanok` now has two readers …**,
+gcft-191; **The first in-repo `\leanok` nodes make … false negatives …**, gcft-331) are resolved by `gcft-03`: check 6 of
+`scripts/blueprint_dag_check.py --lean` runs ONE `lake env lean --run scripts/axiom_sweep.lean --names <file> Mathlib
+<CFT/local-cft modules>` (the gate's own reachability walk, factored into `AxiomSweep.axiomUsers`, over the root
+`GlobalClassFieldTheory` plus the upstream modules the blueprint reuses) and then asserts, per node: 6a every `\leanok`
+name resolves upstream or in a `GlobalClassFieldTheory.*` module (by the defining module's prefix, exactly as the sweep's
+`projectDecls` decides) and no node mixes the two (`MIXED \leanok NODE`); 6b every in-repo `\leanok` name reaches no
+axiom outside `propext`/`Classical.choice`/`Quot.sound` (`\leanok NAME NOT AXIOM-CLEAN: <decl> (<label>; <module>)
+reaches sorryAx`) — this is the kernel check, so a textually sorry-free declaration whose dependencies are sorried
+(e.g. `IsGlobalField.IdeleClassGroup`) is correctly refused; 6c no name of a to-prove node exists upstream (the gcft-00
+trap, now naming the defining module); 6d the build-free split of the statistics agrees with the build. *What a reviewer
+does from now on:* run `--lean` on every contribution that adds or moves a `\leanok` (≈20 s, about the gate's sweep);
+read `--lean --list` for the per-name class (`proved in-repo` / `reused upstream` / `to prove, axiom-clean` / `to prove,
+reaches sorryAx`); use its `info` line (to-prove nodes whose declarations are all axiom-clean) as the list of overdue
+`\leanok` promotions and route each to its certifying task. Three things the tool still does NOT check, and the reviewer
+does by eye: (1) that a proved theorem-like node also carries `\leanok` inside its `proof` environment (the parser reads
+the statement body only; all five such nodes on this tree do carry it); (2) that the node's `\lean{}` list is *the right*
+declarations (names, not statements — the gate's anchoring check and statement faithfulness remain judgement); (3) the
+`proof` text's citation of the proving lemma. Design facts worth keeping: the build-free statistics decide "proved
+in-repo" by the `-- blueprint: <label>` anchor on a project declaration (184 anchored labels = 176 to-prove + 8 proved
+in-repo on this tree; no reused node is anchored), so the anchors are now load-bearing for the figures and 6d fails on
+any drift — an anchored `\leanok` node whose names turn out upstream, or an unanchored one whose names are in-repo,
+prints `SPLIT DISAGREES WITH THE BUILD`. The refactor of `scripts/axiom_sweep.lean` is behaviour-preserving for the gate:
+`main`'s script and the new one print byte-identical output on the same build (`AXIOM SWEEP PASS — 1034 project decls
+scanned, 476 use sorryAx`; the worker also matched them on a scratch tree polluted with a raw axiom, a `native_decide`
+and a `sorry`: 4 VIOLATION lines each). Measured cost (worker, confirmed in spirit at review): `Lean.collectAxioms` costs
+≈0.7 s per name only under a bare `importModules` (no extension data — the sweep's and `--names`' environment); in an
+elaborated `#print axioms` scratch Lean v4.36 answers from the per-module `exportedAxiomsExt` table, ≈6 s for all 604
+names. Both agree name by name (the worker diffed all 604; I re-derived the 19 in-repo `\leanok` names plus two sorried
+controls); the tool keeps the single walk because its answer does not depend on which modules were elaborated with
+extension data. Extras shipped: `--content <file>` (check a scratch copy — how the negative tests are run without
+touching the blueprint) and `--list`.
+
+**`native_decide` on Lean v4.36 leaves `<decl>._native.native_decide.ax_1_1`, not `Lean.ofReduceBool` — the honesty
+checks catch it, comments that grep for the old name are stale (gcft-03).** Verified in a scratch
+(`theorem scratchNd : 2 + 2 = 4 := by native_decide` → `#print axioms` lists exactly `scratchNd._native.native_decide.ax_1_1`).
+The sweep's whitelist is positive (`propext`, `Classical.choice`, `Quot.sound`, `sorryAx`), so any such auxiliary axiom
+is a VIOLATION regardless of its name, and the gate's textual ban (check 5) fires first; `gcft-03` corrected the sweep's
+docstring accordingly. One comment is still stale — `scripts/global-cft-gate.sh` line 107, "(Lean.ofReduceBool)" — left
+alone because the gate script is outside a tooling task's scope; fix it at the next touch of that file (Part III,
+gcft-03 entry, follow-up (i)). Never write a check that looks for `Lean.ofReduceBool` by name.
 
 ---
 
@@ -3037,6 +3097,115 @@ review's scratch under `/tmp/gcft105-scratch/` (not committed; five minutes to r
 of_finiteDimensional K L` in `Galois/`, `FormationModule/` and `Reciprocity/` statements; `gcft-104`
 (`exists_isSeparable_functionField`) and `gcft-102` (the ring-of-integers `HasFiniteQuotients`) remain the two holes
 of `GlobalField.lean`.
+
+---
+
+### 2026-11-22 — task gcft-03-dagcheck-proved-leanok (review of `4882624`, which already contains `main` @ `67e8f45`; verdict approve)
+
+**Scope.** Review tooling only, exactly the deliverable of the task gcft-103's worker filed and four reviews asked for
+(follow-up (i) of gcft-108 and gcft-191, (ii) of gcft-101 and gcft-331). Five files, +422/−112 against `main`:
+`scripts/axiom_sweep.lean` (the reachability walk factored into `AxiomSweep.axiomUsers`; `moduleOf?`/`isProjectDecl`
+factored out of `projectDecls`; the sweep's classification and its output lines unchanged; new `--names <file>
+[<module> …]` mode, never run by the gate; docstring corrected for v4.36's `native_decide` axiom), `scripts/
+blueprint_dag_check.py` (two-tier check 6 = 6a–6d from one run of that mode; statistics split into reused upstream /
+proved in-repo / to prove; `--list`, `--content`, an informational "ready for `\leanok`" line), the header comment of
+`blueprint/src/content.tex` (lines 8–27, comment lines only — no node, no statement, no `\lean{}`/`\leanok`/`\uses`
+touched; `strip_comments` sees nothing new), the tool paragraph and `\leanok` bullet of `blueprint/README.md`, and the
+task file (`status: complete`; notes with the design, the validation on three trees, the negative tests and three
+notes for the reviewer). Five worker commits on base `f0dcdba` (the gcft-103 ledger commit): `d7a7591` (tooling),
+`0d9528c` (merge of `main` @ `e1955d5`), `8b2ab21` (task complete), `ab5ba2b` (merge of `main` @ `67e8f45`), `4882624`
+(notes); both merges conflict-free. No change under `GlobalClassFieldTheory/`, to any pin file, `lakefile.toml`, `lean-toolchain`,
+`lake-manifest.json`, `scripts/.sorry-baseline`, `dashboard/*`, `annotations.json`, `upstream-suggestions.md`, `upstream/`
+or this ledger (`git diff --name-only main...HEAD` is exactly the five files). `tend-task verify tasks` → valid.
+
+**Sync.** `git merge-base --is-ancestor main HEAD` holds (merge-base = `67e8f45` = `main`); nothing to merge, no
+regeneration needed, no addendum. Re-checked after the ledger commit.
+
+**Gate (`4882624`, my run, ≈23 s on the cached build).** `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`:
+build green (`Build completed successfully (10882 jobs)`, 0 `error:`); census 354 ≤ baseline 354 (unchanged — no Lean);
+dashboard fresh and agreeing (354; 0 strict; `git status` clean after the gate); aggregator complete; `AXIOM SWEEP PASS —
+1034 project decls scanned, 476 use sorryAx` (identical to `main`); anchoring OK; naming lint OK; **own-module warnings
+0**, 284 `declaration uses sorry` notices; 0 strict sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363
+mathlib=6c9a0a0`.
+
+**Reviewer's own checks (the deliverable is a checker, so it was checked against independent evidence, not against its
+own output).** (a) `python3 scripts/blueprint_dag_check.py` (static) → OK: 220 nodes (1 remark), 43 `\leanok` (35 reused
+upstream, 8 proved in-repo), 176 to-prove; 604 names = 238 reused + 19 proved in-repo + 347 to prove; acyclic; depth 41
+(the chain unchanged, `def:finite-place-intrinsic` → … → `thm:chebotarev`). (b) `--lean` → OK in 21 s: "all 257
+`\leanok` names resolve: 238 reused upstream, 19 proved in-repo (axioms within propext, Classical.choice, Quot.sound);
+none of the 347 NEW names of to-prove nodes exists upstream (347 realised in-repo, 0 not yet)"; info line: 3 ready
+nodes. (c) `--lean --list` classes: 19 `proved in-repo` (exactly the task description's 17 + gcft-105's
+`IsGlobalField.of_finiteDimensional`, `SeparableClosure.isGlobalField_fixedField`), 238 `reused upstream`, 31 `to prove,
+axiom-clean`, 316 `to prove, reaches sorryAx` — i.e. 50 project names clean / 316 `sorryAx` / 238 upstream, the
+worker's figures. (d) **Independent kernel evidence:** `#print axioms` in an elaborated `lake env lean` scratch importing
+the root, on all 19 in-repo `\leanok` names → `[propext, Classical.choice, Quot.sound]` each; two controls,
+`IsGlobalField.exists_isSeparable_functionField` (a sorried theorem) and `IsGlobalField.IdeleClassGroup` (textually
+sorry-free, sorried dependencies) → both list `sorryAx`, and the tool classes both as `to prove, reaches sorryAx`. (e)
+**Sweep equivalence:** `main`'s `scripts/axiom_sweep.lean` and the refactored one, run on the same build → byte-identical
+stdout/stderr (`AXIOM SWEEP PASS — 1034 project decls scanned, 476 use sorryAx`), exit 0 both — the gate's check (3) is
+unchanged in behaviour and cost. (f) **Negative tests**, four scratch copies of `content.tex` under `/tmp` via
+`--content` (nothing committed), each `blueprint DAG check: FAILED`, exit 1: `\leanok` on `thm:ff-separating-
+transcendental` → `\leanok NAME NOT AXIOM-CLEAN: IsGlobalField.exists_isSeparable_functionField (…; GlobalClassFieldTheory.
+Foundations.GlobalField) reaches sorryAx`; `Polynomial.degree` added to a to-prove node → `NEW NAME ALREADY EXISTS
+UPSTREAM (reuse it): Polynomial.degree (…; Mathlib.Algebra.Polynomial.Degree.Defs)`; `Polynomial.degree` added to
+`def:global-field` → `MIXED \leanok NODE: def:global-field: reused upstream Polynomial.degree; in-repo IsGlobalField, …`;
+`\leanok` on `def:idele-class-group` → four `NOT AXIOM-CLEAN` lines including the textually sorry-free
+`IsGlobalField.IdeleClassGroup`. (g) The per-name mode by hand: `MISSING` / `UPSTREAM <module>` / `PROJECT <module>
+<axioms>` lines and `END <n>` as documented; empty file → `END 0`; a bad flag → usage, exit 2; an unknown module →
+`uncaught exception: unknown module prefix`, exit 1, which `lean_probe` turns into a `SystemExit` naming the probe (also
+when `END` or any name is missing); stderr empty on normal runs. (h) Static-split arithmetic re-derived from the parser:
+184 anchored labels = 176 to-prove + 8 proved in-repo; 0 anchors without a node; 0 to-prove nodes without an anchor; no
+`\leanok` node with an empty `\lean{}`; no duplicate `\lean{}` name; the 1 remark is unlabelled-by-`\lean{}` and not
+`\leanok`. (i) `native_decide` on v4.36 re-verified (Part II note above). (j) By eye, the check the tool does not make:
+all five proved nodes with a `proof` environment (`def:global-field`, `def:arch-units-rep`, `thm:polynomial-finite-
+quotients`, `thm:finite-ext-global`, `thm:fixed-field-global`) carry `\leanok` inside it; the three `definition` nodes
+have none. (k) Code reading: every new Lean `def` has a docstring; `main`'s argument dispatch is total (`[]` → sweep,
+`--names file …` → report, else usage); no `partial`, no `unsafe`, no `IO` outside `main`/`sweepMain`/`namesMain`;
+`py_compile` OK; `import generate` is side-effect free (its `main` is `__name__`-guarded); no stale `lean_check`/
+"NEW for gcft-01" text; no new line over 100 characters (the two long lines in `axiom_sweep.lean` are `main`'s output
+strings, kept verbatim for (e)). (l) Three ledgers read: this one; CFT_clean's at `e73f1a8` (latest §G43; 792 strict /
+431 respectTransparency, 170 `erw`, 33 `maxHeartbeats`, 1688 soft `change`); local-cft's at `3a96363` (0 / 0 / 0 sorries;
+6 soft `convert`, all annotated). Neither moved; nothing in this contribution leans on either.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS (nothing to judge)** — no declaration and no
+blueprint node changed; the `content.tex` diff is the header comment, which the parser strips; the 19 in-repo `\leanok`
+claims that this tool now certifies were each re-derived at the kernel (d). 2 right stacks: **PASS** — no Lean; the
+tool decides "upstream" by the defining module's prefix, exactly as the gate's sweep, so it cannot be fooled by a
+same-named local copy of a dependency notion (such a copy resolves as PROJECT and a reused node naming it would be
+`MIXED`/`SPLIT DISAGREES`). 3 reference discipline: **PASS** — no mathematical text touched; tooling text cites only
+this repo's own conventions. 4 genuinely proved: **PASS** — no proof; the checker's correctness is established by
+(d)(e)(f), not by its own report. 5 quality: **PASS** — zero own-module warnings (unchanged modules); scripts clean (k);
+docstrings and the three documents (tool, `content.tex` header, `blueprint/README.md`) agree with each other and with
+every node task's Protocol. Dependency proposal: **n/a** (`STATEMENT-HEADERS CHANGED`: n/a); the two open proposals are
+`main`'s and untouched. Sync with `main`: HEAD `4882624` contains `main` @ `67e8f45`. Debt ledger: updated and committed
+(this entry; Part II resolution pointers on the four superseded notes and two new notes).
+
+**Mirror.** Re-synced to `4882624`: byte-identical regeneration, no figure moves — sorry frontier **354** (52 files),
+284 sorried declarations, baseline 354; strict 0; soft 2 (1 file, 1 key); dependency rows unchanged (`cft` `e73f1a875`
+792 / 431; `localClassFieldTheory` `3a963635f` 0 / 0 / 0, 6 soft; `mathlib` `6c9a0a07`); 2 open proposals, 6 reserved.
+New in the mirror text: the `--lean`-certified `\leanok`/name split (43 = 35 + 8; 604 = 238 + 19 + 347). **Debt
+added:** none — no marker of any class, `annotations.json` unchanged, no import. **Debt removed:** none to remove — no
+declaration touched; the one soft key `Foundations.AdeleRing::change::mulSingle` stays routed to `gcft-116`. **Net
+delta:** strict 0 → 0, soft 2 → 2, inherited 0 → 0. **Frontier (against `main` `67e8f45`):** 354 → 354 sorries, 284 →
+284 sorried declarations, `\leanok` nodes 43 → 43, to-prove 176 → 176, sweep `sorryAx` users 476 → 476 — a
+frontier-neutral task by design; what moved is the *measurement*: the review tool's verdict on `main` was FAILED-for-
+the-wrong-reason since gcft-108 and is OK again, and its figures are now certified by the build (6d). **Inherited:**
+none — no Lean, no dependency contact. **Lessons learnt** (Part II, the two new notes): a `\leanok` is a claim about the
+kernel state of the tree and is now checked as such in one walk; `collectAxioms` is cheap only in an elaborated
+environment; `native_decide`'s axiom name changed on v4.36 and must never be matched by name. Part IV unchanged (no
+Mathlib ask arises); `dashboard/upstream-suggestions.md` unchanged.
+
+**Follow-ups (non-blocking).** (i) `scripts/global-cft-gate.sh` line 107: the comment "(Lean.ofReduceBool)" is stale on
+v4.36 (the axiom is `<decl>._native.native_decide.ax_1_1`; the ban and the sweep are unaffected) — a one-line comment fix
+at the next touch of the gate script (operator-owned tooling; fold into the next tooling pass). (ii) A check 6e for the
+next tooling pass: a proved in-repo node of a theorem-like environment must also carry `\leanok` inside its `proof`
+(≈10 lines in `parse`: record `\leanok` of the `proof` body on the target node); today this is the reviewer's by-eye
+check (j). (iii) Three to-prove nodes are already axiom-clean and await their `\leanok` from the tasks that certify
+them: `def:finite-place-intrinsic` → `gcft-106-height-one-to-finite-place` ("Blueprint certification"); `def:place` →
+`gcft-141-place-action` (also listed by `gcft-197`); `def:global-dirichlet-density` → `gcft-361-ff-chebotarev`. Until
+then `--lean`'s info line keeps naming them; a reviewer of any of those tasks checks the promotion landed (the tool now
+makes the check free). (iv) The task file's `depends_on` was not extended with `gcft-105` and its description still says
+"seventeen names" (the notes record 19) — moot now that gcft-105 is merged and the task is complete; no action.
 
 ---
 
