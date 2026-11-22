@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-115-finite-place-local-field
 title: "Ch0 Foundations: Completions of global fields at finite places are local fields"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-114-global-valuation-subring-dvr
@@ -76,3 +76,45 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session gcft-115 (2026-11-22; the branch was fast-forwarded to main@d21ac13 before any edit) —
+  COMPLETE: the listed sorry is gone, census 306 -> 305 (delta -1, as targeted).
+  - Proved `IsGlobalField.FinitePlace.instHasFiniteQuotients` (axiom-clean: propext, Classical.choice,
+    Quot.sound; no sorryAx) by the blueprint route: `have := v.finite_residueField` (gcft-114) +
+    `.of_isDiscreteValuationRing v.val`, where `Ring.HasFiniteQuotients.of_isDiscreteValuationRing` is a
+    NEW general helper (Mathlib namespace of `Ring.HasFiniteQuotients.of_module_finite`, written with
+    `_root_` directly above its user, `-- blueprint: thm:finite-place-local-field`, added to the node's
+    \lean{} list): a DVR with finite residue field has finite quotients — a nonzero ideal is
+    `span {ϖ ^ n} = 𝔪 ^ n` (`IsDiscreteValuationRing.ideal_eq_span_pow_irreducible`,
+    `Irreducible.maximalIdeal_eq`, `Ideal.span_singleton_pow`) and `A ⧸ 𝔪 ^ n` is finite
+    (`IsLocalRing.finite_quotient_iff`). Statements untouched; the node's statement/proof text now spell
+    the route out.
+  - `IsGlobalField.FinitePlace.instIsNonarchimedeanLocalFieldCompletion` is unchanged (the gateway applied
+    with `R = v`; instance resolution now finds the proved `instHasFiniteQuotients`). Reachability trace
+    (kernel walk over the full build of this tree, same edges as scripts/axiom_sweep.lean, script
+    /tmp/scratch115/Trace.lean; upstream checked sorry-free on the way: no non-project constant reaches
+    sorryAx): `#print axioms` = [propext, sorryAx, Classical.choice, Quot.sound], and the ONLY sorried
+    constant it reaches is `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion`
+    — the gateway, pending upstream/local-cft/0001-adic-completion-local-field (gcft-113). So by the
+    task's "Pending upstream" clause the node is done; it gets \leanok only at the pin bump.
+    `instHasFiniteQuotients` and `of_isDiscreteValuationRing` reach no sorryAx at all.
+  - Whole-tree walk (1380 project constants, 329 reaching sorryAx, 57 reaching the gateway): reaching
+    sorryAx ONLY through the gateway are the gateway itself, `instIsNonarchimedeanLocalFieldCompletion`
+    and four auxiliary `_proof_` constants (of FinitePlace.frobenius, IdeleGroup.localUnitsRepIsoCoind,
+    Place.invComap, Place.localSymbolComap — their parents reach other sorries). Hence the bump makes
+    thm:finite-place-local-field axiom-clean (all three names in-repo): recorded in the proposal's README
+    (dated update under verification item 9; adoption step 4 now sweeps \leanok onto this node). The
+    README's adoption diff still applies to this tree (`git apply --check`: hunks 2/3 at offsets 2/7),
+    and the helper keeps elaborating after it: `IsLocalRing.finite_quotient_iff` comes from
+    Mathlib.NumberTheory.LocalField.Basic, which local-cft's new AdicCompletion.lean imports publicly.
+  - Upstream suggestion S32 (dashboard/upstream-suggestions.md, index row + entry): the DVR lemma;
+    import-minimal `module` probe (DiscreteValuationRing.Basic + LocalRing.Quotient +
+    Ideal.Quotient.HasFiniteQuotients.Basic, each needed) axiom-clean; not in Mathlib (greps;
+    `first | infer_instance | exact?` fails under `import Mathlib`).
+  - Debt: none added (0 strict sites, no set_option / erw / seam); 0 own-module warnings (a 101-character
+    docstring line was rewrapped at source).
+  - Validation on the committed tree (main@d21ac13 + this task): `lake build` green (10938 jobs);
+    `python3 scripts/blueprint_dag_check.py --lean` OK (critical path unchanged at 38: the node stays
+    to-prove until the bump); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 305 <=
+    305, dashboard fresh, AXIOM SWEEP PASS 1380 decls / 329 sorryAx (main 1379 / 330), anchoring and
+    naming OK, 0 own-module warnings, 239 sorry notices (main 240), 0 strict, pins OK).
