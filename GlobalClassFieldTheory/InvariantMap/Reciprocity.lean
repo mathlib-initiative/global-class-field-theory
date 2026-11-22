@@ -5,6 +5,7 @@ Authors: Global Class Field Theory contributors
 -/
 module
 
+public import GlobalClassFieldTheory.InvariantMap.CyclotomicNormGroup
 public import GlobalClassFieldTheory.InvariantMap.CyclotomicSplitting
 public import GlobalClassFieldTheory.FunctionField.ConstantFieldExtension
 public import LocalClassFieldTheory.Reciprocity
@@ -150,11 +151,17 @@ theorem FunctionField.normResidueSymbol_eq_one_constantFieldExtension (K : Type)
 /-- **Norm groups of the cyclotomic extensions of `ℚ_p`**: let `v` be the finite place of `ℚ` above
 the prime `p` and `L = ℚ_p(ζ_{p^r})`. A unit `x` of `ℚ_p` is a norm from `L` iff `x = p^k u` with
 `k ∈ ℤ` and `u ∈ ℤ_pˣ`, `u ≡ 1 mod p^r`: `N_{L/ℚ_p}(Lˣ) = ⟨p⟩ × (1 + p^rℤ_p)`. (Elementary given
-local-cft's finite reciprocity `LocalField.normResidueMulEquiv`: `p = N(1 - ζ)`; `1 + p^rℤ_p` lies
+local-cft's finite reciprocity `LocalField.normResidueMulEquiv`: `p = N(ζ - 1)`; `1 + p^rℤ_p` lies
 in `N(Lˣ)`, its elements being `[L : ℚ_p]`-th powers of principal units (for `p = 2`, `r ≥ 2`,
-together with `N(ℤ_2[ζ]ˣ) ⊆ N(ℤ_2[i]ˣ) ⊆ 1 + 4ℤ_2`); equality by
-`[ℚ_pˣ : N(Lˣ)] = [L : ℚ_p] = φ(p^r)`. Not an NSW statement: it is the only ramified input of the
-route to NSW (8.1.15) chosen by task gcft-267, which never evaluates a ramified local symbol.) -/
+together with `5^{2^{r-2}} = N(2 + i)`); equality by `[ℚ_pˣ : N(Lˣ)] = [L : ℚ_p] = φ(p^r)`. Not an
+NSW statement: it is the only ramified input of the route to NSW (8.1.15) chosen by task gcft-267,
+which never evaluates a ramified local symbol.)
+
+The proof transports `IsCyclotomicExtension.Padic.mem_range_norm_iff`, the same statement over
+Mathlib's `ℚ_[p]`, along a ring isomorphism `K_v ≃+* ℚ_[p]` comparing the valuations
+(`IsGlobalField.FinitePlace.exists_padic_ringEquiv`): `L` is a cyclotomic extension of `ℚ_[p]`
+through it, with the same norms (`Algebra.norm_eq_of_equiv_equiv`). In particular it does not
+depend on the local-field instance of `K_v`. -/
 -- blueprint: thm:cyclotomic-norm-group
 theorem Padic.mem_range_norm_cyclotomic_iff (p : ℕ) [Fact p.Prime] (r : ℕ)
     (v : IsGlobalField.FinitePlace ℚ) (hv : v.val.valuation (p : ℚ) < 1) (L : Type) [Field L]
@@ -163,8 +170,74 @@ theorem Padic.mem_range_norm_cyclotomic_iff (p : ℕ) [Fact p.Prime] (r : ℕ)
     x ∈ (Units.map (Algebra.norm v.completion : L →* v.completion)).range ↔
       ∃ (k : ℤ) (u : (v.completion)ˣ), u ∈ v.integers.toSubring.toSubmonoid.units ∧
         Valued.v ((u : v.completion) - 1) ≤ Valued.v ((p : v.completion) ^ r) ∧
-          (x : v.completion) = (p : v.completion) ^ k * u :=
-  sorry
+          (x : v.completion) = (p : v.completion) ^ k * u := by
+  obtain ⟨e, he⟩ := IsGlobalField.FinitePlace.exists_padic_ringEquiv p v hv
+  -- `L` as a `ℚ_p`-algebra through `e`
+  let : Algebra ℚ_[p] L := ((algebraMap v.completion L).comp e.symm.toRingHom).toAlgebra
+  have hcomp (a : v.completion) : algebraMap ℚ_[p] L (e a) = algebraMap v.completion L a := by
+    simp [RingHom.algebraMap_toAlgebra]
+  have hrange : Set.range (algebraMap ℚ_[p] L) = Set.range (algebraMap v.completion L) := by
+    ext y
+    exact ⟨fun ⟨a, ha⟩ => ⟨e.symm a, by rw [← ha, ← hcomp, e.apply_symm_apply]⟩,
+      fun ⟨a, ha⟩ => ⟨e a, by rw [hcomp, ha]⟩⟩
+  have : IsCyclotomicExtension {p ^ r} ℚ_[p] L := by
+    obtain ⟨h1, h2⟩ := (IsCyclotomicExtension.iff_adjoin_eq_top {p ^ r} v.completion L).1
+      inferInstance
+    refine (IsCyclotomicExtension.iff_adjoin_eq_top {p ^ r} ℚ_[p] L).2 ⟨h1, ?_⟩
+    rw [eq_top_iff]
+    intro y _
+    have hy : y ∈ (Algebra.adjoin v.completion
+        {b : L | ∃ n ∈ ({p ^ r} : Set ℕ), n ≠ 0 ∧ b ^ n = 1}).toSubsemiring := by
+      rw [h2]; trivial
+    rw [Algebra.adjoin_toSubsemiring, ← hrange, ← Algebra.adjoin_toSubsemiring] at hy
+    exact hy
+  -- the norm from `L` to `K_v` is the norm to `ℚ_p`, transported by `e`
+  have hnorm (y : L) : Algebra.norm v.completion y = e.symm (Algebra.norm ℚ_[p] y) :=
+    Algebra.norm_eq_of_equiv_equiv e (RingEquiv.refl L) (RingHom.ext fun a => hcomp a) y
+  have hN : x ∈ (Units.map (Algebra.norm v.completion : L →* v.completion)).range ↔
+      Units.map e.toMonoidHom x ∈ (Units.map (Algebra.norm ℚ_[p] : L →* ℚ_[p])).range := by
+    constructor
+    · rintro ⟨y, rfl⟩
+      exact ⟨y, Units.ext (by simp [hnorm])⟩
+    · rintro ⟨y, hy⟩
+      refine ⟨y, Units.ext ?_⟩
+      have : Algebra.norm ℚ_[p] (y : L) = e x := congrArg Units.val hy
+      simp [hnorm, this]
+  -- the valuation of `K_v` read through `e`
+  have h1 : ‖e 1‖ = 1 := by simp
+  have hunit (u : (v.completion)ˣ) :
+      u ∈ v.integers.toSubring.toSubmonoid.units ↔ ‖e u‖ = 1 := by
+    rw [Submonoid.mem_units_iff]
+    change Valued.v (u : v.completion) ≤ 1 ∧
+      Valued.v ((u⁻¹ : (v.completion)ˣ) : v.completion) ≤ 1 ↔ _
+    have hv1 : Valued.v (1 : v.completion) = 1 := Valuation.map_one _
+    rw [← hv1, he, he, h1]
+    have hmul : ‖e u‖ * ‖e ((u⁻¹ : (v.completion)ˣ) : v.completion)‖ = 1 := by
+      rw [← norm_mul, ← map_mul, Units.mul_inv, map_one, norm_one]
+    constructor
+    · rintro ⟨ha, hb⟩
+      nlinarith [norm_nonneg (e u), norm_nonneg (e ((u⁻¹ : (v.completion)ˣ) : v.completion))]
+    · intro h
+      rw [h, one_mul] at hmul
+      exact ⟨h.le, hmul.le⟩
+  rw [hN, IsCyclotomicExtension.Padic.mem_range_norm_iff p r L]
+  constructor
+  · rintro ⟨k, u, hu1, hu, hx⟩
+    have hu0 : e.symm u ≠ 0 := by
+      rw [Ne, map_eq_zero_iff _ e.symm.injective]
+      rintro rfl
+      simp at hu1
+    refine ⟨k, Units.mk0 _ hu0, (hunit _).2 (by simpa using hu1), ?_, ?_⟩
+    · rw [he]
+      simpa using hu
+    · apply e.injective
+      rw [map_mul, map_zpow₀, map_natCast, Units.val_mk0, e.apply_symm_apply]
+      exact hx
+  · rintro ⟨k, u, hu1, hu, hx⟩
+    refine ⟨k, e u, (hunit u).1 hu1, ?_, ?_⟩
+    · rw [he] at hu
+      simpa using hu
+    · simp [hx]
 
 /-- **The reciprocity law over `ℚ`**: for every finite Galois `L / ℚ`, `∑_v inv_v(x) = 0` for every
 `x ∈ H²(Gal(L/ℚ), Lˣ)`. (NSW (8.1.15) proof, after its reduction to `k = ℚ`. Deviation from NSW
