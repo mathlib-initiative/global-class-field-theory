@@ -110,3 +110,16 @@ notes: |
   Follow-up for the reviewer (not done, protocol "keep edits local to your decls"): gcft-130's
   `IsGlobalField.exists_valuationOfNeZero_of_forall_ne_mem` inlines the same class-group step (~20
   lines) and could call `HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq`.
+
+  Sync with `main` (2026-11-22): merged `main` @ 908975e (gcft-282, gcft-224 since this task's
+  base 7d997b2). Conflicts only in the generated files dashboard/SUMMARY.md and
+  scripts/.sorry-baseline, regenerated on the merged tree: census 277 = main's 279 − 2 (this task).
+  Lean (InvariantMap/CyclotomicNormGroup.lean, InvariantMap/Reciprocity.lean,
+  SecondInequality/KummerTheory.lean, the root aggregator), blueprint, TechDebt.md,
+  dashboard/upstream-suggestions.md and task files auto-merged, disjoint from this task (no
+  S-number collision: this task files no new suggestion, it only updates S8). Merged-tree checks:
+  lake build green, 0 own-module warnings; blueprint_dag_check.py --lean OK; gate PASS (census 277 ≤
+  277, dashboard fresh, axiom sweep 1609 decls / 307 sorryAx, anchoring OK, 0 strict sites, pins
+  OK); #print axioms of IsGlobalField.sUnits_fg, IsGlobalField.rank_sUnits, NumberField.rank_sUnits,
+  IsDedekindDomain.HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq and FunctionField.rank_sUnits
+  = [propext, Classical.choice, Quot.sound].
