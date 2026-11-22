@@ -194,9 +194,11 @@ notes: |
   Revision (2026-11-22, after the gcft-196 review's request_changes — merge race only, every content
   check PASS; nothing in the proofs, statements or blueprint changed). The review asked for a merge of
   main @ d21ac13; main had reached b04818c (gcft-129) when this session began and moved to 9e1c1d8
-  (gcft-333) and b5cda3d (gcft-126) during it, so two unfinished merges were aborted and main @ b5cda3d
-  (gcft-194, gcft-129, gcft-333, gcft-126) was merged directly, in one merge commit. Conflicts (all five
-  predicted by the review): Archimedean/InvariantMap.lean — two hunks, both in the module docstring,
+  (gcft-333), b5cda3d (gcft-126), 4c9ca72 (gcft-115) and c08e4ff (gcft-117) during it. Three unfinished
+  merges were aborted; main @ b5cda3d (gcft-194, gcft-129, gcft-333, gcft-126) was merged as 4c4aaf7
+  (gate PASS on that tree: census 298 = 300 - 2, sweep 1442 decls / 321 sorryAx) and main @ c08e4ff
+  (gcft-115, gcft-117) on top of it, with bookkeeping conflicts only. Conflicts of the first merge (all
+  five predicted by the review): Archimedean/InvariantMap.lean — two hunks, both in the module docstring,
   resolved by the review's recipe (Main definitions: main's Real.brauerAddEquiv and
   OpenNormalSubgroup.instOrderBot bullets, then ClassFieldTheory.unitsNormResidueMulEquiv;
   Implementation notes: main's paragraph through "... where Complex.invReal applies.", then the
@@ -204,22 +206,25 @@ notes: |
   `sorry` value (...) is pinned by its type." — the four sorries left in the file are Prop-valued: the
   two herbrandG_units and Place.inv_inf/inv_res — then the shared LiesOver sentence; every line <= 100
   characters); every proof auto-merged and `git diff main` on the file is exactly this task's additions.
-  dashboard/upstream-suggestions.md: main's S31-S34 first, this task's entry renumbered S35 (S29/S30/
-  S31/S32 in the notes above all mean S35); TechDebt.md: main's side first everywhere (mirror paragraph
-  and table verbatim + a sync addendum with the merged-tree figures; Part II main's notes, then the two
-  gcft-196 notes; Part III the gcft-196 review entry moved after main's entries, then a merge note;
-  Part IV main's M20-M22, then this task's entry renumbered M23 — gcft-129 took M21, gcft-126 M22);
-  dashboard/SUMMARY.md and scripts/.sorry-baseline regenerated on the merged tree.
+  dashboard/upstream-suggestions.md: main's rows and sections first, this task's entry last — S35 at the
+  first merge, S37 at the second (gcft-115 and gcft-117 took S35 and S36; S29/S30/S31/S32 in the notes
+  above and S35 in the message of 4c4aaf7 all mean S37); TechDebt.md: main's side first everywhere
+  (mirror paragraph and table verbatim + a sync addendum with the merged-tree figures; Part II main's
+  notes, then the two gcft-196 notes; Part III the gcft-196 review entry moved after main's entries,
+  then a merge note; Part IV main's M20-M24, then this task's entry — M23 at the first merge (gcft-129
+  took M21, gcft-126 M22), M25 at the second (gcft-115 and gcft-117 took M23 and M24));
+  dashboard/SUMMARY.md and scripts/.sorry-baseline regenerated on each merged tree.
 
-  Merged-tree validation (main @ b5cda3d + this task): `lake build` green (10942 jobs; 0 own-module
-  warnings; 234 sorry notices); `python3 dashboard/generate.py`; `python3 scripts/sorry_census.py
-  --set-baseline` -> 298 = 300 (main) - 2 (Archimedean.InvariantMap 6 -> 4; no other row moves);
-  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 298 <= 298; dashboard fresh; AXIOM
-  SWEEP PASS — 1442 project decls scanned, 321 use sorryAx (main 1400 / 323); 0 own-module warnings;
-  0 strict sites; pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0); `python3
-  scripts/blueprint_dag_check.py --lean` -> OK (72 \leanok nodes = 35 + 37; 517 \leanok names resolve:
-  248 upstream, 269 in-repo axiom-clean); `python3 scripts/blueprint_uses_walk.py`: 0 real unreachable
-  pairs (the standing 5 aux-cache artifacts, none of this node's).
+  Merged-tree validation (final tree: main @ c08e4ff + this task): `lake build` green (10942 jobs; 0
+  own-module warnings; 231 sorry notices); `python3 dashboard/generate.py`; `python3
+  scripts/sorry_census.py --set-baseline` -> 295 = 297 (main) - 2 (Archimedean.InvariantMap 6 -> 4; no
+  other row moves); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 295 <= 295;
+  dashboard fresh; AXIOM SWEEP PASS — 1471 project decls scanned, 318 use sorryAx (main 1429 / 320);
+  0 own-module warnings; 0 strict sites; pins cft=e73f1a8 localClassFieldTheory=3a96363
+  mathlib=6c9a0a0); `python3 scripts/blueprint_dag_check.py --lean` -> OK (73 \leanok nodes = 35 + 38;
+  524 \leanok names resolve: 248 upstream, 276 in-repo axiom-clean); `python3
+  scripts/blueprint_uses_walk.py` (on both merged trees): 0 real unreachable pairs (the standing 5
+  aux-cache artifacts, none of this node's).
 
   Correction to the inherited-debt figure above (as the review notes): the "only 51 dependency constants
   are new" baseline (every constant of Archimedean/* except the 19 roots) wrongly included the roots' own
