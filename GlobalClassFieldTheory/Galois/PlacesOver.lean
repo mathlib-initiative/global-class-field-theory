@@ -50,8 +50,8 @@ For `w` over `v` the completion `L_w` is an algebra over `K_v` (the continuous e
   `IsGlobalField.FinitePlace.exists_smul_eq_of_comap_eq`,
   `IsGlobalField.FinitePlace.finite_comap_eq` and
   `NumberField.InfinitePlace.finite_setOf_comap_eq`);
-  `IsGlobalField.FinitePlace.exists_comap_eq`: every finite place has a finite place above it in a
-  finite extension.
+  `IsGlobalField.Place.exists_comap_eq`: every place has a place above it in a finite extension
+  (from `IsGlobalField.FinitePlace.exists_comap_eq`).
 * `ValuationSubring.exists_heightOneSpectrum_of_comap_eq`: a valuation subring over a proper
   valuation subring `A` is a localisation of the integral closure of `A`, when that is Dedekind;
   `ValuationSubring.comap_algebraMap_injective_of_isPurelyInseparable`: in a purely inseparable
@@ -86,10 +86,10 @@ integral closure of `v` in `L` (a Dedekind domain) at the primes over `𝔪_v`, 
 acts transitively (Mathlib's `Algebra.IsInvariant.exists_smul_of_under_eq`); a general finite
 `L / K` is reduced to its separable closure `E` with the Frobenius `L → E`, `x ↦ x ^ p ^ n`
 (`IsPurelyInseparable.iterateFrobenius`). The Mathlib-shaped helpers are
-`dashboard/upstream-suggestions.md`, S25. `Place.exists_comap_eq` is stated for algebraic `L / K`,
-where it is false (an algebraically closed field has no discrete valuation subring); it holds for
-finite `L / K` (`FinitePlace.exists_comap_eq` and Mathlib's
-`NumberField.InfinitePlace.comap_surjective`).
+`dashboard/upstream-suggestions.md`, S25. `Place.exists_comap_eq` (from
+`FinitePlace.exists_comap_eq` and Mathlib's `NumberField.InfinitePlace.comap_surjective`) is stated
+for finite `L / K`: the algebraic form fails, an algebraically closed field having no discrete
+valuation subring.
 
 ## References
 
@@ -583,7 +583,7 @@ theorem exists_heightOneSpectrum_of_comap_eq (hA : A ≠ ⊤) {W : ValuationSubr
   obtain ⟨Q, hQ⟩ := HeightOneSpectrum.exists_valuationSubringAtPrime_eq L hWtop
     (algebraMap_mem_of_comap_eq A (B := B) hW)
   refine ⟨Q, (Ideal.liesOver_iff _ _).2 (Ideal.ext fun a ↦ ?_), hQ⟩
-  rw [Ideal.under, Ideal.mem_comap,
+  rw [Ideal.under_def, Ideal.mem_comap,
     ← HeightOneSpectrum.algebraMap_mem_nonunits_valuationSubringAtPrime_iff (K := L), hQ,
     ← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply A K L,
     ← mem_nonunits_comap, hW]
@@ -613,8 +613,8 @@ theorem finite_setOf_comap_eq [FiniteDimensional K L] (v : InfinitePlace K) :
     rw [← comap_mk, mk_embedding, mk_embedding, hw]
   rcases mk_eq_iff.1 hw' with h | h
   · exact Or.inl h
-  · refine Or.inr (?_ : w.embedding.comp (algebraMap K L) = ComplexEmbedding.conjugate v.embedding)
-    rw [← h, ComplexEmbedding.conjugate, ComplexEmbedding.conjugate, star_star]
+  · refine Or.inr (?_ : w.embedding.comp (algebraMap K L) = star v.embedding)
+    rw [← h, star_star]
 
 end NumberField.InfinitePlace
 
@@ -829,8 +829,8 @@ place `u` of the separable closure `E` of `K` in `L` over `v`
 (`exists_comap_eq_of_isSeparable`) and its pullback along the Frobenius `F : L → E`,
 `F(x) = x ^ p ^ n` (`ValuationSubring.comap_iterateFrobenius_comap`), a discrete valuation ring
 (`ValuationSubring.isDiscreteValuationRing_comap`). This is `Place.exists_comap_eq` at finite
-places, for finite extensions (`Place.exists_comap_eq` itself is stated for algebraic `L / K`,
-where it fails: an algebraically closed field has no discrete valuation subring). -/
+places, stated for finite `L / K`: the algebraic form fails, an algebraically closed field having
+no discrete valuation subring. -/
 -- blueprint: thm:place-action-transitive
 theorem exists_comap_eq [FiniteDimensional K L] (v : FinitePlace K) :
     ∃ w : FinitePlace L, w.comap K = v := by
@@ -853,19 +853,28 @@ end FinitePlace
 
 namespace Place
 
-/-- Every place of `K` has a place of the algebraic extension `L` above it. -/
+/-- Every place of `K` has a place of the finite extension `L` above it: at finite places by
+`FinitePlace.exists_comap_eq`, at infinite places by Mathlib's
+`NumberField.InfinitePlace.comap_surjective`. (NSW VIII §1: for each `𝔭` there are primes
+`𝔓 ∣ 𝔭`.) -/
 -- blueprint: thm:place-action-transitive
-theorem exists_comap_eq [Algebra.IsAlgebraic K L] (v : Place K) : ∃ w : Place L, w.comap K = v :=
-  sorry
+theorem exists_comap_eq [FiniteDimensional K L] (v : Place K) : ∃ w : Place L, w.comap K = v := by
+  rcases v with v | v
+  · obtain ⟨w, hw⟩ := FinitePlace.exists_comap_eq (L := L) v
+    exact ⟨.inl w, congrArg Sum.inl hw⟩
+  · obtain ⟨w, hw⟩ := NumberField.InfinitePlace.comap_surjective (K := L) v
+    exact ⟨.inr w, congrArg Sum.inr hw⟩
 
 variable (L) in
 /-- A chosen place `w ∣ v` of `L` above a place `v` of `K` (NSW VIII §1: "for each `𝔭` we fix a
 prime `𝔓 ∣ 𝔭`"); the constructions below do not depend on the choice. -/
 -- blueprint: thm:place-action-transitive
-def over [Algebra.IsAlgebraic K L] (v : Place K) : Place L :=
+def over [FiniteDimensional K L] (v : Place K) : Place L :=
   (exists_comap_eq (L := L) v).choose
 
-instance liesOver_over [Algebra.IsAlgebraic K L] (v : Place K) : (over L v).LiesOver v :=
+/-- The chosen place `over L v` lies over `v`: the specification of `Place.over`. -/
+-- blueprint: thm:place-action-transitive
+instance liesOver_over [FiniteDimensional K L] (v : Place K) : (over L v).LiesOver v :=
   ⟨(exists_comap_eq (L := L) v).choose_spec⟩
 
 variable (K) in

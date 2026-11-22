@@ -1064,7 +1064,7 @@ along the automorphism $\sigma^{-1}$, hence again a discrete valuation ring.
 \label{thm:place-action-transitive}
 \lean{IsGlobalField.Place.exists_smul_eq_of_comap_eq, IsGlobalField.Place.finite_comap_eq,
   IsGlobalField.Place.exists_comap_eq, IsGlobalField.Place.over,
-  IsGlobalField.FinitePlace.exists_smul_eq_of_comap_eq,
+  IsGlobalField.Place.liesOver_over, IsGlobalField.FinitePlace.exists_smul_eq_of_comap_eq,
   IsGlobalField.FinitePlace.finite_comap_eq_of_isSeparable, IsGlobalField.FinitePlace.finite_comap_eq,
   IsGlobalField.FinitePlace.exists_comap_eq_of_isSeparable, IsGlobalField.FinitePlace.exists_comap_eq,
   NumberField.InfinitePlace.finite_setOf_comap_eq,
@@ -1077,11 +1077,13 @@ along the automorphism $\sigma^{-1}$, hence again a discrete valuation ring.
   ValuationSubring.comap_algebraMap_injective_of_isPurelyInseparable,
   ValuationSubring.algebraMap_mem_of_comap_eq, ValuationSubring.exists_heightOneSpectrum_of_comap_eq}
 \uses{def:place-action}
+\leanok
 For $L/K$ finite Galois, $\Gal(L/K)$ acts transitively on the places of $L$ over a given place of $K$,
 and there are finitely many of them. (NSW VIII~\S1: $I_K(\mathfrak p)=\prod_{\sigma\in G/G_\mathfrak p}K^\times_{\sigma\mathfrak P}$.)
 For $L/K$ finite, every place of $K$ has a place of $L$ above it (chosen by \texttt{Place.over}).
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:nf-places}
 Infinite places: transitivity and existence are Mathlib's; finiteness because a place over $v$ is
 $\mathrm{mk}\,\psi$ for an embedding $\psi\colon L\to\C$ extending the embedding of $v$ or its conjugate,
