@@ -19,30 +19,32 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-22 by the gcft-111 worker at the merge of `main` @ `27c1400` (gcft-103, gcft-226, gcft-143,
-gcft-201, gcft-101, the operator commit `8242008`, gcft-191, gcft-331, gcft-105, gcft-107, gcft-119, gcft-127) into the
-approved `gcft-111-adic-residue-finite` branch (`daa4606`: worker commits `ea66ada`/`e343f98`, review ledger `85818da`,
-the worker's first merge `2ab835d` of `main` @ `8028bcf`, re-review ledger `daa4606`). This is a merge-conflict
-resolution, not a review (Part III: the merge entry after the gcft-111 re-review entry; Part II: **A merge race between
-two approved proof tasks …**). Regenerated on the merged tree by `python3 dashboard/generate.py` (the committed
-`dashboard/SUMMARY.md` is its output, byte-identical on the gate's re-run; it differs from `main`'s only in the total
-and the two `Foundations.LocalFieldAtPlace` rows, 10 → 7) and `python3 scripts/sorry_census.py --set-baseline` (346 =
-`--total`); the per-directory sums below were recomputed from its per-module table. The eleven proof tasks merged so far
-were each reviewed against the frontier they branched from and their falls add up exactly: 369 → 346 anchored sorries,
-295 → 278 sorried declarations, baseline 346 (gcft-108 −2 and gcft-107 −2, `Foundations.Place` 8 → 4; gcft-103 −1,
-gcft-101 −1 and gcft-105 −1, `Foundations.GlobalField` 5 → 2; gcft-119 −2, `Foundations.AdeleRing` 13 → 11; gcft-127 −1,
-`Foundations.SIdeles` 6 → 5; gcft-111 −3, `Foundations.LocalFieldAtPlace` 10 → 7; gcft-143 −2, `Galois.PlacesOver` 18 →
-16; gcft-191 −2, `Archimedean.Basic` 5 → 3; gcft-331 −6, `IdealTheoretic.Modulus` 9 → 3; gcft-226 and gcft-201 move no
-figure of the table — rule 8 (d)). Strict debt stays 0; gcft-111 adds no marker of any class. The only marker-class
-figure is still the 2 soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated
-removable; Mathlib's `RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; routed to `gcft-116` by name since
-the gcft-119 review). Open proposals: 2 (below; gcft-111 files none). Dependency rows unchanged: the pins did not move
-(gate check 7: `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`), and gcft-111's five declarations reach no
-`CFT.*` / `LocalClassFieldTheory.*` constant (kernel-environment walk on the merged tree, Part III merge entry); the one
-recorded dependency contact remains gcft-105's `SeparableClosure.isGlobalField_fixedField` → local-cft's
-`SeparableClosure.finiteDimensional_fixedField` (marker-free; inherited debt stays 0). The gcft-127 reviewer's sync
-written at `27c1400` is superseded by this one; the next review re-syncs this paragraph as a review-time sync. See the
-`Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
+*Last synced: 2026-11-22 by the reviewer at the third review of `gcft-111-adic-residue-finite` (reviewed HEAD `ea48fd2`,
+the worker's merge of `main` @ `27c1400` into the twice-approved branch; the Lean diff is byte-identical to the one
+reviewed at `e343f98` and re-reviewed at `2ab835d`), on the merged tree = that HEAD with `main` @ `8a75859` (gcft-267,
+a task-file-only operator commit) merged in by the reviewer *before* the verdict as `8bba30b` — conflict-free, no Lean,
+blueprint or census change. This is a review-time sync (Part III, the third gcft-111 entry), replacing the gcft-111
+worker's merge-time sync written at `ea48fd2`. Regenerated on the final tree by `python3 dashboard/generate.py` (the
+committed `dashboard/SUMMARY.md` is its output; `git status` clean after the gate) and `python3 scripts/sorry_census.py
+--set-baseline` (346 = `--total`); the per-directory sums below are summed from its per-module table. The eleven proof
+tasks merged so far were each reviewed against the frontier they branched from and their falls add up exactly: 369 → 346
+anchored sorries, 295 → 278 sorried declarations, baseline 346 (gcft-108 −2 and gcft-107 −2, `Foundations.Place` 8 → 4;
+gcft-103 −1, gcft-101 −1 and gcft-105 −1, `Foundations.GlobalField` 5 → 2; gcft-119 −2, `Foundations.AdeleRing` 13 → 11;
+gcft-127 −1, `Foundations.SIdeles` 6 → 5; gcft-111 −3, `Foundations.LocalFieldAtPlace` 10 → 7; gcft-143 −2,
+`Galois.PlacesOver` 18 → 16; gcft-191 −2, `Archimedean.Basic` 5 → 3; gcft-331 −6, `IdealTheoretic.Modulus` 9 → 3;
+gcft-226 and gcft-201 move no figure of the table — rule 8 (d)). Strict debt stays 0; gcft-111 adds no marker of any
+class (`annotations.json` untouched across all three rounds). The only marker-class figure is still the 2 soft `change`
+sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable; Mathlib's
+`RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; routed to `gcft-116` by name since the gcft-119 review).
+Open proposals: 2 (below; gcft-111 files none). Dependency rows unchanged: the pins did not move (gate check 7:
+`cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`; the dependency dashboards still read `cft` 792 strict /
+431 respectTransparency at §G43 and `localClassFieldTheory` 0 / 0 / 0 with 6 soft sites), and gcft-111's five
+declarations reach no `CFT.*` / `LocalClassFieldTheory.*` constant (the reviewer's own `toKernelEnv` closure walk on
+the final tree: 26 558 constants — Mathlib 21 460 · Init 4 953 · Batteries 133 · Aesop 1 · own module 11 — the same
+figure the worker's merge entry records); the one recorded dependency contact remains gcft-105's
+`SeparableClosure.isGlobalField_fixedField` → local-cft's `SeparableClosure.finiteDimensional_fixedField` (marker-free;
+inherited debt stays 0). See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies'
+headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -834,6 +836,25 @@ parallel. **A review entry's merge recipe is the union rule …** (gcft-101) and
 conflict is not thereby correct …** (gcft-331) refine it. Two of its details are superseded on `main`, and this merge
 follows `main`: overlapping notes are kept verbatim, not condensed (nothing is condensed at this merge), and the merge
 is recorded as a separate, labelled Part III entry rather than as a paragraph appended to the task's own entry.*
+
+**A third-round review of an unchanged Lean diff is an identity check plus a re-run, never a re-derivation (gcft-111
+third review).** When a branch comes back only because `main` moved under it, the mathematics was already reviewed; what
+can have changed is the *tree* it sits on and the *bookkeeping* the merge touched. Four mechanical checks settle it in
+minutes and were all that this round needed. (1) *Identity of the contribution:* `git diff <base> <first worker commit>
+-- GlobalClassFieldTheory/ blueprint/` against `git diff main HEAD -- GlobalClassFieldTheory/ blueprint/`, compared with
+`index`/`@@` lines stripped — byte-identical here, so checks 1–5 of the brief carry over from the earlier rounds by
+reference, and the reviewer need only re-confirm `#print axioms` on the node's names on the current oleans (the
+kernel's verdict can change when an upstream it depends on changes; the pins did not move, and it did not). (2) *Union
+rule by script, not by eye:* split both `main`'s and HEAD's `TechDebt.md` on headings (and Part II on blank lines) and
+require every `main` section to be present byte-identically with order preserved; the only admissible differences are
+the mirror, a Part IV progress note, and new gcft-blocks — here 46 of 46 sections and 46 of 46 Part II paragraphs
+survived, with 3 new entries and 4 new notes. (3) *Inherited debt on the current tree:* the `toKernelEnv` closure walk
+(**Kernel-closure walks must read the kernel environment …**) re-run by the reviewer, not read off the worker's notes —
+0 dependency constants again. (4) *Gate on the tree that will actually merge:* sync to `main` first (the brief's
+merge-race rule), re-run the gate on the merged tree, and only then write the entry, so that the entry's figures are
+those of the tree the orchestrator merges. What this round should NOT do is re-open the cosmetic comments of earlier
+rounds as blocking, or ask the worker for anything a merge cannot have changed. The cost of this task — three rounds
+for a 75-line, zero-debt diff — was entirely the merge race, and the reviewer-side pre-verdict sync is what ends it.
 ---
 
 # Part III — Log
@@ -3953,6 +3974,114 @@ Other checks on the merged tree:
 Dependency rows unchanged; open proposals 2, unchanged by the merge. **Debt added / removed:** none (a merge).
 **Inherited:** nothing. gcft-111's proofs reach neither `cft` nor `localClassFieldTheory` (kernel walk above), as its
 review entries record.
+
+### 2026-11-22 — task gcft-111-adic-residue-finite (third review, of merge commit `ea48fd2` = the merge of `main@27c1400`, synced to `main` @ `8a75859` as `8bba30b`; verdict approve)
+
+**Scope.** Third review round, triggered by the second merge race (the orchestrator could not merge the twice-approved
+branch `daa4606` after `main` took gcft-103, gcft-226, gcft-143, gcft-201, gcft-101, the operator commit `8242008`,
+gcft-191, gcft-331, gcft-105, gcft-107, gcft-119 and gcft-127). The reviewed HEAD `ea48fd2` is the worker's merge of
+`main` @ `27c1400` into `daa4606`; its Lean diff against `main` is **byte-identical** to the first-round diff
+(`git diff 7ecaccb ea66ada -- GlobalClassFieldTheory/` = `git diff main HEAD -- GlobalClassFieldTheory/` modulo the
+`index` line; the blueprint hunk identical modulo its `@@` offset): `Foundations/LocalFieldAtPlace.lean` (+75/−10, the
+two proof slots of `residueFieldEquivAdicCompletion` filled by `ker_residue_comp_algebraMap_adicCompletionIntegers`
+and `residue_comp_algebraMap_adicCompletionIntegers_surjective`, the `rfl` simp lemma
+`residueFieldEquivAdicCompletion_mk`, the proof of `finite_residueField_adicCompletionIntegers`),
+`blueprint/src/content.tex` (+7/−1, the node's `\lean{}` list and two `\leanok`s). The rest of the diff against `main`
+is bookkeeping: `scripts/.sorry-baseline` 349 → 346 and `dashboard/SUMMARY.md` (both regenerated on the merged tree —
+the gate reproduces `SUMMARY.md` byte-for-byte), `dashboard/upstream-suggestions.md` (S2 → *drafted*, its row and
+section), the task file (`complete`; two dated merge-revision paragraphs), the open task file
+`tasks/gcft-03-dagcheck-proved-leanok.yaml` (the `\leanok`-name re-count that the gcft-105/107/127 reviews deferred to
+the next task touching it: scope 19 → 29 names, `depends_on` += gcft-105/111/127 — convention-following, accepted), and
+this ledger (conflict resolution by the union rule, verified below). Untouched: `annotations.json`, `upstream/`, the
+scripts, the pin files, the root aggregator. No dependency-change proposal (`STATEMENT-HEADERS CHANGED`: n/a — none
+filed; none needed, the kernel closure is Mathlib-only). After the review `main` had moved once more, to `8a75859`
+(gcft-267, 20 lines in `tasks/gcft-267-sum-inv-zero-assessment.yaml`, nothing else): merged by the reviewer *before*
+the verdict as `8bba30b`, conflict-free, no regenerated file changed.
+
+**Gate.** `bash scripts/global-cft-gate.sh` run by the reviewer twice — on `ea48fd2` and again on the merged tree
+`8bba30b` — both → `GLOBAL-CFT GATE PASS`: build green (10882 jobs), 0 `error:`; census 346 ≤ baseline 346; dashboard
+fresh and agreeing (346; the regeneration leaves `git status` clean); aggregator complete; `AXIOM SWEEP PASS — 1048
+project decls scanned, 470 use sorryAx` (`main` @ `27c1400`: 1044 / 472 — the merge adds exactly gcft-111's 4
+constants and frees exactly its 2 `sorryAx` users); anchoring OK; naming lint OK; **own-module warnings 0**, 278
+"declaration uses sorry" notices (= 280 on `main` − 2); 0 strict sites; pins `cft=e73f1a8
+localClassFieldTheory=3a96363 mathlib=6c9a0a0`.
+
+**Reviewer's own mechanical checks (all re-run on the current oleans, none taken from the notes).** (a) `#print
+axioms` on the node's five `\lean{}` names in a `lake env lean` scratch importing the module: each exactly `[propext,
+Classical.choice, Quot.sound]`. (b) `#check` of all five: `residueFieldEquivAdicCompletion : R ⧸ v.asIdeal ≃+*
+IsLocalRing.ResidueField ↥(adicCompletionIntegers K v)` and `finite_residueField_adicCompletionIntegers …
+[Ring.HasFiniteQuotients R]` carry no hypothesis beyond the scaffold's variable line and are unchanged from `main`
+(context lines of the diff; gcft-113's verbatim copy into the local-cft gateway proposal is unaffected); the two helpers
+are statements about the one ring hom `residue ∘ algebraMap R 𝒪_v` (kernel `= v.asIdeal`, surjective); the simp lemma
+is `rfl`. (c) Kernel closure by the reviewer's own `toKernelEnv` walk (edges as in `scripts/axiom_sweep.lean`): 26 558
+constants — Mathlib 21 460 · Init 4 953 · Batteries 133 · Aesop 1 · `Foundations.LocalFieldAtPlace` 11 — **0** in a
+`CFT.*` or `LocalClassFieldTheory.*` module and 0 in any other own module; identical to the worker's merge-entry figure.
+(d) Not a redefinition: `#synth Finite (IsLocalRing.ResidueField (v.adicCompletionIntegers K))` under
+`[HasFiniteQuotients R]` fails with the module imported (no Mathlib instance); grep of Mathlib finds no residue-field
+lemma for `adicCompletionIntegers` (Mathlib's own `HeckeLFunction.lean:120` takes `Nat.card` of that residue field
+with no finiteness instance), and neither dependency mentions `adicCompletionIntegers` (CFT_clean's
+`adicCompletionEquivInvLim` is an unrelated `p`-adic completion of an abelian group). (e) Mathlib `#lint in
+GlobalClassFieldTheory.Foundations.LocalFieldAtPlace` → "Found 0 errors in 13 declarations (plus 6 automatically
+generated ones) … with 15 linters". (f) Line lengths ≤ 100 characters on every line (Python character count; the two
+lines `awk length` flags at 105/107 are the `𝒪`-bearing docstring lines, bytes ≠ characters). (g) Debt-marker grep of
+the module: no `set_option`, `erw`, `respectTransparency`, `maxHeartbeats`, `nolint`, `native_decide`, `admit`,
+`implemented_by`, `unsafe`, `change`, `convert` (the two textual hits of "change" are the docstring phrase
+"dependency-change candidate"). (h) The terminal `rfl` of `hsum` after `rw [map_sub, sub_add_sub_cancel]` discharges
+`↑(algebraMap R 𝒪_v a − x) = algebraMap K K_v (algebraMap R K a) − ↑x`; Mathlib's own
+`algebraMap_adicCompletionIntegers_apply` (`AdicValuation/Completion.lean:413`) is proved `by rfl`, so this is a
+genuine definitional unfolding, not a relocated permissive check — no marker was ever involved. (i) Ledger merge
+faithfulness by script (Part II, **A third-round review of an unchanged Lean diff …**): splitting `main`'s and HEAD's
+`TechDebt.md` on headings, all 46 `main` sections are present byte-identically in order, the only bodies that differ
+being the mirror (re-synced) and M1 (the gcft-111 progress note); splitting Part II on blank lines, all 46 `main`
+paragraphs survive verbatim (the one textual difference is a moved `---` separator), with 4 new paragraphs (the three
+gcft-111 notes and the worker's labelled merge note); 3 new Part III entries (the two earlier gcft-111 reviews and the
+worker's merge entry). Nothing of `main`'s was condensed, reworded or dropped; nothing outside conflict hunks was
+edited. (j) `scripts/blueprint_dag_check.py` (static) → OK: 220 nodes, 46 `\leanok` / 173 to-prove, 610 names,
+acyclic, depth 41; `--lean` → FAILED on exactly the 29 in-repo `\leanok` names (5 of this node), nothing else — the
+known false alarm owned by `gcft-03-dagcheck-proved-leanok`, whose task file this merge updated to the 29.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — node text = Lean = spine-brief row
+(`Finite (ResidueField (v.adicCompletionIntegers K))` under `HasFiniteQuotients R`, residue field ≅ `R ⧸ v.asIdeal`);
+"(Not in NSW; standard.)" is the brief's, the node's and the docstrings' honest citation, the module docstring pointing
+at NSW VII §1 / VIII §1 where `k_𝔭` is assumed local; `Type*`-polymorphic Mathlib infrastructure as accepted for
+`Foundations/` at gcft-01 (field-agnostic helper layer; the `K : Type` rule binds the global-field layer); no
+`inv`/Galois-group/NF–FF content in this node. 2 right stacks: **PASS** — Mathlib's `adicCompletionIntegers` API only;
+local-cft has no completion-of-a-global-field layer to reuse, CFT_clean is irrelevant to the node, nothing of either is
+re-derived or even reached (check (c)); the gateway instance stays the sorried target of gcft-112/113. 3 reference
+discipline: **PASS** — route = the node's sketch (density + `exists_valuation_sub_lt_of_integer`); no other
+formalisation named or recognisable. 4 genuinely proved: **PASS** — axiom-clean (a); the sorry-valued *proof fields* of
+the scaffold's explicit construction were filled, the data `quotEquivOfEq … |>.trans (quotientKerEquivOfSurjective …)`
+is unchanged (no `Classical.choice`-valued data), no hypothesis added. 5 quality: **PASS** — 0 own-module warnings,
+`#lint` clean, no marker of any class (g), named-lemma `rw` chains, the one `simpa` terminal inside its own `by` block,
+the terminal `rfl` genuine (h), docstrings on all five declarations, module docstring's *Main statements* extended,
+Mathlib naming (`ker_…`, `…_surjective`, `…_mk`). The two cosmetic comments of the earlier rounds (the re-`have hk : …
+< 1 := hk` could be a type ascription in the `obtain` pattern; `hsum` could carry a one-line comment on its terminal
+`rfl`) stand as non-blocking and are not re-opened. Clean-when-touched: the touched declarations carried no marker.
+Debt ledger updated and committed: this entry. Sync: HEAD contains `main` @ `8a75859` (merged as `8bba30b` before the
+verdict; gate PASS on the merged tree).
+
+**Mirror.** Re-synced from a byte-identical regeneration on the merged tree `8bba30b` (header rewritten in the
+reviewer's voice): sorry frontier 346 (52 files; `Foundations` 43 over 8 modules), strict 0, soft 2 (1 file, 1 key);
+dependency rows unchanged — `cft@e73f1a875292` 792 strict / 431 respectTransparency (its ledger's latest entry still
+§G43; its SUMMARY generated 2026-11-20 at `69eaac29c`), `localClassFieldTheory@3a963635f03a` 0 / 0 / 0 with 6 soft
+`convert` sites in 3 modules, `mathlib@6c9a0a07bbbc`; 2 open proposals (`cft/0003`, `local-cft/0002`), 6 reserved.
+**Debt added:** none (no marker of any class; `annotations.json` untouched across all three rounds). **Debt removed:**
+none (nothing to remove). **Net delta:** strict 0 → 0, soft 2 → 2, inherited 0 → 0. **Frontier:** against the `main`
+this review merges into, 349 → 346 sorries / 280 → 278 sorried declarations (baseline 349 → 346); since the scaffold
+369 → 346 / 295 → 278. `LocalFieldAtPlace` 10 → 7; the remaining 7 holes are routed as in the first-round entry
+(gcft-112 ×2, gcft-113 ×1, gcft-114 ×3, gcft-115 ×1).
+
+**Inherited.** Nothing leaned on: kernel closure Mathlib-only (check (c), re-run by the reviewer on the final tree);
+both dependency ledgers read at this review are unchanged (pins not moved; `cft` §G43 / 792 / 431, local-cft 0 / 0 / 0,
+6 soft); the prospective-exposure list of the gcft-01 entry is unchanged.
+
+**Follow-ups (non-blocking; unchanged).** (i) `gcft-03-dagcheck-proved-leanok` (open on `main`; scope now 29 names)
+owns the `--lean` false alarm and the stale `content.tex` header comment. (ii) gcft-113: the local-cft gateway proposal
+must carry all five declarations of this node, Mathlib-only. (iii) gcft-112: `haveI :=
+finite_residueField_adicCompletionIntegers K v` feeds Mathlib's
+`Valued.integer.compactSpace_iff_completeSpace_and_isDiscreteValuationRing_and_finite_residueField`. (iv) *Process,
+operator:* this task spent two of its three review rounds on merge races alone; the reviewer-side pre-verdict sync (now
+in the review brief, applied here) is the fix — no worker action.
 
 ---
 
