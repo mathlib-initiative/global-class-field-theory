@@ -89,7 +89,8 @@ notes: |
   `import Mathlib.FieldTheory.SeparablyGenerated` (the statement needs nothing new, so the public import
   surface of `Foundations.GlobalField` is unchanged).
 
-  Census 363 -> 362 (after merging main @8242008), baseline updated. `Foundations.GlobalField` has 2
+  Census -1: 363 -> 362 on the tree merged with main @8242008, and 361 -> 360 on the final tree merged
+  with main @ed79784 (carrying gcft-191); baseline updated to 360. `Foundations.GlobalField` has 2
   sorries left (`of_finiteDimensional`, gcft-105; `FunctionField.ringOfIntegers.instHasFiniteQuotients`,
   gcft-102).
 
@@ -102,16 +103,18 @@ notes: |
   ("a finitely generated extension of transcendence degree one of a perfect field has a separating
   transcendental") would be a natural follow-up to `FieldTheory/SeparablyGenerated.lean`.
 
-  Review tooling (not the gate): `python3 scripts/blueprint_dag_check.py --lean` now reports a ninth
-  `\leanok NAME DOES NOT RESOLVE` false alarm, `IsGlobalField.exists_isSeparable_functionField`, the known
-  check-6 issue tracked by gcft-03-dagcheck-proved-leanok; that task file is updated (nine names,
-  `depends_on` + gcft-104). Static figures on this tree: 220 nodes, 601 `\lean` names (247 counted
-  reused / 354 NEW), depth 41.
+  Review tooling (not the gate): `python3 scripts/blueprint_dag_check.py --lean` now also reports
+  `IsGlobalField.exists_isSeparable_functionField` as a `\leanok NAME DOES NOT RESOLVE` false alarm (eleven
+  names on the final merged tree: gcft-108's four, gcft-103's three, gcft-101's one, gcft-191's two and
+  this one), the known check-6 issue tracked by gcft-03-dagcheck-proved-leanok; that task file is updated
+  (merge conflict with gcft-191's update resolved keeping both entries; eleven names, `depends_on` +
+  gcft-104). Static figures on the final tree: 220 nodes, 40 `\leanok` nodes, 601 `\lean` names (249
+  counted reused / 352 NEW), depth 41.
 
-  Validation (merged tree):
-  - `lake build` -> `Build completed successfully`, 0 own-module warnings, 288 `declaration uses sorry`.
-  - `python3 dashboard/generate.py` (362 sorries, strict debt 0); `python3 scripts/sorry_census.py
-    --set-baseline` -> 362.
+  Validation (final tree, main @ed79784 merged):
+  - `lake build` -> `Build completed successfully`, 0 own-module warnings.
+  - `python3 dashboard/generate.py` (360 sorries, strict debt 0); `python3 scripts/sorry_census.py
+    --set-baseline` -> 360.
   - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (axiom sweep: 1023 project decls, 514 use
     `sorryAx`).
   - Blueprint PDF (`latexmk -pdf print.tex` from a /tmp copy of `blueprint/src`): 44 pages, no errors, no
