@@ -23,7 +23,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S3 | `CompactSpace (v.adicCompletionIntegers K)`, `LocallyCompactSpace (v.adicCompletion K)` | same | `thm:adic-locally-compact` | drafted (in-repo, gcft-112) |
 | S4 | `IsNonarchimedeanLocalField (v.adicCompletion K)` (the gateway instance) | same (or `Topology/Algebra/Valued/LocalField`) | `thm:adic-is-local-field` | proposed (proved axiom-clean in the local-cft dependency change `upstream/local-cft/0001-adic-completion-local-field`, gcft-113, which carries S2 + S3 along; the in-repo declaration stays sorried until the pin bump) |
 | S5 | `LocallyCompactSpace (FiniteAdeleRing R K)` / `(NumberField.AdeleRing (𝓞 K) K)` | `RingTheory/DedekindDomain/FiniteAdeleRing`, `NumberTheory/NumberField/AdeleRing` | `thm:finite-adele-locally-compact` (sorry-free since gcft-118, in its all-places form) | proposed (the all-places form `IsGlobalField.AdeleRing.instLocallyCompactSpace` proved axiom-clean at gcft-118; both Mathlib forms proof-ready on top of S3 — worker probe, see the S5 section; ships with or after S3); graduated to `TechDebt.md` Part IV **M31** at the gcft-118 review, the worker's probe re-run there (numbered M28 at that review; M30 since the gcft-118 worker's merge with `main` @ `908975e`, 2026-11-22, where gcft-224 and gcft-282 had meanwhile taken M28 and M29; **M31** since the second review's merge with `main` @ `52d07e1`, where gcft-123 had taken M30)) |
-| S6 | `K` discrete and `𝔸_K / K` compact; strong approximation `𝔸_K^f = K + ∏_v 𝒪_v` for the finite adèles of a Dedekind domain (with `R` dense in `𝒪_v`, a common denominator, and the compactness of `∏_v 𝒪_v`); `𝓞 K` cocompact in `K_∞`; `‖x‖ = v x` in `v.Completion` (proofs ready) | `NumberTheory/NumberField/AdeleRing`, `RingTheory/DedekindDomain/FiniteAdeleRing`, `NumberTheory/NumberField/InfiniteAdeleRing`, `Analysis/Normed/Field/WithAbs` | `thm:adele-discrete-cocompact` (sorry-free since gcft-120) | proposed (proved axiom-clean at gcft-120; the Dedekind and number-field inputs Mathlib-shaped in `Foundations/StrongApproximation.lean`, see the S6 section); graduated to `TechDebt.md` Part IV **M36** at the gcft-120 review (2026-11-22), the worker's not-in-Mathlib probes re-run there |
+| S6 | `K` discrete and `𝔸_K / K` compact; strong approximation `𝔸_K^f = K + ∏_v 𝒪_v` for the finite adèles of a Dedekind domain (with `R` dense in `𝒪_v`, a common denominator, and the compactness of `∏_v 𝒪_v`); `𝓞 K` cocompact in `K_∞`; `‖x‖ = v x` in `v.Completion`; and the idèle corollaries: `Kˣ` discrete and closed in `J_K`, `C_K` Hausdorff, with `T2Space` for the (finite, infinite) adèles (proofs ready) | `NumberTheory/NumberField/AdeleRing`, `RingTheory/DedekindDomain/FiniteAdeleRing`, `NumberTheory/NumberField/InfiniteAdeleRing`, `Analysis/Normed/Field/WithAbs` | `thm:adele-discrete-cocompact` (sorry-free since gcft-120); `thm:idele-topology` (sorry-free since gcft-121) | proposed (proved axiom-clean at gcft-120, the idèle corollaries at gcft-121; the Dedekind and number-field inputs Mathlib-shaped in `Foundations/StrongApproximation.lean`, see the S6 section); graduated to `TechDebt.md` Part IV **M36** at the gcft-120 review (2026-11-22), the worker's not-in-Mathlib probes re-run there |
 | S7 | `IsEmpty (NumberField.InfinitePlace K)` in positive characteristic | `NumberTheory/NumberField/InfinitePlace/Basic` | `thm:infinite-place-global` | proposed (proved at gcft-107 → `TechDebt.md` M3, PR-ready with no new import) |
 | S8 | The `S`-unit theorem (`Set.unit K` f.g. of rank `#S − 1`), declared TODO in Mathlib's `SInteger.lean`; the Dedekind lemma "a height-one prime is the radical of a principal ideal when the class group is finite" | `NumberTheory/NumberField/Units/…` / `RingTheory/DedekindDomain/SInteger` | `thm:s-unit-theorem` (sorry-free since gcft-131) | proposed (both halves proved: function fields at gcft-130, ingredients S39; number fields, the Dedekind lemma `HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq` and the `IsGlobalField` assembly at gcft-131, 2026-11-22; proofs ready, axiom-clean; → `TechDebt.md` M32 (M31 on the branch; renumbered at the reviewer's second merge with `main` @ `d9cae2e`, where gcft-118 had taken M31)) |
 | S9 | Non-cyclic Kummer theory (`K(Δ^{1/n})`, the Kummer pairing, `[L:K] = [Δ:Kˣⁿ]`) | `FieldTheory/KummerExtension` | `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` | proposed (all three nodes proved here, gcft-221–225: hard node 4 closed; one PR together with local-cft's M10, see **Coordinate with**) |
@@ -284,6 +284,38 @@ exists at the pin.
   Part IV **M36** (gcft-120 review, 2026-11-22: the not-in-Mathlib claims above re-run at `6c9a0a07` by the reviewer — confirmed;
   the eight statements re-`#check`ed and `#print axioms`-clean; one polish item for the PR: `StrongApproximation.lean`'s
   `public import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem` is not load-bearing and goes).
+- **The idèle corollaries** *(added by the gcft-121 worker, 2026-11-22; `thm:idele-topology`, second half)*. `Kˣ` is a
+  discrete closed subgroup of `J_K` and `C_K` is Hausdorff, with the Hausdorff adèle ring on the way. Target: the three
+  statements in `Mathlib/NumberTheory/NumberField/AdeleRing.lean` after the two theorems above (that file then needs
+  `Mathlib/Topology/Algebra/Group/Units`, for `IsTopologicalGroup` on units); the `T2Space` instances next to the
+  topologies, in `RingTheory/DedekindDomain/FiniteAdeleRing.lean`, `NumberTheory/NumberField/InfiniteAdeleRing.lean`
+  and `NumberTheory/NumberField/AdeleRing.lean`. Mathlib form (`R = 𝓞 K`):
+  ```lean
+  instance : T2Space (FiniteAdeleRing R K)       -- restricted product of the Hausdorff `adicCompletion`s
+  instance : T2Space (InfiniteAdeleRing K)
+  instance : T2Space (NumberField.AdeleRing (𝓞 K) K)
+  theorem NumberField.IdeleGroup.discreteTopology_principalSubgroup :
+      DiscreteTopology (NumberField.IdeleGroup.principalSubgroup (𝓞 K) K)
+  theorem NumberField.IdeleGroup.isClosed_principalSubgroup :
+      IsClosed (NumberField.IdeleGroup.principalSubgroup (𝓞 K) K : Set (NumberField.IdeleGroup (𝓞 K) K))
+  instance : T2Space (NumberField.IdeleClassGroup (𝓞 K) K)
+  ```
+  Proved here in the all-places form (`IsGlobalField.AdeleRing.instT2Space`, via the per-place
+  `IsGlobalField.Place.instT2SpaceCompletion`; `IsGlobalField.IdeleGroup.discreteTopology_principalSubgroup`,
+  `IsGlobalField.IdeleGroup.isClosed_principalSubgroup`, `IsGlobalField.IdeleClassGroup.instT2Space`, in
+  `Foundations/AdeleRing.lean`), each in a few lines that transfer verbatim: `Units.val` is a continuous injection
+  `J_K → 𝔸_K` carrying `Kˣ` into the discrete `K` (`DiscreteTopology.of_continuous_injective`); a discrete subgroup
+  of the Hausdorff topological group `𝔸_Kˣ` (`Units.instT2Space`) is closed (`Subgroup.isClosed_of_discreteTopology`);
+  then `QuotientGroup.instT3Space`. The local compactness of `J_K` and `C_K` is then automatic (Mathlib's
+  `LocallyCompactSpace αˣ` for `T1Space α`, and `QuotientGroup.instLocallyCompactSpace`) once S5's
+  `LocallyCompactSpace` of the adèles is in. **Not already in Mathlib** (worker probe under `import Mathlib` at
+  `6c9a0a07`): `#synth` fails for `T2Space` of `FiniteAdeleRing (𝓞 K) K`, `InfiniteAdeleRing K`,
+  `AdeleRing (𝓞 K) K` (also via `inferInstanceAs` on the underlying product), `IdeleGroup (𝓞 K) K` and
+  `IdeleClassGroup (𝓞 K) K`, and for `DiscreteTopology (IdeleGroup.principalSubgroup (𝓞 K) K)`; `principalSubgroup`
+  occurs in Mathlib only in its two definitions and the definitions of `IdeleClassGroup` and its embeddings. **Status.**
+  proofs ready (the four names `[propext, Classical.choice, Quot.sound]`, gateway-free: at a finite place the instance
+  `HeightOneSpectrum.adicCompletion.instIsValuativeTopology` is named, not synthesised); ships with the two adèle
+  theorems above.
 
 ### S7 — no infinite places in positive characteristic
 - **Target.** `Mathlib/NumberTheory/NumberField/InfinitePlace/Basic.lean`.
