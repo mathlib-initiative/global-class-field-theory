@@ -888,14 +888,24 @@ topology, and each component is continuous
 \begin{theorem}[Ad\`eles are locally compact]
 \label{thm:finite-adele-locally-compact}
 \lean{IsGlobalField.AdeleRing.instLocallyCompactSpace}
-\uses{def:idele-class-group, thm:adic-locally-compact, thm:finite-place-local-field, def:approximation-mathlib}
+\leanok
+\uses{def:idele-class-group, def:global-field}
 For a global field $K$, $\Ad_K$ is a locally compact topological ring. (NSW VIII~\S1, citing
 standard facts.)
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{def:approximation-mathlib, thm:adic-locally-compact, thm:finite-place-local-field,
+  def:infinite-place, thm:infinite-place-global}
 Mathlib's \texttt{RestrictedProduct.locallyCompactSpace\_of\_addGroup}: each completion is locally
-compact (Theorem~\ref{thm:adic-locally-compact}, Mathlib at infinite places) and $\OO_v$ is open and
-compact at all but the finitely many infinite places.
+compact (at a finite place $v$, Theorem~\ref{thm:adic-locally-compact} for the discrete valuation
+ring $v$, which has finite quotients by Theorem~\ref{thm:finite-place-local-field}; Mathlib at the
+infinite places), $\OO_v$ is open at every place, and $\OO_v$ is compact at every finite place
+(Theorem~\ref{thm:adic-locally-compact}), hence at all but the finitely many infinite places
+(Theorem~\ref{thm:infinite-place-global}). Only the locally compact space and the compact space
+of Theorem~\ref{thm:adic-locally-compact} are used at the finite places, not the local-field
+instance of Theorem~\ref{thm:finite-place-local-field}: the proof does not go through the gateway
+(Theorem~\ref{thm:adic-is-local-field}).
 \end{proof}
 
 \begin{theorem}[Topology of the id\`eles]
