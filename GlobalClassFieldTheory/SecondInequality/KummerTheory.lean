@@ -8,6 +8,7 @@ module
 public import Mathlib.FieldTheory.Galois.Abelian
 public import Mathlib.FieldTheory.KummerExtension
 public import Mathlib.FieldTheory.IsSepClosed
+public import Mathlib.GroupTheory.FiniteAbelian.Duality
 public import Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity
 
 /-!
@@ -36,7 +37,11 @@ extension of exponent dividing `n` arises this way. Mathlib has the cyclic case
   values on the `n`-th roots of the elements of `Δ`.
 * `Field.kummerPairing_spec_of_forall_exists_pow_eq`, `Field.kummerPairing_spec`,
   `Field.kummerPairing_nondegenerate`.
-* `Field.finrank_kummerExtension`, `Field.exists_kummerExtension_eq`.
+* `MonoidHom.bijective_of_injective_of_injective_flip`: a nondegenerate pairing of finite groups
+  into `μ_n` is perfect (with `CommGroup.card_monoidHom_rootsOfUnity_of_exponent_dvd`:
+  `#Hom(G, μ_n) = #G` for `G` finite commutative of exponent dividing `n`).
+* `Field.kummerGalEquiv_apply_mk`, `Field.finrank_kummerExtension`,
+  `Field.exists_kummerExtension_eq`.
 
 ## Implementation notes
 
@@ -48,6 +53,10 @@ pairing is explicit data: `⟨σ, a⟩ = σ(α)/α` for a chosen `n`-th root `α
 pairing otherwise; `Field.kummerPairing_spec_of_forall_exists_pow_eq` is its defining property,
 and `Field.kummerPairing_spec` its form under the node's hypotheses (`Ω` separably closed, `n`
 invertible in `K`). The hypotheses of the non-cyclic theory are recorded as explicit binders.
+`Field.kummerGalEquiv` is explicit data too, `QuotientGroup.lift` of the pairing; its
+bijectivity, and with it `[K(Δ^{1/n}) : K] = [Δ : Kˣⁿ]`, is the counting argument for perfect
+pairings into `μ_n` (`MonoidHom.bijective_of_injective_of_injective_flip`), which rests on
+Mathlib's duality for finite abelian groups (`CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity`).
 
 ## References
 
@@ -361,7 +370,88 @@ theorem kummerPairing_nondegenerate [IsSepClosed Ω] (Δ : Subgroup Kˣ) (n : �
     exact Subtype.ext <| Units.ext <| (algebraMap K (kummerExtension K Ω Δ n)).injective <|
       h.trans (map_one _).symm
 
-/-- `Gal(K(Δ^{1/n})/K) ≅ Hom(Δ/Kˣⁿ, μ_n)`, induced by the Kummer pairing. (Hard node 4.) -/
+/-- A finite commutative group `G` of exponent dividing `n` has exactly `#G` homomorphisms into
+the `n`-th roots of unity of a commutative monoid `M` with enough `n`-th roots of unity: every
+homomorphism `G →* Mˣ` takes values in `μ_n(M)`, and there are `#G` of those
+(`CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity`). (The counting step in the proof of
+NSW (6.2.2), finite level.) -/
+-- blueprint: thm:kummer-correspondence
+theorem _root_.CommGroup.card_monoidHom_rootsOfUnity_of_exponent_dvd (G M : Type*) [CommGroup G]
+    [Finite G] [CommMonoid M] {n : ℕ} [NeZero n] [HasEnoughRootsOfUnity M n]
+    (hG : Monoid.exponent G ∣ n) :
+    Nat.card (G →* rootsOfUnity n M) = Nat.card G := by
+  have := HasEnoughRootsOfUnity.of_dvd M hG
+  rw [← CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity G M]
+  refine Nat.card_congr (Equiv.ofBijective (fun f ↦ (rootsOfUnity n M).subtype.comp f)
+    ⟨fun f g h ↦ MonoidHom.ext fun x ↦ Subtype.ext (DFunLike.congr_fun h x), fun f ↦ ?_⟩)
+  refine ⟨f.codRestrict _ fun x ↦ ?_, MonoidHom.ext fun _ ↦ rfl⟩
+  rw [mem_rootsOfUnity, ← map_pow, Monoid.exponent_dvd_iff_forall_pow_eq_one.1 hG x, map_one]
+
+/-- **A nondegenerate pairing into `μ_n` is perfect.** Let `B` be a finite commutative group of
+exponent dividing `n` and `M` a commutative monoid with enough `n`-th roots of unity. A pairing
+`Φ : A →* (B →* μ_n(M))` with trivial left kernel (`Φ` injective) and trivial right kernel
+(`Φ.flip` injective) is an isomorphism `A ≅ Hom(B, μ_n(M))`. (The counting step in the proof of
+NSW (6.2.2), finite level.)
+
+`Φ` embeds `A` into `Hom(B, μ_n)`, of order `#B`
+(`CommGroup.card_monoidHom_rootsOfUnity_of_exponent_dvd`); so `A` is finite, commutative and of
+exponent dividing `n`, and `#Hom(A, μ_n) = #A`. Since `Φ.flip` embeds `B` into `Hom(A, μ_n)`,
+`#A ≤ #B ≤ #A`, and the injective map `Φ` between finite sets of the same size is bijective. -/
+-- blueprint: thm:kummer-correspondence
+theorem _root_.MonoidHom.bijective_of_injective_of_injective_flip {A B M : Type*} [Group A]
+    [CommGroup B] [Finite B] [CommMonoid M] {n : ℕ} [NeZero n] [HasEnoughRootsOfUnity M n]
+    (hB : Monoid.exponent B ∣ n) (Φ : A →* B →* rootsOfUnity n M) (h₁ : Function.Injective Φ)
+    (h₂ : Function.Injective Φ.flip) :
+    Function.Bijective Φ := by
+  have hD := CommGroup.card_monoidHom_rootsOfUnity_of_exponent_dvd B M hB
+  have : Finite (B →* rootsOfUnity n M) := Nat.finite_of_card_ne_zero (hD ▸ Nat.card_pos.ne')
+  have : Finite A := Finite.of_injective Φ h₁
+  -- `A ≅ Φ(A) ≤ Hom(B, μ_n)` is commutative of exponent dividing `n`, so `#Hom(A, μ_n) = #A`
+  have hR : Monoid.exponent Φ.range ∣ n := Monoid.exponent_dvd_of_forall_pow_eq_one fun χ ↦
+    Subtype.ext <| MonoidHom.ext fun b ↦ Subtype.ext <| by
+      simpa using (mem_rootsOfUnity _ _).1 ((χ : B →* rootsOfUnity n M) b).property
+  have hA : Nat.card (A →* rootsOfUnity n M) = Nat.card A := by
+    rw [Nat.card_congr (MonoidHom.ofInjective h₁).monoidHomCongrLeft.toEquiv,
+      CommGroup.card_monoidHom_rootsOfUnity_of_exponent_dvd _ M hR,
+      Nat.card_congr (MonoidHom.ofInjective h₁).toEquiv]
+  have : Finite (A →* rootsOfUnity n M) := Nat.finite_of_card_ne_zero (hA ▸ Nat.card_pos.ne')
+  refine (Nat.bijective_iff_injective_and_card Φ).2
+    ⟨h₁, le_antisymm (Nat.card_le_card_of_injective Φ h₁) ?_⟩
+  rw [hD, ← hA]
+  exact Nat.card_le_card_of_injective Φ.flip h₂
+
+/-- If `gⁿ ∈ N` for every `g ∈ G`, then the quotient `G ⧸ N` has exponent dividing `n`. (Used for
+`Δ / Kˣⁿ` in NSW (6.2.2), finite level.) -/
+-- blueprint: thm:kummer-correspondence
+theorem _root_.QuotientGroup.exponent_dvd_of_forall_pow_mem {G : Type*} [Group G]
+    (N : Subgroup G) [N.Normal] {n : ℕ} (h : ∀ g : G, g ^ n ∈ N) :
+    Monoid.exponent (G ⧸ N) ∣ n :=
+  Monoid.exponent_dvd_of_forall_pow_eq_one fun q ↦ QuotientGroup.induction_on q fun g ↦ by
+    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
+    exact h g
+
+/-- `Kˣⁿ` (inside `Δ`) lies in the right kernel of the Kummer pairing, so the pairing descends to
+`Δ / Kˣⁿ`: if `a = bⁿ` with `b ∈ Kˣ`, then `⟨σ, a⟩ = σ(b)/b = 1` (the easy half of the right
+kernel in `Field.kummerPairing_nondegenerate`). (NSW (6.2.2), finite level.) -/
+-- blueprint: thm:kummer-correspondence
+theorem range_powMonoidHom_subgroupOf_le_ker_kummerPairing [IsSepClosed Ω] (Δ : Subgroup Kˣ)
+    (n : ℕ) [HasEnoughRootsOfUnity K n] (hn : (n : K) ≠ 0) (hΔ : (powMonoidHom n).range ≤ Δ)
+    (hfin : ((powMonoidHom n : Kˣ →* Kˣ).range.subgroupOf Δ).FiniteIndex)
+    (σ : Gal(kummerExtension K Ω Δ n/K)) :
+    (powMonoidHom n : Kˣ →* Kˣ).range.subgroupOf Δ ≤ (kummerPairing K Ω Δ n σ).ker :=
+  fun a ha ↦ ((kummerPairing_nondegenerate K Ω Δ n hn hΔ hfin).2 a).2
+    (Subgroup.mem_subgroupOf.1 ha) σ
+
+/-- `Gal(K(Δ^{1/n})/K) ≅ Hom(Δ/Kˣⁿ, μ_n)`, induced by the Kummer pairing. (NSW (6.2.2), finite
+level; hard node 4 (d).)
+
+The map sends `σ` to the character `a Kˣⁿ ↦ ⟨σ, a⟩` of `Δ / Kˣⁿ` (`QuotientGroup.lift` of
+`Field.kummerPairing σ`, which kills `Kˣⁿ` by
+`Field.range_powMonoidHom_subgroupOf_le_ker_kummerPairing`; value lemma
+`Field.kummerGalEquiv_apply_mk`). It is bijective because the Kummer pairing is nondegenerate
+(`Field.kummerPairing_nondegenerate`: left kernel trivial, right kernel `Kˣⁿ`), `Δ / Kˣⁿ` is
+finite of exponent dividing `n`, and a nondegenerate pairing into `μ_n` is perfect
+(`MonoidHom.bijective_of_injective_of_injective_flip`). -/
 -- blueprint: thm:kummer-correspondence
 def kummerGalEquiv [IsSepClosed Ω] (Δ : Subgroup Kˣ) (n : ℕ) [HasEnoughRootsOfUnity K n]
     (hn : (n : K) ≠ 0) (hΔ : (powMonoidHom n).range ≤ Δ)
@@ -369,20 +459,61 @@ def kummerGalEquiv [IsSepClosed Ω] (Δ : Subgroup Kˣ) (n : ℕ) [HasEnoughRoot
     Gal(kummerExtension K Ω Δ n/K) ≃*
       (Δ ⧸ (powMonoidHom n : Kˣ →* Kˣ).range.subgroupOf Δ →* rootsOfUnity n K) :=
   MulEquiv.ofBijective
-    ({ toFun := fun σ => QuotientGroup.lift _ (kummerPairing K Ω Δ n σ) sorry
-       map_one' := sorry
-       map_mul' := sorry } : Gal(kummerExtension K Ω Δ n/K) →*
+    ({ toFun := fun σ ↦ QuotientGroup.lift _ (kummerPairing K Ω Δ n σ)
+         (range_powMonoidHom_subgroupOf_le_ker_kummerPairing K Ω Δ n hn hΔ hfin σ)
+       map_one' := QuotientGroup.monoidHom_ext _ <| MonoidHom.ext fun a ↦ by simp
+       map_mul' := fun σ τ ↦ QuotientGroup.monoidHom_ext _ <| MonoidHom.ext fun a ↦ by simp } :
+      Gal(kummerExtension K Ω Δ n/K) →*
         (Δ ⧸ (powMonoidHom n : Kˣ →* Kˣ).range.subgroupOf Δ →* rootsOfUnity n K))
-    sorry
+    (by
+      have : NeZero n := ⟨fun h ↦ hn (by rw [h, Nat.cast_zero])⟩
+      have := hfin
+      refine MonoidHom.bijective_of_injective_of_injective_flip
+        (B := Δ ⧸ (powMonoidHom n : Kˣ →* Kˣ).range.subgroupOf Δ)
+        (QuotientGroup.exponent_dvd_of_forall_pow_mem _ fun a ↦
+          Subgroup.mem_subgroupOf.2 ⟨a, by simp⟩) _ ?_ ?_
+      · -- left kernel: `⟨σ, a⟩ = 1` for all `a ∈ Δ` forces `σ = 1`
+        refine (injective_iff_map_eq_one _).2 fun σ hσ ↦
+          (kummerPairing_nondegenerate K Ω Δ n hn hΔ hfin).1 σ fun a ↦ ?_
+        simpa using DFunLike.congr_fun hσ (a : Δ ⧸ _)
+      · -- right kernel: `⟨σ, a⟩ = 1` for all `σ` forces `a ∈ Kˣⁿ`
+        refine (injective_iff_map_eq_one _).2 fun b hb ↦ ?_
+        obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective b
+        refine (QuotientGroup.eq_one_iff a).2 (Subgroup.mem_subgroupOf.2 <|
+          ((kummerPairing_nondegenerate K Ω Δ n hn hΔ hfin).2 a).1 fun σ ↦ ?_)
+        simpa using DFunLike.congr_fun hb σ)
 
-/-- `[K(Δ^{1/n}) : K] = [Δ : Kˣⁿ]`. (Hard node 4 (d).) -/
+/-- `Field.kummerGalEquiv` is the Kummer pairing: it sends `σ` to the character
+`a Kˣⁿ ↦ ⟨σ, a⟩`. (NSW (6.2.2), finite level.) -/
+-- blueprint: thm:kummer-correspondence
+@[simp]
+theorem kummerGalEquiv_apply_mk [IsSepClosed Ω] (Δ : Subgroup Kˣ) (n : ℕ)
+    [HasEnoughRootsOfUnity K n] (hn : (n : K) ≠ 0) (hΔ : (powMonoidHom n).range ≤ Δ)
+    (hfin : ((powMonoidHom n : Kˣ →* Kˣ).range.subgroupOf Δ).FiniteIndex)
+    (σ : Gal(kummerExtension K Ω Δ n/K)) (a : Δ) :
+    kummerGalEquiv K Ω Δ n hn hΔ hfin σ a = kummerPairing K Ω Δ n σ a :=
+  rfl
+
+/-- `[K(Δ^{1/n}) : K] = [Δ : Kˣⁿ]`. (NSW (6.2.2), finite level; hard node 4 (d).)
+
+`K(Δ^{1/n})/K` is finite Galois (`Field.isGalois_kummerExtension`), so its degree is the order of
+its Galois group, which is `#Hom(Δ/Kˣⁿ, μ_n)` (`Field.kummerGalEquiv`), and that is `#(Δ/Kˣⁿ)`
+since `Δ / Kˣⁿ` has exponent dividing `n`
+(`CommGroup.card_monoidHom_rootsOfUnity_of_exponent_dvd`). -/
 -- blueprint: thm:kummer-correspondence
 theorem finrank_kummerExtension [IsSepClosed Ω] (Δ : Subgroup Kˣ) (n : ℕ)
     [HasEnoughRootsOfUnity K n] (hn : (n : K) ≠ 0) (hΔ : (powMonoidHom n).range ≤ Δ)
     (hfin : ((powMonoidHom n : Kˣ →* Kˣ).range.subgroupOf Δ).FiniteIndex) :
     Module.finrank K (kummerExtension K Ω Δ n) =
-      ((powMonoidHom n : Kˣ →* Kˣ).range.subgroupOf Δ).index :=
-  sorry
+      ((powMonoidHom n : Kˣ →* Kˣ).range.subgroupOf Δ).index := by
+  have : NeZero n := ⟨fun h ↦ hn (by rw [h, Nat.cast_zero])⟩
+  have := hfin
+  obtain ⟨_, _⟩ := isGalois_kummerExtension K Ω Δ n hn hΔ hfin
+  rw [← IsGalois.card_aut_eq_finrank, Nat.card_congr (kummerGalEquiv K Ω Δ n hn hΔ hfin).toEquiv,
+    Subgroup.index_eq_card]
+  exact CommGroup.card_monoidHom_rootsOfUnity_of_exponent_dvd
+    (Δ ⧸ (powMonoidHom n : Kˣ →* Kˣ).range.subgroupOf Δ) K
+    (QuotientGroup.exponent_dvd_of_forall_pow_mem _ fun a ↦ Subgroup.mem_subgroupOf.2 ⟨a, by simp⟩)
 
 /-- Every finite abelian extension `L ⊆ Ω` of `K` of exponent dividing `n` is the Kummer extension
 of `Δ = Lˣⁿ ∩ Kˣ`. (Hilbert 90 for the cyclic subextensions.) -/

@@ -2074,7 +2074,10 @@ $\sigma^n=1$ (\texttt{Field.isAbelianGalois\_kummerExtension}).
 \begin{theorem}[The Kummer correspondence]
 \label{thm:kummer-correspondence}
 \lean{Field.kummerPairing_nondegenerate, Field.kummerGalEquiv, Field.finrank_kummerExtension,
-  Field.exists_kummerExtension_eq}
+  Field.exists_kummerExtension_eq, Field.kummerGalEquiv_apply_mk,
+  Field.range_powMonoidHom_subgroupOf_le_ker_kummerPairing,
+  CommGroup.card_monoidHom_rootsOfUnity_of_exponent_dvd,
+  MonoidHom.bijective_of_injective_of_injective_flip, QuotientGroup.exponent_dvd_of_forall_pow_mem}
 \uses{thm:kummer-galois-abelian, def:kummer-pairing, def:galois-units-rep}
 The Kummer pairing is well defined, bimultiplicative and nondegenerate, so
 $\Gal(K(\Delta^{1/n})/K)\cong\Hom(\Delta/K^{\times n},\mu_n)$ and $[K(\Delta^{1/n}):K]=[\Delta:K^{\times n}]$;
@@ -2094,6 +2097,22 @@ pairing trivially with $\Delta$ fixes the generators and is the identity
 (\texttt{Field.kummerExtension\_algHom\_ext}); an $n$-th root $\alpha\in K(\Delta^{1/n})$ of $a$ fixed by every
 $\sigma$ lies in $K$ because $K(\Delta^{1/n})/K$ is finite Galois (\texttt{Field.isGalois\_kummerExtension}),
 so $a=\alpha^n\in K^{\times n}$; conversely an $n$-th root $b\in K^\times$ of $a=b^n$ is fixed by every $\sigma$.
+
+In Lean, the isomorphism and the degree (\texttt{Field.kummerGalEquiv}, \texttt{Field.finrank\_kummerExtension};
+hard node 4 (d)): since $K^{\times n}$ lies in the right kernel
+(\texttt{Field.range\_powMonoidHom\_subgroupOf\_le\_ker\_kummerPairing}), $\sigma\mapsto(aK^{\times n}\mapsto
+\langle\sigma,a\rangle)$ is a homomorphism $\Gal(K(\Delta^{1/n})/K)\to\Hom(\Delta/K^{\times n},\mu_n)$, explicit data
+(\texttt{QuotientGroup.lift} of the pairing; \texttt{Field.kummerGalEquiv\_apply\_mk}). The counting: for a
+finite abelian group $G$ of exponent dividing $n$, every homomorphism $G\to K^\times$ lands in $\mu_n(K)$, so
+$\#\Hom(G,\mu_n)=\#G$ by the duality of finite abelian groups
+(\texttt{CommGroup.card\_monoidHom\_rootsOfUnity\_of\_exponent\_dvd}). A pairing $A\times B\to\mu_n$ with both kernels
+trivial, $B$ finite abelian of exponent dividing $n$, embeds $A$ into $\Hom(B,\mu_n)$, so $A$ is finite abelian of
+exponent dividing $n$ and $\#A\le\#B$; it embeds $B$ into $\Hom(A,\mu_n)$, so $\#B\le\#A$; hence
+$A\to\Hom(B,\mu_n)$ is bijective (\texttt{MonoidHom.bijective\_of\_injective\_of\_injective\_flip}). Here
+$A=\Gal(K(\Delta^{1/n})/K)$ and $B=\Delta/K^{\times n}$, of exponent dividing $n$
+(\texttt{QuotientGroup.exponent\_dvd\_of\_forall\_pow\_mem}), with the kernels of
+\texttt{Field.kummerPairing\_nondegenerate}; and $[K(\Delta^{1/n}):K]=\#\Gal(K(\Delta^{1/n})/K)=
+\#\Hom(\Delta/K^{\times n},\mu_n)=[\Delta:K^{\times n}]$.
 \end{proof}
 
 \begin{theorem}[Unramified Kummer extensions of local fields]
