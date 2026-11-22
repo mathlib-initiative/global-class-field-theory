@@ -111,3 +111,36 @@ notes: |
   - Validation: branch gate PASS (1313 decls / 346 sorryAx); merged with `main` @ `a8f934f` (bookkeeping
     conflicts only, see the merge commit), merged-tree `lake build` green, GLOBAL-CFT GATE PASS (census 310 <=
     310, sweep 1326 decls / 334 sorryAx, 0 own-module warnings, 0 strict sites, pins locked).
+
+  Worker session 2 (2026-11-22, revision after the gcft-117 review's request_changes, which was for the merge only:
+  the content is approved as reviewed and no Lean declaration or proof is changed). Merged `main` @ `9e1c1d8`
+  (gcft-116 `5557f05`, gcft-194 `d21ac13`, gcft-129 `b04818c`, gcft-333 `9e1c1d8`), merge commit `bb9036b`. `main`
+  moved twice more while this ran: a first resolution against `b04818c` (gate PASS, census 303) was aborted before
+  committing and redone against `9e1c1d8`.
+  - Conflicts: `GlobalClassFieldTheory/Foundations/AdeleRing.lean` (two hunks, both in the module docstring),
+    `TechDebt.md`, `dashboard/upstream-suggestions.md`, `dashboard/SUMMARY.md`, `scripts/.sorry-baseline`. The
+    blueprint, the other Lean modules and the task files auto-merged and do not overlap with this task.
+  - Resolution: in the docstring, "Main definitions" keeps main's extended NF bullet followed by the
+    `FunctionField.placeEquiv` bullet. "Implementation notes" keeps main's NF-construction paragraph; its sentence
+    saying the FF comparison is still sorry-valued is replaced by the explicit-construction sentence, and the
+    closing sentence now covers the three `RestrictedProduct` lemmas and their users. All lines are <= 100
+    characters. The `FunctionField` section is byte-identical to the reviewed `b606a02`, and no declaration name
+    clashes. `upstream-suggestions.md`: main's S30–S33 are kept, and this task's entry is now **S34** (S29 on the
+    branch, S30 after the first merge). The S31 the review expected was taken by gcft-194, gcft-129 and gcft-333
+    merging first. One sentence was added cross-referencing S30, the Mathlib-level generalisation of this
+    construction. `TechDebt.md` (union rule): main's mirror paragraph and rows plus a labelled worker-merge sync
+    addendum; both Part II notes; in Part III, main's blocks first, then the gcft-117 review entry; in Part IV,
+    main's M20 (gcft-194) and M21 (gcft-129), then this task's entry renumbered **M22** (it was M20).
+    `SUMMARY.md` and the baseline were regenerated. Where the notes above, the Part II note and the Part III entry
+    say S30 / M20 (or S31), they mean S34 / M22.
+  - Merged-tree validation: `lake build` green (10938 jobs; `Foundations.AdeleRing` compiled fresh from the merged
+    file, with 6 sorry notices, none in the `FunctionField` section); `python3 dashboard/generate.py`; `python3
+    scripts/sorry_census.py --set-baseline` = 299 = 301 (main) - 2; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT
+    GATE PASS (census 299 <= 299, sweep 1417 decls / 322 sorryAx vs main 1389 / 324, own-module warnings 0, 235
+    notices, 0 strict sites, 6 open proposals, pins locked); `python3 scripts/blueprint_dag_check.py --lean` OK (71
+    `\leanok` = 35 + 36; 488 names resolve, axiom-clean); `#print axioms` of the node's 7 names on the merged tree =
+    [propext, Classical.choice, Quot.sound].
+  - Not touched (routed): the `--deep` uses-walk pair `def:ff-adele-ring -> def:adele-ring` (the statement names
+    `IsDedekindDomain.FiniteAdeleRing`, which is anchored by the reuse node `def:adele-ring`) predates this task.
+    This merge did not edit the node's `\uses`, so the one-label fix (add `def:adele-ring` to the statement
+    `\uses`) goes to the next task on the node.
