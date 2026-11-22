@@ -6869,7 +6869,7 @@ only if the task tooling gains such a key. (iv) `Padic.*` as the namespace of st
 three `Padic.*` names under the namespace of the actual type — record at PR time, not now. (v)
 `tasks/gcft-03-dagcheck-proved-leanok.yaml` remains the standing conflict site (unchanged by this task: no `\leanok` moved).
 
-### 2026-11-22 — task gcft-112-adic-locally-compact (review of `f21e203`, which already contained `main` @ `0c64630`; synced to `main` @ `746a042` by the reviewer after the ledger commit `f422dd5`; verdict approve)
+### 2026-11-22 — task gcft-112-adic-locally-compact (review of `f21e203`, which already contained `main` @ `0c64630`; synced by the reviewer after the ledger commit `f422dd5` to `main` @ `746a042` as `d4a6995` and to `main` @ `95aa623` as `73ab3f6`; verdict approve)
 
 **Scope.** Proof task for `thm:adic-locally-compact` (Ch0 Foundations, "both" NF/FF — stated for any Dedekind `R` with
 `Ring.HasFiniteQuotients R`; brief: "medium"; "(Not in NSW; standard.)" is the node's, the spine-brief's (Ch0 row:
