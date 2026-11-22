@@ -19,27 +19,28 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-22 by the reviewer at the review of `gcft-107-infinite-place-global`, on the merged tree `45eb111` = the
-reviewed branch `99eee17` (worker commits: `1b2d045` the two proofs, `a204348` completion + S7, `ed44795` the worker's sync
-with `main` @ `e1955d5`, `99eee17` notes) with `main` @ `67e8f45` (gcft-105-finite-ext-global, −1, and its reviewer sync)
-merged in by the reviewer *before* the ledger commit, so that one entry describes the final tree (the only conflicts were
-the two generated files, resolved by regeneration — Part III, the gcft-107 entry). Regenerated on that tree by `python3
-dashboard/generate.py` (the committed `dashboard/SUMMARY.md` is its output; `git status` clean after the gate) and
-`python3 scripts/sorry_census.py --set-baseline` (352 = `--total`); the per-directory sums below are summed from its
-per-module table. The eight proof tasks merged so far were each reviewed against the frontier they branched from and
-their falls add up exactly: 369 → 352 anchored sorries, 295 → 282 sorried declarations, baseline 352 (gcft-108 −2 and
+*Last synced: 2026-11-22 by the reviewer at the review of `gcft-127-s-ideles`, on the merged tree `3dc011b` = the reviewed
+branch `18591ab` (worker commits: `5abe9d1` the proof of `isOpen_sIdeles` + the API lemma `mem_sIdeles` + `\leanok` on
+`def:s-ideles`, `18591ab` completion + notes; branch base `67e8f45`) with `main` @ `d6d3f56` (gcft-107-infinite-place-global,
+−2, and its reviewer sync) merged in by the reviewer *before* the ledger commit, so that one entry describes the final tree
+(the only conflicts were the two generated files, resolved by regeneration — Part III, the gcft-127 entry). Regenerated on
+that tree by `python3 dashboard/generate.py` (the committed `dashboard/SUMMARY.md` is its output; `git status` clean after
+the gate) and `python3 scripts/sorry_census.py --set-baseline` (351 = `--total`); the per-directory sums below are summed
+from its per-module table. The nine proof tasks merged so far were each reviewed against the frontier they branched from
+and their falls add up exactly: 369 → 351 anchored sorries, 295 → 281 sorried declarations, baseline 351 (gcft-108 −2 and
 gcft-107 −2, `Foundations.Place` 8 → 4; gcft-103 −1, gcft-101 −1 and gcft-105 −1, `Foundations.GlobalField` 5 → 2;
-gcft-143 −2, `Galois.PlacesOver` 18 → 16; gcft-191 −2, `Archimedean.Basic` 5 → 3; gcft-331 −6, `IdealTheoretic.Modulus`
-9 → 3; gcft-226 and gcft-201 move no figure of the table — rule 8 (d)). Strict debt stays 0; gcft-107 adds no marker.
-The only marker-class figure is still the 2 soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`,
-annotated removable; Mathlib's `RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them, routed to task
-`gcft-116`). Open proposals: 2 (below; none from gcft-107). Dependency rows unchanged: the pins did not move (gate check
-7: `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`), and gcft-107's two theorems reach no `CFT.*` /
-`LocalClassFieldTheory.*` constant (kernel-environment walk at this review, Part III, check (d)); the one recorded
-dependency contact remains gcft-105's `SeparableClosure.isGlobalField_fixedField` → local-cft's
-`SeparableClosure.finiteDimensional_fixedField` (marker-free; inherited debt stays 0). The gcft-105 reviewer's sync
-written at `274d9f5` is superseded by this one. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and
-the dependencies' headline figures.*
+gcft-127 −1, `Foundations.SIdeles` 6 → 5; gcft-143 −2, `Galois.PlacesOver` 18 → 16; gcft-191 −2, `Archimedean.Basic`
+5 → 3; gcft-331 −6, `IdealTheoretic.Modulus` 9 → 3; gcft-226 and gcft-201 move no figure of the table — rule 8 (d)).
+Strict debt stays 0; gcft-127 adds no marker. The only marker-class figure is still the 2 soft `change` sites under one
+key (`Foundations.AdeleRing::change::mulSingle`, annotated removable; Mathlib's `RestrictedProduct.mulSingle_one`/
+`mulSingle_mul` retire them, routed to task `gcft-116`). Open proposals: 2 (below; none from gcft-127). Dependency rows
+unchanged: the pins did not move (gate check 7: `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`), and
+gcft-127's two theorems reach no `CFT.*` / `LocalClassFieldTheory.*` constant — the import closure of
+`Foundations/SIdeles.lean` (5291 modules) contains no module of either dependency (kernel-environment walk at this review,
+Part III, check (d)); the one recorded dependency contact remains gcft-105's `SeparableClosure.isGlobalField_fixedField` →
+local-cft's `SeparableClosure.finiteDimensional_fixedField` (marker-free; inherited debt stays 0). The gcft-107 reviewer's
+sync written at `45eb111` is superseded by this one. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins
+and the dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -52,7 +53,7 @@ the dependencies' headline figures.*
 | seam | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | | |
 | change / convert *(soft)* | 2 | 1 | `Foundations.AdeleRing` 2 (both in `AdeleRing.mulSingle`, one key, annotated removable) | 0 |
-| **sorry frontier** | **352** | **52** | baseline 352 (`scripts/.sorry-baseline`); densest: `IdeleCohomology.GaloisAction` 35 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `Galois.PlacesOver` 16 · `IdeleCohomology.LocalFactors` 15 · `Foundations.AdeleRing` 13 · `FormationModule.IdeleClassRep` 12; per directory (summed from the dashboard's per-module table): `Foundations` 49 (8 modules; `Place` 8 → 6 at gcft-108 and 6 → 4 at gcft-107, `GlobalField` 5 → 2 at gcft-103, gcft-101 and gcft-105) · `Galois` 35 (3; `PlacesOver` 18 → 16 at gcft-143) · `IdeleCohomology` 70 (4) · `Archimedean` 14 (2; `Basic` 5 → 3 at gcft-191) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 32 (5) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 24 (6; `Modulus` 9 → 3 at gcft-331) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
+| **sorry frontier** | **351** | **52** | baseline 351 (`scripts/.sorry-baseline`); densest: `IdeleCohomology.GaloisAction` 35 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `Galois.PlacesOver` 16 · `IdeleCohomology.LocalFactors` 15 · `Foundations.AdeleRing` 13 · `FormationModule.IdeleClassRep` 12; per directory (summed from the dashboard's per-module table): `Foundations` 48 (8 modules; `Place` 8 → 6 at gcft-108 and 6 → 4 at gcft-107, `GlobalField` 5 → 2 at gcft-103, gcft-101 and gcft-105, `SIdeles` 6 → 5 at gcft-127) · `Galois` 35 (3; `PlacesOver` 18 → 16 at gcft-143) · `IdeleCohomology` 70 (4) · `Archimedean` 14 (2; `Basic` 5 → 3 at gcft-191) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 32 (5) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 24 (6; `Modulus` 9 → 3 at gcft-331) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
 
 | dependency | pinned rev | strict | respectTransparency | sorries | ledger |
 |---|---|---:|---:|---:|---|
@@ -724,6 +725,20 @@ set above contains no further `\lean{}` name), and the `--lean` check-6 count (1
 should also extend `tasks/gcft-03-dagcheck-proved-leanok.yaml`'s running list, as gcft-108/103/101/191/331 did; gcft-105
 did not, which costs nothing (its acceptance says "plus any node completed since") but is the convention.
 
+
+**A sorried homeomorphism is not a route — prove idèle-topology facts from Mathlib's units topology directly (gcft-127
+review).** `IdeleGroup.homeomorphRestrictedProduct` (`thm:idele-topology`, gcft-119) still has both continuity fields
+`sorry`; any proof that transports along it inherits `sorryAx` and can never free its declaration before gcft-119 lands.
+`isOpen_sIdeles` avoided it with two Mathlib facts that are already true of `J_K = 𝔸_Kˣ` as it stands: (i) the topology
+of `Mˣ` is induced by `x ↦ (x, x⁻¹)` (`Units.continuous_val`, `Units.continuous_coe_inv`), and (ii) a set of the form
+`{a ∈ Πʳ | ∀ i, p i → a i ∈ A i}` is open in a restricted product with open `A i`
+(`RestrictedProduct.isOpen_forall_imp_mem`, fed the repo's `Fact` instance `Place.isOpen_integers.out`). So every
+"`∏_{v∈S} (open) × ∏_{v∉S} 𝒪_vˣ`"-shaped subset of `J_K` is `Units.val ⁻¹' U ∩ (↑·⁻¹) ⁻¹' U` with `U` open in `𝔸_K` — a
+three-line proof, and the pattern `def:congruence-subgroup`'s `isOpen_congruenceSubgroup` and `thm:norm-group-open` can
+reuse verbatim. The membership unfolding is `Submonoid.mem_units_iff` (`x ∈ S.units ↔ ↑x ∈ S ∧ ↑x⁻¹ ∈ S`) after
+`Subgroup.mem_iInf`/`mem_comap`, closed by `rfl` because `component K v` is `Units.map` of the evaluation ring hom (that
+is what `mem_sIdeles` records once, for gcft-128/129). Kernel check at review: the import closure of `Foundations/SIdeles`
+holds no `CFT.*`/`LocalClassFieldTheory.*` module, so the proofs could not and did not inherit dependency debt.
 ---
 
 # Part III — Log
@@ -3177,6 +3192,151 @@ Downstream of this node: every `infinitePlaces K ⊆ S` / `S_∞` hypothesis at 
 the function-field case by `isEmpty_of_charP` once `CharP K p` is in scope (`charP_of_injective_algebraMap` along the
 `IsGlobalField.out` witness, as in this proof).
 
+
+### 2026-11-22 — task gcft-127-s-ideles (review of `18591ab`, synced to `main` @ `d6d3f56` as `3dc011b`; verdict approve)
+
+**Scope.** The one sorry of `def:s-ideles` (`GlobalClassFieldTheory/Foundations/SIdeles.lean`, +23/−3):
+`IsGlobalField.IdeleGroup.isOpen_sIdeles (K : Type*) [Field K] (S : Finset (Place K)) : IsOpen (sIdeles K S : Set
+(IdeleGroup K))` — SIGNATURE byte-identical to the scaffold's (`git show main:…/SIdeles.lean` diffed against HEAD at the
+`theorem` line) and to the node. One new sorry-free API lemma immediately above its user, added to the node's `\lean{}`
+list: `IsGlobalField.IdeleGroup.mem_sIdeles {K} {S} {x : IdeleGroup K} : x ∈ sIdeles K S ↔ ∀ v ∉ S, (x : AdeleRing K) v ∈
+v.integers ∧ ((x⁻¹ : IdeleGroup K) : AdeleRing K) v ∈ v.integers` (`K` implicit via `variable {K} in`). No other
+declaration moved, no import change, no helper beyond that lemma, no `upstream/` proposal. Also: `blueprint/src/content.tex`
+(+14/−2: `mem_sIdeles` in the `\lean{}` list, `\leanok` on the statement, a new `proof` environment with `\leanok` and the
+openness argument, the statement text now describing `sIdeles`/`mem_sIdeles` explicitly); `dashboard/SUMMARY.md`
+regenerated; `scripts/.sorry-baseline` (354 → 353 on the branch, 351 after my sync); the task file (`status: complete`;
+notes with route, downstream claim, DAG-check figures, validation). Two worker commits on base `67e8f45` (gcft-105); no
+edit to any pin file, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `annotations.json`,
+`upstream-suggestions.md`, `gcft-03`'s task file or this ledger (`git diff --stat main...HEAD` before my sync: exactly the
+five files above).
+
+**Sync (done before the ledger commit, by design — the gcft-105/gcft-107 recipe).** `main` had moved past the branch base:
+`67e8f45` → `d6d3f56` (gcft-107: `Foundations/Place.lean` −2 — `isEmpty_of_charP`, `finite_infinitePlace` — its ledger and
+reviewer sync; `Place.integers`/`isOpen_integers`, the inputs of this proof, untouched). `git merge-tree --write-tree main
+HEAD` predicted conflicts in exactly `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`; `git merge --no-edit main`
+confirmed it (`Place.lean`, `content.tex`, `TechDebt.md`, `upstream-suggestions.md`, the three task files auto-merged —
+the worker had touched none of the ledger files and the two tasks touched different Lean files). Resolved by `python3
+dashboard/generate.py` + `python3 scripts/sorry_census.py --set-baseline` on the merged tree: **351** = 352 (`main`) − 1
+(this task) = 354 − 2 − 1; the gate was run on the merged tree *before* the merge was committed (as `3dc011b`), so the
+commit records a tree the gate had already passed. `git merge-base --is-ancestor main HEAD` holds (re-checked after the
+ledger commit).
+
+**Gate (merged tree, my run; also run on `18591ab` before the sync: PASS with 353/353, `AXIOM SWEEP PASS — 1039 … 475 use
+sorryAx`, 283 notices, 0 own-module warnings).** `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`: build green
+(`Build completed successfully (10882 jobs)`, 0 `error:`; lake *rebuilt* `Foundations.Place` and everything downstream,
+`SIdeles` included — new evidence, not a replay); census 351 ≤ baseline 351; dashboard fresh and agreeing (351; `git
+status` clean after the gate); aggregator complete; `AXIOM SWEEP PASS — 1039 project decls scanned, 473 use sorryAx` (474
+on `main` at `d6d3f56`: −1 = exactly `isOpen_sIdeles`; the pre-sync branch showed the same −1 against `67e8f45`'s 476 →
+475 — so no node other than the promoted one changed status, confirming the worker's "no downstream declaration changes
+status"); anchoring OK; naming lint OK; **own-module warnings 0**, 281 `declaration uses sorry` notices (282 on `main`);
+0 strict sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`. Fresh evidence beyond the build: `lake
+env lean -Dweak.linter.mathlibStandardSet=true -DrelaxedAutoImplicit=false … GlobalClassFieldTheory/Foundations/SIdeles.lean`
+→ 0 errors, 0 linter warnings, exactly the four notices of the module's remaining holes (lines 90 `iSup_sIdeles_eq_top` —
+gcft-128; 104 `unitEmbedding_mem_sIdeles_iff` — gcft-129; 111 `exists_finset_mul_sIdeles_eq_top` and 120
+`sIdelesQuotEquiv` (2 sorries) — gcft-132), none at lines 62–85; every line ≤ 100 characters (counted in characters, not
+bytes — the file's `ˣ`/`𝒪`/`∏` glyphs make a byte count over-report). `python3 scripts/blueprint_dag_check.py` (static) →
+OK: 220 nodes, 45 `\leanok` (44 → 45), 174 to-prove, 605 names (262 "reused" / 343 NEW — the reused figure counts proved
+in-repo names, see **`\leanok` now also means …**), acyclic, depth 41 (the node is off the critical chain); `--lean` → the
+known check-6 false alarm on exactly 24 in-repo names (`main`'s 21 + this node's `sIdeles`, `mem_sIdeles`,
+`isOpen_sIdeles`; task `gcft-03`, still open on `main`).
+
+**Reviewer's own checks (beyond the gate).** (a) `#print axioms` in a `lake env lean` scratch importing
+`GlobalClassFieldTheory.Foundations.SIdeles`, on the pre-sync branch AND on the rebuilt merged tree: `sIdeles`,
+`mem_sIdeles`, `isOpen_sIdeles` → `[propext, Classical.choice, Quot.sound]` each. `#check` confirms the pinned signature and
+the Mathlib inputs with the shapes the proof uses: `RestrictedProduct.isOpen_forall_imp_mem : (∀ i, IsOpen (A i)) → ∀ {p
+: ι → Prop}, IsOpen {f | ∀ i, p i → ↑f i ∈ A i}`, `Submonoid.mem_units_iff (S) (x : Mˣ) : x ∈ S.units ↔ ↑x ∈ S ∧ ↑x⁻¹ ∈ S`,
+`forall₂_and`, `Units.continuous_val`, `Units.continuous_coe_inv`; and `#print sIdeles` shows the definition the lemma
+unfolds (`⨅ v, ⨅ (_ : v ∉ S), Subgroup.comap (component K v) v.integers.units`). Mathlib's
+`Topology/Algebra/RestrictedProduct/Units.lean` was read for a ready-made "`S`-form open subgroup of the units" lemma:
+there is none (`isUnit_iff`, `coeUnits`, `mkUnit`, `unitsEquiv` only), so `isOpen_forall_imp_mem` is the right primitive
+and nothing was re-derived. (b) NSW re-read in `/tmp/gcft00/nsw.txt` (p. 427–428): the proof of (8.1.2) sets `I_K^S =
+∏_{p∈S} I_K(p) × ∏_{p∉S} U_K(p)` and `I_K = lim→_S I_K^S` for `S` finite "containing the primes ramified in `K` and the
+infinite primes if `k` is a number field" — exactly the node's and both docstrings' citation; the Lean definition drops
+the `S ⊇ S_∞` convention harmlessly (`Place.integers (.inr _) = ⊤`, so `J_{K,S} = J_{K,S ∪ S_∞}`), a pre-existing scaffold
+decision recorded in the node ("for a finite set `S` of places"); openness is the restricted-product topology's defining
+property (VIII §1 opening), stated by the node and proved here. (c) The proof is the task's Route and the blueprint sketch
+step for step (Part II, **A sorried homeomorphism is not a route …**): `U_S` open by `isOpen_forall_imp_mem
+Place.isOpen_integers.out`; `↑(sIdeles K S) = Units.val ⁻¹' U_S ∩ (↑·⁻¹) ⁻¹' U_S` by `Set.ext` + `mem_sIdeles.trans
+forall₂_and`; `IsOpen.preimage` twice and `.inter`. `mem_sIdeles` is `simp only [sIdeles, Subgroup.mem_iInf,
+Subgroup.mem_comap, Submonoid.mem_units_iff]` (an explicit lemma list, not a bare `simp`) closed by `rfl` on
+`component K v x = (x : 𝔸_K) v` (definitional: `Units.map` of `evalRingHom`). No hypothesis added, no
+`Classical.choice`-valued data (both are `Prop`s), no `erw`/`change`/`convert`/`set_option`/seam/`attribute [local
+instance]`, no new import; docstrings on both declarations carry the construction and the NSW pointer; the module
+docstring already lists `isOpen_sIdeles` under *Main statements* (`mem_sIdeles` is API, not a main statement — fine).
+The deliberate choice NOT to route through `IdeleGroup.homeomorphRestrictedProduct` (sorried continuity fields; gcft-119)
+is what makes the theorem `sorryAx`-free today; recorded as a field note. (d) Kernel closure (a `lake env lean --run`
+walk over `importModules #[GlobalClassFieldTheory.Foundations.SIdeles]` through `env.toKernelEnv`, edges as
+`scripts/axiom_sweep.lean`): `isOpen_sIdeles` reaches 26 943 constants — `Mathlib` 21 048, `Init` 5 596, `Batteries` 102,
+`Aesop` 1, own 196 (`Place.completion`/`integers`/`isOpen_integers`, `AdeleRing` and its instances, `IdeleGroup`,
+`component`, `evalRingHom`, `sIdeles`, `mem_sIdeles` and their auxiliaries); `mem_sIdeles` 26 839; **0** constants in a
+`CFT.*` or `LocalClassFieldTheory.*` module and **0** of the 5291 imported modules belong to either dependency; `sorryAx`
+not reached by either; in particular neither reaches `Place.eventually_algebraMap_mem_integers` (the sorried input of
+`Algebra K (AdeleRing K)`, i.e. of `unitEmbedding`/`IdeleClassGroup`), which is why `def:s-ideles` can be `\leanok` while
+its `\uses` node `def:idele-class-group` is not: the three names use only the `AdeleRing`/`IdeleGroup` half of that node.
+(e) Three ledgers read: this one; CFT_clean's at `e73f1a8` (latest §G43; 792 strict / 431 respectTransparency, 170 `erw`,
+33 `maxHeartbeats`, 1688 soft `change`); local-cft's at `3a96363` (0 strict / 0 respectTransparency / 0 sorries; 6 soft
+`convert` in 3 modules, all annotated). Neither moved (their `dashboard/SUMMARY.md` figures equal the mirror rows); the
+proofs lean on neither (d). (f) `def:s-ideles`'s `\leanok` is honest by `blueprint/README.md`'s rule (every `\lean{}` name
+sorry-free and axiom-clean, (a)); the three names are homogeneous (all NEW, now all proved); the `proof` environment after
+a `definition` is the accepted form (gcft-103 review: amsthm and plasTeX accept it; the worker rebuilt the PDF on a `/tmp`
+copy: 44 pages, 0 errors, 0 undefined references). Downstream users in the DAG (`thm:ideles-union-s-ideles`,
+`def:s-units`, `thm:idele-class-finite-index-S`, `def:s-idele-rep`, `def:congruence-subgroup`) keep their own sorries, so
+no `\leanok` sweep arises. (g) Task file: `status: complete`; `depends_on: [gcft-103-global-field]` (merged); notes record
+route, the `homeomorphRestrictedProduct` avoidance, the API lemma's purpose for gcft-128/129, census at the worker's sync,
+the DAG-check figures (22 false-alarm names on the branch — correct for a tree without gcft-107; 24 on the merged tree)
+and the validation lines; the decision not to edit `gcft-03`'s task file is reasonable (avoids a conflict; the count is
+gcft-03's to refresh — non-blocking). (h) `dashboard/upstream-suggestions.md` and `annotations.json`: untouched by the
+worker, and nothing in this contribution warrants a new S-entry (the one Mathlib primitive it needed exists; a general
+"`∏_{i∈S} (R i)ˣ × ∏_{i∉S} (A i)ˣ` is open in `(Πʳ R_i [A_i])ˣ`" lemma would be a 5-line nicety, not a need).
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — the signature is unchanged and equals the node;
+node = NSW VIII §1, proof of (8.1.2), verified in the text (b); `K : Type*` is the scaffold's accepted universe-polymorphic
+form for a field-generic foundational declaration (`[Field K]` only; gcft-01/gcft-103/gcft-105/gcft-107 entries), not a
+drift; NF/FF split, `SeparableClosure` and the `inv` normalisation do not arise; the new API lemma is a true, tight
+restatement of the definition (no weakening); the `\leanok` promotion is kernel-true (a)(d)(f). 2 right stacks: **PASS** —
+Mathlib's `RestrictedProduct`, `Units` topology and `Submonoid.units` reused as-is on the repo's own `AdeleRing`/`IdeleGroup`
+(the blueprint's one-restricted-product design, `rem:lean-conventions` item 6); nothing of CFT_clean or local-cft reached
+(d); nothing redefined, no second local theory, no wrapper. 3 reference discipline: **PASS** — NSW VIII §1 / (8.1.2) in
+both docstrings and the node; the route credits only Mathlib lemmas by name; no other formalisation referenced. 4
+genuinely proved: **PASS** — kernel-clean by my own runs on both trees; `Prop`-valued, so no sorry-valued-data question;
+every hypothesis used; the sorried homeomorphism was deliberately avoided rather than leaned on. 5 quality: **PASS** —
+zero own-module warnings (gate + source compile with the standard linter set); explicit `simp only` list + `rfl`, term-mode
+`Set.ext`, `h ▸` on a one-shot set equality (Mathlib idiom; `rw [h]` would be equivalent); docstrings and module docstring
+accurate; lines ≤ 100 chars. Clean-when-touched: n/a — the touched declaration carried no marker of any class; the one
+soft key `Foundations.AdeleRing::change::mulSingle` is in a module this task did not touch (routed to `gcft-116`).
+Dependency proposal: **n/a** — none in this contribution (`STATEMENT-HEADERS CHANGED`: n/a); the two open proposals are
+`main`'s and untouched. Sync with `main`: HEAD `3dc011b` contains `main` @ `d6d3f56`. Debt ledger: updated and committed
+(this entry).
+
+**Mirror.** Re-synced to the merged tree (byte-identical regeneration): sorry frontier 352 → **351** (52 files;
+`Foundations` 49 → 48, `SIdeles` 6 → 5), strict 0, soft 2 (1 file, 1 key); dependency rows unchanged (`cft` `e73f1a875`
+792 / 431; `localClassFieldTheory` `3a963635f` 0 / 0 / 0, 6 soft; `mathlib` `6c9a0a07`); 2 open proposals, 6 reserved.
+**Debt added:** none — no marker of any class, `annotations.json` unchanged, no new import. **Debt removed:** none to
+remove — the touched declaration carried no marker. **Net delta:** strict 0 → 0, soft 2 → 2, inherited 0 → 0.
+**Frontier (against `main` `d6d3f56`):** 352 → 351 sorries / 282 → 281 sorried declarations, baseline 352 → 351 (the
+task's −1, its exact target; 369 → 351 cumulatively from the scaffold); per module `Foundations.SIdeles` 6 → 5 (its five
+remaining holes: gcft-128 ×1, gcft-129 ×1, gcft-132 ×3); `\leanok` nodes 44 → 45 (`def:s-ideles`), to-prove 175 → 174;
+sweep `sorryAx` users 474 → 473 (−1, the one name). **Inherited:** none, by the kernel-environment walk (d), not by
+inspection; the module's import closure contains no dependency module, so the proofs could not have leaned on one. Part
+IV: no new M-entry (nothing Mathlib-shaped is missing for this node). `dashboard/upstream-suggestions.md`: unchanged.
+
+**Where the remaining difficulty of this module lies (for gcft-128 / gcft-129 / gcft-132, unchanged by this task).**
+`iSup_sIdeles_eq_top` is now a two-step: `mem_sIdeles` + the cofinite support of an idèle and its inverse (Mathlib's
+`RestrictedProduct.eventually_isUnit_of_isUnit`/`isUnit_iff` give `∀ᶠ v, x v ∈ 𝒪_v ∧ (x⁻¹) v ∈ 𝒪_v`; take `S` = the finite
+exceptional set — `Set.Finite.toFinset`). `unitEmbedding_mem_sIdeles_iff` needs `sUnits`'s `FinitePlace`-indexed infimum
+matched against `mem_sIdeles`'s `Place`-indexed one (`Sum.inr` places are vacuous since `integers = ⊤`) and the
+`ValuationSubring.unitGroup` ↔ `𝒪_v`-unit comparison at the completion — the first contact with
+`Place.eventually_algebraMap_mem_integers` (sorried; owned by gcft-114, in `Foundations/LocalFieldAtPlace.lean`), so it
+cannot be `sorryAx`-free before that lands.
+`exists_finset_mul_sIdeles_eq_top`/`sIdelesQuotEquiv` are the class-group-finiteness step (NSW VIII §3) and the
+`QuotientGroup` bookkeeping around it; the kernel of `J_{K,S} → C_K` is the `unitEmbedding_mem_sIdeles_iff` statement
+specialised, so gcft-132 should import gcft-129's lemma rather than re-prove it.
+
+**Follow-ups (non-blocking).** (i) `gcft-03-dagcheck-proved-leanok`: on the merged tree the false-alarm list is 24
+names (`main`'s 21 + this node's three); the task file's count is the next toucher's (or gcft-03's) to refresh. (ii)
+`def:congruence-subgroup` (`isOpen_congruenceSubgroup`) and `thm:norm-group-open` can take the `Units.val ⁻¹' U ∩ (↑·⁻¹)
+⁻¹' U` pattern of this proof verbatim — their task files could say so. (iii) When gcft-119 proves
+`homeomorphRestrictedProduct`, nothing here needs revisiting: this proof is independent of it by construction.
 ---
 
 # Part IV — Mathlib TODOs
