@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-128-ideles-union-s-ideles
 title: "Ch0 Foundations: J_K is the directed union of the J_{K,S}"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-127-s-ideles
@@ -56,4 +56,123 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  DONE (gcft-128, 2026-11-22). `IsGlobalField.IdeleGroup.iSup_sIdeles_eq_top` is proved and axiom-clean
+  (`propext`, `Classical.choice`, `Quot.sound`: `#print axioms` in a scratch importing the module, and the
+  gate's kernel sweep). Its signature is unchanged (the `theorem` line is byte-identical to the
+  scaffold's). Route, the blueprint sketch "an idèle is a unit at all but finitely many places":
+  - `x : J_K` and `x⁻¹` are adèles, i.e. elements of the cofinite restricted product, so their membership
+    proofs `(x : AdeleRing K).property` and `((x⁻¹ : IdeleGroup K) : AdeleRing K).property` combine
+    (`Filter.Eventually.and`) to `∀ᶠ v in cofinite, x_v ∈ 𝒪_v ∧ (x⁻¹)_v ∈ 𝒪_v`, and
+    `Filter.eventually_cofinite` makes the exceptional set `T` finite.
+  - `x ∈ sIdeles K T.toFinset` by gcft-127's `mem_sIdeles` (with `Set.Finite.mem_toFinset`, `not_not`);
+    `Subgroup.mem_iSup_of_mem` and `eq_top_iff` close the goal.
+  One new sorry-free API lemma, directly above and added to the node's `\lean{}` list:
+  `IsGlobalField.IdeleGroup.sIdeles_mono (K) : Monotone (sIdeles K)` (a term proof from `mem_sIdeles`).
+  It formalises the "directed" of the node's "directed union": with it,
+  `Subgroup.coe_iSup_of_directed (sIdeles_mono K).directed_le` turns the supremum into the union (checked
+  in a scratch: `⋃ S, (sIdeles K S : Set (IdeleGroup K)) = Set.univ` by one `rw`). It is also the step
+  gcft-132's `exists_finset_mul_sIdeles_eq_top` needs to pass from one `S₀` to every `S ⊇ S₀`.
+  Docstrings: both declarations carry the construction and the NSW pointer (proof of (8.1.2),
+  `I_K = lim→_S I_K^S`, re-read in the NSW text, pp. 427–428); `iSup_sIdeles_eq_top`'s also states the
+  deviation (`S` runs through all finite sets of places, not only those containing `S_∞`; same union,
+  since `𝒪_v = K_v` at the infinite places, so `J_{K,S} = J_{K,S ∪ S_∞}`). The module docstring's
+  Main-statements bullet now mentions `sIdeles_mono`. No import change, no `attribute [local instance]`,
+  no `set_option`, no `erw`/`change`/`convert`, no strict marker: debt delta 0; `annotations.json`,
+  `upstream-suggestions.md` and TechDebt.md untouched (nothing Mathlib-shaped is missing: the restricted
+  product's own membership proof is the primitive). No project declaration uses `iSup_sIdeles_eq_top`,
+  so no other declaration changes status: the axiom sweep goes from 1086 project decls / 420 using
+  `sorryAx` on main @d35c636 to 1087 / 419 here (+1 decl = `sIdeles_mono`, −1 `sorryAx` user =
+  `iSup_sIdeles_eq_top`; both runs measured on rebuilt trees).
+
+  Blueprint: `thm:ideles-union-s-ideles` gets `\leanok` on its statement and its `proof`,
+  `sIdeles_mono` in its `\lean{}` list, a statement text describing both names and the deviation, and
+  the proof sketch spelled out. `python3 scripts/blueprint_dag_check.py` (static) -> OK (220 nodes, 53
+  `\leanok` nodes (52 -> 53), 166 to-prove, 623 names (300 counted reused / 323 NEW), depth 39). `--lean`
+  -> FAILED only on the known check-6 false alarm for proved in-repo `\leanok` names: 62 names (main
+  @d35c636: 60, plus this node's two). gcft-03's task file is updated accordingly (bullet, counts,
+  acceptance list, `depends_on`, a dated update note), as its description asks of every task that
+  completes a node. Blueprint PDF (`latexmk -pdf print.tex` on a /tmp copy of `blueprint/src`): 45 pages,
+  0 errors, 0 undefined references.
+
+  Census 336 -> 335 (−1, the target). The branch was first fast-forwarded to main @d35c636 (gcft-104 and
+  gcft-141), so the fall is main's 336 minus this task's 1; `Foundations.SIdeles` 5 -> 4 (remaining:
+  gcft-129 ×1, gcft-132 ×3).
+
+  Validation on the final tree (HEAD on top of main @d35c636):
+  - `lake build` green (10924 jobs), 0 own-module warnings, 269 `declaration uses sorry` notices (270 on
+    main).
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 335 <= baseline 335; dashboard fresh
+    and agreeing; aggregator OK; AXIOM SWEEP PASS — 1087 project decls scanned, 419 use sorryAx;
+    anchoring OK; naming lint OK; own-module warnings 0; 0 strict sites; pins cft=e73f1a8
+    localClassFieldTheory=3a96363 mathlib=6c9a0a0).
+  - `tend-task verify tasks` -> task set is valid.
+
+  Sync (2026-11-22, by this worker, before finishing): main moved to @d9386c5 (gcft-332:
+  `IdealTheoretic/Modulus.lean`, its blueprint node, ledger and task files) after the two commits above, so
+  `git merge --no-edit main` was run. `content.tex` auto-merged (the diff against main is exactly this
+  node's hunk), and no Lean file conflicted. Three bookkeeping files conflicted, resolved without touching
+  the contribution: `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` regenerated on the merged tree
+  (census **332** = 333 (main) − 1); `tasks/gcft-03-dagcheck-proved-leanok.yaml` by union (main's gcft-332
+  bullet and updates first, then this task's bullet, counts, acceptance node, `depends_on` entry and update
+  note, re-counted on the merged tree: nineteen nodes / seventy-six names). Merged-tree validation, run
+  before the merge commit:
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (build green; census 332 <= baseline 332;
+    dashboard fresh and agreeing; aggregator OK; AXIOM SWEEP PASS — 1111 project decls scanned, 416 use
+    sorryAx, against main @d9386c5's 1110 / 417 as recorded by the gcft-332 review: +1 decl
+    `sIdeles_mono`, −1 `sorryAx` user `iSup_sIdeles_eq_top`; anchoring OK; naming lint OK; own-module
+    warnings 0, 266 sorry notices; 0 strict sites; pins locked).
+  - `python3 scripts/blueprint_dag_check.py` (static) -> OK: 220 nodes, 54 `\leanok` nodes, 165 to-prove,
+    634 names (314 counted reused / 320 NEW), depth 39; `--lean` -> the known check-6 false alarm on
+    exactly 76 names (main's 74 + this node's two), nothing else.
+  - `tend-task verify tasks` -> task set is valid.
+
+  Merge with main @fad94cd (2026-11-22, by this worker, after the orchestrator's merge of the reviewed branch
+  @59dfa87 into main @2c9ce6d failed: main had received gcft-192, gcft-267, gcft-03, gcft-112, gcft-110,
+  gcft-221 and gcft-205 since @d9386c5, and moved to gcft-152 @fad94cd while the merge was being prepared, so
+  the uncommitted merge was aborted and redone; one merge commit records the final tree). `git merge main`:
+  `SIdeles.lean` (main did not touch it) and `content.tex` merged without conflict, and `git diff main` on
+  them is byte-identical to the reviewed diff d9386c5..15ebaf1 of those files. Bookkeeping conflicts,
+  resolved without touching the contribution:
+  - `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`: regenerated on the merged tree, census **324** =
+    325 (main) - 1; SUMMARY differs from main's only in the total and the two `Foundations.SIdeles` rows
+    (5 -> 4).
+  - `tasks/gcft-03-dagcheck-proved-leanok.yaml`: main's version taken, as gcft-110's merge did. gcft-03 is
+    complete on main and its two-tier `--lean` check now certifies proved in-repo names itself, so this
+    branch's scope addition (bullet, counts 74 -> 76 names / 18 -> 19 nodes, acceptance node, `depends_on`
+    entry, update note; written before gcft-03 landed) is dropped. As gcft-03's second review asks, the
+    `--lean` OK line is recorded here instead (below). The "62 names" / "76 names" false-alarm remarks above
+    were true on their trees (main @d35c636 / @d9386c5) and are superseded.
+  - `TechDebt.md` (mirror paragraph and frontier row, Part II tail, Part III tail; the review's ledger commit
+    59dfa87 against main's later reviews): union rule of its Part II notes, main's sections first and
+    verbatim, then the gcft-128 Part II note and Part III entry verbatim, then a labelled worker merge entry;
+    the mirror re-synced as a labelled non-review sync. Verified mechanically (a block-level union check: all
+    176 blocks of main byte-identical except the mirror; the branch's note and entry byte-identical; order
+    preserved; no conflict marker).
+  Validation on the merged tree (all run before the merge commit):
+  - `lake build` green (10932 jobs, 0 errors); 0 own-module warnings, 258 sorry notices (259 on main).
+    `Foundations.SIdeles` was rebuilt from source against main's changed `Foundations/Place.lean` in the
+    first attempt (main @2c9ce6d) and replayed in the second (gcft-152 changed nothing it depends on); a fresh
+    `lake env lean GlobalClassFieldTheory/Foundations/SIdeles.lean` with the lakefile options on the final
+    tree -> exit 0, exactly the 3 sorry notices (lines 124, 131, 140: gcft-129, gcft-132).
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 324 <= baseline 324; dashboard fresh and
+    agreeing, 3 open proposals; aggregator OK; AXIOM SWEEP PASS — 1207 project decls scanned, 408 use
+    sorryAx, against main's 1206 / 409: +1 decl `sIdeles_mono`, -1 `sorryAx` user `iSup_sIdeles_eq_top`;
+    anchoring OK; naming lint OK; own-module warnings 0; 0 strict sites; pins cft=e73f1a8
+    localClassFieldTheory=3a96363 mathlib=6c9a0a0).
+  - `python3 scripts/blueprint_dag_check.py --lean` -> `blueprint DAG check: OK`: "all 366 \leanok names
+    resolve: 241 reused upstream, 125 proved in-repo (axioms within propext, Classical.choice, Quot.sound);
+    none of the 310 NEW names of to-prove nodes exists upstream (310 realised in-repo, 0 not yet)"; 222 nodes,
+    60 `\leanok` nodes (35 reused + 25 proved in-repo; main 59 = 35 + 24), 161 to-prove, 676 names (main 675
+    + `sIdeles_mono`), depth 39. `--lean --list` classes `iSup_sIdeles_eq_top` and `sIdeles_mono` as `proved
+    in-repo`. Static run: OK with the same figures.
+  - `#print axioms` (scratch importing the module): both names `[propext, Classical.choice, Quot.sound]`; the
+    union form `⋃ S, ↑(sIdeles K S) = Set.univ` still elaborates by one `rw`. Kernel closure of the two
+    theorems over `env.toKernelEnv`: 26 843 constants in Mathlib, Init, Batteries, Aesop and three own modules
+    (`Foundations.Place`, `.AdeleRing`, `.SIdeles`); 0 in `CFT.*` / `LocalClassFieldTheory.*`; `sorryAx` not
+    reached; no project declaration uses either name. Import closure of the module: 5318 modules (5315 at the
+    review; `Place.lean` gained one Mathlib import), 0 of them `CFT.*` / `LocalClassFieldTheory.*`.
+  - Blueprint PDF (`latexmk -g -pdf -halt-on-error print.tex` on a /tmp copy of `blueprint/src`): 46 pages,
+    0 errors, 0 undefined references, 0 LaTeX warnings.
+  - `tend-task verify tasks` -> task set is valid.

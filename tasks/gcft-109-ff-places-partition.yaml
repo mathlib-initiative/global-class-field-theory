@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-109-ff-places-partition
 title: "Ch0 Foundations: Places of a function field: finite ⊕ over ∞"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-108-ff-infinite-places
@@ -67,4 +67,158 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session 2026-11-22 (branch fast-forwarded to main @d9386c5 before any edit) — COMPLETE. The
+  listed sorry is gone: `FunctionField.finitePlaceEquiv` is sorry-free and axiom-clean (`#print axioms`:
+  propext, Classical.choice, Quot.sound). Census 333 -> 332 (delta -1, baseline lowered); strict debt
+  0 -> 0 (no marker, no annotation); no dependency proposal (everything is Mathlib + this file). The
+  signature of `finitePlaceEquiv` is unchanged; only the `sorry` (the bijectivity proof of the scaffold's
+  explicit `Equiv.ofBijective (Sum.elim toFinitePlace toFinitePlace)`) was replaced.
+
+  Route (the blueprint sketch, with the case split on `t ∈ A` that Mathlib's Ostrowski proof uses):
+  - Valuation of `A₀ = A ∩ 𝔽_q(t)` (`A.comap (algebraMap (RatFunc Fq) K)`) is trivial on `𝔽_q`: Mathlib's
+    instance `Valuation.IsTrivialOn Fq v` for finite `Fq` (`Mathlib/FieldTheory/Finite/Valuation.lean`).
+  - `t ∈ A`: `A ⊇ 𝔽_q[t]` (`Polynomial.valuation_le_one_of_valuation_X_le_one`), so `A ⊇ ringOfIntegers`
+    (valuation rings are integrally closed). `t ∉ A`: the valuation of `A₀` is `> 1` at `t`, so it is
+    equivalent to `inftyValuation` (`RatFunc.valuation_isEquiv_inftyValuation_of_one_lt_valuation_X`, the
+    infinite half of Mathlib's Ostrowski) and `A₀ = 𝒪_∞`, so `A ⊇ ringOfIntegersAtInfinity`. Either way
+    `A` is a localisation at a height-one prime (new Dedekind lemma below).
+  - Disjointness: `t ∈ R_v` for every `v` of `ringOfIntegers`; for `w` over `∞`, `A_w ∩ 𝔽_q(t) ⊇ 𝒪_∞` and
+    `≠ 𝔽_q(t)` (`K / 𝔽_q(t)` integral, `A_w ≠ K`), so it is `𝒪_∞` (`ValuationSubring.eq_of_le_of_ne_top`,
+    `𝒪_∞` a DVR) and `t ∉ 𝒪_∞` (`inftyValuation t = exp 1`). Injectivity on each summand:
+    `toFinitePlace_injective`.
+
+  What landed (`GlobalClassFieldTheory/Foundations/Place.lean`):
+  - node `thm:ff-places-partition` (eight names, all axiom-clean, all `-- blueprint:`-anchored, inserted
+    immediately above/below `finitePlaceEquiv` inside `namespace FunctionField`, section
+    `finitePlaceEquiv`): `finitePlaceEquiv`, `finitePlaceEquiv_inl`/`_inr` (@[simp], `rfl`: the
+    equivalence is `toFinitePlace` on both summands), `algebraMap_ringOfIntegers_mem_of_X_mem`,
+    `comap_eq_valuationSubring_inftyValuation`, `algebraMap_ringOfIntegersAtInfinity_mem_of_X_notMem`,
+    `algebraMap_X_mem_toFinitePlace`, `algebraMap_X_notMem_toFinitePlace`.
+  - node `thm:height-one-to-finite-place` (`\leanok`, gcft-106's; four sorry-free names added at the end of
+    its `IsDedekindDomain.HeightOneSpectrum` section — the converse of `toFinitePlace`, shared by
+    `thm:nf-places` (gcft-110 can use them verbatim: `𝓞 K` is integral over `ℤ`), hence anchored to the node
+    both partition theorems already `\uses`, as gcft-332 did for `def:ray-class-group`):
+    `algebraMap_mem_toFinitePlace` (`R ⊆ R_v`), `_root_.ValuationSubring.mem_of_isIntegral` (a valuation
+    subring containing the image of `S` contains everything integral over `S`),
+    `exists_valuationSubringAtPrime_eq` (a valuation subring `A ≠ K` containing `R` is `R_v` for
+    `v = 𝔪_A ∩ R`), `exists_toFinitePlace_eq` (the same for finite places). Mathlib-shaped; recorded in
+    `dashboard/upstream-suggestions.md` S19 (probe: neither general name exists at `6c9a0a07`), S14 progress
+    note for the partition half.
+  - New private imports (proof-only): `Mathlib.FieldTheory.Finite.Valuation`,
+    `Mathlib.NumberTheory.RatFunc.Ostrowski`, `Mathlib.RingTheory.Valuation.LocalSubring` (the
+    `IsIntegrallyClosed` instance of valuation subrings). Side effect: `RatFunc.valuation_isEquiv_infty_or_adic`
+    now resolves in the root environment, so `blueprint_uses_walk.py`'s list of un-imported upstream
+    `\leanok` names drops from 12 to 11.
+  - Not done on purpose: `ValuationSubring.ne_top_of_isDiscreteValuationRing` (gcft-141, `def:place-action`)
+    lives downstream in `Galois/PlacesOver.lean`; rather than move another node's lemma across files and
+    nodes, the two uses here inline Mathlib's `ValuationSubring.eq_top_iff` + the `IsRankOneDiscrete`
+    instance of a DVR valuation subring (a two-line `rw`/`infer_instance`). Likewise `A_w ∩ 𝔽_q(t) ≠ 𝔽_q(t)`
+    is derived from `mem_of_isIntegral` instead of `ValuationSubring.comap_algebraMap_ne_top` (same file,
+    downstream). A later cleanup may move both lemmas into `Place.lean` (no statement change).
+
+  Blueprint: `thm:ff-places-partition` — `\lean{}` = the eight names, statement adds "`𝔽_q` finite" and
+  "the places of the first kind are those containing `t`", proof sketch rewritten to the proof above,
+  `\leanok` on statement and proof. `thm:height-one-to-finite-place` — four names added, statement and proof
+  extended by the converse (stays `\leanok`). `thm:ff-ostrowski` (upstream `\leanok`) — Mathlib's
+  `RatFunc.valuation_isEquiv_inftyValuation_of_one_lt_valuation_X` added to its `\lean{}` (the name the proof
+  uses; resolves upstream). (`tasks/gcft-03-dagcheck-proved-leanok.yaml` scope was extended by this node
+  on the branch, the convention of node-completing tasks; that edit was dropped at the merge with `main`
+  below, where gcft-03 is complete and the review tool reports proved in-repo names itself.)
+
+  Validation: `lake build` green, 0 own-module warnings (266 anchored sorry notices); `#lint in
+  GlobalClassFieldTheory` (scratch importing `Foundations.Place`, 15 linters incl. simpNF and docBlame): all
+  checks passed; `python3 dashboard/generate.py` (332 sorries, strict 0); `python3 scripts/sorry_census.py
+  --set-baseline` (333 -> 332); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (axiom sweep 1123
+  decls / 416 sorryAx users, anchoring/naming/debt/pins OK). Review tools: `python3
+  scripts/blueprint_dag_check.py` -> OK (54 `\leanok` nodes, 645 names, depth 39); `--lean` -> the known
+  gcft-03 false alarm only (86 in-repo `\leanok` names "DO NOT RESOLVE" = the 74 of main + this task's 12;
+  the added Mathlib name resolves); `python3 scripts/blueprint_uses_walk.py` -> 0 real unreachable pairs, every
+  edge of the two touched nodes `direct`/`same-node`, the same 4 aux-cache artifacts and now 11 un-imported
+  upstream names. Blueprint PDF (`latexmk -pdf print.tex` in a /tmp copy): 45 pages, 0 undefined references.
+
+  Sync with `main` 2026-11-22 (worker, before finishing): merged `main @95aa623` (gcft-192, gcft-267,
+  gcft-03 and their reviews) into this branch. Conflicts were bookkeeping only: `dashboard/SUMMARY.md`
+  (regenerated) and `tasks/gcft-03-dagcheck-proved-leanok.yaml` (`main`'s copy taken verbatim: gcft-03 is
+  `status: complete` there, its fixed `blueprint_dag_check.py --lean` now classifies proved in-repo names
+  itself, so this branch's scope addition is obsolete). `content.tex`, `upstream-suggestions.md` and
+  `.sorry-baseline` auto-merged (disjoint hunks); the baseline was stale (both sides had written 332) and
+  was regenerated. Merged-tree figures: census 332 (`main`) - 1 = 331 (`python3 dashboard/generate.py`,
+  `python3 scripts/sorry_census.py --set-baseline`); `lake build` green, 0 own-module warnings;
+  `python3 scripts/blueprint_dag_check.py --lean` -> OK (55 `\leanok` nodes = 35 reused + 20 proved
+  in-repo; 659 names; all 340 `\leanok` names resolve, 98 proved in-repo = `main`'s 86 + this task's 12,
+  axiom-clean); `python3 scripts/blueprint_uses_walk.py` -> 0 real unreachable pairs (the same 4 aux-cache
+  artifacts, 11 un-imported upstream names); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS on the
+  merged tree (census 331 <= 331, dashboard fresh, axiom sweep 1154 decls / 415 sorryAx users, 0 own-module
+  warnings with 265 anchored sorry notices, anchoring/naming/debt (0 strict sites)/pins OK).
+
+  Second sync with `main` 2026-11-22 (worker, before finishing): merged `main @b5ee9b7` (gcft-112 and its
+  review) into this branch. Conflicts: `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` only, both
+  regenerated on the merged tree; everything else (incl. `content.tex`, `upstream-suggestions.md`, the
+  gcft-03 task file) auto-merged. Merged-tree figures: census 330 (`main`) - 1 = 329; `lake build` green,
+  0 own-module warnings; `python3 scripts/blueprint_dag_check.py --lean` -> OK (56 `\leanok` nodes = 35
+  reused + 21 proved in-repo; all 342 `\leanok` names resolve, 100 proved in-repo = `main`'s 88 + this
+  task's 12, axiom-clean); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS on the merged tree
+  (census 329 <= 329, dashboard fresh, axiom sweep 1155 decls / 413 sorryAx users, 0 own-module warnings
+  with 263 anchored sorry notices, anchoring/naming/debt (0 strict sites)/pins OK).
+
+  Revision round 2026-11-22 (reviewer feedback, discussion turn 2: request_changes for a merge race only —
+  `main` @ `46fd418` (gcft-110-nf-places) had independently added the same two Dedekind lemmas to
+  `Place.lean`). Two merges of `main` into this branch: `5dd5efa` (`main` @ `fad94cd`: gcft-110, gcft-221,
+  gcft-205, gcft-152) resolves the `.lean` conflict; `3f521cd` (`main` @ `5708b6d`: gcft-128) was
+  bookkeeping-only (TechDebt.md Part II union, SUMMARY.md/baseline regenerated). HEAD contains `main` @
+  `5708b6d`.
+  - Signature kept: THIS branch's implicit-`K` forms (`variable {K} in`, Mathlib's rule: `K` is inferable
+    from `A : ValuationSubring K` / `w : FinitePlace K`) — exactly one declaration each of
+    `IsDedekindDomain.HeightOneSpectrum.exists_valuationSubringAtPrime_eq` (`{A : ValuationSubring K}`) and
+    `exists_toFinitePlace_eq` (binder `w`, as on `main`), this branch's proofs, the two docstrings merged
+    into one each. `main`'s single call site in `NumberField.finitePlaceEquiv` drops the explicit `K`
+    (`exists_toFinitePlace_eq w (RingOfIntegers.algebraMap_mem_valuationSubring w.val)`); the two call sites
+    in `FunctionField.finitePlaceEquiv` are unchanged. One import line for
+    `Mathlib.RingTheory.Valuation.LocalSubring` (`main`'s `public import`; this branch's plain import of it
+    deleted; `Mathlib.FieldTheory.Finite.Valuation` and `Mathlib.NumberTheory.RatFunc.Ostrowski` stay plain,
+    proof-only). Module docstring: one merged "Main statements" bullet (the converse lemmas,
+    `ValuationSubring.mem_of_isIntegral`, `NumberField.RingOfIntegers.algebraMap_mem_valuationSubring`).
+  - Anchor kept: `-- blueprint: thm:height-one-to-finite-place` (the Dedekind-generic node that both
+    `thm:nf-places` and `thm:ff-places-partition` already `\uses`). `content.tex`: the two names are listed
+    by that node only — removed from `thm:nf-places`' `\lean{}`, which stays `\leanok` on its three
+    remaining names (`NumberField.finitePlaceEquiv`, `_apply`, `RingOfIntegers.algebraMap_mem_valuationSubring`);
+    its statement and proof now cite the converse in Theorem `thm:height-one-to-finite-place`. No new
+    `\uses` edge.
+  - Soft debt retired (clean-when-touched, the reviewer's compiled route): new `@[simp] theorem
+    HeightOneSpectrum.coe_toFinitePlace (v) : (toFinitePlace K v).val = v.valuationSubringAtPrime K := rfl`
+    next to `toFinitePlace` (added to `def:finite-place-intrinsic`'s `\lean{}`, anchored there);
+    `algebraMap_mem_toFinitePlace` = `rw [coe_toFinitePlace, valuationSubringAtPrime_eq_valuationSubring];
+    exact v.valuation_le_one r`; `algebraMap_X_mem_toFinitePlace` = `rwa [Subalgebra.algebraMap_mk,
+    Algebra.algebraMap_self_apply, IsScalarTower.algebraMap_apply Fq[X] (RatFunc Fq) K, RatFunc.algebraMap_X]
+    at h`. No `change`/`show` left in the contribution; both `annotations.json` keys
+    (`…Foundations.Place::change::algebraMap_mem_toFinitePlace`, `…::change::algebraMap_X_mem_toFinitePlace`)
+    deleted, so `annotations.json` equals `main`'s; soft debt 4 -> 2 (= `main`'s, the AdeleRing pair).
+  - Bookkeeping (union rule): `TechDebt.md` mirror paragraph/tables = `main`'s (the reviewer re-syncs); Part II
+    = `main`'s notes, then the gcft-109 review note; Part III = both entries (gcft-110's and the gcft-109
+    review entry, verbatim); Part IV = `main`'s M13 (gcft-110), M14 (gcft-221), M15 (gcft-152), then the
+    gcft-109 entry renumbered **M16** (M14 was taken on `main` meanwhile) with a *Numbering* note per Part II
+    rule (ii) "Part IV M-numbers are assigned on the merged tree", the live references patched (the Part II
+    note's "Retires here" pointer, the M4 status line, `upstream-suggestions.md` S14 parenthetical); the
+    verbatim Part III entry still says M14 and means M16. S19 / S23 / M8 (c) / M13, which now describe the
+    same two lemmas, are left as merged for the reviewer to reconcile. Line-set check: every line of
+    `main`'s `TechDebt.md` survives except the one M4 status line the gcft-109 review extended.
+  - Merged-tree figures (final tree, `main` @ `5708b6d` + this branch): census 324 (`main`) - 1 = **323**
+    (`python3 dashboard/generate.py`, `python3 scripts/sorry_census.py --set-baseline`; `Foundations.Place`
+    1 -> 0, the file is sorry-free). `lake build` green (10936 jobs). `bash scripts/global-cft-gate.sh` ->
+    GLOBAL-CFT GATE PASS (census 323 <= 323; dashboard fresh and agreeing, 3 open proposals; aggregator OK;
+    AXIOM SWEEP PASS 1219 project decls / 407 sorryAx users, against `main`'s 1207 / 408; anchoring OK; naming
+    OK; 0 own-module warnings, 257 sorry notices (258 on `main`); 0 strict sites; pins cft=e73f1a8
+    localClassFieldTheory=3a96363 mathlib=6c9a0a0). `python3 scripts/blueprint_dag_check.py --lean` ->
+    `blueprint DAG check: OK`, no "LISTED TWICE" line: 222 nodes, 61 `\leanok` (35 reused + 26 proved
+    in-repo; `main` 60 = 35 + 25), 687 names, all 378 `\leanok` names resolve (242 reused upstream + 136
+    proved in-repo, axiom-clean; `main` 241 + 125), 309 NEW names of to-prove nodes (`main` 310), depth 38.
+    `python3 scripts/blueprint_uses_walk.py` -> 0 real unreachable pairs (5 aux-cache artifacts, none on a
+    `Place.lean` node; 9 un-imported upstream `\leanok` names, none of these nodes' — the printed FAIL is
+    those, as on `main`). Scratch (`lake env lean`, importing the module): `#print axioms` = [propext,
+    Classical.choice, Quot.sound] for all 16 declarations of the touched nodes (the 13 of this task incl.
+    `coe_toFinitePlace`, and `NumberField.finitePlaceEquiv`/`_apply`/`algebraMap_mem_valuationSubring`);
+    `#check` confirms implicit `K` on both converse lemmas; `#lint in GlobalClassFieldTheory.Foundations.Place`
+    -> 0 errors in 47 declarations, 15 linters (simpNF accepts `coe_toFinitePlace`). No line > 100 chars;
+    every `-- blueprint:` anchor in `Place.lean` names a node whose `\lean{}` lists the declaration.
