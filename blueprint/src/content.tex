@@ -887,12 +887,21 @@ induced by $x\mapsto(x,x^{-1})$, so $J_{K,S}=\{x\in J_K: x\in U_S,\ x^{-1}\in U_
 
 \begin{theorem}[$J_K$ is the union of the $J_{K,S}$]
 \label{thm:ideles-union-s-ideles}
-\lean{IsGlobalField.IdeleGroup.iSup_sIdeles_eq_top}
+\lean{IsGlobalField.IdeleGroup.iSup_sIdeles_eq_top, IsGlobalField.IdeleGroup.sIdeles_mono}
 \uses{def:s-ideles}
+\leanok
 $J_K=\bigcup_SJ_{K,S}$, a directed union. (NSW (8.1.2) proof: $I_K=\varinjlim_SI^S_K$.)
+Explicitly, $J_{K,S}\le J_{K,T}$ for $S\subseteq T$ (\texttt{sIdeles\_mono}), and the supremum of
+the $J_{K,S}$ over all finite sets $S$ of places is $J_K$ (\texttt{iSup\_sIdeles\_eq\_top}); the
+family being directed, this supremum is the union. Deviation from NSW: $S$ runs through all finite
+sets of places, not only those containing $\Sinf$; the union is the same, since $\OO_v=K_v$ at the
+infinite places, so that $J_{K,S}=J_{K,S\cup\Sinf}$.
 \end{theorem}
 \begin{proof}
-An id\`ele is a unit at all but finitely many places.
+\leanok
+An id\`ele is a unit at all but finitely many places: $x$ and $x^{-1}$ are ad\`eles, so the set $S$
+of places $v$ with $x_v\notin\OO_v$ or $(x^{-1})_v\notin\OO_v$ is finite, and $x\in J_{K,S}$ by
+\texttt{mem\_sIdeles}. Monotonicity in $S$ is immediate from \texttt{mem\_sIdeles}.
 \end{proof}
 
 \begin{definition}[Mathlib's $S$-units]

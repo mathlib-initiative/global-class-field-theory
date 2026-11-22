@@ -23,7 +23,8 @@ every finite place outside `S`; for a global field and `S` large, `C_K = J_{K,S}
 
 ## Main statements
 
-* `IsGlobalField.IdeleGroup.isOpen_sIdeles`, `IsGlobalField.IdeleGroup.iSup_sIdeles_eq_top`.
+* `IsGlobalField.IdeleGroup.isOpen_sIdeles`, `IsGlobalField.IdeleGroup.iSup_sIdeles_eq_top`: the
+  `J_{K,S}` are open, and `J_K` is their union, directed by `IsGlobalField.IdeleGroup.sIdeles_mono`.
 * `IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff`: `x ∈ K_Sˣ` iff its principal idèle
   lies in `J_{K,S}`.
 * `IsGlobalField.IdeleGroup.exists_finset_mul_sIdeles_eq_top`: `J_K = Kˣ J_{K,S}` for `S` large.
@@ -84,11 +85,30 @@ theorem isOpen_sIdeles (S : Finset (Place K)) : IsOpen (sIdeles K S : Set (Idele
     Set.ext fun _ ↦ mem_sIdeles.trans forall₂_and
   exact h ▸ (hU.preimage Units.continuous_val).inter (hU.preimage Units.continuous_coe_inv)
 
-/-- `J_K` is the directed union of the `J_{K,S}`: an idèle is a unit at almost all places. (NSW
-(8.1.2) proof: `I_K = lim_S I_K^S`.) -/
+/-- The `S`-idèles grow with `S`: `J_{K,S} ≤ J_{K,T}` for `S ⊆ T`, so the `J_{K,S}` form a directed
+family (`Monotone.directed_le`). (NSW (8.1.2) proof: the transition maps of `I_K = lim_S I_K^S`
+are the inclusions.) -/
 -- blueprint: thm:ideles-union-s-ideles
-theorem iSup_sIdeles_eq_top : ⨆ S : Finset (Place K), sIdeles K S = ⊤ :=
-  sorry
+theorem sIdeles_mono : Monotone (sIdeles K) :=
+  fun _ _ hST _ hx ↦ mem_sIdeles.2 fun v hv ↦ mem_sIdeles.1 hx v fun h ↦ hv (hST h)
+
+/-- `J_K` is the directed union of the `J_{K,S}`: an idèle is a unit at almost all places. (NSW
+(8.1.2) proof: `I_K = lim_S I_K^S`.) An idèle `x` lies in `J_{K,S}` for `S` the finite set of
+places at which `x` or `x⁻¹` is not integral: both are adèles, integral at all but finitely many
+places. The family is directed (`sIdeles_mono`), so this supremum is the union
+(`Subgroup.coe_iSup_of_directed`). Deviation from NSW: `S` runs through all finite sets of places,
+not only those containing the infinite places; the union is the same, since `𝒪_v = K_v` at an
+infinite place `v`, so that `J_{K,S} = J_{K,S ∪ S_∞}`. -/
+-- blueprint: thm:ideles-union-s-ideles
+theorem iSup_sIdeles_eq_top : ⨆ S : Finset (Place K), sIdeles K S = ⊤ := by
+  refine eq_top_iff.2 fun x _ ↦ ?_
+  -- the places at which `x` or `x⁻¹` is not integral: finitely many (restricted product)
+  have hx : {v : Place K | ¬((x : AdeleRing K) v ∈ v.integers ∧
+      ((x⁻¹ : IdeleGroup K) : AdeleRing K) v ∈ v.integers)}.Finite :=
+    Filter.eventually_cofinite.1 <|
+      (x : AdeleRing K).property.and ((x⁻¹ : IdeleGroup K) : AdeleRing K).property
+  exact Subgroup.mem_iSup_of_mem hx.toFinset <| mem_sIdeles.2 fun v hv ↦
+    not_not.1 fun h ↦ hv (hx.mem_toFinset.2 h)
 
 end IdeleGroup
 
