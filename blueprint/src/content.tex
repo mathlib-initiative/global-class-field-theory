@@ -759,12 +759,20 @@ gives no Galois action and no topological lemmas on the id\`eles. (Mathlib.)
 \label{def:idele-class-group}
 \lean{IsGlobalField.AdeleRing, IsGlobalField.IdeleGroup, IsGlobalField.IdeleClassGroup,
   IsGlobalField.IdeleGroup.unitEmbedding, IsGlobalField.IdeleGroup.principalSubgroup,
-  IsGlobalField.IdeleClassGroup.ofCompletion}
-\uses{def:place, def:global-field}
+  IsGlobalField.IdeleClassGroup.ofCompletion, IsGlobalField.AdeleRing.evalRingHom,
+  IsGlobalField.AdeleRing.mulSingle, IsGlobalField.IdeleGroup.component,
+  IsGlobalField.IdeleGroup.ofCompletion}
+\leanok
+\uses{def:place, def:global-field, thm:global-valuation-subring-dvr}
 \texttt{IsGlobalField.AdeleRing K := Πʳ v : Place K, [v.completion, v.integers]} (cofinite
-restricted product, with its ring structure and restricted-product topology);
-\texttt{IdeleGroup K := (AdeleRing K)ˣ}; \texttt{IdeleGroup.unitEmbedding : Kˣ →* IdeleGroup K} is
-the diagonal embedding, \texttt{principalSubgroup} its range;
+restricted product, with its ring structure and restricted-product topology), with the evaluations
+\texttt{AdeleRing.evalRingHom v : AdeleRing K →+* v.completion} and the embeddings
+\texttt{AdeleRing.mulSingle v : v.completion →* AdeleRing K} ($x$ at $v$, $1$ elsewhere);
+\texttt{IdeleGroup K := (AdeleRing K)ˣ}, with the components \texttt{IdeleGroup.component v} and
+the embeddings \texttt{IdeleGroup.ofCompletion v : (v.completion)ˣ →* IdeleGroup K};
+\texttt{IdeleGroup.unitEmbedding : Kˣ →* IdeleGroup K} is the diagonal embedding (an element of $K$
+is integral at almost all places, Theorem~\ref{thm:global-valuation-subring-dvr}),
+\texttt{principalSubgroup} its range;
 \texttt{IdeleClassGroup K := IdeleGroup K ⧸ principalSubgroup} ($=C_K$), and
 \texttt{IdeleClassGroup.ofCompletion v : (v.completion)ˣ →* IdeleClassGroup K}. (NSW VIII~\S1:
 $I_k=\prod'_\mathfrak p k_\mathfrak p^\times$ with respect to the unit groups, $C_k=I_k/k^\times$.)
@@ -773,20 +781,56 @@ $I_k=\prod'_\mathfrak p k_\mathfrak p^\times$ with respect to the unit groups, $
 \begin{theorem}[Comparison with Mathlib's number-field ad\`eles]
 \label{thm:nf-adele-ring-equiv}
 \lean{NumberField.AdeleRing.isGlobalFieldRingEquiv, NumberField.IdeleClassGroup.isGlobalFieldMulEquiv,
-  NumberField.AdeleRing.isGlobalFieldRingEquiv_apply}
-\uses{def:adele-ring, def:idele-class-group, thm:nf-places, def:global-field}
+  NumberField.AdeleRing.isGlobalFieldRingEquiv_apply,
+  NumberField.AdeleRing.toIsGlobalFieldAdeleRing,
+  NumberField.AdeleRing.toIsGlobalFieldAdeleRing_apply_inl,
+  NumberField.AdeleRing.ofIsGlobalFieldAdeleRing,
+  NumberField.AdeleRing.ofIsGlobalFieldAdeleRing_toIsGlobalFieldAdeleRing,
+  NumberField.AdeleRing.toIsGlobalFieldAdeleRing_ofIsGlobalFieldAdeleRing,
+  NumberField.AdeleRing.continuous_ofIsGlobalFieldAdeleRing,
+  NumberField.AdeleRing.continuous_toIsGlobalFieldAdeleRing,
+  NumberField.AdeleRing.isGlobalFieldRingEquiv_symm_apply,
+  NumberField.AdeleRing.isGlobalFieldRingEquiv_ofAdicCompletion,
+  NumberField.AdeleRing.isGlobalFieldRingEquiv_ofCompletion,
+  NumberField.IdeleClassGroup.isGlobalFieldMulEquiv_ofAdicCompletion,
+  NumberField.IdeleClassGroup.isGlobalFieldMulEquiv_ofCompletion}
+\leanok
+\uses{def:adele-ring, def:idele-class-group, thm:nf-places, def:global-field,
+  thm:height-one-to-finite-place}
 For a number field $K$ there is a ring isomorphism and homeomorphism
 $\mathtt{NumberField.AdeleRing}\ (\OO_K)\ K\cong\mathtt{IsGlobalField.AdeleRing}\ K$ compatible
-with the diagonal embeddings of $K$ and the embeddings of completions; it induces
-$\mathtt{NumberField.IdeleClassGroup}\ (\OO_K)\ K\cong\mathtt{IsGlobalField.IdeleClassGroup}\ K$.
-(Not in NSW; this is how Mathlib's objects are reused, Remark~\ref{rem:lean-conventions}, item 6.)
+with the diagonal embeddings of $K$ (a continuous $K$-algebra isomorphism) and the embeddings of
+completions (\texttt{isGlobalFieldRingEquiv\_ofAdicCompletion}, \texttt{\_ofCompletion}); it induces
+$\mathtt{NumberField.IdeleClassGroup}\ (\OO_K)\ K\cong\mathtt{IsGlobalField.IdeleClassGroup}\ K$,
+again compatible with the embeddings of the completions. Componentwise
+(\texttt{isGlobalFieldRingEquiv\_apply}, \texttt{\_symm\_apply}): the component at the finite place
+\texttt{toFinitePlace v} is the image of the $v$-component under the completion isomorphism
+$\phi_v$ of Theorem~\ref{thm:height-one-to-finite-place}, and the archimedean components are
+unchanged. (Not in NSW; this is how Mathlib's objects are reused,
+Remark~\ref{rem:lean-conventions}, item 6.)
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:height-one-to-finite-place}
 Reindex the finite part along \texttt{NumberField.finitePlaceEquiv} and the completion isomorphisms
-of Theorem~\ref{thm:height-one-to-finite-place}, which match the integer rings; the infinite parts
-agree. A restricted product over $I\oplus J$ is the product of the restricted products over $I$ and
-$J$ (here $J$ finite).
+$\phi_v$ of Theorem~\ref{thm:height-one-to-finite-place}, which match the integer rings; the
+infinite parts agree. Concretely, the inverse map $a\mapsto((a_w)_{w\mid\infty},
+(\phi_v^{-1}(a_{\mathtt{toFinitePlace}\,v}))_v)$ (\texttt{ofIsGlobalFieldAdeleRing}) is a
+$K$-algebra map: Mathlib's \texttt{RestrictedProduct.mapAlongRingHom} along the injection
+$v\mapsto\mathtt{toFinitePlace}\,v$ (the $\phi_v^{-1}$ carry the integers to $\OO_v$), continuous by
+\texttt{RestrictedProduct.mapAlong\_continuous}. The forward map (\texttt{toIsGlobalFieldAdeleRing})
+puts $\phi_v(x_v)$ at \texttt{toFinitePlace v}, reindexing along the bijection
+\texttt{finitePlaceEquiv} (\texttt{Equiv.piCongrLeft}); it is integral almost everywhere because the
+$\phi_v$ preserve the integers, and the two maps are mutually inverse because the $\phi_v$ are. The
+forward map is additive, being inverse to a ring map, so it is continuous as soon as it is
+continuous at $0$; and on the open neighbourhood of $0$ formed by the ad\`eles integral at every
+finite place (the $\OO_v$ are open) it factors through the structure map
+$\prod_v\OO_v\to\Ad_K$, componentwise continuously. Being a $K$-algebra isomorphism, it maps the
+principal id\`eles onto the principal id\`eles, so it induces the isomorphism of id\`ele class
+groups. Compatibility with the embeddings of completions is a componentwise check
+($\phi_v(1)=1$, and \texttt{toFinitePlace} is injective). (Deviation from the scaffold's sketch:
+no general ``restricted product over $I\oplus J$'' lemma is needed, the reindexing being done by
+hand on the two summands.)
 \end{proof}
 
 \begin{definition}[Function-field ad\`eles as a product]
