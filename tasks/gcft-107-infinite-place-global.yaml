@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-107-infinite-place-global
 title: "Ch0 Foundations: Archimedean places of a global field"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-103-global-field
@@ -59,4 +59,57 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 2 in 2 declaration(s).
+
+  DONE (gcft-107, 2026-11-22). Both declarations of `thm:infinite-place-global` are proved and
+  axiom-clean (`propext`, `Classical.choice`, `Quot.sound`). This was checked by `#print axioms` and by
+  the gate's kernel sweep. Both signatures are unchanged. The proofs follow the blueprint's route:
+  - `NumberField.InfinitePlace.isEmpty_of_charP`: an infinite place `w` comes with `φ : K →+* ℂ`
+    (`w.prop`). `φ.charZero` (Mathlib's `RingHom.charZero`) gives `CharZero K`. Then
+    `CharP.eq K ‹CharP K p› (.ofCharZero K)` gives `p = 0`, which contradicts `p.Prime`.
+  - `IsGlobalField.finite_infinitePlace`: case split on `IsGlobalField.out`. A number field has
+    `Fintype (InfinitePlace K)` (Mathlib's `NumberField.InfinitePlace.fintype`). In the other case `K`
+    is a finite extension of `𝔽_p(t)`, so it has characteristic `p`
+    (`charP_of_injective_algebraMap` on `RatFunc (ZMod p) → K`, with Mathlib's `CharP` instance on
+    `RatFunc`). So `isEmpty_of_charP` applies, and `Finite` follows from `IsEmpty`.
+  One reordering inside the node: `isEmpty_of_charP` now sits directly above `finite_infinitePlace`,
+  its only user, as the protocol asks for helpers. No other declaration moved. There is no new
+  declaration, no import change and no strict marker (debt delta 0).
+
+  Census 361 -> 359 (-2, the target), baseline 359. `Foundations.Place` has 4 sorries left, all owned
+  by other tasks (gcft-106: `toFinitePlace_injective`, `adicCompletionRingEquiv`; gcft-109 and
+  gcft-110: the two `finitePlaceEquiv` bijectivity proofs).
+
+  Blueprint: `thm:infinite-place-global` now has `\leanok` on its statement and its `proof`. The proof
+  sketch now names the Mathlib inputs (`RingHom.charZero`, the two alternatives of `IsGlobalField`). No
+  downstream node changes status: its only user, `def:ff-adele-ring`, has sorried declarations of its
+  own.
+
+  Upstream (Mathlib, `TechDebt.md` M3 / `dashboard/upstream-suggestions.md` S7): `isEmpty_of_charP` is
+  PR-ready. The same proof elaborates, axiom-clean, in a scratch whose only import is the target file
+  `Mathlib.NumberTheory.NumberField.InfinitePlace.Basic`. S7's index row and entry now record this. M3
+  (in reviewer-owned TechDebt.md) still says "Not opened" and was not edited here. M3 also says the
+  declaration could be an `instance` "if `CharP K p` can be found by unification". Checked in a
+  scratch: the `instance` form (same binders) is accepted at Lean v4.36.0, and `inferInstance` finds it
+  for `[CharP F 5] [Fact (Nat.Prime 5)]`. So the PR can choose between the two forms. Here it stays the
+  blueprint-pinned theorem.
+
+  Review tooling: `python3 scripts/blueprint_dag_check.py --lean` reports the two names as `\leanok
+  NAME DOES NOT RESOLVE`. This is the known false alarm for nodes proved in-repo. The tool now FAILS on
+  exactly twelve names: the ten listed in gcft-03 plus these two. Neither name resolves in the
+  upstream-only probe, so neither duplicates a Mathlib declaration. `gcft-03-dagcheck-proved-leanok` was
+  updated: a description bullet, the counts, the acceptance list, a notes paragraph, and `depends_on`
+  now also lists this task.
+
+  Sync: the branch started at f0dcdba. Main had moved to ed79784, which includes the ops change of the
+  lake-manifest URLs. The branch was fast-forwarded to main before any edit, so there was no merge
+  conflict.
+
+  Validation, on the final tree:
+  - `lake build` is green, with 0 own-module warnings and 285 `declaration uses sorry` notices.
+  - Dashboard regenerated; `sorry_census --set-baseline` -> 359.
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (axiom sweep: 1025 declarations, 511
+    use `sorryAx`; 0 strict sites).
+  - `blueprint_dag_check.py` (static) is OK, with 40 `\leanok` nodes and 250 reused / 351 NEW names.
+    `--lean` FAILS only on the 12 in-repo `\leanok` names (gcft-03).
+  - The blueprint PDF (latexmk from a /tmp copy) builds: 44 pages, 0 undefined references.
