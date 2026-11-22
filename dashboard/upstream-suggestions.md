@@ -144,8 +144,9 @@ pinned Mathlib `6c9a0a07`.
   `Field.apply_div_self_eq_of_pow_eq` (the names and shapes of M10 PR 2 below),
   `Field.mem_kummerExtension_of_pow_eq`, and the defining property
   `Field.kummerPairing_spec_of_forall_exists_pow_eq` (every element of `Δ` has an `n`-th root in `Ω`).
-  The scaffold's `Field.kummerPairing_spec` omits the blueprint's `[IsSepClosed Ω]` and is false as
-  stated (counterexample in `tasks/gcft-221-kummer-pairing.yaml`); a Mathlib statement must carry it.
+  The scaffold's `Field.kummerPairing_spec` omitted the blueprint's `[IsSepClosed Ω]` and was false as
+  stated (counterexample in `tasks/gcft-221-kummer-pairing.yaml`); corrected at the gcft-221 revision, the
+  Mathlib statement must carry it.
 - **Not already in Mathlib.** `KummerExtension.lean` treats one generator (`isCyclic_tfae`, `autEquivRootsOfUnity`,
   `autEquivZmod`); no pairing, no multi-generator classification (grep `kummerPairing`, `KummerExtension` beyond the
   `K[n√a]` notation: none).

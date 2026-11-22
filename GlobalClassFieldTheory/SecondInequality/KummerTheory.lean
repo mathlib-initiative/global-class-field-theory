@@ -43,13 +43,14 @@ This file formalises the nodes `def:kummer-pairing`, `thm:kummer-galois-abelian`
 pairing is explicit data: `⟨σ, a⟩ = σ(α)/α` for a chosen `n`-th root `α ∈ K(Δ^{1/n})` of each
 `a ∈ Δ` (`Field.kummerRootOfUnity`; independent of the choice by
 `Field.apply_div_self_eq_of_pow_eq`) when every element of `Δ` has one and `n ≠ 0`, and the trivial
-pairing otherwise; `Field.kummerPairing_spec_of_forall_exists_pow_eq` is its defining property.
-The hypotheses of the non-cyclic theory are recorded as explicit binders.
+pairing otherwise; `Field.kummerPairing_spec_of_forall_exists_pow_eq` is its defining property,
+and `Field.kummerPairing_spec` its form under the node's hypotheses (`Ω` separably closed, `n`
+invertible in `K`). The hypotheses of the non-cyclic theory are recorded as explicit binders.
 
 ## References
 
-* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (6.2.2) (cyclic
-  case); the general statement is standard
+* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (6.2.2); the
+  finite-`Δ` form is its standard finite-level version
 
 ## Tags
 
@@ -160,9 +161,9 @@ The formula needs an `n`-th root of every `a ∈ Δ` in `K(Δ^{1/n})`, equivalen
 separably closed and `n ≠ 0` in `K`, the blueprint's setting). When some `a ∈ Δ` has none, or
 `n = 0`, the pairing is defined to be trivial: the formula then only lives on the subgroup of
 those `a` that have a root, and need not extend to a bimultiplicative pairing on `Δ` (see the
-warning on `Field.kummerPairing_spec`). Characterised by
-`Field.kummerPairing_spec_of_forall_exists_pow_eq`. (NSW VII §2 uses Kummer theory; statement
-standard.) -/
+necessity remark on `Field.kummerPairing_spec`). Characterised by
+`Field.kummerPairing_spec_of_forall_exists_pow_eq`, and by `Field.kummerPairing_spec` for `Ω`
+separably closed. (NSW (6.2.2).) -/
 -- blueprint: def:kummer-pairing
 def kummerPairing (Δ : Subgroup Kˣ) (n : ℕ) [HasEnoughRootsOfUnity K n] :
     Gal(kummerExtension K Ω Δ n/K) →* (Δ →* rootsOfUnity n K) :=
@@ -195,20 +196,21 @@ theorem kummerPairing_spec_of_forall_exists_pow_eq (Δ : Subgroup Kˣ) (n : ℕ)
   rw [algebraMap_kummerRootOfUnity,
     apply_div_self_eq_of_pow_eq hα0 ((h.2 a).choose_spec.trans hα.symm), div_mul_cancel₀ _ hα0]
 
-/-- The defining property of the Kummer pairing: `σ(α) = ⟨σ, a⟩ · α` whenever `αⁿ = a`.
+/-- The defining property of the Kummer pairing under the node's hypotheses (`Ω` separably closed,
+`n` invertible in `K`): `σ(α) = ⟨σ, a⟩ · α` whenever `αⁿ = a`. The form without `[IsSepClosed Ω]`
+is `Field.kummerPairing_spec_of_forall_exists_pow_eq`.
 
-**Warning.** As stated, without the blueprint's standing hypothesis that `Ω` is separably closed,
-this is false whatever `Field.kummerPairing` is: for `K = ℚ(i)`, `n = 4`, `Δ = ⟨3⟩ Kˣ⁴` and
-`Ω = K(√3)`, the generator `τ` of `Gal(K(Δ^{1/4})/K) = Gal(K(√3)/K)` satisfies `τ² = 1` and
-`τ(√3) = -√3` with `(√3)⁴ = 3²`, which would force `-1 = ⟨τ, 3²⟩ = ⟨τ, 3⟩² = ⟨τ², 3⟩ = 1`. With
-`[IsSepClosed Ω]` the statement is `Field.kummerPairing_spec_of_forall_exists_pow_eq` (every element
-of `Kˣ` then has an `n`-th root in `Ω`). -/
+Some such hypothesis on `Ω` is necessary: for `K = ℚ(i)`, `n = 4`, `Δ = ⟨3⟩ Kˣ⁴` and `Ω = K(√3)`,
+the involution `τ : √3 ↦ -√3` would force `-1 = ⟨τ, 3²⟩ = ⟨τ, 3⟩² = ⟨τ², 3⟩ = 1`. -/
 -- blueprint: def:kummer-pairing
-theorem kummerPairing_spec (Δ : Subgroup Kˣ) (n : ℕ) [HasEnoughRootsOfUnity K n]
+theorem kummerPairing_spec [IsSepClosed Ω] (Δ : Subgroup Kˣ) (n : ℕ) [HasEnoughRootsOfUnity K n]
     (hn : (n : K) ≠ 0) (σ : Gal(kummerExtension K Ω Δ n/K)) (a : Δ)
     (α : kummerExtension K Ω Δ n) (hα : α ^ n = algebraMap K _ ((a : Kˣ) : K)) :
     σ α = algebraMap K _ (((kummerPairing K Ω Δ n σ a : Kˣ)) : K) * α :=
-  sorry
+  haveI : NeZero n := ⟨by rintro rfl; exact hn Nat.cast_zero⟩
+  haveI : NeZero (n : Ω) := ⟨by rwa [← map_natCast (algebraMap K Ω), map_ne_zero]⟩
+  kummerPairing_spec_of_forall_exists_pow_eq K Ω Δ n
+    (fun _ ↦ IsSepClosed.exists_pow_nat_eq _ n) σ a α hα
 
 /-- For `n` invertible in `K`, `μ_n ⊆ K`, `Ω` separably closed and `Kˣⁿ ≤ Δ` with `Δ/Kˣⁿ` finite,
 `K(Δ^{1/n}) / K` is a finite Galois extension. (Hard node 4 (a).) -/
