@@ -420,13 +420,18 @@ $K\to\C$; the completion is $\R$ or $\C$ according as the place is real or compl
 \begin{theorem}[Archimedean places of a global field]
 \label{thm:infinite-place-global}
 \lean{IsGlobalField.finite_infinitePlace, NumberField.InfinitePlace.isEmpty_of_charP}
+\leanok
 \uses{def:infinite-place, def:global-field}
 A global field has finitely many infinite places; a field of positive characteristic has none. So
 $\Sinf=\emptyset$ for function fields, as in NSW VIII~\S3. (NSW VIII~\S1.)
 \end{theorem}
 \begin{proof}
-A ring homomorphism $K\to\C$ forces characteristic $0$; for number fields the places are the
-classes of the finitely many embeddings (Mathlib's \texttt{Fintype (InfinitePlace K)}).
+\leanok
+A ring homomorphism $K\to\C$ forces characteristic $0$ (Mathlib's \texttt{RingHom.charZero}), so a
+field of characteristic $p>0$ has no infinite place. For a global field, the two alternatives of
+\texttt{IsGlobalField}: for number fields the places are the classes of the finitely many
+embeddings (Mathlib's \texttt{Fintype (InfinitePlace K)}); a finite extension of $\F_p(t)$ has
+characteristic $p$, hence no infinite place.
 \end{proof}
 
 \begin{definition}[Places over $\infty$ of a function field]
