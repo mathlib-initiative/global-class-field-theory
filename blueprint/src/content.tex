@@ -1767,17 +1767,44 @@ closure; Mathlib's \texttt{Ideal.sum\_ramification\_inertia\_eq\_finrank}; infin
 \begin{theorem}[Restriction from local to global Galois groups]
 \label{thm:decomposition-restrict}
 \lean{IsGlobalField.FinitePlace.restrictDecompositionGroup,
-  IsGlobalField.FinitePlace.restrictDecompositionGroup_injective}
+  IsGlobalField.FinitePlace.restrictDecompositionGroup_injective,
+  IsGlobalField.FinitePlace.restrictDecompositionGroup_commutes,
+  IsGlobalField.FinitePlace.restrictNormal_mem_decompositionGroup,
+  IsGlobalField.FinitePlace.continuous_algEquiv_completion,
+  IsGlobalField.FinitePlace.algEquiv_mem_integers_iff,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuous_linearMap_of_finiteDimensional,
+  Valued.v_lt_one_of_tendsto_zero_pow, Valued.v_map_lt_one_of_continuous,
+  Valued.v_map_le_one_of_continuous_symm, Valued.v_map_le_one_iff_of_continuous}
+\leanok
 \uses{def:local-extension, def:decomposition-group}
 For $L/K$ Galois and a finite place $w$ of $L$ over $v$: every $\tau\in\Gal(L_w/K_v)$ preserves the
 image of $L$ and restricts to an element of $G_w$; this gives an injective homomorphism
-$\Gal(L_w/K_v)\to G_w$. (NSW VIII~\S1: $G_\mathfrak p(K|k)=G(K_\mathfrak p|k_\mathfrak p)$; hard node 1
-(b).)
+$\Gal(L_w/K_v)\to G_w$, characterised by $\tau|_L(x)=\tau(x)$ for $x\in L\subseteq L_w$
+(\texttt{restrictDecompositionGroup\_commutes}). On the way: for $L/K$ finite and $w\mid v$, every
+$\tau\in\Gal(L_w/K_v)$ is continuous and preserves $\OO_w$; more generally every $K_v$-linear map
+out of a finite-dimensional Hausdorff topological $K_v$-vector space is continuous, and a
+ring isomorphism of valued fields (archimedean value groups) which is a homeomorphism preserves the
+valuation rings. (NSW VIII~\S1: $G_\mathfrak p(K|k)=G(K_\mathfrak p|k_\mathfrak p)$; hard node 1
+(b). Deviation: the helpers are stated without NSW's global-field hypothesis, for any field $K$
+with a finite place $v$ and any Dedekind completion respectively.)
 \end{theorem}
 \begin{proof}
-$L$ is normal over $K$, so $\tau$ permutes the roots in $L_w$ of minimal polynomials of elements of
-$L$; the restriction preserves $w$ because it is continuous for the $w$-topology; injectivity by
-density of $L$ in $L_w$.
+\leanok
+\uses{thm:global-valuation-subring-dvr}
+$L$ is normal over $K$, so $\tau$, a $K$-automorphism of $L_w$, permutes the roots in $L_w$ of
+minimal polynomials of elements of $L$, hence preserves the image of $L$ and restricts to
+$\tau|_L\in\Gal(L/K)$ (Mathlib's \texttt{AlgEquiv.restrictNormalHom}); $\tau\mapsto\tau|_L$ is a
+homomorphism. The restriction preserves $w$ because $\tau$ is continuous for the $w$-topology:
+normalise $|x|_v=2^{-v(x)}$, making $K_v$ a complete nontrivially normed field with its own
+topology; $L_w$ is a finite-dimensional Hausdorff topological $K_v$-vector space
+(Definition~\ref{def:local-extension}), so the $K_v$-linear maps $\tau$ and $\tau^{-1}$ are
+continuous. A continuous ring homomorphism maps topologically nilpotent elements to topologically
+nilpotent ones, and in a valued field these are the elements of valuation $<1$ ($x^n\to0$ iff
+$v(x)<1$); so $\tau$ and $\tau^{-1}$ preserve $\{v<1\}$, and therefore $\OO_w$: if $v(\tau y)>1$
+then $v((\tau y)^{-1})<1$, so $v(y^{-1})<1$ by $\tau^{-1}$. As $\OO_w\cap L=w$
+(Theorem~\ref{thm:global-valuation-subring-dvr}), $x\in w\iff\tau|_L(x)\in w$ for $x\in L$, i.e.
+$\tau|_L(w)=w$. Injectivity by density of $L$ in $L_w$: if $\tau|_L=1$, the continuous $\tau$ and
+the identity agree on the dense image of $L$.
 \end{proof}
 
 \begin{theorem}[Order of the decomposition group]
