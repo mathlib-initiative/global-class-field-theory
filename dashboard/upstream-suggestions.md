@@ -44,6 +44,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S24 | Integral representations conjugate over `ℝ` are isogenous over `ℤ` (an integral intertwiner of nonzero determinant) | `RepresentationTheory/Intertwining` or `LinearAlgebra/Matrix/…` | the matrix half of `def:lattice-herbrand` (CFT_clean proposal `upstream/cft/0004-herbrand-lattice`, private helper `exists_int_intertwiner`) | proposed |
 | S25 | Homology preserves exact limits (dual of `HomologyFunctorAccessible`) + closure of `preservesLimitsOfShape K` under limits | `Algebra/Homology/…`, `Abelian/GrothendieckCategory/HomologyFunctorAccessible`, `ObjectProperty/FunctorCategory/PreservesLimits` | the staged file `CFT/Algebra/Homology/HomologyFunctorLimits.lean` of `upstream/cft/0001-tate-cohomology-pi` (input of `thm:tate-cohomology-pi`) | proposed (staged in the CFT_clean proposal; PR to be opened from CFT_clean) |
 | S26 | Automorphism groups and Galois cohomology of units transported along compatible ring isomorphisms (`AlgEquiv.autCongrOfRingEquiv`, `groupCohomology.galoisUnitsIso`; proofs ready) | `Algebra/Algebra/Equiv` (next to `AlgEquiv.autCongr`), `RepresentationTheory/Homological/GroupCohomology/Functoriality` (next to `groupCohomology.mapIso`) | nothing sorried; the transport step of `NumberField.InfinitePlace.inv` (`def:arch-inv`, proved at gcft-193; PR = move) | proposed (→ `TechDebt.md` M17; both import-minimal probes and the not-in-Mathlib greps re-run by the reviewer, 2026-11-22) |
+| S27 | The trivial open normal subgroup of a discrete group (`Bot`/`OrderBot (OpenNormalSubgroup G)` under `[DiscreteTopology G]`, `@[to_additive]`); `IsAlgClosure ℝ ℂ`; `FiniteDimensional ℝ (SeparableClosure ℝ)` (proofs ready) | `Topology/Algebra/OpenSubgroup` (next to the `OpenNormalSubgroup` lattice), `Analysis/Complex/Polynomial/Basic` (next to `Complex.isAlgClosed`) | nothing sorried; the terminal layer of `Real.brauerAddEquiv`, `Complex.isZero_tateProfinite_unitsRep_two` (`thm:arch-brauer`, proved at gcft-194; PR = move) | proposed |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -835,3 +836,43 @@ gcft-173 notes and entries of `TechDebt.md`, kept verbatim, still say S15 / S16 
   (`/tmp/gcft193-review/ProbeS26a.lean`, `ProbeS26b.lean`: no output / `#print axioms` clean; `galoisUnitsIso` needs
   `noncomputable` outside the repo's section), the two `grep`s of **Not already in Mathlib** reproduced; recorded as
   **M17** in `TechDebt.md` Part IV (PR = verbatim move of the four declarations; `autCongr` is the `R = R'` case).
+
+### S27 — the trivial open normal subgroup of a discrete group; `ℂ` is an algebraic closure of `ℝ`
+*(added 2026-11-22 by the gcft-194 worker, on a tree where S26 was the last entry.)*
+- **Target.** `Mathlib/Topology/Algebra/OpenSubgroup.lean`, in the `OpenNormalSubgroup` section after the
+  `Lattice` instance (which already has `⊓`/`⊔` but no `⊥`); `Mathlib/Analysis/Complex/Polynomial/Basic.lean`,
+  next to `Complex.isAlgClosed` (with `Mathlib.FieldTheory.IsAlgClosed.Basic` for `IsAlgClosure`).
+- **Statement.** (verbatim from `GlobalClassFieldTheory/Archimedean/InvariantMap.lean`)
+  ```lean
+  variable {G : Type*} [Group G] [TopologicalSpace G] [DiscreteTopology G]
+  @[to_additive] instance OpenNormalSubgroup.instBot : Bot (OpenNormalSubgroup G) where
+    bot := { toSubgroup := ⊥, isOpen' := isOpen_discrete _ }
+  @[to_additive (attr := simp)] theorem OpenNormalSubgroup.coe_bot :
+      ((⊥ : OpenNormalSubgroup G) : Subgroup G) = ⊥ := rfl
+  @[to_additive] instance OpenNormalSubgroup.instOrderBot : OrderBot (OpenNormalSubgroup G) where
+    bot_le U _ hx := (Subgroup.mem_bot.1 hx) ▸ U.one_mem
+  instance Complex.isAlgClosure : IsAlgClosure ℝ ℂ := ⟨Complex.isAlgClosed, inferInstance⟩
+  instance Real.finiteDimensional_separableClosure : FiniteDimensional ℝ (SeparableClosure ℝ) :=
+    (IsAlgClosure.equiv ℝ (SeparableClosure ℝ) ℂ).toLinearEquiv.symm.finiteDimensional
+  ```
+  With the `OrderBot`, `(CategoryTheory.Limits.isInitialBot (α := OpenNormalSubgroup G)).op` is the terminal index of
+  any diagram over `(OpenNormalSubgroup G)ᵒᵖ` (e.g. CFT_clean's `ContinuousCohomology.finiteLayerSystem`), so for a
+  finite Galois group the profinite cohomology is the cohomology of the bottom layer (`isIso_ι_of_isTerminal`). The
+  third instance is the `Real` case of "a separable closure of a field with finite algebraic closure is finite"; a
+  Mathlib version might rather state `IsAlgClosure ℝ ℂ` only and leave the finiteness to `IsAlgClosure.equiv`.
+- **Not already in Mathlib.** At `6c9a0a07`: `grep -rn "Bot (OpenNormalSubgroup\|OrderBot (OpenNormalSubgroup\|OrderBot
+  (OpenSubgroup\|Bot (OpenSubgroup"` finds nothing (`OpenSubgroup` has `⊤`/`OrderTop`, `OpenNormalSubgroup` `⊓`/`⊔`
+  only); `grep -rn "IsAlgClosure ℝ ℂ"` and `grep -rn "SeparableClosure ℝ"` find nothing, and `inferInstance` fails on
+  `IsAlgClosure ℝ ℂ` in a scratch importing all of the repository's dependencies.
+- **Retires here.** Nothing sorried: `Real.brauerAddEquiv` (`thm:arch-brauer`, proved at gcft-194) computes
+  `Br(ℝ) = colim_U H²(G_ℝ/U, ((ℝˢᵉᵖ)ˣ)^U)` on the terminal layer `U = ⊥` (open since `Gal(ℝˢᵉᵖ/ℝ)` is discrete), and
+  `Complex.isZero_tateProfinite_unitsRep_two` (`Br(ℂ) = 0`) likewise; the layer of `⊥` is identified with `H²(Gal(ℂ/ℝ), ℂˣ)`
+  along `IsAlgClosure.equiv ℝ (SeparableClosure ℝ) ℂ`. The companion `groupCohomology.galoisUnitsMap_eq_galoisUnitsIso_hom`
+  (local-cft's change-of-layer map along bijective field maps is S26's `galoisUnitsIso`) belongs with S26 / local-cft's
+  `Foundations/GaloisUnitsMap.lean` once `galoisUnitsIso` is upstream; no dependency change is needed now (nothing is
+  copied or redefined).
+- **Status.** proposed (import-minimal `module` probes by the gcft-194 worker, 2026-11-22, all axiom-clean: the three
+  `OpenNormalSubgroup` declarations with their additive twins elaborate verbatim with `Mathlib.Topology.Algebra.OpenSubgroup`
+  as the only import; `Complex.isAlgClosure` with `Mathlib.Analysis.Complex.Polynomial.Basic` +
+  `Mathlib.FieldTheory.IsAlgClosed.Basic`; `Real.finiteDimensional_separableClosure` with those two +
+  `Mathlib.FieldTheory.IsSepClosed`.)
