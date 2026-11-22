@@ -180,3 +180,13 @@ notes: |
     environment, unchanged by this task); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
     (census 278 <= 278, dashboard fresh, AXIOM SWEEP PASS 1634 decls / 308 sorryAx (main 1559 / 310),
     anchoring and naming OK, 0 own-module warnings, 222 sorry notices, 0 strict, pins OK).
+  - Validation on the final merged tree (main@52d07e1 + this task, commit 02434d7): `lake build` green
+    (10976 jobs, 0 own-module warnings); `#print axioms`: the equivalence, `toFractionalIdeal` and
+    `LocalField.addVal_eq_neg_log` = [propext, Classical.choice, Quot.sound], the pin = [propext, sorryAx,
+    Classical.choice, Quot.sound] (/tmp/scratch335/ax_merged3.out), the trace as above;
+    `python3 scripts/blueprint_dag_check.py --lean` OK (643 \leanok names resolve, 302 NEW names
+    realised in-repo; this node correctly not "ready for \leanok"); `python3 scripts/blueprint_uses_walk.py`:
+    0 real unreachable pairs (exit 1 from the same pre-existing upstream names, unchanged by this task);
+    `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 275 <= 275, dashboard fresh,
+    aggregator OK, AXIOM SWEEP PASS 1705 decls / 305 sorryAx, anchoring and naming OK, 0 own-module
+    warnings, 219 sorry notices, 0 strict, pins OK).
