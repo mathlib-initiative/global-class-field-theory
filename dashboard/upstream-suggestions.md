@@ -28,7 +28,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S8 | The `S`-unit theorem (`Set.unit K` f.g. of rank `#S − 1`), declared TODO in Mathlib's `SInteger.lean` | `NumberTheory/NumberField/Units/…` / `RingTheory/DedekindDomain/SInteger` | `thm:s-unit-theorem` | proposed |
 | S9 | Non-cyclic Kummer theory (`K(Δ^{1/n})`, the Kummer pairing, `[L:K] = [Δ:Kˣⁿ]`) | `FieldTheory/KummerExtension` | `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` | proposed |
 | S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension`, `thm:local-degree` | proposed (Dedekind-form `FiniteDimensional`/`ValuativeExtension` drafted sorry-free, gcft-143; `e f` open) |
-| S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions) | `thm:decomposition-equiv-local-galois` | proposed |
+| S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions); infinite places: `NumberTheory/NumberField/Completion/Ramification`, `Analysis/Normed/Field/WithAbs` | `thm:decomposition-equiv-local-galois`, `thm:arch-galois` (sorry-free since gcft-152) | proposed (infinite-place half proved at gcft-152, with the generic `AbsoluteValue.Completion.congr`; finite half open) |
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group` (sorry-free since gcft-331), `thm:ray-class-group-finite` (sorry-free since gcft-332) | proposed (whole file proved here → `TechDebt.md` M11; PR = move, after M10) |
 | S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed (definition half proved at gcft-108 → `TechDebt.md` M4, PR-ready; partition half open) |
@@ -272,8 +272,25 @@ pinned Mathlib `6c9a0a07`.
   Dedekind `A ⊆ B`, `L/K` Galois, `w ∣ v`, `stabilizer Gal(L/K) w ≃* Gal(L_w/K_v)` by continuous extension).
 - **Not already in Mathlib.** `IsDecompositionField` (HilbertTheory) is purely algebraic; no completion appears (grep
   `adicCompletion` in `RamificationInertia/`: none). The infinite-place analogue is also absent.
-- **Retires here.** `thm:decomposition-restrict`, `thm:decomposition-card`, `thm:decomposition-equiv-local-galois`.
-- **Status.** proposed
+- **Infinite-place half (proved at gcft-152, `GlobalClassFieldTheory/Galois/DecompositionGroup.lean`).**
+  `NumberField.InfinitePlace.decompositionGroupMulEquivGal : stabilizer Gal(L/K) w ≃* Gal(w.Completion/v.Completion)`
+  (`v = w.comap (algebraMap K L)`, the algebra `AbsoluteValue.Completion.algebraOfLiesOver`) as the explicit continuous
+  extension `σ ↦ σ̂` (`extendDecompositionGroup`), with `_apply` (`σ̂(x) = σ(x)` on `L`), `isGalois_completion`,
+  `card_stabilizer_eq_finrank` (`#G_w = [L_w : K_v]`, from Mathlib's `card_stabilizer` and
+  `IsUnramified.finrank_eq_one`/`IsRamified.finrank_eq_two`) and `finiteDimensional_completion` (no Galois hypothesis,
+  from `mult_mul_finrank`); target `NumberTheory/NumberField/Completion/Ramification.lean`. Its generic ingredient,
+  for `Analysis/Normed/Field/WithAbs.lean` next to `AbsoluteValue.Completion.map`: `WithAbs.isometry_congr` and
+  `AbsoluteValue.Completion.congr (f : K ≃+* L) (hf : ∀ x, w (f x) = v x) : v.Completion ≃+* w.Completion` with
+  `coe_congr`, `congr_coe`, `isometry_congr`, `continuous_congr`, `congr_refl`, `congr_trans` (also what the
+  archimedean components of the Galois action on adèles, S12, need: `σ : L_{σ⁻¹w} ≃+* L_w`). Searched: no
+  `Completion` map from a ring *isomorphism* of absolute-value fields in Mathlib `6c9a0a07` (only `Completion.map`
+  for `LiesOver`, `UniformSpace.Completion.mapRingEquiv` for uniform isomorphisms); PR = verbatim move, no new import
+  (import-minimal probes by the gcft-152 worker: the generic block compiles over `Mathlib.Analysis.Normed.Field.WithAbs`
+  alone, the infinite-place block (with the one-line instance `InfinitePlace.liesOver_comap`) over
+  `Mathlib.NumberTheory.NumberField.Completion.Ramification` alone).
+- **Retires here.** `thm:decomposition-restrict`, `thm:decomposition-card`, `thm:decomposition-equiv-local-galois`;
+  `thm:arch-galois` (retired at gcft-152).
+- **Status.** proposed (infinite-place half proved, PR-ready; finite half open)
 
 ### S12 — the Galois action on adèles and idèle classes
 - **Target.** `Mathlib/NumberTheory/NumberField/AdeleRing.lean`.
