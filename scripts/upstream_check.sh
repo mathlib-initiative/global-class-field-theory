@@ -8,7 +8,9 @@
 #                  README.md      first line = PR title; body = PR description (required: the host
 #                                 opens the real PR from it)
 #                given relative to the current directory or to the repo root.
-#   env  KEEP_SCRATCH=1          keep the scratch on FAIL too (it is always kept on PASS)
+#   env  KEEP_SCRATCH=1          keep the scratch (default: deleted on PASS and FAIL; <scratch>.logs/ is
+#                                always kept). A kept cft scratch is ~25k inodes on the shared tmpfs —
+#                                nine of them tripped the swarm's inode governor on 2026-11-22.
 #        UPSTREAM_GIT_MIRROR=…   a full clone of the dependency to borrow history objects from
 #                                (see "history" below); defaults are probed when unset
 #
@@ -34,8 +36,8 @@
 #        both      : statement-change detector -> "STATEMENT-HEADERS CHANGED: N" (0 is required for the
 #                    operator's auto-merge policy; non-zero is reported, not failed)
 #   6. Final block:  UPSTREAM CHECK <pkg> <patchdir>: PASS|FAIL  + gate result, warnings, header count,
-#      scratch path. Scratch kept on PASS (for inspection), deleted on FAIL unless KEEP_SCRATCH=1; the
-#      logs directory <scratch>.logs/ (build/gate log, statement headers, summary) is always kept.
+#      scratch path. Scratch deleted (PASS or FAIL) unless KEEP_SCRATCH=1; the logs directory
+#      <scratch>.logs/ (build/gate log, statement headers, summary) is always kept — it is the evidence.
 #
 # history: lake clones dependencies TREELESS (`--filter=tree:0`), so a `--shared` scratch has no trees
 #   below HEAD. CFT_clean's dashboard/generate.py needs history (`git diff <BASELINE> HEAD`); for cft a
@@ -53,7 +55,7 @@ usage() {
   cat >&2 <<'EOF'
 usage: scripts/upstream_check.sh <cft|local-cft> <patchdir>
   <patchdir> = upstream/<cft|local-cft>/NNNN-<slug>/ holding series.patch and README.md
-  env: KEEP_SCRATCH=1 (keep scratch on FAIL), UPSTREAM_GIT_MIRROR=<full clone of the dependency>
+  env: KEEP_SCRATCH=1 (keep the scratch; default deletes it, logs are always kept), UPSTREAM_GIT_MIRROR=<full clone of the dependency>
   exit: 0 PASS | 1 gate FAIL | 2 usage / patch conflict | 3 environment precondition
 EOF
   exit 2
@@ -175,15 +177,11 @@ echo
 echo "UPSTREAM CHECK $PKG $PATCHDIR_REL: $UGL_RESULT"
 printf '%s\n' "$UGL_SUMMARY" | sed 's/^/  /'
 echo "  patch           : $NCOMMITS commit(s), $NFILES file(s), base ${PINNED:0:12}"
-if [[ $GATE_RC -eq 0 ]]; then
-  echo "  scratch         : $SCRATCH (kept for inspection)"
+if [[ "${KEEP_SCRATCH:-0}" == 1 ]]; then
+  echo "  scratch         : $SCRATCH (kept, KEEP_SCRATCH=1)"
 else
-  if [[ "${KEEP_SCRATCH:-0}" == 1 ]]; then
-    echo "  scratch         : $SCRATCH (kept, KEEP_SCRATCH=1)"
-  else
-    rm -rf -- "$SCRATCH"
-    echo "  scratch         : deleted (KEEP_SCRATCH=1 keeps it)"
-  fi
+  rm -rf -- "$SCRATCH"
+  echo "  scratch         : deleted (KEEP_SCRATCH=1 keeps it; the evidence is in the logs dir below)"
 fi
 echo "  logs            : $LOGDIR"
 exit $GATE_RC

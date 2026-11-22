@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-105-finite-ext-global
 title: "Ch0 Foundations: Finite extensions of global fields are global"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-103-global-field
@@ -57,4 +57,51 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  DONE (gcft-105, 2026-11-22). `IsGlobalField.of_finiteDimensional` is proved and axiom-clean (`propext`,
+  `Classical.choice`, `Quot.sound`; checked by `#print axioms` in a scratch importing the project and by the
+  gate's kernel sweep). The signature is unchanged. The proof follows the task's route, by cases on
+  `IsGlobalField.out`:
+  - `NumberField K`: Mathlib's `NumberField.of_module_finite K L` (`#check`ed against the pinned build:
+    `[NumberField K] [Algebra K L] [Module.Finite K L] -> NumberField L`).
+  - `K` finite over `𝔽_p(t)`: the algebra `𝔽_p(t) -> L` is the composite
+    `(algebraMap K L).comp (algebraMap 𝔽_p(t) K)`, bound by an in-proof `let` (`IsScalarTower 𝔽_p(t) K L`
+    by `rfl`), and `L / 𝔽_p(t)` is finite by `Module.Finite.trans K L` (the pattern of
+    `of_functionField`, TechDebt Part II "Mathlib's deliberately non-global instances go in an in-proof
+    `let`").
+  No new declaration, no import change, no `attribute [local instance]`, no strict marker: debt delta 0.
+
+  Blueprint: `thm:finite-ext-global` gets `\leanok` on its statement and its `proof` (the proof text now
+  names `Module.Finite.trans`). Downstream sweep: `thm:fixed-field-global`
+  (`SeparableClosure.isGlobalField_fixedField`, a sorry-free derived instance whose only `sorryAx` came
+  through `of_finiteDimensional`; the other input `SeparableClosure.finiteDimensional_fixedField` is
+  local-cft's) is now axiom-clean (`#print axioms` -> `[propext, Classical.choice, Quot.sound]`), so it also
+  gets `\leanok` on statement and `proof` (the proof text now cites `thm:finite-ext-global`). gcft-02 had
+  assigned that node's certification to gcft-292 (which depends on this task); the item is discharged
+  here, so gcft-292 only needs to re-check `#print axioms`. A one-pass kernel reachability scan (scratch
+  under /tmp) finds exactly these project declarations turned `sorryAx`-free by this proof:
+  `IsGlobalField.of_finiteDimensional`, `SeparableClosure.isGlobalField_fixedField`,
+  `SeparableClosure.isGlobalField_fixedField_openNormal` (a sorry-free helper in
+  `FormationModule/IdeleClassRep.lean`, not a `\lean{}` name), and auxiliary `_proof_N` lemmas of
+  declarations that are still sorried. No other node changes status.
+
+  Census 366 -> 365 on the branch. Synced with main twice. First main @8242008 (gcft-101, gcft-143,
+  gcft-201, gcft-226, ops): 363 -> 362. Then main @ed79784 (gcft-191): 361 -> 360, baseline 360; the falls
+  add up (each merge is main's census minus this task's 1). Lean (`GlobalField.lean` carries gcft-101's
+  proof next to this one), blueprint, task files, TechDebt.md, `upstream/` and `upstream-suggestions.md`
+  merged cleanly both times. The only conflicts were the generated `scripts/.sorry-baseline` and
+  `dashboard/SUMMARY.md`, resolved by regeneration on the merged tree. TechDebt.md is not edited by this
+  task.
+
+  Validation on the final merged tree (HEAD contains main @ed79784):
+  - `lake build` green, 0 own-module warnings, 286 `declaration uses sorry` notices.
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (axiom sweep: 1025 declarations, 499 use
+    `sorryAx`; census 360 <= baseline 360; 0 strict sites; pins locked).
+  - `#print axioms` -> `[propext, Classical.choice, Quot.sound]` for `IsGlobalField.of_finiteDimensional`,
+    `SeparableClosure.isGlobalField_fixedField` and `SeparableClosure.isGlobalField_fixedField_openNormal`.
+  - `python3 scripts/blueprint_dag_check.py` (static) -> OK (220 nodes, 41 `\leanok`, depth 41). `--lean`
+    -> FAILED only on the 12 proved in-repo `\leanok` names, now including the two above. This is the known
+    check-6 false alarm that `gcft-03-dagcheck-proved-leanok` removes.
+  - Blueprint PDF (latexmk from a /tmp copy): 44 pages, 0 errors, 0 undefined references.
+  - `tend-task verify tasks` -> task set is valid.

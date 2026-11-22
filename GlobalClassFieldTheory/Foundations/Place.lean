@@ -259,22 +259,33 @@ theorem adicCompletionRingEquiv_symm_mem_adicCompletionIntegers_iff (v : HeightO
 
 end IsDedekindDomain.HeightOneSpectrum
 
-namespace IsGlobalField
-
-/-- A global field has finitely many archimedean places (NSW VIII §1). -/
--- blueprint: thm:infinite-place-global
-theorem finite_infinitePlace (K : Type*) [Field K] [IsGlobalField K] :
-    Finite (InfinitePlace K) :=
-  sorry
-
-end IsGlobalField
-
 /-- A field of positive characteristic has no archimedean places: a ring homomorphism into `ℂ`
-forces characteristic zero. So `S_∞ = ∅` for function fields, as in NSW VIII §3. -/
+forces characteristic zero (`RingHom.charZero`). So `S_∞ = ∅` for function fields, as in
+NSW VIII §3. -/
 -- blueprint: thm:infinite-place-global
 theorem NumberField.InfinitePlace.isEmpty_of_charP (K : Type*) [Field K] (p : ℕ) [Fact p.Prime]
     [CharP K p] : IsEmpty (InfinitePlace K) :=
-  sorry
+  ⟨fun w ↦ by
+    obtain ⟨φ, -⟩ := w.prop
+    have := φ.charZero
+    exact (Fact.out : p.Prime).ne_zero (CharP.eq K ‹_› (.ofCharZero K))⟩
+
+namespace IsGlobalField
+
+/-- A global field has finitely many archimedean places (NSW VIII §1): a number field has finitely
+many complex embeddings (`NumberField.InfinitePlace.fintype`), and a global field of
+characteristic `p > 0`, a finite extension of `𝔽_p(t)`, has none
+(`NumberField.InfinitePlace.isEmpty_of_charP`). -/
+-- blueprint: thm:infinite-place-global
+theorem finite_infinitePlace (K : Type*) [Field K] [IsGlobalField K] :
+    Finite (InfinitePlace K) := by
+  obtain _ | ⟨p, _, _, _⟩ := IsGlobalField.out (K := K)
+  · infer_instance
+  · have := charP_of_injective_algebraMap (algebraMap (RatFunc (ZMod p)) K).injective p
+    have := NumberField.InfinitePlace.isEmpty_of_charP K p
+    infer_instance
+
+end IsGlobalField
 
 namespace FunctionField
 

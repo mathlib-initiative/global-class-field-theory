@@ -148,3 +148,39 @@ notes: |
   scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 365 <= 365, dashboard fresh, axiom sweep
   1041 decls / 517 sorryAx users, anchoring/naming/debt/pins OK); `python3
   scripts/blueprint_dag_check.py` -> OK (38 \leanok nodes = 36 + this task's 2).
+
+  Second merge revision 2026-11-22 (orchestrator feedback: merge into `main` failed again). Merged
+  `main @27c1400` (gcft-103, gcft-226, gcft-143, gcft-201, gcft-101, gcft-191, gcft-331, gcft-105,
+  gcft-107, gcft-119, gcft-127, ops 8242008) into this branch. `main` moved twice while the merge was
+  being resolved: `67e8f45` -> `d6d3f56` (gcft-107, which edits `Place.lean`) -> `27c1400` (gcft-119,
+  gcft-127). The first two attempts were aborted before they were committed, so this is one merge commit.
+  `Place.lean` auto-merged: gcft-107's hunk lies after `end IsDedekindDomain.HeightOneSpectrum`, this
+  task's hunks lie inside it, and the merged module keeps 2 sorries (the two `finitePlaceEquiv`s,
+  gcft-109/gcft-110). `content.tex`, the other Lean files, the task files, `upstream/`, `annotations.json`,
+  the scripts and the manifest also auto-merged. `git diff main` of `Place.lean`/`content.tex` = exactly the
+  reviewed hunks. Four bookkeeping conflicts were resolved as follows:
+  - `scripts/.sorry-baseline` and `dashboard/SUMMARY.md` were regenerated: 347 = 349 (`main`) − 2 (this
+    task); `Foundations.Place` 4 -> 2.
+  - `dashboard/upstream-suggestions.md` and `TechDebt.md` were resolved by the union rule: `main`'s
+    sections verbatim and first, this branch's verbatim after them, checked mechanically.
+  - Renumbering: this task's S-entry is now **S19** (S15 at filing, S16 at the second review), so "S15"
+    above means S19. Its Part IV entry is now **M8** (M5, then M6). `main` had taken S16-S18 (gcft-191,
+    gcft-331, gcft-119) and M6/M7 (gcft-143, gcft-119).
+  - Records: a merge note in TechDebt.md Part II and a merge entry in Part III. The mirror was re-synced
+    as a labelled non-review sync.
+  `tasks/gcft-03-dagcheck-proved-leanok.yaml`: its scope now includes this task's two nodes (14 names),
+  gcft-105's two and gcft-127's `def:s-ideles` (38 names in all); `depends_on` += gcft-105, gcft-106,
+  gcft-127.
+  Validation on the merged tree:
+  - `lake build` green (10884 jobs; 0 errors; 0 own-module warnings; 278 sorry notices).
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 347 <= 347; AXIOM SWEEP PASS 1067
+    decls / 470 sorryAx = main's 1044 / 472 + this task's 23 constants − its 2 holes; anchoring, naming,
+    debt and pins OK).
+  - `lake env lean Place.lean` from source: only the 2 notices.
+  - `#print axioms`: [propext, Classical.choice, Quot.sound] on all 38 in-repo `\leanok` names.
+  - Kernel-environment closure (`toKernelEnv`) of this task's 14 declarations: 27 516 constants, 0 in
+    `CFT.*`/`LocalClassFieldTheory.*`, no `sorryAx`.
+  - `blueprint_dag_check.py`: OK (47 `\leanok` nodes, 172 to-prove); `--lean` fails only on the 38 known
+    in-repo names (gcft-03).
+  - The open proposals' adoption diffs apply; the PDF builds (44 pages, 0 undefined references);
+    `tend-task verify tasks`: valid.
