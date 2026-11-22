@@ -426,7 +426,8 @@ theorem eventually_ordAt_eq_zero (α : IdeleGroup K) :
 /-- The **fractional ideal of an idèle**, `J_K → I_K`, `α ↦ ∏_P P^{v_P(α_P)}` (a finite product,
 `eventually_ordAt_eq_zero`); it is a homomorphism since both sides have valuation
 `v_P(α_P) + v_P(β_P)` at every `P` (`FractionalIdeal.eq_of_count_eq`). (NSW (8.3.14) proof: the
-map `I_k → J_k` onto the ideal group.) -/
+map from the idèles onto the group of fractional ideals, whose kernel is the group of unit idèles.)
+-/
 -- blueprint: thm:idele-class-ray-class
 def toFractionalIdeal : IdeleGroup K →* (FractionalIdeal (𝓞 K)⁰ K)ˣ where
   toFun α := Units.mk0 (∏ᶠ P : HeightOneSpectrum (𝓞 K),
