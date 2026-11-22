@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-128-ideles-union-s-ideles
 title: "Ch0 Foundations: J_K is the directed union of the J_{K,S}"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-127-s-ideles
@@ -56,4 +56,55 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  DONE (gcft-128, 2026-11-22). `IsGlobalField.IdeleGroup.iSup_sIdeles_eq_top` is proved and axiom-clean
+  (`propext`, `Classical.choice`, `Quot.sound`: `#print axioms` in a scratch importing the module, and the
+  gate's kernel sweep). Its signature is unchanged (the `theorem` line is byte-identical to the
+  scaffold's). Route, the blueprint sketch "an idèle is a unit at all but finitely many places":
+  - `x : J_K` and `x⁻¹` are adèles, i.e. elements of the cofinite restricted product, so their membership
+    proofs `(x : AdeleRing K).property` and `((x⁻¹ : IdeleGroup K) : AdeleRing K).property` combine
+    (`Filter.Eventually.and`) to `∀ᶠ v in cofinite, x_v ∈ 𝒪_v ∧ (x⁻¹)_v ∈ 𝒪_v`, and
+    `Filter.eventually_cofinite` makes the exceptional set `T` finite.
+  - `x ∈ sIdeles K T.toFinset` by gcft-127's `mem_sIdeles` (with `Set.Finite.mem_toFinset`, `not_not`);
+    `Subgroup.mem_iSup_of_mem` and `eq_top_iff` close the goal.
+  One new sorry-free API lemma, directly above and added to the node's `\lean{}` list:
+  `IsGlobalField.IdeleGroup.sIdeles_mono (K) : Monotone (sIdeles K)` (a term proof from `mem_sIdeles`).
+  It formalises the "directed" of the node's "directed union": with it,
+  `Subgroup.coe_iSup_of_directed (sIdeles_mono K).directed_le` turns the supremum into the union (checked
+  in a scratch: `⋃ S, (sIdeles K S : Set (IdeleGroup K)) = Set.univ` by one `rw`). It is also the step
+  gcft-132's `exists_finset_mul_sIdeles_eq_top` needs to pass from one `S₀` to every `S ⊇ S₀`.
+  Docstrings: both declarations carry the construction and the NSW pointer (proof of (8.1.2),
+  `I_K = lim→_S I_K^S`, re-read in the NSW text, pp. 427–428); `iSup_sIdeles_eq_top`'s also states the
+  deviation (`S` runs through all finite sets of places, not only those containing `S_∞`; same union,
+  since `𝒪_v = K_v` at the infinite places, so `J_{K,S} = J_{K,S ∪ S_∞}`). The module docstring's
+  Main-statements bullet now mentions `sIdeles_mono`. No import change, no `attribute [local instance]`,
+  no `set_option`, no `erw`/`change`/`convert`, no strict marker: debt delta 0; `annotations.json`,
+  `upstream-suggestions.md` and TechDebt.md untouched (nothing Mathlib-shaped is missing: the restricted
+  product's own membership proof is the primitive). No project declaration uses `iSup_sIdeles_eq_top`,
+  so no other declaration changes status: the axiom sweep goes from 1086 project decls / 420 using
+  `sorryAx` on main @d35c636 to 1087 / 419 here (+1 decl = `sIdeles_mono`, −1 `sorryAx` user =
+  `iSup_sIdeles_eq_top`; both runs measured on rebuilt trees).
+
+  Blueprint: `thm:ideles-union-s-ideles` gets `\leanok` on its statement and its `proof`,
+  `sIdeles_mono` in its `\lean{}` list, a statement text describing both names and the deviation, and
+  the proof sketch spelled out. `python3 scripts/blueprint_dag_check.py` (static) -> OK (220 nodes, 53
+  `\leanok` nodes (52 -> 53), 166 to-prove, 623 names (300 counted reused / 323 NEW), depth 39). `--lean`
+  -> FAILED only on the known check-6 false alarm for proved in-repo `\leanok` names: 62 names (main
+  @d35c636: 60, plus this node's two). gcft-03's task file is updated accordingly (bullet, counts,
+  acceptance list, `depends_on`, a dated update note), as its description asks of every task that
+  completes a node. Blueprint PDF (`latexmk -pdf print.tex` on a /tmp copy of `blueprint/src`): 45 pages,
+  0 errors, 0 undefined references.
+
+  Census 336 -> 335 (−1, the target). The branch was first fast-forwarded to main @d35c636 (gcft-104 and
+  gcft-141), so the fall is main's 336 minus this task's 1; `Foundations.SIdeles` 5 -> 4 (remaining:
+  gcft-129 ×1, gcft-132 ×3).
+
+  Validation on the final tree (HEAD on top of main @d35c636):
+  - `lake build` green (10924 jobs), 0 own-module warnings, 269 `declaration uses sorry` notices (270 on
+    main).
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 335 <= baseline 335; dashboard fresh
+    and agreeing; aggregator OK; AXIOM SWEEP PASS — 1087 project decls scanned, 419 use sorryAx;
+    anchoring OK; naming lint OK; own-module warnings 0; 0 strict sites; pins cft=e73f1a8
+    localClassFieldTheory=3a96363 mathlib=6c9a0a0).
+  - `tend-task verify tasks` -> task set is valid.
