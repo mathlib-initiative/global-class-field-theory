@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-223-kummer-nondegenerate
 title: "Ch5 Second inequality: The Kummer pairing is nondegenerate (hard node 4 (b)–(c))"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-222-kummer-galois-abelian
@@ -75,3 +75,71 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session 2026-11-22 (from main @b212591). COMPLETE: the one listed sorry is proved axiom-clean
+  [propext, Classical.choice, Quot.sound]; census 321 -> 320 on the branch (baseline set to 320), 315 on
+  the merged tree (316 on main @e95bb0f, minus 1); strict debt 0 -> 0 (no marker added or touched;
+  annotations.json untouched); 0 own-module warnings. The pinned statement is unchanged (the signature
+  lines are byte-identical in `git diff`); only the docstring and the body changed.
+  - `Field.kummerPairing_nondegenerate`, the blueprint sketch made explicit, no new helper (no new
+    declaration at all). After `NeZero n`, `NeZero (n : Ω)` (for `IsSepClosed.exists_pow_nat_eq`) and
+    `FiniteDimensional` + `IsGalois` from `Field.isGalois_kummerExtension` (as local instances):
+    (b) left kernel: `σ` pairing trivially with `Δ` agrees with `1` on every generator, since
+    `σ α = ⟨σ, a⟩ α = α` for `αⁿ = a ∈ Δ` (`Field.kummerPairing_spec`); `Field.kummerExtension_algHom_ext`
+    (via `AlgEquiv.coe_toAlgHom_injective`) gives `σ = 1`.
+    (c) right kernel, `→`: `a` has an `n`-th root `α ∈ Ω` (separably closed), which lies in
+    `K(Δ^{1/n})` (`Field.mem_kummerExtension_of_pow_eq`) and is fixed by every `σ` (spec + hypothesis);
+    `IsGalois.mem_range_algebraMap_iff_fixed` (finite Galois) gives `α = b ∈ K`, so `bⁿ = a`, `b ≠ 0`,
+    and `a = (Units.mk0 b _)ⁿ ∈ Kˣⁿ`. `←`: if `a = bⁿ`, `b ∈ Kˣ`, the root `b` of `a` is fixed by `σ`
+    (`AlgEquiv.commutes`), so `⟨σ, a⟩ b = b` and `⟨σ, a⟩ = 1` (`mul_eq_right₀`, injectivity of
+    `algebraMap` and of the coercions `rootsOfUnity n K → Kˣ → K`).
+    The route differs from the task's hint ("cyclic case: autEquivRootsOfUnity/isCyclic_tfae"): the
+    Galois-fixed-field argument of the blueprint sketch needs no cyclic Kummer theory.
+  - Hypotheses, for the reviewer: `hΔ : Kˣⁿ ≤ Δ` is only passed on to `Field.isGalois_kummerExtension`,
+    which does not use it (its binder is `_hΔ`), so nondegeneracy does not need `Kˣⁿ ≤ Δ`. Since the
+    callee takes it positionally it is referenced, and the binder keeps its pinned name `hΔ` (no rename,
+    no linter finding). The docstring says so; `hfin` only serves to make `K(Δ^{1/n})/K` finite Galois.
+  - Docstring cites NSW (6.2.2), finite level (as the other two nodes of the file), and describes the
+    route.
+  - Blueprint `thm:kummer-correspondence`: NSW citation on the statement ("(NSW (6.2.2), finite level;
+    hard node 4.)") and a closing "In Lean, nondegeneracy …" paragraph in the proof (the existing sketch
+    untouched); no `\uses` change (the proof uses only `def:kummer-pairing` and
+    `thm:kummer-galois-abelian` declarations, both direct edges); NO `\leanok` — pre-split node,
+    `Field.kummerGalEquiv`, `Field.finrank_kummerExtension`, `Field.exists_kummerExtension_eq` are still
+    sorried (tasks 224, 225; the last of them adds it).
+  - `dashboard/upstream-suggestions.md` S9: one paragraph in **Statement** recording the landed theorem
+    and that a Mathlib PR should drop `Kˣⁿ ≤ Δ` from it too; the reviewer's Status line untouched.
+    TechDebt.md not edited (reviewer-owned).
+  For task 224: `kummerGalEquiv`'s first hole (`range.subgroupOf Δ ≤ (kummerPairing K Ω Δ n σ).ker`) is
+  `fun a ha ↦ ((kummerPairing_nondegenerate K Ω Δ n hn hΔ hfin).2 a).2 (Subgroup.mem_subgroupOf.1 ha) σ`
+  (checked verbatim in a scratch, /tmp/scratch223/Hint224.lean); injectivity is `.1`. Bijectivity by
+  counting: `.1` embeds `Gal` into `Hom(Δ/Kˣⁿ, μ_n)` and the right kernel embeds `Δ/Kˣⁿ` into
+  `Hom(Gal, μ_n)`; both groups are finite abelian of exponent dividing `n`
+  (`Field.isAbelianGalois_kummerExtension`; `bⁿ ∈ Kˣⁿ`) and `μ_n(K)` is cyclic of order `n`
+  (`HasEnoughRootsOfUnity`), so `#Hom(A, μ_n) = #A` for both, whence `#Gal = [Δ : Kˣⁿ]`
+  (`IsGalois.card_aut_eq_finrank` for `finrank_kummerExtension`).
+  Validation on the branch (base b212591):
+  - `lake build`: Build completed successfully (10936 jobs); 0 own-module warnings.
+  - `python3 dashboard/generate.py`; `python3 scripts/sorry_census.py --set-baseline` 321 -> 320.
+  - `#print axioms Field.kummerPairing_nondegenerate` (scratch /tmp/scratch223/Axioms.lean):
+    [propext, Classical.choice, Quot.sound].
+  Merge of main @e95bb0f (2026-11-22, same session). Since the base b212591, main had received gcft-193
+  and gcft-114 (and their ledger commits). Only bookkeeping files conflicted: `dashboard/SUMMARY.md` and
+  `scripts/.sorry-baseline`, resolved by taking main's side and REGENERATING on the merged tree: 315 =
+  316 (main) - 1; the regenerated SUMMARY.md differs from main's only in the total and the two
+  `SecondInequality.KummerTheory` rows (7 -> 6). `blueprint/src/content.tex` (disjoint nodes),
+  `dashboard/upstream-suggestions.md` (S9 paragraph only on this side), TechDebt.md, the task files and
+  the Lean modules auto-merged; `KummerTheory.lean` is untouched by main.
+  Gate on the merged tree: GLOBAL-CFT GATE PASS.
+  - Build green (10936 jobs). Census 315 <= 315; dashboard fresh and agreeing (315; 4 open proposals);
+    aggregator OK.
+  - AXIOM SWEEP PASS 1285 decls / 347 sorryAx (main's 1285 / 348 per its gcft-114 notes: same
+    constants, and `kummerPairing_nondegenerate` no longer uses sorryAx).
+  - Anchoring OK, naming lint OK, 0 own-module warnings (249 sorry notices), 0 strict sites, pins
+    cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0.
+  - `blueprint_dag_check.py --lean` on the merged tree: OK; 413 `\leanok` names resolve (242 reused, 171
+    proved in-repo), all axiom-clean; `thm:kummer-correspondence` correctly not in the "ready for
+    \leanok" list.
+  - `blueprint_uses_walk.py` (review tool, not a gate check): reviewer walk 0 real pairs (5 aux-cache
+    artifacts, none in Chapter 5, the standing baseline).
+  - Blueprint PDF (latexmk into /tmp): 47 pages, 0 errors, 0 undefined references.

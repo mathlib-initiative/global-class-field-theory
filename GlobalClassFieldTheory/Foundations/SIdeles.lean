@@ -35,7 +35,7 @@ This file formalises the section "`S`-idèles and `S`-units" of blueprint chapte
 `chap:foundations` (nodes `def:s-ideles`, `thm:ideles-union-s-ideles`, `def:s-units`,
 `thm:idele-class-finite-index-S`). Both `J_{K,S}` and `K_Sˣ` are explicit infima of subgroups.
 The generic `ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem` (stated in the namespace Mathlib
-would use, directly above its user `IsGlobalField.mem_sUnits`; upstream suggestion S28) puts `K_Sˣ`
+would use, directly above its user `IsGlobalField.mem_sUnits`; upstream suggestion S31) puts `K_Sˣ`
 in the same unit-of-a-submonoid form as `J_{K,S}` (`IsGlobalField.IdeleGroup.mem_sIdeles`), so that
 `IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff` is a place-by-place comparison.
 
@@ -127,7 +127,7 @@ def sUnits (S : Set (Place K)) : Subgroup Kˣ :=
 `x` and `x⁻¹` both lie in `A`: `A.valuation x = 1` iff `A.valuation x ≤ 1` and
 `A.valuation x⁻¹ = (A.valuation x)⁻¹ ≤ 1`. So `A.unitGroup` is the group of units of `A` viewed as
 a submonoid of `F`, in the form of `Submonoid.mem_units_iff`. (Not in NSW; standard. Upstream
-suggestion S28.) -/
+suggestion S31.) -/
 -- blueprint: def:s-units
 theorem _root_.ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem {F : Type*} [Field F]
     (A : ValuationSubring F) (x : Fˣ) :
