@@ -262,3 +262,21 @@ notes: |
      COROLLARIES of thm:sum-inv-zero + (8.1.11) (for u in Z_l^x pick a positive integer a = u mod l^r:
      (u, .) = (a, .) = (prod_{p != l} sigma_p^{v_p(a)})^-1 = sigma_{u^-1}); research status removed;
      gcft-271 needs NO upstream proposal. Edits: see EDITS below (being applied).
+  EDITS (plan; each marked done when committed)
+  E1 blueprint: two NEW nodes -- thm:cyclotomic-norm-group (\lean{Padic.mem_range_norm_cyclotomic_iff},
+     N(Q_p(zeta_{p^r})^x) = <p> x (1 + p^r Z_p), all p, r; elementary) and thm:sum-inv-zero-rat
+     (\lean{Rat.inv_map_units_eq_zero}, sum_v inv_v = 0 on H^2(Gal(L/Q), L^x); the dipole route); their
+     Lean statements scaffolded (sorried, anchored) in InvariantMap/Reciprocity.lean so the blueprint <->
+     Lean mirror stays one-to-one (census +2, anchored scaffold of the route change). status: pending
+  E2 blueprint: thm:sum-inv-zero-cyclic proof \uses thm:sum-inv-zero-rat instead of
+     thm:reciprocity-cyclotomic-rat; thm:reciprocity-cyclotomic-rat and thm:local-symbol-cyclotomic
+     become corollaries (proof \uses thm:sum-inv-zero-rat + thm:idele-norm-residue-cup, resp.
+     thm:reciprocity-cyclotomic-rat + thm:cyclotomic-norm-group); \notready / RESEARCH-LEVEL dropped
+     from the three nodes; statements unchanged; rem:lean-conventions F rewritten. status: pending
+  E3 Lean docstrings of the three existing decls + module docstring updated (no signature change);
+     corollary decls reordered below Rat.inv_map_units_eq_zero so their future proofs can use it.
+     status: pending
+  E4 tasks: NEW gcft-282-cyclotomic-norm-group, NEW gcft-283-sum-inv-zero-rat; gcft-273 depends on
+     283 (not 272); gcft-272 re-scoped as corollary (<- 283, 269, 268); gcft-271 re-scoped as an
+     in-repo corollary (<- 272, 282, 150), no upstream proposal 0004; stale "gcft-271 keeps ...
+     (proposal 0004)" pending-upstream bullets removed from downstream task files. status: pending
