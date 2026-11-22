@@ -141,27 +141,38 @@ notes: |
     census -1, remove the proposal dir, regenerate the dashboard.
 
   MERGE WITH main (revision, discussion turn 3, 2026-11-22). The orchestrator's merge into `main` failed: `main` had
-  meanwhile gained gcft-108, gcft-103 (+ merge f7ce081), gcft-226 and gcft-143 (+ merge afdc6a0), all branched from
-  `7ecaccb` like this task. `git merge main` (`main` @ 57fa3d2) into the approved branch (bf6e6d4), following
-  TechDebt.md Part II "A merge race between two approved proof tasks ...". Lean, blueprint, task files and `upstream/`
-  merged without conflict (this task touches only the docstring of FirstInequality/HerbrandLattice.lean, whose imports
-  are CFT/Mathlib only, the proof of def:lattice-herbrand, this file and its own proposal directory). Bookkeeping
-  conflicts:
-  - dashboard/SUMMARY.md: regenerated (364 sorries; 2 open proposals: this one and gcft-226's
-    upstream/local-cft/0002-kummer-unramified-criterion/).
-  - scripts/.sorry-baseline: not in conflict; `--set-baseline` leaves main's 364 (this task's delta 0).
+  meanwhile gained gcft-108, gcft-103 (+ merge f7ce081), gcft-226 and gcft-143 (+ merge afdc6a0), and it moved twice
+  more while the conflict was being resolved (gcft-201 at d7fa2af, gcft-101 at 6466f2f); all branched from `7ecaccb`
+  like this task. Two merge commits into the approved branch (bf6e6d4): 5093626 (`main` @ 57fa3d2) and the final one
+  (`main` @ 6466f2f), following TechDebt.md Part II "A merge race between two approved proof tasks ..." (union rule).
+  Lean, blueprint, task files, scripts and `upstream/` merged without conflict. This task touches only the docstring of
+  FirstInequality/HerbrandLattice.lean (CFT/Mathlib imports only), the proof of def:lattice-herbrand, this file and its
+  own proposal directory. gcft-201 edits the other declaration's docstring in the same module; the hunks are disjoint.
+  Bookkeeping conflicts:
+  - dashboard/SUMMARY.md: regenerated (363 sorries; 3 open proposals: this one, gcft-201's
+    upstream/cft/0003-herbrand-coind/ and gcft-226's upstream/local-cft/0002-kummer-unramified-criterion/).
+  - scripts/.sorry-baseline: not in conflict; `--set-baseline` leaves main's 363 (this task's delta 0).
   - dashboard/upstream-suggestions.md: the S-entry added at this task's review is renumbered S15 -> S16, because
     gcft-226's review took S15 on `main`. The S15 index row that review had deferred is added.
-  - TechDebt.md: `main`'s text verbatim; this task's two Part II notes and its review entry byte-for-byte from bf6e6d4;
-    a labelled Part II merge note and Part III merge entry ("not a review"); mirror re-synced as a worker sync;
-    proposals line = union (2 open, 6 reserved).
-  The deliverable is untouched: `git diff bf6e6d4` over upstream/cft/, the upstream check scripts, the pin files and
-  HerbrandLattice.lean is empty, so the upstream_check PASS stands.
-  Merged-tree validation:
-  - `lake build` -> Build completed successfully (48 own modules rebuilt, 5 replayed; 290 sorry notices, 0 other
+  - TechDebt.md: `main`'s text verbatim (undoing the merge's four edits gives main:TechDebt.md byte for byte); this
+    task's two Part II notes and its review entry byte-for-byte from bf6e6d4; a labelled Part II merge note and Part III
+    merge entry ("not a review"); mirror re-synced as a worker sync; proposals line = union (3 open, 5 reserved).
+  The proposal on the merged tree: series.patch and the pins are unchanged since bf6e6d4, but the merge brought
+  gcft-201's fix of scripts/upstream_gate_lib.sh, so the check was re-run rather than carried over:
+  - `bash scripts/upstream_check.sh cft upstream/cft/0004-herbrand-lattice` -> `UPSTREAM CHECK cft
+    upstream/cft/0004-herbrand-lattice: PASS`, now with `STATEMENT-HEADERS CHANGED: 8` (= the detector's 8 `+` lines;
+    0 `-` lines). The README's pasted block is replaced by this run's, and its header-count note is updated. These are
+    the only README changes.
+  - Axioms of the upstream theorem in the fresh scratch: [propext, Classical.choice, Quot.sound]. The `pp.all` `#check`
+    is byte-identical in that scratch and on the merged tree (cmp, 75 115 bytes).
+  - Informational: 0003 + 0004 as one two-commit series also PASS (disjoint CFT_clean files; `STATEMENT-HEADERS
+    CHANGED: 9` = 1 + 8; strict 792 -> 792).
+  - The README's adoption anchors (import lines, the declaration block, the module-docstring entry, the blueprint
+    phrase) are all present on the merged tree. Both cft adoption diffs edit HerbrandLattice.lean, so the second bump
+    re-cuts its diff.
+  Merged-tree validation (final merge):
+  - `lake build` -> Build completed successfully (49 own modules rebuilt, 4 replayed; 289 sorry notices, 0 other
     own-module warnings, 0 errors).
-  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 364 <= 364; AXIOM SWEEP PASS 1023 decls / 516
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 363 <= 363; AXIOM SWEEP PASS 1023 decls / 515
     use sorryAx; 0 strict sites; pins unchanged).
-  - `pp.all` `#check` of groupCohomology.herbrandG_eq_of_isZLattice on the merged tree is byte-identical to the
-    patched-CFT_clean rendering (cmp, 75 115 bytes).
-  - blueprint_dag_check OK (220 nodes, 37 \leanok, 601 \lean names); `tend-task verify tasks`: valid.
+  - blueprint_dag_check OK (220 nodes, 38 \leanok, 601 \lean names); `tend-task verify tasks`: valid.

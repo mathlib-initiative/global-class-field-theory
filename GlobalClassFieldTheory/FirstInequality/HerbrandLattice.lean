@@ -53,7 +53,10 @@ namespace groupCohomology
 
 /-- **Herbrand quotients of coinduced modules**: for `G` finite cyclic, `H ≤ G` and an `H`-module
 `A` with defined Herbrand quotient, `h(G, Coind_H^G A) = h(H, A)` (Shapiro in degrees `0` and
-`-1`, `TateCohomology.tateSh`). (NSW (1.7.5) ff. Dependency-change candidate for CFT_clean.) -/
+`-1`, `TateCohomology.tateSh`). (NSW (1.7.4) with the Tate form of Shapiro's lemma, the remark
+after (1.6.4).) Pending dependency change: the proposal `upstream/cft/0003-herbrand-coind/` adds
+this exact statement, proved, to CFT_clean's `FiniteCyclic/HerbrandG.lean`; this declaration stays
+`sorry` until the pin bump, which deletes it (its README spells out the adoption diff). -/
 -- blueprint: thm:herbrand-induced
 theorem herbrandG_coind {G : Type} [CommGroup G] [Finite G] [IsCyclic G] (H : Subgroup G)
     (A : Rep ℤ H) (hA : HerbrandGDefined A) :

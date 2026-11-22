@@ -18,7 +18,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 
 | id | title | target | retires here | status |
 |---|---|---|---|---|
-| S1 | `Ring.HasFiniteQuotients 𝔽_q[X]` and for function-field rings of integers | `RingTheory/Ideal/Quotient/HasFiniteQuotients`, `NumberTheory/FunctionField` | `thm:polynomial-finite-quotients`, `thm:function-field-finite-quotients` | proposed |
+| S1 | `Ring.HasFiniteQuotients 𝔽_q[X]` and for function-field rings of integers | `RingTheory/Ideal/Quotient/HasFiniteQuotients`, `NumberTheory/FunctionField` | `thm:polynomial-finite-quotients`, `thm:function-field-finite-quotients` | proposed (polynomial half proved at gcft-101 → `TechDebt.md` M2, PR-ready with no new import; ring-of-integers half open, gcft-102) |
 | S2 | Finite residue field of `v.adicCompletionIntegers K` under `HasFiniteQuotients R` | `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:adic-residue-finite` | proposed |
 | S3 | `CompactSpace (v.adicCompletionIntegers K)`, `LocallyCompactSpace (v.adicCompletion K)` | same | `thm:adic-locally-compact` | proposed |
 | S4 | `IsNonarchimedeanLocalField (v.adicCompletion K)` (the gateway instance) | same (or `Topology/Algebra/Valued/LocalField`) | `thm:adic-is-local-field` | proposed (also a local-cft dependency-change candidate) |
@@ -61,7 +61,15 @@ over all places (`def:ff-infinite-places`, `def:ff-adele-ring`).
   `[Finite R]`, `ℤ`, `NumberField.RingOfIntegers.instHasFiniteQuotients` and `of_module_finite`.
 - **Retires here.** `thm:polynomial-finite-quotients`, `thm:function-field-finite-quotients` (gateway to applying
   `FiniteAdeleRing`/local-cft to function fields).
-- **Status.** proposed
+- **Status.** proposed. *Progress (2026-11-21, review of `gcft-101-polynomial-finite-quotients`):* the polynomial half is
+  sorry-free and axiom-clean in this repo — `Polynomial.instHasFiniteQuotients (Fq : Type*) [Field Fq] [Finite Fq] :
+  Ring.HasFiniteQuotients Fq[X]`, proved exactly like the file's own `ℤ` instance (`Submodule.IsPrincipal.principal I`,
+  `simpa` for `f ≠ 0`) with the quotient's finiteness from `(AdjoinRoot.powerBasis hf).finite` and
+  `Module.finite_of_finite Fq (M := AdjoinRoot f)` (`Fq[X] ⧸ span {f}` *is* `AdjoinRoot f` by definition). Probe (worker,
+  repeated by the reviewer): the identical proof elaborates, axiom-clean, in a scratch whose only import is
+  `Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic` — no new import needed in the target file. Details in
+  `TechDebt.md` Part IV **M2**; the `FunctionField.ringOfIntegers` half (`of_module_finite Fq[X] _`, task gcft-102) remains
+  the open half, and S1 should ship as one PR once it lands.
 
 ### S2 — finite residue field of `adicCompletionIntegers`
 - **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Completion.lean`.
