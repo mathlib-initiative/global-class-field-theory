@@ -1262,9 +1262,8 @@ function has a zero or pole at $v$ and divisor supported on $\{v,v'\}$
 \end{theorem}
 \begin{proof}
 \leanok
-\uses{thm:ff-separating-transcendental, thm:height-one-to-finite-place,
-  thm:global-valuation-subring-dvr, def:ff-infinite-places, thm:infinite-place-global,
-  def:finite-place-intrinsic, def:finite-place}
+\uses{thm:ff-separating-transcendental, thm:height-one-to-finite-place, def:ff-adele-ring,
+  def:ff-infinite-places, thm:infinite-place-global, def:finite-place-intrinsic, def:finite-place}
 The route avoids divisors and Riemann--Roch, and deviates from the scaffold sketch (which went through
 $\mathrm{Pic}^0$). All places are finite (Theorem~\ref{thm:infinite-place-global}).
 
@@ -1283,8 +1282,8 @@ $\le\#S-1$ (rank--nullity over $\Z$).
 \emph{Genus and a function with one pole.} For a basis $b_i\in R$ of $K/\F_q(t)$ and $c$ with
 $t^{-c}b_i\in R_\infty$, expanding the coordinates of $x\in K$ at $\infty$ to order $c$
 ($f=P+A/t^c+Q$, $\deg A<c$, $t^cQ\in\OO_\infty$) writes $x\equiv\sum(A_i/t^c)b_i$ modulo
-$R+R_\infty$: finitely many classes. $R_\infty$ has finitely many height-one primes (the places not
-containing $t$), so it is a principal ideal domain; for a generator $\pi$ of one of them, $v_0$, the
+$R+R_\infty$: finitely many classes. $R_\infty$ has finitely many height-one primes (the places over
+$\infty$, Definition~\ref{def:ff-adele-ring}), so it is a principal ideal domain; for a generator $\pi$ of one of them, $v_0$, the
 classes of the powers of $z=\pi^{-1}$ repeat: $z^{j+1}-z^{i+1}=r+s$ with $i<j$, $r\in R$,
 $s\in R_\infty$, and $g=r$ has a pole at $v_0$ and at no other place.
 

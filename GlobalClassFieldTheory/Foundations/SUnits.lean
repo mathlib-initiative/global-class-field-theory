@@ -651,26 +651,21 @@ theorem finite_quotient_ringOfIntegers_sup_ringOfIntegersAtInfinity [DecidableEq
 include Fq in
 /-- **A function with a single pole**: some `g ∈ K` has a pole at one finite place `v₀` and lies in
 every other finite place. (Not in NSW; standard.) The ring of integers at infinity `R_∞` has
-finitely many height-one primes (the places not containing `t`), so it is a principal ideal
-domain; let `π` generate one of them, `v₀`, so that `z = π⁻¹` has a pole at `v₀` and at no other
-place over `∞`. The finite group `K / (R + R_∞)`
+finitely many height-one primes (the places over `∞`, `InfinitePlace.instFinite`), so it is a
+principal ideal domain; let `π` generate one of them, `v₀`, so that `z = π⁻¹` has a pole at `v₀`
+and at no other place over `∞`. The finite group `K / (R + R_∞)`
 (`finite_quotient_ringOfIntegers_sup_ringOfIntegersAtInfinity`) contains the classes of all powers
 of `z`, so `z^{j+1} - z^{i+1} = r + s` with `i < j`, `r ∈ R`, `s ∈ R_∞`; then `g = r` lies in every
 place containing `t` (as `r ∈ R`) and in every other place over `∞` (as `z, s` do), and has a pole
 at `v₀` of the order of that of `z^{j+1}`. -/
 -- blueprint: thm:ff-units
-theorem exists_notMem_forall_ne_mem [IsGlobalField K] :
+theorem exists_notMem_forall_ne_mem :
     ∃ (v₀ : IsGlobalField.FinitePlace K) (g : K), g ∉ v₀.val ∧ ∀ w, w ≠ v₀ → g ∈ w.val := by
   classical
   set O := (RatFunc.inftyValuation Fq).valuationSubring
   set t := algebraMap (RatFunc Fq) K RatFunc.X
-  -- the places at infinity are the finitely many finite places not containing `t`
-  have hfin : Finite (HeightOneSpectrum (ringOfIntegersAtInfinity Fq K)) := by
-    have := (IsGlobalField.FinitePlace.finite_setOf_notMem t).to_subtype
-    refine Finite.of_injective (fun w ↦ (⟨HeightOneSpectrum.toFinitePlace K w,
-      algebraMap_X_notMem_toFinitePlace w⟩ : {v : IsGlobalField.FinitePlace K | t ∉ v.val}))
-      fun w w' h ↦ HeightOneSpectrum.toFinitePlace_injective K (congrArg Subtype.val h)
-  -- so `ringOfIntegersAtInfinity` is a principal ideal domain
+  -- the places at infinity are finitely many (`InfinitePlace.instFinite`), so
+  -- `ringOfIntegersAtInfinity` is a principal ideal domain
   have : IsPrincipalIdealRing (ringOfIntegersAtInfinity Fq K) :=
     IsPrincipalIdealRing.of_finite_primes <| ((Set.finite_range
       (fun w : HeightOneSpectrum (ringOfIntegersAtInfinity Fq K) ↦ w.asIdeal)).insert ⊥).subset
