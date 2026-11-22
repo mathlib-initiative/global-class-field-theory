@@ -161,7 +161,25 @@ notes: |
      and p = N((-p)^{1/(p-1)}) are norms -- gives (u, .) = sigma_{u^-1} on Q_p(zeta_p) from
      norms-in-kernel + the unramified Frobenius only.)
   Q4 Can sum-inv = 0 be derived from #H^2(G,C_L) | n + surjectivity + one nonvanishing computation
-     (brief section 3 item 6, alternative (ii))? status: open
+     (brief section 3 item 6, alternative (ii))? status: SETTLED -- NO.
+     Finding (countermodel). Let A = H^2(G,J_L) = (+)_v H^2(G_w,L_w^x), B = im H^2(G,L^x). The premises
+     (#A/B = #H^2(G,C_L) = n by (8.1.1)/thm:h2-idele-class-dvd + first inequality; inv: A -> (1/n)Z/Z
+     onto, via an INERT unramified place, thm:sum-local-inv-surjective; the exact sequences) never
+     look at the local invariant maps at the RAMIFIED places. Replace inv_l at one ramified place by
+     c * inv_l, c in (Z/n)^x: every premise still holds, but the twisted sum on B is
+     (c - 1) inv_l|_B. Take L = Q(zeta_{l^r}), l odd, n = phi(l^r) >= 3, c = -1: l is totally
+     ramified (G_l = G) and B projects ONTO A_l (weak approximation: a in Q^x has any class in
+     Q_l^x/N), so inv_l(B) = (1/n)Z/Z and the twisted sum is nonzero. Explicitly (checked by hand):
+     C_Q/N C_L = A/B ~ Z_l^x/(1 + l^r Z_l) whatever the symbol at l is, and the global symbol is
+     D(a) = sigma_{u(a)} * phi_l(u(a)); counting is blind to phi_l. Hence no derivation from those
+     premises exists; the "single computation" would itself have to be a ramified one (for l odd Z_l^x
+     is procyclic, so phi_l(g) = sigma_{g^-1} for ONE topological generator g would suffice -- still a
+     wild ramified computation). The same blindness kills the variant "ideal-theoretic reciprocity
+     (Artin's crossing trick, only unramified places) + counting": it proves that inv' (defined
+     through unramified places on A/B = A^S/(B cap A^S)) kills B, but inv' = inv on A_S (ramified
+     places) is exactly local-global compatibility at ramified places. Any proof must use a property
+     of local-cft's RAMIFIED symbols beyond "K_v^x/N ~ G_v": either an explicit value (route i) or
+     functoriality + uniqueness of local symbols (see Q6/Q7).
   Q5 What local-cft provides (#check'd names: normResidueMulEquiv(_unramified), localReciprocityMap,
      local existence, ContainsNormSubgroup, functoriality/norm compatibility). status: open
   Q6 Is route (i) (elementary norm-group computation N(Q_l(zeta_{l^r})^x) = <l> x (1 + l^r Z_l) +
