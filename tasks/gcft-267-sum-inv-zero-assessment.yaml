@@ -181,7 +181,23 @@ notes: |
      of local-cft's RAMIFIED symbols beyond "K_v^x/N ~ G_v": either an explicit value (route i) or
      functoriality + uniqueness of local symbols (see Q6/Q7).
   Q5 What local-cft provides (#check'd names: normResidueMulEquiv(_unramified), localReciprocityMap,
-     local existence, ContainsNormSubgroup, functoriality/norm compatibility). status: open
+     local existence, ContainsNormSubgroup, functoriality/norm compatibility). status: SETTLED.
+     Finding (`lake env lean` #check against the pinned build, 2026-11-22): local-cft HAS
+     LocalField.normResidueMulEquiv K L : K^x/N(L^x) ~* Gal(L/K)^ab (any finite Galois L : Type;
+     finiteRec at a cocycle of the fundamental class), LocalField.normResidueMulEquiv_unramified
+     (= of (frobenius K L ^ addVal x)), LocalField.localReciprocityMap (+ _eq_one_iff, _injective,
+     denseRange_, universalNormSubgroup_eq_bot, abelianizedProj_localReciprocityMap_eq_one_iff:
+     layer kernel = norm group), the local existence theorem LocalField.exists_range_units_map_norm_le
+     (+ containsNormSubgroup_* Kummer/Artin-Schreier steps), LocalField.inv_inf / inv_res
+     (+ layerInv_inf/_res), and the local cup formula ClassFieldTheory.hOneQModZIsoHom_finiteRec_H0Iso_inv
+     (NSW (7.2.12)). CFT_clean has the ABSTRACT finite naturality ClassFieldTheory.naturality_cor_rec
+     (rec_G o N_{G/H} = incl o rec_H for H <= G) and ClassFieldTheory.recLayer_compatible (tower
+     restriction between layers). local-cft does NOT have: any explicit RAMIFIED symbol, Lubin-Tate
+     formal groups, the completion of K^ur, Dwork's formula, the unit-filtration/Herbrand-psi norm
+     theory (Serre LF V), and no field-level wrappers of the two functorialities for
+     normResidueMulEquiv (restriction to a Galois subextension L' of L; base change
+     (x, LK'/K')|_L = (N_{K'/K} x, L/K)), nor LocalField.inv_cor. The wrappers are thin consequences
+     of the CFT_clean lemmas above plus local-cft's layer bridge (upstream work, but not research).
   Q6 Is route (i) (elementary norm-group computation N(Q_l(zeta_{l^r})^x) = <l> x (1 + l^r Z_l) +
      normalisation) sound and Lubin-Tate-free; what exactly must be filed upstream (gcft-271)? status: open
   Q7 Route decision, affected nodes/tasks, blueprint/task edits. status: open
