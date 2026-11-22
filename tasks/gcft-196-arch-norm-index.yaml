@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-196-arch-norm-index
 title: "Ch3 Archimedean: The archimedean norm residue symbol"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-192-arch-tate-cohomology
@@ -65,3 +65,113 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  Worker session (2026-11-22, on main @ 2c79736, fast-forwarded from the assigned 91319f0 before any
+  edit). Both listed sorries are gone, axiom-clean ([propext, Classical.choice, Quot.sound] by
+  #print axioms in a plain probe, for all 19 \lean{} names of thm:arch-norm-index); both signatures
+  unchanged. Pin taxonomy (iii) "unique by type", filled as the gcft-106 / gcft-152 / gcft-193 notes
+  prescribe: (1) explicit construction (the blueprint's: class module + fundamental class inv⁻¹(1/2)
+  + CFT_clean's finiteRec), (2) the pins consumers need, (3) uniqueness as a theorem.
+
+  (1) Construction (no Classical.choice witness of a spec; one choice of a cocycle REPRESENTATIVE of an
+  explicit class, exactly as local-cft's LocalField.normResidueMulEquiv, and the value is proved
+  independent of it by the (7.2.12) pin, whose right-hand side does not mention the cocycle).
+  - Real.index_range_norm_complex: Real.range_norm_complex (N_{ℂ/ℝ}(ℂˣ) = Units.posSubgroup ℝ: N z =
+    |z|² by Algebra.norm_complex_apply, r = N(√r)) + Mathlib's Units.index_posSubgroup.
+  - NumberField.InfinitePlace.normResidueMulEquiv v w := ClassFieldTheory.unitsNormResidueMulEquiv
+    K_v L_w (isClassModule_units v w) (inv v w)⁻¹(1/[L_w:K_v]) (isFundamentalClass_symm_cyclicGen _
+    (inv v w)), then Group.Abelianization.equivOfIsMulCommutative.symm (Gal(L_w/K_v)ᵃᵇ ≅ Gal(L_w/K_v);
+    a group of order ≤ 2 is commutative). For ℂ/ℝ this is literally the blueprint's sentence (class
+    module ℂˣ, fundamental class inv⁻¹(1/2), finiteRec); the construction is uniform over all infinite
+    places (no ramified/unramified case split in the data; inv is used only through its type).
+  - ClassFieldTheory.unitsNormResidueMulEquiv F E hC u hu : Fˣ ⧸ N_{E/F}(Eˣ) ≃* Gal(E/F)ᵃᵇ (field-generic:
+    finite Galois E/F, Eˣ a class module, u a fundamental class): finiteRec at a cocycle representing u,
+    precomposed with Fˣ → (Eˣ)^G = H⁰; kernel = norms by local-cft's
+    finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff, onto by finiteRec_surjective + (Eˣ)^G = Fˣ.
+    It is the field-generic core of local-cft's LocalField.normResidueMulEquiv: `LocalField.normResidueMulEquiv
+    K L = unitsNormResidueMulEquiv K L (isClassModule_units K L) (fundamentalClass K L)
+    (isFundamentalClass_fundamentalClass K L) := rfl` checked in a module scratch.
+  - Class module at infinite places: isClassModule_units from the generic
+    TateCohomology.isClassModule_of_forall_eq_bot_or_eq_top (subgroups ⊥/⊤ only;
+    Subgroup.eq_bot_or_eq_top_of_natCard_le_two, natCard_algEquiv_completion_le_two), Ĥ¹ = H¹ = 0 by
+    groupCohomology.H1ofAutOnUnitsUnique, Ĥ² = H² ≅ cyclicTarget n ≅ ZMod n via inv v w and
+    cyclicTargetAddEquivZMod, n = #Gal (IsGalois.card_aut_eq_finrank). The ⊤ case goes through CFT_clean's
+    TateCohomology.tateCohomologyResTopIso; the CFT_clean Fintype convention (Fintype.ofFinite) is matched
+    by stating h1/h2 with `letI := Fintype.ofFinite G` — no Subsingleton.elim bridge was needed.
+  - L_w/K_v is finite Galois at EVERY infinite place w ∣ v of any L/K (no IsGalois K L, unlike gcft-152's
+    isGalois_completion): finiteDimensional_completion_of_liesOver, isGalois_completion_of_liesOver
+    (#Gal = finrank: 1 at unramified places by IsUnramified.subsingleton_algEquiv, 2 at ramified ones by
+    AlgEquiv.autCongrOfRingEquiv onto Gal(ℂ/ℝ) and Complex.natCard_algEquivReal).
+
+  (2) Pins (consumers go through these, never through the construction):
+  - char_normResidueMulEquiv_eq_inv_cup — NSW (7.2.12) at infinite places, χ((x, L_w/K_v)) = inv_v(a ∪ δχ),
+    stated in exactly the shape of the downstream IsGlobalField.IdeleGroup.char_normResidueSymbol_eq_inv_cup
+    (hOneQModZIsoHom, hTwoZIsoHOneQModZ, Rep.intHomOfInvariant, quotientAddEquivOfEq ... ↦ QModZ), with
+    `∀ [FiniteDimensional v.Completion w.Completion]` like herbrandG_units; it is the generic
+    ClassFieldTheory.hOneQModZIsoHom_unitsNormResidueMulEquiv_mk (local-cft's
+    hOneQModZIsoHom_finiteRec_H0Iso_inv at every representing cocycle) with I = inv v w, normalised by
+    inv(u) = 1/n = 1/#Gal. Because LocalField.normResidueMulEquiv is rfl-equal to unitsNormResidueMulEquiv,
+    the same generic pin gives (7.2.12) at FINITE places too: thm:idele-norm-residue-cup (8.1.11) can use
+    hOneQModZIsoHom_unitsNormResidueMulEquiv_mk at both kinds of places.
+  - IsRamified.normResidueMulEquiv_mk_eq_one_iff — the sign: for w ramified over K, (x, L_w/K_v) = 1 iff
+    0 < Completion.ringEquivRealOfIsReal _ x (from IsRamified.mem_range_norm_iff: along K_v ≅ ℝ, L_w ≅ ℂ
+    the norm of L_w/K_v is |z|², Algebra.norm_eq_of_equiv_equiv + Real.range_norm_complex). This is the
+    "sign character at ∞" thm:sum-inv-zero-rat's proof asks of this node ("ℓb > 0 gives 0 at ∞").
+  (3) eq_normResidueMulEquiv: every MulEquiv of the type IS normResidueMulEquiv (#Gal(L_w/K_v) ≤ 2,
+    eq_of_ne_one_of_natCard_le_two), so any later construction is interchangeable by rw.
+
+  Blueprint: thm:arch-norm-index \lean{} lists all 19 names (the two pinned + 17 sorry-free helpers/pins,
+  all `-- blueprint: thm:arch-norm-index`, all NEW and in-repo, none upstream); \leanok added to the
+  statement and to the proof; statement text extended with the three pins (statement unchanged); proof
+  text rewritten to the route taken (index; construction; pins); statement \uses + def:abstract-rec,
+  def:local-reciprocity, def:formation-module (upstream \leanok leaves), proof \uses{def:arch-local-field,
+  def:arch-units-rep, def:galois-units-rep, def:tate-toolkit}. Upstream names newly used in statements
+  added to their \leanok nodes: TateCohomology.hOneQModZIsoHom, hTwoZIsoHOneQModZ, QZMod,
+  tateCohomologyResTopIso -> def:abstract-rec (CFT_clean); Rep.intHomOfInvariant,
+  ClassFieldTheory.finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff -> def:local-reciprocity
+  (local-cft); `--lean` resolves them all upstream.
+
+  Lean layout (Archimedean/InvariantMap.lean, insertions only; nothing unrelated touched or reordered):
+  imports + LocalClassFieldTheory.Reciprocity, Mathlib.Algebra.Order.Ring.Units, Mathlib.RingTheory.Complex;
+  the generic helpers sit in their own namespace blocks (root, Subgroup, Group.Abelianization,
+  TateCohomology, ClassFieldTheory, Real) directly above their first user, between herbrandG_units and
+  normResidueMulEquiv (the NumberField.InfinitePlace block is closed and reopened around them), the
+  infinite-place helpers directly above normResidueMulEquiv, the pins directly below it; module docstring
+  updated (main definitions/statements, implementation notes, references (3.1.3), (3.1.6), (7.2.12)).
+  Expect a one-line textual conflict with gcft-194 in the module docstring sentence "The remaining
+  `sorry` value (`Real.brauerAddEquiv`) ..." and an adjacent-hunk one with gcft-195 just below
+  herbrandG_units — bookkeeping only.
+
+  Census: 315 -> 313 (−2, the two listed sorries; no helper sorried). Debt: 0 markers added (strict 0;
+  soft change/convert unchanged at 2 — a `change` used during development was replaced by `dsimp only`);
+  annotations.json untouched; 0 own-module warnings. Inherited (kernel walk of the 19 new names,
+  env.toKernelEnv, type + value with allowOpaque, script /tmp/scratch196/walk/kwalk.lean): 57 488
+  constants, 4 125 in CFT_clean, 6 in local-cft (Reciprocity); only 51 dependency constants are new
+  relative to the closure of the rest of Archimedean/* (23 FiniteReciprocity.NakayamaMap, 13
+  TateCohomology.Transfer, 5 Nakayama.Theorem, 4 LocalClassFieldTheory.Reciprocity, 2 HMinusTwo, 2 Tate,
+  1 TateGroupIso, 1 Cup.TateExplicit); intersected with CFT_clean's marker sites (the gcft-193 review's
+  intersect2.py, retargeted): 1 respectTransparency site (Tate.lean:1854,
+  cokernelTateH0NormTrivialIsoZMod_apply) and the @[implicit_reducible] seams of NakayamaMap.lean
+  (rhoNormQuot / finiteRec family), all CFT_clean's annotated debt; local-cft's strict count is 0.
+
+  Upstream: S29 filed in dashboard/upstream-suggestions.md (group-of-order-≤2 lemmas,
+  Group.Abelianization.equivOfIsMulCommutative, Real.range_norm_complex/index_range_norm_complex, the
+  infinite-place FiniteDimensional/IsGalois/card lemmas; import-minimal module probes (a)–(c) elaborate
+  verbatim and axiom-clean). The dependency-shaped generic declarations (unitsNormResidueMulEquiv + its
+  (7.2.12) pin for local-cft's Reciprocity.lean — where LocalField.normResidueMulEquiv would become its
+  rfl instance —, isClassModule_of_forall_eq_bot_or_eq_top + isFundamentalClass_symm_cyclicGen for
+  CFT_clean's Nakayama/ClassModule.lean) are additive and NOT needed upstream for this node (nothing is
+  copied or redefined), so no upstream/ proposal was filed — candidates for the next bundles, as with
+  gcft-193's cyclicTarget lemmas.
+
+  Validation: `lake build` green (10940 jobs; 0 own-module warnings, 247 sorry notices);
+  `python3 dashboard/generate.py`; `python3 scripts/sorry_census.py --set-baseline` -> 313;
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 313 <= 313; AXIOM SWEEP PASS 1327
+  decls / 345 sorryAx; 0 strict sites; pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0);
+  `python3 scripts/blueprint_dag_check.py --lean` -> OK (438 \leanok names resolve, 190 in-repo
+  axiom-clean; the info line's ready-for-\leanok nodes are other tasks'); `python3
+  scripts/blueprint_uses_walk.py`: every hit of the node is same-node or direct; the FAIL is the 5
+  pre-existing aux-cache artifacts of other nodes (0 real pairs). The --deep walk's
+  `def:place -> thm:arch-norm-index [INVERTED]` is carried by the pre-existing unanchored helper
+  IsGlobalField.Place.localSymbolComap (InvariantMap/Reciprocity.lean, unchanged), which already used
+  normResidueMulEquiv.
