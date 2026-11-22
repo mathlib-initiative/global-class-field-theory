@@ -1791,6 +1791,7 @@ $K$ we fix $w\mid v$ and write $G_w$ for its decomposition group, $n_v=[L_w:K_v]
 \lean{Rep.ofAlgebraAutOnUnits, Rep.ofAlgebraAut, Rep.ofMulDistribMulAction, Rep.coind, Rep.res,
   Rep.quotientToInvariants, groupCohomology, groupCohomology.map, groupCohomology.coindIso,
   groupCohomology.H1ofAutOnUnitsUnique, groupCohomology.exists_div_of_norm_eq_one,
+  groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units,
   groupCohomology.H1InfRes, tateCohomology}
 \leanok
 Galois representations on $L$ and $L^\times$, representations from multiplicative actions,
@@ -2553,14 +2554,17 @@ $\sigma^n=1$ (\texttt{Field.isAbelianGalois\_kummerExtension}).
   Field.exists_kummerExtension_eq, Field.kummerGalEquiv_apply_mk,
   Field.range_powMonoidHom_subgroupOf_le_ker_kummerPairing,
   CommGroup.card_monoidHom_rootsOfUnity_of_exponent_dvd,
-  MonoidHom.bijective_of_injective_of_injective_flip, QuotientGroup.exponent_dvd_of_forall_pow_mem}
+  MonoidHom.bijective_of_injective_of_injective_flip, QuotientGroup.exponent_dvd_of_forall_pow_mem,
+  Field.exists_apply_eq_algebraMap_mul}
 \uses{thm:kummer-galois-abelian, def:kummer-pairing, def:galois-units-rep}
+\leanok
 The Kummer pairing is well defined, bimultiplicative and nondegenerate, so
 $\Gal(K(\Delta^{1/n})/K)\cong\Hom(\Delta/K^{\times n},\mu_n)$ and $[K(\Delta^{1/n}):K]=[\Delta:K^{\times n}]$;
 every finite abelian $L/K$ of exponent dividing $n$ equals $K(\Delta^{1/n})$ for
 $\Delta=L^{\times n}\cap K^\times$. (NSW (6.2.2), finite level; hard node 4.)
 \end{theorem}
 \begin{proof}
+\leanok
 Left kernel: $\sigma$ fixing all $\alpha$ fixes $K(\Delta^{1/n})$. Right kernel: if $\sigma(\alpha)=\alpha$ for
 all $\sigma$ then $\alpha\in K$ and $a\in K^{\times n}$. A nondegenerate pairing of finite abelian groups of
 exponent dividing $n$ into $\mu_n$ is perfect (counting). The converse uses Hilbert~90 for the cyclic
@@ -2589,6 +2593,26 @@ $A=\Gal(K(\Delta^{1/n})/K)$ and $B=\Delta/K^{\times n}$, of exponent dividing $n
 (\texttt{QuotientGroup.exponent\_dvd\_of\_forall\_pow\_mem}), with the kernels of
 \texttt{Field.kummerPairing\_nondegenerate}; and $[K(\Delta^{1/n}):K]=\#\Gal(K(\Delta^{1/n})/K)=
 \#\Hom(\Delta/K^{\times n},\mu_n)=[\Delta:K^{\times n}]$.
+
+In Lean, the converse (\texttt{Field.exists\_kummerExtension\_eq}) needs no comparison of degrees, hence no
+finiteness of $\Delta/K^{\times n}$. Let $L/K$ be finite abelian of exponent dividing $n$ and
+$\Delta=L^{\times n}\cap K^\times$. First $K(\Delta^{1/n})\subseteq L$: an $n$-th root $\alpha$ of $a=\beta^n$,
+$\beta\in L^\times$, is $\zeta\beta$ with $\zeta\in\mu_n\subseteq K$. Hilbert~90 for a character
+(\texttt{Field.exists\_apply\_eq\_algebraMap\_mul}): every homomorphism $\chi:\Gal(L/K)\to K^\times$ is
+$\tau\mapsto\tau(\beta)/\beta$ for some $\beta\in L^\times$, since $\chi$, viewed in $L^\times$, is a $1$-cocycle
+($\Gal(L/K)$ fixes $K$), hence a coboundary by Mathlib's cocycle form of Hilbert~90
+(\texttt{groupCohomology.isMulCoboundary₁\_of\_isMulCocycle₁\_of\_aut\_to\_units}, the cocycle version of
+\texttt{groupCohomology.H1ofAutOnUnitsUnique} in Definition~\ref{def:galois-units-rep}). By the Galois
+correspondence for $L/K$ (\texttt{IsGalois.fixedField\_fixingSubgroup}) it suffices that an automorphism
+$\sigma\in\Gal(L/K)$ fixing $K(\Delta^{1/n})$ is the identity. Otherwise some character
+$\chi:\Gal(L/K)\to\mu_n(K)$ has $\chi(\sigma)\ne1$, because $\Gal(L/K)$ is finite abelian of exponent
+dividing $n$ (\texttt{CommGroup.exists\_apply\_ne\_one\_of\_hasEnoughRootsOfUnity}); write
+$\chi(\tau)=\tau(\beta)/\beta$. Then $\beta^n$ is fixed by $\Gal(L/K)$, as $\chi(\tau)^n=\chi(\tau^n)=1$, so
+$\beta^n\in L^{\times n}\cap K^\times=\Delta$ and $\beta\in K(\Delta^{1/n})$; hence $\sigma(\beta)=\beta$ and
+$\chi(\sigma)=1$, a contradiction. This is the surjectivity of
+$L^{\times n}\cap K^\times/K^{\times n}\to H^1(\Gal(L/K),\mu_n)=\Hom(\Gal(L/K),\mu_n)$ above, with the Galois
+correspondence in place of the counting. That $\Omega$ is separably closed is not used, and of the
+invertibility of $n$ in $K$ only $n\ne0$ is.
 \end{proof}
 
 \begin{theorem}[Unramified Kummer extensions of local fields]
