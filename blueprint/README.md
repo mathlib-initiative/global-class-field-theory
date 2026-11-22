@@ -53,11 +53,14 @@ leanblueprint pdf                  # PDF -> blueprint/print/
 ```
 
 Static DAG check (labels unique, every `\uses` resolves, acyclic, no `\lean` name listed twice, no
-umbrella namespace, every `\leanok` name resolves and no NEW name exists yet in the pinned build, the
-analytic chapter isolated, critical-path depth):
+umbrella namespace, the analytic chapter isolated, critical-path depth, `\leanok` nodes and names split
+into reused upstream / proved in-repo); with `--lean` also, against the build, in one kernel walk: every
+`\leanok` name either exists upstream or is defined in a `GlobalClassFieldTheory` module and axiom-clean
+(no `sorryAx`), no `\leanok` node mixes the two, and no NEW name exists upstream:
 
 ```bash
-python3 scripts/blueprint_dag_check.py --lean     # needs a built tree (`lake build`)
+python3 scripts/blueprint_dag_check.py            # static, no build needed
+python3 scripts/blueprint_dag_check.py --lean     # needs a current build (`lake build`)
 ```
 
 The PDF build uses `pdflatex`; `print.tex` declares the few Unicode characters of Lean notation used inside
@@ -90,7 +93,8 @@ a nonarchimedean local field (NSW, VIII \S1, standing hypothesis). \emph{Proof s
   `LocalField.inv`, `groupCohomology.herbrandG`, `NumberField.IdeleClassGroup`). They are reused, never
   redefined, and every such name is `#check`ed against the pinned build; every other `\lean{}` name is a
   name the scaffold must realise verbatim (with a `sorry` body until proved). After a node is proved
-  sorry-free and axiom-clean, `\leanok` is added to its statement and `proof`.
+  sorry-free and axiom-clean, `\leanok` is added to its statement and `proof` (the second sense of
+  `\leanok`, proved in-repo; `blueprint_dag_check.py --lean` checks both senses against the build).
 - `\uses{}` — the DAG edges. Dependencies needed to *state* a node sit in the statement; extra
   dependencies needed only by the proof sit in a `\uses{}` inside the `proof` environment. Both
   count as edges for scheduling proof tasks.

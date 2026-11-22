@@ -205,3 +205,36 @@ notes: |
     is 35 names, including the 11 of `def:kummer-pairing`.
   Downstream (tasks 222-225): use `kummerPairing_spec` under `[IsSepClosed Ω]` + `hn`, or the general
   `kummerPairing_spec_of_forall_exists_pow_eq`. Never unfold the `if` in `kummerPairing`.
+
+  Merge of main @b5ee9b7 (2026-11-22; same worktree, after the orchestrator's merge of the approved branch
+  0e90fa6 into main @d9386c5 failed). No proof work was redone. `git diff main` of
+  `SecondInequality/KummerTheory.lean`, `content.tex` and `dashboard/upstream-suggestions.md` is
+  byte-identical to the reviewed `8a75859..0e90fa6` (`index`/`@@` lines stripped), except for S9's M-number.
+  main moved three times while the merge was prepared: 0c64630 (gcft-192), 95aa623 (gcft-267, gcft-03) and
+  b5ee9b7 (gcft-112). Each time the uncommitted merge was aborted and redone, so the commit merges b5ee9b7.
+  Only bookkeeping files conflicted:
+  - `scripts/.sorry-baseline` and `dashboard/SUMMARY.md` were regenerated on the merged tree: 328 = 330
+    (main) - 2.
+  - TechDebt.md was resolved by the union rule. main's sections come first and verbatim, then this branch's
+    two Part III entries (its three Part II notes merged cleanly in place), then a labelled Part III merge
+    entry. The mirror paragraph and the frontier row are re-synced as a labelled worker sync, not a review.
+    A Python check (/tmp/gcft221m/unioncheck.py) found all 152 sections of main in the result, 150 of them
+    byte-identical. The other two are the mirror and the closing S-paragraph of Part IV.
+  - Renumbering: main had meanwhile taken M8-M12, so the Kummer-character entry is now M13. Its heading
+    changed and one Numbering sentence was added; the S-paragraph and S9's status line now say M13.
+  - `tasks/gcft-03-dagcheck-proved-leanok.yaml` is not edited. gcft-03 is complete on main, and its two-tier
+    `--lean` check now certifies this node's eleven names as proved in-repo. The 35-name false alarm noted
+    above is gone.
+  Gate on the merged tree: GLOBAL-CFT GATE PASS.
+  - Build green (10924 jobs). Census 328 <= 328; dashboard fresh and agreeing (328).
+  - AXIOM SWEEP PASS 1166 decls / 412 sorryAx (main 1142 / 414: +24 constants, and kummerPairing and
+    kummerPairing_spec no longer use sorryAx).
+  - 0 own-module warnings, 262 sorry notices (main 264). 0 strict sites; pins unchanged.
+  Other checks on the merged tree:
+  - `blueprint_dag_check.py --lean --list` prints OK: 56 `\leanok` nodes (35 reused, 21 proved in-repo) and 99
+    proved in-repo names, including the eleven of `def:kummer-pairing`.
+  - A fresh `lake env lean` of the module gives the 6 sorry notices and nothing else.
+  - `#print axioms` of the eleven names: [propext, Classical.choice, Quot.sound].
+  - The kernel closure (`toKernelEnv`) has 12 777 constants, none in CFT_clean or local-cft, and no sorryAx.
+  - Both open proposals' adoption diffs still apply. The PDF has 46 pages, 0 errors and 0 undefined
+    references. `tend-task verify tasks`: valid.

@@ -10,6 +10,8 @@ public import Mathlib.NumberTheory.FunctionField
 public import Mathlib.NumberTheory.NumberField.Basic
 public import Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic
 
+import Mathlib.FieldTheory.SeparablyGenerated
+
 /-!
 # Global fields
 
@@ -98,13 +100,66 @@ theorem of_functionField (Fq K : Type*) [Field Fq] [Finite Fq] [Field K]
 
 /-- **Separating transcendentals.** A global field of characteristic `p > 0` admits an embedding
 `𝔽_p(t) → K` for which `K / 𝔽_p(t)` is finite and separable, so Mathlib's function-field API
-applies with `Fq = 𝔽_p`. (Not in NSW; standard: `𝔽_p` is perfect.) -/
+applies with `Fq = 𝔽_p`. (Not in NSW; standard: `𝔽_p` is perfect.)
+
+The given finite extension `K / 𝔽_p(t)` makes `K` essentially of finite type over the perfect
+field `𝔽_p`, so `K` has a separating transcendence basis `s` over `𝔽_p`
+(`exists_isTranscendenceBasis_and_isSeparable_of_perfectField`). The image of `t` is a
+transcendence basis as well, so `s = {x}` is a singleton
+(`IsTranscendenceBasis.lift_cardinalMk_eq`); `K / 𝔽_p(x)` is separable, hence algebraic, and
+essentially of finite type, hence finite (`Algebra.finite_of_essFiniteType_of_isAlgebraic`).
+The new embedding is `𝔽_p(t) ≃ 𝔽_p(x) ⊆ K`, `t ↦ x` (`RatFunc.algEquivOfTranscendental`). -/
 -- blueprint: thm:ff-separating-transcendental
 theorem exists_isSeparable_functionField (K : Type*) [Field K] [IsGlobalField K] (p : ℕ)
     [Fact p.Prime] [CharP K p] :
     ∃ _ : Algebra (RatFunc (ZMod p)) K,
-      FiniteDimensional (RatFunc (ZMod p)) K ∧ Algebra.IsSeparable (RatFunc (ZMod p)) K :=
-  sorry
+      FiniteDimensional (RatFunc (ZMod p)) K ∧ Algebra.IsSeparable (RatFunc (ZMod p)) K := by
+  let : Algebra (ZMod p) K := (ZMod.castHom dvd_rfl K).toAlgebra
+  -- a transcendental `x` such that `K / 𝔽_p(x)` is finite and separable
+  obtain ⟨x, hx, hfin, hsep⟩ : ∃ x : K, ∃ _ : Transcendental (ZMod p) x,
+      FiniteDimensional (IntermediateField.adjoin (ZMod p) {x}) K ∧
+        Algebra.IsSeparable (IntermediateField.adjoin (ZMod p) {x}) K := by
+    obtain _ | ⟨q, _, _, _⟩ := ‹IsGlobalField K›.out
+    · -- number fields have characteristic zero
+      exact absurd (CharP.cast_eq_zero K p) (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero)
+    -- `q = p`, since `K` has characteristic `q` through `𝔽_q(t) → K`
+    have : CharP K q := charP_of_injective_algebraMap' (RatFunc (ZMod q)) q
+    obtain rfl := CharP.eq K ‹CharP K p› this
+    -- `K` is essentially of finite type over `𝔽_p`, through `𝔽_p[t] → 𝔽_p(t) → K`
+    let : Algebra (ZMod p)[X] K :=
+      ((algebraMap (RatFunc (ZMod p)) K).comp (algebraMap (ZMod p)[X] _)).toAlgebra
+    have : IsScalarTower (ZMod p)[X] (RatFunc (ZMod p)) K := .of_algebraMap_eq fun _ ↦ rfl
+    have : IsScalarTower (ZMod p) (ZMod p)[X] K := .of_algebraMap_eq' (Subsingleton.elim _ _)
+    have : Algebra.EssFiniteType (ZMod p)[X] K :=
+      have : Algebra.EssFiniteType (ZMod p)[X] (RatFunc (ZMod p)) :=
+        .of_isLocalization _ (nonZeroDivisors _)
+      .comp _ (RatFunc (ZMod p)) _
+    have : Algebra.EssFiniteType (ZMod p) K := .comp _ (ZMod p)[X] _
+    -- a separating transcendence basis `s` of `K / 𝔽_p`, since `𝔽_p` is perfect
+    obtain ⟨s, hs, hsep⟩ := exists_isTranscendenceBasis_and_isSeparable_of_perfectField (ZMod p) K
+    -- `{t}` is a transcendence basis of `K / 𝔽_p` too, so `s = {x}` is a singleton
+    have : Algebra.IsAlgebraic (ZMod p)[X] K :=
+      (IsFractionRing.comap_isAlgebraic_iff (K := RatFunc (ZMod p))).mpr inferInstance
+    have : FaithfulSMul (ZMod p)[X] K := (faithfulSMul_iff_algebraMap_injective _ _).mpr <|
+      (algebraMap (RatFunc (ZMod p)) K).injective.comp (IsFractionRing.injective _ _)
+    have hcard := hs.lift_cardinalMk_eq
+      ((IsTranscendenceBasis.polynomial Unit (ZMod p)).algebraMap_comp (A := K))
+    obtain ⟨x, rfl⟩ := Finset.card_eq_one.mp (by simpa using hcard)
+    rw [Finset.coe_singleton] at hsep
+    -- `K / 𝔽_p(x)` is separable, hence algebraic, and essentially of finite type: it is finite
+    have : Algebra.EssFiniteType (IntermediateField.adjoin (ZMod p) {x}) K :=
+      .of_comp (ZMod p) _ _
+    exact ⟨x, hs.1.transcendental ⟨x, Finset.mem_singleton_self x⟩,
+      Algebra.finite_of_essFiniteType_of_isAlgebraic, hsep⟩
+  -- transport along `𝔽_p(t) ≃ 𝔽_p(x)`, `t ↦ x`
+  let e := RatFunc.algEquivOfTranscendental x hx
+  let : Algebra (RatFunc (ZMod p)) K :=
+    ((algebraMap (IntermediateField.adjoin (ZMod p) {x}) K).comp e.toRingHom).toAlgebra
+  have he : (algebraMap (RatFunc (ZMod p)) K).comp e.symm.toRingEquiv =
+      (RingEquiv.refl K : K →+* K).comp (algebraMap (IntermediateField.adjoin (ZMod p) {x}) K) :=
+    RingHom.ext fun y ↦ congrArg (algebraMap _ K) (e.apply_symm_apply y)
+  exact ⟨_, .of_equiv_equiv e.symm.toRingEquiv (.refl K) he,
+    .of_equiv_equiv e.symm.toRingEquiv (.refl K) he⟩
 
 /-- A finite extension of a global field is a global field (NSW VIII §1, tacitly). This is a
 theorem used through `haveI` (`rem:lean-conventions`, item 4): `K` does not occur in the
@@ -145,12 +200,16 @@ namespace FunctionField.ringOfIntegers
 
 /-- The ring of integers of a function field `K / 𝔽_q(t)`, finite separable over `𝔽_q(t)` with
 `𝔽_q` finite, has finite quotients. (Not in NSW. Deviation: the separability hypothesis is
-Mathlib's; it is harmless by `IsGlobalField.exists_isSeparable_functionField`.) -/
+Mathlib's; it is harmless by `IsGlobalField.exists_isSeparable_functionField`.)
+
+As Mathlib does for `𝓞 K` over `ℤ`: under separability the ring of integers is a Noetherian,
+hence finite, `𝔽_q[t]`-module and a domain, so `Ring.HasFiniteQuotients.of_module_finite` applies
+over `𝔽_q[t]`, which has finite quotients (`Polynomial.instHasFiniteQuotients`). -/
 -- blueprint: thm:function-field-finite-quotients
 instance instHasFiniteQuotients (Fq K : Type*) [Field Fq] [Finite Fq] [Field K]
     [Algebra Fq[X] K] [Algebra (RatFunc Fq) K] [IsScalarTower Fq[X] (RatFunc Fq) K]
     [FunctionField Fq K] [Algebra.IsSeparable (RatFunc Fq) K] :
     Ring.HasFiniteQuotients (FunctionField.ringOfIntegers Fq K) :=
-  sorry
+  .of_module_finite Fq[X] _
 
 end FunctionField.ringOfIntegers

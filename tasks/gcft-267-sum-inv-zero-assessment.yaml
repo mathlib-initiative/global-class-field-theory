@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-267-sum-inv-zero-assessment
 title: "Ch7 Invariant map: Hard node 6 assessment: how to prove the reciprocity law ∑_v inv_v = 0"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-01-scaffold
@@ -106,3 +106,216 @@ notes: |
   @487df02). No sorry of its own. No worker session yet.
   OPERATOR (2026-11-22 02:5xZ): attempts 1–3 produced no notes (see the OPERATOR NOTE at the top of
   description); the worker session was reset so attempt 4 starts fresh with these working rules.
+
+  ASSESSMENT (attempt 4, built incrementally; each sub-question is appended as it is settled)
+  FINDING FOR THE LEDGER (summary of Q1-Q7). The reciprocity law sum_v inv_v = 0 does NOT need the
+  ramified cyclotomic local symbols, and needs NO local-cft dependency change. (a) NSW (8.1.15) uses
+  them only for k = Q, where the law for Q(zeta_{l^r})/Q is equivalent to (u, Q_l(zeta_{l^r})/Q_l) =
+  sigma_{u^-1} (Q3). (b) The brief's alternative "#H^2(G,C_L) | n + surjectivity + one computation"
+  is impossible: counting is blind to the local invariant maps at ramified places (twist
+  countermodel, Q4). (c) Route (i) is only half elementary: the norm groups N(Q_p(zeta_{p^r})^x) =
+  <p> x (1 + p^r Z_p) are elementary given local-cft, but the wild part of the symbol needs the
+  Lubin-Tate/Dwork core (completion of Q_p^ur), absent from local-cft (Q5, Q6). (d) Chosen route
+  (ii): NSW's reduction to Br(Q), then explicit "dipole" classes split by fields UNRAMIFIED at l
+  remove the invariant at l, after which NSW's cyclotomic computation needs only the norm groups
+  (Q7). The explicit cyclotomic law and the ramified symbols become corollaries. Landed: blueprint
+  nodes thm:cyclotomic-norm-group, thm:sum-inv-zero-rat (+ anchored Lean scaffold, census 343 ->
+  345), three nodes re-routed (statements unchanged, \notready dropped), rem:lean-conventions F
+  rewritten, tasks gcft-282/283 filed, gcft-271/272/273 re-scoped; GLOBAL-CFT GATE PASS.
+  Q1 What NSW (8.1.15) proves and how (proof steps, which local symbols it evaluates). status: SETTLED.
+     Finding (NSW2.3 pp. 435-437, read from the PDF): (8.1.15) = for cyclic K|k,
+     0 -> H^2(G,K^x) -> H^2(G,I_K) --inv--> (1/[K:k])Z/Z -> 0 exact. Proof: (a) surjectivity of inv
+     (an inert prime exists, else #H^0(G(K'|k),C_K') = p fails) -- our thm:sum-local-inv-surjective;
+     (b) injectivity + #coker = #H^2(G,C_K) = #H^0 = [K:k] from (8.1.1) + H^1(G,C_K) = 0; (c) inv kills
+     im H^2(G,K^x), proved for ARBITRARY alpha in Br(k): FF -- alpha in Br(k(zeta_n)|k) by (8.1.14);
+     NF -- inflate to K Galois over Q, inv_k(alpha) = inv_{K|Q}(cor alpha), so k = Q and alpha in
+     Br(K|Q) for a cyclic K inside Q(zeta_n); then periodicity writes alpha = abar cup delta chi
+     (a in k^x), (8.1.11) gives inv(abar cup delta chi) = chi((a,K|k)), so it suffices that
+     (a, k(zeta_n)|k) zeta_n = zeta_n. FF: (a,k_p) zeta_n = zeta_n^{#k(p)^{v_p(a)}} (unramified) +
+     product formula. Q: "similar, but the computation of the local norm residue symbols at the primes
+     p | n is much more involved, see [160] VI (5.3), V (2.4)" (= Neukirch ANT, Lubin-Tate). So NSW
+     uses the RAMIFIED symbol of Q_p(zeta_{p^r})/Q_p exactly in step (c), case k = Q, and nowhere else.
+  Q2 The hard-node-6 blueprint nodes + Lean decls in InvariantMap/Reciprocity.lean (statements,
+     \uses edges). status: SETTLED.
+     Finding: Reciprocity.lean (main @7e450d0) holds, in order: Place.localSymbolComap / localSymbol
+     (defs, sorry-free: local-cft's LocalField.normResidueMulEquiv at finite places, the archimedean
+     sign map at infinite ones); IdeleGroup.normResidueSymbol (def:idele-norm-residue, map_one'/
+     map_mul' sorry); IdeleGroup.char_normResidueSymbol_eq_inv_cup (thm:idele-norm-residue-cup,
+     NSW (8.1.11)); FunctionField.normResidueSymbol_eq_one_constantFieldExtension
+     (thm:reciprocity-constant-field); Padic.normResidueMulEquiv_cyclotomic
+     (thm:local-symbol-cyclotomic, \notready: u in Z_p^x |-> sigma_{u^-1}, p |-> 1 on
+     Q_p(zeta_{p^r})/Q_p, stated at v.completion for the place v | p of Q);
+     Rat.normResidueSymbol_eq_one_cyclotomic (thm:reciprocity-cyclotomic-rat, \notready:
+     (a, Q(zeta_n)/Q) = 1); IsGlobalField.inv_map_units_eq_zero_of_isCyclic (thm:sum-inv-zero-cyclic,
+     \notready); IsGlobalField.inv_map_units_eq_zero (thm:sum-inv-zero). Edges: sum-inv-zero-cyclic's
+     proof \uses brauer-split-cyclic, sum-local-inv-inf-res, idele-norm-residue-cup,
+     reciprocity-constant-field, reciprocity-cyclotomic-rat, cyclotomic-local-degrees;
+     reciprocity-cyclotomic-rat \uses idele-norm-residue, local-symbol-cyclotomic, frobenius-compare,
+     local-reciprocity. So the ONLY research leaf of the chain is thm:local-symbol-cyclotomic; the
+     ONLY consumer of it is thm:reciprocity-cyclotomic-rat.
+  Q3 Which local symbols the number-field reduction to Q(zeta_m)/Q actually needs (unramified only,
+     or the ramified u -> sigma_{u^-1} on Q_l(zeta_{l^r})/Q_l, and for which u). status: SETTLED.
+     Finding: Gal(Q(zeta_m)/Q) = prod over l^r || m of Gal(Q(zeta_{l^r})/Q), so take m = l^r. For
+     a in Q^x write a = +-l^k u0 with u0 a positive integer ratio prime to l. Symbols: at p != l
+     (unramified) Frob_p^{v_p(a)} = sigma_p^{v_p(a)} (local-cft normResidueMulEquiv_unramified +
+     thm:frobenius-compare); at infinity sigma_{-1}^{[a<0]} (def:arch-local-reciprocity); at l:
+     (l, .) = 1 is ELEMENTARY (N(1 - zeta_{l^r}) = Phi_{l^r}(1) = l, and local-cft's symbol is a map
+     out of K^x/N(L^x)), but (u, .) for u in Z_l^x is the RAMIFIED symbol. The product is 1 iff
+     (u, Q_l(zeta_{l^r})/Q_l) = sigma_{u^-1} for u = u(a) := a l^{-v_l(a)} in Z_l^x; as u(Q^x) is dense
+     in Z_l^x and both sides are continuous homs, the cyclotomic reciprocity law over Q is EQUIVALENT
+     to the full formula on Z_l^x (needed at least for u = -1 and u = primes q != l). It cannot be
+     dodged by choosing tamer splitting fields: to split a class of order l^k at the finitely many
+     places of S one needs l-power local degrees, which the elementary cyclotomic lemma
+     (thm:cyclotomic-local-degrees, NSW (8.1.9)) gets from the Z_l-cyclotomic layers, WILDLY ramified
+     at l; the tame alternative (a cyclic piece of Q(zeta_q), q = 1 mod l^k, with every p in S a
+     non-l-th power mod q) needs a Chebotarev-type existence of q -- analytic, sequenced LAST. So the
+     WILD part of the symbol (on U^(1)/U^(r)) is needed, not only the tame level r = 1. (The tame level
+     IS elementary: Q_p(zeta_p) = Q_p((-p)^{1/(p-1)}), and comparing with the unramified Kummer
+     extension Q_p(u^{1/(p-1)}) inside Q_p((-p)^{1/(p-1)}, u^{1/(p-1)}) -- where pu = N((-pu)^{1/(p-1)})
+     and p = N((-p)^{1/(p-1)}) are norms -- gives (u, .) = sigma_{u^-1} on Q_p(zeta_p) from
+     norms-in-kernel + the unramified Frobenius only.)
+  Q4 Can sum-inv = 0 be derived from #H^2(G,C_L) | n + surjectivity + one nonvanishing computation
+     (brief section 3 item 6, alternative (ii))? status: SETTLED -- NO.
+     Finding (countermodel). Let A = H^2(G,J_L) = (+)_v H^2(G_w,L_w^x), B = im H^2(G,L^x). The premises
+     (#A/B = #H^2(G,C_L) = n by (8.1.1)/thm:h2-idele-class-dvd + first inequality; inv: A -> (1/n)Z/Z
+     onto, via an INERT unramified place, thm:sum-local-inv-surjective; the exact sequences) never
+     look at the local invariant maps at the RAMIFIED places. Replace inv_l at one ramified place by
+     c * inv_l, c in (Z/n)^x: every premise still holds, but the twisted sum on B is
+     (c - 1) inv_l|_B. Take L = Q(zeta_{l^r}), l odd, n = phi(l^r) >= 3, c = -1: l is totally
+     ramified (G_l = G) and B projects ONTO A_l (weak approximation: a in Q^x has any class in
+     Q_l^x/N), so inv_l(B) = (1/n)Z/Z and the twisted sum is nonzero. Explicitly (checked by hand):
+     C_Q/N C_L = A/B ~ Z_l^x/(1 + l^r Z_l) whatever the symbol at l is, and the global symbol is
+     D(a) = sigma_{u(a)} * phi_l(u(a)); counting is blind to phi_l. Hence no derivation from those
+     premises exists; the "single computation" would itself have to be a ramified one (for l odd Z_l^x
+     is procyclic, so phi_l(g) = sigma_{g^-1} for ONE topological generator g would suffice -- still a
+     wild ramified computation). The same blindness kills the variant "ideal-theoretic reciprocity
+     (Artin's crossing trick, only unramified places) + counting": it proves that inv' (defined
+     through unramified places on A/B = A^S/(B cap A^S)) kills B, but inv' = inv on A_S (ramified
+     places) is exactly local-global compatibility at ramified places. Any proof must use a property
+     of local-cft's RAMIFIED symbols beyond "K_v^x/N ~ G_v": either an explicit value (route i) or
+     functoriality + uniqueness of local symbols (see Q6/Q7).
+  Q5 What local-cft provides (#check'd names: normResidueMulEquiv(_unramified), localReciprocityMap,
+     local existence, ContainsNormSubgroup, functoriality/norm compatibility). status: SETTLED.
+     Finding (`lake env lean` #check against the pinned build, 2026-11-22): local-cft HAS
+     LocalField.normResidueMulEquiv K L : K^x/N(L^x) ~* Gal(L/K)^ab (any finite Galois L : Type;
+     finiteRec at a cocycle of the fundamental class), LocalField.normResidueMulEquiv_unramified
+     (= of (frobenius K L ^ addVal x)), LocalField.localReciprocityMap (+ _eq_one_iff, _injective,
+     denseRange_, universalNormSubgroup_eq_bot, abelianizedProj_localReciprocityMap_eq_one_iff:
+     layer kernel = norm group), the local existence theorem LocalField.exists_range_units_map_norm_le
+     (+ containsNormSubgroup_* Kummer/Artin-Schreier steps), LocalField.inv_inf / inv_res
+     (+ layerInv_inf/_res), and the local cup formula ClassFieldTheory.hOneQModZIsoHom_finiteRec_H0Iso_inv
+     (NSW (7.2.12)). CFT_clean has the ABSTRACT finite naturality ClassFieldTheory.naturality_cor_rec
+     (rec_G o N_{G/H} = incl o rec_H for H <= G) and ClassFieldTheory.recLayer_compatible (tower
+     restriction between layers). local-cft does NOT have: any explicit RAMIFIED symbol, Lubin-Tate
+     formal groups, the completion of K^ur, Dwork's formula, the unit-filtration/Herbrand-psi norm
+     theory (Serre LF V), and no field-level wrappers of the two functorialities for
+     normResidueMulEquiv (restriction to a Galois subextension L' of L; base change
+     (x, LK'/K')|_L = (N_{K'/K} x, L/K)), nor LocalField.inv_cor. The wrappers are thin consequences
+     of the CFT_clean lemmas above plus local-cft's layer bridge (upstream work, but not research).
+  Q6 Is route (i) (elementary norm-group computation N(Q_l(zeta_{l^r})^x) = <l> x (1 + l^r Z_l) +
+     normalisation) sound and Lubin-Tate-free; what exactly must be filed upstream (gcft-271)?
+     status: SETTLED -- half elementary, half research.
+     (a) The NORM GROUP is elementary given local-cft. l odd, L = Q_l(zeta_{l^r}), m = phi(l^r):
+     l = N(1 - zeta) (= Phi_{l^r}(1)); U^(r) := 1 + l^r Z_l = (1 + l Z_l)^m (x -> x^{l-1} is bijective
+     on the pro-l group 1 + l Z_l, (1 + l^k Z_l)^l = 1 + l^{k+1} Z_l) and N_{L/Q_l}(y) = y^m for y in
+     Q_l, so <l> x U^(r) <= N(L^x); [Q_l^x : N(L^x)] = #Gal(L/Q_l) = m (normResidueMulEquiv bijective
+     + Phi_{l^r} Eisenstein over Q_l) = [Q_l^x : <l> x U^(r)], hence equality. l = 2: (1 + 4Z_2)^{2^{r-1}}
+     = U^(r+1) <= N, and N(units) <= N_{Q_2(i)/Q_2}(units) <= 1 + 4Z_2 pins N(Q_2(zeta_{2^r})^x) =
+     <2> x U^(r) by the same index count; for the real subfield M_+ = Q_2(zeta_{2^r})^+ (r >= 3):
+     2 = N(2 + eta_r) (eta_r = zeta + zeta^-1, (1+zeta)(1+zeta^-1) = 2 + eta_r) and -1 = N(1 + eta_r)
+     (minimal polynomials psi_r(x) = psi_{r-1}(x^2 - 2), psi_3 = x^2 - 2, so psi_r(-1) = -1), so
+     N(M_+^x) = <2> x {+-1} U^(r). Tame field Q_q(zeta_q): U^(1) = (U^(1))^{q-1} <= N.
+     (b) The norm group pins the symbol only up to an automorphism: phi_L(u) = sigma_{beta(u)},
+     beta in Aut((Z/l^r)^x). The TAME part of beta (level r = 1) is pinned elementarily (Q3's Kummer
+     twist). The WILD part (beta on (1 + l Z_l)/U^(r), i.e. an s in Z_l^x, need s = -1) is NOT: every
+     known Lubin-Tate-free proof needs the completion of Q_l^ur and solving Frobenius-twisted
+     equations there (Dwork's theorem; Neukirch's r(sigma) = N_{Sigma|K}(pi_Sigma) + a comparison
+     theorem; Lubin-Tate for G_m vs the Lubin-Tate group of pu); the uniqueness theorem for local
+     symbols needs, for the uniformiser pu, the totally ramified E with pu in N(E^x) and E inside
+     Q_l^ur(zeta_{l^r}) -- the Lubin-Tate field, whose position is exactly that content. local-cft has
+     none of this (Q5). So gcft-271 as scoped ("elementary norm groups + a normalisation argument")
+     would be a research-scale local-cft dependency change (Lubin-Tate/Dwork core), not a lemma.
+     Upstream filing therefore NOT recommended -- see Q7 for a route that needs only part (a).
+  Q7 Route decision, affected nodes/tasks, blueprint/task edits. status: SETTLED (decided; edits done).
+     DECISION: route (ii) -- a global argument that never evaluates a ramified symbol: NSW's own
+     reduction to Br(Q) plus "dipole" correction classes, after which NSW's cyclotomic computation
+     needs only the ELEMENTARY norm groups of Q6(a). No local-cft dependency change; no Lubin-Tate.
+     Sketch (NF; FF unchanged = thm:reciprocity-constant-field). As in NSW, inflate + corestrict
+     (thm:sum-local-inv-inf-res) so it suffices that sum_v inv_v(alpha) = 0 for alpha in Br(Q), and
+     by additivity for alpha l-primary (order l^k).
+     Step A (kill inv at l; l odd). Take a prime q | Phi_{l^K}(l), K >= k (exists: Phi_{l^K}(l) > 1 is
+       = 1 mod l; then ord_q(l) = l^K exactly), M' the l-power cyclic subfield of Q(zeta_q), chi' a
+       generator of its characters, b > 0 prime to l q with l b = 1 mod q, a := l b, beta := abar cup
+       delta chi' in Br(M'|Q). Local invariants via (7.2.12) = thm:idele-norm-residue-cup: at l
+       (UNRAMIFIED in M') chi'(sigma_l), of order l^K; at p | b chi'(sigma_p^{v_p(b)}) (unramified);
+       at q: a in U^(1) <= N(Q_q(zeta_q)^x) (Q6(a)), so 0; at infinity a > 0, so 0; elsewhere 0. Hence
+       sum_v inv_v(beta) = chi'(sigma_{l b}) = chi'(sigma_1) = 0 by unramified Frobenius ALONE, and
+       alpha' := alpha - c beta (c chi'(sigma_l) = inv_l(alpha)) has inv_l(alpha') = 0, S(alpha') <=
+       (S(alpha) u {p | b}) \ {l}, alpha' still l-primary.
+     Step B (l odd). M = Q(zeta_{l^r}) (cyclic, ramified only at l, infinity), r large: local degrees
+       at p in S(alpha') (all != l) have l-part -> infinity (as in thm:cyclotomic-local-degrees), so
+       res_M alpha' = 0 (Hasse principle + LocalField.inv_res), alpha' = abar cup delta chi (a in Q^x,
+       periodicity). inv_l(alpha') = 0 and G_l = G, chi faithful => (a, M_l/Q_l) = 1 => a in N(M_l^x)
+       = <l> x U^(r) (injectivity of normResidueMulEquiv + Q6(a)) => u := sign(a) prod_{p != l}
+       p^{v_p(a)} = 1 mod l^r. Summing (7.2.12): sum_v inv_v(alpha') = chi(prod_{p!=l} sigma_p^{v_p(a)}
+       * sigma_{-1}^{[a<0]} * 1) = chi(sigma_u) = 0 (unramified Frobenius = sigma_p by
+       thm:frobenius-compare, archimedean sign). So sum_v inv_v(alpha) = 0.
+     l = 2: first kill inv_infinity with the Hamilton quaternions (-1,-1) = (-1)bar cup delta chi for
+       Q(i): invariants 1/2 at infinity and at 2 (-1 is not in N(Q_2(i)^x) = <2> x (1 + 4 Z_2) and
+       Gal has order 2, so no normalisation issue), 0 elsewhere. Step A with q | Phi_{2^K}(2) (a
+       Fermat-number prime) works verbatim (a = 2b > 0 creates no archimedean invariant). Step B uses
+       the REAL cyclic M_+ = Q(zeta_{2^r})^+, Gal = (Z/2^r)^x/{+-1}, with N(M_{+,2}^x) = <2> x {+-1}
+       U^(r) (Q6(a): -1 = N(1 + eta_r) via psi_r(-1) = -1). (The complex cyclic Q(zeta - zeta^-1)
+       would need the analogous fact for 2^{r-1} - 1; not needed.)
+     Why this evades Q4's countermodel: it evaluates inv_l only on classes split by an UNRAMIFIED
+     extension at l (pinned by LocalField.normResidueMulEquiv_unramified) and uses the ramified
+     M_l/Q_l only through LocalField.inv_inf (one inv on Br(Q_l)) + injectivity -- exactly what the
+     twist breaks. Verified by hand on l = 3: q = 13 (3^3 = 27 = 1 mod 13), b = 22, a = 66 = 1 mod 13:
+     sum = chi'(sigma_3 sigma_2 sigma_11) = chi'(sigma_66) = 0.
+     CONSEQUENCES for the DAG: thm:local-symbol-cyclotomic and thm:reciprocity-cyclotomic-rat stop
+     being INPUTS (both are equivalent to the reciprocity law for Q(zeta_{l^r})/Q, Q3) and become
+     COROLLARIES of thm:sum-inv-zero + (8.1.11) (for u in Z_l^x pick a positive integer a = u mod l^r:
+     (u, .) = (a, .) = (prod_{p != l} sigma_p^{v_p(a)})^-1 = sigma_{u^-1}); research status removed;
+     gcft-271 needs NO upstream proposal. Edits: see EDITS below (being applied).
+  EDITS (plan; each marked done when committed)
+  E1 blueprint: two NEW nodes -- thm:cyclotomic-norm-group (\lean{Padic.mem_range_norm_cyclotomic_iff},
+     N(Q_p(zeta_{p^r})^x) = <p> x (1 + p^r Z_p), all p, r; elementary) and thm:sum-inv-zero-rat
+     (\lean{Rat.inv_map_units_eq_zero}, sum_v inv_v = 0 on H^2(Gal(L/Q), L^x); the dipole route); their
+     Lean statements scaffolded (sorried, anchored) in InvariantMap/Reciprocity.lean so the blueprint <->
+     Lean mirror stays one-to-one (census +2, anchored scaffold of the route change). status: DONE
+  E2 blueprint: thm:sum-inv-zero-cyclic proof \uses thm:sum-inv-zero-rat instead of
+     thm:reciprocity-cyclotomic-rat; thm:reciprocity-cyclotomic-rat and thm:local-symbol-cyclotomic
+     become corollaries (proof \uses thm:sum-inv-zero-rat + thm:idele-norm-residue-cup, resp.
+     thm:reciprocity-cyclotomic-rat + thm:cyclotomic-norm-group); \notready / RESEARCH-LEVEL dropped
+     from the three nodes; statements unchanged; rem:lean-conventions F rewritten. status: DONE
+     (blueprint_dag_check OK; print.pdf builds, 45 pp., no undefined refs)
+  E3 Lean docstrings of the three existing decls + module docstring updated (no signature change);
+     corollary decls reordered below Rat.inv_map_units_eq_zero so their future proofs can use it.
+     status: DONE (lake build green)
+  E4 tasks: NEW gcft-282-cyclotomic-norm-group, NEW gcft-283-sum-inv-zero-rat; gcft-273 depends on
+     283 (not 272); gcft-272 re-scoped as corollary (<- 283, 269, 268); gcft-271 re-scoped as an
+     in-repo corollary (<- 272, 282, 150), no upstream proposal 0004; stale "gcft-271 keeps ...
+     (proposal 0004)" pending-upstream bullets removed from downstream task files. status: DONE
+     (bullet removed from 43 files; hard-node-6 decomposition block refreshed in 264, 265, 268-270,
+     272, 273; every "Pending upstream" list re-checked against the recomputed depends_on closure:
+     0 mismatches, 0 emptied sections; `uv run tend-task verify tasks` valid; gcft-271 keeps its id,
+     no tooling keys on the -upstream suffix)
+  VALIDATION (2026-11-22, on the branch before the final sync): `lake build` green (only the exempt
+  `declaration uses sorry` notices in own modules); `python3 scripts/blueprint_dag_check.py` OK (222
+  nodes, acyclic); blueprint print.pdf builds (45 pp., no undefined references);
+  `uv run tend-task verify tasks` valid; `python3 scripts/sorry_census.py --set-baseline` 343 -> 345
+  (+2 anchored scaffold, justified above); `python3 dashboard/generate.py`; `bash
+  scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS. Reviewer tool `scripts/blueprint_uses_walk.py`
+  exits 1 for PRE-EXISTING reasons only (3 \lean names that do not resolve:
+  FunctionField.RingOfIntegers.instFintypeClassGroup..., FunctionField.classNumber,
+  IsCyclotomicExtension.Rat.inertiaDeg_eq; 4 aux-cache artifacts; 0 real unreachable pairs); none
+  involves a node touched here.
+  OPEN POINTS for the reviewer: (1) the dipole route is checked by hand (incl. the worked l = 3
+  example), not yet formalised -- gcft-283 is where it is proved; if a gap appears there, route (i)
+  remains the fallback and needs the Lubin-Tate/Dwork core upstream (Q6(b)). (2) docs/spine-brief.md
+  section 3 item 6 / section 4 still describe hard node 6 as research with a possible local-cft
+  change; the brief is operator-owned and was not edited -- the blueprint (rem F) is the record.
+  MERGED TREE (after `git merge main` @d9386c5: gcft-332, gcft-104, gcft-141): only the generated
+  dashboard/SUMMARY.md and scripts/.sorry-baseline conflicted, both regenerated on the merged tree;
+  census 333 (main) + 2 (this task's anchored scaffold) = 335; lake build green; task set valid;
+  pending-upstream lists re-checked (0 mismatches); blueprint DAG check OK; GLOBAL-CFT GATE PASS.
