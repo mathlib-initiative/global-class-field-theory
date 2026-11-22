@@ -1143,17 +1143,58 @@ Theorem~\ref{thm:ff-units}.
 \begin{theorem}[$C_K$ is a quotient of $S$-id\`eles]
 \label{thm:idele-class-finite-index-S}
 \lean{IsGlobalField.IdeleGroup.exists_finset_mul_sIdeles_eq_top,
-  IsGlobalField.IdeleClassGroup.sIdelesQuotEquiv}
+  IsGlobalField.IdeleClassGroup.sIdelesQuotEquiv, IsGlobalField.IdeleClassGroup.sIdelesQuotEquiv_mk,
+  IsGlobalField.IdeleGroup.exists_finset_mul_sIdeles_eq_top_of_finite_classGroup,
+  ClassGroup.exists_finite_forall_exists_valuation_eq,
+  FractionalIdeal.count_spanSingleton_eq_neg_log_valuation}
 \uses{def:s-ideles, def:s-units, thm:class-group-finite, def:global-field}
+\leanok
 For a global field there is a finite $S_0\supseteq\Sinf$, $S_0\ne\emptyset$, such that
 $J_K=K^\times J_{K,S}$ for every finite $S\supseteq S_0$; for such $S$,
-$C_K\cong J_{K,S}/K_S^\times$. (NSW VIII~\S3: ``$\mathrm{Cl}_S$ is finite''.)
+$C_K\cong J_{K,S}/K_S^\times$, the class of an $S$-id\`ele going to its id\`ele class
+(\texttt{sIdelesQuotEquiv\_mk}). (NSW VIII~\S3: ``$\mathrm{Cl}_S$ is finite''.) The first
+statement holds for every global field $K$ containing a Dedekind domain $R$ with fraction field
+$K$, not a field, with finite class group, which lies in every finite place outside a finite set
+(\texttt{exists\_finset\_mul\_sIdeles\_eq\_top\_of\_finite\_classGroup}). On the way, for a
+Dedekind domain $R$ with fraction field $F$: the order at $v$ of a principal fractional ideal $(x)$
+is the $v$-adic order of $x$, $\mathrm{ord}_v(x)=-\log v(x)$
+(\texttt{FractionalIdeal.count\_spanSingleton\_eq\_neg\_log\_valuation}); and if the class group of
+$R$ is finite, there is a finite set $P$ of height-one primes away from which every divisor is
+principal: for every finitely supported $f\colon\mathrm{HeightOneSpectrum}(R)\to\Z$ there is
+$a\in F^\times$ with $\mathrm{ord}_v(a)=f(v)$ for all $v\notin P$
+(\texttt{ClassGroup.exists\_finite\_forall\_exists\_valuation\_eq}), i.e.\ the ring of $P$-integers
+has trivial class group.
 \end{theorem}
 \begin{proof}
-\uses{thm:nf-places, thm:ff-places-partition}
+\leanok
+\uses{thm:nf-places, thm:ff-places-partition, thm:height-one-to-finite-place,
+  thm:global-valuation-subring-dvr, thm:ff-separating-transcendental, thm:infinite-place-global}
 $J_K/K^\times J_{K,S}\cong\mathrm{Cl}_S(K)$, the class group of the $S$-integers, a quotient of a
 finite class group; it vanishes once $S$ contains generators of the class group. Then
-$J_{K,S}\cap K^\times=K_S^\times$.
+$J_{K,S}\cap K^\times=K_S^\times$. In Lean no id\`ele-to-ideal map is built. \emph{The Dedekind
+lemmas.} Write $x=r/s$ with $r,s\in R$; then $(x)=(s)^{-1}(r)$, and both $\mathrm{ord}_v((x))$ and
+$-\log v(x)$ are $\mathrm{ord}_v(r)-\mathrm{ord}_v(s)$. For the finite class group, choose a
+fractional ideal $I_c$ in every class $c$ and let $P$ be the union of their supports; given $f$,
+the fractional ideal $J=\prod_vv^{f(v)}$ has order $f(v)$ at $v$, $JI_c^{-1}=(a)$ is principal for
+$c$ the class of $J$, and $\mathrm{ord}_v(a)=f(v)-\mathrm{ord}_v(I_c)=f(v)$ for $v\notin P$.
+\emph{The id\`eles.} Let $R\subseteq K$ be as in the statement, lying in all finite places outside
+the finite set $T$. Take $S_0=\Sinf\cup T\cup\{\mathfrak p_0\}\cup P$ ($\Sinf$ is finite,
+Theorem~\ref{thm:infinite-place-global}), with $P$ as above and $\mathfrak p_0$ any height-one
+prime of $R$ (there is one, $R$ not being a field). For $x\in J_K$,
+$f(\mathfrak p)=\log v_\mathfrak p(x_\mathfrak p)$ vanishes for almost all $\mathfrak p$ ($x$ is a
+unit at almost all places); choose $a\in K^\times$ with
+$v_\mathfrak p(a)=v_\mathfrak p(x_\mathfrak p)^{-1}$ for all $\mathfrak p\notin P$. Then
+$ax\in J_{K,S}$ for $S\supseteq S_0$: there is no
+condition at the infinite places, and a finite place $w\notin S$ contains $R$, so it is the
+localisation $R_\mathfrak p$ at a height-one prime $\mathfrak p\notin P$, whose valuation on $K$ is
+$v_\mathfrak p$ (Theorem~\ref{thm:height-one-to-finite-place}), and $(ax)_w$ has valuation $1$.
+Number fields: $R=\OO_K$, which lies in every finite place (Theorem~\ref{thm:nf-places}),
+$T=\emptyset$. Function fields of characteristic $p$: $R$ is the ring of integers of a separable
+presentation over $\F_p(t)$ (Theorem~\ref{thm:ff-separating-transcendental}), which lies in every
+finite place containing $t$ (Theorem~\ref{thm:ff-places-partition}); $T$ is the finite set of finite
+places not containing $t$ (Theorem~\ref{thm:global-valuation-subring-dvr}). Both class groups are
+finite (Theorem~\ref{thm:class-group-finite}). Finally, the kernel of $J_{K,S}\to J_K\to C_K$ is
+$K^\times\cap J_{K,S}$, and the map is onto as $J_K=K^\times J_{K,S}$.
 \end{proof}
 
 % =====================================================================================

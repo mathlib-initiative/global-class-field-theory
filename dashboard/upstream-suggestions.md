@@ -49,7 +49,8 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S29 | Places over a place: valuation subrings over `A` are localisations of the integral closure of `A`; restriction is injective in purely inseparable extensions (Frobenius); finitely many infinite places over a place | `RingTheory/DedekindDomain/AdicValuation/Valuation`, `RingTheory/Valuation/ValuationSubring`, `FieldTheory/PurelyInseparable/Exponent`, `NumberTheory/NumberField/InfinitePlace/Ramification` | `thm:place-action-transitive` (`Place.exists_smul_eq_of_comap_eq`, `Place.finite_comap_eq`, proved at gcft-142; `Place.exists_comap_eq`, proved at its revision; `\leanok`) | proposed (→ `TechDebt.md` M19, numbered M15 at the gcft-142 review and M17 at the gcft-142 worker's merge with `main` @ `bbbf90d`; S25 until the worker's merge with `main` @ `e95bb0f`, where gcft-173, gcft-193 and gcft-114 had meanwhile taken S25–S27 (gcft-193 and gcft-114 also M17 and M18); S28 until the reviewer's merge with `main` @ `a8005ae` at the gcft-142 approval review, where gcft-175 had meanwhile taken S28 — the gcft-142 ledger entries, task notes and the module docstring of `Galois/PlacesOver.lean`, kept verbatim, still say S28 and mean this row; proved here, gcft-142; name grep and `exact?` probes re-run by the reviewer 2026-11-22 — genuine gaps; the Dedekind half ships after S23 / M13, the Frobenius and infinite-place halves are independent) |
 | S30 | Reindexing a restricted product: `RestrictedProduct.congr` along `ι ≃ ι'` with compatible factor isomorphisms (as `≃ₜ+*`), and the splitting `Πʳ (i : ι ⊕ κ) ≃ₜ+* Πʳ ι × Πʳ κ` (`∏ κ` for `κ` finite) | `Topology/Algebra/RestrictedProduct/Basic` (+ `TopologicalSpace`) | the by-hand reindexing `NumberField.AdeleRing.toIsGlobalFieldAdeleRing` + `continuous_toIsGlobalFieldAdeleRing` (~60 lines of `thm:nf-adele-ring-equiv`, proved at gcft-116) and the same construction gcft-117 (`def:ff-adele-ring`) is about to repeat | proposed (filed by the reviewer at the gcft-116 review, 2026-11-22) |
 | S31 | The trivial open normal subgroup of a discrete group (`Bot`/`OrderBot (OpenNormalSubgroup G)` under `[DiscreteTopology G]`, `@[to_additive]`); `IsAlgClosure ℝ ℂ`; `FiniteDimensional ℝ (SeparableClosure ℝ)` (proofs ready) | `Topology/Algebra/OpenSubgroup` (next to the `OpenNormalSubgroup` lattice), `Analysis/Complex/Polynomial/Basic` (next to `Complex.isAlgClosed`) | nothing sorried; the terminal layer of `Real.brauerAddEquiv`, `Complex.isZero_tateProfinite_unitsRep_two` (`thm:arch-brauer`, proved at gcft-194; PR = move) | proposed (→ `TechDebt.md` M20; numbered S30 on the branch and S31 at the reviewer's merge with `main` @ `5557f05`, where gcft-116 had taken S30; proved at gcft-194; both import-minimal probes, the not-in-Mathlib greps and `#synth IsAlgClosure ℝ ℂ` under `import Mathlib` re-run by the reviewer, 2026-11-22 — genuine gaps) |
-| S32 | Membership in the unit group of a valuation subring: `x ∈ A.unitGroup ↔ ↑x ∈ A ∧ ↑x⁻¹ ∈ A` (`ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem`; proof ready) | `RingTheory/Valuation/ValuationSubring` (next to `mem_unitGroup_iff`) | nothing sorried; the one Mathlib-shaped step of `IsGlobalField.mem_sUnits`, hence of `IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff` (`def:s-units`, proved at gcft-129; PR = move) | proposed (→ `TechDebt.md` M21; S28 on the branch, S31 at the worker's merge with `main` @ `5557f05`, **S32** since the reviewer's merge with `main` @ `d21ac13` at the gcft-129 approval review, where gcft-194 had meanwhile taken S31 — the gcft-129 task notes and the two `S31` tokens in the docstrings of `Foundations/SIdeles.lean`, kept verbatim, mean this row) |
+| S32 | Membership in the unit group of a valuation subring: `x ∈ A.unitGroup ↔ ↑x ∈ A ∧ ↑x⁻¹ ∈ A` (`ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem`; proof ready) | `RingTheory/Valuation/ValuationSubring` (next to `mem_unitGroup_iff`) | nothing sorried; the one Mathlib-shaped step of `IsGlobalField.mem_sUnits`, hence of `IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff` (`def:s-units`, proved at gcft-129; PR = move) | proposed (→ `TechDebt.md` M21; S28 on the branch, S31 at the worker's merge with `main` @ `5557f05`, **S32** since the reviewer's merge with `main` @ `d21ac13` at the gcft-129 approval review, where gcft-194 had meanwhile taken S31 — the gcft-129 task notes and the two `S31` tokens in the docstrings of `Foundations/SIdeles.lean`, kept verbatim, mean this row; the two docstring tokens were updated to S32 by gcft-132) |
+| S33 | The order of a principal fractional ideal is the `v`-adic order of its generator (`FractionalIdeal.count_spanSingleton_eq_neg_log_valuation`); a finite class group dies away from finitely many primes: every divisor is principal outside a finite set of primes (`ClassGroup.exists_finite_forall_exists_valuation_eq`; proofs ready) | `RingTheory/DedekindDomain/Factorization` (next to `count_coeIdeal` and `ClassGroup.exists_mk0_eq_and_isCoprime`; needs the new import `RingTheory/DedekindDomain/AdicValuation/Valuation`) | nothing sorried; the Dedekind-domain half of `IsGlobalField.IdeleGroup.exists_finset_mul_sIdeles_eq_top` (`thm:idele-class-finite-index-S`, proved at gcft-132; PR = move) | proposed (filed by the gcft-132 worker, 2026-11-22) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -1116,3 +1117,46 @@ notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route
 - **Status.** proposed (→ `TechDebt.md` M21, numbered at the gcft-129 review on the merged tree). Import-minimal probe (worker, 2026-11-22): the statement and proof above elaborate verbatim,
   axiom-clean (`propext`, `Classical.choice`, `Quot.sound`), in a scratch whose only import is
   `Mathlib.RingTheory.Valuation.ValuationSubring` (no new import in the target file).
+
+### S33 — the order of a principal fractional ideal; a finite class group dies away from finitely many primes *(filed by the gcft-132 worker, 2026-11-22)*
+- **Target.** `Mathlib/RingTheory/DedekindDomain/Factorization.lean`: the first lemma in `namespace FractionalIdeal`,
+  next to `count_coeIdeal` (same `variable (K) (v : HeightOneSpectrum R)` block); the second after
+  `ClassGroup.exists_mk0_eq_and_isCoprime` (same file, which already imports `Mathlib.RingTheory.ClassGroup.Basic`).
+  `Factorization.lean` does not import `Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation` (nor conversely: in
+  the pinned Mathlib `count` and `HeightOneSpectrum.valuation` never meet in one file), so the PR adds that import
+  (no cycle: `FractionalIdeal.count` is an unknown constant in a scratch importing `AdicValuation/Valuation.lean`
+  alone, so that file does not import `Factorization.lean`, even transitively); the alternative is a new file
+  `RingTheory/DedekindDomain/AdicValuation/Count.lean` importing both.
+- **Statement.**
+  ```lean
+  theorem FractionalIdeal.count_spanSingleton_eq_neg_log_valuation (x : K) :
+      count K v (spanSingleton R⁰ x) = -WithZero.log (v.valuation K x)
+  theorem ClassGroup.exists_finite_forall_exists_valuation_eq [Finite (ClassGroup R)] :
+      ∃ P : Set (HeightOneSpectrum R), P.Finite ∧ ∀ f : HeightOneSpectrum R → ℤ,
+        (∀ᶠ v in Filter.cofinite, f v = 0) →
+          ∃ a : K, a ≠ 0 ∧ ∀ v ∉ P, v.valuation K a = WithZero.exp (-f v)
+  ```
+  The first has no side condition (both sides vanish at `x = 0`, `WithZero.log 0 = 0`); proof: `x = r / s`,
+  `(x) = (s)⁻¹ (r)`, then `count_well_defined` against `valuation_of_algebraMap` + `intValuation_if_neg` (8 lines). The
+  second says that the ring of `P`-integers has trivial class group for `P` large ("`Cl_S` is finite"): representatives
+  `I_c` of the finitely many classes (`ClassGroup.induction`), `P` the union of their supports (`finite_factors`), and
+  for `f` the fractional ideal `J = ∏ᶠ v ^ f v` (`count_finprod`) times `I_c⁻¹`, `c` the class of `J`, is principal
+  (`ClassGroup.mk_eq_one_iff`) (30 lines).
+- **Not already in Mathlib.** grep at `6c9a0a07`: `Factorization.lean` never mentions `valuation` (its `count_*` API
+  stops at `count_coeIdeal`, `count_coeIdeal_nonneg`, `count_mono`), and `AdicValuation/Valuation.lean` never mentions
+  `FractionalIdeal`; S17's proposed `count_spanSingleton` is the `Associates` formula for `x ∈ R`, not the valuation.
+  `exact?` under `import Mathlib` fails on the statement above and on its `x ≠ 0 → v.valuation K x = exp (-count …)` form.
+  Nothing states that a finite class group becomes trivial after removing finitely many primes: the `ClassGroup` API
+  (`exists_mk0_eq_and_isCoprime`, `mk0_surjective`, `induction`, `card_classGroup_eq_one_iff`) has no such lemma, and
+  `SInteger.lean` uses the class group only to show that `S.integer K` is a localisation of `R`
+  (`isLocalizationSInteger`, under `IsMulTorsion (ClassGroup R)`), never that its class group vanishes.
+- **Retires here.** Nothing sorried. The Dedekind-domain half of `IsGlobalField.IdeleGroup.exists_finset_mul_sIdeles_eq_top`
+  (through `IsGlobalField.IdeleGroup.exists_finset_mul_sIdeles_eq_top_of_finite_classGroup`; `thm:idele-class-finite-index-S`,
+  proved at gcft-132 in `GlobalClassFieldTheory/Foundations/SIdeles.lean`; PR = move). Also the natural input of
+  `thm:s-unit-theorem` (the valuation map `K_Sˣ → ℤ^{S ∖ S_∞}` has image of finite index) and of
+  `thm:idele-class-ray-class` (orders of `(a)` at the primes dividing `𝔪_f`). The `IsGlobalField.*` statements stay
+  project-level (Mathlib has no `IsGlobalField`).
+- **Status.** proposed. Import-minimal probe (worker, 2026-11-22): both statements and proofs above (verbatim from
+  `SIdeles.lean`, there with the fraction field named `F`) elaborate axiom-clean (`propext`, `Classical.choice`,
+  `Quot.sound`) and warning-free under `weak.linter.mathlibStandardSet` in a scratch whose only imports are
+  `Mathlib.RingTheory.DedekindDomain.Factorization` and `Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation`.
