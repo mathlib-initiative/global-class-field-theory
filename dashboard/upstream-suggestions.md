@@ -156,7 +156,11 @@ pinned Mathlib `6c9a0a07`.
   the pairing indexed by the field; the scaffold's `Field.kummerPairing` is indexed by `Δ` (the field is `K(Δ^{1/n})`).
   One Mathlib PR should carry both shapes (the `Δ`-indexed statements follow from the field-indexed ones with
   `Δ = Kˣ ∩ Lˣⁿ`, `L = K(Δ^{1/n})`); do not file two. (Added at the gcft-01 review, 2026-11-21.)
-- **Status.** proposed
+- **Status.** proposed. *gcft-221 review (2026-11-22):* the character half (`kummerRootOfUnity`,
+  `apply_div_self_pow_eq_one`, `apply_div_self_eq_of_pow_eq`, `algebraMap_kummerRootOfUnity`,
+  `kummerRootOfUnity_mul_left`/`_mul_right`) is proved in its final Mathlib shape and graduated to `TechDebt.md` Part IV
+  **M6**; the pairing + correspondence half stays here until tasks 222–225 fix its shape. The `[IsSepClosed Ω]`
+  correction of `Field.kummerPairing_spec` noted above was authorised at that review and lands in the task's revision.
 
 ### S10 — extensions of adic completions
 - **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Ramification.lean`.
