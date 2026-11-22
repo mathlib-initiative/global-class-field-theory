@@ -332,6 +332,13 @@ pinned Mathlib `6c9a0a07`.
   **S40** (S33 before the merge with `main` @ `9e1c1d8`, S34 before the merge with `main` @ `6d6d9f0`, S39 before the second review's merge with `main` @ `7d997b2`, where gcft-130 had taken S39 and M27) → `TechDebt.md` M28 (M22 before the `6d6d9f0` merge, M27 before the `7d997b2` merge); M14 records the PR shape (drop `Kˣⁿ ≤ Δ` from these too; state the node with `[NeZero n]`).
   Hard node 4 is now (a)–(d) closed, the converse (`exists_kummerExtension_eq`, Hilbert 90) open in gcft-225, which also
   owns the pre-split node's `\leanok`; the PR still waits for it.
+  *gcft-225 review (2026-11-22):* `Field.exists_kummerExtension_eq` and `Field.exists_apply_eq_algebraMap_mul` proved
+  (axiom-clean by the reviewer's own `#print axioms`; the pinned signature byte-identical to the scaffold; the gcft-225
+  paragraph above is accurate — its "any `Ω` with `[NeZero n]`" PR-shape claim was reproduced by the reviewer in a scratch:
+  same proof, axiom-clean, 0 warnings). `thm:kummer-correspondence` is `\leanok` and **hard node 4 is closed**; `TechDebt.md`
+  **M14** records the final PR shape (drop `[IsSepClosed Ω]` and state `[NeZero n]` for the converse; the character form of
+  Hilbert 90 from Mathlib's cocycle form or by Dedekind independence, as the import closure of `KummerExtension.lean`
+  decides; one PR with local-cft's M10). Nothing in this repo blocks the PR any longer — an operator/Track-D item.
 
 ### S10 — extensions of adic completions
 - **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Ramification.lean`.
