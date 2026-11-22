@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-117-ff-adele-ring
 title: "Ch0 Foundations: Function-field adèles as finite adèles × places at ∞"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-103-global-field
@@ -74,3 +74,35 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  Worker session 1 (2026-11-22, from main @a8005ae): COMPLETE. Both listed sorries filled, axiom-clean
+  ([propext, Classical.choice, Quot.sound]); census 316 -> 314 (-2, the target). Signatures unchanged.
+  - `FunctionField.adeleRingEquiv`: the sorry-valued data is replaced by the blueprint's explicit
+    construction (no `Classical.choice` witness): forward map `x ↦ ((adicCompletionRingEquiv K v).symm
+    (x (inl (toFinitePlace K v))))_v, ((adicCompletionRingEquiv K w).symm (x (inl (toFinitePlace K w))))_w`;
+    the inverse reassembles a pair along the new `FunctionField.placeEquiv` (`Equiv.piCongrLeft` of the
+    `Sum.rec` of the `adicCompletionRingEquiv`s). Ring and `K`-algebra laws componentwise; continuity of the
+    forward map by `RestrictedProduct.mapAlong_continuous` + `continuous_pi`, of the inverse by
+    `RestrictedProduct.continuous_dom_prod_right` + the new `RestrictedProduct.continuous_rng_of_le_principal`
+    (on pairs integral on a cofinite `S`, the inverse is integral on the image of `S`).
+  - `FunctionField.adeleRingEquiv_apply`: `⟨fun _ => rfl, fun _ => rfl⟩` from the construction.
+  - New sorry-free helpers, each `-- blueprint: def:ff-adele-ring`-anchored, on the node's `\lean{}` list and
+    directly above their user: `FunctionField.InfinitePlace.instFinite` (finitely many places over `∞`: a
+    height-one prime of `ringOfIntegersAtInfinity` lies over the maximal ideal of `𝒪_∞`, so divides `(t⁻¹)`;
+    `Ideal.finite_factors`) — genuinely needed, the statement's full product over the places over `∞` is the
+    restricted product only because that index set is finite; `FunctionField.placeEquiv` (+ `placeEquiv_inl`,
+    `placeEquiv_inr`, `@[simp]`, `rfl`): `HeightOneSpectrum (ringOfIntegers Fq K) ⊕ InfinitePlace Fq K ≃
+    IsGlobalField.Place K`, from `finitePlaceEquiv` and `NumberField.InfinitePlace.isEmpty_of_charP`
+    (`CharP K (ringChar Fq)` via `charP_of_injective_ringHom`); `RestrictedProduct.continuous_rng_of_le_principal`
+    (generic, Mathlib-shaped).
+  - Blueprint: `def:ff-adele-ring` gets `\leanok` on its statement and a new `proof` environment (`\leanok`,
+    proof `\uses{thm:height-one-to-finite-place, def:ff-infinite-places}`); `blueprint_dag_check.py --lean` OK
+    (178 proved in-repo names, all axiom-clean).
+  - `dashboard/upstream-suggestions.md` S29: the `RestrictedProduct` lemma and the finiteness of the places over
+    `∞` (with S14); import-minimal probes and the `exact?` gap run and recorded there.
+  - Debt: none added (no strict marker, no `change`/`convert`); 0 own-module warnings. Edits confined to the
+    `FunctionField` section of `Foundations/AdeleRing.lean` and its module docstring (Main definitions/statements
+    and the Implementation-notes sentence on the comparison isomorphisms, whose NF half gcft-116 owns).
+  - For gcft-116 (NF comparison, same file): the same route applies — reindex `FinitePlace K` along
+    `NumberField.finitePlaceEquiv` with `Equiv.piCongrLeft`, the archimedean part a finite product; continuity
+    of the inverse through `continuous_dom_prod_right` + `RestrictedProduct.continuous_rng_of_le_principal`.
