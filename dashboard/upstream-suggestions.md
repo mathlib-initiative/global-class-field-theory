@@ -60,6 +60,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S40 | Characters into `μ_n`: `#Hom(G, μ_n) = #G` for `G` finite abelian of exponent dividing `n`; a nondegenerate pairing into `μ_n` is perfect; `G ⧸ N` has exponent dividing `n` when every `gⁿ ∈ N` | `GroupTheory/FiniteAbelian/Duality`, `GroupTheory/Exponent` | nothing sorried; the counting step of `thm:kummer-correspondence` (d) (`Field.kummerGalEquiv`, `Field.finrank_kummerExtension`, proved here, gcft-224) | proposed (→ `TechDebt.md` M28 (M22 until the worker's merge with `main` @ `6d6d9f0`, where gcft-126, gcft-115, gcft-117, gcft-196 and gcft-132 had meanwhile taken M22–M26); proofs ready; both import-minimal probes run by the worker and re-run by the reviewer at the gcft-224 review, 2026-11-22; S29 on the branch, S32 at the worker's merge with `main` @ `d21ac13`, where gcft-142, gcft-116 and gcft-194 had meanwhile taken S29–S31, renumbered S33 at its merge with `main` @ `b04818c`, where gcft-129 had taken S32, S34 at the reviewer's merge with `main` @ `9e1c1d8` at the gcft-224 approval review, where gcft-333 had meanwhile taken S33, and **S40** since the worker's merge with `main` @ `6d6d9f0` after that approval, where gcft-126, gcft-115, gcft-117, gcft-196 and gcft-132 had meanwhile taken S34–S38 — the gcft-224 task notes ("S33") and its `TechDebt.md` entries ("S33" / "S34", "M22"), kept verbatim, mean this row and M28; **S40** / **M28** since the second gcft-224 review's merge with `main` @ `7d997b2` (2026-11-22), where gcft-130 had meanwhile taken S39 and M27) |
 | S41 | Principal units of `ℤ_[p]` as `p`-th and `(p − 1)`-th powers (`PadicInt.exists_one_add_pow_mul_pow_eq`, `PadicInt.exists_pow_pred_eq`, `PadicInt.exists_pow_totient_eq`, `PadicInt.exists_pow_two_pow_eq`); `[ℤ_pˣ : 1 + p^r ℤ_p] = φ(p^r)` (`PadicInt.units_map_toZModPow_surjective`, `PadicInt.card_quotient_ker_units_map_toZModPow`); `ℚ_pˣ = p^ℤ ℤ_pˣ` (`Padic.exists_eq_zpow_mul_units`); `Φ_{p^r}` irreducible over `ℚ_[p]` (`Padic.irreducible_cyclotomic_prime_pow`); `(1 + c y)^p` with `p ∣ C(p, j)` factored out (`Nat.Prime.one_add_mul_pow_eq`) (proofs ready) | `NumberTheory/Padics/RingHoms` (or a new `NumberTheory/Padics/PrincipalUnits`), `NumberTheory/Padics/PadicIntegers`, `RingTheory/Polynomial/Cyclotomic/Eisenstein`, `Data/Nat/Choose/Dvd` | nothing sorried; the `ℚ_[p]` half of `thm:cyclotomic-norm-group` (proved at gcft-282; PR = move) | proposed (→ `TechDebt.md` M29, numbered at the gcft-282 review; filed by the gcft-282 worker, 2026-11-22; three import-minimal probes run by the worker and re-run by the reviewer at the gcft-282 review under `-DmaxSynthPendingDepth=3`, all clean and axiom-clean; the not-in-Mathlib greps re-run at `6c9a0a07` — genuine gaps) |
 | S42 | The product formula's norm form over Dedekind domains: `∏_v |x|_v = #(R ⧸ x)⁻¹` for any Dedekind `R` with finite quotients; `#(S ⧸ I) = #(R ⧸ relNorm I)` for separable extensions (Mathlib has only the `ℤ`-free case); `∏_w |x|_w = ∏_v |N_{L/K} x|_v`; for `𝔽_q(t)`: `v_∞` is surjective, `𝒪_∞` has residue field `𝔽_q`, `#(𝔽_q[t] ⧸ f) = q ^ deg f`, the product formula; `finprod` over a sum type | `RingTheory/Ideal/Norm/RelNorm`, `NumberTheory/NumberField/ProductFormula` (generalised to Dedekind domains), `FieldTheory/RatFunc/Valuation`, `RingTheory/Polynomial/…` (or `AdjoinRoot`), `Algebra/BigOperators/Finprod` | `thm:product-formula` (sorry-free since gcft-123) | proposed (→ `TechDebt.md` M30, numbered at the gcft-123 review; filed by the gcft-123 worker, 2026-11-22, as S41 on the branch (merged tree `main` @ `6af1996` + gcft-123); **S42** since the reviewer's merge with `main` @ `908975e` at the gcft-123 review, where gcft-282 had meanwhile taken S41 and M29 — the gcft-123 task notes ("S41"), kept verbatim, mean this row; proofs ready, all 24 names axiom-clean by the reviewer's own `#print axioms`) |
+| S43 | A continuous homomorphism of commutative topological groups with a continuous homomorphic section splits off its kernel (`ContinuousMulEquiv.kerProdOfRightInverse` and its four projection lemmas); `RestrictedProduct.mulSingle` is continuous (`RestrictedProduct.continuous_mulSingle`); the isometric embedding `ℝ → K_v` at an infinite place (`NumberField.InfinitePlace.Completion.ofReal`, `norm_ofReal`, `isometry_ofReal`) (proofs ready) | `Topology/Algebra/ContinuousMonoidHom` (or a new `Topology/Algebra/Group/Splitting`), `Topology/Algebra/RestrictedProduct/TopologicalSpace`, `NumberTheory/NumberField/Completion/InfinitePlace` | nothing sorried; the general inputs of `thm:idele-class-one-split` (`IsGlobalField.IdeleClassGroup.absValueOneProdEquiv`, proved at gcft-125; PR = move) | proposed (filed by the gcft-125 worker, 2026-11-22, on `main` @ `ebd4ea2` + gcft-125; `exact?` under `import Mathlib` fails on all three, see the S43 section) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -1719,3 +1720,60 @@ S40)*
   `𝒪_∞`, `Ring.HasFiniteQuotients`) ship with S14.
 - **Status.** proposed (proofs ready; all 24 `\lean{}` names of `thm:product-formula` `[propext, Classical.choice,
   Quot.sound]` in a `lake env lean` scratch on the gcft-123 tree).
+
+### S43 — split continuous surjections of commutative topological groups; continuity of `RestrictedProduct.mulSingle`; `ℝ ⊆ K_v` at an infinite place *(filed by the gcft-125 worker, 2026-11-22, on `main` @ `ebd4ea2` + gcft-125)*
+- **Target.** (a) `Mathlib/Topology/Algebra/ContinuousMonoidHom.lean` (after `ContinuousMulEquiv.trans`) or a new
+  `Mathlib/Topology/Algebra/Group/Splitting.lean`: the multiplicative, `@[to_additive]` counterpart of
+  `ContinuousLinearEquiv.equivOfRightInverse` (`Topology/Algebra/Module/Equiv/Basic.lean`). (b)
+  `Mathlib/Topology/Algebra/RestrictedProduct/TopologicalSpace.lean`, next to `continuous_inclusion` and
+  `continuous_rng_of_principal_iff_forall`, `@[to_additive]` (`continuous_single`). (c)
+  `Mathlib/NumberTheory/NumberField/Completion/InfinitePlace.lean`, after `isometryEquivRealOfIsReal`.
+- **Statement.** (verbatim from `GlobalClassFieldTheory/Foundations/IdeleNorm.lean`, abbreviated binders)
+  ```lean
+  -- (a)
+  def ContinuousMulEquiv.kerProdOfRightInverse {G H : Type*} [CommGroup G] [TopologicalSpace G]
+      [IsTopologicalGroup G] [Group H] [TopologicalSpace H] (f : G →ₜ* H) (s : H →ₜ* G)
+      (hs : Function.RightInverse s f) (N : Subgroup G) (hN : ∀ x, x ∈ N ↔ f x = 1) :
+      G ≃ₜ* N × H                                    -- x ↦ (x s(f x)⁻¹, f x)
+  theorem ContinuousMulEquiv.coe_fst_kerProdOfRightInverse (x : G) :
+      ((kerProdOfRightInverse f s hs N hN x).1 : G) = x * (s (f x))⁻¹
+  theorem ContinuousMulEquiv.snd_kerProdOfRightInverse (x : G) :
+      (kerProdOfRightInverse f s hs N hN x).2 = f x
+  theorem ContinuousMulEquiv.kerProdOfRightInverse_symm_apply (p : N × H) :
+      (kerProdOfRightInverse f s hs N hN).symm p = p.1 * s p.2
+  theorem ContinuousMulEquiv.kerProdOfRightInverse_apply_coe (x : N) :
+      kerProdOfRightInverse f s hs N hN x = (x, 1)
+  -- (b)
+  theorem RestrictedProduct.continuous_mulSingle {ι : Type*} {R S : ι → Type*}
+      [∀ i, SetLike (S i) (R i)] {A : ∀ i, S i} [∀ i, One (R i)] [∀ i, OneMemClass (S i) (R i)]
+      [∀ i, TopologicalSpace (R i)] [DecidableEq ι] (i : ι) :
+      Continuous (RestrictedProduct.mulSingle A i)
+  -- (c) `K` any field, `v : InfinitePlace K`
+  def NumberField.InfinitePlace.Completion.ofReal : ℝ →+* v.Completion
+  theorem NumberField.InfinitePlace.Completion.norm_ofReal (x : ℝ) : ‖ofReal v x‖ = ‖x‖
+  theorem NumberField.InfinitePlace.Completion.isometry_ofReal : Isometry (ofReal v)
+  ```
+  (a) takes the kernel as a subgroup `N` with `x ∈ N ↔ f x = 1`, so that it applies to any subgroup *equal* to the
+  kernel without a transport (here `C_K^0`, defined as an image of the kernel on `J_K`); at the pin there is no
+  `ContinuousMulEquiv.prodCongr` or continuous `MulEquiv.subgroupCongr` to transport `G ≃ₜ* f.ker × H` along
+  `N = f.ker`. A Mathlib version would state the `f.ker` form (with these two transports, or keep this one beside it).
+  (b) is the factorisation through the restricted product along `𝓟 {i}ᶜ` (product topology) and
+  `continuous_inclusion`. (c) is the inverse of `ringEquivRealOfIsReal` at a real place and `ℝ ⊆ ℂ ≅ v.Completion`
+  (`ringEquivComplexOfIsComplex`) at a complex place, a `dite` on `v.IsReal` (independent of the choice of complex
+  embedding, conjugation fixing `ℝ`); the isometry comes from `isometry_extensionEmbeddingOfIsReal` /
+  `isometry_extensionEmbedding`. A Mathlib version could instead equip `v.Completion` with `NormedAlgebra ℝ`.
+- **Not already in Mathlib.** At `6c9a0a07`: `ContinuousLinearEquiv.equivOfRightInverse` is for topological modules
+  only; `Topology/Algebra/ContinuousMonoidHom.lean` has `refl`/`symm`/`trans`, `ContinuousMonoidHom.prod`/`coprod`, but no
+  splitting, `prodCongr` or `subgroupCongr`; `RestrictedProduct/Basic.lean` has the algebra of `mulSingle`
+  (`mulSingle_one`, `mulSingle_mul`, `coe_mulSingle_apply`, …) and `RestrictedProduct/TopologicalSpace.lean` no
+  continuity statement for it; `Completion/InfinitePlace.lean` gives `ringEquivRealOfIsReal`,
+  `ringEquivComplexOfIsComplex` and the isometries `isometryEquiv…`, but no map from `ℝ`, and `Algebra ℝ v.Completion`
+  is not an instance (`#synth` fails under `import Mathlib.NumberTheory.NumberField.Completion.InfinitePlace`).
+  Under `import Mathlib`, `exact?` fails on (a) (both the `≃ₜ*` statement `G ≃ₜ* (f : G →* H).ker × H` and the bare
+  `G ≃* f.ker × H`), on (b), and on `ℝ →+* v.Completion` (c) (worker probe, not committed).
+- **Retires here.** Nothing sorried any more: the general inputs of `thm:idele-class-one-split`
+  (`IsGlobalField.IdeleClassGroup.absValueOneProdEquiv` and its pin, `IsGlobalField.IdeleClassGroup.absValueSection`,
+  proved at gcft-125 in `Foundations/IdeleNorm.lean`, axiom-clean); (b) also gives the continuity of
+  `IsGlobalField.IdeleGroup.ofCompletion` and `IsGlobalField.IdeleClassGroup.ofCompletion` for every later node.
+- **Status.** proposed (proofs ready; all 22 `\lean{}` names of `thm:idele-class-one-split`
+  `[propext, Classical.choice, Quot.sound]` by `#print axioms` in a `lake env lean` scratch on the gcft-125 tree).

@@ -7,6 +7,7 @@ module
 
 public import GlobalClassFieldTheory.Foundations.SIdeles
 public import Mathlib.RingTheory.Ideal.Norm.RelNorm
+public import Mathlib.Topology.Algebra.Group.Units
 public import Mathlib.Topology.Algebra.Valued.NormedValued
 
 import Mathlib.Algebra.FiniteSupport.Basic
@@ -22,11 +23,22 @@ field of order `q` the degree is `deg α = ∑_v v(α_v) [κ(v) : κ]` (NSW: `|�
 ## Main definitions
 
 * `IsGlobalField.FinitePlace.normalizedAbs`, `IsGlobalField.Place.normalizedAbs`: the normalised
-  absolute values `|·|_v`; `IsGlobalField.FinitePlace.ord`: the normalised order `v(x) ∈ ℤ`;
+  absolute values `|·|_v` (the latter by cases, with its projections
+  `IsGlobalField.Place.normalizedAbs_inl`, `IsGlobalField.Place.normalizedAbs_inr`);
+  `IsGlobalField.FinitePlace.ord`: the normalised order `v(x) ∈ ℤ`;
   `IsGlobalField.FinitePlace.degree`, `IsGlobalField.constantFieldCard`: `deg v` and `q`.
 * `IsGlobalField.IdeleGroup.absValue`: `|·| : J_K →ₜ* ℝ≥0ˣ` (`ℝ_{>0}` as the units of `ℝ≥0`).
 * `IsGlobalField.IdeleClassGroup.absValueOne`: `C_K^0 ≤ C_K`.
 * `IsGlobalField.IdeleGroup.degree`: `deg : J_K →* Multiplicative ℤ`.
+* `IsGlobalField.IdeleClassGroup.absValue`: `|·| : C_K →ₜ* ℝ≥0ˣ`, induced by the product formula.
+* `IsGlobalField.IdeleClassGroup.absValueSection`: the continuous section `ℝ_{>0} → C_K` of `|·|`
+  at an infinite place.
+* `IsGlobalField.IdeleClassGroup.absValueOneProdEquiv`: `C_K ≅ C_K^0 × ℝ_{>0}` for number fields,
+  pinned by `IsGlobalField.IdeleClassGroup.absValueOneProdEquiv_apply`.
+* `ContinuousMulEquiv.kerProdOfRightInverse`: a continuous homomorphism of commutative topological
+  groups with a continuous homomorphic section splits off its kernel.
+* `NumberField.InfinitePlace.Completion.ofReal`: the isometric embedding `ℝ → K_v` at an infinite
+  place.
 
 ## Main statements
 
@@ -46,7 +58,12 @@ field of order `q` the degree is `deg α = ∑_v v(α_v) [κ(v) : κ]` (NSW: `|�
   `RatFunc.natCard_residueField_valuationSubring_inftyValuation` (the place `∞` has residue field
   `𝔽_q`) and `RatFunc.finprod_mul_finprod_toNNReal_valuation_eq_one` (the product formula).
 * `IsGlobalField.IdeleClassGroup.compactSpace_absValueOne`: `C_K^0` is compact.
-* `IsGlobalField.IdeleClassGroup.absValueOneProdEquiv`: `C_K ≅ C_K^0 × ℝ_{>0}` for number fields.
+* `IsGlobalField.IdeleClassGroup.absValueOne_eq_ker`: `C_K^0` is the kernel of `|·|` on `C_K`;
+  `IsGlobalField.IdeleClassGroup.absValue_absValueSection`: the section is a section.
+* `IsGlobalField.IdeleGroup.continuous_ofCompletion`,
+  `IsGlobalField.IdeleClassGroup.continuous_ofCompletion`: `K_vˣ → J_K → C_K` are continuous,
+  from `RestrictedProduct.continuous_mulSingle`; `IsGlobalField.IdeleGroup.absValue_ofCompletion`:
+  `|ι_v x| = |x|_v`.
 
 ## Implementation notes
 
@@ -81,14 +98,32 @@ first sketch ("zeros minus poles" of `x` over `𝔽_p(x)`): `K / 𝔽_p(x)` can 
 Mathlib has neither `∑ e f = n` nor the finiteness of the integral closure; going down along a
 fixed separable `K / 𝔽_p(t)` avoids it.
 
+The splitting `C_K ≅ C_K^0 × ℝ_{>0}` (NSW VIII §2, before (8.2.1)). The absolute value descends to
+`C_K` (`QuotientGroup.lift`; continuous for the quotient topology), with kernel `C_K^0`
+(`QuotientGroup.ker_lift`). At an infinite place `w`, `ℝ_{>0} ⊆ K_wˣ` is embedded through
+`NumberField.InfinitePlace.Completion.ofReal`, the inverse of `K_w ≅ ℝ` at a real place and
+`ℝ ⊆ ℂ ≅ K_w` at a complex place (an isometry in both cases), and `r ↦ r^{1/m_w}` inverts `|·|` on
+it (`m_w = NumberField.InfinitePlace.mult w`, the normalised absolute value being `‖·‖^{m_w}`).
+The embedding `K_wˣ → C_K` is continuous because the embedding of a factor into a restricted
+product is (`RestrictedProduct.continuous_mulSingle`: it lands in the restricted product along the
+principal filter of `{w}ᶜ`, which carries the product topology). Then
+`ContinuousMulEquiv.kerProdOfRightInverse` gives the isomorphism `α ↦ (α s(|α|)⁻¹, |α|)`; the
+kernel is passed as the subgroup `C_K^0` itself, with its characterisation
+`IsGlobalField.IdeleClassGroup.mem_absValueOne_iff`, so that no transport along
+`absValueOne_eq_ker` is needed. The isomorphism depends on the choice of the infinite place (NSW:
+"for any infinite prime"); `absValueOneProdEquiv` takes `Classical.arbitrary (InfinitePlace K)`.
+The topological-group instance on `C_K` is Mathlib's (units of a topological ring, quotient group),
+whence the import of `Mathlib.Topology.Algebra.Group.Units`.
+
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., Chapter VIII §1,
-  before (8.1.25) (the product formula: "which is trivial on `kˣ`"), and (8.1.26)
+  before (8.1.25) (the product formula: "which is trivial on `kˣ`"), and (8.1.26); Chapter VIII §2,
+  before (8.2.1) (the continuous section of `| | : C_k → ℝ^×_+` and `C_k ≅ C_k^0 × ℝ^×_+`)
 
 ## Tags
 
-idèle, absolute value, product formula, degree, norm-one idèles
+idèle, absolute value, product formula, degree, norm-one idèles, idèle class group
 -/
 
 @[expose] public noncomputable section
@@ -226,6 +261,22 @@ the usual absolute value at a real place and its square at a complex place. -/
 def normalizedAbs : (v : Place K) → v.completion → ℝ≥0
   | .inl v => v.normalizedAbs
   | .inr w => fun (x : w.Completion) => ‖x‖₊ ^ w.mult
+
+/-- At a finite place, `Place.normalizedAbs` is `FinitePlace.normalizedAbs`. -/
+-- blueprint: def:idele-norm
+@[simp]
+theorem normalizedAbs_inl (v : FinitePlace K) (x : v.completion) :
+    Place.normalizedAbs (Sum.inl v) x = v.normalizedAbs x :=
+  rfl
+
+/-- At an infinite place `w`, `|x|_w = ‖x‖^{m_w}` (`m_w = 1` real, `2` complex). The element is
+taken in `w.Completion`: `Place K` is a `def`, so `Sum.inr w` does not synthesise the
+`Place`-indexed instances on `Place.completion (Sum.inr w)`. -/
+-- blueprint: def:idele-norm
+@[simp]
+theorem normalizedAbs_inr (w : InfinitePlace K) (x : w.Completion) :
+    Place.normalizedAbs (Sum.inr w) x = ‖x‖₊ ^ w.mult :=
+  rfl
 
 /-- The normalised absolute value is multiplicative: `|xy|_v = |x|_v |y|_v`. -/
 -- blueprint: def:idele-norm
@@ -519,8 +570,7 @@ theorem hasFiniteMulSupport_toNNReal_valuation {x : K} (hx : x ≠ 0) :
   have h : v.valuation K x ≠ 1 := fun h ↦ hv (by simp only [h, map_one])
   rcases h.lt_or_gt with h | h
   · refine Or.inr ?_
-    change 1 < v.valuation K x⁻¹
-    rw [map_inv₀]
+    rw [HeightOneSpectrum.Support, Set.mem_ofPred_eq, map_inv₀]
     exact one_lt_inv_iff₀.2 ⟨(v.valuation K).pos_iff.2 hx, h⟩
   · exact Or.inl h
 
@@ -780,7 +830,6 @@ theorem finprod_mul_finprod_toNNReal_valuation_eq_one [Finite Fq] {x : RatFunc F
         (RatFunc Fq) hf, Polynomial.absNorm_span_singleton Fq hf, Nat.cast_pow,
       finprod_toNNReal_valuation_inftyValuation_algebraMap Fq hf]
     exact inv_mul_cancel₀ (pow_ne_zero _ (Nat.cast_ne_zero.2 Nat.card_pos.ne'))
-  change P x = 1
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := Fq[X]) x
   have hb0 : b ≠ 0 := nonZeroDivisors.ne_zero hb
   have hb' : algebraMap Fq[X] (RatFunc Fq) b ≠ 0 :=
@@ -903,11 +952,10 @@ theorem finprod_normalizedAbs_algebraMap {x : K} (hx : x ≠ 0) :
   have : Module.IsTorsionFree A (ringOfIntegersAtInfinity Fq K) :=
     Module.isTorsionFree_iff_algebraMap_injective.2 hinj
   -- the product over the places, pulled back along `placeEquiv`
-  let φ : IsGlobalField.Place K → ℝ≥0 := fun v ↦ v.normalizedAbs (algebraMap K v.completion x)
+  set φ : IsGlobalField.Place K → ℝ≥0 := fun v ↦ v.normalizedAbs (algebraMap K v.completion x)
   have hφ : φ.HasFiniteMulSupport :=
     IsGlobalField.IdeleGroup.hasFiniteMulSupport_normalizedAbs
       (IsGlobalField.IdeleGroup.unitEmbedding K (Units.mk0 x hx))
-  change ∏ᶠ v, φ v = 1
   rw [← finprod_comp_equiv (placeEquiv Fq K),
     finprod_sum_type (f := fun i ↦ φ (placeEquiv Fq K i))
       (hφ.comp_of_injective (placeEquiv Fq K).injective)]
@@ -939,11 +987,10 @@ places, along which the normalised absolute values agree
 theorem NumberField.finprod_normalizedAbs_algebraMap {K : Type*} [Field K] [NumberField K] {x : K}
     (hx : x ≠ 0) :
     ∏ᶠ v : IsGlobalField.Place K, v.normalizedAbs (algebraMap K v.completion x) = 1 := by
-  let φ : IsGlobalField.Place K → ℝ≥0 := fun v ↦ v.normalizedAbs (algebraMap K v.completion x)
+  set φ : IsGlobalField.Place K → ℝ≥0 := fun v ↦ v.normalizedAbs (algebraMap K v.completion x)
   have hφ : φ.HasFiniteMulSupport :=
     IsGlobalField.IdeleGroup.hasFiniteMulSupport_normalizedAbs
       (IsGlobalField.IdeleGroup.unitEmbedding K (Units.mk0 x hx))
-  change ∏ᶠ v, φ v = 1
   refine (finprod_sum_type (α := IsGlobalField.FinitePlace K) (β := InfinitePlace K) hφ).trans ?_
   rw [← finprod_comp_equiv (finitePlaceEquiv K)]
   have h1 (v : IsDedekindDomain.HeightOneSpectrum (𝓞 K)) :
@@ -951,7 +998,8 @@ theorem NumberField.finprod_normalizedAbs_algebraMap {K : Type*} [Field K] [Numb
         (NumberField.HeightOneSpectrum.absNorm_ne_zero v) (v.valuation K x) :=
     v.normalizedAbs_toFinitePlace_algebraMap x
   have h2 (w : InfinitePlace K) : (φ (Sum.inr w) : ℝ) = w x ^ w.mult := by
-    change ((‖algebraMap K w.Completion x‖₊ ^ w.mult : ℝ≥0) : ℝ) = w x ^ w.mult
+    refine (congrArg NNReal.toReal
+      (IsGlobalField.Place.normalizedAbs_inr w (algebraMap K w.Completion x))).trans ?_
     rw [NNReal.coe_pow, coe_nnNorm, AbsoluteValue.Completion.algebraMap_def,
       AbsoluteValue.Completion.norm_coe]
     rfl
@@ -1025,13 +1073,264 @@ NSW.) -/
 theorem compactSpace_absValueOne : CompactSpace (absValueOne K) :=
   sorry
 
+end IdeleClassGroup
+
+end IsGlobalField
+
+/-! ### Splitting off the absolute value
+
+For a number field, `|·| : C_K → ℝ_{>0}` has a continuous section through `ℝ_{>0} ⊆ K_wˣ` at an
+infinite place `w`, so `C_K ≅ C_K^0 × ℝ_{>0}` as topological groups (NSW VIII §2, before (8.2.1)).
+The general facts used on the way — a continuous homomorphism of commutative topological groups
+with a continuous homomorphic section splits off its kernel, the embedding of a factor into a
+restricted product is continuous, and `ℝ` embeds isometrically into the completion at an infinite
+place — are stated in the namespaces Mathlib would use. -/
+
+/-- **Splitting off a continuous homomorphism with a continuous section.** Let `G` be a commutative
+topological group, `f : G →ₜ* H` a continuous homomorphism with a continuous homomorphic right
+inverse `s`, and `N` its kernel (any subgroup `N` with `x ∈ N ↔ f x = 1`). Then
+`x ↦ (x s(f x)⁻¹, f x)` is an isomorphism of topological groups `G ≃ₜ* N × H`, with inverse
+`(n, h) ↦ n s(h)`. (Not in NSW: the multiplicative analogue of Mathlib's
+`ContinuousLinearEquiv.equivOfRightInverse`, in the namespace Mathlib would use; NSW VIII §2 applies
+it to `|·| : C_k → ℝ_{>0}`.) -/
+-- blueprint: thm:idele-class-one-split
+def ContinuousMulEquiv.kerProdOfRightInverse {G H : Type*} [CommGroup G] [TopologicalSpace G]
+    [IsTopologicalGroup G] [Group H] [TopologicalSpace H] (f : G →ₜ* H) (s : H →ₜ* G)
+    (hs : Function.RightInverse s f) (N : Subgroup G) (hN : ∀ x, x ∈ N ↔ f x = 1) :
+    G ≃ₜ* N × H where
+  toFun x := (⟨x * (s (f x))⁻¹, (hN _).2 (by rw [map_mul, map_inv, hs, mul_inv_cancel])⟩, f x)
+  invFun p := p.1 * s p.2
+  left_inv x := inv_mul_cancel_right x _
+  right_inv p := by
+    have h : f (p.1 * s p.2) = p.2 := by rw [map_mul, (hN _).1 p.1.property, hs, one_mul]
+    exact Prod.ext (Subtype.ext (by simp only [h, mul_inv_cancel_right])) h
+  map_mul' x y := by
+    refine Prod.ext (Subtype.ext ?_) (map_mul f x y)
+    simp only [map_mul, Subgroup.coe_mul, mul_inv, Prod.fst_mul]
+    exact mul_mul_mul_comm _ _ _ _
+  continuous_toFun :=
+    (continuous_id.mul ((map_continuous s).comp (map_continuous f)).inv).subtype_mk _ |>.prodMk
+      (map_continuous f)
+  continuous_invFun :=
+    (continuous_subtypeVal.comp continuous_fst).mul ((map_continuous s).comp continuous_snd)
+
+section kerProdOfRightInverse
+
+variable {G H : Type*} [CommGroup G] [TopologicalSpace G] [IsTopologicalGroup G] [Group H]
+  [TopologicalSpace H] (f : G →ₜ* H) (s : H →ₜ* G) (hs : Function.RightInverse s f) (N : Subgroup G)
+  (hN : ∀ x, x ∈ N ↔ f x = 1)
+
+/-- The first component of `ContinuousMulEquiv.kerProdOfRightInverse`: `x s(f x)⁻¹`. -/
+-- blueprint: thm:idele-class-one-split
+theorem ContinuousMulEquiv.coe_fst_kerProdOfRightInverse (x : G) :
+    ((kerProdOfRightInverse f s hs N hN x).1 : G) = x * (s (f x))⁻¹ :=
+  rfl
+
+/-- The second component of `ContinuousMulEquiv.kerProdOfRightInverse` is `f`. -/
+-- blueprint: thm:idele-class-one-split
+theorem ContinuousMulEquiv.snd_kerProdOfRightInverse (x : G) :
+    (kerProdOfRightInverse f s hs N hN x).2 = f x :=
+  rfl
+
+/-- The inverse of `ContinuousMulEquiv.kerProdOfRightInverse`: `(n, h) ↦ n s(h)`. -/
+-- blueprint: thm:idele-class-one-split
+theorem ContinuousMulEquiv.kerProdOfRightInverse_symm_apply (p : N × H) :
+    (kerProdOfRightInverse f s hs N hN).symm p = p.1 * s p.2 :=
+  rfl
+
+/-- `ContinuousMulEquiv.kerProdOfRightInverse` is `n ↦ (n, 1)` on the kernel. -/
+-- blueprint: thm:idele-class-one-split
+theorem ContinuousMulEquiv.kerProdOfRightInverse_apply_coe (x : N) :
+    kerProdOfRightInverse f s hs N hN x = (x, 1) := by
+  have hx : f x = 1 := (hN x).1 x.property
+  refine Prod.ext (Subtype.ext ?_) hx
+  rw [coe_fst_kerProdOfRightInverse, hx, map_one, inv_one, mul_one]
+
+end kerProdOfRightInverse
+
+/-- **`mulSingle` is continuous.** The embedding `x ↦ (x at i, 1 elsewhere)` of a factor into a
+restricted product is continuous: its values are integral outside `i`, so it factors through the
+restricted product with respect to the principal filter of the cofinite set `{i}ᶜ`, which carries
+the product topology, followed by the continuous inclusion. (Not in NSW; a general fact about
+restricted products, in the namespace Mathlib would use.) -/
+-- blueprint: thm:idele-class-one-split
+theorem RestrictedProduct.continuous_mulSingle {ι : Type*} {R : ι → Type*} {S : ι → Type*}
+    [∀ i, SetLike (S i) (R i)] {A : ∀ i, S i} [∀ i, One (R i)] [∀ i, OneMemClass (S i) (R i)]
+    [∀ i, TopologicalSpace (R i)] [DecidableEq ι] (i : ι) :
+    Continuous (RestrictedProduct.mulSingle A i) := by
+  have hT : Filter.cofinite ≤ Filter.principal ({i}ᶜ : Set ι) :=
+    Filter.le_principal_iff.2 (Set.finite_singleton i).compl_mem_cofinite
+  -- `mulSingle A i` into the restricted product along `𝓟 {i}ᶜ` (product topology)
+  have hc : Continuous fun x : R i ↦ RestrictedProduct.mk (A := fun j ↦ (A j : Set (R j)))
+      (𝓕 := Filter.principal {i}ᶜ) (Pi.mulSingle i x) (Filter.eventually_principal.2 fun _ hj ↦
+        (Pi.mulSingle_eq_of_ne (Set.mem_compl_singleton_iff.1 hj) x).symm ▸ one_mem (A _)) :=
+    RestrictedProduct.continuous_rng_of_principal_iff_forall.2 fun j ↦
+      (continuous_apply j).comp (_root_.continuous_mulSingle i)
+  exact (RestrictedProduct.continuous_inclusion hT).comp hc
+
+namespace NumberField.InfinitePlace.Completion
+
+variable {K : Type*} [Field K] (v : InfinitePlace K)
+
+open scoped Classical in
+/-- The embedding `ℝ → K_v` of the real numbers into the completion at an infinite place `v`: the
+inverse of `K_v ≅ ℝ` (`ringEquivRealOfIsReal`) at a real place, and `ℝ ⊆ ℂ ≅ K_v`
+(`ringEquivComplexOfIsComplex`) at a complex place, where it does not depend on the choice of the
+complex embedding, complex conjugation being trivial on `ℝ`. It is an isometry (`norm_ofReal`).
+(Not in NSW: NSW VIII §2 uses the subgroup `ℝ_{>0}` of `k_𝔭ˣ` at an infinite prime `𝔭`.) -/
+-- blueprint: thm:idele-class-one-split
+def ofReal : ℝ →+* v.Completion :=
+  if hv : v.IsReal then (ringEquivRealOfIsReal hv).symm.toRingHom
+  else (ringEquivComplexOfIsComplex (not_isReal_iff_isComplex.1 hv)).symm.toRingHom.comp
+    Complex.ofRealHom
+
+/-- The embedding `ℝ → K_v` at an infinite place preserves the norm: `‖x‖_v = |x|`, since
+`K_v ≅ ℝ` (real place) and `K_v ≅ ℂ` (complex place) are isometries
+(`isometry_extensionEmbeddingOfIsReal`, `isometry_extensionEmbedding`). -/
+-- blueprint: thm:idele-class-one-split
+theorem norm_ofReal (x : ℝ) : ‖ofReal v x‖ = ‖x‖ := by
+  unfold ofReal
+  split_ifs with hv
+  · have h := (AddMonoidHomClass.isometry_iff_norm _).1 (isometry_extensionEmbeddingOfIsReal hv)
+      ((ringEquivRealOfIsReal hv).symm x)
+    rw [← ringEquivRealOfIsReal_apply, RingEquiv.apply_symm_apply] at h
+    exact h.symm
+  · have hv' := not_isReal_iff_isComplex.1 hv
+    have h := (AddMonoidHomClass.isometry_iff_norm _).1 (isometry_extensionEmbedding v)
+      ((ringEquivComplexOfIsComplex hv').symm x)
+    rw [← ringEquivComplexOfIsComplex_apply hv', RingEquiv.apply_symm_apply] at h
+    exact h.symm.trans (Complex.norm_real x)
+
+/-- The embedding `ℝ → K_v` at an infinite place is an isometry. -/
+-- blueprint: thm:idele-class-one-split
+theorem isometry_ofReal : Isometry (ofReal v) :=
+  AddMonoidHomClass.isometry_of_norm _ (norm_ofReal v)
+
+end NumberField.InfinitePlace.Completion
+
+namespace IsGlobalField
+
+variable (K : Type*) [Field K]
+
+/-- The embedding `K_vˣ → J_K`, `x ↦ (x at v, 1 elsewhere)`, is continuous: it is induced by the
+continuous embedding `K_v → 𝔸_K` (`RestrictedProduct.continuous_mulSingle`). -/
+-- blueprint: thm:idele-class-one-split
+theorem IdeleGroup.continuous_ofCompletion (v : Place K) :
+    Continuous (IdeleGroup.ofCompletion K v) := by
+  classical
+  exact Continuous.units_map _ (RestrictedProduct.continuous_mulSingle (R := Place.completion) v)
+
+variable [IsGlobalField K]
+
+/-- The idèle `x` at `v`, `1` elsewhere, has absolute value `|x|_v`: `|ι_v x| = |x|_v`. -/
+-- blueprint: thm:idele-class-one-split
+theorem IdeleGroup.absValue_ofCompletion (v : Place K) (x : (v.completion)ˣ) :
+    (IdeleGroup.absValue K (IdeleGroup.ofCompletion K v x) : ℝ≥0) = v.normalizedAbs x := by
+  classical
+  rw [IdeleGroup.coe_absValue_apply, finprod_eq_single _ v fun u hu ↦ ?_]
+  · exact congrArg v.normalizedAbs
+      (Pi.mulSingle_eq_same (M := Place.completion) v (x : v.completion))
+  · exact (congrArg u.normalizedAbs (Pi.mulSingle_eq_of_ne (M := Place.completion) hu
+      (x : v.completion))).trans u.normalizedAbs_one
+
+/-- At an infinite place `w`, the idèle `x` at `w`, `1` elsewhere, has absolute value
+`|x|_w = ‖x‖^{m_w}`. -/
+-- blueprint: thm:idele-class-one-split
+theorem IdeleGroup.absValue_ofCompletion_inr (w : InfinitePlace K) (x : (w.Completion)ˣ) :
+    (IdeleGroup.absValue K (IdeleGroup.ofCompletion K (Sum.inr w) x) : ℝ≥0) =
+      ‖(x : w.Completion)‖₊ ^ w.mult :=
+  (IdeleGroup.absValue_ofCompletion K (Sum.inr w) x).trans (Place.normalizedAbs_inr w x)
+
+/-- The principal idèles lie in the kernel of the absolute value: the product formula
+`IdeleGroup.absValue_unitEmbedding`. -/
+-- blueprint: thm:idele-class-one-split
+theorem IdeleGroup.principalSubgroup_le_ker_absValue :
+    IdeleGroup.principalSubgroup K ≤ (IdeleGroup.absValue K).toMonoidHom.ker := by
+  rintro _ ⟨x, rfl⟩
+  exact IdeleGroup.absValue_unitEmbedding K x
+
+namespace IdeleClassGroup
+
+/-- The embedding `K_vˣ → C_K` is continuous. -/
+-- blueprint: thm:idele-class-one-split
+theorem continuous_ofCompletion (v : Place K) : Continuous (ofCompletion K v) :=
+  QuotientGroup.continuous_mk.comp (IdeleGroup.continuous_ofCompletion K v)
+
+/-- The **absolute value** on the idèle class group, `|·| : C_K →ₜ* ℝ≥0ˣ`, induced by
+`IdeleGroup.absValue`, which is trivial on `Kˣ` by the product formula; it is continuous, `C_K`
+carrying the quotient topology. (NSW VIII §1, before (8.1.25): "which is trivial on `kˣ`, and
+hence induces a homomorphism `| | : C_k → ℝ^×_+`".) -/
+-- blueprint: thm:idele-class-one-split
+def absValue : IdeleClassGroup K →ₜ* ℝ≥0ˣ where
+  toMonoidHom := QuotientGroup.lift _ (IdeleGroup.absValue K).toMonoidHom
+    (IdeleGroup.principalSubgroup_le_ker_absValue K)
+  continuous_toFun :=
+    (QuotientGroup.isQuotientMap_mk _).continuous_iff.2 (IdeleGroup.absValue K).continuous
+
+/-- The absolute value of the class of an idèle `α` is `|α|`. -/
+-- blueprint: thm:idele-class-one-split
+@[simp]
+theorem absValue_mk (α : IdeleGroup K) : absValue K α = IdeleGroup.absValue K α :=
+  rfl
+
+/-- `C_K^0` is the kernel of the absolute value on `C_K` (NSW VIII §1:
+`C_k^0 = {x ∈ C_k | |x| = 1}`). -/
+-- blueprint: thm:idele-class-one-split
+theorem absValueOne_eq_ker : absValueOne K = (absValue K : IdeleClassGroup K →* ℝ≥0ˣ).ker :=
+  (QuotientGroup.ker_lift _ _ (IdeleGroup.principalSubgroup_le_ker_absValue K)).symm
+
+/-- An idèle class lies in `C_K^0` iff its absolute value is `1`. -/
+-- blueprint: thm:idele-class-one-split
+theorem mem_absValueOne_iff (x : IdeleClassGroup K) : x ∈ absValueOne K ↔ absValue K x = 1 := by
+  rw [absValueOne_eq_ker]
+  exact MonoidHom.mem_ker
+
+/-- The continuous **section of the absolute value at an infinite place** `w`,
+`s : ℝ_{>0} →ₜ* C_K` (NSW VIII §2, before (8.2.1)): the inverse of the restriction of `|·|` to the
+subgroup `ℝ_{>0}` of `K_wˣ ⊆ C_K`, i.e. `r ↦ r^{1/m_w} ∈ ℝ_{>0} ⊆ K_wˣ` with `m_w = 1` at a real
+and `m_w = 2` at a complex place (`NumberField.InfinitePlace.mult`), the normalised absolute value
+`|x|_w = ‖x‖^{m_w}` being squared at a complex place. -/
+-- blueprint: thm:idele-class-one-split
+def absValueSection (w : InfinitePlace K) : ℝ≥0ˣ →ₜ* IdeleClassGroup K where
+  toMonoidHom := MonoidHom.comp (N := (w.Completion)ˣ) (ofCompletion K (Sum.inr w)) <| Units.map
+    { toFun r := InfinitePlace.Completion.ofReal w (r ^ (w.mult : ℝ)⁻¹ : ℝ≥0)
+      map_one' := by rw [NNReal.one_rpow, NNReal.coe_one, map_one]
+      map_mul' a b := by rw [NNReal.mul_rpow, NNReal.coe_mul, map_mul] }
+  continuous_toFun := by
+    have h : Continuous fun r : ℝ≥0 ↦
+        InfinitePlace.Completion.ofReal w (r ^ (w.mult : ℝ)⁻¹ : ℝ≥0) :=
+      (InfinitePlace.Completion.isometry_ofReal w).continuous.comp <| NNReal.continuous_coe.comp <|
+        NNReal.continuous_rpow_const (inv_nonneg.2 (Nat.cast_nonneg _))
+    -- `ofCompletion` at `Sum.inr w`, with its domain written `(w.Completion)ˣ`
+    have h' : Continuous fun y : (w.Completion)ˣ ↦ ofCompletion K (Sum.inr w) y :=
+      continuous_ofCompletion K (Sum.inr w)
+    exact h'.comp (Continuous.units_map _ h)
+
+/-- `s` is a section of the absolute value: `|s(r)| = (r^{1/m_w})^{m_w} = r`. -/
+-- blueprint: thm:idele-class-one-split
+theorem absValue_absValueSection (w : InfinitePlace K) (r : ℝ≥0ˣ) :
+    absValue K (absValueSection K w r) = r := by
+  refine Units.ext ((IdeleGroup.absValue_ofCompletion_inr K w _).trans ?_)
+  rw [← NNReal.coe_inj, NNReal.coe_pow, coe_nnNorm, Units.coe_map, MonoidHom.coe_mk,
+    OneHom.coe_mk, InfinitePlace.Completion.norm_ofReal, Real.norm_of_nonneg (NNReal.coe_nonneg _),
+    ← NNReal.coe_pow, NNReal.rpow_inv_natCast_pow _ InfinitePlace.mult_ne_zero]
+
 /-- For a number field, `C_K ≅ C_K^0 × ℝ_{>0}` as topological groups, through a section of the
-absolute value at an archimedean place. (NSW VIII §1 (8.1.26); for function fields, `C_K^0` is the
-kernel of the degree and the surjectivity of `deg` is
-`IsGlobalField.IdeleClassGroup.degree_surjective`.) -/
+absolute value at an archimedean place. (NSW VIII §2, before (8.2.1); for function fields, `C_K^0`
+is the kernel of the degree, NSW before (8.1.26), and the surjectivity of `deg` is
+`IsGlobalField.IdeleClassGroup.degree_surjective`.)
+
+Construction (NSW): with `s = absValueSection K w₀` the section of `|·|` at an infinite place `w₀`,
+`α ↦ (α s(|α|)⁻¹, |α|)`, with inverse `(x, r) ↦ x s(r)`
+(`ContinuousMulEquiv.kerProdOfRightInverse`). The isomorphism depends on the choice of `w₀`
+(NSW: "for any infinite prime"); `w₀` is an arbitrary infinite place, `Classical.arbitrary`, as
+Mathlib's `NumberField.Units.dirichletUnitTheorem.w₀`. -/
 -- blueprint: thm:idele-class-one-split
 def absValueOneProdEquiv [NumberField K] : IdeleClassGroup K ≃ₜ* absValueOne K × ℝ≥0ˣ :=
-  sorry
+  ContinuousMulEquiv.kerProdOfRightInverse (absValue K)
+    (absValueSection K (Classical.arbitrary (InfinitePlace K)))
+    (fun r ↦ absValue_absValueSection K (Classical.arbitrary (InfinitePlace K)) r) (absValueOne K)
+    (mem_absValueOne_iff K)
 
 /-- `absValueOneProdEquiv` is the absolute value on the second factor and the identity on
 `C_K^0`. -/
@@ -1039,8 +1338,9 @@ def absValueOneProdEquiv [NumberField K] : IdeleClassGroup K ≃ₜ* absValueOne
 theorem absValueOneProdEquiv_apply [NumberField K] :
     (∀ α : IdeleGroup K,
       (absValueOneProdEquiv K (QuotientGroup.mk α)).2 = IdeleGroup.absValue K α) ∧
-      ∀ x : absValueOne K, absValueOneProdEquiv K x = (x, 1) :=
-  sorry
+      ∀ x : absValueOne K, absValueOneProdEquiv K x = (x, 1) := by
+  exact ⟨fun α ↦ ContinuousMulEquiv.snd_kerProdOfRightInverse .., fun x ↦
+    ContinuousMulEquiv.kerProdOfRightInverse_apply_coe ..⟩
 
 end IdeleClassGroup
 
