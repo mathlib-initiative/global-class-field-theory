@@ -413,7 +413,8 @@ subring of $K$, and the density of $K$ in $K_v$. (Mathlib.)
 \label{def:finite-place-intrinsic}
 \lean{IsGlobalField.FinitePlace, IsGlobalField.FinitePlace.toHeightOneSpectrum,
   IsGlobalField.FinitePlace.completion, IsGlobalField.FinitePlace.integers,
-  IsDedekindDomain.HeightOneSpectrum.toFinitePlace}
+  IsDedekindDomain.HeightOneSpectrum.toFinitePlace,
+  IsDedekindDomain.HeightOneSpectrum.coe_toFinitePlace}
 \leanok
 \uses{def:finite-place}
 For a field $K$, \texttt{IsGlobalField.FinitePlace K := \{A : ValuationSubring K //
@@ -570,15 +571,23 @@ field), and $t\notin\OO_\infty$.
 
 \begin{theorem}[Places of a number field]
 \label{thm:nf-places}
-\lean{NumberField.finitePlaceEquiv}
+\lean{NumberField.finitePlaceEquiv, NumberField.finitePlaceEquiv_apply,
+  NumberField.RingOfIntegers.algebraMap_mem_valuationSubring}
+\leanok
 \uses{def:finite-place-intrinsic, def:number-field, thm:height-one-to-finite-place}
 For a number field $K$, \texttt{toFinitePlace} is a bijection
-$\mathtt{HeightOneSpectrum}(\OO_K)\simeq\mathtt{IsGlobalField.FinitePlace\ K}$. (NSW VIII~\S1,
-implicit.)
+$\mathtt{HeightOneSpectrum}(\OO_K)\simeq\mathtt{IsGlobalField.FinitePlace\ K}$. On the way: every
+valuation subring of a field $K$ contains $\OO_K$, so the converse in
+Theorem~\ref{thm:height-one-to-finite-place} (a finite place $A$ of $K$ containing a Dedekind
+domain $R$ with fraction field $K$ is $\mathtt{toFinitePlace}\,v$ for $v=\mathfrak m_A\cap R$)
+applies to $R=\OO_K$. (NSW VIII~\S1, implicit.)
 \end{theorem}
 \begin{proof}
-A discrete valuation subring $A$ contains $\Z$ and is integrally closed, hence contains $\OO_K$, and
-is the localisation of $\OO_K$ at $\mathfrak m_A\cap\OO_K\ne0$.
+\leanok
+A valuation subring $A$ contains $\Z$ and is integrally closed, hence contains $\OO_K$. A discrete
+valuation ring is not a field, so a finite place is not $K$; by the converse in
+Theorem~\ref{thm:height-one-to-finite-place} it is the localisation $(\OO_K)_v$ at the height-one
+prime $v=\mathfrak m_A\cap\OO_K$. Injectivity is Theorem~\ref{thm:height-one-to-finite-place}.
 \end{proof}
 
 \begin{definition}[Places of a global field]
@@ -1095,6 +1104,7 @@ closure $B$ of the discrete valuation ring $v$ in $L$ at maximal ideals over $\m
 \begin{definition}[Decomposition groups]
 \label{def:decomposition-group}
 \lean{IsGlobalField.Place.decompositionGroup}
+\leanok
 \uses{def:place-action}
 $G_w=\mathtt{MulAction.stabilizer}\ \Gal(L/K)\ w$ (an \texttt{abbrev}). (NSW VIII~\S1: $G_\mathfrak p$.)
 \end{definition}
@@ -1285,14 +1295,39 @@ $w$ complex), and the stabiliser of $w$ in $\Gal(L/K)$ is trivial, resp.\ of ord
 
 \begin{theorem}[Archimedean decomposition groups]
 \label{thm:arch-galois}
-\lean{NumberField.InfinitePlace.isGalois_completion, NumberField.InfinitePlace.decompositionGroupMulEquivGal}
+\lean{NumberField.InfinitePlace.isGalois_completion, NumberField.InfinitePlace.decompositionGroupMulEquivGal,
+  NumberField.InfinitePlace.decompositionGroupMulEquivGal_apply,
+  NumberField.InfinitePlace.apply_eq_of_mem_stabilizer,
+  NumberField.InfinitePlace.finiteDimensional_completion,
+  NumberField.InfinitePlace.extendDecompositionGroup,
+  NumberField.InfinitePlace.extendDecompositionGroup_algebraMap,
+  NumberField.InfinitePlace.extendDecompositionGroup_injective,
+  NumberField.InfinitePlace.card_stabilizer_eq_finrank,
+  NumberField.InfinitePlace.bijective_extendDecompositionGroup,
+  WithAbs.isometry_congr, AbsoluteValue.Completion.congr, AbsoluteValue.Completion.coe_congr,
+  AbsoluteValue.Completion.congr_coe, AbsoluteValue.Completion.isometry_congr,
+  AbsoluteValue.Completion.continuous_congr, AbsoluteValue.Completion.congr_refl,
+  AbsoluteValue.Completion.congr_trans}
+\leanok
 \uses{def:arch-local-field, def:decomposition-group}
 For $L/K$ Galois and $w\mid v$ infinite places, $L_w/K_v$ is Galois and restriction gives
-$\Gal(L_w/K_v)\cong G_w$ (order $1$ or $2$), compatible with $L\subseteq L_w$. (NSW VIII~\S1.)
+$\Gal(L_w/K_v)\cong G_w$ (order $1$ or $2$), compatible with $L\subseteq L_w$: the inverse
+$\sigma\mapsto\hat\sigma$ satisfies $\hat\sigma(x)=\sigma(x)$ for $x\in L\subseteq L_w$. (NSW VIII~\S1.)
+Mathlib form of the extension step: a ring isomorphism $f\colon K\to L$ with $w\circ f=v$ for absolute
+values $v$, $w$ extends to a ring isomorphism of the completions $K_v\to L_w$
+(\texttt{AbsoluteValue.Completion.congr}).
 \end{theorem}
 \begin{proof}
-If $G_w=1$ both are trivial; otherwise $G_w=\{1,\sigma\}$ with $\sigma$ complex conjugation on $L_w=\C$
-over $K_v=\R$.
+\leanok
+An element $\sigma\in G_w$ satisfies $w\circ\sigma^{-1}=\sigma w=w$, so $\sigma$ is an isometry of $L$
+for $w$ and extends by continuity to a ring automorphism $\hat\sigma$ of $L_w$; it fixes $K$, which
+is dense in $K_v$, so $\hat\sigma$ is $K_v$-linear, and $\sigma\mapsto\hat\sigma$ is a homomorphism
+$G_w\to\Gal(L_w/K_v)$ with $\hat\sigma|_L=\sigma$, injective because $L\to L_w$ is. Both $\#G_w$ and
+$[L_w:K_v]$ are $1$ if $w$ is unramified over $K$ and $2$ otherwise (Mathlib's
+\texttt{card\_stabilizer}, \texttt{IsUnramified.finrank\_eq\_one}, \texttt{IsRamified.finrank\_eq\_two}:
+if $G_w=\{1,\sigma\}$, then $\sigma$ is complex conjugation on $L_w=\C$ over $K_v=\R$). Hence
+$\#\mathrm{Aut}(L_w/K_v)\le[L_w:K_v]=\#G_w$ makes $\sigma\mapsto\hat\sigma$ bijective, so
+$\#\mathrm{Aut}(L_w/K_v)=[L_w:K_v]$ and $L_w/K_v$ is Galois.
 \end{proof}
 
 % =====================================================================================
@@ -1799,6 +1834,15 @@ isomorphism exists because $\mathrm{Hom}_{\Q[G]}(\Q M_1,\Q M_2)\otimes\R=\mathrm
 $\det$ is a nonzero polynomial on it. So $M_2$ contains a $G$-stable sublattice isomorphic to $M_1$
 of finite index; finite modules have $h=1$ (\texttt{herbrandG\_eq\_one\_of\_finite}) and $h$ is
 multiplicative (\texttt{herbrandG\_mul}).
+
+Formalised in this form on integral matrices by the CFT\_clean proposal
+\texttt{upstream/cft/0004-herbrand-lattice} (pending the pin bump): in $\Z$-bases of $M_1$, $M_2$
+that are $\R$-bases of $V$ the actions are integral matrices $R_1(g)$, $R_2(g)$, conjugate over $\R$
+by the change-of-basis matrix $P$; the integral polynomial $X\mapsto\det\sum_{g\in G}R_2(g)XR_1(g)^{-1}$
+takes the value $(\#G)^{\dim V}\det P\neq0$ at $X=P$, hence is nonzero at some integral matrix $Z$,
+and $Y=\sum_{g}R_2(g)ZR_1(g)^{-1}$ defines an injective $G$-map $M_1\to M_2$ whose cokernel is killed by
+$\det Y$. Both Herbrand quotients are defined because $M_1$, $M_2$ are finitely generated
+(\texttt{TateCohomology.finite\_tateCohomology}).
 \end{proof}
 
 \begin{theorem}[The $S$-unit logarithmic lattice]
@@ -1891,14 +1935,31 @@ Artin--Schreier symbol and range of a local field of characteristic $p$. (local-
 
 \begin{definition}[Kummer extensions and the Kummer pairing]
 \label{def:kummer-pairing}
-\lean{Field.kummerExtension, Field.kummerPairing, Field.kummerPairing_spec}
+\lean{Field.kummerExtension, Field.kummerPairing, Field.kummerPairing_spec,
+  Field.mem_kummerExtension_of_pow_eq, Field.apply_div_self_pow_eq_one,
+  Field.apply_div_self_eq_of_pow_eq, Field.kummerRootOfUnity, Field.algebraMap_kummerRootOfUnity,
+  Field.kummerRootOfUnity_mul_right, Field.kummerRootOfUnity_mul_left,
+  Field.kummerPairing_spec_of_forall_exists_pow_eq}
 \uses{def:kummer-cyclic}
+\leanok
 Let $n$ be invertible in $K$, $\mu_n\subseteq K$, $\Omega$ a separable closure, and
 $K^{\times n}\le\Delta\le K^\times$ with $\Delta/K^{\times n}$ finite.
 \texttt{Field.kummerExtension Ω Δ n : IntermediateField K Ω} is $K(\{a^{1/n}:a\in\Delta\})$, and
 \texttt{Field.kummerPairing} is
 $\Gal(K(\Delta^{1/n})/K)\times\Delta/K^{\times n}\to\mu_n$, $(\sigma,a)\mapsto\sigma(\alpha)/\alpha$ for any
-$\alpha^n=a$. (NSW VII~\S2 uses Kummer theory; statement standard.)
+$\alpha^n=a$. (NSW (6.2.2), the Kummer correspondence for the maximal abelian extension of exponent $n$;
+the finite-$\Delta$ form here is its standard finite-level version.)
+
+The value $\sigma(\alpha)/\alpha$ lies in $\mu_n(K)$ and depends only on $\alpha^n$, since two $n$-th roots
+of $a$ differ by an element of $\mu_n\subseteq K$, which $\sigma$ fixes
+(\texttt{Field.apply\_div\_self\_eq\_of\_pow\_eq}, \texttt{Field.kummerRootOfUnity}); hence the pairing
+is bimultiplicative. In Lean the pairing is defined for every $\Omega$: by this formula when every
+$a\in\Delta$ has an $n$-th root in $\Omega$ (always the case for $\Omega$ separably closed and $n$ invertible
+in $K$), and as the trivial pairing otherwise, where the formula, which then lives only on the
+subgroup of those $a$ having a root, need not extend bimultiplicatively to $\Delta$. Its defining
+property is \texttt{Field.kummerPairing\_spec\_of\_forall\_exists\_pow\_eq}.
+\texttt{Field.kummerPairing\_spec} is the form under the node's hypotheses (\texttt{[IsSepClosed Ω]},
+$n$ invertible in $K$), derived from \texttt{Field.kummerPairing\_spec\_of\_forall\_exists\_pow\_eq}.
 \end{definition}
 
 \begin{theorem}[Kummer extensions are abelian of exponent $n$]
