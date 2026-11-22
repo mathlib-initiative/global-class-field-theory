@@ -125,4 +125,7 @@ notes: |
     the LocalFieldAtPlace.lean docstring follows), dashboard/SUMMARY.md and scripts/.sorry-baseline
     regenerated on the merged tree: 301 (main) - 1 = 300; Lean (SIdeles.lean, CongruenceSubgroup.lean)
     and blueprint auto-merged, disjoint from this task. The proposal README's update re-measured on the
-    merged tree; its adoption diff still applies (`git apply --check`).
+    merged tree; its adoption diff still applies (`git apply --check`). Merged-tree validation: `lake build`
+    green (10938 jobs); `blueprint_dag_check.py --lean` OK; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT
+    GATE PASS (census 300 <= 300, dashboard fresh, AXIOM SWEEP PASS 1390 decls / 323 sorryAx (main 1389 /
+    324), anchoring and naming OK, 0 own-module warnings, 236 sorry notices (main 237), 0 strict, pins OK).
