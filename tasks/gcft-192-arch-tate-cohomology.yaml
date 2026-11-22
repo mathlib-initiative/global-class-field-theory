@@ -66,12 +66,12 @@ notes: |
   @487df02). Sorry count at filing: 3 in 3 declaration(s).
 
   Completed 2026-11-22 by the gcft-192 worker (branched at main @ed79784; merged with main @7e450d0 —
-  clean, nothing on main touches `Archimedean/Basic.lean` — and then with main @1affa23, carrying
-  gcft-141, with bookkeeping-only conflicts in `dashboard/SUMMARY.md`, `scripts/.sorry-baseline`
-  (both regenerated on the merged tree) and `tasks/gcft-03-dagcheck-proved-leanok.yaml` (union of the two
-  tasks' entries, counts re-taken on the merged tree)). All three listed sorries are gone: census
-  343 -> 340 against main @7e450d0, and 337 (main @1affa23) -> 334 on the final merged tree (baseline
-  reset to 334). Every declaration of the node, old and
+  clean, nothing on main touches `Archimedean/Basic.lean` — then with main @1affa23 (gcft-141) and main
+  @d35c636 (gcft-104), each time with bookkeeping-only conflicts in `dashboard/SUMMARY.md`,
+  `scripts/.sorry-baseline` (both regenerated on the merged tree) and
+  `tasks/gcft-03-dagcheck-proved-leanok.yaml` (union of the tasks' entries, counts re-taken on the merged
+  tree)). All three listed sorries are gone: census 343 -> 340 against main @7e450d0, 337 -> 334 against
+  main @1affa23, and 336 (main @d35c636) -> 333 on the final merged tree (baseline reset to 333). Every declaration of the node, old and
   new, is axiom-clean (`[propext, Classical.choice, Quot.sound]` by `#print axioms`); 0 own-module
   warnings; no debt marker of any class (no `set_option`, `erw`, `change`/`convert`, `attribute [local
   instance]`, `@[implicit_reducible]`); `dashboard/annotations.json` untouched. No statement edited (the
@@ -105,9 +105,9 @@ notes: |
   formal route; proof-level `\uses{def:galois-units-rep, def:tate-toolkit}`; the reuse node
   `def:tate-toolkit` lists the three CFT_clean names now used (`TateCohomology.normCoinvariantsToInvariants`,
   `tateCohomologyIsoNormQuotient`, `tateCohomologyIsoGroupCohomology`; they resolve upstream).
-  `blueprint_dag_check.py`: static OK (52 `\leanok` nodes, 634 names, 312 reused / 322 NEW on the final
-  merged tree); `--lean` FAILS only on the known proved-in-repo false alarm, now 71 names (the 59 of main
-  @1affa23 + this task's 12) -> recorded in `tasks/gcft-03-dagcheck-proved-leanok.yaml` (scope +=
+  `blueprint_dag_check.py`: static OK (53 `\leanok` nodes, 634 names, 313 reused / 321 NEW on the final
+  merged tree); `--lean` FAILS only on the known proved-in-repo false alarm, now 72 names (the 60 of main
+  @d35c636 + this task's 12) -> recorded in `tasks/gcft-03-dagcheck-proved-leanok.yaml` (scope +=
   `thm:arch-tate-cohomology`, `depends_on` += this task).
   Bookkeeping: `dashboard/upstream-suggestions.md` S16 updated (three more PR-able `Gal(ℂ/ℝ)`
   declarations; index row and an *Update* paragraph).
