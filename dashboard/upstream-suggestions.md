@@ -53,6 +53,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S33 | Higher unit groups `U^{(γ)} = {u ∈ Kˣ : v(u) = 1, v(u − 1) ≤ γ}` of a valued field as a `Subgroup Kˣ` (generalising `ValuationSubring.principalUnitGroup`), filtered in `γ`, open when `[Valued K Γ₀]` | `RingTheory/Valuation/ValuationSubring` (algebra), `Topology/Algebra/Valued/ValuationTopology` (openness) | nothing sorried; the three subgroup obligations of `NumberField.Modulus.congruenceSubgroup` (`def:congruence-subgroup`, proved at gcft-333 by hand) and `U_v^{(n)}` by name for `thm:idele-class-ray-class`, `def:conductor`, `thm:conductor-ramified` | proposed (filed by the reviewer at the gcft-333 review; local-cft's `LocalField.higherUnitGroup` is the local-field `ℕ`-indexed specialisation, listed in its `UPSTREAM.md`) |
 | S34 | Weak approximation for finite and infinite places: the `v`-adic absolute value `HeightOneSpectrum.adicAbv` is nontrivial, is `≤ 1` exactly on the `v`-integers and makes `K → K_v` continuous; `K` is dense in `AbsoluteValue.Completion`; an archimedean place is inequivalent to a nonarchimedean absolute value | `RingTheory/DedekindDomain/AdicValuation/Valuation` (+ `…/Completion` with `Analysis/Normed/Field/WithAbs` for the continuity lemma), `Analysis/Normed/Field/WithAbs`, `NumberTheory/NumberField/InfinitePlace/Basic` | `thm:weak-approximation` (sorry-free since gcft-126) | proposed (→ `TechDebt.md` M22, numbered at the gcft-126 review on the merged tree; S28 on the branch, S31 and S32 at the worker's merges with `main` @ `5557f05` and @ `d21ac13`, S33 at the reviewer's first merge with `main` @ `b04818c` at the gcft-126 approval review, where gcft-129 had meanwhile taken S32, **S34** since the reviewer's second merge there, with `main` @ `9e1c1d8`, where gcft-333 had meanwhile taken S33 — the gcft-126 task notes, kept verbatim, say S32 and mean this row; proved at gcft-126; the four import-minimal probes and the not-in-Mathlib greps re-run by the reviewer, 2026-11-22 — genuine gaps) |
 | S35 | A discrete valuation ring with finite residue field has finite quotients (`Ring.HasFiniteQuotients.of_isDiscreteValuationRing`; proof ready) | `RingTheory/Ideal/Quotient/HasFiniteQuotients/Basic` (or a new `…/HasFiniteQuotients/DiscreteValuationRing`) | `thm:finite-place-local-field` (`IsGlobalField.FinitePlace.instHasFiniteQuotients`, proved at gcft-115; PR = move) | proposed (filed by the gcft-115 worker, 2026-11-22; S32 on the branch, S34 at the worker's merge with `main` @ `9e1c1d8`, where gcft-129 and gcft-333 had taken S32 and S33, **S35** since the reviewer's merge with `main` @ `b5cda3d` at the gcft-115 approval review, where gcft-126 had meanwhile taken S34 — the gcft-115 task notes and the one `S34` token in the module docstring of `Foundations/LocalFieldAtPlace.lean`, kept verbatim, mean this row; import-minimal probe and the not-in-Mathlib greps / `exact?` under `import Mathlib` run by the worker) |
+| S36 | Valuations of fractional ideals of a Dedekind domain: `v((x)) = -log v(x)` for `x ∈ K` (`FractionalIdeal.count_spanSingleton_eq_neg_log_valuation`), nonzero fractional ideals with the same valuations are equal (`FractionalIdeal.eq_of_count_eq`), `z ∈ I ↔ ∀ v, v(z) ≥ v(I)` (`IsDedekindDomain.mem_iff_forall_intValuation_le`); and the fractional ideal `∏_P P^{v_P(x_P)}` of a finite idèle (proofs ready) | `RingTheory/DedekindDomain/AdicValuation/Valuation` (the three lemmas; with `…/Factorization`), `RingTheory/DedekindDomain/FiniteAdeleRing` (the idèle map, restated on `(FiniteAdeleRing R K)ˣ`) | nothing sorried; the Dedekind arithmetic and the map `J_K → I_K` (`IsGlobalField.IdeleGroup.toFractionalIdeal`) of `thm:idele-class-ray-class` (proved at gcft-335; PR = move, the idèle map restated in Mathlib's vocabulary) | proposed (filed by the gcft-335 worker, 2026-11-22; import-minimal `module` probe for the three lemmas and the not-in-Mathlib greps / `exact?` under `import Mathlib` run by the worker) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -1264,3 +1265,43 @@ notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route
   `Mathlib.RingTheory.DiscreteValuationRing.Basic`, `Mathlib.RingTheory.LocalRing.Quotient` and
   `Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic` — each of the three is needed:
   `/tmp/scratch115/probe/ProbeS32{,b,c}.lean`.)
+
+### S36 — valuations of fractional ideals of a Dedekind domain, and the fractional ideal of a finite idèle
+*(filed by the gcft-335 worker, 2026-11-22)*
+- **Target.** The three Dedekind lemmas: `Mathlib/RingTheory/DedekindDomain/AdicValuation/Valuation.lean` (or wherever
+  `FractionalIdeal.count` and `HeightOneSpectrum.valuation` first meet: `count_spanSingleton_eq_neg_log_valuation` and
+  `mem_iff_forall_intValuation_le` need both `Factorization.lean` and `AdicValuation/Valuation.lean`, which do not import
+  each other; `eq_of_count_eq` belongs next to `finprod_heightOneSpectrum_factorization'` in `Factorization.lean`). The
+  idèle map: `Mathlib/RingTheory/DedekindDomain/FiniteAdeleRing.lean`, as
+  `FiniteAdeleRing.toFractionalIdeal : (FiniteAdeleRing R K)ˣ →* (FractionalIdeal R⁰ K)ˣ`.
+- **Statement.** (verbatim from `GlobalClassFieldTheory/IdealTheoretic/CongruenceSubgroup.lean`)
+  ```lean
+  theorem FractionalIdeal.count_spanSingleton_eq_neg_log_valuation {x : K} (hx : x ≠ 0) :
+      count K v (spanSingleton R⁰ x) = -WithZero.log (v.valuation K x)
+  theorem FractionalIdeal.eq_of_count_eq {I J : FractionalIdeal R⁰ K} (hI : I ≠ 0) (hJ : J ≠ 0)
+      (h : ∀ v : HeightOneSpectrum R, count K v I = count K v J) : I = J
+  theorem IsDedekindDomain.mem_iff_forall_intValuation_le {I : Ideal R} (hI : I ≠ ⊥) (z : R) :
+      z ∈ I ↔ ∀ v : HeightOneSpectrum R, v.intValuation z ≤
+        WithZero.exp (-((Associates.mk v.asIdeal).count (Associates.mk I).factors : ℤ))
+  ```
+  (`x = a / b` and `count_coeIdeal` + `intValuation_if_neg`; `finprod_heightOneSpectrum_factorization'`;
+  `Ideal.iInf_maxPowDividing_eq` + `intValuation_le_pow_iff_mem`.) Here they are stated in the `[IsDedekindDomain R]
+  [IsFractionRing R K]` setting of `Factorization.lean`; the first generalises S17's `count_spanSingleton` (for
+  `x ∈ R`) to `x ∈ K`, with the valuation on the right. The idèle map is stated here on this repository's
+  `IsGlobalField.IdeleGroup K` for a number field (`IsGlobalField.IdeleGroup.toFractionalIdeal`, with `ordAt`,
+  `count_toFractionalIdeal`, `toFractionalIdeal_unitEmbedding`: `(a) ↦ (a)`, and `toFractionalIdeal_eq_one_iff`: kernel the
+  idèles that are units at every finite place); in Mathlib it would live on the finite idèles `(FiniteAdeleRing R K)ˣ`
+  of any Dedekind domain, defined by the same `finprod` and characterised by `count v (toFractionalIdeal x) =
+  -log v(x_v)`.
+- **Not already in Mathlib.** At `6c9a0a07`: `grep -rn "FractionalIdeal.count\|count K v"` finds only
+  `Factorization.lean` and `Ideal/Lemmas.lean`, neither of which mentions a valuation; `grep -rn
+  "intValuation_le_pow_iff_mem"` has no `∀ v` / ideal-membership consumer; no `count`-extensionality lemma (only
+  `Associates.eq_of_eq_counts`, for `Associates`); nothing maps (finite) idèles to fractional ideals. Under `import
+  Mathlib`, `exact?` fails on each of the three statements (`/tmp/scratch335/probe.lean`).
+- **Retires here.** Nothing sorried: the Dedekind arithmetic and the idèle map behind
+  `NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup` (`thm:idele-class-ray-class`, proved at gcft-335);
+  `thm:artin-reciprocity-ideals` and `def:ray-class-character` will want `toFractionalIdeal` again.
+- **Status.** proposed (import-minimal `module` probe by the gcft-335 worker, 2026-11-22: the three lemmas and their
+  proofs elaborate verbatim, `#print axioms` = `[propext, Classical.choice, Quot.sound]`, in a scratch whose only
+  imports are `Mathlib.RingTheory.DedekindDomain.Factorization` and
+  `Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation`: `/tmp/scratch335/probe/ProbeS36.lean`.)
