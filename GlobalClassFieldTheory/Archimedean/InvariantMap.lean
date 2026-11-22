@@ -10,6 +10,9 @@ public import GlobalClassFieldTheory.Galois.DecompositionGroup
 public import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.HerbrandG
 public import LocalClassFieldTheory.Compatibility
 public import LocalClassFieldTheory.InvariantMap.Order
+public import LocalClassFieldTheory.Reciprocity
+public import Mathlib.Algebra.Order.Ring.Units
+public import Mathlib.RingTheory.Complex
 
 /-!
 # Archimedean invariant maps and local invariant maps at all places
@@ -29,6 +32,8 @@ and restriction identities of local-cft's `LocalField.inv_inf`/`LocalField.inv_r
   (`Real.fixedFieldBotAlgEquiv`).
 * `OpenNormalSubgroup.instOrderBot`: in a discrete group the trivial subgroup is the least open
   normal subgroup.
+* `ClassFieldTheory.unitsNormResidueMulEquiv`: `Fˣ / N_{E/F}(Eˣ) ≃* Gal(E/F)ᵃᵇ` for a finite Galois
+  extension `E / F` whose unit group is a class module, from CFT_clean's `finiteRec`.
 * `NumberField.InfinitePlace.normResidueMulEquiv`: the archimedean norm residue isomorphism.
 * `IsGlobalField.Place.inv`: the local invariant map at every place.
 
@@ -48,7 +53,10 @@ and restriction identities of local-cft's `LocalField.inv_inf`/`LocalField.inv_r
   `1/2`, and is the unique such isomorphism; `Complex.isZero_tateProfinite_unitsRep_two`:
   `Br(ℂ) = 0`.
 * `NumberField.InfinitePlace.herbrandG_units`, `IsGlobalField.Place.herbrandG_units`.
-* `Real.index_range_norm_complex`.
+* `Real.range_norm_complex`, `Real.index_range_norm_complex`: `N_{ℂ/ℝ}(ℂˣ) = ℝ_{>0}`, of index `2`.
+* `NumberField.InfinitePlace.char_normResidueMulEquiv_eq_inv_cup`: NSW (7.2.12) at infinite
+  places, `χ((a, L_w/K_v)) = inv(a ∪ δχ)`; `NumberField.InfinitePlace.eq_normResidueMulEquiv`:
+  uniqueness; `NumberField.InfinitePlace.IsRamified.normResidueMulEquiv_mk_eq_one_iff`: the sign.
 * `IsGlobalField.Place.inv_inf`, `IsGlobalField.Place.inv_res`.
 
 ## Implementation notes
@@ -68,15 +76,20 @@ the zero group of the trivial layer `ℂ / ℂ`. `Br(ℝ) = colim_U H²(G_ℝ/U,
 `ContinuousCohomology.tateProfinite`) is computed on the layer of the trivial subgroup, which is
 open and terminal because `ℝˢᵉᵖ / ℝ` is finite (`Real.finiteDimensional_separableClosure`); that
 layer is `H²(Gal(ℂ/ℝ), ℂˣ)` along local-cft's `SeparableClosure.quotientCohH2UnitsIso` and
-`ℝˢᵉᵖ ≅ ℂ`, where `Complex.invReal` applies. The remaining `sorry` value (`normResidueMulEquiv`) is
-pinned by its type. Statements over a place `w` of `L` above a place `v` of `K` use the classes
+`ℝˢᵉᵖ ≅ ℂ`, where `Complex.invReal` applies. The norm residue isomorphism
+`NumberField.InfinitePlace.normResidueMulEquiv` is CFT_clean's reciprocity homomorphism `finiteRec`
+for the class module `L_wˣ` of `Gal(L_w/K_v)` at the fundamental class `inv⁻¹(1/[L_w:K_v])`
+(`inv⁻¹(1/2)` for `ℂ/ℝ`), through the field-generic `ClassFieldTheory.unitsNormResidueMulEquiv`;
+`Gal(L_w/K_v)`, of order at most two, is its own abelianization
+(`Group.Abelianization.equivOfIsMulCommutative`). No `sorry` value remains in this file. Statements
+over a place `w` of `L` above a place `v` of `K` use the classes
 `NumberField.InfinitePlace.LiesOver` and `IsGlobalField.Place.LiesOver`, so that towers of
 completions carry scalar-tower structures.
 
 ## References
 
-* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (7.1.4), (7.2.17),
-  (8.1.10)
+* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (3.1.3), (3.1.6),
+  (7.1.4), (7.2.12), (7.2.17), (8.1.10)
 
 ## Tags
 
@@ -474,16 +487,432 @@ theorem herbrandG_units (v : InfinitePlace K) (w : InfinitePlace L) [w.LiesOver 
         Module.finrank v.Completion w.Completion :=
   sorry
 
+end NumberField.InfinitePlace
+
+/-- In a finite group with at most two elements, any two elements different from `1` are equal. -/
+-- blueprint: thm:arch-norm-index
+theorem eq_of_ne_one_of_natCard_le_two {G : Type*} [Group G] [Finite G] (hG : Nat.card G ≤ 2)
+    {x y : G} (hx : x ≠ 1) (hy : y ≠ 1) : x = y := by
+  by_contra hxy
+  have := Fintype.ofFinite G
+  rw [Nat.card_eq_fintype_card] at hG
+  exact hG.not_gt (Fintype.two_lt_card_iff.2 ⟨1, x, y, hx.symm, hy.symm, hxy⟩)
+
+/-- A finite group with at most two elements is commutative. -/
+-- blueprint: thm:arch-norm-index
+theorem isMulCommutative_of_natCard_le_two {G : Type*} [Group G] [Finite G]
+    (hG : Nat.card G ≤ 2) : IsMulCommutative G :=
+  .of_comm fun x y ↦ by
+    by_cases hx : x = 1
+    · rw [hx, one_mul, mul_one]
+    by_cases hy : y = 1
+    · rw [hy, one_mul, mul_one]
+    rw [eq_of_ne_one_of_natCard_le_two hG hx hy]
+
+/-- The only subgroups of a finite group with at most two elements are `⊥` and `⊤` (the analogue of
+Mathlib's `Subgroup.eq_bot_or_eq_top_of_prime_card` that includes the trivial group). -/
+-- blueprint: thm:arch-norm-index
+theorem Subgroup.eq_bot_or_eq_top_of_natCard_le_two {G : Type*} [Group G] [Finite G]
+    (hG : Nat.card G ≤ 2) (H : Subgroup G) : H = ⊥ ∨ H = ⊤ := by
+  refine H.bot_or_exists_ne_one.imp_right fun ⟨x, hxH, hx⟩ ↦ (Subgroup.eq_top_iff' H).2 fun y ↦ ?_
+  by_cases hy : y = 1
+  · exact hy ▸ H.one_mem
+  · exact eq_of_ne_one_of_natCard_le_two hG hx hy ▸ hxH
+
+/-- A group whose multiplication is commutative (the mixin `IsMulCommutative`) is its own
+abelianization: `Abelianization.of` is an isomorphism, with inverse
+`Abelianization.lift (MonoidHom.id H)`. (The `IsMulCommutative` form of Mathlib's
+`Group.Abelianization.equivOfComm`, which asks for a bundled `CommGroup`.) -/
+-- blueprint: thm:arch-norm-index
+def Group.Abelianization.equivOfIsMulCommutative {H : Type*} [Group H] [IsMulCommutative H] :
+    H ≃* Abelianization H where
+  toFun := Abelianization.of
+  invFun := Abelianization.lift (MonoidHom.id H)
+  left_inv _ := rfl
+  right_inv y := QuotientGroup.induction_on y fun _ ↦ rfl
+  map_mul' := map_mul _
+
+namespace TateCohomology
+
+/-- A `G`-module `C` over a finite group whose only subgroups are `⊥` and `⊤` (e.g. a group of
+order at most two, `Subgroup.eq_bot_or_eq_top_of_natCard_le_two`) is a class module as soon as
+`Ĥ¹(G, C) = 0` and `Ĥ²(G, C)` is cyclic of order `#G`: at `H = ⊤` the two conditions are
+transported along CFT_clean's `TateCohomology.tateCohomologyResTopIso`, and the trivial subgroup
+has no cohomology in positive degrees. (NSW (3.1.3).) -/
+-- blueprint: thm:arch-norm-index
+theorem isClassModule_of_forall_eq_bot_or_eq_top {G : Type} [Group G] [Finite G]
+    (hG : ∀ H : Subgroup G, H = ⊥ ∨ H = ⊤) (C : Rep ℤ G)
+    (h1 : letI := Fintype.ofFinite G; Limits.IsZero (tateCohomology C 1))
+    (h2 : letI := Fintype.ofFinite G; Nonempty (tateCohomology C 2 ≃+ ZMod (Nat.card G))) :
+    IsClassModule C := by
+  intro H
+  rcases hG H with rfl | rfl
+  · -- the trivial subgroup: `Ĥⁿ = Hⁿ = 0` for `n = 1, 2`
+    refine ⟨(isZero_groupCohomology_succ_of_subsingleton _ 0).of_iso
+      (tateCohomologyIsoGroupCohomology _ 1), ⟨?_⟩⟩
+    have : Subsingleton (tateCohomology (Rep.res (⊥ : Subgroup G).subtype C) 2) :=
+      ModuleCat.subsingleton_of_isZero ((isZero_groupCohomology_succ_of_subsingleton _ 1).of_iso
+        (tateCohomologyIsoGroupCohomology _ 2))
+    have : Unique (tateCohomology (Rep.res (⊥ : Subgroup G).subtype C) 2) := uniqueOfSubsingleton 0
+    exact (AddEquiv.ofUnique (N := ZMod 1)).trans
+      (ZMod.ringEquivCongr Subgroup.card_bot.symm).toAddEquiv
+  · obtain ⟨e⟩ := h2
+    exact ⟨h1.of_iso (tateCohomologyResTopIso C 1),
+      ⟨((tateCohomologyResTopIso C 2).toLinearEquiv.toAddEquiv.trans e).trans
+        (ZMod.ringEquivCongr Subgroup.card_top.symm).toAddEquiv⟩⟩
+
+end TateCohomology
+
+namespace ClassFieldTheory
+
+/-- If `I : H²(G, C) ≃+ (1/n)ℤ/ℤ`, then `I⁻¹(1/n)` (read in `Ĥ²(G, C)`) is a fundamental class, a
+generator of `Ĥ²(G, C)` (the argument of local-cft's
+`LocalField.isFundamentalClass_fundamentalClass`, for any such `I`). (NSW (3.1.3).) -/
+-- blueprint: thm:arch-norm-index
+theorem isFundamentalClass_symm_cyclicGen {G : Type} [Group G] [Finite G] (C : Rep ℤ G) {n : ℕ}
+    (I : groupCohomology C 2 ≃+ cyclicTarget n) :
+    TateCohomology.IsFundamentalClass C
+      ((TateCohomology.tateCohomologyIsoGroupCohomology C 2).inv.hom
+        (I.symm ⟨cyclicGen n, AddSubgroup.mem_zmultiples _⟩)) := by
+  rw [TateCohomology.isFundamentalClass_iff, eq_top_iff]
+  intro y _
+  set i := TateCohomology.tateCohomologyIsoGroupCohomology C 2
+  -- `I (i y) = k • (1/n)`, hence `i y = k • I⁻¹(1/n)`
+  obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.1 (I (i.hom.hom y)).property
+  refine AddSubgroup.mem_zmultiples_iff.2 ⟨k, ?_⟩
+  have hx : k • I.symm ⟨cyclicGen n, AddSubgroup.mem_zmultiples _⟩ = i.hom.hom y := by
+    rw [← map_zsmul, AddEquiv.symm_apply_eq]
+    exact Subtype.ext hk
+  rw [← map_zsmul, hx, ← ModuleCat.comp_apply, Iso.hom_inv_id, ModuleCat.id_apply]
+
+variable (F E : Type) [Field F] [Field E] [Algebra F E] [FiniteDimensional F E] [IsGalois F E]
+
+/-- **The norm residue isomorphism of a class module of units**: for a finite Galois extension
+`E / F` such that `Eˣ` is a class module for `Gal(E/F)` (`hC`) and a fundamental class
+`u ∈ H²(Gal(E/F), Eˣ)` (`hu`), CFT_clean's reciprocity homomorphism `ClassFieldTheory.finiteRec`
+at a cocycle representing `u`, precomposed with `Fˣ → (Eˣ)^{Gal(E/F)} = H⁰(Gal(E/F), Eˣ)`, induces
+`Fˣ / N_{E/F}(Eˣ) ≃* Gal(E/F)ᵃᵇ`: its kernel is the norm group (local-cft's
+`ClassFieldTheory.finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff`) and it is onto because
+`finiteRec` is and `(Eˣ)^{Gal(E/F)} = Fˣ`. The map does not depend on the cocycle: it is
+characterised by `hOneQModZIsoHom_unitsNormResidueMulEquiv_mk` (NSW (7.2.12)). This is the
+field-generic core of local-cft's `LocalField.normResidueMulEquiv`, which is its instance at
+`LocalField.fundamentalClass`. (NSW (3.1.6): the reciprocity isomorphism `ρ⁻¹` read on `Fˣ`.) -/
+-- blueprint: thm:arch-norm-index
+def unitsNormResidueMulEquiv (hC : TateCohomology.IsClassModule (Rep.ofAlgebraAutOnUnits F E))
+    (u : groupCohomology (Rep.ofAlgebraAutOnUnits F E) 2)
+    (hu : TateCohomology.IsFundamentalClass (Rep.ofAlgebraAutOnUnits F E)
+      ((TateCohomology.tateCohomologyIsoGroupCohomology (Rep.ofAlgebraAutOnUnits F E) 2).inv.hom
+        u)) :
+    Fˣ ⧸ (Units.map (Algebra.norm F : E →* F)).range ≃* Group.Abelianization Gal(E/F) :=
+  letI : DecidableEq Gal(E/F) := Classical.decEq _
+  -- a cocycle `c` representing `u`
+  have hc := (ModuleCat.epi_iff_surjective
+    (groupCohomology.H2π (Rep.ofAlgebraAutOnUnits F E))).1 inferInstance u
+  have hγ : TateCohomology.IsFundamentalClass (Rep.ofAlgebraAutOnUnits F E)
+      (TateCohomology.tateClassOfCocycle (Rep.ofAlgebraAutOnUnits F E) hc.choose) := by
+    rw [← hc.choose_spec] at hu
+    exact hu
+  -- `Fˣ → (Eˣ)^{Gal(E/F)}`, `x ↦ x`
+  let ι : Additive Fˣ →+ (Rep.ofAlgebraAutOnUnits F E).ρ.invariants :=
+    { toFun := fun x ↦ ⟨Additive.ofMul (Units.map (algebraMap F E : F →* E) x.toMul),
+        fun σ ↦ Additive.toMul.injective <| Units.ext <| σ.commutes _⟩
+      map_zero' := Subtype.ext <| Additive.toMul.injective <| Units.ext (map_one _)
+      map_add' := fun _ _ ↦
+        Subtype.ext <| Additive.toMul.injective <| Units.ext (map_mul _ _ _) }
+  -- `Fˣ → (Eˣ)^{Gal(E/F)} ≅ H⁰(Gal(E/F), Eˣ) → Gal(E/F)ᵃᵇ`
+  let rec_E : Additive Fˣ →+ Additive (Group.Abelianization Gal(E/F)) :=
+    ((finiteRec (Rep.ofAlgebraAutOnUnits F E) hc.choose hC hγ).hom.toAddMonoidHom.comp
+      (groupCohomology.H0Iso (Rep.ofAlgebraAutOnUnits F E)).inv.hom.toAddMonoidHom).comp ι
+  -- the kernel of `rec_E` is exactly the norm group
+  have hker (x : Fˣ) : MonoidHom.toAdditive.symm rec_E x = 1 ↔
+      x ∈ (Units.map (Algebra.norm F : E →* F)).range :=
+    toMul_eq_one.trans (finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff F hc.choose hC hγ x
+      (ι (Additive.ofMul x)) rfl)
+  MulEquiv.ofBijective
+    (QuotientGroup.lift _ (MonoidHom.toAdditive.symm rec_E) fun x hx ↦ (hker x).2 hx)
+    ⟨(injective_iff_map_eq_one _).2 fun q ↦ QuotientGroup.induction_on q fun x hx ↦
+        (QuotientGroup.eq_one_iff x).2 ((hker x).1 hx),
+      fun a ↦ by
+        obtain ⟨h, hh⟩ := finiteRec_surjective (Rep.ofAlgebraAutOnUnits F E) hc.choose hC hγ
+          (Additive.ofMul a)
+        generalize hw : (groupCohomology.H0Iso (Rep.ofAlgebraAutOnUnits F E)).hom.hom h = w
+        -- `w ∈ (Eˣ)^{Gal(E/F)}` comes from `Fˣ`
+        obtain ⟨k, hk⟩ := (IsGalois.mem_range_algebraMap_iff_fixed
+          ((Additive.toMul (w.val : Additive Eˣ) : Eˣ) : E)).2 fun σ ↦
+            congrArg (fun u : Additive Eˣ ↦ ((Additive.toMul u : Eˣ) : E)) (w.property σ)
+        have hk0 : k ≠ 0 := by
+          rintro rfl
+          rw [map_zero] at hk
+          exact (Additive.toMul (w.val : Additive Eˣ)).ne_zero hk.symm
+        refine ⟨QuotientGroup.mk (Units.mk0 k hk0), ?_⟩
+        have hι : ι (Additive.ofMul (Units.mk0 k hk0)) = w :=
+          Subtype.ext <| Additive.toMul.injective <| Units.ext hk
+        have hrec : (finiteRec _ _ hC hγ).hom ((groupCohomology.H0Iso _).inv.hom
+            (ι (Additive.ofMul (Units.mk0 k hk0)))) = Additive.ofMul a := by
+          rw [hι, ← hw, ModuleCat.inv_hom_apply]
+          exact hh
+        exact congrArg Additive.toMul hrec⟩
+
+/-- **The cup-product formula for `unitsNormResidueMulEquiv`** (NSW (7.2.12)): for `x ∈ Fˣ`, read
+as `a ∈ (Eˣ)^{Gal(E/F)}`, and a character `χ ∈ H¹(Gal(E/F), ℚ/ℤ)`,
+`χ((x, E/F)) = I(a ∪ δχ)` for every additive `I : H²(Gal(E/F), Eˣ) → ℚ/ℤ` with
+`I(u) = 1/[E:F]`, where `a ∪ δχ` is the image of `δχ ∈ H²(Gal(E/F), ℤ)` under `ℤ → Eˣ`, `m ↦ aᵐ`
+(local-cft's `ClassFieldTheory.hOneQModZIsoHom_finiteRec_H0Iso_inv`). The right-hand side does not
+mention the cocycle chosen in the construction. -/
+-- blueprint: thm:arch-norm-index
+theorem hOneQModZIsoHom_unitsNormResidueMulEquiv_mk
+    (hC : TateCohomology.IsClassModule (Rep.ofAlgebraAutOnUnits F E))
+    (u : groupCohomology (Rep.ofAlgebraAutOnUnits F E) 2)
+    (hu : TateCohomology.IsFundamentalClass (Rep.ofAlgebraAutOnUnits F E)
+      ((TateCohomology.tateCohomologyIsoGroupCohomology (Rep.ofAlgebraAutOnUnits F E) 2).inv.hom
+        u))
+    (I : groupCohomology (Rep.ofAlgebraAutOnUnits F E) 2 →+ ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})
+    (hI : I u = Submodule.Quotient.mk ((1 : ℚ) / Nat.card Gal(E/F))) (x : Fˣ)
+    (a : (Rep.ofAlgebraAutOnUnits F E).ρ.invariants)
+    (ha : (a : Rep.ofAlgebraAutOnUnits F E) =
+      Additive.ofMul (Units.map (algebraMap F E : F →* E) x))
+    (χ : groupCohomology (TateCohomology.QZMod (G := Gal(E/F))) 1) :
+    (TateCohomology.hOneQModZIsoHom Gal(E/F)).hom.hom χ
+        (Additive.ofMul (unitsNormResidueMulEquiv F E hC u hu (QuotientGroup.mk x))) =
+      I ((groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ a) 2).hom
+        ((TateCohomology.hTwoZIsoHOneQModZ Gal(E/F)).inv.hom χ)) := by
+  let : DecidableEq Gal(E/F) := Classical.decEq _
+  -- the formula holds at every cocycle representing `u`
+  have key (c : groupCohomology.cocycles₂ (Rep.ofAlgebraAutOnUnits F E))
+      (hc : (groupCohomology.H2π (Rep.ofAlgebraAutOnUnits F E)).hom c = u)
+      (hγ : TateCohomology.IsFundamentalClass (Rep.ofAlgebraAutOnUnits F E)
+        (TateCohomology.tateClassOfCocycle (Rep.ofAlgebraAutOnUnits F E) c)) :=
+    hOneQModZIsoHom_finiteRec_H0Iso_inv (Rep.ofAlgebraAutOnUnits F E) c hC hγ I (hc ▸ hI) a χ
+  obtain ⟨a, ha_mem⟩ := a
+  dsimp only at ha
+  subst ha
+  exact key _ (Exists.choose_spec
+    (p := fun c ↦ (groupCohomology.H2π (Rep.ofAlgebraAutOnUnits F E)).hom c = u) _) _
+
+end ClassFieldTheory
+
+namespace Real
+
+/-- `N_{ℂ/ℝ}(ℂˣ) = ℝ_{>0}`: the norm `z z̄ = |z|²` (`Algebra.norm_complex_apply`) of a unit is
+positive, and `r = N(√r)` for `r > 0`. (NSW (7.2.17).) -/
+-- blueprint: thm:arch-norm-index
+theorem range_norm_complex :
+    (Units.map (Algebra.norm ℝ : ℂ →* ℝ)).range = Units.posSubgroup ℝ := by
+  ext x
+  rw [MonoidHom.mem_range, Units.mem_posSubgroup]
+  constructor
+  · rintro ⟨z, rfl⟩
+    rw [Units.coe_map, Algebra.norm_complex_apply]
+    exact Complex.normSq_pos.2 z.ne_zero
+  · intro hx
+    refine ⟨Units.mk0 (Real.sqrt x : ℂ) (Complex.ofReal_ne_zero.2 (Real.sqrt_pos.2 hx).ne'),
+      Units.ext ?_⟩
+    rw [Units.coe_map, Units.val_mk0, Algebra.norm_complex_apply, Complex.normSq_ofReal,
+      Real.mul_self_sqrt hx.le]
+
+end Real
+
+namespace NumberField.InfinitePlace
+
+variable {K L : Type} [Field K] [Field L] [Algebra K L]
+
+/-- At infinite places `w ∣ v`, `L_w` is finite-dimensional over `K_v` (of dimension `1` or `2`,
+Mathlib's `IsUnramified.finrank_eq_one`, `IsRamified.finrank_eq_two`), for any extension `L / K`. -/
+-- blueprint: thm:arch-norm-index
+theorem finiteDimensional_completion_of_liesOver (v : InfinitePlace K) (w : InfinitePlace L)
+    [w.LiesOver v] :
+    letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+    FiniteDimensional v.Completion w.Completion := by
+  let := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+  refine .of_finrank_pos ?_
+  rcases w.isUnramified_or_isRamified K with h | h
+  · rw [h.finrank_eq_one v]
+    exact one_pos
+  · rw [h.finrank_eq_two v]
+    exact two_pos
+
+/-- At infinite places `w ∣ v`, `L_w / K_v` is Galois, for any extension `L / K`: it is trivial if
+`w` is unramified over `K`, and `ℂ / ℝ` otherwise, where `Gal(L_w/K_v) ≅ Gal(ℂ/ℝ)`
+(`AlgEquiv.autCongrOfRingEquiv`) has order `2 = [L_w : K_v]`. -/
+-- blueprint: thm:arch-norm-index
+theorem isGalois_completion_of_liesOver (v : InfinitePlace K) (w : InfinitePlace L)
+    [w.LiesOver v] :
+    letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+    IsGalois v.Completion w.Completion := by
+  let := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+  have := finiteDimensional_completion_of_liesOver v w
+  refine IsGalois.of_card_aut_eq_finrank _ _ ?_
+  rcases w.isUnramified_or_isRamified K with h | h
+  · have := h.subsingleton_algEquiv v
+    rw [h.finrank_eq_one v, Nat.card_eq_one_iff_unique]
+    exact ⟨inferInstance, inferInstance⟩
+  · rw [h.finrank_eq_two v, ← Complex.natCard_algEquivReal]
+    exact Nat.card_congr (AlgEquiv.autCongrOfRingEquiv _ _
+      (IsRamified.ringEquivComplexOfIsComplex_algebraMap h)).toEquiv
+
+/-- At infinite places `w ∣ v`, `#Gal(L_w/K_v) = [L_w : K_v] ≤ 2`. -/
+-- blueprint: thm:arch-norm-index
+theorem natCard_algEquiv_completion_le_two (v : InfinitePlace K) (w : InfinitePlace L)
+    [w.LiesOver v] :
+    letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+    Nat.card Gal(w.Completion/v.Completion) ≤ 2 := by
+  let := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+  have := finiteDimensional_completion_of_liesOver v w
+  have := isGalois_completion_of_liesOver v w
+  rw [IsGalois.card_aut_eq_finrank]
+  exact finrank_completion_le_two v w
+
+/-- At infinite places `w ∣ v`, `L_wˣ` is a class module for `Gal(L_w/K_v)`: the only subgroups
+are `1` and `Gal(L_w/K_v)` (`#Gal(L_w/K_v) ≤ 2`), `Ĥ¹(Gal(L_w/K_v), L_wˣ) = 0` by Hilbert 90
+(`groupCohomology.H1ofAutOnUnitsUnique`), and `Ĥ² = H² ≅ (1/n)ℤ/ℤ ≅ ℤ/n` with
+`n = [L_w : K_v] = #Gal(L_w/K_v)` (`NumberField.InfinitePlace.inv`). (NSW (3.1.3), (7.2.17).) -/
+-- blueprint: thm:arch-norm-index
+theorem isClassModule_units (v : InfinitePlace K) (w : InfinitePlace L) [w.LiesOver v] :
+    letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+    haveI := finiteDimensional_completion_of_liesOver v w
+    TateCohomology.IsClassModule (Rep.ofAlgebraAutOnUnits v.Completion w.Completion) := by
+  let := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+  have := finiteDimensional_completion_of_liesOver v w
+  have := isGalois_completion_of_liesOver v w
+  refine TateCohomology.isClassModule_of_forall_eq_bot_or_eq_top
+    (Subgroup.eq_bot_or_eq_top_of_natCard_le_two (natCard_algEquiv_completion_le_two v w)) _ ?_ ?_
+  · have : Subsingleton (groupCohomology (Rep.ofAlgebraAutOnUnits v.Completion w.Completion) 1) :=
+      (groupCohomology.H1ofAutOnUnitsUnique _ _).instSubsingleton
+    exact (ModuleCat.isZero_of_subsingleton _).of_iso
+      (TateCohomology.tateCohomologyIsoGroupCohomology _ 1)
+  · exact ⟨((TateCohomology.tateCohomologyIsoGroupCohomology _ 2).toLinearEquiv.toAddEquiv.trans
+      (inv v w)).trans ((cyclicTargetAddEquivZMod Module.finrank_pos.ne').trans
+        (ZMod.ringEquivCongr (IsGalois.card_aut_eq_finrank _ _).symm).toAddEquiv)⟩
+
+/-- At an infinite place `w ∣ v` ramified over `K` (`v` real, `w` complex), the norms from `L_w`
+are the positive elements of `K_v ≅ ℝ`: along `K_v ≅ ℝ`, `L_w ≅ ℂ` the norm of `L_w / K_v` is the
+norm `|z|²` of `ℂ / ℝ` (`Algebra.norm_eq_of_equiv_equiv`, `Real.range_norm_complex`).
+(NSW (7.2.17).) -/
+-- blueprint: thm:arch-norm-index
+theorem IsRamified.mem_range_norm_iff {v : InfinitePlace K} {w : InfinitePlace L} [w.LiesOver v]
+    (h : w.IsRamified K) (x : (v.Completion)ˣ) :
+    letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+    x ∈ (Units.map (Algebra.norm v.Completion : w.Completion →* v.Completion)).range ↔
+      0 < Completion.ringEquivRealOfIsReal (h.liesOver_isReal_under w v) x := by
+  let := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+  set e := Completion.ringEquivRealOfIsReal (h.liesOver_isReal_under w v)
+  set f := Completion.ringEquivComplexOfIsComplex h.isComplex
+  -- `N_{L_w/K_v} = N_{ℂ/ℝ}` along `K_v ≅ ℝ`, `L_w ≅ ℂ`
+  have hN (y : w.Completion) : e (Algebra.norm v.Completion y) = Algebra.norm ℝ (f y) := by
+    rw [Algebra.norm_eq_of_equiv_equiv e f (RingHom.ext fun r ↦
+      (h.ringEquivComplexOfIsComplex_algebraMap r).symm) y, RingEquiv.apply_symm_apply]
+  constructor
+  · rintro ⟨y, rfl⟩
+    rw [Units.coe_map, hN, Algebra.norm_complex_apply]
+    exact Complex.normSq_pos.2 ((map_ne_zero f).2 y.ne_zero)
+  · intro hx
+    refine ⟨Units.mk0 (f.symm (Real.sqrt (e x) : ℂ)) ?_, Units.ext (e.injective ?_)⟩
+    · rw [ne_eq, map_eq_zero_iff _ f.symm.injective, Complex.ofReal_eq_zero]
+      exact (Real.sqrt_pos.2 hx).ne'
+    · rw [Units.coe_map, Units.val_mk0, hN, RingEquiv.apply_symm_apply,
+        Algebra.norm_complex_apply, Complex.normSq_ofReal, Real.mul_self_sqrt hx.le]
+
 /-- The archimedean norm residue isomorphism `K_vˣ / N(L_wˣ) ≃* Gal(L_w/K_v)` for infinite places
 `w ∣ v` (the sign map at a real place becoming complex); unique, both groups having order at most
-two, and characterised as in NSW (7.2.12) by `χ((a, L_w/K_v)) = inv(a ∪ δχ)`. (NSW (7.2.17).) -/
+two, and characterised as in NSW (7.2.12) by `χ((a, L_w/K_v)) = inv(a ∪ δχ)`. (NSW (7.2.17).)
+
+The explicit composite of CFT_clean's reciprocity homomorphism `ClassFieldTheory.finiteRec` for the
+class module `L_wˣ` of `Gal(L_w/K_v)` (`isClassModule_units`) at the fundamental class
+`inv⁻¹(1/[L_w:K_v])` (`ClassFieldTheory.isFundamentalClass_symm_cyclicGen`; `inv⁻¹(1/2)` for
+`ℂ/ℝ`), read on `K_vˣ` (`ClassFieldTheory.unitsNormResidueMulEquiv`), with
+`Gal(L_w/K_v)ᵃᵇ ≅ Gal(L_w/K_v)` (`Group.Abelianization.equivOfIsMulCommutative`, a group of order at
+most two being commutative). Pins: `char_normResidueMulEquiv_eq_inv_cup` (NSW (7.2.12)),
+`IsRamified.normResidueMulEquiv_mk_eq_one_iff` (the sign) and `eq_normResidueMulEquiv`
+(uniqueness). -/
 -- blueprint: thm:arch-norm-index
 def normResidueMulEquiv (v : InfinitePlace K) (w : InfinitePlace L) [w.LiesOver v] :
     letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
     (v.Completion)ˣ ⧸
         (Units.map (Algebra.norm v.Completion : w.Completion →* v.Completion)).range ≃*
       Gal(w.Completion/v.Completion) :=
-  sorry
+  letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+  haveI := finiteDimensional_completion_of_liesOver v w
+  haveI := isGalois_completion_of_liesOver v w
+  haveI := isMulCommutative_of_natCard_le_two (natCard_algEquiv_completion_le_two v w)
+  (unitsNormResidueMulEquiv v.Completion w.Completion (isClassModule_units v w)
+    ((inv v w).symm ⟨cyclicGen _, AddSubgroup.mem_zmultiples _⟩)
+    (isFundamentalClass_symm_cyclicGen _ (inv v w))).trans
+    Group.Abelianization.equivOfIsMulCommutative.symm
+
+/-- **The cup-product formula at infinite places** (NSW (7.2.12)): for `x ∈ K_vˣ`, read as
+`a ∈ (L_wˣ)^{Gal(L_w/K_v)}`, and a character `χ ∈ H¹(Gal(L_w/K_v), ℚ/ℤ)`,
+`χ((x, L_w/K_v)) = inv_v(a ∪ δχ)`, where `a ∪ δχ` is the image of `δχ ∈ H²(Gal(L_w/K_v), ℤ)` under
+`ℤ → L_wˣ`, `m ↦ aᵐ` (the archimedean form of local-cft's
+`ClassFieldTheory.hOneQModZIsoHom_finiteRec_H0Iso_inv`). (NSW (7.2.12), (7.2.17).) -/
+-- blueprint: thm:arch-norm-index
+theorem char_normResidueMulEquiv_eq_inv_cup (v : InfinitePlace K) (w : InfinitePlace L)
+    [w.LiesOver v] :
+    letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+    ∀ [FiniteDimensional v.Completion w.Completion] (x : (v.Completion)ˣ)
+      (a : (Rep.ofAlgebraAutOnUnits v.Completion w.Completion).ρ.invariants),
+      (a : Rep.ofAlgebraAutOnUnits v.Completion w.Completion) =
+          Additive.ofMul (Units.map (algebraMap v.Completion w.Completion :
+            v.Completion →* w.Completion) x) →
+      ∀ χ : groupCohomology (TateCohomology.QZMod (G := Gal(w.Completion/v.Completion))) 1,
+        (TateCohomology.hOneQModZIsoHom _).hom.hom χ
+            (Additive.ofMul (Group.Abelianization.of
+              (normResidueMulEquiv v w (QuotientGroup.mk x)))) =
+          (QuotientAddGroup.quotientAddEquivOfEq
+              (Submodule.span_singleton_toAddSubgroup_eq_zmultiples (1 : ℚ))).symm
+            (inv v w ((groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ a) 2).hom
+              ((TateCohomology.hTwoZIsoHOneQModZ _).inv.hom χ)) : QModZ) := by
+  let := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+  intro _ x a ha χ
+  have := isGalois_completion_of_liesOver v w
+  have := isMulCommutative_of_natCard_le_two (natCard_algEquiv_completion_le_two v w)
+  -- `inv_v`, read in `ℚ ⧸ span ℤ {1}`
+  let E := QuotientAddGroup.quotientAddEquivOfEq
+    (Submodule.span_singleton_toAddSubgroup_eq_zmultiples (1 : ℚ))
+  let I : groupCohomology (Rep.ofAlgebraAutOnUnits v.Completion w.Completion) 2 →+
+      ℚ ⧸ Submodule.span ℤ {(1 : ℚ)} :=
+    E.symm.toAddMonoidHom.comp ((cyclicTarget _).subtype.comp (inv v w).toAddMonoidHom)
+  have hIapp (z) : I z = E.symm (inv v w z : QModZ) := rfl
+  -- `I` is normalised at the fundamental class: `inv_v(inv_v⁻¹(1/n)) = 1/n`, `n = #Gal(L_w/K_v)`
+  have hI : I ((inv v w).symm ⟨cyclicGen _, AddSubgroup.mem_zmultiples _⟩) =
+      Submodule.Quotient.mk ((1 : ℚ) / Nat.card Gal(w.Completion/v.Completion)) := by
+    rw [hIapp, AddEquiv.apply_symm_apply, IsGalois.card_aut_eq_finrank]
+    rfl
+  rw [show Group.Abelianization.of (normResidueMulEquiv v w (QuotientGroup.mk x)) =
+      unitsNormResidueMulEquiv v.Completion w.Completion (isClassModule_units v w)
+        ((inv v w).symm ⟨cyclicGen _, AddSubgroup.mem_zmultiples _⟩)
+        (isFundamentalClass_symm_cyclicGen _ (inv v w)) (QuotientGroup.mk x) from
+    Group.Abelianization.equivOfIsMulCommutative.apply_symm_apply _]
+  exact hOneQModZIsoHom_unitsNormResidueMulEquiv_mk _ _ _ _ _ I hI x a ha χ
+
+/-- **The sign at a real place becoming complex**: for `w ∣ v` ramified over `K`, the norm residue
+symbol `(x, L_w/K_v)` is trivial exactly when `x > 0` in `K_v ≅ ℝ`. (NSW (7.2.17).) -/
+-- blueprint: thm:arch-norm-index
+theorem IsRamified.normResidueMulEquiv_mk_eq_one_iff {v : InfinitePlace K} {w : InfinitePlace L}
+    [w.LiesOver v] (h : w.IsRamified K) (x : (v.Completion)ˣ) :
+    letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+    normResidueMulEquiv v w (QuotientGroup.mk x) = 1 ↔
+      0 < Completion.ringEquivRealOfIsReal (h.liesOver_isReal_under w v) x := by
+  let := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+  rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff]
+  exact h.mem_range_norm_iff x
+
+/-- `NumberField.InfinitePlace.normResidueMulEquiv` is the only isomorphism
+`K_vˣ / N(L_wˣ) ≃* Gal(L_w/K_v)`: `Gal(L_w/K_v)` has at most two elements, so an isomorphism onto it
+sends every nontrivial class to the unique nontrivial element. -/
+-- blueprint: thm:arch-norm-index
+theorem eq_normResidueMulEquiv (v : InfinitePlace K) (w : InfinitePlace L) [w.LiesOver v] :
+    letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+    ∀ f : (v.Completion)ˣ ⧸
+        (Units.map (Algebra.norm v.Completion : w.Completion →* v.Completion)).range ≃*
+      Gal(w.Completion/v.Completion), f = normResidueMulEquiv v w := by
+  let := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+  have := finiteDimensional_completion_of_liesOver v w
+  intro f
+  refine MulEquiv.ext fun q ↦ ?_
+  by_cases hq : q = 1
+  · rw [hq, map_one, map_one]
+  · exact eq_of_ne_one_of_natCard_le_two (natCard_algEquiv_completion_le_two v w)
+      (f.map_ne_one_iff.2 hq) ((normResidueMulEquiv v w).map_ne_one_iff.2 hq)
 
 end NumberField.InfinitePlace
 
@@ -651,11 +1080,12 @@ theorem coe_brauerAddEquiv_apply_layer_of_ne_zero
     exact @Subsingleton.elim _
       (ModuleCat.subsingleton_of_isZero (isZero_groupCohomology_succ_of_subsingleton _ 1)) x 0
 
-/-- `[ℝˣ : N_{ℂ/ℝ}(ℂˣ)] = 2`: the norms from `ℂ` are the positive reals. (NSW (7.2.17).) -/
+/-- `[ℝˣ : N_{ℂ/ℝ}(ℂˣ)] = 2`: the norms from `ℂ` are the positive reals (`Real.range_norm_complex`),
+of index `2` in `ℝˣ` (Mathlib's `Units.index_posSubgroup`). (NSW (7.2.17).) -/
 -- blueprint: thm:arch-norm-index
 theorem index_range_norm_complex :
-    (Units.map (Algebra.norm ℝ : ℂ →* ℝ)).range.index = 2 :=
-  sorry
+    (Units.map (Algebra.norm ℝ : ℂ →* ℝ)).range.index = 2 := by
+  rw [range_norm_complex, Units.index_posSubgroup]
 
 end Real
 

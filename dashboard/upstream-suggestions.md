@@ -54,7 +54,8 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S34 | Weak approximation for finite and infinite places: the `v`-adic absolute value `HeightOneSpectrum.adicAbv` is nontrivial, is `≤ 1` exactly on the `v`-integers and makes `K → K_v` continuous; `K` is dense in `AbsoluteValue.Completion`; an archimedean place is inequivalent to a nonarchimedean absolute value | `RingTheory/DedekindDomain/AdicValuation/Valuation` (+ `…/Completion` with `Analysis/Normed/Field/WithAbs` for the continuity lemma), `Analysis/Normed/Field/WithAbs`, `NumberTheory/NumberField/InfinitePlace/Basic` | `thm:weak-approximation` (sorry-free since gcft-126) | proposed (→ `TechDebt.md` M22, numbered at the gcft-126 review on the merged tree; S28 on the branch, S31 and S32 at the worker's merges with `main` @ `5557f05` and @ `d21ac13`, S33 at the reviewer's first merge with `main` @ `b04818c` at the gcft-126 approval review, where gcft-129 had meanwhile taken S32, **S34** since the reviewer's second merge there, with `main` @ `9e1c1d8`, where gcft-333 had meanwhile taken S33 — the gcft-126 task notes, kept verbatim, say S32 and mean this row; proved at gcft-126; the four import-minimal probes and the not-in-Mathlib greps re-run by the reviewer, 2026-11-22 — genuine gaps) |
 | S35 | A discrete valuation ring with finite residue field has finite quotients (`Ring.HasFiniteQuotients.of_isDiscreteValuationRing`; proof ready) | `RingTheory/Ideal/Quotient/HasFiniteQuotients/Basic` (or a new `…/HasFiniteQuotients/DiscreteValuationRing`) | `thm:finite-place-local-field` (`IsGlobalField.FinitePlace.instHasFiniteQuotients`, proved at gcft-115; PR = move) | proposed (filed by the gcft-115 worker, 2026-11-22; S32 on the branch, S34 at the worker's merge with `main` @ `9e1c1d8`, where gcft-129 and gcft-333 had taken S32 and S33, **S35** since the reviewer's merge with `main` @ `b5cda3d` at the gcft-115 approval review, where gcft-126 had meanwhile taken S34 — the gcft-115 task notes and the one `S34` token in the module docstring of `Foundations/LocalFieldAtPlace.lean`, kept verbatim, mean this row; import-minimal probe and the not-in-Mathlib greps / `exact?` under `import Mathlib` run by the worker) |
 | S36 | Maps into a restricted product through a principal factor (`RestrictedProduct.continuous_rng_of_le_principal`); a function field has finitely many places over `∞` | `Topology/Algebra/RestrictedProduct/TopologicalSpace`; `NumberTheory/FunctionField` (with S14) | `def:ff-adele-ring` (sorry-free since gcft-117) | proposed (→ `TechDebt.md` M24 (M20 at the gcft-117 review, M22 after the gcft-117 worker's merge with `main` @ `9e1c1d8`, where gcft-194 and gcft-129 had meanwhile taken M20 and M21, M23 after the reviewer's merge with `main` @ `b5cda3d`, where gcft-126 had taken M22, M24 since the reviewer's second merge with `main` @ `4c9ca72`, where gcft-115 had taken M23); proved at gcft-117; S29 on the branch, S30 from the worker's merge with `main` @ `a8f934f`, S34 from its merge with `main` @ `9e1c1d8`, where gcft-116, gcft-194, gcft-129 and gcft-333 had meanwhile taken S30–S33, S35 from the reviewer's merge with `main` @ `b5cda3d` at the gcft-117 second review (2026-11-22), where gcft-126 had meanwhile taken S34 and M22, and **S36** since the reviewer's second merge at that review, with `main` @ `4c9ca72`, where gcft-115 had meanwhile taken S35 and M23 — the gcft-117 task notes and `TechDebt.md` entries, kept verbatim, say S30 / M20, S34 / M22 or S35 / M23 and mean this row and M24; both import-minimal probes and the `exact?` gap run by the worker and re-run by the reviewer, 2026-11-22 — (a) a genuine gap, (b) needs M4's Dedekind instance of the integral closure in the scratch and ships with S14; nearest Mathlib facts for (b): `HeightOneSpectrum.equivPrimesOver` + `IsDedekindDomain.primesOver_finite`, fibre over one prime only; S30 is the Mathlib-level generalisation of the construction this row serves) |
-| S37 | The order of a principal fractional ideal is the `v`-adic order of its generator (`FractionalIdeal.count_spanSingleton_eq_neg_log_valuation`); a finite class group dies away from finitely many primes: every divisor is principal outside a finite set of primes (`ClassGroup.exists_finite_forall_exists_valuation_eq`; proofs ready) | `RingTheory/DedekindDomain/Factorization` (next to `count_coeIdeal` and `ClassGroup.exists_mk0_eq_and_isCoprime`; needs the new import `RingTheory/DedekindDomain/AdicValuation/Valuation`) | nothing sorried; the Dedekind-domain half of `IsGlobalField.IdeleGroup.exists_finset_mul_sIdeles_eq_top` (`thm:idele-class-finite-index-S`, proved at gcft-132; PR = move) | proposed (filed by the gcft-132 worker, 2026-11-22; numbered S33 on the branch, **S37** since the worker's merge with `main` @ `061bbb7`, where gcft-333, gcft-126, gcft-115 and gcft-117 had meanwhile taken S33–S36) |
+| S37 | Groups of order at most two (two non-identity elements coincide, commutative, subgroups `⊥`/`⊤`); `H ≃* Hᵃᵇ` for an `IsMulCommutative` group; `N_{ℂ/ℝ}(ℂˣ) = ℝ_{>0}` (index `2`); `L_w / K_v` finite Galois at every infinite place `w ∣ v` of any `L / K` (proofs ready) | `GroupTheory/SpecificGroups/Cyclic/Subgroup` (next to `Subgroup.eq_bot_or_eq_top_of_prime_card`), `GroupTheory/Abelianization/Defs` (next to `equivOfComm`), `Analysis/Complex/…` (needs `Real.sqrt`), `NumberTheory/NumberField/Completion/Ramification` | nothing sorried; helpers of `NumberField.InfinitePlace.normResidueMulEquiv` and `Real.index_range_norm_complex` (`thm:arch-norm-index`, proved at gcft-196; PR = move) | proposed (→ `TechDebt.md` M25 — M21 at the gcft-196 review, M23 at the worker's merge with `main` @ `b5cda3d` (gcft-129 and gcft-126 had taken M21 and M22), M25 since its merge with `main` @ `c08e4ff`, where gcft-115 and gcft-117 had taken M23 and M24; S29 on the branch, S30 at the worker's merge with `main` @ `a8f934f`, S31 at the reviewer's merge with `main` @ `5557f05` where gcft-116 had taken S30, S32 at the gcft-196 review's verdict (`main` @ `d21ac13`, where gcft-194 took S31), S35 at the worker's merge with `main` @ `b5cda3d`, where gcft-129, gcft-333 and gcft-126 had taken S32–S34, **S37** since its merge with `main` @ `c08e4ff`, where gcft-115 and gcft-117 had taken S35 and S36 — the gcft-196 task notes and the entries written before say S30/S31/S32/S35 and mean this row; all nine statements proved at gcft-196; the three import-minimal probes and the not-in-Mathlib greps re-run by the reviewer, 2026-11-22) |
+| S38 | The order of a principal fractional ideal is the `v`-adic order of its generator (`FractionalIdeal.count_spanSingleton_eq_neg_log_valuation`); a finite class group dies away from finitely many primes: every divisor is principal outside a finite set of primes (`ClassGroup.exists_finite_forall_exists_valuation_eq`; proofs ready) | `RingTheory/DedekindDomain/Factorization` (next to `count_coeIdeal` and `ClassGroup.exists_mk0_eq_and_isCoprime`; needs the new import `RingTheory/DedekindDomain/AdicValuation/Valuation`) | nothing sorried; the Dedekind-domain half of `IsGlobalField.IdeleGroup.exists_finset_mul_sIdeles_eq_top` (`thm:idele-class-finite-index-S`, proved at gcft-132; PR = move) | proposed (→ `TechDebt.md` M26, numbered at the gcft-132 review; filed by the gcft-132 worker, 2026-11-22; numbered S33 on the branch, S37 at the worker's merge with `main` @ `061bbb7`, where gcft-333, gcft-126, gcft-115 and gcft-117 had meanwhile taken S33–S36, **S38** since the reviewer's merge with `main` @ `5a5fbf8` at the gcft-132 approval review, where gcft-196 had meanwhile taken S37 and M25 — the gcft-132 task notes and the three `S37` tokens in the docstrings of `Foundations/SIdeles.lean` (module docstring, `count_spanSingleton_eq_neg_log_valuation`, `exists_finite_forall_exists_valuation_eq`), kept verbatim, mean this row; the import-minimal probe and the not-in-Mathlib greps re-run by the reviewer, 2026-11-22 — genuine gaps) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -1348,7 +1349,67 @@ notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route
   and M21; M23 after the reviewer's merge with `main` @ `b5cda3d` at the second review, where gcft-126 had taken M22;
   M24 since the reviewer's second merge at that review, with `main` @ `4c9ca72`, where gcft-115 had taken M23).
 
-### S37 — the order of a principal fractional ideal; a finite class group dies away from finitely many primes *(filed by the gcft-132 worker, 2026-11-22; numbered S33 on the branch, renumbered **S37** at the worker's merge with `main` @ `061bbb7`, where gcft-333, gcft-126, gcft-115 and gcft-117 had meanwhile taken S33–S36)*
+### S37 — groups of order at most two; the abelianization of an `IsMulCommutative` group; norms from `ℂ`; completions at infinite places are finite Galois
+*(added 2026-11-22 by the gcft-196 worker, on `main` @ `2c79736`, where S28 was the last entry; numbered S29 on the branch, renumbered S30 at the worker's merge with `main` @ `a8f934f`, where gcft-142 had meanwhile taken S29, renumbered S31 at the reviewer's merge with `main` @ `5557f05`, where gcft-116 had meanwhile taken S30, renumbered S32 at the gcft-196 review's verdict, `main` having moved to `d21ac13` where gcft-194 took S31, renumbered S35 at the worker's merge with `main` @ `b5cda3d`, where gcft-129, gcft-333 and gcft-126 had meanwhile taken S32 (with M21), S33 and S34 (with M22), and renumbered **S37** at its merge with `main` @ `c08e4ff`, where gcft-115 and gcft-117 had meanwhile taken S35 (with M23) and S36 (with M24) — the gcft-196 task notes and the entries written before say S30/S31/S32/S35 and mean this entry.)*
+- **Target.** (a) `Mathlib/GroupTheory/SpecificGroups/Cyclic/Subgroup.lean`, next to
+  `Subgroup.eq_bot_or_eq_top_of_prime_card`; (b) `Mathlib/GroupTheory/Abelianization/Defs.lean`, next to
+  `Group.Abelianization.equivOfComm`; (c) a file with both `Algebra.norm_complex_apply` (`RingTheory/Complex.lean`) and
+  `Real.sqrt` (`Analysis/Real/Sqrt.lean`), e.g. a new `Analysis/Complex/Norm…` or `RingTheory/Complex.lean` with the
+  `sqrt` import; the index form needs `Algebra/Order/Ring/Units.lean`'s `Units.index_posSubgroup`; (d)
+  `Mathlib/NumberTheory/NumberField/Completion/Ramification.lean`, next to `IsRamified.finrank_eq_two` /
+  `IsUnramified.finrank_eq_one`.
+- **Statement.** (verbatim from `GlobalClassFieldTheory/Archimedean/InvariantMap.lean`)
+  ```lean
+  theorem eq_of_ne_one_of_natCard_le_two {G : Type*} [Group G] [Finite G] (hG : Nat.card G ≤ 2)
+      {x y : G} (hx : x ≠ 1) (hy : y ≠ 1) : x = y
+  theorem isMulCommutative_of_natCard_le_two {G : Type*} [Group G] [Finite G]
+      (hG : Nat.card G ≤ 2) : IsMulCommutative G
+  theorem Subgroup.eq_bot_or_eq_top_of_natCard_le_two {G : Type*} [Group G] [Finite G]
+      (hG : Nat.card G ≤ 2) (H : Subgroup G) : H = ⊥ ∨ H = ⊤
+  def Group.Abelianization.equivOfIsMulCommutative {H : Type*} [Group H] [IsMulCommutative H] :
+      H ≃* Abelianization H        -- `of`, with inverse `lift (MonoidHom.id H)`
+  theorem Real.range_norm_complex :
+      (Units.map (Algebra.norm ℝ : ℂ →* ℝ)).range = Units.posSubgroup ℝ
+  theorem Real.index_range_norm_complex : (Units.map (Algebra.norm ℝ : ℂ →* ℝ)).range.index = 2
+  -- (d), for infinite places `w ∣ v` of an arbitrary `L / K` (`[w.LiesOver v]`), with the algebra
+  -- `letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val`:
+  theorem NumberField.InfinitePlace.finiteDimensional_completion_of_liesOver … :
+      FiniteDimensional v.Completion w.Completion
+  theorem NumberField.InfinitePlace.isGalois_completion_of_liesOver … : IsGalois v.Completion w.Completion
+  theorem NumberField.InfinitePlace.natCard_algEquiv_completion_le_two … :
+      Nat.card Gal(w.Completion/v.Completion) ≤ 2
+  ```
+  In Mathlib the three group lemmas would carry `@[to_additive]`, as `Subgroup.eq_bot_or_eq_top_of_prime_card` does, and
+  `equivOfIsMulCommutative` `@[to_additive (attr := simps)]` like `equivOfComm` (whose bundled-`CommGroup` form it
+  generalises). (d) uses S16's `Complex.natCard_algEquivReal`, S26's `AlgEquiv.autCongrOfRingEquiv` and two gcft-193
+  helpers of this file (`IsUnramified.subsingleton_algEquiv`, `IsRamified.ringEquivComplexOfIsComplex_algebraMap`), so
+  it moves after S16 and S26.
+- **Not already in Mathlib.** At `6c9a0a07`: `grep -rn "theorem eq_bot_or_eq_top_of" Mathlib/` finds only
+  `Subgroup.eq_bot_or_eq_top_of_prime_card` (prime cardinality, so not the trivial group); `card_le_two` group lemmas
+  exist only for permutation groups (`Equiv.Perm.isMulCommutative_iff_card_le_two`, `Equiv.Perm.isCyclic_of_card_le_two`);
+  `Abelianization/Defs.lean` has `equivOfComm` (bundled `CommGroup`) and `lift` for `[IsMulCommutative A]` but no
+  isomorphism for the mixin; `posSubgroup` occurs nowhere under `RingTheory/` or `Analysis/Complex/`; `grep -rn IsGalois`
+  in `NumberTheory/NumberField/Completion/` and `FiniteDimensional\|Module.Finite` in `Completion/Ramification.lean`,
+  `Completion/InfinitePlace.lean`: none.
+- **Retires here.** Nothing sorried: they are the group-theoretic and archimedean inputs of `thm:arch-norm-index`
+  (`NumberField.InfinitePlace.normResidueMulEquiv`, its pins, `Real.index_range_norm_complex`; gcft-196). (d) also gives
+  the `Galois` and `FiniteDimensional` halves of gcft-152's `NumberField.InfinitePlace.isGalois_completion` /
+  `finiteDimensional_completion` without the hypothesis `IsGalois K L`.
+- **Status.** proposed → `TechDebt.md` **M25** (numbered M21 at the gcft-196 review, 2026-11-22, after `main` @ `d21ac13`'s M20, gcft-194's; renumbered M23 at the worker's merge with `main` @ `b5cda3d`, where gcft-129 and gcft-126 had meanwhile taken M21 and M22, and M25 at its merge with `main` @ `c08e4ff`, where gcft-115 and gcft-117 had taken M23 and M24; the three probes below re-run by the reviewer in
+  `/tmp/rev196/S30{a,b,c}.lean`, no output, and the not-in-Mathlib greps repeated; re-run once more at the second gcft-196 review on the
+  merged tree `3879aea`, `/tmp/rev196b/S37{a,b,c}.out`, all three empty). Import-minimal probes by the gcft-196 worker, 2026-11-22, in `module` scratches with the
+  standard linter set: (a) elaborates verbatim with the only import `Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup`,
+  (b) with `Mathlib.GroupTheory.Abelianization.Defs`, (c) with `Mathlib.RingTheory.Complex`,
+  `Mathlib.Algebra.Order.Ring.Units` and `Mathlib.Analysis.Real.Sqrt`; no output, axiom-clean). The other generic
+  declarations of `thm:arch-norm-index` are dependency-shaped, not Mathlib-shaped: the field-generic
+  `ClassFieldTheory.unitsNormResidueMulEquiv` / `hOneQModZIsoHom_unitsNormResidueMulEquiv_mk` belong in local-cft's
+  `Reciprocity.lean` (its `LocalField.normResidueMulEquiv K L` is, by `rfl`, `unitsNormResidueMulEquiv K L
+  (isClassModule_units K L) (fundamentalClass K L) (isFundamentalClass_fundamentalClass K L)` — checked in a `module`
+  scratch), and `TateCohomology.isClassModule_of_forall_eq_bot_or_eq_top`, `ClassFieldTheory.isFundamentalClass_symm_cyclicGen`
+  in CFT_clean's `Nakayama/ClassModule.lean`; no dependency change is needed (nothing copied or redefined), so no
+  `upstream/` proposal was filed — candidates for the next local-cft / CFT_clean bundles.
+
+### S38 — the order of a principal fractional ideal; a finite class group dies away from finitely many primes *(filed by the gcft-132 worker, 2026-11-22; numbered S33 on the branch, renumbered S37 at the worker's merge with `main` @ `061bbb7`, where gcft-333, gcft-126, gcft-115 and gcft-117 had meanwhile taken S33–S36, and **S38** at the reviewer's merge with `main` @ `5a5fbf8` at the gcft-132 approval review, where gcft-196 had meanwhile taken S37 — the gcft-132 task notes and the three `S37` docstring tokens of `Foundations/SIdeles.lean`, kept verbatim, mean this entry; → `TechDebt.md` M26)*
 - **Target.** `Mathlib/RingTheory/DedekindDomain/Factorization.lean`: the first lemma in `namespace FractionalIdeal`,
   next to `count_coeIdeal` (same `variable (K) (v : HeightOneSpectrum R)` block); the second after
   `ClassGroup.exists_mk0_eq_and_isCoprime` (same file, which already imports `Mathlib.RingTheory.ClassGroup.Basic`).
@@ -1390,3 +1451,10 @@ notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route
   `SIdeles.lean`, there with the fraction field named `F`) elaborate axiom-clean (`propext`, `Classical.choice`,
   `Quot.sound`) and warning-free under `weak.linter.mathlibStandardSet` in a scratch whose only imports are
   `Mathlib.RingTheory.DedekindDomain.Factorization` and `Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation`.
+  Re-run by the reviewer at the gcft-132 review (2026-11-22, `/tmp/gcft132-scratch/S37.lean`, the two lemmas verbatim with
+  only those two imports, `-Dweak.linter.mathlibStandardSet=true`): no output, `#print axioms` = `[propext, Classical.choice,
+  Quot.sound]` for both; the not-in-Mathlib greps repeated at `6c9a0a07` (`Factorization.lean` has 0 occurrences of
+  `valuation`, `AdicValuation/Valuation.lean` 0 of `FractionalIdeal`, no Mathlib file mentions both `FractionalIdeal.count`
+  and `HeightOneSpectrum.valuation`/`intValuation`; the only `Finite`/`Fintype (ClassGroup R)` consumers are
+  `card_classGroup_eq_one_iff`, the two coprime-order lemmas of `ClassGroup/Basic.lean`, the finiteness instances and
+  `SInteger.lean`'s torsion use) — genuine gaps. → `TechDebt.md` M26.
