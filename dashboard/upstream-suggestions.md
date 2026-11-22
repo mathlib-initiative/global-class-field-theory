@@ -153,7 +153,12 @@ over all places (`def:ff-infinite-places`, `def:ff-adele-ring`).
   `ValuativeRel.isNontrivial_iff_isNontrivial`) on top of Mathlib's `IsValuativeTopology` and S3's local compactness.
   The in-repo declaration stays sorried until the pin bump, whose adoption deletes the eight declarations here. The
   local-cft file is itself the Mathlib PR of S2–S4 (M1) cut verbatim, minus the proof-local `IsRankOneDiscrete`
-  restatement once S10 relocates that instance; whichever of the two lands first retires the other.
+  restatement once S10 relocates that instance; whichever of the two lands first retires the other. *Reviewer
+  re-verification (gcft-113 review, 2026-11-22):* `scripts/upstream_check.sh local-cft …` re-run — local-cft gate PASS
+  (963 decls, 0 `sorryAx`), `STATEMENT-HEADERS CHANGED: 8` = 8 `+` / 0 `-`; the eight upstream types `pp.all`-identical to
+  the in-repo copies and `[propext, Classical.choice, Quot.sound]`; the README's adoption diff applies and compiles against
+  the patched build, the un-adopted file clashes on exactly the eight names (the bump lands with the adoption). After the
+  bump the Mathlib PR of S2–S4 is cut from local-cft's `Foundations/AdicCompletion.lean` (its M29) — `TechDebt.md` M1.
 
 ### S5 — local compactness of the (finite) adèle ring
 - **Target.** `Mathlib/RingTheory/DedekindDomain/FiniteAdeleRing.lean`, `Mathlib/NumberTheory/NumberField/AdeleRing.lean`.
