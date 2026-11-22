@@ -27,7 +27,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S7 | `IsEmpty (NumberField.InfinitePlace K)` in positive characteristic | `NumberTheory/NumberField/InfinitePlace/Basic` | `thm:infinite-place-global` | proposed |
 | S8 | The `S`-unit theorem (`Set.unit K` f.g. of rank `#S − 1`), declared TODO in Mathlib's `SInteger.lean` | `NumberTheory/NumberField/Units/…` / `RingTheory/DedekindDomain/SInteger` | `thm:s-unit-theorem` | proposed |
 | S9 | Non-cyclic Kummer theory (`K(Δ^{1/n})`, the Kummer pairing, `[L:K] = [Δ:Kˣⁿ]`) | `FieldTheory/KummerExtension` | `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` | proposed |
-| S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension`, `thm:local-degree` | proposed |
+| S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension`, `thm:local-degree` | proposed (Dedekind-form `FiniteDimensional`/`ValuativeExtension` drafted sorry-free, gcft-143; `e f` open) |
 | S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions) | `thm:decomposition-equiv-local-galois` | proposed |
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group`, `thm:ray-class-group-finite` | proposed |
@@ -157,9 +157,32 @@ pinned Mathlib `6c9a0a07`.
   `finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg` (`[L_w : K_v] = e(w|v) f(w|v)`).
 - **Not already in Mathlib.** `uniformContinuous_algebraMap_liesOver` exists (same file) but no algebra between the
   completions; the analogue exists only for infinite places (`AbsoluteValue.Completion.algebraOfLiesOver`,
-  `NumberField/Completion/LiesOverInstances.lean`).
+  `NumberField/Completion/LiesOverInstances.lean`). *(gcft-143 correction.)* `NumberField/Completion/FinitePlace.lean`
+  does have `instance : Module.Finite Kv Lw` for number fields only (`v : HeightOneSpectrum (𝓞 K)`,
+  `w : HeightOneSpectrum (𝓞 L)`), over an *assumed* `[Algebra Kv Lw] [ContinuousSMul Kv Lw] [IsScalarTower K Kv Lw]`
+  with `Kv` normed through `instRankOneAdicCompletion` (which needs `Ring.HasFiniteQuotients`); the general Dedekind
+  statement, the algebra itself and `ValuativeExtension` are absent.
+- **Drafted (gcft-143, sorry-free and axiom-clean).** For general Dedekind `A ⊆ B`, `w ∣ v`, no finiteness of residue
+  fields: `adicCompletion.algebraMap_coe_of_liesOver` (`K_v → L_w` extends `K → L`),
+  `adicCompletion.continuous_algebraMap_of_liesOver`, `adicCompletion.isScalarTower_of_liesOver`,
+  `adicCompletion.continuousSMul_of_liesOver`, `adicCompletion.finiteDimensional_of_liesOver` (the `K_v`-span of a
+  `K`-basis of `L` is closed and dense; `K_v` normed by `2 ^ (-v(x))` inside the proof),
+  `adicCompletion.valued_liesOver` (`Valued.v x ^ e(w|v) = Valued.v (algebraMap K_v L_w x)`, the completed
+  `valuation_liesOver`), `adicCompletion.valuativeExtension_of_liesOver`. For the PR, move the instance
+  `IsRankOneDiscrete (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)` from `NumberField/Completion/FinitePlace.lean`
+  to `AdicValuation/Completion.lean` (the finite-dimension proof re-derives it locally because `PlacesOver.lean`
+  does not import the number-field file), and state the FinitePlace NF instance as a corollary.
+- **Reviewer verification (gcft-143 review).** `#print axioms` on all eight Dedekind-form declarations:
+  `[propext, Classical.choice, Quot.sound]`; greps at `6c9a0a07` confirm no `Algebra (v.adicCompletion K)
+  (w.adicCompletion L)` is *defined* in Mathlib (only assumed, `FinitePlace.lean:431`) and the only `ValuativeExtension`
+  instance is `K → Completion K` (`Topology/Algebra/ValuativeRel/Completion.lean:475`); `#synth IsRankOneDiscrete
+  (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)` fails in a file importing only `PlacesOver` (the number-field module
+  is not in its import closure), so the proof-local restatement is justified. The proved part is now Part IV **M6** of
+  `TechDebt.md` (exact statements, target file, the instance relocation as a prerequisite of the same PR; numbered M4
+  at the gcft-143 review, renumbered M6 at the merge with `main`, where gcft-108 had taken M4 and gcft-226 M5).
 - **Retires here.** `def:local-extension`, `thm:local-degree`.
-- **Status.** proposed
+- **Status.** proposed (the Dedekind-form `FiniteDimensional` / `ValuativeExtension` part drafted and reviewer-verified,
+  see `TechDebt.md` M6; `[L_w:K_v] = e f` open, gcft-145)
 
 ### S11 — decomposition groups are local Galois groups
 - **Target.** `Mathlib/NumberTheory/RamificationInertia/HilbertTheory.lean` (with S10).
