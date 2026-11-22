@@ -539,15 +539,28 @@ are exclusive ($t\in A$, resp.\ $t^{-1}\in\mathfrak m_A$).
 
 \begin{theorem}[Places of a number field]
 \label{thm:nf-places}
-\lean{NumberField.finitePlaceEquiv}
+\lean{NumberField.finitePlaceEquiv, NumberField.finitePlaceEquiv_apply,
+  NumberField.RingOfIntegers.algebraMap_mem_valuationSubring,
+  IsDedekindDomain.HeightOneSpectrum.exists_valuationSubringAtPrime_eq,
+  IsDedekindDomain.HeightOneSpectrum.exists_toFinitePlace_eq}
+\leanok
 \uses{def:finite-place-intrinsic, def:number-field, thm:height-one-to-finite-place}
 For a number field $K$, \texttt{toFinitePlace} is a bijection
-$\mathtt{HeightOneSpectrum}(\OO_K)\simeq\mathtt{IsGlobalField.FinitePlace\ K}$. (NSW VIII~\S1,
-implicit.)
+$\mathtt{HeightOneSpectrum}(\OO_K)\simeq\mathtt{IsGlobalField.FinitePlace\ K}$. On the way: every
+valuation subring of a field $K$ contains $\OO_K$; and for a Dedekind domain $R$ with fraction
+field $K$, a valuation subring $A\ne K$ of $K$ containing $R$ is the localisation
+$R_v=\mathtt{valuationSubringAtPrime}\,K\,v$ at the height-one prime $v=\mathfrak m_A\cap R$, so a
+finite place of $K$ containing $R$ is $\mathtt{toFinitePlace}\,v$. (NSW VIII~\S1, implicit.)
 \end{theorem}
 \begin{proof}
-A discrete valuation subring $A$ contains $\Z$ and is integrally closed, hence contains $\OO_K$, and
-is the localisation of $\OO_K$ at $\mathfrak m_A\cap\OO_K\ne0$.
+\leanok
+A valuation subring $A$ contains $\Z$ and is integrally closed, hence contains $\OO_K$. If
+$A\ne K$, then $v=\mathfrak m_A\cap\OO_K$ is a nonzero prime: for $x\notin A$ write
+$x^{-1}=a/b$ with $a,b\in\OO_K$, then $0\ne a=x^{-1}b\in\mathfrak m_A$. Elements of $\OO_K$
+outside $v$ are units of $A$, so $(\OO_K)_v\subseteq A$, and an inclusion of valuation subrings
+of $K$ whose source has dimension one and whose target is not $K$ is an equality. A discrete
+valuation ring is not a field, so a finite place is not $K$; injectivity is
+Theorem~\ref{thm:height-one-to-finite-place}.
 \end{proof}
 
 \begin{definition}[Places of a global field]
