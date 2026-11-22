@@ -150,8 +150,9 @@ Pinned revisions from `lake-manifest.json` (pins are operator-owned; the gate's 
 | localClassFieldTheory | `3a963635f03a` | 0 | 0 | 0 |
 | mathlib | `6c9a0a07bbbc` | — | — | — |
 
-Open dependency-change proposals: 4
+Open dependency-change proposals: 5
 - `upstream/cft/0001-tate-cohomology-pi/`
+- `upstream/cft/0002-tate-cohomology-colimit/`
 - `upstream/cft/0003-herbrand-coind/`
 - `upstream/cft/0004-herbrand-lattice/`
 - `upstream/local-cft/0002-kummer-unramified-criterion/`
