@@ -170,9 +170,11 @@ notes: |
   - The README's adoption anchors (import lines, the declaration block, the module-docstring entry, the blueprint
     phrase) are all present on the merged tree. Both cft adoption diffs edit HerbrandLattice.lean, so the second bump
     re-cuts its diff.
-  Merged-tree validation (final merge):
+  Then a conflict-free sync with `main` @ 8242008 (ops: lake-manifest.json package URLs, the gate's sweep reporting,
+  upstream_check scratch deletion; no pinned revision, figure or ledger change).
+  Merged-tree validation (final tree):
   - `lake build` -> Build completed successfully (49 own modules rebuilt, 4 replayed; 289 sorry notices, 0 other
     own-module warnings, 0 errors).
   - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 363 <= 363; AXIOM SWEEP PASS 1023 decls / 515
-    use sorryAx; 0 strict sites; pins unchanged).
+    use sorryAx; 0 strict sites; pins unchanged), before and after the sync with 8242008.
   - blueprint_dag_check OK (220 nodes, 38 \leanok, 601 \lean names); `tend-task verify tasks`: valid.

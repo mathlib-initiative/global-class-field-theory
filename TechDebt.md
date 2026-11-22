@@ -23,15 +23,16 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 `gcft-205-lattice-herbrand-upstream` branch (`bf6e6d4`) — a merge-conflict resolution, not a review (Part III: the merge
 entry after the gcft-205 review entry; Part II: **A merge race between two approved proof tasks …**). `main` moved twice
 while the conflict was being resolved (`57fa3d2` → `d7fa2af` → `6466f2f`); the branch carries two merge commits, the
-second against `6466f2f`. Regenerated on the merged tree by `python3 dashboard/generate.py` (it differs from `main`'s
-committed `SUMMARY.md` only by the third open proposal) and `python3 scripts/sorry_census.py --set-baseline` (363 =
-`main`'s baseline, unchanged); the gate re-run on the merged tree passes (Part III). gcft-205 moves no figure of the
-table: rule 8 (d) keeps its proposal's local declaration `groupCohomology.herbrandG_eq_of_isZLattice` sorried until the
-pin bump. The table therefore keeps `main`'s figures as synced at the second review of
+second against `6466f2f`, and then a conflict-free sync with `main` @ `8242008` (an ops commit that changes no pinned
+revision, figure or ledger text). Regenerated on the merged tree by `python3 dashboard/generate.py` (it differs from
+`main`'s committed `SUMMARY.md` only by the third open proposal) and `python3 scripts/sorry_census.py --set-baseline`
+(363 = `main`'s baseline, unchanged); the gate re-run on the merged tree passes (Part III). gcft-205 moves no figure of
+the table: rule 8 (d) keeps its proposal's local declaration `groupCohomology.herbrandG_eq_of_isZLattice` sorried until
+the pin bump. The table therefore keeps `main`'s figures as synced at the second review of
 `gcft-101-polynomial-finite-quotients`: 363 anchored sorries in 52 files, 289 sorried declarations, baseline 363 (369 →
-363 since the scaffold: gcft-108 −2, `Foundations.Place` 8 → 6; gcft-103 −1 and gcft-101 −1, `Foundations.GlobalField`
-5 → 3; gcft-143 −2, `Galois.PlacesOver` 18 → 16; the three dependency-change tasks gcft-226, gcft-201 and gcft-205 move
-no figure of the table). Strict debt stays 0; gcft-205 adds no marker. The only marker-class figure is still the 2 soft
+363 since the scaffold: gcft-108 −2, `Foundations.Place` 8 → 6; gcft-103 −1 and gcft-101 −1, `Foundations.GlobalField` 5
+→ 3; gcft-143 −2, `Galois.PlacesOver` 18 → 16; the three dependency-change tasks gcft-226, gcft-201 and gcft-205 move no
+figure of the table). Strict debt stays 0; gcft-205 adds no marker. The only marker-class figure is still the 2 soft
 `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable; Mathlib's
 `RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them, and their retirement is routed to task `gcft-116`). Open
 proposals: 3 (below; 2 → 3 at this merge). Dependency rows unchanged: the pins did not move (gate check 7: `cft=e73f1a8
@@ -2325,8 +2326,10 @@ received `gcft-108-ff-infinite-places`, `gcft-103-global-field` (with its merge 
 then moved twice more while the conflict was being resolved: `gcft-201-herbrand-induced-upstream` (`d7fa2af`) and
 `gcft-101-polynomial-finite-quotients` (`6466f2f`). All seven branches start at `7ecaccb`. The branch therefore
 carries two merge commits: `5093626` (`main` @ `57fa3d2`) and the one recording this entry (`main` @ `6466f2f`; a
-half-done merge with `d7fa2af` was aborted in favour of the newer `main`). Outside the bookkeeping files, everything
-merged without conflict:
+half-done merge with `d7fa2af` was aborted in favour of the newer `main`). A conflict-free sync with `main` @ `8242008`
+followed: an ops commit (`lake-manifest.json` package URLs, `scripts/global-cft-gate.sh`, `scripts/upstream_check.sh`)
+that changes no pinned revision, figure or ledger text; the gate was re-run after it (below). Outside the bookkeeping
+files, everything merged without conflict:
 - Lean: gcft-201 edits the docstring of `groupCohomology.herbrandG_coind` in `FirstInequality/HerbrandLattice.lean`,
   the module that also holds gcft-205's declaration. The hunks are disjoint: from its docstring to the end of the file,
   `herbrandG_eq_of_isZLattice` is byte-identical to `bf6e6d4`. The other contributions edit `Foundations/Place.lean`,
@@ -2410,7 +2413,9 @@ replayed the other 4. The build is green with 0 `error:`. Results:
 Also on the merged tree: `python3 scripts/blueprint_dag_check.py` (static) → OK (220 nodes, 38 `\leanok`, 181
 to-prove, 601 `\lean` names = 246 reused upstream + 355 NEW, depth 41; these are `main`'s figures, since gcft-205 adds
 no `\lean` name and no `\leanok`); `uv run tend-task verify tasks` → "task set is valid". The first merge commit
-`5093626` had passed the same gate against `main` @ `57fa3d2` (364 ≤ 364; 1023 / 516; 290 notices).
+`5093626` had passed the same gate against `main` @ `57fa3d2` (364 ≤ 364; 1023 / 516; 290 notices). After the sync with
+`8242008`, the gate (now with that commit's sweep-reporting change) was re-run on the final tree: `GLOBAL-CFT GATE
+PASS`, same figures.
 
 **Mirror / frontier.** Sorry frontier 363 → 363 (52 files; gcft-205's delta 0); 289 → 289 sorried declarations;
 baseline 363. Strict 0 → 0; soft 2 → 2 (1 file, 1 key); inherited 0 → 0. Dependency rows unchanged. Open
