@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-126-weak-approximation
 title: "Ch0 Foundations: Weak approximation for finitely many places"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-114-global-valuation-subring-dvr
@@ -60,4 +60,72 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session 2026-11-22 (detached HEAD at main @e95bb0f; merged main @5557f05 before finishing) — COMPLETE. The
+  listed sorry is gone: `IsGlobalField.denseRange_algebraMap_pi_completion` is sorry-free and axiom-clean (`#print
+  axioms`: propext, Classical.choice, Quot.sound). Signature unchanged (`#check`: `∀ (K : Type u_1) [Field K]
+  [IsGlobalField K] (S : Finset (Place K)), DenseRange fun x v => algebraMap K (↑v).completion x`). Census 316 -> 315
+  on the branch (delta -1), 309 (main @5557f05) - 1 = 308 on the merged tree; strict debt 0 -> 0 (no marker, no
+  annotation); soft 0 added (no `change`/`convert`: the restatements go through rewrite lemmas); no dependency proposal
+  (Mathlib + in-repo only).
+
+  Route (the node's sketch, made precise; blueprint proof rewritten to it): attach to each place an absolute value on
+  `K` — Mathlib's adic absolute value `HeightOneSpectrum.adicAbv` (base 2; any base > 1 gives the same topology) at a
+  finite place, the place itself at an infinite place (`let a := Sum.elim …`). Nontrivial (a nonzero element of the
+  prime has `|x| < 1`; Mathlib's `InfinitePlace.isNontrivial`); pairwise inequivalent (finite/finite: a finite place is
+  its valuation ring `{x : |x|_v ≤ 1}`; finite/infinite: `|2| ≤ 1` for a nonarchimedean absolute value against
+  `w 2 = 2`, Mathlib's `InfinitePlace.map_natCast`; infinite/infinite: Mathlib's `InfinitePlace.eq_iff_isEquiv`). Then
+  Mathlib's `AbsoluteValue.denseRange_algebraMap_pi` gives density of `K` in `∏_{v∈S} WithAbs (a v)`, and the
+  componentwise identity `WithAbs (a v) → K_v` is continuous (finite: a ball `|x|_v < toNNReal γ` is the
+  neighbourhood `v(x) < γ`, `WithZeroMulInt.toNNReal` strictly monotone, via `continuous_of_continuousAt_zero` and
+  Mathlib's `Valued.hasBasis_nhds_zero`/`Valuation.restrict_lt_iff_lt_embedding`; infinite: the coercion into the
+  completion) with dense range (density of `K` in `K_v`), so `DenseRange.piMap` + `DenseRange.comp` conclude.
+
+  What landed (`GlobalClassFieldTheory/Foundations/WeakApproximation.lean`, 11 declarations, all `-- blueprint:
+  thm:weak-approximation`, all listed in that node's `\lean{}`): the target; `IsGlobalField.Place.denseRange_algebraMap`
+  (`K` dense in every `K_v`), `IsGlobalField.FinitePlace.valuation_le_one_iff` (`v(x) ≤ 1 ↔ x ∈ v`, any field),
+  `IsGlobalField.FinitePlace.eq_of_isEquiv_adicAbv`; the Mathlib-shaped `IsDedekindDomain.HeightOneSpectrum.
+  {adicAbv_apply (rfl), adicAbv_le_one_iff, isNontrivial_adicAbv, continuous_algebraMap_comp_ofAbs}`,
+  `AbsoluteValue.Completion.{algebraMap_ofAbs, denseRange_algebraMap}`,
+  `NumberField.InfinitePlace.not_isEquiv_of_isNonarchimedean`. Helpers sit above their user in this file only; no
+  other module touched; no import added; module docstring (Main statements, Implementation notes) updated. All ten
+  helper names checked absent upstream (`#check` -> unknown constant; greps in upstream-suggestions S31).
+
+  Blueprint: `thm:weak-approximation` — `\lean{}` = the 11 names, `\leanok` on statement and proof, statement text
+  extended by the "on the way" helper statements, proof rewritten to the route above. `\uses` corrected to what the
+  Lean uses: statement `\uses{def:global-field, def:place}` (was `{def:place, def:approximation-mathlib,
+  thm:global-valuation-subring-dvr}`), proof `\uses{def:approximation-mathlib, def:finite-place,
+  def:finite-place-intrinsic, def:infinite-place}`. `thm:global-valuation-subring-dvr` is not used by the proof (the
+  DVR property is built into `FinitePlace`); it was the only path from this node to `def:global-field`, which the
+  statement does use (`[IsGlobalField K]`), hence the explicit edge; `def:approximation-mathlib` moved to the proof
+  (only the proof uses `AbsoluteValue.denseRange_algebraMap_pi`). `blueprint_uses_walk.py` (reviewer walk): 0 real
+  unreachable pairs on the merged tree (the standing 5 aux-cache artifacts); the deep walk reports nothing on this
+  node (its 84 real pairs are the pre-existing ones of other nodes, identical with and without this change).
+
+  For the reviewer (not done here on purpose):
+  (1) The pinned `[IsGlobalField K]` is not used by the proof: weak approximation holds for the places
+      (`FinitePlace K ⊕ InfinitePlace K`) of any field. `#lint in GlobalClassFieldTheory.Foundations.WeakApproximation`
+      -> 1 error in 11 declarations, 15 linters: exactly this `unusedArguments` finding (a `#lint` finding, not a build
+      warning — the TechDebt.md Part II note "An unused instance binder in a pinned statement…"; simpNF, docBlame etc.
+      clean). Kept as pinned; said in the docstring, the module docstring and the blueprint proof. Dropping the binder
+      would be a strengthening (no declaration uses the theorem yet; only `SecondInequality/Chevalley` and the root
+      import the module) — the reviewer's call.
+  (2) Module-system lesson: in a `module`, `AbsoluteValue.Completion.coe`/`equivAux` are not exposed, so
+      `algebraMap K v.Completion = (↑) ∘ WithAbs.toAbs v` is NOT `rfl` (it is in a plain-import scratch); the new
+      `AbsoluteValue.Completion.algebraMap_ofAbs` packages Mathlib's `algebraMap_def` rewrite for downstream users.
+      Also, `TopologicalSpace (Place.completion (.inr w))` is not synthesised on a constructor-applied place (gcft-114's
+      curiosity (3), `Place` being a non-reducible `def`): `Place.denseRange_algebraMap`'s `.inr` branch therefore
+      takes a term stated on `w.val.Completion` (`AbsoluteValue.Completion.denseRange_algebraMap`), accepted by defeq.
+  (3) `IsGlobalField.FinitePlace.valuation_le_one_iff` is the step `FinitePlace.algebraMap_mem_integers_iff`
+      (LocalFieldAtPlace, gcft-114) inlines; a later task touching that file may re-point it (hygiene, not debt).
+
+  Validation (merged tree = main @5557f05 + this branch): `lake build` green (10938 jobs), 0 own-module warnings, 242
+  anchored `declaration uses sorry` notices; `python3 dashboard/generate.py` (308 sorries, strict 0, 6 open proposals);
+  `python3 scripts/sorry_census.py --set-baseline` (308); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
+  (census 308 <= 308, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 1336 project decls / 332 sorryAx — main @5557f05
+  1325 / 333 per gcft-116's notes: +11 constants, -1 sorryAx user (the target; nothing downstream used it), anchoring
+  OK, naming OK, 0 strict sites, pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0).
+  `python3 scripts/blueprint_dag_check.py --lean` -> OK: 68 `\leanok` nodes (35 reused + 33 proved in-repo), 471 `\leanok`
+  names resolve (229 proved in-repo, axiom-clean), none of the 289 NEW names upstream. Import-minimal `module` probes
+  for the seven Mathlib-shaped helpers pass (S31).
