@@ -19,23 +19,23 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-22 by the gcft-191 worker at the merge of `main` @ `6466f2f` into the approved
-`gcft-191-arch-units-rep` branch (`91e81c7`) — a merge-conflict resolution, not a review (Part III: the merge entry
-after the gcft-191 review entry; Part II: **A merge race between two approved proof tasks …**). Regenerated on the
-merged tree by `python3 dashboard/generate.py` (the committed `dashboard/SUMMARY.md` is its output, byte-identical on
-re-run; it differs from `main`'s only by gcft-191's two sorries) and `python3 scripts/sorry_census.py --set-baseline`;
-the per-directory sums below were recomputed from its per-module table. The five proof tasks merged so far all branched
-from `7ecaccb` and were each reviewed against the scaffold's 369; their falls add up exactly: 369 → 361 anchored
-sorries, 295 → 287 sorried declarations, baseline 361 (gcft-108 −2, `Foundations.Place` 8 → 6; gcft-103 −1 and
-gcft-101 −1, `Foundations.GlobalField` 5 → 3; gcft-143 −2, `Galois.PlacesOver` 18 → 16; gcft-191 −2,
-`Archimedean.Basic` 5 → 3; gcft-226 and gcft-201 move no figure of the table — rule 8 (d)). Strict debt stays 0;
-gcft-191 adds no marker. The only marker-class figure is still the 2 soft `change` sites under one key
+*Last synced: 2026-11-22 by the reviewer at the second review of `gcft-191-arch-units-rep`, on the merged tree: the
+reviewed merge commit `72f133a` (= the approved branch `91e81c7` — proofs `107fdd8`/`76bacee` + ledger `91e81c7` — with
+`main` @ `6466f2f` merged in by the worker); `main` did not move during this review, so no further sync was needed (see
+the gcft-191 second-review entry in Part III). Regenerated on that tree by `python3 dashboard/generate.py` (byte-identical
+to the committed `dashboard/SUMMARY.md`; `git status` clean after the gate) and checked against `python3
+scripts/sorry_census.py --total` (361 = baseline 361); the per-directory sums below are summed from its per-module table.
+The five proof tasks merged so far all branched from `7ecaccb` and were each reviewed against the scaffold's 369; their
+falls add up exactly: 369 → 361 anchored sorries, 295 → 287 sorried declarations, baseline 361 (gcft-108 −2,
+`Foundations.Place` 8 → 6; gcft-103 −1 and gcft-101 −1, `Foundations.GlobalField` 5 → 3; gcft-143 −2, `Galois.PlacesOver`
+18 → 16; gcft-191 −2, `Archimedean.Basic` 5 → 3; gcft-226 and gcft-201 move no figure of the table — rule 8 (d)). Strict
+debt stays 0; gcft-191 adds no marker. The only marker-class figure is still the 2 soft `change` sites under one key
 (`Foundations.AdeleRing::change::mulSingle`, annotated removable; Mathlib's `RestrictedProduct.mulSingle_one`/
-`mulSingle_mul` retire them, and their retirement is routed to task `gcft-116`). Open proposals: 2 (below; unchanged by
-the merge). Dependency rows are unchanged: the pins did not move (gate check 7: `cft=e73f1a8
-localClassFieldTheory=3a96363 mathlib=6c9a0a0`), and gcft-191's proofs are Mathlib-only (its review entry, check (b)).
-The next review re-syncs this paragraph as a review-time sync. See the `Dependencies` block of `dashboard/SUMMARY.md`
-for the pins and the dependencies' headline figures.*
+`mulSingle_mul` retire them, and their retirement is routed to task `gcft-116`). Open proposals: 2 (below; none from
+gcft-191). Dependency rows unchanged: the pins did not move (gate check 7: `cft=e73f1a8 localClassFieldTheory=3a96363
+mathlib=6c9a0a0`), and gcft-191's two proofs reach no `CFT.*` / `LocalClassFieldTheory.*` constant (re-walked
+mechanically at this review, Part III, check (b)). The worker's merge-time sync written at `72f133a` is superseded by
+this one. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -2343,6 +2343,98 @@ Other checks on the merged tree:
 (1 file, 1 key); inherited 0 → 0. Dependency rows unchanged; 2 open dependency-change proposals (gcft-201's and
 gcft-226's, unchanged by the merge). **Debt added / removed:** none (a merge). **Inherited:** nothing; gcft-191's
 proofs reach neither `cft` nor `localClassFieldTheory`, as its review entry records.
+
+### 2026-11-22 — task gcft-191-arch-units-rep (second review, of merge commit `72f133a`; verdict approve)
+
+**Scope.** Re-review after the orchestrator's merge race (Part II, **A merge race between two approved proof tasks …**).
+HEAD `72f133a` = the approved branch (proofs `107fdd8`/`76bacee` + ledger `91e81c7`) with `main` @ `6466f2f` (gcft-108,
+gcft-103 + `f7ce081`, gcft-226, gcft-143 + `afdc6a0`, gcft-201 + `0a672a6`/`d7fa2af`, gcft-101 + `062f9d5`/`6466f2f`)
+merged in by the worker; `git merge-base --is-ancestor main HEAD` succeeds and `main` did not move while this review
+ran, so no further sync was needed and none was done. `git diff main...HEAD`: 8 files —
+`GlobalClassFieldTheory/Archimedean/Basic.lean` (+19/−7: the bodies and docstrings of `Complex.mem_zpowers_conjAe` and
+`Complex.natCard_algEquivReal`, nothing else; the merge result is byte-identical to the approved branch side `91e81c7`,
+and every other Lean file of the tree is byte-identical to `main`), `blueprint/src/content.tex` (+5/−1: the node's two
+`\leanok` and its proof sketch), `scripts/.sorry-baseline` 363 → 361, `dashboard/SUMMARY.md` (regenerated),
+`dashboard/upstream-suggestions.md` (S16 index row + section, the S15 → S16 renumbering), `TechDebt.md` (union-rule
+resolution, labelled merge entry, Part II note + merge note, worker mirror sync), the task file (merge notes) and
+`tasks/gcft-03-dagcheck-proved-leanok.yaml` (scope += this node, `depends_on` += this task). The files differing from
+BOTH parents of the merge (i.e. hand-resolved) are exactly those seven bookkeeping files; no `.lean` conflict; no edit to
+the pin files, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, the scripts, `annotations.json` or `upstream/`.
+
+**Gate (merged tree, my run).** `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`: build green (`Build
+completed successfully (10882 jobs)` — a replay, the worker built the merge in this worktree; 0 `error:`); census 361 ≤
+baseline 361; dashboard fresh and agreeing (361); aggregator complete; `AXIOM SWEEP PASS — 1025 project decls scanned,
+513 use sorryAx`; anchoring OK; naming lint OK; **own-module warnings 0**, 287 `declaration uses sorry` notices; 0 strict
+sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`. Fresh evidence beyond the replay (Part II,
+**Verify "Mathlib-only" and inherited-debt claims by kernel closure …**): `lake env lean
+GlobalClassFieldTheory/Archimedean/Basic.lean` → exit 0, 0 errors, exactly the three sorry notices at lines 74/80/86
+(`thm:arch-tate-cohomology`, task gcft-192). `git status` clean after the gate and after a second `python3
+dashboard/generate.py`. `python3 scripts/blueprint_dag_check.py` (static) → OK (220 nodes, 39 `\leanok`, 180 to-prove,
+601 names 248/353, acyclic, depth 41). `tend-task verify tasks` → valid.
+
+**Reviewer's own checks (repeated on the merged tree, not read off the ledger).** (a) `#check` in a `lake env lean`
+scratch: `Complex.mem_zpowers_conjAe : ∀ (σ : Gal(ℂ/ℝ)), σ ∈ Subgroup.zpowers Complex.conjAe` and
+`Complex.natCard_algEquivReal : Nat.card Gal(ℂ/ℝ) = 2` — the scaffold's pinned statements; `#print axioms` → `[propext,
+Classical.choice, Quot.sound]` for both, and likewise for the other eight `\lean{}` names of the in-repo `\leanok` nodes
+that arrived with `main` (`IsGlobalField`, `IsGlobalField.ofNumberField`, `IsGlobalField.of_functionField`;
+`FunctionField.ringOfIntegersAtInfinity`, `….instIsDedekindDomain`, `….instIsFractionRing`, `FunctionField.InfinitePlace`;
+`Polynomial.instHasFiniteQuotients`) — the post-merge duty of the merge-race note. (b) Kernel reach re-walked by an
+`elab` scratch (BFS over the used constants of type + value from each theorem): 2 289 resp. 2 387 constants, **0** in a
+`CFT.*` or `LocalClassFieldTheory.*` module — Mathlib-only, so no dependency marker is load-bearing and nothing is
+inherited. (c) NSW (7.2.17) re-read in the text (p. 390): "Let `G = G(ℂ|ℝ)` … `H²(G, ℂˣ) ≅ ½ℤ/ℤ` … the generator `σ` of
+`G` acts as multiplication by `−1`" — the archimedean duality theorem, whose setting is exactly this node's group with
+complex conjugation as generator; the citation is apt. The `Rep.ofAlgebraAutOnUnits ℝ ℂ` half of the node text is the
+`\leanok` reuse `def:galois-units-rep` named in `\uses` (`#check Rep.ofAlgebraAutOnUnits : … → Rep ℤ (S ≃ₐ[R] S)`).
+(d) Ledger union verified mechanically (Part II, **A review entry's merge recipe is the union rule …**): all 27 `###`
+headings and all 31 Part II bold titles of `main`'s `TechDebt.md` are present in the branch's; the only bodies that
+differ are the mirror paragraph (re-synced, by design) and the gcft-101 second-review entry, of which `main`'s version is
+the branch's plus the Part IV preamble that now follows the two inserted gcft-191 entries; Parts I and IV byte-identical;
+`main`'s Part II is a verbatim prefix of the branch's, followed only by the gcft-191 note and its merge note.
+`dashboard/upstream-suggestions.md`: 0 lines of `main`'s version removed, 20 added (the S16 index row and section;
+`main`'s S15 — gcft-226 — keeps its number and text). `dashboard/annotations.json` unchanged. (e) Three ledgers read:
+this one; CFT_clean's (`e73f1a8`, latest §G43, 792 strict / 431 respectTransparency, 170 `erw`, 33 `maxHeartbeats`,
+1688 soft `change`); local-cft's (`3a96363`, 0 strict / 0 respectTransparency / 0 sorries, 6 soft `convert`). Neither
+moved; the proofs lean on neither (b). (f) Diff hygiene re-read: no `set_option`/`erw`/`change`/`convert`/seam/
+`native_decide`/`Classical.choose`; `simp only […] at hI` is terminal (closes the goal by contradiction) and `by simp
+[pow_two]` is terminal under `AlgEquiv.ext`; the `rw` chain names its lemmas; no line over 100 characters (counted in
+characters — `awk length` over-counts the `Ĥ`/`ℂ` lines in bytes); docstrings cite NSW (7.2.17) and name the Mathlib
+input; the module docstring already lists both theorems under *Main statements*. (g) Task files: `status: complete`,
+`depends_on: [gcft-01-scaffold]`, notes record the route, the figures and the merge; `gcft-03-dagcheck-proved-leanok`
+stays `open` with `depends_on` += this task and its acceptance list at 10 names.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — the two statements are the pinned scaffold's and
+say exactly what the node says (`Gal(ℂ/ℝ)` generated by `Complex.conjAe`, of order 2); NSW (7.2.17) verified in the
+text; `K : Type` / `SeparableClosure` / NF–FF / `inv` normalisation do not arise for this `ℂ/ℝ` node of the NF-only
+archimedean chapter; the `\leanok` promotion (statement and `proof`) follows `blueprint/README.md` and is kernel-true
+(a). 2 right stacks: **PASS** — Mathlib `Complex.*`, `Subgroup.*`, `orderOf_eq_prime` only; nothing redefined; 0
+dependency constants reached (b). 3 reference discipline: **PASS** — NSW cited in both docstrings; the route is the
+blueprint's own sketch over Mathlib's `real_algHom_eq_id_or_conj`; no other formalisation referenced. 4 genuinely
+proved: **PASS** — axiom-clean by my own run; `Prop`-valued (no sorry-valued-data question); no hypothesis added. 5
+quality: **PASS**; zero own-module warnings: **PASS**. Dependency proposal: **n/a** — none in this contribution; the two
+open proposals (`upstream/cft/0003-herbrand-coind/`, `upstream/local-cft/0002-kummer-unramified-criterion/`) are
+`main`'s, re-verified at their own reviews (`STATEMENT-HEADERS CHANGED: 1` = its own new header, resp. 5 new / 0
+existing), and this merge does not touch them. Sync with `main`: HEAD already contains `main` @ `6466f2f`. Debt ledger:
+updated and committed (this entry).
+
+**Mirror.** Re-synced as a review-time sync (the paragraph above the table; byte-identical regeneration): sorry frontier
+361 (52 files), strict 0, soft 2 (1 file, 1 key); per directory `Archimedean` 14 (`Basic` 3); dependency rows unchanged
+(`cft` `e73f1a875` 792 / 431; `localClassFieldTheory` `3a963635f` 0 / 0 / 0, 6 soft; `mathlib` `6c9a0a07`); 2 open
+proposals (`main`'s), 6 reserved. **Debt added:** none (no marker of any class; `annotations.json` unchanged). **Debt
+removed:** none to remove — the touched declarations carried no marker; the one soft key
+`Foundations.AdeleRing::change::mulSingle` lives in a module this task did not touch and stays routed to `gcft-116`.
+**Net delta:** strict 0 → 0, soft 2 → 2, inherited 0 → 0. **Frontier (against `main`):** 363 → 361 sorries, 289 → 287
+sorried declarations, baseline 363 → 361 (the task's −2, exactly its target; 369 → 361 cumulatively from the scaffold).
+**Inherited:** none, by kernel closure (b), not by inspection.
+
+**Follow-ups (non-blocking).** (i) `gcft-192` (same module): the three `thm:arch-tate-cohomology` holes are the first
+proofs that will compile against CFT_clean's `TateCohomology.Tate` / `FiniteCyclic.Periodicity`; that review records the
+inherited exposure with §-references (the first-review entry's *Frontier* paragraph has the route). (ii)
+`dashboard/upstream-suggestions.md`: this sync adds the S15 index row that gcft-226's entry deferred to "the next sync"
+(its section text otherwise unchanged); S16 (this task's pair; a PR is a verbatim move plus the `IsGalois ℝ ℂ` /
+`IsCyclic Gal(ℂ/ℝ)` by-products) stands. (iii) `gcft-03-dagcheck-proved-leanok` now covers 10 names; the `--lean` false
+alarm is unchanged and still not a gate check. (iv) Style nit carried over from the first review, not worth a round
+trip: `hσ ▸ Subgroup.one_mem _` would read as `obtain rfl | rfl : σ = 1 ∨ σ = conjAe := …` in Mathlib house style — fix
+at the S16 PR.
 
 ---
 
