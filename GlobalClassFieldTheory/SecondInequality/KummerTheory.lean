@@ -315,14 +315,51 @@ theorem isAbelianGalois_kummerExtension [IsSepClosed Ω] (Δ : Subgroup Kˣ) (n 
   simp
 
 /-- **The Kummer pairing is nondegenerate**: its left kernel is trivial and its right kernel is
-`Kˣⁿ`. (Hard node 4 (b), (c).) -/
+`Kˣⁿ`. (NSW (6.2.2), finite level; hard node 4 (b), (c).)
+
+Left kernel: if `⟨σ, a⟩ = 1` for every `a ∈ Δ`, then `σ` fixes every generator `α` (`αⁿ ∈ Δ`) of
+`K(Δ^{1/n})` (`Field.kummerPairing_spec`), so `σ = 1` (`Field.kummerExtension_algHom_ext`).
+Right kernel: if `⟨σ, a⟩ = 1` for every `σ`, an `n`-th root `α ∈ K(Δ^{1/n})` of `a` is fixed by
+`Gal(K(Δ^{1/n})/K)`, hence lies in `K` since `K(Δ^{1/n})/K` is finite Galois
+(`Field.isGalois_kummerExtension`), and `a = αⁿ ∈ Kˣⁿ`; conversely, if `a = bⁿ` with `b ∈ Kˣ`, the
+`n`-th root `b` of `a` is fixed by every `σ`, so `⟨σ, a⟩ = σ(b)/b = 1`. The hypothesis `Kˣⁿ ≤ Δ` is
+not needed (it is only passed on to `Field.isGalois_kummerExtension`, which does not use it); it is
+kept so that the node's statements share one hypothesis list. -/
 -- blueprint: thm:kummer-correspondence
 theorem kummerPairing_nondegenerate [IsSepClosed Ω] (Δ : Subgroup Kˣ) (n : ℕ)
     [HasEnoughRootsOfUnity K n] (hn : (n : K) ≠ 0) (hΔ : (powMonoidHom n).range ≤ Δ)
     (hfin : ((powMonoidHom n : Kˣ →* Kˣ).range.subgroupOf Δ).FiniteIndex) :
     (∀ σ, (∀ a, kummerPairing K Ω Δ n σ a = 1) → σ = 1) ∧
-      ∀ a : Δ, (∀ σ, kummerPairing K Ω Δ n σ a = 1) ↔ (a : Kˣ) ∈ (powMonoidHom n).range :=
-  sorry
+      ∀ a : Δ, (∀ σ, kummerPairing K Ω Δ n σ a = 1) ↔ (a : Kˣ) ∈ (powMonoidHom n).range := by
+  have : NeZero n := ⟨fun h ↦ hn (by rw [h, Nat.cast_zero])⟩
+  have : NeZero (n : Ω) := ⟨by rwa [← map_natCast (algebraMap K Ω), map_ne_zero]⟩
+  obtain ⟨_, _⟩ := isGalois_kummerExtension K Ω Δ n hn hΔ hfin
+  refine ⟨fun σ hσ ↦ ?_, fun a ↦ ⟨fun ha ↦ ?_, ?_⟩⟩
+  · -- left kernel: `σ` fixes every generator `α` (`αⁿ ∈ Δ`), as `σ(α) = ⟨σ, αⁿ⟩ α = α`
+    refine AlgEquiv.coe_toAlgHom_injective <| kummerExtension_algHom_ext fun α b hb hα ↦ ?_
+    simp only [AlgEquiv.coe_toAlgHom, AlgEquiv.one_apply]
+    rw [kummerPairing_spec K Ω Δ n hn σ ⟨b, hb⟩ α hα, hσ]
+    simp
+  · -- right kernel: an `n`-th root `α` of `a` is fixed by `Gal(K(Δ^{1/n})/K)`, so `α ∈ K`
+    obtain ⟨α, hα⟩ := IsSepClosed.exists_pow_nat_eq (algebraMap K Ω ((a : Kˣ) : K)) n
+    obtain ⟨b, hb⟩ := (IsGalois.mem_range_algebraMap_iff_fixed
+      (⟨α, mem_kummerExtension_of_pow_eq a.property hα⟩ : kummerExtension K Ω Δ n)).2 fun σ ↦ by
+        rw [kummerPairing_spec K Ω Δ n hn σ a _ (Subtype.ext (by simpa using hα)), ha σ]
+        simp
+    have hbα : algebraMap K Ω b = α := congrArg Subtype.val hb
+    have hbn : b ^ n = ((a : Kˣ) : K) :=
+      (algebraMap K Ω).injective <| by rw [map_pow, hbα, hα]
+    exact ⟨Units.mk0 b (ne_zero_pow (NeZero.ne n) (hbn ▸ (a : Kˣ).ne_zero)),
+      Units.ext (by simp [hbn])⟩
+  · -- conversely, if `a = bⁿ` with `b ∈ Kˣ`, then `⟨σ, a⟩ = σ(b)/b = 1`
+    rintro ⟨b, hb⟩ σ
+    have hbn : algebraMap K (kummerExtension K Ω Δ n) (b : K) ^ n =
+        algebraMap K _ ((a : Kˣ) : K) := by
+      rw [← map_pow, ← hb, powMonoidHom_apply, Units.val_pow_eq_pow_val]
+    have h := kummerPairing_spec K Ω Δ n hn σ a _ hbn
+    rw [AlgEquiv.commutes, eq_comm, mul_eq_right₀ ((map_ne_zero _).2 b.ne_zero)] at h
+    exact Subtype.ext <| Units.ext <| (algebraMap K (kummerExtension K Ω Δ n)).injective <|
+      h.trans (map_one _).symm
 
 /-- `Gal(K(Δ^{1/n})/K) ≅ Hom(Δ/Kˣⁿ, μ_n)`, induced by the Kummer pairing. (Hard node 4.) -/
 -- blueprint: thm:kummer-correspondence

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-113-adic-is-local-field-upstream
 title: "Ch0 Foundations: Dependency change (local-cft): the gateway instance IsNonarchimedeanLocalField (v.adicCompletion K)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-111-adic-residue-finite
@@ -119,4 +119,71 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Dependency-change task: 1 declaration(s) / 1 sorry kept until the pin bump; proposal
-  number reserved: upstream/local-cft/0001-adic-completion-local-field/. No worker session yet.
+  number reserved: upstream/local-cft/0001-adic-completion-local-field/.
+
+  Worker session gcft-113 (2026-11-22; branch merged with main@e95bb0f) — COMPLETE: proposal filed and
+  verified, the local declaration kept sorried + anchored, census 316 -> 316 (delta 0, as specified).
+  - Proposal: upstream/local-cft/0001-adic-completion-local-field/ — series.patch (`git format-patch`,
+    2 commits against local-cft 3a963635f, 5 files, +432/-5): commit 1 = new
+    LocalClassFieldTheory/Foundations/AdicCompletion.lean (194 lines, Mathlib imports only:
+    NumberTheory.LocalField.Basic, RingTheory.DedekindDomain.AdicValuation.Completion,
+    RingTheory.Valuation.Discrete.RankOne), its import in the root LocalClassFieldTheory.lean (the
+    only importer, so no existing module's closure changes) + the module list, the blueprint section
+    "Completions of Dedekind domains" (Mathlib reuse nodes def:adic-completion,
+    thm:compactness-criterion; \leanok nodes thm:adic-residue-finite, thm:adic-locally-compact,
+    thm:adic-is-local-field) and the regenerated dashboard/SUMMARY.md (23 -> 24 modules); commit 2 =
+    local-cft's own bookkeeping: TechDebt.md Part III entry (debt added none, strict 0 -> 0, soft
+    6 -> 6) + Part IV Mathlib TODO M29 (index row, cross-reference sentence). README.md: PR title;
+    what (exact statements), why, global users, reviewer notes (names/statements identical to ours,
+    placement, generality, M29 vs our M1 — whichever lands first retires the other), verification,
+    the list of the 8 declarations that become duplicates here, the adoption diff for the operator's
+    pin bump, the pasted upstream_check final block.
+  - The eight upstream declarations carry EXACTLY this repo's names and statements
+    (IsDedekindDomain.HeightOneSpectrum.{ker_residue_comp_algebraMap_adicCompletionIntegers,
+    residue_comp_algebraMap_adicCompletionIntegers_surjective, residueFieldEquivAdicCompletion,
+    residueFieldEquivAdicCompletion_mk, finite_residueField_adicCompletionIntegers,
+    instCompactSpaceAdicCompletionIntegers, instLocallyCompactSpaceAdicCompletion,
+    instIsNonarchimedeanLocalFieldAdicCompletion}): a kernel dump in both builds (types with anonymous
+    instance-binder names erased, the def's value, universe params, instance/simp attributes and
+    priorities) is identical. The gateway is proved upstream by `toIsNontrivial` from a uniformiser
+    (valuation_exists_uniformizer, valuedAdicCompletion_eq_valuation',
+    ValuativeRel.isNontrivial_iff_isNontrivial) on top of Mathlib's IsValuativeTopology and the local
+    compactness; the other seven are gcft-111/gcft-112's proofs verbatim. All eight
+    [propext, Classical.choice, Quot.sound]; #lint in LocalClassFieldTheory: 0 errors (462 decls).
+  - Verification: `bash scripts/upstream_check.sh local-cft
+    upstream/local-cft/0001-adic-completion-local-field` -> "UPSTREAM CHECK localClassFieldTheory
+    upstream/local-cft/0001-adic-completion-local-field: PASS" (LOCAL-CFT GATE PASS: build 10457 jobs,
+    census 0 <= 0, dashboard fresh 24 modules, AXIOM SWEEP PASS 963 decls / 0 sorryAx, anchoring and
+    naming OK, 0 own-module notices; STATEMENT-HEADERS CHANGED: 8 = the eight `+` headers, no `-`
+    line); logs /tmp/global-cft/scratch/upstream-localClassFieldTheory-3837117-0001-adic-completion-local-field.logs.
+    The series also applies with `git am --3way` on local-cft main f6463bf (PR #2 merged; regenerate
+    dashboard/SUMMARY.md there -> 25 modules).
+  - Kept (sorry + `-- blueprint: thm:adic-is-local-field`), statement untouched:
+    IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion
+    (GlobalClassFieldTheory/Foundations/LocalFieldAtPlace.lean). Its docstring, the module notes, the
+    blueprint node and upstream-suggestions S4 point to the proposal (pending until the pin bump).
+  - Adoption (README; the operator's pin bump MUST land it in the same commit): the bump alone breaks
+    the global build — the root module GlobalClassFieldTheory.lean (the only global importer of the
+    local-cft root) fails with "environment already contains
+    'IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletion' from
+    LocalClassFieldTheory.Foundations.AdicCompletion" (lake build of the bumped tree; re-checked on
+    this tree with `lean` against the patched build). The adoption diff (git apply --check OK on this
+    tree; re-cut after the merge with gcft-114, which added two valuationSubringAtPrime lemmas to the
+    same namespace block — they stay): LocalFieldAtPlace.lean imports
+    LocalClassFieldTheory.Foundations.AdicCompletion instead of its two Mathlib imports and deletes the
+    eight declarations; the three nodes keep their \lean{}
+    names (now reused upstream), thm:adic-is-local-field gets \leanok (statement + proof), the other
+    two cite local-cft's file, rem:lean-conventions item 8 says "local-cft's instance"; then delete
+    the proposal dir, regenerate the dashboard, census --set-baseline (-1), sweep the "Pending
+    upstream" gcft-113 bullet from the downstream task files, S2-S4 status. Dry run in a scratch of
+    this tree with the bump simulated (manifest + .dependency-pins -> the series head 565d03d of the
+    worker's local-cft scratch) + the adoption + the bookkeeping: lake build green (10938 jobs), 0
+    own-module warnings (249 sorry notices, was 250), GLOBAL-CFT GATE PASS (census 315 <= 315, sweep
+    1270 decls / 347 sorryAx, was 1285 / 348, pins OK); blueprint_dag_check.py --lean OK (\leanok
+    nodes 64 -> 65: reused upstream 35 -> 38, proved in-repo 29 -> 27; critical-path depth 38 -> 37).
+  - \leanok sweep at the bump: none beyond the gateway node. Kernel walk of this build: 48 of 1285
+    project constants reach the gateway and NONE reaches sorryAx only through it, so no further node becomes
+    axiom-clean by the bump alone; downstream tasks keep inheriting "pending upstream" from this
+    proposal until the bump (they use the statement as it stands).
+  - For the reviewer (TechDebt.md is yours): global M1 (S2-S4) — the chain now lives in the local-cft
+    proposal; at the bump, M1's Mathlib PR retires local-cft's file (its M29) rather than ours.

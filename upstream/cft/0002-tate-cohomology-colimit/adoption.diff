@@ -1,0 +1,97 @@
+diff --git a/GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean b/GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean
+index 2c269ed..8e7f80c 100644
+--- a/GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean
++++ b/GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean
+@@ -6,6 +6,7 @@ Authors: Global Class Field Theory contributors
+ module
+ 
+ public import CFT.NumberTheory.ClassFieldTheory.ClassFormations
++public import CFT.RepresentationTheory.Homological.TateCohomology.FilteredColimit
+ 
+ /-!
+ # Tate cohomology of finite groups, products and filtered colimits
+@@ -18,23 +19,25 @@ pieces of homological algebra behind NSW (8.1.2), `Ĥ^q(G, J_L) = ⊕_v Ĥ^q(G_w
+ ## Main definitions
+ 
+ * `TateCohomology.tateCohomologyPiIso`: `Ĥ^q(G, ∏_i A_i) ≅ ∏_i Ĥ^q(G, A_i)`.
+-* `TateCohomology.isColimitTateCohomologyOfIsFiltered`: Tate cohomology preserves filtered
+-  colimits.
+ 
+ ## Main statements
+ 
+-The two definitions above are the statements: an isomorphism and a colimit structure.
++The definition above is the statement: an isomorphism. The filtered-colimit statement
++`TateCohomology.isColimitTateCohomologyOfIsFiltered` (Tate cohomology preserves filtered colimits)
++is CFT_clean's, imported from `CFT.RepresentationTheory.Homological.TateCohomology.FilteredColimit`.
+ 
+ ## Implementation notes
+ 
+-This file formalises the nodes `thm:tate-cohomology-pi` and `thm:tate-cohomology-colimit` of
+-blueprint chapter `chap:idele-cohomology` (hard node 2 (b), (c)). Both are dependency changes for
+-CFT_clean (spec brief §4). The product statement is proved upstream, with exactly this statement,
+-by the proposal `upstream/cft/0001-tate-cohomology-pi` (CFT_clean
++This file formalises the node `thm:tate-cohomology-pi` of blueprint chapter
++`chap:idele-cohomology` (hard node 2 (b)), a dependency change for CFT_clean (spec brief §4). The
++product statement is proved upstream, with exactly this statement, by the proposal
++`upstream/cft/0001-tate-cohomology-pi` (CFT_clean
+ `CFT/RepresentationTheory/Homological/TateCohomology/Products.lean`); the declaration here stays a
+ sorried placeholder until the operator's pin bump, which deletes it (adoption diff in that
+-proposal's README). The colimit statement is phrased for an arbitrary filtered diagram of
+-`G`-modules (a directed union of submodules being a special case).
++proposal's README). The node `thm:tate-cohomology-colimit` (hard node 2 (c)) landed in CFT_clean
++(upstream proposal `upstream/cft/0002-tate-cohomology-colimit`) and is imported; its statement is
++phrased for an arbitrary filtered diagram of `G`-modules (a directed union of submodules being a
++special case).
+ 
+ ## References
+ 
+@@ -65,14 +68,4 @@ def tateCohomologyPiIso {ι : Type u} (A : ι → Rep.{u} k G) (n : ℤ) :
+     tateCohomology (∏ᶜ A) n ≅ ∏ᶜ fun i => tateCohomology (A i) n :=
+   sorry
+ 
+-/-- **Tate cohomology commutes with filtered colimits**: for a finite group `G`, a filtered diagram
+-`F` of `G`-modules (e.g. a directed family of submodules of `A` with union `A`) and a colimit cocone
+-`c`, the image of `c` under `Ĥ^q(G, -)` is a colimit cocone in `ModuleCat`, i.e.
+-`Ĥ^q(G, A) = lim→ Ĥ^q(G, A_i)`. (NSW (8.1.2) proof. Dependency-change candidate for CFT_clean.) -/
+--- blueprint: thm:tate-cohomology-colimit
+-def isColimitTateCohomologyOfIsFiltered {J : Type u} [SmallCategory J] [IsFiltered J]
+-    (F : J ⥤ Rep.{u} k G) (c : Cocone F) (hc : IsColimit c) (n : ℤ) :
+-    IsColimit ((tateCohomologyFunctor n).mapCocone c) :=
+-  sorry
+-
+ end TateCohomology
+diff --git a/blueprint/src/content.tex b/blueprint/src/content.tex
+index d7a4567..aaf06bf 100644
+--- a/blueprint/src/content.tex
++++ b/blueprint/src/content.tex
+@@ -1536,13 +1536,16 @@ many $v\in S$.
+ \begin{theorem}[Tate cohomology commutes with directed unions]
+ \label{thm:tate-cohomology-colimit}
+ \lean{TateCohomology.isColimitTateCohomologyOfIsFiltered}
++\leanok
+ \uses{def:galois-units-rep}
+ For a finite group $G$, a $G$-module $A$ and a directed family of $G$-submodules $A_i$ with
+ $\bigcup_iA_i=A$, $\Hhat^q(G,A)=\varinjlim_i\Hhat^q(G,A_i)$ (an \texttt{IsColimit} in
+-\texttt{ModuleCat}). (NSW (8.1.2) proof. Dependency-change candidate for CFT\_clean; hard node
+-2 (c).)
++\texttt{ModuleCat}). (NSW (8.1.2) proof. CFT\_clean,
++\texttt{CFT.RepresentationTheory.Homological.TateCohomology.FilteredColimit}, from the upstream
++proposal \texttt{upstream/cft/0002-tate-cohomology-colimit}; hard node 2 (c).)
+ \end{theorem}
+ \begin{proof}
++\leanok
+ Cochains of a finite group with values in a directed union are the directed union of cochains;
+ filtered colimits are exact.
+ \end{proof}
+diff --git a/scripts/blueprint_dag_check.py b/scripts/blueprint_dag_check.py
+index 8ad59ef..7c8ad2c 100644
+--- a/scripts/blueprint_dag_check.py
++++ b/scripts/blueprint_dag_check.py
+@@ -82,6 +82,7 @@ UPSTREAM_IMPORTS = [
+     "CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NakayamaMap",
+     "CFT.RepresentationTheory.Homological.TateCohomology.Shapiro",
+     "CFT.RepresentationTheory.Homological.TateCohomology.Induced",
++    "CFT.RepresentationTheory.Homological.TateCohomology.FilteredColimit",
+     "LocalClassFieldTheory"]
+ 
+ sys.path.insert(0, os.path.join(ROOT, "dashboard"))

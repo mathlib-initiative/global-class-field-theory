@@ -6,8 +6,10 @@ Authors: Global Class Field Theory contributors
 module
 
 public import GlobalClassFieldTheory.Foundations.LocalFieldAtPlace
+public import Mathlib.FieldTheory.PurelyInseparable.Exponent
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.Ramification
 public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Ramification
+public import Mathlib.RingTheory.Invariant.Galois
 public import Mathlib.RingTheory.RamificationInertia.Inertia
 public import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 public import Mathlib.RingTheory.Valuation.ValuationSubring
@@ -43,7 +45,17 @@ For `w` over `v` the completion `L_w` is an algebra over `K_v` (the continuous e
   valuation subring along an algebraic extension, and its pointwise translates by ring
   automorphisms, are discrete valuation rings.
 * `IsGlobalField.Place.comap_smul`, `IsGlobalField.Place.comap_comap`.
-* `IsGlobalField.Place.exists_smul_eq_of_comap_eq`, `IsGlobalField.Place.finite_comap_eq`.
+* `IsGlobalField.Place.exists_smul_eq_of_comap_eq`, `IsGlobalField.Place.finite_comap_eq`:
+  `Gal(L/K)` acts transitively on the finitely many places over a place (from
+  `IsGlobalField.FinitePlace.exists_smul_eq_of_comap_eq`,
+  `IsGlobalField.FinitePlace.finite_comap_eq` and
+  `NumberField.InfinitePlace.finite_setOf_comap_eq`);
+  `IsGlobalField.Place.exists_comap_eq`: every place has a place above it in a finite extension
+  (from `IsGlobalField.FinitePlace.exists_comap_eq`).
+* `ValuationSubring.exists_heightOneSpectrum_of_comap_eq`: a valuation subring over a proper
+  valuation subring `A` is a localisation of the integral closure of `A`, when that is Dedekind;
+  `ValuationSubring.comap_algebraMap_injective_of_isPurelyInseparable`: in a purely inseparable
+  extension, a valuation subring is determined by its restriction.
 * `IsDedekindDomain.HeightOneSpectrum.adicCompletion.finiteDimensional_of_liesOver`,
   `IsDedekindDomain.HeightOneSpectrum.adicCompletion.valuativeExtension_of_liesOver`: `L_w / K_v`
   is a finite valuative extension, in the Dedekind form;
@@ -67,6 +79,17 @@ Dedekind form, finite dimension is NSW's `K_𝔓 = i_𝔭(K) k_𝔭`: the `K_v`-
 is closed in `L_w` (a finite-dimensional subspace over `K_v`, made a complete nontrivially normed
 field inside the proof only) and contains the dense image of `L`; the valuative extension comes
 from `w = v ^ e(w|v)` on `K_v`, Mathlib's `valuation_liesOver` extended by density.
+
+Transitivity and finiteness of the places over a place (`thm:place-action-transitive`) follow the
+blueprint: for `L / K` separable the places over a finite place `v` are the localisations of the
+integral closure of `v` in `L` (a Dedekind domain) at the primes over `𝔪_v`, on which `Gal(L/K)`
+acts transitively (Mathlib's `Algebra.IsInvariant.exists_smul_of_under_eq`); a general finite
+`L / K` is reduced to its separable closure `E` with the Frobenius `L → E`, `x ↦ x ^ p ^ n`
+(`IsPurelyInseparable.iterateFrobenius`). The Mathlib-shaped helpers are
+`dashboard/upstream-suggestions.md`, S28. `Place.exists_comap_eq` (from
+`FinitePlace.exists_comap_eq` and Mathlib's `NumberField.InfinitePlace.comap_surjective`) is stated
+for finite `L / K`: the algebraic form fails, an algebraically closed field having no discrete
+valuation subring.
 
 ## References
 
@@ -426,18 +449,284 @@ theorem comap_smul [Algebra.IsAlgebraic K L] (σ : Gal(L/K)) (w : Place L) :
     congr 1
     exact RingHom.ext fun x => σ.symm.commutes x
 
+end Place
+
+end IsGlobalField
+
+namespace IsDedekindDomain.HeightOneSpectrum
+
+variable {R K : Type*} [CommRing R] [IsDedekindDomain R] [Field K] [Algebra R K]
+  [IsFractionRing R K]
+
+/-- A Dedekind domain `R` lies in its localisation `R_v` at a height-one prime `v`. -/
+-- blueprint: thm:place-action-transitive
+theorem algebraMap_mem_valuationSubringAtPrime (v : HeightOneSpectrum R) (r : R) :
+    algebraMap R K r ∈ v.valuationSubringAtPrime K :=
+  ⟨r, 1, v.asIdeal.primeCompl.one_mem, by simp⟩
+
+/-- The elements of `R` outside a height-one prime `v` are invertible in `R_v`. -/
+-- blueprint: thm:place-action-transitive
+theorem inv_algebraMap_mem_valuationSubringAtPrime (v : HeightOneSpectrum R) {s : R}
+    (hs : s ∉ v.asIdeal) : (algebraMap R K s)⁻¹ ∈ v.valuationSubringAtPrime K :=
+  ⟨1, s, hs, by simp⟩
+
+/-- The localisation `R_v` is contained in every valuation subring of `K` which contains `R` and in
+which the elements of `R` outside `v` are invertible. -/
+-- blueprint: thm:place-action-transitive
+theorem valuationSubringAtPrime_le {A : ValuationSubring K} (v : HeightOneSpectrum R)
+    (hR : ∀ r : R, algebraMap R K r ∈ A) (hv : ∀ s ∉ v.asIdeal, (algebraMap R K s)⁻¹ ∈ A) :
+    v.valuationSubringAtPrime K ≤ A := by
+  rintro _ ⟨c, s, hs, rfl⟩
+  exact A.mul_mem _ _ (hR c) (hv s hs)
+
+/-- A height-one prime `v` of `R` is the trace on `R` of the maximal ideal of `R_v`: `r ∈ v` if and
+only if `v(r) < 1`. -/
+-- blueprint: thm:place-action-transitive
+theorem algebraMap_mem_nonunits_valuationSubringAtPrime_iff (v : HeightOneSpectrum R) (r : R) :
+    algebraMap R K r ∈ (v.valuationSubringAtPrime K).nonunits ↔ r ∈ v.asIdeal := by
+  rw [ValuationSubring.mem_nonunits_iff, valuationSubringAtPrime_eq_valuationSubring,
+    ← (Valuation.isEquiv_valuation_valuationSubring _).lt_one_iff_lt_one,
+    valuation_lt_one_iff_mem]
+
+end IsDedekindDomain.HeightOneSpectrum
+
+namespace ValuationSubring
+
+variable {K L : Type*} [Field K] [Field L]
+
+/-- The nonunits of `A.comap f` are the preimage of the nonunits of `A`. -/
+-- blueprint: thm:place-action-transitive
+theorem mem_nonunits_comap {A : ValuationSubring L} {f : K →+* L} {x : K} :
+    x ∈ (A.comap f).nonunits ↔ f x ∈ A.nonunits := by
+  rw [mem_nonunits_iff_or, mem_nonunits_iff_or, mem_comap, map_inv₀, map_eq_zero]
+
+/-- A valuation subring contains `x` if and only if it contains a positive power of `x`. -/
+-- blueprint: thm:place-action-transitive
+theorem pow_mem_iff (A : ValuationSubring K) {x : K} {n : ℕ} (hn : n ≠ 0) :
+    x ^ n ∈ A ↔ x ∈ A := by
+  rw [← A.valuation_le_one_iff, ← A.valuation_le_one_iff, map_pow,
+    pow_le_one_iff_of_nonneg zero_le hn]
+
+section PurelyInseparable
+
+variable [Algebra K L] [IsPurelyInseparable.HasExponent K L] (p : ℕ) [ExpChar K p]
+
+/-- For `L / K` purely inseparable of exponent `≤ n`, a valuation subring `A` of `L` is recovered
+from its restriction to `K` along the Frobenius `F : L → K`, `F(x) = x ^ p ^ n`: `x ∈ A` if and
+only if `x ^ p ^ n ∈ A ∩ K`. -/
+-- blueprint: thm:place-action-transitive
+theorem comap_comap_iterateFrobenius (A : ValuationSubring L) {n : ℕ}
+    (hn : IsPurelyInseparable.exponent K L ≤ n) :
+    (A.comap (algebraMap K L)).comap (IsPurelyInseparable.iterateFrobenius K L p hn) = A := by
+  ext x
+  rw [mem_comap, mem_comap, IsPurelyInseparable.algebraMap_iterateFrobenius,
+    A.pow_mem_iff (expChar_pow_pos K p n).ne']
+
+/-- For `L / K` purely inseparable of exponent `≤ n`, the pullback of a valuation subring `A` of
+`K` along the Frobenius `F : L → K`, `F(x) = x ^ p ^ n`, lies over `A`. -/
+-- blueprint: thm:place-action-transitive
+theorem comap_iterateFrobenius_comap (A : ValuationSubring K) {n : ℕ}
+    (hn : IsPurelyInseparable.exponent K L ≤ n) :
+    (A.comap (IsPurelyInseparable.iterateFrobenius K L p hn)).comap (algebraMap K L) = A := by
+  ext x
+  rw [mem_comap, mem_comap, IsPurelyInseparable.iterateFrobenius_algebraMap,
+    A.pow_mem_iff (expChar_pow_pos K p n).ne']
+
+end PurelyInseparable
+
+variable (K L) in
+/-- In a purely inseparable extension `L / K` with exponent (e.g. a finite one), a valuation
+subring of `L` is determined by its restriction to `K` (`comap_comap_iterateFrobenius`). -/
+-- blueprint: thm:place-action-transitive
+theorem comap_algebraMap_injective_of_isPurelyInseparable [Algebra K L]
+    [IsPurelyInseparable.HasExponent K L] :
+    Function.Injective fun A : ValuationSubring L ↦ A.comap (algebraMap K L) := fun A B h ↦ by
+  obtain ⟨p, _⟩ := ExpChar.exists K
+  rw [← comap_comap_iterateFrobenius (K := K) p A le_rfl,
+    ← comap_comap_iterateFrobenius (K := K) p B le_rfl]
+  exact congrArg (comap · _) h
+
+section IntegralClosure
+
+variable [Algebra K L] (A : ValuationSubring K) {B : Type*} [CommRing B] [Algebra A B]
+  [Algebra B L] [IsScalarTower A B L] [IsIntegralClosure B A L]
+
+/-- The integral closure `B` of a valuation subring `A` of `K` in an extension `L` lies in every
+valuation subring of `L` over `A`: valuation subrings are integrally closed. -/
+-- blueprint: thm:place-action-transitive
+theorem algebraMap_mem_of_comap_eq {W : ValuationSubring L} (hW : W.comap (algebraMap K L) = A)
+    (b : B) : algebraMap B L b ∈ W := by
+  have hA (a : A) : algebraMap A L a ∈ W := by
+    rw [IsScalarTower.algebraMap_apply A K L, ← mem_comap, hW]
+    exact a.property
+  have hb : IsIntegral W (algebraMap B L b) :=
+    IsIntegral.map_of_comp_eq ((algebraMap A L).codRestrict W hA) (RingHom.id L) rfl
+      (IsIntegralClosure.isIntegral A L b).algebraMap
+  obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.1 hb
+  exact hy ▸ y.property
+
+variable [IsDedekindDomain B] [IsFractionRing B L]
+
+/-- For a proper valuation subring `A` of `K` whose integral closure `B` in `L` is a Dedekind domain
+with fraction field `L`, every valuation subring `W` of `L` over `A` is the localisation `B_Q` at
+a height-one prime `Q` of `B` over the maximal ideal of `A`: `W ⊇ B`
+(`algebraMap_mem_of_comap_eq`), so `W = B_Q` for `Q = 𝔪_W ∩ B`
+(`HeightOneSpectrum.exists_valuationSubringAtPrime_eq`), and `Q ∩ A = 𝔪_W ∩ A = 𝔪_A`. -/
+-- blueprint: thm:place-action-transitive
+theorem exists_heightOneSpectrum_of_comap_eq (hA : A ≠ ⊤) {W : ValuationSubring L}
+    (hW : W.comap (algebraMap K L) = A) :
+    ∃ Q : HeightOneSpectrum B, Q.asIdeal.LiesOver (IsLocalRing.maximalIdeal A) ∧
+      Q.valuationSubringAtPrime L = W := by
+  have hWtop : W ≠ ⊤ := by
+    rintro rfl
+    exact hA (hW.symm.trans (top_unique fun x _ ↦ mem_comap.2 (mem_top _)))
+  obtain ⟨Q, hQ⟩ := HeightOneSpectrum.exists_valuationSubringAtPrime_eq hWtop
+    (algebraMap_mem_of_comap_eq A (B := B) hW)
+  refine ⟨Q, (Ideal.liesOver_iff _ _).2 (Ideal.ext fun a ↦ ?_), hQ⟩
+  rw [Ideal.under_def, Ideal.mem_comap,
+    ← HeightOneSpectrum.algebraMap_mem_nonunits_valuationSubringAtPrime_iff (K := L), hQ,
+    ← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply A K L,
+    ← mem_nonunits_comap, hW]
+  exact coe_mem_nonunits_iff.symm
+
+end IntegralClosure
+
+end ValuationSubring
+
+namespace NumberField.InfinitePlace
+
+variable {K L : Type*} [Field K] [Field L] [Algebra K L]
+
+/-- For `L / K` finite, finitely many infinite places of `L` lie over a given infinite place `v` of
+`K`: such a place is `mk ψ` for an embedding `ψ : L → ℂ` extending the embedding of `v` or its
+conjugate, and each embedding of `K` has finitely many extensions (`minpoly.AlgHom.fintype`). -/
+-- blueprint: thm:place-action-transitive
+theorem finite_setOf_comap_eq [FiniteDimensional K L] (v : InfinitePlace K) :
+    {w : InfinitePlace L | w.comap (algebraMap K L) = v}.Finite := by
+  have hfin (φ : K →+* ℂ) : {ψ : L →+* ℂ | ψ.comp (algebraMap K L) = φ}.Finite := by
+    let := φ.toAlgebra
+    refine (Set.finite_range fun f : L →ₐ[K] ℂ ↦ (f : L →+* ℂ)).subset fun ψ hψ ↦ ?_
+    exact ⟨{ ψ with commutes' := fun k ↦ RingHom.congr_fun hψ k }, rfl⟩
+  refine (((hfin v.embedding).union (hfin (ComplexEmbedding.conjugate v.embedding))).image
+    mk).subset fun w (hw : w.comap (algebraMap K L) = v) ↦ ⟨w.embedding, ?_, mk_embedding w⟩
+  have hw' : mk (w.embedding.comp (algebraMap K L)) = mk v.embedding := by
+    rw [← comap_mk, mk_embedding, mk_embedding, hw]
+  rcases mk_eq_iff.1 hw' with h | h
+  · exact Or.inl h
+  · refine Or.inr (?_ : w.embedding.comp (algebraMap K L) = star v.embedding)
+    rw [← h, star_star]
+
+end NumberField.InfinitePlace
+
+namespace IsGlobalField
+
+variable {K L : Type} [Field K] [Field L] [Algebra K L]
+
+namespace FinitePlace
+
+/-- For `L / K` finite Galois, `Gal(L/K)` acts transitively on the finite places of `L` over a
+given finite place `v` of `K`. The integral closure `B` of the discrete valuation ring `v` in `L`
+is a Dedekind domain on which `Gal(L/K)` acts with invariants `v`; the places `w, w'` over `v`
+are the localisations `B_Q`, `B_Q'` at primes over `𝔪_v`
+(`ValuationSubring.exists_heightOneSpectrum_of_comap_eq`), `Q' = σ Q` for some `σ`
+(`Algebra.IsInvariant.exists_smul_of_under_eq`), and then `B_Q' ≤ σ w`, an equality of discrete
+valuation rings. (NSW VIII §1: the primes `𝔓 ∣ 𝔭` are conjugate.) -/
+-- blueprint: thm:place-action-transitive
+theorem exists_smul_eq_of_comap_eq [FiniteDimensional K L] [IsGalois K L] {w w' : FinitePlace L}
+    (h : w.comap K = w'.comap K) : ∃ σ : Gal(L/K), σ • w.val = w'.val := by
+  let A := (w.comap K).val
+  let B := integralClosure A L
+  have : IsDedekindDomain B := integralClosure.isDedekindDomain A K L
+  have : IsFractionRing B L := integralClosure.isFractionRing_of_finite_extension K L
+  let := IsIntegralClosure.MulSemiringAction A K L B
+  have := Algebra.isInvariant_of_isGalois A K L B
+  have : SMulCommClass Gal(L/K) A B := ⟨fun σ a b ↦ map_smul (galRestrict A K L B σ) a b⟩
+  have hA : A ≠ ⊤ := (w.comap K).val.ne_top_of_isDiscreteValuationRing
+  obtain ⟨Q, hQ, hQw⟩ := A.exists_heightOneSpectrum_of_comap_eq (B := B) hA (W := w.val) rfl
+  obtain ⟨Q', hQ', hQw'⟩ := A.exists_heightOneSpectrum_of_comap_eq (B := B) hA (W := w'.val)
+    (congrArg Subtype.val h.symm)
+  obtain ⟨σ, hσ⟩ := Algebra.IsInvariant.exists_smul_of_under_eq A B Gal(L/K) Q.asIdeal Q'.asIdeal
+    (hQ.over.symm.trans hQ'.over)
+  have hBL (τ : Gal(L/K)) (b : B) : τ⁻¹ • algebraMap B L b = algebraMap B L (τ⁻¹ • b) :=
+    (algebraMap_galRestrict_apply A τ⁻¹ b).symm
+  have := w.val.isDiscreteValuationRing_pointwise_smul σ
+  refine ⟨σ, (ValuationSubring.eq_of_le_of_ne_top _ (Q'.valuationSubringAtPrime_le
+    (fun b ↦ ?_) fun s hs ↦ ?_) (σ • w.val).ne_top_of_isDiscreteValuationRing).symm.trans hQw'⟩
+  · rw [ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem, hBL]
+    exact A.algebraMap_mem_of_comap_eq rfl _
+  · rw [hσ, Ideal.mem_pointwise_smul_iff_inv_smul_mem] at hs
+    rw [ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem, smul_inv'', hBL, ← hQw]
+    exact Q.inv_algebraMap_mem_valuationSubringAtPrime hs
+
+/-- For `L / K` finite separable, finitely many finite places of `L` lie over a given finite place
+`v` of `K`: they are localisations of the integral closure `B` of `v` in `L`, a Dedekind domain, at
+the finitely many primes over `𝔪_v` (`IsDedekindDomain.primesOver_finite`). -/
+-- blueprint: thm:place-action-transitive
+theorem finite_comap_eq_of_isSeparable [FiniteDimensional K L] [Algebra.IsSeparable K L]
+    (v : FinitePlace K) : {w : FinitePlace L | w.comap K = v}.Finite := by
+  let A := v.val
+  let B := integralClosure A L
+  have : IsDedekindDomain B := integralClosure.isDedekindDomain A K L
+  have : IsFractionRing B L := integralClosure.isFractionRing_of_finite_extension K L
+  have hA : A ≠ ⊤ := v.val.ne_top_of_isDiscreteValuationRing
+  have hfin : {Q : HeightOneSpectrum B |
+      Q.asIdeal ∈ (IsLocalRing.maximalIdeal A).primesOver B}.Finite :=
+    (IsDedekindDomain.primesOver_finite _ B).preimage fun _ _ _ _ h ↦ HeightOneSpectrum.ext h
+  refine (hfin.image (HeightOneSpectrum.toFinitePlace L)).subset fun w hw ↦ ?_
+  obtain ⟨Q, hQ, hQw⟩ := A.exists_heightOneSpectrum_of_comap_eq (B := B) hA (W := w.val)
+    (congrArg Subtype.val hw)
+  exact ⟨Q, ⟨Q.isPrime, hQ⟩, Subtype.ext hQw⟩
+
+/-- For `L / K` finite, finitely many finite places of `L` lie over a given finite place of `K`:
+restriction to the separable closure `E` of `K` in `L` is injective on the finite places of `L`,
+`L / E` being purely inseparable
+(`ValuationSubring.comap_algebraMap_injective_of_isPurelyInseparable`), and `E / K` is separable
+(`finite_comap_eq_of_isSeparable`). -/
+-- blueprint: thm:place-action-transitive
+theorem finite_comap_eq [FiniteDimensional K L] (v : FinitePlace K) :
+    {w : FinitePlace L | w.comap K = v}.Finite := by
+  let E := separableClosure K L
+  have hinj : Function.Injective (FinitePlace.comap (L := L) E) := fun w₁ w₂ h ↦ Subtype.ext
+    (ValuationSubring.comap_algebraMap_injective_of_isPurelyInseparable E L
+      (congrArg Subtype.val h))
+  refine ((finite_comap_eq_of_isSeparable (L := E) v).preimage hinj.injOn).subset fun w hw ↦ ?_
+  refine Eq.trans (Subtype.ext ?_) (hw : w.comap K = v)
+  exact (w.val.comap_comap _ _).trans
+    (congrArg w.val.comap (IsScalarTower.algebraMap_eq K E L).symm)
+
+end FinitePlace
+
+namespace Place
+
 /-- For `L / K` finite Galois, `Gal(L/K)` acts transitively on the places of `L` over a given place
-of `K`. (NSW VIII §1: `I_K(𝔭) = ∏_{σ ∈ G/G_𝔭} K_{σ𝔓}ˣ`.) -/
+of `K`: at finite places by `FinitePlace.exists_smul_eq_of_comap_eq`, at infinite places by
+Mathlib's `NumberField.InfinitePlace.exists_smul_eq_of_comap_eq`. (NSW VIII §1:
+`I_K(𝔭) = ∏_{σ ∈ G/G_𝔭} K_{σ𝔓}ˣ`.) -/
 -- blueprint: thm:place-action-transitive
 theorem exists_smul_eq_of_comap_eq [FiniteDimensional K L] [IsGalois K L] (w w' : Place L)
-    (h : w.comap K = w'.comap K) : ∃ σ : Gal(L/K), σ • w = w' :=
-  sorry
+    (h : w.comap K = w'.comap K) : ∃ σ : Gal(L/K), σ • w = w' := by
+  rcases w with w | w <;> rcases w' with w' | w'
+  · obtain ⟨σ, hσ⟩ := FinitePlace.exists_smul_eq_of_comap_eq (Sum.inl_injective h)
+    exact ⟨σ, congrArg Sum.inl (Subtype.ext hσ)⟩
+  · exact (Sum.inl_ne_inr h).elim
+  · exact (Sum.inr_ne_inl h).elim
+  · obtain ⟨σ, hσ⟩ := NumberField.InfinitePlace.exists_smul_eq_of_comap_eq (Sum.inr_injective h)
+    exact ⟨σ, congrArg Sum.inr hσ⟩
 
-/-- For `L / K` finite, there are finitely many places of `L` over a given place of `K`. -/
+/-- For `L / K` finite, there are finitely many places of `L` over a given place of `K`
+(`FinitePlace.finite_comap_eq`, `NumberField.InfinitePlace.finite_setOf_comap_eq`). -/
 -- blueprint: thm:place-action-transitive
 theorem finite_comap_eq [FiniteDimensional K L] (v : Place K) :
-    {w : Place L | w.comap K = v}.Finite :=
-  sorry
+    {w : Place L | w.comap K = v}.Finite := by
+  rcases v with v | v
+  · refine ((FinitePlace.finite_comap_eq v).image Sum.inl).subset ?_
+    rintro (w | w) hw
+    · exact ⟨w, Sum.inl_injective hw, rfl⟩
+    · exact (Sum.inr_ne_inl hw).elim
+  · refine ((NumberField.InfinitePlace.finite_setOf_comap_eq v).image Sum.inr).subset ?_
+    rintro (w | w) hw
+    · exact (Sum.inl_ne_inr hw).elim
+    · exact ⟨w, Sum.inr_injective hw, rfl⟩
 
 variable (K) in
 /-- The decomposition group `G_w = Stab_{Gal(L/K)}(w)` of a place `w` of `L`. (NSW VIII §1:
@@ -506,18 +795,86 @@ instance isScalarTower_completion {M : Type} [Field M] [Algebra L M] [Algebra K 
     IsScalarTower u.completion v.completion w.completion :=
   sorry
 
-/-- Every place of `K` has a place of the algebraic extension `L` above it. -/
+end Place
+
+namespace FinitePlace
+
+/-- For `L / K` finite separable, every finite place `v` of `K` has a finite place of `L` above it:
+the localisation of the integral closure `B` of `v` in `L`, a Dedekind domain, at a prime over
+`𝔪_v` (which exists, `B` being integral over `v`) restricts to a valuation subring of `K`
+containing `v` and different from `K`, hence to `v`. -/
 -- blueprint: thm:place-action-transitive
-theorem exists_comap_eq [Algebra.IsAlgebraic K L] (v : Place K) : ∃ w : Place L, w.comap K = v :=
-  sorry
+theorem exists_comap_eq_of_isSeparable [FiniteDimensional K L] [Algebra.IsSeparable K L]
+    (v : FinitePlace K) : ∃ w : FinitePlace L, w.comap K = v := by
+  let A := v.val
+  let B := integralClosure A L
+  have : IsDedekindDomain B := integralClosure.isDedekindDomain A K L
+  have : IsFractionRing B L := integralClosure.isFractionRing_of_finite_extension K L
+  have : FaithfulSMul A B := (faithfulSMul_iff_algebraMap_injective A B).2 <| by
+    refine Function.Injective.of_comp (f := algebraMap B L) ?_
+    rw [← RingHom.coe_comp, ← IsScalarTower.algebraMap_eq, IsScalarTower.algebraMap_eq A K L,
+      RingHom.coe_comp]
+    exact (algebraMap K L).injective.comp (IsFractionRing.injective A K)
+  obtain ⟨⟨P, hP, hPv⟩⟩ := Ideal.nonempty_primesOver (S := B) (IsLocalRing.maximalIdeal A)
+  let Q : HeightOneSpectrum B :=
+    ⟨P, hP, Ideal.ne_bot_of_liesOver_of_ne_bot (IsDiscreteValuationRing.not_a_field A) P⟩
+  refine ⟨HeightOneSpectrum.toFinitePlace L Q, Subtype.ext (ValuationSubring.eq_of_le_of_ne_top A
+    (fun a ha ↦ ?_) (ValuationSubring.comap_algebraMap_ne_top
+      (HeightOneSpectrum.toFinitePlace L Q).val.ne_top_of_isDiscreteValuationRing)).symm⟩
+  have := Q.algebraMap_mem_valuationSubringAtPrime (K := L) (algebraMap A B ⟨a, ha⟩)
+  rwa [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply A K L] at this
+
+/-- For `L / K` finite, every finite place `v` of `K` has a finite place of `L` above it: take a
+place `u` of the separable closure `E` of `K` in `L` over `v`
+(`exists_comap_eq_of_isSeparable`) and its pullback along the Frobenius `F : L → E`,
+`F(x) = x ^ p ^ n` (`ValuationSubring.comap_iterateFrobenius_comap`), a discrete valuation ring
+(`ValuationSubring.isDiscreteValuationRing_comap`). This is `Place.exists_comap_eq` at finite
+places, stated for finite `L / K`: the algebraic form fails, an algebraically closed field having
+no discrete valuation subring. -/
+-- blueprint: thm:place-action-transitive
+theorem exists_comap_eq [FiniteDimensional K L] (v : FinitePlace K) :
+    ∃ w : FinitePlace L, w.comap K = v := by
+  let E := separableClosure K L
+  obtain ⟨u, hu⟩ := exists_comap_eq_of_isSeparable (L := E) v
+  obtain ⟨p, _⟩ := ExpChar.exists E
+  let F := IsPurelyInseparable.iterateFrobenius E L p le_rfl
+  have hu' := ValuationSubring.comap_iterateFrobenius_comap (L := L) p u.val le_rfl
+  have hne : u.val.comap F ≠ ⊤ := fun h ↦ u.val.ne_top_of_isDiscreteValuationRing <| by
+    rw [← hu', h]
+    exact top_unique fun x _ ↦ ValuationSubring.mem_comap.2 (ValuationSubring.mem_top _)
+  refine ⟨⟨u.val.comap F, u.val.isDiscreteValuationRing_comap hne⟩, Subtype.ext ?_⟩
+  calc (u.val.comap F).comap (algebraMap K L)
+      = ((u.val.comap F).comap (algebraMap E L)).comap (algebraMap K E) :=
+        (congrArg (u.val.comap F).comap (IsScalarTower.algebraMap_eq K E L)).trans
+          ((u.val.comap F).comap_comap _ _).symm
+    _ = v.val := by rw [hu']; exact congrArg Subtype.val hu
+
+end FinitePlace
+
+namespace Place
+
+/-- Every place of `K` has a place of the finite extension `L` above it: at finite places by
+`FinitePlace.exists_comap_eq`, at infinite places by Mathlib's
+`NumberField.InfinitePlace.comap_surjective`. (NSW VIII §1: for each `𝔭` there are primes
+`𝔓 ∣ 𝔭`.) -/
+-- blueprint: thm:place-action-transitive
+theorem exists_comap_eq [FiniteDimensional K L] (v : Place K) : ∃ w : Place L, w.comap K = v := by
+  rcases v with v | v
+  · obtain ⟨w, hw⟩ := FinitePlace.exists_comap_eq (L := L) v
+    exact ⟨.inl w, congrArg Sum.inl hw⟩
+  · obtain ⟨w, hw⟩ := NumberField.InfinitePlace.comap_surjective (K := L) v
+    exact ⟨.inr w, congrArg Sum.inr hw⟩
 
 variable (L) in
 /-- A chosen place `w ∣ v` of `L` above a place `v` of `K` (NSW VIII §1: "for each `𝔭` we fix a
 prime `𝔓 ∣ 𝔭`"); the constructions below do not depend on the choice. -/
-def over [Algebra.IsAlgebraic K L] (v : Place K) : Place L :=
+-- blueprint: thm:place-action-transitive
+def over [FiniteDimensional K L] (v : Place K) : Place L :=
   (exists_comap_eq (L := L) v).choose
 
-instance liesOver_over [Algebra.IsAlgebraic K L] (v : Place K) : (over L v).LiesOver v :=
+/-- The chosen place `over L v` lies over `v`: the specification of `Place.over`. -/
+-- blueprint: thm:place-action-transitive
+instance liesOver_over [FiniteDimensional K L] (v : Place K) : (over L v).LiesOver v :=
   ⟨(exists_comap_eq (L := L) v).choose_spec⟩
 
 variable (K) in

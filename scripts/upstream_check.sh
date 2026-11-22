@@ -31,8 +31,8 @@
 #   5. The dependency gate, implemented once in scripts/upstream_gate_lib.sh (`ugl_run_gate`):
 #        local-cft : `bash scripts/local-cft-gate.sh` must print LOCAL-CFT GATE PASS
 #        cft       : `lake build` must end with "Build completed successfully"; every `warning: CFT/…`
-#                    must be at one of the 7 documented residual file:line locations; 0 added lines
-#                    with sorry/admit/native_decide; dashboard strict total (patched) <= (unpatched)
+#                    must be at one of the 7 documented residual file:line locations; 0 added *.lean
+#                    lines with sorry/admit/native_decide; dashboard strict total (patched) <= (unpatched)
 #        both      : statement-change detector -> "STATEMENT-HEADERS CHANGED: N" (0 is required for the
 #                    operator's auto-merge policy; non-zero is reported, not failed)
 #   6. Final block:  UPSTREAM CHECK <pkg> <patchdir>: PASS|FAIL  + gate result, warnings, header count,
