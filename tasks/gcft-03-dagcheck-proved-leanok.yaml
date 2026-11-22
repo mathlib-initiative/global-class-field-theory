@@ -9,6 +9,7 @@ depends_on:
   - gcft-108-ff-infinite-places
   - gcft-191-arch-units-rep
   - gcft-331-ray-class-group
+  - gcft-332-ray-class-group-finite
 summary: >
   Teach check 6 of the review tool `scripts/blueprint_dag_check.py --lean` the proof-phase meaning of
   `\leanok` (a NEW node all of whose declarations are proved here, sorry-free and axiom-clean), so the
@@ -45,7 +46,18 @@ description: |
     `NumberField.Modulus`, `NumberField.RayClassGroup`, `NumberField.Modulus.idealsCoprime`,
     `NumberField.Modulus.raySubgroup`, `NumberField.Modulus.mem_idealsCoprime`,
     `NumberField.Modulus.mem_raySubgroup` and `NumberField.Modulus.map_raySubgroup_le_idealsCoprime`.
-  All seventeen names are axiom-clean (`propext`, `Classical.choice`, `Quot.sound`; re-checked by
+  - gcft-332-ray-class-group-finite (a sixth proof task, branched from main @e1955d5) proved
+    `thm:ray-class-group-finite` and marked it `\leanok` (statement and `proof`); it added nine
+    sorry-free API names to the `\leanok` node `def:ray-class-group`
+    (`FractionalIdeal.count_coeIdeal_eq_zero_iff`, `FractionalIdeal.count_spanSingleton_algebraMap_eq_zero_iff`,
+    `FractionalIdeal.count_spanSingleton_algebraMap_eq_zero_of_notMem`,
+    `IsDedekindDomain.isCoprime_iff_forall_not_dvd`, `NumberField.Modulus.mem_idealsCoprime_iff_isCoprime`,
+    `NumberField.RayClassGroup.mk`, `NumberField.RayClassGroup.mk_surjective`,
+    `NumberField.RayClassGroup.mk_eq_mk_iff`, `NumberField.RayClassGroup.mk_eq_one_iff`); the five names
+    of `thm:ray-class-group-finite` are `NumberField.RayClassGroup.finite`,
+    `NumberField.RayClassGroup.toClassGroup`, `NumberField.RayClassGroup.toClassGroup_mk`,
+    `NumberField.RayClassGroup.toClassGroup_surjective` and `IsDedekindDomain.exists_div_eq_of_count_nonneg`.
+  All seventeen names of the first five tasks (thirty-one with gcft-332's fourteen) are axiom-clean (`propext`, `Classical.choice`, `Quot.sound`; re-checked by
   `#print axioms` on each merged tree). On the tree carrying all five nodes the tool prints
   `\leanok NAME DOES NOT RESOLVE` for exactly these seventeen names and ends `blueprint DAG check: FAILED`.
   Every later task that completes a node adds to that list. The static run (without `--lean`) still
@@ -77,9 +89,8 @@ description: |
   ## Acceptance
   - `python3 scripts/blueprint_dag_check.py --lean` -> `blueprint DAG check: OK` on a tree where
     `def:ff-infinite-places`, `def:global-field`, `thm:polynomial-finite-quotients`, `def:arch-units-rep`,
-    `def:modulus` and `def:ray-class-group` are `\leanok` (plus any node completed since). The seventeen
-    names above are
-    reported as proved in-repo.
+    `def:modulus`, `def:ray-class-group` and `thm:ray-class-group-finite` are `\leanok` (plus any node
+    completed since). The thirty-one names above are reported as proved in-repo.
   - Negative test (scratch copy, not committed): mark a node that still has a sorried declaration
     `\leanok` -> the tool FAILS and names that declaration. Mark a NEW node's name as one that exists
     upstream -> it still FAILS.
@@ -132,3 +143,13 @@ notes: |
   `[propext, Classical.choice, Quot.sound]` by `#print axioms`. The scope now covers the five nodes, and
   `depends_on` lists both gcft-191-arch-units-rep and gcft-331-ray-class-group. The deliverables are
   unchanged.
+
+  Updated 2026-11-22 by the gcft-332-ray-class-group-finite worker (its own branch, off main @e1955d5;
+  not a merge). gcft-332 proved `thm:ray-class-group-finite` and marked it `\leanok` (statement and
+  `proof`), and listed nine new sorry-free API names in the `\lean{}` of the `\leanok` node
+  `def:ray-class-group` (named in the description above). On its tree `--lean` FAILS on exactly
+  thirty-one names: the seventeen above, the nine new `def:ray-class-group` names and the five of
+  `thm:ray-class-group-finite`, each `[propext, Classical.choice, Quot.sound]` by `#print axioms`; the
+  static run prints OK with 615 names (269 "reused upstream" / 346 NEW, the proved in-repo names still
+  counted as reused). The scope now covers six nodes, and `depends_on` also lists
+  gcft-332-ray-class-group-finite. The deliverables are unchanged.

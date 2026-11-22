@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-332-ray-class-group-finite
 title: "Ch10 Ideal-theoretic: Ray class groups are finite"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-331-ray-class-group
@@ -63,3 +63,63 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 3 in 3 declaration(s). No worker session yet.
+
+  DONE (worker session, 2026-11-22; branch off main @e1955d5). All 3 listed sorries filled, statements
+  and the `toClassGroup` data unchanged (`QuotientGroup.lift _ ((ClassGroup.mk K).comp
+  𝔪.idealsCoprime.subtype) _`, only its proof obligation filled); census 355 -> 352 (delta -3, baseline
+  set to 352); 0 new strict debt (no set_option / erw / seam; no `change`/`convert` either); no
+  dependency proposal needed (Mathlib-only file).
+  - `RayClassGroup.toClassGroup`: `P_{𝔪,1} ≤ ker` since `ClassGroup.mk K (toPrincipalIdeal a) = 1`
+    (`ClassGroup.mk_eq_one_iff`, `coeToSubmodule_spanSingleton`).
+  - `RayClassGroup.toClassGroup_surjective`: Mathlib's `ClassGroup.exists_mk0_eq_and_isCoprime`
+    (every class contains an integral ideal prime to `𝔪_f`) + the new
+    `Modulus.mem_idealsCoprime_iff_isCoprime` + `ClassGroup.mk_mk0`.
+  - `RayClassGroup.finite`: `MonoidHom.finite_iff_finite_ker_range`; the range is finite
+    (`NumberField.RingOfIntegers.instFintypeClassGroup`); the kernel injects into the finite type
+    `𝓞 K ⧸ 𝔪_f × ({v : InfinitePlace K // v.IsReal} → Prop)` (finite by `Ring.HasFiniteQuotients (𝓞 K)`):
+    a kernel class is `[(a)]` with `(a) ∈ I^𝔪`; the new CRT witness
+    `IsDedekindDomain.exists_div_eq_of_count_nonneg` writes `a = s / c` with `c ≠ 0`, `c ≡ 1 mod 𝔪_f`;
+    then `t = c² ∈ K_{𝔪,1}` (`c² - 1 = (c+1)(c-1)`, `σ(c)² > 0`) and `(t)(a) = (cs)`, so the class is
+    `[(b)]` with `b ∈ 𝓞 K`; `(b) ∈ I^𝔪` gives `IsCoprime (span {b}) 𝔪_f`; two such `b, b'` with equal
+    residue and equal signs at all real places give `b'/b ∈ K_{𝔪,1}` directly from the `b / c` encoding
+    (c := b), hence equal classes (`RayClassGroup.mk_eq_mk_iff`). This is the blueprint sketch
+    ("classified by residues mod 𝔪_f and signs"); the valuation-theoretic form of `K_{𝔪,1}` (TechDebt
+    Part II, gcft-331 review) was NOT needed here — only its CRT witness, now a stated general lemma.
+  - New sorry-free API (all `-- blueprint:` anchored and listed in `\lean{}`):
+    def:ray-class-group += `FractionalIdeal.count_coeIdeal_eq_zero_iff` (`v(J) = 0 ↔ v ∤ J`, `J ≠ 0`),
+    `FractionalIdeal.count_spanSingleton_algebraMap_eq_zero_iff` (`v((x)) = 0 ↔ x ∉ v`, `x ≠ 0`),
+    `FractionalIdeal.count_spanSingleton_algebraMap_eq_zero_of_notMem` (the S17 ask),
+    `IsDedekindDomain.isCoprime_iff_forall_not_dvd` (`IsCoprime J I ↔ ∀ v ∣ I, v ∤ J`, `I ≠ ⊥`),
+    `NumberField.Modulus.mem_idealsCoprime_iff_isCoprime` (`↑I = ↑J → (I ∈ I^𝔪 ↔ IsCoprime J 𝔪_f)`),
+    `NumberField.RayClassGroup.mk` (`I^𝔪 →* Cl_𝔪`, `QuotientGroup.mk'`), `mk_surjective`,
+    `mk_eq_mk_iff` (same class iff `I * (a) = J`, `a ∈ K_{𝔪,1}`), `mk_eq_one_iff`;
+    thm:ray-class-group-finite += `IsDedekindDomain.exists_div_eq_of_count_nonneg` (clearing denominators
+    prime to `I`, via `(p) = G X`, `(q) = G Y`, `G = (p)+(q)`, `X + Y = 1`, `Y + I = 1`) and
+    `NumberField.RayClassGroup.toClassGroup_mk` (`@[simp]`, `rfl`). The five general Dedekind lemmas sit
+    in a section at the top of `Modulus.lean` under their Mathlib namespaces (`FractionalIdeal`,
+    `IsDedekindDomain`), recorded in `dashboard/upstream-suggestions.md` S17 ("Drafted (gcft-332)"); S13
+    updated (whole file sorry-free).
+  - Retired: the 13-line inline `key` block of `Modulus.map_raySubgroup_le_idealsCoprime` (gcft-331) now
+    calls `FractionalIdeal.count_spanSingleton_algebraMap_eq_zero_of_notMem`, as S17 / TechDebt Part II
+    (gcft-331 review) asked of this task; statement and the rest of the proof unchanged.
+  - Design note for the reviewer / downstream: `RayClassGroup` is a `def`, so a term
+    `(QuotientGroup.mk I : RayClassGroup 𝔪)` still has inferred type `G ⧸ H`, and `rw` with lemmas about
+    `RayClassGroup 𝔪 →* _` (e.g. `MonoidHom.mem_ker`) fails with "not type-correct under the implicit
+    transparency". The typed `RayClassGroup.mk 𝔪 : I^𝔪 →* Cl_𝔪` (the analogue of Mathlib's
+    `ClassGroup.mk`) avoids this; `CongruenceSubgroup.lean`, `RayClassCharacter.lean` still write
+    `(QuotientGroup.mk I : RayClassGroup 𝔪)` in sorried statements — their tasks may prefer `mk 𝔪 I`
+    (defeq, `rfl`). Also: the sorry in `RayClassGroup.ofIdeal` (def:ray-class-character, another task) is
+    exactly `(Modulus.mem_idealsCoprime_iff_isCoprime rfl).2 h.2`-shaped.
+  - Blueprint: `\leanok` on thm:ray-class-group-finite (statement + proof); its proof now spells out the
+    Lean route and `\uses{def:number-field}` (finite quotients of `𝓞 K`); def:ray-class-group prose
+    describes the new API. `#print axioms` (scratch) = [propext, Classical.choice, Quot.sound] for all 14
+    new names, the 3 filled decls, `map_raySubgroup_le_idealsCoprime` and the gcft-331 names.
+    `tasks/gcft-03-dagcheck-proved-leanok.yaml` updated (scope += thm:ray-class-group-finite and the nine
+    new def:ray-class-group names; depends_on += this task), as earlier tasks did.
+  - Validation (own branch): `lake build` green, 0 own-module warnings (Modulus.lean: no notices at all);
+    `python3 dashboard/generate.py`; `python3 scripts/sorry_census.py --set-baseline` (352);
+    `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (AXIOM SWEEP 1058 decls / 487 sorryAx; 282
+    sorry notices); `python3 scripts/blueprint_dag_check.py` OK (static; `--lean` check 6 lists the 31
+    in-repo `\leanok` names, the known gcft-03 false negative); `blueprint_uses_walk.py`: no edge of the
+    two ray-class nodes is inverted or unreachable (its residual FAIL = the 4 pre-existing aux-cache
+    artifacts); `pdflatex print.tex` OK (44 pages); `tend-task verify tasks` valid.

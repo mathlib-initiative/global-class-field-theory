@@ -30,11 +30,11 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension`, `thm:local-degree` | proposed (Dedekind-form `FiniteDimensional`/`ValuativeExtension` drafted sorry-free, gcft-143; `e f` open) |
 | S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions) | `thm:decomposition-equiv-local-galois` | proposed |
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
-| S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group` (sorry-free since gcft-331), `thm:ray-class-group-finite` | proposed (definitions proved here) |
+| S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group` (sorry-free since gcft-331), `thm:ray-class-group-finite` (sorry-free since gcft-332) | proposed (whole file proved here; PR = move) |
 | S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed (definition half proved at gcft-108 → `TechDebt.md` M4, PR-ready; partition half open) |
 | S15 | `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion; proved in `upstream/local-cft/0002`) | `FieldTheory/KummerExtension` (+ `RingTheory/Valuation/ValuationSubring` glue) | `thm:kummer-unramified-criterion` (`LocalField.finrank_kummer_eq_one_iff` at the pin bump) → `TechDebt.md` M5 | proposed |
 | S16 | `Gal(ℂ/ℝ) = ⟨conj⟩` has order 2 (`Complex.mem_zpowers_conjAe`, `Complex.natCard_algEquivReal`; proofs ready) | `LinearAlgebra/Complex/Module` | `def:arch-units-rep` (proved here; PR = move) | proposed |
-| S17 | `FractionalIdeal.count` of a principal fractional ideal `spanSingleton (algebraMap x)` | `RingTheory/DedekindDomain/Factorization` (next to `count_coeIdeal`) | the inline `key` of `Modulus.map_raySubgroup_le_idealsCoprime`; gcft-332's kernel computation | proposed |
+| S17 | `FractionalIdeal.count` of a principal fractional ideal `spanSingleton (algebraMap x)` | `RingTheory/DedekindDomain/Factorization` (next to `count_coeIdeal`) | the inline `key` of `Modulus.map_raySubgroup_le_idealsCoprime` (retired at gcft-332); gcft-332's kernel computation | proposed (drafted sorry-free at gcft-332, with two companion Dedekind lemmas) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -226,12 +226,19 @@ pinned Mathlib `6c9a0a07`.
   `Modulus.raySubgroup` (`K_{𝔪,1} ≤ Kˣ`: `a = b / c`, `(c) + 𝔪_f = ⊤`, `b − c ∈ 𝔪_f`, `0 < σ_v a` at `v ∈ 𝔪_∞`),
   `Modulus.mem_idealsCoprime`, `Modulus.mem_raySubgroup`, `Modulus.map_raySubgroup_le_idealsCoprime` (`P_{𝔪,1} ≤ I^𝔪`),
   `NumberField.RayClassGroup 𝔪 := I^𝔪 / P_{𝔪,1}` with its `CommGroup` instance — all **sorry-free and axiom-clean since
-  gcft-331 (2026-11-21)**, so this part is PR-shaped as it stands; `RayClassGroup.toClassGroup`, `RayClassGroup.finite`,
-  `RayClassGroup.toClassGroup_surjective` (gcft-332) still sorried.
+  gcft-331 (2026-11-21)**, so this part is PR-shaped as it stands. *(gcft-332, 2026-11-22.)* The rest of the file is now
+  sorry-free and axiom-clean too: `Modulus.mem_idealsCoprime_iff_isCoprime` (an integral ideal lies in `I^𝔪` iff it is
+  prime to `𝔪_f`), the class map `RayClassGroup.mk : I^𝔪 →* Cl_𝔪` with `mk_surjective`, `mk_eq_mk_iff` (same class iff
+  the ideals differ by `(a)`, `a ∈ K_{𝔪,1}`) and `mk_eq_one_iff`, `RayClassGroup.toClassGroup : Cl_𝔪 →* Cl(𝓞 K)` with
+  `toClassGroup_mk`, `RayClassGroup.toClassGroup_surjective` (from Mathlib's `ClassGroup.exists_mk0_eq_and_isCoprime`) and
+  `RayClassGroup.finite` (the kernel injects into `𝓞 K ⧸ 𝔪_f × ({real places} → Prop)`; it uses
+  `IsDedekindDomain.exists_div_eq_of_count_nonneg`, see S17). Only Mathlib imports; for the PR the general Dedekind
+  lemmas of S17 go to `Factorization.lean` first.
 - **Not already in Mathlib.** grep `RayClassGroup`, `rayClass`, `Modulus` in `NumberTheory/`: none (only `ClassGroup`);
   re-checked at `6c9a0a07` (gcft-331 review).
 - **Retires here.** `def:modulus`, `def:ray-class-group` (now proved here — would become a `\leanok` reuse), `thm:ray-class-group-finite`.
-- **Status.** proposed (definitions proved here; the finiteness theorem pending gcft-332)
+- **Status.** proposed (definitions proved at gcft-331; finiteness and surjectivity onto the class group proved at
+  gcft-332 — the whole file is sorry-free and PR-shaped)
 
 ### S14 — places at infinity of a function field
 - **Target.** `Mathlib/NumberTheory/FunctionField.lean`.
@@ -309,7 +316,30 @@ pinned Mathlib `6c9a0a07`.
 - **Retires here.** The 15-line inline `key`/`hne` block of `Modulus.map_raySubgroup_le_idealsCoprime`; the same fact is
   needed again in gcft-332 (`RayClassGroup.toClassGroup_surjective`: every class contains an ideal prime to `𝔪_f`) and in
   `thm:idele-class-ray-class` (the valuation of `(a)` at `𝔭 ∣ 𝔪_f` against `U_v^{(n_v)}`).
-- **Status.** proposed. *Numbering:* S15 at the gcft-331 review (ledger commit `a43cced`); S16 at the gcft-331 worker's
+- **Drafted (gcft-332, sorry-free and axiom-clean, `GlobalClassFieldTheory/IdealTheoretic/Modulus.lean`).** In the
+  general `[IsDedekindDomain R] [IsFractionRing R K]` setting of `Factorization.lean`:
+  ```lean
+  theorem FractionalIdeal.count_coeIdeal_eq_zero_iff {J : Ideal R} (hJ : J ≠ 0) :
+      count K v (J : FractionalIdeal R⁰ K) = 0 ↔ ¬v.asIdeal ∣ J
+  theorem FractionalIdeal.count_spanSingleton_algebraMap_eq_zero_iff {x : R} (hx : x ≠ 0) :
+      count K v (spanSingleton R⁰ (algebraMap R K x)) = 0 ↔ x ∉ v.asIdeal
+  theorem FractionalIdeal.count_spanSingleton_algebraMap_eq_zero_of_notMem {x : R} (hx : x ∉ v.asIdeal) :
+      count K v (spanSingleton R⁰ (algebraMap R K x)) = 0
+  ```
+  (the Associates formula `count_spanSingleton` proposed above was not needed: `count_coeIdeal_eq_zero_iff` and the iff
+  cover every use), and two companions for the same file, also needed by gcft-332:
+  ```lean
+  theorem IsDedekindDomain.isCoprime_iff_forall_not_dvd {I J : Ideal R} (hI : I ≠ ⊥) :
+      IsCoprime J I ↔ ∀ v : HeightOneSpectrum R, v.asIdeal ∣ I → ¬v.asIdeal ∣ J
+  theorem IsDedekindDomain.exists_div_eq_of_count_nonneg {I : Ideal R} (hI : I ≠ ⊥) {x : K}
+      (hx : ∀ v : HeightOneSpectrum R, v.asIdeal ∣ I → 0 ≤ count K v (spanSingleton R⁰ x)) :
+      ∃ y c : R, c ≠ 0 ∧ c - 1 ∈ I ∧ algebraMap R K y / algebraMap R K c = x
+  ```
+  (clearing denominators prime to `I`: the CRT witness the gcft-331 review asked to be stated, also wanted by
+  `thm:idele-class-ray-class`). The inline `key` block of `Modulus.map_raySubgroup_le_idealsCoprime` is retired (it
+  now calls `count_spanSingleton_algebraMap_eq_zero_of_notMem`). Not in Mathlib: `grep -rn` of all five names at
+  `6c9a0a07` finds nothing; `ClassGroup.exists_mk0_eq_and_isCoprime` (same file) is the closest relative.
+- **Status.** proposed (drafted at gcft-332). *Numbering:* S15 at the gcft-331 review (ledger commit `a43cced`); S16 at the gcft-331 worker's
   merge with `main`, which had meanwhile taken S15 (gcft-226, the Kummer triviality criterion above); **S17** since the
   reviewer's sync at the gcft-331 second review (2026-11-22), `main` having meanwhile taken S16 (gcft-191, `Gal(ℂ/ℝ)`
   above). The section moved from after S13 to the end of the file. The gcft-331 Part II notes and Part III entries of
