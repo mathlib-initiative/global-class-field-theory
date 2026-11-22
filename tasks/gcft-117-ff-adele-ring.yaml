@@ -76,7 +76,8 @@ notes: |
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
 
   Worker session 1 (2026-11-22, from main @a8005ae): COMPLETE. Both listed sorries filled, axiom-clean
-  ([propext, Classical.choice, Quot.sound]); census 316 -> 314 (-2, the target). Signatures unchanged.
+  ([propext, Classical.choice, Quot.sound]); census 316 -> 314 (-2, the target) on the branch, 312 (main
+  @a8f934f) - 2 = 310 on the merged tree. Signatures unchanged.
   - `FunctionField.adeleRingEquiv`: the sorry-valued data is replaced by the blueprint's explicit
     construction (no `Classical.choice` witness): forward map `x ↦ ((adicCompletionRingEquiv K v).symm
     (x (inl (toFinitePlace K v))))_v, ((adicCompletionRingEquiv K w).symm (x (inl (toFinitePlace K w))))_w`;
@@ -98,8 +99,9 @@ notes: |
   - Blueprint: `def:ff-adele-ring` gets `\leanok` on its statement and a new `proof` environment (`\leanok`,
     proof `\uses{thm:height-one-to-finite-place, def:ff-infinite-places}`); `blueprint_dag_check.py --lean` OK
     (178 proved in-repo names, all axiom-clean).
-  - `dashboard/upstream-suggestions.md` S29: the `RestrictedProduct` lemma and the finiteness of the places over
-    `∞` (with S14); import-minimal probes and the `exact?` gap run and recorded there.
+  - `dashboard/upstream-suggestions.md` S30 (S29 on the branch; renumbered at the merge with `main` @ `a8f934f`,
+    where gcft-142 had taken S29): the `RestrictedProduct` lemma and the finiteness of the places over `∞` (with
+    S14); import-minimal probes and the `exact?` gap run and recorded there.
   - Debt: none added (no strict marker, no `change`/`convert`); 0 own-module warnings. Edits confined to the
     `FunctionField` section of `Foundations/AdeleRing.lean` and its module docstring (Main definitions/statements
     and the Implementation-notes sentence on the comparison isomorphisms, whose NF half gcft-116 owns).
