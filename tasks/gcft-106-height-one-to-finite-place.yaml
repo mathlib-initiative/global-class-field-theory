@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-106-height-one-to-finite-place
 title: "Ch0 Foundations: Height-one primes give finite places; completion comparison"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-01-scaffold
@@ -76,4 +76,111 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 2 in 2 declaration(s).
+
+  Worker session 2026-11-21 (branch from main @7ecaccb) — COMPLETE. Both listed sorries are gone,
+  axiom-clean (`#print axioms`: propext, Classical.choice, Quot.sound only). Census 369 -> 367
+  (delta -2, baseline lowered); strict debt 0 -> 0 (no marker, no annotation needed; no
+  change/convert); no dependency proposal (none needed: everything is Mathlib + this file).
+
+  What landed (`GlobalClassFieldTheory/Foundations/Place.lean`, all in
+  `IsDedekindDomain.HeightOneSpectrum` unless noted, each `-- blueprint: thm:height-one-to-finite-place`
+  and listed in the node's `\lean{}`):
+  - `toFinitePlace_injective` — proved: `R_v = (v.valuation K).valuationSubring`
+    (`valuationSubringAtPrime_eq_valuationSubring`) and Mathlib's
+    `valuationSubring_valuation_injective`.
+  - `_root_.Valuation.IsEquiv.eq_of_surjective` (new general helper, Mathlib-shaped; recorded as S15 in
+    `dashboard/upstream-suggestions.md`): two equivalent surjective `ℤᵐ⁰`-valued valuations of a field
+    are equal.
+  - `valuation_toHeightOneSpectrum_toFinitePlace` (@[simp]) — the blueprint sketch's key fact: the
+    adic valuation of `K` at the maximal ideal of `R_v = toFinitePlace K v` EQUALS `v.valuation K`
+    (equivalent via Mathlib's `IsDiscreteValuationRing.maximalIdeal_valuation_isEquiv` +
+    `isEquiv_iff_valuationSubring`, then equal by the helper + `valuation_surjective`).
+    `(toFinitePlace K v).toHeightOneSpectrum` is defeq to `IsDiscreteValuationRing.maximalIdeal _`.
+  - `adicCompletionRingEquiv` — sorry-valued data replaced by the explicit construction (pin taxonomy
+    (iii), unique by type; no `Classical.choice` witness): `adicCompletion.equiv` ∘
+    `UniformSpace.Completion.mapRingEquiv (WithVal.congr _ _ (RingEquiv.refl K))` ∘
+    `adicCompletion.equiv.symm`, continuity both ways from `Valuation.IsEquiv.uniformContinuous_congr`,
+    `commutes'` from `Completion.map_coe`. I.e. the completion of the identity of `K`.
+  - Pins proved against it: `eq_adicCompletionRingEquiv` (ANY `v.adicCompletion K ≃A[K]
+    (toFinitePlace K v).completion` equals it — density of `K` + Hausdorff target; this is the
+    "unique by type" content made a theorem); `valued_adicCompletionRingEquiv_apply` /
+    `_symm_apply` (@[simp]; valuations preserved: equal on dense `K`, locally constant off `0`);
+    `adicCompletionRingEquiv_mem_integers_iff`,
+    `adicCompletionRingEquiv_symm_mem_adicCompletionIntegers_iff` (@[simp]; carries `𝒪_v` onto the
+    integers both ways — what `thm:nf-adele-ring-equiv` (`AdeleRing.isGlobalFieldRingEquiv` and its
+    `_apply` pins, Foundations/AdeleRing.lean) needs to build the restricted-product map).
+  - New import: `Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing` (for
+    `maximalIdeal_valuation_isEquiv`); full `lake build` green after it.
+  - `#lint in GlobalClassFieldTheory` (scratch importing Foundations.Place; 15 linters incl. simpNF):
+    all checks passed.
+
+  Blueprint: `thm:height-one-to-finite-place` — statement/proof text updated to what is proved
+  (equality of valuations, uniqueness, valuation preservation), the seven new names added to its
+  `\lean{}`, `\leanok` on statement and proof. Certification of `def:finite-place-intrinsic`:
+  `#print axioms` on `IsGlobalField.FinitePlace`, `.toHeightOneSpectrum`, `.completion`, `.integers`,
+  `IsDedekindDomain.HeightOneSpectrum.toFinitePlace` = [propext, Classical.choice, Quot.sound] ->
+  `\leanok` added (definition node, no proof environment). `scripts/blueprint_dag_check.py` (static):
+  OK (37 \leanok nodes). Note for reviewers: its `--lean` mode probes `\leanok` names against
+  Mathlib/CFT/local-cft only, so project nodes certified `\leanok` by proof tasks will show there as
+  "missing" by construction (review tool, not a gate check).
+
+  Validation: `lake build` green (0 own-module warnings besides the 293 anchored sorry notices,
+  295 -> 293); `python3 dashboard/generate.py` (367 sorries, strict 0); `python3
+  scripts/sorry_census.py --set-baseline` (369 -> 367); `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (axiom sweep pass, anchoring OK, naming OK, debt 0 sites, pins OK). Review
+  tool `scripts/blueprint_uses_walk.py`: this node's edges are all `direct`/`same-node`; its overall
+  FAIL is pre-existing and unrelated (upstream `\leanok` names not imported by the root module, 4
+  aux-cache artifacts). The blueprint PDF (`pdflatex print.tex`, two passes) builds with no undefined
+  reference.
+
+  Merge revision 2026-11-22 (orchestrator feedback: merge into `main` failed). Merged `main @8028bcf`
+  (gcft-108-ff-infinite-places) into this branch. `Place.lean`, `content.tex`, `SUMMARY.md`,
+  `.sorry-baseline` and the gcft-108 task file auto-merged (disjoint hunks). The two conflicts,
+  `TechDebt.md` and `dashboard/upstream-suggestions.md`, were resolved by keeping this branch's copies,
+  as the reviewer's gcft-106 merge note says: both were written on top of `main`'s copies (gcft-108
+  entry, M4, S14 note included) and differ from them only by this review's additions and the re-synced
+  mirror block, so nothing from `main` is lost. Both branches had made the same edit, census 369 -> 367,
+  so the auto-merged baseline and dashboard were stale. They were regenerated in the merge commit:
+  `python3 dashboard/generate.py` (365 sorries, `Foundations.Place` 4, strict 0) and `python3
+  scripts/sorry_census.py --set-baseline` (367 -> 365). Validation on the merged tree: `lake build`
+  green (0 errors, 0 own-module warnings, 291 anchored sorry notices); `bash
+  scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 365 <= 365, dashboard fresh, axiom sweep
+  1041 decls / 517 sorryAx users, anchoring/naming/debt/pins OK); `python3
+  scripts/blueprint_dag_check.py` -> OK (38 \leanok nodes = 36 + this task's 2).
+
+  Second merge revision 2026-11-22 (orchestrator feedback: merge into `main` failed again). Merged
+  `main @27c1400` (gcft-103, gcft-226, gcft-143, gcft-201, gcft-101, gcft-191, gcft-331, gcft-105,
+  gcft-107, gcft-119, gcft-127, ops 8242008) into this branch. `main` moved twice while the merge was
+  being resolved: `67e8f45` -> `d6d3f56` (gcft-107, which edits `Place.lean`) -> `27c1400` (gcft-119,
+  gcft-127). The first two attempts were aborted before they were committed, so this is one merge commit.
+  `Place.lean` auto-merged: gcft-107's hunk lies after `end IsDedekindDomain.HeightOneSpectrum`, this
+  task's hunks lie inside it, and the merged module keeps 2 sorries (the two `finitePlaceEquiv`s,
+  gcft-109/gcft-110). `content.tex`, the other Lean files, the task files, `upstream/`, `annotations.json`,
+  the scripts and the manifest also auto-merged. `git diff main` of `Place.lean`/`content.tex` = exactly the
+  reviewed hunks. Four bookkeeping conflicts were resolved as follows:
+  - `scripts/.sorry-baseline` and `dashboard/SUMMARY.md` were regenerated: 347 = 349 (`main`) − 2 (this
+    task); `Foundations.Place` 4 -> 2.
+  - `dashboard/upstream-suggestions.md` and `TechDebt.md` were resolved by the union rule: `main`'s
+    sections verbatim and first, this branch's verbatim after them, checked mechanically.
+  - Renumbering: this task's S-entry is now **S19** (S15 at filing, S16 at the second review), so "S15"
+    above means S19. Its Part IV entry is now **M8** (M5, then M6). `main` had taken S16-S18 (gcft-191,
+    gcft-331, gcft-119) and M6/M7 (gcft-143, gcft-119).
+  - Records: a merge note in TechDebt.md Part II and a merge entry in Part III. The mirror was re-synced
+    as a labelled non-review sync.
+  `tasks/gcft-03-dagcheck-proved-leanok.yaml`: its scope now includes this task's two nodes (14 names),
+  gcft-105's two and gcft-127's `def:s-ideles` (38 names in all); `depends_on` += gcft-105, gcft-106,
+  gcft-127.
+  Validation on the merged tree:
+  - `lake build` green (10884 jobs; 0 errors; 0 own-module warnings; 278 sorry notices).
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 347 <= 347; AXIOM SWEEP PASS 1067
+    decls / 470 sorryAx = main's 1044 / 472 + this task's 23 constants − its 2 holes; anchoring, naming,
+    debt and pins OK).
+  - `lake env lean Place.lean` from source: only the 2 notices.
+  - `#print axioms`: [propext, Classical.choice, Quot.sound] on all 38 in-repo `\leanok` names.
+  - Kernel-environment closure (`toKernelEnv`) of this task's 14 declarations: 27 516 constants, 0 in
+    `CFT.*`/`LocalClassFieldTheory.*`, no `sorryAx`.
+  - `blueprint_dag_check.py`: OK (47 `\leanok` nodes, 172 to-prove); `--lean` fails only on the 38 known
+    in-repo names (gcft-03).
+  - The open proposals' adoption diffs apply; the PDF builds (44 pages, 0 undefined references);
+    `tend-task verify tasks`: valid.

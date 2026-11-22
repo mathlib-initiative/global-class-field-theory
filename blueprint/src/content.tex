@@ -306,6 +306,7 @@ dimension $\deg f$.
 \begin{theorem}[Function-field rings of integers have finite quotients]
 \label{thm:function-field-finite-quotients}
 \lean{FunctionField.ringOfIntegers.instHasFiniteQuotients}
+\leanok
 \uses{def:function-field}
 Let $\F_q$ be finite and $K/\F_q(t)$ finite separable. Then
 \texttt{Ring.HasFiniteQuotients (FunctionField.ringOfIntegers Fq K)}. (Not in NSW. Deviation: the
@@ -313,6 +314,7 @@ separability hypothesis is Mathlib's; it is harmless by
 Theorem~\ref{thm:ff-separating-transcendental}.)
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:polynomial-finite-quotients}
 The ring of integers is a finite $\F_q[t]$-module (Mathlib's Noetherian instance under
 separability) and a domain, so \texttt{Ring.HasFiniteQuotients.of\_module\_finite} applies to
@@ -344,14 +346,26 @@ $\F_p(t)\subseteq\F_q(t)\subseteq K$.
 \label{thm:ff-separating-transcendental}
 \lean{IsGlobalField.exists_isSeparable_functionField}
 \uses{def:global-field}
+\leanok
 If $K$ is a global field of characteristic $p>0$, there is an embedding $\F_p(t)\to K$ for which
 $K/\F_p(t)$ is finite and separable (so Mathlib's function-field API with $\F_q=\F_p$ applies). (Not
 in NSW; standard: $\F_p$ is perfect, so $K/\F_p$ is separably generated.)
 \end{theorem}
 \begin{proof}
-$K$ is finitely generated of transcendence degree one over the perfect field $\F_p$, so $[K:K^p]=p$
-and every $x\in K\setminus K^p$ is a separating transcendental: $K/\F_p(x)$ is finite and separable
-(MacLane's criterion).
+\leanok
+$K$ is finitely generated of transcendence degree one over the perfect field $\F_p$, so $K/\F_p$ is
+separably generated (MacLane's criterion) and a separating transcendence basis is a single separating
+transcendental $x$. In Lean: the given finite extension $K/\F_p(t)$ makes $K$ essentially of finite
+type over $\F_p$ (through the localisation $\F_p[t]\to\F_p(t)$), so Mathlib's
+\texttt{exists\_isTranscendenceBasis\_and\_isSeparable\_of\_perfectField} gives a finite
+transcendence basis $s$ of $K/\F_p$ with $K/\F_p(s)$ separable. The image of $t$ is a transcendence
+basis too ($K$ is algebraic over $\F_p[t]$), so $s=\{x\}$ is a singleton by the invariance of the
+transcendence degree (\texttt{IsTranscendenceBasis.lift\_cardinalMk\_eq}). Then $K/\F_p(x)$ is
+separable, hence algebraic, and essentially of finite type, hence finite
+(\texttt{Algebra.finite\_of\_essFiniteType\_of\_isAlgebraic}); the required embedding is
+$\F_p(t)\cong\F_p(x)\subseteq K$, $t\mapsto x$ (\texttt{RatFunc.algEquivOfTranscendental}).
+(Deviation from the scaffold sketch, which went through $[K:K^p]=p$: Mathlib's separably-generated
+theorem for perfect base fields does that work, so no $p$-basis argument is formalised here.)
 \end{proof}
 
 \begin{theorem}[Finite extensions of global fields]
@@ -389,6 +403,7 @@ subring of $K$, and the density of $K$ in $K_v$. (Mathlib.)
 \lean{IsGlobalField.FinitePlace, IsGlobalField.FinitePlace.toHeightOneSpectrum,
   IsGlobalField.FinitePlace.completion, IsGlobalField.FinitePlace.integers,
   IsDedekindDomain.HeightOneSpectrum.toFinitePlace}
+\leanok
 \uses{def:finite-place}
 For a field $K$, \texttt{IsGlobalField.FinitePlace K := \{A : ValuationSubring K //
 IsDiscreteValuationRing A\}}. For $v$ a finite place, the maximal ideal of the discrete valuation
@@ -404,17 +419,34 @@ equivalence classes of absolute values (Remark~\ref{rem:lean-conventions}, item 
 \begin{theorem}[Height-one primes give finite places]
 \label{thm:height-one-to-finite-place}
 \lean{IsDedekindDomain.HeightOneSpectrum.toFinitePlace_injective,
-  IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv}
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv,
+  Valuation.IsEquiv.eq_of_surjective,
+  IsDedekindDomain.HeightOneSpectrum.valuation_toHeightOneSpectrum_toFinitePlace,
+  IsDedekindDomain.HeightOneSpectrum.eq_adicCompletionRingEquiv,
+  IsDedekindDomain.HeightOneSpectrum.valued_adicCompletionRingEquiv_apply,
+  IsDedekindDomain.HeightOneSpectrum.valued_adicCompletionRingEquiv_symm_apply,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv_mem_integers_iff,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv_symm_mem_adicCompletionIntegers_iff}
+\leanok
 \uses{def:finite-place-intrinsic}
 For a Dedekind domain $R$ with fraction field $K$, \texttt{toFinitePlace} is injective, and for every
-$v$ there is a ring isomorphism, a homeomorphism compatible with $K$,
-$v.\mathtt{adicCompletion}\,K\cong(\mathtt{toFinitePlace}\,v).\mathtt{completion}$ carrying
+$v$ the $v$-adic valuation of $K$ equals the adic valuation of $K$ at the maximal ideal of $R_v$;
+hence there is a ring isomorphism, a homeomorphism compatible with $K$,
+$v.\mathtt{adicCompletion}\,K\cong(\mathtt{toFinitePlace}\,v).\mathtt{completion}$, the only
+continuous $K$-algebra isomorphism between the two, preserving the valuations and so carrying
 $\OO_v$ onto the integers. (Not in NSW; bookkeeping.)
 \end{theorem}
 \begin{proof}
-$R_v$ determines $v=\mathfrak m_{R_v}\cap R$. The two valuations of $K$ (with respect to $R$ at $v$
-and to $R_v$ at its maximal ideal) coincide as $\Z_{\le0}\cup\{0\}$-valued functions, so the identity
-of $K$ is uniformly continuous in both directions and extends to the completions.
+\leanok
+$R_v$ is the valuation subring of the $v$-adic valuation, which determines $v$
+(\texttt{valuationSubring\_valuation\_injective}). The two valuations of $K$ (with respect to $R$ at
+$v$ and to $R_v$ at its maximal ideal) have the same valuation subring $R_v$, so they are
+equivalent; both are surjective onto $\Z\cup\{0\}$ (multiplicatively written), and two equivalent
+surjective such valuations are equal (a uniformiser of one is a uniformiser of the other, and
+$x\pi^{n}$ has valuation $1$ for both when $v(x)=\exp(n)$). So the identity of $K$ is uniformly
+continuous in both directions and extends to a ring isomorphism of the completions, which is
+$K$-linear and continuous both ways. It is unique and preserves the valuations because $K$ is dense,
+the completions are Hausdorff and the valuations are locally constant away from $0$.
 \end{proof}
 
 \begin{definition}[Infinite places]
@@ -511,6 +543,7 @@ is the localisation of $\OO_K$ at $\mathfrak m_A\cap\OO_K\ne0$.
 \label{def:place}
 \lean{IsGlobalField.Place, IsGlobalField.Place.completion, IsGlobalField.Place.integers,
   IsGlobalField.Place.IsFinite, IsGlobalField.infinitePlaces}
+\leanok
 \uses{def:finite-place-intrinsic, def:infinite-place}
 \texttt{IsGlobalField.Place K := IsGlobalField.FinitePlace K $\oplus$ NumberField.InfinitePlace K};
 \texttt{Place.completion v : Type} is \texttt{v.completion} or \texttt{w.Completion};
@@ -538,12 +571,17 @@ local field is local and the normalised valuation $v_K:K^\times\to\Z$. (Mathlib,
 \begin{theorem}[Residue fields of completions]
 \label{thm:adic-residue-finite}
 \lean{IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletion,
-  IsDedekindDomain.HeightOneSpectrum.finite_residueField_adicCompletionIntegers}
+  IsDedekindDomain.HeightOneSpectrum.finite_residueField_adicCompletionIntegers,
+  IsDedekindDomain.HeightOneSpectrum.ker_residue_comp_algebraMap_adicCompletionIntegers,
+  IsDedekindDomain.HeightOneSpectrum.residue_comp_algebraMap_adicCompletionIntegers_surjective,
+  IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletion_mk}
+\leanok
 \uses{def:finite-place}
 For $R$ Dedekind and $v$ a height-one prime, the residue field of $\OO_v$ is isomorphic to $R/v$;
 hence it is finite when \texttt{Ring.HasFiniteQuotients R}. (Not in NSW; standard.)
 \end{theorem}
 \begin{proof}
+\leanok
 $R\to\OO_v\to\OO_v/\mathfrak m_v$ is surjective by density of $K$ (approximate by elements of $R$)
 with kernel $v$.
 \end{proof}
@@ -683,21 +721,38 @@ compact at all but the finitely many infinite places.
 \begin{theorem}[Topology of the id\`eles]
 \label{thm:idele-topology}
 \lean{IsGlobalField.IdeleGroup.homeomorphRestrictedProduct,
+  RestrictedProduct.continuous_unitsEquiv, RestrictedProduct.continuous_unitsEquiv_symm,
   IsGlobalField.IdeleGroup.discreteTopology_principalSubgroup,
   IsGlobalField.IdeleGroup.isClosed_principalSubgroup, IsGlobalField.IdeleClassGroup.instT2Space}
 \uses{def:idele-class-group, thm:finite-adele-locally-compact, thm:adele-discrete-cocompact,
   def:approximation-mathlib}
 The unit-group topology on $J_K$ (Mathlib's topology on \texttt{Units}) coincides with the
 restricted-product topology of the $K_v^\times$ with respect to the $\OO_v^\times$
-(\texttt{homeomorphRestrictedProduct}); $K^\times$ is a discrete closed subgroup of $J_K$, so $C_K$
+(\texttt{homeomorphRestrictedProduct}). This holds for every restricted product of topological
+monoids $R_i$ with respect to open submonoids $B_i$: the canonical isomorphism
+$(\prod'_i(R_i,B_i))^\times\cong\prod'_i(R_i^\times,B_i^\times)$ and its inverse are continuous
+(\texttt{continuous\_unitsEquiv} and \texttt{continuous\_unitsEquiv\_symm}, Mathlib-shaped, in the
+namespace \texttt{RestrictedProduct}). $K^\times$ is a discrete closed subgroup of $J_K$, so $C_K$
 is a Hausdorff locally compact topological group. (NSW VIII~\S1, (8.1.24) ff.: ``$k^\times$ is a
-discrete, closed subgroup''.)
+discrete, closed subgroup''. Deviation: NSW gives $I_k$ the restricted-product topology by definition;
+here $J_K$ is the unit group of $\Ad_K$ with Mathlib's topology on units, and the two topologies
+are identified by \texttt{homeomorphRestrictedProduct}.)
 \end{theorem}
 \begin{proof}
-Mathlib's \texttt{RestrictedProduct.unitsEquiv} is the algebraic statement. Units of a topological ring
-carry the topology induced by $x\mapsto(x,x^{-1})$; on a basic open set
-$\prod_{v\in S}U_v\times\prod_{v\notin S}\OO_v^\times$ both topologies agree. Discreteness of
-$K^\times$ in $J_K$ follows from that of $K$ in $\Ad_K$.
+Mathlib's \texttt{RestrictedProduct.unitsEquiv} is the algebraic statement; it remains to check that it
+is continuous in both directions, for any restricted product $\prod'_i(R_i,B_i)$ of topological
+monoids with respect to open submonoids. Units carry the topology induced by $x\mapsto(x,x^{-1})$, so
+a map into units is continuous iff it and its pointwise inverse are continuous as maps into the
+monoid. For the inverse of
+\texttt{unitsEquiv}, these are the maps $\prod'_i(R_i^\times,B_i^\times)\to\prod'_i(R_i,B_i)$ induced
+by the continuous maps $u\mapsto u$ and $u\mapsto u^{-1}$, which send $B_i^\times$ into $B_i$
+(Mathlib's \texttt{RestrictedProduct.mapAlong\_continuous}). For \texttt{unitsEquiv} itself, fix a unit
+$u$ and let $T$ be the cofinite set of $i$ with $u_i\in B_i^\times$. The units $w$ with
+$w_i,w_i^{-1}\in B_i$ for all $i\in T$ form an open neighbourhood of $u$, because the $B_i$ are open.
+On it, \texttt{unitsEquiv} factors through
+$\prod_{i\in T}B_i^\times\times\prod_{i\notin T}R_i^\times$ with the product topology, and there it is
+continuous componentwise. For the id\`eles take $R_v=K_v$ and $B_v=\OO_v$, which is open in $K_v$.
+Discreteness of $K^\times$ in $J_K$ follows from that of $K$ in $\Ad_K$.
 \end{proof}
 
 \begin{theorem}[$K$ is discrete and cocompact in $\Ad_K$]
@@ -820,11 +875,23 @@ Distinct places give inequivalent nontrivial absolute values; apply
 
 \begin{definition}[$S$-id\`eles]
 \label{def:s-ideles}
-\lean{IsGlobalField.IdeleGroup.sIdeles, IsGlobalField.IdeleGroup.isOpen_sIdeles}
+\lean{IsGlobalField.IdeleGroup.sIdeles, IsGlobalField.IdeleGroup.mem_sIdeles,
+  IsGlobalField.IdeleGroup.isOpen_sIdeles}
 \uses{def:idele-class-group}
+\leanok
 For a finite set $S$ of places, $J_{K,S}=\prod_{v\in S}K_v^\times\times\prod_{v\notin S}\OO_v^\times$,
-an open subgroup of $J_K$. (NSW VIII~\S1, proof of (8.1.2): $I_K^S$.)
+an open subgroup of $J_K$. (NSW VIII~\S1, proof of (8.1.2): $I_K^S$.) Explicitly,
+\texttt{sIdeles K S} is the intersection over $v\notin S$ of the preimages of $\OO_v^\times$ under the
+components $J_K\to K_v^\times$: an id\`ele $x$ lies in $J_{K,S}$ iff $x_v\in\OO_v$ and
+$(x^{-1})_v\in\OO_v$ for every $v\notin S$ (\texttt{mem\_sIdeles}).
 \end{definition}
+\begin{proof}
+\leanok
+Openness (\texttt{isOpen\_sIdeles}): every $\OO_v$ is open in $K_v$, so
+$U_S=\prod_{v\in S}K_v\times\prod_{v\notin S}\OO_v$ is open in the restricted product $\Ad_K$
+(Mathlib's \texttt{RestrictedProduct.isOpen\_forall\_imp\_mem}). The topology of $J_K=\Ad_K^\times$ is
+induced by $x\mapsto(x,x^{-1})$, so $J_{K,S}=\{x\in J_K: x\in U_S,\ x^{-1}\in U_S\}$ is open.
+\end{proof}
 
 \begin{theorem}[$J_K$ is the union of the $J_{K,S}$]
 \label{thm:ideles-union-s-ideles}
@@ -943,13 +1010,25 @@ pointwise Galois action of valuation subrings; stabilisers. (Mathlib.)
 \begin{definition}[Restriction of places and the Galois action]
 \label{def:place-action}
 \lean{IsGlobalField.FinitePlace.comap, IsGlobalField.Place.comap, IsGlobalField.Place.instMulAction,
-  IsGlobalField.Place.comap_smul, IsGlobalField.Place.comap_comap}
+  IsGlobalField.Place.comap_smul, IsGlobalField.Place.comap_comap,
+  ValuationSubring.ne_top_of_isDiscreteValuationRing, ValuationSubring.isDiscreteValuationRing_comap,
+  ValuationSubring.comap_algebraMap_ne_top, ValuationSubring.pointwise_smul_eq_comap,
+  ValuationSubring.isDiscreteValuationRing_pointwise_smul}
+\leanok
 \uses{def:place, def:places-over}
 For $L/K$ algebraic, \texttt{FinitePlace.comap K w} is $w\cap K$ (\texttt{ValuationSubring.comap};
 a discrete valuation ring because $L/K$ is algebraic and $w\ne L$); \texttt{Place.comap K} restricts
 both kinds of places. For $L/K$ Galois, $\Gal(L/K)$ acts on \texttt{Place L} ($\sigma w=\sigma(w)$ on
 valuation subrings, Mathlib's action on infinite places), and restriction is invariant:
-$(\sigma w)|_K=w|_K$. (NSW VIII~\S1: ``primes $\mathfrak P\mid\mathfrak p$'', $\sigma\mathfrak P$.)
+$(\sigma w)|_K=w|_K$; restriction is transitive in towers, $(w|_L)|_K=w|_K$. (NSW VIII~\S1: ``primes
+$\mathfrak P\mid\mathfrak p$'', $\sigma\mathfrak P$.) The discrete valuation ring property, in
+Mathlib form (\texttt{ValuationSubring}): the restriction $A\cap K$ of a discrete valuation subring
+$A$ of $L$ along any field embedding $K\to L$ is $K$ or a discrete valuation ring (its value group
+is a subgroup of the value group $\Z$ of $A$, cyclic, and nontrivial unless $A\cap K=K$); for $L/K$
+algebraic it is not $K$: if $A\supseteq K$, then $A$ contains the inverse of each of its nonzero
+elements (they are algebraic over $K$), so $A=L$ as $x\in A$ or $x^{-1}\in A$ for every
+$x\in L^\times$; and $\sigma(A)$ is the preimage of $A$ under $\sigma^{-1}$, i.e.\ its restriction
+along the automorphism $\sigma^{-1}$, hence again a discrete valuation ring.
 \end{definition}
 
 \begin{theorem}[Transitivity on fibres]
@@ -2895,7 +2974,13 @@ finite set $\mathfrak m_\infty$ of real places (\texttt{structure NumberField.Mo
 \label{def:ray-class-group}
 \lean{NumberField.RayClassGroup, NumberField.Modulus.idealsCoprime, NumberField.Modulus.raySubgroup,
   NumberField.Modulus.mem_idealsCoprime, NumberField.Modulus.mem_raySubgroup,
-  NumberField.Modulus.map_raySubgroup_le_idealsCoprime}
+  NumberField.Modulus.map_raySubgroup_le_idealsCoprime,
+  NumberField.Modulus.mem_idealsCoprime_iff_isCoprime, NumberField.RayClassGroup.mk,
+  NumberField.RayClassGroup.mk_surjective, NumberField.RayClassGroup.mk_eq_mk_iff,
+  NumberField.RayClassGroup.mk_eq_one_iff, FractionalIdeal.count_coeIdeal_eq_zero_iff,
+  FractionalIdeal.count_spanSingleton_algebraMap_eq_zero_iff,
+  FractionalIdeal.count_spanSingleton_algebraMap_eq_zero_of_notMem,
+  IsDedekindDomain.isCoprime_iff_forall_not_dvd}
 \uses{def:modulus, def:class-group-mathlib}
 \leanok
 $\mathrm{Cl}_\mathfrak m=I^\mathfrak m/P_{\mathfrak m,1}$: fractional ideals prime to $\mathfrak m_f$ modulo
@@ -2907,7 +2992,14 @@ $b,c\in\OO_K$, $(c)+\mathfrak m_f=\OO_K$ and $b-c\in\mathfrak m_f$, positive at 
 $\mathfrak m_\infty$ --- a subgroup, since $bb'-cc'=b(b'-c')+c'(b-c)$ and $a^{-1}=c/b$ with
 $(b)+\mathfrak m_f\supseteq(c)+\mathfrak m_f$; and $P_{\mathfrak m,1}$ is its image under $a\mapsto(a)$,
 which lies in $I^\mathfrak m$ since neither $b$ nor $c$ lies in a prime $\mathfrak p\mid\mathfrak m_f$
-(\texttt{Modulus.map\_raySubgroup\_le\_idealsCoprime}).
+(\texttt{Modulus.map\_raySubgroup\_le\_idealsCoprime}). An integral ideal $J$ lies in $I^\mathfrak m$
+iff $J+\mathfrak m_f=\OO_K$ (\texttt{Modulus.mem\_idealsCoprime\_iff\_isCoprime}), from the
+Dedekind-domain facts $v_\mathfrak p(J)=0\iff\mathfrak p\nmid J$ for $J\ne0$
+(\texttt{FractionalIdeal.count\_coeIdeal\_eq\_zero\_iff}, and its form
+$v_\mathfrak p((x))=0\iff x\notin\mathfrak p$ for $0\ne x\in\OO_K$) and ``$J$ is coprime to
+$I\ne0$ iff no prime dividing $I$ divides $J$'' (\texttt{IsDedekindDomain.isCoprime\_iff\_forall\_not\_dvd}).
+\texttt{RayClassGroup.mk} is the class map $I^\mathfrak m\to\mathrm{Cl}_\mathfrak m$; two ideals have the
+same class iff they differ by $(a)$ with $a\in K_{\mathfrak m,1}$ (\texttt{RayClassGroup.mk\_eq\_mk\_iff}).
 \end{definition}
 
 \begin{definition}[Fractional ideals and class groups (Mathlib)]
@@ -2920,14 +3012,33 @@ which lies in $I^\mathfrak m$ since neither $b$ nor $c$ lies in a prime $\mathfr
 \begin{theorem}[Ray class groups are finite]
 \label{thm:ray-class-group-finite}
 \lean{NumberField.RayClassGroup.finite, NumberField.RayClassGroup.toClassGroup_surjective,
-  NumberField.RayClassGroup.toClassGroup}
+  NumberField.RayClassGroup.toClassGroup, NumberField.RayClassGroup.toClassGroup_mk,
+  IsDedekindDomain.exists_div_eq_of_count_nonneg}
 \uses{def:ray-class-group, thm:class-group-finite}
+\leanok
 $\mathrm{Cl}_\mathfrak m$ is finite: it surjects onto $\mathrm{Cl}(\OO_K)$ with kernel a quotient of
-$(\OO_K/\mathfrak m_f)^\times\times\{\pm1\}^{\mathfrak m_\infty}$.
+$(\OO_K/\mathfrak m_f)^\times\times\{\pm1\}^{\mathfrak m_\infty}$. (Not in NSW; NSW (8.3.14) quotes
+the finiteness of the narrow class group, $\mathfrak m_f=\OO_K$ and $\mathfrak m_\infty$ all real
+places, as known.)
 \end{theorem}
 \begin{proof}
-Every ideal class contains ideals prime to $\mathfrak m_f$ (approximation); the kernel is generated by
-principal ideals prime to $\mathfrak m$, classified by their residues mod $\mathfrak m_f$ and signs.
+\uses{def:number-field}
+\leanok
+The map $\mathrm{Cl}_\mathfrak m\to\mathrm{Cl}(\OO_K)$, $[I]\mapsto[I]$, is well defined since
+$P_{\mathfrak m,1}$ consists of principal ideals. It is onto: every ideal class contains an integral
+ideal prime to $\mathfrak m_f$ (approximation; Mathlib's \texttt{ClassGroup.exists\_mk0\_eq\_and\_isCoprime}),
+which lies in $I^\mathfrak m$. Its kernel consists of the classes of principal ideals $(a)$ prime to
+$\mathfrak m_f$. Approximation in the form \texttt{IsDedekindDomain.exists\_div\_eq\_of\_count\_nonneg}
+writes such an $a$ as $s/c$ with $s,c\in\OO_K$, $c\ne0$ and $c\equiv1\bmod\mathfrak m_f$: for $a=p/q$
+put $(p)=GX$, $(q)=GY$ with $G=(p)+(q)$, so $X+Y=\OO_K$; a prime $\mathfrak p\mid\mathfrak m_f$
+dividing $Y$ would give $v_\mathfrak p(a)=v_\mathfrak p(X)-v_\mathfrak p(Y)<0$, so $Y+\mathfrak m_f=\OO_K$,
+and $c\in Y$ with $c\equiv1\bmod\mathfrak m_f$ has $cp\in GY=(q)$. Then $c^2=c^2/1\in K_{\mathfrak m,1}$
+($c^2-1=(c+1)(c-1)$, $c^2$ totally positive) and $(c^2)(a)=(cs)$, so every kernel class is the class of
+an integral principal ideal $(b)$ with $(b)+\mathfrak m_f=\OO_K$. If $b,b'$ are two such generators with
+$b\equiv b'\bmod\mathfrak m_f$ and the same signs at the real places, then $b'/b\in K_{\mathfrak m,1}$
+(take $c=b$ in its definition), so $(b)$ and $(b')$ have the same class. Hence the kernel injects into
+the finite set $\OO_K/\mathfrak m_f\times\{\text{real places}\}\to\{\text{signs}\}$ ($\OO_K$ has finite
+quotients), and $\mathrm{Cl}(\OO_K)$ is finite.
 \end{proof}
 
 \begin{definition}[Congruence subgroups of $C_K$]
