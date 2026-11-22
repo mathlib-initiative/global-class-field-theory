@@ -71,8 +71,8 @@ notes: |
   `scripts/.sorry-baseline` (both regenerated on the merged tree) and
   `tasks/gcft-03-dagcheck-proved-leanok.yaml` (union of the tasks' entries, counts re-taken on the merged
   tree)). All three listed sorries are gone: census 343 -> 340 against main @7e450d0, 337 -> 334 against
-  main @1affa23, and 336 (main @d35c636) -> 333 on the final merged tree (baseline reset to 333). Every declaration of the node, old and
-  new, is axiom-clean (`[propext, Classical.choice, Quot.sound]` by `#print axioms`); 0 own-module
+  main @1affa23, and 336 (main @d35c636) -> 333 on the final merged tree (baseline reset to 333). Every
+  declaration of the node, old and new, is axiom-clean (`[propext, Classical.choice, Quot.sound]` by `#print axioms`); 0 own-module
   warnings; no debt marker of any class (no `set_option`, `erw`, `change`/`convert`, `attribute [local
   instance]`, `@[implicit_reducible]`); `dashboard/annotations.json` untouched. No statement edited (the
   three anchored signatures are byte-identical; only `:=` became `:= by`).
