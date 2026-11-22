@@ -43,8 +43,14 @@ before `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCom
 This file formalises the section "Places and completions" (second half) of blueprint chapter
 `chap:foundations` (nodes `thm:adic-residue-finite`, `thm:adic-locally-compact`,
 `thm:adic-is-local-field`, `thm:global-valuation-subring-dvr`, `thm:finite-place-local-field`).
-The gateway instance is a dependency-change candidate for local-cft (spec brief §4); it is built
-here first. The compactness of `𝒪_v` is Mathlib's criterion
+The gateway instance is a dependency change for local-cft (spec brief §4), filed as
+`upstream/local-cft/0001-adic-completion-local-field`: local-cft's new
+`LocalClassFieldTheory/Foundations/AdicCompletion.lean` proves it, with the same name and
+statement, together with the chain `ker_residue_comp_algebraMap_adicCompletionIntegers` …
+`instLocallyCompactSpaceAdicCompletion` of this file (same names, statements and proofs). Until
+the pin bump the gateway stays `sorry` here; the bump deletes the eight declarations of
+`namespace IsDedekindDomain.HeightOneSpectrum` below and imports that module instead (the
+proposal's README spells out the diff). The compactness of `𝒪_v` is Mathlib's criterion
 `Valued.integer.compactSpace_iff_completeSpace_and_isDiscreteValuationRing_and_finite_residueField`;
 the discreteness of the valuation of `K_v` it needs is restated inside the proof, because Mathlib
 proves it in `NumberTheory/NumberField/Completion/FinitePlace.lean`, which this file does not
@@ -179,8 +185,12 @@ instance instLocallyCompactSpaceAdicCompletion [Ring.HasFiniteQuotients R] :
 /-- **The gateway.** For a Dedekind domain `R` with finite quotients and fraction field `K`, and a
 height-one prime `v`, the completion `K_v` (with Mathlib's `ValuativeRel` and
 `IsValuativeTopology`) is a nonarchimedean local field. (NSW VII §1's standing hypothesis on
-`k_𝔭`. Dependency-change candidate: belongs in local-cft next to
-`LocalField.isNonarchimedeanLocalField_of_finite`; built here first.) -/
+`k_𝔭`.) Pending dependency change: the proposal
+`upstream/local-cft/0001-adic-completion-local-field/` adds this instance, with this name and
+statement, to local-cft (`LocalClassFieldTheory/Foundations/AdicCompletion.lean`, next to
+`LocalField.isNonarchimedeanLocalField_of_finite`), proved there from the locally compact
+space above and a uniformiser of `v`; this declaration stays `sorry` until the pin bump, which
+deletes it (the proposal's README spells out the adoption diff). -/
 -- blueprint: thm:adic-is-local-field
 instance instIsNonarchimedeanLocalFieldAdicCompletion [Ring.HasFiniteQuotients R] :
     IsNonarchimedeanLocalField (v.adicCompletion K) :=

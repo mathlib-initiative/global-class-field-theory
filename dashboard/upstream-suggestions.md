@@ -21,7 +21,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S1 | `Ring.HasFiniteQuotients 𝔽_q[X]` and for function-field rings of integers | `RingTheory/Ideal/Quotient/HasFiniteQuotients`, `NumberTheory/FunctionField` | `thm:polynomial-finite-quotients`, `thm:function-field-finite-quotients` | proposed (both halves proved: polynomial at gcft-101, ring of integers at gcft-102 → `TechDebt.md` M2; PR-ready as one PR, no new import) |
 | S2 | Finite residue field of `v.adicCompletionIntegers K` under `HasFiniteQuotients R` | `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:adic-residue-finite` | drafted (in-repo, gcft-111) |
 | S3 | `CompactSpace (v.adicCompletionIntegers K)`, `LocallyCompactSpace (v.adicCompletion K)` | same | `thm:adic-locally-compact` | drafted (in-repo, gcft-112) |
-| S4 | `IsNonarchimedeanLocalField (v.adicCompletion K)` (the gateway instance) | same (or `Topology/Algebra/Valued/LocalField`) | `thm:adic-is-local-field` | proposed (also a local-cft dependency-change candidate) |
+| S4 | `IsNonarchimedeanLocalField (v.adicCompletion K)` (the gateway instance) | same (or `Topology/Algebra/Valued/LocalField`) | `thm:adic-is-local-field` | proposed (proved axiom-clean in the local-cft dependency change `upstream/local-cft/0001-adic-completion-local-field`, gcft-113, which carries S2 + S3 along; the in-repo declaration stays sorried until the pin bump) |
 | S5 | `LocallyCompactSpace (FiniteAdeleRing R K)` / `(NumberField.AdeleRing (𝓞 K) K)` | `RingTheory/DedekindDomain/FiniteAdeleRing`, `NumberTheory/NumberField/AdeleRing` | `thm:finite-adele-locally-compact` | proposed |
 | S6 | `K` discrete and `𝔸_K / K` compact | `NumberTheory/NumberField/AdeleRing` | `thm:adele-discrete-cocompact` | proposed |
 | S7 | `IsEmpty (NumberField.InfinitePlace K)` in positive characteristic | `NumberTheory/NumberField/InfinitePlace/Basic` | `thm:infinite-place-global` | proposed (proved at gcft-107 → `TechDebt.md` M3, PR-ready with no new import) |
@@ -141,7 +141,15 @@ over all places (`def:ff-infinite-places`, `def:ff-adele-ring`).
   instances do synthesise.
 - **Retires here.** `thm:adic-is-local-field` — the single gateway between local-cft and every completion of a global
   field.
-- **Status.** proposed
+- **Status.** proposed. *Progress (2026-11-22, gcft-113):* proved axiom-clean in the local-cft dependency change
+  `upstream/local-cft/0001-adic-completion-local-field` — a new `LocalClassFieldTheory/Foundations/AdicCompletion.lean`
+  with Mathlib-only imports that carries the whole chain under this repo's names and statements: S2's four
+  declarations and the helper `residueFieldEquivAdicCompletion_mk`, S3's two instances, and the gateway, proved by
+  `toIsNontrivial` from a uniformiser (`valuation_exists_uniformizer`, `valuedAdicCompletion_eq_valuation'`,
+  `ValuativeRel.isNontrivial_iff_isNontrivial`) on top of Mathlib's `IsValuativeTopology` and S3's local compactness.
+  The in-repo declaration stays sorried until the pin bump, whose adoption deletes the eight declarations here. The
+  local-cft file is itself the Mathlib PR of S2–S4 (M1) cut verbatim, minus the proof-local `IsRankOneDiscrete`
+  restatement once S10 relocates that instance; whichever of the two lands first retires the other.
 
 ### S5 — local compactness of the (finite) adèle ring
 - **Target.** `Mathlib/RingTheory/DedekindDomain/FiniteAdeleRing.lean`, `Mathlib/NumberTheory/NumberField/AdeleRing.lean`.

@@ -636,8 +636,12 @@ For a Dedekind domain $R$ with \texttt{Ring.HasFiniteQuotients R} and fraction f
 height-one prime, \texttt{IsNonarchimedeanLocalField (v.adicCompletion K)} (with Mathlib's
 \texttt{ValuativeRel} and \texttt{IsValuativeTopology} instances on the completion). \textbf{The
 gateway node}: no \texttt{LocalField.*} result applies at a place before it. (NSW VII~\S1's standing
-hypothesis on $k_\mathfrak p$. Dependency-change candidate: belongs in local-cft next to
-\texttt{isNonarchimedeanLocalField\_of\_finite}; built here first.)
+hypothesis on $k_\mathfrak p$. Dependency change for local-cft, filed as
+\texttt{upstream/local-cft/0001-adic-completion-local-field}: local-cft's new
+\texttt{Foundations/AdicCompletion.lean}, next to \texttt{isNonarchimedeanLocalField\_of\_finite},
+proves this instance with the same name and statement, together with the declarations of
+Theorems~\ref{thm:adic-residue-finite} and~\ref{thm:adic-locally-compact}; at the pin bump the
+declarations here are deleted and the three nodes name the local-cft declarations.)
 \end{theorem}
 \begin{proof}
 Locally compact (Theorem~\ref{thm:adic-locally-compact}), valuative topology (Mathlib), and the
