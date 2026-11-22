@@ -108,3 +108,22 @@ notes: |
     anchoring OK; naming lint OK; own-module warnings 0; 0 strict sites; pins cft=e73f1a8
     localClassFieldTheory=3a96363 mathlib=6c9a0a0).
   - `tend-task verify tasks` -> task set is valid.
+
+  Sync (2026-11-22, by this worker, before finishing): main moved to @d9386c5 (gcft-332:
+  `IdealTheoretic/Modulus.lean`, its blueprint node, ledger and task files) after the two commits above, so
+  `git merge --no-edit main` was run. `content.tex` auto-merged (the diff against main is exactly this
+  node's hunk), and no Lean file conflicted. Three bookkeeping files conflicted, resolved without touching
+  the contribution: `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` regenerated on the merged tree
+  (census **332** = 333 (main) − 1); `tasks/gcft-03-dagcheck-proved-leanok.yaml` by union (main's gcft-332
+  bullet and updates first, then this task's bullet, counts, acceptance node, `depends_on` entry and update
+  note, re-counted on the merged tree: nineteen nodes / seventy-six names). Merged-tree validation, run
+  before the merge commit:
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (build green; census 332 <= baseline 332;
+    dashboard fresh and agreeing; aggregator OK; AXIOM SWEEP PASS — 1111 project decls scanned, 416 use
+    sorryAx, against main @d9386c5's 1110 / 417 as recorded by the gcft-332 review: +1 decl
+    `sIdeles_mono`, −1 `sorryAx` user `iSup_sIdeles_eq_top`; anchoring OK; naming lint OK; own-module
+    warnings 0, 266 sorry notices; 0 strict sites; pins locked).
+  - `python3 scripts/blueprint_dag_check.py` (static) -> OK: 220 nodes, 54 `\leanok` nodes, 165 to-prove,
+    634 names (314 counted reused / 320 NEW), depth 39; `--lean` -> the known check-6 false alarm on
+    exactly 76 names (main's 74 + this node's two), nothing else.
+  - `tend-task verify tasks` -> task set is valid.
