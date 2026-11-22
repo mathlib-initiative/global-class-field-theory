@@ -1034,17 +1034,76 @@ ad\`elic norm of the principal ad\`ele $x$ is $1$. (Mathlib.)
 
 \begin{theorem}[Product formula]
 \label{thm:product-formula}
-\lean{IsGlobalField.IdeleGroup.absValue_unitEmbedding}
-\uses{def:idele-norm}
-For a global field and $x\in K^\times$, $\lvert x\rvert=1$; so $\lvert\cdot\rvert$ and $\deg$ factor
+\lean{IsGlobalField.IdeleGroup.absValue_unitEmbedding,
+  IsGlobalField.Place.finprod_normalizedAbs_algebraMap,
+  NumberField.finprod_normalizedAbs_algebraMap, FunctionField.finprod_normalizedAbs_algebraMap,
+  Ideal.absNorm_relNorm_of_isSeparable,
+  IsDedekindDomain.HeightOneSpectrum.finprod_toNNReal_valuation_algebraMap_eq_inv_absNorm,
+  IsDedekindDomain.HeightOneSpectrum.hasFiniteMulSupport_toNNReal_valuation,
+  IsDedekindDomain.HeightOneSpectrum.finprod_toNNReal_valuation_mul,
+  IsDedekindDomain.HeightOneSpectrum.finprod_toNNReal_valuation_algebraMap_eq_finprod_norm,
+  IsDedekindDomain.HeightOneSpectrum.finprod_toNNReal_valuation_eq_finprod_norm,
+  Polynomial.absNorm_span_singleton, RatFunc.exists_inftyValuation_sub_C_lt_one,
+  RatFunc.inftyValuation_surjective,
+  RatFunc.natCard_residueField_valuationSubring_inftyValuation,
+  RatFunc.valuation_maximalIdeal_valuationSubring_inftyValuation,
+  RatFunc.instHasFiniteQuotientsValuationSubringInftyValuation,
+  RatFunc.finprod_toNNReal_valuation_inftyValuation_algebraMap,
+  RatFunc.finprod_mul_finprod_toNNReal_valuation_eq_one,
+  IsDedekindDomain.HeightOneSpectrum.natCard_residueField_valuationSubringAtPrime,
+  IsDedekindDomain.HeightOneSpectrum.normalizedAbs_toFinitePlace_algebraMap, finprod_sum_type,
+  FunctionField.ringOfIntegersAtInfinity.instIsIntegralClosure,
+  FunctionField.ringOfIntegersAtInfinity.instModuleFinite,
+  FunctionField.ringOfIntegersAtInfinity.instHasFiniteQuotients}
+\uses{def:idele-norm, def:finite-place-intrinsic, def:ff-infinite-places}
+\leanok
+For a global field and $x\in K^\times$, $\lvert x\rvert=1$, i.e.\ $\prod_v\lvert x\rvert_v=1$ over all
+places (\texttt{Place.finprod\_normalizedAbs\_algebraMap}); so $\lvert\cdot\rvert$ and $\deg$ factor
 through $C_K$. (NSW VIII~\S1: ``which is trivial on $k^\times$''.)
 \end{theorem}
 \begin{proof}
-\uses{thm:nf-product-formula, thm:nf-adele-ring-equiv, thm:ff-places-partition}
-Number fields: Mathlib's product formula transported along
-Theorem~\ref{thm:nf-adele-ring-equiv}. Function fields: $\sum_v v(x)\deg v=0$, the degree of the
-divisor of $x$, which is $[K:\F_q(x)]-[K:\F_q(x)]$ (zeros minus poles, by
-$\sum_{w\mid v}e_wf_w=[K:\F_q(x)]$ over $0$ and $\infty$ of $\F_q(x)$).
+\uses{thm:nf-product-formula, thm:nf-places, thm:height-one-to-finite-place, def:global-field,
+  thm:ff-separating-transcendental, def:ff-adele-ring, thm:ff-places-partition,
+  thm:polynomial-finite-quotients, thm:function-field-finite-quotients,
+  thm:finite-place-local-field, def:local-ramification}
+\leanok
+By definition $\lvert x\rvert=\prod_v\lvert x\rvert_v$ (\texttt{coe\_absValue\_apply}). At the finite
+place \texttt{toFinitePlace v} of a height-one prime $v$ of a Dedekind domain $R$ with fraction field
+$K$, $\lvert x\rvert_v=\#(R/v)^{-v(x)}$: the residue field of $R_v$ is $R/v$, and the valuation of
+$K_v$ restricts to the $v$-adic valuation (Theorem~\ref{thm:height-one-to-finite-place};
+\texttt{normalizedAbs\_toFinitePlace\_algebraMap}).
+
+\emph{Number fields.} The finite places are the height-one primes of $\OO_K$
+(Theorem~\ref{thm:nf-places}), $\lvert x\rvert_v$ is there Mathlib's $v$-adic absolute value, and
+$\lvert x\rvert_w=w(x)^{m_w}$ at the infinite places; so the formula is Mathlib's
+(Theorem~\ref{thm:nf-product-formula}).
+
+\emph{Function fields.} Choose $t$ with $K/\F_p(t)$ finite separable
+(Theorem~\ref{thm:ff-separating-transcendental}). The places of $K$ are the height-one primes of the
+integral closures $B$ of $\F_p[t]$ and $B_\infty$ of $\OO_\infty$ (Definition~\ref{def:ff-adele-ring},
+Theorem~\ref{thm:ff-places-partition}); $\F_p[t]$, $B$, $\OO_\infty$ and $B_\infty$ have finite quotients
+(Theorems~\ref{thm:polynomial-finite-quotients} and~\ref{thm:function-field-finite-quotients};
+$\OO_\infty$ is a discrete valuation ring with finite residue field,
+Theorem~\ref{thm:finite-place-local-field}, and $B_\infty$ is finite over it). For a finite extension
+$S/R$ of Dedekind domains with finite quotients whose fraction fields $L/K$ are separable:
+(i) $\prod_v\lvert x\rvert_v=\#(R/x)^{-1}$ for $x\in R\smallsetminus0$ (factor
+$(x)=\prod_vv^{v(x)}$, as Mathlib does for $\OO_K$); (ii) $\#(S/I)=\#(R/\mathrm{relNorm}\,I)$ for every
+ideal $I$ of $S$, both sides being multiplicative, with $\mathrm{relNorm}\,Q=P^{f(Q|P)}$ (Mathlib, under
+the separability) and $\#(S/Q)=\#(R/P)^{f(Q|P)}$ for $Q$ maximal over $P$; (iii) hence, as
+$(N_{L/K}x)=\mathrm{relNorm}(x)$ and both sides are multiplicative,
+$\prod_w\lvert x\rvert_w=\prod_v\lvert N_{L/K}x\rvert_v$ for $x\in L^\times$. Applied to $B/\F_p[t]$ and
+$B_\infty/\OO_\infty$, this reduces the claim to the product formula for $\F_p(t)$ at $N_{K/\F_p(t)}x$.
+There both products are multiplicative, and for a polynomial $f\ne0$ they are
+$\#(\F_p[t]/f)^{-1}=p^{-\deg f}$ and $\lvert f\rvert_\infty=p^{\deg f}$: the residue field of
+$\OO_\infty$ is $\F_p$ (an element $a/b$ with $\deg a\le\deg b$ is congruent to a constant modulo
+$t^{-1}$), and the adic valuation at its maximal ideal is $v_\infty$ (both are normalised, with
+valuation ring $\OO_\infty$). (Deviation from the first sketch, ``zeros minus poles'' of $x$ over
+$\F_q(x)$: $K/\F_q(x)$ may be inseparable, where Mathlib provides neither $\sum_{w\mid v}e_wf_w=n$ nor
+the finiteness of the integral closure; the norm down to a fixed separable $\F_p(t)$ avoids this. The
+number-field half reads Mathlib's product formula place by place, through the bijection of
+Theorem~\ref{thm:nf-places} and the completion comparison of
+Theorem~\ref{thm:height-one-to-finite-place}, rather than through the ad\`ele ring isomorphism of
+Theorem~\ref{thm:nf-adele-ring-equiv}, which is built from the same two ingredients.)
 \end{proof}
 
 \begin{theorem}[$C_K^0$ is compact]
@@ -1708,6 +1767,7 @@ $K$ we fix $w\mid v$ and write $G_w$ for its decomposition group, $n_v=[L_w:K_v]
 \lean{Rep.ofAlgebraAutOnUnits, Rep.ofAlgebraAut, Rep.ofMulDistribMulAction, Rep.coind, Rep.res,
   Rep.quotientToInvariants, groupCohomology, groupCohomology.map, groupCohomology.coindIso,
   groupCohomology.H1ofAutOnUnitsUnique, groupCohomology.exists_div_of_norm_eq_one,
+  groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units,
   groupCohomology.H1InfRes, tateCohomology}
 \leanok
 Galois representations on $L$ and $L^\times$, representations from multiplicative actions,
@@ -2470,14 +2530,17 @@ $\sigma^n=1$ (\texttt{Field.isAbelianGalois\_kummerExtension}).
   Field.exists_kummerExtension_eq, Field.kummerGalEquiv_apply_mk,
   Field.range_powMonoidHom_subgroupOf_le_ker_kummerPairing,
   CommGroup.card_monoidHom_rootsOfUnity_of_exponent_dvd,
-  MonoidHom.bijective_of_injective_of_injective_flip, QuotientGroup.exponent_dvd_of_forall_pow_mem}
+  MonoidHom.bijective_of_injective_of_injective_flip, QuotientGroup.exponent_dvd_of_forall_pow_mem,
+  Field.exists_apply_eq_algebraMap_mul}
 \uses{thm:kummer-galois-abelian, def:kummer-pairing, def:galois-units-rep}
+\leanok
 The Kummer pairing is well defined, bimultiplicative and nondegenerate, so
 $\Gal(K(\Delta^{1/n})/K)\cong\Hom(\Delta/K^{\times n},\mu_n)$ and $[K(\Delta^{1/n}):K]=[\Delta:K^{\times n}]$;
 every finite abelian $L/K$ of exponent dividing $n$ equals $K(\Delta^{1/n})$ for
 $\Delta=L^{\times n}\cap K^\times$. (NSW (6.2.2), finite level; hard node 4.)
 \end{theorem}
 \begin{proof}
+\leanok
 Left kernel: $\sigma$ fixing all $\alpha$ fixes $K(\Delta^{1/n})$. Right kernel: if $\sigma(\alpha)=\alpha$ for
 all $\sigma$ then $\alpha\in K$ and $a\in K^{\times n}$. A nondegenerate pairing of finite abelian groups of
 exponent dividing $n$ into $\mu_n$ is perfect (counting). The converse uses Hilbert~90 for the cyclic
@@ -2506,6 +2569,26 @@ $A=\Gal(K(\Delta^{1/n})/K)$ and $B=\Delta/K^{\times n}$, of exponent dividing $n
 (\texttt{QuotientGroup.exponent\_dvd\_of\_forall\_pow\_mem}), with the kernels of
 \texttt{Field.kummerPairing\_nondegenerate}; and $[K(\Delta^{1/n}):K]=\#\Gal(K(\Delta^{1/n})/K)=
 \#\Hom(\Delta/K^{\times n},\mu_n)=[\Delta:K^{\times n}]$.
+
+In Lean, the converse (\texttt{Field.exists\_kummerExtension\_eq}) needs no comparison of degrees, hence no
+finiteness of $\Delta/K^{\times n}$. Let $L/K$ be finite abelian of exponent dividing $n$ and
+$\Delta=L^{\times n}\cap K^\times$. First $K(\Delta^{1/n})\subseteq L$: an $n$-th root $\alpha$ of $a=\beta^n$,
+$\beta\in L^\times$, is $\zeta\beta$ with $\zeta\in\mu_n\subseteq K$. Hilbert~90 for a character
+(\texttt{Field.exists\_apply\_eq\_algebraMap\_mul}): every homomorphism $\chi:\Gal(L/K)\to K^\times$ is
+$\tau\mapsto\tau(\beta)/\beta$ for some $\beta\in L^\times$, since $\chi$, viewed in $L^\times$, is a $1$-cocycle
+($\Gal(L/K)$ fixes $K$), hence a coboundary by Mathlib's cocycle form of Hilbert~90
+(\texttt{groupCohomology.isMulCoboundary₁\_of\_isMulCocycle₁\_of\_aut\_to\_units}, the cocycle version of
+\texttt{groupCohomology.H1ofAutOnUnitsUnique} in Definition~\ref{def:galois-units-rep}). By the Galois
+correspondence for $L/K$ (\texttt{IsGalois.fixedField\_fixingSubgroup}) it suffices that an automorphism
+$\sigma\in\Gal(L/K)$ fixing $K(\Delta^{1/n})$ is the identity. Otherwise some character
+$\chi:\Gal(L/K)\to\mu_n(K)$ has $\chi(\sigma)\ne1$, because $\Gal(L/K)$ is finite abelian of exponent
+dividing $n$ (\texttt{CommGroup.exists\_apply\_ne\_one\_of\_hasEnoughRootsOfUnity}); write
+$\chi(\tau)=\tau(\beta)/\beta$. Then $\beta^n$ is fixed by $\Gal(L/K)$, as $\chi(\tau)^n=\chi(\tau^n)=1$, so
+$\beta^n\in L^{\times n}\cap K^\times=\Delta$ and $\beta\in K(\Delta^{1/n})$; hence $\sigma(\beta)=\beta$ and
+$\chi(\sigma)=1$, a contradiction. This is the surjectivity of
+$L^{\times n}\cap K^\times/K^{\times n}\to H^1(\Gal(L/K),\mu_n)=\Hom(\Gal(L/K),\mu_n)$ above, with the Galois
+correspondence in place of the counting. That $\Omega$ is separably closed is not used, and of the
+invertibility of $n$ in $K$ only $n\ne0$ is.
 \end{proof}
 
 \begin{theorem}[Unramified Kummer extensions of local fields]

@@ -86,9 +86,9 @@ notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
 
-  Worker session gcft-335 (2026-11-22; started on main@4c9ca72, merged main@6af1996 and main@908975e
-  before finishing) — COMPLETE: both listed sorries are gone, census 279 (main@908975e) -> 277 (delta -2,
-  as targeted).
+  Worker session gcft-335 (2026-11-22; started on main@4c9ca72, merged main@6af1996, main@908975e and
+  main@52d07e1 before finishing) — COMPLETE: both listed sorries are gone, census 277 (main@52d07e1) ->
+  275 (delta -2, as targeted).
   - `NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup` is no longer sorry-valued: it is
     the blueprint's explicit construction (NSW (8.3.14) proof), `C_K/C_K^𝔪 ≃ J^𝔪/ker ≃ Cl_𝔪`
     (`QuotientGroup.quotientKerEquivOfSurjective` twice + `quotientMulEquivOfEq`): `J^𝔪`
@@ -120,7 +120,9 @@ notes: |
     reviewer walk: 0 real unreachable pairs, nothing for this node in `--deep`). No \leanok (see below).
   - Axioms / reachability trace (kernel walk over the full build of the merged tree, same edges as
     scripts/axiom_sweep.lean, gateway BLOCKED, script /tmp/scratch335/Trace.lean, output
-    /tmp/scratch335/trace_final.txt): `quotientCongruenceSubgroupEquivRayClassGroup` and all 35 helpers
+    /tmp/scratch335/trace_final.txt; re-run on the merged tree main@908975e + this task,
+    /tmp/scratch335/trace_merged2.txt, and on main@52d07e1 + this task,
+    /tmp/scratch335/trace_merged3.txt, same result): `quotientCongruenceSubgroupEquivRayClassGroup` and all 35 helpers
     reach NO sorryAx (`#print axioms` = [propext, Classical.choice, Quot.sound]);
     `quotientCongruenceSubgroupEquivRayClassGroup_uniformizer` reaches sorryAx (= [propext, sorryAx,
     Classical.choice, Quot.sound]), and with the gateway blocked it reaches none: the ONLY direct sorry
@@ -146,13 +148,20 @@ notes: |
     on the merged tree (278 = 280 - 2).
   - Merge with main@908975e (gcft-282, cyclotomic norm group; Lean in InvariantMap/, disjoint from this
     task): textual conflicts only in dashboard/upstream-suggestions.md (gcft-282 had meanwhile taken S41:
-    main's S41 row and section kept first, this task's entry renumbered **S42**, index row + section +
-    provenance note — the earlier "S36"/"S41" in this task's commit messages and the bullet above mean
-    S42), dashboard/SUMMARY.md and scripts/.sorry-baseline (regenerated on the merged tree: 277 = main's
-    279 - 2); blueprint, TechDebt.md, root aggregator and gcft-282's task file auto-merged. Uncommitted
-    docstring fix of the previous session committed first (98e9248: the NSW (8.3.14) map of
+    main's S41 row and section kept first, this task's entry renumbered S42, index row + section +
+    provenance note), dashboard/SUMMARY.md and scripts/.sorry-baseline (regenerated on the merged tree:
+    277 = main's 279 - 2); blueprint, TechDebt.md, root aggregator and gcft-282's task file auto-merged.
+    Uncommitted docstring fix of the previous session committed first (98e9248: the NSW (8.3.14) map of
     `toFractionalIdeal` described in words instead of the garbled `I_k → J_k`).
-  - Upstream suggestion S42 (dashboard/upstream-suggestions.md): `FractionalIdeal.eq_of_count_eq`,
+  - Merge with main@52d07e1 (gcft-123 product formula, Foundations/IdeleNorm.lean; gcft-225 Kummer,
+    SecondInequality/KummerTheory.lean; disjoint from this task, no name collision — grepped for every
+    new name of this task): textual conflicts only in dashboard/upstream-suggestions.md (gcft-123 had
+    meanwhile taken S42: main's S42 row and section kept first, this task's entry renumbered **S43**,
+    index row + section + provenance note — the "S36"/"S41"/"S42" in this task's commit messages and the
+    two bullets above mean S43) and dashboard/SUMMARY.md (regenerated); scripts/.sorry-baseline
+    auto-merged (both sides 277) and re-set on the merged tree: 275 = main's 277 - 2; blueprint,
+    TechDebt.md, dashboard/annotations.json and the gcft-123/gcft-225 task files auto-merged.
+  - Upstream suggestion S43 (dashboard/upstream-suggestions.md): `FractionalIdeal.eq_of_count_eq`,
     `IsDedekindDomain.mem_iff_forall_intValuation_le` and the finite-idèle→ideal map; import-minimal
     `module` probe (Factorization + AdicValuation/Valuation) axiom-clean, `exact?` under `import Mathlib`
     fails on both lemmas. local-cft candidate (no proposal filed; small and not blocking):
