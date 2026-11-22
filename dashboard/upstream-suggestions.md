@@ -36,6 +36,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S16 | `Gal(ℂ/ℝ) = ⟨conj⟩` has order 2 (`Complex.mem_zpowers_conjAe`, `Complex.natCard_algEquivReal`; proofs ready) | `LinearAlgebra/Complex/Module` | `def:arch-units-rep` (proved here; PR = move) | proposed |
 | S17 | `FractionalIdeal.count` of a principal fractional ideal `spanSingleton (algebraMap x)` | `RingTheory/DedekindDomain/Factorization` (next to `count_coeIdeal`) | the inline `key` of `Modulus.map_raySubgroup_le_idealsCoprime`; gcft-332's kernel computation | proposed |
 | S18 | Units of a restricted product: `RestrictedProduct.unitsEquiv` is a homeomorphism (`continuous_unitsEquiv`, `continuous_unitsEquiv_symm`; proofs ready) | `Topology/Algebra/RestrictedProduct/TopologicalSpace` (+ `RestrictedProduct/Units`) | `thm:idele-topology` half (a), `IdeleGroup.homeomorphRestrictedProduct` (proved here, gcft-119; PR = move) | proposed (proved at gcft-119 → `TechDebt.md` M7; PR = verbatim move + the bundled `≃ₜ*`) |
+| S19 | Equivalent surjective `ℤᵐ⁰`-valued valuations are equal; `adicCompletion` at `v` ≃ at the localisation `R_v` | `RingTheory/Valuation/Discrete/Basic`, `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:height-one-to-finite-place` (proved here) | proposed (proved at gcft-106 → `TechDebt.md` M8; the valuation lemma PR-ready, the comparison to be restated in Mathlib vocabulary; S15 on the gcft-106 branch, S16 at its second review, S19 since the gcft-106 worker's second merge with `main`, which had meanwhile taken S15–S18 for gcft-226, gcft-191, gcft-331 and gcft-119) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -375,3 +376,42 @@ pinned Mathlib `6c9a0a07`.
 - **Status.** proposed (proofs complete in this repository; a PR is a verbatim move plus the bundled equivalence).
   Graduated to `TechDebt.md` **M7** at the gcft-119 review (2026-11-22; reviewer re-ran the probe at `6c9a0a07`: nothing
   topological about `unitsEquiv` in Mathlib, no `≃ₜ*` with a `Πʳ` side anywhere — S18 stands).
+
+### S19 — equivalent normalised valuations are equal; the completion at `v` is the completion at `R_v`
+*(Filed as S15 on the gcft-106 branch on 2026-11-21; renumbered S16 at the task's second review on 2026-11-22 because
+`main` had meanwhile taken S15 for gcft-226's `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` entry. The gcft-106 task file's `notes:` still say
+"S15"; they mean this entry.)*
+- **Target.** `Mathlib/RingTheory/Valuation/Discrete/Basic.lean` (next to `IsRankOneDiscrete.of_isEquiv`) for the
+  valuation lemma; `Mathlib/RingTheory/Valuation/Discrete/IsDiscreteValuationRing.lean` /
+  `Mathlib/RingTheory/DedekindDomain/AdicValuation/Completion.lean` for the comparison.
+- **Statement.** `theorem Valuation.IsEquiv.eq_of_surjective {F : Type*} [Field F] {v w : Valuation F ℤᵐ⁰}
+  (h : v.IsEquiv w) (hv : Function.Surjective v) (hw : Function.Surjective w) : v = w`; and, for `v` a height-one
+  prime of a Dedekind domain `R` with fraction field `K` and `A := v.valuationSubringAtPrime K` (a DVR):
+  `(IsDiscreteValuationRing.maximalIdeal A).valuation K = v.valuation K`, plus the continuous `K`-algebra isomorphism
+  `v.adicCompletion K ≃A[K] (IsDiscreteValuationRing.maximalIdeal A).adicCompletion K` (completion of the identity of
+  `K` along `Valuation.IsEquiv.uniformEquiv`), unique, valuation-preserving, carrying integers onto integers.
+- **Not already in Mathlib.** `#check Valuation.IsEquiv.eq_of_surjective` fails against `import Mathlib` at `6c9a0a07`;
+  Mathlib has only `IsDiscreteValuationRing.maximalIdeal_valuation_isEquiv` (equivalence, not equality),
+  `Valuation.IsEquiv.uniformEquiv` (on `WithVal`) and `Valuation.IsEquiv.valuedCompletion_le_one_iff`; no
+  `adicCompletion` comparison along localisation (grep `adicCompletion` in `Valuation/Discrete/`: none).
+- **Retires here.** Proved in `GlobalClassFieldTheory/Foundations/Place.lean` (task `gcft-106`):
+  `Valuation.IsEquiv.eq_of_surjective`, `HeightOneSpectrum.valuation_toHeightOneSpectrum_toFinitePlace`,
+  `HeightOneSpectrum.adicCompletionRingEquiv` and its pins (`eq_adicCompletionRingEquiv`,
+  `valued_adicCompletionRingEquiv_apply`, `adicCompletionRingEquiv_mem_integers_iff`, …) — node
+  `thm:height-one-to-finite-place`. Upstreamed, the general lemma and the comparison would move to Mathlib and the
+  `toFinitePlace`-indexed declarations here would become thin wrappers.
+- **Status.** proposed. *Review of `gcft-106-height-one-to-finite-place` (2026-11-21):* the probe above re-run by the
+  reviewer at `6c9a0a07` (no `IsEquiv → =` lemma for `ℤᵐ⁰`-valued valuations — Mathlib has `IsEquiv.orderMonoidIso₀`
+  between value groups and nothing about the automorphism of `ℤᵐ⁰` being trivial; no `adicCompletion` under
+  `Valuation/Discrete/`); all nine declarations axiom-clean. Graduated to `TechDebt.md` Part IV **M6** (written as
+  M5 at that review, renumbered with this entry) with the comparison restated in Mathlib vocabulary
+  (`IsDiscreteValuationRing.maximalIdeal (v.valuationSubringAtPrime K)`, which is what
+  `(toFinitePlace K v).toHeightOneSpectrum` is definitionally). *Second review (2026-11-22, merge commit `f840104`):*
+  statement unchanged; all nine declarations re-checked axiom-clean on the merged tree.
+  *Numbering:* S15 at the first gcft-106 review (2026-11-21); S16 at its second review (2026-11-22, `main` having taken
+  S15 for gcft-226); **S19** since the gcft-106 worker's second merge with `main` (2026-11-22, `main` @ `27c1400`), which
+  had meanwhile taken S16 (gcft-191, `Gal(ℂ/ℝ)`), S17 (gcft-331, `FractionalIdeal.count`) and S18 (gcft-119, units of a
+  restricted product), all above. The section is otherwise byte-identical to the branch's (`e4466cf`). Its Part IV
+  entry is likewise **M8** (`main`'s M6 and M7 are gcft-143's and gcft-119's). The gcft-106 task file's `notes:` and
+  its Part II notes and Part III entries in `TechDebt.md`, kept verbatim, still say S15/S16 and M5/M6; they mean S19
+  and M8.

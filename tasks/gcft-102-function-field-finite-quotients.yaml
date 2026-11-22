@@ -109,3 +109,11 @@ notes: |
     this one; static run OK, 268 reused / 342 NEW). Kernel walk on the merged tree (scratch, same graph
     as `scripts/axiom_sweep.lean`): no project declaration depends on the instance yet, so no downstream
     `\leanok` sweep applies; 469 of 1048 project decls use sorryAx. `tend-task verify tasks`: valid.
+  - Second sync (2026-11-22): main moved to @dc77f6d (gcft-106-height-one-to-finite-place) while the first
+    merge was being committed; merged it as well. No Lean conflict. `dashboard/SUMMARY.md` and
+    `scripts/.sorry-baseline` regenerated again (census main 344 -> merged 343, this task's -1); the
+    gcft-03 conflict (both branches extended its scope) resolved by union: eleven proof tasks, fourteen
+    nodes, forty-four names (the forty-three of gcft-106's updates and this one); static
+    `blueprint_dag_check.py` OK, 617 names, 282 reused / 335 NEW; `--lean` FAILS on exactly those
+    forty-four names (the gcft-03 false-alarm class). Build green, 0 own-module warnings; kernel walk:
+    still no project declaration depends on the instance; 467 of 1071 project decls use sorryAx.
