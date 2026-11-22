@@ -40,6 +40,8 @@ before `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCom
   `IsDedekindDomain.HeightOneSpectrum.finite_setOf_notMem_valuationSubringAtPrime` (`x ∈ R_v` for
   almost all `v`) and `IsGlobalField.exists_isSeparable_functionField_mem` (a separable
   presentation over `𝔽_p(t)` with `t` in a given valuation subring).
+* `Ring.HasFiniteQuotients.of_isDiscreteValuationRing`: a discrete valuation ring with finite
+  residue field has finite quotients.
 * `IsGlobalField.FinitePlace.instHasFiniteQuotients`,
   `IsGlobalField.FinitePlace.instIsNonarchimedeanLocalFieldCompletion`: completions of global fields
   at finite places are local fields.
@@ -68,6 +70,11 @@ with finite quotients at a height-one prime: `R = 𝓞 K` for a number field, an
 presentation exists because `t ∉ A` forces `t⁻¹ ∈ A`, and twisting by `RatFunc.invert`
 (`t ↦ t⁻¹`) keeps the image `𝔽_p(t) = 𝔽_p(t⁻¹)`; so the residue fields at the places over `∞` are
 reached without the finite quotients of `FunctionField.ringOfIntegersAtInfinity`.
+
+The gateway applies at a finite place `v` of a global field with `R = v` itself, the discrete
+valuation ring of the place: it has finite quotients because its residue field is finite, a nonzero
+ideal of a discrete valuation ring being a power `𝔪ⁿ` of the maximal ideal, with `v ⧸ 𝔪ⁿ` finite
+(`Ring.HasFiniteQuotients.of_isDiscreteValuationRing`, upstream suggestion S34).
 
 ## References
 
@@ -432,11 +439,32 @@ theorem Place.eventually_algebraMap_mem_integers (x : K) :
   · exact ⟨v, fun h ↦ hv ((v.algebraMap_mem_integers_iff x).mpr h), rfl⟩
   · exact (hv trivial).elim
 
-/-- The discrete valuation ring of a finite place of a global field has finite quotients. -/
+/-- A discrete valuation ring with finite residue field has finite quotients: a nonzero ideal is a
+power `𝔪ⁿ = (ϖⁿ)` of the maximal ideal (`IsDiscreteValuationRing.ideal_eq_span_pow_irreducible`),
+and `A ⧸ 𝔪ⁿ` is finite for a noetherian local ring `A` with finite residue field
+(`IsLocalRing.finite_quotient_iff`, by the filtration of `A ⧸ 𝔪ⁿ` by the `𝔪ⁱ ⧸ 𝔪ⁱ⁺¹`, quotients of
+finitely many copies of `A ⧸ 𝔪`). (Not in NSW; standard.) -/
+-- blueprint: thm:finite-place-local-field
+theorem _root_.Ring.HasFiniteQuotients.of_isDiscreteValuationRing (A : Type*) [CommRing A]
+    [IsDomain A] [IsDiscreteValuationRing A] [Finite (IsLocalRing.ResidueField A)] :
+    Ring.HasFiniteQuotients A where
+  finiteQuotient {I} hI := by
+    obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible A
+    obtain ⟨n, rfl⟩ := IsDiscreteValuationRing.ideal_eq_span_pow_irreducible hI hϖ
+    exact IsLocalRing.finite_quotient_iff.mpr
+      ⟨n, by rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow]⟩
+
+/-- The discrete valuation ring of a finite place of a global field has finite quotients: its
+residue field is finite (`FinitePlace.finite_residueField`), and a discrete valuation ring with
+finite residue field has finite quotients `A ⧸ 𝔪ⁿ`
+(`Ring.HasFiniteQuotients.of_isDiscreteValuationRing`). This is the hypothesis under which the
+gateway `HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion` applies with `R = v`.
+(NSW VIII §1, implicit: the residue field `κ(𝔭)` of a prime of a global field is finite.) -/
 -- blueprint: thm:finite-place-local-field
 instance FinitePlace.instHasFiniteQuotients (v : FinitePlace K) :
     Ring.HasFiniteQuotients v.val :=
-  sorry
+  have := v.finite_residueField
+  .of_isDiscreteValuationRing v.val
 
 /-- The completion of a global field at a finite place is a nonarchimedean local field (NSW
 VIII §1: `k_𝔭` is a local field): the gateway applied to the discrete valuation ring `v`. -/

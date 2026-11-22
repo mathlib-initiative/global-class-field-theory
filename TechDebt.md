@@ -84,7 +84,7 @@ the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependen
 | seam | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | | |
 | change / convert *(soft)* | 0 | 0 | — (`Foundations.AdeleRing` 2 → **0** at gcft-116: the two `change` sites of `AdeleRing.mulSingle`, the one key `Foundations.AdeleRing::change::mulSingle` carried since the scaffold and routed to gcft-116 by name at the gcft-119 review, retired by its owner — `map_one'`/`map_mul'` are now Mathlib's `RestrictedProduct.mulSingle_one`/`mulSingle_mul` as terms, the key deleted, `annotations.json` `items` empty; `Foundations.Place` 0 since gcft-109's revision round) | 0 |
-| **sorry frontier** | **298** | **47** | baseline 298 (`scripts/.sorry-baseline`; = 300 on `main` @ `b5cda3d` − 2 at gcft-117, where 300 = 301 on `main` @ `9e1c1d8` − 1 at gcft-126, where 301 = 305 on `main` @ `b04818c` − 4 at gcft-333, where 305 = 306 on `main` @ `d21ac13` − 1 at gcft-129, where 306 = 309 on `main` @ `5557f05` − 3 at gcft-194, where 309 = 312 on `main` @ `a8f934f` − 3 at gcft-116, where 312 = 315 on `main` @ `9bebcb5` (= `2c79736`, gcft-113 moving no sorry) − 3 at gcft-142 (− 2 at its first round, − 1 at its revision), where 315 = 316 on `main` @ `e95bb0f` (= `a8005ae`, gcft-175 moving no sorry) − 1 at gcft-223, where 316 = 319 on `main` @ `91319f0` − 3 at gcft-114, where 319 = 321 on `main` @ `b212591` − 2 at gcft-193, where 321 = 323 on `main` @ `f628403` − 2 at gcft-222, where 323 = 324 on `main` @ `5708b6d` − 1 at gcft-109, where 324 = 325 on `main` @ `fad94cd` − 1 at gcft-128, where 325 = 327 on `main` @ `2c9ce6d` − 2 at gcft-152, 327 = 329 on `main` @ `46fd418` − 2 at gcft-221 and 329 = 330 on `main` @ `b5ee9b7` (332 on `main` @ `746a042` = 330 + 2 anchored scaffold at gcft-267, the hard-node-6 route change, − 2 at gcft-112) − 1 at gcft-110); densest: `IdeleCohomology.GaloisAction` 35 · `IdeleCohomology.SIdelesCohomology` 18 · `IdeleCohomology.LocalFactors` 15 · `Galois.DecompositionGroup` 14 (16 → 14 at gcft-152) · `FormationModule.IdeleClassRep` 12 · `Reciprocity.Existence` 11 (`Foundations.AdeleRing` 11 → 8 at gcft-116; then six modules at 10, and `Archimedean.InvariantMap` 11 → 9 at gcft-193 → 6 at gcft-194; `Galois.PlacesOver` 10 → 7 at gcft-142; `SecondInequality.KummerTheory` 11 → 9 at gcft-221 → 7 at gcft-222 → 6 at gcft-223); per directory (summed from the dashboard's per-module table): `Foundations` 24 (5 modules with sorries; `WeakApproximation` 1 → 0 at gcft-126 (sorry-free), `Place` 8 → 6 at gcft-108, 6 → 4 at gcft-107, 4 → 2 at gcft-106, 2 → 1 at gcft-110 and 1 → 0 at gcft-109 (sorry-free), `GlobalField` 5 → 2 at gcft-103, gcft-101 and gcft-105, 2 → 1 at gcft-102 and 1 → 0 at gcft-104 (sorry-free), `AdeleRing` 13 → 11 at gcft-119, 11 → 8 at gcft-116 and 8 → 6 at gcft-117 (`def:ff-adele-ring` sorry-free; left: `thm:finite-adele-locally-compact` 1, `thm:idele-topology` 3, `thm:adele-discrete-cocompact` 2), `SIdeles` 6 → 5 at gcft-127, 5 → 4 at gcft-128 and 4 → 3 at gcft-129 (left: `thm:idele-class-finite-index-S` 3 — gcft-132), `LocalFieldAtPlace` 10 → 7 at gcft-111, 7 → 5 at gcft-112 and 5 → 2 at gcft-114 — the 2 left are the gateway `instIsNonarchimedeanLocalFieldAdicCompletion` (gcft-113) and `FinitePlace.instHasFiniteQuotients` (gcft-115)) · `Galois` 24 (3; `PlacesOver` 18 → 16 at gcft-143, 16 → 10 at gcft-141 and 10 → 7 at gcft-142, `DecompositionGroup` 16 → 14 at gcft-152) · `IdeleCohomology` 70 (4) · `Archimedean` 6 (1; `Basic` 5 → 3 at gcft-191 and 3 → 0 at gcft-192 (sorry-free), `InvariantMap` 11 → 9 at gcft-193 and 9 → 6 at gcft-194 — the 6 left are `herbrandG_units`, `normResidueMulEquiv`, `Real.index_range_norm_complex` and the uniform `Place.inv_inf`/`inv_res`/`herbrandG_units`, gcft-195/196/197) · `FirstInequality` 22 (3) · `SecondInequality` 28 (5; `KummerTheory` 11 → 9 at gcft-221, 9 → 7 at gcft-222 and 7 → 6 at gcft-223) · `Cohomology` 5 (2) · `InvariantMap` 34 (5; `Reciprocity` 8 → 10 at gcft-267: +2 anchored scaffold, `thm:cyclotomic-norm-group` and `thm:sum-inv-zero-rat`) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 17 (5; `Modulus` 9 → 3 at gcft-331 and 3 → 0 at gcft-332 (sorry-free); `CongruenceSubgroup` 7 → 3 at gcft-333 — left: `thm:congruence-subgroups-basis` 1, `thm:idele-class-ray-class` 2) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
+| **sorry frontier** | **297** | **47** | baseline 297 (`scripts/.sorry-baseline`; = 299 on `main` @ `4c9ca72` − 2 at gcft-117, where 299 = 300 on `main` @ `b5cda3d` − 1 at gcft-115, where 300 = 301 on `main` @ `9e1c1d8` − 1 at gcft-126, where 301 = 305 on `main` @ `b04818c` − 4 at gcft-333, where 305 = 306 on `main` @ `d21ac13` − 1 at gcft-129, where 306 = 309 on `main` @ `5557f05` − 3 at gcft-194, where 309 = 312 on `main` @ `a8f934f` − 3 at gcft-116, where 312 = 315 on `main` @ `9bebcb5` (= `2c79736`, gcft-113 moving no sorry) − 3 at gcft-142 (− 2 at its first round, − 1 at its revision), where 315 = 316 on `main` @ `e95bb0f` (= `a8005ae`, gcft-175 moving no sorry) − 1 at gcft-223, where 316 = 319 on `main` @ `91319f0` − 3 at gcft-114, where 319 = 321 on `main` @ `b212591` − 2 at gcft-193, where 321 = 323 on `main` @ `f628403` − 2 at gcft-222, where 323 = 324 on `main` @ `5708b6d` − 1 at gcft-109, where 324 = 325 on `main` @ `fad94cd` − 1 at gcft-128, where 325 = 327 on `main` @ `2c9ce6d` − 2 at gcft-152, 327 = 329 on `main` @ `46fd418` − 2 at gcft-221 and 329 = 330 on `main` @ `b5ee9b7` (332 on `main` @ `746a042` = 330 + 2 anchored scaffold at gcft-267, the hard-node-6 route change, − 2 at gcft-112) − 1 at gcft-110); densest: `IdeleCohomology.GaloisAction` 35 · `IdeleCohomology.SIdelesCohomology` 18 · `IdeleCohomology.LocalFactors` 15 · `Galois.DecompositionGroup` 14 (16 → 14 at gcft-152) · `FormationModule.IdeleClassRep` 12 · `Reciprocity.Existence` 11 (`Foundations.AdeleRing` 11 → 8 at gcft-116; then six modules at 10, and `Archimedean.InvariantMap` 11 → 9 at gcft-193 → 6 at gcft-194; `Galois.PlacesOver` 10 → 7 at gcft-142; `SecondInequality.KummerTheory` 11 → 9 at gcft-221 → 7 at gcft-222 → 6 at gcft-223); per directory (summed from the dashboard's per-module table): `Foundations` 23 (5 modules with sorries; `WeakApproximation` 1 → 0 at gcft-126 (sorry-free), `Place` 8 → 6 at gcft-108, 6 → 4 at gcft-107, 4 → 2 at gcft-106, 2 → 1 at gcft-110 and 1 → 0 at gcft-109 (sorry-free), `GlobalField` 5 → 2 at gcft-103, gcft-101 and gcft-105, 2 → 1 at gcft-102 and 1 → 0 at gcft-104 (sorry-free), `AdeleRing` 13 → 11 at gcft-119, 11 → 8 at gcft-116 and 8 → 6 at gcft-117 (`def:ff-adele-ring` sorry-free; left: `thm:finite-adele-locally-compact` 1, `thm:idele-topology` 3, `thm:adele-discrete-cocompact` 2), `SIdeles` 6 → 5 at gcft-127, 5 → 4 at gcft-128 and 4 → 3 at gcft-129 (left: `thm:idele-class-finite-index-S` 3 — gcft-132), `LocalFieldAtPlace` 10 → 7 at gcft-111, 7 → 5 at gcft-112, 5 → 2 at gcft-114 and 2 → 1 at gcft-115 — the 1 left is the gateway `instIsNonarchimedeanLocalFieldAdicCompletion` (gcft-113, `upstream/local-cft/0001`; the module and the directory lose it at the pin bump, which also makes `thm:finite-place-local-field` axiom-clean)) · `Galois` 24 (3; `PlacesOver` 18 → 16 at gcft-143, 16 → 10 at gcft-141 and 10 → 7 at gcft-142, `DecompositionGroup` 16 → 14 at gcft-152) · `IdeleCohomology` 70 (4) · `Archimedean` 6 (1; `Basic` 5 → 3 at gcft-191 and 3 → 0 at gcft-192 (sorry-free), `InvariantMap` 11 → 9 at gcft-193 and 9 → 6 at gcft-194 — the 6 left are `herbrandG_units`, `normResidueMulEquiv`, `Real.index_range_norm_complex` and the uniform `Place.inv_inf`/`inv_res`/`herbrandG_units`, gcft-195/196/197) · `FirstInequality` 22 (3) · `SecondInequality` 28 (5; `KummerTheory` 11 → 9 at gcft-221, 9 → 7 at gcft-222 and 7 → 6 at gcft-223) · `Cohomology` 5 (2) · `InvariantMap` 34 (5; `Reciprocity` 8 → 10 at gcft-267: +2 anchored scaffold, `thm:cyclotomic-norm-group` and `thm:sum-inv-zero-rat`) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 17 (5; `Modulus` 9 → 3 at gcft-331 and 3 → 0 at gcft-332 (sorry-free); `CongruenceSubgroup` 7 → 3 at gcft-333 — left: `thm:congruence-subgroups-basis` 1, `thm:idele-class-ray-class` 2) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
 
 | dependency | pinned rev | strict | respectTransparency | sorries | ledger |
 |---|---|---:|---:|---:|---|
@@ -2459,6 +2459,48 @@ is built into `FinitePlace`); the worker moved the node's edges to what the Lean
 def:place}`, proof `{def:approximation-mathlib, def:finite-place, def:finite-place-intrinsic, def:infinite-place}`), the
 DAG check and the uses walk are clean on it — the gcft-02 edge was conservative, not wrong, and correcting it at the
 proof is **A `\uses` edge audit is a correctness check, not bookkeeping** done at the right moment.
+
+---
+
+**The `HasFiniteQuotients` route of the instance-search trap is closed; at a finite place's completion the gateway is now
+the ONLY way into `sorryAx` — and "pending upstream" completion is verified by a blocked walk, not by reading the body
+(gcft-115 review).** Three things from `thm:finite-place-local-field`. (1) *What closed.* The gcft-333 note (**A proof with
+no written `sorry` can still be `sorryAx`-tainted …**) located the exposure in the then-SORRIED
+`IsGlobalField.FinitePlace.instHasFiniteQuotients`, which Mathlib's
+`NumberField.HeightOneSpectrum.instNormedFieldValuedAdicCompletion` consumes by instance search at
+`w.completion = w.toHeightOneSpectrum.adicCompletion K` for a number-field finite place. gcft-115 proves it axiom-clean
+(my `#print axioms`: `[propext, Classical.choice, Quot.sound]`), so the normed-field route is clean from now on; what
+remains at `w.completion` is `IsNonarchimedeanLocalField`, which goes through the gateway
+`instIsNonarchimedeanLocalFieldAdicCompletion` (gcft-113, `upstream/local-cft/0001`) and nothing else. Workers after
+gcft-115 may take `ContinuousSub`/`IsTopologicalRing`/`NormedField` at `w.completion` freely; `LocalField.*` facts at
+`w.completion` still carry the gateway's `sorryAx` until the bump and must be traced in `notes:` as the task template
+says. (2) *The Mathlib-shaped proof is four lines, and the general lemma is the right unit.* "A discrete valuation ring
+with finite residue field has finite quotients" is `IsDiscreteValuationRing.exists_irreducible` + 
+`ideal_eq_span_pow_irreducible` (a nonzero ideal is `(ϖⁿ)`) + `Irreducible.maximalIdeal_eq`/`Ideal.span_singleton_pow`
+(`= 𝔪ⁿ`) + Mathlib's `IsLocalRing.finite_quotient_iff` (noetherian local, finite residue field: `A ⧸ I` finite iff `𝔪ⁿ ≤
+I` for some `n`); the worker stated it as `Ring.HasFiniteQuotients.of_isDiscreteValuationRing` next to Mathlib's
+`of_module_finite` (S35 / M23; import-minimal probe with the three files it needs, re-run by me under the post-adoption
+import set too), and the global instance is the two-line specialisation `have := v.finite_residueField;
+.of_isDiscreteValuationRing v.val`. The task card's route ("filtration by `𝔪ⁱ/𝔪ⁱ⁺¹ ≅ κ`") is what Mathlib's lemma
+proves internally — recognising an existing Mathlib lemma as the route beats re-proving its proof, and a reviewer checks
+that the named lemma really says what the blueprint sketch says (it does: `exists_maximalIdeal_pow_le_of_isArtinianRing_quotient`
+one way, `Ideal.Quotient.factor_surjective` + `Ideal.finite_quotient_pow` the other). (3) *How "pending upstream"
+completion is verified.* The task template's clause — a node is done before the bump when its declarations reach
+`sorryAx` ONLY through the pending upstream names — is a reachability claim, and the body of
+`instIsNonarchimedeanLocalFieldCompletion` (one application of the gateway) is not proof of it: the instance arguments
+the elaborator inserted (`IsDedekindDomain v.val`, `IsFractionRing v.val K`, the `HasFiniteQuotients` instance) are
+routes too. The check that settles it is the sweep's own `edges` walk from the declaration with the gateway's name
+BLOCKED (`/tmp/rev115/Trace2.lean`: `sorryAx` reached with the gateway blocked — `false`; reached at all — `true`;
+the only direct `sorryAx` user in the closure — the gateway), the kernel environment imported as the sweep does
+(`importModules` + `toKernelEnv`; an `elab`-level `env.find?` under the module system sees no values and reports
+nothing, the `getUsedConstants` twin of **Inherited debt is decided by the kernel closure, not by the import list**).
+Workers: record exactly this walk in `notes:` (gcft-115 did, whole-tree); reviewers: re-run it — it is a ten-second
+`lake env lean --run`. (4) *Numbering residue, fourth occurrence of the gcft-129 rule.* The module docstring of
+`Foundations/LocalFieldAtPlace.lean` says "upstream suggestion S34" next to the lemma name; the entry is **S35** on
+`main` (gcft-126 took S34 while the review ran). Kept verbatim (a one-word Lean edit is not worth a round; the lemma
+name resolves it); the S35 parenthetical in `dashboard/upstream-suggestions.md` says so; the follow-up belongs to the
+next task that touches the module — the operator's adoption of `local-cft/0001` at the pin bump, whose diff already
+rewrites that docstring's neighbourhood (hunk 3), is the natural moment.
 
 ---
 
@@ -14005,6 +14047,151 @@ paragraphs say "S33", for what is now **S34** — the rule of the gcft-142 entry
 the M-number (M22) did not move.
 ---
 
+### 2026-11-22 — task gcft-115-finite-place-local-field (review of `5941b5a` = the proof commit `9575bf9` + the worker's merge `78b34fc` of `main` @ `9e1c1d8` + the two notes commits; `main` had moved to `b5cda3d` (gcft-126) before the review started and was merged by the reviewer as `6672bb2` BEFORE this ledger commit, bookkeeping conflicts only; verdict approve)
+
+**Scope.** Proof task for `thm:finite-place-local-field` (Ch0 Foundations; the node is NSW VIII §1's "`k_𝔭` is a local
+field", stated as `Ring.HasFiniteQuotients v` and `IsNonarchimedeanLocalField v.completion` for a finite place `v` of a
+global field; brief: the gateway applied with `R = v`). `git diff --stat main...HEAD` at review start (`main` =
+`b5cda3d`): 7 files, +149/−11; the Lean change is `GlobalClassFieldTheory/Foundations/LocalFieldAtPlace.lean` +32/−1
+(module docstring: one *Main statements* bullet and one *Implementation notes* paragraph; one new general helper; the
+target's body and docstring). The listed sorry `IsGlobalField.FinitePlace.instHasFiniteQuotients` is filled with its
+signature **unchanged** from the blueprint-pinned scaffold (`#check` at this review: `∀ {K : Type u_1} [Field K]
+[IsGlobalField K] (v : FinitePlace K), Ring.HasFiniteQuotients ↥↑v` — the `Type*` of the module as on `main`); the body
+is `have := v.finite_residueField; .of_isDiscreteValuationRing v.val`. One sorry-free helper, `-- blueprint:
+thm:finite-place-local-field`-anchored, added to the node's `\lean{}` list (3 names = 3 anchors), docstringed, placed
+immediately above its user with `_root_` (the file is inside `namespace IsGlobalField`; the name lands in Mathlib's
+`Ring.HasFiniteQuotients` namespace next to `of_module_finite`): `Ring.HasFiniteQuotients.of_isDiscreteValuationRing (A :
+Type*) [CommRing A] [IsDomain A] [IsDiscreteValuationRing A] [Finite (IsLocalRing.ResidueField A)] :
+Ring.HasFiniteQuotients A` — a nonzero ideal is `span {ϖ ^ n}` (`IsDiscreteValuationRing.ideal_eq_span_pow_irreducible`)
+`= 𝔪 ^ n` (`Irreducible.maximalIdeal_eq`, `Ideal.span_singleton_pow`), and `A ⧸ 𝔪 ^ n` is finite by Mathlib's
+`IsLocalRing.finite_quotient_iff`. `FinitePlace.instIsNonarchimedeanLocalFieldCompletion` is textually unchanged; its
+elaborated term now takes the proved instance. Blueprint: `\lean{}` += the helper; the statement gains the "on the way"
+sentence; the proof environment spells out the route; **no `\leanok`** (correct: the third name reaches `sorryAx` through
+the gateway — the task template's "Pending upstream" clause); `\uses` unchanged (`thm:global-valuation-subring-dvr` for
+`finite_residueField`, `thm:adic-is-local-field` for the gateway — both used). Bookkeeping: `dashboard/SUMMARY.md`,
+`scripts/.sorry-baseline` (306 → 305 on the branch base `d21ac13`, 301 → 300 at the worker's merge with `9e1c1d8`),
+`dashboard/upstream-suggestions.md` (S32 on the branch → S34 at the worker's merge → **S35** at my merge, gcft-126
+having taken S34 on `main` @ `b5cda3d`; the task notes and one module-docstring token, kept verbatim, say S34 and mean
+it), `upstream/local-cft/0001-adic-completion-local-field/README.md` (prose only: verification item 9 gains the
+post-gcft-115 walk; adoption step 4 now sweeps `\leanok` onto this node; `series.patch` untouched — `git diff --stat
+main...HEAD -- upstream/` shows the README alone), the task file (`status: complete`; notes current: route, the
+reachability trace, the whole-tree walk, S-numbering, validation figures that match my runs). Untouched:
+`dashboard/annotations.json` (`items` `{}`), `GlobalClassFieldTheory.lean`, the pin files, this ledger.
+
+**Gate (my runs).** On the reviewed tree `5941b5a`: `GLOBAL-CFT GATE PASS` — `Build completed successfully (10938 jobs)`,
+0 `error:`; census 300 ≤ baseline 300; dashboard fresh, census agrees (300; 6 open proposals); aggregator complete;
+`AXIOM SWEEP PASS — 1390 project decls scanned, 323 use sorryAx` (`main` @ `9e1c1d8`: 1389 / 324 — + 1 constant = the
+helper, − 1 `sorryAx` user = exactly the filled hole); anchoring OK; naming lint OK; **own-module warnings 0** with 236
+`declaration uses sorry` notices (`main` 237); `debt tracking OK: 0 strict site(s)`; pins `cft=e73f1a8
+localClassFieldTheory=3a96363 mathlib=6c9a0a0`; `git status` clean after the gate. On the merged tree `6672bb2` (`main`
+@ `b5cda3d` merged): PASS again — 10938 jobs green, census **299** ≤ 299, dashboard fresh (299; 6 proposals), `AXIOM SWEEP
+PASS — 1401 project decls scanned, 322 use sorryAx` (`main` 1400 / 323 + 1 / − 1), 235 notices, 0 own-module warnings,
+0 strict sites, same pins; `git status` clean. `python3 scripts/blueprint_dag_check.py --lean` → OK on both trees
+(reviewed: 222 nodes, 70 `\leanok` = 35 + 35, 765 names, 481 resolve = 242 + 239, 284 NEW realised, depth 38; merged:
+71 `\leanok` = 35 + 36, 774 names, 492 resolve = 242 + 250, 283 NEW realised, depth 38; the 2 standing ready-nodes are
+not this task's; the node is correctly NOT reported ready).
+
+**Reviewer's own checks (reproduced, not read).** (a) Kernel: `#print axioms` in a `lake env lean` scratch importing the
+module (`/tmp/rev115/Ax.lean`): `Ring.HasFiniteQuotients.of_isDiscreteValuationRing` and
+`IsGlobalField.FinitePlace.instHasFiniteQuotients` → `[propext, Classical.choice, Quot.sound]`;
+`instIsNonarchimedeanLocalFieldCompletion` → `[propext, sorryAx, Classical.choice, Quot.sound]`, as the notes say. (b)
+The "only through the gateway" claim, re-derived (`/tmp/rev115/Trace2.lean`, kernel environment via `importModules` +
+`toKernelEnv`, the sweep's `edges`): from `instIsNonarchimedeanLocalFieldCompletion`, `sorryAx` reached — `true`;
+reached with `instIsNonarchimedeanLocalFieldAdicCompletion` BLOCKED — **`false`**; the direct `sorryAx` users in its
+closure — exactly `[instIsNonarchimedeanLocalFieldAdicCompletion]`. So the node becomes axiom-clean at the pin bump of
+`local-cft/0001` and at nothing less; the worker's whole-tree figures (57 constants reaching the gateway, six reaching
+`sorryAx` only through it) are consistent with this and were not re-run in full — the node-level claim is what the
+verdict rests on. (c) Statement: `Ring.HasFiniteQuotients v.val` for `v : FinitePlace K = {A : ValuationSubring K //
+IsDiscreteValuationRing A}` is "the discrete valuation ring of the place has finite quotients", the hypothesis of the
+gateway with `R = v` (the brief's `thm:adic-is-local-field` takes `[Ring.HasFiniteQuotients R]`); the helper's
+hypotheses are the standard ones (`IsDomain` is what `IsDiscreteValuationRing` extends-adjacent Mathlib statements
+assume; `Finite (ResidueField A)` is the finite-residue-field hypothesis, supplied at the place by gcft-114's
+`finite_residueField`) — not vacuous, not weakened, universe-polymorphic as a field-agnostic helper may be (convention
+1). (d) Proof read line by line against the pinned Mathlib: `exists_irreducible A : ∃ ϖ, Irreducible ϖ`;
+`ideal_eq_span_pow_irreducible (hs : s ≠ ⊥) (hirr : Irreducible ϖ) : ∃ n, s = span {ϖ ^ n}` with `rfl` substituting the
+ideal; `IsLocalRing.finite_quotient_iff [IsNoetherianRing R] [Finite (ResidueField R)] : Finite (R ⧸ I) ↔ ∃ n,
+maximalIdeal R ^ n ≤ I` (noetherian from the DVR by instance); the witness `n` with `𝔪 ^ n = span {ϖ} ^ n = span {ϖ ^
+n}` by the two rewrites, the goal `≤` closed by `rw` as `le_refl` — each step a named lemma, the mathematics correct.
+(e) Inherited debt by kernel closure (`/tmp/rev115/Closure.lean`, the two filled names as roots): **35 851** constants —
+Mathlib 29 559, Init 6 093, Batteries 163, Aesop 1, this repo 35 (`Foundations.LocalFieldAtPlace` 19, `.Place` 10,
+`.GlobalField` 6), **`CFT` 0, `LocalClassFieldTheory` 0**; axioms `[propext, Classical.choice, Quot.sound]`, `sorryAx`
+not reached — the proof leans on neither dependency; the inherited figure stays at gcft-194's 168 sites. (f) Diff
+hygiene (the 32 `+` Lean lines): no `set_option`, `erw`, `change`, `convert`, `show`, `simp`, `attribute`,
+`implicit_reducible`, `native_decide`, `admit`, `sorryAx`, `axiom`, `unsafe`, `implemented_by`, `nolint`,
+`Classical.choose`; no line exceeds 100 characters (max 99, counted in characters); every declaration has a docstring
+citing NSW VIII §1 or "(Not in NSW; standard.)"; `#lint in GlobalClassFieldTheory.Foundations.LocalFieldAtPlace` → 0
+errors in 25 declarations, 15 linters. (g) Proposal README: the adoption diff extracted from the README applies to the
+reviewed tree (`git apply --check`: hunks 2/3 at offsets 2/7, as the notes say), and the helper elaborates axiom-clean
+in a scratch whose imports are exactly the post-adoption public imports (`Foundations.Place` +
+`Mathlib.NumberTheory.LocalField.Basic` + `AdicValuation.Completion` + `Valuation.Discrete.RankOne`,
+`/tmp/rev115/PostAdopt.lean`) — the bump will not break the helper (the worker's claim, re-measured; the route is
+through `Foundations.Place`'s closure, not through `LocalField.Basic` alone). (h) PR-readiness (S35): the worker's
+import-minimal probe is reported in the entry; not re-run as such, but the post-adoption scratch above is a stricter
+in-tree test; not-in-Mathlib re-checked at `6c9a0a07` by grep (`HasFiniteQuotients` instances: `Finite R`, `ℤ`,
+`of_module_finite`, the number-field and function-field consequences; `of_isDiscreteValuationRing` exists only as
+`ValuationRing.of_isDiscreteValuationRing`). (i) Three ledgers read at the pins: this one; CFT_clean `e73f1a875` (latest
+§G43; 792 strict / 431 `respectTransparency` / 170 `erw` / 33 `maxHeartbeats` / 1688 soft `change`); local-cft
+`3a963635f` (0 / 0 / 0 / 6 soft `convert`; latest Part III entry the 2026-11-20 bump). Neither moved; neither is reached.
+(j) Bookkeeping consistency: the task `notes:` figures (306 → 305 on the base, 300 on the worker's merged tree, 1390 /
+323, 236 notices, 0 warnings, 0 strict) match my run on `5941b5a`; the S-entry's row and section name exactly the
+declaration that landed; the `Dependencies` block of `SUMMARY.md` shows the three pins; the only `SUMMARY.md` hunks
+against `main` are the total and the two `LocalFieldAtPlace` rows.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — the anchored signature is byte-identical to the
+scaffold's and says what the node says (finite quotients of the place's discrete valuation ring; the local-field
+instance is the gateway's conclusion at `v.completion`), the node says what NSW VIII §1 says (`k_𝔭` is a local field;
+the finiteness of `κ(𝔭)` is NSW's implicit input, cited as such); the helper is an honest general statement, not a
+weakening; `K : Type*` with field-agnostic polymorphism allowed by convention 1; `FinitePlace`, `completion` the
+blueprint's, reused; no `\leanok` claimed, correctly ((b)). 2 right stacks: **PASS** — Mathlib's DVR/local-ring API
+(`IsDiscreteValuationRing.*`, `IsLocalRing.finite_quotient_iff`, `Ring.HasFiniteQuotients`); the gateway applied by
+name, never re-derived (rule 8 (d): the global declaration stays an honest anchored `sorry` upstream of it); nothing of
+CFT_clean or local-cft is in scope for this node and nothing was redefined; the missing Mathlib piece built under the
+namespace it would occupy (`Ring.HasFiniteQuotients.*`) and recorded (S35 → M23). 3 reference discipline: **PASS** (NSW
+only; the diff names no other formalisation). 4 genuinely proved: **PASS** — not a §3 hard node; the proof is the
+blueprint's route, axiom-clean by my own run, no unstated assumption, no `Classical.choice`-valued data (a `theorem`
+and a `Prop`-class `instance`). 5 quality: **PASS** — (f); naming Mathlib-style (naming lint OK;
+`of_isDiscreteValuationRing` follows `of_module_finite`); docstrings complete; module docstring's *Main statements* and
+*Implementation notes* updated and accurate; 0 own-module warnings. Debt ledger updated and committed: this entry. No
+dependency proposal filed; no series changed (`STATEMENT-HEADERS CHANGED`: n/a — `local-cft/0001`'s count is the
+gcft-113 review's 8 `+` / 0 `-`, unchanged, its `series.patch` untouched by this branch).
+
+**Mirror.** Re-synced on the merged tree `6672bb2` (byte-identical regeneration): 299 sorries / 47 files / 235 sorried
+declarations / baseline 299; strict 0; soft 0; open proposals 6 (unchanged); dependency rows unchanged (`cft` 792 /
+431, `localClassFieldTheory` 0 / 0 / 0, 6 soft). On the reviewed tree `5941b5a`: 300 / 47 / 236 / baseline 300. **Debt
+added:** none (0 strict sites, `annotations.json` untouched; no soft site — the diff has no `change`/`convert`).
+**Removed:** none — the touched declarations carried no marker, so there was nothing to retire. **Net delta:** strict 0
+→ 0; soft 0 → 0; inherited 168 → 168 (the proof closure reaches no dependency — (e)); local-cft 0 → 0. **Frontier:** 300
+→ 299 anchored sorries on the merged tree (reviewed tree: 301 → 300 against its base `9e1c1d8`; baseline 301 → 300 →
+299); 236 → 235 sorried declarations; the sweep's `sorryAx` users 323 → 322 = exactly the filled hole.
+`Foundations.LocalFieldAtPlace` 2 → 1 (left: the gateway, gcft-113's, leaving at the bump; directory `Foundations` 26 →
+25, five modules left: `IdeleNorm` 10, `AdeleRing` 8, `SIdeles` 3, `SUnits` 3, `LocalFieldAtPlace` 1). **Inherited:** 168
+→ 168; 0 from local-cft's strict/soft sites. Could the contribution have leaned on less? It leans on nothing but
+Mathlib — the floor. **Dependency pins seen:** cft `e73f1a875292` (792 strict / 431 respectTransparency; pinned ledger
+ends §G43), localClassFieldTheory `3a963635f03a` (0 / 0 / 0; 6 soft `convert`), mathlib `6c9a0a07bbbc`. **Sync:** `git
+merge-base --is-ancestor main HEAD` FALSE at review start (`main` @ `b5cda3d`, gcft-126, had landed after the worker's
+merge with `9e1c1d8`), so BEFORE this ledger commit I ran `git merge --no-edit main` — conflicts in
+`dashboard/upstream-suggestions.md` (union; `main`'s S34 (gcft-126) kept, this task's row and section renumbered S35
+with the renumbering recorded in both) and `dashboard/SUMMARY.md` (regenerated) only; `scripts/.sorry-baseline` had
+auto-merged at 300 (both sides wrote 300 — the gcft-222/gcft-194 pattern) and was re-set to **299** on the merged tree;
+`blueprint/src/content.tex`, `TechDebt.md`, the Lean files and the task files auto-merged; the gate re-run on the merged
+tree PASSes (figures above); merge commit `6672bb2`, then this ledger commit on top; `merge-base` re-checked true before
+the verdict.
+
+**Lessons learnt / where the difficulty lies (routed, non-blocking).** (1) The Part II note of this review: the trap's
+`HasFiniteQuotients` route is closed, the gateway is the only remaining `sorryAx` route at a finite place's completion,
+and "pending upstream" completion is a blocked-walk check. (2) For the operator's adoption task at the `local-cft/0001`
+bump: the README's step 4 now names `thm:finite-place-local-field` for the `\leanok` sweep (statement and proof) — my
+blocked walk is the evidence; the DAG check's informational line will list the node once the gateway resolves
+upstream; the module's "upstream suggestion S34" token should read **S35** — fold the one-word fix into the adoption
+diff's docstring hunk. (3) For gcft-113's successor tasks that apply `LocalField.*` at `w.completion` (Ch1
+`def:local-extension` onward): their `sorryAx` trace now reduces to the gateway alone on this file's side; cite this
+entry's (b) rather than re-deriving the `HasFiniteQuotients` leg. (4) The S35 PR (M23): one theorem, three imports,
+next to `of_module_finite`; a Mathlib reviewer may ask for the generalisation to noetherian local domains of dimension
+`≤ 1` (every nonzero ideal `𝔪`-primary, `A ⧸ I` artinian) — the worker's entry already names it; here the DVR form is
+what the gateway needs and stays until the bump.
+---
+
+
 ### 2026-11-22 — task gcft-117-ff-adele-ring (review of `b606a02` = the proof commit `178c1fd` + the worker's merge `219412b` of `main` @ `a8f934f` + the notes commit; HEAD contained `main` @ `a8f934f` at the start of the review, but `main` moved to `5557f05` (gcft-116, the same module) during it and the reviewer's merge conflicted in `Foundations/AdeleRing.lean` — aborted per the brief; verdict request_changes, for the merge only: every content check PASSES)
 
 **Scope.** Proof task for `def:ff-adele-ring` (Ch0 Foundations, medium, FF; spec brief §1 row `def:ff-adele-ring` and
@@ -15409,7 +15596,45 @@ below and the gcft-106 task file cite the old numbers; they mean this entry.)*
   whose highest entry is still M21); its S-entry is **S34** (the gcft-126 task notes, kept verbatim where they say S32,
   mean it; no Lean docstring carries a number).
 
-### M23 — maps into a restricted product through a principal factor (`RestrictedProduct.continuous_rng_of_le_principal`); a function field has finitely many places over `∞` *(proposed; gcft-117-ff-adele-ring; S35 (S29 on the branch, S30 from the worker's merge with `main` @ `a8f934f`, S34 from its merge with `main` @ `9e1c1d8`, S35 since the reviewer's merge with `main` @ `b5cda3d` at the second review); M20 until the worker's second merge, M22 until the reviewer's merge; both proved here, axiom-clean)*
+### M23 — a discrete valuation ring with finite residue field has finite quotients (`Ring.HasFiniteQuotients.of_isDiscreteValuationRing`) *(proposed; gcft-115-finite-place-local-field; S35 (S32 on the branch, S34 at the worker's merge with `main` @ `9e1c1d8`, S35 at the reviewer's merge with `main` @ `b5cda3d`), proved here, PR-ready)*
+- **Target.** `Mathlib/RingTheory/Ideal/Quotient/HasFiniteQuotients/Basic.lean`, after `of_module_finite` (then needs
+  `Mathlib.RingTheory.DiscreteValuationRing.Basic` and `Mathlib.RingTheory.LocalRing.Quotient`), or a new
+  `Mathlib/RingTheory/Ideal/Quotient/HasFiniteQuotients/DiscreteValuationRing.lean` importing those two files and
+  `…/HasFiniteQuotients/Basic` (the worker's import-minimal `module` probe: each of the three is needed; reviewer-reproduced
+  in-tree under the post-adoption import set of `Foundations/LocalFieldAtPlace.lean`, `/tmp/rev115/PostAdopt.lean`,
+  axiom-clean).
+- **Statement.** `GlobalClassFieldTheory/Foundations/LocalFieldAtPlace.lean` (proved at gcft-115, `#print axioms` =
+  `[propext, Classical.choice, Quot.sound]`, reviewer-run), verbatim:
+  ```lean
+  theorem Ring.HasFiniteQuotients.of_isDiscreteValuationRing (A : Type*) [CommRing A]
+      [IsDomain A] [IsDiscreteValuationRing A] [Finite (IsLocalRing.ResidueField A)] :
+      Ring.HasFiniteQuotients A where
+    finiteQuotient {I} hI := by
+      obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible A
+      obtain ⟨n, rfl⟩ := IsDiscreteValuationRing.ideal_eq_span_pow_irreducible hI hϖ
+      exact IsLocalRing.finite_quotient_iff.mpr
+        ⟨n, by rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow]⟩
+  ```
+  A nonzero ideal of a discrete valuation ring is `𝔪ⁿ`, and `A ⧸ 𝔪ⁿ` is finite for a noetherian local ring with finite
+  residue field (`IsLocalRing.finite_quotient_iff`). Mathlib may prefer a low-priority instance, or the generalisation to
+  noetherian local domains of dimension `≤ 1` (every nonzero ideal is `𝔪`-primary, so `A ⧸ I` is artinian and
+  `exists_maximalIdeal_pow_le_of_isArtinianRing_quotient` applies) — the DVR form is what `v.adicCompletion K` needs.
+- **Not already in Mathlib.** At `6c9a0a07` (reviewer re-check): `grep -rn HasFiniteQuotients Mathlib` → the class, the
+  `Finite R` and `ℤ` instances, `of_module_finite` and its consequences (`DimensionLEOne`, `IsNoetherianRing`, norms,
+  number fields); `grep -rn of_isDiscreteValuationRing` → `ValuationRing.of_isDiscreteValuationRing` only; the worker's
+  `first | infer_instance | exact?` under `import Mathlib` fails on the goal.
+- **Retires here.** Nothing sorried: it is the content of `IsGlobalField.FinitePlace.instHasFiniteQuotients`
+  (`thm:finite-place-local-field`, proved at gcft-115), the `[Ring.HasFiniteQuotients R]` hypothesis under which the gateway
+  `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion` (M1 / S2–S4; `local-cft/0001`) applies
+  at a finite place with `R = v`. At the PR's landing: delete the in-repo theorem (verbatim move), re-point the node's
+  `\lean{}`; the instance stays project-level (Mathlib has no `IsGlobalField`), a two-liner next to gcft-114's
+  `FinitePlace.finite_residueField` (M18).
+- **Status.** Not opened. Numbered M23 at the gcft-115 review (2026-11-22; on the merged tree containing `main` @ `b5cda3d`,
+  whose highest entry is M22 — assigned on the merged tree per Part II); its S-entry is **S35** (the gcft-115 task notes
+  and the one "S34" token in the module docstring of `Foundations/LocalFieldAtPlace.lean`, kept verbatim, mean it — the
+  gcft-129 rule, fourth occurrence; follow-up folded into the `local-cft/0001` adoption diff at the bump).
+
+### M24 — maps into a restricted product through a principal factor (`RestrictedProduct.continuous_rng_of_le_principal`); a function field has finitely many places over `∞` *(proposed; gcft-117-ff-adele-ring; S35 (S29 on the branch, S30 from the worker's merge with `main` @ `a8f934f`, S34 from its merge with `main` @ `9e1c1d8`, S35 from the reviewer's merge with `main` @ `b5cda3d` at the second review, S36 since the reviewer's second merge there, with `main` @ `4c9ca72`); M20 until the worker's second merge, M22 until the reviewer's first merge, M23 until the reviewer's second; both proved here, axiom-clean)*
 - **Target.** (a) `Mathlib/Topology/Algebra/RestrictedProduct/TopologicalSpace.lean`, section `general`, after
   `continuous_rng_of_principal_iff_forall` (or after `isEmbedding_inclusion_principal`): the converse half of the
   universal property for maps *into* a restricted product along a non-principal filter; no new import
@@ -15476,12 +15701,15 @@ below and the gcft-106 task file cite the old numbers; they mean this entry.)*
   both above; its S-entry is **S34** since the same merge, `main` having taken S30 (the gcft-116 review's
   `RestrictedProduct.congr` / `ι ⊕ κ` splitting), S31, S32 and S33 (the gcft-333 review's higher unit groups) — not
   S31 as the paragraph above foresaw, gcft-194, gcft-129 and gcft-333 having merged after `5557f05`. The
-  cross-reference asked for above is one sentence in S35's *Retires here* (`dashboard/upstream-suggestions.md`): S30
+  cross-reference asked for above is one sentence in S36's *Retires here* (`dashboard/upstream-suggestions.md`): S30
   is the Mathlib-level generalisation of this construction. The text is otherwise byte-identical to the reviewed
   ledger commit's (`429122d`). The gcft-117 Part II note ("S30 / M20"), the gcft-117 review entry in Part III ("S30 /
-  M20 (S31 after the merge)"), the paragraph above and the task notes, kept verbatim, mean M23 and S35.
-  **M23** since the reviewer's merge with `main` @ `b5cda3d` at the gcft-117 second review (2026-11-22, merge-conflict
+  M20 (S31 after the merge)"), the paragraph above and the task notes, kept verbatim, mean M24 and S36.
+  **M23** from the reviewer's merge with `main` @ `b5cda3d` at the gcft-117 second review (2026-11-22, merge-conflict
   resolution by the reviewer): `main` had meanwhile taken M22 (gcft-126, the adic absolute value `adicAbv` and `K` dense
-  in `AbsoluteValue.Completion`; S34), above, so this entry is **M23** and its S-entry is **S35** — the row and section
-  of `dashboard/upstream-suggestions.md` were renumbered in the same merge; everything in this file that says M22 / S34
-  for gcft-117 (the worker's sync addendum, the paragraph above) means M23 / S35.
+  in `AbsoluteValue.Completion`; S34), above; and **M24** since the reviewer's second merge at that review, with `main`
+  @ `4c9ca72`, which had meanwhile taken M23 (gcft-115, `Ring.HasFiniteQuotients.of_isDiscreteValuationRing`; S35),
+  above — so this entry is **M24** and its S-entry is **S36**; the row and section of
+  `dashboard/upstream-suggestions.md` were renumbered in the same merges; everything in this file that says M22 / S34 or
+  M23 / S35 for gcft-117 (the worker's sync addendum, the paragraph above, the second-review entry in Part III) means
+  M24 / S36.

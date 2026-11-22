@@ -731,14 +731,22 @@ residue-degree bounds nor finite quotients of \texttt{ringOfIntegersAtInfinity} 
 \begin{theorem}[Completions of global fields are local fields]
 \label{thm:finite-place-local-field}
 \lean{IsGlobalField.FinitePlace.instHasFiniteQuotients,
-  IsGlobalField.FinitePlace.instIsNonarchimedeanLocalFieldCompletion}
+  IsGlobalField.FinitePlace.instIsNonarchimedeanLocalFieldCompletion,
+  Ring.HasFiniteQuotients.of_isDiscreteValuationRing}
 \uses{thm:global-valuation-subring-dvr, thm:adic-is-local-field}
 For a global field $K$ and a finite place $v$: \texttt{Ring.HasFiniteQuotients v} and
 \texttt{IsNonarchimedeanLocalField v.completion}. (NSW VIII~\S1: $k_\mathfrak p$ is a local field.)
+On the way: a discrete valuation ring with finite residue field has finite quotients
+(\texttt{Ring.HasFiniteQuotients.of\_isDiscreteValuationRing}; not in NSW, standard).
 \end{theorem}
 \begin{proof}
-A discrete valuation ring with finite residue field has finite quotients $A/\mathfrak m^n$; then
-apply the gateway (Theorem~\ref{thm:adic-is-local-field}) with $R=v$.
+A discrete valuation ring $A$ with finite residue field has finite quotients: a nonzero ideal is a
+power $\mathfrak m^n=(\varpi^n)$ of the maximal ideal, and $A/\mathfrak m^n$ is finite, being filtered
+by the $\mathfrak m^i/\mathfrak m^{i+1}$, quotients of finitely many copies of $A/\mathfrak m$
+(Mathlib's \texttt{IsLocalRing.finite\_quotient\_iff} for noetherian local rings with finite residue
+field). The discrete valuation ring of a finite place has finite residue field
+(Theorem~\ref{thm:global-valuation-subring-dvr}), hence finite quotients; then apply the gateway
+(Theorem~\ref{thm:adic-is-local-field}) with $R=v$.
 \end{proof}
 
 \section{Ad\`eles and id\`eles}
