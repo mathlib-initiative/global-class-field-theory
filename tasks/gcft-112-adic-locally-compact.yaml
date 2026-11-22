@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-112-adic-locally-compact
 title: "Ch0 Foundations: Adic completions: compact integers, locally compact field"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-111-adic-residue-finite
@@ -63,4 +63,62 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 2 in 2 declaration(s).
+
+  Worker session 2026-11-22 (branched from main @8b394a1, merged with main @0c64630): COMPLETE. Both
+  listed sorries are gone. Both instances are axiom-clean ([propext, Classical.choice, Quot.sound],
+  `#print axioms` on the merged tree). Census 346 -> 344 on the branch, 330 (main) -> 328 on the
+  merged tree (delta -2, baseline reset). No new debt marker (`annotations.json` untouched), no
+  dependency proposal (Mathlib only). The two scaffolded statements are byte-identical; only their
+  bodies changed.
+  - `instCompactSpaceAdicCompletionIntegers`: the blueprint route, Mathlib's
+    `Valued.integer.compactSpace_iff_completeSpace_and_isDiscreteValuationRing_and_finite_residueField`
+    with `K := v.adicCompletion K`. `Valued.integer (v.adicCompletion K)` and
+    `v.adicCompletionIntegers K` are defeq (the latter is `Valued.v.valuationSubring`), so the
+    criterion's `.mpr` closes the goal without a cast. Its three inputs are:
+    (1) completeness, `(Valued.isClosed_valuationSubring _).completeSpace_coe`, since `K_v` is complete;
+    (2) DVR, `inferInstanceAs (IsDiscreteValuationRing Valued.v.valuationSubring)`, via Mathlib's generic
+    `Valuation.valuationSubring_isDiscreteValuationRing` (cyclic, nontrivial value group);
+    (3) finite residue field, gcft-111's `finite_residueField_adicCompletionIntegers K v`.
+    The criterion also needs `[RankOne]`. It gets a proof-local `let := Valuation.IsRankOneDiscrete.rankOne
+    _ (e := 2) one_lt_two`, which needs the new import `Mathlib.RingTheory.Valuation.Discrete.RankOne`,
+    a generic valuation file that `Galois/PlacesOver.lean` already imports through
+    `AdicValuation/Ramification`. Both (2) and the `RankOne` need `IsRankOneDiscrete (Valued.v :
+    Valuation (v.adicCompletion K) ℤᵐ⁰)`. That is restated proof-locally in the same three lines as
+    `adicCompletion.finiteDimensional_of_liesOver`, with the same site comment. The reason, per the
+    TechDebt.md Part II rule (gcft-143 review): Mathlib proves it, and the
+    `IsDiscreteValuationRing (v.adicCompletionIntegers K)` / `RankOne` instances, in
+    `NumberTheory/NumberField/Completion/FinitePlace.lean`. Importing that file would put the global
+    `instNormedFieldValuedAdicCompletion` (exactly under `[Ring.HasFiniteQuotients R]`) into every
+    downstream module. A scratch draft that imported it compiled, but was not adopted for this reason.
+    The relocation is already routed upstream: the S10 / M6 prerequisite, the instance moving to
+    `AdicValuation/Completion.lean`.
+  - `instLocallyCompactSpaceAdicCompletion`: `IsCompact.locallyCompactSpace_of_mem_nhds_of_addGroup`.
+    The compact set is `𝒪_v`, via `isCompact_iff_compactSpace.mpr (instCompactSpaceAdicCompletionIntegers
+    K v)`; the instance has to be passed explicitly, because `inferInstance` cannot see through the
+    `Set`-coercion to `CompactSpace ↑↑𝒪_v`. The neighbourhood is `𝒪_v ∈ 𝓝 0`, from
+    `Valued.isOpen_valuationSubring`.
+  Module docstring: one sentence in *Implementation notes* on the criterion and the proof-local
+  restatement. Blueprint: `\leanok` on the statement and the `proof` of `thm:adic-locally-compact`
+  (statement and `\uses` unchanged; the proof text gained one sentence of detail).
+  `dashboard/upstream-suggestions.md` S3 -> drafted (in-repo names, route, the S10 prerequisite).
+  `tasks/gcft-03-dagcheck-proved-leanok.yaml`: scope += `thm:adic-locally-compact`, now 20 nodes and
+  88 names. On the merged tree `blueprint_dag_check.py --lean` FAILS on exactly those 88
+  `\leanok NAME DOES NOT RESOLVE` names, the known false alarm, and on nothing else. Neither new name
+  resolves in the upstream-only probe, so neither duplicates Mathlib. The static run: OK, 55 `\leanok`
+  nodes, 645 names (329 reused / 316 NEW), depth 39.
+  For gcft-113: the kernel closure of both instances is Mathlib/Init/Batteries/Aesop plus 13 constants,
+  all from `LocalFieldAtPlace` itself: the gcft-111 chain and these two instances. No `CFT` or
+  `LocalClassFieldTheory` constant, and nothing from `Place.lean`/`GlobalField.lean`. So the
+  local-cft gateway proposal can carry the chain verbatim (7 decls) with Mathlib-only imports
+  (`Mathlib.NumberTheory.LocalField.Basic`, `Mathlib.RingTheory.Valuation.Discrete.RankOne`, the
+  completion/Dedekind files). The gateway `IsNonarchimedeanLocalField` additionally needs the
+  valuative nontriviality (a uniformiser of valuation < 1) on top of `instLocallyCompactSpaceAdicCompletion`.
+  Validation (merged tree):
+  - `lake build`: green, 0 own-module warnings.
+  - Mathlib `#lint in GlobalClassFieldTheory.Foundations.LocalFieldAtPlace`: 0 errors in 13 declarations
+    (15 linters).
+  - `python3 dashboard/generate.py`; `python3 scripts/sorry_census.py --set-baseline`: 328.
+  - `bash scripts/global-cft-gate.sh`: GLOBAL-CFT GATE PASS. Census 328 <= 328; axiom sweep 1140 decls,
+    412 sorryAx; 262 sorry notices; 0 own-module warnings; 0 strict sites; pins unchanged.
+  - `tend-task verify tasks`: valid.

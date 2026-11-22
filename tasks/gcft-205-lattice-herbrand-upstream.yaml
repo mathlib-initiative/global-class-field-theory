@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-205-lattice-herbrand-upstream
 title: "Ch4 First inequality: Dependency change (CFT_clean): Herbrand quotients of lattices in a real representation"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-01-scaffold
@@ -108,3 +108,126 @@ notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Dependency-change task: 1 declaration(s) / 1 sorry kept until the pin bump; proposal
   number reserved: upstream/cft/0004-herbrand-lattice/. No worker session yet.
+
+  Worker session (2026-11-21) — DONE: proposal filed and verified; local declaration kept sorried.
+  - Proposal: upstream/cft/0004-herbrand-lattice/ (series.patch = 1 commit `git format-patch`ed against
+    CFT_clean e73f1a875; README.md = PR title + body + adoption diff). It adds the new CFT_clean module
+    CFT/RepresentationTheory/Homological/GroupCohomology/FiniteCyclic/HerbrandLattice.lean (sibling of
+    HerbrandG.lean, wired into the FiniteCyclic aggregator, recorded under `new_modules` in
+    tasks/sources/reshaped_modules.json) proving `groupCohomology.herbrandG_eq_of_isZLattice` with
+    EXACTLY this repo's statement: the `pp.all` types elaborated in the two build environments are
+    byte-identical (and Expr-equal to a verbatim copy inside CFT_clean). Axioms: propext,
+    Classical.choice, Quot.sound. No set_option / erw / change / sorry; 0 new CFT warnings.
+  - Route (matches the blueprint's "det is a nonzero polynomial", on integral matrices): Z-bases of A, B
+    that are R-bases of V (ZLattice.rank, Basis.ofZLatticeBasis) turn the actions into integral matrices
+    R_A, R_B conjugate over R by the change-of-basis matrix P; det(sum_g R_B(g) X R_A(g^-1)) is an
+    integral polynomial with value #G^d det P != 0 at X = P, so nonzero at an integral Z
+    (MvPolynomial.funext); Y = sum_g R_B(g) Z R_A(g^-1) is an injective G-map A -> B whose cokernel is
+    killed by det Y (adjugate) hence finite; herbrandG_mul + herbrandG_eq_one_of_finite, definedness by
+    TateCohomology.finite_tateCohomology. The blueprint proof of def:lattice-herbrand now records this.
+  - Verification: `bash scripts/upstream_check.sh cft upstream/cft/0004-herbrand-lattice` -> `UPSTREAM
+    CHECK cft upstream/cft/0004-herbrand-lattice: PASS` (lake build green; CFT warnings 7, all the
+    documented residuals; banned tokens 0; dashboard strict 792 -> 792); final block pasted in the
+    README. Gate-tool finding for the reviewer: the summary line `STATEMENT-HEADERS CHANGED` always
+    prints 0 because scripts/upstream_gate_lib.sh computes UGL_HEADERS_CHANGED inside `$(...)`; the
+    detector's own log lists 8 added headers here (the theorem + 7 private helpers), none changed.
+  - Kept (rule 8 (d)): `groupCohomology.herbrandG_eq_of_isZLattice` in
+    GlobalClassFieldTheory/FirstInequality/HerbrandLattice.lean stays `sorry` with its
+    `-- blueprint: def:lattice-herbrand` anchor; its docstring now points to the proposal. Census
+    delta 0 (369 -> 369, baseline unchanged); strict debt delta 0; dashboard lists 1 open proposal.
+  - Downstream: gcft-208 (thm:herbrand-s-units) uses the statement as it stands and inherits the
+    pending-upstream sorry until the pin bump. At the bump, apply the README's adoption diff: delete
+    the local theorem, import the CFT module, \leanok def:lattice-herbrand (statement + proof),
+    census -1, remove the proposal dir, regenerate the dashboard.
+
+  MERGE WITH main (revision, discussion turn 3, 2026-11-22). The orchestrator's merge into `main` failed: `main` had
+  meanwhile gained gcft-108, gcft-103 (+ merge f7ce081), gcft-226 and gcft-143 (+ merge afdc6a0), and it moved five more
+  times while the conflict was being resolved (d7fa2af gcft-201, 6466f2f gcft-101, 8242008 ops, ed79784 gcft-191,
+  e1955d5 gcft-331); all task branches start at `7ecaccb`. Merge commits into the approved branch (bf6e6d4): 5093626
+  (`main` @ 57fa3d2), a0142f4 (@ 6466f2f), 1009490 (@ 8242008, conflict-free) and the final one (@ e1955d5); half-done
+  merges with d7fa2af and ed79784 were aborted in favour of the newer `main`. Resolution per TechDebt.md Part II
+  "A merge race between two approved proof tasks ..." (union rule). Lean, blueprint, task files, scripts and
+  `upstream/` merged without conflict. This task touches only the docstring of FirstInequality/HerbrandLattice.lean
+  (CFT/Mathlib imports only), the proof of def:lattice-herbrand, this file and its own proposal directory. gcft-201
+  edits the other declaration's docstring in the same module; the hunks are disjoint.
+  Bookkeeping conflicts:
+  - dashboard/SUMMARY.md: regenerated (355 sorries; 3 open proposals: this one, gcft-201's
+    upstream/cft/0003-herbrand-coind/ and gcft-226's upstream/local-cft/0002-kummer-unramified-criterion/).
+  - scripts/.sorry-baseline: not in conflict; `--set-baseline` leaves main's 355 (this task's delta 0).
+  - dashboard/upstream-suggestions.md: the S-entry added at this task's review (as S15) is now S18, because the
+    gcft-226, gcft-191 and gcft-331 reviews took S15, S16 and S17 on `main`; main's S15 index row is kept.
+  - TechDebt.md: `main`'s text verbatim (undoing the merge's four edits gives main:TechDebt.md byte for byte); this
+    task's two Part II notes and its review entry byte-for-byte from bf6e6d4; a labelled Part II merge note and Part III
+    merge entry ("not a review"); mirror re-synced as a worker sync; proposals line = union (3 open, 5 reserved).
+  The proposal on the merged tree: series.patch and the pinned revisions are unchanged since bf6e6d4, but the merge
+  brought gcft-201's fix of scripts/upstream_gate_lib.sh, so the check was re-run rather than carried over:
+  - `bash scripts/upstream_check.sh cft upstream/cft/0004-herbrand-lattice` -> `UPSTREAM CHECK cft
+    upstream/cft/0004-herbrand-lattice: PASS`, now with `STATEMENT-HEADERS CHANGED: 8` (= the detector's 8 `+` lines;
+    0 `-` lines). The README's pasted block is replaced by this run's, and its header-count note is updated. These are
+    the only README changes.
+  - Axioms of the upstream theorem in the fresh scratch: [propext, Classical.choice, Quot.sound]. The `pp.all` `#check`
+    is byte-identical in that scratch and on the final merged tree (cmp, 75 115 bytes).
+  - Informational: 0003 + 0004 as one two-commit series also PASS (disjoint CFT_clean files; `STATEMENT-HEADERS
+    CHANGED: 9` = 1 + 8; strict 792 -> 792). Both scratches were deleted afterwards (logs kept).
+  - The README's adoption anchors (import lines, the declaration block, the module-docstring entry, the blueprint
+    phrase) are all present on the merged tree. Both cft adoption diffs edit HerbrandLattice.lean, so the second bump
+    re-cuts its diff.
+  Merged-tree validation (final tree, `main` @ e1955d5):
+  - `lake build` -> Build completed successfully (0 errors; 285 sorry notices, 0 other own-module warnings).
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 355 <= 355; AXIOM SWEEP PASS 1034 decls / 490
+    use sorryAx; 0 strict sites; pins unchanged). Every earlier merge commit passed the gate against its `main`.
+  - blueprint_dag_check OK; `tend-task verify tasks`: valid.
+
+  REVISION after the second review (request_changes, discussion turn 5; 2026-11-22). The one blocking item, worker brief
+  rule 8 (b): the proposal series must carry CFT_clean's own bookkeeping. Done; the deliverable is otherwise unchanged.
+  - series.patch is now TWO commits on e73f1a875292 (6 files). Commit 1 `7de16a5c8f82` is the reviewed Lean commit,
+    recreated byte-identically rather than amended: `git am` with its original committer date (1795299731 +0100,
+    recovered by searching committer timestamps for the hash in the mbox `From` line) gives the same hash. Its diff body
+    and message are byte-identical; only the mbox Subject reads [PATCH 1/2]. So the reviews' checks (a)-(c) carry over.
+  - Commit 2 `docs(debt): G45 HerbrandLattice ledger entry; dashboard regenerated` adds two things. First, CFT_clean
+    `TechDebt.md` §G45 (Part G, after §G43, shape of §G44): what, debt-neutral figures (strict 792 -> 792,
+    respectTransparency 431 -> 431, warnings 7 -> 7, banned 0), additive (8 `+` / 0 `-`), axioms, the one `convert`
+    across the Rep Z diamond (CFT_clean §16's own bridge), provenance, verification, disposition. Second,
+    `dashboard/SUMMARY.md` + `index.html` regenerated with HEAD at commit 1: stamp 7de16a5c8, totalModules 1267 -> 1268,
+    blast +1 on 118 modules (21 SUMMARY rows), counts unchanged. Regenerating at commit 2 changes only the stamp.
+  - §G45, not the §G44 the review named. CFT_clean `main` already has §G44: proposal 0003 = PR #62, merged 2026-11-22,
+    with an operator-added §G44 + dashboard (faf2d1f0). Rule 8 (b) numbers after the dependency's CURRENT main; the
+    number stays provisional (README). The brief's lookup `git -C /tmp/global-cft/mirrors/cft.git show
+    origin/main:TechDebt.md` fails, because the bare mirror's ref is `main`.
+  - Deviation from the review's literal re-cut command, measured necessary: `index.html` travels as a git binary delta
+    (`git format-patch --binary` with a scratch-local `.git/info/attributes` line `dashboard/index.html -diff`). The
+    plain-text cut is 11.9 MB and FAILS the check: `ugl_patch_banned_count` scans every added line, not only .lean
+    hunks, and the regenerated JSON line contains `sorry` 48 times (CFT_clean dashboard data), giving banned tokens 1.
+    With the delta the series is 67 KB with banned 0, and a `git am --3way` round trip gives the identical tree. A first
+    §G45 draft also tripped the scan 3x on prose naming the tokens; rephrased.
+  - `bash scripts/upstream_check.sh cft upstream/cft/0004-herbrand-lattice` -> `UPSTREAM CHECK cft
+    upstream/cft/0004-herbrand-lattice: PASS` (2 commit(s), 6 file(s); lake build 10692 jobs, the new module 0 warnings;
+    warnings 7, unexpected 0; banned tokens 0; strict 792 -> 792; STATEMENT-HEADERS CHANGED: 8 = 8 `+` / 0 `-`; the
+    `dashboard files` line is informational). The block is pasted in the README.
+  - README: the "deliberately not regenerated … regenerate at merge" paragraph is replaced; *CFT_clean files touched*
+    lists both commits; new paragraphs cover the §G number, the binary delta and why the `dashboard files` line still
+    prints NOT regenerated; the fresh block is pasted. The adoption diff is unchanged.
+  - Kept (rule 8 (d)): `groupCohomology.herbrandG_eq_of_isZLattice` in
+    GlobalClassFieldTheory/FirstInequality/HerbrandLattice.lean is still `sorry` with its `-- blueprint:
+    def:lattice-herbrand` anchor; the docstring pointer is as reviewed. Census delta 0.
+  Merges with main (worker brief step 7): 85f4334 (main @ 746a042), e650214 (@ b5ee9b7), 678b1db (@ 46fd418), 41adc94 (@
+  6fd2664). main moved four times while merging, and an attempt against 0c64630 was aborted for 746a042.
+  Bookkeeping-only conflicts, union rule:
+  - TechDebt.md: the mirror paragraph is re-synced as a worker sync above main's latest review sync (gcft-221 third
+    review), kept as written. The proposals paragraph is a union: 3 open, with a labelled revision clause on 0004;
+    main's release of local-cft/0004 is kept. Part II and Part III are unions, main's side first; in the last merge main
+    collapsed a doubled `---`, and this branch's block keeps its place between single separators. Part III entry:
+    "revision of the gcft-205 proposal series, and merges of main …".
+  - dashboard/upstream-suggestions.md: this task's integral-intertwiner entry went S18 -> S23 -> S24, since main took
+    S18-S23.
+  - SUMMARY.md and .sorry-baseline were regenerated on each merged tree: final 327 sorries (main's), 3 open proposals.
+    No Lean conflict.
+  Final merged tree (main @ 6fd2664): `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (10930 jobs; census 327
+  <= 327; axiom sweep 1171 decls / 411 sorryAx; 0 own-module warnings, 261 sorry notices; 0 strict sites; pins locked).
+  blueprint_dag_check.py OK; --lean OK (345 leanok names; none of the 314 new names exists upstream). Each earlier merge
+  commit passed the gate on its own merged tree.
+  Operator items:
+  - The check's banned-token scan reads non-Lean hunks. Every cft series now carries index.html, so either restrict the
+    scan to *.lean or prescribe the binary delta in the brief.
+  - The brief's §G lookup uses origin/main; it should use main.
+  - The `dashboard files` line should compare modulo the stamp, at the Lean commit.

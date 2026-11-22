@@ -234,9 +234,10 @@ Otherwise the two declarations clash: `environment already contains
    uses the place-level statement.
 3. The bump itself is the operator's, as always: `lake-manifest.json` and
    `scripts/.dependency-pins` move together. Then run `python3 scripts/sorry_census.py
-   --set-baseline` (the baseline falls by 1: 369 → 368 at filing, 343 → 342 on `main` at the
-   merge of 2026-11-22) and `python3 dashboard/generate.py`, and remove the proposal
-   directory `upstream/local-cft/0003-local-pow-index/` (the dashboard counts open proposals).
+   --set-baseline` (the baseline falls by 1: 369 → 368 at filing, 343 → 342 at the first merge
+   with `main`, 325 → 324 on `main` @ `fad94cd` at revision 2) and `python3 dashboard/generate.py`,
+   and remove the proposal directory `upstream/local-cft/0003-local-pow-index/` (the dashboard
+   counts open proposals).
 
 The diff was verified in a scratch. The scratch was this repository at main `7ecaccb` with the
 adoption applied; this gives the same two files, byte for byte, as applying the diff below to the
@@ -258,6 +259,15 @@ version byte for byte on the proposal commit. The 52 `+`/`-` lines of the two ve
 identical; three hunk headers and that one context line differ. `git apply --check` passes on the
 merged tree with no offset. If proposal 0002's adoption is applied first, use the stacked diff of
 the next section instead.
+
+**Refreshed again at revision 2 (2026-11-22, merge with `main` @ `fad94cd`).** `main` had added text
+above `def:local-kummer` in `blueprint/src/content.tex`, so the diff still applied, but only with
+offsets: 116 lines for the first `content.tex` hunk and 133 for the second. Both this diff and the
+stacked one below were regenerated on the merged tree by the same method. In each, only the two
+`content.tex` hunk headers change. Every `+`/`-` line and every context line is identical.
+`git apply --check` passes with no offset: this diff on the merged tree, and the stacked diff on the
+merged tree with 0002's adoption diff applied. After 0002's diff, this one still fails, now at
+`content.tex:1900`.
 
 ```diff
 --- a/GlobalClassFieldTheory/SecondInequality/LocalIndices.lean
@@ -302,7 +312,7 @@ the next section instead.
  namespace IsGlobalField.Place
 --- a/blueprint/src/content.tex
 +++ b/blueprint/src/content.tex
-@@ -1784,10 +1784,13 @@
+@@ -1900,10 +1900,13 @@
  \begin{definition}[Local Kummer and Artin--Schreier tools (local-cft)]
  \label{def:local-kummer}
  \lean{LocalField.exists_forall_exists_pow_eq, LocalField.finiteIndex_range_powMonoidHom,
@@ -319,7 +329,7 @@ the next section instead.
  \end{definition}
  
  \begin{definition}[Kummer extensions and the Kummer pairing]
-@@ -1856,21 +1859,21 @@
+@@ -1989,21 +1992,21 @@
  $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
  \end{proof}
  
@@ -386,11 +396,15 @@ The stacked diff was verified in scratches:
 * `git apply --check` of the stacked diff passes, with no offset, on the merged tree with 0002's
   diff applied. A `git merge-file --diff3` of the two single adoptions over the merged tree has 2
   conflict regions per file. Outside them, the stacked result contains all of that union's text,
-  in order.
-* In that scratch, `LocalIndices.lean` was compiled with `lean` and the lakefile's `leanOptions`.
-  `LEAN_PATH` was this repository's `lake env printenv LEAN_PATH`, with local-cft's build directory
-  replaced by the scratch's. After both adoptions (0002's diff, then this one) the file compiles
-  with 0 errors and one `declaration uses sorry` notice, for gcft-228's
+  in order. All of this was re-checked at revision 2 on the merged tree with `main` @ `fad94cd`.
+* `LocalIndices.lean` was compiled with `lean` and the lakefile's `leanOptions`, against a
+  local-cft build of `3a963635f` + 0002's series + this series. `LEAN_PATH` was this repository's
+  `lake env printenv LEAN_PATH`, with local-cft's build directory replaced by that build's. At
+  revision 2 this was redone on the merged tree with `main` @ `fad94cd`, against the revision's
+  series. That local-cft build was a dev scratch at the same commits: its tree after 0002 is
+  `f6463bf`'s, and it built with 10457 jobs and no own-module warning. The results below are that
+  run's, and the first run's were the same. After both adoptions (0002's diff, then this one) the
+  file compiles with 0 errors and one `declaration uses sorry` notice, for gcft-228's
   `IsGlobalField.Place.index_range_powMonoidHom`. `#print axioms` gives `[propext,
   Classical.choice, Quot.sound]` for `LocalField.isUnramified_kummer_iff`,
   `LocalField.finrank_kummer_eq_one_iff`, their helpers
@@ -401,8 +415,10 @@ The stacked diff was verified in scratches:
   "`LocalField.index_range_powMonoidHom` has already been declared". With only the plain diff
   above applied, the file compiles with three `sorry` notices: 0002's two declarations, not yet
   adopted, and gcft-228's.
-* `scripts/blueprint_dag_check.py` (220 nodes, 50 `\leanok`) and `scripts/blueprint_anchor.py`
-  pass on the blueprint after both adoptions.
+* `scripts/blueprint_dag_check.py` and `scripts/blueprint_anchor.py` pass on the blueprint after
+  both adoptions: 222 nodes and 60 `\leanok` on the revision-2 merged tree, against 220 and 50 at
+  the first merge. They also pass with the plain diff alone (59 `\leanok`) and on the un-adopted
+  merged tree (59).
 
 The stacked diff is fenced as `udiff`, so that extracting "the ```` ```diff ```` block" of this
 README still gives the plain diff above.
@@ -452,7 +468,7 @@ README still gives the plain diff above.
  namespace IsGlobalField.Place
 --- a/blueprint/src/content.tex
 +++ b/blueprint/src/content.tex
-@@ -1784,12 +1784,15 @@
+@@ -1900,12 +1900,15 @@
  \begin{definition}[Local Kummer and Artin--Schreier tools (local-cft)]
  \label{def:local-kummer}
  \lean{LocalField.exists_forall_exists_pow_eq, LocalField.finiteIndex_range_powMonoidHom,
@@ -471,7 +487,7 @@ README still gives the plain diff above.
  criterion: for $n$ invertible in the residue field, $\mu_n\subseteq K$ and $L=K(\alpha)$ with
  $\alpha^n=a$, $L/K$ is unramified iff $a\in\OO_K^\times K^{\times n}$, and $K(\alpha)=K$ iff
  $a\in K^{\times n}$. (local-cft.)
-@@ -1864,21 +1867,21 @@
+@@ -1997,21 +2000,21 @@
  $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
  \end{proof}
  
