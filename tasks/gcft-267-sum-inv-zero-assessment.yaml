@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-267-sum-inv-zero-assessment
 title: "Ch7 Invariant map: Hard node 6 assessment: how to prove the reciprocity law ∑_v inv_v = 0"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-01-scaffold
@@ -108,6 +108,20 @@ notes: |
   description); the worker session was reset so attempt 4 starts fresh with these working rules.
 
   ASSESSMENT (attempt 4, built incrementally; each sub-question is appended as it is settled)
+  FINDING FOR THE LEDGER (summary of Q1-Q7). The reciprocity law sum_v inv_v = 0 does NOT need the
+  ramified cyclotomic local symbols, and needs NO local-cft dependency change. (a) NSW (8.1.15) uses
+  them only for k = Q, where the law for Q(zeta_{l^r})/Q is equivalent to (u, Q_l(zeta_{l^r})/Q_l) =
+  sigma_{u^-1} (Q3). (b) The brief's alternative "#H^2(G,C_L) | n + surjectivity + one computation"
+  is impossible: counting is blind to the local invariant maps at ramified places (twist
+  countermodel, Q4). (c) Route (i) is only half elementary: the norm groups N(Q_p(zeta_{p^r})^x) =
+  <p> x (1 + p^r Z_p) are elementary given local-cft, but the wild part of the symbol needs the
+  Lubin-Tate/Dwork core (completion of Q_p^ur), absent from local-cft (Q5, Q6). (d) Chosen route
+  (ii): NSW's reduction to Br(Q), then explicit "dipole" classes split by fields UNRAMIFIED at l
+  remove the invariant at l, after which NSW's cyclotomic computation needs only the norm groups
+  (Q7). The explicit cyclotomic law and the ramified symbols become corollaries. Landed: blueprint
+  nodes thm:cyclotomic-norm-group, thm:sum-inv-zero-rat (+ anchored Lean scaffold, census 343 ->
+  345), three nodes re-routed (statements unchanged, \notready dropped), rem:lean-conventions F
+  rewritten, tasks gcft-282/283 filed, gcft-271/272/273 re-scoped; GLOBAL-CFT GATE PASS.
   Q1 What NSW (8.1.15) proves and how (proof steps, which local symbols it evaluates). status: SETTLED.
      Finding (NSW2.3 pp. 435-437, read from the PDF): (8.1.15) = for cyclic K|k,
      0 -> H^2(G,K^x) -> H^2(G,I_K) --inv--> (1/[K:k])Z/Z -> 0 exact. Proof: (a) surjectivity of inv
@@ -222,7 +236,7 @@ notes: |
      none of this (Q5). So gcft-271 as scoped ("elementary norm groups + a normalisation argument")
      would be a research-scale local-cft dependency change (Lubin-Tate/Dwork core), not a lemma.
      Upstream filing therefore NOT recommended -- see Q7 for a route that needs only part (a).
-  Q7 Route decision, affected nodes/tasks, blueprint/task edits. status: DECIDED (edits in progress).
+  Q7 Route decision, affected nodes/tasks, blueprint/task edits. status: SETTLED (decided; edits done).
      DECISION: route (ii) -- a global argument that never evaluates a ramified symbol: NSW's own
      reduction to Br(Q) plus "dipole" correction classes, after which NSW's cyclotomic computation
      needs only the ELEMENTARY norm groups of Q6(a). No local-cft dependency change; no Lubin-Tate.
@@ -246,12 +260,13 @@ notes: |
        p^{v_p(a)} = 1 mod l^r. Summing (7.2.12): sum_v inv_v(alpha') = chi(prod_{p!=l} sigma_p^{v_p(a)}
        * sigma_{-1}^{[a<0]} * 1) = chi(sigma_u) = 0 (unramified Frobenius = sigma_p by
        thm:frobenius-compare, archimedean sign). So sum_v inv_v(alpha) = 0.
-     l = 2: Step A with q | Phi_{2^K}(2) (a Fermat-number prime) works verbatim (a = 2b > 0, so no
-       archimedean invariant is created); Step B uses the cyclic M_- = Q(zeta_{2^r} - zeta_{2^r}^-1)
-       (complex) or M_+ = Q(zeta_{2^r})^+ (real; enough once inv_infinity is killed by the Hamilton
-       quaternions (-1,-1): invariants 1/2 at infinity and at 2, the latter because -1 is not in
-       N(Q_2(i)^x) = <2> x (1 + 4 Z_2) and Gal has order 2, so no normalisation issue), with the
-       2-adic norm groups of Q6(a) (N(M_+^x) = <2> x {+-1} U^(r) via psi_r(-1) = -1).
+     l = 2: first kill inv_infinity with the Hamilton quaternions (-1,-1) = (-1)bar cup delta chi for
+       Q(i): invariants 1/2 at infinity and at 2 (-1 is not in N(Q_2(i)^x) = <2> x (1 + 4 Z_2) and
+       Gal has order 2, so no normalisation issue), 0 elsewhere. Step A with q | Phi_{2^K}(2) (a
+       Fermat-number prime) works verbatim (a = 2b > 0 creates no archimedean invariant). Step B uses
+       the REAL cyclic M_+ = Q(zeta_{2^r})^+, Gal = (Z/2^r)^x/{+-1}, with N(M_{+,2}^x) = <2> x {+-1}
+       U^(r) (Q6(a): -1 = N(1 + eta_r) via psi_r(-1) = -1). (The complex cyclic Q(zeta - zeta^-1)
+       would need the analogous fact for 2^{r-1} - 1; not needed.)
      Why this evades Q4's countermodel: it evaluates inv_l only on classes split by an UNRAMIFIED
      extension at l (pinned by LocalField.normResidueMulEquiv_unramified) and uses the ramified
      M_l/Q_l only through LocalField.inv_inf (one inv on Br(Q_l)) + injectivity -- exactly what the
@@ -285,3 +300,18 @@ notes: |
      272, 273; every "Pending upstream" list re-checked against the recomputed depends_on closure:
      0 mismatches, 0 emptied sections; `uv run tend-task verify tasks` valid; gcft-271 keeps its id,
      no tooling keys on the -upstream suffix)
+  VALIDATION (2026-11-22, on the branch before the final sync): `lake build` green (only the exempt
+  `declaration uses sorry` notices in own modules); `python3 scripts/blueprint_dag_check.py` OK (222
+  nodes, acyclic); blueprint print.pdf builds (45 pp., no undefined references);
+  `uv run tend-task verify tasks` valid; `python3 scripts/sorry_census.py --set-baseline` 343 -> 345
+  (+2 anchored scaffold, justified above); `python3 dashboard/generate.py`; `bash
+  scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS. Reviewer tool `scripts/blueprint_uses_walk.py`
+  exits 1 for PRE-EXISTING reasons only (3 \lean names that do not resolve:
+  FunctionField.RingOfIntegers.instFintypeClassGroup..., FunctionField.classNumber,
+  IsCyclotomicExtension.Rat.inertiaDeg_eq; 4 aux-cache artifacts; 0 real unreachable pairs); none
+  involves a node touched here.
+  OPEN POINTS for the reviewer: (1) the dipole route is checked by hand (incl. the worked l = 3
+  example), not yet formalised -- gcft-283 is where it is proved; if a gap appears there, route (i)
+  remains the fallback and needs the Lubin-Tate/Dwork core upstream (Q6(b)). (2) docs/spine-brief.md
+  section 3 item 6 / section 4 still describe hard node 6 as research with a possible local-cft
+  change; the brief is operator-owned and was not edited -- the blueprint (rem F) is the record.
