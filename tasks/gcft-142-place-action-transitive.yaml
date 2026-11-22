@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-142-place-action-transitive
 title: "Ch1 Galois structure: Gal(L/K) acts transitively on the places over a place"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-141-place-action
@@ -186,3 +186,97 @@ notes: |
   - 0 strict sites; pins unchanged.
   Merges with main: @ 6fd2664 (before any Lean work) and @ 2c9ce6d. Both were clean.
   On the second merge, gcft-205 had taken S24, so this task's suggestion is S25.
+
+  REVISION SESSION (gcft-142, 2026-11-22; reviewer feedback, discussion turn 2: request_changes, with the one-binder
+  fix authorised). Status: complete. All three listed sorries are gone, axiom-clean; `thm:place-action-transitive` is
+  `\leanok`; GLOBAL-CFT GATE PASS on the final tree (merged with `main` @ `bbbf90d`). The two sections above are kept
+  as the record of the first round; where they say "NOT DONE" / "left open", read this section.
+
+  Applied on the reviewed branch, before syncing (commit `070c6dc`), exactly the review's items 1-5:
+  1. `IsGlobalField.Place.exists_comap_eq`: `[Algebra.IsAlgebraic K L]` -> `[FiniteDimensional K L]`, proved by the
+     case split of the proposed diff above, verbatim:
+       theorem exists_comap_eq [FiniteDimensional K L] (v : Place K) : ∃ w : Place L, w.comap K = v := by
+         rcases v with v | v
+         · obtain ⟨w, hw⟩ := FinitePlace.exists_comap_eq (L := L) v
+           exact ⟨.inl w, congrArg Sum.inl hw⟩
+         · obtain ⟨w, hw⟩ := NumberField.InfinitePlace.comap_surjective (K := L) v
+           exact ⟨.inr w, congrArg Sum.inr hw⟩
+     Docstring: "Every place of `K` has a place of the finite extension `L` above it: at finite places by
+     `FinitePlace.exists_comap_eq`, at infinite places by Mathlib's `NumberField.InfinitePlace.comap_surjective`.
+     (NSW VIII §1: for each `𝔭` there are primes `𝔓 ∣ 𝔭`.)"
+  2. `Place.over` (still `(exists_comap_eq (L := L) v).choose`, the blueprint's "fix a prime 𝔓 ∣ 𝔭") and
+     `Place.liesOver_over`: the same binder. `liesOver_over` gains a docstring ("The chosen place `over L v` lies over
+     `v`: the specification of `Place.over`.") and `-- blueprint: thm:place-action-transitive`, since it joins the
+     node's `\lean{}` list (item 4).
+  3. The "where it is false / fails" remarks are gone. The module docstring's Implementation notes now say:
+     "`Place.exists_comap_eq` (from `FinitePlace.exists_comap_eq` and Mathlib's
+     `NumberField.InfinitePlace.comap_surjective`) is stated for finite `L / K`: the algebraic form fails, an
+     algebraically closed field having no discrete valuation subring." `FinitePlace.exists_comap_eq`'s docstring
+     ends: "This is `Place.exists_comap_eq` at finite places, stated for finite `L / K`: the algebraic form fails, an
+     algebraically closed field having no discrete valuation subring." The Main statements bullet now names
+     `IsGlobalField.Place.exists_comap_eq` (from `IsGlobalField.FinitePlace.exists_comap_eq`).
+  4. Blueprint `thm:place-action-transitive`: `\leanok` on the statement (after `\uses{def:place-action}`) and on the
+     proof; `\lean{}` += `IsGlobalField.Place.liesOver_over` (22 names). `blueprint_dag_check.py --lean --list`
+     shows all 22 as `proved in-repo`.
+  5. `dashboard/upstream-suggestions.md` S25: *Retires here* in the past tense for `exists_comap_eq` (the table row
+     too). Dashboard regenerated; baseline 325 -> 324 on that tree.
+  The non-blocking follow-ups (iv) and (vi) were taken, since both are one-line and compile with no warning:
+  `rw [Ideal.under_def, …]`; `finite_setOf_comap_eq` states its goal through `star`
+  (`(?_ : … = star v.embedding)`) and closes with `rw [← h, star_star]`. Nothing else in the file moved; in particular
+  the `[Algebra.IsAlgebraic K L]` binders of the restriction API stay.
+
+  Pre-merge figures (`070c6dc`, base `main` @ `2c9ce6d`): full `lake build` green (10932 jobs, 0 own-module warnings,
+  258 sorry notices); the eight consumer modules of `over` compile unchanged. GLOBAL-CFT GATE PASS: census 324 <= 324;
+  AXIOM SWEEP 1184 decls / 400 sorryAx (1188 / 409 before). Both moves are auto-generated auxiliaries, checked by
+  diffing the project-constant lists of the old and new builds:
+  - five fewer `_proof_N` auxiliaries in `over`'s consumers (`IdeleGroup.localFactorRepIsoCoind`,
+    `IdeleGroup.tateCohomologyIso`, `brauerShortComplex`, `IdeleGroup.normResidueSymbol`, `IdeleGroup.inv`). For
+    example, the old `localFactorRepIsoCoind._proof_2 : (Place.over L v).LiesOver v` carried `over`'s derived
+    `Algebra.IsAlgebraic` instance argument;
+  - one new `Place.over._proof_1 : Algebra.IsAlgebraic K L`;
+  - sorryAx users −9 = `exists_comap_eq`, `over`, `liesOver_over` and, net, six auxiliaries.
+  No other user-facing declaration changed its sorry status.
+
+  Sync (review item 6). `main` had moved to `bbbf90d` (gcft-152, gcft-128, gcft-109); it was merged as `a9401b8`. A
+  first merge of `main` @ `5708b6d`, prepared before the revision, was aborted uncommitted, so that the revision sits on
+  the reviewed base.
+  - Bookkeeping conflicts. `SUMMARY.md` and the baseline were regenerated: 320 = 323 (`main`) − 3. `TechDebt.md` was
+    resolved by the union rule: `main`'s 187 blocks verbatim except the mirror; the gcft-142 Part II notes, review
+    entry and M-entry verbatim; the mirror paragraph and frontier row re-synced as a labelled non-review sync; a
+    labelled worker merge entry in Part III. A mechanical union check passed.
+  - Semantic conflict (Lean). gcft-109 made `K` implicit in `HeightOneSpectrum.exists_valuationSubringAtPrime_eq`,
+    so `ValuationSubring.exists_heightOneSpectrum_of_comap_eq` drops its explicit `L` (one token; the merged build
+    failed there before the fix).
+  - Semantic conflict (blueprint). gcft-109 moved that lemma to `thm:height-one-to-finite-place`, so the node's proof
+    `\uses{thm:nf-places}` and its `\ref` are retargeted to `thm:height-one-to-finite-place`.
+  - Numbering. `main` took M15 (gcft-152) and M16 (gcft-109), so this task's Part IV entry is now **M17** (heading
+    plus a Numbering line; S25's row and Status line carry the parenthetical). S25 did not collide.
+  After the merge (`f244e07`) came one blueprint edge outside the node, flagged for review: `thm:herbrand-s-units`'s
+  statement `\uses` += `thm:place-action-transitive`. `herbrandG_sUnitsRep`'s type mentions `Place.over` and
+  `Place.liesOver_over`, which are anchored to this node, so `scripts/blueprint_uses_walk.py` reported one real
+  unreachable pair, with exactly that fix. The pair dates from the first round anchoring `over`.
+  `gcft-208-herbrand-s-units` already `depends_on` this task, so no task file changes.
+
+  Final figures (HEAD = the merged tree, `main` @ `bbbf90d` + this branch):
+  - `lake build` green (10938 jobs). `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS:
+    - census 320 <= 320 (`main` 323 − 3); dashboard fresh and agreeing (3 open proposals); aggregator OK;
+    - AXIOM SWEEP PASS, 1232 project decls / 396 sorryAx users (`main` 1219 / 407: +17 helpers − 4 auxiliaries;
+      −11 = the node's five formerly sorry-reaching declarations + six auxiliaries);
+    - anchoring OK; naming OK; 0 own-module warnings, 254 sorry notices (`main` 257); 0 strict sites;
+    - pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0.
+  - `Galois.PlacesOver`: 10 (`main`) -> 7 sorries. A fresh source compile with the lakefile options exits 0 with
+    exactly the 7 sorry notices. `#lint in GlobalClassFieldTheory.Galois.PlacesOver`: 0 errors in 66 declarations,
+    15 linters.
+  - `#print axioms` = [propext, Classical.choice, Quot.sound] for all 22 names of `thm:place-action-transitive`.
+    `#check` shows `[FiniteDimensional K L]` on `exists_comap_eq`, `over` and `liesOver_over`.
+  - `python3 scripts/blueprint_dag_check.py --lean` -> OK: 222 nodes, 62 `\leanok` (35 reused + 27 proved in-repo;
+    `main` 61), 706 names, all 400 `\leanok` names resolve (242 reused + 158 proved in-repo; `main` 136). 306 NEW
+    to-prove names are realised; depth 38.
+  - Kernel closure of the node's 22 names (the axiom sweep's `edges`, opaque values included, calibrated against
+    `collectAxioms`): 60 643 constants, 0 in CFT.*, 0 in LocalClassFieldTheory.*. Inherited debt: 0.
+  - `blueprint_uses_walk.py`: 0 real unreachable pairs (the same 5 aux-cache artifacts as `main`). `tend-task verify
+    tasks`: valid. PDF (`latexmk -pdf print.tex` on a /tmp copy): 47 pages, 0 errors, 0 undefined references.
+  - Debt: strict 0 -> 0, soft 2 -> 2; `annotations.json` untouched; no change/convert/erw/set_option/show added.
+  Observation, not acted on: gcft-109's `ValuationSubring.mem_of_isIntegral` (`Foundations/Place.lean`) generalises
+  this task's `ValuationSubring.algebraMap_mem_of_comap_eq`; the S25 / M17 PR should derive the latter from it, or drop
+  it.
