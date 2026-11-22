@@ -217,9 +217,9 @@ theorem _root_.Subgroup.index_range_powMonoidHom_eq_pow_finrank_mul_card_ker {G 
     AddSubgroup.index_range_nsmul_eq_pow_finrank_mul_card_ker, ← hk]
   rfl
 
-/-- For `n ≠ 0`, `xⁿ` lies in the unit group of a valuation subring `A` of `K` iff `x` does: the
-value group of `A` is a linearly ordered group, in which `v(x)ⁿ = 1` forces `v(x) = 1`. (Not in
-NSW; standard. Upstream suggestion S44.) -/
+/-- For `n ≠ 0`, `xⁿ` lies in the unit group of a valuation subring `A` of a field `F` iff `x`
+does: the value group of `A` is linearly ordered, so `v(x)ⁿ = 1` forces `v(x) = 1`
+(`pow_eq_one_iff_of_nonneg`). (Not in NSW; standard. Upstream suggestion S44.) -/
 -- blueprint: def:second-inequality-setup
 theorem _root_.ValuationSubring.pow_mem_unitGroup_iff {F : Type*} [Field F]
     (A : ValuationSubring F) {x : Fˣ} {n : ℕ} (hn : n ≠ 0) :

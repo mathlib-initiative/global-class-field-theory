@@ -135,3 +135,8 @@ notes: |
   under `import Mathlib`; import-minimal probes /tmp/gcft230/ProbeS43a.lean (IndexNSmul +
   FiniteAbelian.Basic + Dimension.Torsion.Basic) and ProbeS43b.lean (ValuationSubring) axiom-clean.
   No dependency (cft / local-cft) change needed.
+  Synced with main: merged main @ 9c8d125 (gcft-335) — bookkeeping conflicts only
+  (upstream-suggestions S43 -> S44 for this entry, SUMMARY.md regenerated, baseline re-set:
+  271 = main's 272 - 1); merged-tree gate PASS (10978 jobs, census 271 <= 271, AXIOM SWEEP
+  1739 decls / 301 sorryAx, 0 own-module warnings, 0 strict, pins OK); `blueprint_dag_check.py
+  --lean` OK (83 \leanok nodes = 36 reused + 47 proved in-repo; 396 in-repo names axiom-clean).
