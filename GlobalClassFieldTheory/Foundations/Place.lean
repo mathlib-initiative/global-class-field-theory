@@ -10,6 +10,7 @@ public import Mathlib.FieldTheory.RatFunc.Valuation
 public import Mathlib.NumberTheory.NumberField.Completion.InfinitePlace
 public import Mathlib.RingTheory.DedekindDomain.Dvr
 public import Mathlib.RingTheory.DedekindDomain.FiniteAdeleRing
+public import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 public import Mathlib.Topology.Algebra.Algebra.Equiv
 
 /-!
@@ -37,7 +38,11 @@ are theorems.
 
 * `IsDedekindDomain.HeightOneSpectrum.toFinitePlace_injective`,
   `IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv`: height-one primes give finite
-  places, with the same completion.
+  places, with the same completion; `valuation_toHeightOneSpectrum_toFinitePlace` (the two adic
+  valuations of `K` coincide), `eq_adicCompletionRingEquiv` (the isomorphism of completions is
+  unique), `valued_adicCompletionRingEquiv_apply` and `adicCompletionRingEquiv_mem_integers_iff`
+  (it preserves the valuations and the integers).
+* `Valuation.IsEquiv.eq_of_surjective`: equivalent surjective `ℤᵐ⁰`-valued valuations are equal.
 * `NumberField.finitePlaceEquiv`, `FunctionField.finitePlaceEquiv`: the presentations of the
   finite places of number fields and function fields.
 * `IsGlobalField.finite_infinitePlace`, `NumberField.InfinitePlace.isEmpty_of_charP`.
@@ -49,7 +54,10 @@ This file formalises the section "Places and completions" of blueprint chapter
 `thm:infinite-place-global`, `def:ff-infinite-places`, `thm:ff-places-partition`,
 `thm:nf-places`, `def:place`). The places at infinity of a function field are the height-one
 primes of the integral closure of the valuation ring `𝒪_∞` of `RatFunc.inftyValuation`
-(`rem:lean-conventions`, B).
+(`rem:lean-conventions`, B). The comparison `HeightOneSpectrum.adicCompletionRingEquiv` is the
+completion (`UniformSpace.Completion.mapRingEquiv`) of the identity of `K`, which is a uniform
+isomorphism between `K` with the `v`-adic valuation and `K` with the adic valuation of `R_v`
+(`Valuation.IsEquiv.uniformContinuous_congr`), transported along `adicCompletion.equiv`.
 
 ## References
 
@@ -114,39 +122,170 @@ def toFinitePlace (v : HeightOneSpectrum R) : IsGlobalField.FinitePlace K :=
   ⟨v.valuationSubringAtPrime K,
     IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain R v.ne_bot _⟩
 
-/-- Distinct height-one primes give distinct finite places: `R_v` determines `v`. (Not in NSW;
-bookkeeping.) -/
+/-- Distinct height-one primes give distinct finite places: `R_v` determines `v`, since it is the
+valuation subring of the `v`-adic valuation and `v ↦ (v.valuation K).valuationSubring` is
+injective. (Not in NSW; bookkeeping.) -/
 -- blueprint: thm:height-one-to-finite-place
-theorem toFinitePlace_injective : Function.Injective (toFinitePlace (R := R) K) :=
-  sorry
+theorem toFinitePlace_injective : Function.Injective (toFinitePlace (R := R) K) := by
+  intro v w h
+  apply valuationSubring_valuation_injective K
+  simp only [← valuationSubringAtPrime_eq_valuationSubring]
+  exact congrArg Subtype.val h
+
+open scoped WithZero in
+/-- Two equivalent valuations of a field with values in `ℤᵐ⁰` which are both surjective are
+equal: a uniformiser of the first is one of the second, and an element whose valuation is `1` for
+one valuation has valuation `1` for the other. (Not in NSW; standard.) -/
+-- blueprint: thm:height-one-to-finite-place
+theorem _root_.Valuation.IsEquiv.eq_of_surjective {F : Type*} [Field F] {v w : Valuation F ℤᵐ⁰}
+    (h : v.IsEquiv w) (hv : Function.Surjective v) (hw : Function.Surjective w) : v = w := by
+  have hle {x : ℤᵐ⁰} (hx : x < 1) : x ≤ WithZero.exp (-1) := by
+    rwa [← WithZero.lt_mul_exp_iff_le WithZero.exp_ne_zero, ← WithZero.exp_add, neg_add_cancel,
+      WithZero.exp_zero]
+  obtain ⟨π, hπ⟩ := hv (WithZero.exp (-1))
+  obtain ⟨ϖ, hϖ⟩ := hw (WithZero.exp (-1))
+  have hπ1 : v π < 1 := by simp [hπ]
+  have hϖ1 : w ϖ < 1 := by simp [hϖ]
+  have hwπ : w π = WithZero.exp (-1) := le_antisymm (hle (h.lt_one_iff_lt_one.1 hπ1))
+    (hϖ ▸ h.le_iff_le.1 (hπ ▸ hle (h.lt_one_iff_lt_one.2 hϖ1)))
+  ext x
+  rcases eq_or_ne x 0 with rfl | hx
+  · simp
+  have hvx : v x ≠ 0 := by simpa using hx
+  have h1 : v (x * π ^ WithZero.log (v x)) = 1 := by
+    rw [map_mul, map_zpow₀, hπ, ← WithZero.exp_zsmul, smul_neg, smul_eq_mul, mul_one,
+      WithZero.exp_neg, WithZero.exp_log hvx, mul_inv_cancel₀ hvx]
+  have h2 := h.eq_one_iff_eq_one.1 h1
+  rw [map_mul, map_zpow₀, hwπ, ← WithZero.exp_zsmul, smul_neg, smul_eq_mul, mul_one,
+    WithZero.exp_neg, mul_inv_eq_one₀ WithZero.exp_ne_zero, WithZero.exp_log hvx] at h2
+  exact h2.symm
+
+/-- The two adic valuations of `K` attached to a height-one prime `v` of `R` coincide: the
+`v`-adic valuation (with respect to `R`) and the adic valuation at the maximal ideal of the discrete
+valuation ring `R_v = toFinitePlace K v`. Both have valuation subring `R_v`, so they are equivalent,
+and both are surjective onto `ℤᵐ⁰`. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:height-one-to-finite-place
+@[simp]
+theorem valuation_toHeightOneSpectrum_toFinitePlace (v : HeightOneSpectrum R) :
+    (toFinitePlace K v).toHeightOneSpectrum.valuation K = v.valuation K := by
+  refine Valuation.IsEquiv.eq_of_surjective ?_ (valuation_surjective K _) (valuation_surjective K v)
+  refine (IsDiscreteValuationRing.maximalIdeal_valuation_isEquiv (toFinitePlace K v).val).trans ?_
+  rw [Valuation.isEquiv_iff_valuationSubring, ValuationSubring.valuationSubring_valuation]
+  exact valuationSubringAtPrime_eq_valuationSubring v
 
 /-- The completion of `K` at a height-one prime `v` of `R` is the completion at the finite place
-`toFinitePlace K v`: the two adic valuations of `K` agree, so the identity of `K` extends to a
-continuous `K`-algebra isomorphism of the completions (which is unique, `K` being dense), carrying
-`𝒪_v` onto the integers. (Not in NSW; bookkeeping.) -/
+`toFinitePlace K v`: the two adic valuations of `K` agree
+(`valuation_toHeightOneSpectrum_toFinitePlace`), so the identity of `K` extends to a continuous
+`K`-algebra isomorphism of the completions (which is unique, `K` being dense:
+`eq_adicCompletionRingEquiv`), preserving the valuations (`valued_adicCompletionRingEquiv_apply`)
+and hence carrying `𝒪_v` onto the integers (`adicCompletionRingEquiv_mem_integers_iff`). It is
+built as the completion of the identity of `K`, viewed as a uniform isomorphism between `K` with
+the two (equal) valuations. (Not in NSW; bookkeeping.) -/
 -- blueprint: thm:height-one-to-finite-place
 def adicCompletionRingEquiv (v : HeightOneSpectrum R) :
     v.adicCompletion K ≃A[K] (toFinitePlace K v).completion :=
-  sorry
+  have h : (v.valuation K).IsEquiv ((toFinitePlace K v).toHeightOneSpectrum.valuation K) :=
+    .of_eq (valuation_toHeightOneSpectrum_toFinitePlace K v).symm
+  { toRingEquiv := ((adicCompletion.equiv K v).trans
+      (UniformSpace.Completion.mapRingEquiv (WithVal.congr _ _ (RingEquiv.refl K))
+        h.uniformContinuous_congr.continuous h.symm.uniformContinuous_congr.continuous)).trans
+      (adicCompletion.equiv K (toFinitePlace K v).toHeightOneSpectrum).symm
+    commutes' _ := adicCompletion.ext _ _
+      (UniformSpace.Completion.map_coe h.uniformContinuous_congr _)
+    continuous_toFun := (adicCompletion.continuous_ofCompletion K _).comp
+      (UniformSpace.Completion.continuous_map.comp (adicCompletion.continuous_toCompletion K v))
+    continuous_invFun := (adicCompletion.continuous_ofCompletion K v).comp
+      (UniformSpace.Completion.continuous_map.comp (adicCompletion.continuous_toCompletion K _)) }
+
+/-- `adicCompletionRingEquiv` is the only continuous `K`-algebra isomorphism between the two
+completions, `K` being dense in `v.adicCompletion K`. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:height-one-to-finite-place
+theorem eq_adicCompletionRingEquiv (v : HeightOneSpectrum R)
+    (f : v.adicCompletion K ≃A[K] (toFinitePlace K v).completion) :
+    f = adicCompletionRingEquiv K v :=
+  ContinuousAlgEquiv.ext <| (denseRange_algebraMap K v).equalizer f.continuous
+    (adicCompletionRingEquiv K v).continuous <| funext fun k ↦ by
+      simp only [Function.comp_apply, AlgHomClass.commutes]
+
+/-- `adicCompletionRingEquiv` preserves the valuations: they agree on the dense subfield `K`
+(`valuation_toHeightOneSpectrum_toFinitePlace`) and are locally constant away from `0`. (Not in
+NSW; bookkeeping.) -/
+-- blueprint: thm:height-one-to-finite-place
+@[simp]
+theorem valued_adicCompletionRingEquiv_apply (v : HeightOneSpectrum R) (x : v.adicCompletion K) :
+    Valued.v (adicCompletionRingEquiv K v x) = Valued.v x := by
+  have hcl : IsClosed {x | Valued.v (adicCompletionRingEquiv K v x) = Valued.v x} := by
+    rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
+    intro x hx
+    have hx0 : x ≠ 0 := by rintro rfl; simp at hx
+    filter_upwards [Valued.locally_const (x := x) (by simpa using hx0),
+      (adicCompletionRingEquiv K v).continuous.continuousAt.preimage_mem_nhds
+        (Valued.locally_const (x := adicCompletionRingEquiv K v x) (by simpa using hx0))]
+      with y hy1 hy2
+    simp_all
+  refine (denseRange_algebraMap K v).induction_on x hcl fun k ↦ ?_
+  rw [AlgHomClass.commutes, algebraMap_adicCompletion, algebraMap_adicCompletion,
+    Function.comp_apply, Function.comp_apply, adicCompletion.valued_coe, adicCompletion.valued_coe,
+    valuation_toHeightOneSpectrum_toFinitePlace]
+
+/-- The inverse of `adicCompletionRingEquiv` preserves the valuations. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:height-one-to-finite-place
+@[simp]
+theorem valued_adicCompletionRingEquiv_symm_apply (v : HeightOneSpectrum R)
+    (x : (toFinitePlace K v).completion) :
+    Valued.v ((adicCompletionRingEquiv K v).symm x) = Valued.v x := by
+  rw [← valued_adicCompletionRingEquiv_apply, ContinuousAlgEquiv.apply_symm_apply]
+
+/-- `adicCompletionRingEquiv` carries `𝒪_v` onto the integers of the completion at the finite place
+`toFinitePlace K v`. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:height-one-to-finite-place
+@[simp]
+theorem adicCompletionRingEquiv_mem_integers_iff (v : HeightOneSpectrum R)
+    {x : v.adicCompletion K} :
+    adicCompletionRingEquiv K v x ∈ (toFinitePlace K v).integers ↔
+      x ∈ v.adicCompletionIntegers K := by
+  rw [mem_adicCompletionIntegers, mem_adicCompletionIntegers, valued_adicCompletionRingEquiv_apply]
+
+/-- The inverse of `adicCompletionRingEquiv` carries the integers of the completion at the finite
+place `toFinitePlace K v` onto `𝒪_v`. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:height-one-to-finite-place
+@[simp]
+theorem adicCompletionRingEquiv_symm_mem_adicCompletionIntegers_iff (v : HeightOneSpectrum R)
+    {x : (toFinitePlace K v).completion} :
+    (adicCompletionRingEquiv K v).symm x ∈ v.adicCompletionIntegers K ↔
+      x ∈ (toFinitePlace K v).integers := by
+  rw [mem_adicCompletionIntegers, mem_adicCompletionIntegers,
+    valued_adicCompletionRingEquiv_symm_apply]
 
 end IsDedekindDomain.HeightOneSpectrum
 
-namespace IsGlobalField
-
-/-- A global field has finitely many archimedean places (NSW VIII §1). -/
--- blueprint: thm:infinite-place-global
-theorem finite_infinitePlace (K : Type*) [Field K] [IsGlobalField K] :
-    Finite (InfinitePlace K) :=
-  sorry
-
-end IsGlobalField
-
 /-- A field of positive characteristic has no archimedean places: a ring homomorphism into `ℂ`
-forces characteristic zero. So `S_∞ = ∅` for function fields, as in NSW VIII §3. -/
+forces characteristic zero (`RingHom.charZero`). So `S_∞ = ∅` for function fields, as in
+NSW VIII §3. -/
 -- blueprint: thm:infinite-place-global
 theorem NumberField.InfinitePlace.isEmpty_of_charP (K : Type*) [Field K] (p : ℕ) [Fact p.Prime]
     [CharP K p] : IsEmpty (InfinitePlace K) :=
-  sorry
+  ⟨fun w ↦ by
+    obtain ⟨φ, -⟩ := w.prop
+    have := φ.charZero
+    exact (Fact.out : p.Prime).ne_zero (CharP.eq K ‹_› (.ofCharZero K))⟩
+
+namespace IsGlobalField
+
+/-- A global field has finitely many archimedean places (NSW VIII §1): a number field has finitely
+many complex embeddings (`NumberField.InfinitePlace.fintype`), and a global field of
+characteristic `p > 0`, a finite extension of `𝔽_p(t)`, has none
+(`NumberField.InfinitePlace.isEmpty_of_charP`). -/
+-- blueprint: thm:infinite-place-global
+theorem finite_infinitePlace (K : Type*) [Field K] [IsGlobalField K] :
+    Finite (InfinitePlace K) := by
+  obtain _ | ⟨p, _, _, _⟩ := IsGlobalField.out (K := K)
+  · infer_instance
+  · have := charP_of_injective_algebraMap (algebraMap (RatFunc (ZMod p)) K).injective p
+    have := NumberField.InfinitePlace.isEmpty_of_charP K p
+    infer_instance
+
+end IsGlobalField
 
 namespace FunctionField
 

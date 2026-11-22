@@ -135,3 +135,29 @@ notes: |
   decls, 469 use sorryAx; 0 own-module warnings, 285 sorry notices; 0 strict sites; pins unchanged).
   `#print axioms` on the 15 names of def:place and def:place-action on the merged tree: still exactly
   [propext, Classical.choice, Quot.sound].
+
+  SECOND MERGE (2026-11-22, orchestrator merge race again; resolved by the gcft-141 worker). `main` @
+  `7e450d0` merged into this branch. It carries gcft-191, gcft-331, gcft-105, gcft-107, gcft-119, gcft-127,
+  gcft-111, gcft-106, gcft-102 and the operator's gcft-267 task-file commit, all landed after the second
+  review's sync point `8242008`. A first attempt against `dc77f6d` was aborted when gcft-102 landed
+  mid-resolution, so there is one merge commit. Lean, blueprint, scripts and `upstream/` merged without
+  conflict, and nothing on `main` touched `Galois/PlacesOver.lean`. With `index`/`@@` lines stripped,
+  `git diff main HEAD` on that file and on `blueprint/src/content.tex` is byte-identical to the reviewed
+  contribution (`git diff 8242008 bce315c`), up to one docstring token. The five bookkeeping conflicts were
+  resolved per TechDebt.md Part II (union rule):
+  - `scripts/.sorry-baseline` and `dashboard/SUMMARY.md` were regenerated: census 343 -> 337 against
+    `main`, this task's -6 exactly; 369 -> 337 from the scaffold.
+  - `tasks/gcft-03-dagcheck-proved-leanok.yaml` is `main`'s file plus gcft-141's bullet, counts,
+    acceptance nodes and an update note; it now covers 16 nodes / 59 names.
+  - TechDebt.md and dashboard/upstream-suggestions.md are `main`'s files plus this branch's gcft-141
+    blocks verbatim, a labelled merge note and entry, and a worker mirror sync.
+  Renumbering: `main` had taken S16-S19 and M7-M8, so this task's Mathlib suggestion is now **S20** in
+  dashboard/upstream-suggestions.md and **M9** in TechDebt.md Part IV. Read "S15"/"S16" and "M4"/"M7" above
+  as S20 / M9. The module docstring of `Galois/PlacesOver.lean` now cites S20; that one token in a comment
+  is the only hand edit in Lean.
+  Gate on the merged tree: GLOBAL-CFT GATE PASS (census 337 <= baseline 337; AXIOM SWEEP 1086 project decls,
+  421 use sorryAx; 0 own-module warnings, 271 sorry notices; 0 strict sites; pins unchanged). The sweep
+  figures against `main`'s 1071 / 467 were checked as sets: +15 constants of `PlacesOver` (5 helpers + 10
+  auxiliaries), 46 declarations freed, 0 newly sorried. `#print axioms` on the 15 names of def:place and
+  def:place-action on the merged tree: still exactly [propext, Classical.choice, Quot.sound]. Their
+  kernel-environment closure has 28 010 constants and no CFT.* / LocalClassFieldTheory.* constant.

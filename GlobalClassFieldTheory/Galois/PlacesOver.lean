@@ -58,7 +58,7 @@ This file formalises the first half of blueprint chapter `chap:galois` (nodes `d
 `thm:local-degree`, `def:global-ramification`). The discrete valuation ring obligations of
 restriction and of the Galois action are discharged by Mathlib-shaped `ValuationSubring` lemmas
 (the value group of `A ∩ K` is a nontrivial subgroup of the value group `ℤ` of `A`, hence cyclic;
-`dashboard/upstream-suggestions.md`, S16). The extension `K_v → L_w` is the completion of the
+`dashboard/upstream-suggestions.md`, S20). The extension `K_v → L_w` is the completion of the
 uniformly continuous `K → L`: explicit in the Dedekind form (Mathlib's
 `uniformContinuous_algebraMap_liesOver`), and with the uniform continuity as a proof obligation
 for intrinsic finite places. The `FiniteDimensional` and `ValuativeExtension` instances on
