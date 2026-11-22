@@ -6,7 +6,9 @@ Authors: Global Class Field Theory contributors
 module
 
 public import GlobalClassFieldTheory.Foundations.LocalFieldAtPlace
+public import GlobalClassFieldTheory.Foundations.WeakApproximation
 public import Mathlib.FieldTheory.PurelyInseparable.Exponent
+public import Mathlib.NumberTheory.NumberField.Completion.Ramification
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.Ramification
 public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Ramification
 public import Mathlib.RingTheory.Invariant.Galois
@@ -33,6 +35,8 @@ For `w` over `v` the completion `L_w` is an algebra over `K_v` (the continuous e
   Dedekind form.
 * `IsGlobalField.FinitePlace.LiesOver`, `IsGlobalField.FinitePlace.instAlgebraCompletion`,
   `IsGlobalField.Place.algebraCompletion`, `IsGlobalField.Place.localDegree`.
+* `IsGlobalField.FinitePlace.algebraOfLiesOver`: the local map `v → w` of the discrete valuation
+  rings of places `w ∣ v`.
 * `IsGlobalField.Place.LiesOver`, `IsGlobalField.Place.algebraOfLiesOver`,
   `IsGlobalField.Place.over`: places over places, and a chosen place over each place.
 * `IsGlobalField.FinitePlace.ramificationIdx`, `IsGlobalField.FinitePlace.inertiaDeg`,
@@ -60,6 +64,15 @@ For `w` over `v` the completion `L_w` is an algebra over `K_v` (the continuous e
   `IsDedekindDomain.HeightOneSpectrum.adicCompletion.valuativeExtension_of_liesOver`: `L_w / K_v`
   is a finite valuative extension, in the Dedekind form;
   `IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_liesOver`: `w = v ^ e(w|v)` on `K_v`.
+* `IsGlobalField.FinitePlace.instFiniteDimensionalCompletion`,
+  `IsGlobalField.FinitePlace.instValuativeExtensionCompletion`,
+  `IsGlobalField.FinitePlace.instIsScalarTowerCompletion`,
+  `IsGlobalField.FinitePlace.instContinuousSMulCompletion`: the same for finite places `w ∣ v` of
+  fields (on the way `IsGlobalField.FinitePlace.uniformContinuous_algebraMap_liesOver`);
+  `IsGlobalField.Place.finiteDimensional_completion`,
+  `IsGlobalField.Place.continuousSMul_completion`,
+  `IsGlobalField.Place.algebraMap_completion_algebraMap` (`K_v → L_w` extends `K → L`) and
+  `IsGlobalField.Place.isScalarTower_completion` (towers) for all places.
 * `IsDedekindDomain.HeightOneSpectrum.finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg`,
   `IsGlobalField.Place.sum_localDegree_eq`: local degrees.
 
@@ -71,14 +84,27 @@ This file formalises the first half of blueprint chapter `chap:galois` (nodes `d
 restriction and of the Galois action are discharged by Mathlib-shaped `ValuationSubring` lemmas
 (the value group of `A ∩ K` is a nontrivial subgroup of the value group `ℤ` of `A`, hence cyclic;
 `dashboard/upstream-suggestions.md`, S20). The extension `K_v → L_w` is the completion of the
-uniformly continuous `K → L`: explicit in the Dedekind form (Mathlib's
-`uniformContinuous_algebraMap_liesOver`), and with the uniform continuity as a proof obligation
-for intrinsic finite places. The `FiniteDimensional` and `ValuativeExtension` instances on
-`L_w / K_v` make every `LocalField.*` statement apply (`rem:lean-conventions`, item 8). In the
-Dedekind form, finite dimension is NSW's `K_𝔓 = i_𝔭(K) k_𝔭`: the `K_v`-span of a `K`-basis of `L`
-is closed in `L_w` (a finite-dimensional subspace over `K_v`, made a complete nontrivially normed
-field inside the proof only) and contains the dense image of `L`; the valuative extension comes
-from `w = v ^ e(w|v)` on `K_v`, Mathlib's `valuation_liesOver` extended by density.
+uniformly continuous `K → L` (Mathlib's `uniformContinuous_algebraMap_liesOver`), stated in the
+Dedekind form. The `FiniteDimensional` and `ValuativeExtension` instances on `L_w / K_v` make every
+`LocalField.*` statement apply (`rem:lean-conventions`, item 8). In the Dedekind form, finite
+dimension is NSW's `K_𝔓 = i_𝔭(K) k_𝔭`: the `K_v`-span of a `K`-basis of `L` is closed in `L_w` (a
+finite-dimensional subspace over `K_v`, made a complete nontrivially normed field inside the proof
+only) and contains the dense image of `L`; the valuative extension comes from `w = v ^ e(w|v)` on
+`K_v`, Mathlib's `valuation_liesOver` extended by density.
+
+For intrinsic finite places `w ∣ v` the Dedekind form applies to the discrete valuation rings
+`A = v`, `B = w` themselves: `FinitePlace.algebraOfLiesOver` (the restriction of `K → L`, not an
+instance, like Mathlib's `Localization.AtPrime.algebraOfLiesOver`) comes with the scalar tower,
+torsion-freeness and `LiesOver` instances the Dedekind statements need, stated under
+`letI := FinitePlace.algebraOfLiesOver v w` so that they only fire after that `let`.
+`FinitePlace.instAlgebraCompletion` is then literally `adicCompletion.algebraOfLiesOver` for
+`A = v`, `B = w`, and its companion instances are the Dedekind theorems. At the level of all places
+the algebra `Place.algebraOfLiesOver v w` is a transport along `w|_K = v`; its properties are
+proved by substituting `v := w|_K` and splitting into finite places and Mathlib's
+`AbsoluteValue.Completion.algebraOfLiesOver` at infinite places (whose definition is not exposed,
+so only its API is used). The scalar tower of completions in a tower of fields is uniqueness of
+continuous extensions: both maps `K_u → M_w` are continuous and agree on the dense subfield `K`
+(`Place.denseRange_algebraMap`).
 
 Transitivity and finiteness of the places over a place (`thm:place-action-transitive`) follow the
 blueprint: for `L / K` separable the places over a finite place `v` are the localisations of the
@@ -355,29 +381,115 @@ class LiesOver (w : FinitePlace L) (v : FinitePlace K) : Prop where
 instance liesOver_comap [Algebra.IsAlgebraic K L] (w : FinitePlace L) : w.LiesOver (w.comap K) :=
   ⟨rfl⟩
 
-/-- For `w` over `v`, the algebra `K_v → L_w`: the continuous extension of `K → L` (the uniform
-continuity of `K → L` for the two adic valuations is the proof obligation). -/
+/-- For `w` over `v`, the local map `v → w` of the discrete valuation rings of the two places (the
+restriction of `K → L`), as an algebra: the Dedekind domains `A = v`, `B = w` over which the
+extension `K_v → L_w` of completions is `HeightOneSpectrum.adicCompletion.algebraOfLiesOver`. Not an
+instance, like Mathlib's `Localization.AtPrime.algebraOfLiesOver`. -/
+-- blueprint: def:local-extension
+@[instance_reducible]
+def algebraOfLiesOver (v : FinitePlace K) (w : FinitePlace L) [h : w.LiesOver v] :
+    Algebra v.val w.val :=
+  ((algebraMap K L).restrict v.val w.val fun x hx ↦ by
+    rw [← h.comap_eq] at hx
+    exact hx).toAlgebra
+
+/-- The discrete valuation rings of places `w ∣ v` form a scalar tower `v ⊆ w ⊆ L`. -/
+-- blueprint: def:local-extension
+instance isScalarTower_algebraOfLiesOver (v : FinitePlace K) (w : FinitePlace L)
+    [w.LiesOver v] :
+    letI := algebraOfLiesOver v w
+    IsScalarTower v.val w.val L :=
+  letI := algebraOfLiesOver v w
+  .of_algebraMap_eq fun _ ↦ rfl
+
+/-- The discrete valuation ring of `w ∣ v` is a torsion-free module over that of `v`: `v → w` is
+injective. -/
+-- blueprint: def:local-extension
+instance isTorsionFree_algebraOfLiesOver (v : FinitePlace K) (w : FinitePlace L)
+    [w.LiesOver v] :
+    letI := algebraOfLiesOver v w
+    Module.IsTorsionFree v.val w.val :=
+  letI := algebraOfLiesOver v w
+  Module.isTorsionFree_iff_algebraMap_injective.2 fun _ _ h ↦
+    Subtype.ext ((algebraMap K L).injective (congrArg Subtype.val h))
+
+/-- For `w ∣ v`, the maximal ideal of the discrete valuation ring `w` lies over that of `v`: an
+element of `K` is a nonunit of `v = w ∩ K` iff it is a nonunit of `w`. -/
+-- blueprint: def:local-extension
+instance liesOver_toHeightOneSpectrum (v : FinitePlace K) (w : FinitePlace L)
+    [h : w.LiesOver v] :
+    letI := algebraOfLiesOver v w
+    w.toHeightOneSpectrum.asIdeal.LiesOver v.toHeightOneSpectrum.asIdeal := by
+  let := algebraOfLiesOver v w
+  have hmem (x : K) : x ∈ v.val ↔ algebraMap K L x ∈ w.val := by
+    rw [← h.comap_eq, ValuationSubring.mem_comap]
+  refine ⟨Ideal.ext fun a ↦ ValuationSubring.coe_mem_nonunits_iff.symm.trans
+    (Iff.trans ?_ ValuationSubring.coe_mem_nonunits_iff)⟩
+  rw [ValuationSubring.mem_nonunits_iff_or, ValuationSubring.mem_nonunits_iff_or, hmem, map_inv₀]
+  exact or_congr (map_eq_zero (algebraMap K L)).symm Iff.rfl
+
+/-- For `w ∣ v`, `K → L` is uniformly continuous for the adic valuations of the two places:
+Mathlib's `HeightOneSpectrum.uniformContinuous_algebraMap_liesOver` for the discrete valuation rings
+`A = v`, `B = w` (`algebraOfLiesOver`). -/
+-- blueprint: def:local-extension
+theorem uniformContinuous_algebraMap_liesOver (v : FinitePlace K) (w : FinitePlace L)
+    [w.LiesOver v] :
+    UniformContinuous (algebraMap (WithVal (v.toHeightOneSpectrum.valuation K))
+      (WithVal (w.toHeightOneSpectrum.valuation L))) :=
+  let := algebraOfLiesOver v w
+  HeightOneSpectrum.uniformContinuous_algebraMap_liesOver K L v.toHeightOneSpectrum
+    w.toHeightOneSpectrum
+
+/-- For `w` over `v`, the algebra `K_v → L_w`: the continuous extension of `K → L`, which is
+uniformly continuous for the two adic valuations (`uniformContinuous_algebraMap_liesOver`). It is
+`HeightOneSpectrum.adicCompletion.algebraOfLiesOver` for the discrete valuation rings `A = v`,
+`B = w`. -/
 -- blueprint: def:local-extension
 instance instAlgebraCompletion {v : FinitePlace K} {w : FinitePlace L} [w.LiesOver v] :
     Algebra v.completion w.completion :=
   ((HeightOneSpectrum.adicCompletion.equiv L w.toHeightOneSpectrum).symm.toRingHom.comp
     ((UniformSpace.Completion.mapRingHom
       (algebraMap (WithVal (v.toHeightOneSpectrum.valuation K))
-        (WithVal (w.toHeightOneSpectrum.valuation L))) sorry).comp
+        (WithVal (w.toHeightOneSpectrum.valuation L)))
+        (uniformContinuous_algebraMap_liesOver v w).continuous).comp
       (HeightOneSpectrum.adicCompletion.equiv K v.toHeightOneSpectrum).toRingHom)).toAlgebra
 
-/-- For `L / K` finite and `w` over `v`, `L_w` is finite-dimensional over `K_v`. -/
+/-- For `w` over `v`, the completions form a scalar tower `K ⊆ K_v ⊆ L_w`: `K_v → L_w` extends
+`K → L`. -/
+-- blueprint: def:local-extension
+instance instIsScalarTowerCompletion {v : FinitePlace K} {w : FinitePlace L} [w.LiesOver v] :
+    IsScalarTower K v.completion w.completion :=
+  let := algebraOfLiesOver v w
+  HeightOneSpectrum.adicCompletion.isScalarTower_of_liesOver K L v.toHeightOneSpectrum
+    w.toHeightOneSpectrum
+
+/-- For `w` over `v`, `L_w` is a topological `K_v`-module: `K_v → L_w` is continuous. -/
+-- blueprint: def:local-extension
+instance instContinuousSMulCompletion {v : FinitePlace K} {w : FinitePlace L} [w.LiesOver v] :
+    ContinuousSMul v.completion w.completion :=
+  let := algebraOfLiesOver v w
+  HeightOneSpectrum.adicCompletion.continuousSMul_of_liesOver K L v.toHeightOneSpectrum
+    w.toHeightOneSpectrum
+
+/-- For `L / K` finite and `w` over `v`, `L_w` is finite-dimensional over `K_v`:
+`HeightOneSpectrum.adicCompletion.finiteDimensional_of_liesOver` for the discrete valuation rings
+`A = v`, `B = w`. (NSW VIII §1: `K_𝔓 = i_𝔓(K) k_𝔭`.) -/
 -- blueprint: def:local-extension
 instance instFiniteDimensionalCompletion [FiniteDimensional K L] {v : FinitePlace K}
     {w : FinitePlace L} [w.LiesOver v] : FiniteDimensional v.completion w.completion :=
-  sorry
+  let := algebraOfLiesOver v w
+  HeightOneSpectrum.adicCompletion.finiteDimensional_of_liesOver K L v.toHeightOneSpectrum
+    w.toHeightOneSpectrum
 
 /-- For `w` over `v`, `K_v → L_w` is a valuative extension, so `LocalField.*` applies to
-`L_w / K_v`. -/
+`L_w / K_v`: `HeightOneSpectrum.adicCompletion.valuativeExtension_of_liesOver` for the discrete
+valuation rings `A = v`, `B = w`. -/
 -- blueprint: def:local-extension
 instance instValuativeExtensionCompletion {v : FinitePlace K} {w : FinitePlace L}
     [w.LiesOver v] : ValuativeExtension v.completion w.completion :=
-  sorry
+  let := algebraOfLiesOver v w
+  HeightOneSpectrum.adicCompletion.valuativeExtension_of_liesOver K L v.toHeightOneSpectrum
+    w.toHeightOneSpectrum
 
 variable (K) in
 /-- The local map `w|_K → w` of discrete valuation rings, as an algebra. -/
@@ -779,21 +891,83 @@ instance liesOver_comap_comap {M : Type} [Field M] [Algebra L M] [Algebra K M]
     [Algebra.IsAlgebraic K M] (w : Place M) : (comap L w).LiesOver (comap K w) :=
   ⟨comap_comap w⟩
 
-/-- For `L / K` finite and `w` over `v`, `L_w` is finite-dimensional over `K_v`. -/
+/-- For `L / K` finite and `w` over `v`, `L_w` is finite-dimensional over `K_v`:
+`FinitePlace.instFiniteDimensionalCompletion` at finite places; at infinite places `[L_w : K_v]` is
+`1` or `2` (Mathlib's `NumberField.InfinitePlace.IsUnramified.finrank_eq_one` and
+`NumberField.InfinitePlace.IsRamified.finrank_eq_two`). -/
 -- blueprint: def:local-extension
 instance finiteDimensional_completion [FiniteDimensional K L] (v : Place K) (w : Place L)
-    [w.LiesOver v] : FiniteDimensional v.completion w.completion :=
-  sorry
+    [w.LiesOver v] : FiniteDimensional v.completion w.completion := by
+  obtain ⟨rfl⟩ := ‹w.LiesOver v›
+  rcases w with w | w
+  · exact FinitePlace.instFiniteDimensionalCompletion (v := w.comap K) (w := w)
+  · have : w.val.LiesOver (w.comap (algebraMap K L)).val := ⟨rfl⟩
+    let := AbsoluteValue.Completion.algebraOfLiesOver (w.comap (algebraMap K L)).val w.val
+    have hpos : 0 < Module.finrank (w.comap (algebraMap K L)).Completion w.Completion := by
+      rcases w.isUnramified_or_isRamified K with hw | hw
+      · rw [hw.finrank_eq_one (w.comap (algebraMap K L))]
+        exact one_pos
+      · rw [hw.finrank_eq_two (w.comap (algebraMap K L))]
+        exact two_pos
+    exact (.of_finrank_pos hpos :
+      FiniteDimensional (w.comap (algebraMap K L)).Completion w.Completion)
+
+/-- For `w` over `v`, `L_w` is a topological `K_v`-module: `K_v → L_w` is continuous
+(`FinitePlace.instContinuousSMulCompletion` at finite places, Mathlib's
+`AbsoluteValue.Completion.continuous_map` at infinite places). -/
+-- blueprint: def:local-extension
+instance continuousSMul_completion [Algebra.IsAlgebraic K L] (v : Place K) (w : Place L)
+    [w.LiesOver v] : ContinuousSMul v.completion w.completion := by
+  obtain ⟨rfl⟩ := ‹w.LiesOver v›
+  rcases w with w | w
+  · exact FinitePlace.instContinuousSMulCompletion (v := w.comap K) (w := w)
+  · have : w.val.LiesOver (w.comap (algebraMap K L)).val := ⟨rfl⟩
+    let := AbsoluteValue.Completion.algebraOfLiesOver (w.comap (algebraMap K L)).val w.val
+    exact (inferInstance : ContinuousSMul (w.comap (algebraMap K L)).Completion w.Completion)
+
+/-- For `w` over `v`, `K_v → L_w` extends `K → L` (`FinitePlace.instIsScalarTowerCompletion` at
+finite places, Mathlib's `AbsoluteValue.Completion.map_coe` at infinite places). -/
+-- blueprint: def:local-extension
+theorem algebraMap_completion_algebraMap [Algebra.IsAlgebraic K L] (v : Place K) (w : Place L)
+    [w.LiesOver v] (k : K) :
+    algebraMap v.completion w.completion (algebraMap K v.completion k) =
+      algebraMap L w.completion (algebraMap K L k) := by
+  obtain ⟨rfl⟩ := ‹w.LiesOver v›
+  rcases w with w | w
+  · exact (IsScalarTower.algebraMap_apply K (w.comap K).completion w.completion k).symm.trans
+      (IsScalarTower.algebraMap_apply K L w.completion k)
+  · have : w.val.LiesOver (w.comap (algebraMap K L)).val := ⟨rfl⟩
+    let := AbsoluteValue.Completion.algebraOfLiesOver (w.comap (algebraMap K L)).val w.val
+    have key : algebraMap (w.comap (algebraMap K L)).Completion w.Completion
+        (algebraMap K (w.comap (algebraMap K L)).Completion k) =
+          algebraMap L w.Completion (algebraMap K L k) := by
+      rw [AbsoluteValue.Completion.algebraMap_apply_of_liesOver,
+        AbsoluteValue.Completion.algebraMap_def, AbsoluteValue.Completion.algebraMap_def,
+        AbsoluteValue.Completion.map_coe]
+      rfl
+    exact key
 
 /-- The completions in a tower `K ⊆ L ⊆ M` of places `u`, `v ∣ u`, `w ∣ v` form a scalar tower
-`K_u ⊆ L_v ⊆ M_w`. -/
+`K_u ⊆ L_v ⊆ M_w`: `K_u → M_w` and `K_u → L_v → M_w` are continuous
+(`continuousSMul_completion`) and agree on the dense subfield `K` (`Place.denseRange_algebraMap`,
+`algebraMap_completion_algebraMap`), so they are equal (uniqueness of continuous extensions). -/
 -- blueprint: def:local-extension
 instance isScalarTower_completion {M : Type} [Field M] [Algebra L M] [Algebra K M]
     [IsScalarTower K L M] [Algebra.IsAlgebraic K L] [Algebra.IsAlgebraic L M]
     [Algebra.IsAlgebraic K M] (u : Place K) (v : Place L) (w : Place M) [v.LiesOver u]
     [w.LiesOver v] [w.LiesOver u] :
-    IsScalarTower u.completion v.completion w.completion :=
-  sorry
+    IsScalarTower u.completion v.completion w.completion := by
+  have : T2Space w.completion := by
+    rcases w with w | w
+    · exact inferInstanceAs (T2Space w.completion)
+    · exact inferInstanceAs (T2Space w.Completion)
+  refine .of_algebraMap_eq fun x ↦ congrFun ((denseRange_algebraMap u).equalizer
+    (continuous_algebraMap u.completion w.completion)
+    ((continuous_algebraMap v.completion w.completion).comp
+      (continuous_algebraMap u.completion v.completion)) (funext fun k ↦ ?_)) x
+  rw [Function.comp_apply, Function.comp_apply, Function.comp_apply,
+    algebraMap_completion_algebraMap u w, algebraMap_completion_algebraMap u v,
+    algebraMap_completion_algebraMap v w, IsScalarTower.algebraMap_apply K L M]
 
 end Place
 

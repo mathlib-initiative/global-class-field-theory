@@ -1297,11 +1297,20 @@ $G_w=\mathtt{MulAction.stabilizer}\ \Gal(L/K)\ w$ (an \texttt{abbrev}). (NSW VII
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.finiteDimensional_of_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.valuativeExtension_of_liesOver,
-  IsGlobalField.FinitePlace.LiesOver, IsGlobalField.FinitePlace.instAlgebraCompletion,
+  IsGlobalField.FinitePlace.LiesOver, IsGlobalField.FinitePlace.algebraOfLiesOver,
+  IsGlobalField.FinitePlace.isScalarTower_algebraOfLiesOver,
+  IsGlobalField.FinitePlace.isTorsionFree_algebraOfLiesOver,
+  IsGlobalField.FinitePlace.liesOver_toHeightOneSpectrum,
+  IsGlobalField.FinitePlace.uniformContinuous_algebraMap_liesOver,
+  IsGlobalField.FinitePlace.instAlgebraCompletion,
+  IsGlobalField.FinitePlace.instIsScalarTowerCompletion,
+  IsGlobalField.FinitePlace.instContinuousSMulCompletion,
   IsGlobalField.Place.algebraCompletion, IsGlobalField.Place.localDegree,
   IsGlobalField.FinitePlace.instFiniteDimensionalCompletion,
   IsGlobalField.FinitePlace.instValuativeExtensionCompletion,
-  IsGlobalField.Place.finiteDimensional_completion, IsGlobalField.Place.isScalarTower_completion}
+  IsGlobalField.Place.finiteDimensional_completion, IsGlobalField.Place.continuousSMul_completion,
+  IsGlobalField.Place.algebraMap_completion_algebraMap, IsGlobalField.Place.isScalarTower_completion}
+\leanok
 \uses{def:place-action, thm:finite-place-local-field, def:infinite-place, def:arch-local-field}
 For Dedekind $A\subseteq B$ with fraction fields $K\subseteq L$ ($L/K$ finite) and $w\mid v$
 height-one primes: the continuous extension $K_v\to L_w$ of $K\to L$ (Mathlib's
@@ -1309,14 +1318,21 @@ height-one primes: the continuous extension $K_v\to L_w$ of $K\to L$ (Mathlib's
 and a topological $K_v$-module), with \texttt{FiniteDimensional} and \texttt{ValuativeExtension},
 and $w=v^{e(w|v)}$ on $K_v$ for the multiplicative valuations (general Dedekind form,
 Mathlib-shaped). For finite places of global
-fields, the class \texttt{FinitePlace.LiesOver w v} ($w|_K=v$) and the resulting instance
-\texttt{Algebra v.completion w.completion}; \texttt{Place.algebraCompletion} combines it with
-Mathlib's \texttt{AbsoluteValue.Completion.algebraOfLiesOver} at infinite places, and
-\texttt{Place.localDegree w} $=[L_w:K_{w|_K}]$. Thus every \texttt{LocalField.*} result applies to
-$L_w/K_v$. (NSW VIII~\S1: $K_\mathfrak p=i_\mathfrak p(K)k_\mathfrak p$. Mathlib has the infinite
-case only.)
+fields, the class \texttt{FinitePlace.LiesOver w v} ($w|_K=v$), the local map $v\to w$ of their
+discrete valuation rings (\texttt{FinitePlace.algebraOfLiesOver}, with the maximal ideal of $w$ over
+that of $v$) and the resulting instance \texttt{Algebra v.completion w.completion}, again a
+scalar tower $K\subseteq K_v\subseteq L_w$ and a topological $K_v$-module;
+\texttt{Place.algebraCompletion} combines it with Mathlib's
+\texttt{AbsoluteValue.Completion.algebraOfLiesOver} at infinite places, and
+\texttt{Place.localDegree w} $=[L_w:K_{w|_K}]$. For every place $w\mid v$: $K_v\to L_w$ is
+continuous and extends $K\to L$, and $L_w$ is finite-dimensional over $K_v$ for $L/K$ finite; the
+completions in a tower $K\subseteq L\subseteq M$ form a scalar tower $K_u\subseteq L_v\subseteq M_w$.
+Thus every \texttt{LocalField.*} result applies to $L_w/K_v$. (NSW VIII~\S1:
+$K_\mathfrak p=i_\mathfrak p(K)k_\mathfrak p$. Mathlib has the infinite case only.)
 \end{definition}
 \begin{proof}
+\leanok
+\uses{thm:weak-approximation}
 General Dedekind form. On $K$ the map $K_v\to L_w$ is $K\to L$, so $K\subseteq K_v\subseteq L_w$ is a
 scalar tower; it is continuous, so $L_w$ is a topological $K_v$-module. \emph{Valuative
 extension:} $w(x)=v(x)^{e(w|v)}$ for $x\in K_v$, because both sides are locally constant away
@@ -1326,7 +1342,15 @@ $K_\mathfrak p=i_\mathfrak p(K)k_\mathfrak p$): normalise $|x|_v=2^{-v(x)}$, mak
 nontrivially normed field with its own topology; the $K_v$-span of a $K$-basis of $L$ is a
 finite-dimensional, hence closed, subspace of $L_w$ containing the dense image of $L$, so it is
 $L_w=K_v\cdot L$. Finite places of global fields: specialise to the discrete valuation rings
-$A=v$, $B=w$; infinite places: Mathlib.
+$A=v$, $B=w$, Dedekind domains with fraction fields $K$ and $L$: the restriction of $K\to L$ maps $v=w\cap K$
+into $w$, injectively, and the maximal ideal of $w$ lies over that of $v$ (an element of $K$ is a
+nonunit of $w\cap K$ iff it is a nonunit of $w$), so $K\to L$ is uniformly continuous for the two
+adic valuations and the general form gives the algebra, the scalar tower, continuity,
+\texttt{FiniteDimensional} and \texttt{ValuativeExtension}. Infinite places: Mathlib's
+\texttt{AbsoluteValue.Completion.algebraOfLiesOver} is continuous and extends $K\to L$, and
+$[L_w:K_v]$ is $1$ or $2$. Towers: $K_u\to M_w$ and $K_u\to L_v\to M_w$ are continuous maps into a
+Hausdorff space that agree on $K$, which is dense in $K_u$ (Theorem~\ref{thm:weak-approximation}),
+hence equal (uniqueness of continuous extensions).
 \end{proof}
 
 \begin{theorem}[Local degrees]
