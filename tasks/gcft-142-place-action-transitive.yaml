@@ -280,3 +280,51 @@ notes: |
   Observation, not acted on: gcft-109's `ValuationSubring.mem_of_isIntegral` (`Foundations/Place.lean`) generalises
   this task's `ValuationSubring.algebraMap_mem_of_comap_eq`; the S25 / M17 PR should derive the latter from it, or drop
   it.
+
+  SECOND SYNC (gcft-142 worker, 2026-11-22; resumed session, review item 6 again). `main` moved after the first sync, so
+  the branch was merged again. Status stays complete; the revision content (items 1-5, commit `070c6dc`) is unchanged.
+  The figures below supersede the "Final figures" above. `main` @ `e95bb0f` brought gcft-173's fourth merge and
+  fifth-review sync, gcft-222, gcft-193 and gcft-114. A merge of `main` @ `91319f0` was prepared first and aborted
+  uncommitted when `main` moved to `e95bb0f` mid-session: gcft-114 took S27 there, the number that merge had just given
+  this task. So the branch carries one merge.
+  - Lean: merged without textual conflict, and this time without a semantic one either. `main` edited
+    Archimedean/InvariantMap, IdeleCohomology/TateCohomology, SecondInequality/KummerTheory and
+    Foundations/LocalFieldAtPlace. The last is upstream of Galois/PlacesOver. No name collides with the 17 helpers, and
+    no new `main` code mentions `Place.over`, `liesOver_over` or `exists_comap_eq`.
+  - Blueprint: auto-merged. `content.tex` differs from `main`'s by exactly this branch's `thm:place-action-transitive`
+    edits and the `thm:herbrand-s-units` `\uses` edge.
+  - Bookkeeping conflicts:
+    - `SUMMARY.md` and the baseline were regenerated: **313** = 316 (`main`) - 3. SUMMARY differs from `main`'s only in
+      the total and the two `Galois.PlacesOver` rows (10 -> 7).
+    - upstream-suggestions: `main`'s S25 (gcft-173), S26 (gcft-193) and S27 (gcft-114) are kept verbatim, and this
+      task's entry follows them as **S28**. Deleting the S28 row and section gives `main`'s file byte for byte.
+    - TechDebt.md, by the union rule: `main`'s blocks verbatim except the mirror; the gcft-142 Part II notes, review
+      entry and first merge entry verbatim; the M-entry renumbered **M19**, since `main` took M17 (gcft-193) and M18
+      (gcft-114), with a Numbering paragraph appended; the mirror paragraph and frontier row re-synced as a labelled
+      non-review sync; a new Part III entry for this merge. The first merge's union check, re-parameterised
+      (/tmp/gcft142r/unioncheck_m3.py, base `bbbf90d`), passed: 211 `main` blocks byte-identical except the mirror,
+      both block orders preserved, and the new entry the only block in neither parent.
+  - Renumbering: S25 -> S28 and M17 -> M19. Older numbers stay verbatim in the sections above and in the ledger entries.
+    The module docstring of GlobalClassFieldTheory/Galois/PlacesOver.lean (Implementation notes) now cites S28. That is
+    a docstring-only edit and the only Lean change of this sync. PR coordination note (in M19's Status): M18 (b) and
+    M19 (a) may both target `AdicValuation/Valuation.lean` next to `valuationSubringAtPrime_eq_valuationSubring`.
+  Final figures (HEAD = the merged tree, `main` @ `e95bb0f` + this branch):
+  - `lake build` green (10938 jobs; 46 own modules rebuilt from source, including Galois.PlacesOver and the eight
+    consumer modules of `over`). `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS:
+    - census 313 <= 313; dashboard fresh and agreeing (4 open proposals); aggregator OK;
+    - AXIOM SWEEP PASS, 1298 project decls / 337 sorryAx users (`main` 1285 / 348: +13 / -11, the same deltas as at
+      the first merge);
+    - anchoring OK; naming OK; 0 own-module warnings, 247 sorry notices (`main` 250); 0 strict sites;
+    - pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0.
+  - Galois.PlacesOver: a fresh source compile with the lakefile options exits 0 with exactly its 7 sorry notices.
+    `#print axioms` = [propext, Classical.choice, Quot.sound] for all 22 names of `thm:place-action-transitive`, and
+    `#check` shows `[FiniteDimensional K L]` on `exists_comap_eq`, `over` and `liesOver_over`.
+  - `blueprint_dag_check.py --lean` -> OK: 222 nodes; 65 `\leanok` (35 reused + 30 proved in-repo; `main` 64); 734
+    names; all 435 `\leanok` names resolve (242 reused + 193 proved in-repo, axiom-clean; `main` 171); 299 NEW names
+    realised; depth 38; the same 3 candidates as on `main`.
+  - Kernel closure of the node's 22 names: 60 643 constants, 0 in CFT.*, 0 in LocalClassFieldTheory.* (the first
+    merge's figures exactly). Inherited debt: 0.
+  - `blueprint_uses_walk.py`: 0 real unreachable pairs (the standing 5 aux-cache artifacts; FAIL only on the standing 9
+    upstream names). `tend-task verify tasks`: valid. PDF (`latexmk -g -pdf` on a /tmp copy): 48 pages, 0 errors,
+    0 undefined references, 0 LaTeX warnings.
+  - Debt: strict 0 -> 0, soft 2 -> 2; annotations.json untouched; no change/convert/erw/set_option/show added.
