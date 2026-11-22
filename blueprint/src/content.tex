@@ -334,14 +334,26 @@ $\F_p(t)\subseteq\F_q(t)\subseteq K$.
 \label{thm:ff-separating-transcendental}
 \lean{IsGlobalField.exists_isSeparable_functionField}
 \uses{def:global-field}
+\leanok
 If $K$ is a global field of characteristic $p>0$, there is an embedding $\F_p(t)\to K$ for which
 $K/\F_p(t)$ is finite and separable (so Mathlib's function-field API with $\F_q=\F_p$ applies). (Not
 in NSW; standard: $\F_p$ is perfect, so $K/\F_p$ is separably generated.)
 \end{theorem}
 \begin{proof}
-$K$ is finitely generated of transcendence degree one over the perfect field $\F_p$, so $[K:K^p]=p$
-and every $x\in K\setminus K^p$ is a separating transcendental: $K/\F_p(x)$ is finite and separable
-(MacLane's criterion).
+\leanok
+$K$ is finitely generated of transcendence degree one over the perfect field $\F_p$, so $K/\F_p$ is
+separably generated (MacLane's criterion) and a separating transcendence basis is a single separating
+transcendental $x$. In Lean: the given finite extension $K/\F_p(t)$ makes $K$ essentially of finite
+type over $\F_p$ (through the localisation $\F_p[t]\to\F_p(t)$), so Mathlib's
+\texttt{exists\_isTranscendenceBasis\_and\_isSeparable\_of\_perfectField} gives a finite
+transcendence basis $s$ of $K/\F_p$ with $K/\F_p(s)$ separable. The image of $t$ is a transcendence
+basis too ($K$ is algebraic over $\F_p[t]$), so $s=\{x\}$ is a singleton by the invariance of the
+transcendence degree (\texttt{IsTranscendenceBasis.lift\_cardinalMk\_eq}). Then $K/\F_p(x)$ is
+separable, hence algebraic, and essentially of finite type, hence finite
+(\texttt{Algebra.finite\_of\_essFiniteType\_of\_isAlgebraic}); the required embedding is
+$\F_p(t)\cong\F_p(x)\subseteq K$, $t\mapsto x$ (\texttt{RatFunc.algEquivOfTranscendental}).
+(Deviation from the scaffold sketch, which went through $[K:K^p]=p$: Mathlib's separably-generated
+theorem for perfect base fields does that work, so no $p$-basis argument is formalised here.)
 \end{proof}
 
 \begin{theorem}[Finite extensions of global fields]
