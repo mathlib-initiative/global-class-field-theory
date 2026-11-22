@@ -955,9 +955,9 @@ component of $u\mapsto(u,u^{-1})$) and injective, and it maps $K^\times$ into th
 $K$, which is discrete (Theorem~\ref{thm:adele-discrete-cocompact}); a space with a continuous
 injection into a discrete space is discrete, so $K^\times$ is discrete in $J_K$. The completions
 are Hausdorff: at a finite place $K_v$ carries the valuative topology of Mathlib's
-\texttt{adicCompletion} (named explicitly, \texttt{adicCompletion.instIsValuativeTopology}, so that
-the proof does not go through the local-field instance of Theorem~\ref{thm:adic-is-local-field},
-of which \texttt{IsValuativeTopology} is a parent), and at an infinite place it is $\R$ or $\C$.
+\texttt{adicCompletion}, and at an infinite place it is $\R$ or $\C$. (The valuative topology is
+named explicitly, \texttt{adicCompletion.instIsValuativeTopology}: it is also a parent of the
+local-field instance of Theorem~\ref{thm:adic-is-local-field}, which the proof must not use.)
 Hence the restricted product $\Ad_K$ is Hausdorff, and so is its unit group $J_K$, which embeds
 into $\Ad_K\times\Ad_K^{\mathrm{op}}$. A discrete subgroup of a Hausdorff topological group is
 closed (Mathlib's \texttt{Subgroup.isClosed\_of\_discreteTopology}), so $K^\times$ is closed in
