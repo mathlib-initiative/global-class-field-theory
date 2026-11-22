@@ -108,11 +108,58 @@ notes: |
   description); the worker session was reset so attempt 4 starts fresh with these working rules.
 
   ASSESSMENT (attempt 4, built incrementally; each sub-question is appended as it is settled)
-  Q1 What NSW (8.1.15) proves and how (proof steps, which local symbols it evaluates). status: open
+  Q1 What NSW (8.1.15) proves and how (proof steps, which local symbols it evaluates). status: SETTLED.
+     Finding (NSW2.3 pp. 435-437, read from the PDF): (8.1.15) = for cyclic K|k,
+     0 -> H^2(G,K^x) -> H^2(G,I_K) --inv--> (1/[K:k])Z/Z -> 0 exact. Proof: (a) surjectivity of inv
+     (an inert prime exists, else #H^0(G(K'|k),C_K') = p fails) -- our thm:sum-local-inv-surjective;
+     (b) injectivity + #coker = #H^2(G,C_K) = #H^0 = [K:k] from (8.1.1) + H^1(G,C_K) = 0; (c) inv kills
+     im H^2(G,K^x), proved for ARBITRARY alpha in Br(k): FF -- alpha in Br(k(zeta_n)|k) by (8.1.14);
+     NF -- inflate to K Galois over Q, inv_k(alpha) = inv_{K|Q}(cor alpha), so k = Q and alpha in
+     Br(K|Q) for a cyclic K inside Q(zeta_n); then periodicity writes alpha = abar cup delta chi
+     (a in k^x), (8.1.11) gives inv(abar cup delta chi) = chi((a,K|k)), so it suffices that
+     (a, k(zeta_n)|k) zeta_n = zeta_n. FF: (a,k_p) zeta_n = zeta_n^{#k(p)^{v_p(a)}} (unramified) +
+     product formula. Q: "similar, but the computation of the local norm residue symbols at the primes
+     p | n is much more involved, see [160] VI (5.3), V (2.4)" (= Neukirch ANT, Lubin-Tate). So NSW
+     uses the RAMIFIED symbol of Q_p(zeta_{p^r})/Q_p exactly in step (c), case k = Q, and nowhere else.
   Q2 The hard-node-6 blueprint nodes + Lean decls in InvariantMap/Reciprocity.lean (statements,
-     \uses edges). status: open
+     \uses edges). status: SETTLED.
+     Finding: Reciprocity.lean (main @7e450d0) holds, in order: Place.localSymbolComap / localSymbol
+     (defs, sorry-free: local-cft's LocalField.normResidueMulEquiv at finite places, the archimedean
+     sign map at infinite ones); IdeleGroup.normResidueSymbol (def:idele-norm-residue, map_one'/
+     map_mul' sorry); IdeleGroup.char_normResidueSymbol_eq_inv_cup (thm:idele-norm-residue-cup,
+     NSW (8.1.11)); FunctionField.normResidueSymbol_eq_one_constantFieldExtension
+     (thm:reciprocity-constant-field); Padic.normResidueMulEquiv_cyclotomic
+     (thm:local-symbol-cyclotomic, \notready: u in Z_p^x |-> sigma_{u^-1}, p |-> 1 on
+     Q_p(zeta_{p^r})/Q_p, stated at v.completion for the place v | p of Q);
+     Rat.normResidueSymbol_eq_one_cyclotomic (thm:reciprocity-cyclotomic-rat, \notready:
+     (a, Q(zeta_n)/Q) = 1); IsGlobalField.inv_map_units_eq_zero_of_isCyclic (thm:sum-inv-zero-cyclic,
+     \notready); IsGlobalField.inv_map_units_eq_zero (thm:sum-inv-zero). Edges: sum-inv-zero-cyclic's
+     proof \uses brauer-split-cyclic, sum-local-inv-inf-res, idele-norm-residue-cup,
+     reciprocity-constant-field, reciprocity-cyclotomic-rat, cyclotomic-local-degrees;
+     reciprocity-cyclotomic-rat \uses idele-norm-residue, local-symbol-cyclotomic, frobenius-compare,
+     local-reciprocity. So the ONLY research leaf of the chain is thm:local-symbol-cyclotomic; the
+     ONLY consumer of it is thm:reciprocity-cyclotomic-rat.
   Q3 Which local symbols the number-field reduction to Q(zeta_m)/Q actually needs (unramified only,
-     or the ramified u -> sigma_{u^-1} on Q_l(zeta_{l^r})/Q_l, and for which u). status: open
+     or the ramified u -> sigma_{u^-1} on Q_l(zeta_{l^r})/Q_l, and for which u). status: SETTLED.
+     Finding: Gal(Q(zeta_m)/Q) = prod over l^r || m of Gal(Q(zeta_{l^r})/Q), so take m = l^r. For
+     a in Q^x write a = +-l^k u0 with u0 a positive integer ratio prime to l. Symbols: at p != l
+     (unramified) Frob_p^{v_p(a)} = sigma_p^{v_p(a)} (local-cft normResidueMulEquiv_unramified +
+     thm:frobenius-compare); at infinity sigma_{-1}^{[a<0]} (def:arch-local-reciprocity); at l:
+     (l, .) = 1 is ELEMENTARY (N(1 - zeta_{l^r}) = Phi_{l^r}(1) = l, and local-cft's symbol is a map
+     out of K^x/N(L^x)), but (u, .) for u in Z_l^x is the RAMIFIED symbol. The product is 1 iff
+     (u, Q_l(zeta_{l^r})/Q_l) = sigma_{u^-1} for u = u(a) := a l^{-v_l(a)} in Z_l^x; as u(Q^x) is dense
+     in Z_l^x and both sides are continuous homs, the cyclotomic reciprocity law over Q is EQUIVALENT
+     to the full formula on Z_l^x (needed at least for u = -1 and u = primes q != l). It cannot be
+     dodged by choosing tamer splitting fields: to split a class of order l^k at the finitely many
+     places of S one needs l-power local degrees, which the elementary cyclotomic lemma
+     (thm:cyclotomic-local-degrees, NSW (8.1.9)) gets from the Z_l-cyclotomic layers, WILDLY ramified
+     at l; the tame alternative (a cyclic piece of Q(zeta_q), q = 1 mod l^k, with every p in S a
+     non-l-th power mod q) needs a Chebotarev-type existence of q -- analytic, sequenced LAST. So the
+     WILD part of the symbol (on U^(1)/U^(r)) is needed, not only the tame level r = 1. (The tame level
+     IS elementary: Q_p(zeta_p) = Q_p((-p)^{1/(p-1)}), and comparing with the unramified Kummer
+     extension Q_p(u^{1/(p-1)}) inside Q_p((-p)^{1/(p-1)}, u^{1/(p-1)}) -- where pu = N((-pu)^{1/(p-1)})
+     and p = N((-p)^{1/(p-1)}) are norms -- gives (u, .) = sigma_{u^-1} on Q_p(zeta_p) from
+     norms-in-kernel + the unramified Frobenius only.)
   Q4 Can sum-inv = 0 be derived from #H^2(G,C_L) | n + surjectivity + one nonvanishing computation
      (brief section 3 item 6, alternative (ii))? status: open
   Q5 What local-cft provides (#check'd names: normResidueMulEquiv(_unramified), localReciprocityMap,
