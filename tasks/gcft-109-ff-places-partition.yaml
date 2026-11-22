@@ -160,4 +160,5 @@ notes: |
   0 own-module warnings; `python3 scripts/blueprint_dag_check.py --lean` -> OK (56 `\leanok` nodes = 35
   reused + 21 proved in-repo; all 342 `\leanok` names resolve, 100 proved in-repo = `main`'s 88 + this
   task's 12, axiom-clean); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS on the merged tree
-  (recorded in the merge commit's follow-up).
+  (census 329 <= 329, dashboard fresh, axiom sweep 1155 decls / 413 sorryAx users, 0 own-module warnings
+  with 263 anchored sorry notices, anchoring/naming/debt (0 strict sites)/pins OK).
