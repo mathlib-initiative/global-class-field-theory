@@ -155,7 +155,9 @@ notes: |
   suggestions: S6 filled in (statements, targets, not-in-Mathlib, status proofs ready); S39 relocation
   note.
 
-  Validation on the merged tree (main @ 9c8d125 + gcft-120): lake build green (10980 jobs);
-  bash scripts/global-cft-gate.sh -> GLOBAL-CFT GATE PASS (census 270 <= 270, AXIOM SWEEP 1725 decls /
-  300 sorryAx, 214 notices, 0 own-module warnings, 0 strict, pins OK); blueprint_dag_check --lean OK
-  (83 \leanok = 36 + 47, 661 names resolve).
+  Synced with main twice: @ 9c8d125 (gcft-131, gcft-335; conflict only in the SUnits.lean module
+  docstring, both sides kept, + generated files) and @ 20f1729 (gcft-125; generated files only).
+  Validation on the final merged tree (main @ 20f1729 + gcft-120): lake build green (10980 jobs);
+  bash scripts/global-cft-gate.sh -> GLOBAL-CFT GATE PASS (census 268 <= 268 = main's 270 - 2, AXIOM
+  SWEEP 1764 decls / 298 sorryAx, 212 notices, 0 own-module warnings, 0 strict, pins OK);
+  blueprint_dag_check --lean OK (84 \leanok = 36 + 48, 685 names resolve).
