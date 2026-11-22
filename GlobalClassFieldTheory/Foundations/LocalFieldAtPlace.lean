@@ -74,7 +74,7 @@ reached without the finite quotients of `FunctionField.ringOfIntegersAtInfinity`
 The gateway applies at a finite place `v` of a global field with `R = v` itself, the discrete
 valuation ring of the place: it has finite quotients because its residue field is finite, a nonzero
 ideal of a discrete valuation ring being a power `𝔪ⁿ` of the maximal ideal, with `v ⧸ 𝔪ⁿ` finite
-(`Ring.HasFiniteQuotients.of_isDiscreteValuationRing`, upstream suggestion S32).
+(`Ring.HasFiniteQuotients.of_isDiscreteValuationRing`, upstream suggestion S34).
 
 ## References
 

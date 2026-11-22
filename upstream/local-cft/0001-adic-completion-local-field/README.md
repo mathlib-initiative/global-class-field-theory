@@ -213,9 +213,9 @@ Worker side (global-class-field-theory task gcft-113), 2026-11-22:
    reaches): of 1285 project constants, 48 reach the gateway and **none reaches `sorryAx` only
    through it**, so the bump makes no further global node axiom-clean (no `\leanok` sweep beyond
    the three nodes of the diff).
-   *Update (gcft-115, 2026-11-22, `main@d21ac13` + gcft-115):* `IsGlobalField.FinitePlace.instHasFiniteQuotients`
+   *Update (gcft-115, 2026-11-22, `main@9e1c1d8` + gcft-115):* `IsGlobalField.FinitePlace.instHasFiniteQuotients`
    is now proved (axiom-clean, via `Ring.HasFiniteQuotients.of_isDiscreteValuationRing`), so the
-   same walk on that tree (1380 project constants, 329 reaching `sorryAx`, 57 reaching the gateway)
+   same walk on that tree (1390 project constants, 323 reaching `sorryAx`, 57 reaching the gateway)
    finds one declaration reaching `sorryAx` **only through the gateway**:
    `IsGlobalField.FinitePlace.instIsNonarchimedeanLocalFieldCompletion` (besides the gateway itself
    and four auxiliary `_proof_` constants of `FinitePlace.frobenius`,
