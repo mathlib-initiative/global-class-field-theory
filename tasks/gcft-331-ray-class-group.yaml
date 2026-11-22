@@ -104,3 +104,24 @@ notes: |
     `python3 scripts/sorry_census.py --set-baseline` (363); `bash scripts/global-cft-gate.sh` ->
     GLOBAL-CFT GATE PASS (axiom sweep 1027 decls); `python3 scripts/blueprint_dag_check.py` OK;
     `pdflatex print.tex` OK.
+
+  MERGE (2026-11-22, worker; merge-conflict resolution, not a review). The orchestrator's merge into main
+  failed (merge race: main had received gcft-108, gcft-103, gcft-226, gcft-143, gcft-201 and gcft-101, all
+  branched from 7ecaccb). Merged main @6466f2f into the branch as one merge commit (resolutions against
+  57fa3d2 and d7fa2af were aborted when main moved). Lean, blueprint, upstream/ and scripts merged clean;
+  bookkeeping resolved per TechDebt.md Part II **A merge race between two approved proof tasks ...**:
+  - `scripts/.sorry-baseline` + `dashboard/SUMMARY.md` regenerated: 363 -> 357 against main (this task's
+    -6); 369 -> 357 since the scaffold = gcft-108 -2, gcft-103 -1, gcft-143 -2, gcft-101 -1, gcft-331 -6.
+    The baseline file had merged WITHOUT a conflict as 363 (both sides fell 369 -> 363); regenerated anyway.
+  - `dashboard/upstream-suggestions.md`: S13 ours, S1/S14 main's; the review's S15 (`FractionalIdeal.count`)
+    renumbered S16 (gcft-226 had taken S15), section moved after S15; index row added for main's S15.
+  - TechDebt.md: both parents' sections verbatim (union verified mechanically), gcft-331's two Part II
+    notes and review entry appended byte-for-byte from a43cced, mirror re-synced as a worker sync, a Part
+    II merge note and a Part III merge entry.
+  - tasks/gcft-03-dagcheck-proved-leanok.yaml: scope += def:modulus, def:ray-class-group (15 in-repo
+    \leanok names); depends_on += this task (as the gcft-103 and gcft-101 merges did).
+  Merged-tree validation: GLOBAL-CFT GATE PASS (357 <= 357; AXIOM SWEEP 1032 decls / 492 sorryAx; 287
+  sorry notices, 0 other own-module warnings); `#print axioms` of this task's 8 names = [propext,
+  Classical.choice, Quot.sound]; Modulus.lean compiles from source (only gcft-332's 3 sorry notices);
+  kernel closure Mathlib-only; blueprint_dag_check static OK (40 \leanok); PDF 44 pages; tend-task verify:
+  task set is valid. Status stays complete.

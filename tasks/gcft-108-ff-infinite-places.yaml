@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-108-ff-infinite-places
 title: "Ch0 Foundations: The places over ∞ of a function field"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-01-scaffold
@@ -62,4 +62,44 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 2 in 2 declaration(s).
+
+  Worker session (2026-11-21, on main @7ecaccb) — COMPLETE. Both listed sorries are gone; census
+  369 -> 367 (baseline ratcheted down; 'declaration uses sorry' notices 295 -> 293); strict debt 0 -> 0;
+  no marker touched or added; no dependency change needed; signatures unchanged.
+  - `FunctionField.ringOfIntegersAtInfinity.instIsDedekindDomain :=
+    integralClosure.isDedekindDomain (RatFunc.inftyValuation Fq).valuationSubring (RatFunc Fq) K`.
+    The pieces it needs all synthesise from Mathlib 6c9a0a07 (probed with #synth first):
+    `IsDiscreteValuationRing (inftyValuation Fq).valuationSubring` is
+    `Valuation.valuationSubring_isDiscreteValuationRing` (its `IsCyclic`/`Nontrivial` value-group
+    instances are found automatically), so `IsDedekindDomain O_inf` is `IsPrincipalIdealRing.isDedekindDomain`;
+    `IsFractionRing O_inf (RatFunc Fq)` is `ValuationSubring.instIsFractionRingSubtypeMem`; the
+    algebra `O_inf -> K` is `Algebra.ofSubsemiring` and `IsScalarTower O_inf (RatFunc Fq) K` is
+    `Submonoid.instIsScalarTowerSubtypeMem`; `FunctionField Fq K` is (reducibly)
+    `FiniteDimensional (RatFunc Fq) K`.
+  - `FunctionField.ringOfIntegersAtInfinity.instIsFractionRing :=
+    integralClosure.isFractionRing_of_finite_extension (RatFunc Fq) K` (no separability needed, as stated).
+  - `#print axioms` (scratch under /tmp, against the built module): both instances, and the node's
+    other decls `FunctionField.ringOfIntegersAtInfinity`, `FunctionField.InfinitePlace`, depend only on
+    [propext, Classical.choice, Quot.sound]. Hence `\leanok` added to `def:ff-infinite-places` (a
+    definition: statement only, no proof environment), plus one sentence in the node naming the route.
+    Docstrings of the two instances now state the route and cite NSW VIII §1 (implicit).
+  - Downstream (kernel reach over the project, scratch walk in the style of scripts/axiom_sweep.lean):
+    3 project decls use these instances — `FunctionField.finitePlaceEquiv` (gcft-109),
+    `FunctionField.adeleRingEquiv`, `FunctionField.adeleRingEquiv_apply` (gcft-117); all three still
+    reach sorryAx through their own holes only.
+  - Validation: `lake build` green (0 own-module warnings); `python3 dashboard/generate.py`;
+    `python3 scripts/sorry_census.py --set-baseline` (367); `bash scripts/global-cft-gate.sh` ->
+    GLOBAL-CFT GATE PASS (axiom sweep: 1018 project decls, 519 use sorryAx, 0 violations);
+    `python3 scripts/blueprint_dag_check.py` (static) OK; pdflatex of blueprint/src/print.tex OK.
+  - For the reviewer (tooling, not changed here): `python3 scripts/blueprint_dag_check.py --lean` now
+    reports the four names of `def:ff-infinite-places` as "\leanok NAME DOES NOT RESOLVE", because its
+    check 6 equates `\leanok` with "exists upstream" and probes only Mathlib/CFT_clean/local-cft. This is
+    the expected consequence of the protocol's Blueprint-status rule (in-repo nodes get `\leanok` once
+    sorry-free and axiom-clean) and will recur for every completed node; the probe wants an in-repo
+    branch (a `\leanok` name missing upstream must resolve in `GlobalClassFieldTheory` and be
+    axiom-clean). Likewise the header comment of blueprint/src/content.tex ("\leanok ONLY on nodes whose
+    declarations ALL already exist upstream") predates the proof phase; blueprint/README.md already
+    states the proved-node convention. Upstream suggestion S14 (dashboard/upstream-suggestions.md): the
+    two instances are now one-line applications of Mathlib API, ready to travel with
+    `ringOfIntegersAtInfinity`; status left to the reviewer.
