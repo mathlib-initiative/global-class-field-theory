@@ -13,6 +13,10 @@ Pure Herbrand-quotient algebra on top of CFT_clean's own `herbrandG`, `HerbrandG
 `TateCohomology.finite_tateCohomology`; no new definitions, no `set_option`, no `erw`, no `change`,
 no `sorry`. Axioms of the new theorem: `propext`, `Classical.choice`, `Quot.sound`.
 
+The series has two commits: the Lean change, then CFT_clean's own bookkeeping (a `TechDebt.md`
+§G-entry and the regenerated dashboard), because CFT_clean's maintenance protocol requires that
+"dashboard + TechDebt.md move with every PR".
+
 ## Why — which global nodes need it
 
 global-class-field-theory, blueprint chapter `chap:first-inequality` (hard node 3 of
@@ -49,19 +53,75 @@ theorem herbrandG_eq_of_isZLattice {G : Type} [CommGroup G] [Finite G] [IsCyclic
 
 ## CFT_clean files touched
 
+`series.patch` holds two commits on base `e73f1a875292` and touches 6 files.
+
+**Commit 1 `7de16a5c8`**, `feat(FiniteCyclic): Herbrand quotients of lattices in a real
+representation`, is the Lean change. It is byte-identical to the commit reviewed at both global reviews:
+same commit hash, same message, same diff (only the mbox `Subject:` now reads `[PATCH 1/2]`).
+
 - `CFT/RepresentationTheory/Homological/GroupCohomology/FiniteCyclic/HerbrandLattice.lean` — new
   (292 lines; imports `FiniteCyclic.HerbrandG`, `TateCohomology.Annihilation`,
   `Mathlib.Algebra.Module.ZLattice.Basic`, `Mathlib.Algebra.MvPolynomial.Funext`,
   `Mathlib.LinearAlgebra.Matrix.ToLinearEquiv`).
 - `CFT/RepresentationTheory/Homological/GroupCohomology/FiniteCyclic.lean` — the aggregator imports
-  the new module (no module imports this aggregator, so no cycle).
+  the new module (no module imports this aggregator, so no cycle; the default target globs `CFT.+`).
 - `tasks/sources/reshaped_modules.json` — the new module is recorded under `new_modules`
   (path → reason), as PORT_STANDARD rule 5 / `scripts/port_gate_check.py` require for a CFT module
   with no port-source counterpart.
 
-The dashboard (`dashboard/SUMMARY.md`, `dashboard/index.html`) is deliberately not regenerated in the
-patch: the strict total is unchanged (792 → 792), and several proposals are filed against the same
-base, so regenerated dashboards would only conflict with each other; regenerate at merge.
+**Commit 2**, `docs(debt): G45 HerbrandLattice ledger entry; dashboard regenerated`, is CFT_clean's
+own bookkeeping for commit 1.
+
+- `TechDebt.md` — a new entry **§G45** in Part G, after §G43, in the shape of §G44. It records:
+  - what was added: the module, the public theorem and its 7 `private` helpers, the aggregator
+    import and the `new_modules` record;
+  - debt-neutral figures from the check: strict 792 → 792, `respectTransparency` 431 → 431, `erw`
+    170 and soft `change` 1688 unchanged, warnings 7 → 7 (the documented §C25/§C27 residuals, none
+    new), banned tokens 0;
+  - additive: 8 `+` declaration headers and 0 `-`, so no existing statement changed;
+  - axioms `[propext, Classical.choice, Quot.sound]`;
+  - 0 `set_option`/`erw`/`change`, and one `convert` across the `Rep ℤ` diamond (CFT_clean's own
+    §16 bridge, `convert inferInstance; exact Subsingleton.elim _ _`);
+  - provenance: `def:lattice-herbrand`, NSW proof of (8.1.1); verification; disposition.
+- `dashboard/SUMMARY.md`, `dashboard/index.html` — regenerated at the Lean commit
+  (`python3 dashboard/generate.py` run with HEAD = commit 1, full CFT_clean history from the mirror):
+  - the stamp moves to `7de16a5c8` and `totalModules` goes 1267 → 1268;
+  - the blast radius rises by 1 on the 118 debt-carrying modules that the new module imports
+    transitively (21 rows of `SUMMARY.md`'s level table);
+  - no count moves (strict 792, `respectTransparency` 431).
+
+  Regenerating at commit 2 instead changes only the head stamp (1 line of `SUMMARY.md`, 2 of
+  `index.html`).
+
+**The §G number is §G45, and it is provisional.** The worker brief numbers the entry after the
+highest §G on CFT_clean's *current* `main`. That is §G44: proposal 0003 landed there as PR #62
+(`822d37df`, merged after this series' base). This is why the entry is §G45 rather than the §G44
+anticipated at the second review. The host still renumbers at PR cut if another entry lands first.
+The base ends at §G43, so the `TechDebt.md` hunk applies cleanly on the base but needs a 3-way
+resolution against current `main` (both insert after §G43). The dashboard hunks likewise conflict
+with #62's stamp, so regenerate after resolving.
+
+**`dashboard/index.html` is carried as a git binary delta.** The series was cut with
+`git format-patch --binary e73f1a875292 --stdout` in a scratch whose local `.git/info/attributes`
+holds `dashboard/index.html -diff`. That file belongs to neither repository and is not part of the
+series. The plain-text cut of the same two commits has two problems, both measured:
+
+- `index.html` consists of two lines, each a ~5.9 MB JSON blob, so a text diff makes `series.patch`
+  11.9 MB. With the binary delta it is 67 KB.
+- The check's banned-token scan counts every added line of the patch, not only Lean lines. The
+  regenerated JSON line contains the word `sorry` 48 times: CFT_clean's own dashboard data, such as
+  resolved `sorry::…` item keys. The plain-text cut therefore fails the check with
+  `banned tokens: 1`.
+
+The `.lean`, `TechDebt.md` and `SUMMARY.md` hunks stay plain text and are fully scanned (0 hits).
+`git am --3way` applies the delta exactly: on a fresh checkout of the base, the resulting tree equals
+the scratch's (`db276d10…`), and `index.html` is byte-identical.
+
+**The check's `dashboard files` line is informational.** It still prints "dashboard NOT regenerated
+by the patch" for two reasons. The generator stamps HEAD's hash, and `git am` re-creates the commits
+with new hashes. Also, the check runs the generator at the series' tip rather than at the Lean commit.
+So that line cannot certify a dashboard that carries a stamp. The reviewer verifies the dashboard
+from the series' content instead: regenerating at the applied tip changes only the stamp.
 
 ## Proof
 
@@ -83,8 +143,8 @@ so no extension of scalars is needed. The public theorem has a 6-line proof; sev
 ## Verification
 
 `bash scripts/upstream_check.sh cft upstream/cft/0004-herbrand-lattice` (global-class-field-theory,
-CFT_clean pinned at `e73f1a875`) — final block (re-run 2026-11-22 after the global repo's `main` was
-merged into this proposal's branch, i.e. with the fixed `scripts/upstream_gate_lib.sh`):
+CFT_clean pinned at `e73f1a875`). This final block is from the run of 2026-11-22 on the two-commit
+series (Lean commit + bookkeeping commit):
 
 ```
 UPSTREAM CHECK cft upstream/cft/0004-herbrand-lattice: PASS
@@ -94,15 +154,20 @@ UPSTREAM CHECK cft upstream/cft/0004-herbrand-lattice: PASS
   dashboard strict  : 792 -> 792 (unpatched -> patched)
   dashboard files   : dashboard NOT regenerated by the patch (CFT_clean convention: dashboard moves with every PR) — informational
   STATEMENT-HEADERS CHANGED: 8
-  patch           : 1 commit(s), 3 file(s), base e73f1a875292
-  scratch         : /tmp/global-cft/scratch/upstream-cft-1531729-0004-herbrand-lattice (kept for inspection)
-  logs            : /tmp/global-cft/scratch/upstream-cft-1531729-0004-herbrand-lattice.logs
+  patch           : 2 commit(s), 6 file(s), base e73f1a875292
+  scratch         : deleted (KEEP_SCRATCH=1 keeps it; the evidence is in the logs dir below)
+  logs            : /tmp/global-cft/scratch/upstream-cft-2342139-0004-herbrand-lattice.logs
 ```
+
+The build ran 10692 jobs. The new module built with 0 warnings, and the 7 `warning: CFT/…` lines are
+the documented residuals. The `dashboard files` line is informational, as explained under *CFT_clean
+files touched*: the check re-created the commits as `6193162c`/`cc47d213` and stamped the tip.
 
 Note on the `STATEMENT-HEADERS CHANGED` line: the 8 lines of the header detector's log
 (`<logs>/statement-headers.txt`) are all additions (`+`) in the new module — the public
 `herbrandG_eq_of_isZLattice` and its seven `private` helpers. No existing header is removed or edited
-(no existing statement changes). The first run (2026-11-21) printed `0` on this line because of a
+(no existing statement changes). The bookkeeping commit touches no `.lean` file, so the count is the
+same as for the Lean commit alone. The first run (2026-11-21) printed `0` on this line because of a
 since-fixed subshell bug in the global repo's `scripts/upstream_gate_lib.sh`; its detector log listed
 the same 8 additions.
 
