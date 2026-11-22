@@ -161,3 +161,21 @@ notes: |
   main. Second merge, of main @b04818c (gcft-129 and its ledger commit): the same three bookkeeping
   conflicts, resolved the same way (gcft-129 had taken S32, so this task's entry is S33; 305 - 5 = 300);
   Foundations/SIdeles.lean, blueprint, TechDebt.md and the gcft-129 task file auto-merged.
+  Merge race after the approval (2026-11-22, worker session 2; the orchestrator's merge of the approved tip
+  b4cd4d5 — the reviewer's merge of main @9e1c1d8 — failed): merged main @6d6d9f0 (gcft-126, gcft-115,
+  gcft-117, gcft-122, gcft-196, gcft-132 since 9e1c1d8) into b4cd4d5 as ONE merge commit; three earlier
+  resolutions (against c08e4ff, 061bbb7, 5a5fbf8, each gated PASS) were aborted uncommitted when main moved.
+  Conflicts only in bookkeeping: `scripts/.sorry-baseline` and `dashboard/SUMMARY.md` regenerated on the
+  merged tree (281 = 286 (main) - 5); `dashboard/upstream-suggestions.md` by the union (main's S34–S38 kept,
+  this task's entry renumbered **S39** in the index row, the section and the two S9 pointers, M-pointer
+  **M27**); TechDebt.md by the union rule (main's mirror paragraph + a labelled worker *Sync addendum*,
+  frontier row re-synced, the proposals paragraph's two updates both kept, the Part II note moved behind
+  main's last note, Part III main's blocks then the two gcft-224 entries then a labelled merge entry, Part IV
+  this task's entry renumbered **M27** with a *Numbering* paragraph; checked by script). No Lean, blueprint
+  or proof change: `git diff main` on GlobalClassFieldTheory/ and blueprint/ equals `git diff 9e1c1d8
+  b4cd4d5` there (index/hunk lines stripped). The notes above, kept verbatim, say S33 and mean S39 (M27).
+  Merged-tree gate PASS: build green (10948 jobs), census 281 <= 281, AXIOM SWEEP PASS 1531 decls / 311
+  sorryAx (main 1518 / 313), 0 own-module warnings (225 notices), 0 strict, pins locked;
+  `blueprint_dag_check.py --lean` OK (75 \leanok = 35 + 40, 841 names, 562 resolve, 279 NEW realised);
+  `#print axioms` of the seven names [propext, Classical.choice, Quot.sound]; fresh `lake env lean` of
+  KummerTheory.lean: exit 0, the one notice of `exists_kummerExtension_eq` (task 225).

@@ -213,6 +213,15 @@ Worker side (global-class-field-theory task gcft-113), 2026-11-22:
    reaches): of 1285 project constants, 48 reach the gateway and **none reaches `sorryAx` only
    through it**, so the bump makes no further global node axiom-clean (no `\leanok` sweep beyond
    the three nodes of the diff).
+   *Update (gcft-115, 2026-11-22, `main@9e1c1d8` + gcft-115):* `IsGlobalField.FinitePlace.instHasFiniteQuotients`
+   is now proved (axiom-clean, via `Ring.HasFiniteQuotients.of_isDiscreteValuationRing`), so the
+   same walk on that tree (1390 project constants, 323 reaching `sorryAx`, 57 reaching the gateway)
+   finds one declaration reaching `sorryAx` **only through the gateway**:
+   `IsGlobalField.FinitePlace.instIsNonarchimedeanLocalFieldCompletion` (besides the gateway itself
+   and four auxiliary `_proof_` constants of `FinitePlace.frobenius`,
+   `IdeleGroup.localUnitsRepIsoCoind`, `Place.invComap` and `Place.localSymbolComap`, whose parents
+   reach other sorries). The bump therefore makes node `thm:finite-place-local-field` axiom-clean
+   (its other two names are already): adoption step 4 sweeps `\leanok` onto it.
 
 ## Adoption at the pin bump (global-class-field-theory; operator)
 
@@ -251,7 +260,10 @@ PR in lands together with:
    `dashboard/SUMMARY.md` (`python3 dashboard/generate.py`; open proposals −1, sorries −1);
 3. `python3 scripts/sorry_census.py --set-baseline` — the census falls by exactly 1 (the gateway's
    `sorry`; 316 → 315 on the tree above);
-4. `\leanok` sweep: none beyond the diff (verification item 9); the downstream task files that recorded
+4. `\leanok` sweep: `thm:finite-place-local-field` (statement and proof; since gcft-115, see the update
+   under verification item 9 — re-check with `python3 scripts/blueprint_dag_check.py --lean`, whose
+   informational line lists it as ready for `\leanok` once the gateway is local-cft's), nothing else
+   beyond the diff; the downstream task files that recorded
    the pending-upstream inheritance from `gcft-113-adic-is-local-field-upstream` (the "Pending upstream"
    bullet naming `instIsNonarchimedeanLocalFieldAdicCompletion`) drop that bullet;
 5. `dashboard/upstream-suggestions.md`: S2–S4 become "landed in local-cft
