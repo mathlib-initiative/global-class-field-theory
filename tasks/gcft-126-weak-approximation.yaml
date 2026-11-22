@@ -62,7 +62,8 @@ notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s).
 
-  Worker session 2026-11-22 (detached HEAD at main @e95bb0f; merged main @5557f05 before finishing) — COMPLETE. The
+  Worker session 2026-11-22 (detached HEAD at main @e95bb0f; merged main @5557f05, then main @d21ac13, before
+  finishing) — COMPLETE. The
   listed sorry is gone: `IsGlobalField.denseRange_algebraMap_pi_completion` is sorry-free and axiom-clean (`#print
   axioms`: propext, Classical.choice, Quot.sound). Signature unchanged (`#check`: `∀ (K : Type u_1) [Field K]
   [IsGlobalField K] (S : Finset (Place K)), DenseRange fun x v => algebraMap K (↑v).completion x`). Census 316 -> 315
@@ -90,7 +91,7 @@ notes: |
   `AbsoluteValue.Completion.{algebraMap_ofAbs, denseRange_algebraMap}`,
   `NumberField.InfinitePlace.not_isEquiv_of_isNonarchimedean`. Helpers sit above their user in this file only; no
   other module touched; no import added; module docstring (Main statements, Implementation notes) updated. All ten
-  helper names checked absent upstream (`#check` -> unknown constant; greps in upstream-suggestions S31).
+  helper names checked absent upstream (`#check` -> unknown constant; greps in upstream-suggestions S32).
 
   Blueprint: `thm:weak-approximation` — `\lean{}` = the 11 names, `\leanok` on statement and proof, statement text
   extended by the "on the way" helper statements, proof rewritten to the route above. `\uses` corrected to what the
@@ -128,4 +129,4 @@ notes: |
   OK, naming OK, 0 strict sites, pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0).
   `python3 scripts/blueprint_dag_check.py --lean` -> OK: 68 `\leanok` nodes (35 reused + 33 proved in-repo), 471 `\leanok`
   names resolve (229 proved in-repo, axiom-clean), none of the 289 NEW names upstream. Import-minimal `module` probes
-  for the seven Mathlib-shaped helpers pass (S31).
+  for the seven Mathlib-shaped helpers pass (S32).

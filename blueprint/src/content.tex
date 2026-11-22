@@ -1870,15 +1870,49 @@ and $[L_w:K_v]\le2$; an isomorphism into it therefore sends every nonzero class 
 
 \begin{theorem}[Archimedean Brauer groups]
 \label{thm:arch-brauer}
-\lean{NumberField.InfinitePlace.inv_inf, NumberField.InfinitePlace.inv_res, Real.brauerAddEquiv}
-\uses{def:arch-inv}
+\lean{NumberField.InfinitePlace.inv_inf, NumberField.InfinitePlace.inv_res, Real.brauerAddEquiv,
+  Real.coe_brauerAddEquiv_of_ne_zero, Real.eq_brauerAddEquiv,
+  Real.coe_brauerAddEquiv_apply_layer_of_ne_zero, Real.natCard_algEquivSeparableClosure,
+  Real.fixedFieldBotAlgEquiv, Real.finiteDimensional_separableClosure,
+  Complex.isZero_tateProfinite_unitsRep_two, Complex.isAlgClosure, OpenNormalSubgroup.instBot,
+  OpenNormalSubgroup.coe_bot, OpenNormalSubgroup.instOrderBot,
+  groupCohomology.galoisUnitsMap_eq_galoisUnitsIso_hom}
+\uses{def:arch-inv, def:units-layer-bridge, def:absolute-galois}
+\leanok
 $\Br(\R)\cong\cyc2$ (\texttt{tateProfinite (SeparableClosure.unitsRep ℝ) 2 ≃+ cyclicTarget 2}),
+sending every nonzero class, also of every layer $H^2(G_\R/U,((\R^{\mathrm{sep}})^\times)^U)$, to
+$\tfrac12$, and the unique such isomorphism (\texttt{Real.eq\_brauerAddEquiv});
 $\Br(\C)=0$; the archimedean $\inv$ satisfies the inflation and restriction identities of
 \texttt{LocalField.inv\_inf}/\texttt{LocalField.inv\_res} (restriction from $\R$ to $\C$ is
 multiplication by $2$, i.e.\ zero). (NSW (7.2.17).)
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{def:arch-local-field, def:galois-units-rep}
 All finite Galois extensions of $\R$ are $\R$ and $\C$; the layer $\C/\R$ carries $H^2\cong\cyc2$.
+\emph{Inflation and restriction.} Both identities hold at $0$. A class $x\ne0$ of
+$H^2(\Gal(L_w/K_v),L_w^\times)$ forces $L_w/K_v=\C/\R$ (at $w$ unramified over $K$ the group
+$\Gal(L_w/K_v)$ is trivial, \texttt{IsUnramified.subsingleton\_groupCohomology}), and then
+$\inv(x)=\tfrac12$ (\texttt{coe\_inv\_of\_ne\_zero}). For $w'\mid w$ the place $w'$ is complex, so
+$L_w\to L'_{w'}$ is an isomorphism; a change-of-layer map along isomorphisms of fields is the
+transport \texttt{groupCohomology.galoisUnitsIso}
+(\texttt{groupCohomology.galoisUnitsMap\_eq\_galoisUnitsIso\_hom}), so $\infl x\ne0$ and both sides
+are $\tfrac12$. For $v'\mid v$: if $[K'_{v'}:K_v]=1$ the restriction is an isomorphism in the same way
+and both sides are $\tfrac12$; if $[K'_{v'}:K_v]=2$ then $v'$ is complex, $L_w/K'_{v'}$ is trivial,
+$\res x=0$, and $2\cdot\tfrac12=0$.
+\emph{$\Br(\R)$.} $\C$ is an algebraic closure of $\R$, so $\R^{\mathrm{sep}}\cong\C$
+(\texttt{IsAlgClosure.equiv}) is finite over $\R$, the Krull topology of $G_\R$ is discrete and the
+trivial subgroup is the least open normal subgroup (\texttt{OpenNormalSubgroup.instOrderBot}): the
+terminal index of CFT\_clean's finite layer system, whose colimit $\Br(\R)$ is therefore its layer
+(the coprojection is an isomorphism). Local-cft's layer bridge
+(\texttt{SeparableClosure.quotientCohH2UnitsIso}) identifies that layer with
+$H^2(\Gal(\R^{\mathrm{sep}}/\R),(\R^{\mathrm{sep}})^\times)$, the transport along
+$\R^{\mathrm{sep}}\cong\C$ with $H^2(\Gal(\C/\R),\C^\times)$, and \texttt{Complex.invReal} gives
+$\cyc2$. Uniqueness: $\cyc2$ has a single nonzero element, $\tfrac12$. Layers: $\#G_\R=2$, so an open
+normal subgroup is $G_\R$, whose layer is the cohomology of the trivial group, or $1$, whose layer is
+terminal; every layer injects into $\Br(\R)$.
+\emph{$\Br(\C)$.} $\C$ is algebraically closed, so $\Gal(\C^{\mathrm{sep}}/\C)=1$, the trivial
+subgroup is again terminal, and its layer is the cohomology of the trivial group.
 \end{proof}
 
 \begin{theorem}[Archimedean Herbrand quotients]
