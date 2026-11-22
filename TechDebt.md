@@ -19,26 +19,20 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-22 by the gcft-331 worker at the merge of `main` @ `6466f2f` (gcft-108, gcft-103, gcft-226,
-gcft-143, gcft-201, gcft-101) into the approved `gcft-331-ray-class-group` branch (worker commit `f7b68e7` + ledger
-`a43cced`). This is a merge-conflict resolution, not a review (Part III: the merge entry after the gcft-331 review entry;
-Part II: **A merge race between two approved proof tasks …**). Regenerated on the merged tree by `python3
-dashboard/generate.py` (the committed `dashboard/SUMMARY.md` is its output, byte-identical on re-run; it differs from
-`main`'s only in the total and the `IdealTheoretic.Modulus` row, 9 → 3) and `python3 scripts/sorry_census.py
---set-baseline` (357). `git merge` had taken `scripts/.sorry-baseline` as 363 without a conflict, because both sides had
-fallen from 369 to 363; the regeneration corrects that. The per-directory sums below were recomputed from the
-dashboard's per-module table. The five proof tasks merged so far all branched from `7ecaccb` and were each reviewed
-against the scaffold's 369; their falls add up exactly: 369 → 357 anchored sorries, 295 → 287 sorried declarations,
-baseline 357 (gcft-108 −2, `Foundations.Place` 8 → 6; gcft-103 −1 and gcft-101 −1, `Foundations.GlobalField` 5 → 3;
-gcft-143 −2, `Galois.PlacesOver` 18 → 16; gcft-331 −6, `IdealTheoretic.Modulus` 9 → 3; gcft-226 and gcft-201 move no
-figure of the table — rule 8 (d)). Strict debt stays 0; gcft-331 adds no marker. The only marker-class figure is still
-the 2 soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable; Mathlib's
-`RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them, routed to task `gcft-116`). Open proposals: 2 (below;
-gcft-331 files none). Dependency rows are unchanged: the pins did not move (gate check 7: `cft=e73f1a8
-localClassFieldTheory=3a96363 mathlib=6c9a0a0`), and the kernel closure of gcft-331's eight declarations reaches no
-`CFT.*` / `LocalClassFieldTheory.*` module (checked mechanically at this merge, Part III). The next review re-syncs this
-paragraph as a review-time sync. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the
-dependencies' headline figures.*
+*Last synced: 2026-11-22 at the second review of `gcft-331-ray-class-group` (merge commit `b2fad42` = the approved
+branch `f7b68e7` + ledger `a43cced` with `main` @ `6466f2f` merged in by the worker; verdict approve). Review-time sync:
+`python3 dashboard/generate.py` run by the reviewer inside the gate on the merged tree reproduces the committed
+`dashboard/SUMMARY.md` byte-for-byte (`git status` clean after the gate) and `python3 scripts/sorry_census.py --total` =
+357 = `scripts/.sorry-baseline`. No figure of the two tables moves against the worker's merge sync just replaced: 357
+anchored sorries in 52 files (287 sorried declarations; 369 → 357 since the scaffold = gcft-108 −2, gcft-103 −1,
+gcft-143 −2, gcft-101 −1, gcft-331 −6), strict 0, the 2 soft `change` sites under the one key
+`Foundations.AdeleRing::change::mulSingle` (annotated removable, routed to `gcft-116`), open proposals 2 (both
+`main`'s), pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0` (gate check 7). The per-directory sums below
+were re-added from the dashboard's per-module table at this review and reconcile to 357. Inherited debt 0: the kernel
+closure of gcft-331's eight declarations (34 627 constants, re-walked at this review) lies in `Init`, `Batteries`,
+`Mathlib`, `Aesop` and `GlobalClassFieldTheory.IdealTheoretic.Modulus` only. The dependency ledgers were re-read and
+have not moved (CFT_clean latest §G43; local-cft latest entry the 2026-11-20 bump; see the `Dependencies` block of
+`dashboard/SUMMARY.md` for the pins and the dependencies' headline figures).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -632,6 +626,19 @@ reused upstream / proved here / NEW, keeping the "NEW name already exists upstre
 `gcft-03-dagcheck-proved-leanok`, which the gcft-103 worker filed. That task therefore also discharges follow-up (ii) of
 the gcft-331 entry. As the gcft-103 and gcft-101 workers did at their merges, its description and acceptance now also
 name the two gcft-331 nodes (15 names), and its `depends_on` also lists `gcft-331-ray-class-group`.*
+
+
+**A generated file that merges WITHOUT a conflict is not thereby correct — regenerate `scripts/.sorry-baseline` and
+`dashboard/SUMMARY.md` on every merged tree, and the reviewer re-derives the baseline from the census, never from the
+diff (gcft-331 second review).** At the gcft-331 merge both parents had moved the baseline from 369 to the same 363
+(`main` by four tasks' −2 −1 −2 −1, the branch by gcft-331's −6), so `git merge` took 363 silently while the merged
+tree's census is 357. Had the worker trusted the clean merge, the gate would still have PASSED (357 ≤ 363) — with six
+sorries of slack in the ratchet, i.e. room for a later contribution to re-open six holes unnoticed. Slack in the
+baseline is hidden debt of exactly the kind Part I forbids. The rule therefore is unconditional: after ANY merge,
+`python3 scripts/sorry_census.py --set-baseline` and `python3 dashboard/generate.py`, and the reviewer's check is
+`python3 scripts/sorry_census.py --total` = baseline, plus the arithmetic that the parents' falls add up (369 → 357
+here). The worker did this correctly and recorded it; this note makes it the standing rule rather than a merge-entry
+remark.
 
 ---
 
@@ -2399,6 +2406,114 @@ Other checks on the merged tree:
 inherited 0 → 0. Dependency rows unchanged; open proposals 2, unchanged by the merge. **Debt added / removed:** none
 (a merge). **Inherited:** nothing. gcft-331's proofs reach neither `cft` nor `localClassFieldTheory` (closure above), as
 its review entry records.
+
+
+### 2026-11-22 — task gcft-331-ray-class-group (second review, of merge commit `b2fad42`; verdict approve)
+
+**Scope.** Re-review after the orchestrator's merge race (Part II, **A merge race between two approved proof tasks …**
+(iii)). HEAD `b2fad42` = the approved branch (`16b37b7`/`f7b68e7` + ledger `a43cced`) with `main` @ `6466f2f` (gcft-108,
+gcft-103, gcft-226, gcft-143, gcft-201, gcft-101 and their merges) merged in by the worker as one merge commit. At the
+start of this review `git merge-base --is-ancestor main HEAD` succeeded; `main` then moved twice while the review ran —
+`8242008` (an ops commit: `lake-manifest.json` URL form, the gate's axiom-sweep error reporting, `upstream_check.sh`
+scratch cleanup; pinned revs unchanged) and `ed79784` (gcft-191-arch-units-rep: `Archimedean/Basic.lean`, census 363 →
+361, its ledger and its reviewer sync) — so the sync is done after this ledger commit and recorded in the addendum below. `git diff main...HEAD` (against `6466f2f`):
+8 files — `GlobalClassFieldTheory/IdealTheoretic/Modulus.lean` (+94/−9: exactly the reviewed gcft-331 hunk; `git diff
+a43cced b2fad42 -- …/Modulus.lean` is empty, so the merge did not touch it), `blueprint/src/content.tex` (+13/−1: the two
+definition nodes' `\leanok`, the three API names in `def:ray-class-group`'s `\lean{}`, one paragraph; the only blueprint
+hunk against `main`), `scripts/.sorry-baseline` 363 → 357, `dashboard/SUMMARY.md` (regenerated), `dashboard/
+upstream-suggestions.md` (S13 row + section updated, `main`'s S15 given its deferred index row, the branch's S15
+renumbered S16 with its section moved after S15 and a *Numbering* sentence), `TechDebt.md` (union-rule resolution,
+labelled Part II merge note and Part III merge entry, worker mirror sync), the task file (merge record) and
+`tasks/gcft-03-dagcheck-proved-leanok.yaml` (scope += `def:modulus`, `def:ray-class-group`, 15 names; `depends_on` += this
+task). No `.lean` conflict; no edit to the pin files, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`,
+`annotations.json`, the scripts or `upstream/` (the `upstream/`, `scripts/upstream_gate_lib.sh` and other-node blueprint
+differences against `a43cced` are `main`'s, byte-identical to `main`).
+
+**Gate (merged tree `b2fad42`, my run).** `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS` (23 s: a replay —
+the worker built the merge in this worktree; 10882 jobs, 0 `error:`); census 357 ≤ baseline 357; dashboard fresh and
+agreeing (357; `git status` clean after the gate); aggregator complete; `AXIOM SWEEP PASS — 1032 project decls scanned,
+492 use sorryAx`; anchoring OK; naming lint OK; **own-module warnings 0**, 287 `declaration uses sorry` notices; 0 strict
+sites, all annotated (the one `annotations.json` key is the soft `mulSingle` pair); pins `cft=e73f1a8
+localClassFieldTheory=3a96363 mathlib=6c9a0a0`. Fresh evidence beyond the replay (Part II, **Verify "Mathlib-only" … get
+fresh evidence from a source compile**): `lake env lean GlobalClassFieldTheory/IdealTheoretic/Modulus.lean` → 0 errors,
+exactly the three sorry notices of gcft-332's `toClassGroup`/`finite`/`toClassGroup_surjective` (lines 187/192/198).
+`python3 scripts/blueprint_dag_check.py` (static) → OK (220 nodes, 40 `\leanok`, 179 to-prove, 604 names 253/351,
+acyclic, depth 41). `python3 scripts/sorry_census.py --total` = 357 = baseline.
+
+**Reviewer's own checks (repeated on the merged tree, not read off the ledger).** (a) `#print axioms` in a `lake env lean`
+scratch on the eight names (`NumberField.Modulus`, `Modulus.idealsCoprime`, `Modulus.mem_idealsCoprime`,
+`Modulus.raySubgroup`, `Modulus.mem_raySubgroup`, `Modulus.map_raySubgroup_le_idealsCoprime`, `NumberField.RayClassGroup`,
+`NumberField.instCommGroupRayClassGroup`) → `[propext, Classical.choice, Quot.sound]` each; `RayClassGroup.toClassGroup` and
+`RayClassGroup.finite` still reach `sorryAx`, as they must. (b) `#check`: `Modulus.raySubgroup : {K : Type} → [Field K] →
+Modulus K → Subgroup Kˣ` (the `omit [NumberField K] in` on `mem_raySubgroup` is the honest minimal signature),
+`Modulus.idealsCoprime` and `RayClassGroup` take `[NumberField K]` (through `IsDedekindDomain (𝓞 K)`); the Mathlib lemmas
+the proofs lean on (`FractionalIdeal.count_one`/`count_mul`/`count_inv`/`count_coeIdeal`, `toPrincipalIdeal`,
+`InfinitePlace.embedding_of_isReal`) resolve at `6c9a0a07` with the signatures the proofs use. (c) Kernel closure by the
+Part II `elab` scratch (type + value walk from the eight declarations): 34 627 constants — `Init` 6 223, `Batteries` 135,
+`Mathlib` 28 232, `Aesop` 1, `GlobalClassFieldTheory` 36, all 36 in `IdealTheoretic.Modulus`; no `CFT.*`, no
+`LocalClassFieldTheory.*`, no other own module (the module's three imports are Mathlib's, so this also holds by import
+closure; the worker's merge entry gives the same 34 627). (d) Mathematics re-derived, not re-read: `I^𝔪 = {I : v_𝔭(I) = 0
+∀ 𝔭 ∣ 𝔪_f}` with `FractionalIdeal.count` the 𝔭-adic valuation; `K_{𝔪,1}` as `a = b/c`, `(c) + 𝔪_f = (1)`, `b − c ∈ 𝔪_f`,
+`σ_v(a) > 0` for `v ∈ 𝔪_∞` — equivalent to the valuation form `v_𝔭(a − 1) ≥ v_𝔭(𝔪_f)` (⇐ via `a − 1 = (b − c)/c` with `c`
+a 𝔭-unit; ⇒ via the semilocal ring `𝓞_{K,𝔪} = ⋂_{𝔭 ∣ 𝔪_f} 𝓞_{K,𝔭}`, whose elements are the `b/c` with `c ∉ ⋃ 𝔭`; recorded
+as a theorem for the next tasks in Part II, **`a ≡ 1 mod^× 𝔪_f` is encoded as `b / c` …**); the subgroup proofs use the
+identities the docstrings state (`bb' − cc' = b(b' − c') + c'(b − c)`; `(b) + 𝔪_f ⊇ (c) + 𝔪_f`); `RayClassGroup` is the
+quotient of `I^𝔪` by `P_{𝔪,1}` itself, since `map_raySubgroup_le_idealsCoprime` makes the `subgroupOf` lossless. (e) NSW
+(8.3.14) re-read in the extraction `/tmp/gcft00/nsw.txt`: the number-field corollary "norm groups of `C_S(k)` = open
+subgroups", whose proof ends with `I_k/kˣU_k ≅ Cl⁰(k)` (narrow class group) — exactly what the module docstring and the
+`RayClassGroup` docstring cite; "not in NSW" for the ray class group itself is correct, and the chapter preamble of the
+blueprint says so. (f) Ledger union verified mechanically (Part II, **A review entry's merge recipe is the union rule …**):
+all 37 `#`/`###` sections of `main`'s `TechDebt.md` are present in `b2fad42`'s with byte-identical bodies except the
+mirror and Part II; inside Part II all 34 of `main`'s paragraphs are present, in order, byte-identical; the branch's two
+Part II notes and its review entry are byte-identical to `a43cced`; the only new text is the labelled merge note, the
+merge entry and the mirror sync; `main`'s section order is a subsequence of the result's. `dashboard/annotations.json` is
+byte-identical to `main`'s. (g) `dashboard/upstream-suggestions.md`: the S15 index row written at the merge matches `main`'s
+S15 section (gcft-226, `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ`); S16 is the branch's `count_spanSingleton` ask, text unchanged but for the
+heading and the *Numbering* sentence. (h) Diff hygiene re-read: no `set_option`/`erw`/`change`/`convert`/seam/
+`native_decide`/`Classical.choose`; `simp`/`simpa` terminal only (the three `by simp` of `one_mem'` close side goals, the
+`simpa` closes its `have`); `ring` for the two identities; `rw` chains elsewhere; every line ≤ 100 characters (character
+count, not bytes); docstrings on every public declaration with the proof idea and the NSW pointer; Mathlib naming
+(`mem_*`, `map_*_le_*`); helpers immediately after the definitions they describe. (i) Three ledgers read: this one;
+CFT_clean's (`e73f1a8`, latest §G43: 792 strict / 431 respectTransparency, 170 `erw`, 33 `maxHeartbeats`, 1688 soft
+`change`); local-cft's (`3a96363`, latest entry the 2026-11-20 bump: 0 strict / 0 respectTransparency / 0 sorries, 6
+soft `convert`). Neither moved; the proofs lean on neither (closure (c)).
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — no signature changed; `Cl_𝔪 = I^𝔪 / P_{𝔪,1}` with
+the node's explicit `I^𝔪` and `K_{𝔪,1}`; `K : Type`; NF-only node as the brief's Ch10 row says; no Galois group, `inv`
+normalisation or NF/FF case split arises. 2 right stacks: **PASS** — Mathlib's `FractionalIdeal`, `FractionalIdeal.count`,
+`toPrincipalIdeal`, `ClassGroup`, `InfinitePlace.embedding_of_isReal`; nothing of CFT_clean or local-cft reached, nothing
+redefined. 3 reference discipline: **PASS** (NSW (8.3.14) verified in the text; no other formalisation referenced; the
+proofs are routine applications of Mathlib's `count` API). 4 genuinely proved: **PASS** (axiom-clean by my own run; the
+blueprint's explicit constructions; no added hypothesis; no `Classical.choice`-valued data — the carriers are the
+scaffold's, byte-for-byte). 5 quality: **PASS**; zero own-module warnings: **PASS**. Clean-when-touched: n/a — the touched
+declarations carried no marker of any class. Dependency proposal: **n/a** (this contribution files none; the two open
+proposals, `cft/0003` and `local-cft/0002`, are `main`'s and were re-verified at their own reviews — `STATEMENT-HEADERS
+CHANGED` 1 (its own new header) and 0 respectively, 0 existing headers touched). Sync with `main`: HEAD contained `main` @
+`6466f2f`; `main` moved to `ed79784` during the review — see the addendum. Debt ledger: updated and committed (this entry).
+
+**Mirror.** Re-synced as a review-time sync (the paragraph above the table): sorry frontier 357 (52 files; 287 sorried
+declarations), strict 0, soft 2 (1 file, 1 key); per directory `IdealTheoretic` 24 (`Modulus` 3); dependency rows
+unchanged (`cft` `e73f1a875` 792 / 431; `localClassFieldTheory` `3a963635f` 0 / 0 / 0, 6 soft; `mathlib` `6c9a0a07`);
+2 open proposals (`main`'s), 6 reserved. **Debt added:** none (no marker of any class; `annotations.json` unchanged).
+**Debt removed:** none to remove — the module carried none; the one soft key `Foundations.AdeleRing::change::mulSingle`
+lives in a module this task did not touch and stays routed to `gcft-116`. **Net delta:** strict 0 → 0, soft 2 → 2,
+inherited 0 → 0. **Frontier (against `main` `6466f2f`):** 363 → 357 sorries, 289 → 287 sorried declarations, baseline
+363 → 357 (the task's −6, exactly its target; 369 → 357 cumulatively from the scaffold); per module
+`IdealTheoretic.Modulus` 9 → 3; `\leanok` nodes 38 → 40, to-prove 181 → 179. **Inherited:** none, by kernel closure
+(check (c)), not by inspection. **Lesson recorded** (Part II, **A generated file that merges WITHOUT a conflict is not
+thereby correct …**): the baseline had merged clean at 363 against a merged census of 357 — six sorries of ratchet slack
+that only the regeneration removed.
+
+**Where the remaining difficulty of this module lies (for `gcft-332`, unchanged from the first review).**
+`toClassGroup`'s well-definedness is immediate from `map_raySubgroup_le_idealsCoprime`'s shape (`ClassGroup.mk` kills
+principal ideals); surjectivity needs "every class contains an ideal prime to `𝔪_f`" (CRT over the finitely many `𝔭 ∣ 𝔪_f`;
+check `ClassGroup.mk0_surjective` and Mathlib's `Ideal`-CRT lemmas first); finiteness needs the kernel bound
+`(𝓞/𝔪_f)ˣ × {±1}^{𝔪_∞} ↠ ker`, where the `b / c` encoding must be converted to residues mod `𝔪_f` — the (⇒) direction of
+check (d), which is the first thing to name as a lemma (and S16's `count_spanSingleton_eq_zero_of_notMem` the second).
+
+**Follow-ups (non-blocking).** (i) `gcft-332` as above. (ii) `gcft-03-dagcheck-proved-leanok` now covers 15 names; the
+`--lean` probe's false alarm is unchanged and is that task's deliverable. (iii) S13 row/section and S16 are current; no
+further edit to `dashboard/upstream-suggestions.md` at this review.
 
 ---
 
