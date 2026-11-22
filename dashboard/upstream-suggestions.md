@@ -88,6 +88,12 @@ maximal ideal) as soon as `Ring.HasFiniteQuotients v.val` is available, which is
 the open `S`-idèles …**, note (i)). The shape note above (a multiplicative/continuous form of Mathlib's
 `NumberField.AdeleRing` norm would make the NF half of `def:idele-norm` reuse) stands; it is not needed now that the
 uniform `IsGlobalField.IdeleGroup.absValue` is proved, and would only shorten gcft-123's NF product formula.
+*Addendum at the second review of `gcft-122-idele-norm` (`6f9b152`, 2026-11-22; the merge-race re-review, no new S-entry):*
+gcft-115 landed on `main` under this branch, so `IsGlobalField.FinitePlace.instHasFiniteQuotients` is now sorry-free and the
+precondition of the reuse note above holds — `NumberField.FinitePlace.norm_def` applies to `v.completion` today, and the
+identification `FinitePlace.normalizedAbs x = ‖x‖₊` (with the retirement of the four local lemmas it makes redundant) is
+available to the next task touching `Foundations/IdeleNorm.lean` (gcft-123 first). Still not a Mathlib ask: the Mathlib side
+exists at the pin.
 
 ## Suggestions
 
