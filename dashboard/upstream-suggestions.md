@@ -248,6 +248,10 @@ pinned Mathlib `6c9a0a07`.
   `thm:kummer-galois-abelian` proved (the three declarations named in **Statement** above, axiom-clean, `\leanok`); M14 in
   `TechDebt.md` Part IV records the PR shape (drop `_hΔ` and `[HasEnoughRootsOfUnity K n]` from `isGalois_kummerExtension`).
   Hard node 4 is now (a) closed, (b)–(d) open (tasks 223–225); the PR still waits for them.
+  *gcft-223 review (2026-11-22):* `Field.kummerPairing_nondegenerate` proved (axiom-clean, signature byte-identical to the
+  scaffold; the paragraph above is accurate); M14 records the PR shape (drop `Kˣⁿ ≤ Δ` from it as well). Hard node 4 is
+  now (a)–(c) closed, (d) and the converse open (tasks 224–225); the PR still waits for them, and the pre-split node keeps
+  its `\leanok` until the last of them.
 
 ### S10 — extensions of adic completions
 - **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Ramification.lean`.
