@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-125-idele-class-one-split
 title: "Ch0 Foundations: C_K ≅ C_K^0 × ℝ_{>0} for number fields"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-122-idele-norm
@@ -66,3 +66,80 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  Worker session 2026-11-22 (detached HEAD at main @ebd4ea2; merged with main @2bef5b2 before finishing) — COMPLETE.
+  Both listed sorries are gone: `IsGlobalField.IdeleClassGroup.absValueOneProdEquiv` is now the blueprint's explicit
+  construction (pin taxonomy (ii) -> explicit data) and its pin `absValueOneProdEquiv_apply` is proved from it;
+  signatures unchanged; all 22 `\lean{}` names of `thm:idele-class-one-split` and the 2 new `def:idele-norm` names
+  `#print axioms` = [propext, Classical.choice, Quot.sound]. Census 278 (main @ebd4ea2) -> 276 (delta -2); on the merged
+  tree 272 = main's 274 - 2. Strict debt 0 -> 0; soft debt 5 -> 0 (see below). No dependency proposal (Mathlib + in-repo).
+
+  Route (NSW VIII §2, before (8.2.1): "| | : C_k -> R^x_+ has a continuous section s ... for any infinite prime p, the
+  restriction of | | to R^x_+ ⊆ k_p^x is an isomorphism"; the node's old citation "(8.1.26)" is the function-field
+  case, corrected in the node and docstrings):
+  - `IdeleClassGroup.absValue K : C_K →ₜ* ℝ≥0ˣ` = `QuotientGroup.lift` of `IdeleGroup.absValue` (product formula via
+    `IdeleGroup.principalSubgroup_le_ker_absValue`), continuous by `QuotientGroup.isQuotientMap_mk`; `absValue_mk` (rfl);
+    `absValueOne_eq_ker` = Mathlib's `QuotientGroup.ker_lift`; `mem_absValueOne_iff`.
+  - `RestrictedProduct.continuous_mulSingle` (general: through the restricted product along `𝓟 {i}ᶜ`, product topology,
+    then `continuous_inclusion`; Mathlib lemmas only) => `IdeleGroup.continuous_ofCompletion`,
+    `IdeleClassGroup.continuous_ofCompletion`; `IdeleGroup.absValue_ofCompletion` (`|ι_v x| = |x|_v`, `finprod_eq_single`)
+    and its infinite-place form `absValue_ofCompletion_inr` (`= ‖x‖₊ ^ m_w`).
+  - `NumberField.InfinitePlace.Completion.ofReal : ℝ →+* v.Completion` (dite on `v.IsReal`: inverse of
+    `ringEquivRealOfIsReal`, resp. `ringEquivComplexOfIsComplex⁻¹ ∘ ofReal`), `norm_ofReal`, `isometry_ofReal`.
+  - `IdeleClassGroup.absValueSection K w : ℝ≥0ˣ →ₜ* C_K`, `r ↦ ofReal w (r ^ (m_w)⁻¹)` in `K_wˣ ⊆ C_K`;
+    `absValue_absValueSection` by `NNReal.rpow_inv_natCast_pow`.
+  - `ContinuousMulEquiv.kerProdOfRightInverse` (general, the multiplicative analogue of Mathlib's
+    `ContinuousLinearEquiv.equivOfRightInverse`; kernel passed as a subgroup `N` with `x ∈ N ↔ f x = 1`, so `C_K^0` —
+    defined as an image — needs no transport) + `coe_fst_`, `snd_`, `_symm_apply`, `_apply_coe` projections.
+    `absValueOneProdEquiv := kerProdOfRightInverse (absValue K) (absValueSection K w₀) … (absValueOne K)
+    (mem_absValueOne_iff K)` with `w₀ = Classical.arbitrary (InfinitePlace K)` — the choice of ONE infinite place is
+    NSW's own ("for any infinite prime"; the splitting is not canonical), as Mathlib's
+    `NumberField.Units.dirichletUnitTheorem.w₀`; it is not a `Classical.choice` of the spec: the pin is proved from the
+    construction (`snd_kerProdOfRightInverse`, `kerProdOfRightInverse_apply_coe`). Note for downstream: the pin
+    determines the iso only up to the choice of section; `kerProdOfRightInverse_symm_apply` gives the inverse.
+
+  Debt (clean-when-touched, worker brief rule 7; this task is the first of gcft-124/gcft-125 to touch the file): the
+  five gcft-123 soft `change` sites (4 `annotations.json` keys, owner "gcft-124 or gcft-125") are retired along the
+  reviewer's compiled routes, and the 4 keys deleted (`items` empty again): `HeightOneSpectrum.Support` unfolded by name
+  (`rw [HeightOneSpectrum.Support, Set.mem_ofPred_eq, map_inv₀]`); the `let P` fold dropped (`exact h.symm` unifies
+  through the let); the two `let φ` folds replaced by `set φ … := …`; the `.inr` branch of the by-cases
+  `def Place.normalizedAbs` through the new `rfl` projections `Place.normalizedAbs_inl`, `Place.normalizedAbs_inr`
+  (anchored `def:idele-norm`, which stays `\leanok`; TechDebt Part II rule "a def by cases on Place K ships its
+  _inl/_inr rfl lemmas"). Deviation from the compiled route for that last site: the route's final
+  `exact congrArg (· ^ w.mult) (AbsoluteValue.Completion.norm_coe …)` does NOT compile in the module (the defeq needs the
+  non-exposed `AbsoluteValue.Completion.coe`/`equivAux`; the review scratch was presumably a non-module file); instead
+  `h2` starts with `refine (congrArg NNReal.toReal (Place.normalizedAbs_inr w (algebraMap K w.Completion x))).trans ?_`
+  (the instance `Place.instAlgebraCompletion (Sum.inr w)` unfolds by defeq, our exposed def), after which the original
+  `rw [NNReal.coe_pow, coe_nnNorm, AbsoluteValue.Completion.algebraMap_def, AbsoluteValue.Completion.norm_coe]; rfl`
+  applies. No `change`/`convert`/`show` anywhere in the module (soft 0 in the dashboard). The `Place K`-is-a-`def`
+  instance seam (AdeleRing.lean implementation notes; Part II wrinkle (i)) shows up twice in the new code as explicit
+  retypings, not tactics: `MonoidHom.comp (N := (w.Completion)ˣ) (ofCompletion K (Sum.inr w)) …` and the
+  `have h' : Continuous fun y : (w.Completion)ˣ ↦ ofCompletion K (Sum.inr w) y := continuous_ofCompletion K (Sum.inr w)`
+  in `absValueSection` (synthesis of `TopologicalSpace (Place.completion (Sum.inr w))ˣ` fails otherwise); the
+  absolute-value computation goes through `absValue_ofCompletion_inr` (a `.trans` with `normalizedAbs_inr`) so that the
+  goal is typed at `w.Completion` and `rw [Units.coe_map, MonoidHom.coe_mk, OneHom.coe_mk, norm_ofReal, …]` applies.
+
+  What landed: `GlobalClassFieldTheory/Foundations/IdeleNorm.lean` only (+1 public import
+  `Mathlib.Topology.Algebra.Group.Units` — the `IsTopologicalGroup` instance on units, hence on `J_K` and `C_K`, which
+  the exposed construction uses); the helpers sit in a new section "Splitting off the absolute value" between
+  `compactSpace_absValueOne` (gcft-124's sorry, untouched) and `absValueOneProdEquiv` (namespaces closed and reopened;
+  no declaration reordered); the two projection lemmas next to `Place.normalizedAbs`; module docstring updated (main
+  definitions/statements, implementation notes, references). Blueprint `thm:idele-class-one-split`: `\lean{}` 2 -> 22
+  names, `\leanok` (statement + proof), statement `\uses += def:idele-class-group, def:infinite-place, def:place,
+  def:finite-place-intrinsic, def:global-field` (uses walk: every hit of the 22 names now `direct`/`same-node`), NSW
+  reference made precise, proof environment = the formal route; `def:idele-norm`: `\lean{}` += the two projections, one
+  sentence. `dashboard/upstream-suggestions.md`: S43 (index row + section; `exact?` under `import Mathlib` fails on the
+  splitting (both `≃ₜ*` and bare `≃*` forms), on `continuous_mulSingle` and on `ℝ →+* v.Completion`; `Algebra ℝ
+  v.Completion` is not an instance).
+
+  Not done, on purpose: the gcft-122 follow-up `FinitePlace.normalizedAbs x = ‖x‖₊` (via `NumberField.FinitePlace.norm_def`)
+  — outside this node (it rewrites `def:idele-norm` proofs and adds an edge to `thm:finite-place-local-field`), and not
+  needed here (this node only evaluates `Place.normalizedAbs` at an infinite place); still open for a cleanup task.
+
+  Validation (merged tree = main @2bef5b2 + this branch): `lake build` green (10976 jobs), 0 own-module warnings, 216
+  `declaration uses sorry` notices (main 218); `python3 dashboard/generate.py` (272 sorries, strict 0, soft 0);
+  `python3 scripts/sorry_census.py --set-baseline` (272); `python3 scripts/blueprint_dag_check.py --lean` OK (674 `\leanok`
+  names resolve = 262 reused + 412 in-repo axiom-clean, incl. the 24 new); `blueprint_uses_walk.py --deep` (merged
+  tree): reviewer walk 0 real pairs (the 5 standing aux-cache artifacts), no deep-walk pair involves this node, its
+  names or `def:idele-norm`/`thm:product-formula` (84 standing pairs, all elsewhere); `pdflatex print.tex` (two
+  passes, merged tree) clean (the 15 standing hyperref Unicode warnings, as on main); gate result below.
