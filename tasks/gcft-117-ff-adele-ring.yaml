@@ -98,7 +98,7 @@ notes: |
     (generic, Mathlib-shaped).
   - Blueprint: `def:ff-adele-ring` gets `\leanok` on its statement and a new `proof` environment (`\leanok`,
     proof `\uses{thm:height-one-to-finite-place, def:ff-infinite-places}`); `blueprint_dag_check.py --lean` OK
-    (178 proved in-repo names, all axiom-clean).
+    (178 proved in-repo names on the branch, 200 on the merged tree, all axiom-clean).
   - `dashboard/upstream-suggestions.md` S30 (S29 on the branch; renumbered at the merge with `main` @ `a8f934f`,
     where gcft-142 had taken S29): the `RestrictedProduct` lemma and the finiteness of the places over `∞` (with
     S14); import-minimal probes and the `exact?` gap run and recorded there.
@@ -108,3 +108,6 @@ notes: |
   - For gcft-116 (NF comparison, same file): the same route applies — reindex `FinitePlace K` along
     `NumberField.finitePlaceEquiv` with `Equiv.piCongrLeft`, the archimedean part a finite product; continuity
     of the inverse through `continuous_dom_prod_right` + `RestrictedProduct.continuous_rng_of_le_principal`.
+  - Validation: branch gate PASS (1313 decls / 346 sorryAx); merged with `main` @ `a8f934f` (bookkeeping
+    conflicts only, see the merge commit), merged-tree `lake build` green, GLOBAL-CFT GATE PASS (census 310 <=
+    310, sweep 1326 decls / 334 sorryAx, 0 own-module warnings, 0 strict sites, pins locked).
