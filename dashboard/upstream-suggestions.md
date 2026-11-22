@@ -43,6 +43,8 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S23 | A valuation subring `A ≠ K` containing a Dedekind domain `R` is a localisation `R_v`; every valuation subring of `K` contains `𝓞 K` | `RingTheory/DedekindDomain/AdicValuation/Valuation` (next to `valuationSubringAtPrime_eq_valuationSubring`), `NumberTheory/NumberField/Basic` | `thm:nf-places` (proved here, gcft-110) | proposed (→ `TechDebt.md` M13; proved at gcft-110; PR = verbatim move, the Dedekind lemma with no new import — both import-minimal probes and the `exact?` gap re-run by the reviewer, 2026-11-22) |
 | S24 | Integral representations conjugate over `ℝ` are isogenous over `ℤ` (an integral intertwiner of nonzero determinant) | `RepresentationTheory/Intertwining` or `LinearAlgebra/Matrix/…` | the matrix half of `def:lattice-herbrand` (CFT_clean proposal `upstream/cft/0004-herbrand-lattice`, private helper `exists_int_intertwiner`) | proposed |
 | S25 | Homology preserves exact limits (dual of `HomologyFunctorAccessible`) + closure of `preservesLimitsOfShape K` under limits | `Algebra/Homology/…`, `Abelian/GrothendieckCategory/HomologyFunctorAccessible`, `ObjectProperty/FunctorCategory/PreservesLimits` | the staged file `CFT/Algebra/Homology/HomologyFunctorLimits.lean` of `upstream/cft/0001-tate-cohomology-pi` (input of `thm:tate-cohomology-pi`) | proposed (staged in the CFT_clean proposal; PR to be opened from CFT_clean) |
+| S26 | Automorphism groups and Galois cohomology of units transported along compatible ring isomorphisms (`AlgEquiv.autCongrOfRingEquiv`, `groupCohomology.galoisUnitsIso`; proofs ready) | `Algebra/Algebra/Equiv` (next to `AlgEquiv.autCongr`), `RepresentationTheory/Homological/GroupCohomology/Functoriality` (next to `groupCohomology.mapIso`) | nothing sorried; the transport step of `NumberField.InfinitePlace.inv` (`def:arch-inv`, proved at gcft-193; PR = move) | proposed (→ `TechDebt.md` M17; both import-minimal probes and the not-in-Mathlib greps re-run by the reviewer, 2026-11-22) |
+| S27 | The automorphism `t ↦ t⁻¹` of `F(t)` (`RatFunc.invert`); the residue field of `R_v` is `R ⧸ v`; `x ∈ R_v` for almost all `v` | `FieldTheory/RatFunc/AsPolynomial`, `RingTheory/DedekindDomain/FiniteAdeleRing` (or `…/AdicValuation/Valuation`) | `thm:global-valuation-subring-dvr` (sorry-free since gcft-114) | proposed (→ `TechDebt.md` M18; proved at gcft-114; both import-minimal probes and the not-in-Mathlib greps re-run by the reviewer, 2026-11-22 — no new import for the `RatFunc` part and the support lemma) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -802,3 +804,89 @@ gcft-173 notes and entries of `TechDebt.md`, kept verbatim, still say S15 / S16 
   AB4* step of `TateCohomology.tateCohomologyPiIso` — the input of `thm:tate-cohomology-pi`, hence of
   `thm:s-idele-cohomology` and the whole `Ĥ^q(G, J_L) = ⊕_v Ĥ^q(G_w, L_wˣ)` computation.
 - **Status.** proposed (staged in `upstream/cft/0001-tate-cohomology-pi`; not opened against Mathlib)
+
+### S26 — automorphism groups and Galois cohomology of units along compatible ring isomorphisms
+*(added 2026-11-22 by the gcft-193 worker, on the tree merged with `main` @ `f628403`, where S25 was the last entry.)*
+- **Target.** `Mathlib/Algebra/Algebra/Equiv.lean`, next to `AlgEquiv.autCongr` (the conjugation), and
+  `Mathlib/RepresentationTheory/Homological/GroupCohomology/Functoriality.lean`, next to `groupCohomology.mapIso`
+  (the cohomology transport; `Rep.ofAlgebraAutOnUnits` lives in `RepresentationTheory/Rep/Basic.lean`, which that file
+  already imports).
+- **Statement.** (verbatim from `GlobalClassFieldTheory/Archimedean/InvariantMap.lean`)
+  ```lean
+  def AlgEquiv.autCongrOfRingEquiv {R S R' S' : Type*} [CommSemiring R] [Semiring S] [Algebra R S]
+      [CommSemiring R'] [Semiring S'] [Algebra R' S'] (e : R ≃+* R') (f : S ≃+* S')
+      (hf : ∀ r, f (algebraMap R S r) = algebraMap R' S' (e r)) : (S ≃ₐ[R] S) ≃* (S' ≃ₐ[R'] S')
+  -- `σ ↦ f ∘ σ ∘ f⁻¹`; `@[simp]` lemmas `autCongrOfRingEquiv_apply`, `autCongrOfRingEquiv_symm_apply` (both `rfl`)
+  def groupCohomology.galoisUnitsIso {R S R' S' : Type} [CommRing R] [CommRing S] [Algebra R S]
+      [CommRing R'] [CommRing S'] [Algebra R' S'] (e : R ≃+* R') (f : S ≃+* S')
+      (hf : ∀ r, f (algebraMap R S r) = algebraMap R' S' (e r)) (n : ℕ) :
+      groupCohomology (Rep.ofAlgebraAutOnUnits R S) n ≅ groupCohomology (Rep.ofAlgebraAutOnUnits R' S') n
+  -- `mapIso (autCongrOfRingEquiv e f hf) (Units.mapEquiv f.toMulEquiv).toAdditive.toIntLinearEquiv _ n`
+  ```
+  `AlgEquiv.autCongr` is the case `R = R'`, `e = RingEquiv.refl R` (up to `AlgEquiv.toRingEquiv`). The universe of
+  `galoisUnitsIso` is `Type` only because `groupCohomology` needs `k = ℤ` and the group in one universe; a Mathlib version
+  would state it for `S S' : Type u` with `k := ℤ` lifted, or leave it at `Type` as Mathlib's `Hilbert90.lean` does.
+- **Not already in Mathlib.** At `6c9a0a07`: `grep -rn "def autCongr"` finds only `AlgEquiv.autCongr` (same base ring,
+  `ϕ : A₁ ≃ₐ[R] A₂`), so a change of base ring `R ≃+* R'` is not covered; `Rep.ofAlgebraAutOnUnits` occurs only in
+  `Rep/Basic.lean` and `GroupCohomology/Hilbert90.lean`, with no transport lemma; `groupCohomology.mapIso` is the general
+  tool and needs the two inputs supplied here.
+- **Retires here.** Nothing sorried: the archimedean invariant map `NumberField.InfinitePlace.inv` (`def:arch-inv`,
+  proved at gcft-193) transports `Complex.invReal` along `K_v ≅ ℝ`, `L_w ≅ ℂ` with them, and
+  `NumberField.InfinitePlace.coe_inv_eq_invReal` is stated through `galoisUnitsIso`; any later comparison of Galois
+  cohomology of units across isomorphic field extensions (e.g. a completion identified with a concrete model) needs the
+  same two declarations.
+- **Status.** proposed (import-minimal probes by the gcft-193 worker, 2026-11-22: `autCongrOfRingEquiv` elaborates
+  verbatim, axiom-clean, in a `module` scratch whose only import is `Mathlib.Algebra.Algebra.Equiv`; both declarations
+  in one whose only import is `Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality`.)
+  *gcft-193 review (2026-11-22):* both import-minimal probes re-run by the reviewer on the pinned build
+  (`/tmp/gcft193-review/ProbeS26a.lean`, `ProbeS26b.lean`: no output / `#print axioms` clean; `galoisUnitsIso` needs
+  `noncomputable` outside the repo's section), the two `grep`s of **Not already in Mathlib** reproduced; recorded as
+  **M17** in `TechDebt.md` Part IV (PR = verbatim move of the four declarations; `autCongr` is the `R = R'` case).
+
+### S27 — the automorphism `t ↦ t⁻¹` of `F(t)`; residue fields and almost-everywhere integrality at `R_v` *(filed by the gcft-114 worker, 2026-11-22; numbered S26 on the branch, renumbered S27 at the worker's merge with `main` @ `91319f0`, where gcft-193 had meanwhile taken S26)*
+- **Target.** `Mathlib/FieldTheory/RatFunc/AsPolynomial.lean` (after `transcendental_X`, in its `Algebra` section) for
+  the `RatFunc` part — the rational-function analogue of `LaurentPolynomial.invert` (`Algebra/Polynomial/Laurent.lean`);
+  `Mathlib/RingTheory/DedekindDomain/FiniteAdeleRing.lean` (next to `HeightOneSpectrum.Support.finite`) for the
+  support lemma, and `Mathlib/RingTheory/DedekindDomain/AdicValuation/Valuation.lean` (next to
+  `valuationSubringAtPrime_eq_valuationSubring`; it then needs `Ideal/Quotient/HasFiniteQuotients/Basic`) or the
+  `FiniteAdeleRing` file for the residue-field lemma.
+- **Statement.**
+  ```lean
+  theorem RatFunc.transcendental_inv_X (F : Type*) [Field F] : Transcendental F (X⁻¹ : RatFunc F)
+  def RatFunc.invert {F : Type*} [Field F] : RatFunc F ≃ₐ[F] RatFunc F
+    -- the lift to the fraction field of `p ↦ p(X⁻¹)`, an involution (`AlgEquiv.ofAlgHom f f`)
+  theorem RatFunc.invert_algebraMap (p : F[X]) : invert (algebraMap F[X] (RatFunc F) p) = aeval X⁻¹ p
+  @[simp] theorem RatFunc.invert_X : invert (X : RatFunc F) = X⁻¹
+  @[simp] theorem RatFunc.invert_symm : (invert (F := F)).symm = invert   -- rfl
+  theorem IsDedekindDomain.HeightOneSpectrum.finite_residueField_valuationSubringAtPrime
+      [Ring.HasFiniteQuotients R] (v : HeightOneSpectrum R) :
+      Finite (IsLocalRing.ResidueField (v.valuationSubringAtPrime K))
+  theorem IsDedekindDomain.HeightOneSpectrum.finite_setOf_notMem_valuationSubringAtPrime (R) (x : K) :
+      {v : HeightOneSpectrum R | x ∉ v.valuationSubringAtPrime K}.Finite
+  ```
+  A Mathlib version of the residue-field lemma would rather state the equivalence
+  `IsLocalRing.ResidueField (v.valuationSubringAtPrime K) ≃+* R ⧸ v.asIdeal` (it is
+  `(IsLocalization.AtPrime.equivQuotMaximalIdeal v.asIdeal _).symm`, `v` being maximal) and derive finiteness.
+- **Not already in Mathlib.** grep at `6c9a0a07`: no `X⁻¹` anywhere under `FieldTheory/RatFunc/`, and no `≃ₐ` there
+  except `algEquivOfTranscendental` (onto `K⟮f⟯`, an intermediate field, not an automorphism), Lüroth's
+  `algEquiv` and the `FractionRing` comparison; `LaurentPolynomial.invert` is the only `invert` automorphism (Laurent
+  polynomials, not `RatFunc`); `Transcendental` of an inverse is only reachable through `IsAlgebraic.inv_iff`. For the
+  Dedekind lemmas: `valuationSubringAtPrime` occurs only in `DedekindDomain/AdicValuation/Valuation.lean`, with no
+  residue-field statement; `HeightOneSpectrum.Support.finite` is stated for the adic valuation, not for the
+  localisation. All seven names were checked absent (`#check` → unknown constant) against the pinned build.
+- **Retires here.** Proved in `GlobalClassFieldTheory/Foundations/LocalFieldAtPlace.lean` (task gcft-114), node
+  `thm:global-valuation-subring-dvr`. `RatFunc.invert` makes `IsGlobalField.exists_isSeparable_functionField_mem` a
+  three-line twist (a separable presentation with `t` in a given valuation subring: `t ∉ A ⇒ t⁻¹ ∈ A`), so the
+  finite places over `∞` of a function field get finite residue fields from `FunctionField.ringOfIntegers`'s finite
+  quotients (S1) without any finite-quotient statement for `ringOfIntegersAtInfinity`; the two Dedekind lemmas give
+  `IsGlobalField.FinitePlace.finite_residueField` and `IsGlobalField.FinitePlace.finite_setOf_notMem` (hence
+  `Place.eventually_algebraMap_mem_integers`, the diagonal embedding `K → 𝔸_K`) from S23's
+  `exists_valuationSubringAtPrime_eq` and the two place classifications. The `IsGlobalField.*` statements of the node
+  stay project-level (Mathlib has no `IsGlobalField`).
+- **Status.** proposed; recorded as **M18** in `TechDebt.md` Part IV at the gcft-114 review (2026-11-22), where the reviewer
+  re-ran both probes (`/tmp/gcft114-review/ProbeS27a.lean`, `ProbeS27b.lean`: no output / `#print axioms` clean) and the
+  not-in-Mathlib greps. Import-minimal probes (worker, 2026-11-22): the `RatFunc` block elaborates verbatim, axiom-clean,
+  in a scratch whose only import is `Mathlib.FieldTheory.RatFunc.AsPolynomial` (no new import in the target file); the
+  two Dedekind lemmas in a scratch importing `Mathlib.RingTheory.DedekindDomain.FiniteAdeleRing` and
+  `Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic` (the latter is new for `FiniteAdeleRing.lean`, needed
+  only by the residue-field lemma's `Ring.HasFiniteQuotients` hypothesis; the equivalence form above needs neither).
