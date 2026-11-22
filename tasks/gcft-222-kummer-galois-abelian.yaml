@@ -128,3 +128,27 @@ notes: |
   - `#print axioms` (scratch /tmp/gcft222/Axioms.lean): isGalois_kummerExtension,
     isAbelianGalois_kummerExtension, kummerExtension_algHom_ext -> [propext, Classical.choice, Quot.sound].
   - Blueprint PDF (latexmk into /tmp): 46 pages, 0 errors, 0 undefined references.
+  Merge of main @f628403 (2026-11-22, same session). Since the base 6fd2664, main had received
+  gcft-205, gcft-152, gcft-128, gcft-109 and gcft-173 (and their ledger commits). Only bookkeeping files
+  conflicted: `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`, resolved by taking main's side and
+  REGENERATING on the merged tree (`python3 dashboard/generate.py`, `--set-baseline`): 321 = 323 (main)
+  - 2; the regenerated SUMMARY.md differs from main's only in the total and the two
+  `SecondInequality.KummerTheory` rows (9 -> 7). `blueprint/src/content.tex` (disjoint nodes),
+  `dashboard/upstream-suggestions.md` (S9 paragraph only on this side), TechDebt.md, the task files and
+  the Lean modules auto-merged; `KummerTheory.lean` is untouched by main.
+  Gate on the merged tree (resolved files staged): GLOBAL-CFT GATE PASS.
+  - Build green (10936 jobs). Census 321 <= 321; dashboard fresh and agreeing (321; 4 open proposals);
+    aggregator OK.
+  - AXIOM SWEEP PASS 1224 decls / 405 sorryAx (main's 1219 / 407 per its gcft-173 notes: +5 constants,
+    and the two theorems no longer use sorryAx).
+  - Anchoring OK, naming lint OK, 0 own-module warnings (255 sorry notices), 0 strict sites, pins
+    cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0.
+  - `blueprint_dag_check.py --lean` on the merged tree: OK; 62 `\leanok` nodes (35 reused, 27 proved
+    in-repo), 139 proved in-repo names, all axiom-clean.
+  - `blueprint_uses_walk.py` (review tool, not a gate check): reviewer walk 0 real pairs (5 aux-cache
+    artifacts, none in Chapter 5, the standing baseline). For the reviewer: the `--deep` walk lists
+    `thm:kummer-galois-abelian -> def:cyclotomic-mathlib` (and the same for `thm:kummer-correspondence`),
+    because the pinned statement's type mentions `IsAbelianGalois`, which is anchored only by the Chapter
+    10 reuse node `def:cyclotomic-mathlib`. That edge predates this task (the statement is unchanged), is
+    one of the 84 deep-walk pairs blueprint-wide, and is left as is: the right fix is probably to anchor
+    `IsAbelianGalois` in a Chapter 5 reuse node, a blueprint edit outside this task's scope.
