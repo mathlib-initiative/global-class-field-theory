@@ -15,11 +15,14 @@ public import Mathlib.NumberTheory.Cyclotomic.Basic
 
 For a finite Galois extension `L / K` of global fields, the composite
 `H²(G, Lˣ) → H²(G, J_L) → (1/n)ℤ/ℤ` of the localisation and the idèlic invariant map is zero: the
-sum of the local invariants of a global Brauer class vanishes (NSW (8.1.15)). The proof reduces,
-through the cup-product formula `χ((α, L/K)) = inv_{L/K}(α ∪ δχ)` for the idèlic norm residue
-symbol, to explicit reciprocity laws: for constant-field extensions of function fields (all local
-symbols unramified, the product formula), and for `ℚ(ζ_n)/ℚ`, which needs the ramified local symbols
-of `ℚ_p(ζ_{p^r})/ℚ_p`.
+sum of the local invariants of a global Brauer class vanishes (NSW (8.1.15)). For function fields
+the proof reduces, through the cup-product formula `χ((α, L/K)) = inv_{L/K}(α ∪ δχ)` for the idèlic
+norm residue symbol, to constant-field extensions (all local symbols unramified, the product
+formula). For number fields it reduces, by corestriction, to `K = ℚ`, where it is proved without
+evaluating any ramified local symbol: explicit correction classes split by fields unramified at `ℓ`
+remove the invariant at `ℓ`, after which only the norm groups of `ℚ_ℓ(ζ_{ℓ^r})/ℚ_ℓ` are needed. The
+reciprocity law for `ℚ(ζ_n)/ℚ` and the ramified local symbols of `ℚ_p(ζ_{p^r})/ℚ_p` follow as
+corollaries.
 
 ## Main definitions
 
@@ -31,21 +34,24 @@ of `ℚ_p(ζ_{p^r})/ℚ_p`.
 
 * `IsGlobalField.IdeleGroup.char_normResidueSymbol_eq_inv_cup`: NSW (8.1.11).
 * `FunctionField.normResidueSymbol_eq_one_constantFieldExtension`.
-* `Padic.normResidueMulEquiv_cyclotomic` (**research level**),
-  `Rat.normResidueSymbol_eq_one_cyclotomic`.
-* `IsGlobalField.inv_map_units_eq_zero_of_isCyclic` (**research level**),
-  `IsGlobalField.inv_map_units_eq_zero`: the reciprocity law.
+* `Padic.mem_range_norm_cyclotomic_iff`: `N(ℚ_p(ζ_{p^r})ˣ) = ⟨p⟩ × (1 + p^rℤ_p)`.
+* `Rat.inv_map_units_eq_zero`: the reciprocity law over `ℚ`.
+* `IsGlobalField.inv_map_units_eq_zero_of_isCyclic`, `IsGlobalField.inv_map_units_eq_zero`: the
+  reciprocity law.
+* `Rat.normResidueSymbol_eq_one_cyclotomic`, `Padic.normResidueMulEquiv_cyclotomic`: corollaries.
 
 ## Implementation notes
 
 This file formalises the reciprocity-law part of blueprint chapter `chap:invariant-map` (nodes
 `def:idele-norm-residue`, `thm:idele-norm-residue-cup`, `thm:reciprocity-constant-field`,
-`thm:local-symbol-cyclotomic`, `thm:reciprocity-cyclotomic-rat`, `thm:sum-inv-zero-cyclic`,
-`thm:sum-inv-zero`). **Hard node 6, research level** (`rem:lean-conventions`, F): the ramified
-cyclotomic local symbols are not in local-cft (which never uses Lubin–Tate); the local statement is
-isolated as `Padic.normResidueMulEquiv_cyclotomic`, a dependency-change candidate for local-cft.
-Since Mathlib's `ℚ_[p]` carries no `ValuativeRel`, it is stated for the completion of `ℚ` at the
-finite place above `p`, with `σ_{u⁻¹}` characterised by its action on `μ_{p^r}`.
+`thm:cyclotomic-norm-group`, `thm:sum-inv-zero-rat`, `thm:sum-inv-zero-cyclic`, `thm:sum-inv-zero`,
+`thm:reciprocity-cyclotomic-rat`, `thm:local-symbol-cyclotomic`). **Hard node 6**
+(`rem:lean-conventions`, F; route decided by task gcft-267): NSW evaluates the ramified local
+symbols of `ℚ_ℓ(ζ_{ℓ^r})/ℚ_ℓ` (a Lubin–Tate computation that local-cft does not contain); the route
+here deviates from NSW so that no ramified symbol is evaluated, and the explicit local symbols
+become a corollary of the global law. Since Mathlib's `ℚ_[p]` carries no `ValuativeRel`, the
+`p`-adic statements are made for the completion of `ℚ` at the finite place above `p`, with
+`σ_{u⁻¹}` characterised by its action on `μ_{p^r}`.
 
 ## References
 
@@ -141,11 +147,62 @@ theorem FunctionField.normResidueSymbol_eq_one_constantFieldExtension (K : Type)
       (IsGlobalField.IdeleGroup.unitEmbedding K a) = 1 :=
   sorry
 
-/-- **Ramified cyclotomic local symbols** (**RESEARCH LEVEL**): let `v` be the finite place of `ℚ`
-above the prime `p` and `L = ℚ_p(ζ_{p^r})`. The local norm residue isomorphism of `L / ℚ_p` sends a
-unit `u ∈ ℤ_pˣ` to `σ_{u⁻¹}` (`σ_{u⁻¹} ζ = ζ^k` on `μ_{p^r}` for `k u ≡ 1 mod p^r`) and `p` to `1`.
-(Used in NSW (8.1.15) for `k = ℚ`; NSW defers it to a Lubin–Tate computation which local-cft does
-not contain. Dependency-change candidate for local-cft.) -/
+/-- **Norm groups of the cyclotomic extensions of `ℚ_p`**: let `v` be the finite place of `ℚ` above
+the prime `p` and `L = ℚ_p(ζ_{p^r})`. A unit `x` of `ℚ_p` is a norm from `L` iff `x = p^k u` with
+`k ∈ ℤ` and `u ∈ ℤ_pˣ`, `u ≡ 1 mod p^r`: `N_{L/ℚ_p}(Lˣ) = ⟨p⟩ × (1 + p^rℤ_p)`. (Elementary given
+local-cft's finite reciprocity `LocalField.normResidueMulEquiv`: `p = N(1 - ζ)`; `1 + p^rℤ_p` lies
+in `N(Lˣ)`, its elements being `[L : ℚ_p]`-th powers of principal units (for `p = 2`, `r ≥ 2`,
+together with `N(ℤ_2[ζ]ˣ) ⊆ N(ℤ_2[i]ˣ) ⊆ 1 + 4ℤ_2`); equality by
+`[ℚ_pˣ : N(Lˣ)] = [L : ℚ_p] = φ(p^r)`. Not an NSW statement: it is the only ramified input of the
+route to NSW (8.1.15) chosen by task gcft-267, which never evaluates a ramified local symbol.) -/
+-- blueprint: thm:cyclotomic-norm-group
+theorem Padic.mem_range_norm_cyclotomic_iff (p : ℕ) [Fact p.Prime] (r : ℕ)
+    (v : IsGlobalField.FinitePlace ℚ) (hv : v.val.valuation (p : ℚ) < 1) (L : Type) [Field L]
+    [Algebra v.completion L] [IsCyclotomicExtension {p ^ r} v.completion L]
+    [FiniteDimensional v.completion L] (x : (v.completion)ˣ) :
+    x ∈ (Units.map (Algebra.norm v.completion : L →* v.completion)).range ↔
+      ∃ (k : ℤ) (u : (v.completion)ˣ), u ∈ v.integers.toSubring.toSubmonoid.units ∧
+        Valued.v ((u : v.completion) - 1) ≤ Valued.v ((p : v.completion) ^ r) ∧
+          (x : v.completion) = (p : v.completion) ^ k * u :=
+  sorry
+
+/-- **The reciprocity law over `ℚ`**: for every finite Galois `L / ℚ`, `∑_v inv_v(x) = 0` for every
+`x ∈ H²(Gal(L/ℚ), Lˣ)`. (NSW (8.1.15) proof, after its reduction to `k = ℚ`. Deviation from NSW
+(task gcft-267): no ramified local symbol is evaluated. An `ℓ`-primary class is first corrected by
+an explicit class `ā ∪ δχ'` of an `ℓ`-power cyclic subfield of `ℚ(ζ_q)`, `q ∣ Φ_{ℓ^K}(ℓ)`, which
+is unramified at `ℓ` and whose invariants are all computed by Frobenius (`a = ℓ b ≡ 1 mod q`); the
+corrected class has invariant `0` at `ℓ`, is split by `ℚ(ζ_{ℓ^r})` (for `ℓ = 2` by `ℚ(ζ_{2^r})⁺`,
+after the Hamilton quaternions remove the archimedean invariant), and there
+`Padic.mem_range_norm_cyclotomic_iff` replaces the ramified symbol.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.inv_map_units_eq_zero (L : Type) [Field L] [Algebra ℚ L] [IsGlobalField L]
+    [FiniteDimensional ℚ L] [IsGalois ℚ L] (x : groupCohomology (Rep.ofAlgebraAutOnUnits ℚ L) 2) :
+    IsGlobalField.IdeleGroup.inv ℚ L
+      (((groupCohomology.functor ℤ Gal(L/ℚ) 2).map
+        (IsGlobalField.IdeleClassGroup.shortComplex ℚ L).f).hom x) = 0 :=
+  sorry
+
+/-- **Reciprocity for cyclotomic extensions of `ℚ`**: for `n ≥ 1` and `a ∈ ℚˣ`,
+`(a, ℚ(ζ_n)/ℚ) = 1`. (NSW (8.1.15) proof, case `k = ℚ`, where it is the input. Here, following task
+gcft-267, it is a corollary of `Rat.inv_map_units_eq_zero` through the cup-product formula
+`IsGlobalField.IdeleGroup.char_normResidueSymbol_eq_inv_cup`: `χ((a, ℚ(ζ_n)/ℚ)) = inv(ā ∪ δχ) = 0`
+for every character `χ`, `ā ∪ δχ` being a global class.) -/
+-- blueprint: thm:reciprocity-cyclotomic-rat
+theorem Rat.normResidueSymbol_eq_one_cyclotomic (n : ℕ) [NeZero n] (L : Type) [Field L]
+    [Algebra ℚ L] [IsCyclotomicExtension {n} ℚ L] [FiniteDimensional ℚ L] [IsGalois ℚ L]
+    (a : ℚˣ) :
+    IsGlobalField.IdeleGroup.normResidueSymbol ℚ L (IsGlobalField.IdeleGroup.unitEmbedding ℚ a) =
+      1 :=
+  sorry
+
+/-- **Ramified cyclotomic local symbols**: let `v` be the finite place of `ℚ` above the prime `p`
+and `L = ℚ_p(ζ_{p^r})`. The local norm residue isomorphism of `L / ℚ_p` sends a unit `u ∈ ℤ_pˣ` to
+`σ_{u⁻¹}` (`σ_{u⁻¹} ζ = ζ^k` on `μ_{p^r}` for `k u ≡ 1 mod p^r`) and `p` to `1`. (An input of NSW
+(8.1.15) for `k = ℚ`, deferred there to a Lubin–Tate computation that local-cft does not contain.
+Here, following task gcft-267, it is a corollary of the global law: for `u ∈ ℤ_pˣ` take a positive
+integer `a ≡ u mod p^r`; `Padic.mem_range_norm_cyclotomic_iff` gives `(u, ·) = (a, ·)` and
+`p = N(1 - ζ)`, and `Rat.normResidueSymbol_eq_one_cyclotomic` gives
+`(a, ·) = (∏_{ℓ ≠ p} σ_ℓ^{v_ℓ(a)})⁻¹ = σ_{a⁻¹}`.) -/
 -- blueprint: thm:local-symbol-cyclotomic
 theorem Padic.normResidueMulEquiv_cyclotomic (p : ℕ) [Fact p.Prime] (r : ℕ)
     (v : IsGlobalField.FinitePlace ℚ) (hv : v.val.valuation (p : ℚ) < 1) (L : Type) [Field L]
@@ -160,26 +217,15 @@ theorem Padic.normResidueMulEquiv_cyclotomic (p : ℕ) [Fact p.Prime] (r : ℕ)
         LocalField.normResidueMulEquiv v.completion L (QuotientGroup.mk π) = 1 :=
   sorry
 
-/-- **Reciprocity for cyclotomic extensions of `ℚ`** (**RESEARCH LEVEL** through
-`Padic.normResidueMulEquiv_cyclotomic`): for `n ≥ 1` and `a ∈ ℚˣ`, `(a, ℚ(ζ_n)/ℚ) = 1`. (NSW
-(8.1.15) proof, case `k = ℚ`.) -/
--- blueprint: thm:reciprocity-cyclotomic-rat
-theorem Rat.normResidueSymbol_eq_one_cyclotomic (n : ℕ) [NeZero n] (L : Type) [Field L]
-    [Algebra ℚ L] [IsCyclotomicExtension {n} ℚ L] [FiniteDimensional ℚ L] [IsGalois ℚ L]
-    (a : ℚˣ) :
-    IsGlobalField.IdeleGroup.normResidueSymbol ℚ L (IsGlobalField.IdeleGroup.unitEmbedding ℚ a) =
-      1 :=
-  sorry
-
 namespace IsGlobalField
 
 variable (K L : Type) [Field K] [Field L] [Algebra K L]
 
-/-- **The reciprocity law for cyclic extensions** (**RESEARCH LEVEL**, hard node 6): for `L / K`
-cyclic, `H²(G, Lˣ) → H²(G, J_L) → (1/n)ℤ/ℤ` is zero. Its proof needs the reciprocity law for
-`ℚ(ζ_n)/ℚ`, whose ramified local symbols are not available in local-cft; the function-field case
-only needs `FunctionField.normResidueSymbol_eq_one_constantFieldExtension`
-(`rem:lean-conventions`, F). (NSW (8.1.15), second part.) -/
+/-- **The reciprocity law for cyclic extensions** (hard node 6): for `L / K` cyclic,
+`H²(G, Lˣ) → H²(G, J_L) → (1/n)ℤ/ℤ` is zero. Function fields: the class comes from a constant-field
+extension, `FunctionField.normResidueSymbol_eq_one_constantFieldExtension`; number fields: inflation
+and corestriction to `ℚ` as in NSW, then `Rat.inv_map_units_eq_zero` (route of task gcft-267, no
+ramified local symbol; `rem:lean-conventions`, F). (NSW (8.1.15), second part.) -/
 -- blueprint: thm:sum-inv-zero-cyclic
 theorem inv_map_units_eq_zero_of_isCyclic [IsGlobalField K] [IsGlobalField L]
     [FiniteDimensional K L] [IsGalois K L] [IsCyclic Gal(L/K)]

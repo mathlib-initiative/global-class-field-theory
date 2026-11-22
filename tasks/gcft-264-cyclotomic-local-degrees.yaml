@@ -28,7 +28,7 @@ description: |
   combine as in NSW's proof of (8.1.9), with a quadratic twist for the real places. Hard (NF) / medium
   (FF): split into an NF helper and an FF helper if convenient (anchor them in the node).
 
-  ## Hard node 6 decomposition (docs/spine-brief.md §3: thm:sum-inv-zero-cyclic — the reciprocity law (RESEARCH-LEVEL))
+  ## Hard node 6 decomposition (docs/spine-brief.md §3: thm:sum-inv-zero-cyclic; route revised by gcft-267)
   Pre-split into these tasks (`a ← b, c` means a depends on b, c within the group):
   - gcft-264-cyclotomic-local-degrees: `thm:cyclotomic-local-degrees`
   - gcft-265-brauer-split-cyclic ← 264: `thm:brauer-split-cyclic`
@@ -36,9 +36,13 @@ description: |
   - gcft-268-idele-norm-residue: `def:idele-norm-residue`
   - gcft-269-idele-norm-residue-cup ← 268: `thm:idele-norm-residue-cup`
   - gcft-270-reciprocity-constant-field ← 268: `thm:reciprocity-constant-field`
-  - gcft-271-local-symbol-cyclotomic-upstream ← 267: `thm:local-symbol-cyclotomic`
-  - gcft-272-reciprocity-cyclotomic-rat ← 268, 271, 267: `thm:reciprocity-cyclotomic-rat`
-  - gcft-273-sum-inv-zero-cyclic ← 265, 269, 270, 272, 264, 267: `thm:sum-inv-zero-cyclic`
+  - gcft-282-cyclotomic-norm-group ← 267: `thm:cyclotomic-norm-group` (filed by gcft-267)
+  - gcft-283-sum-inv-zero-rat ← 282, 269, 267: `thm:sum-inv-zero-rat` (filed by gcft-267)
+  - gcft-273-sum-inv-zero-cyclic ← 265, 269, 270, 283, 264, 267: `thm:sum-inv-zero-cyclic`
+  - gcft-272-reciprocity-cyclotomic-rat ← 268, 269, 283, 267: `thm:reciprocity-cyclotomic-rat`
+    (corollary)
+  - gcft-271-local-symbol-cyclotomic-upstream ← 272, 282, 267: `thm:local-symbol-cyclotomic`
+    (corollary; no dependency change)
 
   ## Dependencies
   `depends_on` mirrors the blueprint `\uses{}` edges (statement + proof) of the node(s) above, mapped

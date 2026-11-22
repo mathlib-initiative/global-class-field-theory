@@ -23,6 +23,9 @@ before `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCom
 
 ## Main statements
 
+* `IsDedekindDomain.HeightOneSpectrum.ker_residue_comp_algebraMap_adicCompletionIntegers`,
+  `IsDedekindDomain.HeightOneSpectrum.residue_comp_algebraMap_adicCompletionIntegers_surjective`:
+  `R → κ(𝒪_v)` is surjective with kernel `v`.
 * `IsDedekindDomain.HeightOneSpectrum.finite_residueField_adicCompletionIntegers`,
   `IsDedekindDomain.HeightOneSpectrum.instCompactSpaceAdicCompletionIntegers`,
   `IsDedekindDomain.HeightOneSpectrum.instLocallyCompactSpaceAdicCompletion`.
@@ -61,24 +64,78 @@ namespace IsDedekindDomain.HeightOneSpectrum
 variable {R : Type*} [CommRing R] [IsDedekindDomain R] (K : Type*) [Field K] [Algebra R K]
   [IsFractionRing R K] (v : HeightOneSpectrum R)
 
+/-- The kernel of `R → 𝒪_v → κ(𝒪_v)` is `v`: an element `r ∈ R` lies in the maximal ideal of
+`𝒪_v` iff it is not a unit of `𝒪_v`, i.e. iff its `v`-adic valuation is `< 1`. (Not in NSW;
+standard.) -/
+-- blueprint: thm:adic-residue-finite
+theorem ker_residue_comp_algebraMap_adicCompletionIntegers :
+    RingHom.ker ((IsLocalRing.residue (v.adicCompletionIntegers K)).comp
+      (algebraMap R (v.adicCompletionIntegers K))) = v.asIdeal := by
+  ext r
+  rw [RingHom.mem_ker, RingHom.comp_apply, IsLocalRing.residue_eq_zero_iff,
+    IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, adicCompletionIntegers.isUnit_iff_valued_eq_one,
+    algebraMap_adicCompletionIntegers_apply, valuedAdicCompletion_eq_valuation',
+    valuation_eq_one_iff_notMem, not_not]
+
+/-- The map `R → 𝒪_v → κ(𝒪_v)` is surjective: approximate `x ∈ 𝒪_v` to within `< 1` by some
+`k ∈ K` (density of `K` in `K_v`), so that `k` is `v`-integral, and then approximate `k` to within
+`< 1` by some `a ∈ R` (`exists_valuation_sub_lt_of_integer`). (Not in NSW; standard.) -/
+-- blueprint: thm:adic-residue-finite
+theorem residue_comp_algebraMap_adicCompletionIntegers_surjective :
+    Function.Surjective ((IsLocalRing.residue (v.adicCompletionIntegers K)).comp
+      (algebraMap R (v.adicCompletionIntegers K))) := by
+  have hval (k : K) : Valued.v (algebraMap K (v.adicCompletion K) k) = v.valuation K k :=
+    valuedAdicCompletion_eq_valuation' v k
+  intro y
+  obtain ⟨x, rfl⟩ := IsLocalRing.residue_surjective y
+  have hnhds : {z : v.adicCompletion K | Valued.v (z - x) < 1} ∈ nhds (x : v.adicCompletion K) :=
+    Valued.mem_nhds.mpr ⟨1, fun z hz ↦ by simpa using hz⟩
+  obtain ⟨_, hk, k, rfl⟩ := mem_closure_iff_nhds.mp (denseRange_algebraMap K v x) _ hnhds
+  have hk : Valued.v (algebraMap K (v.adicCompletion K) k - x) < 1 := hk
+  have hk1 : v.valuation K k ≤ 1 := by
+    rw [← hval, ← sub_add_cancel (algebraMap K (v.adicCompletion K) k) (x : v.adicCompletion K)]
+    exact (Valued.v.map_add _ _).trans (max_le hk.le x.property)
+  obtain ⟨a, ha⟩ := exists_valuation_sub_lt_of_integer v hk1 1
+  refine ⟨a, ?_⟩
+  rw [RingHom.comp_apply, ← sub_eq_zero, ← map_sub, IsLocalRing.residue_eq_zero_iff,
+    IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, adicCompletionIntegers.isUnit_iff_valued_eq_one]
+  have ha' : Valued.v (algebraMap K (v.adicCompletion K) (algebraMap R K a - k)) < 1 := by
+    rw [hval]
+    exact_mod_cast ha
+  have hsum : ((algebraMap R (v.adicCompletionIntegers K) a - x : v.adicCompletionIntegers K) :
+      v.adicCompletion K) = algebraMap K (v.adicCompletion K) (algebraMap R K a - k) +
+        (algebraMap K (v.adicCompletion K) k - x) := by
+    rw [map_sub, sub_add_sub_cancel]
+    rfl
+  rw [hsum]
+  exact ((Valued.v.map_add _ _).trans_lt (max_lt ha' hk)).ne
+
 /-- The residue field of the completed valuation ring `𝒪_v` is `R ⧸ v`: the map
 `R → 𝒪_v → κ(𝒪_v)` is surjective (density of `K` in `K_v`) with kernel `v`. (Not in NSW;
 standard.) -/
 -- blueprint: thm:adic-residue-finite
 def residueFieldEquivAdicCompletion :
     R ⧸ v.asIdeal ≃+* IsLocalRing.ResidueField (v.adicCompletionIntegers K) :=
-  (Ideal.quotEquivOfEq (sorry : v.asIdeal = RingHom.ker
-      ((IsLocalRing.residue (v.adicCompletionIntegers K)).comp
-        (algebraMap R (v.adicCompletionIntegers K))))).trans
-    (RingHom.quotientKerEquivOfSurjective (sorry : Function.Surjective
-      ((IsLocalRing.residue (v.adicCompletionIntegers K)).comp
-        (algebraMap R (v.adicCompletionIntegers K)))))
+  (Ideal.quotEquivOfEq (ker_residue_comp_algebraMap_adicCompletionIntegers K v).symm).trans
+    (RingHom.quotientKerEquivOfSurjective
+      (residue_comp_algebraMap_adicCompletionIntegers_surjective K v))
 
-/-- If `R` has finite quotients, the residue field of `𝒪_v` is finite. -/
+/-- `residueFieldEquivAdicCompletion` sends the class of `r ∈ R` to the residue class of
+`r ∈ 𝒪_v`. -/
+-- blueprint: thm:adic-residue-finite
+@[simp]
+theorem residueFieldEquivAdicCompletion_mk (r : R) :
+    residueFieldEquivAdicCompletion K v (Ideal.Quotient.mk v.asIdeal r) =
+      IsLocalRing.residue (v.adicCompletionIntegers K) (algebraMap R _ r) :=
+  rfl
+
+/-- If `R` has finite quotients, the residue field of `𝒪_v` is finite: it is `R ⧸ v`
+(`residueFieldEquivAdicCompletion`), and `v ≠ 0`. -/
 -- blueprint: thm:adic-residue-finite
 theorem finite_residueField_adicCompletionIntegers [Ring.HasFiniteQuotients R] :
     Finite (IsLocalRing.ResidueField (v.adicCompletionIntegers K)) :=
-  sorry
+  have : Finite (R ⧸ v.asIdeal) := Ring.HasFiniteQuotients.finiteQuotient v.ne_bot
+  .of_equiv _ (residueFieldEquivAdicCompletion K v).toEquiv
 
 /-- If `R` has finite quotients, the valuation ring `𝒪_v` of `K_v` is compact: it is complete, a
 discrete valuation ring and has finite residue field. (Not in NSW; standard.) -/

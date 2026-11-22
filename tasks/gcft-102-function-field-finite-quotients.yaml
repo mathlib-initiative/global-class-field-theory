@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-102-function-field-finite-quotients
 title: "Ch0 Foundations: Function-field rings of integers have finite quotients"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-101-polynomial-finite-quotients
@@ -62,4 +62,62 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session (2026-11-22, from main @6466f2f) — COMPLETE.
+  - Proved `FunctionField.ringOfIntegers.instHasFiniteQuotients`
+    (GlobalClassFieldTheory/Foundations/GlobalField.lean), statement unchanged, by the blueprint route:
+    the body is `.of_module_finite Fq[X] _`, verbatim the shape of Mathlib's
+    `instance : Ring.HasFiniteQuotients (𝓞 K) := .of_module_finite ℤ _` (`NumberField/Basic.lean:321`).
+    Every input is found by instance synthesis: `Ring.HasFiniteQuotients Fq[X]` (gcft-101's
+    `Polynomial.instHasFiniteQuotients`), `IsDomain (ringOfIntegers Fq K)` (subalgebra of a field),
+    and `Module.Finite Fq[X] (ringOfIntegers Fq K)` from Mathlib's
+    `IsNoetherian Fq[X] (ringOfIntegers Fq K)` instance (needs `Algebra.IsSeparable (RatFunc Fq) K`,
+    already a hypothesis of the pinned statement) through `Module.IsNoetherian.finite`. The docstring now
+    records the route. `#print axioms FunctionField.ringOfIntegers.instHasFiniteQuotients` =
+    [propext, Classical.choice, Quot.sound].
+  - Sanity probes (`lake env lean` scratch, not committed): `inferInstance` finds the instance for a
+    generic `[Field Fq] [Fintype Fq]` function field and for the concrete
+    `FunctionField.ringOfIntegers (ZMod 5) (RatFunc (ZMod 5))`; the downstream use
+    `Ring.HasFiniteQuotients.finiteQuotient v.ne_bot : Finite (ringOfIntegers Fq K ⧸ v.asIdeal)` for
+    `v : HeightOneSpectrum (ringOfIntegers Fq K)` elaborates.
+  - Census 363 -> 362 (baseline lowered, `scripts/.sorry-baseline`); `Foundations.GlobalField` 3 -> 2 on
+    the branch (left: gcft-104 `exists_isSeparable_functionField`, and `of_finiteDimensional`, which
+    gcft-105 has already proved on main). Strict debt unchanged (0); no marker touched, no
+    `annotations.json` change; zero own-module warnings. `bash scripts/global-cft-gate.sh` on the branch
+    (commit 504ad87): GLOBAL-CFT GATE PASS (axiom sweep 1023 project decls, 514 use sorryAx).
+  - Blueprint: `\leanok` added to the statement and the `proof` of `thm:function-field-finite-quotients`
+    (protocol: node sorry-free and axiom-clean). Static `python3 scripts/blueprint_dag_check.py`: OK.
+  - Upstream (S1 / `TechDebt.md` M2): both halves of S1 are now proved here. PR-readiness probed, not
+    claimed: a `module` scratch whose ONLY import is `public import Mathlib.NumberTheory.FunctionField`
+    elaborates both instances axiom-clean (the polynomial one as it would sit in
+    `HasFiniteQuotients/Basic.lean`, the ring-of-integers one as it would sit at the end of
+    `namespace FunctionField.ringOfIntegers`). `HasFiniteQuotients.Basic` is in that file's PUBLIC import
+    closure (`RatFunc.Valuation -> RatFunc.Degree -> RatFunc.AsPolynomial -> AdicValuation.Completion ->
+    Valued.WithVal -> NumberField.Basic -> HasFiniteQuotients.Basic`, every link a `public import`), so S1
+    needs no new import in either target file. The S1 row and progress paragraph of
+    `dashboard/upstream-suggestions.md` are updated; M2 in `TechDebt.md` is left to the reviewer
+    (reviewer-owned ledger).
+  - Sync with main (2026-11-22): merged main @8b394a1 (gcft-103/105/107/111/119/127/191/331/226/143/201/
+    101 work, ops changes, the gcft-267 operator note). Lean merged cleanly (gcft-105's
+    `of_finiteDimensional` and this task's instance are disjoint hunks of `GlobalField.lean`, which is now
+    down to 1 sorry, gcft-104's). Bookkeeping conflicts resolved: `dashboard/SUMMARY.md` and
+    `scripts/.sorry-baseline` regenerated on the merged tree (census main 346 -> merged 345, this task's
+    -1); `dashboard/upstream-suggestions.md` index keeps this branch's S1 row and main's S2 row
+    ("drafted (in-repo, gcft-111)"). gcft-03 scope += `thm:function-field-finite-quotients` (on the merged
+    tree `blueprint_dag_check.py --lean` FAILS on exactly thirty names, the twenty-nine recorded there and
+    this one; static run OK, 268 reused / 342 NEW). Kernel walk on the merged tree (scratch, same graph
+    as `scripts/axiom_sweep.lean`): no project declaration depends on the instance yet, so no downstream
+    `\leanok` sweep applies; 469 of 1048 project decls use sorryAx. `tend-task verify tasks`: valid.
+  - Second sync (2026-11-22): main moved to @dc77f6d (gcft-106-height-one-to-finite-place) while the first
+    merge was being committed; merged it as well. No Lean conflict. `dashboard/SUMMARY.md` and
+    `scripts/.sorry-baseline` regenerated again (census main 344 -> merged 343, this task's -1); the
+    gcft-03 conflict (both branches extended its scope) resolved by union: eleven proof tasks, fourteen
+    nodes, forty-four names (the forty-three of gcft-106's updates and this one); static
+    `blueprint_dag_check.py` OK, 617 names, 282 reused / 335 NEW; `--lean` FAILS on exactly those
+    forty-four names (the gcft-03 false-alarm class). Build green, 0 own-module warnings; kernel walk:
+    still no project declaration depends on the instance; 467 of 1071 project decls use sorryAx.
+  - Merged-tree validation (HEAD c860957 = main @dc77f6d + this branch): `bash scripts/global-cft-gate.sh`
+    -> GLOBAL-CFT GATE PASS (build green; census 343 <= baseline 343; dashboard fresh; aggregator OK; axiom
+    sweep 1071 project decls, 467 use sorryAx, no violation; anchoring OK; naming lint OK; 0 own-module
+    warnings; 0 strict debt sites; pins OK).

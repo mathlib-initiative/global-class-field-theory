@@ -5,10 +5,20 @@ status: open
 priority: default
 depends_on:
   - gcft-101-polynomial-finite-quotients
+  - gcft-102-function-field-finite-quotients
   - gcft-103-global-field
+  - gcft-104-ff-separating-transcendental
+  - gcft-105-finite-ext-global
+  - gcft-106-height-one-to-finite-place
+  - gcft-107-infinite-place-global
   - gcft-108-ff-infinite-places
+  - gcft-111-adic-residue-finite
+  - gcft-127-s-ideles
+  - gcft-141-place-action
   - gcft-191-arch-units-rep
+  - gcft-192-arch-tate-cohomology
   - gcft-331-ray-class-group
+  - gcft-332-ray-class-group-finite
 summary: >
   Teach check 6 of the review tool `scripts/blueprint_dag_check.py --lean` the proof-phase meaning of
   `\leanok` (a NEW node all of whose declarations are proved here, sorry-free and axiom-clean), so the
@@ -25,7 +35,7 @@ description: |
   proved nodes the same way, and TechDebt.md Part I §3 step 6 sweeps `\leanok` onto proved downstream
   nodes.
 
-  So far five proof tasks have completed nodes, in parallel from main @7ecaccb:
+  So far fifteen proof tasks have completed nodes (eight of them in parallel from main @7ecaccb):
   - gcft-108-ff-infinite-places (merged first) proved the two instances of `def:ff-infinite-places` and
     marked the node `\leanok` (a `definition`, so the statement only). Its four declarations are
     `FunctionField.ringOfIntegersAtInfinity`, `FunctionField.ringOfIntegersAtInfinity.instIsDedekindDomain`,
@@ -45,19 +55,95 @@ description: |
     `NumberField.Modulus`, `NumberField.RayClassGroup`, `NumberField.Modulus.idealsCoprime`,
     `NumberField.Modulus.raySubgroup`, `NumberField.Modulus.mem_idealsCoprime`,
     `NumberField.Modulus.mem_raySubgroup` and `NumberField.Modulus.map_raySubgroup_le_idealsCoprime`.
-  All seventeen names are axiom-clean (`propext`, `Classical.choice`, `Quot.sound`; re-checked by
-  `#print axioms` on each merged tree). On the tree carrying all five nodes the tool prints
-  `\leanok NAME DOES NOT RESOLVE` for exactly these seventeen names and ends `blueprint DAG check: FAILED`.
+  - gcft-107-infinite-place-global proved the two theorems of `thm:infinite-place-global` and marked
+    the node `\leanok` (statement and `proof`). Its two declarations are
+    `IsGlobalField.finite_infinitePlace` and `NumberField.InfinitePlace.isEmpty_of_charP`.
+  - gcft-105-finite-ext-global proved `IsGlobalField.of_finiteDimensional` and marked
+    `thm:finite-ext-global` `\leanok` (statement and `proof`). That made the downstream
+    `thm:fixed-field-global` axiom-clean, and it marked that node `\leanok` as well. Their two names are
+    `IsGlobalField.of_finiteDimensional` and `SeparableClosure.isGlobalField_fixedField`.
+  - gcft-111-adic-residue-finite (from main @7ecaccb) filled the two proof obligations of
+    `residueFieldEquivAdicCompletion`, proved `finite_residueField_adicCompletionIntegers`, added two
+    helpers and a simp lemma, and marked `thm:adic-residue-finite` `\leanok` (statement and `proof`). Its
+    five names are `IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletion`,
+    `IsDedekindDomain.HeightOneSpectrum.finite_residueField_adicCompletionIntegers`,
+    `IsDedekindDomain.HeightOneSpectrum.ker_residue_comp_algebraMap_adicCompletionIntegers`,
+    `IsDedekindDomain.HeightOneSpectrum.residue_comp_algebraMap_adicCompletionIntegers_surjective` and
+    `IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletion_mk`.
+  - gcft-127-s-ideles proved `IsGlobalField.IdeleGroup.isOpen_sIdeles`, added the API lemma
+    `IsGlobalField.IdeleGroup.mem_sIdeles`, and marked `def:s-ideles` `\leanok` (statement and `proof`).
+    Its three names are `IsGlobalField.IdeleGroup.sIdeles`, `IsGlobalField.IdeleGroup.mem_sIdeles` and
+    `IsGlobalField.IdeleGroup.isOpen_sIdeles`.
+  - gcft-106-height-one-to-finite-place proved `toFinitePlace_injective`, built
+    `adicCompletionRingEquiv` with five pins and two helpers, and marked
+    `thm:height-one-to-finite-place` (statement and `proof`) and `def:finite-place-intrinsic` (a
+    `definition`, so the statement only) `\leanok`. The nine names of the first node are
+    `IsDedekindDomain.HeightOneSpectrum.toFinitePlace_injective`,
+    `IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv`, `Valuation.IsEquiv.eq_of_surjective`,
+    `IsDedekindDomain.HeightOneSpectrum.valuation_toHeightOneSpectrum_toFinitePlace`,
+    `IsDedekindDomain.HeightOneSpectrum.eq_adicCompletionRingEquiv`,
+    `IsDedekindDomain.HeightOneSpectrum.valued_adicCompletionRingEquiv_apply`,
+    `IsDedekindDomain.HeightOneSpectrum.valued_adicCompletionRingEquiv_symm_apply`,
+    `IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv_mem_integers_iff` and
+    `IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv_symm_mem_adicCompletionIntegers_iff`; the
+    five of the second are `IsGlobalField.FinitePlace`, `IsGlobalField.FinitePlace.toHeightOneSpectrum`,
+    `IsGlobalField.FinitePlace.completion`, `IsGlobalField.FinitePlace.integers` and
+    `IsDedekindDomain.HeightOneSpectrum.toFinitePlace`.
+  - gcft-102-function-field-finite-quotients proved `FunctionField.ringOfIntegers.instHasFiniteQuotients`
+    and marked `thm:function-field-finite-quotients` `\leanok` (statement and `proof`). Its one declaration
+    is `FunctionField.ringOfIntegers.instHasFiniteQuotients`.
+  - gcft-141-place-action proved the six sorries of `def:place-action` and marked it `\leanok`, together
+    with the certification node `def:place` (both `definition`s, so the statements only). Their fifteen
+    declarations are `IsGlobalField.FinitePlace.comap`, `IsGlobalField.Place.comap`,
+    `IsGlobalField.Place.instMulAction`, `IsGlobalField.Place.comap_smul`,
+    `IsGlobalField.Place.comap_comap`, five `ValuationSubring` lemmas
+    (`ne_top_of_isDiscreteValuationRing`, `isDiscreteValuationRing_comap`, `comap_algebraMap_ne_top`,
+    `pointwise_smul_eq_comap`, `isDiscreteValuationRing_pointwise_smul`) and, for `def:place`,
+    `IsGlobalField.Place`, `IsGlobalField.Place.completion`, `IsGlobalField.Place.integers`,
+    `IsGlobalField.Place.IsFinite` and `IsGlobalField.infinitePlaces`.
+  - gcft-104-ff-separating-transcendental (from main @f0dcdba) proved
+    `IsGlobalField.exists_isSeparable_functionField` and marked `thm:ff-separating-transcendental`
+    `\leanok` (statement and `proof`). Its one declaration is
+    `IsGlobalField.exists_isSeparable_functionField`.
+  - gcft-332-ray-class-group-finite (branched from main @e1955d5, merged with main @7e450d0) proved
+    `thm:ray-class-group-finite` and marked it `\leanok` (statement and `proof`); it added nine
+    sorry-free API names to the `\leanok` node `def:ray-class-group`
+    (`FractionalIdeal.count_coeIdeal_eq_zero_iff`, `FractionalIdeal.count_spanSingleton_algebraMap_eq_zero_iff`,
+    `FractionalIdeal.count_spanSingleton_algebraMap_eq_zero_of_notMem`,
+    `IsDedekindDomain.isCoprime_iff_forall_not_dvd`, `NumberField.Modulus.mem_idealsCoprime_iff_isCoprime`,
+    `NumberField.RayClassGroup.mk`, `NumberField.RayClassGroup.mk_surjective`,
+    `NumberField.RayClassGroup.mk_eq_mk_iff`, `NumberField.RayClassGroup.mk_eq_one_iff`); the five names
+    of `thm:ray-class-group-finite` are `NumberField.RayClassGroup.finite`,
+    `NumberField.RayClassGroup.toClassGroup`, `NumberField.RayClassGroup.toClassGroup_mk`,
+    `NumberField.RayClassGroup.toClassGroup_surjective` and `IsDedekindDomain.exists_div_eq_of_count_nonneg`.
+  - gcft-192-arch-tate-cohomology built `Complex.tateCohomologyUnitsEvenAddEquiv`, proved the two
+    theorems of `thm:arch-tate-cohomology` with six helpers, and marked the node `\leanok` (statement and
+    `proof`). It also added three helpers to the already `\leanok` `def:arch-units-rep`. The nine names of
+    the first node are `Complex.tateCohomologyUnitsEvenAddEquiv`,
+    `Complex.isZero_tateCohomology_units_odd`, `Complex.natCard_groupCohomology_two_units`,
+    `Complex.mem_invariants_ofAlgebraAutOnUnits_iff`, `Complex.coe_toMul_norm_ofAlgebraAutOnUnits`,
+    `Complex.unitsInvariantsSign`, `Complex.unitsInvariantsSign_apply`,
+    `Complex.unitsInvariantsSign_surjective` and `Complex.ker_unitsInvariantsSign`; the three new names
+    of the second are `Complex.algEquivReal_eq_one_or_conjAe`, `Complex.conjAe_ne_one` and
+    `Complex.isCyclic_algEquivReal`.
+  All eighty-six names are axiom-clean (`propext`, `Classical.choice`, `Quot.sound`; re-checked by
+  `#print axioms` on each merged tree). On the tree carrying all nineteen nodes the tool prints `\leanok
+  NAME DOES NOT RESOLVE` for exactly these eighty-six names and ends `blueprint DAG check: FAILED`.
   Every later task that completes a node adds to that list. The static run (without `--lean`) still
-  prints OK, but its "reused upstream" figure now counts the proved in-repo names as reused: 255 reused /
-  349 NEW on that tree (604 names, including gcft-143's five NEW helpers and gcft-331's three API
-  lemmas), against 238 / 358 at the scaffold. The gate is unaffected (it does not run this tool) and
-  passes. Four reviews recorded the finding in TechDebt.md Part II (**`\leanok` now also means …**,
-  gcft-108; **`\leanok` has two meanings …**, gcft-103; **`\leanok` now has two readers …**, gcft-191;
-  **The first in-repo `\leanok` nodes make `blueprint_dag_check.py --lean` check 6 report false
-  negatives …**, gcft-331) together with the interim reviewer procedure: verify such names by
-  `#print axioms`. The gcft-331 note sketches the same repair as Deliverables 1-2: three name classes
-  (reused upstream, proved here, NEW), keeping the "NEW name already exists upstream" trap.
+  prints OK, but its "reused upstream" figure now counts the proved in-repo names as reused: 327 reused
+  / 318 NEW on that tree (645 names, including gcft-143's five NEW helpers, gcft-331's three API lemmas,
+  gcft-111's three helpers, gcft-119's two lemmas, gcft-127's API lemma, gcft-106's seven helpers and
+  pins, gcft-141's five helpers, gcft-332's eleven API names, and gcft-192's nine helpers plus three
+  CFT_clean names added to the `\leanok` `def:tate-toolkit`), against 238 / 358 at the scaffold. The
+  gate is unaffected (it does not run this tool) and passes. Seven reviews recorded the
+  finding in TechDebt.md Part II (**`\leanok` now also means …**, gcft-108; **`\leanok` has two meanings
+  …**, gcft-103; **`\leanok` now has two readers …**, gcft-191; **The first in-repo `\leanok` nodes make
+  `blueprint_dag_check.py --lean` check 6 report false negatives …**, gcft-331; **`\leanok` now has two
+  meanings, and `blueprint_dag_check.py --lean` knows only the first**, gcft-111; **`\leanok` now has
+  two populations …**, gcft-141) together with the
+  interim reviewer procedure: verify such names by `#print axioms`. The gcft-331 note sketches the same
+  repair as Deliverables 1-2: three name classes (reused upstream, proved here, NEW), keeping the "NEW
+  name already exists upstream" trap.
 
   ## Deliverable (no Lean change)
   1. Check 6 becomes two-tier. A `\leanok` name must resolve either upstream (reused: defined in a
@@ -77,9 +163,12 @@ description: |
   ## Acceptance
   - `python3 scripts/blueprint_dag_check.py --lean` -> `blueprint DAG check: OK` on a tree where
     `def:ff-infinite-places`, `def:global-field`, `thm:polynomial-finite-quotients`, `def:arch-units-rep`,
-    `def:modulus` and `def:ray-class-group` are `\leanok` (plus any node completed since). The seventeen
-    names above are
-    reported as proved in-repo.
+    `def:modulus`, `def:ray-class-group`, `thm:infinite-place-global`, `thm:finite-ext-global`,
+    `thm:fixed-field-global`, `thm:adic-residue-finite`, `def:s-ideles`,
+    `thm:height-one-to-finite-place`, `def:finite-place-intrinsic`,
+    `thm:function-field-finite-quotients`, `def:place`, `def:place-action` and
+    `thm:ff-separating-transcendental`, `thm:ray-class-group-finite` and `thm:arch-tate-cohomology` are
+    `\leanok` (plus any node completed since). The eighty-six names above are reported as proved in-repo.
   - Negative test (scratch copy, not committed): mark a node that still has a sorried declaration
     `\leanok` -> the tool FAILS and names that declaration. Mark a NEW node's name as one that exists
     upstream -> it still FAILS.
@@ -132,3 +221,186 @@ notes: |
   `[propext, Classical.choice, Quot.sound]` by `#print axioms`. The scope now covers the five nodes, and
   `depends_on` lists both gcft-191-arch-units-rep and gcft-331-ray-class-group. The deliverables are
   unchanged.
+
+  Updated 2026-11-22 by the gcft-107-infinite-place-global worker. gcft-107 had marked
+  `thm:infinite-place-global` `\leanok` (statement and `proof`) and hit the same false alarm on its
+  two names. On its branch at main @ed79784 (a fast-forward), `--lean` FAILED on exactly twelve names:
+  the ten of gcft-108/103/101/191 and `IsGlobalField.finite_infinitePlace`,
+  `NumberField.InfinitePlace.isEmpty_of_charP`. Then main @e1955d5 (carrying gcft-331) was merged into
+  the branch, with a bookkeeping-only conflict resolution that keeps both sides. On the merged tree
+  `--lean` FAILS on exactly nineteen names: the seventeen above and the two of gcft-107, each
+  `[propext, Classical.choice, Quot.sound]` by `#print axioms`. Neither gcft-107 name resolves in the
+  upstream-only probe, so neither duplicates a Mathlib declaration. The scope now covers the seven
+  nodes, and `depends_on` also lists gcft-107-infinite-place-global. The deliverables are unchanged.
+
+  Updated 2026-11-22, when main @27c1400 (carrying gcft-105, gcft-107, gcft-119 and gcft-127) was merged
+  into the gcft-111-adic-residue-finite branch (merge-conflict resolution by the gcft-111 worker).
+  gcft-111 had marked `thm:adic-residue-finite` `\leanok` (statement and `proof`) and hit the same false
+  alarm on its five names; its two review entries ask for this fix as follow-up (i), and its review
+  recorded the finding in TechDebt.md Part II (**`\leanok` now has two meanings, and
+  `blueprint_dag_check.py --lean` knows only the first**). The gcft-105, gcft-107 and gcft-127 reviews
+  had left the re-count to the next task touching this file: the gcft-107 update above lists nineteen
+  names, but on main @27c1400 `--lean` FAILS on twenty-four, those nineteen, gcft-105's
+  `IsGlobalField.of_finiteDimensional` (`thm:finite-ext-global`) and
+  `SeparableClosure.isGlobalField_fixedField` (`thm:fixed-field-global`), and the three of gcft-127's
+  `def:s-ideles` (gcft-119 completed no node). On the merged tree `--lean` FAILS on exactly twenty-nine
+  names: those twenty-four and the five of `thm:adic-residue-finite`, each `[propext, Classical.choice,
+  Quot.sound]` by `#print axioms` (and by a kernel-environment closure walk). The scope now covers the
+  eleven nodes, and `depends_on` also lists gcft-105-finite-ext-global, gcft-111-adic-residue-finite and
+  gcft-127-s-ideles. The deliverables are unchanged.
+
+  Updated 2026-11-22, when main @27c1400 was merged into the gcft-106-height-one-to-finite-place
+  branch (merge-conflict resolution by the gcft-106 worker). gcft-106 had marked
+  `thm:height-one-to-finite-place` and `def:finite-place-intrinsic` `\leanok` and hit the same false
+  alarm on their fourteen names (its task notes). Three nodes marked `\leanok` on main without an update
+  of this file are added at the same time, as the follow-ups of their reviews ask: gcft-105's
+  `thm:finite-ext-global` and `thm:fixed-field-global`, and gcft-127's `def:s-ideles`. On the merged tree
+  `--lean` FAILS on exactly thirty-eight names and nothing else: the nineteen above, gcft-105's two,
+  gcft-127's three and gcft-106's fourteen, each `[propext, Classical.choice, Quot.sound]` by
+  `#print axioms`. None of gcft-106's fourteen resolves in the upstream-only probe, so none duplicates a
+  Mathlib declaration. The scope now covers the twelve nodes, and `depends_on` also lists
+  gcft-105-finite-ext-global, gcft-106-height-one-to-finite-place and gcft-127-s-ideles. The deliverables
+  are unchanged.
+
+  Updated 2026-11-22, when main @8b394a1 (carrying gcft-111) was merged into the
+  gcft-106-height-one-to-finite-place branch by the reviewer at its third review (bookkeeping-only
+  conflict resolution, both updates above kept). On the merged tree `--lean` FAILS on exactly forty-three
+  names: the twenty-nine of the gcft-111 update and the fourteen of gcft-106, each `[propext,
+  Classical.choice, Quot.sound]` by `#print axioms`. The scope now covers the thirteen nodes, and
+  `depends_on` lists gcft-106-height-one-to-finite-place and gcft-111-adic-residue-finite. The
+  deliverables are unchanged.
+
+  Updated 2026-11-22 by the gcft-102-function-field-finite-quotients worker, which merged main
+  @8b394a1 (carrying gcft-111) and then main @dc77f6d (carrying gcft-106) into its branch
+  (merge-conflict resolution by the gcft-102 worker, both gcft-106 updates above kept). gcft-102 had
+  marked `thm:function-field-finite-quotients` `\leanok` (statement and `proof`) and hit the same false
+  alarm on its one name, `FunctionField.ringOfIntegers.instHasFiniteQuotients`, `[propext,
+  Classical.choice, Quot.sound]` by `#print axioms` (no project declaration depends on it yet, so no
+  downstream node changes status). It does not resolve in the upstream-only probe, so it duplicates no
+  Mathlib declaration. On the tree merged with main @8b394a1 `--lean` FAILED on exactly thirty names (the
+  twenty-nine of the gcft-111 update and this one). On the tree merged with main @dc77f6d `--lean` FAILS
+  on exactly forty-four names: the forty-three of the gcft-106 updates and this one. The scope now
+  covers the fourteen nodes, and `depends_on` also lists gcft-102-function-field-finite-quotients. The
+  deliverables are unchanged.
+
+  Updated 2026-11-22, when main @6466f2f was merged into the gcft-141-place-action branch
+  (merge-conflict resolution by the gcft-141 worker). gcft-141 had marked `def:place-action` and the
+  certification node `def:place` `\leanok`, and its review hit the same false alarm and asked for the
+  same fix as its follow-up (i) (TechDebt.md Part II, **`\leanok` now has two populations …**). On the
+  merged tree `--lean` FAILS on exactly 23 names: the eight above and gcft-141's fifteen, each
+  `[propext, Classical.choice, Quot.sound]` by `#print axioms`. The scope now covers the five nodes,
+  and `depends_on` also lists gcft-141-place-action. The deliverables are unchanged.
+
+  Updated 2026-11-22, when main @7e450d0 (carrying gcft-191, gcft-331, gcft-105, gcft-107, gcft-119,
+  gcft-127, gcft-111, gcft-106 and gcft-102) was merged into the gcft-141-place-action branch a second
+  time (merge-conflict resolution by the gcft-141 worker; main's updates above and the earlier gcft-141
+  update just above are kept). On the merged tree `--lean` FAILS on exactly fifty-nine names and for no
+  other reason: the forty-four of the gcft-102 update and gcft-141's fifteen. All fifty-nine are
+  `[propext, Classical.choice, Quot.sound]`: a kernel-environment axiom walk covered all of them, and
+  `#print axioms` covered gcft-141's fifteen. The static run on that tree prints OK: 51 `\leanok` nodes,
+  622 names, 297 reused / 325 NEW. The scope now covers the sixteen nodes, and `depends_on` also lists
+  gcft-141-place-action. The deliverables are unchanged.
+
+  Updated 2026-11-22 by gcft-104-ff-separating-transcendental (merge-conflict resolution by the gcft-104
+  worker, merging main @ed79784, which carries gcft-191). gcft-104 marked `thm:ff-separating-transcendental`
+  `\leanok` (statement and `proof`) after proving `IsGlobalField.exists_isSeparable_functionField`
+  (`[propext, Classical.choice, Quot.sound]` by `#print axioms`). On the merged tree `--lean` FAILS on
+  exactly eleven names: the ten above and `IsGlobalField.exists_isSeparable_functionField`. The scope now
+  covers the five nodes, and `depends_on` also lists gcft-104-ff-separating-transcendental. The
+  deliverables are unchanged.
+
+  Updated 2026-11-22, when main @e1955d5 (carrying gcft-331) was merged into the
+  gcft-104-ff-separating-transcendental branch by the reviewer at its review (bookkeeping-only conflict
+  resolution; both updates above are kept). On the merged tree `--lean` FAILS on exactly eighteen names:
+  the seventeen of the gcft-331 update and `IsGlobalField.exists_isSeparable_functionField`, each
+  `[propext, Classical.choice, Quot.sound]` by `#print axioms`; the static run prints OK with 220 nodes,
+  42 `\leanok` nodes, 604 names (256 counted reused / 348 NEW). The scope now covers the six nodes, and
+  `depends_on` lists gcft-104-ff-separating-transcendental as well. The deliverables are unchanged.
+
+  Updated 2026-11-22, when main @7e450d0 (carrying gcft-105, gcft-107, gcft-119, gcft-127, gcft-111,
+  gcft-106 and gcft-102, and the gcft-267 operator note) was merged into the
+  gcft-104-ff-separating-transcendental branch (merge-conflict resolution by the gcft-104 worker; every
+  update above is kept, main's first since they landed first). On the merged tree `--lean` FAILS on
+  exactly forty-five names and nothing else: the forty-four of the gcft-102 update and
+  `IsGlobalField.exists_isSeparable_functionField`, each `[propext, Classical.choice, Quot.sound]` by
+  `#print axioms` on the rebuilt merged tree. The static run prints OK with 220 nodes, 50 `\leanok`
+  nodes, 169 to-prove, 617 names (283 counted reused / 334 NEW) and depth 39. The scope now covers the
+  fifteen nodes, and `depends_on` is the union of both sides (gcft-104 and main's gcft-105, gcft-106 and
+  gcft-107 additions). The deliverables are unchanged.
+
+  Updated 2026-11-22, when main @1affa23 (carrying gcft-141) was merged into the
+  gcft-104-ff-separating-transcendental branch by the reviewer at its second review (bookkeeping-only
+  conflict resolution; every update above is kept, main's first). On the merged tree `--lean` FAILS on
+  exactly sixty names and for no other reason: the fifty-nine of the gcft-141 update and
+  `IsGlobalField.exists_isSeparable_functionField`, each `[propext, Classical.choice, Quot.sound]`
+  (`#print axioms` on the merged tree for this one; the gcft-141 and gcft-102 updates above for the
+  others). The scope now covers the seventeen nodes, and `depends_on` is the union of both sides. The
+  deliverables are unchanged.
+
+  Updated 2026-11-22 by the gcft-332-ray-class-group-finite worker (its own branch, off main @e1955d5,
+  then main @7e450d0 merged in by the same worker; bookkeeping-only conflict resolution, all updates
+  above kept). gcft-332 proved `thm:ray-class-group-finite` and marked it `\leanok` (statement and
+  `proof`), and listed nine new sorry-free API names in the `\lean{}` of the `\leanok` node
+  `def:ray-class-group` (named in the description above). On its own branch (off main @e1955d5)
+  `--lean` FAILED on exactly thirty-one names: the seventeen of the gcft-331 second-review update, the
+  nine new `def:ray-class-group` names and the five of `thm:ray-class-group-finite`. On the tree merged
+  with main @7e450d0 `--lean` FAILS on exactly fifty-eight names: the forty-four of the gcft-102 update
+  and gcft-332's fourteen, each `[propext, Classical.choice, Quot.sound]` by `#print axioms`; none of the
+  fourteen resolves in the upstream-only probe, so none duplicates a Mathlib declaration. The static run
+  prints OK with 628 names (296 "reused upstream" / 332 NEW). The scope now covers the fifteen nodes, and
+  `depends_on` also lists gcft-332-ray-class-group-finite. The deliverables are unchanged.
+
+  Updated 2026-11-22 by the gcft-332-ray-class-group-finite reviewer, when main @1affa23 (carrying
+  gcft-141) was merged into the gcft-332 branch at review (bookkeeping-only conflict resolution; main's
+  updates above and the gcft-332 update just above are kept). On the merged tree the tool's `--lean`
+  false alarm covers the union: the fifty-nine names of the gcft-141 update and gcft-332's fourteen,
+  seventy-three names on seventeen nodes (the merged-tree static run: 52 `\leanok` nodes, 633 names,
+  311 reused / 322 NEW). The scope now covers the seventeen nodes, and `depends_on` lists both
+  gcft-141-place-action and gcft-332-ray-class-group-finite. The deliverables are unchanged.
+
+  Updated 2026-11-22 by the gcft-332-ray-class-group-finite reviewer a second time, when main @d35c636
+  (carrying gcft-104) was merged into the gcft-332 branch at the same review (bookkeeping-only conflict
+  resolution; every update above is kept, main's first). On the merged tree the tool's `--lean` false
+  alarm covers the union: the sixty names of the gcft-104 second-review update and gcft-332's fourteen,
+  seventy-four names on eighteen nodes (the merged-tree static run: 53 `\leanok` nodes, 633 names,
+  312 reused / 321 NEW). The scope now covers the eighteen nodes, and `depends_on` is the union of
+  both sides. The deliverables are unchanged.
+
+  Updated 2026-11-22 by the gcft-192-arch-tate-cohomology worker, after merging main @7e450d0 (carrying
+  gcft-102) into its branch (a clean merge: gcft-192 touches only `Archimedean/Basic.lean` among the Lean
+  files). gcft-192 marked `thm:arch-tate-cohomology` `\leanok` (statement and `proof`) and added three
+  sorry-free helpers to the `\leanok` node `def:arch-units-rep`; it hit the same false alarm on those
+  twelve names (the nine of `thm:arch-tate-cohomology`, three of them its anchored declarations, and the
+  three new ones of `def:arch-units-rep`), each `[propext, Classical.choice, Quot.sound]` by `#print
+  axioms`. None of them resolves in the upstream-only probe, so none duplicates a Mathlib declaration. It
+  also added three CFT_clean names (`TateCohomology.normCoinvariantsToInvariants`,
+  `TateCohomology.tateCohomologyIsoNormQuotient`, `TateCohomology.tateCohomologyIsoGroupCohomology`) to the
+  reuse node `def:tate-toolkit`; they resolve upstream and are not reported. On the tree merged with main
+  @7e450d0 `--lean` FAILED on exactly fifty-six names and nothing else: the forty-four of the gcft-102
+  update and these twelve.
+
+  Updated 2026-11-22 by the gcft-192-arch-tate-cohomology worker, after merging main @1affa23 (carrying
+  gcft-141) into its branch (bookkeeping-only conflict resolution: both tasks' entries in this file are
+  kept, the counts re-taken on the merged tree). On the merged tree `--lean` FAILS on exactly
+  seventy-one names and for no other reason: the forty-four of the gcft-102 update, gcft-141's fifteen
+  and gcft-192's twelve, each `[propext, Classical.choice, Quot.sound]`. The static run on that tree
+  prints OK: 52 `\leanok` nodes, 634 names, 312 reused / 322 NEW. The scope now covers the seventeen
+  nodes, and `depends_on` lists both gcft-141-place-action and gcft-192-arch-tate-cohomology. The
+  deliverables are unchanged.
+
+  Updated 2026-11-22 by the gcft-192-arch-tate-cohomology worker, after merging main @d35c636 (carrying
+  gcft-104) into its branch (bookkeeping-only conflict resolution: every update above is kept, main's
+  first since they landed first). On the merged tree `--lean` FAILS on exactly seventy-two names and for
+  no other reason: the sixty of the gcft-104 update and gcft-192's twelve, each `[propext,
+  Classical.choice, Quot.sound]`. The static run on that tree prints OK: 53 `\leanok` nodes, 634 names,
+  313 reused / 321 NEW. The scope now covers the eighteen nodes, and `depends_on` is the union of both
+  sides. The
+  deliverables are unchanged.
+
+  Updated 2026-11-22 by the gcft-192-arch-tate-cohomology reviewer, when main @d9386c5 (carrying
+  gcft-332) was merged into the gcft-192 branch at review (bookkeeping-only conflict resolution: this
+  file and `dashboard/upstream-suggestions.md`; every update above is kept, main's first; no `.lean`
+  conflict). On the merged tree the tool's `--lean` false alarm covers the union: the seventy-four names
+  of the gcft-332 second merge update and gcft-192's twelve, eighty-six names on nineteen nodes (the
+  merged-tree static run: 54 `\leanok` nodes, 645 names, 327 reused / 318 NEW). The scope now
+  covers the nineteen nodes, and `depends_on` is the union of both sides. The deliverables are unchanged.
