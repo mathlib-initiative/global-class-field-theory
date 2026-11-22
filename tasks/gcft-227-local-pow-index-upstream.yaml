@@ -273,3 +273,28 @@ notes: |
     decls, 313 reach sorryAx; 227 sorry notices; 0 own-module warnings; 0 strict; 7 open
     proposals). blueprint_dag_check.py --lean is OK. These are `main`'s figures apart from the
     proposals count. The global declaration stays the anchored sorry (rule 8 (d)).
+  - MERGE WITH MAIN @ 892e280 (2026-11-22). This session found the merge with `main` @ 6d6d9f0
+    resolved and staged but not committed, left by an interrupted session. The staged tree differed
+    from 6d6d9f0 only in this task's files, so it was committed unchanged as 9faa6ed. The next merge
+    was resolved against `main` @ 52d07e1 and then @ 2bef5b2. Each time `main` moved before the work
+    was finished (to 2bef5b2, then to 20f1729 and 892e280), so the attempt was redone against the new
+    `main`, and there is one merge commit. It brings gcft-130, gcft-224, gcft-282, gcft-123, gcft-225,
+    gcft-118, gcft-131, gcft-335, gcft-125 and gcft-230. Only bookkeeping conflicted.
+    dashboard/upstream-suggestions.md: union rule, and this task's entry is now S46, because `main`
+    holds S39-S45. TechDebt.md: the mirror is re-synced as a labelled worker sync; in the proposals
+    paragraph `main`'s gcft-224 update comes first, then this proposal's sentence (count 7); in Part
+    II `main`'s notes come first. SUMMARY.md and the baseline are regenerated: census 269 = `main`'s,
+    and the dashboard differs from `main`'s only by this seventh open proposal.
+  - ADOPTION DIFFS REFRESHED, AND THE COMPILE TEST REDONE. Only the two content.tex hunk headers of
+    each diff move (2342 -> 2552; 2452 -> 2704 plain, 2460 -> 2712 stacked). Plain applies with no
+    offset; stacked applies after 0002's diff; the composition check holds; the blueprint checks pass
+    (223 nodes; 84, 84, 85 \leanok). AdeleRing, IdeleNorm and KummerTheory changed inside
+    LocalIndices.lean's import closure (the file and seven own modules), so the compile test was
+    redone. All four outputs are identical to the earlier ones. The series and its PASS block are
+    unchanged: no pin and no upstream-check script moved. The adoption at the pin bump takes the census
+    269 -> 268.
+  - GATE on the 892e280 merged tree: GLOBAL-CFT GATE PASS (10978 jobs; census 269 <= 269; 1778 decls,
+    299 reach sorryAx; 213 sorry notices; 0 own-module warnings; 0 strict; 7 open proposals).
+    blueprint_dag_check.py --lean is OK (223 nodes, 84 \leanok, 682 \leanok names resolve). These are
+    `main`'s figures apart from the proposals count. The global declaration stays the anchored sorry
+    (rule 8 (d)).

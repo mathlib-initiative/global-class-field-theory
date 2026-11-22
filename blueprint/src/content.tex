@@ -888,14 +888,24 @@ topology, and each component is continuous
 \begin{theorem}[Ad\`eles are locally compact]
 \label{thm:finite-adele-locally-compact}
 \lean{IsGlobalField.AdeleRing.instLocallyCompactSpace}
-\uses{def:idele-class-group, thm:adic-locally-compact, thm:finite-place-local-field, def:approximation-mathlib}
+\leanok
+\uses{def:idele-class-group, def:global-field}
 For a global field $K$, $\Ad_K$ is a locally compact topological ring. (NSW VIII~\S1, citing
 standard facts.)
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{def:approximation-mathlib, thm:adic-locally-compact, thm:finite-place-local-field,
+  def:infinite-place, thm:infinite-place-global}
 Mathlib's \texttt{RestrictedProduct.locallyCompactSpace\_of\_addGroup}: each completion is locally
-compact (Theorem~\ref{thm:adic-locally-compact}, Mathlib at infinite places) and $\OO_v$ is open and
-compact at all but the finitely many infinite places.
+compact (at a finite place $v$, Theorem~\ref{thm:adic-locally-compact} for the discrete valuation
+ring $v$, which has finite quotients by Theorem~\ref{thm:finite-place-local-field}; Mathlib at the
+infinite places), $\OO_v$ is open at every place, and $\OO_v$ is compact at every finite place
+(Theorem~\ref{thm:adic-locally-compact}), hence at all but the finitely many infinite places
+(Theorem~\ref{thm:infinite-place-global}). Only the locally compact space and the compact space
+of Theorem~\ref{thm:adic-locally-compact} are used at the finite places, not the local-field
+instance of Theorem~\ref{thm:finite-place-local-field}: the proof does not go through the gateway
+(Theorem~\ref{thm:adic-is-local-field}).
 \end{proof}
 
 \begin{theorem}[Topology of the id\`eles]
@@ -967,6 +977,7 @@ fractions).
   IsGlobalField.FinitePlace.ord_eq_zero_of_mem_integers, IsGlobalField.Place.normalizedAbs,
   IsGlobalField.Place.normalizedAbs_mul, IsGlobalField.Place.normalizedAbs_one,
   IsGlobalField.Place.normalizedAbs_ne_zero, IsGlobalField.Place.continuous_normalizedAbs_units,
+  IsGlobalField.Place.normalizedAbs_inl, IsGlobalField.Place.normalizedAbs_inr,
   IsGlobalField.IdeleGroup.continuous_component, IsGlobalField.IdeleGroup.exists_mem_sIdeles,
   IsGlobalField.IdeleGroup.mulSupport_normalizedAbs_subset,
   IsGlobalField.IdeleGroup.hasFiniteMulSupport_normalizedAbs,
@@ -993,7 +1004,9 @@ The local data: \texttt{constantFieldCard K} is $q$, the order of the algebraic 
 the prime field in $K$ (\texttt{Nat.card}, a junk $0$ for a number field);
 \texttt{FinitePlace.normalizedAbs} is $\lvert x\rvert_v=q_v^{-v(x)}$
 (\texttt{WithZeroMulInt.toNNReal} of the valuation of $K_v$, with base $q_v\ne0$ by
-\texttt{natCard\_residueField\_ne\_zero}), \texttt{Place.normalizedAbs} adds the archimedean places,
+\texttt{natCard\_residueField\_ne\_zero}), \texttt{Place.normalizedAbs} adds the archimedean places
+(a definition by cases on $\mathtt{Place}\ K=\mathtt{FinitePlace}\ K\oplus\mathtt{InfinitePlace}\ K$, with
+its two \texttt{rfl} projections \texttt{normalizedAbs\_inl}, \texttt{normalizedAbs\_inr}),
 \texttt{FinitePlace.ord} is the normalised order $v(x)\in\Z$ of a unit of $K_v$ and
 \texttt{FinitePlace.degree} is $\deg v=[\kappa(v):\kappa]=\log_q\#\kappa(v)$. The values are
 \texttt{coe\_absValue\_apply} and \texttt{toAdd\_degree\_apply}.
@@ -1034,17 +1047,76 @@ ad\`elic norm of the principal ad\`ele $x$ is $1$. (Mathlib.)
 
 \begin{theorem}[Product formula]
 \label{thm:product-formula}
-\lean{IsGlobalField.IdeleGroup.absValue_unitEmbedding}
-\uses{def:idele-norm}
-For a global field and $x\in K^\times$, $\lvert x\rvert=1$; so $\lvert\cdot\rvert$ and $\deg$ factor
+\lean{IsGlobalField.IdeleGroup.absValue_unitEmbedding,
+  IsGlobalField.Place.finprod_normalizedAbs_algebraMap,
+  NumberField.finprod_normalizedAbs_algebraMap, FunctionField.finprod_normalizedAbs_algebraMap,
+  Ideal.absNorm_relNorm_of_isSeparable,
+  IsDedekindDomain.HeightOneSpectrum.finprod_toNNReal_valuation_algebraMap_eq_inv_absNorm,
+  IsDedekindDomain.HeightOneSpectrum.hasFiniteMulSupport_toNNReal_valuation,
+  IsDedekindDomain.HeightOneSpectrum.finprod_toNNReal_valuation_mul,
+  IsDedekindDomain.HeightOneSpectrum.finprod_toNNReal_valuation_algebraMap_eq_finprod_norm,
+  IsDedekindDomain.HeightOneSpectrum.finprod_toNNReal_valuation_eq_finprod_norm,
+  Polynomial.absNorm_span_singleton, RatFunc.exists_inftyValuation_sub_C_lt_one,
+  RatFunc.inftyValuation_surjective,
+  RatFunc.natCard_residueField_valuationSubring_inftyValuation,
+  RatFunc.valuation_maximalIdeal_valuationSubring_inftyValuation,
+  RatFunc.instHasFiniteQuotientsValuationSubringInftyValuation,
+  RatFunc.finprod_toNNReal_valuation_inftyValuation_algebraMap,
+  RatFunc.finprod_mul_finprod_toNNReal_valuation_eq_one,
+  IsDedekindDomain.HeightOneSpectrum.natCard_residueField_valuationSubringAtPrime,
+  IsDedekindDomain.HeightOneSpectrum.normalizedAbs_toFinitePlace_algebraMap, finprod_sum_type,
+  FunctionField.ringOfIntegersAtInfinity.instIsIntegralClosure,
+  FunctionField.ringOfIntegersAtInfinity.instModuleFinite,
+  FunctionField.ringOfIntegersAtInfinity.instHasFiniteQuotients}
+\uses{def:idele-norm, def:finite-place-intrinsic, def:ff-infinite-places}
+\leanok
+For a global field and $x\in K^\times$, $\lvert x\rvert=1$, i.e.\ $\prod_v\lvert x\rvert_v=1$ over all
+places (\texttt{Place.finprod\_normalizedAbs\_algebraMap}); so $\lvert\cdot\rvert$ and $\deg$ factor
 through $C_K$. (NSW VIII~\S1: ``which is trivial on $k^\times$''.)
 \end{theorem}
 \begin{proof}
-\uses{thm:nf-product-formula, thm:nf-adele-ring-equiv, thm:ff-places-partition}
-Number fields: Mathlib's product formula transported along
-Theorem~\ref{thm:nf-adele-ring-equiv}. Function fields: $\sum_v v(x)\deg v=0$, the degree of the
-divisor of $x$, which is $[K:\F_q(x)]-[K:\F_q(x)]$ (zeros minus poles, by
-$\sum_{w\mid v}e_wf_w=[K:\F_q(x)]$ over $0$ and $\infty$ of $\F_q(x)$).
+\uses{thm:nf-product-formula, thm:nf-places, thm:height-one-to-finite-place, def:global-field,
+  thm:ff-separating-transcendental, def:ff-adele-ring, thm:ff-places-partition,
+  thm:polynomial-finite-quotients, thm:function-field-finite-quotients,
+  thm:finite-place-local-field, def:local-ramification}
+\leanok
+By definition $\lvert x\rvert=\prod_v\lvert x\rvert_v$ (\texttt{coe\_absValue\_apply}). At the finite
+place \texttt{toFinitePlace v} of a height-one prime $v$ of a Dedekind domain $R$ with fraction field
+$K$, $\lvert x\rvert_v=\#(R/v)^{-v(x)}$: the residue field of $R_v$ is $R/v$, and the valuation of
+$K_v$ restricts to the $v$-adic valuation (Theorem~\ref{thm:height-one-to-finite-place};
+\texttt{normalizedAbs\_toFinitePlace\_algebraMap}).
+
+\emph{Number fields.} The finite places are the height-one primes of $\OO_K$
+(Theorem~\ref{thm:nf-places}), $\lvert x\rvert_v$ is there Mathlib's $v$-adic absolute value, and
+$\lvert x\rvert_w=w(x)^{m_w}$ at the infinite places; so the formula is Mathlib's
+(Theorem~\ref{thm:nf-product-formula}).
+
+\emph{Function fields.} Choose $t$ with $K/\F_p(t)$ finite separable
+(Theorem~\ref{thm:ff-separating-transcendental}). The places of $K$ are the height-one primes of the
+integral closures $B$ of $\F_p[t]$ and $B_\infty$ of $\OO_\infty$ (Definition~\ref{def:ff-adele-ring},
+Theorem~\ref{thm:ff-places-partition}); $\F_p[t]$, $B$, $\OO_\infty$ and $B_\infty$ have finite quotients
+(Theorems~\ref{thm:polynomial-finite-quotients} and~\ref{thm:function-field-finite-quotients};
+$\OO_\infty$ is a discrete valuation ring with finite residue field,
+Theorem~\ref{thm:finite-place-local-field}, and $B_\infty$ is finite over it). For a finite extension
+$S/R$ of Dedekind domains with finite quotients whose fraction fields $L/K$ are separable:
+(i) $\prod_v\lvert x\rvert_v=\#(R/x)^{-1}$ for $x\in R\smallsetminus0$ (factor
+$(x)=\prod_vv^{v(x)}$, as Mathlib does for $\OO_K$); (ii) $\#(S/I)=\#(R/\mathrm{relNorm}\,I)$ for every
+ideal $I$ of $S$, both sides being multiplicative, with $\mathrm{relNorm}\,Q=P^{f(Q|P)}$ (Mathlib, under
+the separability) and $\#(S/Q)=\#(R/P)^{f(Q|P)}$ for $Q$ maximal over $P$; (iii) hence, as
+$(N_{L/K}x)=\mathrm{relNorm}(x)$ and both sides are multiplicative,
+$\prod_w\lvert x\rvert_w=\prod_v\lvert N_{L/K}x\rvert_v$ for $x\in L^\times$. Applied to $B/\F_p[t]$ and
+$B_\infty/\OO_\infty$, this reduces the claim to the product formula for $\F_p(t)$ at $N_{K/\F_p(t)}x$.
+There both products are multiplicative, and for a polynomial $f\ne0$ they are
+$\#(\F_p[t]/f)^{-1}=p^{-\deg f}$ and $\lvert f\rvert_\infty=p^{\deg f}$: the residue field of
+$\OO_\infty$ is $\F_p$ (an element $a/b$ with $\deg a\le\deg b$ is congruent to a constant modulo
+$t^{-1}$), and the adic valuation at its maximal ideal is $v_\infty$ (both are normalised, with
+valuation ring $\OO_\infty$). (Deviation from the first sketch, ``zeros minus poles'' of $x$ over
+$\F_q(x)$: $K/\F_q(x)$ may be inseparable, where Mathlib provides neither $\sum_{w\mid v}e_wf_w=n$ nor
+the finiteness of the integral closure; the norm down to a fixed separable $\F_p(t)$ avoids this. The
+number-field half reads Mathlib's product formula place by place, through the bijection of
+Theorem~\ref{thm:nf-places} and the completion comparison of
+Theorem~\ref{thm:height-one-to-finite-place}, rather than through the ad\`ele ring isomorphism of
+Theorem~\ref{thm:nf-adele-ring-equiv}, which is built from the same two ingredients.)
 \end{proof}
 
 \begin{theorem}[$C_K^0$ is compact]
@@ -1064,21 +1136,75 @@ then $J_K^0=K^\times\cdot(J_K^0\cap\{\alpha:\alpha,\alpha^{-1}\in W\cdot W\})$, 
 \begin{theorem}[Splitting off the absolute value]
 \label{thm:idele-class-one-split}
 \lean{IsGlobalField.IdeleClassGroup.absValueOneProdEquiv,
-  IsGlobalField.IdeleClassGroup.absValueOneProdEquiv_apply}
-\uses{def:idele-norm, thm:product-formula}
+  IsGlobalField.IdeleClassGroup.absValueOneProdEquiv_apply,
+  ContinuousMulEquiv.kerProdOfRightInverse, ContinuousMulEquiv.coe_fst_kerProdOfRightInverse,
+  ContinuousMulEquiv.snd_kerProdOfRightInverse, ContinuousMulEquiv.kerProdOfRightInverse_symm_apply,
+  ContinuousMulEquiv.kerProdOfRightInverse_apply_coe, RestrictedProduct.continuous_mulSingle,
+  NumberField.InfinitePlace.Completion.ofReal, NumberField.InfinitePlace.Completion.norm_ofReal,
+  NumberField.InfinitePlace.Completion.isometry_ofReal,
+  IsGlobalField.IdeleGroup.continuous_ofCompletion, IsGlobalField.IdeleGroup.absValue_ofCompletion,
+  IsGlobalField.IdeleGroup.absValue_ofCompletion_inr,
+  IsGlobalField.IdeleGroup.principalSubgroup_le_ker_absValue,
+  IsGlobalField.IdeleClassGroup.continuous_ofCompletion, IsGlobalField.IdeleClassGroup.absValue,
+  IsGlobalField.IdeleClassGroup.absValue_mk, IsGlobalField.IdeleClassGroup.absValueOne_eq_ker,
+  IsGlobalField.IdeleClassGroup.mem_absValueOne_iff,
+  IsGlobalField.IdeleClassGroup.absValueSection,
+  IsGlobalField.IdeleClassGroup.absValue_absValueSection}
+\uses{def:idele-norm, thm:product-formula, def:idele-class-group, def:infinite-place, def:place,
+  def:finite-place-intrinsic, def:global-field}
+\leanok
 For a number field, $C_K\cong C_K^0\times\R_{>0}$ as topological groups,
 \texttt{absValueOneProdEquiv : IdeleClassGroup K ≃ₜ* absValueOne K × ℝ≥0ˣ} (a section of
 $\lvert\cdot\rvert$ at an infinite place), pinned by \texttt{absValueOneProdEquiv\_apply}: the second component
-is the absolute value and $C_K^0$ maps by $x\mapsto(x,1)$. For a function field, $C_K^0$ is the kernel of $\deg$ on
-$C_K$ ($\lvert\alpha\rvert=q^{-\deg\alpha}$, Definition~\ref{def:idele-norm}); the surjectivity of
-$\deg:C_K\to\Z$ (F.~K.~Schmidt) needs the first inequality and is therefore its own node,
-Theorem~\ref{thm:ff-degree-surjective}. (NSW VIII~\S1 (8.1.26); NSW VIII~\S2.)
+is the absolute value and $C_K^0$ maps by $x\mapsto(x,1)$. On the way, for any global field: the absolute value
+induces a continuous homomorphism \texttt{IdeleClassGroup.absValue K : IdeleClassGroup K →ₜ* ℝ≥0ˣ}, with kernel
+$C_K^0$ (\texttt{absValueOne\_eq\_ker}, \texttt{mem\_absValueOne\_iff}); the embeddings $K_v^\times\to J_K\to C_K$
+are continuous (\texttt{IdeleGroup.continuous\_ofCompletion}, \texttt{IdeleClassGroup.continuous\_ofCompletion});
+the id\`ele $x$ at $v$, $1$ elsewhere, has absolute value $\lvert x\rvert_v$ (\texttt{absValue\_ofCompletion};
+$\lVert x\rVert^{m_w}$ at an infinite place $w$, \texttt{absValue\_ofCompletion\_inr}); and
+at an infinite place $w$, \texttt{absValueSection K w : ℝ≥0ˣ →ₜ* IdeleClassGroup K} is a continuous section of
+$\lvert\cdot\rvert$ (\texttt{absValue\_absValueSection}). The general facts used, stated in the namespaces Mathlib
+would use: a continuous homomorphism $f:G\to H$ of topological groups, $G$ commutative, with a continuous
+homomorphic section $s$ gives $G\cong\ker f\times H$, $x\mapsto(x\,s(f x)^{-1},f x)$
+(\texttt{ContinuousMulEquiv.kerProdOfRightInverse}, with its components, its inverse $(n,h)\mapsto n\,s(h)$ and
+$n\mapsto(n,1)$ on the kernel: \texttt{coe\_fst\_kerProdOfRightInverse}, \texttt{snd\_kerProdOfRightInverse},
+\texttt{kerProdOfRightInverse\_symm\_apply}, \texttt{kerProdOfRightInverse\_apply\_coe}); the embedding of a
+factor into a restricted product is
+continuous (\texttt{RestrictedProduct.continuous\_mulSingle}); $\R$ embeds isometrically into the completion at an
+infinite place (\texttt{InfinitePlace.Completion.ofReal}, \texttt{norm\_ofReal}, \texttt{isometry\_ofReal}). For a
+function field, $C_K^0$ is the kernel of $\deg$ on $C_K$ ($\lvert\alpha\rvert=q^{-\deg\alpha}$,
+Definition~\ref{def:idele-norm}); the surjectivity of $\deg:C_K\to\Z$ (F.~K.~Schmidt) needs the first inequality
+and is therefore its own node, Theorem~\ref{thm:ff-degree-surjective}. (NSW VIII~\S2, before (8.2.1); for function
+fields NSW VIII~\S1, before (8.1.26).)
 \end{theorem}
 \begin{proof}
-Number fields: $\R_{>0}\subseteq K_v^\times$ at one infinite place $v$ maps isomorphically onto $\R_{>0}$ by
-$\lvert\cdot\rvert$; let $s$ be the inverse, followed by $K_v^\times\to C_K$ ($s(x)=x$ at a real place,
+\leanok
+Number fields (NSW VIII~\S2): $\R_{>0}\subseteq K_w^\times$ at one infinite place $w$ maps isomorphically onto
+$\R_{>0}$ by $\lvert\cdot\rvert$; let $s$ be the inverse, followed by $K_w^\times\to C_K$ ($s(x)=x$ at a real place,
 $s(x)=\sqrt x$ at a complex place, where the normalised absolute value is squared). Then
 $\alpha\mapsto(\alpha\,s(\lvert\alpha\rvert)^{-1},\lvert\alpha\rvert)$ is the homeomorphism.
+
+In detail. The absolute value is trivial on $K^\times$ (Theorem~\ref{thm:product-formula}), so it induces a
+homomorphism on $C_K$, continuous because $C_K$ carries the quotient topology; its kernel is the image $C_K^0$ of
+the kernel on $J_K$ (Mathlib's \texttt{QuotientGroup.ker\_lift}). The embedding of $K_v$ into $\Ad_K$, $x$ at
+$v$ and $1$ elsewhere, is continuous: it lands in the ad\`eles integral outside $v$, i.e.\ in the
+restricted product along the principal filter of the cofinite set $\{v\}^c$, which carries the product topology,
+and the inclusion of that restricted product is continuous; so $K_v^\times\to J_K$ (units) and $K_v^\times\to C_K$
+are continuous, and $\lvert x\rvert=\lvert x\rvert_v$ for the id\`ele $x$ at $v$ ($\lvert1\rvert_u=1$ at the other
+places). At an infinite place $w$ let $\iota:\R\to K_w$ be the inverse of $K_w\cong\R$ at a real place and
+$\R\subseteq\C\cong K_w$ at a complex place (Mathlib's \texttt{ringEquivRealOfIsReal},
+\texttt{ringEquivComplexOfIsComplex}; complex conjugation fixes $\R$, so $\iota$ does not depend on the
+identification); both identifications are isometries, so $\lVert\iota(x)\rVert=\lvert x\rvert$. With $m_w=1$ at a
+real and $m_w=2$ at a complex place, $s(r)=\iota(r^{1/m_w})\in K_w^\times\to C_K$ is a continuous homomorphism
+$\R_{>0}\to C_K$ ($r\mapsto r^{1/m_w}$ is multiplicative and continuous) with
+$\lvert s(r)\rvert=\lVert\iota(r^{1/m_w})\rVert^{m_w}=(r^{1/m_w})^{m_w}=r$. Finally, for a commutative topological
+group $G$, a continuous homomorphism $f:G\to H$ and a continuous homomorphic section $s$ of $f$, the maps
+$x\mapsto(x\,s(f x)^{-1},f x)$ and $(n,h)\mapsto n\,s(h)$ are mutually inverse continuous homomorphisms between
+$G$ and $\ker f\times H$ ($f(x\,s(f x)^{-1})=f(x)f(x)^{-1}=1$; $G$ is commutative for multiplicativity; continuity
+of multiplication and inversion). For $f=\lvert\cdot\rvert$ on $C_K$ and $s$ at an arbitrary infinite place $w_0$
+(NSW: ``for any infinite prime''; the isomorphism depends on $w_0$) this is \texttt{absValueOneProdEquiv}, and its
+pin holds by construction: the second component is $\lvert\alpha\rvert$, and for $x\in C_K^0$,
+$x\,s(\lvert x\rvert)^{-1}=x\,s(1)^{-1}=x$.
 \end{proof}
 
 \begin{definition}[Approximation, Krasner, units of restricted products (Mathlib)]
@@ -1214,7 +1340,8 @@ $v_A(x^{-1})=v_A(x)^{-1}\le1$.
 \label{def:dirichlet-unit}
 \lean{NumberField.Units.rank, NumberField.Units.basisModTorsion, NumberField.Units.fundSystem,
   NumberField.Units.instFGUnitsRingOfIntegers, NumberField.Units.logEmbedding,
-  NumberField.Units.unitLattice, NumberField.Units.finrank_eq_rank}
+  NumberField.Units.unitLattice, NumberField.Units.finrank_eq_rank, NumberField.Units.finrank_eq,
+  NumberField.Units.instFiniteIntAdditiveUnitsRingOfIntegers}
 \leanok
 $\OO_K^\times$ is finitely generated of rank $r_1+r_2-1$; the logarithmic embedding has image a full
 lattice in the trace-zero hyperplane. (Mathlib.)
@@ -1232,33 +1359,115 @@ function fields), is finite. (Mathlib.)
 
 \begin{theorem}[The $S$-unit theorem for function fields]
 \label{thm:ff-units}
-\lean{FunctionField.rank_sUnits}
+\lean{FunctionField.rank_sUnits, FunctionField.finite_setOf_forall_mem,
+  FunctionField.finite_quotient_ringOfIntegers_sup_ringOfIntegersAtInfinity,
+  FunctionField.exists_notMem_forall_ne_mem, FunctionField.closure_insert_range_frobenius_eq_top,
+  FunctionField.isOfFinOrder_of_forall_mem, FunctionField.valuationOfNeZero_eq_one_of_forall_ne,
+  FunctionField.exists_valuationOfNeZero_ne_one,
+  RatFunc.exists_mem_degreeLT_X_pow_mul_sub_mem_valuationSubring,
+  Algebra.IsSeparable.of_adjoin_range_frobenius_eq_top,
+  Subfield.closure_insert_range_frobenius_eq_top_of_notMem,
+  IsGlobalField.FinitePlace.mem_iff_valuation_le_one,
+  IsGlobalField.FinitePlace.mem_iff_valuationOfNeZero_le_one,
+  IsGlobalField.FinitePlace.mem_unitGroup_iff_valuationOfNeZero_eq_one,
+  IsGlobalField.FinitePlace.exists_notMem_forall_ne_mem_notMem_range_frobenius,
+  IsGlobalField.finiteDimensional_adjoin_of_transcendental,
+  IsGlobalField.isSeparable_adjoin_of_transcendental,
+  IsGlobalField.exists_valuationOfNeZero_of_forall_ne_mem}
 \uses{def:s-units, thm:ff-places-partition, thm:class-group-finite, def:global-field}
+\leanok
 For a global function field and a finite nonempty set $S$ of places, $K_S^\times$ is finitely
-generated with torsion the nonzero constants and rank $\#S-1$. (NSW VIII~\S3 uses it; proof not in
-NSW.)
+generated of rank $\#S-1$ (\texttt{rank\_sUnits}; the rank is
+\texttt{Module.finrank ℤ (Additive (sUnits K S))}, the rank of the free part, the torsion being the
+nonzero constants). (NSW VIII~\S3 uses it; proof not in NSW.) On the way: the constants, the elements
+of $K$ lying in every finite place, are finitely many (\texttt{finite\_setOf\_forall\_mem}); the genus
+is finite, $K/(R+R_\infty)$ being finite for the rings of integers $R$ away from and $R_\infty$ at
+infinity (\texttt{finite\_quotient\_ringOfIntegers\_sup\_ringOfIntegersAtInfinity}); some function has
+a pole at one place only (\texttt{exists\_notMem\_forall\_ne\_mem}); and for two places $v\ne v'$ some
+function has a zero or pole at $v$ and divisor supported on $\{v,v'\}$
+(\texttt{exists\_valuationOfNeZero\_ne\_one}).
 \end{theorem}
 \begin{proof}
-The divisor map $K_S^\times/\kappa^\times\to\Z^S$ is injective (a function without zeros or poles is
-constant) with image contained in the degree-zero sublattice; the image has finite index there
-because $\mathrm{Pic}^0$ of the $S$-integers is finite (finiteness of the class group plus the
-degree), giving rank $\#S-1$.
+\leanok
+\uses{thm:ff-separating-transcendental, thm:height-one-to-finite-place, def:ff-adele-ring,
+  def:ff-infinite-places, thm:infinite-place-global, def:finite-place-intrinsic, def:finite-place}
+The route avoids divisors and Riemann--Roch, and deviates from the scaffold sketch (which went through
+$\mathrm{Pic}^0$). All places are finite (Theorem~\ref{thm:infinite-place-global}).
+
+\emph{Constants.} An $x$ lying in every finite place lies in every localisation of $R$ and of
+$R_\infty$, so it is integral over $\F_q[t]$ and over $\OO_\infty$; the coefficients of its minimal
+polynomial over $\F_q[t]$ lie in $\F_q[t]\cap\OO_\infty=\F_q$
+(\texttt{minpoly.isIntegrallyClosed\_eq\_field\_fractions'}), so $x$ is a root of one of the finitely
+many nonzero polynomials over $\F_q$ of degree $\le[K:\F_q(t)]$. Hence a unit lying in every finite
+place has finite order, and a unit without zeros or poles outside one place $v$ has none at $v$ either
+(it or its inverse lies in every finite place).
+
+\emph{Upper bound.} Fix $v_1\in S$. The valuations at $S\setminus\{v_1\}$ map $K_S^\times$ to
+$\Z^{S\setminus\{v_1\}}$ with finite kernel (constants), so $K_S^\times$ is finitely generated of rank
+$\le\#S-1$ (rank--nullity over $\Z$).
+
+\emph{Genus and a function with one pole.} For a basis $b_i\in R$ of $K/\F_q(t)$ and $c$ with
+$t^{-c}b_i\in R_\infty$, expanding the coordinates of $x\in K$ at $\infty$ to order $c$
+($f=P+A/t^c+Q$, $\deg A<c$, $t^cQ\in\OO_\infty$) writes $x\equiv\sum(A_i/t^c)b_i$ modulo
+$R+R_\infty$: finitely many classes. $R_\infty$ has finitely many height-one primes (the places over
+$\infty$, Definition~\ref{def:ff-adele-ring}), so it is a principal ideal domain; for a generator $\pi$ of one of them, $v_0$, the
+classes of the powers of $z=\pi^{-1}$ repeat: $z^{j+1}-z^{i+1}=r+s$ with $i<j$, $r\in R$,
+$s\in R_\infty$, and $g=r$ has a pole at $v_0$ and at no other place.
+
+\emph{A separating such function.} Taking $g$ of minimal pole order, $g$ is not a $p$-th power. For a
+separable presentation $K/\F_p(t)$ (Theorem~\ref{thm:ff-separating-transcendental}),
+$K=\F_p(t)(K^p)=K^p(t)$ ($\F_p$ is perfect), so $[K:K^p]\le p$, while $g\notin K^p$ has degree $p$
+over $K^p$ ($K/K^p$ is purely inseparable): $K=K^p(g)=\F_p(g)(K^p)$. A finite extension $K/F$ with
+$K=F(K^p)$ is separable ($K=L(K^{p^m})$ for all $m$, $L$ the separable closure of $F$, and
+$K^{p^e}\subseteq L$ for the exponent $e$ of $K/L$); $K/\F_p(g)$ is finite as $g$ is transcendental
+and $K$ has transcendence degree one.
+
+\emph{Lower bound.} The integral closure $A$ of $\F_p[g]$ in $K$ (for the presentation
+$t\mapsto g$) has finite class group (Theorem~\ref{thm:class-group-finite}); its height-one primes are
+the places other than $v_0$, which contain $g$ (Theorems~\ref{thm:ff-places-partition},
+\ref{thm:height-one-to-finite-place}). For $u\ne v_0$ a power $\mathfrak p_u^n=(a_u)$ is principal:
+$a_u$ has a zero at $u$, a pole at $v_0$ and no other zero or pole. For $v\ne v'$, $a_v$, $a_{v'}$
+(or $a_{v'}$ alone, or $a_v$ alone, when $v$ or $v'$ is $v_0$) combine to a unit with divisor
+supported on $\{v,v'\}$, nonzero at $v$. For $v\in S\setminus\{v_1\}$ these units, supported on
+$\{v,v_1\}\subseteq S$, are $S$-units whose images in $\Z^{S\setminus\{v_1\}}$ form a diagonal family
+with nonzero diagonal, so the rank is $\ge\#S-1$.
 \end{proof}
 
 \begin{theorem}[The $S$-unit theorem]
 \label{thm:s-unit-theorem}
-\lean{IsGlobalField.sUnits_fg, IsGlobalField.rank_sUnits}
-\uses{def:s-units, def:dirichlet-unit, thm:ff-units, thm:nf-places, def:global-field}
+\lean{IsGlobalField.sUnits_fg, IsGlobalField.rank_sUnits, NumberField.rank_sUnits,
+  IsDedekindDomain.HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq}
+\uses{def:s-units, def:dirichlet-unit, thm:ff-units, thm:nf-places, def:global-field,
+  def:class-group-mathlib}
+\leanok
 For a global field and a finite set $S$ of places with $S\supseteq\Sinf$ and $S\ne\emptyset$,
-$K_S^\times$ is finitely generated with torsion the roots of unity of $K$, of rank $\#S-1$. (NSW
-VIII~\S3 uses it; proof not in NSW. A stated Mathlib TODO in \texttt{SInteger.lean}; upstream
-suggestion.)
+$K_S^\times$ is finitely generated with torsion the roots of unity of $K$, of rank $\#S-1$
+(\texttt{sUnits\_fg}, \texttt{rank\_sUnits}; the rank is
+\texttt{Module.finrank ℤ (Additive (sUnits K S))}, the rank of the free part; the description of
+the torsion is not part of the Lean statement). For number fields this is
+\texttt{NumberField.rank\_sUnits}. (NSW VIII~\S3 uses it; proof not in NSW. A stated Mathlib TODO
+in \texttt{SInteger.lean}; upstream suggestion.) On the way: in a Dedekind domain with finite class
+group, some nonzero element lies in a given height-one prime and in no other
+(\texttt{HeightOneSpectrum.exists\_ne\_zero\_forall\_mem\_iff\_eq}).
 \end{theorem}
 \begin{proof}
-Number fields: $0\to\OO_K^\times\to K_S^\times\to\Z^{S\setminus\Sinf}\to\mathrm{Cl}$-torsion; the
-image of the valuation map has finite index since $\mathrm{Cl}(\OO_K)$ is finite, so the rank is
-$(r_1+r_2-1)+\#(S\setminus\Sinf)=\#S-1$ by Dirichlet. Function fields:
-Theorem~\ref{thm:ff-units}.
+\leanok
+\uses{thm:class-group-finite, thm:height-one-to-finite-place, def:finite-place-intrinsic,
+  def:finite-place, def:place, def:number-field, thm:ff-separating-transcendental}
+\emph{Number fields.} The valuations at the finite places $S_f$ of $S$ map $K_S^\times$ to
+$\Z^{S_f}$. The kernel is $\OO_K^\times$: an element of $K$ lying in every finite place lies in
+every localisation of $\OO_K$, hence in $\OO_K$, and conversely every finite place contains $\OO_K$
+(Theorem~\ref{thm:nf-places}); by Dirichlet's unit theorem it is finitely generated of rank
+$r_1+r_2-1=\#\Sinf-1$. The image is a subgroup of $\Z^{S_f}$ of full rank $\#S_f$: for $v\in S_f$
+with prime $\mathfrak p_v$ of $\OO_K$, a generator $a_v$ of the principal ideal $\mathfrak p_v^h$,
+$h$ the class number (Theorem~\ref{thm:class-group-finite}), lies in $\mathfrak p_v$ and in no other
+prime, so it is an $S$-unit with a zero at $v$ and no other zero or pole, and the images of the
+$a_v$ form a diagonal family with nonzero diagonal. So $K_S^\times$ is finitely generated, of rank
+$(\#\Sinf-1)+\#S_f=\#S-1$ (rank--nullity over $\Z$). This replaces the exact sequence
+$0\to\OO_K^\times\to K_S^\times\to\Z^{S_f}\to\mathrm{Cl}(\OO_K)$ of the scaffold sketch by its
+consequence that the image has finite index. \emph{Global fields of characteristic $p$.} A
+separable presentation over $\F_p(t)$ (Theorem~\ref{thm:ff-separating-transcendental}) and
+Theorem~\ref{thm:ff-units}; here $\Sinf=\emptyset$ and $S\ne\emptyset$ is needed.
 \end{proof}
 
 \begin{theorem}[$C_K$ is a quotient of $S$-id\`eles]
@@ -1647,6 +1856,7 @@ $K$ we fix $w\mid v$ and write $G_w$ for its decomposition group, $n_v=[L_w:K_v]
 \lean{Rep.ofAlgebraAutOnUnits, Rep.ofAlgebraAut, Rep.ofMulDistribMulAction, Rep.coind, Rep.res,
   Rep.quotientToInvariants, groupCohomology, groupCohomology.map, groupCohomology.coindIso,
   groupCohomology.H1ofAutOnUnitsUnique, groupCohomology.exists_div_of_norm_eq_one,
+  groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units,
   groupCohomology.H1InfRes, tateCohomology}
 \leanok
 Galois representations on $L$ and $L^\times$, representations from multiplicative actions,
@@ -2406,14 +2616,20 @@ $\sigma^n=1$ (\texttt{Field.isAbelianGalois\_kummerExtension}).
 \begin{theorem}[The Kummer correspondence]
 \label{thm:kummer-correspondence}
 \lean{Field.kummerPairing_nondegenerate, Field.kummerGalEquiv, Field.finrank_kummerExtension,
-  Field.exists_kummerExtension_eq}
+  Field.exists_kummerExtension_eq, Field.kummerGalEquiv_apply_mk,
+  Field.range_powMonoidHom_subgroupOf_le_ker_kummerPairing,
+  CommGroup.card_monoidHom_rootsOfUnity_of_exponent_dvd,
+  MonoidHom.bijective_of_injective_of_injective_flip, QuotientGroup.exponent_dvd_of_forall_pow_mem,
+  Field.exists_apply_eq_algebraMap_mul}
 \uses{thm:kummer-galois-abelian, def:kummer-pairing, def:galois-units-rep}
+\leanok
 The Kummer pairing is well defined, bimultiplicative and nondegenerate, so
 $\Gal(K(\Delta^{1/n})/K)\cong\Hom(\Delta/K^{\times n},\mu_n)$ and $[K(\Delta^{1/n}):K]=[\Delta:K^{\times n}]$;
 every finite abelian $L/K$ of exponent dividing $n$ equals $K(\Delta^{1/n})$ for
 $\Delta=L^{\times n}\cap K^\times$. (NSW (6.2.2), finite level; hard node 4.)
 \end{theorem}
 \begin{proof}
+\leanok
 Left kernel: $\sigma$ fixing all $\alpha$ fixes $K(\Delta^{1/n})$. Right kernel: if $\sigma(\alpha)=\alpha$ for
 all $\sigma$ then $\alpha\in K$ and $a\in K^{\times n}$. A nondegenerate pairing of finite abelian groups of
 exponent dividing $n$ into $\mu_n$ is perfect (counting). The converse uses Hilbert~90 for the cyclic
@@ -2426,6 +2642,42 @@ pairing trivially with $\Delta$ fixes the generators and is the identity
 (\texttt{Field.kummerExtension\_algHom\_ext}); an $n$-th root $\alpha\in K(\Delta^{1/n})$ of $a$ fixed by every
 $\sigma$ lies in $K$ because $K(\Delta^{1/n})/K$ is finite Galois (\texttt{Field.isGalois\_kummerExtension}),
 so $a=\alpha^n\in K^{\times n}$; conversely an $n$-th root $b\in K^\times$ of $a=b^n$ is fixed by every $\sigma$.
+
+In Lean, the isomorphism and the degree (\texttt{Field.kummerGalEquiv}, \texttt{Field.finrank\_kummerExtension};
+hard node 4 (d)): since $K^{\times n}$ lies in the right kernel
+(\texttt{Field.range\_powMonoidHom\_subgroupOf\_le\_ker\_kummerPairing}), $\sigma\mapsto(aK^{\times n}\mapsto
+\langle\sigma,a\rangle)$ is a homomorphism $\Gal(K(\Delta^{1/n})/K)\to\Hom(\Delta/K^{\times n},\mu_n)$, explicit data
+(\texttt{QuotientGroup.lift} of the pairing; \texttt{Field.kummerGalEquiv\_apply\_mk}). The counting: for a
+finite abelian group $G$ of exponent dividing $n$, every homomorphism $G\to K^\times$ lands in $\mu_n(K)$, so
+$\#\Hom(G,\mu_n)=\#G$ by the duality of finite abelian groups
+(\texttt{CommGroup.card\_monoidHom\_rootsOfUnity\_of\_exponent\_dvd}). A pairing $A\times B\to\mu_n$ with both kernels
+trivial, $B$ finite abelian of exponent dividing $n$, embeds $A$ into $\Hom(B,\mu_n)$, so $A$ is finite abelian of
+exponent dividing $n$ and $\#A\le\#B$; it embeds $B$ into $\Hom(A,\mu_n)$, so $\#B\le\#A$; hence
+$A\to\Hom(B,\mu_n)$ is bijective (\texttt{MonoidHom.bijective\_of\_injective\_of\_injective\_flip}). Here
+$A=\Gal(K(\Delta^{1/n})/K)$ and $B=\Delta/K^{\times n}$, of exponent dividing $n$
+(\texttt{QuotientGroup.exponent\_dvd\_of\_forall\_pow\_mem}), with the kernels of
+\texttt{Field.kummerPairing\_nondegenerate}; and $[K(\Delta^{1/n}):K]=\#\Gal(K(\Delta^{1/n})/K)=
+\#\Hom(\Delta/K^{\times n},\mu_n)=[\Delta:K^{\times n}]$.
+
+In Lean, the converse (\texttt{Field.exists\_kummerExtension\_eq}) needs no comparison of degrees, hence no
+finiteness of $\Delta/K^{\times n}$. Let $L/K$ be finite abelian of exponent dividing $n$ and
+$\Delta=L^{\times n}\cap K^\times$. First $K(\Delta^{1/n})\subseteq L$: an $n$-th root $\alpha$ of $a=\beta^n$,
+$\beta\in L^\times$, is $\zeta\beta$ with $\zeta\in\mu_n\subseteq K$. Hilbert~90 for a character
+(\texttt{Field.exists\_apply\_eq\_algebraMap\_mul}): every homomorphism $\chi:\Gal(L/K)\to K^\times$ is
+$\tau\mapsto\tau(\beta)/\beta$ for some $\beta\in L^\times$, since $\chi$, viewed in $L^\times$, is a $1$-cocycle
+($\Gal(L/K)$ fixes $K$), hence a coboundary by Mathlib's cocycle form of Hilbert~90
+(\texttt{groupCohomology.isMulCoboundary₁\_of\_isMulCocycle₁\_of\_aut\_to\_units}, the cocycle version of
+\texttt{groupCohomology.H1ofAutOnUnitsUnique} in Definition~\ref{def:galois-units-rep}). By the Galois
+correspondence for $L/K$ (\texttt{IsGalois.fixedField\_fixingSubgroup}) it suffices that an automorphism
+$\sigma\in\Gal(L/K)$ fixing $K(\Delta^{1/n})$ is the identity. Otherwise some character
+$\chi:\Gal(L/K)\to\mu_n(K)$ has $\chi(\sigma)\ne1$, because $\Gal(L/K)$ is finite abelian of exponent
+dividing $n$ (\texttt{CommGroup.exists\_apply\_ne\_one\_of\_hasEnoughRootsOfUnity}); write
+$\chi(\tau)=\tau(\beta)/\beta$. Then $\beta^n$ is fixed by $\Gal(L/K)$, as $\chi(\tau)^n=\chi(\tau^n)=1$, so
+$\beta^n\in L^{\times n}\cap K^\times=\Delta$ and $\beta\in K(\Delta^{1/n})$; hence $\sigma(\beta)=\beta$ and
+$\chi(\sigma)=1$, a contradiction. This is the surjectivity of
+$L^{\times n}\cap K^\times/K^{\times n}\to H^1(\Gal(L/K),\mu_n)=\Hom(\Gal(L/K),\mu_n)$ above, with the Galois
+correspondence in place of the counting. That $\Omega$ is separably closed is not used, and of the
+invertibility of $n$ in $K$ only $n\ne0$ is.
 \end{proof}
 
 \begin{theorem}[Unramified Kummer extensions of local fields]
@@ -2487,15 +2739,40 @@ subextension $M'\ne L$ of $M^H$, contradicting Theorem~\ref{thm:first-inequality
 
 \begin{definition}[The full Kummer extension of the $S$-units]
 \label{def:second-inequality-setup}
-\lean{IsGlobalField.chevalleyField, IsGlobalField.finrank_chevalleyField}
-\uses{thm:kummer-correspondence, thm:s-unit-theorem, thm:idele-class-finite-index-S, def:global-field}
+\lean{IsGlobalField.chevalleyField, IsGlobalField.finrank_chevalleyField, IsGlobalField.IsChevalleySet,
+  IsGlobalField.index_range_powMonoidHom_sUnits, IsGlobalField.pow_mem_sUnits_iff,
+  ValuationSubring.pow_mem_unitGroup_iff,
+  Subgroup.index_range_powMonoidHom_eq_pow_finrank_mul_card_ker,
+  AddSubgroup.index_range_nsmul_eq_pow_finrank_mul_card_ker}
+\uses{thm:kummer-correspondence, thm:s-unit-theorem, thm:idele-class-finite-index-S, def:global-field,
+  def:s-units}
+\leanok
 Let $p\ne\mathrm{char}K$ be prime with $\mu_p\subseteq K$, and $S\supseteq\Sinf$ finite, nonempty, containing the
-places above $p$, with $J_K=K^\times J_{K,S}$; $s=\#S$. Then
+places above $p$, with $J_K=K^\times J_{K,S}$ (\texttt{IsChevalleySet K S p}); $s=\#S$. Then
 $T=$ \texttt{chevalleyField K S p} $:=K((K_S^\times)^{1/p})$ has degree $p^s$ (\texttt{finrank\_chevalleyField}).
-(Proof of NSW (8.1.1); hard node 5.)
+(Proof of NSW (8.1.1); hard node 5.) On the way: $[K_S^\times:K_S^{\times n}]=n^s$ whenever $\mu_n\subseteq K$
+(\texttt{index\_range\_powMonoidHom\_sUnits}), and $[M:nM]=n^{\operatorname{rk}M}\cdot\#M[n]$ for a finitely
+generated abelian group $M$ with $n$-torsion $M[n]$
+(\texttt{AddSubgroup.index\_range\_nsmul\_eq\_pow\_finrank\_mul\_card\_ker}; not in NSW, standard; Mathlib has the
+free case \texttt{AddSubgroup.index\_range\_nsmul}).
 \end{definition}
 \begin{proof}
+\leanok
 $[K_S^\times:K_S^{\times p}]=p^s$ by the $S$-unit theorem ($\mu_p$ torsion, rank $s-1$); Kummer theory.
+
+In Lean: by Kummer theory (\texttt{Field.finrank\_kummerExtension}),
+$[T:K]=[K_S^\times K^{\times p}:K^{\times p}]=[K_S^\times:K_S^\times\cap K^{\times p}]$, and
+$K_S^\times\cap K^{\times p}=K_S^{\times p}$: for $n\ne0$, if $x^n$ is an $S$-unit then so is $x$, the value
+groups of the finite places being torsion-free (\texttt{IsGlobalField.pow\_mem\_sUnits\_iff},
+\texttt{ValuationSubring.pow\_mem\_unitGroup\_iff}). For a finitely generated abelian group $M$ with (finite)
+torsion subgroup $T$ and $n\ne0$, $[M:nM+T]=[M/T:n(M/T)]=n^{\operatorname{rk}M}$, the quotient $M/T$ being free of
+the same rank, and $[nM+T:nM]=[T:T\cap nM]=[T:nT]=\#T[n]=\#M[n]$; for $n=0$ both sides are $\#M$
+(\texttt{AddSubgroup.index\_range\_nsmul\_eq\_pow\_finrank\_mul\_card\_ker}, multiplicatively
+\texttt{Subgroup.index\_range\_powMonoidHom\_eq\_pow\_finrank\_mul\_card\_ker}). For $M=K_S^\times$, finitely
+generated of rank $s-1$ (\texttt{IsGlobalField.sUnits\_fg}, \texttt{IsGlobalField.rank\_sUnits}), the $n$-torsion is
+$\mu_n(K)$, of order $n$, the roots of unity being $S$-units, so $[K_S^\times:K_S^{\times n}]=n^{s-1}\cdot n=n^s$.
+Only $S\supseteq\Sinf$ and $S\ne\emptyset$ are used, and of the primality of $p$ only $p\ne0$; the torsion of
+$K_S^\times$ is not described beyond its $n$-torsion.
 \end{proof}
 
 \begin{theorem}[Chevalley's auxiliary places]
@@ -2909,28 +3186,66 @@ $x\mapsto x^{q^{\deg v}}$, so $(a,M/K)$ acts as $x\mapsto x^{q^{\sum_vv(a)\deg v
 formula $\sum_vv(a)\deg v=0$.
 \end{proof}
 
+\begin{definition}[$p$-adic numbers and cyclotomic Eisenstein polynomials (Mathlib, local-cft)]
+\label{def:padic-mathlib}
+\lean{Padic, PadicInt, PadicInt.toZModPow, PadicInt.ker_toZModPow, instIsNonarchimedeanLocalFieldPadic,
+  Rat.HeightOneSpectrum.primesEquiv, Rat.HeightOneSpectrum.adicCompletion.padicEquiv,
+  Rat.HeightOneSpectrum.adicCompletion.padicEquiv_bijOn, cyclotomic_prime_pow_comp_X_add_one_isEisensteinAt,
+  IsPrimitiveRoot.sub_one_norm_isPrimePow, IsAdicComplete.exists_eq_add_mul_eval}
+\leanok
+Mathlib's $p$-adic numbers $\Q_p$ and integers $\Z_p$, the reductions $\Z_p\to\Z/p^r$ (kernel
+$p^r\Z_p$), the nonarchimedean local field structure of $\Q_p$, and the isomorphism between the
+completion of $\Q$ at a height-one prime $(q)$ of $\Z$ and $\Q_q$, which carries the integers onto
+$\Z_q$; the Eisenstein property of $\Phi_{p^r}(X+1)$ at $p$ and the norm $N(\zeta-1)=p$ of a
+primitive $p^r$-th root of unity ($p^r\ne2$) over a field where $\Phi_{p^r}$ is irreducible; and
+local-cft's Hensel lemma without monic polynomial ($y=t+c\,h(y)$ is solvable for $c$ in the ideal of
+definition of a complete ring). (Mathlib; local-cft.)
+\end{definition}
+
 \begin{theorem}[Norm groups of the cyclotomic extensions of $\Q_p$]
 \label{thm:cyclotomic-norm-group}
-\lean{Padic.mem_range_norm_cyclotomic_iff}
+\lean{Padic.mem_range_norm_cyclotomic_iff, IsCyclotomicExtension.Padic.mem_range_norm_iff,
+  IsGlobalField.FinitePlace.exists_padic_ringEquiv, Padic.irreducible_cyclotomic_prime_pow,
+  Padic.exists_eq_zpow_mul_units, PadicInt.exists_one_add_pow_mul_pow_eq, PadicInt.exists_pow_pred_eq,
+  PadicInt.exists_pow_totient_eq, PadicInt.exists_pow_two_pow_eq, PadicInt.exists_isUnit_five_pow_two_pow,
+  PadicInt.exists_sub_eq_two_mul_of_isUnit, PadicInt.units_map_toZModPow_surjective,
+  PadicInt.card_quotient_ker_units_map_toZModPow, PadicInt.toZModPow_eq_one_iff,
+  PadicInt.toZModPow_eq_one_iff_norm, IsPrimitiveRoot.norm_two_add_pow_eq, Nat.Prime.one_add_mul_pow_eq}
+\leanok
 \uses{def:finite-place-intrinsic, def:cyclotomic-mathlib}
 For a prime $p$ and $r\ge0$, $N_{\Q_p(\zeta_{p^r})/\Q_p}(\Q_p(\zeta_{p^r})^\times)=\langle p\rangle\times
 (1+p^r\Z_p)$: a unit $x$ of $\Q_p$ is a norm iff $x=p^ku$ with $k\in\Z$, $u\in\Z_p^\times$,
 $u\equiv1\bmod p^r$ ($\Q_p$ being the completion of $\Q$ at the finite place above $p$). (Not an NSW
 statement: the only ramified input of the route of Theorem~\ref{thm:sum-inv-zero-rat}; NSW (8.1.15)
-evaluates the local symbols instead, see Remark~\ref{rem:lean-conventions}~F.)
+evaluates the local symbols instead, see Remark~\ref{rem:lean-conventions}~F.) The same statement
+holds over Mathlib's $\Q_p$ (\texttt{IsCyclotomicExtension.Padic.mem\_range\_norm\_iff}).
 \end{theorem}
 \begin{proof}
-\uses{def:local-reciprocity, thm:finite-place-local-field}
-Let $L=\Q_p(\zeta_{p^r})$, totally ramified of degree $m=\varphi(p^r)$ ($\Phi_{p^r}(X+1)$ is
-Eisenstein), so $N(L^\times)=\langle p\rangle\times N(\Z_p[\zeta]^\times)$ with $p=\Phi_{p^r}(1)=N(1-\zeta)$,
-and $[\Z_p^\times:N(\Z_p[\zeta]^\times)]=[\Q_p^\times:N(L^\times)]=\#\Gal(L/\Q_p)=m$ by local-cft's
-\texttt{LocalField.normResidueMulEquiv}; also $N(y)=y^m$ for $y\in\Q_p$. For $p$ odd, $x\mapsto x^{p-1}$
-is bijective on the pro-$p$ group $1+p\Z_p$ and $(1+p^k\Z_p)^p=1+p^{k+1}\Z_p$ ($k\ge1$), so
-$1+p^r\Z_p=(1+p\Z_p)^m\subseteq N(\Z_p[\zeta]^\times)$, with equality as both have index $m$ in
-$\Z_p^\times$. For $p=2$, $r\ge2$: $1+2^{r+1}\Z_2=(1+4\Z_2)^{2^{r-1}}\subseteq N(\Z_2[\zeta]^\times)\subseteq
-N_{\Q_2(i)/\Q_2}(\Z_2[i]^\times)\subseteq1+4\Z_2$ (a unit $a+bi$ has exactly one of $a,b$ a unit); as
-$1+4\Z_2$ is procyclic, the index $2^{r-1}$ forces $N(\Z_2[\zeta]^\times)=1+2^r\Z_2$. The cases $r=0$, and
-$p=2$, $r=1$, are trivial ($L=\Q_p$).
+\leanok
+\uses{def:local-reciprocity, def:padic-mathlib, thm:height-one-to-finite-place}
+First over Mathlib's $\Q_p$, a nonarchimedean local field in Mathlib, to which local-cft's
+\texttt{LocalField.normResidueMulEquiv} applies. Let $L=\Q_p(\zeta_{p^r})$ and $m=\varphi(p^r)$.
+$\Phi_{p^r}(X+1)$ is Eisenstein at $p$ over $\Z_p$, so $\Phi_{p^r}$ is irreducible over $\Q_p$ (Gauss)
+and $[L:\Q_p]=m$; $L/\Q_p$ is abelian, so $[\Q_p^\times:N(L^\times)]=\#\Gal(L/\Q_p)=m$. The subgroup
+$H=\langle p\rangle\times(1+p^r\Z_p)$ has index at most $m$, since
+$\Z_p^\times/(1+p^r\Z_p)\cong(\Z/p^r)^\times$ maps onto $\Q_p^\times/H$. So it suffices that $H\subseteq
+N(L^\times)$. If $m=1$ there is nothing to prove; otherwise $p=N(\zeta-1)$, and $N(y)=y^m$ for
+$y\in\Q_p$. For $p$ odd every $u\equiv1\bmod p^r$ is an $m$-th power: $(p-1)$-th roots of elements of
+$1+p\Z_p$ exist by Hensel's lemma, and $(1+p^k\Z_p)^p\supseteq1+p^{k+1}\Z_p$ for $k\ge1$, writing
+$(1+p^ky)^p=1+p^{k+1}y+p^{k+2}h(y)$ ($p$ divides the inner binomial coefficients) and solving
+$y=s-p\,h(y)$ in the complete ring $\Z_p$. For $p=2$, $r=n+2$, the same argument gives
+$1+2^{r+1}\Z_2\subseteq(\Z_2^\times)^{2^{r-1}}\subseteq N(L^\times)$, and
+$1+2^r\Z_2=(1+2^{r+1}\Z_2)\cup5^{2^n}(1+2^{r+1}\Z_2)$, as $5^{2^n}\in(1+2^r\Z_2)\setminus(1+2^{r+1}\Z_2)$
+and the units of $\Z_2$ are congruent modulo $2$; finally $5^{2^n}=N(2+i)$ for $i=\zeta^{2^n}$: the
+minimal polynomial of $2+i$ is $(X-2)^2+1$ and $[L:\Q_2(i)]=2^n$. (This replaces the inclusion
+$N(\Z_2[\zeta]^\times)\subseteq N(\Z_2[i]^\times)\subseteq1+4\Z_2$ and the procyclicity of $1+4\Z_2$.)
+
+The completion $K_v$ of $\Q$ at the finite place $v$ above $p$ is the localisation of $\Z$ at a
+height-one prime $(q)$ (Theorem~\ref{thm:height-one-to-finite-place}), with $q=p$ as $v(p)<1$; Mathlib's
+isomorphism of $\Q_q$ with that completion carries its integers onto $\Z_q$, hence identifies the
+valuation of $K_v$ with the $p$-adic norm. Through it $L$ is a cyclotomic extension of $\Q_p$ with the
+same norms, and the statement transfers. In particular the proof does not use the local-field
+instance of $K_v$ (Theorem~\ref{thm:finite-place-local-field}).
 \end{proof}
 
 \begin{theorem}[The reciprocity law over $\Q$]
@@ -3734,16 +4049,87 @@ almost everywhere, and $V_v\supseteq\R_{>0}$ (resp.\ $\C^\times$) at infinite pl
 \begin{theorem}[Id\`ele classes and ray classes]
 \label{thm:idele-class-ray-class}
 \lean{NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup,
-  NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup_uniformizer}
-\uses{def:congruence-subgroup, def:ray-class-group, thm:weak-approximation, thm:nf-places,
-  thm:finite-place-local-field}
+  NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup_uniformizer,
+  NumberField.Modulus.rayIdeles, NumberField.Modulus.mem_rayIdeles,
+  NumberField.Modulus.congruenceSubgroup_eq_map,
+  NumberField.Modulus.unitEmbedding_mem_rayIdeles_iff,
+  NumberField.Modulus.ofCompletion_mem_rayIdeles,
+  NumberField.Modulus.toFractionalIdeal_mem_idealsCoprime,
+  NumberField.Modulus.exists_mem_rayIdeles_toFractionalIdeal_eq,
+  NumberField.Modulus.exists_unitEmbedding_mul_mem_rayIdeles,
+  NumberField.Modulus.rayIdelesToQuotient, NumberField.Modulus.rayIdelesToRayClassGroup,
+  NumberField.Modulus.rayIdelesToQuotient_surjective,
+  NumberField.Modulus.rayIdelesToRayClassGroup_surjective,
+  NumberField.Modulus.ker_rayIdelesToQuotient,
+  IsGlobalField.IdeleGroup.toFractionalIdeal, IsGlobalField.IdeleGroup.count_toFractionalIdeal,
+  IsGlobalField.IdeleGroup.toFractionalIdeal_unitEmbedding,
+  IsGlobalField.IdeleGroup.toFractionalIdeal_eq_one_iff,
+  IsGlobalField.IdeleGroup.coe_toFractionalIdeal_ofCompletion,
+  IsGlobalField.IdeleGroup.ordAt, IsGlobalField.IdeleGroup.ordAt_mul,
+  IsGlobalField.IdeleGroup.ordAt_one, IsGlobalField.IdeleGroup.ordAt_eq_zero_iff,
+  IsGlobalField.IdeleGroup.eventually_ordAt_eq_zero, IsGlobalField.IdeleGroup.ordAt_unitEmbedding,
+  IsGlobalField.IdeleGroup.finiteComponent, IsGlobalField.IdeleGroup.infiniteComponent,
+  IsGlobalField.IdeleGroup.finiteComponent_unitEmbedding,
+  IsGlobalField.IdeleGroup.infiniteComponent_unitEmbedding,
+  IsGlobalField.IdeleGroup.finiteComponent_ofCompletion_self,
+  IsGlobalField.IdeleGroup.finiteComponent_ofCompletion_of_ne,
+  IsGlobalField.IdeleGroup.infiniteComponent_ofCompletion_inl,
+  IsGlobalField.FinitePlace.mem_units_integers_iff,
+  FractionalIdeal.eq_of_count_eq,
+  IsDedekindDomain.mem_iff_forall_intValuation_le, LocalField.addVal_eq_neg_log}
+\uses{def:congruence-subgroup, def:ray-class-group, thm:finite-place-local-field,
+  def:idele-class-group, def:s-ideles, def:finite-place, def:finite-place-intrinsic,
+  def:infinite-place, def:local-field, def:class-group-mathlib}
 $C_K/C_K^\mathfrak m\cong\mathrm{Cl}_\mathfrak m$, sending the class of a uniformiser at $v\nmid\mathfrak m$ to
-the class of the prime of $v$. (NSW (8.3.14) proof, $\mathfrak m=1$ narrow case.)
+the class of the prime of $v$. (NSW (8.3.14) proof, $\mathfrak m=1$ narrow case.) Explicitly (no
+choice): let $J^\mathfrak m\le J_K$ (\texttt{Modulus.rayIdeles}) be the group of id\`eles $\alpha$ with
+$\alpha_v\in U_v^{(n_v)}$ at the finite places $v\mid\mathfrak m_f$ and $\alpha_v>0$ at the real places of
+$\mathfrak m_\infty$, with no condition at the other places, and let
+$J_K\to I_K$, $\alpha\mapsto\prod_\mathfrak p\mathfrak p^{v_\mathfrak p(\alpha_\mathfrak p)}$
+(\texttt{IdeleGroup.toFractionalIdeal}; \texttt{IdeleGroup.ordAt} is $v_\mathfrak p(\alpha_\mathfrak p)$) be
+the fractional ideal of an id\`ele. The isomorphism sends the class of $\alpha\in J^\mathfrak m$ to the ray
+class of its fractional ideal. On the way, local-cft's normalised valuation of $K_v$ is
+$-\log$ of Mathlib's valuation of the completion (\texttt{LocalField.addVal\_eq\_neg\_log}, for any
+compatible valuation of a local field onto $\{0\}\cup e^{\Z}$).
 \end{theorem}
 \begin{proof}
+\uses{thm:weak-approximation, thm:nf-places, thm:height-one-to-finite-place,
+  thm:ray-class-group-finite, thm:idele-class-finite-index-S}
 Every id\`ele class has a representative $\alpha$ with $\alpha_v\in U_v^{(n_v)}$ at $v\mid\mathfrak m_f$ and
 $\alpha_v>0$ at $\mathfrak m_\infty$ (weak approximation); map it to $\prod_{v\nmid\mathfrak m}\mathfrak
-p_v^{v(\alpha_v)}$; the kernel is $C_K^\mathfrak m$.
+p_v^{v(\alpha_v)}$; the kernel is $C_K^\mathfrak m$. In detail:
+(1) $J_K\to I_K$ is well defined (an id\`ele is a unit at almost every place,
+\texttt{eventually\_ordAt\_eq\_zero}) and a homomorphism: two nonzero fractional ideals with the same
+valuations are equal (\texttt{FractionalIdeal.eq\_of\_count\_eq}, from
+$I=\prod_\mathfrak p\mathfrak p^{v_\mathfrak p(I)}$). It sends $a\in K^\times$ to $(a)$, since
+$v_\mathfrak p((a))=-\log\lvert a\rvert_\mathfrak p$
+(\texttt{FractionalIdeal.count\_spanSingleton\_eq\_neg\_log\_valuation},
+Theorem~\ref{thm:idele-class-finite-index-S}), and its kernel is
+$J_{K,\emptyset}$, the id\`eles which are units at every finite place
+(\texttt{toFractionalIdeal\_eq\_one\_iff}).
+(2) $C_K^\mathfrak m$ is the image of $J^\mathfrak m\cap J_{K,\emptyset}$ (\texttt{congruenceSubgroup\_eq\_map}),
+and $K^\times\cap J^\mathfrak m=K_{\mathfrak m,1}$ (\texttt{unitEmbedding\_mem\_rayIdeles\_iff}): if
+$v_\mathfrak p(a-1)\ge n_\mathfrak p$ at the primes $\mathfrak p\mid\mathfrak m_f$, write $a=y/c$ with
+$c\equiv1\bmod\mathfrak m_f$ (\texttt{IsDedekindDomain.exists\_div\_eq\_of\_count\_nonneg}); then
+$v_\mathfrak p(y-c)=v_\mathfrak p(a-1)\ge n_\mathfrak p$, so $y-c\in\mathfrak m_f=\bigcap_\mathfrak p\mathfrak p^{n_\mathfrak p}$
+(\texttt{IsDedekindDomain.mem\_iff\_forall\_intValuation\_le}); conversely $a=b/c$ with $c$ prime to
+$\mathfrak m_f$ and $b\equiv c\bmod\mathfrak m_f$ has $a-1=(b-c)/c$.
+(3) $J_K=K^\times J^\mathfrak m$ (\texttt{exists\_unitEmbedding\_mul\_mem\_rayIdeles}): approximate
+$(\beta_v^{-1})_{v\mid\mathfrak m}$ by $a\in K$ in $\prod_{v\mid\mathfrak m}K_v$ (weak approximation); the
+conditions $v(a\beta_v-1)\ge n_v$ and $a\beta_v>0$ are open. So $J^\mathfrak m\to C_K/C_K^\mathfrak m$ is
+surjective, and so is $J^\mathfrak m\to\mathrm{Cl}_\mathfrak m$: an ideal $I$ prime to $\mathfrak m_f$ is the
+fractional ideal of $\prod_\mathfrak p\pi_\mathfrak p^{v_\mathfrak p(I)}\in J^\mathfrak m$ for uniformisers
+$\pi_\mathfrak p$ (\texttt{exists\_mem\_rayIdeles\_toFractionalIdeal\_eq}).
+(4) Both maps have kernel $(J^\mathfrak m\cap J_{K,\emptyset})K_{\mathfrak m,1}$
+(\texttt{ker\_rayIdelesToQuotient}): $\alpha\in J^\mathfrak m$ maps into $C_K^\mathfrak m$ iff $\alpha=au$ with
+$u\in J^\mathfrak m\cap J_{K,\emptyset}$, $a\in K^\times$, and then $a\in K^\times\cap J^\mathfrak m=K_{\mathfrak m,1}$
+and $(\alpha)=(a)$; conversely if $(\alpha)=(a)$ with $a\in K_{\mathfrak m,1}$, then $a^{-1}\alpha\in J^\mathfrak m$
+has trivial fractional ideal, so lies in $J_{K,\emptyset}$. Hence
+$C_K/C_K^\mathfrak m\cong J^\mathfrak m/\ker\cong\mathrm{Cl}_\mathfrak m$.
+(5) A uniformiser $\pi$ at $\mathfrak p\nmid\mathfrak m_f$ (at $\mathfrak p$, $1$ elsewhere) lies in $J^\mathfrak m$
+and has fractional ideal $\mathfrak p^{v_\mathfrak p(\pi)}=\mathfrak p$: local-cft's $v_\mathfrak p(\pi)=1$ is
+$-\log v(\pi)$ (\texttt{LocalField.addVal\_eq\_neg\_log}: $v(y)=v(\varpi)^{v_\mathfrak p(y)}$ for the chosen
+uniformiser $\varpi$, and $v(\varpi)=e^{-1}$, as $v(\varpi)\le1$ and some element has valuation $e^{-1}$).
 \end{proof}
 
 \begin{definition}[Conductors]

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-118-finite-adele-locally-compact
 title: "Ch0 Foundations: The adèle ring of a global field is locally compact"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-103-global-field
@@ -80,3 +80,89 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session gcft-118 (2026-11-22; branch from main@4c9ca72, merged with main@7d997b2 before
+  finishing) — COMPLETE: the listed sorry is gone, census 299 -> 298 on the branch, 285 -> 284 on the
+  merged tree (delta -1, as targeted).
+  - Proved `IsGlobalField.AdeleRing.instLocallyCompactSpace` by the blueprint route, Mathlib's
+    `RestrictedProduct.locallyCompactSpace_of_addGroup` with R = `Place.completion`, B = `Place.integers`
+    (openness: the existing `Place.isOpen_integers` Fact): every completion is locally compact — at a
+    finite place v `HeightOneSpectrum.instLocallyCompactSpaceAdicCompletion K v.toHeightOneSpectrum`
+    (thm:adic-locally-compact, R = the DVR v, `Ring.HasFiniteQuotients v.val` from gcft-115's
+    `FinitePlace.instHasFiniteQuotients`), at an infinite place Mathlib's
+    `InfinitePlace.Completion.locallyCompactSpace`; `𝒪_v` is compact at every finite place
+    (`instCompactSpaceAdicCompletionIntegers`), and the remaining places lie in `Set.range Sum.inr`,
+    finite by `IsGlobalField.finite_infinitePlace`. Statement untouched.
+  - Axioms: `#print axioms IsGlobalField.AdeleRing.instLocallyCompactSpace` = [propext,
+    Classical.choice, Quot.sound] on the branch and on the merged tree — NO sorryAx, so the "pending
+    upstream" clause is not needed (the gateway `instIsNonarchimedeanLocalFieldAdicCompletion`,
+    gcft-113 / upstream/local-cft/0001, is not reached) and the node gets \leanok now
+    (`blueprint_dag_check.py --lean` OK: 581 \leanok names resolve, 333 proved in-repo, axiom-clean).
+  - Trap avoided by construction: `LocallyCompactSpace` is a parent of `IsNonarchimedeanLocalField`,
+    whose in-repo instance at `v.completion` is the sorried gateway. Synthesis currently picks the clean
+    `instLocallyCompactSpaceAdicCompletion` anyway (probe: `inferInstance : LocallyCompactSpace
+    v.completion` is axiom-clean), but the proof names the two local instances explicitly so that it
+    cannot drift onto the gateway; recorded in the module docstring and the blueprint proof. The two
+    names survive the pin bump (local-cft/0001 adds them with the same names and statements).
+  - Two elaboration notes. (a) The compactness of `𝒪_v` is elaborated at `v.integers` with
+    `v : FinitePlace K` and only then used at the index `Sum.inl v` (an `isCompact_iff_compactSpace`
+    elaborated directly at `Place.completion (Sum.inl v)` fails to synthesize its `TopologicalSpace`:
+    the `Place`-is-a-`def` trap of the module docstring). (b) `rcases` rather than a term-mode `match`
+    on `v : Place K`: the first version's `match` created the matcher
+    `instLocallyCompactSpace.match_1`, which Lean's matcher cache then shared with three later
+    thm:nf-adele-ring-equiv declarations (`toIsGlobalFieldAdeleRing_ofIsGlobalFieldAdeleRing`,
+    `isGlobalFieldRingEquiv_ofAdicCompletion`, `isGlobalFieldRingEquiv_ofCompletion`) — a new
+    aux-cache artifact `thm:nf-adele-ring-equiv -> thm:finite-adele-locally-compact` in the uses walk;
+    `rcases` uses `Sum.casesOn` and leaves the matcher ownership as it was.
+  - Blueprint thm:finite-adele-locally-compact: \leanok on statement and proof; \uses audited against
+    the Lean (scripts/blueprint_uses_walk.py): statement {def:idele-class-group, def:global-field}, proof
+    {def:approximation-mathlib, thm:adic-locally-compact, thm:finite-place-local-field,
+    def:infinite-place, thm:infinite-place-global} — the scaffold's statement edges moved to the proof
+    (they are proof-only), def:global-field added for the `[IsGlobalField K]` binder, and the missing
+    real edge thm:infinite-place-global (`finite_infinitePlace`) added; walk on the merged tree: 0 real
+    pairs, the 5 remaining aux-cache artifacts belong to other nodes (its non-zero exit is the
+    pre-existing list of upstream \lean{} names absent from the probe, e.g. `IsKrasner.krasner`,
+    `Set.unit`). Proof text spelled out to the formal route.
+  - No other declaration is freed: no project constant references the instance yet (walk dump);
+    downstream thm:idele-topology / thm:adele-discrete-cocompact still carry their own sorries.
+  - Upstream suggestion S5 (dashboard/upstream-suggestions.md, index row + section, existing entry, no
+    renumbering): progress recorded — the all-places form proved here; both Mathlib forms are
+    proof-ready on top of S3 (scratch probe, both axiom-clean): `LocallyCompactSpace (FiniteAdeleRing R
+    K)` by `inferInstanceAs` from Mathlib's `[∀ i, CompactSpace (B i)]` restricted-product instance once
+    the openness `Fact` (only a `haveI` inside Mathlib's FiniteAdeleRing.lean) is in scope, and
+    `LocallyCompactSpace (NumberField.AdeleRing (𝓞 K) K)` as a product with
+    `InfiniteAdeleRing.locallyCompactSpace`.
+  - Debt: none added (0 strict sites; no set_option / erw / seam / local instance); 0 own-module
+    warnings; TechDebt.md untouched (reviewer-owned).
+  - Merge with main@7d997b2 (gcft-117, gcft-122, gcft-196, gcft-132, gcft-130): bookkeeping conflicts
+    only — dashboard/SUMMARY.md and scripts/.sorry-baseline regenerated on the merged tree (284 = main's
+    285 - 1); Foundations/AdeleRing.lean (gcft-117's function-field adèles), blueprint, TechDebt.md,
+    upstream-suggestions and task files auto-merged, disjoint from this task.
+  - Validation on the merged tree (main@7d997b2 + this task): `lake build` green (10954 jobs);
+    `python3 scripts/blueprint_dag_check.py --lean` OK; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT
+    GATE PASS (census 284 <= 284, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 1546 decls / 311
+    sorryAx, anchoring and naming OK, 0 own-module warnings, 225 sorry notices, 0 strict, pins OK).
+  - Approved at review (verdict approve on 7dd250d; the reviewer's ledger commit fee26f4 updated TechDebt.md and
+    graduated S5 to a Part IV Mathlib TODO, numbered M28 on that tree). The orchestrator's merge of fee26f4 into main then
+    failed on a merge race: main had moved to 908975e (gcft-224 second review, gcft-282).
+  - Merge with main@908975e (2026-11-22, after the approval; merge-conflict resolution only, no proof work redone):
+    conflicts in scripts/.sorry-baseline, dashboard/SUMMARY.md and TechDebt.md only. scripts/.sorry-baseline and
+    dashboard/SUMMARY.md regenerated on the merged tree: 278 = main's 279 - 1 (SUMMARY differs from main's only in the
+    total and the two Foundations.AdeleRing rows, 6 -> 5). TechDebt.md by the union rule of its Part II merge-race notes:
+    main's mirror paragraph kept + a labelled worker sync addendum; frontier row = main's with this task's three edits
+    on top; Part II and Part III tails with main's blocks first (landing order), then the gcft-118 note / review entry
+    byte-identical, then a labelled Part III merge entry (which also keeps the superseded gcft-118 sync paragraph
+    verbatim, since the review entry cites it as "the mirror"); the review's Mathlib TODO renumbered M28 -> M30 after
+    main's M28 (gcft-224) and M29 (gcft-282): heading + a Numbering paragraph, body byte-identical, and the S5 clause of
+    the Part IV S-paragraph re-pointed. dashboard/upstream-suggestions.md auto-merged (main's S40, S41); the review's two
+    S5 pointers re-pointed M28 -> M30 with the history as a parenthetical. Lean, blueprint and the gcft-224 / gcft-282
+    task files auto-merged, disjoint from this task: `git diff main` on GlobalClassFieldTheory/,
+    GlobalClassFieldTheory.lean and blueprint/ equals `git diff 7d997b2 fee26f4` there (index/@@ lines stripped).
+  - Validation on the merged tree (main@908975e + this task): `lake build` green (10976 jobs); `bash
+    scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 278 <= 278, dashboard fresh, aggregator OK, AXIOM SWEEP
+    PASS 1602 decls / 308 sorryAx vs main 1602 / 309, anchoring and naming OK, 0 own-module warnings, 222 sorry notices,
+    0 strict, 6 open proposals, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (79 \leanok = 36 reused + 43
+    proved in-repo, 885 \lean{} names, all 609 \leanok names resolve); `#print axioms
+    IsGlobalField.AdeleRing.instLocallyCompactSpace` on the merged oleans = [propext, Classical.choice, Quot.sound]; fresh
+    `lake env lean` of Foundations/AdeleRing.lean (lakefile options) exit 0 with exactly its five remaining sorry notices
+    (thm:idele-topology 3, thm:adele-discrete-cocompact 2). Status stays complete.
