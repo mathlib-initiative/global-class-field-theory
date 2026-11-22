@@ -1283,7 +1283,8 @@ $v_A(x^{-1})=v_A(x)^{-1}\le1$.
 \label{def:dirichlet-unit}
 \lean{NumberField.Units.rank, NumberField.Units.basisModTorsion, NumberField.Units.fundSystem,
   NumberField.Units.instFGUnitsRingOfIntegers, NumberField.Units.logEmbedding,
-  NumberField.Units.unitLattice, NumberField.Units.finrank_eq_rank}
+  NumberField.Units.unitLattice, NumberField.Units.finrank_eq_rank, NumberField.Units.finrank_eq,
+  NumberField.Units.instFiniteIntAdditiveUnitsRingOfIntegers}
 \leanok
 $\OO_K^\times$ is finitely generated of rank $r_1+r_2-1$; the logarithmic embedding has image a full
 lattice in the trace-zero hyperplane. (Mathlib.)
@@ -1377,18 +1378,39 @@ with nonzero diagonal, so the rank is $\ge\#S-1$.
 
 \begin{theorem}[The $S$-unit theorem]
 \label{thm:s-unit-theorem}
-\lean{IsGlobalField.sUnits_fg, IsGlobalField.rank_sUnits}
-\uses{def:s-units, def:dirichlet-unit, thm:ff-units, thm:nf-places, def:global-field}
+\lean{IsGlobalField.sUnits_fg, IsGlobalField.rank_sUnits, NumberField.rank_sUnits,
+  IsDedekindDomain.HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq}
+\uses{def:s-units, def:dirichlet-unit, thm:ff-units, thm:nf-places, def:global-field,
+  def:class-group-mathlib}
+\leanok
 For a global field and a finite set $S$ of places with $S\supseteq\Sinf$ and $S\ne\emptyset$,
-$K_S^\times$ is finitely generated with torsion the roots of unity of $K$, of rank $\#S-1$. (NSW
-VIII~\S3 uses it; proof not in NSW. A stated Mathlib TODO in \texttt{SInteger.lean}; upstream
-suggestion.)
+$K_S^\times$ is finitely generated with torsion the roots of unity of $K$, of rank $\#S-1$
+(\texttt{sUnits\_fg}, \texttt{rank\_sUnits}; the rank is
+\texttt{Module.finrank ℤ (Additive (sUnits K S))}, the rank of the free part; the description of
+the torsion is not part of the Lean statement). For number fields this is
+\texttt{NumberField.rank\_sUnits}. (NSW VIII~\S3 uses it; proof not in NSW. A stated Mathlib TODO
+in \texttt{SInteger.lean}; upstream suggestion.) On the way: in a Dedekind domain with finite class
+group, some nonzero element lies in a given height-one prime and in no other
+(\texttt{HeightOneSpectrum.exists\_ne\_zero\_forall\_mem\_iff\_eq}).
 \end{theorem}
 \begin{proof}
-Number fields: $0\to\OO_K^\times\to K_S^\times\to\Z^{S\setminus\Sinf}\to\mathrm{Cl}$-torsion; the
-image of the valuation map has finite index since $\mathrm{Cl}(\OO_K)$ is finite, so the rank is
-$(r_1+r_2-1)+\#(S\setminus\Sinf)=\#S-1$ by Dirichlet. Function fields:
-Theorem~\ref{thm:ff-units}.
+\leanok
+\uses{thm:class-group-finite, thm:height-one-to-finite-place, def:finite-place-intrinsic,
+  def:finite-place, def:place, def:number-field, thm:ff-separating-transcendental}
+\emph{Number fields.} The valuations at the finite places $S_f$ of $S$ map $K_S^\times$ to
+$\Z^{S_f}$. The kernel is $\OO_K^\times$: an element of $K$ lying in every finite place lies in
+every localisation of $\OO_K$, hence in $\OO_K$, and conversely every finite place contains $\OO_K$
+(Theorem~\ref{thm:nf-places}); by Dirichlet's unit theorem it is finitely generated of rank
+$r_1+r_2-1=\#\Sinf-1$. The image is a subgroup of $\Z^{S_f}$ of full rank $\#S_f$: for $v\in S_f$
+with prime $\mathfrak p_v$ of $\OO_K$, a generator $a_v$ of the principal ideal $\mathfrak p_v^h$,
+$h$ the class number (Theorem~\ref{thm:class-group-finite}), lies in $\mathfrak p_v$ and in no other
+prime, so it is an $S$-unit with a zero at $v$ and no other zero or pole, and the images of the
+$a_v$ form a diagonal family with nonzero diagonal. So $K_S^\times$ is finitely generated, of rank
+$(\#\Sinf-1)+\#S_f=\#S-1$ (rank--nullity over $\Z$). This replaces the exact sequence
+$0\to\OO_K^\times\to K_S^\times\to\Z^{S_f}\to\mathrm{Cl}(\OO_K)$ of the scaffold sketch by its
+consequence that the image has finite index. \emph{Global fields of characteristic $p$.} A
+separable presentation over $\F_p(t)$ (Theorem~\ref{thm:ff-separating-transcendental}) and
+Theorem~\ref{thm:ff-units}; here $\Sinf=\emptyset$ and $S\ne\emptyset$ is needed.
 \end{proof}
 
 \begin{theorem}[$C_K$ is a quotient of $S$-id\`eles]
