@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-110-nf-places
 title: "Ch0 Foundations: Places of a number field"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-106-height-one-to-finite-place
@@ -61,4 +61,75 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session 2026-11-22 (branch from main @dc77f6d, merged with main @95aa623) — COMPLETE. The listed
+  sorry is gone, axiom-clean (`#print axioms`: propext, Classical.choice, Quot.sound). Census 344 -> 343 on
+  the branch, 332 (main) - 1 = 331 on the merged tree (delta -1, baseline lowered); strict debt 0 -> 0 (no
+  marker, no annotation, no `set_option`); no dependency proposal (Mathlib + this file only). The
+  signature of `NumberField.finitePlaceEquiv` is unchanged: the scaffold's `Equiv.ofBijective
+  (HeightOneSpectrum.toFinitePlace K) sorry` keeps its data, and only the proof obligation (pin taxonomy
+  (i)) is filled.
+
+  What landed (`GlobalClassFieldTheory/Foundations/Place.lean`, each `-- blueprint: thm:nf-places` and
+  listed in the node's `\lean{}`):
+  - `IsDedekindDomain.HeightOneSpectrum.exists_valuationSubringAtPrime_eq` (general, Mathlib-shaped): for
+    `R` Dedekind with fraction field `K`, a valuation subring `A ≠ ⊤` containing `R` equals
+    `valuationSubringAtPrime K v` for `v = 𝔪_A ∩ R` (the comap of the maximal ideal along
+    `(algebraMap R K).codRestrict A`). `v ≠ ⊥`: for `x ∉ A`, `x⁻¹ = a/b` (`IsFractionRing.div_surjective`)
+    gives `0 ≠ a = x⁻¹ b ∈ 𝔪_A`. `R_v ≤ A` because elements of `R \ v` are units of `A`
+    (`ValuationSubring.mem_nonunits_iff_or`). Equality by Mathlib's `ValuationSubring.eq_of_le_of_ne_top`
+    (`R_v` has `Ring.KrullDimLE 1`). The blueprint sketch is followed exactly; no DVR hypothesis is needed.
+  - `IsDedekindDomain.HeightOneSpectrum.exists_toFinitePlace_eq`: the `FinitePlace` form. A finite place
+    whose ring contains `R` is `toFinitePlace K v`, its ring being `≠ ⊤` because a DVR is not a field.
+  - `NumberField.RingOfIntegers.algebraMap_mem_valuationSubring` (any field `K`): every valuation subring
+    contains `𝓞 K` (integral over `ℤ`, `IsIntegral.tower_top`, valuation rings integrally closed).
+  - `NumberField.finitePlaceEquiv`: `⟨toFinitePlace_injective K, fun w ↦ exists_toFinitePlace_eq K w
+    (algebraMap_mem_valuationSubring w.val)⟩`.
+  - `NumberField.finitePlaceEquiv_apply` (`@[simp]`, `rfl`): the equivalence is `toFinitePlace`.
+  - New import `Mathlib.RingTheory.Valuation.LocalSubring` (the `IsIntegrallyClosed A` instance for a
+    valuation subring; a leaf module, +6 build jobs). Module docstring "Main statements" updated.
+  - Placement: the two `HeightOneSpectrum` lemmas sit at the end of the file's `IsDedekindDomain.
+    HeightOneSpectrum` block (after gcft-106's declarations, untouched), not directly above
+    `NumberField.finitePlaceEquiv`. They are general Dedekind facts, and `FunctionField.finitePlaceEquiv`
+    (gcft-109), which comes earlier in the file, needs `exists_toFinitePlace_eq` for its two summands.
+    `thm:global-valuation-subring-dvr` (gcft-114) can use `exists_valuationSubringAtPrime_eq` for number
+    fields. The ring-of-integers lemma sits directly above its user.
+  - Overlap noted: the inline "a DVR valuation subring is not `⊤`" step of `exists_toFinitePlace_eq` is
+    gcft-141's `ValuationSubring.ne_top_of_isDiscreteValuationRing` (in `Galois/PlacesOver.lean`). That file
+    is downstream of `Place.lean`, so the lemma cannot be called here. It is a possible cleanup if it moves up.
+
+  Blueprint: `thm:nf-places` gets the five names in its `\lean{}`, statement/proof text updated to what is
+  proved (the general Dedekind lemma, the ring-of-integers lemma, the bijection), and `\leanok` on the
+  statement and the proof. `\uses` unchanged (proof edges all `direct`/`same-node` per
+  `scripts/blueprint_uses_walk.py --decl`: `toFinitePlace`, `FinitePlace`, its DVR instance ->
+  def:finite-place-intrinsic; `toFinitePlace_injective` -> thm:height-one-to-finite-place). Upstream:
+  `dashboard/upstream-suggestions.md` **S23** (filed as S20 on the branch, renumbered at the merge with
+  main, which had taken S20-S22 for gcft-141/104/192). Import-minimal probes: the Dedekind lemma elaborates
+  verbatim with the single import `Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation`; the
+  ring-of-integers lemma with `Mathlib.RingTheory.Valuation.LocalSubring` +
+  `Mathlib.NumberTheory.NumberField.Basic`. `#lint in GlobalClassFieldTheory` (scratch importing
+  Foundations.Place; 15 linters incl. simpNF): all checks passed.
+
+  Merge with main @95aa623 (gcft-03, gcft-267, gcft-192, gcft-332, gcft-104, gcft-141, gcft-102). `Place.lean`
+  and `content.tex` merged without conflict, and `git diff main` on them is exactly this task's hunks.
+  Bookkeeping conflicts:
+  - `upstream-suggestions.md`: union rule, main's S20-S22 verbatim first, then this entry as S23.
+  - `tasks/gcft-03-dagcheck-proved-leanok.yaml`: main's version taken. That task is complete and its two-tier
+    `--lean` check now accepts proved in-repo names, so the branch's scope addition (written before it
+    landed) is dropped.
+  - `SUMMARY.md` and `.sorry-baseline`: regenerated on the merged tree.
+
+  Validation on the merged tree:
+  - `lake build`: green (10930 jobs; 0 errors; 0 own-module warnings; 265 sorry notices).
+  - `python3 dashboard/generate.py`: 331 sorries, `Foundations.Place` 2 -> 1 (the remaining one is
+    gcft-109's `FunctionField.finitePlaceEquiv`), strict 0.
+  - `python3 scripts/sorry_census.py --set-baseline`: 331.
+  - `bash scripts/global-cft-gate.sh`: GLOBAL-CFT GATE PASS (census 331 <= 331; AXIOM SWEEP PASS 1146 decls,
+    415 sorryAx users; anchoring, naming, debt 0 sites, pins OK).
+  - `python3 scripts/blueprint_dag_check.py --lean`: OK. 55 `\leanok` nodes (20 proved in-repo); 91 proved
+    in-repo names = main's 86 + these 5. Its info line lists 3 other nodes that are axiom-clean and ready for
+    `\leanok` (def:decomposition-group, def:global-ramification, def:global-dirichlet-density). They do not
+    depend on this task (no declaration uses `finitePlaceEquiv`) and are left to their owners and the
+    reviewer's sweep.
+  - Blueprint PDF (`pdflatex print.tex`, two passes): 46 pages, 0 undefined references.

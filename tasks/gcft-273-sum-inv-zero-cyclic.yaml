@@ -1,6 +1,6 @@
 schema_version: "1"
 id: gcft-273-sum-inv-zero-cyclic
-title: "Ch7 Invariant map: The reciprocity law for cyclic extensions (RESEARCH-LEVEL, hard node 6)"
+title: "Ch7 Invariant map: The reciprocity law for cyclic extensions (hard node 6)"
 status: open
 priority: high
 depends_on:
@@ -11,15 +11,15 @@ depends_on:
   - gcft-262-sum-local-inv-inf-res
   - gcft-269-idele-norm-residue-cup
   - gcft-270-reciprocity-constant-field
-  - gcft-272-reciprocity-cyclotomic-rat
+  - gcft-283-sum-inv-zero-rat
   - gcft-264-cyclotomic-local-degrees
   - gcft-267-sum-inv-zero-assessment
 summary: >
   Prove `IsGlobalField.inv_map_units_eq_zero_of_isCyclic`: H²(G, Lˣ) → H²(G, J_L) → (1/n)ℤ/ℤ is zero
   for cyclic L/K.
 description: |
-  RESEARCH-LEVEL (blueprint `\notready`): read the warning in the node and in `rem:lean-conventions` F
-  before starting.
+  Route revised by gcft-267 (hard-node-6 assessment): no longer research level; read the node and
+  `rem:lean-conventions` F before starting.
 
   Proof task for blueprint node(s) `thm:sum-inv-zero-cyclic` — The reciprocity law for cyclic
   extensions (Ch7 Invariant map).
@@ -31,16 +31,16 @@ description: |
   ## Route
   Read the blueprint node(s) first — `thm:sum-inv-zero-cyclic` in `blueprint/src/content.tex`
   (statement, NSW reference, proof sketch); the sketch is the route.
-  RESEARCH-LEVEL (hard node 6; brief §3 item 6). NSW (8.1.15): function fields — `α` comes from a
+  Hard node 6 (brief §3 item 6), route of gcft-267. NSW (8.1.15): function fields — `α` comes from a
   constant-field extension (`thm:brauer-split-cyclic` with the constant-field version of
-  `thm:cyclotomic-local-degrees`), where `thm:reciprocity-constant-field` applies; number fields —
-  inflate to `K'` Galois over `ℚ`, `inv_K(α) = inv_{K'|ℚ}(cor α)` (`thm:sum-local-inv-inf-res`), reduce to
-  `K = ℚ` and a cyclic `M ⊆ ℚ(ζ_n)` (`thm:reciprocity-cyclotomic-rat`); for cyclic `M` periodicity writes
-  classes as `ā ∪ δχ` and `inv(ā ∪ δχ) = χ((a, M/K)) = 0` (`thm:idele-norm-residue-cup`). Follow gcft-267's
-  assessment. The function-field half needs no research input: if the number-field half stalls, land the
-  FF half as an anchored helper (add it to the node's `\lean{}` list) so the census still falls.
+  `thm:cyclotomic-local-degrees`), where periodicity writes it as `ā ∪ δχ` and
+  `inv(ā ∪ δχ) = χ((a, M/K)) = 0` (`thm:idele-norm-residue-cup`, `thm:reciprocity-constant-field`);
+  number fields — inflate to `K'` Galois over `ℚ`, `inv_K(α) = inv_{K'|ℚ}(cor α)`
+  (`thm:sum-local-inv-inf-res`), which is `Rat.inv_map_units_eq_zero` (`thm:sum-inv-zero-rat`,
+  gcft-283). The function-field half needs nothing from gcft-283: if the number-field half waits,
+  land the FF half as an anchored helper (add it to the node's `\lean{}` list) so the census falls.
 
-  ## Hard node 6 decomposition (docs/spine-brief.md §3: thm:sum-inv-zero-cyclic — the reciprocity law (RESEARCH-LEVEL))
+  ## Hard node 6 decomposition (docs/spine-brief.md §3: thm:sum-inv-zero-cyclic; route revised by gcft-267)
   Pre-split into these tasks (`a ← b, c` means a depends on b, c within the group):
   - gcft-264-cyclotomic-local-degrees: `thm:cyclotomic-local-degrees`
   - gcft-265-brauer-split-cyclic ← 264: `thm:brauer-split-cyclic`
@@ -48,9 +48,13 @@ description: |
   - gcft-268-idele-norm-residue: `def:idele-norm-residue`
   - gcft-269-idele-norm-residue-cup ← 268: `thm:idele-norm-residue-cup`
   - gcft-270-reciprocity-constant-field ← 268: `thm:reciprocity-constant-field`
-  - gcft-271-local-symbol-cyclotomic-upstream ← 267: `thm:local-symbol-cyclotomic`
-  - gcft-272-reciprocity-cyclotomic-rat ← 268, 271, 267: `thm:reciprocity-cyclotomic-rat`
-  - gcft-273-sum-inv-zero-cyclic ← 265, 269, 270, 272, 264, 267: `thm:sum-inv-zero-cyclic`
+  - gcft-282-cyclotomic-norm-group ← 267: `thm:cyclotomic-norm-group` (filed by gcft-267)
+  - gcft-283-sum-inv-zero-rat ← 282, 269, 267: `thm:sum-inv-zero-rat` (filed by gcft-267)
+  - gcft-273-sum-inv-zero-cyclic ← 265, 269, 270, 283, 264, 267: `thm:sum-inv-zero-cyclic`
+  - gcft-272-reciprocity-cyclotomic-rat ← 268, 269, 283, 267: `thm:reciprocity-cyclotomic-rat`
+    (corollary)
+  - gcft-271-local-symbol-cyclotomic-upstream ← 272, 282, 267: `thm:local-symbol-cyclotomic`
+    (corollary; no dependency change)
 
   ## Dependencies
   `depends_on` mirrors the blueprint `\uses{}` edges (statement + proof) of the node(s) above, mapped
@@ -70,8 +74,7 @@ description: |
     `thm:sum-inv-zero-cyclic`
   - `gcft-270-reciprocity-constant-field` — `thm:reciprocity-constant-field`: proof \uses of
     `thm:sum-inv-zero-cyclic`
-  - `gcft-272-reciprocity-cyclotomic-rat` — `thm:reciprocity-cyclotomic-rat`: proof \uses of
-    `thm:sum-inv-zero-cyclic`
+  - `gcft-283-sum-inv-zero-rat` — `thm:sum-inv-zero-rat`: proof \uses of `thm:sum-inv-zero-cyclic`
   - `gcft-264-cyclotomic-local-degrees` — `thm:cyclotomic-local-degrees`: proof \uses of
     `thm:sum-inv-zero-cyclic`
   - `gcft-267-sum-inv-zero-assessment` — assessment: hard-node-6 assessment decides the route first
@@ -95,8 +98,6 @@ description: |
     `upstream/local-cft/0002-kummer-unramified-criterion/`).
   - `gcft-227-local-pow-index-upstream` keeps `LocalField.index_range_powMonoidHom` (proposal
     `upstream/local-cft/0003-local-pow-index/`).
-  - `gcft-271-local-symbol-cyclotomic-upstream` keeps `Padic.normResidueMulEquiv_cyclotomic` (proposal
-    `upstream/local-cft/0004-cyclotomic-local-symbol/`).
   Use those statements freely. Before the bump the declarations of this task may reach `sorryAx` ONLY
   through them: for this task's completion, "axiom-clean" means `#print axioms` shows nothing beyond
   `propext`, `Classical.choice`, `Quot.sound` and a `sorryAx` that a reachability trace attributes
@@ -133,3 +134,5 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  gcft-267 (2026-11-22): hard-node-6 route revised (`rem:lean-conventions` F; gcft-267 `notes:` Q7);
+  this file was updated accordingly (decomposition, dependencies, pending-upstream list).
