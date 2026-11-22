@@ -127,3 +127,52 @@ notes: |
     634 names (314 counted reused / 320 NEW), depth 39; `--lean` -> the known check-6 false alarm on
     exactly 76 names (main's 74 + this node's two), nothing else.
   - `tend-task verify tasks` -> task set is valid.
+
+  Merge with main @fad94cd (2026-11-22, by this worker, after the orchestrator's merge of the reviewed branch
+  @59dfa87 into main @2c9ce6d failed: main had received gcft-192, gcft-267, gcft-03, gcft-112, gcft-110,
+  gcft-221 and gcft-205 since @d9386c5, and moved to gcft-152 @fad94cd while the merge was being prepared, so
+  the uncommitted merge was aborted and redone; one merge commit records the final tree). `git merge main`:
+  `SIdeles.lean` (main did not touch it) and `content.tex` merged without conflict, and `git diff main` on
+  them is byte-identical to the reviewed diff d9386c5..15ebaf1 of those files. Bookkeeping conflicts,
+  resolved without touching the contribution:
+  - `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`: regenerated on the merged tree, census **324** =
+    325 (main) - 1; SUMMARY differs from main's only in the total and the two `Foundations.SIdeles` rows
+    (5 -> 4).
+  - `tasks/gcft-03-dagcheck-proved-leanok.yaml`: main's version taken, as gcft-110's merge did. gcft-03 is
+    complete on main and its two-tier `--lean` check now certifies proved in-repo names itself, so this
+    branch's scope addition (bullet, counts 74 -> 76 names / 18 -> 19 nodes, acceptance node, `depends_on`
+    entry, update note; written before gcft-03 landed) is dropped. As gcft-03's second review asks, the
+    `--lean` OK line is recorded here instead (below). The "62 names" / "76 names" false-alarm remarks above
+    were true on their trees (main @d35c636 / @d9386c5) and are superseded.
+  - `TechDebt.md` (mirror paragraph and frontier row, Part II tail, Part III tail; the review's ledger commit
+    59dfa87 against main's later reviews): union rule of its Part II notes, main's sections first and
+    verbatim, then the gcft-128 Part II note and Part III entry verbatim, then a labelled worker merge entry;
+    the mirror re-synced as a labelled non-review sync. Verified mechanically (a block-level union check: all
+    176 blocks of main byte-identical except the mirror; the branch's note and entry byte-identical; order
+    preserved; no conflict marker).
+  Validation on the merged tree (all run before the merge commit):
+  - `lake build` green (10932 jobs, 0 errors); 0 own-module warnings, 258 sorry notices (259 on main).
+    `Foundations.SIdeles` was rebuilt from source against main's changed `Foundations/Place.lean` in the
+    first attempt (main @2c9ce6d) and replayed in the second (gcft-152 changed nothing it depends on); a fresh
+    `lake env lean GlobalClassFieldTheory/Foundations/SIdeles.lean` with the lakefile options on the final
+    tree -> exit 0, exactly the 3 sorry notices (lines 124, 131, 140: gcft-129, gcft-132).
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 324 <= baseline 324; dashboard fresh and
+    agreeing, 3 open proposals; aggregator OK; AXIOM SWEEP PASS — 1207 project decls scanned, 408 use
+    sorryAx, against main's 1206 / 409: +1 decl `sIdeles_mono`, -1 `sorryAx` user `iSup_sIdeles_eq_top`;
+    anchoring OK; naming lint OK; own-module warnings 0; 0 strict sites; pins cft=e73f1a8
+    localClassFieldTheory=3a96363 mathlib=6c9a0a0).
+  - `python3 scripts/blueprint_dag_check.py --lean` -> `blueprint DAG check: OK`: "all 366 \leanok names
+    resolve: 241 reused upstream, 125 proved in-repo (axioms within propext, Classical.choice, Quot.sound);
+    none of the 310 NEW names of to-prove nodes exists upstream (310 realised in-repo, 0 not yet)"; 222 nodes,
+    60 `\leanok` nodes (35 reused + 25 proved in-repo; main 59 = 35 + 24), 161 to-prove, 676 names (main 675
+    + `sIdeles_mono`), depth 39. `--lean --list` classes `iSup_sIdeles_eq_top` and `sIdeles_mono` as `proved
+    in-repo`. Static run: OK with the same figures.
+  - `#print axioms` (scratch importing the module): both names `[propext, Classical.choice, Quot.sound]`; the
+    union form `⋃ S, ↑(sIdeles K S) = Set.univ` still elaborates by one `rw`. Kernel closure of the two
+    theorems over `env.toKernelEnv`: 26 843 constants in Mathlib, Init, Batteries, Aesop and three own modules
+    (`Foundations.Place`, `.AdeleRing`, `.SIdeles`); 0 in `CFT.*` / `LocalClassFieldTheory.*`; `sorryAx` not
+    reached; no project declaration uses either name. Import closure of the module: 5318 modules (5315 at the
+    review; `Place.lean` gained one Mathlib import), 0 of them `CFT.*` / `LocalClassFieldTheory.*`.
+  - Blueprint PDF (`latexmk -g -pdf -halt-on-error print.tex` on a /tmp copy of `blueprint/src`): 46 pages,
+    0 errors, 0 undefined references, 0 LaTeX warnings.
+  - `tend-task verify tasks` -> task set is valid.

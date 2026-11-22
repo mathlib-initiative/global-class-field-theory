@@ -20,7 +20,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 |---|---|---|---|---|
 | S1 | `Ring.HasFiniteQuotients 𝔽_q[X]` and for function-field rings of integers | `RingTheory/Ideal/Quotient/HasFiniteQuotients`, `NumberTheory/FunctionField` | `thm:polynomial-finite-quotients`, `thm:function-field-finite-quotients` | proposed (both halves proved: polynomial at gcft-101, ring of integers at gcft-102 → `TechDebt.md` M2; PR-ready as one PR, no new import) |
 | S2 | Finite residue field of `v.adicCompletionIntegers K` under `HasFiniteQuotients R` | `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:adic-residue-finite` | drafted (in-repo, gcft-111) |
-| S3 | `CompactSpace (v.adicCompletionIntegers K)`, `LocallyCompactSpace (v.adicCompletion K)` | same | `thm:adic-locally-compact` | proposed |
+| S3 | `CompactSpace (v.adicCompletionIntegers K)`, `LocallyCompactSpace (v.adicCompletion K)` | same | `thm:adic-locally-compact` | drafted (in-repo, gcft-112) |
 | S4 | `IsNonarchimedeanLocalField (v.adicCompletion K)` (the gateway instance) | same (or `Topology/Algebra/Valued/LocalField`) | `thm:adic-is-local-field` | proposed (also a local-cft dependency-change candidate) |
 | S5 | `LocallyCompactSpace (FiniteAdeleRing R K)` / `(NumberField.AdeleRing (𝓞 K) K)` | `RingTheory/DedekindDomain/FiniteAdeleRing`, `NumberTheory/NumberField/AdeleRing` | `thm:finite-adele-locally-compact` | proposed |
 | S6 | `K` discrete and `𝔸_K / K` compact | `NumberTheory/NumberField/AdeleRing` | `thm:adele-discrete-cocompact` | proposed |
@@ -28,17 +28,20 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S8 | The `S`-unit theorem (`Set.unit K` f.g. of rank `#S − 1`), declared TODO in Mathlib's `SInteger.lean` | `NumberTheory/NumberField/Units/…` / `RingTheory/DedekindDomain/SInteger` | `thm:s-unit-theorem` | proposed |
 | S9 | Non-cyclic Kummer theory (`K(Δ^{1/n})`, the Kummer pairing, `[L:K] = [Δ:Kˣⁿ]`) | `FieldTheory/KummerExtension` | `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` | proposed |
 | S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension`, `thm:local-degree` | proposed (Dedekind-form `FiniteDimensional`/`ValuativeExtension` drafted sorry-free, gcft-143; `e f` open) |
-| S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions) | `thm:decomposition-equiv-local-galois` | proposed |
+| S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions); infinite places: `NumberTheory/NumberField/Completion/Ramification`, `Analysis/Normed/Field/WithAbs` | `thm:decomposition-equiv-local-galois`, `thm:arch-galois` (sorry-free since gcft-152) | proposed (infinite-place half proved at gcft-152, with the generic `AbsoluteValue.Completion.congr` → `TechDebt.md` M15, PR-ready — both import-minimal probes re-run by the reviewer, 2026-11-22; finite half open) |
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group` (sorry-free since gcft-331), `thm:ray-class-group-finite` (sorry-free since gcft-332) | proposed (whole file proved here → `TechDebt.md` M11; PR = move, after M10) |
 | S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed (definition half proved at gcft-108 → `TechDebt.md` M4, PR-ready; partition half open) |
 | S15 | `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion; proved in `upstream/local-cft/0002`) | `FieldTheory/KummerExtension` (+ `RingTheory/Valuation/ValuationSubring` glue) | `thm:kummer-unramified-criterion` (`LocalField.finrank_kummer_eq_one_iff` at the pin bump) → `TechDebt.md` M5 | proposed |
-| S16 | `Gal(ℂ/ℝ) = ⟨conj⟩` has order 2 (`Complex.mem_zpowers_conjAe`, `Complex.natCard_algEquivReal`; proofs ready) | `LinearAlgebra/Complex/Module` | `def:arch-units-rep` (proved here; PR = move) | proposed |
+| S16 | `Gal(ℂ/ℝ) = ⟨conj⟩` has order 2 (`Complex.mem_zpowers_conjAe`, `Complex.natCard_algEquivReal`, `Complex.algEquivReal_eq_one_or_conjAe`, `Complex.conjAe_ne_one`, `IsCyclic` instance; proofs ready) | `LinearAlgebra/Complex/Module` | `def:arch-units-rep` (proved here; PR = move) | proposed |
 | S17 | `FractionalIdeal.count` of a principal fractional ideal `spanSingleton (algebraMap x)` | `RingTheory/DedekindDomain/Factorization` (next to `count_coeIdeal`) | the inline `key` of `Modulus.map_raySubgroup_le_idealsCoprime` (retired at gcft-332); gcft-332's kernel computation | proposed (drafted sorry-free at gcft-332, with two companion Dedekind lemmas → `TechDebt.md` M10; PR-ready) |
 | S18 | Units of a restricted product: `RestrictedProduct.unitsEquiv` is a homeomorphism (`continuous_unitsEquiv`, `continuous_unitsEquiv_symm`; proofs ready) | `Topology/Algebra/RestrictedProduct/TopologicalSpace` (+ `RestrictedProduct/Units`) | `thm:idele-topology` half (a), `IdeleGroup.homeomorphRestrictedProduct` (proved here, gcft-119; PR = move) | proposed (proved at gcft-119 → `TechDebt.md` M7; PR = verbatim move + the bundled `≃ₜ*`) |
 | S19 | Equivalent surjective `ℤᵐ⁰`-valued valuations are equal; `adicCompletion` at `v` ≃ at the localisation `R_v` | `RingTheory/Valuation/Discrete/Basic`, `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:height-one-to-finite-place` (proved here) | proposed (proved at gcft-106 → `TechDebt.md` M8; the valuation lemma PR-ready, the comparison to be restated in Mathlib vocabulary; S15 on the gcft-106 branch, S16 at its second review, S19 since the gcft-106 worker's second merge with `main`, which had meanwhile taken S15–S18 for gcft-226, gcft-191, gcft-331 and gcft-119) |
 | S20 | Restriction and Galois translates of discrete valuation subrings are discrete valuation rings | `RingTheory/Valuation/Discrete/IsDiscreteValuationRing`, `RingTheory/Valuation/ValuationSubring` | `def:place-action` (sorry-free, gcft-141) | proposed (→ `TechDebt.md` M9; S15 on the gcft-141 branch, S16 at its first merge with `main`, S20 since its second, `main` having meanwhile taken S16–S19 for gcft-191, gcft-331, gcft-119 and gcft-106) |
 | S21 | A separating transcendental in transcendence degree one over a perfect field (`trdeg k K = 1`, `k` perfect, `K/k` f.g. ⇒ `∃ x`, `K/k⟮x⟯` finite separable) | `FieldTheory/SeparablyGenerated` | nothing sorried; shortens `IsGlobalField.exists_isSeparable_functionField` (`thm:ff-separating-transcendental`, proved at gcft-104) | proposed (low priority; S17 at the gcft-104 review, S18 at its reviewer merge with `main` @ `e1955d5`, S20 since the gcft-104 worker's merge with `main` @ `7e450d0`, which had meanwhile taken S18 and S19 for gcft-119 and gcft-106; **S21** since the gcft-104 second review's merge with `main` @ `1affa23`, where gcft-141 had taken S20) |
+| S22 | `IsGalois ℝ ℂ` as an instance; `(Lˣ)^H = (L^H)ˣ` for `H ≤ Gal(L/K)` (local-cft's `IsGalois.mem_unitsInvariants_iff`, already in its `UPSTREAM.md`) | `RingTheory/Complex` (+ `FieldTheory/Galois/Basic`), `RepresentationTheory/Homological/GroupCohomology/Hilbert90` | nothing sorried; shrinks `Complex.mem_invariants_ofAlgebraAutOnUnits_iff` and `Complex.coe_toMul_norm_ofAlgebraAutOnUnits` (`thm:arch-tate-cohomology`, proved at gcft-192) to one-liners and pre-pays `thm:arch-herbrand` / `thm:arch-norm-index` → `TechDebt.md` M12 | proposed |
+| S23 | A valuation subring `A ≠ K` containing a Dedekind domain `R` is a localisation `R_v`; every valuation subring of `K` contains `𝓞 K` | `RingTheory/DedekindDomain/AdicValuation/Valuation` (next to `valuationSubringAtPrime_eq_valuationSubring`), `NumberTheory/NumberField/Basic` | `thm:nf-places` (proved here, gcft-110) | proposed (→ `TechDebt.md` M13; proved at gcft-110; PR = verbatim move, the Dedekind lemma with no new import — both import-minimal probes and the `exact?` gap re-run by the reviewer, 2026-11-22) |
+| S24 | Integral representations conjugate over `ℝ` are isogenous over `ℤ` (an integral intertwiner of nonzero determinant) | `RepresentationTheory/Intertwining` or `LinearAlgebra/Matrix/…` | the matrix half of `def:lattice-herbrand` (CFT_clean proposal `upstream/cft/0004-herbrand-lattice`, private helper `exists_int_intertwiner`) | proposed |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -118,7 +121,15 @@ over all places (`def:ff-infinite-places`, `def:ff-adele-ring`).
   `Valued.integer.compactSpace_iff_completeSpace_and_isDiscreteValuationRing_and_finite_residueField` + S2.
 - **Not already in Mathlib.** both `#synth`s fail for a number field.
 - **Retires here.** `thm:adic-locally-compact`.
-- **Status.** proposed
+- **Status.** drafted — proved axiom-clean in-repo by gcft-112 (`GlobalClassFieldTheory/Foundations/LocalFieldAtPlace.lean`,
+  namespace `IsDedekindDomain.HeightOneSpectrum`): `instCompactSpaceAdicCompletionIntegers` (Mathlib's criterion with
+  `𝒪_v` closed in the complete `K_v`, the generic `Valuation.valuationSubring_isDiscreteValuationRing`, and S2) and
+  `instLocallyCompactSpaceAdicCompletion` (`IsCompact.locallyCompactSpace_of_mem_nhds_of_addGroup`, `𝒪_v` open). The
+  criterion needs `IsRankOneDiscrete (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)` and a `RankOne`
+  normalisation: the first is restated proof-locally (three lines, as in S10) because Mathlib proves it in
+  `NumberField/Completion/FinitePlace.lean`, the second is `Valuation.IsRankOneDiscrete.rankOne _ (e := 2)` (new import
+  `Mathlib.RingTheory.Valuation.Discrete.RankOne`). For the PR, the S10 relocation of that instance to
+  `AdicValuation/Completion.lean` removes the restatement; otherwise Mathlib-only, so it moves verbatim.
 
 ### S4 — `IsNonarchimedeanLocalField (v.adicCompletion K)`
 - **Target.** same file, or wherever `IsNonarchimedeanLocalField` instances live; local-cft wants it next to
@@ -187,6 +198,16 @@ pinned Mathlib `6c9a0a07`.
   (the subfield generated by the `α` with `αⁿ ∈ Δ`), `Field.kummerPairing : Gal(K(Δ^{1/n})/K) →* (Δ →* rootsOfUnity n K)`
   pinned by `Field.kummerPairing_spec`, `Field.kummerPairing_nondegenerate`, `Field.kummerGalEquiv`
   (`≃* Hom(Δ/Kˣⁿ, μ_n)`), `Field.finrank_kummerExtension` (`= [Δ : Kˣⁿ]`), `Field.exists_kummerExtension_eq`.
+  Landed sorry-free at gcft-221: the explicit `Field.kummerPairing` and its character API,
+  `Field.kummerRootOfUnity` (`σ(α)/α ∈ μ_n(K)` for `αⁿ ∈ Kˣ`, through `rootsOfUnityEquivOfPrimitiveRoots`
+  like Mathlib's cyclic `AdjoinRootXPowSubCEquivToRootsOfUnity`), `Field.algebraMap_kummerRootOfUnity`,
+  `Field.kummerRootOfUnity_mul_left`/`_mul_right`, `Field.apply_div_self_pow_eq_one` and
+  `Field.apply_div_self_eq_of_pow_eq` (the names and shapes of M10 PR 2 below),
+  `Field.mem_kummerExtension_of_pow_eq`, and the defining property
+  `Field.kummerPairing_spec_of_forall_exists_pow_eq` (every element of `Δ` has an `n`-th root in `Ω`).
+  The scaffold's `Field.kummerPairing_spec` omitted the blueprint's `[IsSepClosed Ω]` and was false as
+  stated (counterexample in `tasks/gcft-221-kummer-pairing.yaml`); corrected at the gcft-221 revision, the
+  Mathlib statement must carry it.
 - **Not already in Mathlib.** `KummerExtension.lean` treats one generator (`isCyclic_tfae`, `autEquivRootsOfUnity`,
   `autEquivZmod`); no pairing, no multi-generator classification (grep `kummerPairing`, `KummerExtension` beyond the
   `K[n√a]` notation: none).
@@ -197,7 +218,17 @@ pinned Mathlib `6c9a0a07`.
   the pairing indexed by the field; the scaffold's `Field.kummerPairing` is indexed by `Δ` (the field is `K(Δ^{1/n})`).
   One Mathlib PR should carry both shapes (the `Δ`-indexed statements follow from the field-indexed ones with
   `Δ = Kˣ ∩ Lˣⁿ`, `L = K(Δ^{1/n})`); do not file two. (Added at the gcft-01 review, 2026-11-21.)
-- **Status.** proposed
+- **Status.** proposed. *gcft-221 review (2026-11-22):* the character half (`kummerRootOfUnity`,
+  `apply_div_self_pow_eq_one`, `apply_div_self_eq_of_pow_eq`, `algebraMap_kummerRootOfUnity`,
+  `kummerRootOfUnity_mul_left`/`_mul_right`) is proved in its final Mathlib shape and graduated to `TechDebt.md` Part IV
+  **M14** (numbered M6 at that review; renumbered M8 at the second gcft-221 review, 2026-11-22, because `main` had
+  meanwhile taken M6 and M7 for gcft-143 and gcft-119; M13 since the gcft-221 worker's merge with `main` @ `b5ee9b7`,
+  2026-11-22, `main` having meanwhile taken M8–M12 for gcft-106, gcft-141, gcft-332, gcft-331 + gcft-332 and gcft-192;
+  **M14** since the third gcft-221 review, 2026-11-22, synced with `main` @ `46fd418`, which had meanwhile taken M13 for
+  gcft-110 / S23); the pairing + correspondence half stays here until tasks 222–225 fix its shape. The `[IsSepClosed Ω]` correction of `Field.kummerPairing_spec` noted above was authorised at that review and
+  landed in the task's revision (`2ee036a`): `Field.kummerPairing_spec` is proved axiom-clean under `[IsSepClosed Ω]`,
+  `def:kummer-pairing` is `\leanok`, and the general form `Field.kummerPairing_spec_of_forall_exists_pow_eq` is the one
+  a Mathlib PR should state (approved at the second review).
 
 ### S10 — extensions of adic completions
 - **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Ramification.lean`.
@@ -241,8 +272,29 @@ pinned Mathlib `6c9a0a07`.
   Dedekind `A ⊆ B`, `L/K` Galois, `w ∣ v`, `stabilizer Gal(L/K) w ≃* Gal(L_w/K_v)` by continuous extension).
 - **Not already in Mathlib.** `IsDecompositionField` (HilbertTheory) is purely algebraic; no completion appears (grep
   `adicCompletion` in `RamificationInertia/`: none). The infinite-place analogue is also absent.
-- **Retires here.** `thm:decomposition-restrict`, `thm:decomposition-card`, `thm:decomposition-equiv-local-galois`.
-- **Status.** proposed
+- **Infinite-place half (proved at gcft-152, `GlobalClassFieldTheory/Galois/DecompositionGroup.lean`).**
+  `NumberField.InfinitePlace.decompositionGroupMulEquivGal : stabilizer Gal(L/K) w ≃* Gal(w.Completion/v.Completion)`
+  (`v = w.comap (algebraMap K L)`, the algebra `AbsoluteValue.Completion.algebraOfLiesOver`) as the explicit continuous
+  extension `σ ↦ σ̂` (`extendDecompositionGroup`), with `_apply` (`σ̂(x) = σ(x)` on `L`), `isGalois_completion`,
+  `card_stabilizer_eq_finrank` (`#G_w = [L_w : K_v]`, from Mathlib's `card_stabilizer` and
+  `IsUnramified.finrank_eq_one`/`IsRamified.finrank_eq_two`) and `finiteDimensional_completion` (no Galois hypothesis,
+  from `mult_mul_finrank`); target `NumberTheory/NumberField/Completion/Ramification.lean`. Its generic ingredient,
+  for `Analysis/Normed/Field/WithAbs.lean` next to `AbsoluteValue.Completion.map`: `WithAbs.isometry_congr` and
+  `AbsoluteValue.Completion.congr (f : K ≃+* L) (hf : ∀ x, w (f x) = v x) : v.Completion ≃+* w.Completion` with
+  `coe_congr`, `congr_coe`, `isometry_congr`, `continuous_congr`, `congr_refl`, `congr_trans` (also what the
+  archimedean components of the Galois action on adèles, S12, need: `σ : L_{σ⁻¹w} ≃+* L_w`). Searched: no
+  `Completion` map from a ring *isomorphism* of absolute-value fields in Mathlib `6c9a0a07` (only `Completion.map`
+  for `LiesOver`, `UniformSpace.Completion.mapRingEquiv` for uniform isomorphisms); PR = verbatim move, no new import
+  (import-minimal probes by the gcft-152 worker: the generic block compiles over `Mathlib.Analysis.Normed.Field.WithAbs`
+  alone, the infinite-place block (with the one-line instance `InfinitePlace.liesOver_comap`) over
+  `Mathlib.NumberTheory.NumberField.Completion.Ramification` alone).
+- **Retires here.** `thm:decomposition-restrict`, `thm:decomposition-card`, `thm:decomposition-equiv-local-galois`;
+  `thm:arch-galois` (retired at gcft-152).
+- **Status.** proposed (infinite-place half proved, PR-ready → `TechDebt.md` **M15**, numbered at the gcft-152 review,
+  2026-11-22, where both import-minimal probes were re-run by the reviewer and the PR-time adjustments are listed: drop
+  the unused `[FiniteDimensional K L]` of `isGalois_completion`/`decompositionGroupMulEquivGal` (a `#lint
+  unusedArguments` finding; the proofs use `[IsGalois K L]` only) and rename `bijective_extendDecompositionGroup` →
+  `extendDecompositionGroup_bijective`; finite half open — gcft-146/147/148)
 
 ### S12 — the Galois action on adèles and idèle classes
 - **Target.** `Mathlib/NumberTheory/NumberField/AdeleRing.lean`.
@@ -333,9 +385,15 @@ pinned Mathlib `6c9a0a07`.
 - **Not already in Mathlib.** grep `zpowers conjAe`, `card (ℂ ≃ₐ[ℝ] ℂ)`, `card Gal(ℂ/ℝ)`, `IsGalois ℝ ℂ` over
   `Mathlib/` at `6c9a0a07`: none; `real_algHom_eq_id_or_conj` is stated for `ℂ →ₐ[ℝ] ℂ` only, and
   `IsGalois.card_aut_eq_finrank` is unusable without the (missing) `IsGalois ℝ ℂ` instance.
-- **Retires here.** `def:arch-units-rep`'s two declarations become a `\leanok` reuse (delete the local copies at the
+- **Retires here.** `def:arch-units-rep`'s declarations become a `\leanok` reuse (delete the local copies at the
   Mathlib bump that contains them; the three `thm:arch-tate-cohomology` proofs of `gcft-192` are unaffected).
-- **Status.** proposed (proofs complete in this repository; a PR is a verbatim move plus the two by-products)
+- **Update (gcft-192 worker, 2026-11-22).** `gcft-192` added three more declarations of the same shape to
+  `def:arch-units-rep` (proved, axiom-clean, 0 warnings), which the PR should move with the two above:
+  `theorem algEquivReal_eq_one_or_conjAe (σ : ℂ ≃ₐ[ℝ] ℂ) : σ = 1 ∨ σ = conjAe` (the `ℂ ≃ₐ[ℝ] ℂ` form of
+  `real_algHom_eq_id_or_conj`), `theorem conjAe_ne_one : (conjAe : ℂ ≃ₐ[ℝ] ℂ) ≠ 1`, and the `IsCyclic` by-product
+  above as `instance isCyclic_algEquivReal : IsCyclic (ℂ ≃ₐ[ℝ] ℂ)`. grep `conjAe_ne_one`, `eq_one_or_conjAe`,
+  `IsCyclic (ℂ` over `Mathlib/` at `6c9a0a07`: none. `IsGalois ℝ ℂ` is still not needed here and not added.
+- **Status.** proposed (proofs complete in this repository; a PR is a verbatim move plus the `IsGalois` by-product)
 
 ### S17 — `FractionalIdeal.count` of a principal fractional ideal
 - **Target.** `Mathlib/RingTheory/DedekindDomain/Factorization.lean`, `namespace FractionalIdeal`, next to `count_coeIdeal`
@@ -538,3 +596,97 @@ exists).
   `7e450d0` (2026-11-22), which had meanwhile taken S18 (gcft-119, units of a restricted product) and S19 (gcft-106,
   equivalent normalised valuations), both above. The section is otherwise byte-identical to the branch's (`6fefbde`).
   The gcft-104 Part II note and Part III entries of `TechDebt.md`, kept verbatim, say S18 (and S17) or S20; they mean **S21** — renumbered once more at the gcft-104 second review's merge with `main` @ `1affa23` (2026-11-22), where gcft-141 had taken S20 (restriction and Galois translates of discrete valuation subrings, above).
+
+### S22 — `IsGalois ℝ ℂ`, and the invariant units of a Galois extension *(filed at the gcft-192 review, 2026-11-22)*
+- **Target.** (a) `Mathlib/RingTheory/Complex.lean`, next to `Algebra.norm_complex_apply` (add the import
+  `Mathlib/FieldTheory/Galois/Basic` for `IsGalois.of_card_aut_eq_finrank`); (b)
+  `Mathlib/RepresentationTheory/Homological/GroupCohomology/Hilbert90.lean`, next to `groupCohomology.norm_ofAlgebraAutOnUnits_eq`.
+- **Statement.** (a) `instance : IsGalois ℝ ℂ := IsGalois.of_card_aut_eq_finrank (by rw [Complex.natCard_algEquivReal,
+  Complex.finrank_real_complex])` (with S16's `natCard_algEquivReal`; or directly from `Complex.real_algHom_eq_id_or_conj`).
+  (b) In the file's `variable {K L : Type*} [Field K] [Field L] [Algebra K L]` setting (no finiteness, no `IsGalois` needed):
+  ```lean
+  theorem mem_invariants_ofAlgebraAutOnUnits_iff (H : Subgroup (L ≃ₐ[K] L)) (x : Additive Lˣ) :
+      x ∈ ((Rep.ofAlgebraAutOnUnits K L).ρ.comp H.subtype).invariants ↔
+        ((Additive.toMul x : Lˣ) : L) ∈ IntermediateField.fixedField H
+  ```
+  — verbatim local-cft's `IsGalois.mem_unitsInvariants_iff` (`LocalClassFieldTheory/GroupCohomology/Galois.lean`, proved,
+  listed in local-cft's `UPSTREAM.md`); the `H = ⊤` form plus `IsGalois.fixedField_top` is `(Lˣ)^{Gal(L/K)} = Kˣ`.
+- **Not already in Mathlib.** `#synth IsGalois ℝ ℂ` fails at `6c9a0a07` (reviewer probe, scratch importing
+  `GlobalClassFieldTheory.Archimedean.Basic`); `grep -rn "IsGalois ℝ ℂ" Mathlib/`: none (S16 recorded the same gap);
+  `grep -n invariants Mathlib/RepresentationTheory/Homological/GroupCohomology/Hilbert90.lean`: none — the file has the
+  norm identity `norm_ofAlgebraAutOnUnits_eq` (under `[IsGalois K L]`) but nothing on the invariants; local-cft's lemma is
+  the only formal source.
+- **Retires here.** Nothing sorried. `Complex.mem_invariants_ofAlgebraAutOnUnits_iff` (`(ℂˣ)^G = ℝˣ`, stated as `im = 0`)
+  becomes (b) at `H = ⊤` + `fixedField_top` + `Complex.conj_eq_iff_im`; `Complex.coe_toMul_norm_ofAlgebraAutOnUnits`
+  (`N_G z = normSq z`, currently through `Representation.norm_ofMulDistribMulAction_eq` and the two-element product because
+  `IsGalois ℝ ℂ` is unavailable) becomes `norm_ofAlgebraAutOnUnits_eq` + `Algebra.norm_complex_apply`. The same two facts
+  are the opening moves of `thm:arch-herbrand` (`gcft-195`) and `thm:arch-norm-index` (`gcft-196`), and (a) also unlocks
+  `IsGalois.card_aut_eq_finrank` and `Algebra.norm_eq_prod_automorphisms` for `ℂ/ℝ` there.
+- **Status.** proposed (both halves have proofs: (a) one line over S16, (b) local-cft's; one PR with S16 is natural).
+
+### S23 — valuation subrings containing a Dedekind domain are localisations at height-one primes *(filed by the gcft-110 worker, 2026-11-22; numbered S20 on the branch, renumbered S23 at the worker's merge with `main` @ `95aa623`, where gcft-141, gcft-104 and gcft-192 had meanwhile taken S20–S22)*
+- **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Valuation.lean`, next to
+  `valuationSubringAtPrime_eq_valuationSubring`, for the Dedekind lemma; `Mathlib/NumberTheory/NumberField/Basic.lean`
+  (or `Mathlib/RingTheory/Valuation/LocalSubring.lean`, which provides the `IsIntegrallyClosed A` instance it uses) for
+  the ring-of-integers lemma.
+- **Statement.** `theorem IsDedekindDomain.HeightOneSpectrum.exists_valuationSubringAtPrime_eq {R : Type*} [CommRing R]
+  [IsDedekindDomain R] (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K] {A : ValuationSubring K} (hA : A ≠ ⊤)
+  (hR : ∀ r : R, algebraMap R K r ∈ A) : ∃ v : HeightOneSpectrum R, valuationSubringAtPrime K v = A` (the prime is
+  `v = 𝔪_A ∩ R`), and `theorem NumberField.RingOfIntegers.algebraMap_mem_valuationSubring {K : Type*} [Field K]
+  (A : ValuationSubring K) (x : 𝓞 K) : algebraMap (𝓞 K) K x ∈ A`. With Mathlib's
+  `valuationSubring_valuation_injective` they classify the valuation subrings `≠ K` of a number field:
+  `HeightOneSpectrum (𝓞 K) ≃ {A : ValuationSubring K // A ≠ ⊤}` (non-archimedean Ostrowski in valuation-subring form).
+- **Not already in Mathlib.** grep at `6c9a0a07`: `valuationSubringAtPrime` occurs only in
+  `DedekindDomain/AdicValuation/Valuation.lean` (definition, `_toSubring`, `_le_valuation`, `_eq_valuationSubring`,
+  instances); no statement concludes `∃ v : HeightOneSpectrum R, …` about a valuation subring (the only `∃ v :
+  HeightOneSpectrum` hits are the definition of `NumberField.FinitePlace`, which is the image *by definition*); no
+  `ValuationSubring K` occurs under `NumberTheory/`. The nearest results go the other way or are ingredients:
+  `ValuationSubring.primeSpectrumEquiv` (the overrings of a valuation ring are its localisations),
+  `ValuationSubring.eq_of_le_of_ne_top` (used here), `LocalSubring.mem_of_isMax_of_isIntegral` (behind the
+  `IsIntegrallyClosed A` instance used here).
+- **Retires here.** Proved in `GlobalClassFieldTheory/Foundations/Place.lean` (task gcft-110), node `thm:nf-places`:
+  `HeightOneSpectrum.exists_valuationSubringAtPrime_eq`, its `FinitePlace` form `HeightOneSpectrum.exists_toFinitePlace_eq`
+  (a project wrapper, stays here), `RingOfIntegers.algebraMap_mem_valuationSubring`, and through them
+  `NumberField.finitePlaceEquiv` (sorry-free since gcft-110). Both `HeightOneSpectrum` lemmas are stated for any
+  Dedekind `R`, so that `thm:ff-places-partition` (gcft-109: a place containing `ringOfIntegers` resp.
+  `ringOfIntegersAtInfinity`, via `exists_toFinitePlace_eq`) and `thm:global-valuation-subring-dvr` (gcft-114: a
+  valuation subring `≠ K` of a number field is some `(𝓞 K)_v`, hence a DVR, via `exists_valuationSubringAtPrime_eq`)
+  can reuse them. The inline "a DVR valuation subring is not `K`" step of `exists_toFinitePlace_eq` is S20's
+  `ValuationSubring.ne_top_of_isDiscreteValuationRing` (gcft-141, proved in `Galois/PlacesOver.lean`, which is
+  downstream of `Place.lean`, so it cannot be called there); shipped together upstream, the wrapper would call it.
+- **Status.** proposed (→ `TechDebt.md` **M13**, gcft-110 review, 2026-11-22; the reviewer reproduced both probes below and checked that `exact?` cannot close either statement in a Mathlib-only closure importing `NumberField/Completion/FinitePlace` + `Valuation/LocalSubring`; one correction: `ValuationSubring` does occur once under `Mathlib/NumberTheory/`, the unrelated `PadicComplexInt` in `Padics/Complex.lean`). Import-minimal probes (worker, 2026-11-22): the Dedekind lemma elaborates verbatim, axiom-clean,
+  in a scratch whose only import is `Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation` (no new import in the
+  target file); the ring-of-integers lemma in a scratch importing `Mathlib.RingTheory.Valuation.LocalSubring` and
+  `Mathlib.NumberTheory.NumberField.Basic`.
+
+### S24 — integral representations conjugate over `ℝ` admit an integral intertwiner of nonzero determinant
+- **Target.** `Mathlib/RepresentationTheory/Intertwining.lean` (or `Mathlib/LinearAlgebra/Matrix/` next to
+  `Matrix.exists_mulVec_eq_zero_iff`); field-free apart from `ℝ`, which can be any infinite field of characteristic 0
+  (any field in which `#G ≠ 0` and over which `ℤ` is infinite — the proof only needs `(#G : R) ≠ 0` and
+  `MvPolynomial.funext` over `ℤ`).
+- **Statement.** the private helper of the CFT_clean proposal `upstream/cft/0004-herbrand-lattice`
+  (`CFT/RepresentationTheory/Homological/GroupCohomology/FiniteCyclic/HerbrandLattice.lean`), made public and generalised:
+  ```lean
+  theorem exists_int_intertwiner {G : Type*} [Group G] [Finite G] {n : Type*} [Fintype n] [DecidableEq n]
+      (RA RB : G →* Matrix n n ℤ) (P : Matrix n n ℝ) (hP : P.det ≠ 0)
+      (hPR : ∀ g, P * (RA g).map (Int.castRingHom ℝ) = (RB g).map (Int.castRingHom ℝ) * P) :
+      ∃ Y : Matrix n n ℤ, Y.det ≠ 0 ∧ ∀ g, Y * RA g = RB g * Y
+  ```
+  with the companion `exists_basis_of_isZLattice` (a `ℤ`-basis of a full lattice indexed by `Fin (finrank ℝ V)` whose
+  image is an `ℝ`-basis with the same coordinates — `Basis.ofZLatticeBasis` repackaged) and the lattice corollary "two
+  `G`-stable full `ℤ`-lattices in a finite-dimensional real representation of a finite group are isogenous: an injective
+  `G`-map `A → B` with `m • B ⊆ f(A)` for some `m ≠ 0`" (`exists_intertwiningMap_of_isZLattice` there). The proof is the
+  averaging trick: `det (∑_g R_B(g) X R_A(g⁻¹))` is an integral polynomial in the entries of `X` with value
+  `#G ^ card n * det P ≠ 0` at `X = P`, hence nonzero at an integral point.
+- **Not already in Mathlib.** `Mathlib/RepresentationTheory/Intertwining.lean` has the structure `IntertwiningMap` and
+  no existence theorem; `Mathlib/Algebra/Module/ZLattice/*` has `ZLattice.rank`, `Basis.ofZLatticeBasis`, covolume, no
+  group action (grep `intertwin.*det`, `isogen` outside elliptic curves / root systems: none, Mathlib `6c9a0a07`).
+- **Retires here.** Nothing in this repository directly (the statement lives upstream by design); it would reduce the
+  CFT_clean module to its cohomological half (`herbrandG_eq_of_injective` + the public theorem) and give
+  `thm:s-units-log-lattice`/`thm:herbrand-s-units` (gcft-206–208) a Mathlib name for the lattice comparison.
+  (Added at the gcft-205 review, 2026-11-21, as S15; renumbered S18 at the merge with `main`, where the gcft-226,
+  gcft-191 and gcft-331 reviews had taken S15, S16 and S17; renumbered S23 at the gcft-205 worker's merge with `main`
+  @ `746a042` (revision after the second review, 2026-11-22), where gcft-119, gcft-106, gcft-141, gcft-104 and gcft-192
+  had meanwhile taken S18–S22; renumbered S24 at the gcft-205 worker's merge with `main` @ `46fd418`, where gcft-110
+  had meanwhile taken S23. The gcft-205 notes and `TechDebt.md` entries, kept verbatim, still say S15 / S18 / S23.)
+- **Status.** proposed

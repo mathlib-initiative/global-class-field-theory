@@ -11,6 +11,7 @@ public import Mathlib.NumberTheory.NumberField.Completion.InfinitePlace
 public import Mathlib.RingTheory.DedekindDomain.Dvr
 public import Mathlib.RingTheory.DedekindDomain.FiniteAdeleRing
 public import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
+public import Mathlib.RingTheory.Valuation.LocalSubring
 public import Mathlib.Topology.Algebra.Algebra.Equiv
 
 /-!
@@ -43,6 +44,11 @@ are theorems.
   unique), `valued_adicCompletionRingEquiv_apply` and `adicCompletionRingEquiv_mem_integers_iff`
   (it preserves the valuations and the integers).
 * `Valuation.IsEquiv.eq_of_surjective`: equivalent surjective `ℤᵐ⁰`-valued valuations are equal.
+* `IsDedekindDomain.HeightOneSpectrum.exists_valuationSubringAtPrime_eq`,
+  `IsDedekindDomain.HeightOneSpectrum.exists_toFinitePlace_eq`: a valuation subring `A ≠ K`
+  containing a Dedekind domain `R` with fraction field `K` is the localisation of `R` at
+  `𝔪_A ∩ R`; `NumberField.RingOfIntegers.algebraMap_mem_valuationSubring`: every valuation
+  subring of `K` contains `𝓞 K`.
 * `NumberField.finitePlaceEquiv`, `FunctionField.finitePlaceEquiv`: the presentations of the
   finite places of number fields and function fields.
 * `IsGlobalField.finite_infinitePlace`, `NumberField.InfinitePlace.isEmpty_of_charP`.
@@ -257,6 +263,61 @@ theorem adicCompletionRingEquiv_symm_mem_adicCompletionIntegers_iff (v : HeightO
   rw [mem_adicCompletionIntegers, mem_adicCompletionIntegers,
     valued_adicCompletionRingEquiv_symm_apply]
 
+/-- A valuation subring `A ≠ K` of the fraction field `K` of a Dedekind domain `R` which contains
+`R` is the localisation `R_v = valuationSubringAtPrime K v` at the height-one prime
+`v = 𝔪_A ∩ R`. The prime `v` is nonzero: for `x ∉ A`, write `x⁻¹ = a / b` with `a, b ∈ R`; then
+`a = x⁻¹ b ≠ 0` lies in `𝔪_A`. The elements of `R` outside `v` are units of `A`, so `R_v ≤ A`, and
+an inclusion of valuation subrings of `K` whose source has dimension one and whose target is not
+`K` is an equality (`ValuationSubring.eq_of_le_of_ne_top`). (Not in NSW; standard. The second half
+of the proof of `thm:nf-places`.) -/
+-- blueprint: thm:nf-places
+theorem exists_valuationSubringAtPrime_eq {A : ValuationSubring K} (hA : A ≠ ⊤)
+    (hR : ∀ r : R, algebraMap R K r ∈ A) :
+    ∃ v : HeightOneSpectrum R, valuationSubringAtPrime K v = A := by
+  let f : R →+* A := (algebraMap R K).codRestrict A hR
+  obtain ⟨x, hx⟩ : ∃ x : K, x ∉ A := by
+    by_contra! h
+    exact hA (eq_top_iff.2 fun x _ ↦ h x)
+  have hx0 : x ≠ 0 := fun h ↦ hx (h ▸ A.zero_mem)
+  -- `π = x⁻¹` is a nonzero element of the maximal ideal of `A`
+  let π : A := ⟨x⁻¹, (A.mem_or_inv_mem x).resolve_left hx⟩
+  have hπ : π ∈ IsLocalRing.maximalIdeal A := ValuationSubring.coe_mem_nonunits_iff.1 <| by
+    rw [ValuationSubring.mem_nonunits_iff_or, inv_inv]
+    exact Or.inr hx
+  obtain ⟨a, b, hb, hab⟩ := IsFractionRing.div_surjective R x⁻¹
+  have hb0 : algebraMap R K b ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hb
+  have hp : (IsLocalRing.maximalIdeal A).comap f ≠ ⊥ := by
+    intro h
+    have ha : f a ∈ IsLocalRing.maximalIdeal A := by
+      have : f a = π * f b := Subtype.ext <| by simp [f, π, ← hab, hb0]
+      exact this ▸ Ideal.mul_mem_right _ _ hπ
+    rw [← Ideal.mem_comap, h, Ideal.mem_bot] at ha
+    exact inv_ne_zero hx0 (by simpa [ha] using hab.symm)
+  refine ⟨⟨(IsLocalRing.maximalIdeal A).comap f, Ideal.comap_isPrime _ _, hp⟩,
+    ValuationSubring.eq_of_le_of_ne_top _ ?_ hA⟩
+  rintro _ ⟨c, s, hs, rfl⟩
+  have hsA : algebraMap R K s ∉ A.nonunits := fun h ↦
+    hs ((ValuationSubring.coe_mem_nonunits_iff (a := f s)).1 h)
+  rw [ValuationSubring.mem_nonunits_iff_or, not_or, not_not] at hsA
+  exact A.mul_mem _ _ (hR c) hsA.2
+
+/-- A finite place `w` of the fraction field `K` of a Dedekind domain `R` whose valuation ring
+contains `R` comes from a height-one prime of `R`: `w = toFinitePlace K v` for `v = 𝔪_w ∩ R`
+(`exists_valuationSubringAtPrime_eq`; a discrete valuation ring is not a field, so its valuation
+subring is not `K`). With `toFinitePlace_injective`: the finite places of `K` containing `R` are
+exactly the `toFinitePlace K v`, each for a unique `v`. (Not in NSW; standard.) -/
+-- blueprint: thm:nf-places
+theorem exists_toFinitePlace_eq (w : IsGlobalField.FinitePlace K)
+    (hR : ∀ r : R, algebraMap R K r ∈ w.val) :
+    ∃ v : HeightOneSpectrum R, toFinitePlace K v = w := by
+  refine (exists_valuationSubringAtPrime_eq K (fun htop ↦ ?_) hR).imp fun _ ↦ Subtype.ext
+  have hall (y : K) : y ∈ w.val := htop ▸ ValuationSubring.mem_top y
+  obtain ⟨π, hπ, hπ0⟩ :=
+    Submodule.exists_mem_ne_zero_of_ne_bot (IsDiscreteValuationRing.not_a_field w.val)
+  have hπK : (π : K) ∈ w.val.nonunits := ValuationSubring.coe_mem_nonunits_iff.2 hπ
+  rw [ValuationSubring.mem_nonunits_iff_or] at hπK
+  exact hπK.elim (by simpa using hπ0) (· (hall _))
+
 end IsDedekindDomain.HeightOneSpectrum
 
 /-- A field of positive characteristic has no archimedean places: a ring homomorphism into `ℂ`
@@ -341,12 +402,35 @@ def finitePlaceEquiv [Finite Fq] [Algebra Fq[X] K] [IsScalarTower Fq[X] (RatFunc
 
 end FunctionField
 
+/-- Every valuation subring of a field `K` contains the ring of integers `𝓞 K`: it contains `ℤ`
+and is integrally closed. (Not in NSW; standard. The first half of the proof of
+`thm:nf-places`.) -/
+-- blueprint: thm:nf-places
+theorem NumberField.RingOfIntegers.algebraMap_mem_valuationSubring {K : Type*} [Field K]
+    (A : ValuationSubring K) (x : 𝓞 K) : algebraMap (𝓞 K) K x ∈ A := by
+  obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.1 (x.isIntegral_coe.tower_top (A := A))
+  exact hy ▸ y.property
+
 /-- **The places of a number field.** For a number field `K`, `toFinitePlace` is a bijection from
-the height-one primes of `𝓞 K` onto the finite places of `K` (NSW VIII §1, implicit). -/
+the height-one primes of `𝓞 K` onto the finite places of `K` (NSW VIII §1, implicit): it is
+injective (`HeightOneSpectrum.toFinitePlace_injective`), and the valuation ring `A` of a finite
+place contains `𝓞 K` (`RingOfIntegers.algebraMap_mem_valuationSubring`), hence is the localisation
+of `𝓞 K` at `𝔪_A ∩ 𝓞 K` (`HeightOneSpectrum.exists_toFinitePlace_eq`). -/
 -- blueprint: thm:nf-places
 def NumberField.finitePlaceEquiv (K : Type*) [Field K] [NumberField K] :
     HeightOneSpectrum (𝓞 K) ≃ IsGlobalField.FinitePlace K :=
-  Equiv.ofBijective (HeightOneSpectrum.toFinitePlace K) sorry
+  Equiv.ofBijective (HeightOneSpectrum.toFinitePlace K)
+    ⟨HeightOneSpectrum.toFinitePlace_injective K, fun w ↦
+      HeightOneSpectrum.exists_toFinitePlace_eq K w
+        (RingOfIntegers.algebraMap_mem_valuationSubring w.val)⟩
+
+/-- `NumberField.finitePlaceEquiv` is `toFinitePlace`. -/
+-- blueprint: thm:nf-places
+@[simp]
+theorem NumberField.finitePlaceEquiv_apply (K : Type*) [Field K] [NumberField K]
+    (v : HeightOneSpectrum (𝓞 K)) :
+    NumberField.finitePlaceEquiv K v = HeightOneSpectrum.toFinitePlace K v :=
+  rfl
 
 namespace IsGlobalField
 

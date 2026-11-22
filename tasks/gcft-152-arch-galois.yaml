@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-152-arch-galois
 title: "Ch1 Galois structure: Archimedean decomposition groups"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-141-place-action
@@ -87,3 +87,48 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  WORKER (gcft-152, session 1, 2026-11-22) — DONE. Both listed sorries are gone, axiom-clean
+  (`#print axioms`: propext, Classical.choice, Quot.sound); census 327 -> 325 (target −2 met; no new
+  sorry, no strict debt, 0 own-module warnings); GLOBAL-CFT GATE PASS; `blueprint_dag_check.py --lean` OK.
+  - `NumberField.InfinitePlace.decompositionGroupMulEquivGal` (was sorry-VALUED data, pin taxonomy
+    (iii) "unique by type"): replaced by the blueprint's explicit construction, NOT a choice witness —
+    `MulEquiv.ofBijective (extendDecompositionGroup K w) _`, where `extendDecompositionGroup K w :
+    G_w →* Gal(L_w/K_v)` is the continuous extension `σ ↦ σ̂`: `σ ∈ G_w` preserves `w`
+    (`apply_eq_of_mem_stabilizer`), so `σ` is an isometry of `WithAbs w` (`WithAbs.isometry_congr`)
+    and extends to `L_w` (`AbsoluteValue.Completion.congr`, the completion
+    `UniformSpace.Completion.mapRingEquiv` of `WithAbs.congr`, transported along
+    `AbsoluteValue.Completion.equiv` exactly as `HeightOneSpectrum.adicCompletionRingEquiv` does);
+    `K_v`-linearity by density of `K` in `K_v` (`AbsoluteValue.Completion.ext`). Its inverse is
+    restriction to `L`. Pin (new, proved, mirrors the finite-place one):
+    `NumberField.InfinitePlace.decompositionGroupMulEquivGal_apply` (`σ̂(x) = σ(x)` on `L ⊆ L_w`) — the
+    blueprint's "compatible with `L ⊆ L_w`".
+  - `NumberField.InfinitePlace.isGalois_completion`: `IsGalois.of_card_aut_eq_finrank` with
+    `#Gal(L_w/K_v) = #G_w` (bijectivity) and `#G_w = [L_w : K_v]` (`card_stabilizer_eq_finrank`, from
+    Mathlib's `card_stabilizer`, `IsUnramified.finrank_eq_one`, `IsRamified.finrank_eq_two`); bijectivity
+    from injectivity (`L → L_w` injective) and `AlgEquiv.card_le`. No case split on real/complex needed.
+  - Signatures of the two pinned decls unchanged (they keep `[FiniteDimensional K L]`, which the proof
+    does not need: the helpers `bijective_extendDecompositionGroup`, `card_stabilizer_eq_finrank` only
+    take `[IsGalois K L]`, and `finiteDimensional_completion` holds for every infinite place, from
+    `mult_mul_finrank`). New import: `Mathlib.NumberTheory.NumberField.Completion.Ramification`
+    (home of the `\leanok` names of `def:arch-local-field`, not imported before).
+  - Helpers (all proved, anchored `-- blueprint: thm:arch-galois`, added to its `\lean{}` list):
+    `WithAbs.isometry_congr`; `AbsoluteValue.Completion.{congr, coe_congr, congr_coe, isometry_congr,
+    continuous_congr, congr_refl, congr_trans}` (generic, Mathlib-shaped; also what the archimedean
+    components of `AdeleRing.galAction` (gcft-161/162) need: `σ : L_{σ⁻¹w} ≃+* L_w`);
+    `NumberField.InfinitePlace.{apply_eq_of_mem_stabilizer, finiteDimensional_completion,
+    extendDecompositionGroup, extendDecompositionGroup_algebraMap, extendDecompositionGroup_injective,
+    card_stabilizer_eq_finrank, bijective_extendDecompositionGroup}` (`finiteDimensional_completion`
+    and `isGalois_completion` are the infinite halves of `IsGlobalField.Place.finiteDimensional_completion`
+    (gcft-144) and `IsGlobalField.Place.isGalois_completion` (gcft-148)). Placement: the generic `WithAbs` /
+    `AbsoluteValue.Completion` blocks sit immediately above their user (the `NumberField.InfinitePlace`
+    namespace was closed after `liesOver_comap` and reopened below them); nothing else reordered.
+  - Blueprint: `\leanok` on `thm:arch-galois` (statement + proof; proof sketch rewritten to the route
+    actually formalised) and on `def:decomposition-group` (certification: `IsGlobalField.Place.
+    decompositionGroup` axiom-clean since gcft-141). `dashboard/upstream-suggestions.md` S11: the
+    infinite-place half recorded as proved/PR-ready (import-minimal probes: the generic block compiles
+    over `Mathlib.Analysis.Normed.Field.WithAbs` alone, the infinite-place block over
+    `Mathlib.NumberTheory.NumberField.Completion.Ramification` alone).
+  - Module-system note for reviewers: the first draft's proofs of `congr_coe`/`isometry_congr` unfolded
+    `AbsoluteValue.Completion.equiv`/`isometryEquiv`, which Mathlib does not expose; the committed
+    proofs go through the stated API (`coe_congr` via `equiv_apply`, `equiv_symm_apply`,
+    `UniformSpace.Completion.mapRingEquiv_apply`; `Isometry.completion_map`), no `change`/`erw`.

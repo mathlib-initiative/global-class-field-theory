@@ -126,8 +126,6 @@ description: |
     `upstream/local-cft/0002-kummer-unramified-criterion/`).
   - `gcft-227-local-pow-index-upstream` keeps `LocalField.index_range_powMonoidHom` (proposal
     `upstream/local-cft/0003-local-pow-index/`).
-  - `gcft-271-local-symbol-cyclotomic-upstream` keeps `Padic.normResidueMulEquiv_cyclotomic` (proposal
-    `upstream/local-cft/0004-cyclotomic-local-symbol/`).
   Use those statements freely. Before the bump the declarations of this task may reach `sorryAx` ONLY
   through them: for this task's completion, "axiom-clean" means `#print axioms` shows nothing beyond
   `propext`, `Classical.choice`, `Quot.sound` and a `sorryAx` that a reachability trace attributes
