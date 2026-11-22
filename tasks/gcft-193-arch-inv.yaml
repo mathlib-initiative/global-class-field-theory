@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-193-arch-inv
 title: "Ch3 Archimedean: Archimedean invariant maps"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-192-arch-tate-cohomology
@@ -65,3 +65,75 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  Worker session (2026-11-22). Both listed sorries are gone, axiom-clean ([propext, Classical.choice,
+  Quot.sound] by #print axioms for all 18 \lean{} names of def:arch-inv); signatures unchanged.
+  Pin taxonomy (iii) "unique by type", filled as the gcft-106 / gcft-152 notes prescribe: (1) explicit
+  construction, (2) uniqueness as a theorem, (3) the pins downstream needs.
+
+  (1) Construction (no Classical.choice witness, no Nonempty destructured).
+  - Complex.invReal := (CFT_clean TateCohomology.isoGroupCohomology 2).symm ≪≫ eqToIso (degree 2 = 2*1)
+    ≪≫ Complex.tateCohomologyUnitsEvenAddEquiv 1 ≪≫ (cyclicTargetAddEquivZMod two_ne_zero).symm, i.e.
+    H² = Ĥ² ≅ Ĥ⁰ = ℝˣ/N(ℂˣ) ≅ ℤ/2 ≅ (1/2)ℤ/ℤ (1 ↦ 1/2). The Fintype instances of the two CFT_clean
+    pieces are both the synthesized AlgEquiv.fintype ℝ ℂ, so no Fintype bridge was needed here.
+  - NumberField.InfinitePlace.inv v w := `if h : w.IsUnramified K` (open scoped Classical in) then the
+    zero map of the zero group (H² = 0 by Mathlib's isZero_groupCohomology_succ_of_subsingleton since
+    [L_w:K_v] = 1 makes Gal(L_w/K_v) trivial; cyclicTarget 1 = ⊥) else the transport of invReal along
+    Completion.ringEquivRealOfIsReal / ringEquivComplexOfIsComplex (v real, w complex, compatible with
+    K_v → L_w by Mathlib's LiesOver.extensionEmbedding_liesOver_of_isReal), then
+    AddEquiv.addSubgroupCongr along IsRamified.finrank_eq_two. Exactly the blueprint's sentence.
+    The transport is the new generic groupCohomology.galoisUnitsIso e f hf n :
+    Hⁿ(Aut_R S, Sˣ) ≅ Hⁿ(Aut_R' S', S'ˣ) for compatible ring isos e : R ≃+* R', f : S ≃+* S'
+    (Mathlib's groupCohomology.mapIso with the new AlgEquiv.autCongrOfRingEquiv, σ ↦ f ∘ σ ∘ f⁻¹).
+  (2) Uniqueness: Complex.eq_invReal, NumberField.InfinitePlace.eq_inv (every AddEquiv of the type IS
+    the map), from ClassFieldTheory.coe_cyclicTarget_eq_qmod_half_of_ne_zero ((1/n)ℤ/ℤ, n ≤ 2, has at
+    most one nonzero element, 1/2) and finrank_completion_le_two.
+  (3) Pins: Complex.coe_invReal_of_ne_zero / NumberField.InfinitePlace.coe_inv_of_ne_zero (the
+    fundamental class ↦ 1/2, normalisation item 10); NumberField.InfinitePlace.coe_inv_eq_invReal (inv
+    is the transport of invReal along EVERY compatible identification K_v ≅ ℝ, L_w ≅ ℂ — the
+    blueprint's "transport" clause, made choice-free); IsUnramified.subsingleton_algEquiv,
+    IsUnramified.subsingleton_groupCohomology (Hⁿ⁺¹ = 0 at unramified places), and
+    IsRamified.ringEquivComplexOfIsComplex_algebraMap (the compatibility square).
+  All new declarations sit directly above their users in Archimedean/InvariantMap.lean, each with
+  `-- blueprint: def:arch-inv`, all listed in the node's \lean{}; \leanok added to the def:arch-inv
+  statement and to a new proof environment (proof \uses{def:arch-local-field, def:arch-units-rep},
+  both \leanok nodes; statement \uses unchanged). Module docstring updated (main definitions /
+  statements, implementation notes). No unrelated declaration touched or reordered.
+
+  For the downstream archimedean tasks (gcft-194 inv_inf/inv_res, gcft-196, gcft-197): never unfold
+  `inv`; go through coe_inv_of_ne_zero (+ map_zero) — then inv_inf reduces to injectivity of inflation
+  on H², inv_res with [K'_{v'}:K_v] = 2 to IsUnramified.subsingleton_groupCohomology (L_w/K'_{v'} is
+  trivial) and `2 • qmod (1/2) = 0`, and with [K'_{v'}:K_v] = 1 to injectivity of restriction; eq_inv
+  makes any other construction of the same map interchangeable by rw.
+
+  Census: 325 -> 323 on the branch (−2, the two listed sorries; no helper sorried); 323 (main @
+  f628403) − 2 = 321 on the merged tree. Debt: 0 markers added (no erw / set_option / seam /
+  change / convert; annotations.json untouched), 0 own-module warnings. Inherited: unchanged — kernel
+  walk of the 18 new declarations (env.toKernelEnv, type + value edges as the axiom sweep): 43 745
+  constants, 2 546 in CFT_clean, 0 in local-cft, and 0 CFT_clean constants outside the closure of
+  Archimedean.Basic (gcft-192) ∪ the scaffold statement types of InvariantMap.
+
+  Upstream: S26 filed in dashboard/upstream-suggestions.md (AlgEquiv.autCongrOfRingEquiv,
+  groupCohomology.galoisUnitsIso; import-minimal module probes: Mathlib.Algebra.Algebra.Equiv alone for
+  the former, ...GroupCohomology.Functoriality alone for both, axiom-clean). The three cyclicTarget
+  lemmas (ClassFieldTheory.cyclicGen_eq_zero_of_le_one, cyclicTarget_eq_bot_of_le_one,
+  coe_cyclicTarget_eq_qmod_half_of_ne_zero) are additive API about CFT_clean's cyclicTarget, natural
+  for CFT_clean's AxiomsSubstrate.lean next to cyclicTargetAddEquivZMod; no dependency change is NEEDED
+  (nothing is copied or redefined), so no upstream/cft proposal was filed — a candidate for the next
+  CFT_clean bundle if the reviewer wants one.
+
+  Sync: merged main @ f628403 (gcft-173, gcft-109, gcft-128); only dashboard/SUMMARY.md conflicted;
+  SUMMARY.md and scripts/.sorry-baseline regenerated on the merged tree (the baseline had merged
+  WITHOUT a conflict at the wrong value 323 — both sides wrote 323 — and was regenerated to 321);
+  content.tex and upstream-suggestions.md auto-merged (S25 is gcft-173's, this task's entry is S26).
+
+  Validation on the merged tree: `lake build` green (10936 jobs, 0 own-module warnings);
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 321 <= 321; AXIOM SWEEP PASS —
+  1260 project decls scanned, 405 use sorryAx (main 1219 / 407); 255 sorry notices; 0 strict sites;
+  pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0); `python3
+  scripts/blueprint_dag_check.py --lean` -> OK (62 \leanok nodes = 35 reused + 27 in-repo; 396 \leanok
+  names resolve, 154 in-repo axiom-clean; info line lists def:global-ramification and
+  def:global-dirichlet-density as ready for \leanok — pre-existing, not this task's nodes, untouched);
+  `python3 scripts/blueprint_uses_walk.py`: def:arch-inv's hits are all same-node / direct; the
+  script's FAIL is the 5 aux-cache artifacts of other nodes (0 real pairs; none involves def:arch-inv or
+  Archimedean/InvariantMap.lean, so they are main's).
