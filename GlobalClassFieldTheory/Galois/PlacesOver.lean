@@ -580,7 +580,7 @@ theorem exists_heightOneSpectrum_of_comap_eq (hA : A ≠ ⊤) {W : ValuationSubr
   have hWtop : W ≠ ⊤ := by
     rintro rfl
     exact hA (hW.symm.trans (top_unique fun x _ ↦ mem_comap.2 (mem_top _)))
-  obtain ⟨Q, hQ⟩ := HeightOneSpectrum.exists_valuationSubringAtPrime_eq L hWtop
+  obtain ⟨Q, hQ⟩ := HeightOneSpectrum.exists_valuationSubringAtPrime_eq hWtop
     (algebraMap_mem_of_comap_eq A (B := B) hW)
   refine ⟨Q, (Ideal.liesOver_iff _ _).2 (Ideal.ext fun a ↦ ?_), hQ⟩
   rw [Ideal.under_def, Ideal.mem_comap,

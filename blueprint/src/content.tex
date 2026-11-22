@@ -413,7 +413,8 @@ subring of $K$, and the density of $K$ in $K_v$. (Mathlib.)
 \label{def:finite-place-intrinsic}
 \lean{IsGlobalField.FinitePlace, IsGlobalField.FinitePlace.toHeightOneSpectrum,
   IsGlobalField.FinitePlace.completion, IsGlobalField.FinitePlace.integers,
-  IsDedekindDomain.HeightOneSpectrum.toFinitePlace}
+  IsDedekindDomain.HeightOneSpectrum.toFinitePlace,
+  IsDedekindDomain.HeightOneSpectrum.coe_toFinitePlace}
 \leanok
 \uses{def:finite-place}
 For a field $K$, \texttt{IsGlobalField.FinitePlace K := \{A : ValuationSubring K //
@@ -437,7 +438,11 @@ equivalence classes of absolute values (Remark~\ref{rem:lean-conventions}, item 
   IsDedekindDomain.HeightOneSpectrum.valued_adicCompletionRingEquiv_apply,
   IsDedekindDomain.HeightOneSpectrum.valued_adicCompletionRingEquiv_symm_apply,
   IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv_mem_integers_iff,
-  IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv_symm_mem_adicCompletionIntegers_iff}
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionRingEquiv_symm_mem_adicCompletionIntegers_iff,
+  IsDedekindDomain.HeightOneSpectrum.algebraMap_mem_toFinitePlace,
+  ValuationSubring.mem_of_isIntegral,
+  IsDedekindDomain.HeightOneSpectrum.exists_valuationSubringAtPrime_eq,
+  IsDedekindDomain.HeightOneSpectrum.exists_toFinitePlace_eq}
 \leanok
 \uses{def:finite-place-intrinsic}
 For a Dedekind domain $R$ with fraction field $K$, \texttt{toFinitePlace} is injective, and for every
@@ -445,7 +450,11 @@ $v$ the $v$-adic valuation of $K$ equals the adic valuation of $K$ at the maxima
 hence there is a ring isomorphism, a homeomorphism compatible with $K$,
 $v.\mathtt{adicCompletion}\,K\cong(\mathtt{toFinitePlace}\,v).\mathtt{completion}$, the only
 continuous $K$-algebra isomorphism between the two, preserving the valuations and so carrying
-$\OO_v$ onto the integers. (Not in NSW; bookkeeping.)
+$\OO_v$ onto the integers. Conversely, $R_v$ contains $R$, and a valuation subring $A\ne K$
+containing $R$ is $R_v$ for the height-one prime $v=\mathfrak m_A\cap R$
+(\texttt{exists\_valuationSubringAtPrime\_eq}; for finite places \texttt{exists\_toFinitePlace\_eq});
+a valuation subring containing the image of a ring $S$ contains every element integral over $S$
+(\texttt{ValuationSubring.mem\_of\_isIntegral}). (Not in NSW; bookkeeping.)
 \end{theorem}
 \begin{proof}
 \leanok
@@ -458,6 +467,13 @@ $x\pi^{n}$ has valuation $1$ for both when $v(x)=\exp(n)$). So the identity of $
 continuous in both directions and extends to a ring isomorphism of the completions, which is
 $K$-linear and continuous both ways. It is unique and preserves the valuations because $K$ is dense,
 the completions are Hausdorff and the valuations are locally constant away from $0$.
+\emph{Converse.} Valuation rings are integrally closed (Mathlib), which gives
+\texttt{mem\_of\_isIntegral}. For $A\supseteq R$, $A\ne K$, the prime $\mathfrak p=\mathfrak m_A\cap R$
+is nonzero: otherwise every nonzero element of $R$ is a unit of $A$, so $A\supseteq\mathrm{Frac}(R)=K$.
+Every $s\in R\setminus\mathfrak p$ is a unit of $A$, so $R_\mathfrak p\subseteq A$; and the discrete
+valuation ring $R_\mathfrak p$ has no valuation overring other than itself and $K$ (Mathlib's
+\texttt{ValuationSubring.eq\_of\_le\_of\_ne\_top}), so $R_\mathfrak p=A$. A finite place is not $K$, its
+valuation being nontrivial.
 \end{proof}
 
 \begin{definition}[Infinite places]
@@ -511,56 +527,67 @@ field $\F_q(t)$; its integral closure in the finite separable extension $K$ is D
 
 \begin{theorem}[Ostrowski for $\F_q(t)$]
 \label{thm:ff-ostrowski}
-\lean{RatFunc.valuation_isEquiv_infty_or_adic, RatFunc.inftyValuation}
+\lean{RatFunc.valuation_isEquiv_infty_or_adic, RatFunc.inftyValuation,
+  RatFunc.valuation_isEquiv_inftyValuation_of_one_lt_valuation_X}
 \leanok
 Every nontrivial valuation of $\F_q(t)$ trivial on $\F_q$ is equivalent to a $\mathfrak p$-adic
-valuation for a prime $\mathfrak p$ of $\F_q[t]$ or to the valuation at $\infty$. (Mathlib.)
+valuation for a prime $\mathfrak p$ of $\F_q[t]$ or to the valuation at $\infty$; one with
+$v(t)>1$ is equivalent to the valuation at $\infty$ (the infinite half of the proof). (Mathlib.)
 \end{theorem}
 
 \begin{theorem}[Places of a function field]
 \label{thm:ff-places-partition}
-\lean{FunctionField.finitePlaceEquiv}
+\lean{FunctionField.finitePlaceEquiv, FunctionField.finitePlaceEquiv_inl,
+  FunctionField.finitePlaceEquiv_inr, FunctionField.algebraMap_ringOfIntegers_mem_of_X_mem,
+  FunctionField.comap_eq_valuationSubring_inftyValuation,
+  FunctionField.algebraMap_ringOfIntegersAtInfinity_mem_of_X_notMem,
+  FunctionField.algebraMap_X_mem_toFinitePlace, FunctionField.algebraMap_X_notMem_toFinitePlace}
+\leanok
 \uses{def:finite-place-intrinsic, def:ff-infinite-places, thm:height-one-to-finite-place}
-For \texttt{FunctionField Fq K} with $K/\F_q(t)$ separable, \texttt{toFinitePlace} on both
-summands is a bijection
+For \texttt{FunctionField Fq K} with $\F_q$ finite and $K/\F_q(t)$ separable,
+\texttt{toFinitePlace} on both summands is a bijection
 $\mathtt{HeightOneSpectrum}(\mathtt{ringOfIntegers\ Fq\ K})\oplus\mathtt{FunctionField.InfinitePlace\ Fq\ K}
-\simeq\mathtt{IsGlobalField.FinitePlace\ K}$. (NSW VIII~\S1, implicit.)
+\simeq\mathtt{IsGlobalField.FinitePlace\ K}$ (\texttt{finitePlaceEquiv\_inl},
+\texttt{finitePlaceEquiv\_inr}). The finite places of the first kind are those containing $t$.
+(NSW VIII~\S1, implicit.)
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:ff-ostrowski}
-Both summands land in the finite places by Theorem~\ref{thm:height-one-to-finite-place}. A
-discrete valuation subring $A$ of $K$ contains $\F_q$ (whose units are roots of unity) and restricts
-to a nontrivial valuation ring of $\F_q(t)$ (as $K/\F_q(t)$ is algebraic). By Ostrowski it is
-$\mathfrak p$-adic, then $A\supseteq\F_q[t]$, hence $A$ contains the ring of integers and is the
-localisation at the prime below its maximal ideal; or it is the place at $\infty$, then
-$A\supseteq\OO_\infty$ and $A$ is a localisation of \texttt{ringOfIntegersAtInfinity}. The two cases
-are exclusive ($t\in A$, resp.\ $t^{-1}\in\mathfrak m_A$).
+Both summands land in the finite places, injectively, by Theorem~\ref{thm:height-one-to-finite-place}.
+Let $A$ be a finite place and $A_0=A\cap\F_q(t)$; the valuation of $A_0$ is trivial on $\F_q$, whose
+units are roots of unity (Mathlib's \texttt{Valuation.IsTrivialOn} instance for finite fields). If
+$t\in A$, then $A\supseteq\F_q[t]$, hence $A$ contains the integral closure
+\texttt{ringOfIntegers} (valuation rings are integrally closed) and is its localisation at the prime
+below $\mathfrak m_A$ (the converse in Theorem~\ref{thm:height-one-to-finite-place}). If $t\notin A$,
+the valuation of $A_0$ is $>1$ at $t$, so it is equivalent to the valuation at $\infty$ (Ostrowski,
+Theorem~\ref{thm:ff-ostrowski}), i.e.\ $A_0=\OO_\infty$; then $A$ contains
+\texttt{ringOfIntegersAtInfinity} and is a localisation of it. The two images are disjoint: $t$ lies
+in every localisation of \texttt{ringOfIntegers}; for a place $A_w$ over $\infty$, $A_w\cap\F_q(t)$
+contains $\OO_\infty$ and is not $\F_q(t)$ (as $K/\F_q(t)$ is integral and $A_w\ne K$), so it is
+$\OO_\infty$ (a discrete valuation ring has no valuation overring other than itself and its fraction
+field), and $t\notin\OO_\infty$.
 \end{proof}
 
 \begin{theorem}[Places of a number field]
 \label{thm:nf-places}
 \lean{NumberField.finitePlaceEquiv, NumberField.finitePlaceEquiv_apply,
-  NumberField.RingOfIntegers.algebraMap_mem_valuationSubring,
-  IsDedekindDomain.HeightOneSpectrum.exists_valuationSubringAtPrime_eq,
-  IsDedekindDomain.HeightOneSpectrum.exists_toFinitePlace_eq}
+  NumberField.RingOfIntegers.algebraMap_mem_valuationSubring}
 \leanok
 \uses{def:finite-place-intrinsic, def:number-field, thm:height-one-to-finite-place}
 For a number field $K$, \texttt{toFinitePlace} is a bijection
 $\mathtt{HeightOneSpectrum}(\OO_K)\simeq\mathtt{IsGlobalField.FinitePlace\ K}$. On the way: every
-valuation subring of a field $K$ contains $\OO_K$; and for a Dedekind domain $R$ with fraction
-field $K$, a valuation subring $A\ne K$ of $K$ containing $R$ is the localisation
-$R_v=\mathtt{valuationSubringAtPrime}\,K\,v$ at the height-one prime $v=\mathfrak m_A\cap R$, so a
-finite place of $K$ containing $R$ is $\mathtt{toFinitePlace}\,v$. (NSW VIII~\S1, implicit.)
+valuation subring of a field $K$ contains $\OO_K$, so the converse in
+Theorem~\ref{thm:height-one-to-finite-place} (a finite place $A$ of $K$ containing a Dedekind
+domain $R$ with fraction field $K$ is $\mathtt{toFinitePlace}\,v$ for $v=\mathfrak m_A\cap R$)
+applies to $R=\OO_K$. (NSW VIII~\S1, implicit.)
 \end{theorem}
 \begin{proof}
 \leanok
-A valuation subring $A$ contains $\Z$ and is integrally closed, hence contains $\OO_K$. If
-$A\ne K$, then $v=\mathfrak m_A\cap\OO_K$ is a nonzero prime: for $x\notin A$ write
-$x^{-1}=a/b$ with $a,b\in\OO_K$, then $0\ne a=x^{-1}b\in\mathfrak m_A$. Elements of $\OO_K$
-outside $v$ are units of $A$, so $(\OO_K)_v\subseteq A$, and an inclusion of valuation subrings
-of $K$ whose source has dimension one and whose target is not $K$ is an equality. A discrete
-valuation ring is not a field, so a finite place is not $K$; injectivity is
-Theorem~\ref{thm:height-one-to-finite-place}.
+A valuation subring $A$ contains $\Z$ and is integrally closed, hence contains $\OO_K$. A discrete
+valuation ring is not a field, so a finite place is not $K$; by the converse in
+Theorem~\ref{thm:height-one-to-finite-place} it is the localisation $(\OO_K)_v$ at the height-one
+prime $v=\mathfrak m_A\cap\OO_K$. Injectivity is Theorem~\ref{thm:height-one-to-finite-place}.
 \end{proof}
 
 \begin{definition}[Places of a global field]
@@ -924,12 +951,21 @@ induced by $x\mapsto(x,x^{-1})$, so $J_{K,S}=\{x\in J_K: x\in U_S,\ x^{-1}\in U_
 
 \begin{theorem}[$J_K$ is the union of the $J_{K,S}$]
 \label{thm:ideles-union-s-ideles}
-\lean{IsGlobalField.IdeleGroup.iSup_sIdeles_eq_top}
+\lean{IsGlobalField.IdeleGroup.iSup_sIdeles_eq_top, IsGlobalField.IdeleGroup.sIdeles_mono}
 \uses{def:s-ideles}
+\leanok
 $J_K=\bigcup_SJ_{K,S}$, a directed union. (NSW (8.1.2) proof: $I_K=\varinjlim_SI^S_K$.)
+Explicitly, $J_{K,S}\le J_{K,T}$ for $S\subseteq T$ (\texttt{sIdeles\_mono}), and the supremum of
+the $J_{K,S}$ over all finite sets $S$ of places is $J_K$ (\texttt{iSup\_sIdeles\_eq\_top}); the
+family being directed, this supremum is the union. Deviation from NSW: $S$ runs through all finite
+sets of places, not only those containing $\Sinf$; the union is the same, since $\OO_v=K_v$ at the
+infinite places, so that $J_{K,S}=J_{K,S\cup\Sinf}$.
 \end{theorem}
 \begin{proof}
-An id\`ele is a unit at all but finitely many places.
+\leanok
+An id\`ele is a unit at all but finitely many places: $x$ and $x^{-1}$ are ad\`eles, so the set $S$
+of places $v$ with $x_v\notin\OO_v$ or $(x^{-1})_v\notin\OO_v$ is finite, and $x\in J_{K,S}$ by
+\texttt{mem\_sIdeles}. Monotonicity in $S$ is immediate from \texttt{mem\_sIdeles}.
 \end{proof}
 
 \begin{definition}[Mathlib's $S$-units]
@@ -1084,14 +1120,14 @@ For $L/K$ finite, every place of $K$ has a place of $L$ above it (chosen by \tex
 \end{theorem}
 \begin{proof}
 \leanok
-\uses{thm:nf-places}
+\uses{thm:height-one-to-finite-place}
 Infinite places: transitivity and existence are Mathlib's; finiteness because a place over $v$ is
 $\mathrm{mk}\,\psi$ for an embedding $\psi\colon L\to\C$ extending the embedding of $v$ or its conjugate,
 and an embedding of $K$ has finitely many extensions to $L$ ($L/K$ finite). Finite places, $L/K$
 separable: the integral closure $B$ of the discrete valuation ring $v$ in $L$ is a Dedekind domain with
 fraction field $L$, contained in every valuation subring $w$ of $L$ over $v$ (valuation subrings are
 integrally closed), so $w=B_Q$ for the height-one prime $Q=\mathfrak m_w\cap B$
-(Theorem~\ref{thm:nf-places}), which lies over $\mathfrak m_v$. There are finitely many such $Q$; and if
+(Theorem~\ref{thm:height-one-to-finite-place}), which lies over $\mathfrak m_v$. There are finitely many such $Q$; and if
 $L/K$ is Galois, $\Gal(L/K)$ acts on $B$ with invariants $v$, hence transitively on the primes over
 $\mathfrak m_v$ (\texttt{Algebra.IsInvariant.exists\_smul\_of\_under\_eq}): for $w=B_Q$, $w'=B_{Q'}$ and
 $Q'=\sigma Q$, we get $B_{Q'}\subseteq\sigma w$, an equality since $\sigma w\ne L$. Existence: $B_Q$ for
@@ -1108,6 +1144,7 @@ $\overline{\Q}$ lies over a finite place of $\Q$.
 \begin{definition}[Decomposition groups]
 \label{def:decomposition-group}
 \lean{IsGlobalField.Place.decompositionGroup}
+\leanok
 \uses{def:place-action}
 $G_w=\mathtt{MulAction.stabilizer}\ \Gal(L/K)\ w$ (an \texttt{abbrev}). (NSW VIII~\S1: $G_\mathfrak p$.)
 \end{definition}
@@ -1298,14 +1335,39 @@ $w$ complex), and the stabiliser of $w$ in $\Gal(L/K)$ is trivial, resp.\ of ord
 
 \begin{theorem}[Archimedean decomposition groups]
 \label{thm:arch-galois}
-\lean{NumberField.InfinitePlace.isGalois_completion, NumberField.InfinitePlace.decompositionGroupMulEquivGal}
+\lean{NumberField.InfinitePlace.isGalois_completion, NumberField.InfinitePlace.decompositionGroupMulEquivGal,
+  NumberField.InfinitePlace.decompositionGroupMulEquivGal_apply,
+  NumberField.InfinitePlace.apply_eq_of_mem_stabilizer,
+  NumberField.InfinitePlace.finiteDimensional_completion,
+  NumberField.InfinitePlace.extendDecompositionGroup,
+  NumberField.InfinitePlace.extendDecompositionGroup_algebraMap,
+  NumberField.InfinitePlace.extendDecompositionGroup_injective,
+  NumberField.InfinitePlace.card_stabilizer_eq_finrank,
+  NumberField.InfinitePlace.bijective_extendDecompositionGroup,
+  WithAbs.isometry_congr, AbsoluteValue.Completion.congr, AbsoluteValue.Completion.coe_congr,
+  AbsoluteValue.Completion.congr_coe, AbsoluteValue.Completion.isometry_congr,
+  AbsoluteValue.Completion.continuous_congr, AbsoluteValue.Completion.congr_refl,
+  AbsoluteValue.Completion.congr_trans}
+\leanok
 \uses{def:arch-local-field, def:decomposition-group}
 For $L/K$ Galois and $w\mid v$ infinite places, $L_w/K_v$ is Galois and restriction gives
-$\Gal(L_w/K_v)\cong G_w$ (order $1$ or $2$), compatible with $L\subseteq L_w$. (NSW VIII~\S1.)
+$\Gal(L_w/K_v)\cong G_w$ (order $1$ or $2$), compatible with $L\subseteq L_w$: the inverse
+$\sigma\mapsto\hat\sigma$ satisfies $\hat\sigma(x)=\sigma(x)$ for $x\in L\subseteq L_w$. (NSW VIII~\S1.)
+Mathlib form of the extension step: a ring isomorphism $f\colon K\to L$ with $w\circ f=v$ for absolute
+values $v$, $w$ extends to a ring isomorphism of the completions $K_v\to L_w$
+(\texttt{AbsoluteValue.Completion.congr}).
 \end{theorem}
 \begin{proof}
-If $G_w=1$ both are trivial; otherwise $G_w=\{1,\sigma\}$ with $\sigma$ complex conjugation on $L_w=\C$
-over $K_v=\R$.
+\leanok
+An element $\sigma\in G_w$ satisfies $w\circ\sigma^{-1}=\sigma w=w$, so $\sigma$ is an isometry of $L$
+for $w$ and extends by continuity to a ring automorphism $\hat\sigma$ of $L_w$; it fixes $K$, which
+is dense in $K_v$, so $\hat\sigma$ is $K_v$-linear, and $\sigma\mapsto\hat\sigma$ is a homomorphism
+$G_w\to\Gal(L_w/K_v)$ with $\hat\sigma|_L=\sigma$, injective because $L\to L_w$ is. Both $\#G_w$ and
+$[L_w:K_v]$ are $1$ if $w$ is unramified over $K$ and $2$ otherwise (Mathlib's
+\texttt{card\_stabilizer}, \texttt{IsUnramified.finrank\_eq\_one}, \texttt{IsRamified.finrank\_eq\_two}:
+if $G_w=\{1,\sigma\}$, then $\sigma$ is complex conjugation on $L_w=\C$ over $K_v=\R$). Hence
+$\#\mathrm{Aut}(L_w/K_v)\le[L_w:K_v]=\#G_w$ makes $\sigma\mapsto\hat\sigma$ bijective, so
+$\#\mathrm{Aut}(L_w/K_v)=[L_w:K_v]$ and $L_w/K_v$ is Galois.
 \end{proof}
 
 % =====================================================================================
