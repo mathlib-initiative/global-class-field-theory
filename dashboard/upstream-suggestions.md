@@ -33,7 +33,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group` (sorry-free since gcft-331), `thm:ray-class-group-finite` | proposed (definitions proved here) |
 | S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed (definition half proved at gcft-108 → `TechDebt.md` M4, PR-ready; partition half open) |
 | S15 | `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion; proved in `upstream/local-cft/0002`) | `FieldTheory/KummerExtension` (+ `RingTheory/Valuation/ValuationSubring` glue) | `thm:kummer-unramified-criterion` (`LocalField.finrank_kummer_eq_one_iff` at the pin bump) → `TechDebt.md` M5 | proposed |
-| S16 | `Gal(ℂ/ℝ) = ⟨conj⟩` has order 2 (`Complex.mem_zpowers_conjAe`, `Complex.natCard_algEquivReal`; proofs ready) | `LinearAlgebra/Complex/Module` | `def:arch-units-rep` (proved here; PR = move) | proposed |
+| S16 | `Gal(ℂ/ℝ) = ⟨conj⟩` has order 2 (`Complex.mem_zpowers_conjAe`, `Complex.natCard_algEquivReal`, `Complex.algEquivReal_eq_one_or_conjAe`, `Complex.conjAe_ne_one`, `IsCyclic` instance; proofs ready) | `LinearAlgebra/Complex/Module` | `def:arch-units-rep` (proved here; PR = move) | proposed |
 | S17 | `FractionalIdeal.count` of a principal fractional ideal `spanSingleton (algebraMap x)` | `RingTheory/DedekindDomain/Factorization` (next to `count_coeIdeal`) | the inline `key` of `Modulus.map_raySubgroup_le_idealsCoprime`; gcft-332's kernel computation | proposed |
 | S18 | Units of a restricted product: `RestrictedProduct.unitsEquiv` is a homeomorphism (`continuous_unitsEquiv`, `continuous_unitsEquiv_symm`; proofs ready) | `Topology/Algebra/RestrictedProduct/TopologicalSpace` (+ `RestrictedProduct/Units`) | `thm:idele-topology` half (a), `IdeleGroup.homeomorphRestrictedProduct` (proved here, gcft-119; PR = move) | proposed (proved at gcft-119 → `TechDebt.md` M7; PR = verbatim move + the bundled `≃ₜ*`) |
 | S19 | Equivalent surjective `ℤᵐ⁰`-valued valuations are equal; `adicCompletion` at `v` ≃ at the localisation `R_v` | `RingTheory/Valuation/Discrete/Basic`, `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:height-one-to-finite-place` (proved here) | proposed (proved at gcft-106 → `TechDebt.md` M8; the valuation lemma PR-ready, the comparison to be restated in Mathlib vocabulary; S15 on the gcft-106 branch, S16 at its second review, S19 since the gcft-106 worker's second merge with `main`, which had meanwhile taken S15–S18 for gcft-226, gcft-191, gcft-331 and gcft-119) |
@@ -323,9 +323,15 @@ pinned Mathlib `6c9a0a07`.
 - **Not already in Mathlib.** grep `zpowers conjAe`, `card (ℂ ≃ₐ[ℝ] ℂ)`, `card Gal(ℂ/ℝ)`, `IsGalois ℝ ℂ` over
   `Mathlib/` at `6c9a0a07`: none; `real_algHom_eq_id_or_conj` is stated for `ℂ →ₐ[ℝ] ℂ` only, and
   `IsGalois.card_aut_eq_finrank` is unusable without the (missing) `IsGalois ℝ ℂ` instance.
-- **Retires here.** `def:arch-units-rep`'s two declarations become a `\leanok` reuse (delete the local copies at the
+- **Retires here.** `def:arch-units-rep`'s declarations become a `\leanok` reuse (delete the local copies at the
   Mathlib bump that contains them; the three `thm:arch-tate-cohomology` proofs of `gcft-192` are unaffected).
-- **Status.** proposed (proofs complete in this repository; a PR is a verbatim move plus the two by-products)
+- **Update (gcft-192 worker, 2026-11-22).** `gcft-192` added three more declarations of the same shape to
+  `def:arch-units-rep` (proved, axiom-clean, 0 warnings), which the PR should move with the two above:
+  `theorem algEquivReal_eq_one_or_conjAe (σ : ℂ ≃ₐ[ℝ] ℂ) : σ = 1 ∨ σ = conjAe` (the `ℂ ≃ₐ[ℝ] ℂ` form of
+  `real_algHom_eq_id_or_conj`), `theorem conjAe_ne_one : (conjAe : ℂ ≃ₐ[ℝ] ℂ) ≠ 1`, and the `IsCyclic` by-product
+  above as `instance isCyclic_algEquivReal : IsCyclic (ℂ ≃ₐ[ℝ] ℂ)`. grep `conjAe_ne_one`, `eq_one_or_conjAe`,
+  `IsCyclic (ℂ` over `Mathlib/` at `6c9a0a07`: none. `IsGalois ℝ ℂ` is still not needed here and not added.
+- **Status.** proposed (proofs complete in this repository; a PR is a verbatim move plus the `IsGalois` by-product)
 
 ### S17 — `FractionalIdeal.count` of a principal fractional ideal
 - **Target.** `Mathlib/RingTheory/DedekindDomain/Factorization.lean`, `namespace FractionalIdeal`, next to `count_coeIdeal`
