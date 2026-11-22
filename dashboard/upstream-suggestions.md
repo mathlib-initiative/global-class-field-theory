@@ -58,7 +58,8 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S38 | The order of a principal fractional ideal is the `v`-adic order of its generator (`FractionalIdeal.count_spanSingleton_eq_neg_log_valuation`); a finite class group dies away from finitely many primes: every divisor is principal outside a finite set of primes (`ClassGroup.exists_finite_forall_exists_valuation_eq`; proofs ready) | `RingTheory/DedekindDomain/Factorization` (next to `count_coeIdeal` and `ClassGroup.exists_mk0_eq_and_isCoprime`; needs the new import `RingTheory/DedekindDomain/AdicValuation/Valuation`) | nothing sorried; the Dedekind-domain half of `IsGlobalField.IdeleGroup.exists_finset_mul_sIdeles_eq_top` (`thm:idele-class-finite-index-S`, proved at gcft-132; PR = move) | proposed (→ `TechDebt.md` M26, numbered at the gcft-132 review; filed by the gcft-132 worker, 2026-11-22; numbered S33 on the branch, S37 at the worker's merge with `main` @ `061bbb7`, where gcft-333, gcft-126, gcft-115 and gcft-117 had meanwhile taken S33–S36, **S38** since the reviewer's merge with `main` @ `5a5fbf8` at the gcft-132 approval review, where gcft-196 had meanwhile taken S37 and M25 — the gcft-132 task notes and the three `S37` tokens in the docstrings of `Foundations/SIdeles.lean` (module docstring, `count_spanSingleton_eq_neg_log_valuation`, `exists_finite_forall_exists_valuation_eq`), kept verbatim, mean this row; the import-minimal probe and the not-in-Mathlib greps re-run by the reviewer, 2026-11-22 — genuine gaps) |
 | S39 | Separating transcendentals and the finiteness inputs of the function-field `S`-unit theorem: a finite `K / F` with `K = F(Kᵖ)` is separable; `K = Kᵖ(t) ⇒ K = Kᵖ(g)` for `g ∉ Kᵖ`; the expansion of `f ∈ F(t)` at `∞`; the constants and `K / (R + R_∞)` (the genus) of a function field are finite; a function with a single pole | `FieldTheory/PurelyInseparable/PerfectClosure`, `FieldTheory/RatFunc/Valuation`, `NumberTheory/FunctionField` (with S14), `RingTheory/DedekindDomain/SInteger` (with S8) | `thm:ff-units` (proved here, gcft-130) | proposed (→ `TechDebt.md` M27, numbered at the gcft-130 review; filed by the gcft-130 worker, 2026-11-22; proofs ready, axiom-clean; numbered S37 on the branch, S38 after the worker's merge with `main` @ `5a5fbf8` (gcft-196 took S37), **S39** after its merge with `main` @ `6d6d9f0` (gcft-132 took S38) — the three "S39" tokens in the `Foundations/SUnits.lean` docstrings are correct at this numbering; the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07`, 2026-11-22 — genuine gaps, see the S39 section) |
 | S40 | Characters into `μ_n`: `#Hom(G, μ_n) = #G` for `G` finite abelian of exponent dividing `n`; a nondegenerate pairing into `μ_n` is perfect; `G ⧸ N` has exponent dividing `n` when every `gⁿ ∈ N` | `GroupTheory/FiniteAbelian/Duality`, `GroupTheory/Exponent` | nothing sorried; the counting step of `thm:kummer-correspondence` (d) (`Field.kummerGalEquiv`, `Field.finrank_kummerExtension`, proved here, gcft-224) | proposed (→ `TechDebt.md` M28 (M22 until the worker's merge with `main` @ `6d6d9f0`, where gcft-126, gcft-115, gcft-117, gcft-196 and gcft-132 had meanwhile taken M22–M26); proofs ready; both import-minimal probes run by the worker and re-run by the reviewer at the gcft-224 review, 2026-11-22; S29 on the branch, S32 at the worker's merge with `main` @ `d21ac13`, where gcft-142, gcft-116 and gcft-194 had meanwhile taken S29–S31, renumbered S33 at its merge with `main` @ `b04818c`, where gcft-129 had taken S32, S34 at the reviewer's merge with `main` @ `9e1c1d8` at the gcft-224 approval review, where gcft-333 had meanwhile taken S33, and **S40** since the worker's merge with `main` @ `6d6d9f0` after that approval, where gcft-126, gcft-115, gcft-117, gcft-196 and gcft-132 had meanwhile taken S34–S38 — the gcft-224 task notes ("S33") and its `TechDebt.md` entries ("S33" / "S34", "M22"), kept verbatim, mean this row and M28; **S40** / **M28** since the second gcft-224 review's merge with `main` @ `7d997b2` (2026-11-22), where gcft-130 had meanwhile taken S39 and M27) |
-| S41 | Valuations of fractional ideals of a Dedekind domain: nonzero fractional ideals with the same valuations are equal (`FractionalIdeal.eq_of_count_eq`), `z ∈ I ↔ ∀ v, v(z) ≥ v(I)` (`IsDedekindDomain.mem_iff_forall_intValuation_le`); the fractional ideal `∏_P P^{v_P(x_P)}` of a finite idèle (`IsGlobalField.IdeleGroup.toFractionalIdeal`; proofs ready) | `RingTheory/DedekindDomain/Factorization` (with the import of `…/AdicValuation/Valuation` that S38 adds), `RingTheory/DedekindDomain/FiniteAdeleRing` (the idèle map, restated on `(FiniteAdeleRing R K)ˣ`) | nothing sorried; the Dedekind arithmetic and the map `J_K → I_K` of `thm:idele-class-ray-class` (proved at gcft-335; PR = move, the idèle map restated in Mathlib's vocabulary) | proposed (filed by the gcft-335 worker, 2026-11-22; numbered S36 on the branch, **S41** since the worker's merge with `main` @ `6af1996`, where gcft-117, gcft-196, gcft-132, gcft-130 and gcft-224 had meanwhile taken S36–S40 — the branch commit message says S36 and means this row; S38 (gcft-132) already carries the valuation of a principal fractional ideal, which the branch had proved under the same name and now uses from `main`; import-minimal `module` probe and the not-in-Mathlib greps / `exact?` under `import Mathlib` run by the worker) |
+| S41 | Principal units of `ℤ_[p]` as `p`-th and `(p − 1)`-th powers (`PadicInt.exists_one_add_pow_mul_pow_eq`, `PadicInt.exists_pow_pred_eq`, `PadicInt.exists_pow_totient_eq`, `PadicInt.exists_pow_two_pow_eq`); `[ℤ_pˣ : 1 + p^r ℤ_p] = φ(p^r)` (`PadicInt.units_map_toZModPow_surjective`, `PadicInt.card_quotient_ker_units_map_toZModPow`); `ℚ_pˣ = p^ℤ ℤ_pˣ` (`Padic.exists_eq_zpow_mul_units`); `Φ_{p^r}` irreducible over `ℚ_[p]` (`Padic.irreducible_cyclotomic_prime_pow`); `(1 + c y)^p` with `p ∣ C(p, j)` factored out (`Nat.Prime.one_add_mul_pow_eq`) (proofs ready) | `NumberTheory/Padics/RingHoms` (or a new `NumberTheory/Padics/PrincipalUnits`), `NumberTheory/Padics/PadicIntegers`, `RingTheory/Polynomial/Cyclotomic/Eisenstein`, `Data/Nat/Choose/Dvd` | nothing sorried; the `ℚ_[p]` half of `thm:cyclotomic-norm-group` (proved at gcft-282; PR = move) | proposed (→ `TechDebt.md` M29, numbered at the gcft-282 review; filed by the gcft-282 worker, 2026-11-22; three import-minimal probes run by the worker and re-run by the reviewer at the gcft-282 review under `-DmaxSynthPendingDepth=3`, all clean and axiom-clean; the not-in-Mathlib greps re-run at `6c9a0a07` — genuine gaps) |
+| S42 | Valuations of fractional ideals of a Dedekind domain: nonzero fractional ideals with the same valuations are equal (`FractionalIdeal.eq_of_count_eq`), `z ∈ I ↔ ∀ v, v(z) ≥ v(I)` (`IsDedekindDomain.mem_iff_forall_intValuation_le`); the fractional ideal `∏_P P^{v_P(x_P)}` of a finite idèle (`IsGlobalField.IdeleGroup.toFractionalIdeal`; proofs ready) | `RingTheory/DedekindDomain/Factorization` (with the import of `…/AdicValuation/Valuation` that S38 adds), `RingTheory/DedekindDomain/FiniteAdeleRing` (the idèle map, restated on `(FiniteAdeleRing R K)ˣ`) | nothing sorried; the Dedekind arithmetic and the map `J_K → I_K` of `thm:idele-class-ray-class` (proved at gcft-335; PR = move, the idèle map restated in Mathlib's vocabulary) | proposed (filed by the gcft-335 worker, 2026-11-22; numbered S36 on the branch, S41 at the worker's merge with `main` @ `6af1996`, where gcft-117, gcft-196, gcft-132, gcft-130 and gcft-224 had meanwhile taken S36–S40, **S42** since its merge with `main` @ `908975e`, where gcft-282 had meanwhile taken S41 — the branch commit messages and the gcft-335 task notes say S36 or S41 and mean this row; S38 (gcft-132) already carries the valuation of a principal fractional ideal, which the branch had proved under the same name and now uses from `main`; import-minimal `module` probe and the not-in-Mathlib greps / `exact?` under `import Mathlib` run by the worker) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -1590,10 +1591,76 @@ notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route
   M28 records the preferred PR shape of the first lemma (the equivalence `(G →* μ_n(M)) ≃* (G →* Mˣ)` under
   `exponent G ∣ n`, the count as a corollary); the PR is independent of S9/M14 and can go first.
 
-### S41 — valuations of fractional ideals of a Dedekind domain, and the fractional ideal of a finite idèle
-*(filed by the gcft-335 worker, 2026-11-22; numbered S36 on the branch, **S41** since the worker's merge with `main` @
-`6af1996`, where gcft-117, gcft-196, gcft-132, gcft-130 and gcft-224 had meanwhile taken S36–S40 — the branch commit
-message says S36 and means this entry. The valuation of a principal fractional ideal, which the branch had proved as
+### S41 — principal units of `ℤ_[p]`, the index of `1 + p^r ℤ_p`, and `Φ_{p^r}` irreducible over `ℚ_[p]`
+*(filed by the gcft-282 worker, 2026-11-22, on the merged tree `main` @ `6af1996` + gcft-282, where gcft-224 had taken
+S40)*
+- **Target.** `Mathlib/NumberTheory/Padics/RingHoms.lean` (next to `PadicInt.toZModPow`, `ker_toZModPow`) or a new
+  `Mathlib/NumberTheory/Padics/PrincipalUnits.lean` for the `ℤ_[p]` lemmas; `Mathlib/NumberTheory/Padics/PadicIntegers.lean`
+  (next to `PadicInt.mkUnits`, `unitCoeff`) for `Padic.exists_eq_zpow_mul_units`;
+  `Mathlib/RingTheory/Polynomial/Cyclotomic/Eisenstein.lean` (after `cyclotomic_prime_pow_comp_X_add_one_isEisensteinAt`,
+  which would then need the `ℤ_[p]` imports — or a new `Mathlib/NumberTheory/Padics/Cyclotomic.lean`) for the
+  irreducibility; `Mathlib/Data/Nat/Choose/Dvd.lean` (next to `Nat.Prime.dvd_choose_self`) for the binomial expansion.
+- **Statement.** (verbatim from `GlobalClassFieldTheory/InvariantMap/CyclotomicNormGroup.lean`; all axiom-clean)
+  ```lean
+  theorem Nat.Prime.one_add_mul_pow_eq {R : Type*} [CommRing R] {p : ℕ} (hp : p.Prime) (c y : R) :
+      (1 + c * y) ^ p = 1 + p * c * y + c ^ p * y ^ p +
+        p * ∑ j ∈ Finset.Ico 2 p, ((p.choose j / p : ℕ) : R) * c ^ j * y ^ j
+  -- `variable {p : ℕ} [hp : Fact p.Prime]`
+  theorem PadicInt.exists_one_add_pow_mul_pow_eq {k : ℕ} (hk : 1 ≤ k) (hpk : 2 ≤ (p - 1) * k) (s : ℤ_[p]) :
+      ∃ y : ℤ_[p], (1 + (p : ℤ_[p]) ^ k * y) ^ p = 1 + (p : ℤ_[p]) ^ (k + 1) * s
+  theorem PadicInt.exists_pow_pred_eq (s : ℤ_[p]) : ∃ y : ℤ_[p], y ^ (p - 1) = 1 + (p : ℤ_[p]) * s
+  theorem PadicInt.exists_pow_totient_eq (hp2 : p ≠ 2) (n : ℕ) (s : ℤ_[p]) :
+      ∃ y : ℤ_[p], y ^ ((p - 1) * p ^ n) = 1 + (p : ℤ_[p]) ^ (n + 1) * s
+  theorem PadicInt.exists_pow_two_pow_eq (n : ℕ) (s : ℤ_[2]) :
+      ∃ y : ℤ_[2], y ^ 2 ^ (n + 1) = 1 + 2 ^ (n + 3) * s
+  theorem PadicInt.units_map_toZModPow_surjective (r : ℕ) :
+      Function.Surjective (Units.map (toZModPow r : ℤ_[p] →+* ZMod (p ^ r)).toMonoidHom)
+  theorem PadicInt.card_quotient_ker_units_map_toZModPow (r : ℕ) :
+      Nat.card (ℤ_[p]ˣ ⧸ (Units.map (toZModPow r : ℤ_[p] →+* ZMod (p ^ r)).toMonoidHom).ker) =
+        (p ^ r).totient
+  theorem PadicInt.toZModPow_eq_one_iff_norm (r : ℕ) (x : ℤ_[p]) :
+      toZModPow r x = 1 ↔ ‖(x : ℚ_[p]) - 1‖ ≤ ‖(p : ℚ_[p]) ^ r‖
+  theorem Padic.exists_eq_zpow_mul_units (x : ℚ_[p]ˣ) :
+      ∃ (k : ℤ) (u : ℤ_[p]ˣ), (x : ℚ_[p]) = (p : ℚ_[p]) ^ k * (u : ℤ_[p])
+  theorem Padic.irreducible_cyclotomic_prime_pow (r : ℕ) : Irreducible (cyclotomic (p ^ r) ℚ_[p])
+  ```
+  (plus the small companions `PadicInt.toZModPow_eq_one_iff`, `PadicInt.exists_isUnit_five_pow_two_pow`,
+  `PadicInt.exists_sub_eq_two_mul_of_isUnit`). `exists_one_add_pow_mul_pow_eq` solves the fixed-point equation
+  `y = s - p h(y)` with local-cft's `IsAdicComplete.exists_eq_add_mul_eval` (in local-cft's `UPSTREAM.md` route); in Mathlib
+  it would rather go through `hensels_lemma` applied to `((1 + p^k Y)^p - u) / p^{k+1}`, or the fixed-point lemma would move
+  first. A Mathlib version would naturally package the first five as `(1 + p^k ℤ_p)^p = 1 + p^{k+1} ℤ_p`
+  (`k ≥ 1`, resp. `k ≥ 2` for `p = 2`) and `ℤ_pˣ ≃* μ_{p-1} × (1 + pℤ_p)` statements.
+- **Not already in Mathlib.** At `6c9a0a07`: `grep -rln cyclotomic Mathlib/NumberTheory/Padics/` is empty and
+  `grep -rn "Irreducible (cyclotomic"` finds only `cyclotomic.irreducible` (over `ℤ`), `cyclotomic.irreducible_rat` and the
+  prime-power descent lemmas of `Cyclotomic/Expand.lean`; `toZModPow` occurs with no units statement (`grep toZModPow |
+  grep -i "unit\|surj"` empty); `Mathlib/NumberTheory/Padics/` has no principal-unit or `p`-th-root lemma (`grep
+  "principalUnit\|one_add_pow"` empty; `hensels_lemma` needs `‖F(a)‖ < ‖F'(a)‖²`, which fails for `X^p - u` at the sharp
+  level). The declaration names are absent from the pinned build (`blueprint_dag_check.py --lean`: no NEW name exists
+  upstream).
+- **Retires here.** Nothing sorried: the `ℚ_[p]` half of `thm:cyclotomic-norm-group` (proved at gcft-282). The norm-group
+  theorem itself, `IsCyclotomicExtension.Padic.mem_range_norm_iff` (`N(ℚ_p(ζ_{p^r})ˣ) = ⟨p⟩ × (1 + p^r ℤ_p)`), uses
+  local-cft's `LocalField.normResidueMulEquiv`, so its home is local-cft (next to the local reciprocity deliverables)
+  until local class field theory reaches Mathlib; nothing here waits on it, so no dependency proposal is filed.
+  `IsPrimitiveRoot.norm_two_add_pow_eq` (`N_{K(ζ_{2^{n+2}})/K}(2 + i) = 5^{2^n}`) and
+  `IsGlobalField.FinitePlace.exists_padic_ringEquiv` are project-level and stay here.
+- **Status.** proposed (→ `TechDebt.md` **M29**, numbered at the gcft-282 review on the reviewed tree, which already contained
+  `main` @ `6af1996`, where M28 = gcft-224; the three probes below re-run by the reviewer, 2026-11-22, copied to `/tmp/rev282/`:
+  clean, `[propext, Classical.choice, Quot.sound]`; the not-in-Mathlib greps reproduced at `6c9a0a07`). Import-minimal `module`
+  probes (gcft-282 worker, 2026-11-22, `/tmp/gcft282_scratch/probe/`, run
+  with the lakefile's `-DmaxSynthPendingDepth=3`, all `[propext, Classical.choice, Quot.sound]`): `ProbeA.lean`
+  (`Nat.Prime.one_add_mul_pow_eq`; imports `Mathlib.Data.Nat.Choose.Dvd`, `Mathlib.Data.Nat.Choose.Sum`,
+  `Mathlib.Algebra.BigOperators.Intervals`, `Mathlib.Tactic.Ring`), `ProbeB.lean` (`Padic.irreducible_cyclotomic_prime_pow`;
+  imports `Mathlib.NumberTheory.Padics.RingHoms`, `Mathlib.RingTheory.Polynomial.Eisenstein.IsIntegral`,
+  `Mathlib.RingTheory.Polynomial.GaussLemma`, `Mathlib.FieldTheory.IntermediateField.Adjoin.Basic`,
+  `Mathlib.RingTheory.Polynomial.Cyclotomic.Eval`), `ProbeC.lean` (`PadicInt.exists_pow_pred_eq`, the units index, the
+  `toZModPow` lemmas, `Padic.exists_eq_zpow_mul_units`, the two `ℤ_[2]` lemmas; imports
+  `Mathlib.NumberTheory.Padics.RingHoms`, `Mathlib.RingTheory.Henselian`, `Mathlib.FieldTheory.Finite.Basic`).
+
+### S42 — valuations of fractional ideals of a Dedekind domain, and the fractional ideal of a finite idèle
+*(filed by the gcft-335 worker, 2026-11-22; numbered S36 on the branch, S41 at the worker's merge with `main` @
+`6af1996`, where gcft-117, gcft-196, gcft-132, gcft-130 and gcft-224 had meanwhile taken S36–S40, **S42** since its merge
+with `main` @ `908975e`, where gcft-282 had meanwhile taken S41 — the branch commit messages say S36 or S41 and mean
+this entry. The valuation of a principal fractional ideal, which the branch had proved as
 `FractionalIdeal.count_spanSingleton_eq_neg_log_valuation` with an `x ≠ 0` hypothesis, is S38's lemma of the same name
 (gcft-132, without the hypothesis); the merged tree uses S38's and this entry does not repeat it.)*
 - **Target.** `eq_of_count_eq`: `Mathlib/RingTheory/DedekindDomain/Factorization.lean`, next to
