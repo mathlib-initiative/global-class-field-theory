@@ -76,9 +76,10 @@ surjective onto `ℤᵐ⁰` with valuation ring `v`, so it is the `v`-adic valua
 continuous (`WithVal.uniformContinuous_congr`). The action axioms reduce to
 `completionEquivOfSMulEq_one` and `completionEquivOfSMulEq_trans`, which hold because the maps are
 continuous, agree on the dense subfield `L` (`Place.denseRange_algebraMap`) and the completions are
-Hausdorff (`Place.instT2SpaceCompletion`); dependent-type transport between `L_{(στ)⁻¹ w}` and
-`L_{τ⁻¹ σ⁻¹ w}` is handled by stating the composition rules for a family `x : ∀ v, L_v` and an
-equation of places (`completionEquivOfSMulEq_one_apply`, `completionEquivOfSMulEq_mul_apply`).
+Hausdorff (`Place.instT2SpaceCompletion`, in `GlobalClassFieldTheory.Foundations.AdeleRing`);
+dependent-type transport between `L_{(στ)⁻¹ w}` and `L_{τ⁻¹ σ⁻¹ w}` is handled by stating the
+composition rules for a family `x : ∀ v, L_v` and an equation of places
+(`completionEquivOfSMulEq_one_apply`, `completionEquivOfSMulEq_mul_apply`).
 The generic ingredients (`WithVal.uniformContinuous_congr`,
 `IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr`,
 `AbsoluteValue.Completion.congr_algebraMap`, `ValuationSubring.comap_eq_of_smul_eq`,
@@ -348,13 +349,6 @@ theorem completionEquivOfSMulEq_mem_integers (σ : Gal(L/K)) :
   | .inr _, .inr _, _, _, _ => trivial
   | .inl _, .inr _, h, _, _ => (Sum.inl_ne_inr h).elim
   | .inr _, .inl _, h, _, _ => (Sum.inr_ne_inl h).elim
-
-/-- The completions of a field at its places are Hausdorff (valued fields at the finite places,
-`ℝ` or `ℂ` at the infinite ones). -/
--- blueprint: def:idele-galois-action
-instance instT2SpaceCompletion {F : Type*} [Field F] : ∀ v : Place F, T2Space v.completion
-  | .inl v => inferInstanceAs (T2Space v.completion)
-  | .inr w => inferInstanceAs (T2Space w.Completion)
 
 /-- The extension of the identity is the identity: both are continuous and the identity on the
 dense subfield `L` (`denseRange_algebraMap`). -/

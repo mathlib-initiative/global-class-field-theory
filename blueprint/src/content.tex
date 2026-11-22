@@ -913,7 +913,9 @@ instance of Theorem~\ref{thm:finite-place-local-field}: the proof does not go th
 \lean{IsGlobalField.IdeleGroup.homeomorphRestrictedProduct,
   RestrictedProduct.continuous_unitsEquiv, RestrictedProduct.continuous_unitsEquiv_symm,
   IsGlobalField.IdeleGroup.discreteTopology_principalSubgroup,
+  IsGlobalField.Place.instT2SpaceCompletion, IsGlobalField.AdeleRing.instT2Space,
   IsGlobalField.IdeleGroup.isClosed_principalSubgroup, IsGlobalField.IdeleClassGroup.instT2Space}
+\leanok
 \uses{def:idele-class-group, thm:finite-adele-locally-compact, thm:adele-discrete-cocompact,
   def:approximation-mathlib}
 The unit-group topology on $J_K$ (Mathlib's topology on \texttt{Units}) coincides with the
@@ -923,12 +925,17 @@ monoids $R_i$ with respect to open submonoids $B_i$: the canonical isomorphism
 $(\prod'_i(R_i,B_i))^\times\cong\prod'_i(R_i^\times,B_i^\times)$ and its inverse are continuous
 (\texttt{continuous\_unitsEquiv} and \texttt{continuous\_unitsEquiv\_symm}, Mathlib-shaped, in the
 namespace \texttt{RestrictedProduct}). $K^\times$ is a discrete closed subgroup of $J_K$, so $C_K$
-is a Hausdorff locally compact topological group. (NSW VIII~\S1, (8.1.24) ff.: ``$k^\times$ is a
+is a Hausdorff locally compact topological group. On the way: the completions $K_v$ and the ad\`ele
+ring $\Ad_K$ are Hausdorff (\texttt{Place.instT2SpaceCompletion}, \texttt{AdeleRing.instT2Space});
+the topological-group structures of $J_K$ and $C_K$ and their local compactness are Mathlib's
+instances (units of a topological ring, quotient groups), given
+Theorem~\ref{thm:finite-adele-locally-compact}. (NSW VIII~\S1, (8.1.24) ff.: ``$k^\times$ is a
 discrete, closed subgroup''. Deviation: NSW gives $I_k$ the restricted-product topology by definition;
 here $J_K$ is the unit group of $\Ad_K$ with Mathlib's topology on units, and the two topologies
 are identified by \texttt{homeomorphRestrictedProduct}.)
 \end{theorem}
 \begin{proof}
+\leanok
 Mathlib's \texttt{RestrictedProduct.unitsEquiv} is the algebraic statement; it remains to check that it
 is continuous in both directions, for any restricted product $\prod'_i(R_i,B_i)$ of topological
 monoids with respect to open submonoids. Units carry the topology induced by $x\mapsto(x,x^{-1})$, so
@@ -942,7 +949,24 @@ $w_i,w_i^{-1}\in B_i$ for all $i\in T$ form an open neighbourhood of $u$, becaus
 On it, \texttt{unitsEquiv} factors through
 $\prod_{i\in T}B_i^\times\times\prod_{i\notin T}R_i^\times$ with the product topology, and there it is
 continuous componentwise. For the id\`eles take $R_v=K_v$ and $B_v=\OO_v$, which is open in $K_v$.
-Discreteness of $K^\times$ in $J_K$ follows from that of $K$ in $\Ad_K$.
+
+\emph{$K^\times$ and $C_K$.} The inclusion $J_K\to\Ad_K$, $u\mapsto u$, is continuous (the first
+component of $u\mapsto(u,u^{-1})$) and injective, and it maps $K^\times$ into the diagonal image of
+$K$, which is discrete (Theorem~\ref{thm:adele-discrete-cocompact}); a space with a continuous
+injection into a discrete space is discrete, so $K^\times$ is discrete in $J_K$. The completions
+are Hausdorff: at a finite place $K_v$ carries the valuative topology of Mathlib's
+\texttt{adicCompletion}, and at an infinite place it is $\R$ or $\C$. (The valuative topology is
+named explicitly, \texttt{adicCompletion.instIsValuativeTopology}: it is also a parent of the
+local-field instance of Theorem~\ref{thm:adic-is-local-field}, which the proof must not use.)
+Hence the restricted product $\Ad_K$ is Hausdorff, and so is its unit group $J_K$, which embeds
+into $\Ad_K\times\Ad_K^{\mathrm{op}}$. A discrete subgroup of a Hausdorff topological group is
+closed (Mathlib's \texttt{Subgroup.isClosed\_of\_discreteTopology}), so $K^\times$ is closed in
+$J_K$, and the quotient of a topological group by a closed normal subgroup is Hausdorff, indeed
+regular (\texttt{QuotientGroup.instT3Space}). Finally, $J_K$ is a locally compact topological
+group, the units of the locally compact Hausdorff ring $\Ad_K$ being closed in
+$\Ad_K\times\Ad_K^{\mathrm{op}}$, and a quotient of a locally compact group is locally compact.
+(These statements use Mathlib's topology on units directly, not
+\texttt{homeomorphRestrictedProduct}.)
 \end{proof}
 
 \begin{theorem}[$K$ is discrete and cocompact in $\Ad_K$]
@@ -1983,7 +2007,6 @@ $J_K\to J_L$, and on id\`ele classes the induced $C_K\to C_L$ ($K^\times$ goes i
   IsGlobalField.Place.continuous_completionEquivOfSMulEq,
   IsGlobalField.Place.completionEquivOfSMulEq_algebraMap,
   IsGlobalField.Place.completionEquivOfSMulEq_mem_integers,
-  IsGlobalField.Place.instT2SpaceCompletion,
   IsGlobalField.Place.completionEquivOfSMulEq_one, IsGlobalField.Place.completionEquivOfSMulEq_trans,
   IsGlobalField.Place.completionEquivOfSMulEq_one_apply,
   IsGlobalField.Place.completionEquivOfSMulEq_mul_apply,
