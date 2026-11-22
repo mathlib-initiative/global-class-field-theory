@@ -807,11 +807,23 @@ Distinct places give inequivalent nontrivial absolute values; apply
 
 \begin{definition}[$S$-id\`eles]
 \label{def:s-ideles}
-\lean{IsGlobalField.IdeleGroup.sIdeles, IsGlobalField.IdeleGroup.isOpen_sIdeles}
+\lean{IsGlobalField.IdeleGroup.sIdeles, IsGlobalField.IdeleGroup.mem_sIdeles,
+  IsGlobalField.IdeleGroup.isOpen_sIdeles}
 \uses{def:idele-class-group}
+\leanok
 For a finite set $S$ of places, $J_{K,S}=\prod_{v\in S}K_v^\times\times\prod_{v\notin S}\OO_v^\times$,
-an open subgroup of $J_K$. (NSW VIII~\S1, proof of (8.1.2): $I_K^S$.)
+an open subgroup of $J_K$. (NSW VIII~\S1, proof of (8.1.2): $I_K^S$.) Explicitly,
+\texttt{sIdeles K S} is the intersection over $v\notin S$ of the preimages of $\OO_v^\times$ under the
+components $J_K\to K_v^\times$: an id\`ele $x$ lies in $J_{K,S}$ iff $x_v\in\OO_v$ and
+$(x^{-1})_v\in\OO_v$ for every $v\notin S$ (\texttt{mem\_sIdeles}).
 \end{definition}
+\begin{proof}
+\leanok
+Openness (\texttt{isOpen\_sIdeles}): every $\OO_v$ is open in $K_v$, so
+$U_S=\prod_{v\in S}K_v\times\prod_{v\notin S}\OO_v$ is open in the restricted product $\Ad_K$
+(Mathlib's \texttt{RestrictedProduct.isOpen\_forall\_imp\_mem}). The topology of $J_K=\Ad_K^\times$ is
+induced by $x\mapsto(x,x^{-1})$, so $J_{K,S}=\{x\in J_K: x\in U_S,\ x^{-1}\in U_S\}$ is open.
+\end{proof}
 
 \begin{theorem}[$J_K$ is the union of the $J_{K,S}$]
 \label{thm:ideles-union-s-ideles}
