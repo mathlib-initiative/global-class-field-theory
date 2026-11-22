@@ -315,3 +315,7 @@ notes: |
   remains the fallback and needs the Lubin-Tate/Dwork core upstream (Q6(b)). (2) docs/spine-brief.md
   section 3 item 6 / section 4 still describe hard node 6 as research with a possible local-cft
   change; the brief is operator-owned and was not edited -- the blueprint (rem F) is the record.
+  MERGED TREE (after `git merge main` @d9386c5: gcft-332, gcft-104, gcft-141): only the generated
+  dashboard/SUMMARY.md and scripts/.sorry-baseline conflicted, both regenerated on the merged tree;
+  census 333 (main) + 2 (this task's anchored scaffold) = 335; lake build green; task set valid;
+  pending-upstream lists re-checked (0 mismatches); blueprint DAG check OK; GLOBAL-CFT GATE PASS.
