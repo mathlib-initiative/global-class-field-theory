@@ -231,6 +231,12 @@ pinned Mathlib `6c9a0a07`.
   `Field.kummerExtension_algHom_ext` (algebra maps out of `K(Δ^{1/n})` are determined by their values on the
   `n`-th roots of the elements of `Δ`). The Galois half uses neither `[HasEnoughRootsOfUnity K n]` nor
   `Kˣⁿ ≤ Δ` (the pinned binder is `_hΔ`); a Mathlib PR should drop both from that statement.
+  Landed sorry-free at gcft-223 (`thm:kummer-correspondence` (b)–(c)): `Field.kummerPairing_nondegenerate` (left
+  kernel trivial: an automorphism pairing trivially with `Δ` fixes the generators, `Field.kummerPairing_spec` +
+  `Field.kummerExtension_algHom_ext`; right kernel `Kˣⁿ`: an `n`-th root of `a` fixed by `Gal(K(Δ^{1/n})/K)` lies in
+  `K`, `IsGalois.mem_range_algebraMap_iff_fixed`). It does not use `Kˣⁿ ≤ Δ` either (`hΔ` is only passed on to
+  `Field.isGalois_kummerExtension`, which ignores it), and the finiteness of `Δ/Kˣⁿ` only serves to make
+  `K(Δ^{1/n})/K` finite Galois; a Mathlib PR should drop `Kˣⁿ ≤ Δ` from that statement too.
 - **Not already in Mathlib.** `KummerExtension.lean` treats one generator (`isCyclic_tfae`, `autEquivRootsOfUnity`,
   `autEquivZmod`); no pairing, no multi-generator classification (grep `kummerPairing`, `KummerExtension` beyond the
   `K[n√a]` notation: none).
@@ -255,6 +261,10 @@ pinned Mathlib `6c9a0a07`.
   `thm:kummer-galois-abelian` proved (the three declarations named in **Statement** above, axiom-clean, `\leanok`); M14 in
   `TechDebt.md` Part IV records the PR shape (drop `_hΔ` and `[HasEnoughRootsOfUnity K n]` from `isGalois_kummerExtension`).
   Hard node 4 is now (a) closed, (b)–(d) open (tasks 223–225); the PR still waits for them.
+  *gcft-223 review (2026-11-22):* `Field.kummerPairing_nondegenerate` proved (axiom-clean, signature byte-identical to the
+  scaffold; the paragraph above is accurate); M14 records the PR shape (drop `Kˣⁿ ≤ Δ` from it as well). Hard node 4 is
+  now (a)–(c) closed, (d) and the converse open (tasks 224–225); the PR still waits for them, and the pre-split node keeps
+  its `\leanok` until the last of them.
 
 ### S10 — extensions of adic completions
 - **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Ramification.lean`.
