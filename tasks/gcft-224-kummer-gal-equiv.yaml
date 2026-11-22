@@ -82,8 +82,8 @@ notes: |
   @487df02). Sorry count at filing: 5 in 2 declaration(s). No worker session yet.
 
   Worker session 2026-11-22 (from main @2c79736). COMPLETE: the 5 listed sorries are gone, both
-  declarations axiom-clean [propext, Classical.choice, Quot.sound]; census 315 -> 310 on the branch, 301 on
-  the merged tree (306 on main @d21ac13, minus 5); strict debt 0 -> 0 (no marker added or touched;
+  declarations axiom-clean [propext, Classical.choice, Quot.sound]; census 315 -> 310 on the branch, 300 on
+  the merged tree (305 on main @b04818c, minus 5); strict debt 0 -> 0 (no marker added or touched;
   annotations.json untouched); 0 own-module warnings. The pinned statements are unchanged (the signature
   lines of `kummerGalEquiv` and `finrank_kummerExtension` are byte-identical in `git diff`), and so is the
   data of `kummerGalEquiv` (pin taxonomy (i)): `MulEquiv.ofBijective` of `σ ↦ QuotientGroup.lift _
@@ -128,8 +128,8 @@ notes: |
     resolve; none of the 292 NEW to-prove names exists upstream; the node correctly not "ready for
     \leanok"); PDF (latexmk into /tmp/scratch224) 47 pages, 0 errors, 0 warnings, 0 undefined references.
   - `dashboard/upstream-suggestions.md`: S9 gets a gcft-224 paragraph in **Statement** (what landed; a Mathlib
-    PR should drop `Kˣⁿ ≤ Δ` here too); the three general lemmas are filed as a new entry **S32** (S29 on the
-    branch; renumbered at the merge, main having taken S29–S31) with import-minimal probes
+    PR should drop `Kˣⁿ ≤ Δ` here too); the three general lemmas are filed as a new entry **S33** (S29 on the
+    branch, S32 after the first merge with main, S33 after the second; main took S29–S32) with import-minimal probes
     (`Mathlib.GroupTheory.FiniteAbelian.Duality` alone / `Mathlib.GroupTheory.Exponent` alone: verbatim,
     axiom-clean, no new import in either target file). TechDebt.md not edited (reviewer-owned).
   For task 225: `L = K(Δ^{1/n})` with `Δ = Lˣⁿ ∩ Kˣ`: `K(Δ^{1/n}) ≤ L` because an `n`-th root of `a = βⁿ`
@@ -140,19 +140,24 @@ notes: |
   `CommGroup` on `Gal(L/K)` (scoped `IsMulCommutative` instance) — or apply
   `MonoidHom.bijective_of_injective_of_injective_flip`, which needs nothing on `A`; `finrank_kummerExtension`
   then gives `[K(Δ^{1/n}) : K] = [Δ : Kˣⁿ]` (`Δ/Kˣⁿ` finite since it embeds in `Hom(Gal(L/K), μ_n)`).
-  Validation (merged tree, HEAD = merge of main @d21ac13):
-  - `lake build`: Build completed successfully (10938 jobs); 0 own-module warnings (238 sorry notices).
-  - `python3 dashboard/generate.py` (301 sorries, 6 open proposals); `python3 scripts/sorry_census.py
-    --set-baseline` -> 301.
+  Validation (merged tree, HEAD = merge of main @b04818c):
+  - `lake build`: Build completed successfully (10938 jobs); 0 own-module warnings (237 sorry notices).
+  - `python3 dashboard/generate.py` (300 sorries, 6 open proposals); `python3 scripts/sorry_census.py
+    --set-baseline` -> 300.
   - `#print axioms` of all 7 touched/new declarations (scratch /tmp/scratch224/Axioms.lean):
     [propext, Classical.choice, Quot.sound]; `Field.exists_kummerExtension_eq` still uses sorryAx (task 225).
-  - `bash scripts/global-cft-gate.sh`: GLOBAL-CFT GATE PASS — build green; census 301 <= 301; dashboard fresh
-    and agreeing; aggregator OK; AXIOM SWEEP PASS 1392 decls / 328 sorryAx (main 1379 / 330); anchoring OK;
-    naming lint OK; 0 own-module warnings; 0 strict sites; pins cft=e73f1a8 localClassFieldTheory=3a96363
-    mathlib=6c9a0a0.
+  - `bash scripts/global-cft-gate.sh`: GLOBAL-CFT GATE PASS — build green; census 300 <= 300; dashboard fresh
+    and agreeing; aggregator OK; AXIOM SWEEP PASS 1397 decls / 327 sorryAx (main @b04818c 1384 / 329: +5
+    declarations and their auxiliaries, the two filled ones leave the sorryAx list); anchoring OK; naming lint
+    OK; 0 own-module warnings; 0 strict sites; pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0.
+    (Also PASS on the first merged tree, main @d21ac13: census 301, sweep 1392 / 328.)
+  - `blueprint_dag_check.py --lean`: OK (run on the first merged tree; the second merge brought only
+    gcft-129's SIdeles/blueprint changes).
   Merge of main @d21ac13 (same session; since the base 2c79736 main received gcft-142, gcft-113, gcft-116,
   gcft-194 and their ledger commits): conflicts only in bookkeeping — `dashboard/upstream-suggestions.md`
   (union, main's S29–S31 first, this task's entry renumbered S32 together with the S9 pointer),
   `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` (taken from main and regenerated on the merged tree:
   306 - 5 = 301). Lean, blueprint, TechDebt.md and task files auto-merged; KummerTheory.lean is untouched by
-  main.
+  main. Second merge, of main @b04818c (gcft-129 and its ledger commit): the same three bookkeeping
+  conflicts, resolved the same way (gcft-129 had taken S32, so this task's entry is S33; 305 - 5 = 300);
+  Foundations/SIdeles.lean, blueprint, TechDebt.md and the gcft-129 task file auto-merged.
