@@ -155,3 +155,23 @@ notes: |
   unreachable pairs (5 aux-cache artifacts, as on main), deep walk 80 real pairs, none involving `def:idele-norm`; the
   printed FAIL is the standing one. `pdflatex print.tex` (two passes) clean, no undefined reference. Pre-merge branch
   figures (on main @a8f934f): census 312 -> 306, gate PASS (1338 decls / 333 sorryAx against main's 1298 / 336).
+
+  Merge 2026-11-22 (worker, after approval; orchestrator merge-race feedback, discussion turn 3): `main` had moved from
+  @d21ac13 to @c08e4ff (gcft-129, gcft-333, gcft-126, gcft-115, gcft-117; the last two landed while this merge was
+  being resolved, so the resolutions against @b5cda3d and @4c9ca72 were discarded and the merge redone once, on the
+  approved tip `167cb64`). `git merge --no-edit main` conflicted in `TechDebt.md`, `dashboard/SUMMARY.md` and
+  `scripts/.sorry-baseline` only (bookkeeping), resolved by the union rule (`TechDebt.md`: worker-labelled mirror sync,
+  frontier row from main's with this task's figures on top, Part II/III tails with main's blocks first and this task's
+  after them, verbatim, checked by script; a labelled Part III merge entry) and by regeneration (`python3
+  dashboard/generate.py`; `python3 scripts/sorry_census.py --set-baseline` -> 291 = 297 (main @c08e4ff) - 6). Lean,
+  blueprint, upstream-suggestions and the other task files auto-merged, disjoint; this task's diff is byte-identical to
+  the approved one (only this paragraph is new). Merged-tree validation: `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (10938 jobs, census 291 <= 291, AXIOM SWEEP PASS 1469 decls / 317 sorryAx against main's 1429 /
+  320, 0 own-module warnings, 231 sorry notices against main's 233, 0 strict sites, pins unchanged); `python3
+  scripts/blueprint_dag_check.py --lean` -> OK (73 `\leanok` nodes; all 531 `\leanok` names resolve: 242 upstream +
+  289 in-repo, axiom-clean); `blueprint_uses_walk.py` -> 0 real unreachable pairs (the 5 standing aux-cache
+  artifacts); `#print axioms` on `absValue`, `degree`, `absValueOne` and six helpers -> propext, Classical.choice,
+  Quot.sound; kernel closure of the 32 names -> 0 CFT / 0 local-cft constants, no sorryAx. gcft-115's
+  `FinitePlace.instHasFiniteQuotients` now makes the review's follow-up (`FinitePlace.normalizedAbs x = ‖x‖₊` via
+  Mathlib's `NumberField.FinitePlace.norm_def`) possible; deliberately not done in a merge commit (routed to the next
+  task touching `Foundations/IdeleNorm.lean`).
