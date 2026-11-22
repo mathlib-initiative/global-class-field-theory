@@ -58,7 +58,7 @@ predicates `IsChevalleySet` and `IsChevalleyPlaces` only bundle hypotheses.
 
 The degree `[T : K] = [K_Sˣ Kˣᵖ : Kˣᵖ] = [K_Sˣ : K_Sˣᵖ]` (`Field.finrank_kummerExtension`) is
 computed from the `S`-unit theorem by the index formula `[G : Gⁿ] = n ^ rank G · #G[n]` for a
-finitely generated abelian group `G` (upstream suggestion S43; Mathlib's
+finitely generated abelian group `G` (upstream suggestion S44; Mathlib's
 `AddSubgroup.index_range_nsmul` is the free case), the `p`-torsion of `K_Sˣ` being `μ_p(K)`.
 
 ## References
@@ -113,7 +113,7 @@ def chevalleyField (S : Finset (Place K)) (p : ℕ) : IntermediateField K (Separ
 generated additive commutative group `M` and `n : ℕ`, `[M : nM] = n ^ rank M · #M[n]`, where
 `M[n]` is the `n`-torsion of `M` and the rank is `Module.finrank ℤ M`. Mathlib's
 `AddSubgroup.index_range_nsmul` is the case of a free `M`. (Not in NSW; standard. Upstream
-suggestion S43.)
+suggestion S44.)
 
 For `n ≠ 0` let `T` be the torsion submodule of `M`, which is finite
 (`Module.finite_of_fg_torsion`). Then `[M : nM + T] = [M/T : n(M/T)] = n ^ rank M`, the quotient
@@ -196,7 +196,7 @@ theorem _root_.AddSubgroup.index_range_nsmul_eq_pow_finrank_mul_card_ker {M : Ty
 generated commutative group `G` and `n : ℕ`, `[G : Gⁿ] = n ^ rank G · #G[n]`, where `G[n]` is
 the kernel of `g ↦ gⁿ` and the rank is `Module.finrank ℤ (Additive G)`; the multiplicative form
 of `AddSubgroup.index_range_nsmul_eq_pow_finrank_mul_card_ker`. (Not in NSW; standard. Upstream
-suggestion S43.) -/
+suggestion S44.) -/
 -- blueprint: def:second-inequality-setup
 theorem _root_.Subgroup.index_range_powMonoidHom_eq_pow_finrank_mul_card_ker {G : Type*}
     [CommGroup G] [Group.FG G] (n : ℕ) :
@@ -219,7 +219,7 @@ theorem _root_.Subgroup.index_range_powMonoidHom_eq_pow_finrank_mul_card_ker {G 
 
 /-- For `n ≠ 0`, `xⁿ` lies in the unit group of a valuation subring `A` of `K` iff `x` does: the
 value group of `A` is a linearly ordered group, in which `v(x)ⁿ = 1` forces `v(x) = 1`. (Not in
-NSW; standard. Upstream suggestion S43.) -/
+NSW; standard. Upstream suggestion S44.) -/
 -- blueprint: def:second-inequality-setup
 theorem _root_.ValuationSubring.pow_mem_unitGroup_iff {F : Type*} [Field F]
     (A : ValuationSubring F) {x : Fˣ} {n : ℕ} (hn : n ≠ 0) :

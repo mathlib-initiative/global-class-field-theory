@@ -128,7 +128,9 @@ notes: |
   `p != 0` (recorded in the docstring; the pinned statement is kept). New non-public imports in
   Chevalley.lean: `Mathlib.GroupTheory.IndexNSmul`, `Mathlib.LinearAlgebra.Dimension.Torsion.Basic`
   (proof-only). No new strict debt (0 markers), 0 own-module warnings.
-  Upstream suggestion S43 filed in `dashboard/upstream-suggestions.md` (index row + section): the
+  Upstream suggestion S44 (S43 on the branch commit 0f66c87; renumbered at the merge with main
+  @ 9c8d125, where gcft-335 had taken S43) filed in `dashboard/upstream-suggestions.md` (index
+  row + section): the
   index formula (a) and `ValuationSubring.pow_mem_unitGroup_iff` (b); `exact?` fails on all three
   under `import Mathlib`; import-minimal probes /tmp/gcft230/ProbeS43a.lean (IndexNSmul +
   FiniteAbelian.Basic + Dimension.Torsion.Basic) and ProbeS43b.lean (ValuationSubring) axiom-clean.
