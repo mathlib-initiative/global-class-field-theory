@@ -222,4 +222,43 @@ notes: |
      none of this (Q5). So gcft-271 as scoped ("elementary norm groups + a normalisation argument")
      would be a research-scale local-cft dependency change (Lubin-Tate/Dwork core), not a lemma.
      Upstream filing therefore NOT recommended -- see Q7 for a route that needs only part (a).
-  Q7 Route decision, affected nodes/tasks, blueprint/task edits. status: open
+  Q7 Route decision, affected nodes/tasks, blueprint/task edits. status: DECIDED (edits in progress).
+     DECISION: route (ii) -- a global argument that never evaluates a ramified symbol: NSW's own
+     reduction to Br(Q) plus "dipole" correction classes, after which NSW's cyclotomic computation
+     needs only the ELEMENTARY norm groups of Q6(a). No local-cft dependency change; no Lubin-Tate.
+     Sketch (NF; FF unchanged = thm:reciprocity-constant-field). As in NSW, inflate + corestrict
+     (thm:sum-local-inv-inf-res) so it suffices that sum_v inv_v(alpha) = 0 for alpha in Br(Q), and
+     by additivity for alpha l-primary (order l^k).
+     Step A (kill inv at l; l odd). Take a prime q | Phi_{l^K}(l), K >= k (exists: Phi_{l^K}(l) > 1 is
+       = 1 mod l; then ord_q(l) = l^K exactly), M' the l-power cyclic subfield of Q(zeta_q), chi' a
+       generator of its characters, b > 0 prime to l q with l b = 1 mod q, a := l b, beta := abar cup
+       delta chi' in Br(M'|Q). Local invariants via (7.2.12) = thm:idele-norm-residue-cup: at l
+       (UNRAMIFIED in M') chi'(sigma_l), of order l^K; at p | b chi'(sigma_p^{v_p(b)}) (unramified);
+       at q: a in U^(1) <= N(Q_q(zeta_q)^x) (Q6(a)), so 0; at infinity a > 0, so 0; elsewhere 0. Hence
+       sum_v inv_v(beta) = chi'(sigma_{l b}) = chi'(sigma_1) = 0 by unramified Frobenius ALONE, and
+       alpha' := alpha - c beta (c chi'(sigma_l) = inv_l(alpha)) has inv_l(alpha') = 0, S(alpha') <=
+       (S(alpha) u {p | b}) \ {l}, alpha' still l-primary.
+     Step B (l odd). M = Q(zeta_{l^r}) (cyclic, ramified only at l, infinity), r large: local degrees
+       at p in S(alpha') (all != l) have l-part -> infinity (as in thm:cyclotomic-local-degrees), so
+       res_M alpha' = 0 (Hasse principle + LocalField.inv_res), alpha' = abar cup delta chi (a in Q^x,
+       periodicity). inv_l(alpha') = 0 and G_l = G, chi faithful => (a, M_l/Q_l) = 1 => a in N(M_l^x)
+       = <l> x U^(r) (injectivity of normResidueMulEquiv + Q6(a)) => u := sign(a) prod_{p != l}
+       p^{v_p(a)} = 1 mod l^r. Summing (7.2.12): sum_v inv_v(alpha') = chi(prod_{p!=l} sigma_p^{v_p(a)}
+       * sigma_{-1}^{[a<0]} * 1) = chi(sigma_u) = 0 (unramified Frobenius = sigma_p by
+       thm:frobenius-compare, archimedean sign). So sum_v inv_v(alpha) = 0.
+     l = 2: Step A with q | Phi_{2^K}(2) (a Fermat-number prime) works verbatim (a = 2b > 0, so no
+       archimedean invariant is created); Step B uses the cyclic M_- = Q(zeta_{2^r} - zeta_{2^r}^-1)
+       (complex) or M_+ = Q(zeta_{2^r})^+ (real; enough once inv_infinity is killed by the Hamilton
+       quaternions (-1,-1): invariants 1/2 at infinity and at 2, the latter because -1 is not in
+       N(Q_2(i)^x) = <2> x (1 + 4 Z_2) and Gal has order 2, so no normalisation issue), with the
+       2-adic norm groups of Q6(a) (N(M_+^x) = <2> x {+-1} U^(r) via psi_r(-1) = -1).
+     Why this evades Q4's countermodel: it evaluates inv_l only on classes split by an UNRAMIFIED
+     extension at l (pinned by LocalField.normResidueMulEquiv_unramified) and uses the ramified
+     M_l/Q_l only through LocalField.inv_inf (one inv on Br(Q_l)) + injectivity -- exactly what the
+     twist breaks. Verified by hand on l = 3: q = 13 (3^3 = 27 = 1 mod 13), b = 22, a = 66 = 1 mod 13:
+     sum = chi'(sigma_3 sigma_2 sigma_11) = chi'(sigma_66) = 0.
+     CONSEQUENCES for the DAG: thm:local-symbol-cyclotomic and thm:reciprocity-cyclotomic-rat stop
+     being INPUTS (both are equivalent to the reciprocity law for Q(zeta_{l^r})/Q, Q3) and become
+     COROLLARIES of thm:sum-inv-zero + (8.1.11) (for u in Z_l^x pick a positive integer a = u mod l^r:
+     (u, .) = (a, .) = (prod_{p != l} sigma_p^{v_p(a)})^-1 = sigma_{u^-1}); research status removed;
+     gcft-271 needs NO upstream proposal. Edits: see EDITS below (being applied).
