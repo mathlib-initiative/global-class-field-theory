@@ -70,14 +70,119 @@ notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 3 in 3 declaration(s). No worker session yet.
 
-  WORKER SESSION (gcft-142, 2026-11-22) — IN PROGRESS (skeleton; superseded by the final note below).
-  Q1 `exists_smul_eq_of_comap_eq`: status open (route: Mathlib at infinite places; finite places via
-     the integral closure B of v in L, `Algebra.IsInvariant.exists_smul_of_under_eq`, and
-     `w = B_Q` (`HeightOneSpectrum.valuationSubringAtPrime`)).
-  Q2 `finite_comap_eq`: status open (route: separable closure E; L/E purely inseparable =>
-     restriction injective via `IsPurelyInseparable.iterateFrobenius`; E/K separable => w ↦ center
-     injective into the finite `primesOver`; infinite places via finitely many `L →ₐ[K] ℂ`).
-  Q3 `exists_comap_eq`: statement WRONG as stated with only `[Algebra.IsAlgebraic K L]`:
-     for `K = ℚ`, `L = AlgebraicClosure ℚ` there is no discrete valuation subring of `L` (a uniformiser
-     would have a square root), so `FinitePlace L` is empty and no place of `L` lies over a finite place
-     of `ℚ`. True for `[FiniteDimensional K L]` (every user of `over` has it).
+  WORKER SESSION (gcft-142, 2026-11-22). Two of the three listed sorries are proved. The third,
+  `IsGlobalField.Place.exists_comap_eq`, is FALSE as pinned, so the task stays `open` for review (protocol:
+  "If a statement is WRONG, stop, record the counterexample/obstruction in `notes:`, leave the task open").
+
+  DONE, axiom-clean. `#print axioms` with `import GlobalClassFieldTheory` gives [propext, Classical.choice,
+  Quot.sound] for both theorems and for all 17 new helpers:
+  - `IsGlobalField.Place.exists_smul_eq_of_comap_eq`.
+    - Finite places: `FinitePlace.exists_smul_eq_of_comap_eq`. Let B be the integral closure of the DVR v
+      in L; it is Dedekind because L/K is separable (`integralClosure.isDedekindDomain`). Then w = B_Q and
+      w' = B_Q' for height-one primes Q, Q' over 𝔪_v (`ValuationSubring.exists_heightOneSpectrum_of_comap_eq`,
+      which reuses gcft-110's `HeightOneSpectrum.exists_valuationSubringAtPrime_eq`). Mathlib's
+      `Algebra.IsInvariant.exists_smul_of_under_eq` gives Q' = σQ for the `galRestrict` action (via
+      `IsIntegralClosure.MulSemiringAction` and `Algebra.isInvariant_of_isGalois`; the `SMulCommClass` is
+      `map_smul` of `galRestrict`). Then B_Q' ≤ σw, with equality because σw ≠ L
+      (`ValuationSubring.eq_of_le_of_ne_top`).
+    - Infinite places: Mathlib's `NumberField.InfinitePlace.exists_smul_eq_of_comap_eq`.
+  - `IsGlobalField.Place.finite_comap_eq`. This needs no separability and no global-field hypothesis.
+    - Finite places: `FinitePlace.finite_comap_eq`.
+      - Separable case: w ↦ Q lands in the finite set `primesOver 𝔪_v` (`IsDedekindDomain.primesOver_finite`).
+      - General finite L/K: restriction to the separable closure E is injective on valuation subrings,
+        because W = F⁻¹(W ∩ E) for the Frobenius F = `IsPurelyInseparable.iterateFrobenius E L p`
+        (`ValuationSubring.comap_comap_iterateFrobenius`).
+    - Infinite places: the new `NumberField.InfinitePlace.finite_setOf_comap_eq`, for arbitrary fields. A place
+      over v is mk ψ with ψ restricted to K equal to φ or conj φ, and there are finitely many `L →ₐ[K] ℂ`
+      (`minpoly.AlgHom.fintype`).
+  - Census: 327 (main @ 2c9ce6d) -> 325 (-2); baseline set to 325.
+
+  NOT DONE: `IsGlobalField.Place.exists_comap_eq` is FALSE as pinned (`[Algebra.IsAlgebraic K L]`).
+  An algebraically closed field has no discrete valuation subring, because a uniformiser would be the square
+  of a non-unit. So no place of `AlgebraicClosure ℚ` lies over a finite place of `ℚ`. The counterexample is
+  Lean-checked, axiom-clean ([propext, Classical.choice, Quot.sound]), with this scratch file (outside the
+  tree, importing `GlobalClassFieldTheory.Galois.PlacesOver` and `Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure`):
+      theorem isEmpty_finitePlace_of_isAlgClosed (L : Type) [Field L] [IsAlgClosed L] :
+          IsEmpty (IsGlobalField.FinitePlace L) := ⟨fun ⟨A, _⟩ ↦ by
+        obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible A
+        obtain ⟨s, hs⟩ := IsAlgClosed.exists_pow_nat_eq (ϖ : L) two_pos
+        have hsA : s ∈ A := (A.pow_mem_iff two_ne_zero).1 (hs ▸ ϖ.property)
+        have h : ϖ = ⟨s, hsA⟩ * ⟨s, hsA⟩ := Subtype.ext (by simp [← hs, sq])
+        rcases hϖ.isUnit_or_isUnit h with hu | hu <;> exact hϖ.not_isUnit (h ▸ hu.mul hu)⟩
+      theorem exists_comap_eq_counterexample :
+          ¬ ∀ v : IsGlobalField.Place ℚ,
+            ∃ w : IsGlobalField.Place (AlgebraicClosure ℚ), w.comap ℚ = v := by
+        intro h
+        let p2 : HeightOneSpectrum ℤ :=
+          ⟨Ideal.span {2}, (Ideal.span_singleton_prime two_ne_zero).2 Int.prime_two, by simp⟩
+        obtain ⟨w | w, hw⟩ := h (.inl (HeightOneSpectrum.toFinitePlace ℚ p2))
+        · exact (isEmpty_finitePlace_of_isAlgClosed (AlgebraicClosure ℚ)).elim w
+        · exact Sum.inr_ne_inl hw
+  The statement holds for FINITE L/K (the blueprint chapter's standing hypothesis), and its content is proved
+  in-repo by anchored, axiom-clean helpers:
+  - finite places: `IsGlobalField.FinitePlace.exists_comap_eq [FiniteDimensional K L]`, via
+    `exists_comap_eq_of_isSeparable` (B_Q for a prime Q of B over 𝔪_v, which exists by lying over), then the
+    Frobenius pullback F⁻¹(u) along L/E (`ValuationSubring.comap_iterateFrobenius_comap`,
+    `isDiscreteValuationRing_comap`);
+  - infinite places: Mathlib's `NumberField.InfinitePlace.comap_surjective` (algebraic L/K is enough there).
+  Proposed correction, for the reviewer (NOT applied, because signatures are pinned):
+  - Replace `[Algebra.IsAlgebraic K L]` by `[FiniteDimensional K L]` on `exists_comap_eq`, `over` and
+    `liesOver_over`, and prove `exists_comap_eq` as in the diff below.
+  - Every user of `over` already carries `[FiniteDimensional K L]`: InvariantMap/{SumLocal, Reciprocity,
+    BrauerHasseNoether}, IdeleCohomology/{LocalFactors, SIdelesCohomology}, FirstInequality/{Basic,
+    SUnitsHerbrand}, Cohomology/H2Order.
+  - Tested on this branch: applying the diff gives a green full `lake build` (10932 jobs, 0 own-module
+    warnings), and `exists_comap_eq`, `over` and `liesOver_over` become axiom-clean. The change was then
+    reverted and the tree rebuilt. The diff:
+      -theorem exists_comap_eq [Algebra.IsAlgebraic K L] (v : Place K) : ∃ w : Place L, w.comap K = v :=
+      -  sorry
+      +theorem exists_comap_eq [FiniteDimensional K L] (v : Place K) : ∃ w : Place L, w.comap K = v := by
+      +  rcases v with v | v
+      +  · obtain ⟨w, hw⟩ := FinitePlace.exists_comap_eq (L := L) v
+      +    exact ⟨.inl w, congrArg Sum.inl hw⟩
+      +  · obtain ⟨w, hw⟩ := NumberField.InfinitePlace.comap_surjective (K := L) v
+      +    exact ⟨.inr w, congrArg Sum.inr hw⟩
+      -def over [Algebra.IsAlgebraic K L] (v : Place K) : Place L :=
+      +def over [FiniteDimensional K L] (v : Place K) : Place L :=
+      -instance liesOver_over [Algebra.IsAlgebraic K L] (v : Place K) : (over L v).LiesOver v :=
+      +instance liesOver_over [FiniteDimensional K L] (v : Place K) : (over L v).LiesOver v :=
+    The docstring "Every place of `K` has a place of the algebraic extension `L` above it" should then say
+    "finite extension".
+  - With the fix, the census falls by one more (325 -> 324), and `thm:place-action-transitive` can take
+    \leanok on its statement and proof: every other name in its \lean list is axiom-clean, and `over` was
+    axiom-clean in the experiment.
+
+  Helpers. All 17 new declarations are proved and carry `-- blueprint: thm:place-action-transitive`. They sit
+  immediately above their users, in their own namespace blocks inserted between `Place.comap_smul` and
+  `Place.exists_smul_eq_of_comap_eq`; the two existence helpers sit just above `Place.exists_comap_eq`.
+  - `IsDedekindDomain.HeightOneSpectrum.{algebraMap_mem_valuationSubringAtPrime,
+    inv_algebraMap_mem_valuationSubringAtPrime, valuationSubringAtPrime_le,
+    algebraMap_mem_nonunits_valuationSubringAtPrime_iff}`
+  - `ValuationSubring.{mem_nonunits_comap, pow_mem_iff, comap_comap_iterateFrobenius,
+    comap_iterateFrobenius_comap, comap_algebraMap_injective_of_isPurelyInseparable,
+    algebraMap_mem_of_comap_eq, exists_heightOneSpectrum_of_comap_eq}`
+  - `NumberField.InfinitePlace.finite_setOf_comap_eq`
+  - `IsGlobalField.FinitePlace.{exists_smul_eq_of_comap_eq, finite_comap_eq_of_isSeparable, finite_comap_eq,
+    exists_comap_eq_of_isSeparable, exists_comap_eq}`
+  The Mathlib-shaped ones are recorded as **S25** in dashboard/upstream-suggestions.md. Name probe against
+  Mathlib 6c9a0a07, CFT_clean and local-cft: none exists. The Dedekind half calls S23, so it ships after S23.
+  New imports: Mathlib.FieldTheory.PurelyInseparable.Exponent, Mathlib.RingTheory.Invariant.Galois.
+
+  Blueprint (`thm:place-action-transitive`):
+  - The \lean list gains the 17 helper names and `IsGlobalField.Place.over` (gcft-01 follow-up (i), done; `over`
+    now has its `-- blueprint:` comment).
+  - The statement gains "For L/K finite, every place of K has a place of L above it (chosen by Place.over)".
+  - The proof sketch is now the route actually formalised. It has a proof `\uses{thm:nf-places}` (for
+    `exists_valuationSubringAtPrime_eq`) and records that existence needs L/K finite.
+  - No \leanok, since `exists_comap_eq` is still sorried.
+  - `blueprint_dag_check.py` OK; `--lean` OK (345 \leanok names resolve; the 17 new names exist only in-repo).
+
+  Debt: strict 0 -> 0, soft unchanged. No change/convert/erw/set_option/local-instance site was added: a first
+  draft's `change` was removed at source, not replaced by `show`. 0 own-module warnings.
+  Gate on the final tree (merged with main @ 2c9ce6d): GLOBAL-CFT GATE PASS.
+  - census 325 <= baseline 325;
+  - AXIOM SWEEP: 1188 project decls, 409 use sorryAx;
+  - 259 sorry notices, 0 own-module warnings;
+  - 0 strict sites; pins unchanged.
+  Merges with main: @ 6fd2664 (before any Lean work) and @ 2c9ce6d. Both were clean.
+  On the second merge, gcft-205 had taken S24, so this task's suggestion is S25.
