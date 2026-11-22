@@ -86,41 +86,58 @@ argument (NSW (8.1.1), hard node 5 of its spine brief). The index computation ne
 
 ## Files touched (local-class-field-theory)
 
-* `LocalClassFieldTheory/Existence/Kummer.lean` (+273 −17): the seven declarations; the binomial
-  step of `exists_forall_exists_pow_eq` now calls `one_add_mul_pow_succ` (statement unchanged); the
-  module docstring is updated.
-* `blueprint/src/content.tex` (+41 −1): new node `thm:pow-subgroup-index` (`\leanok`, statement and
-  proof), and `one_add_mul_pow_succ` added to the `\lean{}` list of `thm:units-pow-hensel`.
-  `scripts/blueprint_uses_walk.py` passes: each new declaration's edges are `same-node` or
-  `direct`, and there are 0 real unreachable pairs. The PDF blueprint builds with no undefined
-  reference.
+The series has two commits. The first is the feature. The second is local-cft's own ledger entry:
+local-cft moves `dashboard/` and `TechDebt.md` with every PR (its `TechDebt.md` Part I §3 step 4),
+so the PR carries that entry itself.
+
+* `LocalClassFieldTheory/Existence/Kummer.lean` (+273 −17, first commit): the seven declarations;
+  the binomial step of `exists_forall_exists_pow_eq` now calls `one_add_mul_pow_succ` (statement
+  unchanged); the module docstring is updated.
+* `blueprint/src/content.tex` (+41 −1, first commit): new node `thm:pow-subgroup-index`
+  (`\leanok`, statement and proof), and `one_add_mul_pow_succ` added to the `\lean{}` list of
+  `thm:units-pow-hensel`. `scripts/blueprint_uses_walk.py` passes: each new declaration's edges
+  are `same-node` or `direct`, and there are 0 real unreachable pairs. The PDF blueprint builds
+  (33 pages, was 32) with no undefined control sequence and no undefined reference.
+* `TechDebt.md` (+62, second commit, `docs(debt): Part III entry for the index of n-th powers …`):
+  a dated Part III entry, appended at the end of Part III after the 2026-11-20 dependency-bump
+  entry, in the shape of local-cft's review entries. It has a *Placement* line, then **Scope**
+  (the seven theorems, the `hbinom` factoring, the blueprint nodes, the global node that needs
+  the result), **Gate** (the figures of the run below), **Mirror** (no row moves; `SUMMARY.md`
+  regenerates byte-identical) and **Debt added / Removed / Net delta** (none; strict 0 → 0, soft
+  6 → 6; frontier 0 → 0; `annotations.json` unchanged).
 
 No other file changes. `dashboard/SUMMARY.md` regenerates identically (0 sorries, 0 strict debt,
-23 modules), so the patch does not touch it. The patch adds no `change`/`convert` (soft count
-unchanged), no `set_option`, no `erw`, no new instance and no own-module warning.
+23 modules). local-cft's gate check (2b) regenerates it and fails on any difference, so the PASS
+below, with the file untouched, proves this; the series therefore carries no `SUMMARY.md` hunk.
+The patch adds no `change`/`convert` (soft count unchanged), no `set_option`, no `erw`, no new
+instance, no new import and no own-module warning.
+
+local-cft's `main` has moved since the pin: at the time of writing it is `f6463bf`, the merge of
+PR #2, which is this repository's proposal 0002 (its tree equals 0002's `series.patch` applied to
+`3a963635f`). PR #2 does not touch `TechDebt.md`, and this series also applies to `f6463bf` with
+`git am --3way`. Its entry then still lands directly after the 2026-11-20 entry. The combined
+gate run is in *Adoption together with 0002-kummer-unramified-criterion* below.
 
 The statement-change detector reports 7 header lines. All seven are `+theorem` lines for the new
 declarations. No existing declaration's statement changes.
 
 ## Verification
 
-`bash scripts/upstream_check.sh local-cft upstream/local-cft/0003-local-pow-index` (in
-global-class-field-theory; it runs local-cft's own `scripts/local-cft-gate.sh` on the patched
-dependency). Below are the gate's results, from `build: green` on, and the final block. Lake's
-`info: … remote URL changed` lines are omitted; they are environment noise from the scratch's
-manifest URLs.
-
-This run used `scripts/upstream_gate_lib.sh` as fixed in the same global-class-field-theory branch.
-Before the fix, the summary line always printed `STATEMENT-HEADERS CHANGED: 0`, because the
-detector ran in a `$(...)` subshell and its count never reached the summary. An earlier PASS run
-of this same patch with the unfixed library printed exactly that, even though the detector listed
-the seven lines below. The `local-cft-gate.sh` verdict is the same in both runs.
+`KEEP_SCRATCH=1 bash scripts/upstream_check.sh local-cft upstream/local-cft/0003-local-pow-index`,
+run in global-class-field-theory on the two-commit series. The script applies both commits to
+`3a963635f` with `git am --3way` and then runs local-cft's own `scripts/local-cft-gate.sh` on the
+patched dependency. Below are the gate's results, from the build line on, and the final block.
+Lake's `info: … remote URL changed` lines are omitted; they are environment noise from the
+scratch's manifest URLs. After the gate, `git status` in the scratch was clean, so the regenerated
+`dashboard/SUMMARY.md` is byte-identical to the committed one.
 
 ```
 Build completed successfully (10453 jobs).
 build: green
+
 === (2) sorry census (<= baseline) ===
 sorry census OK: 0 <= baseline 0
+
 === (2b) dashboard fresh + census agreement ===
 scanned 23 file(s)
   sorries        : 0
@@ -128,15 +145,20 @@ scanned 23 file(s)
   respectT (rm/just): 0/0
 wrote dashboard/SUMMARY.md and dashboard/index.html
 dashboard: fresh; census agrees (0 sorries)
+
 === (2c) aggregator completeness (every module reachable from the root) ===
 aggregator OK: every content module is reachable from the root import
+
 === (3) axiom honesty (kernel #print-axioms sweep) ===
 AXIOM SWEEP PASS — 956 project decls scanned, 0 use sorryAx
+
 === (4) blueprint anchoring ===
 blueprint anchoring OK: every sorried decl maps to a \lean{} node
+
 === (5) naming lint (no umbrella namespace) ===
 naming lint OK: no umbrella namespace; Mathlib-style naming
 local-cft standard-linter notices (own modules): 0 (tracked debt; see TechDebt.md)
+
 LOCAL-CFT GATE PASS
 
 === (gate) statement-change detector (3a96363..HEAD, *.lean) ===
@@ -153,10 +175,44 @@ UPSTREAM CHECK localClassFieldTheory upstream/local-cft/0003-local-pow-index: PA
   gate              : PASS (local-cft-gate.sh: LOCAL-CFT GATE PASS)
   warnings (own)    : 0 (LocalClassFieldTheory/ linter notices; tracked debt, not a failure)
   STATEMENT-HEADERS CHANGED: 7
-  patch           : 1 commit(s), 2 file(s), base 3a963635f03a
-  scratch         : /tmp/global-cft/scratch/upstream-localClassFieldTheory-1116499-0003-local-pow-index (kept for inspection)
-  logs            : /tmp/global-cft/scratch/upstream-localClassFieldTheory-1116499-0003-local-pow-index.logs
+  patch           : 2 commit(s), 3 file(s), base 3a963635f03a
+  scratch         : /tmp/global-cft/scratch/upstream-localClassFieldTheory-2684012-0003-local-pow-index (kept, KEEP_SCRATCH=1; deleted after the probes below)
+  logs            : /tmp/global-cft/scratch/upstream-localClassFieldTheory-2684012-0003-local-pow-index.logs
 ```
+
+Probes in the kept scratch, which was deleted afterwards (the logs directory remains):
+
+* `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for the seven theorems and for
+  `exists_forall_exists_pow_eq` and `finiteIndex_range_powMonoidHom`.
+* global-class-field-theory's statement was restated verbatim in `namespace LocalField` under
+  `open ValuativeRel`, under a probe name, with `index_range_powMonoidHom K n hn` as its body. It
+  elaborates, and the two `ConstantInfo.type`s are `==`, also after `consumeMData`; neither has
+  universe parameters.
+* `python3 scripts/blueprint_uses_walk.py` prints `BLUEPRINT USES WALK PASS` (0 real unreachable
+  pairs, 7 aux-cache artifacts, all in nodes this PR does not touch). With `--decl` on the seven
+  names, every edge is `same-node` or `direct`. One of them is
+  `LocalField.isAdicComplete_maximalIdeal -> def:local-field`, the global instance that the Hensel
+  step uses.
+* The PDF blueprint (`latexmk -pdf` of `blueprint/src/print.tex` in a `/tmp` copy) builds in two
+  passes, 33 pages. The final `print.log` has no undefined control sequence and no undefined
+  reference. Its only two "undefined" lines are font-shape substitutions (`OMS/cmtt/m/n`,
+  `OMS/cmtt/m/it`), and the unpatched `3a963635f` blueprint has the same two (32 pages).
+
+The summary line's `STATEMENT-HEADERS CHANGED` count is the detector's real count.
+`scripts/upstream_gate_lib.sh` once ran the detector in a `$(...)` subshell, so its count never
+reached the summary, which always printed 0. This branch fixed that (8134977), and `main` has the
+same fix since gcft-201. The first PASS run of this proposal, at filing, used the unfixed library:
+it printed `STATEMENT-HEADERS CHANGED: 0` next to a detector listing the seven lines above.
+
+**Revision 2 (2026-11-22).** The review of the merged branch found that the series carried no
+local-cft ledger entry. The series now has its second commit, the `TechDebt.md` Part III entry
+(*Files touched* above). In the same revision, the first commit takes the reviewer's optional
+cast-free form (local-cft `TechDebt.md` Part II, *Cast-free forms for term-mode `▸`*). The `h0`
+step of `Subgroup.index_range_eq_relIndex_map_mul_relIndex_ker` was
+`fun h => FiniteIndex.index_ne_zero (H := H) (Nat.eq_zero_of_zero_dvd (h ▸ index_dvd_of_le le_sup_left))`.
+It is now Mathlib's own idiom (`index_strictAnti`, `GroupTheory/Index.lean`):
+`(finiteIndex_of_le (le_sup_left : H ≤ H ⊔ f.ker)).index_ne_zero`. It is still two lines, so the
+diffstat is unchanged, and no statement changes. The run above is the run of this revision.
 
 ## Adoption diff for the pin bump (global-class-field-theory)
 
@@ -317,12 +373,16 @@ later, 0002's diff fails at the same places and needs the same rebase.
 The stacked diff was verified in scratches:
 
 * Upstream, the two series compose. 0002's `series.patch` and this one, concatenated in that order,
-  pass `scripts/upstream_check.sh local-cft` (`KEEP_SCRATCH=1`). `git am --3way` applies both
-  commits (5 files). Then local-cft's own gate on the result prints `LOCAL-CFT GATE PASS`: build
-  green (10457 jobs), census 0 ≤ 0, dashboard fresh, aggregator OK, `AXIOM SWEEP PASS — 963
-  project decls scanned, 0 use sorryAx`, anchoring and naming OK, 0 own-module notices. The
+  pass `scripts/upstream_check.sh local-cft` (`KEEP_SCRATCH=1`). This was re-run at revision 2 on
+  the two-commit series. `git am --3way` applies the three commits (6 files). Then local-cft's own
+  gate on the result prints `LOCAL-CFT GATE PASS`: build green (10457 jobs), census 0 ≤ 0,
+  dashboard fresh (24 files; `git status` clean after the gate), aggregator OK, `AXIOM SWEEP PASS
+  — 963 project decls scanned, 0 use sorryAx`, anchoring and naming OK, 0 own-module notices. The
   detector lists 12 header lines (this proposal's 7 and 0002's 5), all `+theorem`, with no `-`
-  line. Both patches touch local-cft's `blueprint/src/content.tex`, in different places.
+  line. Both patches touch local-cft's `blueprint/src/content.tex`, in different places. 0002 has
+  since landed upstream as local-cft PR #2. The scratch's tree after 0002's commit is
+  `449b8b4`, the tree of local-cft's `main` `f6463bf`, so this run is also the check of this
+  series on local-cft's current `main`.
 * `git apply --check` of the stacked diff passes, with no offset, on the merged tree with 0002's
   diff applied. A `git merge-file --diff3` of the two single adoptions over the merged tree has 2
   conflict regions per file. Outside them, the stacked result contains all of that union's text,
