@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-102-function-field-finite-quotients
 title: "Ch0 Foundations: Function-field rings of integers have finite quotients"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-101-polynomial-finite-quotients
@@ -62,4 +62,39 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session (2026-11-22, from main @6466f2f) — COMPLETE.
+  - Proved `FunctionField.ringOfIntegers.instHasFiniteQuotients`
+    (GlobalClassFieldTheory/Foundations/GlobalField.lean), statement unchanged, by the blueprint route:
+    the body is `.of_module_finite Fq[X] _`, verbatim the shape of Mathlib's
+    `instance : Ring.HasFiniteQuotients (𝓞 K) := .of_module_finite ℤ _` (`NumberField/Basic.lean:321`).
+    Every input is found by instance synthesis: `Ring.HasFiniteQuotients Fq[X]` (gcft-101's
+    `Polynomial.instHasFiniteQuotients`), `IsDomain (ringOfIntegers Fq K)` (subalgebra of a field),
+    and `Module.Finite Fq[X] (ringOfIntegers Fq K)` from Mathlib's
+    `IsNoetherian Fq[X] (ringOfIntegers Fq K)` instance (needs `Algebra.IsSeparable (RatFunc Fq) K`,
+    already a hypothesis of the pinned statement) through `Module.IsNoetherian.finite`. The docstring now
+    records the route. `#print axioms FunctionField.ringOfIntegers.instHasFiniteQuotients` =
+    [propext, Classical.choice, Quot.sound].
+  - Sanity probes (`lake env lean` scratch, not committed): `inferInstance` finds the instance for a
+    generic `[Field Fq] [Fintype Fq]` function field and for the concrete
+    `FunctionField.ringOfIntegers (ZMod 5) (RatFunc (ZMod 5))`; the downstream use
+    `Ring.HasFiniteQuotients.finiteQuotient v.ne_bot : Finite (ringOfIntegers Fq K ⧸ v.asIdeal)` for
+    `v : HeightOneSpectrum (ringOfIntegers Fq K)` elaborates.
+  - Census 363 -> 362 (baseline lowered, `scripts/.sorry-baseline`); `Foundations.GlobalField` 3 -> 2 on
+    the branch (left: gcft-104 `exists_isSeparable_functionField`, and `of_finiteDimensional`, which
+    gcft-105 has already proved on main). Strict debt unchanged (0); no marker touched, no
+    `annotations.json` change; zero own-module warnings. `bash scripts/global-cft-gate.sh` on the branch
+    (commit 504ad87): GLOBAL-CFT GATE PASS (axiom sweep 1023 project decls, 514 use sorryAx).
+  - Blueprint: `\leanok` added to the statement and the `proof` of `thm:function-field-finite-quotients`
+    (protocol: node sorry-free and axiom-clean). Static `python3 scripts/blueprint_dag_check.py`: OK.
+  - Upstream (S1 / `TechDebt.md` M2): both halves of S1 are now proved here. PR-readiness probed, not
+    claimed: a `module` scratch whose ONLY import is `public import Mathlib.NumberTheory.FunctionField`
+    elaborates both instances axiom-clean (the polynomial one as it would sit in
+    `HasFiniteQuotients/Basic.lean`, the ring-of-integers one as it would sit at the end of
+    `namespace FunctionField.ringOfIntegers`). `HasFiniteQuotients.Basic` is in that file's PUBLIC import
+    closure (`RatFunc.Valuation -> RatFunc.Degree -> RatFunc.AsPolynomial -> AdicValuation.Completion ->
+    Valued.WithVal -> NumberField.Basic -> HasFiniteQuotients.Basic`, every link a `public import`), so S1
+    needs no new import in either target file. The S1 row and progress paragraph of
+    `dashboard/upstream-suggestions.md` are updated; M2 in `TechDebt.md` is left to the reviewer
+    (reviewer-owned ledger).
