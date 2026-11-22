@@ -367,6 +367,10 @@ pinned Mathlib `6c9a0a07`.
   Mathlib vocabulary there, with the import list and the `[Finite F]` necessity argument); the two general lemmas it
   needs (`ValuationSubring.mem_of_isIntegral`, `exists_valuationSubringAtPrime_eq`) are M8 part (c). Kernel closure of
   all twelve gcft-109 names re-walked at review: Mathlib-only (0 `CFT.*`, 0 `LocalClassFieldTheory.*`).
+  *Reviewer (gcft-109 second review, 2026-11-22; verdict approve):* M16 confirmed; on the merged tree `thm:ff-places-partition`
+  is `\leanok` with its eight names, `Foundations/Place.lean` is sorry-free, and the Dedekind input is one declaration
+  (S23 / M13 (a)) plus `mem_of_isIntegral` (S19 / M8 (c₁)); the revision round added the projection lemma
+  `HeightOneSpectrum.coe_toFinitePlace` (`rfl`, `def:finite-place-intrinsic`), a project wrapper's lemma that stays here.
 
 
 ### S15 — `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion)
@@ -548,6 +552,14 @@ pinned Mathlib `6c9a0a07`.
   `HeightOneSpectrum.exists_toFinitePlace_eq` and `HeightOneSpectrum.algebraMap_mem_toFinitePlace` would stay here.
   *Reviewer (gcft-109 review, 2026-11-22):* recorded as `TechDebt.md` M8 **part (c)** with the proofs' shape; the probe was
   re-run (`grep -rn mem_of_isIntegral Mathlib/` → only `LocalSubring.mem_of_isMax_of_isIntegral`; no `exists_valuationSubringAtPrime*`).
+  *Reviewer (gcft-109 second review, 2026-11-22) — reconciled with S23:* lemma (ii) here and S23's Dedekind lemma are the
+  same declaration, written independently by gcft-109 and gcft-110; after the gcft-109 worker's merge of `main` @ `fad94cd`
+  exactly one `IsDedekindDomain.HeightOneSpectrum.exists_valuationSubringAtPrime_eq` exists (implicit `K`, gcft-109's proof,
+  anchored to and listed by `thm:height-one-to-finite-place` only). **S23 / `TechDebt.md` M13 (a) is its canonical entry;**
+  this converse paragraph keeps lemma (i) `ValuationSubring.mem_of_isIntegral` (`TechDebt.md` M8 (c₁)) and points to S23 for
+  (ii). The `thm:height-one-to-finite-place` node this entry tracks now also lists `algebraMap_mem_toFinitePlace` and
+  `exists_toFinitePlace_eq` (project wrappers, stay here). PR order: S23 (a) and S19 (i) → S14 definition half (M4) → S14
+  partition half (M16).
 
 Entry S20 was added 2026-11-21 by `gcft-141-place-action` (as S15; renumbered S16 at its first merge with `main`, where
 gcft-226 had taken S15, and S20 at its second, where gcft-191, gcft-331, gcft-119 and gcft-106 had taken S16–S19),
@@ -689,6 +701,17 @@ exists).
   in a scratch whose only import is `Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation` (no new import in the
   target file); the ring-of-integers lemma in a scratch importing `Mathlib.RingTheory.Valuation.LocalSubring` and
   `Mathlib.NumberTheory.NumberField.Basic`.
+  *Reviewer (gcft-109 second review, 2026-11-22) — merged state.* gcft-109 had written the Dedekind lemma independently
+  (S19 (ii)); the merge kept **one** declaration, now with `K` implicit (`variable {K} in` — Mathlib's rule for a binder
+  inferable from `A : ValuationSubring K`; the statement above should read `{K : Type*}` accordingly, otherwise unchanged)
+  and gcft-109's proof (`r ∉ 𝔪_A ∩ R ⇒ (algebraMap R K r)⁻¹ ∈ A` via `A.valuation_eq_one_iff` + `mem_of_valuation_le_one`;
+  `v ≠ ⊥` else `IsFractionRing.div_surjective` gives `A = ⊤`; `R_v ≤ A`; `ValuationSubring.eq_of_le_of_ne_top`), axiom-clean.
+  It is anchored to and listed by **`thm:height-one-to-finite-place`** (the Dedekind-generic node that `thm:nf-places`,
+  `thm:ff-places-partition` and gcft-114's node all `\uses`), no longer by `thm:nf-places` (which keeps `\leanok` on
+  `NumberField.finitePlaceEquiv`, `_apply` and `RingOfIntegers.algebraMap_mem_valuationSubring`); *Retires here* above
+  applies with that node for the Dedekind lemma. `thm:ff-places-partition` consumes it through `exists_toFinitePlace_eq`
+  exactly as anticipated (sorry-free since gcft-109). **This entry (with `TechDebt.md` M13 (a)) is the canonical one for
+  the Dedekind lemma**; S19 keeps `ValuationSubring.mem_of_isIntegral` (M8 (c₁)).
 
 ### S24 — integral representations conjugate over `ℝ` admit an integral intertwiner of nonzero determinant
 - **Target.** `Mathlib/RepresentationTheory/Intertwining.lean` (or `Mathlib/LinearAlgebra/Matrix/` next to
