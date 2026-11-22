@@ -207,3 +207,41 @@ notes: |
   TateCohomology.lean's import closure contains no project module, `tateCohomologyPiIso` has no user outside its
   file, and of the 13 names the patch declares only `tateCohomologyPiIso` (the one the adoption deletes) is declared
   anywhere in GlobalClassFieldTheory/.
+
+  SECOND MERGE WITH main (revision, discussion turn 6, 2026-11-22). The orchestrator's pre-merge gate on the staged merge
+  of the twice-approved branch (`1af8660`) failed at check (3): `lake env lean --run scripts/axiom_sweep.lean` died on
+  "could not lock config file .git/config: File exists" in the shared closure (aesop), reported by the gate of the day
+  as "axiom sweep found a non-whitelist axiom". Not a defect of the contribution: the branch's (= old main's)
+  lake-manifest.json gave the ten transitive packages https:// URLs while `git remote get-url` reports ssh:// under
+  ~/.gitconfig's insteadOf, so every Lake run did `git remote set-url` in the shared closure and concurrent builds raced
+  on the lock. main's operator commit 8242008 (written for this failure) fixes the manifest and the gate's reporting;
+  merging main brings it in. `git merge main` (main @ 7e450d0; attempts against 8a75859, 8b394a1, dc77f6d were aborted
+  unfinished as gcft-111, gcft-106 and gcft-102 landed). Lean, blueprint, scripts, manifest, task files and upstream/
+  merged without conflict; the three conflicts were bookkeeping (TechDebt.md Part II "A merge race between two approved
+  proof tasks ..."):
+  - dashboard/SUMMARY.md regenerated (differs from main's only in the proposals list, 2 -> 3);
+    scripts/.sorry-baseline stays at main's 343 (= --total on the merged tree).
+  - dashboard/upstream-suggestions.md: main took S16 (gcft-191), S17 (gcft-331), S18 (gcft-119), S19 (gcft-106); this
+    task's entry (homology preserves exact limits; S15 at review, S16 at the first merge) is now S20, text unchanged but
+    the number and a renumbering sentence. Deleting the S20 row + section gives main's file byte-for-byte.
+  - TechDebt.md: union rule (main's Part II notes and Part III entries byte-for-byte, then this branch's block from
+    1af8660 byte-for-byte), mirror re-synced as a worker sync (frontier = main's 343 / 275 sorried decls / baseline 343;
+    proposals 2 -> 3), a labelled Part II merge note (the summary-line bug is FIXED on main by gcft-201, so the
+    "still unfixed" claims of this task's notes are historical) and a labelled Part III merge entry. Undoing exactly
+    these contributions gives main's file (0 lines of main's version removed or edited).
+  PROPOSAL 0001 RE-RUN with main's fixed scripts/upstream_gate_lib.sh: `bash scripts/upstream_check.sh cft
+  upstream/cft/0001-tate-cohomology-pi` -> UPSTREAM CHECK ... PASS (10688 jobs green, 7 warnings = the 7 documented
+  residuals, 0 in the new files, banned 0, strict 792 -> 792) and the final block itself now says STATEMENT-HEADERS
+  CHANGED: 14 (14 `+`, 0 `-`). The README's Verification block is replaced by this run's final block and its header-count
+  paragraph rewritten (earlier runs' 0 = the since-fixed bug); series.patch, statements and adoption diff unchanged.
+  Merged-tree validation: `lake build` -> Build completed successfully (10884 jobs; 0 errors; 275 sorry notices, 0 other
+  own-module warnings; 0 "remote URL changed" lines); `python3 dashboard/generate.py` -> sorries 343, 3 proposals;
+  `python3 scripts/sorry_census.py --set-baseline` -> 343; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
+  (AXIOM SWEEP PASS 1071 decls / 467 sorryAx; pins unchanged); `python3 scripts/blueprint_dag_check.py` -> OK (220 nodes,
+  49 \leanok); `lake env lean GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean` -> exit 0, its 2 sorry notices;
+  of the patch's 13 names only tateCohomologyPiIso is declared locally; `tend-task verify tasks` -> valid. The adoption
+  at the pin bump now drops the census 343 -> 342 (still exactly the deleted declaration's one sorry).
+  FOR THE OPERATOR (shared script, not edited here): upstream_check.sh still makes Lake write the shared closure's git
+  config. The scratch symlinks the sibling packages and builds under CFT_clean's https:// manifest, so this run logged
+  "remote URL changed" for all 10 siblings, i.e. 10 `git remote set-url` writes. The global builds only read since
+  8242008, so they are unaffected, but two concurrent upstream checks can still race on the lock.
