@@ -70,12 +70,31 @@ instance (priority := 100) ofNumberField (K : Type*) [Field K] [NumberField K] :
     IsGlobalField K :=
   ⟨Or.inl inferInstance⟩
 
-/-- A function field over a finite field is a global field. This is a theorem, not an instance
-(`rem:lean-conventions`, item 2): the field `Fq` does not occur in the conclusion. -/
+/-- A function field over a finite field is a global field (NSW VIII §1). This is a theorem, not
+an instance (`rem:lean-conventions`, item 2): the field `Fq` does not occur in the conclusion.
+
+The embedding `𝔽_p(t) → K` is the composite `𝔽_p(t) → 𝔽_q(t) → K`, where `p` is the
+characteristic of `𝔽_q`; it is finite because `[𝔽_q(t) : 𝔽_p(t)] = [𝔽_q : 𝔽_p]`
+(`RatFunc.rank_ratFunc_ratFunc`) and `K / 𝔽_q(t)` is finite. -/
 -- blueprint: def:global-field
 theorem of_functionField (Fq K : Type*) [Field Fq] [Finite Fq] [Field K]
-    [Algebra (RatFunc Fq) K] [FunctionField Fq K] : IsGlobalField K :=
-  sorry
+    [Algebra (RatFunc Fq) K] [FunctionField Fq K] : IsGlobalField K := by
+  -- `p = char 𝔽_q` is prime and `𝔽_q / 𝔽_p` is finite
+  let p := ringChar Fq
+  have : Fact p.Prime := ⟨CharP.char_is_prime Fq p⟩
+  let : Algebra (ZMod p) Fq := (ZMod.castHom dvd_rfl Fq).toAlgebra
+  have : Module.Finite (ZMod p) Fq := .of_finite
+  -- `𝔽_q(t) / 𝔽_p(t)` is finite, of degree `[𝔽_q : 𝔽_p]`
+  let : Algebra (ZMod p)[X] Fq[X] := Polynomial.algebra (ZMod p) Fq
+  let : Algebra (RatFunc (ZMod p)) (RatFunc Fq) := RatFunc.liftAlgebra (ZMod p) (RatFunc Fq)
+  have : FiniteDimensional (RatFunc (ZMod p)) (RatFunc Fq) :=
+    Module.rank_lt_aleph0_iff.mp <| (RatFunc.rank_ratFunc_ratFunc (ZMod p) Fq).trans_lt <|
+      Module.rank_lt_aleph0_iff.mpr inferInstance
+  -- `K / 𝔽_p(t)` is finite through the tower `𝔽_p(t) ⊆ 𝔽_q(t) ⊆ K`
+  let : Algebra (RatFunc (ZMod p)) K :=
+    ((algebraMap (RatFunc Fq) K).comp (algebraMap (RatFunc (ZMod p)) (RatFunc Fq))).toAlgebra
+  have : IsScalarTower (RatFunc (ZMod p)) (RatFunc Fq) K := .of_algebraMap_eq fun _ ↦ rfl
+  exact ⟨.inr ⟨p, inferInstance, inferInstance, Module.Finite.trans (RatFunc Fq) K⟩⟩
 
 /-- **Separating transcendentals.** A global field of characteristic `p > 0` admits an embedding
 `𝔽_p(t) → K` for which `K / 𝔽_p(t)` is finite and separable, so Mathlib's function-field API
@@ -100,11 +119,16 @@ end IsGlobalField
 namespace Polynomial
 
 /-- For a finite field `𝔽_q`, every quotient of `𝔽_q[t]` by a nonzero ideal is finite. (Not in
-NSW; standard.) -/
+NSW; standard.) A nonzero ideal is principal, `(f)` with `f ≠ 0`, and `𝔽_q[t] ⧸ (f)` is
+`AdjoinRoot f`, which has a power basis of size `deg f` over `𝔽_q`. -/
 -- blueprint: thm:polynomial-finite-quotients
 instance instHasFiniteQuotients (Fq : Type*) [Field Fq] [Finite Fq] :
-    Ring.HasFiniteQuotients Fq[X] :=
-  sorry
+    Ring.HasFiniteQuotients Fq[X] where
+  finiteQuotient {I} hI := by
+    obtain ⟨f, rfl⟩ := Submodule.IsPrincipal.principal I
+    have hf : f ≠ 0 := by simpa using hI
+    have : Module.Finite Fq (AdjoinRoot f) := (AdjoinRoot.powerBasis hf).finite
+    exact Module.finite_of_finite Fq (M := AdjoinRoot f)
 
 end Polynomial
 

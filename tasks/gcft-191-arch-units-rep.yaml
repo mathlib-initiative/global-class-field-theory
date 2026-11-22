@@ -85,3 +85,33 @@ notes: |
     dashboard/generate.py` · `python3 scripts/sorry_census.py --set-baseline` (367) · `bash
     scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS · blueprint PDF (`latexmk -pdf print.tex`) builds
     with no undefined reference.
+
+  MERGE WITH main (revision, discussion turn 3, 2026-11-22). The orchestrator's merge into `main` failed: `main` had
+  meanwhile gained gcft-108-ff-infinite-places, gcft-103-global-field (+ its merge f7ce081),
+  gcft-226-kummer-unramified-criterion-upstream, gcft-143-local-extension-dedekind (+ its merge afdc6a0),
+  gcft-201-herbrand-induced-upstream (+ its merges 0a672a6, d7fa2af) and gcft-101-polynomial-finite-quotients (+ its
+  merges 062f9d5, 6466f2f), all branched from `7ecaccb` like this task. `git merge main` (`main` @ 6466f2f; `main` moved
+  twice during the resolution, so the uncommitted merge was redone each time: one merge commit) into the approved branch
+  (91e81c7), following the union rule of TechDebt.md Part II "A merge race between two approved proof tasks ...": the
+  Lean files, blueprint, task files, `upstream/` and `scripts/` merged without conflict (no other contribution touches
+  `Archimedean/Basic.lean` or `def:arch-units-rep`; this task's statements and proofs are untouched). Conflicts:
+  - `scripts/.sorry-baseline`, `dashboard/SUMMARY.md`: regenerated on the merged tree, never hand-merged. The falls add
+    up exactly: 369 -> 361 (gcft-108 -2, gcft-103 -1, gcft-101 -1, gcft-143 -2, gcft-191 -2; gcft-226/201 0).
+  - `TechDebt.md` (reviewer-owned): `main`'s and this task's Part II notes and Part III entries kept byte-for-byte
+    (checked by script, section by section, against `main` and 91e81c7), plus a labelled Part II merge note and a
+    labelled Part III merge entry ("not a review"); mirror re-synced to the merged tree as a worker sync.
+  - `dashboard/upstream-suggestions.md`: both sides had filed an S15; `main`'s (gcft-226, Kummer) keeps it, this
+    task's review entry (`Gal(C/R)`) is renumbered S16 (index row + section, with a parenthetical).
+  - `tasks/gcft-03-dagcheck-proved-leanok.yaml`: that open tooling task is exactly the fix of the
+    `blueprint_dag_check.py --lean` false alarm noted above (and asked for by this task's review), so its scope now
+    also covers `def:arch-units-rep` (10 names, four nodes) and its `depends_on` lists this task; no new task filed.
+  Merged-tree validation: `lake build` -> Build completed successfully (48 own modules rebuilt, 5 replayed; 287 sorry
+  notices = 295 - 8, 0 other own-module warnings, 0 errors); `lake env lean GlobalClassFieldTheory/Archimedean/Basic.lean`
+  from source -> 0 errors, only its 3 sorry notices; `python3 dashboard/generate.py` -> 361 sorries, 2 open proposals;
+  `python3 scripts/sorry_census.py --set-baseline` -> 361; `bash scripts/global-cft-gate.sh` (resolution staged, since
+  check (2b) diffs SUMMARY.md against the index) -> GLOBAL-CFT GATE PASS (census 361 <= 361; AXIOM SWEEP PASS 1025
+  decls / 513 use sorryAx; 0 strict sites; pins unchanged); `#print axioms` -> [propext, Classical.choice, Quot.sound]
+  for both theorems of this task, the 8 \lean{} names of the other three \leanok NEW nodes and gcft-143's 8
+  Dedekind-form declarations; `python3 scripts/blueprint_dag_check.py` -> OK (220 nodes, 39 \leanok, 601 \lean names;
+  `--lean` flags only the 10 proved in-repo names, the known false alarm); both open proposals' README adoption diffs
+  still apply (`git apply --check`); blueprint PDF 44 pages, 0 undefined references; `tend-task verify tasks` -> valid.
