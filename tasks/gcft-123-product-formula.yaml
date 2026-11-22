@@ -133,3 +133,9 @@ notes: |
   tree: 555 `\leanok` names resolve, 313 in-repo axiom-clean incl. the 24 new); `blueprint_uses_walk.py --deep` -> reviewer
   walk 0 real unreachable pairs (the 5 standing aux-cache artifacts), deep walk: no pair involving `thm:product-formula`;
   `pdflatex print.tex` (two passes) clean; gate result below.
+  Gate on the merged tree (commit 7e9d883 = main @6af1996 + gcft-123): `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT
+  GATE PASS (10954 jobs; census 279 <= 279; dashboard fresh, census agrees; aggregator OK; AXIOM SWEEP PASS 1586 project
+  decls / 309 sorryAx (main @6af1996: 1559 / 310); anchoring OK; naming OK; 0 own-module warnings, 223 sorry notices;
+  0 strict sites; pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0). `blueprint_dag_check.py --lean` on
+  the merged tree -> OK (604 `\leanok` names resolve: 248 upstream + 356 in-repo, axiom-clean); reviewer walk 0 real
+  unreachable pairs, deep walk no pair involving `thm:product-formula`.
