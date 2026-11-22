@@ -18,7 +18,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 
 | id | title | target | retires here | status |
 |---|---|---|---|---|
-| S1 | `Ring.HasFiniteQuotients 𝔽_q[X]` and for function-field rings of integers | `RingTheory/Ideal/Quotient/HasFiniteQuotients`, `NumberTheory/FunctionField` | `thm:polynomial-finite-quotients`, `thm:function-field-finite-quotients` | proposed (polynomial half proved at gcft-101 → `TechDebt.md` M2, PR-ready with no new import; ring-of-integers half open, gcft-102) |
+| S1 | `Ring.HasFiniteQuotients 𝔽_q[X]` and for function-field rings of integers | `RingTheory/Ideal/Quotient/HasFiniteQuotients`, `NumberTheory/FunctionField` | `thm:polynomial-finite-quotients`, `thm:function-field-finite-quotients` | proposed (both halves proved: polynomial at gcft-101, ring of integers at gcft-102 → `TechDebt.md` M2; PR-ready as one PR, no new import) |
 | S2 | Finite residue field of `v.adicCompletionIntegers K` under `HasFiniteQuotients R` | `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:adic-residue-finite` | drafted (in-repo, gcft-111) |
 | S3 | `CompactSpace (v.adicCompletionIntegers K)`, `LocallyCompactSpace (v.adicCompletion K)` | same | `thm:adic-locally-compact` | proposed |
 | S4 | `IsNonarchimedeanLocalField (v.adicCompletion K)` (the gateway instance) | same (or `Topology/Algebra/Valued/LocalField`) | `thm:adic-is-local-field` | proposed (also a local-cft dependency-change candidate) |
@@ -74,6 +74,26 @@ over all places (`def:ff-infinite-places`, `def:ff-adele-ring`).
   `Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic` — no new import needed in the target file. Details in
   `TechDebt.md` Part IV **M2**; the `FunctionField.ringOfIntegers` half (`of_module_finite Fq[X] _`, task gcft-102) remains
   the open half, and S1 should ship as one PR once it lands.
+  *Progress (2026-11-22, gcft-102):* the ring-of-integers half is sorry-free and axiom-clean in this repo, statement
+  unchanged — `FunctionField.ringOfIntegers.instHasFiniteQuotients … [Algebra.IsSeparable (RatFunc Fq) K] :=
+  .of_module_finite Fq[X] _`, verbatim the shape of `NumberField/Basic.lean`'s `instance : Ring.HasFiniteQuotients (𝓞 K) :=
+  .of_module_finite ℤ _` (`Module.Finite Fq[X]` comes from Mathlib's `IsNoetherian Fq[X] (ringOfIntegers Fq K)` instance
+  through `Module.IsNoetherian.finite`; `IsDomain` from the subalgebra). Probe (worker): a `module` scratch whose ONLY
+  import is `public import Mathlib.NumberTheory.FunctionField` elaborates both instances (the polynomial one as it would
+  sit in `HasFiniteQuotients/Basic.lean`, the ring-of-integers one as it would sit at the end of
+  `namespace FunctionField.ringOfIntegers`), axiom-clean — `HasFiniteQuotients.Basic` is already in that file's PUBLIC
+  import closure (via `RatFunc.Valuation → … → NumberField.Basic`), so S1 needs no new import in either target file and
+  can now be drafted as one PR.
+  *Review (2026-11-22, gcft-102):* probe repeated by the reviewer, same result (both instances `[propext, Classical.choice,
+  Quot.sound]` under the single `public import Mathlib.NumberTheory.FunctionField`). One caveat for the PR drafter: the
+  chain that supplies `Ring.HasFiniteQuotients` to `FunctionField.lean` starts at its `public import
+  Mathlib.FieldTheory.RatFunc.Valuation`, which Mathlib annotates "import originally for deprecation, TODO: shake"; the
+  file's private `import Mathlib.FieldTheory.RatFunc.Degree` reaches the same module but cannot carry a public statement
+  (a `module` scratch with only a private import of `HasFiniteQuotients.Basic` fails on `Ring.HasFiniteQuotients` with
+  "exists but is imported privately"). So the PR should add an explicit `public import
+  Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic` to `NumberTheory/FunctionField.lean` (zero build cost; the
+  module is already in its closure) rather than rely on the shakeable import. `TechDebt.md` Part IV **M2** now records
+  both halves as PR-ready with this import note.
 
 ### S2 — finite residue field of `adicCompletionIntegers`
 - **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Completion.lean`.

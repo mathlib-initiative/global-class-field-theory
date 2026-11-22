@@ -194,15 +194,16 @@ notes: |
   ## Session 3 (worker, 2026-11-22) — second merge race resolved: `main` merged into the branch again; status stays complete
   - The orchestrator could not merge the re-approved branch (`1580303`). Since `8d6db21`, `main` had taken gcft-143,
     gcft-201, gcft-101, ops `8242008`, gcft-191, gcft-331, gcft-105, gcft-107, gcft-119, gcft-127 and gcft-267, and it
-    took gcft-111 and gcft-106 during this session. A first merge attempt (against `8a75859`) was aborted when gcft-111
-    landed. The result is two merge commits: `e773057` (`main` @ `8b394a1`) and `d56e9ef` (`main` @ `dc77f6d`).
+    took gcft-111, gcft-106 and gcft-102 during this session. A first merge attempt (against `8a75859`) was aborted when
+    gcft-111 landed. The result is three merge commits: `e773057` (`main` @ `8b394a1`), `d56e9ef` (`main` @ `dc77f6d`)
+    and the merge of `main` @ `7e450d0` that carries these notes.
   - Conflicts were bookkeeping only (`TechDebt.md`, `dashboard/upstream-suggestions.md`, `dashboard/SUMMARY.md`).
     Lean, the blueprint, the task files, the scripts and the gcft-201 proposal merged clean. The merged
     `GlobalClassFieldTheory/` and `blueprint/` are byte-identical to `main`'s.
-  - `dashboard/SUMMARY.md` was regenerated and `scripts/.sorry-baseline` re-set on each merged tree: 344, which is
-    `main`'s. The only change is open proposals 2 -> 3.
-  - `dashboard/upstream-suggestions.md`: `main` took S16 (gcft-191), S17 (gcft-331), S18 (gcft-119) and S19 (gcft-106),
-    so this proposal's S-entry is now **S20** (it was S15, then S16), in the index row and the section, with a
+  - `dashboard/SUMMARY.md` was regenerated and `scripts/.sorry-baseline` re-set on each merged tree: 343 on the final
+    one, which is `main`'s. The only change is open proposals 2 -> 3.
+  - `dashboard/upstream-suggestions.md`: `main` took S16 (gcft-191), S17 (gcft-331), S18 (gcft-119) and S19 (gcft-106;
+    gcft-102 took none), so this proposal's S-entry is now **S20** (it was S15, then S16), in the index row and the section, with a
     numbering note.
   - `TechDebt.md` follows the union rule (Part II): `main`'s text verbatim and first, then the branch's notes and
     entries verbatim. The proposals paragraph lists all three open proposals. The labelled additions are a worker
@@ -215,11 +216,12 @@ notes: |
     `+`, zero `-`). The detector output is byte-identical to the earlier runs (880120, 910693, 1372209), whose summaries
     said 0 because of the bug. The README's verification block now carries this run and its notes are updated. Nothing
     else in the proposal changed.
-  - `git apply --check` of `adoption.diff` on the final merged tree is clean (`content.tex` hunk at offset +97; the
+  - `git apply --check` of `adoption.diff` on the final merged tree is clean (`content.tex` hunk at offset +99; the
     README's inline copy is identical). `0003-herbrand-coind` touches other CFT_clean files, so the two `cft` proposals
     are independent.
-  - Gate on the final merged tree: `GLOBAL-CFT GATE PASS` (build 10884 jobs; census 344 <= 344; sweep 1071 decls / 468
-    sorryAx; 0 own-module warnings, 276 sorry notices; 3 open proposals; pins unchanged). These are exactly the figures
-    that gcft-106's review recorded for `main`. On the `8b394a1` merge the gate also passed (346; 1048 / 470; 278).
+  - Gate on the final merged tree: `GLOBAL-CFT GATE PASS` (build 10884 jobs; census 343 <= 343; sweep 1071 decls / 467
+    sorryAx; 0 own-module warnings, 275 sorry notices; 3 open proposals; pins unchanged). These are exactly the figures
+    that gcft-102's review recorded for `main`. The gate also passed on the `8b394a1` merge (346; 1048 / 470; 278) and
+    on the `dc77f6d` merge (344; 1071 / 468; 276).
   - Still kept (rule 8 (d)): `TateCohomology.isColimitTateCohomologyOfIsFiltered` is sorried and anchored; census
-    delta 0; at the pin bump the census falls by 1 (344 -> 343 on this tree).
+    delta 0; at the pin bump the census falls by 1 (343 -> 342 on this tree).
