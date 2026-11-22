@@ -49,6 +49,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S29 | Places over a place: valuation subrings over `A` are localisations of the integral closure of `A`; restriction is injective in purely inseparable extensions (Frobenius); finitely many infinite places over a place | `RingTheory/DedekindDomain/AdicValuation/Valuation`, `RingTheory/Valuation/ValuationSubring`, `FieldTheory/PurelyInseparable/Exponent`, `NumberTheory/NumberField/InfinitePlace/Ramification` | `thm:place-action-transitive` (`Place.exists_smul_eq_of_comap_eq`, `Place.finite_comap_eq`, proved at gcft-142; `Place.exists_comap_eq`, proved at its revision; `\leanok`) | proposed (→ `TechDebt.md` M19, numbered M15 at the gcft-142 review and M17 at the gcft-142 worker's merge with `main` @ `bbbf90d`; S25 until the worker's merge with `main` @ `e95bb0f`, where gcft-173, gcft-193 and gcft-114 had meanwhile taken S25–S27 (gcft-193 and gcft-114 also M17 and M18); S28 until the reviewer's merge with `main` @ `a8005ae` at the gcft-142 approval review, where gcft-175 had meanwhile taken S28 — the gcft-142 ledger entries, task notes and the module docstring of `Galois/PlacesOver.lean`, kept verbatim, still say S28 and mean this row; proved here, gcft-142; name grep and `exact?` probes re-run by the reviewer 2026-11-22 — genuine gaps; the Dedekind half ships after S23 / M13, the Frobenius and infinite-place halves are independent) |
 | S30 | Reindexing a restricted product: `RestrictedProduct.congr` along `ι ≃ ι'` with compatible factor isomorphisms (as `≃ₜ+*`), and the splitting `Πʳ (i : ι ⊕ κ) ≃ₜ+* Πʳ ι × Πʳ κ` (`∏ κ` for `κ` finite) | `Topology/Algebra/RestrictedProduct/Basic` (+ `TopologicalSpace`) | the by-hand reindexing `NumberField.AdeleRing.toIsGlobalFieldAdeleRing` + `continuous_toIsGlobalFieldAdeleRing` (~60 lines of `thm:nf-adele-ring-equiv`, proved at gcft-116) and the same construction gcft-117 (`def:ff-adele-ring`) is about to repeat | proposed (filed by the reviewer at the gcft-116 review, 2026-11-22) |
 | S31 | The trivial open normal subgroup of a discrete group (`Bot`/`OrderBot (OpenNormalSubgroup G)` under `[DiscreteTopology G]`, `@[to_additive]`); `IsAlgClosure ℝ ℂ`; `FiniteDimensional ℝ (SeparableClosure ℝ)` (proofs ready) | `Topology/Algebra/OpenSubgroup` (next to the `OpenNormalSubgroup` lattice), `Analysis/Complex/Polynomial/Basic` (next to `Complex.isAlgClosed`) | nothing sorried; the terminal layer of `Real.brauerAddEquiv`, `Complex.isZero_tateProfinite_unitsRep_two` (`thm:arch-brauer`, proved at gcft-194; PR = move) | proposed (→ `TechDebt.md` M20; numbered S30 on the branch and S31 at the reviewer's merge with `main` @ `5557f05`, where gcft-116 had taken S30; proved at gcft-194; both import-minimal probes, the not-in-Mathlib greps and `#synth IsAlgClosure ℝ ℂ` under `import Mathlib` re-run by the reviewer, 2026-11-22 — genuine gaps) |
+| S32 | A discrete valuation ring with finite residue field has finite quotients (`Ring.HasFiniteQuotients.of_isDiscreteValuationRing`; proof ready) | `RingTheory/Ideal/Quotient/HasFiniteQuotients/Basic` (or a new `…/HasFiniteQuotients/DiscreteValuationRing`) | `thm:finite-place-local-field` (`IsGlobalField.FinitePlace.instHasFiniteQuotients`, proved at gcft-115; PR = move) | proposed (filed by the gcft-115 worker, 2026-11-22; import-minimal probe and the not-in-Mathlib greps / `exact?` under `import Mathlib` run by the worker) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -1087,3 +1088,39 @@ notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route
   `[propext, Classical.choice, Quot.sound]`), the greps re-run at `6c9a0a07` (nothing), and `#synth IsAlgClosure ℝ ℂ` fails
   under `import Mathlib` — genuine gaps; graduated to `TechDebt.md` **M20** (Part IV), highest entry M19 on `main` @
   `a8f934f` at review time.
+
+### S32 — a discrete valuation ring with finite residue field has finite quotients
+*(filed by the gcft-115 worker, 2026-11-22.)*
+- **Target.** `Mathlib/RingTheory/Ideal/Quotient/HasFiniteQuotients/Basic.lean`, after `of_module_finite` (it then
+  needs `Mathlib.RingTheory.DiscreteValuationRing.Basic` and `Mathlib.RingTheory.LocalRing.Quotient`), or a new
+  `Mathlib/RingTheory/Ideal/Quotient/HasFiniteQuotients/DiscreteValuationRing.lean` importing the three files.
+- **Statement.** (verbatim from `GlobalClassFieldTheory/Foundations/LocalFieldAtPlace.lean`)
+  ```lean
+  theorem Ring.HasFiniteQuotients.of_isDiscreteValuationRing (A : Type*) [CommRing A]
+      [IsDomain A] [IsDiscreteValuationRing A] [Finite (IsLocalRing.ResidueField A)] :
+      Ring.HasFiniteQuotients A where
+    finiteQuotient {I} hI := by
+      obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible A
+      obtain ⟨n, rfl⟩ := IsDiscreteValuationRing.ideal_eq_span_pow_irreducible hI hϖ
+      exact IsLocalRing.finite_quotient_iff.mpr
+        ⟨n, by rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow]⟩
+  ```
+  A nonzero ideal of a discrete valuation ring is `𝔪ⁿ`, and `A ⧸ 𝔪ⁿ` is finite for a noetherian local ring with finite
+  residue field (`IsLocalRing.finite_quotient_iff`). Mathlib might prefer it as a low-priority instance, or the
+  generalisation to noetherian local domains of dimension `≤ 1` (every nonzero ideal is `𝔪`-primary, so `A ⧸ I` is
+  artinian and `exists_maximalIdeal_pow_le_of_isArtinianRing_quotient` applies).
+- **Not already in Mathlib.** At `6c9a0a07`: `grep -rn "HasFiniteQuotients" Mathlib` finds only the class, the
+  `Finite R` and `ℤ` instances, `of_module_finite` and the consequences (`DimensionLEOne`, `IsNoetherianRing`, norms);
+  `grep -rn "of_isDiscreteValuationRing"` finds only `ValuationRing.of_isDiscreteValuationRing`; under `import Mathlib`,
+  `first | infer_instance | exact?` fails on `Ring.HasFiniteQuotients A` for a discrete valuation ring `A` with
+  `[Finite (IsLocalRing.ResidueField A)]` (`/tmp/scratch115/probe/ExactQ.lean`).
+- **Retires here.** Nothing sorried: it is the content of `IsGlobalField.FinitePlace.instHasFiniteQuotients`
+  (`thm:finite-place-local-field`, proved at gcft-115), the hypothesis under which the gateway
+  `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion` (S4) applies at a finite place of a
+  global field with `R = v`; the instance itself is a two-line application next to `FinitePlace.finite_residueField`
+  (S27) and stays project-level (Mathlib has no `IsGlobalField`).
+- **Status.** proposed (import-minimal `module` probe by the gcft-115 worker, 2026-11-22: the statement and proof above
+  elaborate verbatim, `#print axioms` = `[propext, Classical.choice, Quot.sound]`, in a scratch whose only imports are
+  `Mathlib.RingTheory.DiscreteValuationRing.Basic`, `Mathlib.RingTheory.LocalRing.Quotient` and
+  `Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic` — each of the three is needed:
+  `/tmp/scratch115/probe/ProbeS32{,b,c}.lean`.)
