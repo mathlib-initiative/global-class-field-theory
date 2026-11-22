@@ -21,8 +21,9 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 *Last synced: 2026-11-22 by the reviewer at the second review of `gcft-191-arch-units-rep`, on the merged tree: the
 reviewed merge commit `72f133a` (= the approved branch `91e81c7` — proofs `107fdd8`/`76bacee` + ledger `91e81c7` — with
-`main` @ `6466f2f` merged in by the worker); `main` did not move during this review, so no further sync was needed (see
-the gcft-191 second-review entry in Part III). Regenerated on that tree by `python3 dashboard/generate.py` (byte-identical
+`main` @ `6466f2f` merged in by the worker) plus `main` @ `8242008` (one operator commit: manifest URLs, gate/upstream_check
+script hygiene; no Lean, no pin rev), which moved after the ledger commit and was merged in by the reviewer (the sync
+addendum of the gcft-191 second-review entry in Part III). Regenerated on that tree by `python3 dashboard/generate.py` (byte-identical
 to the committed `dashboard/SUMMARY.md`; `git status` clean after the gate) and checked against `python3
 scripts/sorry_census.py --total` (361 = baseline 361); the per-directory sums below are summed from its per-module table.
 The five proof tasks merged so far all branched from `7ecaccb` and were each reviewed against the scaffold's 369; their
@@ -2349,8 +2350,9 @@ proofs reach neither `cft` nor `localClassFieldTheory`, as its review entry reco
 **Scope.** Re-review after the orchestrator's merge race (Part II, **A merge race between two approved proof tasks …**).
 HEAD `72f133a` = the approved branch (proofs `107fdd8`/`76bacee` + ledger `91e81c7`) with `main` @ `6466f2f` (gcft-108,
 gcft-103 + `f7ce081`, gcft-226, gcft-143 + `afdc6a0`, gcft-201 + `0a672a6`/`d7fa2af`, gcft-101 + `062f9d5`/`6466f2f`)
-merged in by the worker; `git merge-base --is-ancestor main HEAD` succeeds and `main` did not move while this review
-ran, so no further sync was needed and none was done. `git diff main...HEAD`: 8 files —
+merged in by the worker; `git merge-base --is-ancestor main HEAD` succeeded at the start of this review (`main` moved
+once after the ledger commit — see the sync addendum at the end of this entry). `git diff main...HEAD` (against `6466f2f`):
+8 files —
 `GlobalClassFieldTheory/Archimedean/Basic.lean` (+19/−7: the bodies and docstrings of `Complex.mem_zpowers_conjAe` and
 `Complex.natCard_algEquivReal`, nothing else; the merge result is byte-identical to the approved branch side `91e81c7`,
 and every other Lean file of the tree is byte-identical to `main`), `blueprint/src/content.tex` (+5/−1: the node's two
@@ -2435,6 +2437,21 @@ inherited exposure with §-references (the first-review entry's *Frontier* parag
 alarm is unchanged and still not a gate check. (iv) Style nit carried over from the first review, not worth a round
 trip: `hσ ▸ Subgroup.one_mem _` would read as `obtain rfl | rfl : σ = 1 ∨ σ = conjAe := …` in Mathlib house style — fix
 at the S16 PR.
+
+**Sync addendum (same review, after the ledger commit `8fd0615`).** `main` moved while this review ran: `6466f2f` →
+`8242008` (one operator commit, "ops: stop Lake rewriting the shared packages' git config on every build; delete
+upstream_check scratch on PASS; gate reports a crashed axiom sweep honestly": `lake-manifest.json` package URLs
+`https` → `ssh` with every `rev` unchanged, `scripts/global-cft-gate.sh` check (3) now distinguishes `AXIOM SWEEP FAIL`
+from a sweep that did not run, `scripts/upstream_check.sh` scratch clean-up). `git merge-base --is-ancestor main HEAD`
+failed after the ledger commit, so the reviewer ran `git merge --no-edit main` as the brief prescribes: `git merge-tree`
+and the merge agree — no conflict in any file (the commit touches no Lean, no blueprint, no bookkeeping file of this
+branch); pins re-checked against the merged manifest (`cft`, `localClassFieldTheory`, `mathlib` revs all equal
+`scripts/.dependency-pins`). **Gate on the merged tree** (the operator's version of the script) → `GLOBAL-CFT GATE
+PASS`: build green (a replay; 0 `error:`), census 361 ≤ 361, dashboard fresh and agreeing (361), aggregator complete,
+`AXIOM SWEEP PASS — 1025 project decls scanned, 513 use sorryAx`, anchoring OK, naming lint OK, **own-module warnings
+0** with 287 `declaration uses sorry` notices, 0 strict sites, pins `cft=e73f1a8 localClassFieldTheory=3a96363
+mathlib=6c9a0a0`; the "remote URL changed" noise of the earlier runs is gone. No figure of the mirror moves. Synced to
+`main` @ `8242008`.
 
 ---
 
