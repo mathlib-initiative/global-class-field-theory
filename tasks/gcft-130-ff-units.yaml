@@ -67,8 +67,8 @@ notes: |
 
   gcft-130 worker (2026-11-22): DONE. `FunctionField.rank_sUnits` is proved, axiom-clean
   (`propext`, `Classical.choice`, `Quot.sound`; `#print axioms` and the gate's sweep), statement
-  untouched. Census 289 (main @5a5fbf8) -> 288 (-1, the target); no new sorry, no strict debt, no
-  soft debt (no `change`/`convert`), 0 own-module warnings.
+  untouched. Census: main's baseline - 1 (the target; see the merge line below); no new sorry, no
+  strict debt, no soft debt (no `change`/`convert`), 0 own-module warnings.
 
   Route (not NSW's; NSW only uses the theorem). The blueprint sketch (divisor map + Pic^0 finite)
   needs divisors, degrees and Pic^0, none of which exist here; the proof instead uses three
@@ -112,9 +112,15 @@ notes: |
   `blueprint_dag_check.py --lean` OK; `blueprint_uses_walk.py`: 0 real unreachable pairs (its exit 1
   is the pre-existing list of upstream \lean{} names the root does not import: Set.unit, ...).
 
-  Upstream: Mathlib suggestion S38 filed in `dashboard/upstream-suggestions.md` (the separability
+  Upstream: Mathlib suggestion S39 filed in `dashboard/upstream-suggestions.md` (the separability
   criterion, [K:K^p] <= p, the expansion at inf, constants/genus finiteness, single-pole function;
-  numbered S37 on the branch, S38 after the merge with main @5a5fbf8 where gcft-196 took S37); S8's
-  status notes the function-field half. No dependency (CFT_clean / local-cft) change needed.
+  numbered S37 on the branch, S38 after the merge with main @5a5fbf8 where gcft-196 took S37, S39
+  after the merge with main @6d6d9f0 where gcft-132 took S38); S8's status notes the
+  function-field half. No dependency (CFT_clean / local-cft) change needed.
   `IsGlobalField.sUnits_fg` / `rank_sUnits` (gcft-131) can reuse `FunctionField.rank_sUnits` for
   char p through `exists_isSeparable_functionField` (Fq := ZMod p).
+
+  Merges (worker): main @061bbb7 (gcft-115/117/122/126/333; no conflict), main @5a5fbf8 (gcft-196;
+  upstream-suggestions only: this entry S37 -> S38), main @6d6d9f0 (gcft-132; upstream-suggestions
+  S38 -> S39, SUMMARY.md and .sorry-baseline regenerated). Final merged tree: census 285 = main's
+  286 - 1; `lake build` green, 0 own-module warnings; gate PASS (see the session's final report).
