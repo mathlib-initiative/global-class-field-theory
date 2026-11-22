@@ -50,7 +50,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S30 | Reindexing a restricted product: `RestrictedProduct.congr` along `ι ≃ ι'` with compatible factor isomorphisms (as `≃ₜ+*`), and the splitting `Πʳ (i : ι ⊕ κ) ≃ₜ+* Πʳ ι × Πʳ κ` (`∏ κ` for `κ` finite) | `Topology/Algebra/RestrictedProduct/Basic` (+ `TopologicalSpace`) | the by-hand reindexing `NumberField.AdeleRing.toIsGlobalFieldAdeleRing` + `continuous_toIsGlobalFieldAdeleRing` (~60 lines of `thm:nf-adele-ring-equiv`, proved at gcft-116) and the same construction gcft-117 (`def:ff-adele-ring`) is about to repeat | proposed (filed by the reviewer at the gcft-116 review, 2026-11-22) |
 | S31 | The trivial open normal subgroup of a discrete group (`Bot`/`OrderBot (OpenNormalSubgroup G)` under `[DiscreteTopology G]`, `@[to_additive]`); `IsAlgClosure ℝ ℂ`; `FiniteDimensional ℝ (SeparableClosure ℝ)` (proofs ready) | `Topology/Algebra/OpenSubgroup` (next to the `OpenNormalSubgroup` lattice), `Analysis/Complex/Polynomial/Basic` (next to `Complex.isAlgClosed`) | nothing sorried; the terminal layer of `Real.brauerAddEquiv`, `Complex.isZero_tateProfinite_unitsRep_two` (`thm:arch-brauer`, proved at gcft-194; PR = move) | proposed (→ `TechDebt.md` M20; numbered S30 on the branch and S31 at the reviewer's merge with `main` @ `5557f05`, where gcft-116 had taken S30; proved at gcft-194; both import-minimal probes, the not-in-Mathlib greps and `#synth IsAlgClosure ℝ ℂ` under `import Mathlib` re-run by the reviewer, 2026-11-22 — genuine gaps) |
 | S32 | Membership in the unit group of a valuation subring: `x ∈ A.unitGroup ↔ ↑x ∈ A ∧ ↑x⁻¹ ∈ A` (`ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem`; proof ready) | `RingTheory/Valuation/ValuationSubring` (next to `mem_unitGroup_iff`) | nothing sorried; the one Mathlib-shaped step of `IsGlobalField.mem_sUnits`, hence of `IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff` (`def:s-units`, proved at gcft-129; PR = move) | proposed (→ `TechDebt.md` M21; S28 on the branch, S31 at the worker's merge with `main` @ `5557f05`, **S32** since the reviewer's merge with `main` @ `d21ac13` at the gcft-129 approval review, where gcft-194 had meanwhile taken S31 — the gcft-129 task notes and the two `S31` tokens in the docstrings of `Foundations/SIdeles.lean`, kept verbatim, mean this row) |
-| S33 | Characters into `μ_n`: `#Hom(G, μ_n) = #G` for `G` finite abelian of exponent dividing `n`; a nondegenerate pairing into `μ_n` is perfect; `G ⧸ N` has exponent dividing `n` when every `gⁿ ∈ N` | `GroupTheory/FiniteAbelian/Duality`, `GroupTheory/Exponent` | nothing sorried; the counting step of `thm:kummer-correspondence` (d) (`Field.kummerGalEquiv`, `Field.finrank_kummerExtension`, proved here, gcft-224) | proposed (proofs ready; both import-minimal probes run by the worker; S29 on the branch, S32 at the worker's merge with `main` @ `d21ac13`, where gcft-142, gcft-116 and gcft-194 had meanwhile taken S29–S31, renumbered S33 at its merge with `main` @ `b04818c`, where gcft-129 had taken S32) |
+| S33 | Characters into `μ_n`: `#Hom(G, μ_n) = #G` for `G` finite abelian of exponent dividing `n`; a nondegenerate pairing into `μ_n` is perfect; `G ⧸ N` has exponent dividing `n` when every `gⁿ ∈ N` | `GroupTheory/FiniteAbelian/Duality`, `GroupTheory/Exponent` | nothing sorried; the counting step of `thm:kummer-correspondence` (d) (`Field.kummerGalEquiv`, `Field.finrank_kummerExtension`, proved here, gcft-224) | proposed (→ `TechDebt.md` M22; proofs ready; both import-minimal probes run by the worker and re-run by the reviewer at the gcft-224 review, 2026-11-22; S29 on the branch, S32 at the worker's merge with `main` @ `d21ac13`, where gcft-142, gcft-116 and gcft-194 had meanwhile taken S29–S31, renumbered S33 at its merge with `main` @ `b04818c`, where gcft-129 had taken S32) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -279,6 +279,12 @@ pinned Mathlib `6c9a0a07`.
   scaffold; the paragraph above is accurate); M14 records the PR shape (drop `Kˣⁿ ≤ Δ` from it as well). Hard node 4 is
   now (a)–(c) closed, (d) and the converse open (tasks 224–225); the PR still waits for them, and the pre-split node keeps
   its `\leanok` until the last of them.
+  *gcft-224 review (2026-11-22):* `Field.kummerGalEquiv` (explicit data, bijective by counting), `Field.kummerGalEquiv_apply_mk`,
+  `Field.range_powMonoidHom_subgroupOf_le_ker_kummerPairing` and `Field.finrank_kummerExtension` proved (axiom-clean, both
+  pinned signatures byte-identical to the scaffold; the gcft-224 paragraph above is accurate); the counting lemmas are
+  **S33** → `TechDebt.md` M22; M14 records the PR shape (drop `Kˣⁿ ≤ Δ` from these too; state the node with `[NeZero n]`).
+  Hard node 4 is now (a)–(d) closed, the converse (`exists_kummerExtension_eq`, Hilbert 90) open in gcft-225, which also
+  owns the pre-split node's `\leanok`; the PR still waits for it.
 
 ### S10 — extensions of adic completions
 - **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Ramification.lean`.
@@ -1166,4 +1172,10 @@ notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route
 - **Status.** proposed. Import-minimal probes (worker, 2026-11-22; `/tmp/scratch224/ProbeS29a.lean`, `ProbeS29b.lean`):
   the two duality lemmas elaborate verbatim, axiom-clean, in a scratch whose only import is
   `Mathlib.GroupTheory.FiniteAbelian.Duality`, the exponent lemma in one whose only import is `Mathlib.GroupTheory.Exponent`
-  (no new import in either target file).
+  (no new import in either target file). *gcft-224 review (2026-11-22):* graduated to `TechDebt.md` Part IV **M22** (numbered on
+  the reviewed tree, which already contained `main` @ `b04818c`, M21 being gcft-129's). Both probes reproduced by the
+  reviewer (`/tmp/review-224/ProbeS33a.lean`, `ProbeS33b.lean`, run with the lakefile's `-DmaxSynthPendingDepth=3`, which
+  is also Mathlib's own setting): all three `[propext, Classical.choice, Quot.sound]`; the three-name grep at `6c9a0a07`
+  re-run, empty; `#lint only unusedArguments docBlame simpNF explicitVarsOfIff unusedHavesSuffices` clean on all three.
+  M22 records the preferred PR shape of the first lemma (the equivalence `(G →* μ_n(M)) ≃* (G →* Mˣ)` under
+  `exponent G ∣ n`, the count as a corollary); the PR is independent of S9/M14 and can go first.
