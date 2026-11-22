@@ -110,6 +110,17 @@ now the gcft-143 second-review sync), and `git merge-tree --write-tree main HEAD
 "Last synced" paragraph and frontier row (364) plus the two-proposal line above; the resolution rule is Part II,
 *A merge race between two approved proof tasks …*, and the merge rounds are logged in Part III.*
 
+*Sync addendum (2026-11-22, written by the gcft-175 worker while merging `main` @ `8b394a1` and then `main` @ `dc77f6d`
+into the gcft-175 branch: merge-conflict resolution, not a review; the next review re-syncs). The table above is
+`main`'s; its "Last synced" paragraph is the gcft-106 third review's, left as is. That table IS the merged tree:
+`python3 dashboard/generate.py` on it reproduces the committed `dashboard/SUMMARY.md`. The only figure this branch moves
+is the proposals line (2 → 3): `upstream/cft/0002-tate-cohomology-colimit/` joins `upstream/cft/0003-herbrand-coind/`
+and `upstream/local-cft/0002-kummer-unramified-criterion/`. Frontier 344 / 52 files and baseline 344 are
+`main`'s, since the branch moves no sorry. Strict 0, soft 2 under one key; dependency rows and pins unchanged
+(`cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`). The reviewer's addendum just above describes the branch
+at its second review (frontier 366, two open proposals). It is superseded by `main`'s paragraph plus this proposals
+line.*
+
 ---
 
 # Part I — Playbook
@@ -1004,6 +1015,24 @@ when `main` has moved AGAIN during the re-review (it had: gcft-143 merged), the 
 branch's tree, the review sync goes in a labelled addendum that names `main`'s rev and the post-merge mirror
 (gcft-226's convention), and `git merge-tree --write-tree main HEAD` is run so the notes can say which files will
 conflict next — never pre-empt `main`'s numbers in the table.
+
+*Merge note (2026-11-22, written by the gcft-175 worker while merging `main` into the gcft-175 branch a second time:
+`main` @ `8b394a1`, then `main` @ `dc77f6d`; union rule). `main`'s notes above come first, since they landed first, and
+are verbatim. The four gcft-175 notes and the gcft-175 worker's first merge note just above follow, verbatim from the
+branch's ledger commit `1580303`. (1) **`STATEMENT-HEADERS CHANGED`: read the detector line …** (gcft-175 review)
+records the finding of **`STATEMENT-HEADERS CHANGED` counts `+` headers too …** (gcft-201 review) and of item (2) of
+**Re-verifying a dependency-change proposal is four mechanical checks …** (gcft-226 review); the gcft-201 worker's
+merge note above relates the last two. gcft-201's fix of `scripts/upstream_gate_lib.sh` is on `main` (`42930c1`). This
+merge therefore discharges the note's "until the script is fixed" and the first half of follow-up (i) of the gcft-175
+entry (the summary count). The second half, reporting `-` and `+` header lines separately, is still open; it is
+operator item (b) of the gcft-201 note. On the merged tree `upstream_check.sh` on
+`upstream/cft/0002-tate-cohomology-colimit/` prints `STATEMENT-HEADERS CHANGED: 5` in the summary. That equals its
+detector's five `+` lines; there is no `-` line (Part III, the merge entry). (2) **Re-reviewing a merge-race resolution
+…** (gcft-175 second review) and **A re-review of a dependency-change proposal re-runs `upstream_check.sh` …** (gcft-201
+second review) were written in parallel and agree: re-run `upstream_check.sh` at every re-review, and re-check the
+README's adoption diff with `git apply --check` on the merged tree. The line-set diff of the former's point (3)
+complements the heading/title check of **A review entry's merge recipe is the union rule …** (gcft-101 second review).
+This merge ran both checks (Part III, the merge entry).*
 
 ---
 
@@ -4957,6 +4986,86 @@ census fall is −1 from whatever the frontier then is (README step 3 says so no
 list hunk of `adoption.diff` must be re-cut if `gcft-03-dagcheck-proved-leanok` restructures that list first. (vii) The
 host PR should still carry CFT_clean's dashboard regeneration and go to Edison under the letter of the auto-merge
 policy (5 `+` / 0 `-` header lines).
+
+### 2026-11-22 — second merge of `main` (gcft-143, gcft-201, gcft-101, ops `8242008`, gcft-191, gcft-331, gcft-105, gcft-107, gcft-119, gcft-127, gcft-267, gcft-111, gcft-106) into the gcft-175 branch (merge-conflict resolution by the gcft-175 worker; not a review)
+
+**Scope.** The orchestrator could not merge the re-approved gcft-175 branch (`1580303`: merge `0b03de8`, follow-up
+`fd61ea0`, ledger `1580303`) into `main`. Since the branch's merge base `8d6db21`, `main` had received:
+- gcft-143 and gcft-201 (gcft-201 brought the second CFT_clean proposal, `upstream/cft/0003-herbrand-coind/`, and the
+  fix of `scripts/upstream_gate_lib.sh`);
+- gcft-101, the operator's `8242008` (ops), gcft-191, gcft-331, gcft-105, gcft-107, gcft-119 and gcft-127;
+- gcft-267 (an operator note in that task's file);
+- while this resolution was in progress, gcft-111 and gcft-106.
+There are two merge commits. `e773057` merges `main` @ `8b394a1`; `d56e9ef` merges `main` @ `dc77f6d`, because gcft-106 landed
+while the first was being verified (a first attempt against `8a75859` was aborted when gcft-111 landed). Lean, the
+blueprint, the task files, the scripts and the gcft-201 proposal merged without conflict. The branch has no Lean or
+blueprint change of its own, and the merged tree's `GlobalClassFieldTheory/` and `blueprint/` are byte-identical to
+`main`'s. All conflicts were bookkeeping:
+- `dashboard/SUMMARY.md` conflicted in the first merge and merged clean in the second. On each merged tree it was
+  regenerated and `scripts/.sorry-baseline` re-set (Part II, **A generated file that merges WITHOUT a conflict …**).
+- `dashboard/upstream-suggestions.md`: `main` had meanwhile taken S16 (gcft-191), S17 (gcft-331), S18 (gcft-119) and
+  S19 (gcft-106). This branch's entry (Tate cohomology and filtered colimits) was S15 at its review and S16 at the
+  first merge; it is now **S20**, index row and section, with the numbering note in the section. The gcft-175 entries
+  above, kept verbatim, say S15 / S16; read S20.
+- In this file: the mirror's proposals paragraph (first merge), Part II and Part III (both merges).
+
+**Resolution of this file.** It follows the union rule (Part II, **A merge race between two approved proof tasks …**
+and **A review entry's merge recipe is the union rule …**):
+- `main`'s text is kept verbatim and in place, with its new Part II notes and Part III entries first, since they
+  landed first. This branch's text follows, verbatim from `1580303`: the four gcft-175 Part II notes, the first worker
+  merge note and the three gcft-175 Part III entries.
+- The proposals paragraph lists the three open proposals, each with its own side's description, and the five numbers
+  still reserved.
+- `main`'s "Last synced" paragraph and frontier row are kept. This branch's sync is a labelled worker addendum after
+  the reviewer's, and a Part II merge note relates the overlapping notes.
+
+Checked mechanically on the final file, as Part II prescribes (**Re-reviewing a merge-race resolution …** (3) and **A
+review entry's merge recipe is the union rule …**):
+- Against `main` @ `dc77f6d`, the only missing lines are the two of its proposals paragraph that the three-proposal
+  paragraph replaces.
+- Against the branch's `1580303`, every missing line is its old proposals paragraph or a base line that `main` had
+  updated (the "Last synced" paragraph, the frontier and soft rows, the last two lines of the gcft-01 Part II note
+  on `AdeleRing.mulSingle`, and lines of Part IV's M2, M3 and S-paragraph).
+- Every `###` heading and Part II bold title of `main`'s file is present with a byte-identical body. The exceptions
+  are the last sections of Part II and of Part III, which lose only the closing `---` to the text appended after them.
+
+**Proposal re-verified on the merged tree.** Neither `series.patch` nor `adoption.diff` has changed since `63ed20d`.
+The `cft` pin is unchanged (`e73f1a875`; `8242008` changed only the transport URLs of transitive packages in
+`lake-manifest.json`). The check was re-run anyway, because `main` changed the gate library:
+`bash scripts/upstream_check.sh cft upstream/cft/0002-tate-cohomology-colimit` (run 1969811, on the tree merged with
+`8b394a1`) → `UPSTREAM CHECK …: PASS`:
+- CFT_clean `lake build` green (10680 jobs; the new module 6.2 s);
+- 7 CFT/ warnings, all documented residuals (0 unexpected); 0 banned tokens; strict 792 → 792;
+- `STATEMENT-HEADERS CHANGED: 5` in the summary as well as in the detector: five `+` lines (the five new
+  declarations) and no `-` line.
+Its `statement-headers.txt` is byte-identical to those of runs 880120 (worker), 910693 (first review) and 1372209
+(second review), whose summaries said `0`. The gcft-201 fix is the only difference. The README's verification block now
+carries this run; the scratch is deleted on PASS since `8242008`, and the logs are kept at
+`/tmp/global-cft/scratch/upstream-cft-1969811-0002-tate-cohomology-colimit.logs`.
+
+`git apply --check` of `adoption.diff` on the final merged tree is clean. The `content.tex` hunk applies at offset +97,
+below `main`'s blueprint edits. `TateCohomology.lean` and `scripts/blueprint_dag_check.py` are unchanged on `main`
+since `8d6db21`, so the re-cut of follow-up (vi) is not needed. The README's inline copy is byte-identical to
+`adoption.diff`. The two CFT_clean proposals are independent: `0003` touches only `…/FiniteCyclic/HerbrandG.lean`, while
+`0002` adds a module and its `reshaped_modules.json` entry, so either can land upstream first.
+
+**Gate on the merged tree.** `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS` on both merged trees. The final
+tree's results:
+- build green (10884 jobs, 0 `error:`; 47 own modules rebuilt downstream of gcft-106's `Foundations/Place.lean`);
+- census 344 ≤ baseline 344; dashboard fresh and agreeing (344 sorries, 3 open proposals); aggregator
+  complete;
+- `AXIOM SWEEP PASS — 1071 project decls scanned, 468 use sorryAx`;
+- anchoring OK, naming lint OK;
+- **own-module warnings 0**, with 276 "declaration uses sorry" notices;
+- 0 strict sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`.
+The tree merged with `8b394a1` gave 346 / 1048 / 470 / 278. The branch adds no declaration and no sorry, so these are
+`main`'s figures. `TateCohomology.isColimitTateCohomologyOfIsFiltered` is still sorried and anchored
+(`-- blueprint: thm:tate-cohomology-colimit`; rule 8 (d)).
+
+**Mirror / frontier.** Frontier 344 (52 files), baseline 344: `main`'s, unchanged by the branch. Strict 0 → 0;
+soft 2 → 2 (1 file, 1 key); inherited 0 → 0. Open proposals on `main` 2 → 3; five numbers are still reserved.
+Dependency rows unchanged. **Debt added / removed:** none (a merge). **Inherited:** nothing leaned on. The adoption's
+census fall is still −1 from whatever the frontier then is (344 → 343 on this tree).
 
 ---
 

@@ -190,3 +190,36 @@ notes: |
     369 → 368 of session 1 was the dry run on `main@7ecaccb`. Nothing else in the proposal changed.
   - Still kept (rule 8 (d)): `TateCohomology.isColimitTateCohomologyOfIsFiltered` stays sorried and anchored;
     census delta 0.
+
+  ## Session 3 (worker, 2026-11-22) — second merge race resolved: `main` merged into the branch again; status stays complete
+  - The orchestrator could not merge the re-approved branch (`1580303`). Since `8d6db21`, `main` had taken gcft-143,
+    gcft-201, gcft-101, ops `8242008`, gcft-191, gcft-331, gcft-105, gcft-107, gcft-119, gcft-127 and gcft-267, and it
+    took gcft-111 and gcft-106 during this session. A first merge attempt (against `8a75859`) was aborted when gcft-111
+    landed. The result is two merge commits: `e773057` (`main` @ `8b394a1`) and `d56e9ef` (`main` @ `dc77f6d`).
+  - Conflicts were bookkeeping only (`TechDebt.md`, `dashboard/upstream-suggestions.md`, `dashboard/SUMMARY.md`).
+    Lean, the blueprint, the task files, the scripts and the gcft-201 proposal merged clean. The merged
+    `GlobalClassFieldTheory/` and `blueprint/` are byte-identical to `main`'s.
+  - `dashboard/SUMMARY.md` was regenerated and `scripts/.sorry-baseline` re-set on each merged tree: 344, which is
+    `main`'s. The only change is open proposals 2 -> 3.
+  - `dashboard/upstream-suggestions.md`: `main` took S16 (gcft-191), S17 (gcft-331), S18 (gcft-119) and S19 (gcft-106),
+    so this proposal's S-entry is now **S20** (it was S15, then S16), in the index row and the section, with a
+    numbering note.
+  - `TechDebt.md` follows the union rule (Part II): `main`'s text verbatim and first, then the branch's notes and
+    entries verbatim. The proposals paragraph lists all three open proposals. The labelled additions are a worker
+    *Sync addendum*, a Part II merge note (gcft-201's fix of the `STATEMENT-HEADERS` summary count discharges the first
+    half of follow-up (i)) and a Part III merge entry. Checked mechanically: line-set diffs against both parents and the
+    heading/body check of the gcft-101 note.
+  - Proposal re-verified on the merged tree. `series.patch`, `adoption.diff` and the `cft` pin are unchanged, but
+    `main` changed the gate library, so `upstream_check.sh` was re-run (run 1969811): **PASS**, CFT_clean build green
+    (10680 jobs), 7 documented warnings, 0 banned tokens, strict 792 -> 792, and `STATEMENT-HEADERS CHANGED: 5` (five
+    `+`, zero `-`). The detector output is byte-identical to the earlier runs (880120, 910693, 1372209), whose summaries
+    said 0 because of the bug. The README's verification block now carries this run and its notes are updated. Nothing
+    else in the proposal changed.
+  - `git apply --check` of `adoption.diff` on the final merged tree is clean (`content.tex` hunk at offset +97; the
+    README's inline copy is identical). `0003-herbrand-coind` touches other CFT_clean files, so the two `cft` proposals
+    are independent.
+  - Gate on the final merged tree: `GLOBAL-CFT GATE PASS` (build 10884 jobs; census 344 <= 344; sweep 1071 decls / 468
+    sorryAx; 0 own-module warnings, 276 sorry notices; 3 open proposals; pins unchanged). These are exactly the figures
+    that gcft-106's review recorded for `main`. On the `8b394a1` merge the gate also passed (346; 1048 / 470; 278).
+  - Still kept (rule 8 (d)): `TateCohomology.isColimitTateCohomologyOfIsFiltered` is sorried and anchored; census
+    delta 0; at the pin bump the census falls by 1 (344 -> 343 on this tree).
