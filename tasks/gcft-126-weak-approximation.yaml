@@ -67,7 +67,8 @@ notes: |
   listed sorry is gone: `IsGlobalField.denseRange_algebraMap_pi_completion` is sorry-free and axiom-clean (`#print
   axioms`: propext, Classical.choice, Quot.sound). Signature unchanged (`#check`: `∀ (K : Type u_1) [Field K]
   [IsGlobalField K] (S : Finset (Place K)), DenseRange fun x v => algebraMap K (↑v).completion x`). Census 316 -> 315
-  on the branch (delta -1), 309 (main @5557f05) - 1 = 308 on the merged tree; strict debt 0 -> 0 (no marker, no
+  on the branch (delta -1); 309 (main @5557f05) - 1 = 308 at the first merge, 306 (main @d21ac13) - 1 = 305 on the
+  final merged tree; strict debt 0 -> 0 (no marker, no
   annotation); soft 0 added (no `change`/`convert`: the restatements go through rewrite lemmas); no dependency proposal
   (Mathlib + in-repo only).
 
@@ -121,12 +122,14 @@ notes: |
   (3) `IsGlobalField.FinitePlace.valuation_le_one_iff` is the step `FinitePlace.algebraMap_mem_integers_iff`
       (LocalFieldAtPlace, gcft-114) inlines; a later task touching that file may re-point it (hygiene, not debt).
 
-  Validation (merged tree = main @5557f05 + this branch): `lake build` green (10938 jobs), 0 own-module warnings, 242
-  anchored `declaration uses sorry` notices; `python3 dashboard/generate.py` (308 sorries, strict 0, 6 open proposals);
-  `python3 scripts/sorry_census.py --set-baseline` (308); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
-  (census 308 <= 308, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 1336 project decls / 332 sorryAx — main @5557f05
-  1325 / 333 per gcft-116's notes: +11 constants, -1 sorryAx user (the target; nothing downstream used it), anchoring
-  OK, naming OK, 0 strict sites, pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0).
-  `python3 scripts/blueprint_dag_check.py --lean` -> OK: 68 `\leanok` nodes (35 reused + 33 proved in-repo), 471 `\leanok`
-  names resolve (229 proved in-repo, axiom-clean), none of the 289 NEW names upstream. Import-minimal `module` probes
-  for the seven Mathlib-shaped helpers pass (S32).
+  Validation (final merged tree = main @d21ac13 + this branch; the same checks also passed on the first merge with
+  main @5557f05: census 308, sweep 1336 / 332): `lake build` green (10938 jobs), 0 own-module warnings, 239 anchored
+  `declaration uses sorry` notices (main 240); `python3 dashboard/generate.py` (305 sorries, strict 0, 6 open
+  proposals); `python3 scripts/sorry_census.py --set-baseline` (305); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT
+  GATE PASS (census 305 <= 305, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 1390 project decls / 329 sorryAx —
+  main @d21ac13 1379 / 330 per gcft-194's merge note: +11 constants, -1 sorryAx user (the target; nothing downstream
+  used it), anchoring OK, naming OK, 0 strict sites, pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0).
+  `python3 scripts/blueprint_dag_check.py --lean` -> OK: 69 `\leanok` nodes (35 reused + 34 proved in-repo), 486
+  `\leanok` names resolve (244 proved in-repo, axiom-clean), none of the 286 NEW names upstream;
+  `python3 scripts/blueprint_uses_walk.py` -> 0 real unreachable pairs (the standing 5 aux-cache artifacts). Import-minimal `module` probes for the seven Mathlib-shaped
+  helpers pass (S32).
