@@ -20,7 +20,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 |---|---|---|---|---|
 | S1 | `Ring.HasFiniteQuotients 𝔽_q[X]` and for function-field rings of integers | `RingTheory/Ideal/Quotient/HasFiniteQuotients`, `NumberTheory/FunctionField` | `thm:polynomial-finite-quotients`, `thm:function-field-finite-quotients` | proposed (polynomial half proved at gcft-101 → `TechDebt.md` M2, PR-ready with no new import; ring-of-integers half open, gcft-102) |
 | S2 | Finite residue field of `v.adicCompletionIntegers K` under `HasFiniteQuotients R` | `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:adic-residue-finite` | drafted (in-repo, gcft-111) |
-| S3 | `CompactSpace (v.adicCompletionIntegers K)`, `LocallyCompactSpace (v.adicCompletion K)` | same | `thm:adic-locally-compact` | proposed |
+| S3 | `CompactSpace (v.adicCompletionIntegers K)`, `LocallyCompactSpace (v.adicCompletion K)` | same | `thm:adic-locally-compact` | drafted (in-repo, gcft-112) |
 | S4 | `IsNonarchimedeanLocalField (v.adicCompletion K)` (the gateway instance) | same (or `Topology/Algebra/Valued/LocalField`) | `thm:adic-is-local-field` | proposed (also a local-cft dependency-change candidate) |
 | S5 | `LocallyCompactSpace (FiniteAdeleRing R K)` / `(NumberField.AdeleRing (𝓞 K) K)` | `RingTheory/DedekindDomain/FiniteAdeleRing`, `NumberTheory/NumberField/AdeleRing` | `thm:finite-adele-locally-compact` | proposed |
 | S6 | `K` discrete and `𝔸_K / K` compact | `NumberTheory/NumberField/AdeleRing` | `thm:adele-discrete-cocompact` | proposed |
@@ -95,7 +95,15 @@ over all places (`def:ff-infinite-places`, `def:ff-adele-ring`).
   `Valued.integer.compactSpace_iff_completeSpace_and_isDiscreteValuationRing_and_finite_residueField` + S2.
 - **Not already in Mathlib.** both `#synth`s fail for a number field.
 - **Retires here.** `thm:adic-locally-compact`.
-- **Status.** proposed
+- **Status.** drafted — proved axiom-clean in-repo by gcft-112 (`GlobalClassFieldTheory/Foundations/LocalFieldAtPlace.lean`,
+  namespace `IsDedekindDomain.HeightOneSpectrum`): `instCompactSpaceAdicCompletionIntegers` (Mathlib's criterion with
+  `𝒪_v` closed in the complete `K_v`, the generic `Valuation.valuationSubring_isDiscreteValuationRing`, and S2) and
+  `instLocallyCompactSpaceAdicCompletion` (`IsCompact.locallyCompactSpace_of_mem_nhds_of_addGroup`, `𝒪_v` open). The
+  criterion needs `IsRankOneDiscrete (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)` and a `RankOne`
+  normalisation: the first is restated proof-locally (three lines, as in S10) because Mathlib proves it in
+  `NumberField/Completion/FinitePlace.lean`, the second is `Valuation.IsRankOneDiscrete.rankOne _ (e := 2)` (new import
+  `Mathlib.RingTheory.Valuation.Discrete.RankOne`). For the PR, the S10 relocation of that instance to
+  `AdicValuation/Completion.lean` removes the restatement; otherwise Mathlib-only, so it moves verbatim.
 
 ### S4 — `IsNonarchimedeanLocalField (v.adicCompletion K)`
 - **Target.** same file, or wherever `IsNonarchimedeanLocalField` instances live; local-cft wants it next to

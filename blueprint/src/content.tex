@@ -549,13 +549,18 @@ with kernel $v$.
 \label{thm:adic-locally-compact}
 \lean{IsDedekindDomain.HeightOneSpectrum.instCompactSpaceAdicCompletionIntegers,
   IsDedekindDomain.HeightOneSpectrum.instLocallyCompactSpaceAdicCompletion}
+\leanok
 \uses{thm:adic-residue-finite, thm:local-field-of-compactSpace}
 If \texttt{Ring.HasFiniteQuotients R}, then $\OO_v$ is compact and $K_v$ is locally compact. (Not in
 NSW; standard.)
 \end{theorem}
 \begin{proof}
+\leanok
 $\OO_v$ is complete and a discrete valuation ring (Mathlib), with finite residue field; apply the
-compactness criterion. $\OO_v$ is an open neighbourhood of $0$.
+compactness criterion. $\OO_v$ is an open neighbourhood of $0$. In detail: $\OO_v$ is closed in the
+complete field $K_v$; the valuation of $K_v$ is discrete (its value group is that of $v$), so
+$\OO_v$ is a discrete valuation ring, and any rank-one normalisation of it feeds the criterion; the
+residue field is $R/v$ (Theorem~\ref{thm:adic-residue-finite}).
 \end{proof}
 
 \begin{theorem}[Completions are nonarchimedean local fields]
