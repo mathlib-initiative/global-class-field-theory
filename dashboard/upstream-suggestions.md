@@ -22,11 +22,11 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S2 | Finite residue field of `v.adicCompletionIntegers K` under `HasFiniteQuotients R` | `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:adic-residue-finite` | drafted (in-repo, gcft-111) |
 | S3 | `CompactSpace (v.adicCompletionIntegers K)`, `LocallyCompactSpace (v.adicCompletion K)` | same | `thm:adic-locally-compact` | drafted (in-repo, gcft-112) |
 | S4 | `IsNonarchimedeanLocalField (v.adicCompletion K)` (the gateway instance) | same (or `Topology/Algebra/Valued/LocalField`) | `thm:adic-is-local-field` | proposed (proved axiom-clean in the local-cft dependency change `upstream/local-cft/0001-adic-completion-local-field`, gcft-113, which carries S2 + S3 along; the in-repo declaration stays sorried until the pin bump) |
-| S5 | `LocallyCompactSpace (FiniteAdeleRing R K)` / `(NumberField.AdeleRing (𝓞 K) K)` | `RingTheory/DedekindDomain/FiniteAdeleRing`, `NumberTheory/NumberField/AdeleRing` | `thm:finite-adele-locally-compact` (sorry-free since gcft-118, in its all-places form) | proposed (the all-places form `IsGlobalField.AdeleRing.instLocallyCompactSpace` proved axiom-clean at gcft-118; both Mathlib forms proof-ready on top of S3 — worker probe, see the S5 section; ships with or after S3); graduated to `TechDebt.md` Part IV **M30** at the gcft-118 review, the worker's probe re-run there (numbered M28 at that review; **M30** since the gcft-118 worker's merge with `main` @ `908975e`, 2026-11-22, where gcft-224 and gcft-282 had meanwhile taken M28 and M29)) |
+| S5 | `LocallyCompactSpace (FiniteAdeleRing R K)` / `(NumberField.AdeleRing (𝓞 K) K)` | `RingTheory/DedekindDomain/FiniteAdeleRing`, `NumberTheory/NumberField/AdeleRing` | `thm:finite-adele-locally-compact` (sorry-free since gcft-118, in its all-places form) | proposed (the all-places form `IsGlobalField.AdeleRing.instLocallyCompactSpace` proved axiom-clean at gcft-118; both Mathlib forms proof-ready on top of S3 — worker probe, see the S5 section; ships with or after S3); graduated to `TechDebt.md` Part IV **M31** at the gcft-118 review, the worker's probe re-run there (numbered M28 at that review; M30 since the gcft-118 worker's merge with `main` @ `908975e`, 2026-11-22, where gcft-224 and gcft-282 had meanwhile taken M28 and M29; **M31** since the second review's merge with `main` @ `52d07e1`, where gcft-123 had taken M30)) |
 | S6 | `K` discrete and `𝔸_K / K` compact | `NumberTheory/NumberField/AdeleRing` | `thm:adele-discrete-cocompact` | proposed |
 | S7 | `IsEmpty (NumberField.InfinitePlace K)` in positive characteristic | `NumberTheory/NumberField/InfinitePlace/Basic` | `thm:infinite-place-global` | proposed (proved at gcft-107 → `TechDebt.md` M3, PR-ready with no new import) |
 | S8 | The `S`-unit theorem (`Set.unit K` f.g. of rank `#S − 1`), declared TODO in Mathlib's `SInteger.lean` | `NumberTheory/NumberField/Units/…` / `RingTheory/DedekindDomain/SInteger` | `thm:s-unit-theorem` | proposed |
-| S9 | Non-cyclic Kummer theory (`K(Δ^{1/n})`, the Kummer pairing, `[L:K] = [Δ:Kˣⁿ]`) | `FieldTheory/KummerExtension` | `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` | proposed |
+| S9 | Non-cyclic Kummer theory (`K(Δ^{1/n})`, the Kummer pairing, `[L:K] = [Δ:Kˣⁿ]`) | `FieldTheory/KummerExtension` | `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` | proposed (all three nodes proved here, gcft-221–225: hard node 4 closed; one PR together with local-cft's M10, see **Coordinate with**) |
 | S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension`, `thm:local-degree` | proposed (Dedekind-form `FiniteDimensional`/`ValuativeExtension` drafted sorry-free, gcft-143; `e f` open) |
 | S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions); infinite places: `NumberTheory/NumberField/Completion/Ramification`, `Analysis/Normed/Field/WithAbs` | `thm:decomposition-equiv-local-galois`, `thm:arch-galois` (sorry-free since gcft-152) | proposed (infinite-place half proved at gcft-152, with the generic `AbsoluteValue.Completion.congr` → `TechDebt.md` M15, PR-ready — both import-minimal probes re-run by the reviewer, 2026-11-22; finite half open) |
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
@@ -59,6 +59,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S39 | Separating transcendentals and the finiteness inputs of the function-field `S`-unit theorem: a finite `K / F` with `K = F(Kᵖ)` is separable; `K = Kᵖ(t) ⇒ K = Kᵖ(g)` for `g ∉ Kᵖ`; the expansion of `f ∈ F(t)` at `∞`; the constants and `K / (R + R_∞)` (the genus) of a function field are finite; a function with a single pole | `FieldTheory/PurelyInseparable/PerfectClosure`, `FieldTheory/RatFunc/Valuation`, `NumberTheory/FunctionField` (with S14), `RingTheory/DedekindDomain/SInteger` (with S8) | `thm:ff-units` (proved here, gcft-130) | proposed (→ `TechDebt.md` M27, numbered at the gcft-130 review; filed by the gcft-130 worker, 2026-11-22; proofs ready, axiom-clean; numbered S37 on the branch, S38 after the worker's merge with `main` @ `5a5fbf8` (gcft-196 took S37), **S39** after its merge with `main` @ `6d6d9f0` (gcft-132 took S38) — the three "S39" tokens in the `Foundations/SUnits.lean` docstrings are correct at this numbering; the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07`, 2026-11-22 — genuine gaps, see the S39 section) |
 | S40 | Characters into `μ_n`: `#Hom(G, μ_n) = #G` for `G` finite abelian of exponent dividing `n`; a nondegenerate pairing into `μ_n` is perfect; `G ⧸ N` has exponent dividing `n` when every `gⁿ ∈ N` | `GroupTheory/FiniteAbelian/Duality`, `GroupTheory/Exponent` | nothing sorried; the counting step of `thm:kummer-correspondence` (d) (`Field.kummerGalEquiv`, `Field.finrank_kummerExtension`, proved here, gcft-224) | proposed (→ `TechDebt.md` M28 (M22 until the worker's merge with `main` @ `6d6d9f0`, where gcft-126, gcft-115, gcft-117, gcft-196 and gcft-132 had meanwhile taken M22–M26); proofs ready; both import-minimal probes run by the worker and re-run by the reviewer at the gcft-224 review, 2026-11-22; S29 on the branch, S32 at the worker's merge with `main` @ `d21ac13`, where gcft-142, gcft-116 and gcft-194 had meanwhile taken S29–S31, renumbered S33 at its merge with `main` @ `b04818c`, where gcft-129 had taken S32, S34 at the reviewer's merge with `main` @ `9e1c1d8` at the gcft-224 approval review, where gcft-333 had meanwhile taken S33, and **S40** since the worker's merge with `main` @ `6d6d9f0` after that approval, where gcft-126, gcft-115, gcft-117, gcft-196 and gcft-132 had meanwhile taken S34–S38 — the gcft-224 task notes ("S33") and its `TechDebt.md` entries ("S33" / "S34", "M22"), kept verbatim, mean this row and M28; **S40** / **M28** since the second gcft-224 review's merge with `main` @ `7d997b2` (2026-11-22), where gcft-130 had meanwhile taken S39 and M27) |
 | S41 | Principal units of `ℤ_[p]` as `p`-th and `(p − 1)`-th powers (`PadicInt.exists_one_add_pow_mul_pow_eq`, `PadicInt.exists_pow_pred_eq`, `PadicInt.exists_pow_totient_eq`, `PadicInt.exists_pow_two_pow_eq`); `[ℤ_pˣ : 1 + p^r ℤ_p] = φ(p^r)` (`PadicInt.units_map_toZModPow_surjective`, `PadicInt.card_quotient_ker_units_map_toZModPow`); `ℚ_pˣ = p^ℤ ℤ_pˣ` (`Padic.exists_eq_zpow_mul_units`); `Φ_{p^r}` irreducible over `ℚ_[p]` (`Padic.irreducible_cyclotomic_prime_pow`); `(1 + c y)^p` with `p ∣ C(p, j)` factored out (`Nat.Prime.one_add_mul_pow_eq`) (proofs ready) | `NumberTheory/Padics/RingHoms` (or a new `NumberTheory/Padics/PrincipalUnits`), `NumberTheory/Padics/PadicIntegers`, `RingTheory/Polynomial/Cyclotomic/Eisenstein`, `Data/Nat/Choose/Dvd` | nothing sorried; the `ℚ_[p]` half of `thm:cyclotomic-norm-group` (proved at gcft-282; PR = move) | proposed (→ `TechDebt.md` M29, numbered at the gcft-282 review; filed by the gcft-282 worker, 2026-11-22; three import-minimal probes run by the worker and re-run by the reviewer at the gcft-282 review under `-DmaxSynthPendingDepth=3`, all clean and axiom-clean; the not-in-Mathlib greps re-run at `6c9a0a07` — genuine gaps) |
+| S42 | The product formula's norm form over Dedekind domains: `∏_v |x|_v = #(R ⧸ x)⁻¹` for any Dedekind `R` with finite quotients; `#(S ⧸ I) = #(R ⧸ relNorm I)` for separable extensions (Mathlib has only the `ℤ`-free case); `∏_w |x|_w = ∏_v |N_{L/K} x|_v`; for `𝔽_q(t)`: `v_∞` is surjective, `𝒪_∞` has residue field `𝔽_q`, `#(𝔽_q[t] ⧸ f) = q ^ deg f`, the product formula; `finprod` over a sum type | `RingTheory/Ideal/Norm/RelNorm`, `NumberTheory/NumberField/ProductFormula` (generalised to Dedekind domains), `FieldTheory/RatFunc/Valuation`, `RingTheory/Polynomial/…` (or `AdjoinRoot`), `Algebra/BigOperators/Finprod` | `thm:product-formula` (sorry-free since gcft-123) | proposed (→ `TechDebt.md` M30, numbered at the gcft-123 review; filed by the gcft-123 worker, 2026-11-22, as S41 on the branch (merged tree `main` @ `6af1996` + gcft-123); **S42** since the reviewer's merge with `main` @ `908975e` at the gcft-123 review, where gcft-282 had meanwhile taken S41 and M29 — the gcft-123 task notes ("S41"), kept verbatim, mean this row; proofs ready, all 24 names axiom-clean by the reviewer's own `#print axioms`) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -218,9 +219,10 @@ exists at the pin.
   the `haveI` — and `NumberField.AdeleRing (𝓞 K) K = InfiniteAdeleRing K × FiniteAdeleRing (𝓞 K) K` is then a product of
   locally compact spaces (`NumberField.InfiniteAdeleRing.locallyCompactSpace`). *Reviewer (gcft-118 review, 2026-11-22):*
   both probe statements re-run (`/tmp/gcft118-scratch/S5probe.lean`, `[propext, Classical.choice, Quot.sound]` on top of the
-  in-repo S3 copies) and both `#synth`s re-confirmed to fail at the pin; the entry graduates to `TechDebt.md` Part IV **M30**
-  (exact statements and target lines there; numbered M28 at the review, **M30** since the gcft-118 worker's merge with
-  `main` @ `908975e`, where gcft-224 and gcft-282 had meanwhile taken M28 and M29), with M1 (S2–S4) as its prerequisite
+  in-repo S3 copies) and both `#synth`s re-confirmed to fail at the pin; the entry graduates to `TechDebt.md` Part IV **M31**
+  (exact statements and target lines there; numbered M28 at the review, M30 since the gcft-118 worker's merge with
+  `main` @ `908975e`, where gcft-224 and gcft-282 had meanwhile taken M28 and M29, and **M31** since the second review's
+  merge with `main` @ `52d07e1`, 2026-11-22, where gcft-123 had meanwhile taken M30), with M1 (S2–S4) as its prerequisite
   PR.
 
 ### S6 — `K` discrete and cocompact in `𝔸_K`
@@ -301,6 +303,19 @@ pinned Mathlib `6c9a0a07`.
   `QuotientGroup.exponent_dvd_of_forall_pow_mem`). These do not use `Kˣⁿ ≤ Δ` either (`hΔ` is only passed on to
   `Field.kummerPairing_nondegenerate` and `Field.isGalois_kummerExtension`; the quotient is `Δ / (Δ ∩ Kˣⁿ)` in any
   case), so a Mathlib PR should drop it from them too.
+  Landed sorry-free at gcft-225 (`thm:kummer-correspondence`, the converse; with it the pre-split node is `\leanok`
+  and hard node 4 is closed): `Field.exists_kummerExtension_eq` (a finite abelian `L ⊆ Ω` of exponent dividing `n`
+  is `K(Δ^{1/n})` for `Δ = Lˣⁿ ∩ Kˣ`) and `Field.exists_apply_eq_algebraMap_mul` (Hilbert 90 for a character: for
+  any finite `L / K`, every `χ : Gal(L/K) →* Kˣ` is `σ ↦ σ(β)/β` for some `β ∈ Lˣ`, from Mathlib's
+  `groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units`). The converse goes by the Galois
+  correspondence, not by counting: an automorphism of `L` fixing `K(Δ^{1/n}) ≤ L` is killed by every character into
+  `μ_n` (`CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity` + Hilbert 90), so no finiteness of `Δ / Kˣⁿ` is
+  needed. It uses neither `[IsSepClosed Ω]` nor more of `hn` than `n ≠ 0`; a Mathlib PR should state it for any `Ω`
+  with `[NeZero n]` (that form compiles with the same proof, checked in a scratch). `Field.exists_apply_eq_algebraMap_mul`
+  is, statement for statement, M10 PR 3's `exists_apply_eq_algebraMap_mul` (root namespace there); here it costs the
+  non-public import `Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90` of `KummerTheory.lean` (M10
+  measured 524 more modules in the closure of `KummerExtension.lean`), so the Mathlib PR should prove it as M10 PR 3
+  does, by Dedekind independence (`linearIndependent_monoidHom`), and keep the target import-light.
 - **Not already in Mathlib.** `KummerExtension.lean` treats one generator (`isCyclic_tfae`, `autEquivRootsOfUnity`,
   `autEquivZmod`); no pairing, no multi-generator classification (grep `kummerPairing`, `KummerExtension` beyond the
   `K[n√a]` notation: none).
@@ -335,6 +350,13 @@ pinned Mathlib `6c9a0a07`.
   **S40** (S33 before the merge with `main` @ `9e1c1d8`, S34 before the merge with `main` @ `6d6d9f0`, S39 before the second review's merge with `main` @ `7d997b2`, where gcft-130 had taken S39 and M27) → `TechDebt.md` M28 (M22 before the `6d6d9f0` merge, M27 before the `7d997b2` merge); M14 records the PR shape (drop `Kˣⁿ ≤ Δ` from these too; state the node with `[NeZero n]`).
   Hard node 4 is now (a)–(d) closed, the converse (`exists_kummerExtension_eq`, Hilbert 90) open in gcft-225, which also
   owns the pre-split node's `\leanok`; the PR still waits for it.
+  *gcft-225 review (2026-11-22):* `Field.exists_kummerExtension_eq` and `Field.exists_apply_eq_algebraMap_mul` proved
+  (axiom-clean by the reviewer's own `#print axioms`; the pinned signature byte-identical to the scaffold; the gcft-225
+  paragraph above is accurate — its "any `Ω` with `[NeZero n]`" PR-shape claim was reproduced by the reviewer in a scratch:
+  same proof, axiom-clean, 0 warnings). `thm:kummer-correspondence` is `\leanok` and **hard node 4 is closed**; `TechDebt.md`
+  **M14** records the final PR shape (drop `[IsSepClosed Ω]` and state `[NeZero n]` for the converse; the character form of
+  Hilbert 90 from Mathlib's cocycle form or by Dedekind independence, as the import closure of `KummerExtension.lean`
+  decides; one PR with local-cft's M10). Nothing in this repo blocks the PR any longer — an operator/Track-D item.
 
 ### S10 — extensions of adic completions
 - **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Ramification.lean`.
@@ -1670,3 +1692,67 @@ S40)*
   `Mathlib.RingTheory.Polynomial.Cyclotomic.Eval`), `ProbeC.lean` (`PadicInt.exists_pow_pred_eq`, the units index, the
   `toZModPow` lemmas, `Padic.exists_eq_zpow_mul_units`, the two `ℤ_[2]` lemmas; imports
   `Mathlib.NumberTheory.Padics.RingHoms`, `Mathlib.RingTheory.Henselian`, `Mathlib.FieldTheory.Finite.Basic`).
+
+### S42 — the norm form of the product formula over Dedekind domains, and the product formula for `𝔽_q(t)` *(filed by the gcft-123 worker, 2026-11-22, on the merged tree `main` @ `6af1996` + gcft-123, where gcft-224 had taken S40; numbered S41 on the branch, **S42** since the reviewer's merge with `main` @ `908975e` at the gcft-123 review, where gcft-282 had meanwhile taken S41; → `TechDebt.md` M30)*
+- **Target.** (a) `Mathlib/RingTheory/Ideal/Norm/RelNorm.lean`, section `absNorm`: the separable generalisation of
+  `Ideal.absNorm_relNorm`. (b)–(c) `Mathlib/NumberTheory/NumberField/ProductFormula.lean` (or a new
+  `RingTheory/DedekindDomain/ProductFormula.lean`), generalising `NumberField.FinitePlace.prod_eq_inv_abs_norm_int`
+  from `𝓞 K` to any Dedekind domain with finite quotients, stated with `WithZeroMulInt.toNNReal (absNorm_ne_zero v)`
+  (equivalently `HeightOneSpectrum.adicAbv`). (d) `Mathlib/FieldTheory/RatFunc/Valuation.lean`, after
+  `inftyValuation.polynomial` (with S39 (c)). (e) `Mathlib/RingTheory/AdjoinRoot.lean` or `Polynomial/Quotient`.
+  (f) `Mathlib/Algebra/BigOperators/Finprod.lean`, next to `finprod_mem_union`.
+- **Statement.** (verbatim from `GlobalClassFieldTheory/Foundations/IdeleNorm.lean`, abbreviated binders)
+  ```lean
+  -- (a) `S / R` finite, Dedekind, `L / K` separable fraction fields, `R`, `S` infinite
+  theorem Ideal.absNorm_relNorm_of_isSeparable (K L : Type*) [...] [Algebra.IsSeparable K L]
+      (I : Ideal S) : absNorm (relNorm R I) = absNorm I
+  -- (b) `R` Dedekind with finite quotients, fraction field `K`
+  theorem IsDedekindDomain.HeightOneSpectrum.finprod_toNNReal_valuation_algebraMap_eq_inv_absNorm
+      {x : R} (hx : x ≠ 0) : ∏ᶠ v : HeightOneSpectrum R, WithZeroMulInt.toNNReal
+        (NumberField.HeightOneSpectrum.absNorm_ne_zero v) (v.valuation K (algebraMap R K x)) =
+        (Ideal.absNorm (Ideal.span {x}) : ℝ≥0)⁻¹
+  -- (c) with `hasFiniteMulSupport_toNNReal_valuation`, `finprod_toNNReal_valuation_mul`
+  theorem IsDedekindDomain.HeightOneSpectrum.finprod_toNNReal_valuation_eq_finprod_norm
+      {x : L} (hx : x ≠ 0) : ∏ᶠ w : HeightOneSpectrum S, WithZeroMulInt.toNNReal
+        (NumberField.HeightOneSpectrum.absNorm_ne_zero w) (w.valuation L x) =
+        ∏ᶠ v : HeightOneSpectrum R, WithZeroMulInt.toNNReal
+          (NumberField.HeightOneSpectrum.absNorm_ne_zero v) (v.valuation K (Algebra.norm K x))
+  -- (d) `𝔽_q(t)` at `∞`
+  theorem RatFunc.inftyValuation_surjective : Function.Surjective (inftyValuation Fq)
+  theorem RatFunc.exists_inftyValuation_sub_C_lt_one {g : RatFunc Fq}
+      (hg : inftyValuation Fq g ≤ 1) : ∃ c : Fq, inftyValuation Fq (g - C c) < 1
+  theorem RatFunc.natCard_residueField_valuationSubring_inftyValuation [Finite Fq] :
+      Nat.card (IsLocalRing.ResidueField (inftyValuation Fq).valuationSubring) = Nat.card Fq
+  theorem RatFunc.valuation_maximalIdeal_valuationSubring_inftyValuation :
+      (IsDiscreteValuationRing.maximalIdeal (inftyValuation Fq).valuationSubring).valuation
+        (RatFunc Fq) = inftyValuation Fq
+  instance RatFunc.instHasFiniteQuotientsValuationSubringInftyValuation [Finite Fq] :
+      Ring.HasFiniteQuotients (inftyValuation Fq).valuationSubring
+  theorem RatFunc.finprod_mul_finprod_toNNReal_valuation_eq_one [Finite Fq] {x : RatFunc Fq}
+      (hx : x ≠ 0) : (∏ᶠ v : HeightOneSpectrum Fq[X], ...) *
+        ∏ᶠ w : HeightOneSpectrum (inftyValuation Fq).valuationSubring, ... = 1
+  -- (e)
+  theorem Polynomial.absNorm_span_singleton (Fq : Type*) [Field Fq] [Finite Fq] {f : Fq[X]}
+      (hf : f ≠ 0) : Ideal.absNorm (Ideal.span {f}) = Nat.card Fq ^ f.natDegree
+  -- (f)
+  theorem finprod_sum_type {α β M : Type*} [CommMonoid M] {f : α ⊕ β → M}
+      (hf : f.HasFiniteMulSupport) : ∏ᶠ i, f i = (∏ᶠ a, f (Sum.inl a)) * ∏ᶠ b, f (Sum.inr b)
+  ```
+  (a) is Mathlib's proof of the `ℤ`-free case with `Ideal.relNorm_eq_pow_of_isMaximal` + `Ideal.absNorm_pow_inertiaDeg`
+  in place of the prime-number bookkeeping (the separability transported from `L / K` to the fraction rings as in
+  `Different.lean`); (b) is `prod_eq_inv_abs_norm_int`'s proof verbatim (it never used `𝓞 K`); (c) is (a) + (b) +
+  `relNorm_singleton` + `algebraMap_intNorm`, then `x = a / b`. A Mathlib function-field product formula would combine (c)
+  for `𝔽_q[t] ⊆ 𝒪_K` and `𝒪_∞ ⊆ 𝒪_{K,∞}` (S14) with (d).
+- **Not already in Mathlib.** At `6c9a0a07`: `Ideal.absNorm_relNorm` sits in the section `[Module.Free ℤ R]
+  [Module.Free ℤ S] [Module.Finite ℤ S]` of `RelNorm.lean`; `prod_eq_inv_abs_norm_int`, `prod_eq_inv_abs_norm` and
+  `prod_abs_eq_one` are stated for number fields only, and the only extension-compatibility result,
+  `equivHeightOneSpectrum_symm_apply_algebraMap`, is for elements of the base field (`e f` powers, no norm);
+  `RatFunc/Valuation.lean` stops at `inftyValuation.X_inv` (no surjectivity, no residue field); `Finprod.lean` has no
+  sum-type lemma (only `Fintype.prod_sum_type`). Under `import Mathlib`, `exact?` fails on (d)'s surjectivity and residue
+  field statements, on (e) and on (f) (`/tmp/gcft123/probe.lean`).
+- **Retires here.** Nothing sorried any more: it is the content of `thm:product-formula`
+  (`IsGlobalField.IdeleGroup.absValue_unitEmbedding`, proved at gcft-123 in `Foundations/IdeleNorm.lean`, axiom-clean);
+  the instances on `FunctionField.ringOfIntegersAtInfinity` proved there (`IsIntegralClosure`, `Module.Finite` over
+  `𝒪_∞`, `Ring.HasFiniteQuotients`) ship with S14.
+- **Status.** proposed (proofs ready; all 24 `\lean{}` names of `thm:product-formula` `[propext, Classical.choice,
+  Quot.sound]` in a `lake env lean` scratch on the gcft-123 tree).
