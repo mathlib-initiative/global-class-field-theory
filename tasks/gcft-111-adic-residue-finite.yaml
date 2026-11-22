@@ -114,3 +114,30 @@ notes: |
   decls / 517 sorryAx; 291 sorry notices; 0 own-module warnings; pins unchanged);
   `blueprint_dag_check.py` (static) OK (37 `\leanok` / 182 to-prove, depth 41);
   `blueprint_uses_walk.py`: 0 real unreachable pairs (same 4 aux artifacts / 12 upstream names).
+
+  Second merge revision 2026-11-22 (orchestrator feedback: merge race again; main had received
+  gcft-103, gcft-226, gcft-143, gcft-201, gcft-101, the ops commit 8242008, gcft-191, gcft-331, gcft-105,
+  gcft-107, gcft-119 and gcft-127 since @8028bcf): ran `git merge main` on this branch; no proof work
+  redone. main moved three times during the resolution (@67e8f45 -> @d6d3f56 -> @b949c24 -> @27c1400);
+  each uncommitted resolution was aborted and redone, so this is one merge commit (against @27c1400).
+  Lean, blueprint, task files, scripts, `upstream/`, `annotations.json` and TechDebt.md Part IV merged
+  cleanly; `git diff main -- GlobalClassFieldTheory/` is byte-identical to the reviewed diff. Four
+  bookkeeping conflicts: `scripts/.sorry-baseline` and `dashboard/SUMMARY.md` regenerated on the merged
+  tree (`sorry_census.py --set-baseline` -> 346 = 349 - 3; `dashboard/generate.py`);
+  `dashboard/upstream-suggestions.md` index rows S1 (main's) and S2 (this branch's "drafted") taken each
+  from the side that edited it; `TechDebt.md` by the union rule (main's Part II notes and Part III entries
+  verbatim first, then this branch's three notes and two entries verbatim from daa4606, then a labelled
+  Part II merge note and a separate Part III merge entry; the mirror paragraph and frontier row re-synced
+  as a worker sync; checked section by section by a script). Also `tasks/gcft-03-dagcheck-proved-leanok.yaml`:
+  scope += `thm:adic-residue-finite` (5 names) and the nodes of gcft-105 and gcft-127 (the re-count their
+  and gcft-107's reviews left open), 29 names; `depends_on` += gcft-105, gcft-111, gcft-127. Merged-tree
+  validation: `lake build` green; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 346
+  <= 346; axiom sweep 1048 decls / 470 sorryAx; 278 sorry notices; 0 own-module warnings; pins
+  unchanged); `lake env lean` of the module from source: 0 errors, its 7 sorry notices; `#print axioms`
+  on the node's 5 names: [propext, Classical.choice, Quot.sound]; kernel-environment closure walk
+  (`env.toKernelEnv`, per the gcft-105 Part II note, superseding the review's elab-level walk): 26 558
+  constants, Mathlib/Init/Batteries/Aesop + 11 of this module, 0 dependency constants;
+  `blueprint_dag_check.py` static OK (46 `\leanok` / 173 to-prove, 610 names, depth 41), `--lean` fails
+  on exactly the 29 in-repo `\leanok` names (known false alarm, gcft-03); `blueprint_uses_walk.py` 0 real
+  unreachable pairs (same residual FAIL); both open proposals' adoption diffs `git apply --check` OK; PDF
+  44 pages, 0 errors; `tend-task verify tasks` valid.

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-127-s-ideles
 title: "Ch0 Foundations: S-idèles J_{K,S} are an open subgroup"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-103-global-field
@@ -58,4 +58,45 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  DONE (gcft-127, 2026-11-22). `IsGlobalField.IdeleGroup.isOpen_sIdeles` is proved and axiom-clean
+  (`propext`, `Classical.choice`, `Quot.sound`; `#print axioms` in a scratch importing the module, and the
+  gate's kernel sweep). Its signature is unchanged. Route ("work directly with the unit-group topology"):
+  - `U_S = {a : AdeleRing K | ∀ v, v ∉ S → a v ∈ v.integers}` is open in the restricted product by
+    Mathlib's `RestrictedProduct.isOpen_forall_imp_mem`, fed with the `Fact` instance
+    `IsGlobalField.Place.isOpen_integers` (every `𝒪_v` open in `K_v`; `⊤` at the archimedean places).
+  - `J_{K,S} = Units.val ⁻¹' U_S ∩ (fun x ↦ ↑x⁻¹) ⁻¹' U_S` (`Set.ext` + `forall₂_and`), open by
+    `Units.continuous_val` and `Units.continuous_coe_inv` (the units topology is induced by `x ↦ (x, x⁻¹)`).
+  The homeomorphism `IdeleGroup.homeomorphRestrictedProduct` (gcft-119) is NOT used: its continuity fields
+  are still `sorry`, so going through it would have made this theorem depend on `sorryAx`.
+
+  One new sorry-free API lemma, immediately above its user and added to the `\lean{}` list of
+  `def:s-ideles`: `IsGlobalField.IdeleGroup.mem_sIdeles` (`K` implicit via `variable {K} in`):
+  `x ∈ sIdeles K S ↔ ∀ v ∉ S, (x : AdeleRing K) v ∈ v.integers ∧ ((x⁻¹ : IdeleGroup K) : AdeleRing K) v ∈
+  v.integers` (`simp only [sIdeles, Subgroup.mem_iInf, Subgroup.mem_comap, Submonoid.mem_units_iff]`, then
+  `rfl` on the component of `Units.map`). It is the membership API for the follow-up tasks
+  gcft-128 (`iSup_sIdeles_eq_top`) and gcft-129 (`unitEmbedding_mem_sIdeles_iff`). No import change, no
+  `attribute [local instance]`, no `set_option`, no strict marker: debt delta 0. No other project
+  declaration uses `isOpen_sIdeles`, so no downstream declaration changes status.
+
+  Blueprint: `def:s-ideles` gets `\leanok` on its statement and a new `proof` environment (`\leanok`,
+  the openness argument); the statement text now describes `sIdeles` and `mem_sIdeles` explicitly.
+  `python3 scripts/blueprint_dag_check.py` (static) -> OK (220 nodes, 44 `\leanok`, 605 `\lean` names,
+  depth 41). `--lean` -> FAILED only on the known check-6 false alarm for proved in-repo `\leanok` names:
+  22 names on this tree, now including `sIdeles`, `mem_sIdeles` and `isOpen_sIdeles`. The two-tier check
+  of gcft-03-dagcheck-proved-leanok (complete on its branch @8b2ab21, not yet in main) accepts them: its
+  `blueprint_dag_check.py` + `axiom_sweep.lean`, run on this tree in place and then restored with
+  `git checkout`, print `blueprint DAG check: OK` with "260 \leanok names resolve: 238 reused upstream, 22
+  proved in-repo (axioms within propext, Classical.choice, Quot.sound)". gcft-03's task file is not edited
+  here: its worker has finished, and editing it would only add a merge conflict. Blueprint PDF (latexmk
+  on a /tmp copy of `blueprint/src`): 44 pages, 0 errors, 0 undefined references.
+
+  Census 354 -> 353. Before committing, this branch fast-forwarded to main @67e8f45 (gcft-105), so the fall
+  is main's 354 minus this task's 1. TechDebt.md is not edited by this task.
+
+  Validation on the final tree (HEAD on top of main @67e8f45):
+  - `lake build` green, 0 own-module warnings, 283 `declaration uses sorry` notices.
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (axiom sweep: 1039 project declarations,
+    475 use `sorryAx`; census 353 <= baseline 353; 0 strict sites; pins locked).
+  - `tend-task verify tasks` -> task set is valid.

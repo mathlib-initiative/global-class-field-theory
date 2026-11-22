@@ -36,6 +36,9 @@ quotient by the principal idèles (NSW VIII §1: `I_k = ∏'_𝔭 k_𝔭ˣ`, `C_
 * `IsGlobalField.AdeleRing.instLocallyCompactSpace`: `𝔸_K` is locally compact.
 * `IsGlobalField.AdeleRing.discreteTopology_principalSubgroup`,
   `IsGlobalField.AdeleRing.compactSpace_quotient`: `K ⊆ 𝔸_K` is discrete and cocompact.
+* `RestrictedProduct.continuous_unitsEquiv`, `RestrictedProduct.continuous_unitsEquiv_symm`: for a
+  restricted product with respect to open submonoids, the canonical isomorphism from its units to
+  the restricted product of the unit groups is a homeomorphism.
 * `IsGlobalField.IdeleGroup.discreteTopology_principalSubgroup`,
   `IsGlobalField.IdeleGroup.isClosed_principalSubgroup`,
   `IsGlobalField.IdeleClassGroup.instT2Space`.
@@ -47,7 +50,9 @@ This file formalises the section "Adèles and idèles" of blueprint chapter `cha
 `thm:finite-adele-locally-compact`, `thm:idele-topology`, `thm:adele-discrete-cocompact`). The
 comparison isomorphisms are `sorry`-valued continuous `K`-algebra isomorphisms pinned by their
 componentwise description (`NumberField.AdeleRing.isGlobalFieldRingEquiv_apply`,
-`FunctionField.adeleRingEquiv_apply`).
+`FunctionField.adeleRingEquiv_apply`). The two `RestrictedProduct` lemmas hold for any restricted
+product; they are stated in the namespace Mathlib would use, directly above their only user
+`IsGlobalField.IdeleGroup.homeomorphRestrictedProduct`.
 
 ## References
 
@@ -163,16 +168,84 @@ instance AdeleRing.instLocallyCompactSpace [IsGlobalField K] :
     LocallyCompactSpace (AdeleRing K) :=
   sorry
 
+/-- **Units of a restricted product: `unitsEquiv` is continuous.** Let the `R i` be monoids with
+topologies and the `B i` open submonoids. The canonical isomorphism `RestrictedProduct.unitsEquiv`,
+from the units of `Πʳ i, [R i, B i]` (Mathlib's topology on units, induced by `x ↦ (x, x⁻¹)`) to
+the restricted product of the `(R i)ˣ` with respect to the `(B i)ˣ`, is continuous.
+
+Proof: fix a unit `u`, and let `T` be the cofinite set of indices `i` with `u i ∈ (B i)ˣ`. The units
+`w` with `w i ∈ B i` and `w⁻¹ i ∈ B i` for all `i ∈ T` form an open neighbourhood of `u` (the `B i`
+are open). On it, `unitsEquiv` factors through the restricted product along `𝓟 T`, which carries the
+product topology, and each component `w ↦ w i ∈ (R i)ˣ` is continuous. (Not in NSW: one half of
+the identification of the idèle topology in NSW VIII §1, stated for any restricted product, in the
+namespace Mathlib would use.) -/
+-- blueprint: thm:idele-topology
+theorem _root_.RestrictedProduct.continuous_unitsEquiv {ι : Type*} {R : ι → Type*}
+    [∀ i, Monoid (R i)] [∀ i, TopologicalSpace (R i)] {S : ι → Type*}
+    [∀ i, SetLike (S i) (R i)] [∀ i, SubmonoidClass (S i) (R i)] {B : ∀ i, S i}
+    (hB : ∀ i, IsOpen (B i : Set (R i))) :
+    Continuous (RestrictedProduct.unitsEquiv R (B := B) (𝓕 := Filter.cofinite)) := by
+  refine continuous_iff_continuousAt.2 fun u => ?_
+  -- `T`: the cofinite set of indices at which `u` is a unit of `B i`
+  let T : Set ι := {i | u.val i ∈ B i ∧ (u⁻¹).val i ∈ B i}
+  have hT : Filter.cofinite ≤ Filter.principal T :=
+    Filter.le_principal_iff.2 (RestrictedProduct.unitsEquiv R u).property
+  -- `U`: the open neighbourhood of `u` of units which, with their inverses, are integral at `T`
+  let W : Set (Πʳ i, [R i, B i]) := {x | ∀ i, i ∈ T → x.val i ∈ B i}
+  have hW : IsOpen W := RestrictedProduct.isOpen_forall_imp_mem hB
+  let U : Set (Πʳ i, [R i, B i])ˣ := Units.val ⁻¹' W ∩ (fun w => (w⁻¹).val) ⁻¹' W
+  have hU : IsOpen U :=
+    (hW.preimage Units.continuous_val).inter (hW.preimage Units.continuous_coe_inv)
+  refine ContinuousOn.continuousAt ?_ (hU.mem_nhds ⟨fun _ hi => hi.1, fun _ hi => hi.2⟩)
+  -- on `U`, `unitsEquiv` factors through the `𝓟 T`-restricted product (product topology)
+  let g : U → Πʳ i, [(R i)ˣ, (Submonoid.ofClass (B i)).units]_[Filter.principal T] := fun w =>
+    ⟨fun i => RestrictedProduct.unitsEquiv R w.val i,
+      fun i hi => ⟨w.property.1 i hi, w.property.2 i hi⟩⟩
+  have hg : Continuous g := by
+    refine RestrictedProduct.continuous_rng_of_principal.2 (continuous_pi fun i => ?_)
+    rw [Units.continuous_iff]
+    exact ⟨((RestrictedProduct.continuous_eval i).comp Units.continuous_val).comp
+        continuous_subtypeVal,
+      ((RestrictedProduct.continuous_eval i).comp Units.continuous_coe_inv).comp
+        continuous_subtypeVal⟩
+  exact continuousOn_iff_continuous_domRestrict.2
+    ((RestrictedProduct.continuous_inclusion hT).comp hg)
+
+/-- **Units of a restricted product: the inverse of `unitsEquiv` is continuous**, for any filter.
+A map into the units of a monoid with a topology is continuous iff it is continuous into the monoid
+and so is its pointwise inverse (`Units.continuous_iff`). Here these two maps are the
+`RestrictedProduct.mapAlong` of the continuous maps `Units.val` and `u ↦ ↑u⁻¹`, which send `(B i)ˣ`
+into `B i`. (Not in NSW: the other half of the identification of the idèle topology in NSW VIII §1,
+stated for any restricted product, in the namespace Mathlib would use.) -/
+-- blueprint: thm:idele-topology
+theorem _root_.RestrictedProduct.continuous_unitsEquiv_symm {ι : Type*} {R : ι → Type*}
+    [∀ i, Monoid (R i)] [∀ i, TopologicalSpace (R i)] {S : ι → Type*}
+    [∀ i, SetLike (S i) (R i)] [∀ i, SubmonoidClass (S i) (R i)] {B : ∀ i, S i}
+    {𝓕 : Filter ι} :
+    Continuous (RestrictedProduct.unitsEquiv R (B := B) (𝓕 := 𝓕)).symm := by
+  rw [Units.continuous_iff]
+  exact ⟨RestrictedProduct.mapAlong_continuous (fun i => (R i)ˣ) R id Filter.tendsto_id
+      (fun _ u => u.val) (A₁ := fun i => (Submonoid.ofClass (B i)).units) (A₂ := fun i => B i)
+      (Filter.Eventually.of_forall fun _ _ hu => hu.1) fun _ => Units.continuous_val,
+    RestrictedProduct.mapAlong_continuous (fun i => (R i)ˣ) R id Filter.tendsto_id
+      (fun _ u => (u⁻¹ : (R _)ˣ).val) (A₁ := fun i => (Submonoid.ofClass (B i)).units)
+      (A₂ := fun i => B i) (Filter.Eventually.of_forall fun _ _ hu => hu.2)
+      fun _ => Units.continuous_coe_inv⟩
+
 /-- The unit-group topology on `J_K` is the restricted-product topology of the `K_vˣ` with respect
 to the `𝒪_vˣ`: the canonical group isomorphism `RestrictedProduct.unitsEquiv` is a homeomorphism
-(NSW VIII §1). -/
+(NSW VIII §1). Deviation from NSW: NSW gives `I_k = ∏'_𝔭 k_𝔭ˣ` the restricted-product topology by
+definition, while here `J_K` is the unit group of `𝔸_K` with Mathlib's topology on units, and this
+isomorphism identifies the two. Continuity in both directions is
+`RestrictedProduct.continuous_unitsEquiv` (the `𝒪_v` are open in `K_v`) and
+`RestrictedProduct.continuous_unitsEquiv_symm`. -/
 -- blueprint: thm:idele-topology
 def IdeleGroup.homeomorphRestrictedProduct :
     IdeleGroup K ≃ₜ*
       Πʳ v : Place K, [(v.completion)ˣ, (Submonoid.ofClass v.integers).units] :=
   { RestrictedProduct.unitsEquiv (fun v : Place K => v.completion) with
-    continuous_toFun := sorry
-    continuous_invFun := sorry }
+    continuous_toFun := RestrictedProduct.continuous_unitsEquiv Place.isOpen_integers.out
+    continuous_invFun := RestrictedProduct.continuous_unitsEquiv_symm }
 
 /-- The principal idèles form a discrete subgroup of `J_K` (NSW VIII §1: "`kˣ` is a discrete,
 closed subgroup"). -/

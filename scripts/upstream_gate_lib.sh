@@ -340,7 +340,7 @@ ugl_cft_classify_warnings() {
 #     UGL_SUMMARY             multi-line human/PR-body summary block
 ugl_run_gate() {
   local dep="$1" scratch="$2" base="$3" patch="$4" baseline="$5" logdir="$6"
-  local rc headers dash_note="" dirty_dash=""
+  local rc dash_note="" dirty_dash=""
   UGL_RESULT=FAIL; UGL_GATE_LINE=""; UGL_WARNINGS=0; UGL_UNEXPECTED_WARNINGS=0
   UGL_BANNED="n/a"; UGL_STRICT_BEFORE="${baseline:-n/a}"; UGL_STRICT_AFTER="n/a"
   UGL_HEADERS_CHANGED=0; UGL_FAIL_REASONS=""; UGL_SUMMARY=""
@@ -409,8 +409,10 @@ ugl_run_gate() {
   esac
 
   ugl_step "(gate) statement-change detector ($(git -C "$scratch" rev-parse --short "$base" 2>/dev/null)..HEAD, *.lean)"
-  headers="$(ugl_statement_headers "$scratch" "$base")"
-  printf '%s\n' "$headers" | tee -- "$logdir/statement-headers.txt"
+  # Called in THIS shell (not in a `$(...)` substitution or a pipeline): `ugl_statement_headers`
+  # sets UGL_HEADERS_CHANGED, which a subshell would discard, so the summary always said 0.
+  ugl_statement_headers "$scratch" "$base" > "$logdir/statement-headers.txt"
+  cat -- "$logdir/statement-headers.txt"
 
   if [[ ${#reasons[@]} -eq 0 ]]; then UGL_RESULT=PASS; else UGL_RESULT=FAIL; fi
   UGL_FAIL_REASONS="$(printf '%s\n' "${reasons[@]:-}" | grep . || true)"
