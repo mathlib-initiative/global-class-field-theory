@@ -1,5 +1,5 @@
 diff --git a/GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean b/GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean
-index 8c69de1..24ad3a1 100644
+index 2c269ed..8e7f80c 100644
 --- a/GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean
 +++ b/GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean
 @@ -6,6 +6,7 @@ Authors: Global Class Field Theory contributors
@@ -10,7 +10,7 @@ index 8c69de1..24ad3a1 100644
  
  /-!
  # Tate cohomology of finite groups, products and filtered colimits
-@@ -18,19 +19,21 @@ pieces of homological algebra behind NSW (8.1.2), `Ĥ^q(G, J_L) = ⊕_v Ĥ^q(G_w
+@@ -18,23 +19,25 @@ pieces of homological algebra behind NSW (8.1.2), `Ĥ^q(G, J_L) = ⊕_v Ĥ^q(G_w
  ## Main definitions
  
  * `TateCohomology.tateCohomologyPiIso`: `Ĥ^q(G, ∏_i A_i) ≅ ∏_i Ĥ^q(G, A_i)`.
@@ -27,19 +27,25 @@ index 8c69de1..24ad3a1 100644
  ## Implementation notes
  
 -This file formalises the nodes `thm:tate-cohomology-pi` and `thm:tate-cohomology-colimit` of
--blueprint chapter `chap:idele-cohomology` (hard node 2 (b), (c)). Both are dependency-change
--candidates for CFT_clean (spec brief §4), built here first. The colimit statement is phrased for an
--arbitrary filtered diagram of `G`-modules (a directed union of submodules being a special case).
+-blueprint chapter `chap:idele-cohomology` (hard node 2 (b), (c)). Both are dependency changes for
+-CFT_clean (spec brief §4). The product statement is proved upstream, with exactly this statement,
+-by the proposal `upstream/cft/0001-tate-cohomology-pi` (CFT_clean
 +This file formalises the node `thm:tate-cohomology-pi` of blueprint chapter
-+`chap:idele-cohomology` (hard node 2 (b)), a dependency-change candidate for CFT_clean (spec brief
-+§4), built here first. The node `thm:tate-cohomology-colimit` (hard node 2 (c)) landed in CFT_clean
++`chap:idele-cohomology` (hard node 2 (b)), a dependency change for CFT_clean (spec brief §4). The
++product statement is proved upstream, with exactly this statement, by the proposal
++`upstream/cft/0001-tate-cohomology-pi` (CFT_clean
+ `CFT/RepresentationTheory/Homological/TateCohomology/Products.lean`); the declaration here stays a
+ sorried placeholder until the operator's pin bump, which deletes it (adoption diff in that
+-proposal's README). The colimit statement is phrased for an arbitrary filtered diagram of
+-`G`-modules (a directed union of submodules being a special case).
++proposal's README). The node `thm:tate-cohomology-colimit` (hard node 2 (c)) landed in CFT_clean
 +(upstream proposal `upstream/cft/0002-tate-cohomology-colimit`) and is imported; its statement is
 +phrased for an arbitrary filtered diagram of `G`-modules (a directed union of submodules being a
 +special case).
  
  ## References
  
-@@ -59,14 +62,4 @@ def tateCohomologyPiIso {ι : Type u} (A : ι → Rep.{u} k G) (n : ℤ) :
+@@ -65,14 +68,4 @@ def tateCohomologyPiIso {ι : Type u} (A : ι → Rep.{u} k G) (n : ℤ) :
      tateCohomology (∏ᶜ A) n ≅ ∏ᶜ fun i => tateCohomology (A i) n :=
    sorry
  
@@ -55,10 +61,10 @@ index 8c69de1..24ad3a1 100644
 -
  end TateCohomology
 diff --git a/blueprint/src/content.tex b/blueprint/src/content.tex
-index 5acdc32..ccfa1db 100644
+index d7a4567..aaf06bf 100644
 --- a/blueprint/src/content.tex
 +++ b/blueprint/src/content.tex
-@@ -1305,13 +1305,16 @@ many $v\in S$.
+@@ -1536,13 +1536,16 @@ many $v\in S$.
  \begin{theorem}[Tate cohomology commutes with directed unions]
  \label{thm:tate-cohomology-colimit}
  \lean{TateCohomology.isColimitTateCohomologyOfIsFiltered}

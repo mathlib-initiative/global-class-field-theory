@@ -352,12 +352,48 @@ notes: |
       regenerated; it differs from `main`'s only in the proposals line (3 -> 4). The baseline is 323 (`main`'s). The
       labelled texts (*Sync addendum*, merge note, Part III entry "fourth to seventh merges") cover all four merges.
       `main` did not touch the gate library, `upstream_check.sh` or the proposal, so run 2818736's PASS stands.
-  - Gate on the final merged tree (`main` @ `bbbf90d`; regenerated `SUMMARY.md` staged, baseline re-set to 323 =
-    `main`'s): **GLOBAL-CFT GATE PASS**. Build 10936 jobs; census 323 <= 323; dashboard fresh (323; 4 open proposals);
+      Merge commit `b0a6397`.
+    - **Eighth merge.** `main` then moved to `f628403` (gcft-173, proposal `upstream/cft/0001-tate-cohomology-pi`),
+      and it was merged in session 5 as well. Conflicts: `TechDebt.md` (proposals paragraph head, reserved list, Part
+      II tail, Part III tail), `dashboard/upstream-suggestions.md` and `dashboard/SUMMARY.md`. Lean, the blueprint and
+      the task files merged clean (gcft-173 changed only docstrings in `TateCohomology.lean`).
+      - `TechDebt.md`, by the union rule, `main` first. The proposals paragraph lists **5** open proposals, this one
+        first. Its session-4 clause now says that 0004 landed as PR #63 with §G45, so this entry becomes §G46, or
+        §G47 if 0001 is cut first. The reserved list loses both `cft` entries, since 0001 and 0002 are both filed.
+        In Part II and Part III, gcft-173's notes and its nine entries come first, then the branch's. git reported
+        both tails as conflicts, so nothing needed reordering. Mechanical checks against `f628403`, `b0a6397` and
+        `a5690b2` pass as before.
+      - `dashboard/upstream-suggestions.md`: gcft-173's S25 landed first, so this proposal's entry is now **S26**
+        (index row and section; numbering note extended).
+      - `SUMMARY.md` regenerated: it differs from `main`'s only in the proposals line (4 -> 5). The baseline is 323
+        (`main`'s).
+      - `adoption.diff`: gcft-173 rewrote the "Implementation notes" paragraph of `TateCohomology.lean`, so the first
+        file's docstring hunk no longer applied. It is rebased: gcft-173's sentences are kept verbatim, and only the
+        parts about the colimit node change. The import, the deletion of the declaration, and the `content.tex` and
+        `blueprint_dag_check.py` hunks are unchanged apart from line numbers. `git apply --check` on the merged tree
+        is clean, with no offsets. The README's inline copy equals the file. Its step 2 and dry-run paragraph say how
+        the diff interacts with 0001's prose adoption, which edits the same paragraph: apply this diff first, then
+        0001's steps by hand.
+      - Cut-time fact: CFT_clean's `main` is now `66d91e10` (PR #63 = 0004, with §G45), so this series' §G45
+        collides. The series is not re-cut: the brief assigns renumbering to the cutter, and gcft-173's fifth review
+        ruled the same for 0001 (Part II note **A series' provisional §G number goes stale …**). `git am --3way` was
+        rehearsed on `66d91e10` in a throwaway clone, deleted afterwards, with CFT_clean's `jsonunion` driver
+        configured:
+        - commit 1 applies (the driver merges the two `new_modules` entries; without it, git reports a textual
+          conflict in `reshaped_modules.json`);
+        - commit 2 stops on the adjacent `TechDebt.md` insert (§G44 + §G45 / §G45);
+        - commit 3 stops on the two dashboard files, and regenerating them gives strict 792, `respectTransparency` 431
+          and `totalModules` 1269.
+        The README's cutting notes now say this and list the strings to rename.
+      - The series, the proposal's Lean and the `cft` pin are unchanged, and `main` did not touch the gate library or
+        `upstream_check.sh`, so run 2818736's PASS stands.
+  - Gate on the final merged tree (`main` @ `f628403`; regenerated `SUMMARY.md` staged, baseline re-set to 323 =
+    `main`'s): **GLOBAL-CFT GATE PASS**. Build 10936 jobs; census 323 <= 323; dashboard fresh (323; 5 open proposals);
     aggregator OK; AXIOM SWEEP PASS, 1219 decls / 407 sorryAx; anchoring OK; naming OK; own-module warnings 0, 257
     sorry notices; 0 strict sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`. The gate had also
     passed on the `2c9ce6d` merge (10930 jobs; 327; 1171 / 411; 261), the `fad94cd` merge (10932; 325; 1206 / 409;
-    259) and the `5708b6d` merge (10932; 324; 1207 / 408; 258). On the `2c9ce6d` merge, the first gate attempt failed
-    (2b) only because the regenerated `SUMMARY.md` was not yet staged during the merge.
+    259), the `5708b6d` merge (10932; 324; 1207 / 408; 258) and the `bbbf90d` merge (10936; 323; 1219 / 407; 257). On
+    the `2c9ce6d` merge, the first gate attempt failed (2b) only because the regenerated `SUMMARY.md` was not yet
+    staged during the merge.
   - Still kept (rule 8 (d)): `TateCohomology.isColimitTateCohomologyOfIsFiltered` is sorried and anchored; census
     delta 0. At the pin bump the census falls by 1 (323 -> 322 on this tree).

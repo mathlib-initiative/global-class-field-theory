@@ -1504,13 +1504,18 @@ $J_{L,S}=\prod_{v\in S}J_L(v)\times\prod_{v\notin S}U_L(v)$, a sub-$\Gal(L/K)$-m
 \lean{TateCohomology.tateCohomologyPiIso}
 \uses{def:galois-units-rep}
 For a finite group $G$ and any family of $G$-modules $(A_i)$,
-$\Hhat^q(G,\prod_iA_i)\cong\prod_i\Hhat^q(G,A_i)$. (NSW (8.1.2) proof. Dependency-change candidate for
-CFT\_clean; built here first.)
+$\Hhat^q(G,\prod_iA_i)\cong\prod_i\Hhat^q(G,A_i)$. (NSW (8.1.2) proof. Dependency change for
+CFT\_clean: proposal \texttt{upstream/cft/0001-tate-cohomology-pi}, which proves exactly this
+statement in \texttt{CFT/RepresentationTheory/Homological/TateCohomology/Products.lean}; the node is
+re-pointed to the CFT\_clean declaration at the pin bump.)
 \end{theorem}
 \begin{proof}
 The complete standard resolution of a finite group is degreewise finitely generated free, so
 $\mathrm{Hom}_G(P_\bullet,\prod A_i)=\prod\mathrm{Hom}_G(P_\bullet,A_i)$, and homology commutes with
-products of abelian groups.
+products of abelian groups. In Lean: the Tate complex is the module of inhomogeneous cochains
+$\mathrm{Map}(G^m,A)$ in degree $m\ge0$ and of inhomogeneous chains $\bigoplus_{G^m}A$ in degree
+$-m-1$, both commuting with products degreewise ($G^m$ finite); limits of complexes are computed
+degreewise, and homology preserves products because products are exact in $k$-modules (AB4*).
 \end{proof}
 
 \begin{theorem}[Cohomology of $S$-id\`eles]

@@ -95,15 +95,27 @@ spine brief; brief §4 lists it as a CFT_clean dependency change). Global nodes:
 
 Three things to know when cutting the PR from this series:
 
-* **The §G number is provisional.** The worker brief numbers the entry after the highest §G on
-  CFT_clean's *current* `main`. That is §G44 (proposal 0003 = PR #62, `822d37df`, merged after this
-  series' base), hence §G45 and not the §G44 that the pinned rev would suggest. Another in-flight
-  proposal (`0004-herbrand-lattice`) also drafts §G45, so the cutter renumbers whichever lands
-  second.
+* **The §G number is provisional, and it now collides.** The worker brief numbers the entry after
+  the highest §G on CFT_clean's *current* `main`. When the series was written that was §G44
+  (proposal 0003 = PR #62, `822d37df`, merged after this series' base), hence §G45 and not the §G44
+  that the pinned rev would suggest. Since then proposal `0004-herbrand-lattice` has landed as PR #63
+  (`66d91e10`) with its own entry as §G45. As the brief provides, the cutter renumbers this one:
+  §G46, or §G47 if `0001-tate-cohomology-pi` (which also takes §G46) is cut first. The strings to
+  rename are the `### G45.` heading and the `§G45`/`G45:` in the subjects and messages of commits 2
+  and 3. The entry's body cites only §G43 and §G44.
 * **The bookkeeping hunks need a 3-way resolution against current `main`.** They apply cleanly on
-  the base `e73f1a875`. On `main`, #62's §G44 sits at the same place in `TechDebt.md` (both insert
-  after §G43), and #62's dashboard commit moved the same stamp lines. Resolve `TechDebt.md` by
-  keeping both entries (§G44 first), then re-run `python3 dashboard/generate.py` for the dashboard.
+  the base `e73f1a875`. Rehearsed on `main` @ `66d91e10`, with `git am --3way` in a throwaway clone
+  and CFT_clean's `jsonunion` merge driver configured
+  (`merge.jsonunion.driver = python3 scripts/json_union_merge.py %O %A %B`, as `.gitattributes`
+  names it):
+  1. Commit 1 applies. The driver merges its `new_modules` entry next to #63's. Without the driver,
+     git reports a textual conflict in `tasks/sources/reshaped_modules.json`; resolve it by keeping
+     both entries.
+  2. Commit 2 stops on `TechDebt.md`, where #62's §G44 and #63's §G45 sit at the same place (all
+     three insert after §G43). Keep every entry, this one last and renumbered.
+  3. Commit 3 stops on the two dashboard files. Re-run `python3 dashboard/generate.py`. In the
+     rehearsal this gave strict 792, `respectTransparency` 431 and `totalModules` 1269: the pin's
+     1267, plus #63's module, plus this one.
 * **`series.patch` is 11.9 MB.** `index.html` keeps its data in one JSON line of about 5.9 MB, and
   a text diff carries that line twice (`-` and `+`). The stamp names the §G45 commit as it was
   created in the authoring clone (`aee3ea2c`). `git am` re-creates the commits with new hashes, so
@@ -127,7 +139,11 @@ the new CFT_clean module, so the bump and the adoption land together:
    reused upstream names. Its `--lean` probe imports that list beside the root module. Since
    gcft-03 (`d7a7591`) the root is imported too, and after this step it reaches the new module, so
    the line is redundant for resolution; it keeps the list complete. The hunk was rebased onto that
-   list when the branch merged `main` @ `2c9ce6d`; the other two hunks are unchanged;
+   list when the branch merged `main` @ `2c9ce6d`. The `TateCohomology.lean` docstring hunk was
+   rebased when the branch merged `main` @ `f628403`. There, proposal 0001 (gcft-173) had rewritten
+   the module docstring's "Implementation notes" to describe `thm:tate-cohomology-pi` as proved
+   upstream. The hunk now keeps those sentences verbatim and changes only the parts about the
+   colimit node. The `content.tex` hunk is unchanged apart from its line numbers;
 3. `python3 scripts/sorry_census.py --set-baseline` (the census falls by exactly 1: the deleted
    declaration's single anchored `sorry`; 369 → 368 in the dry run below, on `main@7ecaccb`),
    `python3 dashboard/generate.py`, and delete this directory
@@ -147,13 +163,16 @@ rebuilt), `#print axioms TateCohomology.isColimitTateCohomologyOfIsFiltered` =
 `[propext, Classical.choice, Quot.sound]`, `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE
 PASS` (census 368 ≤ 368, axiom sweep 1017 decls, anchoring, naming, debt, pins), and
 `python3 scripts/blueprint_dag_check.py --lean` → `lean: all 239 \leanok names resolve; none of the
-357 NEW names exists yet` / `blueprint DAG check: OK`. The docstring hunk of
-`TateCohomology.lean` may need a trivial merge with the adoption of proposal 0001
-(`tateCohomologyPiIso`, task gcft-173), which edits the same docstring.
+357 NEW names exists yet` / `blueprint DAG check: OK`. `adoption.diff` applies cleanly
+(`git apply --check`) to the global tree at this proposal's last merge of `main` (`f628403`).
+Proposal 0001's adoption (prose steps in its README; it deletes `tateCohomologyPiIso`) edits the
+same "Implementation notes" paragraph. If both adoptions land in one bump, apply this diff first
+and then 0001's steps by hand. In the other order, merge that one paragraph by hand. Either way,
+the end state says that both nodes are CFT_clean's.
 
 ```diff
 diff --git a/GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean b/GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean
-index 8c69de1..24ad3a1 100644
+index 2c269ed..8e7f80c 100644
 --- a/GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean
 +++ b/GlobalClassFieldTheory/IdeleCohomology/TateCohomology.lean
 @@ -6,6 +6,7 @@ Authors: Global Class Field Theory contributors
@@ -164,7 +183,7 @@ index 8c69de1..24ad3a1 100644
  
  /-!
  # Tate cohomology of finite groups, products and filtered colimits
-@@ -18,19 +19,21 @@ pieces of homological algebra behind NSW (8.1.2), `Ĥ^q(G, J_L) = ⊕_v Ĥ^q(G_w
+@@ -18,23 +19,25 @@ pieces of homological algebra behind NSW (8.1.2), `Ĥ^q(G, J_L) = ⊕_v Ĥ^q(G_w
  ## Main definitions
  
  * `TateCohomology.tateCohomologyPiIso`: `Ĥ^q(G, ∏_i A_i) ≅ ∏_i Ĥ^q(G, A_i)`.
@@ -181,19 +200,25 @@ index 8c69de1..24ad3a1 100644
  ## Implementation notes
  
 -This file formalises the nodes `thm:tate-cohomology-pi` and `thm:tate-cohomology-colimit` of
--blueprint chapter `chap:idele-cohomology` (hard node 2 (b), (c)). Both are dependency-change
--candidates for CFT_clean (spec brief §4), built here first. The colimit statement is phrased for an
--arbitrary filtered diagram of `G`-modules (a directed union of submodules being a special case).
+-blueprint chapter `chap:idele-cohomology` (hard node 2 (b), (c)). Both are dependency changes for
+-CFT_clean (spec brief §4). The product statement is proved upstream, with exactly this statement,
+-by the proposal `upstream/cft/0001-tate-cohomology-pi` (CFT_clean
 +This file formalises the node `thm:tate-cohomology-pi` of blueprint chapter
-+`chap:idele-cohomology` (hard node 2 (b)), a dependency-change candidate for CFT_clean (spec brief
-+§4), built here first. The node `thm:tate-cohomology-colimit` (hard node 2 (c)) landed in CFT_clean
++`chap:idele-cohomology` (hard node 2 (b)), a dependency change for CFT_clean (spec brief §4). The
++product statement is proved upstream, with exactly this statement, by the proposal
++`upstream/cft/0001-tate-cohomology-pi` (CFT_clean
+ `CFT/RepresentationTheory/Homological/TateCohomology/Products.lean`); the declaration here stays a
+ sorried placeholder until the operator's pin bump, which deletes it (adoption diff in that
+-proposal's README). The colimit statement is phrased for an arbitrary filtered diagram of
+-`G`-modules (a directed union of submodules being a special case).
++proposal's README). The node `thm:tate-cohomology-colimit` (hard node 2 (c)) landed in CFT_clean
 +(upstream proposal `upstream/cft/0002-tate-cohomology-colimit`) and is imported; its statement is
 +phrased for an arbitrary filtered diagram of `G`-modules (a directed union of submodules being a
 +special case).
  
  ## References
  
-@@ -59,14 +62,4 @@ def tateCohomologyPiIso {ι : Type u} (A : ι → Rep.{u} k G) (n : ℤ) :
+@@ -65,14 +68,4 @@ def tateCohomologyPiIso {ι : Type u} (A : ι → Rep.{u} k G) (n : ℤ) :
      tateCohomology (∏ᶜ A) n ≅ ∏ᶜ fun i => tateCohomology (A i) n :=
    sorry
  
@@ -209,10 +234,10 @@ index 8c69de1..24ad3a1 100644
 -
  end TateCohomology
 diff --git a/blueprint/src/content.tex b/blueprint/src/content.tex
-index 5acdc32..ccfa1db 100644
+index d7a4567..aaf06bf 100644
 --- a/blueprint/src/content.tex
 +++ b/blueprint/src/content.tex
-@@ -1305,13 +1305,16 @@ many $v\in S$.
+@@ -1536,13 +1536,16 @@ many $v\in S$.
  \begin{theorem}[Tate cohomology commutes with directed unions]
  \label{thm:tate-cohomology-colimit}
  \lean{TateCohomology.isColimitTateCohomologyOfIsFiltered}
