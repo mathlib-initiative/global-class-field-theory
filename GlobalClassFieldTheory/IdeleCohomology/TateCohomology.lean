@@ -28,9 +28,13 @@ The two definitions above are the statements: an isomorphism and a colimit struc
 ## Implementation notes
 
 This file formalises the nodes `thm:tate-cohomology-pi` and `thm:tate-cohomology-colimit` of
-blueprint chapter `chap:idele-cohomology` (hard node 2 (b), (c)). Both are dependency-change
-candidates for CFT_clean (spec brief §4), built here first. The colimit statement is phrased for an
-arbitrary filtered diagram of `G`-modules (a directed union of submodules being a special case).
+blueprint chapter `chap:idele-cohomology` (hard node 2 (b), (c)). Both are dependency changes for
+CFT_clean (spec brief §4). The product statement is proved upstream, with exactly this statement,
+by the proposal `upstream/cft/0001-tate-cohomology-pi` (CFT_clean
+`CFT/RepresentationTheory/Homological/TateCohomology/Products.lean`); the declaration here stays a
+sorried placeholder until the operator's pin bump, which deletes it (adoption diff in that
+proposal's README). The colimit statement is phrased for an arbitrary filtered diagram of
+`G`-modules (a directed union of submodules being a special case).
 
 ## References
 
@@ -52,8 +56,10 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [Fintype G]
 
 /-- **Tate cohomology commutes with products**: for a finite group `G` and a family `(A_i)` of
-`G`-modules, `Ĥ^q(G, ∏_i A_i) ≅ ∏_i Ĥ^q(G, A_i)`. (NSW (8.1.2) proof. Dependency-change candidate
-for CFT_clean.) -/
+`G`-modules, `Ĥ^q(G, ∏_i A_i) ≅ ∏_i Ĥ^q(G, A_i)`. (NSW (8.1.2) proof.) Dependency change: proved
+in CFT_clean by the proposal `upstream/cft/0001-tate-cohomology-pi` as the comparison map of
+`TateCohomology.preservesLimitsOfShape_tateCohomologyFunctor` (same name and statement); this
+placeholder is deleted at the pin bump. -/
 -- blueprint: thm:tate-cohomology-pi
 def tateCohomologyPiIso {ι : Type u} (A : ι → Rep.{u} k G) (n : ℤ) :
     tateCohomology (∏ᶜ A) n ≅ ∏ᶜ fun i => tateCohomology (A i) n :=

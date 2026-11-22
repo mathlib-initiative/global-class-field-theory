@@ -224,13 +224,16 @@ notes: |
     12 `+theorem`). After 0002 that scratch's tree equals local-cft's main f6463bf (PR #2).
   - MERGES WITH MAIN AFTER REVISION 2 (2026-11-22). `main` @ fad94cd is merged as 0ec6134. It
     brought gcft-141, gcft-104, gcft-332, gcft-192, gcft-267, gcft-03, gcft-112, gcft-110,
-    gcft-221, gcft-205 and gcft-152. `main` @ 5708b6d (gcft-128) is merged on top of it. Only
-    bookkeeping conflicted: TechDebt.md and dashboard/upstream-suggestions.md, where this
-    task's S20 is now S25 because `main` holds S20–S24. SUMMARY.md and the baseline are
-    regenerated: census 324 = `main`'s, and the dashboard differs only by this fourth open
-    proposal. Both README adoption diffs were regenerated at each merge. Only content.tex hunk
-    headers move, and both apply with no offset: plain on the merged tree, stacked after
-    0002's diff. The series and its PASS block are unchanged: no pin and no upstream-check
-    script moved. Final-tree gate: GLOBAL-CFT GATE PASS (10932 jobs; census 324 <= 324; 1207
-    decls, 408 reach sorryAx; 258 sorry notices; 0 own-module warnings).
-    blueprint_dag_check.py --lean is OK. The adoption at the pin bump takes the census 324 -> 323.
+    gcft-221, gcft-205 and gcft-152. `main` @ 5708b6d (gcft-128) is merged on top as 0c5a811,
+    and `main` @ f628403 (gcft-109, gcft-173) on top of that. Only bookkeeping conflicted:
+    TechDebt.md, dashboard/SUMMARY.md and dashboard/upstream-suggestions.md, where this task's
+    S20 became S25 and then S26, because `main` holds S20-S25. SUMMARY.md and the baseline are
+    regenerated each time: census 323 = `main`'s, and the dashboard differs only by this fifth
+    open proposal. Both README adoption diffs were regenerated at each merge. Only content.tex
+    hunk headers move, and both apply with no offset: plain on the merged tree, stacked after
+    0002's diff. gcft-109 changed Foundations/Place.lean, which is in LocalIndices.lean's import
+    closure, so the adoption compile test was redone on the f628403 tree, with the earlier
+    results. The series and its PASS block are unchanged: no pin and no upstream-check script
+    moved. Gate on the f628403 tree: GLOBAL-CFT GATE PASS (10936 jobs; census 323 <= 323; 1219
+    decls, 407 reach sorryAx; 257 sorry notices; 0 own-module warnings).
+    blueprint_dag_check.py --lean is OK. The adoption at the pin bump takes the census 323 -> 322.
