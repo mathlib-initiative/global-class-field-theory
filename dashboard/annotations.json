@@ -10,6 +10,26 @@
         "RestrictedProduct.mulSingle_mul"
       ],
       "date": "2026-11-21"
+    },
+    "GlobalClassFieldTheory.Foundations.Place::change::algebraMap_mem_toFinitePlace": {
+      "removable": true,
+      "cause": "pending-removal",
+      "note": "One soft `change _ ∈ v.valuationSubringAtPrime K` (Place.lean, `IsDedekindDomain.HeightOneSpectrum.algebraMap_mem_toFinitePlace`, landed by gcft-109) unfolds the `.val` of the subtype-packaging def `toFinitePlace K v := ⟨v.valuationSubringAtPrime K, _⟩`. Honest retirement, verified to compile at the gcft-109 review (scratch `/tmp/rev109/Soft.lean`, pinned Mathlib 6c9a0a07): add the Mathlib-shaped `@[simp] theorem coe_toFinitePlace (v) : (toFinitePlace K v).val = v.valuationSubringAtPrime K := rfl` next to `toFinitePlace` (def:finite-place-intrinsic, which already carries `\\leanok`), then `rw [coe_toFinitePlace, valuationSubringAtPrime_eq_valuationSubring]; exact v.valuation_le_one r`. Not `show` (same restatement under another name — rejected as hiding). OWNER: no task owns this sorry-free declaration; `gcft-110-nf-places` (same file, next proof task, consumes `algebraMap_mem_toFinitePlace`/`exists_toFinitePlace_eq` for `𝓞 K`) is the natural home of `coe_toFinitePlace` — the operator is asked to attach the retirement to its task text (as gcft-02 did for gcft-116 and `mulSingle`), failing which the gcft-110 reviewer asks for it at that review. The site stays counted until a build proves it gone.",
+      "needs": [
+        "IsDedekindDomain.HeightOneSpectrum.coe_toFinitePlace (new rfl simp lemma, in-repo)",
+        "IsDedekindDomain.HeightOneSpectrum.valuationSubringAtPrime_eq_valuationSubring"
+      ],
+      "date": "2026-11-22"
+    },
+    "GlobalClassFieldTheory.Foundations.Place::change::algebraMap_X_mem_toFinitePlace": {
+      "removable": true,
+      "cause": "pending-removal",
+      "note": "One soft `change algebraMap Fq[X] K X ∈ _ at h` (Place.lean, `FunctionField.algebraMap_X_mem_toFinitePlace`, landed by gcft-109) unfolds `algebraMap (ringOfIntegers Fq K) K ⟨algebraMap Fq[X] K X, _⟩` to `algebraMap Fq[X] K X`. Mathlib 6c9a0a07 already names both steps: `Subalgebra.algebraMap_mk` (`algebraMap S α ⟨a, ha⟩ = algebraMap A α a`, a simp lemma) and `Algebra.algebraMap_self_apply`; verified at the gcft-109 review (scratch `/tmp/rev109/Soft.lean`): `rwa [Subalgebra.algebraMap_mk, Algebra.algebraMap_self_apply, IsScalarTower.algebraMap_apply Fq[X] (RatFunc Fq) K, RatFunc.algebraMap_X] at h` closes the goal with no `change`. OWNER: as for the sibling key `…::change::algebraMap_mem_toFinitePlace` — gcft-110 by attachment, else its reviewer; the two sites are a single three-line edit and should go together. Counted until the build proves them gone.",
+      "needs": [
+        "Subalgebra.algebraMap_mk",
+        "Algebra.algebraMap_self_apply"
+      ],
+      "date": "2026-11-22"
     }
   }
 }

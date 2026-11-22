@@ -31,7 +31,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions) | `thm:decomposition-equiv-local-galois` | proposed |
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group` (sorry-free since gcft-331), `thm:ray-class-group-finite` (sorry-free since gcft-332) | proposed (whole file proved here → `TechDebt.md` M11; PR = move, after M10) |
-| S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed (definition half proved at gcft-108 → `TechDebt.md` M4, PR-ready; partition half proved at gcft-109, PR form to be restated on `{A : ValuationSubring K // IsDiscreteValuationRing A}`) |
+| S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed (definition half proved at gcft-108 → `TechDebt.md` M4, PR-ready; partition half proved at gcft-109 → `TechDebt.md` M13, PR form restated there on `{A : ValuationSubring K // IsDiscreteValuationRing A}`; order M8 (c) → M4 → M13) |
 | S15 | `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion; proved in `upstream/local-cft/0002`) | `FieldTheory/KummerExtension` (+ `RingTheory/Valuation/ValuationSubring` glue) | `thm:kummer-unramified-criterion` (`LocalField.finrank_kummer_eq_one_iff` at the pin bump) → `TechDebt.md` M5 | proposed |
 | S16 | `Gal(ℂ/ℝ) = ⟨conj⟩` has order 2 (`Complex.mem_zpowers_conjAe`, `Complex.natCard_algEquivReal`, `Complex.algEquivReal_eq_one_or_conjAe`, `Complex.conjAe_ne_one`, `IsCyclic` instance; proofs ready) | `LinearAlgebra/Complex/Module` | `def:arch-units-rep` (proved here; PR = move) | proposed |
 | S17 | `FractionalIdeal.count` of a principal fractional ideal `spanSingleton (algebraMap x)` | `RingTheory/DedekindDomain/Factorization` (next to `count_coeIdeal`) | the inline `key` of `Modulus.map_raySubgroup_le_idealsCoprime` (retired at gcft-332); gcft-332's kernel computation | proposed (drafted sorry-free at gcft-332, with two companion Dedekind lemmas → `TechDebt.md` M10; PR-ready) |
@@ -318,6 +318,10 @@ pinned Mathlib `6c9a0a07`.
   `ValuationSubring.eq_of_le_of_ne_top`; the Dedekind-domain step is S19's converse lemma. For a Mathlib PR the
   equivalence would be restated with `{A : ValuationSubring K // IsDiscreteValuationRing A}` in place of this repo's
   `IsGlobalField.FinitePlace K` (definitionally the same type) and `valuationSubringAtPrime` in place of `toFinitePlace`.
+  *Reviewer (gcft-109 review, 2026-11-22):* graduated to `TechDebt.md` Part IV **M13** (target `NumberTheory/FunctionField.lean`
+  after M4; the eight statements written out in Mathlib vocabulary there, with the import list and the `[Finite F]` necessity
+  argument); the two general lemmas it needs (`ValuationSubring.mem_of_isIntegral`, `exists_valuationSubringAtPrime_eq`) are
+  M8 part (c). Kernel closure of all twelve gcft-109 names re-walked at review: Mathlib-only (0 `CFT.*`, 0 `LocalClassFieldTheory.*`).
 
 
 ### S15 — `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion)
@@ -497,6 +501,8 @@ pinned Mathlib `6c9a0a07`.
   `Valuation.Integers.mem_of_integral` (integrality over the valuation's own integers only) and
   `LocalSubring.mem_of_isMax_of_isIntegral` (integrality over the maximal local subring itself). The repo-side wrappers
   `HeightOneSpectrum.exists_toFinitePlace_eq` and `HeightOneSpectrum.algebraMap_mem_toFinitePlace` would stay here.
+  *Reviewer (gcft-109 review, 2026-11-22):* recorded as `TechDebt.md` M8 **part (c)** with the proofs' shape; the probe was
+  re-run (`grep -rn mem_of_isIntegral Mathlib/` → only `LocalSubring.mem_of_isMax_of_isIntegral`; no `exists_valuationSubringAtPrime*`).
 
 Entry S20 was added 2026-11-21 by `gcft-141-place-action` (as S15; renumbered S16 at its first merge with `main`, where
 gcft-226 had taken S15, and S20 at its second, where gcft-191, gcft-331, gcft-119 and gcft-106 had taken S16–S19),
