@@ -19,28 +19,35 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-22 by the reviewer at the review of `gcft-127-s-ideles`, on the merged tree `3dc011b` = the reviewed
-branch `18591ab` (worker commits: `5abe9d1` the proof of `isOpen_sIdeles` + the API lemma `mem_sIdeles` + `\leanok` on
-`def:s-ideles`, `18591ab` completion + notes; branch base `67e8f45`) with `main` @ `d6d3f56` (gcft-107-infinite-place-global,
-−2, and its reviewer sync) merged in by the reviewer *before* the ledger commit, so that one entry describes the final tree
-(the only conflicts were the two generated files, resolved by regeneration — Part III, the gcft-127 entry). Regenerated on
-that tree by `python3 dashboard/generate.py` (the committed `dashboard/SUMMARY.md` is its output; `git status` clean after
-the gate) and `python3 scripts/sorry_census.py --set-baseline` (351 = `--total`); the per-directory sums below are summed
-from its per-module table. The nine proof tasks merged so far were each reviewed against the frontier they branched from
-and their falls add up exactly: 369 → 351 anchored sorries, 295 → 281 sorried declarations, baseline 351 (gcft-108 −2 and
-gcft-107 −2, `Foundations.Place` 8 → 4; gcft-103 −1, gcft-101 −1 and gcft-105 −1, `Foundations.GlobalField` 5 → 2;
-gcft-127 −1, `Foundations.SIdeles` 6 → 5; gcft-143 −2, `Galois.PlacesOver` 18 → 16; gcft-191 −2, `Archimedean.Basic`
-5 → 3; gcft-331 −6, `IdealTheoretic.Modulus` 9 → 3; gcft-226 and gcft-201 move no figure of the table — rule 8 (d)).
-Strict debt stays 0; gcft-127 adds no marker. The only marker-class figure is still the 2 soft `change` sites under one
-key (`Foundations.AdeleRing::change::mulSingle`, annotated removable; Mathlib's `RestrictedProduct.mulSingle_one`/
-`mulSingle_mul` retire them, routed to task `gcft-116`). Open proposals: 2 (below; none from gcft-127). Dependency rows
-unchanged: the pins did not move (gate check 7: `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`), and
-gcft-127's two theorems reach no `CFT.*` / `LocalClassFieldTheory.*` constant — the import closure of
-`Foundations/SIdeles.lean` (5291 modules) contains no module of either dependency (kernel-environment walk at this review,
-Part III, check (d)); the one recorded dependency contact remains gcft-105's `SeparableClosure.isGlobalField_fixedField` →
-local-cft's `SeparableClosure.finiteDimensional_fixedField` (marker-free; inherited debt stays 0). The gcft-107 reviewer's
-sync written at `45eb111` is superseded by this one. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins
-and the dependencies' headline figures.*
+*Last synced: 2026-11-22 by the reviewer at the review of `gcft-127-s-ideles`, on the merged tree = the reviewed branch
+`18591ab` (worker commits: `5abe9d1` the proof of `isOpen_sIdeles` + the API lemma `mem_sIdeles` + `\leanok` on
+`def:s-ideles`, `18591ab` completion + notes; branch base `67e8f45`) with `main` merged in TWICE by the reviewer *before*
+the verdict: first `main` @ `d6d3f56` (gcft-107-infinite-place-global, −2) as `3dc011b` before the ledger commit `75ad366`,
+then — `main` having moved again during the review — `main` @ `b949c24` (gcft-119-idele-topology-homeomorph, −2, and its
+reviewer sync) as the merge commit that carries this paragraph, so that one entry describes the final tree (each time the
+only conflicts were the two generated files, resolved by regeneration, plus — the second time — this mirror paragraph and
+the frontier row of the table, resolved by re-syncing to the merged tree; both syncs are described in Part III, the
+gcft-127 entry; the gcft-119 entry's own figures stand for *its* tree). Regenerated on the final tree by `python3
+dashboard/generate.py` (the committed `dashboard/SUMMARY.md` is its output; `git status` clean after the gate) and
+`python3 scripts/sorry_census.py --set-baseline` (349 = `--total`); the per-directory sums below are summed from its
+per-module table. The ten proof tasks merged so far were each reviewed against the frontier they branched from and their
+falls add up exactly: 369 → 349 anchored sorries, 295 → 280 sorried declarations, baseline 349 (gcft-108 −2 and gcft-107
+−2, `Foundations.Place` 8 → 4; gcft-103 −1, gcft-101 −1 and gcft-105 −1, `Foundations.GlobalField` 5 → 2; gcft-119 −2,
+`Foundations.AdeleRing` 13 → 11; gcft-127 −1, `Foundations.SIdeles` 6 → 5; gcft-143 −2, `Galois.PlacesOver` 18 → 16;
+gcft-191 −2, `Archimedean.Basic` 5 → 3; gcft-331 −6, `IdealTheoretic.Modulus` 9 → 3; gcft-226 and gcft-201 move no figure
+of the table — rule 8 (d)). Strict debt stays 0; neither gcft-119 nor gcft-127 adds a marker of any class. The only
+marker-class figure is still the 2 soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`,
+annotated removable; Mathlib's `RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them) — gcft-119 was the first
+task to touch that module and left them with a documented reason (gcft-116 owns the retirement in its task text; the
+protocol's "keep edits local to your decls"); the annotation and the Part II note route the key to `gcft-116` by name
+(Part III, the gcft-119 entry). Open proposals: 2 (below; none from gcft-119 or gcft-127). Dependency rows unchanged: the
+pins did not move (gate check 7: `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`), and neither gcft-119's
+three declarations nor gcft-127's two reach a `CFT.*` / `LocalClassFieldTheory.*` constant (kernel-environment walks at
+both reviews; for gcft-127 the import closure of `Foundations/SIdeles.lean` — 5291 modules — contains no module of either
+dependency: Part III, check (d)); the one recorded dependency contact remains gcft-105's
+`SeparableClosure.isGlobalField_fixedField` → local-cft's `SeparableClosure.finiteDimensional_fixedField` (marker-free;
+inherited debt stays 0). The gcft-119 reviewer's sync written at `e4707f5` and the gcft-107 one at `45eb111` are superseded
+by this one. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -52,8 +59,8 @@ and the dependencies' headline figures.*
 | native_decide | 0 | 0 | — | 0 |
 | seam | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | | |
-| change / convert *(soft)* | 2 | 1 | `Foundations.AdeleRing` 2 (both in `AdeleRing.mulSingle`, one key, annotated removable) | 0 |
-| **sorry frontier** | **351** | **52** | baseline 351 (`scripts/.sorry-baseline`); densest: `IdeleCohomology.GaloisAction` 35 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `Galois.PlacesOver` 16 · `IdeleCohomology.LocalFactors` 15 · `Foundations.AdeleRing` 13 · `FormationModule.IdeleClassRep` 12; per directory (summed from the dashboard's per-module table): `Foundations` 48 (8 modules; `Place` 8 → 6 at gcft-108 and 6 → 4 at gcft-107, `GlobalField` 5 → 2 at gcft-103, gcft-101 and gcft-105, `SIdeles` 6 → 5 at gcft-127) · `Galois` 35 (3; `PlacesOver` 18 → 16 at gcft-143) · `IdeleCohomology` 70 (4) · `Archimedean` 14 (2; `Basic` 5 → 3 at gcft-191) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 32 (5) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 24 (6; `Modulus` 9 → 3 at gcft-331) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
+| change / convert *(soft)* | 2 | 1 | `Foundations.AdeleRing` 2 (both in `AdeleRing.mulSingle`, one key, annotated removable, routed to `gcft-116`) | 0 |
+| **sorry frontier** | **349** | **52** | baseline 349 (`scripts/.sorry-baseline`); densest: `IdeleCohomology.GaloisAction` 35 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `Galois.PlacesOver` 16 · `IdeleCohomology.LocalFactors` 15 · `FormationModule.IdeleClassRep` 12 · `Archimedean.InvariantMap` 11 · `Foundations.AdeleRing` 11 · `Reciprocity.Existence` 11 · `SecondInequality.KummerTheory` 11; per directory (summed from the dashboard's per-module table): `Foundations` 46 (8 modules; `Place` 8 → 6 at gcft-108 and 6 → 4 at gcft-107, `GlobalField` 5 → 2 at gcft-103, gcft-101 and gcft-105, `AdeleRing` 13 → 11 at gcft-119, `SIdeles` 6 → 5 at gcft-127) · `Galois` 35 (3; `PlacesOver` 18 → 16 at gcft-143) · `IdeleCohomology` 70 (4) · `Archimedean` 14 (2; `Basic` 5 → 3 at gcft-191) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 32 (5) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 24 (6; `Modulus` 9 → 3 at gcft-331) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
 
 | dependency | pinned rev | strict | respectTransparency | sorries | ledger |
 |---|---|---:|---:|---:|---|
@@ -316,8 +323,33 @@ declaration on `w.comap K` and derive the `v`-indexed form.
 `AdeleRing.mulSingle`'s `map_one'`/`map_mul'` are the scaffold's only soft sites (2 `change`s, key
 `Foundations.AdeleRing::change::mulSingle`); Mathlib `6c9a0a07` has `RestrictedProduct.mulSingle_one`,
 `RestrictedProduct.mulSingle_mul`, `coe_mulSingle_apply` (`Topology/Algebra/RestrictedProduct/Basic.lean`), which
-close both goals without restating them. Recorded removable in `annotations.json`; the first task touching the module
-retires them.
+close both goals without restating them. Recorded removable in `annotations.json`; **routed to `gcft-116`** (whose task
+text carries the retirement as a deliverable) — *not* "the first task touching the module", as this note first said:
+gcft-119 was that first task and declined, rightly, because the task protocol says "keep edits local to your decls"
+and a second owner of the same two lines would only race gcft-116 (gcft-119 review; see the next note).
+
+**A clean-up promise must name a declaration owner, never "the first task touching the module" (gcft-119 review).**
+The worker brief's clean-when-touched rule is declaration-level ("when your task touches a declaration carrying a
+marker, try to retire the marker"), and its shared-file rule forbids edits outside the task's own declarations; a
+module-level promise in `annotations.json` or here therefore conflicts with the protocol the moment a task touches the
+module but not the declaration — exactly gcft-119 (`AdeleRing.lean`, +77/−4, `mulSingle` untouched). The reviewer
+will not bounce a contribution for honouring the protocol; so the promise must be written in the form the protocol can
+keep: the key, the fix, and the task that owns the declaration (`gcft-116` for `mulSingle`). Rule for annotations from
+now on: `note` names the owning task when one exists; "first toucher" is only for declarations no task owns.
+
+**Maps into a cofinite restricted product are proved continuous *locally*, through a principal-filter factor
+(gcft-119).** `Πʳ i, [R i, B i]` (cofinite) carries the supremum of the topologies coinduced from the
+`𝓟 T`-restricted products `∏_{i∈T} B i × ∏_{i∉T} R i` (product topology there), so continuity of a map *into* the
+cofinite product is proved at each point `u`: pick the cofinite `T` on which `u` is integral, show the source
+neighbourhood where the map stays integral on `T` is open (for a map out of a restricted product, Mathlib's
+`RestrictedProduct.isOpen_forall_imp_mem` with the `B i` open; through `Units.val`/`Units.continuous_coe_inv` for a
+map out of its units), factor the map there through `Πʳ_[𝓟 T]` (continuity by `continuous_rng_of_principal` +
+`continuous_pi`, componentwise), and finish with `continuous_inclusion (hT : cofinite ≤ 𝓟 T)` and
+`continuousOn_iff_continuous_domRestrict` / `ContinuousOn.continuousAt`. Maps *out of* a restricted product into
+another are `RestrictedProduct.mapAlong_continuous` and need no openness; maps into `Mˣ` split by
+`Units.continuous_iff`. The whole of `RestrictedProduct.continuous_unitsEquiv(_symm)` is these two paragraphs, with no
+`simp`, `change`, `erw` or `set_option` — the pattern that gcft-121 (`Kˣ` discrete and closed in `J_K`), the S-idèles
+(`isOpen_sIdeles`) and the Galois action on `J_L` will need again.
 
 **Reviewing a task graph against the scaffold — two closures, both mechanical (gcft-02 review).** A task set is honest
 when (a) every sorried declaration is listed by exactly one task with its count, and (b) a task never becomes ready
@@ -727,8 +759,10 @@ did not, which costs nothing (its acceptance says "plus any node completed since
 
 
 **A sorried homeomorphism is not a route — prove idèle-topology facts from Mathlib's units topology directly (gcft-127
-review).** `IdeleGroup.homeomorphRestrictedProduct` (`thm:idele-topology`, gcft-119) still has both continuity fields
-`sorry`; any proof that transports along it inherits `sorryAx` and can never free its declaration before gcft-119 lands.
+review).** When gcft-127 was written (branch base `67e8f45`), `IdeleGroup.homeomorphRestrictedProduct`
+(`thm:idele-topology`, gcft-119) still had both continuity fields `sorry`; any proof that transports along a sorried
+transport inherits `sorryAx` and cannot free its declaration before the transport's own task lands (gcft-119 landed in
+parallel, `main` @ `b949c24`, after this proof was written — the lesson is general and stands).
 `isOpen_sIdeles` avoided it with two Mathlib facts that are already true of `J_K = 𝔸_Kˣ` as it stands: (i) the topology
 of `Mˣ` is induced by `x ↦ (x, x⁻¹)` (`Units.continuous_val`, `Units.continuous_coe_inv`), and (ii) a set of the form
 `{a ∈ Πʳ | ∀ i, p i → a i ∈ A i}` is open in a restricted product with open `A i`
@@ -3335,8 +3369,207 @@ specialised, so gcft-132 should import gcft-129's lemma rather than re-prove it.
 **Follow-ups (non-blocking).** (i) `gcft-03-dagcheck-proved-leanok`: on the merged tree the false-alarm list is 24
 names (`main`'s 21 + this node's three); the task file's count is the next toucher's (or gcft-03's) to refresh. (ii)
 `def:congruence-subgroup` (`isOpen_congruenceSubgroup`) and `thm:norm-group-open` can take the `Units.val ⁻¹' U ∩ (↑·⁻¹)
-⁻¹' U` pattern of this proof verbatim — their task files could say so. (iii) When gcft-119 proves
-`homeomorphRestrictedProduct`, nothing here needs revisiting: this proof is independent of it by construction.
+⁻¹' U` pattern of this proof verbatim — their task files could say so. (iii) gcft-119 proved
+`homeomorphRestrictedProduct` in parallel (`main` @ `b949c24`, merged below); nothing here needs revisiting: this proof
+is independent of it by construction, and the two now coexist as alternative routes to idèle-topology facts.
+
+**Second sync (after the ledger commit `75ad366`).** `git merge-base --is-ancestor main HEAD` failed again: `main` had
+moved `d6d3f56` → `b949c24` during the review (gcft-119-idele-topology-homeomorph: `Foundations/AdeleRing.lean` −2 —
+`homeomorphRestrictedProduct` proved via two new Mathlib-shaped lemmas `RestrictedProduct.continuous_unitsEquiv(_symm)`,
+S18, its ledger, annotation routing and reviewer sync). `git merge --no-edit main`: conflicts in `dashboard/SUMMARY.md`,
+`scripts/.sorry-baseline` (regenerated on the merged tree: **349** = 350 (`main`) − 1 (this task) = 352 − 2 − 1) and this
+ledger (two hunks only — the mirror paragraph and the soft/frontier rows of the table, both sides having re-synced
+them; resolved by re-syncing to the merged tree, keeping gcft-119's routing text for the soft key; both Part II notes
+and both Part III entries auto-merged and are kept byte-for-byte; my Part II note is amended in one sentence because
+its "still sorried" premise about `homeomorphRestrictedProduct` is no longer true on the merged tree); `AdeleRing.lean`,
+`content.tex`, `annotations.json`, `upstream-suggestions.md` and the gcft-119 task file auto-merged (no `.lean` conflict:
+gcft-119 touched `AdeleRing.lean` only, this task `SIdeles.lean` only). The gate was re-run on the merged tree before
+committing the merge: `GLOBAL-CFT GATE PASS` — build green (10882 jobs; `SIdeles` and everything downstream of
+`AdeleRing` rebuilt), census 349 ≤ 349, dashboard fresh, aggregator OK, `AXIOM SWEEP PASS — 1044 project decls scanned,
+472 use sorryAx` (473 on gcft-119's tree per its entry, i.e. `main` @ `b949c24`: −1 = `isOpen_sIdeles`; the scanned
+total grows with the new declarations of both tasks), anchoring OK, naming lint OK, 0 own-module
+warnings / 280 sorry notices, 0 strict sites, pins unchanged; `#print axioms` of the three `def:s-ideles` names on the
+rebuilt tree: `[propext, Classical.choice, Quot.sound]` each; static DAG check OK (220 nodes, 45 `\leanok`, 174
+to-prove: gcft-119's `thm:idele-topology` is not promoted — it keeps the discreteness/closedness holes — so the only
+promotion on the merged tree is this task's `def:s-ideles`). Merged-tree frontier: 350 → **349**
+sorries / 281 → 280 sorried declarations; `Foundations` 47 → 46. The mirror above is the merged-tree one.
+---
+
+### 2026-11-22 — task gcft-119-idele-topology-homeomorph (review of `d46eeca`, synced to `main` @ `d6d3f56` as `e4707f5`; verdict approve)
+
+**Scope.** The two sorries of `IsGlobalField.IdeleGroup.homeomorphRestrictedProduct` (`thm:idele-topology`, pre-split
+half (a); `GlobalClassFieldTheory/Foundations/AdeleRing.lean`, +77/−4): the `continuous_toFun`/`continuous_invFun`
+fields of the scaffold's pin-taxonomy-(i) structure `{ RestrictedProduct.unitsEquiv (fun v : Place K => v.completion)
+with … }`, whose SIGNATURE and data are byte-identical to the scaffold's and the blueprint's (`IdeleGroup K ≃ₜ* Πʳ v :
+Place K, [(v.completion)ˣ, (Submonoid.ofClass v.integers).units]`; checked by `#check` and by three `rfl` examples:
+componentwise `x ↦ x v`, `toMulEquiv = unitsEquiv`). Two NEW Mathlib-shaped theorems directly above their only user,
+declared `_root_.RestrictedProduct.continuous_unitsEquiv {ι} {R : ι → Type*} [∀ i, Monoid (R i)] [∀ i, TopologicalSpace
+(R i)] … {B : ∀ i, S i} (hB : ∀ i, IsOpen (B i : Set (R i))) : Continuous (unitsEquiv R (B := B) (𝓕 := cofinite))` and
+`_root_.RestrictedProduct.continuous_unitsEquiv_symm … {𝓕 : Filter ι} : Continuous (unitsEquiv R (B := B) (𝓕 := 𝓕)).symm`
+(the file's `variable (K : Type*) [Field K]` does not leak into them — `#check` shows no `K` binder), each with
+`-- blueprint: thm:idele-topology` and added to the node's `\lean{}` list; the homeomorphism's two fields are
+`continuous_unitsEquiv Place.isOpen_integers.out` (the `Fact` instance of `Place.lean`:254: `𝒪_v` open at finite places
+by `Valued.isOpen_valuationSubring`, `⊤` at infinite ones) and `continuous_unitsEquiv_symm`. Also: `blueprint/src/
+content.tex` (+25/−8: the node's `\lean{}` list += the two names; its statement now states the general restricted-product
+claim and the deviation from NSW — NSW *defines* `I_k` with the restricted-product topology, here `J_K = 𝔸_Kˣ` carries
+Mathlib's units topology and the theorem identifies the two; the proof text is the Lean route; no `\leanok`, the node
+being pre-split with three sorried declarations owned by gcft-121); the module docstring (*Main statements* += the two
+lemmas; *Implementation notes* explains the `_root_` placement); `dashboard/SUMMARY.md` regenerated; `scripts/
+.sorry-baseline` (355 → 353 on the branch, 352 after the worker's sync with `main` @ `67e8f45`, 350 after mine);
+`dashboard/upstream-suggestions.md` (S18 index row + section: the two lemmas verbatim, target file, the bundled `≃ₜ*`
+a PR should add, the probe); the task file (`status: complete`; notes with route, census at each sync, validation).
+Three worker commits on base `e1955d5` (one a merge of `main` @ `67e8f45`, conflicts only in the two generated files,
+resolved by regeneration; `GlobalField.lean`, `content.tex`, this ledger and the gcft-105 task file auto-merged); no edit
+to any pin file, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `annotations.json` or this ledger (`git diff
+main...HEAD` before my sync: exactly the six files above).
+
+**Sync (done before the ledger commit, by design — the gcft-105/gcft-107 recipe).** `main` moved during the review:
+`67e8f45` → `d6d3f56` (gcft-107: `Foundations/Place.lean` −2, `\leanok` on `thm:infinite-place-global`, S7/M3, its ledger
+and reviewer sync). `git merge-tree --write-tree main HEAD` reported a *clean* merge and `git merge --no-edit main`
+confirmed it — including the two generated files, because both sides had independently written the same figure (`352`,
+each being `354 − 2`) into `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`; a textually clean merge of generated
+files is therefore NOT evidence that they are fresh (Part II, **A review entry's merge recipe is the union rule …**, now
+with this corner case). Regenerated on the merged tree: `python3 dashboard/generate.py` + `python3 scripts/sorry_census.py
+--set-baseline` → **350** = 352 (`main`) − 2 (this task) = 355 − 1 − 2 − 2; the merge commit `e4707f5` (amended to carry
+the regenerated files and the trailer) records a tree the gate had passed before it was finalised.
+
+**Gate (merged tree `e4707f5`, my run; also run on `d46eeca` before the sync: PASS with 352/352, `AXIOM SWEEP PASS —
+1039 … 475 use sorryAx`, 283 notices, 0 own-module warnings).** `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE
+PASS`: build green (`Build completed successfully (10882 jobs)`, 0 `error:`; lake *rebuilt* `Foundations.Place` and the
+~45 own modules downstream of it on the merged tree, `AdeleRing` included — new evidence, not a replay; a first
+background run of the gate was killed mid-build by the session harness ("Terminated") and re-run in the foreground, so the
+PASS recorded here is the foreground run); census 350 ≤ baseline 350; dashboard fresh and agreeing (350; `git status`
+clean after the gate); aggregator complete; `AXIOM SWEEP PASS — 1039 project decls scanned, 473 use sorryAx` (474 on
+`main` at `d6d3f56`: −1 = `homeomorphRestrictedProduct` itself, the only project declaration that changed status; the
+pre-merge branch showed 476 → 475 against `67e8f45`, the same −1); anchoring OK; naming lint OK; **own-module warnings
+0**, 281 `declaration uses sorry` notices (282 on `main`; `AdeleRing.lean` notices lines 167, 253, 259, 265, 271, 277, 294,
+302, 315, 334, 343 — none in 170–250); 0 strict sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`.
+`python3 scripts/blueprint_dag_check.py` (static) → OK on the merged tree: 220 nodes, 44 `\leanok`, 175 to-prove, 606
+names (604 + the two new; 259 reused / 347 NEW), acyclic, depth 41; `--lean` → the known check-6 false alarm on exactly
+the 21 in-repo names of the gcft-107 entry (the two new names are NOT reported: they do not exist in the pinned Mathlib
+— the same probe the worker ran; task `gcft-03`). Blueprint PDF from a `/tmp` copy, `latexmk -gg -pdf -halt-on-error
+print.tex` → exit 0, 44 pages, 0 `!` errors, no undefined reference in the final pass, overfull boxes unchanged (none in
+the node's lines 670–705).
+
+**Reviewer's own checks (beyond the gate).** (a) `#print axioms` in a `lake env lean` scratch importing the root module,
+on both trees: `IsGlobalField.IdeleGroup.homeomorphRestrictedProduct`, `RestrictedProduct.continuous_unitsEquiv`,
+`RestrictedProduct.continuous_unitsEquiv_symm` → `[propext, Classical.choice, Quot.sound]` each. `#check` of every Mathlib
+input with the shape the proofs use: `RestrictedProduct.unitsEquiv R : (Πʳ i, [R i, B i]_[𝓕])ˣ ≃* Πʳ i, [(R i)ˣ,
+(Submonoid.ofClass (B i)).units]_[𝓕]` (any filter), `isOpen_forall_imp_mem (∀ i, IsOpen (A i)) : IsOpen {f | ∀ i, p i → f i
+∈ A i}`, `continuous_rng_of_principal : Continuous f ↔ Continuous (⇑ ∘ f)` (target `𝓟 S`), `continuous_inclusion (h : 𝓕 ≤
+𝓖)`, `mapAlong_continuous`, `continuous_eval`, `Units.continuous_iff`, `Units.continuous_coe_inv`; `#synth` shows the
+target's topology is `RestrictedProduct.topologicalSpace … cofinite` (the genuine restricted-product topology) and the
+source's is `Units.instTopologicalSpaceUnits` (Mathlib's `x ↦ (x, x⁻¹)` topology), so the statement is the non-degenerate
+one (not the subspace topology from `𝔸_K`, the classical trap). (b) NSW re-read in `/tmp/gcft00/nsw.txt`: VIII §1 opening
+("The idèle group `I_k` of `k` is defined as the restricted product `∏_p k_p^×` … taken with respect to the unit groups
+`U_p`"), (1.1.12) (the restricted-product topology: basis `∏_{j∈J} U_j × ∏_{i∉J} Y_i`), and (8.1.24) ff. ("`I_k` … is a
+locally compact topological group, `k^×` is a discrete, closed subgroup"): the node's citation and its stated deviation
+are exact — NSW has the restricted-product topology by *definition*, so the content of half (a) is precisely the
+identification with Mathlib's units topology, which NSW never needs to prove; archimedean `U_p = k_p^×` matches
+`v.integers = ⊤` at infinite places. (c) The proofs are the blueprint sketch, step for step. Forward (`continuous_unitsEquiv`):
+`continuous_iff_continuousAt`; `T := {i | u i ∈ B i ∧ u⁻¹ i ∈ B i}` with `cofinite ≤ 𝓟 T` from `(unitsEquiv R u).property`;
+`W := {x | ∀ i ∈ T, x i ∈ B i}` open by `isOpen_forall_imp_mem hB`; `U := val⁻¹' W ∩ (↑·⁻¹)⁻¹' W` open and a neighbourhood
+of `u`; `g : U → Πʳ_[𝓟 T]` continuous by `continuous_rng_of_principal` + `continuous_pi` + `Units.continuous_iff`; then
+`continuousOn_iff_continuous_domRestrict.2 ((continuous_inclusion hT).comp hg)` — the restriction of `unitsEquiv` to `U`
+IS `inclusion hT ∘ g` by `rfl` (structure eta), which is what `exact` checks at default transparency. Inverse
+(`continuous_unitsEquiv_symm`, any filter, no openness): `Units.continuous_iff`, then `mapAlong_continuous` twice, for
+`Units.val` and `u ↦ ↑u⁻¹`, which map `(B i)ˣ` into `B i` (`hu.1`/`hu.2` of `Submonoid.mem_units_iff`). The hypotheses
+are exactly what is used: `hB` only in the forward direction (where it is necessary — without open `B i` the set `W` need
+not be open in the `𝓟 S`-factors), the Lean statements are *more* general than the node's sentence (no `ContinuousMul`,
+any filter for `.symm`), never weaker. No `simp`, `erw`, `change`, `convert`, `set_option`, seam or `Classical.choice`-valued
+data (the structure's data are Mathlib's `unitsEquiv`; only proofs were filled); no line over 100 characters; docstrings
+carry the construction, the NSW pointer and the "not in NSW" marking of the general lemmas; Mathlib naming
+(`continuous_<equiv>`, `continuous_<equiv>_symm`). (d) Kernel closure, by the `toKernelEnv` walk of Part II (`lake env lean
+--run`, edges as `scripts/axiom_sweep.lean`): `homeomorphRestrictedProduct` reaches 26 969 constants, `continuous_unitsEquiv`
+4 667, `continuous_unitsEquiv_symm` 2 489; **0** in a `CFT.*` or `LocalClassFieldTheory.*` module in all three; the 194
+project declarations the homeomorphism reaches are the `Place`/`AdeleRing` infrastructure (`Place.completion`,
+`Place.integers`, `Place.isOpen_integers`, the `Field`/`UniformSpace` instances on completions, `FinitePlace.*`, the
+`CommRing`/`TopologicalSpace` instances on `AdeleRing`) — all sorry-free by (a). (e) Freed set: the sweep's −1 is the
+homeomorphism alone; no other `\lean{}` name changed status, confirming the worker's "no downstream node changes
+status" and the correct *absence* of a `\leanok` on the pre-split node. (f) Mathlib probe re-run at `6c9a0a07`:
+`Topology/Algebra/RestrictedProduct/{Basic,TopologicalSpace,Units}.lean` contain no topological statement about
+`unitsEquiv` (`Units.lean` is algebraic: `coeUnits`, `unitsEquiv`, two `rfl` `_apply` lemmas) and no `≃ₜ*` with a `Πʳ` on
+either side exists anywhere in Mathlib, so the two lemmas are genuinely new and S18 stands; the `--lean` check-6 probe
+(which fails for any NEW name that resolves upstream) did not report them. (g) Three ledgers read: this one; CFT_clean's at
+`e73f1a8` (latest §G43; 792 strict / 431 respectTransparency, 170 `erw`, 33 `maxHeartbeats`, 1688 soft `change`);
+local-cft's at `3a96363` (0 strict / 0 respectTransparency / 0 sorries; 6 soft `convert` in 3 modules, all annotated).
+Neither moved (their `dashboard/SUMMARY.md` figures equal the mirror rows); the proofs lean on neither (d). (h) Task
+files: `status: complete`; `depends_on: [gcft-103-global-field]` (merged); notes record route, census at each sync and the
+validation (every figure re-derived above); gcft-121 (`depends_on` includes gcft-119) carries the `\leanok` duty for the
+pre-split node. (i) `dashboard/upstream-suggestions.md`: the worker's S18 is within the worker's remit, factually right by
+(f), and graduates to **M7** in Part IV at this review (Lean statements exist, proved; target file fixed).
+
+**Clean-when-touched (the one judgement call).** `AdeleRing.lean` is the module carrying the repository's only
+marker-class key, `Foundations.AdeleRing::change::mulSingle` (2 soft `change`s), and gcft-119 is the first task to have
+touched the module; the `annotations.json` note and the Part II note said "the first task touching the module retires
+them", while gcft-116's task text owns the retirement as a deliverable and the task protocol says "keep edits local to
+your decls". The worker left the two sites with that reason stated in `notes:`. The reviewer brief's rule is
+declaration-level ("touched a declaration carrying a marker"), `mulSingle` was not touched, and the obstruction is
+documented and real (two owners of the same two lines would race), so this is **not** a bounce; but the ledger must not
+keep a promise the protocol cannot honour. Done at this review (within the reviewer's write scope): the annotation's
+`note` and the Part II note now route the key to `gcft-116` by name, and Part II records the rule (**A clean-up promise
+must name a declaration owner …**). The key stays counted (soft 2 → 2); nothing is hidden or relocated.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — the homeomorphism's signature and data unchanged
+and equal to the node; the node = NSW VIII §1 + (1.1.12) + (8.1.24) ff. with the deviation stated, verified in the text
+(b); the two general lemmas say exactly what the node's added sentence says (and slightly more); `K : Type*` is the
+scaffold's accepted form for this field-generic definition (no `IsGlobalField` needed, as scaffolded); NF/FF discipline,
+`SeparableClosure` and the `inv` normalisation do not arise; no `\leanok` was (rightly) added. 2 right stacks: **PASS** —
+Mathlib's `RestrictedProduct.unitsEquiv`, `mapAlong_continuous`, `isOpen_forall_imp_mem`, `Units.continuous_iff` reused
+as-is; nothing of CFT_clean or local-cft reached (d); nothing redefined (the scaffold's `IdeleGroup := (AdeleRing K)ˣ`
+with Mathlib's units topology is kept, and the restricted-product topology is reached by a *theorem*, not a second
+definition); no second local theory. 3 reference discipline: **PASS** — NSW VIII §1 in docstrings and node; the route
+credits only Mathlib lemmas by name; no other formalisation referenced; the general lemmas are explicitly marked "not in
+NSW". 4 genuinely proved: **PASS** — kernel-clean by my own runs on both trees; the sorry-VALUED fields were proofs of
+`Prop`s inside a structure whose data were already Mathlib's (pin taxonomy (i)), filled by proofs, not by choice; every
+hypothesis used; nothing smuggled (the `Fact` of openness is a pre-existing proved instance). 5 quality: **PASS** — zero
+own-module warnings (gate + rebuilt module); no `simp` at all, `rw` once (an `Iff`), no `erw`/`set_option`/seam;
+docstrings on all three, module docstring updated in both sections; Mathlib naming and the namespace Mathlib would use;
+the `_root_` placement inside `namespace IsGlobalField` is the task protocol's "helper immediately above its user" and is
+explained in the module docstring (a PR moves them — S18/M7). Clean-when-touched: honoured at the declaration level; the
+module-level promise re-routed (above). Dependency proposal: **n/a** — none in this contribution (`STATEMENT-HEADERS
+CHANGED`: n/a); the two open proposals are `main`'s and untouched. Sync with `main`: HEAD `e4707f5` contains `main` @
+`d6d3f56` (`git merge-base --is-ancestor` re-checked after the ledger commit). Debt ledger: updated and committed (this
+entry).
+
+**Mirror.** Re-synced to the merged tree (byte-identical regeneration): sorry frontier 352 → **350** (52 files;
+`Foundations` 49 → 47, `AdeleRing` 13 → 11), strict 0, soft 2 (1 file, 1 key); dependency rows unchanged (`cft`
+`e73f1a875` 792 / 431; `localClassFieldTheory` `3a963635f` 0 / 0 / 0, 6 soft; `mathlib` `6c9a0a07`); 2 open proposals, 6
+reserved. **Debt added:** none — no marker of any class, no new import (`RestrictedProduct.TopologicalSpace`/`Units` were
+already imported by the scaffold), `annotations.json` changed only in the wording of the existing key's `note` (routing).
+**Debt removed:** none — the touched declaration carried no marker; the module's one soft key is routed to `gcft-116`
+(above), its fix unchanged (`RestrictedProduct.mulSingle_one`/`mulSingle_mul`/`coe_mulSingle_apply`). **Net delta:**
+strict 0 → 0, soft 2 → 2, inherited 0 → 0. **Frontier (against `main` `d6d3f56`):** 352 → 350 sorries / 282 → 281
+sorried declarations, baseline 352 → 350 (the task's −2, its exact target; 369 → 350 cumulatively from the scaffold);
+per module `Foundations.AdeleRing` 13 → 11 (its eleven remaining holes: `instLocallyCompactSpace` gcft-118; the three
+of half (b) gcft-121; `discreteTopology_principalSubgroup`/`compactSpace_quotient` gcft-120; the NF comparison
+`isGlobalFieldRingEquiv`/`_apply`/`isGlobalFieldMulEquiv` gcft-116; `FunctionField.adeleRingEquiv`/`_apply` gcft-117);
+`\leanok` nodes 44 → 44 (pre-split node, by design), to-prove 175 → 175; sweep `sorryAx` users 474 → 473 (−1, the
+homeomorphism). **Inherited:** none, by the kernel-environment walk (d), not by inspection: all three closures are
+Mathlib + own `Foundations` infrastructure; the proofs could not have leaned on a dependency (Mathlib-only route) and
+did not. Part IV: **M7** added (S18: the two lemmas + the bundled `≃ₜ*`, target `Topology/Algebra/RestrictedProduct/`).
+`dashboard/upstream-suggestions.md`: S18 as the worker left it (index row + section).
+
+**Where the remaining difficulty of this node lies (for gcft-121, unchanged by this task).** Half (b) needs
+`thm:adele-discrete-cocompact` (gcft-120): `Kˣ` discrete in `J_K` is `K` discrete in `𝔸_K` pulled back along the
+embedding `u ↦ (↑u, ↑u⁻¹)` into `𝔸_K × 𝔸_K` (Mathlib `Units.embedding_val_mk` / `isEmbedding_val_mk'` in
+`Topology/Algebra/Constructions.lean`: a neighbourhood `V × V` of `(1, 1)` with `V ∩ K = {1}` in the first coordinate
+already isolates `1` in `Kˣ`); closedness is "a discrete subgroup of a `T1` group is closed" (the instance
+`Subgroup.isClosed_of_discreteTopology`, `OpenSubgroup.lean`:377; the alias `isClosed_of_discrete` is deprecated
+since 2026-09-01 — do not reach for it, the gate would flag the deprecation warning); and `T2Space (IdeleClassGroup K)`
+is `QuotientGroup.instT3Space [N.Normal] [IsClosed (N : Set G)]` (`Group/Quotient.lean`:163; `T3 ⇒ T2`) fed with
+`isClosed_principalSubgroup`, normality being automatic in the commutative `J_K`. The homeomorphism of this task is what
+makes the restricted-product neighbourhood basis (NSW (1.1.12)) available on `J_K` for that argument.
+
+**Follow-ups (non-blocking).** (i) `gcft-116`: when it retires the `mulSingle` key, also delete the annotation entry
+(the build proving the two `change`s gone is the only evidence accepted — Part I). (ii) `gcft-121`: on completion, add
+`\leanok` to `thm:idele-topology` and extend `tasks/gcft-03-dagcheck-proved-leanok.yaml` with all six names of the node
+(the two `RestrictedProduct.*` lemmas included). (iii) S18/M7: the PR should land the bundled `≃ₜ*` under `[Fact (∀ i,
+IsOpen (B i : Set (R i)))]`, the instance form Mathlib's `RestrictedProduct.isTopologicalGroup` already uses, so that
+`homeomorphRestrictedProduct` becomes a one-line specialisation at the bump. (iv) Part II's merge note gains the
+"textually clean but stale generated files" corner case (recorded in **Sync** above): after ANY merge, regenerate and
+re-baseline even when git reports no conflict.
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -3563,3 +3796,42 @@ joins M6 when gcft-145 proves it).*
 - **Status.** Not opened. *Numbering:* M4 at the gcft-143 review (`72e9962`); M6 since the merge with `main`,
   which had meanwhile taken M4 (gcft-108) and M5 (gcft-226). The gcft-143 Part II note and Part III entry, kept
   verbatim, still say M4.
+
+### M7 — Units of a restricted product: `RestrictedProduct.unitsEquiv` is a homeomorphism (`continuous_unitsEquiv`, `continuous_unitsEquiv_symm`, bundled `≃ₜ*`) *(proposed; gcft-119-idele-topology-homeomorph; S18, proved)*
+- **Target.** `Mathlib/Topology/Algebra/RestrictedProduct/TopologicalSpace.lean`, a new `section Units` after
+  `section cofinite` (it needs that file's topology and the algebraic `RestrictedProduct.unitsEquiv` of
+  `RestrictedProduct/Units.lean`, which today imports only `Basic.lean`; so either `TopologicalSpace.lean` imports
+  `Units.lean` — the cheaper move, `Units.lean` is 100 lines of `Monoid`/`Submonoid` algebra — or a new
+  `RestrictedProduct/UnitsTopology.lean` imports both). Namespace `RestrictedProduct`, variables as in that file
+  (`{ι : Type*} {R : ι → Type*} [∀ i, Monoid (R i)] [∀ i, TopologicalSpace (R i)] {S : ι → Type*} [∀ i, SetLike (S i) (R i)]
+  [∀ i, SubmonoidClass (S i) (R i)] {B : ∀ i, S i}`).
+- **Statement.** `GlobalClassFieldTheory/Foundations/AdeleRing.lean` (sorry-free, axiom-clean at gcft-119; there declared
+  `_root_.RestrictedProduct.*` directly above their user):
+  ```lean
+  theorem continuous_unitsEquiv (hB : ∀ i, IsOpen (B i : Set (R i))) :
+      Continuous (unitsEquiv R (B := B) (𝓕 := Filter.cofinite))
+  theorem continuous_unitsEquiv_symm {𝓕 : Filter ι} :
+      Continuous (unitsEquiv R (B := B) (𝓕 := 𝓕)).symm
+  -- plus, for the PR, the bundled form in the instance shape `isTopologicalGroup` already uses there:
+  def unitsContinuousMulEquiv [Fact (∀ i, IsOpen (B i : Set (R i)))] :
+      (Πʳ i, [R i, B i])ˣ ≃ₜ* Πʳ i, [(R i)ˣ, (Submonoid.ofClass (B i)).units]
+  ```
+  Proof shapes (both ~15 lines, no `simp`): forward = local factorisation through the `𝓟 T`-restricted product on the
+  open set of units integral (with their inverses) on the cofinite `T` where the base point is (Part II, **Maps into a
+  cofinite restricted product are proved continuous *locally* …**); inverse = `Units.continuous_iff` + `mapAlong_continuous`
+  for `Units.val` and `u ↦ ↑u⁻¹`. The forward direction needs the `B i` open (the `𝓟 S`-factors' sets `{x | ∀ i ∈ T, x i ∈
+  B i}` are open only then) and is stated for the cofinite filter; the inverse holds for every filter without openness.
+- **Not already in Mathlib.** At `6c9a0a07` (reviewer greps, gcft-119): `Topology/Algebra/RestrictedProduct/Units.lean`
+  is purely algebraic (`coeUnits`, `unitsEquiv`, two `rfl` `_apply` lemmas); `grep -rn "unitsEquiv\|Units"
+  Topology/Algebra/RestrictedProduct/` finds nothing topological; no `≃ₜ*` with a `Πʳ` on either side exists in Mathlib
+  (`grep -rn "≃ₜ\*.*Πʳ\|Πʳ.*≃ₜ\*" Mathlib/`: none); `RestrictedProduct` appears outside that directory only in
+  `RingTheory/DedekindDomain/FiniteAdeleRing.lean` (algebraic). The repo's `blueprint_dag_check.py --lean` probe, which
+  fails for any NEW name that resolves upstream, does not report either name.
+- **Retires here.** `IsGlobalField.IdeleGroup.homeomorphRestrictedProduct` (`thm:idele-topology` half (a)) becomes a
+  one-line specialisation of the bundled equivalence (`Place.isOpen_integers` is already the `Fact` instance it needs),
+  and the two local lemmas are deleted at the Mathlib bump that contains them. In Mathlib itself they apply at once to
+  `FiniteAdeleRing R K` (a `RestrictedProduct` over `HeightOneSpectrum R` with respect to the open
+  `adicCompletionIntegers`): `(FiniteAdeleRing R K)ˣ ≃ₜ* Πʳ v, [(v.adicCompletion K)ˣ, (v.adicCompletionIntegers K)ˣ]`, the
+  finite idèles as a topological group, which Mathlib's `NumberField.IdeleGroup` currently lacks.
+- **Status.** Not opened (proofs complete in this repository; a PR is a verbatim move plus the bundled equivalence and
+  the import adjustment above). S18 in `dashboard/upstream-suggestions.md` is the running entry.
