@@ -121,8 +121,8 @@ notes: |
   @487df02). Dependency-change task: 1 declaration(s) / 1 sorry kept until the pin bump; proposal
   number reserved: upstream/local-cft/0001-adic-completion-local-field/.
 
-  Worker session gcft-113 (2026-11-22; branch merged with main@b212591) — COMPLETE: proposal filed and
-  verified, the local declaration kept sorried + anchored, census 321 -> 321 (delta 0, as specified).
+  Worker session gcft-113 (2026-11-22; branch merged with main@e95bb0f) — COMPLETE: proposal filed and
+  verified, the local declaration kept sorried + anchored, census 316 -> 316 (delta 0, as specified).
   - Proposal: upstream/local-cft/0001-adic-completion-local-field/ — series.patch (`git format-patch`,
     2 commits against local-cft 3a963635f, 5 files, +432/-5): commit 1 = new
     LocalClassFieldTheory/Foundations/AdicCompletion.lean (194 lines, Mathlib imports only:
@@ -168,19 +168,21 @@ notes: |
     'IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletion' from
     LocalClassFieldTheory.Foundations.AdicCompletion" (lake build of the bumped tree; re-checked on
     this tree with `lean` against the patched build). The adoption diff (git apply --check OK on this
-    tree): LocalFieldAtPlace.lean imports LocalClassFieldTheory.Foundations.AdicCompletion instead of
-    its two Mathlib imports and deletes the eight declarations; the three nodes keep their \lean{}
+    tree; re-cut after the merge with gcft-114, which added two valuationSubringAtPrime lemmas to the
+    same namespace block — they stay): LocalFieldAtPlace.lean imports
+    LocalClassFieldTheory.Foundations.AdicCompletion instead of its two Mathlib imports and deletes the
+    eight declarations; the three nodes keep their \lean{}
     names (now reused upstream), thm:adic-is-local-field gets \leanok (statement + proof), the other
     two cite local-cft's file, rem:lean-conventions item 8 says "local-cft's instance"; then delete
     the proposal dir, regenerate the dashboard, census --set-baseline (-1), sweep the "Pending
     upstream" gcft-113 bullet from the downstream task files, S2-S4 status. Dry run in a scratch of
     this tree with the bump simulated (manifest + .dependency-pins -> the series head 565d03d of the
     worker's local-cft scratch) + the adoption + the bookkeeping: lake build green (10938 jobs), 0
-    own-module warnings (254 sorry notices, was 255), GLOBAL-CFT GATE PASS (census 320 <= 320, sweep
-    1209 decls / 404 sorryAx, was 1224 / 405, pins OK); blueprint_dag_check.py --lean OK (\leanok
-    nodes 62 -> 63: reused upstream 35 -> 38, proved in-repo 27 -> 25).
-  - \leanok sweep at the bump: none beyond the gateway node. Kernel walk of this build: 48 project
-    constants reach the gateway and NONE reaches sorryAx only through it, so no further node becomes
+    own-module warnings (249 sorry notices, was 250), GLOBAL-CFT GATE PASS (census 315 <= 315, sweep
+    1270 decls / 347 sorryAx, was 1285 / 348, pins OK); blueprint_dag_check.py --lean OK (\leanok
+    nodes 64 -> 65: reused upstream 35 -> 38, proved in-repo 29 -> 27; critical-path depth 38 -> 37).
+  - \leanok sweep at the bump: none beyond the gateway node. Kernel walk of this build: 48 of 1285
+    project constants reach the gateway and NONE reaches sorryAx only through it, so no further node becomes
     axiom-clean by the bump alone; downstream tasks keep inheriting "pending upstream" from this
     proposal until the bump (they use the statement as it stands).
   - For the reviewer (TechDebt.md is yours): global M1 (S2-S4) — the chain now lives in the local-cft

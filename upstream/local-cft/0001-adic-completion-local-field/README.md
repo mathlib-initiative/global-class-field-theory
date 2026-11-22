@@ -110,9 +110,10 @@ Global nodes that need it:
   the gateway applied to the discrete valuation ring of a finite place of a global field;
 * through instance resolution, every node that applies `LocalField.*` at a completion: the kernel
   walk of the global build finds **48** constants (43 non-internal) reaching the gateway, e.g. the
-  uniform local invariant `IsGlobalField.Place.inv` (`def:place-inv`, with `inv_inf`/`inv_res`), the sum of local invariants
-  `IsGlobalField.IdeleGroup.inv` (`def:sum-local-inv`, `thm:sum-local-inv-inf-res`,
-  `thm:sum-local-inv-surjective`), `IsGlobalField.IdeleGroup.localUnitsRepIsoCoind`
+  uniform local invariant `IsGlobalField.Place.inv` (`def:place-inv`, with `inv_inf`/`inv_res`), the
+  sum of local invariants `IsGlobalField.IdeleGroup.inv` (`def:sum-local-inv`,
+  `thm:sum-local-inv-inf-res`, `thm:sum-local-inv-surjective`),
+  `IsGlobalField.IdeleGroup.localUnitsRepIsoCoind`
   (`thm:local-factor-induced`), the local Frobenius comparison (`thm:frobenius-compare`), the
   reciprocity law and Brauer–Hasse–Noether (`thm:sum-inv-zero`, `thm:abhn`), and local–global
   compatibility of the Artin map (`thm:artin-map-local`).
@@ -183,33 +184,35 @@ Worker side (global-class-field-theory task gcft-113), 2026-11-22:
    new names `same-node` or `direct`.
 7. **Bump-alone dry run.** The bumped global tree without the adoption does not build: `lake build`
    with the patched local-cft (worker scratch of an earlier state of the task branch, `36b48f4`) stops
-   at the root module
-   `GlobalClassFieldTheory.lean`, the only global module importing the local-cft root (every global
-   content module imports specific local-cft modules, none of which the series changes):
+   at the root module `GlobalClassFieldTheory.lean`, the only global module importing the local-cft
+   root (every global content module imports specific local-cft modules, none of which the series
+   changes):
    ```
    error: GlobalClassFieldTheory.lean:6:0: import GlobalClassFieldTheory.Foundations.LocalFieldAtPlace
    failed, environment already contains 'IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletion'
    from LocalClassFieldTheory.Foundations.AdicCompletion
    ```
-   Re-checked on the tree this proposal is committed with: its root module, compiled with `lean`
-   against the patched local-cft build and the global build, fails with the same error, and compiles
-   against the pinned local-cft. So **the pin bump must land together with the adoption below**; it
-   cannot go in alone.
-8. **Adoption dry run** (global-class-field-theory `main@b212591` merged into the task branch, the tree
-   this proposal is committed with): a scratch with the pin bump simulated (`lake-manifest.json` and
-   `scripts/.dependency-pins` → `565d03d`, the head of this series applied on the base in the worker's
-   local-cft scratch, which is the scratch's `.lake/packages/localClassFieldTheory`),
-   the adoption diff below, the proposal directory deleted, `dashboard/SUMMARY.md` regenerated and the
-   census baseline reset: `lake build` green (10938 jobs), 0 own-module warnings (254 `declaration uses
-   'sorry'` notices, was 255), and **`GLOBAL-CFT GATE PASS`** — census 320 ≤ 320 (was 321), axiom sweep
-   1209 project declarations / 404 using `sorryAx` (was 1224 / 405), debt 0 strict sites, pins OK.
-   `python3 scripts/blueprint_dag_check.py --lean`: OK; `\leanok` nodes 62 → 63 (reused upstream
-   35 → 38, proved in-repo 27 → 25), `\lean` names reused upstream 242 → 250, proved in-repo
-   139 → 132, to prove 307 → 306; the eight names resolve to
+   Re-checked on the tree this proposal is committed with (`4cd556f`): its root module, compiled with
+   `lean` against the patched local-cft build and the global build, fails with the same error, and
+   compiles against the pinned local-cft. So **the pin bump must land together with the adoption
+   below**; it cannot go in alone.
+8. **Adoption dry run** (global-class-field-theory `main@e95bb0f` merged into the task branch,
+   `4cd556f`, the tree this proposal is committed with): a scratch with the pin bump simulated
+   (`lake-manifest.json` and `scripts/.dependency-pins` → `565d03d`, the head of this series applied
+   on the base in the worker's local-cft scratch, which is the scratch's
+   `.lake/packages/localClassFieldTheory`), the adoption diff below, the proposal directory deleted,
+   `dashboard/SUMMARY.md` regenerated and the census baseline reset: `lake build` green (10938 jobs),
+   0 own-module warnings (249 `declaration uses 'sorry'` notices, was 250), and
+   **`GLOBAL-CFT GATE PASS`** — census 315 ≤ 315 (was 316), axiom sweep 1270 project declarations /
+   347 using `sorryAx` (was 1285 / 348), debt 0 strict sites, pins OK.
+   `python3 scripts/blueprint_dag_check.py --lean`: OK; `\leanok` nodes 64 → 65 (reused upstream
+   35 → 38, proved in-repo 29 → 27), `\lean` names reused upstream 242 → 250, proved in-repo
+   171 → 164, to prove 302 → 301, critical-path depth 38 → 37; the eight names resolve to
    `LocalClassFieldTheory.Foundations.AdicCompletion`.
-9. Kernel walk of the global build (every project constant, the sorried constants it reaches): 48
-   constants reach the gateway and **none reaches `sorryAx` only through it**, so the bump makes no
-   further global node axiom-clean (no `\leanok` sweep beyond the three nodes of the diff).
+9. Kernel walk of the global build at `4cd556f` (every project constant, the sorried constants it
+   reaches): of 1285 project constants, 48 reach the gateway and **none reaches `sorryAx` only
+   through it**, so the bump makes no further global node axiom-clean (no `\leanok` sweep beyond
+   the three nodes of the diff).
 
 ## Adoption at the pin bump (global-class-field-theory; operator)
 
@@ -236,9 +239,10 @@ PR in lands together with:
 
 1. **the diff below** (`git apply --check` passes on the global tree as committed with this
    proposal): `LocalFieldAtPlace.lean` replaces its two Mathlib imports by
-   `public import LocalClassFieldTheory.Foundations.AdicCompletion`, deletes the whole
-   `namespace IsDedekindDomain.HeightOneSpectrum … end` block (the eight declarations) and updates its
-   module docstring; in `blueprint/src/content.tex` the three nodes keep their `\lean{}` names, which
+   `public import LocalClassFieldTheory.Foundations.AdicCompletion`, deletes the eight declarations
+   from its `namespace IsDedekindDomain.HeightOneSpectrum` block (which keeps its `variable` line and
+   the two `valuationSubringAtPrime` lemmas that follow them, gcft-114's) and updates its module
+   docstring; in `blueprint/src/content.tex` the three nodes keep their `\lean{}` names, which
    now resolve to local-cft (reused upstream, `\leanok`): `thm:adic-is-local-field` gains `\leanok` on
    statement and proof, `thm:adic-residue-finite` and `thm:adic-locally-compact` (already `\leanok`)
    cite local-cft's file, and `rem:lean-conventions` item 8 says "local-cft's instance" instead of
@@ -246,7 +250,7 @@ PR in lands together with:
 2. delete this proposal directory `upstream/local-cft/0001-adic-completion-local-field/` and regenerate
    `dashboard/SUMMARY.md` (`python3 dashboard/generate.py`; open proposals −1, sorries −1);
 3. `python3 scripts/sorry_census.py --set-baseline` — the census falls by exactly 1 (the gateway's
-   `sorry`; 321 → 320 on the tree above);
+   `sorry`; 316 → 315 on the tree above);
 4. `\leanok` sweep: none beyond the diff (verification item 9); the downstream task files that recorded
    the pending-upstream inheritance from `gcft-113-adic-is-local-field-upstream` (the "Pending upstream"
    bullet naming `instIsNonarchimedeanLocalFieldAdicCompletion`) drop that bullet;
@@ -262,10 +266,10 @@ text at local-cft.
 
 ```diff
 diff --git a/GlobalClassFieldTheory/Foundations/LocalFieldAtPlace.lean b/GlobalClassFieldTheory/Foundations/LocalFieldAtPlace.lean
-index 7206fdc..7574a23 100644
+index e12a981..731639c 100644
 --- a/GlobalClassFieldTheory/Foundations/LocalFieldAtPlace.lean
 +++ b/GlobalClassFieldTheory/Foundations/LocalFieldAtPlace.lean
-@@ -6,31 +6,20 @@ Authors: Global Class Field Theory contributors
+@@ -6,32 +6,24 @@ Authors: Global Class Field Theory contributors
  module
  
  public import GlobalClassFieldTheory.Foundations.Place
@@ -281,15 +285,16 @@ index 7206fdc..7574a23 100644
 -discrete, with finite residue field `R ⧸ v`). This is the gateway between global fields and the
 -local class field theory of `local-class-field-theory`: no `LocalField.*` result applies at a place
 -before `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion`.
--
--## Main definitions
--
--* `IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletion`: `R ⧸ v ≃+* κ(𝒪_v)`.
 +height-one prime `v` is a nonarchimedean local field: this is local-cft's instance
 +`IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion`
 +(`LocalClassFieldTheory/Foundations/AdicCompletion.lean`), the gateway between global fields and
 +the local class field theory of `local-class-field-theory`. This file applies it at the finite
 +places of a global field.
+ 
+ ## Main definitions
+ 
+-* `IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletion`: `R ⧸ v ≃+* κ(𝒪_v)`.
+ * `RatFunc.invert`: the automorphism `t ↦ t⁻¹` of `F(t)`.
  
  ## Main statements
  
@@ -302,8 +307,8 @@ index 7206fdc..7574a23 100644
 -* `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion`: the gateway.
  * `IsGlobalField.isDiscreteValuationRing_of_ne_top`,
    `IsGlobalField.FinitePlace.finite_residueField`,
-   `IsGlobalField.Place.eventually_algebraMap_mem_integers`: the places of a global field.
-@@ -41,20 +30,12 @@ before `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCom
+   `IsGlobalField.Place.eventually_algebraMap_mem_integers`: the places of a global field; on the
+@@ -47,20 +39,12 @@ before `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCom
  ## Implementation notes
  
  This file formalises the section "Places and completions" (second half) of blueprint chapter
@@ -328,17 +333,12 @@ index 7206fdc..7574a23 100644
 +locally compact and a nonarchimedean local field. They were proved here first and moved to
 +local-cft by the dependency change `upstream/local-cft/0001-adic-completion-local-field`.
  
- ## References
+ A valuation subring `A ≠ K` of a global field is the localisation `R_v` of a Dedekind domain `R`
+ with finite quotients at a height-one prime: `R = 𝓞 K` for a number field, and for a function field
+@@ -88,127 +72,6 @@ namespace IsDedekindDomain.HeightOneSpectrum
+ variable {R : Type*} [CommRing R] [IsDedekindDomain R] (K : Type*) [Field K] [Algebra R K]
+   [IsFractionRing R K] (v : HeightOneSpectrum R)
  
-@@ -70,134 +51,6 @@ local field, completion, residue field, compact, discrete valuation ring
- 
- open IsDedekindDomain
- 
--namespace IsDedekindDomain.HeightOneSpectrum
--
--variable {R : Type*} [CommRing R] [IsDedekindDomain R] (K : Type*) [Field K] [Algebra R K]
--  [IsFractionRing R K] (v : HeightOneSpectrum R)
--
 -/-- The kernel of `R → 𝒪_v → κ(𝒪_v)` is `v`: an element `r ∈ R` lies in the maximal ideal of
 -`𝒪_v` iff it is not a unit of `𝒪_v`, i.e. iff its `v`-adic valuation is `< 1`. (Not in NSW;
 -standard.) -/
@@ -460,13 +460,11 @@ index 7206fdc..7574a23 100644
 -    IsNonarchimedeanLocalField (v.adicCompletion K) :=
 -  sorry
 -
--end IsDedekindDomain.HeightOneSpectrum
--
- namespace IsGlobalField
- 
- variable {K : Type*} [Field K] [IsGlobalField K]
+ /-- The residue field of the localisation `R_v = valuationSubringAtPrime K v` of a Dedekind domain
+ `R` at a height-one prime `v` is `R ⧸ v` (`IsLocalization.AtPrime.equivQuotMaximalIdeal`, `v` being
+ maximal), hence finite if `R` has finite quotients. (Not in NSW; standard.) -/
 diff --git a/blueprint/src/content.tex b/blueprint/src/content.tex
-index 3e0922e..17c894c 100644
+index d02dc89..1e30a9e 100644
 --- a/blueprint/src/content.tex
 +++ b/blueprint/src/content.tex
 @@ -155,7 +155,7 @@ record the corrections found while checking the brief against NSW and the pinned
