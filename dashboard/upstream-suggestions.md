@@ -71,6 +71,31 @@ S-entry when a scaffold statement exists): non-cyclic Kummer theory (`Field.kumm
 ray class groups and moduli (`def:modulus`, `def:ray-class-group`); function-field places over `∞` and the adèle ring
 over all places (`def:ff-infinite-places`, `def:ff-adele-ring`).
 
+Review of `gcft-122-idele-norm` (`5b5140f`, 2026-11-22; `def:idele-norm` proved, 32 names): **no new S-entry.** Every
+Mathlib input the proofs needed exists at `6c9a0a07` and is used as is (`adicCompletionIntegers.isUnit_iff_valued_eq_one`,
+`Valued.locally_const`, `WithZero.log_mul`/`toAdd_unzero_eq_log`, `finprod_mul_distrib`,
+`finprod_eq_prod_of_mulSupport_subset`, `continuous_finsetProd`, `Units.continuous_iff`, `Continuous.inv₀`,
+`RestrictedProduct.continuous_eval`); the new lemmas are `IsGlobalField`-level (Mathlib has no `IsGlobalField.AdeleRing`).
+One reuse note rather than an ask, re-probed by the reviewer: the local absolute value `IsGlobalField.FinitePlace.normalizedAbs x
+= WithZeroMulInt.toNNReal (#κ(v) ≠ 0) (Valued.v x)` is Mathlib's own normalised norm on the adic completion —
+`NumberField.FinitePlace.norm_def : ‖x‖ = toNNReal (absNorm_ne_zero v) (Valued.v x)` with the `NormedField` instance of
+`Mathlib/NumberTheory/NumberField/Completion/FinitePlace.lean`, stated at the pin for ANY Dedekind `R` under
+`[Ring.HasFiniteQuotients R]`, not only `𝓞 K` — and applies to `v.completion` (the completion of the DVR `v.val` at its
+maximal ideal) as soon as `Ring.HasFiniteQuotients v.val` is available, which is gcft-115's sorried
+`IsGlobalField.FinitePlace.instHasFiniteQuotients`. After gcft-115, `normalizedAbs x = ‖x‖₊` is a one-line lemma
+(`Ideal.absNorm` of the maximal ideal of `v.val` is `Nat.card (IsLocalRing.ResidueField v.val)`) and retires
+`normalizedAbs_mul`/`_one`/`_ne_zero`/`continuous_normalizedAbs_units` in favour of `nnnorm_mul`, `nnnorm_one`,
+`nnnorm_ne_zero_iff`, `continuous_nnnorm` (`TechDebt.md` Part II, **An infinite product over the places is handled on
+the open `S`-idèles …**, note (i)). The shape note above (a multiplicative/continuous form of Mathlib's
+`NumberField.AdeleRing` norm would make the NF half of `def:idele-norm` reuse) stands; it is not needed now that the
+uniform `IsGlobalField.IdeleGroup.absValue` is proved, and would only shorten gcft-123's NF product formula.
+*Addendum at the second review of `gcft-122-idele-norm` (`6f9b152`, 2026-11-22; the merge-race re-review, no new S-entry):*
+gcft-115 landed on `main` under this branch, so `IsGlobalField.FinitePlace.instHasFiniteQuotients` is now sorry-free and the
+precondition of the reuse note above holds — `NumberField.FinitePlace.norm_def` applies to `v.completion` today, and the
+identification `FinitePlace.normalizedAbs x = ‖x‖₊` (with the retirement of the four local lemmas it makes redundant) is
+available to the next task touching `Foundations/IdeleNorm.lean` (gcft-123 first). Still not a Mathlib ask: the Mathlib side
+exists at the pin.
+
 ## Suggestions
 
 ### S1 — `Ring.HasFiniteQuotients` for `𝔽_q[X]` and for `FunctionField.ringOfIntegers Fq K`

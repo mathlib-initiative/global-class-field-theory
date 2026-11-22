@@ -955,8 +955,28 @@ fractions).
 \begin{definition}[Absolute value, degree and norm-one id\`eles]
 \label{def:idele-norm}
 \lean{IsGlobalField.IdeleGroup.absValue, IsGlobalField.IdeleClassGroup.absValueOne,
-  IsGlobalField.IdeleGroup.degree}
+  IsGlobalField.IdeleGroup.degree, IsGlobalField.constantFieldCard,
+  IsGlobalField.FinitePlace.natCard_residueField_ne_zero, IsGlobalField.FinitePlace.normalizedAbs,
+  IsGlobalField.FinitePlace.normalizedAbs_mul, IsGlobalField.FinitePlace.normalizedAbs_one,
+  IsGlobalField.FinitePlace.normalizedAbs_ne_zero,
+  IsGlobalField.FinitePlace.valued_eq_one_of_mem_integers,
+  IsGlobalField.FinitePlace.normalizedAbs_eq_one_of_mem_integers,
+  IsGlobalField.FinitePlace.continuous_normalizedAbs_units, IsGlobalField.FinitePlace.degree,
+  IsGlobalField.FinitePlace.ord, IsGlobalField.FinitePlace.ord_eq_neg_log,
+  IsGlobalField.FinitePlace.ord_mul, IsGlobalField.FinitePlace.ord_one,
+  IsGlobalField.FinitePlace.ord_eq_zero_of_mem_integers, IsGlobalField.Place.normalizedAbs,
+  IsGlobalField.Place.normalizedAbs_mul, IsGlobalField.Place.normalizedAbs_one,
+  IsGlobalField.Place.normalizedAbs_ne_zero, IsGlobalField.Place.continuous_normalizedAbs_units,
+  IsGlobalField.IdeleGroup.continuous_component, IsGlobalField.IdeleGroup.exists_mem_sIdeles,
+  IsGlobalField.IdeleGroup.mulSupport_normalizedAbs_subset,
+  IsGlobalField.IdeleGroup.hasFiniteMulSupport_normalizedAbs,
+  IsGlobalField.IdeleGroup.finprod_normalizedAbs_ne_zero,
+  IsGlobalField.IdeleGroup.continuous_finprod_normalizedAbs,
+  IsGlobalField.IdeleGroup.coe_absValue_apply,
+  IsGlobalField.IdeleGroup.hasFiniteSupport_ord_mul_degree,
+  IsGlobalField.IdeleGroup.toAdd_degree_apply}
 \uses{def:idele-class-group, thm:global-valuation-subring-dvr}
+\leanok
 $\lvert\cdot\rvert:J_K\to\R_{>0}$, $\lvert\alpha\rvert=\prod_v\lvert\alpha_v\rvert_v$ with the
 normalised absolute values ($\lvert x\rvert_v=q_v^{-v(x)}$ at finite $v$, $q_v=\#\kappa(v)$; the
 usual absolute value, squared at complex places), as a continuous homomorphism of groups
@@ -969,7 +989,40 @@ $\lvert x\rvert$ is the coercion \texttt{((absValue K x : ℝ≥0) : ℝ)}). $C_
 field of order $q$,
 \texttt{degree K : IdeleGroup K →* Multiplicative ℤ}, $\deg\alpha=\sum_v v(\alpha_v)[\kappa(v):\kappa]$,
 with $\lvert\alpha\rvert=q^{-\deg\alpha}$. (NSW VIII~\S1 before (8.1.25) and (8.1.26).)
+The local data: \texttt{constantFieldCard K} is $q$, the order of the algebraic closure $\kappa$ of
+the prime field in $K$ (\texttt{Nat.card}, a junk $0$ for a number field);
+\texttt{FinitePlace.normalizedAbs} is $\lvert x\rvert_v=q_v^{-v(x)}$
+(\texttt{WithZeroMulInt.toNNReal} of the valuation of $K_v$, with base $q_v\ne0$ by
+\texttt{natCard\_residueField\_ne\_zero}), \texttt{Place.normalizedAbs} adds the archimedean places,
+\texttt{FinitePlace.ord} is the normalised order $v(x)\in\Z$ of a unit of $K_v$ and
+\texttt{FinitePlace.degree} is $\deg v=[\kappa(v):\kappa]=\log_q\#\kappa(v)$. The values are
+\texttt{coe\_absValue\_apply} and \texttt{toAdd\_degree\_apply}.
+\emph{Prose only, not realised by a declaration:} the identity $\lvert\alpha\rvert=q^{-\deg\alpha}$
+for function fields, which needs $\#\kappa(v)=q^{\deg v}$ ($\kappa(v)$ a finite extension of the
+finite constant field $\kappa$).
 \end{definition}
+\begin{proof}
+\uses{def:s-ideles, thm:infinite-place-global}
+\leanok
+The local absolute values are multiplicative, with $\lvert1\rvert_v=1$ and $\lvert x\rvert_v\ne0$ for
+$x\ne0$ (\texttt{Place.normalizedAbs\_mul}, \texttt{normalizedAbs\_one},
+\texttt{normalizedAbs\_ne\_zero}), and $v(xy)=v(x)+v(y)$, $v(1)=0$ (\texttt{ord\_mul},
+\texttt{ord\_one}). A unit $u$ of $\OO_v$ at a finite place has valuation $1$
+(\texttt{valued\_eq\_one\_of\_mem\_integers}), so $\lvert u\rvert_v=1$ and $v(u)=0$. Every id\`ele
+$\alpha$ lies in $J_{K,S}$ (Definition~\ref{def:s-ideles}) for a finite set $S\supseteq\Sinf$ of places:
+the places where $\alpha$ or $\alpha^{-1}$ is not integral are finitely many, and so are the archimedean
+places (Theorem~\ref{thm:infinite-place-global}; \texttt{exists\_mem\_sIdeles}); and then
+$\lvert\alpha_v\rvert_v=1$ for all $v\notin S$ (\texttt{mulSupport\_normalizedAbs\_subset}). Hence
+$\prod_v\lvert\alpha_v\rvert_v$ is a finite product of nonzero factors, multiplicative in $\alpha$, and
+$\sum_vv(\alpha_v)\deg v$ is a finite sum, additive in $\alpha$
+(\texttt{hasFiniteSupport\_ord\_mul\_degree}). Continuity
+(\texttt{continuous\_finprod\_normalizedAbs}): near $\alpha_0\in J_{K,S}$, on the open subgroup
+$J_{K,S}$, $\lvert\alpha\rvert=\prod_{v\in S}\lvert\alpha_v\rvert_v$ is a finite product of continuous
+functions of $\alpha$, since the components $J_K\to K_v^\times$ are continuous
+(\texttt{continuous\_component}) and $\lvert\cdot\rvert_v$ is continuous on $K_v^\times$ (the norm at an
+archimedean place; locally constant at a finite place, the valuation being locally constant away from
+$0$). Continuity into the unit group $\R_{\ge0}^\times$ follows, inversion being continuous on $\R_{>0}$.
+\end{proof}
 
 \begin{theorem}[Mathlib's number-field product formula]
 \label{thm:nf-product-formula}
@@ -2361,7 +2414,7 @@ $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
 \begin{theorem}[Index of $n$-th powers in local fields]
 \label{thm:local-pow-index}
 \lean{LocalField.index_range_powMonoidHom, IsGlobalField.Place.index_range_powMonoidHom}
-\uses{def:local-kummer, def:local-field, def:place, def:global-field}
+\uses{def:local-kummer, def:local-field, def:place, def:global-field, def:idele-norm}
 For a nonarchimedean local field $K_v$ and $n$ invertible in $K_v$,
 $[K_v^\times:K_v^{\times n}]=n\cdot\#\mu_n(K_v)/\lvert n\rvert_v$; at an infinite place,
 $[\R^\times:\R^{\times n}]=\gcd(n,2)$ and $[\C^\times:\C^{\times n}]=1$. (Not in NSW; standard.
@@ -3733,7 +3786,8 @@ $[H_K:K]=h_K$, and a prime splits completely in $H_K$ iff it is principal; $H_K$
 \label{def:ff-constant-extension}
 \lean{FunctionField.constantFieldExtension, FunctionField.isCyclic_constantFieldExtension,
   FunctionField.isUnramifiedIn_constantFieldExtension, FunctionField.localDegree_constantFieldExtension}
-\uses{def:global-field, def:global-ramification, def:local-extension, thm:local-degree}
+\uses{def:global-field, def:global-ramification, def:local-extension, thm:local-degree,
+  def:idele-norm}
 For a global function field $K$ with constant field $\kappa$ of order $q$ and $r\ge1$,
 \texttt{FunctionField.constantFieldExtension K r : IntermediateField K (SeparableClosure K)} is
 $K\F_{q^r}$: cyclic of degree $r$, unramified at every place, with local degree $r/\gcd(r,\deg v)$. (NSW
