@@ -78,14 +78,14 @@ index 5acdc32..ccfa1db 100644
  filtered colimits are exact.
  \end{proof}
 diff --git a/scripts/blueprint_dag_check.py b/scripts/blueprint_dag_check.py
-index 6d32ca7..4046133 100644
+index 8ad59ef..7c8ad2c 100644
 --- a/scripts/blueprint_dag_check.py
 +++ b/scripts/blueprint_dag_check.py
-@@ -154,6 +154,7 @@ def lean_check(names_ok: list[str], names_new: list[str]) -> tuple[list[str], li
-                "CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NakayamaMap",
-                "CFT.RepresentationTheory.Homological.TateCohomology.Shapiro",
-                "CFT.RepresentationTheory.Homological.TateCohomology.Induced",
-+               "CFT.RepresentationTheory.Homological.TateCohomology.FilteredColimit",
-                "LocalClassFieldTheory"]
-     allnames = sorted(set(names_ok) | set(names_new))
-     src = "\n".join(f"import {i}" for i in imports) + "\n"
+@@ -82,6 +82,7 @@ UPSTREAM_IMPORTS = [
+     "CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NakayamaMap",
+     "CFT.RepresentationTheory.Homological.TateCohomology.Shapiro",
+     "CFT.RepresentationTheory.Homological.TateCohomology.Induced",
++    "CFT.RepresentationTheory.Homological.TateCohomology.FilteredColimit",
+     "LocalClassFieldTheory"]
+ 
+ sys.path.insert(0, os.path.join(ROOT, "dashboard"))
