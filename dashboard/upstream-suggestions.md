@@ -44,7 +44,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S24 | Integral representations conjugate over `ℝ` are isogenous over `ℤ` (an integral intertwiner of nonzero determinant) | `RepresentationTheory/Intertwining` or `LinearAlgebra/Matrix/…` | the matrix half of `def:lattice-herbrand` (CFT_clean proposal `upstream/cft/0004-herbrand-lattice`, private helper `exists_int_intertwiner`) | proposed |
 | S25 | Homology preserves exact limits (dual of `HomologyFunctorAccessible`) + closure of `preservesLimitsOfShape K` under limits | `Algebra/Homology/…`, `Abelian/GrothendieckCategory/HomologyFunctorAccessible`, `ObjectProperty/FunctorCategory/PreservesLimits` | the staged file `CFT/Algebra/Homology/HomologyFunctorLimits.lean` of `upstream/cft/0001-tate-cohomology-pi` (input of `thm:tate-cohomology-pi`) | proposed (staged in the CFT_clean proposal; PR to be opened from CFT_clean) |
 | S26 | Automorphism groups and Galois cohomology of units transported along compatible ring isomorphisms (`AlgEquiv.autCongrOfRingEquiv`, `groupCohomology.galoisUnitsIso`; proofs ready) | `Algebra/Algebra/Equiv` (next to `AlgEquiv.autCongr`), `RepresentationTheory/Homological/GroupCohomology/Functoriality` (next to `groupCohomology.mapIso`) | nothing sorried; the transport step of `NumberField.InfinitePlace.inv` (`def:arch-inv`, proved at gcft-193; PR = move) | proposed (→ `TechDebt.md` M17; both import-minimal probes and the not-in-Mathlib greps re-run by the reviewer, 2026-11-22) |
-| S27 | The automorphism `t ↦ t⁻¹` of `F(t)` (`RatFunc.invert`); the residue field of `R_v` is `R ⧸ v`; `x ∈ R_v` for almost all `v` | `FieldTheory/RatFunc/AsPolynomial`, `RingTheory/DedekindDomain/FiniteAdeleRing` (or `…/AdicValuation/Valuation`) | `thm:global-valuation-subring-dvr` (sorry-free since gcft-114) | proposed (proved at gcft-114; import-minimal probes pass — no new import for the `RatFunc` part and the support lemma) |
+| S27 | The automorphism `t ↦ t⁻¹` of `F(t)` (`RatFunc.invert`); the residue field of `R_v` is `R ⧸ v`; `x ∈ R_v` for almost all `v` | `FieldTheory/RatFunc/AsPolynomial`, `RingTheory/DedekindDomain/FiniteAdeleRing` (or `…/AdicValuation/Valuation`) | `thm:global-valuation-subring-dvr` (sorry-free since gcft-114) | proposed (→ `TechDebt.md` M18; proved at gcft-114; both import-minimal probes and the not-in-Mathlib greps re-run by the reviewer, 2026-11-22 — no new import for the `RatFunc` part and the support lemma) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -877,7 +877,9 @@ gcft-173 notes and entries of `TechDebt.md`, kept verbatim, still say S15 / S16 
   `Place.eventually_algebraMap_mem_integers`, the diagonal embedding `K → 𝔸_K`) from S23's
   `exists_valuationSubringAtPrime_eq` and the two place classifications. The `IsGlobalField.*` statements of the node
   stay project-level (Mathlib has no `IsGlobalField`).
-- **Status.** proposed. Import-minimal probes (worker, 2026-11-22): the `RatFunc` block elaborates verbatim, axiom-clean,
+- **Status.** proposed; recorded as **M18** in `TechDebt.md` Part IV at the gcft-114 review (2026-11-22), where the reviewer
+  re-ran both probes (`/tmp/gcft114-review/ProbeS27a.lean`, `ProbeS27b.lean`: no output / `#print axioms` clean) and the
+  not-in-Mathlib greps. Import-minimal probes (worker, 2026-11-22): the `RatFunc` block elaborates verbatim, axiom-clean,
   in a scratch whose only import is `Mathlib.FieldTheory.RatFunc.AsPolynomial` (no new import in the target file); the
   two Dedekind lemmas in a scratch importing `Mathlib.RingTheory.DedekindDomain.FiniteAdeleRing` and
   `Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic` (the latter is new for `FiniteAdeleRing.lean`, needed
