@@ -148,7 +148,9 @@ notes: |
   Validation (merged tree = main @5557f05 + this branch): `lake build` green (10938 jobs), 0 own-module warnings, 241
   anchored `declaration uses sorry` notices; `python3 dashboard/generate.py` (303 sorries, strict 0);
   `python3 scripts/sorry_census.py --set-baseline` (303); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
-  (see final_result); `python3 scripts/blueprint_dag_check.py --lean` -> OK (492 `\leanok` names resolve: 242 upstream +
+  (census 303 <= 303, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 1365 decls / 330 sorryAx (main @5557f05: 1325 /
+  333; the 3 retired users are absValue, degree, absValueOne), anchoring OK, naming OK, 0 own-module warnings, 0 strict
+  sites, pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0); `python3 scripts/blueprint_dag_check.py --lean` -> OK (492 `\leanok` names resolve: 242 upstream +
   250 proved in-repo, axiom-clean); `python3 scripts/blueprint_uses_walk.py --deep` -> reviewer walk 0 real
   unreachable pairs (5 aux-cache artifacts, as on main), deep walk 80 real pairs, none involving `def:idele-norm`; the
   printed FAIL is the standing one. `pdflatex print.tex` (two passes) clean, no undefined reference. Pre-merge branch
