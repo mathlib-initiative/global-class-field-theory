@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-101-polynomial-finite-quotients
 title: "Ch0 Foundations: 𝔽_q[X] has finite quotients"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-01-scaffold
@@ -58,4 +58,68 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session (2026-11-21, from main @7ecaccb) — COMPLETE.
+  - Proved `Polynomial.instHasFiniteQuotients` (GlobalClassFieldTheory/Foundations/GlobalField.lean),
+    statement unchanged, by the blueprint route, mirroring Mathlib's own `HasFiniteQuotients ℤ`
+    instance: `Submodule.IsPrincipal.principal I` gives `I = (f)`; `f ≠ 0` from `I ≠ ⊥` (`simpa`);
+    `Fq[X] ⧸ (f)` is (defeq) `AdjoinRoot f`, `Module.Finite Fq` by `(AdjoinRoot.powerBasis hf).finite`
+    (power basis of size `natDegree f`), hence `Finite` by `Module.finite_of_finite Fq`.
+    `#print axioms Polynomial.instHasFiniteQuotients` = [propext, Classical.choice, Quot.sound].
+    Sanity: with `Fact (Nat.Prime 5)`, `#synth Ring.HasFiniteQuotients (ZMod 5)[X]` now finds it, and
+    the generic `[Field F] [Fintype F]` / `IsNoetherianRing F[X]` consumers elaborate.
+  - Census 369 -> 368 (baseline lowered, `scripts/.sorry-baseline`); `Foundations.GlobalField` 5 -> 4
+    (the remaining 4 are owned by gcft-102/103/104/105). Strict debt unchanged (0); no marker touched,
+    no `annotations.json` change; zero own-module warnings.
+  - Blueprint: `\leanok` added to the statement and the `proof` of `thm:polynomial-finite-quotients`
+    (protocol: node sorry-free and axiom-clean). Unblocks gcft-102 (`of_module_finite` over `Fq[X]`).
+  - Upstream (M2 / S1, reviewer-curated; left for the reviewer to update): the proof compiles verbatim
+    with ONLY `import Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic` (checked in a
+    `lake env lean` scratch, axiom-clean), so it can sit next to `instance : HasFiniteQuotients ℤ`
+    with no new import; the route is `AdjoinRoot.powerBasis`, not the `Polynomial.degreeLT` quotient
+    that M2 sketches. The polynomial half of S1/M2 is thus ready to draft.
+  - Reviewer-tooling observations (not gate checks; not edited, to keep edits local):
+    (1) `python3 scripts/blueprint_dag_check.py --lean` now prints `\leanok NAME DOES NOT RESOLVE:
+    Polynomial.instHasFiniteQuotients` and FAILED, because its probe imports only Mathlib/CFT/local-cft,
+    never `GlobalClassFieldTheory`; every proof task that adds `\leanok` per the protocol will trip it
+    until the probe also imports the project (and ideally checks that project `\leanok` names are
+    sorry-free). The static run (no `--lean`) is OK. (2) The `content.tex` header comment (lines 8-11,
+    "\leanok ONLY on nodes whose declarations ALL already exist upstream") predates the proof phase;
+    `blueprint/README.md` ("After a node is proved sorry-free and axiom-clean, \leanok is added to its
+    statement and proof") and the task protocol govern.
+
+  MERGE WITH main (revision, discussion turn 3, 2026-11-22). The orchestrator's merge into `main` failed:
+  `main` (@57fa3d2) had meanwhile gained gcft-108-ff-infinite-places, gcft-103-global-field (+ its merge
+  f7ce081), gcft-226-kummer-unramified-criterion-upstream and gcft-143-local-extension-dedekind (+ its
+  merge afdc6a0), all branched from `7ecaccb` like this task. `git merge main` into the approved branch
+  (253c898), following TechDebt.md Part II "A merge race between two approved proof tasks ...":
+  - Lean, blueprint, task files, `upstream/` and `dashboard/upstream-suggestions.md` merged without
+    conflict. `Foundations/GlobalField.lean` is shared with gcft-103 (`IsGlobalField.of_functionField`),
+    but the hunks are disjoint: `git diff main` on the merged file is exactly this task's hunk, so the
+    statement and proof of `Polynomial.instHasFiniteQuotients` are untouched by the merge.
+  - `scripts/.sorry-baseline` and `dashboard/SUMMARY.md` regenerated on the merged tree, not merged by
+    hand. The falls add up exactly: 369 -> 363 (gcft-108 -2, gcft-103 -1, gcft-143 -2, gcft-101 -1,
+    gcft-226 0), baseline 363; `Foundations.GlobalField` 5 -> 3 (remaining: gcft-102/104/105).
+  - `TechDebt.md` (reviewer-owned; conflict resolution only): `main`'s Part II notes, Part III entries and
+    Part IV kept verbatim and in place; this task's Part II note and review entry appended byte-for-byte
+    from 253c898; M2 takes this branch's edit (`main` never touched M2; number unchanged); mirror
+    re-synced as a labelled worker sync; a labelled Part III merge entry ("not a review"). The review
+    entry's own merge recipe ("take THIS branch's TechDebt.md") was written against main @8028bcf and
+    would now delete the gcft-103/226/143 entries, M5, M6 and S15, so the union rule was applied instead
+    (the merge entry explains this).
+  - `tasks/gcft-03-dagcheck-proved-leanok.yaml` (the tooling task for the `--lean` false alarm reported
+    above, filed by gcft-103, arrived with `main`): scope extended to this node (8 names in all),
+    `depends_on` += this task.
+  Merged-tree validation: `lake build` -> Build completed successfully (48 own modules rebuilt, 5
+  replayed; 289 sorry notices = 295 - 2 - 1 - 2 - 1, 0 other own-module warnings, 0 errors);
+  `bash scripts/global-cft-gate.sh` (resolution staged) -> GLOBAL-CFT GATE PASS (census 363 <= 363;
+  AXIOM SWEEP PASS 1023 decls / 515 use sorryAx; 0 strict sites; pins unchanged); `lake env lean
+  GlobalClassFieldTheory/Foundations/GlobalField.lean` -> only the 3 sorry notices of gcft-104/105/102
+  (lines 103/113/141); `#print axioms` on the 8 `\lean{}` names of the three in-repo `\leanok` nodes
+  (this one, def:ff-infinite-places, def:global-field) -> [propext, Classical.choice, Quot.sound] each;
+  kernel closure of `Polynomial.instHasFiniteQuotients`: 10537 constants, module roots
+  Init/Batteries/Mathlib + own `Foundations.GlobalField` only (no CFT.*, no LocalClassFieldTheory.*);
+  `blueprint_dag_check.py` static -> OK (220 nodes, 38 \leanok, 181 to-prove), `--lean` -> FAILED on
+  exactly the 8 proved names (the gcft-03 false alarm) and nothing else; PDF 44 pages, 0 errors, 0
+  undefined references; `tend-task verify tasks` -> task set is valid.

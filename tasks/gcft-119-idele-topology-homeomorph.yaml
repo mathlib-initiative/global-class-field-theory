@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-119-idele-topology-homeomorph
 title: "Ch0 Foundations: Idèle topology = restricted-product topology"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-103-global-field
@@ -68,3 +68,67 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 1 declaration(s). No worker session yet.
+
+  DONE (gcft-119, 2026-11-22). `IsGlobalField.IdeleGroup.homeomorphRestrictedProduct` is sorry-free and
+  axiom-clean (`propext`, `Classical.choice`, `Quot.sound`, by `#print axioms` and by the gate's kernel
+  sweep). Signature and data are unchanged (pin taxonomy (i): `{ RestrictedProduct.unitsEquiv (fun v :
+  Place K => v.completion) with ... }`); only the two sorried continuity fields are filled. The worktree was
+  first fast-forwarded to main e1955d5 (HEAD f0dcdba was an ancestor), so the work starts from census 355.
+
+  Route: the blueprint sketch, done once for any restricted product. Two new Mathlib-shaped lemmas, declared
+  `_root_.RestrictedProduct.*` directly above their user, each with `-- blueprint: thm:idele-topology`, both
+  proved and added to the node's `\lean{}` list:
+  - `RestrictedProduct.continuous_unitsEquiv (hB : ∀ i, IsOpen (B i : Set (R i)))`: monoids with
+    topologies, cofinite filter. The argument is local. For a unit `u`, let `T = {i | u i ∈ (B i)ˣ}`
+    (cofinite). The units `w` with `w i, w⁻¹ i ∈ B i` on `T` form an open set: `isOpen_forall_imp_mem`
+    pulled back along `Units.val` and `w ↦ ↑w⁻¹`. On that set `unitsEquiv` is `inclusion hT ∘ g`, with
+    `g` mapping into the `𝓟 T`-restricted product; `g` is continuous by `continuous_rng_of_principal` and
+    `Units.continuous_iff` componentwise. Conclude with `ContinuousOn.continuousAt` and
+    `continuousOn_iff_continuous_domRestrict`.
+  - `RestrictedProduct.continuous_unitsEquiv_symm`: any filter, no openness needed.
+    `Units.continuous_iff`, then `mapAlong_continuous` for `Units.val` and `u ↦ ↑u⁻¹`, which map
+    `(B i)ˣ` into `B i`.
+  The homeomorphism takes `RestrictedProduct.continuous_unitsEquiv Place.isOpen_integers.out` and
+  `RestrictedProduct.continuous_unitsEquiv_symm`. Scratch sanity check (not committed): componentwise the map
+  is `x ↦ x v`, by `rfl`.
+
+  Census 355 -> 353 (-2, the task's target; `Foundations.AdeleRing` 13 -> 11), baseline updated.
+  Debt delta 0: no strict marker, no `change`/`convert`, no seam, no new import. The 2 soft `change` sites
+  of `AdeleRing.mulSingle` (key `Foundations.AdeleRing::change::mulSingle`) are left alone. This task does
+  not touch `mulSingle`, and gcft-116's task text owns their retirement, so editing them here would only
+  race gcft-116 on the same lines.
+
+  Blueprint `thm:idele-topology`:
+  - The two lemma names join its `\lean{}` list.
+  - The statement now says the identification holds for every restricted product with respect to open
+    submonoids. It also states the deviation from NSW: NSW gives `I_k` the restricted-product topology by
+    definition, while here `J_K` is `𝔸_Kˣ` with Mathlib's units topology.
+  - The proof is rewritten to the route above.
+  No `\leanok`: the node is pre-split, and its other three declarations are still sorried and owned by
+  gcft-121 (`IdeleGroup.discreteTopology_principalSubgroup`, `IdeleGroup.isClosed_principalSubgroup`,
+  `IdeleClassGroup.instT2Space`). gcft-121, the last owner, adds `\leanok` to the statement and proof once
+  they are proved. No other declaration uses `homeomorphRestrictedProduct` yet, so no downstream node
+  changes status.
+
+  Mathlib: `dashboard/upstream-suggestions.md` S18 (index row + entry) gives the two lemmas verbatim, plus
+  the bundled `≃ₜ*` a PR should add. Probe at `6c9a0a07`: nothing topological about units of restricted
+  products (grep `unitsEquiv`/`Units` in `Topology/Algebra/RestrictedProduct/`, and `≃ₜ*` against `Πʳ`).
+  No dependency change is needed: the proof uses Mathlib only.
+
+  Merge with main (2026-11-22). After the proof commit 50dfad1, main moved to 67e8f45 (gcft-105). The merge
+  conflicted only in `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`, both resolved by regeneration
+  (`dashboard/generate.py`, `sorry_census.py --set-baseline`). The falls add up: 355 - 1 (gcft-105) - 2
+  (this task) = 352. `GlobalField.lean`, the blueprint, `TechDebt.md` and the gcft-105 task file merged
+  cleanly.
+
+  Validation on the merged tree:
+  - `lake build` is green: 0 own-module warnings, 283 `declaration uses sorry` notices.
+  - Dashboard regenerated; `sorry_census --set-baseline` -> 352.
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (axiom sweep: 1039 project declarations,
+    475 use `sorryAx`; 0 strict sites; pins locked).
+  - `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for the homeomorphism and both lemmas.
+  - `blueprint_dag_check.py` (static) is OK. `--lean` FAILS only on the known gcft-03 false alarm (proved
+    in-repo `\leanok` names of other nodes); the new names are not reported, i.e. they do not exist
+    upstream.
+  - The blueprint PDF (latexmk from a /tmp copy) builds: 44 pages, 0 errors, 0 undefined references, and
+    no new overfull box (105, the same as main).

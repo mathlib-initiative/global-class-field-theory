@@ -108,22 +108,36 @@ theorem exists_isSeparable_functionField (K : Type*) [Field K] [IsGlobalField K]
 
 /-- A finite extension of a global field is a global field (NSW VIII §1, tacitly). This is a
 theorem used through `haveI` (`rem:lean-conventions`, item 4): `K` does not occur in the
-conclusion. -/
+conclusion.
+
+If `K` is a number field, so is `L` (`NumberField.of_module_finite`). If `K` is finite over
+`𝔽_p(t)`, then `L` is finite over `𝔽_p(t)` through the tower `𝔽_p(t) ⊆ K ⊆ L`. -/
 -- blueprint: thm:finite-ext-global
 theorem of_finiteDimensional (K L : Type*) [Field K] [Field L] [Algebra K L] [IsGlobalField K]
-    [FiniteDimensional K L] : IsGlobalField L :=
-  sorry
+    [FiniteDimensional K L] : IsGlobalField L := by
+  obtain _ | ⟨p, _, _, _⟩ := IsGlobalField.out (K := K)
+  · exact ⟨.inl (NumberField.of_module_finite K L)⟩
+  -- `L / 𝔽_p(t)` is finite through the tower `𝔽_p(t) ⊆ K ⊆ L`
+  let : Algebra (RatFunc (ZMod p)) L :=
+    ((algebraMap K L).comp (algebraMap (RatFunc (ZMod p)) K)).toAlgebra
+  have : IsScalarTower (RatFunc (ZMod p)) K L := .of_algebraMap_eq fun _ ↦ rfl
+  exact ⟨.inr ⟨p, inferInstance, inferInstance, Module.Finite.trans K L⟩⟩
 
 end IsGlobalField
 
 namespace Polynomial
 
 /-- For a finite field `𝔽_q`, every quotient of `𝔽_q[t]` by a nonzero ideal is finite. (Not in
-NSW; standard.) -/
+NSW; standard.) A nonzero ideal is principal, `(f)` with `f ≠ 0`, and `𝔽_q[t] ⧸ (f)` is
+`AdjoinRoot f`, which has a power basis of size `deg f` over `𝔽_q`. -/
 -- blueprint: thm:polynomial-finite-quotients
 instance instHasFiniteQuotients (Fq : Type*) [Field Fq] [Finite Fq] :
-    Ring.HasFiniteQuotients Fq[X] :=
-  sorry
+    Ring.HasFiniteQuotients Fq[X] where
+  finiteQuotient {I} hI := by
+    obtain ⟨f, rfl⟩ := Submodule.IsPrincipal.principal I
+    have hf : f ≠ 0 := by simpa using hI
+    have : Module.Finite Fq (AdjoinRoot f) := (AdjoinRoot.powerBasis hf).finite
+    exact Module.finite_of_finite Fq (M := AdjoinRoot f)
 
 end Polynomial
 
