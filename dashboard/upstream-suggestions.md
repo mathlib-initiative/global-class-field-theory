@@ -254,4 +254,5 @@ gcft-226 — landed first; the immediate route is the CFT_clean dependency-chang
   remove the upstream-only term seam at `unfold tateCohomologyFunctor` (CFT_clean Part IV already asks for it).
 - **Retires here.** `thm:tate-cohomology-colimit` (`TateCohomology.isColimitTateCohomologyOfIsFiltered`: local sorry until
   the `0002` pin bump; a Mathlib landing would then retire the CFT_clean module instead).
-- **Status.** proposed (CFT_clean proposal `0002` filed and reviewer-verified 2026-11-21; Mathlib PR not opened).
+- **Status.** proposed (CFT_clean proposal `0002` filed and reviewer-verified 2026-11-21, re-verified at the second
+  review 2026-11-22 after the merge with `main` — CFT_clean gate PASS, 5 `+` / 0 `-` header lines; Mathlib PR not opened).
