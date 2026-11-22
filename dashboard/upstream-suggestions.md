@@ -27,12 +27,13 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S7 | `IsEmpty (NumberField.InfinitePlace K)` in positive characteristic | `NumberTheory/NumberField/InfinitePlace/Basic` | `thm:infinite-place-global` | proposed |
 | S8 | The `S`-unit theorem (`Set.unit K` f.g. of rank `#S − 1`), declared TODO in Mathlib's `SInteger.lean` | `NumberTheory/NumberField/Units/…` / `RingTheory/DedekindDomain/SInteger` | `thm:s-unit-theorem` | proposed |
 | S9 | Non-cyclic Kummer theory (`K(Δ^{1/n})`, the Kummer pairing, `[L:K] = [Δ:Kˣⁿ]`) | `FieldTheory/KummerExtension` | `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` | proposed |
-| S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension`, `thm:local-degree` | proposed |
+| S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension`, `thm:local-degree` | proposed (Dedekind-form `FiniteDimensional`/`ValuativeExtension` drafted sorry-free, gcft-143; `e f` open) |
 | S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions) | `thm:decomposition-equiv-local-galois` | proposed |
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group`, `thm:ray-class-group-finite` | proposed |
-| S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed |
-| S15 | Homology preserves exact limits (dual of `HomologyFunctorAccessible`) + closure of `preservesLimitsOfShape K` under limits | `Algebra/Homology/…`, `Abelian/GrothendieckCategory/HomologyFunctorAccessible`, `ObjectProperty/FunctorCategory/PreservesLimits` | the staged file `CFT/Algebra/Homology/HomologyFunctorLimits.lean` of `upstream/cft/0001-tate-cohomology-pi` (input of `thm:tate-cohomology-pi`) | proposed (staged in the CFT_clean proposal; PR to be opened from CFT_clean) |
+| S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed (definition half proved at gcft-108 → `TechDebt.md` M4, PR-ready; partition half open) |
+| S15 | `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion) | `FieldTheory/KummerExtension` (glue: `RingTheory/Valuation/ValuationSubring`) | `thm:kummer-unramified-criterion` (`LocalField.finrank_kummer_eq_one_iff`), `Valuation.valuationSubring_unitGroup_eq_range` | proposed (proved in the local-cft proposal `upstream/local-cft/0002-kummer-unramified-criterion`; graduated to `TechDebt.md` M5) |
+| S16 | Homology preserves exact limits (dual of `HomologyFunctorAccessible`) + closure of `preservesLimitsOfShape K` under limits | `Algebra/Homology/…`, `Abelian/GrothendieckCategory/HomologyFunctorAccessible`, `ObjectProperty/FunctorCategory/PreservesLimits` | the staged file `CFT/Algebra/Homology/HomologyFunctorLimits.lean` of `upstream/cft/0001-tate-cohomology-pi` (input of `thm:tate-cohomology-pi`) | proposed (staged in the CFT_clean proposal; PR to be opened from CFT_clean) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -158,9 +159,32 @@ pinned Mathlib `6c9a0a07`.
   `finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg` (`[L_w : K_v] = e(w|v) f(w|v)`).
 - **Not already in Mathlib.** `uniformContinuous_algebraMap_liesOver` exists (same file) but no algebra between the
   completions; the analogue exists only for infinite places (`AbsoluteValue.Completion.algebraOfLiesOver`,
-  `NumberField/Completion/LiesOverInstances.lean`).
+  `NumberField/Completion/LiesOverInstances.lean`). *(gcft-143 correction.)* `NumberField/Completion/FinitePlace.lean`
+  does have `instance : Module.Finite Kv Lw` for number fields only (`v : HeightOneSpectrum (𝓞 K)`,
+  `w : HeightOneSpectrum (𝓞 L)`), over an *assumed* `[Algebra Kv Lw] [ContinuousSMul Kv Lw] [IsScalarTower K Kv Lw]`
+  with `Kv` normed through `instRankOneAdicCompletion` (which needs `Ring.HasFiniteQuotients`); the general Dedekind
+  statement, the algebra itself and `ValuativeExtension` are absent.
+- **Drafted (gcft-143, sorry-free and axiom-clean).** For general Dedekind `A ⊆ B`, `w ∣ v`, no finiteness of residue
+  fields: `adicCompletion.algebraMap_coe_of_liesOver` (`K_v → L_w` extends `K → L`),
+  `adicCompletion.continuous_algebraMap_of_liesOver`, `adicCompletion.isScalarTower_of_liesOver`,
+  `adicCompletion.continuousSMul_of_liesOver`, `adicCompletion.finiteDimensional_of_liesOver` (the `K_v`-span of a
+  `K`-basis of `L` is closed and dense; `K_v` normed by `2 ^ (-v(x))` inside the proof),
+  `adicCompletion.valued_liesOver` (`Valued.v x ^ e(w|v) = Valued.v (algebraMap K_v L_w x)`, the completed
+  `valuation_liesOver`), `adicCompletion.valuativeExtension_of_liesOver`. For the PR, move the instance
+  `IsRankOneDiscrete (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)` from `NumberField/Completion/FinitePlace.lean`
+  to `AdicValuation/Completion.lean` (the finite-dimension proof re-derives it locally because `PlacesOver.lean`
+  does not import the number-field file), and state the FinitePlace NF instance as a corollary.
+- **Reviewer verification (gcft-143 review).** `#print axioms` on all eight Dedekind-form declarations:
+  `[propext, Classical.choice, Quot.sound]`; greps at `6c9a0a07` confirm no `Algebra (v.adicCompletion K)
+  (w.adicCompletion L)` is *defined* in Mathlib (only assumed, `FinitePlace.lean:431`) and the only `ValuativeExtension`
+  instance is `K → Completion K` (`Topology/Algebra/ValuativeRel/Completion.lean:475`); `#synth IsRankOneDiscrete
+  (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)` fails in a file importing only `PlacesOver` (the number-field module
+  is not in its import closure), so the proof-local restatement is justified. The proved part is now Part IV **M6** of
+  `TechDebt.md` (exact statements, target file, the instance relocation as a prerequisite of the same PR; numbered M4
+  at the gcft-143 review, renumbered M6 at the merge with `main`, where gcft-108 had taken M4 and gcft-226 M5).
 - **Retires here.** `def:local-extension`, `thm:local-degree`.
-- **Status.** proposed
+- **Status.** proposed (the Dedekind-form `FiniteDimensional` / `ValuativeExtension` part drafted and reviewer-verified,
+  see `TechDebt.md` M6; `[L_w:K_v] = e f` open, gcft-145)
 
 ### S11 — decomposition groups are local Galois groups
 - **Target.** `Mathlib/NumberTheory/RamificationInertia/HilbertTheory.lean` (with S10).
@@ -204,14 +228,40 @@ pinned Mathlib `6c9a0a07`.
   classification (`NumberTheory/RatFunc/Ostrowski.lean`) exist; nothing for finite extensions of `𝔽_q(t)` at `∞`
   (grep `ringOfIntegersAtInfinity`, `inftyValuation` in `FunctionField.lean`: none).
 - **Retires here.** `def:ff-infinite-places`, `thm:ff-places-partition`.
-- **Status.** proposed
+- **Status.** proposed. *Progress (2026-11-21, review of `gcft-108-ff-infinite-places`):* the definition half is now
+  sorry-free and axiom-clean in this repo — `ringOfIntegersAtInfinity`, `instIsDedekindDomain :=
+  integralClosure.isDedekindDomain (inftyValuation Fq).valuationSubring (RatFunc Fq) K`, `instIsFractionRing :=
+  integralClosure.isFractionRing_of_finite_extension (RatFunc Fq) K`, `InfinitePlace` — four declarations in exactly
+  the pattern of Mathlib's `FunctionField.ringOfIntegers` (same file, same three instances over `F[X]`), with every
+  fact about `𝒪_∞` itself instance-found at `6c9a0a07`. Graduated to `TechDebt.md` Part IV **M4** (target, statement,
+  probe evidence there); `thm:ff-places-partition` (`FunctionField.finitePlaceEquiv`, still sorried, task gcft-109)
+  remains the open half of this entry.
 
-### S15 — homology preserves exact limits; functors preserving limits are closed under limits
+### S15 — `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion)
+- **Target.** `Mathlib/FieldTheory/KummerExtension.lean` (next to `…_of_root_adjoin_eq_top`); secondary glue
+  `v.valuationSubring.unitGroup = (Units.map v.integer.subtype).range` in `Mathlib/RingTheory/Valuation/ValuationSubring.lean`.
+- **Statement.** `IntermediateField.adjoin_simple_eq_bot_iff_mem_range_powMonoidHom {K L : Type*} [Field K] [Field L]
+  [Algebra K L] (n : ℕ) [NeZero n] [HasEnoughRootsOfUnity K n] {a : Kˣ} {α : L} (ha : α ^ n = algebraMap K L a) :
+  K⟮α⟯ = ⊥ ↔ a ∈ (powMonoidHom n : Kˣ →* Kˣ).range` — proved, axiom-clean, in the local-cft proposal
+  `upstream/local-cft/0002-kummer-unramified-criterion/` (`LocalClassFieldTheory/Unramified/Kummer.lean`); the glue
+  `Valuation.valuationSubring_unitGroup_eq_range` is proved in that proposal's adoption diff.
+- **Not already in Mathlib.** `6c9a0a07`: no `adjoin`/`⊥`/`powMonoidHom` statement about `K⟮α⟯` in `KummerExtension.lean`
+  (only `adjoin_root_eq_top_of_isSplittingField`, `exists_root_adjoin_eq_top_of_isCyclic`, the `…_of_root_adjoin_eq_top`
+  family); no `unitGroup`↔`integerˣ` equality in `RingTheory/Valuation/` (only `unitGroupMulEquiv`, `mem_unitGroup_iff`).
+- **Retires here.** `LocalField.finrank_kummer_eq_one_iff` (`thm:kummer-unramified-criterion`, proved from it at the
+  pin bump) and the adoption helper `Valuation.valuationSubring_unitGroup_eq_range`; graduated to `TechDebt.md` Part IV
+  **M5** (target, statement, probe evidence there). Index row: added at the next sync of this file (kept out of the
+  S14 row's neighbourhood so the merge with `main`'s gcft-108 edit of that row stays clean).
+- **Status.** proposed (2026-11-21, review of `gcft-226-kummer-unramified-criterion-upstream`)
+
+### S16 — homology preserves exact limits; functors preserving limits are closed under limits
 *(added 2026-11-21 at the review of `gcft-173-tate-cohomology-pi-upstream`; the Lean lives in the CFT_clean proposal
 `upstream/cft/0001-tate-cohomology-pi/series.patch`, file `CFT/Algebra/Homology/HomologyFunctorLimits.lean`, whose
 header names these targets and says "delete this file when the bump containing the PR lands". Recorded here so the
 Mathlib ask is not lost between the two repositories; the M-entry proper belongs in CFT_clean's `TechDebt.md` Part IV
-once the proposal merges there.)*
+once the proposal merges there. Numbered S15 on the gcft-173 branch, and cited as "S15" in that review's
+`TechDebt.md` Part III entry; renumbered S16 when `main` was merged into that branch, because the gcft-226 review
+had already taken S15 on `main`.)*
 - **Target.** `Mathlib/CategoryTheory/ObjectProperty/FunctorCategory/PreservesLimits.lean` (the closure instance, next to
   its dual in `…/ExactColimits.lean`: `preservesColimitsOfShape K` closed under colimits) and the dual half of
   `Mathlib/CategoryTheory/Abelian/GrothendieckCategory/HomologyFunctorAccessible.lean` (whose first section proves the
@@ -238,4 +288,3 @@ once the proposal merges there.)*
   AB4* step of `TateCohomology.tateCohomologyPiIso` — the input of `thm:tate-cohomology-pi`, hence of
   `thm:s-idele-cohomology` and the whole `Ĥ^q(G, J_L) = ⊕_v Ĥ^q(G_w, L_wˣ)` computation.
 - **Status.** proposed (staged in `upstream/cft/0001-tate-cohomology-pi`; not opened against Mathlib)
-
