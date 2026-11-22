@@ -51,7 +51,8 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S31 | The trivial open normal subgroup of a discrete group (`Bot`/`OrderBot (OpenNormalSubgroup G)` under `[DiscreteTopology G]`, `@[to_additive]`); `IsAlgClosure ℝ ℂ`; `FiniteDimensional ℝ (SeparableClosure ℝ)` (proofs ready) | `Topology/Algebra/OpenSubgroup` (next to the `OpenNormalSubgroup` lattice), `Analysis/Complex/Polynomial/Basic` (next to `Complex.isAlgClosed`) | nothing sorried; the terminal layer of `Real.brauerAddEquiv`, `Complex.isZero_tateProfinite_unitsRep_two` (`thm:arch-brauer`, proved at gcft-194; PR = move) | proposed (→ `TechDebt.md` M20; numbered S30 on the branch and S31 at the reviewer's merge with `main` @ `5557f05`, where gcft-116 had taken S30; proved at gcft-194; both import-minimal probes, the not-in-Mathlib greps and `#synth IsAlgClosure ℝ ℂ` under `import Mathlib` re-run by the reviewer, 2026-11-22 — genuine gaps) |
 | S32 | Membership in the unit group of a valuation subring: `x ∈ A.unitGroup ↔ ↑x ∈ A ∧ ↑x⁻¹ ∈ A` (`ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem`; proof ready) | `RingTheory/Valuation/ValuationSubring` (next to `mem_unitGroup_iff`) | nothing sorried; the one Mathlib-shaped step of `IsGlobalField.mem_sUnits`, hence of `IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff` (`def:s-units`, proved at gcft-129; PR = move) | proposed (→ `TechDebt.md` M21; S28 on the branch, S31 at the worker's merge with `main` @ `5557f05`, **S32** since the reviewer's merge with `main` @ `d21ac13` at the gcft-129 approval review, where gcft-194 had meanwhile taken S31 — the gcft-129 task notes and the two `S31` tokens in the docstrings of `Foundations/SIdeles.lean`, kept verbatim, mean this row) |
 | S33 | Higher unit groups `U^{(γ)} = {u ∈ Kˣ : v(u) = 1, v(u − 1) ≤ γ}` of a valued field as a `Subgroup Kˣ` (generalising `ValuationSubring.principalUnitGroup`), filtered in `γ`, open when `[Valued K Γ₀]` | `RingTheory/Valuation/ValuationSubring` (algebra), `Topology/Algebra/Valued/ValuationTopology` (openness) | nothing sorried; the three subgroup obligations of `NumberField.Modulus.congruenceSubgroup` (`def:congruence-subgroup`, proved at gcft-333 by hand) and `U_v^{(n)}` by name for `thm:idele-class-ray-class`, `def:conductor`, `thm:conductor-ramified` | proposed (filed by the reviewer at the gcft-333 review; local-cft's `LocalField.higherUnitGroup` is the local-field `ℕ`-indexed specialisation, listed in its `UPSTREAM.md`) |
-| S34 | Maps into a restricted product through a principal factor (`RestrictedProduct.continuous_rng_of_le_principal`); a function field has finitely many places over `∞` | `Topology/Algebra/RestrictedProduct/TopologicalSpace`; `NumberTheory/FunctionField` (with S14) | `def:ff-adele-ring` (sorry-free since gcft-117) | proposed (→ `TechDebt.md` M22 (M20 at the gcft-117 review, renumbered at the gcft-117 worker's merge with `main` @ `9e1c1d8`, where gcft-194 and gcft-129 had meanwhile taken M20 and M21); proved at gcft-117; S29 on the branch, S30 from the worker's merge with `main` @ `a8f934f`, **S34** since its merge with `main` @ `9e1c1d8`, where gcft-116, gcft-194, gcft-129 and gcft-333 had meanwhile taken S30–S33 — the gcft-117 task notes and `TechDebt.md` entries, kept verbatim, say S30 / M20 and mean this row; both import-minimal probes and the `exact?` gap run by the worker and re-run by the reviewer, 2026-11-22 — (a) a genuine gap, (b) needs M4's Dedekind instance of the integral closure in the scratch and ships with S14; nearest Mathlib facts for (b): `HeightOneSpectrum.equivPrimesOver` + `IsDedekindDomain.primesOver_finite`, fibre over one prime only; S30 is the Mathlib-level generalisation of the construction this row serves) |
+| S34 | Weak approximation for finite and infinite places: the `v`-adic absolute value `HeightOneSpectrum.adicAbv` is nontrivial, is `≤ 1` exactly on the `v`-integers and makes `K → K_v` continuous; `K` is dense in `AbsoluteValue.Completion`; an archimedean place is inequivalent to a nonarchimedean absolute value | `RingTheory/DedekindDomain/AdicValuation/Valuation` (+ `…/Completion` with `Analysis/Normed/Field/WithAbs` for the continuity lemma), `Analysis/Normed/Field/WithAbs`, `NumberTheory/NumberField/InfinitePlace/Basic` | `thm:weak-approximation` (sorry-free since gcft-126) | proposed (→ `TechDebt.md` M22, numbered at the gcft-126 review on the merged tree; S28 on the branch, S31 and S32 at the worker's merges with `main` @ `5557f05` and @ `d21ac13`, S33 at the reviewer's first merge with `main` @ `b04818c` at the gcft-126 approval review, where gcft-129 had meanwhile taken S32, **S34** since the reviewer's second merge there, with `main` @ `9e1c1d8`, where gcft-333 had meanwhile taken S33 — the gcft-126 task notes, kept verbatim, say S32 and mean this row; proved at gcft-126; the four import-minimal probes and the not-in-Mathlib greps re-run by the reviewer, 2026-11-22 — genuine gaps) |
+| S35 | Maps into a restricted product through a principal factor (`RestrictedProduct.continuous_rng_of_le_principal`); a function field has finitely many places over `∞` | `Topology/Algebra/RestrictedProduct/TopologicalSpace`; `NumberTheory/FunctionField` (with S14) | `def:ff-adele-ring` (sorry-free since gcft-117) | proposed (→ `TechDebt.md` M23 (M20 at the gcft-117 review, M22 after the gcft-117 worker's merge with `main` @ `9e1c1d8`, where gcft-194 and gcft-129 had meanwhile taken M20 and M21, M23 since the reviewer's merge with `main` @ `b5cda3d`, where gcft-126 had taken M22); proved at gcft-117; S29 on the branch, S30 from the worker's merge with `main` @ `a8f934f`, S34 from its merge with `main` @ `9e1c1d8`, where gcft-116, gcft-194, gcft-129 and gcft-333 had meanwhile taken S30–S33, and **S35** since the reviewer's merge with `main` @ `b5cda3d` at the gcft-117 second review (2026-11-22), where gcft-126 had meanwhile taken S34 and M22 — the gcft-117 task notes and `TechDebt.md` entries, kept verbatim, say S30 / M20 or S34 / M22 and mean this row and M23; both import-minimal probes and the `exact?` gap run by the worker and re-run by the reviewer, 2026-11-22 — (a) a genuine gap, (b) needs M4's Dedekind instance of the integral closure in the scratch and ships with S14; nearest Mathlib facts for (b): `HeightOneSpectrum.equivPrimesOver` + `IsDedekindDomain.primesOver_finite`, fibre over one prime only; S30 is the Mathlib-level generalisation of the construction this row serves) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -1166,8 +1167,69 @@ notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route
 - **Status.** proposed (not drafted: the in-repo proofs are the special case inside the carrier, not the generic
   statement; an M-entry is due when someone states the `Valuation`-level form in Lean — gcft-336's worker is the natural
   author, since `def:conductor` is the first node that needs `U_v^{(n)}` as a named object).
+### S34 — weak approximation for finite and infinite places: the adic absolute value and the completion at an absolute value *(filed by the gcft-126 worker, 2026-11-22; numbered S28 on the branch, renumbered S31 at the worker's merge with `main` @ `5557f05`, where gcft-175, gcft-142 and gcft-116 had meanwhile taken S28–S30, S32 at its merge with `main` @ `d21ac13`, where gcft-194 had meanwhile taken S31, and S33 at the reviewer's first merge with `main` @ `b04818c` at the gcft-126 approval review, where gcft-129 had meanwhile taken S32, and **S34** at the reviewer's second merge there, with `main` @ `9e1c1d8`, where gcft-333 had meanwhile taken S33 — the gcft-126 task notes, kept verbatim, say S32 and mean this entry)*
+- **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Valuation.lean`, after `adicAbv_coe_eq_one_iff` (its
+  `AbsoluteValue` section), for `adicAbv_apply`, `adicAbv_le_one_iff`, `isNontrivial_adicAbv` (no new import); the
+  continuity lemma needs `adicCompletion` and the `WithAbs` normed field, so it goes to
+  `Mathlib/NumberTheory/NumberField/Completion/FinitePlace.lean` (which imports both) or to a new
+  `RingTheory/DedekindDomain/AdicValuation/WithAbs.lean`; `AbsoluteValue.Completion.{algebraMap_ofAbs,
+  denseRange_algebraMap}` in `Mathlib/Analysis/Normed/Field/WithAbs.lean`, next to `algebraMap_def` and
+  `denseRange_coe`; `NumberField.InfinitePlace.not_isEquiv_of_isNonarchimedean` in
+  `Mathlib/NumberTheory/NumberField/InfinitePlace/Basic.lean`, next to `eq_iff_isEquiv` (new import
+  `Mathlib.Algebra.Order.Ring.IsNonarchimedean`, for `IsNonarchimedean.apply_natCast_le_one`).
+- **Statement.** (verbatim from `GlobalClassFieldTheory/Foundations/WeakApproximation.lean`)
+  ```lean
+  -- variables: [IsDedekindDomain R] [Algebra R K] [IsFractionRing R K] (v : HeightOneSpectrum R) {b : ℝ≥0} (hb : 1 < b)
+  theorem IsDedekindDomain.HeightOneSpectrum.adicAbv_apply (x : K) :
+      v.adicAbv hb x = WithZeroMulInt.toNNReal (ne_zero_of_lt hb) (v.valuation K x)   -- rfl
+  theorem IsDedekindDomain.HeightOneSpectrum.adicAbv_le_one_iff (x : K) :
+      v.adicAbv hb x ≤ 1 ↔ v.valuation K x ≤ 1
+  theorem IsDedekindDomain.HeightOneSpectrum.isNontrivial_adicAbv : (v.adicAbv (K := K) hb).IsNontrivial
+  theorem IsDedekindDomain.HeightOneSpectrum.continuous_algebraMap_comp_ofAbs :
+      Continuous fun x : WithAbs (v.adicAbv (K := K) hb) ↦ algebraMap K (v.adicCompletion K) x.ofAbs
+  theorem AbsoluteValue.Completion.algebraMap_ofAbs (v : AbsoluteValue K ℝ) (x : WithAbs v) :
+      algebraMap K v.Completion x.ofAbs = x
+  theorem AbsoluteValue.Completion.denseRange_algebraMap (v : AbsoluteValue K ℝ) :
+      DenseRange (algebraMap K v.Completion)
+  theorem NumberField.InfinitePlace.not_isEquiv_of_isNonarchimedean (w : InfinitePlace K)
+      {a : AbsoluteValue K ℝ} (ha : IsNonarchimedean a) : ¬a.IsEquiv w.val
+  ```
+  With these, the weak approximation theorem for finitely many places of a number field, finite and infinite
+  (`HeightOneSpectrum (𝓞 K) ⊕ InfinitePlace K`, or Mathlib's `NumberField.FinitePlace`s), is the same ten-line proof as
+  `IsGlobalField.denseRange_algebraMap_pi_completion` here (Mathlib's `AbsoluteValue.denseRange_algebraMap_pi` +
+  `DenseRange.piMap`); Mathlib has only the infinite-place case `NumberField.InfinitePlace.denseRange_algebraMap_pi`.
+  A Mathlib version of the continuity lemma might rather state that the identity `WithAbs (v.adicAbv hb) →
+  WithVal (v.valuation K)` is a uniform equivalence (both directions are the same `toNNReal`-monotonicity argument).
+- **Not already in Mathlib.** At `6c9a0a07`: `grep -rn "adicAbv"` finds only `Valuation.lean` (the definition,
+  `isNonarchimedean_adicAbv`, `adicAbv_of_mk'`, `adicAbv_of_algebraMap`, `adicAbv_coe_le_one`, `adicAbv_coe_lt_one_iff`,
+  `adicAbv_coe_eq_one_iff`) and `NumberField/Completion/FinitePlace.lean` (`NumberField.adicAbv` with base `absNorm v`,
+  its `adicAbv_def` and the norm of `FinitePlace.embedding`): no unfolding lemma for a general base, no `IsNontrivial`,
+  no `≤ 1` criterion on `K`, and no topological statement relating `WithAbs (adicAbv)` to `adicCompletion`;
+  `grep -rn "denseRange" Analysis/Normed/Field/WithAbs.lean` → `denseRange_coe` only (on `WithAbs v`, not on `K`);
+  `grep -rn "IsNonarchimedean" NumberTheory/NumberField/InfinitePlace/` → nothing. All seven names `#check` as unknown
+  constants against the pinned build.
+- **Retires here.** Nothing sorried beyond the node: proved in `GlobalClassFieldTheory/Foundations/WeakApproximation.lean`
+  (task gcft-126), node `thm:weak-approximation`, whose `IsGlobalField.*` statements stay project-level (Mathlib has
+  no intrinsic `FinitePlace`).
+- **Status.** proposed (→ `TechDebt.md` **M22**, numbered at the gcft-126 review on the merged tree, where `main` @
+  `b04818c`'s highest entry is M21). Import-minimal `module` probes (worker, 2026-11-22; `lake env lean`, each file `module` +
+  `@[expose] public section`, `#print axioms` → `[propext, Classical.choice, Quot.sound]`): the three `adicAbv` lemmas
+  verbatim with the only import `Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation`; the continuity lemma (with
+  `adicAbv_apply`) with the imports `Mathlib.RingTheory.DedekindDomain.AdicValuation.Completion` +
+  `Mathlib.Analysis.Normed.Field.WithAbs`; the two `AbsoluteValue.Completion` lemmas with the only import
+  `Mathlib.Analysis.Normed.Field.WithAbs`; `not_isEquiv_of_isNonarchimedean` with
+  `Mathlib.NumberTheory.NumberField.InfinitePlace.Basic` + `Mathlib.Algebra.Order.Ring.IsNonarchimedean` (it fails
+  without the latter: `IsNonarchimedean.apply_natCast_le_one` is not imported by `InfinitePlace/Basic.lean`). In a
+  `module`, `AbsoluteValue.Completion.algebraMap_def` must be used as a rewrite: `AbsoluteValue.Completion.coe` and
+  `equivAux` are not exposed, so `algebraMap K v.Completion = (↑) ∘ WithAbs.toAbs v` is not a `rfl` outside
+  `WithAbs.lean`.
+  Re-run by the reviewer at the gcft-126 approval review (2026-11-22, `/tmp/gcft126-review/ProbeS32{a,b,c,d}.lean`, plain
+  `import` scratches under `lake env lean`): all four probes elaborate the seven statements verbatim with exactly the
+  import lists above, `#print axioms` = `[propext, Classical.choice, Quot.sound]` each; the greps re-run at `6c9a0a07`
+  (`adicAbv` in two files only, `denseRange_coe` only in `WithAbs.lean`, no `IsNonarchimedean` under
+  `NumberTheory/NumberField/InfinitePlace/`) — genuine gaps; the seven names are absent from both dependencies.
 
-### S34 — maps into a restricted product through a principal factor; finitely many places over `∞` *(filed by the gcft-117 worker, 2026-11-22; numbered S29 on the branch, renumbered S30 at the worker's merge with `main` @ `a8f934f`, where gcft-142 had meanwhile taken S29, and **S34** at the worker's second merge with `main` @ `9e1c1d8`, where gcft-116, gcft-194, gcft-129 and gcft-333 had meanwhile taken S30–S33; the gcft-117 task notes and `TechDebt.md` entries, kept verbatim, say S30 / M20 and mean this entry and M22)*
+### S35 — maps into a restricted product through a principal factor; finitely many places over `∞` *(filed by the gcft-117 worker, 2026-11-22; numbered S29 on the branch, renumbered S30 at the worker's merge with `main` @ `a8f934f`, where gcft-142 had meanwhile taken S29, S34 at the worker's second merge with `main` @ `9e1c1d8`, where gcft-116, gcft-194, gcft-129 and gcft-333 had meanwhile taken S30–S33, and **S35** at the reviewer's merge with `main` @ `b5cda3d` at the gcft-117 second review, where gcft-126 had meanwhile taken S34 and M22; the gcft-117 task notes and `TechDebt.md` entries, kept verbatim, say S30 / M20 or S34 / M22 and mean this entry and M23)*
 - **Target.** (a) `Mathlib/Topology/Algebra/RestrictedProduct/TopologicalSpace.lean`, section `general` (after
   `isEmbedding_inclusion_principal`): the converse direction of the universal property for maps *into* a restricted
   product. (b) `Mathlib/NumberTheory/FunctionField.lean`, with the places at infinity of S14 (the integral closure
@@ -1218,6 +1280,6 @@ notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route
   (`RingTheory/DedekindDomain/Ideal/Lemmas.lean`) give the finiteness of the height-one primes over ONE prime `p`; the new
   content is the semilocal step (every height-one prime of the integral closure of a DVR lies over its maximal ideal),
   so the PR should state `Finite (HeightOneSpectrum B)` for `B` Dedekind and integral over a DVR, next to
-  `IsLocalRing.primesOverFinset_eq`, and derive the function-field instance. → `TechDebt.md` M22 (M20 at the gcft-117
-  review; renumbered at the worker's merge with `main` @ `9e1c1d8`, where gcft-194 and gcft-129 had meanwhile taken M20
-  and M21).
+  `IsLocalRing.primesOverFinset_eq`, and derive the function-field instance. → `TechDebt.md` M23 (M20 at the gcft-117
+  review; M22 after the worker's merge with `main` @ `9e1c1d8`, where gcft-194 and gcft-129 had meanwhile taken M20
+  and M21; M23 since the reviewer's merge with `main` @ `b5cda3d` at the second review, where gcft-126 had taken M22).
