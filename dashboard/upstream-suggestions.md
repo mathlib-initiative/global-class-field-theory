@@ -37,6 +37,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S17 | `FractionalIdeal.count` of a principal fractional ideal `spanSingleton (algebraMap x)` | `RingTheory/DedekindDomain/Factorization` (next to `count_coeIdeal`) | the inline `key` of `Modulus.map_raySubgroup_le_idealsCoprime`; gcft-332's kernel computation | proposed |
 | S18 | Units of a restricted product: `RestrictedProduct.unitsEquiv` is a homeomorphism (`continuous_unitsEquiv`, `continuous_unitsEquiv_symm`; proofs ready) | `Topology/Algebra/RestrictedProduct/TopologicalSpace` (+ `RestrictedProduct/Units`) | `thm:idele-topology` half (a), `IdeleGroup.homeomorphRestrictedProduct` (proved here, gcft-119; PR = move) | proposed (proved at gcft-119 → `TechDebt.md` M7; PR = verbatim move + the bundled `≃ₜ*`) |
 | S19 | Equivalent surjective `ℤᵐ⁰`-valued valuations are equal; `adicCompletion` at `v` ≃ at the localisation `R_v` | `RingTheory/Valuation/Discrete/Basic`, `RingTheory/DedekindDomain/AdicValuation/Completion` | `thm:height-one-to-finite-place` (proved here) | proposed (proved at gcft-106 → `TechDebt.md` M8; the valuation lemma PR-ready, the comparison to be restated in Mathlib vocabulary; S15 on the gcft-106 branch, S16 at its second review, S19 since the gcft-106 worker's second merge with `main`, which had meanwhile taken S15–S18 for gcft-226, gcft-191, gcft-331 and gcft-119) |
+| S20 | A valuation subring `A ≠ K` containing a Dedekind domain `R` is a localisation `R_v`; every valuation subring of `K` contains `𝓞 K` | `RingTheory/DedekindDomain/AdicValuation/Valuation` (next to `valuationSubringAtPrime_eq_valuationSubring`), `NumberTheory/NumberField/Basic` | `thm:nf-places` (proved here, gcft-110) | proposed (proved at gcft-110; PR = verbatim move, the Dedekind lemma with no new import) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -405,3 +406,36 @@ pinned Mathlib `6c9a0a07`.
   entry is likewise **M8** (`main`'s M6 and M7 are gcft-143's and gcft-119's). The gcft-106 task file's `notes:` and
   its Part II notes and Part III entries in `TechDebt.md`, kept verbatim, still say S15/S16 and M5/M6; they mean S19
   and M8.
+
+### S20 — valuation subrings containing a Dedekind domain are localisations at height-one primes *(filed by the gcft-110 worker, 2026-11-22)*
+- **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Valuation.lean`, next to
+  `valuationSubringAtPrime_eq_valuationSubring`, for the Dedekind lemma; `Mathlib/NumberTheory/NumberField/Basic.lean`
+  (or `Mathlib/RingTheory/Valuation/LocalSubring.lean`, which provides the `IsIntegrallyClosed A` instance it uses) for
+  the ring-of-integers lemma.
+- **Statement.** `theorem IsDedekindDomain.HeightOneSpectrum.exists_valuationSubringAtPrime_eq {R : Type*} [CommRing R]
+  [IsDedekindDomain R] (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K] {A : ValuationSubring K} (hA : A ≠ ⊤)
+  (hR : ∀ r : R, algebraMap R K r ∈ A) : ∃ v : HeightOneSpectrum R, valuationSubringAtPrime K v = A` (the prime is
+  `v = 𝔪_A ∩ R`), and `theorem NumberField.RingOfIntegers.algebraMap_mem_valuationSubring {K : Type*} [Field K]
+  (A : ValuationSubring K) (x : 𝓞 K) : algebraMap (𝓞 K) K x ∈ A`. With Mathlib's
+  `valuationSubring_valuation_injective` they classify the valuation subrings `≠ K` of a number field:
+  `HeightOneSpectrum (𝓞 K) ≃ {A : ValuationSubring K // A ≠ ⊤}` (non-archimedean Ostrowski in valuation-subring form).
+- **Not already in Mathlib.** grep at `6c9a0a07`: `valuationSubringAtPrime` occurs only in
+  `DedekindDomain/AdicValuation/Valuation.lean` (definition, `_toSubring`, `_le_valuation`, `_eq_valuationSubring`,
+  instances); no statement concludes `∃ v : HeightOneSpectrum R, …` about a valuation subring (the only `∃ v :
+  HeightOneSpectrum` hits are the definition of `NumberField.FinitePlace`, which is the image *by definition*); no
+  `ValuationSubring K` occurs under `NumberTheory/`. The nearest results go the other way or are ingredients:
+  `ValuationSubring.primeSpectrumEquiv` (the overrings of a valuation ring are its localisations),
+  `ValuationSubring.eq_of_le_of_ne_top` (used here), `LocalSubring.mem_of_isMax_of_isIntegral` (behind the
+  `IsIntegrallyClosed A` instance used here).
+- **Retires here.** Proved in `GlobalClassFieldTheory/Foundations/Place.lean` (task gcft-110), node `thm:nf-places`:
+  `HeightOneSpectrum.exists_valuationSubringAtPrime_eq`, its `FinitePlace` form `HeightOneSpectrum.exists_toFinitePlace_eq`
+  (a project wrapper, stays here), `RingOfIntegers.algebraMap_mem_valuationSubring`, and through them
+  `NumberField.finitePlaceEquiv` (sorry-free since gcft-110). Both `HeightOneSpectrum` lemmas are stated for any
+  Dedekind `R`, so that `thm:ff-places-partition` (gcft-109: a place containing `ringOfIntegers` resp.
+  `ringOfIntegersAtInfinity`, via `exists_toFinitePlace_eq`) and `thm:global-valuation-subring-dvr` (gcft-114: a
+  valuation subring `≠ K` of a number field is some `(𝓞 K)_v`, hence a DVR, via `exists_valuationSubringAtPrime_eq`)
+  can reuse them.
+- **Status.** proposed. Import-minimal probes (worker, 2026-11-22): the Dedekind lemma elaborates verbatim, axiom-clean,
+  in a scratch whose only import is `Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation` (no new import in the
+  target file); the ring-of-integers lemma in a scratch importing `Mathlib.RingTheory.Valuation.LocalSubring` and
+  `Mathlib.NumberTheory.NumberField.Basic`.

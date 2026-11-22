@@ -10,6 +10,7 @@ depends_on:
   - gcft-106-height-one-to-finite-place
   - gcft-107-infinite-place-global
   - gcft-108-ff-infinite-places
+  - gcft-110-nf-places
   - gcft-111-adic-residue-finite
   - gcft-127-s-ideles
   - gcft-191-arch-units-rep
@@ -30,7 +31,7 @@ description: |
   proved nodes the same way, and TechDebt.md Part I §3 step 6 sweeps `\leanok` onto proved downstream
   nodes.
 
-  So far ten proof tasks have completed nodes (seven of them in parallel from main @7ecaccb):
+  So far eleven proof tasks have completed nodes (seven of them in parallel from main @7ecaccb):
   - gcft-108-ff-infinite-places (merged first) proved the two instances of `def:ff-infinite-places` and
     marked the node `\leanok` (a `definition`, so the statement only). Its four declarations are
     `FunctionField.ringOfIntegersAtInfinity`, `FunctionField.ringOfIntegersAtInfinity.instIsDedekindDomain`,
@@ -84,9 +85,16 @@ description: |
     five of the second are `IsGlobalField.FinitePlace`, `IsGlobalField.FinitePlace.toHeightOneSpectrum`,
     `IsGlobalField.FinitePlace.completion`, `IsGlobalField.FinitePlace.integers` and
     `IsDedekindDomain.HeightOneSpectrum.toFinitePlace`.
-  All forty-three names are axiom-clean (`propext`, `Classical.choice`, `Quot.sound`; re-checked by
-  `#print axioms` on each merged tree). On the tree carrying all thirteen nodes the tool prints `\leanok
-  NAME DOES NOT RESOLVE` for exactly these forty-three names and ends `blueprint DAG check: FAILED`.
+  - gcft-110-nf-places proved `NumberField.finitePlaceEquiv` (bijectivity of `toFinitePlace` for number
+    fields), added two general `HeightOneSpectrum` lemmas, a ring-of-integers lemma and a simp lemma, and
+    marked `thm:nf-places` `\leanok` (statement and `proof`). Its five names are
+    `NumberField.finitePlaceEquiv`, `NumberField.finitePlaceEquiv_apply`,
+    `NumberField.RingOfIntegers.algebraMap_mem_valuationSubring`,
+    `IsDedekindDomain.HeightOneSpectrum.exists_valuationSubringAtPrime_eq` and
+    `IsDedekindDomain.HeightOneSpectrum.exists_toFinitePlace_eq`.
+  All forty-eight names are axiom-clean (`propext`, `Classical.choice`, `Quot.sound`; re-checked by
+  `#print axioms` on each merged tree). On the tree carrying all fourteen nodes the tool prints `\leanok
+  NAME DOES NOT RESOLVE` for exactly these forty-eight names and ends `blueprint DAG check: FAILED`.
   Every later task that completes a node adds to that list. The static run (without `--lean`) still
   prints OK, but its "reused upstream" figure now counts the proved in-repo names as reused: 281 reused
   / 336 NEW on that tree (617 names, including gcft-143's five NEW helpers, gcft-331's three API lemmas,
@@ -121,8 +129,8 @@ description: |
     `def:ff-infinite-places`, `def:global-field`, `thm:polynomial-finite-quotients`, `def:arch-units-rep`,
     `def:modulus`, `def:ray-class-group`, `thm:infinite-place-global`, `thm:finite-ext-global`,
     `thm:fixed-field-global`, `thm:adic-residue-finite`, `def:s-ideles`,
-    `thm:height-one-to-finite-place` and `def:finite-place-intrinsic` are `\leanok` (plus any node
-    completed since). The forty-three names above are reported as proved in-repo.
+    `thm:height-one-to-finite-place`, `def:finite-place-intrinsic` and `thm:nf-places` are `\leanok` (plus
+    any node completed since). The forty-eight names above are reported as proved in-repo.
   - Negative test (scratch copy, not committed): mark a node that still has a sorried declaration
     `\leanok` -> the tool FAILS and names that declaration. Mark a NEW node's name as one that exists
     upstream -> it still FAILS.
@@ -223,3 +231,16 @@ notes: |
   Classical.choice, Quot.sound]` by `#print axioms`. The scope now covers the thirteen nodes, and
   `depends_on` lists gcft-106-height-one-to-finite-place and gcft-111-adic-residue-finite. The
   deliverables are unchanged.
+
+  Updated 2026-11-22 by the gcft-110-nf-places worker (branch from main @dc77f6d, which carries gcft-106 and
+  gcft-111). gcft-110 marked `thm:nf-places` `\leanok` (statement and `proof`) and hit the same false alarm
+  on its five names. On its branch `--lean` FAILS on exactly forty-eight names and nothing else: the
+  forty-three of the gcft-106 third-review update and gcft-110's five (`NumberField.finitePlaceEquiv`,
+  `NumberField.finitePlaceEquiv_apply`, `NumberField.RingOfIntegers.algebraMap_mem_valuationSubring`,
+  `IsDedekindDomain.HeightOneSpectrum.exists_valuationSubringAtPrime_eq`,
+  `IsDedekindDomain.HeightOneSpectrum.exists_toFinitePlace_eq`), each `[propext, Classical.choice,
+  Quot.sound]` by `#print axioms`. None of the five resolves in the upstream-only probe, so none duplicates
+  a Mathlib declaration. The static run prints OK with 49 `\leanok` nodes and `\lean names: 621 (reused
+  upstream: 286, NEW for gcft-01: 335)` (the proved in-repo names still counted as reused). The scope now
+  covers the fourteen nodes, and `depends_on` also lists gcft-110-nf-places. The deliverables are
+  unchanged.
