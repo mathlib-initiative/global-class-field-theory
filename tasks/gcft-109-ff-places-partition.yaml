@@ -152,3 +152,12 @@ notes: |
   artifacts, 11 un-imported upstream names); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS on the
   merged tree (census 331 <= 331, dashboard fresh, axiom sweep 1154 decls / 415 sorryAx users, 0 own-module
   warnings with 265 anchored sorry notices, anchoring/naming/debt (0 strict sites)/pins OK).
+
+  Second sync with `main` 2026-11-22 (worker, before finishing): merged `main @b5ee9b7` (gcft-112 and its
+  review) into this branch. Conflicts: `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` only, both
+  regenerated on the merged tree; everything else (incl. `content.tex`, `upstream-suggestions.md`, the
+  gcft-03 task file) auto-merged. Merged-tree figures: census 330 (`main`) - 1 = 329; `lake build` green,
+  0 own-module warnings; `python3 scripts/blueprint_dag_check.py --lean` -> OK (56 `\leanok` nodes = 35
+  reused + 21 proved in-repo; all 342 `\leanok` names resolve, 100 proved in-repo = `main`'s 88 + this
+  task's 12, axiom-clean); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS on the merged tree
+  (recorded in the merge commit's follow-up).
