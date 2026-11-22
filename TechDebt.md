@@ -19,22 +19,23 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-22 by the gcft-227 worker at the merge of `main` @ `7e450d0` (gcft-108, gcft-103, gcft-226,
-gcft-143, gcft-201, gcft-101, gcft-191, gcft-331, gcft-105, gcft-107, gcft-119, gcft-127, gcft-111, gcft-106, gcft-102)
-into the approved `gcft-227-local-pow-index-upstream` branch (worker commits `8134977`, `2ee844f`, `b922105` + ledger
-`36aa30c`). This is a merge-conflict resolution, not a review (Part III: the merge entry after the gcft-227 review
-entry; Part II: **A merge race between two approved proof tasks …**). Regenerated on the merged tree by `python3
-dashboard/generate.py` (the committed `dashboard/SUMMARY.md` is its output, byte-identical on re-run; it differs from
-`main`'s only in the proposals block, 2 → 3) and `python3 scripts/sorry_census.py --set-baseline` (343 = `--total`,
-`main`'s baseline unchanged). gcft-227 moves no figure of the two tables below (rule 8 (d): the sorried
-`LocalField.index_range_powMonoidHom` stays counted until the pin bump). They are therefore `main`'s, from the
-reviewer's sync at the review of `gcft-102-function-field-finite-quotients`: 369 → 343 anchored sorries and 295 → 275
-sorried declarations since the scaffold, baseline 343, strict 0, and the 2 soft `change` sites under one key
+*Last synced: 2026-11-22 by the reviewer at the re-review of `gcft-227-local-pow-index-upstream` (reviewed HEAD
+`0b588bf` = the worker's merge of `main` @ `7e450d0` into the branch approved at `b922105`/`36aa30c`; `main` is an
+ancestor of that HEAD and did not move during the re-review, so the tree reviewed is the tree that would merge).
+Regenerated on it by the gate's `python3 dashboard/generate.py` (the committed `dashboard/SUMMARY.md` is its output
+byte for byte; `git status` clean after the gate) and `python3 scripts/sorry_census.py --total` = **343** = the
+baseline. gcft-227 moves no figure of the two tables below (rule 8 (d): the sorried
+`LocalField.index_range_powMonoidHom` stays counted until the pin bump), so they are `main`'s, as the previous sync (the
+gcft-227 worker's, at that merge) and the one before it (the gcft-102 review) recorded: 369 → 343 anchored sorries and
+295 → 275 sorried declarations since the scaffold, baseline 343, strict 0, and the 2 soft `change` sites under one key
 (`Foundations.AdeleRing::change::mulSingle`, annotated removable, routed to `gcft-116`). Dependency rows unchanged: the
-pins did not move (gate check 7: `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`). gcft-227 contains no
-global proof, so it adds no marker and reaches no dependency constant; inherited debt stays 0. The only line that moves
-is the proposals line below (2 → 3). This sync supersedes that one; the next review re-syncs this paragraph as a
-review-time sync. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline
+pins did not move (gate check 7: `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`), and the dependency
+dashboards still read `cft` 792 strict / 431 respectTransparency at §G43 and `localClassFieldTheory` 0 / 0 / 0 with 6
+soft sites. gcft-227 contains no global proof, so it adds no marker and reaches no dependency constant; inherited debt
+stays 0. Open proposals: 3 (below). The verdict of this re-review is `request_changes` on one ground only — the
+proposal's `series.patch` carries no local-cft `TechDebt.md` Part III entry (Part III, the 2026-11-22 gcft-227 re-review
+entry) — so this paragraph is the review-time sync of a tree that does not merge yet; the next review of the branch
+re-syncs it. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline
 figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
@@ -68,7 +69,11 @@ III, the gcft-226 entry) and `upstream/local-cft/0003-local-pow-index/` (gcft-22
 with `scripts/upstream_check.sh`: `LOCAL-CFT GATE PASS`, `STATEMENT-HEADERS CHANGED: 7`, all seven `+theorem` additions,
 no existing header modified — so NOT auto-mergeable under the operator's "0" rule; held for Edison — Part III, the
 gcft-227 entry; at the gcft-227 merge its README's adoption diff was refreshed for the merged tree and given a stacked
-variant for a bump that also adopts 0002 — Part III, the gcft-227 merge entry). Reserved by the task set (gcft-02; a proposal is the deliverable of each of these tasks, not
+variant for a bump that also adopts 0002 — Part III, the gcft-227 merge entry; **re-verified again at the 2026-11-22
+re-review (PASS, 7 headers, Expr-identical statement, axiom-clean) but returned to the worker: its series carries no
+local-cft `TechDebt.md` Part III entry, which the worker brief (rule 8 (b)) and the review brief now require of every
+upstream series — Part III, the gcft-227 re-review entry; the same gap exists in the two proposals above, filed before
+the rule, and is noted there for the host to fill at PR time**). Reserved by the task set (gcft-02; a proposal is the deliverable of each of these tasks, not
 yet filed): `upstream/local-cft/0001-adic-completion-local-field` (gcft-113),
 `0004-cyclotomic-local-symbol` (gcft-271); `upstream/cft/0001-tate-cohomology-pi` (gcft-173),
 `0002-tate-cohomology-colimit` (gcft-175), `0004-herbrand-lattice` (gcft-205).
@@ -1007,6 +1012,25 @@ after the other (Part III, the gcft-227 merge entry: refreshed diff, stacked var
 dependency-change proposal that reaches `main` after another proposal against the same dependency: `git apply --check`
 its adoption diff both on `main` and on `main` with the earlier proposal's adoption applied. If the second check fails,
 the later README carries a stacked variant.*
+
+**An upstream series is a PR in the dependency, so it carries the dependency's own ledger entry — a clean gate is not a
+substitute (gcft-227 re-review, 2026-11-22).** Both dependencies enforce "dashboard + `TechDebt.md` move with every PR"
+(local-cft Part I §3 step 4: *Dashboard and this file move **with** the contribution, never after*; CFT_clean's §G
+series). Inside those repos the *reviewer* writes that entry at review; a proposal cut from here has no such reviewer in
+the loop, so the entry must be *in the series*: local-cft → a dated Part III entry at the end of its Part III, in the
+shape of its own review entries (Scope / what the gate said — build, census, dashboard, axiom sweep, warnings — / Mirror
+rows unchanged or moved / Debt added, removed, net delta / which global node needs it), plus the regenerated
+`dashboard/SUMMARY.md` when it differs (local-cft's gate check (2b) does `git diff --quiet -- dashboard/SUMMARY.md` after
+regenerating, so a PASS with an untouched `SUMMARY.md` *is* the proof that it regenerates identically — say so in the
+entry); CFT_clean → a new §G-entry (next free number; strict/`respectTransparency` totals before → after from the
+check's summary, warnings residual, "additive, no existing statement changed" or the justified exception) plus the
+regenerated `dashboard/SUMMARY.md`+`index.html`. The gate cannot see this gap (it checks debt *counts*, not the ledger
+text), which is exactly why the brief makes it a reviewer check and a `request_changes`. The rule post-dates the first
+three proposals (`cft/0003`, `local-cft/0002` merged before it; `local-cft/0003` reviewed under it): the two merged
+series lack the entry too, and the host should add it when cutting their PRs. Regenerate the series after adding the
+entry (`git format-patch` against the pinned rev; one commit or a second "ledger" commit in the mailbox, both fine),
+re-run `scripts/upstream_check.sh` and paste the new final block into the README; the `STATEMENT-HEADERS CHANGED` count
+is unaffected by a ledger-only change.
 
 ---
 
@@ -5038,6 +5062,87 @@ Other checks on the merged tree:
 275 sorried declarations, and the baseline is 343. Strict 0 → 0; soft 2 → 2 (1 file, 1 key); inherited 0 → 0. Dependency
 rows are unchanged, and open proposals go 2 → 3. **Debt added / removed:** none (a merge). **Inherited:** nothing.
 gcft-227 contains no global proof.
+
+### 2026-11-22 — task gcft-227-local-pow-index-upstream (re-review of merge commit `0b588bf`; verdict request_changes)
+
+**Scope.** Re-review after the merge-race bounce: HEAD `0b588bf` is the worker's merge of `main` @ `7e450d0` into the
+branch approved at `b922105` (ledger `36aa30c`, the 2026-11-21 entry above). `main` @ `7e450d0` is an ancestor of HEAD and
+did not move during this review, so no reviewer-side sync was needed. Diff `main...HEAD`: 8 files, +1351/−34 — the
+docstring of the kept sorried `LocalField.index_range_powMonoidHom` (`SecondInequality/LocalIndices.lean`, 3 lines), the
+parenthetical of `thm:local-pow-index` in `blueprint/src/content.tex` (no `\lean{}`/`\uses{}` change), the task file,
+`upstream/local-cft/0003-local-pow-index/{series.patch,README.md}`, `dashboard/SUMMARY.md` (proposals block 2 → 3),
+`dashboard/upstream-suggestions.md` (S20) and this file. No pin, baseline, `annotations.json`, aggregator or
+Lean-statement change; no `.lean` conflict at the merge (the worker's merge entry above is accurate: I re-checked its
+four claims — `git diff main -- scripts/upstream_gate_lib.sh` is empty, `SUMMARY.md` regenerates byte-identical, the
+baseline is `main`'s 343, and both parents' ledger sections are present).
+
+**Gate (global).** `bash scripts/global-cft-gate.sh` re-run by me on `0b588bf` → `GLOBAL-CFT GATE PASS`: build green (10884
+jobs); census 343 ≤ baseline 343; dashboard fresh and agreeing (343; 3 open proposals); aggregator complete; `AXIOM SWEEP
+PASS — 1071 project decls scanned, 467 use sorryAx`; anchoring OK; naming lint OK; **own-module warnings 0**, 275
+"declaration uses sorry" notices; 0 strict sites, all annotated; pins `cft=e73f1a8 localClassFieldTheory=3a96363
+mathlib=6c9a0a0`. `python3 scripts/blueprint_dag_check.py` → OK (220 nodes, 49 `\leanok`, depth 39 on the tool's current
+count).
+
+**Dependency proposal — re-verified by me, again.** `KEEP_SCRATCH=1 bash scripts/upstream_check.sh local-cft
+upstream/local-cft/0003-local-pow-index` (scratch `upstream-localClassFieldTheory-2164422-0003-local-pow-index`, deleted
+after the probes; logs kept) → `UPSTREAM CHECK localClassFieldTheory …: PASS`: `git am --3way` applies the one commit
+(2 files) on `3a963635f`; local-cft's own gate `LOCAL-CFT GATE PASS` — build green (10453 jobs), census 0 ≤ 0, dashboard
+fresh (its check (2b) regenerates and `git diff --quiet`s `dashboard/SUMMARY.md`, so the README's "regenerates
+identically" is gate-proved; I also regenerated in the scratch: `git status` clean), aggregator OK, `AXIOM SWEEP PASS —
+956 project decls scanned, 0 use sorryAx`, anchoring OK, naming OK, 0 own-module notices; **`STATEMENT-HEADERS CHANGED:
+7`** — the seven lines are the seven new `+theorem` headers, there is no `-` line, and `exists_forall_exists_pow_eq` keeps
+its header (only its inline `hbinom` moved into `one_add_mul_pow_succ`). So the count is **not 0**: held for Edison under
+the operator's auto-merge rule, as before. My probes in the scratch (`lake env lean` on a probe file): the global statement
+restated verbatim inside `namespace LocalField`/`open ValuativeRel` with the upstream theorem as body elaborates, and
+`ConstantInfo.type` of the two is `==` (`consumeMData` too) — the adoption is a deletion; `#print axioms` on all seven new
+theorems and on `exists_forall_exists_pow_eq`/`finiteIndex_range_powMonoidHom` = `[propext, Classical.choice,
+Quot.sound]`. The new proof calls `IsAdicComplete.exists_eq_add_mul_eval 𝓂[K]` through local-cft's global instance
+(`Foundations/Basic.lean:163`), not a sixth copy of the uniform-space idiom its ledger tracks; no new import; no
+`change`/`convert`/`erw`/`set_option`/marker on any added line; no added Lean line over 100 characters (measured in
+characters, not bytes). README adoption diffs re-checked on this tree: the plain diff `git apply --check`s on HEAD; in a
+scratch copy 0002's adoption diff applies, then the stacked (`udiff`) 0003 diff applies, and the plain one then fails at
+`content.tex:1784` exactly as the README says; `blueprint_dag_check.py` is OK on both adopted blueprints (49 and 50
+`\leanok`).
+
+**The one defect — proposal check (b), the series' own bookkeeping.** The series touches `Existence/Kummer.lean` and
+`blueprint/src/content.tex` only. The worker brief (rule 8 (b)) and the review brief require every upstream series to
+carry the dependency's own bookkeeping — for local-cft a `TechDebt.md` Part III entry in the shape of its reviews plus the
+regenerated `dashboard/SUMMARY.md` — and say that a series without it is `request_changes`. The `SUMMARY.md` half is
+satisfied (unchanged by regeneration, gate-proved); the Part III entry is absent: `git diff 3a96363 HEAD -- TechDebt.md`
+in the patched scratch is empty. The rule was written into the briefs on 2026-11-22 (after the first review of this
+branch and after `cft/0003` and `local-cft/0002` merged without it) but before this re-review, so I enforce it here and
+record the two earlier proposals' identical gap for the host (Part II, **An upstream series is a PR in the dependency
+…**). Everything else about the proposal stands as approved on 2026-11-21.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** (unchanged from the scaffold; `[K_vˣ : K_vˣⁿ] =
+n · #μ_n(K_v) · q^{v(n)}` = `n · #μ_n / |n|_v`, `addVal` normalised with `v(π) = 1` — `addVal_uniformizerUnit`,
+`addVal_integer`; hypothesis `(n : K) ≠ 0`; `K : Type`; sanity values as in the first entry). 2 right stacks: **PASS**
+(proof lives in local-cft on `addVal`/`unitPart`/`uniformizerUnit`/`exists_eq_add_mul_eval` + Mathlib; the global side is
+the anchored sorried copy, no local re-proof). 3 reference discipline: **PASS** (NSW only; no other formalisation named in
+patch or README). 4 genuinely proved: **PASS** (axiom-clean by my own run; no hypothesis beyond `(n : K) ≠ 0`). 5 quality:
+**PASS** (docstrings and anchors on all seven; explicit `simp only` lists mid-proof, terminal `simp`s otherwise; 0
+own-module notices; one optional nit stands — the term-mode `h ▸` in `Subgroup.index_range_eq_relIndex_map_mul_relIndex_ker`
+has the cast-free form noted in the first entry). Proposal (a) gate: **PASS**; (b) ledger: **FAIL** — no marker added, no
+debt hidden, but the series carries no local-cft Part III entry; (c) headers: 7, all additive, justified in the README,
+**not 0**; (d) global decl: **PASS** (honest anchored `sorry`, `notes:` pointer); (e) README: **PASS** (what / why upstream /
+which nodes / exact statement / files / PASS block / adoption diffs). Zero own-module warnings: **PASS**. Ledger updated
+and committed: this entry. Sync: HEAD already contained `main` @ `7e450d0`.
+
+**Mirror.** Re-synced (Part I): frontier 343 (52 files), 275 sorried declarations, baseline 343; strict 0; soft 2 (1
+file, 1 key); dependency rows unchanged (`cft` `e73f1a875` 792 / 431; `localClassFieldTheory` `3a963635f` 0 / 0 / 0, 6
+soft; `mathlib` `6c9a0a07`); open proposals 3. **Debt added:** none. **Debt removed:** none (no marked declaration
+touched). **Net delta:** strict 0 → 0, soft 2 → 2, inherited 0 → 0. **Frontier:** 343 → 343 (rule 8 (d); the
+proposal's theorem is adopted only at the pin bump, 343 → 342 then). **Where the remaining difficulty lies:** none on the
+mathematics — the revision is bookkeeping: add the local-cft Part III entry to the series, regenerate `series.patch`
+against `3a963635f`, re-run `upstream_check.sh`, refresh the README's PASS block and its "Files touched" list (3 files,
+or 2 + the ledger). **Inherited.** Nothing leaned on (no global proof); prospective exposure after the bump unchanged
+from the first entry (local-cft `Existence/Kummer.lean` carries none of its 6 soft sites).
+
+**For the host / operator.** (1) `cft/0003-herbrand-coind` and `local-cft/0002-kummer-unramified-criterion` merged
+without the dependency's ledger entry (filed before the rule): add a §G-entry (CFT_clean) / a Part III entry (local-cft)
+when cutting those PRs. (2) At the bump of 0003 everything in the 2026-11-21 entry's operator list still applies
+(adoption diff — plain, or stacked after 0002 —, `--set-baseline` 343 → 342, node proof sketch to the Herbrand-quotient
+route).
 
 ---
 
