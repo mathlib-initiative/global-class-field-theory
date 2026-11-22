@@ -453,3 +453,7 @@ meanwhile taken S16 (gcft-191), S17 (gcft-331), S18 (gcft-119) and S19 (gcft-106
   the `0002` pin bump; a Mathlib landing would then retire the CFT_clean module instead).
 - **Status.** proposed (CFT_clean proposal `0002` filed and reviewer-verified 2026-11-21, re-verified at the second
   review 2026-11-22 after the merge with `main` — CFT_clean gate PASS, 5 `+` / 0 `-` header lines; Mathlib PR not opened).
+  Third review 2026-11-22 (after the branch's second merge with `main`): CFT_clean gate PASS again (run 2098909, same
+  5 `+` / 0 `-`), Lean and statement unchanged; returned for the series' missing CFT_clean bookkeeping (§G-entry +
+  regenerated dashboard — `TechDebt.md` Part II, *A dependency-change series carries the dependency's own bookkeeping …*).
+  The Mathlib ask itself is unaffected.
