@@ -19,12 +19,16 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-22 by the gcft-104 worker at the merge of `main` @ `7e450d0` (gcft-105, gcft-107, gcft-119,
-gcft-127, gcft-111, gcft-106 and gcft-102, with their merges and reviewer syncs, and the gcft-267 operator note
-`8a75859`) into the approved `gcft-104-ff-separating-transcendental` branch (`0b07e21` = the reviewed HEAD `69f1400` +
-the review's ledger commit `7041571` + the reviewer's sync with `main` @ `e1955d5`). This is a merge-conflict
-resolution, not a review (Part III: the merge entry after the gcft-104 review; Part II: **A merge race between two
-approved proof tasks …**). Regenerated on the merged tree by `python3 dashboard/generate.py` (the committed
+*Last synced: 2026-11-22 at the second review of `gcft-104-ff-separating-transcendental` (re-review of the worker's
+merge commit `6fefbde` = the approved `0b07e21` + `main` @ `7e450d0`, after the orchestrator's merge of `0b07e21` had
+failed; Part III, the second gcft-104 entry). HEAD contained `main` @ `7e450d0` throughout the review and `main` did not
+move, so no reviewer merge was needed. The gate's `python3 dashboard/generate.py` on this tree reproduces the committed
+`dashboard/SUMMARY.md` byte-for-byte ("dashboard: fresh; census agrees (342 sorries)"); every figure below is that of
+the worker's merge-time sync, re-verified rather than moved: 342 sorries across 51 files (`main` 343 / 52; the
+`Foundations.GlobalField` row 1 → 0 leaves both per-module tables), baseline 342, strict 0, soft 2 under one key,
+dependency rows unchanged (pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`; the dependency
+dashboards read as recorded in the table below, re-read at this review). The worker's merge-time paragraph that this one
+replaces said, in addition (kept verbatim, still true): Regenerated on the merged tree by `python3 dashboard/generate.py` (the committed
 `dashboard/SUMMARY.md` is its output; it differs from `main`'s only in the total, 343 → 342 sorries across 52 → 51
 files, and in the `Foundations.GlobalField` row, 1 → 0, which leaves both per-module tables) and `python3
 scripts/sorry_census.py --set-baseline` (342 = `--total`); the per-directory sums below were recomputed from its
@@ -44,8 +48,8 @@ the kernel-environment closure of `IsGlobalField.exists_isSeparable_functionFiel
 `LocalClassFieldTheory.*` constant (walked at this merge as Part II, **Kernel-closure walks must read the kernel
 environment …**, prescribes; Part III, the merge entry); the one recorded dependency contact remains gcft-105's
 `SeparableClosure.isGlobalField_fixedField` → local-cft's `SeparableClosure.finiteDimensional_fixedField` (marker-free;
-inherited debt stays 0). The gcft-102 reviewer's sync written at `7e450d0` is superseded by this one; the next review
-re-syncs this paragraph as a review-time sync. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and
+inherited debt stays 0). The gcft-102 reviewer's sync written at `7e450d0` and the gcft-104 worker's merge-time sync are
+superseded by this review-time one. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and
 the dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
@@ -5040,6 +5044,112 @@ Other checks on the merged tree:
 soft 2 → 2 (1 file, 1 key); inherited 0 → 0. Dependency rows unchanged; open proposals 2, unchanged by the merge. **Debt
 added / removed:** none (a merge). **Inherited:** nothing. gcft-104's proof reaches neither `cft` nor
 `localClassFieldTheory` (kernel closure above), as its review entry records.
+
+### 2026-11-22 — task gcft-104-ff-separating-transcendental (second review, of the worker's merge commit `6fefbde`, synced to `main` @ `7e450d0`; verdict approve)
+
+**Why a second review.** The branch approved at the first review (`0b07e21` = reviewed HEAD `69f1400` + ledger commit
+`7041571` + the reviewer's sync with `main` @ `e1955d5`) could not be merged by the orchestrator: `main` had meanwhile
+taken gcft-105, gcft-107, gcft-119, gcft-127, gcft-111, gcft-106 and gcft-102 (seven tasks, each editing the same
+bookkeeping files). The worker merged `main` @ `7e450d0` into the branch (`6fefbde`; the merge entry just above, which
+is the worker's, not a review) and the branch came back for review. This entry reviews that merged tree from scratch —
+nothing below is taken from the first review's entry.
+
+**Scope.** `git diff --stat main...HEAD`: 8 files — `GlobalClassFieldTheory/Foundations/GlobalField.lean` (+58/−3: the
+proof of `IsGlobalField.exists_isSeparable_functionField`, its extended docstring, one proof-only non-`public`
+`import Mathlib.FieldTheory.SeparablyGenerated`), `blueprint/src/content.tex` (+15/−3: `\leanok` on the statement and
+`proof` of `thm:ff-separating-transcendental`, the proof text rewritten to the formalised route with the deviation
+from the `[K:K^p]=p` sketch stated), `dashboard/SUMMARY.md`, `scripts/.sorry-baseline` (343 → 342),
+`dashboard/upstream-suggestions.md` (S20 row + section, pure addition), `tasks/gcft-104-…` (`status: complete`, route,
+figures and the merge record in `notes:`), `tasks/gcft-03-dagcheck-proved-leanok.yaml` (scope += this node, `depends_on`
++= this task; fifteen nodes / forty-five names) and this ledger. Untouched: `dashboard/annotations.json`, `upstream/`,
+`GlobalClassFieldTheory.lean`, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `scripts/.dependency-pins`.
+The Lean and blueprint hunks against `main` are the ones reviewed at `69f1400` (the worker's merge entry says
+byte-identical; I re-read them in full rather than rely on that).
+
+**Gate (my run, on `6fefbde`).** `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`: `Build completed
+successfully (10924 jobs)`, 0 `error:`, the only non-`sorry` warnings replayed are in `CFT/*` (dependency modules, not
+own); census 342 ≤ baseline 342; dashboard fresh and census agrees (342); aggregator complete; `AXIOM SWEEP PASS — 1071
+project decls scanned, 466 use sorryAx` (`main` @ `7e450d0`: 1071 / 467 — the same constants, one `sorryAx` user fewer,
+which is this theorem); anchoring OK; naming lint OK; **own-module warnings 0** with 274 `declaration uses sorry`
+notices (275 on `main`); 0 strict sites, all annotated; pins `cft=e73f1a8 localClassFieldTheory=3a96363
+mathlib=6c9a0a0`. `git status` clean after the gate. Fresh evidence beyond the replay (Part II, **Verify "Mathlib-only"
+…** (1)): `lake env lean GlobalClassFieldTheory/Foundations/GlobalField.lean` → exit 0 in 3 s with **no output at all**
+— on this tree the module has no `sorry` left (gcft-105 and gcft-102 filled its other two holes on `main`) and no
+warning.
+
+**Reviewer's own checks.** (a) Kernel: in a `lake env lean` scratch importing the module, `#print axioms
+IsGlobalField.exists_isSeparable_functionField` → `[propext, Classical.choice, Quot.sound]`; `#check` prints the
+scaffold's signature verbatim: `∀ (K : Type u_1) [Field K] [IsGlobalField K] (p : ℕ) [Fact (Nat.Prime p)] [CharP K p],
+∃ x, FiniteDimensional (RatFunc (ZMod p)) K ∧ Algebra.IsSeparable (RatFunc (ZMod p)) K` (the `∃ x` is the `Algebra
+(RatFunc (ZMod p)) K` structure; `#print IsGlobalField` confirms the `out` field the proof destructures). (b) Every
+Mathlib lemma the route names was `#check`ed in the same scratch and has the shape the proof uses:
+`exists_isTranscendenceBasis_and_isSeparable_of_perfectField` (`[PerfectField k] [Algebra.EssFiniteType k K]`,
+`Finset`-valued), `IsTranscendenceBasis.lift_cardinalMk_eq`, `.polynomial` (`[Nonempty ι] [Subsingleton ι]`),
+`.algebraMap_comp` (`[Algebra.IsAlgebraic S A] [FaithfulSMul S A]`), `RatFunc.algEquivOfTranscendental : RatFunc K
+≃ₐ[K] K⟮f⟯`, `Algebra.finite_of_essFiniteType_of_isAlgebraic`, `EssFiniteType.of_isLocalization`/`.of_comp`,
+`Module.Finite.of_equiv_equiv`/`Algebra.IsSeparable.of_equiv_equiv` (both take `(algebraMap A₂ B₂).comp e₁ =
+e₂.comp (algebraMap A₁ B₁)`, which is the `he` the proof builds), `charP_of_injective_algebraMap'`,
+`IsFractionRing.comap_isAlgebraic_iff`. (c) Proof read line by line: NF branch closed by `CharP.cast_eq_zero` against
+`Nat.cast_ne_zero` (prime ≠ 0, so `CharZero` contradicts `CharP K p`); the witness's prime `q` identified with `p` by
+`charP_of_injective_algebraMap'` + `CharP.eq` (`obtain rfl`); `EssFiniteType 𝔽_p K` via the localisation `𝔽_p[t] →
+𝔽_p(t)` and two `.comp`s, towers by `rfl` and `Subsingleton.elim` (ring homs out of `ZMod p` are unique); the
+separating transcendence basis `s`; `{t}` as a second basis forces `#s = 1` (`lift_cardinalMk_eq`, `Finset.card_eq_one`);
+`K/𝔽_p(x)` separable ⇒ algebraic, and `EssFiniteType.of_comp` ⇒ finite; transport along `e.symm` with `RingEquiv.refl K`,
+the square `he` closed by `e.apply_symm_apply`. Every hypothesis is used, none is added, no helper declaration, all four
+algebra/tower instances are `let`/`have`-bound inside the proof (no `attribute [local instance]` seam, no instance
+escapes). (d) Inherited debt by construction, not by inspection: a `run_meta` over `env.header.moduleNames` in a scratch
+importing only `GlobalClassFieldTheory.Foundations.GlobalField` lists 4325 modules and **0** with prefix `CFT` or
+`LocalClassFieldTheory` — the module's five imports are all `Mathlib.*`, so no proof in it can reach a dependency
+constant; the worker's merge-time kernel walk (29 201 constants, 0 in a dependency) is consistent with this and was not
+needed for the verdict. (e) Diff hygiene: the `+` lines of the Lean diff contain no `set_option`, `erw`, `attribute`,
+`implicit_reducible`, `native_decide`, `admit`, `sorryAx`, `axiom`, `unsafe`, `implemented_by`, `nolint`,
+`Classical.choose`, `convert` or `change`; the one `simpa` is terminal (`Finset.card_eq_one.mp (by simpa using hcard)`);
+`rw [Finset.coe_singleton] at hsep` names its lemma; no line exceeds 100 characters (counted in characters, not bytes);
+the new import is non-`public` and placed after the public block, so the statement's import surface is unchanged; the
+docstring names every Mathlib input of the route; the module docstring already lists the theorem under *Main
+statements*. (f) Three ledgers read at the pins: this one; CFT_clean `e73f1a875` (latest §G43; `dashboard/SUMMARY.md`
+there: 792 strict / 431 `respectTransparency` / 170 `erw` / 33 `maxHeartbeats` / 1688 soft `change`); local-cft
+`3a963635f` (0 strict / 0 `respectTransparency` / 0 sorries / 6 soft `convert`). Neither moved; by (d) the contribution
+leans on neither. (g) Bookkeeping consistency: `dashboard/SUMMARY.md`'s `Dependencies` block shows the same three pins
+and figures; `scripts/.dependency-pins` matches; S20's row and section agree with each other and with the task
+`notes:`; the gcft-03 task file's forty-five-name list includes this theorem and its `depends_on` lists this task.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — signature byte-identical to the scaffold's and
+to the node (`\lean{IsGlobalField.exists_isSeparable_functionField}`); the node says what the mathematics says
+("characteristic `p > 0`" = `[Fact p.Prime] [CharP K p]`, "embedding `𝔽_p(t) → K`" = an `Algebra` between fields,
+"finite and separable" = the conjunction); it is honestly labelled "Not in NSW; standard" (NSW VIII §1 only defines
+global fields; the separating-element fact is Stichtenoth 3.10.2 / MacLane) and is a blueprint-author bridge from the
+intrinsic `IsGlobalField.out` witness to Mathlib's separability-carrying function-field API; `K : Type*` is the
+scaffold's accepted `Foundations/` generalisation of convention 1, strictly stronger than `Type`; `SeparableClosure`,
+NF/FF case discipline (the FF-only statement is correctly guarded by `CharP K p`, not by an `Fq`) and the `inv`
+normalisation do not arise; the `\leanok` promotion of statement and `proof` is kernel-true (a). 2 right stacks:
+**PASS** — pure Mathlib (`SeparablyGenerated`, `AlgebraicIndependent`, `RatFunc`, `EssFiniteType`), nothing redefined,
+0 dependency modules reachable (d). 3 reference discipline: **PASS** — node and docstring cite NSW VIII §1 for the
+context and name only Mathlib lemmas; no other formalisation. 4 genuinely proved: **PASS** — axiom-clean by my run;
+`Prop`-valued, so no sorry-valued data; no hypothesis added; the witness is the blueprint's own construction `𝔽_p(t) ≃
+𝔽_p(x) ⊆ K`, `t ↦ x`; not a §3 hard node. 5 quality: **PASS** (e); zero own-module warnings: **PASS** (gate + source
+compile). Dependency proposal: **n/a** — none in this contribution (`upstream/` untouched; the two open proposals are
+`main`'s). Sync with `main`: HEAD contained `main` @ `7e450d0` at the start and the end of the review (`git merge-base
+--is-ancestor main HEAD` true; `main` did not move), so no reviewer merge. Debt ledger: updated and committed (this
+entry, with the mirror paragraph re-synced as a review-time sync).
+
+**Mirror.** Re-synced from the gate's regeneration (byte-identical to the committed `SUMMARY.md`): sorry frontier
+342 (51 files; against `main` 343 / 52, `Foundations.GlobalField` 1 → 0 and out of both per-module tables), strict 0 → 0,
+soft 2 → 2 (1 file, 1 key, `Foundations.AdeleRing::change::mulSingle`, routed to `gcft-116`), dependency rows unchanged,
+2 open proposals, 6 reserved. **Debt added:** none of any class (`annotations.json` untouched); one avoided, as at the
+first review — the four algebra/tower instances are proof-local. **Debt removed:** none to remove — the touched
+declaration carried no marker. **Net delta:** strict 0 → 0, soft 2 → 2, inherited 0 → 0. **Frontier (against `main` @
+`7e450d0`):** 343 → 342 sorries, 275 → 274 sorried declarations, `sorryAx` users 467 → 466, baseline 343 → 342 — the
+task's −1, exactly its target; `Foundations.GlobalField` is the first scaffold module to leave the census.
+**Inherited:** none, by import closure (d).
+
+**Follow-ups (non-blocking; the first review's (i)–(iv) stand).** (v) The gcft-102 entry's follow-up (ii) is now live:
+`Foundations/GlobalField.lean` is sorry-free, its *Main statements* list is complete, and it is the first candidate for a
+"Mathlib-shaped module" PR bundle (M2 + M3 + S7 + S20); the operator may file that as a Track-D task. (vi) Process: this
+is the second task in a row (after gcft-106's third review) whose approved branch missed the merge window because seven
+bookkeeping-heavy tasks landed in between; the worker's own re-merge was clean and mechanically verified, so the cost was
+one review round, not a Lean conflict — the brief's "sync before the verdict" rule is necessary but cannot prevent a
+race with merges that land after the verdict; nothing for the ledger to clean, recorded so the pattern is visible.
 
 ---
 
