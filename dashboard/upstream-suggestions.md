@@ -42,6 +42,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S22 | `IsGalois ℝ ℂ` as an instance; `(Lˣ)^H = (L^H)ˣ` for `H ≤ Gal(L/K)` (local-cft's `IsGalois.mem_unitsInvariants_iff`, already in its `UPSTREAM.md`) | `RingTheory/Complex` (+ `FieldTheory/Galois/Basic`), `RepresentationTheory/Homological/GroupCohomology/Hilbert90` | nothing sorried; shrinks `Complex.mem_invariants_ofAlgebraAutOnUnits_iff` and `Complex.coe_toMul_norm_ofAlgebraAutOnUnits` (`thm:arch-tate-cohomology`, proved at gcft-192) to one-liners and pre-pays `thm:arch-herbrand` / `thm:arch-norm-index` → `TechDebt.md` M12 | proposed |
 | S23 | A valuation subring `A ≠ K` containing a Dedekind domain `R` is a localisation `R_v`; every valuation subring of `K` contains `𝓞 K` | `RingTheory/DedekindDomain/AdicValuation/Valuation` (next to `valuationSubringAtPrime_eq_valuationSubring`), `NumberTheory/NumberField/Basic` | `thm:nf-places` (proved here, gcft-110) | proposed (→ `TechDebt.md` M13; proved at gcft-110; PR = verbatim move, the Dedekind lemma with no new import — both import-minimal probes and the `exact?` gap re-run by the reviewer, 2026-11-22) |
 | S24 | Integral representations conjugate over `ℝ` are isogenous over `ℤ` (an integral intertwiner of nonzero determinant) | `RepresentationTheory/Intertwining` or `LinearAlgebra/Matrix/…` | the matrix half of `def:lattice-herbrand` (CFT_clean proposal `upstream/cft/0004-herbrand-lattice`, private helper `exists_int_intertwiner`) | proposed |
+| S25 | Places over a place: valuation subrings over `A` are localisations of the integral closure of `A`; restriction is injective in purely inseparable extensions (Frobenius); finitely many infinite places over a place | `RingTheory/DedekindDomain/AdicValuation/Valuation`, `RingTheory/Valuation/ValuationSubring`, `FieldTheory/PurelyInseparable/Exponent`, `NumberTheory/NumberField/InfinitePlace/Ramification` | `thm:place-action-transitive` (`Place.exists_smul_eq_of_comap_eq`, `Place.finite_comap_eq`, proved at gcft-142) | proposed (proved here, gcft-142; the Dedekind half ships after S23) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -669,3 +670,46 @@ exists).
   had meanwhile taken S18–S22; renumbered S24 at the gcft-205 worker's merge with `main` @ `46fd418`, where gcft-110
   had meanwhile taken S23. The gcft-205 notes and `TechDebt.md` entries, kept verbatim, still say S15 / S18 / S23.)
 - **Status.** proposed
+
+### S25 — places over a place: integral closures of valuation subrings, purely inseparable restriction, infinite places *(filed by the gcft-142 worker, 2026-11-22)*
+- **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Valuation.lean`, next to
+  `valuationSubringAtPrime_eq_valuationSubring` (and S23's `exists_valuationSubringAtPrime_eq`), for the four
+  `HeightOneSpectrum` lemmas and the two integral-closure lemmas; `Mathlib/RingTheory/Valuation/ValuationSubring.lean`
+  for `mem_nonunits_comap` and `pow_mem_iff`; `Mathlib/FieldTheory/PurelyInseparable/Exponent.lean` (after
+  `iterateFrobenius`) for the Frobenius lemmas; `Mathlib/NumberTheory/NumberField/InfinitePlace/Ramification.lean`
+  (next to `comap_surjective`) for the infinite-place finiteness.
+- **Statement.** `GlobalClassFieldTheory/Galois/PlacesOver.lean`, all proved (no sorry), axiom-clean:
+  `IsDedekindDomain.HeightOneSpectrum.algebraMap_mem_valuationSubringAtPrime (v) (r : R) :
+  algebraMap R K r ∈ v.valuationSubringAtPrime K`, `inv_algebraMap_mem_valuationSubringAtPrime (v) {s} (hs : s ∉ v.asIdeal) :
+  (algebraMap R K s)⁻¹ ∈ v.valuationSubringAtPrime K`, `valuationSubringAtPrime_le {A : ValuationSubring K} (v)
+  (hR : ∀ r, algebraMap R K r ∈ A) (hv : ∀ s ∉ v.asIdeal, (algebraMap R K s)⁻¹ ∈ A) : v.valuationSubringAtPrime K ≤ A`,
+  `algebraMap_mem_nonunits_valuationSubringAtPrime_iff (v) (r) : algebraMap R K r ∈ (v.valuationSubringAtPrime K).nonunits
+  ↔ r ∈ v.asIdeal`; `ValuationSubring.mem_nonunits_comap : x ∈ (A.comap f).nonunits ↔ f x ∈ A.nonunits`,
+  `ValuationSubring.pow_mem_iff (A) (hn : n ≠ 0) : x ^ n ∈ A ↔ x ∈ A`; for `[IsPurelyInseparable.HasExponent K L]
+  [ExpChar K p]` and `hn : exponent K L ≤ n`: `ValuationSubring.comap_comap_iterateFrobenius (A : ValuationSubring L) hn :
+  (A.comap (algebraMap K L)).comap (iterateFrobenius K L p hn) = A`, `ValuationSubring.comap_iterateFrobenius_comap
+  (A : ValuationSubring K) hn : (A.comap (iterateFrobenius K L p hn)).comap (algebraMap K L) = A`, hence
+  `ValuationSubring.comap_algebraMap_injective_of_isPurelyInseparable K L : Function.Injective fun A : ValuationSubring L ↦
+  A.comap (algebraMap K L)`; for a valuation subring `A` of `K` and `B` with `[IsIntegralClosure B A L]`:
+  `ValuationSubring.algebraMap_mem_of_comap_eq (hW : W.comap (algebraMap K L) = A) (b : B) : algebraMap B L b ∈ W`
+  (valuation subrings are integrally closed) and, `B` Dedekind with fraction field `L`,
+  `ValuationSubring.exists_heightOneSpectrum_of_comap_eq (hA : A ≠ ⊤) (hW) : ∃ Q : HeightOneSpectrum B,
+  Q.asIdeal.LiesOver (maximalIdeal A) ∧ Q.valuationSubringAtPrime L = W`; and
+  `NumberField.InfinitePlace.finite_setOf_comap_eq [FiniteDimensional K L] (v : InfinitePlace K) :
+  {w : InfinitePlace L | w.comap (algebraMap K L) = v}.Finite` for arbitrary fields (embeddings extending a given one
+  are `K`-algebra maps, finitely many by `minpoly.AlgHom.fintype`). Together they give, for `L / K` finite, the
+  classical facts on extensions of a discrete valuation: finitely many, conjugate under `Gal(L/K)` when Galois, and
+  existing (the project-level wrappers `IsGlobalField.FinitePlace.exists_smul_eq_of_comap_eq`, `finite_comap_eq`,
+  `exists_comap_eq` stay here).
+- **Not already in Mathlib.** grep at `6c9a0a07` (and CFT_clean, local-cft) for every name above: no hit. Nearest:
+  `Ideal.IsPrime.pow_mem_iff_mem` (ideals, not valuation subrings); `ValuationSubring.mem_nonunits_iff_or` (used);
+  `IsPurelyInseparable.iterateFrobenius` (used; nothing relates it to valuation subrings); `Valuation.Integers.integralClosure`
+  and the `IsIntegrallyClosed` instance of `Valuation/LocalSubring.lean` (used); `Algebra.IsInvariant.exists_smul_of_under_eq`
+  (used: transitivity on primes over a prime); `NumberField.InfinitePlace.comap_surjective` (existence over a place) and
+  `NumberField.InfinitePlace.fintype` (finiteness of all places, number fields only) — no finiteness of the fibre of
+  `comap` for general fields.
+- **Retires here.** nothing open: they discharge `thm:place-action-transitive`'s `IsGlobalField.Place.exists_smul_eq_of_comap_eq`
+  and `IsGlobalField.Place.finite_comap_eq` (sorry-free since gcft-142) and prove the finite-extension content of
+  `IsGlobalField.Place.exists_comap_eq` (`FinitePlace.exists_comap_eq`); upstreaming would only move them. The Dedekind
+  half (`exists_heightOneSpectrum_of_comap_eq`) calls S23's `exists_valuationSubringAtPrime_eq`, so it ships after S23.
+- **Status.** proposed (proved at gcft-142).

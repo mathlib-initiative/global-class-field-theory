@@ -86,7 +86,7 @@ integral closure of `v` in `L` (a Dedekind domain) at the primes over `𝔪_v`, 
 acts transitively (Mathlib's `Algebra.IsInvariant.exists_smul_of_under_eq`); a general finite
 `L / K` is reduced to its separable closure `E` with the Frobenius `L → E`, `x ↦ x ^ p ^ n`
 (`IsPurelyInseparable.iterateFrobenius`). The Mathlib-shaped helpers are
-`dashboard/upstream-suggestions.md`, S24. `Place.exists_comap_eq` is stated for algebraic `L / K`,
+`dashboard/upstream-suggestions.md`, S25. `Place.exists_comap_eq` is stated for algebraic `L / K`,
 where it is false (an algebraically closed field has no discrete valuation subring); it holds for
 finite `L / K` (`FinitePlace.exists_comap_eq` and Mathlib's
 `NumberField.InfinitePlace.comap_surjective`).
