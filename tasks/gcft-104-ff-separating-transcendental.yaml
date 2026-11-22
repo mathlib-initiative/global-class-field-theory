@@ -112,10 +112,11 @@ notes: |
   counted reused / 352 NEW), depth 41.
 
   Validation (final tree, main @ed79784 merged):
-  - `lake build` -> `Build completed successfully`, 0 own-module warnings.
+  - `lake build` -> `Build completed successfully`, 0 own-module warnings, 286 `declaration uses sorry`.
   - `python3 dashboard/generate.py` (360 sorries, strict debt 0); `python3 scripts/sorry_census.py
     --set-baseline` -> 360.
-  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (axiom sweep: 1023 project decls, 514 use
-    `sorryAx`).
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (axiom sweep: 1025 project decls, 512 use
+    `sorryAx`; `#print axioms IsGlobalField.exists_isSeparable_functionField` -> `[propext,
+    Classical.choice, Quot.sound]`).
   - Blueprint PDF (`latexmk -pdf print.tex` from a /tmp copy of `blueprint/src`): 44 pages, no errors, no
     LaTeX warnings.
