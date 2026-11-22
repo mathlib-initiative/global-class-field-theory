@@ -59,10 +59,30 @@ places: the idèles whose component at every `v ∉ S` is a unit of `𝒪_v`. (N
 def sIdeles (S : Finset (Place K)) : Subgroup (IdeleGroup K) :=
   ⨅ (v : Place K) (_ : v ∉ S), (v.integers.toSubmonoid.units).comap (component K v)
 
-/-- `J_{K,S}` is open in `J_K`. -/
+variable {K} in
+/-- An idèle `x` is an `S`-idèle iff `x_v ∈ 𝒪_v` and `(x⁻¹)_v ∈ 𝒪_v` at every place `v ∉ S`,
+i.e. `x_v ∈ 𝒪_vˣ` for all `v ∉ S` (NSW VIII §1, proof of (8.1.2)). -/
 -- blueprint: def:s-ideles
-theorem isOpen_sIdeles (S : Finset (Place K)) : IsOpen (sIdeles K S : Set (IdeleGroup K)) :=
-  sorry
+theorem mem_sIdeles {S : Finset (Place K)} {x : IdeleGroup K} :
+    x ∈ sIdeles K S ↔ ∀ v ∉ S, (x : AdeleRing K) v ∈ v.integers ∧
+      ((x⁻¹ : IdeleGroup K) : AdeleRing K) v ∈ v.integers := by
+  simp only [sIdeles, Subgroup.mem_iInf, Subgroup.mem_comap, Submonoid.mem_units_iff]
+  rfl
+
+/-- `J_{K,S}` is open in `J_K` (NSW VIII §1, proof of (8.1.2)). The set
+`U_S = ∏_{v ∈ S} K_v × ∏_{v ∉ S} 𝒪_v` is open in the restricted product `𝔸_K` (every `𝒪_v` is
+open in `K_v`), the topology of `J_K = 𝔸_Kˣ` is induced by `x ↦ (x, x⁻¹)`, and
+`J_{K,S} = {x : x ∈ U_S ∧ x⁻¹ ∈ U_S}` (`mem_sIdeles`). -/
+-- blueprint: def:s-ideles
+theorem isOpen_sIdeles (S : Finset (Place K)) : IsOpen (sIdeles K S : Set (IdeleGroup K)) := by
+  have hU : IsOpen {a : AdeleRing K | ∀ v, v ∉ S → a v ∈ v.integers} :=
+    RestrictedProduct.isOpen_forall_imp_mem Place.isOpen_integers.out
+  have h : (sIdeles K S : Set (IdeleGroup K)) =
+      Units.val ⁻¹' {a : AdeleRing K | ∀ v, v ∉ S → a v ∈ v.integers} ∩
+        (fun x : IdeleGroup K ↦ ((x⁻¹ : IdeleGroup K) : AdeleRing K)) ⁻¹'
+          {a : AdeleRing K | ∀ v, v ∉ S → a v ∈ v.integers} :=
+    Set.ext fun _ ↦ mem_sIdeles.trans forall₂_and
+  exact h ▸ (hU.preimage Units.continuous_val).inter (hU.preimage Units.continuous_coe_inv)
 
 /-- `J_K` is the directed union of the `J_{K,S}`: an idèle is a unit at almost all places. (NSW
 (8.1.2) proof: `I_K = lim_S I_K^S`.) -/

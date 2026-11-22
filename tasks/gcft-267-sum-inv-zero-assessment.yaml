@@ -10,6 +10,24 @@ summary: >
   whether ∑_v inv_v(x) = 0 for cyclic L/K needs the ramified cyclotomic local symbols, record the
   finding and the chosen route in notes: (and adjust the hard-node-6 tasks if the route changes).
 description: |
+  OPERATOR NOTE (2026-11-22, after three failed worker attempts): each attempt read the task and the
+  blueprint, then entered ONE model deliberation that never ended — 64,000 output tokens of reasoning
+  with no text and no tool call (attempts 1–2, stop_reason=max_tokens), and a 19-minute single request
+  killed by the request timeout (attempt 3). Nothing was written. This task is a DOCUMENT, not a theorem:
+  build it incrementally with tool calls. Binding working rules for this task:
+  - Within your first few tool calls, write a skeleton of the assessment into this file's `notes:`
+    (sub-questions Q1..Qn, each with "status: open") and commit it.
+  - Work ONE sub-question at a time; after at most a few minutes of thought, append what you have
+    (finding, or "undetermined because …" with the precise open point) to `notes:` with `edit_file`,
+    then continue. Never deliberate at length without externalising — a response with no tool call and
+    no text is lost work.
+  - Decide by evidence you can cite (NSW (8.1.15) and §VII, the blueprint nodes, local-cft's API names
+    checked with `#check`), not by proving the theorem in your head. If a sub-question needs genuine
+    research you cannot settle, say so, keep route (i) as the working default, and list exactly what
+    would settle it.
+  - Finish with the route decision, the affected nodes/tasks, and `status: complete` only if the gate
+    passes; the reviewer copies the finding into the ledger.
+
   RESEARCH-LEVEL assessment (hard node 6), no sorries of its own.
   Assessment task for the reciprocity law `thm:sum-inv-zero-cyclic`
   (`IsGlobalField.inv_map_units_eq_zero_of_isCyclic`) and its research chain
@@ -86,3 +104,5 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). No sorry of its own. No worker session yet.
+  OPERATOR (2026-11-22 02:5xZ): attempts 1–3 produced no notes (see the OPERATOR NOTE at the top of
+  description); the worker session was reset so attempt 4 starts fresh with these working rules.
