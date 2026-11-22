@@ -236,8 +236,9 @@ Otherwise the two declarations clash: `environment already contains
    `scripts/.dependency-pins` move together. Then run `python3 scripts/sorry_census.py
    --set-baseline` (the baseline falls by 1: 369 → 368 at filing, 343 → 342 at the first merge
    with `main`, 325 → 324 on `main` @ `fad94cd` at revision 2, 324 → 323 on `main` @ `5708b6d`,
-   323 → 322 on `main` @ `f628403`) and `python3 dashboard/generate.py`, and remove the proposal
-   directory `upstream/local-cft/0003-local-pow-index/` (the dashboard counts open proposals).
+   323 → 322 on `main` @ `f628403`, 319 → 318 on `main` @ `91319f0`) and `python3
+   dashboard/generate.py`, and remove the proposal directory
+   `upstream/local-cft/0003-local-pow-index/` (the dashboard counts open proposals).
 
 The diff was verified in a scratch. The scratch was this repository at main `7ecaccb` with the
 adoption applied; this gives the same two files, byte for byte, as applying the diff below to the
@@ -269,16 +270,18 @@ stacked one below were regenerated on the merged tree by the same method. In eac
 merged tree with 0002's adoption diff applied. After 0002's diff, this one still fails, now at
 `content.tex:1900`.
 
-**Refreshed again at the merges with `main` @ `5708b6d` and @ `f628403` (2026-11-22).** On `main`,
-gcft-128 added 9 lines to the node `thm:ideles-union-s-ideles`, then gcft-109 added 27 lines to the
-places nodes of chapter `chap:foundations` and gcft-173 added 5 to `thm:tate-cohomology-pi`, all
-above `def:local-kummer` in `blueprint/src/content.tex`. Each time both diffs applied only with an
-offset (9 lines, then 32), and each time both were regenerated on the merged tree by the same
-method. On the previous merged tree (`0ec6134`, then `0c5a811`) the method reproduces the previous
-versions byte for byte. Again only the two `content.tex` hunk headers of each diff change; every
-`+`/`-` line and every context line is identical. `git apply --check` passes with no offset, for
-this diff on the merged tree and for the stacked diff after 0002's adoption diff. After 0002's
-diff, this one fails at `content.tex:1941`.
+**Refreshed again at the merges with `main` @ `5708b6d`, @ `f628403` and @ `91319f0`
+(2026-11-22).** On `main`, gcft-128 added 9 lines to the node `thm:ideles-union-s-ideles`; then
+gcft-109 added 27 lines to the places nodes of chapter `chap:foundations` and gcft-173 added 5 to
+`thm:tate-cohomology-pi`; then gcft-193 added 34 lines to `def:arch-inv`, all above
+`def:local-kummer` in `blueprint/src/content.tex`, and gcft-222 added 14 lines to
+`thm:kummer-galois-abelian`, between this diff's two `content.tex` hunks. Each time both diffs
+applied only with offsets (9 lines; then 32; then 34 and 48), and each time both were regenerated
+on the merged tree by the same method. On the previous merged tree (`0ec6134`, `0c5a811`, then
+`0c5778a`) the method reproduces the previous versions byte for byte. Again only the two
+`content.tex` hunk headers of each diff change; every `+`/`-` line and every context line is
+identical. `git apply --check` passes with no offset, for this diff on the merged tree and for the
+stacked diff after 0002's adoption diff. After 0002's diff, this one fails at `content.tex:1975`.
 
 ```diff
 --- a/GlobalClassFieldTheory/SecondInequality/LocalIndices.lean
@@ -323,7 +326,7 @@ diff, this one fails at `content.tex:1941`.
  namespace IsGlobalField.Place
 --- a/blueprint/src/content.tex
 +++ b/blueprint/src/content.tex
-@@ -1941,10 +1941,13 @@
+@@ -1975,10 +1975,13 @@
  \begin{definition}[Local Kummer and Artin--Schreier tools (local-cft)]
  \label{def:local-kummer}
  \lean{LocalField.exists_forall_exists_pow_eq, LocalField.finiteIndex_range_powMonoidHom,
@@ -340,7 +343,7 @@ diff, this one fails at `content.tex:1941`.
  \end{definition}
  
  \begin{definition}[Kummer extensions and the Kummer pairing]
-@@ -2030,21 +2033,21 @@
+@@ -2078,21 +2081,21 @@
  $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
  \end{proof}
  
@@ -408,7 +411,7 @@ The stacked diff was verified in scratches:
   diff applied. A `git merge-file --diff3` of the two single adoptions over the merged tree has 2
   conflict regions per file. Outside them, the stacked result contains all of that union's text,
   in order. All of this was re-checked at revision 2 on the merged tree with `main` @ `fad94cd`,
-  and again on the merged trees with `main` @ `5708b6d` and @ `f628403`.
+  and again on the merged trees with `main` @ `5708b6d`, @ `f628403` and @ `91319f0`.
 * `LocalIndices.lean` was compiled with `lean` and the lakefile's `leanOptions`, against a
   local-cft build of `3a963635f` + 0002's series + this series. `LEAN_PATH` was this repository's
   `lake env printenv LEAN_PATH`, with local-cft's build directory replaced by that build's. At
@@ -428,15 +431,18 @@ The stacked diff was verified in scratches:
   above applied, the file compiles with three `sorry` notices: 0002's two declarations, not yet
   adopted, and gcft-228's. The merge with `main` @ `5708b6d` changed no Lean file in the import
   closure of `LocalIndices.lean` (the file itself and six own modules), so the test was not
-  repeated there. The merge with `main` @ `f628403` changed `Foundations/Place.lean` (gcft-109),
-  which is in that closure, so the test was redone on that merged tree after its `lake build`. It
+  repeated there. The merges with `main` @ `f628403` and @ `91319f0` changed
+  `Foundations/Place.lean` (gcft-109) and `SecondInequality/KummerTheory.lean` (gcft-222), both in
+  that closure, so the test was redone on each of those merged trees after its `lake build`. It
   ran against the same dev scratch, which is still up to date (`lake build --no-build`: all 10457
   jobs current). Its two series commits have the same `git patch-id` as this `series.patch`, and
-  its tree after 0002 is still `f6463bf`'s. All the results above were reproduced exactly.
+  its tree after 0002 is still `f6463bf`'s. Both times all the results above were reproduced
+  exactly.
 * `scripts/blueprint_dag_check.py` and `scripts/blueprint_anchor.py` pass on the blueprint after
-  both adoptions: 222 nodes and 62 `\leanok` on the merged tree with `main` @ `f628403` (61 with
-  `main` @ `5708b6d`, 60 at revision 2, and 220 nodes with 50 `\leanok` at the first merge). They
-  also pass with the plain diff alone (61 `\leanok`) and on the un-adopted merged tree (61).
+  both adoptions: 222 nodes and 64 `\leanok` on the merged tree with `main` @ `91319f0` (62 with
+  `main` @ `f628403`, 61 with `main` @ `5708b6d`, 60 at revision 2, and 220 nodes with 50
+  `\leanok` at the first merge). They also pass with the plain diff alone (63 `\leanok`) and on
+  the un-adopted merged tree (63).
 
 The stacked diff is fenced as `udiff`, so that extracting "the ```` ```diff ```` block" of this
 README still gives the plain diff above.
@@ -486,7 +492,7 @@ README still gives the plain diff above.
  namespace IsGlobalField.Place
 --- a/blueprint/src/content.tex
 +++ b/blueprint/src/content.tex
-@@ -1941,12 +1941,15 @@
+@@ -1975,12 +1975,15 @@
  \begin{definition}[Local Kummer and Artin--Schreier tools (local-cft)]
  \label{def:local-kummer}
  \lean{LocalField.exists_forall_exists_pow_eq, LocalField.finiteIndex_range_powMonoidHom,
@@ -505,7 +511,7 @@ README still gives the plain diff above.
  criterion: for $n$ invertible in the residue field, $\mu_n\subseteq K$ and $L=K(\alpha)$ with
  $\alpha^n=a$, $L/K$ is unramified iff $a\in\OO_K^\times K^{\times n}$, and $K(\alpha)=K$ iff
  $a\in K^{\times n}$. (local-cft.)
-@@ -2038,21 +2041,21 @@
+@@ -2086,21 +2089,21 @@
  $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
  \end{proof}
  
