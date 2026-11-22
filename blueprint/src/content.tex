@@ -663,8 +663,12 @@ For a Dedekind domain $R$ with \texttt{Ring.HasFiniteQuotients R} and fraction f
 height-one prime, \texttt{IsNonarchimedeanLocalField (v.adicCompletion K)} (with Mathlib's
 \texttt{ValuativeRel} and \texttt{IsValuativeTopology} instances on the completion). \textbf{The
 gateway node}: no \texttt{LocalField.*} result applies at a place before it. (NSW VII~\S1's standing
-hypothesis on $k_\mathfrak p$. Dependency-change candidate: belongs in local-cft next to
-\texttt{isNonarchimedeanLocalField\_of\_finite}; built here first.)
+hypothesis on $k_\mathfrak p$. Dependency change for local-cft, filed as
+\texttt{upstream/local-cft/0001-adic-completion-local-field}: local-cft's new
+\texttt{Foundations/AdicCompletion.lean}, next to \texttt{isNonarchimedeanLocalField\_of\_finite},
+proves this instance with the same name and statement, together with the declarations of
+Theorems~\ref{thm:adic-residue-finite} and~\ref{thm:adic-locally-compact}; at the pin bump the
+declarations here are deleted and the three nodes name the local-cft declarations.)
 \end{theorem}
 \begin{proof}
 Locally compact (Theorem~\ref{thm:adic-locally-compact}), valuative topology (Mathlib), and the
@@ -755,12 +759,20 @@ gives no Galois action and no topological lemmas on the id\`eles. (Mathlib.)
 \label{def:idele-class-group}
 \lean{IsGlobalField.AdeleRing, IsGlobalField.IdeleGroup, IsGlobalField.IdeleClassGroup,
   IsGlobalField.IdeleGroup.unitEmbedding, IsGlobalField.IdeleGroup.principalSubgroup,
-  IsGlobalField.IdeleClassGroup.ofCompletion}
-\uses{def:place, def:global-field}
+  IsGlobalField.IdeleClassGroup.ofCompletion, IsGlobalField.AdeleRing.evalRingHom,
+  IsGlobalField.AdeleRing.mulSingle, IsGlobalField.IdeleGroup.component,
+  IsGlobalField.IdeleGroup.ofCompletion}
+\leanok
+\uses{def:place, def:global-field, thm:global-valuation-subring-dvr}
 \texttt{IsGlobalField.AdeleRing K := Πʳ v : Place K, [v.completion, v.integers]} (cofinite
-restricted product, with its ring structure and restricted-product topology);
-\texttt{IdeleGroup K := (AdeleRing K)ˣ}; \texttt{IdeleGroup.unitEmbedding : Kˣ →* IdeleGroup K} is
-the diagonal embedding, \texttt{principalSubgroup} its range;
+restricted product, with its ring structure and restricted-product topology), with the evaluations
+\texttt{AdeleRing.evalRingHom v : AdeleRing K →+* v.completion} and the embeddings
+\texttt{AdeleRing.mulSingle v : v.completion →* AdeleRing K} ($x$ at $v$, $1$ elsewhere);
+\texttt{IdeleGroup K := (AdeleRing K)ˣ}, with the components \texttt{IdeleGroup.component v} and
+the embeddings \texttt{IdeleGroup.ofCompletion v : (v.completion)ˣ →* IdeleGroup K};
+\texttt{IdeleGroup.unitEmbedding : Kˣ →* IdeleGroup K} is the diagonal embedding (an element of $K$
+is integral at almost all places, Theorem~\ref{thm:global-valuation-subring-dvr}),
+\texttt{principalSubgroup} its range;
 \texttt{IdeleClassGroup K := IdeleGroup K ⧸ principalSubgroup} ($=C_K$), and
 \texttt{IdeleClassGroup.ofCompletion v : (v.completion)ˣ →* IdeleClassGroup K}. (NSW VIII~\S1:
 $I_k=\prod'_\mathfrak p k_\mathfrak p^\times$ with respect to the unit groups, $C_k=I_k/k^\times$.)
@@ -769,20 +781,56 @@ $I_k=\prod'_\mathfrak p k_\mathfrak p^\times$ with respect to the unit groups, $
 \begin{theorem}[Comparison with Mathlib's number-field ad\`eles]
 \label{thm:nf-adele-ring-equiv}
 \lean{NumberField.AdeleRing.isGlobalFieldRingEquiv, NumberField.IdeleClassGroup.isGlobalFieldMulEquiv,
-  NumberField.AdeleRing.isGlobalFieldRingEquiv_apply}
-\uses{def:adele-ring, def:idele-class-group, thm:nf-places, def:global-field}
+  NumberField.AdeleRing.isGlobalFieldRingEquiv_apply,
+  NumberField.AdeleRing.toIsGlobalFieldAdeleRing,
+  NumberField.AdeleRing.toIsGlobalFieldAdeleRing_apply_inl,
+  NumberField.AdeleRing.ofIsGlobalFieldAdeleRing,
+  NumberField.AdeleRing.ofIsGlobalFieldAdeleRing_toIsGlobalFieldAdeleRing,
+  NumberField.AdeleRing.toIsGlobalFieldAdeleRing_ofIsGlobalFieldAdeleRing,
+  NumberField.AdeleRing.continuous_ofIsGlobalFieldAdeleRing,
+  NumberField.AdeleRing.continuous_toIsGlobalFieldAdeleRing,
+  NumberField.AdeleRing.isGlobalFieldRingEquiv_symm_apply,
+  NumberField.AdeleRing.isGlobalFieldRingEquiv_ofAdicCompletion,
+  NumberField.AdeleRing.isGlobalFieldRingEquiv_ofCompletion,
+  NumberField.IdeleClassGroup.isGlobalFieldMulEquiv_ofAdicCompletion,
+  NumberField.IdeleClassGroup.isGlobalFieldMulEquiv_ofCompletion}
+\leanok
+\uses{def:adele-ring, def:idele-class-group, thm:nf-places, def:global-field,
+  thm:height-one-to-finite-place}
 For a number field $K$ there is a ring isomorphism and homeomorphism
 $\mathtt{NumberField.AdeleRing}\ (\OO_K)\ K\cong\mathtt{IsGlobalField.AdeleRing}\ K$ compatible
-with the diagonal embeddings of $K$ and the embeddings of completions; it induces
-$\mathtt{NumberField.IdeleClassGroup}\ (\OO_K)\ K\cong\mathtt{IsGlobalField.IdeleClassGroup}\ K$.
-(Not in NSW; this is how Mathlib's objects are reused, Remark~\ref{rem:lean-conventions}, item 6.)
+with the diagonal embeddings of $K$ (a continuous $K$-algebra isomorphism) and the embeddings of
+completions (\texttt{isGlobalFieldRingEquiv\_ofAdicCompletion}, \texttt{\_ofCompletion}); it induces
+$\mathtt{NumberField.IdeleClassGroup}\ (\OO_K)\ K\cong\mathtt{IsGlobalField.IdeleClassGroup}\ K$,
+again compatible with the embeddings of the completions. Componentwise
+(\texttt{isGlobalFieldRingEquiv\_apply}, \texttt{\_symm\_apply}): the component at the finite place
+\texttt{toFinitePlace v} is the image of the $v$-component under the completion isomorphism
+$\phi_v$ of Theorem~\ref{thm:height-one-to-finite-place}, and the archimedean components are
+unchanged. (Not in NSW; this is how Mathlib's objects are reused,
+Remark~\ref{rem:lean-conventions}, item 6.)
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:height-one-to-finite-place}
 Reindex the finite part along \texttt{NumberField.finitePlaceEquiv} and the completion isomorphisms
-of Theorem~\ref{thm:height-one-to-finite-place}, which match the integer rings; the infinite parts
-agree. A restricted product over $I\oplus J$ is the product of the restricted products over $I$ and
-$J$ (here $J$ finite).
+$\phi_v$ of Theorem~\ref{thm:height-one-to-finite-place}, which match the integer rings; the
+infinite parts agree. Concretely, the inverse map $a\mapsto((a_w)_{w\mid\infty},
+(\phi_v^{-1}(a_{\mathtt{toFinitePlace}\,v}))_v)$ (\texttt{ofIsGlobalFieldAdeleRing}) is a
+$K$-algebra map: Mathlib's \texttt{RestrictedProduct.mapAlongRingHom} along the injection
+$v\mapsto\mathtt{toFinitePlace}\,v$ (the $\phi_v^{-1}$ carry the integers to $\OO_v$), continuous by
+\texttt{RestrictedProduct.mapAlong\_continuous}. The forward map (\texttt{toIsGlobalFieldAdeleRing})
+puts $\phi_v(x_v)$ at \texttt{toFinitePlace v}, reindexing along the bijection
+\texttt{finitePlaceEquiv} (\texttt{Equiv.piCongrLeft}); it is integral almost everywhere because the
+$\phi_v$ preserve the integers, and the two maps are mutually inverse because the $\phi_v$ are. The
+forward map is additive, being inverse to a ring map, so it is continuous as soon as it is
+continuous at $0$; and on the open neighbourhood of $0$ formed by the ad\`eles integral at every
+finite place (the $\OO_v$ are open) it factors through the structure map
+$\prod_v\OO_v\to\Ad_K$, componentwise continuously. Being a $K$-algebra isomorphism, it maps the
+principal id\`eles onto the principal id\`eles, so it induces the isomorphism of id\`ele class
+groups. Compatibility with the embeddings of completions is a componentwise check
+($\phi_v(1)=1$, and \texttt{toFinitePlace} is injective). (Deviation from the scaffold's sketch:
+no general ``restricted product over $I\oplus J$'' lemma is needed, the reindexing being done by
+hand on the two summands.)
 \end{proof}
 
 \begin{definition}[Function-field ad\`eles as a product]
@@ -1134,15 +1182,46 @@ along the automorphism $\sigma^{-1}$, hence again a discrete valuation ring.
 \begin{theorem}[Transitivity on fibres]
 \label{thm:place-action-transitive}
 \lean{IsGlobalField.Place.exists_smul_eq_of_comap_eq, IsGlobalField.Place.finite_comap_eq,
-  IsGlobalField.Place.exists_comap_eq}
+  IsGlobalField.Place.exists_comap_eq, IsGlobalField.Place.over,
+  IsGlobalField.Place.liesOver_over, IsGlobalField.FinitePlace.exists_smul_eq_of_comap_eq,
+  IsGlobalField.FinitePlace.finite_comap_eq_of_isSeparable, IsGlobalField.FinitePlace.finite_comap_eq,
+  IsGlobalField.FinitePlace.exists_comap_eq_of_isSeparable, IsGlobalField.FinitePlace.exists_comap_eq,
+  NumberField.InfinitePlace.finite_setOf_comap_eq,
+  IsDedekindDomain.HeightOneSpectrum.algebraMap_mem_valuationSubringAtPrime,
+  IsDedekindDomain.HeightOneSpectrum.inv_algebraMap_mem_valuationSubringAtPrime,
+  IsDedekindDomain.HeightOneSpectrum.valuationSubringAtPrime_le,
+  IsDedekindDomain.HeightOneSpectrum.algebraMap_mem_nonunits_valuationSubringAtPrime_iff,
+  ValuationSubring.mem_nonunits_comap, ValuationSubring.pow_mem_iff,
+  ValuationSubring.comap_comap_iterateFrobenius, ValuationSubring.comap_iterateFrobenius_comap,
+  ValuationSubring.comap_algebraMap_injective_of_isPurelyInseparable,
+  ValuationSubring.algebraMap_mem_of_comap_eq, ValuationSubring.exists_heightOneSpectrum_of_comap_eq}
 \uses{def:place-action}
+\leanok
 For $L/K$ finite Galois, $\Gal(L/K)$ acts transitively on the places of $L$ over a given place of $K$,
 and there are finitely many of them. (NSW VIII~\S1: $I_K(\mathfrak p)=\prod_{\sigma\in G/G_\mathfrak p}K^\times_{\sigma\mathfrak P}$.)
+For $L/K$ finite, every place of $K$ has a place of $L$ above it (chosen by \texttt{Place.over}).
 \end{theorem}
 \begin{proof}
-Infinite places: Mathlib. Finite places $w,w'$ over $v$: they are localisations of the integral
-closure $B$ of the discrete valuation ring $v$ in $L$ at maximal ideals over $\mathfrak m_v$; apply
-\texttt{Ideal.isPretransitive\_of\_isGaloisGroup} to $v\to B$; $B$ is semilocal.
+\leanok
+\uses{thm:height-one-to-finite-place}
+Infinite places: transitivity and existence are Mathlib's; finiteness because a place over $v$ is
+$\mathrm{mk}\,\psi$ for an embedding $\psi\colon L\to\C$ extending the embedding of $v$ or its conjugate,
+and an embedding of $K$ has finitely many extensions to $L$ ($L/K$ finite). Finite places, $L/K$
+separable: the integral closure $B$ of the discrete valuation ring $v$ in $L$ is a Dedekind domain with
+fraction field $L$, contained in every valuation subring $w$ of $L$ over $v$ (valuation subrings are
+integrally closed), so $w=B_Q$ for the height-one prime $Q=\mathfrak m_w\cap B$
+(Theorem~\ref{thm:height-one-to-finite-place}), which lies over $\mathfrak m_v$. There are finitely many such $Q$; and if
+$L/K$ is Galois, $\Gal(L/K)$ acts on $B$ with invariants $v$, hence transitively on the primes over
+$\mathfrak m_v$ (\texttt{Algebra.IsInvariant.exists\_smul\_of\_under\_eq}): for $w=B_Q$, $w'=B_{Q'}$ and
+$Q'=\sigma Q$, we get $B_{Q'}\subseteq\sigma w$, an equality since $\sigma w\ne L$. Existence: $B_Q$ for
+a prime $Q$ of $B$ over $\mathfrak m_v$ (lying over) restricts to a valuation subring of $K$ containing
+$v$ and different from $K$, i.e.\ to $v$. General finite $L/K$: with $E$ the separable closure of $K$ in
+$L$, $L/E$ is purely inseparable of some exponent $n$, and the Frobenius $F(x)=x^{p^n}$ maps $L$ into $E$.
+A valuation subring $W$ of $L$ is $F^{-1}(W\cap E)$ (as $x\in W\iff x^{p^n}\in W$), so restriction from
+$L$ to $E$ is injective on places (finiteness), and $F^{-1}(u)$ is a place of $L$ over any place $u$ of
+$E$ (existence). Existence genuinely needs $L/K$ finite, not merely algebraic: an algebraically closed
+field has no discrete valuation subring (a uniformiser would be a square of a non-unit), so no place of
+$\overline{\Q}$ lies over a finite place of $\Q$.
 \end{proof}
 
 \begin{definition}[Decomposition groups]
@@ -1764,15 +1843,49 @@ and $[L_w:K_v]\le2$; an isomorphism into it therefore sends every nonzero class 
 
 \begin{theorem}[Archimedean Brauer groups]
 \label{thm:arch-brauer}
-\lean{NumberField.InfinitePlace.inv_inf, NumberField.InfinitePlace.inv_res, Real.brauerAddEquiv}
-\uses{def:arch-inv}
+\lean{NumberField.InfinitePlace.inv_inf, NumberField.InfinitePlace.inv_res, Real.brauerAddEquiv,
+  Real.coe_brauerAddEquiv_of_ne_zero, Real.eq_brauerAddEquiv,
+  Real.coe_brauerAddEquiv_apply_layer_of_ne_zero, Real.natCard_algEquivSeparableClosure,
+  Real.fixedFieldBotAlgEquiv, Real.finiteDimensional_separableClosure,
+  Complex.isZero_tateProfinite_unitsRep_two, Complex.isAlgClosure, OpenNormalSubgroup.instBot,
+  OpenNormalSubgroup.coe_bot, OpenNormalSubgroup.instOrderBot,
+  groupCohomology.galoisUnitsMap_eq_galoisUnitsIso_hom}
+\uses{def:arch-inv, def:units-layer-bridge, def:absolute-galois}
+\leanok
 $\Br(\R)\cong\cyc2$ (\texttt{tateProfinite (SeparableClosure.unitsRep ℝ) 2 ≃+ cyclicTarget 2}),
+sending every nonzero class, also of every layer $H^2(G_\R/U,((\R^{\mathrm{sep}})^\times)^U)$, to
+$\tfrac12$, and the unique such isomorphism (\texttt{Real.eq\_brauerAddEquiv});
 $\Br(\C)=0$; the archimedean $\inv$ satisfies the inflation and restriction identities of
 \texttt{LocalField.inv\_inf}/\texttt{LocalField.inv\_res} (restriction from $\R$ to $\C$ is
 multiplication by $2$, i.e.\ zero). (NSW (7.2.17).)
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{def:arch-local-field, def:galois-units-rep}
 All finite Galois extensions of $\R$ are $\R$ and $\C$; the layer $\C/\R$ carries $H^2\cong\cyc2$.
+\emph{Inflation and restriction.} Both identities hold at $0$. A class $x\ne0$ of
+$H^2(\Gal(L_w/K_v),L_w^\times)$ forces $L_w/K_v=\C/\R$ (at $w$ unramified over $K$ the group
+$\Gal(L_w/K_v)$ is trivial, \texttt{IsUnramified.subsingleton\_groupCohomology}), and then
+$\inv(x)=\tfrac12$ (\texttt{coe\_inv\_of\_ne\_zero}). For $w'\mid w$ the place $w'$ is complex, so
+$L_w\to L'_{w'}$ is an isomorphism; a change-of-layer map along isomorphisms of fields is the
+transport \texttt{groupCohomology.galoisUnitsIso}
+(\texttt{groupCohomology.galoisUnitsMap\_eq\_galoisUnitsIso\_hom}), so $\infl x\ne0$ and both sides
+are $\tfrac12$. For $v'\mid v$: if $[K'_{v'}:K_v]=1$ the restriction is an isomorphism in the same way
+and both sides are $\tfrac12$; if $[K'_{v'}:K_v]=2$ then $v'$ is complex, $L_w/K'_{v'}$ is trivial,
+$\res x=0$, and $2\cdot\tfrac12=0$.
+\emph{$\Br(\R)$.} $\C$ is an algebraic closure of $\R$, so $\R^{\mathrm{sep}}\cong\C$
+(\texttt{IsAlgClosure.equiv}) is finite over $\R$, the Krull topology of $G_\R$ is discrete and the
+trivial subgroup is the least open normal subgroup (\texttt{OpenNormalSubgroup.instOrderBot}): the
+terminal index of CFT\_clean's finite layer system, whose colimit $\Br(\R)$ is therefore its layer
+(the coprojection is an isomorphism). Local-cft's layer bridge
+(\texttt{SeparableClosure.quotientCohH2UnitsIso}) identifies that layer with
+$H^2(\Gal(\R^{\mathrm{sep}}/\R),(\R^{\mathrm{sep}})^\times)$, the transport along
+$\R^{\mathrm{sep}}\cong\C$ with $H^2(\Gal(\C/\R),\C^\times)$, and \texttt{Complex.invReal} gives
+$\cyc2$. Uniqueness: $\cyc2$ has a single nonzero element, $\tfrac12$. Layers: $\#G_\R=2$, so an open
+normal subgroup is $G_\R$, whose layer is the cohomology of the trivial group, or $1$, whose layer is
+terminal; every layer injects into $\Br(\R)$.
+\emph{$\Br(\C)$.} $\C$ is algebraically closed, so $\Gal(\C^{\mathrm{sep}}/\C)=1$, the trivial
+subgroup is again terminal, and its layer is the cohomology of the trivial group.
 \end{proof}
 
 \begin{theorem}[Archimedean Herbrand quotients]
@@ -1949,7 +2062,8 @@ in $\Z\log q$); full rank by the $S$-unit theorem.
 \begin{theorem}[Herbrand quotient of the $S$-units]
 \label{thm:herbrand-s-units}
 \lean{IsGlobalField.herbrandG_sUnitsRep}
-\uses{def:lattice-herbrand, thm:s-units-log-lattice, def:herbrand-local, thm:herbrand-induced}
+\uses{def:lattice-herbrand, thm:s-units-log-lattice, def:herbrand-local, thm:herbrand-induced,
+  thm:place-action-transitive}
 For $S\supseteq\Sinf$ nonempty, $h(G,L_S^\times)=\frac1n\prod_{v\in S}n_v$. (Proof of NSW (8.1.1),
 not in NSW; hard node 3.)
 \end{theorem}
@@ -2079,7 +2193,7 @@ $\sigma^n=1$ (\texttt{Field.isAbelianGalois\_kummerExtension}).
 The Kummer pairing is well defined, bimultiplicative and nondegenerate, so
 $\Gal(K(\Delta^{1/n})/K)\cong\Hom(\Delta/K^{\times n},\mu_n)$ and $[K(\Delta^{1/n}):K]=[\Delta:K^{\times n}]$;
 every finite abelian $L/K$ of exponent dividing $n$ equals $K(\Delta^{1/n})$ for
-$\Delta=L^{\times n}\cap K^\times$. (Hard node 4.)
+$\Delta=L^{\times n}\cap K^\times$. (NSW (6.2.2), finite level; hard node 4.)
 \end{theorem}
 \begin{proof}
 Left kernel: $\sigma$ fixing all $\alpha$ fixes $K(\Delta^{1/n})$. Right kernel: if $\sigma(\alpha)=\alpha$ for
@@ -2087,6 +2201,13 @@ all $\sigma$ then $\alpha\in K$ and $a\in K^{\times n}$. A nondegenerate pairing
 exponent dividing $n$ into $\mu_n$ is perfect (counting). The converse uses Hilbert~90 for the cyclic
 subextensions: $H^1(\Gal(L/K),\mu_n)=\Hom(\Gal(L/K),\mu_n)$ and $L^{\times n}\cap K^\times/K^{\times n}
 \cong H^1(\Gal(L/K),\mu_n)$.
+
+In Lean, nondegeneracy (\texttt{Field.kummerPairing\_nondegenerate}; hard node 4 (b), (c)):
+$\sigma(\alpha)=\langle\sigma,\alpha^n\rangle\alpha$ (\texttt{Field.kummerPairing\_spec}), so an automorphism
+pairing trivially with $\Delta$ fixes the generators and is the identity
+(\texttt{Field.kummerExtension\_algHom\_ext}); an $n$-th root $\alpha\in K(\Delta^{1/n})$ of $a$ fixed by every
+$\sigma$ lies in $K$ because $K(\Delta^{1/n})/K$ is finite Galois (\texttt{Field.isGalois\_kummerExtension}),
+so $a=\alpha^n\in K^{\times n}$; conversely an $n$-th root $b\in K^\times$ of $a=b^n$ is fixed by every $\sigma$.
 \end{proof}
 
 \begin{theorem}[Unramified Kummer extensions of local fields]
