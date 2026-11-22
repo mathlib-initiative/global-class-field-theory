@@ -210,20 +210,22 @@ notes: |
   - Kept (rule 8 (d)): `groupCohomology.herbrandG_eq_of_isZLattice` in
     GlobalClassFieldTheory/FirstInequality/HerbrandLattice.lean is still `sorry` with its `-- blueprint:
     def:lattice-herbrand` anchor; the docstring pointer is as reviewed. Census delta 0.
-  Merges with main (worker brief step 7): 85f4334 (main @ 746a042), e650214 (@ b5ee9b7), 678b1db (@ 46fd418). main moved
-  three times while merging, and an attempt against 0c64630 was aborted for 746a042. Bookkeeping-only conflicts, union
-  rule:
-  - TechDebt.md: the mirror paragraph is re-synced as a worker sync above main's latest review sync, kept as written.
-    The proposals paragraph is a union: 3 open, with a labelled revision clause on 0004; main's release of
-    local-cft/0004 is kept. Part II and Part III are unions, main's side first. Part III entry: "revision of the
-    gcft-205 proposal series, and merges of main …".
+  Merges with main (worker brief step 7): 85f4334 (main @ 746a042), e650214 (@ b5ee9b7), 678b1db (@ 46fd418), 41adc94 (@
+  6fd2664). main moved four times while merging, and an attempt against 0c64630 was aborted for 746a042.
+  Bookkeeping-only conflicts, union rule:
+  - TechDebt.md: the mirror paragraph is re-synced as a worker sync above main's latest review sync (gcft-221 third
+    review), kept as written. The proposals paragraph is a union: 3 open, with a labelled revision clause on 0004;
+    main's release of local-cft/0004 is kept. Part II and Part III are unions, main's side first; in the last merge main
+    collapsed a doubled `---`, and this branch's block keeps its place between single separators. Part III entry:
+    "revision of the gcft-205 proposal series, and merges of main …".
   - dashboard/upstream-suggestions.md: this task's integral-intertwiner entry went S18 -> S23 -> S24, since main took
     S18-S23.
-  - SUMMARY.md and .sorry-baseline were regenerated on each merged tree: final 329 sorries (main's), 3 open proposals.
+  - SUMMARY.md and .sorry-baseline were regenerated on each merged tree: final 327 sorries (main's), 3 open proposals.
     No Lean conflict.
-  Final merged tree (main @ 46fd418): `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (10930 jobs; census 329
-  <= 329; axiom sweep 1147 decls / 413 sorryAx; 0 own-module warnings, 263 sorry notices; 0 strict sites; pins locked).
-  blueprint_dag_check.py OK; --lean OK (334 leanok names; none of the 317 new names exists upstream).
+  Final merged tree (main @ 6fd2664): `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (10930 jobs; census 327
+  <= 327; axiom sweep 1171 decls / 411 sorryAx; 0 own-module warnings, 261 sorry notices; 0 strict sites; pins locked).
+  blueprint_dag_check.py OK; --lean OK (345 leanok names; none of the 314 new names exists upstream). Each earlier merge
+  commit passed the gate on its own merged tree.
   Operator items:
   - The check's banned-token scan reads non-Lean hunks. Every cft series now carries index.html, so either restrict the
     scan to *.lean or prescribe the binary delta in the brief.
