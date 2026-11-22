@@ -19,67 +19,72 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-22 by the gcft-205 worker at its merges of `main` @ `746a042`, @ `b5ee9b7` and then @ `46fd418`
-into the `gcft-205-lattice-herbrand-upstream` branch. This is the revision answering the gcft-205 second review's
-request_changes, and merge-conflict resolution, not a review (Part III: the revision-and-merge entry after the gcft-205
-second-review entry). Regenerated on the final merged tree by `python3 dashboard/generate.py`, whose output differs from
-`main`'s committed `dashboard/SUMMARY.md` only by the third open proposal, `upstream/cft/0004-herbrand-lattice/`.
-`python3 scripts/sorry_census.py --set-baseline` gives 329, `main`'s baseline, unchanged: rule 8 (d) keeps gcft-205's
-local declaration sorried until the pin bump, so gcft-205 moves no figure of the table. The gate re-run on the merged
-tree passes (Part III). The table therefore keeps `main`'s figures as synced at the review of `gcft-110-nf-places`,
-whose sync paragraph follows, kept as written. The one figure it states that this merge changes is "Open proposals: 2":
-the merged tree has **3** (the proposals line below the table). The gcft-205 second review's own sync paragraph (written
-at `0a2b324`; 355 / 52 files / 285) is superseded; its content stands in that review's Part III entry.*
+*Last synced: 2026-11-22 by the gcft-205 worker at its merges of `main` @ `746a042`, @ `b5ee9b7`, @ `46fd418` and then @
+`6fd2664` into the `gcft-205-lattice-herbrand-upstream` branch. This is the revision answering the gcft-205 second
+review's request_changes, and merge-conflict resolution, not a review (Part III: the revision-and-merge entry after the
+gcft-205 second-review entry). Regenerated on the final merged tree by `python3 dashboard/generate.py`, whose output
+differs from `main`'s committed `dashboard/SUMMARY.md` only by the third open proposal,
+`upstream/cft/0004-herbrand-lattice/`. `python3 scripts/sorry_census.py --set-baseline` gives 327, `main`'s baseline,
+unchanged: rule 8 (d) keeps gcft-205's local declaration sorried until the pin bump, so gcft-205 moves no figure of the
+table. The gate re-run on the merged tree passes (Part III). The table therefore keeps `main`'s figures as synced at the
+third review of `gcft-221-kummer-pairing`, whose sync paragraph follows, kept as written. The one figure it states that
+this merge changes is "Open proposals: 2": the merged tree has **3** (the proposals line below the table). The gcft-205
+second review's own sync paragraph (written at `0a2b324`; 355 / 52 files / 285) is superseded; its content stands in
+that review's Part III entry.*
 
-*Last synced: 2026-11-22 by the reviewer at the review of `gcft-110-nf-places` (reviewed HEAD `6b1de09` = the worker's
-proof commit `5b17ff9` + its merge `750fcde` of `main` @ `95aa623` + the task-notes commit), after merging `main` @
-`b5ee9b7` (gcft-112) once during the review, BEFORE writing this entry (`2025e7d`, the merge commit; Part III, the gcft-110
-entry, *Sync*) — bookkeeping-only: `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` in conflict and REGENERATED on the
-merged tree; `blueprint/src/content.tex` (disjoint nodes: gcft-112's `\leanok` on `thm:adic-locally-compact` vs this
-task's `thm:nf-places`), `dashboard/upstream-suggestions.md` (gcft-112's S3 status vs this task's S23 row + section, both
-unique after the merge) and the task files auto-merged; this ledger was not touched by the branch (the worker correctly
-left it to the reviewer), so `main`'s gcft-112 version is the base of this sync; no `.lean` conflict (`main` brought
-`Foundations/LocalFieldAtPlace.lean`, this branch only `Foundations/Place.lean`). Regenerated on the merged tree by
-`python3 dashboard/generate.py` (the committed `dashboard/SUMMARY.md` is its output byte-for-byte; `git status` clean
-after the gate) and `python3 scripts/sorry_census.py --set-baseline` = **329** = 330 (`main` @ `b5ee9b7`) − 1 (gcft-110);
-the per-directory sums below are summed from its per-module table. The second, *build-certified* set of frontier figures —
-`python3 scripts/blueprint_dag_check.py --lean` (Part II, **`blueprint_dag_check.py --lean` now implements both senses of
-`\leanok` …**) — on the merged tree: 222 nodes; **56** `\leanok` nodes = 35 reused upstream + **21 proved in-repo**
-(gcft-112's 20 + `thm:nf-places`); **651** `\lean{}` names = 241 reused upstream + **93 proved in-repo** (gcft-112's 88 +
-this task's five; "axioms within propext, Classical.choice, Quot.sound", certified by the tool's own kernel walk) + 317 to
-prove (all realised in-repo, 0 not yet); `blueprint DAG check: OK`; the same 3 to-prove nodes whose declarations are all
-axiom-clean (`def:decomposition-group`, `def:global-ramification`, `def:global-dirichlet-density`) remain the standing
-`\leanok` candidates. The nineteen proof tasks merged so far were each reviewed against the frontier they branched from and
-their falls add up exactly: 369 → 327 anchored sorries, 295 → 261 sorried declarations (gcft-108 −2, gcft-107 −2, gcft-106
-−2 and gcft-110 −1, `Foundations.Place` 8 → 2 → 1; gcft-103 −1, gcft-101 −1, gcft-105 −1, gcft-102 −1 and gcft-104 −1,
-`Foundations.GlobalField` 5 → 0; gcft-119 −2, `Foundations.AdeleRing` 13 → 11; gcft-127 −1, `Foundations.SIdeles` 6 → 5;
-gcft-111 −3 and gcft-112 −2, `Foundations.LocalFieldAtPlace` 10 → 7 → 5; gcft-143 −2 and gcft-141 −6, `Galois.PlacesOver`
-18 → 16 → 10; gcft-191 −2 and gcft-192 −3, `Archimedean.Basic` 5 → 3 → 0 (sorry-free); gcft-331 −6 and gcft-332 −3,
-`IdealTheoretic.Modulus` 9 → 3 → 0 (sorry-free); gcft-226, gcft-201 and gcft-03 move no figure of the table — rule 8 (d));
-gcft-267 then adds its +2 anchored scaffold (`thm:cyclotomic-norm-group` → `Padic.mem_range_norm_cyclotomic_iff`,
-`thm:sum-inv-zero-rat` → `Rat.inv_map_units_eq_zero` in `InvariantMap/Reciprocity.lean`, 8 → 10 — the scaffold exception
-of Part I §1 for a blueprint route change, recorded as such in the gcft-267 entry, repaid by gcft-282/gcft-283): **329**
-sorries / 263 sorried declarations / baseline 329. Strict debt stays 0; gcft-110 adds no marker of any class
-(`annotations.json` not in its diff; no `erw`/`set_option`/seam/`change`/`convert` in the 86 added Lean lines, three
-terminal `simp`/`simpa` sites; gate check 6: 0 strict sites). The only marker-class figure is still the 2 soft `change`
-sites under one key (`Foundations.AdeleRing::change::mulSingle`, annotated removable; Mathlib's
-`RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them; routed to `gcft-116` by name since the gcft-119 review).
-Open proposals: 2 (below; gcft-110 files none — Mathlib sufficed; its Mathlib ask is S23 / M13). Dependency rows
-unchanged: the pins did not move (gate check 7: `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`; the generated
-dashboard still reads `cft` 792 strict / 431 respectTransparency and `localClassFieldTheory` 0 / 0 / 0; both dependency
-ledgers re-read at this review — CFT_clean's latest entry is still §G43, local-cft's latest Part III entry is still the
-2026-11-20 bump — unchanged since the gcft-02 review). **Inherited debt is unchanged at gcft-192's 135 CFT_clean marker
-sites** (itemised with CFT_clean §-references in the gcft-192 Part III entry; the one other dependency contact, gcft-105's
+*Last synced: 2026-11-22 by the reviewer at the third review of `gcft-221-kummer-pairing` (reviewed HEAD `6493968` = the
+twice-approved `0e90fa6` + the worker's merge of `main` @ `b5ee9b7`), after merging `main` @ `46fd418` (gcft-110) once,
+AFTER the ledger commit `b6ce2ce` and before the verdict (Part III, the third gcft-221 entry, *Sync*) — bookkeeping-only:
+`dashboard/SUMMARY.md` and `scripts/.sorry-baseline` in conflict and REGENERATED on the merged tree; this ledger in conflict
+in the mirror (this paragraph and the frontier row, both re-synced here) and in the Part IV tail (`main`'s **M13**, gcft-110,
+kept first; the Kummer-character entry renumbered **M14** — Part II, **Part IV M-numbers are assigned on the merged tree
+…**); Part III auto-merged and was reordered to the union rule (`main`'s gcft-110 entry first, then the four gcft-221
+entries); `blueprint/src/content.tex` (disjoint nodes: gcft-110's `thm:nf-places` vs this task's `def:kummer-pairing`),
+`dashboard/upstream-suggestions.md` (S23 vs S9) and the task files auto-merged; no `.lean` conflict (`main` brought
+`Foundations/Place.lean`, this branch only `SecondInequality/KummerTheory.lean`, a Mathlib-only module). Regenerated on the
+merged tree by `python3 dashboard/generate.py` (the committed `dashboard/SUMMARY.md` is its output byte-for-byte; it differs
+from `main`'s only in the total, 329 → 327 sorries across 49 files, and in the two `SecondInequality.KummerTheory` rows,
+11 → 9) and `python3 scripts/sorry_census.py --set-baseline` = **327** = 329 (`main` @ `46fd418`) − 2 (gcft-221); the
+per-directory sums below are summed from its per-module table. Gate on the merged tree (run with the regenerated files
+staged): `GLOBAL-CFT GATE PASS` — build green (`Build completed successfully (10930 jobs)`, `Foundations.Place` and its
+downstream rebuilt from source), census 327 ≤ 327, dashboard agreeing (327; 2 open proposals), aggregator complete,
+`AXIOM SWEEP PASS — 1171 project decls scanned, 411 use sorryAx` (= `main`'s 1147 / 413 + gcft-221's 24 constants − its 2
+former `sorryAx` users), anchoring OK, naming lint OK, **own-module warnings 0** with 261 `declaration uses sorry` notices
+(`main` 263), 0 strict sites, pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`. The second, *build-certified*
+set of frontier figures — `python3 scripts/blueprint_dag_check.py --lean` (Part II, **`blueprint_dag_check.py --lean` now
+implements both senses of `\leanok` …**) — on the merged tree: 222 nodes; **57** `\leanok` nodes = 35 reused upstream +
+**22 proved in-repo** (gcft-110's 21 + `def:kummer-pairing`); **659** `\lean{}` names = 241 reused upstream + **104 proved
+in-repo** (gcft-110's 93 + this node's eleven; "axioms within propext, Classical.choice, Quot.sound", certified by the
+tool's own kernel walk) + 314 to prove (all realised in-repo, 0 not yet); `blueprint DAG check: OK`; the same 3 to-prove
+nodes whose declarations are all axiom-clean (`def:decomposition-group`, `def:global-ramification`,
+`def:global-dirichlet-density`) remain the standing `\leanok` candidates. The twenty proof tasks merged so far were each
+reviewed against the frontier they branched from and their falls add up exactly: 369 → 325 anchored sorries, 295 → 259
+sorried declarations (gcft-108 −2, gcft-107 −2, gcft-106 −2 and gcft-110 −1, `Foundations.Place` 8 → 2 → 1; gcft-103 −1,
+gcft-101 −1, gcft-105 −1, gcft-102 −1 and gcft-104 −1, `Foundations.GlobalField` 5 → 0; gcft-119 −2, `Foundations.AdeleRing`
+13 → 11; gcft-127 −1, `Foundations.SIdeles` 6 → 5; gcft-111 −3 and gcft-112 −2, `Foundations.LocalFieldAtPlace` 10 → 7 → 5;
+gcft-143 −2 and gcft-141 −6, `Galois.PlacesOver` 18 → 16 → 10; gcft-191 −2 and gcft-192 −3, `Archimedean.Basic` 5 → 3 → 0
+(sorry-free); gcft-221 −2, `SecondInequality.KummerTheory` 11 → 9; gcft-331 −6 and gcft-332 −3, `IdealTheoretic.Modulus`
+9 → 3 → 0 (sorry-free); gcft-226, gcft-201 and gcft-03 move no figure of the table — rule 8 (d)); gcft-267 then adds its +2
+anchored scaffold (`thm:cyclotomic-norm-group` → `Padic.mem_range_norm_cyclotomic_iff`, `thm:sum-inv-zero-rat` →
+`Rat.inv_map_units_eq_zero` in `InvariantMap/Reciprocity.lean`, 8 → 10 — the scaffold exception of Part I §1 for a
+blueprint route change, recorded as such in the gcft-267 entry, repaid by gcft-282/gcft-283): **327** sorries / 261 sorried
+declarations / baseline 327. Strict debt stays 0; gcft-221 adds no marker of any class (`annotations.json` untouched; gate
+check 6: 0 strict sites). The only marker-class figure is still the 2 soft `change` sites under one key
+(`Foundations.AdeleRing::change::mulSingle`, annotated removable; Mathlib's `RestrictedProduct.mulSingle_one`/`mulSingle_mul`
+retire them; routed to `gcft-116` by name since the gcft-119 review). Open proposals: 2 (below; gcft-221 files none — its
+Mathlib ask is S9 / **M14**). Dependency rows unchanged: the pins did not move (gate check 7; the generated dashboard still
+reads `cft` 792 strict / 431 respectTransparency and `localClassFieldTheory` 0 / 0 / 0; both dependency ledgers re-read at
+this review — CFT_clean's latest entry is still §G43, local-cft's latest Part III entry is still the 2026-11-20 bump —
+unchanged since the gcft-02 review). **Inherited debt is unchanged at gcft-192's 135 CFT_clean marker sites** (itemised
+with CFT_clean §-references in the gcft-192 Part III entry; the one other dependency contact, gcft-105's
 `SeparableClosure.isGlobalField_fixedField` → local-cft's `SeparableClosure.finiteDimensional_fixedField`, is marker-free):
-the import closure of `Foundations/Place.lean` (5266 modules) contains no `CFT.*` and no `LocalClassFieldTheory.*` module
-(reviewer's `env.header.moduleNames` probe, `/tmp/gcft110rev/Check.lean`), so gcft-110's five declarations cannot reach
-either dependency — 0 inherited. The *measured* (uncounted, marker-free) items stand at the gcft-112 figure (2 sites of the
-proof-local `IsRankOneDiscrete` restatement) plus one new one recorded in the gcft-110 entry: the inline "a discrete
-valuation subring is not `⊤`" step of `HeightOneSpectrum.exists_toFinitePlace_eq`, a 6-line restatement of gcft-141's
-`ValuationSubring.ne_top_of_isDiscreteValuationRing` (which lives downstream, in `Galois/PlacesOver.lean`, so `Place.lean`
-cannot call it) — 1 site, retired by moving that lemma up into `Place.lean` or by S20 / M9. This review-time sync
-supersedes the gcft-112 review's sync written at `95aa623`. See the `Dependencies` block of `dashboard/SUMMARY.md` for the
-pins and the dependencies' headline figures.*
+gcft-221's module imports four Mathlib files and no own module, and the kernel closure of its eleven certified declarations
+reaches no `CFT.*` / `LocalClassFieldTheory.*` constant (walked by the worker at its merge; imports unchanged since) — 0
+inherited. The *measured* (uncounted, marker-free) items stand at the gcft-110 figure (2 sites of the proof-local
+`IsRankOneDiscrete` restatement + 1 inline "a discrete valuation subring is not `⊤`" step in `Place.lean`); gcft-221 adds
+none. This review-time sync supersedes the gcft-110 review's sync written at `2025e7d` and the gcft-221 worker's sync
+written at `6493968`. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline
+figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -92,7 +97,7 @@ pins and the dependencies' headline figures.*
 | seam | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | | |
 | change / convert *(soft)* | 2 | 1 | `Foundations.AdeleRing` 2 (both in `AdeleRing.mulSingle`, one key, annotated removable, routed to `gcft-116`) | 0 |
-| **sorry frontier** | **329** | **49** | baseline 329 (`scripts/.sorry-baseline`; = 330 on `main` @ `b5ee9b7` (332 on `main` @ `746a042` = 330 + 2 anchored scaffold at gcft-267, the hard-node-6 route change, − 2 at gcft-112) − 1 at gcft-110); densest: `IdeleCohomology.GaloisAction` 35 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `IdeleCohomology.LocalFactors` 15 · `FormationModule.IdeleClassRep` 12 · `Archimedean.InvariantMap` 11 · `Foundations.AdeleRing` 11 · `Reciprocity.Existence` 11 · `SecondInequality.KummerTheory` 11; per directory (summed from the dashboard's per-module table): `Foundations` 36 (7 modules; `Place` 8 → 6 at gcft-108, 6 → 4 at gcft-107, 4 → 2 at gcft-106 and 2 → 1 at gcft-110, `GlobalField` 5 → 2 at gcft-103, gcft-101 and gcft-105, 2 → 1 at gcft-102 and 1 → 0 at gcft-104 (sorry-free), `AdeleRing` 13 → 11 at gcft-119, `SIdeles` 6 → 5 at gcft-127, `LocalFieldAtPlace` 10 → 7 at gcft-111 and 7 → 5 at gcft-112) · `Galois` 29 (3; `PlacesOver` 18 → 16 at gcft-143 and 16 → 10 at gcft-141) · `IdeleCohomology` 70 (4) · `Archimedean` 11 (1; `Basic` 5 → 3 at gcft-191 and 3 → 0 at gcft-192 (sorry-free)) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 34 (5; `Reciprocity` 8 → 10 at gcft-267: +2 anchored scaffold, `thm:cyclotomic-norm-group` and `thm:sum-inv-zero-rat`) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 21 (5; `Modulus` 9 → 3 at gcft-331 and 3 → 0 at gcft-332 (sorry-free)) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
+| **sorry frontier** | **327** | **49** | baseline 327 (`scripts/.sorry-baseline`; = 329 on `main` @ `46fd418` − 2 at gcft-221, where 329 = 330 on `main` @ `b5ee9b7` (332 on `main` @ `746a042` = 330 + 2 anchored scaffold at gcft-267, the hard-node-6 route change, − 2 at gcft-112) − 1 at gcft-110); densest: `IdeleCohomology.GaloisAction` 35 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `IdeleCohomology.LocalFactors` 15 · `FormationModule.IdeleClassRep` 12 · `Archimedean.InvariantMap` 11 · `Foundations.AdeleRing` 11 · `Reciprocity.Existence` 11 (then seven modules at 10, and `SecondInequality.KummerTheory` at 9 after gcft-221); per directory (summed from the dashboard's per-module table): `Foundations` 36 (7 modules; `Place` 8 → 6 at gcft-108, 6 → 4 at gcft-107, 4 → 2 at gcft-106 and 2 → 1 at gcft-110, `GlobalField` 5 → 2 at gcft-103, gcft-101 and gcft-105, 2 → 1 at gcft-102 and 1 → 0 at gcft-104 (sorry-free), `AdeleRing` 13 → 11 at gcft-119, `SIdeles` 6 → 5 at gcft-127, `LocalFieldAtPlace` 10 → 7 at gcft-111 and 7 → 5 at gcft-112) · `Galois` 29 (3; `PlacesOver` 18 → 16 at gcft-143 and 16 → 10 at gcft-141) · `IdeleCohomology` 70 (4) · `Archimedean` 11 (1; `Basic` 5 → 3 at gcft-191 and 3 → 0 at gcft-192 (sorry-free)) · `FirstInequality` 22 (3) · `SecondInequality` 31 (5; `KummerTheory` 11 → 9 at gcft-221) · `Cohomology` 5 (2) · `InvariantMap` 34 (5; `Reciprocity` 8 → 10 at gcft-267: +2 anchored scaffold, `thm:cyclotomic-norm-group` and `thm:sum-inv-zero-rat`) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 21 (5; `Modulus` 9 → 3 at gcft-331 and 3 → 0 at gcft-332 (sorry-free)) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
 
 | dependency | pinned rev | strict | respectTransparency | sorries | ledger |
 |---|---|---:|---:|---:|---|
@@ -131,16 +136,6 @@ headers / 0 existing headers changed, 0 markers added — Part III, the gcft-226
 **Released** (2026-11-22, gcft-267 review): `upstream/local-cft/0004-cyclotomic-local-symbol` (gcft-271) — the
 hard-node-6 assessment re-scoped gcft-271 to an in-repo corollary of the reciprocity law over `ℚ`; no local-cft change is
 needed for `∑_v inv_v = 0` (Part III, the gcft-267 entry); the number `0004` may be reused by the next local-cft proposal.
-
-*Sync addendum (2026-11-21, review of `gcft-226-kummer-unramified-criterion-upstream`, worker commit `c6d70f6`, branch
-base `7ecaccb`): the gate's `python3 dashboard/generate.py` on the branch is byte-identical to the committed
-`dashboard/SUMMARY.md`; on this branch no figure of the table above moves (frontier 369 / 52 files, strict 0, soft 2
-under one key, dependency rows unchanged, pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`) — the
-only movement is the proposals line just above (0 → 1). `main` has moved on in parallel (local `main` `f0dcdba`, `origin/main` `8028bcf`;
-gcft-108 and gcft-103 merged: frontier 366 / baseline 366); the "Last synced" paragraph above is deliberately left for `main`'s version (it rewrites
-those lines), the merge `main`+this branch is conflict-free (`git merge-tree --write-tree main HEAD`), and on the merged
-tree the generator reproduces the committed `SUMMARY.md` byte-for-byte (366 sorries, 1 open proposal; census 366 ≤
-baseline 366) — so the post-merge mirror is `main`'s frontier row plus this proposals line.*
 
 ---
 
@@ -373,6 +368,45 @@ map between completions of `K`); (iv) *existence is the content* (Shapiro/coindu
 `isColimitTateCohomologyOfIsFiltered`, `quotientToInvariantsIso`). Filling a (ii)–(iv) definition by `Classical.choice`
 over its own spec lemma is sorry-in-disguise unless the spec lemma is proved from the explicit construction first.
 
+**A `_spec` pin can be FALSE when the scaffold drops a standing hypothesis of its node (gcft-221 review).** The node
+`def:kummer-pairing` opens with "Let `n` be invertible in `K`, `μ_n ⊆ K`, `Ω` a separable closure, …" (NSW (6.2.2)'s
+setting); the scaffold put `[IsSepClosed Ω]` on every theorem of `SecondInequality/KummerTheory.lean` *except* the pin
+`Field.kummerPairing_spec`, and without it the pin is false for EVERY possible value of the sorried definition: the
+pairing is a hom in both arguments, so for an involution `τ` and any `b ∈ Δ`, `⟨τ, b²⟩ = ⟨τ, b⟩² = ⟨τ², b⟩ = 1`, while
+`K = ℚ(i)`, `n = 4`, `Δ = ⟨3⟩·Kˣ⁴`, `Ω = K(√3)` (so `K(Δ^{1/4}) = Ω`, `τ(√3) = −√3`, `(√3)⁴ = 3²`, and `3` itself has no
+4th root in `Ω`) forces `⟨τ, 3²⟩ = −1`. Machine-checked by the worker over `𝔽₅(√2)` (`2` a primitive 4th root of unity
+mod 5, `(√2)⁴ = 2·2`) and re-run at review: `not_kummerPairing_spec` is axiom-clean and `False` follows from the sorried
+lemma. The hole is composite-`n` specific: for prime `n` *some* bimultiplicative extension exists (a non-canonical
+complement over `𝔽_p`), so a prime-only sanity check would not have caught it. A pin lemma (taxonomy (ii) above) is
+exactly where a dropped hypothesis hides — nothing exercises it until a proof task tries to prove it, and the gcft-01
+review, which read all 52 modules against their node texts, still read past it: a pin's binder list is easy to skim when
+the headline theorems around it all carry the instance. Rules. (1) Scaffold and review: read each pin's binder list against the node's *standing hypotheses*, and
+when one instance binder sits on every theorem of a file but one, ask why. (2) Proof task: before building the data,
+state the spec in the general form under which the formula IS a hom (`kummerPairing_spec_of_forall_exists_pow_eq`:
+every `a ∈ Δ` has an `n`-th root in `Ω`), prove it from the construction, and derive the node-hypothesis form as a
+corollary — the general form is also the Mathlib-ready one. (3) The protocol then works as designed and is not to be
+short-cut: the worker did not edit the signature, put the counterexample and the verified 4-line fix in `notes:`, left
+the task open; the reviewer re-ran both, confirmed the hypothesis against NSW, and authorised the one-binder correction
+through `request_changes` feedback so the revision can apply it, prove the pin and `\leanok` the node. A statement
+edit is never the worker's to make alone, even when it makes the statement *true*, and a known-false sorried statement
+is not merged on the strength of a docstring warning.
+
+**A `→*`-typed pairing cannot take pointwise junk values (gcft-221 review).** When a total Mathlib-style definition has
+a formula that only makes sense under a hypothesis, the junk branch must sit at the level where the algebraic structure
+lives. `kummerPairing : Gal(K(Δ^{1/n})/K) →* (Δ →* μ_n(K))` is the trivial pairing when *some* `a ∈ Δ` has no `n`-th
+root in `K(Δ^{1/n})` (or `n = 0`), not `1` *at those `a`*: the pointwise choice would break multiplicativity in `a` by
+the same counterexample (`⟨τ, 3⟩ = 1` junk, `⟨τ, 9⟩ = −1` forced). Shape: `open scoped Classical in … if h : NeZero n ∧
+∀ a : Δ, ∃ α : kummerExtension K Ω Δ n, α ^ n = algebraMap K _ a then haveI := h.1; MonoidHom.mk' … else 1`. The chosen
+roots `(h.2 a).choose` are not `Classical.choice`-valued data in the forbidden sense: the blueprint's own formula says
+"for any `α` with `αⁿ = a`", `apply_div_self_eq_of_pow_eq` (two `n`-th roots differ by an element of `μ_n ⊆ K`, fixed by
+`σ`) makes the value choice-independent, and the spec is proved FROM the construction — the bar of *How a sorry-valued
+definition stays honest* above. Downstream nodes never unfold the `if`: under their `[IsSepClosed Ω]` + `hn` they go
+through the spec lemma (`IsSepClosed.exists_pow_nat_eq` discharges the root hypothesis; `NeZero (n : Ω)` comes from
+`hn` by `map_natCast`/`map_ne_zero`). Values land in `rootsOfUnity n K` through
+`rootsOfUnityEquivOfPrimitiveRoots (algebraMap K L).injective`, the device of Mathlib's own cyclic
+`AdjoinRootXPowSubCEquivToRootsOfUnity` (`FieldTheory/KummerExtension.lean`); `dite_eq_left` is this toolchain's
+canonical name for the positive branch (`dif_pos` is deprecated since 2026-07-21 and would have cost a warning).
+
 **`LiesOver` transports (`h.comap_eq ▸ …`, `obtain rfl := h.comap_eq`) are a maintenance seam, not debt (gcft-01
 review).** `Place.algebraOfLiesOver`, `Place.inv`, `Place.localSymbol`, `Place.restrictGal` are defined by transporting
 the canonical `w.comap K`-indexed object along `w|_K = v`; they reduce by `rfl` only at the canonical instance
@@ -533,6 +567,18 @@ reviewer-owned file is acceptable in exactly this situation (the orchestrator as
 conflict) and must be confined to conflict resolution plus a clearly labelled merge entry; the reviewer takes it over
 at the next review. Entries written on parallel branches may each claim "first" (first proof task, first fall, first
 `\leanok`) — true on their own branch; the merge entry says so rather than rewriting history.
+
+**Part IV M-numbers are assigned on the merged tree, never on a branch behind `main` (gcft-221 second review).** Twice
+now an M-entry written at review on a stale base collided with numbers `main` took meanwhile (gcft-143's M4 → M6; the
+first gcft-221 review's M6 → M8, `main` having taken M6 and M7 for gcft-143 and gcft-119). The repair is mechanical but
+leaves "M6" in verbatim-kept Part III entries and in the `.tend` discussion, so the number must be right at the one
+moment that matters — the ledger commit that lands on `main`. Rule: (i) the reviewer syncs with `main` (merge, or at
+least `git show main:TechDebt.md | grep '^### M'`) *before* numbering, and takes the first number free on `main`; (ii)
+when a review must be written on a branch that cannot yet be synced (request_changes, as the first gcft-221 review),
+the entry's Status line names its number as provisional and the merging reviewer renumbers, patching references in the
+mirror paragraph, the S-paragraph and `dashboard/upstream-suggestions.md`, and adding a one-line *Numbering* note to the
+entry — verbatim-kept earlier text is never rewritten; (iii) `upstream-suggestions.md` status lines carry the
+renumbering as a parenthetical, so a reader of either file lands on the right entry.
 
 **A normed-field structure built inside a proof must keep the ambient uniformity, or every topological instance in
 scope silently stops applying (gcft-143 review).** `adicCompletion.finiteDimensional_of_liesOver` needs
@@ -7500,7 +7546,7 @@ the script limitation that the check cannot see it (Part II item (4), operator i
 `upstream-cft-1731534-…` was deleted after these probes (its `.logs/` kept), per the 2026-11-22 ops policy. The S-entry
 for the integral-intertwiner lemma stays S18; `annotations.json` unchanged (no new sites).
 
-### 2026-11-22 — revision of the gcft-205 proposal series, and merges of `main` @ `746a042`, @ `b5ee9b7` and @ `46fd418` into the gcft-205 branch (worker, answering the second review's request_changes; not a review)
+### 2026-11-22 — revision of the gcft-205 proposal series, and merges of `main` @ `746a042`, @ `b5ee9b7`, @ `46fd418` and @ `6fd2664` into the gcft-205 branch (worker, answering the second review's request_changes; not a review)
 
 **Scope.** The second review's one blocking item was mechanical: the series
 `upstream/cft/0004-herbrand-lattice/series.patch` must carry CFT_clean's own bookkeeping (worker brief rule 8 (b)).
@@ -7586,24 +7632,36 @@ both reviews read.
   as written (it supersedes the gcft-112 one), and the end of Part II is a union, `main`'s side first. Part III
   auto-merged: gcft-110's entry lands after gcft-205's block, and `main`'s entries keep their relative order.
   `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` were regenerated: 329 sorries (= `main`), 3 open proposals.
+- **Merge of `main` @ `6fd2664`.** It brings gcft-221's third-review sync (its Part III entries, the M13 → M14
+  renumbering in Part IV, census 329 → 327), which landed while the task notes were being committed. Only this file
+  conflicted. The mirror paragraph is this worker sync above `main`'s gcft-221 sync paragraph, kept as written. In Part
+  III, `main` had collapsed the doubled `---` before gcft-110's entry into one, and this branch's block sat between the
+  two; the union keeps the block between single separators (gcft-112, `---`, gcft-205's block, `---`, gcft-110, `---`,
+  gcft-221). Part IV, `dashboard/upstream-suggestions.md` (S24 intact) and `blueprint/src/content.tex` auto-merged;
+  `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` were regenerated: 327 sorries (= `main`), 3 open proposals.
 - **Merged-tree validation.** `bash scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS on each merged tree.
   - At `main` @ `746a042`: build 10924 jobs; census 332 ≤ 332; AXIOM SWEEP PASS, 1141 decls of which 416 use `sorryAx`;
     own-module warnings 0, with 266 sorry notices.
   - At `main` @ `b5ee9b7`: build 10924 jobs; census 330 ≤ 330; dashboard fresh and agreeing; aggregator
     OK; AXIOM SWEEP PASS, 1142 decls of which 414 use `sorryAx`; anchoring OK; naming lint OK; own-module warnings 0,
     with 264 sorry notices; 0 strict sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`.
-  - At the final tree, `main` @ `46fd418`: build 10930 jobs; census 329 ≤ 329; dashboard fresh and agreeing; aggregator
+  - At `main` @ `46fd418`: build 10930 jobs; census 329 ≤ 329; dashboard fresh and agreeing; aggregator
     OK; AXIOM SWEEP PASS, 1147 decls of which 413 use `sorryAx`; anchoring OK; naming lint OK; own-module warnings 0,
     with 263 sorry notices; 0 strict sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`.
     `blueprint_dag_check.py` and its `--lean` mode are OK here too: 334 `\leanok` names (241 reused upstream, 93 proved
     in-repo); none of the 317 NEW names exists upstream.
+  - At the final tree, `main` @ `6fd2664`: build 10930 jobs; census 327 ≤ 327; dashboard fresh and agreeing; aggregator
+    OK; AXIOM SWEEP PASS, 1171 decls of which 411 use `sorryAx`; anchoring OK; naming lint OK; own-module warnings 0,
+    with 261 sorry notices; 0 strict sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`.
+    `blueprint_dag_check.py` and its `--lean` mode are OK: 345 `\leanok` names (241 reused upstream, 104 proved
+    in-repo); none of the 314 NEW names exists upstream.
 
   `python3 scripts/blueprint_dag_check.py` is OK (depth 39), and so is gcft-03's `--lean` mode at `b5ee9b7`: 329
   `\leanok` names resolve (241 reused upstream, 88 proved in-repo); none of the 318 NEW names,
   `groupCohomology.herbrandG_eq_of_isZLattice` among them, exists upstream yet.
-- **Frontier and debt.** 329 → 329 sorries on the final merged tree (332 → 332 and 330 → 330 at the first two merges):
-  this task's delta is 0 by rule 8 (d), and the census falls by 1 at the pin bump with the README's adoption diff.
-  Strict 0 → 0; soft 2 → 2; inherited unchanged, since nothing here compiles against the proposal before the bump.
+- **Frontier and debt.** 327 → 327 sorries on the final merged tree (332 → 332, 330 → 330 and 329 → 329 at the earlier
+  merges): this task's delta is 0 by rule 8 (d), and the census falls by 1 at the pin bump with the README's adoption
+  diff. Strict 0 → 0; soft 2 → 2; inherited unchanged, since nothing here compiles against the proposal before the bump.
   CFT_clean under the series: strict 792 → 792, `respectTransparency` 431 → 431.
 - **For the reviewer: candidate Part II material, your call.**
   - A CFT_clean bookkeeping commit cannot travel as a plain-text patch. Carry the regenerated `index.html` as a binary
@@ -7775,6 +7833,470 @@ proof; the residue-field finiteness is `𝓞 K ⧸ 𝔭` through Mathlib's `IsLo
 `ValuationSubring K` occurs under `NumberTheory/`" has one unrelated exception (`PadicComplexInt`), corrected in M13. (vi)
 Process: this review needed exactly one merge of `main`, conflicting only in the two generated files, because the worker
 synced before finishing AND left the gcft-03 task file alone — the pattern to keep (Part II note).
+
+---
+
+### 2026-11-22 — task gcft-221-kummer-pairing (review of `65c57ce`; verdict request_changes)
+
+**Scope.** The first proof task of hard node 4 (`def:kummer-pairing`, `SecondInequality/KummerTheory.lean`, a
+Mathlib-only module: its imports are `FieldTheory.Galois.Abelian`, `FieldTheory.KummerExtension`,
+`FieldTheory.IsSepClosed`, `RingTheory.RootsOfUnity.EnoughRootsOfUnity` — no `CFT`/`LocalClassFieldTheory` in its
+closure). Branch base `7ecaccb`, 2 commits, 6 files, `+226/−12`: the module (+139/−7) — `Field.kummerPairing` turned from
+a sorry value (pin taxonomy (ii)) into explicit data (taxonomy (i)) with eight sorry-free helpers, each `-- blueprint:
+def:kummer-pairing` and added to the node's `\lean{}` list (`mem_kummerExtension_of_pow_eq`, `apply_div_self_pow_eq_one`,
+`apply_div_self_eq_of_pow_eq`, `kummerRootOfUnity`, `algebraMap_kummerRootOfUnity`, `kummerRootOfUnity_mul_right`,
+`kummerRootOfUnity_mul_left`, `kummerPairing_spec_of_forall_exists_pow_eq`), the pin `kummerPairing_spec` left sorried
+with a docstring **Warning** (statement untouched); `blueprint/src/content.tex` (+14/−1: the `\lean{}` list and one
+paragraph describing the Lean totalisation; no `\leanok`); `dashboard/SUMMARY.md`; `dashboard/upstream-suggestions.md`
+(S9 status: the landed API); `scripts/.sorry-baseline` 369 → 368; the task file (`status: open`, notes with the
+counterexample and the proposed fix). No `upstream/` proposal; no edit to any pin file, script, `annotations.json`,
+`lakefile`, or this ledger (checked on `main...HEAD`). The `.tend/discussion.md` message and the task `notes:` agree.
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by me on `65c57ce` → `GLOBAL-CFT GATE PASS`: build green (10882
+jobs, the module *replayed* from the worker's trace, 0 `error:`); census 368 ≤ baseline 368; dashboard fresh and
+agreeing (368); aggregator complete; `AXIOM SWEEP PASS — 1042 project decls scanned, 520 use sorryAx` (521 on this
+base at gcft-01: exactly `kummerPairing` left the set; the eight helpers never entered it); anchoring OK; naming lint
+OK; **own-module warnings 0**, 294 "declaration uses sorry" notices (295 − 1); 0 strict sites; pins
+`cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`. The build log replays the usual 5 CFT_clean residuals
+(§G43(C)), none ours. Fresh (non-replayed) `lake env lean` of the module with the lakefile options: exactly the 7
+sorry notices (lines 207/216/224/234/243/257/267), nothing else. `python3 scripts/blueprint_dag_check.py` → OK (220
+nodes, 35 `\leanok`, 604 `\lean` names = 596 + 8, depth 41). Full-name anchoring of the module: all 17 `-- blueprint:`
+declarations resolve into their node's `\lean{}` list. PDF rebuilt from a `/tmp` copy (`latexmk -pdf -halt-on-error`):
+exit 0, 43 pages, 0 undefined references, 0 `!` errors.
+
+**Reviewer's own checks (reproduced, not read).** (a) `#print axioms` in a `lake env lean` scratch importing the
+module: `kummerExtension`, `kummerPairing` and all eight helpers → `[propext, Classical.choice, Quot.sound]`;
+`kummerPairing_spec` → `sorryAx` (still the hole). (b) `#check` of every new signature against the node: the pairing
+is `Gal(kummerExtension K Ω Δ n/K) →* (Δ →* rootsOfUnity n K)` (unchanged), `kummerRootOfUnity σ hα : rootsOfUnity n K`
+with `algebraMap K L ↑↑(kummerRootOfUnity σ hα) = σ α / α`, bimultiplicativity in the two forms the node's
+"bimultiplicative" needs, and `apply_div_self_eq_of_pow_eq` exactly in local-cft M10 PR 2's name and shape (the task's
+coordination request); none of the nine names exists in Mathlib `6c9a0a07`, CFT_clean or local-cft (grep), and
+local-cft's only Kummer character is a `let` inside `IsGalois.ker_le_range_powMonoidHom` — so nothing is a
+redefinition of a dependency notion. (c) The worker's counterexample `/tmp/gcft221/Counterexample.lean` re-run with
+the lakefile options: `not_kummerPairing_spec` and `spec_obstruction` → `[propext, Classical.choice, Quot.sound]`,
+`kummerPairing_spec_inconsistent : False` → `[propext, sorryAx, Classical.choice, Quot.sound]`; I re-derived the
+mathematics independently (Part II, *A `_spec` pin can be FALSE…*), including that `X⁴ − 3` is irreducible over
+`ℚ(i)` so `3` has no 4th root in `ℚ(i, √3)`, and that `𝔽₂₅ˣ ∩ 𝔽₅ˣ⁴`-style counting makes `2` a non-4th-power with
+`2·2` a 4th power. (d) The worker's proposed correction re-proved by me against the built module
+(`/tmp/gcft221-review/Review.lean`): the scaffold statement plus `[IsSepClosed Ω]`, by
+`haveI : NeZero n`, `haveI : NeZero (n : Ω)` (from `hn` via `map_natCast`/`map_ne_zero`) and
+`kummerPairing_spec_of_forall_exists_pow_eq … (fun _ ↦ IsSepClosed.exists_pow_nat_eq _ n)` → axiom-clean; and a
+sanity `example` that under the node's hypotheses `algebraMap K _ ⟨σ, a⟩ = σ α / α`, i.e. the positive branch of the
+`if` is the one taken. (e) NSW: (6.2.2) — "If `n ≥ 1` is prime to the characteristic of `K` and `μ_n ⊆ K`, then
+`G(K_n|K) ≅ Hom(Kˣ/Kˣⁿ, μ_n)`", stated over the separable closure — is the Kummer correspondence the node
+specialises to finite `Δ`; "`Ω` a separable closure" is NSW's setting, so `[IsSepClosed Ω]` is the faithful binder
+and the general root-existence form is the Mathlib generalisation, not a weakening. (f) Design of the totalisation
+audited (Part II, *A `→*`-typed pairing cannot take pointwise junk values*): under the fixed signature the junk must be
+the trivial pairing, the chosen roots are choice-independent by a proved lemma, the spec is proved from the
+construction; the other six declarations of the file, all under `[IsSepClosed Ω]` + `hn`, stay true for this value
+(the two that mention the pairing, `kummerPairing_nondegenerate` and `kummerGalEquiv`, see only the positive branch;
+`kummerGalEquiv`'s `QuotientGroup.lift` obligation — `⟨σ, bⁿ⟩ = 1` — is the spec at `α = algebraMap K _ b`, which `σ`
+fixes).
+
+**Checks (per the review brief).** 1 statement faithfulness: **FAIL on one pre-existing declaration** —
+`Field.kummerPairing_spec` does not say what its node says (the node's standing hypothesis "`Ω` a separable closure"
+is missing from its binder list) and is *false* as stated, machine-checked; the worker found it, did not touch it, and
+filed the counterexample and the verified fix per protocol. Every declaration this contribution *added* is faithful
+(`K : Type*` in a `Foundations`-style field-theory module is the accepted generalisation; no `SeparableClosure`,
+`IsGlobalField` or `inv` item arises in this node). The one-binder correction is authorised in the feedback and is the
+blocking item. 2 right stacks: **PASS** — Mathlib's `rootsOfUnity`/`HasEnoughRootsOfUnity`/`IntermediateField` API; the
+non-cyclic pairing is NEW (S9/M10), not a local-cft or CFT_clean notion; no second local theory. 3 reference
+discipline: **PASS** — NSW (6.2.2) is the fact; the Lean device is Mathlib's own cyclic one; no other formalisation or
+author in the diff. 4 genuinely proved: **PASS** — hard node 4's data is explicit, choice-independent, pinned by a spec
+proved from it; no smuggled hypothesis (the general spec's `hΔ` is weaker than the node's, and discharged by it); all
+nine new constants axiom-clean by my own run. 5 quality: **PASS** — `rw` chains, `simp only` with explicit lemma lists
+only mid-proof, terminal `ring`/`simpa`; no `erw`, `set_option`, `change`/`convert`, suppression or `dif_pos`
+deprecation; docstrings on all nine, module docstring updated in all four sections, Mathlib naming (data lowerCamelCase,
+`_mul_left`/`_mul_right`, `_spec_of_…`), lines ≤ 100; zero own-module warnings measured twice (gate replay + fresh
+compile). 6 debt ledger: this entry, committed. 7 dependency proposal: none filed (correctly: nothing of local-cft is
+reusable here), so no `STATEMENT-HEADERS CHANGED` figure.
+
+**Verdict reasoning.** `request_changes`, not for anything the worker did wrong — the landed half is upstream-ready and
+the obstruction report is exemplary — but because the brief makes a declaration/node mismatch a `request_changes`, the
+fix is one binder plus a 4-line proof the worker has already verified, and merging a sorried statement that is *known*
+to be false (even with a docstring warning) would leave a trap for tasks 222–225 on `main`. The revision authorised:
+insert `[IsSepClosed Ω]` before `(Δ : Subgroup Kˣ)` in `Field.kummerPairing_spec` (keeping `hn`, which is NSW's "`n`
+prime to the characteristic"), prove it by the worker's term, drop the **Warning** (and the cross-reference to it in
+`kummerPairing`'s docstring), `\leanok` `def:kummer-pairing` (a `definition`, statement only), move S9's sentence to
+the past tense, `--set-baseline` 368 → 367, `status: complete`. No other statement in the file is licensed to move.
+
+**Mirror.** Re-synced from the gate's regeneration (byte-identical to the committed `SUMMARY.md`) in the *Sync
+addendum* under the table: on the branch, frontier 369 → 368 (52 files; `SecondInequality` 33 → 32), strict 0 → 0, soft
+2 → 2 (same key, module untouched), dependency rows unchanged (pins not moved; `cft` 792 strict / 431
+respectTransparency, latest ledger entry §G43; `localClassFieldTheory` 0/0/0 with its 6 soft sites), 0 open proposals
+on the branch (1 on `main`). The "Last synced" paragraph is left for `main`'s version (it rewrote it; the gcft-226
+precedent). **Debt added:** none (no marker of any class on any added line; the `open scoped Classical in` on a
+`Classical`-decided `if` is not a tracked construct — it is the Mathlib idiom for a total definition over an
+undecidable branch). **Debt removed:** none — the touched declaration carried no marker; the only marked key
+(`Foundations.AdeleRing::change::mulSingle`) stays routed to gcft-116. **Net delta:** strict 0 → 0, soft 2 → 2,
+inherited 0 → 0. **Frontier:** 369 → 368 sorries / 295 → 294 sorried declarations (baseline 369 → 368) on the branch;
+the requested revision makes it 367 / 293 and closes hard node 4's first node.
+
+**Inherited.** Nothing: the module's import closure contains neither `cft` nor `localClassFieldTheory` (pure Mathlib),
+so no dependency marker is load-bearing. Both dependency ledgers are unchanged at the pins (CFT_clean latest entry
+§G43; local-cft `dashboard/SUMMARY.md` 0 strict / 6 soft). For the record only (Mathlib has no ledger here and is not a
+tracked dependency class): `kummerRootOfUnity` goes through Mathlib's `rootsOfUnityEquivOfPrimitiveRoots`, whose value
+rests on `IsPrimitiveRoot.map_rootsOfUnity` → `zpowers_eq` → `zmodEquivZPowers`, and that last definition is guarded by
+`set_option backward.isDefEq.respectTransparency false in` at `RingTheory/RootsOfUnity/PrimitiveRoots.lean:459`
+(`6c9a0a07`). The same seam sits under Mathlib's own cyclic `AdjoinRootXPowSubCEquivToRootsOfUnity`; our proofs use only
+the stated lemma `rootsOfUnityEquivOfPrimitiveRoots_symm_apply`, never the definition's shape, so a Mathlib bump that
+seals or removes it changes nothing here. `IsSepClosed.exists_pow_nat_eq` (`FieldTheory/IsSepClosed.lean`) carries no
+marker.
+
+**Follow-ups (non-blocking; for the revision or the next task of the module).** (i) Citation precision: the module
+docstring's "NSW (6.2.2) (cyclic case)" and the node's "NSW VII §2 uses Kummer theory" both under-cite: (6.2.2) *is* the
+non-cyclic Kummer correspondence (maximal abelian extension of exponent `n`; finite `Δ` is its standard finite-level
+form) — say so in both places. (ii) Tasks 222–225 should go through `kummerPairing_spec` once the revision lands
+(or the general `_of_forall_exists_pow_eq` form) and never unfold the `if`. (iii) Mathlib ask: the character API is now
+proved in its final shape → **M6** below (the field-generic half of local-cft's M10 PR 2; one PR, two shapes).
+
+### 2026-11-22 — task gcft-221-kummer-pairing (second review, of `67ec7e8` = revision `2ee036a` + the worker's merge of `main` @ `27c1400` as `96b6594` + notes; synced to `main` @ `8a75859` as `24d8fc7`; verdict approve)
+
+**Scope.** The revision the first review (above, `65c57ce` → request_changes) authorised, and nothing else. `git diff
+main...HEAD` before my sync: 7 files, `+524/−19`, all of it this task's — `SecondInequality/KummerTheory.lean` (+156/−7
+against `main`, i.e. the first review's eight helpers and explicit `kummerPairing` plus the revision), the blueprint node
+(`\leanok`, the `\lean{}` list of 11 names, the NSW (6.2.2) citation, one sentence naming `kummerPairing_spec` as the
+node-hypothesis form), `dashboard/SUMMARY.md`, `scripts/.sorry-baseline` 349 → 347, `dashboard/upstream-suggestions.md`
+(S9 in the past tense), the task file (`status: complete`, notes with the counterexample record kept and the merged-tree
+figures), and this ledger — which the worker changed only by the merge, as a verbatim union (0 deleted lines against
+`main`, checked by `git diff main...HEAD -- TechDebt.md`: additions only). No edit to any pin file, script,
+`annotations.json`, `lakefile`, `lean-toolchain`. The revision applied the authorised items one for one: (1)
+`[IsSepClosed Ω]` inserted before `(Δ : Subgroup Kˣ)` in `Field.kummerPairing_spec`, `hn` kept, no other binder of any
+declaration moved (checked against `main`'s file: every other signature in the module is byte-identical); the `sorry`
+replaced by the 4-line term re-proved at the first review (`NeZero n` from `hn`, `NeZero (n : Ω)` by
+`map_natCast`/`map_ne_zero`, then `kummerPairing_spec_of_forall_exists_pow_eq … (fun _ ↦ IsSepClosed.exists_pow_nat_eq _
+n)`); (2) the **Warning** docstring is now a normal docstring with the two-line necessity remark (`ℚ(i)`, `n = 4`,
+`√3`), and `kummerPairing`'s docstring points at both spec lemmas and the remark; (3) `\leanok` after `\uses{}` on the
+`definition` node only — `thm:kummer-galois-abelian` and `thm:kummer-correspondence` untouched and still sorried; (4) S9's
+sentence in the past tense, the reviewer's status line left as it was; (5) the optional citation fix done in all three
+places (module docstring, `kummerPairing` docstring, node): "(6.2.2); the finite-`Δ` form is its standard finite-level
+version" replaces "(cyclic case)" and "NSW VII §2 uses Kummer theory".
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by me on `67ec7e8` (the worker's merged tree) → `GLOBAL-CFT GATE
+PASS`: build green (10882 jobs, 0 `error:`; the module replayed from the worker's trace); census 347 ≤ baseline 347;
+dashboard fresh and agreeing (347; 2 open proposals); aggregator complete; `AXIOM SWEEP PASS — 1068 project decls
+scanned, 470 use sorryAx` (`main` @ `27c1400`: 1044 / 472 — so exactly `kummerPairing` and `kummerPairing_spec` left the
+set and the 24 new constants of the parallel tasks never entered it); anchoring OK; naming lint OK; **own-module
+warnings 0**, 278 "declaration uses sorry" notices (`main` 280); 0 strict sites; pins `cft=e73f1a8
+localClassFieldTheory=3a96363 mathlib=6c9a0a0`. Fresh (non-replayed) `lake env lean` of the module with the lakefile
+options: exactly the 6 sorry notices (lines 218/226/236/245/259/269), nothing else; no line over 100 characters (counted
+in code points). `python3 scripts/blueprint_dag_check.py` → OK (220 nodes, 46 `\leanok` = `main`'s 45 + this node, 615
+`\lean` names, depth 41). After my sync with `main` @ `8a75859` (one new task file, no conflict) the generator and
+`--set-baseline` reproduce the committed `SUMMARY.md`/baseline byte-for-byte (347), and the gate is re-run on the final
+tree below.
+
+**Reviewer's own checks (reproduced, not read).** (a) `#print axioms` in a `lake env lean` scratch importing the built
+module: all eleven `\lean{}` names of `def:kummer-pairing` — `kummerExtension`, `kummerPairing`, `kummerPairing_spec`,
+`kummerPairing_spec_of_forall_exists_pow_eq`, `mem_kummerExtension_of_pow_eq`, `apply_div_self_pow_eq_one`,
+`apply_div_self_eq_of_pow_eq`, `kummerRootOfUnity`, `algebraMap_kummerRootOfUnity`, `kummerRootOfUnity_mul_right`,
+`kummerRootOfUnity_mul_left` — give `[propext, Classical.choice, Quot.sound]`; the still-sorried neighbours
+(`isGalois_kummerExtension`, `kummerGalEquiv`) show `sorryAx`, so the `\leanok` is exact. (b) `#check
+@Field.kummerPairing_spec` prints the node's statement with `[IsSepClosed Ω]` as the only binder added. (c) A sanity
+`example` under the node's hypotheses (`[IsSepClosed Ω]`, `hn`): `algebraMap K _ ⟨σ, a⟩ = σ α / α`, i.e. the positive
+branch of the `if` is the one taken — elaborates from `kummerPairing_spec` alone. (d) The worker's counterexample
+`/tmp/gcft221/Counterexample.lean` re-run against the *revised* module: `not_kummerPairing_spec` (the OLD scaffold
+statement, written out) is still axiom-clean — the old statement was false — while `kummerPairing_spec_inconsistent` no
+longer elaborates (`failed to synthesize IsSepClosed (AdjoinRoot (X ^ 2 - C 2))`): the one binder blocks the refutation
+exactly as the first review's analysis said. (e) NSW re-read from the text (p. 344–345, 2nd ed.): "Let `n` be a natural
+number, not divisible by the characteristic of `K`. We denote the group of `n`-th roots of unity in the separable closure
+… (6.2.2) Theorem. If `n ≥ 1` is prime to the characteristic of `K` and `μ_n ⊆ K`, then `G(K_n|K) ≅ Hom(Kˣ/Kˣⁿ, μ_n)`" —
+the three binders `[IsSepClosed Ω]`, `hn : (n : K) ≠ 0`, `[HasEnoughRootsOfUnity K n]` are NSW's three hypotheses, and
+the citation now in the module is the right one. (f) `dite_eq_left` is this toolchain's name for `dif_pos` (`#check`:
+same statement; `dif_pos` deprecated with a hint), so the one unfolding of the `if` — inside the general spec lemma,
+where it belongs — costs no warning. (g) None of the nine new names exists in Mathlib `6c9a0a07`, CFT_clean or local-cft
+(grep over all three); local-cft's M10 PR 2 (`.lake/packages/localClassFieldTheory/TechDebt.md`, Part IV) names
+`apply_div_self_eq_of_pow_eq` in exactly the landed shape, so the task's coordination request is met. (h) Import
+closure by `lake env lean --deps`: four Mathlib modules, no `CFT.*` / `LocalClassFieldTheory.*` — the "Mathlib-only"
+claim is a kernel-closure fact, not a reading.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — the one FAIL of the first review is closed:
+`Field.kummerPairing_spec` now says what its node says (NSW (6.2.2)'s setting, (e) above), every other declaration of
+the node is unchanged and faithful, `kummerPairing`'s type is the scaffold's; no `SeparableClosure`, `IsGlobalField`
+case-split or `inv` item arises in this node; `K : Type*` is the accepted generalisation for a pure field-theory module.
+2 right stacks: **PASS** — Mathlib's `rootsOfUnity`/`HasEnoughRootsOfUnity`/`IntermediateField`/`IsSepClosed` API; the
+non-cyclic pairing is NEW (S9/M8), not a redefinition of any dependency notion; no second local theory. 3 reference
+discipline: **PASS** — NSW (6.2.2) cited from the text; the Lean device is Mathlib's own; no other formalisation. 4
+genuinely proved: **PASS** — the first node of hard node 4 is closed: explicit, choice-independent data, pinned by a spec
+proved from the construction in the general form and derived in the node form; no smuggled hypothesis (`hn` and
+`[IsSepClosed Ω]` are NSW's; `[NeZero n]` on the helpers follows from `hn`); eleven constants axiom-clean by my own run.
+5 quality: **PASS** — unchanged from the first review for the helpers; the new proof is a 4-line term with no tactic
+block beyond two `haveI`s; `rw` over `erw`, `simp only` with explicit lists mid-proof only, terminal `ring`/`simpa`; no
+`set_option`, suppression, `change`/`convert`; docstrings on all eleven and the module docstring complete in all six
+sections with the corrected citation; 0 own-module warnings measured twice. 6 debt ledger: this entry, the mirror re-sync,
+the Part II numbering rule and the M6 → M8 renumbering, committed. 7 dependency proposal: none filed (correctly), so no
+`STATEMENT-HEADERS CHANGED` figure. Task file: `status: complete` is earned — both listed sorries are gone axiom-clean
+and the gate passes.
+
+**Mirror.** Re-synced to the merged tree in the "Last synced" paragraph (the two stale sync addenda folded into it):
+frontier 349 → 347 (52 files; `SecondInequality` 33 → 31, `KummerTheory` 11 → 9 — the module leaves the densest-ten
+list), 280 → 278 sorried declarations, baseline 347; strict 0 → 0; soft 2 → 2 (same key, module untouched); dependency
+rows unchanged (`cft` 792 strict / 431 respectTransparency, latest ledger entry §G43; `localClassFieldTheory` 0/0/0 with
+its 6 soft sites); open proposals 2 (none from this task). **Debt added:** none (no marker of any class on any line of
+the revision; `annotations.json` untouched). **Debt removed:** none to remove — the touched declarations carried no
+marker; the only marked key (`Foundations.AdeleRing::change::mulSingle`) stays routed to gcft-116. **Net delta:** strict
+0 → 0, soft 2 → 2, inherited 0 → 0. **Frontier:** on the branch 369 → 367 over the task's two sessions (295 → 293
+sorried declarations); on the merged tree 349 → 347 (280 → 278). Hard node 4: (b) "pairing well defined" is done;
+(a), (c), (d) remain with tasks 222–225 (9 sorries in the module: 1 + 1 + 1 + 4 + 1 + 1 across the six remaining
+declarations `isGalois_kummerExtension`, `isAbelianGalois_kummerExtension`, `kummerPairing_nondegenerate`,
+`kummerGalEquiv`, `finrank_kummerExtension`, `exists_kummerExtension_eq`).
+
+**Inherited.** Nothing — kernel-closure fact (h) above. Both dependency ledgers unchanged at the pins (CFT_clean latest
+entry §G43, 792 strict / 431 respectTransparency; local-cft 0 strict / 6 soft, latest Part III entry the 2026-11-20
+CFT_clean bump). For the record only, as at the first review: `kummerRootOfUnity` goes through Mathlib's
+`rootsOfUnityEquivOfPrimitiveRoots`, under which `zmodEquivZPowers` carries a `respectTransparency false` guard at
+`6c9a0a07` — Mathlib is not a tracked dependency class, and the proofs use only the stated `_symm_apply` lemma.
+
+**Lessons.** (i) The protocol worked end to end on a false pin: worker stops → counterexample + verified fix in `notes:` →
+reviewer re-runs both and authorises one binder → revision applies it one for one → second review re-runs the
+counterexample against the *revised* module and sees the refutation blocked. The last step is the cheap, decisive check
+for any authorised statement correction: the old refutation must fail to elaborate, not merely be forgotten. (ii) The
+M-number collision recurred (Part II, *Part IV M-numbers are assigned on the merged tree*); the rule there makes it the
+syncing reviewer's job to number. (iii) For tasks 222–225: the two spec forms are the whole API of `kummerPairing`; a
+proof that unfolds the `if` has taken a wrong turn.
+
+**Sync.** `main` was `8a75859` at review time (one task file ahead of the worker's merge base `27c1400`); merged by me as
+`24d8fc7` with no conflicts and byte-stable generated files; this ledger commit follows it; the gate re-run on the final
+tree is recorded in the verdict notes.
+
+### 2026-11-22 — merge of `main` (gcft-111, gcft-106, gcft-102, gcft-141, gcft-104, gcft-332, gcft-192, gcft-267, gcft-03, gcft-112) into the gcft-221 branch (merge-conflict resolution by the gcft-221 worker; not a review)
+
+**Scope.** The orchestrator could not merge the twice-reviewed gcft-221 branch (`0e90fa6` = the reviewed HEAD `67ec7e8`
++ the second review's sync with `main` @ `8a75859` as `24d8fc7` + its ledger commit; entries above) into `main` @
+`d9386c5`. Since that sync `main` had received gcft-111, gcft-106, gcft-102, gcft-141, gcft-104 and gcft-332, in that
+order, with their worker merges and reviewer syncs. While this merge was being prepared `main` moved three more times:
+gcft-192 (`0c64630`), then gcft-267 and gcft-03 (`95aa623`), then gcft-112 (`b5ee9b7`). Each time the uncommitted merge
+was aborted and redone against the new tip, so this commit merges `main` @ `b5ee9b7` and every figure below is that
+tree's. `git merge main` merged these without conflict:
+- the Lean files. `main`'s Lean edits are in `Foundations/GlobalField.lean`, `Foundations/LocalFieldAtPlace.lean`,
+  `Foundations/Place.lean`, `Galois/PlacesOver.lean`, `IdealTheoretic/Modulus.lean`, `Archimedean/Basic.lean` and
+  `InvariantMap/Reciprocity.lean`. This branch touches only `SecondInequality/KummerTheory.lean`, which imports four
+  Mathlib modules and no own module;
+- the blueprint (`def:kummer-pairing` against `main`'s node edits and gcft-03's header comment), the other task files,
+  and `dashboard/upstream-suggestions.md` (the branch's S9 sentences against `main`'s S1, S3, S13 and S16–S22 rows and
+  sections). `main` also brought the review tooling (`scripts/axiom_sweep.lean`, `scripts/blueprint_dag_check.py`,
+  gcft-03); `annotations.json`, `upstream/` and the pin files are untouched by both sides.
+
+Three files conflicted, all bookkeeping:
+- `scripts/.sorry-baseline` (347 here, 330 on `main`) and `dashboard/SUMMARY.md`: regenerated on the merged tree, not
+  merged by hand. `python3 scripts/sorry_census.py --set-baseline` gives **328** = 330 (`main`) − 2 (gcft-221), and the
+  output of `python3 dashboard/generate.py` differs from `main`'s committed file only in the total (330 → 328 sorries;
+  49 files on both, since `SecondInequality.KummerTheory` keeps 9) and in the two `SecondInequality.KummerTheory` rows
+  (11 → 9).
+- In this file, the mirror (paragraph and frontier row), Part III and Part IV conflicted. Part II did not: the three
+  gcft-221 notes sit where its reviews put them, after **How a sorry-valued definition stays honest …** and after **A
+  merge race between two approved proof tasks …**, and `main` changed neither neighbour.
+
+`git diff main` on the merged tree is the reviewed contribution plus bookkeeping. Its
+`SecondInequality/KummerTheory.lean`, `content.tex` and `dashboard/upstream-suggestions.md` parts are byte-identical to
+the reviewed diff `8a75859..0e90fa6` of those files (compared with `index`/`@@` lines stripped), apart from the one
+renumbering in S9's status line below. The rest is the gcft-221 task file (a merge record appended to its `notes:`), the
+regenerated `SUMMARY.md` and baseline, and this file. Nothing in Lean, the blueprint, the scripts, `annotations.json`,
+`upstream/` or any other task file was edited at the merge.
+
+**Resolution of this file.** The union rule of Part II (**A merge race between two approved proof tasks …**, **A review
+entry's merge recipe is the union rule …**): every Part II note, Part III entry and Part IV item of both parents is kept
+verbatim, in landing order. `main`'s sections come first, unchanged and contiguous (including the `---` line that
+`main`'s last merge left after the gcft-112 entry, as earlier merges left one after the gcft-191, gcft-105, gcft-127,
+gcft-332 and gcft-03 entries). gcft-221's two Part III entries follow, byte-for-byte from `0e90fa6`, then this entry.
+The gcft-221 reviews predate several of `main`'s entries, but the contribution reaches `main` last. Other changes:
+- The mirror's "Last synced" paragraph and its frontier row are re-synced to the merged tree and labelled as this
+  worker's non-review sync. The rest of the mirror block is `main`'s, except that the gcft-226 sync addendum that used
+  to follow the table stays deleted: the second gcft-221 review folded it into its sync, and `main` had not edited it,
+  so git applied the deletion.
+- Part IV: `main` had meanwhile taken **M8** (gcft-106), **M9** (gcft-141), **M10** (gcft-332), **M11** (gcft-331 +
+  gcft-332) and **M12** (gcft-192), so the Kummer-character entry (M6 at the first gcft-221 review, M8 at the second)
+  becomes **M13** and is appended after M12, as rule (ii) of **Part IV M-numbers are assigned on the merged tree …**
+  prescribes. Against `0e90fa6`'s copy it differs only in the number in its heading and in one *Numbering* sentence
+  appended to its Status. That sentence also says that "M10" in the entry is local-cft's Part IV M10, not this file's
+  gcft-332 entry. The closing S-paragraph above M5 is the branch's version (`main` had not edited it), and its S9
+  sentence now reads **M13**.
+- `dashboard/upstream-suggestions.md`: S9's status line names **M13**, with the numbering history in its parenthetical
+  (rule (iii)). Nothing else in the file moved. gcft-221 added no S-entry, so no S-number collides.
+- `tasks/gcft-03-dagcheck-proved-leanok.yaml` is not edited. gcft-03 is complete on `main` and its two-tier check 6
+  certifies the node's eleven names itself (*Gate* below), so the false-alarm list that earlier merges extended no
+  longer exists. Read the gcft-221 task notes' "35 names" in that light.
+
+The union was verified mechanically, as **A review entry's merge recipe is the union rule …** prescribes (a ~110-line
+Python check, `/tmp/gcft221m/unioncheck.py`). The base `8a75859`, both parents and the result were split on headings
+and, inside Parts II and IV, on bold-title, italic and merge-note paragraphs, ignoring trailing blank and `---` lines.
+Each of the 152 sections of `main` @ `b5ee9b7` is in the result with a byte-identical body except two: the mirror, whose
+only changes are the "Last synced" paragraph, the frontier row and the deleted gcft-226 sync addendum; and the closing
+S-paragraph above M5, which gains the branch's S9 sentence (now reading **M13**). The sections that `0e90fa6` changed or
+added against the base are the mirror (its sync is superseded, above), the three Part II notes, the two Part III
+entries, the S-paragraph and the Kummer-character M-entry. The notes and the entries are byte-identical in the result.
+The S-paragraph differs from the branch's only in "M8" → "M13", and M13 differs from the branch's M8 only in its heading
+number and the appended *Numbering* sentence. Both parents' section order is preserved. The only sections in neither
+parent are this entry and M13. Part IV's headings are M1–M13, each once, and no conflict marker is left.
+
+**True on its own branch only.** Some claims hold only on the tree where they were written:
+- The second gcft-221 entry's figures are those of its tree (`main` @ `8a75859` merged): 347 ≤ 347, `1068 project decls
+  scanned, 470 use sorryAx`, 278 notices, 46 `\leanok` nodes and 615 names. On this merged tree they read 328 ≤ 328,
+  1166 / 412, 262 notices, 56 `\leanok` nodes and 655 names. gcft-221's own deltas are unchanged: −2 sorries, −2 sorried
+  declarations, −2 `sorryAx` users, +24 constants, +1 `\leanok` node, +8 `\lean` names.
+- Its "S9/M8" and Lessons (ii) ("the M-number collision recurred"): the entry is **M13** here. The collision recurred
+  once more, for the reason rule (ii) foresees: `main` numbered M8–M12 while the approved branch waited.
+- The gcft-221 task notes' `--lean` remarks ("FAILED only on the known proved-in-repo false alarm (gcft-03): 35 names")
+  were true on the tree merged with `main` @ `27c1400`. On this tree `--lean` prints OK and classes all eleven names as
+  proved in-repo.
+
+**Gate on the merged tree.** `bash scripts/global-cft-gate.sh` (run with the regenerated files staged, since check (2b)
+diffs `SUMMARY.md` against the index) → `GLOBAL-CFT GATE PASS`. The build is green (`Build completed successfully (10924
+jobs)`, 0 `error:`). Over the four builds on this worktree, one per `main` tip, Lake rebuilt from source every own
+module downstream of `main`'s changed Lean files; on the final tree that is 46 own modules,
+`Foundations.LocalFieldAtPlace`, everything downstream of it and the root aggregator. It replayed
+`SecondInequality.KummerTheory`, which imports no own module; the fresh evidence for that module is the source compile
+below. Results:
+- census 328 ≤ baseline 328; dashboard fresh and agreeing (328); aggregator complete;
+- `AXIOM SWEEP PASS — 1166 project decls scanned, 412 use sorryAx` (1142 / 414 on `main` @ `b5ee9b7`, the gcft-112
+  entry's figure): gcft-221's 24 constants added, and exactly its two former `sorryAx` users (`kummerPairing`,
+  `kummerPairing_spec`) gone;
+- anchoring OK, naming lint OK;
+- **own-module warnings 0**, with 262 "declaration uses sorry" notices (264 on `main`, minus gcft-221's 2);
+- 0 strict sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`.
+
+Other checks on the merged tree:
+- `lake env lean GlobalClassFieldTheory/SecondInequality/KummerTheory.lean` with the lakefile's options (a fresh source
+  compile, not a replay) → exit 0 and exactly the 6 sorry notices of the second review (lines 218, 226, 236, 245, 259,
+  269), nothing else.
+- `python3 scripts/blueprint_dag_check.py --lean --list` (gcft-03's two-tier check) → `blueprint DAG check: OK`: "all
+  340 `\leanok` names resolve: 241 reused upstream, 99 proved in-repo (axioms within propext, Classical.choice,
+  Quot.sound); none of the 315 NEW names of to-prove nodes exists upstream". The eleven names of `def:kummer-pairing`
+  are listed as `proved in-repo`; the six remaining declarations of the module (`thm:kummer-galois-abelian`,
+  `thm:kummer-correspondence`) as `to prove, reaches sorryAx`. 222 nodes, 56 `\leanok` (35 reused + 21 proved in-repo;
+  55 = 35 + 20 on `main`), 165 to-prove, 655 names (647 on `main` + the node's eight helpers), depth 39 (as on `main`);
+  the `info` line names the same 3 to-prove nodes as on `main`.
+- `#print axioms` in a `lake env lean` scratch importing the root module gives `[propext, Classical.choice, Quot.sound]`
+  for all eleven names, and `sorryAx` for the still-sorried neighbours `isGalois_kummerExtension` and `kummerGalEquiv`,
+  so the `\leanok` is exact. `#check @Field.kummerPairing_spec` prints the statement with the `[IsSepClosed Ω]` binder.
+- Kernel closure over `env.toKernelEnv` (the axiom sweep's `edges`, a `lake env lean --run` script importing the root
+  module; Part II, **Kernel-closure walks must read the kernel environment …**): the eleven declarations reach 12 777
+  constants, in Mathlib (8 126), Init (4 536), Batteries (85) and `GlobalClassFieldTheory.SecondInequality.KummerTheory`
+  (30) only. None is in `CFT.*` or `LocalClassFieldTheory.*`, the axioms reached are `propext`, `Classical.choice` and
+  `Quot.sound`, and `sorryAx` is not reached: gcft-221 inherits nothing.
+- Both open proposals' README adoption diffs pass `git apply --check` on the merged tree (`cft/0003`'s `content.tex`
+  hunk at offset +171; `local-cft/0002`'s at +173 and +190).
+- PDF rebuilt from a `/tmp` copy with `latexmk -g -pdf -halt-on-error`: exit 0, 46 pages, 0 `!` errors, 0 undefined
+  references, 0 LaTeX warnings.
+- `tend-task verify tasks` → "task set is valid".
+
+**Mirror / frontier.** Sorry frontier against `main` 330 → 328 (369 → 326 by proofs since the scaffold, + 2 of
+gcft-267's anchored scaffold; 49 files, unchanged; directory `SecondInequality` 33 → 31, `SecondInequality.KummerTheory`
+11 → 9); 264 → 262 sorried declarations; baseline 328. Build-certified: 20 → 21 proved in-repo `\leanok` nodes, 88 → 99
+proved in-repo names. Strict 0 → 0; soft 2 → 2 (1 file, 1 key); inherited: unchanged at gcft-192's itemised CFT_clean
+contact, and gcft-221 adds none. Dependency rows unchanged; open proposals 2, unchanged by the merge. **Debt added /
+removed:** none (a merge). **Inherited:** nothing from gcft-221 (kernel closure above).
+
+### 2026-11-22 — task gcft-221-kummer-pairing (third review, of the worker's merge commit `6493968` = the twice-approved `0e90fa6` + its merge of `main` @ `b5ee9b7`; ledger `b6ce2ce`; synced by the reviewer to `main` @ `46fd418` by the merge commit carrying this entry; verdict approve)
+
+**Why a third review.** The orchestrator could not merge the approved `0e90fa6` (second review, above) into `main`
+@ `d9386c5`; the worker merged `main` @ `b5ee9b7` into the branch (`6493968`, the merge entry above, bookkeeping conflicts
+only) and the branch came back for review. Nothing of the contribution changed: `git diff main...HEAD` is 7 files,
+`+849/−83`, and I compared it hunk by hunk with the reviewed diff `8a75859..0e90fa6` (`index`/`@@` lines stripped) —
+`SecondInequality/KummerTheory.lean` and `blueprint/src/content.tex` are **byte-identical**, `dashboard/upstream-suggestions.md`
+differs only in S9's M-number parenthetical (M8 → M13, the worker's renumbering at its merge), the rest is the regenerated
+`SUMMARY.md`/baseline (328), the task file's merge record and this ledger. The six still-sorried declarations of the module
+(`isGalois_kummerExtension` … `exists_kummerExtension_eq`) are byte-identical to `main`'s scaffold (checked with `diff` on
+the file tails); no pin file, script, `annotations.json`, `upstream/`, `lakefile`, `lean-toolchain` touched (empty
+`--stat`). So this entry re-verifies rather than re-reviews, and records the one new fact: `main` moved again (gcft-110,
+`46fd418`) and took **M13**, so the Kummer-character entry is renumbered once more (below).
+
+**Gate.** `bash scripts/global-cft-gate.sh` re-run by me on `6493968` → `GLOBAL-CFT GATE PASS`: build green (`Build
+completed successfully (10924 jobs)`, 0 `error:`); census 328 ≤ baseline 328; dashboard fresh and agreeing (328; 2 open
+proposals); aggregator complete; `AXIOM SWEEP PASS — 1166 project decls scanned, 412 use sorryAx` (`main` @ `b5ee9b7`:
+1142 / 414 — gcft-221's 24 constants added, its two former `sorryAx` users gone); anchoring OK; naming lint OK;
+**own-module warnings 0**, 262 "declaration uses sorry" notices (`main` 264); 0 strict sites; pins `cft=e73f1a8
+localClassFieldTheory=3a96363 mathlib=6c9a0a0`. Fresh (non-replayed) `lake env lean` of the module with the lakefile
+options: exit 0, exactly the 6 sorry notices (lines 218/226/236/245/259/269), nothing else; no line over 100 code points;
+no `sorry` outside the six scaffold declarations (9 textual sorries: 1+1+1+4+1+1). `python3 scripts/blueprint_dag_check.py
+--lean` → `blueprint DAG check: OK`: 222 nodes, 56 `\leanok` (35 reused + 21 proved in-repo), 655 names, "all 340
+`\leanok` names resolve: 241 reused upstream, 99 proved in-repo (axioms within propext, Classical.choice, Quot.sound)",
+depth 39.
+
+**Reviewer's own checks (reproduced, not read).** (a) `#print axioms` in a `lake env lean` scratch importing the built
+module (`/tmp/gcft221-review3/Review.lean`): all eleven `\lean{}` names of `def:kummer-pairing` → `[propext,
+Classical.choice, Quot.sound]`; the sorried neighbours `isGalois_kummerExtension`, `kummerGalEquiv` → `sorryAx`; the
+`\leanok` is exact. (b) `#check @Field.kummerPairing_spec` prints the node's statement with `[IsSepClosed Ω]`, `hn : (n :
+K) ≠ 0`, `[HasEnoughRootsOfUnity K n]` — NSW's three hypotheses. (c) A sanity `example` from `kummerPairing_spec` alone:
+under the node's hypotheses `algebraMap K _ ⟨σ, a⟩ = σ α / α` (the positive branch of the `if` is the one taken). (d) NSW
+re-read from the text (`/tmp/gcft00/nsw.txt`, p. 344, 2nd ed.): "Let `n` be a natural number, not divisible by the
+characteristic of `K`. We denote the group of `n`-th … roots of unity in the separable closure … (6.2.2) Theorem. If `n ≥
+1` is prime to the characteristic of `K` and `μ_n ⊆ K`, then `G(K_n|K) ≅ Hom(Kˣ/Kˣⁿ, μ_n)`" — the pairing `(σ, a) ↦
+σ(α)/α` is the connecting map of the Kummer sequence NSW derives it from; the citation and the binders are right. (e)
+The worker's counterexample `/tmp/gcft221/Counterexample.lean` re-run against this tree: `not_kummerPairing_spec` (the
+OLD scaffold statement) still axiom-clean — the old statement was false — and `kummerPairing_spec_inconsistent` fails to
+elaborate (`failed to synthesize IsSepClosed (AdjoinRoot (X ^ 2 - C 2))`): the one authorised binder blocks the refutation,
+as the second review recorded. (f) The totalisation re-audited: the `if` branch needs `NeZero n` and an `n`-th root in
+`K(Δ^{1/n})` of every `a ∈ Δ`; the chosen roots enter only through `kummerRootOfUnity`, whose value is
+choice-independent by `apply_div_self_eq_of_pow_eq` (a proved lemma, `Classical.choice` used for a Prop witness only), so
+the data is the blueprint's "`σ(α)/α` for any `αⁿ = a`", not an arbitrary witness; `else 1` is the Mathlib junk-value
+idiom outside the node's hypotheses and is documented in the docstring, the node and the module header. (g) Union check of
+this ledger (my own ~40-line Python split on headings, Part II on paragraphs): every one of the 75 headed sections of
+`main` @ `b5ee9b7` is in `6493968` with a byte-identical body except the mirror (the worker's labelled sync) and the
+S-paragraph above M5 (gains the S9 sentence); all 75 Part II paragraphs of `main` present, 3 added (the gcft-221 notes);
+the 4 sections not on `main` are the two gcft-221 reviews, the worker's merge entry and the Kummer-character M-entry.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** (unchanged from the second review; (b), (d) above;
+`K : Type*` is the accepted generalisation for a pure field-theory module; no `SeparableClosure`, `IsGlobalField`
+case-split or `inv` item arises in this node). 2 right stacks: **PASS** — Mathlib's `rootsOfUnity` /
+`HasEnoughRootsOfUnity` / `IntermediateField` / `IsSepClosed` API, no dependency notion redefined, no second local theory
+(the module's import closure is four Mathlib files). 3 reference discipline: **PASS** — NSW (6.2.2) from the text; the Lean
+device is Mathlib's own `rootsOfUnityEquivOfPrimitiveRoots`. 4 genuinely proved: **PASS** — eleven constants axiom-clean by
+my own run; no smuggled hypothesis ((f) above). 5 quality: **PASS** — `rw` over `erw`, `simp only` with explicit lists
+mid-proof only, terminal `ring`/`simpa`; no `set_option`, `change`, `convert`, suppression; docstrings on all eleven;
+module docstring complete; 0 own-module warnings measured twice (gate replay + fresh compile). 6 debt ledger: this entry,
+the M13 → M14 renumbering, committed; the mirror is re-synced on the merged tree in the merge commit that follows
+(*Sync* below). 7 dependency proposal: none filed (correctly), so no `STATEMENT-HEADERS CHANGED` figure. Task file:
+`status: complete` stands.
+
+**Mirror.** On this branch the committed `dashboard/SUMMARY.md` (328; `SecondInequality.KummerTheory` 9) is the gate's
+own regeneration and the worker's mirror paragraph above matches it; I leave that paragraph in this commit and replace it
+with a review-time sync on the merged tree in the merge commit (figures there and in the verdict notes). **Debt added:**
+none (no marker of any class on any line of the contribution; `annotations.json` untouched; `open scoped Classical in` on
+a `Classical`-decided `if` is not a tracked construct). **Debt removed:** none to remove — the touched declarations carried
+no marker; the only marked key (`Foundations.AdeleRing::change::mulSingle`) stays routed to gcft-116. **Net delta:** strict
+0 → 0, soft 2 → 2, inherited 0 → 0. **Frontier:** branch 330 (`main` @ `b5ee9b7`) → 328; against `main` @ `46fd418`
+(gcft-110, 329) the merged tree is expected at 327 (verified in the merge commit); gcft-221's own delta is unchanged at −2
+sorries / −2 sorried declarations / +1 `\leanok` node / +8 `\lean` names.
+
+**Inherited.** Nothing — the kernel closure of the eleven declarations reaches no `CFT.*` / `LocalClassFieldTheory.*`
+constant (the worker's merge entry walked it on `b5ee9b7`; the module's imports did not change). Both dependency ledgers
+re-read and unchanged at the pins: CFT_clean's latest entry §G43 (792 strict / 431 respectTransparency, 170 `erw`, 33
+`maxHeartbeats`); local-cft's latest Part III entry the 2026-11-20 CFT_clean bump (0 strict / 6 soft, all annotated).
+For the record only, as at both earlier reviews: Mathlib's `zmodEquivZPowers` under `rootsOfUnityEquivOfPrimitiveRoots`
+carries a `respectTransparency false` guard at `6c9a0a07`; Mathlib is not a tracked dependency class and the proofs use
+only the stated `_symm_apply` lemma.
+
+**Renumbering (rule (ii) of Part II, *Part IV M-numbers are assigned on the merged tree …*).** `main` @ `46fd418`
+(gcft-110) has taken **M13** (valuation subrings containing a Dedekind domain; S23), so the Kummer-character entry — M6
+at the first review, M8 at the second, M13 at the worker's merge — is **M14** on the merged tree: its heading and
+*Numbering* sentence, the S-paragraph above M5 and S9's status line in `dashboard/upstream-suggestions.md` are patched in
+this commit; the verbatim-kept earlier entries (the worker's merge entry says M13) are not rewritten. This is the fourth
+number for one entry; the lesson of the second review stands and rule (i) was applied here (grep of `main`'s `### M`
+headings before numbering).
+
+**Lessons.** (i) A re-review after a failed orchestrator merge is cheap when the worker's merge record is exact: the
+decisive check is a hunk-level comparison of the contribution's diff against the reviewed one, plus the gate and the
+`#print axioms` run — ten minutes, not a fourth read of the proofs. (ii) The M-number of an approved-but-unmerged
+branch drifts once per `main` landing; an entry's *Numbering* sentence must be the single place a reader needs.
+
+**Sync.** `main` was `46fd418` (gcft-110) at review time, one task ahead of the worker's merge base `b5ee9b7`; `git
+merge-tree` predicts conflicts in `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` only (`content.tex`
+and `upstream-suggestions.md` auto-merge; `main`'s Lean change is `Foundations/Place.lean`, disjoint from this branch).
+Merged by me after the ledger commit `b6ce2ce`, in the merge commit that carries this paragraph: the three predicted
+conflicts and nothing else; `SUMMARY.md`/baseline regenerated on the merged tree (**327** = 329 − 2; the `SUMMARY.md` differs
+from `main`'s only in the total and the two `KummerTheory` rows, 11 → 9); this ledger's mirror paragraph and frontier row
+re-synced (above), Part III reordered to the union rule (`main`'s gcft-110 entry before the gcft-221 entries), Part IV tail
+= `main`'s M13 then M14; `content.tex`, `upstream-suggestions.md` and the task files auto-merged; no `.lean` conflict.
+Gate on the merged tree (regenerated files staged) → `GLOBAL-CFT GATE PASS`: build green (10930 jobs; `Foundations.Place`
+and its downstream rebuilt from source), census 327 ≤ 327, dashboard agreeing (327; 2 open proposals), aggregator complete,
+`AXIOM SWEEP PASS — 1171 project decls scanned, 411 use sorryAx` (`main` 1147 / 413: exactly gcft-221's +24 constants and
+−2 `sorryAx` users), anchoring OK, naming lint OK, **own-module warnings 0** with 261 sorry notices (`main` 263), 0 strict
+sites, pins unchanged. `python3 scripts/blueprint_dag_check.py --lean` on the merged tree → OK: 222 nodes, **57** `\leanok`
+(35 reused + 22 proved in-repo = `main`'s 21 + `def:kummer-pairing`), 659 names, 104 proved in-repo (`main`'s 93 + eleven),
+314 to prove, depth 39. Merged-tree frontier against `main` @ `46fd418`: 329 → 327 sorries, 263 → 261 sorried declarations,
+baseline 327; strict 0 → 0, soft 2 → 2, inherited 0 → 0.
+
+---
 
 # Part IV — Mathlib TODOs
 
@@ -7949,7 +8471,9 @@ local Galois group; the Galois action on adèles; ray class groups; function-fie
 statements exist (the scaffold declarations each entry names) but their Mathlib shape should be fixed by the proof, not
 before it (the intrinsic `IsGlobalField.Place` is not Mathlib's `HeightOneSpectrum`-indexed vocabulary, so S11–S12 will
 be restated over Dedekind pairs `A ⊆ B` when proposed, as S10's proved part now is in M6; S10's `[L_w:K_v] = e f` half
-joins M6 when gcft-145 proves it).*
+joins M6 when gcft-145 proves it). S9 is split since gcft-221: its character half (`kummerRootOfUnity` and the
+`apply_div_self_*` lemmas, proved in their final shape) is **M14** below; its pairing-and-correspondence half stays S9
+until tasks 222–225 fix the shape of `thm:kummer-correspondence`.*
 
 ### M5 — `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` when `K` contains the `n`-th roots of unity *(proposed; gcft-226-kummer-unramified-criterion-upstream; S15)*
 - **Target.** `Mathlib/FieldTheory/KummerExtension.lean`, next to `irreducible_X_pow_sub_C_of_root_adjoin_eq_top` /
@@ -8297,3 +8821,56 @@ below and the gcft-106 task file cite the old numbers; they mean this entry.)*
 - **Status.** Not opened. Numbered M13 at the gcft-110 review (2026-11-22); its S-entry is S23 (S20 on the branch, renumbered
   by the worker at its merge with `main` @ `95aa623`). Ships naturally with S20 / M9 (`ne_top_of_isDiscreteValuationRing`),
   which lets the project wrapper drop its inline "a DVR is not `⊤`" step.
+
+### M14 — the Kummer character `σ(α)/α ∈ μ_n(K)` and its bimultiplicativity *(proposed; gcft-221-kummer-pairing; S9)*
+- **Target.** `Mathlib/FieldTheory/KummerExtension.lean`, after `autEquivRootsOfUnity` (the one-generator form of the
+  same map); the field-generic half of local-cft's Part IV **M10** PR 2 (`.lake/packages/localClassFieldTheory/TechDebt.md`),
+  which names `apply_div_self_eq_of_pow_eq` in exactly this shape — one Mathlib PR should carry both shapes. Import
+  `Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity` for the `HasEnoughRootsOfUnity` spelling (or state with an explicit
+  `IsPrimitiveRoot ζ n`, `ζ : K`, as the file does).
+- **Statement.** As proved, axiom-clean, in `GlobalClassFieldTheory/SecondInequality/KummerTheory.lean` (gcft-221), for
+  `{K L : Type*} [Field K] [Field L] [Algebra K L] {n : ℕ}`:
+  ```lean
+  theorem apply_div_self_pow_eq_one {α : L} {a : Kˣ} (hα : α ^ n = algebraMap K L (a : K))
+      (σ : Gal(L/K)) : (σ α / α) ^ n = 1
+  -- below, [NeZero n] [HasEnoughRootsOfUnity K n]
+  theorem apply_div_self_eq_of_pow_eq {α β : L} (hα : α ≠ 0) (h : β ^ n = α ^ n) (σ : Gal(L/K)) :
+      σ β / β = σ α / α
+  noncomputable def kummerRootOfUnity (σ : Gal(L/K)) {α : L} {a : Kˣ}
+      (hα : α ^ n = algebraMap K L (a : K)) : rootsOfUnity n K
+  theorem algebraMap_kummerRootOfUnity (σ : Gal(L/K)) {α : L} {a : Kˣ} (hα : α ^ n = algebraMap K L (a : K)) :
+      algebraMap K L ((kummerRootOfUnity σ hα : Kˣ) : K) = σ α / α
+  theorem kummerRootOfUnity_mul_right (σ : Gal(L/K)) {α β γ : L} {a b : Kˣ} (hα : α ^ n = algebraMap K L (a : K))
+      (hβ : β ^ n = algebraMap K L (b : K)) (hγ : γ ^ n = algebraMap K L ((a * b : Kˣ) : K)) :
+      kummerRootOfUnity σ hγ = kummerRootOfUnity σ hα * kummerRootOfUnity σ hβ
+  theorem kummerRootOfUnity_mul_left (σ τ : Gal(L/K)) {α : L} {a : Kˣ} (hα : α ^ n = algebraMap K L (a : K)) :
+      kummerRootOfUnity (σ * τ) hα = kummerRootOfUnity σ hα * kummerRootOfUnity τ hα
+  ```
+  `kummerRootOfUnity` is `(rootsOfUnityEquivOfPrimitiveRoots (algebraMap K L).injective _).symm (rootsOfUnity.mkOfPowEq _
+  (apply_div_self_pow_eq_one hα σ))`, the device of the file's own `AdjoinRootXPowSubCEquivToRootsOfUnity`. The
+  `Δ`-indexed pairing `Field.kummerPairing : Gal(K(Δ^{1/n})/K) →* (Δ →* rootsOfUnity n K)` with its spec
+  `kummerPairing_spec_of_forall_exists_pow_eq` (hypothesis: every `a ∈ Δ` has an `n`-th root in `Ω`) is the assembly;
+  it goes to Mathlib together with M10's `kummerHom` once `thm:kummer-correspondence` (tasks 222–225) fixes the
+  correspondence half of S9.
+- **Not already in Mathlib.** At `6c9a0a07`, `grep -rn "kummerRootOfUnity\|apply_div_self_eq_of_pow_eq\|apply_div_self_pow_eq_one\|kummerChar\|kummerHom" Mathlib/`
+  finds nothing; `FieldTheory/KummerExtension.lean` builds `σ (root _) / root _` only inside
+  `AdjoinRootXPowSubCEquivToRootsOfUnity` for the one-generator `K[n√a]` and never states the `α`-independence or
+  the two multiplicativities as lemmas. local-cft's only Kummer character is a `let κ` inside
+  `IsGalois.ker_le_range_powMonoidHom` (`Existence/Kummer.lean`), not an API.
+- **Retires here.** The eight helpers of `def:kummer-pairing` (sorry-free already, so no census movement) and, with
+  M10, the pairing itself; downstream, the well-definedness halves of `thm:kummer-correspondence`.
+- **Status.** Not opened (land after tasks 222–225 so the correspondence ships in the same PR as M10). *Numbering:*
+  **M6** at the first gcft-221 review (ledger commit `0596332`, written on a branch then behind `main`); **M8** since the
+  second review (2026-11-22), because `main` had meanwhile taken M6 (gcft-143) and M7 (gcft-119) — the same collision as
+  gcft-143's M4 → M6 (Part II, *Part IV M-numbers are assigned on the merged tree*). The first gcft-221 Part III entry and
+  the `.tend` discussion, kept verbatim, still say M6; `dashboard/upstream-suggestions.md` S9's status line is renumbered
+  with a parenthetical. The spec that lands with this entry is the corrected `Field.kummerPairing_spec` (binder
+  `[IsSepClosed Ω]`, proved at `2ee036a`) together with the general `kummerPairing_spec_of_forall_exists_pow_eq`.
+  **M13** since the gcft-221 worker's merge with `main` (2026-11-22, `main` @ `b5ee9b7`), which had meanwhile taken M8
+  (gcft-106), M9 (gcft-141), M10 (gcft-332), M11 (gcft-331 + gcft-332) and M12 (gcft-192), all above. The text is
+  otherwise byte-identical to the branch's (`0e90fa6`). The second gcft-221 Part III entry, kept verbatim, still says
+  M8; it means M13. In this entry "M10" is local-cft's Part IV M10 (*multi-generator Kummer theory*,
+  `.lake/packages/localClassFieldTheory/TechDebt.md`), not this file's M10 (gcft-332).
+  **M14** since the third gcft-221 review (2026-11-22, sync with `main` @ `46fd418`): `main` had meanwhile taken M13 for
+  gcft-110 (valuation subrings containing a Dedekind domain; S23). The worker's merge entry in Part III, kept verbatim,
+  says M13; it means M14.

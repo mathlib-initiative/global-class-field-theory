@@ -1882,14 +1882,31 @@ Artin--Schreier symbol and range of a local field of characteristic $p$. (local-
 
 \begin{definition}[Kummer extensions and the Kummer pairing]
 \label{def:kummer-pairing}
-\lean{Field.kummerExtension, Field.kummerPairing, Field.kummerPairing_spec}
+\lean{Field.kummerExtension, Field.kummerPairing, Field.kummerPairing_spec,
+  Field.mem_kummerExtension_of_pow_eq, Field.apply_div_self_pow_eq_one,
+  Field.apply_div_self_eq_of_pow_eq, Field.kummerRootOfUnity, Field.algebraMap_kummerRootOfUnity,
+  Field.kummerRootOfUnity_mul_right, Field.kummerRootOfUnity_mul_left,
+  Field.kummerPairing_spec_of_forall_exists_pow_eq}
 \uses{def:kummer-cyclic}
+\leanok
 Let $n$ be invertible in $K$, $\mu_n\subseteq K$, $\Omega$ a separable closure, and
 $K^{\times n}\le\Delta\le K^\times$ with $\Delta/K^{\times n}$ finite.
 \texttt{Field.kummerExtension Ω Δ n : IntermediateField K Ω} is $K(\{a^{1/n}:a\in\Delta\})$, and
 \texttt{Field.kummerPairing} is
 $\Gal(K(\Delta^{1/n})/K)\times\Delta/K^{\times n}\to\mu_n$, $(\sigma,a)\mapsto\sigma(\alpha)/\alpha$ for any
-$\alpha^n=a$. (NSW VII~\S2 uses Kummer theory; statement standard.)
+$\alpha^n=a$. (NSW (6.2.2), the Kummer correspondence for the maximal abelian extension of exponent $n$;
+the finite-$\Delta$ form here is its standard finite-level version.)
+
+The value $\sigma(\alpha)/\alpha$ lies in $\mu_n(K)$ and depends only on $\alpha^n$, since two $n$-th roots
+of $a$ differ by an element of $\mu_n\subseteq K$, which $\sigma$ fixes
+(\texttt{Field.apply\_div\_self\_eq\_of\_pow\_eq}, \texttt{Field.kummerRootOfUnity}); hence the pairing
+is bimultiplicative. In Lean the pairing is defined for every $\Omega$: by this formula when every
+$a\in\Delta$ has an $n$-th root in $\Omega$ (always the case for $\Omega$ separably closed and $n$ invertible
+in $K$), and as the trivial pairing otherwise, where the formula, which then lives only on the
+subgroup of those $a$ having a root, need not extend bimultiplicatively to $\Delta$. Its defining
+property is \texttt{Field.kummerPairing\_spec\_of\_forall\_exists\_pow\_eq}.
+\texttt{Field.kummerPairing\_spec} is the form under the node's hypotheses (\texttt{[IsSepClosed Ω]},
+$n$ invertible in $K$), derived from \texttt{Field.kummerPairing\_spec\_of\_forall\_exists\_pow\_eq}.
 \end{definition}
 
 \begin{theorem}[Kummer extensions are abelian of exponent $n$]
