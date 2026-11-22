@@ -34,6 +34,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed (definition half proved at gcft-108 → `TechDebt.md` M4, PR-ready; partition half open) |
 | S15 | `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion; proved in `upstream/local-cft/0002`) | `FieldTheory/KummerExtension` (+ `RingTheory/Valuation/ValuationSubring` glue) | `thm:kummer-unramified-criterion` (`LocalField.finrank_kummer_eq_one_iff` at the pin bump) → `TechDebt.md` M5 | proposed |
 | S16 | `Gal(ℂ/ℝ) = ⟨conj⟩` has order 2 (`Complex.mem_zpowers_conjAe`, `Complex.natCard_algEquivReal`; proofs ready) | `LinearAlgebra/Complex/Module` | `def:arch-units-rep` (proved here; PR = move) | proposed |
+| S17 | A separating transcendental in transcendence degree one over a perfect field (`trdeg k K = 1`, `k` perfect, `K/k` f.g. ⇒ `∃ x`, `K/k⟮x⟯` finite separable) | `FieldTheory/SeparablyGenerated` | nothing sorried; shortens `IsGlobalField.exists_isSeparable_functionField` (`thm:ff-separating-transcendental`, proved at gcft-104) | proposed (low priority) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -282,3 +283,35 @@ pinned Mathlib `6c9a0a07`.
 - **Retires here.** `def:arch-units-rep`'s two declarations become a `\leanok` reuse (delete the local copies at the
   Mathlib bump that contains them; the three `thm:arch-tate-cohomology` proofs of `gcft-192` are unaffected).
 - **Status.** proposed (proofs complete in this repository; a PR is a verbatim move plus the two by-products)
+
+### S17 — a separating transcendental in transcendence degree one over a perfect field *(filed at the gcft-104 review, 2026-11-22)*
+- **Target.** `Mathlib/FieldTheory/SeparablyGenerated.lean`, directly after
+  `exists_isTranscendenceBasis_and_isSeparable_of_perfectField` (the file's main result and this corollary's only
+  non-trivial input). The other inputs are already in that file's import closure at `6c9a0a07` (checked by a scratch whose
+  only import is the target: `Algebra.trdeg`, `IsTranscendenceBasis.lift_cardinalMk_eq`,
+  `IsTranscendenceBasis.isAlgebraic_field`, `Algebra.finite_of_essFiniteType_of_isAlgebraic`, `Algebra.IsSeparable.isAlgebraic`
+  all resolve; `RatFunc.algEquivOfTranscendental` does NOT, which is why the Mathlib shape is the `∃ x` form below and
+  not the `RatFunc k ≃ₐ[k] …` form this repository needs).
+- **Statement.** In the target's own `variable {k K : Type*} [Field k] [Field K] [Algebra k K]` setting:
+  ```lean
+  /-- A finitely generated extension of transcendence degree one of a perfect field has a *separating
+  transcendental*: an `x` with `K / k(x)` finite separable. -/
+  theorem exists_transcendental_and_isSeparable_adjoin_simple_of_perfectField [PerfectField k]
+      [Algebra.EssFiniteType k K] (h : Algebra.trdeg k K = 1) :
+      ∃ x : K, Transcendental k x ∧ Module.Finite k⟮x⟯ K ∧ Algebra.IsSeparable k⟮x⟯ K
+  ```
+  Proof: `exists_isTranscendenceBasis_and_isSeparable_of_perfectField` gives `s : Finset K`; `trdeg = 1` (or any
+  transcendence basis indexed by `Unit`, via `lift_cardinalMk_eq`) gives `s.card = 1`, so `s = {x}`; `x` is transcendental
+  as a member of a transcendence basis; `K / k⟮x⟯` is separable hence algebraic, and essentially of finite type
+  (`EssFiniteType.of_comp`), hence finite. (Stichtenoth, *Algebraic Function Fields and Codes*, Prop. 3.10.2; the
+  classical "separating element" of a function field.)
+- **Not already in Mathlib.** `grep -n "separating\|trdeg\|Transcendental k" Mathlib/FieldTheory/SeparablyGenerated.lean`
+  at `6c9a0a07`: the file ends with the general `Finset`-valued statement and has no singleton / `trdeg = 1` corollary;
+  `Mathlib/FieldTheory/FinTrdeg.lean` has `exists_finset_isTranscendenceBasis` only; no `separating` lemma anywhere under
+  `Mathlib/FieldTheory` or `Mathlib/RingTheory`.
+- **Retires here.** Nothing sorried. `IsGlobalField.exists_isSeparable_functionField`
+  (`GlobalClassFieldTheory/Foundations/GlobalField.lean`, proved and axiom-clean at gcft-104) would shrink from a 45-line
+  proof to the `𝔽_p(t) ≃ 𝔽_p(x)` transport: its lines 128–153 are this corollary specialised to `k = 𝔽_p`, with
+  `trdeg = 1` pinned by exhibiting the second basis `{t}` (`IsTranscendenceBasis.polynomial Unit`).
+- **Status.** proposed (low priority — a convenience corollary of ~20 lines over existing API; the in-repo proof is a
+  working draft of it)

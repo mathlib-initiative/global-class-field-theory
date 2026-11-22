@@ -19,24 +19,24 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-22 by the reviewer at the second review of `gcft-191-arch-units-rep`, on the merged tree: the
-reviewed merge commit `72f133a` (= the approved branch `91e81c7` — proofs `107fdd8`/`76bacee` + ledger `91e81c7` — with
-`main` @ `6466f2f` merged in by the worker) plus `main` @ `8242008` (one operator commit: manifest URLs, gate/upstream_check
-script hygiene; no Lean, no pin rev), which moved after the ledger commit and was merged in by the reviewer (the sync
-addendum of the gcft-191 second-review entry in Part III). Regenerated on that tree by `python3 dashboard/generate.py` (byte-identical
-to the committed `dashboard/SUMMARY.md`; `git status` clean after the gate) and checked against `python3
-scripts/sorry_census.py --total` (361 = baseline 361); the per-directory sums below are summed from its per-module table.
-The five proof tasks merged so far all branched from `7ecaccb` and were each reviewed against the scaffold's 369; their
-falls add up exactly: 369 → 361 anchored sorries, 295 → 287 sorried declarations, baseline 361 (gcft-108 −2,
-`Foundations.Place` 8 → 6; gcft-103 −1 and gcft-101 −1, `Foundations.GlobalField` 5 → 3; gcft-143 −2, `Galois.PlacesOver`
-18 → 16; gcft-191 −2, `Archimedean.Basic` 5 → 3; gcft-226 and gcft-201 move no figure of the table — rule 8 (d)). Strict
-debt stays 0; gcft-191 adds no marker. The only marker-class figure is still the 2 soft `change` sites under one key
-(`Foundations.AdeleRing::change::mulSingle`, annotated removable; Mathlib's `RestrictedProduct.mulSingle_one`/
-`mulSingle_mul` retire them, and their retirement is routed to task `gcft-116`). Open proposals: 2 (below; none from
-gcft-191). Dependency rows unchanged: the pins did not move (gate check 7: `cft=e73f1a8 localClassFieldTheory=3a96363
-mathlib=6c9a0a0`), and gcft-191's two proofs reach no `CFT.*` / `LocalClassFieldTheory.*` constant (re-walked
-mechanically at this review, Part III, check (b)). The worker's merge-time sync written at `72f133a` is superseded by
-this one. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
+*Last synced: 2026-11-22 by the reviewer at the review of `gcft-104-ff-separating-transcendental`, on the reviewed HEAD
+`69f1400` (the worker's branch: proof `54122d7`, bookkeeping `998406d`/`9c7b132`/`13918d4`/`69f1400`, with `main` @
+`ed79784` — the gcft-191 second-review merge, i.e. everything merged so far — merged in by the worker at `5908faf`/`fd1443f`;
+`git merge-base --is-ancestor main HEAD` succeeded at the start of this review). Regenerated on that tree by `python3
+dashboard/generate.py` (byte-identical to the committed `dashboard/SUMMARY.md`; `git status` clean after the gate) and
+checked against `python3 scripts/sorry_census.py --total` (360 = baseline 360); the per-directory sums below are summed
+from its per-module table. The six proof tasks merged or approved so far were each reviewed against the scaffold's 369
+(the first five branched from `7ecaccb`, gcft-104 from `f0dcdba`); their falls add up exactly: 369 → 360 anchored sorries,
+295 → 286 sorried declarations, baseline 360 (gcft-108 −2, `Foundations.Place` 8 → 6; gcft-103 −1, gcft-101 −1 and
+gcft-104 −1, `Foundations.GlobalField` 5 → 2; gcft-143 −2, `Galois.PlacesOver` 18 → 16; gcft-191 −2, `Archimedean.Basic`
+5 → 3; gcft-226 and gcft-201 move no figure of the table — rule 8 (d)). Strict debt stays 0; gcft-104 adds no marker. The
+only marker-class figure is still the 2 soft `change` sites under one key (`Foundations.AdeleRing::change::mulSingle`,
+annotated removable; Mathlib's `RestrictedProduct.mulSingle_one`/`mulSingle_mul` retire them, and their retirement is
+routed to task `gcft-116`). Open proposals: 2 (below; none from gcft-104). Dependency rows unchanged: the pins did not
+move (gate check 7: `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`), and gcft-104's proof reaches no
+`CFT.*` / `LocalClassFieldTheory.*` constant (kernel closure walked at this review, Part III, check (b)). The sync written
+at the gcft-191 second review (`72f133a` + `8242008`) is superseded by this one. See the `Dependencies` block of
+`dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -49,7 +49,7 @@ this one. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins an
 | seam | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | | |
 | change / convert *(soft)* | 2 | 1 | `Foundations.AdeleRing` 2 (both in `AdeleRing.mulSingle`, one key, annotated removable) | 0 |
-| **sorry frontier** | **361** | **52** | baseline 361 (`scripts/.sorry-baseline`); densest: `IdeleCohomology.GaloisAction` 35 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `Galois.PlacesOver` 16 · `IdeleCohomology.LocalFactors` 15 · `Foundations.AdeleRing` 13 · `FormationModule.IdeleClassRep` 12; per directory (summed from the dashboard's per-module table): `Foundations` 52 (8 modules; `Place` 8 → 6 at gcft-108, `GlobalField` 5 → 3 at gcft-103 and gcft-101) · `Galois` 35 (3; `PlacesOver` 18 → 16 at gcft-143) · `IdeleCohomology` 70 (4) · `Archimedean` 14 (2; `Basic` 5 → 3 at gcft-191) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 32 (5) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 30 (6) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
+| **sorry frontier** | **360** | **52** | baseline 360 (`scripts/.sorry-baseline`); densest: `IdeleCohomology.GaloisAction` 35 · `IdeleCohomology.SIdelesCohomology` 18 · `Galois.DecompositionGroup` 16 · `Galois.PlacesOver` 16 · `IdeleCohomology.LocalFactors` 15 · `Foundations.AdeleRing` 13 · `FormationModule.IdeleClassRep` 12; per directory (summed from the dashboard's per-module table): `Foundations` 51 (8 modules; `Place` 8 → 6 at gcft-108, `GlobalField` 5 → 2 at gcft-103, gcft-101 and gcft-104) · `Galois` 35 (3; `PlacesOver` 18 → 16 at gcft-143) · `IdeleCohomology` 70 (4) · `Archimedean` 14 (2; `Basic` 5 → 3 at gcft-191) · `FirstInequality` 22 (3) · `SecondInequality` 33 (5) · `Cohomology` 5 (2) · `InvariantMap` 32 (5) · `FormationModule` 26 (3) · `Reciprocity` 22 (3) · `IdealTheoretic` 30 (6) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
 
 | dependency | pinned rev | strict | respectTransparency | sorries | ledger |
 |---|---|---:|---:|---:|---|
@@ -613,6 +613,38 @@ merged tree `--lean` check 6 flags exactly 10 names: the 8 of `def:ff-infinite-p
 Classical.choice, Quot.sound]` for each. The "operator tooling task" it asks for is `gcft-03-dagcheck-proved-leanok`
 (filed by the gcft-103 worker), whose deliverables include the header comment of `content.tex`. Its scope now also
 covers `def:arch-units-rep`, and its `depends_on` lists gcft-191; no second task was filed.*
+
+**`EssFiniteType` is the hinge between "finite over `𝔽_p(t)`" and Mathlib's field-theory existence theorems — read
+`FieldTheory/SeparablyGenerated.lean` before formalising a `p`-basis (gcft-104 review).** The blueprint sketch and the
+task Route for `thm:ff-separating-transcendental` went through `[K : K^p] = p` and MacLane's criterion; Mathlib already
+has the perfect-base-field case of separable generation, `exists_isTranscendenceBasis_and_isSeparable_of_perfectField
+(k K) [PerfectField k] [Algebra.EssFiniteType k K] : ∃ s : Finset K, IsTranscendenceBasis k ((↑) : s → K) ∧
+Algebra.IsSeparable (IntermediateField.adjoin k ↑s) K`, so the whole node became transport and the task closed at the
+`−1` target with no helper declaration. The shape worth reusing in every FF Foundations proof that must manufacture
+structure from the bare `IsGlobalField.out` witness: (i) the NF branch is closed by `CharP.cast_eq_zero` against
+`CharZero`; the FF branch's prime `q` is identified with the statement's `p` by `charP_of_injective_algebraMap' (RatFunc
+(ZMod q)) q` + `CharP.eq` (`obtain rfl`). (ii) *Finiteness travels as `EssFiniteType`*: `FiniteDimensional 𝔽_p(t) K`
+becomes `Algebra.EssFiniteType 𝔽_p K` through `EssFiniteType.of_isLocalization _ (nonZeroDivisors _)` for
+`𝔽_p[t] → 𝔽_p(t)` and `.comp` twice, with the towers supplied by `let`-bound algebras (`IsScalarTower 𝔽_p[t] 𝔽_p(t) K`
+by `rfl`, `IsScalarTower 𝔽_p 𝔽_p[t] K` by `Subsingleton.elim` — ring homs out of `ZMod p` are unique); and it comes back
+as `Module.Finite` by `Algebra.finite_of_essFiniteType_of_isAlgebraic` once separability gives algebraicity, with
+`EssFiniteType.of_comp` for the intermediate field. (iii) *The transcendence degree is pinned by exhibiting a second
+basis, not by computing a cardinal*: `IsTranscendenceBasis.polynomial Unit (ZMod p)` pushed along `𝔽_p[t] → K` by
+`.algebraMap_comp` (needs `Algebra.IsAlgebraic 𝔽_p[t] K`, from `IsFractionRing.comap_isAlgebraic_iff`, and
+`FaithfulSMul`), then `lift_cardinalMk_eq` + `Finset.card_eq_one` turns Mathlib's `Finset` into the singleton `{x}`.
+(iv) *Transport along `RatFunc.algEquivOfTranscendental x hx : RatFunc k ≃ₐ[k] k⟮x⟯`* with
+`Module.Finite.of_equiv_equiv`/`Algebra.IsSeparable.of_equiv_equiv e.symm (RingEquiv.refl K)`; the compatibility square
+is `RingHom.ext fun y ↦ congrArg _ (e.apply_symm_apply y)`. Two policy points. First, when the formalised route departs
+from the blueprint sketch, the node's `proof` text records the deviation (gcft-104 did, in one sentence) — the blueprint
+stays the route for the reader, and the reviewer checks the recorded route against the Lean, not the sketch. Second, a
+proof-only `import` that is not `public` (here `import Mathlib.FieldTheory.SeparablyGenerated`) is the right way to add
+a Mathlib dependency a *proof* needs: the statement's public import surface is unchanged, which the module system
+enforces. For the record only (Mathlib keeps no ledger here, and nothing of ours depends on the shape):
+`exists_isTranscendenceBasis_and_isSeparable_of_perfectField` is itself elaborated under `set_option
+backward.isDefEq.respectTransparency.types false in` in Mathlib `6c9a0a07` — the same kind of Mathlib-internal
+Prop-level seam as the `minpoly_root` remark of **Mathlib-shaped node ⇒ copy Mathlib's own proof shape …**. The
+general corollary this proof is a specialisation of ("transcendence degree one over a perfect field ⇒ a separating
+transcendental") is filed as `dashboard/upstream-suggestions.md` S17.
 
 ---
 
@@ -2452,6 +2484,113 @@ PASS`: build green (a replay; 0 `error:`), census 361 ≤ 361, dashboard fresh a
 0** with 287 `declaration uses sorry` notices, 0 strict sites, pins `cft=e73f1a8 localClassFieldTheory=3a96363
 mathlib=6c9a0a0`; the "remote URL changed" noise of the earlier runs is gone. No figure of the mirror moves. Synced to
 `main` @ `8242008`.
+
+### 2026-11-22 — task gcft-104-ff-separating-transcendental (review of `69f1400`; verdict approve)
+
+**Scope.** The single sorry of `thm:ff-separating-transcendental`, `IsGlobalField.exists_isSeparable_functionField`
+(`GlobalClassFieldTheory/Foundations/GlobalField.lean`, +58/−3: a 45-line tactic proof, an extended docstring, and one
+proof-only non-`public` `import Mathlib.FieldTheory.SeparablyGenerated` — the SIGNATURE is byte-identical to the
+scaffold's, `(K : Type*) [Field K] [IsGlobalField K] (p : ℕ) [Fact p.Prime] [CharP K p] : ∃ _ : Algebra (RatFunc (ZMod
+p)) K, FiniteDimensional (RatFunc (ZMod p)) K ∧ Algebra.IsSeparable (RatFunc (ZMod p)) K`); `blueprint/src/content.tex`
+(+15/−3: `\leanok` on the node's statement and `proof`, the proof text rewritten to the formalised route with the
+deviation from the sketch stated); `dashboard/SUMMARY.md` regenerated; `scripts/.sorry-baseline` 361 → 360; the task
+file (`status: complete`, route + validation in `notes:`); `tasks/gcft-03-dagcheck-proved-leanok.yaml` (scope += this
+node, `depends_on` += this task, eleven names). `git diff --stat main...HEAD`: exactly these 6 files; no `upstream/`
+proposal; no edit to any pin file, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `annotations.json`,
+`upstream-suggestions.md` or this ledger. The branch contains `main` @ `ed79784` (two worker merges, `5908faf` and
+`fd1443f`; the hand-resolved files of the second are `SUMMARY.md`, the baseline and the gcft-03 task file, all
+bookkeeping; every Lean file other than `GlobalField.lean` is byte-identical to `main`, and `TechDebt.md` is `main`'s).
+
+**Gate (my run).** `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`: build green (`Build completed
+successfully (10922 jobs)`, a replay — the worker built this tree in the worktree — 0 `error:`); census 360 ≤ baseline
+360; dashboard fresh and agreeing (360); aggregator complete; `AXIOM SWEEP PASS — 1025 project decls scanned, 512 use
+sorryAx` (513 before: exactly the one proved declaration left the set); anchoring OK; naming lint OK; **own-module
+warnings 0**, 286 `declaration uses sorry` notices (287 before); 0 strict sites; pins `cft=e73f1a8
+localClassFieldTheory=3a96363 mathlib=6c9a0a0`. Fresh evidence beyond the replay (Part II, **Verify "Mathlib-only" …**):
+`lake env lean GlobalClassFieldTheory/Foundations/GlobalField.lean` → exit 0, 0 errors, exactly the two sorry notices
+at lines 168 (`of_finiteDimensional`, gcft-105) and 196 (`FunctionField.ringOfIntegers.instHasFiniteQuotients`,
+gcft-102), none at line 113. `git status` clean after the gate. `python3 scripts/blueprint_dag_check.py` (static) → OK
+(220 nodes, 40 `\leanok`, 179 to-prove, 601 names 249/352, acyclic, depth 41); `--lean` → the known check-6 false alarm
+on exactly the eleven proved in-repo names (gcft-03), this theorem now among them. `tend-task verify tasks` → valid.
+Blueprint PDF rebuilt from a `/tmp` copy with `latexmk -pdf -halt-on-error`: exit 0, 44 pages, 0 `!` errors (the overfull
+boxes are the pre-existing ones of the overview paragraphs, lines 74–124).
+
+**Reviewer's own checks (beyond the gate).** (a) `#print axioms IsGlobalField.exists_isSeparable_functionField` in a
+`lake env lean` scratch → `[propext, Classical.choice, Quot.sound]`; `#check` shows the scaffold's statement verbatim.
+Every Mathlib lemma the route names was `#check`ed and has the shape the proof uses
+(`exists_isTranscendenceBasis_and_isSeparable_of_perfectField` wants `[PerfectField k] [Algebra.EssFiniteType k K]` and
+returns a `Finset`; `IsTranscendenceBasis.lift_cardinalMk_eq`, `.polynomial Unit`, `.algebraMap_comp` with its
+`[Algebra.IsAlgebraic S A] [FaithfulSMul S A]` side conditions; `RatFunc.algEquivOfTranscendental : RatFunc K ≃ₐ[K]
+K⟮f⟯`; `Algebra.finite_of_essFiniteType_of_isAlgebraic`; `EssFiniteType.of_isLocalization`/`.comp`/`.of_comp`;
+`Module.Finite.of_equiv_equiv`/`Algebra.IsSeparable.of_equiv_equiv`). (b) Kernel closure by the `elab` scratch of Part
+II (BFS over used constants of type + value): 29 201 constants — `Mathlib` 23 100, `Init` 5 939, `Batteries` 157,
+`Aesop` 1, own module `Foundations.GlobalField` 4 (the theorem, `IsGlobalField`, its field and constructor) — **0** in a
+`CFT.*` or `LocalClassFieldTheory.*` module, no `sorryAx`, no other own module reached. (c) Statement against the node and
+the mathematics: the node says "a global field of characteristic `p > 0` has an embedding `𝔽_p(t) → K` with `K/𝔽_p(t)`
+finite and separable"; the Lean `∃ _ : Algebra (RatFunc (ZMod p)) K, …` is that statement (an `Algebra` structure between
+fields is an injective ring hom, i.e. an embedding; `[Fact p.Prime] [CharP K p]` is "characteristic `p > 0`" — the
+characteristic of a global field is `0` or a prime, and `Fact p.Prime` is also what makes `ZMod p` a field); it is a
+`Prop`, so no sorry-valued-data question arises, and the witness produced is the blueprint's own construction
+`𝔽_p(t) ≃ 𝔽_p(x) ⊆ K`, `t ↦ x`, not an arbitrary choice. The node and docstring say "Not in NSW; standard" (NSW VIII §1
+only defines global fields; the separating-element fact is classical — Stichtenoth Prop. 3.10.2 / MacLane); the
+blueprint `proof` text records the route actually formalised and the deviation from the `[K:K^p] = p` sketch. (d) Proof
+read line by line against the recorded route: NF branch impossible (`CharP.cast_eq_zero` vs `CharZero`); `q = p` by
+`charP_of_injective_algebraMap'` + `CharP.eq`; `EssFiniteType 𝔽_p K` through the localisation `𝔽_p[t] → 𝔽_p(t)` with
+`let`-bound algebras and towers by `rfl`/`Subsingleton.elim`; separating transcendence basis `s`; `{t}` is a second basis,
+so `s = {x}`; `K/𝔽_p(x)` separable ⇒ algebraic ⇒ (ess. finite type) finite; transport along `e.symm` with `RingEquiv.refl K`.
+Every hypothesis of the statement is used (`IsGlobalField` for the witness, `CharP K p` to kill the NF branch and pin
+`q`, `Fact p.Prime` for the field `ZMod p`); nothing is assumed beyond the statement; no helper declaration; no instance
+escapes the proof (all `let`/`have`), so no `attribute [local instance]` seam and no instance diamond with the scaffold's
+`Algebra (RatFunc (ZMod p)) K` elsewhere. (e) Diff hygiene: `grep` over the `+` lines for
+`set_option|erw|attribute|implicit_reducible|change |convert |simp|sorry|admit|native_decide|@\[|Classical.choose` hits
+only `(by simpa using hcard)` — a terminal `simpa` closing `s.card = 1` from the cardinal equation, Mathlib idiom; `rw
+[Finset.coe_singleton] at hsep` names its lemma; no line over 100 characters (the three `awk length` hits at 59/111/139
+are byte counts of `𝔽`-bearing lines); the docstring names every Mathlib input of the route; the module docstring already
+lists the theorem under *Main statements*; the new import is non-`public` and sits after the public block, so the
+statement's import surface is unchanged. (f) Three ledgers read: this one; CFT_clean's (`e73f1a875`, latest §G43, 792
+strict / 431 respectTransparency, 170 `erw`, 33 `maxHeartbeats`, 1688 soft `change`); local-cft's (`3a963635f`, 0 strict
+/ 0 respectTransparency / 0 sorries, 6 soft `convert`). Neither moved; the proof leans on neither (b). (g) Task files:
+`status: complete`, `depends_on: [gcft-103-global-field]`, `notes:` record the route, the figures and both merges;
+`gcft-03-dagcheck-proved-leanok` stays `open` with its acceptance list at eleven names and `depends_on` += this task.
+
+**Checks (per the review brief).** 1 statement faithfulness: **PASS** — signature byte-identical to the pinned scaffold;
+it says what the node says and the node says what the mathematics says (c); `K : Type*` is the scaffold's accepted
+`Foundations/` generalisation of convention 1 (gcft-01/gcft-103 entries), not a drift here; `SeparableClosure`, NF/FF
+case discipline (the FF-only statement is correctly guarded by `CharP K p` rather than by a `Fq`) and the `inv`
+normalisation do not arise; the `\leanok` promotion (statement and `proof`) follows `blueprint/README.md` and is
+kernel-true (a). 2 right stacks: **PASS** — Mathlib's `SeparablyGenerated`/`AlgebraicIndependent`/`RatFunc`/
+`EssFiniteType` API reused as-is; nothing redefined; 0 dependency constants reached (b). 3 reference discipline: **PASS**
+— "Not in NSW" stated honestly in node and docstring with the NSW VIII §1 context; the route credits only Mathlib lemmas
+by name; no other formalisation referenced. 4 genuinely proved: **PASS** — axiom-clean by my own run; `Prop`-valued;
+no hypothesis added; the witness is the blueprint's construction (c)(d). 5 quality: **PASS** (e); zero own-module
+warnings: **PASS** (gate + source compile). Dependency proposal: **n/a** — none in this contribution; the two open
+proposals are `main`'s and untouched. Sync with `main`: HEAD already contained `main` @ `ed79784` at the start of the
+review (re-checked after the ledger commit; see the end of this entry if `main` moved). Debt ledger: updated and
+committed (this entry).
+
+**Mirror.** Re-synced from a regeneration at review (byte-identical to the committed `SUMMARY.md`): sorry frontier
+361 → 360 (52 files; `Foundations` 52 → 51, `Foundations.GlobalField` 3 → 2), strict 0 → 0, soft 2 → 2 (1 file, 1 key);
+dependency rows unchanged (`cft` `e73f1a875` 792 / 431; `localClassFieldTheory` `3a963635f` 0 / 0 / 0, 6 soft; `mathlib`
+`6c9a0a07`); 2 open proposals, 6 reserved. **Debt added:** none (no marker of any class; `annotations.json` unchanged) —
+and one *avoided*, as at gcft-103: four algebra/tower instances that would have been `attribute [local instance]` seams
+are `let`/`have`-bound inside the proof. **Debt removed:** none to remove — the touched declaration carried no marker;
+the one soft key `Foundations.AdeleRing::change::mulSingle` lives in a module this task did not touch and stays routed to
+`gcft-116`. **Net delta:** strict 0 → 0, soft 2 → 2, inherited 0 → 0. **Frontier (against `main` @ `ed79784`):** 361 →
+360 sorries, 287 → 286 sorried declarations, baseline 361 → 360 (the task's −1, exactly its target; 369 → 360 cumulatively
+from the scaffold). **Inherited:** none, by kernel closure (b), not by inspection. Mathlib-side, for the record and not
+counted by the taxonomy: the Mathlib lemma the proof rests on is elaborated under `respectTransparency.types false`
+inside Mathlib (Part II, **`EssFiniteType` is the hinge …**) — a seam in Mathlib's own proof term, no exposure here.
+
+**Follow-ups (non-blocking).** (i) Downstream: `thm:global-valuation-subring-dvr` (gcft-114) `\uses` this node and may
+now rely on it; `FunctionField.ringOfIntegers.instHasFiniteQuotients` (gcft-102) keeps its `[Algebra.IsSeparable
+(RatFunc Fq) K]` hypothesis, which this theorem is what makes harmless at the `IsGlobalField` level (gcft-115 is the
+consumer that must thread it). (ii) `dashboard/upstream-suggestions.md` S17 (filed at this review): the general
+corollary "transcendence degree one over a perfect field ⇒ a separating transcendental" for
+`Mathlib/FieldTheory/SeparablyGenerated.lean`; the in-repo proof (lines 128–153) is its draft specialised to `k = 𝔽_p`;
+low priority — it retires no sorry, only shortens this proof. (iii) `gcft-03-dagcheck-proved-leanok` now covers eleven
+names; the `--lean` false alarm is unchanged and still not a gate check. (iv) Style, not worth a round trip: the inner
+`obtain ⟨x, hx, hfin, hsep⟩ : ∃ x : K, ∃ _ : Transcendental (ZMod p) x, …` could be a named private lemma if a second
+consumer (gcft-105's FF branch, say) ever needs the separating element itself rather than the `RatFunc` embedding.
 
 ---
 
