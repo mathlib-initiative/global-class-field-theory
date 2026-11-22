@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-123-product-formula
 title: "Ch0 Foundations: The product formula |x| = 1 for x ∈ Kˣ"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-122-idele-norm
@@ -64,3 +64,78 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session 2026-11-22 (detached HEAD at main @061bbb7; merged with main @6af1996 before finishing) —
+  COMPLETE. `IsGlobalField.IdeleGroup.absValue_unitEmbedding` is proved, sorry-free and axiom-clean (`#print axioms`:
+  propext, Classical.choice, Quot.sound), statement unchanged. Census 280 (main @6af1996) -> 279 (delta -1); strict
+  debt 0 -> 0 (no marker, no annotation, no `set_option`/`erw`/`attribute [local instance]`; the one `FractionRing.liftAlgebra`
+  is a `let` inside a proof, as Mathlib's `Different.lean` does); no dependency proposal (Mathlib + in-repo only).
+
+  Route (blueprint `thm:product-formula`, proof environment rewritten; `\leanok` on statement and proof):
+  - `absValue_unitEmbedding` = `coe_absValue_apply` + `Place.finprod_normalizedAbs_algebraMap` (`∏_v |x|_v = 1` over all
+    places), split by `IsGlobalField.out`. At the finite place `toFinitePlace v` of a height-one prime `v` of a Dedekind
+    `R` with finite quotients, `|x|_v = #(R ⧸ v)^{-v(x)}` (`HeightOneSpectrum.normalizedAbs_toFinitePlace_algebraMap`:
+    residue field of `R_v` is `R ⧸ v`, `natCard_residueField_valuationSubringAtPrime`; valuation via
+    `valuation_toHeightOneSpectrum_toFinitePlace`; the base of `WithZeroMulInt.toNNReal` changed by `congr 2`).
+  - Number fields (`NumberField.finprod_normalizedAbs_algebraMap`): `finprod_sum_type` over
+    `FinitePlace K ⊕ InfinitePlace K`, reindex along `NumberField.finitePlaceEquiv`, compare with Mathlib's
+    `NumberField.FinitePlace` via `equivHeightOneSpectrum_symm_apply` + `norm_embedding'`, infinite places via
+    `AbsoluteValue.Completion.algebraMap_def` + `norm_coe`, then `NumberField.prod_abs_eq_one` (in `ℝ`, through
+    `MonoidHom.map_finprod_of_injective NNReal.toRealHom`). Deviation from the old sketch: no use of
+    `thm:nf-adele-ring-equiv` (the iso is built from the same `finitePlaceEquiv` + completion comparison); the edge is
+    replaced by the actually used `thm:nf-places`, `thm:height-one-to-finite-place`.
+  - Function fields (`FunctionField.finprod_normalizedAbs_algebraMap`, for `K / 𝔽_q(t)` finite separable; the global
+    statement picks a separating `t` by `exists_isSeparable_functionField`): places = `HeightOneSpectrum B ⊕
+    HeightOneSpectrum B_∞` (`FunctionField.placeEquiv`); on each, `∏_w |x|_w = ∏_v |N x|_v`
+    (`HeightOneSpectrum.finprod_toNNReal_valuation_eq_finprod_norm`, general: `S / R` finite Dedekind with finite
+    quotients, separable fraction fields), from (i) `∏_v |x|_v = #(R ⧸ x)⁻¹` for `x ∈ R` (Mathlib's
+    `prod_eq_inv_abs_norm_int` proof, which never used `𝓞 K`), (ii) `Ideal.absNorm_relNorm_of_isSeparable`
+    (`#(S ⧸ I) = #(R ⧸ relNorm I)`: Mathlib's ℤ-only proof with `relNorm_eq_pow_of_isMaximal` + `absNorm_pow_inertiaDeg`),
+    (iii) `relNorm_singleton` + `algebraMap_intNorm`, then `x = a / b`. Then the product formula for `𝔽_q(t)`
+    (`RatFunc.finprod_mul_finprod_toNNReal_valuation_eq_one`): for a polynomial `f`, `#(𝔽_q[t] ⧸ f) = q^{deg f}`
+    (`Polynomial.absNorm_span_singleton`, `AdjoinRoot.powerBasis`) and `|f|_∞ = q^{deg f}` (the unique height-one prime
+    of `𝒪_∞` is its maximal ideal, residue field `𝔽_q` by `exists_inftyValuation_sub_C_lt_one` — `p/q` with
+    `deg p ≤ deg q` is congruent to `coeff p (deg q)` — and adic valuation `= inftyValuation` by
+    `Valuation.IsEquiv.eq_of_surjective` + `inftyValuation_surjective`). Instances added for `B_∞ =
+    ringOfIntegersAtInfinity`: `IsIntegralClosure` (by definition), `Module.Finite` over `𝒪_∞`
+    (`IsIntegralClosure.finite`), `Ring.HasFiniteQuotients` (`.of_module_finite`), with `𝒪_∞`'s finite quotients
+    (`RatFunc.instHasFiniteQuotientsValuationSubringInftyValuation`, via gcft-115's
+    `Ring.HasFiniteQuotients.of_isDiscreteValuationRing`). Deviation from the old sketch ("zeros minus poles" over
+    `𝔽_q(x)`): `K / 𝔽_q(x)` may be inseparable, where Mathlib has neither `∑ e f = n` nor the finiteness of the
+    integral closure; going down a fixed separable `K / 𝔽_p(t)` by norms avoids it. Recorded in the node and in the
+    module docstring.
+
+  What landed (`GlobalClassFieldTheory/Foundations/IdeleNorm.lean` only; +1 public import
+  `Mathlib.RingTheory.Ideal.Norm.RelNorm`, +1 private import `Mathlib.Algebra.FiniteSupport.Basic`): the 23 helpers sit
+  between `toAdd_degree_apply` and `absValue_unitEmbedding` (namespaces `IsGlobalField`/`IdeleGroup` closed and
+  reopened around them; no declaration reordered); each has `-- blueprint: thm:product-formula` and is in the node's
+  `\lean{}` (24 names). Blueprint `thm:product-formula`: statement `\uses += def:finite-place-intrinsic,
+  def:ff-infinite-places` (carried by helper types), proof `\uses = thm:nf-product-formula, thm:nf-places,
+  thm:height-one-to-finite-place, def:global-field, thm:ff-separating-transcendental, def:ff-adele-ring,
+  thm:ff-places-partition, thm:polynomial-finite-quotients, thm:function-field-finite-quotients,
+  thm:finite-place-local-field, def:local-ramification` (the last from the deep walk: `Ideal.inertiaDeg`).
+  `dashboard/upstream-suggestions.md`: S41 (index row + section; `exact?` probes under `import Mathlib` fail on the
+  `finprod` sum split, `absNorm_span_singleton`, `inftyValuation` surjectivity and the residue field at `∞`).
+
+  Not done, on purpose (for the reviewer): the gcft-122 merge-review follow-up (`FinitePlace.normalizedAbs x = ‖x‖₊`
+  via `NumberField.FinitePlace.norm_def`, collapsing `normalizedAbs_mul/_one/_ne_zero/continuous_normalizedAbs_units`)
+  is checked feasible on this tree — `rw [coe_nnNorm, NumberField.FinitePlace.norm_def, normalizedAbs]; congr 3` with
+  `absNorm v.toHeightOneSpectrum.asIdeal = Nat.card (ResidueField v.val)` by `absNorm_of_ne_bot` + `cardQuot_apply` +
+  `rfl`, and `continuous_normalizedAbs_units` becomes `continuous_nnNorm.comp Units.continuous_val` (the two topologies
+  agree definitionally) — but not applied: it rewrites four anchored `def:idele-norm` proofs outside this node and makes
+  them depend on `FinitePlace.instHasFiniteQuotients` (`thm:finite-place-local-field`, not `\leanok` while the gateway
+  is sorried), i.e. a new edge from the `\leanok` node `def:idele-norm`; better its own small change (gcft-124/125 or a
+  cleanup task). This proof does not need it (it compares with `toNNReal` of the `v`-adic valuation directly).
+
+  Validation (merged tree = main @6af1996 + this branch): `lake build` green (10954 jobs), 0 own-module warnings, 223
+  anchored `declaration uses sorry` notices (main 224); `python3 dashboard/generate.py` (279 sorries, strict 0);
+  `python3 scripts/sorry_census.py --set-baseline` (279); `python3 scripts/blueprint_dag_check.py --lean` -> OK (pre-merge
+  tree: 555 `\leanok` names resolve, 313 in-repo axiom-clean incl. the 24 new); `blueprint_uses_walk.py --deep` -> reviewer
+  walk 0 real unreachable pairs (the 5 standing aux-cache artifacts), deep walk: no pair involving `thm:product-formula`;
+  `pdflatex print.tex` (two passes) clean; gate result below.
+  Gate on the merged tree (commit 7e9d883 = main @6af1996 + gcft-123): `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT
+  GATE PASS (10954 jobs; census 279 <= 279; dashboard fresh, census agrees; aggregator OK; AXIOM SWEEP PASS 1586 project
+  decls / 309 sorryAx (main @6af1996: 1559 / 310); anchoring OK; naming OK; 0 own-module warnings, 223 sorry notices;
+  0 strict sites; pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0). `blueprint_dag_check.py --lean` on
+  the merged tree -> OK (604 `\leanok` names resolve: 248 upstream + 356 in-repo, axiom-clean); reviewer walk 0 real
+  unreachable pairs, deep walk no pair involving `thm:product-formula`.
