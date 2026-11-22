@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-335-idele-class-ray-class
 title: "Ch10 Ideal-theoretic: Idèle classes and ray classes: C_K / C_K^𝔪 ≃* Cl_𝔪"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-333-congruence-subgroup
@@ -85,3 +85,130 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  Worker session gcft-335 (2026-11-22; started on main@4c9ca72, merged main@6af1996, main@908975e,
+  main@52d07e1, main@d9cae2e and main@2bef5b2 before finishing) — COMPLETE: both listed sorries are gone,
+  census 274 (main@2bef5b2) -> 272 (delta -2, as targeted).
+  - `NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup` is no longer sorry-valued: it is
+    the blueprint's explicit construction (NSW (8.3.14) proof), `C_K/C_K^𝔪 ≃ J^𝔪/ker ≃ Cl_𝔪`
+    (`QuotientGroup.quotientKerEquivOfSurjective` twice + `quotientMulEquivOfEq`): `J^𝔪`
+    (`Modulus.rayIdeles`: `α_P ∈ U_P^{(n_P)}` at `P ∣ 𝔪_f`, `α_v > 0` at `v ∈ 𝔪_∞`) maps onto
+    `C_K/C_K^𝔪` (`rayIdelesToQuotient_surjective`: `J_K = Kˣ J^𝔪` by weak approximation,
+    `exists_unitEmbedding_mul_mem_rayIdeles`) and onto `Cl_𝔪` by `α ↦ [∏_P P^{v_P(α_P)}]`
+    (`rayIdelesToRayClassGroup_surjective`, uniformisers), with the same kernel
+    `(J^𝔪 ∩ J_{K,∅}) K_{𝔪,1}` (`ker_rayIdelesToQuotient`, from `congruenceSubgroup_eq_map`:
+    `C_K^𝔪 = image of J^𝔪 ∩ J_{K,∅}`, and `unitEmbedding_mem_rayIdeles_iff`: `Kˣ ∩ J^𝔪 = K_{𝔪,1}`).
+    The class of `α ∈ J^𝔪` goes to the ray class of its fractional ideal; the only `Classical.choice`
+    is the inverse inside Mathlib's `quotientKerEquivOfSurjective` (the forward map is canonical).
+    The idèle→ideal map is `IsGlobalField.IdeleGroup.toFractionalIdeal : J_K →* I_K` (a `finprod`,
+    via `ordAt P α = v_P(α_P)` and the components `finiteComponent`/`infiniteComponent`, typed in
+    `w.completion`/`w.Completion` so that instance search works), with `count_toFractionalIdeal`,
+    `toFractionalIdeal_unitEmbedding` ((a) ↦ (a)) and `toFractionalIdeal_eq_one_iff` (kernel `J_{K,∅}`).
+  - `quotientCongruenceSubgroupEquivRayClassGroup_uniformizer` proved: the idèle `π` lies in `J^𝔪`
+    (`ofCompletion_mem_rayIdeles`), its fractional ideal is `P^{v_P(π)}`
+    (`coe_toFractionalIdeal_ofCompletion`), and local-cft's `addVal π = 1` is `-log Valued.v π`
+    (`LocalField.addVal_eq_neg_log`, NEW, general: for any compatible surjective `ℤᵐ⁰`-valued
+    valuation of a nonarchimedean local field, from local-cft's `valuation_eq_zpow_addVal`).
+  - Statements untouched. 35 new anchored helpers (the branch had 36, including the count lemma now
+    taken from main; the branch commit message's "37" is a miscount), all in `\lean{}` of
+    thm:idele-class-ray-class
+    (blueprint statement/proof spelled out; `\uses` re-sorted by `scripts/blueprint_uses_walk.py`:
+    statement {def:congruence-subgroup, def:ray-class-group, thm:finite-place-local-field,
+    def:idele-class-group, def:s-ideles, def:finite-place, def:finite-place-intrinsic, def:infinite-place,
+    def:local-field, def:class-group-mathlib}, proof {thm:weak-approximation, thm:nf-places,
+    thm:height-one-to-finite-place, thm:ray-class-group-finite, thm:idele-class-finite-index-S};
+    reviewer walk: 0 real unreachable pairs, nothing for this node in `--deep`). No \leanok (see below).
+  - Axioms / reachability trace (kernel walk over the full build of the merged tree, same edges as
+    scripts/axiom_sweep.lean, gateway BLOCKED, script /tmp/scratch335/Trace.lean, output
+    /tmp/scratch335/trace_final.txt; re-run on the merged tree main@908975e + this task,
+    /tmp/scratch335/trace_merged2.txt, and on main@52d07e1 + this task,
+    /tmp/scratch335/trace_merged3.txt, same result): `quotientCongruenceSubgroupEquivRayClassGroup` and all 35 helpers
+    reach NO sorryAx (`#print axioms` = [propext, Classical.choice, Quot.sound]);
+    `quotientCongruenceSubgroupEquivRayClassGroup_uniformizer` reaches sorryAx (= [propext, sorryAx,
+    Classical.choice, Quot.sound]), and with the gateway blocked it reaches none: the ONLY direct sorry
+    user in its closure is `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion`
+    (pending upstream/local-cft/0001, gcft-113) — its STATEMENT mentions `LocalField.addVal` at `K_P`,
+    which needs `IsNonarchimedeanLocalField (P.toFinitePlace K).completion`. So by the "Pending upstream"
+    clause the node is done; it gets \leanok at the pin bump (the post-bump adoption sweep).
+  - Instance-search trap found and avoided (recorded in the module docstring): `ContinuousMul
+    w.completion` at a number-field finite place resolves through local-cft's
+    `IsNonarchimedeanLocalField.instIsTopologicalDivisionRing`, i.e. through the gateway (`ContinuousSub`
+    is clean since gcft-115). My first draft of `exists_unitEmbedding_mul_mem_rayIdeles` took continuity
+    at `w.completion` and was sorryAx-tainted (walk: only the gateway); the fix takes continuity of the
+    coordinates of `∏_{v ∈ S} K_v` at a variable index `i : S` (`hcont`, `hcont'`), as
+    `isOpen_congruenceSubgroup` does. The module docstring's older remark (HasFiniteQuotients route) is
+    updated accordingly.
+  - Merge with main@6af1996: one textual conflict, dashboard/upstream-suggestions.md (main's S36–S40
+    kept; this task's entry, S36 on the branch, renumbered **S41**, index row + section). Semantic
+    collision resolved: gcft-132 (main) had meanwhile proved `FractionalIdeal.count_spanSingleton_eq_neg_log_valuation`
+    in Foundations/SIdeles.lean (S38, anchored to thm:idele-class-finite-index-S, no `x ≠ 0` hypothesis),
+    under the very name my branch used for the same lemma: my copy is deleted, the merged tree uses
+    main's (two call sites), the name left my node's \lean{} and thm:idele-class-finite-index-S joined
+    its proof \uses; S41 no longer lists it. dashboard/SUMMARY.md and scripts/.sorry-baseline regenerated
+    on the merged tree (278 = 280 - 2).
+  - Merge with main@908975e (gcft-282, cyclotomic norm group; Lean in InvariantMap/, disjoint from this
+    task): textual conflicts only in dashboard/upstream-suggestions.md (gcft-282 had meanwhile taken S41:
+    main's S41 row and section kept first, this task's entry renumbered S42, index row + section +
+    provenance note), dashboard/SUMMARY.md and scripts/.sorry-baseline (regenerated on the merged tree:
+    277 = main's 279 - 2); blueprint, TechDebt.md, root aggregator and gcft-282's task file auto-merged.
+    Uncommitted docstring fix of the previous session committed first (98e9248: the NSW (8.3.14) map of
+    `toFractionalIdeal` described in words instead of the garbled `I_k → J_k`).
+  - Merge with main@52d07e1 (gcft-123 product formula, Foundations/IdeleNorm.lean; gcft-225 Kummer,
+    SecondInequality/KummerTheory.lean; disjoint from this task, no name collision — grepped for every
+    new name of this task): textual conflicts only in dashboard/upstream-suggestions.md (gcft-123 had
+    meanwhile taken S42: main's S42 row and section kept first, this task's entry renumbered **S43**,
+    index row + section + provenance note — the "S36"/"S41"/"S42" in this task's commit messages and the
+    two bullets above mean S43) and dashboard/SUMMARY.md (regenerated); scripts/.sorry-baseline
+    auto-merged (both sides 277) and re-set on the merged tree: 275 = main's 277 - 2; blueprint,
+    TechDebt.md, dashboard/annotations.json and the gcft-123/gcft-225 task files auto-merged.
+  - Merge with main@d9cae2e (gcft-118, finite adèles locally compact, Foundations/AdeleRing.lean;
+    disjoint from this task, no name collision): conflicts only in the generated dashboard/SUMMARY.md and
+    scripts/.sorry-baseline (both regenerated on the merged tree: 274 = main's 276 - 2);
+    dashboard/upstream-suggestions.md (gcft-118's S5 progress note), blueprint, TechDebt.md and the
+    gcft-118 task file auto-merged; S43 unchanged.
+  - Merge with main@2bef5b2 (gcft-131, the S-unit theorem, Foundations/SUnits.lean; disjoint from this
+    task, no name collision): conflict only in the generated dashboard/SUMMARY.md (regenerated);
+    scripts/.sorry-baseline auto-merged (both sides 274) and re-set on the merged tree: 272 = main's
+    274 - 2; upstream-suggestions (no new S-number: S43 unchanged), blueprint, TechDebt.md and the
+    gcft-131 task file auto-merged.
+  - Upstream suggestion S43 (dashboard/upstream-suggestions.md): `FractionalIdeal.eq_of_count_eq`,
+    `IsDedekindDomain.mem_iff_forall_intValuation_le` and the finite-idèle→ideal map; import-minimal
+    `module` probe (Factorization + AdicValuation/Valuation) axiom-clean, `exact?` under `import Mathlib`
+    fails on both lemmas. local-cft candidate (no proposal filed; small and not blocking):
+    `LocalField.addVal_eq_neg_log` belongs next to local-cft's `LocalField.valuation_eq_zpow_addVal`
+    (UnitsCohomology/Basic.lean), or, specialised to `adicCompletion`, in the gateway proposal's
+    Foundations/AdicCompletion.lean.
+  - Debt: none (0 strict sites; no set_option / erw / seam; the dashboard's soft `change` count is 0 — the
+    three `change`s of a first draft were replaced by `simp only`/`rw` on the exact forms, and by a
+    witness of `U.Nonempty` defined by cases on the place so that it unfolds to the components' units).
+    0 own-module warnings; `#lint in GlobalClassFieldTheory.IdealTheoretic.CongruenceSubgroup`: 0 errors
+    in 40 declarations (15 linters).
+  - Validation on the merged tree (main@6af1996 + this task): `lake build` green (10954 jobs, 0 own-module
+    warnings); `python3 scripts/blueprint_dag_check.py --lean` OK (580 \leanok names resolve; this node
+    is correctly not "ready for \leanok"); `python3 scripts/blueprint_uses_walk.py`: 0 real unreachable
+    pairs (its exit 1 comes from the pre-existing upstream names that are not constants of the
+    environment, unchanged by this task); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
+    (census 278 <= 278, dashboard fresh, AXIOM SWEEP PASS 1634 decls / 308 sorryAx (main 1559 / 310),
+    anchoring and naming OK, 0 own-module warnings, 222 sorry notices, 0 strict, pins OK).
+  - Validation on the merged tree (main@52d07e1 + this task, commit 02434d7): `lake build` green
+    (10976 jobs, 0 own-module warnings); `#print axioms`: the equivalence, `toFractionalIdeal` and
+    `LocalField.addVal_eq_neg_log` = [propext, Classical.choice, Quot.sound], the pin = [propext, sorryAx,
+    Classical.choice, Quot.sound] (/tmp/scratch335/ax_merged3.out), the trace as above;
+    `python3 scripts/blueprint_dag_check.py --lean` OK (643 \leanok names resolve, 302 NEW names
+    realised in-repo; this node correctly not "ready for \leanok"); `python3 scripts/blueprint_uses_walk.py`:
+    0 real unreachable pairs (exit 1 from the same pre-existing upstream names, unchanged by this task);
+    `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 275 <= 275, dashboard fresh,
+    aggregator OK, AXIOM SWEEP PASS 1705 decls / 305 sorryAx, anchoring and naming OK, 0 own-module
+    warnings, 219 sorry notices, 0 strict, pins OK).
+  - Validation on the merged tree (main@d9cae2e + this task, commit 1f1df43): `bash
+    scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (10976 jobs, census 274 <= 274, dashboard fresh,
+    aggregator OK, AXIOM SWEEP PASS 1705 decls / 304 sorryAx, anchoring and naming OK, 0 own-module
+    warnings, 218 sorry notices, 0 strict, pins OK); reachability trace re-run
+    (/tmp/scratch335/trace_merged4.txt): the equivalence and its 35 helpers reach no sorryAx, the pin
+    reaches it only through the gateway.
+  - Validation on the FINAL merged tree (main@2bef5b2 + this task, commit 7c8b870): `bash
+    scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (10976 jobs, census 272 <= 272, dashboard fresh,
+    aggregator OK, AXIOM SWEEP PASS 1712 decls / 302 sorryAx, anchoring and naming OK, 0 own-module
+    warnings, 216 sorry notices, 0 strict, pins OK); reachability trace re-run
+    (/tmp/scratch335/trace_merged5.txt): same result (37 roots sorryAx-free, the pin only through the
+    gateway).
