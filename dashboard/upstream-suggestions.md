@@ -235,7 +235,10 @@ pinned Mathlib `6c9a0a07`.
   gcft-110 / S23); the pairing + correspondence half stays here until tasks 222–225 fix its shape. The `[IsSepClosed Ω]` correction of `Field.kummerPairing_spec` noted above was authorised at that review and
   landed in the task's revision (`2ee036a`): `Field.kummerPairing_spec` is proved axiom-clean under `[IsSepClosed Ω]`,
   `def:kummer-pairing` is `\leanok`, and the general form `Field.kummerPairing_spec_of_forall_exists_pow_eq` is the one
-  a Mathlib PR should state (approved at the second review).
+  a Mathlib PR should state (approved at the second review). *gcft-222 review (2026-11-22):*
+  `thm:kummer-galois-abelian` proved (the three declarations named in **Statement** above, axiom-clean, `\leanok`); M14 in
+  `TechDebt.md` Part IV records the PR shape (drop `_hΔ` and `[HasEnoughRootsOfUnity K n]` from `isGalois_kummerExtension`).
+  Hard node 4 is now (a) closed, (b)–(d) open (tasks 223–225); the PR still waits for them.
 
 ### S10 — extensions of adic completions
 - **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Ramification.lean`.
