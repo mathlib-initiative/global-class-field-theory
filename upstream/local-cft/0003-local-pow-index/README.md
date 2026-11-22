@@ -178,7 +178,8 @@ Otherwise the two declarations clash: `environment already contains
    uses the place-level statement.
 3. The bump itself is the operator's, as always: `lake-manifest.json` and
    `scripts/.dependency-pins` move together. Then run `python3 scripts/sorry_census.py
-   --set-baseline` (369 → 368) and `python3 dashboard/generate.py`, and remove the proposal
+   --set-baseline` (the baseline falls by 1: 369 → 368 at filing, 343 → 342 on `main` at the
+   merge of 2026-11-22) and `python3 dashboard/generate.py`, and remove the proposal
    directory `upstream/local-cft/0003-local-pow-index/` (the dashboard counts open proposals).
 
 The diff was verified in a scratch. The scratch was this repository at main `7ecaccb` with the
@@ -191,6 +192,16 @@ that rev (the simulated bump). Results:
 declarations), and `scripts/blueprint_dag_check.py --lean` printed OK (239 `\leanok` names
 resolve, none of the 357 new ones exists). `git apply --check` of the diff succeeds on the proposal
 commit.
+
+**Refreshed at the merge with `main` (2026-11-22).** On `main`, proposal 0002's task rewrote the
+last line of the `thm:kummer-unramified-criterion` proof. That line is the leading context of this
+diff's last hunk, so the diff as first filed no longer applied. The diff below was regenerated on
+the merged tree, the same way as the first version: `git diff` of the adopted files, without the
+`diff --git`/`index` lines and the hunk function context. The same method reproduces the first
+version byte for byte on the proposal commit. The 52 `+`/`-` lines of the two versions are
+identical; three hunk headers and that one context line differ. `git apply --check` passes on the
+merged tree with no offset. If proposal 0002's adoption is applied first, use the stacked diff of
+the next section instead.
 
 ```diff
 --- a/GlobalClassFieldTheory/SecondInequality/LocalIndices.lean
@@ -214,7 +225,7 @@ commit.
  The Kummer extension `K_v(a^{1/n})` is `Field.kummerExtension` of `⟨a⟩ K_vˣⁿ` inside `K_vˢᵉᵖ`, with
  local-cft's extended valuative relation `LocalField.valuativeRelOfFinite`. The normalised
  absolute value `|n|_v = q^{-v(n)}` is written through the residue field cardinality and
-@@ -81,18 +83,6 @@
+@@ -88,18 +90,6 @@
        a ∈ (powMonoidHom n : Kˣ →* Kˣ).range :=
    sorry
  
@@ -235,7 +246,7 @@ commit.
  namespace IsGlobalField.Place
 --- a/blueprint/src/content.tex
 +++ b/blueprint/src/content.tex
-@@ -1679,10 +1679,13 @@
+@@ -1784,10 +1784,13 @@
  \begin{definition}[Local Kummer and Artin--Schreier tools (local-cft)]
  \label{def:local-kummer}
  \lean{LocalField.exists_forall_exists_pow_eq, LocalField.finiteIndex_range_powMonoidHom,
@@ -252,8 +263,156 @@ commit.
  \end{definition}
  
  \begin{definition}[Kummer extensions and the Kummer pairing]
-@@ -1741,21 +1744,21 @@
- extension; conversely in an unramified extension $v(\alpha)\in\Z$ forces $n\mid v(a)$.
+@@ -1856,21 +1859,21 @@
+ $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
+ \end{proof}
+ 
+-\begin{theorem}[Index of $n$-th powers in local fields]
++\begin{theorem}[Index of $n$-th powers at the places of a global field]
+ \label{thm:local-pow-index}
+-\lean{LocalField.index_range_powMonoidHom, IsGlobalField.Place.index_range_powMonoidHom}
++\lean{IsGlobalField.Place.index_range_powMonoidHom}
+ \uses{def:local-kummer, def:local-field, def:place, def:global-field}
+-For a nonarchimedean local field $K_v$ and $n$ invertible in $K_v$,
+-$[K_v^\times:K_v^{\times n}]=n\cdot\#\mu_n(K_v)/\lvert n\rvert_v$; at an infinite place,
+-$[\R^\times:\R^{\times n}]=\gcd(n,2)$ and $[\C^\times:\C^{\times n}]=1$. (Not in NSW; standard.
+-Dependency change for local-cft, which already proves finiteness: the nonarchimedean statement is
+-proved upstream by the proposal \texttt{upstream/local-cft/0003-local-pow-index}, local-cft node
+-\texttt{thm:pow-subgroup-index}.)
++For a place $v$ of a global field $K$ and $n$ invertible in $K$,
++$[K_v^\times:K_v^{\times n}]=n\cdot\#\mu_n(K_v)/\lvert n\rvert_v$ with the normalised absolute value;
++at an infinite place, $[\R^\times:\R^{\times n}]=\gcd(n,2)$ and $[\C^\times:\C^{\times n}]=1$.
++(Not in NSW; standard.)
+ \end{theorem}
+ \begin{proof}
+-Herbrand-quotient argument for the trivial action: $q_{0,n}(K_v^\times)=q_{0,n}(\Z)q_{0,n}(\OO_v^\times)$
+-and $q_{0,n}(\OO_v^\times)=q_{0,n}(U^{(m)})$ for small open $U^{(m)}\cong\OO_v$ (logarithm), with
+-$q_{0,n}(\OO_v)=1/\lvert n\rvert_v$ (NSW (1.7.5)--(1.7.6) for $q_{0,n}$).
++At a finite place $K_v$ is a nonarchimedean local field and this is local-cft's
++\texttt{LocalField.index\_range\_powMonoidHom} (Definition~\ref{def:local-kummer}), as
++$\lvert n\rvert_v=q_v^{-v(n)}$. At a real place $\R^{\times n}$ is $\R_{>0}$ for $n$ even and
++$\R^\times$ for $n$ odd, while $\#\mu_n(\R)=\gcd(n,2)$ and $\lvert n\rvert_v=n$; at a complex place
++$\C^{\times n}=\C^\times$, $\#\mu_n(\C)=n$ and $\lvert n\rvert_v=n^2$.
+ \end{proof}
+ 
+ \begin{theorem}[Frobenius elements generate abelian Galois groups]
+```
+
+## Adoption together with 0002-kummer-unramified-criterion
+
+global-class-field-theory's proposal `upstream/local-cft/0002-kummer-unramified-criterion/` is
+filed against the same local-cft rev `3a963635f`, so one pin bump may adopt both proposals. Their
+adoption diffs edit the same lines: the `\lean{}` list and prose of `def:local-kummer` in
+`blueprint/src/content.tex`, and the module docstring of
+`GlobalClassFieldTheory/SecondInequality/LocalIndices.lean`. Also, 0002's adoption proves
+`LocalField.finrank_kummer_eq_one_iff`, whose `sorry` is the leading context of the deletion hunk
+above. So neither diff applies after the other, in either order. Each applies alone.
+
+If 0002's adoption diff is applied first (at an earlier bump, or first at the same bump), apply
+this stacked diff instead of the one above. It makes the same edits on 0002's text. It drops the
+plain diff's "`thm:kummer-unramified-criterion` is a dependency-change candidate for local-cft",
+because 0002's adoption makes that sentence untrue. If this proposal is adopted first and 0002
+later, 0002's diff fails at the same places and needs the same rebase.
+
+The stacked diff was verified in scratches:
+
+* Upstream, the two series compose. 0002's `series.patch` and this one, concatenated in that order,
+  pass `scripts/upstream_check.sh local-cft` (`KEEP_SCRATCH=1`). `git am --3way` applies both
+  commits (5 files). Then local-cft's own gate on the result prints `LOCAL-CFT GATE PASS`: build
+  green (10457 jobs), census 0 ≤ 0, dashboard fresh, aggregator OK, `AXIOM SWEEP PASS — 963
+  project decls scanned, 0 use sorryAx`, anchoring and naming OK, 0 own-module notices. The
+  detector lists 12 header lines (this proposal's 7 and 0002's 5), all `+theorem`, with no `-`
+  line. Both patches touch local-cft's `blueprint/src/content.tex`, in different places.
+* `git apply --check` of the stacked diff passes, with no offset, on the merged tree with 0002's
+  diff applied. A `git merge-file --diff3` of the two single adoptions over the merged tree has 2
+  conflict regions per file. Outside them, the stacked result contains all of that union's text,
+  in order.
+* In that scratch, `LocalIndices.lean` was compiled with `lean` and the lakefile's `leanOptions`.
+  `LEAN_PATH` was this repository's `lake env printenv LEAN_PATH`, with local-cft's build directory
+  replaced by the scratch's. After both adoptions (0002's diff, then this one) the file compiles
+  with 0 errors and one `declaration uses sorry` notice, for gcft-228's
+  `IsGlobalField.Place.index_range_powMonoidHom`. `#print axioms` gives `[propext,
+  Classical.choice, Quot.sound]` for `LocalField.isUnramified_kummer_iff`,
+  `LocalField.finrank_kummer_eq_one_iff`, their helpers
+  `Field.kummerExtension_closure_singleton_sup_eq_adjoin` and
+  `Valuation.valuationSubring_unitGroup_eq_range`, and `LocalField.index_range_powMonoidHom`. The
+  last one now resolves to the module `LocalClassFieldTheory.Existence.Kummer`. Against the same
+  scratch, the un-adopted file and the file with only 0002's diff applied both fail with
+  "`LocalField.index_range_powMonoidHom` has already been declared". With only the plain diff
+  above applied, the file compiles with three `sorry` notices: 0002's two declarations, not yet
+  adopted, and gcft-228's.
+* `scripts/blueprint_dag_check.py` (220 nodes, 50 `\leanok`) and `scripts/blueprint_anchor.py`
+  pass on the blueprint after both adoptions.
+
+The stacked diff is fenced as `udiff`, so that extracting "the ```` ```diff ```` block" of this
+README still gives the plain diff above.
+
+```udiff
+--- a/GlobalClassFieldTheory/SecondInequality/LocalIndices.lean
++++ b/GlobalClassFieldTheory/SecondInequality/LocalIndices.lean
+@@ -27,7 +27,7 @@
+ * `LocalField.isUnramified_kummer_iff`, `LocalField.finrank_kummer_eq_one_iff`, with the helpers
+   `Field.kummerExtension_closure_singleton_sup_eq_adjoin` (`K((⟨a⟩ Kˣⁿ)^{1/n}) = K(α)` for
+   `αⁿ = a`) and `Valuation.valuationSubring_unitGroup_eq_range`.
+-* `LocalField.index_range_powMonoidHom`, `IsGlobalField.Place.index_range_powMonoidHom`.
++* `IsGlobalField.Place.index_range_powMonoidHom`.
+ 
+ ## Implementation notes
+ 
+@@ -36,8 +36,9 @@
+ `LocalField.isUnramified_iff_of_pow_eq_of_adjoin_eq_top` and
+ `IntermediateField.adjoin_simple_eq_bot_iff_mem_range_powMonoidHom` (landed from the dependency
+ change `upstream/local-cft/0002-kummer-unramified-criterion`), transported along
+-`K_v(a^{1/n}) = K_v(α)`. The index of `n`-th powers is a dependency-change candidate for local-cft
+-(which proves the finiteness of `[K_vˣ : K_vˣⁿ]`, `LocalField.finiteIndex_range_powMonoidHom`).
++`K_v(a^{1/n}) = K_v(α)`. The index of `n`-th powers of a nonarchimedean local field is local-cft's
++`LocalField.index_range_powMonoidHom` (node `def:local-kummer`), next to its finiteness
++`LocalField.finiteIndex_range_powMonoidHom`; `thm:local-pow-index` is its place-level form.
+ The Kummer extension `K_v(a^{1/n})` is `Field.kummerExtension` of `⟨a⟩ K_vˣⁿ` inside `K_vˢᵉᵖ`, with
+ local-cft's extended valuative relation `LocalField.valuativeRelOfFinite`. The normalised
+ absolute value `|n|_v = q^{-v(n)}` is written through the residue field cardinality and
+@@ -166,18 +167,6 @@
+   rw [Field.kummerExtension_closure_singleton_sup_eq_adjoin K _ n a hα₀,
+     IntermediateField.finrank_eq_one_iff, adjoin_simple_eq_bot_iff_mem_range_powMonoidHom n hα₀]
+ 
+-/-- **Index of `n`-th powers**: for `n` invertible in `K_v`,
+-`[K_vˣ : K_vˣⁿ] = n · #μ_n(K_v) / |n|_v = n · #μ_n(K_v) · q^{v(n)}`. (Not in NSW; standard.
+-Proved in local-cft by the dependency-change proposal `upstream/local-cft/0003-local-pow-index`,
+-with this exact statement; this sorried copy is deleted at the pin bump.) -/
+--- blueprint: thm:local-pow-index
+-theorem index_range_powMonoidHom (n : ℕ) (hn : (n : K) ≠ 0) :
+-    (powMonoidHom n : Kˣ →* Kˣ).range.index =
+-      n * Nat.card (rootsOfUnity n K) *
+-        Nat.card (IsLocalRing.ResidueField (valuation K).integer) ^
+-          (addVal K (Additive.ofMul (Units.mk0 (n : K) hn))).toNat :=
+-  sorry
+-
+ end LocalField
+ 
+ namespace IsGlobalField.Place
+--- a/blueprint/src/content.tex
++++ b/blueprint/src/content.tex
+@@ -1784,12 +1784,15 @@
+ \begin{definition}[Local Kummer and Artin--Schreier tools (local-cft)]
+ \label{def:local-kummer}
+ \lean{LocalField.exists_forall_exists_pow_eq, LocalField.finiteIndex_range_powMonoidHom,
+-  LocalField.artinSchreierSymbol, LocalField.artinSchreierRange,
++  LocalField.index_range_powMonoidHom, LocalField.artinSchreierSymbol,
++  LocalField.artinSchreierRange,
+   LocalField.isUnramified_iff_of_pow_eq_of_adjoin_eq_top,
+   IntermediateField.adjoin_simple_eq_bot_iff_mem_range_powMonoidHom}
+ \leanok
+-Units close to $1$ are $n$-th powers ($n$ invertible), $K^{\times n}$ has finite index, and the
+-Artin--Schreier symbol and range of a local field of characteristic $p$; the unramified Kummer
++Units close to $1$ are $n$-th powers ($n$ invertible), $K^{\times n}$ has finite index, in fact
++$[K^\times:K^{\times n}]=n\cdot\#\mu_n(K)\cdot q^{v_K(n)}=n\cdot\#\mu_n(K)/\lvert n\rvert_K$
++(\texttt{LocalField.index\_range\_powMonoidHom}), and the Artin--Schreier symbol and range of a
++local field of characteristic $p$; the unramified Kummer
+ criterion: for $n$ invertible in the residue field, $\mu_n\subseteq K$ and $L=K(\alpha)$ with
+ $\alpha^n=a$, $L/K$ is unramified iff $a\in\OO_K^\times K^{\times n}$, and $K(\alpha)=K$ iff
+ $a\in K^{\times n}$. (local-cft.)
+@@ -1864,21 +1867,21 @@
+ $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
  \end{proof}
  
 -\begin{theorem}[Index of $n$-th powers in local fields]

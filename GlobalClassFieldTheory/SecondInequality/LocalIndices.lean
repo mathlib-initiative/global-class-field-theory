@@ -55,8 +55,12 @@ namespace LocalField
 variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
 
 /-- **Unramified Kummer extensions of local fields**: for `n` invertible in the residue field and
-`μ_n ⊆ K_v`, `K_v(a^{1/n}) / K_v` is unramified iff `a ∈ 𝒪_vˣ K_vˣⁿ`. (Not in NSW; standard.
-Dependency-change candidate for local-cft.) -/
+`μ_n ⊆ K_v`, `K_v(a^{1/n}) / K_v` is unramified iff `a ∈ 𝒪_vˣ K_vˣⁿ`. (Not in NSW; standard.)
+Pending dependency change: the proposal `upstream/local-cft/0002-kummer-unramified-criterion/`
+adds the criterion to local-cft for any `L = K_v(α)` with `αⁿ = a`
+(`LocalField.isUnramified_iff_of_pow_eq_of_adjoin_eq_top`); this declaration stays `sorry` until
+the pin bump, which proves it from that theorem and `K_v(a^{1/n}) = K_v(α)` (the proposal's README
+spells out the adoption diff). -/
 -- blueprint: thm:kummer-unramified-criterion
 theorem isUnramified_kummer_iff (n : ℕ) [HasEnoughRootsOfUnity K n]
     (hn : valuation K (n : K) = 1) (a : Kˣ)
@@ -72,7 +76,10 @@ theorem isUnramified_kummer_iff (n : ℕ) [HasEnoughRootsOfUnity K n]
   sorry
 
 /-- `K_v(a^{1/n}) = K_v` iff `a ∈ K_vˣⁿ` (for `n` invertible in the residue field and
-`μ_n ⊆ K_v`). -/
+`μ_n ⊆ K_v`). Pending dependency change: the proposal
+`upstream/local-cft/0002-kummer-unramified-criterion/` adds `K(α) = K ↔ a ∈ Kˣⁿ` for `αⁿ = a`
+(`IntermediateField.adjoin_simple_eq_bot_iff_mem_range_powMonoidHom`, any field `K ⊇ μ_n`); this
+declaration stays `sorry` until the pin bump, which proves it from that theorem. -/
 -- blueprint: thm:kummer-unramified-criterion
 theorem finrank_kummer_eq_one_iff (n : ℕ) [HasEnoughRootsOfUnity K n]
     (hn : valuation K (n : K) = 1) (a : Kˣ) :

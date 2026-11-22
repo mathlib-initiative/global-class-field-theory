@@ -173,3 +173,41 @@ notes: |
     in its summary next to a detector listing 7 lines. It now runs in the current shell, so the
     summary shows the real count. This matters for the operator's auto-merge policy, which
     requires 0.
+  - MERGE WITH MAIN (2026-11-22; orchestrator merge race, not a re-do of the task). `main` @
+    7e450d0 is merged into this branch: gcft-108, gcft-103, gcft-226, gcft-143, gcft-201,
+    gcft-101, gcft-191, gcft-331, gcft-105, gcft-107, gcft-119, gcft-127, gcft-111, gcft-106 and
+    gcft-102, plus the operator commit 8a75859 (a task file only). `main` moved six times during the
+    resolution, and each attempt was redone against the new `main`, so there is one merge commit.
+    Four files conflicted, all bookkeeping: scripts/upstream_gate_lib.sh, dashboard/SUMMARY.md,
+    dashboard/upstream-suggestions.md and TechDebt.md. In the gate library, gcft-201 had landed
+    the same subshell fix as 8134977, and only the comment differs, so `main`'s file is taken.
+    8134977 therefore has no net effect on the merged tree, and the TOOLING FIX above stands as
+    `main`'s identical code. SUMMARY.md and scripts/.sorry-baseline are regenerated: census 343 =
+    `main`'s baseline, because this task moves no sorry, and the dashboard differs from `main`'s
+    only by the third open proposal. The gcft-227 review's S15 is now S20, since `main` holds
+    S15–S19. TechDebt.md follows the union rule, with a Part II merge note and a Part III merge
+    entry.
+  - ADOPTION DIFF REFRESHED. On `main`, gcft-226 rewrote the last line of the
+    thm:kummer-unramified-criterion proof. That line is the leading context of the README diff's
+    last hunk, so the diff no longer applied. It is regenerated on the merged tree: the same 52
+    change lines, with 3 hunk headers and 1 context line different. It applies with no offset.
+    The README's part 3 now says the baseline falls by 1 (343 -> 342 on this tree).
+  - JOINT BUMP WITH 0002. Proposal 0002 (gcft-226) is also a local-cft proposal against
+    3a963635f. Its adoption diff edits the same lines as this one: def:local-kummer's \lean{}
+    list and prose, and the module docstring of LocalIndices.lean. It also proves
+    finrank_kummer_eq_one_iff, whose `sorry` is the context of the deletion hunk. So neither diff
+    applies after the other. The README now has a stacked variant, fenced `udiff`, to apply after
+    0002's diff. Verification:
+    (i) The two series, concatenated in landing order, pass upstream_check.sh: git am --3way
+    applies both, LOCAL-CFT GATE PASS, 963 decls with 0 sorryAx, 12 `+theorem` header lines and
+    no `-` line.
+    (ii) In that scratch, LocalIndices.lean after both adoptions compiles with only gcft-228's
+    sorry notice, and every adopted name is axiom-clean. The un-adopted file and the file with
+    only 0002 adopted fail with "has already been declared".
+    (iii) blueprint_dag_check.py and blueprint_anchor.py pass on the blueprint after both
+    adoptions.
+  - MERGED-TREE GATE: GLOBAL-CFT GATE PASS (census 343 <= 343; 1071 decls, 467 reach sorryAx;
+    275 sorry notices; 0 own-module warnings). These are `main`'s figures, since this task adds
+    no declaration. `lake env lean` of LocalIndices.lean shows exactly its 4 sorry notices.
+    blueprint_dag_check.py is OK, tend-task verify is OK, and all three open proposals'
+    adoption diffs apply to the merged tree.

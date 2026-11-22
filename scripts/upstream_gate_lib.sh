@@ -409,8 +409,8 @@ ugl_run_gate() {
   esac
 
   ugl_step "(gate) statement-change detector ($(git -C "$scratch" rev-parse --short "$base" 2>/dev/null)..HEAD, *.lean)"
-  # Run in THIS shell (not in a `$(...)` subshell), so that the count it sets in
-  # UGL_HEADERS_CHANGED reaches the summary below.
+  # Called in THIS shell (not in a `$(...)` substitution or a pipeline): `ugl_statement_headers`
+  # sets UGL_HEADERS_CHANGED, which a subshell would discard, so the summary always said 0.
   ugl_statement_headers "$scratch" "$base" > "$logdir/statement-headers.txt"
   cat -- "$logdir/statement-headers.txt"
 
