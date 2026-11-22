@@ -147,3 +147,7 @@ notes: |
   `IsGlobalField.FinitePlace.exists_padic_ringEquiv` to move between `K_v` and `ℚ_[p]`.
   Upstream suggestion S41 (`dashboard/upstream-suggestions.md`: the `ℤ_[p]`/`ℚ_[p]` lemmas,
   three import-minimal probes run). Census: main @ 6af1996 280 -> 279 (-1, the task's target).
+  Merged-tree gate (main @ 6af1996 + gcft-282): GLOBAL-CFT GATE PASS -- 10976 jobs, census 279 <= 279,
+  AXIOM SWEEP 1602 decls / 309 sorryAx (main: 1559 / 310), 223 sorry notices (main: 224), 0 own-module
+  warnings, 0 strict sites, 0 soft (`change`/`convert`) sites, pins OK; `blueprint_dag_check.py
+  --lean` OK (608 `\leanok` names resolve: 259 upstream + 349 in-repo, all axiom-clean).
