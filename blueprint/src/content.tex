@@ -759,12 +759,20 @@ gives no Galois action and no topological lemmas on the id\`eles. (Mathlib.)
 \label{def:idele-class-group}
 \lean{IsGlobalField.AdeleRing, IsGlobalField.IdeleGroup, IsGlobalField.IdeleClassGroup,
   IsGlobalField.IdeleGroup.unitEmbedding, IsGlobalField.IdeleGroup.principalSubgroup,
-  IsGlobalField.IdeleClassGroup.ofCompletion}
-\uses{def:place, def:global-field}
+  IsGlobalField.IdeleClassGroup.ofCompletion, IsGlobalField.AdeleRing.evalRingHom,
+  IsGlobalField.AdeleRing.mulSingle, IsGlobalField.IdeleGroup.component,
+  IsGlobalField.IdeleGroup.ofCompletion}
+\leanok
+\uses{def:place, def:global-field, thm:global-valuation-subring-dvr}
 \texttt{IsGlobalField.AdeleRing K := Πʳ v : Place K, [v.completion, v.integers]} (cofinite
-restricted product, with its ring structure and restricted-product topology);
-\texttt{IdeleGroup K := (AdeleRing K)ˣ}; \texttt{IdeleGroup.unitEmbedding : Kˣ →* IdeleGroup K} is
-the diagonal embedding, \texttt{principalSubgroup} its range;
+restricted product, with its ring structure and restricted-product topology), with the evaluations
+\texttt{AdeleRing.evalRingHom v : AdeleRing K →+* v.completion} and the embeddings
+\texttt{AdeleRing.mulSingle v : v.completion →* AdeleRing K} ($x$ at $v$, $1$ elsewhere);
+\texttt{IdeleGroup K := (AdeleRing K)ˣ}, with the components \texttt{IdeleGroup.component v} and
+the embeddings \texttt{IdeleGroup.ofCompletion v : (v.completion)ˣ →* IdeleGroup K};
+\texttt{IdeleGroup.unitEmbedding : Kˣ →* IdeleGroup K} is the diagonal embedding (an element of $K$
+is integral at almost all places, Theorem~\ref{thm:global-valuation-subring-dvr}),
+\texttt{principalSubgroup} its range;
 \texttt{IdeleClassGroup K := IdeleGroup K ⧸ principalSubgroup} ($=C_K$), and
 \texttt{IdeleClassGroup.ofCompletion v : (v.completion)ˣ →* IdeleClassGroup K}. (NSW VIII~\S1:
 $I_k=\prod'_\mathfrak p k_\mathfrak p^\times$ with respect to the unit groups, $C_k=I_k/k^\times$.)
@@ -773,20 +781,56 @@ $I_k=\prod'_\mathfrak p k_\mathfrak p^\times$ with respect to the unit groups, $
 \begin{theorem}[Comparison with Mathlib's number-field ad\`eles]
 \label{thm:nf-adele-ring-equiv}
 \lean{NumberField.AdeleRing.isGlobalFieldRingEquiv, NumberField.IdeleClassGroup.isGlobalFieldMulEquiv,
-  NumberField.AdeleRing.isGlobalFieldRingEquiv_apply}
-\uses{def:adele-ring, def:idele-class-group, thm:nf-places, def:global-field}
+  NumberField.AdeleRing.isGlobalFieldRingEquiv_apply,
+  NumberField.AdeleRing.toIsGlobalFieldAdeleRing,
+  NumberField.AdeleRing.toIsGlobalFieldAdeleRing_apply_inl,
+  NumberField.AdeleRing.ofIsGlobalFieldAdeleRing,
+  NumberField.AdeleRing.ofIsGlobalFieldAdeleRing_toIsGlobalFieldAdeleRing,
+  NumberField.AdeleRing.toIsGlobalFieldAdeleRing_ofIsGlobalFieldAdeleRing,
+  NumberField.AdeleRing.continuous_ofIsGlobalFieldAdeleRing,
+  NumberField.AdeleRing.continuous_toIsGlobalFieldAdeleRing,
+  NumberField.AdeleRing.isGlobalFieldRingEquiv_symm_apply,
+  NumberField.AdeleRing.isGlobalFieldRingEquiv_ofAdicCompletion,
+  NumberField.AdeleRing.isGlobalFieldRingEquiv_ofCompletion,
+  NumberField.IdeleClassGroup.isGlobalFieldMulEquiv_ofAdicCompletion,
+  NumberField.IdeleClassGroup.isGlobalFieldMulEquiv_ofCompletion}
+\leanok
+\uses{def:adele-ring, def:idele-class-group, thm:nf-places, def:global-field,
+  thm:height-one-to-finite-place}
 For a number field $K$ there is a ring isomorphism and homeomorphism
 $\mathtt{NumberField.AdeleRing}\ (\OO_K)\ K\cong\mathtt{IsGlobalField.AdeleRing}\ K$ compatible
-with the diagonal embeddings of $K$ and the embeddings of completions; it induces
-$\mathtt{NumberField.IdeleClassGroup}\ (\OO_K)\ K\cong\mathtt{IsGlobalField.IdeleClassGroup}\ K$.
-(Not in NSW; this is how Mathlib's objects are reused, Remark~\ref{rem:lean-conventions}, item 6.)
+with the diagonal embeddings of $K$ (a continuous $K$-algebra isomorphism) and the embeddings of
+completions (\texttt{isGlobalFieldRingEquiv\_ofAdicCompletion}, \texttt{\_ofCompletion}); it induces
+$\mathtt{NumberField.IdeleClassGroup}\ (\OO_K)\ K\cong\mathtt{IsGlobalField.IdeleClassGroup}\ K$,
+again compatible with the embeddings of the completions. Componentwise
+(\texttt{isGlobalFieldRingEquiv\_apply}, \texttt{\_symm\_apply}): the component at the finite place
+\texttt{toFinitePlace v} is the image of the $v$-component under the completion isomorphism
+$\phi_v$ of Theorem~\ref{thm:height-one-to-finite-place}, and the archimedean components are
+unchanged. (Not in NSW; this is how Mathlib's objects are reused,
+Remark~\ref{rem:lean-conventions}, item 6.)
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:height-one-to-finite-place}
 Reindex the finite part along \texttt{NumberField.finitePlaceEquiv} and the completion isomorphisms
-of Theorem~\ref{thm:height-one-to-finite-place}, which match the integer rings; the infinite parts
-agree. A restricted product over $I\oplus J$ is the product of the restricted products over $I$ and
-$J$ (here $J$ finite).
+$\phi_v$ of Theorem~\ref{thm:height-one-to-finite-place}, which match the integer rings; the
+infinite parts agree. Concretely, the inverse map $a\mapsto((a_w)_{w\mid\infty},
+(\phi_v^{-1}(a_{\mathtt{toFinitePlace}\,v}))_v)$ (\texttt{ofIsGlobalFieldAdeleRing}) is a
+$K$-algebra map: Mathlib's \texttt{RestrictedProduct.mapAlongRingHom} along the injection
+$v\mapsto\mathtt{toFinitePlace}\,v$ (the $\phi_v^{-1}$ carry the integers to $\OO_v$), continuous by
+\texttt{RestrictedProduct.mapAlong\_continuous}. The forward map (\texttt{toIsGlobalFieldAdeleRing})
+puts $\phi_v(x_v)$ at \texttt{toFinitePlace v}, reindexing along the bijection
+\texttt{finitePlaceEquiv} (\texttt{Equiv.piCongrLeft}); it is integral almost everywhere because the
+$\phi_v$ preserve the integers, and the two maps are mutually inverse because the $\phi_v$ are. The
+forward map is additive, being inverse to a ring map, so it is continuous as soon as it is
+continuous at $0$; and on the open neighbourhood of $0$ formed by the ad\`eles integral at every
+finite place (the $\OO_v$ are open) it factors through the structure map
+$\prod_v\OO_v\to\Ad_K$, componentwise continuously. Being a $K$-algebra isomorphism, it maps the
+principal id\`eles onto the principal id\`eles, so it induces the isomorphism of id\`ele class
+groups. Compatibility with the embeddings of completions is a componentwise check
+($\phi_v(1)=1$, and \texttt{toFinitePlace} is injective). (Deviation from the scaffold's sketch:
+no general ``restricted product over $I\oplus J$'' lemma is needed, the reindexing being done by
+hand on the two summands.)
 \end{proof}
 
 \begin{definition}[Function-field ad\`eles as a product]
@@ -1050,13 +1094,33 @@ of $K$ and their identification with the units of the $S$-integers. (Mathlib.)
 
 \begin{definition}[$S$-units]
 \label{def:s-units}
-\lean{IsGlobalField.sUnits, IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff}
+\lean{IsGlobalField.sUnits, IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff,
+  IsGlobalField.mem_sUnits, ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem}
 \uses{def:s-ideles, def:global-field}
+\leanok
 For a set $S$ of places, $K_S^\times=\{x\in K^\times:x\in\OO_v^\times\text{ for all finite }v\notin S\}$
 (\texttt{IsGlobalField.sUnits K S : Subgroup Kˣ}); $x\in K_S^\times$ iff its principal id\`ele lies in
 $J_{K,S}$. For number fields with $S\supseteq\Sinf$ this is Mathlib's \texttt{Set.unit} along
-\texttt{NumberField.finitePlaceEquiv}. (NSW VIII~\S3: $\OO^\times_{K,S}$.)
+\texttt{NumberField.finitePlaceEquiv}. (NSW VIII~\S3: $\OO^\times_{K,S}$, the unit group of the ring
+of $S$-integers $\OO_{K,S}=\{a\in K: v_\mathfrak P(a)\ge0\text{ for all }\mathfrak P\notin S\}$.)
+Explicitly, $x\in K_S^\times$ iff $x$ and $x^{-1}$ lie in the valuation subring $v\subseteq K$ for
+every finite place $v\notin S$ (\texttt{mem\_sUnits}); for a valuation subring $A$ of a field,
+$x\in A^\times$ iff $x\in A$ and $x^{-1}\in A$
+(\texttt{ValuationSubring.mem\_unitGroup\_iff\_mem\_and\_inv\_mem}). Deviation from NSW: $S$ need not
+be nonempty or contain $\Sinf$; the infinite places impose no condition on either side.
 \end{definition}
+\begin{proof}
+\leanok
+\uses{thm:global-valuation-subring-dvr}
+Both sides are conditions at the places $v\notin S$: by \texttt{mem\_sIdeles} the principal id\`ele
+of $x$ lies in $J_{K,S}$ iff its components $x$ and $x^{-1}$ at every $v\notin S$ lie in $\OO_v$,
+and by \texttt{mem\_sUnits} $x\in K_S^\times$ iff $x$ and $x^{-1}$ lie in the valuation subring $v$
+at every finite $v\notin S$. At a finite place $v$, an element of $K$ lies in $\OO_v\subseteq K_v$ iff
+it lies in $v$ (Theorem~\ref{thm:global-valuation-subring-dvr},
+\texttt{FinitePlace.algebraMap\_mem\_integers\_iff}); at an infinite place $\OO_v=K_v$ and there is
+no condition. For the valuation subring: $x\in A^\times$ iff $v_A(x)=1$, iff $v_A(x)\le1$ and
+$v_A(x^{-1})=v_A(x)^{-1}\le1$.
+\end{proof}
 
 \begin{definition}[Dirichlet's unit theorem]
 \label{def:dirichlet-unit}
@@ -1832,15 +1896,49 @@ and $[L_w:K_v]\le2$; an isomorphism into it therefore sends every nonzero class 
 
 \begin{theorem}[Archimedean Brauer groups]
 \label{thm:arch-brauer}
-\lean{NumberField.InfinitePlace.inv_inf, NumberField.InfinitePlace.inv_res, Real.brauerAddEquiv}
-\uses{def:arch-inv}
+\lean{NumberField.InfinitePlace.inv_inf, NumberField.InfinitePlace.inv_res, Real.brauerAddEquiv,
+  Real.coe_brauerAddEquiv_of_ne_zero, Real.eq_brauerAddEquiv,
+  Real.coe_brauerAddEquiv_apply_layer_of_ne_zero, Real.natCard_algEquivSeparableClosure,
+  Real.fixedFieldBotAlgEquiv, Real.finiteDimensional_separableClosure,
+  Complex.isZero_tateProfinite_unitsRep_two, Complex.isAlgClosure, OpenNormalSubgroup.instBot,
+  OpenNormalSubgroup.coe_bot, OpenNormalSubgroup.instOrderBot,
+  groupCohomology.galoisUnitsMap_eq_galoisUnitsIso_hom}
+\uses{def:arch-inv, def:units-layer-bridge, def:absolute-galois}
+\leanok
 $\Br(\R)\cong\cyc2$ (\texttt{tateProfinite (SeparableClosure.unitsRep ℝ) 2 ≃+ cyclicTarget 2}),
+sending every nonzero class, also of every layer $H^2(G_\R/U,((\R^{\mathrm{sep}})^\times)^U)$, to
+$\tfrac12$, and the unique such isomorphism (\texttt{Real.eq\_brauerAddEquiv});
 $\Br(\C)=0$; the archimedean $\inv$ satisfies the inflation and restriction identities of
 \texttt{LocalField.inv\_inf}/\texttt{LocalField.inv\_res} (restriction from $\R$ to $\C$ is
 multiplication by $2$, i.e.\ zero). (NSW (7.2.17).)
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{def:arch-local-field, def:galois-units-rep}
 All finite Galois extensions of $\R$ are $\R$ and $\C$; the layer $\C/\R$ carries $H^2\cong\cyc2$.
+\emph{Inflation and restriction.} Both identities hold at $0$. A class $x\ne0$ of
+$H^2(\Gal(L_w/K_v),L_w^\times)$ forces $L_w/K_v=\C/\R$ (at $w$ unramified over $K$ the group
+$\Gal(L_w/K_v)$ is trivial, \texttt{IsUnramified.subsingleton\_groupCohomology}), and then
+$\inv(x)=\tfrac12$ (\texttt{coe\_inv\_of\_ne\_zero}). For $w'\mid w$ the place $w'$ is complex, so
+$L_w\to L'_{w'}$ is an isomorphism; a change-of-layer map along isomorphisms of fields is the
+transport \texttt{groupCohomology.galoisUnitsIso}
+(\texttt{groupCohomology.galoisUnitsMap\_eq\_galoisUnitsIso\_hom}), so $\infl x\ne0$ and both sides
+are $\tfrac12$. For $v'\mid v$: if $[K'_{v'}:K_v]=1$ the restriction is an isomorphism in the same way
+and both sides are $\tfrac12$; if $[K'_{v'}:K_v]=2$ then $v'$ is complex, $L_w/K'_{v'}$ is trivial,
+$\res x=0$, and $2\cdot\tfrac12=0$.
+\emph{$\Br(\R)$.} $\C$ is an algebraic closure of $\R$, so $\R^{\mathrm{sep}}\cong\C$
+(\texttt{IsAlgClosure.equiv}) is finite over $\R$, the Krull topology of $G_\R$ is discrete and the
+trivial subgroup is the least open normal subgroup (\texttt{OpenNormalSubgroup.instOrderBot}): the
+terminal index of CFT\_clean's finite layer system, whose colimit $\Br(\R)$ is therefore its layer
+(the coprojection is an isomorphism). Local-cft's layer bridge
+(\texttt{SeparableClosure.quotientCohH2UnitsIso}) identifies that layer with
+$H^2(\Gal(\R^{\mathrm{sep}}/\R),(\R^{\mathrm{sep}})^\times)$, the transport along
+$\R^{\mathrm{sep}}\cong\C$ with $H^2(\Gal(\C/\R),\C^\times)$, and \texttt{Complex.invReal} gives
+$\cyc2$. Uniqueness: $\cyc2$ has a single nonzero element, $\tfrac12$. Layers: $\#G_\R=2$, so an open
+normal subgroup is $G_\R$, whose layer is the cohomology of the trivial group, or $1$, whose layer is
+terminal; every layer injects into $\Br(\R)$.
+\emph{$\Br(\C)$.} $\C$ is algebraically closed, so $\Gal(\C^{\mathrm{sep}}/\C)=1$, the trivial
+subgroup is again terminal, and its layer is the cohomology of the trivial group.
 \end{proof}
 
 \begin{theorem}[Archimedean Herbrand quotients]
@@ -3426,10 +3524,29 @@ quotients), and $\mathrm{Cl}(\OO_K)$ is finite.
 \label{def:congruence-subgroup}
 \lean{NumberField.Modulus.congruenceSubgroup, NumberField.Modulus.isOpen_congruenceSubgroup}
 \uses{def:modulus, def:s-ideles, def:idele-class-group, thm:nf-places, def:global-field}
+\leanok
 $C_K^\mathfrak m\le C_K$ is the image of $\prod_{v\mid\mathfrak m_f}U_v^{(n_v)}\times\prod_{v\in\mathfrak m_\infty}
 \R_{>0}\times\prod_{\text{other }v}\OO_v^\times$ (resp.\ $K_v^\times$ at the other infinite places); it is open.
-(NSW (8.3.14) proof: $U_k$.)
+(NSW (8.3.14) proof: $U_k$.) Explicitly, \texttt{congruenceSubgroup} is the image under $J_K\to C_K$ of
+the id\`eles $\alpha$ with $\alpha_v\in\OO_v^\times$ and $v(\alpha_v-1)\ge n_v$ at every finite place
+$v$ (the place of a height-one prime $\mathfrak p$ of $\OO_K$, $n_v$ the exponent of $\mathfrak p$ in
+$\mathfrak m_f$; no congruence condition when $n_v=0$) and $\alpha_v>0$ at the real places of
+$\mathfrak m_\infty$. These id\`eles form a subgroup: for units $x,y$ of $\OO_v$,
+$xy-1=x(y-1)+(x-1)$ and $x^{-1}-1=-x^{-1}(x-1)$, so $v(xy-1)$ and $v(x^{-1}-1)$ are $\ge n_v$ when
+$v(x-1)$ and $v(y-1)$ are.
 \end{definition}
+\begin{proof}
+\leanok
+Openness (\texttt{isOpen\_congruenceSubgroup}): the quotient map $J_K\to C_K$ is open, so it suffices
+that the subgroup of id\`eles above is a neighbourhood of $1$ (an open subgroup). Near $1$ an id\`ele
+lies in the open subgroup $J_{K,\emptyset}$ (\texttt{isOpen\_sIdeles}), i.e.\ is a unit at every finite
+place. The remaining conditions are finitely many: $v(\alpha_v-1)\ge n_v$ at the primes
+$v\mid\mathfrak m_f$ (finitely many, $\mathfrak m_f\ne0$) is open, being the preimage under the
+continuous map $\alpha\mapsto\alpha_v-1$ of the closed ball $\{x\in K_v: v(x)\ge n_v\}$, which is open
+(Mathlib's \texttt{Valued.isOpen\_closedBall}; the radius is a value of the surjective valuation of
+$K_v$); and $\alpha_v>0$ at the real places of $\mathfrak m_\infty$ is open by continuity of
+$\alpha\mapsto\alpha_v\in K_v\cong\R$.
+\end{proof}
 
 \begin{theorem}[Congruence subgroups are cofinal]
 \label{thm:congruence-subgroups-basis}
