@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-194-arch-brauer
 title: "Ch3 Archimedean: Archimedean Brauer groups; inv_inf / inv_res at infinite places"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-193-arch-inv
@@ -60,3 +60,93 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 3 in 3 declaration(s). No worker session yet.
+
+  Worker session (2026-11-22). All three listed sorries are gone, axiom-clean ([propext,
+  Classical.choice, Quot.sound] by #print axioms for all 15 \lean{} names of thm:arch-brauer, and the
+  kernel walk below never reaches sorryAx); signatures unchanged (statement shapes of
+  LocalField.inv_inf / inv_res kept verbatim).
+
+  (1) inv_inf / inv_res, as the gcft-193 notes and the TechDebt Part II entry prescribe: through the
+  value pin coe_inv_of_ne_zero (+ map_zero), never unfolding `inv`. A class x ≠ 0 forces w ramified
+  over K (else IsUnramified.subsingleton_groupCohomology makes H² = 0). inv_inf: w complex ⇒ w'
+  complex ⇒ w' unramified over L (Mathlib isUnramified_iff + LiesOver.comap_eq) ⇒ finrank 1 ⇒
+  L_w → L'_{w'} bijective; the inflation is then an isomorphism, so both sides are 1/2. inv_res:
+  v' unramified over K ⇒ [K'_{v'}:K_v] = 1, K_v → K'_{v'} bijective, the restriction an isomorphism,
+  both sides 1/2 (and 1 • ·); v' ramified ⇒ [K'_{v'}:K_v] = 2 (IsRamified.finrank_eq_two), w
+  unramified over K' ⇒ H²(Gal(L_w/K'_{v'}), ·) = 0, LHS = 0 = 2 • qmod (1/2). The one new tool is
+  groupCohomology.galoisUnitsMap_eq_galoisUnitsIso_hom: local-cft's change-of-layer map along
+  bijective K → L, M → N IS gcft-193's galoisUnitsIso along RingEquiv.ofBijective (map_congr: the
+  restriction σ|_M is f⁻¹ ∘ σ ∘ f by AlgEquiv.restrictNormal_commutes; the coefficient maps agree by
+  rfl), placed right after galoisUnitsIso in its groupCohomology block.
+
+  (2) Real.brauerAddEquiv (sorry-valued data, pin taxonomy (iii)) — explicit construction, the
+  blueprint's "the layer ℂ/ℝ carries H² ≅ (1/2)ℤ/ℤ": eqToIso (CFT_clean tateProfinite_of_pos: Br(ℝ)
+  = colim of finiteLayerSystem) ≪≫ (asIso (colimit.ι _ (op ⊥))).symm (the layer of the trivial
+  subgroup is the TERMINAL index: Mathlib's isIso_ι_of_isTerminal with isInitialBot.op) ≪≫ local-cft's
+  SeparableClosure.quotientCohH2UnitsIso ℝ ⊥ ≪≫ galoisUnitsIso (RingEquiv.refl ℝ) along
+  Real.fixedFieldBotAlgEquiv : fixedField ⊥ ≃ₐ[ℝ] ℂ (fixedField_bot, topEquiv, IsAlgClosure.equiv),
+  then Complex.invReal. No Classical.choice witness of a spec, no Nonempty destructured (the only
+  choice is inside Mathlib's IsAlgClosure.equiv, a construction). ⊥ is open because ℝˢᵉᵖ/ℝ is finite
+  (new instance Real.finiteDimensional_separableClosure via IsAlgClosure.equiv, then Mathlib's
+  krullTopology_discreteTopology_of_finiteDimensional), with the new general instances
+  OpenNormalSubgroup.instBot / instOrderBot [DiscreteTopology G] (+ coe_bot, all @[to_additive]) and
+  Complex.isAlgClosure : IsAlgClosure ℝ ℂ (missing in Mathlib). Pins proved against it:
+  coe_brauerAddEquiv_of_ne_zero (nonzero ↦ 1/2), eq_brauerAddEquiv (uniqueness as a theorem), and
+  the layer pin coe_brauerAddEquiv_apply_layer_of_ne_zero (for EVERY open normal U, a nonzero class
+  of H²(G_ℝ/U, ((ℝˢᵉᵖ)ˣ)^U) goes to 1/2 — the layers inject; #G_ℝ = 2
+  (natCard_algEquivSeparableClosure) so U = ⊥ (coprojection iso) or U = ⊤ (layer = cohomology of the
+  trivial group)), the analogue of LocalField.brauerAddEquiv_apply_layer + the value pin. Elaboration
+  note: `⊥` must carry the type ascription `(⊥ : OpenNormalSubgroup Gal(SeparableClosure ℝ/ℝ))` as the
+  argument of quotientCohH2UnitsIso, else `Bot ?m` is synthesised before the expected type is known
+  and times out.
+
+  (3) Node completeness: the node's statement also claims Br(ℂ) = 0, which had no Lean name; added
+  Complex.isZero_tateProfinite_unitsRep_two (Gal(ℂˢᵉᵖ/ℂ) trivial by IsSepClosed.algebraMap_surjective,
+  same terminal-layer argument) so that \leanok covers the whole statement.
+
+  Blueprint: thm:arch-brauer \lean{} lists all 15 names (3 scaffold + 12 new, every one with
+  `-- blueprint: thm:arch-brauer` directly above it); \leanok on the statement and on the proof;
+  statement \uses{def:arch-inv, def:units-layer-bridge, def:absolute-galois} (the last two: tateProfinite
+  / unitsRep / OpenNormalSubgroup occur in the statements; both reused \leanok nodes, no task edge);
+  proof \uses{def:arch-local-field, def:galois-units-rep}; proof text expanded (inf/res argument,
+  terminal layer, uniqueness, layers, Br(ℂ)); statement text adds uniqueness + layers. Module
+  docstring updated (main definitions/statements, implementation notes; only normResidueMulEquiv
+  remains sorry-valued). No unrelated declaration touched or reordered.
+
+  Census: 319 -> 316 on the branch (−3, exactly the listed sorries; no helper sorried); 312 (main @
+  a8f934f) − 3 = 309 on the merged tree. Debt: 0 markers added (no erw / set_option / seam / change /
+  convert / local instance; annotations.json untouched); 0 own-module warnings. Inherited: kernel walk
+  (type + value edges, env.find?) of the 15 names: 72 957 constants, 2 900 in CFT_clean, 31 in
+  local-cft, 122 in-repo, sorryAx not reached; against the gcft-193 baseline (all of
+  Archimedean.Basic ∪ the 18 def:arch-inv names ∪ the TYPES of the three scaffold statements) only 3
+  new CFT_clean constants (ContinuousCohomology.tateProfinite_of_pos, tateProfinite.eq_1,
+  instNormal_cFT) and 23 new local-cft constants (the units layer bridge quotientCohH2UnitsIso /
+  quotientUnitsHom / galoisUnitsMap / isIso_map_of_mulEquiv and their aux proofs; local-cft carries 0
+  strict / 0 respectT).
+
+  Upstream: S30 in dashboard/upstream-suggestions.md (numbered S27 on the branch; renumbered at the
+  merge with main @ a8f934f, where gcft-114 / gcft-175 / gcft-142 hold S27–S29): OpenNormalSubgroup
+  Bot / OrderBot for discrete groups, IsAlgClosure ℝ ℂ, FiniteDimensional ℝ (SeparableClosure ℝ);
+  import-minimal module probes axiom-clean (Mathlib.Topology.Algebra.OpenSubgroup alone for the
+  first; Analysis.Complex.Polynomial.Basic + FieldTheory.IsAlgClosed.Basic (+ FieldTheory.IsSepClosed)
+  for the others), not-in-Mathlib greps empty. galoisUnitsMap_eq_galoisUnitsIso_hom goes with S26 /
+  local-cft's GaloisUnitsMap.lean once galoisUnitsIso is upstream. No dependency change is NEEDED
+  (nothing copied or redefined), so no upstream/ proposal was filed; the "profinite cohomology of a
+  finite Galois group is its bottom layer" step (terminal index) is a CFT_clean candidate if a second
+  user appears.
+
+  Sync: merged main @ a8f934f (gcft-113, gcft-114, gcft-142, gcft-175, gcft-223); conflicts only in
+  dashboard/SUMMARY.md, scripts/.sorry-baseline (regenerated on the merged tree: 309) and
+  dashboard/upstream-suggestions.md (union: main's S27–S29 first, this task's entry renumbered S30);
+  content.tex and the Lean files auto-merged.
+
+  Validation on the merged tree: `lake build` green (10938 jobs, 0 own-module warnings, 243 sorry
+  notices); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 309 <= 309; AXIOM SWEEP
+  PASS — 1352 project decls scanned, 333 use sorryAx (main: 336); 0 strict sites; pins cft=e73f1a8
+  localClassFieldTheory=3a96363 mathlib=6c9a0a0); `python3 scripts/blueprint_dag_check.py --lean` ->
+  OK (66 \leanok nodes = 35 reused + 31 in-repo; all 450 \leanok names resolve, 208 in-repo
+  axiom-clean; its info line lists def:idele-class-group, def:global-ramification and
+  def:global-dirichlet-density as ready for \leanok — not this task's nodes, untouched); `python3
+  scripts/blueprint_uses_walk.py`: every hit of the five main thm:arch-brauer names is same-node or
+  direct (def:arch-inv); the script's FAIL is the 5 aux-cache artifacts of other nodes (0 real pairs,
+  as on main), and the --deep walk lists no pair involving thm:arch-brauer.

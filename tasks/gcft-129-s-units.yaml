@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-129-s-units
 title: "Ch0 Foundations: S-units and their principal idèles"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-127-s-ideles
@@ -63,4 +63,71 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session 2026-11-22 (detached HEAD at main @e95bb0f, which already contained gcft-114) — COMPLETE. The one
+  listed sorry is gone: `IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff` is sorry-free and axiom-clean
+  (`#print axioms`: propext, Classical.choice, Quot.sound — on the branch and on the merged tree), signature
+  byte-identical to the scaffold's (the `theorem` lines are untouched in the diff). Census 316 -> 315 on the branch
+  (delta -1); 309 (main @5557f05) - 1 = 308 on the merged tree. Strict debt 0 -> 0 (no marker, no annotation, no
+  `change`/`convert`, no `set_option`, no seam); no import added; no dependency proposal (Mathlib + in-repo only:
+  the kernel closure of the three declarations touches no CFT_clean / local-cft constant, the module imports neither).
+
+  Route (the task's "unfold both sides place by place"; the node had no proof environment, one is added to that
+  effect):
+  - Left side: gcft-127's `IdeleGroup.mem_sIdeles` — at every `v ∉ S` the components of the principal idèle of `x`
+    and of its inverse lie in `𝒪_v`. Right side: new `IsGlobalField.mem_sUnits` — at every finite `v` with
+    `Sum.inl v ∉ S`, `x ∈ v` and `x⁻¹ ∈ v` (`simp only [sUnits, Subgroup.mem_iInf, …]` with the new generic
+    `ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem : x ∈ A.unitGroup ↔ ↑x ∈ A ∧ ↑x⁻¹ ∈ A`, one `rw` chain through
+    `mem_unitGroup_iff`, `le_antisymm_iff`, `Units.val_inv_eq_inv_val`, `valuation_le_one_iff`,
+    `Valuation.one_le_val_iff`).
+  - Finite places: gcft-114's `FinitePlace.algebraMap_mem_integers_iff` (`algebraMap K K_v y ∈ 𝒪_v ↔ y ∈ v`), applied
+    to the two components, which ARE `algebraMap K K_v ↑x` and `algebraMap K K_v ↑x⁻¹` by definition (`Units.map` of
+    the diagonal `Algebra K (AdeleRing K)`; closed by unification, no rewrite, no `change`). The `Finset`/`Set`
+    coercion of `S` is definitional (`Finset.mem_coe` is `Iff.rfl`).
+  - Infinite places: `Place.integers (.inr w) = ⊤`, closed by `trivial` (definitional). Deliberately not
+    `Subring.mem_top`: as gcft-114's notes (3) record, instance synthesis does not find the pattern-matching instances
+    of `Place.lean` on a constructor-applied place (`NonAssocRing (Place.completion (Sum.inr w))` fails), and
+    `Subring.mem_top` needs one. Downstream tasks evaluating `Place.completion` at `.inl`/`.inr` will meet the same
+    quirk (a `@[simp]`/`rfl` API `Place.integers_inr : Place.integers (.inr w) = ⊤` with the instance spelled out
+    would be the clean fix; not added here, out of scope).
+
+  What landed (`GlobalClassFieldTheory/Foundations/SIdeles.lean`; all `-- blueprint: def:s-units`, all in that node's
+  `\lean{}`): the target; `IsGlobalField.mem_sUnits` (`K` implicit via `variable {K} in`, mirroring `mem_sIdeles`;
+  API for the downstream S-unit nodes: gcft-132's kernel of `J_{K,S} -> C_K` — which should import
+  `unitEmbedding_mem_sIdeles_iff` rather than re-prove it, as the gcft-127 review already said —, gcft-203's Galois
+  stability of `L_Sˣ`, the Chevalley step); `ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem` (Mathlib-shaped,
+  `_root_`, upstream suggestion S31; not `@[simp]`, its left side being that of Mathlib's simp lemma
+  `mem_unitGroup_iff`). The two helpers sit between `sUnits` and the target, immediately above their users; module
+  docstring Implementation notes extended by one sentence; NSW citations in all three docstrings (VIII §3 p. 452:
+  `𝒪_{K,S} = {a ∈ K : v_𝔓(a) ≥ 0 for all 𝔓 ∉ S}`, re-read in the NSW text; `J_{K,S}` = the `I_K^S` of the proof of
+  (8.1.2)) and the deviation (`S` need not contain `S_∞`; irrelevant on both sides). Both helper names absent upstream:
+  `exact?` in a scratch with `import Mathlib` fails on the generic statement in both inverse forms (`↑x⁻¹`, `(↑x)⁻¹`).
+
+  Blueprint: `def:s-units` — `\lean{}` += `IsGlobalField.mem_sUnits`, `ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem`;
+  `\leanok` on the statement; new `proof` environment with `\leanok` and `\uses{thm:global-valuation-subring-dvr}` (the
+  direct use of `FinitePlace.algebraMap_mem_integers_iff`; also reachable on main since gcft-116 added the label to
+  `def:idele-class-group`'s statement `\uses`); statement text extended (NSW's `𝒪_{K,S}`, the two helpers, the
+  deviation). Statement `\uses` unchanged. Upstream suggestion **S31** (filed as S28 on the branch; renumbered at the
+  merge below, gcft-175, gcft-142 and gcft-116 having taken S28–S30 on main): index row + body entry, with an
+  import-minimal probe (statement + proof verbatim with the single import `Mathlib.RingTheory.Valuation.ValuationSubring`,
+  axiom-clean).
+
+  Merge of main @5557f05 (gcft-223, gcft-113, gcft-175, gcft-142, gcft-116) into the branch: conflicts only in
+  `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` (regenerated on the merged tree: 308 = 309 - 1) and
+  `dashboard/upstream-suggestions.md` (main's S28–S30 kept first, this task's entry renumbered S31 in the index and the
+  body; the two `S28` mentions in `SIdeles.lean` docstrings updated to S31); Lean (incl. gcft-116's rewrite of
+  `Foundations/AdeleRing.lean`) and blueprint auto-merged; the proof needed no change.
+
+  Validation (merged tree = main @5557f05 + this branch): `lake build` -> Build completed successfully (10938 jobs),
+  0 `error:`, 0 own-module warnings, 242 anchored `declaration uses sorry` notices; `python3 dashboard/generate.py`
+  (308 sorries, strict 0, 6 open proposals); `python3 scripts/sorry_census.py --set-baseline` (308); `bash
+  scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 308 <= 308, dashboard fresh, aggregator OK, AXIOM SWEEP
+  PASS 1330 project decls / 332 sorryAx — main @5557f05: 1325 / 333 per gcft-116's notes, i.e. exactly the target
+  leaves the sorryAx list —, anchoring OK, naming OK, 0 strict sites, pins cft=e73f1a8 localClassFieldTheory=3a96363
+  mathlib=6c9a0a0). `python3 scripts/blueprint_dag_check.py --lean` -> OK (464 `\leanok` names resolve: 242 reused
+  upstream, 222 proved in-repo, axiom-clean; `def:s-units` counted proved in-repo). `python3
+  scripts/blueprint_uses_walk.py` (review tool) -> reviewer walk 0 real unreachable pairs (5 aux-cache artifacts); every
+  hit of the three `def:s-units` names is same-node / direct / reachable-only (its FAIL line is the pre-existing list
+  of 9 upstream `\lean{}` names outside the root's import closure — `Set.unit`, `IsKrasner.krasner`, … — none added
+  here).

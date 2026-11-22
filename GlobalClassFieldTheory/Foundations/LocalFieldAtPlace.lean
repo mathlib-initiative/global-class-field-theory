@@ -21,6 +21,7 @@ before `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCom
 ## Main definitions
 
 * `IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletion`: `R ⧸ v ≃+* κ(𝒪_v)`.
+* `RatFunc.invert`: the automorphism `t ↦ t⁻¹` of `F(t)`.
 
 ## Main statements
 
@@ -33,7 +34,14 @@ before `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCom
 * `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion`: the gateway.
 * `IsGlobalField.isDiscreteValuationRing_of_ne_top`,
   `IsGlobalField.FinitePlace.finite_residueField`,
-  `IsGlobalField.Place.eventually_algebraMap_mem_integers`: the places of a global field.
+  `IsGlobalField.Place.eventually_algebraMap_mem_integers`: the places of a global field; on the
+  way `IsDedekindDomain.HeightOneSpectrum.finite_residueField_valuationSubringAtPrime` (the residue
+  field of `R_v` is `R ⧸ v`),
+  `IsDedekindDomain.HeightOneSpectrum.finite_setOf_notMem_valuationSubringAtPrime` (`x ∈ R_v` for
+  almost all `v`) and `IsGlobalField.exists_isSeparable_functionField_mem` (a separable
+  presentation over `𝔽_p(t)` with `t` in a given valuation subring).
+* `Ring.HasFiniteQuotients.of_isDiscreteValuationRing`: a discrete valuation ring with finite
+  residue field has finite quotients.
 * `IsGlobalField.FinitePlace.instHasFiniteQuotients`,
   `IsGlobalField.FinitePlace.instIsNonarchimedeanLocalFieldCompletion`: completions of global fields
   at finite places are local fields.
@@ -43,12 +51,30 @@ before `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCom
 This file formalises the section "Places and completions" (second half) of blueprint chapter
 `chap:foundations` (nodes `thm:adic-residue-finite`, `thm:adic-locally-compact`,
 `thm:adic-is-local-field`, `thm:global-valuation-subring-dvr`, `thm:finite-place-local-field`).
-The gateway instance is a dependency-change candidate for local-cft (spec brief §4); it is built
-here first. The compactness of `𝒪_v` is Mathlib's criterion
+The gateway instance is a dependency change for local-cft (spec brief §4), filed as
+`upstream/local-cft/0001-adic-completion-local-field`: local-cft's new
+`LocalClassFieldTheory/Foundations/AdicCompletion.lean` proves it, with the same name and
+statement, together with the chain `ker_residue_comp_algebraMap_adicCompletionIntegers` …
+`instLocallyCompactSpaceAdicCompletion` of this file (same names, statements and proofs). Until
+the pin bump the gateway stays `sorry` here; the bump deletes the eight declarations of
+`namespace IsDedekindDomain.HeightOneSpectrum` below and imports that module instead (the
+proposal's README spells out the diff). The compactness of `𝒪_v` is Mathlib's criterion
 `Valued.integer.compactSpace_iff_completeSpace_and_isDiscreteValuationRing_and_finite_residueField`;
 the discreteness of the valuation of `K_v` it needs is restated inside the proof, because Mathlib
 proves it in `NumberTheory/NumberField/Completion/FinitePlace.lean`, which this file does not
 import (upstream suggestion S10).
+
+A valuation subring `A ≠ K` of a global field is the localisation `R_v` of a Dedekind domain `R`
+with finite quotients at a height-one prime: `R = 𝓞 K` for a number field, and for a function field
+`R` is the ring of integers of a separable presentation over `𝔽_p(t)` in which `t ∈ A`. Such a
+presentation exists because `t ∉ A` forces `t⁻¹ ∈ A`, and twisting by `RatFunc.invert`
+(`t ↦ t⁻¹`) keeps the image `𝔽_p(t) = 𝔽_p(t⁻¹)`; so the residue fields at the places over `∞` are
+reached without the finite quotients of `FunctionField.ringOfIntegersAtInfinity`.
+
+The gateway applies at a finite place `v` of a global field with `R = v` itself, the discrete
+valuation ring of the place: it has finite quotients because its residue field is finite, a nonzero
+ideal of a discrete valuation ring being a power `𝔪ⁿ` of the maximal ideal, with `v ⧸ 𝔪ⁿ` finite
+(`Ring.HasFiniteQuotients.of_isDiscreteValuationRing`, upstream suggestion S34).
 
 ## References
 
@@ -179,44 +205,266 @@ instance instLocallyCompactSpaceAdicCompletion [Ring.HasFiniteQuotients R] :
 /-- **The gateway.** For a Dedekind domain `R` with finite quotients and fraction field `K`, and a
 height-one prime `v`, the completion `K_v` (with Mathlib's `ValuativeRel` and
 `IsValuativeTopology`) is a nonarchimedean local field. (NSW VII §1's standing hypothesis on
-`k_𝔭`. Dependency-change candidate: belongs in local-cft next to
-`LocalField.isNonarchimedeanLocalField_of_finite`; built here first.) -/
+`k_𝔭`.) Pending dependency change: the proposal
+`upstream/local-cft/0001-adic-completion-local-field/` adds this instance, with this name and
+statement, to local-cft (`LocalClassFieldTheory/Foundations/AdicCompletion.lean`, next to
+`LocalField.isNonarchimedeanLocalField_of_finite`), proved there from the locally compact
+space above and a uniformiser of `v`; this declaration stays `sorry` until the pin bump, which
+deletes it (the proposal's README spells out the adoption diff). -/
 -- blueprint: thm:adic-is-local-field
 instance instIsNonarchimedeanLocalFieldAdicCompletion [Ring.HasFiniteQuotients R] :
     IsNonarchimedeanLocalField (v.adicCompletion K) :=
   sorry
 
+/-- The residue field of the localisation `R_v = valuationSubringAtPrime K v` of a Dedekind domain
+`R` at a height-one prime `v` is `R ⧸ v` (`IsLocalization.AtPrime.equivQuotMaximalIdeal`, `v` being
+maximal), hence finite if `R` has finite quotients. (Not in NSW; standard.) -/
+-- blueprint: thm:global-valuation-subring-dvr
+theorem finite_residueField_valuationSubringAtPrime [Ring.HasFiniteQuotients R] :
+    Finite (IsLocalRing.ResidueField (v.valuationSubringAtPrime K)) :=
+  have : Finite (R ⧸ v.asIdeal) := Ring.HasFiniteQuotients.finiteQuotient v.ne_bot
+  have := v.isMaximal
+  .of_equiv _ (IsLocalization.AtPrime.equivQuotMaximalIdeal v.asIdeal _).toEquiv
+
+variable (R) {K} in
+/-- An element `x` of the fraction field `K` of a Dedekind domain `R` lies in the localisation
+`R_v = valuationSubringAtPrime K v` for all but finitely many height-one primes `v`: `x ∉ R_v` means
+`v(x) > 1`, which happens only on the finite support of `x` (`HeightOneSpectrum.Support.finite`).
+(Not in NSW; standard.) -/
+-- blueprint: thm:global-valuation-subring-dvr
+theorem finite_setOf_notMem_valuationSubringAtPrime (x : K) :
+    {v : HeightOneSpectrum R | x ∉ v.valuationSubringAtPrime K}.Finite :=
+  (Support.finite R x).subset fun v (hv : x ∉ v.valuationSubringAtPrime K) ↦ by
+    rwa [valuationSubringAtPrime_eq_valuationSubring, Valuation.mem_valuationSubring_iff,
+      not_le] at hv
+
 end IsDedekindDomain.HeightOneSpectrum
+
+namespace RatFunc
+
+open scoped Polynomial
+
+variable {F : Type*} [Field F]
+
+variable (F) in
+/-- `t⁻¹` is transcendental over `F` in `F(t)`, since `t` is (`IsAlgebraic.inv_iff`). (Not in NSW;
+standard.) -/
+-- blueprint: thm:global-valuation-subring-dvr
+theorem transcendental_inv_X : Transcendental F (X⁻¹ : RatFunc F) :=
+  fun h ↦ transcendental_X (IsAlgebraic.inv_iff.mp h)
+
+/-- The `F`-algebra automorphism of `F(t)` sending `t` to `t⁻¹`, the rational-function analogue of
+`LaurentPolynomial.invert`: the extension to the fraction field of `p ↦ p(t⁻¹)`, which is injective
+on `F[t]` since `t⁻¹` is transcendental (`transcendental_inv_X`). It is an involution. (Not in NSW;
+standard. It exchanges the places `0` and `∞` of `F(t)`.) -/
+-- blueprint: thm:global-valuation-subring-dvr
+def invert : RatFunc F ≃ₐ[F] RatFunc F :=
+  have hinj := transcendental_iff_injective.mp (transcendental_inv_X F)
+  have hσ (p : F[X]) :
+      IsFractionRing.liftAlgHom (K := RatFunc F) hinj (algebraMap F[X] (RatFunc F) p) =
+        Polynomial.aeval X⁻¹ p :=
+    IsFractionRing.lift_algebraMap hinj p
+  have hσσ : (IsFractionRing.liftAlgHom (K := RatFunc F) hinj).comp
+      (IsFractionRing.liftAlgHom hinj) = AlgHom.id F _ :=
+    AlgHom.toRingHom_injective <| IsFractionRing.ringHom_ext (A := F[X]) fun p ↦ by
+      have hX := hσ Polynomial.X
+      rw [algebraMap_X, Polynomial.aeval_X] at hX
+      simp only [AlgHom.coe_toRingHom, AlgHom.comp_apply, AlgHom.id_apply]
+      rw [hσ, ← Polynomial.aeval_algHom_apply, map_inv₀, hX, inv_inv, ← algebraMap_X,
+        Polynomial.aeval_algebraMap_apply, Polynomial.aeval_X_left_apply]
+  AlgEquiv.ofAlgHom _ _ hσσ hσσ
+
+/-- `invert` sends a polynomial `p(t)` to `p(t⁻¹)`. -/
+-- blueprint: thm:global-valuation-subring-dvr
+theorem invert_algebraMap (p : F[X]) :
+    invert (algebraMap F[X] (RatFunc F) p) = Polynomial.aeval X⁻¹ p :=
+  IsFractionRing.lift_algebraMap (transcendental_iff_injective.mp (transcendental_inv_X F)) p
+
+/-- `invert` sends `t` to `t⁻¹`. -/
+-- blueprint: thm:global-valuation-subring-dvr
+@[simp]
+theorem invert_X : invert (X : RatFunc F) = X⁻¹ := by
+  simpa using invert_algebraMap (F := F) Polynomial.X
+
+/-- `invert` is an involution. -/
+-- blueprint: thm:global-valuation-subring-dvr
+@[simp]
+theorem invert_symm : (invert (F := F)).symm = invert :=
+  rfl
+
+end RatFunc
 
 namespace IsGlobalField
 
+open scoped NumberField Polynomial
+
+/-- A global field of characteristic `p > 0` has, for every valuation subring `A`, a finite
+separable presentation over `𝔽_p(t)` in which `t ∈ A`. (Not in NSW; standard.)
+
+Take a separating transcendental `t` (`exists_isSeparable_functionField`). If `t ∉ A`, then
+`t⁻¹ ∈ A`, and twisting the embedding `𝔽_p(t) → K` by the automorphism `t ↦ t⁻¹` of `𝔽_p(t)`
+(`RatFunc.invert`) gives a presentation with the same image, hence again finite and separable, in
+which `t` is sent to `t⁻¹`. -/
+-- blueprint: thm:global-valuation-subring-dvr
+theorem exists_isSeparable_functionField_mem (K : Type*) [Field K] [IsGlobalField K] (p : ℕ)
+    [Fact p.Prime] [CharP K p] (A : ValuationSubring K) :
+    ∃ _ : Algebra (RatFunc (ZMod p)) K, FiniteDimensional (RatFunc (ZMod p)) K ∧
+      Algebra.IsSeparable (RatFunc (ZMod p)) K ∧ algebraMap (RatFunc (ZMod p)) K RatFunc.X ∈ A := by
+  obtain ⟨alg, hfin, hsep⟩ := exists_isSeparable_functionField K p
+  by_cases hX : algebraMap (RatFunc (ZMod p)) K RatFunc.X ∈ A
+  · exact ⟨alg, hfin, hsep, hX⟩
+  -- `t⁻¹ ∈ A`: twist the embedding by `t ↦ t⁻¹`; the image, hence finiteness and separability, stay
+  let e : RatFunc (ZMod p) ≃ₐ[ZMod p] RatFunc (ZMod p) := RatFunc.invert
+  let f : RatFunc (ZMod p) →+* K := (algebraMap (RatFunc (ZMod p)) K).comp e.toRingEquiv.toRingHom
+  have he : f.comp e.symm.toRingEquiv.toRingHom =
+      (RingEquiv.refl K).toRingHom.comp (algebraMap (RatFunc (ZMod p)) K) :=
+    RingHom.ext fun y ↦ congrArg (algebraMap _ K) (e.apply_symm_apply y)
+  refine ⟨f.toAlgebra,
+    @Module.Finite.of_equiv_equiv _ _ _ _ _ _ _ _ alg f.toAlgebra e.symm.toRingEquiv (.refl K) he
+      hfin,
+    @Algebra.IsSeparable.of_equiv_equiv _ _ _ _ _ _ _ _ alg f.toAlgebra e.symm.toRingEquiv
+      (.refl K) he hsep, ?_⟩
+  rw [RingHom.algebraMap_toAlgebra]
+  simpa [f, e] using (A.mem_or_inv_mem _).resolve_left hX
+
 variable {K : Type*} [Field K] [IsGlobalField K]
 
+/-- A valuation subring `A ≠ K` of a global field is a discrete valuation ring with finite residue
+field: it contains a Dedekind domain `R` with finite quotients and fraction field `K`, so it is the
+localisation `R_v` at the height-one prime `v = 𝔪_A ∩ R`
+(`HeightOneSpectrum.exists_valuationSubringAtPrime_eq`), a discrete valuation ring with residue
+field `R ⧸ v` (`HeightOneSpectrum.finite_residueField_valuationSubringAtPrime`). For a number field
+`R = 𝓞 K`, which every valuation subring contains; for a function field `R` is the ring of integers
+of a separable presentation over `𝔽_p(t)` with `t ∈ A` (`exists_isSeparable_functionField_mem`),
+which has finite quotients. (NSW VIII §1, implicit: "primes of `k`".) -/
+-- blueprint: thm:global-valuation-subring-dvr
+theorem isDiscreteValuationRing_and_finite_residueField_of_ne_top (A : ValuationSubring K)
+    (hA : A ≠ ⊤) : IsDiscreteValuationRing A ∧ Finite (IsLocalRing.ResidueField A) := by
+  obtain _ | ⟨p, _, alg, hfin⟩ := IsGlobalField.out (K := K)
+  · -- number fields: `A ⊇ 𝓞 K`
+    obtain ⟨v, rfl⟩ := HeightOneSpectrum.exists_valuationSubringAtPrime_eq hA
+      (NumberField.RingOfIntegers.algebraMap_mem_valuationSubring A)
+    exact ⟨(HeightOneSpectrum.toFinitePlace K v).property,
+      v.finite_residueField_valuationSubringAtPrime K⟩
+  -- function fields: `A ⊇ ringOfIntegers` for a separable presentation with `t ∈ A`
+  have : CharP K p := charP_of_injective_algebraMap (algebraMap (RatFunc (ZMod p)) K).injective p
+  clear hfin alg
+  obtain ⟨_, _, _, hX⟩ := exists_isSeparable_functionField_mem K p A
+  let : Algebra (ZMod p)[X] K :=
+    ((algebraMap (RatFunc (ZMod p)) K).comp (algebraMap (ZMod p)[X] _)).toAlgebra
+  have : IsScalarTower (ZMod p)[X] (RatFunc (ZMod p)) K := .of_algebraMap_eq fun _ ↦ rfl
+  obtain ⟨v, rfl⟩ := HeightOneSpectrum.exists_valuationSubringAtPrime_eq hA
+    (FunctionField.algebraMap_ringOfIntegers_mem_of_X_mem hX)
+  exact ⟨(HeightOneSpectrum.toFinitePlace K v).property,
+    v.finite_residueField_valuationSubringAtPrime K⟩
+
 /-- In a global field every valuation subring `A ≠ K` is a discrete valuation ring, so the finite
-places are exactly the nontrivial valuation subrings (NSW VIII §1, implicit: "primes of `k`"). -/
+places are exactly the nontrivial valuation subrings (NSW VIII §1, implicit: "primes of `k`"). It
+is the localisation of `𝓞 K` (number fields) or of the ring of integers of a suitable separable
+presentation over `𝔽_p(t)` (function fields) at a height-one prime
+(`isDiscreteValuationRing_and_finite_residueField_of_ne_top`). -/
 -- blueprint: thm:global-valuation-subring-dvr
 theorem isDiscreteValuationRing_of_ne_top (A : ValuationSubring K) (hA : A ≠ ⊤) :
     IsDiscreteValuationRing A :=
-  sorry
+  (isDiscreteValuationRing_and_finite_residueField_of_ne_top A hA).1
 
-/-- Every finite place of a global field has finite residue field. -/
+/-- Every finite place of a global field has finite residue field: it is `R ⧸ v` for a Dedekind
+domain `R` with finite quotients and a height-one prime `v` of `R`
+(`isDiscreteValuationRing_and_finite_residueField_of_ne_top`; a discrete valuation subring is not
+`K`). (NSW VIII §1, implicit.) -/
 -- blueprint: thm:global-valuation-subring-dvr
 theorem FinitePlace.finite_residueField (v : FinitePlace K) :
     Finite (IsLocalRing.ResidueField v.val) :=
-  sorry
+  have hv : v.val ≠ ⊤ := by
+    rw [Ne, ValuationSubring.eq_top_iff, not_not]
+    infer_instance
+  (isDiscreteValuationRing_and_finite_residueField_of_ne_top v.val hv).2
+
+omit [IsGlobalField K] in
+/-- An element `x ∈ K` lies in the integers `𝒪_v` of the completion `K_v` at a finite place `v` iff
+it lies in the valuation subring `v`: the valuation of `K_v` restricts to the adic valuation of `K`
+at the maximal ideal of the discrete valuation ring `v`, whose valuation subring is `v`
+(`IsDiscreteValuationRing.maximalIdeal_valuation_isEquiv`). (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:global-valuation-subring-dvr
+theorem FinitePlace.algebraMap_mem_integers_iff (v : FinitePlace K) (x : K) :
+    algebraMap K v.completion x ∈ v.integers ↔ x ∈ v.val := by
+  have hval : Valued.v (algebraMap K v.completion x) = v.toHeightOneSpectrum.valuation K x :=
+    HeightOneSpectrum.valuedAdicCompletion_eq_valuation' _ x
+  rw [HeightOneSpectrum.mem_adicCompletionIntegers, hval]
+  exact (IsDiscreteValuationRing.maximalIdeal_valuation_isEquiv v.val).le_one_iff_le_one.trans
+    (v.val.valuation_le_one_iff x)
+
+/-- An element `x` of a global field lies in all but finitely many finite places. Every finite
+place is the localisation at a height-one prime of `𝓞 K` (number fields,
+`NumberField.finitePlaceEquiv`), resp. of `ringOfIntegers` or `ringOfIntegersAtInfinity` of a
+separable presentation (function fields, `FunctionField.finitePlaceEquiv`), and for each of these
+Dedekind domains `x` lies in the localisation at almost every height-one prime
+(`HeightOneSpectrum.finite_setOf_notMem_valuationSubringAtPrime`). (NSW VIII §1, implicit.) -/
+-- blueprint: thm:global-valuation-subring-dvr
+theorem FinitePlace.finite_setOf_notMem (x : K) : {v : FinitePlace K | x ∉ v.val}.Finite := by
+  obtain _ | ⟨p, _, alg, hfin⟩ := IsGlobalField.out (K := K)
+  · -- number fields: the finite places are the `(𝓞 K)_v`
+    refine ((HeightOneSpectrum.finite_setOf_notMem_valuationSubringAtPrime (𝓞 K) x).image
+      (HeightOneSpectrum.toFinitePlace K)).subset fun w hw ↦ ?_
+    obtain ⟨v, rfl⟩ := (NumberField.finitePlaceEquiv K).surjective w
+    exact ⟨v, hw, rfl⟩
+  -- function fields: the finite places are the localisations of the two rings of integers
+  have : CharP K p := charP_of_injective_algebraMap (algebraMap (RatFunc (ZMod p)) K).injective p
+  clear hfin alg
+  obtain ⟨_, _, _⟩ := exists_isSeparable_functionField K p
+  let : Algebra (ZMod p)[X] K :=
+    ((algebraMap (RatFunc (ZMod p)) K).comp (algebraMap (ZMod p)[X] _)).toAlgebra
+  have : IsScalarTower (ZMod p)[X] (RatFunc (ZMod p)) K := .of_algebraMap_eq fun _ ↦ rfl
+  classical
+  refine (((HeightOneSpectrum.finite_setOf_notMem_valuationSubringAtPrime
+      (FunctionField.ringOfIntegers (ZMod p) K) x).image (HeightOneSpectrum.toFinitePlace K)).union
+    ((HeightOneSpectrum.finite_setOf_notMem_valuationSubringAtPrime
+      (FunctionField.ringOfIntegersAtInfinity (ZMod p) K) x).image
+        (HeightOneSpectrum.toFinitePlace K))).subset fun w hw ↦ ?_
+  obtain ⟨v | v, rfl⟩ := (FunctionField.finitePlaceEquiv (ZMod p) K).surjective w
+  · exact .inl ⟨v, hw, rfl⟩
+  · exact .inr ⟨v, hw, rfl⟩
 
 /-- An element of a global field is integral at all but finitely many places: this is what makes
-the diagonal embedding of `K` land in the adèles. (NSW VIII §1, implicit.) -/
+the diagonal embedding of `K` land in the adèles. (NSW VIII §1, implicit.) At an infinite place
+`𝒪_v = K_v`; at a finite place `v`, `x ∈ 𝒪_v` iff `x ∈ v`
+(`FinitePlace.algebraMap_mem_integers_iff`), which fails for finitely many `v` only
+(`FinitePlace.finite_setOf_notMem`). -/
 -- blueprint: thm:global-valuation-subring-dvr
 theorem Place.eventually_algebraMap_mem_integers (x : K) :
-    ∀ᶠ v : Place K in Filter.cofinite, algebraMap K v.completion x ∈ v.integers :=
-  sorry
+    ∀ᶠ v : Place K in Filter.cofinite, algebraMap K v.completion x ∈ v.integers := by
+  refine Filter.eventually_cofinite.mpr
+    (((FinitePlace.finite_setOf_notMem x).image Sum.inl).subset ?_)
+  rintro (v | w) hv
+  · exact ⟨v, fun h ↦ hv ((v.algebraMap_mem_integers_iff x).mpr h), rfl⟩
+  · exact (hv trivial).elim
 
-/-- The discrete valuation ring of a finite place of a global field has finite quotients. -/
+/-- A discrete valuation ring with finite residue field has finite quotients: a nonzero ideal is a
+power `𝔪ⁿ = (ϖⁿ)` of the maximal ideal (`IsDiscreteValuationRing.ideal_eq_span_pow_irreducible`),
+and `A ⧸ 𝔪ⁿ` is finite for a noetherian local ring `A` with finite residue field
+(`IsLocalRing.finite_quotient_iff`, by the filtration of `A ⧸ 𝔪ⁿ` by the `𝔪ⁱ ⧸ 𝔪ⁱ⁺¹`, quotients of
+finitely many copies of `A ⧸ 𝔪`). (Not in NSW; standard.) -/
+-- blueprint: thm:finite-place-local-field
+theorem _root_.Ring.HasFiniteQuotients.of_isDiscreteValuationRing (A : Type*) [CommRing A]
+    [IsDomain A] [IsDiscreteValuationRing A] [Finite (IsLocalRing.ResidueField A)] :
+    Ring.HasFiniteQuotients A where
+  finiteQuotient {I} hI := by
+    obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible A
+    obtain ⟨n, rfl⟩ := IsDiscreteValuationRing.ideal_eq_span_pow_irreducible hI hϖ
+    exact IsLocalRing.finite_quotient_iff.mpr
+      ⟨n, by rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow]⟩
+
+/-- The discrete valuation ring of a finite place of a global field has finite quotients: its
+residue field is finite (`FinitePlace.finite_residueField`), and a discrete valuation ring with
+finite residue field has finite quotients `A ⧸ 𝔪ⁿ`
+(`Ring.HasFiniteQuotients.of_isDiscreteValuationRing`). This is the hypothesis under which the
+gateway `HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion` applies with `R = v`.
+(NSW VIII §1, implicit: the residue field `κ(𝔭)` of a prime of a global field is finite.) -/
 -- blueprint: thm:finite-place-local-field
 instance FinitePlace.instHasFiniteQuotients (v : FinitePlace K) :
     Ring.HasFiniteQuotients v.val :=
-  sorry
+  have := v.finite_residueField
+  .of_isDiscreteValuationRing v.val
 
 /-- The completion of a global field at a finite place is a nonarchimedean local field (NSW
 VIII §1: `k_𝔭` is a local field): the gateway applied to the discrete valuation ring `v`. -/

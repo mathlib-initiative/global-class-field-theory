@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-114-global-valuation-subring-dvr
 title: "Ch0 Foundations: Places of global fields are discrete; integrality almost everywhere"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-103-global-field
@@ -74,4 +74,91 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 3 in 3 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 3 in 3 declaration(s).
+
+  Worker session 2026-11-22 (detached HEAD fast-forwarded to main @f628403 before any edit) — COMPLETE. The three
+  listed sorries are gone: `IsGlobalField.isDiscreteValuationRing_of_ne_top`, `IsGlobalField.FinitePlace.finite_residueField`
+  and `IsGlobalField.Place.eventually_algebraMap_mem_integers` are sorry-free and axiom-clean (`#print axioms`: propext,
+  Classical.choice, Quot.sound). Signatures unchanged. Census 323 -> 320 on the branch (delta -3), 319 (main) - 3 = 316 on
+  the merged tree; strict debt 0 -> 0 (no marker, no annotation, no `change`/`convert`); no dependency proposal (Mathlib +
+  in-repo only). Side effect predicted by the task description, confirmed by the sweep: the axiom sweep's sorryAx users
+  fall by 55 (main 1265 decls / 403 sorryAx -> merged tree 1285 / 348), because `IsGlobalField.AdeleRing`'s
+  `Algebra K` instance (hence `IdeleGroup.unitEmbedding`, `principalSubgroup`, `IdeleClassGroup` and everything
+  mentioning `C_K`) and `FinitePlace.normalizedAbs` (via `finite_residueField`) reached these sorries.
+
+  Route (node `thm:global-valuation-subring-dvr`, proof sketch rewritten to it):
+  - Generic: a valuation subring `A ≠ K` containing a Dedekind domain `R` with fraction field `K` is `R_v` for
+    `v = 𝔪_A ∩ R` (gcft-109/110's `HeightOneSpectrum.exists_valuationSubringAtPrime_eq`), a DVR
+    (`toFinitePlace`'s property) whose residue field is `R ⧸ v` (new `finite_residueField_valuationSubringAtPrime`, via
+    Mathlib's `IsLocalization.AtPrime.equivQuotMaximalIdeal`), finite under `Ring.HasFiniteQuotients R`.
+  - Number fields: `R = 𝓞 K` (every valuation subring contains it, `thm:nf-places`).
+  - Function fields: `R = ringOfIntegers` of a separable presentation `𝔽_p(t) → K` with `t ∈ A` (new
+    `exists_isSeparable_functionField_mem`): take gcft-104's separating transcendental; if `t ∉ A` then `t⁻¹ ∈ A`, and
+    twisting the embedding by the new automorphism `RatFunc.invert` (`t ↦ t⁻¹`, the `RatFunc` analogue of Mathlib's
+    `LaurentPolynomial.invert`; the lift of `p ↦ p(t⁻¹)` to the fraction field, an involution) keeps the image, so
+    finiteness and separability transfer (`Module.Finite.of_equiv_equiv`, `Algebra.IsSeparable.of_equiv_equiv`). Then
+    `A ⊇ ringOfIntegers` (gcft-109's `algebraMap_ringOfIntegers_mem_of_X_mem`), which has finite quotients (gcft-102).
+    Deviation from the scaffold sketch (Ostrowski + residue extension over `𝔽_p(t)`): the places over `∞` are reached
+    through the inverted presentation, so no finite-quotient statement for `ringOfIntegersAtInfinity` and no residue-
+    degree bound is needed. Both DVR and finite residue field come out of one case split
+    (`isDiscreteValuationRing_and_finite_residueField_of_ne_top`).
+  - Integrality a.e.: `x ∈ 𝒪_v ↔ x ∈ v` at a finite place (new `FinitePlace.algebraMap_mem_integers_iff`, via
+    `IsDiscreteValuationRing.maximalIdeal_valuation_isEquiv`), `𝒪_v = ⊤` at infinite places; the finite places with
+    `x ∉ v` are finitely many (new `FinitePlace.finite_setOf_notMem`): every finite place is `R_v` for `R = 𝓞 K`
+    (`NumberField.finitePlaceEquiv`), resp. `ringOfIntegers` / `ringOfIntegersAtInfinity` (`FunctionField.finitePlaceEquiv`,
+    as the task description suggested), and `x ∈ R_v` off the finite support of `x` (new
+    `HeightOneSpectrum.finite_setOf_notMem_valuationSubringAtPrime`, from Mathlib's `HeightOneSpectrum.Support.finite`).
+
+  What landed (`GlobalClassFieldTheory/Foundations/LocalFieldAtPlace.lean`, 14 declarations, all `-- blueprint:
+  thm:global-valuation-subring-dvr`, all listed in that node's `\lean{}`): the 3 targets; `IsGlobalField.
+  isDiscreteValuationRing_and_finite_residueField_of_ne_top`, `IsGlobalField.exists_isSeparable_functionField_mem`,
+  `IsGlobalField.FinitePlace.algebraMap_mem_integers_iff` (any field), `IsGlobalField.FinitePlace.finite_setOf_notMem`;
+  `IsDedekindDomain.HeightOneSpectrum.finite_residueField_valuationSubringAtPrime`, `…finite_setOf_notMem_
+  valuationSubringAtPrime`; `RatFunc.transcendental_inv_X`, `RatFunc.invert`, `RatFunc.invert_algebraMap`,
+  `RatFunc.invert_X` (@[simp]), `RatFunc.invert_symm` (@[simp], rfl). Helpers sit immediately above their users (the
+  two Dedekind lemmas at the end of the file's `HeightOneSpectrum` section, after the untouched gateway instance; the
+  `RatFunc` block between that section and `namespace IsGlobalField`); `open scoped NumberField Polynomial` added at the
+  top of `namespace IsGlobalField` (notation only); module docstring (Main definitions/statements, Implementation
+  notes) updated. No import added. All 14 names checked absent upstream (`#check` -> unknown constant).
+
+  Blueprint: `thm:global-valuation-subring-dvr` — `\lean{}` = the 14 names, statement extended by "integral at almost
+  all places" and the helper statements, proof rewritten to the route above, `\leanok` on statement and proof; proof
+  `\uses{thm:height-one-to-finite-place, def:finite-place, def:number-field, def:function-field,
+  thm:function-field-finite-quotients, def:ff-infinite-places}` added (statement `\uses` unchanged). Upstream
+  suggestion **S27** (filed as S26 on the branch; renumbered at the merge below, gcft-193 having taken S26 on main):
+  `RatFunc.invert` (+ `_algebraMap`, `_X`, `_symm`, `transcendental_inv_X`) for `FieldTheory/RatFunc/AsPolynomial`, and
+  the two Dedekind lemmas for `DedekindDomain/FiniteAdeleRing` (import-minimal probes pass: the `RatFunc` block
+  verbatim with the single import `Mathlib.FieldTheory.RatFunc.AsPolynomial`, the Dedekind lemmas with
+  `…DedekindDomain.FiniteAdeleRing` + `…Ideal.Quotient.HasFiniteQuotients.Basic`).
+
+  For the reviewer / follow-ups (not done here on purpose):
+  (1) `def:idele-class-group` is now axiom-clean on all six names: `blueprint_dag_check.py --lean` lists it as "ready for
+      \leanok" (with the two standing ones). Its certification is gcft-116's (gcft-02 CERTIFICATION list), so its
+      `\leanok` is left to that task, together with the hygiene edge the deep walk reports for it:
+      `def:idele-class-group -> thm:global-valuation-subring-dvr` (`AdeleRing.instAlgebra` uses
+      `Place.eventually_algebraMap_mem_integers`; fix: add the label to its statement `\uses`; acyclic). Pre-existing,
+      not introduced here (the instance used the sorried theorem already).
+  (2) `FinitePlace.finite_residueField` inlines the two-line "a DVR valuation subring is not `K`" step, as Place.lean
+      does, because `ValuationSubring.ne_top_of_isDiscreteValuationRing` (gcft-141) lives downstream in
+      `Galois/PlacesOver.lean`.
+  (3) Curiosity found while proving: `inferInstance : NonAssocRing (Place.completion (K := K) (Sum.inr w))` fails
+      (the pattern-matching instances of `Place.lean` are not found on a constructor-applied place); the proof here
+      avoids it (`(hv trivial).elim`), but downstream tasks evaluating `Place.completion` at `.inl`/`.inr` may meet it.
+
+  Validation (merged tree = main @91319f0 + this branch): `lake build` green (10936 jobs), 0 own-module warnings, 250
+  anchored `declaration uses sorry` notices (main 253); `python3 dashboard/generate.py` (316 sorries, strict 0);
+  `python3 scripts/sorry_census.py --set-baseline` (316); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
+  (census 316 <= 316, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 1285 decls / 348 sorryAx, anchoring OK, naming
+  OK, 0 strict sites, pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0). `#lint in
+  GlobalClassFieldTheory.Foundations.LocalFieldAtPlace` -> 0 errors in 24 declarations, 15 linters (simpNF accepts
+  `invert_X`, `invert_symm`). `python3 scripts/blueprint_dag_check.py --lean` -> OK: 64 `\leanok` nodes (35 reused + 29
+  proved in-repo), all 413 `\leanok` names resolve (242 upstream + 171 proved in-repo, axiom-clean), none of the 302
+  NEW names exists upstream. `python3 scripts/blueprint_uses_walk.py` -> 0 real unreachable pairs (5 aux-cache
+  artifacts, none on this node), every edge of the node's 14 declarations `direct` or `same-node`; the printed FAIL is
+  the 9 standing un-imported upstream `\leanok` names, as on main. Pre-merge branch figures: census 323 -> 320, gate
+  PASS (1239 decls / 352 sorryAx against main's 1219 / 407).
+
+  Sync with main 2026-11-22 (worker, before finishing): merged main @91319f0 (gcft-222, gcft-193 and their reviews).
+  Conflicts: bookkeeping only — `dashboard/upstream-suggestions.md` (both S26 entries kept; this branch's renumbered
+  S27, index row and section placed after main's S26), `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`
+  (regenerated on the merged tree: 319 - 3 = 316). `content.tex`, `TechDebt.md` and the Lean modules auto-merged.

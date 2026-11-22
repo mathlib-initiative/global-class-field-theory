@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-116-nf-adele-ring-equiv
 title: "Ch0 Foundations: Comparison with Mathlib's number-field adèles"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-103-global-field
@@ -110,4 +110,102 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 3 in 3 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 3 in 3 declaration(s).
+
+  Worker session 2026-11-22 (detached HEAD fast-forwarded to main @a8005ae before any edit; main merged again at the
+  end, @a8f934f) — COMPLETE. The three listed sorries are gone; every declaration of `thm:nf-adele-ring-equiv` and
+  `def:idele-class-group` is sorry-free and axiom-clean (`#print axioms`: propext, Classical.choice, Quot.sound).
+  Signatures of the three targets unchanged. Census 316 -> 313 on the branch (delta -3), 312 (main) - 3 = 309 on the
+  merged tree; strict debt 0 -> 0; soft debt 2 -> 0 (the two `change`s of `IsGlobalField.AdeleRing.mulSingle` retired,
+  annotations.json key `GlobalClassFieldTheory.Foundations.AdeleRing::change::mulSingle` deleted — `items` is now
+  empty); no dependency proposal (Mathlib + in-repo only); no upstream-suggestions entry (nothing Mathlib-generic was
+  added: every new declaration is about the repo's intrinsic `IsGlobalField.AdeleRing`).
+
+  Construction (pin taxonomy (ii) -> explicit data, no `Classical.choice` witness; `isGlobalFieldRingEquiv K x` is
+  definitionally `toIsGlobalFieldAdeleRing K x`, its inverse definitionally `ofIsGlobalFieldAdeleRing K`, both `rfl`-checked):
+  - Inverse direction, cast-free: `NumberField.AdeleRing.ofIsGlobalFieldAdeleRing : IsGlobalField.AdeleRing K →ₐ[K]
+    NumberField.AdeleRing (𝓞 K) K` = `RingHom.prod` of the evaluations at the infinite places and Mathlib's
+    `RestrictedProduct.mapAlongRingHom` along the injection `v ↦ Sum.inl (toFinitePlace v)` (tendsto cofinite by
+    injectivity) with factor maps `(adicCompletionRingEquiv v)⁻¹` (they carry the integers to `𝒪_v`, gcft-106's
+    `adicCompletionRingEquiv_symm_mem_adicCompletionIntegers_iff`); `commutes'` via `AbsoluteValue.Completion.algebraMap_def`
+    + `AdeleRing.algebraMap_fst_apply` at the infinite places (a `rfl` there fails in the module system:
+    `AbsoluteValue.Completion.coe`/`equivAux` are not exposed) and `ContinuousAlgEquiv.commutes` at the finite ones.
+    Continuous by `RestrictedProduct.mapAlong_continuous`.
+  - Forward direction: `NumberField.AdeleRing.toIsGlobalFieldAdeleRing x` puts `adicCompletionRingEquiv v (x_v)` at
+    `toFinitePlace v` by reindexing along the bijection `finitePlaceEquiv` (`Equiv.piCongrLeft`; the one transport is
+    there, computation rule `toIsGlobalFieldAdeleRing_apply_inl` = `Equiv.piCongrLeft_apply_apply`) and copies the
+    archimedean components (`rfl`). Restricted-product condition: the bad places lie in the image of the finite set of
+    `v` with `x_v ∉ 𝒪_v`. Mutually inverse (`ofIsGlobalFieldAdeleRing_toIsGlobalFieldAdeleRing`,
+    `toIsGlobalFieldAdeleRing_ofIsGlobalFieldAdeleRing`; every finite place is `toFinitePlace v`, gcft-110).
+  - Continuity of the forward map (`continuous_toIsGlobalFieldAdeleRing`): it is additive (inverse to a ring map), so
+    `continuous_of_continuousAt_zero` reduces to continuity at 0; on the open neighbourhood of 0 of adèles integral at
+    every finite place (`RestrictedProduct.isOpen_forall_mem`, the `𝒪_v` open) it factors through
+    `RestrictedProduct.structureMap` (an embedding, `isEmbedding_structureMap`) by a componentwise-continuous map. No
+    principal-filter bookkeeping needed (cf. TechDebt Part II, *Maps into a cofinite restricted product are proved
+    continuous locally*: for a group hom, the single neighbourhood of 0 suffices).
+  - The iso: `{ ofIsGlobalFieldAdeleRing with invFun := toIsGlobalFieldAdeleRing, … }.symm` as `≃ₐ[K]`, plus the two
+    continuity lemmas. `isGlobalFieldRingEquiv_apply` = `⟨toIsGlobalFieldAdeleRing_apply_inl, fun _ => rfl⟩`.
+    `IdeleClassGroup.isGlobalFieldMulEquiv`: the scaffold's `QuotientGroup.congr` data kept (pin taxonomy (i)); the
+    obligation `map (Units.mapEquiv φ) (range unitEmbedding) = range unitEmbedding` by `MonoidHom.map_range` +
+    `AlgEquiv.commutes`.
+
+  What landed (`GlobalClassFieldTheory/Foundations/AdeleRing.lean`; every new declaration `-- blueprint:
+  thm:nf-adele-ring-equiv` and listed in that node's `\lean{}`, helpers immediately above their users): the 3 targets
+  + `NumberField.AdeleRing.toIsGlobalFieldAdeleRing`, `…toIsGlobalFieldAdeleRing_apply_inl`,
+  `…ofIsGlobalFieldAdeleRing`, `…ofIsGlobalFieldAdeleRing_toIsGlobalFieldAdeleRing`,
+  `…toIsGlobalFieldAdeleRing_ofIsGlobalFieldAdeleRing`, `…continuous_ofIsGlobalFieldAdeleRing`,
+  `…continuous_toIsGlobalFieldAdeleRing`, and the new pins `…isGlobalFieldRingEquiv_symm_apply` (inverse
+  componentwise, same conjunction shape as `_apply`), `…isGlobalFieldRingEquiv_ofAdicCompletion`,
+  `…isGlobalFieldRingEquiv_ofCompletion` (Mathlib's `AdeleRing.ofAdicCompletion v y` / `ofCompletion w y` go to
+  `IsGlobalField.AdeleRing.mulSingle` at `toFinitePlace v` / `w` — the node statement's "compatible with the
+  embeddings of completions", previously prose only), `NumberField.IdeleClassGroup.isGlobalFieldMulEquiv_ofAdicCompletion`,
+  `…isGlobalFieldMulEquiv_ofCompletion` (the same at the idèle class level, into `IsGlobalField.IdeleClassGroup.ofCompletion`).
+  No `@[simp]` on the new pins (their LHS is not in simp-normal form: `AdeleRing.ofAdicCompletion_apply` fires first).
+  `IsGlobalField.AdeleRing.mulSingle`: `map_one' := RestrictedProduct.mulSingle_one _ v`, `map_mul' :=
+  RestrictedProduct.mulSingle_mul _ v` (no `change`, no `Subtype.ext`); `evalRingHom`, `mulSingle`,
+  `IdeleGroup.ofCompletion`, `IdeleGroup.component` got their `-- blueprint: def:idele-class-group` anchors. Module
+  docstring (Main definitions/statements, Implementation notes) updated. No import added; no `set_option`, `erw`,
+  `change`/`convert`, suppression. `#lint in GlobalClassFieldTheory` (scratch importing the module): 0 errors in 122
+  declarations.
+
+  Blueprint: `thm:nf-adele-ring-equiv` — `\lean{}` = the 3 targets + the 12 names above, `\leanok` on statement and
+  proof, statement now names the componentwise pins and the completion compatibilities, statement `\uses` +=
+  `thm:height-one-to-finite-place` (the `_apply` pin's statement mentions `adicCompletionRingEquiv`; it was proof-only),
+  proof rewritten to the route above (deviation recorded: no general "restricted product over I ⊕ J" lemma is needed).
+  `def:idele-class-group` — the hygiene follow-ups: `\lean{}` += `IsGlobalField.AdeleRing.evalRingHom`,
+  `IsGlobalField.AdeleRing.mulSingle`, `IsGlobalField.IdeleGroup.component`, `IsGlobalField.IdeleGroup.ofCompletion`;
+  statement `\uses` += `thm:global-valuation-subring-dvr` (gcft-02's kernel-trace gap); `\leanok` (a definition: statement
+  only) — all 10 names axiom-clean. `python3 scripts/blueprint_dag_check.py --lean` OK on the merged tree (460 `\leanok`
+  names: 242 upstream, 218 proved in-repo); `blueprint_uses_walk.py`: no pair involving either node (its FAIL is the
+  pre-existing 9 unresolved upstream names + 5 aux-cache artifacts of other nodes).
+
+  Validation (merged tree @ main a8f934f + this branch): `lake build` green; `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 309 <= 309, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 1325 decls / 333 sorryAx
+  (main 1298 / 336), anchoring OK, naming OK, own-module warnings 0, 243 sorry notices (main 246), 0 strict sites, pins
+  OK). Pre-merge branch gate: PASS (1312 / 345, 247 notices). The sorryAx users fall by exactly the 3 filled holes:
+  the only project user of the comparison isomorphisms, `NumberField.RayClassCharacter.toHeckeCharacter` (through
+  `isGlobalFieldMulEquiv`), still reaches its own `continuous_toFun` sorry.
+
+  For the reviewer / follow-ups:
+  - Instance trap worth a Part II note: `IsGlobalField.Place K` is a `def` for `FinitePlace K ⊕ InfinitePlace K`, so
+    `Field (Place.completion (Sum.inr w))` / `One (Place.completion (Sum.inl p))` are NOT synthesised: `Sum.inr w`
+    elaborates at type `FinitePlace K ⊕ InfinitePlace K`, and unifying it with the instance's `v : Place K` needs
+    unfolding `Place`, which instance transparency does not do (`#synth` fails; the trace shows `Field (Place.completion
+    (Sum.inr w)) ≟ Field (Place.completion ?m)` failing). Workaround used here: name the family explicitly
+    (`continuous_pi (A := fun w => w.Completion)`, `RestrictedProduct.continuous_eval (R := fun v : Place K =>
+    v.completion)`, `Pi.mulSingle_eq_of_ne (M := IsGlobalField.Place.completion)`, a type ascription on
+    `RingHom.prod (RingHom.pi …) …`). Turning `Place` into an `abbrev` (or adding `Sum.inl`/`Sum.inr` instances) is a
+    `def:place` decision, not taken here.
+  - `obtain ⟨v, rfl⟩ : ∃ v : HeightOneSpectrum (𝓞 K), v.toFinitePlace K = p := (finitePlaceEquiv K).surjective p`
+    (rather than `obtain ⟨v, rfl⟩ := …surjective p`) makes the substituted place syntactically `toFinitePlace K v`, so
+    `toIsGlobalFieldAdeleRing_apply_inl` / `isGlobalFieldRingEquiv_apply` rewrite without unfolding `finitePlaceEquiv`.
+  - Downstream (product formula `thm:product-formula` NF half, `IdeleNorm`): transport componentwise with
+    `isGlobalFieldRingEquiv_apply` / `_symm_apply` and gcft-106's `valued_adicCompletionRingEquiv_apply`; the
+    `ofCompletion` compatibilities are `isGlobalFieldMulEquiv_ofAdicCompletion` / `_ofCompletion`.
+  - `RayClassCharacter.toHeckeCharacter.continuous_toFun` (owner: `def:ray-class-character`'s task) needs
+    `isGlobalFieldMulEquiv` continuous; it is: `isGlobalFieldRingEquiv` is a homeomorphism, `Units.map` of a continuous
+    monoid hom is continuous for Mathlib's units topology, and `QuotientGroup.congr` of a homeomorphism is continuous
+    on the quotients (quotient maps). Not stated here (no node asks for it).
+  - gcft-117 (`FunctionField.adeleRingEquiv`) can reuse the pattern: `mapAlongRingHom` for the cast-free direction
+    (there `IsGlobalField.AdeleRing K → FiniteAdeleRing × ∏`), `Equiv.piCongrLeft` along `FunctionField.finitePlaceEquiv`
+    for the other, continuity of the reindexing direction at 0 only.

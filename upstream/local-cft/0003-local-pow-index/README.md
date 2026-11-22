@@ -112,11 +112,27 @@ below, with the file untouched, proves this; the series therefore carries no `SU
 The patch adds no `change`/`convert` (soft count unchanged), no `set_option`, no `erw`, no new
 instance, no new import and no own-module warning.
 
-local-cft's `main` has moved since the pin: at the time of writing it is `f6463bf`, the merge of
-PR #2, which is this repository's proposal 0002 (its tree equals 0002's `series.patch` applied to
+local-cft's `main` has moved since the pin. At revision 2 it was `f6463bf`, the merge of PR #2,
+which is this repository's proposal 0002 (its tree equals 0002's `series.patch` applied to
 `3a963635f`). PR #2 does not touch `TechDebt.md`, and this series also applies to `f6463bf` with
 `git am --3way`. Its entry then still lands directly after the 2026-11-20 entry. The combined
 gate run is in *Adoption together with 0002-kummer-unramified-criterion* below.
+
+**Cut-time note (2026-11-22, at the merge with `main` @ `6d6d9f0`).** local-cft's `main` is now
+`c652e89`, the merge of PR #3, which is this repository's proposal
+`local-cft/0001-adic-completion-local-field`. PR #3 appends its own Part III entry at the same
+place, the end of Part III, and adds M29 to Part IV; the operator's cutter regenerated the
+dashboard (`dd31bf5`). `lake-manifest.json`, `lakefile.toml` and `lean-toolchain` are unchanged
+since `3a963635f`, and none of this series' seven names occurs in `c652e89`'s Lean files. This was
+rehearsed in a clone of the mirror. `git am --3way` of `series.patch` on `c652e89` applies the
+first commit (Lean and blueprint) cleanly. The second stops on `TechDebt.md` with one conflict
+region: PR #3's entry and this one are both inserted before `# Part IV`. Keeping both, PR #3's
+first, completes the `git am` with the same diffstat as on the pin, and `dashboard/generate.py`
+then regenerates `SUMMARY.md` byte-identical (`git status` clean). That is the cutter's whole
+resolution. The entry's *Placement* line names the 2026-11-20 entry and `f6463bf`, the facts at
+the pin and at revision 2; the cutter may add "after PR #3's entry". No re-cut is needed: the series
+is a series against the pin, it has no Lean conflict with `c652e89`, and a re-cut would only move
+ledger text.
 
 The statement-change detector reports 7 header lines. All seven are `+theorem` lines for the new
 declarations. No existing declaration's statement changes.
@@ -214,6 +230,14 @@ It is now Mathlib's own idiom (`index_strictAnti`, `GroupTheory/Index.lean`):
 `(finiteIndex_of_le (le_sup_left : H ≤ H ⊔ f.ker)).index_ne_zero`. It is still two lines, so the
 diffstat is unchanged, and no statement changes. The run above is the run of this revision.
 
+**Re-run at the merge with `main` @ `6d6d9f0` (2026-11-22).** `main` changed
+`scripts/upstream_check.sh` and `scripts/upstream_gate_lib.sh` (gcft-175), but only on their `cft`
+paths. The check was re-run with the merged tree's scripts, on the same series: `UPSTREAM CHECK
+localClassFieldTheory upstream/local-cft/0003-local-pow-index: PASS` (logs
+`/tmp/global-cft/scratch/upstream-localClassFieldTheory-802853-0003-local-pow-index.logs`). From
+the build line on, its output equals the block above line for line, apart from the scratch and
+logs lines.
+
 ## Adoption diff for the pin bump (global-class-field-theory)
 
 The PR adds `LocalField.index_range_powMonoidHom` with the same name and statement as the sorried
@@ -236,7 +260,8 @@ Otherwise the two declarations clash: `environment already contains
    `scripts/.dependency-pins` move together. Then run `python3 scripts/sorry_census.py
    --set-baseline` (the baseline falls by 1: 369 → 368 at filing, 343 → 342 at the first merge
    with `main`, 325 → 324 on `main` @ `fad94cd` at revision 2, 324 → 323 on `main` @ `5708b6d`,
-   323 → 322 on `main` @ `f628403`, 319 → 318 on `main` @ `91319f0`) and `python3
+   323 → 322 on `main` @ `f628403`, 319 → 318 on `main` @ `91319f0`, 286 → 285 on `main` @
+   `6d6d9f0`) and `python3
    dashboard/generate.py`, and remove the proposal directory
    `upstream/local-cft/0003-local-pow-index/` (the dashboard counts open proposals).
 
@@ -283,6 +308,20 @@ on the merged tree by the same method. On the previous merged tree (`0ec6134`, `
 identical. `git apply --check` passes with no offset, for this diff on the merged tree and for the
 stacked diff after 0002's adoption diff. After 0002's diff, this one fails at `content.tex:1975`.
 
+**Rebased by one context line, and refreshed, at the merge with `main` @ `6d6d9f0`
+(2026-11-22).** Between `91319f0` and `6d6d9f0`, `main` added text above `def:local-kummer` in
+`blueprint/src/content.tex`, and gcft-122 added `def:idele-norm` to the `\uses` of
+`thm:local-pow-index`. That `\uses` line is a context line of this diff's second `content.tex`
+hunk, so the diff no longer applied. Both diffs were rebased: the context line now reads
+`\uses{def:local-kummer, def:local-field, def:place, def:global-field, def:idele-norm}`. The
+adoption leaves that line as it is, because the reworded node is the place-level statement, and
+its normalised absolute value is what the edge records. Both diffs were then regenerated on the
+merged tree by the same method, which reproduces the previous versions byte for byte on
+`68307a6`. In each diff only the two `content.tex` hunk headers and that one context line change;
+every `+`/`-` line is identical. `git apply --check` passes with no offset, for this diff on the
+merged tree and for the stacked diff after 0002's adoption diff. After 0002's diff, this one fails
+at `content.tex:2342`.
+
 ```diff
 --- a/GlobalClassFieldTheory/SecondInequality/LocalIndices.lean
 +++ b/GlobalClassFieldTheory/SecondInequality/LocalIndices.lean
@@ -326,7 +365,7 @@ stacked diff after 0002's adoption diff. After 0002's diff, this one fails at `c
  namespace IsGlobalField.Place
 --- a/blueprint/src/content.tex
 +++ b/blueprint/src/content.tex
-@@ -1975,10 +1975,13 @@
+@@ -2342,10 +2342,13 @@
  \begin{definition}[Local Kummer and Artin--Schreier tools (local-cft)]
  \label{def:local-kummer}
  \lean{LocalField.exists_forall_exists_pow_eq, LocalField.finiteIndex_range_powMonoidHom,
@@ -343,7 +382,7 @@ stacked diff after 0002's adoption diff. After 0002's diff, this one fails at `c
  \end{definition}
  
  \begin{definition}[Kummer extensions and the Kummer pairing]
-@@ -2078,21 +2081,21 @@
+@@ -2452,21 +2455,21 @@
  $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
  \end{proof}
  
@@ -352,7 +391,7 @@ stacked diff after 0002's adoption diff. After 0002's diff, this one fails at `c
  \label{thm:local-pow-index}
 -\lean{LocalField.index_range_powMonoidHom, IsGlobalField.Place.index_range_powMonoidHom}
 +\lean{IsGlobalField.Place.index_range_powMonoidHom}
- \uses{def:local-kummer, def:local-field, def:place, def:global-field}
+ \uses{def:local-kummer, def:local-field, def:place, def:global-field, def:idele-norm}
 -For a nonarchimedean local field $K_v$ and $n$ invertible in $K_v$,
 -$[K_v^\times:K_v^{\times n}]=n\cdot\#\mu_n(K_v)/\lvert n\rvert_v$; at an infinite place,
 -$[\R^\times:\R^{\times n}]=\gcd(n,2)$ and $[\C^\times:\C^{\times n}]=1$. (Not in NSW; standard.
@@ -411,7 +450,7 @@ The stacked diff was verified in scratches:
   diff applied. A `git merge-file --diff3` of the two single adoptions over the merged tree has 2
   conflict regions per file. Outside them, the stacked result contains all of that union's text,
   in order. All of this was re-checked at revision 2 on the merged tree with `main` @ `fad94cd`,
-  and again on the merged trees with `main` @ `5708b6d`, @ `f628403` and @ `91319f0`.
+  and again on the merged trees with `main` @ `5708b6d`, @ `f628403`, @ `91319f0` and @ `6d6d9f0`.
 * `LocalIndices.lean` was compiled with `lean` and the lakefile's `leanOptions`, against a
   local-cft build of `3a963635f` + 0002's series + this series. `LEAN_PATH` was this repository's
   `lake env printenv LEAN_PATH`, with local-cft's build directory replaced by that build's. At
@@ -437,12 +476,16 @@ The stacked diff was verified in scratches:
   ran against the same dev scratch, which is still up to date (`lake build --no-build`: all 10457
   jobs current). Its two series commits have the same `git patch-id` as this `series.patch`, and
   its tree after 0002 is still `f6463bf`'s. Both times all the results above were reproduced
-  exactly.
+  exactly. The merge with `main` @ `6d6d9f0` changed `Foundations/AdeleRing.lean`,
+  `Foundations/IdeleNorm.lean`, `Foundations/LocalFieldAtPlace.lean` and
+  `SecondInequality/KummerTheory.lean`, all in that closure, so the test was redone once more on
+  the merged tree after its `lake build`, against the same dev scratch (still up to date, patch-ids
+  identical). All the results above were again reproduced exactly.
 * `scripts/blueprint_dag_check.py` and `scripts/blueprint_anchor.py` pass on the blueprint after
-  both adoptions: 222 nodes and 64 `\leanok` on the merged tree with `main` @ `91319f0` (62 with
-  `main` @ `f628403`, 61 with `main` @ `5708b6d`, 60 at revision 2, and 220 nodes with 50
-  `\leanok` at the first merge). They also pass with the plain diff alone (63 `\leanok`) and on
-  the un-adopted merged tree (63).
+  both adoptions: 222 nodes and 76 `\leanok` on the merged tree with `main` @ `6d6d9f0` (64 with
+  `main` @ `91319f0`, 62 with `main` @ `f628403`, 61 with `main` @ `5708b6d`, 60 at revision 2,
+  and 220 nodes with 50 `\leanok` at the first merge). They also pass with the plain diff alone
+  (75 `\leanok`) and on the un-adopted merged tree (75).
 
 The stacked diff is fenced as `udiff`, so that extracting "the ```` ```diff ```` block" of this
 README still gives the plain diff above.
@@ -492,7 +535,7 @@ README still gives the plain diff above.
  namespace IsGlobalField.Place
 --- a/blueprint/src/content.tex
 +++ b/blueprint/src/content.tex
-@@ -1975,12 +1975,15 @@
+@@ -2342,12 +2342,15 @@
  \begin{definition}[Local Kummer and Artin--Schreier tools (local-cft)]
  \label{def:local-kummer}
  \lean{LocalField.exists_forall_exists_pow_eq, LocalField.finiteIndex_range_powMonoidHom,
@@ -511,7 +554,7 @@ README still gives the plain diff above.
  criterion: for $n$ invertible in the residue field, $\mu_n\subseteq K$ and $L=K(\alpha)$ with
  $\alpha^n=a$, $L/K$ is unramified iff $a\in\OO_K^\times K^{\times n}$, and $K(\alpha)=K$ iff
  $a\in K^{\times n}$. (local-cft.)
-@@ -2086,21 +2089,21 @@
+@@ -2460,21 +2463,21 @@
  $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
  \end{proof}
  
@@ -520,7 +563,7 @@ README still gives the plain diff above.
  \label{thm:local-pow-index}
 -\lean{LocalField.index_range_powMonoidHom, IsGlobalField.Place.index_range_powMonoidHom}
 +\lean{IsGlobalField.Place.index_range_powMonoidHom}
- \uses{def:local-kummer, def:local-field, def:place, def:global-field}
+ \uses{def:local-kummer, def:local-field, def:place, def:global-field, def:idele-norm}
 -For a nonarchimedean local field $K_v$ and $n$ invertible in $K_v$,
 -$[K_v^\times:K_v^{\times n}]=n\cdot\#\mu_n(K_v)/\lvert n\rvert_v$; at an infinite place,
 -$[\R^\times:\R^{\times n}]=\gcd(n,2)$ and $[\C^\times:\C^{\times n}]=1$. (Not in NSW; standard.

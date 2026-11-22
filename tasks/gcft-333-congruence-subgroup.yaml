@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-333-congruence-subgroup
 title: "Ch10 Ideal-theoretic: Congruence subgroups C_K^𝔪 of the idèle class group"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-127-s-ideles
@@ -73,3 +73,71 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 4 in 2 declaration(s). No worker session yet.
+
+  Worker session 2026-11-22 (gcft-333) — DONE: all 4 sorries gone, both declarations axiom-clean
+  (`#print axioms` -> [propext, Classical.choice, Quot.sound]); census -4; `\leanok` on `def:congruence-subgroup`.
+  Statements untouched: the carrier of `NumberField.Modulus.congruenceSubgroup` is byte-identical to the scaffold
+  (pin taxonomy (i), only the three proof obligations were filled); `isOpen_congruenceSubgroup`'s signature unchanged.
+  No new declarations, no new imports, no `change`/`convert`/`show` tactic (soft count unchanged, 0 on the merged tree),
+  no strict marker, no `set_option`, no local instance.
+
+  Route (NSW (8.3.14) proof, `U_k`):
+  * Subgroup obligations. Instance search FAILS on `IsGlobalField.Place.completion (Sum.inl w)` (and `Sum.inr w`):
+    `Place K` is a `def`, so the index `Sum.inl w : FinitePlace K ⊕ InfinitePlace K` does not unify with the binder
+    `v : Place K` of `Place.instFieldCompletion` at instance transparency (`inferInstance : Field (Place.completion
+    (Sum.inl w : Place K))` fails; same curiosity as gcft-114's note (3)). Consequence: `map_one/map_mul/map_inv` DO
+    rewrite `IdeleGroup.component K (Sum.inl w) α` (their instances come from the type of `component` by
+    unification), but `Units.val_one/val_mul/val_inv_eq_inv_val` (direct `[Monoid α]` argument) do not. So each
+    obligation does `rw [map_one|map_mul|map_inv]` on the component, and closes with a local `have` proved for units of
+    `w.completion` (resp. `v.Completion`) and applied by `exact` up to the definitional unfolding
+    `Place.completion (Sum.inl w) = w.completion`: units part = `one_mem/mul_mem/inv_mem` of
+    `w.integers.toSubring.toSubmonoid.units`; valuation part `xy - 1 = x (y - 1) + (x - 1)` and
+    `x⁻¹ - 1 = -(x⁻¹ (x - 1))` with `v(x), v(x⁻¹) ≤ 1` from the units membership (`Submonoid.mem_units_iff`), the
+    `∨ n_P = 0` disjunct carried through; real places: `extensionEmbeddingOfIsReal` is a ring hom, `mul_pos`/`inv_pos`.
+  * Openness: `rw [congruenceSubgroup, Subgroup.coe_map, QuotientGroup.coe_mk']`, `QuotientGroup.isOpenMap_coe`,
+    `Subgroup.isOpen_of_mem_nhds` at `1`; then `filter_upwards` three eventualities near `1`: (a) `J_{K,∅}`
+    (`IdeleGroup.isOpen_sIdeles K ∅`, membership unfolded by `Subgroup.mem_iInf`) gives the units condition at every
+    finite place (the infinite places carry `⊤`); (b) `Filter.eventually_all_finite (Ideal.finite_factors
+    𝔪.finite_ne_bot)` for the congruence conditions at `P ∣ 𝔪_f`: `{x | v x ≤ v y}` is open by Mathlib's
+    `Valued.isOpen_closedBall` with `r := v.restrict y` (`Valuation.restrict_le_iff`, `restrict_eq_zero_iff`), `y` from
+    `HeightOneSpectrum.valuedAdicCompletion_surjective`, pulled back along the continuous `α ↦ α_P - 1`; (c)
+    `Filter.eventually_all_finset` + `Filter.Tendsto.eventually_const_lt` for positivity at `𝔪_∞`
+    (`isometry_extensionEmbeddingOfIsReal`). Primes `P ∤ 𝔪_f` take the `n_P = 0` disjunct
+    (`Associates.count_ne_zero_iff_dvd`).
+  * TRAP worth recording (found by `#print axioms`, fixed): the first version took `ContinuousSub` at `w.completion`,
+    and instance search found it through `IsUltrametricDist` <- Mathlib's
+    `NumberField.HeightOneSpectrum.instNormedFieldValuedAdicCompletion` <- `[Ring.HasFiniteQuotients w.val]` <-
+    the in-repo, still SORRIED `IsGlobalField.FinitePlace.instHasFiniteQuotients` (thm:finite-place-local-field), so
+    the theorem silently depended on `sorryAx` although no `sorry` was written. Fix: the continuity of
+    `α ↦ (α : AdeleRing K) v - 1` is proved at a VARIABLE place `v : Place K` (`ContinuousSub` then comes from
+    `Place.instIsTopologicalRingCompletion`) and specialised to `Sum.inl w`. Any downstream proof needing a topological
+    group/ring instance on `w.completion` (`FinitePlace.completion`) can hit the same route until that instance is
+    proved; check `#print axioms`. Documented in the module's implementation notes.
+
+  Blueprint: `def:congruence-subgroup` — `\leanok` on the statement; statement text extended by the explicit carrier
+  and the two subgroup identities; NEW `proof` environment with `\leanok` (the openness argument, as in
+  `def:s-ideles`). `\uses` unchanged: `python3 scripts/blueprint_uses_walk.py --decl` on both names -> every edge
+  `direct`/`same-node`/`reachable-only` (s-ideles, idele-class-group, modulus, global-field direct; place,
+  finite-place-intrinsic reachable through thm:nf-places / def:s-ideles); 0 real unreachable pairs (the 5 standing
+  aux-cache artifacts and the 9 standing un-imported upstream `\leanok` names, as on main). No downstream node became
+  axiom-clean through this proof (`blueprint_dag_check.py --lean` "ready for \leanok" list on the merged tree:
+  def:global-ramification, def:global-dirichlet-density — both standing, unrelated).
+
+  Follow-up suggestion (not done, outside this task's declarations): the `Place.completion (Sum.inl w)` instance
+  failure costs every downstream proof a detour; a small `Place.lean` change (e.g. instances
+  `Field (Place.completion (Sum.inl w : Place K))` etc., or a `Place.ofFinite`/`Place.ofInfinite` API) would let
+  `Units.val_*` and `simp` work on idèle components directly.
+
+  Validation (merged tree = main @d21ac13 + this branch): `lake build` green (10938 jobs), 0 own-module warnings, 238
+  anchored `declaration uses sorry` notices (main 240); `python3 dashboard/generate.py` (302 sorries, strict 0, soft 0);
+  `python3 scripts/sorry_census.py --set-baseline` (302 = main's 306 - 4); `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 302 <= 302, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 1384 decls / 325 sorryAx
+  (main 1379 / 330), anchoring OK, naming OK, 0 strict sites, pins cft=e73f1a8 localClassFieldTheory=3a96363
+  mathlib=6c9a0a0); `python3 scripts/blueprint_dag_check.py --lean` -> OK (all 477 `\leanok` names resolve, 235
+  proved in-repo axiom-clean). Pre-merge branch figures (on main @e95bb0f): census 316 -> 312, gate green up to the
+  dashboard-commit check.
+
+  Sync with main 2026-11-22 (worker, before finishing): merged main @d21ac13 (gcft-116, gcft-194, gcft-113, gcft-142,
+  gcft-175, gcft-223 and their reviews). Conflicts: bookkeeping only — `dashboard/SUMMARY.md` and
+  `scripts/.sorry-baseline` (regenerated on the merged tree: 306 - 4 = 302). `content.tex` and the Lean modules
+  auto-merged (disjoint from this task).
