@@ -56,7 +56,7 @@ fraction field `K` and finite class group, `ClassGroup.exists_finite_forall_exis
 gives a finite set `P` of primes such that any prescribed orders at the primes outside `P` are those
 of some `a ∈ Kˣ`; prescribing the opposites of the orders of the components of an idèle `x` gives
 `a` with `a x ∈ J_{K,S}`. The two general Dedekind-domain lemmas (`FractionalIdeal.count_*`,
-`ClassGroup.*`; upstream suggestion S33) are stated in the namespaces Mathlib would use, directly
+`ClassGroup.*`; upstream suggestion S37) are stated in the namespaces Mathlib would use, directly
 above their user. `R` is `𝓞 K` for a number field and the ring of integers of a separable
 presentation over `𝔽_p(t)` for a function field, whose class groups are finite in Mathlib.
 
@@ -194,7 +194,7 @@ field `F` is the `v`-adic order of `x`: `count F v (x) = -log v(x)`, where `log 
 `exp n` to `n` and `0` to `0` (so both sides vanish at `x = 0`). Write `x = r / s` with
 `r, s ∈ R`; then `(x) = (s)⁻¹ (r)`, and both sides are `ord_v(r) - ord_v(s)`
 (`FractionalIdeal.count_well_defined`, `HeightOneSpectrum.intValuation_if_neg`). (Not in NSW;
-Dedekind-domain arithmetic. Upstream suggestion S33.) -/
+Dedekind-domain arithmetic. Upstream suggestion S37.) -/
 -- blueprint: thm:idele-class-finite-index-S
 theorem _root_.FractionalIdeal.count_spanSingleton_eq_neg_log_valuation {R : Type*} [CommRing R]
     [IsDedekindDomain R] {F : Type*} [Field F] [Algebra R F] [IsFractionRing R F]
@@ -230,7 +230,7 @@ union of their (finite) supports. For `f`, the fractional ideal `J = ∏ v ^ f(v
 `v` (`FractionalIdeal.count_finprod`); `J I_c⁻¹` is principal for `c` the class of `J`
 (`ClassGroup.mk_eq_one_iff`), say `(a)`, and `ord_v(a) = f(v) - ord_v(I_c) = f(v)` for `v ∉ P`
 (`FractionalIdeal.count_spanSingleton_eq_neg_log_valuation`). (NSW VIII §3 uses it: "`Cl_S` is
-finite", with `S` large. Upstream suggestion S33.) -/
+finite", with `S` large. Upstream suggestion S37.) -/
 -- blueprint: thm:idele-class-finite-index-S
 theorem _root_.ClassGroup.exists_finite_forall_exists_valuation_eq (R : Type*) [CommRing R]
     [IsDedekindDomain R] (F : Type*) [Field F] [Algebra R F] [IsFractionRing R F]
