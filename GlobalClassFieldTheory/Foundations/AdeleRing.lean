@@ -443,7 +443,8 @@ theorem IdeleGroup.discreteTopology_principalSubgroup [IsGlobalField K] :
 
 /-- The completions of a field at its places are Hausdorff: at a finite place `K_v` carries the
 valuative topology of Mathlib's `adicCompletion` (`IsValuativeTopology.instT2Space`), at an
-infinite place it is `ℝ` or `ℂ`. -/
+infinite place it is `ℝ` or `ℂ`. (Not in NSW, which takes it for granted; a step towards
+`IdeleGroup.isClosed_principalSubgroup`.) -/
 -- blueprint: thm:idele-topology
 instance Place.instT2SpaceCompletion (v : Place K) : T2Space v.completion := by
   rcases v with v | w
@@ -452,7 +453,8 @@ instance Place.instT2SpaceCompletion (v : Place K) : T2Space v.completion := by
   · exact inferInstanceAs (T2Space w.Completion)
 
 /-- The adèle ring is Hausdorff, as a restricted product of the Hausdorff completions
-(`IsGlobalField.Place.instT2SpaceCompletion`). -/
+(`IsGlobalField.Place.instT2SpaceCompletion`). (Not in NSW, which takes it for granted; a step
+towards `IdeleGroup.isClosed_principalSubgroup`.) -/
 -- blueprint: thm:idele-topology
 instance AdeleRing.instT2Space : T2Space (AdeleRing K) :=
   inferInstanceAs <| T2Space (Πʳ v : Place K, [v.completion, v.integers])
