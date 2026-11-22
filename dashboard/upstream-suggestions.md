@@ -181,8 +181,12 @@ pinned Mathlib `6c9a0a07`.
 - **Status.** proposed. *gcft-221 review (2026-11-22):* the character half (`kummerRootOfUnity`,
   `apply_div_self_pow_eq_one`, `apply_div_self_eq_of_pow_eq`, `algebraMap_kummerRootOfUnity`,
   `kummerRootOfUnity_mul_left`/`_mul_right`) is proved in its final Mathlib shape and graduated to `TechDebt.md` Part IV
-  **M6**; the pairing + correspondence half stays here until tasks 222–225 fix its shape. The `[IsSepClosed Ω]`
-  correction of `Field.kummerPairing_spec` noted above was authorised at that review and lands in the task's revision.
+  **M8** (numbered M6 at that review; renumbered at the second gcft-221 review, 2026-11-22, because `main` had meanwhile
+  taken M6 and M7 for gcft-143 and gcft-119); the pairing + correspondence half stays here until tasks 222–225 fix its
+  shape. The `[IsSepClosed Ω]` correction of `Field.kummerPairing_spec` noted above was authorised at that review and
+  landed in the task's revision (`2ee036a`): `Field.kummerPairing_spec` is proved axiom-clean under `[IsSepClosed Ω]`,
+  `def:kummer-pairing` is `\leanok`, and the general form `Field.kummerPairing_spec_of_forall_exists_pow_eq` is the one
+  a Mathlib PR should state (approved at the second review).
 
 ### S10 — extensions of adic completions
 - **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Ramification.lean`.
