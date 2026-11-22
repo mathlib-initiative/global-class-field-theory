@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-222-kummer-galois-abelian
 title: "Ch5 Second inequality: Kummer extensions are finite abelian of exponent n (hard node 4 (a))"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-221-kummer-pairing
@@ -70,3 +70,85 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  Worker session 2026-11-22 (from main @6fd2664). COMPLETE: both listed sorries are proved
+  axiom-clean [propext, Classical.choice, Quot.sound]; census 327 -> 325 on the branch (baseline set
+  to 325); strict debt 0 -> 0 (no marker added or touched; annotations.json untouched); 0 own-module
+  warnings (259 sorry notices, 261 before).
+  - `Field.isGalois_kummerExtension` (the blueprint sketch, made explicit). With representatives
+    `r_q = q.out` of the cosets `q ∈ Δ / (Δ ∩ Kˣⁿ)` (finite by `hfin`; `Fintype.ofFinite`) and
+    `p = ∏_q (Xⁿ - C r_q)`: if `αⁿ = a ∈ Δ` and `r_q = a bⁿ` (`QuotientGroup.mk_out_eq_mul`), then
+    `α b` is a root of `p`, so `kummerExtension K Ω Δ n = adjoin K (p.rootSet Ω)`. `p` splits in the
+    separably closed `Ω` (each `Xⁿ - r` is separable, `separable_X_pow_sub_C`), so
+    `IntermediateField.adjoin_rootSet_isSplittingField` makes the Kummer extension a splitting field of
+    `p`: finite (`IsSplittingField.finiteDimensional`) and normal (`Normal.of_isSplittingField`).
+    Separable by `IntermediateField.isSeparable_adjoin_iff_isSeparable`: each generator is a root of
+    the separable `Xⁿ - a`. The product `p` itself is never claimed separable.
+  - `Field.isAbelianGalois_kummerExtension`: `σ α = ζ_σ α` with `ζ_σ = kummerRootOfUnity σ hα`
+    (`algebraMap_kummerRootOfUnity`); `kummerRootOfUnity_mul_left` and the commutativity of `μ_n(K)`
+    give `(στ)α = (τσ)α`; `σ ↦ ζ_σ` is a monoid hom to `μ_n(K)`, so `σⁿ α = α`. An automorphism is
+    determined by its values on the generators (new helper below), whence `IsMulCommutative` and
+    `Monoid.exponent_dvd_of_forall_pow_eq_one`; `IsGalois` from the first theorem.
+  - New sorry-free helper `Field.kummerExtension_algHom_ext` (`-- blueprint: thm:kummer-galois-abelian`,
+    added to the node's `\lean{}` list): two `K`-algebra maps out of `K(Δ^{1/n})` agreeing on the
+    `α` with `αⁿ ∈ Δ` are equal (the `IntermediateField.adjoin_algHom_ext` shape, any `[Semiring M]
+    [Algebra K M]`, `K Ω` implicit). Placed between the two theorems (helper immediately above its user).
+  - Binder rename, for the reviewer: in `isGalois_kummerExtension` the pinned `(hΔ : (powMonoidHom
+    n).range ≤ Δ)` is now `(_hΔ : …)`. The type is unchanged (`#check` output identical; no caller
+    exists). The Galois half genuinely needs neither `Kˣⁿ ≤ Δ` nor `μ_n ⊆ K`: `S = {α | αⁿ ∈ Δ}` is
+    closed under conjugation without roots of unity, and `hfin` alone bounds the generators. An
+    unused explicit hypothesis of a theorem IS a build warning here (core `linter.unusedVariables`,
+    checked in a scratch: "Variable name `h` is not explicitly referenced", with the `_h` fix as the
+    linter's own hint), so the zero-warning rule forces either this rename or a fake use; the rename
+    is the honest fix and the docstring says why. The unused `[HasEnoughRootsOfUnity K n]` is an
+    instance binder, silent at build (a `#lint unusedArguments` finding only). If the reviewer prefers
+    dropping `_hΔ` (and the instance) from the statement, that is a statement edit needing
+    authorisation; `isAbelianGalois_kummerExtension` passes `hΔ` positionally either way. S9 asks the
+    Mathlib PR to drop both.
+  - Docstrings cite NSW (6.2.2), finite level (as `def:kummer-pairing`), and describe the route; the
+    module docstring's Main statements names `Field.kummerExtension_algHom_ext`.
+  - Blueprint: `thm:kummer-galois-abelian` gets `\leanok` on its statement and proof, the NSW citation,
+    the third `\lean{}` name, and a paragraph describing the Lean route (no `\uses` change).
+  - `dashboard/upstream-suggestions.md` S9: one paragraph in **Statement** recording the landed API
+    and that a Mathlib PR should drop the two unused hypotheses; the reviewer's Status line untouched.
+    TechDebt.md not edited (reviewer-owned).
+  For tasks 223-225: left nondegeneracy (223) is `kummerExtension_algHom_ext` +
+  `kummerPairing_spec` (σ with all `⟨σ, a⟩ = 1` agrees with `1` on the generators); 224's counting has
+  `FiniteDimensional` + `IsGalois` from `isGalois_kummerExtension` (e.g. for
+  `IsGalois.card_aut_eq_finrank`).
+  Validation on the branch (base 6fd2664):
+  - `lake build`: Build completed successfully (10930 jobs); own-module warnings 0.
+  - `python3 dashboard/generate.py`; `python3 scripts/sorry_census.py --set-baseline` 327 -> 325.
+  - Gate: GLOBAL-CFT GATE PASS. Census 325 <= 325, dashboard fresh and agreeing (325; 2 open
+    proposals), aggregator OK, AXIOM SWEEP PASS 1176 decls / 409 sorryAx (1171 / 411 before: exactly
+    the two theorems left sorryAx), anchoring OK, naming lint OK, 0 own-module warnings (259 sorry
+    notices), 0 strict sites, pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0.
+  - `blueprint_dag_check.py --lean`: OK; 58 `\leanok` nodes (35 reused, 23 proved in-repo), 107 proved
+    in-repo names (104 + this node's three), all axiom-clean by the tool's kernel walk.
+  - `#print axioms` (scratch /tmp/gcft222/Axioms.lean): isGalois_kummerExtension,
+    isAbelianGalois_kummerExtension, kummerExtension_algHom_ext -> [propext, Classical.choice, Quot.sound].
+  - Blueprint PDF (latexmk into /tmp): 46 pages, 0 errors, 0 undefined references.
+  Merge of main @f628403 (2026-11-22, same session). Since the base 6fd2664, main had received
+  gcft-205, gcft-152, gcft-128, gcft-109 and gcft-173 (and their ledger commits). Only bookkeeping files
+  conflicted: `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`, resolved by taking main's side and
+  REGENERATING on the merged tree (`python3 dashboard/generate.py`, `--set-baseline`): 321 = 323 (main)
+  - 2; the regenerated SUMMARY.md differs from main's only in the total and the two
+  `SecondInequality.KummerTheory` rows (9 -> 7). `blueprint/src/content.tex` (disjoint nodes),
+  `dashboard/upstream-suggestions.md` (S9 paragraph only on this side), TechDebt.md, the task files and
+  the Lean modules auto-merged; `KummerTheory.lean` is untouched by main.
+  Gate on the merged tree (resolved files staged): GLOBAL-CFT GATE PASS.
+  - Build green (10936 jobs). Census 321 <= 321; dashboard fresh and agreeing (321; 4 open proposals);
+    aggregator OK.
+  - AXIOM SWEEP PASS 1224 decls / 405 sorryAx (main's 1219 / 407 per its gcft-173 notes: +5 constants,
+    and the two theorems no longer use sorryAx).
+  - Anchoring OK, naming lint OK, 0 own-module warnings (255 sorry notices), 0 strict sites, pins
+    cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0.
+  - `blueprint_dag_check.py --lean` on the merged tree: OK; 62 `\leanok` nodes (35 reused, 27 proved
+    in-repo), 139 proved in-repo names, all axiom-clean.
+  - `blueprint_uses_walk.py` (review tool, not a gate check): reviewer walk 0 real pairs (5 aux-cache
+    artifacts, none in Chapter 5, the standing baseline). For the reviewer: the `--deep` walk lists
+    `thm:kummer-galois-abelian -> def:cyclotomic-mathlib` (and the same for `thm:kummer-correspondence`),
+    because the pinned statement's type mentions `IsAbelianGalois`, which is anchored only by the Chapter
+    10 reuse node `def:cyclotomic-mathlib`. That edge predates this task (the statement is unchanged), is
+    one of the 84 deep-walk pairs blueprint-wide, and is left as is: the right fix is probably to anchor
+    `IsAbelianGalois` in a Chapter 5 reuse node, a blueprint edit outside this task's scope.
