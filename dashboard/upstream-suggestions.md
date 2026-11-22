@@ -55,6 +55,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S35 | A discrete valuation ring with finite residue field has finite quotients (`Ring.HasFiniteQuotients.of_isDiscreteValuationRing`; proof ready) | `RingTheory/Ideal/Quotient/HasFiniteQuotients/Basic` (or a new `…/HasFiniteQuotients/DiscreteValuationRing`) | `thm:finite-place-local-field` (`IsGlobalField.FinitePlace.instHasFiniteQuotients`, proved at gcft-115; PR = move) | proposed (filed by the gcft-115 worker, 2026-11-22; S32 on the branch, S34 at the worker's merge with `main` @ `9e1c1d8`, where gcft-129 and gcft-333 had taken S32 and S33, **S35** since the reviewer's merge with `main` @ `b5cda3d` at the gcft-115 approval review, where gcft-126 had meanwhile taken S34 — the gcft-115 task notes and the one `S34` token in the module docstring of `Foundations/LocalFieldAtPlace.lean`, kept verbatim, mean this row; import-minimal probe and the not-in-Mathlib greps / `exact?` under `import Mathlib` run by the worker) |
 | S36 | Maps into a restricted product through a principal factor (`RestrictedProduct.continuous_rng_of_le_principal`); a function field has finitely many places over `∞` | `Topology/Algebra/RestrictedProduct/TopologicalSpace`; `NumberTheory/FunctionField` (with S14) | `def:ff-adele-ring` (sorry-free since gcft-117) | proposed (→ `TechDebt.md` M24 (M20 at the gcft-117 review, M22 after the gcft-117 worker's merge with `main` @ `9e1c1d8`, where gcft-194 and gcft-129 had meanwhile taken M20 and M21, M23 after the reviewer's merge with `main` @ `b5cda3d`, where gcft-126 had taken M22, M24 since the reviewer's second merge with `main` @ `4c9ca72`, where gcft-115 had taken M23); proved at gcft-117; S29 on the branch, S30 from the worker's merge with `main` @ `a8f934f`, S34 from its merge with `main` @ `9e1c1d8`, where gcft-116, gcft-194, gcft-129 and gcft-333 had meanwhile taken S30–S33, S35 from the reviewer's merge with `main` @ `b5cda3d` at the gcft-117 second review (2026-11-22), where gcft-126 had meanwhile taken S34 and M22, and **S36** since the reviewer's second merge at that review, with `main` @ `4c9ca72`, where gcft-115 had meanwhile taken S35 and M23 — the gcft-117 task notes and `TechDebt.md` entries, kept verbatim, say S30 / M20, S34 / M22 or S35 / M23 and mean this row and M24; both import-minimal probes and the `exact?` gap run by the worker and re-run by the reviewer, 2026-11-22 — (a) a genuine gap, (b) needs M4's Dedekind instance of the integral closure in the scratch and ships with S14; nearest Mathlib facts for (b): `HeightOneSpectrum.equivPrimesOver` + `IsDedekindDomain.primesOver_finite`, fibre over one prime only; S30 is the Mathlib-level generalisation of the construction this row serves) |
 | S37 | Groups of order at most two (two non-identity elements coincide, commutative, subgroups `⊥`/`⊤`); `H ≃* Hᵃᵇ` for an `IsMulCommutative` group; `N_{ℂ/ℝ}(ℂˣ) = ℝ_{>0}` (index `2`); `L_w / K_v` finite Galois at every infinite place `w ∣ v` of any `L / K` (proofs ready) | `GroupTheory/SpecificGroups/Cyclic/Subgroup` (next to `Subgroup.eq_bot_or_eq_top_of_prime_card`), `GroupTheory/Abelianization/Defs` (next to `equivOfComm`), `Analysis/Complex/…` (needs `Real.sqrt`), `NumberTheory/NumberField/Completion/Ramification` | nothing sorried; helpers of `NumberField.InfinitePlace.normResidueMulEquiv` and `Real.index_range_norm_complex` (`thm:arch-norm-index`, proved at gcft-196; PR = move) | proposed (→ `TechDebt.md` M25 — M21 at the gcft-196 review, M23 at the worker's merge with `main` @ `b5cda3d` (gcft-129 and gcft-126 had taken M21 and M22), M25 since its merge with `main` @ `c08e4ff`, where gcft-115 and gcft-117 had taken M23 and M24; S29 on the branch, S30 at the worker's merge with `main` @ `a8f934f`, S31 at the reviewer's merge with `main` @ `5557f05` where gcft-116 had taken S30, S32 at the gcft-196 review's verdict (`main` @ `d21ac13`, where gcft-194 took S31), S35 at the worker's merge with `main` @ `b5cda3d`, where gcft-129, gcft-333 and gcft-126 had taken S32–S34, **S37** since its merge with `main` @ `c08e4ff`, where gcft-115 and gcft-117 had taken S35 and S36 — the gcft-196 task notes and the entries written before say S30/S31/S32/S35 and mean this row; all nine statements proved at gcft-196; the three import-minimal probes and the not-in-Mathlib greps re-run by the reviewer, 2026-11-22) |
+| S38 | Separating transcendentals and the finiteness inputs of the function-field `S`-unit theorem: a finite `K / F` with `K = F(Kᵖ)` is separable; `K = Kᵖ(t) ⇒ K = Kᵖ(g)` for `g ∉ Kᵖ`; the expansion of `f ∈ F(t)` at `∞`; the constants and `K / (R + R_∞)` (the genus) of a function field are finite; a function with a single pole | `FieldTheory/PurelyInseparable/PerfectClosure`, `FieldTheory/RatFunc/Valuation`, `NumberTheory/FunctionField` (with S14), `RingTheory/DedekindDomain/SInteger` (with S8) | `thm:ff-units` (proved here, gcft-130) | proposed (filed by the gcft-130 worker, 2026-11-22; proofs ready, axiom-clean) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -236,7 +237,8 @@ exists at the pin.
 - **Not already in Mathlib.** `Set.unit`, `Set.unitEquivUnitsInteger` exist (checked); no rank statement (grep for
   `unit.*rank` in `SInteger`/`Units` finds only the Dirichlet rank of `(𝓞 K)ˣ`).
 - **Retires here.** `thm:s-unit-theorem` (hard node 3's arithmetic input via `thm:s-units-log-lattice`).
-- **Status.** proposed
+- **Status.** proposed (the function-field half, `FunctionField.rank_sUnits` for the intrinsic places of
+  `IsGlobalField`, proved at gcft-130 — its Mathlib-shaped ingredients are S38)
 
 Entries S9–S14 were added 2026-11-21 by the scaffold (`gcft-01-scaffold`), from the Mathlib-shaped nodes the
 gcft-00 review nominated "when a scaffold statement exists"; each **Statement** names the scaffold declaration that
@@ -1407,3 +1409,61 @@ notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route
   scratch), and `TateCohomology.isClassModule_of_forall_eq_bot_or_eq_top`, `ClassFieldTheory.isFundamentalClass_symm_cyclicGen`
   in CFT_clean's `Nakayama/ClassModule.lean`; no dependency change is needed (nothing copied or redefined), so no
   `upstream/` proposal was filed — candidates for the next local-cft / CFT_clean bundles.
+
+### S38 — separating transcendentals and the finiteness inputs of the function-field `S`-unit theorem *(filed by the gcft-130 worker, 2026-11-22)*
+- **Target.** (a) `Mathlib/FieldTheory/PurelyInseparable/PerfectClosure.lean`, next to
+  `IntermediateField.adjoin_eq_adjoin_pow_expChar_of_isSeparable'` (whose converse it is, for `S = E` and `E / F`
+  finite), and beside it (b); (c) `Mathlib/FieldTheory/RatFunc/Valuation.lean`, after `inftyValuation.polynomial`;
+  (d) `Mathlib/NumberTheory/FunctionField.lean` together with the places at infinity of S14 (it needs
+  `ringOfIntegersAtInfinity`); (e) the `S`-unit theorem itself is S8.
+- **Statement.**
+  ```lean
+  -- (a) a finite extension `K / F` with `K = F(Kᵖ)` is separable
+  theorem Algebra.IsSeparable.of_adjoin_range_frobenius_eq_top {F K : Type*} [Field F] [Field K]
+      [Algebra F K] [FiniteDimensional F K] (p : ℕ) [ExpChar K p]
+      (h : IntermediateField.adjoin F (Set.range (frobenius K p)) = ⊤) : Algebra.IsSeparable F K
+  -- (b) `[K : Kᵖ] ≤ p` propagates: `K = Kᵖ(t)` gives `K = Kᵖ(g)` for every `g ∉ Kᵖ`
+  theorem Subfield.closure_insert_range_frobenius_eq_top_of_notMem {K : Type*} [Field K] (p : ℕ)
+      [Fact p.Prime] [CharP K p] {t g : K}
+      (ht : Subfield.closure (insert t (Set.range (frobenius K p))) = ⊤)
+      (hg : g ∉ Set.range (frobenius K p)) :
+      Subfield.closure (insert g (Set.range (frobenius K p))) = ⊤
+  -- (c) `f = P + A / tᶜ + Q` with `deg A < c` and `tᶜ Q ∈ 𝒪_∞`
+  theorem RatFunc.exists_mem_degreeLT_X_pow_mul_sub_mem_valuationSubring (F : Type*) [Field F]
+      [DecidableEq (RatFunc F)] (f : RatFunc F) (c : ℕ) :
+      ∃ P A : F[X], A ∈ degreeLT F c ∧ RatFunc.X ^ c * (f - algebraMap F[X] (RatFunc F) P -
+        algebraMap F[X] (RatFunc F) A / RatFunc.X ^ c) ∈ (RatFunc.inftyValuation F).valuationSubring
+  -- (d) for `FunctionField Fq K` with `Fq` finite (and `K / 𝔽_q(t)` separable for the first and third):
+  --     the constants are finitely many, the genus is finite, `K = Kᵖ(t)`, a function with one pole
+  theorem FunctionField.finite_setOf_forall_mem :
+      {x : K | ∀ v : IsGlobalField.FinitePlace K, x ∈ v.val}.Finite
+  theorem FunctionField.finite_quotient_ringOfIntegers_sup_ringOfIntegersAtInfinity
+      [DecidableEq (RatFunc Fq)] : Finite (K ⧸ ((ringOfIntegers Fq K).toSubring.toAddSubgroup ⊔
+        (ringOfIntegersAtInfinity Fq K).toSubring.toAddSubgroup))
+  theorem FunctionField.closure_insert_range_frobenius_eq_top (p : ℕ) [Fact p.Prime] [CharP Fq p]
+      [CharP K p] : Subfield.closure
+        (insert (algebraMap (RatFunc Fq) K RatFunc.X) (Set.range (frobenius K p))) = ⊤
+  theorem FunctionField.exists_notMem_forall_ne_mem :
+      ∃ (v₀ : IsGlobalField.FinitePlace K) (g : K), g ∉ v₀.val ∧ ∀ w, w ≠ v₀ → g ∈ w.val
+  ```
+  and, from (a)–(b) and (d), the separating-transcendental criterion "`g ∈ K` transcendental and not a `p`-th power ⇒
+  `K / 𝔽_p(g)` finite separable" (here `IsGlobalField.finiteDimensional_adjoin_of_transcendental`,
+  `IsGlobalField.isSeparable_adjoin_of_transcendental`, stated for `[IsGlobalField K] [Algebra (ZMod p) K]`; a
+  Mathlib form would take a finitely generated `K / k` of transcendence degree one over a perfect `k`, cf. S21). In a
+  Mathlib PR the place-theoretic statements of (d) are restated on `{A : ValuationSubring K // IsDiscreteValuationRing
+  A}` (as S14's partition half, `TechDebt.md` M16) or on the height-one primes of the two rings of integers.
+- **Not already in Mathlib.** grep at `6c9a0a07`: the separable direction only — `adjoin_eq_adjoin_pow_expChar_of_isSeparable(')`,
+  `Field.span_map_pow_expChar_pow_eq_top_of_isSeparable`, `LinearIndependent.map_pow_expChar_pow_of_isSeparable`; the
+  converse is absent (`SeparablyGenerated.lean` records a related "TODO: show that this is an if and only if");
+  nothing on `[K : Kᵖ]`, on the genus or the constants of a function field (no `genus` in `NumberTheory`, `FieldTheory`,
+  `RingTheory`), and `RatFunc/Valuation.lean` has only `inftyValuation.polynomial`/`.X`/`.C`. The `S`-unit theorem is
+  the TODO of `RingTheory/DedekindDomain/SInteger.lean` (S8).
+- **Retires here.** Nothing sorried (`thm:ff-units`, `FunctionField.rank_sUnits`, proved axiom-clean at gcft-130 in
+  `GlobalClassFieldTheory/Foundations/SUnits.lean`, together with these helpers). Upstream they would make the
+  function-field half of S8 a short assembly.
+- **Status.** proposed. The proof of (a) is the Frobenius-orbit argument: for `L` the separable closure, `K = L(K^{p^m})`
+  for all `m`, and `K^{p^e} ⊆ L` at the exponent `e` of `K / L`; (b) compares `[K : Kᵖ] ≤ p` with the degree `pⁿ`, `n ≥ 1`,
+  of the purely inseparable minimal polynomial of `g`; (c) is two Euclidean divisions; the genus bound uses a basis of
+  `K / 𝔽_q(t)` in `R` and `exists_integral_multiples` over `𝒪_∞`; the single-pole function comes from the pigeonhole
+  principle in `K / (R + R_∞)` applied to the powers of a generator of a place of the semilocal principal ideal domain
+  `R_∞` (finitely many places over `∞`: S36).

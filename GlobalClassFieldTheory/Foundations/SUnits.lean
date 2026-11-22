@@ -48,7 +48,8 @@ None: this file only states theorems.
 This file formalises the section "`S`-idèles and `S`-units" (the unit theorems) of blueprint
 chapter `chap:foundations` (nodes `thm:ff-units`, `thm:s-unit-theorem`). The rank is
 `Module.finrank ℤ (Additive (sUnits K S))`, the rank of the free part. The `S`-unit theorem is a
-stated Mathlib TODO (`Mathlib.RingTheory.DedekindDomain.SInteger`); upstream suggestion.
+stated Mathlib TODO (`Mathlib.RingTheory.DedekindDomain.SInteger`); upstream suggestion S8, with
+the Mathlib-shaped ingredients of the function-field proof below as upstream suggestion S38.
 
 The proof of `FunctionField.rank_sUnits` (not in NSW) avoids divisors and Riemann–Roch. The
 valuations at the places of `S` other than one place `v₁ ∈ S` map `K_Sˣ` to `ℤ^{S ∖ {v₁}}` with
@@ -83,7 +84,7 @@ open scoped IntermediateField WithZero
 
 /-- A finite extension `K / F` of exponential characteristic `p` such that `K = F(Kᵖ)` is
 separable: the converse of `IntermediateField.adjoin_eq_adjoin_pow_expChar_of_isSeparable'` for
-`S = K`. (Not in NSW; standard. Upstream suggestion.)
+`S = K`. (Not in NSW; standard. Upstream suggestion S38.)
 
 Let `L` be the separable closure of `F` in `K`, so that `K / L` is purely inseparable of some
 exponent `e`. From `K = L(Kᵖ)` one gets `K = L(K^{p^m})` for all `m`, by applying `x ↦ x^{p^m}` to
@@ -149,7 +150,7 @@ theorem Algebra.IsSeparable.of_adjoin_range_frobenius_eq_top {F K : Type*} [Fiel
   exact hle hx
 
 /-- In characteristic `p`, if `K = Kᵖ(t)` for some `t`, then `K = Kᵖ(g)` for every `g ∉ Kᵖ`.
-(Not in NSW; standard. Upstream suggestion.)
+(Not in NSW; standard. Upstream suggestion S38.)
 
 `K / Kᵖ` is purely inseparable. As `tᵖ ∈ Kᵖ`, `[K : Kᵖ] = [Kᵖ(t) : Kᵖ] ≤ p`, while the minimal
 polynomial of `g` over `Kᵖ` is `X^{p^n} - c` (purely inseparable) with `n ≥ 1` as `g ∉ Kᵖ`, so
