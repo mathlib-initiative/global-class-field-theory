@@ -50,9 +50,11 @@ This file formalises the reciprocity-law part of blueprint chapter `chap:invaria
 (`rem:lean-conventions`, F; route decided by task gcft-267): NSW evaluates the ramified local
 symbols of `ℚ_ℓ(ζ_{ℓ^r})/ℚ_ℓ` (a Lubin–Tate computation that local-cft does not contain); the route
 here deviates from NSW so that no ramified symbol is evaluated, and the explicit local symbols
-become a corollary of the global law. Since Mathlib's `ℚ_[p]` carries no `ValuativeRel`, the
-`p`-adic statements are made for the completion of `ℚ` at the finite place above `p`, with
-`σ_{u⁻¹}` characterised by its action on `μ_{p^r}`.
+become a corollary of the global law. The `p`-adic statements are made for the completion of `ℚ`
+at the finite place above `p`, with `σ_{u⁻¹}` characterised by its action on `μ_{p^r}`; the norm
+groups (`Padic.mem_range_norm_cyclotomic_iff`) are proved over Mathlib's `ℚ_[p]`, which is a
+nonarchimedean local field in Mathlib, and transported to that completion
+(`InvariantMap/CyclotomicNormGroup.lean`).
 
 ## References
 
