@@ -48,7 +48,8 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S28 | Tate cohomology of a finite group preserves filtered colimits | `RepresentationTheory/Homological/TateCohomology` | `thm:tate-cohomology-colimit` (via CFT_clean proposal `upstream/cft/0002`) | proposed |
 | S29 | Places over a place: valuation subrings over `A` are localisations of the integral closure of `A`; restriction is injective in purely inseparable extensions (Frobenius); finitely many infinite places over a place | `RingTheory/DedekindDomain/AdicValuation/Valuation`, `RingTheory/Valuation/ValuationSubring`, `FieldTheory/PurelyInseparable/Exponent`, `NumberTheory/NumberField/InfinitePlace/Ramification` | `thm:place-action-transitive` (`Place.exists_smul_eq_of_comap_eq`, `Place.finite_comap_eq`, proved at gcft-142; `Place.exists_comap_eq`, proved at its revision; `\leanok`) | proposed (→ `TechDebt.md` M19, numbered M15 at the gcft-142 review and M17 at the gcft-142 worker's merge with `main` @ `bbbf90d`; S25 until the worker's merge with `main` @ `e95bb0f`, where gcft-173, gcft-193 and gcft-114 had meanwhile taken S25–S27 (gcft-193 and gcft-114 also M17 and M18); S28 until the reviewer's merge with `main` @ `a8005ae` at the gcft-142 approval review, where gcft-175 had meanwhile taken S28 — the gcft-142 ledger entries, task notes and the module docstring of `Galois/PlacesOver.lean`, kept verbatim, still say S28 and mean this row; proved here, gcft-142; name grep and `exact?` probes re-run by the reviewer 2026-11-22 — genuine gaps; the Dedekind half ships after S23 / M13, the Frobenius and infinite-place halves are independent) |
 | S30 | Reindexing a restricted product: `RestrictedProduct.congr` along `ι ≃ ι'` with compatible factor isomorphisms (as `≃ₜ+*`), and the splitting `Πʳ (i : ι ⊕ κ) ≃ₜ+* Πʳ ι × Πʳ κ` (`∏ κ` for `κ` finite) | `Topology/Algebra/RestrictedProduct/Basic` (+ `TopologicalSpace`) | the by-hand reindexing `NumberField.AdeleRing.toIsGlobalFieldAdeleRing` + `continuous_toIsGlobalFieldAdeleRing` (~60 lines of `thm:nf-adele-ring-equiv`, proved at gcft-116) and the same construction gcft-117 (`def:ff-adele-ring`) is about to repeat | proposed (filed by the reviewer at the gcft-116 review, 2026-11-22) |
-| S31 | Membership in the unit group of a valuation subring: `x ∈ A.unitGroup ↔ ↑x ∈ A ∧ ↑x⁻¹ ∈ A` (`ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem`; proof ready) | `RingTheory/Valuation/ValuationSubring` (next to `mem_unitGroup_iff`) | nothing sorried; the one Mathlib-shaped step of `IsGlobalField.mem_sUnits`, hence of `IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff` (`def:s-units`, proved at gcft-129; PR = move) | proposed |
+| S31 | The trivial open normal subgroup of a discrete group (`Bot`/`OrderBot (OpenNormalSubgroup G)` under `[DiscreteTopology G]`, `@[to_additive]`); `IsAlgClosure ℝ ℂ`; `FiniteDimensional ℝ (SeparableClosure ℝ)` (proofs ready) | `Topology/Algebra/OpenSubgroup` (next to the `OpenNormalSubgroup` lattice), `Analysis/Complex/Polynomial/Basic` (next to `Complex.isAlgClosed`) | nothing sorried; the terminal layer of `Real.brauerAddEquiv`, `Complex.isZero_tateProfinite_unitsRep_two` (`thm:arch-brauer`, proved at gcft-194; PR = move) | proposed (→ `TechDebt.md` M20; numbered S30 on the branch and S31 at the reviewer's merge with `main` @ `5557f05`, where gcft-116 had taken S30; proved at gcft-194; both import-minimal probes, the not-in-Mathlib greps and `#synth IsAlgClosure ℝ ℂ` under `import Mathlib` re-run by the reviewer, 2026-11-22 — genuine gaps) |
+| S32 | Membership in the unit group of a valuation subring: `x ∈ A.unitGroup ↔ ↑x ∈ A ∧ ↑x⁻¹ ∈ A` (`ValuationSubring.mem_unitGroup_iff_mem_and_inv_mem`; proof ready) | `RingTheory/Valuation/ValuationSubring` (next to `mem_unitGroup_iff`) | nothing sorried; the one Mathlib-shaped step of `IsGlobalField.mem_sUnits`, hence of `IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff` (`def:s-units`, proved at gcft-129; PR = move) | proposed (→ `TechDebt.md` M21; S28 on the branch, S31 at the worker's merge with `main` @ `5557f05`, **S32** since the reviewer's merge with `main` @ `d21ac13` at the gcft-129 approval review, where gcft-194 had meanwhile taken S31 — the gcft-129 task notes and the two `S31` tokens in the docstrings of `Foundations/SIdeles.lean`, kept verbatim, mean this row) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -1044,7 +1045,51 @@ notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route
   due when someone states the generic form in Lean — gcft-117's worker is the natural author, since it needs both
   pieces).
 
-### S31 — membership in the unit group of a valuation subring *(filed by the gcft-129 worker, 2026-11-22; numbered S28 on the branch, renumbered S31 at the worker's merge with `main` @ `5557f05`, where gcft-175, gcft-142 and gcft-116 had meanwhile taken S28–S30)*
+### S31 — the trivial open normal subgroup of a discrete group; `ℂ` is an algebraic closure of `ℝ`
+*(added 2026-11-22 by the gcft-194 worker; numbered S27 on the branch, renumbered S30 at the worker's merge with `main` @ `a8f934f`, where gcft-114, gcft-175 and gcft-142 had meanwhile taken S27–S29, and S31 at the reviewer's merge with `main` @ `5557f05`, where gcft-116 had meanwhile taken S30 — the gcft-194 task notes, kept verbatim, say S30 and mean this entry.)*
+- **Target.** `Mathlib/Topology/Algebra/OpenSubgroup.lean`, in the `OpenNormalSubgroup` section after the
+  `Lattice` instance (which already has `⊓`/`⊔` but no `⊥`); `Mathlib/Analysis/Complex/Polynomial/Basic.lean`,
+  next to `Complex.isAlgClosed` (with `Mathlib.FieldTheory.IsAlgClosed.Basic` for `IsAlgClosure`).
+- **Statement.** (verbatim from `GlobalClassFieldTheory/Archimedean/InvariantMap.lean`)
+  ```lean
+  variable {G : Type*} [Group G] [TopologicalSpace G] [DiscreteTopology G]
+  @[to_additive] instance OpenNormalSubgroup.instBot : Bot (OpenNormalSubgroup G) where
+    bot := { toSubgroup := ⊥, isOpen' := isOpen_discrete _ }
+  @[to_additive (attr := simp)] theorem OpenNormalSubgroup.coe_bot :
+      ((⊥ : OpenNormalSubgroup G) : Subgroup G) = ⊥ := rfl
+  @[to_additive] instance OpenNormalSubgroup.instOrderBot : OrderBot (OpenNormalSubgroup G) where
+    bot_le U _ hx := (Subgroup.mem_bot.1 hx) ▸ U.one_mem
+  instance Complex.isAlgClosure : IsAlgClosure ℝ ℂ := ⟨Complex.isAlgClosed, inferInstance⟩
+  instance Real.finiteDimensional_separableClosure : FiniteDimensional ℝ (SeparableClosure ℝ) :=
+    (IsAlgClosure.equiv ℝ (SeparableClosure ℝ) ℂ).toLinearEquiv.symm.finiteDimensional
+  ```
+  With the `OrderBot`, `(CategoryTheory.Limits.isInitialBot (α := OpenNormalSubgroup G)).op` is the terminal index of
+  any diagram over `(OpenNormalSubgroup G)ᵒᵖ` (e.g. CFT_clean's `ContinuousCohomology.finiteLayerSystem`), so for a
+  finite Galois group the profinite cohomology is the cohomology of the bottom layer (`isIso_ι_of_isTerminal`). The
+  third instance is the `Real` case of "a separable closure of a field with finite algebraic closure is finite"; a
+  Mathlib version might rather state `IsAlgClosure ℝ ℂ` only and leave the finiteness to `IsAlgClosure.equiv`.
+- **Not already in Mathlib.** At `6c9a0a07`: `grep -rn "Bot (OpenNormalSubgroup\|OrderBot (OpenNormalSubgroup\|OrderBot
+  (OpenSubgroup\|Bot (OpenSubgroup"` finds nothing (`OpenSubgroup` has `⊤`/`OrderTop`, `OpenNormalSubgroup` `⊓`/`⊔`
+  only); `grep -rn "IsAlgClosure ℝ ℂ"` and `grep -rn "SeparableClosure ℝ"` find nothing, and `inferInstance` fails on
+  `IsAlgClosure ℝ ℂ` in a scratch importing all of the repository's dependencies.
+- **Retires here.** Nothing sorried: `Real.brauerAddEquiv` (`thm:arch-brauer`, proved at gcft-194) computes
+  `Br(ℝ) = colim_U H²(G_ℝ/U, ((ℝˢᵉᵖ)ˣ)^U)` on the terminal layer `U = ⊥` (open since `Gal(ℝˢᵉᵖ/ℝ)` is discrete), and
+  `Complex.isZero_tateProfinite_unitsRep_two` (`Br(ℂ) = 0`) likewise; the layer of `⊥` is identified with `H²(Gal(ℂ/ℝ), ℂˣ)`
+  along `IsAlgClosure.equiv ℝ (SeparableClosure ℝ) ℂ`. The companion `groupCohomology.galoisUnitsMap_eq_galoisUnitsIso_hom`
+  (local-cft's change-of-layer map along bijective field maps is S26's `galoisUnitsIso`) belongs with S26 / local-cft's
+  `Foundations/GaloisUnitsMap.lean` once `galoisUnitsIso` is upstream; no dependency change is needed now (nothing is
+  copied or redefined).
+- **Status.** proposed (import-minimal `module` probes by the gcft-194 worker, 2026-11-22, all axiom-clean: the three
+  `OpenNormalSubgroup` declarations with their additive twins elaborate verbatim with `Mathlib.Topology.Algebra.OpenSubgroup`
+  as the only import; `Complex.isAlgClosure` with `Mathlib.Analysis.Complex.Polynomial.Basic` +
+  `Mathlib.FieldTheory.IsAlgClosed.Basic`; `Real.finiteDimensional_separableClosure` with those two +
+  `Mathlib.FieldTheory.IsSepClosed`.)
+  Reviewer (gcft-194 review, 2026-11-22): both probes re-run (`/tmp/gcft194-review/ProbeS30{a,b}.lean`, `#print axioms` =
+  `[propext, Classical.choice, Quot.sound]`), the greps re-run at `6c9a0a07` (nothing), and `#synth IsAlgClosure ℝ ℂ` fails
+  under `import Mathlib` — genuine gaps; graduated to `TechDebt.md` **M20** (Part IV), highest entry M19 on `main` @
+  `a8f934f` at review time.
+
+### S32 — membership in the unit group of a valuation subring *(filed by the gcft-129 worker, 2026-11-22; numbered S28 on the branch, renumbered S31 at the worker's merge with `main` @ `5557f05`, where gcft-175, gcft-142 and gcft-116 had meanwhile taken S28–S30, and **S32** at the reviewer's merge with `main` @ `d21ac13` at the gcft-129 approval review, where gcft-194 had meanwhile taken S31; the gcft-129 task notes and the two `S31` tokens in the docstrings of `Foundations/SIdeles.lean`, kept verbatim, mean this entry)*
 - **Target.** `Mathlib/RingTheory/Valuation/ValuationSubring.lean`, section `UnitGroup`, directly after
   `ValuationSubring.mem_unitGroup_iff`.
 - **Statement.**
@@ -1068,6 +1113,6 @@ notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route
   unit-of-a-submonoid form as `J_{K,S}` (`IsGlobalField.IdeleGroup.mem_sIdeles`, via `Submonoid.mem_units_iff`), so that
   `IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdeles_iff` is a place-by-place comparison. The `IsGlobalField.*`
   statements stay project-level (Mathlib has no `IsGlobalField`).
-- **Status.** proposed. Import-minimal probe (worker, 2026-11-22): the statement and proof above elaborate verbatim,
+- **Status.** proposed (→ `TechDebt.md` M21, numbered at the gcft-129 review on the merged tree). Import-minimal probe (worker, 2026-11-22): the statement and proof above elaborate verbatim,
   axiom-clean (`propext`, `Classical.choice`, `Quot.sound`), in a scratch whose only import is
   `Mathlib.RingTheory.Valuation.ValuationSubring` (no new import in the target file).
