@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-104-ff-separating-transcendental
 title: "Ch0 Foundations: Separating transcendentals of global function fields"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-103-global-field
@@ -61,4 +61,56 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  DONE (gcft-104, 2026-11-22). `IsGlobalField.exists_isSeparable_functionField` is proved and
+  axiom-clean (`propext`, `Classical.choice`, `Quot.sound`; checked by `#print axioms` on the module and
+  by the gate's kernel sweep). The signature is unchanged. Route (Mathlib had every ingredient, so no
+  `[K : K^p] = p` / p-basis argument is formalised and no Mathlib gap was found):
+  - Number-field branch of `IsGlobalField.out`: impossible, `(p : K) = 0` contradicts `CharZero K`.
+  - Function-field branch `⟨q, _, 𝔽_q(t) → K, finite⟩`: `CharP K q` (`charP_of_injective_algebraMap'`),
+    so `q = p` (`CharP.eq`). `K` is `Algebra.EssFiniteType` over `𝔽_p` through `𝔽_p[t] → 𝔽_p(t) → K`
+    (`EssFiniteType.of_isLocalization` + `.comp`; `Algebra (ZMod p) K := (ZMod.castHom dvd_rfl K).toAlgebra`
+    as in gcft-103, towers by `rfl` / `ZMod.subsingleton_ringHom`).
+  - Mathlib's `exists_isTranscendenceBasis_and_isSeparable_of_perfectField` (`𝔽_p` perfect; MacLane's
+    criterion is inside Mathlib's `SeparablyGenerated.lean`) gives a finite transcendence basis `s` with
+    `K / 𝔽_p(s)` separable.
+  - `{t}` is a transcendence basis too: `IsTranscendenceBasis.polynomial Unit (ZMod p)` pushed along
+    `𝔽_p[t] → K` by `IsTranscendenceBasis.algebraMap_comp` (`K` algebraic over `𝔽_p[t]` by
+    `IsFractionRing.comap_isAlgebraic_iff`). Invariance of the transcendence degree
+    (`IsTranscendenceBasis.lift_cardinalMk_eq`) gives `#s = 1`, so `s = {x}` with `x` transcendental.
+  - `K / 𝔽_p(x)` is separable, hence algebraic, and essentially of finite type, hence finite
+    (`Algebra.finite_of_essFiniteType_of_isAlgebraic`).
+  - The new embedding is `𝔽_p(t) ≃ₐ 𝔽_p(x) ⊆ K`, `t ↦ x` (`RatFunc.algEquivOfTranscendental`);
+    finiteness and separability transfer by `Module.Finite.of_equiv_equiv` /
+    `Algebra.IsSeparable.of_equiv_equiv`.
+  Every instance is a `let`/`have` inside the proof: no new declaration, no `attribute [local instance]`
+  seam, no strict marker (debt delta 0). One new import, private and proof-only:
+  `import Mathlib.FieldTheory.SeparablyGenerated` (the statement needs nothing new, so the public import
+  surface of `Foundations.GlobalField` is unchanged).
+
+  Census 363 -> 362 (after merging main @8242008), baseline updated. `Foundations.GlobalField` has 2
+  sorries left (`of_finiteDimensional`, gcft-105; `FunctionField.ringOfIntegers.instHasFiniteQuotients`,
+  gcft-102).
+
+  Blueprint: `thm:ff-separating-transcendental` now has `\leanok` on its statement and its `proof`; the
+  proof text records the formalised route and the deviation from the scaffold sketch (`[K:K^p] = p`).
+  No other node changes status (`thm:global-valuation-subring-dvr` uses this node but has its own sorries).
+
+  Upstream: nothing missing in Mathlib, so no `dashboard/upstream-suggestions.md` entry. For the reviewer:
+  the theorem is a thin corollary of Mathlib's separably-generated theorem; a general Mathlib form
+  ("a finitely generated extension of transcendence degree one of a perfect field has a separating
+  transcendental") would be a natural follow-up to `FieldTheory/SeparablyGenerated.lean`.
+
+  Review tooling (not the gate): `python3 scripts/blueprint_dag_check.py --lean` now reports a ninth
+  `\leanok NAME DOES NOT RESOLVE` false alarm, `IsGlobalField.exists_isSeparable_functionField`, the known
+  check-6 issue tracked by gcft-03-dagcheck-proved-leanok; that task file is updated (nine names,
+  `depends_on` + gcft-104). Static figures on this tree: 220 nodes, 601 `\lean` names (247 counted
+  reused / 354 NEW), depth 41.
+
+  Validation (merged tree):
+  - `lake build` -> `Build completed successfully`, 0 own-module warnings, 288 `declaration uses sorry`.
+  - `python3 dashboard/generate.py` (362 sorries, strict debt 0); `python3 scripts/sorry_census.py
+    --set-baseline` -> 362.
+  - `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (axiom sweep: 1023 project decls, 514 use
+    `sorryAx`).
