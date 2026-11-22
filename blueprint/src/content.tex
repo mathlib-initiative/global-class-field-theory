@@ -1576,8 +1576,10 @@ dependency-change candidates to migrate to CFT\_clean.)
 \lean{groupCohomology.herbrandG_coind}
 \uses{def:herbrand, def:tate-toolkit}
 For $G$ finite cyclic, $H\le G$ and an $H$-module $A$ with $h(H,A)$ defined,
-$h(G,\mathtt{Rep.coind}\ H.\mathtt{subtype}\ A)=h(H,A)$. (NSW (1.7.5) ff. Dependency-change candidate for
-CFT\_clean.)
+$h(G,\mathtt{Rep.coind}\ H.\mathtt{subtype}\ A)=h(H,A)$. (NSW (1.7.4) with the Tate form of Shapiro's
+lemma, the remark after (1.6.4). Dependency change for CFT\_clean, filed as
+\texttt{upstream/cft/0003-herbrand-coind}: the same statement, proved, in CFT\_clean's
+\texttt{FiniteCyclic/HerbrandG.lean}; the local declaration is deleted at the pin bump.)
 \end{theorem}
 \begin{proof}
 Shapiro in degrees $0$ and $-1$ (\texttt{TateCohomology.tateSh}).

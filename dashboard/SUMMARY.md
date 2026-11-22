@@ -158,7 +158,8 @@ Pinned revisions from `lake-manifest.json` (pins are operator-owned; the gate's 
 | localClassFieldTheory | `3a963635f03a` | 0 | 0 | 0 |
 | mathlib | `6c9a0a07bbbc` | — | — | — |
 
-Open dependency-change proposals: 1
+Open dependency-change proposals: 2
+- `upstream/cft/0003-herbrand-coind/`
 - `upstream/local-cft/0002-kummer-unramified-criterion/`
 
 _Scanned 53 module(s)._
