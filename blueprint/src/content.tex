@@ -663,8 +663,12 @@ For a Dedekind domain $R$ with \texttt{Ring.HasFiniteQuotients R} and fraction f
 height-one prime, \texttt{IsNonarchimedeanLocalField (v.adicCompletion K)} (with Mathlib's
 \texttt{ValuativeRel} and \texttt{IsValuativeTopology} instances on the completion). \textbf{The
 gateway node}: no \texttt{LocalField.*} result applies at a place before it. (NSW VII~\S1's standing
-hypothesis on $k_\mathfrak p$. Dependency-change candidate: belongs in local-cft next to
-\texttt{isNonarchimedeanLocalField\_of\_finite}; built here first.)
+hypothesis on $k_\mathfrak p$. Dependency change for local-cft, filed as
+\texttt{upstream/local-cft/0001-adic-completion-local-field}: local-cft's new
+\texttt{Foundations/AdicCompletion.lean}, next to \texttt{isNonarchimedeanLocalField\_of\_finite},
+proves this instance with the same name and statement, together with the declarations of
+Theorems~\ref{thm:adic-residue-finite} and~\ref{thm:adic-locally-compact}; at the pin bump the
+declarations here are deleted and the three nodes name the local-cft declarations.)
 \end{theorem}
 \begin{proof}
 Locally compact (Theorem~\ref{thm:adic-locally-compact}), valuative topology (Mathlib), and the
@@ -1178,15 +1182,46 @@ along the automorphism $\sigma^{-1}$, hence again a discrete valuation ring.
 \begin{theorem}[Transitivity on fibres]
 \label{thm:place-action-transitive}
 \lean{IsGlobalField.Place.exists_smul_eq_of_comap_eq, IsGlobalField.Place.finite_comap_eq,
-  IsGlobalField.Place.exists_comap_eq}
+  IsGlobalField.Place.exists_comap_eq, IsGlobalField.Place.over,
+  IsGlobalField.Place.liesOver_over, IsGlobalField.FinitePlace.exists_smul_eq_of_comap_eq,
+  IsGlobalField.FinitePlace.finite_comap_eq_of_isSeparable, IsGlobalField.FinitePlace.finite_comap_eq,
+  IsGlobalField.FinitePlace.exists_comap_eq_of_isSeparable, IsGlobalField.FinitePlace.exists_comap_eq,
+  NumberField.InfinitePlace.finite_setOf_comap_eq,
+  IsDedekindDomain.HeightOneSpectrum.algebraMap_mem_valuationSubringAtPrime,
+  IsDedekindDomain.HeightOneSpectrum.inv_algebraMap_mem_valuationSubringAtPrime,
+  IsDedekindDomain.HeightOneSpectrum.valuationSubringAtPrime_le,
+  IsDedekindDomain.HeightOneSpectrum.algebraMap_mem_nonunits_valuationSubringAtPrime_iff,
+  ValuationSubring.mem_nonunits_comap, ValuationSubring.pow_mem_iff,
+  ValuationSubring.comap_comap_iterateFrobenius, ValuationSubring.comap_iterateFrobenius_comap,
+  ValuationSubring.comap_algebraMap_injective_of_isPurelyInseparable,
+  ValuationSubring.algebraMap_mem_of_comap_eq, ValuationSubring.exists_heightOneSpectrum_of_comap_eq}
 \uses{def:place-action}
+\leanok
 For $L/K$ finite Galois, $\Gal(L/K)$ acts transitively on the places of $L$ over a given place of $K$,
 and there are finitely many of them. (NSW VIII~\S1: $I_K(\mathfrak p)=\prod_{\sigma\in G/G_\mathfrak p}K^\times_{\sigma\mathfrak P}$.)
+For $L/K$ finite, every place of $K$ has a place of $L$ above it (chosen by \texttt{Place.over}).
 \end{theorem}
 \begin{proof}
-Infinite places: Mathlib. Finite places $w,w'$ over $v$: they are localisations of the integral
-closure $B$ of the discrete valuation ring $v$ in $L$ at maximal ideals over $\mathfrak m_v$; apply
-\texttt{Ideal.isPretransitive\_of\_isGaloisGroup} to $v\to B$; $B$ is semilocal.
+\leanok
+\uses{thm:height-one-to-finite-place}
+Infinite places: transitivity and existence are Mathlib's; finiteness because a place over $v$ is
+$\mathrm{mk}\,\psi$ for an embedding $\psi\colon L\to\C$ extending the embedding of $v$ or its conjugate,
+and an embedding of $K$ has finitely many extensions to $L$ ($L/K$ finite). Finite places, $L/K$
+separable: the integral closure $B$ of the discrete valuation ring $v$ in $L$ is a Dedekind domain with
+fraction field $L$, contained in every valuation subring $w$ of $L$ over $v$ (valuation subrings are
+integrally closed), so $w=B_Q$ for the height-one prime $Q=\mathfrak m_w\cap B$
+(Theorem~\ref{thm:height-one-to-finite-place}), which lies over $\mathfrak m_v$. There are finitely many such $Q$; and if
+$L/K$ is Galois, $\Gal(L/K)$ acts on $B$ with invariants $v$, hence transitively on the primes over
+$\mathfrak m_v$ (\texttt{Algebra.IsInvariant.exists\_smul\_of\_under\_eq}): for $w=B_Q$, $w'=B_{Q'}$ and
+$Q'=\sigma Q$, we get $B_{Q'}\subseteq\sigma w$, an equality since $\sigma w\ne L$. Existence: $B_Q$ for
+a prime $Q$ of $B$ over $\mathfrak m_v$ (lying over) restricts to a valuation subring of $K$ containing
+$v$ and different from $K$, i.e.\ to $v$. General finite $L/K$: with $E$ the separable closure of $K$ in
+$L$, $L/E$ is purely inseparable of some exponent $n$, and the Frobenius $F(x)=x^{p^n}$ maps $L$ into $E$.
+A valuation subring $W$ of $L$ is $F^{-1}(W\cap E)$ (as $x\in W\iff x^{p^n}\in W$), so restriction from
+$L$ to $E$ is injective on places (finiteness), and $F^{-1}(u)$ is a place of $L$ over any place $u$ of
+$E$ (existence). Existence genuinely needs $L/K$ finite, not merely algebraic: an algebraically closed
+field has no discrete valuation subring (a uniformiser would be a square of a non-unit), so no place of
+$\overline{\Q}$ lies over a finite place of $\Q$.
 \end{proof}
 
 \begin{definition}[Decomposition groups]
@@ -1993,7 +2028,8 @@ in $\Z\log q$); full rank by the $S$-unit theorem.
 \begin{theorem}[Herbrand quotient of the $S$-units]
 \label{thm:herbrand-s-units}
 \lean{IsGlobalField.herbrandG_sUnitsRep}
-\uses{def:lattice-herbrand, thm:s-units-log-lattice, def:herbrand-local, thm:herbrand-induced}
+\uses{def:lattice-herbrand, thm:s-units-log-lattice, def:herbrand-local, thm:herbrand-induced,
+  thm:place-action-transitive}
 For $S\supseteq\Sinf$ nonempty, $h(G,L_S^\times)=\frac1n\prod_{v\in S}n_v$. (Proof of NSW (8.1.1),
 not in NSW; hard node 3.)
 \end{theorem}
@@ -2123,7 +2159,7 @@ $\sigma^n=1$ (\texttt{Field.isAbelianGalois\_kummerExtension}).
 The Kummer pairing is well defined, bimultiplicative and nondegenerate, so
 $\Gal(K(\Delta^{1/n})/K)\cong\Hom(\Delta/K^{\times n},\mu_n)$ and $[K(\Delta^{1/n}):K]=[\Delta:K^{\times n}]$;
 every finite abelian $L/K$ of exponent dividing $n$ equals $K(\Delta^{1/n})$ for
-$\Delta=L^{\times n}\cap K^\times$. (Hard node 4.)
+$\Delta=L^{\times n}\cap K^\times$. (NSW (6.2.2), finite level; hard node 4.)
 \end{theorem}
 \begin{proof}
 Left kernel: $\sigma$ fixing all $\alpha$ fixes $K(\Delta^{1/n})$. Right kernel: if $\sigma(\alpha)=\alpha$ for
@@ -2131,6 +2167,13 @@ all $\sigma$ then $\alpha\in K$ and $a\in K^{\times n}$. A nondegenerate pairing
 exponent dividing $n$ into $\mu_n$ is perfect (counting). The converse uses Hilbert~90 for the cyclic
 subextensions: $H^1(\Gal(L/K),\mu_n)=\Hom(\Gal(L/K),\mu_n)$ and $L^{\times n}\cap K^\times/K^{\times n}
 \cong H^1(\Gal(L/K),\mu_n)$.
+
+In Lean, nondegeneracy (\texttt{Field.kummerPairing\_nondegenerate}; hard node 4 (b), (c)):
+$\sigma(\alpha)=\langle\sigma,\alpha^n\rangle\alpha$ (\texttt{Field.kummerPairing\_spec}), so an automorphism
+pairing trivially with $\Delta$ fixes the generators and is the identity
+(\texttt{Field.kummerExtension\_algHom\_ext}); an $n$-th root $\alpha\in K(\Delta^{1/n})$ of $a$ fixed by every
+$\sigma$ lies in $K$ because $K(\Delta^{1/n})/K$ is finite Galois (\texttt{Field.isGalois\_kummerExtension}),
+so $a=\alpha^n\in K^{\times n}$; conversely an $n$-th root $b\in K^\times$ of $a=b^n$ is fixed by every $\sigma$.
 \end{proof}
 
 \begin{theorem}[Unramified Kummer extensions of local fields]
