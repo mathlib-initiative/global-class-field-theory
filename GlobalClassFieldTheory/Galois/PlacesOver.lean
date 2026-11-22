@@ -45,7 +45,17 @@ For `w` over `v` the completion `L_w` is an algebra over `K_v` (the continuous e
   valuation subring along an algebraic extension, and its pointwise translates by ring
   automorphisms, are discrete valuation rings.
 * `IsGlobalField.Place.comap_smul`, `IsGlobalField.Place.comap_comap`.
-* `IsGlobalField.Place.exists_smul_eq_of_comap_eq`, `IsGlobalField.Place.finite_comap_eq`.
+* `IsGlobalField.Place.exists_smul_eq_of_comap_eq`, `IsGlobalField.Place.finite_comap_eq`:
+  `Gal(L/K)` acts transitively on the finitely many places over a place (from
+  `IsGlobalField.FinitePlace.exists_smul_eq_of_comap_eq`,
+  `IsGlobalField.FinitePlace.finite_comap_eq` and
+  `NumberField.InfinitePlace.finite_setOf_comap_eq`);
+  `IsGlobalField.FinitePlace.exists_comap_eq`: every finite place has a finite place above it in a
+  finite extension.
+* `ValuationSubring.exists_heightOneSpectrum_of_comap_eq`: a valuation subring over a proper
+  valuation subring `A` is a localisation of the integral closure of `A`, when that is Dedekind;
+  `ValuationSubring.comap_algebraMap_injective_of_isPurelyInseparable`: in a purely inseparable
+  extension, a valuation subring is determined by its restriction.
 * `IsDedekindDomain.HeightOneSpectrum.adicCompletion.finiteDimensional_of_liesOver`,
   `IsDedekindDomain.HeightOneSpectrum.adicCompletion.valuativeExtension_of_liesOver`: `L_w / K_v`
   is a finite valuative extension, in the Dedekind form;
@@ -69,6 +79,17 @@ Dedekind form, finite dimension is NSW's `K_𝔓 = i_𝔭(K) k_𝔭`: the `K_v`-
 is closed in `L_w` (a finite-dimensional subspace over `K_v`, made a complete nontrivially normed
 field inside the proof only) and contains the dense image of `L`; the valuative extension comes
 from `w = v ^ e(w|v)` on `K_v`, Mathlib's `valuation_liesOver` extended by density.
+
+Transitivity and finiteness of the places over a place (`thm:place-action-transitive`) follow the
+blueprint: for `L / K` separable the places over a finite place `v` are the localisations of the
+integral closure of `v` in `L` (a Dedekind domain) at the primes over `𝔪_v`, on which `Gal(L/K)`
+acts transitively (Mathlib's `Algebra.IsInvariant.exists_smul_of_under_eq`); a general finite
+`L / K` is reduced to its separable closure `E` with the Frobenius `L → E`, `x ↦ x ^ p ^ n`
+(`IsPurelyInseparable.iterateFrobenius`). The Mathlib-shaped helpers are
+`dashboard/upstream-suggestions.md`, S24. `Place.exists_comap_eq` is stated for algebraic `L / K`,
+where it is false (an algebraically closed field has no discrete valuation subring); it holds for
+finite `L / K` (`FinitePlace.exists_comap_eq` and Mathlib's
+`NumberField.InfinitePlace.comap_surjective`).
 
 ## References
 
@@ -774,6 +795,62 @@ instance isScalarTower_completion {M : Type} [Field M] [Algebra L M] [Algebra K 
     IsScalarTower u.completion v.completion w.completion :=
   sorry
 
+end Place
+
+namespace FinitePlace
+
+/-- For `L / K` finite separable, every finite place `v` of `K` has a finite place of `L` above it:
+the localisation of the integral closure `B` of `v` in `L`, a Dedekind domain, at a prime over
+`𝔪_v` (which exists, `B` being integral over `v`) restricts to a valuation subring of `K`
+containing `v` and different from `K`, hence to `v`. -/
+-- blueprint: thm:place-action-transitive
+theorem exists_comap_eq_of_isSeparable [FiniteDimensional K L] [Algebra.IsSeparable K L]
+    (v : FinitePlace K) : ∃ w : FinitePlace L, w.comap K = v := by
+  let A := v.val
+  let B := integralClosure A L
+  have : IsDedekindDomain B := integralClosure.isDedekindDomain A K L
+  have : IsFractionRing B L := integralClosure.isFractionRing_of_finite_extension K L
+  have : FaithfulSMul A B := (faithfulSMul_iff_algebraMap_injective A B).2 <| by
+    refine Function.Injective.of_comp (f := algebraMap B L) ?_
+    rw [← RingHom.coe_comp, ← IsScalarTower.algebraMap_eq, IsScalarTower.algebraMap_eq A K L,
+      RingHom.coe_comp]
+    exact (algebraMap K L).injective.comp (IsFractionRing.injective A K)
+  obtain ⟨⟨P, hP, hPv⟩⟩ := Ideal.nonempty_primesOver (S := B) (IsLocalRing.maximalIdeal A)
+  let Q : HeightOneSpectrum B :=
+    ⟨P, hP, Ideal.ne_bot_of_liesOver_of_ne_bot (IsDiscreteValuationRing.not_a_field A) P⟩
+  refine ⟨HeightOneSpectrum.toFinitePlace L Q, Subtype.ext (ValuationSubring.eq_of_le_of_ne_top A
+    (fun a ha ↦ ?_) (ValuationSubring.comap_algebraMap_ne_top
+      (HeightOneSpectrum.toFinitePlace L Q).val.ne_top_of_isDiscreteValuationRing)).symm⟩
+  have := Q.algebraMap_mem_valuationSubringAtPrime (K := L) (algebraMap A B ⟨a, ha⟩)
+  rwa [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply A K L] at this
+
+/-- For `L / K` finite, every finite place `v` of `K` has a finite place of `L` above it: take a
+place `u` of the separable closure `E` of `K` in `L` over `v`
+(`exists_comap_eq_of_isSeparable`) and its pullback along the Frobenius `F : L → E`,
+`F(x) = x ^ p ^ n` (`ValuationSubring.comap_iterateFrobenius_comap`), a discrete valuation ring
+(`ValuationSubring.isDiscreteValuationRing_comap`). This is `Place.exists_comap_eq` at finite
+places, for finite extensions (`Place.exists_comap_eq` itself is stated for algebraic `L / K`,
+where it fails: an algebraically closed field has no discrete valuation subring). -/
+-- blueprint: thm:place-action-transitive
+theorem exists_comap_eq [FiniteDimensional K L] (v : FinitePlace K) :
+    ∃ w : FinitePlace L, w.comap K = v := by
+  let E := separableClosure K L
+  obtain ⟨u, hu⟩ := exists_comap_eq_of_isSeparable (L := E) v
+  obtain ⟨p, _⟩ := ExpChar.exists E
+  let F := IsPurelyInseparable.iterateFrobenius E L p le_rfl
+  have hu' := ValuationSubring.comap_iterateFrobenius_comap (L := L) p u.val le_rfl
+  have hne : u.val.comap F ≠ ⊤ := fun h ↦ u.val.ne_top_of_isDiscreteValuationRing <| by
+    rw [← hu', h]
+    exact top_unique fun x _ ↦ ValuationSubring.mem_comap.2 (ValuationSubring.mem_top _)
+  refine ⟨⟨u.val.comap F, u.val.isDiscreteValuationRing_comap hne⟩, Subtype.ext ?_⟩
+  change (u.val.comap F).comap (algebraMap K L) = v.val
+  rw [IsScalarTower.algebraMap_eq K E L, ← ValuationSubring.comap_comap, hu']
+  exact congrArg Subtype.val hu
+
+end FinitePlace
+
+namespace Place
+
 /-- Every place of `K` has a place of the algebraic extension `L` above it. -/
 -- blueprint: thm:place-action-transitive
 theorem exists_comap_eq [Algebra.IsAlgebraic K L] (v : Place K) : ∃ w : Place L, w.comap K = v :=
@@ -782,6 +859,7 @@ theorem exists_comap_eq [Algebra.IsAlgebraic K L] (v : Place K) : ∃ w : Place 
 variable (L) in
 /-- A chosen place `w ∣ v` of `L` above a place `v` of `K` (NSW VIII §1: "for each `𝔭` we fix a
 prime `𝔓 ∣ 𝔭`"); the constructions below do not depend on the choice. -/
+-- blueprint: thm:place-action-transitive
 def over [Algebra.IsAlgebraic K L] (v : Place K) : Place L :=
   (exists_comap_eq (L := L) v).choose
 
