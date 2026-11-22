@@ -843,9 +843,11 @@ theorem exists_comap_eq [FiniteDimensional K L] (v : FinitePlace K) :
     rw [← hu', h]
     exact top_unique fun x _ ↦ ValuationSubring.mem_comap.2 (ValuationSubring.mem_top _)
   refine ⟨⟨u.val.comap F, u.val.isDiscreteValuationRing_comap hne⟩, Subtype.ext ?_⟩
-  change (u.val.comap F).comap (algebraMap K L) = v.val
-  rw [IsScalarTower.algebraMap_eq K E L, ← ValuationSubring.comap_comap, hu']
-  exact congrArg Subtype.val hu
+  calc (u.val.comap F).comap (algebraMap K L)
+      = ((u.val.comap F).comap (algebraMap E L)).comap (algebraMap K E) :=
+        (congrArg (u.val.comap F).comap (IsScalarTower.algebraMap_eq K E L)).trans
+          ((u.val.comap F).comap_comap _ _).symm
+    _ = v.val := by rw [hu']; exact congrArg Subtype.val hu
 
 end FinitePlace
 
