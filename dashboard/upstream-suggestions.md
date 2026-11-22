@@ -133,7 +133,9 @@ over all places (`def:ff-infinite-places`, `def:ff-adele-ring`).
   `instance` form (same binders) is also accepted at Lean v4.36.0, and `inferInstance` finds it for
   `[CharP F 5] [Fact (Nat.Prime 5)]`: instance search assigns `p` from the `CharP` subgoal. So the PR can choose
   between the two forms. Here it stays the blueprint-pinned theorem.
-- **Status.** proposed (PR-ready: one declaration, 0 sorries, no new import)
+- **Status.** proposed (PR-ready: one declaration, 0 sorries, no new import). Re-verified at the gcft-107 review: the
+  import-minimal scratch and the `instance`-form scratch both reproduce (`[propext, Classical.choice, Quot.sound]`;
+  `inferInstance` closes the `[CharP F 5] [Fact (Nat.Prime 5)]` goal); `TechDebt.md` Part IV M3 now records PR-ready.
 
 ### S8 — the `S`-unit theorem
 - **Target.** Mathlib's `SInteger.lean` states it as a TODO; natural home next to `NumberField.Units.rank`.
