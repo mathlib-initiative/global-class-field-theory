@@ -313,3 +313,38 @@ notes: |
   thm:tate-cohomology-pi is byte-identical to the branch's; of the patch's 13 short names only tateCohomologyPiIso is
   declared locally; `tend-task verify tasks` -> valid.
   The adoption at the pin bump now drops the census 327 -> 326 (still exactly the deleted declaration's one sorry).
+
+  FOURTH MERGE WITH main (revision, discussion turn 11, 2026-11-22). The fourth review approved the branch (ledger
+  f3043a1), but the orchestrator's merge into `main` failed with a content conflict in TechDebt.md only. main had
+  meanwhile gained gcft-152-arch-galois (fad94cd) and gcft-128-ideles-union-s-ideles (206e700, 5708b6d). A routine merge
+  race, so no task work was redone. `git merge main` (main @ bbbf90d; merge base 2c9ce6d). A first attempt against 5708b6d
+  was built and regenerated, then aborted unresolved when gcft-109-ff-places-partition (bbbf90d) landed.
+  Lean (main: Foundations/Place, SIdeles, Galois/DecompositionGroup), blueprint (disjoint nodes; thm:tate-cohomology-pi
+  byte-identical to the branch's), task files, scripts and upstream/ merged cleanly:
+  - dashboard/SUMMARY.md: auto-merged; the regeneration on the merged tree is identical to it and differs from main's
+    only in the proposals list, 3 -> 4. scripts/.sorry-baseline = main's 323 = --total.
+  - dashboard/upstream-suggestions.md: auto-merged. main edited S11/S14/S19 and filed no new entry, so this task's S25
+    keeps its number. Deleting the S25 row and section gives main's file byte-for-byte.
+  - TechDebt.md: union rule. main's new Part II notes (gcft-152, gcft-128, gcft-128 second review, gcft-109) and Part
+    III entries (gcft-152; gcft-128 review, merge, second review; gcft-109 second review) are kept byte-for-byte, then
+    this branch's Part II block and seven Part III entries byte-for-byte from f3043a1, then a labelled Part III entry
+    "fourth merge of main ... (not a review)". The mirror paragraph is re-synced as a worker sync (main's figures;
+    proposals 3 -> 4). Undo check, done mechanically: deleting this branch's blocks and the new entry and restoring
+    main's mirror and proposals paragraphs gives main's file byte-for-byte.
+  Merged-tree validation: lake build -> Build completed successfully (10936 jobs, 0 errors; 47 own modules rebuilt from
+  source; 257 sorry notices, 0 other own-module warnings, 0 "remote URL changed"); generate.py -> sorries 323, 4 proposals;
+  sorry_census --set-baseline -> 323; global-cft-gate.sh -> GLOBAL-CFT GATE PASS (AXIOM SWEEP 1219 decls / 407 sorryAx =
+  main's); blueprint_dag_check.py -> OK, --lean -> OK (222 nodes, 61 \leanok = 35 + 26, 687 names = 242 + 136 + 309, no
+  LISTED TWICE); `lake env lean .../TateCohomology.lean` -> exit 0, its 2 sorry notices; of the patch's 13 names only
+  tateCohomologyPiIso is declared locally; `tend-task verify tasks` -> valid.
+  PROPOSAL 0001 is unchanged: series.patch, README and pin are byte-identical to what the fourth review verified (PASS,
+  upstream-cft-2890574), and scripts/ is unchanged on main. So upstream_check.sh was not re-run (identical inputs; each
+  run writes the shared closure's git config 10 times). New fact for the cut: CFT_clean's real main is now 66d91e10 =
+  PR #63 = our 0004 (mirror ref updated 10:14 +0100), whose ledger entry took §G45. 0001 is the series cut second, so its
+  entry becomes §G46, which the README already provides for. Rehearsed on 66d91e10 in a throwaway
+  `git clone --shared` of the mirror (deleted afterwards): `git am --3way` applies both Lean commits cleanly and stops at
+  commit 3 on TechDebt.md (adjacent insert after §G45) and the two dashboard stamps. Keeping both entries with ours
+  renumbered §G46 and taking main's dashboard gives main + the 2 Lean files + 9 TechDebt.md lines, 0 removed. The
+  cutter renames two strings: the heading `### G45.` and commit 3's subject. M49 (requested for
+  HomologyFunctorLimits.lean) is still free on CFT_clean main (Part IV ends at M48). The series and README are left as
+  reviewed. Census at the adoption: 323 -> 322 (the deleted declaration's one sorry).
