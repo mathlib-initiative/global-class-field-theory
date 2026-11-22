@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-162-idele-galois-action-adeles
 title: "Ch2 Idèle cohomology: The Galois action on the adèles of L"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-141-place-action
@@ -87,4 +87,74 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 2 in 2 declaration(s).
+
+  Worker session (2026-11-22): COMPLETE — both listed sorries filled, axiom-clean, signatures unchanged.
+  - `IsGlobalField.AdeleRing.galAction` is now explicit data (pin taxonomy (ii) filled FROM the construction,
+    no `Classical.choice` witness): `σ` acts by Mathlib's `RestrictedProduct.mapAlongRingHom` along the
+    bijection `w ↦ σ⁻¹ • w` of the places (`(MulAction.injective σ⁻¹).tendsto_cofinite`) with factor maps
+    `IsGlobalField.Place.completionEquivOfSMulEq σ (smul_inv_smul σ w) : L_{σ⁻¹w} ≃+* L_w`, the continuous
+    extension of `σ`: gcft-152's `AbsoluteValue.Completion.congr` at infinite places
+    (`NumberField.InfinitePlace.apply_eq_of_smul_eq`: `w ∘ σ = v`), and at finite places the new
+    `IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr` — the completion of `WithVal.congr` for the two
+    adic valuations, which `σ` identifies (`FinitePlace.valuation_apply_of_comap_eq`: the pullback of the
+    `w`-adic valuation is surjective onto `ℤᵐ⁰` with valuation ring `σ⁻¹(w) = v`, so it IS the `v`-adic
+    valuation by `Valuation.IsEquiv.eq_of_surjective`), uniformly continuous by the new generic
+    `WithVal.uniformContinuous_congr` (a ring iso carrying one valuation to another; direct ball computation
+    with `Valuation.exists_div_eq_of_unit`). The `MapsTo 𝒪_{σ⁻¹w} 𝒪_w` obligation is
+    `Place.completionEquivOfSMulEq_mem_integers` (valuations preserved, `adicCompletion.valued_congr`; `⊤` at
+    infinite places). The action axioms are `completionEquivOfSMulEq_one` / `_trans` (continuous maps agreeing
+    on the dense `L`: `Place.denseRange_algebraMap` + gcft-121's `Place.instT2SpaceCompletion`), stated for a
+    family `x : ∀ v, L_v` plus an equation of places (`_one_apply`, `_mul_apply`) so that the dependent
+    transport `L_{(στ)⁻¹w}` vs `L_{τ⁻¹σ⁻¹w}` is a `subst`. No `[FiniteDimensional K L]`/`[IsGlobalField L]`
+    is used (none is in the pinned signature either).
+  - `IsGlobalField.AdeleRing.galAction_apply` = `⟨completionEquivOfSMulEq σ _, continuous_…,
+    completionEquivOfSMulEq_algebraMap σ _, fun _ => rfl⟩`; the new `AdeleRing.smul_apply`
+    (`(σ • x) w = completionEquivOfSMulEq σ (smul_inv_smul σ w) (x (σ⁻¹ • w))`) is `rfl`.
+  - Axioms: `#print axioms` of `galAction`, `galAction_apply`, `smul_apply` and all 19 helpers =
+    [propext, Classical.choice, Quot.sound], re-checked on the merged tree — NO `sorryAx` at all, in
+    particular none through the pending gateway `instIsNonarchimedeanLocalFieldAdicCompletion` (no
+    reachability trace needed; no post-bump adoption needed for these declarations).
+  - Census: 262 → 260 on the branch; merged tree 257 = main's 259 − 2. No strict/soft debt marker added.
+  - Blueprint `def:idele-galois-action`: `\lean{}` += 20 names (`AdeleRing.smul_apply` + the 19 helpers below),
+    an "In Lean" paragraph with the Mathlib form of the finite-place step, and a NEW proof environment
+    (Construction) with `\uses{thm:arch-galois, thm:weak-approximation, thm:height-one-to-finite-place}` (all
+    sorry-free). NO `\leanok` added: the node is pre-split with gcft-163
+    (`IdeleClassGroup.instMulDistribMulAction` still carries 5 sorries); the last of the two tasks adds
+    `\leanok` to the node statement AND to its new proof environment. `blueprint_dag_check.py --lean` OK.
+  - New declarations (GaloisAction.lean, directly above `galAction`, each `-- blueprint:
+    def:idele-galois-action`): `WithVal.uniformContinuous_congr`;
+    `IsDedekindDomain.HeightOneSpectrum.adicCompletion.{congr, toCompletion_congr, continuous_congr,
+    congr_algebraMap, valued_congr}`; `AbsoluteValue.Completion.congr_algebraMap`;
+    `ValuationSubring.comap_eq_of_smul_eq`; `NumberField.InfinitePlace.apply_eq_of_smul_eq`;
+    `IsGlobalField.FinitePlace.{valuation_apply_of_comap_eq, valuation_apply_of_smul_eq}`;
+    `IsGlobalField.Place.{completionEquivOfSMulEq, continuous_completionEquivOfSMulEq,
+    completionEquivOfSMulEq_algebraMap, completionEquivOfSMulEq_mem_integers, completionEquivOfSMulEq_one,
+    completionEquivOfSMulEq_trans, completionEquivOfSMulEq_one_apply, completionEquivOfSMulEq_mul_apply}`;
+    `IsGlobalField.AdeleRing.smul_apply`. Module docstring updated (main definitions/statements,
+    implementation notes: the action is explicit; the old "sorry-valued data" sentence is gone).
+  - Upstream suggestion S12 (`dashboard/upstream-suggestions.md`) extended: the generic ingredients are
+    PR-ready, with import-minimal probes compiled by the worker (`WithVal.uniformContinuous_congr` over
+    `Mathlib.Topology.Algebra.Valued.WithVal` alone; `adicCompletion.congr` + its 4 lemmas over
+    `Mathlib.RingTheory.DedekindDomain.AdicValuation.Completion`; `ValuationSubring.comap_eq_of_smul_eq` over
+    `Mathlib.RingTheory.Valuation.ValuationSubring`; `InfinitePlace.apply_eq_of_smul_eq` over
+    `Mathlib.NumberTheory.NumberField.InfinitePlace.Ramification`) and the not-in-Mathlib greps recorded.
+  - Merge with `main` @ 32d7e3a (gcft-121): textual conflicts only in the generated `dashboard/SUMMARY.md` /
+    `scripts/.sorry-baseline` (regenerated on the merged tree). Semantic clash resolved: gcft-121 had meanwhile
+    added `IsGlobalField.Place.instT2SpaceCompletion` (`Foundations/AdeleRing.lean`, node `thm:idele-topology`)
+    under the same name as this branch's Hausdorff instance; the branch's copy was dropped (and removed from
+    this node's `\lean{}`), gcft-121's is used.
+  - Heads-up for gcft-164 (continuity, principal idèles), tested in a scratch against this construction:
+    `continuous_galAction` is `refine RestrictedProduct.mapAlong_continuous (fun v : Place L => v.completion)
+    (fun v : Place L => v.completion) _ ?_ _ ?_ fun w => Place.continuous_completionEquivOfSMulEq σ
+    (smul_inv_smul σ w)`, then `exact (MulAction.injective σ⁻¹).tendsto_cofinite` and `exact .of_forall fun _
+    _ hx => Place.completionEquivOfSMulEq_mem_integers σ _ hx` — proof arguments must be `?_` or explicit,
+    never `_` (proof irrelevance: unification never assigns them); and `σ • algebraMap L (AdeleRing L) a =
+    algebraMap L (AdeleRing L) (σ a)` is `Subtype.ext <| funext fun w =>
+    Place.completionEquivOfSMulEq_algebraMap σ _ a` — the key step of `galAction_principalSubgroup` and of
+    gcft-163's well-definedness of the action on `C_L`.
+  - Validation: `lake build` green (10982 jobs); `bash scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS on
+    the branch (census 260 <= 260, AXIOM SWEEP 1863 decls / 262 sorryAx, 0 own-module warnings, 0 strict) and
+    on the merged tree (census 257 <= 257, AXIOM SWEEP 1863 decls / 259 sorryAx, 201 notices, 0 own-module
+    warnings, 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (726 \leanok names
+    resolve; 291 NEW names of to-prove nodes realised in-repo, none upstream).
