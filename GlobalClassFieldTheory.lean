@@ -50,6 +50,7 @@ public import GlobalClassFieldTheory.IdeleCohomology.SIdelesCohomology
 public import GlobalClassFieldTheory.IdeleCohomology.TateCohomology
 public import GlobalClassFieldTheory.InvariantMap.Basic
 public import GlobalClassFieldTheory.InvariantMap.BrauerHasseNoether
+public import GlobalClassFieldTheory.InvariantMap.CyclotomicNormGroup
 public import GlobalClassFieldTheory.InvariantMap.CyclotomicSplitting
 public import GlobalClassFieldTheory.InvariantMap.Reciprocity
 public import GlobalClassFieldTheory.InvariantMap.SumLocal

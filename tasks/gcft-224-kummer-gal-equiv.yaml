@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-224-kummer-gal-equiv
 title: "Ch5 Second inequality: Gal(K(Δ^{1/n})/K) ≅ Hom(Δ/Kˣⁿ, μ_n) and the degree (hard node 4 (d))"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-222-kummer-galois-abelian
@@ -80,3 +80,102 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 5 in 2 declaration(s). No worker session yet.
+
+  Worker session 2026-11-22 (from main @2c79736). COMPLETE: the 5 listed sorries are gone, both
+  declarations axiom-clean [propext, Classical.choice, Quot.sound]; census 315 -> 310 on the branch, 300 on
+  the merged tree (305 on main @b04818c, minus 5); strict debt 0 -> 0 (no marker added or touched;
+  annotations.json untouched); 0 own-module warnings. The pinned statements are unchanged (the signature
+  lines of `kummerGalEquiv` and `finrank_kummerExtension` are byte-identical in `git diff`), and so is the
+  data of `kummerGalEquiv` (pin taxonomy (i)): `MulEquiv.ofBijective` of `σ ↦ QuotientGroup.lift _
+  (kummerPairing K Ω Δ n σ) _`; only `fun σ =>` became `fun σ ↦` and the four proof holes were filled.
+  - Route (the blueprint sketch made explicit). (1) lift condition: `Kˣⁿ ∩ Δ ≤ ker ⟨σ, -⟩`, the `←` half
+    of the right kernel in `Field.kummerPairing_nondegenerate`, stated as the new lemma
+    `Field.range_powMonoidHom_subgroupOf_le_ker_kummerPairing` (the gcft-223 hint verbatim as its proof).
+    A named lemma rather than the raw `fun a ha ↦ …`: with the lambda, the inferred type of `lift`'s `HN`
+    argument is `∀ a ∈ N, φ a = 1`, not reducible-defeq to `N ≤ φ.ker`, so every later `rw`/`simp` with
+    `QuotientGroup.lift_mk` fails ("target not type-correct under the implicit transparency level");
+    with the lemma, `map_one'`/`map_mul'` are `QuotientGroup.monoidHom_ext _ <| MonoidHom.ext fun a ↦ by
+    simp`. (2) bijectivity by counting, through two general lemmas:
+    `CommGroup.card_monoidHom_rootsOfUnity_of_exponent_dvd` (`#Hom(G, μ_n(M)) = #G` for `G` finite
+    commutative of exponent dividing `n`: homomorphisms `G →* Mˣ` land in `μ_n`, then Mathlib's
+    `CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity`) and
+    `MonoidHom.bijective_of_injective_of_injective_flip` (a pairing `Φ : A →* B →* μ_n` with `Φ`, `Φ.flip`
+    injective and `B` finite commutative of exponent dividing `n` is bijective: `A ≅ Φ(A) ≤ Hom(B, μ_n)` is
+    finite commutative of exponent dividing `n`, so `#A ≤ #B ≤ #Hom(A, μ_n) = #A`; no hypothesis on `A`
+    beyond `Group`). Applied with `B = Δ / (Δ ∩ Kˣⁿ)` (exponent dividing `n`: the third general lemma
+    `QuotientGroup.exponent_dvd_of_forall_pow_mem`) and the two kernels of `kummerPairing_nondegenerate`.
+    The `(B := …)` named argument is needed: the scaffold's `Δ ⧸ H →* μ_n` carries `Quotient.group`, the
+    lemma's `[CommGroup B]` the `commGroup` path, and the unifier cannot solve `CommGroup.toGroup ?inst =?=
+    Quotient.group H` before `?inst` is synthesised. (3) `finrank_kummerExtension`:
+    `IsGalois.card_aut_eq_finrank` + `Nat.card_congr kummerGalEquiv` + the count + `Subgroup.index_eq_card`.
+  - New declarations (5, all sorry-free and axiom-clean, all added to `\lean{}` of
+    `thm:kummer-correspondence`, `-- blueprint:` anchored, placed immediately above / below their user):
+    `CommGroup.card_monoidHom_rootsOfUnity_of_exponent_dvd`, `MonoidHom.bijective_of_injective_of_injective_flip`,
+    `QuotientGroup.exponent_dvd_of_forall_pow_mem` (the three `_root_`, Mathlib-general),
+    `Field.range_powMonoidHom_subgroupOf_le_ker_kummerPairing`, and the value pin `@[simp]
+    Field.kummerGalEquiv_apply_mk : kummerGalEquiv … σ ↑a = kummerPairing … σ a` (`rfl`; checked usable by
+    `simp`, e.g. on `kummerGalEquiv … (σ * τ) ↑a`, and for `(kummerGalEquiv …).symm χ`). New import
+    `Mathlib.GroupTheory.FiniteAbelian.Duality` (for `card_monoidHom_of_hasEnoughRootsOfUnity`).
+  - Hypotheses, for the reviewer: as in gcft-222/223, `hΔ : Kˣⁿ ≤ Δ` is only passed on (to
+    `kummerPairing_nondegenerate`, `isGalois_kummerExtension`, which ignore it); the quotient is `Δ / (Δ ∩ Kˣⁿ)`
+    in any case. Binder names kept as pinned; no unused-variable finding.
+  - Docstrings cite NSW (6.2.2), finite level (as the rest of the file), and describe the route; the module
+    docstring's Main statements / Implementation notes list the new lemmas and the counting argument.
+  - Blueprint `thm:kummer-correspondence`: 5 names added to `\lean{}`, a closing "In Lean, the isomorphism and
+    the degree …" paragraph in the proof (existing text untouched); no `\uses` change (the new lemmas are
+    group theory, Mathlib-backed); NO `\leanok` — pre-split node, `Field.exists_kummerExtension_eq` is still
+    sorried (task 225 adds it). `blueprint_dag_check.py --lean` OK on the merged tree (475 `\leanok` names
+    resolve; none of the 292 NEW to-prove names exists upstream; the node correctly not "ready for
+    \leanok"); PDF (latexmk into /tmp/scratch224) 47 pages, 0 errors, 0 warnings, 0 undefined references.
+  - `dashboard/upstream-suggestions.md`: S9 gets a gcft-224 paragraph in **Statement** (what landed; a Mathlib
+    PR should drop `Kˣⁿ ≤ Δ` here too); the three general lemmas are filed as a new entry **S33** (S29 on the
+    branch, S32 after the first merge with main, S33 after the second; main took S29–S32) with import-minimal probes
+    (`Mathlib.GroupTheory.FiniteAbelian.Duality` alone / `Mathlib.GroupTheory.Exponent` alone: verbatim,
+    axiom-clean, no new import in either target file). TechDebt.md not edited (reviewer-owned).
+  For task 225: `L = K(Δ^{1/n})` with `Δ = Lˣⁿ ∩ Kˣ`: `K(Δ^{1/n}) ≤ L` because an `n`-th root of `a = βⁿ`
+  (`β ∈ L`) is `ζβ`, `ζ ∈ μ_n ⊆ K`; equality by degrees once `Δ / Kˣⁿ ↪ Hom(Gal(L/K), μ_n)` is ONTO, i.e.
+  every character `χ` is `σ ↦ σ(β)/β` with `βⁿ ∈ Kˣ` — Hilbert 90 is Mathlib's
+  `groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units` (`χ` viewed in `Lˣ` is a 1-cocycle as
+  `μ_n ⊆ K` is fixed). Counting tools: `CommGroup.card_monoidHom_rootsOfUnity_of_exponent_dvd` needs a
+  `CommGroup` on `Gal(L/K)` (scoped `IsMulCommutative` instance) — or apply
+  `MonoidHom.bijective_of_injective_of_injective_flip`, which needs nothing on `A`; `finrank_kummerExtension`
+  then gives `[K(Δ^{1/n}) : K] = [Δ : Kˣⁿ]` (`Δ/Kˣⁿ` finite since it embeds in `Hom(Gal(L/K), μ_n)`).
+  Validation (merged tree, HEAD = merge of main @b04818c):
+  - `lake build`: Build completed successfully (10938 jobs); 0 own-module warnings (237 sorry notices).
+  - `python3 dashboard/generate.py` (300 sorries, 6 open proposals); `python3 scripts/sorry_census.py
+    --set-baseline` -> 300.
+  - `#print axioms` of all 7 touched/new declarations (scratch /tmp/scratch224/Axioms.lean):
+    [propext, Classical.choice, Quot.sound]; `Field.exists_kummerExtension_eq` still uses sorryAx (task 225).
+  - `bash scripts/global-cft-gate.sh`: GLOBAL-CFT GATE PASS — build green; census 300 <= 300; dashboard fresh
+    and agreeing; aggregator OK; AXIOM SWEEP PASS 1397 decls / 327 sorryAx (main @b04818c 1384 / 329: +5
+    declarations and their auxiliaries, the two filled ones leave the sorryAx list); anchoring OK; naming lint
+    OK; 0 own-module warnings; 0 strict sites; pins cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0.
+    (Also PASS on the first merged tree, main @d21ac13: census 301, sweep 1392 / 328.)
+  - `blueprint_dag_check.py --lean`: OK (run on the first merged tree; the second merge brought only
+    gcft-129's SIdeles/blueprint changes).
+  Merge of main @d21ac13 (same session; since the base 2c79736 main received gcft-142, gcft-113, gcft-116,
+  gcft-194 and their ledger commits): conflicts only in bookkeeping — `dashboard/upstream-suggestions.md`
+  (union, main's S29–S31 first, this task's entry renumbered S32 together with the S9 pointer),
+  `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` (taken from main and regenerated on the merged tree:
+  306 - 5 = 301). Lean, blueprint, TechDebt.md and task files auto-merged; KummerTheory.lean is untouched by
+  main. Second merge, of main @b04818c (gcft-129 and its ledger commit): the same three bookkeeping
+  conflicts, resolved the same way (gcft-129 had taken S32, so this task's entry is S33; 305 - 5 = 300);
+  Foundations/SIdeles.lean, blueprint, TechDebt.md and the gcft-129 task file auto-merged.
+  Merge race after the approval (2026-11-22, worker session 2; the orchestrator's merge of the approved tip
+  b4cd4d5 — the reviewer's merge of main @9e1c1d8 — failed): merged main @6d6d9f0 (gcft-126, gcft-115,
+  gcft-117, gcft-122, gcft-196, gcft-132 since 9e1c1d8) into b4cd4d5 as ONE merge commit; three earlier
+  resolutions (against c08e4ff, 061bbb7, 5a5fbf8, each gated PASS) were aborted uncommitted when main moved.
+  Conflicts only in bookkeeping: `scripts/.sorry-baseline` and `dashboard/SUMMARY.md` regenerated on the
+  merged tree (281 = 286 (main) - 5); `dashboard/upstream-suggestions.md` by the union (main's S34–S38 kept,
+  this task's entry renumbered **S39** in the index row, the section and the two S9 pointers, M-pointer
+  **M27**); TechDebt.md by the union rule (main's mirror paragraph + a labelled worker *Sync addendum*,
+  frontier row re-synced, the proposals paragraph's two updates both kept, the Part II note moved behind
+  main's last note, Part III main's blocks then the two gcft-224 entries then a labelled merge entry, Part IV
+  this task's entry renumbered **M27** with a *Numbering* paragraph; checked by script). No Lean, blueprint
+  or proof change: `git diff main` on GlobalClassFieldTheory/ and blueprint/ equals `git diff 9e1c1d8
+  b4cd4d5` there (index/hunk lines stripped). The notes above, kept verbatim, say S33 and mean S39 (M27).
+  Merged-tree gate PASS: build green (10948 jobs), census 281 <= 281, AXIOM SWEEP PASS 1531 decls / 311
+  sorryAx (main 1518 / 313), 0 own-module warnings (225 notices), 0 strict, pins locked;
+  `blueprint_dag_check.py --lean` OK (75 \leanok = 35 + 40, 841 names, 562 resolve, 279 NEW realised);
+  `#print axioms` of the seven names [propext, Classical.choice, Quot.sound]; fresh `lake env lean` of
+  KummerTheory.lean: exit 0, the one notice of `exists_kummerExtension_eq` (task 225).

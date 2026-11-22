@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-282-cyclotomic-norm-group
 title: "Ch7 Invariant map: Norm groups of the cyclotomic extensions of ℚ_p (hard node 6, elementary)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-115-finite-place-local-field
@@ -100,4 +100,54 @@ description: |
 notes: |
   Filed by gcft-267-sum-inv-zero-assessment (2026-11-22) together with the scaffold of
   `Padic.mem_range_norm_cyclotomic_iff` (anchored to `thm:cyclotomic-norm-group`). Sorry count at
-  filing: 1 in 1 declaration(s). No worker session yet.
+  filing: 1 in 1 declaration(s).
+
+  gcft-282 worker (2026-11-22): DONE. `Padic.mem_range_norm_cyclotomic_iff` is proved and fully
+  axiom-clean: `#print axioms` = [propext, Classical.choice, Quot.sound] -- no `sorryAx` at all,
+  not even through the gateway, so no reachability trace is needed and `thm:cyclotomic-norm-group`
+  gets `\leanok` (statement + proof) now, not at the pin bump (`blueprint_dag_check.py --lean`: OK,
+  the 17 in-repo names axiom-clean).
+  Route. The index argument of the blueprint sketch, carried out over Mathlib's `ℚ_[p]`, which IS a
+  nonarchimedean local field in the pinned Mathlib (`Mathlib/NumberTheory/Padics/LocalField.lean`,
+  `instIsNonarchimedeanLocalFieldPadic`; the task description's "Mathlib's `ℚ_[p]` has no
+  `ValuativeRel`" is outdated at `6c9a0a07`), so local-cft's `LocalField.normResidueMulEquiv`
+  applies to it directly:
+  (1) `IsCyclotomicExtension.Padic.mem_range_norm_iff` (new module
+  `GlobalClassFieldTheory/InvariantMap/CyclotomicNormGroup.lean`): `[ℚ_pˣ : N] = #Gal = φ(p^r)`
+  (`Padic.irreducible_cyclotomic_prime_pow`: `Φ_{p^r}(X+1)` Eisenstein over `ℤ_[p]` + Gauss);
+  `H = ⟨p⟩ ⊔ (1 + p^r ℤ_p)` has index `≤ φ(p^r)` (`ℤ_pˣ/(1+p^rℤ_p) ≅ (ℤ/p^r)ˣ ↠ ℚ_pˣ/H`); `H ≤ N`:
+  `p = N(ζ - 1)` (Mathlib `IsPrimitiveRoot.sub_one_norm_isPrimePow`), `N(y) = y^{φ(p^r)}`, and for
+  `p` odd every `u ≡ 1 mod p^r` is a `φ(p^r)`-th power (`(p-1)`-th roots by Henselian
+  `IsAdicComplete.henselianRing`; `(1+p^kℤ_p)^p ⊇ 1+p^{k+1}ℤ_p` by the fixed point
+  `y = s - p h(y)`, local-cft's `IsAdicComplete.exists_eq_add_mul_eval`, with `h` from
+  `Nat.Prime.one_add_mul_pow_eq`); for `p = 2`, `r = n+2`: `1+2^{r+1}ℤ_2 ⊆ (ℤ_2ˣ)^{2^{r-1}}`, plus the
+  explicit norm `5^{2^n} = N(2 + i)` (`IsPrimitiveRoot.norm_two_add_pow_eq`), `5^{2^n} ∈
+  (1+2^rℤ_2) ∖ (1+2^{r+1}ℤ_2)` and "units of ℤ_2 are congruent mod 2". This DEVIATES from the
+  blueprint sketch for `p = 2` (which used `N(ℤ_2[ζ]ˣ) ⊆ N(ℤ_2[i]ˣ) ⊆ 1+4ℤ_2` and procyclicity of
+  `1+4ℤ_2`); the node's proof text is rewritten accordingly. Trivial cases (`φ(p^r) = 1`) fall out
+  of the same argument (`N = ⊤`).
+  (2) Transport to `K_v` (the pinned statement): `IsGlobalField.FinitePlace.exists_padic_ringEquiv`
+  -- `v = toFinitePlace ℚ (q)` (`HeightOneSpectrum.exists_toFinitePlace_eq`), `q = p` from `v(p) < 1`,
+  `e = Rat.HeightOneSpectrum.adicCompletion.padicEquiv ∘ (adicCompletionRingEquiv)⁻¹` with
+  `v(x) ≤ v(y) ↔ ‖e x‖ ≤ ‖e y‖`; `L` becomes a `ℚ_[p]`-algebra through `e` (cyclotomic via
+  `IsCyclotomicExtension.iff_adjoin_eq_top` + `Algebra.adjoin_toSubsemiring`), norms compared by
+  `Algebra.norm_eq_of_equiv_equiv`. No `change`/`erw`/`set_option`/seam: strict debt unchanged (0).
+  Blueprint: `thm:cyclotomic-norm-group` `\lean{}` += 16 helpers (all `-- blueprint:`-anchored);
+  proof `\uses` now `def:local-reciprocity, def:padic-mathlib, thm:height-one-to-finite-place`
+  (`thm:finite-place-local-field` dropped -- the proof never touches the local-field instance of
+  `K_v`, so this task's `depends_on: gcft-115` edge is moot); new reused-upstream `\leanok` node
+  `def:padic-mathlib` (Mathlib's `Padic`, `PadicInt`, `toZModPow`, `padicEquiv`, the Eisenstein
+  lemma, `sub_one_norm_isPrimePow`, local-cft's `IsAdicComplete.exists_eq_add_mul_eval`).
+  `blueprint_uses_walk.py --decl`: every project constant used is `direct`/`same-node` (the walk's
+  global FAIL is the pre-existing list of unimported upstream `\lean{}` names, unchanged).
+  Statement note: the pinned binder `[FiniteDimensional v.completion L]` is redundant (implied by
+  `IsCyclotomicExtension {p ^ r}`) and unused by the proof; kept, the statement being pinned.
+  Downstream (gcft-283, gcft-271): use `IsCyclotomicExtension.Padic.mem_range_norm_iff` (over
+  `ℚ_[p]`) or the pinned `Padic.mem_range_norm_cyclotomic_iff`, and
+  `IsGlobalField.FinitePlace.exists_padic_ringEquiv` to move between `K_v` and `ℚ_[p]`.
+  Upstream suggestion S41 (`dashboard/upstream-suggestions.md`: the `ℤ_[p]`/`ℚ_[p]` lemmas,
+  three import-minimal probes run). Census: main @ 6af1996 280 -> 279 (-1, the task's target).
+  Merged-tree gate (main @ 6af1996 + gcft-282): GLOBAL-CFT GATE PASS -- 10976 jobs, census 279 <= 279,
+  AXIOM SWEEP 1602 decls / 309 sorryAx (main: 1559 / 310), 223 sorry notices (main: 224), 0 own-module
+  warnings, 0 strict sites, 0 soft (`change`/`convert`) sites, pins OK; `blueprint_dag_check.py
+  --lean` OK (608 `\leanok` names resolve: 259 upstream + 349 in-repo, all axiom-clean).

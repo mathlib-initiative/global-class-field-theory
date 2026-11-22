@@ -142,3 +142,27 @@ notes: |
     `python3 scripts/blueprint_dag_check.py --lean` OK; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT
     GATE PASS (census 284 <= 284, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 1546 decls / 311
     sorryAx, anchoring and naming OK, 0 own-module warnings, 225 sorry notices, 0 strict, pins OK).
+  - Approved at review (verdict approve on 7dd250d; the reviewer's ledger commit fee26f4 updated TechDebt.md and
+    graduated S5 to a Part IV Mathlib TODO, numbered M28 on that tree). The orchestrator's merge of fee26f4 into main then
+    failed on a merge race: main had moved to 908975e (gcft-224 second review, gcft-282).
+  - Merge with main@908975e (2026-11-22, after the approval; merge-conflict resolution only, no proof work redone):
+    conflicts in scripts/.sorry-baseline, dashboard/SUMMARY.md and TechDebt.md only. scripts/.sorry-baseline and
+    dashboard/SUMMARY.md regenerated on the merged tree: 278 = main's 279 - 1 (SUMMARY differs from main's only in the
+    total and the two Foundations.AdeleRing rows, 6 -> 5). TechDebt.md by the union rule of its Part II merge-race notes:
+    main's mirror paragraph kept + a labelled worker sync addendum; frontier row = main's with this task's three edits
+    on top; Part II and Part III tails with main's blocks first (landing order), then the gcft-118 note / review entry
+    byte-identical, then a labelled Part III merge entry (which also keeps the superseded gcft-118 sync paragraph
+    verbatim, since the review entry cites it as "the mirror"); the review's Mathlib TODO renumbered M28 -> M30 after
+    main's M28 (gcft-224) and M29 (gcft-282): heading + a Numbering paragraph, body byte-identical, and the S5 clause of
+    the Part IV S-paragraph re-pointed. dashboard/upstream-suggestions.md auto-merged (main's S40, S41); the review's two
+    S5 pointers re-pointed M28 -> M30 with the history as a parenthetical. Lean, blueprint and the gcft-224 / gcft-282
+    task files auto-merged, disjoint from this task: `git diff main` on GlobalClassFieldTheory/,
+    GlobalClassFieldTheory.lean and blueprint/ equals `git diff 7d997b2 fee26f4` there (index/@@ lines stripped).
+  - Validation on the merged tree (main@908975e + this task): `lake build` green (10976 jobs); `bash
+    scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 278 <= 278, dashboard fresh, aggregator OK, AXIOM SWEEP
+    PASS 1602 decls / 308 sorryAx vs main 1602 / 309, anchoring and naming OK, 0 own-module warnings, 222 sorry notices,
+    0 strict, 6 open proposals, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (79 \leanok = 36 reused + 43
+    proved in-repo, 885 \lean{} names, all 609 \leanok names resolve); `#print axioms
+    IsGlobalField.AdeleRing.instLocallyCompactSpace` on the merged oleans = [propext, Classical.choice, Quot.sound]; fresh
+    `lake env lean` of Foundations/AdeleRing.lean (lakefile options) exit 0 with exactly its five remaining sorry notices
+    (thm:idele-topology 3, thm:adele-discrete-cocompact 2). Status stays complete.
