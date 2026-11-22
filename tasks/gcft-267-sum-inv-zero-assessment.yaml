@@ -199,5 +199,27 @@ notes: |
      (x, LK'/K')|_L = (N_{K'/K} x, L/K)), nor LocalField.inv_cor. The wrappers are thin consequences
      of the CFT_clean lemmas above plus local-cft's layer bridge (upstream work, but not research).
   Q6 Is route (i) (elementary norm-group computation N(Q_l(zeta_{l^r})^x) = <l> x (1 + l^r Z_l) +
-     normalisation) sound and Lubin-Tate-free; what exactly must be filed upstream (gcft-271)? status: open
+     normalisation) sound and Lubin-Tate-free; what exactly must be filed upstream (gcft-271)?
+     status: SETTLED -- half elementary, half research.
+     (a) The NORM GROUP is elementary given local-cft. l odd, L = Q_l(zeta_{l^r}), m = phi(l^r):
+     l = N(1 - zeta) (= Phi_{l^r}(1)); U^(r) := 1 + l^r Z_l = (1 + l Z_l)^m (x -> x^{l-1} is bijective
+     on the pro-l group 1 + l Z_l, (1 + l^k Z_l)^l = 1 + l^{k+1} Z_l) and N_{L/Q_l}(y) = y^m for y in
+     Q_l, so <l> x U^(r) <= N(L^x); [Q_l^x : N(L^x)] = #Gal(L/Q_l) = m (normResidueMulEquiv bijective
+     + Phi_{l^r} Eisenstein over Q_l) = [Q_l^x : <l> x U^(r)], hence equality. l = 2: (1 + 4Z_2)^{2^{r-1}}
+     = U^(r+1) <= N, and N(units) <= N_{Q_2(i)/Q_2}(units) <= 1 + 4Z_2 pins N(Q_2(zeta_{2^r})^x) =
+     <2> x U^(r) by the same index count; for the real subfield M_+ = Q_2(zeta_{2^r})^+ (r >= 3):
+     2 = N(2 + eta_r) (eta_r = zeta + zeta^-1, (1+zeta)(1+zeta^-1) = 2 + eta_r) and -1 = N(1 + eta_r)
+     (minimal polynomials psi_r(x) = psi_{r-1}(x^2 - 2), psi_3 = x^2 - 2, so psi_r(-1) = -1), so
+     N(M_+^x) = <2> x {+-1} U^(r). Tame field Q_q(zeta_q): U^(1) = (U^(1))^{q-1} <= N.
+     (b) The norm group pins the symbol only up to an automorphism: phi_L(u) = sigma_{beta(u)},
+     beta in Aut((Z/l^r)^x). The TAME part of beta (level r = 1) is pinned elementarily (Q3's Kummer
+     twist). The WILD part (beta on (1 + l Z_l)/U^(r), i.e. an s in Z_l^x, need s = -1) is NOT: every
+     known Lubin-Tate-free proof needs the completion of Q_l^ur and solving Frobenius-twisted
+     equations there (Dwork's theorem; Neukirch's r(sigma) = N_{Sigma|K}(pi_Sigma) + a comparison
+     theorem; Lubin-Tate for G_m vs the Lubin-Tate group of pu); the uniqueness theorem for local
+     symbols needs, for the uniformiser pu, the totally ramified E with pu in N(E^x) and E inside
+     Q_l^ur(zeta_{l^r}) -- the Lubin-Tate field, whose position is exactly that content. local-cft has
+     none of this (Q5). So gcft-271 as scoped ("elementary norm groups + a normalisation argument")
+     would be a research-scale local-cft dependency change (Lubin-Tate/Dwork core), not a lemma.
+     Upstream filing therefore NOT recommended -- see Q7 for a route that needs only part (a).
   Q7 Route decision, affected nodes/tasks, blueprint/task edits. status: open
