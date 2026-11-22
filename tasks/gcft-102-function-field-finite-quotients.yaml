@@ -117,3 +117,7 @@ notes: |
     `blueprint_dag_check.py` OK, 617 names, 282 reused / 335 NEW; `--lean` FAILS on exactly those
     forty-four names (the gcft-03 false-alarm class). Build green, 0 own-module warnings; kernel walk:
     still no project declaration depends on the instance; 467 of 1071 project decls use sorryAx.
+  - Merged-tree validation (HEAD c860957 = main @dc77f6d + this branch): `bash scripts/global-cft-gate.sh`
+    -> GLOBAL-CFT GATE PASS (build green; census 343 <= baseline 343; dashboard fresh; aggregator OK; axiom
+    sweep 1071 project decls, 467 use sorryAx, no violation; anchoring OK; naming lint OK; 0 own-module
+    warnings; 0 strict debt sites; pins OK).
