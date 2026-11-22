@@ -23,12 +23,19 @@ and restriction identities of local-cft's `LocalField.inv_inf`/`LocalField.inv_r
 ## Main definitions
 
 * `Complex.invReal`, `NumberField.InfinitePlace.inv`: archimedean invariant maps.
+* `groupCohomology.galoisUnitsIso`: `Hⁿ(Aut_R(S), Sˣ) ≅ Hⁿ(Aut_{R'}(S'), S'ˣ)` along compatible ring
+  isomorphisms `R ≃+* R'`, `S ≃+* S'` (through `AlgEquiv.autCongrOfRingEquiv`).
 * `Real.brauerAddEquiv`: `Br(ℝ) ≃+ (1/2)ℤ/ℤ`.
 * `NumberField.InfinitePlace.normResidueMulEquiv`: the archimedean norm residue isomorphism.
 * `IsGlobalField.Place.inv`: the local invariant map at every place.
 
 ## Main statements
 
+* `Complex.coe_invReal_of_ne_zero`, `NumberField.InfinitePlace.coe_inv_of_ne_zero`: the invariant
+  maps send the fundamental class of `ℂ/ℝ` to `1/2`.
+* `Complex.eq_invReal`, `NumberField.InfinitePlace.eq_inv`: they are the unique isomorphisms of
+  their type; `NumberField.InfinitePlace.coe_inv_eq_invReal`: `inv` is the transport of `invReal`
+  along every identification of `L_w / K_v` with `ℂ / ℝ`.
 * `NumberField.InfinitePlace.inv_inf`, `NumberField.InfinitePlace.inv_res`.
 * `NumberField.InfinitePlace.herbrandG_units`, `IsGlobalField.Place.herbrandG_units`.
 * `Real.index_range_norm_complex`.
@@ -39,9 +46,15 @@ and restriction identities of local-cft's `LocalField.inv_inf`/`LocalField.inv_r
 This file formalises the second half of blueprint chapter `chap:archimedean` (nodes `def:arch-inv`,
 `thm:arch-brauer`, `thm:arch-herbrand`, `thm:arch-norm-index`, `def:place-inv`,
 `thm:place-inv-inf-res`). All archimedean isomorphisms are between groups of order at most two,
-hence unique, so their `sorry` values are pinned by their types. Statements over a place `w` of `L`
-above a place `v` of `K` use the classes `NumberField.InfinitePlace.LiesOver` and
-`IsGlobalField.Place.LiesOver`, so that towers of completions carry scalar-tower structures.
+hence unique. The invariant maps are nevertheless constructed explicitly: `Complex.invReal` as
+CFT_clean's `H² = Ĥ²` followed by `Ĥ² ≅ ℤ/2` (`Complex.tateCohomologyUnitsEvenAddEquiv`) and
+`ℤ/2 ≅ (1/2)ℤ/ℤ`; `NumberField.InfinitePlace.inv` as the zero map of the zero group at places
+unramified over `K` and the transport of `Complex.invReal` along `K_v ≅ ℝ`, `L_w ≅ ℂ` at ramified
+ones; their uniqueness is then a theorem (`Complex.eq_invReal`, `NumberField.InfinitePlace.eq_inv`).
+The remaining `sorry` values (`Real.brauerAddEquiv`, `normResidueMulEquiv`) are pinned by their
+types. Statements over a place `w` of `L` above a place `v` of `K` use the classes
+`NumberField.InfinitePlace.LiesOver` and `IsGlobalField.Place.LiesOver`, so that towers of
+completions carry scalar-tower structures.
 
 ## References
 
@@ -57,30 +70,272 @@ invariant map, Brauer group, archimedean, Herbrand quotient, norm residue symbol
 
 open CategoryTheory ClassFieldTheory NumberField
 
+namespace ClassFieldTheory
+
+/-- The generator `1/n mod ℤ` of `(1/n)ℤ/ℤ` vanishes for `n ≤ 1` (`1/0 = 0` in `ℚ`). -/
+-- blueprint: def:arch-inv
+theorem cyclicGen_eq_zero_of_le_one {n : ℕ} (hn : n ≤ 1) : cyclicGen n = 0 := by
+  rw [cyclicGen, qmod, qmodHom, QuotientAddGroup.mk'_apply, QuotientAddGroup.eq_zero_iff]
+  interval_cases n
+  · exact ⟨0, by simp⟩
+  · exact ⟨1, by simp⟩
+
+/-- The cyclic target `(1/n)ℤ/ℤ` is trivial for `n ≤ 1`. -/
+-- blueprint: def:arch-inv
+theorem cyclicTarget_eq_bot_of_le_one {n : ℕ} (hn : n ≤ 1) : cyclicTarget n = ⊥ := by
+  rw [cyclicTarget, cyclicGen_eq_zero_of_le_one hn, AddSubgroup.zmultiples_zero_eq_bot]
+
+/-- For `n ≤ 2` the cyclic target `(1/n)ℤ/ℤ` has at most one nonzero element, namely `1/2`:
+`(1/2)ℤ/ℤ = {0, 1/2}`, and `(1/n)ℤ/ℤ = 0` for `n ≤ 1`. -/
+-- blueprint: def:arch-inv
+theorem coe_cyclicTarget_eq_qmod_half_of_ne_zero {n : ℕ} (hn : n ≤ 2) {y : cyclicTarget n}
+    (hy : y ≠ 0) : (y : QModZ) = qmod (1 / 2) := by
+  obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.1 y.property
+  obtain hn | rfl := Nat.lt_or_eq_of_le hn
+  · rw [cyclicGen_eq_zero_of_le_one (Nat.lt_succ_iff.1 hn), zsmul_zero] at hk
+    exact absurd (Subtype.ext hk.symm) hy
+  -- `y = k • (1/2)`: zero for `k` even, `1/2` for `k` odd
+  rw [cyclicGen, qmod, ← map_zsmul, qmodHom, QuotientAddGroup.mk'_apply] at hk
+  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
+  · refine absurd (Subtype.ext ?_) hy
+    rw [← hk, AddSubgroup.coe_zero, QuotientAddGroup.eq_zero_iff]
+    exact ⟨m, by push_cast; ring⟩
+  · rw [← hk, qmod, qmodHom, QuotientAddGroup.mk'_apply, QuotientAddGroup.eq_iff_sub_mem]
+    exact ⟨m, by push_cast; ring⟩
+
+end ClassFieldTheory
+
 namespace Complex
 
 /-- The invariant map of `ℂ/ℝ`, `H²(Gal(ℂ/ℝ), ℂˣ) ≃+ (1/2)ℤ/ℤ`, sending the fundamental class (the
-nonzero class) to `1/2` (unique, both groups having order two). (NSW (7.2.17).) -/
+nonzero class) to `1/2` (`Complex.coe_invReal_of_ne_zero`). (NSW (7.2.17).)
+
+The explicit composite of: CFT_clean's identification `H² = Ĥ²`
+(`TateCohomology.isoGroupCohomology`); `Ĥ² ≅ Ĥ⁰ = ℝˣ/N(ℂˣ) ≅ ℤ/2`
+(`Complex.tateCohomologyUnitsEvenAddEquiv`, at `k = 1`); and `ℤ/2 ≅ (1/2)ℤ/ℤ`, `1 ↦ 1/2`
+(`ClassFieldTheory.cyclicTargetAddEquivZMod`). Both groups having order two, it is the unique such
+isomorphism (`Complex.eq_invReal`). -/
 -- blueprint: def:arch-inv
 def invReal : groupCohomology (Rep.ofAlgebraAutOnUnits ℝ ℂ) 2 ≃+ cyclicTarget 2 :=
-  sorry
+  (((TateCohomology.isoGroupCohomology 2).app (Rep.ofAlgebraAutOnUnits ℝ ℂ)).symm ≪≫
+    eqToIso (congrArg (tateCohomology (Rep.ofAlgebraAutOnUnits ℝ ℂ)) (mul_one 2).symm)
+    ).toLinearEquiv.toAddEquiv.trans
+    ((tateCohomologyUnitsEvenAddEquiv 1).trans (cyclicTargetAddEquivZMod two_ne_zero).symm)
+
+/-- `Complex.invReal` sends the fundamental class of `ℂ/ℝ` (the nonzero class of
+`H²(Gal(ℂ/ℝ), ℂˣ)`) to `1/2`, the normalisation of `rem:lean-conventions`, item 10.
+(NSW (7.2.17).) -/
+-- blueprint: def:arch-inv
+theorem coe_invReal_of_ne_zero {x : groupCohomology (Rep.ofAlgebraAutOnUnits ℝ ℂ) 2}
+    (hx : x ≠ 0) : (invReal x : QModZ) = qmod (1 / 2) :=
+  coe_cyclicTarget_eq_qmod_half_of_ne_zero le_rfl (invReal.map_ne_zero_iff.2 hx)
+
+/-- `Complex.invReal` is the only isomorphism `H²(Gal(ℂ/ℝ), ℂˣ) ≃+ (1/2)ℤ/ℤ`: both groups have order
+two. -/
+-- blueprint: def:arch-inv
+theorem eq_invReal (f : groupCohomology (Rep.ofAlgebraAutOnUnits ℝ ℂ) 2 ≃+ cyclicTarget 2) :
+    f = invReal := by
+  ext x
+  by_cases hx : x = 0
+  · rw [hx, map_zero, map_zero]
+  · rw [coe_invReal_of_ne_zero hx]
+    exact coe_cyclicTarget_eq_qmod_half_of_ne_zero le_rfl (f.map_ne_zero_iff.2 hx)
 
 end Complex
+
+namespace AlgEquiv
+
+variable {R S R' S' : Type*} [CommSemiring R] [Semiring S] [Algebra R S] [CommSemiring R']
+  [Semiring S'] [Algebra R' S']
+
+/-- Conjugation `σ ↦ f ∘ σ ∘ f⁻¹` by ring isomorphisms `e : R ≃+* R'`, `f : S ≃+* S'` compatible
+with the algebra maps (`f (algebraMap R S r) = algebraMap R' S' (e r)`) identifies the
+automorphism groups `Aut_R(S) ≃* Aut_{R'}(S')`. -/
+-- blueprint: def:arch-inv
+def autCongrOfRingEquiv (e : R ≃+* R') (f : S ≃+* S')
+    (hf : ∀ r, f (algebraMap R S r) = algebraMap R' S' (e r)) :
+    (S ≃ₐ[R] S) ≃* (S' ≃ₐ[R'] S') where
+  toFun σ := AlgEquiv.ofRingEquiv (f := (f.symm.trans σ.toRingEquiv).trans f) fun r ↦ by
+    have h : f.symm (algebraMap R' S' r) = algebraMap R S (e.symm r) := by
+      rw [RingEquiv.symm_apply_eq, hf, RingEquiv.apply_symm_apply]
+    simp [h, hf]
+  invFun τ := AlgEquiv.ofRingEquiv (f := (f.trans τ.toRingEquiv).trans f.symm) fun r ↦ by
+    simp [hf, RingEquiv.symm_apply_eq]
+  left_inv σ := AlgEquiv.ext fun x ↦ by simp
+  right_inv τ := AlgEquiv.ext fun x ↦ by simp
+  map_mul' σ τ := AlgEquiv.ext fun x ↦ by simp
+
+/-- `AlgEquiv.autCongrOfRingEquiv` is conjugation by `f`. -/
+-- blueprint: def:arch-inv
+@[simp]
+theorem autCongrOfRingEquiv_apply (e : R ≃+* R') (f : S ≃+* S')
+    (hf : ∀ r, f (algebraMap R S r) = algebraMap R' S' (e r)) (σ : S ≃ₐ[R] S) (x : S') :
+    autCongrOfRingEquiv e f hf σ x = f (σ (f.symm x)) :=
+  rfl
+
+/-- The inverse of `AlgEquiv.autCongrOfRingEquiv` is conjugation by `f⁻¹`. -/
+-- blueprint: def:arch-inv
+@[simp]
+theorem autCongrOfRingEquiv_symm_apply (e : R ≃+* R') (f : S ≃+* S')
+    (hf : ∀ r, f (algebraMap R S r) = algebraMap R' S' (e r)) (τ : S' ≃ₐ[R'] S') (x : S) :
+    (autCongrOfRingEquiv e f hf).symm τ x = f.symm (τ (f x)) :=
+  rfl
+
+end AlgEquiv
+
+namespace groupCohomology
+
+variable {R S R' S' : Type} [CommRing R] [CommRing S] [Algebra R S] [CommRing R'] [CommRing S']
+  [Algebra R' S']
+
+/-- The Galois cohomology of units is invariant under compatible ring isomorphisms:
+`e : R ≃+* R'`, `f : S ≃+* S'` with `f ∘ algebraMap R S = algebraMap R' S' ∘ e` induce
+`Hⁿ(Aut_R(S), Sˣ) ≅ Hⁿ(Aut_{R'}(S'), S'ˣ)`, along conjugation by `f` on the groups
+(`AlgEquiv.autCongrOfRingEquiv`) and `f` on the units (Mathlib's `groupCohomology.mapIso`). -/
+-- blueprint: def:arch-inv
+def galoisUnitsIso (e : R ≃+* R') (f : S ≃+* S')
+    (hf : ∀ r, f (algebraMap R S r) = algebraMap R' S' (e r)) (n : ℕ) :
+    groupCohomology (Rep.ofAlgebraAutOnUnits R S) n ≅
+      groupCohomology (Rep.ofAlgebraAutOnUnits R' S') n :=
+  mapIso (AlgEquiv.autCongrOfRingEquiv e f hf)
+    (Units.mapEquiv f.toMulEquiv).toAdditive.toIntLinearEquiv (fun σ ↦ LinearMap.ext fun x ↦
+      Additive.toMul.injective <| Units.ext <|
+        congrArg (fun y ↦ f (σ y)) (f.symm_apply_apply (Additive.toMul x : Sˣ)).symm) n
+
+end groupCohomology
 
 namespace NumberField.InfinitePlace
 
 variable {K L : Type} [Field K] [Field L] [Algebra K L]
 
+/-- At infinite places `w ∣ v`, `[L_w : K_v] ≤ 2` (Mathlib's `IsUnramified.finrank_eq_one`,
+`IsRamified.finrank_eq_two`). -/
+-- blueprint: def:arch-inv
+theorem finrank_completion_le_two (v : InfinitePlace K) (w : InfinitePlace L) [w.LiesOver v] :
+    letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+    Module.finrank v.Completion w.Completion ≤ 2 := by
+  let := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+  rcases w.isUnramified_or_isRamified K with h | h
+  · rw [h.finrank_eq_one v]
+    exact one_le_two
+  · rw [h.finrank_eq_two v]
+
+/-- At an infinite place `w ∣ v` unramified over `K`, `Gal(L_w/K_v)` is trivial:
+`[L_w : K_v] = 1`, so `K_v → L_w` is onto. -/
+-- blueprint: def:arch-inv
+theorem IsUnramified.subsingleton_algEquiv (v : InfinitePlace K) {w : InfinitePlace L}
+    [w.LiesOver v] (h : w.IsUnramified K) :
+    letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+    Subsingleton Gal(w.Completion/v.Completion) := by
+  let := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+  have hs := (Algebra.finrank_eq_one_iff_bijective_algebraMap.1 (h.finrank_eq_one v)).2
+  refine ⟨fun σ τ ↦ AlgEquiv.ext fun x ↦ ?_⟩
+  obtain ⟨a, rfl⟩ := hs x
+  rw [σ.commutes, τ.commutes]
+
+/-- At an infinite place `w ∣ v` unramified over `K`, `Hⁿ(Gal(L_w/K_v), L_wˣ) = 0` for `n ≥ 1`,
+the group `Gal(L_w/K_v)` being trivial. -/
+-- blueprint: def:arch-inv
+theorem IsUnramified.subsingleton_groupCohomology (v : InfinitePlace K) {w : InfinitePlace L}
+    [w.LiesOver v] (h : w.IsUnramified K) (n : ℕ) :
+    letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+    Subsingleton (groupCohomology (Rep.ofAlgebraAutOnUnits v.Completion w.Completion) (n + 1)) := by
+  let := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+  have := h.subsingleton_algEquiv v
+  exact ModuleCat.subsingleton_of_isZero (isZero_groupCohomology_succ_of_subsingleton _ n)
+
+/-- At an infinite place `w ∣ v` ramified over `K` (`v` real, `w` complex), the identifications
+`K_v ≅ ℝ` and `L_w ≅ ℂ` (the extended embeddings) are compatible with `K_v → L_w`. -/
+-- blueprint: def:arch-inv
+theorem IsRamified.ringEquivComplexOfIsComplex_algebraMap {v : InfinitePlace K}
+    {w : InfinitePlace L} [w.LiesOver v] (h : w.IsRamified K) :
+    letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+    ∀ r : v.Completion, Completion.ringEquivComplexOfIsComplex h.isComplex
+      (algebraMap v.Completion w.Completion r) =
+        algebraMap ℝ ℂ (Completion.ringEquivRealOfIsReal (h.liesOver_isReal_under w v) r) := by
+  let := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+  intro r
+  have := LiesOver.extensionEmbedding_liesOver_of_isReal w (h.liesOver_isReal_under w v)
+  rw [Completion.ringEquivComplexOfIsComplex_apply, Completion.ringEquivRealOfIsReal_apply,
+    Complex.coe_algebraMap, Completion.extensionEmbeddingOfIsReal_apply]
+  exact ComplexEmbedding.LiesOver.over_apply _ _
+
+open scoped Classical in
 /-- The archimedean invariant map `H²(Gal(L_w/K_v), L_wˣ) ≃+ (1/[L_w:K_v])ℤ/ℤ` for infinite places
-`w ∣ v`: the transport of `Complex.invReal` along `L_w ≅ ℂ`, `K_v ≅ ℝ` when `[L_w : K_v] = 2`, and
-the unique map of the zero group otherwise (unique in both cases). (NSW (7.2.17); normalisation of
-`rem:lean-conventions`, item 10.) -/
+`w ∣ v`: the zero map of the zero group when `w` is unramified over `K` (`[L_w : K_v] = 1`,
+`IsUnramified.subsingleton_groupCohomology`, `ClassFieldTheory.cyclicTarget_eq_bot_of_le_one`), and
+otherwise (`v` real, `w` complex, `[L_w : K_v] = 2`) the transport of `Complex.invReal` along
+`K_v ≅ ℝ`, `L_w ≅ ℂ` (`groupCohomology.galoisUnitsIso`). It sends every nonzero class to `1/2`
+(`coe_inv_of_ne_zero`), is the unique such isomorphism (`eq_inv`), and is the transport of
+`Complex.invReal` along every identification of `L_w / K_v` with `ℂ / ℝ` (`coe_inv_eq_invReal`).
+(NSW (7.2.17); normalisation of `rem:lean-conventions`, item 10.) -/
 -- blueprint: def:arch-inv
 def inv (v : InfinitePlace K) (w : InfinitePlace L) [w.LiesOver v] :
     letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
     groupCohomology (Rep.ofAlgebraAutOnUnits v.Completion w.Completion) 2 ≃+
       cyclicTarget (Module.finrank v.Completion w.Completion) :=
-  sorry
+  letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+  if h : w.IsUnramified K then
+    haveI := h.subsingleton_groupCohomology v 1
+    haveI : Subsingleton (cyclicTarget (Module.finrank v.Completion w.Completion)) := by
+      rw [h.finrank_eq_one v, cyclicTarget_eq_bot_of_le_one le_rfl]
+      infer_instance
+    { toFun := fun _ ↦ 0
+      invFun := fun _ ↦ 0
+      left_inv := fun _ ↦ Subsingleton.elim _ _
+      right_inv := fun _ ↦ Subsingleton.elim _ _
+      map_add' := fun _ _ ↦ (add_zero 0).symm }
+  else
+    ((groupCohomology.galoisUnitsIso
+      (Completion.ringEquivRealOfIsReal (IsRamified.liesOver_isReal_under w v h))
+      (Completion.ringEquivComplexOfIsComplex (IsRamified.isComplex h))
+      (IsRamified.ringEquivComplexOfIsComplex_algebraMap h) 2).toLinearEquiv.toAddEquiv.trans
+      Complex.invReal).trans
+      (AddEquiv.addSubgroupCongr (congrArg cyclicTarget (IsRamified.finrank_eq_two v h).symm))
+
+/-- The archimedean invariant map sends every nonzero class of `H²(Gal(L_w/K_v), L_wˣ)` to `1/2`
+(there is one exactly when `L_w / K_v` is `ℂ / ℝ`). (NSW (7.2.17).) -/
+-- blueprint: def:arch-inv
+theorem coe_inv_of_ne_zero (v : InfinitePlace K) (w : InfinitePlace L) [w.LiesOver v] :
+    letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+    ∀ {x : groupCohomology (Rep.ofAlgebraAutOnUnits v.Completion w.Completion) 2}, x ≠ 0 →
+      (inv v w x : QModZ) = qmod (1 / 2) := by
+  let := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+  intro x hx
+  exact coe_cyclicTarget_eq_qmod_half_of_ne_zero (finrank_completion_le_two v w)
+    ((inv v w).map_ne_zero_iff.2 hx)
+
+/-- `NumberField.InfinitePlace.inv` is the only isomorphism
+`H²(Gal(L_w/K_v), L_wˣ) ≃+ (1/[L_w:K_v])ℤ/ℤ`: both groups have order `[L_w : K_v] ≤ 2`. -/
+-- blueprint: def:arch-inv
+theorem eq_inv (v : InfinitePlace K) (w : InfinitePlace L) [w.LiesOver v] :
+    letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+    ∀ f : groupCohomology (Rep.ofAlgebraAutOnUnits v.Completion w.Completion) 2 ≃+
+      cyclicTarget (Module.finrank v.Completion w.Completion), f = inv v w := by
+  let := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+  intro f
+  ext x
+  by_cases hx : x = 0
+  · rw [hx, map_zero, map_zero]
+  · rw [coe_inv_of_ne_zero v w hx]
+    exact coe_cyclicTarget_eq_qmod_half_of_ne_zero (finrank_completion_le_two v w)
+      (f.map_ne_zero_iff.2 hx)
+
+/-- `NumberField.InfinitePlace.inv` is the transport of `Complex.invReal` along any identification
+`K_v ≅ ℝ`, `L_w ≅ ℂ` compatible with `K_v → L_w`. (NSW (7.2.17).) -/
+-- blueprint: def:arch-inv
+theorem coe_inv_eq_invReal (v : InfinitePlace K) (w : InfinitePlace L) [w.LiesOver v] :
+    letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+    ∀ (e : v.Completion ≃+* ℝ) (f : w.Completion ≃+* ℂ)
+      (hf : ∀ r, f (algebraMap v.Completion w.Completion r) = algebraMap ℝ ℂ (e r))
+      (x : groupCohomology (Rep.ofAlgebraAutOnUnits v.Completion w.Completion) 2),
+      (inv v w x : QModZ) = Complex.invReal ((groupCohomology.galoisUnitsIso e f hf 2).hom x) := by
+  let := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+  intro e f hf x
+  by_cases hx : x = 0
+  · rw [hx, map_zero, map_zero, map_zero, ZeroMemClass.coe_zero, ZeroMemClass.coe_zero]
+  · rw [coe_inv_of_ne_zero v w hx, Complex.coe_invReal_of_ne_zero]
+    exact (groupCohomology.galoisUnitsIso e f hf 2).toLinearEquiv.map_ne_zero_iff.2 hx
 
 /-- **Inflation** for the archimedean invariant map, the identity of `LocalField.inv_inf`: for
 infinite places `w' ∣ w ∣ v` of `K ⊆ L ⊆ L'`, `inv_{L'_{w'}/K_v} ∘ inf = inv_{L_w/K_v}` in `ℚ/ℤ`.
