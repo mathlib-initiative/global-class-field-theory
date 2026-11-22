@@ -280,4 +280,8 @@ notes: |
   E4 tasks: NEW gcft-282-cyclotomic-norm-group, NEW gcft-283-sum-inv-zero-rat; gcft-273 depends on
      283 (not 272); gcft-272 re-scoped as corollary (<- 283, 269, 268); gcft-271 re-scoped as an
      in-repo corollary (<- 272, 282, 150), no upstream proposal 0004; stale "gcft-271 keeps ...
-     (proposal 0004)" pending-upstream bullets removed from downstream task files. status: pending
+     (proposal 0004)" pending-upstream bullets removed from downstream task files. status: DONE
+     (bullet removed from 43 files; hard-node-6 decomposition block refreshed in 264, 265, 268-270,
+     272, 273; every "Pending upstream" list re-checked against the recomputed depends_on closure:
+     0 mismatches, 0 emptied sections; `uv run tend-task verify tasks` valid; gcft-271 keeps its id,
+     no tooling keys on the -upstream suffix)
