@@ -164,7 +164,8 @@ rebuilt), `#print axioms TateCohomology.isColimitTateCohomologyOfIsFiltered` =
 PASS` (census 368 ≤ 368, axiom sweep 1017 decls, anchoring, naming, debt, pins), and
 `python3 scripts/blueprint_dag_check.py --lean` → `lean: all 239 \leanok names resolve; none of the
 357 NEW names exists yet` / `blueprint DAG check: OK`. `adoption.diff` applies cleanly
-(`git apply --check`) to the global tree at this proposal's last merge of `main` (`f628403`).
+(`git apply --check`) to the global tree at this proposal's last merge of `main` (`e95bb0f`; the
+`content.tex` hunk at offset +35, since the diff was rebased at `f628403`).
 Proposal 0001's adoption (prose steps in its README; it deletes `tateCohomologyPiIso`) edits the
 same "Implementation notes" paragraph. If both adoptions land in one bump, apply this diff first
 and then 0001's steps by hand. In the other order, merge that one paragraph by hand. Either way,

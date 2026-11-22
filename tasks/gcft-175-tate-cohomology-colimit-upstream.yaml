@@ -387,13 +387,25 @@ notes: |
         The README's cutting notes now say this and list the strings to rename.
       - The series, the proposal's Lean and the `cft` pin are unchanged, and `main` did not touch the gate library or
         `upstream_check.sh`, so run 2818736's PASS stands.
-  - Gate on the final merged tree (`main` @ `f628403`; regenerated `SUMMARY.md` staged, baseline re-set to 323 =
-    `main`'s): **GLOBAL-CFT GATE PASS**. Build 10936 jobs; census 323 <= 323; dashboard fresh (323; 5 open proposals);
-    aggregator OK; AXIOM SWEEP PASS, 1219 decls / 407 sorryAx; anchoring OK; naming OK; own-module warnings 0, 257
+      Merge commit `2abb968`.
+    - **Ninth merge.** `main` then moved to `91319f0` (gcft-222, gcft-193). While that merge was being resolved it
+      moved again, to `e95bb0f` (gcft-114), so the first attempt was aborted and `e95bb0f` was merged directly.
+      `TechDebt.md` conflicted only at the Part II tail (gcft-114's note first, then the branch's). gcft-222's and
+      gcft-193's Part II notes sit mid-Part II and merged clean. Part III merged without a conflict but again put the
+      three new `main` entries (gcft-222, gcft-193, gcft-114) after the branch's block, so they were moved before it,
+      verbatim and contiguous. The mirror merged clean. In `dashboard/upstream-suggestions.md`, gcft-193 took S26 and
+      gcft-114 took S27, so this proposal's entry is now **S28**. `SUMMARY.md` was regenerated (proposals 4 -> 5 is
+      its only difference from `main`'s), and the baseline is 316 (`main`'s). `adoption.diff` still applies, with the
+      `content.tex` hunk at offset +35; the README says so. Mechanical checks against `e95bb0f`, `2abb968` and
+      `a5690b2` pass as before. The labelled texts (*Sync addendum*, merge note, Part III entry "fourth to ninth
+      merges") cover this merge.
+  - Gate on the final merged tree (`main` @ `e95bb0f`; regenerated `SUMMARY.md` staged, baseline re-set to 316 =
+    `main`'s): **GLOBAL-CFT GATE PASS**. Build 10936 jobs; census 316 <= 316; dashboard fresh (316; 5 open proposals);
+    aggregator OK; AXIOM SWEEP PASS, 1285 decls / 348 sorryAx; anchoring OK; naming OK; own-module warnings 0, 250
     sorry notices; 0 strict sites; pins `cft=e73f1a8 localClassFieldTheory=3a96363 mathlib=6c9a0a0`. The gate had also
     passed on the `2c9ce6d` merge (10930 jobs; 327; 1171 / 411; 261), the `fad94cd` merge (10932; 325; 1206 / 409;
-    259), the `5708b6d` merge (10932; 324; 1207 / 408; 258) and the `bbbf90d` merge (10936; 323; 1219 / 407; 257). On
-    the `2c9ce6d` merge, the first gate attempt failed (2b) only because the regenerated `SUMMARY.md` was not yet
-    staged during the merge.
+    259), the `5708b6d` merge (10932; 324; 1207 / 408; 258), the `bbbf90d` merge (10936; 323; 1219 / 407; 257) and the
+    `f628403` merge (10936; 323; 1219 / 407; 257). On the `2c9ce6d` merge, the first gate attempt failed (2b) only
+    because the regenerated `SUMMARY.md` was not yet staged during the merge.
   - Still kept (rule 8 (d)): `TateCohomology.isColimitTateCohomologyOfIsFiltered` is sorried and anchored; census
-    delta 0. At the pin bump the census falls by 1 (323 -> 322 on this tree).
+    delta 0. At the pin bump the census falls by 1 (316 -> 315 on this tree).
