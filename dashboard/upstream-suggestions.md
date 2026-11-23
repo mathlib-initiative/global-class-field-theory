@@ -3069,8 +3069,8 @@ S38's and this entry does not repeat it.)*
       [Fintype (DoubleCoset.Quotient (φ.range : Set G) H)] (hφ : Function.Injective φ) :
       ∑ D : DoubleCoset.Quotient (φ.range : Set G) H,
         resCoindToCoindMackey B H D.out hφ ≫ coindMackeyToResCoind B H D.out hφ = 𝟙 _
-  theorem DoubleCoset.exists_eq_mul_out_mul_iff {G G' : Type*} [Group G] [Group G'] (φ : G' →* G)
-      (H : Subgroup G) (q : Quotient (φ.range : Set G) H) (x : G) :
+  theorem DoubleCoset.exists_eq_mul_out_mul_iff {G G' : Type*} [Group G] [Group G'] {φ : G' →* G}
+      {H : Subgroup G} {q : Quotient (φ.range : Set G) H} {x : G} :
       (∃ p : G' × H, x = φ p.1 * q.out * p.2) ↔ mk φ.range H x = q
   -- (c), CFT_clean, for `{G G' : Type} [Finite G] [Finite G'] {B : Rep ℤ G'}`:
   theorem groupCohomology.TateTrivial.coind (hB : TateTrivial B) {φ : G' →* G}

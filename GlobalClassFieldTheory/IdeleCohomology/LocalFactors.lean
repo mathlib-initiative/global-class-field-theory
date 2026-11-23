@@ -759,8 +759,8 @@ namespace DoubleCoset
 /-- A point `x` lies in the double coset `φ(G') q.out H` of the representative of `q` iff `q` is
 the double coset of `x`. (Not in NSW; bookkeeping.) -/
 -- blueprint: thm:local-units-unramified-trivial
-theorem exists_eq_mul_out_mul_iff {G G' : Type*} [Group G] [Group G'] (φ : G' →* G)
-    (H : Subgroup G) (q : Quotient (φ.range : Set G) H) (x : G) :
+theorem exists_eq_mul_out_mul_iff {G G' : Type*} [Group G] [Group G'] {φ : G' →* G}
+    {H : Subgroup G} {q : Quotient (φ.range : Set G) H} {x : G} :
     (∃ p : G' × H, x = φ p.1 * q.out * p.2) ↔ mk φ.range H x = q := by
   refine ⟨?_, fun hx ↦ ?_⟩
   · rintro ⟨⟨τ, h⟩, rfl⟩
@@ -988,11 +988,11 @@ theorem sum_resCoindToCoindMackey_comp_coindMackeyToResCoind
   simp only [Representation.IntertwiningMap.coe_toLinearMap,
     Representation.IntertwiningMap.sum_apply, Submodule.coe_sum, Finset.sum_apply, Rep.hom_comp,
     Representation.IntertwiningMap.comp_apply]
-  obtain ⟨⟨τ, h⟩, hx⟩ := (DoubleCoset.exists_eq_mul_out_mul_iff φ H _ x).2 rfl
+  obtain ⟨⟨τ, h⟩, hx⟩ := (DoubleCoset.exists_eq_mul_out_mul_iff (φ := φ) (H := H) (x := x)).2 rfl
   rw [Finset.sum_eq_single (DoubleCoset.mk φ.range H x)]
   · exact coindMackeyToResCoind_resCoindToCoindMackey_of_eq B H _ hφ f hx
   · exact fun D _ hD ↦ coindMackeyToResCoind_resCoindToCoindMackey_of_not B H _ hφ f
-      fun h ↦ hD ((DoubleCoset.exists_eq_mul_out_mul_iff φ H D x).1 h).symm
+      fun h ↦ hD (DoubleCoset.exists_eq_mul_out_mul_iff.1 h).symm
   · exact fun h ↦ absurd (Finset.mem_univ _) h
 
 end Rep
