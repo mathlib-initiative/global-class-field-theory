@@ -1031,6 +1031,13 @@ pinned Mathlib `6c9a0a07`.
   `InfiniteGalois.fixingSubgroup_fixedField`). Apart from S63, in-repo vocabulary only; the three fixed-field tower
   lemmas are field-generic `SeparableClosure` layer facts (no `IsGlobalField`), dependency-change candidates for
   local-cft's `Foundations/Layers.lean` next to `fixedFieldAlgebra` rather than Mathlib ones.
+- **The transition map along the identity (gcft-296, sorry-free and axiom-clean).**
+  `IsGlobalField.IdeleClassGroup.map_self_apply : IdeleClassGroup.map F F x = x` (for `Algebra.id`): idempotent by
+  `IdeleClassGroup.map_comp` for `F ⊆ F ⊆ F`, injective by `IdeleClassGroup.map_injective`. In-repo vocabulary only;
+  the companion of `map_comp` in the transition-maps bullet above, with the same Mathlib form. It serves the layer
+  bridge's compatibility with restriction (`thm:layer-coeff-iso-inf-res`); the bridge lemmas themselves
+  (`SeparableClosure.layerCohH2IdeleClassIso_inf` / `_res` and their squares) are class-formation material over
+  CFT_clean's layer stack, not a Mathlib ask.
 - **Retires here.** `def:idele-galois-action` (the adèle half retired at gcft-162, the `C_L` half at gcft-163),
   `thm:idele-galois-action-continuous` (retired at gcft-164),
   `thm:idele-invariants` (sorry-free and `\leanok` since gcft-165), `thm:idele-class-invariants` (sorry-free and

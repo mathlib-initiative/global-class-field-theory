@@ -5085,12 +5085,50 @@ $U$-layer.
 
 \begin{theorem}[The bridge and inflation, restriction]
 \label{thm:layer-coeff-iso-inf-res}
-\lean{SeparableClosure.layerCohH2IdeleClassIso_inf, SeparableClosure.layerCohH2IdeleClassIso_res}
+\lean{SeparableClosure.layerCohH2IdeleClassIso_inf, SeparableClosure.layerCohH2IdeleClassIso_res,
+  SeparableClosure.layerCohH2IdeleClassIso_inv_comp_layerInf,
+  SeparableClosure.layerCohH2IdeleClassIso_inv_comp_layerRes,
+  SeparableClosure.of_openNormalCore_map_map, SeparableClosure.of_openNormalCore_map_self,
+  IsGlobalField.IdeleClassGroup.map_self_apply}
+\leanok
 \uses{thm:layer-coeff-iso, def:idele-class-transition}
 The bridge carries \texttt{layerInf} and \texttt{layerRes} to the inflation and restriction instances of
 the change-of-layer map \texttt{IsGlobalField.IdeleClassGroup.galoisMap}
-(Definition~\ref{def:idele-class-transition}). (Mirrors local-cft's \texttt{layerCohH2UnitsIso\_inf}/\texttt{\_res}.)
+(Definition~\ref{def:idele-class-transition}). (NSW VIII~\S1, implicit in (8.1.22): with $C^V=C_{F_V}$ the
+inflation and restriction maps of the class formation $C$ are those of the groups
+$H^2(\Gal(F_V/F_U),C_{F_V})$. Mirrors local-cft's \texttt{layerCohH2UnitsIso\_inf}/\texttt{\_res}.)
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{def:idele-class-rep, def:absolute-galois, def:units-layer-bridge}
+As for the units (Definition~\ref{def:units-layer-bridge}), both statements are squares of maps
+induced by compatible pairs, evaluated at a point: the bridge is the inverse of the map induced by the
+pair ($U/V\cong\Gal(F_V/F_U)$, $C_{F_V}\to C^V$) of Theorem~\ref{thm:layer-coeff-iso}, so it suffices
+that $\infl\circ\mathrm{br}_{U/V}^{-1}=\mathrm{br}_{U/W}^{-1}\circ\infl$ and
+$\res\circ\mathrm{br}_{U/W}^{-1}=\mathrm{br}_{V/W}^{-1}\circ\res$. Each side is a composite of two maps
+induced by pairs, hence the map induced by the composite pair, and two pairs whose group maps agree and
+whose coefficient maps agree induce the same map.
+
+\emph{Inflation} ($W\subseteq V\subseteq U$, normal in $U$). Both composites are induced by pairs over
+$U/W$. The group maps $U/W\to\Gal(F_V/F_U)$ agree: either way the class of $\sigma\in U$ goes to
+$\sigma|_{F_V}$, as $U/W\cong\Gal(F_W/F_U)$ sends it to $\sigma|_{F_W}$ (Definition~\ref{def:absolute-galois})
+and inflation restricts from $F_W$ to $F_V$. The coefficient maps $C_{F_V}\to C^W$ agree: one is
+$C_{F_V}\to C^V\subseteq C^W$, the other $C_{F_V}\to C_{F_W}\to C^W$. The open normal core of $W$ lies
+in that of $V$, so both send $x$ to the image in $C$ of the image of $x$ in the layer of the core of $W$:
+the transition maps compose (Definition~\ref{def:idele-class-transition}) and the maps of the layers to
+$C$ are compatible with them (Definition~\ref{def:idele-class-rep}).
+
+\emph{Restriction} ($W\subseteq V\subseteq U$, $V$ and $W$ normal in $U$, $W$ normal in $V$). Both
+composites are induced by pairs over $V/W$. The group maps $V/W\to\Gal(F_W/F_U)$ agree, both sending
+the class of $\sigma\in V$ to $\sigma|_{F_W}$. The coefficient maps $C_{F_W}\to C^W$ agree, the
+transition map $C_{F_W}\to C_{F_W}$ along the identity being the identity: it is idempotent, as the
+transition maps compose, and injective (Definition~\ref{def:idele-class-transition}).
+
+In Lean the two squares are separate lemmas, stated with the instances of the tower
+$F_U\subseteq F_V\subseteq F_W$ taken from proof terms rather than found by instance search, which keeps
+their elaboration, and that of the two pointwise statements derived from them, well inside the default
+heartbeat budget.
+\end{proof}
 
 \begin{theorem}[Axiom (I)]
 \label{thm:h1-layer-trivial}
