@@ -140,3 +140,21 @@ notes: |
     scripts/blueprint_dag_check.py --lean` OK (100 \leanok nodes = 43 reused + 57 proved; 824 \leanok names resolve =
     277 + 547, axiom-clean); `python3 scripts/blueprint_uses_walk.py`: unreachable node pairs 5 (0 real, 5 aux-cache
     artifacts — main's standing five; none involves this node).
+  - SYNC 2 (after the review's approval; the orchestrator's merge of the approved tip `b2fce93` into `main` stopped on
+    four bookkeeping conflicts). ONE merge commit takes `main` @ `1d3a4cb` (gcft-168-local-factor-rep,
+    gcft-145-local-degree, gcft-203-s-units-rep + their ledger commits); `main` moved twice while the conflicts were
+    being resolved (`683c164` -> `d6963b1` -> `1d3a4cb`), so two in-progress merges were discarded and redone (both had
+    reached GLOBAL-CFT GATE PASS on their trees: 217 / AXIOM SWEEP 1973 / 218, then 215 / 2007 / 216). Conflicts only in
+    `TechDebt.md` (union rule, a labelled worker Sync addendum + a Part III merge entry keeping the superseded gcft-164
+    sync verbatim; union checked by script), `dashboard/upstream-suggestions.md` (S12 row and Retires here: union of
+    one-line edits), `dashboard/SUMMARY.md` (regenerated) and `scripts/.sorry-baseline` (re-set: 210 = main's 212 - 2).
+    No `.lean` conflict; lake recompiled `GaloisAction` against gcft-145's `DecompositionGroup`/`PlacesOver`/
+    `LocalFieldAtPlace` and gcft-168's `LocalFactors` / gcft-203's `SUnitsHerbrand` against `GaloisAction`.
+  - Validation, merged tree (`main` @ `1d3a4cb` + this branch): `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE
+    PASS (11012 jobs, census 210 <= 210, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 2015 decls / 215 sorryAx =
+    main's 2012 / 217 + 3 - 2, anchoring OK, naming OK, 0 own-module warnings, 170 sorry notices, 0 strict, pins OK);
+    `#print axioms` 22/22 [propext, Classical.choice, Quot.sound] (this node's 5, def:local-factor-rep's 14,
+    def:s-units-rep's 3; positive control map_injective -> sorryAx); `python3 scripts/blueprint_dag_check.py --lean` OK
+    (106 \leanok nodes = 44 reused + 62 proved; 878 \leanok names resolve = 282 + 596, axiom-clean);
+    `python3 scripts/blueprint_uses_walk.py`: unreachable node pairs 5 (0 real, 5 aux-cache artifacts — main's standing
+    five).
