@@ -131,3 +131,44 @@ notes: |
     the sync):
     gate PASS (census 195 <= 195, AXIOM SWEEP 2054 decls / 202 sorryAx), dag --lean OK
     (909 leanok names: 282 upstream + 627 in-repo).
+
+  Merge-race revision (2026-11-23, after the approval; no proof work redone): the orchestrator's
+  merge of the approved branch `2216502` (the reviewed `847cb86` + the review's ledger commit) into
+  `main` failed on `TechDebt.md`, `dashboard/SUMMARY.md`, `scripts/.sorry-baseline` (`main` had
+  moved to `f26eedc`, gcft-148). `main` moved twice more during the session (`271cc83`, gcft-207;
+  `662f96b`, gcft-166); the two earlier resolutions (local commits `1c40951`/`fe443da` and
+  `ea0508a`, never published, gate PASS on their trees) were discarded and the merge redone, so
+  ONE merge commit `630d6cc` takes `main` @ `662f96b`:
+  - The two generated files regenerated / re-set on the merged tree after `lake build`: baseline
+    183 = main's 184 − 1; the SUMMARY diff against `main` is exactly this task's (total 184 -> 183,
+    `Reciprocity.Existence` 11 -> 10). (Merging a newer `main` on top of an earlier resolution
+    would have auto-merged both files SILENTLY to the wrong figure — `git merge-tree` of `fe443da`
+    with `271cc83` keeps 188 where the merged tree has 187 — one more reason for the redo.)
+  - `TechDebt.md` (reviewer-owned) by the union rule of its Part II, confined to the four conflict
+    regions plus a labelled merge entry: `main`'s gcft-166 re-review *Last synced* paragraph kept
+    verbatim + a labelled *Sync addendum*; the frontier row = `main`'s with the gcft-320 review's
+    edits re-applied (183; densest `Reciprocity.Existence` 10, `Reciprocity` 19; per-directory sum
+    183); the dependency rows and the proposals paragraph = the union of both sides' re-syncs;
+    Part III = `main`'s entries (gcft-148, gcft-207, the four gcft-166 ones), then the gcft-320
+    entry, then the merge entry (which keeps the superseded gcft-320 sync verbatim). Union check by
+    script: every block of both parents is in the result byte-identical and in order except the
+    rewritten mirror/dependency tables and proposals paragraph, the moved gcft-320 sync and five
+    blocks into which one side merged a postscript or line edit (each kept as that side has it);
+    no conflict marker left.
+  - No `.lean` conflict. `main`'s Lean changes: gcft-148's `Galois/DecompositionGroup.lean`
+    (imported by `GaloisAction`), gcft-207's `FirstInequality/SUnitsHerbrand.lean` (imports
+    `GaloisAction`) and gcft-166's edits to `IdeleCohomology/GaloisAction.lean` itself, which
+    auto-merged with this branch's three hunks (disjoint: docstring bullet + sentence, the two
+    lemmas at the end); `git diff main` of the module = exactly this branch's hunks.
+    `blueprint/src/content.tex`, `dashboard/upstream-suggestions.md` (S8/S11/S12 `main`'s, S53 this
+    task's) and the three `main` task files auto-merged.
+  - Validation on the merged tree: `lake build` green (11012 jobs, 0 own-module warnings, 155
+    `declaration uses sorry` notices = main's 156 − 1); `bash scripts/global-cft-gate.sh` ->
+    GLOBAL-CFT GATE PASS (census 183 <= 183, AXIOM SWEEP PASS 2080 decls / 177 sorryAx = main's
+    2078 / 178 + the 2 helpers − the proved declaration, 0 strict, pins OK);
+    `python3 scripts/blueprint_dag_check.py --lean` OK (113 leanok nodes = 44 + 69; 937 leanok
+    names = 282 upstream + 655 in-repo, all axiom-clean; 238 NEW names realised);
+    `blueprint_uses_walk.py` 0 real unreachable pairs (the standing 5 artifacts); `#print axioms`
+    of the node's 4 names + `IdeleGroup.norm_norm` / `IdeleClassGroup.norm_norm` =
+    `[propext, Classical.choice, Quot.sound]` each (likewise the gcft-148, gcft-207 and gcft-166
+    names rebuilt here; positive control `FinitePlace.isArithFrobAt_frobenius` -> `sorryAx`).
