@@ -3940,15 +3940,48 @@ counting).
 
 \begin{theorem}[Base change for id\`ele classes]
 \label{thm:idele-class-base-change}
-\lean{IsGlobalField.IdeleClassGroup.galRepResIso, IsGlobalField.IdeleClassGroup.norm_map_eq_prod_smul}
-\uses{def:idele-galois-action, def:idele-norm-map, thm:idele-class-invariants}
+\lean{IsGlobalField.IdeleClassGroup.galRepResIso, IsGlobalField.IdeleClassGroup.norm_map_eq_prod_smul,
+  IsGlobalField.Place.completionEquivOfSMulEq_restrictScalars,
+  IsGlobalField.AdeleRing.restrictScalars_smul, IsGlobalField.IdeleGroup.restrictScalars_smul,
+  IsGlobalField.IdeleClassGroup.restrictScalars_smul,
+  Algebra.algebraMap_norm_eq_prod_of_isComplement, Algebra.continuous_norm_of_finiteDimensional,
+  IsGlobalField.Place.continuous_algebraNorm, IsGlobalField.IdeleGroup.norm_map_eq_prod_smul}
+\leanok
+\uses{def:idele-galois-action, def:idele-norm-map, thm:idele-class-invariants, def:adele-map}
 For $K\subseteq K'\subseteq L$ with $L/K$ Galois: \texttt{Rep.res} of \texttt{IdeleClassGroup.galRep K L}
 along $\Gal(L/K')\le\Gal(L/K)$ is \texttt{IdeleClassGroup.galRep K' L}; and the composite
 $C_{K'}\xrightarrow{N}C_K\to C_L$ is $x\mapsto\prod_{\sigma}\sigma x$ over $\sigma\in\Gal(L/K)/\Gal(L/K')$
-(corestriction in degree $0$). (NSW VIII~\S1.)
+(corestriction in degree $0$). (NSW VIII~\S1.) In Lean the first isomorphism is the identity of
+$C_L$ (for every tower; $L/K$ need not be Galois), the product runs over a left transversal $T$ of
+$\Gal(L/K')$ in $\Gal(L/K)$, and the formula already holds on id\`eles.
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{def:place-action, thm:place-action-transitive, def:local-extension, thm:idele-topology}
 The Galois action on $J_L$ does not depend on the base; the local norms are products of conjugates.
+In Lean: for $\sigma\in\Gal(L/K')$ the continuous extensions $\sigma_v:L_v\to L_{\sigma v}$ built
+from $\sigma$ and from its image in $\Gal(L/K)$ are the same map (both extend the same ring
+automorphism of $L$, and the two actions on the places agree,
+Definition~\ref{def:idele-galois-action}), so the two actions on $\Ad_L$, $J_L$ and $C_L$ agree.
+
+The corestriction formula is proved on id\`eles, place by place, by density rather than by
+decomposing the local norms into conjugates. At a place $w$ of $L$ over $v$ of $K$, the
+$w$-components of $N_{K'/K}\alpha$ and of $\prod_{\sigma\in T}\sigma\alpha$ (embedded in $J_L$,
+Definition~\ref{def:adele-map}) are continuous functions $F$, $G$ of the finitely many components
+$(\alpha_u)_{u\mid v}$ at the places of $K'$ over $v$ (Theorem~\ref{thm:place-action-transitive};
+restriction of places is transitive and $\Gal(L/K)$-invariant, Definition~\ref{def:place-action}):
+$F(\beta)=\prod_{u\mid v}N_{K'_u/K_v}(\beta_u)$, the norm of a finite-dimensional Hausdorff algebra
+over the complete nontrivially normed field $K_v$ being continuous (the determinant of a matrix of
+continuous linear forms; Definition~\ref{def:local-extension}), and
+$G(\beta)=\prod_{\sigma\in T}\sigma_{\sigma^{-1}w}(\beta_{(\sigma^{-1}w)|_{K'}})$. On the image of
+$x\in K'$, $F$ is the field norm $N_{K'/K}(x)$ (Definition~\ref{def:idele-norm-map}) and $G$ is
+$\prod_{\sigma\in T}\sigma x$, and these are equal: over an algebraic closure $E$ of $L$,
+$N_{K'/K}(x)$ is the product of the images of $x$ under the $K$-embeddings $K'\to E$, and
+$\sigma\mapsto\sigma|_{K'}$ maps $T$ injectively to them (if $\sigma,\tau\in T$ agree on $K'$ then
+$\sigma^{-1}\tau\in\Gal(L/K')$, so $\sigma=\tau$), both sets having $[K':K]$ elements. The image of
+$K'$ is dense in $\prod_{u\mid v}K'_u$ (weak approximation, Definition~\ref{def:idele-norm-map}) and
+$L_w$ is Hausdorff (Theorem~\ref{thm:idele-topology}), so $F=G$. On $C_{K'}$ the formula follows on
+representatives.
 \end{proof}
 
 \begin{theorem}[Reduction to the Kummer and Artin--Schreier cases]

@@ -1,13 +1,20 @@
 schema_version: "1"
 id: gcft-240-idele-class-base-change
 title: "Ch5 Second inequality: Base change for idèle classes (res of galRep; norm = corestriction in degree 0)"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-162-idele-galois-action-adeles
   - gcft-163-idele-galois-action-classes
   - gcft-180-idele-norm-map
   - gcft-167-idele-class-invariants
+  - gcft-161-adele-map
+  - gcft-141-place-action
+  - gcft-142-place-action-transitive
+  - gcft-143-local-extension-dedekind
+  - gcft-144-local-extension-places
+  - gcft-119-idele-topology-homeomorph
+  - gcft-121-idele-topology-discrete
 summary: >
   Construct `IdeleClassGroup.galRepResIso` and prove `norm_map_eq_prod_smul`.
 description: |
@@ -79,4 +86,72 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 2 in 2 declaration(s).
+
+  Worker session 2026-11-23 (worktree_000101, from main @ f5946b9) — status complete.
+
+  What landed (GlobalClassFieldTheory/SecondInequality/Basic.lean, thm:idele-class-base-change):
+  - `IsGlobalField.IdeleClassGroup.galRepResIso`: the scaffold's explicit data
+    `Rep.mkIso (Representation.Equiv.mk (LinearEquiv.refl ℤ _) _)` kept verbatim (signature untouched); the
+    one obligation (equivariance) is `IdeleClassGroup.restrictScalars_smul`: for `σ ∈ Gal(L/K')`, its image
+    `AlgEquiv.restrictScalars K σ ∈ Gal(L/K)` acts on `C_L` as `σ` does. Route = the blueprint's "the Galois
+    action on J_L does not depend on the base": `Place.completionEquivOfSMulEq_restrictScalars` (the extension
+    `σ_v : L_v → L_{σv}` built from `σ` and from its image is the same map; per-case `rfl` — the same ring
+    automorphism of `L`, and the actions on the places agree definitionally), then
+    `AdeleRing.restrictScalars_smul` (componentwise), `IdeleGroup.restrictScalars_smul` (`Units.ext`),
+    `IdeleClassGroup.restrictScalars_smul` (on representatives); the three smul lemmas are `@[simp]`.
+  - `IsGlobalField.IdeleClassGroup.norm_map_eq_prod_smul` (signature untouched): on representatives from the new
+    idèle-level `IdeleGroup.norm_map_eq_prod_smul` (`map (N_{K'/K} α) = ∏_{σ ∈ T} σ (map α)` in `J_L`). Route =
+    "the local norms are products of conjugates", proved by density instead of a double-coset decomposition of
+    the local norms: at a place `w ∣ v` both `w`-components are continuous functions `F`, `G` of the components
+    at the places `u ∣ v` of `K'` (`IdeleGroup.norm_apply`, `AdeleRing.smul_apply`, `AdeleRing.map_apply`; the
+    local norms are continuous, `Place.continuous_algebraNorm`); on the image of `x ∈ K'`, `F` is `N_{K'/K}(x)`
+    (`Place.algebraMap_norm_eq_finprod`) and `G` is `∏_{σ ∈ T} σ x` (`Place.completionEquivOfSMulEq_algebraMap`),
+    equal by `Algebra.algebraMap_norm_eq_prod_of_isComplement`; that image is dense
+    (`Place.denseRange_algebraMap_pi_comap_eq`, weak approximation) and `L_w` is Hausdorff, so `F = G`
+    (`DenseRange.equalizer`).
+  - 8 new sorry-free helpers, each with `-- blueprint: thm:idele-class-base-change`, a docstring citing NSW (or
+    "Not in NSW; standard"), listed in the node's `\lean{}`, placed directly above their users (no reordering):
+    `Place.completionEquivOfSMulEq_restrictScalars`, `AdeleRing.restrictScalars_smul`,
+    `IdeleGroup.restrictScalars_smul`, `IdeleClassGroup.restrictScalars_smul`,
+    `Algebra.algebraMap_norm_eq_prod_of_isComplement` (N_{K'/K}(x) = ∏_{σ ∈ T} σ x for a left transversal `T` of
+    Gal(L/K'): Mathlib's `Algebra.norm_eq_prod_embeddings` over `AlgebraicClosure L`, `σ ↦ σ|_{K'}` injective on
+    `T`, both sides of cardinality [K' : K]), `Algebra.continuous_norm_of_finiteDimensional` (det of a matrix of
+    continuous linear forms), `Place.continuous_algebraNorm` (the completion as a complete nontrivially normed
+    field inside the proof, exactly as in `Place.isClosed_of_finiteDimensional`: `Valued.toNontriviallyNormedField`
+    after a local `RankOne` at finite places, `.ofNormNeOne` at infinite places — ambient uniformity kept, no
+    seam), `IdeleGroup.norm_map_eq_prod_smul`. The two generic `Algebra.*` lemmas are filed as upstream suggestion
+    S57 (import-minimal `module` probes 0 warnings / axiom-clean; `exact?` under `import Mathlib` fails on both,
+    `fun_prop` fails on the continuity — genuine gaps); the other six are S12 in-repo vocabulary (new "Base change"
+    bullet, index row, Retires here, Status). Module docstring (Main statements, Implementation notes) updated; the
+    Lean docstrings cite the suggestion by lemma name only (TechDebt.md Part II rule). No new import.
+  - Blueprint: thm:idele-class-base-change `\leanok` (statement + proof); `\lean{}` += the 8 helpers; statement
+    `\uses` += def:adele-map (`IdeleClassGroup.map` occurs in the statement); proof `\uses` += def:place-action,
+    thm:place-action-transitive, def:local-extension, thm:idele-topology (every one a direct kernel hit of
+    `IdeleGroup.norm_map_eq_prod_smul` per `scripts/blueprint_uses_walk.py --decl`: `Place.comap_comap` /
+    `comap_smul` / `instMulAction`, `Place.finite_comap_eq`, `Place.algebraMap_completion_algebraMap` /
+    `continuousSMul_completion` / `finiteDimensional_completion`, `Place.instT2SpaceCompletion`); depends_on += their
+    owning tasks gcft-161, gcft-141, gcft-142, gcft-143, gcft-144, gcft-119, gcft-121 (all complete). Statement says
+    the Lean form (identity iso for any tower, left transversal, holds on idèles); proof rewritten as the Lean
+    route. A rejected extra: `@[simp]` `rfl` pins `galRepResIso_hom_hom_apply` / `_inv_hom_apply` were tried and
+    dropped — stated at `x : Additive (IdeleClassGroup L)` they are not reducibly at the carrier type
+    `(Rep.ofMulDistribMulAction …).V`, so simp neither finds them reliably nor closes the resulting `x = x`; the
+    iso is the identity by `rfl` and `Rep.mkIso_hom_hom_apply` for anyone who needs it.
+
+  Census: 157 -> 155 on the branch (−2, exactly the target; SUMMARY diff = total 157 -> 155,
+  SecondInequality.Basic 7 -> 5). Debt: 0 strict before and after; no `set_option`, `erw`, `change`, `convert`,
+  local instances or other markers added. No dependency proposal needed.
+
+  Axioms: all 10 `\lean{}` names of the node print `[propext, Classical.choice, Quot.sound]` (no `sorryAx`; the
+  pending-upstream `instIsNonarchimedeanLocalFieldAdicCompletion` of gcft-113 is not reached), so the node is
+  `\leanok` now, not at the pin bump. Batteries `#lint` (16 default + docBlameThm linters, incl. simpNF,
+  unusedArguments, docBlame) on the 10 names: 0 findings.
+
+  Validation (main @ f5946b9 + this branch): `lake build` green (11024 jobs, 0 own-module warnings);
+  `python3 dashboard/generate.py`; `python3 scripts/sorry_census.py --set-baseline` (155);
+  `python3 scripts/blueprint_dag_check.py --lean` OK (1057 \leanok names = 282 upstream + 775 in-repo, all
+  axiom-clean; was 282 + 765); `scripts/blueprint_uses_walk.py`: 0 real unreachable pairs (5 aux-cache artifacts,
+  = main's), unanchored 43 (= main's) — its FAIL status is the pre-existing non-constant upstream `\lean{}` names of
+  other nodes (`IsCyclotomicExtension.Rat.*`, `IsDecompositionField`, `Set.unit*`), also on main; blueprint PDF
+  (`latexmk -pdf print.tex`): 0 undefined references, overfull boxes 172 = main's (identical set; the statement was
+  reworded until no new box appeared).
