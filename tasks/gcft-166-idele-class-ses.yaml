@@ -169,3 +169,11 @@ notes: |
     `python3 scripts/blueprint_dag_check.py --lean` OK (110 `\leanok` nodes = 44 reused + 66 proved in-repo; 908
     `\leanok` names resolve = 282 + 626); kernel closure of the 5 names unchanged (67 283 constants, CFT 0,
     LocalClassFieldTheory 0, sorryAx not reached).
+  - Second merge: `main` moved to `cc3a56c` (gcft-206-s-units-log-embedding) while the merge above was being completed;
+    it was committed as `210393d` and `main` @ `cc3a56c` merged on top -- bookkeeping conflicts only (`TechDebt.md`
+    rows and Part III tail, `dashboard/upstream-suggestions.md` S12 row: unions with gcft-206's clauses; the two
+    generated files regenerated / re-set: 189 = main's 193 - 4); no `.lean` conflict (gcft-206's
+    `FirstInequality/SUnitsHerbrand.lean`). Merged tree: `lake build` green (11012 jobs, 0 own-module warnings, 161
+    sorry notices); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 189 <= 189, AXIOM SWEEP PASS 2067
+    decls / 199 sorryAx (main @ `cc3a56c`: 2061 / 201), 0 strict, pins OK); `#print axioms` 10/10 clean;
+    `python3 scripts/blueprint_dag_check.py --lean` OK (110 `\leanok` = 44 + 66; 908 names resolve); closure unchanged.
