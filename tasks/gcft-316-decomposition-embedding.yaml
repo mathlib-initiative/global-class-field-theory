@@ -148,4 +148,14 @@ notes: |
     import Mathlib. Renumber at merge time if main has taken S54 meanwhile.
   - Imports added to Galois/AbsoluteGalois.lean: public Mathlib.Analysis.Normed.Field.Krasner, private
     Mathlib.Analysis.Normed.Field.Approximation. range_absoluteGaloisEmbedding keeps its pinned
-    signature including the (now unused) [IsGlobalField K].
+    signature including the (now unused) [IsGlobalField K]. No strict marker, no set_option; the five
+    soft change/convert sites of the first version were retired (commit 969d532), so the module adds
+    no soft debt either.
+  - Synced with main twice (merges da7d73a: main @ 1ba6958; 9892819: main @ 15036b2), conflicts only
+    in the generated SUMMARY.md / .sorry-baseline. Final validation on the merged tree (main @ 15036b2
+    + gcft-316): lake build green (11024 jobs, 0 own-module warnings); bash scripts/global-cft-gate.sh
+    -> GLOBAL-CFT GATE PASS (census 170 <= 170 = main's 173 - 3; AXIOM SWEEP PASS 2188 decls / 165
+    sorryAx; 0 own-module warnings; 0 strict; pins OK); blueprint_dag_check --lean OK (1007 leanok
+    names = 282 upstream + 725 in-repo); uses walk 0 real pairs; #print axioms of the node's 15 names
+    [propext, Classical.choice, Quot.sound]; PDF (latexmk print.tex) 172 overfull boxes = main's 172,
+    0 undefined references.
