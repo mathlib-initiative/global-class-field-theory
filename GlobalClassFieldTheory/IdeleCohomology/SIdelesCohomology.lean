@@ -21,6 +21,9 @@ explicit local components, and an idèle is a norm iff all its components are lo
 
 ## Main definitions
 
+* `IsGlobalField.IdeleGroup.sIdelesOver`: `J_{L,S}` as a subgroup of `J_L`;
+  `IsGlobalField.IdeleGroup.sIdelesOver.instMulDistribMulAction`: the restricted
+  `Gal(L/K)`-action.
 * `IsGlobalField.IdeleGroup.sIdelesRep`: `J_{L,S}` as `Rep ℤ Gal(L/K)`.
 * `IsGlobalField.IdeleGroup.tateCohomologySIdelesIso`, `IsGlobalField.IdeleGroup.tateCohomologyIso`.
 * `IsGlobalField.IdeleGroup.groupCohomologyTwoIso`, `IsGlobalField.IdeleGroup.localComponent`.
@@ -29,6 +32,9 @@ explicit local components, and an idèle is a norm iff all its components are lo
 
 ## Main statements
 
+* `IsGlobalField.IdeleGroup.mem_sIdelesOver_iff`: membership in `J_{L,S}`, componentwise;
+  `IsGlobalField.IdeleGroup.smul_mem_sIdelesOver`: `J_{L,S}` is `Gal(L/K)`-stable;
+  `IsGlobalField.IdeleGroup.sIdelesOver.val_smul`: the restricted action is the action on `J_L`.
 * `IsGlobalField.IdeleGroup.isZero_groupCohomology_one`: `H¹(G, J_L) = 0`.
 * `IsGlobalField.IdeleGroup.localComponent_inf`, `IsGlobalField.IdeleGroup.localComponent_res`,
   `IsGlobalField.IdeleGroup.localComponent_cor`: NSW (8.1.4).
@@ -38,12 +44,19 @@ explicit local components, and an idèle is a norm iff all its components are lo
 
 This file formalises the rest of blueprint chapter `chap:idele-cohomology` (nodes
 `def:s-idele-rep`, `thm:s-idele-cohomology`, `thm:idele-cohomology`, `thm:idele-h1`,
-`thm:idele-h2-local-brauer`, `thm:local-components-inf-res`, `thm:idele-norm-image`). For each place
-`v` of `K` the local data are taken at the chosen place `IsGlobalField.Place.over L v`; local
-components are defined for any `w ∣ v`. The corestriction formula of NSW (8.1.4)(iii) is stated
-after the local invariant maps, `inv_v((cor c)_v) = ∑_{v' ∣ v} inv_{v'}(c_{v'})` (the form in which
-it is used for (8.1.10)); its component-level form needs local corestriction and the conjugation
-isomorphisms between completions, which are not set up here.
+`thm:idele-h2-local-brauer`, `thm:local-components-inf-res`, `thm:idele-norm-image`). The
+`S`-idèles `J_{L,S}` are the subgroup of idèles of `L` which are units at every place `w` with
+`w|_K ∉ S`; like the local factors `J_L(v)`, `U_L(v)` (`IdeleGroup.localUnits`), they are stable
+under the Galois action because `σ` preserves the fibres of `w ↦ w|_K` (`Place.comap_smul`) and
+maps local units to local units (`IdeleGroup.component_smul_mem_units`). The restricted action is a
+global instance on the subgroup, pinned by the `rfl` lemma `sIdelesOver.val_smul`, so that
+`sIdelesRep` is a plain `Rep.ofMulDistribMulAction`; only `[L : K] < ∞` is needed, neither that
+`L / K` is Galois nor that `L` is global. For each place `v` of `K` the local data are taken at
+the chosen place `IsGlobalField.Place.over L v`; local components are defined for any `w ∣ v`.
+The corestriction formula of NSW (8.1.4)(iii) is stated after the local invariant maps,
+`inv_v((cor c)_v) = ∑_{v' ∣ v} inv_{v'}(c_{v'})` (the form in which it is used for (8.1.10)); its
+component-level form needs local corestriction and the conjugation isomorphisms between
+completions, which are not set up here.
 
 ## References
 
@@ -63,20 +76,59 @@ namespace IsGlobalField.IdeleGroup
 variable (K L : Type) [Field K] [Field L] [Algebra K L]
 
 /-- The `S`-idèles of `L` for a set `S` of places of `K`: the idèles which are units at every place
-`w` of `L` with `w|_K ∉ S`. -/
+`w` of `L` with `w|_K ∉ S`, i.e. `J_{L,S} = ∏_{v ∈ S} J_L(v) × ∏_{v ∉ S} U_L(v) ≤ J_L`. (NSW (8.1.2)
+proof: `I_K^S`, for the extension `L` and the places over `S`.) -/
+-- blueprint: def:s-idele-rep
 def sIdelesOver [FiniteDimensional K L] (S : Finset (Place K)) : Subgroup (IdeleGroup L) :=
   ⨅ (w : Place L) (_ : w.comap K ∉ S), (w.integers.toSubmonoid.units).comap (component L w)
 
+variable {K L}
+
+/-- An idèle lies in `J_{L,S}` iff its component at every place `w` of `L` with `w|_K ∉ S` is a
+unit of `𝒪_w`. -/
+-- blueprint: def:s-idele-rep
+theorem mem_sIdelesOver_iff [FiniteDimensional K L] {S : Finset (Place K)} {x : IdeleGroup L} :
+    x ∈ sIdelesOver K L S ↔
+      ∀ w : Place L, w.comap K ∉ S → component L w x ∈ w.integers.toSubmonoid.units := by
+  simp only [sIdelesOver, Subgroup.mem_iInf, Subgroup.mem_comap]
+
+/-- `Gal(L/K)` preserves `J_{L,S}`: `σ` permutes the places of `L`, preserving those over the
+places outside `S` (`Place.comap_smul`), and `σ_{σ⁻¹w}` maps `𝒪_{σ⁻¹w}ˣ` into `𝒪_wˣ`
+(`component_smul_mem_units`). (NSW (8.1.2) proof: `I_K^S` is a `G`-submodule of `I_K`.) -/
+-- blueprint: def:s-idele-rep
+theorem smul_mem_sIdelesOver [FiniteDimensional K L] {S : Finset (Place K)} (σ : Gal(L/K))
+    {x : IdeleGroup L} (hx : x ∈ sIdelesOver K L S) : σ • x ∈ sIdelesOver K L S := by
+  rw [mem_sIdelesOver_iff] at hx ⊢
+  exact fun w hw ↦ component_smul_mem_units σ (hx _ (by rwa [Place.comap_smul]))
+
+variable (K L)
+
+/-- `Gal(L/K)` acts on `J_{L,S}` by restricting its action on `J_L`, which preserves `J_{L,S}`
+(`smul_mem_sIdelesOver`). Pinned by `sIdelesOver.val_smul` (`rfl`). A global instance: the
+subgroup `sIdelesOver K L S` is a named type with no competing action. (NSW (8.1.2) proof.) -/
+-- blueprint: def:s-idele-rep
+instance sIdelesOver.instMulDistribMulAction [FiniteDimensional K L] (S : Finset (Place K)) :
+    MulDistribMulAction Gal(L/K) (sIdelesOver K L S) where
+  smul σ x := ⟨σ • (x : IdeleGroup L), smul_mem_sIdelesOver σ x.property⟩
+  one_smul x := Subtype.ext (one_smul _ (x : IdeleGroup L))
+  mul_smul σ τ x := Subtype.ext (mul_smul σ τ (x : IdeleGroup L))
+  smul_mul σ x y := Subtype.ext (smul_mul' σ (x : IdeleGroup L) y)
+  smul_one σ := Subtype.ext (smul_one σ)
+
+variable {K L} in
+/-- The Galois action on `J_{L,S}` is the action on `J_L`: `↑(σ • x) = σ • ↑x`. -/
+-- blueprint: def:s-idele-rep
+@[simp, norm_cast]
+theorem sIdelesOver.val_smul [FiniteDimensional K L] {S : Finset (Place K)} (σ : Gal(L/K))
+    (x : sIdelesOver K L S) :
+    ((σ • x : sIdelesOver K L S) : IdeleGroup L) = σ • (x : IdeleGroup L) :=
+  rfl
+
 /-- `J_{L,S} = ∏_{v ∈ S} J_L(v) × ∏_{v ∉ S} U_L(v)` as a `Gal(L/K)`-representation, for a finite set
-`S` of places of `K`. (NSW (8.1.2) proof: `I_K^S`.) -/
+`S` of places of `K` (a submodule of `J_L`, with the restricted action
+`sIdelesOver.instMulDistribMulAction`). (NSW (8.1.2) proof: `I_K^S`.) -/
 -- blueprint: def:s-idele-rep
 def sIdelesRep [FiniteDimensional K L] (S : Finset (Place K)) : Rep ℤ Gal(L/K) :=
-  letI : MulDistribMulAction Gal(L/K) (sIdelesOver K L S) :=
-    { smul := fun σ x => ⟨σ • (x : IdeleGroup L), sorry⟩
-      one_smul := sorry
-      mul_smul := sorry
-      smul_mul := sorry
-      smul_one := sorry }
   Rep.ofMulDistribMulAction Gal(L/K) (sIdelesOver K L S)
 
 /-- **Cohomology of `S`-idèles**: if `S ⊇ S_∞` contains the places ramified in `L`, then
