@@ -1144,8 +1144,8 @@ theorem RestrictedProduct.isCompact_forall_mem {ι : Type*} {R : ι → Type*}
   rintro ⟨b, hb, rfl⟩
   exact hb
 
-/-- **Compact sets of units.** In a Hausdorff (T1) topological monoid `M` with continuous
-multiplication, the units `u` with `u, u⁻¹ ∈ W` for a compact `W ⊆ M` form a compact set: Mathlib's
+/-- **Compact sets of units.** In a T1 topological monoid `M` with continuous multiplication, the
+units `u` with `u, u⁻¹ ∈ W` for a compact `W ⊆ M` form a compact set: Mathlib's
 topology on `Mˣ` is induced by the closed embedding `u ↦ (u, u⁻¹)` into `M × Mᵐᵒᵖ`
 (`Units.isClosedEmbedding_embedProduct`). (Not in NSW; standard, in the namespace Mathlib would
 use. Used for `C_K^0` compact, NSW VIII §1, before (8.1.25).) -/
