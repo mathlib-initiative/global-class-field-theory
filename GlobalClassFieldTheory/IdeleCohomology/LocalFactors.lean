@@ -31,6 +31,13 @@ For a finite Galois extension `L / K` of global fields and a place `v` of `K`, t
   `IsGlobalField.IdeleGroup.localUnitsRepIsoCoind`: local factors are coinduced.
 * `IsGlobalField.FinitePlace.integerUnitOfMemUnits`: a unit of `𝒪_w` as a unit of the integers
   `𝒪[L_w]` of the valuative relation of `L_w`.
+* `Rep.coindIsoCoindRange`: coinduction along an injective homomorphism `φ` is coinduction along
+  the inclusion of `φ.range`.
+* `groupCohomology.coindIsoOfInjective`, `TateCohomology.tateCohomologyCoindIsoOfInjective`:
+  Shapiro's lemma, resp. its Tate form, along an injective homomorphism of groups;
+  `TateCohomology.tateCohomologyFintypeIso`: `Ĥⁿ` for two `Fintype` instances of the group.
+* `IsGlobalField.IdeleGroup.localFactorComponent`: the projection `J_L(v) → L_wˣ` as a map of
+  `Gal(L_w/K_v)`-modules.
 * `IsGlobalField.IdeleGroup.groupCohomologyLocalFactorIso`,
   `IsGlobalField.IdeleGroup.tateCohomologyLocalFactorIso`: Shapiro for local factors.
 
@@ -57,6 +64,10 @@ For a finite Galois extension `L / K` of global fields and a place `v` of `K`, t
   `Gal(L/K) → L_wˣ` (resp. with values in `𝒪_wˣ`);
   `IsGlobalField.IdeleGroup.localFactorToCoind_bijective`,
   `IsGlobalField.IdeleGroup.localUnitsToCoind_bijective`.
+* `groupCohomology.coindIso_hom_eq_map`, `groupCohomology.coindIsoOfInjective_hom_eq_map`:
+  Shapiro's isomorphism is restriction followed by evaluation at `1`;
+  `IsGlobalField.IdeleGroup.groupCohomologyLocalFactorIso_hom`: so
+  `H^q(G, J_L(v)) ≅ H^q(Gal(L_w/K_v), L_wˣ)` is `c ↦ π_w(res c)`.
 * `IsGlobalField.IdeleGroup.tateTrivial_localUnitsRep_of_isUnramifiedIn`.
 
 ## Implementation notes
@@ -95,10 +106,23 @@ place given as `Sum.inl w`, instance search does not see through `Place.completi
 (`Place` is a `def`): the unit-valued proofs go through `Units.coeHom w.completion` and
 `@Eq (w.completion)ˣ`, i.e. through the instances of `w.completion` itself.
 
+Shapiro's lemma is used in the forms Mathlib (`groupCohomology.coindIso`) and CFT_clean
+(`TateCohomology.tateSh`) provide, for coinduction along the inclusion of a subgroup. The
+coinduction of `thm:local-factor-induced` is along the injective `Place.restrictGal v w`, with
+image `G_w`: `Rep.coindIsoCoindRange` identifies it with the coinduction along `range ≤ Gal(L/K)`
+(the identity on functions), and the group is relabelled along `MonoidHom.ofInjective` (Mathlib's
+`groupCohomology.mapIso`, resp. CFT_clean's `TateCohomology.tateCohomologyIsoOfCompatiblePair`),
+the identity on `L_wˣ`. CFT_clean states its Tate isomorphisms with `Fintype.ofFinite`, the
+statements here use Mathlib's instances (`AlgEquiv.fintype`); `tateCohomologyFintypeIso` is the
+`eqToIso` between the two, `Fintype` being a subsingleton. The ordinary isomorphism is pinned by
+`groupCohomologyLocalFactorIso_hom` (restriction followed by the `w`-component, the description of
+Shapiro's isomorphism in NSW (1.6.4)), from CFT_clean's restriction correspondence
+`TateCohomology.coindIso_unit_realizes_res` and naturality `TateCohomology.sh_naturality`.
+
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., Chapter VIII §1
-  (before (8.1.2)), (7.1.2)
+  (before (8.1.2)), (7.1.2), (1.6.4)
 
 ## Tags
 
@@ -697,23 +721,223 @@ theorem localUnitsRepIsoCoind_hom_apply [IsGlobalField K] [IsGlobalField L] [Fin
         (g • ((Additive.toMul x : localUnits K L _) : IdeleGroup L))) :=
   rfl
 
+end IsGlobalField.IdeleGroup
+
+/-! ### Shapiro's lemma for local factors
+
+`J_L(v)` is coinduced along the injective restriction `Gal(L_w/K_v) → Gal(L/K)`, whose image is
+the decomposition group `G_w` (`Place.range_restrictGal`). Shapiro's lemma is Mathlib's
+`groupCohomology.coindIso`, resp. CFT_clean's Tate form `TateCohomology.tateSh`, both stated for
+coinduction along the inclusion of a subgroup; along an injective homomorphism `φ : S →* G` they
+are transported through `Rep.coindIsoCoindRange` (coinduction along `φ` is coinduction along
+`φ.range ≤ G`, by the identity on functions) and the relabelling of the group along
+`S ≃* φ.range` (`MonoidHom.ofInjective`). -/
+
+universe u
+
+namespace Rep
+
+variable {k G S : Type u} [CommRing k] [Group G] [Group S]
+
+/-- Coinduction along an injective group homomorphism `φ : S →* G` is coinduction along the
+inclusion of its image `φ.range ≤ G`, the `φ.range`-module being `A` transported along
+`S ≃* φ.range` (`MonoidHom.ofInjective`): both are the functions `f : G → A` with
+`f(φ(s) g) = s • f(g)`, on which `G` acts by right translation, and the isomorphism is the identity
+on functions (`h = φ(s)` with `s = φ⁻¹(h)` for `h ∈ φ.range`). (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:local-factor-shapiro
+def coindIsoCoindRange (φ : S →* G) (hφ : Function.Injective φ) (A : Rep k S) :
+    coind φ A ≅ coind φ.range.subtype (res (MonoidHom.ofInjective hφ).symm.toMonoidHom A) :=
+  mkIso <| .mk (LinearEquiv.ofEq _ _ <| Submodule.ext fun f ↦ by
+    rw [Representation.mem_coindV, Representation.mem_coindV]
+    refine ⟨fun hf h g ↦ ?_, fun hf s g ↦ ?_⟩
+    · have hh : (h : G) = φ ((MonoidHom.ofInjective hφ).symm h) := by
+        rw [← MonoidHom.ofInjective_apply hφ, MulEquiv.apply_symm_apply]
+      exact (congrArg (fun x ↦ f (x * g)) hh).trans (hf _ g)
+    · simpa [MonoidHom.ofInjective_apply] using hf (MonoidHom.ofInjective hφ s) g)
+    fun _ ↦ LinearMap.ext fun _ ↦ rfl
+
+/-- `coindIsoCoindRange` is the identity on functions. -/
+-- blueprint: thm:local-factor-shapiro
+theorem coindIsoCoindRange_hom_apply (φ : S →* G) (hφ : Function.Injective φ) (A : Rep k S)
+    (f : coind φ A) (g : G) : ((coindIsoCoindRange φ hφ A).hom.hom f).val g = f.val g :=
+  rfl
+
+end Rep
+
+namespace groupCohomology
+
+variable {k G S : Type u} [CommRing k] [Group G] [Group S]
+
+/-- **Shapiro's lemma along an injective homomorphism** `φ : S →* G`:
+`Hⁿ(G, Coind_φ A) ≅ Hⁿ(S, A)`. Mathlib's `groupCohomology.coindIso` for the subgroup `φ.range`
+after `Rep.coindIsoCoindRange`, followed by the relabelling `Hⁿ(φ.range, A) ≅ Hⁿ(S, A)` along
+`φ.range ≃* S` (`groupCohomology.mapIso`, the identity on `A`). (NSW (1.6.4).) -/
+-- blueprint: thm:local-factor-shapiro
+def coindIsoOfInjective (φ : S →* G) (hφ : Function.Injective φ) (A : Rep k S) (n : ℕ) :
+    groupCohomology (Rep.coind φ A) n ≅ groupCohomology A n :=
+  (functor k G n).mapIso (Rep.coindIsoCoindRange φ hφ A) ≪≫ coindIso _ n ≪≫
+    mapIso (MonoidHom.ofInjective hφ).symm (LinearEquiv.refl k A)
+      (fun _ ↦ LinearMap.ext fun _ ↦ rfl) n
+
+/-- **Shapiro's isomorphism is restriction followed by evaluation at `1`**: for `H ≤ G` and an
+`H`-module `A`, Mathlib's `groupCohomology.coindIso A n : Hⁿ(G, Coind A) ≅ Hⁿ(H, A)` is the map
+induced by `H ↪ G` and `π : Res(Coind A) → A`, `f ↦ f(1)` (the counit of `Res ⊣ Coind`), for any
+such `π`. From CFT_clean's restriction correspondence `res^G_H = sh ∘ η_*`
+(`TateCohomology.coindIso_unit_realizes_res`), the naturality of `sh = coindIso`
+(`TateCohomology.sh_naturality`) and the triangle identity `η ≫ Coind(π) = 𝟙`. (NSW (1.6.4):
+Shapiro's isomorphism is `res^G_H` followed by `π_*`.) -/
+-- blueprint: thm:local-factor-shapiro
+theorem coindIso_hom_eq_map {H : Subgroup G} (A : Rep k H) (n : ℕ)
+    (π : Rep.res H.subtype (Rep.coind H.subtype A) ⟶ A) (hπ : ∀ f, π.hom f = f.val 1) :
+    (coindIso A n).hom = map H.subtype π n := by
+  let adj := Rep.resCoindAdjunction.{u} k H.subtype
+  -- the unit at `Coind A`, with its type unfolded
+  let η : Rep.coind H.subtype A ⟶
+      Rep.coind H.subtype (Rep.res H.subtype (Rep.coind H.subtype A)) := adj.unit.app _
+  have htri : η ≫ (Rep.coindFunctor k H.subtype).map π = 𝟙 _ := by
+    have hπε : π = adj.counit.app A := by
+      ext f
+      exact hπ f
+    rw [hπε]
+    exact adj.right_triangle_components A
+  calc (coindIso A n).hom
+      = (functor k G n).map (η ≫ (Rep.coindFunctor k H.subtype).map π) ≫
+          (coindIso A n).hom := by
+        rw [htri, CategoryTheory.Functor.map_id, Category.id_comp]
+    _ = (functor k G n).map η ≫ (functor k G n).map ((Rep.coindFunctor k H.subtype).map π) ≫
+          (TateCohomology.sh H A n).hom := by
+        rw [CategoryTheory.Functor.map_comp, Category.assoc]
+        rfl
+    _ = (functor k G n).map η ≫ (TateCohomology.sh H _ n).hom ≫ (functor k H n).map π := by
+        rw [TateCohomology.sh_naturality]
+    _ = TateCohomology.res _ H n ≫ (functor k H n).map π := by
+        rw [← Category.assoc, ← TateCohomology.coindIso_unit_realizes_res]
+        rfl
+    _ = map H.subtype π n := by
+        rw [TateCohomology.res, functor_map, ← map_comp]
+        rfl
+
+/-- **Shapiro along an injective homomorphism is restriction followed by evaluation at `1`**:
+`coindIsoOfInjective φ hφ A n` is the map induced by `φ` and `π : Res_φ(Coind_φ A) → A`,
+`f ↦ f(1)`, for any such `π` (`coindIso_hom_eq_map`; `Rep.coindIsoCoindRange` and the relabelling
+along `φ.range ≃* S` are the identity on coefficients). (NSW (1.6.4).) -/
+-- blueprint: thm:local-factor-shapiro
+theorem coindIsoOfInjective_hom_eq_map (φ : S →* G) (hφ : Function.Injective φ) (A : Rep k S)
+    (n : ℕ) (π : Rep.res φ (Rep.coind φ A) ⟶ A) (hπ : ∀ f, π.hom f = f.val 1) :
+    (coindIsoOfInjective φ hφ A n).hom = map φ π n := by
+  let A' := Rep.res (MonoidHom.ofInjective hφ).symm.toMonoidHom A
+  rw [coindIsoOfInjective, Iso.trans_hom, Iso.trans_hom, CategoryTheory.Functor.mapIso_hom,
+    functor_map,
+    coindIso_hom_eq_map A' n ((Rep.resCoindAdjunction.{u} k φ.range.subtype).counit.app A')
+      fun _ ↦ rfl, mapIso_hom, ← map_comp, ← map_comp]
+  refine map_congr (MonoidHom.ext fun _ ↦ MonoidHom.ofInjective_apply hφ) ?_ n
+  exact LinearMap.ext fun f ↦ (hπ f).symm
+
+end groupCohomology
+
+namespace TateCohomology
+
+variable {k G S : Type u} [CommRing k] [Group G] [Group S]
+
+/-- `Ĥⁿ(G, M)` does not depend on the `Fintype G` instance (a subsingleton): `eqToIso` between the
+Tate cohomology groups for two instances, bridging Mathlib's instance-generic `tateCohomology` and
+CFT_clean's statements, which use `Fintype.ofFinite`. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:local-factor-shapiro
+def tateCohomologyFintypeIso (i₁ i₂ : Fintype G) (M : Rep k G) (n : ℤ) :
+    @tateCohomology k G _ _ i₁ M n ≅ @tateCohomology k G _ _ i₂ M n :=
+  eqToIso (congrArg (fun i ↦ @tateCohomology k G _ _ i M n) (Subsingleton.elim i₁ i₂))
+
+/-- **Tate–Shapiro along an injective homomorphism** `φ : S →* G` of finite groups:
+`Ĥⁿ(G, Coind_φ A) ≅ Ĥⁿ(S, A)` for all `n ∈ ℤ`. CFT_clean's `TateCohomology.tateSh` for the
+subgroup `φ.range` after `Rep.coindIsoCoindRange`, followed by the relabelling
+`Ĥⁿ(φ.range, A) ≅ Ĥⁿ(S, A)` along `S ≃* φ.range` (CFT_clean's
+`TateCohomology.tateCohomologyIsoOfCompatiblePair`, the identity on `A`); `tateCohomologyFintypeIso`
+switches between the given `Fintype` instances and the `Fintype.ofFinite` of CFT_clean's statements.
+(NSW (1.6.4) and the remark after it: for finite `G`, Shapiro's lemma holds for Tate cohomology.) -/
+-- blueprint: thm:local-factor-shapiro
+def tateCohomologyCoindIsoOfInjective [Fintype G] [Fintype S] (φ : S →* G)
+    (hφ : Function.Injective φ) (A : Rep k S) (n : ℤ) :
+    tateCohomology (Rep.coind φ A) n ≅ tateCohomology A n :=
+  (tateCohomologyFunctor n).mapIso (Rep.coindIsoCoindRange φ hφ A) ≪≫
+    tateCohomologyFintypeIso _ (Fintype.ofFinite G) _ n ≪≫ tateSh φ.range _ n ≪≫
+    tateCohomologyIsoOfCompatiblePair (MonoidHom.ofInjective hφ)
+      (Rep.mkIso <| .mk (LinearEquiv.refl k A) fun _ ↦ by simp) n ≪≫
+    tateCohomologyFintypeIso (Fintype.ofFinite S) _ _ n
+
+end TateCohomology
+
+namespace IsGlobalField.IdeleGroup
+
+variable (K L : Type) [Field K] [Field L] [Algebra K L]
+
+/-- The projection `J_L(v) → L_wˣ`, `x ↦ x_w`, onto the component at a place `w ∣ v`, as a map of
+`Gal(L_w/K_v)`-modules from `J_L(v)` restricted along `Place.restrictGal v w`:
+`(τ|_L • x)_w = τ(x_w)` (`component_restrictGal_smul`). Pinned by `localFactorComponent_hom_apply`.
+(NSW VIII §1: the projection `I_K(𝔭) → K_𝔓ˣ`.) -/
+-- blueprint: thm:local-factor-shapiro
+def localFactorComponent [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] (v : Place K)
+    (w : Place L) [w.LiesOver v] :
+    Rep.res (Place.restrictGal v w) (localFactorRep K L v) ⟶
+      Rep.ofAlgebraAutOnUnits v.completion w.completion :=
+  Rep.ofHom
+    { toLinearMap := ((component L w).comp (localFactor K L v).subtype).toAdditive.toIntLinearMap
+      isIntertwining' := fun τ ↦ LinearMap.ext fun _ ↦
+        congrArg Additive.ofMul (component_restrictGal_smul v w τ _) }
+
+/-- `localFactorComponent` is `x ↦ x_w`. -/
+-- blueprint: thm:local-factor-shapiro
+theorem localFactorComponent_hom_apply [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (v : Place K) (w : Place L) [w.LiesOver v] (x : localFactorRep K L v) :
+    (localFactorComponent K L v w).hom x =
+      Additive.ofMul (component L w ((Additive.toMul x : localFactor K L v) : IdeleGroup L)) :=
+  rfl
+
 /-- **Shapiro for local factors**: `H^q(G, J_L(v)) ≅ H^q(Gal(L_w/K_v), L_wˣ)` for `q ≥ 0` (`w` the
-chosen place over `v`). (NSW VIII §1 before (8.1.2).) -/
+chosen place over `v`): the coefficient isomorphism `J_L(v) ≅ Coind(L_wˣ)`
+(`localFactorRepIsoCoind`) followed by Shapiro's lemma along the injective restriction
+`Gal(L_w/K_v) → Gal(L/K)` (`groupCohomology.coindIsoOfInjective`; its image is `G_w`, so this is
+Shapiro for `G_w ≤ G` composed with `G_w ≅ Gal(L_w/K_v)`). (NSW VIII §1 before (8.1.2), by
+Shapiro's lemma (1.6.4).) -/
 -- blueprint: thm:local-factor-shapiro
 def groupCohomologyLocalFactorIso [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
     (v : Place K) (n : ℕ) :
     groupCohomology (localFactorRep K L v) n ≅
       groupCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) n :=
-  sorry
+  (groupCohomology.functor ℤ Gal(L/K) n).mapIso (localFactorRepIsoCoind K L v) ≪≫
+    groupCohomology.coindIsoOfInjective _ (Place.restrictGal_injective v (Place.over L v)) _ n
+
+/-- `groupCohomologyLocalFactorIso` is restriction to `Gal(L_w/K_v)` (along `Place.restrictGal`)
+followed by the projection onto the `w`-component, `c ↦ π_w(res c)` (`localFactorComponent`):
+`groupCohomology.coindIsoOfInjective_hom_eq_map`, the value at `1` of the image
+`g ↦ (g • x)_w` of `x` under `localFactorRepIsoCoind` being `x_w`. (NSW VIII §1 before (8.1.2),
+with the description of Shapiro's isomorphism in (1.6.4).) -/
+-- blueprint: thm:local-factor-shapiro
+theorem groupCohomologyLocalFactorIso_hom [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (v : Place K) (n : ℕ) :
+    (groupCohomologyLocalFactorIso K L v n).hom =
+      groupCohomology.map (Place.restrictGal v (Place.over L v))
+        (localFactorComponent K L v (Place.over L v)) n := by
+  rw [groupCohomologyLocalFactorIso, Iso.trans_hom, CategoryTheory.Functor.mapIso_hom,
+    groupCohomology.functor_map,
+    groupCohomology.coindIsoOfInjective_hom_eq_map _ _ _ n
+      ((Rep.resCoindAdjunction.{0} ℤ _).counit.app _) fun _ ↦ rfl,
+    ← groupCohomology.map_comp]
+  refine groupCohomology.map_congr (MonoidHom.id_comp _) ?_ n
+  exact LinearMap.ext fun _ ↦ congrArg Additive.ofMul (congrArg (component L _) (one_smul _ _))
 
 /-- **Shapiro for local factors**, Tate cohomology: `Ĥ^q(G, J_L(v)) ≅ Ĥ^q(Gal(L_w/K_v), L_wˣ)` for
-`q ∈ ℤ`. -/
+`q ∈ ℤ`: the coefficient isomorphism `J_L(v) ≅ Coind(L_wˣ)` (`localFactorRepIsoCoind`) followed by
+Tate–Shapiro along the injective restriction `Gal(L_w/K_v) → Gal(L/K)`
+(`TateCohomology.tateCohomologyCoindIsoOfInjective`). (NSW VIII §1 before (8.1.2), by the Tate
+form of Shapiro's lemma, the remark after (1.6.4).) -/
 -- blueprint: thm:local-factor-shapiro
 def tateCohomologyLocalFactorIso [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
     (v : Place K) (n : ℤ) :
     tateCohomology (localFactorRep K L v) n ≅
       tateCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) n :=
-  sorry
+  (tateCohomologyFunctor n).mapIso (localFactorRepIsoCoind K L v) ≪≫
+    TateCohomology.tateCohomologyCoindIsoOfInjective _
+      (Place.restrictGal_injective v (Place.over L v)) _ n
 
 /-- **Unramified local units are cohomologically trivial**: if the finite place `v` is unramified
 in `L`, then `U_L(v)` is cohomologically trivial. (NSW VIII §1 before (8.1.2), by (7.1.2)(i).) -/

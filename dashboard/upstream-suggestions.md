@@ -72,6 +72,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S52 | Open subgroups of `K_wˣ` at an infinite place contain the identity component: every `x > 0` at a real place, all of `K_wˣ ≅ ℂˣ` at a complex place (`NumberField.InfinitePlace.Completion.mem_of_isOpen`; proof ready) | `NumberTheory/NumberField/Completion/InfinitePlace` (with the imports `Analysis/Complex/Convex` for `PathConnectedSpace ℂˣ` and, through S50, `Topology/Instances/NNReal/Lemmas`) | nothing sorried; the archimedean step of `NumberField.Modulus.exists_congruenceSubgroup_le` (`thm:congruence-subgroups-basis`, proved at gcft-334; PR = move, after S50) | proposed (→ `TechDebt.md` **M43**, numbered at the gcft-334 review, 2026-11-23 — M42 on the reviewed HEAD `e9b4918`, whose `main` @ `75c38fe` had M41 as its latest, **M43** since the reviewer's merge of `main` @ `77eae64`, where gcft-151's merge-race merge had meanwhile taken S51 and M42; filed by the gcft-334 worker, 2026-11-23, on `main` @ `75c38fe` + gcft-334 as S51, **S52** since that merge — the "S51" / "M42" tokens in the gcft-334 task notes, its commit messages and its ledger commit `23f5c68` mean this row; the import-minimal `module` probe and the `exact?` gaps under `import Mathlib` run by the worker, the `module` probe (three imports + S50 restated, `/tmp/gcft334-review/S51.lean`: 0 warnings, axiom-clean) and the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07`, see the S52 section) |
 | S53 | Norms along a base change and on finite products: `N_{E/F}(x) = N_{L/K}(x)` when the images of a `K`-basis of `L` span `E` over `F` and `[E : F] = [L : K]` (`Algebra.norm_algebraMap_eq_of_span_eq_top`); the norm on a finite product of algebras is the product of the norms (`Algebra.norm_pi`), from the dependent block diagonal determinant (`LinearMap.det_piMap`, `Matrix.det_blockDiagonal'`); local norms preserve the integers (`HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers`; proofs ready) | `LinearAlgebra/Matrix/Block` (next to `Matrix.BlockTriangular.det_fintype`), `LinearAlgebra/Determinant` (next to `LinearMap.det_pi`), `RingTheory/Norm/Defs` (next to `Algebra.norm_eq_matrix_det`; with `LinearAlgebra/Dimension/OrzechProperty`), `RingTheory/DedekindDomain/AdicValuation/…` (with S10) | `def:idele-norm-map` (sorry-free and `\leanok` since gcft-180: `IsGlobalField.IdeleGroup.norm`, `IdeleGroup.norm_unitEmbedding`, `IdeleClassGroup.norm`) | proposed (→ `TechDebt.md` **M44**, numbered at the gcft-180 review, 2026-11-23, on the merged tree = the reviewed HEAD `f379647` + the reviewer's merge `3893546` of `main` @ `1c6c9db`, whose latest is M43; filed by the gcft-180 worker, 2026-11-23, on `main` @ `d6963b1` + gcft-180; import-minimal `module` probes and `exact?` gaps under `import Mathlib` run by the worker, the six-lemma `module` probe (`/tmp/gcft180-review/S53.lean`: 0 warnings, 6/6 axiom-clean) and the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07`; see the S53 section) |
 | S54 | Krasner's lemma against a dense subfield: over a complete nonarchimedean `F` with `K → F` dense, every `α` separable over `F` lies in `F⟮β⟯` for some `β` separable over `K` (`IsSeparable.exists_isSeparable_mem_adjoin_of_denseRange`), so any `K`-embedding `Kˢᵉᵖ → Fˢᵉᵖ` generates `Fˢᵉᵖ` (`SeparableClosure.adjoin_range_eq_top_of_denseRange`; at infinite places `NumberField.InfinitePlace.Completion.adjoin_range_separableClosure_eq_top`); the spectral norm is `≤ 1` exactly on the elements integral over the unit ball (`spectralNorm_le_one_iff_isIntegral`); embeddings inducing the same absolute value are conjugate (`minpoly.aeval_eq_zero_of_forall_norm_le_one_imp`); with `Polynomial.norm_aeval_le_of_forall_norm_coeff_le`, `isClosed_setOf_apply_eq_of_isIntegral` (Krull topology), `IntermediateField.eqOn_adjoin`, `IntermediateField.exists_primitive_element` (proofs ready) | `Analysis/Normed/Field/Dense` (next to `IsAlgClosed.of_denseRange`), `Analysis/Normed/Unbundled/SpectralNorm` (with `RingTheory/Valuation/LocalSubring`), `Analysis/Normed/Field/Approximation`, `FieldTheory/KrullTopology` (next to `stabilizer_isOpen_of_isIntegral`), `FieldTheory/IntermediateField/Adjoin/Defs` (next to `adjoin_algHom_ext`), `FieldTheory/PrimitiveElement`, `NumberTheory/NumberField/Completion/InfinitePlace` | nothing sorried; the general inputs of `def:decomposition-embedding` (`IsGlobalField.Place.absoluteGaloisEmbedding`, its injectivity and its image at finite places, proved at gcft-316, axiom-clean, gateway-free; PR = move) | proposed (→ `TechDebt.md` **M48**, numbered at the gcft-316 review, 2026-11-23, on the merged tree `c078c8d` = the reviewed HEAD `cb9b9c9` + the reviewer's merge of `main` @ `31df640`, whose latest is M47; filed by the gcft-316 worker, 2026-11-23, on `main` @ `f26eedc` + gcft-316; import-minimal `module` probe and `exact?` gaps under `import Mathlib` run by the worker, the not-in-Mathlib greps and the `#print axioms` (15/15 clean, kernel closure `CFT` 0 / local-cft 0, `sorryAx` not reached) re-run by the reviewer at `6c9a0a07`, see the S54 section) |
+| S55 | Shapiro's lemma along an injective group homomorphism `φ : S →* G`: coinduction along `φ` is coinduction along `φ.range ≤ G` of the transported module (`Rep.coindIsoCoindRange`), so `Hⁿ(G, Coind_φ A) ≅ Hⁿ(S, A)` (`groupCohomology.coindIsoOfInjective`); Shapiro's isomorphism is restriction followed by evaluation at `1` (`groupCohomology.coindIso_hom_eq_map`, `groupCohomology.coindIsoOfInjective_hom_eq_map`); the Tate form (`TateCohomology.tateCohomologyCoindIsoOfInjective`, with `TateCohomology.tateCohomologyFintypeIso`) is a CFT_clean candidate, not a Mathlib ask (proofs ready) | `RepresentationTheory/Coinduced` (next to `Rep.coindIso`), `RepresentationTheory/Homological/GroupCohomology/Shapiro` (next to `groupCohomology.coindIso`); CFT_clean `CFT/RepresentationTheory/Homological/TateCohomology/Shapiro.lean` (next to `TateCohomology.tateSh`) | `thm:local-factor-shapiro` (sorry-free and `\leanok` since gcft-170: `IsGlobalField.IdeleGroup.groupCohomologyLocalFactorIso`, `tateCohomologyLocalFactorIso`, `groupCohomologyLocalFactorIso_hom`) | proposed (filed by the gcft-170 worker, 2026-11-23, on `main` @ `227eb54` + gcft-170; import-minimal `module` probe of (a)–(b) run by the worker, see the S55 section) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -2929,3 +2930,68 @@ S38's and this entry does not repeat it.)*
   + `Mathlib.NumberTheory.NumberField.Completion.InfinitePlace` + `Mathlib.RingTheory.Valuation.LocalSubring` (public)
   and `Mathlib.Analysis.Normed.Field.Approximation` (private) (`/tmp/gcft316/probe/S54.lean`): 0 warnings, 9/9
   `#print axioms` `[propext, Classical.choice, Quot.sound]`.
+
+### S55 — Shapiro's lemma along an injective group homomorphism; Shapiro's isomorphism is restriction followed by evaluation at `1` *(filed by the gcft-170 worker, 2026-11-23, on `main` @ `227eb54` + gcft-170)*
+- **Target.** (a) `Mathlib/RepresentationTheory/Coinduced.lean`, next to `Rep.coindIso`: `Rep.coindIsoCoindRange`
+  (with the `rfl` pin `Rep.coindIsoCoindRange_hom_apply`); (b) `Mathlib/RepresentationTheory/Homological/GroupCohomology/Shapiro.lean`,
+  next to `groupCohomology.coindIso` (with the import of `…/GroupCohomology/Functoriality` for `groupCohomology.mapIso`):
+  `groupCohomology.coindIsoOfInjective`; (c) the same file: `groupCohomology.coindIso_hom_eq_map` and
+  `groupCohomology.coindIsoOfInjective_hom_eq_map` — their proofs here consume CFT_clean's restriction correspondence
+  (`TateCohomology.coindIso_unit_realizes_res`, `CFT/…/TateCohomology/ShapiroUnitBridge.lean`) and naturality
+  (`TateCohomology.sh_naturality`), so a Mathlib PR needs either that bridge (a statement about Mathlib objects only) or a
+  direct bar-resolution proof; (d) CFT_clean, not Mathlib (a dependency-change candidate for
+  `CFT/RepresentationTheory/Homological/TateCohomology/Shapiro.lean`, next to `TateCohomology.tateSh`):
+  `TateCohomology.tateCohomologyCoindIsoOfInjective` and the `Fintype`-instance bridge
+  `TateCohomology.tateCohomologyFintypeIso`.
+- **Statement.** Verbatim from `GlobalClassFieldTheory/IdeleCohomology/LocalFactors.lean` (proved, axiom-clean,
+  0 warnings):
+  ```lean
+  def Rep.coindIsoCoindRange {k G S : Type u} [CommRing k] [Group G] [Group S] (φ : S →* G)
+      (hφ : Function.Injective φ) (A : Rep k S) :
+      coind φ A ≅ coind φ.range.subtype (res (MonoidHom.ofInjective hφ).symm.toMonoidHom A)
+  def groupCohomology.coindIsoOfInjective (φ : S →* G) (hφ : Function.Injective φ) (A : Rep k S)
+      (n : ℕ) : groupCohomology (Rep.coind φ A) n ≅ groupCohomology A n
+  theorem groupCohomology.coindIso_hom_eq_map {H : Subgroup G} (A : Rep k H) (n : ℕ)
+      (π : Rep.res H.subtype (Rep.coind H.subtype A) ⟶ A) (hπ : ∀ f, π.hom f = f.val 1) :
+      (coindIso A n).hom = map H.subtype π n
+  theorem groupCohomology.coindIsoOfInjective_hom_eq_map (φ : S →* G) (hφ : Function.Injective φ)
+      (A : Rep k S) (n : ℕ) (π : Rep.res φ (Rep.coind φ A) ⟶ A) (hπ : ∀ f, π.hom f = f.val 1) :
+      (coindIsoOfInjective φ hφ A n).hom = map φ π n
+  def TateCohomology.tateCohomologyFintypeIso (i₁ i₂ : Fintype G) (M : Rep k G) (n : ℤ) :
+      @tateCohomology k G _ _ i₁ M n ≅ @tateCohomology k G _ _ i₂ M n
+  def TateCohomology.tateCohomologyCoindIsoOfInjective [Fintype G] [Fintype S] (φ : S →* G)
+      (hφ : Function.Injective φ) (A : Rep k S) (n : ℤ) :
+      tateCohomology (Rep.coind φ A) n ≅ tateCohomology A n
+  ```
+  Proofs: (a) `LinearEquiv.ofEq` of the two submodules of `G → A` (`h = φ(φ⁻¹ h)` for `h ∈ φ.range`,
+  `MonoidHom.ofInjective_apply`), equivariant by `rfl` (both actions are right translation); (b) `(functor k G n).mapIso`
+  of (a), Mathlib's `coindIso` for `φ.range`, and `groupCohomology.mapIso` along `(MonoidHom.ofInjective hφ).symm`, the
+  identity on `A`; (c) `sh = sh ∘ Coind(ε)_* ∘ η_* = ε_* ∘ sh ∘ η_* = ε_* ∘ res` from the triangle identity of
+  `Rep.resCoindAdjunction` (`Adjunction.right_triangle_components`), `sh_naturality` and
+  `coindIso_unit_realizes_res`; the injective form by `groupCohomology.map_comp` and `map_congr`; (d) CFT_clean's
+  `tateSh` for `φ.range` and `tateCohomologyIsoOfCompatiblePair` along `MonoidHom.ofInjective hφ`, bracketed by two
+  `eqToIso`s between the given `Fintype` instances and CFT_clean's `Fintype.ofFinite` (`Fintype` is a subsingleton).
+  The coefficient equivariance proofs are written `fun _ ↦ LinearMap.ext fun _ ↦ rfl`, not `fun _ ↦ rfl`: the abstracted
+  auxiliary proof then has the expected type, and `rw` along the definition stays type-correct at `.implicit`
+  transparency (with `fun _ ↦ rfl` the abstracted `_proof_1` has type `X = X` where `X = Y` is expected, and the later
+  `rw [coindIsoOfInjective, …]` fails: the target is not type-correct at `.implicit` transparency).
+- **In-repo vocabulary (not for Mathlib as such).** `IsGlobalField.IdeleGroup.localFactorComponent` (with its `rfl` pin
+  `localFactorComponent_hom_apply`), the projection `J_L(v) → L_wˣ` as a map of `Gal(L_w/K_v)`-modules, and the pin
+  `IsGlobalField.IdeleGroup.groupCohomologyLocalFactorIso_hom`: `H^q(G, J_L(v)) ≅ H^q(Gal(L_w/K_v), L_wˣ)` is
+  `c ↦ π_w(res c)`, NSW (1.6.4) read through `thm:local-factor-induced`.
+- **Not already in Mathlib.** At `6c9a0a07`, `Mathlib/RepresentationTheory/Coinduced.lean` and
+  `…/Homological/GroupCohomology/Shapiro.lean` state coinduction and Shapiro only along `S.subtype`; neither file (nor
+  `Induced.lean`, `…/GroupHomology/Shapiro.lean`) mentions an injective homomorphism (`Function.Injective`,
+  `MonoidHom.ofInjective`), and `grep -rn "coindIso" Mathlib` finds only the two definitions `Rep.coindIso` and
+  `groupCohomology.coindIso`, no lemma about them.
+  CFT_clean at `79ff3682` has the res/cor correspondences of `sh` and `tateSh` along subgroups, no injective-hom form.
+- **Probe.** Import-minimal `module` probe of (a)–(b) over `Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro`
+  + `…/GroupCohomology/Functoriality` under `-Dweak.linter.mathlibStandardSet=true -DrelaxedAutoImplicit=false
+  -DmaxSynthPendingDepth=3` (`/tmp/gcft170/probe/S55a.lean`, not committed): 0 warnings.
+- **Retires here.** `thm:local-factor-shapiro` (the scaffold's 2 sorries of `groupCohomologyLocalFactorIso`,
+  `tateCohomologyLocalFactorIso`, sorry-VALUED data replaced by the explicit composites). Next users:
+  `thm:local-units-unramified-trivial` (gcft-171: `U_L(v)` is coinduced along the injective
+  `G_w.subtype ∘ restrictDecompositionGroup`, so (a) turns it into a subgroup coinduction), `thm:s-idele-cohomology`
+  (gcft-174: the Tate isomorphisms on the finitely many `v ∈ S`), `thm:idele-h2-local-brauer` (gcft-178: the local
+  components `c_v = π_w(res c)` are `groupCohomologyLocalFactorIso_hom`).
+- **Status.** proposed (filed by the gcft-170 worker, 2026-11-23).
