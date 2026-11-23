@@ -839,10 +839,8 @@ pinned Mathlib `6c9a0a07`.
     (S11's `FinitePlace.restrictDecompositionGroup` and density of `L` at finite places; S11's
     `NumberField.InfinitePlace.decompositionGroupMulEquivGal`, `σ_w` by construction, at infinite places);
   * `IsGlobalField.Place.mem_range_algebraMap_of_forall_completionEquivOfSMulEq` — `L_w^{G_w} = K_v`, from the
-    Galois-ness of `L_w / K_v` (S11: the Dedekind form `HeightOneSpectrum.adicCompletion.isGalois_of_liesOver`,
-    called directly, since `FinitePlace.isGalois_completion` and `Place.isGalois_completion` carry an
-    `[IsGlobalField K]` hypothesis their proofs do not use; `NumberField.InfinitePlace.isGalois_completion`) and
-    Mathlib's `IsGalois.mem_range_algebraMap_iff_fixed`;
+    Galois-ness of `L_w / K_v` (S11's `Place.isGalois_completion`, an instance for any finite Galois `L / K` since
+    gcft-150 dropped its unused `[IsGlobalField K]`) and Mathlib's `IsGalois.mem_range_algebraMap_iff_fixed`;
   * `IsGlobalField.FinitePlace.algebraMap_mem_integers_iff_of_liesOver`,
     `IsGlobalField.Place.algebraMap_mem_integers_iff_of_liesOver` — `𝒪_w ∩ K_v = 𝒪_v` (S10's `valued_liesOver`,
     `|x|_w = |x|_v ^ e(w|v)` with `e(w|v) > 0`, and Mathlib's `pow_le_one_iff`), the converse of gcft-161's

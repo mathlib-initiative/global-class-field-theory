@@ -135,15 +135,17 @@ notes: |
   the pending-upstream `instIsNonarchimedeanLocalFieldAdicCompletion` of gcft-113 is not reached), so
   the node is `\leanok` now, not at the pin bump.
 
-  Observation for the owner of thm:decomposition-equiv-local-galois (not changed here — another
-  node's signatures): `IsGlobalField.FinitePlace.isGalois_completion` and
-  `IsGlobalField.Place.isGalois_completion` carry an `[IsGlobalField K]` their proofs do not use (the
-  finite case is the Dedekind lemma `HeightOneSpectrum.adicCompletion.isGalois_of_liesOver`, the
-  infinite case `NumberField.InfinitePlace.isGalois_completion`); this task calls those two directly.
-  Dropping the hypothesis there would be a harmless generalisation (a `#lint` unusedArguments item).
+  Second sync (main @ 5141359, gcft-150-frobenius-compare): gcft-150 dropped the unused
+  `[IsGlobalField K]` from `FinitePlace.isGalois_completion` / `Place.isGalois_completion`
+  (thm:decomposition-equiv-local-galois). Before that sync this task had to call the Dedekind lemma
+  `HeightOneSpectrum.adicCompletion.isGalois_of_liesOver` and
+  `NumberField.InfinitePlace.isGalois_completion` by cases; after it,
+  `Place.mem_range_algebraMap_of_forall_completionEquivOfSMulEq` gets `IsGalois K_v L_w` from the
+  instance `Place.isGalois_completion` (the case split is gone; docstrings, module docstring,
+  blueprint proof text and the S12 bullet updated accordingly).
 
-  Validation on the merged tree (main @ 5a2985e + this branch, HEAD after the final commit):
-  `lake build` green (11012 jobs, 0 own-module warnings); `python3 dashboard/generate.py`;
+  Validation on the first merged tree (main @ 5a2985e + this branch): `lake build` green (11012
+  jobs, 0 own-module warnings); `python3 dashboard/generate.py`;
   `python3 scripts/sorry_census.py --set-baseline` (179); `bash scripts/global-cft-gate.sh` →
   GLOBAL-CFT GATE PASS (census 179 <= 179, AXIOM SWEEP 2101 decls / 176 sorryAx, own-module warnings
   0, 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (951 leanok names = 282
@@ -153,3 +155,15 @@ notes: |
   `IsCyclotomicExtension.Rat.*`, `IsDecompositionField`, `IsKrasner.krasner`, `Set.unit*` — also on
   main); blueprint PDF (`latexmk -pdf print.tex`) builds with 0 undefined references and the same
   174 overfull boxes as main.
+
+  Final validation on the second merged tree (main @ 5141359 + this branch, after the
+  `Place.isGalois_completion` simplification): `lake build` green (11012 jobs, 0 own-module
+  warnings); dashboard regenerated, baseline re-set to 177 (= main's 181 − 4; the SUMMARY diff
+  against main is exactly this task's: total 181 -> 177, IdeleCohomology.GaloisAction 12 -> 8);
+  `bash scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS (see the commit message of the final
+  commit for its figures); `blueprint_dag_check.py --lean` OK (955 leanok names = 282 upstream + 673
+  in-repo, all axiom-clean); the node's 14 names `#print axioms` = `[propext, Classical.choice,
+  Quot.sound]`; uses walk 0 real pairs, every edge of the node's names same-node / direct /
+  reachable (`IsGalois K_v L_w` now via `Place.isGalois_completion`, a direct statement edge to
+  thm:decomposition-equiv-local-galois); PDF: 0 undefined references, overfull boxes = main's 173
+  (identical set).

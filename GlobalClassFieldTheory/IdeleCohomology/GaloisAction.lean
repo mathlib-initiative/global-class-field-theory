@@ -137,11 +137,9 @@ component at a place `w` over `v` is fixed by the extensions `σ_w` of the eleme
 decomposition group `G_w`; every element of `Gal(L_w/K_v)` is such a `σ_w` (by restriction to `L`
 and density at finite places, `FinitePlace.restrictDecompositionGroup`; by construction at
 infinite places, `NumberField.InfinitePlace.decompositionGroupMulEquivGal`), and `L_w / K_v` is
-Galois (the Dedekind form `HeightOneSpectrum.adicCompletion.isGalois_of_liesOver` of
-`thm:decomposition-equiv-local-galois`, called directly since `FinitePlace.isGalois_completion`
-carries an `IsGlobalField` hypothesis, resp. `NumberField.InfinitePlace.isGalois_completion`), so
-`a_w ∈ K_v`. The components at the places over one `v` agree, as `σ_w` is the identity on `K_v` and
-`Gal(L/K)` is transitive on them, and the resulting family is integral at almost all `v` because
+Galois (`Place.isGalois_completion`, `thm:decomposition-equiv-local-galois`), so `a_w ∈ K_v`.
+The components at the places over one `v` agree, as `σ_w` is the identity on `K_v` and `Gal(L/K)`
+is transitive on them, and the resulting family is integral at almost all `v` because
 `𝒪_w ∩ K_v = 𝒪_v`. Idèles follow from adèles (`y` and `y⁻¹` are invariant together), by
 injectivity of `𝔸_K → 𝔸_L`. The dependent-type transports along equations of places are the two
 `rfl` lemmas `Place.completionEquivOfSMulEq_apply_congr` and
@@ -810,21 +808,13 @@ theorem Place.exists_completionEquivOfSMulEq_eq [FiniteDimensional K L] [IsGaloi
 
 /-- For `L / K` finite Galois and a place `w` of `L` over `v = w|_K`, an element of `L_w` fixed by
 the extensions `σ_w` of the elements `σ` of the decomposition group `G_w` lies in `K_v`: `L_w / K_v`
-is Galois (`IsDedekindDomain.HeightOneSpectrum.adicCompletion.isGalois_of_liesOver` at finite
-places, `NumberField.InfinitePlace.isGalois_completion` at infinite places), and every element of
-`Gal(L_w / K_v)` is some `σ_w` (`Place.exists_completionEquivOfSMulEq_eq`). (NSW VIII §1,
-implicit: `K_𝔓^{G_𝔓} = k_𝔭`.) -/
+is Galois (`Place.isGalois_completion`), and every element of `Gal(L_w / K_v)` is some `σ_w`
+(`Place.exists_completionEquivOfSMulEq_eq`). (NSW VIII §1, implicit: `K_𝔓^{G_𝔓} = k_𝔭`.) -/
 -- blueprint: thm:idele-invariants
 theorem Place.mem_range_algebraMap_of_forall_completionEquivOfSMulEq [FiniteDimensional K L]
     [IsGalois K L] (w : Place L) {y : w.completion}
     (hy : ∀ (σ : Gal(L/K)) (h : σ • w = w), Place.completionEquivOfSMulEq σ h y = y) :
     y ∈ Set.range (algebraMap (w.comap K).completion w.completion) := by
-  have : IsGalois (w.comap K).completion w.completion := by
-    rcases w with w | w
-    · let := FinitePlace.algebraOfLiesOver (w.comap K) w
-      exact IsDedekindDomain.HeightOneSpectrum.adicCompletion.isGalois_of_liesOver K L
-        (w.comap K).toHeightOneSpectrum w.toHeightOneSpectrum
-    · exact NumberField.InfinitePlace.isGalois_completion w
   refine (IsGalois.mem_range_algebraMap_iff_fixed y).2 fun τ => ?_
   obtain ⟨σ, h, hτ⟩ := Place.exists_completionEquivOfSMulEq_eq w τ
   rw [hτ, hy]
