@@ -2948,25 +2948,53 @@ because both groups have order at most $2$.
 
 \begin{definition}[Local invariant maps at all places]
 \label{def:place-inv}
-\lean{IsGlobalField.Place.inv}
+\lean{IsGlobalField.Place.inv, IsGlobalField.Place.invComap, IsGlobalField.Place.inv_comap}
 \uses{def:local-inv, def:arch-inv, def:local-extension, thm:decomposition-equiv-local-galois}
+\leanok
 For $L/K$ Galois and a place $w$ of $L$ over $v$,
-\texttt{IsGlobalField.Place.inv w : H²(Gal(L\_w/K\_v), L\_wˣ) ≃+ cyclicTarget (Place.localDegree w)} is
-\texttt{LocalField.inv} at finite places and \texttt{NumberField.InfinitePlace.inv} at infinite ones.
+\texttt{IsGlobalField.Place.inv v w : H²(Gal(L\_w/K\_v), L\_wˣ) ≃+ cyclicTarget [L\_w:K\_v]} is
+\texttt{LocalField.inv} at finite places and \texttt{NumberField.InfinitePlace.inv} at infinite ones:
+the canonical map \texttt{Place.invComap K w} over $w|_K$ (a case split), transported along
+$w|_K=v$, which unfolds to it by \texttt{rfl} at $v=w|_K$ (\texttt{Place.inv\_comap}).
 (NSW (8.1.10): $\inv_{K_\mathfrak p|k_\mathfrak p}$.)
 \end{definition}
 
 \begin{theorem}[Local invariants and inflation, restriction]
 \label{thm:place-inv-inf-res}
-\lean{IsGlobalField.Place.inv_inf, IsGlobalField.Place.inv_res}
+\lean{IsGlobalField.Place.inv_inf, IsGlobalField.Place.inv_res, IsGlobalField.Place.inv_inl,
+  IsGlobalField.Place.valuativeExtension_completion_inl,
+  IsGlobalField.Place.mem_infinitePlaces_of_liesOver,
+  IsGlobalField.Place.finrank_completion_le_two_of_mem_infinitePlaces,
+  IsGlobalField.Place.two_le_finrank_completion_of_ne_zero}
 \uses{def:place-inv, thm:arch-brauer}
+\leanok
 \texttt{IsGlobalField.Place.inv} satisfies the inflation and restriction identities of
 \texttt{LocalField.inv\_inf}/\texttt{inv\_res} at every place. (NSW (7.1.4), (7.2.17).)
 \end{theorem}
 \begin{proof}
-Case split: \texttt{LocalField.inv\_inf}/\texttt{inv\_res} at finite places (with
-\texttt{LocalField.isNonarchimedeanLocalField\_of\_finite} for intermediate completions),
-Theorem~\ref{thm:arch-brauer} at infinite places.
+\leanok
+\uses{def:local-inv, def:local-extension, thm:decomposition-equiv-local-galois,
+  thm:finite-place-local-field, def:arch-inv}
+Case split. The algebras $K_v\to L_w$ of places $w\mid v$ are transports of the canonical ones
+along $w|_K=v$, and in a tower of three places they cannot all be the canonical ones, so the proof
+never compares two transports. \emph{Finite places.} $\inv$ is \texttt{LocalField.inv} for the
+algebra of the places, whatever it is (\texttt{Place.inv\_inl}: substitute $v:=w|_K$). Local-cft's
+\texttt{LocalField.inv\_inf} and \texttt{LocalField.inv\_res} hold for every tower of finite Galois
+extensions of a local field, so they apply to $K_v\subseteq L_w\subseteq L'_{w'}$ and to
+$K_v\subseteq K'_{v'}\subseteq L_w$ (Definition~\ref{def:local-extension}: scalar towers;
+Theorem~\ref{thm:decomposition-equiv-local-galois}: $L_w/K_v$ Galois), where $K'_{v'}$ is a local
+field (Theorem~\ref{thm:finite-place-local-field}, $K'$ being a global field) and a valuative
+extension of $K_v$ (\texttt{Place.valuativeExtension\_completion\_inl}); no local-field structure
+extended from $K_v$ (\texttt{LocalField.isNonarchimedeanLocalField\_of\_finite}) is needed.
+\emph{Infinite places}: the argument of Theorem~\ref{thm:arch-brauer}, run on the algebras of the
+places. There $[L_w:K_v]\le2$ (Definition~\ref{def:arch-inv}), and a nonzero class of
+$H^2(\Gal(L_w/K_v),L_w^\times)$ forces $[L_w:K_v]=2$, $\inv$ being an isomorphism onto
+$\cyc{[L_w:K_v]}$, which is $0$ for $[L_w:K_v]\le1$. Inflation: then $[L'_{w'}:L_w]=1$ by the tower
+law, so $L_w\to L'_{w'}$ and the inflation are isomorphisms
+(\texttt{groupCohomology.galoisUnitsMap\_eq\_galoisUnitsIso\_hom}) and both sides are $\tfrac12$.
+Restriction: if $[K'_{v'}:K_v]=1$ the restriction is an isomorphism and both sides are $\tfrac12$;
+if $[K'_{v'}:K_v]=2$ then $[L_w:K'_{v'}]=1$, the left side lies in $\cyc1=0$, and
+$2\cdot\tfrac12=0$ in $\QZ$.
 \end{proof}
 
 % =====================================================================================

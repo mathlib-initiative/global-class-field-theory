@@ -35,7 +35,8 @@ and restriction identities of local-cft's `LocalField.inv_inf`/`LocalField.inv_r
 * `ClassFieldTheory.unitsNormResidueMulEquiv`: `Fˣ / N_{E/F}(Eˣ) ≃* Gal(E/F)ᵃᵇ` for a finite Galois
   extension `E / F` whose unit group is a class module, from CFT_clean's `finiteRec`.
 * `NumberField.InfinitePlace.normResidueMulEquiv`: the archimedean norm residue isomorphism.
-* `IsGlobalField.Place.inv`: the local invariant map at every place.
+* `IsGlobalField.Place.inv`: the local invariant map at every place (`IsGlobalField.Place.invComap`
+  over `w|_K`).
 
 ## Main statements
 
@@ -60,7 +61,10 @@ and restriction identities of local-cft's `LocalField.inv_inf`/`LocalField.inv_r
 * `NumberField.InfinitePlace.char_normResidueMulEquiv_eq_inv_cup`: NSW (7.2.12) at infinite
   places, `χ((a, L_w/K_v)) = inv(a ∪ δχ)`; `NumberField.InfinitePlace.eq_normResidueMulEquiv`:
   uniqueness; `NumberField.InfinitePlace.IsRamified.normResidueMulEquiv_mk_eq_one_iff`: the sign.
-* `IsGlobalField.Place.inv_inf`, `IsGlobalField.Place.inv_res`.
+* `IsGlobalField.Place.inv_inf`, `IsGlobalField.Place.inv_res`: the inflation and restriction
+  identities of `LocalField.inv_inf`/`LocalField.inv_res` at all places; on the way
+  `IsGlobalField.Place.inv_comap` (the unfolding of `inv` over `w|_K`) and
+  `IsGlobalField.Place.inv_inl` (at finite places `inv` is `LocalField.inv`).
 
 ## Implementation notes
 
@@ -87,10 +91,21 @@ for the class module `L_wˣ` of `Gal(L_w/K_v)` at the fundamental class `inv⁻�
 (`Group.Abelianization.equivOfIsMulCommutative`). The archimedean Herbrand quotient is computed
 without a case split: for a finite extension with cyclic automorphism group, periodicity and
 Hilbert 90 give `h = #Ĥ⁰ / #Ĥ⁻¹ = #H² / #H¹ = #H²`, and `inv` counts `H²`; at finite places
-local-cft's `LocalField.herbrandG_units` applies. No `sorry` value remains in this file. Statements
+local-cft's `LocalField.herbrandG_units` applies. No `sorry` remains in this file. Statements
 over a place `w` of `L` above a place `v` of `K` use the classes
 `NumberField.InfinitePlace.LiesOver` and `IsGlobalField.Place.LiesOver`, so that towers of
-completions carry scalar-tower structures.
+completions carry scalar-tower structures. The algebra `K_v → L_w` of places `w ∣ v`
+(`IsGlobalField.Place.algebraOfLiesOver`) and `IsGlobalField.Place.inv` are transported from the
+canonical `w|_K`-indexed objects along `w|_K = v`; in a tower of three places at most two of these
+transports reduce, so `IsGlobalField.Place.inv_inf`/`inv_res` never compare transports. At finite
+places `inv` is `LocalField.inv` for the algebras of the places, whatever they are
+(`IsGlobalField.Place.inv_inl`, proved by substituting `v := w|_K`), and local-cft's
+`LocalField.inv_inf`/`LocalField.inv_res`, which hold for any tower of finite Galois extensions of
+a local field, apply verbatim. At infinite places the argument of
+`NumberField.InfinitePlace.inv_inf`/`inv_res` is rerun on the algebras of the places: nonzero
+classes go to `1/2` (`inv` is an isomorphism onto `(1/[L_w:K_v])ℤ/ℤ` and `[L_w : K_v] ≤ 2`), and
+the change-of-layer maps are isomorphisms or land in a zero group by the tower law for the local
+degrees.
 
 ## References
 
@@ -1143,7 +1158,9 @@ namespace IsGlobalField.Place
 variable (K : Type) {L : Type} [Field K] [Field L] [Algebra K L]
 
 /-- The local invariant map at a place `w` over `w|_K`: `LocalField.inv` at finite places and
-`NumberField.InfinitePlace.inv` at infinite places. -/
+`NumberField.InfinitePlace.inv` at infinite places; the canonical (`w|_K`-indexed) form of
+`IsGlobalField.Place.inv`. (NSW (8.1.10): `inv_{K_𝔭|k_𝔭}`.) -/
+-- blueprint: def:place-inv
 def invComap [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] :
     (w : Place L) →
       groupCohomology (Rep.ofAlgebraAutOnUnits (w.comap K).completion w.completion) 2 ≃+
@@ -1167,9 +1184,87 @@ def inv [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] (v : Place K) (
   obtain rfl := h.comap_eq
   exact invComap K w
 
+/-- At the canonical `w|_K`, the transported invariant map `inv` is `invComap` (the unfolding
+lemma of the `LiesOver` transport, by `rfl`). -/
+-- blueprint: def:place-inv
+theorem inv_comap [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] (w : Place L) :
+    inv (w.comap K) w = invComap K w :=
+  rfl
+
+/-- At finite places `w ∣ v`, `inv` is local-cft's `LocalField.inv` for the algebra `K_v → L_w` of
+the places (`Place.algebraOfLiesOver`), whatever the proof of `w|_K = v`: after substituting
+`v := w|_K` both sides are `invComap`. -/
+-- blueprint: thm:place-inv-inf-res
+theorem inv_inl [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] (v : FinitePlace K)
+    (w : FinitePlace L) [LiesOver (.inl w) (.inl v)] :
+    letI : Algebra v.completion w.completion := algebraOfLiesOver (.inl v) (.inl w)
+    haveI : FiniteDimensional v.completion w.completion :=
+      finiteDimensional_completion (.inl v) (.inl w)
+    haveI : IsGalois v.completion w.completion := isGalois_completion K (.inl v) (.inl w)
+    inv (.inl v) (.inl w) = LocalField.inv v.completion w.completion := by
+  obtain ⟨h⟩ := ‹LiesOver (.inl w) (.inl v)›
+  cases h
+  rfl
+
+/-- At finite places `w ∣ v`, the algebra `K_v → L_w` of the places (`Place.algebraOfLiesOver`) is a
+valuative extension (`FinitePlace.instValuativeExtensionCompletion`, after substituting
+`v := w|_K`), so `LocalField.*` statements over a tower of completions apply to it. -/
+-- blueprint: thm:place-inv-inf-res
+theorem valuativeExtension_completion_inl [FiniteDimensional K L] (v : FinitePlace K)
+    (w : FinitePlace L) [LiesOver (.inl w) (.inl v)] :
+    letI : Algebra v.completion w.completion := algebraOfLiesOver (.inl v) (.inl w)
+    ValuativeExtension v.completion w.completion := by
+  obtain ⟨h⟩ := ‹LiesOver (.inl w) (.inl v)›
+  cases h
+  exact FinitePlace.instValuativeExtensionCompletion
+
+/-- Restriction maps infinite places to infinite places: if `w ∣ v` and `w` is infinite, so is
+`v = w|_K`. -/
+-- blueprint: thm:place-inv-inf-res
+theorem mem_infinitePlaces_of_liesOver [Algebra.IsAlgebraic K L] (v : Place K) (w : Place L)
+    [w.LiesOver v] (hw : w ∈ infinitePlaces L) : v ∈ infinitePlaces K := by
+  obtain ⟨rfl⟩ := ‹w.LiesOver v›
+  obtain ⟨w, rfl⟩ := hw
+  exact ⟨_, rfl⟩
+
+/-- At infinite places `w ∣ v`, `[L_w : K_v] ≤ 2` for the algebra of the places
+(`NumberField.InfinitePlace.finrank_completion_le_two`, after substituting `v := w|_K`). -/
+-- blueprint: thm:place-inv-inf-res
+theorem finrank_completion_le_two_of_mem_infinitePlaces [FiniteDimensional K L] (v : Place K)
+    (w : Place L) [w.LiesOver v] (hw : w ∈ infinitePlaces L) :
+    Module.finrank v.completion w.completion ≤ 2 := by
+  obtain ⟨rfl⟩ := ‹w.LiesOver v›
+  obtain ⟨w, rfl⟩ := hw
+  exact NumberField.InfinitePlace.finrank_completion_le_two _ _
+
+/-- A nonzero class of `H²(Gal(L_w/K_v), L_wˣ)` forces `[L_w : K_v] ≥ 2`: `inv` is an isomorphism
+onto `(1/[L_w:K_v])ℤ/ℤ`, which is `0` for `[L_w : K_v] ≤ 1`
+(`ClassFieldTheory.cyclicTarget_eq_bot_of_le_one`). -/
+-- blueprint: thm:place-inv-inf-res
+theorem two_le_finrank_completion_of_ne_zero [IsGlobalField K] [FiniteDimensional K L]
+    [IsGalois K L] (v : Place K) (w : Place L) [w.LiesOver v]
+    {x : groupCohomology (Rep.ofAlgebraAutOnUnits v.completion w.completion) 2} (hx : x ≠ 0) :
+    2 ≤ Module.finrank v.completion w.completion := by
+  by_contra h
+  have : Subsingleton (cyclicTarget (Module.finrank v.completion w.completion)) := by
+    rw [cyclicTarget_eq_bot_of_le_one (Nat.le_of_lt_succ (not_le.1 h))]
+    infer_instance
+  exact hx ((inv v w).injective (Subsingleton.elim _ _))
+
 /-- **Inflation** for the local invariant maps at all places, the identity of `LocalField.inv_inf`:
 for places `w' ∣ w ∣ v` of `K ⊆ L ⊆ L'`, `inv_{L'_{w'}/K_v} ∘ inf = inv_{L_w/K_v}` in `ℚ/ℤ`.
-(NSW (7.1.4), (7.2.17).) -/
+(NSW (7.1.4), (7.2.17).)
+
+At finite places `inv` is `LocalField.inv` for the algebras of the places (`inv_inl`), and
+local-cft's `LocalField.inv_inf` holds for any tower of finite Galois extensions of the local field
+`K_v`, so it applies to `K_v ⊆ L_w ⊆ L'_{w'}` (`Place.isScalarTower_completion`,
+`Place.isGalois_completion`). At infinite places the argument of
+`NumberField.InfinitePlace.inv_inf` (`thm:arch-brauer`) is run on the algebras of the places
+(transports along `w|_K = v`, which cannot all be the canonical ones in a tower of three places):
+a nonzero class forces `[L_w : K_v] = 2` (`two_le_finrank_completion_of_ne_zero`), hence
+`[L'_{w'} : L_w] = 1`, so the inflation is an isomorphism
+(`groupCohomology.galoisUnitsMap_eq_galoisUnitsIso_hom`) and both sides are `1/2`
+(`ClassFieldTheory.coe_cyclicTarget_eq_qmod_half_of_ne_zero`, `[L_w : K_v] ≤ 2`). -/
 -- blueprint: thm:place-inv-inf-res
 theorem inv_inf {L' : Type} [Field L'] [Algebra L L'] [Algebra K L'] [IsScalarTower K L L']
     [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] [FiniteDimensional K L']
@@ -1177,12 +1272,62 @@ theorem inv_inf {L' : Type} [Field L'] [Algebra L L'] [Algebra K L'] [IsScalarTo
     [w.LiesOver v] [w'.LiesOver w] [w'.LiesOver v]
     (x : groupCohomology (Rep.ofAlgebraAutOnUnits v.completion w.completion) 2) :
     (inv v w' ((groupCohomology.galoisUnitsMap v.completion v.completion w.completion
-        w'.completion 2).hom x) : QModZ) = inv v w x :=
-  sorry
+        w'.completion 2).hom x) : QModZ) = inv v w x := by
+  by_cases hw' : w' ∈ infinitePlaces L'
+  · -- infinite places: `x ≠ 0` forces `[L_w : K_v] = 2`, hence `[L'_{w'} : L_w] = 1`
+    by_cases hx : x = 0
+    · rw [hx, map_zero, map_zero, map_zero, ZeroMemClass.coe_zero, ZeroMemClass.coe_zero]
+    have hw := mem_infinitePlaces_of_liesOver w w' hw'
+    have h2 := two_le_finrank_completion_of_ne_zero v w hx
+    have h1 : Module.finrank w.completion w'.completion = 1 := by
+      have hmul := Module.finrank_mul_finrank v.completion w.completion w'.completion
+      have hle := finrank_completion_le_two_of_mem_infinitePlaces v w' hw'
+      have hpos : 0 < Module.finrank w.completion w'.completion := Module.finrank_pos
+      nlinarith
+    -- `L_w → L'_{w'}` is bijective, so the inflation is an isomorphism
+    rw [coe_cyclicTarget_eq_qmod_half_of_ne_zero
+      (finrank_completion_le_two_of_mem_infinitePlaces v w hw) ((inv v w).map_ne_zero_iff.2 hx),
+      groupCohomology.galoisUnitsMap_eq_galoisUnitsIso_hom _ _ _ _ Function.bijective_id
+        (Algebra.finrank_eq_one_iff_bijective_algebraMap.1 h1)]
+    exact coe_cyclicTarget_eq_qmod_half_of_ne_zero
+      (finrank_completion_le_two_of_mem_infinitePlaces v w' hw')
+      ((inv v w').map_ne_zero_iff.2
+        ((groupCohomology.galoisUnitsIso _ _ _ 2).toLinearEquiv.map_ne_zero_iff.2 hx))
+  · -- finite places: local-cft's `LocalField.inv_inf` for `K_v ⊆ L_w ⊆ L'_{w'}`
+    rcases v with v | v <;> rcases w with w | w <;> rcases w' with w' | w'
+    · let : Algebra v.completion w.completion := algebraOfLiesOver (.inl v) (.inl w)
+      let : Algebra v.completion w'.completion := algebraOfLiesOver (.inl v) (.inl w')
+      let : Algebra w.completion w'.completion := algebraOfLiesOver (.inl w) (.inl w')
+      have : IsScalarTower v.completion w.completion w'.completion :=
+        isScalarTower_completion (.inl v) (.inl w) (.inl w')
+      have : FiniteDimensional v.completion w.completion :=
+        finiteDimensional_completion (.inl v) (.inl w)
+      have : FiniteDimensional v.completion w'.completion :=
+        finiteDimensional_completion (.inl v) (.inl w')
+      have : IsGalois v.completion w.completion := isGalois_completion K (.inl v) (.inl w)
+      have : IsGalois v.completion w'.completion := isGalois_completion K (.inl v) (.inl w')
+      rw [inv_inl v w', inv_inl v w]
+      -- the local-field instances of `K_v` are synthesized before `x` (over `Place.completion`)
+      exact (LocalField.inv_inf v.completion w.completion w'.completion :) x
+    -- the other cases contradict `w' ∉ S_∞` or a `LiesOver` between a finite and an infinite place
+    all_goals first
+      | exact (hw' ⟨_, rfl⟩).elim
+      | exact (Sum.inl_ne_inr ‹LiesOver (Sum.inl _) (Sum.inr _)›.comap_eq).elim
 
 /-- **Restriction** for the local invariant maps at all places, the identity of
 `LocalField.inv_res`: for places `w ∣ v' ∣ v` of `K ⊆ K' ⊆ L`,
-`inv_{L_w/K'_{v'}} ∘ res = [K'_{v'} : K_v] · inv_{L_w/K_v}`. (NSW (7.1.4), (7.2.17).) -/
+`inv_{L_w/K'_{v'}} ∘ res = [K'_{v'} : K_v] · inv_{L_w/K_v}`. (NSW (7.1.4), (7.2.17).)
+
+At finite places `inv` is `LocalField.inv` for the algebras of the places (`inv_inl`), and
+local-cft's `LocalField.inv_res` applies to `K_v ⊆ K'_{v'} ⊆ L_w`: `K'_{v'}` is a local field
+(`FinitePlace.instIsNonarchimedeanLocalFieldCompletion`, `K'` being a global field) and a
+valuative extension of `K_v` (`valuativeExtension_completion_inl`). At infinite places the argument
+of `NumberField.InfinitePlace.inv_res` (`thm:arch-brauer`) is run on the algebras of the places: for
+a nonzero class `[L_w : K_v] = 2` (`two_le_finrank_completion_of_ne_zero`); if
+`[K'_{v'} : K_v] = 1` the restriction is an isomorphism
+(`groupCohomology.galoisUnitsMap_eq_galoisUnitsIso_hom`) and both sides are `1/2`; if
+`[K'_{v'} : K_v] = 2` then `[L_w : K'_{v'}] = 1`, the left side lies in `(1/1)ℤ/ℤ = 0` and
+`2 • 1/2 = 0`. -/
 -- blueprint: thm:place-inv-inf-res
 theorem inv_res {K' : Type} [Field K'] [Algebra K K'] [Algebra K' L] [IsScalarTower K K' L]
     [IsGlobalField K] [IsGlobalField K'] [FiniteDimensional K K'] [FiniteDimensional K L]
@@ -1191,8 +1336,63 @@ theorem inv_res {K' : Type} [Field K'] [Algebra K K'] [Algebra K' L] [IsScalarTo
     (x : groupCohomology (Rep.ofAlgebraAutOnUnits v.completion w.completion) 2) :
     (inv v' w ((groupCohomology.galoisUnitsMap v.completion v'.completion w.completion
         w.completion 2).hom x) : QModZ) =
-      Module.finrank v.completion v'.completion • (inv v w x : QModZ) :=
-  sorry
+      Module.finrank v.completion v'.completion • (inv v w x : QModZ) := by
+  by_cases hw : w ∈ infinitePlaces L
+  · -- infinite places: `x ≠ 0` forces `[L_w : K_v] = 2 = [K'_{v'} : K_v] [L_w : K'_{v'}]`
+    by_cases hx : x = 0
+    · rw [hx, map_zero, map_zero, map_zero, ZeroMemClass.coe_zero, ZeroMemClass.coe_zero,
+        smul_zero]
+    have h2 := two_le_finrank_completion_of_ne_zero v w hx
+    have hle := finrank_completion_le_two_of_mem_infinitePlaces v w hw
+    have hmul := Module.finrank_mul_finrank v.completion v'.completion w.completion
+    have hpos₁ : 0 < Module.finrank v.completion v'.completion := Module.finrank_pos
+    have hpos₂ : 0 < Module.finrank v'.completion w.completion := Module.finrank_pos
+    have hle₁ : Module.finrank v.completion v'.completion ≤ 2 :=
+      (Nat.le_mul_of_pos_right _ hpos₂).trans (hmul ▸ hle)
+    rw [coe_cyclicTarget_eq_qmod_half_of_ne_zero hle ((inv v w).map_ne_zero_iff.2 hx)]
+    rcases (by omega : Module.finrank v.completion v'.completion = 1 ∨
+      Module.finrank v.completion v'.completion = 2) with h | h
+    · -- `K_v → K'_{v'}` is bijective, so the restriction is an isomorphism
+      rw [h, one_smul, groupCohomology.galoisUnitsMap_eq_galoisUnitsIso_hom _ _ _ _
+        (Algebra.finrank_eq_one_iff_bijective_algebraMap.1 h) Function.bijective_id]
+      exact coe_cyclicTarget_eq_qmod_half_of_ne_zero
+        (finrank_completion_le_two_of_mem_infinitePlaces v' w hw)
+        ((inv v' w).map_ne_zero_iff.2
+          ((groupCohomology.galoisUnitsIso _ _ _ 2).toLinearEquiv.map_ne_zero_iff.2 hx))
+    · -- `[L_w : K'_{v'}] = 1`: `inv` lands in `(1/1)ℤ/ℤ = 0`, while `2 • 1/2 = 0` in `ℚ/ℤ`
+      have h' : Module.finrank v'.completion w.completion = 1 := by
+        rw [h] at hmul
+        omega
+      have : Subsingleton (cyclicTarget (Module.finrank v'.completion w.completion)) := by
+        rw [cyclicTarget_eq_bot_of_le_one h'.le]
+        infer_instance
+      rw [h, Subsingleton.elim (inv v' w _) 0, ZeroMemClass.coe_zero, qmod, ← map_nsmul, qmodHom,
+        QuotientAddGroup.mk'_apply, eq_comm, QuotientAddGroup.eq_zero_iff]
+      exact ⟨1, by norm_num⟩
+  · -- finite places: local-cft's `LocalField.inv_res` for `K_v ⊆ K'_{v'} ⊆ L_w`
+    rcases v with v | v <;> rcases v' with v' | v' <;> rcases w with w | w
+    · let : Algebra v.completion v'.completion := algebraOfLiesOver (.inl v) (.inl v')
+      let : Algebra v'.completion w.completion := algebraOfLiesOver (.inl v') (.inl w)
+      let : Algebra v.completion w.completion := algebraOfLiesOver (.inl v) (.inl w)
+      have : ValuativeExtension v.completion v'.completion :=
+        valuativeExtension_completion_inl v v'
+      have : FiniteDimensional v.completion v'.completion :=
+        finiteDimensional_completion (.inl v) (.inl v')
+      have : IsScalarTower v.completion v'.completion w.completion :=
+        isScalarTower_completion (.inl v) (.inl v') (.inl w)
+      have : FiniteDimensional v.completion w.completion :=
+        finiteDimensional_completion (.inl v) (.inl w)
+      have : IsGalois v.completion w.completion := isGalois_completion K (.inl v) (.inl w)
+      have : FiniteDimensional v'.completion w.completion :=
+        finiteDimensional_completion (.inl v') (.inl w)
+      have : IsGalois v'.completion w.completion := isGalois_completion K' (.inl v') (.inl w)
+      rw [inv_inl v' w, inv_inl v w]
+      -- the local-field instances of `K_v` are synthesized before `x` (over `Place.completion`)
+      exact (LocalField.inv_res v.completion v'.completion w.completion :) x
+    -- the other cases contradict `w ∉ S_∞` or a `LiesOver` between a finite and an infinite place
+    all_goals first
+      | exact (hw ⟨_, rfl⟩).elim
+      | exact (Sum.inl_ne_inr ‹LiesOver (Sum.inl _) (Sum.inr _)›.comap_eq).elim
 
 /-- **Local Herbrand quotients at all places**: for a place `w ∣ v` of a finite Galois extension of
 global fields with `L_w / K_v` cyclic (e.g. `L / K` cyclic), `h(Gal(L_w/K_v), L_wˣ) = [L_w : K_v]`
