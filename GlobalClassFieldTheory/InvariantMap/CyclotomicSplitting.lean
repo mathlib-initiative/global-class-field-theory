@@ -739,7 +739,7 @@ open IntermediateField in
 (`IntermediateField.exists_le_isCyclic_finrank_eq_of_dvd`) has `[K(ζ) : M]` prime to `ℓ`.
 (Not in NSW; standard.) -/
 -- blueprint: thm:cyclotomic-local-degrees
-theorem NumberField.exists_le_isCyclic_prime_pow (K : Type) [Field K] [NumberField K] {ℓ k : ℕ}
+theorem IsPrimitiveRoot.exists_le_isCyclic_prime_pow (K : Type) [Field K] {ℓ k : ℕ}
     (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) {ζ : SeparableClosure K}
     (hζ : IsPrimitiveRoot ζ (ℓ ^ (k + 1))) :
     ∃ M : IntermediateField K (SeparableClosure K), M ≤ K⟮ζ⟯ ∧ FiniteDimensional K M ∧
@@ -764,7 +764,7 @@ open IntermediateField in
 `a ∈ ℕ` and a finite set `S` of places of a number field `K`, there is a cyclic `M / K` of
 `ℓ`-power degree with `ℓ ^ a ∣ [M_w : K_v]` for the finite places `v ∈ S` and all `w ∣ v`, all of
 whose infinite places are complex if `ℓ = 2`. `M ≤ K(ζ)`, `ζ` a primitive `ℓ ^ (k + 1)`-th root of
-unity for `k` large, is given by `exists_le_isCyclic_prime_pow` (`ℓ` odd) or
+unity for `k` large, is given by `IsPrimitiveRoot.exists_le_isCyclic_prime_pow` (`ℓ` odd) or
 `exists_le_isCyclic_two_pow` (`ℓ = 2`): the local degrees of `K(ζ) / K` at these places are
 divisible by `ℓ ^ (a + 1)` (`pow_dvd_localDegree_of_isPrimitiveRoot`) and `[K(ζ) : M]` is prime to
 `ℓ`, resp. divides `2` (`FinitePlace.exists_localDegree_mul_finrank_dvd`). (NSW's proof of (8.1.9),
@@ -816,7 +816,7 @@ theorem NumberField.exists_isCyclic_pow_dvd_localDegree (K : Type) [Field K] [Nu
       rw [pow_succ] at he
       exact Nat.dvd_of_mul_dvd_mul_right two_pos (he.trans (Nat.mul_dvd_mul_left e hc2))
     · obtain ⟨M, hML, hfd, hgal, hcyc, hdeg, c, hc, hcop⟩ :=
-        NumberField.exists_le_isCyclic_prime_pow K hℓ hℓ2 hζ
+        hζ.exists_le_isCyclic_prime_pow K hℓ hℓ2
       refine ⟨M, hML, hfd, hgal, hcyc, hdeg, c, hc, fun e he ↦ ?_, fun h ↦ absurd h hℓ2⟩
       exact (pow_dvd_pow ℓ (Nat.le_succ a)).trans
         ((hcop.pow_left (a + 1)).dvd_of_dvd_mul_right he)

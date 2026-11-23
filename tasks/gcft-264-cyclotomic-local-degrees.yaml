@@ -150,7 +150,7 @@ notes: |
       `FinitePlace.ramificationIdx_eq_localField`), which divides [F_u:Q_l] | [L_w:Q_l] = d [K_v:Q_l]
       (`IsGlobalField.FinitePlace.pow_mul_sub_one_dvd_localDegree_mul_localDegree`, two towers), [K_v:Q_l] <= [K:Q]
       (`FinitePlace.localDegree_le_finrank`), so l^a | d once k >= a + [K:Q] (`Nat.Prime.pow_dvd_of_pow_dvd_mul_of_le`).
-    l odd (`NumberField.exists_le_isCyclic_prime_pow`): L/K cyclic (`IsPrimitiveRoot.autToPow_injective`,
+    l odd (`IsPrimitiveRoot.exists_le_isCyclic_prime_pow`, for any field K): L/K cyclic (`IsPrimitiveRoot.autToPow_injective`,
     `ZMod.isCyclic_units_of_prime_pow`), M_l its subextension of degree l^{v_l([L:K])} (gcft-263's
     `exists_le_isCyclic_finrank_eq_of_dvd`), [L:M_l] prime to l. l = 2 (`NumberField.exists_le_isCyclic_two_pow`):
     M_2 = fixed field of the preimage of <2^k - 1> under Gal(L/K) -> (Z/2^{k+1})^x (new generic
@@ -170,7 +170,7 @@ notes: |
   `IsCyclotomicExtension.Rat.ramificationIdx_eq_of_prime_pow`).
   New declarations (22, all axiom-clean, anchored `-- blueprint: thm:cyclotomic-local-degrees`, listed in the node's
   \lean{}): the three case theorems (NF, FF, NF compositum), `NumberField.exists_isCyclic_pow_dvd_localDegree`,
-  `NumberField.exists_le_isCyclic_prime_pow`, `NumberField.exists_le_isCyclic_two_pow`,
+  `IsPrimitiveRoot.exists_le_isCyclic_prime_pow`, `NumberField.exists_le_isCyclic_two_pow`,
   `NumberField.pow_dvd_localDegree_of_isPrimitiveRoot`, `NumberField.InfinitePlace.isComplex_of_algebraMap_eq_sub_inv`,
   `NumberField.InfinitePlace.isComplex_of_le`, `IsGlobalField.Place.exists_comap_eq_localDegree_dvd`,
   `IsGlobalField.Place.localDegree_pos`, `IsGlobalField.FinitePlace.{localDegree_le_finrank, localDegree_dvd_finrank,
@@ -179,8 +179,12 @@ notes: |
   `ZMod.{isCyclic_units_two_pow_quotient_zpowers, exists_isCyclic_units_two_pow_quotient_zpowers,
   pow_dvd_of_natCast_pow_eq_one}`, `Nat.Prime.pow_dvd_of_pow_dvd_mul_of_le`,
   `IsPrimitiveRoot.pow_two_pow_sub_one_eq_neg_inv`. Upstream suggestion S63 (dashboard/upstream-suggestions.md) for
-  the eight Mathlib-shaped ones: an import-minimal `module` probe over five Mathlib imports compiles them verbatim,
-  0 warnings, all axiom-clean (/tmp/gcft264/S63probe.lean, not committed); not-in-Mathlib greps at 6c9a0a07.
+  the nine Mathlib-shaped ones, eight of them proposed (`isComplex_of_le` is recorded but not proposed: a corollary
+  of Mathlib's `InfinitePlace.IsReal.comap`): an import-minimal `module` probe over seven Mathlib imports (+ S61's lemma, the
+  prerequisite of `IsPrimitiveRoot.exists_le_isCyclic_prime_pow`) compiles them verbatim, all axiom-clean
+  (/tmp/gcft264/S63probe.lean, not committed); not-in-Mathlib greps at 6c9a0a07. `#lint in` the module: 0 errors in
+  27 declarations (15 linters) — the first run flagged an unused `[NumberField K]` on the odd-part lemma, which was
+  then generalised to any field and renamed `IsPrimitiveRoot.exists_le_isCyclic_prime_pow`.
   Imports added to CyclotomicSplitting.lean, all private (proofs only): Mathlib.FieldTheory.Galois.GaloisClosure (the
   `IsGalois` instance of a compositum), Mathlib.NumberTheory.NumberField.Cyclotomic.Ideal,
   Mathlib.RingTheory.RootsOfUnity.CyclotomicUnits; `open IsDedekindDomain` for the new section only. The heartbeat
