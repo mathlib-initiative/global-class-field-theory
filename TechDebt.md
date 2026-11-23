@@ -22497,6 +22497,44 @@ Part III, the merge entry after the gcft-162 review entry).*
 
 ---
 
+### 2026-11-23 — pin bump (operator): `cft` e73f1a875292 → 79ff3682002c, `localClassFieldTheory` 3a963635f03a → 06df5981f6ba; the seven first-wave proposals adopted
+
+**Scope.** Operator commits (`f56c499` adoption + pins, `1d4c2fa` merge of `main`, and this bookkeeping commit), not a
+review. Edison 2026-11-23: a bump is always OK when the upstream change is helpful and the toolchain is untouched —
+both dependencies stay on `leanprover/lean4:v4.36.0` and pin Mathlib `6c9a0a07`, unchanged. `lake update cft
+localClassFieldTheory`; the manifest's transitive URLs re-normalised to the `ssh://git@github.com/` form Lake sees
+(Part II: the shared-closure `.git/config` race). Adopted, per the seven READMEs: `upstream/cft/0001-tate-cohomology-pi`
+(PR #64: `TateCohomology.tateCohomologyPiIso` now CFT_clean's, the sorried copy deleted), `0002-tate-cohomology-colimit`
+(PR #65, its `adoption.diff`), `0003-herbrand-coind` (PR #62: `thm:herbrand-induced` proved from
+`groupCohomology.herbrandG_coind`), `0004-herbrand-lattice` (PR #63: `groupCohomology.herbrandG_eq_of_isZLattice` now
+CFT_clean's, the sorried copy deleted); `upstream/local-cft/0001-adic-completion-local-field` (PR #3, the gateway: the
+in-repo copies of the eight `IsDedekindDomain.HeightOneSpectrum.*` declarations deleted in favour of local-cft's, incl.
+the instance `instIsNonarchimedeanLocalFieldAdicCompletion`), `0002-kummer-unramified-criterion` (PR #2:
+`LocalField.isUnramified_kummer_iff` / `finrank_kummer_eq_one_iff` proved from local-cft; the latter drops two unused
+instance binders via `omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] in` — a signature generalisation Edison
+approved on 2026-11-23, every caller unaffected), `0003-local-pow-index` (PR #4: the sorried copy of
+`LocalField.index_range_powMonoidHom` deleted, `thm:local-pow-index` restated at place level with
+`\lean{IsGlobalField.Place.index_range_powMonoidHom}` and local-cft's theorem added to `def:local-kummer`; re-cut by
+hand because `0002`'s adoption had already touched `LocalIndices.lean`, exactly as its README foresaw). The seven
+proposal directories are removed (open proposals 7 → 0); `scripts/blueprint_dag_check.py`'s probe imports gained
+`TateCohomology.Products` and `FiniteCyclic.HerbrandLattice`; `scripts/.dependency-pins` and the README pin table
+follow the manifest.
+**Gate.** `lake build` green (11002 jobs) on the adopted tree merged with `main` @ 023fd04; `GLOBAL-CFT GATE PASS`
+(axiom sweep 1914 project decls, 231 `sorryAx`; 0 own-module warnings; pins OK).
+**Frontier.** 246 → 238 sorries (the deleted copies and the adoptions), 0 own-module warnings.
+**Debt.** strict 0 → 0 (no marker added or moved); the dependencies' own headline figures are in the `Dependencies`
+block of `dashboard/SUMMARY.md` at the new pins (CFT_clean's four PRs were debt-neutral at 792 strict /
+431 `respectTransparency`; local-cft stays at 0). **Inherited:** unchanged.
+**Mirror.** `dashboard/SUMMARY.md` regenerated on the bumped tree; the "Last synced" paragraph is the last review's
+(the next review re-syncs it).
+**Lessons.** (i) The bump needs the swarm drained — the shared `.lake/packages` is symlinked into every worktree, and a
+worktree whose `lake-manifest.json` still names the old revs would make Lake re-checkout the shared packages; the
+manifest + pins commit is therefore propagated into every live worktree before the relaunch. (ii) Operator slip, caught
+by re-reading the log before relaunch: the first bookkeeping commit never happened (`git add dashboard/index.html`
+refused the ignored file and the `&&` chain stopped), the gate passed on STAGED changes (`git diff --quiet` ignores the
+index), and `main` was fast-forwarded to the adoption + pins without them; redone here before any agent ran.
+
+
 # Part IV — Mathlib TODOs
 
 *The Mathlib changes this repo wants: the exact change, where it goes, what it retires here. Curate — update an
