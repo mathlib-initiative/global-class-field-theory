@@ -148,3 +148,7 @@ notes: |
   merged census 190 = main's 193 - 3; TechDebt.md, blueprint/src/content.tex,
   dashboard/upstream-suggestions.md (gcft-206 changed only the S12 row; this task's S54 untouched) and
   FirstInequality/SUnitsHerbrand.lean auto-merged; no .lean conflict, merged tree builds (11012 jobs).
+  Final merged-tree validation (ca9a20b = main @ cc3a56c + gcft-342): gate PASS (11012 jobs, census
+  190 <= 190, AXIOM SWEEP 2092 decls / 198 sorryAx, 0 own-module warnings, 0 strict, pins OK);
+  `#print axioms` of the three task theorems and the local lemma on the merged tree:
+  [propext, Classical.choice, Quot.sound].
