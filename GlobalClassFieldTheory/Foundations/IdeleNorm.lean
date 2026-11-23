@@ -6,10 +6,11 @@ Authors: Global Class Field Theory contributors
 module
 
 public import GlobalClassFieldTheory.Foundations.SIdeles
+public import Mathlib.Algebra.Module.ZLattice.Basic
 public import Mathlib.RingTheory.Ideal.Norm.RelNorm
-public import Mathlib.Topology.Algebra.Group.Units
 public import Mathlib.Topology.Algebra.Valued.NormedValued
 
+import GlobalClassFieldTheory.Foundations.SUnits
 import Mathlib.Algebra.FiniteSupport.Basic
 
 /-!
@@ -57,7 +58,16 @@ field of order `q` the degree is `deg α = ∑_v v(α_v) [κ(v) : κ]` (NSW: `|�
   (`∏_w |x|_w = ∏_v |N_{L/K} x|_v`); for `𝔽_q(t)`:
   `RatFunc.natCard_residueField_valuationSubring_inftyValuation` (the place `∞` has residue field
   `𝔽_q`) and `RatFunc.finprod_mul_finprod_toNNReal_valuation_eq_one` (the product formula).
-* `IsGlobalField.IdeleClassGroup.compactSpace_absValueOne`: `C_K^0` is compact.
+* `IsGlobalField.IdeleClassGroup.compactSpace_absValueOne`: `C_K^0` is compact. On the way:
+  `IsGlobalField.IdeleGroup.exists_forall_exists_mem_sUnits_abs_log_le` (the `S`-idèles of
+  absolute value `1` are bounded modulo the `S`-units),
+  `IsGlobalField.Place.isCompact_setOf_normalizedAbs_le` (closed balls of `K_v` are compact),
+  `IsGlobalField.AdeleRing.isCompact_setOf_forall_normalizedAbs_le` (boxes of adèles are compact),
+  `IsGlobalField.AdeleRing.finite_setOf_algebraMap_mem` (a compact set of adèles contains finitely
+  many elements of `K`), and the general
+  `RestrictedProduct.isCompact_forall_mem`, `Units.isCompact_setOf_val_mem_and_val_inv_mem`,
+  `IsZLattice.of_finrank_eq` (a discrete subgroup of full rank is a lattice) and
+  `ZLattice.exists_forall_exists_norm_sub_le` (a lattice is cocompact).
 * `IsGlobalField.IdeleClassGroup.absValueOne_eq_ker`: `C_K^0` is the kernel of `|·|` on `C_K`;
   `IsGlobalField.IdeleClassGroup.absValue_absValueSection`: the section is a section.
 * `IsGlobalField.IdeleGroup.continuous_ofCompletion`,
@@ -98,6 +108,22 @@ first sketch ("zeros minus poles" of `x` over `𝔽_p(x)`): `K / 𝔽_p(x)` can 
 Mathlib has neither `∑ e f = n` nor the finiteness of the integral closure; going down along a
 fixed separable `K / 𝔽_p(t)` avoids it.
 
+The compactness of `C_K^0` (NSW VIII §1, before (8.1.25), which cites other texts) is proved by the
+`S`-unit theorem, the finiteness of the class group and the discreteness of `K ⊆ 𝔸_K`: for `S`
+large, `J_K = Kˣ J_{K,S}` (`IsGlobalField.IdeleGroup.exists_finset_mul_sIdeles_eq_top`), so `C_K^0`
+is the image of the `S`-idèles of absolute value `1`; their logarithms at the places of `S` other
+than one place `v₀` lie within a bounded distance of the lattice of the logarithms of the `S`-units
+(`IsGlobalField.IdeleGroup.exists_forall_exists_mem_sUnits_abs_log_le`), so modulo `K_Sˣ` they lie
+in a compact set of idèles. Hence the imports of `GlobalClassFieldTheory.Foundations.SUnits` (the
+`S`-unit theorem, used in proofs only) and of `Mathlib.Algebra.Module.ZLattice.Basic`. Deviation
+from the blueprint's first sketch (Fujisaki's lemma, by Blichfeldt's principle for the Haar measure
+of `𝔸_K / K`): the `S`-unit theorem replaces the Haar measure of `𝔸_K` and its scaling by idèles,
+which Mathlib does not provide for restricted products. At a finite place the compactness of the
+balls of `K_v` names the topological-ring structure of `K_v`
+(`IsGlobalField.Place.instIsTopologicalRingCompletion`) instead of leaving it to instance search,
+which would find it through the still-sorried gateway
+`HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion`.
+
 The splitting `C_K ≅ C_K^0 × ℝ_{>0}` (NSW VIII §2, before (8.2.1)). The absolute value descends to
 `C_K` (`QuotientGroup.lift`; continuous for the quotient topology), with kernel `C_K^0`
 (`QuotientGroup.ker_lift`). At an infinite place `w`, `ℝ_{>0} ⊆ K_wˣ` is embedded through
@@ -112,18 +138,21 @@ kernel is passed as the subgroup `C_K^0` itself, with its characterisation
 `IsGlobalField.IdeleClassGroup.mem_absValueOne_iff`, so that no transport along
 `absValueOne_eq_ker` is needed. The isomorphism depends on the choice of the infinite place (NSW:
 "for any infinite prime"); `absValueOneProdEquiv` takes `Classical.arbitrary (InfinitePlace K)`.
-The topological-group instance on `C_K` is Mathlib's (units of a topological ring, quotient group),
-whence the import of `Mathlib.Topology.Algebra.Group.Units`.
+The topological-group instance on `C_K` is Mathlib's (units of a topological ring, quotient group;
+the import `Mathlib.Topology.Algebra.Group.Units` comes in through
+`GlobalClassFieldTheory.Foundations.AdeleRing`).
 
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., Chapter VIII §1,
-  before (8.1.25) (the product formula: "which is trivial on `kˣ`"), and (8.1.26); Chapter VIII §2,
+  before (8.1.25) (the product formula: "which is trivial on `kˣ`"; `C_k^0` is compact, citing
+  other texts), and (8.1.26); Chapter VIII §3 (the `S`-unit theorem, used); Chapter VIII §2,
   before (8.2.1) (the continuous section of `| | : C_k → ℝ^×_+` and `C_k ≅ C_k^0 × ℝ^×_+`)
 
 ## Tags
 
-idèle, absolute value, product formula, degree, norm-one idèles, idèle class group
+idèle, absolute value, product formula, degree, norm-one idèles, idèle class group, compactness,
+`S`-unit lattice
 -/
 
 @[expose] public noncomputable section
@@ -1067,11 +1096,538 @@ absolute value `1`. (NSW VIII §1, before (8.1.25).) -/
 def absValueOne : Subgroup (IdeleClassGroup K) :=
   (IdeleGroup.absValue K).toMonoidHom.ker.map (QuotientGroup.mk' _)
 
-/-- `C_K^0` is compact (Fujisaki). (NSW VIII §1 before (8.1.25), citing other texts; proof not in
-NSW.) -/
+end IdeleClassGroup
+
+end IsGlobalField
+
+/-! ### `C_K^0` is compact
+
+The proof is the classical one by the `S`-unit theorem (NSW VIII §1, before (8.1.25), cites other
+texts). For a finite nonempty set `S ⊇ S_∞` of places with `J_K = Kˣ J_{K,S}`
+(`IsGlobalField.IdeleGroup.exists_finset_mul_sIdeles_eq_top`), `C_K^0` is the image of the
+`S`-idèles of absolute value `1`. Fix `v₀ ∈ S`; the logarithms `log |x|_v` at the places
+`v ∈ S ∖ {v₀}` map `K_Sˣ` to a discrete subgroup of `ℝ^{S ∖ {v₀}}` with finite kernel (an `S`-unit
+with bounded logarithms lies in a compact set of adèles, which meets the discrete `K` in a finite
+set), hence, by the `S`-unit theorem, to a lattice; every vector of `ℝ^{S ∖ {v₀}}` is within a
+fixed distance `R` of it. So every `S`-idèle of absolute value `1` is, modulo `K_Sˣ`, an `S`-idèle
+`β` with `|log |β_v|_v| ≤ #S · R` at all `v ∈ S` (the product formula bounds the place `v₀`): `β`
+and `β⁻¹` lie in the compact set of adèles with `|a_v|_v ≤ e^{#S · R}` on `S` and `|a_v|_v ≤ 1`
+outside `S`, and such idèles form a compact subset of `J_K`. The general facts used on the way are
+stated in the namespaces Mathlib would use. -/
+
+open scoped RestrictedProduct in
+/-- **Compact boxes in a restricted product.** In a restricted product `Πʳ i, [R i, A i]` (cofinite
+filter), the elements with `a i ∈ B i` for all `i` form a compact set if every `B i` is compact and
+`B i ⊆ A i` for all but finitely many `i`: it is the image of the compact box `∏ i, B i` of the
+restricted product along the principal filter of `{i | B i ⊆ A i}`, which carries the product
+topology. (Not in NSW; a general fact about restricted products, in the namespace Mathlib would
+use. Used for `C_K^0` compact, NSW VIII §1, before (8.1.25).) -/
 -- blueprint: thm:idele-class-one-compact
-theorem compactSpace_absValueOne : CompactSpace (absValueOne K) :=
-  sorry
+theorem RestrictedProduct.isCompact_forall_mem {ι : Type*} {R : ι → Type*}
+    [∀ i, TopologicalSpace (R i)] {A : (i : ι) → Set (R i)} {B : (i : ι) → Set (R i)}
+    (hB : ∀ i, IsCompact (B i)) (hBA : ∀ᶠ i in Filter.cofinite, B i ⊆ A i) :
+    IsCompact {a : Πʳ i, [R i, A i] | ∀ i, a i ∈ B i} := by
+  set T : Set ι := {i | B i ⊆ A i}
+  have hT : Filter.cofinite ≤ Filter.principal T := Filter.le_principal_iff.2 hBA
+  -- the same set in the restricted product along `𝓟 T`, which carries the product topology
+  have hP : IsCompact {a : Πʳ i, [R i, A i]_[Filter.principal T] | ∀ i, a i ∈ B i} := by
+    have h := (RestrictedProduct.isEmbedding_coe_of_principal.isInducing.isCompact_preimage_iff
+      (K := Set.univ.pi B) fun f hf ↦ ⟨⟨f, (Filter.eventually_principal (a := T)).2
+        fun i hi ↦ (hi : B i ⊆ A i) (hf i (Set.mem_univ i))⟩, rfl⟩).2 (isCompact_univ_pi hB)
+    convert h using 1
+    ext a
+    exact Set.mem_univ_pi.symm
+  convert hP.image (RestrictedProduct.continuous_inclusion hT) using 1
+  ext a
+  refine ⟨fun ha ↦ ⟨⟨a.val, (Filter.eventually_principal (a := T)).2
+    fun i hi ↦ (hi : B i ⊆ A i) (ha i)⟩, ha, rfl⟩, ?_⟩
+  rintro ⟨b, hb, rfl⟩
+  exact hb
+
+/-- **Compact sets of units.** In a T1 topological monoid `M` with continuous multiplication, the
+units `u` with `u, u⁻¹ ∈ W` for a compact `W ⊆ M` form a compact set: Mathlib's
+topology on `Mˣ` is induced by the closed embedding `u ↦ (u, u⁻¹)` into `M × Mᵐᵒᵖ`
+(`Units.isClosedEmbedding_embedProduct`). (Not in NSW; standard, in the namespace Mathlib would
+use. Used for `C_K^0` compact, NSW VIII §1, before (8.1.25).) -/
+-- blueprint: thm:idele-class-one-compact
+theorem Units.isCompact_setOf_val_mem_and_val_inv_mem {M : Type*} [Monoid M] [TopologicalSpace M]
+    [T1Space M] [ContinuousMul M] {W : Set M} (hW : IsCompact W) :
+    IsCompact {u : Mˣ | (u : M) ∈ W ∧ ((u⁻¹ : Mˣ) : M) ∈ W} :=
+  Units.isClosedEmbedding_embedProduct.isCompact_preimage
+    (hW.prod ((MulOpposite.opHomeomorph.isCompact_preimage (s := MulOpposite.unop ⁻¹' W)).1 hW))
+
+/-- **A discrete subgroup of full rank is a lattice.** A discrete subgroup `L` of a
+finite-dimensional real normed space `E` with `rank L = dim E` spans `E`: the real span of a
+discrete subgroup has dimension its rank (`Real.finrank_eq_int_finrank_of_discrete`). (Not in NSW;
+standard, in the namespace Mathlib would use. Used for `C_K^0` compact, NSW VIII §1, before
+(8.1.25).) -/
+-- blueprint: thm:idele-class-one-compact
+theorem IsZLattice.of_finrank_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] (L : Submodule ℤ E) [DiscreteTopology L]
+    (h : Module.finrank ℤ L = Module.finrank ℝ E) : IsZLattice ℝ L where
+  span_top := by
+    have hd : DiscreteTopology (Submodule.span ℤ (L : Set E)) := by
+      rw [Submodule.span_eq]
+      infer_instance
+    have := Real.finrank_eq_int_finrank_of_discrete hd
+    rw [Set.finrank, Set.finrank, Submodule.span_eq, h] at this
+    exact Submodule.eq_top_of_finrank_eq this
+
+/-- **A lattice is cocompact.** For a lattice `L` in a finite-dimensional real normed space `E`,
+every vector of `E` is within a fixed distance `R` of `L`: for a `ℤ`-basis `b` of `L`, which is a
+real basis of `E`, `y - ⌊y⌋_b` lies in the fundamental parallelepiped of `b`, of diameter at most
+`∑ ‖b i‖` (`ZSpan.norm_fract_le`). (Not in NSW; standard, in the namespace Mathlib would use. Used
+for `C_K^0` compact, NSW VIII §1, before (8.1.25).) -/
+-- blueprint: thm:idele-class-one-compact
+theorem ZLattice.exists_forall_exists_norm_sub_le {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] (L : Submodule ℤ E) [DiscreteTopology L]
+    [IsZLattice ℝ L] : ∃ R : ℝ, 0 ≤ R ∧ ∀ y : E, ∃ γ ∈ L, ‖y - γ‖ ≤ R := by
+  let b := (Module.Free.chooseBasis ℤ L).ofZLatticeBasis ℝ L
+  refine ⟨∑ i, ‖b i‖, Finset.sum_nonneg fun i _ ↦ norm_nonneg _, fun y ↦
+    ⟨ZSpan.floor b y, ?_, ?_⟩⟩
+  · exact (Module.Basis.ofZLatticeBasis_span ℝ L _).le (ZSpan.floor b y).property
+  · rw [← ZSpan.fract_apply]
+    exact ZSpan.norm_fract_le b y
+
+namespace IsGlobalField
+
+variable {K : Type*} [Field K] [IsGlobalField K]
+
+namespace FinitePlace
+
+/-- The residue field of a finite place of a global field has at least two elements:
+`1 < q_v = #κ(v)`. (NSW VIII §1, implicit: `κ(𝔭)` is a finite field.) -/
+-- blueprint: thm:idele-class-one-compact
+theorem one_lt_natCard_residueField (v : FinitePlace K) :
+    1 < (Nat.card (IsLocalRing.ResidueField v.val) : ℝ≥0) := by
+  have := v.finite_residueField
+  exact_mod_cast Finite.one_lt_card
+
+/-- `|x|_v ≤ 1` iff `x ∈ 𝒪_v`, at a finite place: `|x|_v = q_v^{-v(x)}` with `q_v > 1`
+(`WithZeroMulInt.toNNReal_strictMono`). (NSW VIII §1, implicit.) -/
+-- blueprint: thm:idele-class-one-compact
+theorem normalizedAbs_le_one_iff (v : FinitePlace K) (x : v.completion) :
+    v.normalizedAbs x ≤ 1 ↔ x ∈ v.integers := by
+  rw [normalizedAbs, ← map_one (WithZeroMulInt.toNNReal v.natCard_residueField_ne_zero),
+    (WithZeroMulInt.toNNReal_strictMono v.one_lt_natCard_residueField).le_iff_le]
+  rfl
+
+/-- The closed balls `{x : |x|_v ≤ c}` of `K_v` at a finite place are closed: the valuation is
+locally constant away from `0` (`Valued.locally_const`), so `{x : |x|_v > c}` is open. (Not in NSW;
+standard.) -/
+-- blueprint: thm:idele-class-one-compact
+theorem isClosed_setOf_normalizedAbs_le (v : FinitePlace K) (c : ℝ) :
+    IsClosed {x : v.completion | (v.normalizedAbs x : ℝ) ≤ c} := by
+  refine isOpen_compl_iff.1 (isOpen_iff_mem_nhds.2 fun x hx ↦ ?_)
+  rw [Set.mem_compl_iff, Set.mem_ofPred_eq, not_le] at hx
+  by_cases h0 : Valued.v x = 0
+  · -- `x = 0`: then `c < 0`, and the complement is everything
+    refine Filter.univ_mem' fun y ↦ ?_
+    rw [(Valued.v.zero_iff).1 h0, normalizedAbs, map_zero, map_zero, NNReal.coe_zero] at hx
+    exact fun hy ↦ (lt_of_lt_of_le hx (NNReal.coe_nonneg _)).not_ge hy
+  · filter_upwards [Valued.locally_const h0] with y hy
+    rw [Set.mem_compl_iff, Set.mem_ofPred_eq, not_le, normalizedAbs, hy]
+    exact hx
+
+/-- The closed balls `{x : |x|_v ≤ c}` of `K_v` at a finite place are compact: such a ball lies in
+`t 𝒪_v` for `t ∈ K_v` with `|t|_v = q_v^n ≥ c` (the valuation of `K_v` is onto,
+`HeightOneSpectrum.valuedAdicCompletion_surjective`), the image of the compact `𝒪_v`
+(`HeightOneSpectrum.instCompactSpaceAdicCompletionIntegers`). The proof names the topological ring
+structure `Place.instIsTopologicalRingCompletion` of `K_v` rather than leaving it to instance
+search, which would find it through the gateway `IsNonarchimedeanLocalField` instance at the
+completions. (Not in NSW; standard: `k_𝔭` is locally compact.) -/
+-- blueprint: thm:idele-class-one-compact
+theorem isCompact_setOf_normalizedAbs_le (v : FinitePlace K) (c : ℝ) :
+    IsCompact {x : v.completion | (v.normalizedAbs x : ℝ) ≤ c} := by
+  set q : ℝ≥0 := (Nat.card (IsLocalRing.ResidueField v.val) : ℝ≥0)
+  have hq : 1 < q := v.one_lt_natCard_residueField
+  -- `t ∈ K_v` with `|t|_v = q ^ n > c`
+  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt c (show (1 : ℝ) < q from hq)
+  obtain ⟨t, ht⟩ := HeightOneSpectrum.valuedAdicCompletion_surjective (R := v.val) K
+    v.toHeightOneSpectrum (WithZero.exp (n : ℤ))
+  have ht0 : t ≠ 0 := by
+    rintro rfl
+    rw [map_zero] at ht
+    exact WithZero.zero_ne_coe ht
+  have htq : v.normalizedAbs t = q ^ n := by
+    rw [normalizedAbs, ht, WithZeroMulInt.toNNReal_neg_apply _ WithZero.exp_ne_zero,
+      WithZero.log_exp, zpow_natCast]
+  have hO : IsCompact (v.integers : Set v.completion) :=
+    isCompact_iff_compactSpace.2
+      (HeightOneSpectrum.instCompactSpaceAdicCompletionIntegers K v.toHeightOneSpectrum)
+  -- the topological ring structure of `K_v`, named (see the docstring)
+  have : IsTopologicalRing v.completion := Place.instIsTopologicalRingCompletion (Sum.inl v)
+  -- the ball lies in `t 𝒪_v`
+  refine (hO.image (continuous_const_mul t)).of_isClosed_subset
+    (v.isClosed_setOf_normalizedAbs_le c) fun x hx ↦ ⟨t⁻¹ * x, ?_, mul_inv_cancel_left₀ ht0 x⟩
+  have hxt : v.normalizedAbs x ≤ v.normalizedAbs t := by
+    rw [htq, ← NNReal.coe_le_coe, NNReal.coe_pow]
+    exact (Set.mem_ofPred_eq ▸ hx).trans hn.le
+  rw [SetLike.mem_coe, ← v.normalizedAbs_le_one_iff, v.normalizedAbs_mul, normalizedAbs,
+    map_inv₀, map_inv₀]
+  exact inv_mul_le_one_of_le₀ hxt (by positivity)
+
+end FinitePlace
+
+namespace Place
+
+/-- The closed balls `{x : |x|_v ≤ c}` of a completion `K_v` are compact: at a finite place
+`FinitePlace.isCompact_setOf_normalizedAbs_le`; at an infinite place `w` the ball
+`{x : ‖x‖^{m_w} ≤ c}` is closed and lies in the closed ball of radius `max c 1`, which is compact
+since `K_w` embeds isometrically onto a closed subset of `ℂ`
+(`InfinitePlace.Completion.isometry_extensionEmbedding`). (Not in NSW; standard: the completions
+are locally compact.) -/
+-- blueprint: thm:idele-class-one-compact
+theorem isCompact_setOf_normalizedAbs_le : ∀ (v : Place K) (c : ℝ),
+    IsCompact {x : v.completion | (v.normalizedAbs x : ℝ) ≤ c}
+  | .inl v, c => v.isCompact_setOf_normalizedAbs_le c
+  | .inr w, c => by
+    have hiso := InfinitePlace.Completion.isometry_extensionEmbedding w
+    have hball : IsCompact (Metric.closedBall (0 : w.Completion) (max c 1)) := by
+      have h : Metric.closedBall (0 : w.Completion) (max c 1) =
+          InfinitePlace.Completion.extensionEmbedding w ⁻¹' Metric.closedBall 0 (max c 1) := by
+        ext x
+        rw [Set.mem_preimage, Metric.mem_closedBall, Metric.mem_closedBall,
+          ← map_zero (InfinitePlace.Completion.extensionEmbedding w), hiso.dist_eq]
+      rw [h]
+      exact hiso.isClosedEmbedding.isCompact_preimage (isCompact_closedBall 0 (max c 1))
+    have hcl : IsClosed {x : w.Completion | ‖x‖ ^ w.mult ≤ c} :=
+      isClosed_le (continuous_norm.pow w.mult) continuous_const
+    -- `‖x‖ ≤ ‖x‖ ^ m_w ≤ c` if `‖x‖ ≥ 1`
+    have hsub : {x : w.Completion | ‖x‖ ^ w.mult ≤ c} ⊆ Metric.closedBall 0 (max c 1) := by
+      intro x hx
+      rw [Set.mem_ofPred_eq] at hx
+      rw [Metric.mem_closedBall, dist_zero_right]
+      by_contra h
+      have h1 : 1 ≤ ‖x‖ := (le_max_right c 1).trans (le_of_not_ge h)
+      exact h (le_max_of_le_left ((le_self_pow₀ h1 InfinitePlace.mult_pos.ne').trans hx))
+    have heq : {x : w.Completion | ((‖x‖₊ ^ w.mult : ℝ≥0) : ℝ) ≤ c} =
+        {x : w.Completion | ‖x‖ ^ w.mult ≤ c} := by
+      ext x
+      rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, NNReal.coe_pow, coe_nnNorm]
+    change IsCompact {x : w.Completion | ((‖x‖₊ ^ w.mult : ℝ≥0) : ℝ) ≤ c}
+    rw [heq]
+    exact hball.of_isClosed_subset hcl hsub
+
+/-- `|x|_v ≤ 1` implies `x ∈ 𝒪_v` (`FinitePlace.normalizedAbs_le_one_iff` at a finite place;
+`𝒪_v = K_v` at an infinite place). (NSW VIII §1, implicit.) -/
+-- blueprint: thm:idele-class-one-compact
+theorem mem_integers_of_normalizedAbs_le_one : ∀ (v : Place K) {x : v.completion},
+    v.normalizedAbs x ≤ 1 → x ∈ v.integers
+  | .inl v, x, hx => (v.normalizedAbs_le_one_iff x).1 hx
+  | .inr _, _, _ => trivial
+
+end Place
+
+namespace AdeleRing
+
+/-- **Compact boxes of adèles.** For bounds `c v` with `c v ≤ 1` for almost all places, the adèles
+with `|a_v|_v ≤ c v` at every place form a compact set: the balls `{|x|_v ≤ c v}` are compact
+(`Place.isCompact_setOf_normalizedAbs_le`) and lie in `𝒪_v` when `c v ≤ 1`
+(`Place.mem_integers_of_normalizedAbs_le_one`), so `RestrictedProduct.isCompact_forall_mem`
+applies. (Not in NSW; standard. Used for `C_K^0` compact, NSW VIII §1, before (8.1.25).) -/
+-- blueprint: thm:idele-class-one-compact
+theorem isCompact_setOf_forall_normalizedAbs_le (c : Place K → ℝ)
+    (hc : ∀ᶠ v in Filter.cofinite, c v ≤ 1) :
+    IsCompact {a : AdeleRing K | ∀ v, (v.normalizedAbs (a v) : ℝ) ≤ c v} := by
+  have h := RestrictedProduct.isCompact_forall_mem (R := fun v : Place K ↦ v.completion)
+    (A := fun v ↦ (v.integers : Set v.completion))
+    (B := fun v ↦ {x : v.completion | (v.normalizedAbs x : ℝ) ≤ c v})
+    (fun v ↦ v.isCompact_setOf_normalizedAbs_le (c v))
+    (hc.mono fun v hv x hx ↦ v.mem_integers_of_normalizedAbs_le_one
+      (NNReal.coe_le_one.1 ((Set.mem_ofPred_eq ▸ hx).trans hv)))
+  exact h
+
+/-- **A compact set of adèles contains finitely many principal adèles**: the diagonal image of `K`
+is discrete (`AdeleRing.discreteTopology_principalSubgroup`), hence closed in the Hausdorff `𝔸_K`,
+so it meets a compact set in a compact discrete, i.e. finite, set. (Not in NSW; standard. Used for
+`C_K^0` compact, NSW VIII §1, before (8.1.25).) -/
+-- blueprint: thm:idele-class-one-compact
+theorem finite_setOf_algebraMap_mem [Nonempty (Place K)] {W : Set (AdeleRing K)}
+    (hW : IsCompact W) : {x : K | algebraMap K (AdeleRing K) x ∈ W}.Finite := by
+  have hd := AdeleRing.discreteTopology_principalSubgroup K
+  have : DiscreteTopology (algebraMap K (AdeleRing K)).range.toAddSubgroup := hd
+  have hR : IsClosed ((algebraMap K (AdeleRing K)).range : Set (AdeleRing K)) :=
+    AddSubgroup.isClosed_of_discreteTopology
+      (U := (algebraMap K (AdeleRing K)).range.toAddSubgroup)
+  have hfin : (W ∩ (algebraMap K (AdeleRing K)).range).Finite :=
+    (hW.inter_right hR).finite ⟨DiscreteTopology.of_subset hd Set.inter_subset_right⟩
+  -- `𝔸_K ≠ 0` (there is a place), so `K → 𝔸_K` is injective
+  have : Nontrivial (AdeleRing K) := by
+    obtain ⟨v⟩ := ‹Nonempty (Place K)›
+    exact ⟨⟨0, 1, fun h ↦ zero_ne_one (congrArg (fun a : AdeleRing K ↦ a v) h)⟩⟩
+  exact (hfin.preimage (algebraMap K (AdeleRing K)).injective.injOn).subset
+    fun x hx ↦ ⟨hx, x, rfl⟩
+
+end AdeleRing
+
+namespace IdeleGroup
+
+/-- `|α_v|_v ≠ 0` for an idèle `α`. (NSW VIII §1, implicit.) -/
+-- blueprint: thm:idele-class-one-compact
+theorem normalizedAbs_apply_ne_zero (α : IdeleGroup K) (v : Place K) :
+    v.normalizedAbs ((α : AdeleRing K) v) ≠ 0 :=
+  v.normalizedAbs_ne_zero (component K v α).ne_zero
+
+/-- `log |(αβ)_v|_v = log |α_v|_v + log |β_v|_v`. (NSW VIII §1, implicit.) -/
+-- blueprint: thm:idele-class-one-compact
+theorem log_normalizedAbs_mul (α β : IdeleGroup K) (v : Place K) :
+    Real.log (v.normalizedAbs (((α * β : IdeleGroup K) : AdeleRing K) v)) =
+      Real.log (v.normalizedAbs ((α : AdeleRing K) v)) +
+        Real.log (v.normalizedAbs ((β : AdeleRing K) v)) := by
+  rw [← Real.log_mul (NNReal.coe_ne_zero.2 (normalizedAbs_apply_ne_zero α v))
+    (NNReal.coe_ne_zero.2 (normalizedAbs_apply_ne_zero β v)), ← NNReal.coe_mul,
+    ← v.normalizedAbs_mul]
+  rfl
+
+/-- `log |(α⁻¹)_v|_v = -log |α_v|_v`. (NSW VIII §1, implicit.) -/
+-- blueprint: thm:idele-class-one-compact
+theorem log_normalizedAbs_inv (α : IdeleGroup K) (v : Place K) :
+    Real.log (v.normalizedAbs (((α⁻¹ : IdeleGroup K) : AdeleRing K) v)) =
+      -Real.log (v.normalizedAbs ((α : AdeleRing K) v)) := by
+  have h := log_normalizedAbs_mul α⁻¹ α v
+  rw [inv_mul_cancel, Units.val_one] at h
+  have h1 : Real.log (v.normalizedAbs ((1 : AdeleRing K) v)) = 0 := by
+    rw [show (1 : AdeleRing K) v = 1 from rfl, v.normalizedAbs_one, NNReal.coe_one, Real.log_one]
+  linarith
+
+/-- For an `S`-idèle `β` with `S ⊇ S_∞`, `∑_{v ∈ S} log |β_v|_v = log |β|`: `|β_v|_v = 1` outside
+`S` (`mulSupport_normalizedAbs_subset`). (NSW VIII §1, before (8.1.25).) -/
+-- blueprint: thm:idele-class-one-compact
+theorem sum_log_normalizedAbs {S : Finset (Place K)} (hS : infinitePlaces K ⊆ S)
+    {β : IdeleGroup K} (hβ : β ∈ sIdeles K S) :
+    ∑ v ∈ S, Real.log (v.normalizedAbs ((β : AdeleRing K) v)) =
+      Real.log (absValue K β : ℝ≥0) := by
+  rw [coe_absValue_apply, finprod_eq_prod_of_mulSupport_subset _
+    (mulSupport_normalizedAbs_subset hS hβ), NNReal.coe_prod,
+    Real.log_prod fun v _ ↦ NNReal.coe_ne_zero.2 (normalizedAbs_apply_ne_zero β v)]
+
+/-- For an `S`-idèle `β` of absolute value `1` (`S ⊇ S_∞`) and `v₀ ∈ S`, a bound
+`|log |β_v|_v| ≤ M` at the places `v ∈ S` other than `v₀` gives `|log |β_v|_v| ≤ #S · M` at all
+`v ∈ S`: the logarithms over `S` sum to `log |β| = 0` (`sum_log_normalizedAbs`). (NSW VIII §1,
+before (8.1.25): the product formula.) -/
+-- blueprint: thm:idele-class-one-compact
+theorem abs_log_normalizedAbs_le {S : Finset (Place K)} (hS : infinitePlaces K ⊆ S)
+    {β : IdeleGroup K} (hβ : β ∈ sIdeles K S) (hβ1 : absValue K β = 1) {v₀ : Place K}
+    (hv₀ : v₀ ∈ S) {M : ℝ} (hM : 0 ≤ M)
+    (h : ∀ v ∈ S, v ≠ v₀ → |Real.log (v.normalizedAbs ((β : AdeleRing K) v))| ≤ M) :
+    ∀ v ∈ S, |Real.log (v.normalizedAbs ((β : AdeleRing K) v))| ≤ S.card * M := by
+  classical
+  set f : Place K → ℝ := fun v ↦ Real.log (v.normalizedAbs ((β : AdeleRing K) v))
+  have hcard : (1 : ℝ) ≤ S.card := by exact_mod_cast Finset.card_pos.2 ⟨v₀, hv₀⟩
+  intro v hv
+  by_cases hvv₀ : v = v₀
+  · -- `f v₀ = - ∑_{v ∈ S ∖ {v₀}} f v`, the sum of all `f v` being `log |β| = 0`
+    subst hvv₀
+    have hsum := sum_log_normalizedAbs hS hβ
+    rw [hβ1, Units.val_one, NNReal.coe_one, Real.log_one, ← Finset.add_sum_erase S _ hv] at hsum
+    have hfv : f v = -∑ w ∈ S.erase v, f w := by linarith
+    calc |f v| = |∑ w ∈ S.erase v, f w| := by rw [hfv, abs_neg]
+      _ ≤ ∑ w ∈ S.erase v, |f w| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ (S.erase v).card • M := Finset.sum_le_card_nsmul _ _ _ fun w hw ↦
+          h w (Finset.mem_of_mem_erase hw) (Finset.ne_of_mem_erase hw)
+      _ ≤ S.card * M := by
+          rw [nsmul_eq_mul]
+          exact mul_le_mul_of_nonneg_right (by exact_mod_cast Finset.card_erase_le) hM
+  · exact (h v hv hvv₀).trans (le_mul_of_one_le_left hM hcard)
+
+/-- For an `S`-idèle `β` with `S ⊇ S_∞` and `|log |β_v|_v| ≤ M` at all `v ∈ S`, `|β_v|_v ≤ c v` at
+every place, for any bounds `c` with `e^M ≤ c v` on `S` and `1 ≤ c v` outside `S` (where
+`|β_v|_v = 1`, `mulSupport_normalizedAbs_subset`). (NSW VIII §1, implicit.) -/
+-- blueprint: thm:idele-class-one-compact
+theorem normalizedAbs_le_of_abs_log_le {S : Finset (Place K)} (hS : infinitePlaces K ⊆ S)
+    {β : IdeleGroup K} (hβ : β ∈ sIdeles K S) {M : ℝ}
+    (h : ∀ v ∈ S, |Real.log (v.normalizedAbs ((β : AdeleRing K) v))| ≤ M) {c : Place K → ℝ}
+    (hcS : ∀ v ∈ S, Real.exp M ≤ c v) (hc : ∀ v ∉ S, 1 ≤ c v) (v : Place K) :
+    (v.normalizedAbs ((β : AdeleRing K) v) : ℝ) ≤ c v := by
+  by_cases hv : v ∈ S
+  · have h0 : (0 : ℝ) < v.normalizedAbs ((β : AdeleRing K) v) :=
+      NNReal.coe_pos.2 (pos_iff_ne_zero.2 (normalizedAbs_apply_ne_zero β v))
+    refine le_trans ?_ (hcS v hv)
+    rw [← Real.log_le_iff_le_exp h0]
+    exact (le_abs_self _).trans (h v hv)
+  · have h1 : v.normalizedAbs ((β : AdeleRing K) v) = 1 := by
+      by_contra h1
+      exact hv (mulSupport_normalizedAbs_subset hS hβ h1)
+    rw [h1, NNReal.coe_one]
+    exact hc v hv
+
+/-- **The `S`-units are cocompact in the `S`-idèles of absolute value `1`.** For a finite nonempty
+set `S ⊇ S_∞` of places there is `M ≥ 0` such that every `S`-idèle `β` of absolute value `1` has,
+for some `S`-unit `x`, `|log |(β x⁻¹)_v|_v| ≤ M` at all `v ∈ S`. (NSW VIII §3 uses the `S`-unit
+theorem; this consequence is not in NSW, it is the core of the compactness of `C_K^0`, NSW VIII §1,
+before (8.1.25).)
+
+Fix `v₀ ∈ S`. The logarithms `ℓ(β) = (log |β_v|_v)_{v ∈ S ∖ {v₀}}` map `K_Sˣ` to a subgroup `L` of
+`ℝ^{S ∖ {v₀}}`. An `S`-unit `x` with `‖ℓ(x)‖ ≤ 1` has `|log |x|_v| ≤ #S` at all `v ∈ S`
+(`abs_log_normalizedAbs_le`, the product formula), so it lies in a compact set of adèles; these
+are finitely many (`AdeleRing.finite_setOf_algebraMap_mem`). Hence `L` is discrete, and `ℓ` has
+finite kernel on `K_Sˣ`, which has rank `#S - 1` (the `S`-unit theorem, `rank_sUnits`), so `L` has
+rank `#S - 1`: a lattice (`IsZLattice.of_finrank_eq`), within a distance `R` of every vector
+(`ZLattice.exists_forall_exists_norm_sub_le`). For `β` take `x` with `‖ℓ(β) - ℓ(x)‖ ≤ R`; then
+`M = #S · R` (`abs_log_normalizedAbs_le`). -/
+-- blueprint: thm:idele-class-one-compact
+theorem exists_forall_exists_mem_sUnits_abs_log_le (S : Finset (Place K))
+    (hS₁ : infinitePlaces K ⊆ S) (hS₂ : S.Nonempty) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ β ∈ sIdeles K S, absValue K β = 1 →
+      ∃ x ∈ sUnits K S, ∀ v ∈ S, |Real.log (v.normalizedAbs
+        (((β * (unitEmbedding K x)⁻¹ : IdeleGroup K) : AdeleRing K) v))| ≤ M := by
+  classical
+  obtain ⟨v₀, hv₀⟩ := hS₂
+  have : Nonempty (Place K) := ⟨v₀⟩
+  set T := S.erase v₀
+  -- `ℓ`: the logarithms of the absolute values at the places of `S` other than `v₀`
+  let ℓ : IdeleGroup K → (T → ℝ) := fun α v ↦
+    Real.log ((v : Place K).normalizedAbs ((α : AdeleRing K) v))
+  have hℓ_mul (α β : IdeleGroup K) : ℓ (α * β) = ℓ α + ℓ β :=
+    funext fun v ↦ log_normalizedAbs_mul α β v
+  have hℓ_inv (α : IdeleGroup K) : ℓ α⁻¹ = -ℓ α :=
+    funext fun v ↦ log_normalizedAbs_inv α v
+  -- the principal idèle of an `S`-unit is an `S`-idèle
+  have hmem (x : sUnits K S) : unitEmbedding K x ∈ sIdeles K S :=
+    (unitEmbedding_mem_sIdeles_iff K S x).2 x.property
+  -- `φ = ℓ` on the `S`-units, a homomorphism `K_Sˣ → ℝ^T`
+  let φ : Additive (sUnits K S) →+ (T → ℝ) :=
+    AddMonoidHom.mk' (fun x ↦ ℓ (unitEmbedding K (Additive.toMul x : sUnits K S))) fun x y ↦ by
+      rw [toMul_add, Subgroup.coe_mul, map_mul, hℓ_mul]
+  -- the `S`-units `x` with `‖φ x‖ ≤ 1` are finitely many: they lie in a compact set of adèles
+  have hfin : {x : Additive (sUnits K S) | ‖φ x‖ ≤ 1}.Finite := by
+    let c : Place K → ℝ := fun v ↦ if v ∈ S then Real.exp (S.card * 1) else 1
+    have hcS (v : Place K) (hv : v ∈ S) : c v = Real.exp (S.card * 1) := ite_eq_left hv
+    have hcS' (v : Place K) (hv : v ∉ S) : c v = 1 := ite_eq_right hv
+    have hW := AdeleRing.isCompact_setOf_forall_normalizedAbs_le c
+      (Filter.eventually_cofinite.2 (S.finite_toSet.subset fun v hv ↦ by
+        by_contra hvS
+        exact hv (hcS' v hvS).le))
+    refine ((AdeleRing.finite_setOf_algebraMap_mem hW).preimage
+      (f := fun x : Additive (sUnits K S) ↦ (((Additive.toMul x : sUnits K S) : Kˣ) : K))
+      fun x _ y _ hxy ↦ Additive.toMul.injective (Subtype.ext (Units.val_injective hxy))).subset
+      fun x hx ↦ ?_
+    have hβ := hmem (Additive.toMul x)
+    have hβ1 := absValue_unitEmbedding K (Additive.toMul x : sUnits K S)
+    refine normalizedAbs_le_of_abs_log_le hS₁ hβ
+      (abs_log_normalizedAbs_le hS₁ hβ hβ1 hv₀ zero_le_one fun v hv hvv₀ ↦ ?_)
+      (fun v hv ↦ (hcS v hv).ge) (fun v hv ↦ (hcS' v hv).ge)
+    have h := (norm_le_pi_norm (φ x) ⟨v, Finset.mem_erase.2 ⟨hvv₀, hv⟩⟩).trans hx
+    rwa [Real.norm_eq_abs] at h
+  -- the image `L = φ(K_Sˣ)` is discrete
+  set f := φ.toIntLinearMap
+  set L := LinearMap.range f
+  have hL : DiscreteTopology L := by
+    refine discreteTopology_of_isOpen_singleton_zero (isOpen_singleton_of_finite_mem_nhds 0
+      (Metric.closedBall_mem_nhds 0 one_pos) ?_)
+    refine (hfin.image fun x ↦ (⟨f x, LinearMap.mem_range_self f x⟩ : L)).subset ?_
+    rintro ⟨y, x, rfl⟩ hy
+    refine ⟨x, ?_, rfl⟩
+    rw [Metric.mem_closedBall, dist_zero_right] at hy
+    exact hy
+  -- of rank `#S - 1`: the kernel of `φ` is finite, and `K_Sˣ` has rank `#S - 1`
+  have hfg : Module.Finite ℤ (Additive (sUnits K S)) :=
+    Module.Finite.iff_addGroup_fg.2 (GroupFG.iff_add_fg.1 (sUnits_fg K S hS₁ ⟨v₀, hv₀⟩))
+  have hker : Module.finrank ℤ (LinearMap.ker f) = 0 := by
+    have : Finite (LinearMap.ker f) := (hfin.subset fun x hx ↦ by
+      rw [Set.mem_ofPred_eq, show φ x = 0 from hx, norm_zero]
+      exact zero_le_one).to_subtype
+    exact Module.finrank_eq_zero_of_rank_eq_zero <| rank_eq_zero_iff.2 fun x ↦ by
+      obtain ⟨n, hn, hnx⟩ := (isOfFinAddOrder_of_finite x).exists_nsmul_eq_zero
+      exact ⟨n, by exact_mod_cast hn.ne', by rw [natCast_zsmul]; exact hnx⟩
+  have hrank : Module.finrank ℤ L = Module.finrank ℝ (T → ℝ) := by
+    have h := LinearMap.finrank_range_add_finrank_ker f
+    rw [hker, add_zero, rank_sUnits K S hS₁ ⟨v₀, hv₀⟩] at h
+    rw [h, Module.finrank_fintype_fun_eq_card, Fintype.card_coe, Finset.card_erase_of_mem hv₀]
+  -- so it is a lattice in `ℝ^T`, and every vector of `ℝ^T` is within `R` of it
+  have := IsZLattice.of_finrank_eq L hrank
+  obtain ⟨R, hR0, hR⟩ := ZLattice.exists_forall_exists_norm_sub_le L
+  refine ⟨S.card * R, mul_nonneg (Nat.cast_nonneg _) hR0, fun β hβ hβ1 ↦ ?_⟩
+  obtain ⟨_, ⟨x, rfl⟩, hγ⟩ := hR (ℓ β)
+  refine ⟨((Additive.toMul x : sUnits K S) : Kˣ), (Additive.toMul x).property, ?_⟩
+  set u := unitEmbedding K (Additive.toMul x : sUnits K S)
+  have hβ' : β * u⁻¹ ∈ sIdeles K S := mul_mem hβ (inv_mem (hmem _))
+  have hβ'1 : absValue K (β * u⁻¹) = 1 := by
+    rw [map_mul, map_inv, hβ1, absValue_unitEmbedding, inv_one, one_mul]
+  refine abs_log_normalizedAbs_le hS₁ hβ' hβ'1 hv₀ hR0 fun v hv hvv₀ ↦ ?_
+  have he : ℓ (β * u⁻¹) = ℓ β - f x := by
+    rw [hℓ_mul, hℓ_inv, ← sub_eq_add_neg]
+    rfl
+  calc |Real.log (v.normalizedAbs (((β * u⁻¹ : IdeleGroup K) : AdeleRing K) v))|
+      = ‖ℓ (β * u⁻¹) ⟨v, Finset.mem_erase.2 ⟨hvv₀, hv⟩⟩‖ := (Real.norm_eq_abs _).symm
+    _ ≤ ‖ℓ (β * u⁻¹)‖ := norm_le_pi_norm _ _
+    _ = ‖ℓ β - f x‖ := by rw [he]
+    _ ≤ R := hγ
+
+end IdeleGroup
+
+namespace IdeleClassGroup
+
+variable (K)
+
+/-- **`C_K^0` is compact.** (NSW VIII §1, before (8.1.25), citing other texts; proof not in NSW.)
+
+Take a finite nonempty `S ⊇ S_∞` with `J_K = Kˣ J_{K,S}`
+(`IdeleGroup.exists_finset_mul_sIdeles_eq_top`) and the bound `M` of
+`IdeleGroup.exists_forall_exists_mem_sUnits_abs_log_le`. The adèles with
+`|a_v|_v ≤ e^M` on `S` and `|a_v|_v ≤ 1` outside `S` form a compact set `W`
+(`AdeleRing.isCompact_setOf_forall_normalizedAbs_le`), the idèles `β` with `β, β⁻¹ ∈ W` a compact
+set `E` (`Units.isCompact_setOf_val_mem_and_val_inv_mem`), and the idèles of absolute value `1` a
+closed set `N`. Every class in `C_K^0` is that of an idèle `α = x z` of absolute value `1`, with
+`x ∈ Kˣ` and `z ∈ J_{K,S}`; then `|z| = 1`, and for the `S`-unit `x'` given by
+`exists_forall_exists_mem_sUnits_abs_log_le`, `β = z x'⁻¹ ∈ E ∩ N` has the same class
+(`IdeleGroup.normalizedAbs_le_of_abs_log_le`). So `C_K^0` is the image of the compact `E ∩ N`.
+Deviation from the blueprint's first sketch (Fujisaki's lemma, by Blichfeldt's principle for the
+Haar measure of `𝔸_K / K`): the `S`-unit theorem and the finiteness of the class group replace the
+Haar measure of `𝔸_K`. -/
+-- blueprint: thm:idele-class-one-compact
+theorem compactSpace_absValueOne : CompactSpace (absValueOne K) := by
+  classical
+  -- `S ⊇ S_∞` nonempty with `J_K = Kˣ J_{K,S}`, and the bound `M` of the `S`-unit lattice
+  obtain ⟨S, hS₁, hS₂, hS⟩ := IdeleGroup.exists_finset_mul_sIdeles_eq_top K
+  have hJ := hS S le_rfl
+  obtain ⟨M, -, hM⟩ := IdeleGroup.exists_forall_exists_mem_sUnits_abs_log_le S hS₁ hS₂
+  -- the compact set `W` of adèles with `|a_v|_v ≤ e^M` on `S` and `|a_v|_v ≤ 1` outside `S`
+  let c : Place K → ℝ := fun v ↦ if v ∈ S then Real.exp M else 1
+  have hcS (v : Place K) (hv : v ∈ S) : c v = Real.exp M := ite_eq_left hv
+  have hcS' (v : Place K) (hv : v ∉ S) : c v = 1 := ite_eq_right hv
+  set W := {a : AdeleRing K | ∀ v, (v.normalizedAbs (a v) : ℝ) ≤ c v}
+  have hW : IsCompact W := AdeleRing.isCompact_setOf_forall_normalizedAbs_le c
+    (Filter.eventually_cofinite.2 (S.finite_toSet.subset fun v hv ↦ by
+      by_contra hvS
+      exact hv (hcS' v hvS).le))
+  -- the compact set `E` of idèles `β` with `β, β⁻¹ ∈ W`, and the closed kernel `N` of `|·|`
+  set E := {u : IdeleGroup K | (u : AdeleRing K) ∈ W ∧ ((u⁻¹ : IdeleGroup K) : AdeleRing K) ∈ W}
+  have hE : IsCompact E := Units.isCompact_setOf_val_mem_and_val_inv_mem hW
+  set N := ((IdeleGroup.absValue K).toMonoidHom.ker : Set (IdeleGroup K))
+  have hN : IsClosed N := isClosed_singleton.preimage (map_continuous (IdeleGroup.absValue K))
+  -- `C_K^0` is the image of `E ∩ N`
+  have heq : (absValueOne K : Set (IdeleClassGroup K)) = QuotientGroup.mk '' (E ∩ N) := by
+    ext c
+    refine ⟨fun hc ↦ ?_, ?_⟩
+    · obtain ⟨α, hα, rfl⟩ := Subgroup.mem_map.1 hc
+      -- `α = x z` with `x ∈ Kˣ` and `z ∈ J_{K,S}`, `|z| = 1`
+      obtain ⟨_, ⟨x, rfl⟩, z, hz, hxz⟩ := Subgroup.mem_sup.1 (hJ ▸ Subgroup.mem_top α)
+      have hz1 : IdeleGroup.absValue K z = 1 := by
+        have h := congrArg (IdeleGroup.absValue K) hxz
+        rw [map_mul, IdeleGroup.absValue_unitEmbedding, one_mul] at h
+        rw [h]
+        exact hα
+      -- `β = z x'⁻¹` for an `S`-unit `x'` has `|log |β_v|_v| ≤ M` on `S`
+      obtain ⟨x', hx', hb⟩ := hM z hz hz1
+      set β := z * (IdeleGroup.unitEmbedding K x')⁻¹
+      have hβ : β ∈ IdeleGroup.sIdeles K S :=
+        mul_mem hz (inv_mem ((IdeleGroup.unitEmbedding_mem_sIdeles_iff K S x').2 hx'))
+      refine ⟨β, ⟨⟨IdeleGroup.normalizedAbs_le_of_abs_log_le hS₁ hβ hb
+          (fun v hv ↦ (hcS v hv).ge) (fun v hv ↦ (hcS' v hv).ge),
+        IdeleGroup.normalizedAbs_le_of_abs_log_le hS₁ (inv_mem hβ)
+          (fun v hv ↦ by rw [IdeleGroup.log_normalizedAbs_inv, abs_neg]; exact hb v hv)
+          (fun v hv ↦ (hcS v hv).ge) (fun v hv ↦ (hcS' v hv).ge)⟩, ?_⟩, ?_⟩
+      · change IdeleGroup.absValue K β = 1
+        rw [map_mul, map_inv, hz1, IdeleGroup.absValue_unitEmbedding, inv_one, one_mul]
+      · -- `β⁻¹ α = x' x` is principal
+        refine QuotientGroup.eq.2 ⟨x' * x, ?_⟩
+        rw [← hxz, map_mul, mul_inv_rev, inv_inv, mul_comm (IdeleGroup.unitEmbedding K x) z,
+          mul_assoc, inv_mul_cancel_left]
+    · rintro ⟨β, ⟨-, hβ⟩, rfl⟩
+      exact Subgroup.mem_map.2 ⟨β, hβ, rfl⟩
+  exact isCompact_iff_compactSpace.1 (heq ▸ (hE.inter_right hN).image QuotientGroup.continuous_mk)
 
 end IdeleClassGroup
 

@@ -268,7 +268,7 @@ Otherwise the two declarations clash: `environment already contains
    with `main`, 325 → 324 on `main` @ `fad94cd` at revision 2, 324 → 323 on `main` @ `5708b6d`,
    323 → 322 on `main` @ `f628403`, 319 → 318 on `main` @ `91319f0`, 286 → 285 on `main` @
    `6d6d9f0`, 269 → 268 on `main` @ `892e280`, 257 → 256 on `main` @ `5eec133`, 248 → 247 on
-   `main` @ `01db45a` + gcft-228) and `python3
+   `main` @ `01db45a` + gcft-228, 247 → 246 on `main` @ `e5f6962` + gcft-228) and `python3
    dashboard/generate.py`, and remove the proposal directory
    `upstream/local-cft/0003-local-pow-index/` (the dashboard counts open proposals).
 
@@ -368,9 +368,13 @@ wrote them. (b) In `LocalIndices.lean`, the deletion hunk's trailing context is 
 instead of `end LocalField`, and gcft-228's new implementation-notes paragraph shifts the later
 hunk. The `def:local-kummer` and module-docstring edits are unchanged. `git apply --check` passes
 with no offset, the plain diff on the gcft-228 tree and the stacked diff on it after 0002's adoption
-diff (which itself still applies, with offsets: 14 lines in `LocalIndices.lean`, 1093 and 1173 in
+diff (which itself still applies, with offsets: 14 lines in `LocalIndices.lean`, 1167 and 1247 in
 `content.tex`). After 0002's diff the plain one fails at `LocalIndices.lean:24` and
-`content.tex:2772`. The compile test and the blueprint checks were redone (next section). The PDF
+`content.tex:2846`. The diffs were first regenerated on `main` @ `01db45a` + gcft-228 and again at
+the gcft-228 worker's merge with `main` @ `e5f6962`, where gcft-124 had added 74 lines above
+`def:local-kummer`; there only the three `content.tex` hunk headers of each diff moved (2772 → 2846,
+2924 → 2998, 2935 → 3009 for the plain one, 2772 → 2846, 2932 → 3006, 2943 → 3017 for the stacked
+one), every `+`/`-` and context line staying the same. The compile test and the blueprint checks were redone (next section). The PDF
 blueprint builds with 162 overfull boxes both un-adopted (`main`'s count) and after the plain diff;
 after 0002's diff and the stacked one it has 163, the extra one in 0002's text of
 `thm:kummer-unramified-criterion` (a long `\texttt` name); no undefined reference in any of the three.
@@ -418,7 +422,7 @@ after 0002's diff and the stacked one it has 163, the extra one in 0002's text o
  surjective `v : Valuation F ℤᵐ⁰` (for `K_P`: Mathlib's `Valued.v`). Both are additive; by
 --- a/blueprint/src/content.tex
 +++ b/blueprint/src/content.tex
-@@ -2772,10 +2772,13 @@
+@@ -2846,10 +2846,13 @@
  \begin{definition}[Local Kummer and Artin--Schreier tools (local-cft)]
  \label{def:local-kummer}
  \lean{LocalField.exists_forall_exists_pow_eq, LocalField.finiteIndex_range_powMonoidHom,
@@ -435,7 +439,7 @@ after 0002's diff and the stacked one it has 163, the extra one in 0002's text o
  \end{definition}
  
  \begin{definition}[Kummer extensions and the Kummer pairing]
-@@ -2924,9 +2927,9 @@
+@@ -2998,9 +3001,9 @@
  $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
  \end{proof}
  
@@ -447,7 +451,7 @@ after 0002's diff and the stacked one it has 163, the extra one in 0002's text o
    LocalField.addVal_eq_neg_log, IsGlobalField.FinitePlace.natCard_residueField_completion,
    IsGlobalField.FinitePlace.index_range_powMonoidHom, MulEquiv.index_range_powMonoidHom,
    Real.rootsOfUnity_le_rootsOfUnity_two, Real.natCard_rootsOfUnity, Real.index_range_powMonoidHom,
-@@ -2935,25 +2938,18 @@
+@@ -3009,25 +3012,18 @@
  \uses{def:local-kummer, def:local-field, def:place, def:global-field, def:idele-norm,
    thm:global-valuation-subring-dvr, thm:finite-place-local-field, def:finite-place-intrinsic,
    def:infinite-place}
@@ -576,13 +580,17 @@ The stacked diff was verified in scratches:
   `IsGlobalField.FinitePlace.index_range_powMonoidHom`. Their `sorryAx` is the gateway's, which is
   not in that scratch (proposal 0001): on the un-adopted tree the kernel trace of both finds
   exactly two sorried declarations, the gateway and this proposal's `LocalField.index_range_powMonoidHom`.
+  The gcft-228 worker's merge with `main` @ `e5f6962` changed `Foundations/IdeleNorm.lean`, in the
+  closure (gcft-124 dropped a redundant public import), so the test was redone on that merged tree
+  after its `lake build` (10984 jobs): all four outputs and the `#print axioms` lines were identical.
 * `scripts/blueprint_dag_check.py` and `scripts/blueprint_anchor.py` pass on the blueprint after
   both adoptions: 223 nodes and 89 `\leanok` on the merged tree with `main` @ `5eec133` (85 with
   `main` @ `892e280`, 222 nodes and 76 with `main` @ `6d6d9f0`, 64 with `main` @ `91319f0`, 62 with `main` @ `f628403`, 61 with `main` @ `5708b6d`, 60 at revision 2,
   and 220 nodes with 50 `\leanok` at the first merge). They also pass with the plain diff alone
   (88 `\leanok`; 84 at `892e280`, 75 at `6d6d9f0`) and on the un-adopted merged tree (88; 84 at
   `892e280`, 75 at `6d6d9f0`). On the gcft-228 tree: 223 nodes and 89 `\leanok` un-adopted, 89 with the plain
-  diff, 90 after both adoptions; `blueprint_anchor.py` OK on each.
+  diff, 90 after both adoptions (90, 90 and 91 after the merge with `main` @ `e5f6962`, which
+  brought gcft-124's `\leanok`); `blueprint_anchor.py` OK on each.
 
 The stacked diff is fenced as `udiff`, so that extracting "the ```` ```diff ```` block" of this
 README still gives the plain diff above.
@@ -632,7 +640,7 @@ README still gives the plain diff above.
  surjective `v : Valuation F ℤᵐ⁰` (for `K_P`: Mathlib's `Valued.v`). Both are additive; by
 --- a/blueprint/src/content.tex
 +++ b/blueprint/src/content.tex
-@@ -2772,12 +2772,15 @@
+@@ -2846,12 +2846,15 @@
  \begin{definition}[Local Kummer and Artin--Schreier tools (local-cft)]
  \label{def:local-kummer}
  \lean{LocalField.exists_forall_exists_pow_eq, LocalField.finiteIndex_range_powMonoidHom,
@@ -651,7 +659,7 @@ README still gives the plain diff above.
  criterion: for $n$ invertible in the residue field, $\mu_n\subseteq K$ and $L=K(\alpha)$ with
  $\alpha^n=a$, $L/K$ is unramified iff $a\in\OO_K^\times K^{\times n}$, and $K(\alpha)=K$ iff
  $a\in K^{\times n}$. (local-cft.)
-@@ -2932,9 +2935,9 @@
+@@ -3006,9 +3009,9 @@
  $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
  \end{proof}
  
@@ -663,7 +671,7 @@ README still gives the plain diff above.
    LocalField.addVal_eq_neg_log, IsGlobalField.FinitePlace.natCard_residueField_completion,
    IsGlobalField.FinitePlace.index_range_powMonoidHom, MulEquiv.index_range_powMonoidHom,
    Real.rootsOfUnity_le_rootsOfUnity_two, Real.natCard_rootsOfUnity, Real.index_range_powMonoidHom,
-@@ -2943,25 +2946,18 @@
+@@ -3017,25 +3020,18 @@
  \uses{def:local-kummer, def:local-field, def:place, def:global-field, def:idele-norm,
    thm:global-valuation-subring-dvr, thm:finite-place-local-field, def:finite-place-intrinsic,
    def:infinite-place}

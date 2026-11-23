@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-124-idele-class-one-compact
 title: "Ch0 Foundations: C_K^0 is compact (Fujisaki)"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-122-idele-norm
@@ -9,6 +9,12 @@ depends_on:
   - gcft-120-adele-discrete-cocompact
   - gcft-119-idele-topology-homeomorph
   - gcft-121-idele-topology-discrete
+  - gcft-131-s-unit-theorem
+  - gcft-132-idele-class-finite-index-s
+  - gcft-127-s-ideles
+  - gcft-129-s-units
+  - gcft-112-adic-locally-compact
+  - gcft-114-global-valuation-subring-dvr
 summary: >
   Prove `IsGlobalField.IdeleClassGroup.compactSpace_absValueOne`.
 description: |
@@ -82,3 +88,103 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-124 worker (2026-11-23): the one sorry proved, axiom-clean ([propext, Classical.choice,
+  Quot.sound] by `#print axioms` for all 20 names of the node, and by the gate's kernel sweep). No
+  sorryAx at all — the pending gateway upstream/local-cft/0001 is NOT reached (the one place where
+  instance search would go through it is named around, see below). Statement unchanged (verbatim:
+  `CompactSpace (absValueOne K)` for `(K : Type*) [Field K] [IsGlobalField K]`). Census -1, the
+  target (Foundations.IdeleNorm 1 -> 0; 255 -> 254 on main @ 5b3436a, 253 -> 252 on main @ 65b527a). No strict marker, no soft change/convert, no
+  seam, no annotation, no dependency proposal.
+
+  ROUTE — a documented deviation from the blueprint sketch (Fujisaki's lemma by Blichfeldt for the
+  Haar measure of A_K/K). That route needs a Haar measure on A_K (or on prod_{v in S} K_v) and its
+  scaling mu(alpha E) = |alpha| mu(E) by ideles, i.e. the local computations mu(pi O_v) = q_v^-1
+  mu(O_v), |z|^2 on C, and a product/Blichfeldt argument; Mathlib has only the abstract
+  `mulEquivHaarChar` (no ring Haar character, nothing for restricted products), so this would be a
+  large measure-theoretic development. Instead the classical proof by the S-unit theorem (NSW cites
+  other texts for the statement), with only in-repo, already-proved inputs:
+  (1) J_K = K^x J_{K,S} for S large (IdeleGroup.exists_finset_mul_sIdeles_eq_top, gcft-132), so C_K^0
+      is the image of the S-ideles of absolute value 1;
+  (2) fix v0 in S; l(beta) = (log|beta_v|_v)_{v in S - v0}; on K_S^x this has finite kernel and
+      discrete image L in R^{S - v0}: an S-unit with ||l(x)|| <= 1 has |log|x|_v| <= #S on all of S
+      (product formula: the logs over S sum to log|x| = 0, IdeleGroup.abs_log_normalizedAbs_le), so
+      it lies in a compact box of adeles, which meets the discrete K in a finite set
+      (AdeleRing.finite_setOf_algebraMap_mem, from gcft-120's discreteTopology_principalSubgroup and
+      gcft-121's T2 instance);
+  (3) rank L = rank K_S^x - 0 = #S - 1 (S-unit theorem IsGlobalField.rank_sUnits / sUnits_fg,
+      gcft-131; rank-nullity over Z) = dim R^{S - v0}, so L is a lattice (IsZLattice.of_finrank_eq,
+      via Mathlib's Real.finrank_eq_int_finrank_of_discrete) and every vector is within R of it
+      (ZLattice.exists_forall_exists_norm_sub_le, ZSpan.fract);
+  (4) so every S-idele beta of absolute value 1 is, modulo K_S^x, an S-idele with |log|beta_v|_v| <=
+      #S R on S (IdeleGroup.exists_forall_exists_mem_sUnits_abs_log_le): beta and beta^-1 lie in the
+      compact box W = {|a_v|_v <= e^M on S, <= 1 off S} (AdeleRing.isCompact_setOf_forall_normalizedAbs_le
+      from RestrictedProduct.isCompact_forall_mem and compact balls Place.isCompact_setOf_normalizedAbs_le),
+      the ideles u with u, u^-1 in W form a compact E (Units.isCompact_setOf_val_mem_and_val_inv_mem,
+      closed embedding embedProduct), and C_K^0 = mk(E ∩ ker|.|) is compact.
+  The route works uniformly for number fields and function fields (no case split in this node: the
+  per-case work is inside the S-unit theorem and the class-group finiteness).
+
+  New declarations (19 helpers, all proved, all `-- blueprint: thm:idele-class-one-compact` and in
+  the node's \lean{} list, directly above their user compactSpace_absValueOne, in a new section
+  "### C_K^0 is compact" of Foundations/IdeleNorm.lean between `absValueOne` and the splitting
+  section; no existing declaration moved or changed): Mathlib-shaped RestrictedProduct.isCompact_forall_mem,
+  Units.isCompact_setOf_val_mem_and_val_inv_mem, IsZLattice.of_finrank_eq,
+  ZLattice.exists_forall_exists_norm_sub_le; IsGlobalField.FinitePlace.{one_lt_natCard_residueField,
+  normalizedAbs_le_one_iff, isClosed_setOf_normalizedAbs_le, isCompact_setOf_normalizedAbs_le},
+  IsGlobalField.Place.{isCompact_setOf_normalizedAbs_le, mem_integers_of_normalizedAbs_le_one},
+  IsGlobalField.AdeleRing.{isCompact_setOf_forall_normalizedAbs_le, finite_setOf_algebraMap_mem},
+  IsGlobalField.IdeleGroup.{normalizedAbs_apply_ne_zero, log_normalizedAbs_mul, log_normalizedAbs_inv,
+  sum_log_normalizedAbs, abs_log_normalizedAbs_le, normalizedAbs_le_of_abs_log_le,
+  exists_forall_exists_mem_sUnits_abs_log_le}.
+  Gateway avoidance: in FinitePlace.isCompact_setOf_normalizedAbs_le, `continuous_const_mul t` on
+  K_v synthesised `SeparatelyContinuousMul` THROUGH the sorried gateway IsNonarchimedeanLocalField
+  instance (scratch #print axioms showed sorryAx); the proof names
+  `Place.instIsTopologicalRingCompletion (Sum.inl v)` as a local instance (the gcft-118/121 lesson),
+  after which everything is axiom-clean.
+
+  Imports of Foundations/IdeleNorm.lean: + `import GlobalClassFieldTheory.Foundations.SUnits`
+  (private: the S-unit theorem is used in proofs only; no cycle, SUnits imports SIdeles only) and
+  + `public import Mathlib.Algebra.Module.ZLattice.Basic` (IsZLattice in two statements); and, per
+  gcft-121's follow-up note, the redundant `public import Mathlib.Topology.Algebra.Group.Units`
+  dropped (it comes in through AdeleRing.lean) with its module-docstring sentence reworded. Module
+  docstring: Main statements entry extended, one Implementation-notes paragraph (route, deviation,
+  imports, the named instance), References/Tags extended.
+
+  Blueprint thm:idele-class-one-compact: \leanok on statement and proof; \lean{} += the 19 helpers;
+  statement text gains the "on the way" facts (names only in the \lean{} list — the texttt names in
+  the italic statement gave 5 overfull boxes, so the prose describes them instead); the proof
+  environment rewritten to the route above with an explicit "Deviation from the first sketch"
+  paragraph (Fujisaki/Blichfeldt vs the S-unit theorem and why). Proof \uses += thm:s-unit-theorem,
+  thm:idele-class-finite-index-S, def:s-ideles, def:s-units, thm:adic-locally-compact,
+  thm:global-valuation-subring-dvr, def:place, def:infinite-place (statement \uses unchanged);
+  depends_on += the owning tasks gcft-131, gcft-132, gcft-127, gcft-129, gcft-112, gcft-114 (all
+  complete; def:place and def:infinite-place own no task). blueprint_uses_walk --decl on the new
+  names: every edge same-node, direct or reachable-only, 0 unreachable (the walk's overall FAIL line
+  is pre-existing: 7 upstream \lean{} names not in the probe environment, 5 aux-cache artifacts of
+  other nodes). blueprint_dag_check --lean OK (90 \leanok nodes = 36 upstream + 54 in-repo, 508
+  in-repo names axiom-clean; its info line def:global-ramification / def:global-dirichlet-density is
+  pre-existing and unrelated). Blueprint PDF (latexmk from a /tmp copy, merged tree): 58 pages, 0
+  errors, 0 undefined references, 162 overfull boxes = main's 162 (a first wording with the texttt
+  names in the italic statement added 5; reworded).
+
+  Upstream suggestions: new S49 (index row + section; numbered S48 on the branch, S49 since the
+  worker's merge with main @ 01db45a, where gcft-149 had meanwhile taken S48) for the four
+  Mathlib-shaped lemmas
+  (RestrictedProduct.isCompact_forall_mem, Units.isCompact_setOf_val_mem_and_val_inv_mem,
+  IsZLattice.of_finrank_eq, ZLattice.exists_forall_exists_norm_sub_le); `exact?` fails on all four
+  under `import Mathlib` at 6c9a0a07; each elaborates verbatim with a single import (worker probes).
+  No S-number appears in the Lean docstrings (renumbering-proof).
+
+  Downstream: no declaration uses compactSpace_absValueOne yet (grep), so the sorryAx-user count falls
+  by exactly the filled declaration; thm:existence-compact (finiteIndex_of_isOpen_normOne) and
+  thm:congruence-subgroups-basis can now use it.
+
+  Validation (final: branch = main @ 01db45a + gcft-124; main merged three times during the session,
+  @ 5b3436a and @ 65b527a without conflicts, @ 01db45a with bookkeeping conflicts only — S48 -> S49,
+  SUMMARY/baseline regenerated): lake build green (10984 jobs, 0 own-module warnings); dashboard
+  regenerated; sorry_census --set-baseline -> 248 (main's 249 - 1); bash scripts/global-cft-gate.sh
+  -> GLOBAL-CFT GATE PASS (census 248 <= 248, AXIOM SWEEP 1881 decls / 252 sorryAx, 192 notices, 0
+  own-module warnings, 0 strict, pins OK); blueprint_dag_check --lean OK (770 \leanok names
+  resolve, 508 in-repo axiom-clean); blueprint PDF 59 pages, 0 undefined references, 162 overfull
+  boxes = main's 162.

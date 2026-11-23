@@ -187,6 +187,20 @@ notes: |
     patch-ids identical): un-adopted and 0002-only fail "already declared", plain-only compiles with
     2 sorry notices (0002's), both compile with 0; after both, `Place.index_range_powMonoidHom` reaches
     sorryAx through the gateway only. The series and its PASS block are unchanged (no dependency-side
-    change). (ii) Mathlib upstream suggestion S49 (dashboard/upstream-suggestions.md, index row +
+    change). (ii) Mathlib upstream suggestion S50 (S49 at commit b71204c, renumbered at the merge with
+    `main` @ e5f6962, where gcft-124 had taken S49; dashboard/upstream-suggestions.md, index row +
     section): the seven Mathlib-shaped helpers; import-minimal `module` probe (7 imports) elaborates,
     axiom-clean; `exact?` under `import Mathlib` fails on all six statements probed.
+  - MERGES WITH MAIN. `main` moved twice during the task. (1) @ 01db45a (gcft-195, gcft-149, the
+    gcft-227 third review): conflicts only in dashboard/SUMMARY.md and scripts/.sorry-baseline, both
+    regenerated (248 = main's 249 − 1); merged-tree lake build green (10984 jobs, 0 own-module
+    warnings) and GLOBAL-CFT GATE PASS (census 248 <= 248; AXIOM SWEEP 1873 decls / 255 sorryAx;
+    192 sorry notices; 0 strict; pins OK). (2) @ e5f6962 (gcft-124): conflicts in the two generated
+    files (247 = main's 248 − 1) and dashboard/upstream-suggestions.md, where gcft-124 had taken S49:
+    union rule, main's row and section first, this task's entry renumbered S50 (commit b71204c's
+    message says S49). gcft-124 also changed content.tex (+74 lines above def:local-kummer) and
+    Foundations/IdeleNorm.lean (in LocalIndices.lean's closure), so the 0003 adoption diffs were
+    regenerated once more (only the three content.tex hunk headers of each moved; plain and stacked
+    apply with no offset) and the compile test, blueprint checks and PDF counts redone on the merged
+    tree after its lake build — same outputs; \leanok 90 / 90 / 91; overfull 162 (= main's) / 162 /
+    163. Final validation: see the merge commit and the gate run on it.
