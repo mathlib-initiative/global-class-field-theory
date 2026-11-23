@@ -27,7 +27,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S7 | `IsEmpty (NumberField.InfinitePlace K)` in positive characteristic | `NumberTheory/NumberField/InfinitePlace/Basic` | `thm:infinite-place-global` | proposed (proved at gcft-107 → `TechDebt.md` M3, PR-ready with no new import) |
 | S8 | The `S`-unit theorem (`Set.unit K` f.g. of rank `#S − 1`), declared TODO in Mathlib's `SInteger.lean`; the Dedekind lemma "a height-one prime is the radical of a principal ideal when the class group is finite" | `NumberTheory/NumberField/Units/…` / `RingTheory/DedekindDomain/SInteger` | `thm:s-unit-theorem` (sorry-free since gcft-131) | proposed (both halves proved: function fields at gcft-130, ingredients S39; number fields, the Dedekind lemma `HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq` and the `IsGlobalField` assembly at gcft-131, 2026-11-22; proofs ready, axiom-clean; → `TechDebt.md` M32 (M31 on the branch; renumbered at the reviewer's second merge with `main` @ `d9cae2e`, where gcft-118 had taken M31)) |
 | S9 | Non-cyclic Kummer theory (`K(Δ^{1/n})`, the Kummer pairing, `[L:K] = [Δ:Kˣⁿ]`) | `FieldTheory/KummerExtension` | `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` | proposed (all three nodes proved here, gcft-221–225: hard node 4 closed; one PR together with local-cft's M10, see **Coordinate with**) |
-| S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension` (sorry-free since gcft-144), `thm:local-degree` | proposed (Dedekind-form `FiniteDimensional`/`ValuativeExtension` drafted sorry-free, gcft-143; specialisation to places of fields sorry-free, gcft-144; `e f` open) |
+| S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`, `∑_{w∣v} [L_w:K_v] = [L:K]`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension` (sorry-free since gcft-144), `thm:local-degree` (sorry-free since gcft-145) | proposed (Dedekind-form `FiniteDimensional`/`ValuativeExtension` drafted sorry-free, gcft-143; specialisation to places of fields sorry-free, gcft-144; `[L_w:K_v] = e f` in the Dedekind form and the sum formula sorry-free, gcft-145) |
 | S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions); infinite places: `NumberTheory/NumberField/Completion/Ramification`, `Analysis/Normed/Field/WithAbs` | `thm:decomposition-equiv-local-galois`, `thm:arch-galois` (sorry-free since gcft-152) | proposed (infinite-place half proved at gcft-152, with the generic `AbsoluteValue.Completion.congr` → `TechDebt.md` M15, PR-ready — both import-minimal probes re-run by the reviewer, 2026-11-22; finite half open) |
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group` (sorry-free since gcft-331), `thm:ray-class-group-finite` (sorry-free since gcft-332) | proposed (whole file proved here → `TechDebt.md` M11; PR = move, after M10) |
@@ -489,9 +489,26 @@ pinned Mathlib `6c9a0a07`.
   Mathlib these ride with the intrinsic finite places (S14 / `TechDebt.md` M16, which restates them on
   `{A : ValuationSubring K // IsDiscreteValuationRing A}`); Mathlib's own vocabulary (`HeightOneSpectrum`) needs only
   the Dedekind form above.
-- **Retires here.** `def:local-extension` (sorry-free and axiom-clean since gcft-144), `thm:local-degree`.
+- **Local degrees (gcft-145, sorry-free and axiom-clean).** Dedekind form, for any Dedekind `A ⊆ B`, `w ∣ v`, `L / K`
+  finite (no finiteness of residue fields, no separability):
+  `finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg` (`[L_w : K_v] = e(w|v) f(w|v)`), via
+  `adicCompletionIntegers.algebraOfLiesOver` (the local map `𝒪_v → 𝒪_w`, a non-instance `def`),
+  `adicCompletionIntegers.moduleFinite_of_liesOver` (`𝒪_w` is a finite `𝒪_v`-module: the coordinates in a
+  `K_v`-basis of `L_w` are continuous, so they map `c 𝒪_w` into `𝒪_vⁿ`) and Mathlib's
+  `Ideal.sum_ramification_inertia_eq_finrank` for `𝒪_v → 𝒪_w`, whose only prime over `𝔪_v` is `𝔪_w`;
+  `adicCompletion.finrank_le_of_liesOver` (`[L_w : K_v] ≤ [L : K]`, the span argument of
+  `finiteDimensional_of_liesOver`); and the local helpers `adicCompletion.isRankOneDiscrete`,
+  `isDiscreteValuationRing_adicCompletionIntegers` (both proved by Mathlib in `NumberField/Completion/FinitePlace.lean`
+  and restated because `PlacesOver.lean` does not import it — they retire with the relocation above) and
+  `adicCompletionIntegers.exists_uniformizer`. The sum formula `IsGlobalField.Place.sum_localDegree_eq`
+  (`∑_{w∣v} [L_w : K_v] = [L : K]` for global fields, every finite `L / K`) is stated on the intrinsic places, so for
+  Mathlib it rides with S14 (`TechDebt.md` M16); its separable finite-place case is the Dedekind-form statement plus
+  Mathlib's sum formula for the integral closure, the inseparable case uses `[L : Lᵖ] = p` for global fields (S39).
+- **Retires here.** `def:local-extension` (sorry-free and axiom-clean since gcft-144), `thm:local-degree`
+  (sorry-free and axiom-clean since gcft-145).
 - **Status.** proposed (the Dedekind-form `FiniteDimensional` / `ValuativeExtension` part drafted and reviewer-verified,
-  see `TechDebt.md` M6; the place-level specialisation sorry-free, gcft-144; `[L_w:K_v] = e f` open, gcft-145)
+  see `TechDebt.md` M6; the place-level specialisation sorry-free, gcft-144; `[L_w:K_v] = e f` and the sum formula
+  sorry-free, gcft-145)
 
 ### S11 — decomposition groups are local Galois groups
 - **Target.** `Mathlib/NumberTheory/RamificationInertia/HilbertTheory.lean` (with S10).
