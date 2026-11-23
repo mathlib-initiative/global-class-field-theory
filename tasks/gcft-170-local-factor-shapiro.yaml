@@ -144,9 +144,10 @@ notes: |
   `groupCohomology.coindIsoOfInjective`, `groupCohomology.coindIso_hom_eq_map`,
   `groupCohomology.coindIsoOfInjective_hom_eq_map`, `TateCohomology.tateCohomologyFintypeIso`,
   `TateCohomology.tateCohomologyCoindIsoOfInjective`. The six general ones are recorded as upstream
-  suggestion S55 (`dashboard/upstream-suggestions.md`: (a)–(c) Mathlib, (d) the Tate pair a CFT_clean
+  suggestion S56 (`dashboard/upstream-suggestions.md`: (a)–(c) Mathlib, (d) the Tate pair a CFT_clean
   candidate; import-minimal `module` probe of (a)–(b) over Mathlib's GroupCohomology/Shapiro +
-  Functoriality, 0 warnings). Blueprint: node statement adds the restriction-then-projection
+  Functoriality, 0 warnings). Filed as S55 on the branch (commit `197207a`'s message says S55), S56
+  since the merge with `main` @ `2df8545`, where gcft-228 had meanwhile taken S55. Blueprint: node statement adds the restriction-then-projection
   description; proof rewritten to the construction; proof `\uses{def:galois-units-rep,
   def:tate-toolkit, thm:decomposition-equiv-local-galois}` (carriers: `groupCohomology.coindIso` /
   `mapIso`, `TateCohomology.tateSh`, `Place.restrictGal_injective`).
@@ -182,6 +183,17 @@ notes: |
   `#lint` on the module: 2 findings, both pre-existing gcft-169 declarations (`Place.restrictGal_commutes`:
   unused `[IsGlobalField K]`; `localUnitsRepIsoCoind`: the pinned unused `[IsGlobalField L]`), none
   from this task's declarations; left alone (not this task's declarations).
+
+  Sync with main (2026-11-23): `main` @ `2df8545` (gcft-204-idele-class-s-ses, gcft-228-place-pow-index
+  + their ledger and review-merge commits) merged as one merge commit — conflicts in bookkeeping only:
+  `dashboard/upstream-suggestions.md` (both sides took S55: main's gcft-228 row and section kept first,
+  this task's renumbered S56 with the renumbering recorded in its header and status), `dashboard/SUMMARY.md`
+  regenerated and `scripts/.sorry-baseline` re-set on the merged tree after `lake build` (160 = main's
+  162 − 2; the SUMMARY diff against main is exactly this task's: total 162 -> 160,
+  IdeleCohomology.LocalFactors 3 -> 1). `TechDebt.md`, `blueprint/src/content.tex` (different nodes),
+  main's two task files and its three Lean files (FirstInequality/Basic, IdealTheoretic/CongruenceSubgroup,
+  SecondInequality/LocalIndices) auto-merged, no .lean conflict; the merged tree rebuilt them on this
+  branch's `LocalFactors.lean`: `lake build` green (11024 jobs, 0 own-module warnings).
 
   Hand-off: gcft-171 (`tateTrivial_localUnitsRep_of_isUnramifiedIn`) can use `Rep.coindIsoCoindRange`
   to turn `localUnitsRepIsoCoind`'s coinduction along the injective
