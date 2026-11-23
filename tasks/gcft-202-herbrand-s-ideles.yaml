@@ -1,12 +1,15 @@
 schema_version: "1"
 id: gcft-202-herbrand-s-ideles
 title: "Ch4 First inequality: Herbrand quotient of the S-idèles: h(G, J_{L,S}) = ∏_{v∈S} n_v"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-174-s-idele-cohomology
   - gcft-195-arch-herbrand
   - gcft-201-herbrand-induced-upstream
+  - gcft-142-place-action-transitive
+  - gcft-148-decomposition-equiv-local-galois
+  - gcft-144-local-extension-places
 summary: >
   Prove `IdeleGroup.herbrandG_sIdelesRep`.
 description: |
@@ -81,3 +84,51 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-202 worker (2026-11-24, on main @91f45ed): DONE — the listed sorry is gone, axiom-clean; census 121 -> 120
+  (-1, the target). `IsGlobalField.IdeleGroup.herbrandG_sIdelesRep`, signature byte-identical to the scaffold's,
+  proved along the blueprint sketch (NSW (8.1.1) proof, not in NSW):
+  - `#Ĥⁿ(G, J_{L,S}) = ∏_{v ∈ S} #Ĥⁿ(Gal(L_w/K_v), L_wˣ)` for n = 0, -1: `Nat.card_congr` along gcft-174's
+    `tateCohomologySIdelesIso K L S hS₁ hS₂ n ≪≫ ModuleCat.piIsoPi _`, then `Nat.card_pi`, `Nat.cast_prod`; in ℚ the
+    quotient of the two products is the product of the quotients (`Finset.prod_div_distrib`, valid for all values,
+    `#` of an infinite group being 0), so h(G, J_{L,S}) = ∏_{v ∈ S} h(Gal(L_w/K_v), L_wˣ) (`Finset.prod_coe_sort`).
+  - Each `Gal(L_w/K_v)` (w = `Place.over L v`) is cyclic: `isCyclic_of_injective` along gcft-148's
+    `Place.restrictGal_injective`; then gcft-195's `Place.herbrandG_units` gives h(Gal(L_w/K_v), L_wˣ) = n_v at every
+    place (with `letI := IsCyclic.commGroup` on the local group, rem:lean-conventions item 12).
+  - Definedness from the value: ∏ n_v ≠ 0 (`Module.finrank_pos`, `L_w/K_v` finite by gcft-144's
+    `Place.finiteDimensional_completion`).
+  - Two sorry-free helpers on CFT_clean's `herbrandG`, anchored `-- blueprint: thm:herbrand-s-ideles`, immediately
+    above their user: `groupCohomology.herbrandG_ne_zero_iff` (h(G, A) ≠ 0 ↔ HerbrandGDefined A: `Nat.card` of an
+    infinite type is 0 and x / 0 = 0, a finite Tate group is nonempty) and
+    `groupCohomology.herbrandG_eq_natCard_div_natCard` (h(G, A) computed with any `Fintype G` instance —
+    `tateCohomologySIdelesIso` is stated with Mathlib's `AlgEquiv.fintype`, `herbrandG` with `Fintype.ofFinite`;
+    `Subsingleton.elim`). Pure Herbrand-quotient bookkeeping, CFT_clean migration candidates (like gcft-208's
+    `herbrandG_pi` / `herbrandG_quotient_of_finite` / `herbrandG_prod`); no proposal filed, no Mathlib ask.
+  - Why not `groupCohomology.herbrandG_pi` (the gcft-208 review's suggestion for this node): it is for a finite family
+    of `G`-modules, while `tateCohomologySIdelesIso` lands in a product of LOCAL Tate groups over the different groups
+    `Gal(L_w/K_v)`, and `J_{L,S}` itself is not a finite product of `G`-modules (the factor ∏_{v ∉ S} U_L(v)); the
+    orders are multiplied directly instead (one `rw` chain).
+  - Blueprint: `thm:herbrand-s-ideles` `\leanok` on statement and proof; `\lean{}` += the 2 helpers (3 names); statement
+    text += definedness, n_v for the chosen place, the two helper facts; proof text expanded (the Lean route, the
+    Fintype bridge). `\uses` audited against the kernel (`blueprint_uses_walk.py --decl`): statement
+    `thm:herbrand-induced` -> `def:herbrand` (`herbrandG_coind` is not used — Shapiro is inside
+    `thm:s-idele-cohomology`; `herbrandG` / `HerbrandGDefined` occur in the statement); proof
+    `\uses{thm:place-action-transitive, thm:decomposition-equiv-local-galois, def:local-extension}` = the proof-only
+    kernel hits (`Place.liesOver_over`, `Place.restrictGal(_injective)`, `Place.finiteDimensional_completion`),
+    reachable-only before, `direct` now; `depends_on` += their owners gcft-142, gcft-148, gcft-144 (all complete);
+    gcft-201 kept (complete; its edge was the one removed). Module docstring (Main statements, Implementation notes).
+  - Pending upstream: none reached — `#print axioms` of all 3 names `[propext, Classical.choice, Quot.sound]` (the three
+    dependency changes the task text lists — the gateway instance, `tateCohomologyPiIso`, `herbrandG_coind` — landed at
+    the 2026-11-23 pin bump), hence `\leanok` now.
+  - Debt: 0 strict, 0 soft added (no `change` / `convert` / `erw` / `set_option` / seam). Inherited (CFT_clean): the
+    `tateCohomologySIdelesIso` closure, unchanged exposure since gcft-174; `herbrandG` itself (FiniteCyclic/HerbrandG).
+  Validation (main @91f45ed + gcft-202): `lake build` green (11032 jobs, 0 own-module warnings, 112 sorry notices);
+  `#lint in GlobalClassFieldTheory.FirstInequality.Basic` 0 errors (11 declarations, 15 linters);
+  `blueprint_dag_check.py` OK and `--lean` OK (1232 `\leanok` names = 283 reused + 949 in-repo, +3 = this node's;
+  140 `\leanok` nodes; critical-path depth 29 -> 28, the node was on it); `blueprint_uses_walk.py` 0 real unreachable
+  pairs (main's 6 aux-cache artifacts, 3 unanchored, and the 5 upstream names unknown to the probe; every hit of
+  `herbrandG_sIdelesRep` same-node, direct or reachable-only; `--deep`: no pair involves this node); blueprint PDF 76
+  pages, 0 undefined references, 178 overfull boxes = main's (identical widths);
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 120 <= 120, dashboard fresh, aggregator OK, AXIOM
+  SWEEP 2525 project decls / 128 sorryAx (main 2523 / 129), anchoring OK, naming lint OK, 0 own-module warnings,
+  0 strict, pins OK).

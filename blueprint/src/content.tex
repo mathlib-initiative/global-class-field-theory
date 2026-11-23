@@ -3442,15 +3442,39 @@ Shapiro in degrees $0$ and $-1$ (\texttt{TateCohomology.tateSh}).
 
 \begin{theorem}[Herbrand quotient of the $S$-id\`eles]
 \label{thm:herbrand-s-ideles}
-\lean{IsGlobalField.IdeleGroup.herbrandG_sIdelesRep}
-\uses{thm:s-idele-cohomology, def:herbrand-local, thm:arch-herbrand, thm:herbrand-induced}
+\lean{IsGlobalField.IdeleGroup.herbrandG_sIdelesRep, groupCohomology.herbrandG_ne_zero_iff,
+  groupCohomology.herbrandG_eq_natCard_div_natCard}
+\leanok
+\uses{thm:s-idele-cohomology, def:herbrand, def:herbrand-local, thm:arch-herbrand}
 If $S\supseteq\Sinf$ is finite and contains the places ramified in $L$, then
-$h(G,J_{L,S})=\prod_{v\in S}n_v$. (Proof of NSW (8.1.1), not in NSW.)
+$h(G,J_{L,S})=\prod_{v\in S}n_v$ (in particular $h(G,J_{L,S})$ is defined), with $n_v=[L_w:K_v]$ for
+the chosen place $w\mid v$. (Proof of NSW (8.1.1), not in NSW.) On the way, for a finite abelian group
+$G$ and a $G$-module $A$: $h(G,A)\neq0$ iff $h(G,A)$ is defined, as $h(G,A)=0$ as soon as one of the
+two Tate cohomology groups is infinite; and $h(G,A)$ may be computed with any \texttt{Fintype}
+instance on $G$.
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:place-action-transitive, thm:decomposition-equiv-local-galois, def:local-extension}
 By Theorem~\ref{thm:s-idele-cohomology}, $\Hhat^q(G,J_{L,S})=\bigoplus_{v\in S}\Hhat^q(G_w,L_w^\times)$
 for $q=0,-1$, so $h=\prod_{v\in S}h(G_w,L_w^\times)=\prod_{v\in S}n_v$
 (\texttt{IsGlobalField.Place.herbrandG\_units}).
+
+In detail. Theorem~\ref{thm:s-idele-cohomology} gives
+$\Hhat^q(G,J_{L,S})\cong\prod_{v\in S}\Hhat^q(\Gal(L_w/K_v),L_w^\times)$ for the chosen places $w\mid v$
+(Theorem~\ref{thm:place-action-transitive}), so for $q=0,-1$ the order of $\Hhat^q(G,J_{L,S})$ is the
+product over $v\in S$ of the orders of the local Tate cohomology groups, with the convention that an
+infinite group has order $0$. The local groups $\Gal(L_w/K_v)$ differ from place to place, so the
+product formula for the Herbrand quotients of a family of $G$-modules does not apply; but in $\Q$ the
+quotient of two products is the product of the quotients, whatever the values, so
+$h(G,J_{L,S})=\prod_{v\in S}h(\Gal(L_w/K_v),L_w^\times)$. Each $\Gal(L_w/K_v)$ is cyclic, as
+restriction embeds it in the cyclic group $G$ (Theorem~\ref{thm:decomposition-equiv-local-galois}), and
+$h(\Gal(L_w/K_v),L_w^\times)=[L_w:K_v]$ at every place (Theorem~\ref{thm:arch-herbrand}, by
+Definition~\ref{def:herbrand-local} at the finite places). The product of the local degrees is
+nonzero, $L_w/K_v$ being finite (Definition~\ref{def:local-extension}), hence $h(G,J_{L,S})$ is defined.
+In Lean the cohomology of the $S$-id\`eles is stated with Mathlib's \texttt{Fintype} instances on
+the Galois groups, and CFT\_clean's Herbrand quotient with \texttt{Fintype.ofFinite}
+(Definition~\ref{def:herbrand}); \texttt{Fintype} being a subsingleton, the two agree.
 \end{proof}
 
 \begin{definition}[$S$-units as a representation]
