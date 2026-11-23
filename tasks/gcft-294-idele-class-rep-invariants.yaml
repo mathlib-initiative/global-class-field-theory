@@ -148,5 +148,7 @@ notes: |
   probe are main's; every hit of the node's names is same-node, direct or reachable-only); blueprint PDF 75 pages,
   0 undefined references, 178 overfull boxes = main's (identical widths); S63 import-minimal `module` probe over
   `Mathlib.Algebra.Colimit.Module` alone, 0 warnings, axiom-clean, `exact?` gap under `import Mathlib`; dashboard
-  regenerated, baseline re-set to 131; gate: see below. No strict marker, no `erw`/`change`/`convert`/`set_option`
+  regenerated, baseline re-set to 131; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 131 <= 131,
+  dashboard fresh, aggregator OK, AXIOM SWEEP 2424 project decls / 137 sorryAx, anchoring OK, naming lint OK,
+  0 own-module warnings, 0 strict, pins OK). No strict marker, no `erw`/`change`/`convert`/`set_option`
   added; the module carries no marker.
