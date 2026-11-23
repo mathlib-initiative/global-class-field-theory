@@ -157,3 +157,15 @@ notes: |
   other nodes (`IsCyclotomicExtension.Rat.*`, `IsDecompositionField`, `Set.unit*`), also on main; blueprint PDF
   (`latexmk -pdf print.tex`): 0 undefined references, overfull boxes 172 = main's (identical set; the statement was
   reworded until no new box appeared).
+
+  Sync with main @ 636fc23 (gcft-171-local-units-unramified-trivial; merge 4559ff3): conflicts only in
+  bookkeeping — dashboard/upstream-suggestions.md (both sides added S57: main's gcft-171 Mackey entry kept as
+  S57, this task's entry renumbered S58 with its S12 references), SUMMARY regenerated and baseline re-set after
+  lake build to 154 = main's 156 − 2 (the SUMMARY diff against main is exactly this task's: total 156 -> 154,
+  SecondInequality.Basic 7 -> 5); no .lean conflict. Final validation on the merged tree: `lake build` green
+  (11024 jobs, 0 own-module warnings); `bash scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS (census
+  154 <= 154, AXIOM SWEEP 2309 decls / 156 sorryAx — main's 2299 / 158 plus this task's 10 names minus its 2
+  sorries — own-module warnings 0, 0 strict, pins OK); `blueprint_dag_check.py --lean` OK (1079 \leanok names =
+  282 upstream + 797 in-repo, all axiom-clean); the node's 10 names `#print axioms` =
+  `[propext, Classical.choice, Quot.sound]`; uses walk 0 real unreachable pairs (unanchored 43 = main's); PDF:
+  0 undefined references, overfull boxes 171 = main's (identical set).
