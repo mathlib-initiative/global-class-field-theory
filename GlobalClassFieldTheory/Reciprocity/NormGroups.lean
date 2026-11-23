@@ -42,7 +42,9 @@ section `ℝ_{>0} → C_K` of the absolute value at an infinite place
 so `C_K = C_K^0 · H` and `[C_K : H] = [C_K^0 : C_K^0 ∩ H]`. This is the blueprint's route (an open
 subgroup contains `ℝ_{>0}`, which has no proper open subgroups, so it is determined by its
 intersection with `C_K^0`), with the splitting `C_K ≅ C_K^0 × ℝ_{>0}`
-(`IsGlobalField.IdeleClassGroup.absValueOneProdEquiv`) used through its section only.
+(`IsGlobalField.IdeleClassGroup.absValueOneProdEquiv`) used through its section only. The
+connectedness of `ℝ≥0ˣ` (`NNReal.instConnectedSpaceUnits`) is a Mathlib-shaped gap, stated in the
+namespace Mathlib would use and recorded in `dashboard/upstream-suggestions.md`.
 
 ## References
 
