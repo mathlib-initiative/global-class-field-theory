@@ -1,13 +1,18 @@
 schema_version: "1"
 id: gcft-204-idele-class-s-ses
 title: "Ch4 First inequality: The S-unit sequence 0 → L_Sˣ → J_{L,S} → C_L → 0"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-203-s-units-rep
   - gcft-172-s-idele-rep
   - gcft-132-idele-class-finite-index-s
   - gcft-166-idele-class-ses
+  - gcft-129-s-units
+  - gcft-162-idele-galois-action-adeles
+  - gcft-163-idele-galois-action-classes
+  - gcft-114-global-valuation-subring-dvr
+  - gcft-127-s-ideles
 summary: >
   Fill `IdeleClassGroup.sUnitsShortComplex` (4 obligations) and prove its short exactness.
 description: |
@@ -78,4 +83,58 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 5 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 5 in 2 declaration(s).
+
+  Worker session (2026-11-23, base `main` @ `662f96b`): COMPLETE — the 5 listed sorries filled, axiom-clean; both
+  pinned signatures and the scaffold's explicit data (the maps `unitEmbedding L` codomain-restricted and
+  `QuotientGroup.mk'` on `J_{L,S}`) unchanged, no `Classical.choice` data.
+  - `IsGlobalField.IdeleClassGroup.sUnitsShortComplex` (4 obligations): the `codRestrict` membership is the new
+    `IdeleGroup.unitEmbedding_mem_sIdelesOver_iff` (below); `f`'s `isIntertwining'` goes through the `rfl` pin
+    `coe_toMul_sUnitsRep_ρ_apply` + `IdeleGroup.smul_unitEmbedding` (`Subtype.ext` on `J_{L,S}`), never unfolding
+    `sUnitsRep` (the gcft-203 consumer rule, TechDebt Part II); `g`'s is `rfl` (`sIdelesOver.val_smul`,
+    `IdeleClassGroup.smul_mk`); `zero` is `ext x` + `(QuotientGroup.eq_one_iff _).2 ⟨_, rfl⟩`.
+  - `IsGlobalField.IdeleClassGroup.sUnitsShortComplex_shortExact`: `exact` in the gcft-166 shape (`forget₂ _
+    (ModuleCat ℤ)`, `ShortComplex.moduleCat_exact_iff`, `QuotientGroup.ker_mk'`): an `S`-idèle with trivial class is
+    `unitEmbedding L u`, and `u ∈ L_Sˣ` by the iff; `mono_f` from `IdeleGroup.unitEmbedding_injective`; `epi_g` from
+    `hS` (`Subgroup.mem_sup`: every idèle is `a b`, `a` principal, `b ∈ J_{L,S}`, same class as `b`).
+  - New declarations (in `FirstInequality/Basic.lean`, each `-- blueprint: thm:idele-class-S-ses`, added to the node's
+    `\lean{}`): `IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdelesOver_iff` (`unitEmbedding L x ∈ sIdelesOver K L S ↔
+    x ∈ sUnits L {w | w.comap K ∈ S}`, i.e. `L_Sˣ = Lˣ ∩ J_{L,S}`; the analogue of `unitEmbedding_mem_sIdeles_iff` for
+    the places over `S`, by `mem_sIdelesOver_iff`, `mem_sUnits`, `Submonoid.mem_units_iff` at a generic place — note:
+    `Monoid (Place.completion (Sum.inl v))` does NOT synthesise after a case split, so `mem_units_iff` is rewritten
+    before `rintro (v | w)` — and `FinitePlace.algebraMap_mem_integers_iff`); directly above its user. And the
+    companion `IsGlobalField.IdeleGroup.exists_finset_mul_sIdelesOver_eq_top` (`∃ S₀, ∀ S ⊇ S₀, principalSubgroup L ⊔
+    sIdelesOver K L S = ⊤`: the "S large" of the node's statement, from `exists_finset_mul_sIdeles_eq_top` for `L`
+    with `S₀` the restrictions of its `T₀`, `J_{L,T₀} ≤ J_{L,S}` through `mem_sIdeles` / `mem_sIdelesOver_iff`), placed
+    after `sUnitsShortComplex_shortExact`; it supplies the hypothesis `hS` to gcft-209 (`thm:herbrand-idele-class`,
+    which needs `S` large AND `S ⊇ S_∞ ∪ Ram`: take `S₀ ∪ …`).
+  - Blueprint: `thm:idele-class-S-ses` `\leanok` on its statement and proof; `\lean{}` += the two new names; statement
+    `\uses` += `def:s-units` (`sUnits` in the def's body), `def:idele-galois-action` (`IdeleClassGroup.galRep` in the
+    type, `smul_unitEmbedding` in the body); proof `\uses{thm:global-valuation-subring-dvr, def:s-ideles}`
+    (`FinitePlace.algebraMap_mem_integers_iff`, `mem_sIdeles`); proof text expanded. The four newly used nodes are
+    `\leanok`; `depends_on` += their owners, all complete (gcft-129 `def:s-units`, gcft-162 + gcft-163
+    `def:idele-galois-action`, gcft-114 `thm:global-valuation-subring-dvr`, gcft-127 `def:s-ideles`; all five were
+    already in the `depends_on` closure, so the edges only make the direct `\uses` explicit).
+  - Upstream suggestion S12 (`dashboard/upstream-suggestions.md`): index row (retires-here + status), a new "`S`-unit
+    sequence (gcft-204)" bullet, Retires-here and Status record the node (proved, axiom-clean, `\leanok`).
+  - Axioms: `#print axioms` on the node's 4 names = [propext, Classical.choice, Quot.sound] (4/4; no `sorryAx`, the
+    gateway instance is upstream since the pin bump — no reachability trace needed). `#lint in
+    GlobalClassFieldTheory.FirstInequality.Basic`: 0 errors in 9 declarations, 15 linters.
+  - Census: 184 -> 179 on the base (-5, the target); no debt marker added (strict 0, soft 0); no `set_option`, no
+    `erw`, no `respectTransparency`.
+  - Validation (merged tree = branch `e21484c` + merge of `main` @ `31df640`, commit `694385c`): `lake build` green
+    (11012 jobs, 0 errors, 0 own-module warnings); `python3 dashboard/generate.py` -> 166 sorries, strict 0;
+    `python3 scripts/sorry_census.py --set-baseline` -> 166 (= main's 171 - 5; the SUMMARY diff against main is exactly
+    this task's: total 171 -> 166, `FirstInequality.Basic` 10 -> 5); `python3 scripts/blueprint_dag_check.py --lean` OK
+    (120 `\leanok` nodes = 44 reused + 76 proved in-repo; 1005 `\leanok` names resolve, axiom-clean);
+    `blueprint_uses_walk.py` `--decl` on the 4 names: 0 unreachable / unanchored hits, reviewer walk `unreachable node
+    pairs: 5 (0 real, 5 aux-cache artifacts)` = main's standing five (its FAIL line only from main's 7 standing upstream
+    `\lean{}` names absent from the probe environment); blueprint PDF (`latexmk -pdf print.tex`, scratch copy): 66
+    pages, no undefined reference, 172 overfull boxes = main's; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE
+    PASS (census 166 <= 166, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 2177 decls / 167 sorryAx, anchoring OK,
+    naming OK, 0 own-module warnings, 145 sorry notices, 0 strict, pins OK).
+  - SYNC: `main` moved before the end of the session (`662f96b` -> `31df640`: gcft-150, gcft-320, gcft-165, gcft-169,
+    gcft-197, gcft-268 and their ledger / review-merge commits); one merge (`694385c`), conflicts only in the generated
+    `dashboard/SUMMARY.md` / `scripts/.sorry-baseline` (regenerated / re-set on the merged tree, never hand-merged);
+    `TechDebt.md`, `blueprint/src/content.tex`, `dashboard/upstream-suggestions.md` and main's task files auto-merged;
+    no `.lean` conflict.
