@@ -659,8 +659,8 @@ pinned Mathlib `6c9a0a07`.
   the place under `𝔓` is unramified in `L`: the primes over `𝔓 ∩ 𝓞 K` are conjugate, Mathlib's
   `Ideal.ramificationIdx_eq_of_isGaloisGroup`). All three are stated on the intrinsic places and ride with S14. PR-time
   adjustment: drop the unused explicit binder `(_h : (w.comap K).IsUnramifiedIn L)` of `isArithFrobAt_frobenius` (kept here,
-  `_`-prefixed, because the blueprint pins it; `NumberField.arithFrobAt_eq_frobenius` supplies it through the helper, which
-  the PR then no longer needs there).
+  `_`-prefixed, because the blueprint pins it; `NumberField.arithFrobAt_eq_frobenius` supplies it through the helper — after
+  the drop it no longer needs the helper, which stays as the bridge `Algebra.IsUnramifiedAt` ⇒ `IsUnramifiedIn`).
 - **Retires here.** `thm:decomposition-restrict`, `thm:decomposition-card` (retired at gcft-147),
   `thm:decomposition-equiv-local-galois` (retired at gcft-148), `thm:frobenius-compare` (retired at gcft-150);
   `thm:arch-galois` (retired at gcft-152).
