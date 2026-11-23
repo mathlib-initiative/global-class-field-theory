@@ -2782,11 +2782,27 @@ for $q=0,-1$, so $h=\prod_{v\in S}h(G_w,L_w^\times)=\prod_{v\in S}n_v$
 
 \begin{definition}[$S$-units as a representation]
 \label{def:s-units-rep}
-\lean{IsGlobalField.sUnitsRep}
-\uses{def:s-units, def:idele-galois-action}
+\lean{IsGlobalField.sUnitsRep, IsGlobalField.smul_mem_sUnits,
+  IsGlobalField.coe_toMul_sUnitsRep_ρ_apply}
+\leanok
+\uses{def:s-units, def:idele-galois-action, def:place-action, def:galois-units-rep}
 For a finite set $S$ of places of $K$, $L_S^\times$ (the $S_L$-units, $S_L$ the places over $S$) as a
 $\Gal(L/K)$-module (\texttt{Rep.ofMulDistribMulAction}). (NSW VIII~\S3: $\OO_{K,S}^\times$.)
+$\sigma\in\Gal(L/K)$ acts as on $L^\times$, $x\mapsto\sigma x$ (\texttt{coe\_toMul\_sUnitsRep\_ρ\_apply},
+by definition).
 \end{definition}
+\begin{proof}
+\leanok
+The action of $\Gal(L/K)$ on $L^\times$ maps $L_S^\times$ into itself. More generally, if $T$ is a set
+of places of $L$ with $\sigma T\subseteq T$ and $x\in L^\times$ is a unit at every finite place
+$w\notin T$, then so is $\sigma x$ (\texttt{smul\_mem\_sUnits}): for such $w$ also
+$\sigma^{-1}w\notin T$, so $x$ and $x^{-1}$ lie in the valuation ring $\sigma^{-1}(w)$ of
+$\sigma^{-1}w$, i.e.\ $\sigma x$ and $\sigma x^{-1}$ lie in $w$ (Definition~\ref{def:s-units},
+\texttt{mem\_sUnits}). The set $S_L=\{w : w|_K\in S\}$ is $\Gal(L/K)$-stable, as restriction is
+invariant, $(\sigma w)|_K=w|_K$ (Definition~\ref{def:place-action}, \texttt{Place.comap\_smul}). The
+axioms of a \texttt{MulDistribMulAction} on the subgroup $L_S^\times$ are those of the action on
+$L^\times$.
+\end{proof}
 
 \begin{theorem}[The $S$-unit sequence]
 \label{thm:idele-class-S-ses}
