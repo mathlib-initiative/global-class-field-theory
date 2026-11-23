@@ -29,7 +29,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S9 | Non-cyclic Kummer theory (`K(Δ^{1/n})`, the Kummer pairing, `[L:K] = [Δ:Kˣⁿ]`) | `FieldTheory/KummerExtension` | `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` | proposed (all three nodes proved here, gcft-221–225: hard node 4 closed; one PR together with local-cft's M10, see **Coordinate with**) |
 | S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension` (sorry-free since gcft-144), `thm:local-degree` | proposed (Dedekind-form `FiniteDimensional`/`ValuativeExtension` drafted sorry-free, gcft-143; specialisation to places of fields sorry-free, gcft-144; `e f` open) |
 | S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions); infinite places: `NumberTheory/NumberField/Completion/Ramification`, `Analysis/Normed/Field/WithAbs` | `thm:decomposition-equiv-local-galois`, `thm:arch-galois` (sorry-free since gcft-152) | proposed (infinite-place half proved at gcft-152, with the generic `AbsoluteValue.Completion.congr` → `TechDebt.md` M15, PR-ready — both import-minimal probes re-run by the reviewer, 2026-11-22; finite half open) |
-| S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous`; `def:adele-map` (functoriality in the field, sorry-free since gcft-161) | proposed (functoriality half proved at gcft-161; the action open) |
+| S12 | Galois action on adèles, idèles and idèle classes; its generic ingredients: a ring isomorphism carrying one valuation to another is uniformly continuous for them (`WithVal.uniformContinuous_congr`) and extends to the adic completions (`HeightOneSpectrum.adicCompletion.congr`, valuation-preserving), Galois translates of valuation subrings / infinite places (proofs ready) | `NumberTheory/NumberField/AdeleRing`; `Topology/Algebra/Valued/WithVal`, `RingTheory/DedekindDomain/AdicValuation/Completion`, `RingTheory/Valuation/ValuationSubring`, `NumberTheory/NumberField/InfinitePlace/Ramification`, `Analysis/Normed/Field/WithAbs` (with S11) | `def:idele-galois-action` (the adèle half `AdeleRing.galAction` + pin sorry-free since gcft-162; the `C_L` half gcft-163), `thm:idele-galois-action-continuous`; `def:adele-map` (functoriality in the field, sorry-free since gcft-161) | proposed (functoriality half proved at gcft-161; adèle half of the action proved at gcft-162, axiom-clean; the generic ingredients PR-ready → `TechDebt.md` M40 (M38 at the gcft-162 review; M39 at the gcft-162 worker's merge with `main` @ `01db45a`, where gcft-149 had taken M38; renumbered M40 at the second gcft-162 review's merge with `main` @ `e5f6962`, where gcft-124 had taken M39), import-minimal probes by the gcft-162 worker, re-run by the reviewer 2026-11-23, see the S12 section; the `C_L` half open) |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group` (sorry-free since gcft-331), `thm:ray-class-group-finite` (sorry-free since gcft-332) | proposed (whole file proved here → `TechDebt.md` M11; PR = move, after M10) |
 | S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed (definition half proved at gcft-108 → `TechDebt.md` M4, PR-ready; partition half proved at gcft-109 → `TechDebt.md` M16 (M14 at the gcft-109 review; renumbered at the gcft-109 worker's merge with `main` @ `fad94cd`, where M14/M15 are gcft-221's/gcft-152's), PR form restated there on `{A : ValuationSubring K // IsDiscreteValuationRing A}`; order M8 (c) → M4 → M16) |
 | S15 | `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion; proved in `upstream/local-cft/0002`) | `FieldTheory/KummerExtension` (+ `RingTheory/Valuation/ValuationSubring` glue) | `thm:kummer-unramified-criterion` (`LocalField.finrank_kummer_eq_one_iff` at the pin bump) → `TechDebt.md` M5 | proposed |
@@ -561,14 +561,51 @@ pinned Mathlib `6c9a0a07`.
   `extendDecompositionGroup_bijective`; finite half open — gcft-146/147/148)
 
 ### S12 — the Galois action on adèles and idèle classes
-- **Target.** `Mathlib/NumberTheory/NumberField/AdeleRing.lean`.
+- **Target.** `Mathlib/NumberTheory/NumberField/AdeleRing.lean` (the action); the generic ingredients below next to
+  their Mathlib neighbours.
 - **Statement.** scaffold `GlobalClassFieldTheory/IdeleCohomology/GaloisAction.lean`:
   `MulSemiringAction Gal(L/K) (AdeleRing L)` (pinned componentwise by `AdeleRing.galAction_apply`), the induced
   `MulDistribMulAction` on `IdeleClassGroup L`, continuity (`AdeleRing.continuous_galAction`), `J_L^G = J_K`,
   `C_L^G = C_K`.
+- **Adèle half (proved at gcft-162, axiom-clean).** `IsGlobalField.AdeleRing.galAction` is explicit, for ANY field
+  extension `L / K` (no finiteness, no global hypothesis): `σ` acts by Mathlib's `RestrictedProduct.mapAlongRingHom`
+  along `w ↦ σ⁻¹ w` with factor maps `IsGlobalField.Place.completionEquivOfSMulEq σ (h : σ • v = w) : L_v ≃+* L_w`
+  (continuous, extends `σ`, maps `𝒪_v` into `𝒪_w`, functorial in `σ` by density of `L`); `AdeleRing.smul_apply` is
+  `rfl`. For Mathlib's `NumberField.AdeleRing (𝓞 L) L = FiniteAdeleRing × InfiniteAdeleRing` the same construction
+  works factorwise (`FiniteAdeleRing` is a restricted product over `HeightOneSpectrum (𝓞 L)`, whose primes `Gal(L/K)`
+  permutes by `𝔓 ↦ σ(𝔓)`; the infinite factor is a product over `InfinitePlace L`). Its generic ingredients, each
+  stated in the namespace Mathlib would use and compiled by the gcft-162 worker over the minimal import shown
+  (2026-11-22):
+  * `WithVal.uniformContinuous_congr (f : R ≃+* S) (hf : ∀ x, w (f x) = v x) : UniformContinuous (WithVal.congr v w f)`
+    for `v : Valuation R Γ₀`, `w : Valuation S Γ₀` — over `Mathlib.Topology.Algebra.Valued.WithVal` alone; target
+    `Topology/Algebra/Valued/WithVal.lean`, next to `Valuation.IsEquiv.uniformContinuous_congr` (the case `f = refl`
+    for *equivalent* valuations; the two are independent: this one allows any ring isomorphism but needs equal
+    values).
+  * `IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr (f : K ≃+* L)
+    (hf : ∀ x, w.valuation L (f x) = v.valuation K x) : v.adicCompletion K ≃+* w.adicCompletion L` (for
+    `v : HeightOneSpectrum R`, `w : HeightOneSpectrum S`, `K`, `L` their fraction fields) with `toCompletion_congr`
+    (`rfl`), `continuous_congr`, `congr_algebraMap` (extends `f`), `valued_congr` (preserves `Valued.v`) — over
+    `Mathlib.RingTheory.DedekindDomain.AdicValuation.Completion` alone (with the previous item); target that file,
+    next to `adicCompletion.equiv`; the adic analogue of S11's `AbsoluteValue.Completion.congr`.
+  * `AbsoluteValue.Completion.congr_algebraMap` (`congr f hf` extends `f` on `K → K_v`) — ships with S11's
+    `AbsoluteValue.Completion.congr` (`TechDebt.md` M15) and S34's `AbsoluteValue.Completion.algebraMap_ofAbs`.
+  * `ValuationSubring.comap_eq_of_smul_eq (h : g • A = B) : B.comap (MulSemiringAction.toRingHom G L g) = A` — over
+    `Mathlib.RingTheory.Valuation.ValuationSubring` alone; target its pointwise-action section (next to
+    `mem_pointwise_smul_iff_inv_smul_mem`).
+  * `NumberField.InfinitePlace.apply_eq_of_smul_eq (h : σ • v = w) (x : L) : w (σ x) = v x` — over
+    `Mathlib.NumberTheory.NumberField.InfinitePlace.Ramification` alone; target that file, next to `smul_apply`.
+  * In-repo vocabulary only (not for Mathlib as such): `IsGlobalField.FinitePlace.valuation_apply_of_comap_eq` (a
+    ring isomorphism carrying one finite place to another carries the normalised adic valuations, by
+    `Valuation.IsEquiv.eq_of_surjective`, S19); the Hausdorff completions used for the density arguments are
+    gcft-121's `IsGlobalField.Place.instT2SpaceCompletion` (S6).
 - **Not already in Mathlib.** `NumberField.IdeleClassGroup` is a bare quotient; no action on `AdeleRing`/`IdeleGroup`
   (grep `MulSemiringAction`, `MulAction` in `AdeleRing.lean`: none); Mathlib has only
-  `MulAction Gal(K/k) (InfinitePlace K)` (`InfinitePlace/Ramification.lean`).
+  `MulAction Gal(K/k) (InfinitePlace K)` (`InfinitePlace/Ramification.lean`). For the ingredients (grep at
+  `6c9a0a07`, 2026-11-22): `WithVal.congr` occurs outside `WithVal.lean` only with `.refl` (in
+  `Analysis/AbsoluteValue/Equivalence.lean`, for `WithAbs`); `UniformSpace.Completion.mapRingEquiv` is applied to
+  `WithVal` only in `NumberTheory/Padics/HeightOneSpectrum.lean` (for `withValEquiv`); no `adicCompletion` map along a
+  ring isomorphism; no lemma relating `g • A` and `A.comap` beyond the membership lemmas; no `apply` lemma for
+  `σ • v = w` at infinite places beyond `smul_apply`.
 - **Functoriality in the field (gcft-161, sorry-free and axiom-clean).** For `L / K` finite,
   `IsGlobalField.AdeleRing.map : AdeleRing K →+* AdeleRing L`, `(x_v)_v ↦ (x_{w|_K})_w` along the embeddings
   `K_v → L_w` of `def:local-extension` (S10), with `AdeleRing.map_apply` (`rfl`), `AdeleRing.map_algebraMap`
@@ -583,9 +620,16 @@ pinned Mathlib `6c9a0a07`.
   `RestrictedProduct.mapAlongRingHom` `FiniteAdeleRing A K → FiniteAdeleRing B L` along the restriction of height-one
   primes, with S10's Dedekind-form `valued_liesOver` for the integrality, plus the infinite part along
   `InfinitePlace.comap`.
-- **Retires here.** `def:idele-galois-action`, `thm:idele-galois-action-continuous`, `thm:idele-invariants`,
-  `thm:idele-class-invariants`; `def:adele-map` (sorry-free since gcft-161).
-- **Status.** proposed (functoriality half proved at gcft-161; the Galois action open)
+- **Retires here.** `def:idele-galois-action` (the adèle half retired at gcft-162), `thm:idele-galois-action-continuous`,
+  `thm:idele-invariants`, `thm:idele-class-invariants`; `def:adele-map` (sorry-free since gcft-161).
+- **Status.** proposed (functoriality half proved at gcft-161 (`def:adele-map`); adèle half of the action proved at
+  gcft-162; the generic ingredients PR-ready → `TechDebt.md` **M40** (numbered M38 at the gcft-162 review, 2026-11-23;
+  M39 since the gcft-162 worker's merge with `main` @ `01db45a`, where gcft-149 had taken M38; **M40** since the second
+  gcft-162 review's merge with `main` @ `e5f6962`, where gcft-124 had taken M39 for S49), import-minimal probes
+  run by the worker and re-run by the reviewer (`WithVal.uniformContinuous_congr` over
+  `Mathlib.Topology.Algebra.Valued.WithVal`; `adicCompletion.congr` + its four lemmas over
+  `Mathlib.RingTheory.DedekindDomain.AdicValuation.Completion`, needing only a `noncomputable`; the two translate lemmas
+  over their files; all `[propext, Classical.choice, Quot.sound]`); the `C_L` half gcft-163, continuity gcft-164)
 
 ### S13 — moduli and ray class groups
 - **Target.** a new `Mathlib/NumberTheory/NumberField/RayClassGroup.lean` (next to `ClassNumber.lean`).

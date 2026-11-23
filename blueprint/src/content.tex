@@ -2171,7 +2171,23 @@ and $J_K\to J_L$ descends to $C_K\to C_L$.
 \label{def:idele-galois-action}
 \lean{IsGlobalField.AdeleRing.galAction, IsGlobalField.IdeleGroup.galRep,
   IsGlobalField.IdeleClassGroup.instMulDistribMulAction, IsGlobalField.IdeleClassGroup.galRep,
-  IsGlobalField.AdeleRing.galAction_apply}
+  IsGlobalField.AdeleRing.galAction_apply, IsGlobalField.AdeleRing.smul_apply,
+  IsGlobalField.Place.completionEquivOfSMulEq,
+  IsGlobalField.Place.continuous_completionEquivOfSMulEq,
+  IsGlobalField.Place.completionEquivOfSMulEq_algebraMap,
+  IsGlobalField.Place.completionEquivOfSMulEq_mem_integers,
+  IsGlobalField.Place.completionEquivOfSMulEq_one, IsGlobalField.Place.completionEquivOfSMulEq_trans,
+  IsGlobalField.Place.completionEquivOfSMulEq_one_apply,
+  IsGlobalField.Place.completionEquivOfSMulEq_mul_apply,
+  IsGlobalField.FinitePlace.valuation_apply_of_comap_eq,
+  IsGlobalField.FinitePlace.valuation_apply_of_smul_eq,
+  WithVal.uniformContinuous_congr, IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.toCompletion_congr,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuous_congr,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr_algebraMap,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_congr,
+  AbsoluteValue.Completion.congr_algebraMap, ValuationSubring.comap_eq_of_smul_eq,
+  NumberField.InfinitePlace.apply_eq_of_smul_eq}
 \uses{def:place-action, def:idele-class-group, def:local-extension}
 $\Gal(L/K)$ acts on $\Ad_L$ by ring automorphisms, $(\sigma x)_{\sigma w}=\sigma_w(x_w)$ where
 $\sigma_w:L_w\to L_{\sigma w}$ is the continuous extension of $\sigma$
@@ -2179,7 +2195,40 @@ $\sigma_w:L_w\to L_{\sigma w}$ is the continuous extension of $\sigma$
 induces a \texttt{MulDistribMulAction} on $C_L$. \texttt{IdeleGroup.galRep K L} and
 \texttt{IdeleClassGroup.galRep K L : Rep ℤ Gal(L/K)} are \texttt{Rep.ofMulDistribMulAction}.
 (NSW VIII~\S1: ``the id\`ele group $I_K$ is then a $G$-module''.)
+In Lean, $\sigma_v\colon L_v\to L_w$ for $\sigma v=w$ is \texttt{Place.completionEquivOfSMulEq}, and
+\texttt{AdeleRing.smul\_apply} reads $(\sigma x)_w=\sigma_{\sigma^{-1}w}(x_{\sigma^{-1}w})$; the
+construction needs neither $[L:K]<\infty$ nor that $L$ is global (the places and the ad\`eles are
+those of Remark~\ref{rem:lean-conventions}, defined for any field). Mathlib form of the finite-place
+step: a ring isomorphism $f\colon R\to S$ carrying a valuation $w$ of $S$ to a valuation $v$ of $R$
+($w\circ f=v$) is uniformly continuous for them (\texttt{WithVal.uniformContinuous\_congr}), so a
+ring isomorphism of fraction fields of Dedekind domains carrying one adic valuation to the other
+extends to the adic completions (\texttt{HeightOneSpectrum.adicCompletion.congr}), preserving the
+valuations.
 \end{definition}
+\begin{proof}
+\uses{thm:arch-galois, thm:weak-approximation, thm:height-one-to-finite-place, thm:idele-topology}
+\emph{Construction of $\sigma_v$.} Let $\sigma v=w$. At infinite places, $w\circ\sigma=v$, so
+$\sigma$ is an isometry $(L,v)\to(L,w)$ and extends to the completions
+(\texttt{AbsoluteValue.Completion.congr}, Theorem~\ref{thm:arch-galois}). At finite places,
+$\sigma^{-1}(w)=v$ as valuation subrings, so the pullback along $\sigma$ of the normalised
+$w$-adic valuation is surjective onto $\Z\cup\{0\}$ (multiplicatively written) with valuation ring
+$v$, hence is the normalised $v$-adic valuation (\texttt{Valuation.IsEquiv.eq\_of\_surjective},
+Theorem~\ref{thm:height-one-to-finite-place}); $\sigma$ is then uniformly continuous for the two
+valuations (the ball $\{v(x)<v(\sigma^{-1}r)/v(\sigma^{-1}s)\}$ maps into $\{w(y)<w(r)/w(s)\}$),
+and its completion is $\sigma_v$, which preserves the valuations (they agree on the dense subfield
+$L$ and are locally constant away from $0$) and so maps $\OO_v$ into $\OO_w$. In both cases
+$\sigma_v$ is continuous and extends $\sigma$; as $L$ is dense in every completion
+(Theorem~\ref{thm:weak-approximation}) and the completions are Hausdorff
+(Theorem~\ref{thm:idele-topology}, \texttt{Place.instT2SpaceCompletion}), $1_v=\mathrm{id}$ and
+$\sigma_{\tau u}\circ\tau_u=(\sigma\tau)_u$.
+\emph{The action.} $\sigma$ acts on $\Ad_L$ by $(\sigma x)_w=\sigma_{\sigma^{-1}w}(x_{\sigma^{-1}w})$:
+the restricted-product map along the bijection $w\mapsto\sigma^{-1}w$ of the places (Mathlib's
+\texttt{RestrictedProduct.mapAlongRingHom}), a ring endomorphism because each $\sigma_v$ is a ring
+map sending $\OO_v$ into $\OO_{\sigma v}$; the action axioms are the two composition rules,
+componentwise. The characterisation \texttt{galAction\_apply} holds by construction. On units it is
+the action on $J_L$; it preserves $L^\times$ because $\sigma_v$ extends $\sigma$, and so descends to
+$C_L$.
+\end{proof}
 
 \begin{theorem}[The action is continuous and preserves principal id\`eles]
 \label{thm:idele-galois-action-continuous}
