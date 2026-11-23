@@ -1998,15 +1998,50 @@ $\#\{w'\mid v\}\cdot[L_w:K_v]=[L:K]$, and $\#G_w=[L_w:K_v]$.
 \begin{theorem}[Decomposition groups are local Galois groups]
 \label{thm:decomposition-equiv-local-galois}
 \lean{IsGlobalField.FinitePlace.isGalois_completion, IsGlobalField.FinitePlace.decompositionGroupMulEquivGal,
-  IsGlobalField.FinitePlace.decompositionGroupMulEquivGal_apply, IsGlobalField.Place.isGalois_completion}
+  IsGlobalField.FinitePlace.decompositionGroupMulEquivGal_apply, IsGlobalField.Place.isGalois_completion,
+  IsGlobalField.Place.restrictGalComap, IsGlobalField.Place.restrictGal,
+  IsGlobalField.Place.restrictGal_comap, IsGlobalField.Place.restrictGalComap_injective,
+  IsGlobalField.Place.range_restrictGalComap, IsGlobalField.Place.restrictGal_injective,
+  IsGlobalField.Place.range_restrictGal,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.isGalois_of_liesOver,
+  IsGalois.of_adjoin_range_eq_top}
+\leanok
 \uses{thm:decomposition-restrict, thm:decomposition-card}
 For $L/K$ Galois and a finite place $w\mid v$: $L_w/K_v$ is Galois, and restriction is an isomorphism
 $\Gal(L_w/K_v)\cong G_w$ whose inverse $\sigma\mapsto\hat\sigma$ is characterised by
-$\hat\sigma(x)=\sigma(x)$ for $x\in L\subseteq L_w$. (NSW VIII~\S1; hard node 1.)
+$\hat\sigma(x)=\sigma(x)$ for $x\in L\subseteq L_w$. At every place $w\mid v$, finite or infinite,
+$L_w/K_v$ is Galois, and restriction is an injective homomorphism $\Gal(L_w/K_v)\to\Gal(L/K)$
+with image $G_w$ (\texttt{Place.restrictGal}: the restriction of
+Theorem~\ref{thm:decomposition-restrict} at finite places, the inverse of the isomorphism of
+Theorem~\ref{thm:arch-galois} at infinite places; defined at $w|_K$ and transported along
+$w|_K=v$, the transport unfolding by \texttt{rfl} at $w|_K$). Mathlib form of the Galois step: for
+Dedekind $A\subseteq B$ with fraction fields $K\subseteq L$, $L/K$ finite Galois and height-one
+primes $w\mid v$, $L_w/K_v$ is Galois; this is the base change of a Galois extension: if $E/F$ is
+finite Galois and $M/K$ is an extension of fields with compatible maps $F\to K$, $E\to M$ such that
+$M$ is generated over $K$ by the image of $E$, then $M/K$ is Galois. (NSW VIII~\S1, where
+$G_\mathfrak P(K|k)=G(K_\mathfrak P|k_\mathfrak p)$ is recalled from algebraic number theory; hard
+node 1.)
 \end{theorem}
 \begin{proof}
-Injective of source order $\#\mathrm{Aut}(L_w/K_v)\le[L_w:K_v]=\#G_w$; conversely each $\sigma\in G_w$
-is $w$-continuous and extends to $L_w$, giving $[L_w:K_v]$ automorphisms, so $L_w/K_v$ is Galois.
+\leanok
+\uses{def:local-extension, thm:arch-galois}
+$L_w/K_v$ is Galois (in the Dedekind form, specialised to the discrete valuation rings $A=v$,
+$B=w$): $L$ is the splitting field over $K$ of a separable polynomial $T$, and $L_w$ is spanned over
+$K_v$ by $L$ (Definition~\ref{def:local-extension}), hence generated over $K_v$ by the roots of $T$
+in $L\subseteq L_w$; as $T$ splits in $L$, it splits in $L_w$, so $L_w$ is a splitting
+field over $K_v$ of the image of $T$, which is separable. This is the base change of the Galois
+extension $L/K$, proved in the general form stated: the roots of $T$ in $M$ are the images of its
+roots in $E$, which generate $E$ over $F$, so they generate $M$ over $K$. Restriction
+$\Gal(L_w/K_v)\to G_w$ is injective (Theorem~\ref{thm:decomposition-restrict}) between groups of the
+same order $\#\Gal(L_w/K_v)=[L_w:K_v]=\#G_w$ (Theorem~\ref{thm:decomposition-card}), hence
+bijective; its inverse $\sigma\mapsto\hat\sigma$ satisfies $\hat\sigma(x)=\sigma(x)$ on $L$ because
+restriction does, $\tau|_L(x)=\tau(x)$. At infinite places this is
+Theorem~\ref{thm:arch-galois}; an element of $\Gal(L/K)$ fixes the place $w$ iff it fixes the
+infinite place $w$, so in both cases the image of the restriction is $G_w$. Deviation from the
+counting sketch of hard node 1: the Galois property of $L_w/K_v$ is proved directly by base change
+rather than by extending each $\sigma\in G_w$ to $L_w$ by continuity (the route at infinite places,
+Theorem~\ref{thm:arch-galois}); the order count $\#G_w=[L_w:K_v]$ then makes the restriction
+bijective.
 \end{proof}
 
 \begin{definition}[Local ramification of places]

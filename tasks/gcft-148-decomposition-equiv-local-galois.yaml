@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-148-decomposition-equiv-local-galois
 title: "Ch1 Galois structure: Decomposition groups are local Galois groups (hard node 1)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-146-decomposition-restrict
@@ -109,3 +109,61 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 4 in 4 declaration(s). No worker session yet.
+
+  DONE (gcft-148, 2026-11-23, worktree_000085; base main @1c6c9db). The four listed sorries of
+  `GlobalClassFieldTheory/Galois/DecompositionGroup.lean` are filled, axiom-clean, signatures byte-identical
+  (blueprint-pinned): `FinitePlace.isGalois_completion`, `FinitePlace.decompositionGroupMulEquivGal` (the pinned
+  explicit data `(MulEquiv.ofBijective (restrictDecompositionGroup K w) _).symm` is unchanged; only its sorried
+  surjectivity obligation is filled), `FinitePlace.decompositionGroupMulEquivGal_apply`, `Place.isGalois_completion`.
+  Census 204 -> 200 (-4 = target; `Galois.DecompositionGroup` 6 -> 2, the two left are gcft-150's
+  `isArithFrobAt_frobenius` / `NumberField.arithFrobAt_eq_frobenius`). No strict or soft debt added (no
+  `change`/`convert`/`erw`/`set_option`/local instance/seam), 0 own-module warnings, no new import.
+
+  ROUTE. (1) `L_w / K_v` is Galois as the BASE CHANGE of `L / K`, not by the counting sketch "each sigma in G_w
+  extends by continuity" (that is the infinite-place route of thm:arch-galois; at finite places the continuous
+  extension `Place.completionEquivOfSMulEq` / `HeightOneSpectrum.adicCompletion.congr` lives in
+  `IdeleCohomology/GaloisAction.lean`, which IMPORTS this module -- cf. gcft-147's notes -- so it could not be used
+  here without duplicating def:idele-galois-action). New Mathlib-shaped helper `IsGalois.of_adjoin_range_eq_top`
+  (`E / F` finite Galois, `M / K` with `F -> K`, `E -> M` compatible, `Algebra.adjoin K (range (algebraMap E M)) = top`
+  => `IsGalois K M`): `M` is the splitting field over `K` of the image of a separable `T` with splitting field `E`
+  over `F` (Mathlib's `IsGalois.is_separable_splitting_field`, `Splits.image_rootSet`, `rootSet_map`,
+  `of_separable_splitting_field`); it is the abstract form of Mathlib's `IsGalois.sup_right`. Its Dedekind form
+  `HeightOneSpectrum.adicCompletion.isGalois_of_liesOver` (any Dedekind `A ⊆ B`, `L / K` finite Galois, `w ∣ v`,
+  under `letI := adicCompletion.algebraOfLiesOver K L v w`) applies it with S10's
+  `adicCompletion.span_range_algebraMap_eq_top` (`L_w = K_v · L`, span <= adjoin); `FinitePlace.isGalois_completion`
+  is that for the discrete valuation rings `A = v`, `B = w` (`let := algebraOfLiesOver (w.comap K) w`, the pattern of
+  `instFiniteDimensionalCompletion`). (2) Surjectivity of the restriction: `restrictDecompositionGroup_injective`
+  (gcft-146) + `Function.Injective.bijective_of_nat_card_le` with `card_decompositionGroup` (gcft-147) and
+  `IsGalois.card_aut_eq_finrank`. (3) `_apply`: `restrictDecompositionGroup (decompositionGroupMulEquivGal K w σ) = σ`
+  (`MulEquiv.ofBijective_apply_symm_apply`) and `restrictDecompositionGroup_commutes`. (4) `Place.isGalois_completion`:
+  `obtain ⟨rfl⟩ := ‹w.LiesOver v›` and the two halves (`NumberField.InfinitePlace.isGalois_completion` at infinite
+  places). The blueprint proof text is rewritten to this route with the deviation stated.
+
+  HYGIENE (reviewer follow-ups routed here). (i) `Place.restrictGalComap`, `Place.restrictGal` now carry
+  `-- blueprint: thm:decomposition-equiv-local-galois` and are in the node's `\lean{}`. TechDebt Part II (LiesOver
+  transports): `Place.restrictGal_comap : restrictGal (w.comap K) w = restrictGalComap K w := rfl` stated once.
+  The docstring claim of `restrictGal` "(injective, with image G_w)" is now proved: `Place.restrictGalComap_injective`,
+  `Place.range_restrictGalComap` (`= decompositionGroup K w`; at infinite places `sigma` fixes `.inr w` iff it fixes
+  `w`), and their transports `Place.restrictGal_injective`, `Place.range_restrictGal` (for the coinduction of
+  thm:local-factor-induced, `Rep.coind (Place.restrictGal v (Place.over L v))`). (ii) `thm:arch-galois` added to the
+  proof-environment `\uses{}` (as routed), together with `def:local-extension` (`span_range_algebraMap_eq_top`).
+  New helpers (all proved, all anchored to the node, immediately above their users; no unrelated declaration moved):
+  `IsGalois.of_adjoin_range_eq_top`, `HeightOneSpectrum.adicCompletion.isGalois_of_liesOver`,
+  `Place.restrictGal_comap`, `Place.restrictGalComap_injective`, `Place.range_restrictGalComap`,
+  `Place.restrictGal_injective`, `Place.range_restrictGal`.
+
+  AXIOMS. `#print axioms` on all 13 `\lean{}` names of the node: [propext, Classical.choice, Quot.sound], no
+  `sorryAx` (the gateway instance `instIsNonarchimedeanLocalFieldAdicCompletion` is clean since the pin bump, and is not
+  reached anyway). Hence thm:decomposition-equiv-local-galois gets `\leanok` on statement and proof NOW.
+  (`FinitePlace.frobenius`, gcft-150's, is now axiom-clean too; its node keeps two sorries.)
+
+  BLUEPRINT. `\lean{}` += the 2 helpers of (i) and the 7 new names; `\leanok` (statement + proof); statement states
+  the all-places form (Galois; restriction injective with image `G_w`, transported along `w|_K = v`) and the Mathlib
+  forms (Dedekind form; base change), NSW VIII Sec. 1 ref.; proof rewritten to the formal route with the deviation from
+  the counting sketch. `python3 scripts/blueprint_dag_check.py`: OK.
+
+  UPSTREAM. `dashboard/upstream-suggestions.md` S11: new "Finite-place isomorphism" bullet (the generic base-change
+  lemma, PR = verbatim move to `Mathlib/FieldTheory/Galois/Basic.lean` next to `IsGalois.sup_right`, no new import:
+  import-minimal probe compiles it over `Mathlib.FieldTheory.Galois.Basic` alone; `exact?` under `import Mathlib`
+  fails on its statement; the Dedekind form ships with S10), Retires-here / Status / index row updated, PR-time note:
+  drop the unused `[IsGlobalField K]` of the pinned `FinitePlace.isGalois_completion`. No dependency-change proposal.
