@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-151-almost-all-unramified
 title: "Ch1 Galois structure: Almost all places are unramified"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-141-place-action
@@ -9,6 +9,10 @@ depends_on:
   - gcft-109-ff-places-partition
   - gcft-103-global-field
   - gcft-149-isunramified-compare
+  - gcft-106-height-one-to-finite-place
+  - gcft-142-place-action-transitive
+  - gcft-104-ff-separating-transcendental
+  - gcft-108-ff-infinite-places
 summary: >
   Prove `FinitePlace.finite_setOf_not_isUnramifiedIn`.
 description: |
@@ -90,3 +94,78 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  DONE (gcft-151, 2026-11-23). The one listed sorry, `IsGlobalField.FinitePlace.finite_setOf_not_isUnramifiedIn`
+  (`GlobalClassFieldTheory/Galois/DecompositionGroup.lean`), is proved; statement byte-identical (blueprint-pinned).
+  Census 249 -> 248 on the branch base (main @01db45a), i.e. -1 = target; on the merged tree (main @e5f6962, gcft-124)
+  248 -> 247. No new strict or soft debt (no `change`/`convert`/`erw`/`set_option`/local instance/seam), 0 own-module
+  warnings. Two new PRIVATE imports in the module (`Mathlib.RingTheory.DedekindDomain.Different` for the different ideal,
+  `Mathlib.RingTheory.DedekindDomain.Factorization` for `Ideal.finite_factors`; both used in proofs only).
+
+  AXIOMS. `#print axioms` (merged tree): `finite_setOf_not_isUnramifiedIn` and the four new declarations below, and the
+  re-proved `NumberField.ramificationIdx_toFinitePlace`: [propext, Classical.choice, Quot.sound] -- no `sorryAx` at all,
+  not even through the gateway `instIsNonarchimedeanLocalFieldAdicCompletion` (no local field structure is used: the
+  proof is ideal-theoretic, in Dedekind domains). Hence `thm:almost-all-unramified` gets `\leanok` NOW (statement and
+  proof), and `blueprint_dag_check.py --lean` accepts it (91 leanok = 36 upstream + 55 in-repo on the merged tree).
+
+  ROUTE (deviation from the blueprint sketch, recorded in the node and the docstrings). The sketch had two different
+  discriminant arguments (number fields: `NumberField.not_dvd_discr_iff_isUnramifiedIn`, which is over `ℤ` only;
+  function fields: the discriminant of the minimal polynomial of an integral primitive element). Instead ONE Dedekind
+  argument through the different ideal (whose norm is the discriminant), uniformly for both kinds of global fields:
+  (1) Mathlib-shaped `IsDedekindDomain.HeightOneSpectrum.finite_setOf_not_isUnramifiedAt`: for a finite extension
+  `B / A` of Dedekind domains with `L / K` separable, `{P : HeightOneSpectrum B | ¬ Algebra.IsUnramifiedAt A P.asIdeal}`
+  is finite -- Mathlib's `dvd_differentIdeal_iff` (ramified = divides `𝔇_{B/A}`), `differentIdeal_ne_bot`,
+  `Ideal.finite_factors`; the separability is transported from `L / K` to `FractionRing A -> FractionRing B` (the
+  `H`-compatibility of Mathlib's `coeSubmodule_differentIdeal`, as in IdeleNorm.lean's `absNorm_relNorm_of_isSeparable`).
+  (2) `HeightOneSpectrum.comap_toFinitePlace`: for `B` integral over `A`, `(toFinitePlace L P).comap K =
+  toFinitePlace K (P.under A)` (`A_𝔭 <= B_P ∩ K`, and a DVR has no valuation overring but itself and `K`).
+  (3) `HeightOneSpectrum.ramificationIdx_toFinitePlace` (Dedekind form of gcft-149's NF comparison, anchored at
+  `thm:isUnramified-compare`): `P.asIdeal.ramificationIdx A = (toFinitePlace L P).ramificationIdx K` for `B` integral
+  and torsion-free over `A` -- gcft-149's valuation proof verbatim with `𝓞 K ⊆ 𝓞 L` replaced by `A ⊆ B`;
+  `NumberField.ramificationIdx_toFinitePlace` is now its one-line case (statement unchanged, docstring shortened; the
+  ~25-line proof is no longer duplicated). It sits in the new block above `finite_setOf_not_isUnramifiedIn`, before its
+  two users; it cannot be anchored at this task's node: the NF lemma (node `thm:isUnramified-compare`) uses it, and this
+  node's proof `\uses` that node (the edge the task asked for), so anchoring it here would close a cycle.
+  (4) `HeightOneSpectrum.finite_setOf_not_isUnramifiedIn_toFinitePlace`: for any Dedekind `A` with fraction field `K`
+  and `L / K` finite separable, `{v | ¬ (toFinitePlace K v).IsUnramifiedIn L}` is finite. With `B` the integral closure
+  of `A` in `L` (Dedekind, finite over `A`): a place `w` over `A_v` contains `A`, hence `B` (`mem_of_isIntegral`), so
+  `w = B_P` (`exists_toFinitePlace_eq`), `P.under A = v` by (2) and `toFinitePlace_injective`, `e(P|v) = e(w|v) != 1` by
+  (3), so `P` is not `IsUnramifiedAt` (`Ideal.ramificationIdx_eq_one`); finitely many `P` by (1), image under `under A`.
+  (5) The global theorem: case split on `IsGlobalField.out` exactly as `FinitePlace.finite_setOf_notMem` does --
+  number fields: (4) for `𝓞 K` + `NumberField.finitePlaceEquiv`; function fields: a separable presentation over
+  `𝔽_p(t)` (`exists_isSeparable_functionField`), (4) for `ringOfIntegers` and for `ringOfIntegersAtInfinity`, and
+  `FunctionField.finitePlaceEquiv`. The separability hypothesis of the statement is necessary (purely inseparable
+  extensions ramify at every place), so the statement is right as pinned.
+
+  BLUEPRINT. `thm:almost-all-unramified`: `\lean{}` += `HeightOneSpectrum.finite_setOf_not_isUnramifiedIn_toFinitePlace`,
+  `HeightOneSpectrum.finite_setOf_not_isUnramifiedAt`, `HeightOneSpectrum.comap_toFinitePlace` (all with
+  `-- blueprint:` anchors); `\leanok` on statement and proof; statement text adds the Dedekind and Mathlib forms (no new
+  statement `\uses`); proof rewritten (the different-ideal route + the deviation note), proof
+  `\uses{thm:isUnramified-compare, thm:height-one-to-finite-place, thm:place-action-transitive,
+  thm:ff-separating-transcendental, def:ff-infinite-places}` -- the requested hygiene edge `thm:isUnramified-compare` is
+  now carried by a real Lean use (`ramificationIdx_toFinitePlace`); `thm:place-action-transitive` was the one real edge
+  the uses walk found (`valuationSubringAtPrime_le` & co. in `comap_toFinitePlace`). `thm:isUnramified-compare`:
+  `\lean{}` += `IsDedekindDomain.HeightOneSpectrum.ramificationIdx_toFinitePlace`, statement and proof text in Dedekind
+  form (no new `\uses`; the node stays without `\leanok` until the pin bump, its `isUnramified_completion_iff` still
+  reaching the gateway). `depends_on` += the owners of the new proof `\uses`: gcft-106, gcft-142, gcft-104, gcft-108
+  (all complete). `blueprint_uses_walk.py` (merged tree): 0 real unreachable pairs, and in the `--deep` walk no pair
+  starting at either touched node (the walk's overall exit 1 is pre-existing: 7 upstream `\lean{}` names absent from the
+  root environment, 5 aux-cache artifacts). Info for the reviewer, not this task's node: `blueprint_dag_check.py --lean`
+  still lists `def:global-ramification` (a statement `\uses` of this node) and `def:global-dirichlet-density` as
+  axiom-clean to-prove nodes, ready for `\leanok`.
+
+  UPSTREAM / DOCS. Mathlib suggestion S50 (`dashboard/upstream-suggestions.md`, row + section: S49 on the branch, S50
+  since the merge with main @e5f6962, where gcft-124 had taken S49 -- the branch commit f89c4a5's "S49" means S50):
+  `finite_setOf_not_isUnramifiedAt` for `Mathlib/RingTheory/DedekindDomain/Different.lean`; import-minimal `module` probe
+  (two imports, Mathlib standard linter set, 0 warnings, axiom-clean, `/tmp/gcft151/probe/S49a.lean`) and `exact?`
+  under `import Mathlib` failing on the `IsUnramifiedAt` and the `ramificationIdx != 1` forms
+  (`/tmp/gcft151/probe/S49b.lean`) -- a genuine gap. Module docstring of `Galois/DecompositionGroup.lean`: main
+  statements and implementation notes updated; its stale "S47" token (gcft-149's suggestion, renumbered S48 at that
+  review) fixed to S48, recorded in the S48 row and section.
+
+  VALIDATION (merged tree, main @e5f6962 + gcft-151): `lake build` green (10994 jobs); `python3 dashboard/generate.py`
+  (SUMMARY.md regenerated, 247 sorries); `python3 scripts/sorry_census.py --set-baseline` (247);
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 247 <= 247, AXIOM SWEEP 1886 decls / 251 sorryAx,
+  191 notices, 0 own-module warnings, 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK; blueprint
+  PDF (`latexmk -pdf print.tex` on a copy) builds, no undefined reference, 161 overfull boxes = main's 162 minus the one of
+  the old proof text of this node (`\texttt{NumberField.not\_dvd\_discr\_iff\_isUnramifiedIn}`), none new.
