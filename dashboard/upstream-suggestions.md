@@ -71,6 +71,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S51 | Almost all primes are unramified: for a finite extension `B / A` of Dedekind domains with separable fraction fields, only finitely many height-one primes of `B` are ramified over `A` (`IsDedekindDomain.HeightOneSpectrum.finite_setOf_not_isUnramifiedAt`: they divide the nonzero different ideal; proof ready) | `RingTheory/DedekindDomain/Different` (next to `dvd_differentIdeal_iff`; needs the new import `RingTheory/DedekindDomain/Factorization` for `Ideal.finite_factors`) | nothing sorried; the Mathlib-shaped core of `thm:almost-all-unramified` (`IsGlobalField.FinitePlace.finite_setOf_not_isUnramifiedIn`, proved at gcft-151, axiom-clean, gateway-free; PR = move) | proposed (→ `TechDebt.md` **M42**, numbered M41 at the gcft-151 review, 2026-11-23, **M42** since the gcft-151 worker's merge with `main` @ `75c38fe` after the approval, where the gcft-325 review had meanwhile taken M41; filed by the gcft-151 worker, 2026-11-23, on `main` @ `01db45a` + gcft-151 as S49, S50 since the worker's merge with `main` @ `e5f6962`, where gcft-124 had meanwhile taken S49, **S51** since the worker's merge with `main` @ `75c38fe`, where gcft-325 had meanwhile taken S50 — the branch commit `f89c4a5` message ("upstream suggestion S49"), "S50" in the commits `e72ff18`/`37383ef`, in the gcft-151 Part III entry of `TechDebt.md` and in its review verdict, and "M41" in that verdict, mean this row (the gcft-151 task notes record the renumbering); import-minimal `module` probe with two imports, 0 warnings, axiom-clean, re-run by the reviewer at `6c9a0a07` (`/tmp/gcft151-review/probe/S50a.lean`); `exact?` under `import Mathlib` fails on the `IsUnramifiedAt` and the `ramificationIdx ≠ 1` forms — a genuine gap; the node's five Lean names `#print axioms`-clean by the reviewer) |
 | S52 | Open subgroups of `K_wˣ` at an infinite place contain the identity component: every `x > 0` at a real place, all of `K_wˣ ≅ ℂˣ` at a complex place (`NumberField.InfinitePlace.Completion.mem_of_isOpen`; proof ready) | `NumberTheory/NumberField/Completion/InfinitePlace` (with the imports `Analysis/Complex/Convex` for `PathConnectedSpace ℂˣ` and, through S50, `Topology/Instances/NNReal/Lemmas`) | nothing sorried; the archimedean step of `NumberField.Modulus.exists_congruenceSubgroup_le` (`thm:congruence-subgroups-basis`, proved at gcft-334; PR = move, after S50) | proposed (→ `TechDebt.md` **M43**, numbered at the gcft-334 review, 2026-11-23 — M42 on the reviewed HEAD `e9b4918`, whose `main` @ `75c38fe` had M41 as its latest, **M43** since the reviewer's merge of `main` @ `77eae64`, where gcft-151's merge-race merge had meanwhile taken S51 and M42; filed by the gcft-334 worker, 2026-11-23, on `main` @ `75c38fe` + gcft-334 as S51, **S52** since that merge — the "S51" / "M42" tokens in the gcft-334 task notes, its commit messages and its ledger commit `23f5c68` mean this row; the import-minimal `module` probe and the `exact?` gaps under `import Mathlib` run by the worker, the `module` probe (three imports + S50 restated, `/tmp/gcft334-review/S51.lean`: 0 warnings, axiom-clean) and the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07`, see the S52 section) |
 | S53 | Norms along a base change and on finite products: `N_{E/F}(x) = N_{L/K}(x)` when the images of a `K`-basis of `L` span `E` over `F` and `[E : F] = [L : K]` (`Algebra.norm_algebraMap_eq_of_span_eq_top`); the norm on a finite product of algebras is the product of the norms (`Algebra.norm_pi`), from the dependent block diagonal determinant (`LinearMap.det_piMap`, `Matrix.det_blockDiagonal'`); local norms preserve the integers (`HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers`; proofs ready) | `LinearAlgebra/Matrix/Block` (next to `Matrix.BlockTriangular.det_fintype`), `LinearAlgebra/Determinant` (next to `LinearMap.det_pi`), `RingTheory/Norm/Defs` (next to `Algebra.norm_eq_matrix_det`; with `LinearAlgebra/Dimension/OrzechProperty`), `RingTheory/DedekindDomain/AdicValuation/…` (with S10) | `def:idele-norm-map` (sorry-free and `\leanok` since gcft-180: `IsGlobalField.IdeleGroup.norm`, `IdeleGroup.norm_unitEmbedding`, `IdeleClassGroup.norm`) | proposed (→ `TechDebt.md` **M44**, numbered at the gcft-180 review, 2026-11-23, on the merged tree = the reviewed HEAD `f379647` + the reviewer's merge `3893546` of `main` @ `1c6c9db`, whose latest is M43; filed by the gcft-180 worker, 2026-11-23, on `main` @ `d6963b1` + gcft-180; import-minimal `module` probes and `exact?` gaps under `import Mathlib` run by the worker, the six-lemma `module` probe (`/tmp/gcft180-review/S53.lean`: 0 warnings, 6/6 axiom-clean) and the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07`; see the S53 section) |
+| S54 | Mackey's decomposition of a coinduced representation: restricted to a subgroup `H`, `Coind_φ B` (`φ : G' →* G`) is the sum over the double cosets `φ(G') g H` of the coinductions from `H ∩ g⁻¹ φ(G') g` to `H` (`Rep.sum_resCoindToCoindMackey_comp_coindMackeyToResCoind`, with `Rep.mackeySubgroup`, `Rep.mackeyHom`, `Rep.resCoindToCoindMackey`, `Rep.coindMackeyToResCoind`, `DoubleCoset.exists_eq_mul_out_mul_iff`; proofs ready); its CFT_clean-shaped corollary, coinduction along an injective homomorphism preserves cohomological triviality (`groupCohomology.TateTrivial.coind`) | `RepresentationTheory/Coinduced` (or a new `RepresentationTheory/Mackey`), `GroupTheory/DoubleCoset` (next to `mem_quotToDoubleCoset_iff`); the corollary next to CFT_clean's `groupCohomology.tateTrivial_of_isInduced` | nothing sorried; the cohomological triviality of `U_L(v)` for unramified `v` (`IsGlobalField.IdeleGroup.tateTrivial_localUnitsRep_of_isUnramifiedIn`, `thm:local-units-unramified-trivial`, proved at gcft-171; PR = move) | proposed (filed by the gcft-171 worker, 2026-11-23, on `main` @ `3f808a3` + gcft-171; import-minimal `module` probe for the Mathlib half, see the S54 section) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -2819,3 +2820,67 @@ S38's and this entry does not repeat it.)*
   (`LinearAlgebra/Matrix/Determinant/Basic.lean:639`) and `LinearMap.det_pi` (`LinearAlgebra/Determinant.lean:381`), and nothing named
   `norm_pi` / `norm_prod` under `RingTheory/Norm`; all 17 `\lean{}` names of `def:idele-norm-map` `#print axioms`-clean on the reviewed HEAD
   and on the merged tree. The Mathlib PR for (a) should also re-derive the non-dependent `det_blockDiagonal` from `det_blockDiagonal'`.
+
+### S54 — Mackey's decomposition of a coinduced representation; coinduction preserves cohomological triviality *(filed by the gcft-171 worker, 2026-11-23, on `main` @ `3f808a3` + gcft-171)*
+- **Target.** (a) `Mathlib/RepresentationTheory/Coinduced.lean` (or a new `Mathlib/RepresentationTheory/Mackey.lean`
+  importing it and `Mathlib/GroupTheory/DoubleCoset.lean`): `Rep.mackeySubgroup`, `Rep.mem_mackeySubgroup`,
+  `Rep.mackeyHom`, `Rep.apply_mackeyHom`, `Rep.mackeyHom_injective`, `Rep.resCoindToCoindMackey` (+ `_apply`),
+  `Rep.coindMackeyExtend` (+ `_of_eq`, `_of_not`, `_mul_left`, `_ρ`, and the well-definedness
+  `Rep.coindMackey_ρ_val_eq`), `Rep.coindMackeyToResCoind` (+ `_apply`, and the two composite lemmas
+  `Rep.coindMackeyToResCoind_resCoindToCoindMackey_of_eq` / `_of_not`) and the decomposition
+  `Rep.sum_resCoindToCoindMackey_comp_coindMackeyToResCoind`; (b) `Mathlib/GroupTheory/DoubleCoset.lean`, next to
+  `DoubleCoset.mem_quotToDoubleCoset_iff`: `DoubleCoset.exists_eq_mul_out_mul_iff`; (c) not Mathlib but CFT_clean,
+  next to `groupCohomology.tateTrivial_of_isInduced` (`CFT/RepresentationTheory/Homological/GroupCohomology/Triviality/
+  HomTensor.lean`): `groupCohomology.TateTrivial.isZero_groupCohomology_res_coind` and
+  `groupCohomology.TateTrivial.coind` — they use local-cft's `groupCohomology.TateTrivial.isZero_groupCohomology_res`,
+  itself on the brief's §4 local-cft → CFT_clean migration list, so (c) ships with that migration.
+- **Statement.** Verbatim from `GlobalClassFieldTheory/IdeleCohomology/LocalFactors.lean` (proved, axiom-clean,
+  0 warnings), for `{k : Type u} {G : Type v} {G' : Type v'} [CommRing k] [Group G] [Group G'] {φ : G' →* G}
+  (B : Rep.{w} k G') (H : Subgroup G) (g : G)`:
+  ```lean
+  def Rep.mackeySubgroup : Subgroup H := φ.range.comap ((MulAut.conj g).toMonoidHom.comp H.subtype)
+  def Rep.mackeyHom (hφ : Function.Injective φ) : mackeySubgroup φ H g →* G'  -- h ↦ φ⁻¹(g h g⁻¹)
+  def Rep.resCoindToCoindMackey (hφ : Function.Injective φ) :
+      res H.subtype (coind φ B) ⟶ coind (mackeySubgroup φ H g).subtype (res (mackeyHom H g hφ) B)
+  def Rep.coindMackeyToResCoind (hφ : Function.Injective φ) :
+      coind (mackeySubgroup φ H g).subtype (res (mackeyHom H g hφ) B) ⟶ res H.subtype (coind φ B)
+  theorem Rep.sum_resCoindToCoindMackey_comp_coindMackeyToResCoind
+      [Fintype (DoubleCoset.Quotient (φ.range : Set G) H)] (hφ : Function.Injective φ) :
+      ∑ D : DoubleCoset.Quotient (φ.range : Set G) H,
+        resCoindToCoindMackey B H D.out hφ ≫ coindMackeyToResCoind B H D.out hφ = 𝟙 _
+  theorem DoubleCoset.exists_eq_mul_out_mul_iff {G G' : Type*} [Group G] [Group G'] (φ : G' →* G)
+      (H : Subgroup G) (q : Quotient (φ.range : Set G) H) (x : G) :
+      (∃ p : G' × H, x = φ p.1 * q.out * p.2) ↔ mk φ.range H x = q
+  -- (c), CFT_clean, for `{G G' : Type} [Finite G] [Finite G'] {B : Rep ℤ G'}`:
+  theorem groupCohomology.TateTrivial.coind (hB : TateTrivial B) {φ : G' →* G}
+      (hφ : Function.Injective φ) : TateTrivial (Rep.coind φ B)
+  ```
+  `resCoindToCoindMackey` is `f ↦ (h ↦ f (g h))`; `coindMackeyToResCoind` is the extension by zero
+  `φ τ * g * h ↦ τ • F h` (a choice of the decomposition of each point of the double coset, `Classical.choose`,
+  inside the function only — the value does not depend on it, `coindMackey_ρ_val_eq`). Proof of (c): the identity of
+  `Coind_φ B` restricted to `H` is the sum (a) of maps factoring through `Coind_{H ∩ g⁻¹ φ(G') g}^H`, whose cohomology
+  is that of `B` along the injective `mackeyHom` by Mathlib's Shapiro isomorphism `groupCohomology.coindIso`; CFT_clean's
+  criterion `tateTrivial_of_groupCohomology_vanishing_intZero` concludes. A Mathlib form of the cohomological half
+  without `TateTrivial` would read: if `Hⁿ(K, Res_ψ B) = 0` for every injective `ψ : K →* G'` and `n > 0`, then
+  `Hⁿ(H, Res_H Coind_φ B) = 0` for every `H ≤ G` and `n > 0`; it needs the additivity of
+  `groupCohomology.functor k G n`, which Mathlib does not state as an instance (CFT_clean's
+  `TateCohomology.groupCohomologyFunctor_additive` does, from `cochainsFunctor`'s and `homologyMap_add`).
+- **Not already in Mathlib.** At `6c9a0a07`: `grep -rn "Mackey\|mackey\|DoubleCoset\|doubleCoset"
+  Mathlib/RepresentationTheory` finds nothing — Mathlib has coinduction with the restriction–coinduction adjunction
+  (`Coinduced.lean`), the finite-index comparison `Ind ≅ Coind` (`FiniteIndex.lean`) and Shapiro
+  (`Homological/GroupCohomology/Shapiro.lean`), but no restriction of a coinduced representation to another
+  subgroup; `DoubleCoset.lean` has
+  `mem_quotToDoubleCoset_iff` and `mem_doubleCoset`, of which (b) is the `φ.range` form with the existential over
+  `G' × H`. CFT_clean's double coset material (`TateCohomology/DoubleCoset.lean`, the res ∘ cor formula) and Mackey
+  matching (`ContCohomology/HomologyMackey*.lean`, homology layers) are about cohomology classes, not the module
+  decomposition; `grep -rn "coind" … | grep -i "tateTrivial\|cohomologicallyTrivial"` in CFT_clean and local-cft finds
+  nothing: CFT_clean's `tateTrivial_of_isInduced` is the case `φ : ⊥ →* G` only.
+- **Retires here.** Nothing sorried: the generic half of `thm:local-units-unramified-trivial`
+  (`IsGlobalField.IdeleGroup.tateTrivial_localUnitsRep_of_isUnramifiedIn`, proved at gcft-171), which
+  `thm:s-idele-cohomology` (gcft-174) consumes. The scaffold's sketch said "Shapiro for every subgroup"; Shapiro alone
+  covers the whole group only, the subgroups need (a).
+- **Status.** proposed. Import-minimal `module` probe (worker, 2026-11-23, `lake env lean -DmaxSynthPendingDepth=3
+  -Dweak.linter.mathlibStandardSet=true -DrelaxedAutoImplicit=false`, (a) and (b) verbatim, `/tmp/gcft171/probe/S54a.lean`,
+  not committed): over `Mathlib.RepresentationTheory.Coinduced` + `Mathlib.GroupTheory.DoubleCoset` +
+  `Mathlib.Tactic.Group` alone, 0 warnings, `#print axioms` of `Rep.sum_resCoindToCoindMackey_comp_coindMackeyToResCoind`
+  and `DoubleCoset.exists_eq_mul_out_mul_iff` `[propext, Classical.choice, Quot.sound]`.

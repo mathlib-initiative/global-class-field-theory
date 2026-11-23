@@ -2622,14 +2622,56 @@ induction for finite index), and the isomorphism $G_w\cong\Gal(L_w/K_v)$.
 
 \begin{theorem}[Unramified local units are cohomologically trivial]
 \label{thm:local-units-unramified-trivial}
-\lean{IsGlobalField.IdeleGroup.tateTrivial_localUnitsRep_of_isUnramifiedIn}
+\lean{IsGlobalField.IdeleGroup.tateTrivial_localUnitsRep_of_isUnramifiedIn,
+  groupCohomology.TateTrivial.coind, groupCohomology.TateTrivial.isZero_groupCohomology_res_coind,
+  Rep.sum_resCoindToCoindMackey_comp_coindMackeyToResCoind, Rep.mackeySubgroup,
+  Rep.mem_mackeySubgroup, Rep.mackeyHom, Rep.apply_mackeyHom, Rep.mackeyHom_injective,
+  Rep.resCoindToCoindMackey, Rep.resCoindToCoindMackey_apply, Rep.coindMackey_ρ_val_eq,
+  Rep.coindMackeyExtend, Rep.coindMackeyExtend_of_eq, Rep.coindMackeyExtend_of_not,
+  Rep.coindMackeyExtend_mul_left, Rep.coindMackeyExtend_ρ, Rep.coindMackeyToResCoind,
+  Rep.coindMackeyToResCoind_apply, Rep.coindMackeyToResCoind_resCoindToCoindMackey_of_eq,
+  Rep.coindMackeyToResCoind_resCoindToCoindMackey_of_not, DoubleCoset.exists_eq_mul_out_mul_iff}
+\leanok
 \uses{thm:local-factor-induced, thm:isUnramified-compare, def:tate-toolkit}
 If $v$ is finite and unramified in $L$, $U_L(v)$ is cohomologically trivial. (NSW VIII~\S1 before
-(8.1.2), by (7.1.2)(i).)
+(8.1.2), by (7.1.2)(i).) On the way: if $\varphi\colon G'\to G$ is an injective homomorphism of
+finite groups and $B$ is a cohomologically trivial $G'$-module, the coinduced $G$-module
+$\mathrm{Coind}_\varphi B$ (Mathlib's \texttt{Rep.coind}) is cohomologically trivial. (Deviation:
+NSW applies Shapiro's lemma to $G$ only; cohomological triviality asks for every subgroup of $G$,
+which is Mackey's decomposition.)
 \end{theorem}
 \begin{proof}
-Coinduced from $\OO_w^\times$, which is cohomologically trivial for the unramified $L_w/K_v$
-(\texttt{LocalField.IsUnramified.tateTrivial\_integerUnits}); Shapiro for every subgroup.
+\leanok
+\uses{def:galois-units-rep, thm:place-action-transitive, thm:decomposition-restrict,
+  thm:finite-ext-global}
+Choose a place $w\mid v$ of $L$ (Theorem~\ref{thm:place-action-transitive}). By
+Theorem~\ref{thm:local-factor-induced}, $U_L(v)\cong\mathrm{Coind}_\rho(\OO_w^\times)$ along the
+injective restriction $\rho\colon\Gal(L_w/K_v)\to G$ (Theorem~\ref{thm:decomposition-restrict}),
+and $\OO_w^\times$ is cohomologically trivial for $\Gal(L_w/K_v)$
+(\texttt{LocalField.IsUnramified.tateTrivial\_integerUnits}, NSW (7.1.2)(i)), since $L_w/K_v$ is
+unramified: $e(w|v)=1$ (Theorem~\ref{thm:isUnramified-compare}; $L$ is a global field by
+Theorem~\ref{thm:finite-ext-global}).
+
+It remains to see that $\mathrm{Coind}_\varphi B$ is cohomologically trivial for $\varphi$ and $B$
+as in the statement. By the criterion of CFT\_clean
+(\texttt{tateTrivial\_of\_groupCohomology\_vanishing\_intZero}) it suffices that
+$H^n(H,\mathrm{Coind}_\varphi B)=0$ for every subgroup $H\le G$ and every $n\ge1$. Mathlib's
+$\mathrm{Coind}_\varphi B$ is the module of functions $f\colon G\to B$ with
+$f(\varphi(\tau)x)=\tau f(x)$, on which $h\in H$ acts by $(hf)(x)=f(xh)$. For each double coset
+$D=\varphi(G')gH$ (with a chosen representative $g$) put $H_g=H\cap g^{-1}\varphi(G')g$ and
+$\psi_g\colon H_g\to G'$, $h\mapsto\varphi^{-1}(ghg^{-1})$, an injective homomorphism. Restriction
+$f\mapsto(h\mapsto f(gh))$ is a map of $H$-modules from $\mathrm{Coind}_\varphi B$ to the module
+$\mathrm{Coind}_{H_g}^H(\psi_g^*B)$ coinduced from $H_g$ to $H$. Conversely, $F\mapsto\tilde F$
+with $\tilde F(\varphi(\tau)gh)=\tau F(h)$ on $D$ and $\tilde F=0$ off $D$ is a map of $H$-modules
+back: it is well defined, since $\varphi(\tau)gh=\varphi(\tau')gh'$ gives $s=hh'^{-1}\in H_g$ with
+$\psi_g(s)=\tau^{-1}\tau'$, so that $F(h)=F(sh')=\tau^{-1}\tau'F(h')$. The composite is
+$f\mapsto f\cdot\mathbf{1}_D$, and $G$ is the disjoint union of the double cosets, so the identity
+of $\mathrm{Coind}_\varphi B$ (restricted to $H$) is the sum, over the double cosets, of maps
+factoring through the modules $\mathrm{Coind}_{H_g}^H(\psi_g^*B)$. By Shapiro's lemma (NSW (1.6.4),
+Mathlib's \texttt{groupCohomology.coindIso}), $H^n(H,\mathrm{Coind}_{H_g}^H(\psi_g^*B))\cong
+H^n(H_g,\psi_g^*B)$, which vanishes for $n\ge1$: $\psi_g$ is injective and $B$ is cohomologically
+trivial (local-cft's \texttt{TateTrivial.isZero\_groupCohomology\_res}). As $H^n(H,-)$ is additive,
+$H^n(H,\mathrm{Coind}_\varphi B)=0$.
 \end{proof}
 
 \begin{definition}[$S$-id\`eles of $L$ as a representation]
