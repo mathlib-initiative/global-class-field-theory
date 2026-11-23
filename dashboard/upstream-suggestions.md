@@ -2779,7 +2779,8 @@ S38's and this entry does not repeat it.)*
 - **Retires here.** Nothing sorried: the archimedean step of `NumberField.Modulus.exists_congruenceSubgroup_le`
   (`thm:congruence-subgroups-basis`, proved at gcft-334; NSW (8.3.14) proof: "for archimedean `𝔭` the group `U_𝔭¹`
   has no proper open subgroup"). The companions of the same node — `IsGlobalField.IdeleGroup.component_ofCompletion_self`,
-  `component_ofCompletion_of_ne`, `exists_finset_forall_mem_of_mem_nhds_one` and `exists_finset_forall_mem_of_isOpen`
+  `component_ofCompletion_of_ne` (moved verbatim to `Foundations/AdeleRing.lean`, node `def:idele-class-group`, by
+  gcft-232), `exists_finset_forall_mem_of_mem_nhds_one` and `exists_finset_forall_mem_of_isOpen`
   — are project-level (statements about the repository's `IsGlobalField.IdeleGroup`; their restricted-product input,
   Mathlib's `RestrictedProduct.nhds_eq_map_structureMap`, is used as is) and get no S-entry; the finite-place step is
   local-cft's `LocalField.exists_higherUnitGroup_le`, used at `w.completion` (blueprint `def:local-higher-units`).

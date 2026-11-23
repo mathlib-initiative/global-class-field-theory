@@ -141,7 +141,9 @@ notes: |
     thm:congruence-subgroups-basis to def:idele-class-group (whose text now states them); the call
     sites in CongruenceSubgroup.lean are unchanged and resolve (same full names), the uses walk
     reports them reachable-only from thm:congruence-subgroups-basis (no edge needed). AdeleRing.lean's
-    module docstring lists them under Main statements.
+    module docstring lists them under Main statements; S52's "Retires here" paragraph in
+    dashboard/upstream-suggestions.md (which names them as companions of
+    thm:congruence-subgroups-basis) records the move in a parenthetical.
   - FOLLOW-UP DONE (gcft-230 review, TechDebt.md: "a one-word follow-up for the next task touching the
     module (gcft-231 or gcft-232)"): the four "upstream suggestion S44" tokens in Chevalley.lean (module
     docstring Implementation notes, `AddSubgroup.index_range_nsmul_eq_pow_finrank_mul_card_ker`,
