@@ -2449,14 +2449,63 @@ $\sigma(L^\times)\subseteq L^\times$; and that of $x$ is the image of that of $\
 
 \begin{theorem}[Invariant id\`eles]
 \label{thm:idele-invariants}
-\lean{IsGlobalField.IdeleGroup.galRepInvariantsEquiv}
+\lean{IsGlobalField.IdeleGroup.galRepInvariantsEquiv,
+  IsGlobalField.IdeleGroup.galRepInvariantsEquiv_symm_apply,
+  IsGlobalField.IdeleGroup.exists_map_eq_of_forall_smul_eq, IsGlobalField.IdeleGroup.smul_map,
+  IsGlobalField.AdeleRing.exists_map_eq_of_forall_smul_eq,
+  IsGlobalField.AdeleRing.exists_algebraMap_eq_of_forall_smul_eq, IsGlobalField.AdeleRing.smul_map,
+  IsGlobalField.Place.mem_range_algebraMap_of_forall_completionEquivOfSMulEq,
+  IsGlobalField.Place.exists_completionEquivOfSMulEq_eq,
+  IsGlobalField.Place.completionEquivOfSMulEq_algebraMap_of_liesOver,
+  IsGlobalField.Place.algebraMap_mem_integers_iff_of_liesOver,
+  IsGlobalField.FinitePlace.algebraMap_mem_integers_iff_of_liesOver,
+  IsGlobalField.Place.completionEquivOfSMulEq_apply_congr,
+  IsGlobalField.Place.algebraMap_completion_apply_congr}
+\leanok
 \uses{def:idele-galois-action, def:adele-map, thm:decomposition-equiv-local-galois, thm:arch-galois}
 $J_L^{G}=J_K$: the map $J_K\to J_L$ is an isomorphism onto the invariants. (NSW VIII~\S1:
-``$I_K=I^{G_K}$''.)
+``$I_K=I^{G_K}$''.) In Lean, \texttt{IdeleGroup.galRepInvariantsEquiv K L} identifies the invariants
+\texttt{classInv (IdeleGroup.galRep K L)} with $J_K$, its inverse being $J_K\to J_L$
+(\texttt{galRepInvariantsEquiv\_symm\_apply}), for every finite Galois extension of fields $L/K$:
+the places and id\`eles are those of Remark~\ref{rem:lean-conventions}, and no global-field
+hypothesis is needed (a deviation from NSW, which states it for global fields). On the way, at the
+level of ad\`eles and componentwise: the image of $\Ad_K$ is invariant (\texttt{AdeleRing.smul\_map}),
+every invariant ad\`ele comes from $\Ad_K$ (\texttt{AdeleRing.exists\_map\_eq\_of\_forall\_smul\_eq}),
+and $L_w^{G_w}=K_v$ for the action of $G_w$ on $L_w$ by the extensions $\sigma_w$
+(\texttt{Place.mem\_range\_algebraMap\_of\_forall\_completionEquivOfSMulEq}).
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:place-action-transitive, def:place-action, def:local-extension,
+  thm:decomposition-restrict, thm:weak-approximation, thm:idele-topology}
 An invariant id\`ele has $x_{\sigma w}=\sigma_w(x_w)$, so it is determined by $x_w$ for one $w\mid v$,
 with $x_w\in(L_w^\times)^{G_w}=K_v^\times$ (Galois theory of $L_w/K_v$); integrality is preserved.
+In Lean the argument runs on ad\`eles. \emph{The image of $\Ad_K$ is invariant:}
+$(\sigma y)_w=\sigma_{\sigma^{-1}w}(y_{\sigma^{-1}w})$ (Definition~\ref{def:idele-galois-action}),
+$(\sigma^{-1}w)|_K=w|_K$ (Definition~\ref{def:place-action}), and for places $u$, $w=\sigma u$ over
+$v$ the map $\sigma_u\colon L_u\to L_w$ is the identity on $K_v$
+(\texttt{Place.completionEquivOfSMulEq\_algebraMap\_of\_liesOver}): both sides are continuous and
+agree on the dense subfield $K$ (Theorem~\ref{thm:weak-approximation},
+Definition~\ref{def:local-extension}; the completions are Hausdorff,
+Theorem~\ref{thm:idele-topology}).
+\emph{Local Galois theory:} for a place $w$ over $v$, every $\tau\in\Gal(L_w/K_v)$ is $\sigma_w$ for
+some $\sigma\in G_w$ (\texttt{Place.exists\_completionEquivOfSMulEq\_eq}): at a finite place
+$\sigma=\tau|_L$ (Theorem~\ref{thm:decomposition-restrict}), and the continuous maps $\tau$, $\sigma_w$
+agree on the dense subfield $L$; at an infinite place $\tau$ is the continuous extension of an element
+of $G_w$ (Theorem~\ref{thm:arch-galois}), which is $\sigma_w$ by construction. As $L_w/K_v$ is Galois
+(Theorem~\ref{thm:decomposition-equiv-local-galois}, at every place), an element of $L_w$ fixed by
+all $\sigma_w$, $\sigma\in G_w$, lies in $K_v$. \emph{Invariant ad\`eles:} for an invariant ad\`ele $a$ and a place $v$ of $K$, choose
+$w_0\mid v$; $a_{w_0}$ is fixed by $G_{w_0}$, hence equals some $x_v\in K_v$; every $w\mid v$ is
+$\sigma w_0$ (Theorem~\ref{thm:place-action-transitive}), and $a_w=\sigma_{w_0}(a_{w_0})=x_v$
+(\texttt{AdeleRing.exists\_algebraMap\_eq\_of\_forall\_smul\_eq}). The family $(x_v)_v$ is an ad\`ele
+of $K$: $x\in K_v$ is integral iff its image in $L_w$ is, the valuation of $L_w$ restricting to the
+$e(w|v)$-th power of that of $K_v$ (Definition~\ref{def:local-extension},
+\texttt{Place.algebraMap\_mem\_integers\_iff\_of\_liesOver}), so the places $v$ where $x_v$ is not
+integral are restrictions of the finitely many places of $L$ where $a$ is not integral; its image in
+$\Ad_L$ is $a$. \emph{Id\`eles:} an invariant id\`ele $y$ and its inverse are invariant ad\`eles, so
+$y=a$, $y^{-1}=b$ for ad\`eles $a$, $b$ of $K$, and $ab=ba=1$ by injectivity of $\Ad_K\to\Ad_L$
+(Definition~\ref{def:adele-map}) (\texttt{IdeleGroup.exists\_map\_eq\_of\_forall\_smul\_eq}). With the
+injectivity of $J_K\to J_L$ this gives the isomorphism.
 \end{proof}
 
 \begin{definition}[The id\`ele class sequence]
@@ -3113,25 +3162,53 @@ because both groups have order at most $2$.
 
 \begin{definition}[Local invariant maps at all places]
 \label{def:place-inv}
-\lean{IsGlobalField.Place.inv}
+\lean{IsGlobalField.Place.inv, IsGlobalField.Place.invComap, IsGlobalField.Place.inv_comap}
 \uses{def:local-inv, def:arch-inv, def:local-extension, thm:decomposition-equiv-local-galois}
+\leanok
 For $L/K$ Galois and a place $w$ of $L$ over $v$,
-\texttt{IsGlobalField.Place.inv w : H²(Gal(L\_w/K\_v), L\_wˣ) ≃+ cyclicTarget (Place.localDegree w)} is
-\texttt{LocalField.inv} at finite places and \texttt{NumberField.InfinitePlace.inv} at infinite ones.
+\texttt{IsGlobalField.Place.inv v w : H²(Gal(L\_w/K\_v), L\_wˣ) ≃+ cyclicTarget [L\_w:K\_v]} is
+\texttt{LocalField.inv} at finite places and \texttt{NumberField.InfinitePlace.inv} at infinite ones:
+the canonical map \texttt{Place.invComap K w} over $w|_K$ (a case split), transported along
+$w|_K=v$, which unfolds to it by \texttt{rfl} at $v=w|_K$ (\texttt{Place.inv\_comap}).
 (NSW (8.1.10): $\inv_{K_\mathfrak p|k_\mathfrak p}$.)
 \end{definition}
 
 \begin{theorem}[Local invariants and inflation, restriction]
 \label{thm:place-inv-inf-res}
-\lean{IsGlobalField.Place.inv_inf, IsGlobalField.Place.inv_res}
+\lean{IsGlobalField.Place.inv_inf, IsGlobalField.Place.inv_res, IsGlobalField.Place.inv_inl,
+  IsGlobalField.Place.valuativeExtension_completion_inl,
+  IsGlobalField.Place.mem_infinitePlaces_of_liesOver,
+  IsGlobalField.Place.finrank_completion_le_two_of_mem_infinitePlaces,
+  IsGlobalField.Place.two_le_finrank_completion_of_ne_zero}
 \uses{def:place-inv, thm:arch-brauer}
+\leanok
 \texttt{IsGlobalField.Place.inv} satisfies the inflation and restriction identities of
 \texttt{LocalField.inv\_inf}/\texttt{inv\_res} at every place. (NSW (7.1.4), (7.2.17).)
 \end{theorem}
 \begin{proof}
-Case split: \texttt{LocalField.inv\_inf}/\texttt{inv\_res} at finite places (with
-\texttt{LocalField.isNonarchimedeanLocalField\_of\_finite} for intermediate completions),
-Theorem~\ref{thm:arch-brauer} at infinite places.
+\leanok
+\uses{def:local-inv, def:local-extension, thm:decomposition-equiv-local-galois,
+  thm:finite-place-local-field, def:arch-inv}
+Case split. The algebras $K_v\to L_w$ of places $w\mid v$ are transports of the canonical ones
+along $w|_K=v$, and in a tower of three places they cannot all be the canonical ones, so the proof
+never compares two transports. \emph{Finite places.} $\inv$ is \texttt{LocalField.inv} for the
+algebra of the places, whatever it is (\texttt{Place.inv\_inl}: substitute $v:=w|_K$). Local-cft's
+\texttt{LocalField.inv\_inf} and \texttt{LocalField.inv\_res} hold for every tower of finite Galois
+extensions of a local field, so they apply to $K_v\subseteq L_w\subseteq L'_{w'}$ and to
+$K_v\subseteq K'_{v'}\subseteq L_w$ (Definition~\ref{def:local-extension}: scalar towers;
+Theorem~\ref{thm:decomposition-equiv-local-galois}: $L_w/K_v$ Galois), where $K'_{v'}$ is a local
+field (Theorem~\ref{thm:finite-place-local-field}, $K'$ being a global field) and a valuative
+extension of $K_v$ (\texttt{Place.valuativeExtension\_completion\_inl}); no local-field structure
+extended from $K_v$ (\texttt{LocalField.isNonarchimedeanLocalField\_of\_finite}) is needed.
+\emph{Infinite places}: the argument of Theorem~\ref{thm:arch-brauer}, run on the algebras of the
+places. There $[L_w:K_v]\le2$ (Definition~\ref{def:arch-inv}), and a nonzero class of
+$H^2(\Gal(L_w/K_v),L_w^\times)$ forces $[L_w:K_v]=2$, $\inv$ being an isomorphism onto
+$\cyc{[L_w:K_v]}$, which is $0$ for $[L_w:K_v]\le1$. Inflation: then $[L'_{w'}:L_w]=1$ by the tower
+law, so $L_w\to L'_{w'}$ and the inflation are isomorphisms
+(\texttt{groupCohomology.galoisUnitsMap\_eq\_galoisUnitsIso\_hom}) and both sides are $\tfrac12$.
+Restriction: if $[K'_{v'}:K_v]=1$ the restriction is an isomorphism and both sides are $\tfrac12$;
+if $[K'_{v'}:K_v]=2$ then $[L_w:K'_{v'}]=1$, the left side lies in $\cyc1=0$, and
+$2\cdot\tfrac12=0$ in $\QZ$.
 \end{proof}
 
 % =====================================================================================
@@ -3219,14 +3296,40 @@ $L^\times$.
 
 \begin{theorem}[The $S$-unit sequence]
 \label{thm:idele-class-S-ses}
-\lean{IsGlobalField.IdeleClassGroup.sUnitsShortComplex, IsGlobalField.IdeleClassGroup.sUnitsShortComplex_shortExact}
-\uses{def:s-units-rep, def:s-idele-rep, thm:idele-class-finite-index-S, def:idele-class-ses}
+\lean{IsGlobalField.IdeleClassGroup.sUnitsShortComplex, IsGlobalField.IdeleClassGroup.sUnitsShortComplex_shortExact,
+  IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdelesOver_iff,
+  IsGlobalField.IdeleGroup.exists_finset_mul_sIdelesOver_eq_top}
+\leanok
+\uses{def:s-units-rep, def:s-idele-rep, thm:idele-class-finite-index-S, def:idele-class-ses,
+  def:s-units, def:idele-galois-action}
 If $S$ is large enough that $J_L=L^\times J_{L,S}$ (Theorem~\ref{thm:idele-class-finite-index-S} for $L$
 and the places over $S$), then $0\to L_S^\times\to J_{L,S}\to C_L\to0$ is short exact in
 \texttt{Rep ℤ Gal(L/K)}. (Proof of NSW (8.1.1), not in NSW.)
+The maps are the diagonal embedding $L_S^\times\to J_{L,S}$ and the restriction to $J_{L,S}$ of the
+quotient map $J_L\to C_L$. The hypothesis $J_L=L^\times J_{L,S}$ holds for every finite $S$ containing
+a suitable finite $S_0$ (\texttt{IdeleGroup.exists\_finset\_mul\_sIdelesOver\_eq\_top}). On the way,
+$x\in L^\times$ is an $S_L$-unit iff its principal id\`ele lies in $J_{L,S}$, i.e.\
+$L_S^\times=L^\times\cap J_{L,S}$ (\texttt{IdeleGroup.unitEmbedding\_mem\_sIdelesOver\_iff}, the
+analogue of Definition~\ref{def:s-units} for $L$ and the places over $S$).
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:global-valuation-subring-dvr, def:s-ideles}
 $J_{L,S}\cap L^\times=L_S^\times$ and $J_{L,S}\to J_L/L^\times$ is onto.
+In detail: both conditions in $L_S^\times=L^\times\cap J_{L,S}$ are conditions at the places $w$ of
+$L$ with $w|_K\notin S$ (\texttt{mem\_sIdelesOver\_iff}, \texttt{mem\_sUnits}): at a finite place
+$w$, an element of $L$ lies in $\OO_w$ iff it lies in the valuation subring $w$
+(Theorem~\ref{thm:global-valuation-subring-dvr}), and at an infinite place $\OO_w=L_w$. The
+embedding is equivariant because the action on $J_L$ extends that on $L^\times$
+(\texttt{IdeleGroup.smul\_unitEmbedding}, Definition~\ref{def:idele-galois-action}), the quotient
+map is equivariant by construction, and the composite is trivial. Exactness at $J_{L,S}$: an
+$S$-id\`ele with trivial class is the principal id\`ele of some $x\in L^\times$, which then lies in
+$L_S^\times$. The embedding is injective as $L^\times\to J_L$ is
+(Definition~\ref{def:idele-class-ses}), and $J_{L,S}\to C_L$ is onto because every id\`ele is $yz$
+with $y\in L^\times$ and $z\in J_{L,S}$, whose class is that of $z$. For $S$ large: by
+Theorem~\ref{thm:idele-class-finite-index-S} for $L$ there is a finite set $T_0$ of places of $L$ with
+$J_L=L^\times J_{L,T_0}$; if $S$ contains the restrictions to $K$ of the places in $T_0$, a place of $L$
+not over $S$ is not in $T_0$, so $J_{L,T_0}\subseteq J_{L,S}$.
 \end{proof}
 
 \begin{definition}[Herbrand quotients of lattices]
@@ -3326,16 +3429,63 @@ the values in $\Z\log q$: the compact boxes of ad\`eles give both cases at once.
 
 \begin{theorem}[Herbrand quotient of the $S$-units]
 \label{thm:herbrand-s-units}
-\lean{IsGlobalField.herbrandG_sUnitsRep}
+\lean{IsGlobalField.herbrandG_sUnitsRep, IsGlobalField.exists_isZLattice_herbrandG_sUnitsRep_mul,
+  IsGlobalField.exists_isZLattice_herbrandG_eq_prod,
+  IsGlobalField.Place.herbrandG_coind_decompositionGroup,
+  IsGlobalField.Place.natCard_decompositionGroup, groupCohomology.herbrandG_pi,
+  groupCohomology.herbrandG_quotient_of_finite, groupCohomology.herbrandG_prod,
+  Rep.subtype_comp_mkQ, Rep.shortExact_subtype_mkQ}
+\leanok
 \uses{def:lattice-herbrand, thm:s-units-log-lattice, def:herbrand-local, thm:herbrand-induced,
   thm:place-action-transitive}
 For $S\supseteq\Sinf$ nonempty, $h(G,L_S^\times)=\frac1n\prod_{v\in S}n_v$. (Proof of NSW (8.1.1),
 not in NSW; hard node 3.)
+
+In Lean, with $T=S_L$ and $G$ acting on $\R^T$ by $(\sigma f)(w)=f(\sigma^{-1}w)$, the two lattices
+of the proof are existence statements: $\lambda(L_S^\times)+\Z(1,\dots,1)$ is a $G$-stable full
+lattice in $\R^T$ with Herbrand quotient $h(G,L_S^\times)\,n$, and so is the permutation lattice
+$\Z^T=\bigoplus_{v\in S}\Ind_{G_w}^G\Z$, with Herbrand quotient $\prod_{v\in S}n_v$, as
+$h(G,\Ind_{G_w}^G\Z)=\#G_w=n_v$ ($\#G_w=[L_w:K_v]$ at every place). On the way, for $G$ finite
+cyclic: $h(\prod_iA_i)=\prod_ih(A_i)$ for finite products, $h(A)=h(A/W)$ for a finite submodule
+$W$, and $h(A\times B)=h(A)\,h(B)$; and $0\to W\to A\to A/W\to0$ is short exact for a
+subrepresentation $W$ of $A$.
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{def:herbrand, thm:tate-cohomology-pi, def:galois-units-rep, def:s-units-rep,
+  def:decomposition-group, thm:decomposition-equiv-local-galois}
 Up to the finite group of roots of unity, $L_S^\times$ is a full lattice in $H$; $H\oplus\R$ contains the
 lattice $\bigoplus_{v\in S}\Ind_{G_w}^G\Z$ with $h=\prod_vh(G_w,\Z)=\prod_vn_v$, and $\Z(1,\dots,1)$ with
 $h(G,\Z)=n$. Compare lattices by Definition~\ref{def:lattice-herbrand}.
+
+In Lean. The places $T=S_L$ over $S$ are finitely many and permuted by $G$
+(Theorem~\ref{thm:place-action-transitive}, Definition~\ref{def:place-action}), so $G$ acts on
+$\R^T$ by permutation.
+
+\emph{The $S$-unit lattice.} Let $\varphi:L_S^\times\times\Z\to\R^T$,
+$(a,k)\mapsto\lambda(a)+k(1,\dots,1)$, which is equivariant. As $\lambda(a)$ lies in the trace-zero
+hyperplane $H$ (Theorem~\ref{thm:s-units-log-lattice}), the coordinate sum of $\varphi(a,k)$ is
+$k\#T$. So $\ker\varphi$ consists of the $(a,0)$ with $\lambda(a)=0$, a finite set
+(Theorem~\ref{thm:s-units-log-lattice}); the image of $\varphi$ is discrete, as
+$\lVert\varphi(a,k)\rVert\le1$ forces $\lvert k\rvert\le1$ and $\lVert\lambda(a)\rVert\le2$; and it
+spans $\R^T$, as $\lambda(L_S^\times)$ spans $H$ and $(1,\dots,1)\notin H$. So the quotient $Q$ of
+$L_S^\times\times\Z$ by $\ker\varphi$ embeds into $\R^T$ as a $G$-stable full lattice, and
+$h(Q)=h(L_S^\times\times\Z)$, which is $h(L_S^\times)\,h(G,\Z)=h(L_S^\times)\,n$
+(Definition~\ref{def:herbrand-local}).
+
+\emph{The permutation lattice.} Let $B=\prod_{v\in S}\mathrm{Coind}_{G_{w_v}}^G\Z$, with $w_v$ the
+chosen place over $v$. Then $h(B)=\prod_{v\in S}h(G_{w_v},\Z)=\prod_{v\in S}n_v$
+(Theorems~\ref{thm:tate-cohomology-pi} and~\ref{thm:herbrand-induced}, and
+$\#G_w=\#\Gal(L_w/K_v)=[L_w:K_v]$ by Theorem~\ref{thm:decomposition-equiv-local-galois}). For
+$w\in T$ choose $\tau_w\in G$ with $\tau_ww_{w|_K}=w$ (Theorem~\ref{thm:place-action-transitive});
+then $x\mapsto(x_{w|_K}(\tau_w^{-1}))_{w\in T}$ is an equivariant injection $B\to\R^T$ with image
+$\Z^T$, as the elements of $\mathrm{Coind}_{G_w}^G\Z$ are the left $G_w$-invariant functions on $G$.
+
+Two $G$-stable full lattices in $\R^T$ have the same Herbrand quotient
+(Definition~\ref{def:lattice-herbrand}). Hence $h(L_S^\times)$ times $n$ is $\prod_{v\in S}n_v$.
+(Deviation from the sketch: the lattice $\lambda(L_S^\times)\oplus\Z(1,\dots,1)$ is presented as a quotient of
+$L_S^\times\times\Z$, which absorbs the roots of unity, and the permutation lattice as a product of
+coinduced modules, which gives its Herbrand quotient by Shapiro.)
 \end{proof}
 
 \begin{theorem}[Herbrand quotient of the id\`ele class group]
@@ -3554,19 +3704,40 @@ $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
 
 \begin{theorem}[Index of $n$-th powers at the places of a global field]
 \label{thm:local-pow-index}
-\lean{IsGlobalField.Place.index_range_powMonoidHom}
-\uses{def:local-kummer, def:local-field, def:place, def:global-field, def:idele-norm}
+\lean{IsGlobalField.Place.index_range_powMonoidHom,
+  LocalField.addVal_eq_neg_log, IsGlobalField.FinitePlace.natCard_residueField_completion,
+  IsGlobalField.FinitePlace.index_range_powMonoidHom, MulEquiv.index_range_powMonoidHom,
+  Real.rootsOfUnity_le_rootsOfUnity_two, Real.natCard_rootsOfUnity, Real.index_range_powMonoidHom,
+  IsAlgClosed.range_powMonoidHom_eq_top, NumberField.InfinitePlace.Completion.norm_natCast,
+  NumberField.InfinitePlace.Completion.index_range_powMonoidHom}
+\leanok
+\uses{def:local-kummer, def:local-field, def:place, def:global-field, def:idele-norm,
+  thm:global-valuation-subring-dvr, thm:finite-place-local-field, def:finite-place-intrinsic,
+  def:infinite-place}
 For a place $v$ of a global field $K$ and $n$ invertible in $K$,
 $[K_v^\times:K_v^{\times n}]=n\cdot\#\mu_n(K_v)/\lvert n\rvert_v$ with the normalised absolute value;
 at an infinite place, $[\R^\times:\R^{\times n}]=\gcd(n,2)$ and $[\C^\times:\C^{\times n}]=1$.
-(Not in NSW; standard.)
+(Not in NSW as stated; standard. For nonarchimedean $K_v$ it is also Tate's local Euler--Poincar\'e
+formula NSW (7.3.1) for $\mu_n$, with $H^1(K_v,\mu_n)\cong K_v^\times/K_v^{\times n}$ and
+$\#H^2(K_v,\mu_n)=n$ (7.1.8)(ii); the proofs here and in local-cft need no cohomology.)
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:adic-residue-finite}
 At a finite place $K_v$ is a nonarchimedean local field and this is local-cft's
-\texttt{LocalField.index\_range\_powMonoidHom} (Definition~\ref{def:local-kummer}), as
-$\lvert n\rvert_v=q_v^{-v(n)}$. At a real place $\R^{\times n}$ is $\R_{>0}$ for $n$ even and
-$\R^\times$ for $n$ odd, while $\#\mu_n(\R)=\gcd(n,2)$ and $\lvert n\rvert_v=n$; at a complex place
-$\C^{\times n}=\C^\times$, $\#\mu_n(\C)=n$ and $\lvert n\rvert_v=n^2$.
+\texttt{LocalField.index\_range\_powMonoidHom} (Definition~\ref{def:local-kummer}), which reads
+$n\cdot\#\mu_n(K_v)\cdot q^{v(n)}$ with $q=\#\kappa(\OO_{K_v})=\#\kappa(v)$ (the
+valuation ring of local-cft's valuative relation on $K_v$ is Mathlib's $\OO_v$, whose residue field
+is $v/\mathfrak m_v$, Theorem~\ref{thm:adic-residue-finite}); and $\lvert n\rvert_v=q^{-v(n)}$, as
+local-cft's normalised valuation is $-\log$ of every compatible valuation $w$ of a local field onto
+$\{0\}\cup e^{\Z}$ (\texttt{LocalField.addVal\_eq\_neg\_log}: $w(y)=w(\varpi)^{v(y)}$ for the chosen
+uniformiser $\varpi$, and $w(\varpi)=e^{-1}$, as $w(\varpi)\le1$ and some element has valuation
+$e^{-1}$). At an infinite place the index and $\#\mu_n$ are transported along $K_v\cong\R$ or
+$K_v\cong\C$, and $\lVert n\rVert=n$ in $K_v$. In $\R$,
+$\mu_n(\R)=\mu_n(\R)\cap\mu_2(\R)=\mu_{\gcd(n,2)}(\R)$, and $\R^{\times n}$ is $\R_{>0}$ (of index
+$2$: exactly one of $x$, $-x$ is positive) for $n$ even and $\R^\times$ for $n$ odd, so both are
+$\gcd(n,2)=n\cdot\gcd(n,2)/n$; in $\C$, algebraically closed, $\C^{\times n}=\C^\times$ and
+$1=n\cdot n/n^2$.
 \end{proof}
 
 \begin{theorem}[Frobenius elements generate abelian Galois groups]
@@ -3997,13 +4168,31 @@ Theorem~\ref{thm:sum-local-inv-inf-res}.
 
 \begin{definition}[The id\`elic norm residue symbol]
 \label{def:idele-norm-residue}
-\lean{IsGlobalField.IdeleGroup.normResidueSymbol}
+\lean{IsGlobalField.IdeleGroup.normResidueSymbol, IsGlobalField.IdeleGroup.hasFiniteMulSupport_localSymbol,
+  IsGlobalField.Place.localSymbolComap, IsGlobalField.Place.localSymbolComap_inl,
+  IsGlobalField.Place.localSymbolComap_inl_apply,
+  IsGlobalField.Place.localSymbolComap_inl_eq_one_of_ramificationIdx_eq_one, IsGlobalField.Place.localSymbol,
+  IsGlobalField.Place.localSymbol_comap, IsGlobalField.Place.localSymbol_eq_one_of_isUnramifiedIn}
+\leanok
 \uses{def:local-reciprocity, thm:arch-norm-index, thm:decomposition-equiv-local-galois, thm:arch-galois,
   def:idele-galois-action}
 For $L/K$ finite Galois, $(\alpha,L/K)=\prod_v(\alpha_v,L_w/K_v)\in\Gal(L/K)^{\ab}$ (local symbols mapped
 through $G_w\hookrightarrow G$; almost all factors are $1$), a homomorphism
-$J_K\to\Gal(L/K)^{\ab}$. (NSW VIII~\S1 before (8.1.11).)
+$J_K\to\Gal(L/K)^{\ab}$. (NSW VIII~\S1 before (8.1.11).) The local symbol at a place $w\mid v$ is
+local-cft's norm residue isomorphism of $L_w/K_v$ at finite places and the archimedean one at infinite
+places; at a finite place $w$ it is evaluated as \texttt{LocalField.normResidueMulEquiv} of $L_w/K_v$
+on the class of $x\in K_v^\times$ modulo norms.
 \end{definition}
+\begin{proof}
+\leanok
+\uses{thm:almost-all-unramified, thm:isUnramified-compare, def:idele-norm}
+NSW: the product is finite because $(\alpha_v,L_w/K_v)=1$ for all $v$ such that $\alpha_v\in U_v$ and $v$
+is unramified in $L$. Indeed $\alpha$ is an $S$-id\`ele for a finite $S\supseteq S_\infty$, and only
+finitely many places ramify in $L$ (Theorem~\ref{thm:almost-all-unramified}); at a finite place $v\notin S$
+unramified in $L$, $L_w/K_v$ is unramified (Theorem~\ref{thm:isUnramified-compare}), so
+$(\alpha_v,L_w/K_v)=\Frob^{v(\alpha_v)}=1$ (\texttt{LocalField.normResidueMulEquiv\_unramified}, $v(\alpha_v)=0$
+for a unit). A product of homomorphisms with finite support is a homomorphism.
+\end{proof}
 
 \begin{theorem}[The cup-product formula for the id\`elic symbol]
 \label{thm:idele-norm-residue-cup}
@@ -4597,18 +4786,53 @@ Remark~\ref{rem:lean-conventions}, item 10.)
 
 \begin{definition}[Decomposition embeddings of absolute Galois groups]
 \label{def:decomposition-embedding}
-\lean{IsGlobalField.Place.absoluteGaloisEmbedding, IsGlobalField.Place.range_absoluteGaloisEmbedding,
-  IsGlobalField.Place.absoluteGaloisEmbedding_apply}
-\uses{def:absolute-galois, def:local-extension, thm:decomposition-equiv-local-galois, def:approximation-mathlib}
-For a place $v$ of $K$, a choice of $K$-embedding $\Ksep\to K_v^{\mathrm{sep}}$ over $K\to K_v$ (Mathlib's
-\texttt{IsSepClosed.lift}) defines a continuous injective homomorphism $G_{K_v}\to\GK$ by restriction; its
-image is the decomposition group of the induced place of $\Ksep$. (NSW (8.1.5): $(\bar k)_\mathfrak
-p=\overline{(k_\mathfrak p)}$, Krasner.)
+\lean{IsGlobalField.Place.sepClosureEmbedding, IsGlobalField.Place.absoluteGaloisEmbedding,
+  IsGlobalField.Place.range_absoluteGaloisEmbedding, IsGlobalField.Place.absoluteGaloisEmbedding_apply,
+  IsGlobalField.Place.adjoin_range_sepClosureEmbedding_eq_top,
+  IsGlobalField.Place.absoluteGaloisEmbedding_injective,
+  IsSeparable.exists_isSeparable_mem_adjoin_of_denseRange, SeparableClosure.adjoin_range_eq_top_of_denseRange,
+  NumberField.InfinitePlace.Completion.adjoin_range_separableClosure_eq_top,
+  spectralNorm_le_one_iff_isIntegral, minpoly.aeval_eq_zero_of_forall_norm_le_one_imp,
+  Polynomial.norm_aeval_le_of_forall_norm_coeff_le, isClosed_setOf_apply_eq_of_isIntegral,
+  IntermediateField.eqOn_adjoin, IntermediateField.exists_primitive_element}
+\leanok
+\uses{def:global-field, def:place, def:finite-place-intrinsic, def:absolute-galois, def:approximation-mathlib}
+For a place $v$ of $K$, a choice of $K$-embedding $\iota:\Ksep\to K_v^{\mathrm{sep}}$ over $K\to K_v$
+(Mathlib's \texttt{IsSepClosed.lift}) defines a continuous injective homomorphism $G_{K_v}\to\GK$ by
+restriction, $\tau\mapsto\iota^{-1}\circ\tau\circ\iota$; at a finite place its image is the decomposition
+group of the induced place of $\Ksep$, whose valuation ring is $\{x\mid\iota(x)$ integral over $\OO_v\}$.
+(NSW (8.1.5): $(\bar k)_\mathfrak p=\overline{(k_\mathfrak p)}$, Krasner, and $G(\overline{k_\mathfrak
+p}|k_\mathfrak p)\cong G_\mathfrak p(\bar k|k)$.)
 \end{definition}
 \begin{proof}
-The image of $\Ksep$ is the separable closure of $K$ in $K_v^{\mathrm{sep}}$, stable under $G_{K_v}$;
-injectivity is NSW's Krasner argument ((8.1.6); Mathlib's \texttt{IsKrasner.krasner}): $\Ksep$ is dense in
-$K_v^{\mathrm{sep}}$.
+\leanok
+\uses{def:finite-place, def:infinite-place}
+The image $\iota(\Ksep)$ is normal over $K$, hence stable under $G_{K_v}$, and the restriction to it
+(\texttt{AlgEquiv.restrictNormalHom}) is continuous: the preimage of the fixing subgroup of a finite
+separable $K(\theta)$ contains the open stabiliser of $\iota\theta$ (primitive element theorem).
+\emph{Injectivity:} $\iota(\Ksep)$ generates $K_v^{\mathrm{sep}}$ over $K_v$. At a finite place this is NSW's
+Krasner argument ((8.1.6); Mathlib's \texttt{IsKrasner.krasner}): for $\alpha$ separable over $K_v$ with
+minimal polynomial $f$, a monic $g\in K[X]$ of the same degree close to $f$ ($K$ is dense in $K_v$, normed
+by its discrete valuation) has a root $\beta$ closer to $\alpha$ than every other conjugate of $\alpha$
+(continuity of roots in $\overline{K_v}$ with the spectral norm), so $\alpha\in K_v(\beta)$. Deviation from
+NSW, whose $g$ splits in $\bar k$: in positive characteristic $\beta$ is a priori inseparable over $K$, but
+$[K_v(\beta):K_v]\le\deg g=[K_v(\alpha):K_v]$ forces $K_v(\beta)=K_v(\alpha)$, so $g$ is the minimal
+polynomial over $K_v$ of the separable $\beta$, and $\beta$ is separable over $K$, hence in $\iota(\Ksep)$.
+At an infinite place (trivial in NSW), $K_v^{\mathrm{sep}}$ embeds into $\C$ over $K_v\supseteq\R$, and
+$\iota(\Ksep)$ contains a square root of $-1$ ($K$ has characteristic $0$).
+\emph{The image at a finite place:} $K_v$-automorphisms preserve integrality over $\OO_v$. Conversely let
+$\sigma\in\GK$ preserve the valuation ring. The spectral norm of $K_v^{\mathrm{sep}}$ is $\le1$ exactly on
+the elements integral over $\OO_v$, so $\|\iota x\|\le1$ implies $\|\iota\sigma x\|\le1$. Approximating the
+minimal polynomial $p$ of $\iota\theta$ over $K_v$ by $g\in K[X]$, $\|\iota(g(\theta))\|=\|g(\iota\theta)\|$ is
+small, hence (scaling by elements of $K$) so is $\|\iota\sigma(g(\theta))\|=\|g(\iota\sigma\theta)\|$, and
+$p(\iota\sigma\theta)=0$: $\iota\sigma\theta$ is a conjugate of $\iota\theta$ over $K_v$, so some
+$\tau\in G_{K_v}$ satisfies $\tau\circ\iota=\iota\circ\sigma$ on $K(\theta)$. Every finite subset of $\Ksep$
+lies in some $K(\theta)$, and the closed sets $\{\tau\mid\tau\iota x=\iota\sigma x\}$ of the compact group
+$G_{K_v}$ therefore meet. Deviation from NSW: there the surjectivity onto the decomposition group is the
+limit of the finite levels $G_\mathfrak P(K|k)=G(K_\mathfrak P|k_\mathfrak p)$
+(Theorem~\ref{thm:decomposition-equiv-local-galois} here); it is proved directly, without identifying the
+completions of the finite subextensions inside $K_v^{\mathrm{sep}}$. Neither the local field structure of
+$K_v$ nor the gateway instance (Theorem~\ref{thm:adic-is-local-field}) is used.
 \end{proof}
 
 \begin{theorem}[Local--global compatibility of the Artin map]
@@ -5017,7 +5241,7 @@ Only the openness of $H$ is used; for a number field every open subgroup of $C_K
   IsGlobalField.IdeleGroup.infiniteComponent_ofCompletion_inl,
   IsGlobalField.FinitePlace.mem_units_integers_iff,
   FractionalIdeal.eq_of_count_eq,
-  IsDedekindDomain.mem_iff_forall_intValuation_le, LocalField.addVal_eq_neg_log}
+  IsDedekindDomain.mem_iff_forall_intValuation_le}
 \uses{def:congruence-subgroup, def:ray-class-group, thm:finite-place-local-field,
   def:idele-class-group, def:s-ideles, def:finite-place, def:finite-place-intrinsic,
   def:infinite-place, def:local-field, def:class-group-mathlib}
@@ -5030,12 +5254,13 @@ $J_K\to I_K$, $\alpha\mapsto\prod_\mathfrak p\mathfrak p^{v_\mathfrak p(\alpha_\
 (\texttt{IdeleGroup.toFractionalIdeal}; \texttt{IdeleGroup.ordAt} is $v_\mathfrak p(\alpha_\mathfrak p)$) be
 the fractional ideal of an id\`ele. The isomorphism sends the class of $\alpha\in J^\mathfrak m$ to the ray
 class of its fractional ideal. On the way, local-cft's normalised valuation of $K_v$ is
-$-\log$ of Mathlib's valuation of the completion (\texttt{LocalField.addVal\_eq\_neg\_log}, for any
-compatible valuation of a local field onto $\{0\}\cup e^{\Z}$).
+$-\log$ of Mathlib's valuation of the completion (\texttt{LocalField.addVal\_eq\_neg\_log},
+Theorem~\ref{thm:local-pow-index}, for any compatible valuation of a local field onto
+$\{0\}\cup e^{\Z}$).
 \end{theorem}
 \begin{proof}
 \uses{thm:weak-approximation, thm:nf-places, thm:height-one-to-finite-place,
-  thm:ray-class-group-finite, thm:idele-class-finite-index-S}
+  thm:ray-class-group-finite, thm:idele-class-finite-index-S, thm:local-pow-index}
 Every id\`ele class has a representative $\alpha$ with $\alpha_v\in U_v^{(n_v)}$ at $v\mid\mathfrak m_f$ and
 $\alpha_v>0$ at $\mathfrak m_\infty$ (weak approximation); map it to $\prod_{v\nmid\mathfrak m}\mathfrak
 p_v^{v(\alpha_v)}$; the kernel is $C_K^\mathfrak m$. In detail:
