@@ -4789,11 +4789,10 @@ a discrete $G_k$-module''.)
 \leanok
 \uses{def:absolute-galois}
 An element of the $U$-layer is fixed by the open subgroup $U$: for $\sigma\in U$ the restriction
-$\sigma|_{F_U}\in\Gal(F_U/K)$ is trivial, $\sigma$ fixing $F_U$ pointwise, so $\sigma$ acts trivially on
-$C_{F_U}$ (\texttt{ideleClassLayerAction\_eq\_id\_of\_mem}; $F_U/K$ is Galois,
-Definition~\ref{def:absolute-galois}). Every element of the colimit $C$ is the image of an element of
-some layer, so its stabiliser, a subgroup of $\GK$ (Mathlib's \texttt{Representation.stabilizer}),
-contains an open subgroup and is therefore open.
+$\sigma|_{F_U}\in\Gal(F_U/K)$ is trivial, $\sigma$ fixing $F_U$ pointwise ($F_U/K$ is Galois,
+Definition~\ref{def:absolute-galois}), so $\sigma$ acts trivially on $C_{F_U}$. Every element of the
+colimit $C$ is the image of an element of some layer, so its stabiliser, a subgroup of $\GK$ (Mathlib's
+\texttt{Representation.stabilizer}), contains an open subgroup and is therefore open.
 \end{proof}
 
 \begin{theorem}[Invariants of $C$]
