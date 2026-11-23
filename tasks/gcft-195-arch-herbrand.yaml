@@ -233,3 +233,36 @@ notes: |
   sorryAx. `blueprint_dag_check.py` and `--lean`: OK (121 \leanok nodes = 44 + 77 = main's 120 +
   thm:arch-herbrand; all 1019 \leanok names axiom-clean; the ready list is main's minus this node). PDF:
   66 pages, 0 undefined references, 171 overfull boxes (main @ 227eb54: 172). Status stays complete.
+
+  SECOND MERGE-RACE REVISION (gcft-195 worker, 2026-11-23, worktree_000091): the orchestrator's merge of
+  the approved re-review branch (b35c794 = the re-reviewed c16087e + the reviewer's merge 89da658 of main
+  @ e19f918 + the ledger commit) into main failed on TechDebt.md again: gcft-228's third review and
+  gcft-208 had landed. This session merged main @ 636fc23 (gcft-228, gcft-208, gcft-167, gcft-171 +
+  their worker merges, notes, review-merge and ledger commits) as ONE merge commit, 15092d4. Two earlier
+  resolutions, against main @ 7e109a0 and then @ f5946b9, each reached gate PASS on its tree. Both were
+  discarded uncommitted when `git rev-parse main` just before `git commit` showed that main had moved.
+  Only TechDebt.md conflicted (three regions: the mirror paragraph; the rows from the frontier row to
+  the proposals paragraph; the Part III tail). It was resolved by the union rule and union-checked by
+  script against HEAD and MERGE_HEAD. The mirror gets main's gcft-171 sync plus a labelled worker Sync
+  addendum. The frontier row is main's with this branch's two edits re-applied. Its SecondInequality
+  clause is re-synced to the regenerated dashboard: 18 (4) -> 17 (3), the gcft-228 worker's clause
+  that a gcft-228 reviewer merge had dropped, restored verbatim, so the per-directory figures sum to
+  156 in 32 files. The dependency rows carry both sides' re-read clauses, and the proposals paragraph
+  is unioned. In Part III, main's entries come first, then this branch's three gcft-195 entries, then a
+  labelled merge entry (not a review) that keeps the superseded re-review sync verbatim. Everything else
+  auto-merged. The generated files are main's (156; this branch moves no sorry), CONFIRMED by
+  regeneration. content.tex differs from main by exactly this task's two thm:arch-herbrand hunks. The
+  merged Lean is main's byte for byte, and main's five changed modules since e19f918 are not imported
+  by Archimedean/InvariantMap.lean (no Archimedean module was rebuilt).
+
+  Validation on the merged tree (15092d4): `lake build` green (11024 jobs, 0 errors, 0 own-module
+  warnings); `bash scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS (census 156 <= 156, dashboard
+  fresh, AXIOM SWEEP 2299 project decls / 158 sorryAx = main @ 636fc23's, 138 'declaration uses sorry'
+  notices, 0 strict sites, pins OK). Kernel probe (scratch /tmp/gcft195-merge3/probe3/trace.lean, the
+  previous probe unchanged): the node's three \lean{} names and the six declarations they lean on are
+  [propext, Classical.choice, Quot.sound]. The sorry-trace walker finds sources NONE (Place.herbrandG_units
+  70298 constants, InfinitePlace.herbrandG_units 46852, the helper 35022, identical output to the first
+  merge-race session). The positive control IdeleGroup.char_normResidueSymbol_eq_inv_cup is flagged with
+  sorryAx. `blueprint_dag_check.py` and `--lean`: OK (126 \leanok nodes = 44 + 82 = main's 125 +
+  thm:arch-herbrand; all 1072 \leanok names axiom-clean; the ready list is main's minus this node). PDF:
+  68 pages, 0 undefined references, 170 overfull boxes (main @ 636fc23: 171). Status stays complete.
