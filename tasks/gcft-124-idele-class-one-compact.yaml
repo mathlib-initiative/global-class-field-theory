@@ -179,9 +179,11 @@ notes: |
   Downstream: no declaration uses compactSpace_absValueOne yet (grep), so the sorryAx-user count falls
   by exactly the filled declaration; thm:existence-compact (finiteIndex_of_isOpen_normOne) and
   thm:congruence-subgroups-basis can now use it.
-
-  Validation (branch = main @ 65b527a + gcft-124; main merged twice during the session, @ 5b3436a and
-  @ 65b527a, no conflicts): lake build green (10984 jobs, 0 own-module warnings); dashboard
-  regenerated; sorry_census --set-baseline -> 252; bash scripts/global-cft-gate.sh -> GLOBAL-CFT GATE
-  PASS (census 252 <= 252, AXIOM SWEEP 1857 decls / 255 sorryAx, 196 notices, 0 own-module warnings,
-  0 strict, pins OK); blueprint_dag_check --lean OK.
+  Validation (final: branch = main @ 01db45a + gcft-124; main merged three times during the session,
+  @ 5b3436a and @ 65b527a without conflicts, @ 01db45a with bookkeeping conflicts only — S48 -> S49,
+  SUMMARY/baseline regenerated): lake build green (10984 jobs, 0 own-module warnings); dashboard
+  regenerated; sorry_census --set-baseline -> 248 (main's 249 - 1); bash scripts/global-cft-gate.sh
+  -> GLOBAL-CFT GATE PASS (census 248 <= 248, AXIOM SWEEP 1881 decls / 252 sorryAx, 192 notices, 0
+  own-module warnings, 0 strict, pins OK); blueprint_dag_check --lean OK (770 \leanok names
+  resolve, 508 in-repo axiom-clean); blueprint PDF 59 pages, 0 undefined references, 162 overfull
+  boxes = main's 162.
