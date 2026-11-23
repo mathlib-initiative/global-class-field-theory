@@ -115,12 +115,12 @@ notes: |
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
 
   gcft-228 worker (2026-11-23). Complete: the node is axiom-clean and carries `\leanok` (statement and
-  proof) since the first merge of `main` after the review (@ 77eae64; a second merge took `main` @
-  d6963b1) — the first round was complete under the "Pending upstream" convention (TechDebt.md
-  Part II), the pin bump (local-cft 06df5981) then landed both pending proposals; see MERGE WITH
-  MAIN AFTER THE REVIEW.
+  proof) since the first merge of `main` after the review (@ 77eae64; two more merges took `main` @
+  d6963b1 and @ 286e721) — the first round was complete under the "Pending upstream" convention
+  (TechDebt.md Part II), the pin bump (local-cft 06df5981) then landed both pending proposals; see
+  MERGES WITH MAIN AFTER THE REVIEW.
   - PROVED. `IsGlobalField.Place.index_range_powMonoidHom` has no textual sorry any more; census 255 ->
-    254 on the branch's base, 217 -> 216 on the final merged tree (`main` @ d6963b1 + gcft-228).
+    254 on the branch's base, 207 -> 206 on the final merged tree (`main` @ 286e721 + gcft-228).
     Statement unchanged. Ten new helpers, all in GlobalClassFieldTheory/SecondInequality/LocalIndices.lean,
     anchored `-- blueprint: thm:local-pow-index` and listed in that node's \lean{}:
     IsGlobalField.FinitePlace.{index_range_powMonoidHom, natCard_residueField_completion},
@@ -243,16 +243,24 @@ notes: |
     row re-synced, Part III main's entries then the gcft-228 review entry and both merge entries,
     Part IV main's M43 then this task's M44; checked by the same script);
     IdealTheoretic/CongruenceSubgroup.lean (gcft-334's +250 lines vs this branch's move of
-    `LocalField.addVal_eq_neg_log`) auto-merged and builds; content.tex auto-merged.
-  - FINAL VALIDATION on the merged tree (`main` @ d6963b1 + gcft-228): `lake build` green (11012
-    jobs, 0 own-module warnings, 172 sorry notices); `python3 dashboard/generate.py` -> 216 sorries
-    in 36 files (LocalIndices sorry-free); `python3 scripts/sorry_census.py --set-baseline` -> 216;
-    `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 216 <= 216; dashboard fresh,
-    0 open proposals; aggregator OK; AXIOM SWEEP PASS 2017 decls / 217 use sorryAx = main's
-    2004 / 218 + 13 constants − 1 sorryAx user; anchoring and naming OK; 0 own-module warnings;
+    `LocalField.addVal_eq_neg_log`) auto-merged and builds; content.tex auto-merged. Validated before
+    its commit 414fc09: gate PASS (census 216 <= 216, AXIOM SWEEP 2017 decls / 217 sorryAx, 172
+    notices, 0 own-module warnings), dag --lean OK (105 \leanok nodes), uses walk 0 real pairs.
+    (3) `main` moved once more (gcft-203, gcft-172; no S- or M-number taken), so a third merge commit
+    takes `main` @ 286e721: conflicts in dashboard/SUMMARY.md and scripts/.sorry-baseline
+    (regenerated / re-set: 206 = main's 207 − 1) and TechDebt.md (same method: main's gcft-172
+    paragraph + a new labelled Sync addendum, the second merge's addendum kept verbatim in a third
+    labelled merge entry, frontier row re-synced, Part III main's entries then this task's four
+    blocks); everything else auto-merged.
+  - FINAL VALIDATION on the merged tree (`main` @ 286e721 + gcft-228): `lake build` green (11012
+    jobs, 0 own-module warnings, 170 sorry notices); `python3 dashboard/generate.py` -> 206 sorries
+    in 36 files (LocalIndices sorry-free); `python3 scripts/sorry_census.py --set-baseline` -> 206;
+    `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 206 <= 206; dashboard fresh,
+    0 open proposals; aggregator OK; AXIOM SWEEP PASS 2038 decls / 215 use sorryAx = main's
+    2025 / 216 + 13 constants − 1 sorryAx user; anchoring and naming OK; 0 own-module warnings;
     0 strict sites; pins OK cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0);
-    `python3 scripts/blueprint_dag_check.py --lean` -> OK (105 \leanok nodes = 44 reused + 61
-    proved in-repo, main 104; all 881 \leanok names resolve); `python3 scripts/blueprint_uses_walk.py`
+    `python3 scripts/blueprint_dag_check.py --lean` -> OK (107 \leanok nodes = 44 reused + 63
+    proved in-repo, main 106; all 890 \leanok names resolve); `python3 scripts/blueprint_uses_walk.py`
     -> 0 real unreachable pairs (main's 5 aux-cache artifacts; exit 1 from the 7 pre-existing
     upstream \lean{} names that are not constants); `--decl` on the eleven names: every edge
     same-node or direct; `#print axioms` on the eleven: [propext, Classical.choice, Quot.sound].

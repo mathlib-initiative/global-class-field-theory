@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-172-s-idele-rep
 title: "Ch2 Idèle cohomology: S-idèles of L as a representation"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-168-local-factor-rep
@@ -84,4 +84,81 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 5 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 5 in 1 declaration(s).
+
+  Worker session 1 (2026-11-23, base main @ 683c164): DONE. `def:s-idele-rep` closed, `\leanok` on
+  statement and (new) proof environment; census 219 -> 214 (the task's 5 listed sorries; no new sorry,
+  no new anchored helper sorry); strict debt 0 -> 0, soft 0 added (no `change`/`convert`/`erw`/
+  `set_option`/seam in the diff); `dashboard/annotations.json` and `TechDebt.md` untouched; no
+  dependency-change proposal filed (none needed).
+  What landed (`GlobalClassFieldTheory/IdeleCohomology/SIdelesCohomology.lean`, all anchored
+  `-- blueprint: def:s-idele-rep` and listed in the node's `\lean{}`, 6 names) — the gcft-168 recipe
+  for `localUnits`, applied to `J_{L,S}`:
+  - `IdeleGroup.mem_sIdelesOver_iff` (membership componentwise: `x_w ∈ 𝒪_wˣ` for `w|_K ∉ S`) and
+    `IdeleGroup.smul_mem_sIdelesOver` (stability: `(σ⁻¹w)|_K = w|_K` by `Place.comap_smul`,
+    def:place-action, then gcft-168's `IdeleGroup.component_smul_mem_units` verbatim); the five
+    proof obligations are this lemma (membership) and `Subtype.ext` of the action on `J_L`
+    (`one_smul`/`mul_smul`/`smul_mul'`/`smul_one`);
+  - `IdeleGroup.sIdelesOver` (the subgroup; sorry-free since the scaffold but previously unanchored)
+    now carries the node's anchor and `\lean{}` entry (anchor every declaration of a node).
+  Deviation from the scaffold's SHAPE (not its statement): the scaffold bound the action with a `letI`
+  inside `sIdelesRep`; it is now the named global instance
+  `IdeleGroup.sIdelesOver.instMulDistribMulAction` (same data `σ • x = ⟨σ • ↑x, _⟩`), pinned by the
+  `@[simp, norm_cast]` `rfl` lemma `IdeleGroup.sIdelesOver.val_smul`, and `sIdelesRep` is the plain
+  `Rep.ofMulDistribMulAction Gal(L/K) (sIdelesOver K L S)` — signature unchanged. Reason (as for
+  gcft-168): with a `letI`-bound anonymous instance downstream could not rewrite with
+  `Rep.ofMulDistribMulAction_ρ_apply_apply`; now `(sIdelesRep K L S).ρ σ x = ofMul (σ • toMul x)`
+  holds by `rfl` and by `unfold sIdelesRep; rw [Rep.ofMulDistribMulAction_ρ_apply_apply]`, and
+  `component L w ↑(σ • x) = component L w (σ • ↑x)` by `simp` (all checked in a scratch). Only
+  `[FiniteDimensional K L]` is needed (no Galois / global-field hypothesis). For downstream tasks:
+  gcft-174 (`tateCohomologySIdelesIso`) and gcft-204 (`sUnitsShortComplex`'s `isIntertwining'`
+  obligations into `sIdelesRep`) get `sIdelesOver.val_smul` / `mem_sIdelesOver_iff`.
+  Blueprint: `def:s-idele-rep` `\lean{}` += 5 names (`sIdelesOver`, `mem_sIdelesOver_iff`,
+  `smul_mem_sIdelesOver`, `sIdelesOver.instMulDistribMulAction`, `sIdelesOver.val_smul`), an "In
+  Lean" paragraph, `\leanok` on the statement and a new `\leanok` proof environment; statement
+  `\uses` += `def:idele-galois-action`, `def:place-action` (both real uses — `IdeleGroup.
+  instMulDistribMulAction` in the types of the instance / `val_smul` / `smul_mem_sIdelesOver`,
+  `Place.comap` in the body of the definition `sIdelesOver` — and both already reachable through
+  `def:local-factor-rep`, so no scheduling change; the walk's rule "statement `\uses` if a carrier
+  occurs in a declaration's type or a definition's body"). Upstream suggestion S12
+  (`dashboard/upstream-suggestions.md`) gains an "`S`-idèles of an extension (gcft-172)" bullet and
+  `def:s-idele-rep` in its table row and Retires-here list.
+  Validation on the proof commit 88e9c56 (base main @ 683c164): `lake build` green (11012 jobs), 0
+  own-module warnings; `#print axioms` of all 6 `\lean{}` names = `[propext, Classical.choice,
+  Quot.sound]` (NO `sorryAx`: the pending-upstream gateway `instIsNonarchimedeanLocalFieldAdicCompletion`
+  is not reached, so no reachability caveat applies); kernel closure of the 6 names (scratch walker over
+  types + values, `allowOpaque`; positive control in the same run: the sorried
+  `IdeleGroup.tateCohomologySIdelesIso` reaches `sorryAx`) = 28 739 constants, `CFT` 0,
+  `LocalClassFieldTheory` 0, `sorryAx` NOT reached; own constants `Foundations.Place` 152,
+  `IdeleCohomology.GaloisAction` 50, `Foundations.AdeleRing` 46, `Galois.PlacesOver` 20,
+  `IdeleCohomology.SIdelesCohomology` 15, `Galois.DecompositionGroup` 11,
+  `Foundations.WeakApproximation` 4, `IdeleCohomology.LocalFactors` 2 — 0 strict sites in the repo, so
+  0 inherited markers; `#lint in GlobalClassFieldTheory.IdeleCohomology.SIdelesCohomology` (15 default
+  linters) -> 0 errors in 18 declarations; `#lint only unusedArguments docBlame simpNF
+  explicitVarsOfIff unusedHavesSuffices simpComm` -> 1 error, not this task's: `explicitVarsOfIff` on
+  the scaffold statement `mem_range_norm_iff_forall` (gcft-181's, blueprint-pinned, untouched);
+  `python3 scripts/blueprint_dag_check.py --lean` OK (103 `\leanok` = 44 reused + 59 proved in-repo =
+  main's 102 + this node); `python3 scripts/blueprint_uses_walk.py`: 5 unreachable pairs (0 real, 5
+  aux-cache artifacts = main's standing five; FAIL line = the pre-existing 7 upstream names absent from
+  the probe), `--decl` on the 6 names: every hit same-node / direct / reachable-only; `--deep`: no pair
+  involves def:s-idele-rep. Gate on 88e9c56: GLOBAL-CFT GATE PASS (census 214 <= 214, dashboard fresh
+  (214), aggregator OK, `AXIOM SWEEP PASS — 1983 project decls scanned, 219 use sorryAx` (main @
+  683c164: 1970 / 220 — +13 constants = the 5 new names + auxiliaries, −1 `sorryAx` user =
+  `sIdelesRep`), anchoring OK, naming OK, own-module warnings 0 with 174 `declaration uses sorry`
+  notices (main 175 − 1), debt tracking OK (0 strict sites), pins `cft=79ff368
+  localClassFieldTheory=06df598 mathlib=6c9a0a0`).
+  Sync: `main` moved to d6963b1 (gcft-145-local-degree + its ledger commits) during the session;
+  merged (9ea2549): conflicts only in `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`,
+  regenerated / re-set on the merged tree after `lake build` (212 = main's 217 − 5; the SUMMARY diff
+  against main is exactly this task's: total 217 -> 212, `IdeleCohomology.SIdelesCohomology` 18 ->
+  13); `content.tex`, `upstream-suggestions.md` (main's S10 edits, this task's S12 bullet),
+  `TechDebt.md` auto-merged (no conflict markers); no `.lean` conflict. Merged-tree validation: gate
+  PASS (`Build completed successfully (11012 jobs)`, census 212 <= 212, dashboard fresh (212),
+  aggregator OK, `AXIOM SWEEP PASS — 2017 project decls scanned, 217 use sorryAx` (main @ d6963b1:
+  2004 / 218 per its merge note), anchoring OK, naming OK, own-module warnings 0 with 172 `declaration
+  uses sorry` notices (main 173 − 1), 0 strict, pins OK); `blueprint_dag_check.py --lean` OK (105
+  `\leanok` = 44 reused + 61 proved in-repo; 876 `\leanok` names resolve, axiom-clean);
+  `blueprint_uses_walk.py`: 5 unreachable pairs (0 real, 5 aux-cache artifacts), `--decl` on the 6
+  names: 57 hits, all same-node / direct / reachable-only; `--deep`: 72 pairs (66 real, 6 artifacts),
+  none involving def:s-idele-rep; `#print axioms` of the 6 names and the kernel closure unchanged on
+  the merged tree (28 739 constants, `sorryAx` not reached).

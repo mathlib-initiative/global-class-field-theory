@@ -2454,12 +2454,33 @@ Coinduced from $\OO_w^\times$, which is cohomologically trivial for the unramifi
 
 \begin{definition}[$S$-id\`eles of $L$ as a representation]
 \label{def:s-idele-rep}
-\lean{IsGlobalField.IdeleGroup.sIdelesRep}
-\uses{def:local-factor-rep, def:s-ideles}
+\lean{IsGlobalField.IdeleGroup.sIdelesRep, IsGlobalField.IdeleGroup.sIdelesOver,
+  IsGlobalField.IdeleGroup.mem_sIdelesOver_iff, IsGlobalField.IdeleGroup.smul_mem_sIdelesOver,
+  IsGlobalField.IdeleGroup.sIdelesOver.instMulDistribMulAction,
+  IsGlobalField.IdeleGroup.sIdelesOver.val_smul}
+\leanok
+\uses{def:local-factor-rep, def:s-ideles, def:idele-galois-action, def:place-action}
 For a finite set $S$ of places of $K$,
 $J_{L,S}=\prod_{v\in S}J_L(v)\times\prod_{v\notin S}U_L(v)$, a sub-$\Gal(L/K)$-module of $J_L$.
 (NSW (8.1.2) proof: $I^S_K$.)
+In Lean, $J_{L,S}$ is the subgroup \texttt{IdeleGroup.sIdelesOver K L S} of $J_L$: the id\`eles
+$x$ with $x_w\in\OO_w^\times$ for every place $w$ of $L$ with $w|_K\notin S$
+(\texttt{mem\_sIdelesOver\_iff}): the analogue for $L$ of Definition~\ref{def:s-ideles}, with $S$
+replaced by the set of places of $L$ over $S$. It carries the restriction of the action of
+Definition~\ref{def:idele-galois-action} (\texttt{sIdelesOver.instMulDistribMulAction}, pinned by
+the \texttt{rfl} lemma \texttt{sIdelesOver.val\_smul}) and is made a representation by
+\texttt{Rep.ofMulDistribMulAction}. Only $[L:K]<\infty$ is needed (for $w\mapsto w|_K$); neither
+that $L/K$ is Galois nor that $L$ is global.
 \end{definition}
+\begin{proof}
+\leanok
+The subgroup is $\Gal(L/K)$-stable (\texttt{smul\_mem\_sIdelesOver}). Let $w|_K\notin S$. Since
+$(\sigma^{-1}w)|_K=w|_K$ (\texttt{Place.comap\_smul}, Definition~\ref{def:place-action}), the
+component $x_{\sigma^{-1}w}$ lies in $\OO_{\sigma^{-1}w}^\times$, hence
+$(\sigma x)_w=\sigma_{\sigma^{-1}w}(x_{\sigma^{-1}w})\in\OO_w^\times$
+(\texttt{IdeleGroup.component\_smul\_mem\_units}, Definition~\ref{def:local-factor-rep}). The
+axioms of a \texttt{MulDistribMulAction} on the subgroup are those of the action on $J_L$.
+\end{proof}
 
 \begin{theorem}[Tate cohomology commutes with products]
 \label{thm:tate-cohomology-pi}
@@ -2904,11 +2925,27 @@ for $q=0,-1$, so $h=\prod_{v\in S}h(G_w,L_w^\times)=\prod_{v\in S}n_v$
 
 \begin{definition}[$S$-units as a representation]
 \label{def:s-units-rep}
-\lean{IsGlobalField.sUnitsRep}
-\uses{def:s-units, def:idele-galois-action}
+\lean{IsGlobalField.sUnitsRep, IsGlobalField.smul_mem_sUnits,
+  IsGlobalField.coe_toMul_sUnitsRep_ρ_apply}
+\leanok
+\uses{def:s-units, def:idele-galois-action, def:place-action, def:galois-units-rep}
 For a finite set $S$ of places of $K$, $L_S^\times$ (the $S_L$-units, $S_L$ the places over $S$) as a
 $\Gal(L/K)$-module (\texttt{Rep.ofMulDistribMulAction}). (NSW VIII~\S3: $\OO_{K,S}^\times$.)
+$\sigma\in\Gal(L/K)$ acts as on $L^\times$, $x\mapsto\sigma x$ (\texttt{coe\_toMul\_sUnitsRep\_ρ\_apply},
+by definition).
 \end{definition}
+\begin{proof}
+\leanok
+The action of $\Gal(L/K)$ on $L^\times$ maps $L_S^\times$ into itself. More generally, if $T$ is a set
+of places of $L$ with $\sigma T\subseteq T$ and $x\in L^\times$ is a unit at every finite place
+$w\notin T$, then so is $\sigma x$ (\texttt{smul\_mem\_sUnits}): for such $w$ also
+$\sigma^{-1}w\notin T$, so $x$ and $x^{-1}$ lie in the valuation ring $\sigma^{-1}(w)$ of
+$\sigma^{-1}w$, i.e.\ $\sigma x$ and $\sigma x^{-1}$ lie in $w$ (Definition~\ref{def:s-units},
+\texttt{mem\_sUnits}). The set $S_L=\{w : w|_K\in S\}$ is $\Gal(L/K)$-stable, as restriction is
+invariant, $(\sigma w)|_K=w|_K$ (Definition~\ref{def:place-action}, \texttt{Place.comap\_smul}). The
+axioms of a \texttt{MulDistribMulAction} on the subgroup $L_S^\times$ are those of the action on
+$L^\times$.
+\end{proof}
 
 \begin{theorem}[The $S$-unit sequence]
 \label{thm:idele-class-S-ses}
