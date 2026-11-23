@@ -127,3 +127,14 @@ notes: |
     (proved, axiom-clean, node `\leanok`).
   - Downstream: `Place.instNonempty` / `AdeleRing.instNontrivial` are global instances from GaloisAction on; the full
     `lake build` (11012 jobs) is green with 0 own-module warnings, so no downstream proof changed behaviour.
+  - Validation (branch tree, commit `1ab314d` on `main` @ `77eae64`): `lake build` green (11012 jobs, 0 errors, 0
+    own-module warnings); `python3 dashboard/generate.py` -> 226 sorries, strict 0; `python3 scripts/sorry_census.py
+    --set-baseline` -> 226; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 226 <= 226, dashboard
+    fresh, aggregator OK, AXIOM SWEEP PASS 1936 decls / 221 sorryAx, anchoring OK, naming OK, 0 own-module warnings,
+    176 sorry notices, 0 strict, pins OK).
+  - SYNC: `main` moved during the session (`77eae64` -> `d9727fd`: gcft-334-congruence-subgroups-basis, its ledger
+    commit and its review merge); ONE merge of `main` @ `d9727fd`. Conflicts only in the generated
+    `dashboard/SUMMARY.md` / `scripts/.sorry-baseline`, regenerated / re-set on the merged tree (225 = main's 229 - 4),
+    never hand-merged; `blueprint/src/content.tex`, `dashboard/upstream-suggestions.md` (main's S51/S52 vs this task's
+    S12 edits), `TechDebt.md` and the gcft-334 task file auto-merged; no `.lean` conflict (main's Lean change:
+    `IdealTheoretic/CongruenceSubgroup.lean`). Merged tree: `lake build` green (11012 jobs, 0 own-module warnings).
