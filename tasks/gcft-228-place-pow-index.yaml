@@ -203,4 +203,11 @@ notes: |
     regenerated once more (only the three content.tex hunk headers of each moved; plain and stacked
     apply with no offset) and the compile test, blueprint checks and PDF counts redone on the merged
     tree after its lake build — same outputs; \leanok 90 / 90 / 91; overfull 162 (= main's) / 162 /
-    163. Final validation: see the merge commit and the gate run on it.
+    163.
+  - FINAL VALIDATION on the merged tree (`main` @ e5f6962 + gcft-228, merge commit baf8798): `lake build`
+    green (10984 jobs, 0 own-module warnings); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
+    (census 247 <= 247; dashboard fresh; aggregator OK; AXIOM SWEEP PASS 1894 decls / 254 use sorryAx;
+    anchoring and naming OK; 0 own-module warnings, 191 sorry notices; 0 strict sites; pins OK);
+    `python3 scripts/blueprint_dag_check.py --lean` OK (none of the NEW names exists upstream);
+    `python3 scripts/blueprint_uses_walk.py`: 0 real unreachable pairs; `tend-task verify tasks` OK; the
+    kernel trace re-run on this tree gives the same two pending-upstream sorried declarations.
