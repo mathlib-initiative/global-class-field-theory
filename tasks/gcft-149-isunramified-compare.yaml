@@ -160,3 +160,8 @@ notes: |
   `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`, resolved by regeneration on the merged tree (253 = main's 257 - 4);
   `DecompositionGroup.lean` (gcft-146's helpers at the top and its docstring rewrite), blueprint, TechDebt.md,
   upstream-suggestions (gcft-146's S46; this task's S47 added after the merge) and task files auto-merged, disjoint.
+
+  MERGE 2. `main` moved during validation (@aeb0081: gcft-161 adele-map, which edits
+  `IdeleCohomology/GaloisAction.lean`, `def:adele-map` and S12 only). `git merge main` again: conflicts only in the
+  generated `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`, regenerated on the merged tree (251 = main's 255 - 4);
+  everything else auto-merged, disjoint; S47 still free on `main`.
