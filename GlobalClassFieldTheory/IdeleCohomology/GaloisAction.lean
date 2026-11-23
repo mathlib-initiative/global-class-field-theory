@@ -10,6 +10,8 @@ public import GlobalClassFieldTheory.Galois.DecompositionGroup
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations
 public import LocalClassFieldTheory.Foundations.GaloisUnitsMap
 
+import Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90
+
 /-!
 # The Galois action on adèles, idèles and idèle classes
 
@@ -82,6 +84,14 @@ induces `N_{L/K} : C_L → C_K`.
   (`Kˣ → J_K` is injective).
 * `IsGlobalField.IdeleClassGroup.map_injective`, `IsGlobalField.IdeleClassGroup.map_comp`,
   `IsGlobalField.IdeleClassGroup.map_smul`: the transition maps.
+* `IsGlobalField.IdeleClassGroup.smul_map`,
+  `IsGlobalField.IdeleGroup.map_mem_principalSubgroup_iff`,
+  `IsGlobalField.IdeleClassGroup.map_injective_of_isGalois`,
+  `IsGlobalField.IdeleClassGroup.exists_map_eq_of_forall_smul_eq`: for `L / K` finite Galois, the
+  image of `C_K` in `C_L` is invariant, `J_K ∩ Lˣ = Kˣ` (so `C_K → C_L` is injective) and every
+  invariant idèle class comes from `C_K` (Hilbert 90), whence the isomorphism
+  `IsGlobalField.IdeleClassGroup.galRepInvariantsEquiv` (`C_L^G = C_K`, pinned by
+  `IsGlobalField.IdeleClassGroup.galRepInvariantsEquiv_symm_apply`).
 * `IsGlobalField.IdeleGroup.norm_apply`: `(Nα)_v = ∏_{w ∣ v} N_{L_w/K_v}(α_w)`;
   `IsGlobalField.Place.norm_mem_integers` (`N_{L_w/K_v}(𝒪_w) ⊆ 𝒪_v`, from
   `IsDedekindDomain.HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers`) and
@@ -148,6 +158,15 @@ The idèle class sequence `0 → Lˣ → J_L → C_L → 0` is exact at `J_L` an
 definition of `C_L` as a quotient; on the left it needs `𝔸_L ≠ 0`, i.e. a place of `L`
 (`Place.instNonempty`: an infinite place of a number field, and for a function field a place over
 a finite place of `𝔽_p(t)`).
+The invariants `C_L^G = C_K` (`thm:idele-class-invariants`) are the two ends of the long exact
+cohomology sequence `0 → Kˣ → J_K → C_L^G → H¹(G, Lˣ) = 0` of the idèle class sequence, checked on
+representatives with the connecting map made explicit. If an idèle of `K` becomes the principal
+idèle of `a ∈ Lˣ` in `J_L`, then `a` is invariant (the diagonal embedding `Lˣ → J_L` is injective
+and equivariant), so `a ∈ Kˣ` and the idèle is principal (`J_K → J_L` is injective). For a
+representative `y` of an invariant class, `σ ↦ σ y / y` is a 1-cocycle with values in `Lˣ`, hence a
+coboundary `σ ↦ σ β / β` by Hilbert's Satz 90 (Mathlib's
+`groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units`), and `y / β` is an invariant
+idèle in the class of `y`, which comes from `J_K` (`J_L^G = J_K`).
 The generic ingredients (`WithVal.uniformContinuous_congr`,
 `IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr`,
 `AbsoluteValue.Completion.congr_algebraMap`, `ValuationSubring.comap_eq_of_smul_eq`,
@@ -1103,18 +1122,121 @@ def IdeleClassGroup.galoisMap (K L M N : Type) [Field K] [Field L] [Field M] [Fi
       { toLinearMap := (IdeleClassGroup.map M N).toAdditive.toIntLinearMap
         isIntertwining' := sorry }) n
 
-/-- **Invariant idèle classes**: `C_L^{Gal(L/K)} = C_K` via `C_K → C_L` (Hilbert 90 for `Lˣ`). (NSW
-VIII §1: "a straightforward application of Hilbert's Satz 90 implies `C_K = C^{G_K}`".) -/
+variable {K L} in
+/-- The image of `C_K → C_L` is `Gal(L/K)`-invariant: on representatives this is the invariance of
+the image of `J_K → J_L` (`IdeleGroup.smul_map`), the action on `C_L` being induced by that on
+`J_L` (`IdeleClassGroup.smul_mk`). (NSW VIII §1, implicit in "`C_K = C^{G_K}`".) -/
+-- blueprint: thm:idele-class-invariants
+theorem IdeleClassGroup.smul_map [IsGlobalField K] [IsGlobalField L] [FiniteDimensional K L]
+    (σ : Gal(L/K)) (x : IdeleClassGroup K) :
+    σ • IdeleClassGroup.map K L x = IdeleClassGroup.map K L x := by
+  induction x using QuotientGroup.induction_on with
+  | H y => exact congrArg QuotientGroup.mk (IdeleGroup.smul_map σ y)
+
+variable {K L} in
+/-- `J_K ∩ Lˣ = Kˣ` inside `J_L` for `L / K` finite Galois: an idèle of `K` whose image in `J_L` is
+the principal idèle of some `a ∈ Lˣ` is a principal idèle of `K`. The principal idèle of `a` is
+invariant (`IdeleGroup.smul_map`), hence so is `a` (`IdeleGroup.smul_unitEmbedding`,
+`IdeleGroup.unitEmbedding_injective`), so `a ∈ K` (Galois theory, Mathlib's
+`IsGalois.mem_range_algebraMap_iff_fixed`); conclude by injectivity of `J_K → J_L`
+(`IdeleGroup.map_injective`, `IdeleGroup.map_unitEmbedding`). (NSW VIII §1, implicit: the left end
+`0 → Kˣ → J_K → C_L^G` of the long exact cohomology sequence of `0 → Lˣ → J_L → C_L → 0`, with
+`(Lˣ)^G = Kˣ` and `J_L^G = J_K`.) -/
+-- blueprint: thm:idele-class-invariants
+theorem IdeleGroup.map_mem_principalSubgroup_iff [IsGlobalField K] [IsGlobalField L]
+    [FiniteDimensional K L] [IsGalois K L] {x : IdeleGroup K} :
+    IdeleGroup.map K L x ∈ IdeleGroup.principalSubgroup L ↔
+      x ∈ IdeleGroup.principalSubgroup K := by
+  refine ⟨fun ⟨a, ha⟩ => ?_, fun ⟨b, hb⟩ => ⟨_, hb ▸ (IdeleGroup.map_unitEmbedding K L b).symm⟩⟩
+  -- the element `a ∈ Lˣ` is `Gal(L/K)`-invariant, hence lies in `K`
+  obtain ⟨b, hb⟩ := (IsGalois.mem_range_algebraMap_iff_fixed (F := K) (a : L)).2 fun σ =>
+    congrArg Units.val (IdeleGroup.unitEmbedding_injective L (by
+      rw [← IdeleGroup.smul_unitEmbedding, ha, IdeleGroup.smul_map]) : σ • a = a)
+  refine ⟨Units.mk0 b fun h => a.ne_zero (by rw [← hb, h, map_zero]),
+    IdeleGroup.map_injective K L ?_⟩
+  rw [IdeleGroup.map_unitEmbedding, ← ha]
+  exact congrArg _ (Units.ext hb)
+
+/-- For `L / K` finite Galois, the transition map `C_K → C_L` is injective: an idèle of `K` whose
+image in `J_L` is principal is principal (`IdeleGroup.map_mem_principalSubgroup_iff`). (NSW VIII §1,
+implicit in "`C_K = C^{G_K}`".) -/
+-- blueprint: thm:idele-class-invariants
+theorem IdeleClassGroup.map_injective_of_isGalois [IsGlobalField K] [IsGlobalField L]
+    [FiniteDimensional K L] [IsGalois K L] : Function.Injective (IdeleClassGroup.map K L) := by
+  refine (injective_iff_map_eq_one _).2 fun x hx => ?_
+  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
+  rw [QuotientGroup.eq_one_iff]
+  exact IdeleGroup.map_mem_principalSubgroup_iff.1 ((QuotientGroup.eq_one_iff _).1 hx)
+
+variable {K L} in
+/-- **Hilbert 90 for idèle classes.** For `L / K` finite Galois, every `Gal(L/K)`-invariant idèle
+class of `L` comes from `C_K`. For a representative `y ∈ J_L` of an invariant class, `σ y / y` is
+the principal idèle of some `f(σ) ∈ Lˣ`; `f` is a 1-cocycle (`IdeleGroup.unitEmbedding_injective`),
+hence `f(σ) = σ β / β` for some `β ∈ Lˣ` (Hilbert's Satz 90, Mathlib's
+`groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units`); then `y / β` is an invariant
+idèle in the class of `y`, and it comes from `J_K` (`IdeleGroup.exists_map_eq_of_forall_smul_eq`).
+(NSW VIII §1, implicit: the connecting map `C_L^G → H¹(G, Lˣ) = 0` of the long exact cohomology
+sequence of `0 → Lˣ → J_L → C_L → 0`.) -/
+-- blueprint: thm:idele-class-invariants
+theorem IdeleClassGroup.exists_map_eq_of_forall_smul_eq [IsGlobalField K] [IsGlobalField L]
+    [FiniteDimensional K L] [IsGalois K L] {c : IdeleClassGroup L}
+    (hc : ∀ σ : Gal(L/K), σ • c = c) :
+    ∃ x : IdeleClassGroup K, IdeleClassGroup.map K L x = c := by
+  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective c
+  -- the 1-cocycle `σ ↦ σ y / y` with values in the principal idèles
+  have h (σ : Gal(L/K)) : ∃ a : Lˣ, IdeleGroup.unitEmbedding L a = σ • y / y :=
+    QuotientGroup.eq_iff_div_mem.1 (hc σ)
+  choose f hf using h
+  obtain ⟨β, hβ⟩ := groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units f
+    fun σ τ => IdeleGroup.unitEmbedding_injective L <| by
+      rw [map_mul, ← IdeleGroup.smul_unitEmbedding, hf, hf, hf, smul_div', mul_smul]
+      exact (div_mul_div_cancel _ _ _).symm
+  -- `y / β` is an invariant idèle
+  obtain ⟨x, hx⟩ := IdeleGroup.exists_map_eq_of_forall_smul_eq (K := K)
+    (y := y / IdeleGroup.unitEmbedding L β) fun σ => by
+      have := hf σ
+      rw [← hβ σ, map_div, ← IdeleGroup.smul_unitEmbedding] at this
+      rw [smul_div', div_eq_div_iff_div_eq_div, ← this]
+  refine ⟨x, ?_⟩
+  rw [IdeleClassGroup.map, QuotientGroup.map_mk, hx]
+  exact QuotientGroup.eq_iff_div_mem.2 ⟨β⁻¹, by rw [map_inv, div_div_cancel_left]⟩
+
+/-- **Invariant idèle classes**: `C_L^{Gal(L/K)} = C_K`, the transition map `C_K → C_L` being an
+isomorphism onto the invariants (`IdeleClassGroup.galRepInvariantsEquiv_symm_apply`): the image of
+`C_K` is invariant (`IdeleClassGroup.smul_map`), `C_K → C_L` is injective
+(`IdeleClassGroup.map_injective_of_isGalois`, from `J_K ∩ Lˣ = Kˣ`), and every invariant class comes
+from `C_K` (`IdeleClassGroup.exists_map_eq_of_forall_smul_eq`, Hilbert 90 for `Lˣ` with
+`J_L^G = J_K`). (NSW VIII §1: "a straightforward application of Hilbert's Satz 90 implies
+`C_K = C^{G_K}`".) -/
 -- blueprint: thm:idele-class-invariants
 def IdeleClassGroup.galRepInvariantsEquiv [IsGlobalField K] [IsGlobalField L]
     [FiniteDimensional K L] [IsGalois K L] :
     classInv (IdeleClassGroup.galRep K L) ≃+ Additive (IdeleClassGroup K) :=
   (AddEquiv.ofBijective
-    ({ toFun := fun x => ⟨Additive.ofMul (IdeleClassGroup.map K L x.toMul), sorry⟩
-       map_zero' := sorry
-       map_add' := sorry } :
+    ({ toFun := fun x => ⟨Additive.ofMul (IdeleClassGroup.map K L x.toMul),
+        (Representation.mem_invariants _ _).2 fun σ =>
+          congrArg Additive.ofMul (IdeleClassGroup.smul_map σ x.toMul)⟩
+       map_zero' := Subtype.ext (congrArg Additive.ofMul (map_one (IdeleClassGroup.map K L)))
+       map_add' x y := Subtype.ext
+        (congrArg Additive.ofMul (map_mul (IdeleClassGroup.map K L) x.toMul y.toMul)) } :
       Additive (IdeleClassGroup K) →+ classInv (IdeleClassGroup.galRep K L))
-    sorry).symm
+    ⟨fun x y h => Additive.toMul.injective <| IdeleClassGroup.map_injective_of_isGalois K L
+      (congrArg (fun z : classInv (IdeleClassGroup.galRep K L) => Additive.toMul z.val) h),
+      fun y => by
+        obtain ⟨x, hx⟩ := IdeleClassGroup.exists_map_eq_of_forall_smul_eq (K := K)
+          (c := Additive.toMul y.val)
+          fun σ => congrArg Additive.toMul ((Representation.mem_invariants _ _).1 y.property σ)
+        exact ⟨Additive.ofMul x, Subtype.ext (congrArg Additive.ofMul hx)⟩⟩).symm
+
+/-- The inverse of `IdeleClassGroup.galRepInvariantsEquiv` is the transition map `C_K → C_L`
+(`IdeleClassGroup.map`), onto the invariants. -/
+-- blueprint: thm:idele-class-invariants
+@[simp]
+theorem IdeleClassGroup.galRepInvariantsEquiv_symm_apply [IsGlobalField K] [IsGlobalField L]
+    [FiniteDimensional K L] [IsGalois K L] (x : Additive (IdeleClassGroup K)) :
+    ((IdeleClassGroup.galRepInvariantsEquiv K L).symm x).val =
+      Additive.ofMul (IdeleClassGroup.map K L x.toMul) :=
+  rfl
 
 end IsGlobalField
 

@@ -40,6 +40,10 @@ For a finite Galois extension `L / K` of global fields and a place `v` of `K`, t
   `Gal(L_w/K_v)`-modules.
 * `IsGlobalField.IdeleGroup.groupCohomologyLocalFactorIso`,
   `IsGlobalField.IdeleGroup.tateCohomologyLocalFactorIso`: Shapiro for local factors.
+* `Rep.resCoindToCoindMackey`, `Rep.coindMackeyToResCoind`: for `φ : G' →* G`, `H ≤ G` and
+  `g ∈ G`, the restriction of `Coind_φ B` (restricted to `H`) to the double coset `φ(G') g H`, read
+  as the coinduction from `H ∩ g⁻¹ φ(G') g` (`Rep.mackeySubgroup`) to `H`, and the extension by zero
+  back.
 
 ## Main statements
 
@@ -68,7 +72,12 @@ For a finite Galois extension `L / K` of global fields and a place `v` of `K`, t
   Shapiro's isomorphism is restriction followed by evaluation at `1`;
   `IsGlobalField.IdeleGroup.groupCohomologyLocalFactorIso_hom`: so
   `H^q(G, J_L(v)) ≅ H^q(Gal(L_w/K_v), L_wˣ)` is `c ↦ π_w(res c)`.
-* `IsGlobalField.IdeleGroup.tateTrivial_localUnitsRep_of_isUnramifiedIn`.
+* `Rep.sum_resCoindToCoindMackey_comp_coindMackeyToResCoind`: Mackey's decomposition of
+  `Coind_φ B` restricted to `H` along the double cosets `φ(G') g H`.
+* `groupCohomology.TateTrivial.coind`: coinduction along an injective homomorphism of finite groups
+  preserves cohomological triviality.
+* `IsGlobalField.IdeleGroup.tateTrivial_localUnitsRep_of_isUnramifiedIn`: `U_L(v)` is
+  cohomologically trivial if `v` is unramified in `L`.
 
 ## Implementation notes
 
@@ -119,6 +128,23 @@ statements here use Mathlib's instances (`AlgEquiv.fintype`); `tateCohomologyFin
 Shapiro's isomorphism in NSW (1.6.4)), from CFT_clean's restriction correspondence
 `TateCohomology.coindIso_unit_realizes_res` and naturality `TateCohomology.sh_naturality`.
 
+Cohomological triviality of `U_L(v)` for `v` unramified needs it for every subgroup `H` of
+`Gal(L/K)`, not only for `Gal(L/K)` itself, where Shapiro's lemma alone would do. It is proved for
+any module coinduced along an injective homomorphism `φ : G' →* G` of finite groups from a
+cohomologically trivial `B` (`groupCohomology.TateTrivial.coind`), by Mackey's decomposition: the
+identity of `Coind_φ B` restricted to `H` is the sum over the double cosets `D = φ(G') g H` of the
+restriction `f ↦ (h ↦ f (g h))` to the coinduction from `H ∩ g⁻¹ φ(G') g` to `H` of `B` along
+`h ↦ φ⁻¹(g h g⁻¹)` (`Rep.mackeyHom`), followed by the extension by zero (`Rep.coindMackeyExtend`,
+which chooses a decomposition `x = φ τ * g * h` of each `x ∈ D`; the value `τ • F h` does not
+depend on the choice, `Rep.coindMackey_ρ_val_eq`). Each summand factors through a module whose
+cohomology in positive degrees is, by Mathlib's Shapiro isomorphism `groupCohomology.coindIso`,
+that of `B` restricted along the injective `Rep.mackeyHom`, which vanishes (local-cft's
+`groupCohomology.TateTrivial.isZero_groupCohomology_res`); CFT_clean's criterion
+`groupCohomology.tateTrivial_of_groupCohomology_vanishing_intZero` concludes. The local input is
+local-cft's `LocalField.IsUnramified.tateTrivial_integerUnits` for `L_w / K_v`, unramified by
+`IsGlobalField.FinitePlace.isUnramified_completion_iff`, transported along
+`localUnitsRepIsoCoind` (`groupCohomology.TateTrivial.of_iso_res` along the identity).
+
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., Chapter VIII §1
@@ -126,7 +152,8 @@ Shapiro's isomorphism in NSW (1.6.4)), from CFT_clean's restriction corresponden
 
 ## Tags
 
-idèle group, local factor, coinduced module, Shapiro's lemma, cohomologically trivial
+idèle group, local factor, coinduced module, Shapiro's lemma, Mackey decomposition,
+cohomologically trivial
 -/
 
 @[expose] public noncomputable section
@@ -733,6 +760,8 @@ are transported through `Rep.coindIsoCoindRange` (coinduction along `φ` is coin
 `φ.range ≤ G`, by the identity on functions) and the relabelling of the group along
 `S ≃* φ.range` (`MonoidHom.ofInjective`). -/
 
+section
+
 universe u
 
 namespace Rep
@@ -866,6 +895,8 @@ def tateCohomologyCoindIsoOfInjective [Fintype G] [Fintype S] (φ : S →* G)
 
 end TateCohomology
 
+end
+
 namespace IsGlobalField.IdeleGroup
 
 variable (K L : Type) [Field K] [Field L] [Algebra K L]
@@ -939,12 +970,326 @@ def tateCohomologyLocalFactorIso [IsGlobalField K] [FiniteDimensional K L] [IsGa
     TateCohomology.tateCohomologyCoindIsoOfInjective _
       (Place.restrictGal_injective v (Place.over L v)) _ n
 
+end IsGlobalField.IdeleGroup
+
+/-! ### Coinduction preserves cohomological triviality
+
+For an injective homomorphism `φ : G' →* G` of finite groups and a cohomologically trivial
+`G'`-module `B`, the coinduced module `Coind_φ B` is cohomologically trivial. Restricted to a
+subgroup `H ≤ G`, `Coind_φ B` splits along the double cosets `φ(G') g H` (Mackey): a function
+`f ∈ Coind_φ B` is the sum of its restrictions to the double cosets, and the functions supported on
+`φ(G') g H` are, through `f ↦ (h ↦ f (g h))`, the coinduction from `H ∩ g⁻¹ φ(G') g` to `H` of `B`
+restricted along `h ↦ φ⁻¹(g h g⁻¹)`. By Shapiro's lemma its cohomology is that of `B` restricted to
+a subgroup of `G'`, which vanishes in positive degrees. -/
+
+namespace DoubleCoset
+
+/-- A point `x` lies in the double coset `φ(G') q.out H` of the representative of `q` iff `q` is
+the double coset of `x`. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:local-units-unramified-trivial
+theorem exists_eq_mul_out_mul_iff {G G' : Type*} [Group G] [Group G'] {φ : G' →* G}
+    {H : Subgroup G} {q : Quotient (φ.range : Set G) H} {x : G} :
+    (∃ p : G' × H, x = φ p.1 * q.out * p.2) ↔ mk φ.range H x = q := by
+  refine ⟨?_, fun hx ↦ ?_⟩
+  · rintro ⟨⟨τ, h⟩, rfl⟩
+    exact ((eq (H := φ.range) (K := H)).2 ⟨φ τ, ⟨τ, rfl⟩, h, h.property, rfl⟩).symm.trans
+      (out_eq' q)
+  · obtain ⟨_, ⟨τ, rfl⟩, h, hh, e⟩ := (eq (H := φ.range) (K := H)).1 ((out_eq' q).trans hx.symm)
+    exact ⟨(τ, ⟨h, hh⟩), e⟩
+
+end DoubleCoset
+
+namespace Rep
+
+universe u v v' w
+
+variable {k : Type u} {G : Type v} {G' : Type v'} [CommRing k] [Group G] [Group G'] {φ : G' →* G}
+  (B : Rep.{w} k G') (H : Subgroup G) (g : G)
+
+variable (φ) in
+/-- The subgroup `H ∩ g⁻¹ φ(G') g` of a subgroup `H ≤ G`: the `h ∈ H` with `g h g⁻¹ ∈ φ(G')`.
+Pinned by `mem_mackeySubgroup`. (Mackey's decomposition; not in NSW.) -/
+-- blueprint: thm:local-units-unramified-trivial
+def mackeySubgroup : Subgroup H :=
+  φ.range.comap ((MulAut.conj g).toMonoidHom.comp H.subtype)
+
+variable {H g} in
+/-- `h ∈ H ∩ g⁻¹ φ(G') g` iff `g h g⁻¹ ∈ φ(G')`. -/
+-- blueprint: thm:local-units-unramified-trivial
+theorem mem_mackeySubgroup {h : H} : h ∈ mackeySubgroup φ H g ↔ g * h * g⁻¹ ∈ φ.range :=
+  Iff.rfl
+
+/-- For `φ` injective, the homomorphism `H ∩ g⁻¹ φ(G') g → G'`, `h ↦ φ⁻¹(g h g⁻¹)`. Pinned by
+`apply_mackeyHom`. -/
+-- blueprint: thm:local-units-unramified-trivial
+def mackeyHom (hφ : Function.Injective φ) : mackeySubgroup φ H g →* G' :=
+  (MonoidHom.ofInjective hφ).symm.toMonoidHom.comp
+    (((MulAut.conj g).toMonoidHom.comp (H.subtype.comp (mackeySubgroup φ H g).subtype)).codRestrict
+      φ.range fun h ↦ h.property)
+
+/-- `φ (mackeyHom h) = g h g⁻¹`. -/
+-- blueprint: thm:local-units-unramified-trivial
+theorem apply_mackeyHom (hφ : Function.Injective φ) (h : mackeySubgroup φ H g) :
+    φ (mackeyHom H g hφ h) = g * h * g⁻¹ :=
+  MonoidHom.apply_ofInjective_symm hφ _
+
+/-- `mackeyHom` is injective: `φ (mackeyHom h) = g h g⁻¹` determines `h`. -/
+-- blueprint: thm:local-units-unramified-trivial
+theorem mackeyHom_injective (hφ : Function.Injective φ) :
+    Function.Injective (mackeyHom H g hφ) := fun a b hab ↦ by
+  have := congrArg φ hab
+  rw [apply_mackeyHom, apply_mackeyHom] at this
+  exact Subtype.ext (Subtype.ext (by simpa using this))
+
+/-- Restriction to the double coset `φ(G') g H`, read on `g H`: the map `f ↦ (h ↦ f (g h))` from
+`Coind_φ B` restricted to `H`, to the coinduction from `H ∩ g⁻¹ φ(G') g` to `H` of `B` restricted
+along `mackeyHom`. Pinned by `resCoindToCoindMackey_apply`. (Mackey's decomposition; not in
+NSW.) -/
+-- blueprint: thm:local-units-unramified-trivial
+def resCoindToCoindMackey (hφ : Function.Injective φ) :
+    res H.subtype (coind φ B) ⟶
+      coind (mackeySubgroup φ H g).subtype (res (mackeyHom H g hφ) B) :=
+  ofHom
+    { toLinearMap := LinearMap.codRestrict _
+        ((LinearMap.funLeft k B.V fun h : H ↦ g * h).comp (Representation.coindV φ B.ρ).subtype)
+        fun f s h ↦ by
+          have e : g * ((s : H) * h : H) = φ (mackeyHom H g hφ s) * (g * h) := by
+            rw [apply_mackeyHom, Subgroup.coe_mul]
+            group
+          simp only [LinearMap.comp_apply, Submodule.coe_subtype, LinearMap.funLeft_apply,
+            Subgroup.coe_subtype, e]
+          exact f.property _ _
+      isIntertwining' := fun h ↦ LinearMap.ext fun f ↦ Subtype.ext <| funext fun x ↦
+        congrArg (fun y ↦ (f : G → B) y) (mul_assoc g x h) }
+
+/-- `resCoindToCoindMackey` on values: `f ↦ (h ↦ f (g h))`. -/
+-- blueprint: thm:local-units-unramified-trivial
+theorem resCoindToCoindMackey_apply (hφ : Function.Injective φ) (f : res H.subtype (coind φ B))
+    (h : H) : ((resCoindToCoindMackey B H g hφ).hom f).val h = f.val (g * h) :=
+  rfl
+
+/-- A function `F` in the coinduction from `H ∩ g⁻¹ φ(G') g` to `H` defines a function on the
+double coset `φ(G') g H`: if `φ τ * g * h = φ τ' * g * h'`, then `τ • F h = τ' • F h'`. Indeed
+`s = h h'⁻¹` lies in `H ∩ g⁻¹ φ(G') g` with `mackeyHom s = τ⁻¹ τ'`, and
+`F h = F (s h') = (τ⁻¹ τ') • F h'`. -/
+-- blueprint: thm:local-units-unramified-trivial
+theorem coindMackey_ρ_val_eq (hφ : Function.Injective φ)
+    (F : coind (mackeySubgroup φ H g).subtype (res (mackeyHom H g hφ) B)) {τ τ' : G'} {h h' : H}
+    (e : φ τ * g * h = φ τ' * g * h') : B.ρ τ (F.val h) = B.ρ τ' (F.val h') := by
+  have hs : g * ((h * h'⁻¹ : H) : G) * g⁻¹ = φ (τ⁻¹ * τ') := by
+    rw [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv]
+    calc g * (↑h * (↑h')⁻¹) * g⁻¹ = (φ τ)⁻¹ * (φ τ * g * h) * (h' : G)⁻¹ * g⁻¹ := by group
+      _ = (φ τ)⁻¹ * (φ τ' * g * h') * (h' : G)⁻¹ * g⁻¹ := by rw [e]
+      _ = (φ τ)⁻¹ * φ τ' := by group
+  let s : mackeySubgroup φ H g := ⟨h * h'⁻¹, ⟨τ⁻¹ * τ', hs.symm⟩⟩
+  have hψ : mackeyHom H g hφ s = τ⁻¹ * τ' := hφ (by rw [apply_mackeyHom]; exact hs)
+  have hF := F.property s h'
+  have hsh : ((mackeySubgroup φ H g).subtype s * h' : H) = h := by simp [s]
+  rw [hsh] at hF
+  rw [hF, MonoidHom.comp_apply, hψ, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
+
+open Classical in
+/-- The extension to `G` of a function `F` in the coinduction from `H ∩ g⁻¹ φ(G') g` to `H`:
+`φ τ * g * h ↦ τ • F h` on the double coset `φ(G') g H` (well defined by `coindMackey_ρ_val_eq`)
+and `0` elsewhere. Pinned by `coindMackeyExtend_of_eq` and `coindMackeyExtend_of_not`. -/
+-- blueprint: thm:local-units-unramified-trivial
+def coindMackeyExtend (hφ : Function.Injective φ)
+    (F : coind (mackeySubgroup φ H g).subtype (res (mackeyHom H g hφ) B)) (x : G) : B :=
+  if hx : ∃ p : G' × H, x = φ p.1 * g * p.2 then B.ρ hx.choose.1 (F.val hx.choose.2) else 0
+
+/-- `coindMackeyExtend F (φ τ * g * h) = τ • F h`. -/
+-- blueprint: thm:local-units-unramified-trivial
+theorem coindMackeyExtend_of_eq (hφ : Function.Injective φ)
+    (F : coind (mackeySubgroup φ H g).subtype (res (mackeyHom H g hφ) B)) {x : G} {τ : G'}
+    {h : H} (hx : x = φ τ * g * h) : coindMackeyExtend B H g hφ F x = B.ρ τ (F.val h) := by
+  have hx' : ∃ p : G' × H, x = φ p.1 * g * p.2 := ⟨(τ, h), hx⟩
+  rw [coindMackeyExtend, dite_eq_left hx']
+  exact coindMackey_ρ_val_eq B H g hφ F (hx'.choose_spec.symm.trans hx)
+
+/-- `coindMackeyExtend F` vanishes off the double coset `φ(G') g H`. -/
+-- blueprint: thm:local-units-unramified-trivial
+theorem coindMackeyExtend_of_not (hφ : Function.Injective φ)
+    (F : coind (mackeySubgroup φ H g).subtype (res (mackeyHom H g hφ) B)) {x : G}
+    (hx : ¬ ∃ p : G' × H, x = φ p.1 * g * p.2) : coindMackeyExtend B H g hφ F x = 0 :=
+  dite_eq_right hx
+
+/-- `coindMackeyExtend F` lies in `Coind_φ B`: `F̃ (φ τ₀ * x) = τ₀ • F̃ x`. -/
+-- blueprint: thm:local-units-unramified-trivial
+theorem coindMackeyExtend_mul_left (hφ : Function.Injective φ)
+    (F : coind (mackeySubgroup φ H g).subtype (res (mackeyHom H g hφ) B)) (τ₀ : G') (x : G) :
+    coindMackeyExtend B H g hφ F (φ τ₀ * x) = B.ρ τ₀ (coindMackeyExtend B H g hφ F x) := by
+  by_cases hx : ∃ p : G' × H, x = φ p.1 * g * p.2
+  · obtain ⟨⟨τ, h⟩, rfl⟩ := hx
+    rw [coindMackeyExtend_of_eq B H g hφ F (τ := τ₀ * τ) (h := h) (by rw [map_mul]; group),
+      coindMackeyExtend_of_eq B H g hφ F rfl, map_mul, mul_apply_eq_comp]
+  · have hx' : ¬ ∃ p : G' × H, φ τ₀ * x = φ p.1 * g * p.2 := fun ⟨⟨τ, h⟩, e⟩ ↦
+      hx ⟨(τ₀⁻¹ * τ, h), by
+        have e' : x = (φ τ₀)⁻¹ * (φ τ * g * h) := by rw [← e]; group
+        rw [e', map_mul, map_inv]
+        group⟩
+    rw [coindMackeyExtend_of_not B H g hφ F hx, coindMackeyExtend_of_not B H g hφ F hx',
+      map_zero]
+
+/-- `coindMackeyExtend` intertwines the actions of `H`: the extension of `h₀ • F` at `x` is the
+extension of `F` at `x * h₀`. -/
+-- blueprint: thm:local-units-unramified-trivial
+theorem coindMackeyExtend_ρ (hφ : Function.Injective φ)
+    (F : coind (mackeySubgroup φ H g).subtype (res (mackeyHom H g hφ) B)) (h₀ : H) (x : G) :
+    coindMackeyExtend B H g hφ
+        ((coind (mackeySubgroup φ H g).subtype (res (mackeyHom H g hφ) B)).ρ h₀ F) x =
+      coindMackeyExtend B H g hφ F (x * h₀) := by
+  by_cases hx : ∃ p : G' × H, x = φ p.1 * g * p.2
+  · obtain ⟨⟨τ, h⟩, rfl⟩ := hx
+    rw [coindMackeyExtend_of_eq B H g hφ _ rfl,
+      coindMackeyExtend_of_eq B H g hφ F (τ := τ) (h := h * h₀) (by rw [Subgroup.coe_mul]; group)]
+    rfl
+  · have hx' : ¬ ∃ p : G' × H, x * h₀ = φ p.1 * g * p.2 := fun ⟨⟨τ, h⟩, e⟩ ↦
+      hx ⟨(τ, h * h₀⁻¹), by
+        have e' : x = φ τ * g * h * (h₀ : G)⁻¹ := by rw [← e]; group
+        rw [e', Subgroup.coe_mul, Subgroup.coe_inv]
+        group⟩
+    rw [coindMackeyExtend_of_not B H g hφ _ hx, coindMackeyExtend_of_not B H g hφ F hx']
+
+/-- Extension by zero from the double coset `φ(G') g H`: the map `F ↦ coindMackeyExtend F` from
+the coinduction from `H ∩ g⁻¹ φ(G') g` to `H` of `B` restricted along `mackeyHom`, to `Coind_φ B`
+restricted to `H`. Pinned by `coindMackeyToResCoind_apply`. (Mackey's decomposition; not in
+NSW.) -/
+-- blueprint: thm:local-units-unramified-trivial
+def coindMackeyToResCoind (hφ : Function.Injective φ) :
+    coind (mackeySubgroup φ H g).subtype (res (mackeyHom H g hφ) B) ⟶
+      res H.subtype (coind φ B) :=
+  ofHom
+    { toFun F := ⟨coindMackeyExtend B H g hφ F, coindMackeyExtend_mul_left B H g hφ F⟩
+      map_add' F F' := Subtype.ext <| funext fun x ↦ by
+        by_cases hx : ∃ p : G' × H, x = φ p.1 * g * p.2
+        · obtain ⟨⟨τ, h⟩, rfl⟩ := hx
+          simp only [Submodule.coe_add, Pi.add_apply,
+            coindMackeyExtend_of_eq B H g hφ _ rfl, map_add]
+        · simp only [Submodule.coe_add, Pi.add_apply,
+            coindMackeyExtend_of_not B H g hφ _ hx, add_zero]
+      map_smul' c F := Subtype.ext <| funext fun x ↦ by
+        by_cases hx : ∃ p : G' × H, x = φ p.1 * g * p.2
+        · obtain ⟨⟨τ, h⟩, rfl⟩ := hx
+          simp only [SetLike.val_smul, Pi.smul_apply, RingHom.id_apply,
+            coindMackeyExtend_of_eq B H g hφ _ rfl, map_smul]
+        · simp only [SetLike.val_smul, Pi.smul_apply, RingHom.id_apply,
+            coindMackeyExtend_of_not B H g hφ _ hx, smul_zero]
+      isIntertwining' := fun h₀ ↦ LinearMap.ext fun F ↦ Subtype.ext <| funext fun x ↦
+        coindMackeyExtend_ρ B H g hφ F h₀ x }
+
+/-- `coindMackeyToResCoind` on values: `F ↦ coindMackeyExtend F`. -/
+-- blueprint: thm:local-units-unramified-trivial
+theorem coindMackeyToResCoind_apply (hφ : Function.Injective φ)
+    (F : coind (mackeySubgroup φ H g).subtype (res (mackeyHom H g hφ) B)) :
+    ((coindMackeyToResCoind B H g hφ).hom F).val = coindMackeyExtend B H g hφ F :=
+  rfl
+
+/-- On the double coset `φ(G') g H`, restricting and then extending by zero is the identity. -/
+-- blueprint: thm:local-units-unramified-trivial
+theorem coindMackeyToResCoind_resCoindToCoindMackey_of_eq (hφ : Function.Injective φ)
+    (f : res H.subtype (coind φ B)) {x : G} {τ : G'} {h : H} (hx : x = φ τ * g * h) :
+    ((coindMackeyToResCoind B H g hφ).hom ((resCoindToCoindMackey B H g hφ).hom f)).val x =
+      f.val x :=
+  (coindMackeyExtend_of_eq B H g hφ _ hx).trans
+    ((f.property τ (g * h)).symm.trans (congrArg f.val (hx.trans (mul_assoc _ _ _)).symm))
+
+/-- Off the double coset `φ(G') g H`, restricting and then extending by zero gives `0`. -/
+-- blueprint: thm:local-units-unramified-trivial
+theorem coindMackeyToResCoind_resCoindToCoindMackey_of_not (hφ : Function.Injective φ)
+    (f : res H.subtype (coind φ B)) {x : G} (hx : ¬ ∃ p : G' × H, x = φ p.1 * g * p.2) :
+    ((coindMackeyToResCoind B H g hφ).hom ((resCoindToCoindMackey B H g hφ).hom f)).val x = 0 :=
+  coindMackeyExtend_of_not B H g hφ _ hx
+
+/-- **Mackey's decomposition**: the identity of `Coind_φ B` restricted to a subgroup `H` is the sum,
+over the double cosets `D = φ(G') g_D H`, of the restriction to `D` followed by the extension by
+zero (`resCoindToCoindMackey`, `coindMackeyToResCoind` for the representative `g_D = D.out`), as
+`G` is the disjoint union of the double cosets (`DoubleCoset.exists_eq_mul_out_mul_iff`). (Not in
+NSW; standard.) -/
+-- blueprint: thm:local-units-unramified-trivial
+theorem sum_resCoindToCoindMackey_comp_coindMackeyToResCoind
+    [Fintype (DoubleCoset.Quotient (φ.range : Set G) H)] (hφ : Function.Injective φ) :
+    ∑ D : DoubleCoset.Quotient (φ.range : Set G) H,
+      resCoindToCoindMackey B H D.out hφ ≫ coindMackeyToResCoind B H D.out hφ = 𝟙 _ := by
+  refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f ↦
+    Subtype.ext (funext fun x ↦ ?_)))
+  rw [Rep.sum_hom]
+  simp only [Representation.IntertwiningMap.coe_toLinearMap,
+    Representation.IntertwiningMap.sum_apply, Submodule.coe_sum, Finset.sum_apply, Rep.hom_comp,
+    Representation.IntertwiningMap.comp_apply]
+  obtain ⟨⟨τ, h⟩, hx⟩ := (DoubleCoset.exists_eq_mul_out_mul_iff (φ := φ) (H := H) (x := x)).2 rfl
+  rw [Finset.sum_eq_single (DoubleCoset.mk φ.range H x)]
+  · exact coindMackeyToResCoind_resCoindToCoindMackey_of_eq B H _ hφ f hx
+  · exact fun D _ hD ↦ coindMackeyToResCoind_resCoindToCoindMackey_of_not B H _ hφ f
+      fun h ↦ hD (DoubleCoset.exists_eq_mul_out_mul_iff.1 h).symm
+  · exact fun h ↦ absurd (Finset.mem_univ _) h
+
+end Rep
+
+namespace groupCohomology
+
+open Limits
+
+variable {G G' : Type} [Group G] [Group G'] [Finite G] [Finite G'] {B : Rep ℤ G'}
+
+/-- **Mackey and Shapiro**: if `B` is a cohomologically trivial `G'`-module and `φ : G' →* G` is
+injective, then the coinduced module `Coind_φ B`, restricted to any subgroup `H ≤ G`, has no
+cohomology in positive degrees. The identity of `Coind_φ B` restricted to `H` is a sum of maps
+factoring through the coinductions from `H ∩ g⁻¹ φ(G') g` to `H`
+(`Rep.sum_resCoindToCoindMackey_comp_coindMackeyToResCoind`), whose cohomology is, by Shapiro's
+lemma (Mathlib's `groupCohomology.coindIso`), that of `B` restricted along the injective
+`Rep.mackeyHom`, which vanishes in positive degrees (local-cft's
+`TateTrivial.isZero_groupCohomology_res`). (NSW (1.6.4): Shapiro's lemma.) -/
+-- blueprint: thm:local-units-unramified-trivial
+theorem TateTrivial.isZero_groupCohomology_res_coind (hB : TateTrivial B) {φ : G' →* G}
+    (hφ : Function.Injective φ) (H : Subgroup G) (n : ℕ) (hn : 0 < n) :
+    IsZero (groupCohomology (Rep.res H.subtype (Rep.coind φ B)) n) := by
+  have : Finite (DoubleCoset.Quotient (φ.range : Set G) H) :=
+    Finite.of_surjective (DoubleCoset.mk φ.range H) fun D ↦ ⟨D.out, DoubleCoset.out_eq' D⟩
+  have : Fintype (DoubleCoset.Quotient (φ.range : Set G) H) := Fintype.ofFinite _
+  have h := congrArg (functor ℤ H n).map
+    (Rep.sum_resCoindToCoindMackey_comp_coindMackeyToResCoind B H hφ)
+  rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_sum] at h
+  refine (IsZero.iff_id_eq_zero _).2 (h.symm.trans (Finset.sum_eq_zero fun D _ ↦ ?_))
+  have hZ : IsZero ((functor ℤ H n).obj (Rep.coind (Rep.mackeySubgroup φ H D.out).subtype
+      (Rep.res (Rep.mackeyHom H D.out hφ) B))) :=
+    (hB.isZero_groupCohomology_res _ (Rep.mackeyHom_injective H _ hφ) n hn).of_iso
+      (coindIso _ n)
+  rw [CategoryTheory.Functor.map_comp, hZ.eq_of_tgt ((functor ℤ H n).map _) 0, zero_comp]
+
+/-- **Coinduction preserves cohomological triviality**: if `B` is a cohomologically trivial
+`G'`-module and `φ : G' →* G` is an injective homomorphism of finite groups, then `Coind_φ B` is
+cohomologically trivial (`TateTrivial.isZero_groupCohomology_res_coind` for every subgroup and
+CFT_clean's criterion `tateTrivial_of_groupCohomology_vanishing_intZero`). (NSW (1.6.4), with
+Mackey's decomposition.) -/
+-- blueprint: thm:local-units-unramified-trivial
+theorem TateTrivial.coind (hB : TateTrivial B) {φ : G' →* G} (hφ : Function.Injective φ) :
+    TateTrivial (Rep.coind φ B) :=
+  tateTrivial_of_groupCohomology_vanishing_intZero _ fun H n hn ↦
+    hB.isZero_groupCohomology_res_coind hφ H n hn
+
+end groupCohomology
+
+namespace IsGlobalField.IdeleGroup
+
+variable (K L : Type) [Field K] [Field L] [Algebra K L]
+
 /-- **Unramified local units are cohomologically trivial**: if the finite place `v` is unramified
-in `L`, then `U_L(v)` is cohomologically trivial. (NSW VIII §1 before (8.1.2), by (7.1.2)(i).) -/
+in `L`, then `U_L(v)` is cohomologically trivial. For a place `w ∣ v` of `L`, `U_L(v)` is coinduced
+from `𝒪_wˣ` along the injective `Gal(L_w/K_v) → Gal(L/K)` (`localUnitsRepIsoCoind`), `𝒪_wˣ` is
+cohomologically trivial for the unramified `L_w / K_v` (local-cft's
+`LocalField.IsUnramified.tateTrivial_integerUnits`; `L_w / K_v` is unramified by
+`FinitePlace.isUnramified_completion_iff`), and coinduction preserves cohomological triviality
+(`groupCohomology.TateTrivial.coind`). (NSW VIII §1 before (8.1.2), by (7.1.2)(i).) -/
 -- blueprint: thm:local-units-unramified-trivial
 theorem tateTrivial_localUnitsRep_of_isUnramifiedIn [IsGlobalField K] [FiniteDimensional K L]
     [IsGalois K L] (v : FinitePlace K) (hv : v.IsUnramifiedIn L) :
-    groupCohomology.TateTrivial (localUnitsRep K L (Sum.inl v)) :=
-  sorry
+    groupCohomology.TateTrivial (localUnitsRep K L (Sum.inl v)) := by
+  have := IsGlobalField.of_finiteDimensional K L
+  obtain ⟨w, rfl⟩ := FinitePlace.exists_comap_eq (L := L) v
+  have hT := LocalField.IsUnramified.tateTrivial_integerUnits _ _
+    ((FinitePlace.isUnramified_completion_iff K w).1 (hv w rfl))
+  exact (hT.coind (Subtype.val_injective.comp
+    (FinitePlace.restrictDecompositionGroup_injective K w))).of_iso_res (MonoidHom.id _)
+      Function.injective_id (localUnitsRepIsoCoind K L w)
 
 end IsGlobalField.IdeleGroup

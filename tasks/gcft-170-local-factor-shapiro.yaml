@@ -144,11 +144,15 @@ notes: |
   `groupCohomology.coindIsoOfInjective`, `groupCohomology.coindIso_hom_eq_map`,
   `groupCohomology.coindIsoOfInjective_hom_eq_map`, `TateCohomology.tateCohomologyFintypeIso`,
   `TateCohomology.tateCohomologyCoindIsoOfInjective`. The six general ones are recorded as upstream
-  suggestion S56 (`dashboard/upstream-suggestions.md`: (a)–(c) Mathlib, (d) the Tate pair a CFT_clean
-  candidate; import-minimal `module` probe of (a)–(b) over Mathlib's GroupCohomology/Shapiro +
-  Functoriality, 0 warnings). Filed as S55 on the branch (commit `197207a`'s message says S55), S56
-  since the merge with `main` @ `2df8545`, where gcft-228 had meanwhile taken S55. Blueprint: node statement adds the restriction-then-projection
-  description; proof rewritten to the construction; proof `\uses{def:galois-units-rep,
+  suggestion S59 / `TechDebt.md` M53 (`dashboard/upstream-suggestions.md`: (a)–(c) Mathlib, (d) the
+  Tate pair a CFT_clean candidate; import-minimal `module` probe of (a)–(b) over Mathlib's
+  GroupCohomology/Shapiro + Functoriality, 0 warnings). Filed as S55 on the branch (commit `197207a`'s
+  message says S55), S56 since the merge with `main` @ `2df8545`, where gcft-228 had meanwhile taken
+  S55, S57 / M51 since the reviewer's merge of `main` @ `7e109a0` at the review (gcft-208 had taken
+  S56), S59 / M53 since the merge-race merge of `main` @ `41f72bb` (gcft-171 and gcft-240 had taken
+  S57 / M51 and S58 / M52; "S56" in the paragraphs below means S59). Blueprint: node statement adds
+  the restriction-then-projection description; proof rewritten to the construction; proof
+  `\uses{def:galois-units-rep,
   def:tate-toolkit, thm:decomposition-equiv-local-galois}` (carriers: `groupCohomology.coindIso` /
   `mapIso`, `TateCohomology.tateSh`, `Place.restrictGal_injective`).
 
@@ -199,8 +203,35 @@ notes: |
   `blueprint_dag_check.py --lean` OK (123 `\leanok` nodes = 44 reused + 79 proved in-repo; all 1043
   `\leanok` names resolve, axiom-clean).
 
-  Hand-off: gcft-171 (`tateTrivial_localUnitsRep_of_isUnramifiedIn`) can use `Rep.coindIsoCoindRange`
-  to turn `localUnitsRepIsoCoind`'s coinduction along the injective
-  `G_w.subtype ∘ FinitePlace.restrictDecompositionGroup` into a subgroup coinduction (then CFT_clean's
-  induced-module triviality); gcft-174 uses `tateCohomologyLocalFactorIso` for the `v ∈ S`; gcft-178 uses
-  `groupCohomologyLocalFactorIso_hom`.
+  Merge-race resolution (2026-11-23, after the approval; not a review): the orchestrator's merge of the
+  approved tip `eb8c90e` (the review's merged tree `f46c961` + its ledger commit) into `main` @ `f5946b9`
+  (gcft-167) failed on `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`; `main` moved
+  to `636fc23` (gcft-171), `16bd07f` (gcft-195's closing session and its two merge-race revisions,
+  gcft-240), `2222aad` (gcft-232) and `41f72bb` (gcft-251) while the merge was being resolved, and the
+  four in-progress resolutions (each gate PASS on its tree) were discarded, so ONE merge commit takes
+  `main` @ `41f72bb`. Conflicts: `IdeleCohomology/LocalFactors.lean` (gcft-171 filled the module's third
+  sorry next to this task's section: the module docstring's `## Main statements` / `## Implementation
+  notes` unioned in file order; the auto-merged code failed with `a universe level named u has already
+  been declared` — this task's `universe u` against gcft-171's `universe u v v' w` — fixed on this
+  task's side by an anonymous `section … end` around its three general namespaces, no statement, proof
+  or name changed; the module is now sorry-free), `dashboard/upstream-suggestions.md` (gcft-171 and
+  gcft-240 had taken S57 and S58: this task's entry renumbered S59, its `TechDebt.md` entry M53), the
+  two generated files (regenerated / re-set on the merged tree after `lake build`: 150 = main's 152 − 2,
+  31 files) and `TechDebt.md` (union rule: main's gcft-251 *Last synced* paragraph + a labelled *Sync
+  addendum*, the mirror rows re-merged, a Part II region ordered, Part IV M53, a labelled Part III merge
+  entry keeping the review's superseded sync verbatim; block-wise union check by script). Merged-tree
+  validation (main @ 41f72bb + gcft-170): `lake build` green (11024 jobs, 0 own-module warnings, 132
+  sorry notices); `bash scripts/global-cft-gate.sh`: GLOBAL-CFT GATE PASS (census 150 <= 150, AXIOM
+  SWEEP 2360 decls / 152 sorryAx, 0 strict, pins OK); `#print axioms`: the node's 12 names and
+  gcft-171's 22, gcft-167's 6, gcft-240's 10, gcft-232's 3 all `[propext, Classical.choice,
+  Quot.sound]`; the node's kernel closure identical to the review's record (77 410 constants, `CFT` 455
+  in 31 modules, `sorryAx` not reached); `blueprint_dag_check.py --lean` OK (130 `\leanok` nodes = 44 +
+  86; 1108 names resolve); `blueprint_uses_walk.py`: 6 unreachable pairs, 0 real (main's five + one
+  aux-cache artifact of the merge: gcft-171's `Rep.mackey*` reuse `Rep.coindIsoCoindRange._proof_2/4`);
+  PDF 169 overfull = main's, 0 undefined references. Open item for the reviewer (not this task's
+  declaration): dropping the vestigial `[IsGlobalField K]` of `Place.restrictGal_commutes` has no owner
+  left (the gcft-170 review routed it to gcft-171, the gcft-171 review back to gcft-170).
+
+  Hand-off: gcft-171 landed on `main` by Mackey's decomposition, without `Rep.coindIsoCoindRange`
+  (the hand-off this paragraph first proposed); gcft-174 uses `tateCohomologyLocalFactorIso` for the
+  `v ∈ S`; gcft-178 uses `groupCohomologyLocalFactorIso_hom`.

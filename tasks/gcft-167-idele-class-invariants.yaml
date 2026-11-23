@@ -1,11 +1,14 @@
 schema_version: "1"
 id: gcft-167-idele-class-invariants
 title: "Ch2 Idèle cohomology: Invariant idèle classes: C_L^G = C_K"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-165-idele-invariants
   - gcft-166-idele-class-ses
+  - gcft-161-adele-map
+  - gcft-162-idele-galois-action-adeles
+  - gcft-163-idele-galois-action-classes
 summary: >
   Fill the 4 obligations of `IdeleClassGroup.galRepInvariantsEquiv`.
 description: |
@@ -75,4 +78,76 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 4 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 4 in 1 declaration(s).
+
+  Worker session 2026-11-23 (worktree_000099, from main @ 1ba6958; synced with main @ 2df8545, then
+  with main @ 7e109a0) — status complete.
+
+  What landed (GlobalClassFieldTheory/IdeleCohomology/GaloisAction.lean, thm:idele-class-invariants):
+  - The 4 obligations of `IsGlobalField.IdeleClassGroup.galRepInvariantsEquiv` are filled (the
+    scaffold's explicit data `AddEquiv.ofBijective (x ↦ ofMul (IdeleClassGroup.map K L x.toMul)) _
+    |>.symm` kept verbatim, signature untouched): membership in the invariants
+    (`IdeleClassGroup.smul_map`), `map_zero'` / `map_add'` (`map_one` / `map_mul` of
+    `IdeleClassGroup.map`), and bijectivity (injective by `IdeleClassGroup.map_injective_of_isGalois`,
+    surjective by `IdeleClassGroup.exists_map_eq_of_forall_smul_eq`). Route = the blueprint's long
+    exact sequence `0 → Kˣ → J_K → C_L^G → H¹(G, Lˣ) = 0`, checked on representatives with the
+    connecting map made explicit (no `groupCohomology` long-exact-sequence API needed).
+  - 5 new sorry-free helpers, each with `-- blueprint: thm:idele-class-invariants`, NSW-cited
+    docstring, listed in the node's `\lean{}`, placed directly above the def (no reordering):
+    `IdeleClassGroup.smul_map` (the image of C_K is invariant; `IdeleGroup.smul_map` on
+    representatives); `IdeleGroup.map_mem_principalSubgroup_iff` (`J_K ∩ Lˣ = Kˣ` in J_L for L/K
+    finite Galois: the principal idèle of `a ∈ Lˣ` coming from J_K makes `a` invariant —
+    `IdeleGroup.smul_unitEmbedding`, `IdeleGroup.unitEmbedding_injective` — so `a ∈ K` by Mathlib's
+    `IsGalois.mem_range_algebraMap_iff_fixed`, then `IdeleGroup.map_injective`);
+    `IdeleClassGroup.map_injective_of_isGalois` (C_K → C_L injective for L/K Galois — the Galois case
+    of gcft-291's still-sorried `IdeleClassGroup.map_injective`, whose blueprint proof is "Galois case
+    + pass to a Galois closure"; that lemma sits above this node in the file, so gcft-291 will have to
+    move it below `galRepInvariantsEquiv` or inline the Galois case);
+    `IdeleClassGroup.exists_map_eq_of_forall_smul_eq` (Hilbert 90 for idèle classes: σ ↦ σy/y is a
+    1-cocycle in Lˣ, a coboundary σβ/β by Mathlib's
+    `groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units`, and y/β is an invariant idèle,
+    which comes from J_K by `IdeleGroup.exists_map_eq_of_forall_smul_eq`); plus the `rfl` pin
+    `IdeleClassGroup.galRepInvariantsEquiv_symm_apply` (@[simp]: the inverse is
+    `IdeleClassGroup.map`), mirroring the idèle node. Hilbert 90 needs a private (proof-only)
+    `import Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90`; no public import
+    changed. #lint-style check (Batteries simpNF, unusedArguments, docBlame, docBlameThm, checkType,
+    synTaut, simpComm, impossibleInstance, nonClassInstance, unusedHavesSuffices, run on the 6 names):
+    0 findings.
+  - Blueprint: thm:idele-class-invariants `\leanok` (statement + proof); `\lean{}` += the 5 names;
+    statement `\uses` += def:adele-map, def:idele-galois-action (the map C_K → C_L and
+    `IdeleClassGroup.galRep` occur in the def's type/body; both nodes were reachable before; depends_on
+    += their owning tasks gcft-161/162/163, all complete); statement says the Lean form; proof
+    rewritten as the Lean route. Module docstring (Main statements, Implementation notes) and
+    dashboard/upstream-suggestions.md S12 (new "Invariant idèle classes" bullet, index row,
+    Retires here, Status; in-repo vocabulary only, no Mathlib-generic lemma) updated.
+
+  Census: 175 -> 171 on the branch (−4, exactly the target); merged tree 162 -> 158 (main's 162 − 4;
+  SUMMARY diff against main = total 162 -> 158, IdeleCohomology.GaloisAction 8 -> 4). Debt: 0 strict
+  before and after; no `set_option`, `erw`, `change`, local instances or other markers added. No
+  dependency proposal needed.
+
+  Axioms: all 6 names of the node print `[propext, Classical.choice, Quot.sound]` (no `sorryAx`; the
+  pending-upstream `instIsNonarchimedeanLocalFieldAdicCompletion` of gcft-113 is not reached), so the
+  node is `\leanok` now, not at the pin bump.
+
+  Validation on the merged tree (868fa95 = main @ 2df8545 + this branch): `lake build` green (11024
+  jobs, 0 own-module warnings); `python3 dashboard/generate.py`;
+  `python3 scripts/sorry_census.py --set-baseline` (158); `bash scripts/global-cft-gate.sh` →
+  GLOBAL-CFT GATE PASS (census 158 <= 158, AXIOM SWEEP 2237 decls / 160 sorryAx, own-module warnings
+  0, 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (1037 leanok names = 282
+  upstream + 755 in-repo, all axiom-clean); `scripts/blueprint_uses_walk.py`: 0 real unreachable pairs,
+  unanchored 43 (= main's), every edge of the node's 6 names same-node / direct / reachable (the walk's
+  FAIL status is the pre-existing non-constant upstream `\lean{}` names of other nodes —
+  `IsCyclotomicExtension.Rat.*`, `IsDecompositionField`, `Set.unit*` — also on main); blueprint PDF
+  (`latexmk -pdf print.tex`): 0 undefined references, overfull boxes = main's 172 (identical set; the
+  statement was reworded until no new box appeared).
+
+  Second sync (main @ 7e109a0, gcft-208-herbrand-s-units; merge 65415b1): conflicts only in the two
+  generated files (SUMMARY regenerated, baseline re-set after lake build to 157 = main's 161 − 4; the
+  SUMMARY diff against main is exactly this task's: total 161 -> 157, IdeleCohomology.GaloisAction
+  8 -> 4); no .lean conflict. Final validation on 65415b1: `lake build` green (11024 jobs, 0
+  own-module warnings); `bash scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS (census 157 <= 157,
+  AXIOM SWEEP 2254 decls / 159 sorryAx, own-module warnings 0, 0 strict, pins OK);
+  `blueprint_dag_check.py --lean` OK (1047 leanok names = 282 upstream + 765 in-repo, all
+  axiom-clean); the node's 6 names `#print axioms` = `[propext, Classical.choice, Quot.sound]`; PDF:
+  0 undefined references, overfull boxes = main's 172 (identical set).

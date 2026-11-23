@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-171-local-units-unramified-trivial
 title: "Ch2 Idèle cohomology: Unramified local units are cohomologically trivial"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-169-local-factor-induced
@@ -88,3 +88,85 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session (2026-11-23, branch from main @ 3f808a3, synced with main @ 7e109a0). DONE: the one listed
+  sorry is gone, signature unchanged (`K L` explicit, same binders); census 179 -> 178 on the branch (-1, the
+  target), 161 -> 160 on the merged tree; `thm:local-units-unramified-trivial` gets `\leanok` on statement and
+  proof.
+
+  Proof of `IsGlobalField.IdeleGroup.tateTrivial_localUnitsRep_of_isUnramifiedIn` (the blueprint route, made
+  precise): choose `w : FinitePlace L` with `w.comap K = v` (`FinitePlace.exists_comap_eq`); `L` is global
+  (`IsGlobalField.of_finiteDimensional`, which supplies the pinned `[IsGlobalField L]` of
+  `localUnitsRepIsoCoind`, as gcft-169's notes said); `hv w rfl : e(w|v) = 1` gives
+  `LocalField.IsUnramified (w.comap K).completion w.completion` (`FinitePlace.isUnramified_completion_iff`,
+  thm:isUnramified-compare), hence `𝒪_wˣ` is Tate-trivial (local-cft's
+  `LocalField.IsUnramified.tateTrivial_integerUnits`); `U_L(v) ≅ Coind_ρ 𝒪_wˣ` (`localUnitsRepIsoCoind`,
+  `ρ = G_w.subtype ∘ FinitePlace.restrictDecompositionGroup`, injective by
+  `restrictDecompositionGroup_injective`); conclude by the new `groupCohomology.TateTrivial.coind` and
+  local-cft's `TateTrivial.of_iso_res` along `MonoidHom.id`. All 22 names `#print axioms`
+  `[propext, Classical.choice, Quot.sound]` — no `sorryAx` at all: the gateway instance of gcft-113 is upstream
+  in local-cft at the pinned rev, so no pending-upstream reachability trace is needed.
+
+  The scaffold sketch said "Shapiro for every subgroup". Shapiro (Mathlib's `groupCohomology.coindIso`) handles
+  `Coind_S^G` over `G` only, while `TateTrivial` quantifies over every subgroup `H ≤ G`, and `Res_H Coind_φ B`
+  is not coinduced from a single subgroup: it splits along the double cosets `φ(G') g H` (Mackey). Neither
+  Mathlib nor the dependencies have this (no `Mackey`/`DoubleCoset` under `Mathlib/RepresentationTheory`;
+  CFT_clean's `tateTrivial_of_isInduced` is the case `φ : ⊥ →* G`; its `TateCohomology/DoubleCoset.lean` and
+  `ContCohomology/HomologyMackey*.lean` are the res ∘ cor formula on classes, not the module decomposition;
+  nothing on `coind` + `TateTrivial`/`CohomologicallyTrivial` in CFT_clean or local-cft), so it is built here,
+  generically, immediately above the user (new section "Coinduction preserves cohomological triviality" of
+  `IdeleCohomology/LocalFactors.lean`), all 21 helpers in the node's `\lean{}` with `-- blueprint:` anchors:
+  - `Rep.mackeySubgroup φ H g = H ∩ g⁻¹ φ(G') g` (+ `mem_mackeySubgroup`, `Iff.rfl`); `Rep.mackeyHom`
+    `h ↦ φ⁻¹(g h g⁻¹)` through `MonoidHom.ofInjective` (+ `apply_mackeyHom`, `mackeyHom_injective`);
+  - `Rep.resCoindToCoindMackey : Res_H Coind_φ B ⟶ Coind_{H_g}^H (Res_{mackeyHom} B)`, `f ↦ (h ↦ f (g h))`
+    (+ `_apply`, rfl);
+  - `Rep.coindMackeyExtend` / `Rep.coindMackeyToResCoind` (+ `_apply`, rfl): the extension by zero
+    `φ τ * g * h ↦ τ • F h`. The decomposition of a point of the double coset is a `Classical.choose` inside the
+    function value only; the value does not depend on it (`Rep.coindMackey_ρ_val_eq`), and the pins
+    `coindMackeyExtend_of_eq` / `_of_not` state it choice-free; `_mul_left` (lies in `Coind_φ B`), `_ρ`
+    (`H`-equivariance). The decomposition `𝟙 = Σ_D π_D ≫ ι_D` needs a right inverse of restriction on each
+    double coset, so some choice of representatives is unavoidable (an averaged choice-free extension
+    overcounts by `#H_g`, not invertible over `ℤ`); it enters only proofs of a Prop.
+  - `Rep.coindMackeyToResCoind_resCoindToCoindMackey_of_eq` / `_of_not` and
+    `Rep.sum_resCoindToCoindMackey_comp_coindMackeyToResCoind`: the identity of `Res_H Coind_φ B` is
+    `Σ_D π_D ≫ ι_D` over `DoubleCoset.Quotient φ.range H` with representatives `D.out`
+    (`DoubleCoset.exists_eq_mul_out_mul_iff`, implicit arguments after `#lint explicitVarsOfIff`);
+  - `groupCohomology.TateTrivial.isZero_groupCohomology_res_coind`: `Hⁿ(H, Res_H Coind_φ B) = 0` for `n > 0`
+    (CFT_clean's instance `TateCohomology.groupCohomologyFunctor_additive` + `Functor.map_sum`; each summand
+    factors through `Hⁿ(H, Coind_{H_g}^H …) ≅ Hⁿ(H_g, Res_{mackeyHom} B)` (`coindIso`), zero by local-cft's
+    `TateTrivial.isZero_groupCohomology_res`);
+  - `groupCohomology.TateTrivial.coind` (CFT_clean's `tateTrivial_of_groupCohomology_vanishing_intZero`).
+  The `Rep.*` part is universe-polymorphic (`k`, both groups, the carrier); the cohomological part is at `Type`
+  (local-cft's and CFT_clean's lemmas are). Upstream: recorded as `dashboard/upstream-suggestions.md` **S57**
+  (S54 on the branch, renumbered at the merge with main @ 7e109a0, where gcft-316, gcft-228 and gcft-208 had
+  taken S54–S56; the branch commit 9ed9016's "S54" means S57) — Mathlib half (a)+(b) with an import-minimal
+  `module` probe over `Mathlib.RepresentationTheory.Coinduced` + `Mathlib.GroupTheory.DoubleCoset` +
+  `Mathlib.Tactic.Group` (0 warnings, axiom-clean); CFT_clean half (c) = `TateTrivial.coind`, candidate for the
+  next CFT_clean bundle together with local-cft's `TateTrivial.isZero_groupCohomology_res` (brief §4 migration
+  list). No dependency change is needed (nothing copied or redefined), so no `upstream/` proposal.
+
+  Blueprint: node statement adds the generic lemma (deviation stated: NSW applies Shapiro to `G` only;
+  cohomological triviality asks for every subgroup, which is Mackey's decomposition); proof rewritten to the
+  argument above; proof `\uses{def:galois-units-rep, thm:place-action-transitive, thm:decomposition-restrict,
+  thm:finite-ext-global}` (carriers: `Rep.coind`/`coindIso`, `FinitePlace.exists_comap_eq`,
+  `restrictDecompositionGroup_injective`, `IsGlobalField.of_finiteDimensional`). Module docstring: Main
+  definitions, Main statements, an Implementation-notes paragraph, References += (1.6.4), Tags += Mackey
+  decomposition. Debt: 0 strict, 0 soft (`change`/`convert`) sites added; module LocalFactors 0/0.
+
+  Validation (merged tree = main @ 7e109a0 + gcft-171): `lake build` green (11024 jobs, 0 own-module warnings;
+  139 sorry notices); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 160 <= 160; dashboard
+  fresh; aggregator OK; AXIOM SWEEP PASS, 2284 project decls / 159 sorryAx; anchoring OK; naming lint OK;
+  0 own-module warnings; 0 strict sites; pins OK: cft 79ff368, localClassFieldTheory 06df598, mathlib 6c9a0a0);
+  `blueprint_dag_check.py --lean` OK (124 `\leanok` nodes = 44 reused + 80 proved in-repo; all 1063 `\leanok`
+  names resolve, 781 in-repo axiom-clean); `blueprint_uses_walk.py`: 0 real unreachable pairs (5 pre-existing
+  aux-cache artifacts, none from this node; every hit of the node's names is same-node, direct or
+  reachable-only; the walk's exit 1 is the pre-existing 6 upstream `\lean{}` names absent from the probe
+  environment, `IsCyclotomicExtension.Rat.inertiaDeg_eq`, …, `Set.unitEquivUnitsInteger`); `#print axioms` of
+  the node's 22 names: all `[propext, Classical.choice, Quot.sound]`; `#lint` (default 15 linters, and `only
+  unusedArguments docBlame simpNF explicitVarsOfIff unusedHavesSuffices simpComm`) on the module: 0 findings on
+  the node's names; the 2 remaining findings are not this task's: the pinned unused `[IsGlobalField L]` of
+  `localUnitsRepIsoCoind` (known, gcft-169) and an unused `[IsGlobalField K]` of gcft-169's
+  `IsGlobalField.Place.restrictGal_commutes` (unused since gcft-150 dropped it from `Place.restrictGal`; left
+  untouched as another node's declaration — hygiene item for the reviewer to route). Blueprint PDF
+  (`pdflatex print.tex`, twice): no undefined reference; 171 overfull boxes vs main's 172 (the old node text's
+  one removed, none added).
