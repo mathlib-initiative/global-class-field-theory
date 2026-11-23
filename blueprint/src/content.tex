@@ -2064,7 +2064,7 @@ extends to the adic completions (\texttt{HeightOneSpectrum.adicCompletion.congr}
 valuations.
 \end{definition}
 \begin{proof}
-\uses{thm:arch-galois, thm:weak-approximation, thm:height-one-to-finite-place}
+\uses{thm:arch-galois, thm:weak-approximation, thm:height-one-to-finite-place, thm:idele-topology}
 \emph{Construction of $\sigma_v$.} Let $\sigma v=w$. At infinite places, $w\circ\sigma=v$, so
 $\sigma$ is an isometry $(L,v)\to(L,w)$ and extends to the completions
 (\texttt{AbsoluteValue.Completion.congr}, Theorem~\ref{thm:arch-galois}). At finite places,
@@ -2076,7 +2076,8 @@ valuations (the ball $\{v(x)<v(\sigma^{-1}r)/v(\sigma^{-1}s)\}$ maps into $\{w(y
 and its completion is $\sigma_v$, which preserves the valuations (they agree on the dense subfield
 $L$ and are locally constant away from $0$) and so maps $\OO_v$ into $\OO_w$. In both cases
 $\sigma_v$ is continuous and extends $\sigma$; as $L$ is dense in every completion
-(Theorem~\ref{thm:weak-approximation}) and the completions are Hausdorff, $1_v=\mathrm{id}$ and
+(Theorem~\ref{thm:weak-approximation}) and the completions are Hausdorff
+(Theorem~\ref{thm:idele-topology}, \texttt{Place.instT2SpaceCompletion}), $1_v=\mathrm{id}$ and
 $\sigma_{\tau u}\circ\tau_u=(\sigma\tau)_u$.
 \emph{The action.} $\sigma$ acts on $\Ad_L$ by $(\sigma x)_w=\sigma_{\sigma^{-1}w}(x_{\sigma^{-1}w})$:
 the restricted-product map along the bijection $w\mapsto\sigma^{-1}w$ of the places (Mathlib's
