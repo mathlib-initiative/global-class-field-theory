@@ -157,9 +157,9 @@ theorem uniformContinuous_congr (f : R ≃+* S) (hf : ∀ x, w (f x) = v x) :
   · simp [hr', hs', hr.ne', hs.ne']
   · have hs'0 : 0 < Valued.v.restrict s' := by simp [hs', hs]
     have hs0 : 0 < Valued.v.restrict s := by simp [hs]
-    simp only [Set.mem_ofPred_eq, Units.val_mk0, lt_div_iff₀ hs'0, ← map_mul,
+    rw [Set.mem_ofPred_eq, Units.val_mk0, lt_div_iff₀ hs'0, ← map_mul,
       Valuation.restrict_lt_iff] at hx
-    simp only [Set.mem_ofPred_eq, ← hrs, lt_div_iff₀ hs0, ← map_mul, Valuation.restrict_lt_iff]
+    rw [Set.mem_ofPred_eq, ← hrs, lt_div_iff₀ hs0, ← map_mul, Valuation.restrict_lt_iff]
     have := hv (x * s')
     rw [map_mul, RingEquiv.apply_symm_apply] at this
     rwa [this, ← hr']
@@ -284,7 +284,7 @@ open scoped Pointwise in
 /-- If `σ ∈ Gal(L/K)` carries the finite place `v` to `w` (`σ • v = w` as valuation subrings),
 then `σ` carries the adic valuation of `w` to that of `v`. -/
 -- blueprint: def:idele-galois-action
-theorem FinitePlace.valuation_apply_of_smul_eq {K L : Type} [Field K] [Field L] [Algebra K L]
+theorem FinitePlace.valuation_apply_of_smul_eq {K L : Type*} [Field K] [Field L] [Algebra K L]
     {σ : Gal(L/K)} {v w : FinitePlace L} (h : σ • v.val = w.val) (x : L) :
     w.toHeightOneSpectrum.valuation L (σ x) = v.toHeightOneSpectrum.valuation L x :=
   valuation_apply_of_comap_eq σ.toRingEquiv (ValuationSubring.comap_eq_of_smul_eq h) x
