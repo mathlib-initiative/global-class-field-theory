@@ -39,6 +39,9 @@ and the subgroup `D = ∏_S K_vˣᵖ × ∏_{S'} K_vˣ × ∏ 𝒪_vˣ` give
   for a finitely generated abelian group `M`.
 * `IsGlobalField.index_range_powMonoidHom_sUnits`: `[K_Sˣ : K_Sˣⁿ] = n ^ #S` if `μ_n ⊆ K`.
 * `IsGlobalField.finrank_chevalleyField`, `IsGlobalField.exists_chevalley_places`.
+* `IsGlobalField.IdeleGroup.relIndex_iInf_comap_component_sIdeles`: for places `T ⊆ S` and
+  subgroups `H_v ≤ K_vˣ`, the `S`-idèles with `α_v ∈ H_v` for `v ∈ T` have index
+  `∏_{v ∈ T} [K_vˣ : H_v]` in `J_{K,S}`.
 * `IsGlobalField.IdeleGroup.index_chevalleySubgroup`, `IsGlobalField.sUnits_inf_chevalleySubgroup`,
   `IsGlobalField.IdeleClassGroup.index_le_of_kummer`.
 * `IsGlobalField.IdeleGroup.chevalleyCoreSubgroup_le_range_norm`,
@@ -58,8 +61,18 @@ predicates `IsChevalleySet` and `IsChevalleyPlaces` only bundle hypotheses.
 
 The degree `[T : K] = [K_Sˣ Kˣᵖ : Kˣᵖ] = [K_Sˣ : K_Sˣᵖ]` (`Field.finrank_kummerExtension`) is
 computed from the `S`-unit theorem by the index formula `[G : Gⁿ] = n ^ rank G · #G[n]` for a
-finitely generated abelian group `G` (upstream suggestion S44; Mathlib's
+finitely generated abelian group `G` (an upstream suggestion in `dashboard/upstream-suggestions.md`,
+`Subgroup.index_range_powMonoidHom_eq_pow_finrank_mul_card_ker`; Mathlib's
 `AddSubgroup.index_range_nsmul` is the free case), the `p`-torsion of `K_Sˣ` being `μ_p(K)`.
+
+The index `[J_{K,S} : E_S] = p^{2s}` is `∏_{v ∈ S} [K_vˣ : K_vˣᵖ]`
+(`IsGlobalField.IdeleGroup.relIndex_iInf_comap_component_sIdeles`: the components at the places of
+`S` map `J_{K,S}` onto `∏_{v ∈ S} K_vˣ / K_vˣᵖ` with kernel `E_S`), each factor being
+`p² / |p|_v` (`IsGlobalField.Place.index_range_powMonoidHom`, with `#μ_p(K_v) = p`), and
+`∏_{v ∈ S} |p|_v = 1` by the product formula, `p` being an `S`-unit. An idèle with prescribed
+components at finitely many places is a product of idèles `IdeleGroup.ofCompletion K v x_v`
+(`IsGlobalField.IdeleGroup.component_ofCompletion_self`,
+`IsGlobalField.IdeleGroup.component_ofCompletion_of_ne`).
 
 ## References
 
@@ -113,7 +126,7 @@ def chevalleyField (S : Finset (Place K)) (p : ℕ) : IntermediateField K (Separ
 generated additive commutative group `M` and `n : ℕ`, `[M : nM] = n ^ rank M · #M[n]`, where
 `M[n]` is the `n`-torsion of `M` and the rank is `Module.finrank ℤ M`. Mathlib's
 `AddSubgroup.index_range_nsmul` is the case of a free `M`. (Not in NSW; standard. Upstream
-suggestion S44.)
+suggestion in `dashboard/upstream-suggestions.md`.)
 
 For `n ≠ 0` let `T` be the torsion submodule of `M`, which is finite
 (`Module.finite_of_fg_torsion`). Then `[M : nM + T] = [M/T : n(M/T)] = n ^ rank M`, the quotient
@@ -196,7 +209,7 @@ theorem _root_.AddSubgroup.index_range_nsmul_eq_pow_finrank_mul_card_ker {M : Ty
 generated commutative group `G` and `n : ℕ`, `[G : Gⁿ] = n ^ rank G · #G[n]`, where `G[n]` is
 the kernel of `g ↦ gⁿ` and the rank is `Module.finrank ℤ (Additive G)`; the multiplicative form
 of `AddSubgroup.index_range_nsmul_eq_pow_finrank_mul_card_ker`. (Not in NSW; standard. Upstream
-suggestion S44.) -/
+suggestion in `dashboard/upstream-suggestions.md`.) -/
 -- blueprint: def:second-inequality-setup
 theorem _root_.Subgroup.index_range_powMonoidHom_eq_pow_finrank_mul_card_ker {G : Type*}
     [CommGroup G] [Group.FG G] (n : ℕ) :
@@ -219,7 +232,8 @@ theorem _root_.Subgroup.index_range_powMonoidHom_eq_pow_finrank_mul_card_ker {G 
 
 /-- For `n ≠ 0`, `xⁿ` lies in the unit group of a valuation subring `A` of a field `F` iff `x`
 does: the value group of `A` is linearly ordered, so `v(x)ⁿ = 1` forces `v(x) = 1`
-(`pow_eq_one_iff_of_nonneg`). (Not in NSW; standard. Upstream suggestion S44.) -/
+(`pow_eq_one_iff_of_nonneg`). (Not in NSW; standard. Upstream suggestion in
+`dashboard/upstream-suggestions.md`.) -/
 -- blueprint: def:second-inequality-setup
 theorem _root_.ValuationSubring.pow_mem_unitGroup_iff {F : Type*} [Field F]
     (A : ValuationSubring F) {x : Fˣ} {n : ℕ} (hn : n ≠ 0) :
@@ -329,15 +343,96 @@ def IdeleGroup.chevalleySubgroup (S : Finset (Place K)) (p : ℕ) : Subgroup (Id
         (IdeleGroup.component K v)) ⊓
     IdeleGroup.sIdeles K S
 
+/-- **The index of a subgroup of `J_{K,S}` cut out at finitely many places of `S`**: for finite
+sets `T ⊆ S` of places and subgroups `H_v ≤ K_vˣ`, the `S`-idèles whose components at the places
+`v ∈ T` lie in `H_v` have index `∏_{v ∈ T} [K_vˣ : H_v]` in `J_{K,S}`. The components at the places
+of `T` give a homomorphism `J_{K,S} → ∏_{v ∈ T} K_vˣ / H_v` with this kernel, onto because an
+`S`-idèle may have any components at the places of `S ⊇ T`: `∏_{v ∈ T} x_v`, with `x_v ∈ K_vˣ` at
+`v` and `1` elsewhere, is one. (Not in NSW; standard. For `T = S` and `H_v = K_vˣᵖ` it is the
+first equality of `index_chevalleySubgroup`, `[J_{K,S} : E_S] = ∏_{v ∈ S} [K_vˣ : K_vˣᵖ]`; for
+Chevalley's core subgroup `D` it is the same count in `J_{K,S ∪ S'}`.) -/
+-- blueprint: thm:s-ideles-pow-index
+theorem IdeleGroup.relIndex_iInf_comap_component_sIdeles {S T : Finset (Place K)} (hTS : T ⊆ S)
+    (H : (v : Place K) → Subgroup (v.completion)ˣ) :
+    (⨅ (v : Place K) (_ : v ∈ T), (H v).comap (IdeleGroup.component K v)).relIndex
+        (IdeleGroup.sIdeles K S) = ∏ v ∈ T, (H v).index := by
+  -- the components at the places of `T`, modulo the `H_v`
+  let f : IdeleGroup.sIdeles K S →* ((v : T) → ((v : Place K).completion)ˣ ⧸ H v) :=
+    MonoidHom.pi fun v ↦ (QuotientGroup.mk' (H v)).comp
+      ((IdeleGroup.component K v).comp (IdeleGroup.sIdeles K S).subtype)
+  -- its kernel is the subgroup of the statement
+  have hker : f.ker = (⨅ (v : Place K) (_ : v ∈ T),
+      (H v).comap (IdeleGroup.component K v)).subgroupOf (IdeleGroup.sIdeles K S) := by
+    ext α
+    simp only [MonoidHom.mem_ker, funext_iff, MonoidHom.pi_apply, MonoidHom.coe_comp,
+      QuotientGroup.coe_mk', Subgroup.coe_subtype, Function.comp_apply, Pi.one_apply,
+      QuotientGroup.eq_one_iff, Subtype.forall, Subgroup.mem_subgroupOf, Subgroup.mem_iInf,
+      Subgroup.mem_comap, f]
+  -- it is onto: `∏_{v ∈ T} x_v` (`x_v` at `v`, `1` elsewhere) is an `S`-idèle
+  have hsurj : Function.Surjective f := by
+    intro q
+    choose x hx using fun v : T ↦ QuotientGroup.mk_surjective (q v)
+    have hmem (v : T) : IdeleGroup.ofCompletion K v (x v) ∈ IdeleGroup.sIdeles K S :=
+      Subgroup.mem_iInf.2 fun u ↦ Subgroup.mem_iInf.2 fun hu ↦ by
+        rw [Subgroup.mem_comap, IdeleGroup.component_ofCompletion_of_ne
+          (fun h : u = (v : Place K) ↦ hu (h ▸ hTS v.property))]
+        exact one_mem _
+    refine ⟨⟨∏ v : T, IdeleGroup.ofCompletion K v (x v), Subgroup.prod_mem _ fun v _ ↦ hmem v⟩,
+      funext fun v ↦ ?_⟩
+    simp only [f, MonoidHom.pi_apply, MonoidHom.comp_apply, Subgroup.coe_subtype,
+      QuotientGroup.mk'_apply]
+    rw [map_prod (IdeleGroup.component K v), Fintype.prod_eq_single v fun u hu ↦
+      IdeleGroup.component_ofCompletion_of_ne (fun h : (v : Place K) = u ↦
+        hu (Subtype.ext h.symm)) _, IdeleGroup.component_ofCompletion_self, hx]
+  rw [Subgroup.relIndex, ← hker, Subgroup.index_ker (G := IdeleGroup.sIdeles K S)
+    (G' := (v : T) → ((v : Place K).completion)ˣ ⧸ H v) f, MonoidHom.range_eq_top.2 hsurj,
+    Subgroup.card_top, Nat.card_pi, ← Finset.prod_coe_sort T]
+  simp only [Subgroup.index_eq_card]
+
 /-- `[J_{K,S} : E_S] = ∏_{v ∈ S} [K_vˣ : K_vˣᵖ] = p^{2s}` (local indices and the product formula,
-`p` being an `S`-unit). (Hard node 5 (b).) -/
+`p` being an `S`-unit). (Proof of NSW (8.1.1), not in NSW; hard node 5 (b).)
+
+The first equality is `relIndex_iInf_comap_component_sIdeles` for `T = S`. At every place
+`[K_vˣ : K_vˣᵖ] = p · #μ_p(K_v) / |p|_v` (`Place.index_range_powMonoidHom`), and `#μ_p(K_v) = p`, a
+primitive `p`-th root of unity of `K` staying one in `K_v`; so the product is
+`p^{2s} / ∏_{v ∈ S} |p|_v`. The places outside `S` are finite places not above `p`, so `p` is an
+`S`-unit and `|p|_v = 1` for `v ∉ S` (`IdeleGroup.mulSupport_normalizedAbs_subset`); hence
+`∏_{v ∈ S} |p|_v = ∏_v |p|_v = 1` by the product formula (`Place.finprod_normalizedAbs_algebraMap`).
+Of the hypotheses on `S` only `S ⊇ S_∞` and that `S` contains the places above `p` are used, and of
+the primality of `p` only `p ≠ 0`. -/
 -- blueprint: thm:s-ideles-pow-index
 theorem IdeleGroup.index_chevalleySubgroup [IsGlobalField K] (p : ℕ) [Fact p.Prime]
     [HasEnoughRootsOfUnity K p] (hp : (p : K) ≠ 0) (S : Finset (Place K))
     (hS : IsChevalleySet K S p) :
     ((IdeleGroup.chevalleySubgroup K S p).subgroupOf (IdeleGroup.sIdeles K S)).index =
-      p ^ (2 * S.card) :=
-  sorry
+      p ^ (2 * S.card) := by
+  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
+  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot K p
+  -- `p` is an `S`-unit: `S` contains the places above `p`
+  have hpS : Units.mk0 (p : K) hp ∈ sUnits K S := by
+    simp only [sUnits, Subgroup.mem_iInf, ValuationSubring.mem_unitGroup_iff, Units.val_mk0]
+    intro v hv
+    exact le_antisymm ((v.val.valuation_le_one_iff _).2 (natCast_mem _ p))
+      (not_lt.1 fun h ↦ hv (hS.mem_of_valuation_lt_one v h))
+  -- the product formula: `∏_{v ∈ S} |p|_v = ∏_v |p|_v = 1`
+  have hsupp := IdeleGroup.mulSupport_normalizedAbs_subset hS.infinitePlaces_subset
+    ((IdeleGroup.unitEmbedding_mem_sIdeles_iff K S _).2 hpS)
+  have hprod : ∏ v ∈ S, v.normalizedAbs (algebraMap K v.completion (p : K)) = 1 :=
+    (finprod_eq_prod_of_mulSupport_subset _ hsupp).symm.trans
+      (Place.finprod_normalizedAbs_algebraMap hp)
+  simp only [map_natCast] at hprod
+  -- the local indices: `[K_vˣ : K_vˣᵖ] = p · #μ_p(K_v) / |p|_v = p² / |p|_v`
+  have hloc (v : Place K) :
+      ((powMonoidHom p : (v.completion)ˣ →* (v.completion)ˣ).range.index : ℝ) =
+        p * p / v.normalizedAbs (p : v.completion) := by
+    rw [Place.index_range_powMonoidHom v p hp,
+      (hζ.map_of_injective (algebraMap K v.completion).injective).card_rootsOfUnity]
+  rw [IdeleGroup.chevalleySubgroup, Subgroup.inf_subgroupOf_right, ← Subgroup.relIndex,
+    IdeleGroup.relIndex_iInf_comap_component_sIdeles K le_rfl]
+  apply Nat.cast_injective (R := ℝ)
+  rw [Nat.cast_prod, Finset.prod_congr rfl fun v _ ↦ hloc v, Finset.prod_div_distrib,
+    Finset.prod_const, ← NNReal.coe_prod, hprod, NNReal.coe_one, div_one, ← sq, ← pow_mul,
+    Nat.cast_pow]
 
 /-- `K_Sˣ ∩ E_S = (K_Sˣ)ᵖ`: an `S`-unit which is a `p`-th power at every place of `S` is a global
 `p`-th power. (Hard node 5 (c).) -/

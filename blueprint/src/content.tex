@@ -777,7 +777,8 @@ gives no Galois action and no topological lemmas on the id\`eles. (Mathlib.)
   IsGlobalField.IdeleGroup.unitEmbedding, IsGlobalField.IdeleGroup.principalSubgroup,
   IsGlobalField.IdeleClassGroup.ofCompletion, IsGlobalField.AdeleRing.evalRingHom,
   IsGlobalField.AdeleRing.mulSingle, IsGlobalField.IdeleGroup.component,
-  IsGlobalField.IdeleGroup.ofCompletion}
+  IsGlobalField.IdeleGroup.ofCompletion, IsGlobalField.IdeleGroup.component_ofCompletion_self,
+  IsGlobalField.IdeleGroup.component_ofCompletion_of_ne}
 \leanok
 \uses{def:place, def:global-field, thm:global-valuation-subring-dvr}
 \texttt{IsGlobalField.AdeleRing K := Πʳ v : Place K, [v.completion, v.integers]} (cofinite
@@ -785,7 +786,9 @@ restricted product, with its ring structure and restricted-product topology), wi
 \texttt{AdeleRing.evalRingHom v : AdeleRing K →+* v.completion} and the embeddings
 \texttt{AdeleRing.mulSingle v : v.completion →* AdeleRing K} ($x$ at $v$, $1$ elsewhere);
 \texttt{IdeleGroup K := (AdeleRing K)ˣ}, with the components \texttt{IdeleGroup.component v} and
-the embeddings \texttt{IdeleGroup.ofCompletion v : (v.completion)ˣ →* IdeleGroup K};
+the embeddings \texttt{IdeleGroup.ofCompletion v : (v.completion)ˣ →* IdeleGroup K} (the id\`ele
+\texttt{ofCompletion v x} has component $x$ at $v$ and $1$ at every other place,
+\texttt{component\_ofCompletion\_self}, \texttt{component\_ofCompletion\_of\_ne});
 \texttt{IdeleGroup.unitEmbedding : Kˣ →* IdeleGroup K} is the diagonal embedding (an element of $K$
 is integral at almost all places, Theorem~\ref{thm:global-valuation-subring-dvr}),
 \texttt{principalSubgroup} its range;
@@ -3848,15 +3851,32 @@ places.
 
 \begin{theorem}[Index of Chevalley's subgroup]
 \label{thm:s-ideles-pow-index}
-\lean{IsGlobalField.IdeleGroup.chevalleySubgroup, IsGlobalField.IdeleGroup.index_chevalleySubgroup}
-\uses{def:second-inequality-setup, thm:local-pow-index, thm:product-formula}
+\lean{IsGlobalField.IdeleGroup.chevalleySubgroup, IsGlobalField.IdeleGroup.index_chevalleySubgroup,
+  IsGlobalField.IdeleGroup.relIndex_iInf_comap_component_sIdeles}
+\uses{def:second-inequality-setup, thm:local-pow-index, thm:product-formula, def:s-ideles}
+\leanok
 In the setting of Definition~\ref{def:second-inequality-setup}, let
 $E_S=\prod_{v\in S}K_v^{\times p}\times\prod_{v\notin S}\OO_v^\times$ (\texttt{chevalleySubgroup K S p}). Then
-$[J_{K,S}:E_S]=\prod_{v\in S}[K_v^\times:K_v^{\times p}]=p^{2s}$. (Hard node 5 (b).)
+$[J_{K,S}:E_S]=\prod_{v\in S}[K_v^\times:K_v^{\times p}]=p^{2s}$. (Hard node 5 (b).) The first equality is an
+instance of: for finite sets $T\subseteq S$ of places and subgroups $H_v\le K_v^\times$, the $S$-id\`eles $\alpha$
+with $\alpha_v\in H_v$ for all $v\in T$ have index $\prod_{v\in T}[K_v^\times:H_v]$ in $J_{K,S}$
+(\texttt{relIndex\_iInf\_comap\_component\_sIdeles}; not in NSW, standard).
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{def:s-units, def:idele-norm}
 Theorem~\ref{thm:local-pow-index} with $\#\mu_p(K_v)=p$, and $\prod_{v\in S}\lvert p\rvert_v=1$ (product
 formula; $p$ is an $S$-unit).
+
+In Lean: the components at the places of $T$ give a homomorphism $J_{K,S}\to\prod_{v\in T}K_v^\times/H_v$ whose
+kernel is the subgroup in question; it is onto, as an $S$-id\`ele may have any components at the places of
+$S\supseteq T$ (the product over $v\in T$ of the id\`eles equal to $x_v$ at $v$ and to $1$ elsewhere). For $E_S$
+($T=S$, $H_v=K_v^{\times p}$), $[K_v^\times:K_v^{\times p}]=p\cdot\#\mu_p(K_v)/\lvert p\rvert_v$ at every place
+(\texttt{Place.index\_range\_powMonoidHom}), with $\#\mu_p(K_v)=p$ as $\mu_p\subseteq K\subseteq K_v$. The places
+outside $S$ are finite and not above $p$, so $p$ is an $S$-unit and $\lvert p\rvert_v=1$ there; hence
+$\prod_{v\in S}\lvert p\rvert_v=\prod_v\lvert p\rvert_v=1$ (\texttt{Place.finprod\_normalizedAbs\_algebraMap}).
+Of the hypotheses on $S$ only $S\supseteq\Sinf$ and that $S$ contains the places above $p$ are used, and of the
+primality of $p$ only $p\ne0$.
 \end{proof}
 
 \begin{theorem}[Global elements of Chevalley's subgroup]
@@ -4068,17 +4088,64 @@ Throughout, $L/K$ is a finite Galois extension of global fields with group $G$.
 
 \begin{theorem}[Invariants of id\`ele classes under a normal subgroup]
 \label{thm:idele-class-quotient-invariants}
-\lean{IsGlobalField.IdeleClassGroup.quotientToInvariantsIso}
+\lean{IsGlobalField.IdeleClassGroup.quotientToInvariantsIso,
+  IsGlobalField.IdeleClassGroup.quotientToInvariantsIso_inv_hom_apply,
+  IsGlobalField.IdeleClassGroup.map_quotientToInvariantsIso_hom_apply,
+  IsGlobalField.IdeleClassGroup.fixedFieldToInvariants,
+  IsGlobalField.IdeleClassGroup.fixedFieldToInvariants_apply,
+  IsGlobalField.IdeleClassGroup.fixedFieldToInvariants_bijective,
+  IsGlobalField.Place.comap_smul_eq_smul_comap,
+  IsGlobalField.Place.completionEquivOfSMulEq_algebraMap_comap,
+  IsGlobalField.AdeleRing.smul_map_eq_map_smul, IsGlobalField.IdeleGroup.smul_map_eq_map_smul,
+  IsGlobalField.IdeleClassGroup.smul_map_eq_map_smul}
+\leanok
 \uses{thm:idele-class-invariants, thm:idele-class-base-change, def:galois-units-rep}
 For subgroups $N\trianglelefteq H\le G$ with fixed fields $L^N\supseteq L^H$:
 \texttt{(Rep.res H.subtype (IdeleClassGroup.galRep K L)).quotientToInvariants (N.subgroupOf H)} is
 isomorphic to \texttt{IdeleClassGroup.galRep $L^H$ $L^N$} restricted along
 $H/N\cong\Gal(L^N/L^H)$. (NSW VIII~\S1: $C_K=C^{G_K}$; the bridge of
 Remark~\ref{rem:lean-conventions}~D, analogue of local-cft's
-\texttt{natCard\_H2\_quotientToInvariants\_units\_of\_isCyclic}.)
+\texttt{natCard\_H2\_quotientToInvariants\_units\_of\_isCyclic}.) In Lean the isomorphism is stated
+for every isomorphism $e:H/N\cong\Gal(L^N/L^H)$ compatible with restriction (there is exactly one).
+Its inverse is the transition map $C_{L^N}\to C_L$ onto the $N$-invariants (an \texttt{rfl}
+lemma).
 \end{theorem}
 \begin{proof}
-Theorem~\ref{thm:idele-class-invariants} for $L/L^N$, equivariantly for $H$.
+\leanok
+\uses{def:adele-map, def:idele-galois-action, def:place-action, def:local-extension,
+  thm:idele-invariants, thm:weak-approximation, thm:idele-topology}
+Theorem~\ref{thm:idele-class-invariants} for $L/L^N$, equivariantly for $H$. In Lean the
+isomorphism is built explicitly: the transition map $C_{L^N}\to C_L$
+(Definition~\ref{def:adele-map}) is the data, it is shown to be a bijection onto the $N$-invariants
+and $H/N$-equivariant, and the isomorphism is the inverse of the resulting
+\texttt{LinearEquiv.ofBijective}.
+
+\emph{The transition map is a bijection onto the $N$-invariants.} For the Galois extension
+$L/L^N$, $C_{L^N}\to C_L$ is injective with image the $\Gal(L/L^N)$-invariants
+(Theorem~\ref{thm:idele-class-invariants}). An element $\tau\in\Gal(L/L^N)$ acts on $C_L$ as its
+image in $\Gal(L/K)$ (Theorem~\ref{thm:idele-class-base-change}), which fixes $L^N$ and so lies in
+$N$ by the Galois correspondence $\Gal(L/L^N)=N$ (Mathlib), hence in $H$; so the $N$-invariants are
+the $\Gal(L/L^N)$-invariants. Conversely the elements of $N$ fix $L^N$ pointwise, so the image of
+$C_{L^N}$ is $N$-invariant (the case $\tau=1$ below).
+
+\emph{Equivariance of the transition maps along compatible automorphisms.} Let $\iota:F\to L$,
+$\sigma\in\Gal(L/K)$ and $\tau\in\Gal(F/E)$ with $\sigma\circ\iota=\iota\circ\tau$. Then the
+transition maps $\Ad_F\to\Ad_L$, $J_F\to J_L$ and $C_F\to C_L$ intertwine $\tau$ and $\sigma$.
+Componentwise (Definition~\ref{def:idele-galois-action}): restriction of places commutes with
+compatible automorphisms, $(\sigma w)|_F=\tau(w|_F)$ (at a finite place both are
+$\{x:\sigma^{-1}\iota(x)\in w\}$, at an infinite place both are $w\circ\sigma^{-1}\circ\iota$,
+Definition~\ref{def:place-action}); and the continuous extensions satisfy
+$\sigma_w\circ(F_{w|_F}\to L_w)=(F_{(\sigma w)|_F}\to L_{\sigma w})\circ\tau_{w|_F}$, both sides
+being continuous (Definition~\ref{def:local-extension}) and equal to $x\mapsto\sigma x=\tau x$ on
+the dense subfield $F$ (Theorem~\ref{thm:weak-approximation}) of $F_{w|_F}$, with $L_{\sigma w}$
+Hausdorff (Theorem~\ref{thm:idele-topology}); the dependent-type transport between the components
+at the two equal places is that of Theorem~\ref{thm:idele-invariants}. This is the general form of
+the equivariance of Definition~\ref{def:idele-class-transition} (the case $\tau=\sigma|_F$), proved
+here independently of it.
+
+For $\sigma\in H$ the automorphisms $\sigma$ of $L$ and $e(\sigma N)$ of $L^N$ are compatible by
+the hypothesis on $e$, so the transition map is $H/N$-equivariant, and the isomorphism of
+representations is \texttt{Rep.mkIso} of the resulting equivalence.
 \end{proof}
 
 \begin{theorem}[$H^1$ of the id\`ele class group vanishes]
@@ -5261,8 +5328,6 @@ local field $K$, $\varpi$ its chosen uniformiser (for $n\ge1$ the condition $v(x
 \begin{theorem}[Congruence subgroups are cofinal]
 \label{thm:congruence-subgroups-basis}
 \lean{NumberField.Modulus.exists_congruenceSubgroup_le,
-  IsGlobalField.IdeleGroup.component_ofCompletion_self,
-  IsGlobalField.IdeleGroup.component_ofCompletion_of_ne,
   IsGlobalField.IdeleGroup.exists_finset_forall_mem_of_mem_nhds_one,
   IsGlobalField.IdeleGroup.exists_finset_forall_mem_of_isOpen,
   NumberField.InfinitePlace.Completion.mem_of_isOpen}
