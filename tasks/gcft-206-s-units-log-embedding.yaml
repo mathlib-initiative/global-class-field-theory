@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-206-s-units-log-embedding
 title: "Ch4 First inequality: The S-unit logarithmic embedding and its equivariance"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-203-s-units-rep
@@ -89,4 +89,46 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 3 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 3 in 2 declaration(s).
+
+  Worker session 2026-11-23 (branch from main @06beb72): DONE — the 3 listed sorries are gone,
+  axiom-clean; census 205 -> 202 (FirstInequality.SUnitsHerbrand 5 -> 2: what remains there is
+  gcft-207's isZLattice_sUnitsLogLattice and gcft-208's herbrandG_sUnitsRep).
+  - IsGlobalField.sUnitsLogEmbedding: map_zero' / map_add' filled (Place.normalizedAbs_one/_mul/_ne_zero,
+    Real.log_mul; terminal simp only + exact). New pin IsGlobalField.sUnitsLogEmbedding_apply (@[simp],
+    rfl) for gcft-207.
+  - IsGlobalField.sUnitsLogEmbedding_smul (statement unchanged): congrArg Real.log of
+    |σ x|_{σ v} = |x|_v (IsGlobalField.Place.normalizedAbs_algebraMap_of_smul_eq, v := σ⁻¹ w), proved
+    by cases on the places like Place.normalizedAbs_mul, delegating to
+    IsGlobalField.FinitePlace.normalizedAbs_algebraMap_of_smul_eq (q^{-v(x)}: gcft-162's
+    FinitePlace.valuation_apply_of_smul_eq + IsGlobalField.FinitePlace.natCard_residueField_of_smul_eq,
+    residue fields of v and σ v isomorphic via σ restricted to the valuation rings, built inline) and to
+    NumberField.InfinitePlace.nnNorm_algebraMap_completion_of_smul_eq (‖σ x‖_{σ v} = ‖x‖_v, from
+    apply_eq_of_smul_eq + AbsoluteValue.Completion.norm_algebraMap) + NumberField.InfinitePlace.mult_smul
+    (m_{σ w} = m_w, isReal_smul_iff). No `change`: Place.normalizedAbs_inl/_inr do not rewrite after the
+    case split (Place is a def), so the per-case lemmas are stated at the FinitePlace / InfinitePlace
+    level and applied in term mode.
+  - Blueprint thm:s-units-log-lattice: the 5 helpers + _apply added to \lean{} (all anchored
+    `-- blueprint: thm:s-units-log-lattice`, directly above their users); proof text written for the
+    homomorphism and equivariance halves; proof \uses += def:idele-galois-action,
+    thm:adele-discrete-cocompact (both \leanok, so depends_on unchanged; uses walk: every edge of the
+    node's 8 names same-node/direct/reachable, 0 real unreachable pairs). NO \leanok on the node: it is
+    pre-split with gcft-207, whose isZLattice_sUnitsLogLattice is still sorried — gcft-207 (the last
+    of the two) adds it; every other name of the node is now sorry-free and axiom-clean.
+  - Axioms (#print axioms, scratch over the built module): sUnitsLogEmbedding, sUnitsLogEmbedding_apply,
+    sUnitsLogEmbedding_smul, Place.normalizedAbs_algebraMap_of_smul_eq,
+    FinitePlace.normalizedAbs_algebraMap_of_smul_eq, FinitePlace.natCard_residueField_of_smul_eq,
+    NumberField.InfinitePlace.mult_smul, NumberField.InfinitePlace.nnNorm_algebraMap_completion_of_smul_eq
+    — all [propext, Classical.choice, Quot.sound]. The pending-upstream gateway named in the description
+    (HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion) is in the current local-cft pin
+    (LocalClassFieldTheory/Foundations/AdicCompletion.lean), so no sorryAx trace was needed.
+  - Debt: strict 0 -> 0, soft (change/convert) unchanged, no set_option / erw / seams.
+  - Upstream suggestion: S12 bullet "Equivariance of the normalised absolute values (gcft-206)" — the two
+    Mathlib-shaped infinite-place lemmas (mult_smul over InfinitePlace/Ramification alone, compiled; both
+    `exact?`-negative under `import Mathlib` at 6c9a0a07), plus the Mathlib TODO `Subring.equivSMul` that
+    would replace the inline ring isomorphism.
+  - Validation: lake build green (11012 jobs, 0 own-module warnings); GLOBAL-CFT GATE PASS (census
+    202 <= 202, AXIOM SWEEP 2037 decls / 212 sorryAx, 167 sorry notices, 0 strict, pins OK);
+    blueprint_dag_check.py --lean OK (884 leanok names, 261 NEW to-prove names none upstream);
+    blueprint_uses_walk.py: 0 real unreachable pairs (its FAIL line is pre-existing on main: 7 \lean{}
+    upstream names not constants of the root environment, e.g. IsKrasner.krasner, Set.unit).
