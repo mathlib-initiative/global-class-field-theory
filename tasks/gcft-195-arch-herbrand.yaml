@@ -147,6 +147,13 @@ notes: |
 
   Debt: no new strict marker, no `change`/`convert`, no `set_option`; 0 own-module warnings.
 
+  Validation (merged tree, main @ 5eec133 + gcft-195): `lake build` green (10984 jobs, 0 own-module
+  warnings); `bash scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS (census 255 <= 255, AXIOM SWEEP
+  1820 project decls / 260 sorryAx — main's 1819 / 261 plus the helper, minus
+  `NumberField.InfinitePlace.herbrandG_units` —, 199 'declaration uses sorry' notices, 0 strict sites,
+  pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (88 \leanok nodes = 36 reused + 52
+  in-repo, all 737 \leanok names resolve axiom-clean).
+
   What remains (for the session that closes this task, after gcft-148 is complete): re-run the sorry
   trace of `IsGlobalField.Place.herbrandG_units`; it must list only the gateway. Record that trace here
   and set `status: complete` (`\leanok` on `thm:arch-herbrand` waits for the pin bump of
