@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-195-arch-herbrand
 title: "Ch3 Archimedean: Archimedean and place-level Herbrand quotients"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-192-arch-tate-cohomology
@@ -159,3 +159,110 @@ notes: |
   and set `status: complete` (`\leanok` on `thm:arch-herbrand` waits for the pin bump of
   `upstream/local-cft/0001-adic-completion-local-field/`). If gcft-148 restates
   `FinitePlace.isGalois_completion`, adapt the one `have` in the finite branch.
+
+  CLOSED (gcft-195 closing session, 2026-11-23, worktree_000091; base main @ 662f96b, which contains
+  gcft-148 (complete: `FinitePlace.isGalois_completion` proved, signature byte-identical) and the
+  operator pin bump 4ecc9b4 (local-cft 06df5981 ships the gateway
+  `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion` from
+  `upstream/local-cft/0001-adic-completion-local-field/`, axiom-clean). STATUS: complete. No Lean change:
+  the previous session's proofs build unchanged (the one `have` of the finite branch needed no
+  adaptation).
+
+  Sorry trace, re-run as asked above (same kernel walk over type + value, theorem bodies included,
+  listing every reached constant whose own type/value mentions `sorryAx`; scratch
+  `/tmp/gcft195-w91/trace.lean`, `lake env lean` on the built tree):
+  - `IsGlobalField.Place.herbrandG_units`: 70298 constants visited, sorry sources: NONE (it still
+    reaches `FinitePlace.isGalois_completion`, the gateway instance, `LocalField.herbrandG_units` and
+    `NumberField.InfinitePlace.herbrandG_units` — both branches walked — and none of them is tainted).
+  - `NumberField.InfinitePlace.herbrandG_units`: 46852 visited, none.
+  - `groupCohomology.herbrandG_ofAlgebraAutOnUnits_eq_natCard_groupCohomology_two`: 35022 visited, none.
+  - positive control, same run: `IsGlobalField.Place.inv_inf` (textual `sorry`, gcft-197's): 75500
+    visited, sorry source found (itself), `#print axioms` shows `sorryAx`.
+  `#print axioms` of the node's three `\lean{}` names (and of `FinitePlace.isGalois_completion` and the
+  gateway): [propext, Classical.choice, Quot.sound]. So the node is axiom-clean outright, not only
+  "gateway-only".
+
+  Blueprint (`thm:arch-herbrand`): `\leanok` on the statement and on the proof environment
+  (`blueprint_dag_check.py --lean` had listed the node among the "ready for \leanok" ones; after the
+  edit: OK, all 934 `\leanok` names resolve axiom-clean, 652 in-repo = 649 + these 3, the node no longer
+  listed). Statement prose made exact to the pinned Lean statements (no signature touched): the
+  infinite-place half is for any extension `L/K`, under the hypotheses `L_w/K_v` finite with cyclic
+  automorphism group, automatic at infinite places (`finiteDimensional_completion_of_liesOver`,
+  `natCard_algEquiv_completion_le_two`) — it said "with `L_w/K_v` Galois", which is not the Lean
+  hypothesis; the all-places half is for a finite Galois `L/K` of global fields with `Gal(L_w/K_v)`
+  cyclic, `L/K` cyclic being an example — it said "of a cyclic `L/K`", narrower than the Lean
+  statement. Proof environment and both `\uses` lists unchanged: `blueprint_uses_walk.py --decl` on
+  the three names gives only same-node / direct / reachable-only edges; reviewer walk 0 real
+  unreachable pairs (5 aux-cache artifacts, none from this node; its FAIL line is the pre-existing 7
+  upstream `\lean{}` names that are not constants of the environment). PDF (`latexmk -pdf print.tex`,
+  scratch copies): 0 undefined references, 173 overfull boxes (main @ 662f96b: 174).
+
+  Census: unchanged, 184 = baseline (this session removes no textual sorry; the task's -2 landed in
+  53df175). Debt: none added, none touched (0 strict sites in the repo; no marker on the node's
+  declarations); `dashboard/SUMMARY.md` regenerated, unchanged; `dashboard/upstream-suggestions.md`
+  untouched (the helper is dependency-shaped, see the review's Part II note).
+
+  Validation (b7afb23 = main @ 662f96b + this session; `merge-base --is-ancestor main HEAD` true):
+  `lake build` green (11012 jobs, 0 own-module warnings); `bash scripts/global-cft-gate.sh` → GLOBAL-CFT
+  GATE PASS (census 184 <= 184, dashboard fresh, aggregator OK, AXIOM SWEEP 2078 project decls / 178
+  sorryAx, anchoring OK, naming lint OK, 156 'declaration uses sorry' notices, 0 own-module warnings,
+  0 strict sites, pins OK); `python3 scripts/blueprint_dag_check.py` and `--lean`: OK.
+
+  MERGE-RACE REVISION (gcft-195 worker, 2026-11-23, worktree_000091): the orchestrator's merge of the
+  approved closing branch (89be707 = the reviewed 8fb1344 + the reviewer's merge b87f748 of main @
+  5a2985e + the ledger commit) into main failed on TechDebt.md. This session merged main @ 227eb54
+  (gcft-150, gcft-169, gcft-165, gcft-197, gcft-268, gcft-316 + their ledger and review-merge commits)
+  as ONE merge commit, 1217efc. A first resolution against main @ 31df640 (gate PASS on its tree) was
+  discarded unpublished when main moved to 227eb54. Only TechDebt.md conflicted (five regions); it was
+  resolved by the union rule, with a labelled worker Sync addendum in the mirror and a labelled Part III
+  merge entry (not a review) that keeps the superseded closing-review sync verbatim; union-checked by
+  script. Everything else auto-merged: the generated files are main's (168; this branch moves no sorry),
+  CONFIRMED by regeneration; content.tex differs from main by exactly this task's two thm:arch-herbrand
+  hunks; the merged Lean is main's byte for byte, and the node's three declarations are untouched by
+  main. gcft-150 restated FinitePlace.isGalois_completion (unused [IsGlobalField K] dropped), and the
+  finite branch's `haveI := FinitePlace.isGalois_completion K w` compiles unchanged, as foreseen above.
+
+  Validation on the merged tree (1217efc): `lake build` green (11024 jobs, 0 errors, 0 own-module
+  warnings); `bash scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS (census 168 <= 168, dashboard
+  fresh, AXIOM SWEEP 2198 project decls / 164 sorryAx = main @ 227eb54's, 144 'declaration uses sorry'
+  notices, 0 strict sites, pins OK). Kernel probe (scratch /tmp/gcft195-merge2/probe/trace.lean): the
+  node's three \lean{} names and the six declarations they lean on are [propext, Classical.choice,
+  Quot.sound]. The sorry-trace walker finds sources NONE (Place.herbrandG_units 70298 constants,
+  InfinitePlace.herbrandG_units 46852, the helper 35022, as before). Positive control
+  IdeleGroup.char_normResidueSymbol_eq_inv_cup (Place.inv_inf is proved since gcft-197) is flagged with
+  sorryAx. `blueprint_dag_check.py` and `--lean`: OK (121 \leanok nodes = 44 + 77 = main's 120 +
+  thm:arch-herbrand; all 1019 \leanok names axiom-clean; the ready list is main's minus this node). PDF:
+  66 pages, 0 undefined references, 171 overfull boxes (main @ 227eb54: 172). Status stays complete.
+
+  SECOND MERGE-RACE REVISION (gcft-195 worker, 2026-11-23, worktree_000091): the orchestrator's merge of
+  the approved re-review branch (b35c794 = the re-reviewed c16087e + the reviewer's merge 89da658 of main
+  @ e19f918 + the ledger commit) into main failed on TechDebt.md again: gcft-228's third review and
+  gcft-208 had landed. This session merged main @ 636fc23 (gcft-228, gcft-208, gcft-167, gcft-171 +
+  their worker merges, notes, review-merge and ledger commits) as ONE merge commit, 15092d4. Two earlier
+  resolutions, against main @ 7e109a0 and then @ f5946b9, each reached gate PASS on its tree. Both were
+  discarded uncommitted when `git rev-parse main` just before `git commit` showed that main had moved.
+  Only TechDebt.md conflicted (three regions: the mirror paragraph; the rows from the frontier row to
+  the proposals paragraph; the Part III tail). It was resolved by the union rule and union-checked by
+  script against HEAD and MERGE_HEAD. The mirror gets main's gcft-171 sync plus a labelled worker Sync
+  addendum. The frontier row is main's with this branch's two edits re-applied. Its SecondInequality
+  clause is re-synced to the regenerated dashboard: 18 (4) -> 17 (3), the gcft-228 worker's clause
+  that a gcft-228 reviewer merge had dropped, restored verbatim, so the per-directory figures sum to
+  156 in 32 files. The dependency rows carry both sides' re-read clauses, and the proposals paragraph
+  is unioned. In Part III, main's entries come first, then this branch's three gcft-195 entries, then a
+  labelled merge entry (not a review) that keeps the superseded re-review sync verbatim. Everything else
+  auto-merged. The generated files are main's (156; this branch moves no sorry), CONFIRMED by
+  regeneration. content.tex differs from main by exactly this task's two thm:arch-herbrand hunks. The
+  merged Lean is main's byte for byte, and main's five changed modules since e19f918 are not imported
+  by Archimedean/InvariantMap.lean (no Archimedean module was rebuilt).
+
+  Validation on the merged tree (15092d4): `lake build` green (11024 jobs, 0 errors, 0 own-module
+  warnings); `bash scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS (census 156 <= 156, dashboard
+  fresh, AXIOM SWEEP 2299 project decls / 158 sorryAx = main @ 636fc23's, 138 'declaration uses sorry'
+  notices, 0 strict sites, pins OK). Kernel probe (scratch /tmp/gcft195-merge3/probe3/trace.lean, the
+  previous probe unchanged): the node's three \lean{} names and the six declarations they lean on are
+  [propext, Classical.choice, Quot.sound]. The sorry-trace walker finds sources NONE (Place.herbrandG_units
+  70298 constants, InfinitePlace.herbrandG_units 46852, the helper 35022, identical output to the first
+  merge-race session). The positive control IdeleGroup.char_normResidueSymbol_eq_inv_cup is flagged with
+  sorryAx. `blueprint_dag_check.py` and `--lean`: OK (126 \leanok nodes = 44 + 82 = main's 125 +
+  thm:arch-herbrand; all 1072 \leanok names axiom-clean; the ready list is main's minus this node). PDF:
+  68 pages, 0 undefined references, 170 overfull boxes (main @ 636fc23: 171). Status stays complete.
