@@ -606,7 +606,10 @@ pinned Mathlib `6c9a0a07`.
   [Algebra.HasSeparableResidueFieldsAt A B v.asIdeal]` (automatic for finite residue fields)
   `Nat.card (MulAction.stabilizer G w.asIdeal) = [L_w : K_v]` is S10's formula + Mathlib's `Ideal.card_stabilizer_eq`,
   `Ideal.ramificationIdxIn_eq_ramificationIdx`, `Ideal.inertiaDegIn_eq_inertiaDeg` — the natural Mathlib statements;
-  the two lemmas here are their analogues on the intrinsic places `IsGlobalField.Place`.
+  the two lemmas here are their analogues on the intrinsic places `IsGlobalField.Place`. (Reviewer, gcft-147 review,
+  2026-11-23: the probe re-run, both axiom-clean; the Dedekind-form pair is recorded as the "conjugate primes" postscript of
+  `TechDebt.md` **M6** (S10's entry, whose `finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg` it is a corollary of) —
+  S11 keeps the combined decomposition-group ask, M15 its infinite-place half.)
 - **Retires here.** `thm:decomposition-restrict`, `thm:decomposition-card` (retired at gcft-147),
   `thm:decomposition-equiv-local-galois`; `thm:arch-galois` (retired at gcft-152).
 - **Status.** proposed (infinite-place half proved, PR-ready → `TechDebt.md` **M15**, numbered at the gcft-152 review,
