@@ -74,8 +74,8 @@ of `Gal(F_V/K)` is such a restriction (Mathlib's `AlgEquiv.restrictNormalHom_sur
 of one fixing `F_U` lying in `U` by the Galois correspondence for closed subgroups, so Galois
 descent for `F_V / K` (resp. `F_V / F_U`, through the base change
 `IdeleClassGroup.restrictScalars_smul` of `GlobalClassFieldTheory.SecondInequality.Basic`, a
-proof-only import) applies. The helper statements
-carry their instances (`SeparableClosure.isScalarTower_fixedField`,
+proof-only import) applies. The helper statements carry their instances
+(`SeparableClosure.isScalarTower_fixedField`,
 `SeparableClosure.isScalarTower_fixedField_fixedField`,
 `SeparableClosure.finiteDimensional_fixedField_of_le`, the `IsDirectedOrder` instance): elaborated
 in place, `Module (fixedField U) (fixedField V)` sends instance search through the
