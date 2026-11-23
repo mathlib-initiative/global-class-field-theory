@@ -137,4 +137,8 @@ notes: |
     `dashboard/SUMMARY.md` / `scripts/.sorry-baseline`, regenerated / re-set on the merged tree (225 = main's 229 - 4),
     never hand-merged; `blueprint/src/content.tex`, `dashboard/upstream-suggestions.md` (main's S51/S52 vs this task's
     S12 edits), `TechDebt.md` and the gcft-334 task file auto-merged; no `.lean` conflict (main's Lean change:
-    `IdealTheoretic/CongruenceSubgroup.lean`). Merged tree: `lake build` green (11012 jobs, 0 own-module warnings).
+    `IdealTheoretic/CongruenceSubgroup.lean`). Merged tree: `lake build` green (11012 jobs, 0 own-module warnings);
+    `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 225 <= 225, dashboard fresh, aggregator OK, AXIOM
+    SWEEP PASS 1944 decls / 220 sorryAx (main @ `d9727fd`: 1938 / 222), anchoring OK, naming OK, 0 own-module
+    warnings, 175 sorry notices (main: 177), 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK
+    (102 `\leanok` nodes = 44 reused + 58 proved in-repo; 833 `\leanok` names resolve = 280 + 553).
