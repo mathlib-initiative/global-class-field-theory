@@ -17,6 +17,9 @@ public import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 public import Mathlib.RingTheory.Valuation.ValuationSubring
 public import Mathlib.Topology.Algebra.Valued.ValuativeRel
 
+import GlobalClassFieldTheory.Foundations.SUnits
+import Mathlib.RingTheory.RamificationInertia.Basic
+
 /-!
 # Places in extensions and extensions of completions
 
@@ -62,8 +65,10 @@ For `w` over `v` the completion `L_w` is an algebra over `K_v` (the continuous e
   extension, a valuation subring is determined by its restriction.
 * `IsDedekindDomain.HeightOneSpectrum.adicCompletion.finiteDimensional_of_liesOver`,
   `IsDedekindDomain.HeightOneSpectrum.adicCompletion.valuativeExtension_of_liesOver`: `L_w / K_v`
-  is a finite valuative extension, in the Dedekind form;
-  `IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_liesOver`: `w = v ^ e(w|v)` on `K_v`.
+  is a finite valuative extension, in the Dedekind form (from
+  `IsDedekindDomain.HeightOneSpectrum.adicCompletion.span_range_algebraMap_eq_top`:
+  `L_w = K_v · L`); `IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_liesOver`:
+  `w = v ^ e(w|v)` on `K_v`.
 * `IsGlobalField.FinitePlace.instFiniteDimensionalCompletion`,
   `IsGlobalField.FinitePlace.instValuativeExtensionCompletion`,
   `IsGlobalField.FinitePlace.instIsScalarTowerCompletion`,
@@ -74,7 +79,16 @@ For `w` over `v` the completion `L_w` is an algebra over `K_v` (the continuous e
   `IsGlobalField.Place.algebraMap_completion_algebraMap` (`K_v → L_w` extends `K → L`) and
   `IsGlobalField.Place.isScalarTower_completion` (towers) for all places.
 * `IsDedekindDomain.HeightOneSpectrum.finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg`,
-  `IsGlobalField.Place.sum_localDegree_eq`: local degrees.
+  `IsGlobalField.Place.sum_localDegree_eq`: local degrees; on the way
+  `IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers.moduleFinite_of_liesOver` (`𝒪_w` is a
+  finite `𝒪_v`-module, `adicCompletionIntegers.algebraOfLiesOver` the local map `𝒪_v → 𝒪_w`,
+  the restriction of `K_v → L_w` by `adicCompletionIntegers.coe_algebraMap_of_liesOver`),
+  `IsDedekindDomain.HeightOneSpectrum.adicCompletion.finrank_le_of_liesOver`
+  (`[L_w : K_v] ≤ [L : K]`), `IsGlobalField.FinitePlace.sum_finrank_completion_of_isSeparable`
+  (the separable case at finite places),
+  `IsGlobalField.FinitePlace.sum_finrank_completion_of_pow_mem` (the purely inseparable steps
+  `Lᵖ ⊆ M`), `IsGlobalField.Place.sum_localDegree_inr_eq` (infinite places) and
+  `IsGlobalField.Place.sum_localDegree_eq_of_isScalarTower` (towers).
 
 ## Implementation notes
 
@@ -89,8 +103,14 @@ Dedekind form. The `FiniteDimensional` and `ValuativeExtension` instances on `L_
 `LocalField.*` statement apply (`rem:lean-conventions`, item 8). In the Dedekind form, finite
 dimension is NSW's `K_𝔓 = i_𝔭(K) k_𝔭`: the `K_v`-span of a `K`-basis of `L` is closed in `L_w` (a
 finite-dimensional subspace over `K_v`, made a complete nontrivially normed field inside the proof
-only) and contains the dense image of `L`; the valuative extension comes from `w = v ^ e(w|v)` on
-`K_v`, Mathlib's `valuation_liesOver` extended by density.
+only, by a rank-one normalisation of its discrete valuation) and contains the dense image of `L`
+(`adicCompletion.span_range_algebraMap_eq_top`, which also bounds `[L_w : K_v] ≤ [L : K]`); the
+valuative extension comes from `w = v ^ e(w|v)` on `K_v`, Mathlib's `valuation_liesOver` extended
+by density. The discreteness of `K_v` and the discrete valuation ring `𝒪_v` are instances: those
+of `GlobalClassFieldTheory.Foundations.LocalFieldAtPlace`, and Mathlib's copies of
+`NumberTheory/NumberField/Completion/FinitePlace.lean`, in scope in this file's proofs through the
+private import of `GlobalClassFieldTheory.Foundations.SUnits` (instance search there finds the
+latter; both are `Prop`s).
 
 For intrinsic finite places `w ∣ v` the Dedekind form applies to the discrete valuation rings
 `A = v`, `B = w` themselves: `FinitePlace.algebraOfLiesOver` (the restriction of `K → L`, not an
@@ -116,6 +136,23 @@ acts transitively (Mathlib's `Algebra.IsInvariant.exists_smul_of_under_eq`); a g
 `FinitePlace.exists_comap_eq` and Mathlib's `NumberField.InfinitePlace.comap_surjective`) is stated
 for finite `L / K`: the algebraic form fails, an algebraically closed field having no discrete
 valuation subring.
+
+Local degrees (`thm:local-degree`). In the Dedekind form, `[L_w : K_v] = e(w|v) f(w|v)` for any
+Dedekind `A ⊆ B` (no finiteness of residue fields, no separability): `𝒪_w` is a finite `𝒪_v`-module
+because the coordinates in a `K_v`-basis of `L_w` are continuous (`K_v` complete, normed inside the
+proofs as above), so Mathlib's `Ideal.sum_ramification_inertia_eq_finrank` applies to the local
+extension `𝒪_v → 𝒪_w` with its single prime `𝔪_w`, whose ramification index and inertia degree
+are `e(w|v)` (by `w = v ^ e(w|v)` on `K_v`) and `f(w|v)` (the residue fields are `A ⧸ v`,
+`B ⧸ w`). The sum formula is proved by induction on `[L : K]`: for `L / K` separable it is
+Mathlib's sum formula for the integral closure of `v` in `L` (finite places, through
+`HeightOneSpectrum.adicCompletionRingEquiv`) and Mathlib's
+`NumberField.InfinitePlace.sum_inertiaDeg_eq_finrank` (infinite places); otherwise `K` has
+characteristic `p` and `M = K(Lᵖ) ≠ L`, and the formula for `M / K` and for `L / M` gives it for
+`L / K`. For `Lᵖ ⊆ M ≠ L` there is one place `w` over each place `u` of `M`, and
+`[L_w : M_u] = [L : M] = p`, because a uniformiser of `u` is a `p`-th power in `L`: this uses
+`[L : Lᵖ] = p` for a global field of characteristic `p` (the Frobenius lemmas of
+`GlobalClassFieldTheory.Foundations.SUnits`, imported for them), which genuinely fails for
+non-excellent discrete valuation rings.
 
 ## References
 
@@ -186,32 +223,28 @@ theorem adicCompletion.continuousSMul_of_liesOver :
   continuousSMul_of_algebraMap _ _ (adicCompletion.continuous_algebraMap_of_liesOver K L v w)
 
 open scoped WithZero in
-/-- For `L / K` finite, `L_w` is finite-dimensional over `K_v`, and in fact `L_w = K_v · L`: the
-`K_v`-span of a `K`-basis of `L` is a finite-dimensional, hence closed, subspace of `L_w` (`K_v` is
-a complete nontrivially normed field for any rank-one normalisation of its valuation), and it
-contains the dense image of `L`. (NSW VIII §1: the completion `K_𝔓` is `i_𝔭(K) k_𝔭`. Deviation:
-stated for any Dedekind `A ⊆ B`, without NSW's global-field hypothesis.) -/
+/-- `L_w = K_v · L`: for a finite `K`-basis `b` of `L`, the `K_v`-span of its image in `L_w` is all
+of `L_w`. The span is a finite-dimensional, hence closed, subspace of `L_w` (`K_v` is a complete
+nontrivially normed field for any rank-one normalisation of its valuation, inducing its own
+topology), and it contains the dense image of `L`. (NSW VIII §1: the completion `K_𝔓` is
+`i_𝔭(K) k_𝔭`. Deviation: stated for any Dedekind `A ⊆ B`, without NSW's global-field
+hypothesis.) -/
 -- blueprint: def:local-extension
-theorem adicCompletion.finiteDimensional_of_liesOver [FiniteDimensional K L] :
+theorem adicCompletion.span_range_algebraMap_eq_top {ι : Type*} [Finite ι]
+    (b : Module.Basis ι K L) :
     letI := adicCompletion.algebraOfLiesOver K L v w
-    FiniteDimensional (v.adicCompletion K) (w.adicCompletion L) := by
+    Submodule.span (v.adicCompletion K)
+      (Set.range fun i ↦ algebraMap L (w.adicCompletion L) (b i)) = ⊤ := by
   let := adicCompletion.algebraOfLiesOver K L v w
   have := adicCompletion.isScalarTower_of_liesOver K L v w
   have := adicCompletion.continuousSMul_of_liesOver K L v w
-  -- `K_v` as a complete nontrivially normed field, with its own topology (`‖x‖ = 2 ^ (-v(x))`).
-  -- Mathlib proves the `IsRankOneDiscrete` instance below in
-  -- `NumberTheory/NumberField/Completion/FinitePlace.lean`, which this file does not import (it
-  -- belongs in `AdicValuation/Completion.lean`, see upstream suggestion S10): same three lines.
-  have : (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰).IsRankOneDiscrete := by
-    have h : (v.valuation K).IsRankOneDiscrete := Valuation.IsRankOneDiscrete.mk' _
-    exact ⟨⟨h.generator, by rw [h.generator_zpowers_eq_valueGroup,
-      adicCompletion_valueGroup_eq], h.generator_lt_one⟩⟩
+  have := Fintype.ofFinite ι
+  -- `K_v` as a complete nontrivially normed field, with its own topology (`‖x‖ = 2 ^ (-v(x))`)
   let : (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰).RankOne :=
     Valuation.IsRankOneDiscrete.rankOne _ (e := 2) one_lt_two
   let : NontriviallyNormedField (v.adicCompletion K) :=
     Valued.toNontriviallyNormedField (v.adicCompletion K) ℤᵐ⁰
-  -- the `K_v`-span `W` of a `K`-basis of `L`: closed in `L_w`, and containing `L`
-  let b := Module.finBasis K L
+  -- the span `W`: closed in `L_w`, and containing `L`
   let W := Submodule.span (v.adicCompletion K)
     (Set.range fun i ↦ algebraMap L (w.adicCompletion L) (b i))
   have : FiniteDimensional (v.adicCompletion K) W :=
@@ -223,10 +256,20 @@ theorem adicCompletion.finiteDimensional_of_liesOver [FiniteDimensional K L] :
     rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply K L (w.adicCompletion L),
       ← Algebra.smul_def]
     exact Submodule.smul_of_tower_mem W _ (Submodule.subset_span ⟨i, rfl⟩)
-  have hWtop : W = ⊤ :=
-    eq_top_iff.2 fun x _ ↦ hW.closure_subset_iff.2 (Set.range_subset_iff.2 hL)
-      (denseRange_algebraMap L w x)
-  exact ⟨hWtop ▸ Submodule.fg_span (Set.finite_range _)⟩
+  exact eq_top_iff.2 fun x _ ↦ hW.closure_subset_iff.2 (Set.range_subset_iff.2 hL)
+    (denseRange_algebraMap L w x)
+
+/-- For `L / K` finite, `L_w` is finite-dimensional over `K_v`: it is spanned by a `K`-basis of `L`
+(`adicCompletion.span_range_algebraMap_eq_top`). (NSW VIII §1: the completion `K_𝔓` is
+`i_𝔭(K) k_𝔭`. Deviation: stated for any Dedekind `A ⊆ B`, without NSW's global-field
+hypothesis.) -/
+-- blueprint: def:local-extension
+theorem adicCompletion.finiteDimensional_of_liesOver [FiniteDimensional K L] :
+    letI := adicCompletion.algebraOfLiesOver K L v w
+    FiniteDimensional (v.adicCompletion K) (w.adicCompletion L) := by
+  let := adicCompletion.algebraOfLiesOver K L v w
+  have h := adicCompletion.span_range_algebraMap_eq_top K L v w (Module.finBasis K L)
+  exact ⟨h ▸ Submodule.fg_span (Set.finite_range _)⟩
 
 /-- The valuation of `L_w` restricts to the `e(w|v)`-th power of the valuation of `K_v`: both sides
 are locally constant away from `0`, and they agree on the dense subfield `K` (Mathlib's
@@ -265,14 +308,205 @@ theorem adicCompletion.valuativeExtension_of_liesOver :
     ← adicCompletion.valued_liesOver, pow_le_pow_iff_left₀ zero_le zero_le
       (Ideal.ramificationIdx_pos_of_isDedekindDomain' w.asIdeal v.ne_bot).ne']
 
+open scoped WithZero in
+/-- `𝒪_v` has a uniformiser of valuation `exp (-1)`, generating its maximal ideal. -/
+-- blueprint: thm:local-degree
+theorem adicCompletionIntegers.exists_uniformizer :
+    ∃ π : v.adicCompletionIntegers K, Valued.v (π : v.adicCompletion K) = WithZero.exp (-1) ∧
+      IsLocalRing.maximalIdeal (v.adicCompletionIntegers K) = Ideal.span {π} := by
+  obtain ⟨π, hπ⟩ := Valuation.exists_isUniformizer_of_isCyclic_of_nontrivial
+    (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)
+  refine ⟨π, ?_, Valuation.IsUniformizer.is_generator hπ⟩
+  rw [hπ.val, Valuation.IsRankOneDiscrete.generator_eq_exp_neg_one_of_surjective
+    (valuedAdicCompletion_surjective K v), Units.val_mk0]
+
+/-- For `L / K` finite, `[L_w : K_v] ≤ [L : K]`: a `K`-basis of `L` spans `L_w` over `K_v`
+(`adicCompletion.span_range_algebraMap_eq_top`). (NSW VIII §1: `K_𝔓 = i_𝔓(K) k_𝔭`.) -/
+-- blueprint: thm:local-degree
+theorem adicCompletion.finrank_le_of_liesOver [FiniteDimensional K L] :
+    letI := adicCompletion.algebraOfLiesOver K L v w
+    Module.finrank (v.adicCompletion K) (w.adicCompletion L) ≤ Module.finrank K L := by
+  let := adicCompletion.algebraOfLiesOver K L v w
+  have h := adicCompletion.span_range_algebraMap_eq_top K L v w (Module.finBasis K L)
+  exact (finrank_le_of_span_eq_top h).trans (Fintype.card_fin _).le
+
+/-- The local map `𝒪_v → 𝒪_w` of the valuation rings of the completions: the restriction of
+`K_v → L_w`, which maps `𝒪_v` into `𝒪_w` since `w = v ^ e(w|v)` on `K_v`
+(`adicCompletion.valued_liesOver`). Not an instance, like `adicCompletion.algebraOfLiesOver`. -/
+-- blueprint: thm:local-degree
+@[instance_reducible]
+def adicCompletionIntegers.algebraOfLiesOver :
+    letI := adicCompletion.algebraOfLiesOver K L v w
+    Algebra (v.adicCompletionIntegers K) (w.adicCompletionIntegers L) :=
+  letI := adicCompletion.algebraOfLiesOver K L v w
+  ((algebraMap (v.adicCompletion K) (w.adicCompletion L)).restrict _ _ fun x hx ↦ by
+    rw [mem_adicCompletionIntegers] at hx ⊢
+    rw [← adicCompletion.valued_liesOver]
+    exact pow_le_one₀ zero_le hx).toAlgebra
+
+/-- The local map `𝒪_v → 𝒪_w` is the restriction of `K_v → L_w`: it sends `x ∈ 𝒪_v ⊆ K_v` to
+its image in `L_w`. -/
+-- blueprint: thm:local-degree
+theorem adicCompletionIntegers.coe_algebraMap_of_liesOver (x : v.adicCompletionIntegers K) :
+    letI := adicCompletion.algebraOfLiesOver K L v w
+    letI := adicCompletionIntegers.algebraOfLiesOver K L v w
+    ((algebraMap (v.adicCompletionIntegers K) (w.adicCompletionIntegers L) x :
+      w.adicCompletionIntegers L) : w.adicCompletion L) =
+      algebraMap (v.adicCompletion K) (w.adicCompletion L) x :=
+  rfl
+
+open scoped WithZero in
+/-- For `L / K` finite, `𝒪_w` is a finite `𝒪_v`-module: the coordinates in a `K_v`-basis of `L_w`
+are continuous (a finite-dimensional Hausdorff vector space over the complete field `K_v`), so
+they map a small multiple `c 𝒪_w` (`c ∈ K_vˣ`) into `𝒪_vⁿ`, and `x ↦ (c x)` embeds `𝒪_w` into
+the finite module `𝒪_vⁿ` over the noetherian ring `𝒪_v`. No separability is needed. -/
+-- blueprint: thm:local-degree
+theorem adicCompletionIntegers.moduleFinite_of_liesOver [FiniteDimensional K L] :
+    letI := adicCompletion.algebraOfLiesOver K L v w
+    letI := adicCompletionIntegers.algebraOfLiesOver K L v w
+    Module.Finite (v.adicCompletionIntegers K) (w.adicCompletionIntegers L) := by
+  let := adicCompletion.algebraOfLiesOver K L v w
+  let := adicCompletionIntegers.algebraOfLiesOver K L v w
+  have := adicCompletion.continuousSMul_of_liesOver K L v w
+  have := adicCompletion.finiteDimensional_of_liesOver K L v w
+  let : (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰).RankOne :=
+    Valuation.IsRankOneDiscrete.rankOne _ (e := 2) one_lt_two
+  let : NontriviallyNormedField (v.adicCompletion K) :=
+    Valued.toNontriviallyNormedField (v.adicCompletion K) ℤᵐ⁰
+  -- the coordinates `φ` are continuous, so `S = φ⁻¹(𝒪_vⁿ)` is a neighbourhood of `0`
+  let φ := (Module.finBasis (v.adicCompletion K) (w.adicCompletion L)).equivFun
+  have hφ : Continuous φ := LinearMap.continuous_of_finiteDimensional φ.toLinearMap
+  set S : Set (w.adicCompletion L) :=
+    φ ⁻¹' Set.univ.pi fun _ ↦ (v.adicCompletionIntegers K : Set (v.adicCompletion K))
+  have hS : S ∈ nhds 0 := (hφ.isOpen_preimage _ (isOpen_set_pi Set.finite_univ
+    fun _ _ ↦ Valued.isOpen_valuationSubring _)).mem_nhds (by simp)
+  obtain ⟨γ, hγ⟩ := Valued.mem_nhds_zero.mp hS
+  -- some `c = ϖ ^ N ∈ K_vˣ` has `w(c) < γ`, so `c 𝒪_w ⊆ S`
+  have hT : algebraMap (v.adicCompletion K) (w.adicCompletion L) ⁻¹'
+      {x | Valued.v.restrict x < γ.val} ∈ nhds (0 : v.adicCompletion K) := by
+    refine (adicCompletion.continuous_algebraMap_of_liesOver K L v w).continuousAt.preimage_mem_nhds
+      ?_
+    rw [map_zero]
+    exact (Valued.isOpen_ball _ _).mem_nhds (by simp)
+  obtain ⟨ϖ, hϖ0, hϖ1⟩ := NormedField.exists_norm_lt_one (v.adicCompletion K)
+  obtain ⟨N, hN⟩ := ((tendsto_pow_atTop_nhds_zero_of_norm_lt_one hϖ1).eventually hT).exists
+  have hc : ϖ ^ N ≠ 0 := pow_ne_zero _ (norm_pos_iff.mp hϖ0)
+  have hcS (x : w.adicCompletionIntegers L) : (ϖ ^ N) • (x : w.adicCompletion L) ∈ S := by
+    apply hγ
+    simp only [Set.mem_ofPred_eq, Algebra.smul_def, map_mul]
+    exact (mul_le_of_le_one_right zero_le ((Valued.v.restrict_le_one_iff).mpr x.property)).trans_lt
+      hN
+  -- the injective `𝒪_v`-linear map `x ↦ φ (c x)` into `𝒪_vⁿ`
+  let f : w.adicCompletionIntegers L →ₗ[v.adicCompletionIntegers K]
+      (Fin (Module.finrank (v.adicCompletion K) (w.adicCompletion L)) →
+        v.adicCompletionIntegers K) :=
+    { toFun x i := ⟨φ ((ϖ ^ N) • (x : w.adicCompletion L)) i, hcS x i (Set.mem_univ i)⟩
+      map_add' x y := by ext i; simp [smul_add]
+      map_smul' r x := by
+        funext i
+        refine Subtype.ext ?_
+        have h : ((r • x : w.adicCompletionIntegers L) : w.adicCompletion L) =
+            (r : v.adicCompletion K) • (x : w.adicCompletion L) := by
+          rw [Algebra.smul_def, Algebra.smul_def]
+          rfl
+        simp only [RingHom.id_apply, Pi.smul_apply, smul_eq_mul, MulMemClass.coe_mul, h,
+          smul_comm (ϖ ^ N), map_smul] }
+  refine Module.Finite.of_injective f fun x y hxy ↦ Subtype.ext (smul_right_injective _ hc
+    (φ.injective (funext fun i ↦ congrArg Subtype.val (congrFun hxy i))))
+
 /-- **Local degree**: `[L_w : K_v] = e(w|v) f(w|v)` for height-one primes `w ∣ v` of Dedekind
-domains with `L / K` finite. (NSW VIII §1, used in the proof of (8.1.10).) -/
+domains with `L / K` finite. (NSW VIII §1, used in the proof of (8.1.10).)
+
+`𝒪_w` is a finite (`adicCompletionIntegers.moduleFinite_of_liesOver`), torsion-free, hence flat,
+module over the discrete valuation ring `𝒪_v`, with the maximal ideal `𝔪_w` as the only prime over
+`𝔪_v`, so `[L_w : K_v] = [𝒪_w : 𝒪_v] = e(𝔪_w|𝒪_v) f(𝔪_w|𝒪_v)` (Mathlib's
+`Ideal.sum_ramification_inertia_eq_finrank`). The local ramification index is `e(w|v)`: by
+`adicCompletion.valued_liesOver` a uniformiser of `𝒪_v` has valuation `exp (-e(w|v))` in `𝒪_w`,
+so `𝔪_v 𝒪_w = 𝔪_w ^ e(w|v)`; the local inertia degree is `f(w|v)`, the residue fields being
+`A ⧸ v` and `B ⧸ w` (`residueFieldEquivAdicCompletion`). -/
 -- blueprint: thm:local-degree
 theorem finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg [FiniteDimensional K L] :
     letI := adicCompletion.algebraOfLiesOver K L v w
     Module.finrank (v.adicCompletion K) (w.adicCompletion L) =
-      w.asIdeal.ramificationIdx A * Ideal.inertiaDeg w.asIdeal A :=
-  sorry
+      w.asIdeal.ramificationIdx A * Ideal.inertiaDeg w.asIdeal A := by
+  let := adicCompletion.algebraOfLiesOver K L v w
+  let := adicCompletionIntegers.algebraOfLiesOver K L v w
+  have := adicCompletionIntegers.moduleFinite_of_liesOver K L v w
+  have : IsScalarTower (v.adicCompletionIntegers K) (w.adicCompletionIntegers L)
+      (w.adicCompletion L) := .of_algebraMap_eq fun _ ↦ rfl
+  have : Module.IsTorsionFree (v.adicCompletionIntegers K) (w.adicCompletionIntegers L) :=
+    Module.isTorsionFree_iff_algebraMap_injective.2 fun x y h ↦ Subtype.ext
+      ((algebraMap (v.adicCompletion K) (w.adicCompletion L)).injective (congrArg Subtype.val h))
+  have he : w.asIdeal.ramificationIdx A ≠ 0 :=
+    (Ideal.ramificationIdx_pos_of_isDedekindDomain' w.asIdeal v.ne_bot).ne'
+  -- valuations of elements of `𝒪_v` in `𝒪_w`
+  have hval (x : v.adicCompletionIntegers K) :
+      Valued.v ((algebraMap (v.adicCompletionIntegers K) (w.adicCompletionIntegers L) x :
+        w.adicCompletionIntegers L) : w.adicCompletion L) =
+        Valued.v (x : v.adicCompletion K) ^ w.asIdeal.ramificationIdx A := by
+    rw [adicCompletionIntegers.coe_algebraMap_of_liesOver, ← adicCompletion.valued_liesOver]
+  have hLO : (IsLocalRing.maximalIdeal (w.adicCompletionIntegers L)).LiesOver
+      (IsLocalRing.maximalIdeal (v.adicCompletionIntegers K)) := by
+    refine (Ideal.liesOver_iff _ _).2 (Ideal.ext fun x ↦ ?_)
+    rw [Ideal.under_def, Ideal.mem_comap, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
+      IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
+      adicCompletionIntegers.isUnit_iff_valued_eq_one,
+      adicCompletionIntegers.isUnit_iff_valued_eq_one, hval]
+    refine not_congr ⟨fun h ↦ by rw [h, one_pow], fun h ↦ ?_⟩
+    by_contra hne
+    exact (pow_lt_one₀ zero_le (lt_of_le_of_ne ((mem_adicCompletionIntegers _ _ _).mp x.property)
+      hne) he).ne h
+  -- `𝔪_w` is the only prime of `𝒪_w` over `𝔪_v`
+  have : Algebra.IsIntegral (v.adicCompletionIntegers K) (w.adicCompletionIntegers L) :=
+    Algebra.IsIntegral.of_finite _ _
+  let : Unique ((IsLocalRing.maximalIdeal (v.adicCompletionIntegers K)).primesOver
+      (w.adicCompletionIntegers L)) :=
+    { default := ⟨IsLocalRing.maximalIdeal _, inferInstance, hLO⟩
+      uniq q := Subtype.ext (IsLocalRing.eq_maximalIdeal (Ideal.primesOver.isMaximal q)) }
+  have hsum : (IsLocalRing.maximalIdeal (w.adicCompletionIntegers L)).ramificationIdx
+        (v.adicCompletionIntegers K) *
+      (IsLocalRing.maximalIdeal (w.adicCompletionIntegers L)).inertiaDeg
+        (v.adicCompletionIntegers K) =
+      Module.finrank (v.adicCompletionIntegers K) (w.adicCompletionIntegers L) := by
+    have h := Ideal.sum_ramification_inertia_eq_finrank
+      (IsLocalRing.maximalIdeal (v.adicCompletionIntegers K)) (w.adicCompletionIntegers L)
+    rwa [Fintype.sum_unique] at h
+  rw [IsFractionRing.finrank_eq (v.adicCompletionIntegers K) (v.adicCompletion K)
+    (w.adicCompletionIntegers L) (w.adicCompletion L), ← hsum]
+  congr 1
+  · -- `e`: `𝔪_v 𝒪_w = 𝔪_w ^ e(w|v)`, comparing the valuations of uniformisers
+    obtain ⟨πv, hπv, hmv⟩ := adicCompletionIntegers.exists_uniformizer K v
+    obtain ⟨πw, hπw, hmw⟩ := adicCompletionIntegers.exists_uniformizer L w
+    have hmap : (IsLocalRing.maximalIdeal (v.adicCompletionIntegers K)).map
+        (algebraMap (v.adicCompletionIntegers K) (w.adicCompletionIntegers L)) =
+        IsLocalRing.maximalIdeal (w.adicCompletionIntegers L) ^ w.asIdeal.ramificationIdx A := by
+      rw [hmv, Ideal.map_span, Set.image_singleton, hmw, Ideal.span_singleton_pow,
+        Ideal.span_singleton_eq_span_singleton]
+      have h : Valued.v ((algebraMap _ (w.adicCompletionIntegers L) πv :
+          w.adicCompletionIntegers L) : w.adicCompletion L) =
+          Valued.v ((πw ^ w.asIdeal.ramificationIdx A : w.adicCompletionIntegers L) :
+            w.adicCompletion L) := by
+        rw [hval, hπv, SubmonoidClass.coe_pow, map_pow, hπw]
+      exact associated_of_dvd_dvd ((adicCompletionIntegers.integers L w).dvd_iff_le.2 h.ge)
+        ((adicCompletionIntegers.integers L w).dvd_iff_le.2 h.le)
+    have hne := IsDiscreteValuationRing.not_a_field (v.adicCompletionIntegers K)
+    rw [← Ideal.ramificationIdx'_eq_ramificationIdx _ _ hne]
+    exact Ideal.ramificationIdx'_spec hmap.le (by
+      rw [hmap]
+      exact (Ideal.pow_succ_lt_pow (IsDiscreteValuationRing.not_a_field _) _).not_ge)
+  · -- `f`: the residue fields are `A ⧸ v` and `B ⧸ w`
+    rw [Ideal.inertiaDeg_eq_of_isMaximal (IsLocalRing.maximalIdeal (v.adicCompletionIntegers K)),
+      Ideal.inertiaDeg_eq_of_isMaximal v.asIdeal]
+    refine (Algebra.finrank_eq_of_equiv_equiv (residueFieldEquivAdicCompletion K v)
+      (residueFieldEquivAdicCompletion L w) ?_).symm
+    refine Ideal.Quotient.ringHom_ext (RingHom.ext fun a ↦ ?_)
+    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
+      residueFieldEquivAdicCompletion_mk, Ideal.Quotient.algebraMap_mk_of_liesOver]
+    refine (Ideal.Quotient.algebraMap_mk_of_liesOver (IsLocalRing.maximalIdeal _)
+      (IsLocalRing.maximalIdeal _) _).trans (congrArg (IsLocalRing.residue _) (Subtype.ext ?_))
+    rw [adicCompletionIntegers.coe_algebraMap_of_liesOver, algebraMap_adicCompletionIntegers_apply,
+      algebraMap_adicCompletionIntegers_apply, adicCompletion.algebraMap_coe_of_liesOver,
+      ← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply A B L]
 
 end AKLB
 
@@ -1057,12 +1291,412 @@ variable (K) in
 def localDegree [Algebra.IsAlgebraic K L] (w : Place L) : ℕ :=
   Module.finrank (w.comap K).completion w.completion
 
+end Place
+
+namespace FinitePlace
+
+/-- For `w` over `v`, the local degree `[L_w : K_{w|_K}]` is `[L_w : K_v]`. -/
+-- blueprint: thm:local-degree
+theorem finrank_comap_completion [Algebra.IsAlgebraic K L] {v : FinitePlace K}
+    (w : FinitePlace L) [w.LiesOver v] :
+    Module.finrank (w.comap K).completion w.completion =
+      Module.finrank v.completion w.completion := by
+  obtain ⟨h⟩ := ‹w.LiesOver v›
+  obtain rfl : w.comap K = v := Subtype.ext h
+  rfl
+
+/-- Every height-one prime `Q` of the integral closure `B` of the discrete valuation ring of a
+finite place `v` in `L / K` algebraic gives a place `B_Q` over `v`: its restriction to `K` is a
+valuation subring containing `v` and different from `K`, hence `v`. -/
+-- blueprint: thm:local-degree
+theorem comap_toFinitePlace_integralClosure [Algebra.IsAlgebraic K L] (v : FinitePlace K)
+    [IsDedekindDomain (integralClosure v.val L)] [IsFractionRing (integralClosure v.val L) L]
+    (Q : HeightOneSpectrum (integralClosure v.val L)) :
+    (Q.toFinitePlace L).comap K = v := by
+  refine Subtype.ext (ValuationSubring.eq_of_le_of_ne_top v.val (fun a ha ↦ ?_)
+    (ValuationSubring.comap_algebraMap_ne_top
+      (HeightOneSpectrum.toFinitePlace L Q).val.ne_top_of_isDiscreteValuationRing)).symm
+  have := Q.algebraMap_mem_valuationSubringAtPrime (K := L)
+    (algebraMap v.val (integralClosure v.val L) ⟨a, ha⟩)
+  rwa [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply v.val K L] at this
+
+/-- For a Dedekind domain `B ⊇ v` with fraction field `L` and a height-one prime `Q` of `B` over
+`𝔪_v`, the local degree at the finite place `B_Q` is that of the Dedekind-form completion `L_Q`:
+`HeightOneSpectrum.adicCompletionRingEquiv` is `K_v`-linear, both `K_v`-algebra structures being
+continuous and extending `K → L`. -/
+-- blueprint: thm:local-degree
+theorem finrank_completion_toFinitePlace (v : FinitePlace K) {B : Type*} [CommRing B]
+    [IsDedekindDomain B] [Algebra v.val B] [Module.IsTorsionFree v.val B] [Algebra B L]
+    [IsFractionRing B L] [IsScalarTower v.val B L] (Q : HeightOneSpectrum B)
+    [Q.asIdeal.LiesOver v.toHeightOneSpectrum.asIdeal] [(Q.toFinitePlace L).LiesOver v] :
+    letI := HeightOneSpectrum.adicCompletion.algebraOfLiesOver K L v.toHeightOneSpectrum Q
+    Module.finrank v.completion (Q.toFinitePlace L).completion =
+      Module.finrank v.completion (Q.adicCompletion L) := by
+  let := HeightOneSpectrum.adicCompletion.algebraOfLiesOver K L v.toHeightOneSpectrum Q
+  have := HeightOneSpectrum.adicCompletion.isScalarTower_of_liesOver K L v.toHeightOneSpectrum Q
+  let ψ := HeightOneSpectrum.adicCompletionRingEquiv L Q
+  refine (Algebra.finrank_eq_of_equiv_equiv (RingEquiv.refl _) ψ.toRingEquiv ?_).symm
+  refine RingHom.ext fun x ↦ congrFun ((HeightOneSpectrum.denseRange_algebraMap K
+    v.toHeightOneSpectrum).equalizer
+    (continuous_algebraMap v.completion (Q.toFinitePlace L).completion)
+    (ψ.continuous.comp (HeightOneSpectrum.adicCompletion.continuous_algebraMap_of_liesOver K L _ Q))
+    (funext fun k ↦ ?_)) x
+  simp only [Function.comp_apply]
+  rw [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply K L,
+    ← IsScalarTower.algebraMap_apply K v.completion (Q.adicCompletion L),
+    IsScalarTower.algebraMap_apply K L (Q.adicCompletion L)]
+  exact (ψ.commutes _).symm
+
+/-- `∑_{w ∣ v} [L_w : K_v] = [L : K]` at a finite place `v`, for `L / K` finite separable. The
+integral closure `B` of `v` in `L` is a finite (`L / K` separable), torsion-free module over the
+discrete valuation ring `v`, so Mathlib's `Ideal.sum_ramification_inertia_eq_finrank` gives
+`∑_Q e(Q) f(Q) = [B : v] = [L : K]` over the primes `Q` of `B` over `𝔪_v`; these correspond to the
+places `B_Q` over `v` (`ValuationSubring.exists_heightOneSpectrum_of_comap_eq`,
+`comap_toFinitePlace_integralClosure`), with local degree `e(Q) f(Q)`
+(`finrank_completion_toFinitePlace`,
+`HeightOneSpectrum.finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg`). -/
+-- blueprint: thm:local-degree
+theorem sum_finrank_completion_of_isSeparable [FiniteDimensional K L] [Algebra.IsSeparable K L]
+    (v : FinitePlace K) :
+    ∑ᶠ (w : FinitePlace L) (_ : w.comap K = v), Module.finrank (w.comap K).completion w.completion =
+      Module.finrank K L := by
+  let A := v.val
+  let B := integralClosure A L
+  have : IsDedekindDomain B := integralClosure.isDedekindDomain A K L
+  have : IsFractionRing B L := integralClosure.isFractionRing_of_finite_extension K L
+  have : Module.Finite A B := IsIntegralClosure.finite A K L B
+  have : FaithfulSMul A B := (faithfulSMul_iff_algebraMap_injective A B).2 <| by
+    refine Function.Injective.of_comp (f := algebraMap B L) ?_
+    rw [← RingHom.coe_comp, ← IsScalarTower.algebraMap_eq, IsScalarTower.algebraMap_eq A K L,
+      RingHom.coe_comp]
+    exact (algebraMap K L).injective.comp (IsFractionRing.injective A K)
+  have hp : v.toHeightOneSpectrum.asIdeal ≠ ⊥ := v.toHeightOneSpectrum.ne_bot
+  let : Fintype (v.toHeightOneSpectrum.asIdeal.primesOver B) :=
+    (IsDedekindDomain.primesOver_finite v.toHeightOneSpectrum.asIdeal B).fintype
+  -- the primes `Q` over `𝔪_v` are the places `B_Q` over `v`
+  let φ (q : v.toHeightOneSpectrum.asIdeal.primesOver B) : FinitePlace L :=
+    HeightOneSpectrum.toFinitePlace L
+      ⟨q.val, inferInstance, Ideal.ne_bot_of_mem_primesOver hp q.prop⟩
+  have hφ : Function.Injective φ := fun q q' h ↦ Subtype.ext
+    (congrArg HeightOneSpectrum.asIdeal (HeightOneSpectrum.toFinitePlace_injective L h))
+  have hrange : Set.range φ = {w | w.comap K = v} := by
+    refine Set.Subset.antisymm ?_ fun w hw ↦ ?_
+    · rintro _ ⟨q, rfl⟩
+      exact comap_toFinitePlace_integralClosure v _
+    · obtain ⟨Q, hQ, hQw⟩ := A.exists_heightOneSpectrum_of_comap_eq (B := B)
+        v.val.ne_top_of_isDiscreteValuationRing (W := w.val) (congrArg Subtype.val hw)
+      exact ⟨⟨Q.asIdeal, Q.isPrime, hQ⟩, Subtype.ext hQw⟩
+  calc ∑ᶠ (w : FinitePlace L) (_ : w.comap K = v),
+        Module.finrank (w.comap K).completion w.completion
+      = ∑ᶠ (w : FinitePlace L) (_ : w ∈ Set.range φ),
+          Module.finrank (w.comap K).completion w.completion := by rw [hrange]; rfl
+    _ = ∑ᶠ q, Module.finrank ((φ q).comap K).completion (φ q).completion := finsum_mem_range hφ
+    _ = ∑ q, Module.finrank ((φ q).comap K).completion (φ q).completion :=
+        finsum_eq_sum_of_fintype _
+    _ = ∑ q : v.toHeightOneSpectrum.asIdeal.primesOver B,
+          q.val.ramificationIdx A * q.val.inertiaDeg A := Finset.sum_congr rfl fun q _ ↦ by
+        let Q : HeightOneSpectrum B :=
+          ⟨q.val, inferInstance, Ideal.ne_bot_of_mem_primesOver hp q.prop⟩
+        have : Q.asIdeal.LiesOver v.toHeightOneSpectrum.asIdeal :=
+          inferInstanceAs (q.val.LiesOver v.toHeightOneSpectrum.asIdeal)
+        have : (Q.toFinitePlace L).LiesOver v :=
+          ⟨congrArg Subtype.val (comap_toFinitePlace_integralClosure v Q)⟩
+        exact (finrank_comap_completion (Q.toFinitePlace L)).trans
+          ((finrank_completion_toFinitePlace v Q).trans
+            (HeightOneSpectrum.finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg K L
+              v.toHeightOneSpectrum Q))
+    _ = Module.finrank A B := Ideal.sum_ramification_inertia_eq_finrank _ B
+    _ = Module.finrank K L := (IsFractionRing.finrank_eq A K B L).symm
+
+open Polynomial in
+/-- `∑_{w ∣ u} [L_w : M_u] = [L : M]` at a finite place `u`, for an extension `L / M` of global
+fields of characteristic `p` with `Lᵖ ⊆ M ≠ L`. Write `L = Lᵖ(t)` for a separating transcendental
+`t` (`FunctionField.closure_insert_range_frobenius_eq_top`). Every element of `M` is a `p`-th power
+in `L`, since otherwise `L = Lᵖ(x) ⊆ M`
+(`Subfield.closure_insert_range_frobenius_eq_top_of_notMem`); so a uniformiser `π` of `u` is
+`y ^ p` with `y ∈ L`, `y ∉ M` (`π` is not a `p`-th power in `M_u`,
+its valuation being `exp (-1)`), and `L = M(y)` has degree `≤ p`. There is a single place `w` over
+`u` (`L / M` is purely inseparable), and `p ≤ [L_w : M_u] ≤ [L : M] ≤ p`: the image of `y` in `L_w`
+has minimal polynomial `X ^ p - π` over `M_u`, and `L_w` is spanned by `L`
+(`HeightOneSpectrum.adicCompletion.finrank_le_of_liesOver`). This is the global input in the
+inseparable case: for a non-excellent discrete valuation ring the local degrees can be too small. -/
+-- blueprint: thm:local-degree
+theorem sum_finrank_completion_of_pow_mem {M : Type} [Field M] [Algebra M L]
+    [FiniteDimensional M L] [IsGlobalField L] (p : ℕ) [Fact p.Prime] [CharP L p]
+    (hp : ∀ x : L, x ^ p ∈ (algebraMap M L).range) (hM : Module.finrank M L ≠ 1)
+    (u : FinitePlace M) :
+    ∑ᶠ (w : FinitePlace L) (_ : w.comap M = u), Module.finrank (w.comap M).completion w.completion =
+      Module.finrank M L := by
+  have hp' := (Fact.out : p.Prime)
+  have : CharP M p := (RingHom.charP_iff_charP (algebraMap M L) p).2 ‹_›
+  -- `L = Lᵖ(t)` for a separating transcendental `t`
+  obtain ⟨_, _, _⟩ := IsGlobalField.exists_isSeparable_functionField L p
+  have ht := FunctionField.closure_insert_range_frobenius_eq_top (ZMod p) L p
+  -- every element of `M` is a `p`-th power in `L`, else `L = Lᵖ(x) ⊆ M`
+  have hfrob (x : M) : algebraMap M L x ∈ Set.range (frobenius L p) := by
+    by_contra hx
+    refine hM ?_
+    have htop := Subfield.closure_insert_range_frobenius_eq_top_of_notMem p ht hx
+    have hsurj : Function.Surjective (algebraMap M L) := by
+      intro y
+      have hy : y ∈ (algebraMap M L).fieldRange := by
+        refine (Subfield.closure_le.2 (Set.insert_subset (RingHom.mem_fieldRange.2 ⟨x, rfl⟩) ?_))
+          (htop ▸ Subfield.mem_top y)
+        rintro _ ⟨z, rfl⟩
+        obtain ⟨c, hc⟩ := RingHom.mem_range.1 (hp z)
+        exact RingHom.mem_fieldRange.2 ⟨c, hc.trans (frobenius_def p z).symm⟩
+      exact RingHom.mem_fieldRange.1 hy
+    exact (AlgEquiv.ofBijective (Algebra.ofId M L)
+      ⟨(algebraMap M L).injective, hsurj⟩).toLinearEquiv.finrank_eq.symm.trans
+        (Module.finrank_self M)
+  -- a uniformiser `π` of `u` is a `p`-th power `y ^ p` in `L`, but not in `M_u`
+  obtain ⟨π, hπ⟩ := u.toHeightOneSpectrum.valuation_exists_uniformizer M
+  obtain ⟨y, hy⟩ := hfrob π
+  rw [frobenius_def] at hy
+  have hnot (b : u.completion) : b ^ p ≠ algebraMap M u.completion π := by
+    intro hb
+    have h := congrArg Valued.v hb
+    rw [map_pow, HeightOneSpectrum.algebraMap_adicCompletion, Function.comp_apply,
+      Algebra.algebraMap_self, RingHom.id_apply,
+      HeightOneSpectrum.valuedAdicCompletion_eq_valuation', hπ] at h
+    have hb0 : Valued.v b ≠ 0 := by
+      intro h0
+      rw [h0, zero_pow hp'.ne_zero] at h
+      exact WithZero.exp_ne_zero h.symm
+    rw [← WithZero.exp_log hb0, ← WithZero.exp_nsmul, WithZero.exp_inj, nsmul_eq_mul] at h
+    have h2 : (2 : ℤ) ≤ p := by exact_mod_cast hp'.two_le
+    rcases lt_trichotomy (WithZero.log (Valued.v b)) 0 with h3 | h3 | h3 <;> nlinarith
+  -- `L = M(y)`, since `y ∉ Lᵖ ⊆ M`; so `[L : M] ≤ p`
+  have hyM : y ∉ Set.range (frobenius L p) := by
+    rintro ⟨z, hz⟩
+    obtain ⟨c, hc⟩ := RingHom.mem_range.1 (hp z)
+    have hcπ : c ^ p = π := (algebraMap M L).injective (by
+      rw [map_pow, hc, ← frobenius_def p z, hz, hy])
+    exact hnot (algebraMap M u.completion c) (by rw [← map_pow, hcπ])
+  have hint : IsIntegral M y :=
+    ⟨_, monic_X_pow_sub_C π hp'.ne_zero, by simp [eval₂_sub, hy]⟩
+  have hadj : IntermediateField.adjoin M {y} = ⊤ := by
+    have htop := Subfield.closure_insert_range_frobenius_eq_top_of_notMem p ht hyM
+    refine IntermediateField.toSubfield_injective (top_unique ?_)
+    rw [← htop, Subfield.closure_le]
+    refine Set.insert_subset (IntermediateField.mem_adjoin_simple_self M y) ?_
+    rintro _ ⟨z, rfl⟩
+    obtain ⟨c, hc⟩ := RingHom.mem_range.1 (hp z)
+    rw [frobenius_def, ← hc]
+    exact IntermediateField.algebraMap_mem _ c
+  have hleM : Module.finrank M L ≤ p := by
+    rw [← IntermediateField.finrank_top', ← hadj, IntermediateField.adjoin.finrank hint]
+    calc (minpoly M y).natDegree ≤ (X ^ p - C π).natDegree :=
+          natDegree_le_of_dvd (minpoly.dvd M y (by simp [hy])) (X_pow_sub_C_ne_zero hp'.pos _)
+      _ = p := natDegree_X_pow_sub_C _
+  -- the unique place `w₀` over `u` (`L / M` is purely inseparable)
+  obtain ⟨w₀, hw₀⟩ := exists_comap_eq (L := L) u
+  have : IsPurelyInseparable.HasExponent M L :=
+    (IsPurelyInseparable.hasExponent_iff' M L p).2 ⟨1, by simpa using hp⟩
+  have hset : {w : FinitePlace L | w.comap M = u} = {w₀} := by
+    ext w
+    refine ⟨fun hw ↦ Subtype.ext
+      (ValuationSubring.comap_algebraMap_injective_of_isPurelyInseparable M L
+        (congrArg Subtype.val (hw.trans hw₀.symm))), fun h ↦ (Set.mem_singleton_iff.1 h) ▸ hw₀⟩
+  have : w₀.LiesOver u := ⟨congrArg Subtype.val hw₀⟩
+  rw [show (∑ᶠ (w : FinitePlace L) (_ : w.comap M = u),
+      Module.finrank (w.comap M).completion w.completion) =
+      ∑ᶠ (w : FinitePlace L) (_ : w ∈ ({w₀} : Set (FinitePlace L))),
+        Module.finrank (w.comap M).completion w.completion by rw [← hset]; rfl,
+    finsum_mem_singleton, finrank_comap_completion (v := u) w₀]
+  -- `[L_w₀ : M_u] ≤ [L : M]`, and `≥ p`: the image of `y` has minimal polynomial `X ^ p - π`
+  let := algebraOfLiesOver u w₀
+  have hle : Module.finrank u.completion w₀.completion ≤ Module.finrank M L :=
+    HeightOneSpectrum.adicCompletion.finrank_le_of_liesOver M L u.toHeightOneSpectrum
+      w₀.toHeightOneSpectrum
+  have hy' : aeval (algebraMap L w₀.completion y) (X ^ p - C (algebraMap M u.completion π)) =
+      0 := by
+    rw [map_sub, map_pow, aeval_X, aeval_C, ← map_pow, hy, ← IsScalarTower.algebraMap_apply,
+      ← IsScalarTower.algebraMap_apply, sub_self]
+  have hmin := minpoly.eq_of_irreducible_of_monic (irreducible_X_pow_sub_C_of_prime hp' hnot) hy'
+    (monic_X_pow_sub_C _ hp'.ne_zero)
+  have hge := minpoly.natDegree_le (A := u.completion) (algebraMap L w₀.completion y)
+  rw [← hmin, natDegree_X_pow_sub_C] at hge
+  omega
+
+end FinitePlace
+
+namespace Place
+
+/-- For `w` over `v`, the local degree of `w` is `[L_w : K_v]`. -/
+-- blueprint: thm:local-degree
+theorem localDegree_eq_finrank [Algebra.IsAlgebraic K L] (w : Place L) (v : Place K)
+    [w.LiesOver v] : w.localDegree K = Module.finrank v.completion w.completion := by
+  obtain ⟨rfl⟩ := ‹w.LiesOver v›
+  rfl
+
+/-- A sum over the places of `L` over a finite place `v` of `K` is a sum over the finite places of
+`L` over `v`. -/
+-- blueprint: thm:local-degree
+theorem finsum_comap_eq_inl [Algebra.IsAlgebraic K L] (v : FinitePlace K) (f : Place L → ℕ) :
+    ∑ᶠ (w : Place L) (_ : w.comap K = .inl v), f w =
+      ∑ᶠ (w : FinitePlace L) (_ : w.comap K = v), f (.inl w) := by
+  have h : {w : Place L | w.comap K = .inl v} = Sum.inl '' {w | w.comap K = v} := by
+    ext (w | w)
+    · exact ⟨fun hw ↦ ⟨w, Sum.inl_injective hw, rfl⟩, fun ⟨w', hw', h⟩ ↦
+        (Sum.inl_injective h) ▸ congrArg Sum.inl hw'⟩
+    · exact ⟨fun hw ↦ (Sum.inr_ne_inl hw).elim, fun ⟨_, _, h⟩ ↦ (Sum.inl_ne_inr h).elim⟩
+  calc ∑ᶠ (w : Place L) (_ : w.comap K = .inl v), f w
+      = ∑ᶠ (w : Place L) (_ : w ∈ Sum.inl '' {w : FinitePlace L | w.comap K = v}), f w := by
+        rw [← h]; rfl
+    _ = _ := finsum_mem_image Sum.inl_injective.injOn
+
+/-- A sum over the places of `L` over an infinite place `v` of `K` is a sum over the infinite
+places of `L` over `v`. -/
+-- blueprint: thm:local-degree
+theorem finsum_comap_eq_inr [Algebra.IsAlgebraic K L] (v : InfinitePlace K) (f : Place L → ℕ) :
+    ∑ᶠ (w : Place L) (_ : w.comap K = .inr v), f w =
+      ∑ᶠ (w : InfinitePlace L) (_ : w.comap (algebraMap K L) = v), f (.inr w) := by
+  have h : {w : Place L | w.comap K = .inr v} =
+      Sum.inr '' {w | w.comap (algebraMap K L) = v} := by
+    ext (w | w)
+    · exact ⟨fun hw ↦ (Sum.inl_ne_inr hw).elim, fun ⟨_, _, h⟩ ↦ (Sum.inr_ne_inl h).elim⟩
+    · exact ⟨fun hw ↦ ⟨w, Sum.inr_injective hw, rfl⟩, fun ⟨w', hw', h⟩ ↦
+        (Sum.inr_injective h) ▸ congrArg Sum.inr hw'⟩
+  calc ∑ᶠ (w : Place L) (_ : w.comap K = .inr v), f w
+      = ∑ᶠ (w : Place L) (_ : w ∈ Sum.inr ''
+          {w : InfinitePlace L | w.comap (algebraMap K L) = v}), f w := by
+        rw [← h]; rfl
+    _ = _ := finsum_mem_image Sum.inr_injective.injOn
+
+/-- `∑_{w ∣ v} [L_w : K_v] = [L : K]` at an infinite place `v`: `K` is then a number field (a
+function field has no archimedean place), and this is Mathlib's
+`NumberField.InfinitePlace.sum_inertiaDeg_eq_finrank` (`[L_w : K_v] = 1` or `2`, counted by
+`NumberField.InfinitePlace.mult`), the inertia degree being the local degree for any compatible
+algebra (`NumberField.InfinitePlace.inertiaDeg_eq_finrank`). -/
+-- blueprint: thm:local-degree
+theorem sum_localDegree_inr_eq [IsGlobalField K] [FiniteDimensional K L] (v : InfinitePlace K) :
+    ∑ᶠ (w : Place L) (_ : w.comap K = .inr v), w.localDegree K = Module.finrank K L := by
+  have : NumberField K := by
+    obtain h | ⟨p, _, _, _⟩ := ‹IsGlobalField K›.out
+    · exact h
+    · have : CharP K p := charP_of_injective_algebraMap' (RatFunc (ZMod p)) p
+      exact (InfinitePlace.isEmpty_of_charP K p).elim v
+  have : NumberField L := NumberField.of_module_finite K L
+  rw [finsum_comap_eq_inr, ← InfinitePlace.sum_inertiaDeg_eq_finrank K L v]
+  classical
+  rw [finsum_cond_eq_sum_of_cond_iff _ (t := (InfinitePlace.placesOver L v).toFinset)
+    fun {w} _ ↦ ?_]
+  · refine Finset.sum_congr rfl fun w hw ↦ ?_
+    have : w.LiesOver v := Set.mem_toFinset.1 hw
+    obtain rfl := InfinitePlace.LiesOver.comap_eq w v
+    let := AbsoluteValue.Completion.algebraOfLiesOver (w.comap (algebraMap K L)).val w.val
+    exact (InfinitePlace.inertiaDeg_eq_finrank _ w).symm
+  · rw [Set.mem_toFinset]
+    refine ⟨fun h ↦ h ▸ (⟨rfl⟩ : w.LiesOver (w.comap (algebraMap K L))), fun h ↦ ?_⟩
+    have : w.LiesOver v := h
+    exact InfinitePlace.LiesOver.comap_eq w v
+
+/-- `∑_{w ∣ v} [L_w : K_v] = [L : K]` for `L / K` finite separable
+(`FinitePlace.sum_finrank_completion_of_isSeparable`, `sum_localDegree_inr_eq`). -/
+-- blueprint: thm:local-degree
+theorem sum_localDegree_eq_of_isSeparable [IsGlobalField K] [FiniteDimensional K L]
+    [Algebra.IsSeparable K L] (v : Place K) :
+    ∑ᶠ (w : Place L) (_ : w.comap K = v), w.localDegree K = Module.finrank K L := by
+  rcases v with v | v
+  · rw [finsum_comap_eq_inl]
+    exact FinitePlace.sum_finrank_completion_of_isSeparable v
+  · exact sum_localDegree_inr_eq v
+
+/-- `∑_{w ∣ u} [L_w : M_u] = [L : M]` for an extension `L / M` of global fields of characteristic
+`p` with `Lᵖ ⊆ M ≠ L` (`FinitePlace.sum_finrank_completion_of_pow_mem`; there are no infinite
+places in characteristic `p`). -/
+-- blueprint: thm:local-degree
+theorem sum_localDegree_eq_of_pow_mem {M : Type} [Field M] [Algebra M L] [FiniteDimensional M L]
+    [IsGlobalField L] (p : ℕ) [Fact p.Prime] [CharP L p]
+    (hp : ∀ x : L, x ^ p ∈ (algebraMap M L).range) (hM : Module.finrank M L ≠ 1) (u : Place M) :
+    ∑ᶠ (w : Place L) (_ : w.comap M = u), w.localDegree M = Module.finrank M L := by
+  rcases u with u | u
+  · rw [finsum_comap_eq_inl]
+    exact FinitePlace.sum_finrank_completion_of_pow_mem p hp hM u
+  · have : CharP M p := (RingHom.charP_iff_charP (algebraMap M L) p).2 ‹_›
+    exact (InfinitePlace.isEmpty_of_charP M p).elim u
+
+/-- Local degrees are multiplicative in towers `K ⊆ M ⊆ L`:
+`[L_w : K_{w|_K}] = [L_w : M_{w|_M}] [M_{w|_M} : K_{w|_K}]` (`isScalarTower_completion`). -/
+-- blueprint: thm:local-degree
+theorem localDegree_mul_localDegree {M : Type} [Field M] [Algebra K M] [Algebra M L]
+    [IsScalarTower K M L] [FiniteDimensional K M] [FiniteDimensional M L] [FiniteDimensional K L]
+    (w : Place L) : w.localDegree M * (w.comap M).localDegree K = w.localDegree K := by
+  rw [localDegree_eq_finrank (w.comap M) (w.comap K), mul_comm]
+  exact Module.finrank_mul_finrank (w.comap K).completion (w.comap M).completion w.completion
+
+/-- The local degree formula is transitive in towers `K ⊆ M ⊆ L`: grouping the places `w ∣ v` by
+`m = w|_M`, `∑_{w ∣ v} [L_w : K_v] = ∑_{m ∣ v} [M_m : K_v] ∑_{w ∣ m} [L_w : M_m]`
+(`localDegree_mul_localDegree`). -/
+-- blueprint: thm:local-degree
+theorem sum_localDegree_eq_of_isScalarTower {M : Type} [Field M] [Algebra K M] [Algebra M L]
+    [IsScalarTower K M L] [FiniteDimensional K M] [FiniteDimensional M L] [FiniteDimensional K L]
+    (v : Place K)
+    (hKM : ∑ᶠ (m : Place M) (_ : m.comap K = v), m.localDegree K = Module.finrank K M)
+    (hML : ∀ m : Place M, m.comap K = v →
+      ∑ᶠ (w : Place L) (_ : w.comap M = m), w.localDegree M = Module.finrank M L) :
+    ∑ᶠ (w : Place L) (_ : w.comap K = v), w.localDegree K = Module.finrank K L := by
+  classical
+  set S := (finite_comap_eq (L := M) v).toFinset
+  set T := (finite_comap_eq (L := L) v).toFinset
+  have hcomap (w : Place L) : (w.comap M).comap K = w.comap K := comap_comap w
+  rw [finsum_cond_eq_sum_of_cond_iff _ (t := T) fun {w} _ ↦ by simp [T]]
+  rw [finsum_cond_eq_sum_of_cond_iff _ (t := S) fun {m} _ ↦ by simp [S]] at hKM
+  rw [← Finset.sum_fiberwise_of_maps_to (s := T) (t := S) (g := comap M)
+    fun w hw ↦ by simpa [S, T, hcomap] using hw, ← Module.finrank_mul_finrank K M L, ← hKM,
+    Finset.sum_mul]
+  refine Finset.sum_congr rfl fun m hm ↦ ?_
+  have hm' : m.comap K = v := by simpa [S] using hm
+  rw [← hML m hm', finsum_cond_eq_sum_of_cond_iff _ (t := T.filter (comap M · = m))
+    fun {w} _ ↦ ?_, Finset.mul_sum]
+  · refine Finset.sum_congr rfl fun w hw ↦ ?_
+    rw [← (Finset.mem_filter.1 hw).2, mul_comm, localDegree_mul_localDegree]
+  · simp only [Finset.mem_filter, T, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
+    exact ⟨fun h ↦ ⟨(hcomap w).symm.trans (h ▸ hm'), h⟩, And.right⟩
+
 /-- `∑_{w ∣ v} [L_w : K_v] = [L : K]` for every place `v` of a global field `K` and `L / K` finite
-(`L ⊗_K K_v ≅ ∏_{w ∣ v} L_w` up to nilpotents). (NSW VIII §1, used in the proof of (8.1.10).) -/
+(`L ⊗_K K_v ≅ ∏_{w ∣ v} L_w` for `L / K` separable). (NSW VIII §1, used in the proof of
+(8.1.10). Deviation: `L / K` need not be separable; the proof does not use the tensor product.)
+
+By induction on `[L : K]`. If `L / K` is separable, this is
+`sum_localDegree_eq_of_isSeparable` (Mathlib's `Ideal.sum_ramification_inertia_eq_finrank` at
+finite places, `NumberField.InfinitePlace.sum_inertiaDeg_eq_finrank` at infinite places).
+Otherwise `K` has characteristic `p > 0` and `M = K(Lᵖ) ≠ L`
+(`Algebra.IsSeparable.of_adjoin_range_frobenius_eq_top`): the formula holds for `M / K` by
+induction and for `L / M` by `sum_localDegree_eq_of_pow_mem`, hence for `L / K`
+(`sum_localDegree_eq_of_isScalarTower`). -/
 -- blueprint: thm:local-degree
 theorem sum_localDegree_eq [IsGlobalField K] [FiniteDimensional K L] (v : Place K) :
-    ∑ᶠ (w : Place L) (_ : w.comap K = v), w.localDegree K = Module.finrank K L :=
-  sorry
+    ∑ᶠ (w : Place L) (_ : w.comap K = v), w.localDegree K = Module.finrank K L := by
+  induction hn : Module.finrank K L using Nat.strong_induction_on generalizing L v with
+  | _ n ih =>
+  subst hn
+  by_cases hsep : Algebra.IsSeparable K L
+  · exact sum_localDegree_eq_of_isSeparable v
+  -- `L / K` is inseparable: the characteristic `p` is positive, and `M = K(Lᵖ) ≠ L`
+  obtain ⟨p, hchar⟩ := CharP.exists K
+  have hp : p.Prime := by
+    rcases CharP.char_is_prime_or_zero K p with h | h
+    · exact h
+    · subst h
+      have : CharZero K := CharP.charP_to_charZero K
+      exact (hsep (Algebra.IsSeparable.of_integral K L)).elim
+  have : Fact p.Prime := ⟨hp⟩
+  have : CharP L p := charP_of_injective_algebraMap (algebraMap K L).injective p
+  have : IsGlobalField L := IsGlobalField.of_finiteDimensional K L
+  let M := IntermediateField.adjoin K (Set.range (frobenius L p))
+  have hM : M ≠ ⊤ := fun h ↦ hsep (Algebra.IsSeparable.of_adjoin_range_frobenius_eq_top p h)
+  have hML : Module.finrank M L ≠ 1 := fun h ↦
+    hM (IntermediateField.finrank_eq_one_iff_eq_top.1 h)
+  have hlt : Module.finrank K M < Module.finrank K L := by
+    rw [← Module.finrank_mul_finrank K M L]
+    have h1 : 0 < Module.finrank K M := Module.finrank_pos
+    have h2 : 0 < Module.finrank M L := Module.finrank_pos
+    exact lt_mul_of_one_lt_right h1 (by omega)
+  refine sum_localDegree_eq_of_isScalarTower (M := M) v (ih _ hlt v rfl) fun m _ ↦
+    sum_localDegree_eq_of_pow_mem p (fun x ↦ ⟨⟨x ^ p, IntermediateField.subset_adjoin K _
+      ⟨x, frobenius_def p x⟩⟩, rfl⟩) hML m
 
 end Place
 
