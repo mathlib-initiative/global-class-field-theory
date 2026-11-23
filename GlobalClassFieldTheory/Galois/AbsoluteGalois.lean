@@ -417,15 +417,16 @@ theorem NumberField.InfinitePlace.Completion.adjoin_range_separableClosure_eq_to
       φ (algebraMap w.Completion _ a + algebraMap w.Completion _ s * ι i) =
         (φ α).re + algebraMap w.Completion ℂ s * φ (ι i) := by
     rw [map_add, map_mul, AlgHom.commutes, AlgHom.commutes, ha]
+  have hinj : Function.Injective φ := φ.toRingHom.injective
   rcases sq_eq_sq_iff_eq_or_eq_neg.1 hφi with h | h
-  · convert hmem b
-    refine φ.toRingHom.injective ?_
-    change φ α = φ _
-    rw [hφ, hb, h, Complex.re_add_im]
-  · convert hmem (-b)
-    refine φ.toRingHom.injective ?_
-    change φ α = φ _
-    rw [hφ, h, map_neg, hb, neg_mul_neg, Complex.re_add_im]
+  · have hα : α = algebraMap w.Completion _ a + algebraMap w.Completion _ b * ι i :=
+      hinj (by rw [hφ, hb, h, Complex.re_add_im])
+    rw [hα]
+    exact hmem b
+  · have hα : α = algebraMap w.Completion _ a + algebraMap w.Completion _ (-b) * ι i :=
+      hinj (by rw [hφ, h, map_neg, hb, neg_mul_neg, Complex.re_add_im])
+    rw [hα]
+    exact hmem (-b)
 
 namespace IsGlobalField.Place
 
@@ -544,8 +545,9 @@ theorem range_absoluteGaloisEmbedding [IsGlobalField K] (v : Place K) :
   · -- `K_v`-automorphisms preserve integrality over `𝒪_v`
     rintro ⟨τ, rfl⟩ x
     let τ' : Gal(SeparableClosure w.completion/w.completion) := τ
-    convert isIntegral_algEquiv (τ'.restrictScalars w.integers) using 2
-    exact absoluteGaloisEmbedding_apply (Sum.inl w) τ x
+    exact (congrArg (IsIntegral w.integers : SeparableClosure w.completion → Prop)
+      (absoluteGaloisEmbedding_apply (Sum.inl w) τ x)).to_iff.trans
+        (isIntegral_algEquiv (τ'.restrictScalars w.integers))
   · -- `K_v` normed by its discrete valuation, `K_vˢᵉᵖ` by the spectral norm
     let : (Valued.v : Valuation w.completion ℤᵐ⁰).RankOne :=
       Valuation.IsRankOneDiscrete.rankOne _ (e := 2) one_lt_two

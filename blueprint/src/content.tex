@@ -4625,9 +4625,9 @@ p}|k_\mathfrak p)\cong G_\mathfrak p(\bar k|k)$.)
 \begin{proof}
 \leanok
 \uses{def:finite-place, def:infinite-place}
-The image $\iota(\Ksep)$ is normal over $K$, hence stable under $G_{K_v}$ (Mathlib's
-\texttt{AlgEquiv.restrictNormalHom}); the restriction is continuous, the preimage of the fixing subgroup of a
-finite separable $K(\theta)$ containing the open stabiliser of $\iota\theta$ (primitive element theorem).
+The image $\iota(\Ksep)$ is normal over $K$, hence stable under $G_{K_v}$, and the restriction to it
+(\texttt{AlgEquiv.restrictNormalHom}) is continuous: the preimage of the fixing subgroup of a finite
+separable $K(\theta)$ contains the open stabiliser of $\iota\theta$ (primitive element theorem).
 \emph{Injectivity:} $\iota(\Ksep)$ generates $K_v^{\mathrm{sep}}$ over $K_v$. At a finite place this is NSW's
 Krasner argument ((8.1.6); Mathlib's \texttt{IsKrasner.krasner}): for $\alpha$ separable over $K_v$ with
 minimal polynomial $f$, a monic $g\in K[X]$ of the same degree close to $f$ ($K$ is dense in $K_v$, normed
