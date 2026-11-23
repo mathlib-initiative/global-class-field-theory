@@ -108,8 +108,9 @@ only, by a rank-one normalisation of its discrete valuation) and contains the de
 valuative extension comes from `w = v ^ e(w|v)` on `K_v`, Mathlib's `valuation_liesOver` extended
 by density. The discreteness of `K_v` and the discrete valuation ring `𝒪_v` are instances: those
 of `GlobalClassFieldTheory.Foundations.LocalFieldAtPlace`, and Mathlib's copies of
-`NumberTheory/NumberField/Completion/FinitePlace.lean`, in scope here through the import of
-`GlobalClassFieldTheory.Foundations.SUnits` (instance search finds the latter; both are `Prop`s).
+`NumberTheory/NumberField/Completion/FinitePlace.lean`, in scope in this file's proofs through the
+private import of `GlobalClassFieldTheory.Foundations.SUnits` (instance search there finds the
+latter; both are `Prop`s).
 
 For intrinsic finite places `w ∣ v` the Dedekind form applies to the discrete valuation rings
 `A = v`, `B = w` themselves: `FinitePlace.algebraOfLiesOver` (the restriction of `K → L`, not an

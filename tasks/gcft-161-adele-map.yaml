@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-161-adele-map
 title: "Ch2 Idèle cohomology: Functoriality of adèles in the field"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-103-global-field
@@ -79,3 +79,76 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  gcft-161 worker (2026-11-23): both sorries proved, axiom-clean ([propext, Classical.choice,
+  Quot.sound] by `#print axioms`; no sorryAx at all, so the pending gateway
+  upstream/local-cft/0001 (instIsNonarchimedeanLocalFieldAdicCompletion) is NOT reached and the node
+  gets \leanok now). Statements and data unchanged (verbatim): only the two proof obligations were
+  filled. Census 262 -> 260 (-2, the target; IdeleCohomology.GaloisAction 35 -> 33). No strict
+  marker, no soft change/convert/show, no seam, no annotation, no dependency proposal.
+
+  Route (the blueprint sketch):
+  - AdeleRing.map (the integrality obligation of `toFun`): an adele x of K is integral at almost all
+    places v; K_v -> L_w maps O_v into O_w, and w |-> w|_K has finite fibres, so the image is
+    integral at almost all places of L: `(Place.tendsto_comap_cofinite.eventually x.property).mono`.
+    Three new proved helpers, directly above it:
+    * FinitePlace.algebraMap_mem_integers_of_liesOver: at finite places w | v, |x|_w = |x|_v ^ e(w|v)
+      on K_v (gcft-143's HeightOneSpectrum.adicCompletion.valued_liesOver for A = v, B = w under
+      `let := FinitePlace.algebraOfLiesOver v w`; the instance FinitePlace.instAlgebraCompletion is
+      literally adicCompletion.algebraOfLiesOver, so the `rw` matches), then pow_le_one0;
+    * Place.algebraMap_mem_integers_of_liesOver: all places (O_w = L_w at infinite places, `trivial`);
+    * Place.tendsto_comap_cofinite: Tendsto (Place.comap K) cofinite cofinite for L/K finite
+      (Filter.Tendsto.cofinite_of_finite_preimage_singleton + gcft-142's Place.finite_comap_eq).
+  - IdeleClassGroup.map (K^x <= (L^x).comap (J_K -> J_L)): new IdeleGroup.map_unitEmbedding
+    (principal ideles go to principal ideles), from new AdeleRing.map_algebraMap (componentwise
+    gcft-144's Place.algebraMap_completion_algebraMap: K_v -> L_w extends K -> L).
+  The node's other blueprint claims ("an injective continuous ring homomorphism extending K -> L";
+  NSW VIII 1 "I_k naturally injects into I_K") are now Lean statements too, all proved:
+  AdeleRing.map_apply (rfl, @[simp]), AdeleRing.map_algebraMap, AdeleRing.continuous_map (the map
+  is, as a function, Mathlib's RestrictedProduct.mapAlong along w |-> w|_K, so
+  RestrictedProduct.mapAlong_continuous applies directly), AdeleRing.map_injective (every v has a
+  w | v, Place.exists_comap_eq; K_v -> L_w is a field map), IdeleGroup.map_injective
+  (Units.map_injective), IdeleGroup.continuous_map (Units.continuous_map). 10 new names in all,
+  each `-- blueprint: def:adele-map`, placed directly above/after their users in GaloisAction.lean
+  (no other declaration moved). Module docstring: Main statements + one Implementation-notes
+  sentence.
+
+  Blueprint def:adele-map: \leanok on the statement, \lean{} += the 10 names (13 in all), and a new
+  proof environment (\leanok; proof \uses{thm:place-action-transitive}, the source of
+  Place.finite_comap_eq / Place.exists_comap_eq; def:local-extension is already a statement \uses).
+  `blueprint_dag_check.py --lean` OK on the merged tree (88 \leanok nodes = 36 + 52; 739 names
+  resolve = 262 + 477 axiom-clean). `blueprint_uses_walk.py`: 0 real unreachable pairs; the 5
+  standing aux-cache artifacts are unchanged (incl. def:adele-map -> def:idele-galois-action via
+  IdeleClassGroup.instMulDistribMulAction._proof_1, already recorded in TechDebt.md); its FAIL exit
+  is the pre-existing "not a constant of the environment" list of upstream names the root does not
+  import (Set.unit, IsDecompositionField, ...), not this task's. `#lint only unusedArguments docBlame
+  simpNF explicitVarsOfIff unusedHavesSuffices in GlobalClassFieldTheory`: none of the 12 findings
+  is in this task's names (all pre-existing, other modules). No line over 100 characters (counted
+  in characters).
+
+  Downstream sorryAx sweep (kernel walk over all 1824 project decls, the gate's edges, listing the
+  decls that reach AdeleRing.map / IdeleGroup.map / IdeleClassGroup.map): sorryAx users 265 -> 261
+  on the merged tree (main @ 32d7e3a: 1808 decls / 265) = exactly the three filled declarations
+  plus SeparableClosure.ideleClassTransition (FormationModule/IdeleClassRep.lean, an un-anchored
+  scaffold helper of def:idele-class-rep that reached sorryAx only through IdeleClassGroup.map; its
+  node keeps other sorries, so no other node changes \leanok). +16 constants = the 10 new names and
+  6 auxiliaries (e.g. IdeleClassGroup.map._proof_1), none reaching sorryAx.
+
+  Upstream suggestion S12 (Galois action on adeles, target NumberTheory/NumberField/AdeleRing)
+  amended with a "Functoriality in the field (gcft-161)" bullet (the maps, their four properties,
+  the two helpers, the not-in-Mathlib grep: no map between the adele rings of a finite extension at
+  6c9a0a07; Mathlib form = RestrictedProduct.mapAlongRingHom along the restriction of primes) and
+  the index row; no new S-number.
+
+  Validation (merged tree main @ 32d7e3a + gcft-161, merge commit 926f352): `lake build` green
+  (10982 jobs, 0 own-module warnings); gate `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE
+  PASS (census 257 <= 257 = main's 259 - 2, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 1824
+  decls / 261 sorryAx, anchoring OK, naming OK, 0 own-module warnings / 201 sorry notices, 0 strict
+  sites, pins OK). Pre-merge tree 94b9603 (main @ ae57920 + gcft-161): gate PASS, census 260 <= 260,
+  AXIOM SWEEP 1820 decls / 264 sorryAx (main: 1804 / 268).
+
+  Heads-up for gcft-165 (thm:idele-invariants) and gcft-291 (def:idele-class-transition):
+  AdeleRing.map_apply, map_injective, IdeleGroup.map_injective and IdeleGroup.map_unitEmbedding are
+  the API for the invariants / injectivity steps; a tower lemma `AdeleRing.map L M (map K L x) =
+  map K M x` (componentwise Place.isScalarTower_completion after transporting along
+  Place.comap_comap) is NOT provided here — it belongs to IdeleClassGroup.map_comp (gcft-291).

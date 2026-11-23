@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-227-local-pow-index-upstream
 title: "Ch5 Second inequality: Dependency change (local-cft): [K_vˣ : K_vˣⁿ] = n·#μ_n(K_v)/|n|_v"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-01-scaffold
@@ -120,4 +120,208 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Dependency-change task: 1 declaration(s) / 1 sorry kept until the pin bump; proposal
-  number reserved: upstream/local-cft/0003-local-pow-index/. No worker session yet.
+  number reserved: upstream/local-cft/0003-local-pow-index/.
+
+  gcft-227 worker (2026-11-21), complete. The proposal is filed and verified. The global declaration
+  stays sorried and anchored until the pin bump, so the census delta is 0.
+  - PROPOSAL: upstream/local-cft/0003-local-pow-index/{series.patch,README.md}. One commit,
+    `git format-patch` against local-cft 3a963635f. It touches
+    LocalClassFieldTheory/Existence/Kummer.lean (+273 -17) and blueprint/src/content.tex (+41 -1;
+    new \leanok node thm:pow-subgroup-index; one_add_mul_pow_succ joins thm:units-pow-hensel).
+    It proves `LocalField.index_range_powMonoidHom` with EXACTLY this repo's statement. A probe
+    checked that the two elaborated types are equal as Exprs. The patch is axiom-clean
+    (propext, Classical.choice, Quot.sound), has 0 sorries and adds no debt marker,
+    change/convert or own-module warning. Seven new theorems, all proved:
+    LocalField.{index_range_powMonoidHom, index_range_powMonoidHom_eq_mul_index_integerUnits,
+    index_range_powMonoidHom_integerUnits, natCard_rootsOfUnity_integer},
+    Subgroup.index_range_eq_relIndex_map_mul_relIndex_ker,
+    IsDiscreteValuationRing.natCard_quotient_span_singleton and one_add_mul_pow_succ. The
+    binomial `have hbinom` of exists_forall_exists_pow_eq now calls one_add_mul_pow_succ; no
+    existing statement changes.
+  - PROOF ROUTE. It differs from the blueprint sketch and needs no logarithm: the Herbrand
+    quotient of the n-th power map is invariant under finite-index subgroups,
+    [G:f(G)] = [H:f(H)][ker f : ker f ⊓ H]. First [Kˣ:Kˣⁿ] = n[𝒪ˣ:𝒪ˣⁿ], via the valuation mod n
+    and unitPart. Then take V = 1 + nπ𝒪. The n-th power map is injective on V and maps it onto
+    W = 1 + n²π𝒪 (binomial theorem + Hensel's lemma IsAdicComplete.exists_eq_add_mul_eval), and
+    [V:W] = #(𝒪/n𝒪) via 1 + cy ↦ y mod n. Finally #(𝒪/n𝒪) = q^{v(n)} (cardQuot_pow_of_prime),
+    and #μ_n(𝒪) = #μ_n(K).
+  - VERIFIED. `bash scripts/upstream_check.sh local-cft upstream/local-cft/0003-local-pow-index`
+    printed `UPSTREAM CHECK localClassFieldTheory upstream/local-cft/0003-local-pow-index: PASS`.
+    The local-cft gate passed: build green, 0 own-module warnings, census 0 <= 0, dashboard
+    fresh, aggregator OK, axiom sweep 956 decls with 0 sorryAx, anchoring and naming OK. The
+    detector reported STATEMENT-HEADERS CHANGED: 7, all `+theorem` additions. The final block is
+    pasted in the README. Scratch kept:
+    /tmp/global-cft/scratch/upstream-localClassFieldTheory-1116499-0003-local-pow-index.
+    blueprint_uses_walk.py passes (new edges same-node or direct), and the local-cft PDF
+    blueprint builds with no undefined reference.
+  - GLOBAL SIDE (rule 8 (d)). `LocalField.index_range_powMonoidHom` in
+    GlobalClassFieldTheory/SecondInequality/LocalIndices.lean stays `sorry` with its
+    `-- blueprint: thm:local-pow-index` anchor. Its docstring and the blueprint node text now
+    point at the proposal. Downstream gcft-228 (IsGlobalField.Place.index_range_powMonoidHom) and
+    gcft-232 (thm:s-ideles-pow-index) use the statement as it stands; until the pin bump they
+    inherit this sorry (pending upstream proposal 0003).
+  - ADOPTION, at the pin bump (not this task). The README spells out the diff, which applies with
+    `git apply`: delete the global declaration, move the name into the reused node
+    def:local-kummer, and reword thm:local-pow-index as the place-level node; then set the census
+    baseline 369 -> 368 and remove the proposal dir. It was verified by simulating the bump in a
+    scratch (local-cft = 3a96363 + patch; manifest and .dependency-pins moved): lake build green
+    with 0 own-module warnings, census 368, GLOBAL-CFT GATE PASS, and blueprint_dag_check.py
+    --lean OK.
+  - TOOLING FIX, in a separate commit. scripts/upstream_gate_lib.sh ran ugl_statement_headers
+    inside `$(...)`, so the count it set in UGL_HEADERS_CHANGED never reached the summary, which
+    always printed `STATEMENT-HEADERS CHANGED: 0`. The first PASS run of this proposal printed 0
+    in its summary next to a detector listing 7 lines. It now runs in the current shell, so the
+    summary shows the real count. This matters for the operator's auto-merge policy, which
+    requires 0.
+  - MERGE WITH MAIN (2026-11-22; orchestrator merge race, not a re-do of the task). `main` @
+    7e450d0 is merged into this branch: gcft-108, gcft-103, gcft-226, gcft-143, gcft-201,
+    gcft-101, gcft-191, gcft-331, gcft-105, gcft-107, gcft-119, gcft-127, gcft-111, gcft-106 and
+    gcft-102, plus the operator commit 8a75859 (a task file only). `main` moved six times during the
+    resolution, and each attempt was redone against the new `main`, so there is one merge commit.
+    Four files conflicted, all bookkeeping: scripts/upstream_gate_lib.sh, dashboard/SUMMARY.md,
+    dashboard/upstream-suggestions.md and TechDebt.md. In the gate library, gcft-201 had landed
+    the same subshell fix as 8134977, and only the comment differs, so `main`'s file is taken.
+    8134977 therefore has no net effect on the merged tree, and the TOOLING FIX above stands as
+    `main`'s identical code. SUMMARY.md and scripts/.sorry-baseline are regenerated: census 343 =
+    `main`'s baseline, because this task moves no sorry, and the dashboard differs from `main`'s
+    only by the third open proposal. The gcft-227 review's S15 is now S20, since `main` holds
+    S15–S19. TechDebt.md follows the union rule, with a Part II merge note and a Part III merge
+    entry.
+  - ADOPTION DIFF REFRESHED. On `main`, gcft-226 rewrote the last line of the
+    thm:kummer-unramified-criterion proof. That line is the leading context of the README diff's
+    last hunk, so the diff no longer applied. It is regenerated on the merged tree: the same 52
+    change lines, with 3 hunk headers and 1 context line different. It applies with no offset.
+    The README's part 3 now says the baseline falls by 1 (343 -> 342 on this tree).
+  - JOINT BUMP WITH 0002. Proposal 0002 (gcft-226) is also a local-cft proposal against
+    3a963635f. Its adoption diff edits the same lines as this one: def:local-kummer's \lean{}
+    list and prose, and the module docstring of LocalIndices.lean. It also proves
+    finrank_kummer_eq_one_iff, whose `sorry` is the context of the deletion hunk. So neither diff
+    applies after the other. The README now has a stacked variant, fenced `udiff`, to apply after
+    0002's diff. Verification:
+    (i) The two series, concatenated in landing order, pass upstream_check.sh: git am --3way
+    applies both, LOCAL-CFT GATE PASS, 963 decls with 0 sorryAx, 12 `+theorem` header lines and
+    no `-` line.
+    (ii) In that scratch, LocalIndices.lean after both adoptions compiles with only gcft-228's
+    sorry notice, and every adopted name is axiom-clean. The un-adopted file and the file with
+    only 0002 adopted fail with "has already been declared".
+    (iii) blueprint_dag_check.py and blueprint_anchor.py pass on the blueprint after both
+    adoptions.
+  - MERGED-TREE GATE: GLOBAL-CFT GATE PASS (census 343 <= 343; 1071 decls, 467 reach sorryAx;
+    275 sorry notices; 0 own-module warnings). These are `main`'s figures, since this task adds
+    no declaration. `lake env lean` of LocalIndices.lean shows exactly its 4 sorry notices.
+    blueprint_dag_check.py is OK, tend-task verify is OK, and all three open proposals'
+    adoption diffs apply to the merged tree.
+  - REVISION 2 (2026-11-22; the re-review's sole ground was proposal check (b), the dependency's
+    own ledger). The series now carries local-cft's bookkeeping. A second commit adds a dated
+    TechDebt.md Part III entry at the end of local-cft's Part III, after its 2026-11-20 bump entry,
+    with Placement, Scope, Gate, Mirror (no row moves; SUMMARY.md regenerates byte-identical, as
+    gate check (2b) proves) and Debt (none). The first commit takes the optional cast-free `h0`,
+    `(finiteIndex_of_le (le_sup_left : H ≤ H ⊔ f.ker)).index_ne_zero`, with the diffstat
+    unchanged. series.patch is regenerated by `git format-patch 3a963635f` (2 commits, 3 files).
+    upstream_check.sh: PASS (LOCAL-CFT GATE PASS, 10453 jobs, 956 decls with 0 sorryAx, 0
+    own-module notices, STATEMENT-HEADERS CHANGED: 7, all `+theorem`). The new final block is in
+    the README, whose Files touched lists TechDebt.md. Also PASS: 0002 + 0003 together (963 decls,
+    12 `+theorem`). After 0002 that scratch's tree equals local-cft's main f6463bf (PR #2).
+  - MERGES WITH MAIN AFTER REVISION 2 (2026-11-22). `main` @ fad94cd is merged as 0ec6134. It
+    brought gcft-141, gcft-104, gcft-332, gcft-192, gcft-267, gcft-03, gcft-112, gcft-110,
+    gcft-221, gcft-205 and gcft-152. Then come `main` @ 5708b6d (gcft-128) as 0c5a811, `main` @
+    f628403 (gcft-109, gcft-173) as 0c5778a, and `main` @ 91319f0 (gcft-222, gcft-193) on top.
+    Only bookkeeping conflicted: TechDebt.md, dashboard/SUMMARY.md and
+    dashboard/upstream-suggestions.md, where this task's S20 became S25, then S26, then S27,
+    because `main` holds S20-S26. SUMMARY.md and the baseline are regenerated each time: census
+    319 = `main`'s, and the dashboard differs only by this fifth open proposal. Both README
+    adoption diffs were regenerated at each merge. Only content.tex hunk headers move, and both
+    apply with no offset: plain on the merged tree, stacked after 0002's diff. gcft-109 and
+    gcft-222 changed Foundations/Place.lean and SecondInequality/KummerTheory.lean, which are in
+    LocalIndices.lean's import closure, so the adoption compile test was redone on the f628403
+    and 91319f0 trees, with the earlier results both times. The series and its PASS block are
+    unchanged: no pin and no upstream-check script moved. Gate on the 91319f0 tree: GLOBAL-CFT
+    GATE PASS (10936 jobs; census 319 <= 319; 1265 decls, 403 reach sorryAx; 253 sorry notices;
+    0 own-module warnings). blueprint_dag_check.py --lean is OK. The adoption at the pin bump
+    takes the census 319 -> 318.
+  - MERGE WITH MAIN @ 6d6d9f0 (2026-11-22). This session found an unfinished resolution against
+    `main` @ e95bb0f, left by an interrupted session; it was aborted. `main` then moved seven
+    times during the resolution (5557f05, d21ac13, b04818c, b5cda3d, 4c9ca72, 5a5fbf8,
+    6d6d9f0), and each attempt was redone against the new `main`, so there is one merge commit.
+    It brings gcft-175, gcft-142, gcft-114, gcft-223, gcft-113, gcft-116, gcft-194, gcft-117,
+    gcft-196, gcft-122, gcft-129, gcft-333, gcft-126, gcft-115 and gcft-132. Only bookkeeping
+    conflicted. dashboard/upstream-suggestions.md: union rule, this task's entry is now S39,
+    because `main` holds S27-S38. TechDebt.md: five regions; the proposals count is 7, the
+    mirror is re-synced as a labelled worker sync, and the Part II and Part III tails follow the
+    union rule. SUMMARY.md and the baseline are regenerated: census 286 = `main`'s, and the
+    dashboard differs from `main`'s only by this seventh open proposal.
+  - ADOPTION DIFFS REBASED. gcft-122 added def:idele-norm to the \uses of thm:local-pow-index.
+    That line is context in both README diffs, which therefore no longer applied. Both diffs are
+    rebased on that one line and regenerated on the merged tree. Only that line and the two
+    content.tex hunk headers change; the +/- lines are identical. Plain applies with no offset;
+    stacked applies after 0002's diff; the composition check holds; the blueprint checks pass
+    (222 nodes; 75, 75, 76 \leanok). AdeleRing, IdeleNorm, LocalFieldAtPlace and KummerTheory
+    changed inside LocalIndices.lean's import closure, so the compile test was redone. All four
+    outputs are identical to the earlier ones (the un-adopted file clashes; 0002 + stacked
+    compiles with only gcft-228's sorry, and all adopted names are axiom-clean). The adoption
+    at the pin bump takes the census 286 -> 285.
+  - CUT-TIME NOTE. local-cft's `main` is now c652e89 (PR #3 = local-cft/0001). It appends its
+    own Part III entry, so on c652e89 the series' commit 2 meets it as an adjacent insert: keep
+    both, PR #3's first. Commit 1 applies cleanly. The manifest is unchanged, and none of the
+    seven names exists there. Rehearsed with `git am --3way`; recorded in the README; no re-cut.
+  - UPSTREAM CHECK RE-RUN. `main` changed scripts/upstream_check.sh and upstream_gate_lib.sh
+    since revision 2 (gcft-175), but only on their cft paths. The check was re-run anyway with
+    the merged tree's scripts: PASS (LOCAL-CFT GATE PASS, 10453 jobs, 956 decls with 0 sorryAx,
+    0 own-module notices, STATEMENT-HEADERS CHANGED: 7, all `+theorem`). Its block equals the
+    README's line for line, apart from the scratch and logs lines.
+  - GATE on the final merged tree: GLOBAL-CFT GATE PASS (10948 jobs; census 286 <= 286; 1518
+    decls, 313 reach sorryAx; 227 sorry notices; 0 own-module warnings; 0 strict; 7 open
+    proposals). blueprint_dag_check.py --lean is OK. These are `main`'s figures apart from the
+    proposals count. The global declaration stays the anchored sorry (rule 8 (d)).
+  - MERGE WITH MAIN @ 892e280 (2026-11-22). This session found the merge with `main` @ 6d6d9f0
+    resolved and staged but not committed, left by an interrupted session. The staged tree differed
+    from 6d6d9f0 only in this task's files, so it was committed unchanged as 9faa6ed. The next merge
+    was resolved against `main` @ 52d07e1 and then @ 2bef5b2. Each time `main` moved before the work
+    was finished (to 2bef5b2, then to 20f1729 and 892e280), so the attempt was redone against the new
+    `main`, and there is one merge commit. It brings gcft-130, gcft-224, gcft-282, gcft-123, gcft-225,
+    gcft-118, gcft-131, gcft-335, gcft-125 and gcft-230. Only bookkeeping conflicted.
+    dashboard/upstream-suggestions.md: union rule, and this task's entry is now S46, because `main`
+    holds S39-S45. TechDebt.md: the mirror is re-synced as a labelled worker sync; in the proposals
+    paragraph `main`'s gcft-224 update comes first, then this proposal's sentence (count 7); in Part
+    II `main`'s notes come first. SUMMARY.md and the baseline are regenerated: census 269 = `main`'s,
+    and the dashboard differs from `main`'s only by this seventh open proposal.
+  - ADOPTION DIFFS REFRESHED, AND THE COMPILE TEST REDONE. Only the two content.tex hunk headers of
+    each diff move (2342 -> 2552; 2452 -> 2704 plain, 2460 -> 2712 stacked). Plain applies with no
+    offset; stacked applies after 0002's diff; the composition check holds; the blueprint checks pass
+    (223 nodes; 84, 84, 85 \leanok). AdeleRing, IdeleNorm and KummerTheory changed inside
+    LocalIndices.lean's import closure (the file and seven own modules), so the compile test was
+    redone. All four outputs are identical to the earlier ones. The series and its PASS block are
+    unchanged: no pin and no upstream-check script moved. The adoption at the pin bump takes the census
+    269 -> 268.
+  - GATE on the 892e280 merged tree: GLOBAL-CFT GATE PASS (10978 jobs; census 269 <= 269; 1778 decls,
+    299 reach sorryAx; 213 sorry notices; 0 own-module warnings; 0 strict; 7 open proposals).
+    blueprint_dag_check.py --lean is OK (223 nodes, 84 \leanok, 682 \leanok names resolve). These are
+    `main`'s figures apart from the proposals count. The global declaration stays the anchored sorry
+    (rule 8 (d)).
+  - MERGE WITH MAIN @ 5eec133 (2026-11-23). `main` had moved past this branch again, to 32d7e3a
+    (gcft-120, gcft-144 and gcft-121, with their reviews). The merge was started against 32d7e3a;
+    `main` then moved to 5eec133 (gcft-146) before the work was finished, so it was aborted and redone
+    against 5eec133 by the same scripted rules, and there is one merge commit. It brings gcft-120,
+    gcft-144, gcft-121 and gcft-146. Only bookkeeping conflicted. dashboard/upstream-suggestions.md:
+    union rule, and this task's entry is now S47, because gcft-146 took S46. TechDebt.md: the mirror
+    is re-synced as a labelled worker sync; Part II and Part III follow the union rule, `main`'s blocks
+    first; the auto-merged proposals paragraph now names this merge (count 7). SUMMARY.md and the
+    baseline are regenerated: census 257 = `main`'s, and the dashboard differs from `main`'s only by
+    this seventh open proposal.
+  - ADOPTION DIFFS REFRESHED, AND THE COMPILE TEST REDONE. Only the two content.tex hunk headers of
+    each diff move (2552 -> 2687; 2704 -> 2839 plain, 2712 -> 2847 stacked): `main`'s net +135 lines
+    are all in chap:foundations and chap:galois. Plain applies with no offset; stacked applies after
+    0002's diff; plain after 0002 fails (LocalIndices.lean:24, content.tex:2687); the composition
+    check holds; the blueprint checks pass (223 nodes; 88, 88, 89 \leanok). AdeleRing changed
+    (gcft-120, gcft-121) and now imports gcft-120's new FunctionFieldGenus and StrongApproximation, so
+    LocalIndices.lean's import closure is the file and nine own modules, and the compile test was
+    redone after the merged tree's lake build (10984 jobs), against the same dev scratch (all 10457
+    jobs current; patch-ids identical). All four outputs are identical to the earlier ones, line
+    numbers included. The series and its PASS block are unchanged: no pin and no upstream-check script
+    moved, and the dependency mirrors' `main` are unchanged. The adoption at the pin bump takes the
+    census 257 -> 256.
+  - GATE on the 5eec133 merged tree: GLOBAL-CFT GATE PASS (10984 jobs; census 257 <= 257; 1819 decls,
+    261 reach sorryAx; 201 sorry notices; 0 own-module warnings; 0 strict; 7 open proposals).
+    blueprint_dag_check.py --lean is OK (223 nodes, 88 \leanok, 737 \leanok names resolve). These are
+    `main`'s figures apart from the proposals count. The global declaration stays the anchored sorry
+    (rule 8 (d)).

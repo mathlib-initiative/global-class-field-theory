@@ -1,11 +1,12 @@
 schema_version: "1"
 id: gcft-325-existence-compact
 title: "Ch9 Reciprocity/existence: Open subgroups of C_K^0 have finite index"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-124-idele-class-one-compact
   - gcft-125-idele-class-one-split
+  - gcft-103-global-field
 summary: >
   Prove `finiteIndex_of_isOpen_absValueOne` and `finiteIndex_of_isOpen_of_charZero`.
 description: |
@@ -76,3 +77,60 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  gcft-325 worker (2026-11-23): both sorries proved, axiom-clean ([propext, Classical.choice,
+  Quot.sound] by `#print axioms` for all 4 names of the node, and by the gate's kernel sweep). No
+  sorryAx at all — the pending gateway upstream/local-cft/0001 is NOT reached (nothing here touches
+  a completion). Statements unchanged (verbatim). Census -2, the target (Reciprocity.NormGroups
+  4 -> 2, the two left are gcft-319's; 248 -> 246 on main @ e5f6962). No strict marker, no
+  respectTransparency, no seam, no annotation, no dependency proposal.
+
+  ROUTE — the blueprint's, no deviation. (1) finiteIndex_of_isOpen_absValueOne: C_K^0 is compact
+  (compactSpace_absValueOne, gcft-124), so its quotient by an open subgroup is discrete and compact,
+  hence finite (Mathlib Subgroup.quotient_finite_of_isOpen + finiteIndex_of_finite_quotient).
+  (2) finiteIndex_of_isOpen_of_charZero: CharZero + IsGlobalField gives NumberField
+  (numberField_of_charZero, new); at an infinite place w the continuous section
+  s = absValueSection K w : R_{>0} -> C_K of |.| (gcft-125) has connected range through 1
+  (NNReal.instConnectedSpaceUnits, new), and H open is clopen (Subgroup.isClosed_of_isOpen), so
+  range s ⊆ H (IsPreconnected.subset_isClopen); every x is (x s(|x|)^-1) s(|x|) with
+  |x s(|x|)^-1| = 1 (mem_absValueOne_iff, absValue_absValueSection), so absValueOne K ⊔ H = ⊤; H
+  normal (C_K commutative), so [C_K : H] = H.relIndex (C_K^0 ⊔ H) = H.relIndex C_K^0 =
+  [C_K^0 : C_K^0 ∩ H] (Subgroup.relIndex_top_right, relIndex_sup_right), finite by (1) applied to
+  H.subgroupOf C_K^0 (open: Subgroup.subgroupOf_isOpen). The splitting absValueOneProdEquiv is used
+  through its section only.
+  One Lean note: `H.Normal` is not found by instance search for subgroups of IdeleClassGroup K
+  (IsMulCommutative (IdeleClassGroup K) is not synthesised: Mathlib has no IsMulCommutative
+  instance for CommGroup, on purpose, and the CommMagma.to_isCommutative route fails there — the
+  trace fails on CommGroup (IdeleGroup K) against the quotient's group structure, and
+  `.of_comm mul_comm` is a type mismatch between CommMagma.toMul and the quotient group's Mul); it
+  is given directly, `⟨fun n hn g ↦ by rwa [mul_comm g n, mul_inv_cancel_right]⟩` — no
+  transparency option, no debt.
+
+  New declarations (2 helpers, both proved, `-- blueprint: thm:existence-compact`, in the node's
+  \lean{} list, directly above their user finiteIndex_of_isOpen_of_charZero in
+  Reciprocity/NormGroups.lean; gcft-319's two declarations of the file untouched):
+  IsGlobalField.numberField_of_charZero (a theorem used through `have`, as of_finiteDimensional: a
+  finite extension of F_p(t) has characteristic p) and the Mathlib-shaped instance
+  NNReal.instConnectedSpaceUnits : ConnectedSpace ℝ≥0ˣ (unitsHomeomorphNeZero + isConnected_Ioi),
+  recorded as upstream suggestion S50 in dashboard/upstream-suggestions.md (index row + section;
+  import-minimal `module` probe with the single import Mathlib.Topology.Instances.NNReal.Lemmas
+  elaborates, axiom-clean; under `import Mathlib` inferInstance fails for ConnectedSpace and
+  PreconnectedSpace ℝ≥0ˣ and exact? fails — a genuine gap; the S-number is not written into the Lean
+  docstrings, so a renumbering at merge time leaves no stale token). No new import. Module
+  docstring: Main statements entry extended, one Implementation-notes paragraph.
+
+  Blueprint thm:existence-compact: \leanok on statement and proof; \lean{} += the 2 helpers; the
+  statement text names them; the proof environment gains a detailed paragraph (the route above);
+  proof \uses += def:global-field (owner gcft-103, complete; added to depends_on) and
+  def:infinite-place (reused upstream, owns no task); statement \uses unchanged.
+  blueprint_uses_walk --decl on the 4 names: every edge same-node, direct or reachable-only, 0
+  unreachable (the walk's overall FAIL line is pre-existing: 7 upstream \lean{} names not in the
+  probe environment, 5 aux-cache artifacts of other nodes). blueprint_dag_check --lean OK (91
+  \leanok nodes = 36 upstream + 55 in-repo, 512 in-repo names axiom-clean; its info line
+  def:global-ramification / def:global-dirichlet-density is pre-existing and unrelated). Blueprint
+  PDF (latexmk from a /tmp copy): 60 pages, 162 overfull boxes = main's 162, no undefined reference.
+
+  Validation (main @ e5f6962 + gcft-325): lake build green (10984 jobs, 0 own-module warnings);
+  dashboard regenerated; sorry baseline 248 -> 246; bash scripts/global-cft-gate.sh -> GLOBAL-CFT
+  GATE PASS (census 246 <= 246, AXIOM SWEEP 1884 project decls / 250 sorryAx, 190 notices, 0
+  own-module warnings, 0 strict, pins OK).

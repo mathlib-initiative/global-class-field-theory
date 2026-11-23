@@ -30,6 +30,8 @@ local Frobenius of local-cft restricts to an arithmetic Frobenius of `L / K`.
 * `NumberField.InfinitePlace.extendDecompositionGroup`: `G_w →* Gal(L_w/K_v)`, `σ ↦ σ̂`, at an
   infinite place.
 * `NumberField.InfinitePlace.decompositionGroupMulEquivGal`: the archimedean analogue.
+* `IsDedekindDomain.HeightOneSpectrum.residueFieldEquivIntegerAdicCompletion`: `R ⧸ v ≃+* 𝓀[K_v]`
+  for the integers `𝒪[K_v]` of the valuative relation of `K_v`.
 
 ## Main statements
 
@@ -45,8 +47,17 @@ local Frobenius of local-cft restricts to an arithmetic Frobenius of `L / K`.
   the valuation rings).
 * `IsGlobalField.FinitePlace.card_decompositionGroup`: `#G_w = [L_w : K_v]`.
 * `IsGlobalField.FinitePlace.decompositionGroupMulEquivGal_apply`: `σ̂(x) = σ(x)` on `L ⊆ L_w`.
+* `ValuativeRel.isDiscreteValuationRing_integer`, `ValuativeRel.mem_maximalIdeal_pow_iff`,
+  `ValuativeRel.ramificationIdx_maximalIdeal_integer_eq`: for a surjective compatible valuation
+  with values in `ℤᵐ⁰`, `𝒪[F]` is a discrete valuation ring with `𝓂[F] ^ n = {u ≤ exp (-n)}`, and
+  ramification indices are read off the valuations.
+* `IsDedekindDomain.HeightOneSpectrum.ramificationIdx_adicCompletion_eq`,
+  `IsDedekindDomain.HeightOneSpectrum.inertiaDeg_adicCompletion_eq`: completion does not change
+  `e` and `f` (Dedekind form).
 * `IsGlobalField.FinitePlace.ramificationIdx_eq_localField`,
-  `IsGlobalField.FinitePlace.isUnramified_completion_iff`: the two ramification vocabularies agree.
+  `IsGlobalField.FinitePlace.inertiaDeg_eq_localField`,
+  `IsGlobalField.FinitePlace.isUnramified_completion_iff`,
+  `NumberField.ramificationIdx_toFinitePlace`: the two ramification vocabularies agree.
 * `IsGlobalField.FinitePlace.isArithFrobAt_frobenius`, `NumberField.arithFrobAt_eq_frobenius`.
 * `IsGlobalField.FinitePlace.finite_setOf_not_isUnramifiedIn`: almost all places are unramified.
 * `NumberField.InfinitePlace.card_stabilizer_eq_finrank`,
@@ -73,6 +84,21 @@ for `w` and extends to the completion (`AbsoluteValue.Completion.congr`, the com
 and `#G_w = [L_w : K_v] ≥ #Gal(L_w/K_v)` makes it bijective and `L_w / K_v` Galois. Statements
 about local fields at places of `L` take `[IsGlobalField L]` (derivable by
 `IsGlobalField.of_finiteDimensional`).
+
+The comparison of the ramification vocabularies (`thm:isUnramified-compare`) unfolds local-cft's
+`LocalField.ramificationIdx` and `LocalField.inertiaDeg`, which are by definition Mathlib's
+`Ideal.ramificationIdx` and `Ideal.inertiaDeg` of `𝓂[L_w]` over `𝒪[K_v]` (no local-cft change is
+needed). The integers `𝒪[·]` of the valuative relations are described through Mathlib's
+`Valued.v`, which is compatible and surjective onto `ℤᵐ⁰`, so neither `e` nor `f` uses the local
+field structure of the completions: `e` is read off `w = v ^ e(w|v)` on `K_v`
+(`adicCompletion.valued_liesOver`), `f` off the residue fields `A ⧸ v ≃ 𝓀[K_v]`; both are proved
+here in the Dedekind setting of `PlacesOver.lean` (`A ⊆ B`, `w ∣ v`) and specialised to the discrete
+valuation rings of places.
+Only `isUnramified_completion_iff` needs `K_v` and `L_w` to be local fields (local-cft's
+`isUnramified_iff_ramificationIdx_eq_one`), hence the gateway instance of `LocalFieldAtPlace.lean`.
+In the Dedekind proof of `inertiaDeg_adicCompletion_eq` the locality of `K_v → L_w` is stated
+directly: instance search for it times out on the adic completions. The `ValuativeRel` and
+Dedekind-form helpers are Mathlib-shaped (`dashboard/upstream-suggestions.md`, S47).
 
 ## References
 
@@ -279,28 +305,316 @@ theorem decompositionGroupMulEquivGal_apply [IsGlobalField K] [FiniteDimensional
       algebraMap L w.completion ((σ : Gal(L/K)) x) :=
   sorry
 
+end IsGlobalField.FinitePlace
+
+/-! ### The integers of a valuative relation with a discrete compatible valuation
+
+local-cft's `LocalField.ramificationIdx` and `LocalField.inertiaDeg` of `L_w / K_v` are Mathlib's
+`Ideal.ramificationIdx` and `Ideal.inertiaDeg` of `𝓂[L_w]` over `𝒪[K_v]`, for the integers `𝒪[·]`
+of the valuative relations of the completions. These integers are described by any compatible
+valuation (for an adic completion: Mathlib's `Valued.v`); when it is surjective onto `ℤᵐ⁰`, `𝒪[F]`
+is a discrete valuation ring whose ideals `𝓂[F] ^ n` are the balls `{x | u x ≤ exp (-n)}`. -/
+
+namespace ValuativeRel
+
+open scoped WithZero
+
+variable {F : Type*} [Field F] [ValuativeRel F]
+
+section Compatible
+
+variable {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀] (u : Valuation F Γ₀) [u.Compatible]
+
+/-- The integers `𝒪[F]` of a valuative relation are the `u`-integers, for any compatible valuation
+`u`. (Not in NSW; standard.) -/
+-- blueprint: thm:isUnramified-compare
+theorem mem_integer_iff_le_one (x : F) : x ∈ 𝒪[F] ↔ u x ≤ 1 := by
+  rw [Valuation.mem_integer_iff, ← (valuation F).vle_one_iff, u.vle_one_iff]
+
+/-- The maximal ideal `𝓂[F]` consists of the integers of `u`-valuation `< 1`, for any compatible
+valuation `u`. (Not in NSW; standard.) -/
+-- blueprint: thm:isUnramified-compare
+theorem mem_maximalIdeal_iff_lt_one (x : 𝒪[F]) : x ∈ 𝓂[F] ↔ u x < 1 := by
+  rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
+    Valuation.Integer.not_isUnit_iff_valuation_lt_one, ← (valuation F).vlt_one_iff, u.vlt_one_iff]
+
+/-- Divisibility in `𝒪[F]` compares `u`-valuations, for any compatible valuation `u`: `x ∣ y` iff
+`u y ≤ u x`. (Not in NSW; standard.) -/
+-- blueprint: thm:isUnramified-compare
+theorem integer_dvd_iff_le (x y : 𝒪[F]) : x ∣ y ↔ u y ≤ u x := by
+  rw [(Valuation.integer.integers (valuation F)).dvd_iff_le]
+  exact ValuativeRel.isEquiv (valuation F) u _ _
+
+end Compatible
+
+section WithZeroMulInt
+
+variable {u : Valuation F ℤᵐ⁰} [u.Compatible]
+
+/-- An integer `ϖ` with `u ϖ = exp (-1)` generates `𝓂[F]`, for a compatible `u : Valuation F ℤᵐ⁰`:
+an integer `x` lies in `𝓂[F]` iff `u x < 1`, i.e. iff `u x ≤ exp (-1) = u ϖ`, i.e. iff `ϖ ∣ x`.
+(Not in NSW; standard.) -/
+-- blueprint: thm:isUnramified-compare
+theorem maximalIdeal_eq_span_singleton {ϖ : 𝒪[F]} (hϖ : u ϖ = WithZero.exp (-1)) :
+    𝓂[F] = Ideal.span {ϖ} := by
+  ext x
+  rw [mem_maximalIdeal_iff_lt_one u, Ideal.mem_span_singleton, integer_dvd_iff_le u, hϖ,
+    ← WithZero.lt_mul_exp_iff_le WithZero.exp_ne_zero, ← WithZero.exp_add, neg_add_cancel,
+    WithZero.exp_zero]
+
+/-- A surjective compatible `u : Valuation F ℤᵐ⁰` takes the value `exp (-1)` on an integer, a
+uniformiser of `𝒪[F]`. (Not in NSW; standard.) -/
+-- blueprint: thm:isUnramified-compare
+theorem exists_valuation_eq_exp_neg_one (hu : Function.Surjective u) :
+    ∃ ϖ : 𝒪[F], u ϖ = WithZero.exp (-1) := by
+  obtain ⟨π, hπ⟩ := hu (WithZero.exp (-1))
+  refine ⟨⟨π, (mem_integer_iff_le_one u π).2 ?_⟩, hπ⟩
+  rw [hπ, WithZero.exp_le_one_iff]
+  norm_num
+
+/-- For a surjective compatible `u : Valuation F ℤᵐ⁰`, `𝓂[F] ^ n` is the ball
+`{x ∈ 𝒪[F] | u x ≤ exp (-n)}`: it is generated by `ϖ ^ n` for a uniformiser `ϖ`
+(`maximalIdeal_eq_span_singleton`). (Not in NSW; standard.) -/
+-- blueprint: thm:isUnramified-compare
+theorem mem_maximalIdeal_pow_iff (hu : Function.Surjective u) {n : ℕ} {x : 𝒪[F]} :
+    x ∈ 𝓂[F] ^ n ↔ u x ≤ WithZero.exp (-(n : ℤ)) := by
+  obtain ⟨ϖ, hϖ⟩ := exists_valuation_eq_exp_neg_one hu
+  rw [maximalIdeal_eq_span_singleton hϖ, Ideal.span_singleton_pow, Ideal.mem_span_singleton,
+    integer_dvd_iff_le u, SubmonoidClass.coe_pow, map_pow, hϖ, ← WithZero.exp_nsmul, nsmul_eq_mul,
+    mul_neg, mul_one]
+
+/-- For a surjective compatible `u : Valuation F ℤᵐ⁰`, `𝒪[F]` is a discrete valuation ring: a
+uniformiser `ϖ` is irreducible, `𝓂[F]` being `(ϖ)`, and a nonzero integer `x` is associated to
+`ϖ ^ n` for `u x = exp (-n)`. (Not in NSW; standard.) -/
+-- blueprint: thm:isUnramified-compare
+theorem isDiscreteValuationRing_integer (hu : Function.Surjective u) :
+    IsDiscreteValuationRing 𝒪[F] := by
+  obtain ⟨ϖ, hϖ⟩ := exists_valuation_eq_exp_neg_one hu
+  have hϖ0 : ϖ ≠ 0 := by
+    rintro rfl
+    exact WithZero.exp_ne_zero (hϖ.symm.trans (by simp))
+  refine .ofHasUnitMulPowIrreducibleFactorization ⟨ϖ,
+    IsDiscreteValuationRing.irreducible_of_span_eq_maximalIdeal ϖ hϖ0
+      (maximalIdeal_eq_span_singleton hϖ), fun {x} hx ↦ ?_⟩
+  have hx0 : u x ≠ 0 := by simpa using hx
+  have hm : 0 ≤ -WithZero.log (u x) := neg_nonneg.2 <|
+    (WithZero.log_le_iff_le_exp hx0).2 ((mem_integer_iff_le_one u x).1 x.property)
+  have key : u ((ϖ ^ (-WithZero.log (u x)).toNat : 𝒪[F]) : F) = u x := by
+    rw [SubmonoidClass.coe_pow, map_pow, hϖ, ← WithZero.exp_nsmul, nsmul_eq_mul,
+      Int.toNat_of_nonneg hm, mul_neg_one, neg_neg, WithZero.exp_log hx0]
+  exact ⟨_, associated_of_dvd_dvd ((integer_dvd_iff_le u _ _).2 key.ge)
+    ((integer_dvd_iff_le u _ _).2 key.le)⟩
+
+/-- **Ramification indices from valuations.** Let `E / F` be a valuative extension of fields whose
+valuative relations have surjective compatible valuations `u`, `uE` with values in `ℤᵐ⁰`. If `uE`
+restricts to `u ^ n` on `F`, then the ramification index of `𝓂[E]` over `𝒪[F]` is `n`: `𝓂[F]` maps
+into `𝓂[E] ^ n`, the ball of radius `exp (-n)` (`mem_maximalIdeal_pow_iff`), and a uniformiser of
+`F` does not map into `𝓂[E] ^ (n + 1)`. (Not in NSW; standard.) -/
+-- blueprint: thm:isUnramified-compare
+theorem ramificationIdx_maximalIdeal_integer_eq (hu : Function.Surjective u) {E : Type*}
+    [Field E] [ValuativeRel E] [Algebra F E] [ValuativeExtension F E] {uE : Valuation E ℤᵐ⁰}
+    [uE.Compatible] (huE : Function.Surjective uE) {n : ℕ}
+    (h : ∀ x, uE (algebraMap F E x) = u x ^ n) :
+    (𝓂[E]).ramificationIdx 𝒪[F] = n := by
+  have := isDiscreteValuationRing_integer huE
+  obtain ⟨ϖ, hϖ⟩ := exists_valuation_eq_exp_neg_one hu
+  have hϖm : ϖ ∈ 𝓂[F] := by
+    rw [mem_maximalIdeal_iff_lt_one u, hϖ, WithZero.exp_lt_one_iff]
+    norm_num
+  have hbot : 𝓂[F] ≠ ⊥ := by
+    intro h0
+    rw [h0, Ideal.mem_bot] at hϖm
+    exact WithZero.exp_ne_zero (hϖ.symm.trans (by rw [hϖm]; simp))
+  rw [← Ideal.ramificationIdx'_eq_ramificationIdx 𝓂[F] 𝓂[E] hbot]
+  refine Ideal.ramificationIdx'_spec ?_ fun hle ↦ ?_
+  · rw [Ideal.map_le_iff_le_comap]
+    intro x hx
+    rw [Ideal.mem_comap, mem_maximalIdeal_pow_iff huE, Valuation.HasExtension.val_algebraMap, h]
+    have hx := (mem_maximalIdeal_pow_iff hu (n := 1)).1 (by simpa using hx)
+    calc u x ^ n ≤ WithZero.exp (-1) ^ n := pow_le_pow_left₀ zero_le (by simpa using hx) n
+      _ = WithZero.exp (-(n : ℤ)) := by rw [← WithZero.exp_nsmul, nsmul_eq_mul, mul_neg, mul_one]
+  · have := hle (Ideal.mem_map_of_mem _ hϖm)
+    rw [mem_maximalIdeal_pow_iff huE, Valuation.HasExtension.val_algebraMap, h, hϖ,
+      ← WithZero.exp_nsmul, WithZero.exp_le_exp, nsmul_eq_mul, mul_neg, mul_one, neg_le_neg_iff,
+      Nat.cast_le] at this
+    omega
+
+end WithZeroMulInt
+
+end ValuativeRel
+
+namespace IsDedekindDomain.HeightOneSpectrum
+
+open ValuativeRel
+
+section adicCompletion
+
+variable {R : Type*} [CommRing R] [IsDedekindDomain R] (K : Type*) [Field K] [Algebra R K]
+  [IsFractionRing R K] (v : HeightOneSpectrum R)
+
+/-- The ring map `R → 𝒪[K_v]` into the integers of the valuative relation of the completion `K_v`:
+the elements of `R` have valuation `≤ 1`. -/
+-- blueprint: thm:isUnramified-compare
+def toIntegerAdicCompletion : R →+* 𝒪[v.adicCompletion K] :=
+  (algebraMap R (v.adicCompletion K)).codRestrict 𝒪[v.adicCompletion K] fun r ↦
+    (mem_integer_iff_le_one Valued.v _).2
+      ((mem_adicCompletionIntegers R K v).1 (coe_mem_adicCompletionIntegers v r))
+
+/-- `toIntegerAdicCompletion` is the map `R → K_v`. -/
+-- blueprint: thm:isUnramified-compare
+@[simp]
+theorem coe_toIntegerAdicCompletion (r : R) :
+    (toIntegerAdicCompletion K v r : v.adicCompletion K) = algebraMap R (v.adicCompletion K) r :=
+  rfl
+
+/-- The kernel of `R → 𝒪[K_v] → 𝓀[K_v]` is `v`: `r ∈ R` lies in `𝓂[K_v]` iff its `v`-adic
+valuation is `< 1`. (Not in NSW; standard.) -/
+-- blueprint: thm:isUnramified-compare
+theorem ker_residue_comp_toIntegerAdicCompletion :
+    RingHom.ker ((IsLocalRing.residue 𝒪[v.adicCompletion K]).comp
+      (toIntegerAdicCompletion K v)) = v.asIdeal := by
+  ext r
+  rw [RingHom.mem_ker, RingHom.comp_apply, IsLocalRing.residue_eq_zero_iff,
+    mem_maximalIdeal_iff_lt_one Valued.v, coe_toIntegerAdicCompletion,
+    valuedAdicCompletion_eq_valuation, valuation_of_algebraMap, intValuation_lt_one_iff_mem]
+
+/-- The map `R → 𝒪[K_v] → 𝓀[K_v]` is surjective: `𝒪[K_v]` has the elements of `𝒪_v`, its maximal
+ideal those of the maximal ideal of `𝒪_v` (both: `Valued.v x < 1`), and `R → 𝒪_v → κ(𝒪_v)` is
+surjective (`residue_comp_algebraMap_adicCompletionIntegers_surjective`). (Not in NSW;
+standard.) -/
+-- blueprint: thm:isUnramified-compare
+theorem residue_comp_toIntegerAdicCompletion_surjective :
+    Function.Surjective ((IsLocalRing.residue 𝒪[v.adicCompletion K]).comp
+      (toIntegerAdicCompletion K v)) := by
+  intro y
+  obtain ⟨x, rfl⟩ := IsLocalRing.residue_surjective y
+  have hx : (x : v.adicCompletion K) ∈ v.adicCompletionIntegers K :=
+    (mem_adicCompletionIntegers R K v).2 ((mem_integer_iff_le_one Valued.v _).1 x.property)
+  obtain ⟨r, hr⟩ := residue_comp_algebraMap_adicCompletionIntegers_surjective K v
+    (IsLocalRing.residue _ ⟨x, hx⟩)
+  refine ⟨r, ?_⟩
+  rw [RingHom.comp_apply] at hr ⊢
+  rw [← sub_eq_zero, ← map_sub, IsLocalRing.residue_eq_zero_iff] at hr ⊢
+  rw [mem_maximalIdeal_iff_lt_one Valued.v]
+  exact (Valuation.mem_maximalIdeal_iff (v := Valued.v)).1 hr
+
+/-- The residue field of the integers `𝒪[K_v]` of the valuative relation of `K_v` is `R ⧸ v`: the
+map `R → 𝒪[K_v] → 𝓀[K_v]` is surjective with kernel `v` (the analogue of
+`residueFieldEquivAdicCompletion` for `𝒪[K_v]`). (Not in NSW; standard.) -/
+-- blueprint: thm:isUnramified-compare
+def residueFieldEquivIntegerAdicCompletion : R ⧸ v.asIdeal ≃+* 𝓀[v.adicCompletion K] :=
+  (Ideal.quotEquivOfEq (ker_residue_comp_toIntegerAdicCompletion K v).symm).trans
+    (RingHom.quotientKerEquivOfSurjective (residue_comp_toIntegerAdicCompletion_surjective K v))
+
+/-- `residueFieldEquivIntegerAdicCompletion` sends the class of `r ∈ R` to the residue class of
+`r ∈ 𝒪[K_v]`. -/
+-- blueprint: thm:isUnramified-compare
+@[simp]
+theorem residueFieldEquivIntegerAdicCompletion_mk (r : R) :
+    residueFieldEquivIntegerAdicCompletion K v (Ideal.Quotient.mk v.asIdeal r) =
+      IsLocalRing.residue 𝒪[v.adicCompletion K] (toIntegerAdicCompletion K v r) :=
+  rfl
+
+end adicCompletion
+
+section AKLB
+
+variable {A : Type*} (K L : Type*) {B : Type*} [CommRing A] [IsDedekindDomain A] [CommRing B]
+  [IsDedekindDomain B] [Algebra A B] [Module.IsTorsionFree A B] [Field K] [Field L] [Algebra K L]
+  [Algebra A K] [IsFractionRing A K] [Algebra A L] [IsScalarTower A K L] [Algebra B L]
+  [IsFractionRing B L] [IsScalarTower A B L] (v : HeightOneSpectrum A) (w : HeightOneSpectrum B)
+  [w.asIdeal.LiesOver v.asIdeal]
+
+/-- **Completion does not change the ramification index.** For Dedekind `A ⊆ B` with fraction
+fields `K ⊆ L` and height-one primes `w ∣ v`, the ramification index of `𝓂[L_w]` over `𝒪[K_v]`
+(local-cft's `LocalField.ramificationIdx K_v L_w`, unfolded) is `e(w|v)`: the valuation of `L_w`
+restricts to the `e(w|v)`-th power of that of `K_v` (`adicCompletion.valued_liesOver`), and both are
+surjective onto `ℤᵐ⁰` (`ValuativeRel.ramificationIdx_maximalIdeal_integer_eq`). (Not in NSW;
+bookkeeping. Deviation: stated for any Dedekind `A ⊆ B`.) -/
+-- blueprint: thm:isUnramified-compare
+theorem ramificationIdx_adicCompletion_eq :
+    letI := adicCompletion.algebraOfLiesOver K L v w
+    haveI := adicCompletion.valuativeExtension_of_liesOver K L v w
+    (𝓂[w.adicCompletion L]).ramificationIdx 𝒪[v.adicCompletion K] =
+      w.asIdeal.ramificationIdx A := by
+  let := adicCompletion.algebraOfLiesOver K L v w
+  have := adicCompletion.valuativeExtension_of_liesOver K L v w
+  exact ValuativeRel.ramificationIdx_maximalIdeal_integer_eq (valuedAdicCompletion_surjective K v)
+    (valuedAdicCompletion_surjective L w) fun x ↦ (adicCompletion.valued_liesOver K L v w x).symm
+
+/-- **Completion does not change the residue degree.** For Dedekind `A ⊆ B` with fraction fields
+`K ⊆ L` and height-one primes `w ∣ v`, the inertia degree of `𝓂[L_w]` over `𝒪[K_v]` (local-cft's
+`LocalField.inertiaDeg K_v L_w`, unfolded) is `f(w|v)`: the residue fields of `𝒪[K_v]` and
+`𝒪[L_w]` are `A ⧸ v` and `B ⧸ w` (`residueFieldEquivIntegerAdicCompletion`), compatibly with
+`K_v → L_w`, which extends `K → L` (`adicCompletion.algebraMap_coe_of_liesOver`). (Not in NSW;
+bookkeeping. Deviation: stated for any Dedekind `A ⊆ B`.) -/
+-- blueprint: thm:isUnramified-compare
+theorem inertiaDeg_adicCompletion_eq :
+    letI := adicCompletion.algebraOfLiesOver K L v w
+    haveI := adicCompletion.valuativeExtension_of_liesOver K L v w
+    (𝓂[w.adicCompletion L]).inertiaDeg 𝒪[v.adicCompletion K] = w.asIdeal.inertiaDeg A := by
+  let := adicCompletion.algebraOfLiesOver K L v w
+  have := adicCompletion.valuativeExtension_of_liesOver K L v w
+  have := v.isMaximal
+  have := w.isMaximal
+  -- a ring map between fields is local (stated directly: the instance search times out here)
+  have : IsLocalHom (algebraMap (v.adicCompletion K) (w.adicCompletion L)) :=
+    ⟨fun a ha ↦ isUnit_iff_ne_zero.2 fun h ↦ by simp [h] at ha⟩
+  refine (Ideal.inertiaDeg_eq_of_isMaximal 𝓂[v.adicCompletion K] 𝓂[w.adicCompletion L]).trans
+    (.trans ?_ (Ideal.inertiaDeg_eq_of_isMaximal v.asIdeal w.asIdeal).symm)
+  refine (Algebra.finrank_eq_of_equiv_equiv (residueFieldEquivIntegerAdicCompletion K v)
+    (residueFieldEquivIntegerAdicCompletion L w) ?_).symm
+  refine Ideal.Quotient.ringHom_ext (RingHom.ext fun a ↦ ?_)
+  refine congrArg (Ideal.Quotient.mk 𝓂[w.adicCompletion L]) (Subtype.ext ?_)
+  rw [Valuation.HasExtension.val_algebraMap, coe_toIntegerAdicCompletion,
+    coe_toIntegerAdicCompletion, algebraMap_adicCompletion, algebraMap_adicCompletion,
+    Function.comp_apply, Function.comp_apply, adicCompletion.algebraMap_coe_of_liesOver,
+    Equiv.refl_apply, Equiv.refl_apply, ← IsScalarTower.algebraMap_apply,
+    ← IsScalarTower.algebraMap_apply]
+
+end AKLB
+
+end IsDedekindDomain.HeightOneSpectrum
+
+namespace IsGlobalField.FinitePlace
+
+variable (K : Type) {L : Type} [Field K] [Field L] [Algebra K L]
+
 /-- The intrinsic ramification index of a finite place `w ∣ v` is local-cft's ramification index
-of `L_w / K_v` (completion does not change `e`). (Not in NSW; bookkeeping. Dependency-change
+of `L_w / K_v` (completion does not change `e`):
+`HeightOneSpectrum.ramificationIdx_adicCompletion_eq` for the discrete valuation rings `A = v`,
+`B = w`, local-cft's `LocalField.ramificationIdx` being by definition Mathlib's
+`Ideal.ramificationIdx` of `𝓂[L_w]` over `𝒪[K_v]`. (Not in NSW; bookkeeping. Dependency-change
 candidate: the local half belongs in local-cft.) -/
 -- blueprint: thm:isUnramified-compare
 theorem ramificationIdx_eq_localField [IsGlobalField K] [FiniteDimensional K L]
     (w : FinitePlace L) :
-    w.ramificationIdx K = LocalField.ramificationIdx (w.comap K).completion w.completion :=
-  sorry
+    w.ramificationIdx K = LocalField.ramificationIdx (w.comap K).completion w.completion := by
+  let := algebraOfLiesOver (w.comap K) w
+  exact (HeightOneSpectrum.ramificationIdx_adicCompletion_eq K L (w.comap K).toHeightOneSpectrum
+    w.toHeightOneSpectrum).symm
 
 /-- The intrinsic residue degree of a finite place `w ∣ v` is local-cft's inertia degree of
-`L_w / K_v`. -/
+`L_w / K_v` (completion does not change `f`): `HeightOneSpectrum.inertiaDeg_adicCompletion_eq` for
+the discrete valuation rings `A = v`, `B = w`. (Not in NSW; bookkeeping.) -/
 -- blueprint: thm:isUnramified-compare
 theorem inertiaDeg_eq_localField [IsGlobalField K] [FiniteDimensional K L] (w : FinitePlace L) :
-    w.inertiaDeg K = LocalField.inertiaDeg (w.comap K).completion w.completion :=
-  sorry
+    w.inertiaDeg K = LocalField.inertiaDeg (w.comap K).completion w.completion := by
+  let := algebraOfLiesOver (w.comap K) w
+  exact (HeightOneSpectrum.inertiaDeg_adicCompletion_eq K L (w.comap K).toHeightOneSpectrum
+    w.toHeightOneSpectrum).symm
 
-/-- `e(w|v) = 1` iff `L_w / K_v` is unramified in the sense of local-cft. -/
+/-- `e(w|v) = 1` iff `L_w / K_v` is unramified in the sense of local-cft:
+`ramificationIdx_eq_localField` and local-cft's
+`LocalField.isUnramified_iff_ramificationIdx_eq_one`, which needs `K_v` and `L_w` to be local
+fields (`FinitePlace.instIsNonarchimedeanLocalFieldCompletion`, `L` being a global field by
+`IsGlobalField.of_finiteDimensional`). (Not in NSW; bookkeeping.) -/
 -- blueprint: thm:isUnramified-compare
 theorem isUnramified_completion_iff [IsGlobalField K] [FiniteDimensional K L]
     (w : FinitePlace L) :
-    w.ramificationIdx K = 1 ↔ LocalField.IsUnramified (w.comap K).completion w.completion :=
-  sorry
+    w.ramificationIdx K = 1 ↔ LocalField.IsUnramified (w.comap K).completion w.completion := by
+  have := IsGlobalField.of_finiteDimensional K L
+  rw [ramificationIdx_eq_localField, LocalField.isUnramified_iff_ramificationIdx_eq_one]
 
 /-- The **Frobenius** `Frob_w ∈ G_w ≤ Gal(L/K)` of a finite place `w` of a Galois extension: the
 preimage under `decompositionGroupMulEquivGal` of local-cft's Frobenius of `L_w / K_v` (meaningful
@@ -336,12 +650,42 @@ namespace NumberField
 variable {K L : Type} [Field K] [Field L] [Algebra K L]
 
 /-- For number fields, Mathlib's `Ideal.ramificationIdx` of a prime `𝔓` of `𝓞 L` over `𝓞 K` is the
-intrinsic ramification index of the corresponding finite place. -/
+intrinsic ramification index of the corresponding finite place `w = (𝓞 L)_𝔓`. Both are read off
+the valuation of `𝔓` on `K` (Mathlib's `HeightOneSpectrum.valuation_liesOver`): it is
+`v_𝔭 ^ e(𝔓|𝔭)` for `𝔭 = 𝔓 ∩ 𝓞 K`, and `v_{w|_K} ^ e(w|w|_K)` for the discrete valuation rings
+`w|_K ⊆ w` (`valuation_toHeightOneSpectrum_toFinitePlace`: `w` has the valuation of `𝔓`). So
+`v_𝔭` and `v_{w|_K}` are equivalent, hence equal (`Valuation.IsEquiv.eq_of_surjective`), and the
+exponents agree at an element of valuation `exp (-1)`. (Not in NSW; bookkeeping.) -/
 -- blueprint: thm:isUnramified-compare
 theorem ramificationIdx_toFinitePlace [NumberField K] [NumberField L] [FiniteDimensional K L]
     (P : HeightOneSpectrum (𝓞 L)) :
-    P.asIdeal.ramificationIdx (𝓞 K) = (P.toFinitePlace L).ramificationIdx K :=
-  sorry
+    P.asIdeal.ramificationIdx (𝓞 K) = (P.toFinitePlace L).ramificationIdx K := by
+  set w := P.toFinitePlace L
+  set v := w.comap K
+  let := IsGlobalField.FinitePlace.algebraOfLiesOver v w
+  -- `𝔓 ∣ 𝔭 := 𝔓 ∩ 𝓞 K` and `w ∣ v` both restrict the valuation of `𝔓` to a power of a valuation
+  -- of `K`
+  have : P.asIdeal.LiesOver (P.under (𝓞 K)).asIdeal := ⟨rfl⟩
+  have h₁ := HeightOneSpectrum.valuation_liesOver (K := K) L (P.under (𝓞 K)) P
+  have h₂ := HeightOneSpectrum.valuation_liesOver (K := K) L v.toHeightOneSpectrum
+    w.toHeightOneSpectrum
+  rw [HeightOneSpectrum.valuation_toHeightOneSpectrum_toFinitePlace] at h₂
+  have he₁ := (Ideal.ramificationIdx_pos_of_isDedekindDomain' P.asIdeal
+    (P.under (𝓞 K)).ne_bot).ne'
+  have he₂ := (Ideal.ramificationIdx_pos_of_isDedekindDomain' w.toHeightOneSpectrum.asIdeal
+    v.toHeightOneSpectrum.ne_bot).ne'
+  -- so the two valuations of `K` are equivalent, hence equal
+  have heq : (P.under (𝓞 K)).valuation K = v.toHeightOneSpectrum.valuation K := by
+    refine Valuation.IsEquiv.eq_of_surjective (fun x y ↦ ?_)
+      (HeightOneSpectrum.valuation_surjective K _) (HeightOneSpectrum.valuation_surjective K _)
+    rw [← pow_le_pow_iff_left₀ zero_le zero_le he₁, h₁, h₁, ← h₂, ← h₂,
+      pow_le_pow_iff_left₀ zero_le zero_le he₂]
+  -- compare the exponents at an element of valuation `exp (-1)`
+  obtain ⟨π, hπ⟩ := HeightOneSpectrum.valuation_surjective K (P.under (𝓞 K)) (WithZero.exp (-1))
+  have h := (h₁ π).trans (h₂ π).symm
+  rw [← heq, hπ, ← WithZero.exp_nsmul, ← WithZero.exp_nsmul, WithZero.exp_inj, smul_neg,
+    smul_neg, neg_inj, nsmul_one, nsmul_one, Nat.cast_inj] at h
+  exact h
 
 /-- For number fields and `𝔓` unramified over `𝓞 K`, Mathlib's `arithFrobAt (𝓞 K) Gal(L/K) 𝔓` is
 the Frobenius `IsGlobalField.FinitePlace.frobenius` of the corresponding finite place. (NSW, the

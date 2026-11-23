@@ -155,7 +155,7 @@ record the corrections found while checking the brief against NSW and the pinned
     (NSW: $C=\varinjlim_K C_K$). Discreteness and $C^U=C_{F_U}$ are theorems. The layer bridge mirrors
     local-cft's \texttt{SeparableClosure.layerCohH2UnitsIso} line by line.
   \item \emph{Local fields at places.} \texttt{IsNonarchimedeanLocalField (v.adicCompletion K)} for
-    every Dedekind $R$ with \texttt{Ring.HasFiniteQuotients R} is an in-repo instance (the gateway,
+    every Dedekind $R$ with \texttt{Ring.HasFiniteQuotients R} is local-cft's instance (the gateway,
     Theorem~\ref{thm:adic-is-local-field}); it applies to the completion at a finite place of a
     global field because the place's discrete valuation ring has finite residue field
     (Theorem~\ref{thm:finite-place-local-field}). For $w\mid v$ finite, $L_w/K_v$ carries
@@ -635,7 +635,8 @@ local field is local and the normalised valuation $v_K:K^\times\to\Z$. (Mathlib,
 \leanok
 \uses{def:finite-place}
 For $R$ Dedekind and $v$ a height-one prime, the residue field of $\OO_v$ is isomorphic to $R/v$;
-hence it is finite when \texttt{Ring.HasFiniteQuotients R}. (Not in NSW; standard.)
+hence it is finite when \texttt{Ring.HasFiniteQuotients R}. (Not in NSW; standard. local-cft,
+\texttt{Foundations/AdicCompletion.lean}.)
 \end{theorem}
 \begin{proof}
 \leanok
@@ -650,34 +651,34 @@ with kernel $v$.
 \leanok
 \uses{thm:adic-residue-finite, thm:local-field-of-compactSpace}
 If \texttt{Ring.HasFiniteQuotients R}, then $\OO_v$ is compact and $K_v$ is locally compact. (Not in
-NSW; standard.)
+NSW; standard. local-cft, \texttt{Foundations/AdicCompletion.lean}.)
 \end{theorem}
 \begin{proof}
 \leanok
-\uses{def:finite-place-intrinsic}
-$\OO_v$ is complete and a discrete valuation ring, with finite residue field; apply the
+$\OO_v$ is complete and a discrete valuation ring (Mathlib), with finite residue field; apply the
 compactness criterion. $\OO_v$ is an open neighbourhood of $0$. In detail: $\OO_v$ is closed in the
-complete field $K_v$; the valuation of $K_v$ is discrete of rank one, so $\OO_v$ is a discrete
-valuation ring (Definition~\ref{def:finite-place-intrinsic}), and any rank-one normalisation of it
-feeds the criterion; the residue field is $R/v$ (Theorem~\ref{thm:adic-residue-finite}).
+complete field $K_v$; the valuation of $K_v$ is discrete (its value group is that of $v$), so
+$\OO_v$ is a discrete valuation ring, and any rank-one normalisation of it feeds the criterion; the
+residue field is $R/v$ (Theorem~\ref{thm:adic-residue-finite}).
 \end{proof}
 
 \begin{theorem}[Completions are nonarchimedean local fields]
 \label{thm:adic-is-local-field}
 \lean{IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion}
+\leanok
 \uses{thm:adic-locally-compact, def:local-field}
 For a Dedekind domain $R$ with \texttt{Ring.HasFiniteQuotients R} and fraction field $K$, and $v$ a
 height-one prime, \texttt{IsNonarchimedeanLocalField (v.adicCompletion K)} (with Mathlib's
 \texttt{ValuativeRel} and \texttt{IsValuativeTopology} instances on the completion). \textbf{The
 gateway node}: no \texttt{LocalField.*} result applies at a place before it. (NSW VII~\S1's standing
-hypothesis on $k_\mathfrak p$. Dependency change for local-cft, filed as
-\texttt{upstream/local-cft/0001-adic-completion-local-field}: local-cft's new
-\texttt{Foundations/AdicCompletion.lean}, next to \texttt{isNonarchimedeanLocalField\_of\_finite},
-proves this instance with the same name and statement, together with the declarations of
-Theorems~\ref{thm:adic-residue-finite} and~\ref{thm:adic-locally-compact}; at the pin bump the
-declarations here are deleted and the three nodes name the local-cft declarations.)
+hypothesis on $k_\mathfrak p$. local-cft, \texttt{Foundations/AdicCompletion.lean}, next to
+\texttt{isNonarchimedeanLocalField\_of\_finite}, with the declarations of
+Theorems~\ref{thm:adic-residue-finite} and~\ref{thm:adic-locally-compact}; landed from the
+dependency change \texttt{upstream/local-cft/0001-adic-completion-local-field}, which moved them
+there from this repository.)
 \end{theorem}
 \begin{proof}
+\leanok
 Locally compact (Theorem~\ref{thm:adic-locally-compact}), valuative topology (Mathlib), and the
 valuation is nontrivial (a uniformiser of $v$ has valuation $<1$).
 \end{proof}
@@ -1212,16 +1213,90 @@ Theorem~\ref{thm:nf-adele-ring-equiv}, which is built from the same two ingredie
 
 \begin{theorem}[$C_K^0$ is compact]
 \label{thm:idele-class-one-compact}
-\lean{IsGlobalField.IdeleClassGroup.compactSpace_absValueOne}
+\lean{IsGlobalField.IdeleClassGroup.compactSpace_absValueOne,
+  IsGlobalField.IdeleGroup.exists_forall_exists_mem_sUnits_abs_log_le,
+  IsGlobalField.IdeleGroup.abs_log_normalizedAbs_le,
+  IsGlobalField.IdeleGroup.normalizedAbs_le_of_abs_log_le,
+  IsGlobalField.IdeleGroup.sum_log_normalizedAbs, IsGlobalField.IdeleGroup.log_normalizedAbs_mul,
+  IsGlobalField.IdeleGroup.log_normalizedAbs_inv,
+  IsGlobalField.IdeleGroup.normalizedAbs_apply_ne_zero,
+  IsGlobalField.AdeleRing.isCompact_setOf_forall_normalizedAbs_le,
+  IsGlobalField.AdeleRing.finite_setOf_algebraMap_mem,
+  IsGlobalField.Place.isCompact_setOf_normalizedAbs_le,
+  IsGlobalField.Place.mem_integers_of_normalizedAbs_le_one,
+  IsGlobalField.FinitePlace.isCompact_setOf_normalizedAbs_le,
+  IsGlobalField.FinitePlace.isClosed_setOf_normalizedAbs_le,
+  IsGlobalField.FinitePlace.normalizedAbs_le_one_iff,
+  IsGlobalField.FinitePlace.one_lt_natCard_residueField,
+  RestrictedProduct.isCompact_forall_mem, Units.isCompact_setOf_val_mem_and_val_inv_mem,
+  IsZLattice.of_finrank_eq, ZLattice.exists_forall_exists_norm_sub_le}
 \uses{def:idele-norm, thm:product-formula}
+\leanok
 For a global field, $C_K^0$ is compact. (NSW VIII~\S1 before (8.1.25), citing other texts; proof not
-in NSW.)
+in NSW.) On the way: for a finite nonempty set $S\supseteq\Sinf$ of places there is $M\ge0$ such
+that every $S$-id\`ele
+$\beta$ of absolute value $1$ has $\lvert\log\lvert(\beta x^{-1})_v\rvert_v\rvert\le M$ at all
+$v\in S$ for some $S$-unit $x$; at a place $v_0\in S$ this follows from the bounds at the other places
+of $S$, the logarithms over $S$ of an $S$-id\`ele of absolute value $1$ summing to $0$; the boxes
+$\{a\in\Ad_K:\lvert a_v\rvert_v\le c_v\text{ for all }v\}$ with $c_v\le1$ for almost all $v$ are
+compact, and contain only finitely many elements of $K$; the closed balls
+$\{x\in K_v:\lvert x\rvert_v\le c\}$ are compact, and $\lvert x\rvert_v\le1$ means $x\in\OO_v$.
+The general facts used, stated in the namespaces Mathlib would use: in a restricted product
+$\prod'_i(R_i,A_i)$, the elements with $a_i\in B_i$ for all $i$ form a compact set if every $B_i$ is
+compact and $B_i\subseteq A_i$ for almost all $i$; the units $u$ of a Hausdorff topological monoid with
+$u,u^{-1}$ in a compact set form a compact set; a discrete subgroup of full rank of a
+finite-dimensional real vector space is a lattice; and every vector lies within a bounded distance of
+a lattice.
 \end{theorem}
 \begin{proof}
-\uses{thm:adele-discrete-cocompact, thm:idele-topology}
-Fujisaki: there is a compact $W\subseteq\Ad_K$ such that every id\`ele $\alpha$ of absolute value $1$
-has $\alpha W\cap K^\times\ne\emptyset$ (Minkowski/Blichfeldt with the Haar measure of $\Ad_K/K$);
-then $J_K^0=K^\times\cdot(J_K^0\cap\{\alpha:\alpha,\alpha^{-1}\in W\cdot W\})$, a compact set.
+\uses{thm:adele-discrete-cocompact, thm:idele-topology, thm:s-unit-theorem,
+  thm:idele-class-finite-index-S, def:s-ideles, def:s-units, thm:adic-locally-compact,
+  thm:global-valuation-subring-dvr, def:place, def:infinite-place}
+\leanok
+The classical proof by the $S$-unit theorem. Take a finite nonempty $S\supseteq\Sinf$ with
+$J_K=K^\times J_{K,S}$ (Theorem~\ref{thm:idele-class-finite-index-S}); then $C_K^0$ is the image of
+the $S$-id\`eles of absolute value $1$. Fix $v_0\in S$ and let
+$\ell(\beta)=(\log\lvert\beta_v\rvert_v)_{v\in S\smallsetminus\{v_0\}}\in\R^{S\smallsetminus\{v_0\}}$.
+For an $S$-id\`ele $\beta$ of absolute value $1$, $\lvert\beta_v\rvert_v=1$ outside $S$ and
+$\sum_{v\in S}\log\lvert\beta_v\rvert_v=\log\lvert\beta\rvert=0$, so a bound
+$\lVert\ell(\beta)\rVert\le M$ gives $\lvert\log\lvert\beta_v\rvert_v\rvert\le\#S\cdot M$ at all
+$v\in S$, including $v_0$. The principal id\`ele of an $S$-unit $x$ is such an $\beta$ (product
+formula, Theorem~\ref{thm:product-formula}); if $\lVert\ell(x)\rVert\le1$, then $x$ lies in the
+compact box of ad\`eles with $\lvert a_v\rvert_v\le e^{\#S}$ on $S$ and $\lvert a_v\rvert_v\le1$
+outside $S$, which contains only finitely many elements of $K$, as $K$ is discrete
+(Theorem~\ref{thm:adele-discrete-cocompact}) and hence closed in the Hausdorff $\Ad_K$
+(Theorem~\ref{thm:idele-topology}). So $L=\ell(K_S^\times)$ is a discrete subgroup of
+$\R^{S\smallsetminus\{v_0\}}$, and $\ell$ has finite kernel on $K_S^\times$, which is finitely
+generated of rank $\#S-1$ (Theorem~\ref{thm:s-unit-theorem}): $L$ has rank
+$\#S-1=\dim\R^{S\smallsetminus\{v_0\}}$, so it is a lattice (the real span of a discrete subgroup has
+dimension its rank), and every vector of $\R^{S\smallsetminus\{v_0\}}$ is within $R=\sum_i\lVert
+b_i\rVert$ of $L$, for a basis $b$ of $L$ (subtract the integer parts of the coordinates). For an
+$S$-id\`ele $\beta$ of absolute value $1$ choose $x\in K_S^\times$ with
+$\lVert\ell(\beta)-\ell(x)\rVert\le R$: then $\beta x^{-1}$ and its inverse lie in the compact box
+$W$ of ad\`eles with $\lvert a_v\rvert_v\le e^{\#S\cdot R}$ on $S$ and $\lvert a_v\rvert_v\le1$
+outside $S$. The id\`eles $u$ with $u,u^{-1}\in W$ form a compact subset $E$ of $J_K$
+($u\mapsto(u,u^{-1})$ is a closed embedding $J_K\to\Ad_K\times\Ad_K^{\mathrm{op}}$), the id\`eles of
+absolute value $1$ a closed subset $N$, and $C_K^0$ is the image of the compact set $E\cap N$.
+
+\emph{Balls and boxes.} At a finite place, $\{\lvert x\rvert_v\le c\}$ is closed (the valuation is
+locally constant away from $0$) and lies in $t\OO_v$ for some $t\in K_v$ with
+$\lvert t\rvert_v=q_v^n\ge c$ ($q_v=\#\kappa(v)>1$, Theorem~\ref{thm:global-valuation-subring-dvr}),
+the image of the compact $\OO_v$ (Theorem~\ref{thm:adic-locally-compact}); at an infinite place
+$w$, $\{\lVert x\rVert^{m_w}\le c\}$ is closed and lies in the closed ball of radius $\max(c,1)$,
+compact as $K_w$ embeds isometrically onto a closed subset of $\C$. A box $\prod_vB_v$ with $B_v$
+compact and $B_v\subseteq\OO_v$ for almost all $v$ is compact in the restricted product: it is the
+image of the compact box of the restricted product along the principal filter of
+$\{v:B_v\subseteq\OO_v\}$, which carries the product topology. (At a finite place the
+topological-ring structure of $K_v$ is named explicitly: it is also reached through the
+local-field instance of Theorem~\ref{thm:adic-is-local-field}, which the proof must not use.)
+
+Deviation from the first sketch (Fujisaki's lemma: a compact $W\subseteq\Ad_K$ with
+$\alpha W\cap K^\times\ne\emptyset$ for every id\`ele $\alpha$ of absolute value $1$, by Blichfeldt's
+principle for the Haar measure of $\Ad_K/K$, and then
+$J_K^0=K^\times\cdot(J_K^0\cap\{\alpha:\alpha,\alpha^{-1}\in W\cdot W\})$): the $S$-unit theorem and
+the finiteness of the class group replace the Haar measure of $\Ad_K$ and its scaling
+$\mu(\alpha E)=\lvert\alpha\rvert\mu(E)$ by id\`eles, which Mathlib does not provide for restricted
+products.
 \end{proof}
 
 \begin{theorem}[Splitting off the absolute value]
@@ -1945,19 +2020,61 @@ local-cft.)
 \begin{theorem}[The two ramification vocabularies agree]
 \label{thm:isUnramified-compare}
 \lean{IsGlobalField.FinitePlace.ramificationIdx_eq_localField, IsGlobalField.FinitePlace.inertiaDeg_eq_localField,
-  IsGlobalField.FinitePlace.isUnramified_completion_iff, NumberField.ramificationIdx_toFinitePlace}
+  IsGlobalField.FinitePlace.isUnramified_completion_iff, NumberField.ramificationIdx_toFinitePlace,
+  ValuativeRel.mem_integer_iff_le_one, ValuativeRel.mem_maximalIdeal_iff_lt_one,
+  ValuativeRel.integer_dvd_iff_le, ValuativeRel.maximalIdeal_eq_span_singleton,
+  ValuativeRel.exists_valuation_eq_exp_neg_one, ValuativeRel.mem_maximalIdeal_pow_iff,
+  ValuativeRel.isDiscreteValuationRing_integer, ValuativeRel.ramificationIdx_maximalIdeal_integer_eq,
+  IsDedekindDomain.HeightOneSpectrum.toIntegerAdicCompletion,
+  IsDedekindDomain.HeightOneSpectrum.coe_toIntegerAdicCompletion,
+  IsDedekindDomain.HeightOneSpectrum.ker_residue_comp_toIntegerAdicCompletion,
+  IsDedekindDomain.HeightOneSpectrum.residue_comp_toIntegerAdicCompletion_surjective,
+  IsDedekindDomain.HeightOneSpectrum.residueFieldEquivIntegerAdicCompletion,
+  IsDedekindDomain.HeightOneSpectrum.residueFieldEquivIntegerAdicCompletion_mk,
+  IsDedekindDomain.HeightOneSpectrum.ramificationIdx_adicCompletion_eq,
+  IsDedekindDomain.HeightOneSpectrum.inertiaDeg_adicCompletion_eq}
 \uses{def:global-ramification, def:local-ramification, def:local-extension, thm:nf-places}
 For $w\mid v$ finite: $e(w|v)=$ \texttt{LocalField.ramificationIdx $K_v$ $L_w$},
 $f(w|v)=$ \texttt{LocalField.inertiaDeg $K_v$ $L_w$}, and $e(w|v)=1$ iff
 \texttt{LocalField.IsUnramified $K_v$ $L_w$}. For number fields, Mathlib's
 \texttt{Ideal.ramificationIdx} of primes $\mathfrak P\mid\mathfrak p$ of $\OO_L$ over $\OO_K$ equals
-the intrinsic $e$ of the corresponding places. (Not in NSW; bookkeeping. Dependency-change candidate:
-the local half belongs in local-cft.)
+the intrinsic $e$ of the corresponding places. The first two hold in the general Dedekind form of
+Definition~\ref{def:local-extension}: for Dedekind $A\subseteq B$ and height-one primes $w\mid v$,
+the ramification index and the inertia degree of $\mathfrak m_{L_w}$ over $\OO_{K_v}$ are $e(w|v)$
+and $f(w|v)$, where $\OO_{K_v}$, $\mathfrak m_{K_v}$ are the integers and the maximal ideal of the
+valuative relation of $K_v$ (those of local-cft's notions); on the way, $\OO_{K_v}$ has residue
+field $A/v$. Mathlib form of the valuation input: for a field $F$ whose valuative relation has a
+compatible valuation $u$ onto $\Z\cup\{0\}$ (multiplicatively written), $\OO_F$ is a discrete
+valuation ring, $x\in\mathfrak m_F^n$ iff $u(x)\le\exp(-n)$, and for a valuative extension $E/F$
+with such valuations $u$, $u_E$ and $u_E|_F=u^n$ the ramification index of $\mathfrak m_E$ over
+$\OO_F$ is $n$. (Not in NSW; bookkeeping. Dependency-change candidate: the local half belongs in
+local-cft.)
 \end{theorem}
 \begin{proof}
+\uses{thm:adic-residue-finite, thm:height-one-to-finite-place, thm:finite-ext-global,
+  thm:finite-place-local-field}
 Completion does not change $e$ and $f$: $\mathfrak m_w\OO_{L_w}$ and the residue fields are preserved
 ($\OO_w/\mathfrak m_w^n=\OO_{L_w}/\mathfrak m_{L_w}^n$); local-cft's notions are by definition Mathlib's
-on the completed rings.
+on the completed rings. In detail, take for $u$ the valuations $\mathtt{Valued.v}$ of the
+completions, compatible and surjective. A uniformiser $\varpi$ ($u(\varpi)=\exp(-1)$) generates
+$\mathfrak m_F$, since $u(x)<1$ iff $u(x)\le\exp(-1)$ in $\Z\cup\{0\}$; so
+$\mathfrak m_F^n=(\varpi^n)$ is the ball $u\le\exp(-n)$, and a nonzero integer $x$ with
+$u(x)=\exp(-n)$ is associated to $\varpi^n$: $\OO_F$ is a discrete valuation ring. If
+$u_E|_F=u^n$, then $\mathfrak m_F$ maps into $\mathfrak m_E^n$ but $\varpi$ not into
+$\mathfrak m_E^{n+1}$, so the ramification index is $n$. For $L_w/K_v$ this applies with
+$n=e(w|v)$, as $w=v^{e(w|v)}$ on $K_v$ (Definition~\ref{def:local-extension}). The residue field of
+$\OO_{K_v}$ is $A/v$: the kernel of $A\to\OO_{K_v}\to\kappa$ is $v$ and the map is onto, as in
+Theorem~\ref{thm:adic-residue-finite} ($\OO_{K_v}$ and $\mathfrak m_{K_v}$ have the elements of
+the completed valuation ring and of its maximal ideal); these isomorphisms are compatible with
+$K_v\to L_w$, which extends $K\to L$, so the residue degrees agree. For places, specialise to the
+discrete valuation rings $A=v$, $B=w$. The criterion for $e(w|v)=1$ is local-cft's
+\texttt{isUnramified\_iff\_ramificationIdx\_eq\_one}, for which $K_v$ and $L_w$ must be local
+fields (Theorem~\ref{thm:finite-place-local-field}; $L$ is a global field by
+Theorem~\ref{thm:finite-ext-global}). For number fields, the valuation of $\mathfrak P$ restricts
+to $K$ both as $v_{\mathfrak p}^{e(\mathfrak P|\mathfrak p)}$ and as $v_{w|_K}^{e(w|w|_K)}$ for the
+place $w$ of $\mathfrak P$ (which has the valuation of $\mathfrak P$,
+Theorem~\ref{thm:height-one-to-finite-place}); so $v_{\mathfrak p}$ and $v_{w|_K}$ are equivalent
+normalised valuations, hence equal, and the two exponents agree.
 \end{proof}
 
 \begin{theorem}[Global and local Frobenius]
@@ -2082,27 +2199,108 @@ units $\OO_L^\times$ as a $\Gal(L/K)$-module, cohomologically trivial for $L/K$ 
 
 \begin{definition}[Functoriality of ad\`eles in the field]
 \label{def:adele-map}
-\lean{IsGlobalField.AdeleRing.map, IsGlobalField.IdeleGroup.map, IsGlobalField.IdeleClassGroup.map}
+\lean{IsGlobalField.AdeleRing.map, IsGlobalField.IdeleGroup.map, IsGlobalField.IdeleClassGroup.map,
+  IsGlobalField.FinitePlace.algebraMap_mem_integers_of_liesOver,
+  IsGlobalField.Place.algebraMap_mem_integers_of_liesOver,
+  IsGlobalField.Place.tendsto_comap_cofinite, IsGlobalField.AdeleRing.map_apply,
+  IsGlobalField.AdeleRing.map_algebraMap, IsGlobalField.AdeleRing.continuous_map,
+  IsGlobalField.AdeleRing.map_injective, IsGlobalField.IdeleGroup.map_injective,
+  IsGlobalField.IdeleGroup.continuous_map, IsGlobalField.IdeleGroup.map_unitEmbedding}
+\leanok
 \uses{def:idele-class-group, def:local-extension}
 For $L/K$ finite, $\Ad_K\to\Ad_L$, $(x_v)_v\mapsto(x_{w|_K})_w$ (componentwise the embeddings
 $K_v\to L_w$), an injective continuous ring homomorphism extending $K\to L$; on units
 $J_K\to J_L$, and on id\`ele classes the induced $C_K\to C_L$ ($K^\times$ goes into $L^\times$).
 (NSW VIII~\S1: ``$I_k$ naturally injects into $I_K$''.)
 \end{definition}
+\begin{proof}
+\leanok
+\uses{thm:place-action-transitive}
+The embeddings $K_v\to L_w$ map $\OO_v$ into $\OO_w$: at finite places $w=v^{e(w|v)}$ on $K_v$
+(Definition~\ref{def:local-extension}), and $\OO_w=L_w$ at infinite places. Every place of $K$ has
+finitely many places of $L$ above it (Theorem~\ref{thm:place-action-transitive}), so
+$w\mapsto w|_K$ carries the cofinite filter of the places of $L$ to that of $K$: an ad\`ele
+integral outside a finite set $T$ of places of $K$ goes to one integral outside the finitely many
+places over $T$. The map is a ring homomorphism componentwise, and continuous as a restricted
+product of the continuous maps $K_v\to L_w$ along $w\mapsto w|_K$ (Mathlib's
+\texttt{RestrictedProduct.mapAlong\_continuous}). It is injective, since every place of $K$ has a
+place of $L$ above it (Theorem~\ref{thm:place-action-transitive}) and $K_v\to L_w$ is a field
+homomorphism; hence so is $J_K\to J_L$, which is continuous for the unit-group topologies. On
+principal ad\`eles it is $K\to L$, because each $K_v\to L_w$ extends $K\to L$
+(Definition~\ref{def:local-extension}); so $K^\times\subseteq J_K$ goes into $L^\times\subseteq J_L$
+and $J_K\to J_L$ descends to $C_K\to C_L$.
+\end{proof}
 
 \begin{definition}[The Galois action on ad\`eles, id\`eles and id\`ele classes]
 \label{def:idele-galois-action}
-\lean{IsGlobalField.AdeleRing.galAction, IsGlobalField.IdeleGroup.galRep,
+\lean{IsGlobalField.AdeleRing.galAction, IsGlobalField.IdeleGroup.instMulDistribMulAction,
+  IsGlobalField.IdeleGroup.galRep,
   IsGlobalField.IdeleClassGroup.instMulDistribMulAction, IsGlobalField.IdeleClassGroup.galRep,
-  IsGlobalField.AdeleRing.galAction_apply}
-\uses{def:place-action, def:idele-class-group, def:local-extension}
+  IsGlobalField.AdeleRing.galAction_apply, IsGlobalField.AdeleRing.smul_apply,
+  IsGlobalField.Place.completionEquivOfSMulEq,
+  IsGlobalField.Place.continuous_completionEquivOfSMulEq,
+  IsGlobalField.Place.completionEquivOfSMulEq_algebraMap,
+  IsGlobalField.Place.completionEquivOfSMulEq_mem_integers,
+  IsGlobalField.Place.completionEquivOfSMulEq_one, IsGlobalField.Place.completionEquivOfSMulEq_trans,
+  IsGlobalField.Place.completionEquivOfSMulEq_one_apply,
+  IsGlobalField.Place.completionEquivOfSMulEq_mul_apply,
+  IsGlobalField.FinitePlace.valuation_apply_of_comap_eq,
+  IsGlobalField.FinitePlace.valuation_apply_of_smul_eq,
+  WithVal.uniformContinuous_congr, IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.toCompletion_congr,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuous_congr,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr_algebraMap,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_congr,
+  AbsoluteValue.Completion.congr_algebraMap, ValuationSubring.comap_eq_of_smul_eq,
+  NumberField.InfinitePlace.apply_eq_of_smul_eq, IsGlobalField.AdeleRing.smul_algebraMap,
+  IsGlobalField.IdeleGroup.smul_unitEmbedding, IsGlobalField.IdeleClassGroup.smul_mk}
+\leanok
+\uses{def:place-action, def:idele-class-group, def:local-extension, def:galois-units-rep}
 $\Gal(L/K)$ acts on $\Ad_L$ by ring automorphisms, $(\sigma x)_{\sigma w}=\sigma_w(x_w)$ where
 $\sigma_w:L_w\to L_{\sigma w}$ is the continuous extension of $\sigma$
 (\texttt{AdeleRing.galAction}, a \texttt{MulSemiringAction}); it preserves $L^\times$, so it
 induces a \texttt{MulDistribMulAction} on $C_L$. \texttt{IdeleGroup.galRep K L} and
 \texttt{IdeleClassGroup.galRep K L : Rep ℤ Gal(L/K)} are \texttt{Rep.ofMulDistribMulAction}.
 (NSW VIII~\S1: ``the id\`ele group $I_K$ is then a $G$-module''.)
+In Lean, $\sigma_v\colon L_v\to L_w$ for $\sigma v=w$ is \texttt{Place.completionEquivOfSMulEq}, and
+\texttt{AdeleRing.smul\_apply} reads $(\sigma x)_w=\sigma_{\sigma^{-1}w}(x_{\sigma^{-1}w})$; the
+construction needs neither $[L:K]<\infty$ nor that $L$ is global (the places and the ad\`eles are
+those of Remark~\ref{rem:lean-conventions}, defined for any field). Mathlib form of the finite-place
+step: a ring isomorphism $f\colon R\to S$ carrying a valuation $w$ of $S$ to a valuation $v$ of $R$
+($w\circ f=v$) is uniformly continuous for them (\texttt{WithVal.uniformContinuous\_congr}), so a
+ring isomorphism of fraction fields of Dedekind domains carrying one adic valuation to the other
+extends to the adic completions (\texttt{HeightOneSpectrum.adicCompletion.congr}), preserving the
+valuations.
 \end{definition}
+\begin{proof}
+\leanok
+\uses{thm:arch-galois, thm:weak-approximation, thm:height-one-to-finite-place, thm:idele-topology}
+\emph{Construction of $\sigma_v$.} Let $\sigma v=w$. At infinite places, $w\circ\sigma=v$, so
+$\sigma$ is an isometry $(L,v)\to(L,w)$ and extends to the completions
+(\texttt{AbsoluteValue.Completion.congr}, Theorem~\ref{thm:arch-galois}). At finite places,
+$\sigma^{-1}(w)=v$ as valuation subrings, so the pullback along $\sigma$ of the normalised
+$w$-adic valuation is surjective onto $\Z\cup\{0\}$ (multiplicatively written) with valuation ring
+$v$, hence is the normalised $v$-adic valuation (\texttt{Valuation.IsEquiv.eq\_of\_surjective},
+Theorem~\ref{thm:height-one-to-finite-place}); $\sigma$ is then uniformly continuous for the two
+valuations (the ball $\{v(x)<v(\sigma^{-1}r)/v(\sigma^{-1}s)\}$ maps into $\{w(y)<w(r)/w(s)\}$),
+and its completion is $\sigma_v$, which preserves the valuations (they agree on the dense subfield
+$L$ and are locally constant away from $0$) and so maps $\OO_v$ into $\OO_w$. In both cases
+$\sigma_v$ is continuous and extends $\sigma$; as $L$ is dense in every completion
+(Theorem~\ref{thm:weak-approximation}) and the completions are Hausdorff
+(Theorem~\ref{thm:idele-topology}, \texttt{Place.instT2SpaceCompletion}), $1_v=\mathrm{id}$ and
+$\sigma_{\tau u}\circ\tau_u=(\sigma\tau)_u$.
+\emph{The action.} $\sigma$ acts on $\Ad_L$ by $(\sigma x)_w=\sigma_{\sigma^{-1}w}(x_{\sigma^{-1}w})$:
+the restricted-product map along the bijection $w\mapsto\sigma^{-1}w$ of the places (Mathlib's
+\texttt{RestrictedProduct.mapAlongRingHom}), a ring endomorphism because each $\sigma_v$ is a ring
+map sending $\OO_v$ into $\OO_{\sigma v}$; the action axioms are the two composition rules,
+componentwise. The characterisation \texttt{galAction\_apply} holds by construction. On units it is
+the action on $J_L$; it preserves $L^\times$ because $\sigma_v$ extends $\sigma$: the principal
+ad\`ele of $a\in L$ goes to that of $\sigma a$ (\texttt{AdeleRing.smul\_algebraMap}), so the
+principal id\`ele of $x\in L^\times$ goes to that of $\sigma x$
+(\texttt{IdeleGroup.smul\_unitEmbedding}). Hence each $\sigma$ induces an endomorphism of
+$C_L=J_L/L^\times$, $\sigma[x]=[\sigma x]$ (\texttt{IdeleClassGroup.smul\_mk}), and the axioms of a
+\texttt{MulDistribMulAction} hold on representatives, where they are those of the action on $J_L$.
+\end{proof}
 
 \begin{theorem}[The action is continuous and preserves principal id\`eles]
 \label{thm:idele-galois-action-continuous}
@@ -2208,14 +2406,14 @@ $J_{L,S}=\prod_{v\in S}J_L(v)\times\prod_{v\notin S}U_L(v)$, a sub-$\Gal(L/K)$-m
 \begin{theorem}[Tate cohomology commutes with products]
 \label{thm:tate-cohomology-pi}
 \lean{TateCohomology.tateCohomologyPiIso}
+\leanok
 \uses{def:galois-units-rep}
 For a finite group $G$ and any family of $G$-modules $(A_i)$,
-$\Hhat^q(G,\prod_iA_i)\cong\prod_i\Hhat^q(G,A_i)$. (NSW (8.1.2) proof. Dependency change for
-CFT\_clean: proposal \texttt{upstream/cft/0001-tate-cohomology-pi}, which proves exactly this
-statement in \texttt{CFT/RepresentationTheory/Homological/TateCohomology/Products.lean}; the node is
-re-pointed to the CFT\_clean declaration at the pin bump.)
+$\Hhat^q(G,\prod_iA_i)\cong\prod_i\Hhat^q(G,A_i)$. (NSW (8.1.2) proof. CFT\_clean,
+\texttt{CFT/RepresentationTheory/Homological/TateCohomology/Products.lean}.)
 \end{theorem}
 \begin{proof}
+\leanok
 The complete standard resolution of a finite group is degreewise finitely generated free, so
 $\mathrm{Hom}_G(P_\bullet,\prod A_i)=\prod\mathrm{Hom}_G(P_\bullet,A_i)$, and homology commutes with
 products of abelian groups. In Lean: the Tate complex is the module of inhomogeneous cochains
@@ -2242,13 +2440,16 @@ many $v\in S$.
 \begin{theorem}[Tate cohomology commutes with directed unions]
 \label{thm:tate-cohomology-colimit}
 \lean{TateCohomology.isColimitTateCohomologyOfIsFiltered}
+\leanok
 \uses{def:galois-units-rep}
 For a finite group $G$, a $G$-module $A$ and a directed family of $G$-submodules $A_i$ with
 $\bigcup_iA_i=A$, $\Hhat^q(G,A)=\varinjlim_i\Hhat^q(G,A_i)$ (an \texttt{IsColimit} in
-\texttt{ModuleCat}). (NSW (8.1.2) proof. Dependency-change candidate for CFT\_clean; hard node
-2 (c).)
+\texttt{ModuleCat}). (NSW (8.1.2) proof. CFT\_clean,
+\texttt{CFT.RepresentationTheory.Homological.TateCohomology.FilteredColimit}, from the upstream
+proposal \texttt{upstream/cft/0002-tate-cohomology-colimit}; hard node 2 (c).)
 \end{theorem}
 \begin{proof}
+\leanok
 Cochains of a finite group with values in a directed union are the directed union of cochains;
 filtered colimits are exact.
 \end{proof}
@@ -2482,15 +2683,34 @@ subgroup is again terminal, and its layer is the cohomology of the trivial group
 
 \begin{theorem}[Archimedean Herbrand quotients]
 \label{thm:arch-herbrand}
-\lean{NumberField.InfinitePlace.herbrandG_units, IsGlobalField.Place.herbrandG_units}
+\lean{NumberField.InfinitePlace.herbrandG_units, IsGlobalField.Place.herbrandG_units,
+  groupCohomology.herbrandG_ofAlgebraAutOnUnits_eq_natCard_groupCohomology_two}
 \uses{thm:arch-tate-cohomology, def:herbrand-local, def:local-extension}
 For $w\mid v$ infinite with $L_w/K_v$ Galois, $h(\Gal(L_w/K_v),L_w^\times)=[L_w:K_v]$; consequently, for
 every place $w\mid v$ of a cyclic $L/K$, $h(\Gal(L_w/K_v),L_w^\times)=[L_w:K_v]$
 (\texttt{IsGlobalField.Place.herbrandG\_units}, by \texttt{LocalField.herbrandG\_units} at finite places).
+On the way, for a finite extension $E/F$ with cyclic automorphism group $G$ (not necessarily
+Galois), $h(G,E^\times)=\#H^2(G,E^\times)$
+(\texttt{groupCohomology.herbrandG\_ofAlgebraAutOnUnits\_eq\_natCard\_groupCohomology\_two}).
 (NSW (7.1.1) proof, (7.2.17).)
 \end{theorem}
 \begin{proof}
-$h=\#\Hhat^0/\#\Hhat^{-1}=2/1$ for $\C/\R$, and $1$ for the trivial extension.
+\uses{def:herbrand, def:galois-units-rep, def:tate-toolkit, def:arch-inv, thm:arch-norm-index,
+  thm:finite-ext-global, thm:finite-place-local-field, thm:decomposition-equiv-local-galois}
+For $E/F$ finite with cyclic automorphism group $G$: periodicity of the Tate cohomology of a cyclic
+group (NSW (1.7.1); CFT\_clean's \texttt{groupCohomology.tateCohomology\_periodic\_iso}) gives
+$\Hhat^0\cong\Hhat^2=H^2$ and $\Hhat^{-1}\cong\Hhat^1=H^1$, which is trivial by Hilbert's Satz~90 (NSW
+(6.2.1), \texttt{groupCohomology.H1ofAutOnUnitsUnique}); so
+$h(G,E^\times)=\#\Hhat^0/\#\Hhat^{-1}=\#H^2(G,E^\times)$. At an infinite place $w\mid v$ the invariant
+map $\inv\colon H^2(\Gal(L_w/K_v),L_w^\times)\cong\cyc n\cong\Z/n$, $n=[L_w:K_v]$
+(Definition~\ref{def:arch-inv}), counts $H^2$: $h=2/1$ for $\C/\R$, and $1$ for the trivial
+extension. For a place $w\mid v$ of a Galois $L/K$, substitute $v=w|_K$ and split cases: at a finite
+place $L_w/K_v$ is an extension of nonarchimedean local fields (Theorem~\ref{thm:finite-place-local-field},
+$L$ being a global field by Theorem~\ref{thm:finite-ext-global}; \texttt{ValuativeExtension} from
+Definition~\ref{def:local-extension}), Galois by Theorem~\ref{thm:decomposition-equiv-local-galois},
+and local-cft's \texttt{LocalField.herbrandG\_units} applies; at an infinite place $L_w/K_v$ is finite
+(\texttt{finiteDimensional\_completion\_of\_liesOver}, Theorem~\ref{thm:arch-norm-index}) and the
+archimedean case applies.
 \end{proof}
 
 \begin{theorem}[Archimedean norm residue symbol]
@@ -2599,14 +2819,15 @@ dependency-change candidates to migrate to CFT\_clean.)
 \begin{theorem}[Herbrand quotients of coinduced modules]
 \label{thm:herbrand-induced}
 \lean{groupCohomology.herbrandG_coind}
+\leanok
 \uses{def:herbrand, def:tate-toolkit}
 For $G$ finite cyclic, $H\le G$ and an $H$-module $A$ with $h(H,A)$ defined,
 $h(G,\mathtt{Rep.coind}\ H.\mathtt{subtype}\ A)=h(H,A)$. (NSW (1.7.4) with the Tate form of Shapiro's
-lemma, the remark after (1.6.4). Dependency change for CFT\_clean, filed as
-\texttt{upstream/cft/0003-herbrand-coind}: the same statement, proved, in CFT\_clean's
-\texttt{FiniteCyclic/HerbrandG.lean}; the local declaration is deleted at the pin bump.)
+lemma, the remark after (1.6.4). CFT\_clean, \texttt{FiniteCyclic/HerbrandG.lean}, landed from the
+dependency change \texttt{upstream/cft/0003-herbrand-coind}.)
 \end{theorem}
 \begin{proof}
+\leanok
 Shapiro in degrees $0$ and $-1$ (\texttt{TateCohomology.tateSh}).
 \end{proof}
 
@@ -2646,13 +2867,15 @@ $J_{L,S}\cap L^\times=L_S^\times$ and $J_{L,S}\to J_L/L^\times$ is onto.
 \begin{definition}[Herbrand quotients of lattices]
 \label{def:lattice-herbrand}
 \lean{groupCohomology.herbrandG_eq_of_isZLattice}
+\leanok
 \uses{def:herbrand}
 For $G$ finite cyclic acting $\R$-linearly on a finite-dimensional real vector space $V$, and two
 $G$-stable full lattices $M_1,M_2\subseteq V$, both Herbrand quotients are defined and
-$h(G,M_1)=h(G,M_2)$. (Proof of NSW (8.1.1), not in NSW. Dependency-change candidate for CFT\_clean;
-hard node 3.)
+$h(G,M_1)=h(G,M_2)$. (Proof of NSW (8.1.1), not in NSW. CFT\_clean,
+\texttt{FiniteCyclic/HerbrandLattice.lean}; hard node 3.)
 \end{definition}
 \begin{proof}
+\leanok
 $\Q M_1\cong\Q M_2$ as $\Q[G]$-modules: they become isomorphic over $\R$, and a $\Q[G]$-module
 isomorphism exists because $\mathrm{Hom}_{\Q[G]}(\Q M_1,\Q M_2)\otimes\R=\mathrm{Hom}_{\R[G]}(V,V)$ and
 $\det$ is a nonzero polynomial on it. So $M_2$ contains a $G$-stable sublattice isomorphic to $M_1$
@@ -2660,7 +2883,7 @@ of finite index; finite modules have $h=1$ (\texttt{herbrandG\_eq\_one\_of\_fini
 multiplicative (\texttt{herbrandG\_mul}).
 
 Formalised in this form on integral matrices by the CFT\_clean proposal
-\texttt{upstream/cft/0004-herbrand-lattice} (pending the pin bump): in $\Z$-bases of $M_1$, $M_2$
+\texttt{upstream/cft/0004-herbrand-lattice} (landed at the pin bump of 2026-11-23): in $\Z$-bases of $M_1$, $M_2$
 that are $\R$-bases of $V$ the actions are integral matrices $R_1(g)$, $R_2(g)$, conjugate over $\R$
 by the change-of-basis matrix $P$; the integral polynomial $X\mapsto\det\sum_{g\in G}R_2(g)XR_1(g)^{-1}$
 takes the value $(\#G)^{\dim V}\det P\neq0$ at $X=P$, hence is nonzero at some integral matrix $Z$,
@@ -2752,10 +2975,18 @@ $\mu_n$, and every cyclic extension of degree $n$ has this form. (Mathlib; NSW (
 \begin{definition}[Local Kummer and Artin--Schreier tools (local-cft)]
 \label{def:local-kummer}
 \lean{LocalField.exists_forall_exists_pow_eq, LocalField.finiteIndex_range_powMonoidHom,
-  LocalField.artinSchreierSymbol, LocalField.artinSchreierRange}
+  LocalField.index_range_powMonoidHom,
+  LocalField.artinSchreierSymbol, LocalField.artinSchreierRange,
+  LocalField.isUnramified_iff_of_pow_eq_of_adjoin_eq_top,
+  IntermediateField.adjoin_simple_eq_bot_iff_mem_range_powMonoidHom}
 \leanok
-Units close to $1$ are $n$-th powers ($n$ invertible), $K^{\times n}$ has finite index, and the
-Artin--Schreier symbol and range of a local field of characteristic $p$. (local-cft.)
+Units close to $1$ are $n$-th powers ($n$ invertible), $K^{\times n}$ has finite index, in fact
+$[K^\times:K^{\times n}]=n\cdot\#\mu_n(K)\cdot q^{v_K(n)}=n\cdot\#\mu_n(K)/\lvert n\rvert_K$
+(\texttt{LocalField.index\_range\_powMonoidHom}), and the
+Artin--Schreier symbol and range of a local field of characteristic $p$; the unramified Kummer
+criterion: for $n$ invertible in the residue field, $\mu_n\subseteq K$ and $L=K(\alpha)$ with
+$\alpha^n=a$, $L/K$ is unramified iff $a\in\OO_K^\times K^{\times n}$, and $K(\alpha)=K$ iff
+$a\in K^{\times n}$. (local-cft.)
 \end{definition}
 
 \begin{definition}[Kummer extensions and the Kummer pairing]
@@ -2882,19 +3113,22 @@ invertibility of $n$ in $K$ only $n\ne0$ is.
 
 \begin{theorem}[Unramified Kummer extensions of local fields]
 \label{thm:kummer-unramified-criterion}
-\lean{LocalField.isUnramified_kummer_iff, LocalField.finrank_kummer_eq_one_iff}
+\lean{LocalField.isUnramified_kummer_iff, LocalField.finrank_kummer_eq_one_iff,
+  Field.kummerExtension_closure_singleton_sup_eq_adjoin, Valuation.valuationSubring_unitGroup_eq_range}
+\leanok
 \uses{def:kummer-pairing, def:local-ramification, def:local-kummer}
 Let $K_v$ be a nonarchimedean local field with $n$ invertible in its residue field and
 $\mu_n\subseteq K_v$, and $a\in K_v^\times$. Then $K_v(a^{1/n})/K_v$ is unramified iff
 $a\in\OO_v^\times K_v^{\times n}$, and trivial iff $a\in K_v^{\times n}$. (Not in NSW; standard.
-Dependency change for local-cft, filed as \texttt{upstream/local-cft/0002-kummer-unramified-criterion}:
-local-cft's \texttt{LocalField.isUnramified\_iff\_of\_pow\_eq\_of\_adjoin\_eq\_top} states the criterion
-for any finite $L=K_v(\alpha)$ with $\alpha^n=a$, and
-\texttt{IntermediateField.adjoin\_simple\_eq\_bot\_iff\_mem\_range\_powMonoidHom} the triviality criterion;
-the two declarations here follow from them at the pin bump, with
-$K_v(a^{1/n})=$ \texttt{Field.kummerExtension} of $\langle a\rangle K_v^{\times n}$ $=K_v(\alpha)$.)
+local-cft's \texttt{LocalField.isUnramified\_iff\_of\_pow\_eq\_of\_adjoin\_eq\_top} and
+\texttt{IntermediateField.adjoin\_simple\_eq\_bot\_iff\_mem\_range\_powMonoidHom}, landed from the
+dependency change \texttt{upstream/local-cft/0002-kummer-unramified-criterion}, for
+$K_v(a^{1/n})=$ \texttt{Field.kummerExtension} of $\langle a\rangle K_v^{\times n}$ $=K_v(\alpha)$,
+$\alpha^n=a$: \texttt{Field.kummerExtension\_closure\_singleton\_sup\_eq\_adjoin}.)
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{def:local-field}
 In an unramified extension a uniformiser of $K_v$ stays one, so $v(a)=v(\alpha^n)=n\,v(\alpha)$ and
 $a\in\OO_v^\times K_v^{\times n}$. Conversely, if $a=ub^n$ with $u$ a unit, $L=K_v(\beta)$ with
 $\beta=\alpha/b$, $\beta^n=u$; $L$ is the splitting field of the separable $X^n-u$ ($\mu_n\subseteq K_v$),
@@ -2904,19 +3138,21 @@ $[L:K_v]\le\#\Gal(\ell/k)=f(L/K_v)$ and $L/K_v$ is unramified. Finally $\alpha\i
 $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
 \end{proof}
 
-\begin{theorem}[Index of $n$-th powers in local fields]
+\begin{theorem}[Index of $n$-th powers at the places of a global field]
 \label{thm:local-pow-index}
-\lean{LocalField.index_range_powMonoidHom, IsGlobalField.Place.index_range_powMonoidHom}
+\lean{IsGlobalField.Place.index_range_powMonoidHom}
 \uses{def:local-kummer, def:local-field, def:place, def:global-field, def:idele-norm}
-For a nonarchimedean local field $K_v$ and $n$ invertible in $K_v$,
-$[K_v^\times:K_v^{\times n}]=n\cdot\#\mu_n(K_v)/\lvert n\rvert_v$; at an infinite place,
-$[\R^\times:\R^{\times n}]=\gcd(n,2)$ and $[\C^\times:\C^{\times n}]=1$. (Not in NSW; standard.
-Dependency-change candidate for local-cft, which already proves finiteness.)
+For a place $v$ of a global field $K$ and $n$ invertible in $K$,
+$[K_v^\times:K_v^{\times n}]=n\cdot\#\mu_n(K_v)/\lvert n\rvert_v$ with the normalised absolute value;
+at an infinite place, $[\R^\times:\R^{\times n}]=\gcd(n,2)$ and $[\C^\times:\C^{\times n}]=1$.
+(Not in NSW; standard.)
 \end{theorem}
 \begin{proof}
-Herbrand-quotient argument for the trivial action: $q_{0,n}(K_v^\times)=q_{0,n}(\Z)q_{0,n}(\OO_v^\times)$
-and $q_{0,n}(\OO_v^\times)=q_{0,n}(U^{(m)})$ for small open $U^{(m)}\cong\OO_v$ (logarithm), with
-$q_{0,n}(\OO_v)=1/\lvert n\rvert_v$ (NSW (1.7.5)--(1.7.6) for $q_{0,n}$).
+At a finite place $K_v$ is a nonarchimedean local field and this is local-cft's
+\texttt{LocalField.index\_range\_powMonoidHom} (Definition~\ref{def:local-kummer}), as
+$\lvert n\rvert_v=q_v^{-v(n)}$. At a real place $\R^{\times n}$ is $\R_{>0}$ for $n$ even and
+$\R^\times$ for $n$ odd, while $\#\mu_n(\R)=\gcd(n,2)$ and $\lvert n\rvert_v=n$; at a complex place
+$\C^{\times n}=\C^\times$, $\#\mu_n(\C)=n$ and $\lvert n\rvert_v=n^2$.
 \end{proof}
 
 \begin{theorem}[Frobenius elements generate abelian Galois groups]
@@ -4067,14 +4303,35 @@ subgroups containing it correspond to subgroups of $\Gal(L/K)^{\ab}$, hence to a
 \begin{theorem}[Open subgroups of $C_K^0$ have finite index]
 \label{thm:existence-compact}
 \lean{IsGlobalField.IdeleClassGroup.finiteIndex_of_isOpen_absValueOne,
-  IsGlobalField.IdeleClassGroup.finiteIndex_of_isOpen_of_charZero}
+  IsGlobalField.IdeleClassGroup.finiteIndex_of_isOpen_of_charZero,
+  IsGlobalField.numberField_of_charZero, NNReal.instConnectedSpaceUnits}
 \uses{thm:idele-class-one-compact, thm:idele-class-one-split}
+\leanok
 Open subgroups of the compact group $C_K^0$ have finite index; for number fields every open subgroup of $C_K$
-has finite index. (NSW (8.3.14), (8.2.1) Remark.)
+has finite index. (NSW (8.3.14), (8.2.1) Remark.) Number fields are singled out by characteristic~$0$:
+a global field of characteristic~$0$ is a number field (\texttt{numberField\_of\_charZero}). The general
+fact used, stated in the namespace Mathlib would use: $\R_{>0}$, realised as the unit group of
+$\R_{\ge0}$, is connected (\texttt{NNReal.instConnectedSpaceUnits}).
 \end{theorem}
 \begin{proof}
+\uses{def:global-field, def:infinite-place}
+\leanok
 Compactness; for number fields an open subgroup contains $\R_{>0}$, which has no proper open subgroups, so
 it is determined by its intersection with $C_K^0$.
+
+In detail. The quotient of the compact group $C_K^0$ (Theorem~\ref{thm:idele-class-one-compact}) by an
+open subgroup is discrete and compact, hence finite. A global field of characteristic~$0$ is a number
+field: a finite extension of $\F_p(t)$ has characteristic~$p$ (Definition~\ref{def:global-field}). For a
+number field $K$ and an open subgroup $H\le C_K$, let $s:\R_{>0}\to C_K$ be the continuous section of
+$\lvert\cdot\rvert$ at an infinite place $w$ (Theorem~\ref{thm:idele-class-one-split}; a number field has
+an infinite place, Definition~\ref{def:infinite-place}). The subgroup $H$ is open, hence closed, and
+$s(\R_{>0})$ is connected ($\R_{>0}=\R_{\ge0}^\times$ is homeomorphic to the interval $(0,\infty)$ of
+$\R_{\ge0}$) and contains $1\in H$, so $s(\R_{>0})\subseteq H$. Every $x\in C_K$ is
+$x=(x\,s(\lvert x\rvert)^{-1})\,s(\lvert x\rvert)$ with $\lvert x\,s(\lvert x\rvert)^{-1}\rvert=1$, so
+$C_K=C_K^0\cdot H$, and, $C_K$ being commutative,
+$[C_K:H]=[C_K^0\cdot H:H]=[C_K^0:C_K^0\cap H]$, which is finite by the first part, $C_K^0\cap H$ being open
+in $C_K^0$. (The splitting $C_K\cong C_K^0\times\R_{>0}$ of Theorem~\ref{thm:idele-class-one-split} is used
+through its section $s$ only.)
 \end{proof}
 
 \begin{theorem}[Universal norms and the connected component]

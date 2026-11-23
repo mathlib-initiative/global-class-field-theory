@@ -82,6 +82,9 @@ UPSTREAM_IMPORTS = [
     "CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NakayamaMap",
     "CFT.RepresentationTheory.Homological.TateCohomology.Shapiro",
     "CFT.RepresentationTheory.Homological.TateCohomology.Induced",
+    "CFT.RepresentationTheory.Homological.TateCohomology.FilteredColimit",
+    "CFT.RepresentationTheory.Homological.TateCohomology.Products",
+    "CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.HerbrandLattice",
     "LocalClassFieldTheory"]
 
 sys.path.insert(0, os.path.join(ROOT, "dashboard"))
