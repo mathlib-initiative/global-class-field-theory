@@ -414,7 +414,9 @@ subring of $K$, and the density of $K$ in $K_v$. (Mathlib.)
 \lean{IsGlobalField.FinitePlace, IsGlobalField.FinitePlace.toHeightOneSpectrum,
   IsGlobalField.FinitePlace.completion, IsGlobalField.FinitePlace.integers,
   IsDedekindDomain.HeightOneSpectrum.toFinitePlace,
-  IsDedekindDomain.HeightOneSpectrum.coe_toFinitePlace}
+  IsDedekindDomain.HeightOneSpectrum.coe_toFinitePlace,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.instIsRankOneDiscrete,
+  IsDedekindDomain.HeightOneSpectrum.instIsDiscreteValuationRingAdicCompletionIntegers}
 \leanok
 \uses{def:finite-place}
 For a field $K$, \texttt{IsGlobalField.FinitePlace K := \{A : ValuationSubring K //
@@ -423,9 +425,13 @@ ring $v$ is a height-one prime (\texttt{toHeightOneSpectrum v : HeightOneSpectru
 completion is \texttt{v.completion := v.toHeightOneSpectrum.adicCompletion K} and
 \texttt{v.integers} its valuation ring (\texttt{abbrev}s). For a Dedekind domain $R$ with fraction
 field $K$, \texttt{HeightOneSpectrum.toFinitePlace v} is the localisation
-\texttt{valuationSubringAtPrime K v}. NSW VIII~\S1: ``the primes $\mathfrak p$ of $k$'' and their
-completions $k_\mathfrak p$; deviation: places are realised as valuation subrings rather than as
-equivalence classes of absolute values (Remark~\ref{rem:lean-conventions}, item 5).
+\texttt{valuationSubringAtPrime K v}, and the completions are discretely valued: the valuation of
+$K_v$ is discrete of rank one (its value group is that of $v$) and $\OO_v$ is a discrete valuation
+ring (two instances; Mathlib has both for every Dedekind $R$, but in its number-field library, so
+they are restated here, next to the completions of finite places). NSW VIII~\S1: ``the primes
+$\mathfrak p$ of $k$'' and their completions $k_\mathfrak p$; deviation: places are realised as
+valuation subrings rather than as equivalence classes of absolute values
+(Remark~\ref{rem:lean-conventions}, item 5).
 \end{definition}
 
 \begin{theorem}[Height-one primes give finite places]
@@ -1790,6 +1796,7 @@ $G_w=\mathtt{MulAction.stabilizer}\ \Gal(L/K)\ w$ (an \texttt{abbrev}). (NSW VII
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuous_algebraMap_of_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.isScalarTower_of_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuousSMul_of_liesOver,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.span_range_algebraMap_eq_top,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.finiteDimensional_of_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.valuativeExtension_of_liesOver,
@@ -1852,16 +1859,69 @@ hence equal (uniqueness of continuous extensions).
 \begin{theorem}[Local degrees]
 \label{thm:local-degree}
 \lean{IsDedekindDomain.HeightOneSpectrum.finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg,
-  IsGlobalField.Place.sum_localDegree_eq}
+  IsGlobalField.Place.sum_localDegree_eq,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers.exists_uniformizer,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.finrank_le_of_liesOver,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers.algebraOfLiesOver,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers.coe_algebraMap_of_liesOver,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers.moduleFinite_of_liesOver,
+  IsGlobalField.FinitePlace.finrank_comap_completion,
+  IsGlobalField.FinitePlace.comap_toFinitePlace_integralClosure,
+  IsGlobalField.FinitePlace.finrank_completion_toFinitePlace,
+  IsGlobalField.FinitePlace.sum_finrank_completion_of_isSeparable,
+  IsGlobalField.FinitePlace.sum_finrank_completion_of_pow_mem,
+  IsGlobalField.Place.localDegree_eq_finrank, IsGlobalField.Place.finsum_comap_eq_inl,
+  IsGlobalField.Place.finsum_comap_eq_inr, IsGlobalField.Place.sum_localDegree_inr_eq,
+  IsGlobalField.Place.sum_localDegree_eq_of_isSeparable,
+  IsGlobalField.Place.sum_localDegree_eq_of_pow_mem, IsGlobalField.Place.localDegree_mul_localDegree,
+  IsGlobalField.Place.sum_localDegree_eq_of_isScalarTower}
 \uses{def:local-extension, def:global-ramification}
+\leanok
 $[L_w:K_v]=e(w|v)f(w|v)$ for finite places, and $\sum_{w\mid v}[L_w:K_v]=[L:K]$ for every place $v$
-of $K$. (NSW VIII~\S1, used in the proof of (8.1.10).)
+of $K$. (NSW VIII~\S1, used in the proof of (8.1.10).) The first holds in the Dedekind form, for any
+Dedekind $A\subseteq B$ with $L/K$ finite (no finiteness of residue fields, no separability); the
+second for every finite $L/K$, separable or not.
 \end{theorem}
 \begin{proof}
-For the first, $\OO_w$ is free of rank $ef$ over $\OO_v$ (complete discrete valuation rings). For the
-second, $L\otimes_KK_v\cong\prod_{w\mid v}L_w$ (finite places: complete the semilocal integral
-closure; Mathlib's \texttt{Ideal.sum\_ramification\_inertia\_eq\_finrank}; infinite places: Mathlib's
-\texttt{NumberField.InfinitePlace.mult} counting).
+\leanok
+\uses{thm:place-action-transitive, def:place-action, def:local-ramification, def:arch-local-field,
+  thm:adic-residue-finite, thm:height-one-to-finite-place, thm:infinite-place-global, thm:ff-units,
+  thm:ff-separating-transcendental, thm:finite-ext-global}
+\emph{First assertion.} $\OO_w$ is a finite $\OO_v$-module: the coordinates in a $K_v$-basis of $L_w$
+are continuous ($K_v$ is complete, $L_w$ a finite-dimensional Hausdorff $K_v$-vector space), so they
+map $c\,\OO_w$ into $\OO_v^n$ for some $c\in K_v^\times$, and $\OO_v$ is noetherian; no separability
+is needed (this is where completeness enters). It is torsion-free, hence flat, over the discrete
+valuation ring $\OO_v$, with $\mathfrak m_w$ the only prime over $\mathfrak m_v$, so
+$[L_w:K_v]=[\OO_w:\OO_v]=e(\mathfrak m_w|\OO_v)f(\mathfrak m_w|\OO_v)$ (Mathlib's
+\texttt{Ideal.sum\_ramification\_inertia\_eq\_finrank}). As $w=v^{e(w|v)}$ on $K_v$, a uniformiser
+of $\OO_v$ has $w$-valuation $e(w|v)$, so $\mathfrak m_v\OO_w=\mathfrak m_w^{e(w|v)}$; the residue
+fields are $A/v$ and $B/w$ (Theorem~\ref{thm:adic-residue-finite}), compatibly, so the local inertia
+degree is $f(w|v)$.
+
+\emph{Second assertion.} Infinite places: $K$ is then a number field
+(Theorem~\ref{thm:infinite-place-global}) and this is Mathlib's sum of the archimedean inertia
+degrees \texttt{NumberField.InfinitePlace.sum\_inertiaDeg\_eq\_finrank} ($[L_w:K_v]\in\{1,2\}$,
+counted by $\mathrm{mult}$). Finite places and $L/K$ separable: the integral closure $B$ of the
+discrete valuation ring $v$ in $L$ is a Dedekind domain, finite and free over $v$, whose primes $Q$
+over $\mathfrak m_v$ are exactly the places $B_Q$ over $v$
+(Theorem~\ref{thm:place-action-transitive}); the completion of $L$ at the place $B_Q$ is its
+completion at $Q$, $K_v$-linearly (Theorem~\ref{thm:height-one-to-finite-place}), so by the first
+assertion $\sum_{w\mid v}[L_w:K_v]=\sum_Q e(Q)f(Q)=[B:v]=[L:K]$. General $L/K$, by induction on
+$[L:K]$: local degrees are multiplicative in towers $K\subseteq M\subseteq L$, so the formula for
+$M/K$ and for $L/M$ gives it for $L/K$ (group the $w\mid v$ by $w|_M$). If $L/K$ is inseparable, $K$
+has characteristic $p>0$ and $M=K(L^p)\ne L$, as a finite extension $L/K$ with $L=K(L^p)$ is
+separable (Theorem~\ref{thm:ff-units}); the formula holds for $M/K$ by induction, and for $L/M$
+as follows. Write $L=L^p(t)$ for a separating transcendental $t$
+(Theorems~\ref{thm:ff-separating-transcendental}, \ref{thm:ff-units}). Every element of $M$ is a
+$p$-th power in $L$, since otherwise $L=L^p(x)\subseteq M$; so a uniformiser $\pi$ of a place $u$ of
+$M$ is $y^p$ with $y\in L\setminus M$, $L=M(y)$ has degree $\le p$, $L/M$ is purely inseparable with
+a single place $w\mid u$ (Theorem~\ref{thm:place-action-transitive}), and
+$p\le[L_w:M_u]\le[L:M]\le p$: $X^p-\pi$ is irreducible over $M_u$ ($\pi$ is not a $p$-th power in
+$M_u$, its valuation being $1$), and $L$ spans $L_w$ over $M_u$ (the argument of
+Definition~\ref{def:local-extension}). Deviation from NSW: NSW's
+$L\otimes_KK_v\cong\prod_{w\mid v}L_w$ is used for separable $L/K$; the inseparable steps use that
+$[L:L^p]=p$ for a global field of characteristic $p$ --- for a non-excellent discrete valuation ring
+the local degrees in a purely inseparable extension can be too small.
 \end{proof}
 
 \begin{theorem}[Restriction from local to global Galois groups]
@@ -1936,6 +1996,7 @@ is $w$-continuous and extends to $L_w$, giving $[L_w:K_v]$ automorphisms, so $L_
 \label{def:global-ramification}
 \lean{IsGlobalField.FinitePlace.ramificationIdx, IsGlobalField.FinitePlace.inertiaDeg,
   IsGlobalField.FinitePlace.IsUnramifiedIn}
+\leanok
 \uses{def:place-action}
 For a finite place $w$ of $L$ over $v=w|_K$: $e(w|v)$ and $f(w|v)$ are Mathlib's
 \texttt{Ideal.ramificationIdx}/\texttt{Ideal.inertiaDeg} of $\mathfrak m_w$ over the local map
@@ -2082,10 +2143,13 @@ for both kinds of global fields.
 \lean{NumberField.InfinitePlace.LiesOver, AbsoluteValue.Completion.algebraOfLiesOver,
   NumberField.InfinitePlace.IsRamified.finrank_eq_two, NumberField.InfinitePlace.IsUnramified.finrank_eq_one,
   NumberField.InfinitePlace.IsUnramified, NumberField.InfinitePlace.isUnramified_iff_stabilizer_eq_bot,
-  NumberField.InfinitePlace.not_isUnramified_iff_card_stabilizer_eq_two}
+  NumberField.InfinitePlace.not_isUnramified_iff_card_stabilizer_eq_two,
+  NumberField.InfinitePlace.inertiaDeg_eq_finrank, NumberField.InfinitePlace.sum_inertiaDeg_eq_finrank}
 \leanok
 For $w\mid v$ infinite places: the algebra $K_v\to L_w$, $[L_w:K_v]\in\{1,2\}$ ($2$ iff $v$ real and
-$w$ complex), and the stabiliser of $w$ in $\Gal(L/K)$ is trivial, resp.\ of order $2$. (Mathlib.)
+$w$ complex), and the stabiliser of $w$ in $\Gal(L/K)$ is trivial, resp.\ of order $2$; for number
+fields, $\sum_{w\mid v}[L_w:K_v]=[L:K]$ (the archimedean inertia degree is the local degree for any
+compatible algebra). (Mathlib.)
 \end{definition}
 
 \begin{theorem}[Archimedean decomposition groups]
@@ -2311,12 +2375,42 @@ The long exact sequence gives $0\to K^\times\to J_K\to C_L^G\to H^1(G,L^\times)=
 
 \begin{definition}[Local factors]
 \label{def:local-factor-rep}
-\lean{IsGlobalField.IdeleGroup.localFactorRep, IsGlobalField.IdeleGroup.localUnitsRep}
+\lean{IsGlobalField.IdeleGroup.localFactorRep, IsGlobalField.IdeleGroup.localUnitsRep,
+  IsGlobalField.IdeleGroup.localFactor, IsGlobalField.IdeleGroup.localUnits,
+  IsGlobalField.IdeleGroup.mem_localFactor_iff, IsGlobalField.IdeleGroup.mem_localUnits_iff,
+  IsGlobalField.IdeleGroup.component_smul, IsGlobalField.IdeleGroup.component_smul_mem_units,
+  IsGlobalField.IdeleGroup.smul_mem_localFactor, IsGlobalField.IdeleGroup.smul_mem_localUnits,
+  IsGlobalField.IdeleGroup.localFactor.instMulDistribMulAction,
+  IsGlobalField.IdeleGroup.localFactor.val_smul,
+  IsGlobalField.IdeleGroup.localUnits.instMulDistribMulAction,
+  IsGlobalField.IdeleGroup.localUnits.val_smul}
+\leanok
 \uses{def:idele-galois-action, def:place-action}
 For a place $v$ of $K$: $J_L(v)=\prod_{w\mid v}L_w^\times$ and $U_L(v)=\prod_{w\mid v}\OO_w^\times$
 ($U_L(v)=J_L(v)$ for infinite $v$), as objects of \texttt{Rep ℤ Gal(L/K)}. (NSW VIII~\S1:
 $I_K(\mathfrak p)$, $U_K(\mathfrak p)$.)
+In Lean, $J_L(v)$ and $U_L(v)$ are the subgroups \texttt{IdeleGroup.localFactor K L v} and
+\texttt{IdeleGroup.localUnits K L v} of $J_L$: the id\`eles $x$ with $x_w=1$ for every $w\nmid v$,
+resp.\ moreover $x_w\in\OO_w^\times$ for every $w\mid v$. They carry the restriction of the action of
+Definition~\ref{def:idele-galois-action} (\texttt{localFactor.instMulDistribMulAction},
+\texttt{localUnits.instMulDistribMulAction}, pinned by the \texttt{rfl} lemmas
+\texttt{localFactor.val\_smul}, \texttt{localUnits.val\_smul}) and are made representations by
+\texttt{Rep.ofMulDistribMulAction}. Only $[L:K]<\infty$ is needed (for $w\mapsto w|_K$); neither
+that $L/K$ is Galois nor that $L$ is global.
 \end{definition}
+\begin{proof}
+\leanok
+The two subgroups are $\Gal(L/K)$-stable. By construction of the action,
+$(\sigma x)_w=\sigma_{\sigma^{-1}w}(x_{\sigma^{-1}w})$ (\texttt{IdeleGroup.component\_smul}), and
+$\sigma^{-1}w$ lies over $v$ iff $w$ does, since $(\sigma w)|_K=w|_K$
+(\texttt{Place.comap\_smul}, Definition~\ref{def:place-action}). So if $x_{w'}=1$ for every
+$w'\nmid v$, then $(\sigma x)_w=\sigma_{\sigma^{-1}w}(1)=1$ for every $w\nmid v$
+(\texttt{smul\_mem\_localFactor}); and if $x_{\sigma^{-1}w}\in\OO_{\sigma^{-1}w}^\times$, then
+$(\sigma x)_w\in\OO_w^\times$, because the ring isomorphism $\sigma_{\sigma^{-1}w}$ maps
+$\OO_{\sigma^{-1}w}$ into $\OO_w$ and $(\sigma x)^{-1}=\sigma(x^{-1})$
+(\texttt{component\_smul\_mem\_units}, \texttt{smul\_mem\_localUnits}). The axioms of a
+\texttt{MulDistribMulAction} on the subgroups are those of the action on $J_L$.
+\end{proof}
 
 \begin{theorem}[Local factors are coinduced]
 \label{thm:local-factor-induced}
@@ -4475,15 +4569,77 @@ $K_v$); and $\alpha_v>0$ at the real places of $\mathfrak m_\infty$ is open by c
 $\alpha\mapsto\alpha_v\in K_v\cong\R$.
 \end{proof}
 
+\begin{definition}[Higher unit groups of a local field (local-cft)]
+\label{def:local-higher-units}
+\lean{LocalField.higherUnitGroup, LocalField.mem_higherUnitGroup_iff,
+  LocalField.exists_higherUnitGroup_le}
+\uses{def:local-field}
+\leanok
+The higher unit groups $U_K^{(n)}=\{x\in K^\times:v(x)=1,\ v(x-1)\le v(\varpi)^n\}$ of a nonarchimedean
+local field $K$, $\varpi$ its chosen uniformiser (for $n\ge1$ the condition $v(x)=1$ is automatic,
+\texttt{mem\_higherUnitGroup\_iff}); every open subgroup of $K^\times$ contains some $U_K^{(n+1)}$
+(\texttt{exists\_higherUnitGroup\_le}). (local-cft.)
+\end{definition}
+
 \begin{theorem}[Congruence subgroups are cofinal]
 \label{thm:congruence-subgroups-basis}
-\lean{NumberField.Modulus.exists_congruenceSubgroup_le}
+\lean{NumberField.Modulus.exists_congruenceSubgroup_le,
+  IsGlobalField.IdeleGroup.component_ofCompletion_self,
+  IsGlobalField.IdeleGroup.component_ofCompletion_of_ne,
+  IsGlobalField.IdeleGroup.exists_finset_forall_mem_of_mem_nhds_one,
+  IsGlobalField.IdeleGroup.exists_finset_forall_mem_of_isOpen,
+  NumberField.InfinitePlace.Completion.mem_of_isOpen}
 \uses{def:congruence-subgroup, thm:existence-compact}
-Every open subgroup of finite index of $C_K$ contains some $C_K^\mathfrak m$. (NSW (8.3.14) proof.)
+\leanok
+Every open subgroup of finite index of $C_K$ contains some $C_K^\mathfrak m$. (NSW (8.3.14) proof.) On the
+way: an open subgroup $U$ of $J_K$ is cut out, on the id\`eles which are units at every place, by the
+components at finitely many places (\texttt{IdeleGroup.exists\_finset\_forall\_mem\_of\_isOpen}): for a finite
+set $I$ of places, such an id\`ele $\alpha$ lies in $U$ as soon as the id\`eles $\alpha_v$ (at $v$, $1$
+elsewhere) do for $v\in I$; and an open subgroup of $K_w^\times$ at an infinite place $w$ contains $\R_{>0}$
+if $w$ is real and is all of $K_w^\times\cong\C^\times$ if $w$ is complex
+(\texttt{InfinitePlace.Completion.mem\_of\_isOpen}).
 \end{theorem}
 \begin{proof}
+\uses{thm:idele-topology, def:s-ideles, def:place, def:infinite-place, def:local-higher-units,
+  thm:finite-place-local-field, thm:nf-places}
+\leanok
 NSW: the preimage in $J_K$ contains a product $\prod_vV_v$ with $V_v$ open in $U_v$, equal to $\OO_v^\times$
 almost everywhere, and $V_v\supseteq\R_{>0}$ (resp.\ $\C^\times$) at infinite places.
+
+In detail. Let $H'\le J_K$ be the preimage of $H$, an open subgroup.
+
+(1) $J_K$ is the restricted product of the $K_v^\times$ with respect to the open subgroups $\OO_v^\times$
+(Theorem~\ref{thm:idele-topology}: \texttt{IdeleGroup.homeomorphRestrictedProduct}). There a neighbourhood
+of $1$ is the image of a neighbourhood of $1$ in $\prod_v\OO_v^\times$ (Mathlib's lemma
+\texttt{nhds\_eq\_map\_structureMap} on restricted products), and the latter contains a box
+$\prod_{v\in I}t_v\times\prod_{v\notin I}\OO_v^\times$ of the product topology, $I$ a finite set of places. So
+$H'$ contains every id\`ele which is a unit at every place and $1$ at the places of $I$ (this is
+\texttt{exists\_finset\_forall\_mem\_of\_mem\_nhds\_one}).
+
+(2) If such a unit id\`ele $\alpha$ has $\alpha_v\in H'$ (as the id\`ele $\alpha_v$ at $v$, $1$ elsewhere) for
+every $v\in I$, then $\alpha=(\alpha\gamma^{-1})\gamma$ with $\gamma=\prod_{v\in I}\alpha_v\in H'$, and
+$\alpha\gamma^{-1}$ is a unit id\`ele which is $1$ at the places of $I$ (\texttt{component\_ofCompletion\_self},
+\texttt{component\_ofCompletion\_of\_ne}), so lies in $H'$ by (1).
+
+(3) At a finite place $w$, $H'\cap K_w^\times$ is an open subgroup of $K_w^\times$ (the embedding
+$K_w^\times\to J_K$ is continuous), so it contains a higher unit group $U_w^{(n+1)}$
+(Definition~\ref{def:local-higher-units}, $K_w$ being a local field, Theorem~\ref{thm:finite-place-local-field});
+as $v(\varpi^{n+1})=e^k$ for some $k\in\Z$, it contains every $u\in K_w^\times$ with $v(u-1)\le e^{-N_w}$,
+$N_w=\max(-k,0)$.
+
+(4) At an infinite place $w$, the open subgroup $M=H'\cap K_w^\times$ is closed, so it contains the image of
+every continuous homomorphism from a connected group: at a real place, of $\R_{>0}=\R_{\ge0}^\times\to K_w^\times$,
+the inverse of $K_w\cong\R$, which hits every $x>0$ ($\R_{>0}$ is connected,
+Theorem~\ref{thm:existence-compact}); at a complex place, of $\C^\times\cong K_w^\times$ ($\C^\times$ is
+connected).
+
+(5) Let $\mathfrak m_f=\prod_\mathfrak p\mathfrak p^{N_\mathfrak p+1}$, the product over the primes
+$\mathfrak p$ whose places lie in $I$, and $\mathfrak m_\infty$ the set of all real places. The exponent of such
+a $\mathfrak p$ in $\mathfrak m_f$ is at least $N_\mathfrak p+1\ge1$, so an id\`ele $\alpha$ of the subgroup
+defining $C_K^\mathfrak m$ is a unit at every place, has $v(\alpha_\mathfrak p-1)\le e^{-N_\mathfrak p-1}$ at
+these primes and $\alpha_w>0$ at the real places; by (2)--(4), $\alpha\in H'$. Hence $C_K^\mathfrak m\le H$.
+Only the openness of $H$ is used; for a number field every open subgroup of $C_K$ has finite index anyway
+(Theorem~\ref{thm:existence-compact}).
 \end{proof}
 
 \begin{theorem}[Id\`ele classes and ray classes]

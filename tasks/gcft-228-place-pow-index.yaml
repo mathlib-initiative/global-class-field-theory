@@ -115,11 +115,12 @@ notes: |
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
 
   gcft-228 worker (2026-11-23). Complete: the node is axiom-clean and carries `\leanok` (statement and
-  proof) since the merge of `main` @ 77eae64 after the review — the first round was complete under
-  the "Pending upstream" convention (TechDebt.md Part II), the pin bump (local-cft 06df5981) then
-  landed both pending proposals; see MERGE WITH MAIN AFTER THE REVIEW.
+  proof) since the first merge of `main` after the review (@ 77eae64; a second merge took `main` @
+  d6963b1) — the first round was complete under the "Pending upstream" convention (TechDebt.md
+  Part II), the pin bump (local-cft 06df5981) then landed both pending proposals; see MERGE WITH
+  MAIN AFTER THE REVIEW.
   - PROVED. `IsGlobalField.Place.index_range_powMonoidHom` has no textual sorry any more; census 255 ->
-    254 on the branch's base, 230 -> 229 on the final merged tree (`main` @ 77eae64 + gcft-228).
+    254 on the branch's base, 217 -> 216 on the final merged tree (`main` @ d6963b1 + gcft-228).
     Statement unchanged. Ten new helpers, all in GlobalClassFieldTheory/SecondInequality/LocalIndices.lean,
     anchored `-- blueprint: thm:local-pow-index` and listed in that node's \lean{}:
     IsGlobalField.FinitePlace.{index_range_powMonoidHom, natCard_residueField_completion},
@@ -188,13 +189,15 @@ notes: |
     local-cft PR #4, adopted at the pin bump and its directory deleted on `main`; the README edits of
     the first round (the regenerated adoption diffs, commits b71204c/baf8798) went with the deletion
     at the merge (modify/delete resolved by `git rm`). No proposal filed or touched by the revision.
-    (ii) Mathlib upstream suggestion S52 (dashboard/upstream-suggestions.md, index row + section;
-    TechDebt.md Part IV M43): the seven Mathlib-shaped helpers; import-minimal `module` probe
+    (ii) Mathlib upstream suggestion S53 (dashboard/upstream-suggestions.md, index row + section;
+    TechDebt.md Part IV M44): the seven Mathlib-shaped helpers; import-minimal `module` probe
     (7 imports) elaborates, axiom-clean; `exact?` under `import Mathlib` fails on all six statements
     probed. Numbering: S49 at commit b71204c, S50 since the merge with `main` @ e5f6962 (gcft-124 had
     taken S49), S52 since the merge with `main` @ 77eae64 (gcft-325 and gcft-151 had taken S50 and
-    S51); the review numbered its TODO M41, renumbered M43 at that merge (gcft-325 and gcft-151 had
-    taken M41 and M42) — "S50"/"M41" in the review entry and in commits before the merge mean S52/M43.
+    S51), S53 since the merge with `main` @ d6963b1 (gcft-334 had taken S52); the review numbered its
+    TODO M41, renumbered M43 at the first of those merges (gcft-325 and gcft-151 had taken M41 and
+    M42) and M44 at the second (gcft-334 had taken M43) — "S50"/"M41" in the review entry and in
+    commits before the merges, "S52"/"M43" in the first merge commit 273075f, mean S53/M44.
   - MERGES WITH MAIN. `main` moved twice during the first round. (1) @ 01db45a (gcft-195, gcft-149, the
     gcft-227 third review): conflicts only in dashboard/SUMMARY.md and scripts/.sorry-baseline, both
     regenerated (248 = main's 249 − 1); merged-tree lake build green (10984 jobs, 0 own-module
@@ -211,10 +214,10 @@ notes: |
     first-round validation, made the branch's own tree fail to build (`LocalIndices.lean:110:8:
     'LocalField.index_range_powMonoidHom' has already been declared`) until `main`'s adoption is
     merged.
-  - MERGE WITH MAIN AFTER THE REVIEW (merge commit on top of f70ca9b, the review's ledger commit):
-    ONE merge of `main` @ 77eae64 (= the pin bump 7b7a932 + gcft-325 deff103 + gcft-163 75c38fe +
+  - MERGES WITH MAIN AFTER THE REVIEW. (1) Merge commit 273075f on top of f70ca9b (the review's
+    ledger commit): `main` @ 77eae64 (= the pin bump 7b7a932 + gcft-325 deff103 + gcft-163 75c38fe +
     gcft-151 77eae64; attempts against deff103 and 75c38fe were aborted when `main` moved, so that
-    one merge commit takes the latest `main`). Conflicts and resolutions:
+    one merge commit takes all of them). Conflicts and resolutions:
     blueprint/src/content.tex — thm:local-pow-index, see BLUEPRINT; upstream/local-cft/0003-.../README.md
     — modify/delete, `main`'s deletion taken; dashboard/upstream-suggestions.md — gcft-325 and
     gcft-151 had taken S50 and S51, so main's rows and sections first and this task's entry
@@ -229,16 +232,27 @@ notes: |
     auto-merged (main's deletion of the sorried `LocalField.index_range_powMonoidHom` copy above the
     branch's helpers); the review's optional polish added in the merge: the module docstring's
     `## Main statements` names the ten helpers (docstring only, no proof touched). No other file
-    conflicted.
-  - FINAL VALIDATION on the merged tree (`main` @ 77eae64 + gcft-228): `lake build` green (11012
-    jobs, 0 own-module warnings, 177 sorry notices); `python3 dashboard/generate.py` -> 229 sorries
-    in 38 files (LocalIndices sorry-free); `python3 scripts/sorry_census.py --set-baseline` -> 229;
-    `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 229 <= 229; dashboard fresh,
-    0 open proposals; aggregator OK; AXIOM SWEEP PASS 1943 decls / 222 use sorryAx = main's
-    1930 / 223 + 13 constants − 1 sorryAx user; anchoring and naming OK; 0 own-module warnings;
+    conflicted. Validated on its tree before the commit: gate PASS (census 229 <= 229, AXIOM SWEEP
+    1943 decls / 222 sorryAx, 177 notices, 0 own-module warnings), dag --lean OK (100 \leanok nodes),
+    uses walk 0 real unreachable pairs. (2) `main` moved again meanwhile (gcft-334, gcft-168,
+    gcft-145), so a second merge commit takes `main` @ d6963b1: conflicts in bookkeeping only —
+    dashboard/upstream-suggestions.md (gcft-334 had taken S52: this task's entry renumbered S53,
+    -> M44), dashboard/SUMMARY.md and scripts/.sorry-baseline (regenerated / re-set: 216 = main's
+    217 − 1) and TechDebt.md (union rule: main's gcft-145 second-review paragraph + a new labelled
+    Sync addendum, the first merge's addendum kept verbatim in a second labelled merge entry, frontier
+    row re-synced, Part III main's entries then the gcft-228 review entry and both merge entries,
+    Part IV main's M43 then this task's M44; checked by the same script);
+    IdealTheoretic/CongruenceSubgroup.lean (gcft-334's +250 lines vs this branch's move of
+    `LocalField.addVal_eq_neg_log`) auto-merged and builds; content.tex auto-merged.
+  - FINAL VALIDATION on the merged tree (`main` @ d6963b1 + gcft-228): `lake build` green (11012
+    jobs, 0 own-module warnings, 172 sorry notices); `python3 dashboard/generate.py` -> 216 sorries
+    in 36 files (LocalIndices sorry-free); `python3 scripts/sorry_census.py --set-baseline` -> 216;
+    `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 216 <= 216; dashboard fresh,
+    0 open proposals; aggregator OK; AXIOM SWEEP PASS 2017 decls / 217 use sorryAx = main's
+    2004 / 218 + 13 constants − 1 sorryAx user; anchoring and naming OK; 0 own-module warnings;
     0 strict sites; pins OK cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0);
-    `python3 scripts/blueprint_dag_check.py --lean` -> OK (100 \leanok nodes = 43 reused + 57
-    proved in-repo, main 99; all 830 \leanok names resolve); `python3 scripts/blueprint_uses_walk.py`
+    `python3 scripts/blueprint_dag_check.py --lean` -> OK (105 \leanok nodes = 44 reused + 61
+    proved in-repo, main 104; all 881 \leanok names resolve); `python3 scripts/blueprint_uses_walk.py`
     -> 0 real unreachable pairs (main's 5 aux-cache artifacts; exit 1 from the 7 pre-existing
     upstream \lean{} names that are not constants); `--decl` on the eleven names: every edge
     same-node or direct; `#print axioms` on the eleven: [propext, Classical.choice, Quot.sound].
