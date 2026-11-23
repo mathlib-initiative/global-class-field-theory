@@ -64,6 +64,18 @@ induces `N_{L/K} : C_L → C_K`.
   `𝒪_v` into `𝒪_w` and is functorial in `σ`;
   `WithVal.uniformContinuous_congr`: a ring isomorphism carrying one valuation to another is
   uniformly continuous.
+* `IsGlobalField.AdeleRing.smul_map`, `IsGlobalField.IdeleGroup.smul_map`,
+  `IsGlobalField.AdeleRing.exists_map_eq_of_forall_smul_eq`,
+  `IsGlobalField.IdeleGroup.exists_map_eq_of_forall_smul_eq`: for `L / K` finite Galois, the
+  `Gal(L/K)`-invariant adèles and idèles of `L` are those of `K`, whence the isomorphism
+  `IsGlobalField.IdeleGroup.galRepInvariantsEquiv` (pinned by
+  `IsGlobalField.IdeleGroup.galRepInvariantsEquiv_symm_apply`); on the way
+  `IsGlobalField.Place.mem_range_algebraMap_of_forall_completionEquivOfSMulEq` (`L_w^{G_w} = K_v`),
+  `IsGlobalField.Place.exists_completionEquivOfSMulEq_eq` (every `τ ∈ Gal(L_w/K_v)` is some `σ_w`),
+  `IsGlobalField.Place.completionEquivOfSMulEq_algebraMap_of_liesOver` (`σ_w` is the identity on
+  `K_v`), `IsGlobalField.Place.algebraMap_mem_integers_iff_of_liesOver` (`𝒪_w ∩ K_v = 𝒪_v`) and
+  `IsGlobalField.AdeleRing.exists_algebraMap_eq_of_forall_smul_eq` (the components of an invariant
+  adèle at the places over `v` are one element of `K_v`).
 * `IsGlobalField.IdeleClassGroup.shortComplex_shortExact`: `0 → Lˣ → J_L → C_L → 0` is exact; on
   the way `IsGlobalField.Place.instNonempty` (a global field has a place),
   `IsGlobalField.AdeleRing.instNontrivial` and `IsGlobalField.IdeleGroup.unitEmbedding_injective`
@@ -119,6 +131,19 @@ Each `σ` acts continuously on `𝔸_L`, as a restricted-product map of continuo
 (`RestrictedProduct.mapAlong_continuous`, as for `AdeleRing.continuous_map`), hence on `J_L`
 (`Units.continuous_iff`); these are the `ContinuousConstSMul` instances, so that Mathlib's
 `Homeomorph.smul σ` is the homeomorphism of `σ`.
+The invariants `J_L^G = J_K` (`thm:idele-invariants`) need neither a global field nor anything
+beyond a finite Galois extension `L / K`. An invariant adèle `a` has `a_{σw} = σ_w(a_w)`, so its
+component at a place `w` over `v` is fixed by the extensions `σ_w` of the elements of the
+decomposition group `G_w`; every element of `Gal(L_w/K_v)` is such a `σ_w` (by restriction to `L`
+and density at finite places, `FinitePlace.restrictDecompositionGroup`; by construction at
+infinite places, `NumberField.InfinitePlace.decompositionGroupMulEquivGal`), and `L_w / K_v` is
+Galois (`Place.isGalois_completion`, `thm:decomposition-equiv-local-galois`), so `a_w ∈ K_v`.
+The components at the places over one `v` agree, as `σ_w` is the identity on `K_v` and `Gal(L/K)`
+is transitive on them, and the resulting family is integral at almost all `v` because
+`𝒪_w ∩ K_v = 𝒪_v`. Idèles follow from adèles (`y` and `y⁻¹` are invariant together), by
+injectivity of `𝔸_K → 𝔸_L`. The dependent-type transports along equations of places are the two
+`rfl` lemmas `Place.completionEquivOfSMulEq_apply_congr` and
+`Place.algebraMap_completion_apply_congr`.
 The idèle class sequence `0 → Lˣ → J_L → C_L → 0` is exact at `J_L` and on the right by the
 definition of `C_L` as a quotient; on the left it needs `𝔸_L ≠ 0`, i.e. a place of `L`
 (`Place.instNonempty`: an infinite place of a number field, and for a function field a place over
@@ -714,18 +739,239 @@ theorem IdeleGroup.galAction_principalSubgroup [IsGlobalField L] (σ : Gal(L/K))
     exact ⟨_, ⟨σ⁻¹ • x, rfl⟩, by
       rw [MulDistribMulAction.toMonoidHom_apply, IdeleGroup.smul_unitEmbedding, smul_inv_smul]⟩
 
+/-- Transport of `σ_u : L_u → L_w` along an equation of places `u = u'`, for the components of a
+family `x = (x_v)_v`: `σ_u(x_u) = σ_{u'}(x_{u'})`. (Not in NSW; dependent-type bookkeeping.) -/
+-- blueprint: thm:idele-invariants
+theorem Place.completionEquivOfSMulEq_apply_congr (x : ∀ v : Place L, v.completion)
+    (σ : Gal(L/K)) {u u' w : Place L} (hu : u = u') (h : σ • u = w) (h' : σ • u' = w) :
+    Place.completionEquivOfSMulEq σ h (x u) = Place.completionEquivOfSMulEq σ h' (x u') := by
+  subst hu
+  rfl
+
+/-- Transport of `K_v → L_w` along an equation `v = v'` of places of `K` below `w`, for the
+components of a family `x = (x_v)_v`. (Not in NSW; dependent-type bookkeeping.) -/
+-- blueprint: thm:idele-invariants
+theorem Place.algebraMap_completion_apply_congr [Algebra.IsAlgebraic K L]
+    (x : ∀ v : Place K, v.completion) {v v' : Place K} (hv : v = v') (w : Place L)
+    [w.LiesOver v] [w.LiesOver v'] :
+    algebraMap v.completion w.completion (x v) = algebraMap v'.completion w.completion (x v') := by
+  subst hv
+  rfl
+
+/-- For places `u` and `w = σ u` of `L` over a place `v` of `K`, the extension
+`σ_u : L_u → L_w` of `σ ∈ Gal(L/K)` is `K_v`-linear: it is the identity on `K_v`. Both sides are
+continuous in `x ∈ K_v` (`Place.continuous_completionEquivOfSMulEq`,
+`Place.continuousSMul_completion`) and agree on the dense subfield `K` of `K_v`
+(`Place.denseRange_algebraMap`), where `σ` is the identity
+(`Place.algebraMap_completion_algebraMap`, `Place.completionEquivOfSMulEq_algebraMap`). (NSW
+VIII §1, implicit: `σ : K_𝔓 → K_{σ𝔓}` is an isomorphism over `k_𝔭`.) -/
+-- blueprint: thm:idele-invariants
+theorem Place.completionEquivOfSMulEq_algebraMap_of_liesOver [Algebra.IsAlgebraic K L]
+    (σ : Gal(L/K)) {u w : Place L} (h : σ • u = w) (v : Place K) [u.LiesOver v] [w.LiesOver v]
+    (x : v.completion) :
+    Place.completionEquivOfSMulEq σ h (algebraMap v.completion u.completion x) =
+      algebraMap v.completion w.completion x := by
+  refine congrFun ((Place.denseRange_algebraMap v).equalizer
+    ((Place.continuous_completionEquivOfSMulEq σ h).comp
+      (continuous_algebraMap v.completion u.completion))
+    (continuous_algebraMap v.completion w.completion) (funext fun k => ?_)) x
+  simp only [Function.comp_apply, Place.algebraMap_completion_algebraMap,
+    Place.completionEquivOfSMulEq_algebraMap, AlgEquiv.commutes]
+
+/-- For `L / K` finite Galois and a place `w` of `L` over `v = w|_K`, every `K_v`-automorphism `τ`
+of `L_w` is the extension `σ_w` of an element `σ` of the decomposition group `G_w`. At a finite
+place, `σ = τ|_L` (`FinitePlace.restrictDecompositionGroup`), and the continuous maps `τ`
+(`FinitePlace.continuous_algEquiv_completion`) and `σ_w` agree on the dense subfield `L`
+(`FinitePlace.restrictDecompositionGroup_commutes`, `Place.completionEquivOfSMulEq_algebraMap`);
+at an infinite place, `τ` is the continuous extension of
+`σ = (NumberField.InfinitePlace.decompositionGroupMulEquivGal w).symm τ`, which is `σ_w` by
+construction. (NSW VIII §1: `G(K_𝔓|k_𝔭) = G_𝔓(K|k)`.) -/
+-- blueprint: thm:idele-invariants
+theorem Place.exists_completionEquivOfSMulEq_eq [FiniteDimensional K L] [IsGalois K L] :
+    ∀ (w : Place L) (τ : Gal(w.completion/(w.comap K).completion)),
+      ∃ (σ : Gal(L/K)) (h : σ • w = w), ∀ y, τ y = Place.completionEquivOfSMulEq σ h y
+  | .inl w, τ => by
+    let σ := FinitePlace.restrictDecompositionGroup K w τ
+    refine ⟨σ, σ.property, congrFun (?_ : (τ : w.completion → w.completion) =
+      Place.completionEquivOfSMulEq (σ : Gal(L/K)) σ.property)⟩
+    refine (IsDedekindDomain.HeightOneSpectrum.denseRange_algebraMap L
+      w.toHeightOneSpectrum).equalizer (β := w.completion) (γ := w.completion)
+      (FinitePlace.continuous_algEquiv_completion τ)
+      (Place.continuous_completionEquivOfSMulEq _ σ.property) (funext fun x => ?_)
+    exact (FinitePlace.restrictDecompositionGroup_commutes K w τ x).symm.trans
+      (Place.completionEquivOfSMulEq_algebraMap (σ : Gal(L/K)) σ.property x).symm
+  | .inr w, τ => by
+    let σ := (NumberField.InfinitePlace.decompositionGroupMulEquivGal w).symm τ
+    refine ⟨σ, congrArg Sum.inr (MulAction.mem_stabilizer_iff.1 σ.property), fun y => ?_⟩
+    rw [← MulEquiv.apply_symm_apply (NumberField.InfinitePlace.decompositionGroupMulEquivGal w) τ]
+    rfl
+
+/-- For `L / K` finite Galois and a place `w` of `L` over `v = w|_K`, an element of `L_w` fixed by
+the extensions `σ_w` of the elements `σ` of the decomposition group `G_w` lies in `K_v`: `L_w / K_v`
+is Galois (`Place.isGalois_completion`), and every element of `Gal(L_w / K_v)` is some `σ_w`
+(`Place.exists_completionEquivOfSMulEq_eq`). (NSW VIII §1, implicit: `K_𝔓^{G_𝔓} = k_𝔭`.) -/
+-- blueprint: thm:idele-invariants
+theorem Place.mem_range_algebraMap_of_forall_completionEquivOfSMulEq [FiniteDimensional K L]
+    [IsGalois K L] (w : Place L) {y : w.completion}
+    (hy : ∀ (σ : Gal(L/K)) (h : σ • w = w), Place.completionEquivOfSMulEq σ h y = y) :
+    y ∈ Set.range (algebraMap (w.comap K).completion w.completion) := by
+  refine (IsGalois.mem_range_algebraMap_iff_fixed y).2 fun τ => ?_
+  obtain ⟨σ, h, hτ⟩ := Place.exists_completionEquivOfSMulEq_eq w τ
+  rw [hτ, hy]
+
+/-- For finite places `w ∣ v`, an element `x ∈ K_v` is integral iff its image in `L_w` is: the
+valuation of `L_w` restricts to the `e(w|v)`-th power of that of `K_v`
+(`IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_liesOver`), with `e(w|v) > 0`, so
+`|x|_v ≤ 1` iff `|x|_w ≤ 1`. (NSW VIII §1, implicit: `𝒪_𝔓 ∩ k_𝔭 = 𝒪_𝔭`.) -/
+-- blueprint: thm:idele-invariants
+theorem FinitePlace.algebraMap_mem_integers_iff_of_liesOver {v : FinitePlace K}
+    {w : FinitePlace L} [w.LiesOver v] {x : v.completion} :
+    algebraMap v.completion w.completion x ∈ w.integers ↔ x ∈ v.integers := by
+  let := FinitePlace.algebraOfLiesOver v w
+  rw [IsDedekindDomain.HeightOneSpectrum.mem_adicCompletionIntegers,
+    IsDedekindDomain.HeightOneSpectrum.mem_adicCompletionIntegers,
+    ← IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_liesOver K L v.toHeightOneSpectrum
+      w.toHeightOneSpectrum x]
+  exact pow_le_one_iff (Ideal.ramificationIdx_pos_of_isDedekindDomain'
+    w.toHeightOneSpectrum.asIdeal v.toHeightOneSpectrum.ne_bot).ne'
+
+/-- For places `w ∣ v`, an element `x ∈ K_v` is integral iff its image in `L_w` is:
+`FinitePlace.algebraMap_mem_integers_iff_of_liesOver` at finite places, while `𝒪_v = K_v` and
+`𝒪_w = L_w` at infinite places. (NSW VIII §1, implicit.) -/
+-- blueprint: thm:idele-invariants
+theorem Place.algebraMap_mem_integers_iff_of_liesOver [Algebra.IsAlgebraic K L] {v : Place K}
+    {w : Place L} [w.LiesOver v] {x : v.completion} :
+    algebraMap v.completion w.completion x ∈ w.integers ↔ x ∈ v.integers := by
+  obtain ⟨rfl⟩ := ‹w.LiesOver v›
+  rcases w with w | w
+  · exact FinitePlace.algebraMap_mem_integers_iff_of_liesOver (v := w.comap K) (w := w)
+  · exact ⟨fun _ => trivial, fun _ => trivial⟩
+
+/-- The image of `𝔸_K → 𝔸_L` is `Gal(L/K)`-invariant: for `y = (x_{w|_K})_w`,
+`(σ • y)_w = σ_{σ⁻¹ w}(y_{σ⁻¹ w})` (`AdeleRing.smul_apply`), `(σ⁻¹ w)|_K = w|_K`
+(`Place.comap_smul`), and `σ_{σ⁻¹ w}` is the identity on `K_{w|_K}`
+(`Place.completionEquivOfSMulEq_algebraMap_of_liesOver`). (NSW VIII §1, implicit in
+"`I_K = I^{G_K}`".) -/
+-- blueprint: thm:idele-invariants
+theorem AdeleRing.smul_map [FiniteDimensional K L] (σ : Gal(L/K)) (x : AdeleRing K) :
+    σ • AdeleRing.map K L x = AdeleRing.map K L x := by
+  refine DFunLike.ext _ _ fun w => ?_
+  have : (σ⁻¹ • w).LiesOver (w.comap K) := ⟨Place.comap_smul σ⁻¹ w⟩
+  rw [AdeleRing.smul_apply, AdeleRing.map_apply, AdeleRing.map_apply,
+    Place.algebraMap_completion_apply_congr (⇑x) (Place.comap_smul σ⁻¹ w) (σ⁻¹ • w),
+    Place.completionEquivOfSMulEq_algebraMap_of_liesOver]
+
+/-- The image of `J_K → J_L` is `Gal(L/K)`-invariant (`AdeleRing.smul_map`). (NSW VIII §1,
+implicit in "`I_K = I^{G_K}`".) -/
+-- blueprint: thm:idele-invariants
+theorem IdeleGroup.smul_map [FiniteDimensional K L] (σ : Gal(L/K)) (x : IdeleGroup K) :
+    σ • IdeleGroup.map K L x = IdeleGroup.map K L x :=
+  Units.ext (AdeleRing.smul_map σ x.val)
+
+/-- For `L / K` finite Galois and a `Gal(L/K)`-invariant adèle `a` of `L`, at every place `v` of
+`K` some `x ∈ K_v` is the component `a_w` at every place `w ∣ v`. For one `w₀ ∣ v`, `a_{w₀}` is
+fixed by the decomposition group (`a = σ • a` and `(σ • a)_{w₀} = σ_{w₀}(a_{w₀})` if `σ w₀ = w₀`,
+`AdeleRing.smul_apply`), so it lies in `K_v`
+(`Place.mem_range_algebraMap_of_forall_completionEquivOfSMulEq`); every `w ∣ v` is some `σ w₀`
+(`Place.exists_smul_eq_of_comap_eq`), and `a_w = σ_{w₀}(a_{w₀}) = a_{w₀}` because `σ_{w₀}` is the
+identity on `K_v` (`Place.completionEquivOfSMulEq_algebraMap_of_liesOver`). (NSW VIII §1: an
+invariant idèle is determined by its components at one `𝔓 ∣ 𝔭` for each `𝔭`.) -/
+-- blueprint: thm:idele-invariants
+theorem AdeleRing.exists_algebraMap_eq_of_forall_smul_eq [FiniteDimensional K L] [IsGalois K L]
+    {a : AdeleRing L} (ha : ∀ σ : Gal(L/K), σ • a = a) (v : Place K) :
+    ∃ x : v.completion, ∀ (w : Place L) [w.LiesOver v],
+      algebraMap v.completion w.completion x = a w := by
+  obtain ⟨w₀, rfl⟩ := Place.exists_comap_eq (L := L) v
+  obtain ⟨x, hx⟩ := Place.mem_range_algebraMap_of_forall_completionEquivOfSMulEq w₀
+    (y := a w₀) fun σ h => by
+      conv_rhs => rw [← ha σ]
+      rw [AdeleRing.smul_apply]
+      exact Place.completionEquivOfSMulEq_apply_congr (⇑a) σ (eq_inv_smul_iff.2 h) h _
+  refine ⟨x, fun w _ => ?_⟩
+  obtain ⟨σ, rfl⟩ := Place.exists_smul_eq_of_comap_eq (K := K) w₀ w
+    ‹w.LiesOver (Place.comap K w₀)›.comap_eq.symm
+  rw [← ha σ, AdeleRing.smul_apply,
+    Place.completionEquivOfSMulEq_apply_congr (⇑a) σ (inv_smul_smul σ w₀) _ rfl, ← hx,
+    Place.completionEquivOfSMulEq_algebraMap_of_liesOver]
+
+/-- **Invariant adèles.** For `L / K` finite Galois, every `Gal(L/K)`-invariant adèle of `L` comes
+from `𝔸_K`. Its components lie in the `K_v`
+(`AdeleRing.exists_algebraMap_eq_of_forall_smul_eq`), and the resulting family `(x_v)_v` is
+integral at almost all `v`: `x_v` is integral iff its image in `L_w` is
+(`Place.algebraMap_mem_integers_iff_of_liesOver`), so every `v` where `x_v` is not integral is the
+restriction of a place `w ∣ v` (`Place.over`) where the given adèle is not integral. (NSW VIII §1,
+implicit in "`I_K = I^{G_K}`".) -/
+-- blueprint: thm:idele-invariants
+theorem AdeleRing.exists_map_eq_of_forall_smul_eq [FiniteDimensional K L] [IsGalois K L]
+    {a : AdeleRing L} (ha : ∀ σ : Gal(L/K), σ • a = a) :
+    ∃ b : AdeleRing K, AdeleRing.map K L b = a := by
+  have hex := AdeleRing.exists_algebraMap_eq_of_forall_smul_eq ha
+  let b : ∀ v : Place K, v.completion := fun v => (hex v).choose
+  have hb (v : Place K) (w : Place L) [w.LiesOver v] :
+      algebraMap v.completion w.completion (b v) = a w :=
+    (hex v).choose_spec w
+  refine ⟨⟨b, ?_⟩, Subtype.ext <| funext fun w => hb (w.comap K) w⟩
+  refine Filter.eventually_cofinite.2 (((Filter.eventually_cofinite.1 a.property).image
+    (Place.comap K)).subset fun v hv => ⟨Place.over L v, fun h => hv ?_,
+      (Place.liesOver_over v).comap_eq⟩)
+  refine (Place.algebraMap_mem_integers_iff_of_liesOver (w := Place.over L v)).1 ?_
+  rw [hb v (Place.over L v)]
+  exact h
+
+/-- **Invariant idèles.** For `L / K` finite Galois, every `Gal(L/K)`-invariant idèle `y` of `L`
+comes from `J_K`: `y` and `y⁻¹` are invariant adèles, hence come from adèles `a`, `b` of `K`
+(`AdeleRing.exists_map_eq_of_forall_smul_eq`), and `a b = b a = 1` because `𝔸_K → 𝔸_L` is an
+injective ring homomorphism (`AdeleRing.map_injective`). (NSW VIII §1: "`I_K = I^{G_K}`".) -/
+-- blueprint: thm:idele-invariants
+theorem IdeleGroup.exists_map_eq_of_forall_smul_eq [FiniteDimensional K L] [IsGalois K L]
+    {y : IdeleGroup L} (hy : ∀ σ : Gal(L/K), σ • y = y) :
+    ∃ x : IdeleGroup K, IdeleGroup.map K L x = y := by
+  obtain ⟨a, ha⟩ := AdeleRing.exists_map_eq_of_forall_smul_eq (K := K) (a := (y : AdeleRing L))
+    fun σ => congrArg Units.val (hy σ)
+  obtain ⟨b, hb⟩ := AdeleRing.exists_map_eq_of_forall_smul_eq (K := K)
+    (a := ((y⁻¹ : IdeleGroup L) : AdeleRing L))
+    fun σ => congrArg Units.val ((smul_inv' σ y).trans (congrArg (·⁻¹) (hy σ)))
+  have hab : a * b = 1 := AdeleRing.map_injective K L (by
+    rw [map_mul, ha, hb, Units.mul_inv, map_one])
+  have hba : b * a = 1 := AdeleRing.map_injective K L (by
+    rw [map_mul, ha, hb, Units.inv_mul, map_one])
+  exact ⟨⟨a, b, hab, hba⟩, Units.ext ha⟩
+
 variable (K L)
 
 /-- **Invariant idèles**: `J_L^{Gal(L/K)} = J_K`, the map `J_K → J_L` being an isomorphism onto the
-invariants. (NSW VIII §1: "`I_K = I^{G_K}`".) -/
+invariants (`IdeleGroup.galRepInvariantsEquiv_symm_apply`): the image of `J_K` is invariant
+(`IdeleGroup.smul_map`), `J_K → J_L` is injective (`IdeleGroup.map_injective`), and every
+invariant idèle comes from `J_K` (`IdeleGroup.exists_map_eq_of_forall_smul_eq`). (NSW VIII §1:
+"`I_K = I^{G_K}`". Deviation: stated for every finite Galois extension of fields `L / K`, with the
+places of `rem:lean-conventions`; no global-field hypothesis is needed.) -/
 -- blueprint: thm:idele-invariants
 def IdeleGroup.galRepInvariantsEquiv [FiniteDimensional K L] [IsGalois K L] :
     classInv (IdeleGroup.galRep K L) ≃+ Additive (IdeleGroup K) :=
   (AddEquiv.ofBijective
-    ({ toFun := fun x => ⟨Additive.ofMul (IdeleGroup.map K L x.toMul), sorry⟩
-       map_zero' := sorry
-       map_add' := sorry } : Additive (IdeleGroup K) →+ classInv (IdeleGroup.galRep K L))
-    sorry).symm
+    ({ toFun := fun x => ⟨Additive.ofMul (IdeleGroup.map K L x.toMul),
+        (Representation.mem_invariants _ _).2 fun σ =>
+          congrArg Additive.ofMul (IdeleGroup.smul_map σ x.toMul)⟩
+       map_zero' := Subtype.ext (congrArg Additive.ofMul (map_one (IdeleGroup.map K L)))
+       map_add' x y := Subtype.ext
+        (congrArg Additive.ofMul (map_mul (IdeleGroup.map K L) x.toMul y.toMul)) } :
+      Additive (IdeleGroup K) →+ classInv (IdeleGroup.galRep K L))
+    ⟨fun x y h => Additive.toMul.injective <| IdeleGroup.map_injective K L
+      (congrArg (fun z : classInv (IdeleGroup.galRep K L) => Additive.toMul z.val) h),
+      fun y => by
+        obtain ⟨x, hx⟩ := IdeleGroup.exists_map_eq_of_forall_smul_eq (y := Additive.toMul y.val)
+          fun σ => congrArg Additive.toMul ((Representation.mem_invariants _ _).1 y.property σ)
+        exact ⟨Additive.ofMul x, Subtype.ext (congrArg Additive.ofMul hx)⟩⟩).symm
+
+/-- The inverse of `IdeleGroup.galRepInvariantsEquiv` is the embedding `J_K → J_L`
+(`IdeleGroup.map`), onto the invariants. -/
+-- blueprint: thm:idele-invariants
+@[simp]
+theorem IdeleGroup.galRepInvariantsEquiv_symm_apply [FiniteDimensional K L] [IsGalois K L]
+    (x : Additive (IdeleGroup K)) :
+    ((IdeleGroup.galRepInvariantsEquiv K L).symm x).val =
+      Additive.ofMul (IdeleGroup.map K L x.toMul) :=
+  rfl
 
 open Polynomial in
 /-- A global field has a place: an infinite place if it is a number field (Mathlib's
