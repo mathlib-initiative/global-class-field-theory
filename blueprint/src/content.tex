@@ -2535,13 +2535,39 @@ place over the finite place of $\F_p(t)$ at a maximal ideal of $\F_p[t]$
 
 \begin{theorem}[Invariant id\`ele classes]
 \label{thm:idele-class-invariants}
-\lean{IsGlobalField.IdeleClassGroup.galRepInvariantsEquiv}
-\uses{thm:idele-invariants, def:idele-class-ses, def:galois-units-rep}
+\lean{IsGlobalField.IdeleClassGroup.galRepInvariantsEquiv,
+  IsGlobalField.IdeleClassGroup.galRepInvariantsEquiv_symm_apply,
+  IsGlobalField.IdeleClassGroup.exists_map_eq_of_forall_smul_eq,
+  IsGlobalField.IdeleClassGroup.map_injective_of_isGalois,
+  IsGlobalField.IdeleGroup.map_mem_principalSubgroup_iff, IsGlobalField.IdeleClassGroup.smul_map}
+\leanok
+\uses{thm:idele-invariants, def:idele-class-ses, def:galois-units-rep, def:adele-map,
+  def:idele-galois-action}
 $C_L^G=C_K$ via the induced map $C_K\to C_L$. (NSW VIII~\S1: ``a straightforward application of
-Hilbert's Satz~90 implies $C_K=C^{G_K}$''.)
+Hilbert's Satz~90 implies $C_K=C^{G_K}$''.) In Lean, for every finite Galois extension $L/K$ of
+global fields: \texttt{IdeleClassGroup.galRepInvariantsEquiv K L} is an isomorphism from the
+invariants of \texttt{IdeleClassGroup.galRep K L} onto $C_K$, whose inverse is the transition map
+$C_K\to C_L$ (the \texttt{rfl} lemma \texttt{galRepInvariantsEquiv\_symm\_apply}).
 \end{theorem}
 \begin{proof}
-The long exact sequence gives $0\to K^\times\to J_K\to C_L^G\to H^1(G,L^\times)=0$.
+\leanok
+The long exact sequence gives $0\to K^\times\to J_K\to C_L^G\to H^1(G,L^\times)=0$. In Lean both
+ends are checked on representatives, the connecting map being explicit.
+\emph{The image of $C_K$ is invariant} (\texttt{IdeleClassGroup.smul\_map}): on representatives
+this is the invariance of the image of $J_K$ (Theorem~\ref{thm:idele-invariants}).
+\emph{Injectivity} (\texttt{IdeleClassGroup.map\_injective\_of\_isGalois}), i.e.\
+$J_K\cap L^\times=K^\times$ in $J_L$ (\texttt{IdeleGroup.map\_mem\_principalSubgroup\_iff}): if
+$x\in J_K$ maps to the principal id\`ele of $a\in L^\times$, then that principal id\`ele is
+invariant, hence so is $a$, the diagonal embedding $L^\times\to J_L$ being injective
+(Definition~\ref{def:idele-class-ses}) and equivariant (Definition~\ref{def:idele-galois-action});
+so $a\in K^\times$ by Galois theory, and $x$ is the principal id\`ele of $a$ by injectivity of
+$J_K\to J_L$ (Definition~\ref{def:adele-map}).
+\emph{Surjectivity} (\texttt{IdeleClassGroup.exists\_map\_eq\_of\_forall\_smul\_eq}): for a
+representative $y\in J_L$ of an invariant class, $\sigma y/y$ is the principal id\`ele of some
+$f(\sigma)\in L^\times$, and $f$ is a $1$-cocycle, by injectivity of $L^\times\to J_L$; by
+Hilbert's Satz~90 (Definition~\ref{def:galois-units-rep}) $f(\sigma)=\sigma\beta/\beta$ for some
+$\beta\in L^\times$, so $y/\beta$ is an invariant id\`ele in the class of $y$, and it comes from
+$J_K$ (Theorem~\ref{thm:idele-invariants}).
 \end{proof}
 
 \begin{definition}[Local factors]
@@ -2671,14 +2697,56 @@ induction for finite index), and the isomorphism $G_w\cong\Gal(L_w/K_v)$.
 
 \begin{theorem}[Unramified local units are cohomologically trivial]
 \label{thm:local-units-unramified-trivial}
-\lean{IsGlobalField.IdeleGroup.tateTrivial_localUnitsRep_of_isUnramifiedIn}
+\lean{IsGlobalField.IdeleGroup.tateTrivial_localUnitsRep_of_isUnramifiedIn,
+  groupCohomology.TateTrivial.coind, groupCohomology.TateTrivial.isZero_groupCohomology_res_coind,
+  Rep.sum_resCoindToCoindMackey_comp_coindMackeyToResCoind, Rep.mackeySubgroup,
+  Rep.mem_mackeySubgroup, Rep.mackeyHom, Rep.apply_mackeyHom, Rep.mackeyHom_injective,
+  Rep.resCoindToCoindMackey, Rep.resCoindToCoindMackey_apply, Rep.coindMackey_ρ_val_eq,
+  Rep.coindMackeyExtend, Rep.coindMackeyExtend_of_eq, Rep.coindMackeyExtend_of_not,
+  Rep.coindMackeyExtend_mul_left, Rep.coindMackeyExtend_ρ, Rep.coindMackeyToResCoind,
+  Rep.coindMackeyToResCoind_apply, Rep.coindMackeyToResCoind_resCoindToCoindMackey_of_eq,
+  Rep.coindMackeyToResCoind_resCoindToCoindMackey_of_not, DoubleCoset.exists_eq_mul_out_mul_iff}
+\leanok
 \uses{thm:local-factor-induced, thm:isUnramified-compare, def:tate-toolkit}
 If $v$ is finite and unramified in $L$, $U_L(v)$ is cohomologically trivial. (NSW VIII~\S1 before
-(8.1.2), by (7.1.2)(i).)
+(8.1.2), by (7.1.2)(i).) On the way: if $\varphi\colon G'\to G$ is an injective homomorphism of
+finite groups and $B$ is a cohomologically trivial $G'$-module, the coinduced $G$-module
+$\mathrm{Coind}_\varphi B$ (Mathlib's \texttt{Rep.coind}) is cohomologically trivial. (Deviation:
+NSW applies Shapiro's lemma to $G$ only; cohomological triviality asks for every subgroup of $G$,
+which is Mackey's decomposition.)
 \end{theorem}
 \begin{proof}
-Coinduced from $\OO_w^\times$, which is cohomologically trivial for the unramified $L_w/K_v$
-(\texttt{LocalField.IsUnramified.tateTrivial\_integerUnits}); Shapiro for every subgroup.
+\leanok
+\uses{def:galois-units-rep, thm:place-action-transitive, thm:decomposition-restrict,
+  thm:finite-ext-global}
+Choose a place $w\mid v$ of $L$ (Theorem~\ref{thm:place-action-transitive}). By
+Theorem~\ref{thm:local-factor-induced}, $U_L(v)\cong\mathrm{Coind}_\rho(\OO_w^\times)$ along the
+injective restriction $\rho\colon\Gal(L_w/K_v)\to G$ (Theorem~\ref{thm:decomposition-restrict}),
+and $\OO_w^\times$ is cohomologically trivial for $\Gal(L_w/K_v)$
+(\texttt{LocalField.IsUnramified.tateTrivial\_integerUnits}, NSW (7.1.2)(i)), since $L_w/K_v$ is
+unramified: $e(w|v)=1$ (Theorem~\ref{thm:isUnramified-compare}; $L$ is a global field by
+Theorem~\ref{thm:finite-ext-global}).
+
+It remains to see that $\mathrm{Coind}_\varphi B$ is cohomologically trivial for $\varphi$ and $B$
+as in the statement. By the criterion of CFT\_clean
+(\texttt{tateTrivial\_of\_groupCohomology\_vanishing\_intZero}) it suffices that
+$H^n(H,\mathrm{Coind}_\varphi B)=0$ for every subgroup $H\le G$ and every $n\ge1$. Mathlib's
+$\mathrm{Coind}_\varphi B$ is the module of functions $f\colon G\to B$ with
+$f(\varphi(\tau)x)=\tau f(x)$, on which $h\in H$ acts by $(hf)(x)=f(xh)$. For each double coset
+$D=\varphi(G')gH$ (with a chosen representative $g$) put $H_g=H\cap g^{-1}\varphi(G')g$ and
+$\psi_g\colon H_g\to G'$, $h\mapsto\varphi^{-1}(ghg^{-1})$, an injective homomorphism. Restriction
+$f\mapsto(h\mapsto f(gh))$ is a map of $H$-modules from $\mathrm{Coind}_\varphi B$ to the module
+$\mathrm{Coind}_{H_g}^H(\psi_g^*B)$ coinduced from $H_g$ to $H$. Conversely, $F\mapsto\tilde F$
+with $\tilde F(\varphi(\tau)gh)=\tau F(h)$ on $D$ and $\tilde F=0$ off $D$ is a map of $H$-modules
+back: it is well defined, since $\varphi(\tau)gh=\varphi(\tau')gh'$ gives $s=hh'^{-1}\in H_g$ with
+$\psi_g(s)=\tau^{-1}\tau'$, so that $F(h)=F(sh')=\tau^{-1}\tau'F(h')$. The composite is
+$f\mapsto f\cdot\mathbf{1}_D$, and $G$ is the disjoint union of the double cosets, so the identity
+of $\mathrm{Coind}_\varphi B$ (restricted to $H$) is the sum, over the double cosets, of maps
+factoring through the modules $\mathrm{Coind}_{H_g}^H(\psi_g^*B)$. By Shapiro's lemma (NSW (1.6.4),
+Mathlib's \texttt{groupCohomology.coindIso}), $H^n(H,\mathrm{Coind}_{H_g}^H(\psi_g^*B))\cong
+H^n(H_g,\psi_g^*B)$, which vanishes for $n\ge1$: $\psi_g$ is injective and $B$ is cohomologically
+trivial (local-cft's \texttt{TateTrivial.isZero\_groupCohomology\_res}). As $H^n(H,-)$ is additive,
+$H^n(H,\mathrm{Coind}_\varphi B)=0$.
 \end{proof}
 
 \begin{definition}[$S$-id\`eles of $L$ as a representation]
@@ -3392,16 +3460,63 @@ the values in $\Z\log q$: the compact boxes of ad\`eles give both cases at once.
 
 \begin{theorem}[Herbrand quotient of the $S$-units]
 \label{thm:herbrand-s-units}
-\lean{IsGlobalField.herbrandG_sUnitsRep}
+\lean{IsGlobalField.herbrandG_sUnitsRep, IsGlobalField.exists_isZLattice_herbrandG_sUnitsRep_mul,
+  IsGlobalField.exists_isZLattice_herbrandG_eq_prod,
+  IsGlobalField.Place.herbrandG_coind_decompositionGroup,
+  IsGlobalField.Place.natCard_decompositionGroup, groupCohomology.herbrandG_pi,
+  groupCohomology.herbrandG_quotient_of_finite, groupCohomology.herbrandG_prod,
+  Rep.subtype_comp_mkQ, Rep.shortExact_subtype_mkQ}
+\leanok
 \uses{def:lattice-herbrand, thm:s-units-log-lattice, def:herbrand-local, thm:herbrand-induced,
   thm:place-action-transitive}
 For $S\supseteq\Sinf$ nonempty, $h(G,L_S^\times)=\frac1n\prod_{v\in S}n_v$. (Proof of NSW (8.1.1),
 not in NSW; hard node 3.)
+
+In Lean, with $T=S_L$ and $G$ acting on $\R^T$ by $(\sigma f)(w)=f(\sigma^{-1}w)$, the two lattices
+of the proof are existence statements: $\lambda(L_S^\times)+\Z(1,\dots,1)$ is a $G$-stable full
+lattice in $\R^T$ with Herbrand quotient $h(G,L_S^\times)\,n$, and so is the permutation lattice
+$\Z^T=\bigoplus_{v\in S}\Ind_{G_w}^G\Z$, with Herbrand quotient $\prod_{v\in S}n_v$, as
+$h(G,\Ind_{G_w}^G\Z)=\#G_w=n_v$ ($\#G_w=[L_w:K_v]$ at every place). On the way, for $G$ finite
+cyclic: $h(\prod_iA_i)=\prod_ih(A_i)$ for finite products, $h(A)=h(A/W)$ for a finite submodule
+$W$, and $h(A\times B)=h(A)\,h(B)$; and $0\to W\to A\to A/W\to0$ is short exact for a
+subrepresentation $W$ of $A$.
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{def:herbrand, thm:tate-cohomology-pi, def:galois-units-rep, def:s-units-rep,
+  def:decomposition-group, thm:decomposition-equiv-local-galois}
 Up to the finite group of roots of unity, $L_S^\times$ is a full lattice in $H$; $H\oplus\R$ contains the
 lattice $\bigoplus_{v\in S}\Ind_{G_w}^G\Z$ with $h=\prod_vh(G_w,\Z)=\prod_vn_v$, and $\Z(1,\dots,1)$ with
 $h(G,\Z)=n$. Compare lattices by Definition~\ref{def:lattice-herbrand}.
+
+In Lean. The places $T=S_L$ over $S$ are finitely many and permuted by $G$
+(Theorem~\ref{thm:place-action-transitive}, Definition~\ref{def:place-action}), so $G$ acts on
+$\R^T$ by permutation.
+
+\emph{The $S$-unit lattice.} Let $\varphi:L_S^\times\times\Z\to\R^T$,
+$(a,k)\mapsto\lambda(a)+k(1,\dots,1)$, which is equivariant. As $\lambda(a)$ lies in the trace-zero
+hyperplane $H$ (Theorem~\ref{thm:s-units-log-lattice}), the coordinate sum of $\varphi(a,k)$ is
+$k\#T$. So $\ker\varphi$ consists of the $(a,0)$ with $\lambda(a)=0$, a finite set
+(Theorem~\ref{thm:s-units-log-lattice}); the image of $\varphi$ is discrete, as
+$\lVert\varphi(a,k)\rVert\le1$ forces $\lvert k\rvert\le1$ and $\lVert\lambda(a)\rVert\le2$; and it
+spans $\R^T$, as $\lambda(L_S^\times)$ spans $H$ and $(1,\dots,1)\notin H$. So the quotient $Q$ of
+$L_S^\times\times\Z$ by $\ker\varphi$ embeds into $\R^T$ as a $G$-stable full lattice, and
+$h(Q)=h(L_S^\times\times\Z)$, which is $h(L_S^\times)\,h(G,\Z)=h(L_S^\times)\,n$
+(Definition~\ref{def:herbrand-local}).
+
+\emph{The permutation lattice.} Let $B=\prod_{v\in S}\mathrm{Coind}_{G_{w_v}}^G\Z$, with $w_v$ the
+chosen place over $v$. Then $h(B)=\prod_{v\in S}h(G_{w_v},\Z)=\prod_{v\in S}n_v$
+(Theorems~\ref{thm:tate-cohomology-pi} and~\ref{thm:herbrand-induced}, and
+$\#G_w=\#\Gal(L_w/K_v)=[L_w:K_v]$ by Theorem~\ref{thm:decomposition-equiv-local-galois}). For
+$w\in T$ choose $\tau_w\in G$ with $\tau_ww_{w|_K}=w$ (Theorem~\ref{thm:place-action-transitive});
+then $x\mapsto(x_{w|_K}(\tau_w^{-1}))_{w\in T}$ is an equivariant injection $B\to\R^T$ with image
+$\Z^T$, as the elements of $\mathrm{Coind}_{G_w}^G\Z$ are the left $G_w$-invariant functions on $G$.
+
+Two $G$-stable full lattices in $\R^T$ have the same Herbrand quotient
+(Definition~\ref{def:lattice-herbrand}). Hence $h(L_S^\times)$ times $n$ is $\prod_{v\in S}n_v$.
+(Deviation from the sketch: the lattice $\lambda(L_S^\times)\oplus\Z(1,\dots,1)$ is presented as a quotient of
+$L_S^\times\times\Z$, which absorbs the roots of unity, and the permutation lattice as a product of
+coinduced modules, which gives its Herbrand quotient by Shapiro.)
 \end{proof}
 
 \begin{theorem}[Herbrand quotient of the id\`ele class group]
@@ -3620,19 +3735,40 @@ $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
 
 \begin{theorem}[Index of $n$-th powers at the places of a global field]
 \label{thm:local-pow-index}
-\lean{IsGlobalField.Place.index_range_powMonoidHom}
-\uses{def:local-kummer, def:local-field, def:place, def:global-field, def:idele-norm}
+\lean{IsGlobalField.Place.index_range_powMonoidHom,
+  LocalField.addVal_eq_neg_log, IsGlobalField.FinitePlace.natCard_residueField_completion,
+  IsGlobalField.FinitePlace.index_range_powMonoidHom, MulEquiv.index_range_powMonoidHom,
+  Real.rootsOfUnity_le_rootsOfUnity_two, Real.natCard_rootsOfUnity, Real.index_range_powMonoidHom,
+  IsAlgClosed.range_powMonoidHom_eq_top, NumberField.InfinitePlace.Completion.norm_natCast,
+  NumberField.InfinitePlace.Completion.index_range_powMonoidHom}
+\leanok
+\uses{def:local-kummer, def:local-field, def:place, def:global-field, def:idele-norm,
+  thm:global-valuation-subring-dvr, thm:finite-place-local-field, def:finite-place-intrinsic,
+  def:infinite-place}
 For a place $v$ of a global field $K$ and $n$ invertible in $K$,
 $[K_v^\times:K_v^{\times n}]=n\cdot\#\mu_n(K_v)/\lvert n\rvert_v$ with the normalised absolute value;
 at an infinite place, $[\R^\times:\R^{\times n}]=\gcd(n,2)$ and $[\C^\times:\C^{\times n}]=1$.
-(Not in NSW; standard.)
+(Not in NSW as stated; standard. For nonarchimedean $K_v$ it is also Tate's local Euler--Poincar\'e
+formula NSW (7.3.1) for $\mu_n$, with $H^1(K_v,\mu_n)\cong K_v^\times/K_v^{\times n}$ and
+$\#H^2(K_v,\mu_n)=n$ (7.1.8)(ii); the proofs here and in local-cft need no cohomology.)
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:adic-residue-finite}
 At a finite place $K_v$ is a nonarchimedean local field and this is local-cft's
-\texttt{LocalField.index\_range\_powMonoidHom} (Definition~\ref{def:local-kummer}), as
-$\lvert n\rvert_v=q_v^{-v(n)}$. At a real place $\R^{\times n}$ is $\R_{>0}$ for $n$ even and
-$\R^\times$ for $n$ odd, while $\#\mu_n(\R)=\gcd(n,2)$ and $\lvert n\rvert_v=n$; at a complex place
-$\C^{\times n}=\C^\times$, $\#\mu_n(\C)=n$ and $\lvert n\rvert_v=n^2$.
+\texttt{LocalField.index\_range\_powMonoidHom} (Definition~\ref{def:local-kummer}), which reads
+$n\cdot\#\mu_n(K_v)\cdot q^{v(n)}$ with $q=\#\kappa(\OO_{K_v})=\#\kappa(v)$ (the
+valuation ring of local-cft's valuative relation on $K_v$ is Mathlib's $\OO_v$, whose residue field
+is $v/\mathfrak m_v$, Theorem~\ref{thm:adic-residue-finite}); and $\lvert n\rvert_v=q^{-v(n)}$, as
+local-cft's normalised valuation is $-\log$ of every compatible valuation $w$ of a local field onto
+$\{0\}\cup e^{\Z}$ (\texttt{LocalField.addVal\_eq\_neg\_log}: $w(y)=w(\varpi)^{v(y)}$ for the chosen
+uniformiser $\varpi$, and $w(\varpi)=e^{-1}$, as $w(\varpi)\le1$ and some element has valuation
+$e^{-1}$). At an infinite place the index and $\#\mu_n$ are transported along $K_v\cong\R$ or
+$K_v\cong\C$, and $\lVert n\rVert=n$ in $K_v$. In $\R$,
+$\mu_n(\R)=\mu_n(\R)\cap\mu_2(\R)=\mu_{\gcd(n,2)}(\R)$, and $\R^{\times n}$ is $\R_{>0}$ (of index
+$2$: exactly one of $x$, $-x$ is positive) for $n$ even and $\R^\times$ for $n$ odd, so both are
+$\gcd(n,2)=n\cdot\gcd(n,2)/n$; in $\C$, algebraically closed, $\C^{\times n}=\C^\times$ and
+$1=n\cdot n/n^2$.
 \end{proof}
 
 \begin{theorem}[Frobenius elements generate abelian Galois groups]
@@ -5136,7 +5272,7 @@ Only the openness of $H$ is used; for a number field every open subgroup of $C_K
   IsGlobalField.IdeleGroup.infiniteComponent_ofCompletion_inl,
   IsGlobalField.FinitePlace.mem_units_integers_iff,
   FractionalIdeal.eq_of_count_eq,
-  IsDedekindDomain.mem_iff_forall_intValuation_le, LocalField.addVal_eq_neg_log}
+  IsDedekindDomain.mem_iff_forall_intValuation_le}
 \uses{def:congruence-subgroup, def:ray-class-group, thm:finite-place-local-field,
   def:idele-class-group, def:s-ideles, def:finite-place, def:finite-place-intrinsic,
   def:infinite-place, def:local-field, def:class-group-mathlib}
@@ -5149,12 +5285,13 @@ $J_K\to I_K$, $\alpha\mapsto\prod_\mathfrak p\mathfrak p^{v_\mathfrak p(\alpha_\
 (\texttt{IdeleGroup.toFractionalIdeal}; \texttt{IdeleGroup.ordAt} is $v_\mathfrak p(\alpha_\mathfrak p)$) be
 the fractional ideal of an id\`ele. The isomorphism sends the class of $\alpha\in J^\mathfrak m$ to the ray
 class of its fractional ideal. On the way, local-cft's normalised valuation of $K_v$ is
-$-\log$ of Mathlib's valuation of the completion (\texttt{LocalField.addVal\_eq\_neg\_log}, for any
-compatible valuation of a local field onto $\{0\}\cup e^{\Z}$).
+$-\log$ of Mathlib's valuation of the completion (\texttt{LocalField.addVal\_eq\_neg\_log},
+Theorem~\ref{thm:local-pow-index}, for any compatible valuation of a local field onto
+$\{0\}\cup e^{\Z}$).
 \end{theorem}
 \begin{proof}
 \uses{thm:weak-approximation, thm:nf-places, thm:height-one-to-finite-place,
-  thm:ray-class-group-finite, thm:idele-class-finite-index-S}
+  thm:ray-class-group-finite, thm:idele-class-finite-index-S, thm:local-pow-index}
 Every id\`ele class has a representative $\alpha$ with $\alpha_v\in U_v^{(n_v)}$ at $v\mid\mathfrak m_f$ and
 $\alpha_v>0$ at $\mathfrak m_\infty$ (weak approximation); map it to $\prod_{v\nmid\mathfrak m}\mathfrak
 p_v^{v(\alpha_v)}$; the kernel is $C_K^\mathfrak m$. In detail:
