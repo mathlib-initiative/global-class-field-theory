@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-146-decomposition-restrict
 title: "Ch1 Galois structure: Restriction Gal(L_w/K_v) → G_w (injective)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-143-local-extension-dedekind
@@ -94,3 +94,78 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  DONE (gcft-146, 2026-11-22). Both listed sorries filled in `GlobalClassFieldTheory/Galois/DecompositionGroup.lean`,
+  statements byte-identical (blueprint-pinned). Census 262 -> 260 on the branch base (main @ae57920), i.e. -2 = target;
+  on the merged tree (main @32d7e3a, gcft-121) 259 -> 257. No new strict or soft debt (no `change`/`convert`/`erw`/
+  `set_option`/seam), 0 own-module warnings.
+
+  CONSTRUCTION (sorry-VALUED data replaced by the blueprint's explicit construction, no choice witness).
+  `restrictDecompositionGroup K w := ((AlgEquiv.restrictNormalHom L).comp (AlgEquiv.restrictScalarsHom K)).codRestrict _
+  (restrictNormal_mem_decompositionGroup K w)`: `τ ∈ Gal(L_w/K_v)` viewed as a `K`-automorphism of `L_w` (scalar tower
+  `K ⊆ K_v ⊆ L_w`, gcft-144's `instIsScalarTowerCompletion`), restricted to the normal extension `L` by Mathlib's
+  `AlgEquiv.restrictNormal` (the canonical restriction: roots of minimal polynomials are permuted), corestricted to
+  `G_w`. The pin is NEW `restrictDecompositionGroup_commutes` (`@[simp]`: `algebraMap L L_w (τ|_L x) = τ (algebraMap L L_w
+  x)`, = `AlgEquiv.restrictNormal_commutes`); the docstring's old "pinned by `decompositionGroupMulEquivGal_apply`" now
+  reads "pinned by `restrictDecompositionGroup_commutes`" (gcft-148 proves `decompositionGroupMulEquivGal_apply` from it in
+  two lines: `res ((ofBijective res _).symm σ) = σ`, then the pin).
+
+  ROUTE (blueprint sketch, made precise). `τ|_L ∈ G_w` (NEW `restrictNormal_mem_decompositionGroup`) because `τ` is
+  continuous for the `w`-topology: (1) NEW `HeightOneSpectrum.adicCompletion.continuous_linearMap_of_finiteDimensional`
+  (Dedekind form, any `R`, any finite-dimensional Hausdorff topological `K_v`-space `E` and topological `K_v`-module `F`):
+  `K_v` normed by `‖x‖ = 2^(-v(x))` (`Valued.toNontriviallyNormedField` for `IsRankOneDiscrete.rankOne (e := 2)`, the same
+  proof-local structure as gcft-143's `finiteDimensional_of_liesOver`; its topology is the valued one by defeq) and
+  Mathlib's `LinearMap.continuous_of_finiteDimensional`; so (2) NEW `FinitePlace.continuous_algEquiv_completion` (every
+  `τ ∈ Gal(L_w/K_v)` is continuous, `[FiniteDimensional K L]`, any `w ∣ v`). (3) Topologically nilpotent = valuation
+  `< 1`: NEW `Valued.v_lt_one_of_tendsto_zero_pow` (the converse of Mathlib's `Valued.tendsto_zero_pow_of_v_lt_one`:
+  `{v < 1}` is a neighbourhood of `0` by `Valued.mem_nhds_zero` + `Valuation.restrict_lt_one_iff`), hence NEW
+  `Valued.v_map_lt_one_of_continuous`, `Valued.v_map_le_one_of_continuous_symm` (`v (e x) > 1` gives `v (e x)⁻¹ < 1`,
+  so `v x⁻¹ < 1` along `e.symm`) and `Valued.v_map_le_one_iff_of_continuous` (homeomorphic ring isomorphisms of valued
+  fields with archimedean value groups preserve the valuation rings); so (4) NEW `FinitePlace.algEquiv_mem_integers_iff`
+  (`τ y ∈ 𝒪_w ↔ y ∈ 𝒪_w`, from (2) for `τ` and `τ.symm`). (5) `𝒪_w ∩ L = w` is the existing
+  `FinitePlace.algebraMap_mem_integers_iff` (thm:global-valuation-subring-dvr, `omit [IsGlobalField K]`), so
+  `x ∈ w ↔ τ|_L x ∈ w`, and `σ • w = w` follows through `ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem` (the
+  `Place` smul unfolds by `MulAction.mem_stabilizer_iff.2 (congrArg Sum.inl (Subtype.ext (SetLike.ext …)))`; a `rw` with
+  `mem_stabilizer_iff` fails because `Sum.inl w : Place L` only typechecks at default transparency — `refine` it is).
+  Injectivity (`restrictDecompositionGroup_injective`): kernel trivial — `τ|_L = 1` makes the continuous `τ` agree with
+  `id` on the dense image of `L` (`HeightOneSpectrum.denseRange_algebraMap` + `DenseRange.equalizer`). Generality: nothing
+  needs `IsGlobalField`, `Ring.HasFiniteQuotients` or `IsNonarchimedeanLocalField` — the statements are for any field
+  `K` (as pinned), so local-cft's `LocalField.algEquiv_vle_iff` (which needs `IsNonarchimedeanLocalField K_v`, i.e. finite
+  residue fields) is deliberately NOT used. Import added: `Mathlib.Topology.Algebra.Valued.WithZeroMulInt` (for
+  `Valued.tendsto_zero_pow_of_v_lt_one`; no cycle).
+
+  AXIOMS. `#print axioms` on all 11 `\lean{}` names of thm:decomposition-restrict (`restrictDecompositionGroup`,
+  `_injective`, `_commutes`, `restrictNormal_mem_decompositionGroup`, `continuous_algEquiv_completion`,
+  `algEquiv_mem_integers_iff`, `adicCompletion.continuous_linearMap_of_finiteDimensional`, the four `Valued.*`):
+  [propext, Classical.choice, Quot.sound] — no `sorryAx` at all, not even through the gateway (the pending
+  `upstream/local-cft/0001` declaration is not reached), so no reachability trace is needed and the node gets `\leanok`
+  now. Side effect: the sorry-free helpers `IsGlobalField.Place.restrictGalComap` and `Place.restrictGal` (gcft-148's
+  blueprint-hygiene item, not yet in any `\lean{}` list) are now axiom-clean too; the sweep's sorryAx count fell
+  265 -> 261 on the merged tree (exactly `restrictDecompositionGroup`, `_injective`, `restrictGalComap`, `restrictGal`).
+
+  BLUEPRINT. `thm:decomposition-restrict`: `\lean{}` += the 9 proved helpers/pin above (each with its `-- blueprint:`
+  anchor); statement text adds the pin and the general facts (with the deviation: helpers stated without NSW's
+  global-field hypothesis); proof rewritten to the route actually formalised, `\uses{thm:global-valuation-subring-dvr}`
+  (for `algebraMap_mem_integers_iff`); `\leanok` on statement + proof. `blueprint_dag_check.py --lean` OK (88 \leanok
+  nodes = 36 + 52; all 737 \leanok names resolve, in-repo ones axiom-clean). Info for the reviewer (unchanged, not this
+  task's nodes): the check still lists `def:global-ramification` and `def:global-dirichlet-density` as ready for
+  `\leanok`. Module docstring (Main statements, Implementation notes) updated.
+
+  UPSTREAM. `dashboard/upstream-suggestions.md` S46 (index row + section): (a) the four `Valued` lemmas for
+  `Topology/Algebra/Valued/WithZeroMulInt.lean`; (b) the continuity of linear maps over `adicCompletion K v` for
+  `AdicValuation/Completion.lean` (together with S10's relocation of the `IsRankOneDiscrete` instance). Import-minimal
+  `module` probes `/tmp/scratch146/probe/S46a.lean` (single import `WithZeroMulInt`) and `S46b.lean` elaborate verbatim,
+  axiom-clean, with `-DmaxSynthPendingDepth=3`; `exact?` under `import Mathlib` fails on all three probed statements
+  (`S46c.lean`) — genuine gaps. No dependency-change proposal needed (Mathlib-only).
+
+  MERGE. `git merge main` (@32d7e3a: gcft-121-idele-topology-discrete + its ledger commit): conflicts only in
+  `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`, resolved by regeneration on the merged tree (257 = main's 259 - 2);
+  Lean (`Foundations/AdeleRing.lean`), blueprint (different nodes), TechDebt.md, upstream-suggestions (gcft-121's S6; this
+  task's S46) and the gcft-121 task file auto-merged, disjoint.
+
+  VALIDATION (merged tree, HEAD = merge commit 4a17e4d): `lake build` -> Build completed successfully (10984 jobs; 201
+  sorry notices = main's 203 - 2, 0 other own-module warnings); `python3 dashboard/generate.py` -> sorries 257, strict 0;
+  `python3 scripts/sorry_census.py --set-baseline` -> 257; `python3 scripts/blueprint_dag_check.py --lean` -> OK;
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 257 <= 257; AXIOM SWEEP PASS 1819 decls / 261 use
+  sorryAx (main: 1808 / 265); anchoring OK; naming OK; 0 own-module warnings; 0 strict sites; pins OK). Branch tip before
+  the merge: gate PASS too (census 260 <= 260, AXIOM SWEEP 1815 decls / 264 sorryAx, 204 notices).
