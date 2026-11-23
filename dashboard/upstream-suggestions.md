@@ -82,6 +82,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S62 | `∏ᶠ i, a ^ f i = a ^ ∑ᶠ i, f i` for finitely supported integer exponents in a commutative group (`finprod_zpow_eq_zpow_finsum`; proof ready) | `Algebra/BigOperators/Finprod` (next to `finprod_pow`) | nothing sorried; the `finprod` step of `FunctionField.normResidueSymbol_eq_one_constantFieldExtension` and `IsGlobalField.IdeleGroup.degree_unitEmbedding` (`thm:reciprocity-constant-field`, proved at gcft-270; PR = move) | proposed (→ `TechDebt.md` **M56**, numbered at the gcft-270 review, 2026-11-23, on the reviewed HEAD `4cd07c0`, which already contained `main` @ `d21bcf3`, whose Part IV ends at M55 — no S/M collision; filed by the gcft-270 worker, 2026-11-23, on `main` @ `89e0b4e` + gcft-270 as S61, **S62** since the worker's merge with `main` @ `309ca63`, where gcft-263 had taken S61; the import-minimal `module` probe (`/tmp/gcft270-review/S62.lean`: the declaration verbatim over `Mathlib.Algebra.BigOperators.Finprod` alone, 0 warnings, axiom-clean), the not-in-Mathlib grep and `#print axioms` re-run by the reviewer at `6c9a0a07`; see the S62 section) |
 | S63 | Injective directed systems of modules embed in their direct limit: the canonical maps `of R ι G f i` are injective when the transition maps are (`Module.DirectLimit.of_injective`, the module analogue of `Ring.DirectLimit.of_injective`; proof ready) | `Algebra/Colimit/Module` (next to `Module.DirectLimit.exists_eq_of_of_eq`) | nothing sorried; the embedding of the layers `C_{F_U}` in the idèle class module `C` of `Kˢᵉᵖ` (`def:idele-class-rep`, used by `thm:idele-class-rep-invariants`, proved at gcft-294; PR = move) | proposed (filed by the gcft-294 worker, 2026-11-23, on `main` @ `0b05893` + gcft-294; import-minimal `module` probe and the `exact?` gap under `import Mathlib` run by the worker, see the S63 section; the Lean docstring cites it by lemma name only) |
 | S64 | Shapiro's lemma along an injective group homomorphism `φ : S →* G`: coinduction along `φ` is coinduction along `φ.range ≤ G` of the transported module (`Rep.coindIsoCoindRange`), so `Hⁿ(G, Coind_φ A) ≅ Hⁿ(S, A)` (`groupCohomology.coindIsoOfInjective`); Shapiro's isomorphism is restriction followed by evaluation at `1` (`groupCohomology.coindIso_hom_eq_map`, `groupCohomology.coindIsoOfInjective_hom_eq_map`); the Tate form (`TateCohomology.tateCohomologyCoindIsoOfInjective`, with `TateCohomology.tateCohomologyFintypeIso`) is a CFT_clean candidate, not a Mathlib ask (proofs ready) | `RepresentationTheory/Coinduced` (next to `Rep.coindIso`), `RepresentationTheory/Homological/GroupCohomology/Shapiro` (next to `groupCohomology.coindIso`); CFT_clean `CFT/RepresentationTheory/Homological/TateCohomology/Shapiro.lean` (next to `TateCohomology.tateSh`) | `thm:local-factor-shapiro` (sorry-free and `\leanok` since gcft-170: `IsGlobalField.IdeleGroup.groupCohomologyLocalFactorIso`, `tateCohomologyLocalFactorIso`, `groupCohomologyLocalFactorIso_hom`) | proposed (→ `TechDebt.md` **M57** — M51 at the gcft-170 review, 2026-11-23, on the merged tree = the reviewed HEAD `578a2d5` + the reviewer's merge of `main` @ `7e109a0`, whose Part IV ended at M50; M53 since the gcft-170 worker's merge `ba25cf9` of `main` @ `41f72bb` after the approval, where gcft-171 and gcft-240 had meanwhile taken M51 and M52; **M57** since the worker's second merge, of `main` @ `0b05893` (2026-11-23), where gcft-291, gcft-342, gcft-263 and gcft-270 had meanwhile taken M53, M54, M55 and M56; filed by the gcft-170 worker, 2026-11-23, on `main` @ `227eb54` + gcft-170 as S55, S56 since the worker's merge with `main` @ `2df8545`, where gcft-228 had meanwhile taken S55, S57 since the reviewer's merge of `main` @ `7e109a0` at the gcft-170 review, where gcft-208 had meanwhile taken S56, S59 since the worker's merge `ba25cf9` of `main` @ `41f72bb` after the approval, where gcft-171 and gcft-240 had meanwhile taken S57 and S58, **S63** since the worker's second merge, of `main` @ `0b05893`, where gcft-291, gcft-342, gcft-263 and gcft-270 had meanwhile taken S59, S60, S61 and S62 — the gcft-170 commits `197207a` ("S55") and `c7e0069` / the task file's earlier `notes:` ("S56"), the gcft-170 review's ledger text in `TechDebt.md` ("S57", "M51"), and the merge commit `ba25cf9` with its `TechDebt.md` merge entry ("S59", "M53"), mean this row and M58 (M57 until the gcft-170 reviewer's merge of `main` @ `d71523e`, where gcft-294 had taken M57); import-minimal `module` probe of (a)–(b) run by the worker and re-run by the reviewer, see the S64 section) — S64 since the gcft-170 reviewer's merge of `main` @ `d71523e` (2026-11-23), where gcft-294 had taken S63 |
+| S65 | A product of objects that are zero outside a set of indices is the product over that set (`CategoryTheory.Limits.Pi.isoSubtypeOfIsZero`, with its component lemma `Pi.isoSubtypeOfIsZero_hom_comp_π`; proof ready) | `CategoryTheory/Limits/Shapes/Products` (next to `Pi.mapIso`; with the import of `CategoryTheory/Limits/Shapes/ZeroObjects` for `IsZero`) | nothing sorried; the omission of the cohomologically trivial factors `v ∉ S` in `IsGlobalField.IdeleGroup.tateCohomologySIdelesIso` (`thm:s-idele-cohomology`, proved at gcft-174; PR = move) | proposed (filed by the gcft-174 worker, 2026-11-23, on `main` @ `76c6a8e` + gcft-174; import-minimal `module` probe and the `exact?` gap under `import Mathlib` run by the worker, see the S65 section) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -3599,3 +3600,40 @@ S38's and this entry does not repeat it.)*
   `[propext, Classical.choice, Quot.sound]`; the not-in-Mathlib greps re-run at `6c9a0a07` (`coindIso` occurs in Mathlib only at
   the two definitions; no `Function.Injective`/`MonoidHom.ofInjective` in `Coinduced.lean`, `Induced.lean` or the two
   `Shapiro.lean`); all six statements `#print axioms`-clean in the repo on the merged tree.
+
+### S65 — a product of objects that are zero outside a set of indices is the product over that set *(filed by the gcft-174 worker, 2026-11-23, on `main` @ `76c6a8e` + gcft-174; the Lean docstrings cite it by lemma name only)*
+- **Target.** `Mathlib/CategoryTheory/Limits/Shapes/Products.lean`, next to `Pi.mapIso` (with the import of
+  `Mathlib/CategoryTheory/Limits/Shapes/ZeroObjects.lean` for `IsZero`; or in `ZeroObjects.lean` itself, which does
+  not import `Products.lean` yet); a dual `Sigma.isoSubtypeOfIsZero` for coproducts would follow by `to_dual`.
+- **Statement.** Verbatim from `GlobalClassFieldTheory/IdeleCohomology/SIdelesCohomology.lean` (proved, axiom-clean,
+  0 warnings; there declared as `_root_.CategoryTheory.Limits.Pi.isoSubtypeOfIsZero` inside
+  `namespace IsGlobalField.IdeleGroup`, in a `noncomputable section`):
+  ```lean
+  def CategoryTheory.Limits.Pi.isoSubtypeOfIsZero {C : Type*} [Category C] {ι : Type*}
+      (X : ι → C) (p : ι → Prop) (h : ∀ i, ¬ p i → IsZero (X i)) [HasProduct X]
+      [HasProduct fun i : Subtype p ↦ X i] :
+      ∏ᶜ X ≅ ∏ᶜ fun i : Subtype p ↦ X i
+  @[reassoc (attr := simp)]
+  theorem CategoryTheory.Limits.Pi.isoSubtypeOfIsZero_hom_comp_π … (i : Subtype p) :
+      (Pi.isoSubtypeOfIsZero X p h).hom ≫ Pi.π _ i = Pi.π X i
+  ```
+  Construction: `hom := Pi.lift fun i ↦ Pi.π X i`; `inv := Pi.lift` of `Pi.π _ ⟨i, hi⟩` on the factors in `p` and of
+  the unique morphism `(h i hi).from_ _` into a zero object elsewhere (classical `dite`); `hom_inv_id` by `Pi.hom_ext`
+  (`simp` on the factors in `p`, `IsZero.eq_of_tgt` elsewhere), `inv_hom_id` by `Pi.hom_ext` and `simp`. No zero
+  morphisms are needed.
+- **Not already in Mathlib.** At `6c9a0a07`: `CategoryTheory/Limits/Shapes/Products.lean` has no lemma mentioning
+  `IsZero` or `Subtype` (`grep -n "IsZero\|Subtype" Mathlib/CategoryTheory/Limits/Shapes/Products.lean`: no hit); the
+  biproduct analogues are `isoBiprodZero` / `isoZeroBiprod` (`BinaryBiproducts.lean`, two factors) and
+  `biproduct.toSubtype` / `fromSubtype` (no zero-factor isomorphism); `IsLimit.ofIsZero` (`ZeroMorphisms.lean`) is about
+  an entirely zero diagram. Under `import Mathlib`, `exact?` fails on `Nonempty (∏ᶜ X ≅ ∏ᶜ fun i : Subtype p ↦ X i)`
+  with the hypothesis `h` (worker probe `/tmp/gcft174/probe/S65gap.lean`, not committed).
+- **Retires here.** Nothing sorried: the step of `IsGlobalField.IdeleGroup.tateCohomologySIdelesIso`
+  (`thm:s-idele-cohomology`, proved at gcft-174) that drops the factors `v ∉ S` of
+  `∏_v Ĥ^q(G, J_{L,S} ∩ J_L(v))`, whose Tate cohomology vanishes, and the component computation in its pin
+  `tateCohomologySIdelesIso_hom_comp_π`. The node's other helpers (`localFactorProj`, `sIdelesLocalFactor`,
+  `sIdelesRepIsoPi`, …) are in-repo vocabulary of S12.
+- **Status.** proposed. Import-minimal `module` probe (worker, 2026-11-23, `lake env lean -DmaxSynthPendingDepth=3
+  -Dweak.linter.mathlibStandardSet=true -DrelaxedAutoImplicit=false`, both declarations verbatim in
+  `@[expose] public section`, the definition marked `noncomputable`): elaborates over
+  `Mathlib.CategoryTheory.Limits.Shapes.Products` + `Mathlib.CategoryTheory.Limits.Shapes.ZeroObjects` alone
+  (`/tmp/gcft174/probe/S65.lean`), 0 warnings, `#print axioms` `[propext, Classical.choice, Quot.sound]` for both.
