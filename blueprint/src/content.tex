@@ -2240,14 +2240,29 @@ $C_L=J_L/L^\times$, $\sigma[x]=[\sigma x]$ (\texttt{IdeleClassGroup.smul\_mk}), 
 
 \begin{theorem}[The action is continuous and preserves principal id\`eles]
 \label{thm:idele-galois-action-continuous}
-\lean{IsGlobalField.AdeleRing.continuous_galAction, IsGlobalField.IdeleGroup.galAction_principalSubgroup}
+\lean{IsGlobalField.AdeleRing.continuous_galAction, IsGlobalField.IdeleGroup.galAction_principalSubgroup,
+  IsGlobalField.AdeleRing.instContinuousConstSMul, IsGlobalField.IdeleGroup.continuous_galAction,
+  IsGlobalField.IdeleGroup.instContinuousConstSMul}
+\leanok
 \uses{def:idele-galois-action, thm:idele-topology}
 Each $\sigma$ acts on $\Ad_L$ and $J_L$ by homeomorphisms, and $\sigma(L^\times)=L^\times$. (NSW
-VIII~\S1.)
+VIII~\S1.) In Lean, $x\mapsto\sigma x$ is continuous on $\Ad_L$
+(\texttt{AdeleRing.continuous\_galAction}) and on $J_L$ (\texttt{IdeleGroup.continuous\_galAction});
+these are \texttt{ContinuousConstSMul} instances, so that the homeomorphism of $\sigma$, with inverse
+that of $\sigma^{-1}$, is Mathlib's \texttt{Homeomorph.smul}~$\sigma$.
 \end{theorem}
 \begin{proof}
+\leanok
 $\sigma$ permutes the places, maps $\OO_w$ onto $\OO_{\sigma w}$ and is an isometry
 $L_w\to L_{\sigma w}$; on principal id\`eles it is $\sigma$ on $L^\times$.
+In Lean, $x\mapsto\sigma x$ on $\Ad_L$ is by construction the restricted-product map along the
+bijection $w\mapsto\sigma^{-1}w$ of the places of the continuous maps
+$\sigma_{\sigma^{-1}w}\colon L_{\sigma^{-1}w}\to L_w$, which map $\OO_{\sigma^{-1}w}$ into $\OO_w$
+(Definition~\ref{def:idele-galois-action}), and such a map is continuous (Mathlib's
+\texttt{RestrictedProduct.mapAlong\_continuous}); the topology of $J_L=\Ad_L^\times$ is induced by
+$x\mapsto(x,x^{-1})$, on both components of which $\sigma$ acts continuously. The principal id\`ele
+of $x\in L^\times$ goes to that of $\sigma x$ (\texttt{IdeleGroup.smul\_unitEmbedding}), so
+$\sigma(L^\times)\subseteq L^\times$; and that of $x$ is the image of that of $\sigma^{-1}x$.
 \end{proof}
 
 \begin{theorem}[Invariant id\`eles]
