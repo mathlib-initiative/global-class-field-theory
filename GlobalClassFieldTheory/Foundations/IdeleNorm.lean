@@ -8,7 +8,6 @@ module
 public import GlobalClassFieldTheory.Foundations.SIdeles
 public import Mathlib.Algebra.Module.ZLattice.Basic
 public import Mathlib.RingTheory.Ideal.Norm.RelNorm
-public import Mathlib.Topology.Algebra.Group.Units
 public import Mathlib.Topology.Algebra.Valued.NormedValued
 
 import GlobalClassFieldTheory.Foundations.SUnits
@@ -139,8 +138,9 @@ kernel is passed as the subgroup `C_K^0` itself, with its characterisation
 `IsGlobalField.IdeleClassGroup.mem_absValueOne_iff`, so that no transport along
 `absValueOne_eq_ker` is needed. The isomorphism depends on the choice of the infinite place (NSW:
 "for any infinite prime"); `absValueOneProdEquiv` takes `Classical.arbitrary (InfinitePlace K)`.
-The topological-group instance on `C_K` is Mathlib's (units of a topological ring, quotient group),
-whence the import of `Mathlib.Topology.Algebra.Group.Units`.
+The topological-group instance on `C_K` is Mathlib's (units of a topological ring, quotient group;
+the import `Mathlib.Topology.Algebra.Group.Units` comes in through
+`GlobalClassFieldTheory.Foundations.AdeleRing`).
 
 ## References
 

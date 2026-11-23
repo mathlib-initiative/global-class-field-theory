@@ -65,6 +65,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S45 | The index of the `n`-th powers in a finitely generated abelian group, `[M : nM] = n ^ rank M · #M[n]` (additive and multiplicative; Mathlib has only the free case `AddSubgroup.index_range_nsmul`); `xⁿ` is a unit of a valuation subring iff `x` is | `GroupTheory/IndexNSmul` (next to `index_range_nsmul`), `RingTheory/Valuation/ValuationSubring` (next to `mem_unitGroup_iff`) | nothing sorried; the group-theoretic and valuation steps of `IsGlobalField.index_range_powMonoidHom_sUnits` (`[K_Sˣ : K_Sˣⁿ] = n ^ #S`) and `IsGlobalField.finrank_chevalleyField` (`def:second-inequality-setup`, proved at gcft-230; PR = move) | proposed (→ `TechDebt.md` **M35**, numbered at the gcft-230 review, 2026-11-22; filed by the gcft-230 worker, 2026-11-22; S43 on the branch, S44 since the worker's merge with `main` @ `9c8d125`, where gcft-335 had meanwhile taken S43, **S45** since the reviewer's merge with `main` @ `20f1729` at the gcft-230 review, where gcft-125 had meanwhile taken S44 — the four "upstream suggestion S44" docstring tokens of `SecondInequality/Chevalley.lean` and the gcft-230 task notes / commit messages ("S43"/"S44") mean this row; proofs ready, axiom-clean; both import-minimal probes and the `exact?` gaps under `import Mathlib` run by the worker) |
 | S46 | Valuation rings are preserved by homeomorphic ring isomorphisms of valued fields (the converse `Valued.v_lt_one_of_tendsto_zero_pow` of Mathlib's `tendsto_zero_pow_of_v_lt_one`: topologically nilpotent = valuation `< 1`; `v_map_lt_one_of_continuous`, `v_map_le_one_of_continuous_symm`, `v_map_le_one_iff_of_continuous`); linear maps out of finite-dimensional Hausdorff topological vector spaces over `adicCompletion K v` are continuous (`adicCompletion.continuous_linearMap_of_finiteDimensional`) (proofs ready) | `Topology/Algebra/Valued/WithZeroMulInt` (next to `tendsto_zero_pow_of_v_lt_one`); `RingTheory/DedekindDomain/AdicValuation/Completion` (with S10's relocation of the `IsRankOneDiscrete` instance) | nothing sorried; the topological steps of `IsGlobalField.FinitePlace.restrictDecompositionGroup` and `restrictDecompositionGroup_injective` (`thm:decomposition-restrict`, proved at gcft-146: every `τ ∈ Gal(L_w/K_v)` is continuous and preserves `𝒪_w`; PR = move) | proposed (→ `TechDebt.md` **M37**, numbered at the gcft-146 review, 2026-11-23; filed by the gcft-146 worker, 2026-11-22, on `main` @ `ae57920` + gcft-146; both import-minimal probes and the `exact?` gaps under `import Mathlib` run by the worker, the `exact?` probe and the (a) import-minimal probe re-run by the reviewer at `6c9a0a07`; all 11 `\lean{}` names of the node axiom-clean by the reviewer's own `#print axioms`) |
 | S47 | Three generic lemmas behind `[Kˣ : Kˣⁿ]` (finite-index invariance of `[G : f(G)]·#ker f⁻¹`, `#(R/xR) = #𝓀^{v(x)}` in a DVR, the binomial theorem in Hensel form) — landing in local-cft via `upstream/local-cft/0003-local-pow-index` | `GroupTheory/Index`, `RingTheory/DiscreteValuationRing/Basic`, `Algebra/Polynomial/…` | nothing here directly (shortens local-cft's `Existence/Kummer.lean`; `thm:local-pow-index` after the pin bump) | proposed (owner: local-cft's UPSTREAM list once the proposal merges) |
+| S48 | Compactness inputs of `C_K^0` compact: compact boxes `{a : ∀ i, a i ∈ B i}` in a restricted product (`RestrictedProduct.isCompact_forall_mem`); units with `u, u⁻¹` in a compact set form a compact set (`Units.isCompact_setOf_val_mem_and_val_inv_mem`); a discrete subgroup of full rank is a lattice (`IsZLattice.of_finrank_eq`); a lattice is cocompact, every vector within a bounded distance of it (`ZLattice.exists_forall_exists_norm_sub_le`) (proofs ready) | `Topology/Algebra/RestrictedProduct/TopologicalSpace`, `Topology/Algebra/Group/Units` (next to `Submonoid.units_isCompact`), `Algebra/Module/ZLattice/Basic` (next to `Real.finrank_eq_int_finrank_of_discrete`, resp. `IsZLattice.isCompact_range_of_periodic`) | nothing sorried; the general inputs of `thm:idele-class-one-compact` (`IsGlobalField.IdeleClassGroup.compactSpace_absValueOne`, proved at gcft-124; PR = move) | proposed (filed by the gcft-124 worker, 2026-11-23, on `main` @ `5b3436a` + gcft-124; proofs ready, axiom-clean; the four import-minimal probes and the `exact?` gaps under `import Mathlib` run by the worker) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -2176,3 +2177,56 @@ S38's and this entry does not repeat it.)*
   row and heading renumbered again, the text otherwise unchanged. The gcft-227 task notes and `TechDebt.md` entries,
   kept verbatim, still say S15, S20, S25, S26, S27, S39 or S46; they mean S47 (the S27, S39 and S46 of `main` are
   gcft-114's, gcft-130's and gcft-146's entries).
+
+### S48 — compact boxes in restricted products, compact sets of units, discrete subgroups of full rank are lattices, lattices are cocompact *(filed by the gcft-124 worker, 2026-11-23, on `main` @ `5b3436a` + gcft-124)*
+- **Target.** (a) `Mathlib/Topology/Algebra/RestrictedProduct/TopologicalSpace.lean`, next to `isOpen_forall_mem` and
+  `isEmbedding_coe_of_principal` (no new import). (b) `Mathlib/Topology/Algebra/Group/Units.lean`, next to
+  `Submonoid.units_isCompact` (no new import; `@[to_additive]`). (c), (d) `Mathlib/Algebra/Module/ZLattice/Basic.lean`,
+  (c) after `Real.finrank_eq_int_finrank_of_discrete`, (d) next to `IsZLattice.isCompact_range_of_periodic` (no new import).
+- **Statement.** Verbatim from `GlobalClassFieldTheory/Foundations/IdeleNorm.lean` (all four proved, axiom-clean,
+  0 warnings):
+  ```lean
+  -- (a)
+  theorem RestrictedProduct.isCompact_forall_mem {ι : Type*} {R : ι → Type*}
+      [∀ i, TopologicalSpace (R i)] {A : (i : ι) → Set (R i)} {B : (i : ι) → Set (R i)}
+      (hB : ∀ i, IsCompact (B i)) (hBA : ∀ᶠ i in Filter.cofinite, B i ⊆ A i) :
+      IsCompact {a : Πʳ i, [R i, A i] | ∀ i, a i ∈ B i}
+  -- (b)
+  theorem Units.isCompact_setOf_val_mem_and_val_inv_mem {M : Type*} [Monoid M] [TopologicalSpace M]
+      [T1Space M] [ContinuousMul M] {W : Set M} (hW : IsCompact W) :
+      IsCompact {u : Mˣ | (u : M) ∈ W ∧ ((u⁻¹ : Mˣ) : M) ∈ W}
+  -- (c), (d), with `{E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]`
+  theorem IsZLattice.of_finrank_eq (L : Submodule ℤ E) [DiscreteTopology L]
+      (h : Module.finrank ℤ L = Module.finrank ℝ E) : IsZLattice ℝ L
+  theorem ZLattice.exists_forall_exists_norm_sub_le (L : Submodule ℤ E) [DiscreteTopology L]
+      [IsZLattice ℝ L] : ∃ R : ℝ, 0 ≤ R ∧ ∀ y : E, ∃ γ ∈ L, ‖y - γ‖ ≤ R
+  ```
+  (a): the set is the image, under the continuous `RestrictedProduct.inclusion`, of the same set in the restricted
+  product along the principal filter of `{i | B i ⊆ A i}`, which carries the product topology
+  (`isEmbedding_coe_of_principal`), where it is the preimage of the Tychonoff box `Set.univ.pi B`. (b): the preimage
+  of `W ×ˢ (unop ⁻¹' W)` under the closed embedding `Units.embedProduct` (as in `Submonoid.units_isCompact`, which is
+  the case of a compact submonoid `W`). (c): `Real.finrank_eq_int_finrank_of_discrete` (the real span of a discrete
+  subgroup has dimension its rank) and `Submodule.eq_top_of_finrank_eq`. (d): for the real basis
+  `b = (chooseBasis ℤ L).ofZLatticeBasis ℝ L`, `y - ZSpan.floor b y = ZSpan.fract b y` has norm `≤ ∑ i, ‖b i‖`
+  (`ZSpan.norm_fract_le`), and `ZSpan.floor b y ∈ span ℤ (range b) = L` (`ofZLatticeBasis_span`). A Mathlib version of
+  (d) might rather state `CompactSpace (E ⧸ L.toAddSubgroup)`; the bounded-distance form is what a compactness argument
+  in `J_K` consumes without passing through the quotient.
+- **Not already in Mathlib.** At `6c9a0a07`: `RestrictedProduct/TopologicalSpace.lean` has `isOpen_forall_mem`,
+  `isOpen_forall_imp_mem` and compactness only inside the proofs of `weaklyLocallyCompactSpace_of_principal` /
+  `…_of_cofinite` (grep `IsCompact`); `Topology/Algebra/Group/Units.lean` has `Submonoid.units_isCompact` (a compact
+  *submonoid*) and the `CompactSpace Mˣ` instance, no statement for an arbitrary compact set; `ZLattice/Basic.lean` has
+  `ZLattice.rank` (lattice ⇒ full rank, the converse direction), `Real.finrank_eq_int_finrank_of_discrete`, the
+  fundamental domain `ZSpan.fundamentalDomain` with `ZSpan.norm_fract_le` and `IsZLattice.isCompact_range_of_periodic`,
+  but no "full rank ⇒ lattice" and no covering-radius statement. Under `import Mathlib`, `exact?` fails on all four
+  statements (worker probe `/tmp/scratch124/Probe.lean`, not committed).
+- **Retires here.** Nothing sorried any more: the general inputs of `thm:idele-class-one-compact`
+  (`IsGlobalField.IdeleClassGroup.compactSpace_absValueOne`, proved at gcft-124): (a) gives the compactness of the boxes of
+  adèles `IsGlobalField.AdeleRing.isCompact_setOf_forall_normalizedAbs_le`, (b) the compact set of idèles `β` with
+  `β, β⁻¹` in such a box, (c) and (d) the cocompactness of the `S`-unit lattice
+  `IsGlobalField.IdeleGroup.exists_forall_exists_mem_sUnits_abs_log_le` (the `S`-unit theorem, S8, gives the rank). The
+  global-field statements of the node (`Place.isCompact_setOf_normalizedAbs_le`, `AdeleRing.finite_setOf_algebraMap_mem`,
+  …) belong with S6 (`K` discrete and cocompact in `𝔸_K`) and the idèle-norm API of S42 / S44.
+- **Status.** proposed. Import-minimal probes (worker, 2026-11-23, `lake env lean -DmaxSynthPendingDepth=3`): (a)
+  elaborates verbatim with the single import `Mathlib.Topology.Algebra.RestrictedProduct.TopologicalSpace`, (b) with
+  `Mathlib.Topology.Algebra.Group.Units`, (c) and (d) with `Mathlib.Algebra.Module.ZLattice.Basic`
+  (`/tmp/scratch124/probe/S48{a,b,c}.lean`); `#print axioms`: `[propext, Classical.choice, Quot.sound]`.

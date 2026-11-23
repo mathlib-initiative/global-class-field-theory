@@ -1226,22 +1226,19 @@ Theorem~\ref{thm:nf-adele-ring-equiv}, which is built from the same two ingredie
 \leanok
 For a global field, $C_K^0$ is compact. (NSW VIII~\S1 before (8.1.25), citing other texts; proof not
 in NSW.) On the way: for a finite nonempty set $S\supseteq\Sinf$ of places there is $M\ge0$ such
-that every $S$-id\`ele $\beta$ of absolute value $1$ has
-$\lvert\log\lvert(\beta x^{-1})_v\rvert_v\rvert\le M$ at all $v\in S$ for some $S$-unit $x$
-(\texttt{IdeleGroup.exists\_forall\_exists\_mem\_sUnits\_abs\_log\_le}); the closed balls
-$\{x\in K_v:\lvert x\rvert_v\le c\}$ are compact (\texttt{Place.isCompact\_setOf\_normalizedAbs\_le}),
-hence so are the boxes $\{a\in\Ad_K:\lvert a_v\rvert_v\le c_v\text{ for all }v\}$ with $c_v\le1$
-for almost all $v$ (\texttt{AdeleRing.isCompact\_setOf\_forall\_normalizedAbs\_le}); and a compact
-subset of $\Ad_K$ contains only finitely many elements of $K$
-(\texttt{AdeleRing.finite\_setOf\_algebraMap\_mem}). The general facts used, stated in the
-namespaces Mathlib would use: in a restricted product $\prod'_i(R_i,A_i)$, the elements with
-$a_i\in B_i$ for all $i$ form a compact set if every $B_i$ is compact and $B_i\subseteq A_i$ for
-almost all $i$ (\texttt{RestrictedProduct.isCompact\_forall\_mem}); the units $u$ of a Hausdorff
-topological monoid with $u,u^{-1}$ in a compact set form a compact set
-(\texttt{Units.isCompact\_setOf\_val\_mem\_and\_val\_inv\_mem}); a discrete subgroup of full rank
-of a finite-dimensional real vector space is a lattice (\texttt{IsZLattice.of\_finrank\_eq}); and
-every vector lies within a bounded distance of a lattice
-(\texttt{ZLattice.exists\_forall\_exists\_norm\_sub\_le}).
+that every $S$-id\`ele
+$\beta$ of absolute value $1$ has $\lvert\log\lvert(\beta x^{-1})_v\rvert_v\rvert\le M$ at all
+$v\in S$ for some $S$-unit $x$; at a place $v_0\in S$ this follows from the bounds at the other places
+of $S$, the logarithms over $S$ of an $S$-id\`ele of absolute value $1$ summing to $0$; the boxes
+$\{a\in\Ad_K:\lvert a_v\rvert_v\le c_v\text{ for all }v\}$ with $c_v\le1$ for almost all $v$ are
+compact, and contain only finitely many elements of $K$; the closed balls
+$\{x\in K_v:\lvert x\rvert_v\le c\}$ are compact, and $\lvert x\rvert_v\le1$ means $x\in\OO_v$.
+The general facts used, stated in the namespaces Mathlib would use: in a restricted product
+$\prod'_i(R_i,A_i)$, the elements with $a_i\in B_i$ for all $i$ form a compact set if every $B_i$ is
+compact and $B_i\subseteq A_i$ for almost all $i$; the units $u$ of a Hausdorff topological monoid with
+$u,u^{-1}$ in a compact set form a compact set; a discrete subgroup of full rank of a
+finite-dimensional real vector space is a lattice; and every vector lies within a bounded distance of
+a lattice.
 \end{theorem}
 \begin{proof}
 \uses{thm:adele-discrete-cocompact, thm:idele-topology, thm:s-unit-theorem,
