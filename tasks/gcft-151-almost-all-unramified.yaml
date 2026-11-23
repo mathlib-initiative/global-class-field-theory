@@ -154,14 +154,17 @@ notes: |
   still lists `def:global-ramification` (a statement `\uses` of this node) and `def:global-dirichlet-density` as
   axiom-clean to-prove nodes, ready for `\leanok`.
 
-  UPSTREAM / DOCS. Mathlib suggestion S50 (`dashboard/upstream-suggestions.md`, row + section: S49 on the branch, S50
-  since the merge with main @e5f6962, where gcft-124 had taken S49 -- the branch commit f89c4a5's "S49" means S50):
-  `finite_setOf_not_isUnramifiedAt` for `Mathlib/RingTheory/DedekindDomain/Different.lean`; import-minimal `module` probe
-  (two imports, Mathlib standard linter set, 0 warnings, axiom-clean, `/tmp/gcft151/probe/S49a.lean`) and `exact?`
-  under `import Mathlib` failing on the `IsUnramifiedAt` and the `ramificationIdx != 1` forms
-  (`/tmp/gcft151/probe/S49b.lean`) -- a genuine gap. Module docstring of `Galois/DecompositionGroup.lean`: main
-  statements and implementation notes updated; its stale "S47" token (gcft-149's suggestion, renumbered S48 at that
-  review) fixed to S48, recorded in the S48 row and section.
+  UPSTREAM / DOCS. Mathlib suggestion S51 (`dashboard/upstream-suggestions.md`, row + section: S49 on the branch, S50
+  since the merge with main @e5f6962, where gcft-124 had taken S49, S51 since the merge with main @75c38fe after the
+  approval, where gcft-325 had taken S50 -- the branch commit f89c4a5's "S49" and the commits e72ff18/37383ef's "S50"
+  mean S51; its Part IV entry is `TechDebt.md` M42, opened as M41 at the review and renumbered at that merge, gcft-325
+  having taken M41): `finite_setOf_not_isUnramifiedAt` for `Mathlib/RingTheory/DedekindDomain/Different.lean`;
+  import-minimal `module` probe (two imports, Mathlib standard linter set, 0 warnings, axiom-clean,
+  `/tmp/gcft151/probe/S49a.lean`) and `exact?` under `import Mathlib` failing on the `IsUnramifiedAt` and the
+  `ramificationIdx != 1` forms (`/tmp/gcft151/probe/S49b.lean`) -- a genuine gap. Module docstring of
+  `Galois/DecompositionGroup.lean`: main statements and implementation notes updated (its S-token for this task's
+  suggestion reads S51 since the merge with main @75c38fe); its stale "S47" token (gcft-149's suggestion, renumbered S48
+  at that review) fixed to S48, recorded in the S48 row and section.
 
   VALIDATION (merged tree, main @e5f6962 + gcft-151): `lake build` green (10994 jobs); `python3 dashboard/generate.py`
   (SUMMARY.md regenerated, 247 sorries); `python3 scripts/sorry_census.py --set-baseline` (247);
@@ -169,3 +172,23 @@ notes: |
   191 notices, 0 own-module warnings, 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK; blueprint
   PDF (`latexmk -pdf print.tex` on a copy) builds, no undefined reference, 161 overfull boxes = main's 162 minus the one of
   the old proof text of this node (`\texttt{NumberField.not\_dvd\_discr\_iff\_isUnramifiedIn}`), none new.
+
+  MERGE AFTER APPROVAL (2026-11-23). The review approved the branch at c72208c (the reviewer's merge 562a381 of main
+  @7b7a932 + the ledger commit); the orchestrator's merge into main then stopped on four bookkeeping conflicts, main having
+  moved to deff103 (gcft-325-existence-compact), and it moved again to 75c38fe (gcft-163-idele-galois-action-classes)
+  during this session, so the in-progress merge was redone against 75c38fe: ONE merge commit of main @75c38fe into the
+  branch, committed work otherwise unchanged. No .lean conflict (main's Lean changes are gcft-325's
+  `Reciprocity/NormGroups.lean` and gcft-163's `IdeleCohomology/GaloisAction.lean`); `dashboard/SUMMARY.md` regenerated
+  and `scripts/.sorry-baseline` re-set on the merged tree (230 = main's 231 - 1; the dashboard differs from main's only in
+  the total and the two `Galois.DecompositionGroup` rows, 8 -> 7); `dashboard/upstream-suggestions.md`: both had taken
+  S50 -- main's (gcft-325) kept, this task's row and section renumbered S51 with the history recorded, Part IV pointer
+  M41 -> M42 (gcft-163's S12 edits auto-merged); `TechDebt.md` by the union rule (main's gcft-163 mirror paragraph + a
+  labelled worker Sync addendum, frontier row re-synced to 230, Part IV main's M41 then this task's entry as M42 with a
+  Numbering sentence, a labelled Part III merge entry keeping the superseded gcft-151 sync verbatim; union checked by
+  script: every block of both parents kept byte-identical and in order except the mirror table/rows, the superseded sync
+  (moved verbatim) and the renumbered M-entry); the module docstring token S50 -> S51 (docstring only).
+  Merged-tree validation (main @75c38fe + gcft-151): `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (`lake
+  build` green, 11012 jobs, 0 errors; census 230 <= 230; AXIOM SWEEP 1930 decls / 223 sorryAx, i.e. main's 1925 / 224
+  with +5 constants and -1 sorryAx user; 178 notices; 0 own-module warnings; 0 strict; pins OK); `#print axioms` of the
+  six declarations with bodies: [propext, Classical.choice, Quot.sound]; `python3 scripts/blueprint_dag_check.py --lean`
+  OK (99 leanok = 43 upstream + 56 in-repo; all 819 leanok names resolve).

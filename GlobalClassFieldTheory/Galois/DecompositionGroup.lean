@@ -119,7 +119,7 @@ is a localisation of the integral closure of `A` with the same ramification inde
 places of a global field are localisations of `𝓞 K` (number fields), resp. of the ring of
 integers or the ring of integers at infinity of a separable presentation over `𝔽_p(t)` (function
 fields), so one Dedekind argument serves both. The Dedekind lemma
-`finite_setOf_not_isUnramifiedAt` is Mathlib-shaped (`dashboard/upstream-suggestions.md`, S50).
+`finite_setOf_not_isUnramifiedAt` is Mathlib-shaped (`dashboard/upstream-suggestions.md`, S51).
 
 ## References
 
