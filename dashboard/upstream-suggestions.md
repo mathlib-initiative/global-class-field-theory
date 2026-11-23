@@ -29,7 +29,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S9 | Non-cyclic Kummer theory (`K(Δ^{1/n})`, the Kummer pairing, `[L:K] = [Δ:Kˣⁿ]`) | `FieldTheory/KummerExtension` | `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` | proposed (all three nodes proved here, gcft-221–225: hard node 4 closed; one PR together with local-cft's M10, see **Coordinate with**) |
 | S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension` (sorry-free since gcft-144), `thm:local-degree` | proposed (Dedekind-form `FiniteDimensional`/`ValuativeExtension` drafted sorry-free, gcft-143; specialisation to places of fields sorry-free, gcft-144; `e f` open) |
 | S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions); infinite places: `NumberTheory/NumberField/Completion/Ramification`, `Analysis/Normed/Field/WithAbs` | `thm:decomposition-equiv-local-galois`, `thm:arch-galois` (sorry-free since gcft-152) | proposed (infinite-place half proved at gcft-152, with the generic `AbsoluteValue.Completion.congr` → `TechDebt.md` M15, PR-ready — both import-minimal probes re-run by the reviewer, 2026-11-22; finite half open) |
-| S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
+| S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous`; `def:adele-map` (functoriality in the field, sorry-free since gcft-161) | proposed (functoriality half proved at gcft-161; the action open) |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group` (sorry-free since gcft-331), `thm:ray-class-group-finite` (sorry-free since gcft-332) | proposed (whole file proved here → `TechDebt.md` M11; PR = move, after M10) |
 | S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed (definition half proved at gcft-108 → `TechDebt.md` M4, PR-ready; partition half proved at gcft-109 → `TechDebt.md` M16 (M14 at the gcft-109 review; renumbered at the gcft-109 worker's merge with `main` @ `fad94cd`, where M14/M15 are gcft-221's/gcft-152's), PR form restated there on `{A : ValuationSubring K // IsDiscreteValuationRing A}`; order M8 (c) → M4 → M16) |
 | S15 | `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion; proved in `upstream/local-cft/0002`) | `FieldTheory/KummerExtension` (+ `RingTheory/Valuation/ValuationSubring` glue) | `thm:kummer-unramified-criterion` (`LocalField.finrank_kummer_eq_one_iff` at the pin bump) → `TechDebt.md` M5 | proposed |
@@ -567,9 +567,23 @@ pinned Mathlib `6c9a0a07`.
 - **Not already in Mathlib.** `NumberField.IdeleClassGroup` is a bare quotient; no action on `AdeleRing`/`IdeleGroup`
   (grep `MulSemiringAction`, `MulAction` in `AdeleRing.lean`: none); Mathlib has only
   `MulAction Gal(K/k) (InfinitePlace K)` (`InfinitePlace/Ramification.lean`).
+- **Functoriality in the field (gcft-161, sorry-free and axiom-clean).** For `L / K` finite,
+  `IsGlobalField.AdeleRing.map : AdeleRing K →+* AdeleRing L`, `(x_v)_v ↦ (x_{w|_K})_w` along the embeddings
+  `K_v → L_w` of `def:local-extension` (S10), with `AdeleRing.map_apply` (`rfl`), `AdeleRing.map_algebraMap`
+  (it extends `K → L`), `AdeleRing.continuous_map` (as a function the map is Mathlib's `RestrictedProduct.mapAlong`
+  along `w ↦ w|_K`, so `RestrictedProduct.mapAlong_continuous` applies) and `AdeleRing.map_injective`; on units
+  `IdeleGroup.map` with `map_injective`, `continuous_map`, `map_unitEmbedding` (principal idèles go to principal
+  idèles), and on idèle classes `IdeleClassGroup.map`. Ingredients: `FinitePlace.algebraMap_mem_integers_of_liesOver`,
+  `Place.algebraMap_mem_integers_of_liesOver` (`K_v → L_w` maps `𝒪_v` into `𝒪_w`, from S10's
+  `HeightOneSpectrum.adicCompletion.valued_liesOver`) and `Place.tendsto_comap_cofinite` (`w ↦ w|_K` has finite
+  fibres, from S29's `Place.finite_comap_eq`). Not in Mathlib: no map between the adèle rings (finite or full) of a
+  finite extension (grep `FiniteAdeleRing B L`, `AdeleRing (𝓞 L) L` at `6c9a0a07`: none). The Mathlib form is a
+  `RestrictedProduct.mapAlongRingHom` `FiniteAdeleRing A K → FiniteAdeleRing B L` along the restriction of height-one
+  primes, with S10's Dedekind-form `valued_liesOver` for the integrality, plus the infinite part along
+  `InfinitePlace.comap`.
 - **Retires here.** `def:idele-galois-action`, `thm:idele-galois-action-continuous`, `thm:idele-invariants`,
-  `thm:idele-class-invariants`.
-- **Status.** proposed
+  `thm:idele-class-invariants`; `def:adele-map` (sorry-free since gcft-161).
+- **Status.** proposed (functoriality half proved at gcft-161; the Galois action open)
 
 ### S13 — moduli and ray class groups
 - **Target.** a new `Mathlib/NumberTheory/NumberField/RayClassGroup.lean` (next to `ClassNumber.lean`).
