@@ -9,6 +9,7 @@ public import GlobalClassFieldTheory.Galois.PlacesOver
 public import LocalClassFieldTheory.Unramified.Basic
 public import Mathlib.NumberTheory.NumberField.Completion.Ramification
 public import Mathlib.RingTheory.Frobenius
+public import Mathlib.Topology.Algebra.Valued.WithZeroMulInt
 
 /-!
 # Decomposition groups are local Galois groups
@@ -32,6 +33,16 @@ local Frobenius of local-cft restricts to an arithmetic Frobenius of `L / K`.
 
 ## Main statements
 
+* `IsGlobalField.FinitePlace.restrictDecompositionGroup_injective`,
+  `IsGlobalField.FinitePlace.restrictDecompositionGroup_commutes`: restriction is injective and
+  `τ|_L (x) = τ(x)` on `L ⊆ L_w`.
+* `IsGlobalField.FinitePlace.continuous_algEquiv_completion`,
+  `IsGlobalField.FinitePlace.algEquiv_mem_integers_iff`: every `τ ∈ Gal(L_w/K_v)` is continuous and
+  preserves `𝒪_w`; on the way
+  `IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuous_linearMap_of_finiteDimensional`
+  (linear maps out of finite-dimensional `K_v`-spaces are continuous) and
+  `Valued.v_map_le_one_iff_of_continuous` (homeomorphic ring isomorphisms of valued fields preserve
+  the valuation rings).
 * `IsGlobalField.FinitePlace.card_decompositionGroup`: `#G_w = [L_w : K_v]`.
 * `IsGlobalField.FinitePlace.decompositionGroupMulEquivGal_apply`: `σ̂(x) = σ(x)` on `L ⊆ L_w`.
 * `IsGlobalField.FinitePlace.ramificationIdx_eq_localField`,
@@ -48,14 +59,20 @@ local Frobenius of local-cft restricts to an arithmetic Frobenius of `L / K`.
 This file formalises the second half of blueprint chapter `chap:galois` (nodes
 `thm:decomposition-restrict`, `thm:decomposition-card`, `thm:decomposition-equiv-local-galois`,
 `thm:isUnramified-compare`, `thm:frobenius-compare`, `thm:almost-all-unramified`,
-`thm:arch-galois`). The restriction map is `sorry`-valued data pinned by
-`decompositionGroupMulEquivGal_apply`. The archimedean isomorphism (between groups of order at
-most two, hence unique) is the explicit continuous extension `σ ↦ σ̂`: an element `σ` of `G_w`
-preserves `w`, so it is an isometry of `L` for `w` and extends to the completion
-(`AbsoluteValue.Completion.congr`, the completion of `WithAbs.congr`), `K_v`-linearly because `K`
-is dense in `K_v`; it is injective as `L → L_w` is, and `#G_w = [L_w : K_v] ≥ #Gal(L_w/K_v)` makes
-it bijective and `L_w / K_v` Galois. Statements about local fields at places of `L` take
-`[IsGlobalField L]` (derivable by `IsGlobalField.of_finiteDimensional`).
+`thm:arch-galois`). The restriction `Gal(L_w / K_v) → G_w` at a finite place is built
+explicitly: `τ`, viewed as a `K`-automorphism of `L_w` (`AlgEquiv.restrictScalarsHom`), preserves
+the image of the normal extension `L` and restricts to `τ|_L ∈ Gal(L/K)` (Mathlib's
+`AlgEquiv.restrictNormalHom`), and `τ|_L` fixes `w`: `τ` is continuous, `L_w` being
+finite-dimensional over the complete field `K_v`, so `τ` and `τ⁻¹` preserve the topologically
+nilpotent elements, i.e. those of valuation `< 1`, hence `𝒪_w`, whose trace on `L` is `w`.
+Injectivity is density of `L` in `L_w`; `restrictDecompositionGroup_commutes` is the pin. The
+archimedean isomorphism (between groups of order at most two, hence unique) is the explicit
+continuous extension `σ ↦ σ̂`: an element `σ` of `G_w` preserves `w`, so it is an isometry of `L`
+for `w` and extends to the completion (`AbsoluteValue.Completion.congr`, the completion of
+`WithAbs.congr`), `K_v`-linearly because `K` is dense in `K_v`; it is injective as `L → L_w` is,
+and `#G_w = [L_w : K_v] ≥ #Gal(L_w/K_v)` makes it bijective and `L_w / K_v` Galois. Statements
+about local fields at places of `L` take `[IsGlobalField L]` (derivable by
+`IsGlobalField.of_finiteDimensional`).
 
 ## References
 
@@ -71,23 +88,167 @@ decomposition group, local Galois group, Frobenius, ramification
 
 open IsDedekindDomain NumberField
 
+namespace Valued
+
+open Filter Topology
+
+variable {R S Γ₀ Γ₀' : Type*} [LinearOrderedCommGroupWithZero Γ₀]
+  [LinearOrderedCommGroupWithZero Γ₀']
+
+/-- If the powers of `x` tend to `0` in a valued ring, then `v x < 1`: the ball `{y | v y < 1}` is
+a neighbourhood of `0`, and `v x ^ n ≥ 1` for all `n` if `v x ≥ 1`. (The converse of Mathlib's
+`Valued.tendsto_zero_pow_of_v_lt_one`; not in NSW.) -/
+-- blueprint: thm:decomposition-restrict
+theorem v_lt_one_of_tendsto_zero_pow [Ring R] [Valued R Γ₀] {x : R}
+    (h : Tendsto (fun n : ℕ ↦ x ^ n) atTop (𝓝 0)) : v x < 1 := by
+  have hU : {y : R | v y < 1} ∈ 𝓝 (0 : R) :=
+    mem_nhds_zero.2 ⟨1, fun y hy ↦ (Valuation.restrict_lt_one_iff _).1 hy⟩
+  obtain ⟨n, hn⟩ := (h.eventually hU).exists
+  by_contra! h1
+  exact (one_le_pow_of_one_le' h1 n).not_gt (by simpa only [map_pow] using hn)
+
+/-- A continuous ring homomorphism of valued rings maps elements of valuation `< 1` to elements of
+valuation `< 1`: for an archimedean value group of the source these are the topologically nilpotent
+elements (`Valued.tendsto_zero_pow_of_v_lt_one`, `v_lt_one_of_tendsto_zero_pow`). -/
+-- blueprint: thm:decomposition-restrict
+theorem v_map_lt_one_of_continuous [Ring R] [Ring S] [Valued R Γ₀] [Valued S Γ₀']
+    [MulArchimedean Γ₀] {f : R →+* S} (hf : Continuous f) {x : R} (hx : v x < 1) :
+    v (f x) < 1 :=
+  v_lt_one_of_tendsto_zero_pow <| by
+    simpa only [Function.comp_def, map_pow, map_zero] using
+      (hf.tendsto 0).comp (tendsto_zero_pow_of_v_lt_one hx)
+
+/-- A ring isomorphism `e` of valued fields with continuous inverse maps the valuation ring into
+the valuation ring (for an archimedean value group of the target): if `v (e x) > 1`, then
+`v (e x)⁻¹ < 1`, hence `v x⁻¹ < 1` by `v_map_lt_one_of_continuous` for `e.symm`. -/
+-- blueprint: thm:decomposition-restrict
+theorem v_map_le_one_of_continuous_symm [Field R] [Field S] [Valued R Γ₀] [Valued S Γ₀']
+    [MulArchimedean Γ₀'] (e : R ≃+* S) (he : Continuous e.symm) {x : R} (hx : v x ≤ 1) :
+    v (e x) ≤ 1 := by
+  by_contra! h
+  have h0 : e x ≠ 0 := fun h0 ↦ by simp [h0] at h
+  have := v_map_lt_one_of_continuous (f := e.symm.toRingHom) he (x := (e x)⁻¹)
+    (by rw [map_inv₀]; exact inv_lt_one_of_one_lt₀ h)
+  rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, map_inv₀, RingEquiv.symm_apply_apply,
+    map_inv₀, inv_lt_one₀ ((Valuation.pos_iff _).2 ((map_ne_zero e).1 h0))] at this
+  exact hx.not_gt this
+
+/-- A ring isomorphism of valued fields with archimedean value groups which is a homeomorphism
+preserves the valuation rings: `v (e x) ≤ 1 ↔ v x ≤ 1` (`v_map_le_one_of_continuous_symm` for `e`
+and `e.symm`). -/
+-- blueprint: thm:decomposition-restrict
+theorem v_map_le_one_iff_of_continuous [Field R] [Field S] [Valued R Γ₀] [Valued S Γ₀']
+    [MulArchimedean Γ₀] [MulArchimedean Γ₀'] (e : R ≃+* S) (he : Continuous e)
+    (he' : Continuous e.symm) {x : R} : v (e x) ≤ 1 ↔ v x ≤ 1 :=
+  ⟨fun h ↦ by simpa using v_map_le_one_of_continuous_symm e.symm he h,
+    v_map_le_one_of_continuous_symm e he'⟩
+
+end Valued
+
+namespace IsDedekindDomain.HeightOneSpectrum
+
+variable {R K : Type*} [CommRing R] [IsDedekindDomain R] [Field K] [Algebra R K]
+  [IsFractionRing R K] {v : HeightOneSpectrum R}
+
+open scoped WithZero in
+/-- Every `K_v`-linear map out of a finite-dimensional Hausdorff topological vector space over the
+completion `K_v` is continuous: `K_v` is a complete nontrivially normed field for a rank-one
+normalisation of its valuation (`‖x‖ = 2 ^ (-v(x))`, inducing its own topology), and Mathlib's
+`LinearMap.continuous_of_finiteDimensional` applies. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:decomposition-restrict
+theorem adicCompletion.continuous_linearMap_of_finiteDimensional {E F : Type*} [AddCommGroup E]
+    [Module (v.adicCompletion K) E] [TopologicalSpace E] [IsTopologicalAddGroup E]
+    [ContinuousSMul (v.adicCompletion K) E] [T2Space E] [FiniteDimensional (v.adicCompletion K) E]
+    [AddCommGroup F] [Module (v.adicCompletion K) F] [TopologicalSpace F]
+    [IsTopologicalAddGroup F] [ContinuousSMul (v.adicCompletion K) F]
+    (f : E →ₗ[v.adicCompletion K] F) : Continuous f := by
+  -- `K_v` as a complete nontrivially normed field, as in
+  -- `adicCompletion.finiteDimensional_of_liesOver` (Mathlib's `IsRankOneDiscrete` instance lives in
+  -- `NumberTheory/NumberField/Completion/FinitePlace`, not imported here; upstream suggestion S10)
+  have : (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰).IsRankOneDiscrete := by
+    have h : (v.valuation K).IsRankOneDiscrete := Valuation.IsRankOneDiscrete.mk' _
+    exact ⟨⟨h.generator, by rw [h.generator_zpowers_eq_valueGroup,
+      adicCompletion_valueGroup_eq], h.generator_lt_one⟩⟩
+  let : (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰).RankOne :=
+    Valuation.IsRankOneDiscrete.rankOne _ (e := 2) one_lt_two
+  let : NontriviallyNormedField (v.adicCompletion K) :=
+    Valued.toNontriviallyNormedField (v.adicCompletion K) ℤᵐ⁰
+  exact LinearMap.continuous_of_finiteDimensional f
+
+end IsDedekindDomain.HeightOneSpectrum
+
 namespace IsGlobalField.FinitePlace
 
 variable (K : Type) {L : Type} [Field K] [Field L] [Algebra K L]
 
+variable {K} in
+/-- For `L / K` finite and finite places `w ∣ v`, every `K_v`-automorphism of `L_w` is continuous:
+`L_w` is a finite-dimensional Hausdorff topological vector space over `K_v`
+(`HeightOneSpectrum.adicCompletion.continuous_linearMap_of_finiteDimensional`). -/
+-- blueprint: thm:decomposition-restrict
+theorem continuous_algEquiv_completion [FiniteDimensional K L] {v : FinitePlace K}
+    {w : FinitePlace L} [w.LiesOver v] (τ : Gal(w.completion/v.completion)) : Continuous τ :=
+  HeightOneSpectrum.adicCompletion.continuous_linearMap_of_finiteDimensional τ.toLinearMap
+
+variable {K} in
+/-- For `L / K` finite and finite places `w ∣ v`, every `K_v`-automorphism `τ` of `L_w` preserves
+the valuation ring `𝒪_w`: `τ` and `τ⁻¹` are continuous (`continuous_algEquiv_completion`), so `τ`
+preserves the topologically nilpotent elements, those of valuation `< 1`, hence the valuation ring
+(`Valued.v_map_le_one_iff_of_continuous`). (NSW VIII §1, implicit in `G(K_𝔓|k_𝔭) ⊆ G_𝔓(K|k)`.) -/
+-- blueprint: thm:decomposition-restrict
+theorem algEquiv_mem_integers_iff [FiniteDimensional K L] {v : FinitePlace K}
+    {w : FinitePlace L} [w.LiesOver v] (τ : Gal(w.completion/v.completion)) (y : w.completion) :
+    τ y ∈ w.integers ↔ y ∈ w.integers :=
+  Valued.v_map_le_one_iff_of_continuous τ.toRingEquiv (continuous_algEquiv_completion τ)
+    (continuous_algEquiv_completion τ.symm)
+
+/-- For `L / K` finite Galois and a finite place `w` of `L`, the restriction `τ|_L` of a
+`K_v`-automorphism `τ` of `L_w` (Mathlib's `AlgEquiv.restrictNormal`, `L / K` being normal) lies in
+the decomposition group `G_w`: `τ` preserves `𝒪_w` (`algEquiv_mem_integers_iff`) and `𝒪_w ∩ L = w`
+(`algebraMap_mem_integers_iff`), so `τ|_L (w) = w`. -/
+-- blueprint: thm:decomposition-restrict
+theorem restrictNormal_mem_decompositionGroup [FiniteDimensional K L] [IsGalois K L]
+    (w : FinitePlace L) (τ : Gal(w.completion/(w.comap K).completion)) :
+    (τ.restrictScalars K).restrictNormal L ∈ Place.decompositionGroup K (Sum.inl w) := by
+  have hσ (x : L) : (τ.restrictScalars K).restrictNormal L x ∈ w.val ↔ x ∈ w.val := by
+    rw [← algebraMap_mem_integers_iff, ← algebraMap_mem_integers_iff,
+      AlgEquiv.restrictNormal_commutes, AlgEquiv.restrictScalars_apply, algEquiv_mem_integers_iff]
+  refine MulAction.mem_stabilizer_iff.2
+    (congrArg Sum.inl (Subtype.ext (SetLike.ext fun x ↦ ?_)))
+  rw [ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem, ← hσ, AlgEquiv.smul_def,
+    AlgEquiv.aut_inv, AlgEquiv.apply_symm_apply]
+
 /-- For `L / K` finite Galois and a finite place `w` of `L` over `v`, restriction `τ ↦ τ|_L` is a
-homomorphism `Gal(L_w / K_v) → G_w`: every `τ` preserves the image of `L` (normality) and fixes `w`
-(continuity). Pinned by `decompositionGroupMulEquivGal_apply`. (NSW VIII §1; hard node 1 (b).) -/
+homomorphism `Gal(L_w / K_v) → G_w`: every `τ`, a `K`-automorphism of `L_w`, preserves the image of
+`L` (`L / K` is normal: Mathlib's `AlgEquiv.restrictNormalHom`), and `τ|_L` fixes `w` because `τ`
+is continuous (`restrictNormal_mem_decompositionGroup`). Pinned by
+`restrictDecompositionGroup_commutes`. (NSW VIII §1: `G(K_𝔓|k_𝔭) → G_𝔓(K|k)`; hard node 1 (b).) -/
 -- blueprint: thm:decomposition-restrict
 def restrictDecompositionGroup [FiniteDimensional K L] [IsGalois K L] (w : FinitePlace L) :
     Gal(w.completion/(w.comap K).completion) →* Place.decompositionGroup K (Sum.inl w) :=
-  sorry
+  ((AlgEquiv.restrictNormalHom L).comp (AlgEquiv.restrictScalarsHom K)).codRestrict _
+    (restrictNormal_mem_decompositionGroup K w)
 
-/-- Restriction `Gal(L_w / K_v) → G_w` is injective: `L` is dense in `L_w`. -/
+/-- The characterisation of `restrictDecompositionGroup`: `τ|_L (x) = τ(x)` for `x ∈ L ⊆ L_w`. -/
+-- blueprint: thm:decomposition-restrict
+@[simp]
+theorem restrictDecompositionGroup_commutes [FiniteDimensional K L] [IsGalois K L]
+    (w : FinitePlace L) (τ : Gal(w.completion/(w.comap K).completion)) (x : L) :
+    algebraMap L w.completion ((restrictDecompositionGroup K w τ : Gal(L/K)) x) =
+      τ (algebraMap L w.completion x) :=
+  AlgEquiv.restrictNormal_commutes (τ.restrictScalars K) L x
+
+/-- Restriction `Gal(L_w / K_v) → G_w` is injective: if `τ|_L = 1`, then the continuous `τ`
+(`continuous_algEquiv_completion`) is the identity on the dense image of `L` in `L_w`, hence the
+identity. (NSW VIII §1.) -/
 -- blueprint: thm:decomposition-restrict
 theorem restrictDecompositionGroup_injective [FiniteDimensional K L] [IsGalois K L]
-    (w : FinitePlace L) : Function.Injective (restrictDecompositionGroup K w) :=
-  sorry
+    (w : FinitePlace L) : Function.Injective (restrictDecompositionGroup K w) := by
+  refine (injective_iff_map_eq_one _).2 fun τ hτ ↦ AlgEquiv.ext <| congrFun <|
+    (HeightOneSpectrum.denseRange_algebraMap L w.toHeightOneSpectrum).equalizer
+      (continuous_algEquiv_completion τ) continuous_id (funext fun x ↦ ?_)
+  rw [Function.comp_apply, ← restrictDecompositionGroup_commutes, hτ]
+  rfl
 
 /-- `#G_w = [L_w : K_v]` (orbit–stabiliser and `∑_{w' ∣ v} [L_{w'} : K_v] = [L : K]`). (Hard node 1
 (c).) -/
