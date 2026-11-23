@@ -1,12 +1,21 @@
 schema_version: "1"
 id: gcft-270-reciprocity-constant-field
 title: "Ch7 Invariant map: Reciprocity for constant-field extensions (function fields)"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-268-idele-norm-residue
   - gcft-342-ff-constant-extension
   - gcft-123-product-formula
+  - gcft-122-idele-norm
+  - gcft-150-frobenius-compare
+  - gcft-148-decomposition-equiv-local-galois
+  - gcft-149-isunramified-compare
+  - gcft-227-local-pow-index-upstream
+  - gcft-228-place-pow-index
+  - gcft-107-infinite-place-global
+  - gcft-142-place-action-transitive
+  - gcft-105-finite-ext-global
 summary: >
   Prove `FunctionField.normResidueSymbol_eq_one_constantFieldExtension`.
 description: |
@@ -96,3 +105,88 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session 2026-11-23 (worktree_000106, from main @ 89e0b4e) — status complete.
+
+  What landed (GlobalClassFieldTheory/InvariantMap/Reciprocity.lean, thm:reciprocity-constant-field):
+  `FunctionField.normResidueSymbol_eq_one_constantFieldExtension` proved, statement byte-identical, axiom-clean
+  (`#print axioms` = [propext, Classical.choice, Quot.sound]; no sorryAx — the gateway of gcft-113 is local-cft's
+  since the pin bump, so the "pending upstream" clause of the description no longer applies). Route = the blueprint
+  sketch / NSW (8.1.15) function-field case, made precise:
+  - every place of `K` is finite (`NumberField.InfinitePlace.isEmpty_of_charP`), so the finprod over `Place K` is one
+    over `FinitePlace K` (`finprod_sum_type`, `finprod_of_isEmpty`);
+  - at a finite place `w` with `e(w|v) = 1`, `(x, L_w/K_v) ↦ Frob_w ^ v(x)` in `Gal(L/K)ᵃᵇ`
+    (`IsGlobalField.Place.map_restrictGalComap_localSymbolComap_inl`, general L/K: local-cft's
+    `LocalField.normResidueMulEquiv_unramified` + `isUnramified_completion_iff` (gcft-149), `Frob_w` = restriction of
+    local-cft's Frobenius by `rfl` (`Place.restrictGalComap_inl_frobenius`), local-cft's `addVal` = the repo's
+    `FinitePlace.ord` (`FinitePlace.addVal_eq_ord`, via `LocalField.addVal_eq_neg_log`));
+  - `Frob_w` acts on the constants `𝔽_{q^r} = {x | x^{q^r} = x}` as `x ↦ x^{q^{deg v}}`
+    (`FunctionField.frobenius_apply_of_pow_eq_self`): gcft-150's congruence `Frob_w x ≡ x^{#κ(v)} (mod 𝔪_w)`
+    (`FinitePlace.isArithFrobAt_frobenius`), gcft-342's `#κ(v) = q^{deg v}`, and `d = Frob_w x - x^{q^{deg v}}`
+    satisfies `d^{q^r} = d` (char p), so `d ≠ 0` would make `v_w(d)^{q^r-1} = 1` against `v_w(d) < 1`;
+  - the `q`-Frobenius `τ ∈ Gal(M/K)` (`FunctionField.exists_algEquiv_apply_eq_pow_constantFieldCard`: `x ↦ x^q` is an
+    automorphism of the finite field `𝔽_{q^r}` over the fixed points of `Gal(M/K)` — they lie in `K`, hence in the
+    constant field, where `c^q = c` — so it comes from `Gal(M/K)` by Mathlib's `FixedPoints.toAlgAut_surjective`);
+    `Frob_w = τ^{deg v}` (`FunctionField.frobenius_eq_pow_degree`, by `FunctionField.algEquiv_ext_constantFieldExtension`:
+    `𝔽_{q^r}` spans `M`), so the local symbol at `v` is `τ^{v(a) deg v}`
+    (`FunctionField.map_restrictGal_localSymbol_constantFieldExtension`);
+  - `(a, M/K) = ∏_v τ^{v(a) deg v} = τ^{deg a}` (`finprod_zpow_eq_zpow_finsum`) and `deg a = 0`
+    (`IsGlobalField.IdeleGroup.degree_unitEmbedding`: `|a|_v = q^{-v(a) deg v}`,
+    `FinitePlace.normalizedAbs_eq_constantFieldCard_zpow`, and gcft-123's product formula `|a| = 1` give
+    `q^{-deg a} = 1`; NSW VIII §1 before (8.1.26)).
+  11 sorry-free helpers, each `-- blueprint: thm:reciprocity-constant-field`, docstring with NSW reference (checked
+  against /tmp/gcft00/nsw.txt: (8.1.15) proof, VIII §1 before (8.1.9), (8.1.11), (8.1.26)) or "Not in NSW", placed
+  immediately above the theorem (after `end IsGlobalField.IdeleGroup`; no declaration reordered); module docstring
+  (Main statements, Implementation notes, References) updated.
+  Kernel note (recorded in the docstring of `map_restrictGalComap_localSymbolComap_inl` and the module docstring): passing
+  `(FinitePlace.isUnramified_completion_iff K w).1 hw` inline to `LocalField.normResidueMulEquiv_unramified` makes the
+  kernel take 17 s (its `Algebra.IsAlgebraic` instance proofs inside `w.comap K` differ from the statement's); a term-mode
+  `have hunr : <type in context> := …` brings it to 0.07 s. No set_option, erw, change/convert or other marker.
+
+  Blueprint (thm:reciprocity-constant-field): `\leanok` on statement and proof; `\lean{}` 1 -> 12 names; statement text
+  += the helpers in words; statement `\uses` += def:idele-norm, thm:frobenius-compare, thm:decomposition-equiv-local-
+  galois, def:global-ramification (carriers in the helpers' types: normalizedAbs/ord/degree, FinitePlace.frobenius,
+  restrictGalComap/restrictGal, FinitePlace.ramificationIdx) and the upstream def:local-ramification, def:local-field
+  (`LocalField.frobenius`, `LocalField.addVal` in types); proof `\uses` = thm:isUnramified-compare, thm:local-pow-index,
+  thm:infinite-place-global, thm:place-action-transitive, thm:finite-ext-global (the proof-only kernel hits per
+  `blueprint_uses_walk.py --decl` on the 12 names, plus Place.over / of_finiteDimensional used explicitly); proof text =
+  the Lean route, with the deviation from NSW stated (Frob_w on the constants from the Frobenius congruence, product in
+  ⟨τ⟩). depends_on mirrored: += the owners of the new edges (gcft-122, 150, 148, 149, 227, 228, 107, 142, 105; all
+  complete; def:global-ramification has no owner task, the two upstream nodes need none).
+  upstream-suggestions: S62 (filed as S61 on the branch; renumbered at the worker's merge with main @ 309ca63,
+  where gcft-263 had taken S61): `finprod_zpow_eq_zpow_finsum`, Mathlib-shaped; import-minimal `module` probe over
+  `Mathlib.Algebra.BigOperators.Finprod` alone, 0 warnings, axiom-clean; `exact?` fails there, times out under `import
+  Mathlib`. The other helpers are project-level (IsGlobalField.* / FunctionField.* on this repo's objects): no S-entry.
+
+  Census: 145 -> 144 on the branch (exactly −1); on the merged tree (main @ d21bcf3 + this branch) 140 -> 139 (SUMMARY
+  diff vs main: total 140 -> 139, InvariantMap.Reciprocity 7 -> 6). Debt: 0 strict before and after. No dependency
+  proposal.
+
+  Validation, branch tree (main @ 89e0b4e + this branch, commit 395d47f): `lake build` green (11024 jobs, 0 own-module
+  warnings; the module builds in ~7 s); the node's 12 names `#print axioms` [propext, Classical.choice, Quot.sound],
+  positive control `char_normResidueSymbol_eq_inv_cup` shows sorryAx; `#lint in GlobalClassFieldTheory.InvariantMap.
+  Reciprocity`: 1 finding, pre-existing (`Padic.mem_range_norm_cyclotomic_iff` unused `[FiniteDimensional v.completion L]`),
+  none on this task's names; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 144 <= 144, dashboard
+  fresh, aggregator OK, AXIOM SWEEP PASS 2385 project decls / 146 sorryAx, anchoring OK, naming OK, 0 own-module warnings
+  (126 sorry notices), 0 strict, pins cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0).
+  Merge of main @ 309ca63 (gcft-292, gcft-263 + their ledger/merge commits): conflicts in bookkeeping only —
+  dashboard/upstream-suggestions.md (both sides added an S61: main's gcft-263 entry kept as S61, this task's renumbered
+  S62, index row and section, with its numbering history in the heading), dashboard/SUMMARY.md and scripts/.sorry-baseline
+  regenerated / re-set on the merged tree after lake build (140 = main's 141 - 1); TechDebt.md, blueprint/src/content.tex
+  (different nodes) and main's task files auto-merged; no .lean conflict (main: FormationModule/IdeleClassRep.lean,
+  InvariantMap/CyclotomicSplitting.lean; no name clash with this task's 11 helpers).
+  Second merge, of main @ d21bcf3 (gcft-293-idele-class-rep-discrete + its review merge and ledger commit), made by git
+  without a reported conflict (main: FormationModule/IdeleClassRep.lean, blueprint def:idele-class-rep-discrete node,
+  an S12 bullet in upstream-suggestions, its task file, TechDebt.md) — but both sides had moved the two generated files
+  by -1 from 141, so git merged them SILENTLY to the wrong 140: regenerated / re-set on the merged tree after lake build
+  (139 = main's 140 - 1) and folded into the merge commit.
+  Validation, merged tree (main @ d21bcf3 + this branch): `lake build` green (11032 jobs, 0 own-module warnings);
+  `blueprint_dag_check.py --lean` OK (135 `\leanok` nodes = 44 + 91, 1161 names = 282 upstream + 879 in-repo, all
+  axiom-clean); `blueprint_uses_walk.py`: 5 unreachable pairs, 0 real (main's 5 aux-cache artifacts), deep walk: none
+  involving thm:reciprocity-constant-field; blueprint PDF (`pdflatex print.tex` x2, on main @ 309ca63 + this branch;
+  gcft-293's blueprint change is one node's proof text): 74 pages, 0 undefined references, 178 overfull boxes = main's 179
+  minus the 89.5pt box of the old proof text (no new one).
+  Gate on the merged tree (HEAD 755636c = main @ d21bcf3 + this branch): `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT
+  GATE PASS (census 139 <= 139, dashboard fresh / census agrees, aggregator OK, AXIOM SWEEP PASS 2395 project decls / 139
+  sorryAx, anchoring OK, naming lint OK, 0 own-module warnings (123 sorry notices), 0 strict sites, pins cft=79ff368
+  localClassFieldTheory=06df598 mathlib=6c9a0a0).
