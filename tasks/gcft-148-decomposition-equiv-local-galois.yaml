@@ -172,10 +172,16 @@ notes: |
   and the two infinite-place ones already listed under S11 / M15; none on the new helpers). No dependency-change
   proposal.
 
-  VALIDATION. Synced with main @aee7c6e (gcft-180) by merge 2e51a9e: conflicts only in the two generated files
-  (SUMMARY.md regenerated, baseline re-set on the merged tree after lake build: 192 = main's 196 - 4); no .lean
-  conflict. Merged-tree gate: GLOBAL-CFT GATE PASS (11012 jobs, census 192 <= 192, AXIOM SWEEP 2061 decls / 183
-  sorryAx, 161 sorry notices, 0 own-module warnings, 0 strict, pins OK). `blueprint_dag_check.py --lean`: OK (916
+  VALIDATION. Branch gate on 886352f (before the first sync): build green, census 200 <= 200. Synced with main
+  @aee7c6e (gcft-180) by merge 2e51a9e: conflicts only in the two generated files (SUMMARY.md regenerated, baseline
+  re-set on the merged tree after lake build: 192 = main's 196 - 4); no .lean conflict. Merged-tree gate: GLOBAL-CFT
+  GATE PASS (11012 jobs, census 192 <= 192, AXIOM SWEEP 2061 decls / 183 sorryAx, 161 sorry notices, 0 own-module
+  warnings, 0 strict, pins OK); again on d8d1e69 (docstring + notes): PASS. Synced again with main @cc3a56c
+  (gcft-206) by merge 138baf6: conflicts only in bookkeeping (upstream-suggestions index table: S11 row this task's,
+  S12 row main's; SUMMARY.md regenerated, baseline re-set after lake build: 189 = main's 193 - 4); no .lean conflict;
+  final merged-tree gate on 138baf6: GLOBAL-CFT GATE PASS (11012 jobs, census 189 <= 189, AXIOM SWEEP 2070 decls /
+  181 sorryAx, 159 sorry notices, 0 own-module warnings, 0 strict, pins OK). `blueprint_dag_check.py --lean` (on
+  2e51a9e): OK (916
   `\leanok` names resolve, 282 upstream + 634 in-repo); its info line now lists thm:arch-herbrand (gcft-195) and
   def:place-inv (gcft-197) as ready for `\leanok` -- their finite-place branches reached `sorryAx` only through
   `FinitePlace.isGalois_completion` (`#print axioms` of `Place.invComap`, `Place.inv`, `Place.herbrandG_units`,
