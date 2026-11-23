@@ -143,3 +143,13 @@ notes: |
     dashboard/generate.py` -> 233 sorries, strict 0; `python3 scripts/sorry_census.py --set-baseline` -> 233; `bash
     scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 233 <= 233, dashboard fresh, aggregator OK, AXIOM SWEEP
     PASS 1922 decls / 226 sorryAx, anchoring OK, naming OK, 0 own-module warnings, 181 sorry notices, 0 strict, pins OK).
+  - SYNC: `main` moved during the session (`7b7a932` -> `deff103`, gcft-325-existence-compact + its ledger commit); ONE
+    merge, commit `3a51bca`. Conflicts only in the generated `dashboard/SUMMARY.md` / `scripts/.sorry-baseline`
+    (regenerated / re-set on the merged tree, never hand-merged); `Reciprocity/NormGroups.lean`, `content.tex`
+    (`thm:existence-compact`), `TechDebt.md`, `annotations.json`, `upstream-suggestions.md` and the gcft-325 task file
+    auto-merged, disjoint from this task (`git diff HEAD` of the merge for GaloisAction.lean and this node: empty).
+    Merged-tree validation: `lake build` green (11002 jobs, 0 own-module warnings); census 231 = main's 236 - 5;
+    `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 231 <= 231, dashboard fresh, aggregator OK, AXIOM
+    SWEEP PASS 1925 decls / 224 sorryAx, anchoring OK, naming OK, 0 own-module warnings, 179 sorry notices, 0 strict,
+    pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (815 `\leanok` names = 277 reused + 538 in-repo);
+    `python3 scripts/blueprint_uses_walk.py`: `unreachable node pairs: 5 (0 real, 5 aux-cache artifacts)`.
