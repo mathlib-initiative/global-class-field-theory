@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-165-idele-invariants
 title: "Ch2 Idèle cohomology: Invariant idèles: J_L^G = J_K"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-162-idele-galois-action-adeles
@@ -9,6 +9,14 @@ depends_on:
   - gcft-161-adele-map
   - gcft-148-decomposition-equiv-local-galois
   - gcft-152-arch-galois
+  - gcft-141-place-action
+  - gcft-142-place-action-transitive
+  - gcft-143-local-extension-dedekind
+  - gcft-144-local-extension-places
+  - gcft-146-decomposition-restrict
+  - gcft-126-weak-approximation
+  - gcft-119-idele-topology-homeomorph
+  - gcft-121-idele-topology-discrete
 summary: >
   Fill the 4 obligations of `IdeleGroup.galRepInvariantsEquiv`.
 description: |
@@ -81,4 +89,67 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 4 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 4 in 1 declaration(s).
+
+  Worker session 2026-11-23 (worktree_000090, from main @ f26eedc; synced with main @ 5a2985e) —
+  status complete.
+
+  What landed (GlobalClassFieldTheory/IdeleCohomology/GaloisAction.lean, thm:idele-invariants):
+  - The 4 obligations of `IsGlobalField.IdeleGroup.galRepInvariantsEquiv` are filled (the scaffold's
+    explicit data `AddEquiv.ofBijective (x ↦ ofMul (IdeleGroup.map K L x.toMul)) _ |>.symm` kept
+    verbatim, signature untouched): membership in the invariants (`IdeleGroup.smul_map`), `map_zero'`
+    / `map_add'` (`map_one` / `map_mul` of `IdeleGroup.map`), and bijectivity (injective by
+    `IdeleGroup.map_injective`, surjective by `IdeleGroup.exists_map_eq_of_forall_smul_eq`). The
+    statement has no global-field hypothesis, and the proof needs none: it holds for every finite
+    Galois extension of fields with the places of rem:lean-conventions.
+  - 13 new sorry-free helpers, each with `-- blueprint: thm:idele-invariants`, NSW-cited docstring,
+    listed in the node's `\lean{}`, placed directly above the def (no reordering):
+    `AdeleRing.smul_map`, `IdeleGroup.smul_map` (the image of 𝔸_K / J_K is invariant);
+    `AdeleRing.exists_algebraMap_eq_of_forall_smul_eq` (components of an invariant adèle over v are
+    one x ∈ K_v), `AdeleRing.exists_map_eq_of_forall_smul_eq`,
+    `IdeleGroup.exists_map_eq_of_forall_smul_eq` (invariant adèles / idèles come from K);
+    `Place.mem_range_algebraMap_of_forall_completionEquivOfSMulEq` (L_w^{G_w} = K_v),
+    `Place.exists_completionEquivOfSMulEq_eq` (every τ ∈ Gal(L_w/K_v) is σ_w for some σ ∈ G_w:
+    restriction + density at finite places, the arch-galois isomorphism, by `rfl`, at infinite
+    places), `Place.completionEquivOfSMulEq_algebraMap_of_liesOver` (σ_u is the identity on K_v),
+    `FinitePlace.algebraMap_mem_integers_iff_of_liesOver`,
+    `Place.algebraMap_mem_integers_iff_of_liesOver` (𝒪_w ∩ K_v = 𝒪_v, from `valued_liesOver` and
+    e(w|v) > 0), and the two `rfl` transports `Place.completionEquivOfSMulEq_apply_congr`,
+    `Place.algebraMap_completion_apply_congr`; plus the `rfl` pin
+    `IdeleGroup.galRepInvariantsEquiv_symm_apply` (@[simp]: the inverse is `IdeleGroup.map`).
+  - Blueprint: thm:idele-invariants `\leanok` (statement + proof); `\lean{}` += the 13 names; the
+    statement records the deviation (any finite Galois L/K, no global-field hypothesis); proof
+    rewritten as the Lean route, proof `\uses` += thm:place-action-transitive, def:place-action,
+    def:local-extension, thm:decomposition-restrict, thm:weak-approximation, thm:idele-topology
+    (depends_on += their owning tasks, all complete). Module docstring (Main statements,
+    Implementation notes) and dashboard/upstream-suggestions.md S12 (new "Invariant idèles" bullet,
+    index row, Retires here, Status) updated.
+
+  Census: 189 -> 185 on the branch (−4, exactly the target); merged tree 183 -> 179 (main's 183 − 4;
+  SUMMARY diff against main = total 183 -> 179, IdeleCohomology.GaloisAction 12 -> 8). Debt: 0 strict
+  before and after; the one soft `change` the first draft added in `AdeleRing.smul_map` was replaced
+  by `DFunLike.ext` (soft count = main's 4). No `set_option`, no `erw`, no local instances. No
+  dependency proposal needed.
+
+  Axioms: all 14 names of the node print `[propext, Classical.choice, Quot.sound]` (no `sorryAx`;
+  the pending-upstream `instIsNonarchimedeanLocalFieldAdicCompletion` of gcft-113 is not reached), so
+  the node is `\leanok` now, not at the pin bump.
+
+  Observation for the owner of thm:decomposition-equiv-local-galois (not changed here — another
+  node's signatures): `IsGlobalField.FinitePlace.isGalois_completion` and
+  `IsGlobalField.Place.isGalois_completion` carry an `[IsGlobalField K]` their proofs do not use (the
+  finite case is the Dedekind lemma `HeightOneSpectrum.adicCompletion.isGalois_of_liesOver`, the
+  infinite case `NumberField.InfinitePlace.isGalois_completion`); this task calls those two directly.
+  Dropping the hypothesis there would be a harmless generalisation (a `#lint` unusedArguments item).
+
+  Validation on the merged tree (main @ 5a2985e + this branch, HEAD after the final commit):
+  `lake build` green (11012 jobs, 0 own-module warnings); `python3 dashboard/generate.py`;
+  `python3 scripts/sorry_census.py --set-baseline` (179); `bash scripts/global-cft-gate.sh` →
+  GLOBAL-CFT GATE PASS (census 179 <= 179, AXIOM SWEEP 2101 decls / 176 sorryAx, own-module warnings
+  0, 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (951 leanok names = 282
+  upstream + 669 in-repo, all axiom-clean); `scripts/blueprint_uses_walk.py`: 0 real unreachable
+  pairs overall, and every edge of the node's 14 names is same-node / direct / reachable (the walk's
+  FAIL status is the pre-existing 7 non-constant upstream `\lean{}` names of other nodes —
+  `IsCyclotomicExtension.Rat.*`, `IsDecompositionField`, `IsKrasner.krasner`, `Set.unit*` — also on
+  main); blueprint PDF (`latexmk -pdf print.tex`) builds with 0 undefined references and the same
+  174 overfull boxes as main.

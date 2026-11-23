@@ -2445,10 +2445,11 @@ with $x_w\in(L_w^\times)^{G_w}=K_v^\times$ (Galois theory of $L_w/K_v$); integra
 In Lean the argument runs on ad\`eles. \emph{The image of $\Ad_K$ is invariant:}
 $(\sigma y)_w=\sigma_{\sigma^{-1}w}(y_{\sigma^{-1}w})$ (Definition~\ref{def:idele-galois-action}),
 $(\sigma^{-1}w)|_K=w|_K$ (Definition~\ref{def:place-action}), and for places $u$, $w=\sigma u$ over
-$v$ the map $\sigma_u\colon L_u\to L_w$ is the identity on $K_v$: both sides are continuous and agree
-on the dense subfield $K$ (Theorem~\ref{thm:weak-approximation}, Definition~\ref{def:local-extension};
-the completions are Hausdorff, Theorem~\ref{thm:idele-topology})
-(\texttt{Place.completionEquivOfSMulEq\_algebraMap\_of\_liesOver}).
+$v$ the map $\sigma_u\colon L_u\to L_w$ is the identity on $K_v$
+(\texttt{Place.completionEquivOfSMulEq\_algebraMap\_of\_liesOver}): both sides are continuous and
+agree on the dense subfield $K$ (Theorem~\ref{thm:weak-approximation},
+Definition~\ref{def:local-extension}; the completions are Hausdorff,
+Theorem~\ref{thm:idele-topology}).
 \emph{Local Galois theory:} for a place $w$ over $v$, every $\tau\in\Gal(L_w/K_v)$ is $\sigma_w$ for
 some $\sigma\in G_w$ (\texttt{Place.exists\_completionEquivOfSMulEq\_eq}): at a finite place
 $\sigma=\tau|_L$ (Theorem~\ref{thm:decomposition-restrict}), and the continuous maps $\tau$, $\sigma_w$
