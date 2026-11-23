@@ -70,6 +70,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S50 | `ℝ_{>0} = ℝ≥0ˣ` is connected (`NNReal.instConnectedSpaceUnits`; proof ready) | `Topology/Instances/NNReal/Lemmas` (no new import) | nothing sorried; the connectedness step of `IsGlobalField.IdeleClassGroup.finiteIndex_of_isOpen_of_charZero` (`thm:existence-compact`, proved at gcft-325; PR = move) | proposed (→ `TechDebt.md` **M41**, numbered at the gcft-325 review, 2026-11-23, on the merged tree with `main` @ `7b7a932`, whose latest is M40; filed by the gcft-325 worker, 2026-11-23, on `main` @ `e5f6962` + gcft-325 — still S50 after the reviewer's merge, `main`'s latest being S49; the import-minimal `module` probe and the `inferInstance` / `exact?` gaps under `import Mathlib` run by the worker, the gap re-run by the reviewer at `6c9a0a07` (`#synth ConnectedSpace ℝ≥0ˣ` / `PreconnectedSpace ℝ≥0ˣ` fail, `ConnectedSpace ℂˣ` resolves) and the instance `#print axioms`-clean by the reviewer; see the S50 section) |
 | S51 | Almost all primes are unramified: for a finite extension `B / A` of Dedekind domains with separable fraction fields, only finitely many height-one primes of `B` are ramified over `A` (`IsDedekindDomain.HeightOneSpectrum.finite_setOf_not_isUnramifiedAt`: they divide the nonzero different ideal; proof ready) | `RingTheory/DedekindDomain/Different` (next to `dvd_differentIdeal_iff`; needs the new import `RingTheory/DedekindDomain/Factorization` for `Ideal.finite_factors`) | nothing sorried; the Mathlib-shaped core of `thm:almost-all-unramified` (`IsGlobalField.FinitePlace.finite_setOf_not_isUnramifiedIn`, proved at gcft-151, axiom-clean, gateway-free; PR = move) | proposed (→ `TechDebt.md` **M42**, numbered M41 at the gcft-151 review, 2026-11-23, **M42** since the gcft-151 worker's merge with `main` @ `75c38fe` after the approval, where the gcft-325 review had meanwhile taken M41; filed by the gcft-151 worker, 2026-11-23, on `main` @ `01db45a` + gcft-151 as S49, S50 since the worker's merge with `main` @ `e5f6962`, where gcft-124 had meanwhile taken S49, **S51** since the worker's merge with `main` @ `75c38fe`, where gcft-325 had meanwhile taken S50 — the branch commit `f89c4a5` message ("upstream suggestion S49"), "S50" in the commits `e72ff18`/`37383ef`, in the gcft-151 Part III entry of `TechDebt.md` and in its review verdict, and "M41" in that verdict, mean this row (the gcft-151 task notes record the renumbering); import-minimal `module` probe with two imports, 0 warnings, axiom-clean, re-run by the reviewer at `6c9a0a07` (`/tmp/gcft151-review/probe/S50a.lean`); `exact?` under `import Mathlib` fails on the `IsUnramifiedAt` and the `ramificationIdx ≠ 1` forms — a genuine gap; the node's five Lean names `#print axioms`-clean by the reviewer) |
 | S52 | Open subgroups of `K_wˣ` at an infinite place contain the identity component: every `x > 0` at a real place, all of `K_wˣ ≅ ℂˣ` at a complex place (`NumberField.InfinitePlace.Completion.mem_of_isOpen`; proof ready) | `NumberTheory/NumberField/Completion/InfinitePlace` (with the imports `Analysis/Complex/Convex` for `PathConnectedSpace ℂˣ` and, through S50, `Topology/Instances/NNReal/Lemmas`) | nothing sorried; the archimedean step of `NumberField.Modulus.exists_congruenceSubgroup_le` (`thm:congruence-subgroups-basis`, proved at gcft-334; PR = move, after S50) | proposed (→ `TechDebt.md` **M43**, numbered at the gcft-334 review, 2026-11-23 — M42 on the reviewed HEAD `e9b4918`, whose `main` @ `75c38fe` had M41 as its latest, **M43** since the reviewer's merge of `main` @ `77eae64`, where gcft-151's merge-race merge had meanwhile taken S51 and M42; filed by the gcft-334 worker, 2026-11-23, on `main` @ `75c38fe` + gcft-334 as S51, **S52** since that merge — the "S51" / "M42" tokens in the gcft-334 task notes, its commit messages and its ledger commit `23f5c68` mean this row; the import-minimal `module` probe and the `exact?` gaps under `import Mathlib` run by the worker, the `module` probe (three imports + S50 restated, `/tmp/gcft334-review/S51.lean`: 0 warnings, axiom-clean) and the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07`, see the S52 section) |
+| S53 | Norms along a base change and on finite products: `N_{E/F}(x) = N_{L/K}(x)` when the images of a `K`-basis of `L` span `E` over `F` and `[E : F] = [L : K]` (`Algebra.norm_algebraMap_eq_of_span_eq_top`); the norm on a finite product of algebras is the product of the norms (`Algebra.norm_pi`), from the dependent block diagonal determinant (`LinearMap.det_piMap`, `Matrix.det_blockDiagonal'`); local norms preserve the integers (`HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers`; proofs ready) | `LinearAlgebra/Matrix/Block` (next to `Matrix.BlockTriangular.det_fintype`), `LinearAlgebra/Determinant` (next to `LinearMap.det_pi`), `RingTheory/Norm/Defs` (next to `Algebra.norm_eq_matrix_det`; with `LinearAlgebra/Dimension/OrzechProperty`), `RingTheory/DedekindDomain/AdicValuation/…` (with S10) | `def:idele-norm-map` (sorry-free and `\leanok` since gcft-180: `IsGlobalField.IdeleGroup.norm`, `IdeleGroup.norm_unitEmbedding`, `IdeleClassGroup.norm`) | proposed (filed by the gcft-180 worker, 2026-11-23, on `main` @ `d6963b1` + gcft-180; import-minimal `module` probes and `exact?` gaps under `import Mathlib` run by the worker, see the S53 section) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -2534,3 +2535,81 @@ S38's and this entry does not repeat it.)*
   instance restated): 0 warnings, `#print axioms` `[propext, Classical.choice, Quot.sound]`; the not-in-Mathlib greps re-run at
   `6c9a0a07` (no `connectedComponent` under `Mathlib/NumberTheory`; no `Subgroup ℝˣ` / `Subgroup.*ℂˣ` / `connectedComponent.*ˣ`
   statement). Ships after S50/M41, as the section says.
+
+### S53 — norms along a base change and on finite products; local norms preserve the integers; the idèlic norm *(filed by the gcft-180 worker, 2026-11-23, on `main` @ `d6963b1` + gcft-180)*
+- **Target.** (a) `Mathlib/LinearAlgebra/Matrix/Block.lean`, next to `Matrix.BlockTriangular.det_fintype`:
+  `Matrix.det_blockDiagonal'`; (b) `Mathlib/LinearAlgebra/Determinant.lean`, next to `LinearMap.det_pi` (with the import
+  of (a)'s file, or in a small file importing both): `LinearMap.det_piMap`; (c) `Mathlib/RingTheory/Norm/Defs.lean`,
+  next to `Algebra.norm_eq_matrix_det` (with (b) and the import `Mathlib/LinearAlgebra/Dimension/OrzechProperty.lean`):
+  `Algebra.norm_pi`, `Module.Basis.algebraMap_eq_sum_smul`, `Algebra.finiteDimensional_span_range_algebraMap`,
+  `Algebra.norm_algebraMap_eq_of_span_eq_top`; (d) with S10 (the Dedekind-form `adicCompletion.algebraOfLiesOver` and
+  `adicCompletionIntegers.moduleFinite_of_liesOver`), `Mathlib/RingTheory/DedekindDomain/AdicValuation/…`:
+  `IsDedekindDomain.HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers`; (e) the idèlic norm itself on
+  `NumberField.IdeleGroup (𝓞 L) L`, with S12's functoriality half.
+- **Statement.** Verbatim from `GlobalClassFieldTheory/IdeleCohomology/GaloisAction.lean` (proved, axiom-clean,
+  0 warnings):
+  ```lean
+  theorem Matrix.det_blockDiagonal' {R o : Type*} [CommRing R] [Fintype o] [DecidableEq o]
+      {m' : o → Type*} [∀ i, Fintype (m' i)] [∀ i, DecidableEq (m' i)]
+      (M : ∀ i, Matrix (m' i) (m' i) R) :
+      (blockDiagonal' M).det = ∏ k, (M k).det
+  theorem LinearMap.det_piMap {R ι : Type*} [CommRing R] [Fintype ι] {M : ι → Type*}
+      [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)] [∀ i, Module.Free R (M i)]
+      [∀ i, Module.Finite R (M i)] (f : ∀ i, M i →ₗ[R] M i) :
+      (LinearMap.piMap f).det = ∏ i, (f i).det
+  theorem Algebra.norm_pi {R ι : Type*} [CommRing R] [Fintype ι] {S : ι → Type*}
+      [∀ i, CommRing (S i)] [∀ i, Algebra R (S i)] [∀ i, Module.Free R (S i)]
+      [∀ i, Module.Finite R (S i)] (x : ∀ i, S i) :
+      Algebra.norm R x = ∏ i, Algebra.norm R (x i)
+  theorem Algebra.norm_algebraMap_eq_of_span_eq_top {K L F E : Type*} [Field K] [Field L]
+      [Field F] [Algebra K L] [Algebra K F] [FiniteDimensional K L] [CommRing E] [Algebra F E]
+      [Algebra L E]
+      (hcomp : ∀ k : K, algebraMap F E (algebraMap K F k) = algebraMap L E (algebraMap K L k))
+      (hspan : Submodule.span F (Set.range (algebraMap L E)) = ⊤)
+      (hdim : Module.finrank F E = Module.finrank K L) (x : L) :
+      Algebra.norm F (algebraMap L E x) = algebraMap K F (Algebra.norm K x)
+  ```
+  with the two helpers `Module.Basis.algebraMap_eq_sum_smul` (the image of `l ∈ L` in `E` is the `F`-combination of
+  the images of a `K`-basis with the mapped coordinates) and `Algebra.finiteDimensional_span_range_algebraMap` (the
+  `F`-span of the image of `L` is finite-dimensional), and, in the Dedekind form of S10,
+  `HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers` (`x ∈ 𝒪_w ⇒ N_{L_w/K_v}(x) ∈ 𝒪_v`, for any
+  finite `L / K`: `𝒪_w` is finite over `𝒪_v` (S10's `moduleFinite_of_liesOver`), Mathlib's `Algebra.isIntegral_norm`
+  needs no separability, and `𝒪_v` is integrally closed, S23's `ValuationSubring.mem_of_isIntegral`).
+  Proofs: `det_blockDiagonal'` by `Matrix.BlockTriangular.det_fintype` for `Sigma.fst` and a noncomputable linear
+  order on the blocks (`LinearOrder.lift'` along `Fintype.equivFin`), each block reindexed by `Equiv.sigmaSubtype`;
+  `det_piMap` as Mathlib's `det_pi`, with `Pi.basis` of the chosen bases and `det_blockDiagonal'`; `norm_pi` from
+  `lmul (x i)_i = piMap (lmul (x i))`; `norm_algebraMap_eq_of_span_eq_top` by `basisOfTopLeSpanOfCardEqFinrank` on the
+  images of `Module.finBasis K L`, in which `leftMulMatrix` is the image of `leftMulMatrix` on `L`, and `RingHom.map_det`.
+  A Mathlib version of the last might be phrased with `[Algebra K E] [IsScalarTower K F E] [IsScalarTower K L E]`
+  instead of `hcomp`, and as `Algebra.norm F (algebraMap L E x) = algebraMap K F (Algebra.norm K x)` for the
+  isomorphism `F ⊗[K] L ≃ₐ[F] E` (its hypotheses say exactly that the canonical map is one); the form above is what the
+  in-repo user consumes (`E = ∏_{w ∣ v} L_w`, where no `Algebra K L_w` instance is in scope).
+- **In-repo vocabulary (not for Mathlib as such).** `IsGlobalField.Place.algebraMap_norm_eq_finprod`
+  (`N_{L/K}(x) = ∏_{w ∣ v} N_{L_w/K_v}(x)` in `K_v`, NSW's `L ⊗_K K_v = ∏_{w ∣ v} L_w`, for any finite `L / K` of global
+  fields, separable or not), with `IsGlobalField.Place.isClosed_of_finiteDimensional` (finite-dimensional subspaces over
+  a completion are closed: S10's proof-local rank-one normalisation at finite places, `‖2‖ = 2` at infinite places),
+  `IsGlobalField.Place.denseRange_algebraMap_pi_comap_eq` (S34's weak approximation for `L` at the places over `v`) and
+  `IsGlobalField.Place.finsum_finrank_completion_eq` (S10's `sum_localDegree_eq` over the subtype); the idèlic norm
+  `IsGlobalField.IdeleGroup.norm` with `IdeleGroup.norm_apply` (`rfl`-level pin), `IdeleGroup.norm_unitEmbedding`,
+  `IdeleClassGroup.norm`, `Place.norm_mem_integers` and `Place.eventually_forall_comap_eq`. The Mathlib form of the
+  idèlic norm is the same construction on `NumberField.IdeleGroup (𝓞 L) L`: a finite product of the local norms at the
+  primes over `𝔭` (Mathlib's `IsDedekindDomain.primesOver_finite`) and at the infinite places over `v`, with (d) for the
+  integrality; `norm_unitEmbedding` then needs the decomposition above.
+- **Not already in Mathlib.** At `6c9a0a07`: no `det_blockDiagonal'` (only the non-dependent
+  `Matrix.det_blockDiagonal`), no dependent `LinearMap.det_pi` (Mathlib's `det_pi` is for `ι → M →ₗ[R] M`), no norm
+  of a product algebra (`grep -rn "norm_pi\b\|norm_prod" Mathlib/RingTheory` finds nothing), no base-change formula for
+  `Algebra.norm` other than `Algebra.norm_localization` (localisations) and `Algebra.norm_algebraMap`; no norm map of
+  adèles or idèles (`grep -rn "Algebra.norm" Mathlib/NumberTheory/NumberField/{Finite,Infinite,}AdeleRing.lean` finds
+  only the absolute norm of principal adèles). Under `import Mathlib`, `exact?` fails on `Algebra.norm_pi` and on
+  `LinearMap.det_piMap` and times out (200000 heartbeats) on `Matrix.det_blockDiagonal'` (worker probe
+  `/tmp/gcft180/probe/gap.lean`, not committed).
+- **Retires here.** `def:idele-norm-map` (sorry-free and `\leanok` since gcft-180; the scaffold's 8 sorries of
+  `IdeleGroup.norm`, `IdeleGroup.norm_unitEmbedding`, `IdeleClassGroup.norm`); used by `thm:idele-norm-image`,
+  `thm:first-inequality`, the Chevalley and Kummer norm-group nodes and the norm-group nodes of Chapters 9–10.
+- **Status.** proposed. Import-minimal `module` probes (worker, 2026-11-23, `lake env lean -DmaxSynthPendingDepth=3
+  -Dweak.linter.mathlibStandardSet=true`, the declarations verbatim): `Matrix.det_blockDiagonal'` over
+  `Mathlib.LinearAlgebra.Matrix.Block` alone (`/tmp/gcft180/probe/S53a.lean`); with `LinearMap.det_piMap` over
+  `Mathlib.LinearAlgebra.Determinant` + `Mathlib.LinearAlgebra.Matrix.Block` (`S53b.lean`); the three base-change
+  lemmas over `Mathlib.RingTheory.Norm.Defs` + `Mathlib.LinearAlgebra.Dimension.OrzechProperty` (`S53c.lean`); all six
+  generic lemmas together over those three imports (`S53.lean`): 0 warnings, `#print axioms`
+  `[propext, Classical.choice, Quot.sound]` for each.
