@@ -6,6 +6,16 @@ priority: default
 depends_on:
   - gcft-167-idele-class-invariants
   - gcft-240-idele-class-base-change
+  - gcft-161-adele-map
+  - gcft-162-idele-galois-action-adeles
+  - gcft-163-idele-galois-action-classes
+  - gcft-141-place-action
+  - gcft-143-local-extension-dedekind
+  - gcft-144-local-extension-places
+  - gcft-165-idele-invariants
+  - gcft-126-weak-approximation
+  - gcft-119-idele-topology-homeomorph
+  - gcft-121-idele-topology-discrete
 summary: >
   Construct `IsGlobalField.IdeleClassGroup.quotientToInvariantsIso`.
 description: |
@@ -77,4 +87,62 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session 2026-11-23 (worktree_000102, from main @ 16bd07f).
+
+  What landed (GlobalClassFieldTheory/Cohomology/H1Trivial.lean, thm:idele-class-quotient-invariants):
+  - `IsGlobalField.IdeleClassGroup.quotientToInvariantsIso` (signature untouched; sorry-valued data of pin
+    taxonomy (iv) replaced by the explicit construction, by the gcft-169 playbook "forward map as data,
+    bijectivity as Props, `LinearEquiv.ofBijective`"): the body is
+    `letI := <the statement's inclusion algebra>; fun e he => Iso.symm (Rep.mkIso (.mk (LinearEquiv.ofBijective
+    (fixedFieldToInvariants K L H N) (fixedFieldToInvariants_bijective K L H N hNH)) hequiv))`; no
+    `Classical.choice`-valued data other than `LinearEquiv.ofBijective`'s canonical inverse. Pins:
+    `quotientToInvariantsIso_inv_hom_apply` (the inverse is the transition map `C_{L^N} -> C_L`, `rfl`) and
+    `map_quotientToInvariantsIso_hom_apply` (the forward map is its inverse, from `Rep.inv_hom_apply`).
+  - Route = the blueprint's "thm:idele-class-invariants for L/L^N, equivariantly for H", built from
+    `IdeleClassGroup.map` and the two lemmas behind `galRepInvariantsEquiv` explicitly:
+    * `IdeleClassGroup.fixedFieldToInvariants K L H N` = `LinearMap.codRestrict` of
+      `(IdeleClassGroup.map (fixedField N) L).toAdditive.toIntLinearMap` into the carrier of
+      `(Rep.res H.subtype (galRep K L)).quotientToInvariants (N.subgroupOf H)` (the elements of `N` fix `L^N`,
+      so they fix the image: the equivariance lemma below with `tau = 1`); pin `fixedFieldToInvariants_apply`
+      (`rfl`).
+    * `IdeleClassGroup.fixedFieldToInvariants_bijective` (needs `N <= H`): injective by
+      `IdeleClassGroup.map_injective_of_isGalois (fixedField N) L`; surjective by
+      `IdeleClassGroup.exists_map_eq_of_forall_smul_eq (K := fixedField N)`, the `Gal(L/L^N)`-invariance of an
+      `N`-invariant class coming from `IdeleClassGroup.restrictScalars_smul` (gcft-240, base change) and the
+      Galois correspondence `IntermediateField.fixingSubgroup_fixedField N` (Mathlib).
+    * Equivariance (`hequiv`, by `QuotientGroup.induction_on`): for `sigma in H`, `sigma` and `e (sigma N)` are
+      compatible automorphisms (the hypothesis `he`), so `sigma (map x) = map (e(sigma N) x)` by the new
+      `IdeleClassGroup.smul_map_eq_map_smul`.
+  - New sorry-free helpers (each with `-- blueprint: thm:idele-class-quotient-invariants`, a docstring citing
+    NSW VIII §1, listed in the node's `\lean{}`, placed directly above their users, no reordering), the
+    equivariance of the transition maps along compatible automorphisms (`sigma in Gal(L/K)`,
+    `tau in Gal(F/E)`, `sigma . (F -> L) = (F -> L) . tau`): `Place.comap_smul_eq_smul_comap`
+    (`(sigma w)|_F = tau (w|_F)`; finite places by `ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem`,
+    infinite places by Mathlib's `InfinitePlace.comap_smul`/`smul_eq_comap`/`comap_comp`),
+    `Place.completionEquivOfSMulEq_algebraMap_comap` (the square of completions commutes: both sides continuous
+    and equal on the dense subfield, `DenseRange.equalizer`), `AdeleRing.smul_map_eq_map_smul` (componentwise,
+    with gcft-165's transport lemma `Place.completionEquivOfSMulEq_apply_congr`),
+    `IdeleGroup.smul_map_eq_map_smul` (`Units.ext`), `IdeleClassGroup.smul_map_eq_map_smul` (on
+    representatives). This is the general form of `def:idele-class-transition`'s sorried
+    `IdeleClassGroup.map_smul` (gcft-291; the case `tau = restrictNormal sigma`), which is NOT used (not in this
+    task's closure). Note for gcft-291: `map_smul` follows from `IdeleClassGroup.smul_map_eq_map_smul` with
+    `h := AlgEquiv.restrictNormal_commutes`; the five equivariance lemmas would naturally move to
+    `IdeleCohomology/GaloisAction.lean` next to `map_smul` (they only use that file's vocabulary) if gcft-291
+    wants them — left here to keep this task's edits in its own file (shared-file rule).
+  - Axioms: all 11 names of the node `[propext, Classical.choice, Quot.sound]` (plain-probe `#print axioms`,
+    positive control `isZero_groupCohomology_one` shows `sorryAx`); no `sorryAx` at all in their closure, so
+    the pending gateway `instIsNonarchimedeanLocalFieldAdicCompletion` (gcft-113) is not reached and the node
+    gets `\leanok` now. Batteries/Mathlib `#lint` harness (`lintCore`, 15 linters, slow on) on the 11 names:
+    0 findings.
+  - Blueprint: node `\leanok` (statement + proof); `\lean{}` += the 10 helpers/pins; statement text += the
+    Lean form (any compatible `e`; the inverse is the transition map, an `rfl` lemma); proof text = the Lean
+    route; proof `\uses{}` += def:adele-map, def:idele-galois-action, def:place-action, def:local-extension,
+    thm:idele-invariants, thm:weak-approximation, thm:idele-topology (the edges the uses walk reads off the
+    proof terms; all were reachable already, now direct); depends_on += their owners gcft-161, gcft-162,
+    gcft-163, gcft-141, gcft-143, gcft-144, gcft-165, gcft-126, gcft-119, gcft-121 (all complete).
+  - Census 154 -> 153 (H1Trivial 2 -> 1; the remaining sorry is `isZero_groupCohomology_one`,
+    thm:h1-idele-class-trivial, another task). Strict debt 0 -> 0; soft (`change`) unchanged (the two
+    `change`s of a first draft replaced by `simp only`/`rw`). upstream-suggestions: S12 "Invariants under a
+    normal subgroup (gcft-251)" bullet, Retires here, Status, index row (in-repo vocabulary only, no new S-number).
