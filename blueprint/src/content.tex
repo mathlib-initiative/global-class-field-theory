@@ -4917,7 +4917,9 @@ used as such.
 \label{thm:layer-coeff-iso}
 \lean{SeparableClosure.layerCohH2IdeleClassIso, SeparableClosure.layerCohH1IdeleClassIso,
   SeparableClosure.quotientCohH2IdeleClassIso, SeparableClosure.layerCoeffIdeleClassHom,
-  SeparableClosure.quotientIdeleClassHom}
+  SeparableClosure.quotientIdeleClassHom, SeparableClosure.bijective_layerCoeffIdeleClassHom,
+  SeparableClosure.bijective_quotientIdeleClassHom}
+\leanok
 \uses{thm:idele-class-rep-invariants, def:units-layer-bridge, def:formation-module}
 For open $V\trianglelefteq U$:
 $\Hhat^2(U/V,C^V)\cong H^2(\Gal(F_V/F_U),C_{F_V})$ and $\Hhat^1(U/V,C^V)\cong H^1(\Gal(F_V/F_U),C_{F_V})$;
@@ -4925,8 +4927,32 @@ for $U\trianglelefteq\GK$ open, the colimit-system layer $H^2(\GK/U,C^U)\cong H^
 (Mirrors local-cft's \texttt{SeparableClosure.layerCohH2UnitsIso}.)
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{def:idele-class-rep, thm:idele-class-rep-discrete, def:idele-class-transition}
 \texttt{groupCohomology.isIso\_map\_of\_mulEquiv} for the compatible pair
-($U/V\cong\Gal(F_V/F_U)$, $C_{F_V}\cong C^V$), exactly as local-cft.
+($U/V\cong\Gal(F_V/F_U)$, $C_{F_V}\cong C^V$), exactly as local-cft: a group isomorphism and a
+bijective equivariant map of coefficients induce isomorphisms on cohomology in every degree
+(Definition~\ref{def:units-layer-bridge}).
+
+\emph{The layer $V\trianglelefteq U$.} The coefficient map $C_{F_V}\to C^V$ is the transition map
+$C_{F_V}\to C_{F_W}$ followed by the inclusion of the layer of the open normal core $W\subseteq V$
+(Definition~\ref{def:idele-class-rep}). It lands in the $V$-invariants, as $\sigma\in V$ fixes the image
+of $C_{F_V}$ in $C_{F_W}$ (Theorem~\ref{thm:idele-class-rep-invariants}). It is equivariant along
+$U/V\cong\Gal(F_V/F_U)$: the class of $\sigma\in U$ is $\sigma|_{F_V}$, which is compatible with
+$\sigma|_{F_W}$ along $F_V\subseteq F_W$, both being $\sigma$ on $F_V\subseteq\Ksep$, so the transition
+map intertwines them (Definition~\ref{def:idele-class-transition}). It is injective, the transition
+maps being injective and the layers embedding in $C$ (Definition~\ref{def:idele-class-rep}), and
+surjective, a $V$-invariant element of $C$ coming from $C_{F_V}$
+(Theorem~\ref{thm:idele-class-rep-invariants}).
+
+\emph{The layer of an open normal $U\trianglelefteq\GK$.} The coefficient map $C_{F_U}\to C^U$ is the
+inclusion of the $U$-layer. It lands in the $U$-invariants, $U$ acting trivially on its layer
+(Theorem~\ref{thm:idele-class-rep-discrete}), and it is equivariant along $\GK/U\cong\Gal(F_U/K)$, the
+class of $\sigma$ being $\sigma|_{F_U}$, through which $\sigma$ acts on the $U$-layer
+(Definition~\ref{def:idele-class-rep}). It is injective, the layers embedding in $C$, and surjective: a
+$U$-invariant element comes from $C_{F_U}$ through the layer of the open normal core $W$ of $U$
+(Theorem~\ref{thm:idele-class-rep-invariants}), and $C_{F_U}\to C_{F_W}\to C$ is the inclusion of the
+$U$-layer.
 \end{proof}
 
 \begin{theorem}[The bridge and inflation, restriction]

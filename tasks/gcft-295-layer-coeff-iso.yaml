@@ -1,10 +1,13 @@
 schema_version: "1"
 id: gcft-295-layer-coeff-iso
 title: "Ch8 Formation module: The idèle class layer bridge Ĥ^n(U/V, C^V) ≅ H^n(Gal(F_V/F_U), C_{F_V})"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-294-idele-class-rep-invariants
+  - gcft-292-idele-class-rep
+  - gcft-293-idele-class-rep-discrete
+  - gcft-291-idele-class-transition
 summary: >
   Construct `layerCohH2IdeleClassIso`, `layerCohH1IdeleClassIso`, `quotientCohH2IdeleClassIso` and
   fill `layerCoeffIdeleClassHom`, `quotientIdeleClassHom`.
@@ -83,3 +86,64 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 7 in 5 declaration(s). No worker session yet.
+
+  gcft-295 worker (2026-11-23, on main @d71523e): DONE — the 7 sorries of the node are filled, axiom-clean; census
+  131 -> 124 (-7, the target). Data and signatures untouched (the `codRestrict` linear maps, the `letI`/`haveI`s and
+  all five types are byte-identical to the scaffold; only the proof positions changed).
+  - `layerCoeffIdeleClassHom` (2): membership in `C^V` — `σ ∈ V` fixes the image of `C_{F_V}` in the layer of the open
+    normal core `W ≤ V` (gcft-294's `ideleClassLayerAction_map_of_mem`, rewritten through the pin
+    `ideleClassRep_ρ_apply_of`); equivariance — for `σ ∈ U`, `σ|_{F_W}` and the image of `σ` in `Gal(F_V/F_U)` are a
+    compatible pair along `F_V ⊆ F_W` (local-cft's `SeparableClosure.layerMulEquiv_mk_apply` +
+    `AlgEquiv.restrictNormal_apply`), so `IsGlobalField.IdeleClassGroup.smul_map_eq_map_smul` applies.
+  - `quotientIdeleClassHom` (2): membership in `C^U` — `σ ∈ U` acts trivially on the `U`-layer (gcft-293's
+    `ideleClassLayerAction_eq_id_of_mem`); equivariance — the class of `σ` in `G_K/U ≃* Gal(F_U/K)` is `σ|_{F_U}`
+    (`InfiniteGalois.normalAutEquivQuotient_apply`, by `rfl`), which is how `σ` acts on the `U`-layer: the step is
+    `(ideleClassRep_ρ_apply_of K σ _ x).symm`, accepted up to defeq by `exact`.
+  - `layerCohH2IdeleClassIso`, `layerCohH1IdeleClassIso`, `quotientCohH2IdeleClassIso` (1 each): the bijectivity
+    obligation of `groupCohomology.isIso_map_of_mulEquiv`, discharged by two new helpers anchored at
+    `thm:layer-coeff-iso` (`\lean{}` +2, mirroring local-cft's `bijective_layerCoeffUnitsHom` /
+    `bijective_quotientUnitsHom`, each placed immediately above its first user): `bijective_layerCoeffIdeleClassHom`
+    (injective: `IdeleClassGroup.map_injective` + `Module.DirectLimit.of_injective`; surjective: gcft-294's
+    `exists_of_openNormalCore_eq` for `V`) and `bijective_quotientIdeleClassHom` (injective: `of_injective`;
+    surjective: `exists_of_openNormalCore_eq` for `U` as an open subgroup, then `Module.DirectLimit.of_f` along
+    `openNormalCore U ≤ U`, the transition map `C_{F_U} → C_{F_W}` being the one of the core by proof irrelevance).
+  - Blueprint: `thm:layer-coeff-iso` `\leanok` on statement and proof; `\lean{}` += the two helpers; proof text
+    expanded (the two layers: coefficient map, invariance, equivariance, bijectivity); proof `\uses` = the direct
+    kernel hits not already in the statement `\uses`: `def:idele-class-rep` (`ideleClassRep_ρ_apply_of`,
+    `openNormalCore_le`, `ideleClassTransition_injective`, `Module.DirectLimit.of_injective`),
+    `thm:idele-class-rep-discrete` (`ideleClassLayerAction_eq_id_of_mem` — NOT reachable from the node before:
+    checked, without this edge the walk reports 1 real unreachable pair, `thm:layer-coeff-iso ->
+    thm:idele-class-rep-discrete` carried by `quotientIdeleClassHom`, and suggests the statement `\uses` because the
+    carrier sits in a def body; the edge is in the proof `\uses` as for gcft-294's def proof obligations, both count
+    as direct), `def:idele-class-transition` (`smul_map_eq_map_smul`,
+    `map_injective`); `depends_on` += their owners gcft-292, gcft-293, gcft-291 (all complete). The local-cft lemma
+    `SeparableClosure.layerMulEquiv_mk_apply` (the pin of `layerMulEquiv`, local-cft's own `thm:layer-coeff-iso-inf-res`
+    node) is used but not added to a reused node's `\lean{}` (the reused nodes `def:absolute-galois` /
+    `def:units-layer-bridge` were left as the blueprint author wrote them; the reviewer walk does not classify
+    unanchored upstream constants).
+  - Module docstring: Main statements += the two helpers; Implementation notes describe the coefficient maps and their
+    proofs. No change to `layerCohH2IdeleClassIso_inf/_res` or `isZero_layerCohH1_ideleClassRep` (other tasks).
+  - Pending upstream: none reached — `#print axioms` of all 7 names is `[propext, Classical.choice, Quot.sound]` (no
+    `sorryAx` at all, so no trace through `instIsNonarchimedeanLocalFieldAdicCompletion` to record), hence `\leanok`
+    now rather than after the bump.
+  - Heartbeats (`#count_heartbeats`, all under the default, no `set_option`): `layerCoeffIdeleClassHom` 111k (the
+    scaffold statement + data alone: 77k; membership +9k; equivariance +25k), `bijective_layerCoeffIdeleClassHom` 10k,
+    `layerCohH2IdeleClassIso` 25k, `layerCohH1IdeleClassIso` 24k, `quotientIdeleClassHom` 23k,
+    `bijective_quotientIdeleClassHom` 6k, `quotientCohH2IdeleClassIso` 17k. Lean notes for gcft-296 (inf/res) and
+    the other users of the bridge: (a) give `smul_map_eq_map_smul` its target field explicitly,
+    `(L := fixedField ((openNormalCore K V : OpenNormalSubgroup G_K) : Subgroup G_K))` — inferred from the
+    `Module.DirectLimit.of` goal it becomes `fixedField ↑(ofDual (toDual (openNormalCore K V))).toOpenSubgroup`, where
+    the `letI` algebra `F_V → F_W` is not found and instance search times out; (b) likewise pass
+    `OrderDual.toDual (openNormalCore K V)` explicitly to `ideleClassLayerAction_map_of_mem` (with `_` the unifier
+    unfolds `openNormalCore` and the proof hits a `whnf` timeout); (c) do NOT replace
+    `induction g using QuotientGroup.induction_on` by `obtain ⟨σ, rfl⟩ := QuotientGroup.mk_surjective g` on these
+    goals: 2.5M heartbeats (vs 111k); (d) putting the induction under `LinearMap.ext fun x => Subtype.ext <| by …`
+    (element-level motive) saves ~8k over inducting on the map equation; term-mode `QuotientGroup.induction_on` costs
+    more (143k), explicit `σ`/`τ` for `smul_map_eq_map_smul` slightly more (123k).
+  Validation (main @d71523e + this task): `lake build` green (11032 jobs, 0 own-module warnings); `#print axioms` of
+  the node's 7 names `[propext, Classical.choice, Quot.sound]`; `#lint in GlobalClassFieldTheory.FormationModule.Layers`
+  0 errors (11 declarations); `blueprint_dag_check.py` OK and `--lean` OK (1184 `\leanok` names = 282 + 902);
+  `blueprint_uses_walk.py`: 0 real unreachable pairs (the 5 aux-cache artifacts and the 5 upstream names unknown to the
+  probe are main's; every hit of the node's names is same-node, direct or reachable-only); blueprint PDF 75 pages,
+  0 undefined references, 178 overfull boxes = main's (identical widths); dashboard regenerated, baseline re-set to
+  124; gate: see below. No strict marker, no `erw`/`change`/`convert`/`set_option` added; the module carries no marker.
