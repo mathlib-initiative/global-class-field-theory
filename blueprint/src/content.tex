@@ -1832,19 +1832,61 @@ local-cft.)
 \begin{theorem}[The two ramification vocabularies agree]
 \label{thm:isUnramified-compare}
 \lean{IsGlobalField.FinitePlace.ramificationIdx_eq_localField, IsGlobalField.FinitePlace.inertiaDeg_eq_localField,
-  IsGlobalField.FinitePlace.isUnramified_completion_iff, NumberField.ramificationIdx_toFinitePlace}
+  IsGlobalField.FinitePlace.isUnramified_completion_iff, NumberField.ramificationIdx_toFinitePlace,
+  ValuativeRel.mem_integer_iff_le_one, ValuativeRel.mem_maximalIdeal_iff_lt_one,
+  ValuativeRel.integer_dvd_iff_le, ValuativeRel.maximalIdeal_eq_span_singleton,
+  ValuativeRel.exists_valuation_eq_exp_neg_one, ValuativeRel.mem_maximalIdeal_pow_iff,
+  ValuativeRel.isDiscreteValuationRing_integer, ValuativeRel.ramificationIdx_maximalIdeal_integer_eq,
+  IsDedekindDomain.HeightOneSpectrum.toIntegerAdicCompletion,
+  IsDedekindDomain.HeightOneSpectrum.coe_toIntegerAdicCompletion,
+  IsDedekindDomain.HeightOneSpectrum.ker_residue_comp_toIntegerAdicCompletion,
+  IsDedekindDomain.HeightOneSpectrum.residue_comp_toIntegerAdicCompletion_surjective,
+  IsDedekindDomain.HeightOneSpectrum.residueFieldEquivIntegerAdicCompletion,
+  IsDedekindDomain.HeightOneSpectrum.residueFieldEquivIntegerAdicCompletion_mk,
+  IsDedekindDomain.HeightOneSpectrum.ramificationIdx_adicCompletion_eq,
+  IsDedekindDomain.HeightOneSpectrum.inertiaDeg_adicCompletion_eq}
 \uses{def:global-ramification, def:local-ramification, def:local-extension, thm:nf-places}
 For $w\mid v$ finite: $e(w|v)=$ \texttt{LocalField.ramificationIdx $K_v$ $L_w$},
 $f(w|v)=$ \texttt{LocalField.inertiaDeg $K_v$ $L_w$}, and $e(w|v)=1$ iff
 \texttt{LocalField.IsUnramified $K_v$ $L_w$}. For number fields, Mathlib's
 \texttt{Ideal.ramificationIdx} of primes $\mathfrak P\mid\mathfrak p$ of $\OO_L$ over $\OO_K$ equals
-the intrinsic $e$ of the corresponding places. (Not in NSW; bookkeeping. Dependency-change candidate:
-the local half belongs in local-cft.)
+the intrinsic $e$ of the corresponding places. The first two hold in the general Dedekind form of
+Definition~\ref{def:local-extension}: for Dedekind $A\subseteq B$ and height-one primes $w\mid v$,
+the ramification index and the inertia degree of $\mathfrak m_{L_w}$ over $\OO_{K_v}$ are $e(w|v)$
+and $f(w|v)$, where $\OO_{K_v}$, $\mathfrak m_{K_v}$ are the integers and the maximal ideal of the
+valuative relation of $K_v$ (those of local-cft's notions); on the way, $\OO_{K_v}$ has residue
+field $A/v$. Mathlib form of the valuation input: for a field $F$ whose valuative relation has a
+compatible valuation $u$ onto $\Z\cup\{0\}$ (multiplicatively written), $\OO_F$ is a discrete
+valuation ring, $x\in\mathfrak m_F^n$ iff $u(x)\le\exp(-n)$, and for a valuative extension $E/F$
+with such valuations $u$, $u_E$ and $u_E|_F=u^n$ the ramification index of $\mathfrak m_E$ over
+$\OO_F$ is $n$. (Not in NSW; bookkeeping. Dependency-change candidate: the local half belongs in
+local-cft.)
 \end{theorem}
 \begin{proof}
+\uses{thm:adic-residue-finite, thm:height-one-to-finite-place, thm:finite-ext-global,
+  thm:finite-place-local-field}
 Completion does not change $e$ and $f$: $\mathfrak m_w\OO_{L_w}$ and the residue fields are preserved
 ($\OO_w/\mathfrak m_w^n=\OO_{L_w}/\mathfrak m_{L_w}^n$); local-cft's notions are by definition Mathlib's
-on the completed rings.
+on the completed rings. In detail, take for $u$ the valuations $\mathtt{Valued.v}$ of the
+completions, compatible and surjective. A uniformiser $\varpi$ ($u(\varpi)=\exp(-1)$) generates
+$\mathfrak m_F$, since $u(x)<1$ iff $u(x)\le\exp(-1)$ in $\Z\cup\{0\}$; so
+$\mathfrak m_F^n=(\varpi^n)$ is the ball $u\le\exp(-n)$, and a nonzero integer $x$ with
+$u(x)=\exp(-n)$ is associated to $\varpi^n$: $\OO_F$ is a discrete valuation ring. If
+$u_E|_F=u^n$, then $\mathfrak m_F$ maps into $\mathfrak m_E^n$ but $\varpi$ not into
+$\mathfrak m_E^{n+1}$, so the ramification index is $n$. For $L_w/K_v$ this applies with
+$n=e(w|v)$, as $w=v^{e(w|v)}$ on $K_v$ (Definition~\ref{def:local-extension}). The residue field of
+$\OO_{K_v}$ is $A/v$: the kernel of $A\to\OO_{K_v}\to\kappa$ is $v$ and the map is onto, as in
+Theorem~\ref{thm:adic-residue-finite} ($\OO_{K_v}$ and $\mathfrak m_{K_v}$ have the elements of
+the completed valuation ring and of its maximal ideal); these isomorphisms are compatible with
+$K_v\to L_w$, which extends $K\to L$, so the residue degrees agree. For places, specialise to the
+discrete valuation rings $A=v$, $B=w$. The criterion for $e(w|v)=1$ is local-cft's
+\texttt{isUnramified\_iff\_ramificationIdx\_eq\_one}, for which $K_v$ and $L_w$ must be local
+fields (Theorem~\ref{thm:finite-place-local-field}; $L$ is a global field by
+Theorem~\ref{thm:finite-ext-global}). For number fields, the valuation of $\mathfrak P$ restricts
+to $K$ both as $v_{\mathfrak p}^{e(\mathfrak P|\mathfrak p)}$ and as $v_{w|_K}^{e(w|w|_K)}$ for the
+place $w$ of $\mathfrak P$ (which has the valuation of $\mathfrak P$,
+Theorem~\ref{thm:height-one-to-finite-place}); so $v_{\mathfrak p}$ and $v_{w|_K}$ are equivalent
+normalised valuations, hence equal, and the two exponents agree.
 \end{proof}
 
 \begin{theorem}[Global and local Frobenius]
