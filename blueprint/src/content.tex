@@ -4226,29 +4226,28 @@ $\sum_{w'\mid v}[K'_{w'}:K_v]=[K':K]$.
 \uses{def:global-field}
 For every $n\ge1$ there is a cyclic extension $M/K$ of degree $n$ inside $\Ksep$. (NSW VIII~\S1 before
 (8.1.9): the cyclotomic, resp.\ constant-field, $\Zhat$-extension $\tilde k$ has a layer of each degree.)
-The number-field case is \texttt{NumberField.exists\_isCyclic\_finrank\_eq}; the Galois-theoretic step
-\texttt{IntermediateField.exists\_le\_isCyclic\_finrank\_eq\_of\_dvd}: a finite Galois $L/K$ with cyclic
-group has, for every $n\mid[L:K]$, a subextension $M\subseteq L$ cyclic of degree $n$ over $K$.
+In Lean the number-field case is a separate statement, and so is the Galois-theoretic step: a finite
+Galois $L/K$ with cyclic group has, for every $n\mid[L:K]$, a subextension $M\subseteq L$ cyclic of
+degree $n$ over $K$.
 \end{theorem}
 \begin{proof}
 \leanok
 \uses{def:ff-constant-extension, def:cyclotomic-mathlib}
 Function fields of characteristic $p$ (the characteristic of $K$ through $\F_p(t)\to K$): the
-constant-field extension of degree $n$ (Definition~\ref{def:ff-constant-extension},
-\texttt{FunctionField.isCyclic\_constantFieldExtension}).
-Number fields: choose a prime $\ell\equiv1\bmod n[K:\Q]$ (Mathlib's \texttt{Nat.exists\_prime\_gt\_modEq\_one},
-the elementary case of Dirichlet's theorem) and a primitive $\ell$-th root of unity $\zeta\in\Ksep$. Then
-$K(\zeta)/K$ is a cyclotomic extension, Galois, and $\Gal(K(\zeta)/K)$ embeds into the cyclic group
-$(\Z/\ell)^\times$ (\texttt{IsPrimitiveRoot.autToPow\_injective}); and $\ell-1=[\Q(\zeta):\Q]$
-($\Phi_\ell$ is the minimal polynomial of $\zeta$ over $\Q$, \texttt{Polynomial.cyclotomic\_eq\_minpoly\_rat})
-divides $[K(\zeta):\Q]=[K:\Q]\,[K(\zeta):K]$, so $n\mid[K(\zeta):K]$. A cyclic $L/K$ has a cyclic
-subextension of every degree $n\mid[L:K]$: the fixed field of the subgroup $H$ of $n$-th powers, of index
-$\gcd([L:K],n)=n$, with $\Gal(L^H/K)\cong\Gal(L/K)/H$
-(\texttt{IntermediateField.exists\_le\_isCyclic\_finrank\_eq\_of\_dvd}); apply it to $L=K(\zeta)$.
+constant-field extension of degree $n$ (Definition~\ref{def:ff-constant-extension}).
+Number fields: choose a prime $\ell\equiv1\bmod n[K:\Q]$ (the elementary case of Dirichlet's theorem)
+and a primitive $\ell$-th root of unity $\zeta\in\Ksep$. Then $K(\zeta)/K$ is a cyclotomic extension,
+Galois, and $\Gal(K(\zeta)/K)$ embeds into the cyclic group $(\Z/\ell)^\times$. As $\Phi_\ell$ is the
+minimal polynomial of $\zeta$ over $\Q$, the degree $\ell-1=[\Q(\zeta):\Q]$ divides
+$[K(\zeta):\Q]=[K:\Q]\,[K(\zeta):K]$, so $n\mid[K(\zeta):K]$. Finally a cyclic $L/K$ has a cyclic
+subextension of every degree $n\mid[L:K]$: the fixed field of the subgroup $H$ of $n$-th powers, of
+index $\gcd([L:K],n)=n$, with $\Gal(L^H/K)\cong\Gal(L/K)/H$; apply this to $L=K(\zeta)$. The main
+Mathlib inputs are \texttt{Nat.exists\_prime\_gt\_modEq\_one},
+\texttt{IsPrimitiveRoot.autToPow\_injective} and \texttt{Polynomial.cyclotomic\_eq\_minpoly\_rat}.
 (Deviation from the scaffold sketch, which built a cyclic $M_0/\Q$ of degree $n[K:\Q]$ as a compositum of
-cyclotomic subfields of prime-power degree and then used $\Gal(KM_0/K)\cong\Gal(M_0/M_0\cap K)$: one
-cyclotomic field $\Q(\zeta_\ell)$ with $\ell\equiv1\bmod n[K:\Q]$ suffices, and the tower law replaces the
-intersection $M_0\cap K$; \texttt{IsCyclotomicExtension.autEquivPow} is not needed.)
+cyclotomic subfields of prime-power degree, using \texttt{IsCyclotomicExtension.autEquivPow}, and then
+$\Gal(KM_0/K)\cong\Gal(M_0/M_0\cap K)$: one cyclotomic field $\Q(\zeta_\ell)$ with $\ell\equiv1\bmod
+n[K:\Q]$ suffices, and the tower law replaces the intersection $M_0\cap K$.)
 \end{proof}
 
 \begin{theorem}[Cyclic extensions with prescribed local degrees]
