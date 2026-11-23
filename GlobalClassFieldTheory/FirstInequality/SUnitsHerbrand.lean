@@ -26,13 +26,17 @@ image a full lattice in the trace-zero hyperplane. Comparing with the permutatio
 
 ## Main statements
 
+* `IsGlobalField.smul_mem_sUnits`: `σ ∈ Gal(L/K)` maps the `T`-units into themselves if
+  `σ T ⊆ T`; `IsGlobalField.coe_toMul_sUnitsRep_ρ_apply`: `σ` acts on `sUnitsRep` as on `Lˣ`.
 * `IsGlobalField.isZLattice_sUnitsLogLattice`, `IsGlobalField.sUnitsLogEmbedding_smul`.
 * `IsGlobalField.herbrandG_sUnitsRep`: `h(G, L_Sˣ) = (∏_{v ∈ S} n_v) / n`.
 
 ## Implementation notes
 
 This file formalises the nodes `def:s-units-rep`, `thm:s-units-log-lattice` and
-`thm:herbrand-s-units` of blueprint chapter `chap:first-inequality` (hard node 3). The log
+`thm:herbrand-s-units` of blueprint chapter `chap:first-inequality` (hard node 3). The
+`Gal(L/K)`-module `L_Sˣ` is the subgroup `sUnits L S_L` of `Lˣ` with the restricted action, which
+is well defined because `Gal(L/K)` permutes the places over `S` (`Place.comap_smul`). The log
 embedding is defined on all of `Lˣ` for a finite set `T` of places of `L` (`T = S_L`), generalising
 Mathlib's `NumberField.Units.logEmbedding`; the decompositions `ℝ^{S_L} = H ⊕ ℝ(1, …, 1)` and
 `ℝ^{S_L} = ⊕_{v ∈ S} Ind_{G_w}^G ℝ` of the node are linear algebra on the permutation
@@ -59,10 +63,10 @@ variable (K L : Type) [Field K] [Field L] [Algebra K L]
 
 variable {K L} in
 open scoped Pointwise in
-/-- `Gal(L/K)` preserves the `T`-units of `L` for every set `T` of places of `L` that it maps into
-itself: if `σ T ⊆ T` and `x ∈ Lˣ` is a unit at every finite place outside `T`, then so is `σ x`.
-For a finite place `w ∉ T` the place `σ⁻¹ w` is not in `T` either (`σ T ⊆ T`), so `x` and `x⁻¹`
-lie in its valuation ring `σ⁻¹(w)`, i.e. `σ x` and `σ x⁻¹` lie in `w`. (NSW VIII §3, implicit:
+/-- An automorphism `σ ∈ Gal(L/K)` maps the `T`-units of `L` into themselves for every set `T` of
+places of `L` with `σ T ⊆ T`: if `x ∈ Lˣ` is a unit at every finite place outside `T`, then so is
+`σ x`. For a finite place `w ∉ T` the place `σ⁻¹ w` is not in `T` either, so `x` and `x⁻¹` lie in
+its valuation ring `σ⁻¹(w)`, i.e. `σ x` and `σ x⁻¹` lie in `w`. (NSW VIII §3, implicit:
 `𝒪_{K,S}ˣ` is a `G`-module.) -/
 -- blueprint: def:s-units-rep
 theorem smul_mem_sUnits {T : Set (Place L)} {σ : Gal(L/K)} (hT : ∀ w ∈ T, σ • w ∈ T) {x : Lˣ}
@@ -71,7 +75,7 @@ theorem smul_mem_sUnits {T : Set (Place L)} {σ : Gal(L/K)} (hT : ∀ w ∈ T, �
   let u : Place L := .inl w
   -- `σ⁻¹ w ∉ T`, since `σ (σ⁻¹ w) = w ∉ T`; so `x` is a unit at `σ⁻¹ w`
   have h := mem_sUnits.1 hx ⟨σ⁻¹ • w.val, w.val.isDiscreteValuationRing_pointwise_smul σ⁻¹⟩
-    fun h ↦ hw (smul_inv_smul σ u ▸ hT (σ⁻¹ • u) h : u ∈ T)
+    fun hu ↦ hw (smul_inv_smul σ u ▸ hT (σ⁻¹ • u) hu : u ∈ T)
   simp only [ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem, inv_inv, AlgEquiv.smul_def] at h
   exact h
 
