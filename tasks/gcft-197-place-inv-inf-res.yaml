@@ -165,3 +165,11 @@ notes: |
   undefined references, 172 overfull boxes vs main's 173 (none in the two touched nodes).
   Info line of `dag --lean` (not this task's): `thm:arch-herbrand` is axiom-clean and ready for `\leanok`
   (owner gcft-195, open).
+
+  FINAL SYNC (second merge, main @3f808a3 = gcft-169-local-factor-induced + its ledger/review merges): conflicts only in
+  dashboard/SUMMARY.md (regenerated; scripts/.sorry-baseline auto-merged to 179, both sides 181 -> 179, re-set to 177 =
+  main's 179 - 2 on the merged tree after lake build); no .lean conflict. Merged tree: `bash scripts/global-cft-gate.sh`
+  -> GLOBAL-CFT GATE PASS (census 177 <= 177, AXIOM SWEEP 2135 decls / 171 sorryAx, 0 own-module warnings, 0 strict, pins
+  OK); dag --lean OK (117 \leanok nodes = 44 + 73, main's 115 + these two; 978 names resolve, 696 in-repo axiom-clean);
+  reviewer uses walk 5 pairs (0 real); `--decl` on the 10 names unchanged: 35 direct / 108 reachable-only / 14 same-node,
+  0 unreachable, 0 unanchored.
