@@ -118,15 +118,26 @@ notes: |
   `IsGlobalField.FinitePlace.nonempty_of_charP`, `constantFieldCard_eq_natCard_algebraicClosure`,
   `finite_algebraicClosure`, `exists_constantFieldCard_eq_pow`, `pow_constantFieldCard_of_mem`,
   `FinitePlace.natCard_residueField_eq_pow_degree`, `FinitePlace.degree_pos`,
-  `FinitePlace.span_image_algebraMap_completion_eq_top`; Mathlib-shaped (upstream suggestion S53):
+  `FinitePlace.span_image_algebraMap_completion_eq_top`; Mathlib-shaped (upstream suggestion S54,
+  numbered S53 before the merge with main @ aee7c6e, where gcft-180 had taken S53):
   `isIntegral_of_pow_eq_self`, `pow_pow_eq_self_of_dvd`, `exists_apply_eq_of_pow_eq_self`,
   `IsSepClosed.natCard_pow_eq_self`, `Module.finrank_le_finrank_of_span_range_eq_top`,
   `mem_algebraicClosure_bot_of_pow_eq_self`, `ValuationSubring.mem_of_isAlgebraic_bot`,
   `ValuationSubring.exists_natCard_residueField_eq_pow`; local-cft dependency-change candidates (recorded
-  in S53 and the docstrings; no proposal filed, nothing is sorried on them):
+  in S54 and the docstrings; no proposal filed, nothing is sorried on them):
   `LocalField.mem_range_algebraMap_of_pow_eq_self` (Teichmüller lifts),
   `LocalField.exists_natCard_residueField_eq_pow`.
   `natCard_residueField_eq_pow_degree` also supplies the identity #kappa(v) = q^(deg v) that
   `def:idele-norm` leaves to prose. Checks: lake build green; blueprint_dag_check --lean OK;
   blueprint_uses_walk: 0 real unreachable pairs for this node (the walk's FAIL is pre-existing: seven
   `\lean{}` names of other nodes that are not constants, and the deep walk's pairs elsewhere).
+  Sync: merged main @ aee7c6e (gcft-180-idele-norm-map and its ledger commit, on top of
+  1c6c9db) into the branch (after the branch commit 2296b18, whose gate PASSed:
+  census 214 <= 214, AXIOM SWEEP 2035 decls / 215 sorryAx, 0 strict, pins OK). Conflicts only in
+  bookkeeping: dashboard/upstream-suggestions.md (both took S53: gcft-180's row and section kept
+  verbatim, this task's renumbered S54 with the history recorded; the S53 tokens in the module docstring,
+  the blueprint node and these notes updated to S54 -- the 2296b18 commit message says S53 and means S54),
+  dashboard/SUMMARY.md regenerated and scripts/.sorry-baseline re-set on the merged tree after lake build
+  (193 = main's 196 - 3); blueprint/src/content.tex auto-merged; no .lean conflict (main changed
+  Galois/DecompositionGroup.lean, imported privately here; the merged tree builds, 11012 jobs).
+  blueprint_dag_check --lean OK on the merged tree (930 leanok names).
