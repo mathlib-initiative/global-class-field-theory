@@ -146,4 +146,17 @@ notes: |
   `blueprint_uses_walk.py`: 0 real unreachable pairs (the 5 aux-cache artifacts and the 5 upstream names unknown to the
   probe are main's; every hit of the node's names is same-node, direct or reachable-only); blueprint PDF 75 pages,
   0 undefined references, 178 overfull boxes = main's (identical widths); dashboard regenerated, baseline re-set to
-  124; gate: see below. No strict marker, no `erw`/`change`/`convert`/`set_option` added; the module carries no marker.
+  124; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 124 <= 124, AXIOM SWEEP 2435 project decls /
+  132 sorryAx, 0 own-module warnings, 0 strict, pins OK). No strict marker, no `erw`/`change`/`convert`/`set_option`
+  added; the module carries no marker.
+  Merged with main @76c6a8e (gcft-170-local-factor-shapiro), merge commit b9717ef: conflicts in generated files only
+  (dashboard/SUMMARY.md regenerated, scripts/.sorry-baseline re-set on the merged tree after lake build: 122 = main's
+  129 - 7; the SUMMARY diff against main is exactly this task's, total 129 -> 122, FormationModule.Layers 10 -> 3);
+  TechDebt.md byte-identical to main's (untouched here), content.tex auto-merged (different nodes), no .lean conflict.
+  Merged-tree validation: `lake build` green (11032 jobs, 0 own-module warnings); `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 122 <= 122, dashboard fresh, aggregator OK, AXIOM SWEEP 2458 project decls / 130
+  sorryAx, anchoring OK, naming lint OK, 0 own-module warnings, 0 strict, pins OK); the node's 7 names
+  `[propext, Classical.choice, Quot.sound]`; `blueprint_dag_check.py --lean` OK (1196 `\leanok` names = 282 + 914);
+  `blueprint_uses_walk.py` 0 real unreachable pairs (6 aux-cache artifacts, all main's: the 5 above plus gcft-170's
+  `thm:local-units-unramified-trivial -> thm:local-factor-shapiro`; the 5 upstream names unknown to the probe are
+  main's); blueprint PDF 76 pages, 0 undefined references, 178 overfull boxes = main @76c6a8e's (identical widths).
