@@ -1,13 +1,16 @@
 schema_version: "1"
 id: gcft-232-s-ideles-pow-index
 title: "Ch5 Second inequality: Index of Chevalley's subgroup E_S in J_{K,S} is p^{2s} (hard node 5 (b))"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-230-second-inequality-setup
   - gcft-227-local-pow-index-upstream
   - gcft-228-place-pow-index
   - gcft-123-product-formula
+  - gcft-127-s-ideles
+  - gcft-129-s-units
+  - gcft-122-idele-norm
 summary: >
   Prove `IsGlobalField.IdeleGroup.index_chevalleySubgroup`.
 description: |
@@ -99,3 +102,111 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-232 worker (2026-11-23, on main @ 2df8545). Complete.
+  - PROVED. `IsGlobalField.IdeleGroup.index_chevalleySubgroup` (`[J_{K,S} : E_S] = p^{2s}`) has no
+    textual sorry any more; statement unchanged (the pinned header is context in the diff). Census
+    162 -> 161 (-1, the target). `#print axioms` = [propext, Classical.choice, Quot.sound] for the
+    theorem, the new helper and the two moved lemmas (below); no sorryAx anywhere in the node: both
+    pending-upstream declarations of the task text (the gateway
+    `instIsNonarchimedeanLocalFieldAdicCompletion`, `LocalField.index_range_powMonoidHom`) are
+    local-cft's axiom-clean theorems since the pin bump (local-cft 06df5981), so the "Pending
+    upstream" convention does not apply and the node gets `\leanok` now.
+  - ROUTE (the blueprint sketch). New sorry-free helper, directly above its user, anchored
+    `-- blueprint: thm:s-ideles-pow-index` and added to the node's \lean{}:
+    `IsGlobalField.IdeleGroup.relIndex_iInf_comap_component_sIdeles` — for finite `T ⊆ S` and any
+    subgroups `H_v ≤ K_vˣ`, `(⨅ v ∈ T, (H v).comap (component K v)).relIndex (sIdeles K S) =
+    ∏ v ∈ T, (H v).index` (not in NSW; standard): `MonoidHom.pi` of the components mod `H_v` maps
+    `J_{K,S}` to `∏_{v ∈ T} K_vˣ / H_v` with that kernel, onto since `∏_{v ∈ T} ofCompletion v x_v` is
+    an S-idèle; then `Subgroup.index_ker` + `Nat.card_pi`. It is stated generally so that
+    gcft-238 (`thm:second-inequality-kummer`) gets `[J_{K,S ∪ S'} : D] = ∏_{v ∈ S} [K_vˣ : K_vˣᵖ]` from it
+    verbatim (`chevalleyCoreSubgroup` is the same infimum inside `sIdeles K (S ∪ S')`; T = S ⊆ S ∪ S').
+    The theorem: `chevalleySubgroup = (⨅ ...) ⊓ sIdeles`, `Subgroup.inf_subgroupOf_right` -> the helper
+    with T = S; each factor `[K_vˣ : K_vˣᵖ] = p · #μ_p(K_v) / |p|_v` (gcft-228's
+    `Place.index_range_powMonoidHom`), `#μ_p(K_v) = p` (a primitive p-th root of `K` mapped by the
+    injective `algebraMap K K_v`, `IsPrimitiveRoot.card_rootsOfUnity`); `p` is an S-unit (for a
+    finite place `v ∉ S`, `IsChevalleySet.mem_of_valuation_lt_one` gives `v(p) = 1`), so
+    `|p|_v = 1` off `S` (`IdeleGroup.mulSupport_normalizedAbs_subset` via
+    `unitEmbedding_mem_sIdeles_iff`) and `∏_{v ∈ S} |p|_v = ∏_v |p|_v = 1` (gcft-123's
+    `Place.finprod_normalizedAbs_algebraMap`); the count is closed in ℝ (`Nat.cast_injective`).
+    Unused, recorded in the docstring and the blueprint proof: `hS.nonempty`,
+    `hS.sup_sIdeles_eq_top`; of `[Fact p.Prime]` only `p ≠ 0`.
+  - REFACTOR (one cross-file move, as gcft-228 did for `LocalField.addVal_eq_neg_log`).
+    `IsGlobalField.IdeleGroup.component_ofCompletion_self` (`@[simp]`) and
+    `component_ofCompletion_of_ne` (gcft-334's, the idèle `x` at `v` and `1` elsewhere) were in
+    IdealTheoretic/CongruenceSubgroup.lean, which imports Chevalley.lean transitively, so the helper
+    could not use them. They moved verbatim (statement, proof, attribute; `variable {K} in` keeps `K`
+    implicit as before) to Foundations/AdeleRing.lean, directly after `IdeleGroup.component`, with
+    `-- blueprint: def:idele-class-group`; their \lean{} entries moved from
+    thm:congruence-subgroups-basis to def:idele-class-group (whose text now states them); the call
+    sites in CongruenceSubgroup.lean are unchanged and resolve (same full names), the uses walk
+    reports them reachable-only from thm:congruence-subgroups-basis (no edge needed). AdeleRing.lean's
+    module docstring lists them under Main statements; S52's "Retires here" paragraph in
+    dashboard/upstream-suggestions.md (which names them as companions of
+    thm:congruence-subgroups-basis) records the move in a parenthetical.
+  - FOLLOW-UP DONE (gcft-230 review, TechDebt.md: "a one-word follow-up for the next task touching the
+    module (gcft-231 or gcft-232)"): the four "upstream suggestion S44" tokens in Chevalley.lean (module
+    docstring Implementation notes, `AddSubgroup.index_range_nsmul_eq_pow_finrank_mul_card_ker`,
+    `Subgroup.index_range_powMonoidHom_eq_pow_finrank_mul_card_ker`,
+    `ValuationSubring.pow_mem_unitGroup_iff`) now cite "upstream suggestion in
+    `dashboard/upstream-suggestions.md`" (the module docstring by lemma name), per the Part II rule
+    "A Lean docstring cites an upstream suggestion by its lemma name, never by S-number" (the entry is
+    S45, graduated to M35).
+  - BLUEPRINT. thm:s-ideles-pow-index: `\leanok` on statement and proof; \lean{} += the helper;
+    statement \uses += def:s-ideles (the helper's statement and `chevalleySubgroup`'s body name
+    `sIdeles`); proof \uses {def:s-units, def:idele-norm}; the statement states the general index and
+    the proof has an "In Lean" paragraph. def:idele-class-group / thm:congruence-subgroups-basis: the
+    \lean{} move above. depends_on += the owners of the new direct \uses (gcft-127 def:s-ideles,
+    gcft-129 def:s-units, gcft-122 def:idele-norm; all complete).
+  - MODULE DOCSTRING (Chevalley.lean): Main statements += the helper; Implementation notes += the
+    index computation.
+  - VALIDATION (this tree, main @ 2df8545 + gcft-232): `lake build` green (11024 jobs), 0 own-module
+    warnings (one numeric projection `v.2` fixed to `v.property` at source); census 161 (baseline
+    re-set); `blueprint_dag_check.py --lean` OK (123 \leanok nodes = 44 reused + 79 proved in-repo;
+    1034 \leanok names axiom-clean); `blueprint_uses_walk.py`: 0 real unreachable pairs (5 aux-cache
+    artifacts and the 6 non-constant \lean{} names of other nodes, both as on main); `#lint` 0 errors
+    in Chevalley (33 decls), AdeleRing (51), CongruenceSubgroup (42); blueprint PDF: 0 undefined
+    references, 171 overfull boxes (main's 172: the def:idele-class-group paragraph reflowed); no new import, no debt marker, no change/convert; no
+    dependency (cft / local-cft) change needed.
+  - SYNCED WITH MAIN: merged main @ f5946b9 (gcft-208, gcft-167 + their ledger and review-merge
+    commits; merge b70f278) — conflicts only in the two generated files: SUMMARY.md regenerated and
+    the baseline re-set on the merged tree after lake build (156 = main's 157 - 1; the SUMMARY diff
+    against main is exactly this task's, SecondInequality.Chevalley 9 -> 8). TechDebt.md,
+    content.tex (different nodes), upstream-suggestions.md and main's task files auto-merged; no .lean
+    conflict. Merged tree: `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (11024 jobs,
+    census 156 <= 156, dashboard fresh, aggregator OK, AXIOM SWEEP 2265 decls / 158 sorryAx, anchoring
+    OK, naming lint OK, 0 own-module warnings (138 `declaration uses sorry` notices), 0 strict sites,
+    pins cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0); `blueprint_dag_check.py --lean`
+    OK (125 \leanok nodes = 44 + 81; 1050 \leanok names axiom-clean).
+  - MERGE-RACE REVISION (after the approval, revision feedback for worktree_000100): the orchestrator's
+    merge of the approved tip 17fd211 (the reviewed fe919a9 + the review's ledger commit) into main @
+    636fc23 stopped on a TechDebt.md content conflict. Merged main @ 16bd07f
+    (gcft-171-local-units-unramified-trivial, gcft-195-arch-herbrand, gcft-240-idele-class-base-change +
+    their worker merges, notes, review-merge and ledger commits) as ONE merge commit; main moved twice
+    during the session, so two in-progress merges (against 636fc23 and 3a581eb, both gated to PASS on
+    their trees, census 155) were discarded unpublished and the merge redone with the same scripted
+    resolution. No .lean conflict (main's Lean: IdeleCohomology/LocalFactors.lean, upstream of
+    Chevalley.lean and downstream of AdeleRing.lean, and SecondInequality/Basic.lean, downstream of
+    Chevalley.lean; no name clash with the moved lemmas); the Lean patch against main is byte-identical
+    (cmp of the two diffs). dashboard/SUMMARY.md and scripts/.sorry-baseline conflicted (main 154,
+    branch 156) and were regenerated / re-set on the merged tree after lake build: 153 = 154 - 1 (the
+    SUMMARY diff against main is exactly this task's: total 154 -> 153, SecondInequality.Chevalley 9 ->
+    8; at the two discarded attempts they had auto-merged silently to the wrong 156). content.tex,
+    upstream-suggestions.md and main's Lean and task files auto-merged (checked: each diff is exactly
+    one side's). TechDebt.md by the union rule (Part II; a worker edit confined to the conflict
+    resolution and a labelled merge entry): main's gcft-240 Last-synced paragraph kept verbatim + a
+    labelled worker Sync addendum; the frontier row = main's with the review's edits re-applied (153;
+    SecondInequality 14 in 3 modules, both sides' corrections of the stale 18 (4) recorded); the
+    proposals paragraph = main's re-sync with the review's sync inserted in time order; Part III =
+    main's entries (gcft-171, gcft-195 x5, gcft-240), the gcft-232 review entry, then a labelled merge
+    entry (not a review) ending with the superseded gcft-232 sync verbatim. Union checked by script
+    against HEAD and MERGE_HEAD (all 2055 blocks of main kept byte-identical and in order but 3: the
+    mirror table, the proposals paragraph, M43 with the review's parenthetical; all 1982 of the branch
+    but 4: the moved sync, the mirror table, the dependency table, the proposals paragraph). Merged
+    tree: `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (11024 jobs, census 153 <= 153,
+    dashboard fresh, aggregator OK, AXIOM SWEEP 2320 decls / 155 sorryAx = main's 2309 / 156 + 11 - 1,
+    anchoring OK, naming lint OK, 0 own-module warnings (135 notices), 0 strict sites, pins OK); #print
+    axioms 9/9 [propext, Classical.choice, Quot.sound] (the node's 3 names, the 2 moved lemmas,
+    gcft-171's 2, gcft-240's 2; positive control sorryAx); `blueprint_dag_check.py --lean` OK (128
+    \leanok nodes = 44 + 84; 1085 \leanok names axiom-clean); uses walk 5 pairs (0 real), --decl on the
+    5 names 0 unreachable / 0 unanchored. Status stays complete.
