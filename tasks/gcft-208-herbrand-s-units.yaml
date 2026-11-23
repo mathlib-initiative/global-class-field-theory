@@ -169,7 +169,10 @@ notes: |
   Second sync, with main @e19f918 (gcft-204-idele-class-s-ses, which edits FirstInequality/Basic.lean,
   an importer of SUnitsHerbrand.lean): conflicts only in the two generated files; census 162 = main's
   163 - 1, the SUMMARY diff against main exactly this task's; the node's 10 names axiom-clean on the
-  merged tree; gate figures in the merge commit's follow-up.
+  merged tree. `bash scripts/global-cft-gate.sh` on that merged tree (HEAD 4a368ac): GLOBAL-CFT GATE
+  PASS (11024 jobs, census 162 <= 162, AXIOM SWEEP PASS 2226 decls / 161 sorryAx, 0 own-module
+  warnings, 0 strict sites, pins OK); `blueprint_dag_check.py --lean` OK (1030 leanok names = 282 +
+  748).
   For the next tasks: gcft-209 (herbrand-idele-class) can use `herbrandG_sUnitsRep` directly;
   gcft-202 (herbrand-s-ideles) gets `groupCohomology.herbrandG_pi` (finite products of Reps) for the
   product over S.
