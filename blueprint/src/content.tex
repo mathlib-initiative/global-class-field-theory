@@ -2017,13 +2017,37 @@ units $\OO_L^\times$ as a $\Gal(L/K)$-module, cohomologically trivial for $L/K$ 
 
 \begin{definition}[Functoriality of ad\`eles in the field]
 \label{def:adele-map}
-\lean{IsGlobalField.AdeleRing.map, IsGlobalField.IdeleGroup.map, IsGlobalField.IdeleClassGroup.map}
+\lean{IsGlobalField.AdeleRing.map, IsGlobalField.IdeleGroup.map, IsGlobalField.IdeleClassGroup.map,
+  IsGlobalField.FinitePlace.algebraMap_mem_integers_of_liesOver,
+  IsGlobalField.Place.algebraMap_mem_integers_of_liesOver,
+  IsGlobalField.Place.tendsto_comap_cofinite, IsGlobalField.AdeleRing.map_apply,
+  IsGlobalField.AdeleRing.map_algebraMap, IsGlobalField.AdeleRing.continuous_map,
+  IsGlobalField.AdeleRing.map_injective, IsGlobalField.IdeleGroup.map_injective,
+  IsGlobalField.IdeleGroup.continuous_map, IsGlobalField.IdeleGroup.map_unitEmbedding}
+\leanok
 \uses{def:idele-class-group, def:local-extension}
 For $L/K$ finite, $\Ad_K\to\Ad_L$, $(x_v)_v\mapsto(x_{w|_K})_w$ (componentwise the embeddings
 $K_v\to L_w$), an injective continuous ring homomorphism extending $K\to L$; on units
 $J_K\to J_L$, and on id\`ele classes the induced $C_K\to C_L$ ($K^\times$ goes into $L^\times$).
 (NSW VIII~\S1: ``$I_k$ naturally injects into $I_K$''.)
 \end{definition}
+\begin{proof}
+\leanok
+\uses{thm:place-action-transitive}
+The embeddings $K_v\to L_w$ map $\OO_v$ into $\OO_w$: at finite places $w=v^{e(w|v)}$ on $K_v$
+(Definition~\ref{def:local-extension}), and $\OO_w=L_w$ at infinite places. Every place of $K$ has
+finitely many places of $L$ above it (Theorem~\ref{thm:place-action-transitive}), so
+$w\mapsto w|_K$ carries the cofinite filter of the places of $L$ to that of $K$: an ad\`ele
+integral outside a finite set $T$ of places of $K$ goes to one integral outside the finitely many
+places over $T$. The map is a ring homomorphism componentwise, and continuous as a restricted
+product of the continuous maps $K_v\to L_w$ along $w\mapsto w|_K$ (Mathlib's
+\texttt{RestrictedProduct.mapAlong\_continuous}). It is injective, since every place of $K$ has a
+place of $L$ above it (Theorem~\ref{thm:place-action-transitive}) and $K_v\to L_w$ is a field
+homomorphism; hence so is $J_K\to J_L$, which is continuous for the unit-group topologies. On
+principal ad\`eles it is $K\to L$, because each $K_v\to L_w$ extends $K\to L$
+(Definition~\ref{def:local-extension}); so $K^\times\subseteq J_K$ goes into $L^\times\subseteq J_L$
+and $J_K\to J_L$ descends to $C_K\to C_L$.
+\end{proof}
 
 \begin{definition}[The Galois action on ad\`eles, id\`eles and id\`ele classes]
 \label{def:idele-galois-action}
@@ -2865,7 +2889,9 @@ $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
 For a nonarchimedean local field $K_v$ and $n$ invertible in $K_v$,
 $[K_v^\times:K_v^{\times n}]=n\cdot\#\mu_n(K_v)/\lvert n\rvert_v$; at an infinite place,
 $[\R^\times:\R^{\times n}]=\gcd(n,2)$ and $[\C^\times:\C^{\times n}]=1$. (Not in NSW; standard.
-Dependency-change candidate for local-cft, which already proves finiteness.)
+Dependency change for local-cft, which already proves finiteness: the nonarchimedean statement is
+proved upstream by the proposal \texttt{upstream/local-cft/0003-local-pow-index}, local-cft node
+\texttt{thm:pow-subgroup-index}.)
 \end{theorem}
 \begin{proof}
 Herbrand-quotient argument for the trivial action: $q_{0,n}(K_v^\times)=q_{0,n}(\Z)q_{0,n}(\OO_v^\times)$

@@ -90,7 +90,8 @@ theorem finrank_kummer_eq_one_iff (n : ℕ) [HasEnoughRootsOfUnity K n]
 
 /-- **Index of `n`-th powers**: for `n` invertible in `K_v`,
 `[K_vˣ : K_vˣⁿ] = n · #μ_n(K_v) / |n|_v = n · #μ_n(K_v) · q^{v(n)}`. (Not in NSW; standard.
-Dependency-change candidate for local-cft, which proves the finiteness.) -/
+Proved in local-cft by the dependency-change proposal `upstream/local-cft/0003-local-pow-index`,
+with this exact statement; this sorried copy is deleted at the pin bump.) -/
 -- blueprint: thm:local-pow-index
 theorem index_range_powMonoidHom (n : ℕ) (hn : (n : K) ≠ 0) :
     (powMonoidHom n : Kˣ →* Kˣ).range.index =
