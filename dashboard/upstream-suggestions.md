@@ -69,6 +69,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S49 | Compactness inputs of `C_K^0` compact: compact boxes `{a : ∀ i, a i ∈ B i}` in a restricted product (`RestrictedProduct.isCompact_forall_mem`); units with `u, u⁻¹` in a compact set form a compact set (`Units.isCompact_setOf_val_mem_and_val_inv_mem`); a discrete subgroup of full rank is a lattice (`IsZLattice.of_finrank_eq`); a lattice is cocompact, every vector within a bounded distance of it (`ZLattice.exists_forall_exists_norm_sub_le`) (proofs ready) | `Topology/Algebra/RestrictedProduct/TopologicalSpace`, `Topology/Algebra/Group/Units` (next to `Submonoid.units_isCompact`), `Algebra/Module/ZLattice/Basic` (next to `Real.finrank_eq_int_finrank_of_discrete`, resp. `IsZLattice.isCompact_range_of_periodic`) | nothing sorried; the general inputs of `thm:idele-class-one-compact` (`IsGlobalField.IdeleClassGroup.compactSpace_absValueOne`, proved at gcft-124; PR = move) | proposed (→ `TechDebt.md` **M39**, numbered at the gcft-124 review, 2026-11-23; filed by the gcft-124 worker, 2026-11-23, on `main` @ `5b3436a` + gcft-124 as S48, **S49** since its merge with `main` @ `01db45a`, where gcft-149 had meanwhile taken S48; proofs ready, axiom-clean; the four import-minimal probes and the `exact?` gaps under `import Mathlib` run by the worker, the not-in-Mathlib greps (`RestrictedProduct/TopologicalSpace.lean`, `Group/Units.lean`, `ZLattice/Basic.lean`) re-run and all 20 `\lean{}` names of the node `#print axioms`-clean by the reviewer at `6c9a0a07`; for the PR, (a) in the reviewer's `rw` form — two named set equalities instead of the two `convert … using 1`, compiled at the review) |
 | S50 | `ℝ_{>0} = ℝ≥0ˣ` is connected (`NNReal.instConnectedSpaceUnits`; proof ready) | `Topology/Instances/NNReal/Lemmas` (no new import) | nothing sorried; the connectedness step of `IsGlobalField.IdeleClassGroup.finiteIndex_of_isOpen_of_charZero` (`thm:existence-compact`, proved at gcft-325; PR = move) | proposed (→ `TechDebt.md` **M41**, numbered at the gcft-325 review, 2026-11-23, on the merged tree with `main` @ `7b7a932`, whose latest is M40; filed by the gcft-325 worker, 2026-11-23, on `main` @ `e5f6962` + gcft-325 — still S50 after the reviewer's merge, `main`'s latest being S49; the import-minimal `module` probe and the `inferInstance` / `exact?` gaps under `import Mathlib` run by the worker, the gap re-run by the reviewer at `6c9a0a07` (`#synth ConnectedSpace ℝ≥0ˣ` / `PreconnectedSpace ℝ≥0ˣ` fail, `ConnectedSpace ℂˣ` resolves) and the instance `#print axioms`-clean by the reviewer; see the S50 section) |
 | S51 | Almost all primes are unramified: for a finite extension `B / A` of Dedekind domains with separable fraction fields, only finitely many height-one primes of `B` are ramified over `A` (`IsDedekindDomain.HeightOneSpectrum.finite_setOf_not_isUnramifiedAt`: they divide the nonzero different ideal; proof ready) | `RingTheory/DedekindDomain/Different` (next to `dvd_differentIdeal_iff`; needs the new import `RingTheory/DedekindDomain/Factorization` for `Ideal.finite_factors`) | nothing sorried; the Mathlib-shaped core of `thm:almost-all-unramified` (`IsGlobalField.FinitePlace.finite_setOf_not_isUnramifiedIn`, proved at gcft-151, axiom-clean, gateway-free; PR = move) | proposed (→ `TechDebt.md` **M42**, numbered M41 at the gcft-151 review, 2026-11-23, **M42** since the gcft-151 worker's merge with `main` @ `75c38fe` after the approval, where the gcft-325 review had meanwhile taken M41; filed by the gcft-151 worker, 2026-11-23, on `main` @ `01db45a` + gcft-151 as S49, S50 since the worker's merge with `main` @ `e5f6962`, where gcft-124 had meanwhile taken S49, **S51** since the worker's merge with `main` @ `75c38fe`, where gcft-325 had meanwhile taken S50 — the branch commit `f89c4a5` message ("upstream suggestion S49"), "S50" in the commits `e72ff18`/`37383ef`, in the gcft-151 Part III entry of `TechDebt.md` and in its review verdict, and "M41" in that verdict, mean this row (the gcft-151 task notes record the renumbering); import-minimal `module` probe with two imports, 0 warnings, axiom-clean, re-run by the reviewer at `6c9a0a07` (`/tmp/gcft151-review/probe/S50a.lean`); `exact?` under `import Mathlib` fails on the `IsUnramifiedAt` and the `ramificationIdx ≠ 1` forms — a genuine gap; the node's five Lean names `#print axioms`-clean by the reviewer) |
+| S52 | Open subgroups of `K_wˣ` at an infinite place contain the identity component: every `x > 0` at a real place, all of `K_wˣ ≅ ℂˣ` at a complex place (`NumberField.InfinitePlace.Completion.mem_of_isOpen`; proof ready) | `NumberTheory/NumberField/Completion/InfinitePlace` (with the imports `Analysis/Complex/Convex` for `PathConnectedSpace ℂˣ` and, through S50, `Topology/Instances/NNReal/Lemmas`) | nothing sorried; the archimedean step of `NumberField.Modulus.exists_congruenceSubgroup_le` (`thm:congruence-subgroups-basis`, proved at gcft-334; PR = move, after S50) | proposed (→ `TechDebt.md` **M43**, numbered at the gcft-334 review, 2026-11-23 — M42 on the reviewed HEAD `e9b4918`, whose `main` @ `75c38fe` had M41 as its latest, **M43** since the reviewer's merge of `main` @ `77eae64`, where gcft-151's merge-race merge had meanwhile taken S51 and M42; filed by the gcft-334 worker, 2026-11-23, on `main` @ `75c38fe` + gcft-334 as S51, **S52** since that merge — the "S51" / "M42" tokens in the gcft-334 task notes, its commit messages and its ledger commit `23f5c68` mean this row; the import-minimal `module` probe and the `exact?` gaps under `import Mathlib` run by the worker, the `module` probe (three imports + S50 restated, `/tmp/gcft334-review/S51.lean`: 0 warnings, axiom-clean) and the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07`, see the S52 section) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -2476,3 +2477,48 @@ S38's and this entry does not repeat it.)*
   `Mathlib.RingTheory.DedekindDomain.Factorization`, no warning (`/tmp/gcft151/probe/S49a.lean`, named for the branch number); `#print axioms`:
   `[propext, Classical.choice, Quot.sound]`. Re-run by the reviewer at the gcft-151 review (2026-11-23, `/tmp/gcft151-review/probe/S50a.lean`, the same
   file): elaborates, 0 warnings, `[propext, Classical.choice, Quot.sound]`; `TechDebt.md` **M42** records the Mathlib TODO (M41 at the review; renumbered at the gcft-151 worker's merge with `main` @ `75c38fe`, where gcft-325 had taken M41).
+
+### S52 — open subgroups of `K_wˣ` at an infinite place contain the identity component *(filed by the gcft-334 worker, 2026-11-23, on `main` @ `75c38fe` + gcft-334 as S51; **S52** since the reviewer's merge of `main` @ `77eae64` at the gcft-334 review, where gcft-151's merge-race merge had meanwhile taken S51 — the "S51" tokens in the gcft-334 task notes, commit messages and the worker's probe file names mean this section)*
+- **Target.** `Mathlib/NumberTheory/NumberField/Completion/InfinitePlace.lean`, namespace
+  `NumberField.InfinitePlace.Completion`, next to `isometryEquivRealOfIsReal` and `isometryEquivComplexOfIsComplex`.
+  It needs `PathConnectedSpace ℂˣ` (`Mathlib/Analysis/Complex/Convex.lean`) and S50's `ConnectedSpace ℝ≥0ˣ`
+  (`Mathlib/Topology/Instances/NNReal/Lemmas.lean`), so it ships after S50 (with these two imports added, or in a
+  small new file importing the three).
+- **Statement.** Verbatim from `GlobalClassFieldTheory/IdealTheoretic/CongruenceSubgroup.lean` (proved, axiom-clean,
+  0 warnings):
+  ```lean
+  theorem NumberField.InfinitePlace.Completion.mem_of_isOpen {K : Type*} [Field K]
+      {w : InfinitePlace K} {M : Subgroup (w.Completion)ˣ} (hM : IsOpen (M : Set (w.Completion)ˣ))
+      {x : (w.Completion)ˣ} (hx : ∀ hw : w.IsReal, 0 < extensionEmbeddingOfIsReal hw x) :
+      x ∈ M
+  ```
+  Proof: `M` is open, hence closed (`Subgroup.isClosed_of_isOpen`), so it contains the connected range, through `1`,
+  of every continuous homomorphism from a connected group (`IsPreconnected.subset_isClopen`): at a real place, of
+  `ℝ≥0ˣ → K_wˣ` induced by `(ringEquivRealOfIsReal hw).symm` (continuous as the inverse of the isometry
+  `isometryEquivRealOfIsReal`), which hits every `x > 0`; at a complex place, of the isomorphism `ℂˣ ≅ K_wˣ` induced by
+  `(ringEquivComplexOfIsComplex hw).symm`. A Mathlib version might rather state `connectedComponent 1 ⊆ M` together
+  with the identity component of `K_wˣ` (`{x > 0}`, resp. everything); the form above is what a cofinality argument
+  for congruence subgroups consumes.
+- **Not already in Mathlib.** At `6c9a0a07`: no statement on subgroups, open subgroups or connected components of
+  `ℝˣ`, `ℂˣ` or `(w.Completion)ˣ` (`grep -rn "Subgroup.*ℂˣ\|Subgroup ℝˣ\|connectedComponent.*ˣ"` over `Mathlib/`
+  finds nothing, and `Mathlib/NumberTheory` mentions no `connectedComponent`). Under `import Mathlib`, `exact?` fails
+  on the statement, on `ConnectedSpace (w.Completion)ˣ` for a complex place `w`, and on the `ℝˣ` form (`M : Subgroup
+  ℝˣ` open, `0 < (x : ℝ)` ⇒ `x ∈ M`) (worker probe `/tmp/w334/probe/S51gap.lean`, not committed).
+- **Retires here.** Nothing sorried: the archimedean step of `NumberField.Modulus.exists_congruenceSubgroup_le`
+  (`thm:congruence-subgroups-basis`, proved at gcft-334; NSW (8.3.14) proof: "for archimedean `𝔭` the group `U_𝔭¹`
+  has no proper open subgroup"). The companions of the same node — `IsGlobalField.IdeleGroup.component_ofCompletion_self`,
+  `component_ofCompletion_of_ne`, `exists_finset_forall_mem_of_mem_nhds_one` and `exists_finset_forall_mem_of_isOpen`
+  — are project-level (statements about the repository's `IsGlobalField.IdeleGroup`; their restricted-product input,
+  Mathlib's `RestrictedProduct.nhds_eq_map_structureMap`, is used as is) and get no S-entry; the finite-place step is
+  local-cft's `LocalField.exists_higherUnitGroup_le`, used at `w.completion` (blueprint `def:local-higher-units`).
+- **Status.** proposed. Import-minimal probe (worker, 2026-11-23, `lake env lean -DmaxSynthPendingDepth=3
+  -Dweak.linter.mathlibStandardSet=true`): elaborates verbatim as a `module` with the three imports
+  `Mathlib.NumberTheory.NumberField.Completion.InfinitePlace`, `Mathlib.Analysis.Complex.Convex` and
+  `Mathlib.Topology.Instances.NNReal.Lemmas`, S50's instance restated (`/tmp/w334/probe/S51.lean`), 0 warnings;
+  `#print axioms`: `[propext, Classical.choice, Quot.sound]`.
+  **Reviewer (gcft-334 review, 2026-11-23):** numbered **M43** in `TechDebt.md` Part IV (M42 on the reviewed HEAD, after `main` @
+  `75c38fe`'s M41; **M43** since the merge of `main` @ `77eae64`, where gcft-151 had meanwhile taken M42 and S51). The
+  `module` probe re-run verbatim by the reviewer (`/tmp/gcft334-review/S51.lean`, the same three imports and options, S50's
+  instance restated): 0 warnings, `#print axioms` `[propext, Classical.choice, Quot.sound]`; the not-in-Mathlib greps re-run at
+  `6c9a0a07` (no `connectedComponent` under `Mathlib/NumberTheory`; no `Subgroup ℝˣ` / `Subgroup.*ℂˣ` / `connectedComponent.*ˣ`
+  statement). Ships after S50/M41, as the section says.
