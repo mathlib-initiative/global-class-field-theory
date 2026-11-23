@@ -40,9 +40,9 @@ archimedean places); it is open, every open subgroup of finite index of `C_K` co
 * `IsGlobalField.IdeleGroup.toFractionalIdeal_unitEmbedding`,
   `IsGlobalField.IdeleGroup.toFractionalIdeal_eq_one_iff`: `J_K → I_K` sends `a ∈ Kˣ` to `(a)` and
   has kernel `J_{K,∅}`.
-* `NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup_uniformizer`.
-* `LocalField.addVal_eq_neg_log`: local-cft's normalised valuation of `K_P` is `-log` of Mathlib's
-  valuation `Valued.v`.
+* `NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup_uniformizer`, through
+  `LocalField.addVal_eq_neg_log` (`GlobalClassFieldTheory.SecondInequality.LocalIndices`):
+  local-cft's normalised valuation of `K_P` is `-log` of Mathlib's valuation `Valued.v`.
 
 ## Implementation notes
 
@@ -962,48 +962,6 @@ def quotientCongruenceSubgroupEquivRayClassGroup (𝔪 : Modulus K) :
   (QuotientGroup.quotientKerEquivOfSurjective _ 𝔪.rayIdelesToQuotient_surjective).symm.trans <|
     (QuotientGroup.quotientMulEquivOfEq 𝔪.ker_rayIdelesToQuotient).trans <|
       QuotientGroup.quotientKerEquivOfSurjective _ 𝔪.rayIdelesToRayClassGroup_surjective
-
-open ValuativeRel in
-/-- The normalised valuation of a nonarchimedean local field `F` is `-log v` for any compatible
-surjective `v : Valuation F ℤᵐ⁰` (for `K_P`: Mathlib's `Valued.v`). Both are additive; by
-local-cft's `LocalField.valuation_eq_zpow_addVal`, `v(y) = v(ϖ) ^ v_F(y)` for the chosen uniformiser
-`ϖ`, and `v(ϖ) = exp (-1)` since an element of valuation `exp (-1)` exists and `v(ϖ) ≤ 1`. (Not in
-NSW; standard.) -/
--- blueprint: thm:idele-class-ray-class
-theorem _root_.LocalField.addVal_eq_neg_log {F : Type} [Field F] [ValuativeRel F]
-    [TopologicalSpace F] [IsNonarchimedeanLocalField F] {v : Valuation F ℤᵐ⁰} [v.Compatible]
-    (hv : Function.Surjective v) (x : Fˣ) :
-    LocalField.addVal F (Additive.ofMul x) = -WithZero.log (v x) := by
-  -- `v` and the canonical valuation of `F` define the same order
-  have hle (a b : F) : v a ≤ v b ↔ valuation F a ≤ valuation F b := by
-    rw [← Valuation.Compatible.vle_iff_le, ← Valuation.Compatible.vle_iff_le]
-  -- `v y = v(ϖ) ^ v_F(y)` for the chosen uniformiser `ϖ` of `F`
-  have hpow (y : Fˣ) :
-      v y = v (LocalField.uniformizerUnit F) ^ LocalField.addVal F (Additive.ofMul y) := by
-    rw [← map_zpow₀, ← Units.val_zpow_eq_zpow_val]
-    have h := LocalField.valuation_eq_zpow_addVal F y
-    rw [← map_zpow₀, ← Units.val_zpow_eq_zpow_val] at h
-    exact le_antisymm ((hle _ _).2 h.le) ((hle _ _).2 h.ge)
-  -- `ϖ ∈ 𝒪[F]`, so `v ϖ ≤ 1`
-  have hϖ1 : v (LocalField.uniformizerUnit F) ≤ 1 := by
-    rw [← map_one v, hle, map_one]
-    exact (IsDiscreteValuationRing.exists_irreducible 𝒪[F]).choose.property
-  -- `v ϖ = exp (-1)`: an element of valuation `exp (-1)` has valuation `v(ϖ) ^ k`
-  obtain ⟨t, ht⟩ := hv (WithZero.exp (-1))
-  have ht0 : t ≠ 0 := by
-    rintro rfl
-    exact WithZero.exp_ne_zero (ht.symm.trans (map_zero v))
-  have hϖ0 : v (LocalField.uniformizerUnit F) ≠ 0 := by simp
-  have hm := hpow (Units.mk0 t ht0)
-  rw [Units.val_mk0, ht, ← WithZero.exp_log hϖ0, ← WithZero.exp_zsmul, WithZero.exp_inj,
-    smul_eq_mul] at hm
-  have hϖ : v (LocalField.uniformizerUnit F) = WithZero.exp (-1) := by
-    rw [← WithZero.exp_log hϖ0, WithZero.exp_inj]
-    rcases Int.eq_one_or_neg_one_of_mul_eq_neg_one ((mul_comm _ _).trans hm.symm) with h | h
-    · rw [← WithZero.exp_log hϖ0, h, ← WithZero.exp_zero, WithZero.exp_le_exp] at hϖ1
-      exact absurd hϖ1 (by norm_num)
-    · exact h
-  rw [hpow, hϖ, ← WithZero.exp_zsmul, WithZero.log_exp, smul_eq_mul, mul_neg_one, neg_neg]
 
 /-- The isomorphism `C_K / C_K^𝔪 ≃* Cl_𝔪` sends the class of a uniformiser `π` at a prime `P ∤ 𝔪_f`
 to the ray class of `P`. The idèle `π` (at `P`, `1` elsewhere) lies in `J^𝔪`

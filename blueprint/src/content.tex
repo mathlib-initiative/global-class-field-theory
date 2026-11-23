@@ -2865,19 +2865,45 @@ $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
 
 \begin{theorem}[Index of $n$-th powers in local fields]
 \label{thm:local-pow-index}
-\lean{LocalField.index_range_powMonoidHom, IsGlobalField.Place.index_range_powMonoidHom}
-\uses{def:local-kummer, def:local-field, def:place, def:global-field, def:idele-norm}
+\lean{LocalField.index_range_powMonoidHom, IsGlobalField.Place.index_range_powMonoidHom,
+  LocalField.addVal_eq_neg_log, IsGlobalField.FinitePlace.natCard_residueField_completion,
+  IsGlobalField.FinitePlace.index_range_powMonoidHom, MulEquiv.index_range_powMonoidHom,
+  Real.rootsOfUnity_le_rootsOfUnity_two, Real.natCard_rootsOfUnity, Real.index_range_powMonoidHom,
+  IsAlgClosed.range_powMonoidHom_eq_top, NumberField.InfinitePlace.Completion.norm_natCast,
+  NumberField.InfinitePlace.Completion.index_range_powMonoidHom}
+\uses{def:local-kummer, def:local-field, def:place, def:global-field, def:idele-norm,
+  thm:global-valuation-subring-dvr, thm:finite-place-local-field, def:finite-place-intrinsic,
+  def:infinite-place}
 For a nonarchimedean local field $K_v$ and $n$ invertible in $K_v$,
 $[K_v^\times:K_v^{\times n}]=n\cdot\#\mu_n(K_v)/\lvert n\rvert_v$; at an infinite place,
-$[\R^\times:\R^{\times n}]=\gcd(n,2)$ and $[\C^\times:\C^{\times n}]=1$. (Not in NSW; standard.
+$[\R^\times:\R^{\times n}]=\gcd(n,2)$ and $[\C^\times:\C^{\times n}]=1$. So at every place $v$ of a
+global field $K$, for $n$ invertible in $K$,
+$[K_v^\times:K_v^{\times n}]=n\cdot\#\mu_n(K_v)/\lvert n\rvert_v$ with the normalised absolute value.
+(Not in NSW as stated; standard.
 Dependency change for local-cft, which already proves finiteness: the nonarchimedean statement is
 proved upstream by the proposal \texttt{upstream/local-cft/0003-local-pow-index}, local-cft node
-\texttt{thm:pow-subgroup-index}.)
+\texttt{thm:pow-subgroup-index}. For nonarchimedean $K_v$ it is also Tate's local Euler--Poincar\'e
+formula NSW (7.3.1) for $\mu_n$, with $H^1(K_v,\mu_n)\cong K_v^\times/K_v^{\times n}$ and
+$\#H^2(K_v,\mu_n)=n$ (7.1.8)(ii); the proofs here and in local-cft need no cohomology.)
 \end{theorem}
 \begin{proof}
+\uses{thm:adic-residue-finite}
 Herbrand-quotient argument for the trivial action: $q_{0,n}(K_v^\times)=q_{0,n}(\Z)q_{0,n}(\OO_v^\times)$
 and $q_{0,n}(\OO_v^\times)=q_{0,n}(U^{(m)})$ for small open $U^{(m)}\cong\OO_v$ (logarithm), with
 $q_{0,n}(\OO_v)=1/\lvert n\rvert_v$ (NSW (1.7.5)--(1.7.6) for $q_{0,n}$).
+At the places of a global field: at a finite place $v$ this is the local statement for the local
+field $K_v$, which reads $n\cdot\#\mu_n(K_v)\cdot q^{v(n)}$ with $q=\#\kappa(\OO_{K_v})=\#\kappa(v)$ (the
+valuation ring of local-cft's valuative relation on $K_v$ is Mathlib's $\OO_v$, whose residue field
+is $v/\mathfrak m_v$, Theorem~\ref{thm:adic-residue-finite}); and $\lvert n\rvert_v=q^{-v(n)}$, as
+local-cft's normalised valuation is $-\log$ of every compatible valuation $w$ of a local field onto
+$\{0\}\cup e^{\Z}$ (\texttt{LocalField.addVal\_eq\_neg\_log}: $w(y)=w(\varpi)^{v(y)}$ for the chosen
+uniformiser $\varpi$, and $w(\varpi)=e^{-1}$, as $w(\varpi)\le1$ and some element has valuation
+$e^{-1}$). At an infinite place the index and $\#\mu_n$ are transported along $K_v\cong\R$ or
+$K_v\cong\C$, and $\lVert n\rVert=n$ in $K_v$. In $\R$,
+$\mu_n(\R)=\mu_n(\R)\cap\mu_2(\R)=\mu_{\gcd(n,2)}(\R)$, and $\R^{\times n}$ is $\R_{>0}$ (of index
+$2$: exactly one of $x$, $-x$ is positive) for $n$ even and $\R^\times$ for $n$ odd, so both are
+$\gcd(n,2)=n\cdot\gcd(n,2)/n$; in $\C$, algebraically closed, $\C^{\times n}=\C^\times$ and
+$1=n\cdot n/n^2$.
 \end{proof}
 
 \begin{theorem}[Frobenius elements generate abelian Galois groups]
@@ -4235,7 +4261,7 @@ almost everywhere, and $V_v\supseteq\R_{>0}$ (resp.\ $\C^\times$) at infinite pl
   IsGlobalField.IdeleGroup.infiniteComponent_ofCompletion_inl,
   IsGlobalField.FinitePlace.mem_units_integers_iff,
   FractionalIdeal.eq_of_count_eq,
-  IsDedekindDomain.mem_iff_forall_intValuation_le, LocalField.addVal_eq_neg_log}
+  IsDedekindDomain.mem_iff_forall_intValuation_le}
 \uses{def:congruence-subgroup, def:ray-class-group, thm:finite-place-local-field,
   def:idele-class-group, def:s-ideles, def:finite-place, def:finite-place-intrinsic,
   def:infinite-place, def:local-field, def:class-group-mathlib}
@@ -4248,12 +4274,13 @@ $J_K\to I_K$, $\alpha\mapsto\prod_\mathfrak p\mathfrak p^{v_\mathfrak p(\alpha_\
 (\texttt{IdeleGroup.toFractionalIdeal}; \texttt{IdeleGroup.ordAt} is $v_\mathfrak p(\alpha_\mathfrak p)$) be
 the fractional ideal of an id\`ele. The isomorphism sends the class of $\alpha\in J^\mathfrak m$ to the ray
 class of its fractional ideal. On the way, local-cft's normalised valuation of $K_v$ is
-$-\log$ of Mathlib's valuation of the completion (\texttt{LocalField.addVal\_eq\_neg\_log}, for any
-compatible valuation of a local field onto $\{0\}\cup e^{\Z}$).
+$-\log$ of Mathlib's valuation of the completion (\texttt{LocalField.addVal\_eq\_neg\_log},
+Theorem~\ref{thm:local-pow-index}, for any compatible valuation of a local field onto
+$\{0\}\cup e^{\Z}$).
 \end{theorem}
 \begin{proof}
 \uses{thm:weak-approximation, thm:nf-places, thm:height-one-to-finite-place,
-  thm:ray-class-group-finite, thm:idele-class-finite-index-S}
+  thm:ray-class-group-finite, thm:idele-class-finite-index-S, thm:local-pow-index}
 Every id\`ele class has a representative $\alpha$ with $\alpha_v\in U_v^{(n_v)}$ at $v\mid\mathfrak m_f$ and
 $\alpha_v>0$ at $\mathfrak m_\infty$ (weak approximation); map it to $\prod_{v\nmid\mathfrak m}\mathfrak
 p_v^{v(\alpha_v)}$; the kernel is $C_K^\mathfrak m$. In detail:
