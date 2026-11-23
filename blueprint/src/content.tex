@@ -2020,7 +2020,10 @@ primes $w\mid v$, $L_w/K_v$ is Galois; this is the base change of a Galois exten
 finite Galois and $M/K$ is an extension of fields with compatible maps $F\to K$, $E\to M$ such that
 $M$ is generated over $K$ by the image of $E$, then $M/K$ is Galois. (NSW VIII~\S1, where
 $G_\mathfrak P(K|k)=G(K_\mathfrak P|k_\mathfrak p)$ is recalled from algebraic number theory; hard
-node 1.)
+node 1. Deviation: that $L_w/K_v$ is Galois and that the restriction \texttt{Place.restrictGal} is
+an injective homomorphism are stated for any field $K$, without NSW's global-field hypothesis; it
+enters through $\#G_w=[L_w:K_v]$ (Theorem~\ref{thm:decomposition-card}), i.e.\ into the
+isomorphism and the image $G_w$.)
 \end{theorem}
 \begin{proof}
 \leanok
@@ -2094,7 +2097,8 @@ $f(w|v)=$ \texttt{LocalField.inertiaDeg $K_v$ $L_w$}, and $e(w|v)=1$ iff
 the intrinsic $e$ of the corresponding places; more generally, for Dedekind $A\subseteq B$ with $B$
 integral over $A$ and fraction fields $K\subseteq L$, the ramification index of a height-one prime
 $\mathfrak P$ of $B$ over $A$ is the intrinsic $e$ of the place $B_{\mathfrak P}$ of $L$ over its
-restriction to $K$. The first two hold in the general Dedekind form of
+restriction to $K$. The first two hold for any field $K$ (they do not use the local-field
+structure of the completions), and in the general Dedekind form of
 Definition~\ref{def:local-extension}: for Dedekind $A\subseteq B$ and height-one primes $w\mid v$,
 the ramification index and the inertia degree of $\mathfrak m_{L_w}$ over $\OO_{K_v}$ are $e(w|v)$
 and $f(w|v)$, where $\OO_{K_v}$, $\mathfrak m_{K_v}$ are the integers and the maximal ideal of the
@@ -2137,19 +2141,52 @@ are equivalent normalised valuations, hence equal, and the two exponents agree.
 \begin{theorem}[Global and local Frobenius]
 \label{thm:frobenius-compare}
 \lean{IsGlobalField.FinitePlace.frobenius, IsGlobalField.FinitePlace.isArithFrobAt_frobenius,
-  NumberField.arithFrobAt_eq_frobenius}
+  NumberField.isUnramifiedIn_comap_toFinitePlace, NumberField.arithFrobAt_eq_frobenius}
+\leanok
 \uses{thm:decomposition-equiv-local-galois, thm:isUnramified-compare}
 For $L/K$ Galois and $w\mid v$ finite with $v$ unramified in $L$,
 $\Frob_w:=$ \texttt{decompositionGroupMulEquivGal}$^{-1}$(\texttt{LocalField.frobenius $K_v$ $L_w$})
 $\in G_w$ is an arithmetic Frobenius (\texttt{AlgHom.IsArithFrobAt}) at $\mathfrak m_w$ over the
 integral closure of $v$ in $L$; for number fields it is Mathlib's \texttt{arithFrobAt (𝓞 K) Gal(L/K)
-𝔓} for the prime $\mathfrak P$ of $\OO_L$ under $w$. (NSW, the paragraph before (9.1.3):
-$\Frob_\mathfrak p$.)
+𝔓} for the prime $\mathfrak P$ of $\OO_L$ under $w$. On the way, for number fields and $L/K$
+Galois: if $\mathfrak P$ is unramified over $\OO_K$, the place $w|_K$ of $K$ under $\mathfrak P$ is
+unramified in $L$. (NSW, the paragraph before (9.1.3): $\Frob_\mathfrak p$. Deviation: the
+congruence holds at every finite place, ramified or not; the Lean statement keeps the hypothesis
+that $v$ is unramified, unused (binder \texttt{\_h}), which is what makes $\Frob_w$ canonical, as
+the comparison with \texttt{arithFrobAt} shows.)
 \end{theorem}
 \begin{proof}
-\texttt{LocalField.isArithFrobAt\_frobenius} on the completion; the congruence
-$\sigma(x)\equiv x^{q}\bmod\mathfrak m_w$ for $x$ integral restricts from $L_w$ to $L$; uniqueness of
-the Frobenius at an unramified prime.
+\leanok
+\uses{def:local-ramification, thm:finite-place-local-field, thm:global-valuation-subring-dvr,
+  thm:height-one-to-finite-place, thm:nf-places, thm:almost-all-unramified,
+  thm:place-action-transitive}
+The congruence. $K_v$ and $L_w$ are local fields (Theorem~\ref{thm:finite-place-local-field}), and
+$\sigma:=$ \texttt{LocalField.frobenius $K_v$ $L_w$}, Mathlib's \texttt{arithFrobAt} of
+$\OO_{L_w}/\OO_{K_v}$ at $\mathfrak m_{L_w}$, satisfies $\sigma(y)\equiv y^{\#k_v}\bmod\mathfrak m_{L_w}$
+for $y\in\OO_{L_w}$ (local-cft's \texttt{isArithFrobAt\_frobenius}), where $\mathfrak m_{L_w}$ lies
+over $\mathfrak m_{K_v}$ and $k_v$ is the residue field of $\OO_{K_v}$. By
+Theorem~\ref{thm:decomposition-equiv-local-galois}, $\sigma(x)=\Frob_w(x)$ for $x\in L\subseteq L_w$.
+Let $x\in\OO_w$. Then $x\in\OO_{L_w}$ (Theorem~\ref{thm:global-valuation-subring-dvr}),
+$\#k_v=\#\kappa(v)$, the residue field of $\OO_{K_v}$ being that of $v$
+(Theorem~\ref{thm:isUnramified-compare}), and the valuation of $L_w$ restricts to the valuation of
+$w$ on $L$; so $\Frob_w(x)-x^{\#\kappa(v)}\in\mathfrak m_w$. This does not use that $v$ is unramified.
+
+Number fields. Let $w=(\OO_L)_\mathfrak P$ and $\mathfrak p=\mathfrak P\cap\OO_K$; then
+$w|_K=(\OO_K)_\mathfrak p$ (Theorem~\ref{thm:almost-all-unramified}), with residue field
+$\OO_K/\mathfrak p$. If $\mathfrak P$ is unramified over $\OO_K$, then $w|_K$ is unramified in $L$: a
+place $w'\mid w|_K$ contains $\OO_L$ (Theorem~\ref{thm:nf-places}), so it is $(\OO_L)_\mathfrak Q$ for
+a prime $\mathfrak Q$ of $\OO_L$, which lies over $\mathfrak p$ since $w'|_K=w|_K$
+(Theorems~\ref{thm:height-one-to-finite-place} and~\ref{thm:almost-all-unramified}), and
+$e(w'|w|_K)=e(\mathfrak Q|\mathfrak p)=e(\mathfrak P|\mathfrak p)=1$
+(Theorem~\ref{thm:isUnramified-compare}; the primes over $\mathfrak p$ are conjugate under
+$\Gal(L/K)$, Mathlib's \texttt{Ideal.ramificationIdx\_eq\_of\_isGaloisGroup}). As $\OO_L\subseteq w$ and
+an element of $\OO_L$ lies in $\mathfrak P$ iff its $w$-valuation is $<1$
+(Theorem~\ref{thm:place-action-transitive}), the congruence makes $\Frob_w$ an arithmetic Frobenius
+at $\mathfrak P$ over $\OO_K$, and so is \texttt{arithFrobAt (𝓞 K) Gal(L/K) 𝔓}
+(Definition~\ref{def:local-ramification}). At a prime of the noetherian domain $\OO_L$ unramified
+over $\OO_K$ an arithmetic Frobenius is unique (Mathlib's
+\texttt{AlgHom.IsArithFrobAt.eq\_of\_isUnramifiedAt}), and $\Gal(L/K)$ acts faithfully on $\OO_L$;
+hence the two are equal.
 \end{proof}
 
 \begin{theorem}[Almost all places are unramified]
