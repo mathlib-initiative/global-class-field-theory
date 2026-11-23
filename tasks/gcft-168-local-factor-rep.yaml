@@ -155,3 +155,15 @@ notes: |
   `Galois.PlacesOver` 20, `Galois.DecompositionGroup` 11, `Foundations.WeakApproximation` 4 — so 0
   inherited markers. Upstream suggestion S12 (`dashboard/upstream-suggestions.md`) gains a "Local
   factors (gcft-168)" bullet and `def:local-factor-rep` in its Retires-here lists (commit ba0c106).
+  Sync: `main` moved to 77eae64 (gcft-151-almost-all-unramified + its ledger commit) at the end of the
+  session; merged (eaf3546): conflicts only in `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`,
+  regenerated / re-set on the merged tree after `lake build` (220 = main's 230 - 10; the SUMMARY diff
+  against main is exactly this task's: total 230 -> 220, `IdeleCohomology.LocalFactors` 15 -> 5);
+  `content.tex`, `upstream-suggestions.md` (gcft-151's S50 -> S51 and this task's S12 bullet),
+  `TechDebt.md`, `Galois/DecompositionGroup.lean` auto-merged (no conflict markers). Merged-tree
+  validation: gate PASS (`Build completed successfully (11012 jobs)`, census 220 <= 220, dashboard
+  fresh (220), aggregator OK, `AXIOM SWEEP PASS — 1962 project decls scanned, 221 use sorryAx` (main
+  @ 77eae64: 1930 / 223 per its merge note), anchoring OK, naming OK, own-module warnings 0 with 176
+  `declaration uses sorry` notices, 0 strict, pins OK); `blueprint_dag_check.py --lean` OK (100
+  `\leanok` = 43 reused + 57 proved in-repo = main's 99 + this node; 833 `\leanok` names resolve);
+  `blueprint_uses_walk.py`: 5 unreachable pairs (0 real, 5 aux-cache artifacts).
