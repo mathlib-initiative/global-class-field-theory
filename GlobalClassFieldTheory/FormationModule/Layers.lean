@@ -25,6 +25,9 @@ This mirrors local-cft's units bridge `SeparableClosure.layerCohH2UnitsIso` line
 
 ## Main statements
 
+* `SeparableClosure.bijective_layerCoeffIdeleClassHom`,
+  `SeparableClosure.bijective_quotientIdeleClassHom`: the coefficient inclusions are bijective
+  (`C^V = C_{F_V}`).
 * `SeparableClosure.layerCohH2IdeleClassIso_inf`, `SeparableClosure.layerCohH2IdeleClassIso_res`.
 * `SeparableClosure.isZero_layerCohH1_ideleClassRep`: axiom (I).
 
@@ -37,6 +40,19 @@ compatible pairs (local-cft's `SeparableClosure.layerMulEquiv : U/V ≃* Gal(F_V
 `groupCohomology.isIso_map_of_mulEquiv`, with the bijectivity of the coefficient maps as the proof
 obligation. The change-of-layer map `IsGlobalField.IdeleClassGroup.galoisMap` is defined with the
 transition maps (`GlobalClassFieldTheory.IdeleCohomology.GaloisAction`).
+The coefficient map `C_{F_V} → C^V` is the transition map into the layer of the open normal core
+`W ≤ V` followed by the inclusion of that layer. It lands in the `V`-invariants
+(`SeparableClosure.ideleClassLayerAction_map_of_mem`); it is equivariant because, for `σ ∈ U`,
+`σ|_{F_W}` and the image `σ|_{F_V}` of `σ` in `Gal(F_V/F_U)` (local-cft's
+`SeparableClosure.layerMulEquiv_mk_apply`) are compatible along `F_V ⊆ F_W`
+(`IsGlobalField.IdeleClassGroup.smul_map_eq_map_smul`); and it is bijective because the transition
+maps are injective, the layers embed in `C` (`Module.DirectLimit.of_injective`) and
+`C^V = C_{F_V}` (`SeparableClosure.exists_of_openNormalCore_eq`). For an open normal `U` the
+coefficient map is the inclusion of the `U`-layer: `U` acts trivially on it
+(`SeparableClosure.ideleClassLayerAction_eq_id_of_mem`), the class of `σ` in
+`G_K/U ≃* Gal(F_U/K)` is `σ|_{F_U}`, through which `σ` acts on the layer
+(`SeparableClosure.ideleClassRep_ρ_apply_of`), and `C_{F_U} → C_{F_W} → C` is the inclusion of the
+`U`-layer (`Module.DirectLimit.of_f`).
 
 ## References
 
@@ -84,8 +100,47 @@ def layerCoeffIdeleClassHom (U V : OpenSubgroup G_K) (hVU : V ≤ U)
           (IsGlobalField.IdeleClassGroup.map (fixedField (V : Subgroup G_K))
             (fixedField ((openNormalCore K V : OpenNormalSubgroup G_K) :
               Subgroup G_K))).toAdditive.toIntLinearMap)
-        sorry
-      isIntertwining' := sorry }
+        -- `σ ∈ V` fixes the image of `C_{F_V}` in the layer of the open normal core `W ≤ V`
+        fun x => (Representation.mem_invariants _ _).2 fun g =>
+          (ideleClassRep_ρ_apply_of K g.val.val (OrderDual.toDual (openNormalCore K V)) _).trans
+            (congrArg _ (ideleClassLayerAction_map_of_mem K V
+              (OrderDual.toDual (openNormalCore K V)) (openNormalCore_le K V)
+              (Subgroup.mem_subgroupOf.1 g.property) x.toMul))
+      isIntertwining' := fun g => LinearMap.ext fun x => Subtype.ext <| by
+        induction g using QuotientGroup.induction_on with | H σ => ?_
+        -- `σ|_{F_W}` and the image `σ|_{F_V}` of `σ` in `Gal(F_V/F_U)` are compatible along
+        -- `F_V ⊆ F_W` (both are `σ` on `F_V ⊆ Kˢᵉᵖ`), so the transition map intertwines them
+        exact (congrArg (Module.DirectLimit.of ℤ _ (ideleClassLayer K) (ideleClassTransition K)
+            (OrderDual.toDual (openNormalCore K V))) (congrArg Additive.ofMul
+              (IsGlobalField.IdeleClassGroup.smul_map_eq_map_smul
+                (L := fixedField ((openNormalCore K V : OpenNormalSubgroup G_K) : Subgroup G_K))
+                (fun a => Subtype.ext ((AlgEquiv.restrictNormal_apply _ σ.val _).trans
+                  (layerMulEquiv_mk_apply K U V hVU σ a).symm)) x.toMul).symm)).trans
+          (ideleClassRep_ρ_apply_of K σ.val _ _).symm }
+
+open Classical in
+/-- The layer coefficient inclusion `C_{F_V} ↪ C^V` is bijective. Injective: the transition map
+`C_{F_V} → C_{F_W}` is (`IsGlobalField.IdeleClassGroup.map_injective`), `W` the open normal core
+of `V`, and the layer of `W` embeds in `C` (`Module.DirectLimit.of_injective`). Surjective: a
+`V`-invariant element of `C` comes from `C_{F_V}` (`SeparableClosure.exists_of_openNormalCore_eq`).
+(NSW VIII §1: `C^V = C_{F_V}`. Mirrors local-cft's
+`SeparableClosure.bijective_layerCoeffUnitsHom`.) -/
+-- blueprint: thm:layer-coeff-iso
+theorem bijective_layerCoeffIdeleClassHom (U V : OpenSubgroup G_K) (hVU : V ≤ U)
+    [((V : Subgroup G_K).subgroupOf (U : Subgroup G_K)).Normal] :
+    Function.Bijective (layerCoeffIdeleClassHom K U V hVU).hom := by
+  let := fixedFieldAlgebra K (openNormalCore_le K V)
+  have := finiteDimensional_fixedField_of_le K (openNormalCore K V).toOpenSubgroup
+    (openNormalCore_le K V)
+  refine ⟨fun x y h => Additive.toMul.injective <| IsGlobalField.IdeleClassGroup.map_injective
+    (fixedField (V : Subgroup G_K))
+    (fixedField ((openNormalCore K V : OpenNormalSubgroup G_K) : Subgroup G_K)) <|
+      congrArg Additive.toMul (Module.DirectLimit.of_injective
+        (ideleClassTransition_injective K) _ (congrArg Subtype.val h)), fun c => ?_⟩
+  exact (exists_of_openNormalCore_eq K V c.val fun σ hσ =>
+    (Representation.mem_invariants _ _).1 c.property
+      ⟨⟨σ, hVU hσ⟩, Subgroup.mem_subgroupOf.2 hσ⟩).elim
+        fun x hx => ⟨Additive.ofMul x, Subtype.ext hx⟩
 
 /-- **Layer bridge, degree two**: for open `V ≤ U` with `V` normal in `U`,
 `Ĥ²(U/V, C^V) ≅ H²(Gal(F_V/F_U), C_{F_V})`, induced by the compatible pair
@@ -101,7 +156,8 @@ def layerCohH2IdeleClassIso (U V : OpenSubgroup G_K) (hVU : V ≤ U)
   letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
   (@asIso _ _ _ _ (groupCohomology.map (layerMulEquiv K U V hVU).toMonoidHom
     (layerCoeffIdeleClassHom K U V hVU) 2)
-    (groupCohomology.isIso_map_of_mulEquiv _ _ sorry 2)).symm
+    (groupCohomology.isIso_map_of_mulEquiv _ _ (bijective_layerCoeffIdeleClassHom K U V hVU)
+      2)).symm
 
 /-- **Layer bridge, degree one**: for open `V ≤ U` with `V` normal in `U`,
 `Ĥ¹(U/V, C^V) ≅ H¹(Gal(F_V/F_U), C_{F_V})`. -/
@@ -115,7 +171,8 @@ def layerCohH1IdeleClassIso (U V : OpenSubgroup G_K) (hVU : V ≤ U)
   letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
   (@asIso _ _ _ _ (groupCohomology.map (layerMulEquiv K U V hVU).toMonoidHom
     (layerCoeffIdeleClassHom K U V hVU) 1)
-    (groupCohomology.isIso_map_of_mulEquiv _ _ sorry 1)).symm
+    (groupCohomology.isIso_map_of_mulEquiv _ _ (bijective_layerCoeffIdeleClassHom K U V hVU)
+      1)).symm
 
 open Classical in
 /-- The coefficient inclusion `C_{F_U} ↪ C^U` for an open normal `U ⊴ G_K` (the `U`-layer), as a
@@ -130,8 +187,33 @@ def quotientIdeleClassHom (U : OpenNormalSubgroup G_K) :
   Rep.ofHom
     { toLinearMap := LinearMap.codRestrict _
         (Module.DirectLimit.of ℤ _ (ideleClassLayer K) (ideleClassTransition K)
-          (OrderDual.toDual U)) sorry
-      isIntertwining' := sorry }
+          (OrderDual.toDual U))
+          -- `σ ∈ U` acts trivially on the `U`-layer
+          fun x => (Representation.mem_invariants _ _).2 fun σ =>
+            (ideleClassRep_ρ_apply_of K σ.val (OrderDual.toDual U) x).trans (congrArg _
+              (LinearMap.congr_fun (ideleClassLayerAction_eq_id_of_mem K (U := OrderDual.toDual U)
+                σ.property) x))
+      isIntertwining' := fun g => LinearMap.ext fun x => Subtype.ext <| by
+        induction g using QuotientGroup.induction_on with | H σ => ?_
+        -- the class of `σ` acts on `C_{F_U}` through `σ|_{F_U}`, as `σ` does on the `U`-layer
+        exact (ideleClassRep_ρ_apply_of K σ _ x).symm }
+
+open Classical in
+/-- The coefficient inclusion `C_{F_U} ↪ C^U` for an open normal `U ⊴ G_K` is bijective. Injective:
+the `U`-layer embeds in `C` (`Module.DirectLimit.of_injective`). Surjective: a `U`-invariant element
+of `C` comes from `C_{F_U}` through the layer of the open normal core `W` of `U`
+(`SeparableClosure.exists_of_openNormalCore_eq`), and `C_{F_U} → C_{F_W} → C` is the inclusion of
+the `U`-layer (`Module.DirectLimit.of_f`). (NSW VIII §1: `C^U = C_{F_U}`. Mirrors local-cft's
+`SeparableClosure.bijective_quotientUnitsHom`.) -/
+-- blueprint: thm:layer-coeff-iso
+theorem bijective_quotientIdeleClassHom (U : OpenNormalSubgroup G_K) :
+    Function.Bijective (quotientIdeleClassHom K U).hom := by
+  refine ⟨fun x y h => Module.DirectLimit.of_injective (ideleClassTransition_injective K) _
+    (congrArg Subtype.val h), fun c => ?_⟩
+  exact (exists_of_openNormalCore_eq K U.toOpenSubgroup c.val fun σ hσ =>
+    (Representation.mem_invariants _ _).1 c.property ⟨σ, hσ⟩).elim fun x hx =>
+      ⟨Additive.ofMul x, Subtype.ext ((Module.DirectLimit.of_f
+        (hij := fun _ hg => openNormalCore_le K U.toOpenSubgroup hg)).symm.trans hx)⟩
 
 /-- **Layer bridge for the colimit system**: for an open normal `U ⊴ G_K`,
 `H²(G_K/U, C^U) ≅ H²(Gal(F_U/K), C_{F_U})`. (Mirrors local-cft's
@@ -143,7 +225,7 @@ def quotientCohH2IdeleClassIso (U : OpenNormalSubgroup G_K) :
   (@asIso _ _ _ _ (groupCohomology.map (InfiniteGalois.normalAutEquivQuotient
       (⟨(U : Subgroup G_K), U.toOpenSubgroup.isClosed⟩ : ClosedSubgroup G_K)).toMonoidHom
     (quotientIdeleClassHom K U) 2)
-    (groupCohomology.isIso_map_of_mulEquiv _ _ sorry 2)).symm
+    (groupCohomology.isIso_map_of_mulEquiv _ _ (bijective_quotientIdeleClassHom K U) 2)).symm
 
 /-- The layer bridge carries the inflation `ClassFieldTheory.layerInf` to the inflation
 `IsGlobalField.IdeleClassGroup.galoisMap` for `F_U ⊆ F_V ⊆ F_W`, for open `W ≤ V ≤ U` normal in

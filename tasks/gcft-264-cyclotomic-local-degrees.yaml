@@ -210,3 +210,38 @@ notes: |
   Sync: main @ 0b05893 (gcft-293, gcft-270) merged before the bookkeeping — no conflict; dashboard/SUMMARY.md and
   scripts/.sorry-baseline regenerated / re-set on the merged tree (the SUMMARY diff against main is exactly this
   task's: total 139 -> 138, InvariantMap.CyclotomicSplitting 2 -> 1). TechDebt.md untouched (reviewer-owned).
+
+  Merge-race revision (worker, 2026-11-23, after the review's approval: the orchestrator's merge of the approved tip
+  ae498b2 into main @ d71523e failed on TechDebt.md, dashboard/SUMMARY.md, dashboard/upstream-suggestions.md and
+  scripts/.sorry-baseline). main moved three times during the resolution (d71523e -> 76c6a8e: gcft-170's merge-race
+  re-review; -> 8c800c1: gcft-295; -> 91f45ed: gcft-174); the three in-progress merges were discarded unpublished and ONE
+  merge commit takes main @ 91f45ed (gcft-294, gcft-170, gcft-295, gcft-174 + their worker merges, notes, review-merge and
+  ledger commits). No .lean conflict; the branch's Lean patch against main is byte-identical before and after (cmp;
+  CyclotomicSplitting.lean only, +835 / -6); CyclotomicSplitting.lean imports gcft-170's IdeleCohomology/LocalFactors.lean
+  and gcft-174's IdeleCohomology/SIdelesCohomology.lean transitively and was rebuilt on them, green.
+  - dashboard/SUMMARY.md, scripts/.sorry-baseline: regenerated / re-set on the merged tree after lake build: 120 = main's
+    121 - 1 (the SUMMARY diff against main is exactly this task's: total 121 -> 120, InvariantMap.CyclotomicSplitting
+    2 -> 1; 28 files on both).
+  - dashboard/upstream-suggestions.md: gcft-294, gcft-170 and gcft-174 took S63, S64 and S65 on main first, so this task's
+    entry is now S66 (-> TechDebt.md M60; they took M57, M58 and M59); the history is recorded in the S66 row, heading and
+    Status. The "S63" in the notes above (and "S63" / "M57" in the commits b3df284, 6a13e77, c3764f5 and the review's
+    ledger commit ae498b2) mean S66 / M60.
+  - TechDebt.md (reviewer-owned; edited only as the merge-race resolution, Part II "A merge race between two approved proof
+    tasks ..." (ii)): union rule, rebuilt from the two parents by script — main's Last-synced paragraph verbatim + a
+    labelled worker Sync addendum; the frontier row = main's with the review's edits re-applied (120; a new first chain
+    link carrying the review's link verbatim; InvariantMap 28 with S66 / M60), main's two stale directory figures
+    re-synced to the dashboard (IdeleCohomology 13 -> 12, FormationModule 14 -> 7; per-directory sum = 120 in 28 files);
+    dependency rows and proposals paragraph unioned; Part II / III / IV: main's notes, entries and M57 / M58 / M59
+    verbatim, then the review's note and entry, a labelled Part III merge entry (not a review) ending with the superseded
+    review sync verbatim, and M57 renumbered M60 with a Numbering note. Union check by script against HEAD and MERGE_HEAD:
+    all 2339 blocks of main but 3 (mirror table, dependency table, proposals paragraph) and all 2263 of the branch but 5
+    (those three, the moved sync, M57 -> M60) byte-identical and in order; 0 conflict markers; git diff --check clean.
+  Merged-tree validation (main @ 91f45ed + this branch): lake build green (11106 jobs, 0 errors, 0 own-module warnings);
+  GLOBAL-CFT GATE PASS (census 120 <= 120, AXIOM SWEEP 2573 project decls / 128 sorryAx = main's 2523 / 129 + this
+  branch's 50 constants - 1, 112 notices, 0 strict, pins OK); `#print axioms` 30/30 [propext, Classical.choice,
+  Quot.sound] (the node's 23 names + gcft-170's, gcft-294's and gcft-295's two headline names each + gcft-174's
+  tateCohomologySIdelesIso; positive control exists_isCyclic_mem_range_inflation -> sorryAx); blueprint_dag_check --lean
+  OK (140 leanok nodes = 44 + 96, 1254 names = 285 + 969); blueprint_uses_walk: 6 pairs (0 real, 6 aux-cache artifacts,
+  main's standing six), FAIL line = 3 pre-existing upstream names (main's 5 minus the two IsCyclotomicExtension.Rat.*
+  names this module's import provides); --decl on the three load-bearing names: 0 unreachable / 0 unanchored. Status
+  stays complete.
