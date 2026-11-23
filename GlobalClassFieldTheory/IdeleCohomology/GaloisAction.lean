@@ -865,8 +865,7 @@ theorem Place.algebraMap_mem_integers_iff_of_liesOver [Algebra.IsAlgebraic K L] 
 -- blueprint: thm:idele-invariants
 theorem AdeleRing.smul_map [FiniteDimensional K L] (σ : Gal(L/K)) (x : AdeleRing K) :
     σ • AdeleRing.map K L x = AdeleRing.map K L x := by
-  refine Subtype.ext <| funext fun w => ?_
-  change (σ • AdeleRing.map K L x) w = AdeleRing.map K L x w
+  refine DFunLike.ext _ _ fun w => ?_
   have : (σ⁻¹ • w).LiesOver (w.comap K) := ⟨Place.comap_smul σ⁻¹ w⟩
   rw [AdeleRing.smul_apply, AdeleRing.map_apply, AdeleRing.map_apply,
     Place.algebraMap_completion_apply_congr (⇑x) (Place.comap_smul σ⁻¹ w) (σ⁻¹ • w),
