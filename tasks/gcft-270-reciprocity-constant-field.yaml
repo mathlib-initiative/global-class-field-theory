@@ -158,8 +158,8 @@ notes: |
   `Mathlib.Algebra.BigOperators.Finprod` alone, 0 warnings, axiom-clean; `exact?` fails there, times out under `import
   Mathlib`. The other helpers are project-level (IsGlobalField.* / FunctionField.* on this repo's objects): no S-entry.
 
-  Census: 145 -> 144 on the branch (exactly −1); on the merged tree (main @ 309ca63 + this branch) 141 -> 140 (SUMMARY
-  diff vs main: total 141 -> 140, InvariantMap.Reciprocity 7 -> 6). Debt: 0 strict before and after. No dependency
+  Census: 145 -> 144 on the branch (exactly −1); on the merged tree (main @ d21bcf3 + this branch) 140 -> 139 (SUMMARY
+  diff vs main: total 140 -> 139, InvariantMap.Reciprocity 7 -> 6). Debt: 0 strict before and after. No dependency
   proposal.
 
   Validation, branch tree (main @ 89e0b4e + this branch, commit 395d47f): `lake build` green (11024 jobs, 0 own-module
@@ -175,8 +175,14 @@ notes: |
   regenerated / re-set on the merged tree after lake build (140 = main's 141 - 1); TechDebt.md, blueprint/src/content.tex
   (different nodes) and main's task files auto-merged; no .lean conflict (main: FormationModule/IdeleClassRep.lean,
   InvariantMap/CyclotomicSplitting.lean; no name clash with this task's 11 helpers).
-  Validation, merged tree: `lake build` green (11030 jobs, 0 own-module warnings); `blueprint_dag_check.py --lean` OK (134
-  `\leanok` nodes = 44 + 90, 1159 names = 282 upstream + 877 in-repo, all axiom-clean); `blueprint_uses_walk.py`: 5
-  unreachable pairs, 0 real (main's 5 aux-cache artifacts), deep walk 50 real pairs (main's), none involving
-  thm:reciprocity-constant-field; blueprint PDF (`pdflatex print.tex` x2): 74 pages, 0 undefined references, 178 overfull
-  boxes = main's 179 minus the 89.5pt box of the old proof text (no new one); gate: see the final commit.
+  Second merge, of main @ d21bcf3 (gcft-293-idele-class-rep-discrete + its review merge and ledger commit), made by git
+  without a reported conflict (main: FormationModule/IdeleClassRep.lean, blueprint def:idele-class-rep-discrete node,
+  an S12 bullet in upstream-suggestions, its task file, TechDebt.md) — but both sides had moved the two generated files
+  by -1 from 141, so git merged them SILENTLY to the wrong 140: regenerated / re-set on the merged tree after lake build
+  (139 = main's 140 - 1) and folded into the merge commit.
+  Validation, merged tree (main @ d21bcf3 + this branch): `lake build` green (11032 jobs, 0 own-module warnings);
+  `blueprint_dag_check.py --lean` OK (135 `\leanok` nodes = 44 + 91, 1161 names = 282 upstream + 879 in-repo, all
+  axiom-clean); `blueprint_uses_walk.py`: 5 unreachable pairs, 0 real (main's 5 aux-cache artifacts), deep walk: none
+  involving thm:reciprocity-constant-field; blueprint PDF (`pdflatex print.tex` x2, on main @ 309ca63 + this branch;
+  gcft-293's blueprint change is one node's proof text): 74 pages, 0 undefined references, 178 overfull boxes = main's 179
+  minus the 89.5pt box of the old proof text (no new one); gate: see the final commit.

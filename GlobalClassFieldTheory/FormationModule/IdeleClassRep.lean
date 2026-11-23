@@ -9,6 +9,8 @@ public import GlobalClassFieldTheory.Galois.AbsoluteGalois
 public import GlobalClassFieldTheory.IdeleCohomology.GaloisAction
 public import LocalClassFieldTheory.Foundations.Layers
 
+import Mathlib.RepresentationTheory.Stabilizer
+
 /-!
 # The idèle class module `C` of `Kˢᵉᵖ`
 
@@ -28,6 +30,7 @@ transition maps, `G_K` acting on the `U`-layer through its restriction to `Gal(F
 
 * `SeparableClosure.ideleClassRep_ρ_apply_of`: `σ ∈ G_K` acts on the image of the `U`-layer as
   `σ|_{F_U}`.
+* `SeparableClosure.ideleClassLayerAction_eq_id_of_mem`: `σ ∈ U` acts trivially on the `U`-layer.
 * `SeparableClosure.isDiscrete_ideleClassRep`: `C` is a discrete `G_K`-module.
 
 ## Implementation notes
@@ -43,6 +46,12 @@ every layer (`SeparableClosure.ideleClassLayerAction_one`,
 `SeparableClosure.ideleClassLayerAction_mul`: restriction `G_K → Gal(F_U/K)` is a group
 homomorphism), so `Module.DirectLimit.map_id` and `Module.DirectLimit.map_comp` give the action
 axioms.
+Discreteness: every element of `C` is the image of an element `x` of some `U`-layer
+(`Module.DirectLimit.exists_of`), and `σ ∈ U` fixes `F_U` pointwise, hence acts trivially on `x`;
+so the stabiliser (Mathlib's `Representation.stabilizer`, a subgroup) contains the open subgroup `U`
+and is open (`Subgroup.isOpen_mono`). The action on `of U x` is rewritten with
+`SeparableClosure.ideleClassRep_ρ_apply_of`, never with `Module.DirectLimit` lemmas: the carrier of
+`Rep.of` carries `AddCommGroup.toIntModule`, not `Module.DirectLimit.module`.
 For an open subgroup `V`, the layer `C_{F_V}` enters `C` through the open normal core of `V`.
 The transition maps are `IsGlobalField.IdeleClassGroup.map` over the inclusions of fixed fields
 (`SeparableClosure.fixedFieldAlgebra`).
@@ -209,11 +218,36 @@ theorem ideleClassRep_ρ_apply_of (σ : G_K) (U : (OpenNormalSubgroup G_K)ᵒᵈ
         (ideleClassLayerAction K σ U x) :=
   Module.DirectLimit.map_apply_of _ (ideleClassLayerAction_comp_ideleClassTransition K σ) x
 
-/-- `C` is a discrete `G_K`-module: an element of the `U`-layer is fixed by the open subgroup `U`.
-(NSW VIII §1: "`I` is a discrete `G_k`-module".) -/
+/-- An element `σ` of an open normal `U ⊴ G_K` acts trivially on the `U`-layer `C_{F_U}`: it fixes
+`F_U` pointwise (Mathlib's `IntermediateField.mem_fixedField_iff`), so `σ|_{F_U} = 1`
+(`AlgEquiv.restrictNormal_apply`). This is the half of "`G_K` acts on the `U`-layer through
+`G_K/U ≃ Gal(F_U/K)`" that discreteness needs. (NSW VIII §1, implicit in "`I` is a discrete
+`G_k`-module".) -/
 -- blueprint: thm:idele-class-rep-discrete
-theorem isDiscrete_ideleClassRep : ContinuousCohomology.IsDiscrete (ideleClassRep K) :=
-  sorry
+theorem ideleClassLayerAction_eq_id_of_mem {σ : G_K} {U : (OpenNormalSubgroup G_K)ᵒᵈ}
+    (hσ : σ ∈ ((OrderDual.ofDual U : OpenNormalSubgroup G_K) : Subgroup G_K)) :
+    ideleClassLayerAction K σ U = LinearMap.id := by
+  have := isGalois_fixedField K (OrderDual.ofDual U)
+  have h : AlgEquiv.restrictNormal σ
+      (fixedField ((OrderDual.ofDual U : OpenNormalSubgroup G_K) : Subgroup G_K)) = 1 :=
+    AlgEquiv.ext fun x => Subtype.ext ((AlgEquiv.restrictNormal_apply _ σ x).trans
+      ((mem_fixedField_iff _ _).1 x.property σ hσ))
+  refine LinearMap.ext fun x => ?_
+  simp [ideleClassLayerAction, h]
+
+/-- `C` is a discrete `G_K`-module: an element of the `U`-layer is fixed by the open subgroup `U`
+(`SeparableClosure.ideleClassLayerAction_eq_id_of_mem`), so its stabiliser, a subgroup of `G_K`
+(Mathlib's `Representation.stabilizer`), contains `U` and is open. Every element of `C` comes from
+some layer (`Module.DirectLimit.exists_of`). (NSW VIII §1: "`I` is a discrete `G_k`-module".) -/
+-- blueprint: thm:idele-class-rep-discrete
+theorem isDiscrete_ideleClassRep : ContinuousCohomology.IsDiscrete (ideleClassRep K) := by
+  classical
+  refine (ContinuousCohomology.isDiscrete_iff _).2 fun a => ?_
+  obtain ⟨U, x, rfl⟩ := Module.DirectLimit.exists_of (G := ideleClassLayer K)
+    (f := ideleClassTransition K) a
+  refine Subgroup.isOpen_mono (H₂ := (ideleClassRep K).ρ.stabilizer _)
+    (fun σ hσ => Representation.mem_stabilizer.2 ?_) (OrderDual.ofDual U).isOpen
+  rw [ideleClassRep_ρ_apply_of, ideleClassLayerAction_eq_id_of_mem K hσ, LinearMap.id_apply]
 
 open Classical in
 /-- `C^{G_K} = C_K`: the inclusion of `C_K` in the layer of `U = G_K` is an isomorphism onto the

@@ -4830,13 +4830,20 @@ functoriality of the colimit the same holds on $C$, which is therefore a represe
 
 \begin{theorem}[$C$ is discrete]
 \label{thm:idele-class-rep-discrete}
-\lean{SeparableClosure.isDiscrete_ideleClassRep}
+\lean{SeparableClosure.isDiscrete_ideleClassRep, SeparableClosure.ideleClassLayerAction_eq_id_of_mem}
+\leanok
 \uses{def:idele-class-rep, def:units-layer-bridge}
 \texttt{ContinuousCohomology.IsDiscrete (ideleClassRep K)}: stabilisers are open. (NSW VIII~\S1: ``$I$ is
 a discrete $G_k$-module''.)
 \end{theorem}
 \begin{proof}
-An element of the $U$-layer is fixed by the open subgroup $U$.
+\leanok
+\uses{def:absolute-galois}
+An element of the $U$-layer is fixed by the open subgroup $U$: for $\sigma\in U$ the restriction
+$\sigma|_{F_U}\in\Gal(F_U/K)$ is trivial, $\sigma$ fixing $F_U$ pointwise ($F_U/K$ is Galois,
+Definition~\ref{def:absolute-galois}), so $\sigma$ acts trivially on $C_{F_U}$. Every element of the
+colimit $C$ is the image of an element of some layer, so its stabiliser, a subgroup of $\GK$ (Mathlib's
+\texttt{Representation.stabilizer}), contains an open subgroup and is therefore open.
 \end{proof}
 
 \begin{theorem}[Invariants of $C$]
