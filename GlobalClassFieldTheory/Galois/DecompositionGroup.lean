@@ -34,6 +34,8 @@ local Frobenius of local-cft restricts to an arithmetic Frobenius of `L / K`.
 * `NumberField.InfinitePlace.extendDecompositionGroup`: `G_w →* Gal(L_w/K_v)`, `σ ↦ σ̂`, at an
   infinite place.
 * `NumberField.InfinitePlace.decompositionGroupMulEquivGal`: the archimedean analogue.
+* `IsGlobalField.Place.restrictGal`: `Gal(L_w/K_v) →* Gal(L/K)` at every place `w ∣ v`,
+  transported from `IsGlobalField.Place.restrictGalComap` at `w|_K`.
 * `IsDedekindDomain.HeightOneSpectrum.residueFieldEquivIntegerAdicCompletion`: `R ⧸ v ≃+* 𝓀[K_v]`
   for the integers `𝒪[K_v]` of the valuative relation of `K_v`.
 
@@ -52,7 +54,15 @@ local Frobenius of local-cft restricts to an arithmetic Frobenius of `L / K`.
 * `IsGlobalField.FinitePlace.card_decompositionGroup`: `#G_w = [L_w : K_v]`; on the way
   `IsGlobalField.FinitePlace.finrank_completion_eq_of_isGalois` (in a Galois extension all finite
   places `w ∣ v` have the same local degree).
+* `IsGlobalField.FinitePlace.isGalois_completion`, `IsGlobalField.Place.isGalois_completion`:
+  `L_w / K_v` is Galois at every place; on the way
+  `IsDedekindDomain.HeightOneSpectrum.adicCompletion.isGalois_of_liesOver` (Dedekind form) and
+  `IsGalois.of_adjoin_range_eq_top` (the base change of a finite Galois extension is Galois).
 * `IsGlobalField.FinitePlace.decompositionGroupMulEquivGal_apply`: `σ̂(x) = σ(x)` on `L ⊆ L_w`.
+* `IsGlobalField.Place.restrictGal_injective`, `IsGlobalField.Place.range_restrictGal`: at every
+  place, restriction `Gal(L_w/K_v) → Gal(L/K)` is injective with image `G_w`;
+  `IsGlobalField.Place.restrictGal_comap`: the `LiesOver` transport of `restrictGal` unfolds by
+  `rfl` at `w|_K`.
 * `ValuativeRel.isDiscreteValuationRing_integer`, `ValuativeRel.mem_maximalIdeal_pow_iff`,
   `ValuativeRel.ramificationIdx_maximalIdeal_integer_eq`: for a surjective compatible valuation
   with values in `ℤᵐ⁰`, `𝒪[F]` is a discrete valuation ring with `𝓂[F] ^ n = {u ≤ exp (-n)}`, and
@@ -65,7 +75,11 @@ local Frobenius of local-cft restricts to an arithmetic Frobenius of `L / K`.
   `IsGlobalField.FinitePlace.isUnramified_completion_iff`,
   `IsDedekindDomain.HeightOneSpectrum.ramificationIdx_toFinitePlace` (Dedekind form),
   `NumberField.ramificationIdx_toFinitePlace`: the two ramification vocabularies agree.
-* `IsGlobalField.FinitePlace.isArithFrobAt_frobenius`, `NumberField.arithFrobAt_eq_frobenius`.
+* `IsGlobalField.FinitePlace.isArithFrobAt_frobenius`: `Frob_w(x) ≡ x ^ #κ(w|_K) (mod 𝔪_w)` for
+  `x ∈ 𝒪_w`; `NumberField.arithFrobAt_eq_frobenius`: for number fields and `𝔓` unramified, `Frob_w`
+  is Mathlib's `arithFrobAt (𝓞 K) Gal(L/K) 𝔓`; on the way
+  `NumberField.isUnramifiedIn_comap_toFinitePlace` (`𝔓` unramified over `𝓞 K` ⇒ the place under
+  `𝔓` is unramified in `L`).
 * `IsDedekindDomain.HeightOneSpectrum.finite_setOf_not_isUnramifiedAt`: in a finite extension of
   Dedekind domains with separable fraction fields, almost all primes are unramified;
   `IsDedekindDomain.HeightOneSpectrum.comap_toFinitePlace`: `B_P ∩ K = A_{P ∩ A}`.
@@ -93,13 +107,25 @@ for the transitive action on the places over `v`, the local degree formula
 `∑_{w ∣ v} [L_w : K_v] = [L : K]` of `PlacesOver.lean`, and the equality of the local degrees of
 the places over `v`, which are `e(Q) f(Q)` for the conjugate primes `Q` of the integral closure of
 `v` in `L` (Mathlib's `Ideal.ramificationIdx_eq_of_isGaloisGroup`,
-`Ideal.inertiaDeg_eq_of_isGaloisGroup`). The archimedean isomorphism (between groups of order at
+`Ideal.inertiaDeg_eq_of_isGaloisGroup`). `L_w / K_v` is Galois as the base change of `L / K`
+(`IsGalois.of_adjoin_range_eq_top`, with its Dedekind form
+`HeightOneSpectrum.adicCompletion.isGalois_of_liesOver`, both Mathlib-shaped,
+`dashboard/upstream-suggestions.md` S11: `L_w` is generated over `K_v` by `L`, hence is the
+splitting field over `K_v` of a separable polynomial with splitting field `L` over `K`), so
+`#Gal(L_w/K_v) = [L_w : K_v] = #G_w` and the injective restriction is bijective;
+`decompositionGroupMulEquivGal` is its inverse, and its pin `decompositionGroupMulEquivGal_apply`
+is `restrictDecompositionGroup_commutes`. The archimedean isomorphism (between groups of order at
 most two, hence unique) is the explicit continuous extension `σ ↦ σ̂`: an element `σ` of `G_w`
 preserves `w`, so it is an isometry of `L` for `w` and extends to the completion
 (`AbsoluteValue.Completion.congr`, the completion of `WithAbs.congr`), `K_v`-linearly because `K`
 is dense in `K_v`; it is injective as `L → L_w` is, and `#G_w = [L_w : K_v] ≥ #Gal(L_w/K_v)`
-makes it bijective and `L_w / K_v` Galois. Statements about local fields at places of `L` take
-`[IsGlobalField L]` (derivable by `IsGlobalField.of_finiteDimensional`).
+makes it bijective and `L_w / K_v` Galois. At the level of all places, `Place.restrictGal` is the
+`LiesOver` transport of `Place.restrictGalComap` along `w|_K = v`, unfolded at `w|_K` by the `rfl`
+lemma `Place.restrictGal_comap`. Statements about local fields at places of `L` take
+`[IsGlobalField L]` (derivable by `IsGlobalField.of_finiteDimensional`). The Galois property of
+`L_w / K_v` and the injectivity of the restriction hold for any field `K`; the global-field
+hypothesis enters through the count `#G_w = [L_w : K_v]`, i.e. into
+`decompositionGroupMulEquivGal` and the image `G_w` (`range_restrictGal`).
 
 The comparison of the ramification vocabularies (`thm:isUnramified-compare`) unfolds local-cft's
 `LocalField.ramificationIdx` and `LocalField.inertiaDeg`, which are by definition Mathlib's
@@ -111,7 +137,8 @@ field structure of the completions: `e` is read off `w = v ^ e(w|v)` on `K_v`
 here in the Dedekind setting of `PlacesOver.lean` (`A ⊆ B`, `w ∣ v`) and specialised to the discrete
 valuation rings of places.
 Only `isUnramified_completion_iff` needs `K_v` and `L_w` to be local fields (local-cft's
-`isUnramified_iff_ramificationIdx_eq_one`), hence the gateway instance of `LocalFieldAtPlace.lean`.
+`isUnramified_iff_ramificationIdx_eq_one`), hence the gateway instance of `LocalFieldAtPlace.lean`;
+`ramificationIdx_eq_localField` and `inertiaDeg_eq_localField` hold for any field `K`.
 In the Dedekind proof of `inertiaDeg_adicCompletion_eq` the locality of `K_v → L_w` is stated
 directly: instance search for it times out on the adic completions. The `ValuativeRel` and
 Dedekind-form helpers are Mathlib-shaped (`dashboard/upstream-suggestions.md`, S48). The comparison
@@ -128,6 +155,19 @@ places of a global field are localisations of `𝓞 K` (number fields), resp. of
 integers or the ring of integers at infinity of a separable presentation over `𝔽_p(t)` (function
 fields), so one Dedekind argument serves both. The Dedekind lemma
 `finite_setOf_not_isUnramifiedAt` is Mathlib-shaped (`dashboard/upstream-suggestions.md`, S51).
+
+The Frobenius `Frob_w` (`thm:frobenius-compare`) is DEFINED as the transport of local-cft's
+`LocalField.frobenius K_v L_w`, which is Mathlib's `arithFrobAt 𝒪[K_v] Gal(L_w/K_v) 𝓂[L_w]`, along
+`decompositionGroupMulEquivGal`; so its congruence `isArithFrobAt_frobenius` is the local one
+(`LocalField.isArithFrobAt_frobenius`) restricted from `𝒪[L_w]` to `𝒪_w`, through the residue field
+`A ⧸ v ≃ 𝓀[K_v]` of the ramification comparison and the valuation of `L_w` on `L`. The congruence
+holds at every finite place: the pinned hypothesis that `w|_K` is unramified in `L` is unused
+(binder `_h`, `dashboard/upstream-suggestions.md` S11: the Mathlib form drops it). Unramifiedness
+is what the comparison with Mathlib's `arithFrobAt (𝓞 K) Gal(L/K) 𝔓` for number fields needs: an
+arithmetic Frobenius at an unramified prime is unique (`AlgHom.IsArithFrobAt.eq_of_isUnramifiedAt`).
+There the hypothesis of the pinned congruence is supplied by
+`NumberField.isUnramifiedIn_comap_toFinitePlace`, the primes of `𝓞 L` over `𝔓 ∩ 𝓞 K` being
+conjugate (`Ideal.ramificationIdx_eq_of_isGaloisGroup`).
 
 ## References
 
@@ -388,29 +428,114 @@ theorem card_decompositionGroup [IsGlobalField K] [FiniteDimensional K L] [IsGal
   exact Nat.eq_of_mul_eq_mul_left (Finset.card_pos.2 ⟨Sum.inl w, (Set.Finite.mem_toFinset _).2 rfl⟩)
     hcard
 
-/-- For `L / K` finite Galois and a finite place `w ∣ v`, `L_w / K_v` is Galois. (NSW VIII §1.) -/
+end IsGlobalField.FinitePlace
+
+namespace IsGalois
+
+/-- **Base change of a Galois extension.** Let `E / F` be a finite Galois extension and `M / K` an
+extension of fields, with compatible maps `F → K` and `E → M` (`F → E → M = F → K → M`). If `M` is
+generated over `K` by the image of `E`, then `M / K` is Galois: `E` is the splitting field over
+`F` of a separable polynomial `T` (Mathlib's `IsGalois.is_separable_splitting_field`), and `M` is
+the splitting field over `K` of the image of `T`, which is separable: `T` splits in `M` because it
+splits in `E`, and its roots in `M`, the images of its roots in `E`, generate the image of `E` over
+`F`, hence `M` over `K`. (The form of Mathlib's `IsGalois.sup_right` for an abstract extension
+`M / K`; not in NSW.) -/
 -- blueprint: thm:decomposition-equiv-local-galois
-theorem isGalois_completion [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+theorem of_adjoin_range_eq_top {F E K M : Type*} [Field F] [Field E] [Field K] [Field M]
+    [Algebra F E] [Algebra F K] [Algebra F M] [Algebra E M] [Algebra K M] [IsScalarTower F E M]
+    [IsScalarTower F K M] [FiniteDimensional F E] [IsGalois F E]
+    (h : Algebra.adjoin K (Set.range (algebraMap E M)) = ⊤) : IsGalois K M := by
+  obtain ⟨T, hT, hTE⟩ := IsGalois.is_separable_splitting_field F E
+  have hTM : (T.map (algebraMap F M)).Splits := by
+    rw [IsScalarTower.algebraMap_eq F E M, ← Polynomial.map_map]
+    exact hTE.splits.map _
+  have : (T.map (algebraMap F K)).IsSplittingField K M := by
+    refine ⟨by rwa [Polynomial.map_map, ← IsScalarTower.algebraMap_eq], ?_⟩
+    -- the image of `E` lies in the `K`-algebra generated by the roots of `T` in `M`
+    rw [Polynomial.rootSet_map, eq_top_iff, ← h, Algebra.adjoin_le_iff]
+    rintro _ ⟨x, rfl⟩
+    have hx : algebraMap E M x ∈
+        (Algebra.adjoin F (T.rootSet E)).map (IsScalarTower.toAlgHom F E M) := by
+      rw [hTE.adjoin_rootSet]
+      exact ⟨x, trivial, rfl⟩
+    rw [← Algebra.adjoin_image, hTE.splits.image_rootSet] at hx
+    exact Algebra.adjoin_le (S := (Algebra.adjoin K (T.rootSet M)).restrictScalars F)
+      Algebra.subset_adjoin hx
+  exact of_separable_splitting_field (p := T.map (algebraMap F K)) hT.map
+
+end IsGalois
+
+namespace IsDedekindDomain.HeightOneSpectrum
+
+variable {A : Type*} (K L : Type*) {B : Type*} [CommRing A] [IsDedekindDomain A] [CommRing B]
+  [IsDedekindDomain B] [Algebra A B] [Module.IsTorsionFree A B] [Field K] [Field L] [Algebra K L]
+  [Algebra A K] [IsFractionRing A K] [Algebra A L] [IsScalarTower A K L] [Algebra B L]
+  [IsFractionRing B L] [IsScalarTower A B L] (v : HeightOneSpectrum A) (w : HeightOneSpectrum B)
+  [w.asIdeal.LiesOver v.asIdeal]
+
+/-- For Dedekind `A ⊆ B` with fraction fields `K ⊆ L`, `L / K` finite Galois and height-one primes
+`w ∣ v`, `L_w / K_v` is Galois: `L_w` is spanned over `K_v` by `L`
+(`adicCompletion.span_range_algebraMap_eq_top`), hence generated by `L` as a `K_v`-algebra, and the
+base change of the Galois extension `L / K` is Galois (`IsGalois.of_adjoin_range_eq_top`: `L_w` is
+the splitting field over `K_v` of a separable polynomial with splitting field `L` over `K`).
+(NSW VIII §1, where `K_𝔓 | k_𝔭` is Galois with group `G_𝔓(K|k)`, recalled from algebraic number
+theory. Deviation: stated for any Dedekind `A ⊆ B`, without NSW's global-field hypothesis.) -/
+-- blueprint: thm:decomposition-equiv-local-galois
+theorem adicCompletion.isGalois_of_liesOver [FiniteDimensional K L] [IsGalois K L] :
+    letI := adicCompletion.algebraOfLiesOver K L v w
+    IsGalois (v.adicCompletion K) (w.adicCompletion L) := by
+  let := adicCompletion.algebraOfLiesOver K L v w
+  have := adicCompletion.isScalarTower_of_liesOver K L v w
+  refine IsGalois.of_adjoin_range_eq_top (F := K) (E := L)
+    (Algebra.toSubmodule_eq_top.1 (eq_top_iff.2 ?_))
+  refine (adicCompletion.span_range_algebraMap_eq_top K L v w
+    (Module.finBasis K L)).symm.le.trans ?_
+  exact (Submodule.span_mono (Set.range_comp_subset_range _ _)).trans (Algebra.span_le_adjoin _ _)
+
+end IsDedekindDomain.HeightOneSpectrum
+
+namespace IsGlobalField.FinitePlace
+
+variable (K : Type) {L : Type} [Field K] [Field L] [Algebra K L]
+
+/-- For `L / K` finite Galois and a finite place `w ∣ v`, `L_w / K_v` is Galois: the Dedekind form
+`HeightOneSpectrum.adicCompletion.isGalois_of_liesOver` for the discrete valuation rings `A = v`,
+`B = w` (`L_w` is the base change of the Galois extension `L / K`). (NSW VIII §1, where
+`K_𝔓 | k_𝔭` is Galois with group `G_𝔓(K|k)`, recalled from algebraic number theory. Deviation:
+Galois-ness is proved directly, and then gives the bijectivity of the restriction
+`Gal(L_w/K_v) → G_w`, `decompositionGroupMulEquivGal`; the base change needs no global-field
+hypothesis, so `K` is any field.) -/
+-- blueprint: thm:decomposition-equiv-local-galois
+theorem isGalois_completion [FiniteDimensional K L] [IsGalois K L]
     (w : FinitePlace L) : IsGalois (w.comap K).completion w.completion :=
-  sorry
+  let := algebraOfLiesOver (w.comap K) w
+  HeightOneSpectrum.adicCompletion.isGalois_of_liesOver K L (w.comap K).toHeightOneSpectrum
+    w.toHeightOneSpectrum
 
 /-- **Decomposition groups are local Galois groups.** For `L / K` finite Galois and a finite place
 `w ∣ v`, the inverse `σ ↦ σ̂` of the restriction isomorphism `Gal(L_w / K_v) ≅ G_w`
-(`decompositionGroupMulEquivGal_apply`: `σ̂(x) = σ(x)` for `x ∈ L`). (NSW VIII §1; hard node 1.) -/
+(`decompositionGroupMulEquivGal_apply`: `σ̂(x) = σ(x)` for `x ∈ L`). The restriction
+`restrictDecompositionGroup` is injective (`restrictDecompositionGroup_injective`) between groups of
+the same order `#Gal(L_w/K_v) = [L_w : K_v] = #G_w` (`isGalois_completion`,
+`card_decompositionGroup`), hence bijective. (NSW VIII §1; hard node 1.) -/
 -- blueprint: thm:decomposition-equiv-local-galois
 def decompositionGroupMulEquivGal [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
     (w : FinitePlace L) :
     Place.decompositionGroup K (Sum.inl w) ≃* Gal(w.completion/(w.comap K).completion) :=
   (MulEquiv.ofBijective (restrictDecompositionGroup K w)
-    ⟨restrictDecompositionGroup_injective K w, sorry⟩).symm
+    ((restrictDecompositionGroup_injective K w).bijective_of_nat_card_le <| by
+      have := isGalois_completion K w
+      rw [card_decompositionGroup, IsGalois.card_aut_eq_finrank])).symm
 
 /-- The characterisation of `decompositionGroupMulEquivGal`: `σ̂(x) = σ(x)` for `x ∈ L ⊆ L_w`. -/
 -- blueprint: thm:decomposition-equiv-local-galois
 theorem decompositionGroupMulEquivGal_apply [IsGlobalField K] [FiniteDimensional K L]
     [IsGalois K L] (w : FinitePlace L) (σ : Place.decompositionGroup K (Sum.inl w)) (x : L) :
     decompositionGroupMulEquivGal K w σ (algebraMap L w.completion x) =
-      algebraMap L w.completion ((σ : Gal(L/K)) x) :=
-  sorry
+      algebraMap L w.completion ((σ : Gal(L/K)) x) := by
+  have h : restrictDecompositionGroup K w (decompositionGroupMulEquivGal K w σ) = σ :=
+    MulEquiv.ofBijective_apply_symm_apply _ _
+  rw [← restrictDecompositionGroup_commutes, h]
 
 end IsGlobalField.FinitePlace
 
@@ -691,10 +816,11 @@ variable (K : Type) {L : Type} [Field K] [Field L] [Algebra K L]
 of `L_w / K_v` (completion does not change `e`):
 `HeightOneSpectrum.ramificationIdx_adicCompletion_eq` for the discrete valuation rings `A = v`,
 `B = w`, local-cft's `LocalField.ramificationIdx` being by definition Mathlib's
-`Ideal.ramificationIdx` of `𝓂[L_w]` over `𝒪[K_v]`. (Not in NSW; bookkeeping. Dependency-change
+`Ideal.ramificationIdx` of `𝓂[L_w]` over `𝒪[K_v]`; for any field `K`, as the comparison does not
+use the local-field structure of the completions. (Not in NSW; bookkeeping. Dependency-change
 candidate: the local half belongs in local-cft.) -/
 -- blueprint: thm:isUnramified-compare
-theorem ramificationIdx_eq_localField [IsGlobalField K] [FiniteDimensional K L]
+theorem ramificationIdx_eq_localField [FiniteDimensional K L]
     (w : FinitePlace L) :
     w.ramificationIdx K = LocalField.ramificationIdx (w.comap K).completion w.completion := by
   let := algebraOfLiesOver (w.comap K) w
@@ -703,9 +829,10 @@ theorem ramificationIdx_eq_localField [IsGlobalField K] [FiniteDimensional K L]
 
 /-- The intrinsic residue degree of a finite place `w ∣ v` is local-cft's inertia degree of
 `L_w / K_v` (completion does not change `f`): `HeightOneSpectrum.inertiaDeg_adicCompletion_eq` for
-the discrete valuation rings `A = v`, `B = w`. (Not in NSW; bookkeeping.) -/
+the discrete valuation rings `A = v`, `B = w`; for any field `K`, like
+`ramificationIdx_eq_localField`. (Not in NSW; bookkeeping.) -/
 -- blueprint: thm:isUnramified-compare
-theorem inertiaDeg_eq_localField [IsGlobalField K] [FiniteDimensional K L] (w : FinitePlace L) :
+theorem inertiaDeg_eq_localField [FiniteDimensional K L] (w : FinitePlace L) :
     w.inertiaDeg K = LocalField.inertiaDeg (w.comap K).completion w.completion := by
   let := algebraOfLiesOver (w.comap K) w
   exact (HeightOneSpectrum.inertiaDeg_adicCompletion_eq K L (w.comap K).toHeightOneSpectrum
@@ -733,15 +860,53 @@ def frobenius [IsGlobalField K] [IsGlobalField L] [FiniteDimensional K L] [IsGal
   ((decompositionGroupMulEquivGal K w).symm
     (LocalField.frobenius (w.comap K).completion w.completion) : Gal(L/K))
 
+open ValuativeRel in
 /-- For `w|_K` unramified in `L`, `Frob_w` is an arithmetic Frobenius at `w`:
 `Frob_w(x) ≡ x^q (mod 𝔪_w)` for every `x ∈ 𝒪_w`, `q = #κ(w|_K)` (the localisation at `𝔪_w` of
-`AlgHom.IsArithFrobAt` over the integral closure of `w|_K` in `L`). -/
+`AlgHom.IsArithFrobAt` over the integral closure of `w|_K` in `L`). Local-cft's Frobenius of
+`L_w / K_v` is an arithmetic Frobenius at `𝓂[L_w]` (`LocalField.isArithFrobAt_frobenius`) and is
+`Frob_w` on `L ⊆ L_w` (`decompositionGroupMulEquivGal_apply`), so the congruence restricts from
+`𝒪[L_w]` to `𝒪_w`: `#𝓀[K_v] = q`, the residue field of `𝒪[K_v]` being that of `w|_K`
+(`HeightOneSpectrum.residueFieldEquivIntegerAdicCompletion`), and the valuation of `L_w` restricts
+to that of `w` on `L`. The hypothesis that `w|_K` is unramified in `L` is not used, hence the binder
+name `_h`: local-cft's Frobenius, Mathlib's `arithFrobAt` of `L_w / K_v` (a choice), satisfies the
+congruence at every finite place; at unramified places it is unique, which makes `Frob_w`
+canonical (`NumberField.arithFrobAt_eq_frobenius`). (NSW, the paragraph before (9.1.3):
+`Frob_𝔭`.) -/
 -- blueprint: thm:frobenius-compare
 theorem isArithFrobAt_frobenius [IsGlobalField K] [IsGlobalField L] [FiniteDimensional K L]
-    [IsGalois K L] (w : FinitePlace L) (h : (w.comap K).IsUnramifiedIn L) :
+    [IsGalois K L] (w : FinitePlace L) (_h : (w.comap K).IsUnramifiedIn L) :
     ∀ x ∈ w.val, w.val.valuation
-      (frobenius K w x - x ^ Nat.card (IsLocalRing.ResidueField (w.comap K).val)) < 1 :=
-  sorry
+      (frobenius K w x - x ^ Nat.card (IsLocalRing.ResidueField (w.comap K).val)) < 1 := by
+  intro x hx
+  have := isGalois_completion K w
+  set q := Nat.card (IsLocalRing.ResidueField (w.comap K).val)
+  -- local-cft's Frobenius of `L_w / K_v` is `Frob_w` on `L ⊆ L_w`
+  have hσ : LocalField.frobenius (w.comap K).completion w.completion
+      (algebraMap L w.completion x) = algebraMap L w.completion (frobenius K w x) := by
+    have := decompositionGroupMulEquivGal_apply K w
+      ((decompositionGroupMulEquivGal K w).symm
+        (LocalField.frobenius (w.comap K).completion w.completion)) x
+    rwa [MulEquiv.apply_symm_apply] at this
+  -- the congruence modulo `𝓂[L_w]` at `x ∈ 𝒪[L_w]`, with `#𝓀[K_v] = q`
+  have hxw : algebraMap L w.completion x ∈ 𝒪[w.completion] :=
+    (mem_integer_iff_le_one Valued.v _).2 ((w.algebraMap_mem_integers_iff x).2 hx)
+  have hfrob := LocalField.isArithFrobAt_frobenius (w.comap K).completion w.completion
+    ⟨algebraMap L w.completion x, hxw⟩
+  rw [← Ideal.over_def 𝓂[w.completion] 𝓂[(w.comap K).completion],
+    mem_maximalIdeal_iff_lt_one Valued.v] at hfrob
+  have hq : Nat.card (𝒪[(w.comap K).completion] ⧸ 𝓂[(w.comap K).completion]) = q :=
+    (Nat.card_congr (HeightOneSpectrum.residueFieldEquivIntegerAdicCompletion K
+      (w.comap K).toHeightOneSpectrum).toEquiv).symm
+  have hlt : Valued.v (algebraMap L w.completion (frobenius K w x - x ^ q)) < 1 := by
+    rw [map_sub, map_pow, ← hσ, ← hq]
+    exact hfrob
+  -- the valuation of `L_w` restricts to the valuation of `w` on `L`
+  have hval : Valued.v (algebraMap L w.completion (frobenius K w x - x ^ q)) =
+      w.toHeightOneSpectrum.valuation L (frobenius K w x - x ^ q) :=
+    HeightOneSpectrum.valuedAdicCompletion_eq_valuation' _ _
+  rw [hval] at hlt
+  exact (IsDiscreteValuationRing.maximalIdeal_valuation_isEquiv w.val).lt_one_iff_lt_one.1 hlt
 
 end IsGlobalField.FinitePlace
 
@@ -951,14 +1116,69 @@ theorem ramificationIdx_toFinitePlace [NumberField K] [NumberField L] [FiniteDim
     P.asIdeal.ramificationIdx (𝓞 K) = (P.toFinitePlace L).ramificationIdx K :=
   HeightOneSpectrum.ramificationIdx_toFinitePlace K L P
 
+/-- For number fields and `L / K` Galois, if a prime `𝔓` of `𝓞 L` is unramified over `𝓞 K`, then
+the finite place `w|_K` under `w = (𝓞 L)_𝔓` is unramified in `L`. A place `w' ∣ w|_K` of `L`
+contains `𝓞 L`, so it is `(𝓞 L)_𝔔` for a prime `𝔔` of `𝓞 L`
+(`HeightOneSpectrum.exists_toFinitePlace_eq`), lying over `𝔭 = 𝔓 ∩ 𝓞 K` because
+`w'|_K = w|_K` (`HeightOneSpectrum.comap_toFinitePlace`); the primes over `𝔭` are conjugate under
+`Gal(L/K)`, so `e(w'|w|_K) = e(𝔔|𝔭) = e(𝔓|𝔭) = 1` (`ramificationIdx_toFinitePlace`, Mathlib's
+`Ideal.ramificationIdx_eq_of_isGaloisGroup` and `Ideal.ramificationIdx_eq_one`). (NSW VIII §1,
+implicit; standard.) -/
+-- blueprint: thm:frobenius-compare
+theorem isUnramifiedIn_comap_toFinitePlace [NumberField K] [NumberField L]
+    [FiniteDimensional K L] [IsGalois K L] (P : HeightOneSpectrum (𝓞 L))
+    (h : Algebra.IsUnramifiedAt (𝓞 K) P.asIdeal) :
+    ((P.toFinitePlace L).comap K).IsUnramifiedIn L := by
+  intro w' hw'
+  -- `w'` contains `𝓞 L`, so it is the localisation at a prime `𝔔` of `𝓞 L`, over `𝔓 ∩ 𝓞 K`
+  obtain ⟨Q, rfl⟩ := HeightOneSpectrum.exists_toFinitePlace_eq w'
+    (RingOfIntegers.algebraMap_mem_valuationSubring w'.val)
+  have hQP : Q.under (𝓞 K) = P.under (𝓞 K) :=
+    HeightOneSpectrum.toFinitePlace_injective K
+      ((HeightOneSpectrum.comap_toFinitePlace K L Q).symm.trans
+        (hw'.trans (HeightOneSpectrum.comap_toFinitePlace K L P)))
+  have : Q.asIdeal.LiesOver (P.under (𝓞 K)).asIdeal :=
+    ⟨congrArg HeightOneSpectrum.asIdeal hQP.symm⟩
+  have : P.asIdeal.LiesOver (P.under (𝓞 K)).asIdeal := ⟨rfl⟩
+  -- conjugate primes have the same ramification index
+  rw [← ramificationIdx_toFinitePlace, Ideal.ramificationIdx_eq_of_isGaloisGroup
+    (P.under (𝓞 K)).asIdeal Q.asIdeal P.asIdeal Gal(L/K)]
+  exact Ideal.ramificationIdx_eq_one P.asIdeal (𝓞 K)
+
 /-- For number fields and `𝔓` unramified over `𝓞 K`, Mathlib's `arithFrobAt (𝓞 K) Gal(L/K) 𝔓` is
-the Frobenius `IsGlobalField.FinitePlace.frobenius` of the corresponding finite place. (NSW, the
-paragraph before (9.1.3).) -/
+the Frobenius `IsGlobalField.FinitePlace.frobenius` of the corresponding finite place. The place
+`w|_K` under `w = (𝓞 L)_𝔓` is unramified in `L` (`isUnramifiedIn_comap_toFinitePlace`), so
+`Frob_w` is an arithmetic Frobenius at `w` (`IsGlobalField.FinitePlace.isArithFrobAt_frobenius`),
+hence at `𝔓`: `𝓞 L ⊆ w`, an element of `𝓞 L` lies in `𝔓` iff its `w`-valuation is `< 1`
+(`HeightOneSpectrum.algebraMap_mem_nonunits_valuationSubringAtPrime_iff`), and the residue field
+of `w|_K = (𝓞 K)_𝔭` is `𝓞 K ⧸ 𝔭`, `𝔭 = 𝔓 ∩ 𝓞 K`. An arithmetic Frobenius at an unramified
+prime is unique (Mathlib's `AlgHom.IsArithFrobAt.eq_of_isUnramifiedAt`; `𝓞 L` is noetherian), and
+`Gal(L/K)` acts faithfully on `𝓞 L`. (NSW, the paragraph before (9.1.3).) -/
 -- blueprint: thm:frobenius-compare
 theorem arithFrobAt_eq_frobenius [NumberField K] [NumberField L] [FiniteDimensional K L]
     [IsGalois K L] (P : HeightOneSpectrum (𝓞 L)) (h : Algebra.IsUnramifiedAt (𝓞 K) P.asIdeal) :
-    arithFrobAt (𝓞 K) Gal(L/K) P.asIdeal = (P.toFinitePlace L).frobenius K :=
-  sorry
+    arithFrobAt (𝓞 K) Gal(L/K) P.asIdeal = (P.toFinitePlace L).frobenius K := by
+  -- `Frob_w` is an arithmetic Frobenius at `𝔓`
+  have hfrob : IsArithFrobAt (𝓞 K) ((P.toFinitePlace L).frobenius K) P.asIdeal := by
+    intro x
+    have hx := IsGlobalField.FinitePlace.isArithFrobAt_frobenius K (P.toFinitePlace L)
+      (isUnramifiedIn_comap_toFinitePlace P h) (x : L)
+      (HeightOneSpectrum.algebraMap_mem_toFinitePlace L P x)
+    have hq : Nat.card (IsLocalRing.ResidueField ((P.toFinitePlace L).comap K).val) =
+        Nat.card (𝓞 K ⧸ P.asIdeal.under (𝓞 K)) := by
+      rw [HeightOneSpectrum.comap_toFinitePlace (A := 𝓞 K) K L P,
+        HeightOneSpectrum.coe_toFinitePlace]
+      exact Nat.card_congr (IsLocalization.AtPrime.equivQuotMaximalIdeal (P.under (𝓞 K)).asIdeal
+        ((P.under (𝓞 K)).valuationSubringAtPrime K)).toEquiv.symm
+    rw [hq] at hx
+    rw [← HeightOneSpectrum.algebraMap_mem_nonunits_valuationSubringAtPrime_iff (K := L),
+      ValuationSubring.mem_nonunits_iff, map_sub, map_pow]
+    exact hx
+  -- the Frobenius at an unramified prime is unique, and `Gal(L/K)` acts faithfully on `𝓞 L`
+  have := IsGaloisGroup.faithful (G := Gal(L/K)) (A := 𝓞 K) (B := 𝓞 L)
+  exact MulSemiringAction.toAlgHom_injective _ _
+    ((IsArithFrobAt.arithFrobAt (𝓞 K) Gal(L/K) P.asIdeal).eq_of_isUnramifiedAt hfrob
+      P.asIdeal.primeCompl_le_nonZeroDivisors)
 
 namespace InfinitePlace
 
@@ -1171,17 +1391,23 @@ namespace IsGlobalField.Place
 
 variable (K : Type) {L : Type} [Field K] [Field L] [Algebra K L]
 
-/-- For `L / K` finite Galois and a place `w` of `L` over `v`, `L_w / K_v` is Galois
-(`FinitePlace.isGalois_completion`, `NumberField.InfinitePlace.isGalois_completion`). -/
+/-- For `L / K` finite Galois and a place `w` of `L` over `v`, `L_w / K_v` is Galois: after
+substituting `v := w|_K`, `FinitePlace.isGalois_completion` at finite places and
+`NumberField.InfinitePlace.isGalois_completion` at infinite places. (NSW VIII §1. Deviation: for
+any field `K`, as neither needs a global-field hypothesis.) -/
 -- blueprint: thm:decomposition-equiv-local-galois
-instance isGalois_completion [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
-    (v : Place K) (w : Place L) [w.LiesOver v] : IsGalois v.completion w.completion :=
-  sorry
+instance isGalois_completion [FiniteDimensional K L] [IsGalois K L]
+    (v : Place K) (w : Place L) [w.LiesOver v] : IsGalois v.completion w.completion := by
+  obtain ⟨rfl⟩ := ‹w.LiesOver v›
+  rcases w with w | w
+  · exact FinitePlace.isGalois_completion K w
+  · exact NumberField.InfinitePlace.isGalois_completion w
 
 /-- The restriction `Gal(L_w / K_{w|_K}) →* Gal(L/K)` at every place `w` of a finite Galois
-extension: `restrictDecompositionGroup` at finite places and the inverse of
-`NumberField.InfinitePlace.decompositionGroupMulEquivGal` at infinite places. -/
-def restrictGalComap [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] :
+extension `L / K` of any field `K`: `restrictDecompositionGroup` at finite places and the inverse
+of `NumberField.InfinitePlace.decompositionGroupMulEquivGal` at infinite places. -/
+-- blueprint: thm:decomposition-equiv-local-galois
+def restrictGalComap [FiniteDimensional K L] [IsGalois K L] :
     (w : Place L) → Gal(w.completion/(w.comap K).completion) →* Gal(L/K)
   | .inl w => (decompositionGroup K (.inl w)).subtype.comp
       (FinitePlace.restrictDecompositionGroup K w)
@@ -1192,9 +1418,68 @@ variable {K}
 
 /-- The restriction `Gal(L_w / K_v) →* Gal(L/K)` at a place `w` over `v` of a finite Galois
 extension (injective, with image `G_w`), transported from `restrictGalComap` along `w|_K = v`. -/
-def restrictGal [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] (v : Place K)
+-- blueprint: thm:decomposition-equiv-local-galois
+def restrictGal [FiniteDimensional K L] [IsGalois K L] (v : Place K)
     (w : Place L) [h : w.LiesOver v] : Gal(w.completion/v.completion) →* Gal(L/K) := by
   obtain rfl := h.comap_eq
   exact restrictGalComap K w
+
+/-- At the canonical `w|_K`, the transported restriction `restrictGal` is `restrictGalComap`
+(the unfolding lemma of the `LiesOver` transport, by `rfl`). -/
+-- blueprint: thm:decomposition-equiv-local-galois
+theorem restrictGal_comap [FiniteDimensional K L] [IsGalois K L]
+    (w : Place L) : restrictGal (w.comap K) w = restrictGalComap K w :=
+  rfl
+
+variable (K) in
+/-- `restrictGalComap` is injective: restriction `Gal(L_w/K_v) → G_w` is injective at finite places
+(`FinitePlace.restrictDecompositionGroup_injective`) and the inverse of an isomorphism at infinite
+places. -/
+-- blueprint: thm:decomposition-equiv-local-galois
+theorem restrictGalComap_injective [FiniteDimensional K L] [IsGalois K L]
+    (w : Place L) : Function.Injective (restrictGalComap K w) := by
+  rcases w with w | w
+  · exact Subtype.val_injective.comp (FinitePlace.restrictDecompositionGroup_injective K w)
+  · exact Subtype.val_injective.comp
+      (NumberField.InfinitePlace.decompositionGroupMulEquivGal w).symm.injective
+
+variable (K) in
+/-- The image of `restrictGalComap` is the decomposition group `G_w`: at finite places restriction
+`Gal(L_w/K_v) → G_w` is onto (its inverse is `FinitePlace.decompositionGroupMulEquivGal`), at
+infinite places it is the inverse of `NumberField.InfinitePlace.decompositionGroupMulEquivGal`, and
+`σ` fixes the place `w` iff it fixes the infinite place `w`. (The global-field hypothesis enters
+through the order `#G_w = [L_w : K_v]` behind `FinitePlace.decompositionGroupMulEquivGal`.) -/
+-- blueprint: thm:decomposition-equiv-local-galois
+theorem range_restrictGalComap [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (w : Place L) : (restrictGalComap K w).range = decompositionGroup K w := by
+  ext σ
+  rcases w with w | w
+  · refine ⟨?_, fun hσ ↦ ⟨FinitePlace.decompositionGroupMulEquivGal K w ⟨σ, hσ⟩,
+      congrArg Subtype.val (MulEquiv.ofBijective_apply_symm_apply _ _)⟩⟩
+    rintro ⟨τ, rfl⟩
+    exact (FinitePlace.restrictDecompositionGroup K w τ).property
+  · have hstab : σ ∈ decompositionGroup K (.inr w) ↔ σ ∈ MulAction.stabilizer Gal(L/K) w :=
+      MulAction.mem_stabilizer_iff.trans (Sum.inr_injective.eq_iff.trans
+        MulAction.mem_stabilizer_iff.symm)
+    rw [hstab]
+    refine ⟨?_, fun hσ ↦ ⟨NumberField.InfinitePlace.decompositionGroupMulEquivGal w ⟨σ, hσ⟩,
+      congrArg Subtype.val (MulEquiv.symm_apply_apply _ _)⟩⟩
+    rintro ⟨τ, rfl⟩
+    exact ((NumberField.InfinitePlace.decompositionGroupMulEquivGal w).symm τ).property
+
+/-- `restrictGal` is injective (`restrictGalComap_injective`). -/
+-- blueprint: thm:decomposition-equiv-local-galois
+theorem restrictGal_injective [FiniteDimensional K L] [IsGalois K L]
+    (v : Place K) (w : Place L) [h : w.LiesOver v] : Function.Injective (restrictGal v w) := by
+  obtain ⟨rfl⟩ := h
+  exact restrictGalComap_injective K w
+
+/-- The image of `restrictGal` is the decomposition group `G_w` (`range_restrictGalComap`). -/
+-- blueprint: thm:decomposition-equiv-local-galois
+theorem range_restrictGal [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (v : Place K) (w : Place L) [h : w.LiesOver v] :
+    (restrictGal v w).range = decompositionGroup K w := by
+  obtain ⟨rfl⟩ := h
+  exact range_restrictGalComap K w
 
 end IsGlobalField.Place

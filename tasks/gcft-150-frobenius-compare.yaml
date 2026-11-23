@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-150-frobenius-compare
 title: "Ch1 Galois structure: Global and local Frobenius elements"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-148-decomposition-equiv-local-galois
@@ -77,3 +77,126 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  DONE (gcft-150, 2026-11-23). Both listed sorries filled in `GlobalClassFieldTheory/Galois/DecompositionGroup.lean`,
+  axiom-clean, no `sorryAx` at all. Census 189 -> 187 on the branch base (main @f26eedc), i.e. -2 = target; on the
+  merged tree (main @271cc83, gcft-207) 188 -> 186. `thm:frobenius-compare` is `\leanok` on statement and proof. No new
+  strict or soft debt (no `change`/`convert`/`erw`/`set_option`/seam), 0 own-module warnings, no new import.
+
+  STALE "PENDING UPSTREAM" PARAGRAPH. The description's gcft-113 bullet predates the operator's pin bump (7b7a932): the
+  gateway `instIsNonarchimedeanLocalFieldAdicCompletion` is local-cft's instance now (`#print axioms`: clean), so here
+  "axiom-clean" is plain [propext, Classical.choice, Quot.sound] -- no reachability caveat, no deferred `\leanok`.
+
+  AXIOMS (`#print axioms`, scratch on the built merged tree): `IsGlobalField.FinitePlace.frobenius`,
+  `IsGlobalField.FinitePlace.isArithFrobAt_frobenius`, `NumberField.isUnramifiedIn_comap_toFinitePlace`,
+  `NumberField.arithFrobAt_eq_frobenius`: [propext, Classical.choice, Quot.sound].
+
+  ROUTE (the blueprint sketch, made precise). (1) `isArithFrobAt_frobenius`: `LocalField.frobenius K_v L_w` is Mathlib's
+  `arithFrobAt 𝒪[K_v] Gal(L_w/K_v) 𝓂[L_w]`, so local-cft's `isArithFrobAt_frobenius` gives `σ y - y ^ q' ∈ 𝓂[L_w]` for
+  `y ∈ 𝒪[L_w]`, `q' = #(𝒪[K_v] ⧸ 𝓂[L_w].under 𝒪[K_v])`; `Ideal.over_def` (`𝓂[L_w]` lies over `𝓂[K_v]`) and gcft-149's
+  `residueFieldEquivIntegerAdicCompletion` (`(w|_K) ⧸ 𝔪 ≃ 𝓀[K_v]`) give `q' = #κ(w|_K) = q`; `σ (ι x) = ι (Frob_w x)` is
+  `decompositionGroupMulEquivGal_apply` at `(decompositionGroupMulEquivGal K w).symm σ` + `MulEquiv.apply_symm_apply`;
+  `x ∈ w ⇒ ι x ∈ 𝒪[L_w]` by `FinitePlace.algebraMap_mem_integers_iff` + `ValuativeRel.mem_integer_iff_le_one Valued.v`;
+  `𝓂[L_w]` membership as `Valued.v < 1` (`ValuativeRel.mem_maximalIdeal_iff_lt_one`); finally `Valued.v ∘ ι` is the
+  adic valuation of `w` on `L` (`valuedAdicCompletion_eq_valuation'`), equivalent to `w.val.valuation`
+  (`IsDiscreteValuationRing.maximalIdeal_valuation_isEquiv`). (2) `arithFrobAt_eq_frobenius`: for `x : 𝓞 L`, `x ∈ w`
+  (`algebraMap_mem_toFinitePlace`), (1) gives the `w`-congruence; `q = #(𝓞 K ⧸ 𝔓.under)` because
+  `w|_K = (𝔓.under).toFinitePlace K` (gcft-151's `comap_toFinitePlace`) has residue field `𝓞 K ⧸ 𝔭`
+  (`IsLocalization.AtPrime.equivQuotMaximalIdeal`); `w`-valuation `< 1` on `𝓞 L` is membership in `𝔓`
+  (`algebraMap_mem_nonunits_valuationSubringAtPrime_iff`); so `Frob_w` is an `IsArithFrobAt (𝓞 K) _ 𝔓`, and Mathlib's
+  `AlgHom.IsArithFrobAt.eq_of_isUnramifiedAt` (`𝓞 L` noetherian, `primeCompl_le_nonZeroDivisors`, `h` as the instance)
+  identifies the two `toAlgHom`s; `MulSemiringAction.toAlgHom_injective` with `IsGaloisGroup.faithful` (Mathlib's
+  instance `IsGaloisGroup Gal(L/K) (𝓞 K) (𝓞 L)`) concludes.
+
+  STATEMENTS. Both byte-identical to the scaffold except ONE binder name: `isArithFrobAt_frobenius`'s
+  `(h : (w.comap K).IsUnramifiedIn L)` is now `(_h : …)` (type unchanged; its one caller, `arithFrobAt_eq_frobenius`,
+  passes it positionally). The congruence holds at EVERY finite place (local-cft's Frobenius is Mathlib's `arithFrobAt`,
+  a choice, and satisfies it ramified or not), so the hypothesis is unused and core `linter.unusedVariables` warns on it;
+  per the TechDebt.md Part II
+  rule (gcft-222 review: "the `_h` rename is the honest zero-warning fix … needs no authorisation") the rename is (a)
+  explained in the theorem and module docstrings, (b) flagged here, (c) carried to the Mathlib ask (S11 Frobenius bullet:
+  the PR drops it), (d) invisible to `#lint unusedArguments` (checked). The hypothesis is what makes `Frob_w` canonical,
+  and `arithFrobAt_eq_frobenius` is where unramifiedness is genuinely used (uniqueness). PR-cut grep `(_h`: now 3 hits.
+
+  NEW HELPER (sorry-free, anchored `-- blueprint: thm:frobenius-compare`, added to the node's `\lean{}`, directly above
+  its user): `NumberField.isUnramifiedIn_comap_toFinitePlace` -- for number fields, `L / K` Galois, `𝔓` unramified over
+  `𝓞 K`:
+  `((𝔓.toFinitePlace L).comap K).IsUnramifiedIn L`. It supplies the pinned `_h` in (2) by real content (a place over
+  `w|_K` contains `𝓞 L` (`RingOfIntegers.algebraMap_mem_valuationSubring`), is `(𝓞 L)_𝔔`
+  (`HeightOneSpectrum.exists_toFinitePlace_eq`) with `𝔔.under = 𝔓.under` (`comap_toFinitePlace`,
+  `toFinitePlace_injective`), and `e(𝔔) = e(𝔓) = 1` by `ramificationIdx_toFinitePlace`, Mathlib's
+  `Ideal.ramificationIdx_eq_of_isGaloisGroup` and `Ideal.ramificationIdx_eq_one`) -- the bridge
+  `Algebra.IsUnramifiedAt` ⇒ `IsUnramifiedIn` that the ideal-theoretic consumers (ArtinMapIdeals, HilbertClassField,
+  Chebotarev) will want. A
+  hypothesis-free duplicate of `isArithFrobAt_frobenius` was the alternative and was rejected (a second copy of a pinned
+  statement).
+
+  ROUTED HYGIENE. (i) gcft-148 review -> this task (TechDebt.md Part III, S11 status): DONE -- the unused
+  `[IsGlobalField K]` dropped from `FinitePlace.isGalois_completion`, `Place.isGalois_completion`,
+  `Place.restrictGalComap`, `Place.restrictGal`, `restrictGal_comap`, `restrictGalComap_injective`,
+  `restrictGal_injective`; KEPT on
+  `range_restrictGalComap` / `range_restrictGal`, which the routing listed too but which USE it (their image `G_w` comes
+  from `FinitePlace.decompositionGroupMulEquivGal`, i.e. the count `#G_w = [L_w : K_v]`; dropping it does not compile).
+  Instance binders only, so every caller (InvariantMap/Reciprocity, IdeleCohomology/LocalFactors, SIdelesCohomology,
+  Archimedean/InvariantMap: all positional `K w` / `v w`) is unaffected -- the full build is green. Blueprint statement of
+  `thm:decomposition-equiv-local-galois` gains the deviation sentence (any field `K` for Galois-ness and injectivity;
+  the global-field hypothesis enters through `#G_w = [L_w : K_v]`). (ii) gcft-151 re-review -> "the adoption sweep, or
+  the next task touching the module": the two unused `[IsGlobalField K]` of `ramificationIdx_eq_localField` /
+  `inertiaDeg_eq_localField` DROPPED (instance binders; `thm:isUnramified-compare` statement: "for any field K"); the five
+  `explicitVarsOfIff` findings (`algEquiv_mem_integers_iff` `y`; `ValuativeRel.mem_integer_iff_le_one` `x`,
+  `mem_maximalIdeal_iff_lt_one` `x`, `integer_dvd_iff_le` `x y`; `isUnramified_completion_iff` `K w`) DEFERRED to the
+  adoption sweep / PR time: explicit -> implicit breaks positional callers, and `thm:isUnramified-compare`'s consumers
+  (`thm:local-units-unramified-trivial` gcft-171, `thm:chevalley-intersection` gcft-235/236/237,
+  `thm:conductor-ramified` gcft-337) are open, possibly in flight; recorded in S48's status. LINT: `#lint only
+  unusedArguments docBlame simpNF explicitVarsOfIff unusedHavesSuffices in` the module
+  `GlobalClassFieldTheory.Galois.DecompositionGroup` (scratch): 11 errors in 73 decls before -> 7 in 74 after = the five
+  deferred `explicitVarsOfIff` + M15's two `[FiniteDimensional K L]`
+  (`InfinitePlace.isGalois_completion` / `decompositionGroupMulEquivGal`, PR-time items of the gcft-152 review, not routed
+  here, left); NONE on the four Frobenius names.
+
+  BLUEPRINT. `thm:frobenius-compare`: `\lean{}` += `NumberField.isUnramifiedIn_comap_toFinitePlace`; `\leanok` on
+  statement and proof; statement text: the helper ("on the way") and the deviation (congruence at every place, `_h`
+  unused); proof rewritten as the route above, `\uses{def:local-ramification, thm:finite-place-local-field,
+  thm:global-valuation-subring-dvr, thm:height-one-to-finite-place, thm:nf-places, thm:almost-all-unramified,
+  thm:place-action-transitive}` (statement `\uses` unchanged). `blueprint_uses_walk.py --decl` on the four names: every
+  edge same-node/direct/reachable-only, 0 unreachable, 0 unanchored (the walk's overall FAIL is pre-existing: 7 upstream
+  `\lean{}` names absent from the root environment + 5 aux-cache artifacts, 0 real pairs, on main and here alike).
+  `blueprint_dag_check.py --lean` OK: `\leanok` nodes 111 -> 112 (44 reused + 68 proved). PDF (`latexmk -pdf print.tex`
+  in a scratch copy): no undefined reference; overfull boxes 174 on main -> 172 here (the old proof's one gone, none
+  added). For the reviewer, NOT this task's node: `thm:isUnramified-compare` is still on the dag check's
+  ready-for-`\leanok` info line (axiom-clean since the pin bump; the adoption sweep's mark, untouched here).
+
+  UPSTREAM. `dashboard/upstream-suggestions.md` S11: new "Frobenius (proved at gcft-150)" bullet (the three names,
+  intrinsic places, ride with S14; PR-time: drop `_h`), `thm:frobenius-compare` in "Retires here" and in the index row,
+  the routed
+  `[IsGlobalField K]` item marked DONE (with the `range_*` exception); S48 status: the deferred `explicitVarsOfIff`
+  PR-time adjustment and the dropped `[IsGlobalField K]`. No dependency-change proposal: nothing needs CFT_clean or
+  local-cft (local-cft's `LocalField.frobenius`/`isArithFrobAt_frobenius` used as is).
+
+  MERGE. `git merge main` (@271cc83: gcft-207-s-units-log-lattice + its ledger): conflicts only in the generated
+  `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`, regenerated / re-set on the merged tree after `lake build`
+  (186 = main's 188 - 2; the SUMMARY diff against main is exactly this task's: total 188 -> 186,
+  `Galois.DecompositionGroup` 2 -> 0, the module sorry-free); TechDebt.md, upstream-suggestions (S8 main's, S11/S48 this
+  task's), blueprint (different nodes) and the gcft-207 task file auto-merged; no .lean conflict.
+
+  VALIDATION (merged tree, main @271cc83 + gcft-150): `lake build` -> Build completed successfully (11012 jobs; 156 sorry
+  notices, 0 other own-module warnings); `python3 dashboard/generate.py` -> sorries 186, strict 0;
+  `python3 scripts/sorry_census.py --set-baseline` -> 186; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
+  (census 186 <= 186; dashboard fresh; aggregator OK; AXIOM SWEEP PASS 2073 decls / 178 use sorryAx (main @271cc83:
+  2072 / 180 -- +1 decl = the helper, -2 = the two filled names); anchoring OK; naming OK; 0 own-module warnings; 0 strict
+  sites; pins OK). Branch tree before the merge (main @f26eedc + gcft-150): build green, census 187, dag --lean OK.
+
+  MERGE 2. `main` moved during validation (@662f96b: gcft-166-idele-class-ses, which edits
+  `IdeleCohomology/GaloisAction.lean` -- an importer of this module, rebuilt on the dropped `[IsGlobalField K]` binders
+  without change). `git merge main` again: conflicts only in bookkeeping -- the upstream-suggestions index table (adjacent
+  rows: S11 this task's, S12 main's) and the generated `dashboard/SUMMARY.md` / `scripts/.sorry-baseline`, regenerated /
+  re-set on the merged tree after `lake build` (182 = main's 184 - 2; SUMMARY diff against main = this task's only);
+  TechDebt.md, blueprint (different nodes) and the gcft-166 task file auto-merged; no .lean conflict.
+
+  FINAL VALIDATION (merged tree, main @662f96b + gcft-150): `lake build` -> Build completed successfully (11012 jobs; 154
+  sorry notices, 0 other own-module warnings); `python3 dashboard/generate.py` -> sorries 182, strict 0;
+  `python3 scripts/sorry_census.py --set-baseline` -> 182; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
+  (census 182 <= 182; dashboard fresh; aggregator OK; AXIOM SWEEP PASS 2079 decls / 176 use sorryAx (main @662f96b:
+  2078 / 178 -- +1 decl, -2 sorryAx); anchoring OK; naming OK; 0 own-module warnings; 0 strict sites; pins OK);
+  `blueprint_dag_check.py --lean` OK (113 `\leanok` nodes = 44 reused + 69 proved; main: 112); `#print axioms` of the
+  node's four names on this tree: [propext, Classical.choice, Quot.sound].

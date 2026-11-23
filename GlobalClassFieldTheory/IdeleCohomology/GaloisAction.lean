@@ -18,7 +18,8 @@ For a finite extension `L / K` of global fields, `𝔸_K` embeds in `𝔸_L` com
 `(σx)_w = σ(x_{σ⁻¹w})`. The idèle group and the idèle class group become representations
 `J_L, C_L : Rep ℤ Gal(L/K)`, with `0 → Lˣ → J_L → C_L → 0` short exact, `J_L^G = J_K` and, by
 Hilbert 90, `C_L^G = C_K` (NSW VIII §1). The idèlic norm `N_{L/K} : J_L → J_K` is the product of the
-local norms.
+local norms; it extends the field norm, `N_{L/K}(x) = ∏_{w ∣ v} N_{L_w/K_v}(x)` in `K_v`, and so
+induces `N_{L/K} : C_L → C_K`.
 
 ## Main definitions
 
@@ -63,10 +64,37 @@ local norms.
   `𝒪_v` into `𝒪_w` and is functorial in `σ`;
   `WithVal.uniformContinuous_congr`: a ring isomorphism carrying one valuation to another is
   uniformly continuous.
-* `IsGlobalField.IdeleClassGroup.shortComplex_shortExact`: `0 → Lˣ → J_L → C_L → 0` is exact.
+* `IsGlobalField.AdeleRing.smul_map`, `IsGlobalField.IdeleGroup.smul_map`,
+  `IsGlobalField.AdeleRing.exists_map_eq_of_forall_smul_eq`,
+  `IsGlobalField.IdeleGroup.exists_map_eq_of_forall_smul_eq`: for `L / K` finite Galois, the
+  `Gal(L/K)`-invariant adèles and idèles of `L` are those of `K`, whence the isomorphism
+  `IsGlobalField.IdeleGroup.galRepInvariantsEquiv` (pinned by
+  `IsGlobalField.IdeleGroup.galRepInvariantsEquiv_symm_apply`); on the way
+  `IsGlobalField.Place.mem_range_algebraMap_of_forall_completionEquivOfSMulEq` (`L_w^{G_w} = K_v`),
+  `IsGlobalField.Place.exists_completionEquivOfSMulEq_eq` (every `τ ∈ Gal(L_w/K_v)` is some `σ_w`),
+  `IsGlobalField.Place.completionEquivOfSMulEq_algebraMap_of_liesOver` (`σ_w` is the identity on
+  `K_v`), `IsGlobalField.Place.algebraMap_mem_integers_iff_of_liesOver` (`𝒪_w ∩ K_v = 𝒪_v`) and
+  `IsGlobalField.AdeleRing.exists_algebraMap_eq_of_forall_smul_eq` (the components of an invariant
+  adèle at the places over `v` are one element of `K_v`).
+* `IsGlobalField.IdeleClassGroup.shortComplex_shortExact`: `0 → Lˣ → J_L → C_L → 0` is exact; on
+  the way `IsGlobalField.Place.instNonempty` (a global field has a place),
+  `IsGlobalField.AdeleRing.instNontrivial` and `IsGlobalField.IdeleGroup.unitEmbedding_injective`
+  (`Kˣ → J_K` is injective).
 * `IsGlobalField.IdeleClassGroup.map_injective`, `IsGlobalField.IdeleClassGroup.map_comp`,
   `IsGlobalField.IdeleClassGroup.map_smul`: the transition maps.
-* `IsGlobalField.IdeleGroup.norm_unitEmbedding`: the idèlic norm extends the field norm.
+* `IsGlobalField.IdeleGroup.norm_apply`: `(Nα)_v = ∏_{w ∣ v} N_{L_w/K_v}(α_w)`;
+  `IsGlobalField.Place.norm_mem_integers` (`N_{L_w/K_v}(𝒪_w) ⊆ 𝒪_v`, from
+  `IsDedekindDomain.HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers`) and
+  `IsGlobalField.Place.eventually_forall_comap_eq` on the way.
+* `IsGlobalField.Place.algebraMap_norm_eq_finprod`: `N_{L/K}(x) = ∏_{w ∣ v} N_{L_w/K_v}(x)` in
+  `K_v`, whence `IsGlobalField.IdeleGroup.norm_unitEmbedding`: the idèlic norm extends the field
+  norm. On the way `Algebra.norm_algebraMap_eq_of_span_eq_top` (norms along a base change
+  `F ⊗_K L ≅ E`), `Algebra.norm_pi`, `LinearMap.det_piMap`, `Matrix.det_blockDiagonal'` (norms
+  and determinants on finite products), `IsGlobalField.Place.isClosed_of_finiteDimensional`,
+  `IsGlobalField.Place.denseRange_algebraMap_pi_comap_eq` and
+  `IsGlobalField.Place.finsum_finrank_completion_eq`.
+* `IsGlobalField.IdeleGroup.norm_norm`, `IsGlobalField.IdeleClassGroup.norm_norm`: the norm is
+  transitive in towers, `N_{K'/K} ∘ N_{L/K'} = N_{L/K}`.
 
 ## Implementation notes
 
@@ -103,11 +131,47 @@ Each `σ` acts continuously on `𝔸_L`, as a restricted-product map of continuo
 (`RestrictedProduct.mapAlong_continuous`, as for `AdeleRing.continuous_map`), hence on `J_L`
 (`Units.continuous_iff`); these are the `ContinuousConstSMul` instances, so that Mathlib's
 `Homeomorph.smul σ` is the homeomorphism of `σ`.
+The invariants `J_L^G = J_K` (`thm:idele-invariants`) need neither a global field nor anything
+beyond a finite Galois extension `L / K`. An invariant adèle `a` has `a_{σw} = σ_w(a_w)`, so its
+component at a place `w` over `v` is fixed by the extensions `σ_w` of the elements of the
+decomposition group `G_w`; every element of `Gal(L_w/K_v)` is such a `σ_w` (by restriction to `L`
+and density at finite places, `FinitePlace.restrictDecompositionGroup`; by construction at
+infinite places, `NumberField.InfinitePlace.decompositionGroupMulEquivGal`), and `L_w / K_v` is
+Galois (`Place.isGalois_completion`, `thm:decomposition-equiv-local-galois`), so `a_w ∈ K_v`.
+The components at the places over one `v` agree, as `σ_w` is the identity on `K_v` and `Gal(L/K)`
+is transitive on them, and the resulting family is integral at almost all `v` because
+`𝒪_w ∩ K_v = 𝒪_v`. Idèles follow from adèles (`y` and `y⁻¹` are invariant together), by
+injectivity of `𝔸_K → 𝔸_L`. The dependent-type transports along equations of places are the two
+`rfl` lemmas `Place.completionEquivOfSMulEq_apply_congr` and
+`Place.algebraMap_completion_apply_congr`.
+The idèle class sequence `0 → Lˣ → J_L → C_L → 0` is exact at `J_L` and on the right by the
+definition of `C_L` as a quotient; on the left it needs `𝔸_L ≠ 0`, i.e. a place of `L`
+(`Place.instNonempty`: an infinite place of a number field, and for a function field a place over
+a finite place of `𝔽_p(t)`).
 The generic ingredients (`WithVal.uniformContinuous_congr`,
 `IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr`,
 `AbsoluteValue.Completion.congr_algebraMap`, `ValuationSubring.comap_eq_of_smul_eq`,
 `NumberField.InfinitePlace.apply_eq_of_smul_eq`) are stated in the namespaces Mathlib would use,
 directly above their users (`dashboard/upstream-suggestions.md`, S12).
+
+The idèlic norm (`def:idele-norm-map`) is defined for any finite extension `L / K` of fields: the
+local norm of an integer is an integer because `𝒪_w` is finite over `𝒪_v` and `𝒪_v` is
+integrally closed, so no global-field hypothesis is needed. That it extends the field norm is the
+decomposition `K_v ⊗_K L ≅ ∏_{w ∣ v} L_w` (NSW VIII §1), proved without forming the tensor
+product: the image of `L` spans `∏_{w ∣ v} L_w` over `K_v` (its span is finite-dimensional, hence
+closed, and contains the image of `L`, dense by weak approximation for `L`), and
+`∑_{w ∣ v} [L_w : K_v] = [L : K]` (`thm:local-degree`), so the images of a `K`-basis of `L` form a
+`K_v`-basis of `∏_{w ∣ v} L_w`; the norm on a finite product of algebras is the product of the norms
+(a dependent block diagonal determinant). The generic algebra (`Matrix.det_blockDiagonal'`,
+`LinearMap.det_piMap`, `Algebra.norm_pi`, `Module.Basis.algebraMap_eq_sum_smul`,
+`Algebra.finiteDimensional_span_range_algebraMap`, `Algebra.norm_algebraMap_eq_of_span_eq_top`) and
+the Dedekind-level `HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers` are stated in
+the namespaces Mathlib would use, directly above their users (`dashboard/upstream-suggestions.md`,
+S53). Transitivity in a tower `K ⊆ K' ⊆ L` is checked componentwise, grouping the places `w ∣ v`
+by `w|_{K'}` (Mathlib's `Equiv.sigmaSubtypeFiberEquivSubtype`), from Mathlib's `Algebra.norm_norm`
+for the completions `K_v ⊆ K'_u ⊆ L_w`; it is stated here, with the norm, rather than above its
+first user `IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.of_comap_norm`, because the towers
+of chapter `chap:second-inequality` need it too.
 
 ## References
 
@@ -675,20 +739,277 @@ theorem IdeleGroup.galAction_principalSubgroup [IsGlobalField L] (σ : Gal(L/K))
     exact ⟨_, ⟨σ⁻¹ • x, rfl⟩, by
       rw [MulDistribMulAction.toMonoidHom_apply, IdeleGroup.smul_unitEmbedding, smul_inv_smul]⟩
 
+/-- Transport of `σ_u : L_u → L_w` along an equation of places `u = u'`, for the components of a
+family `x = (x_v)_v`: `σ_u(x_u) = σ_{u'}(x_{u'})`. (Not in NSW; dependent-type bookkeeping.) -/
+-- blueprint: thm:idele-invariants
+theorem Place.completionEquivOfSMulEq_apply_congr (x : ∀ v : Place L, v.completion)
+    (σ : Gal(L/K)) {u u' w : Place L} (hu : u = u') (h : σ • u = w) (h' : σ • u' = w) :
+    Place.completionEquivOfSMulEq σ h (x u) = Place.completionEquivOfSMulEq σ h' (x u') := by
+  subst hu
+  rfl
+
+/-- Transport of `K_v → L_w` along an equation `v = v'` of places of `K` below `w`, for the
+components of a family `x = (x_v)_v`. (Not in NSW; dependent-type bookkeeping.) -/
+-- blueprint: thm:idele-invariants
+theorem Place.algebraMap_completion_apply_congr [Algebra.IsAlgebraic K L]
+    (x : ∀ v : Place K, v.completion) {v v' : Place K} (hv : v = v') (w : Place L)
+    [w.LiesOver v] [w.LiesOver v'] :
+    algebraMap v.completion w.completion (x v) = algebraMap v'.completion w.completion (x v') := by
+  subst hv
+  rfl
+
+/-- For places `u` and `w = σ u` of `L` over a place `v` of `K`, the extension
+`σ_u : L_u → L_w` of `σ ∈ Gal(L/K)` is `K_v`-linear: it is the identity on `K_v`. Both sides are
+continuous in `x ∈ K_v` (`Place.continuous_completionEquivOfSMulEq`,
+`Place.continuousSMul_completion`) and agree on the dense subfield `K` of `K_v`
+(`Place.denseRange_algebraMap`), where `σ` is the identity
+(`Place.algebraMap_completion_algebraMap`, `Place.completionEquivOfSMulEq_algebraMap`). (NSW
+VIII §1, implicit: `σ : K_𝔓 → K_{σ𝔓}` is an isomorphism over `k_𝔭`.) -/
+-- blueprint: thm:idele-invariants
+theorem Place.completionEquivOfSMulEq_algebraMap_of_liesOver [Algebra.IsAlgebraic K L]
+    (σ : Gal(L/K)) {u w : Place L} (h : σ • u = w) (v : Place K) [u.LiesOver v] [w.LiesOver v]
+    (x : v.completion) :
+    Place.completionEquivOfSMulEq σ h (algebraMap v.completion u.completion x) =
+      algebraMap v.completion w.completion x := by
+  refine congrFun ((Place.denseRange_algebraMap v).equalizer
+    ((Place.continuous_completionEquivOfSMulEq σ h).comp
+      (continuous_algebraMap v.completion u.completion))
+    (continuous_algebraMap v.completion w.completion) (funext fun k => ?_)) x
+  simp only [Function.comp_apply, Place.algebraMap_completion_algebraMap,
+    Place.completionEquivOfSMulEq_algebraMap, AlgEquiv.commutes]
+
+/-- For `L / K` finite Galois and a place `w` of `L` over `v = w|_K`, every `K_v`-automorphism `τ`
+of `L_w` is the extension `σ_w` of an element `σ` of the decomposition group `G_w`. At a finite
+place, `σ = τ|_L` (`FinitePlace.restrictDecompositionGroup`), and the continuous maps `τ`
+(`FinitePlace.continuous_algEquiv_completion`) and `σ_w` agree on the dense subfield `L`
+(`FinitePlace.restrictDecompositionGroup_commutes`, `Place.completionEquivOfSMulEq_algebraMap`);
+at an infinite place, `τ` is the continuous extension of
+`σ = (NumberField.InfinitePlace.decompositionGroupMulEquivGal w).symm τ`, which is `σ_w` by
+construction. (NSW VIII §1: `G(K_𝔓|k_𝔭) = G_𝔓(K|k)`.) -/
+-- blueprint: thm:idele-invariants
+theorem Place.exists_completionEquivOfSMulEq_eq [FiniteDimensional K L] [IsGalois K L] :
+    ∀ (w : Place L) (τ : Gal(w.completion/(w.comap K).completion)),
+      ∃ (σ : Gal(L/K)) (h : σ • w = w), ∀ y, τ y = Place.completionEquivOfSMulEq σ h y
+  | .inl w, τ => by
+    let σ := FinitePlace.restrictDecompositionGroup K w τ
+    refine ⟨σ, σ.property, congrFun (?_ : (τ : w.completion → w.completion) =
+      Place.completionEquivOfSMulEq (σ : Gal(L/K)) σ.property)⟩
+    refine (IsDedekindDomain.HeightOneSpectrum.denseRange_algebraMap L
+      w.toHeightOneSpectrum).equalizer (β := w.completion) (γ := w.completion)
+      (FinitePlace.continuous_algEquiv_completion τ)
+      (Place.continuous_completionEquivOfSMulEq _ σ.property) (funext fun x => ?_)
+    exact (FinitePlace.restrictDecompositionGroup_commutes K w τ x).symm.trans
+      (Place.completionEquivOfSMulEq_algebraMap (σ : Gal(L/K)) σ.property x).symm
+  | .inr w, τ => by
+    let σ := (NumberField.InfinitePlace.decompositionGroupMulEquivGal w).symm τ
+    refine ⟨σ, congrArg Sum.inr (MulAction.mem_stabilizer_iff.1 σ.property), fun y => ?_⟩
+    rw [← MulEquiv.apply_symm_apply (NumberField.InfinitePlace.decompositionGroupMulEquivGal w) τ]
+    rfl
+
+/-- For `L / K` finite Galois and a place `w` of `L` over `v = w|_K`, an element of `L_w` fixed by
+the extensions `σ_w` of the elements `σ` of the decomposition group `G_w` lies in `K_v`: `L_w / K_v`
+is Galois (`Place.isGalois_completion`), and every element of `Gal(L_w / K_v)` is some `σ_w`
+(`Place.exists_completionEquivOfSMulEq_eq`). (NSW VIII §1, implicit: `K_𝔓^{G_𝔓} = k_𝔭`.) -/
+-- blueprint: thm:idele-invariants
+theorem Place.mem_range_algebraMap_of_forall_completionEquivOfSMulEq [FiniteDimensional K L]
+    [IsGalois K L] (w : Place L) {y : w.completion}
+    (hy : ∀ (σ : Gal(L/K)) (h : σ • w = w), Place.completionEquivOfSMulEq σ h y = y) :
+    y ∈ Set.range (algebraMap (w.comap K).completion w.completion) := by
+  refine (IsGalois.mem_range_algebraMap_iff_fixed y).2 fun τ => ?_
+  obtain ⟨σ, h, hτ⟩ := Place.exists_completionEquivOfSMulEq_eq w τ
+  rw [hτ, hy]
+
+/-- For finite places `w ∣ v`, an element `x ∈ K_v` is integral iff its image in `L_w` is: the
+valuation of `L_w` restricts to the `e(w|v)`-th power of that of `K_v`
+(`IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_liesOver`), with `e(w|v) > 0`, so
+`|x|_v ≤ 1` iff `|x|_w ≤ 1`. (NSW VIII §1, implicit: `𝒪_𝔓 ∩ k_𝔭 = 𝒪_𝔭`.) -/
+-- blueprint: thm:idele-invariants
+theorem FinitePlace.algebraMap_mem_integers_iff_of_liesOver {v : FinitePlace K}
+    {w : FinitePlace L} [w.LiesOver v] {x : v.completion} :
+    algebraMap v.completion w.completion x ∈ w.integers ↔ x ∈ v.integers := by
+  let := FinitePlace.algebraOfLiesOver v w
+  rw [IsDedekindDomain.HeightOneSpectrum.mem_adicCompletionIntegers,
+    IsDedekindDomain.HeightOneSpectrum.mem_adicCompletionIntegers,
+    ← IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_liesOver K L v.toHeightOneSpectrum
+      w.toHeightOneSpectrum x]
+  exact pow_le_one_iff (Ideal.ramificationIdx_pos_of_isDedekindDomain'
+    w.toHeightOneSpectrum.asIdeal v.toHeightOneSpectrum.ne_bot).ne'
+
+/-- For places `w ∣ v`, an element `x ∈ K_v` is integral iff its image in `L_w` is:
+`FinitePlace.algebraMap_mem_integers_iff_of_liesOver` at finite places, while `𝒪_v = K_v` and
+`𝒪_w = L_w` at infinite places. (NSW VIII §1, implicit.) -/
+-- blueprint: thm:idele-invariants
+theorem Place.algebraMap_mem_integers_iff_of_liesOver [Algebra.IsAlgebraic K L] {v : Place K}
+    {w : Place L} [w.LiesOver v] {x : v.completion} :
+    algebraMap v.completion w.completion x ∈ w.integers ↔ x ∈ v.integers := by
+  obtain ⟨rfl⟩ := ‹w.LiesOver v›
+  rcases w with w | w
+  · exact FinitePlace.algebraMap_mem_integers_iff_of_liesOver (v := w.comap K) (w := w)
+  · exact ⟨fun _ => trivial, fun _ => trivial⟩
+
+/-- The image of `𝔸_K → 𝔸_L` is `Gal(L/K)`-invariant: for `y = (x_{w|_K})_w`,
+`(σ • y)_w = σ_{σ⁻¹ w}(y_{σ⁻¹ w})` (`AdeleRing.smul_apply`), `(σ⁻¹ w)|_K = w|_K`
+(`Place.comap_smul`), and `σ_{σ⁻¹ w}` is the identity on `K_{w|_K}`
+(`Place.completionEquivOfSMulEq_algebraMap_of_liesOver`). (NSW VIII §1, implicit in
+"`I_K = I^{G_K}`".) -/
+-- blueprint: thm:idele-invariants
+theorem AdeleRing.smul_map [FiniteDimensional K L] (σ : Gal(L/K)) (x : AdeleRing K) :
+    σ • AdeleRing.map K L x = AdeleRing.map K L x := by
+  refine DFunLike.ext _ _ fun w => ?_
+  have : (σ⁻¹ • w).LiesOver (w.comap K) := ⟨Place.comap_smul σ⁻¹ w⟩
+  rw [AdeleRing.smul_apply, AdeleRing.map_apply, AdeleRing.map_apply,
+    Place.algebraMap_completion_apply_congr (⇑x) (Place.comap_smul σ⁻¹ w) (σ⁻¹ • w),
+    Place.completionEquivOfSMulEq_algebraMap_of_liesOver]
+
+/-- The image of `J_K → J_L` is `Gal(L/K)`-invariant (`AdeleRing.smul_map`). (NSW VIII §1,
+implicit in "`I_K = I^{G_K}`".) -/
+-- blueprint: thm:idele-invariants
+theorem IdeleGroup.smul_map [FiniteDimensional K L] (σ : Gal(L/K)) (x : IdeleGroup K) :
+    σ • IdeleGroup.map K L x = IdeleGroup.map K L x :=
+  Units.ext (AdeleRing.smul_map σ x.val)
+
+/-- For `L / K` finite Galois and a `Gal(L/K)`-invariant adèle `a` of `L`, at every place `v` of
+`K` some `x ∈ K_v` is the component `a_w` at every place `w ∣ v`. For one `w₀ ∣ v`, `a_{w₀}` is
+fixed by the decomposition group (`a = σ • a` and `(σ • a)_{w₀} = σ_{w₀}(a_{w₀})` if `σ w₀ = w₀`,
+`AdeleRing.smul_apply`), so it lies in `K_v`
+(`Place.mem_range_algebraMap_of_forall_completionEquivOfSMulEq`); every `w ∣ v` is some `σ w₀`
+(`Place.exists_smul_eq_of_comap_eq`), and `a_w = σ_{w₀}(a_{w₀}) = a_{w₀}` because `σ_{w₀}` is the
+identity on `K_v` (`Place.completionEquivOfSMulEq_algebraMap_of_liesOver`). (NSW VIII §1: an
+invariant idèle is determined by its components at one `𝔓 ∣ 𝔭` for each `𝔭`.) -/
+-- blueprint: thm:idele-invariants
+theorem AdeleRing.exists_algebraMap_eq_of_forall_smul_eq [FiniteDimensional K L] [IsGalois K L]
+    {a : AdeleRing L} (ha : ∀ σ : Gal(L/K), σ • a = a) (v : Place K) :
+    ∃ x : v.completion, ∀ (w : Place L) [w.LiesOver v],
+      algebraMap v.completion w.completion x = a w := by
+  obtain ⟨w₀, rfl⟩ := Place.exists_comap_eq (L := L) v
+  obtain ⟨x, hx⟩ := Place.mem_range_algebraMap_of_forall_completionEquivOfSMulEq w₀
+    (y := a w₀) fun σ h => by
+      conv_rhs => rw [← ha σ]
+      rw [AdeleRing.smul_apply]
+      exact Place.completionEquivOfSMulEq_apply_congr (⇑a) σ (eq_inv_smul_iff.2 h) h _
+  refine ⟨x, fun w _ => ?_⟩
+  obtain ⟨σ, rfl⟩ := Place.exists_smul_eq_of_comap_eq (K := K) w₀ w
+    ‹w.LiesOver (Place.comap K w₀)›.comap_eq.symm
+  rw [← ha σ, AdeleRing.smul_apply,
+    Place.completionEquivOfSMulEq_apply_congr (⇑a) σ (inv_smul_smul σ w₀) _ rfl, ← hx,
+    Place.completionEquivOfSMulEq_algebraMap_of_liesOver]
+
+/-- **Invariant adèles.** For `L / K` finite Galois, every `Gal(L/K)`-invariant adèle of `L` comes
+from `𝔸_K`. Its components lie in the `K_v`
+(`AdeleRing.exists_algebraMap_eq_of_forall_smul_eq`), and the resulting family `(x_v)_v` is
+integral at almost all `v`: `x_v` is integral iff its image in `L_w` is
+(`Place.algebraMap_mem_integers_iff_of_liesOver`), so every `v` where `x_v` is not integral is the
+restriction of a place `w ∣ v` (`Place.over`) where the given adèle is not integral. (NSW VIII §1,
+implicit in "`I_K = I^{G_K}`".) -/
+-- blueprint: thm:idele-invariants
+theorem AdeleRing.exists_map_eq_of_forall_smul_eq [FiniteDimensional K L] [IsGalois K L]
+    {a : AdeleRing L} (ha : ∀ σ : Gal(L/K), σ • a = a) :
+    ∃ b : AdeleRing K, AdeleRing.map K L b = a := by
+  have hex := AdeleRing.exists_algebraMap_eq_of_forall_smul_eq ha
+  let b : ∀ v : Place K, v.completion := fun v => (hex v).choose
+  have hb (v : Place K) (w : Place L) [w.LiesOver v] :
+      algebraMap v.completion w.completion (b v) = a w :=
+    (hex v).choose_spec w
+  refine ⟨⟨b, ?_⟩, Subtype.ext <| funext fun w => hb (w.comap K) w⟩
+  refine Filter.eventually_cofinite.2 (((Filter.eventually_cofinite.1 a.property).image
+    (Place.comap K)).subset fun v hv => ⟨Place.over L v, fun h => hv ?_,
+      (Place.liesOver_over v).comap_eq⟩)
+  refine (Place.algebraMap_mem_integers_iff_of_liesOver (w := Place.over L v)).1 ?_
+  rw [hb v (Place.over L v)]
+  exact h
+
+/-- **Invariant idèles.** For `L / K` finite Galois, every `Gal(L/K)`-invariant idèle `y` of `L`
+comes from `J_K`: `y` and `y⁻¹` are invariant adèles, hence come from adèles `a`, `b` of `K`
+(`AdeleRing.exists_map_eq_of_forall_smul_eq`), and `a b = b a = 1` because `𝔸_K → 𝔸_L` is an
+injective ring homomorphism (`AdeleRing.map_injective`). (NSW VIII §1: "`I_K = I^{G_K}`".) -/
+-- blueprint: thm:idele-invariants
+theorem IdeleGroup.exists_map_eq_of_forall_smul_eq [FiniteDimensional K L] [IsGalois K L]
+    {y : IdeleGroup L} (hy : ∀ σ : Gal(L/K), σ • y = y) :
+    ∃ x : IdeleGroup K, IdeleGroup.map K L x = y := by
+  obtain ⟨a, ha⟩ := AdeleRing.exists_map_eq_of_forall_smul_eq (K := K) (a := (y : AdeleRing L))
+    fun σ => congrArg Units.val (hy σ)
+  obtain ⟨b, hb⟩ := AdeleRing.exists_map_eq_of_forall_smul_eq (K := K)
+    (a := ((y⁻¹ : IdeleGroup L) : AdeleRing L))
+    fun σ => congrArg Units.val ((smul_inv' σ y).trans (congrArg (·⁻¹) (hy σ)))
+  have hab : a * b = 1 := AdeleRing.map_injective K L (by
+    rw [map_mul, ha, hb, Units.mul_inv, map_one])
+  have hba : b * a = 1 := AdeleRing.map_injective K L (by
+    rw [map_mul, ha, hb, Units.inv_mul, map_one])
+  exact ⟨⟨a, b, hab, hba⟩, Units.ext ha⟩
+
 variable (K L)
 
 /-- **Invariant idèles**: `J_L^{Gal(L/K)} = J_K`, the map `J_K → J_L` being an isomorphism onto the
-invariants. (NSW VIII §1: "`I_K = I^{G_K}`".) -/
+invariants (`IdeleGroup.galRepInvariantsEquiv_symm_apply`): the image of `J_K` is invariant
+(`IdeleGroup.smul_map`), `J_K → J_L` is injective (`IdeleGroup.map_injective`), and every
+invariant idèle comes from `J_K` (`IdeleGroup.exists_map_eq_of_forall_smul_eq`). (NSW VIII §1:
+"`I_K = I^{G_K}`". Deviation: stated for every finite Galois extension of fields `L / K`, with the
+places of `rem:lean-conventions`; no global-field hypothesis is needed.) -/
 -- blueprint: thm:idele-invariants
 def IdeleGroup.galRepInvariantsEquiv [FiniteDimensional K L] [IsGalois K L] :
     classInv (IdeleGroup.galRep K L) ≃+ Additive (IdeleGroup K) :=
   (AddEquiv.ofBijective
-    ({ toFun := fun x => ⟨Additive.ofMul (IdeleGroup.map K L x.toMul), sorry⟩
-       map_zero' := sorry
-       map_add' := sorry } : Additive (IdeleGroup K) →+ classInv (IdeleGroup.galRep K L))
-    sorry).symm
+    ({ toFun := fun x => ⟨Additive.ofMul (IdeleGroup.map K L x.toMul),
+        (Representation.mem_invariants _ _).2 fun σ =>
+          congrArg Additive.ofMul (IdeleGroup.smul_map σ x.toMul)⟩
+       map_zero' := Subtype.ext (congrArg Additive.ofMul (map_one (IdeleGroup.map K L)))
+       map_add' x y := Subtype.ext
+        (congrArg Additive.ofMul (map_mul (IdeleGroup.map K L) x.toMul y.toMul)) } :
+      Additive (IdeleGroup K) →+ classInv (IdeleGroup.galRep K L))
+    ⟨fun x y h => Additive.toMul.injective <| IdeleGroup.map_injective K L
+      (congrArg (fun z : classInv (IdeleGroup.galRep K L) => Additive.toMul z.val) h),
+      fun y => by
+        obtain ⟨x, hx⟩ := IdeleGroup.exists_map_eq_of_forall_smul_eq (y := Additive.toMul y.val)
+          fun σ => congrArg Additive.toMul ((Representation.mem_invariants _ _).1 y.property σ)
+        exact ⟨Additive.ofMul x, Subtype.ext (congrArg Additive.ofMul hx)⟩⟩).symm
 
-/-- The idèle class sequence `0 → Lˣ → J_L → C_L → 0` in `Rep ℤ Gal(L/K)`. (NSW VIII §1.) -/
+/-- The inverse of `IdeleGroup.galRepInvariantsEquiv` is the embedding `J_K → J_L`
+(`IdeleGroup.map`), onto the invariants. -/
+-- blueprint: thm:idele-invariants
+@[simp]
+theorem IdeleGroup.galRepInvariantsEquiv_symm_apply [FiniteDimensional K L] [IsGalois K L]
+    (x : Additive (IdeleGroup K)) :
+    ((IdeleGroup.galRepInvariantsEquiv K L).symm x).val =
+      Additive.ofMul (IdeleGroup.map K L x.toMul) :=
+  rfl
+
+open Polynomial in
+/-- A global field has a place: an infinite place if it is a number field (Mathlib's
+`NumberField.InfinitePlace K` is nonempty), and otherwise a finite place over the finite place of
+`𝔽_p(t)` at a maximal ideal of `𝔽_p[t]` (`HeightOneSpectrum.toFinitePlace`), places extending
+along the finite extension `K / 𝔽_p(t)` (`FinitePlace.exists_comap_eq`). (Not in NSW; standard.) -/
+-- blueprint: def:idele-class-ses
+instance Place.instNonempty [IsGlobalField K] : Nonempty (Place K) := by
+  obtain _ | ⟨p, _, _, _⟩ := IsGlobalField.out (K := K)
+  · exact ⟨.inr (Classical.arbitrary _)⟩
+  · -- the place of `𝔽_p(t)` at a maximal ideal of `𝔽_p[t]`, which is not a field
+    obtain ⟨M, hM⟩ := Ideal.exists_maximal (ZMod p)[X]
+    let 𝔭 : IsDedekindDomain.HeightOneSpectrum (ZMod p)[X] :=
+      ⟨M, hM.isPrime, Ring.ne_bot_of_isMaximal_of_not_isField hM (Polynomial.not_isField _)⟩
+    obtain ⟨w, -⟩ := FinitePlace.exists_comap_eq (L := K) (𝔭.toFinitePlace (RatFunc (ZMod p)))
+    exact ⟨.inl w⟩
+
+/-- The adèle ring of a field with a place is nontrivial: `0 ≠ 1` at that place. In particular the
+adèle ring of a global field is nontrivial (`Place.instNonempty`). (Not in NSW; standard.) -/
+-- blueprint: def:idele-class-ses
+instance AdeleRing.instNontrivial [Nonempty (Place K)] : Nontrivial (AdeleRing K) := by
+  obtain ⟨v⟩ := ‹Nonempty (Place K)›
+  exact ⟨0, 1, fun h ↦ zero_ne_one (congrArg (fun a : AdeleRing K ↦ a v) h)⟩
+
+/-- The diagonal embedding `Kˣ → J_K` is injective: `K → 𝔸_K` is a ring homomorphism from a field
+to a nontrivial ring (`AdeleRing.instNontrivial`). (NSW VIII §1, implicit: `Kˣ ⊆ J_K`.) -/
+-- blueprint: def:idele-class-ses
+theorem IdeleGroup.unitEmbedding_injective [IsGlobalField K] :
+    Function.Injective (IdeleGroup.unitEmbedding K) :=
+  Units.map_injective (algebraMap K (AdeleRing K)).injective
+
+/-- The idèle class sequence `0 → Lˣ → J_L → C_L → 0` in `Rep ℤ Gal(L/K)`. (NSW VIII §1.)
+
+The first map is the diagonal embedding `Lˣ → J_L` onto the principal idèles, equivariant because
+the Galois action on `J_L` extends that on `Lˣ` (`IdeleGroup.smul_unitEmbedding`); the second is
+the quotient map `J_L → C_L = J_L / Lˣ`, equivariant by construction of the action on `C_L`
+(`IdeleClassGroup.smul_mk` is `rfl`); their composite is trivial because a principal idèle has
+trivial class. -/
 -- blueprint: def:idele-class-ses
 def IdeleClassGroup.shortComplex [IsGlobalField L] : ShortComplex (Rep ℤ Gal(L/K)) where
   X₁ := Rep.ofAlgebraAutOnUnits K L
@@ -696,17 +1017,34 @@ def IdeleClassGroup.shortComplex [IsGlobalField L] : ShortComplex (Rep ℤ Gal(L
   X₃ := IdeleClassGroup.galRep K L
   f := Rep.ofHom
     { toLinearMap := (IdeleGroup.unitEmbedding L).toAdditive.toIntLinearMap
-      isIntertwining' := sorry }
+      isIntertwining' := fun σ ↦ LinearMap.ext fun x ↦
+        congrArg Additive.ofMul (IdeleGroup.smul_unitEmbedding σ x.toMul).symm }
   g := Rep.ofHom
     { toLinearMap := (QuotientGroup.mk' (IdeleGroup.principalSubgroup L)).toAdditive.toIntLinearMap
-      isIntertwining' := sorry }
-  zero := sorry
+      isIntertwining' := fun _ ↦ rfl }
+  zero := by
+    ext x
+    exact (QuotientGroup.eq_one_iff _).2 ⟨x.toMul, rfl⟩
 
-/-- The idèle class sequence is short exact. -/
+/-- The idèle class sequence is short exact: `C_L` is by definition the quotient of `J_L` by the
+principal idèles, the image of `Lˣ`, so the sequence is exact at `J_L` and `J_L → C_L` is onto; and
+`Lˣ → J_L` is injective (`IdeleGroup.unitEmbedding_injective`). (NSW VIII §1.) -/
 -- blueprint: def:idele-class-ses
 theorem IdeleClassGroup.shortComplex_shortExact [IsGlobalField L] :
-    (IdeleClassGroup.shortComplex K L).ShortExact :=
-  sorry
+    (IdeleClassGroup.shortComplex K L).ShortExact where
+  exact := by
+    apply (forget₂ (Rep ℤ Gal(L/K)) (ModuleCat ℤ)).reflects_exact_of_faithful
+    rw [ShortComplex.moduleCat_exact_iff]
+    intro x hx
+    have hx' : (Additive.toMul x : IdeleGroup L) ∈
+        (QuotientGroup.mk' (IdeleGroup.principalSubgroup L)).ker := hx
+    rw [QuotientGroup.ker_mk'] at hx'
+    obtain ⟨u, hu⟩ := hx'
+    exact ⟨Additive.ofMul u, hu⟩
+  mono_f := (Rep.mono_iff_injective _).2 fun _ _ h ↦
+    Additive.toMul.injective (IdeleGroup.unitEmbedding_injective L (congrArg Additive.toMul h))
+  epi_g := (Rep.epi_iff_surjective _).2
+    (QuotientGroup.mk_surjective (s := IdeleGroup.principalSubgroup L))
 
 /-- `J_K → J_L` maps principal idèles to principal idèles: the principal idèle of `x ∈ Kˣ` goes to
 that of `x ∈ Lˣ` (`AdeleRing.map_algebraMap`). (NSW VIII §1.) -/
@@ -778,8 +1116,93 @@ def IdeleClassGroup.galRepInvariantsEquiv [IsGlobalField K] [IsGlobalField L]
       Additive (IdeleClassGroup K) →+ classInv (IdeleClassGroup.galRep K L))
     sorry).symm
 
+end IsGlobalField
+
+/-! ### The idèlic norm
+
+For `L / K` finite, the idèlic norm `N_{L/K} : J_L → J_K` is
+`(Nα)_v = ∏_{w ∣ v} N_{L_w/K_v}(α_w)`, a finite product (`IsGlobalField.Place.finite_comap_eq`). It
+lands in `J_K` because the local norm of an integer is an integer
+(`IsGlobalField.Place.norm_mem_integers`) and almost all components of an idèle are units
+(`IsGlobalField.Place.eventually_forall_comap_eq`). -/
+
+namespace IsDedekindDomain.HeightOneSpectrum
+
+variable {A : Type*} (K L : Type*) {B : Type*} [CommRing A] [IsDedekindDomain A] [CommRing B]
+  [IsDedekindDomain B] [Algebra A B] [Module.IsTorsionFree A B] [Field K] [Field L] [Algebra K L]
+  [Algebra A K] [IsFractionRing A K] [Algebra A L] [IsScalarTower A K L] [Algebra B L]
+  [IsFractionRing B L] [IsScalarTower A B L] (v : HeightOneSpectrum A) (w : HeightOneSpectrum B)
+  [w.asIdeal.LiesOver v.asIdeal]
+
+/-- For height-one primes `w ∣ v` of Dedekind domains with `L / K` finite, the local norm
+`N_{L_w/K_v}` maps `𝒪_w` into `𝒪_v`: an element of `𝒪_w` is integral over `𝒪_v`, `𝒪_w` being
+a finite `𝒪_v`-module (`adicCompletionIntegers.moduleFinite_of_liesOver`), so its norm is integral
+over `𝒪_v` (Mathlib's `Algebra.isIntegral_norm`, which needs no separability), and the valuation
+ring `𝒪_v` is integrally closed in `K_v` (`ValuationSubring.mem_of_isIntegral`). (NSW VIII §1,
+implicit in the definition of the norm of idèles: `N_{K_𝔓|k_𝔭} U_𝔓 ⊆ U_𝔭`.) -/
+-- blueprint: def:idele-norm-map
+theorem adicCompletion.norm_mem_adicCompletionIntegers [FiniteDimensional K L]
+    {x : w.adicCompletion L} (hx : x ∈ w.adicCompletionIntegers L) :
+    letI := adicCompletion.algebraOfLiesOver K L v w
+    Algebra.norm (v.adicCompletion K) x ∈ v.adicCompletionIntegers K := by
+  let := adicCompletion.algebraOfLiesOver K L v w
+  let := adicCompletionIntegers.algebraOfLiesOver K L v w
+  have := adicCompletionIntegers.moduleFinite_of_liesOver K L v w
+  have : IsScalarTower (v.adicCompletionIntegers K) (v.adicCompletion K) (w.adicCompletion L) :=
+    .of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower (v.adicCompletionIntegers K) (w.adicCompletionIntegers L)
+      (w.adicCompletion L) := .of_algebraMap_eq fun _ ↦ rfl
+  have hint : IsIntegral (v.adicCompletionIntegers K) x :=
+    (Algebra.IsIntegral.isIntegral (R := v.adicCompletionIntegers K)
+      (⟨x, hx⟩ : w.adicCompletionIntegers L)).map
+      (IsScalarTower.toAlgHom (v.adicCompletionIntegers K) (w.adicCompletionIntegers L)
+        (w.adicCompletion L))
+  exact ValuationSubring.mem_of_isIntegral _ (fun s ↦ s.property)
+    (Algebra.isIntegral_norm (v.adicCompletion K) hint)
+
+end IsDedekindDomain.HeightOneSpectrum
+
+namespace IsGlobalField
+
+variable {K L : Type} [Field K] [Field L] [Algebra K L]
+
+/-- For places `w ∣ v`, the local norm `N_{L_w/K_v}` maps `𝒪_w` into `𝒪_v`:
+`HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers` for the discrete valuation rings
+`v`, `w` at finite places, while `𝒪_v = K_v` at infinite places. (NSW VIII §1, implicit.) -/
+-- blueprint: def:idele-norm-map
+theorem Place.norm_mem_integers [FiniteDimensional K L] {v : Place K} {w : Place L}
+    [w.LiesOver v] {x : w.completion} (hx : x ∈ w.integers) :
+    Algebra.norm v.completion x ∈ v.integers := by
+  obtain ⟨rfl⟩ := ‹w.LiesOver v›
+  rcases w with w | w
+  · let := FinitePlace.algebraOfLiesOver (w.comap K) w
+    exact IsDedekindDomain.HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers K L
+      (w.comap K).toHeightOneSpectrum w.toHeightOneSpectrum hx
+  · trivial
+
+/-- What holds at almost all places of `L` holds, at almost all places `v` of `K`, at every place
+`w ∣ v`: the places `v` with a bad `w ∣ v` are among the restrictions of the finitely many bad
+places of `L`. (Not in NSW; bookkeeping.) -/
+-- blueprint: def:idele-norm-map
+theorem Place.eventually_forall_comap_eq [Algebra.IsAlgebraic K L] {p : Place L → Prop}
+    (h : ∀ᶠ w in Filter.cofinite, p w) :
+    ∀ᶠ v in Filter.cofinite, ∀ w : Place L, w.comap K = v → p w := by
+  refine Filter.eventually_cofinite.2
+    (((Filter.eventually_cofinite.1 h).image (comap K)).subset fun v hv ↦ ?_)
+  simp only [Set.mem_ofPred_eq, not_forall] at hv
+  obtain ⟨w, hw, hpw⟩ := hv
+  exact ⟨w, hpw, hw⟩
+
+variable (K L)
+
 /-- The **idèlic norm** `N_{L/K} : J_L → J_K`, `(Nα)_v = ∏_{w ∣ v} N_{L_w/K_v}(α_w)` (a finite
-product). (NSW VIII §1.) -/
+product, `Place.finite_comap_eq`), pinned by `IdeleGroup.norm_apply`. (NSW VIII §1: the norm map
+`N_{K|k} : I_K → I_k`.)
+
+Almost all components of `α` and of `α⁻¹` are integral (`Place.eventually_forall_comap_eq`), and the
+local norms preserve the integers (`Place.norm_mem_integers`), so the families `(Nα)_v` and
+`(Nα)_v⁻¹` are adèles; multiplicativity is that of the local norms (`finprod_mul_distrib` over the
+finite sets of places `w ∣ v`). -/
 -- blueprint: def:idele-norm-map
 def IdeleGroup.norm [FiniteDimensional K L] : IdeleGroup L →* IdeleGroup K where
   toFun α :=
@@ -788,23 +1211,367 @@ def IdeleGroup.norm [FiniteDimensional K L] : IdeleGroup L →* IdeleGroup K whe
         haveI : w.val.LiesOver v := ⟨w.property⟩
         Units.map (Algebra.norm v.completion : w.val.completion →* v.completion)
           (IdeleGroup.component L w.val α)
-    ⟨⟨fun v => (n v : v.completion), sorry⟩, ⟨fun v => ((n v)⁻¹ : (v.completion)ˣ), sorry⟩,
-      sorry, sorry⟩
-  map_one' := sorry
-  map_mul' := sorry
+    ⟨⟨fun v => (n v : v.completion), by
+      refine (Place.eventually_forall_comap_eq (K := K) (α : AdeleRing L).property).mono
+        fun v hv => ?_
+      refine finprod_induction (fun u : (v.completion)ˣ => (u : v.completion) ∈ v.integers)
+        (by simp) (fun x y hx hy => by simp only [Units.val_mul]; exact mul_mem hx hy)
+        fun w => ?_
+      have : w.val.LiesOver v := ⟨w.property⟩
+      exact Place.norm_mem_integers (hv w.val w.property)⟩,
+      ⟨fun v => ((n v)⁻¹ : (v.completion)ˣ), by
+      refine (Place.eventually_forall_comap_eq (K := K) (↑α⁻¹ : AdeleRing L).property).mono
+        fun v hv => ?_
+      refine finprod_induction (fun u : (v.completion)ˣ => (↑u⁻¹ : v.completion) ∈ v.integers)
+        (by simp) (fun x y hx hy => by simp only [mul_inv_rev, Units.val_mul]; exact mul_mem hy hx)
+        fun w => ?_
+      have : w.val.LiesOver v := ⟨w.property⟩
+      rw [← map_inv, ← map_inv]
+      exact Place.norm_mem_integers (hv w.val w.property)⟩,
+      Subtype.ext <| funext fun v => Units.mul_inv (n v),
+      Subtype.ext <| funext fun v => Units.inv_mul (n v)⟩
+  map_one' := by
+    refine Units.ext (Subtype.ext (funext fun v => ?_))
+    simp only [map_one, finprod_one]
+    rfl
+  map_mul' α β := by
+    refine Units.ext (Subtype.ext (funext fun v => ?_))
+    have : Finite {w : Place L // w.comap K = v} := (Place.finite_comap_eq (L := L) v).to_subtype
+    simp only [map_mul]
+    rw [finprod_mul_distrib (Set.toFinite _) (Set.toFinite _)]
+    rfl
 
-/-- The idèlic norm extends the field norm: `N_{L/K}(x) = N_{L/K}(x)` for principal idèles. -/
+/-- The idèlic norm componentwise: `(Nα)_v = ∏_{w ∣ v} N_{L_w/K_v}(α_w)`. (NSW VIII §1.) -/
+-- blueprint: def:idele-norm-map
+theorem IdeleGroup.norm_apply [FiniteDimensional K L] (α : IdeleGroup L) (v : Place K) :
+    (IdeleGroup.norm K L α : AdeleRing K) v =
+      ∏ᶠ w : {w : Place L // w.comap K = v},
+        haveI : w.val.LiesOver v := ⟨w.property⟩
+        Algebra.norm v.completion ((α : AdeleRing L) w.val) := by
+  have : Finite {w : Place L // w.comap K = v} := (Place.finite_comap_eq (L := L) v).to_subtype
+  exact (Units.coeHom v.completion).map_finprod (Set.toFinite _)
+
+end IsGlobalField
+
+/-! ### The idèlic norm extends the field norm
+
+For a place `v` of `K`, `K_v ⊗_K L ≅ ∏_{w ∣ v} L_w`, whence
+`N_{L/K}(x) = ∏_{w ∣ v} N_{L_w/K_v}(x)` in `K_v` (`IsGlobalField.Place.algebraMap_norm_eq_finprod`).
+The proof does not form the tensor product. The images in `∏_{w ∣ v} L_w` of a `K`-basis of `L` span
+it over `K_v`: their span is finite-dimensional, hence closed
+(`IsGlobalField.Place.isClosed_of_finiteDimensional`: `K_v` is a complete nontrivially normed
+field), and contains the image of `L`, which is dense by weak approximation
+(`IsGlobalField.Place.denseRange_algebraMap_pi_comap_eq`). They are
+`[L : K] = ∑_{w ∣ v} [L_w : K_v]` many (`IsGlobalField.Place.finsum_finrank_completion_eq`,
+`thm:local-degree`), so they form a `K_v`-basis, in which multiplication by `x ∈ L` has the matrix
+of multiplication by `x` on `L` (`Algebra.norm_algebraMap_eq_of_span_eq_top`); and the norm on a
+finite product of algebras is the product of the norms (`Algebra.norm_pi`, from the dependent block
+diagonal determinant `LinearMap.det_piMap`, `Matrix.det_blockDiagonal'`). -/
+
+/-- The determinant of a block diagonal matrix whose blocks have varying sizes is the product of the
+determinants of the blocks: the dependent version of Mathlib's `Matrix.det_blockDiagonal`, from
+`Matrix.BlockTriangular.det_fintype` for any linear order on the set of blocks. (Not in NSW;
+standard.) -/
+-- blueprint: def:idele-norm-map
+theorem Matrix.det_blockDiagonal' {R o : Type*} [CommRing R] [Fintype o] [DecidableEq o]
+    {m' : o → Type*} [∀ i, Fintype (m' i)] [∀ i, DecidableEq (m' i)]
+    (M : ∀ i, Matrix (m' i) (m' i) R) :
+    (blockDiagonal' M).det = ∏ k, (M k).det := by
+  let : LinearOrder o := LinearOrder.lift' (Fintype.equivFin o) (Fintype.equivFin o).injective
+  rw [(blockTriangular_blockDiagonal' M).det_fintype]
+  refine Fintype.prod_congr _ _ fun k => ?_
+  rw [← Matrix.det_reindex_self (Equiv.sigmaSubtype k)]
+  congr 1
+  ext i j
+  simp only [toSquareBlock_def, reindex_apply, submatrix_apply]
+  exact blockDiagonal'_apply_eq M k i j
+
+/-- The determinant of a "block diagonal" endomorphism `LinearMap.piMap f` of a finite product of
+finite free modules is the product of the determinants of the blocks: the dependent version of
+Mathlib's `LinearMap.det_pi`. In the product basis `Pi.basis` its matrix is the block diagonal
+matrix of the matrices of the `f i` (`Matrix.det_blockDiagonal'`). (Not in NSW; standard.) -/
+-- blueprint: def:idele-norm-map
+theorem LinearMap.det_piMap {R ι : Type*} [CommRing R] [Fintype ι] {M : ι → Type*}
+    [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)] [∀ i, Module.Free R (M i)]
+    [∀ i, Module.Finite R (M i)] (f : ∀ i, M i →ₗ[R] M i) :
+    (LinearMap.piMap f).det = ∏ i, (f i).det := by
+  classical
+  let b i := Module.Free.chooseBasis R (M i)
+  have : LinearMap.toMatrix (Pi.basis b) (Pi.basis b) (LinearMap.piMap f) =
+      Matrix.blockDiagonal' fun i => LinearMap.toMatrix (b i) (b i) (f i) := by
+    ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
+    simp only [LinearMap.toMatrix_apply, Pi.basis_apply, Pi.basis_repr, LinearMap.coe_piMap,
+      Matrix.blockDiagonal'_apply]
+    by_cases h : i₁ = j₁
+    · subst h
+      simp
+    · simp [h]
+  rw [← LinearMap.det_toMatrix (Pi.basis b), this, Matrix.det_blockDiagonal']
+  simp only [LinearMap.det_toMatrix]
+
+/-- The norm of a finite product of finite free algebras is the product of the norms:
+`N_{∏ S_i/R}((x_i)_i) = ∏_i N_{S_i/R}(x_i)` (`LinearMap.det_piMap`). (Not in NSW; standard.) -/
+-- blueprint: def:idele-norm-map
+theorem Algebra.norm_pi {R ι : Type*} [CommRing R] [Fintype ι] {S : ι → Type*}
+    [∀ i, CommRing (S i)] [∀ i, Algebra R (S i)] [∀ i, Module.Free R (S i)]
+    [∀ i, Module.Finite R (S i)] (x : ∀ i, S i) :
+    Algebra.norm R x = ∏ i, Algebra.norm R (x i) := by
+  have : Algebra.lmul R (∀ i, S i) x = LinearMap.piMap fun i => Algebra.lmul R (S i) (x i) := by
+    ext y i
+    simp
+  simp only [Algebra.norm_apply, this, LinearMap.det_piMap]
+
+/-- For field extensions `L / K`, `F / K` and an algebra `E` over `F` and over `L` on which the two
+maps from `K` agree, the image in `E` of `l ∈ L` is the `F`-combination of the images of a `K`-basis
+`b` of `L`, with coefficients the coordinates of `l` mapped to `F`. (Not in NSW; standard.) -/
+-- blueprint: def:idele-norm-map
+theorem Module.Basis.algebraMap_eq_sum_smul {K L F E : Type*} [Field K] [Field L] [Field F]
+    [Algebra K L] [Algebra K F] [CommRing E] [Algebra F E] [Algebra L E]
+    (hcomp : ∀ k : K, algebraMap F E (algebraMap K F k) = algebraMap L E (algebraMap K L k))
+    {ι : Type*} [Fintype ι] (b : Module.Basis ι K L) (l : L) :
+    algebraMap L E l = ∑ j, algebraMap K F (b.repr l j) • algebraMap L E (b j) := by
+  conv_lhs => rw [← b.sum_repr l]
+  rw [map_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Algebra.smul_def, map_mul, ← hcomp, ← Algebra.smul_def]
+
+/-- In the setting of `Module.Basis.algebraMap_eq_sum_smul` with `L / K` finite, the `F`-span of
+the image of `L` in `E` is finite-dimensional: it is spanned by the images of a `K`-basis of `L`.
+(Not in NSW; standard.) -/
+-- blueprint: def:idele-norm-map
+theorem Algebra.finiteDimensional_span_range_algebraMap {K L F E : Type*} [Field K] [Field L]
+    [Field F] [Algebra K L] [Algebra K F] [FiniteDimensional K L] [CommRing E] [Algebra F E]
+    [Algebra L E]
+    (hcomp : ∀ k : K, algebraMap F E (algebraMap K F k) = algebraMap L E (algebraMap K L k)) :
+    FiniteDimensional F (Submodule.span F (Set.range (algebraMap L E))) := by
+  let b := Module.finBasis K L
+  have : Submodule.span F (Set.range (algebraMap L E)) =
+      Submodule.span F (Set.range fun j => algebraMap L E (b j)) := by
+    refine le_antisymm (Submodule.span_le.2 ?_) (Submodule.span_mono ?_)
+    · rintro _ ⟨l, rfl⟩
+      rw [SetLike.mem_coe, b.algebraMap_eq_sum_smul hcomp l]
+      exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
+    · rintro _ ⟨j, rfl⟩
+      exact ⟨b j, rfl⟩
+  rw [this]
+  exact FiniteDimensional.span_of_finite F (Set.finite_range _)
+
+/-- **Norms along a base change.** Let `L / K` be finite, `F / K` a field extension and `E` an
+algebra over `F` and over `L` on which the two maps from `K` agree. If the image of `L` spans `E`
+over `F` and `[E : F] = [L : K]` (i.e. `F ⊗_K L → E` is an isomorphism), then
+`N_{E/F}(x) = N_{L/K}(x)` for `x ∈ L`: the images of a `K`-basis of `L` are a spanning family of
+`[E : F]` vectors, hence an `F`-basis of `E`, in which multiplication by `x` has the matrix of
+multiplication by `x` on `L`. (Not in NSW; standard.) -/
+-- blueprint: def:idele-norm-map
+theorem Algebra.norm_algebraMap_eq_of_span_eq_top {K L F E : Type*} [Field K] [Field L]
+    [Field F] [Algebra K L] [Algebra K F] [FiniteDimensional K L] [CommRing E] [Algebra F E]
+    [Algebra L E]
+    (hcomp : ∀ k : K, algebraMap F E (algebraMap K F k) = algebraMap L E (algebraMap K L k))
+    (hspan : Submodule.span F (Set.range (algebraMap L E)) = ⊤)
+    (hdim : Module.finrank F E = Module.finrank K L) (x : L) :
+    Algebra.norm F (algebraMap L E x) = algebraMap K F (Algebra.norm K x) := by
+  classical
+  let b := Module.finBasis K L
+  have hsum := b.algebraMap_eq_sum_smul hcomp
+  have hle : ⊤ ≤ Submodule.span F (Set.range fun j => algebraMap L E (b j)) := by
+    rw [← hspan, Submodule.span_le]
+    rintro _ ⟨l, rfl⟩
+    rw [SetLike.mem_coe, hsum l]
+    exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
+  let B := basisOfTopLeSpanOfCardEqFinrank (fun j => algebraMap L E (b j)) hle
+    (by rw [Fintype.card_fin, hdim])
+  have hB (l : L) (j) : B.repr (algebraMap L E l) j = algebraMap K F (b.repr l j) := by
+    have : algebraMap L E l = ∑ j, algebraMap K F (b.repr l j) • B j := by
+      rw [hsum l]
+      simp [B]
+    rw [this, B.repr_sum_self]
+  have hmat : Algebra.leftMulMatrix B (algebraMap L E x) =
+      (algebraMap K F).mapMatrix (Algebra.leftMulMatrix b x) := by
+    ext k j
+    rw [Algebra.leftMulMatrix_eq_repr_mul, RingHom.mapMatrix_apply, Matrix.map_apply,
+      Algebra.leftMulMatrix_eq_repr_mul]
+    simp only [B, coe_basisOfTopLeSpanOfCardEqFinrank, ← map_mul, hB]
+  rw [Algebra.norm_eq_matrix_det b, RingHom.map_det, ← hmat, ← Algebra.norm_eq_matrix_det B]
+
+namespace IsGlobalField.Place
+
+open scoped WithZero in
+/-- A finite-dimensional subspace of a Hausdorff topological vector space over a completion `K_v` is
+closed: `K_v` is a complete nontrivially normed field inducing its topology (a rank-one
+normalisation `‖x‖ = 2 ^ (-v(x))` of its discrete valuation at a finite place, inside the proof
+only; the absolute value of the infinite place, for which `‖2‖ = 2`), so Mathlib's
+`Submodule.isClosed_of_finiteDimensional` applies. (Not in NSW; standard.) -/
+-- blueprint: def:idele-norm-map
+theorem isClosed_of_finiteDimensional {K : Type*} [Field K] (v : Place K) {E : Type*}
+    [AddCommGroup E] [TopologicalSpace E] [IsTopologicalAddGroup E] [T2Space E]
+    [hE : Module v.completion E] [hcont : ContinuousSMul v.completion E]
+    (W : Submodule v.completion E) [hW : FiniteDimensional v.completion W] :
+    IsClosed (W : Set E) := by
+  rcases v with v | v
+  · let : (Valued.v : Valuation v.completion ℤᵐ⁰).RankOne :=
+      Valuation.IsRankOneDiscrete.rankOne _ (e := 2) one_lt_two
+    let : NontriviallyNormedField v.completion :=
+      Valued.toNontriviallyNormedField v.completion ℤᵐ⁰
+    let : Module v.completion E := hE
+    have : ContinuousSMul v.completion E := hcont
+    let W' : Submodule v.completion E := W
+    have : FiniteDimensional v.completion W' := hW
+    exact Submodule.isClosed_of_finiteDimensional (𝕜 := v.completion) W'
+  · have hiso := NumberField.InfinitePlace.Completion.isometry_extensionEmbedding v
+    have h2 : ‖(2 : v.Completion)‖ = 2 := by
+      rw [← hiso.norm_map_of_map_zero (map_zero _), map_ofNat, Complex.norm_ofNat]
+    let : NontriviallyNormedField v.Completion :=
+      .ofNormNeOne ⟨2, fun h => by simp [h] at h2, by rw [h2]; norm_num⟩
+    let : Module v.Completion E := hE
+    have : ContinuousSMul v.Completion E := hcont
+    let W' : Submodule v.Completion E := W
+    have : FiniteDimensional v.Completion W' := hW
+    exact Submodule.isClosed_of_finiteDimensional (𝕜 := v.Completion) W'
+
+variable {K L : Type} [Field K] [Field L] [Algebra K L]
+
+/-- `L` is dense in `∏_{w ∣ v} L_w` for a place `v` of `K` and `L / K` finite: weak approximation
+for `L` at the finitely many places over `v` (`denseRange_algebraMap_pi_completion`,
+`Place.finite_comap_eq`). (Not in NSW; standard.) -/
+-- blueprint: def:idele-norm-map
+theorem denseRange_algebraMap_pi_comap_eq [IsGlobalField L] [FiniteDimensional K L]
+    (v : Place K) :
+    DenseRange fun (x : L) (w : {w : Place L // w.comap K = v}) =>
+      algebraMap L w.val.completion x := by
+  let S := (finite_comap_eq (L := L) v).toFinset
+  let g : (∀ w : S, (w : Place L).completion) →
+      ∀ w : {w : Place L // w.comap K = v}, w.val.completion :=
+    fun y w => y ⟨w.val, (Set.Finite.mem_toFinset _).2 w.property⟩
+  have hg : Continuous g := continuous_pi fun w => continuous_apply _
+  have hgs : Function.Surjective g := fun z =>
+    ⟨fun w => z ⟨w.val, (Set.Finite.mem_toFinset _).1 w.property⟩, rfl⟩
+  exact hgs.denseRange.comp (denseRange_algebraMap_pi_completion L S) hg
+
+/-- `∑_{w ∣ v} [L_w : K_v] = [L : K]`, as a sum over the subtype of the places over `v`
+(`Place.sum_localDegree_eq`). (NSW VIII §1, used in the proof of (8.1.10).) -/
+-- blueprint: def:idele-norm-map
+theorem finsum_finrank_completion_eq [IsGlobalField K] [FiniteDimensional K L] (v : Place K) :
+    ∑ᶠ w : {w : Place L // w.comap K = v},
+      (haveI : w.val.LiesOver v := ⟨w.property⟩
+      Module.finrank v.completion w.val.completion) = Module.finrank K L := by
+  rw [← sum_localDegree_eq v, ← finsum_subtype_eq_finsum_cond]
+  refine finsum_congr fun w => ?_
+  have : w.val.LiesOver v := ⟨w.property⟩
+  exact (localDegree_eq_finrank w.val v).symm
+
+/-- **The norm is the product of the local norms**: for `L / K` finite, `x ∈ L` and a place `v`
+of `K`, `N_{L/K}(x) = ∏_{w ∣ v} N_{L_w/K_v}(x)` in `K_v`. (NSW VIII §1, where
+`L ⊗_K K_v = ∏_{w ∣ v} L_w`. Deviation: `L / K` need not be separable, and the tensor product is not
+formed.)
+
+`Algebra.norm_algebraMap_eq_of_span_eq_top` for `E = ∏_{w ∣ v} L_w`: the image of `L` spans `E`
+over `K_v`, its span being finite-dimensional (`Algebra.finiteDimensional_span_range_algebraMap`),
+hence closed (`isClosed_of_finiteDimensional`), and dense (`denseRange_algebraMap_pi_comap_eq`), and
+`[E : K_v] = ∑_{w ∣ v} [L_w : K_v] = [L : K]` (`finsum_finrank_completion_eq`); then
+`Algebra.norm_pi`. -/
+-- blueprint: def:idele-norm-map
+theorem algebraMap_norm_eq_finprod [IsGlobalField K] [IsGlobalField L] [FiniteDimensional K L]
+    (v : Place K) (x : L) :
+    algebraMap K v.completion (Algebra.norm K x) =
+      ∏ᶠ w : {w : Place L // w.comap K = v},
+        haveI : w.val.LiesOver v := ⟨w.property⟩
+        Algebra.norm v.completion (algebraMap L w.val.completion x) := by
+  have : Finite {w : Place L // w.comap K = v} := (finite_comap_eq (L := L) v).to_subtype
+  let : Fintype {w : Place L // w.comap K = v} := Fintype.ofFinite _
+  have (w : {w : Place L // w.comap K = v}) : w.val.LiesOver v := ⟨w.property⟩
+  have hcomp (k : K) :
+      algebraMap v.completion (∀ w : {w : Place L // w.comap K = v}, w.val.completion)
+        (algebraMap K v.completion k) =
+      algebraMap L (∀ w : {w : Place L // w.comap K = v}, w.val.completion) (algebraMap K L k) :=
+    funext fun w => algebraMap_completion_algebraMap v w.val k
+  have hspan : Submodule.span v.completion (Set.range (algebraMap L
+      (∀ w : {w : Place L // w.comap K = v}, w.val.completion))) = ⊤ := by
+    have := Algebra.finiteDimensional_span_range_algebraMap hcomp
+    refine eq_top_iff.2 fun y _ => ?_
+    exact (isClosed_of_finiteDimensional v _).closure_subset_iff.2 Submodule.subset_span
+      (denseRange_algebraMap_pi_comap_eq v y)
+  have hdim : Module.finrank v.completion
+      (∀ w : {w : Place L // w.comap K = v}, w.val.completion) = Module.finrank K L := by
+    rw [Module.finrank_pi_fintype, ← finsum_eq_sum_of_fintype]
+    exact finsum_finrank_completion_eq v
+  rw [finprod_eq_prod_of_fintype, ← Algebra.norm_algebraMap_eq_of_span_eq_top hcomp hspan hdim,
+    Algebra.norm_pi]
+  rfl
+
+end IsGlobalField.Place
+
+namespace IsGlobalField
+
+variable (K L : Type) [Field K] [Field L] [Algebra K L]
+
+/-- The idèlic norm extends the field norm: `N_{L/K}` maps the principal idèle of `x ∈ Lˣ` to the
+principal idèle of `N_{L/K}(x) ∈ Kˣ`, componentwise `Place.algebraMap_norm_eq_finprod`.
+(NSW VIII §1.) -/
 -- blueprint: def:idele-norm-map
 theorem IdeleGroup.norm_unitEmbedding [IsGlobalField K] [IsGlobalField L]
     [FiniteDimensional K L] (x : Lˣ) :
     IdeleGroup.norm K L (IdeleGroup.unitEmbedding L x) =
       IdeleGroup.unitEmbedding K (Units.map (Algebra.norm K : L →* K) x) :=
-  sorry
+  Units.ext <| Subtype.ext <| funext fun v =>
+    (IdeleGroup.norm_apply K L _ v).trans (Place.algebraMap_norm_eq_finprod v (x : L)).symm
 
-/-- The norm `N_{L/K} : C_L → C_K` induced by the idèlic norm. -/
+/-- The norm `N_{L/K} : C_L → C_K` induced by the idèlic norm, which maps `Lˣ` into `Kˣ`
+(`IdeleGroup.norm_unitEmbedding`). (NSW VIII §1.) -/
 -- blueprint: def:idele-norm-map
 def IdeleClassGroup.norm [IsGlobalField K] [IsGlobalField L] [FiniteDimensional K L] :
     IdeleClassGroup L →* IdeleClassGroup K :=
-  QuotientGroup.map _ _ (IdeleGroup.norm K L) sorry
+  QuotientGroup.map _ _ (IdeleGroup.norm K L) <| by
+    rintro _ ⟨x, rfl⟩
+    exact ⟨Units.map (Algebra.norm K : L →* K) x, (IdeleGroup.norm_unitEmbedding K L x).symm⟩
+
+/-- **Transitivity of the idèlic norm** in a tower `K ⊆ K' ⊆ L` of finite extensions:
+`N_{K'/K} ∘ N_{L/K'} = N_{L/K}` on `J_L`. (Not stated separately in NSW; standard.)
+
+At a place `v` of `K`, grouping the places `w ∣ v` of `L` by their restrictions `u = w|_{K'}`
+(`Place.comap_comap`, Mathlib's `Equiv.sigmaSubtypeFiberEquivSubtype`) turns
+`∏_{u ∣ v} N_{K'_u/K_v}(∏_{w ∣ u} N_{L_w/K'_u}(α_w))` into `∏_{w ∣ v} N_{L_w/K_v}(α_w)`, by
+Mathlib's `Algebra.norm_norm` for the scalar tower `K_v ⊆ K'_u ⊆ L_w`
+(`Place.isScalarTower_completion`). -/
+-- blueprint: def:idele-norm-map
+theorem IdeleGroup.norm_norm (K' : Type) [Field K'] [Algebra K K'] [Algebra K' L]
+    [IsScalarTower K K' L] [FiniteDimensional K K'] [FiniteDimensional K' L]
+    [FiniteDimensional K L] (α : IdeleGroup L) :
+    IdeleGroup.norm K K' (IdeleGroup.norm K' L α) = IdeleGroup.norm K L α := by
+  refine Units.ext (DFunLike.ext _ _ fun v => ?_)
+  have : Finite {u : Place K' // u.comap K = v} := (Place.finite_comap_eq (L := K') v).to_subtype
+  have : Finite {w : Place L // w.comap K = v} := (Place.finite_comap_eq (L := L) v).to_subtype
+  have (u : Place K') : Finite {w : Place L // w.comap K' = u} :=
+    (Place.finite_comap_eq (L := L) u).to_subtype
+  let : Fintype {u : Place K' // u.comap K = v} := Fintype.ofFinite _
+  let : Fintype {w : Place L // w.comap K = v} := Fintype.ofFinite _
+  let (u : Place K') : Fintype {w : Place L // w.comap K' = u} := Fintype.ofFinite _
+  -- the places `w ∣ v` of `L`, grouped by `u = w|_{K'}`
+  let e := Equiv.sigmaSubtypeFiberEquivSubtype (Place.comap K' : Place L → Place K')
+    (p := fun w => w.comap K = v) (q := fun u => u.comap K = v)
+    (fun w => by rw [Place.comap_comap])
+  rw [IdeleGroup.norm_apply, IdeleGroup.norm_apply, finprod_eq_prod_of_fintype,
+    finprod_eq_prod_of_fintype, ← Fintype.prod_equiv e (fun p =>
+      haveI : p.2.val.LiesOver v := ⟨(e p).property⟩
+      Algebra.norm v.completion ((α : AdeleRing L) p.2.val)) _ (fun _ => rfl), Fintype.prod_sigma]
+  refine Fintype.prod_congr _ _ fun u => ?_
+  have : u.val.LiesOver v := ⟨u.property⟩
+  rw [IdeleGroup.norm_apply, MonoidHom.map_finprod _ (Set.toFinite _),
+    finprod_eq_prod_of_fintype]
+  refine Fintype.prod_congr _ _ fun w => ?_
+  have : w.val.LiesOver u.val := ⟨w.property⟩
+  have : w.val.LiesOver v := ⟨(e ⟨u, w⟩).property⟩
+  exact Algebra.norm_norm
+
+/-- **Transitivity of the norm on idèle classes** in a tower `K ⊆ K' ⊆ L` of finite extensions:
+`N_{K'/K} ∘ N_{L/K'} = N_{L/K}` on `C_L`, from `IdeleGroup.norm_norm` on representatives. (Not
+stated separately in NSW; standard.) -/
+-- blueprint: def:idele-norm-map
+theorem IdeleClassGroup.norm_norm (K' : Type) [Field K'] [Algebra K K'] [Algebra K' L]
+    [IsScalarTower K K' L] [IsGlobalField K] [IsGlobalField K'] [IsGlobalField L]
+    [FiniteDimensional K K'] [FiniteDimensional K' L] [FiniteDimensional K L]
+    (x : IdeleClassGroup L) :
+    IdeleClassGroup.norm K K' (IdeleClassGroup.norm K' L x) = IdeleClassGroup.norm K L x := by
+  induction x using QuotientGroup.induction_on with
+  | H α => exact congrArg QuotientGroup.mk (IdeleGroup.norm_norm K L K' α)
 
 end IsGlobalField
