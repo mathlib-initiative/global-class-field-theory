@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-208-herbrand-s-units
 title: "Ch4 First inequality: Herbrand quotient of the S-units: h(G, L_Sˣ) = (∏ n_v)/n (hard node 3)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-205-lattice-herbrand-upstream
@@ -9,6 +9,10 @@ depends_on:
   - gcft-207-s-units-log-lattice
   - gcft-201-herbrand-induced-upstream
   - gcft-142-place-action-transitive
+  - gcft-173-tate-cohomology-pi-upstream
+  - gcft-203-s-units-rep
+  - gcft-148-decomposition-equiv-local-galois
+  - gcft-141-place-action
 summary: >
   Prove `IsGlobalField.herbrandG_sUnitsRep`.
 description: |
@@ -106,4 +110,60 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  gcft-208 worker (2026-11-23), DONE. `IsGlobalField.herbrandG_sUnitsRep` proved, statement
+  unchanged (1 sorry -> 0; census 188 -> 187 on the branch, 168 -> 167 on the merged tree with main
+  @227eb54). `#print axioms` of all 10 names of the node = [propext, Classical.choice, Quot.sound]:
+  NO sorryAx at all (the two former pending-upstream statements `herbrandG_coind`,
+  `herbrandG_eq_of_isZLattice` are CFT_clean declarations at the current pin, and the proof does not
+  reach the gateway `instIsNonarchimedeanLocalFieldAdicCompletion`), so the node got \leanok
+  (statement + proof) now.
+  Route (= the blueprint sketch): G permutes the finite set T = S_L, hence acts on R^T.
+  (a) `exists_isZLattice_herbrandG_sUnitsRep_mul`: phi : L_S^x x Z -> R^T, (a, k) |-> lambda(a) +
+  k(1,...,1) (L_S^x x Z = Mathlib's concrete biproduct `Rep.binaryBicone`); its kernel is finite
+  (coordinate sum = k #T by the product formula, then lambda(a) = 0 and
+  `finite_setOf_mem_sUnits_norm_sUnitsLogEmbedding_le`), its image is discrete (|k| <= 1,
+  ||lambda(a)|| <= 2 on the unit ball) and spans R^T (lambda spans H, (1,...,1) notin H); the quotient
+  Q = (L_S^x x Z)/ker phi embeds as a full lattice, h(Q) = h(L_S^x x Z) = h(L_S^x) h(Z) = h(L_S^x) n.
+  (b) `exists_isZLattice_herbrandG_eq_prod`: B = prod_{v in S} Coind_{G_{w_v}}^G Z (categorical
+  product; elements via `Limits.Concrete.productEquiv`), h(B) = prod n_v (`groupCohomology.herbrandG_pi`
+  from CFT_clean's `tateCohomologyPiIso`, `Place.herbrandG_coind_decompositionGroup` from
+  `herbrandG_coind` + local-cft's `herbrandGDefined_trivial_int_and_herbrandG_eq_card` +
+  `Place.natCard_decompositionGroup`: #G_w = [L_w:K_v] at every place, via `restrictGal`), embedded by
+  x |-> (x_{w|K}(tau_w^-1))_w with tau_w w_{w|K} = w: equivariant, injective, image Z^T.
+  (c) the main theorem compares the two lattices by CFT_clean's `herbrandG_eq_of_isZLattice`.
+  New declarations (all anchored `-- blueprint: thm:herbrand-s-units`, all in the node's \lean{}):
+  `IsGlobalField.exists_isZLattice_herbrandG_sUnitsRep_mul`, `IsGlobalField.exists_isZLattice_herbrandG_eq_prod`,
+  `IsGlobalField.Place.herbrandG_coind_decompositionGroup`, `IsGlobalField.Place.natCard_decompositionGroup`,
+  `groupCohomology.herbrandG_pi`, `groupCohomology.herbrandG_quotient_of_finite`,
+  `groupCohomology.herbrandG_prod`, `Rep.subtype_comp_mkQ`, `Rep.shortExact_subtype_mkQ`.
+  Dependency-shaped notes for the reviewer: the two `Rep` lemmas are Mathlib-shaped ->
+  `dashboard/upstream-suggestions.md` S55 (filed as S54 on the branch; main's gcft-316 took S54 at the
+  merge; import-minimal module probe + `exact?` gap run). The three `groupCohomology` lemmas are pure
+  Herbrand-quotient algebra on CFT_clean's `herbrandG` (spec brief §4 row "herbrandG ... commutes with
+  finite products") = CFT_clean migration candidates, built in-repo like gcft-195's
+  `herbrandG_ofAlgebraAutOnUnits_eq_natCard_groupCohomology_two` (no dependency declaration is copied;
+  no proposal filed, nothing here waits on one). No new import beyond two PRIVATE imports of
+  SUnitsHerbrand.lean (CFT `TateCohomology.Products`, local-cft `InvariantMap.Order`, proofs only).
+  Debt: 0 strict markers, 0 soft (`change`/`convert`) added (the module has none); 0 own-module warnings.
+  The `Rep` lemmas are stated over an arbitrary commutative ring k on purpose: over Z, instance
+  synthesis on a subrepresentation's carrier finds `AddCommGroup.toIntModule`, not the Rep's own
+  `Module Z` (not defeq for an abstract Rep), so `Representation.IntertwiningMap.ext`/`ext` fail there.
+  Blueprint: node \leanok (statement + proof); proof \uses += def:herbrand, thm:tate-cohomology-pi,
+  def:galois-units-rep, def:s-units-rep, def:decomposition-group, thm:decomposition-equiv-local-galois
+  (depends_on += their task owners gcft-173, gcft-203, gcft-148, and gcft-141 through the sorry-free
+  def:decomposition-group; all complete). The hygiene follow-up (statement \uses +=
+  thm:place-action-transitive) was already on main. Statement/proof text rewritten to the formalised
+  proof; PDF overfull boxes 172 = main's (the node's one box, 6.8pt at the statement's first line, is
+  main's too), no undefined reference.
+  Validation (merged tree main @227eb54 + gcft-208): lake build green (11024 jobs, 0 own-module
+  warnings); `python3 scripts/blueprint_dag_check.py --lean` OK (1026 leanok names = 282 + 744);
+  uses walk (reviewer + deep, `--decl` on each of the node's 10 names): every edge direct /
+  same-node / reachable, 0 unreachable or unanchored from this node (the walk's overall FAIL is
+  pre-existing: 7 \lean{} names that are not constants of the root environment,
+  IsCyclotomicExtension.* / IsDecompositionField / IsKrasner.krasner / Set.unit*); gate: see the
+  final commit.
+  For the next tasks: gcft-209 (herbrand-idele-class) can use `herbrandG_sUnitsRep` directly;
+  gcft-202 (herbrand-s-ideles) gets `groupCohomology.herbrandG_pi` (finite products of Reps) for the
+  product over S.

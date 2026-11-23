@@ -96,12 +96,12 @@ The Herbrand quotient of `L_Sˣ` is computed by comparing two lattices in `ℝ^{
 unity; the permutation lattice is the categorical product `∏_{v ∈ S} Coind_{G_{w_v}}^G ℤ`, whose
 Herbrand quotient is computed by CFT_clean's `TateCohomology.tateCohomologyPiIso` and Shapiro
 (`groupCohomology.herbrandG_coind`), and whose elements are handled through
-`CategoryTheory.Limits.Concrete.productEquiv`. The general lemmas on `Rep` are stated over an
-arbitrary commutative ring `k`: over `ℤ`, instance synthesis on the carrier of a subrepresentation
-finds `AddCommGroup.toIntModule` rather than the representation's own `Module ℤ` structure, and the
-two are not definitionally equal for an abstract `Rep ℤ G`. The `groupCohomology` lemmas are pure
-Herbrand-quotient algebra (candidates for CFT_clean's `FiniteCyclic/HerbrandG.lean`, spec brief §4:
-"`herbrandG` commutes with finite products").
+`CategoryTheory.Limits.Concrete.productEquiv`. The two general lemmas on `Rep` (upstream suggestion
+S55) are stated over an arbitrary commutative ring `k`: over `ℤ`, instance synthesis on the carrier
+of a subrepresentation finds `AddCommGroup.toIntModule` rather than the representation's own
+`Module ℤ` structure, and the two are not definitionally equal for an abstract `Rep ℤ G`. The
+`groupCohomology` lemmas are pure Herbrand-quotient algebra (candidates for CFT_clean's
+`FiniteCyclic/HerbrandG.lean`, spec brief §4: "`herbrandG` commutes with finite products").
 
 ## References
 
@@ -440,7 +440,7 @@ theorem sUnitsLogEmbedding_smul [IsGlobalField L] [FiniteDimensional K L] (T : F
     (Place.normalizedAbs_algebraMap_of_smul_eq σ (smul_inv_smul σ (w : Place L)) (x : L))
 
 /-- The inclusion of a subrepresentation `W` of a `G`-module `A` followed by the projection onto
-`A ⧸ W` is zero. (Not in NSW; standard.) -/
+`A ⧸ W` is zero. (Not in NSW; standard. Upstream suggestion S55.) -/
 -- blueprint: thm:herbrand-s-units
 theorem _root_.Rep.subtype_comp_mkQ {k G : Type*} [CommRing k] [Monoid G] (A : Rep k G)
     (W : Submodule k A) (hW : ∀ g, W ≤ W.comap (A.ρ g)) : A.subtype W hW ≫ A.mkQ W hW = 0 := by
@@ -449,7 +449,7 @@ theorem _root_.Rep.subtype_comp_mkQ {k G : Type*} [CommRing k] [Monoid G] (A : R
 
 /-- **`0 → W → A → A ⧸ W → 0` is short exact** for a subrepresentation `W` of a `G`-module `A`:
 exactness, injectivity and surjectivity are those of the underlying modules (the `Rep` form of
-Mathlib's `LinearMap.exact_subtype_mkQ`). (Not in NSW; standard.) -/
+Mathlib's `LinearMap.exact_subtype_mkQ`). (Not in NSW; standard. Upstream suggestion S55.) -/
 -- blueprint: thm:herbrand-s-units
 theorem _root_.Rep.shortExact_subtype_mkQ {k G : Type*} [CommRing k] [Monoid G] (A : Rep k G)
     (W : Submodule k A) (hW : ∀ g, W ≤ W.comap (A.ρ g)) :
