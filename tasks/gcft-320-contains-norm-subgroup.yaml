@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-320-contains-norm-subgroup
 title: "Ch9 Reciprocity/existence: Subgroups of C_K containing a norm group"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-180-idele-norm-map
@@ -72,4 +72,103 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session (2026-11-23, branch off main @aee7c6e, synced with main @cc3a56c): DONE.
+  - `IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.of_comap_norm` proved, signature UNCHANGED
+    from the blueprint-pinned scaffold. Route = the blueprint sketch / local-cft's
+    `LocalField.ContainsNormSubgroup.of_comap_norm` + `exists_intermediateField`: from
+    `N_{L/K'} C_L ≤ N_{K'/K}⁻¹(H)` with `L : IntermediateField K' K'ˢᵉᵖ` finite, `L / K` is finite
+    separable (`Module.Finite.trans`, `Algebra.IsSeparable.trans`, using the EXISTING instances
+    `IntermediateField.algebra'` `Algebra K ↥L` and `IsScalarTower K K' ↥L` — local-cft's local
+    `Algebra K L := ….toAlgebra` would add a second `Algebra K ↥L` here; in a probe with it, the
+    later instance searches timed out), so
+    `IsSepClosed.lift : ↥L →ₐ[K] Kˢᵉᵖ` exists; `M := IntermediateField.normalClosure K ↥L Kˢᵉᵖ`
+    (finite over `K` by Mathlib's `normalClosure.is_finiteDimensional`), and
+    `N_{M/K} = N_{K'/K} ∘ N_{L/K'} ∘ N_{M/L}` by two rewrites with the new transitivity lemma.
+    One local `let : Algebra ↥L ↥M := normalClosure.algebra K ↥L Kˢᵉᵖ` (Mathlib's own instance,
+    named explicitly): without it instance search for `Module ↥L ↥M` (and `Module.Finite ↥L ↥M`)
+    hits the default 20000 synth heartbeats (scratch probe; `↥L` is itself an intermediate field
+    of `K'ˢᵉᵖ`, with many candidate `SMul`/`Module` paths). It is not a seam (no
+    `attribute [local instance]`, no `set_option`), and it is the instance search would find.
+  - NEW sorry-free API (needed by the proof): `IsGlobalField.IdeleGroup.norm_norm` and
+    `IsGlobalField.IdeleClassGroup.norm_norm` — transitivity of the idèlic norm in a tower
+    `K ⊆ K' ⊆ L` of finite extensions, `N_{K'/K} (N_{L/K'} x) = N_{L/K} x`, on `J_L` (no
+    global-field hypothesis, like `IdeleGroup.norm`) and on `C_L`. Proof at a place `v`: the places
+    `w ∣ v` grouped by `w|_{K'}` (Mathlib's `Equiv.sigmaSubtypeFiberEquivSubtype` with
+    `Place.comap_comap`, `Fintype.prod_equiv`/`Fintype.prod_sigma`), `MonoidHom.map_finprod`, then
+    Mathlib's `Algebra.norm_norm` for `K_v ⊆ K'_u ⊆ L_w` (the instance
+    `Place.isScalarTower_completion`); on `C_L` by `QuotientGroup.induction_on`. PLACEMENT: both
+    are stated in `IdeleCohomology/GaloisAction.lean` directly after `IdeleClassGroup.norm`,
+    `-- blueprint: def:idele-norm-map`, and added to that node's `\lean{}` list (19 names; the node
+    stays `\leanok`, statement text + proof paragraph extended), NOT above their first user in
+    `Reciprocity/Existence.lean`: they are general API of the norm map, and an EARLIER module needs
+    them — `gcft-242-second-inequality-cyclic` (`SecondInequality/Basic.lean`, route
+    "[C_K : N_{L/K}C_L] ≤ [C_K : N_{M/K}C_M][C_M : N_{L/M}C_L] (transitivity of norms)") — the
+    exception to "helpers immediately above their user" recorded in TechDebt.md (gcft-110 review:
+    "a helper … that an EARLIER declaration will need goes where that declaration can see it, and
+    the task notes say so"). The module docstring of GaloisAction.lean says so too (one Main
+    statements bullet, one Implementation notes sentence). `dashboard/upstream-suggestions.md` S53:
+    the two names added to its in-repo vocabulary and Retires-here bullets (in-repo vocabulary,
+    like `IdeleGroup.norm` itself; no new S-entry).
+  - Blueprint: `def:contains-norm-subgroup` gets `\leanok` on the statement and a new `proof`
+    environment (`\leanok`, the descent sketch); all four `\lean{}` names sorry-free.
+  - Axioms: `#print axioms` of `ContainsNormSubgroup`, `.mono`, `.top`, `.of_comap_norm`,
+    `IdeleGroup.norm_norm`, `IdeleClassGroup.norm_norm` = `[propext, Classical.choice, Quot.sound]`
+    each, on the branch tree and on the merged tree — NO `sorryAx` at all (the pending-upstream
+    `instIsNonarchimedeanLocalFieldAdicCompletion` is not reached), so the node's `\leanok` needs
+    no post-bump adoption.
+  - Census 196 -> 195 on the branch (Reciprocity.Existence 11 -> 10); 193 -> 192 on the merged
+    tree with main @cc3a56c. Strict debt 0 -> 0; soft `change` count unchanged (a first draft's two
+    `change`s were removed: `DFunLike.ext` instead of `Subtype.ext ∘ funext`, and the sigma-side
+    function of `Fintype.prod_equiv` given explicitly). No `set_option`, no `erw`, no annotation
+    needed. No dependency proposal (none needed).
+  - Validation (merged tree eac4b9c = main @cc3a56c + gcft-320): `lake build` green (11012 jobs,
+    0 own-module warnings); `bash scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS (census
+    192 <= 192, AXIOM SWEEP PASS 2063 decls / 200 sorryAx, 0 own-module warnings, 0 strict, pins
+    OK); `python3 scripts/blueprint_dag_check.py --lean` OK (909 leanok names: 282 upstream + 627
+    in-repo, all axiom-clean; 253 NEW names of to-prove nodes realised). Branch tree 7042e41 (before
+    the sync):
+    gate PASS (census 195 <= 195, AXIOM SWEEP 2054 decls / 202 sorryAx), dag --lean OK
+    (909 leanok names: 282 upstream + 627 in-repo).
+
+  Merge-race revision (2026-11-23, after the approval; no proof work redone): the orchestrator's
+  merge of the approved branch `2216502` (the reviewed `847cb86` + the review's ledger commit) into
+  `main` failed on `TechDebt.md`, `dashboard/SUMMARY.md`, `scripts/.sorry-baseline` (`main` had
+  moved to `f26eedc`, gcft-148). `main` moved twice more during the session (`271cc83`, gcft-207;
+  `662f96b`, gcft-166); the two earlier resolutions (local commits `1c40951`/`fe443da` and
+  `ea0508a`, never published, gate PASS on their trees) were discarded and the merge redone, so
+  ONE merge commit `630d6cc` takes `main` @ `662f96b`:
+  - The two generated files regenerated / re-set on the merged tree after `lake build`: baseline
+    183 = main's 184 − 1; the SUMMARY diff against `main` is exactly this task's (total 184 -> 183,
+    `Reciprocity.Existence` 11 -> 10). (Merging a newer `main` on top of an earlier resolution
+    would have auto-merged both files SILENTLY to the wrong figure — `git merge-tree` of `fe443da`
+    with `271cc83` keeps 188 where the merged tree has 187 — one more reason for the redo.)
+  - `TechDebt.md` (reviewer-owned) by the union rule of its Part II, confined to the four conflict
+    regions plus a labelled merge entry: `main`'s gcft-166 re-review *Last synced* paragraph kept
+    verbatim + a labelled *Sync addendum*; the frontier row = `main`'s with the gcft-320 review's
+    edits re-applied (183; densest `Reciprocity.Existence` 10, `Reciprocity` 19; per-directory sum
+    183); the dependency rows and the proposals paragraph = the union of both sides' re-syncs;
+    Part III = `main`'s entries (gcft-148, gcft-207, the four gcft-166 ones), then the gcft-320
+    entry, then the merge entry (which keeps the superseded gcft-320 sync verbatim). Union check by
+    script: every block of both parents is in the result byte-identical and in order except the
+    rewritten mirror/dependency tables and proposals paragraph, the moved gcft-320 sync and five
+    blocks into which one side merged a postscript or line edit (each kept as that side has it);
+    no conflict marker left.
+  - No `.lean` conflict. `main`'s Lean changes: gcft-148's `Galois/DecompositionGroup.lean`
+    (imported by `GaloisAction`), gcft-207's `FirstInequality/SUnitsHerbrand.lean` (imports
+    `GaloisAction`) and gcft-166's edits to `IdeleCohomology/GaloisAction.lean` itself, which
+    auto-merged with this branch's three hunks (disjoint: docstring bullet + sentence, the two
+    lemmas at the end); `git diff main` of the module = exactly this branch's hunks.
+    `blueprint/src/content.tex`, `dashboard/upstream-suggestions.md` (S8/S11/S12 `main`'s, S53 this
+    task's) and the three `main` task files auto-merged.
+  - Validation on the merged tree: `lake build` green (11012 jobs, 0 own-module warnings, 155
+    `declaration uses sorry` notices = main's 156 − 1); `bash scripts/global-cft-gate.sh` ->
+    GLOBAL-CFT GATE PASS (census 183 <= 183, AXIOM SWEEP PASS 2080 decls / 177 sorryAx = main's
+    2078 / 178 + the 2 helpers − the proved declaration, 0 strict, pins OK);
+    `python3 scripts/blueprint_dag_check.py --lean` OK (113 leanok nodes = 44 + 69; 937 leanok
+    names = 282 upstream + 655 in-repo, all axiom-clean; 238 NEW names realised);
+    `blueprint_uses_walk.py` 0 real unreachable pairs (the standing 5 artifacts); `#print axioms`
+    of the node's 4 names + `IdeleGroup.norm_norm` / `IdeleClassGroup.norm_norm` =
+    `[propext, Classical.choice, Quot.sound]` each (likewise the gcft-148, gcft-207 and gcft-166
+    names rebuilt here; positive control `FinitePlace.isArithFrobAt_frobenius` -> `sorryAx`).
