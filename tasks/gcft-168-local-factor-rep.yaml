@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-168-local-factor-rep
 title: "Ch2 Idèle cohomology: Local factors J_L(v), U_L(v) as Gal(L/K)-representations"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-162-idele-galois-action-adeles
@@ -91,4 +91,79 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 10 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 10 in 2 declaration(s).
+
+  Worker session 1 (2026-11-23, base main @ 75c38fe): DONE. `def:local-factor-rep` closed, `\leanok`
+  on statement and (new) proof environment; census 231 -> 221 (the task's 10 listed sorries; no new
+  sorry, no new anchored helper sorry); strict debt 0 -> 0, soft 0 added (no `change`/`convert`/`erw`/
+  `set_option`/seam in the diff).
+  What landed (`GlobalClassFieldTheory/IdeleCohomology/LocalFactors.lean`, all anchored
+  `-- blueprint: def:local-factor-rep` and listed in the node's `\lean{}`, 14 names):
+  - the five proof obligations of each action, filled through the explicit stability lemmas
+    `IdeleGroup.smul_mem_localFactor` / `IdeleGroup.smul_mem_localUnits`: `σ` permutes the places of
+    `L` preserving the fibre over `v` (`Place.comap_smul`, def:place-action) and
+    `(σx)_w = σ_{σ⁻¹w}(x_{σ⁻¹w})` (`IdeleGroup.component_smul`, `rfl` from `AdeleRing.smul_apply`),
+    with `σ_{σ⁻¹w}` a ring isomorphism mapping `𝒪_{σ⁻¹w}` into `𝒪_w`
+    (`Place.completionEquivOfSMulEq_mem_integers`, def:idele-galois-action;
+    `IdeleGroup.component_smul_mem_units` handles `(σx)⁻¹ = σ x⁻¹` for the inverse half of
+    `Submonoid.units`); the axioms `one_smul`/`mul_smul`/`smul_mul`/`smul_one` are `Subtype.ext` of
+    the action on `J_L`; membership lemmas `IdeleGroup.mem_localFactor_iff`/`mem_localUnits_iff`;
+  - `localFactor`/`localUnits` (the subgroups; sorry-free since the scaffold but previously
+    unanchored) now carry the node's anchor and `\lean{}` entries (the gcft-163 rule: anchor every
+    declaration of a node).
+  Deviation from the scaffold's SHAPE (not its statement): the scaffold bound the action with a `letI`
+  inside the two `Rep` defs; it is now the named global instances
+  `IdeleGroup.localFactor.instMulDistribMulAction` / `IdeleGroup.localUnits.instMulDistribMulAction`
+  (same data `σ • x = ⟨σ • ↑x, _⟩`), pinned by the `@[simp, norm_cast]` `rfl` lemmas
+  `localFactor.val_smul` / `localUnits.val_smul`, and `localFactorRep`/`localUnitsRep` are plain
+  `Rep.ofMulDistribMulAction Gal(L/K) (localFactor K L v)` (resp. `localUnits`) — signatures
+  unchanged. Reason: with a `letI`-bound anonymous instance, downstream rewriting with
+  `Rep.ofMulDistribMulAction_ρ_apply_apply` must synthesise an instance that does not exist globally;
+  with the named instance `ρ σ x = ofMul (σ • toMul x)` holds by `rfl` and by
+  `unfold localFactorRep; rw [Rep.ofMulDistribMulAction_ρ_apply_apply]` (both checked in a scratch),
+  the gcft-163 recipe "pin with a `rfl` lemma so downstream never unfolds the instance". Only
+  `[FiniteDimensional K L]` is needed (no Galois / global-field hypothesis).
+  For downstream tasks: gcft-172 (`sIdelesRep`, same shape) can reuse `component_smul` and
+  `component_smul_mem_units` verbatim (SIdelesCohomology imports LocalFactors); gcft-169 gets
+  `localFactor.val_smul` / `component_smul` for the coinduction iso.
+  Validation (this worktree, base main @ 75c38fe): `lake build` green (11002 jobs), 0 own-module
+  warnings; `#print axioms` of all 14 `\lean{}` names of the node = `[propext, Classical.choice,
+  Quot.sound]` (NO `sorryAx`: the task's pending-upstream gateway was adopted at the 2026-11-23 pin
+  bump, so no reachability caveat applies); `#lint only unusedArguments docBlame simpNF
+  explicitVarsOfIff unusedHavesSuffices simpComm in GlobalClassFieldTheory.IdeleCohomology.LocalFactors`
+  -> 0 errors in 19 declarations; `python3 scripts/blueprint_dag_check.py --lean` OK (223 nodes, 99
+  `\leanok` = 43 reused + 56 proved in-repo; all 829 `\leanok` names resolve, axiom-clean);
+  `python3 scripts/blueprint_uses_walk.py`: 5 unreachable pairs (0 real, 5 aux-cache artifacts =
+  main's standing five; FAIL line = the pre-existing 7 upstream names absent from the probe),
+  `--decl` on the 14 names: 143 edges, all same-node / direct / reachable-only; `--deep`: 74 pairs
+  (68 real, 6 artifacts) = the figure the gcft-163 review recorded for main, none involving
+  def:local-factor-rep.
+  Gate: `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS on the proof commit c70c965
+  (`Build completed successfully (11002 jobs)`, census 221 <= 221, dashboard fresh and agreeing (221;
+  0 open proposals), aggregator OK, `AXIOM SWEEP PASS — 1957 project decls scanned, 222 use sorryAx`
+  (main @ 75c38fe per the gcft-163 review: 1925 / 224 — +32 constants = the 12 new names + their
+  auxiliaries, −2 `sorryAx` users = `localFactorRep`, `localUnitsRep`), anchoring OK, naming lint OK,
+  own-module warnings 0 with 177 `declaration uses sorry` notices (main 179 − 2), debt tracking OK
+  (0 strict sites), pins `cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0`). Sync: main
+  did not move (`git merge-base --is-ancestor main HEAD` true at 75c38fe); no merge needed. No
+  dependency-change proposal filed; `annotations.json` and `TechDebt.md` untouched.
+  Inherited debt: kernel closure of the node's 14 names (the gcft-163 review's walker re-pointed at
+  `IdeleCohomology.LocalFactors`, `/tmp/gcft168/closure.lean`; positive control in the same session:
+  the sorried `IdeleGroup.localFactorRepIsoCoind` -> `sorryAx` reached) = 28 755 constants, `CFT` 0,
+  `LocalClassFieldTheory` 0, `sorryAx` NOT reached; own constants in `Foundations.Place` 152,
+  `IdeleCohomology.GaloisAction` 50, `Foundations.AdeleRing` 46, `IdeleCohomology.LocalFactors` 32,
+  `Galois.PlacesOver` 20, `Galois.DecompositionGroup` 11, `Foundations.WeakApproximation` 4 — so 0
+  inherited markers. Upstream suggestion S12 (`dashboard/upstream-suggestions.md`) gains a "Local
+  factors (gcft-168)" bullet and `def:local-factor-rep` in its Retires-here lists (commit ba0c106).
+  Sync: `main` moved to 77eae64 (gcft-151-almost-all-unramified + its ledger commit) at the end of the
+  session; merged (eaf3546): conflicts only in `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`,
+  regenerated / re-set on the merged tree after `lake build` (220 = main's 230 - 10; the SUMMARY diff
+  against main is exactly this task's: total 230 -> 220, `IdeleCohomology.LocalFactors` 15 -> 5);
+  `content.tex`, `upstream-suggestions.md` (gcft-151's S50 -> S51 and this task's S12 bullet),
+  `TechDebt.md`, `Galois/DecompositionGroup.lean` auto-merged (no conflict markers). Merged-tree
+  validation: gate PASS (`Build completed successfully (11012 jobs)`, census 220 <= 220, dashboard
+  fresh (220), aggregator OK, `AXIOM SWEEP PASS — 1962 project decls scanned, 221 use sorryAx` (main
+  @ 77eae64: 1930 / 223 per its merge note), anchoring OK, naming OK, own-module warnings 0 with 176
+  `declaration uses sorry` notices, 0 strict, pins OK); `blueprint_dag_check.py --lean` OK (100
+  `\leanok` = 43 reused + 57 proved in-repo = main's 99 + this node; 833 `\leanok` names resolve);
+  `blueprint_uses_walk.py`: 5 unreachable pairs (0 real, 5 aux-cache artifacts).
