@@ -4093,11 +4093,7 @@ Throughout, $L/K$ is a finite Galois extension of global fields with group $G$.
   IsGlobalField.IdeleClassGroup.map_quotientToInvariantsIso_hom_apply,
   IsGlobalField.IdeleClassGroup.fixedFieldToInvariants,
   IsGlobalField.IdeleClassGroup.fixedFieldToInvariants_apply,
-  IsGlobalField.IdeleClassGroup.fixedFieldToInvariants_bijective,
-  IsGlobalField.Place.comap_smul_eq_smul_comap,
-  IsGlobalField.Place.completionEquivOfSMulEq_algebraMap_comap,
-  IsGlobalField.AdeleRing.smul_map_eq_map_smul, IsGlobalField.IdeleGroup.smul_map_eq_map_smul,
-  IsGlobalField.IdeleClassGroup.smul_map_eq_map_smul}
+  IsGlobalField.IdeleClassGroup.fixedFieldToInvariants_bijective}
 \leanok
 \uses{thm:idele-class-invariants, thm:idele-class-base-change, def:galois-units-rep}
 For subgroups $N\trianglelefteq H\le G$ with fixed fields $L^N\supseteq L^H$:
@@ -4112,8 +4108,7 @@ lemma).
 \end{theorem}
 \begin{proof}
 \leanok
-\uses{def:adele-map, def:idele-galois-action, def:place-action, def:local-extension,
-  thm:idele-invariants, thm:weak-approximation, thm:idele-topology}
+\uses{def:adele-map, def:idele-galois-action, def:idele-class-transition}
 Theorem~\ref{thm:idele-class-invariants} for $L/L^N$, equivariantly for $H$. In Lean the
 isomorphism is built explicitly: the transition map $C_{L^N}\to C_L$
 (Definition~\ref{def:adele-map}) is the data, it is shown to be a bijection onto the $N$-invariants
@@ -4128,20 +4123,12 @@ $N$ by the Galois correspondence $\Gal(L/L^N)=N$ (Mathlib), hence in $H$; so the
 the $\Gal(L/L^N)$-invariants. Conversely the elements of $N$ fix $L^N$ pointwise, so the image of
 $C_{L^N}$ is $N$-invariant (the case $\tau=1$ below).
 
-\emph{Equivariance of the transition maps along compatible automorphisms.} Let $\iota:F\to L$,
-$\sigma\in\Gal(L/K)$ and $\tau\in\Gal(F/E)$ with $\sigma\circ\iota=\iota\circ\tau$. Then the
-transition maps $\Ad_F\to\Ad_L$, $J_F\to J_L$ and $C_F\to C_L$ intertwine $\tau$ and $\sigma$.
-Componentwise (Definition~\ref{def:idele-galois-action}): restriction of places commutes with
-compatible automorphisms, $(\sigma w)|_F=\tau(w|_F)$ (at a finite place both are
-$\{x:\sigma^{-1}\iota(x)\in w\}$, at an infinite place both are $w\circ\sigma^{-1}\circ\iota$,
-Definition~\ref{def:place-action}); and the continuous extensions satisfy
-$\sigma_w\circ(F_{w|_F}\to L_w)=(F_{(\sigma w)|_F}\to L_{\sigma w})\circ\tau_{w|_F}$, both sides
-being continuous (Definition~\ref{def:local-extension}) and equal to $x\mapsto\sigma x=\tau x$ on
-the dense subfield $F$ (Theorem~\ref{thm:weak-approximation}) of $F_{w|_F}$, with $L_{\sigma w}$
-Hausdorff (Theorem~\ref{thm:idele-topology}); the dependent-type transport between the components
-at the two equal places is that of Theorem~\ref{thm:idele-invariants}. This is the general form of
-the equivariance of Definition~\ref{def:idele-class-transition} (the case $\tau=\sigma|_F$), proved
-here independently of it.
+\emph{Equivariance of the transition maps along compatible automorphisms}
+(Definition~\ref{def:idele-class-transition}): for $\iota:F\to L$, $\sigma\in\Gal(L/K)$ and
+$\tau\in\Gal(F/E)$ with $\sigma\circ\iota=\iota\circ\tau$, the transition maps $\Ad_F\to\Ad_L$,
+$J_F\to J_L$ and $C_F\to C_L$ intertwine $\tau$ and $\sigma$. (Proved first here, componentwise, for
+this theorem; the five lemmas now sit with the transition maps, of whose equivariance
+\texttt{map\_smul} they are the general form.)
 
 For $\sigma\in H$ the automorphisms $\sigma$ of $L$ and $e(\sigma N)$ of $L^N$ are compatible by
 the hypothesis on $e$, so the transition map is $H/N$-equivariant, and the isomorphism of
@@ -4691,10 +4678,10 @@ Theorem~\ref{thm:finite-ext-global} applies.
 \lean{IsGlobalField.IdeleClassGroup.map_injective, IsGlobalField.IdeleClassGroup.map_comp,
   IsGlobalField.IdeleClassGroup.map_smul, IsGlobalField.IdeleClassGroup.galoisMap,
   IsGlobalField.AdeleRing.map_map, IsGlobalField.IdeleGroup.map_map,
-  IsGlobalField.Place.comap_smul_of_commutes,
-  IsGlobalField.Place.completionEquivOfSMulEq_algebraMap_of_commutes,
-  IsGlobalField.AdeleRing.smul_map_of_commutes, IsGlobalField.IdeleGroup.smul_map_of_commutes,
-  IsGlobalField.IdeleClassGroup.smul_map_of_commutes, Algebra.mem_range_algebraMap_of_span_eq_top,
+  IsGlobalField.Place.comap_smul_eq_smul_comap,
+  IsGlobalField.Place.completionEquivOfSMulEq_algebraMap_comap,
+  IsGlobalField.AdeleRing.smul_map_eq_map_smul, IsGlobalField.IdeleGroup.smul_map_eq_map_smul,
+  IsGlobalField.IdeleClassGroup.smul_map_eq_map_smul, Algebra.mem_range_algebraMap_of_span_eq_top,
   IsGlobalField.Place.mem_range_algebraMap_of_forall_algebraMap_eq}
 \leanok
 \uses{def:adele-map, thm:idele-class-invariants, def:idele-galois-action, def:place-action,
@@ -4705,9 +4692,9 @@ automorphisms; \texttt{IsGlobalField.IdeleClassGroup.galoisMap} is the induced c
 $H^n(\Gal(M/K),C_M)\to H^n(\Gal(N/L),C_N)$ (the analogue of \texttt{groupCohomology.galoisUnitsMap}). (NSW
 VIII~\S1: $C=\varinjlim C_K$, and injectivity from $C_K=C_L^{\Gal(L/K)}$.) In Lean injectivity holds for
 every finite extension $L/K$, separable or not, and equivariance for every compatible pair
-$\sigma\in\Gal(M/K')$, $\tau\in\Gal(L/K)$, i.e.\ $\sigma\circ\iota=\iota\circ\tau$ on $L$ for
-$\iota:L\to M$, over arbitrary bases $K$, $K'$ (\texttt{IdeleClassGroup.smul\_map\_of\_commutes});
-\texttt{map\_smul} is the case $\tau=\sigma|_L$.
+$\sigma\in\Gal(L/K)$, $\tau\in\Gal(F/E)$, i.e.\ $\sigma\circ\iota=\iota\circ\tau$ on $F$ for
+$\iota:F\to L$, over arbitrary bases $K$, $E$ (\texttt{IdeleClassGroup.smul\_map\_eq\_map\_smul});
+\texttt{map\_smul} is the case $\tau=\sigma|_F$.
 \end{definition}
 \begin{proof}
 \leanok
@@ -4719,20 +4706,21 @@ images of $x\in\Ad_K$ in $\Ad_M$ by the two routes are the images of $x_{(u|_L)|
 $K_{u|_K}\to L_{u|_L}\to M_u$ and under $K_{u|_K}\to M_u$, which agree: the completions form a scalar
 tower (Definition~\ref{def:local-extension}). This passes to $J$ and, on representatives, to $C$.
 
-\emph{Equivariance.} Let $\sigma\in\Gal(M/K')$ and $\tau\in\Gal(L/K)$ with $\sigma\circ\iota=\iota\circ\tau$
-on $L$. Then $\sigma^{-1}\circ\iota=\iota\circ\tau^{-1}$, so restriction of places is equivariant,
-$(\sigma w)|_L=\tau(w|_L)$: at a finite place $\sigma(w)\cap L=\tau(w\cap L)$, at an infinite place
-$|\cdot|_{\sigma w}\circ\iota=|\cdot|_w\circ\iota\circ\tau^{-1}$. For places $u\mid v$, $u'\mid v'$ with
-$\sigma u=u'$, $\tau v=v'$, the continuous extensions (Definition~\ref{def:idele-galois-action}) satisfy
-$\sigma_u\circ(L_v\to M_u)=(L_{v'}\to M_{u'})\circ\tau_v$: both sides are continuous and agree on the dense
-subfield $L$ of $L_v$ (Theorem~\ref{thm:weak-approximation}), and $M_{u'}$ is Hausdorff
-(Theorem~\ref{thm:idele-topology}). Componentwise this gives $\sigma(\mathrm{map}\,x)=\mathrm{map}(\tau x)$
-on $\Ad_L$ (the dependent-type transports along equations of places are those of
-Theorem~\ref{thm:idele-invariants}), hence on $J_L$ and $C_L$. For $L/K$ normal and $\sigma\in\Gal(M/K)$,
-$\tau=\sigma|_L$ gives \texttt{map\_smul}; for the change-of-layer map, $\sigma\in\Gal(N/L)$ and its
-restriction $\tau=\sigma|_M\in\Gal(M/K)$ form such a pair, which makes $C_M\to C_N$ a morphism from the
-restriction of $C_M$ to $\Gal(N/L)$ to $C_N$; no comparison of the actions of $\Gal(N/L)$ and $\Gal(N/K)$
-on $C_N$ is needed.
+\emph{Equivariance.} Let $\iota:F\to L$, $\sigma\in\Gal(L/K)$ and $\tau\in\Gal(F/E)$ with
+$\sigma\circ\iota=\iota\circ\tau$ on $F$. Then $\sigma^{-1}\circ\iota=\iota\circ\tau^{-1}$, so restriction
+of places is equivariant, $(\sigma w)|_F=\tau(w|_F)$: at a finite place both are
+$\{x\in F:\sigma^{-1}\iota(x)\in w\}$, at an infinite place both are $w\circ\sigma^{-1}\circ\iota$
+(Definition~\ref{def:place-action}). The continuous extensions (Definition~\ref{def:idele-galois-action})
+satisfy $\sigma_w\circ(F_{w|_F}\to L_w)=(F_{(\sigma w)|_F}\to L_{\sigma w})\circ\tau_{w|_F}$: both sides are
+continuous (Definition~\ref{def:local-extension}) and agree on the dense subfield $F$ of $F_{w|_F}$
+(Theorem~\ref{thm:weak-approximation}), and $L_{\sigma w}$ is Hausdorff (Theorem~\ref{thm:idele-topology}).
+Componentwise this gives $\sigma(\mathrm{map}\,x)=\mathrm{map}(\tau x)$ on $\Ad_F$ (the dependent-type
+transports along equations of places are those of Theorem~\ref{thm:idele-invariants}), hence on $J_F$ and
+$C_F$. For $F/K$ normal inside $L$ and $\sigma\in\Gal(L/K)$, $\tau=\sigma|_F$ gives \texttt{map\_smul}; for
+the change-of-layer map, $\sigma\in\Gal(N/L)$ and its restriction $\tau=\sigma|_M\in\Gal(M/K)$ form such a
+pair, which makes $C_M\to C_N$ a morphism from the restriction of $C_M$ to $\Gal(N/L)$ to $C_N$; no
+comparison of the actions of $\Gal(N/L)$ and $\Gal(N/K)$ on $C_N$ is needed. (These five lemmas were first
+proved for Theorem~\ref{thm:idele-class-quotient-invariants}, which now uses them from here.)
 
 \emph{Injectivity.} Let $y\in J_K$ map to the principal id\`ele of $a\in L^\times$, and let $v$ be a place
 of $K$ (a global field has one, Definition~\ref{def:idele-class-ses}). The images of $a$ in the $L_w$,

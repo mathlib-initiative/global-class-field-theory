@@ -953,7 +953,8 @@ pinned Mathlib `6c9a0a07`.
   τ_{w|_F}`: continuous, equal on the dense subfield `F`), with gcft-165's transport lemma
   `Place.completionEquivOfSMulEq_apply_congr`. This is the general (compatible-automorphism) form of
   `def:idele-class-transition`'s `IdeleClassGroup.map_smul` (the case `τ = σ|_F`, gcft-291), proved without it; the
-  Mathlib home of both is next to the transition map, i.e. `IdeleCohomology/GaloisAction.lean` here. Then the bridge
+  Mathlib home of both is next to the transition map, i.e. `IdeleCohomology/GaloisAction.lean` here (where the five
+  lemmas moved, statements verbatim, at gcft-291's merge with `main` @ `41f72bb`; `map_smul` and `galoisMap` use them). Then the bridge
   of `rem:lean-conventions` D: `IsGlobalField.IdeleClassGroup.fixedFieldToInvariants` (the transition map
   `C_{L^N} → C_L` into the `N`-invariants of `C_L|_H`, a `LinearMap.codRestrict`, pinned by
   `fixedFieldToInvariants_apply`, `rfl`), bijective by `IdeleClassGroup.fixedFieldToInvariants_bijective`
@@ -972,13 +973,15 @@ pinned Mathlib `6c9a0a07`.
   `IdeleClassGroup.galoisMap : Hⁿ(Gal(M/K), C_M) ⟶ Hⁿ(Gal(N/L), C_N)` (local-cft's `galoisRestrictHom` and
   `C_M → C_N`, the analogue of local-cft's `galoisUnitsMap`) is well defined. Ingredients, in-repo vocabulary except
   the last generic lemma:
-  * equivariance for a compatible pair `σ ∈ Gal(M/K')`, `τ ∈ Gal(L/K)` (`σ ∘ ι = ι ∘ τ` on `L`, ARBITRARY bases `K`,
-    `K'`): `IsGlobalField.Place.comap_smul_of_commutes` (`(σ w)|_L = τ (w|_L)`, generalising `Place.comap_smul`),
-    `Place.completionEquivOfSMulEq_algebraMap_of_commutes` (`σ_u ∘ (L_v → M_u) = (L_{v'} → M_{u'}) ∘ τ_v`, by density of
-    `L`; it generalises gcft-165's `completionEquivOfSMulEq_algebraMap_of_liesOver`), then
-    `AdeleRing.smul_map_of_commutes`, `IdeleGroup.smul_map_of_commutes`, `IdeleClassGroup.smul_map_of_commutes`. One
-    statement serves `map_smul` (`τ = σ|_L`, Mathlib's `AlgEquiv.restrictNormal_commutes`) and `galoisMap` (`σ ∈
-    Gal(N/L)`, `τ = σ|_M ∈ Gal(M/K)`), so the base-change lemmas above (`restrictScalars_smul`) are not needed for it;
+  * equivariance for a compatible pair `σ ∈ Gal(L/K)`, `τ ∈ Gal(F/E)` (`σ ∘ ι = ι ∘ τ` on `F`, ARBITRARY bases `K`,
+    `E`): the five lemmas of the gcft-251 bullet above (`IsGlobalField.Place.comap_smul_eq_smul_comap`,
+    `Place.completionEquivOfSMulEq_algebraMap_comap`, `AdeleRing.smul_map_eq_map_smul`,
+    `IdeleGroup.smul_map_eq_map_smul`, `IdeleClassGroup.smul_map_eq_map_smul`), proved in parallel by both tasks
+    (gcft-291's copies were `*_of_commutes`) and deduplicated at gcft-291's merge with `main` @ `41f72bb`: the gcft-251
+    statements, verbatim, now live in `IdeleCohomology/GaloisAction.lean` under `def:idele-class-transition`, and
+    `Cohomology/H1Trivial.lean` uses them from there. One statement serves `map_smul` (`τ = σ|_F`, Mathlib's
+    `AlgEquiv.restrictNormal_commutes`) and `galoisMap` (`σ ∈ Gal(N/L)`, `τ = σ|_M ∈ Gal(M/K)`), so the base-change
+    lemmas above (`restrictScalars_smul`) are not needed for it;
   * injectivity at one place `v`: `IsGlobalField.Place.mem_range_algebraMap_of_forall_algebraMap_eq` (`K_v` and `L` are
     linearly disjoint over `K`: an `a ∈ L` whose images in the `L_w`, `w ∣ v`, come from one `x ∈ K_v` lies in `K`),
     from S53's span and dimension count for `∏_{w ∣ v} L_w` (as in `Place.algebraMap_norm_eq_finprod`) and the generic

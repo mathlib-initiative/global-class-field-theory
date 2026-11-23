@@ -86,10 +86,10 @@ induces `N_{L/K} : C_L → C_K`.
   `IsGlobalField.IdeleClassGroup.map_smul`: the transition maps `C_K → C_L` are injective (for
   every finite extension `L / K`), functorial in towers and Galois-equivariant; on the way
   `IsGlobalField.AdeleRing.map_map`, `IsGlobalField.IdeleGroup.map_map` (functoriality on adèles
-  and idèles), `IsGlobalField.Place.comap_smul_of_commutes` (`(σ w)|_L = τ (w|_L)` for
-  `σ ∘ ι = ι ∘ τ`), `IsGlobalField.Place.completionEquivOfSMulEq_algebraMap_of_commutes`,
-  `IsGlobalField.AdeleRing.smul_map_of_commutes`, `IsGlobalField.IdeleGroup.smul_map_of_commutes`,
-  `IsGlobalField.IdeleClassGroup.smul_map_of_commutes` (equivariance for compatible automorphisms,
+  and idèles), `IsGlobalField.Place.comap_smul_eq_smul_comap` (`(σ w)|_F = τ (w|_F)` for
+  `σ ∘ ι = ι ∘ τ`), `IsGlobalField.Place.completionEquivOfSMulEq_algebraMap_comap`,
+  `IsGlobalField.AdeleRing.smul_map_eq_map_smul`, `IsGlobalField.IdeleGroup.smul_map_eq_map_smul`,
+  `IsGlobalField.IdeleClassGroup.smul_map_eq_map_smul` (equivariance for compatible automorphisms,
   which also makes the change-of-layer map `IsGlobalField.IdeleClassGroup.galoisMap` well defined),
   `Algebra.mem_range_algebraMap_of_span_eq_top` and
   `IsGlobalField.Place.mem_range_algebraMap_of_forall_algebraMap_eq` (`K_v` and `L` are linearly
@@ -203,12 +203,14 @@ of chapter `chap:second-inequality` need it too.
 
 The transition maps `C_K → C_L` (`def:idele-class-transition`) are functorial componentwise, by the
 scalar towers of completions `K_v ⊆ L_w ⊆ M_u` (`Place.isScalarTower_completion`). They are
-equivariant for any compatible pair `σ ∈ Gal(M/K')`, `τ ∈ Gal(L/K)` (`σ ∘ ι = ι ∘ τ` on `L`, for
-arbitrary bases `K`, `K'`): restriction of places is then equivariant, and
-`σ_u ∘ (L_v → M_u) = (L_{v'} → M_{u'}) ∘ τ_v` because both sides are continuous and agree on the
-dense subfield `L`. This one statement gives `IdeleClassGroup.map_smul` (`τ = σ|_L`) and the
-compatibility behind the change-of-layer map `IdeleClassGroup.galoisMap` (`σ ∈ Gal(N/L)`,
+equivariant for any compatible pair `σ ∈ Gal(L/K)`, `τ ∈ Gal(F/E)` (`σ ∘ ι = ι ∘ τ` on `F`, for
+arbitrary bases `K`, `E`): restriction of places is then equivariant, and
+`σ_w ∘ (F_{w|_F} → L_w) = (F_{(σ w)|_F} → L_{σ w}) ∘ τ_{w|_F}` because both sides are continuous and
+agree on the dense subfield `F`. This one statement gives `IdeleClassGroup.map_smul` (`τ = σ|_F`)
+and the compatibility behind the change-of-layer map `IdeleClassGroup.galoisMap` (`σ ∈ Gal(N/L)`,
 `τ = σ|_M ∈ Gal(M/K)`), so no comparison of the actions of `Gal(N/L)` and `Gal(N/K)` is needed.
+(These five lemmas were first proved in `GlobalClassFieldTheory.Cohomology.H1Trivial`, for
+`thm:idele-class-quotient-invariants`, and live here next to the transition map.)
 Injectivity is proved at one place `v`, by the linear disjointness of `K_v` and `L` over `K`
 (`K_v ⊗_K L ≅ ∏_{w ∣ v} L_w`, from the same span and dimension count as the norm formula
 `Place.algebraMap_norm_eq_finprod`), for every finite extension, separable or not; it closes the
@@ -1140,110 +1142,119 @@ theorem IdeleClassGroup.map_comp {M : Type} [Field M] [Algebra L M] [Algebra K M
   QuotientGroup.monoidHom_ext _ (MonoidHom.ext fun y =>
     congrArg QuotientGroup.mk (IdeleGroup.map_map K L y))
 
-variable {K L} in
-/-- Restriction of places is equivariant: for an algebraic extension `M / L`, `σ ∈ Gal(M/K')` and
-`τ ∈ Gal(L/K)` with `σ ∘ ι = ι ∘ τ` on `L` (`ι = algebraMap L M`), `(σ w)|_L = τ (w|_L)` for every
-place `w` of `M`: at a finite place `σ(w) ∩ L = τ(w ∩ L)`, at an infinite place
-`|·|_{σ w} ∘ ι = |·|_w ∘ ι ∘ τ⁻¹`, both because `σ⁻¹ ∘ ι = ι ∘ τ⁻¹`. It generalises
-`Place.comap_smul` (the case `τ = 1`). (NSW VIII §1, implicit: `σ𝔓 ∩ L = σ|_L(𝔓 ∩ L)`.) -/
+section Equivariance
+
+/-! ### Equivariance of the transition maps along compatible automorphisms
+
+For `F → L` and automorphisms `σ ∈ Gal(L/K)`, `τ ∈ Gal(F/E)` with `σ ∘ (F → L) = (F → L) ∘ τ`, the
+transition maps `𝔸_F → 𝔸_L`, `J_F → J_L`, `C_F → C_L` intertwine `τ` and `σ`, over arbitrary bases
+`K`, `E`. The equivariance `IdeleClassGroup.map_smul` (`τ = σ|_F`) and the compatibility behind the
+change-of-layer map `IdeleClassGroup.galoisMap` (`σ ∈ Gal(N/L)`, `τ = σ|_M ∈ Gal(M/K)`) are its
+cases. -/
+
+variable {K L} {F E : Type} [Field F] [Field E] [Algebra F L] [Algebra E F]
+
+open scoped Pointwise in
+/-- Restriction of places commutes with compatible automorphisms: if `σ ∈ Gal(L/K)` and
+`τ ∈ Gal(F/E)` satisfy `σ ∘ (F → L) = (F → L) ∘ τ`, then `(σ w)|_F = τ (w|_F)` for every place `w`
+of `L`. At a finite place both sides are the valuation subring `{x ∈ F : σ⁻¹ x ∈ w}` of `F`
+(`σ⁻¹` and `τ⁻¹` are compatible too); at an infinite place both are
+`w ∘ σ⁻¹ ∘ (F → L) = w ∘ (F → L) ∘ τ⁻¹`.
+(NSW VIII §1, implicit: `σ𝔓 ∩ k = σ(𝔓 ∩ k)`.) -/
 -- blueprint: def:idele-class-transition
-theorem Place.comap_smul_of_commutes {K' M : Type} [Field K'] [Field M] [Algebra K' M]
-    [Algebra L M] [Algebra.IsAlgebraic L M] {σ : Gal(M/K')} {τ : Gal(L/K)}
-    (hστ : ∀ x : L, σ (algebraMap L M x) = algebraMap L M (τ x)) (w : Place M) :
-    (σ • w).comap L = τ • w.comap L := by
-  have hinv (x : L) : σ.symm (algebraMap L M x) = algebraMap L M (τ.symm x) := by
-    rw [AlgEquiv.symm_apply_eq, hστ, AlgEquiv.apply_symm_apply]
+theorem Place.comap_smul_eq_smul_comap [Algebra.IsAlgebraic F L] {σ : Gal(L/K)} {τ : Gal(F/E)}
+    (h : ∀ x : F, σ (algebraMap F L x) = algebraMap F L (τ x)) (w : Place L) :
+    (σ • w).comap F = τ • w.comap F := by
+  have h' (x : F) : σ.symm (algebraMap F L x) = algebraMap F L (τ.symm x) := by
+    conv_lhs => rw [← AlgEquiv.apply_symm_apply τ x, ← h, AlgEquiv.symm_apply_apply]
   rcases w with w | w
   · refine congrArg Sum.inl (Subtype.ext ?_)
     ext x
-    simp [FinitePlace.comap, ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem,
-      AlgEquiv.aut_inv, hinv]
-  · refine congrArg Sum.inr (NumberField.InfinitePlace.ext _ _ fun x => ?_)
-    simp [NumberField.InfinitePlace.comap_apply, NumberField.InfinitePlace.smul_apply, hinv]
+    simp only [FinitePlace.comap, ValuationSubring.mem_comap,
+      ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem, AlgEquiv.smul_def, AlgEquiv.coe_inv, h']
+  · refine congrArg Sum.inr ?_
+    rw [NumberField.InfinitePlace.comap_smul, NumberField.InfinitePlace.smul_eq_comap,
+      ← NumberField.InfinitePlace.comap_comp]
+    exact congrArg w.comap (RingHom.ext h')
 
-variable {K L} in
-/-- The continuous extensions of compatible automorphisms commute with the embeddings of the
-completions: in the setting of `Place.comap_smul_of_commutes`, for places `u ∣ v` and `u' ∣ v'`
-(`u`, `u'` of `M`; `v`, `v'` of `L`) with `σ u = u'` and `τ v = v'`,
-`σ_u ∘ (L_v → M_u) = (L_{v'} → M_{u'}) ∘ τ_v`. Both sides are continuous
-(`Place.continuous_completionEquivOfSMulEq`, `Place.continuousSMul_completion`) and agree on the
-dense subfield `L` (`Place.denseRange_algebraMap`), where they are `σ ∘ ι = ι ∘ τ`
-(`Place.completionEquivOfSMulEq_algebraMap`, `Place.algebraMap_completion_algebraMap`). (NSW
-VIII §1, implicit.) -/
--- blueprint: def:idele-class-transition
-theorem Place.completionEquivOfSMulEq_algebraMap_of_commutes {K' M : Type} [Field K'] [Field M]
-    [Algebra K' M] [Algebra L M] [Algebra.IsAlgebraic L M] {σ : Gal(M/K')} {τ : Gal(L/K)}
-    (hστ : ∀ x : L, σ (algebraMap L M x) = algebraMap L M (τ x)) {u u' : Place M}
-    {v v' : Place L} [u.LiesOver v] [u'.LiesOver v'] (h : σ • u = u') (h' : τ • v = v')
-    (y : v.completion) :
-    Place.completionEquivOfSMulEq σ h (algebraMap v.completion u.completion y) =
-      algebraMap v'.completion u'.completion (Place.completionEquivOfSMulEq τ h' y) := by
-  refine congrFun ((Place.denseRange_algebraMap v).equalizer
-    ((Place.continuous_completionEquivOfSMulEq σ h).comp
-      (continuous_algebraMap v.completion u.completion))
-    ((continuous_algebraMap v'.completion u'.completion).comp
-      (Place.continuous_completionEquivOfSMulEq τ h')) (funext fun a => ?_)) y
-  simp only [Function.comp_apply, Place.algebraMap_completion_algebraMap,
-    Place.completionEquivOfSMulEq_algebraMap, hστ]
-
-variable {K L} in
-/-- **Equivariance of `𝔸_L → 𝔸_M`** for compatible automorphisms: for `M / L` finite,
-`σ ∈ Gal(M/K')` and `τ ∈ Gal(L/K)` with `σ ∘ ι = ι ∘ τ` on `L`, `σ (map x) = map (τ x)`. At a place
-`u` of `M`, `(σ⁻¹ u)|_L = τ⁻¹ (u|_L)` (`Place.comap_smul_of_commutes`), and the `u`-components
-agree by `Place.completionEquivOfSMulEq_algebraMap_of_commutes` (`AdeleRing.smul_apply`,
-`AdeleRing.map_apply`). (NSW VIII §1, implicit: `I_L ⊆ I_M` compatibly with the Galois actions.) -/
--- blueprint: def:idele-class-transition
-theorem AdeleRing.smul_map_of_commutes {K' M : Type} [Field K'] [Field M] [Algebra K' M]
-    [Algebra L M] [FiniteDimensional L M] {σ : Gal(M/K')} {τ : Gal(L/K)}
-    (hστ : ∀ x : L, σ (algebraMap L M x) = algebraMap L M (τ x)) (x : AdeleRing L) :
-    σ • AdeleRing.map L M x = AdeleRing.map L M (τ • x) := by
-  refine DFunLike.ext _ _ fun u => ?_
-  have h' : τ • (σ⁻¹ • u).comap L = u.comap L := by
-    rw [← Place.comap_smul_of_commutes hστ, smul_inv_smul]
-  rw [AdeleRing.smul_apply, AdeleRing.map_apply, AdeleRing.map_apply, AdeleRing.smul_apply,
-    Place.completionEquivOfSMulEq_algebraMap_of_commutes hστ _ h',
-    Place.completionEquivOfSMulEq_apply_congr (⇑x) τ (eq_inv_smul_iff.2 h') h']
-
-variable {K L} in
-/-- Equivariance of `J_L → J_M` for compatible automorphisms (`AdeleRing.smul_map_of_commutes`).
+/-- The continuous extensions of compatible automorphisms commute with the embeddings of
+completions: if `σ ∈ Gal(L/K)` and `τ ∈ Gal(F/E)` satisfy `σ ∘ (F → L) = (F → L) ∘ τ`, `σ w = w'`
+and `τ (w|_F) = w'|_F`, then `σ_w ∘ (F_{w|_F} → L_w) = (F_{w'|_F} → L_{w'}) ∘ τ_{w|_F}`. Both sides
+are continuous (`Place.continuous_completionEquivOfSMulEq`, `Place.continuousSMul_completion`) and
+agree on the dense subfield `F` (`Place.denseRange_algebraMap`), where both are `x ↦ σ x = τ x`
+(`Place.completionEquivOfSMulEq_algebraMap`, `Place.algebraMap_completion_algebraMap`).
 (NSW VIII §1, implicit.) -/
 -- blueprint: def:idele-class-transition
-theorem IdeleGroup.smul_map_of_commutes {K' M : Type} [Field K'] [Field M] [Algebra K' M]
-    [Algebra L M] [FiniteDimensional L M] {σ : Gal(M/K')} {τ : Gal(L/K)}
-    (hστ : ∀ x : L, σ (algebraMap L M x) = algebraMap L M (τ x)) (x : IdeleGroup L) :
-    σ • IdeleGroup.map L M x = IdeleGroup.map L M (τ • x) :=
-  Units.ext (AdeleRing.smul_map_of_commutes hστ x.val)
+theorem Place.completionEquivOfSMulEq_algebraMap_comap [Algebra.IsAlgebraic F L] {σ : Gal(L/K)}
+    {τ : Gal(F/E)} (h : ∀ x : F, σ (algebraMap F L x) = algebraMap F L (τ x)) {w w' : Place L}
+    (hw : σ • w = w') (hu : τ • w.comap F = w'.comap F) (z : (w.comap F).completion) :
+    completionEquivOfSMulEq σ hw (algebraMap (w.comap F).completion w.completion z) =
+      algebraMap (w'.comap F).completion w'.completion (completionEquivOfSMulEq τ hu z) := by
+  refine congrFun ((Place.denseRange_algebraMap (w.comap F)).equalizer
+    ((Place.continuous_completionEquivOfSMulEq σ hw).comp (continuous_algebraMap _ _))
+    ((continuous_algebraMap _ _).comp (Place.continuous_completionEquivOfSMulEq τ hu))
+    (funext fun x => ?_)) z
+  simp only [Function.comp_apply, Place.algebraMap_completion_algebraMap,
+    Place.completionEquivOfSMulEq_algebraMap, h]
 
-variable {K L} in
-/-- Equivariance of `C_L → C_M` for compatible automorphisms: for `M / L` finite,
-`σ ∈ Gal(M/K')` and `τ ∈ Gal(L/K)` with `σ ∘ ι = ι ∘ τ` on `L`, `σ (map x) = map (τ x)`; on
-representatives `IdeleGroup.smul_map_of_commutes`. It gives both `IdeleClassGroup.map_smul` and
-the compatibility of the pair behind `IdeleClassGroup.galoisMap`. (NSW VIII §1, implicit.) -/
+/-- **Equivariance of `𝔸_F → 𝔸_L`**: if `σ ∈ Gal(L/K)` and `τ ∈ Gal(F/E)` satisfy
+`σ ∘ (F → L) = (F → L) ∘ τ`, then `σ (map a) = map (τ a)` for every adèle `a` of `F`. At a place `w`
+of `L` the two components are `σ_{σ⁻¹ w}` and `τ_{(σ⁻¹ w)|_F}` applied to the component of `a` at
+`(σ⁻¹ w)|_F = τ⁻¹ (w|_F)` (`Place.comap_smul_eq_smul_comap`), embedded in `L_w`, and these agree
+(`Place.completionEquivOfSMulEq_algebraMap_comap`). (NSW VIII §1, implicit: the transition maps of
+`C = lim C_K` are compatible with the Galois action.) -/
 -- blueprint: def:idele-class-transition
-theorem IdeleClassGroup.smul_map_of_commutes {K' M : Type} [Field K'] [Field M] [Algebra K' M]
-    [Algebra L M] [IsGlobalField L] [IsGlobalField M] [FiniteDimensional L M] {σ : Gal(M/K')}
-    {τ : Gal(L/K)} (hστ : ∀ x : L, σ (algebraMap L M x) = algebraMap L M (τ x))
-    (x : IdeleClassGroup L) :
-    σ • IdeleClassGroup.map L M x = IdeleClassGroup.map L M (τ • x) := by
+theorem AdeleRing.smul_map_eq_map_smul [FiniteDimensional F L] {σ : Gal(L/K)} {τ : Gal(F/E)}
+    (h : ∀ x : F, σ (algebraMap F L x) = algebraMap F L (τ x)) (a : AdeleRing F) :
+    σ • AdeleRing.map F L a = AdeleRing.map F L (τ • a) := by
+  have h' (x : F) : σ⁻¹ (algebraMap F L x) = algebraMap F L (τ⁻¹ x) := by
+    rw [AlgEquiv.aut_inv, AlgEquiv.aut_inv]
+    conv_lhs => rw [← AlgEquiv.apply_symm_apply τ x, ← h, AlgEquiv.symm_apply_apply]
+  refine DFunLike.ext _ _ fun w => ?_
+  have hu : (σ⁻¹ • w).comap F = τ⁻¹ • w.comap F := Place.comap_smul_eq_smul_comap h' w
+  have hτ : τ • (σ⁻¹ • w).comap F = w.comap F := by rw [hu, smul_inv_smul]
+  rw [AdeleRing.smul_apply, AdeleRing.map_apply, AdeleRing.map_apply, AdeleRing.smul_apply,
+    Place.completionEquivOfSMulEq_algebraMap_comap h (smul_inv_smul σ w) hτ,
+    Place.completionEquivOfSMulEq_apply_congr (⇑a) τ hu hτ (smul_inv_smul τ _)]
+
+/-- **Equivariance of `J_F → J_L`** along compatible automorphisms
+(`AdeleRing.smul_map_eq_map_smul`). (NSW VIII §1, implicit.) -/
+-- blueprint: def:idele-class-transition
+theorem IdeleGroup.smul_map_eq_map_smul [FiniteDimensional F L] {σ : Gal(L/K)} {τ : Gal(F/E)}
+    (h : ∀ x : F, σ (algebraMap F L x) = algebraMap F L (τ x)) (α : IdeleGroup F) :
+    σ • IdeleGroup.map F L α = IdeleGroup.map F L (τ • α) :=
+  Units.ext (AdeleRing.smul_map_eq_map_smul h α.val)
+
+/-- **Equivariance of the transition map `C_F → C_L`** along compatible automorphisms: if
+`σ ∈ Gal(L/K)` and `τ ∈ Gal(F/E)` satisfy `σ ∘ (F → L) = (F → L) ∘ τ`, then
+`σ (map x) = map (τ x)`; on representatives this is `IdeleGroup.smul_map_eq_map_smul`. (NSW VIII §1,
+implicit: the transition maps of `C = lim C_K` are compatible with the Galois action.) -/
+-- blueprint: def:idele-class-transition
+theorem IdeleClassGroup.smul_map_eq_map_smul [IsGlobalField F] [IsGlobalField L]
+    [FiniteDimensional F L] {σ : Gal(L/K)} {τ : Gal(F/E)}
+    (h : ∀ x : F, σ (algebraMap F L x) = algebraMap F L (τ x)) (x : IdeleClassGroup F) :
+    σ • IdeleClassGroup.map F L x = IdeleClassGroup.map F L (τ • x) := by
   induction x using QuotientGroup.induction_on with
-  | H y => exact congrArg QuotientGroup.mk (IdeleGroup.smul_map_of_commutes hστ y)
+  | H α => exact congrArg QuotientGroup.mk (IdeleGroup.smul_map_eq_map_smul h α)
+
+end Equivariance
 
 /-- The transition maps are equivariant: for `K ⊆ L ⊆ M` with `L / K` normal and `σ ∈ Gal(M/K)`,
 `σ (map x) = map (σ|_L x)`, because `σ ∘ ι = ι ∘ σ|_L` on `L` (Mathlib's
-`AlgEquiv.restrictNormal_commutes`; `IdeleClassGroup.smul_map_of_commutes`). (NSW VIII §1,
+`AlgEquiv.restrictNormal_commutes`; `IdeleClassGroup.smul_map_eq_map_smul`). (NSW VIII §1,
 implicit in "`C = lim C_K` is a `G_k`-module".) -/
 -- blueprint: def:idele-class-transition
 theorem IdeleClassGroup.map_smul {M : Type} [Field M] [Algebra L M] [Algebra K M]
     [IsScalarTower K L M] [IsGlobalField L] [IsGlobalField M] [FiniteDimensional L M]
     [Normal K L] (σ : Gal(M/K)) (x : IdeleClassGroup L) :
     σ • IdeleClassGroup.map L M x = IdeleClassGroup.map L M (AlgEquiv.restrictNormal σ L • x) :=
-  IdeleClassGroup.smul_map_of_commutes (fun a => (AlgEquiv.restrictNormal_commutes σ L a).symm) x
+  IdeleClassGroup.smul_map_eq_map_smul (fun a => (AlgEquiv.restrictNormal_commutes σ L a).symm) x
 
 /-- The change-of-layer map `Hⁿ(Gal(M/K), C_M) → Hⁿ(Gal(N/L), C_N)` for compatible towers, induced
 by the transition map `C_M → C_N` (the analogue of local-cft's `groupCohomology.galoisUnitsMap`):
 inflation for `K = L`, restriction for `M = N`. The pair (restriction `Gal(N/L) → Gal(M/K)`,
 `C_M → C_N`) is compatible because `σ ∘ ι = ι ∘ σ|_M` on `M` (Mathlib's
-`AlgEquiv.restrictNormal_commutes`; `IdeleClassGroup.smul_map_of_commutes`). (NSW VIII §1: the
+`AlgEquiv.restrictNormal_commutes`; `IdeleClassGroup.smul_map_eq_map_smul`). (NSW VIII §1: the
 inflation and restriction maps of the class formation `C`.) -/
 -- blueprint: def:idele-class-transition
 def IdeleClassGroup.galoisMap (K L M N : Type) [Field K] [Field L] [Field M] [Field N]
@@ -1256,7 +1267,7 @@ def IdeleClassGroup.galoisMap (K L M N : Type) [Field K] [Field L] [Field M] [Fi
     (Rep.ofHom
       { toLinearMap := (IdeleClassGroup.map M N).toAdditive.toIntLinearMap
         isIntertwining' := fun σ => LinearMap.ext fun (x : Additive (IdeleClassGroup M)) =>
-          congrArg Additive.ofMul (IdeleClassGroup.smul_map_of_commutes (σ := σ)
+          congrArg Additive.ofMul (IdeleClassGroup.smul_map_eq_map_smul (σ := σ)
             (τ := groupCohomology.galoisRestrictHom K L M N σ)
             (fun a => (AlgEquiv.restrictNormal_commutes (AlgEquiv.restrictScalars K σ) M a).symm)
             x.toMul).symm }) n
