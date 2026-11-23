@@ -1969,13 +1969,30 @@ the identity agree on the dense image of $L$.
 
 \begin{theorem}[Order of the decomposition group]
 \label{thm:decomposition-card}
-\lean{IsGlobalField.FinitePlace.card_decompositionGroup}
+\lean{IsGlobalField.FinitePlace.card_decompositionGroup,
+  IsGlobalField.FinitePlace.finrank_completion_eq_of_isGalois}
+\leanok
 \uses{def:decomposition-group, thm:local-degree, thm:place-action-transitive}
-$\#G_w=[L_w:K_v]$. (Hard node 1 (c).)
+For $L/K$ finite Galois and a finite place $w$ of $L$ over $v$: $\#G_w=[L_w:K_v]$; on the way, all
+finite places $w'\mid v$ have the same local degree $[L_{w'}:K_v]$. (NSW VIII~\S1, where
+$G_\mathfrak P(K|k)=G(K_\mathfrak P|k_\mathfrak p)$, hence
+$\#G_\mathfrak P(K|k)=[K_\mathfrak P:k_\mathfrak p]$, is recalled from algebraic number theory;
+hard node 1 (c). Deviation: the order is counted directly, and then gives the bijectivity of the
+restriction $\Gal(L_w/K_v)\to G_w$ in Theorem~\ref{thm:decomposition-equiv-local-galois}.)
 \end{theorem}
 \begin{proof}
-Orbit--stabiliser: $\#G=\#G_w\cdot\#\{w'\mid v\}$, and all $[L_{w'}:K_v]$ are equal (conjugate), so
-$\sum_{w'\mid v}[L_{w'}:K_v]=[L:K]$ gives $\#G_w=[L_w:K_v]$.
+\leanok
+Orbit--stabiliser: $\Gal(L/K)$ acts transitively on the places $w'\mid v$
+(Theorem~\ref{thm:place-action-transitive}; restriction is invariant, $(\sigma w)|_K=w|_K$), so
+$\#\{w'\mid v\}\cdot\#G_w=\#\Gal(L/K)=[L:K]$. All $[L_{w'}:K_v]$ are equal: with $B$ the integral
+closure of the discrete valuation ring $v$ in $L$, the places $w'\mid v$ are the localisations
+$B_Q$ at the primes $Q$ of $B$ over $\mathfrak m_v$ (Theorem~\ref{thm:place-action-transitive}), of
+local degree $e(Q)f(Q)$ (Theorem~\ref{thm:local-degree}); $\Gal(L/K)$ acts on $B$ as a Galois group
+over $v$, transitively on these primes, and Mathlib's
+\texttt{Ideal.ramificationIdx\_eq\_of\_isGaloisGroup} and
+\texttt{Ideal.inertiaDeg\_eq\_of\_isGaloisGroup} say that conjugate primes have the same $e(Q)$ and
+$f(Q)$. Hence $\sum_{w'\mid v}[L_{w'}:K_v]=[L:K]$ (Theorem~\ref{thm:local-degree}) reads
+$\#\{w'\mid v\}\cdot[L_w:K_v]=[L:K]$, and $\#G_w=[L_w:K_v]$.
 \end{proof}
 
 \begin{theorem}[Decomposition groups are local Galois groups]
