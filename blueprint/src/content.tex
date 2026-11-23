@@ -2538,13 +2538,39 @@ place over the finite place of $\F_p(t)$ at a maximal ideal of $\F_p[t]$
 
 \begin{theorem}[Invariant id\`ele classes]
 \label{thm:idele-class-invariants}
-\lean{IsGlobalField.IdeleClassGroup.galRepInvariantsEquiv}
-\uses{thm:idele-invariants, def:idele-class-ses, def:galois-units-rep}
+\lean{IsGlobalField.IdeleClassGroup.galRepInvariantsEquiv,
+  IsGlobalField.IdeleClassGroup.galRepInvariantsEquiv_symm_apply,
+  IsGlobalField.IdeleClassGroup.exists_map_eq_of_forall_smul_eq,
+  IsGlobalField.IdeleClassGroup.map_injective_of_isGalois,
+  IsGlobalField.IdeleGroup.map_mem_principalSubgroup_iff, IsGlobalField.IdeleClassGroup.smul_map}
+\leanok
+\uses{thm:idele-invariants, def:idele-class-ses, def:galois-units-rep, def:adele-map,
+  def:idele-galois-action}
 $C_L^G=C_K$ via the induced map $C_K\to C_L$. (NSW VIII~\S1: ``a straightforward application of
-Hilbert's Satz~90 implies $C_K=C^{G_K}$''.)
+Hilbert's Satz~90 implies $C_K=C^{G_K}$''.) In Lean, for every finite Galois extension $L/K$ of
+global fields: \texttt{IdeleClassGroup.galRepInvariantsEquiv K L} is an isomorphism from the
+invariants of \texttt{IdeleClassGroup.galRep K L} onto $C_K$, whose inverse is the transition map
+$C_K\to C_L$ (the \texttt{rfl} lemma \texttt{galRepInvariantsEquiv\_symm\_apply}).
 \end{theorem}
 \begin{proof}
-The long exact sequence gives $0\to K^\times\to J_K\to C_L^G\to H^1(G,L^\times)=0$.
+\leanok
+The long exact sequence gives $0\to K^\times\to J_K\to C_L^G\to H^1(G,L^\times)=0$. In Lean both
+ends are checked on representatives, the connecting map being explicit.
+\emph{The image of $C_K$ is invariant} (\texttt{IdeleClassGroup.smul\_map}): on representatives
+this is the invariance of the image of $J_K$ (Theorem~\ref{thm:idele-invariants}).
+\emph{Injectivity} (\texttt{IdeleClassGroup.map\_injective\_of\_isGalois}), i.e.\
+$J_K\cap L^\times=K^\times$ in $J_L$ (\texttt{IdeleGroup.map\_mem\_principalSubgroup\_iff}): if
+$x\in J_K$ maps to the principal id\`ele of $a\in L^\times$, then that principal id\`ele is
+invariant, hence so is $a$, the diagonal embedding $L^\times\to J_L$ being injective
+(Definition~\ref{def:idele-class-ses}) and equivariant (Definition~\ref{def:idele-galois-action});
+so $a\in K^\times$ by Galois theory, and $x$ is the principal id\`ele of $a$ by injectivity of
+$J_K\to J_L$ (Definition~\ref{def:adele-map}).
+\emph{Surjectivity} (\texttt{IdeleClassGroup.exists\_map\_eq\_of\_forall\_smul\_eq}): for a
+representative $y\in J_L$ of an invariant class, $\sigma y/y$ is the principal id\`ele of some
+$f(\sigma)\in L^\times$, and $f$ is a $1$-cocycle, by injectivity of $L^\times\to J_L$; by
+Hilbert's Satz~90 (Definition~\ref{def:galois-units-rep}) $f(\sigma)=\sigma\beta/\beta$ for some
+$\beta\in L^\times$, so $y/\beta$ is an invariant id\`ele in the class of $y$, and it comes from
+$J_K$ (Theorem~\ref{thm:idele-invariants}).
 \end{proof}
 
 \begin{definition}[Local factors]
@@ -3390,16 +3416,63 @@ the values in $\Z\log q$: the compact boxes of ad\`eles give both cases at once.
 
 \begin{theorem}[Herbrand quotient of the $S$-units]
 \label{thm:herbrand-s-units}
-\lean{IsGlobalField.herbrandG_sUnitsRep}
+\lean{IsGlobalField.herbrandG_sUnitsRep, IsGlobalField.exists_isZLattice_herbrandG_sUnitsRep_mul,
+  IsGlobalField.exists_isZLattice_herbrandG_eq_prod,
+  IsGlobalField.Place.herbrandG_coind_decompositionGroup,
+  IsGlobalField.Place.natCard_decompositionGroup, groupCohomology.herbrandG_pi,
+  groupCohomology.herbrandG_quotient_of_finite, groupCohomology.herbrandG_prod,
+  Rep.subtype_comp_mkQ, Rep.shortExact_subtype_mkQ}
+\leanok
 \uses{def:lattice-herbrand, thm:s-units-log-lattice, def:herbrand-local, thm:herbrand-induced,
   thm:place-action-transitive}
 For $S\supseteq\Sinf$ nonempty, $h(G,L_S^\times)=\frac1n\prod_{v\in S}n_v$. (Proof of NSW (8.1.1),
 not in NSW; hard node 3.)
+
+In Lean, with $T=S_L$ and $G$ acting on $\R^T$ by $(\sigma f)(w)=f(\sigma^{-1}w)$, the two lattices
+of the proof are existence statements: $\lambda(L_S^\times)+\Z(1,\dots,1)$ is a $G$-stable full
+lattice in $\R^T$ with Herbrand quotient $h(G,L_S^\times)\,n$, and so is the permutation lattice
+$\Z^T=\bigoplus_{v\in S}\Ind_{G_w}^G\Z$, with Herbrand quotient $\prod_{v\in S}n_v$, as
+$h(G,\Ind_{G_w}^G\Z)=\#G_w=n_v$ ($\#G_w=[L_w:K_v]$ at every place). On the way, for $G$ finite
+cyclic: $h(\prod_iA_i)=\prod_ih(A_i)$ for finite products, $h(A)=h(A/W)$ for a finite submodule
+$W$, and $h(A\times B)=h(A)\,h(B)$; and $0\to W\to A\to A/W\to0$ is short exact for a
+subrepresentation $W$ of $A$.
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{def:herbrand, thm:tate-cohomology-pi, def:galois-units-rep, def:s-units-rep,
+  def:decomposition-group, thm:decomposition-equiv-local-galois}
 Up to the finite group of roots of unity, $L_S^\times$ is a full lattice in $H$; $H\oplus\R$ contains the
 lattice $\bigoplus_{v\in S}\Ind_{G_w}^G\Z$ with $h=\prod_vh(G_w,\Z)=\prod_vn_v$, and $\Z(1,\dots,1)$ with
 $h(G,\Z)=n$. Compare lattices by Definition~\ref{def:lattice-herbrand}.
+
+In Lean. The places $T=S_L$ over $S$ are finitely many and permuted by $G$
+(Theorem~\ref{thm:place-action-transitive}, Definition~\ref{def:place-action}), so $G$ acts on
+$\R^T$ by permutation.
+
+\emph{The $S$-unit lattice.} Let $\varphi:L_S^\times\times\Z\to\R^T$,
+$(a,k)\mapsto\lambda(a)+k(1,\dots,1)$, which is equivariant. As $\lambda(a)$ lies in the trace-zero
+hyperplane $H$ (Theorem~\ref{thm:s-units-log-lattice}), the coordinate sum of $\varphi(a,k)$ is
+$k\#T$. So $\ker\varphi$ consists of the $(a,0)$ with $\lambda(a)=0$, a finite set
+(Theorem~\ref{thm:s-units-log-lattice}); the image of $\varphi$ is discrete, as
+$\lVert\varphi(a,k)\rVert\le1$ forces $\lvert k\rvert\le1$ and $\lVert\lambda(a)\rVert\le2$; and it
+spans $\R^T$, as $\lambda(L_S^\times)$ spans $H$ and $(1,\dots,1)\notin H$. So the quotient $Q$ of
+$L_S^\times\times\Z$ by $\ker\varphi$ embeds into $\R^T$ as a $G$-stable full lattice, and
+$h(Q)=h(L_S^\times\times\Z)$, which is $h(L_S^\times)\,h(G,\Z)=h(L_S^\times)\,n$
+(Definition~\ref{def:herbrand-local}).
+
+\emph{The permutation lattice.} Let $B=\prod_{v\in S}\mathrm{Coind}_{G_{w_v}}^G\Z$, with $w_v$ the
+chosen place over $v$. Then $h(B)=\prod_{v\in S}h(G_{w_v},\Z)=\prod_{v\in S}n_v$
+(Theorems~\ref{thm:tate-cohomology-pi} and~\ref{thm:herbrand-induced}, and
+$\#G_w=\#\Gal(L_w/K_v)=[L_w:K_v]$ by Theorem~\ref{thm:decomposition-equiv-local-galois}). For
+$w\in T$ choose $\tau_w\in G$ with $\tau_ww_{w|_K}=w$ (Theorem~\ref{thm:place-action-transitive});
+then $x\mapsto(x_{w|_K}(\tau_w^{-1}))_{w\in T}$ is an equivariant injection $B\to\R^T$ with image
+$\Z^T$, as the elements of $\mathrm{Coind}_{G_w}^G\Z$ are the left $G_w$-invariant functions on $G$.
+
+Two $G$-stable full lattices in $\R^T$ have the same Herbrand quotient
+(Definition~\ref{def:lattice-herbrand}). Hence $h(L_S^\times)$ times $n$ is $\prod_{v\in S}n_v$.
+(Deviation from the sketch: the lattice $\lambda(L_S^\times)\oplus\Z(1,\dots,1)$ is presented as a quotient of
+$L_S^\times\times\Z$, which absorbs the roots of unity, and the permutation lattice as a product of
+coinduced modules, which gives its Herbrand quotient by Shapiro.)
 \end{proof}
 
 \begin{theorem}[Herbrand quotient of the id\`ele class group]
