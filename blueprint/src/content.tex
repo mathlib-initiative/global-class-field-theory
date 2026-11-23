@@ -2021,6 +2021,7 @@ local-cft.)
 \label{thm:isUnramified-compare}
 \lean{IsGlobalField.FinitePlace.ramificationIdx_eq_localField, IsGlobalField.FinitePlace.inertiaDeg_eq_localField,
   IsGlobalField.FinitePlace.isUnramified_completion_iff, NumberField.ramificationIdx_toFinitePlace,
+  IsDedekindDomain.HeightOneSpectrum.ramificationIdx_toFinitePlace,
   ValuativeRel.mem_integer_iff_le_one, ValuativeRel.mem_maximalIdeal_iff_lt_one,
   ValuativeRel.integer_dvd_iff_le, ValuativeRel.maximalIdeal_eq_span_singleton,
   ValuativeRel.exists_valuation_eq_exp_neg_one, ValuativeRel.mem_maximalIdeal_pow_iff,
@@ -2038,7 +2039,10 @@ For $w\mid v$ finite: $e(w|v)=$ \texttt{LocalField.ramificationIdx $K_v$ $L_w$},
 $f(w|v)=$ \texttt{LocalField.inertiaDeg $K_v$ $L_w$}, and $e(w|v)=1$ iff
 \texttt{LocalField.IsUnramified $K_v$ $L_w$}. For number fields, Mathlib's
 \texttt{Ideal.ramificationIdx} of primes $\mathfrak P\mid\mathfrak p$ of $\OO_L$ over $\OO_K$ equals
-the intrinsic $e$ of the corresponding places. The first two hold in the general Dedekind form of
+the intrinsic $e$ of the corresponding places; more generally, for Dedekind $A\subseteq B$ with $B$
+integral over $A$ and fraction fields $K\subseteq L$, the ramification index of a height-one prime
+$\mathfrak P$ of $B$ over $A$ is the intrinsic $e$ of the place $B_{\mathfrak P}$ of $L$ over its
+restriction to $K$. The first two hold in the general Dedekind form of
 Definition~\ref{def:local-extension}: for Dedekind $A\subseteq B$ and height-one primes $w\mid v$,
 the ramification index and the inertia degree of $\mathfrak m_{L_w}$ over $\OO_{K_v}$ are $e(w|v)$
 and $f(w|v)$, where $\OO_{K_v}$, $\mathfrak m_{K_v}$ are the integers and the maximal ideal of the
@@ -2070,11 +2074,12 @@ $K_v\to L_w$, which extends $K\to L$, so the residue degrees agree. For places, 
 discrete valuation rings $A=v$, $B=w$. The criterion for $e(w|v)=1$ is local-cft's
 \texttt{isUnramified\_iff\_ramificationIdx\_eq\_one}, for which $K_v$ and $L_w$ must be local
 fields (Theorem~\ref{thm:finite-place-local-field}; $L$ is a global field by
-Theorem~\ref{thm:finite-ext-global}). For number fields, the valuation of $\mathfrak P$ restricts
-to $K$ both as $v_{\mathfrak p}^{e(\mathfrak P|\mathfrak p)}$ and as $v_{w|_K}^{e(w|w|_K)}$ for the
-place $w$ of $\mathfrak P$ (which has the valuation of $\mathfrak P$,
-Theorem~\ref{thm:height-one-to-finite-place}); so $v_{\mathfrak p}$ and $v_{w|_K}$ are equivalent
-normalised valuations, hence equal, and the two exponents agree.
+Theorem~\ref{thm:finite-ext-global}). For Dedekind $A\subseteq B$ (number fields:
+$\OO_K\subseteq\OO_L$), the valuation of $\mathfrak P$ restricts to $K$ both as
+$v_{\mathfrak p}^{e(\mathfrak P|\mathfrak p)}$, $\mathfrak p=\mathfrak P\cap A$, and as
+$v_{w|_K}^{e(w|w|_K)}$ for the place $w=B_{\mathfrak P}$ (which has the valuation of
+$\mathfrak P$, Theorem~\ref{thm:height-one-to-finite-place}); so $v_{\mathfrak p}$ and $v_{w|_K}$
+are equivalent normalised valuations, hence equal, and the two exponents agree.
 \end{proof}
 
 \begin{theorem}[Global and local Frobenius]
@@ -2097,17 +2102,40 @@ the Frobenius at an unramified prime.
 
 \begin{theorem}[Almost all places are unramified]
 \label{thm:almost-all-unramified}
-\lean{IsGlobalField.FinitePlace.finite_setOf_not_isUnramifiedIn}
+\lean{IsGlobalField.FinitePlace.finite_setOf_not_isUnramifiedIn,
+  IsDedekindDomain.HeightOneSpectrum.finite_setOf_not_isUnramifiedIn_toFinitePlace,
+  IsDedekindDomain.HeightOneSpectrum.finite_setOf_not_isUnramifiedAt,
+  IsDedekindDomain.HeightOneSpectrum.comap_toFinitePlace}
+\leanok
 \uses{def:global-ramification, thm:nf-places, thm:ff-places-partition, def:global-field}
 For $L/K$ finite separable, only finitely many places of $K$ ramify in $L$. (NSW VIII~\S1, used in
-(8.1.2).)
+(8.1.2).) Dedekind form: for a Dedekind domain $A$ with fraction field $K$, only finitely many
+height-one primes $v$ of $A$ have a place $w$ of $L$ over the place $A_v$ with $e(w|v)\ne1$. Mathlib
+form: for a finite extension $B/A$ of Dedekind domains with separable fraction fields, only finitely
+many height-one primes of $B$ are ramified over $A$ (\texttt{Algebra.IsUnramifiedAt} fails). On the
+way: for $B$ integral over $A$, the place $B_{\mathfrak P}$ of $L$ restricts to the place
+$A_{\mathfrak P\cap A}$ of $K$.
 \end{theorem}
 \begin{proof}
-Number fields: the ramified primes divide the discriminant (Mathlib's
-\texttt{NumberField.not\_dvd\_discr\_iff\_isUnramifiedIn} and the comparison of
-Theorem~\ref{thm:isUnramified-compare}). Function fields: with a primitive element $\alpha$ integral
-over the ring of integers, only primes dividing the discriminant of its minimal polynomial, and the
-finitely many places over $\infty$, can ramify.
+\leanok
+\uses{thm:isUnramified-compare, thm:height-one-to-finite-place, thm:place-action-transitive,
+  thm:ff-separating-transcendental, def:ff-infinite-places}
+The primes of $B$ ramified over $A$ are the prime divisors of the different ideal
+$\mathfrak D_{B/A}$ (Mathlib's \texttt{dvd\_differentIdeal\_iff}), which is nonzero as $L/K$ is
+separable, and a nonzero ideal of a Dedekind domain has finitely many prime divisors. For the
+Dedekind form, let $B$ be the integral closure of $A$ in $L$, a Dedekind domain finite over $A$. A
+place $w$ of $L$ over $A_v$ contains $A$, hence $B$ (valuation rings are integrally closed), so
+$w=B_{\mathfrak P}$ for $\mathfrak P=\mathfrak m_w\cap B$
+(Theorem~\ref{thm:height-one-to-finite-place}); $\mathfrak P\cap A=v$, since $B_{\mathfrak P}\cap K$
+contains the discrete valuation ring $A_{\mathfrak P\cap A}$ and is not $K$; and
+$e(\mathfrak P|v)=e(w|v)\ne1$ (Theorem~\ref{thm:isUnramified-compare}), so $\mathfrak P$ is ramified
+over $A$. Every finite place of a global field $K$ is such an $A_v$: for $A=\OO_K$ (number fields,
+Theorem~\ref{thm:nf-places}), resp.\ for $A$ the ring of integers or the ring of integers at
+infinity of a separable presentation of $K$ over $\F_p(t)$ (function fields,
+Theorems~\ref{thm:ff-separating-transcendental} and~\ref{thm:ff-places-partition}). Deviation from
+NSW: the different ideal, whose norm is the discriminant, in place of the discriminant (of $\OO_L$
+for number fields, of the minimal polynomial of a primitive element for function fields), uniformly
+for both kinds of global fields.
 \end{proof}
 
 \begin{definition}[Archimedean completions in extensions]

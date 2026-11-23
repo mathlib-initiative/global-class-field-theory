@@ -11,6 +11,9 @@ public import Mathlib.NumberTheory.NumberField.Completion.Ramification
 public import Mathlib.RingTheory.Frobenius
 public import Mathlib.Topology.Algebra.Valued.WithZeroMulInt
 
+import Mathlib.RingTheory.DedekindDomain.Different
+import Mathlib.RingTheory.DedekindDomain.Factorization
+
 /-!
 # Decomposition groups are local Galois groups
 
@@ -57,9 +60,14 @@ local Frobenius of local-cft restricts to an arithmetic Frobenius of `L / K`.
 * `IsGlobalField.FinitePlace.ramificationIdx_eq_localField`,
   `IsGlobalField.FinitePlace.inertiaDeg_eq_localField`,
   `IsGlobalField.FinitePlace.isUnramified_completion_iff`,
+  `IsDedekindDomain.HeightOneSpectrum.ramificationIdx_toFinitePlace` (Dedekind form),
   `NumberField.ramificationIdx_toFinitePlace`: the two ramification vocabularies agree.
 * `IsGlobalField.FinitePlace.isArithFrobAt_frobenius`, `NumberField.arithFrobAt_eq_frobenius`.
-* `IsGlobalField.FinitePlace.finite_setOf_not_isUnramifiedIn`: almost all places are unramified.
+* `IsDedekindDomain.HeightOneSpectrum.finite_setOf_not_isUnramifiedAt`: in a finite extension of
+  Dedekind domains with separable fraction fields, almost all primes are unramified;
+  `IsDedekindDomain.HeightOneSpectrum.comap_toFinitePlace`: `B_P ∩ K = A_{P ∩ A}`.
+* `IsDedekindDomain.HeightOneSpectrum.finite_setOf_not_isUnramifiedIn_toFinitePlace`,
+  `IsGlobalField.FinitePlace.finite_setOf_not_isUnramifiedIn`: almost all places are unramified.
 * `NumberField.InfinitePlace.card_stabilizer_eq_finrank`,
   `NumberField.InfinitePlace.isGalois_completion`,
   `NumberField.InfinitePlace.decompositionGroupMulEquivGal_apply`: at an infinite place,
@@ -98,7 +106,20 @@ Only `isUnramified_completion_iff` needs `K_v` and `L_w` to be local fields (loc
 `isUnramified_iff_ramificationIdx_eq_one`), hence the gateway instance of `LocalFieldAtPlace.lean`.
 In the Dedekind proof of `inertiaDeg_adicCompletion_eq` the locality of `K_v → L_w` is stated
 directly: instance search for it times out on the adic completions. The `ValuativeRel` and
-Dedekind-form helpers are Mathlib-shaped (`dashboard/upstream-suggestions.md`, S47).
+Dedekind-form helpers are Mathlib-shaped (`dashboard/upstream-suggestions.md`, S48). The comparison
+of Mathlib's `Ideal.ramificationIdx` with the intrinsic `e` is proved in the Dedekind form
+`HeightOneSpectrum.ramificationIdx_toFinitePlace` (`A ⊆ B`, `B` integral over `A`), read off the
+valuation of a prime of `B` on `K`; the number-field lemma is the case `𝓞 K ⊆ 𝓞 L`.
+
+Almost all places are unramified (`thm:almost-all-unramified`) through the different ideal, in
+place of NSW's discriminant: for a finite extension of Dedekind domains with separable fraction
+fields, the ramified primes divide the nonzero different ideal (Mathlib's
+`dvd_differentIdeal_iff`, `differentIdeal_ne_bot`), and a finite place over a localisation `A_v`
+is a localisation of the integral closure of `A` with the same ramification index. The finite
+places of a global field are localisations of `𝓞 K` (number fields), resp. of the ring of
+integers or the ring of integers at infinity of a separable presentation over `𝔽_p(t)` (function
+fields), so one Dedekind argument serves both. The Dedekind lemma
+`finite_setOf_not_isUnramifiedAt` is Mathlib-shaped (`dashboard/upstream-suggestions.md`, S51).
 
 ## References
 
@@ -636,12 +657,197 @@ theorem isArithFrobAt_frobenius [IsGlobalField K] [IsGlobalField L] [FiniteDimen
       (frobenius K w x - x ^ Nat.card (IsLocalRing.ResidueField (w.comap K).val)) < 1 :=
   sorry
 
+end IsGlobalField.FinitePlace
+
+/-! ### Almost all places are unramified
+
+For a Dedekind domain `A` with fraction field `K`, the localisations `A_v` that ramify in a finite
+separable `L / K` lie under the prime divisors of the different ideal of the integral closure of
+`A` in `L`; the finite places of a global field are such localisations of one Dedekind domain
+(number fields) or of two (function fields). -/
+
+namespace IsDedekindDomain.HeightOneSpectrum
+
+section toFinitePlace
+
+variable {A B : Type*} [CommRing A] [IsDedekindDomain A] [CommRing B] [IsDedekindDomain B]
+  [Algebra A B] [Algebra.IsIntegral A B] (K L : Type) [Field K] [Field L] [Algebra K L]
+  [Algebra A K] [IsFractionRing A K] [Algebra A L] [IsScalarTower A K L] [Algebra B L]
+  [IsFractionRing B L] [IsScalarTower A B L] [Algebra.IsAlgebraic K L]
+
+/-- For Dedekind `A ⊆ B`, `B` integral over `A`, with fraction fields `K ⊆ L`, Mathlib's
+`Ideal.ramificationIdx` of a height-one prime `P` of `B` over `A` is the intrinsic ramification
+index of the finite place `w = B_P` of `L` over `w|_K`. Both are read off the valuation of `P` on
+`K` (Mathlib's `HeightOneSpectrum.valuation_liesOver`): it is `v_𝔭 ^ e(P|𝔭)` for `𝔭 = P ∩ A`, and
+`v_{w|_K} ^ e(w|w|_K)` for the discrete valuation rings `w|_K ⊆ w`
+(`valuation_toHeightOneSpectrum_toFinitePlace`: `w` has the valuation of `P`). So `v_𝔭` and
+`v_{w|_K}` are equivalent, hence equal (`Valuation.IsEquiv.eq_of_surjective`), and the exponents
+agree at an element of valuation `exp (-1)`. (Not in NSW; bookkeeping. The Dedekind form of
+`NumberField.ramificationIdx_toFinitePlace`.) -/
+-- blueprint: thm:isUnramified-compare
+theorem ramificationIdx_toFinitePlace [Module.IsTorsionFree A B] (P : HeightOneSpectrum B) :
+    P.asIdeal.ramificationIdx A = (P.toFinitePlace L).ramificationIdx K := by
+  set w := P.toFinitePlace L
+  set v := w.comap K
+  let := IsGlobalField.FinitePlace.algebraOfLiesOver v w
+  -- `P ∣ 𝔭 := P ∩ A` and `w ∣ v` both restrict the valuation of `P` to a power of a valuation of
+  -- `K`
+  have : P.asIdeal.LiesOver (P.under A).asIdeal := ⟨rfl⟩
+  have h₁ := valuation_liesOver (K := K) L (P.under A) P
+  have h₂ := valuation_liesOver (K := K) L v.toHeightOneSpectrum w.toHeightOneSpectrum
+  rw [valuation_toHeightOneSpectrum_toFinitePlace] at h₂
+  have he₁ := (Ideal.ramificationIdx_pos_of_isDedekindDomain' P.asIdeal (P.under A).ne_bot).ne'
+  have he₂ := (Ideal.ramificationIdx_pos_of_isDedekindDomain' w.toHeightOneSpectrum.asIdeal
+    v.toHeightOneSpectrum.ne_bot).ne'
+  -- so the two valuations of `K` are equivalent, hence equal
+  have heq : (P.under A).valuation K = v.toHeightOneSpectrum.valuation K := by
+    refine Valuation.IsEquiv.eq_of_surjective (fun x y ↦ ?_) (valuation_surjective K _)
+      (valuation_surjective K _)
+    rw [← pow_le_pow_iff_left₀ zero_le zero_le he₁, h₁, h₁, ← h₂, ← h₂,
+      pow_le_pow_iff_left₀ zero_le zero_le he₂]
+  -- compare the exponents at an element of valuation `exp (-1)`
+  obtain ⟨π, hπ⟩ := valuation_surjective K (P.under A) (WithZero.exp (-1))
+  have h := (h₁ π).trans (h₂ π).symm
+  rw [← heq, hπ, ← WithZero.exp_nsmul, ← WithZero.exp_nsmul, WithZero.exp_inj, smul_neg,
+    smul_neg, neg_inj, nsmul_one, nsmul_one, Nat.cast_inj] at h
+  exact h
+
+/-- For Dedekind `A ⊆ B`, `B` integral over `A`, with fraction fields `K ⊆ L` and `L / K`
+algebraic, the finite place `B_P` of `L` at a height-one prime `P` of `B` restricts to the finite
+place `A_𝔭` of `K` at `𝔭 = P ∩ A`: `A_𝔭 ⊆ B_P ∩ K`, as `A ⊆ B` and the elements of `A ∖ 𝔭` are
+units of `B_P`, and the discrete valuation ring `A_𝔭` has no valuation overring other than itself
+and `K` (`ValuationSubring.eq_of_le_of_ne_top`), while `B_P ∩ K ≠ K`. (Not in NSW;
+bookkeeping.) -/
+-- blueprint: thm:almost-all-unramified
+theorem comap_toFinitePlace (P : HeightOneSpectrum B) :
+    (P.toFinitePlace L).comap K = (P.under A).toFinitePlace K := by
+  refine Subtype.ext ((ValuationSubring.eq_of_le_of_ne_top _
+    (valuationSubringAtPrime_le _ (fun a ↦ ?_) fun s hs ↦ ?_) ?_).symm :
+      (P.valuationSubringAtPrime L).comap (algebraMap K L) = (P.under A).valuationSubringAtPrime K)
+  · rw [ValuationSubring.mem_comap, ← IsScalarTower.algebraMap_apply,
+      IsScalarTower.algebraMap_apply A B L]
+    exact P.algebraMap_mem_valuationSubringAtPrime _
+  · rw [ValuationSubring.mem_comap, map_inv₀, ← IsScalarTower.algebraMap_apply,
+      IsScalarTower.algebraMap_apply A B L]
+    exact P.inv_algebraMap_mem_valuationSubringAtPrime hs
+  · exact ValuationSubring.comap_algebraMap_ne_top
+      (toFinitePlace L P).val.ne_top_of_isDiscreteValuationRing
+
+end toFinitePlace
+
+section AKLB
+
+variable {A B : Type*} [CommRing A] [IsDedekindDomain A] [CommRing B] [IsDedekindDomain B]
+  [Algebra A B] [Module.IsTorsionFree A B] (K L : Type*) [Field K] [Field L] [Algebra K L]
+  [Algebra A K] [IsFractionRing A K] [Algebra A L] [IsScalarTower A K L] [Algebra B L]
+  [IsFractionRing B L] [IsScalarTower A B L]
+
+/-- **Almost all primes are unramified.** For a finite extension `B / A` of Dedekind domains
+whose fraction fields `L / K` are separable, only finitely many height-one primes of `B` are
+ramified over `A`: they are the prime divisors of the different ideal `𝔇_{B/A}` (Mathlib's
+`dvd_differentIdeal_iff`), which is nonzero (`differentIdeal_ne_bot`; the separability is
+transported from `L / K` to the fraction rings of `A` and `B`). (NSW VIII §1, implicit; standard.
+Deviation: the different ideal in place of NSW's discriminant, which is its norm.) -/
+-- blueprint: thm:almost-all-unramified
+theorem finite_setOf_not_isUnramifiedAt [Module.Finite A B] [Algebra.IsSeparable K L] :
+    {P : HeightOneSpectrum B | ¬ Algebra.IsUnramifiedAt A P.asIdeal}.Finite := by
+  -- the separability of `L / K`, for the fraction rings of `A` and `B`
+  let := FractionRing.liftAlgebra A (FractionRing B)
+  have : Algebra.IsSeparable (FractionRing A) (FractionRing B) := by
+    have H : RingHom.comp (algebraMap (FractionRing A) (FractionRing B))
+        ↑(FractionRing.algEquiv A K).symm.toRingEquiv =
+          RingHom.comp ↑(FractionRing.algEquiv B L).symm.toRingEquiv (algebraMap K L) := by
+      apply IsLocalization.ringHom_ext (nonZeroDivisors A)
+      ext
+      simp only [RingHom.coe_comp, RingHom.coe_coe, AlgEquiv.coe_toRingEquiv, Function.comp_apply,
+        AlgEquiv.commutes, ← IsScalarTower.algebraMap_apply]
+      rw [IsScalarTower.algebraMap_apply A B L, AlgEquiv.commutes, ← IsScalarTower.algebraMap_apply]
+    exact Algebra.IsSeparable.of_equiv_equiv _ _ H
+  exact (Ideal.finite_factors differentIdeal_ne_bot).subset fun P hP ↦ dvd_differentIdeal_iff.2 hP
+
+end AKLB
+
+/-- **Almost all places are unramified** (Dedekind form). For a Dedekind domain `A` with fraction
+field `K` and `L / K` finite separable, only finitely many height-one primes `v` of `A` have a
+finite place `w` of `L` over the place `A_v` with `e(w|v) ≠ 1`. Let `B` be the integral closure of
+`A` in `L`, a Dedekind domain finite over `A`. A place `w` over `A_v` contains `A`, hence `B`
+(valuation rings are integrally closed), so it is the localisation `B_P` at `P = 𝔪_w ∩ B`
+(`exists_toFinitePlace_eq`), and `P ∩ A = v` (`comap_toFinitePlace`); `e(P|v) = e(w|v) ≠ 1`
+(`ramificationIdx_toFinitePlace`), so `P` is ramified over `A` (Mathlib's
+`Ideal.ramificationIdx_eq_one`), and finitely many `P` are (`finite_setOf_not_isUnramifiedAt`).
+(NSW VIII §1, implicit; standard.) -/
+-- blueprint: thm:almost-all-unramified
+theorem finite_setOf_not_isUnramifiedIn_toFinitePlace {A : Type*} [CommRing A]
+    [IsDedekindDomain A] (K L : Type) [Field K] [Field L] [Algebra K L] [Algebra A K]
+    [IsFractionRing A K] [FiniteDimensional K L] [Algebra.IsSeparable K L] :
+    {v : HeightOneSpectrum A | ¬ (v.toFinitePlace K).IsUnramifiedIn L}.Finite := by
+  -- the integral closure `B` of `A` in `L`: a Dedekind domain, finite over `A`
+  let : Algebra A L := ((algebraMap K L).comp (algebraMap A K)).toAlgebra
+  have : IsScalarTower A K L := .of_algebraMap_eq fun _ ↦ rfl
+  let B := integralClosure A L
+  have : IsDedekindDomain B := integralClosure.isDedekindDomain A K L
+  have : IsFractionRing B L := integralClosure.isFractionRing_of_finite_extension K L
+  have : Module.Finite A B := IsIntegralClosure.finite A K L B
+  have : Module.IsTorsionFree A L := Module.isTorsionFree_iff_algebraMap_injective.2
+    ((algebraMap K L).injective.comp (IsFractionRing.injective A K))
+  have : Module.IsTorsionFree A B := IsIntegralClosure.isTorsionFree A L
+  refine ((finite_setOf_not_isUnramifiedAt (A := A) (B := B) K L).image (under A)).subset
+    fun v hv ↦ ?_
+  obtain ⟨w, hw, he⟩ := not_forall₂.1 hv
+  -- `w` contains `A`, hence `B`, so it is the localisation of `B` at a height-one prime `P`
+  have hA (a : A) : algebraMap A L a ∈ w.val :=
+    (hw ▸ algebraMap_mem_toFinitePlace K v a : algebraMap A K a ∈ (w.comap K).val)
+  obtain ⟨P, rfl⟩ := exists_toFinitePlace_eq (R := B) w fun b ↦
+    w.val.mem_of_isIntegral hA b.property
+  -- `P` lies over `v`, and it is ramified over `A`: `e(P|v) = e(w|v) ≠ 1`
+  obtain rfl : P.under A = v :=
+    toFinitePlace_injective K ((comap_toFinitePlace K L P).symm.trans hw)
+  refine ⟨P, fun h ↦ he ?_, rfl⟩
+  rw [← ramificationIdx_toFinitePlace (A := A) K L P]
+  exact Ideal.ramificationIdx_eq_one P.asIdeal A
+
+end IsDedekindDomain.HeightOneSpectrum
+
+namespace IsGlobalField.FinitePlace
+
+variable (K : Type) {L : Type} [Field K] [Field L] [Algebra K L]
+
 /-- **Almost all places are unramified**: for `L / K` finite separable, only finitely many finite
-places of `K` ramify in `L`. (NSW VIII §1, used in (8.1.2).) -/
+places of `K` ramify in `L`. (NSW VIII §1, used in (8.1.2).) Every finite place of `K` is the
+localisation `A_v` of a Dedekind domain `A` with fraction field `K` at a height-one prime: of `𝓞 K`
+for a number field (`NumberField.finitePlaceEquiv`), of the ring of integers or the ring of
+integers at infinity of a separable presentation of `K` over `𝔽_p(t)` for a function field
+(`exists_isSeparable_functionField`, `FunctionField.finitePlaceEquiv`); and for each such `A` only
+finitely many `A_v` ramify in `L`
+(`HeightOneSpectrum.finite_setOf_not_isUnramifiedIn_toFinitePlace`). Deviation: the different
+ideal in place of NSW's discriminant, uniformly for number fields and function fields. -/
 -- blueprint: thm:almost-all-unramified
 theorem finite_setOf_not_isUnramifiedIn [IsGlobalField K] [FiniteDimensional K L]
-    [Algebra.IsSeparable K L] : {v : FinitePlace K | ¬ v.IsUnramifiedIn L}.Finite :=
-  sorry
+    [Algebra.IsSeparable K L] : {v : FinitePlace K | ¬ v.IsUnramifiedIn L}.Finite := by
+  obtain _ | ⟨p, _, alg, hfin⟩ := IsGlobalField.out (K := K)
+  · -- number fields: the finite places are the `(𝓞 K)_v`
+    refine ((HeightOneSpectrum.finite_setOf_not_isUnramifiedIn_toFinitePlace (A := 𝓞 K) K
+      L).image (HeightOneSpectrum.toFinitePlace K)).subset fun w hw ↦ ?_
+    obtain ⟨v, rfl⟩ := (NumberField.finitePlaceEquiv K).surjective w
+    exact ⟨v, hw, rfl⟩
+  -- function fields: the finite places are the localisations of the two rings of integers
+  have : CharP K p := charP_of_injective_algebraMap (algebraMap (RatFunc (ZMod p)) K).injective p
+  clear hfin alg
+  obtain ⟨_, _, _⟩ := exists_isSeparable_functionField K p
+  let : Algebra (Polynomial (ZMod p)) K :=
+    ((algebraMap (RatFunc (ZMod p)) K).comp (algebraMap (Polynomial (ZMod p)) _)).toAlgebra
+  have : IsScalarTower (Polynomial (ZMod p)) (RatFunc (ZMod p)) K :=
+    .of_algebraMap_eq fun _ ↦ rfl
+  classical
+  refine (((HeightOneSpectrum.finite_setOf_not_isUnramifiedIn_toFinitePlace
+      (A := FunctionField.ringOfIntegers (ZMod p) K) K L).image
+        (HeightOneSpectrum.toFinitePlace K)).union
+    ((HeightOneSpectrum.finite_setOf_not_isUnramifiedIn_toFinitePlace
+      (A := FunctionField.ringOfIntegersAtInfinity (ZMod p) K) K L).image
+        (HeightOneSpectrum.toFinitePlace K))).subset fun w hw ↦ ?_
+  obtain ⟨v | v, rfl⟩ := (FunctionField.finitePlaceEquiv (ZMod p) K).surjective w
+  · exact .inl ⟨v, hw, rfl⟩
+  · exact .inr ⟨v, hw, rfl⟩
 
 end IsGlobalField.FinitePlace
 
@@ -650,42 +856,14 @@ namespace NumberField
 variable {K L : Type} [Field K] [Field L] [Algebra K L]
 
 /-- For number fields, Mathlib's `Ideal.ramificationIdx` of a prime `𝔓` of `𝓞 L` over `𝓞 K` is the
-intrinsic ramification index of the corresponding finite place `w = (𝓞 L)_𝔓`. Both are read off
-the valuation of `𝔓` on `K` (Mathlib's `HeightOneSpectrum.valuation_liesOver`): it is
-`v_𝔭 ^ e(𝔓|𝔭)` for `𝔭 = 𝔓 ∩ 𝓞 K`, and `v_{w|_K} ^ e(w|w|_K)` for the discrete valuation rings
-`w|_K ⊆ w` (`valuation_toHeightOneSpectrum_toFinitePlace`: `w` has the valuation of `𝔓`). So
-`v_𝔭` and `v_{w|_K}` are equivalent, hence equal (`Valuation.IsEquiv.eq_of_surjective`), and the
-exponents agree at an element of valuation `exp (-1)`. (Not in NSW; bookkeeping.) -/
+intrinsic ramification index of the corresponding finite place `w = (𝓞 L)_𝔓`: the Dedekind form
+`HeightOneSpectrum.ramificationIdx_toFinitePlace` for `𝓞 K ⊆ 𝓞 L`, both indices being read off the
+valuation of `𝔓` on `K`. (Not in NSW; bookkeeping.) -/
 -- blueprint: thm:isUnramified-compare
 theorem ramificationIdx_toFinitePlace [NumberField K] [NumberField L] [FiniteDimensional K L]
     (P : HeightOneSpectrum (𝓞 L)) :
-    P.asIdeal.ramificationIdx (𝓞 K) = (P.toFinitePlace L).ramificationIdx K := by
-  set w := P.toFinitePlace L
-  set v := w.comap K
-  let := IsGlobalField.FinitePlace.algebraOfLiesOver v w
-  -- `𝔓 ∣ 𝔭 := 𝔓 ∩ 𝓞 K` and `w ∣ v` both restrict the valuation of `𝔓` to a power of a valuation
-  -- of `K`
-  have : P.asIdeal.LiesOver (P.under (𝓞 K)).asIdeal := ⟨rfl⟩
-  have h₁ := HeightOneSpectrum.valuation_liesOver (K := K) L (P.under (𝓞 K)) P
-  have h₂ := HeightOneSpectrum.valuation_liesOver (K := K) L v.toHeightOneSpectrum
-    w.toHeightOneSpectrum
-  rw [HeightOneSpectrum.valuation_toHeightOneSpectrum_toFinitePlace] at h₂
-  have he₁ := (Ideal.ramificationIdx_pos_of_isDedekindDomain' P.asIdeal
-    (P.under (𝓞 K)).ne_bot).ne'
-  have he₂ := (Ideal.ramificationIdx_pos_of_isDedekindDomain' w.toHeightOneSpectrum.asIdeal
-    v.toHeightOneSpectrum.ne_bot).ne'
-  -- so the two valuations of `K` are equivalent, hence equal
-  have heq : (P.under (𝓞 K)).valuation K = v.toHeightOneSpectrum.valuation K := by
-    refine Valuation.IsEquiv.eq_of_surjective (fun x y ↦ ?_)
-      (HeightOneSpectrum.valuation_surjective K _) (HeightOneSpectrum.valuation_surjective K _)
-    rw [← pow_le_pow_iff_left₀ zero_le zero_le he₁, h₁, h₁, ← h₂, ← h₂,
-      pow_le_pow_iff_left₀ zero_le zero_le he₂]
-  -- compare the exponents at an element of valuation `exp (-1)`
-  obtain ⟨π, hπ⟩ := HeightOneSpectrum.valuation_surjective K (P.under (𝓞 K)) (WithZero.exp (-1))
-  have h := (h₁ π).trans (h₂ π).symm
-  rw [← heq, hπ, ← WithZero.exp_nsmul, ← WithZero.exp_nsmul, WithZero.exp_inj, smul_neg,
-    smul_neg, neg_inj, nsmul_one, nsmul_one, Nat.cast_inj] at h
-  exact h
+    P.asIdeal.ramificationIdx (𝓞 K) = (P.toFinitePlace L).ramificationIdx K :=
+  HeightOneSpectrum.ramificationIdx_toFinitePlace K L P
 
 /-- For number fields and `𝔓` unramified over `𝓞 K`, Mathlib's `arithFrobAt (𝓞 K) Gal(L/K) 𝔓` is
 the Frobenius `IsGlobalField.FinitePlace.frobenius` of the corresponding finite place. (NSW, the
