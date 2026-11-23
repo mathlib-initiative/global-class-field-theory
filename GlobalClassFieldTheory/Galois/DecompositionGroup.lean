@@ -91,8 +91,9 @@ The comparison of the ramification vocabularies (`thm:isUnramified-compare`) unf
 needed). The integers `𝒪[·]` of the valuative relations are described through Mathlib's
 `Valued.v`, which is compatible and surjective onto `ℤᵐ⁰`, so neither `e` nor `f` uses the local
 field structure of the completions: `e` is read off `w = v ^ e(w|v)` on `K_v`
-(`adicCompletion.valued_liesOver`), `f` off the residue fields `A ⧸ v ≃ 𝓀[K_v]`; both are proved in
-the Dedekind form of `PlacesOver.lean` and specialised to the discrete valuation rings of places.
+(`adicCompletion.valued_liesOver`), `f` off the residue fields `A ⧸ v ≃ 𝓀[K_v]`; both are proved
+here in the Dedekind setting of `PlacesOver.lean` (`A ⊆ B`, `w ∣ v`) and specialised to the discrete
+valuation rings of places.
 Only `isUnramified_completion_iff` needs `K_v` and `L_w` to be local fields (local-cft's
 `isUnramified_iff_ramificationIdx_eq_one`), hence the gateway instance of `LocalFieldAtPlace.lean`.
 In the Dedekind proof of `inertiaDeg_adicCompletion_eq` the locality of `K_v → L_w` is stated
