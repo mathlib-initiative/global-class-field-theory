@@ -24,7 +24,10 @@ quotients) and `h(L_Sˣ) = (∏_{v ∈ S} n_v) / n` (the `S`-unit lattice). Henc
 
 ## Main statements
 
-* `IsGlobalField.IdeleGroup.herbrandG_sIdelesRep`: `h(G, J_{L,S}) = ∏_{v ∈ S} n_v`.
+* `IsGlobalField.IdeleGroup.herbrandG_sIdelesRep`: `h(G, J_{L,S}) = ∏_{v ∈ S} n_v`; on the way, for
+  CFT_clean's Herbrand quotients, `groupCohomology.herbrandG_ne_zero_iff`: `h(G, A) ≠ 0` iff
+  `h(G, A)` is defined, and `groupCohomology.herbrandG_eq_natCard_div_natCard`: `h(G, A)` computed
+  with any `Fintype G` instance.
 * `IsGlobalField.IdeleClassGroup.sUnitsShortComplex_shortExact`: the `S`-unit sequence is short
   exact if `J_L = Lˣ J_{L,S}`, which holds for `S` large
   (`IsGlobalField.IdeleGroup.exists_finset_mul_sIdelesOver_eq_top`); on the way
@@ -41,6 +44,20 @@ This file formalises the remaining nodes of blueprint chapter `chap:first-inequa
 `thm:first-inequality`, `thm:first-inequality-corollaries`). Herbrand quotients use CFT_clean's
 `groupCohomology.herbrandG` with `letI := IsCyclic.commGroup` (`rem:lean-conventions`, item 12).
 Here `n_v = [L_w : K_v]` for the chosen place `w = IsGlobalField.Place.over L v`.
+
+The Herbrand quotient of the `S`-idèles is read off the cohomology of the `S`-idèles
+(`IdeleGroup.tateCohomologySIdelesIso`, `Ĥⁿ(G, J_{L,S}) ≅ ∏_{v ∈ S} Ĥⁿ(Gal(L_w/K_v), L_wˣ)`) in
+degrees `0` and `-1`, through the orders of the Tate cohomology groups: the local groups
+`Gal(L_w/K_v)` differ from place to place, so the product formula for Herbrand quotients of a family
+of `G`-modules (`groupCohomology.herbrandG_pi`) does not apply, and the orders are multiplied
+instead (`Nat.card_pi`; in `ℚ` the quotient of two products is the product of the quotients,
+whatever the values). The local Herbrand quotients are the local degrees at every place
+(`Place.herbrandG_units`), whose product is nonzero, which certifies that `h(G, J_{L,S})` is
+defined (`groupCohomology.herbrandG_ne_zero_iff`). The cohomology of the `S`-idèles is stated with
+Mathlib's `Fintype` instances on the Galois groups and `groupCohomology.herbrandG` with
+`Fintype.ofFinite`; `groupCohomology.herbrandG_eq_natCard_div_natCard` bridges the two. The two
+`groupCohomology` lemmas are Herbrand-quotient bookkeeping, candidates for CFT_clean's
+`FiniteCyclic/HerbrandG.lean`.
 
 The `S`-unit sequence is the idèle class sequence `IdeleClassGroup.shortComplex` cut down to the
 `S`-idèles: its maps are the diagonal embedding `L_Sˣ → J_{L,S}` and the restriction of the
@@ -67,8 +84,39 @@ namespace IsGlobalField
 
 variable (K L : Type) [Field K] [Field L] [Algebra K L]
 
+/-- **A Herbrand quotient is nonzero iff it is defined**: `h(G, A) = #Ĥ⁰(G, A) / #Ĥ⁻¹(G, A)` is
+`0` as soon as one of the two Tate cohomology groups is infinite (`Nat.card` of an infinite type is
+`0`, and `x / 0 = 0` in `ℚ`), while a finite Tate cohomology group has positive order, as it is
+nonempty. So the value `h(G, A) ≠ 0` certifies that `h(G, A)` is defined. (Not in NSW; bookkeeping
+for CFT_clean's `groupCohomology.herbrandG`.) -/
+-- blueprint: thm:herbrand-s-ideles
+theorem _root_.groupCohomology.herbrandG_ne_zero_iff {G : Type} [CommGroup G] [Finite G]
+    (A : Rep ℤ G) : groupCohomology.herbrandG A ≠ 0 ↔ groupCohomology.HerbrandGDefined A := by
+  rw [groupCohomology.herbrandG, div_ne_zero_iff, Nat.cast_ne_zero, Nat.cast_ne_zero,
+    Nat.card_ne_zero, Nat.card_ne_zero]
+  exact ⟨fun h ↦ ⟨h.1.2, h.2.2⟩, fun h ↦ ⟨⟨⟨0⟩, h.1⟩, ⟨⟨0⟩, h.2⟩⟩⟩
+
+/-- **The Herbrand quotient computed with any `Fintype` instance**:
+`h(G, A) = #Ĥ⁰(G, A) / #Ĥ⁻¹(G, A)` for the Tate cohomology groups of the given `Fintype G`
+instance. CFT_clean's `groupCohomology.herbrandG` binds `Fintype` through `Fintype.ofFinite`, and
+`Fintype G` is a subsingleton. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:herbrand-s-ideles
+theorem _root_.groupCohomology.herbrandG_eq_natCard_div_natCard {G : Type} [CommGroup G]
+    [Fintype G] (A : Rep ℤ G) : groupCohomology.herbrandG A =
+      (Nat.card (tateCohomology A 0) : ℚ) / Nat.card (tateCohomology A (-1)) := by
+  rw [groupCohomology.herbrandG, Subsingleton.elim (Fintype.ofFinite G) ‹_›]
+
 /-- **Herbrand quotient of the `S`-idèles**: for `L / K` cyclic and `S ⊇ S_∞` finite containing the
-places ramified in `L`, `h(G, J_{L,S}) = ∏_{v ∈ S} n_v`. (Proof of NSW (8.1.1), not in NSW.) -/
+places ramified in `L`, `h(G, J_{L,S}) = ∏_{v ∈ S} n_v`. (Proof of NSW (8.1.1), not in NSW.)
+
+By the cohomology of the `S`-idèles in degrees `0` and `-1` (`tateCohomologySIdelesIso`),
+`Ĥⁿ(G, J_{L,S}) ≅ ∏_{v ∈ S} Ĥⁿ(Gal(L_w/K_v), L_wˣ)`, so the orders of the Tate cohomology groups of
+`J_{L,S}` are the products of the local orders, and
+`h(G, J_{L,S}) = ∏_{v ∈ S} h(Gal(L_w/K_v), L_wˣ)` (the quotient of the products is the product of
+the quotients). Each local group `Gal(L_w/K_v)` is cyclic, as restriction embeds it in `G`
+(`Place.restrictGal_injective`), and `h(Gal(L_w/K_v), L_wˣ) = n_v` at every place
+(`Place.herbrandG_units`). The product of the `n_v` is nonzero, so `h(G, J_{L,S})` is defined
+(`groupCohomology.herbrandG_ne_zero_iff`). -/
 -- blueprint: thm:herbrand-s-ideles
 theorem IdeleGroup.herbrandG_sIdelesRep [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
     [IsCyclic Gal(L/K)] (S : Finset (Place K)) (hS₁ : infinitePlaces K ⊆ S)
@@ -76,8 +124,29 @@ theorem IdeleGroup.herbrandG_sIdelesRep [IsGlobalField K] [FiniteDimensional K L
     letI := IsCyclic.commGroup (α := Gal(L/K))
     groupCohomology.HerbrandGDefined (IdeleGroup.sIdelesRep K L S) ∧
       groupCohomology.herbrandG (IdeleGroup.sIdelesRep K L S) =
-        ∏ v ∈ S, (Module.finrank v.completion (Place.over L v).completion : ℚ) :=
-  sorry
+        ∏ v ∈ S, (Module.finrank v.completion (Place.over L v).completion : ℚ) := by
+  let := IsCyclic.commGroup (α := Gal(L/K))
+  -- `Gal(L_w/K_v)` is cyclic: restriction embeds it in the cyclic group `Gal(L/K)`
+  have hcyc (v : Place K) : IsCyclic Gal((Place.over L v).completion/v.completion) :=
+    isCyclic_of_injective _ (Place.restrictGal_injective v (Place.over L v))
+  -- `#Ĥⁿ(G, J_{L,S}) = #∏_{v ∈ S} Ĥⁿ(Gal(L_w/K_v), L_wˣ)` (`tateCohomologySIdelesIso`)
+  have hcard (n : ℤ) := Nat.card_congr (IdeleGroup.tateCohomologySIdelesIso K L S hS₁ hS₂ n ≪≫
+    ModuleCat.piIsoPi _).toLinearEquiv.toEquiv
+  have h : groupCohomology.herbrandG (IdeleGroup.sIdelesRep K L S) =
+      ∏ v ∈ S, (Module.finrank v.completion (Place.over L v).completion : ℚ) := by
+    rw [groupCohomology.herbrandG_eq_natCard_div_natCard, hcard 0, hcard (-1), Nat.card_pi,
+      Nat.card_pi, Nat.cast_prod, Nat.cast_prod, ← Finset.prod_div_distrib,
+      ← Finset.prod_coe_sort S]
+    -- the factor at `v ∈ S` is `h(Gal(L_w/K_v), L_wˣ) = n_v`
+    refine Finset.prod_congr rfl fun v _ ↦ ?_
+    let := IsCyclic.commGroup
+      (α := Gal((Place.over L (v : Place K)).completion/(v : Place K).completion))
+    exact (groupCohomology.herbrandG_eq_natCard_div_natCard _).symm.trans
+      (Place.herbrandG_units (v : Place K) (Place.over L (v : Place K)))
+  -- `∏_{v ∈ S} n_v ≠ 0`, so `h(G, J_{L,S})` is defined
+  refine ⟨(groupCohomology.herbrandG_ne_zero_iff _).1 ?_, h⟩
+  rw [h]
+  exact Finset.prod_ne_zero_iff.2 fun v _ ↦ Nat.cast_ne_zero.2 Module.finrank_pos.ne'
 
 variable {K L} in
 /-- An element `x ∈ Lˣ` is an `S_L`-unit iff its principal idèle is an `S`-idèle of `L`:
