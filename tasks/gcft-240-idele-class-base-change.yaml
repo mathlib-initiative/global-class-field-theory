@@ -121,10 +121,12 @@ notes: |
     field inside the proof, exactly as in `Place.isClosed_of_finiteDimensional`: `Valued.toNontriviallyNormedField`
     after a local `RankOne` at finite places, `.ofNormNeOne` at infinite places — ambient uniformity kept, no
     seam), `IdeleGroup.norm_map_eq_prod_smul`. The two generic `Algebra.*` lemmas are filed as upstream suggestion
-    S57 (import-minimal `module` probes 0 warnings / axiom-clean; `exact?` under `import Mathlib` fails on both,
-    `fun_prop` fails on the continuity — genuine gaps); the other six are S12 in-repo vocabulary (new "Base change"
-    bullet, index row, Retires here, Status). Module docstring (Main statements, Implementation notes) updated; the
-    Lean docstrings cite the suggestion by lemma name only (TechDebt.md Part II rule). No new import.
+    S58 (S57 on the branch commit 7207875; S58 since the merge with main @ 636fc23, where gcft-171 had
+    meanwhile taken S57; import-minimal `module` probes 0 warnings / axiom-clean; `exact?` under
+    `import Mathlib` fails on both, `fun_prop` fails on the continuity — genuine gaps); the other six are S12
+    in-repo vocabulary (new "Base change" bullet, index row, Retires here, Status). Module docstring (Main
+    statements, Implementation notes) updated; the Lean docstrings cite the suggestion by lemma name only
+    (TechDebt.md Part II rule). No new import.
   - Blueprint: thm:idele-class-base-change `\leanok` (statement + proof); `\lean{}` += the 8 helpers; statement
     `\uses` += def:adele-map (`IdeleClassGroup.map` occurs in the statement); proof `\uses` += def:place-action,
     thm:place-action-transitive, def:local-extension, thm:idele-topology (every one a direct kernel hit of
