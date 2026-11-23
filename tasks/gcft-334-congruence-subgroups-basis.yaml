@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-334-congruence-subgroups-basis
 title: "Ch10 Ideal-theoretic: Congruence subgroups are cofinal among open finite-index subgroups"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-333-congruence-subgroup
@@ -73,4 +73,83 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session (2026-11-23; branch from main @ deff103, merged with main @ 75c38fe before the
+  bookkeeping and the gate). `NumberField.Modulus.exists_congruenceSubgroup_le` is PROVED,
+  axiom-clean (`#print axioms`: [propext, Classical.choice, Quot.sound]); census 231 -> 230 (the one
+  listed sorry). No sorryAx anywhere in the proof: the gateway
+  `HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion` (pending at filing) is local-cft's
+  and proved since the pin bump (local-cft 06df5981), and it is used here, through
+  `IsGlobalField.FinitePlace.instIsNonarchimedeanLocalFieldCompletion`, at the completions `K_w`.
+
+  Route = the blueprint's NSW (8.3.14) sketch (NSW 2nd ed. p. 461, re-read in the text extraction):
+  H' = preimage of H in J_K, an open subgroup. (1) a neighbourhood of 1 in J_K contains the idèles
+  which are units at every place and 1 on a finite set I of places
+  (`IsGlobalField.IdeleGroup.exists_finset_forall_mem_of_mem_nhds_one`: through
+  `IdeleGroup.homeomorphRestrictedProduct`, Mathlib's `RestrictedProduct.nhds_eq_map_structureMap`,
+  `nhds_pi`, `Filter.mem_pi'`); (2) hence H' is cut out on J_{K,∅} by the components at I
+  (`exists_finset_forall_mem_of_isOpen`: α = (αγ⁻¹)γ with γ = ∏_{v∈I} α_v, using the new
+  `component_ofCompletion_self` (@[simp]) / `component_ofCompletion_of_ne`); (3) at a finite place w the
+  open subgroup H' ∩ K_wˣ contains a higher unit group U_w^{(n+1)} by local-cft's
+  `LocalField.exists_higherUnitGroup_le` at `w.completion` (rule 3: local-cft's API at completions, no
+  second local theory), translated to Mathlib's `Valued.v` through `Valuation.Compatible.vle_iff_le`;
+  (4) at an infinite place, an open subgroup of K_wˣ contains ℝ_{>0} (real) resp. all of K_wˣ ≅ ℂˣ
+  (complex) (`NumberField.InfinitePlace.Completion.mem_of_isOpen`: clopen + connected images of
+  ℝ≥0ˣ (S50, thm:existence-compact — the statement's \uses edge is a real one) resp. ℂˣ);
+  (5) 𝔪_f = ∏_{P∈T} P^{N_P+1} over the primes whose places lie in I (exponent ≥ N_P + 1 by
+  `Associates.prime_pow_dvd_iff_le`), 𝔪_∞ = all real places.
+
+  Signature: the type is unchanged (`#check` identical to main's); the one textual change is the binder
+  name `hfin -> _hfin`. The finite-index hypothesis is not used — NSW's proof needs only openness, and
+  for a number field every open subgroup of C_K has finite index anyway
+  (`IsGlobalField.IdeleClassGroup.finiteIndex_of_isOpen_of_charZero`) — and core
+  `linter.unusedVariables` flags an unused explicit hypothesis (reproduced in a scratch: "Variable name
+  `h` is not explicitly referenced"), so under the zero-warning rule the rename is the TechDebt.md
+  Part II (gcft-222 review) fix: explained in the theorem docstring and the module docstring, statement
+  kept as the blueprint's (a Mathlib PR would drop the binder — a strengthening, the reviewer's call).
+  No caller of the theorem exists yet.
+
+  New declarations, all sorry-free and axiom-clean, `-- blueprint: thm:congruence-subgroups-basis`,
+  added to the node's \lean{}, placed directly above their user (the first `NumberField.Modulus` block
+  now ends after `isOpen_congruenceSubgroup`; a `### Open subgroups of the idèle group` section holds
+  the `IsGlobalField.IdeleGroup` helpers, then `NumberField.InfinitePlace.Completion.mem_of_isOpen`, then
+  `NumberField.Modulus` reopens for the theorem): `IsGlobalField.IdeleGroup.component_ofCompletion_self`,
+  `component_ofCompletion_of_ne`, `exists_finset_forall_mem_of_mem_nhds_one`,
+  `exists_finset_forall_mem_of_isOpen`, `NumberField.InfinitePlace.Completion.mem_of_isOpen`. Module
+  docstring: Main statements += the two helper statements; Implementation notes += the route paragraph.
+
+  Blueprint: `thm:congruence-subgroups-basis` \leanok on statement and proof; statement text += the two
+  helper statements; proof \uses{thm:idele-topology, def:s-ideles, def:place, def:infinite-place,
+  def:local-higher-units, thm:finite-place-local-field, thm:nf-places} (statement \uses unchanged) and
+  the detailed route. New \leanok reuse node `def:local-higher-units` (local-cft:
+  `LocalField.higherUnitGroup`, `mem_higherUnitGroup_iff`, `exists_higherUnitGroup_le`), just above.
+  `LocalField.uniformizerUnit` is deliberately NOT anchored there: `thm:idele-class-ray-class`'s
+  `LocalField.addVal_eq_neg_log` also uses it, and anchoring it would add a deep-walk pair. Note for the
+  reviewer: `thm:finite-place-local-field` (used by this proof) is still not \leanok although
+  axiom-clean — `blueprint_dag_check.py --lean` lists it among the 5 nodes ready for \leanok (the
+  post-bump adoption, not this task).
+
+  dashboard/upstream-suggestions.md: S51 (index row + section) for
+  `NumberField.InfinitePlace.Completion.mem_of_isOpen` (Mathlib-shaped; ships after S50); import-minimal
+  `module` probe (three imports + S50 restated, 0 warnings, axiom-clean) and `exact?` gaps under
+  `import Mathlib` run by the worker. The `IsGlobalField.IdeleGroup` helpers are project-level, no
+  S-entry. No debt: no strict marker, no `set_option`, no `annotations.json` change; TechDebt.md not
+  touched (the reviewer's).
+
+  Validation (merged tree main @ 75c38fe + gcft-334): `lake build` -> Build completed successfully
+  (11002 jobs), 0 own-module warnings, CongruenceSubgroup.lean compiled with no notice at all;
+  `python3 dashboard/generate.py` (230 sorries); `python3 scripts/sorry_census.py --set-baseline` (231 ->
+  230); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 230 <= 230, AXIOM SWEEP PASS
+  1933 project decls / 223 use sorryAx, 178 sorry notices, 0 own-module warnings, 0 strict sites, pins
+  cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0); `python3 scripts/blueprint_dag_check.py
+  --lean` -> OK (100 \leanok nodes; all 824 \leanok names resolve — 280 reused upstream, 544 proved
+  in-repo, axiom-clean); `python3 scripts/blueprint_uses_walk.py` ->
+  0 real unreachable pairs (the standing 5 aux-cache artifacts; every hit of the node's six
+  declarations is same-node, direct or reachable-only; the walk's exit status is FAIL only for the 7
+  \lean{} names that are not constants of the environment — IsCyclotomicExtension.Rat.inertiaDeg_eq,
+  …, Set.unitEquivUnitsInteger, all in main's content.tex already, none in this node); `--deep`: no
+  pair involves thm:congruence-subgroups-basis or def:local-higher-units; `#lint only unusedArguments
+  docBlame simpNF explicitVarsOfIff` on the module: nothing on the new declarations (5 pre-existing
+  explicitVarsOfIff findings on other declarations); blueprint PDF (latexmk) builds with 166 overfull
+  boxes = main's.
