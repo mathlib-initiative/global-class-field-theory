@@ -168,7 +168,9 @@ notes: |
   errors, 0 undefined references, 162 overfull boxes = main's 162 (a first wording with the texttt
   names in the italic statement added 5; reworded).
 
-  Upstream suggestions: new S48 (index row + section) for the four Mathlib-shaped lemmas
+  Upstream suggestions: new S49 (index row + section; numbered S48 on the branch, S49 since the
+  worker's merge with main @ 01db45a, where gcft-149 had meanwhile taken S48) for the four
+  Mathlib-shaped lemmas
   (RestrictedProduct.isCompact_forall_mem, Units.isCompact_setOf_val_mem_and_val_inv_mem,
   IsZLattice.of_finrank_eq, ZLattice.exists_forall_exists_norm_sub_le); `exact?` fails on all four
   under `import Mathlib` at 6c9a0a07; each elaborates verbatim with a single import (worker probes).
