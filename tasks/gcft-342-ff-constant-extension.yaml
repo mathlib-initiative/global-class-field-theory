@@ -141,3 +141,10 @@ notes: |
   (193 = main's 196 - 3); blueprint/src/content.tex auto-merged; no .lean conflict (main changed
   Galois/DecompositionGroup.lean, imported privately here; the merged tree builds, 11012 jobs).
   blueprint_dag_check --lean OK on the merged tree (930 leanok names).
+  Merged-tree gate on that merge (75561f4): PASS (11012 jobs, census 193 <= 193, AXIOM SWEEP 2083 decls /
+  200 sorryAx, 0 strict, pins OK). Second sync: merged main @ cc3a56c (gcft-206-s-units-log-embedding +
+  its ledger commit) -- conflict only in dashboard/SUMMARY.md (regenerated on the merged tree after lake
+  build); scripts/.sorry-baseline auto-merged to 193 (both sides had gone 196 -> 193) and re-set to the
+  merged census 190 = main's 193 - 3; TechDebt.md, blueprint/src/content.tex,
+  dashboard/upstream-suggestions.md (gcft-206 changed only the S12 row; this task's S54 untouched) and
+  FirstInequality/SUnitsHerbrand.lean auto-merged; no .lean conflict, merged tree builds (11012 jobs).
