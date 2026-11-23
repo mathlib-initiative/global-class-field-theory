@@ -118,14 +118,15 @@ notes: |
   `IsGlobalField.FinitePlace.nonempty_of_charP`, `constantFieldCard_eq_natCard_algebraicClosure`,
   `finite_algebraicClosure`, `exists_constantFieldCard_eq_pow`, `pow_constantFieldCard_of_mem`,
   `FinitePlace.natCard_residueField_eq_pow_degree`, `FinitePlace.degree_pos`,
-  `FinitePlace.span_image_algebraMap_completion_eq_top`; Mathlib-shaped (upstream suggestion S57,
-  numbered S53 before the merge with main @ aee7c6e, where gcft-180 had taken S53, and S54 until the
-  merge with main @ 7e109a0, where gcft-316 S54, gcft-228 S55 and gcft-208 S56 had been taken):
+  `FinitePlace.span_image_algebraMap_completion_eq_top`; Mathlib-shaped (upstream suggestion S60,
+  numbered S53 before the merge with main @ aee7c6e, where gcft-180 had taken S53, S54 until the
+  merge with main @ 7e109a0, where gcft-316 S54, gcft-228 S55 and gcft-208 S56 had been taken, and
+  S57 until the merge with main @ 7a0be5c, where gcft-171 S57, gcft-240 S58 and gcft-291 S59 had been taken):
   `isIntegral_of_pow_eq_self`, `pow_pow_eq_self_of_dvd`, `exists_apply_eq_of_pow_eq_self`,
   `IsSepClosed.natCard_pow_eq_self`, `Module.finrank_le_finrank_of_span_range_eq_top`,
   `mem_algebraicClosure_bot_of_pow_eq_self`, `ValuationSubring.mem_of_isAlgebraic_bot`,
   `ValuationSubring.exists_natCard_residueField_eq_pow`; local-cft dependency-change candidates (recorded
-  in S57 and the docstrings; no proposal filed, nothing is sorried on them):
+  in S60 and the docstrings; no proposal filed, nothing is sorried on them):
   `LocalField.mem_range_algebraMap_of_pow_eq_self` (Teichmüller lifts),
   `LocalField.exists_natCard_residueField_eq_pow`.
   `natCard_residueField_eq_pow_degree` also supplies the identity #kappa(v) = q^(deg v) that
@@ -183,3 +184,34 @@ notes: |
   def:ff-constant-extension: 26 [propext, Classical.choice, Quot.sound], pow_pow_eq_self_of_dvd
   [propext] (control degree_surjective -> sorryAx); blueprint_dag_check --lean OK (124 leanok nodes = 44
   + 80, 1068 names); blueprint_uses_walk: 5 unreachable pairs, 0 real (main's standing five).
+  Second merge-race revision (2026-11-23, after the re-review: its ledger commit b128a2f, then the
+  orchestrator's merge into main failed again, on TechDebt.md, dashboard/SUMMARY.md,
+  dashboard/upstream-suggestions.md and scripts/.sorry-baseline). ONE merge commit of main @ 7a0be5c
+  (gcft-171-local-units-unramified-trivial, gcft-195-arch-herbrand's second merge-race revision,
+  gcft-240-idele-class-base-change, gcft-232-s-ideles-pow-index's merge-race revision,
+  gcft-251-idele-class-quotient-invariants and gcft-291-idele-class-transition + their worker merges,
+  notes, review-merge and ledger commits); main moved during the session (636fc23 at its start, then
+  16bd07f and 41f72bb), and the earlier in-progress merges were discarded unpublished (each reached
+  GLOBAL-CFT GATE PASS on its tree). Resolution: dashboard/SUMMARY.md regenerated and
+  scripts/.sorry-baseline re-set on the merged tree after lake build (145 = main's 148 - 3; the SUMMARY
+  diff against main is exactly this task's: total 148 -> 145, 31 -> 30 files,
+  FunctionField.ConstantFieldExtension 3 -> 0); dashboard/upstream-suggestions.md conflicted (main took
+  gcft-171 S57, gcft-240 S58 and gcft-291 S59): main's entries kept verbatim, this task's renumbered S60
+  with the history in its row and heading, its M-pointer M51 -> M54 (gcft-171 M51, gcft-240 M52 and
+  gcft-291 M53 on main); the S57 tokens of the module docstring (docstring only), of the blueprint node's
+  proof paragraph and of these notes' current-state sentences updated to S60 (the history sentences above
+  stay as written; the S57 / M51 of the re-review, of its TechDebt.md entry and of the merge commits
+  fdb4c66 and bb93ceb mean S60 / M54); TechDebt.md by the union rule (main's Last-synced paragraph kept
+  verbatim + a labelled Sync addendum; frontier row = main's with the re-review's edits re-applied, main's
+  own re-synced SecondInequality clause kept; dependency rows / proposals paragraph = union, main's
+  clauses first; Part III = main's entries, the three gcft-342 entries, then a labelled merge entry (not a
+  review) keeping the superseded re-review sync verbatim; Part IV: this task's entry renumbered M54 with a
+  Numbering sentence; union checked by script). No .lean conflict: of main's seven Lean changes since
+  f5946b9 only Foundations/AdeleRing.lean (gcft-232's two component_ofCompletion lemmas, additions only)
+  is in this module's import closure; the module was rebuilt on it without warning. Merged-tree validation
+  (main @ 7a0be5c + gcft-342): GLOBAL-CFT GATE PASS (11024 jobs, census 145 <= 145, AXIOM SWEEP 2373 decls
+  / 147 sorryAx = main's 2342 / 150 + 31 / - 3, 0 own-module warnings, 127 sorry notices, 0 strict, pins
+  OK); `#print axioms` of all 27 \lean{} names of def:ff-constant-extension: 26 [propext,
+  Classical.choice, Quot.sound], pow_pow_eq_self_of_dvd [propext] (control degree_surjective -> sorryAx);
+  blueprint_dag_check --lean OK (131 leanok nodes = 44 + 87, 1131 names); blueprint_uses_walk: 5
+  unreachable pairs, 0 real (main's standing five).

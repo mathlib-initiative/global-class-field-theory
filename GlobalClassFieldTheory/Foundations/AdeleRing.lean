@@ -38,6 +38,9 @@ quotient by the principal idèles (NSW VIII §1: `I_k = ∏'_𝔭 k_𝔭ˣ`, `C_
 
 ## Main statements
 
+* `IsGlobalField.IdeleGroup.component_ofCompletion_self`,
+  `IsGlobalField.IdeleGroup.component_ofCompletion_of_ne`: the idèle `x ∈ K_vˣ` (at `v`, `1`
+  elsewhere) has component `x` at `v` and `1` at every other place.
 * `NumberField.AdeleRing.isGlobalFieldRingEquiv_apply`,
   `NumberField.AdeleRing.isGlobalFieldRingEquiv_symm_apply`: the comparison isomorphism
   componentwise; `NumberField.AdeleRing.isGlobalFieldRingEquiv_ofAdicCompletion`,
@@ -210,6 +213,25 @@ def ofCompletion (v : Place K) : (v.completion)ˣ →* IdeleGroup K :=
 -- blueprint: def:idele-class-group
 def component (v : Place K) : IdeleGroup K →* (v.completion)ˣ :=
   Units.map (AdeleRing.evalRingHom K v).toMonoidHom
+
+variable {K} in
+/-- The idèle `x ∈ K_vˣ` (at `v`, `1` elsewhere) has component `x` at `v`. -/
+-- blueprint: def:idele-class-group
+@[simp]
+theorem component_ofCompletion_self (v : Place K) (x : (v.completion)ˣ) :
+    component K v (ofCompletion K v x) = x := by
+  classical
+  exact Units.ext (RestrictedProduct.mulSingle_eq_same (G := Place.completion)
+    (fun v : Place K ↦ v.integers) v (x : v.completion))
+
+variable {K} in
+/-- The idèle `x ∈ K_vˣ` (at `v`, `1` elsewhere) has component `1` at every other place. -/
+-- blueprint: def:idele-class-group
+theorem component_ofCompletion_of_ne {u v : Place K} (h : u ≠ v) (x : (v.completion)ˣ) :
+    component K u (ofCompletion K v x) = 1 := by
+  classical
+  exact Units.ext (RestrictedProduct.mulSingle_eq_of_ne (G := Place.completion)
+    (fun v : Place K ↦ v.integers) (x : v.completion) h)
 
 /-- The diagonal embedding `Kˣ → J_K` of a global field (the principal idèles). -/
 -- blueprint: def:idele-class-group
