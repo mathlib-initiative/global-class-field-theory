@@ -135,8 +135,8 @@ Pinned revisions from `lake-manifest.json` (pins are operator-owned; the gate's 
 
 | package | pinned rev | strict debt | respectTransparency | sorries |
 |---|---|---:|---:|---:|
-| cft | `e73f1a875292` | 792 | 431 | n/a |
-| localClassFieldTheory | `3a963635f03a` | 0 | 0 | 0 |
+| cft | `79ff3682002c` | 792 | 431 | n/a |
+| localClassFieldTheory | `06df5981f6ba` | 0 | 0 | 0 |
 | mathlib | `6c9a0a07bbbc` | — | — | — |
 
 Open dependency-change proposals: 7
