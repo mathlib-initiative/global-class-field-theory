@@ -185,3 +185,18 @@ notes: |
   (census 186 <= 186; dashboard fresh; aggregator OK; AXIOM SWEEP PASS 2073 decls / 178 use sorryAx (main @271cc83:
   2072 / 180 -- +1 decl = the helper, -2 = the two filled names); anchoring OK; naming OK; 0 own-module warnings; 0 strict
   sites; pins OK). Branch tree before the merge (main @f26eedc + gcft-150): build green, census 187, dag --lean OK.
+
+  MERGE 2. `main` moved during validation (@662f96b: gcft-166-idele-class-ses, which edits
+  `IdeleCohomology/GaloisAction.lean` -- an importer of this module, rebuilt on the dropped `[IsGlobalField K]` binders
+  without change). `git merge main` again: conflicts only in bookkeeping -- the upstream-suggestions index table (adjacent
+  rows: S11 this task's, S12 main's) and the generated `dashboard/SUMMARY.md` / `scripts/.sorry-baseline`, regenerated /
+  re-set on the merged tree after `lake build` (182 = main's 184 - 2; SUMMARY diff against main = this task's only);
+  TechDebt.md, blueprint (different nodes) and the gcft-166 task file auto-merged; no .lean conflict.
+
+  FINAL VALIDATION (merged tree, main @662f96b + gcft-150): `lake build` -> Build completed successfully (11012 jobs; 154
+  sorry notices, 0 other own-module warnings); `python3 dashboard/generate.py` -> sorries 182, strict 0;
+  `python3 scripts/sorry_census.py --set-baseline` -> 182; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
+  (census 182 <= 182; dashboard fresh; aggregator OK; AXIOM SWEEP PASS 2079 decls / 176 use sorryAx (main @662f96b:
+  2078 / 178 -- +1 decl, -2 sorryAx); anchoring OK; naming OK; 0 own-module warnings; 0 strict sites; pins OK);
+  `blueprint_dag_check.py --lean` OK (113 `\leanok` nodes = 44 reused + 69 proved; main: 112); `#print axioms` of the
+  node's four names on this tree: [propext, Classical.choice, Quot.sound].
