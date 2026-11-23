@@ -2283,12 +2283,42 @@ The long exact sequence gives $0\to K^\times\to J_K\to C_L^G\to H^1(G,L^\times)=
 
 \begin{definition}[Local factors]
 \label{def:local-factor-rep}
-\lean{IsGlobalField.IdeleGroup.localFactorRep, IsGlobalField.IdeleGroup.localUnitsRep}
+\lean{IsGlobalField.IdeleGroup.localFactorRep, IsGlobalField.IdeleGroup.localUnitsRep,
+  IsGlobalField.IdeleGroup.localFactor, IsGlobalField.IdeleGroup.localUnits,
+  IsGlobalField.IdeleGroup.mem_localFactor_iff, IsGlobalField.IdeleGroup.mem_localUnits_iff,
+  IsGlobalField.IdeleGroup.component_smul, IsGlobalField.IdeleGroup.component_smul_mem_units,
+  IsGlobalField.IdeleGroup.smul_mem_localFactor, IsGlobalField.IdeleGroup.smul_mem_localUnits,
+  IsGlobalField.IdeleGroup.localFactor.instMulDistribMulAction,
+  IsGlobalField.IdeleGroup.localFactor.val_smul,
+  IsGlobalField.IdeleGroup.localUnits.instMulDistribMulAction,
+  IsGlobalField.IdeleGroup.localUnits.val_smul}
+\leanok
 \uses{def:idele-galois-action, def:place-action}
 For a place $v$ of $K$: $J_L(v)=\prod_{w\mid v}L_w^\times$ and $U_L(v)=\prod_{w\mid v}\OO_w^\times$
 ($U_L(v)=J_L(v)$ for infinite $v$), as objects of \texttt{Rep ℤ Gal(L/K)}. (NSW VIII~\S1:
 $I_K(\mathfrak p)$, $U_K(\mathfrak p)$.)
+In Lean, $J_L(v)$ and $U_L(v)$ are the subgroups \texttt{IdeleGroup.localFactor K L v} and
+\texttt{IdeleGroup.localUnits K L v} of $J_L$: the id\`eles $x$ with $x_w=1$ for every $w\nmid v$,
+resp.\ moreover $x_w\in\OO_w^\times$ for every $w\mid v$. They carry the restriction of the action of
+Definition~\ref{def:idele-galois-action} (\texttt{localFactor.instMulDistribMulAction},
+\texttt{localUnits.instMulDistribMulAction}, pinned by the \texttt{rfl} lemmas
+\texttt{localFactor.val\_smul}, \texttt{localUnits.val\_smul}) and are made representations by
+\texttt{Rep.ofMulDistribMulAction}. Only $[L:K]<\infty$ is needed (for $w\mapsto w|_K$); neither
+that $L/K$ is Galois nor that $L$ is global.
 \end{definition}
+\begin{proof}
+\leanok
+The two subgroups are $\Gal(L/K)$-stable. By construction of the action,
+$(\sigma x)_w=\sigma_{\sigma^{-1}w}(x_{\sigma^{-1}w})$ (\texttt{IdeleGroup.component\_smul}), and
+$\sigma^{-1}w$ lies over $v$ iff $w$ does, since $(\sigma w)|_K=w|_K$
+(\texttt{Place.comap\_smul}, Definition~\ref{def:place-action}). So if $x_{w'}=1$ for every
+$w'\nmid v$, then $(\sigma x)_w=\sigma_{\sigma^{-1}w}(1)=1$ for every $w\nmid v$
+(\texttt{smul\_mem\_localFactor}); and if $x_{\sigma^{-1}w}\in\OO_{\sigma^{-1}w}^\times$, then
+$(\sigma x)_w\in\OO_w^\times$, because the ring isomorphism $\sigma_{\sigma^{-1}w}$ maps
+$\OO_{\sigma^{-1}w}$ into $\OO_w$ and $(\sigma x)^{-1}=\sigma(x^{-1})$
+(\texttt{component\_smul\_mem\_units}, \texttt{smul\_mem\_localUnits}). The axioms of a
+\texttt{MulDistribMulAction} on the subgroups are those of the action on $J_L$.
+\end{proof}
 
 \begin{theorem}[Local factors are coinduced]
 \label{thm:local-factor-induced}
