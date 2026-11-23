@@ -7,6 +7,7 @@ depends_on:
   - gcft-129-s-units
   - gcft-162-idele-galois-action-adeles
   - gcft-163-idele-galois-action-classes
+  - gcft-141-place-action
 summary: >
   Fill the 5 obligations of `IsGlobalField.sUnitsRep`.
 description: |
@@ -109,10 +110,11 @@ notes: |
   on the statement and on a NEW `proof` environment (the node had none) describing the route; statement `\uses` +=
   `def:place-action` (`Place.comap`, `Place.comap_smul`, `Place.instMulAction` occur in the def body) and
   `def:galois-units-rep` (`Rep.ofMulDistribMulAction`), both previously reachable-only through
-  `def:idele-galois-action` (that edge is kept). `blueprint/src/print.tex` declares U+03C1 (`ρ`) for the
-  `\texttt` name, next to the existing U+03C3; the PDF builds (`latexmk -pdf print.tex`, scratch copy) with the
-  same 15 pre-existing hyperref warnings as HEAD. Module docstring: Main statements lists the two new declarations,
-  Implementation notes one sentence on the restricted action.
+  `def:idele-galois-action` (that edge is kept); `depends_on` += `gcft-141-place-action`, the owner of
+  `def:place-action` (`def:galois-units-rep` is a Mathlib `\leanok` node, no task). `blueprint/src/print.tex`
+  declares U+03C1 (`ρ`) for the `\texttt` name, next to the existing U+03C3; the PDF builds (`latexmk -pdf
+  print.tex`, scratch copy) with the same 15 pre-existing hyperref warnings as HEAD. Module docstring: Main
+  statements lists the two new declarations, Implementation notes one sentence on the restricted action.
 
   Downstream `\leanok` sweep (Part II, "A proof can complete a node it does not own"): the backward kernel closure
   of the three declarations among project constants is {`IdeleClassGroup.sUnitsShortComplex`,
