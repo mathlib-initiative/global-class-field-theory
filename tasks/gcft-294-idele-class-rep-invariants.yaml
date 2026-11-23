@@ -1,12 +1,14 @@
 schema_version: "1"
 id: gcft-294-idele-class-rep-invariants
 title: "Ch8 Formation module: Invariants of C: C^U ≅ C_{F_U}, C^{G_K} ≅ C_K"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-292-idele-class-rep
   - gcft-167-idele-class-invariants
   - gcft-251-idele-class-quotient-invariants
+  - gcft-291-idele-class-transition
+  - gcft-240-idele-class-base-change
 summary: >
   Fill the obligations of `ideleClassRepInvariantsEquiv` and `ideleClassRepInvariantsEquivFixedField`
   (4 each).
@@ -83,3 +85,68 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 8 in 2 declaration(s). No worker session yet.
+
+  gcft-294 worker (2026-11-23, on main @033e900, merged with main @0b05893): DONE — the 8 obligations of
+  `SeparableClosure.ideleClassRepInvariantsEquiv` (4) and `ideleClassRepInvariantsEquivFixedField` (4) are filled,
+  axiom-clean; census 139 -> 131 on the merged tree (-8, the target). Data and signatures untouched (the
+  `toFun`s, the `letI`/`haveI`s of the FixedField def and both types are byte-identical to the scaffold).
+  - Invariance (`toFun`'s membership): `rw [ideleClassRep_ρ_apply_of]` + `IdeleClassGroup.smul_map` for the
+    `G_K`-layer; for `U`, the new `ideleClassLayerAction_map_of_mem` (`σ ∈ U` fixes the image of `C_{F_U}` in a
+    layer `V ≤ U`: `IdeleClassGroup.smul_map_eq_map_smul` with `τ = 1`). `map_zero'`/`map_add'`: `Subtype.ext` of
+    `map_one`/`map_mul` of the transition map and `map_zero`/`map_add` of `Module.DirectLimit.of`, with the
+    `congrArg` function given explicitly (with `_` the unifier fails on `toMul (x + y) =?= ?a * ?b`).
+  - Injectivity: the layers embed in `C` — new direct-system API anchored at `def:idele-class-rep` (the node that
+    defines the system; `\lean{}` +8): `isDirectedOrder_openNormalSubgroup` (instance), the fixed-field tower
+    lemmas `isScalarTower_fixedField`, `isScalarTower_fixedField_fixedField`, `finiteDimensional_fixedField_of_le`,
+    `ideleClassTransition_injective` (`IdeleClassGroup.map_injective`), `ideleClassTransition_ideleClassTransition`
+    (`map_comp`), the `DirectedSystem` instance (`map_self` from injective + idempotent), and the generic
+    `Module.DirectLimit.of_injective` (Mathlib-shaped, upstream suggestion S63); then `IdeleClassGroup.map_injective`.
+  - Surjectivity: new node helpers (`\lean{}` +6) — `exists_map_eq_of_forall_ideleClassLayerAction_eq` (a layer
+    element fixed by all `σ ∈ G_K` comes from `C_K`: `AlgEquiv.restrictNormalHom_surjective` +
+    `IdeleClassGroup.exists_map_eq_of_forall_smul_eq`), `exists_map_eq_of_forall_mem_ideleClassLayerAction_eq` (fixed
+    by `σ ∈ U` ⇒ from `C_{F_U}`: the lift of a `τ` fixing `F_U` lies in `U` by `InfiniteGalois.fixingSubgroup_fixedField`,
+    then the generic descent `IsGlobalField.IdeleClassGroup.exists_map_eq_of_forall_smul_eq_of_isScalarTower` =
+    `exists_map_eq_of_forall_smul_eq` for `L / F` + gcft-240's `IdeleClassGroup.restrictScalars_smul`), and the
+    assembly lemmas `exists_of_topOpenNormal_eq` / `exists_of_openNormalCore_eq` (`exists_of`, a common upper bound of
+    the layer and the core, `of_f` + `map_comp`).
+  - Route vs blueprint: the sketch's "Gal(F_V/F_U)-invariant, i.e. in C_{F_U}" is carried out with
+    `thm:idele-class-invariants` + `thm:idele-class-base-change`; `thm:idele-class-quotient-invariants`'s
+    declarations (fixed fields inside a finite Galois `L`) do not apply to the layers (intermediate fields of
+    `Kˢᵉᵖ/K`) and are not used — said in the node's proof; its statement `\uses` edge kept (the author's design;
+    harmless, reachable). Proof `\uses` = the direct kernel hits: `def:idele-class-transition` (`map_injective`,
+    `map_comp`, `smul_map_eq_map_smul`), `thm:idele-class-base-change` (`restrictScalars_smul`), `def:absolute-galois`
+    (`isGalois_fixedField`, `fixedFieldAlgebra`); `depends_on` += gcft-291, gcft-240 (both complete). Node `\leanok`
+    on statement and proof; `def:idele-class-rep` stays `\leanok` (its 8 new names axiom-clean), proof text extended
+    with "the layers embed in C" (no long `\texttt` names: PDF overfull = main's).
+  - Import: `restrictScalars_smul` lives in `SecondInequality/Basic.lean`, so the module gains the PROOF-ONLY
+    (non-public) `import GlobalClassFieldTheory.SecondInequality.Basic` (TechDebt Part II: proof-only imports are
+    non-public; the exported surface is unchanged; `FormationModule/Layers.lean`, the only importer, already imports
+    that chain through `Cohomology/H1Trivial`). Follow-up suggestion for the owner of `IdeleCohomology/GaloisAction.lean`
+    / the reviewer: relocating the four base-change lemmas (`Place.completionEquivOfSMulEq_restrictScalars`,
+    `AdeleRing/IdeleGroup/IdeleClassGroup.restrictScalars_smul`, statements verbatim, anchor unchanged) next to the
+    Galois action would let this module drop the import (not done here: two other nodes' files).
+  - Side effect found and handled: with that import, instance search for
+    `IsDirectedOrder (OpenNormalSubgroup G_K)ᵒᵈ` (through `OrderDual.isDirected_le` + the lattice instance) exhausts
+    the 20000-heartbeat synthesis budget — gcft-293's `isDiscrete_ideleClassRep` (merged from main) fails without the
+    new instance (checked: the merged file minus the instance does not compile at its `exists_of`), and compiles with
+    it unchanged. The instance is a direct one-liner, no `set_option`.
+  - Heartbeats: every declaration well under the default (largest ~85k, the FixedField def, whose scaffold statement
+    already pays an expensive `Module (fixedField U) (fixedField W)` search). Lean notes for the users of `C`
+    (gcft-295/296, Layers): (a) elaborating `FiniteDimensional (fixedField U) (fixedField V)` or
+    `IsScalarTower K (fixedField U) (fixedField V)` in place costs 20–50k heartbeats each (instance search tries the
+    intermediate-field `Module`/`SMul` instances before `Algebra.toModule`); take them from
+    `finiteDimensional_fixedField_of_le` / `isScalarTower_fixedField(_fixedField)` instead; (b) do not `obtain`/
+    `rcases`/pattern-match a hypothesis against a goal containing `IdeleClassGroup.map (fixedField …) (fixedField …)`
+    terms (the motive abstraction costs ~30k per step): use `have h := …; refine h.elim fun a ha => ?_`; (c) give
+    `congrArg` its function explicitly on `Module.DirectLimit.of` goals; (d) a term-mode bijectivity proof inside
+    `AddEquiv.ofBijective` of a structure-instance hom failed to synthesize `Add (classInv …)` — `(by refine …)` works.
+  Validation (merged tree main @0b05893 + this task): `lake build` green (11032 jobs, 0 own-module warnings);
+  `#print axioms` of the node's 8 names, the 8 new `def:idele-class-rep` names and `isDiscrete_ideleClassRep` =
+  `[propext, Classical.choice, Quot.sound]`; `#lint in GlobalClassFieldTheory.FormationModule.IdeleClassRep`
+  0 errors (32 declarations, merged tree); `blueprint_dag_check.py --lean` OK (1177 `\leanok` names = 282 + 895);
+  `blueprint_uses_walk.py` 0 real unreachable pairs (the 5 aux-cache artifacts and the 5 upstream names unknown to the
+  probe are main's; every hit of the node's names is same-node, direct or reachable-only); blueprint PDF 75 pages,
+  0 undefined references, 178 overfull boxes = main's (identical widths); S63 import-minimal `module` probe over
+  `Mathlib.Algebra.Colimit.Module` alone, 0 warnings, axiom-clean, `exact?` gap under `import Mathlib`; dashboard
+  regenerated, baseline re-set to 131; gate: see below. No strict marker, no `erw`/`change`/`convert`/`set_option`
+  added; the module carries no marker.

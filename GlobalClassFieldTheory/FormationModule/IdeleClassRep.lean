@@ -10,6 +10,7 @@ public import GlobalClassFieldTheory.IdeleCohomology.GaloisAction
 public import LocalClassFieldTheory.Foundations.Layers
 
 import GlobalClassFieldTheory.SecondInequality.Basic
+import Mathlib.RepresentationTheory.Stabilizer
 
 /-!
 # The idèle class module `C` of `Kˢᵉᵖ`
@@ -30,7 +31,17 @@ transition maps, `G_K` acting on the `U`-layer through its restriction to `Gal(F
 
 * `SeparableClosure.ideleClassRep_ρ_apply_of`: `σ ∈ G_K` acts on the image of the `U`-layer as
   `σ|_{F_U}`.
+* `SeparableClosure.directedSystem_ideleClassTransition`, `Module.DirectLimit.of_injective`: the
+  layers form a directed system along injective transition maps
+  (`SeparableClosure.ideleClassTransition_injective`,
+  `SeparableClosure.ideleClassTransition_ideleClassTransition`), so each layer embeds in `C`.
+* `SeparableClosure.ideleClassLayerAction_eq_id_of_mem`: `σ ∈ U` acts trivially on the `U`-layer.
 * `SeparableClosure.isDiscrete_ideleClassRep`: `C` is a discrete `G_K`-module.
+* `IsGlobalField.IdeleClassGroup.exists_map_eq_of_forall_smul_eq_of_isScalarTower`: Galois descent
+  of idèle classes along an intermediate field `K ⊆ F ⊆ L`, the form of `C_L^{Gal(L/F)} = C_F`
+  used on the layers.
+* `SeparableClosure.exists_of_topOpenNormal_eq`, `SeparableClosure.exists_of_openNormalCore_eq`:
+  every `G_K`-invariant (resp. `U`-invariant) element of `C` comes from `C_K` (resp. `C_{F_U}`).
 
 ## Implementation notes
 
@@ -45,9 +56,31 @@ every layer (`SeparableClosure.ideleClassLayerAction_one`,
 `SeparableClosure.ideleClassLayerAction_mul`: restriction `G_K → Gal(F_U/K)` is a group
 homomorphism), so `Module.DirectLimit.map_id` and `Module.DirectLimit.map_comp` give the action
 axioms.
+Discreteness: every element of `C` is the image of an element `x` of some `U`-layer
+(`Module.DirectLimit.exists_of`), and `σ ∈ U` fixes `F_U` pointwise, hence acts trivially on `x`;
+so the stabiliser (Mathlib's `Representation.stabilizer`, a subgroup) contains the open subgroup `U`
+and is open (`Subgroup.isOpen_mono`). The action on `of U x` is rewritten with
+`SeparableClosure.ideleClassRep_ρ_apply_of`, never with `Module.DirectLimit` lemmas: the carrier of
+`Rep.of` carries `AddCommGroup.toIntModule`, not `Module.DirectLimit.module`.
 For an open subgroup `V`, the layer `C_{F_V}` enters `C` through the open normal core of `V`.
 The transition maps are `IsGlobalField.IdeleClassGroup.map` over the inclusions of fixed fields
 (`SeparableClosure.fixedFieldAlgebra`).
+Invariants: `C_K → C` (resp. `C_{F_U} → C`) is the transition map into the layer of `G_K` (resp.
+of the open normal core `W` of `U`). It lands in the invariants (`IdeleClassGroup.smul_map`, resp.
+`SeparableClosure.ideleClassLayerAction_map_of_mem`) and is injective, the layers embedding in `C`.
+An invariant element comes from a layer `V` (below `W`, the open normal subgroups being directed),
+where it is fixed by the restrictions to `F_V` of the elements of `G_K` (resp. `U`); every element
+of `Gal(F_V/K)` is such a restriction (Mathlib's `AlgEquiv.restrictNormalHom_surjective`), the lift
+of one fixing `F_U` lying in `U` by the Galois correspondence for closed subgroups, so Galois
+descent for `F_V / K` (resp. `F_V / F_U`, through the base change
+`IdeleClassGroup.restrictScalars_smul` of `GlobalClassFieldTheory.SecondInequality.Basic`, a
+proof-only import) applies. The helper statements
+carry their instances (`SeparableClosure.isScalarTower_fixedField`,
+`SeparableClosure.isScalarTower_fixedField_fixedField`,
+`SeparableClosure.finiteDimensional_fixedField_of_le`, the `IsDirectedOrder` instance): elaborated
+in place, `Module (fixedField U) (fixedField V)` sends instance search through the
+intermediate-field `Module` instances before `Algebra.toModule`, at a cost of tens of thousands of
+heartbeats each time.
 
 ## References
 
@@ -213,9 +246,10 @@ theorem ideleClassRep_ρ_apply_of (σ : G_K) (U : (OpenNormalSubgroup G_K)ᵒᵈ
 
 omit [IsGlobalField K] in
 /-- The open normal subgroups of `G_K`, ordered by reverse inclusion, are directed: `U ∩ V` lies in
-both. (Instance search reaches this through `OrderDual.isDirected_le` and the lattice
-`OpenNormalSubgroup.instLatticeOfSeparatelyContinuousMul`, but not within the default
-synthesis budget; this is the direct instance.) -/
+both. (Instance search can reach this through `OrderDual.isDirected_le` and the lattice
+`OpenNormalSubgroup.instLatticeOfSeparatelyContinuousMul`, but with the imports of this file it
+exhausts the default synthesis budget first; this is the direct instance, used by
+`Module.DirectLimit.exists_of` and `Module.DirectLimit.of_injective` on `C`.) -/
 -- blueprint: def:idele-class-rep
 instance isDirectedOrder_openNormalSubgroup : IsDirectedOrder (OpenNormalSubgroup G_K)ᵒᵈ :=
   ⟨fun U V => ⟨U ⊔ V, le_sup_left, le_sup_right⟩⟩
@@ -315,11 +349,36 @@ theorem _root_.Module.DirectLimit.of_injective {R ι : Type*} [Semiring R] [Preo
   have ⟨_, _, h⟩ := Module.DirectLimit.exists_eq_of_of_eq h
   hf _ _ _ h
 
-/-- `C` is a discrete `G_K`-module: an element of the `U`-layer is fixed by the open subgroup `U`.
-(NSW VIII §1: "`I` is a discrete `G_k`-module".) -/
+/-- An element `σ` of an open normal `U ⊴ G_K` acts trivially on the `U`-layer `C_{F_U}`: it fixes
+`F_U` pointwise (Mathlib's `IntermediateField.mem_fixedField_iff`), so `σ|_{F_U} = 1`
+(`AlgEquiv.restrictNormal_apply`). This is the half of "`G_K` acts on the `U`-layer through
+`G_K/U ≃ Gal(F_U/K)`" that discreteness needs. (NSW VIII §1, implicit in "`I` is a discrete
+`G_k`-module".) -/
 -- blueprint: thm:idele-class-rep-discrete
-theorem isDiscrete_ideleClassRep : ContinuousCohomology.IsDiscrete (ideleClassRep K) :=
-  sorry
+theorem ideleClassLayerAction_eq_id_of_mem {σ : G_K} {U : (OpenNormalSubgroup G_K)ᵒᵈ}
+    (hσ : σ ∈ ((OrderDual.ofDual U : OpenNormalSubgroup G_K) : Subgroup G_K)) :
+    ideleClassLayerAction K σ U = LinearMap.id := by
+  have := isGalois_fixedField K (OrderDual.ofDual U)
+  have h : AlgEquiv.restrictNormal σ
+      (fixedField ((OrderDual.ofDual U : OpenNormalSubgroup G_K) : Subgroup G_K)) = 1 :=
+    AlgEquiv.ext fun x => Subtype.ext ((AlgEquiv.restrictNormal_apply _ σ x).trans
+      ((mem_fixedField_iff _ _).1 x.property σ hσ))
+  refine LinearMap.ext fun x => ?_
+  simp [ideleClassLayerAction, h]
+
+/-- `C` is a discrete `G_K`-module: an element of the `U`-layer is fixed by the open subgroup `U`
+(`SeparableClosure.ideleClassLayerAction_eq_id_of_mem`), so its stabiliser, a subgroup of `G_K`
+(Mathlib's `Representation.stabilizer`), contains `U` and is open. Every element of `C` comes from
+some layer (`Module.DirectLimit.exists_of`). (NSW VIII §1: "`I` is a discrete `G_k`-module".) -/
+-- blueprint: thm:idele-class-rep-discrete
+theorem isDiscrete_ideleClassRep : ContinuousCohomology.IsDiscrete (ideleClassRep K) := by
+  classical
+  refine (ContinuousCohomology.isDiscrete_iff _).2 fun a => ?_
+  obtain ⟨U, x, rfl⟩ := Module.DirectLimit.exists_of (G := ideleClassLayer K)
+    (f := ideleClassTransition K) a
+  refine Subgroup.isOpen_mono (H₂ := (ideleClassRep K).ρ.stabilizer _)
+    (fun σ hσ => Representation.mem_stabilizer.2 ?_) (OrderDual.ofDual U).isOpen
+  rw [ideleClassRep_ρ_apply_of, ideleClassLayerAction_eq_id_of_mem K hσ, LinearMap.id_apply]
 
 variable {K} in
 omit [IsGlobalField K] in
