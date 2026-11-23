@@ -165,3 +165,12 @@ notes: |
   `IdeleCohomology/GaloisAction.lean`, `def:adele-map` and S12 only). `git merge main` again: conflicts only in the
   generated `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`, regenerated on the merged tree (251 = main's 255 - 4);
   everything else auto-merged, disjoint; S47 still free on `main`.
+
+  VALIDATION (final merged tree, main @aeb0081 + gcft-149): `lake build` -> Build completed successfully (10984 jobs;
+  195 sorry notices, 0 other own-module warnings); `python3 dashboard/generate.py` -> sorries 251, strict 0;
+  `python3 scripts/sorry_census.py --set-baseline` -> 251; `python3 scripts/blueprint_dag_check.py --lean` -> OK (750
+  `\leanok` names resolve, 488 in-repo axiom-clean; none of the 282 NEW to-prove names exists upstream);
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 251 <= 251; AXIOM SWEEP PASS 1859 decls / 254 use
+  sorryAx (main: 261 at @5eec133 before gcft-161; -3 here = the three gateway-free names); anchoring OK; naming OK;
+  0 own-module warnings; 0 strict sites; pins OK). Branch gate before the merges (main @ae57920 + gcft-149): PASS,
+  census 258 <= 258, AXIOM SWEEP 1828 decls / 265 sorryAx.
