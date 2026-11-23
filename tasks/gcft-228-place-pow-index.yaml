@@ -114,11 +114,14 @@ notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
 
-  gcft-228 worker (2026-11-23), complete under the "Pending upstream" convention (TechDebt.md Part II).
+  gcft-228 worker (2026-11-23). Complete: the node is axiom-clean and carries `\leanok` (statement and
+  proof) since the merge of `main` @ 77eae64 after the review — the first round was complete under
+  the "Pending upstream" convention (TechDebt.md Part II), the pin bump (local-cft 06df5981) then
+  landed both pending proposals; see MERGE WITH MAIN AFTER THE REVIEW.
   - PROVED. `IsGlobalField.Place.index_range_powMonoidHom` has no textual sorry any more; census 255 ->
-    254 on the branch, 249 -> 248 on the tree merged with `main` @ 01db45a. Statement unchanged. Ten new
-    helpers, all in GlobalClassFieldTheory/SecondInequality/LocalIndices.lean, anchored
-    `-- blueprint: thm:local-pow-index` and listed in that node's \lean{}:
+    254 on the branch's base, 230 -> 229 on the final merged tree (`main` @ 77eae64 + gcft-228).
+    Statement unchanged. Ten new helpers, all in GlobalClassFieldTheory/SecondInequality/LocalIndices.lean,
+    anchored `-- blueprint: thm:local-pow-index` and listed in that node's \lean{}:
     IsGlobalField.FinitePlace.{index_range_powMonoidHom, natCard_residueField_completion},
     NumberField.InfinitePlace.Completion.{index_range_powMonoidHom, norm_natCast},
     MulEquiv.index_range_powMonoidHom, Real.{rootsOfUnity_le_rootsOfUnity_two, natCard_rootsOfUnity,
@@ -137,17 +140,20 @@ notes: |
     (index 2 by `Subgroup.index_eq_two_iff`, a = -1) for n even, `ℝˣ` for n odd (`±|x|^{1/n}`), so
     both are `gcd(n, 2)` and the formula is `n · gcd(n,2) / n`. In ℂ, `ℂˣⁿ = ℂˣ`,
     `#μ_n(ℂ) = n` (`Complex.card_rootsOfUnity`) and the formula is `n · n / n² = 1`.
-  - TRACE (pending upstream). `#print axioms IsGlobalField.Place.index_range_powMonoidHom` =
-    [propext, sorryAx, Classical.choice, Quot.sound]. A kernel reachability walk over type + value
-    (/tmp/w228/trace.lean, `lake env lean --run`, importing the module) finds exactly two reachable
-    declarations whose own term contains sorryAx: the gateway
-    `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion`
-    (gcft-113, upstream/local-cft/0001) and `LocalField.index_range_powMonoidHom` (gcft-227,
-    upstream/local-cft/0003), both listed in this task's "Pending upstream" paragraph. Same two for
-    `FinitePlace.index_range_powMonoidHom`; `natCard_residueField_completion` reaches the gateway
-    only. The other eight helpers, and in particular the whole infinite-place branch, are
-    axiom-clean: [propext, Classical.choice, Quot.sound]. Hence NO \leanok on thm:local-pow-index: it
-    waits for the bump's adoption of 0001 and 0003 (after both, the node is axiom-clean, see UPSTREAM).
+  - TRACE: axiom-clean, both pending-upstream proposals landed at the pin bump (local-cft 06df5981).
+    On the final merged tree all eleven \lean{} names of thm:local-pow-index `#print axioms` =
+    [propext, Classical.choice, Quot.sound] (/tmp/w228r/axioms.out; local-cft's
+    `LocalField.index_range_powMonoidHom`, now under def:local-kummer, likewise), and the kernel
+    closure of the eleven (the review's walker, /tmp/w228r/closure.out) has 65 272 constants, CFT 0,
+    local-cft 58, and does not reach sorryAx. History: before the bump (first round, the reviewed
+    HEAD 5a7e0a7's tree) `#print axioms IsGlobalField.Place.index_range_powMonoidHom` showed sorryAx,
+    and a kernel reachability walk (/tmp/w228/trace.lean) attributed it exactly to the two
+    pending-upstream declarations of the task text — the gateway
+    `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion` (gcft-113,
+    upstream/local-cft/0001, local-cft PR #3) and `LocalField.index_range_powMonoidHom` (gcft-227,
+    upstream/local-cft/0003, local-cft PR #4); `main`'s adoption f56c499 deleted both in-repo copies,
+    so they now resolve to local-cft's axiom-clean theorems. The infinite-place branch was
+    axiom-clean throughout.
   - REFACTOR (one cross-file move). `LocalField.addVal_eq_neg_log` (gcft-335's general lemma: local-cft's
     `addVal` is `-log` of any compatible surjective ℤᵐ⁰-valuation) was in
     IdealTheoretic/CongruenceSubgroup.lean, which imports LocalIndices.lean, so it could not be used
@@ -158,56 +164,82 @@ notes: |
     the ray-class statement text cites the theorem and CongruenceSubgroup.lean's docstring bullet
     points at the new module. The call site there is unchanged. The local-cft candidate noted at the
     gcft-335 review (move it next to `valuation_eq_zpow_addVal`) still stands. Overlap noted, not
-    acted on: gcft-149 (landed on `main` during this task) proved
-    `HeightOneSpectrum.residueFieldEquivIntegerAdicCompletion : R ⧸ v ≃+* 𝓀[K_v]` in
-    Galois/DecompositionGroup.lean (S48 (b)); `natCard_residueField_completion` would be its one-line
-    corollary, but using it means importing that Galois module into LocalIndices.lean (and breaking
-    proposal 0002's adoption diff, whose first hunk is the import block); kept the 12-line glue via
-    Mathlib's `adicCompletionIntegers` instead. Once S48 (b) moves below LocalIndices (or into
-    Mathlib) the helper becomes `Nat.card_congr (residueFieldEquivIntegerAdicCompletion K
-    v.toHeightOneSpectrum).symm.toEquiv`.
-  - BLUEPRINT. thm:local-pow-index: \lean{} += the ten names; statement \uses +=
-    thm:global-valuation-subring-dvr, thm:finite-place-local-field (the gcft-02 hygiene item) and
-    def:finite-place-intrinsic, def:infinite-place (to make the walk's reachable-only edges direct);
-    proof \uses{thm:adic-residue-finite} and the place-level argument; statement text: the
-    place-level sentence and the NSW pointer — not in NSW as stated, but for nonarchimedean K_v it is
-    Tate's local Euler–Poincaré formula NSW (7.3.1) for μ_n with (7.1.8)(ii) (checked in the NSW
-    text). `python3 scripts/blueprint_dag_check.py`: OK. `python3 scripts/blueprint_uses_walk.py`:
-    0 real unreachable pairs (5 pre-existing aux-cache artifacts; its exit 1 comes from the
-    pre-existing upstream \lean{} names that are not constants, unchanged); every edge of the new
-    names is same-node or direct. PDF blueprint (latexmk in /tmp): 162 overfull boxes = `main`'s 162,
-    no undefined reference.
-  - UPSTREAM. (i) Proposal upstream/local-cft/0003-local-pow-index/README.md: this task edits lines its
-    adoption diffs touch, so both diffs were regenerated by the README's method — plain on this tree,
-    stacked on this tree + 0002's diff; `git apply --check` passes with no offset (and 0002's diff
-    still applies, with offsets); new "Regenerated by gcft-228" paragraph; part 1 (the declaration
-    now has a global user, which resolves to the upstream theorem) and part 2 (\leanok waits for the
-    gateway) updated; baseline note 248 -> 247; compile test redone against
-    /tmp/global-cft/scratch/dev-gcft227-lcft (3a96363 + 0002 + 0003, all 10457 jobs current,
-    patch-ids identical): un-adopted and 0002-only fail "already declared", plain-only compiles with
-    2 sorry notices (0002's), both compile with 0; after both, `Place.index_range_powMonoidHom` reaches
-    sorryAx through the gateway only. The series and its PASS block are unchanged (no dependency-side
-    change). (ii) Mathlib upstream suggestion S50 (S49 at commit b71204c, renumbered at the merge with
-    `main` @ e5f6962, where gcft-124 had taken S49; dashboard/upstream-suggestions.md, index row +
-    section): the seven Mathlib-shaped helpers; import-minimal `module` probe (7 imports) elaborates,
-    axiom-clean; `exact?` under `import Mathlib` fails on all six statements probed.
-  - MERGES WITH MAIN. `main` moved twice during the task. (1) @ 01db45a (gcft-195, gcft-149, the
+    acted on: gcft-149 proved `HeightOneSpectrum.residueFieldEquivIntegerAdicCompletion : R ⧸ v ≃+*
+    𝓀[K_v]` in Galois/DecompositionGroup.lean (S48 (b)); `natCard_residueField_completion` would be its
+    one-line corollary, but using it means importing that Galois module into LocalIndices.lean; kept
+    the 12-line glue via Mathlib's `adicCompletionIntegers` instead. Once S48 (b) moves below
+    LocalIndices (or into Mathlib) the helper becomes `Nat.card_congr
+    (residueFieldEquivIntegerAdicCompletion K v.toHeightOneSpectrum).symm.toEquiv`.
+  - BLUEPRINT. thm:local-pow-index, as resolved at the merge after the review (the review's
+    ready-made node, pasted verbatim): `main`'s title ("Index of $n$-th powers at the places of a
+    global field") and place-level statement text, with the NSW pointer — not in NSW as stated, but
+    for nonarchimedean K_v it is Tate's local Euler–Poincaré formula NSW (7.3.1) for μ_n with
+    (7.1.8)(ii); \lean{} = `IsGlobalField.Place.index_range_powMonoidHom` + the ten helpers
+    (`LocalField.index_range_powMonoidHom` is in the reused node def:local-kummer since the bump's
+    adoption); statement \uses = def:local-kummer, def:local-field, def:place, def:global-field,
+    def:idele-norm + thm:global-valuation-subring-dvr, thm:finite-place-local-field (the gcft-02
+    hygiene item) and def:finite-place-intrinsic, def:infinite-place (the walk's reachable-only edges
+    made direct); proof \uses{thm:adic-residue-finite}, `main`'s lead-in sentence and the place-level
+    sketch; `\leanok` on the statement AND the proof (this task is the last of the pre-split with
+    gcft-227). Ray-class node: see REFACTOR. `python3 scripts/blueprint_dag_check.py --lean`: OK;
+    `python3 scripts/blueprint_uses_walk.py`: 0 real unreachable pairs; `--decl` on the eleven names:
+    every edge same-node or direct (see FINAL VALIDATION).
+  - UPSTREAM. (i) Proposal upstream/local-cft/0003-local-pow-index: moot for this task now — landed as
+    local-cft PR #4, adopted at the pin bump and its directory deleted on `main`; the README edits of
+    the first round (the regenerated adoption diffs, commits b71204c/baf8798) went with the deletion
+    at the merge (modify/delete resolved by `git rm`). No proposal filed or touched by the revision.
+    (ii) Mathlib upstream suggestion S52 (dashboard/upstream-suggestions.md, index row + section;
+    TechDebt.md Part IV M43): the seven Mathlib-shaped helpers; import-minimal `module` probe
+    (7 imports) elaborates, axiom-clean; `exact?` under `import Mathlib` fails on all six statements
+    probed. Numbering: S49 at commit b71204c, S50 since the merge with `main` @ e5f6962 (gcft-124 had
+    taken S49), S52 since the merge with `main` @ 77eae64 (gcft-325 and gcft-151 had taken S50 and
+    S51); the review numbered its TODO M41, renumbered M43 at that merge (gcft-325 and gcft-151 had
+    taken M41 and M42) — "S50"/"M41" in the review entry and in commits before the merge mean S52/M43.
+  - MERGES WITH MAIN. `main` moved twice during the first round. (1) @ 01db45a (gcft-195, gcft-149, the
     gcft-227 third review): conflicts only in dashboard/SUMMARY.md and scripts/.sorry-baseline, both
     regenerated (248 = main's 249 − 1); merged-tree lake build green (10984 jobs, 0 own-module
     warnings) and GLOBAL-CFT GATE PASS (census 248 <= 248; AXIOM SWEEP 1873 decls / 255 sorryAx;
     192 sorry notices; 0 strict; pins OK). (2) @ e5f6962 (gcft-124): conflicts in the two generated
     files (247 = main's 248 − 1) and dashboard/upstream-suggestions.md, where gcft-124 had taken S49:
     union rule, main's row and section first, this task's entry renumbered S50 (commit b71204c's
-    message says S49). gcft-124 also changed content.tex (+74 lines above def:local-kummer) and
-    Foundations/IdeleNorm.lean (in LocalIndices.lean's closure), so the 0003 adoption diffs were
-    regenerated once more (only the three content.tex hunk headers of each moved; plain and stacked
-    apply with no offset) and the compile test, blueprint checks and PDF counts redone on the merged
-    tree after its lake build — same outputs; \leanok 90 / 90 / 91; overfull 162 (= main's) / 162 /
-    163.
-  - FINAL VALIDATION on the merged tree (`main` @ e5f6962 + gcft-228, merge commit baf8798): `lake build`
-    green (10984 jobs, 0 own-module warnings); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
-    (census 247 <= 247; dashboard fresh; aggregator OK; AXIOM SWEEP PASS 1894 decls / 254 use sorryAx;
-    anchoring and naming OK; 0 own-module warnings, 191 sorry notices; 0 strict sites; pins OK);
-    `python3 scripts/blueprint_dag_check.py --lean` OK (none of the NEW names exists upstream);
-    `python3 scripts/blueprint_uses_walk.py`: 0 real unreachable pairs; `tend-task verify tasks` OK; the
-    kernel trace re-run on this tree gives the same two pending-upstream sorried declarations.
+    message says S49); first-round validation on that tree: gate PASS (census 247 <= 247, AXIOM SWEEP
+    1894 decls / 254 sorryAx, 191 notices, 0 own-module warnings, 0 strict, pins OK).
+  - REVIEW (gcft-228 review of 5a7e0a7, request_changes, TechDebt.md Part III): every Lean,
+    statement, stack, reference, honesty and debt check PASSED on the review's scratch merge with
+    `main` @ 7b7a932; the branch was bounced only because the operator's pin bump (local-cft
+    06df5981 = proposals 0001/0003 landed as PR #3/#4), propagated into the worktree after the
+    first-round validation, made the branch's own tree fail to build (`LocalIndices.lean:110:8:
+    'LocalField.index_range_powMonoidHom' has already been declared`) until `main`'s adoption is
+    merged.
+  - MERGE WITH MAIN AFTER THE REVIEW (merge commit on top of f70ca9b, the review's ledger commit):
+    ONE merge of `main` @ 77eae64 (= the pin bump 7b7a932 + gcft-325 deff103 + gcft-163 75c38fe +
+    gcft-151 77eae64; attempts against deff103 and 75c38fe were aborted when `main` moved, so that
+    one merge commit takes the latest `main`). Conflicts and resolutions:
+    blueprint/src/content.tex — thm:local-pow-index, see BLUEPRINT; upstream/local-cft/0003-.../README.md
+    — modify/delete, `main`'s deletion taken; dashboard/upstream-suggestions.md — gcft-325 and
+    gcft-151 had taken S50 and S51, so main's rows and sections first and this task's entry
+    renumbered S52 (→ M43; the "Retires here." now says local-cft/0003 landed as PR #4);
+    dashboard/SUMMARY.md and scripts/.sorry-baseline — regenerated / re-set on the merged tree after
+    its lake build (229 = main's 230 − 1); TechDebt.md — union rule, labelled worker merge entry in
+    Part III (Mirror: main's gcft-151 re-review "Last synced" paragraph + a labelled worker Sync
+    addendum, the review's superseded paragraph kept verbatim at the end of the merge entry; frontier
+    row re-synced; Part III main's entries first, then the gcft-228 review entry byte-identical, then
+    the merge entry; Part IV main's M40/M41/M42, this task's TODO as M43), checked mechanically
+    (/tmp/w228r/unioncheck.py). GlobalClassFieldTheory/.../LocalIndices.lean
+    auto-merged (main's deletion of the sorried `LocalField.index_range_powMonoidHom` copy above the
+    branch's helpers); the review's optional polish added in the merge: the module docstring's
+    `## Main statements` names the ten helpers (docstring only, no proof touched). No other file
+    conflicted.
+  - FINAL VALIDATION on the merged tree (`main` @ 77eae64 + gcft-228): `lake build` green (11012
+    jobs, 0 own-module warnings, 177 sorry notices); `python3 dashboard/generate.py` -> 229 sorries
+    in 38 files (LocalIndices sorry-free); `python3 scripts/sorry_census.py --set-baseline` -> 229;
+    `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 229 <= 229; dashboard fresh,
+    0 open proposals; aggregator OK; AXIOM SWEEP PASS 1943 decls / 222 use sorryAx = main's
+    1930 / 223 + 13 constants − 1 sorryAx user; anchoring and naming OK; 0 own-module warnings;
+    0 strict sites; pins OK cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0);
+    `python3 scripts/blueprint_dag_check.py --lean` -> OK (100 \leanok nodes = 43 reused + 57
+    proved in-repo, main 99; all 830 \leanok names resolve); `python3 scripts/blueprint_uses_walk.py`
+    -> 0 real unreachable pairs (main's 5 aux-cache artifacts; exit 1 from the 7 pre-existing
+    upstream \lean{} names that are not constants); `--decl` on the eleven names: every edge
+    same-node or direct; `#print axioms` on the eleven: [propext, Classical.choice, Quot.sound].
+    Debt: strict 0 -> 0, soft 4 -> 4 (gcft-124's, untouched), inherited 0.

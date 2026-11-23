@@ -23,7 +23,12 @@ local norms.
 ## Main definitions
 
 * `IsGlobalField.AdeleRing.map`, `IsGlobalField.IdeleGroup.map`: `𝔸_K → 𝔸_L`, `J_K → J_L`.
+* `IsGlobalField.Place.completionEquivOfSMulEq`: for `σ • v = w`, the continuous extension
+  `σ_v : L_v ≃+* L_w` of `σ ∈ Gal(L/K)`; at finite places it is
+  `IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr`, the extension of a ring isomorphism
+  carrying one adic valuation to another to the adic completions.
 * `IsGlobalField.AdeleRing.galAction`: `Gal(L/K)` acting on `𝔸_L`.
+* `IsGlobalField.IdeleClassGroup.instMulDistribMulAction`: the induced action on `C_L`.
 * `IsGlobalField.IdeleGroup.galRep`, `IsGlobalField.IdeleClassGroup.galRep`: `J_L`, `C_L` as
   `Rep ℤ Gal(L/K)`.
 * `IsGlobalField.IdeleClassGroup.shortComplex`: `0 → Lˣ → J_L → C_L → 0`.
@@ -41,8 +46,20 @@ local norms.
   `𝔸_K → 𝔸_L` and `J_K → J_L` are injective, continuous and extend `K → L`; on the way
   `IsGlobalField.Place.algebraMap_mem_integers_of_liesOver` (`K_v → L_w` maps `𝒪_v` into `𝒪_w`)
   and `IsGlobalField.Place.tendsto_comap_cofinite` (`w ↦ w|_K` has finite fibres).
-* `IsGlobalField.AdeleRing.galAction_apply`, `IsGlobalField.AdeleRing.continuous_galAction`,
+* `IsGlobalField.AdeleRing.galAction_apply`, `IsGlobalField.AdeleRing.smul_apply`,
+  `IsGlobalField.AdeleRing.continuous_galAction`,
   `IsGlobalField.IdeleGroup.galAction_principalSubgroup`: the Galois action.
+* `IsGlobalField.AdeleRing.smul_algebraMap`, `IsGlobalField.IdeleGroup.smul_unitEmbedding`: it
+  extends the action on `L` (on `Lˣ`); `IsGlobalField.IdeleClassGroup.smul_mk`: the action on
+  `C_L` on representatives.
+* `IsGlobalField.Place.continuous_completionEquivOfSMulEq`,
+  `IsGlobalField.Place.completionEquivOfSMulEq_algebraMap`,
+  `IsGlobalField.Place.completionEquivOfSMulEq_mem_integers`,
+  `IsGlobalField.Place.completionEquivOfSMulEq_one`,
+  `IsGlobalField.Place.completionEquivOfSMulEq_trans`: `σ_v` is continuous, extends `σ`, maps
+  `𝒪_v` into `𝒪_w` and is functorial in `σ`;
+  `WithVal.uniformContinuous_congr`: a ring isomorphism carrying one valuation to another is
+  uniformly continuous.
 * `IsGlobalField.IdeleClassGroup.shortComplex_shortExact`: `0 → Lˣ → J_L → C_L → 0` is exact.
 * `IsGlobalField.IdeleClassGroup.map_injective`, `IsGlobalField.IdeleClassGroup.map_comp`,
   `IsGlobalField.IdeleClassGroup.map_smul`: the transition maps.
@@ -54,12 +71,36 @@ This file formalises the first part of blueprint chapter `chap:idele-cohomology`
 `def:adele-map`, `def:idele-galois-action`, `thm:idele-galois-action-continuous`,
 `thm:idele-invariants`, `def:idele-class-ses`, `thm:idele-class-invariants`,
 `def:idele-norm-map`) and the node `def:idele-class-transition` of chapter `chap:formation-module`
-(placed here because chapters 2–5 already use the map `C_K → C_L`). The Galois action on `𝔸_L` is
-`sorry`-valued data pinned by `IsGlobalField.AdeleRing.galAction_apply` (componentwise, the unique
-continuous extension of `σ : L → L` between completions); all other maps are explicit, with
-proof obligations left open except those of `def:adele-map`. The embedding `𝔸_K → 𝔸_L` is written
-out componentwise, so that `AdeleRing.map_apply` holds by `rfl`; as a function it is Mathlib's
+(placed here because chapters 2–5 already use the map `C_K → C_L`). All maps are explicit, with
+some proof obligations still open. The embedding `𝔸_K → 𝔸_L` is written out componentwise, so
+that `AdeleRing.map_apply` holds by `rfl`; as a function it is Mathlib's
 `RestrictedProduct.mapAlong` along `w ↦ w|_K`, whence its continuity.
+
+The Galois action on `𝔸_L` is constructed explicitly, for any field extension `L / K` (no
+finiteness or global-field hypothesis is needed): `σ` acts by Mathlib's
+`RestrictedProduct.mapAlongRingHom` along the bijection `w ↦ σ⁻¹ w` of the places, with factor
+maps `σ_{σ⁻¹ w} = Place.completionEquivOfSMulEq σ _ : L_{σ⁻¹ w} → L_w`, so that its pin
+`IsGlobalField.AdeleRing.galAction_apply` holds by construction (`AdeleRing.smul_apply` is `rfl`).
+At an infinite place `σ_v` is `AbsoluteValue.Completion.congr` (`σ` is an isometry for `w ∘ σ = v`);
+at a finite place it is the completion of `σ : L → L` for the two adic valuations, which `σ`
+identifies (`FinitePlace.valuation_apply_of_comap_eq`: the pullback of the `w`-adic valuation is
+surjective onto `ℤᵐ⁰` with valuation ring `v`, so it is the `v`-adic valuation), hence uniformly
+continuous (`WithVal.uniformContinuous_congr`). The action axioms reduce to
+`completionEquivOfSMulEq_one` and `completionEquivOfSMulEq_trans`, which hold because the maps are
+continuous, agree on the dense subfield `L` (`Place.denseRange_algebraMap`) and the completions are
+Hausdorff (`Place.instT2SpaceCompletion`, in `GlobalClassFieldTheory.Foundations.AdeleRing`);
+dependent-type transport between `L_{(στ)⁻¹ w}` and `L_{τ⁻¹ σ⁻¹ w}` is handled by stating the
+composition rules for a family `x : ∀ v, L_v` and an equation of places
+(`completionEquivOfSMulEq_one_apply`, `completionEquivOfSMulEq_mul_apply`).
+On `J_L = 𝔸_Lˣ` the action is Mathlib's `Units.mulDistribMulActionRight`; it maps the principal
+idèle of `x ∈ Lˣ` to that of `σ x` (`IdeleGroup.smul_unitEmbedding`, because each `σ_v` extends
+`σ`), so each `σ` descends to `C_L = J_L / Lˣ` by `QuotientGroup.map`, and the action axioms on
+`C_L` are those on `J_L`, checked on representatives (`IdeleClassGroup.smul_mk` is `rfl`).
+The generic ingredients (`WithVal.uniformContinuous_congr`,
+`IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr`,
+`AbsoluteValue.Completion.congr_algebraMap`, `ValuationSubring.comap_eq_of_smul_eq`,
+`NumberField.InfinitePlace.apply_eq_of_smul_eq`) are stated in the namespaces Mathlib would use,
+directly above their users (`dashboard/upstream-suggestions.md`, S12).
 
 ## References
 
@@ -193,22 +234,325 @@ theorem IdeleGroup.map_injective [FiniteDimensional K L] :
 theorem IdeleGroup.continuous_map [FiniteDimensional K L] : Continuous (IdeleGroup.map K L) :=
   Units.continuous_map (AdeleRing.continuous_map K L)
 
-/-- The action of `Gal(L/K)` on `𝔸_L` by ring automorphisms, `(σx)_{σw} = σ_w(x_w)` with
-`σ_w : L_w → L_{σw}` the continuous extension of `σ`. Pinned by `AdeleRing.galAction_apply`.
-(NSW VIII §1: "the idèle group `I_K` is then a `G`-module".) -/
+end IsGlobalField
+
+/-! ### The continuous extension `σ_w : L_w → L_{σ w}` of a Galois automorphism
+
+The Galois action on `𝔸_L` is built from the continuous extensions of `σ ∈ Gal(L/K)` to the
+completions. At an infinite place this is `AbsoluteValue.Completion.congr`; at a finite place it is
+the completion of `σ : L → L`, which carries the adic valuation of `σ w` to that of `w` and is
+therefore uniformly continuous (`WithVal.uniformContinuous_congr`,
+`IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr`). -/
+
+namespace WithVal
+
+variable {R S Γ₀ : Type*} [Ring R] [Ring S] [LinearOrderedCommGroupWithZero Γ₀]
+  {v : Valuation R Γ₀} {w : Valuation S Γ₀}
+
+/-- A ring isomorphism `f : R ≃+* S` carrying the valuation `w` to `v` (`w (f x) = v x`) is
+uniformly continuous `WithVal v → WithVal w`: a unit `γ = w(r) / w(s)` of the value group of `w`
+pulls back to `v(f⁻¹ r) / v(f⁻¹ s)`, and `f` maps the `v`-ball of that radius into the `w`-ball of
+radius `γ`. (Not in NSW; the valuation analogue of `WithAbs.isometry_congr`.) -/
 -- blueprint: def:idele-galois-action
-instance AdeleRing.galAction : MulSemiringAction Gal(L/K) (AdeleRing L) :=
-  sorry
+theorem uniformContinuous_congr (f : R ≃+* S) (hf : ∀ x, w (f x) = v x) :
+    UniformContinuous (WithVal.congr v w f) := by
+  refine uniformContinuous_of_continuousAt_zero (WithVal.congr v w f) ?_
+  rw [ContinuousAt, map_zero, (Valued.hasBasis_nhds_zero _ _).tendsto_iff
+    (Valued.hasBasis_nhds_zero _ _)]
+  intro γ _
+  obtain ⟨r, s, hr, hs, hrs⟩ := Valuation.exists_div_eq_of_unit Valued.v γ
+  have hv (x : WithVal v) : Valued.v (WithVal.congr v w f x) = Valued.v x := hf x.ofVal
+  set r' := (WithVal.congr v w f).symm r
+  set s' := (WithVal.congr v w f).symm s
+  have hr' : Valued.v r' = Valued.v r := by rw [← hv, RingEquiv.apply_symm_apply]
+  have hs' : Valued.v s' = Valued.v s := by rw [← hv, RingEquiv.apply_symm_apply]
+  refine ⟨Units.mk0 (Valued.v.restrict r' / Valued.v.restrict s') ?_, trivial, fun x hx => ?_⟩
+  · simp [hr', hs', hr.ne', hs.ne']
+  · have hs'0 : 0 < Valued.v.restrict s' := by simp [hs', hs]
+    have hs0 : 0 < Valued.v.restrict s := by simp [hs]
+    rw [Set.mem_ofPred_eq, Units.val_mk0, lt_div_iff₀ hs'0, ← map_mul,
+      Valuation.restrict_lt_iff] at hx
+    rw [Set.mem_ofPred_eq, ← hrs, lt_div_iff₀ hs0, ← map_mul, Valuation.restrict_lt_iff]
+    have := hv (x * s')
+    rw [map_mul, RingEquiv.apply_symm_apply] at this
+    rwa [this, ← hr']
+
+end WithVal
+
+namespace IsDedekindDomain.HeightOneSpectrum.adicCompletion
+
+variable {R S : Type*} [CommRing R] [IsDedekindDomain R] [CommRing S] [IsDedekindDomain S]
+  {K L : Type*} [Field K] [Field L] [Algebra R K] [IsFractionRing R K] [Algebra S L]
+  [IsFractionRing S L] {v : HeightOneSpectrum R} {w : HeightOneSpectrum S}
+
+/-- A ring isomorphism `f : K ≃+* L` carrying the `w`-adic valuation to the `v`-adic one
+(`w (f x) = v x`) extends to a ring isomorphism `K_v ≃+* L_w` of the adic completions: the
+completion of the uniform isomorphism `WithVal.congr _ _ f` (`WithVal.uniformContinuous_congr`),
+transported along `adicCompletion.equiv`. (Not in NSW; the adic analogue of
+`AbsoluteValue.Completion.congr`.) -/
+-- blueprint: def:idele-galois-action
+def congr (f : K ≃+* L) (hf : ∀ x, w.valuation L (f x) = v.valuation K x) :
+    v.adicCompletion K ≃+* w.adicCompletion L :=
+  ((equiv K v).trans (UniformSpace.Completion.mapRingEquiv (WithVal.congr _ _ f)
+    (WithVal.uniformContinuous_congr f hf).continuous
+    (WithVal.uniformContinuous_congr f.symm fun x ↦ by
+      rw [← hf, RingEquiv.apply_symm_apply]).continuous)).trans (equiv L w).symm
+
+/-- `congr f hf` is the completion `UniformSpace.Completion.map` of `WithVal.congr _ _ f`. -/
+-- blueprint: def:idele-galois-action
+theorem toCompletion_congr (f : K ≃+* L) (hf : ∀ x, w.valuation L (f x) = v.valuation K x)
+    (x : v.adicCompletion K) :
+    (congr f hf x).toCompletion =
+      UniformSpace.Completion.map (WithVal.congr _ _ f) x.toCompletion :=
+  rfl
+
+/-- `congr f hf` is continuous. -/
+-- blueprint: def:idele-galois-action
+theorem continuous_congr (f : K ≃+* L) (hf : ∀ x, w.valuation L (f x) = v.valuation K x) :
+    Continuous (congr f hf) :=
+  (continuous_ofCompletion L w).comp
+    (UniformSpace.Completion.continuous_map.comp (continuous_toCompletion K v))
+
+/-- `congr f hf` extends `f`: `K → K_v → L_w` is `K → L → L_w`. -/
+-- blueprint: def:idele-galois-action
+theorem congr_algebraMap (f : K ≃+* L) (hf : ∀ x, w.valuation L (f x) = v.valuation K x)
+    (k : K) :
+    congr f hf (algebraMap K (v.adicCompletion K) k) = algebraMap L (w.adicCompletion L) (f k) := by
+  refine adicCompletion.ext L w ?_
+  rw [toCompletion_congr]
+  simp only [algebraMap_adicCompletion, Function.comp_apply, Algebra.algebraMap_self,
+    RingHom.id_apply]
+  exact UniformSpace.Completion.map_coe (WithVal.uniformContinuous_congr f hf) _
+
+/-- `congr f hf` preserves the valuations: they agree on the dense subfield `K` (where this is
+`hf`) and are locally constant away from `0`. -/
+-- blueprint: def:idele-galois-action
+theorem valued_congr (f : K ≃+* L) (hf : ∀ x, w.valuation L (f x) = v.valuation K x)
+    (x : v.adicCompletion K) : Valued.v (congr f hf x) = Valued.v x := by
+  have hcl : IsClosed {x | Valued.v (congr f hf x) = Valued.v x} := by
+    rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
+    intro x hx
+    have hx0 : x ≠ 0 := by rintro rfl; simp at hx
+    filter_upwards [Valued.locally_const (x := x) (by simpa using hx0),
+      (continuous_congr f hf).continuousAt.preimage_mem_nhds
+        (Valued.locally_const (x := congr f hf x) (by simpa using hx0))]
+      with y hy1 hy2
+    simp_all
+  refine (denseRange_algebraMap K v).induction_on x hcl fun k ↦ ?_
+  rw [congr_algebraMap, algebraMap_adicCompletion, algebraMap_adicCompletion,
+    Function.comp_apply, Function.comp_apply, valued_coe, valued_coe]
+  simpa using hf k
+
+end IsDedekindDomain.HeightOneSpectrum.adicCompletion
+
+/-- `AbsoluteValue.Completion.congr f hf` extends `f`: `K → K_v → L_w` is `K → L → L_w`. -/
+-- blueprint: def:idele-galois-action
+theorem AbsoluteValue.Completion.congr_algebraMap {K L : Type*} [Field K] [Field L]
+    {v : AbsoluteValue K ℝ} {w : AbsoluteValue L ℝ} (f : K ≃+* L) (hf : ∀ x, w (f x) = v x)
+    (a : K) : congr f hf (algebraMap K v.Completion a) = algebraMap L w.Completion (f a) := by
+  rw [show algebraMap K v.Completion a = (WithAbs.toAbs v a : v.Completion) from
+      algebraMap_ofAbs v _, congr_coe, WithAbs.congr_apply]
+  exact (algebraMap_ofAbs w _).symm
+
+open scoped Pointwise in
+/-- If `g • A = B` for valuation subrings of `L`, then `A` is the pullback of `B` along `g`. -/
+-- blueprint: def:idele-galois-action
+theorem ValuationSubring.comap_eq_of_smul_eq {L G : Type*} [Field L] [Group G]
+    [MulSemiringAction G L] {g : G} {A B : ValuationSubring L} (h : g • A = B) :
+    B.comap (MulSemiringAction.toRingHom G L g) = A := by
+  ext x
+  rw [← h, ValuationSubring.mem_comap, ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem]
+  simp
+
+/-- If `σ • v = w` for infinite places, then `w ∘ σ = v`. -/
+-- blueprint: def:idele-galois-action
+theorem NumberField.InfinitePlace.apply_eq_of_smul_eq {K L : Type*} [Field K] [Field L]
+    [Algebra K L] {σ : Gal(L/K)} {v w : InfinitePlace L} (h : σ • v = w) (x : L) :
+    w (σ x) = v x := by
+  rw [← h, smul_apply, AlgEquiv.symm_apply_apply]
+
+namespace IsGlobalField
+
+/-- A ring isomorphism `f : K ≃+* L` carrying a finite place `v` of `K` to a finite place `w` of
+`L` (`f⁻¹(w) = v`) carries the adic valuation of `w` to that of `v`: the pullback along `f` of the
+`w`-adic valuation is surjective onto `ℤᵐ⁰` and has valuation ring `f⁻¹(w) = v`, so it is the
+`v`-adic valuation (`Valuation.IsEquiv.eq_of_surjective`). (Not in NSW; standard.) -/
+-- blueprint: def:idele-galois-action
+theorem FinitePlace.valuation_apply_of_comap_eq {K L : Type*} [Field K] [Field L] (f : K ≃+* L)
+    {v : FinitePlace K} {w : FinitePlace L} (h : w.val.comap (f : K →+* L) = v.val) (x : K) :
+    w.toHeightOneSpectrum.valuation L (f x) = v.toHeightOneSpectrum.valuation K x := by
+  have hw := IsDiscreteValuationRing.maximalIdeal_valuation_isEquiv w.val
+  have hv := IsDiscreteValuationRing.maximalIdeal_valuation_isEquiv v.val
+  suffices (w.toHeightOneSpectrum.valuation L).comap (f : K →+* L) =
+      v.toHeightOneSpectrum.valuation K from congrArg (· x) this
+  refine Valuation.IsEquiv.eq_of_surjective ?_
+    ((IsDedekindDomain.HeightOneSpectrum.valuation_surjective L _).comp f.surjective)
+    (IsDedekindDomain.HeightOneSpectrum.valuation_surjective K _)
+  refine ((hw.comap (f : K →+* L)).trans ?_).trans hv.symm
+  rw [Valuation.isEquiv_iff_valuationSubring, ValuationSubring.valuationSubring_valuation, ← h]
+  ext y
+  simp [Valuation.mem_valuationSubring_iff, ValuationSubring.valuation_le_one_iff]
+
+open scoped Pointwise in
+/-- If `σ ∈ Gal(L/K)` carries the finite place `v` to `w` (`σ • v = w` as valuation subrings),
+then `σ` carries the adic valuation of `w` to that of `v`. -/
+-- blueprint: def:idele-galois-action
+theorem FinitePlace.valuation_apply_of_smul_eq {K L : Type*} [Field K] [Field L] [Algebra K L]
+    {σ : Gal(L/K)} {v w : FinitePlace L} (h : σ • v.val = w.val) (x : L) :
+    w.toHeightOneSpectrum.valuation L (σ x) = v.toHeightOneSpectrum.valuation L x :=
+  valuation_apply_of_comap_eq σ.toRingEquiv (ValuationSubring.comap_eq_of_smul_eq h) x
+
+namespace Place
+
+variable {K L : Type} [Field K] [Field L] [Algebra K L]
+
+/-- For `σ ∈ Gal(L/K)` and places `v`, `w` of `L` with `σ • v = w`, the continuous extension
+`σ_v : L_v ≃+* L_w` of `σ : L → L` (NSW VIII §1, implicit in "`I_K` is a `G`-module"):
+`HeightOneSpectrum.adicCompletion.congr` at finite places (`σ` carries the adic valuation of `w` to
+that of `v`, `FinitePlace.valuation_apply_of_smul_eq`) and `AbsoluteValue.Completion.congr` at
+infinite places (`w ∘ σ = v`, `InfinitePlace.apply_eq_of_smul_eq`). It is continuous
+(`continuous_completionEquivOfSMulEq`), extends `σ` (`completionEquivOfSMulEq_algebraMap`) and maps
+`𝒪_v` into `𝒪_w` (`completionEquivOfSMulEq_mem_integers`); `σ_v` is therefore the unique
+continuous extension of `σ` (`L` is dense in `L_v`), which gives the composition rules
+`completionEquivOfSMulEq_one` and `completionEquivOfSMulEq_trans`. -/
+-- blueprint: def:idele-galois-action
+def completionEquivOfSMulEq (σ : Gal(L/K)) :
+    ∀ {v w : Place L}, σ • v = w → v.completion ≃+* w.completion
+  | .inl _, .inl _, h => IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr σ.toRingEquiv
+      (FinitePlace.valuation_apply_of_smul_eq (congrArg Subtype.val (Sum.inl.inj h)))
+  | .inr _, .inr _, h => AbsoluteValue.Completion.congr σ.toRingEquiv
+      (NumberField.InfinitePlace.apply_eq_of_smul_eq (Sum.inr.inj h))
+  | .inl _, .inr _, h => (Sum.inl_ne_inr h).elim
+  | .inr _, .inl _, h => (Sum.inr_ne_inl h).elim
+
+/-- `σ_v : L_v ≃+* L_w` is continuous. -/
+-- blueprint: def:idele-galois-action
+theorem continuous_completionEquivOfSMulEq (σ : Gal(L/K)) :
+    ∀ {v w : Place L} (h : σ • v = w), Continuous (completionEquivOfSMulEq σ h)
+  | .inl _, .inl _, h => IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuous_congr
+      σ.toRingEquiv (FinitePlace.valuation_apply_of_smul_eq (congrArg Subtype.val (Sum.inl.inj h)))
+  | .inr _, .inr _, h => AbsoluteValue.Completion.continuous_congr σ.toRingEquiv
+      (NumberField.InfinitePlace.apply_eq_of_smul_eq (Sum.inr.inj h))
+  | .inl _, .inr _, h => (Sum.inl_ne_inr h).elim
+  | .inr _, .inl _, h => (Sum.inr_ne_inl h).elim
+
+/-- `σ_v : L_v ≃+* L_w` extends `σ : L → L`. -/
+-- blueprint: def:idele-galois-action
+theorem completionEquivOfSMulEq_algebraMap (σ : Gal(L/K)) :
+    ∀ {v w : Place L} (h : σ • v = w) (a : L),
+      completionEquivOfSMulEq σ h (algebraMap L v.completion a) = algebraMap L w.completion (σ a)
+  | .inl _, .inl _, h, a => IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr_algebraMap
+      σ.toRingEquiv
+      (FinitePlace.valuation_apply_of_smul_eq (congrArg Subtype.val (Sum.inl.inj h))) a
+  | .inr _, .inr _, h, a => AbsoluteValue.Completion.congr_algebraMap σ.toRingEquiv
+      (NumberField.InfinitePlace.apply_eq_of_smul_eq (Sum.inr.inj h)) a
+  | .inl _, .inr _, h, _ => (Sum.inl_ne_inr h).elim
+  | .inr _, .inl _, h, _ => (Sum.inr_ne_inl h).elim
+
+/-- `σ_v : L_v ≃+* L_w` maps `𝒪_v` into `𝒪_w`: at a finite place it preserves the valuations
+(`HeightOneSpectrum.adicCompletion.valued_congr`); at an infinite place `𝒪_w = L_w`. -/
+-- blueprint: def:idele-galois-action
+theorem completionEquivOfSMulEq_mem_integers (σ : Gal(L/K)) :
+    ∀ {v w : Place L} (h : σ • v = w) {x : v.completion}, x ∈ v.integers →
+      completionEquivOfSMulEq σ h x ∈ w.integers
+  | .inl _, .inl _, h, x, hx =>
+      (IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_congr σ.toRingEquiv
+        (FinitePlace.valuation_apply_of_smul_eq (congrArg Subtype.val (Sum.inl.inj h))) x).trans_le
+        hx
+  | .inr _, .inr _, _, _, _ => trivial
+  | .inl _, .inr _, h, _, _ => (Sum.inl_ne_inr h).elim
+  | .inr _, .inl _, h, _, _ => (Sum.inr_ne_inl h).elim
+
+/-- The extension of the identity is the identity: both are continuous and the identity on the
+dense subfield `L` (`denseRange_algebraMap`). -/
+-- blueprint: def:idele-galois-action
+theorem completionEquivOfSMulEq_one {v : Place L} (h : (1 : Gal(L/K)) • v = v) :
+    completionEquivOfSMulEq 1 h = RingEquiv.refl v.completion :=
+  RingEquiv.ext <| congrFun <| (denseRange_algebraMap v).equalizer
+    (continuous_completionEquivOfSMulEq 1 h) continuous_id <| funext fun a => by
+      simp [completionEquivOfSMulEq_algebraMap]
+
+/-- The extension of a composite is the composite of the extensions: both are continuous and agree
+on the dense subfield `L` (`denseRange_algebraMap`). -/
+-- blueprint: def:idele-galois-action
+theorem completionEquivOfSMulEq_trans {σ τ : Gal(L/K)} {u v w : Place L} (h₁ : τ • u = v)
+    (h₂ : σ • v = w) :
+    (completionEquivOfSMulEq τ h₁).trans (completionEquivOfSMulEq σ h₂) =
+      completionEquivOfSMulEq (σ * τ) (by rw [mul_smul, h₁, h₂]) :=
+  RingEquiv.ext <| congrFun <| (denseRange_algebraMap u).equalizer
+    ((continuous_completionEquivOfSMulEq σ h₂).comp (continuous_completionEquivOfSMulEq τ h₁))
+    (continuous_completionEquivOfSMulEq _ _) <| funext fun a => by
+      simp [completionEquivOfSMulEq_algebraMap, AlgEquiv.mul_apply]
+
+/-- `completionEquivOfSMulEq_one` for the components of a family `x = (x_v)_v`. -/
+-- blueprint: def:idele-galois-action
+theorem completionEquivOfSMulEq_one_apply (x : ∀ v : Place L, v.completion) {v w : Place L}
+    (h : (1 : Gal(L/K)) • v = w) : completionEquivOfSMulEq 1 h (x v) = x w := by
+  obtain rfl : v = w := (one_smul _ v).symm.trans h
+  rw [completionEquivOfSMulEq_one]
+  rfl
+
+/-- `completionEquivOfSMulEq_trans` for the components of a family `x = (x_v)_v`. -/
+-- blueprint: def:idele-galois-action
+theorem completionEquivOfSMulEq_mul_apply (x : ∀ v : Place L, v.completion) {σ τ : Gal(L/K)}
+    {u u' v w : Place L} (hu : u = u') (h₁ : τ • u = v) (h₂ : σ • v = w)
+    (h₃ : (σ * τ) • u' = w) :
+    completionEquivOfSMulEq σ h₂ (completionEquivOfSMulEq τ h₁ (x u)) =
+      completionEquivOfSMulEq (σ * τ) h₃ (x u') := by
+  subst hu
+  rw [← RingEquiv.trans_apply, completionEquivOfSMulEq_trans]
+
+end Place
+
+variable (K L : Type) [Field K] [Field L] [Algebra K L]
+
+/-- The action of `Gal(L/K)` on `𝔸_L` by ring automorphisms, `(σx)_{σw} = σ_w(x_w)` with
+`σ_w : L_w → L_{σw}` the continuous extension of `σ` (`Place.completionEquivOfSMulEq`). Pinned by
+`AdeleRing.galAction_apply`. (NSW VIII §1: "the idèle group `I_K` is then a `G`-module".)
+
+Construction: `σ` acts by Mathlib's `RestrictedProduct.mapAlongRingHom` along the bijection
+`w ↦ σ⁻¹ w` of the places, with the factor maps `σ_{σ⁻¹ w} : L_{σ⁻¹ w} → L_w`, which map
+`𝒪_{σ⁻¹ w}` into `𝒪_w` (`Place.completionEquivOfSMulEq_mem_integers`). The action axioms are the
+composition rules `Place.completionEquivOfSMulEq_one_apply` and
+`Place.completionEquivOfSMulEq_mul_apply`, componentwise. -/
+-- blueprint: def:idele-galois-action
+instance AdeleRing.galAction : MulSemiringAction Gal(L/K) (AdeleRing L) where
+  smul σ := RestrictedProduct.mapAlongRingHom (fun v : Place L => v.completion)
+    (fun v : Place L => v.completion) (fun w => σ⁻¹ • w) (MulAction.injective σ⁻¹).tendsto_cofinite
+    (fun w => (Place.completionEquivOfSMulEq σ (smul_inv_smul σ w)).toRingHom)
+    (Filter.Eventually.of_forall fun _ _ hx => Place.completionEquivOfSMulEq_mem_integers σ _ hx)
+  one_smul x := Subtype.ext <| funext fun w =>
+    Place.completionEquivOfSMulEq_one_apply (⇑x) (smul_inv_smul 1 w)
+  mul_smul σ τ x := Subtype.ext <| funext fun w =>
+    (Place.completionEquivOfSMulEq_mul_apply (⇑x) (by rw [mul_inv_rev, mul_smul])
+      (smul_inv_smul τ (σ⁻¹ • w)) (smul_inv_smul σ w) (smul_inv_smul (σ * τ) w)).symm
+  smul_zero _ := map_zero _
+  smul_add _ := map_add _
+  smul_one _ := map_one _
+  smul_mul _ := map_mul _
+
+variable {K L} in
+/-- The Galois action on `𝔸_L` componentwise: `(σx)_w = σ_{σ⁻¹ w}(x_{σ⁻¹ w})`. -/
+-- blueprint: def:idele-galois-action
+theorem AdeleRing.smul_apply (σ : Gal(L/K)) (x : AdeleRing L) (w : Place L) :
+    (σ • x) w = Place.completionEquivOfSMulEq σ (smul_inv_smul σ w) (x (σ⁻¹ • w)) :=
+  rfl
 
 /-- The componentwise description of the Galois action on `𝔸_L`: `(σx)_w = f(x_{σ⁻¹w})` for the
-unique continuous ring homomorphism `f : L_{σ⁻¹w} → L_w` extending `σ : L → L`. -/
+unique continuous ring homomorphism `f : L_{σ⁻¹w} → L_w` extending `σ : L → L`, namely
+`f = Place.completionEquivOfSMulEq σ _`. -/
 -- blueprint: def:idele-galois-action
 theorem AdeleRing.galAction_apply (σ : Gal(L/K)) (w : Place L) :
     ∃ f : (σ⁻¹ • w).completion →+* w.completion, Continuous f ∧
       (∀ a : L, f (algebraMap L (σ⁻¹ • w).completion a) = algebraMap L w.completion (σ a)) ∧
       ∀ x : AdeleRing L, (σ • x) w = f (x (σ⁻¹ • w)) :=
-  sorry
+  ⟨Place.completionEquivOfSMulEq σ (smul_inv_smul σ w),
+    Place.continuous_completionEquivOfSMulEq σ _,
+    Place.completionEquivOfSMulEq_algebraMap σ _, fun _ => rfl⟩
 
+/-- `Gal(L/K)` acts on `J_L = 𝔸_Lˣ` through its action on `𝔸_L` by ring automorphisms
+(Mathlib's `Units.mulDistribMulActionRight`). (NSW VIII §1.) -/
+-- blueprint: def:idele-galois-action
 instance IdeleGroup.instMulDistribMulAction : MulDistribMulAction Gal(L/K) (IdeleGroup L) :=
   Units.mulDistribMulActionRight
 
@@ -217,15 +561,50 @@ instance IdeleGroup.instMulDistribMulAction : MulDistribMulAction Gal(L/K) (Idel
 abbrev IdeleGroup.galRep : Rep ℤ Gal(L/K) :=
   Rep.ofMulDistribMulAction Gal(L/K) (IdeleGroup L)
 
-/-- `Gal(L/K)` acts on `C_L`: the action on `J_L` preserves the principal idèles. -/
+variable {K L} in
+/-- The Galois action on `𝔸_L` extends the action on `L`: `σ` maps the principal adèle of `a ∈ L`
+to the principal adèle of `σ a`, componentwise because each `σ_v : L_v → L_{σ v}` extends `σ`
+(`Place.completionEquivOfSMulEq_algebraMap`). (NSW VIII §1, implicit: `L` is a `G`-submodule of
+`𝔸_L`.) -/
+-- blueprint: def:idele-galois-action
+@[simp]
+theorem AdeleRing.smul_algebraMap [IsGlobalField L] (σ : Gal(L/K)) (a : L) :
+    σ • algebraMap L (AdeleRing L) a = algebraMap L (AdeleRing L) (σ a) :=
+  Subtype.ext <| funext fun _ => Place.completionEquivOfSMulEq_algebraMap σ _ a
+
+variable {K L} in
+/-- The Galois action on `J_L` extends the action on `Lˣ`: `σ` maps the principal idèle of
+`x ∈ Lˣ` to the principal idèle of `σ x` (`AdeleRing.smul_algebraMap`). -/
+-- blueprint: def:idele-galois-action
+@[simp]
+theorem IdeleGroup.smul_unitEmbedding [IsGlobalField L] (σ : Gal(L/K)) (x : Lˣ) :
+    σ • IdeleGroup.unitEmbedding L x = IdeleGroup.unitEmbedding L (σ • x) :=
+  Units.ext <| AdeleRing.smul_algebraMap σ x
+
+/-- `Gal(L/K)` acts on `C_L = J_L / Lˣ`: each `σ` acts on `J_L` by a group automorphism mapping
+the principal idèle of `x ∈ Lˣ` to that of `σ x` (`IdeleGroup.smul_unitEmbedding`), so it
+preserves `Lˣ` and descends to the quotient (`QuotientGroup.map`); the action axioms hold on
+representatives. Pinned by `IdeleClassGroup.smul_mk` (`rfl`). (NSW VIII §1: the idèle class group
+of a Galois extension is a `G`-module.) -/
 -- blueprint: def:idele-galois-action
 instance IdeleClassGroup.instMulDistribMulAction [IsGlobalField L] :
     MulDistribMulAction Gal(L/K) (IdeleClassGroup L) where
-  smul σ := QuotientGroup.map _ _ (MulDistribMulAction.toMonoidHom (IdeleGroup L) σ) sorry
-  one_smul := sorry
-  mul_smul := sorry
-  smul_mul := sorry
-  smul_one := sorry
+  smul σ := QuotientGroup.map _ _ (MulDistribMulAction.toMonoidHom (IdeleGroup L) σ) <| by
+    rintro _ ⟨x, rfl⟩
+    exact ⟨σ • x, (IdeleGroup.smul_unitEmbedding σ x).symm⟩
+  one_smul x := QuotientGroup.induction_on x fun y => congrArg QuotientGroup.mk (one_smul _ y)
+  mul_smul σ τ x := QuotientGroup.induction_on x fun y =>
+    congrArg QuotientGroup.mk (mul_smul σ τ y)
+  smul_mul _ := map_mul _
+  smul_one _ := map_one _
+
+variable {K L} in
+/-- The Galois action on `C_L` on representatives: `σ [x] = [σ x]` for `x ∈ J_L`. -/
+-- blueprint: def:idele-galois-action
+@[simp]
+theorem IdeleClassGroup.smul_mk [IsGlobalField L] (σ : Gal(L/K)) (x : IdeleGroup L) :
+    σ • (x : IdeleClassGroup L) = ((σ • x : IdeleGroup L) : IdeleClassGroup L) :=
+  rfl
 
 /-- The idèle class group `C_L` as a `Gal(L/K)`-representation. -/
 -- blueprint: def:idele-galois-action
