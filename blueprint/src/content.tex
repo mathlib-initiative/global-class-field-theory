@@ -2515,15 +2515,34 @@ subgroup is again terminal, and its layer is the cohomology of the trivial group
 
 \begin{theorem}[Archimedean Herbrand quotients]
 \label{thm:arch-herbrand}
-\lean{NumberField.InfinitePlace.herbrandG_units, IsGlobalField.Place.herbrandG_units}
+\lean{NumberField.InfinitePlace.herbrandG_units, IsGlobalField.Place.herbrandG_units,
+  groupCohomology.herbrandG_ofAlgebraAutOnUnits_eq_natCard_groupCohomology_two}
 \uses{thm:arch-tate-cohomology, def:herbrand-local, def:local-extension}
 For $w\mid v$ infinite with $L_w/K_v$ Galois, $h(\Gal(L_w/K_v),L_w^\times)=[L_w:K_v]$; consequently, for
 every place $w\mid v$ of a cyclic $L/K$, $h(\Gal(L_w/K_v),L_w^\times)=[L_w:K_v]$
 (\texttt{IsGlobalField.Place.herbrandG\_units}, by \texttt{LocalField.herbrandG\_units} at finite places).
+On the way, for a finite extension $E/F$ with cyclic automorphism group $G$ (not necessarily
+Galois), $h(G,E^\times)=\#H^2(G,E^\times)$
+(\texttt{groupCohomology.herbrandG\_ofAlgebraAutOnUnits\_eq\_natCard\_groupCohomology\_two}).
 (NSW (7.1.1) proof, (7.2.17).)
 \end{theorem}
 \begin{proof}
-$h=\#\Hhat^0/\#\Hhat^{-1}=2/1$ for $\C/\R$, and $1$ for the trivial extension.
+\uses{def:herbrand, def:galois-units-rep, def:tate-toolkit, def:arch-inv, thm:arch-norm-index,
+  thm:finite-ext-global, thm:finite-place-local-field, thm:decomposition-equiv-local-galois}
+For $E/F$ finite with cyclic automorphism group $G$: periodicity of the Tate cohomology of a cyclic
+group (NSW (1.7.1); CFT\_clean's \texttt{groupCohomology.tateCohomology\_periodic\_iso}) gives
+$\Hhat^0\cong\Hhat^2=H^2$ and $\Hhat^{-1}\cong\Hhat^1=H^1$, which is trivial by Hilbert's Satz~90 (NSW
+(6.2.1), \texttt{groupCohomology.H1ofAutOnUnitsUnique}); so
+$h(G,E^\times)=\#\Hhat^0/\#\Hhat^{-1}=\#H^2(G,E^\times)$. At an infinite place $w\mid v$ the invariant
+map $\inv\colon H^2(\Gal(L_w/K_v),L_w^\times)\cong\cyc n\cong\Z/n$, $n=[L_w:K_v]$
+(Definition~\ref{def:arch-inv}), counts $H^2$: $h=2/1$ for $\C/\R$, and $1$ for the trivial
+extension. For a place $w\mid v$ of a Galois $L/K$, substitute $v=w|_K$ and split cases: at a finite
+place $L_w/K_v$ is an extension of nonarchimedean local fields (Theorem~\ref{thm:finite-place-local-field},
+$L$ being a global field by Theorem~\ref{thm:finite-ext-global}; \texttt{ValuativeExtension} from
+Definition~\ref{def:local-extension}), Galois by Theorem~\ref{thm:decomposition-equiv-local-galois},
+and local-cft's \texttt{LocalField.herbrandG\_units} applies; at an infinite place $L_w/K_v$ is finite
+(\texttt{finiteDimensional\_completion\_of\_liesOver}, Theorem~\ref{thm:arch-norm-index}) and the
+archimedean case applies.
 \end{proof}
 
 \begin{theorem}[Archimedean norm residue symbol]
