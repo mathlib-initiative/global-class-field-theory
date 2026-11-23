@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-207-s-units-log-lattice
 title: "Ch4 First inequality: The S-unit logarithmic image is a full lattice"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-131-s-unit-theorem
@@ -93,4 +93,58 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session 2026-11-23 (detached checkout of main @cc3a56c): DONE — the listed sorry is gone,
+  axiom-clean, statement unchanged; census 193 -> 192 on the branch (FirstInequality.SUnitsHerbrand
+  2 -> 1: what remains there is gcft-208's herbrandG_sUnitsRep), 188 on the tree merged with main
+  @f26eedc (= main's 189 - 1).
+  - IsGlobalField.isZLattice_sUnitsLogLattice: proved for number fields and function fields at once,
+    by the argument of thm:idele-class-one-compact (IdeleGroup.exists_forall_exists_mem_sUnits_abs_log_le),
+    not by the sketch's case split (NF: Mathlib's unitLattice + valuations at the finite w in T; FF:
+    values in Z log q) — the deviation is recorded in the blueprint proof and the module docstring.
+    (i) kernel: if lambda(x) = 0 the powers of x lie in the finite set below, so x has finite order
+    (finite_powers); conversely n * lambda(x) = lambda(x^n) = 0 in the torsion-free R^T.
+    (ii) image in H: the principal idele of a T-unit is a T-idele, sum_{w in T} log|x|_w = log|x| = 0
+    (IdeleGroup.sum_log_normalizedAbs, IdeleGroup.absValue_unitEmbedding).
+    (iii) discrete: the image meets the closed unit ball in finitely many points
+    (discreteTopology_of_isOpen_singleton_zero, isOpen_singleton_of_finite_mem_nhds).
+    (iv) span = H: lambda has torsion kernel on L_T^x, of rank #T - 1 (rank_sUnits, sUnits_fg), so the
+    image has Z-rank #T - 1 = R-dimension of its span (Real.finrank_eq_int_finrank_of_discrete); the
+    span lies in the proper subspace H (Pi.single w0 1 not in H), so it is H
+    (Submodule.eq_of_le_of_finrank_le, Submodule.finrank_lt).
+  - New helper, directly above its user, anchored `-- blueprint: thm:s-units-log-lattice` and added to
+    the node's \lean{}: IsGlobalField.finite_setOf_mem_sUnits_norm_sUnitsLogEmbedding_le (only finitely
+    many T-units x have |log|x|_w| <= r at all w in T: x lies in a compact box of adeles,
+    AdeleRing.isCompact_setOf_forall_normalizedAbs_le + IdeleGroup.normalizedAbs_le_of_abs_log_le, which
+    meets the discrete L in a finite set, AdeleRing.finite_setOf_algebraMap_mem; the analogue of
+    Mathlib's NumberField.Units.unitLattice_inter_ball_finite).
+  - Axioms (#print axioms over the built module): all 10 names of thm:s-units-log-lattice
+    (sUnitsLogEmbedding, _apply, finite_setOf_mem_sUnits_norm_sUnitsLogEmbedding_le,
+    isZLattice_sUnitsLogLattice, the five equivariance helpers, sUnitsLogEmbedding_smul) —
+    [propext, Classical.choice, Quot.sound]; no sorryAx trace needed (the gateway
+    HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion is in the current local-cft pin).
+  - Blueprint thm:s-units-log-lattice (pre-split with gcft-206, this task being the last of the two):
+    \leanok on the statement and the proof; \lean{} += the helper; proof \uses +=
+    thm:idele-class-one-compact (\leanok, so depends_on unchanged); statement: one sentence on the Lean
+    generality (any finite nonempty T containing S_inf, here T = S_L) and an explicit "Prose only, not
+    realised by a declaration of this node" for the two decompositions of R^{S_L} (used in the proof of
+    thm:herbrand-s-units, gcft-208); proof: the lattice paragraph replaced by the route above with its
+    deviation. PDF: no undefined references, 173 overfull boxes = main's 173 (the paragraph was reworded
+    until it added none).
+  - Debt: strict 0 -> 0; no set_option / erw / change / convert / seams; 0 own-module warnings.
+  - Upstream suggestion S8: index row + a section bullet "The log-lattice form" (the S-unit analogue of
+    Mathlib's NumberField.Units.unitLattice; not in Mathlib: logEmbedding / unitLattice occur only in
+    Units/{DirichletTheorem,Regulator} and CanonicalEmbedding/{NormLeOne,FundamentalCone}, all for
+    (O_K)^x; grep at 6c9a0a07).
+  - Synced with main @f26eedc (gcft-148 + its ledger commit) by merge 5254a78: conflicts only in
+    dashboard/SUMMARY.md and scripts/.sorry-baseline (regenerated after lake build on the merged tree;
+    the SUMMARY diff against main is exactly this task's); TechDebt.md, upstream-suggestions.md,
+    content.tex and the gcft-148 task file auto-merged; no .lean conflict.
+  - Merged-tree validation: lake build green (11012 jobs, 0 own-module warnings); GLOBAL-CFT GATE PASS
+    (census 188 <= 188, AXIOM SWEEP 2072 decls / 180 sorryAx, 158 sorry notices, 0 own-module warnings,
+    0 strict sites, pins OK); blueprint_dag_check.py --lean OK (111 leanok nodes = 44 + 67, 926 leanok
+    names, 244 NEW to-prove names none upstream); blueprint_uses_walk.py: 0 real unreachable pairs
+    (every edge of the node's names direct / same-node / reachable; its FAIL line is the pre-existing
+    7 upstream \lean{} names that are not constants of the root environment, e.g. IsKrasner.krasner,
+    Set.unit).

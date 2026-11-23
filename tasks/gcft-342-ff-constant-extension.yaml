@@ -118,13 +118,14 @@ notes: |
   `IsGlobalField.FinitePlace.nonempty_of_charP`, `constantFieldCard_eq_natCard_algebraicClosure`,
   `finite_algebraicClosure`, `exists_constantFieldCard_eq_pow`, `pow_constantFieldCard_of_mem`,
   `FinitePlace.natCard_residueField_eq_pow_degree`, `FinitePlace.degree_pos`,
-  `FinitePlace.span_image_algebraMap_completion_eq_top`; Mathlib-shaped (upstream suggestion S54,
-  numbered S53 before the merge with main @ aee7c6e, where gcft-180 had taken S53):
+  `FinitePlace.span_image_algebraMap_completion_eq_top`; Mathlib-shaped (upstream suggestion S57,
+  numbered S53 before the merge with main @ aee7c6e, where gcft-180 had taken S53, and S54 until the
+  merge with main @ 7e109a0, where gcft-316 S54, gcft-228 S55 and gcft-208 S56 had been taken):
   `isIntegral_of_pow_eq_self`, `pow_pow_eq_self_of_dvd`, `exists_apply_eq_of_pow_eq_self`,
   `IsSepClosed.natCard_pow_eq_self`, `Module.finrank_le_finrank_of_span_range_eq_top`,
   `mem_algebraicClosure_bot_of_pow_eq_self`, `ValuationSubring.mem_of_isAlgebraic_bot`,
   `ValuationSubring.exists_natCard_residueField_eq_pow`; local-cft dependency-change candidates (recorded
-  in S54 and the docstrings; no proposal filed, nothing is sorried on them):
+  in S57 and the docstrings; no proposal filed, nothing is sorried on them):
   `LocalField.mem_range_algebraMap_of_pow_eq_self` (Teichmüller lifts),
   `LocalField.exists_natCard_residueField_eq_pow`.
   `natCard_residueField_eq_pow_degree` also supplies the identity #kappa(v) = q^(deg v) that
@@ -152,3 +153,33 @@ notes: |
   190 <= 190, AXIOM SWEEP 2092 decls / 198 sorryAx, 0 own-module warnings, 0 strict, pins OK);
   `#print axioms` of the three task theorems and the local lemma on the merged tree:
   [propext, Classical.choice, Quot.sound].
+  Merge-race revision (2026-11-23, after the approval: the gcft-342 review's ledger commit b096cb4, then
+  the orchestrator's merge into main failed on TechDebt.md, dashboard/SUMMARY.md and
+  scripts/.sorry-baseline). ONE merge commit of main @ 7e109a0 (gcft-148, gcft-207, gcft-166, gcft-320,
+  gcft-150, gcft-169, gcft-165, gcft-197, gcft-268, gcft-316, gcft-204, gcft-228 and gcft-208 + their
+  ledger and review-merge commits); main kept moving during the session (3f808a3 at its start), and
+  every earlier in-progress merge was discarded unpublished (each later one reached GLOBAL-CFT GATE PASS
+  on its tree). Resolution: dashboard/SUMMARY.md regenerated and scripts/.sorry-baseline re-set on the
+  merged tree after lake build (158 = main's 161 - 3; the SUMMARY diff against main is exactly this
+  task's: total 161 -> 158, 32 -> 31 files, FunctionField.ConstantFieldExtension 3 -> 0);
+  dashboard/upstream-suggestions.md conflicted (main took S54 (gcft-316), S55 (gcft-228) and S56
+  (gcft-208)): main's entries kept verbatim, this task's renumbered S57 with the history in its row and
+  heading, and its M-pointer M46 -> M51 (M46 gcft-148, M47 gcft-169, M48 gcft-316, M49 gcft-228 and M50
+  gcft-208 on main); the S54 tokens of the module docstring, of the blueprint node's proof paragraph and
+  of these notes' current-state sentences updated to S57 (the history sentences above stay as written;
+  the S54 of the review, of its TechDebt.md entry and of the branch commits up to b096cb4 means S57);
+  TechDebt.md by the union rule (main's Last-synced paragraph kept verbatim + a labelled Sync addendum;
+  frontier row = main's with the review's edits re-applied; where main's row disagreed with main's own
+  dashboard it is re-synced to the dashboard, labelled: the file count (main's row read 33 files where
+  its own dashboard has 32) and SecondInequality 18 in 4 → 17 in 3; dependency rows / proposals
+  paragraph = union; Part III = main's entries, the gcft-342 review entry, then a labelled merge entry
+  (not a review) keeping the superseded gcft-342 sync verbatim; Part IV: this task's entry renumbered
+  M51 with a Numbering sentence; union checked by script: main's 1957 blocks all kept but the 3 merged
+  ones). No .lean conflict: the module recompiled on main's Galois/DecompositionGroup.lean (gcft-150
+  dropped the unused [IsGlobalField K] of FinitePlace.ramificationIdx_eq_localField, used here only in a
+  `rw`). Merged-tree validation (main @ 7e109a0 + gcft-342): GLOBAL-CFT GATE PASS (11024 jobs, census
+  158 <= 158, AXIOM SWEEP 2270 decls / 157 sorryAx = main's 2239 / 160 + 31 / - 3, 0 own-module
+  warnings, 137 sorry notices, 0 strict, pins OK); `#print axioms` of all 27 \lean{} names of
+  def:ff-constant-extension: 26 [propext, Classical.choice, Quot.sound], pow_pow_eq_self_of_dvd
+  [propext] (control degree_surjective -> sorryAx); blueprint_dag_check --lean OK (124 leanok nodes = 44
+  + 80, 1068 names); blueprint_uses_walk: 5 unreachable pairs, 0 real (main's standing five).

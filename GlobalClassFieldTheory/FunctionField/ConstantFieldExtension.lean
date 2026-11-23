@@ -87,7 +87,7 @@ every residue field, so it is finite as soon as `K` has one finite place, and `#
   (`GlobalClassFieldTheory.Galois.DecompositionGroup`, imported for the proofs).
 
 The general helpers (finite fields in fields, the constants in valuation subrings, Teichmüller
-lifts) are `dashboard/upstream-suggestions.md`, S54; the two `LocalField` lemmas are
+lifts) are `dashboard/upstream-suggestions.md`, S57; the two `LocalField` lemmas are
 dependency-change candidates for local-cft (next to `LocalField.IsUnramified.isSplittingField`).
 
 ## References
