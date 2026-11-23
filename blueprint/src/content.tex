@@ -2161,10 +2161,11 @@ the comparison with \texttt{arithFrobAt} shows.)
   thm:height-one-to-finite-place, thm:nf-places, thm:almost-all-unramified,
   thm:place-action-transitive}
 The congruence. $K_v$ and $L_w$ are local fields (Theorem~\ref{thm:finite-place-local-field}), and
-$\sigma:=$ \texttt{LocalField.frobenius $K_v$ $L_w$}, Mathlib's \texttt{arithFrobAt} of
-$\OO_{L_w}/\OO_{K_v}$ at $\mathfrak m_{L_w}$, satisfies $\sigma(y)\equiv y^{\#k_v}\bmod\mathfrak m_{L_w}$
-for $y\in\OO_{L_w}$ (local-cft's \texttt{isArithFrobAt\_frobenius}), where $\mathfrak m_{L_w}$ lies
-over $\mathfrak m_{K_v}$ and $k_v$ is the residue field of $\OO_{K_v}$. By
+local-cft's Frobenius $\sigma$ of $L_w/K_v$ (\texttt{LocalField.frobenius}), Mathlib's
+\texttt{arithFrobAt} of $\OO_{L_w}/\OO_{K_v}$ at $\mathfrak m_{L_w}$, satisfies
+$\sigma(y)\equiv y^{\#k_v}\bmod\mathfrak m_{L_w}$ for $y\in\OO_{L_w}$ (local-cft's
+\texttt{isArithFrobAt\_frobenius}), where $\mathfrak m_{L_w}$ lies over $\mathfrak m_{K_v}$ and $k_v$
+is the residue field of $\OO_{K_v}$. By
 Theorem~\ref{thm:decomposition-equiv-local-galois}, $\sigma(x)=\Frob_w(x)$ for $x\in L\subseteq L_w$.
 Let $x\in\OO_w$. Then $x\in\OO_{L_w}$ (Theorem~\ref{thm:global-valuation-subring-dvr}),
 $\#k_v=\#\kappa(v)$, the residue field of $\OO_{K_v}$ being that of $v$
