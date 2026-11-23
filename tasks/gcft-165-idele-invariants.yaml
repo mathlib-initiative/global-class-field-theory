@@ -160,8 +160,8 @@ notes: |
   `Place.isGalois_completion` simplification): `lake build` green (11012 jobs, 0 own-module
   warnings); dashboard regenerated, baseline re-set to 177 (= main's 181 − 4; the SUMMARY diff
   against main is exactly this task's: total 181 -> 177, IdeleCohomology.GaloisAction 12 -> 8);
-  `bash scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS (see the commit message of the final
-  commit for its figures); `blueprint_dag_check.py --lean` OK (955 leanok names = 282 upstream + 673
+  `bash scripts/global-cft-gate.sh` on 579ddce → GLOBAL-CFT GATE PASS (census 177 <= 177, AXIOM
+  SWEEP 2102 decls / 174 sorryAx, own-module warnings 0, 0 strict, pins OK); `blueprint_dag_check.py --lean` OK (955 leanok names = 282 upstream + 673
   in-repo, all axiom-clean); the node's 14 names `#print axioms` = `[propext, Classical.choice,
   Quot.sound]`; uses walk 0 real pairs, every edge of the node's names same-node / direct /
   reachable (`IsGalois K_v L_w` now via `Place.isGalois_completion`, a direct statement edge to
