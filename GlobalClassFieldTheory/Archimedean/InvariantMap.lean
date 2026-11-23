@@ -1210,7 +1210,7 @@ theorem inv_inl [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] (v : Fi
 valuative extension (`FinitePlace.instValuativeExtensionCompletion`, after substituting
 `v := w|_K`), so `LocalField.*` statements over a tower of completions apply to it. -/
 -- blueprint: thm:place-inv-inf-res
-theorem valuativeExtension_completion_inl [FiniteDimensional K L] (v : FinitePlace K)
+theorem valuativeExtension_completion_inl [Algebra.IsAlgebraic K L] (v : FinitePlace K)
     (w : FinitePlace L) [LiesOver (.inl w) (.inl v)] :
     letI : Algebra v.completion w.completion := algebraOfLiesOver (.inl v) (.inl w)
     ValuativeExtension v.completion w.completion := by
@@ -1230,7 +1230,7 @@ theorem mem_infinitePlaces_of_liesOver [Algebra.IsAlgebraic K L] (v : Place K) (
 /-- At infinite places `w ∣ v`, `[L_w : K_v] ≤ 2` for the algebra of the places
 (`NumberField.InfinitePlace.finrank_completion_le_two`, after substituting `v := w|_K`). -/
 -- blueprint: thm:place-inv-inf-res
-theorem finrank_completion_le_two_of_mem_infinitePlaces [FiniteDimensional K L] (v : Place K)
+theorem finrank_completion_le_two_of_mem_infinitePlaces [Algebra.IsAlgebraic K L] (v : Place K)
     (w : Place L) [w.LiesOver v] (hw : w ∈ infinitePlaces L) :
     Module.finrank v.completion w.completion ≤ 2 := by
   obtain ⟨rfl⟩ := ‹w.LiesOver v›
