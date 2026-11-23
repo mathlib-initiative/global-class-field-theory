@@ -66,7 +66,8 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S46 | Valuation rings are preserved by homeomorphic ring isomorphisms of valued fields (the converse `Valued.v_lt_one_of_tendsto_zero_pow` of Mathlib's `tendsto_zero_pow_of_v_lt_one`: topologically nilpotent = valuation `< 1`; `v_map_lt_one_of_continuous`, `v_map_le_one_of_continuous_symm`, `v_map_le_one_iff_of_continuous`); linear maps out of finite-dimensional Hausdorff topological vector spaces over `adicCompletion K v` are continuous (`adicCompletion.continuous_linearMap_of_finiteDimensional`) (proofs ready) | `Topology/Algebra/Valued/WithZeroMulInt` (next to `tendsto_zero_pow_of_v_lt_one`); `RingTheory/DedekindDomain/AdicValuation/Completion` (with S10's relocation of the `IsRankOneDiscrete` instance) | nothing sorried; the topological steps of `IsGlobalField.FinitePlace.restrictDecompositionGroup` and `restrictDecompositionGroup_injective` (`thm:decomposition-restrict`, proved at gcft-146: every `τ ∈ Gal(L_w/K_v)` is continuous and preserves `𝒪_w`; PR = move) | proposed (→ `TechDebt.md` **M37**, numbered at the gcft-146 review, 2026-11-23; filed by the gcft-146 worker, 2026-11-22, on `main` @ `ae57920` + gcft-146; both import-minimal probes and the `exact?` gaps under `import Mathlib` run by the worker, the `exact?` probe and the (a) import-minimal probe re-run by the reviewer at `6c9a0a07`; all 11 `\lean{}` names of the node axiom-clean by the reviewer's own `#print axioms`) |
 | S47 | Three generic lemmas behind `[Kˣ : Kˣⁿ]` (finite-index invariance of `[G : f(G)]·#ker f⁻¹`, `#(R/xR) = #𝓀^{v(x)}` in a DVR, the binomial theorem in Hensel form) — landing in local-cft via `upstream/local-cft/0003-local-pow-index` | `GroupTheory/Index`, `RingTheory/DiscreteValuationRing/Basic`, `Algebra/Polynomial/…` | nothing here directly (shortens local-cft's `Existence/Kummer.lean`; `thm:local-pow-index` after the pin bump) | proposed (owner: local-cft's UPSTREAM list once the proposal merges) |
 | S48 | The integers `𝒪[F]` of a valuative relation through any compatible valuation `u` (`ValuativeRel.mem_integer_iff_le_one`, `mem_maximalIdeal_iff_lt_one`, `integer_dvd_iff_le`); for `u` surjective onto `ℤᵐ⁰`: `𝓂[F] = (ϖ)` for `u ϖ = exp (-1)`, `x ∈ 𝓂[F] ^ n ↔ u x ≤ exp (-n)`, `𝒪[F]` is a discrete valuation ring (`maximalIdeal_eq_span_singleton`, `exists_valuation_eq_exp_neg_one`, `mem_maximalIdeal_pow_iff`, `isDiscreteValuationRing_integer`), and the ramification index of `𝓂[E]` over `𝒪[F]` is `n` when `u_E|_F = u ^ n` (`ramificationIdx_maximalIdeal_integer_eq`); Dedekind form: the residue field of `𝒪[K_v]` is `R ⧸ v` (`HeightOneSpectrum.residueFieldEquivIntegerAdicCompletion`) and completion does not change `e`, `f` (`HeightOneSpectrum.ramificationIdx_adicCompletion_eq`, `inertiaDeg_adicCompletion_eq`) (proofs ready) | `RingTheory/Valuation/DiscreteValuativeRel` (or `Topology/Algebra/Valued/ValuativeRel`, next to the `𝒪[·]` notation); `RingTheory/DedekindDomain/AdicValuation/Completion` (residue field, with S2) and `…/AdicValuation/Ramification` (`e`, `f`, with S10) | nothing sorried; the comparison of the ramification vocabularies `thm:isUnramified-compare` (`IsGlobalField.FinitePlace.ramificationIdx_eq_localField`, `inertiaDeg_eq_localField`, proved at gcft-149, gateway-free; PR = move) | proposed (→ `TechDebt.md` **M38**, numbered at the gcft-149 review, 2026-11-23; filed by the gcft-149 worker, 2026-11-23, on `main` @ `5eec133` + gcft-149 as S47, still S47 on the reviewed tree `main` @ `aeb0081` + gcft-149, **S48** since the reviewer's merge with `main` @ `65b527a` at the gcft-149 review, where gcft-227's third review had meanwhile taken S47 — the one "S47" token in the `## Implementation notes` of `GlobalClassFieldTheory/Galois/DecompositionGroup.lean` (updated to S48 by gcft-151), the gcft-149 task notes and commit messages, kept verbatim, mean this row; the import-minimal `module` probe and the `exact?` gaps under `import Mathlib` run by the worker, the (a) `module` probe (`S47a.lean`, five imports, 0 warnings, 8/8 axiom-clean) and the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07` — one precision: Mathlib's `IsDiscreteValuationRing 𝒪[K]` also comes from `CompactSpace 𝒪[K]` (`Topology/Algebra/Valued/LocallyCompact.lean`), still a topological hypothesis, so the purely algebraic (a) is a genuine gap; 19 of the node's 20 `\lean{}` names axiom-clean by the reviewer's own `#print axioms`, the 20th (`isUnramified_completion_iff`) `sorryAx` through the gateway `local-cft/0001` only) |
-| S49 | Almost all primes are unramified: for a finite extension `B / A` of Dedekind domains with separable fraction fields, only finitely many height-one primes of `B` are ramified over `A` (`IsDedekindDomain.HeightOneSpectrum.finite_setOf_not_isUnramifiedAt`: they divide the nonzero different ideal; proof ready) | `RingTheory/DedekindDomain/Different` (next to `dvd_differentIdeal_iff`; needs the new import `RingTheory/DedekindDomain/Factorization` for `Ideal.finite_factors`) | nothing sorried; the Mathlib-shaped core of `thm:almost-all-unramified` (`IsGlobalField.FinitePlace.finite_setOf_not_isUnramifiedIn`, proved at gcft-151, axiom-clean, gateway-free; PR = move) | proposed (filed by the gcft-151 worker, 2026-11-23, on `main` @ `01db45a` + gcft-151; import-minimal `module` probe with two imports, 0 warnings, axiom-clean; `exact?` under `import Mathlib` fails on the `IsUnramifiedAt` and the `ramificationIdx ≠ 1` forms — a genuine gap) |
+| S49 | Compactness inputs of `C_K^0` compact: compact boxes `{a : ∀ i, a i ∈ B i}` in a restricted product (`RestrictedProduct.isCompact_forall_mem`); units with `u, u⁻¹` in a compact set form a compact set (`Units.isCompact_setOf_val_mem_and_val_inv_mem`); a discrete subgroup of full rank is a lattice (`IsZLattice.of_finrank_eq`); a lattice is cocompact, every vector within a bounded distance of it (`ZLattice.exists_forall_exists_norm_sub_le`) (proofs ready) | `Topology/Algebra/RestrictedProduct/TopologicalSpace`, `Topology/Algebra/Group/Units` (next to `Submonoid.units_isCompact`), `Algebra/Module/ZLattice/Basic` (next to `Real.finrank_eq_int_finrank_of_discrete`, resp. `IsZLattice.isCompact_range_of_periodic`) | nothing sorried; the general inputs of `thm:idele-class-one-compact` (`IsGlobalField.IdeleClassGroup.compactSpace_absValueOne`, proved at gcft-124; PR = move) | proposed (→ `TechDebt.md` **M39**, numbered at the gcft-124 review, 2026-11-23; filed by the gcft-124 worker, 2026-11-23, on `main` @ `5b3436a` + gcft-124 as S48, **S49** since its merge with `main` @ `01db45a`, where gcft-149 had meanwhile taken S48; proofs ready, axiom-clean; the four import-minimal probes and the `exact?` gaps under `import Mathlib` run by the worker, the not-in-Mathlib greps (`RestrictedProduct/TopologicalSpace.lean`, `Group/Units.lean`, `ZLattice/Basic.lean`) re-run and all 20 `\lean{}` names of the node `#print axioms`-clean by the reviewer at `6c9a0a07`; for the PR, (a) in the reviewer's `rw` form — two named set equalities instead of the two `convert … using 1`, compiled at the review) |
+| S50 | Almost all primes are unramified: for a finite extension `B / A` of Dedekind domains with separable fraction fields, only finitely many height-one primes of `B` are ramified over `A` (`IsDedekindDomain.HeightOneSpectrum.finite_setOf_not_isUnramifiedAt`: they divide the nonzero different ideal; proof ready) | `RingTheory/DedekindDomain/Different` (next to `dvd_differentIdeal_iff`; needs the new import `RingTheory/DedekindDomain/Factorization` for `Ideal.finite_factors`) | nothing sorried; the Mathlib-shaped core of `thm:almost-all-unramified` (`IsGlobalField.FinitePlace.finite_setOf_not_isUnramifiedIn`, proved at gcft-151, axiom-clean, gateway-free; PR = move) | proposed (filed by the gcft-151 worker, 2026-11-23, on `main` @ `01db45a` + gcft-151 as S49, **S50** since the worker's merge with `main` @ `e5f6962`, where gcft-124 had meanwhile taken S49 — the branch commit `f89c4a5` message ("upstream suggestion S49") means this row; import-minimal `module` probe with two imports, 0 warnings, axiom-clean; `exact?` under `import Mathlib` fails on the `IsUnramifiedAt` and the `ramificationIdx ≠ 1` forms — a genuine gap) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -2258,7 +2259,60 @@ S38's and this entry does not repeat it.)*
   (`/tmp/scratch149/probe/S47a.lean`); `#print axioms`: `[propext, Classical.choice, Quot.sound]` for all eight. (b) needs the
   repository's S2 / S10 declarations and ships after them.
 
-### S49 — almost all primes of a finite separable extension of Dedekind domains are unramified *(filed by the gcft-151 worker, 2026-11-23, on `main` @ `01db45a` + gcft-151)*
+### S49 — compact boxes in restricted products, compact sets of units, discrete subgroups of full rank are lattices, lattices are cocompact *(filed by the gcft-124 worker, 2026-11-23, on `main` @ `5b3436a` + gcft-124, as S48; **S49** since the worker's merge with `main` @ `01db45a`, where gcft-149 had meanwhile taken S48 — the gcft-124 commit message of `9e3680e` ("S48") means this entry)*
+- **Target.** (a) `Mathlib/Topology/Algebra/RestrictedProduct/TopologicalSpace.lean`, next to `isOpen_forall_mem` and
+  `isEmbedding_coe_of_principal` (no new import). (b) `Mathlib/Topology/Algebra/Group/Units.lean`, next to
+  `Submonoid.units_isCompact` (no new import; `@[to_additive]`). (c), (d) `Mathlib/Algebra/Module/ZLattice/Basic.lean`,
+  (c) after `Real.finrank_eq_int_finrank_of_discrete`, (d) next to `IsZLattice.isCompact_range_of_periodic` (no new import).
+- **Statement.** Verbatim from `GlobalClassFieldTheory/Foundations/IdeleNorm.lean` (all four proved, axiom-clean,
+  0 warnings):
+  ```lean
+  -- (a)
+  theorem RestrictedProduct.isCompact_forall_mem {ι : Type*} {R : ι → Type*}
+      [∀ i, TopologicalSpace (R i)] {A : (i : ι) → Set (R i)} {B : (i : ι) → Set (R i)}
+      (hB : ∀ i, IsCompact (B i)) (hBA : ∀ᶠ i in Filter.cofinite, B i ⊆ A i) :
+      IsCompact {a : Πʳ i, [R i, A i] | ∀ i, a i ∈ B i}
+  -- (b)
+  theorem Units.isCompact_setOf_val_mem_and_val_inv_mem {M : Type*} [Monoid M] [TopologicalSpace M]
+      [T1Space M] [ContinuousMul M] {W : Set M} (hW : IsCompact W) :
+      IsCompact {u : Mˣ | (u : M) ∈ W ∧ ((u⁻¹ : Mˣ) : M) ∈ W}
+  -- (c), (d), with `{E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]`
+  theorem IsZLattice.of_finrank_eq (L : Submodule ℤ E) [DiscreteTopology L]
+      (h : Module.finrank ℤ L = Module.finrank ℝ E) : IsZLattice ℝ L
+  theorem ZLattice.exists_forall_exists_norm_sub_le (L : Submodule ℤ E) [DiscreteTopology L]
+      [IsZLattice ℝ L] : ∃ R : ℝ, 0 ≤ R ∧ ∀ y : E, ∃ γ ∈ L, ‖y - γ‖ ≤ R
+  ```
+  (a): the set is the image, under the continuous `RestrictedProduct.inclusion`, of the same set in the restricted
+  product along the principal filter of `{i | B i ⊆ A i}`, which carries the product topology
+  (`isEmbedding_coe_of_principal`), where it is the preimage of the Tychonoff box `Set.univ.pi B`. (b): the preimage
+  of `W ×ˢ (unop ⁻¹' W)` under the closed embedding `Units.embedProduct` (as in `Submonoid.units_isCompact`, which is
+  the case of a compact submonoid `W`). (c): `Real.finrank_eq_int_finrank_of_discrete` (the real span of a discrete
+  subgroup has dimension its rank) and `Submodule.eq_top_of_finrank_eq`. (d): for the real basis
+  `b = (chooseBasis ℤ L).ofZLatticeBasis ℝ L`, `y - ZSpan.floor b y = ZSpan.fract b y` has norm `≤ ∑ i, ‖b i‖`
+  (`ZSpan.norm_fract_le`), and `ZSpan.floor b y ∈ span ℤ (range b) = L` (`ofZLatticeBasis_span`). A Mathlib version of
+  (d) might rather state `CompactSpace (E ⧸ L.toAddSubgroup)`; the bounded-distance form is what a compactness argument
+  in `J_K` consumes without passing through the quotient.
+- **Not already in Mathlib.** At `6c9a0a07`: `RestrictedProduct/TopologicalSpace.lean` has `isOpen_forall_mem`,
+  `isOpen_forall_imp_mem` and compactness only inside the proofs of `weaklyLocallyCompactSpace_of_principal` /
+  `…_of_cofinite` (grep `IsCompact`); `Topology/Algebra/Group/Units.lean` has `Submonoid.units_isCompact` (a compact
+  *submonoid*) and the `CompactSpace Mˣ` instance, no statement for an arbitrary compact set; `ZLattice/Basic.lean` has
+  `ZLattice.rank` (lattice ⇒ full rank, the converse direction), `Real.finrank_eq_int_finrank_of_discrete`, the
+  fundamental domain `ZSpan.fundamentalDomain` with `ZSpan.norm_fract_le` and `IsZLattice.isCompact_range_of_periodic`,
+  but no "full rank ⇒ lattice" and no covering-radius statement. Under `import Mathlib`, `exact?` fails on all four
+  statements (worker probe `/tmp/scratch124/Probe.lean`, not committed).
+- **Retires here.** Nothing sorried any more: the general inputs of `thm:idele-class-one-compact`
+  (`IsGlobalField.IdeleClassGroup.compactSpace_absValueOne`, proved at gcft-124): (a) gives the compactness of the boxes of
+  adèles `IsGlobalField.AdeleRing.isCompact_setOf_forall_normalizedAbs_le`, (b) the compact set of idèles `β` with
+  `β, β⁻¹` in such a box, (c) and (d) the cocompactness of the `S`-unit lattice
+  `IsGlobalField.IdeleGroup.exists_forall_exists_mem_sUnits_abs_log_le` (the `S`-unit theorem, S8, gives the rank). The
+  global-field statements of the node (`Place.isCompact_setOf_normalizedAbs_le`, `AdeleRing.finite_setOf_algebraMap_mem`,
+  …) belong with S6 (`K` discrete and cocompact in `𝔸_K`) and the idèle-norm API of S42 / S44.
+- **Status.** proposed (→ `TechDebt.md` **M39**, numbered at the gcft-124 review, 2026-11-23). Import-minimal probes (worker, 2026-11-23, `lake env lean -DmaxSynthPendingDepth=3`): (a)
+  elaborates verbatim with the single import `Mathlib.Topology.Algebra.RestrictedProduct.TopologicalSpace`, (b) with
+  `Mathlib.Topology.Algebra.Group.Units`, (c) and (d) with `Mathlib.Algebra.Module.ZLattice.Basic`
+  (`/tmp/scratch124/probe/S48{a,b,c}.lean`, named for the branch number); `#print axioms`: `[propext, Classical.choice, Quot.sound]`.
+
+### S50 — almost all primes of a finite separable extension of Dedekind domains are unramified *(filed by the gcft-151 worker, 2026-11-23, on `main` @ `01db45a` + gcft-151 as S49; **S50** since the worker's merge with `main` @ `e5f6962`, where gcft-124 had meanwhile taken S49 — the branch commit `f89c4a5` message ("upstream suggestion S49") means this entry)*
 - **Target.** `Mathlib/RingTheory/DedekindDomain/Different.lean`, after `dvd_differentIdeal_iff` (the new import
   `Mathlib.RingTheory.DedekindDomain.Factorization`, for `Ideal.finite_factors`, is needed there).
 - **Statement.** Verbatim from `GlobalClassFieldTheory/Galois/DecompositionGroup.lean` (proved, axiom-clean, 0 warnings):
@@ -2282,7 +2336,7 @@ S38's and this entry does not repeat it.)*
   `RingTheory/Unramified/` (only `Algebra.isOpen_unramifiedLocus`, openness in `Spec B`) or
   `NumberTheory/NumberField/Discriminant/` (only `not_dvd_discr_iff_isUnramifiedIn` over `ℤ`). Under `import Mathlib`
   (`-DmaxSynthPendingDepth=3`) `exact?` fails on both the `IsUnramifiedAt` form and the `ramificationIdx ≠ 1` form, with
-  `[Algebra.IsSeparable (FractionRing A) (FractionRing B)]` (`/tmp/gcft151/probe/S49b.lean`).
+  `[Algebra.IsSeparable (FractionRing A) (FractionRing B)]` (`/tmp/gcft151/probe/S49b.lean`, named for the branch number).
 - **Retires here.** Nothing sorried: it is the Mathlib-shaped core of `IsGlobalField.FinitePlace.finite_setOf_not_isUnramifiedIn`
   (`thm:almost-all-unramified`, proved at gcft-151 for number fields and function fields alike, through the Dedekind form
   `HeightOneSpectrum.finite_setOf_not_isUnramifiedIn_toFinitePlace`). The other two Dedekind helpers of that proof are stated
@@ -2292,5 +2346,5 @@ S38's and this entry does not repeat it.)*
   `NumberField.ramificationIdx_toFinitePlace` (now its case `𝓞 K ⊆ 𝓞 L`).
 - **Status.** proposed. Import-minimal `module` probe (worker, 2026-11-23, `-DmaxSynthPendingDepth=3`, Mathlib standard
   linter set): the statement elaborates verbatim with the two imports `Mathlib.RingTheory.DedekindDomain.Different` and
-  `Mathlib.RingTheory.DedekindDomain.Factorization`, no warning (`/tmp/gcft151/probe/S49a.lean`); `#print axioms`:
+  `Mathlib.RingTheory.DedekindDomain.Factorization`, no warning (`/tmp/gcft151/probe/S49a.lean`, named for the branch number); `#print axioms`:
   `[propext, Classical.choice, Quot.sound]`.
