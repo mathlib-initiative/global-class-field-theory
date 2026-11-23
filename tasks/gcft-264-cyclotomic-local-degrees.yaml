@@ -197,3 +197,16 @@ notes: |
   thm:place-action-transitive, thm:height-one-to-finite-place, thm:finite-place-local-field. depends_on mirrored:
   + gcft-342, gcft-145, gcft-147, gcft-151, gcft-142, gcft-106, gcft-115 (all complete; def:decomposition-group,
   def:global-ramification, def:cyclotomic-mathlib, def:local-ramification own no task).
+  Checks (merged tree = main @ 0b05893 + this branch, at 6a13e77): lake build green (11106 jobs, 0 own-module
+  warnings); GLOBAL-CFT GATE PASS (census 138 <= 138, AXIOM SWEEP 2445 project decls / 138 sorryAx, 0 own-module
+  warnings, 0 strict sites, pins OK); the node's 23 \lean{} names: `#print axioms` = [propext, Classical.choice,
+  Quot.sound] (positive control `exists_isCyclic_mem_range_inflation` -> sorryAx); `#lint in
+  GlobalClassFieldTheory.InvariantMap.CyclotomicSplitting`: 0 errors in 27 declarations (15 linters);
+  blueprint_dag_check --lean OK (1186 leanok names = 284 upstream + 902 in-repo: main's 1161 + the node's 23 + the
+  two Mathlib names added to def:cyclotomic-mathlib); blueprint_uses_walk: 0 real unreachable pairs (its FAIL is
+  pre-existing and identical to main's: three \lean{} names of other nodes that are not constants, five aux-cache
+  artifacts); PDF (latexmk print.tex): 74 pages, 0 undefined refs, 176 overfull vs main's 178 (the boxes of the old
+  rem:lean-conventions C name list (183.9pt) and of the old proof text (3.6pt) are gone; all other widths identical).
+  Sync: main @ 0b05893 (gcft-293, gcft-270) merged before the bookkeeping — no conflict; dashboard/SUMMARY.md and
+  scripts/.sorry-baseline regenerated / re-set on the merged tree (the SUMMARY diff against main is exactly this
+  task's: total 139 -> 138, InvariantMap.CyclotomicSplitting 2 -> 1). TechDebt.md untouched (reviewer-owned).
