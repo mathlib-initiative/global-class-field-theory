@@ -51,8 +51,8 @@ bash scripts/global-cft-gate.sh
 ```
 
 - Toolchain: `leanprover/lean4:v4.36.0`
-- CFT_clean: `e73f1a875292af6fb881aaaf89bbb1dad9bec878` (`main`, 2026-11-20)
-- local-class-field-theory: `3a963635f03a1e8c2a9526fcd086c77c3ce8b1c7` (`main`, 2026-11-21)
+- CFT_clean: `79ff3682002c2e8a5af3d399d23bbfef71361397` (`main`, 2026-11-23: PRs #62–#65 from this repo's proposals)
+- local-class-field-theory: `06df5981f6ba640f3faa05f481846cdcd1838f05` (`main`, 2026-11-23: PRs #2–#4 from this repo's proposals)
 - Mathlib: `6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9` (master 2026-11-19, the last `v4.36.0`-toolchain commit)
 
 The pins are mirrored in `scripts/.dependency-pins`; the gate refuses a tree whose manifest disagrees with it.
