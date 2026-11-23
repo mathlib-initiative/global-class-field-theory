@@ -33,7 +33,12 @@ archimedean places); it is open, every open subgroup of finite index of `C_K` co
 ## Main statements
 
 * `NumberField.Modulus.isOpen_congruenceSubgroup`,
-  `NumberField.Modulus.exists_congruenceSubgroup_le`.
+  `NumberField.Modulus.exists_congruenceSubgroup_le`: `C_K^𝔪` is open, and every open subgroup of
+  finite index of `C_K` contains some `C_K^𝔪`.
+* `IsGlobalField.IdeleGroup.exists_finset_forall_mem_of_isOpen`: an open subgroup of `J_K` is cut
+  out, on the idèles which are units at every place, by the components at finitely many places;
+  `NumberField.InfinitePlace.Completion.mem_of_isOpen`: an open subgroup of `K_wˣ` at an infinite
+  place `w` contains `ℝ_{>0}` (`w` real), resp. `ℂˣ` (`w` complex).
 * `NumberField.Modulus.congruenceSubgroup_eq_map`: `C_K^𝔪` is the image of `J^𝔪 ∩ J_{K,∅}`.
 * `NumberField.Modulus.unitEmbedding_mem_rayIdeles_iff`: `Kˣ ∩ J^𝔪 = K_{𝔪,1}`.
 * `NumberField.Modulus.exists_unitEmbedding_mul_mem_rayIdeles`: `J_K = Kˣ J^𝔪` (weak approximation).
@@ -58,6 +63,19 @@ to the ray class of its fractional ideal. The fractional ideal `∏_P P^{v_P(α_
 equalities of fractional ideals are checked on valuations (`FractionalIdeal.eq_of_count_eq`), the
 valuation of a principal fractional ideal being the `P`-adic valuation
 (`FractionalIdeal.count_spanSingleton_eq_neg_log_valuation`).
+
+Cofinality (`exists_congruenceSubgroup_le`) follows the proof of NSW (8.3.14): the preimage in
+`J_K` of an open subgroup of `C_K` contains `∏_v V_v` with `V_v` open in `U_v`, `V_v = 𝒪_vˣ` for
+almost all `v`, and `V_v ⊇ ℝ_{>0}` (resp. `ℂˣ`) at the infinite places. The first point is the
+restricted-product topology of `J_K` (`IdeleGroup.homeomorphRestrictedProduct`: a neighbourhood of
+`1` contains a box of the product topology of `∏_v 𝒪_vˣ`,
+`IsGlobalField.IdeleGroup.exists_finset_forall_mem_of_mem_nhds_one`); at a finite place `w`,
+`V_w` contains a higher unit group by local-cft's `LocalField.exists_higherUnitGroup_le` at
+`w.completion`, a local field through the gateway instance (local-cft's since the pin bump); at an
+infinite place, an open subgroup is clopen and `ℝ_{>0}`, `ℂˣ` are connected. Only the openness of
+the subgroup is used; the finite-index hypothesis of the blueprint statement (automatic for number
+fields, `IsGlobalField.IdeleClassGroup.finiteIndex_of_isOpen_of_charZero`) is kept, with the binder
+name `_hfin`.
 
 The subgroup axioms of `congruenceSubgroup` are proved for units of `w.completion` (resp.
 `v.Completion`) and applied to the components of idèles up to the definitional unfolding
@@ -250,13 +268,235 @@ theorem isOpen_congruenceSubgroup (𝔪 : Modulus K) :
     · exact Or.inr (not_ne_iff.1
         (mt (Associates.count_ne_zero_iff_dvd 𝔪.finite_ne_bot P.irreducible).1 hP))
 
+end NumberField.Modulus
+
+/-! ### Open subgroups of the idèle group -/
+
+namespace IsGlobalField.IdeleGroup
+
+variable {K : Type*} [Field K]
+
+/-- The idèle `x ∈ K_vˣ` (at `v`, `1` elsewhere) has component `x` at `v`. -/
+-- blueprint: thm:congruence-subgroups-basis
+@[simp]
+theorem component_ofCompletion_self (v : Place K) (x : (v.completion)ˣ) :
+    component K v (ofCompletion K v x) = x := by
+  classical
+  exact Units.ext (RestrictedProduct.mulSingle_eq_same (G := Place.completion)
+    (fun v : Place K ↦ v.integers) v (x : v.completion))
+
+/-- The idèle `x ∈ K_vˣ` (at `v`, `1` elsewhere) has component `1` at every other place. -/
+-- blueprint: thm:congruence-subgroups-basis
+theorem component_ofCompletion_of_ne {u v : Place K} (h : u ≠ v) (x : (v.completion)ˣ) :
+    component K u (ofCompletion K v x) = 1 := by
+  classical
+  exact Units.ext (RestrictedProduct.mulSingle_eq_of_ne (G := Place.completion)
+    (fun v : Place K ↦ v.integers) (x : v.completion) h)
+
+/-- **Neighbourhoods of `1` in `J_K`.** Every neighbourhood `U` of `1` in `J_K` contains
+`∏_{v ∉ I} 𝒪_vˣ` for a finite set `I` of places: the idèles which are units at every place and `1`
+at the places of `I`. By `IdeleGroup.homeomorphRestrictedProduct`, `J_K` is the restricted product
+of the `K_vˣ` with respect to the open subgroups `𝒪_vˣ`; there a neighbourhood of `1` is the image
+of a neighbourhood of `1` in the product `∏_v 𝒪_vˣ` (Mathlib's
+`RestrictedProduct.nhds_eq_map_structureMap`), which contains a box
+`∏_{v ∈ I} t_v × ∏_{v ∉ I} 𝒪_vˣ` of the product topology. (NSW (8.3.14) proof: the preimage of an
+open subgroup of `C_K` contains `∏_v V_v` with `V_v = U_v` for almost all `v`.) -/
+-- blueprint: thm:congruence-subgroups-basis
+theorem exists_finset_forall_mem_of_mem_nhds_one {U : Set (IdeleGroup K)}
+    (hU : U ∈ 𝓝 (1 : IdeleGroup K)) :
+    ∃ I : Finset (Place K), ∀ α ∈ sIdeles K ∅, (∀ v ∈ I, component K v α = 1) → α ∈ U := by
+  set e := homeomorphRestrictedProduct K
+  -- the factors `𝒪_vˣ` of the restricted product are open in `K_vˣ`
+  have hA (v : Place K) :
+      IsOpen ((Submonoid.ofClass v.integers).units : Set (v.completion)ˣ) :=
+    Submonoid.isOpen_units (Place.isOpen_integers.out v)
+  -- `e.symm ⁻¹' U` is a neighbourhood of `1`, the image of `(1)_v ∈ ∏_v 𝒪_vˣ`
+  have hU' : e.symm ⁻¹' U ∈ 𝓝 (RestrictedProduct.structureMap (fun v : Place K ↦ (v.completion)ˣ)
+      (fun v ↦ ((Submonoid.ofClass v.integers).units : Set (v.completion)ˣ)) Filter.cofinite
+      (fun _ ↦ 1)) := by
+    have h1 : e.symm (RestrictedProduct.structureMap (fun v : Place K ↦ (v.completion)ˣ)
+        (fun v ↦ ((Submonoid.ofClass v.integers).units : Set (v.completion)ˣ)) Filter.cofinite
+        (fun _ ↦ 1)) = 1 := by
+      rw [MulEquivClass.map_eq_one_iff]
+      rfl
+    exact e.symm.continuous.continuousAt.preimage_mem_nhds (h1 ▸ hU)
+  -- a box `∏_{v ∈ I} t_v × ∏_{v ∉ I} 𝒪_vˣ` of the product topology
+  rw [RestrictedProduct.nhds_eq_map_structureMap hA, Filter.mem_map, nhds_pi,
+    Filter.mem_pi'] at hU'
+  obtain ⟨I, t, ht, hIt⟩ := hU'
+  refine ⟨I, fun α hα hαI ↦ ?_⟩
+  -- `e α` is the image of the family of the components of `α`, which lies in the box
+  let y : (v : Place K) → ((Submonoid.ofClass v.integers).units : Set (v.completion)ˣ) :=
+    fun v ↦ ⟨e α v, (Submonoid.mem_units_iff _ _).2 (mem_sIdeles.1 hα v (Finset.notMem_empty v))⟩
+  have hy : y ∈ (I : Set (Place K)).pi t := fun v hv ↦
+    (Subtype.ext (hαI v hv) : y v = 1) ▸ mem_of_mem_nhds (ht v)
+  exact e.symm_apply_apply α ▸ hIt hy
+
+/-- **Open subgroups of `J_K`.** An open subgroup `U` of `J_K` is cut out, on the idèles which are
+units at every place, by the components at finitely many places: for a finite set `I` of places, an
+idèle `α ∈ J_{K,∅}` lies in `U` as soon as the idèles `α_v` (at `v`, `1` elsewhere), `v ∈ I`, do.
+With `I` as in `exists_finset_forall_mem_of_mem_nhds_one`, `α = (α γ⁻¹) γ` for
+`γ = ∏_{v ∈ I} α_v ∈ U`, and `α γ⁻¹` is a unit at every place and `1` at the places of `I`. (NSW
+(8.3.14) proof: `U ⊇ ∏_v V_v`, with `V_v` the open subgroup `U ∩ K_vˣ` of `U_v` for `v ∈ I` and
+`V_v = U_v` otherwise.) -/
+-- blueprint: thm:congruence-subgroups-basis
+theorem exists_finset_forall_mem_of_isOpen {U : Subgroup (IdeleGroup K)}
+    (hU : IsOpen (U : Set (IdeleGroup K))) :
+    ∃ I : Finset (Place K), ∀ α ∈ sIdeles K ∅,
+      (∀ v ∈ I, ofCompletion K v (component K v α) ∈ U) → α ∈ U := by
+  classical
+  obtain ⟨I, hI⟩ := exists_finset_forall_mem_of_mem_nhds_one (hU.mem_nhds U.one_mem)
+  refine ⟨I, fun α hα hαI ↦ ?_⟩
+  -- `γ = ∏_{v ∈ I} α_v ∈ U`, and `α γ⁻¹` is `α` outside `I` and `1` at the places of `I`
+  set γ := ∏ v ∈ I, ofCompletion K v (component K v α)
+  have hγ : γ ∈ U := Subgroup.prod_mem _ hαI
+  have hcomp (u : Place K) : component K u γ = if u ∈ I then component K u α else 1 := by
+    rw [map_prod]
+    split_ifs with hu
+    · rw [Finset.prod_eq_single_of_mem u hu fun v _ hvu ↦ component_ofCompletion_of_ne
+        (Ne.symm hvu) _, component_ofCompletion_self]
+    · exact Finset.prod_eq_one fun v hv ↦
+        component_ofCompletion_of_ne (fun h : u = v ↦ hu (h ▸ hv)) _
+  have hS (u : Place K) : component K u (α * γ⁻¹) ∈ u.integers.toSubmonoid.units := by
+    rw [map_mul, map_inv, hcomp]
+    split_ifs
+    · rw [mul_inv_cancel]
+      exact one_mem _
+    · rw [inv_one, mul_one]
+      exact Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hα u) (Finset.notMem_empty u)
+  have h1 : α * γ⁻¹ ∈ U := hI _ (Subgroup.mem_iInf.2 fun u ↦ Subgroup.mem_iInf.2 fun _ ↦ hS u)
+    fun v hv ↦ by rw [map_mul, map_inv, hcomp, ite_eq_left hv, mul_inv_cancel]
+  simpa using mul_mem h1 hγ
+
+end IsGlobalField.IdeleGroup
+
+open scoped NNReal in
+/-- **Open subgroups of `K_wˣ` at an infinite place** contain the identity component: every `x > 0`
+if `w` is real, every `x` if `w` is complex. An open subgroup `M` is closed, so it contains the
+(connected) range of every continuous homomorphism from a connected group: at a real place, of
+`ℝ_{>0} = ℝ≥0ˣ → K_wˣ` (`NNReal.instConnectedSpaceUnits`), induced by the inverse of the isometry
+`K_w ≅ ℝ` (`ringEquivRealOfIsReal`), which hits every `x > 0`; at a complex place, of the
+isomorphism `ℂˣ ≅ K_wˣ` induced by the inverse of `K_w ≅ ℂ` (`ringEquivComplexOfIsComplex`), `ℂˣ`
+being connected (Mathlib's `PathConnectedSpace ℂˣ`). (NSW (8.3.14) proof: "for archimedean `𝔭` the
+group `U_𝔭¹` has no proper open subgroup".) -/
+-- blueprint: thm:congruence-subgroups-basis
+theorem NumberField.InfinitePlace.Completion.mem_of_isOpen {K : Type*} [Field K]
+    {w : InfinitePlace K} {M : Subgroup (w.Completion)ˣ} (hM : IsOpen (M : Set (w.Completion)ˣ))
+    {x : (w.Completion)ˣ} (hx : ∀ hw : w.IsReal, 0 < extensionEmbeddingOfIsReal hw x) :
+    x ∈ M := by
+  have hcl : IsClopen (M : Set (w.Completion)ˣ) := ⟨M.isClosed_of_isOpen hM, hM⟩
+  -- the range of a continuous homomorphism from a connected group lies in `M`
+  have hrange {G : Type} [Group G] [TopologicalSpace G] [ConnectedSpace G]
+      {f : G →* (w.Completion)ˣ} (hf : Continuous f) : Set.range f ⊆ M :=
+    (isPreconnected_range hf).subset_isClopen hcl ⟨1, ⟨1, map_one f⟩, M.one_mem⟩
+  by_cases hw : w.IsReal
+  · -- `x` is the image of `x ∈ ℝ_{>0}` under `ℝ_{>0} → K_wˣ`, the inverse of `K_w ≅ ℝ`
+    have hf : Continuous (Units.map ((ringEquivRealOfIsReal hw).symm.toMonoidHom.comp
+        (NNReal.toRealHom : ℝ≥0 →* ℝ))) :=
+      Continuous.units_map _ ((isometryEquivRealOfIsReal hw).symm.continuous.comp
+        NNReal.continuous_coe)
+    refine hrange hf ⟨Units.mk0 ⟨extensionEmbeddingOfIsReal hw x, (hx hw).le⟩
+      (ne_of_gt (hx hw)), Units.ext ?_⟩
+    exact (ringEquivRealOfIsReal hw).symm_apply_apply x
+  · -- `ℂˣ ≅ K_wˣ`, and `ℂˣ` is connected
+    have hw' := not_isReal_iff_isComplex.1 hw
+    have hf : Continuous (Units.map (ringEquivComplexOfIsComplex hw').symm.toMonoidHom) :=
+      Continuous.units_map _ (isometryEquivComplexOfIsComplex hw').symm.continuous
+    exact hrange hf ⟨Units.map (ringEquivComplexOfIsComplex hw').toMonoidHom x,
+      Units.ext ((ringEquivComplexOfIsComplex hw').symm_apply_apply x)⟩
+
+namespace NumberField.Modulus
+
+variable {K : Type} [Field K] [NumberField K]
+
 /-- **Congruence subgroups are cofinal**: every open subgroup of finite index of `C_K` contains some
-`C_K^𝔪`. (NSW (8.3.14) proof.) -/
+`C_K^𝔪`. (NSW (8.3.14) proof.)
+
+The preimage `H'` of `H` in `J_K` is an open subgroup, cut out on the idèles which are units at
+every finite place by the components at a finite set `I` of places
+(`IsGlobalField.IdeleGroup.exists_finset_forall_mem_of_isOpen`). At a finite place `w`, the open
+subgroup `H' ∩ K_wˣ` contains a higher unit group `U_w^{(n+1)}` (local-cft's
+`LocalField.exists_higherUnitGroup_le`), hence the units `u` with `v(u - 1) ≤ exp (-N_w)` for some
+`N_w`; at an infinite place `w` it contains `ℝ_{>0}` if `w` is real and `ℂˣ` if `w` is complex
+(`NumberField.InfinitePlace.Completion.mem_of_isOpen`). So `C_K^𝔪 ≤ H` for
+`𝔪_f = ∏_P P^{N_P + 1}`, the product over the primes `P` whose places lie in `I`, and `𝔪_∞` all
+real places. Only the openness of `H` is used (hence the binder name `_hfin`): for a number field
+every open subgroup of `C_K` has finite index
+(`IsGlobalField.IdeleClassGroup.finiteIndex_of_isOpen_of_charZero`), and the finite-index
+hypothesis of the blueprint statement is kept. -/
 -- blueprint: thm:congruence-subgroups-basis
 theorem exists_congruenceSubgroup_le (H : Subgroup (IsGlobalField.IdeleClassGroup K))
-    (hH : IsOpen (H : Set (IsGlobalField.IdeleClassGroup K))) (hfin : H.FiniteIndex) :
-    ∃ 𝔪 : Modulus K, 𝔪.congruenceSubgroup ≤ H :=
-  sorry
+    (hH : IsOpen (H : Set (IsGlobalField.IdeleClassGroup K))) (_hfin : H.FiniteIndex) :
+    ∃ 𝔪 : Modulus K, 𝔪.congruenceSubgroup ≤ H := by
+  classical
+  -- `H'`: the preimage of `H` in `J_K`, an open subgroup
+  set H' := H.comap (QuotientGroup.mk' (IsGlobalField.IdeleGroup.principalSubgroup K))
+  have hH' : IsOpen (H' : Set (IsGlobalField.IdeleGroup K)) :=
+    hH.preimage QuotientGroup.continuous_mk
+  -- `H'` is cut out on the unit idèles by the components at a finite set `I` of places
+  obtain ⟨I, hI⟩ := IsGlobalField.IdeleGroup.exists_finset_forall_mem_of_isOpen hH'
+  -- at a finite place `w`, `H'` contains the units `u` with `v(u - 1) ≤ exp (-N_w)`
+  have hfin (w : IsGlobalField.FinitePlace K) : ∃ N : ℕ, ∀ u : (w.completion)ˣ,
+      Valued.v ((u : w.completion) - 1) ≤ WithZero.exp (-(N : ℤ)) →
+        IsGlobalField.IdeleGroup.ofCompletion K (Sum.inl w) u ∈ H' := by
+    have hc : Continuous fun u : (w.completion)ˣ ↦
+        IsGlobalField.IdeleGroup.ofCompletion K (Sum.inl w) u :=
+      IsGlobalField.IdeleGroup.continuous_ofCompletion K (Sum.inl w)
+    -- local-cft: the open subgroup `H' ∩ K_wˣ` contains a higher unit group `U_w^{(n+1)}`
+    obtain ⟨n, hn⟩ := LocalField.exists_higherUnitGroup_le w.completion
+      (H := H'.comap (IsGlobalField.IdeleGroup.ofCompletion K (Sum.inl w))) (hH'.preimage hc)
+    -- `U_w^{(n+1)} = {u : v(u - 1) ≤ v(ϖ^{n+1})}`, and `v(ϖ^{n+1}) = exp k` in `ℤᵐ⁰`
+    obtain ⟨k, hk⟩ : ∃ k : ℤ, Valued.v
+        ((LocalField.uniformizerUnit w.completion : w.completion) ^ (n + 1)) = WithZero.exp k :=
+      ⟨_, (WithZero.exp_log (by simp)).symm⟩
+    refine ⟨(-k).toNat, fun u hu ↦
+      hn ((LocalField.mem_higherUnitGroup_iff _ n.succ_ne_zero u).2 ?_)⟩
+    rw [← map_pow, ← Valuation.Compatible.vle_iff_le,
+      Valuation.Compatible.vle_iff_le (v := Valued.v), hk]
+    exact hu.trans (WithZero.exp_le_exp.2 (by have := Int.self_le_toNat (-k); omega))
+  choose N hN using hfin
+  -- at an infinite place `w`, `H'` contains `ℝ_{>0}` (`w` real), resp. `ℂˣ` (`w` complex)
+  have hinf (w : InfinitePlace K) (x : (w.Completion)ˣ)
+      (hx : ∀ hw : w.IsReal, 0 < InfinitePlace.Completion.extensionEmbeddingOfIsReal hw x) :
+      IsGlobalField.IdeleGroup.ofCompletion K (Sum.inr w) x ∈ H' := by
+    have hc : Continuous fun u : (w.Completion)ˣ ↦
+        IsGlobalField.IdeleGroup.ofCompletion K (Sum.inr w) u :=
+      IsGlobalField.IdeleGroup.continuous_ofCompletion K (Sum.inr w)
+    exact InfinitePlace.Completion.mem_of_isOpen
+      (M := H'.comap (IsGlobalField.IdeleGroup.ofCompletion K (Sum.inr w))) (hH'.preimage hc) hx
+  -- the modulus: `𝔪_f = ∏_P P^{N_P + 1}` over the primes `P` whose places lie in `I`, and `𝔪_∞`
+  -- all real places
+  let T : Finset (HeightOneSpectrum (𝓞 K)) := I.preimage (fun P ↦ Sum.inl (P.toFinitePlace K))
+    (Sum.inl_injective.comp (HeightOneSpectrum.toFinitePlace_injective K)).injOn
+  let m : Ideal (𝓞 K) := ∏ P ∈ T, P.asIdeal ^ (N (P.toFinitePlace K) + 1)
+  have hm : m ≠ ⊥ := Finset.prod_ne_zero_iff.2 fun P _ ↦ pow_ne_zero _ P.ne_bot
+  -- the exponent of `P ∈ T` in `𝔪_f` is at least `N_P + 1`
+  have hcount (P : HeightOneSpectrum (𝓞 K)) (hP : P ∈ T) :
+      N (P.toFinitePlace K) + 1 ≤ (Associates.mk P.asIdeal).count (Associates.mk m).factors := by
+    rw [← Associates.prime_pow_dvd_iff_le (Associates.mk_ne_zero.2 hm)
+        (Associates.irreducible_mk.2 P.irreducible), ← Associates.mk_pow,
+      Associates.mk_le_mk_iff_dvd]
+    exact Finset.dvd_prod_of_mem _ hP
+  refine ⟨⟨m, hm, Finset.univ⟩, ?_⟩
+  rw [congruenceSubgroup, Subgroup.map_le_iff_le_comap]
+  rintro α ⟨hαf, hαi⟩
+  refine hI α (IsGlobalField.IdeleGroup.mem_sIdeles.2 fun v _ ↦ ?_) fun v hv ↦ ?_
+  · -- `α` is a unit at every finite place
+    rcases v with w | w
+    · obtain ⟨P, rfl⟩ := (NumberField.finitePlaceEquiv K).surjective w
+      exact (Submonoid.mem_units_iff _ _).1 (hαf P).1
+    · exact ⟨trivial, trivial⟩
+  · rcases v with w | w
+    · -- `v(α_P - 1) ≤ exp (-N_P - 1)` at the primes `P ∈ T`
+      obtain ⟨P, rfl⟩ := (NumberField.finitePlaceEquiv K).surjective w
+      rw [NumberField.finitePlaceEquiv_apply] at hv ⊢
+      have h := hcount P (Finset.mem_preimage.2 hv)
+      have h' := (hαf P).2
+      dsimp only at h'
+      refine hN _ _ ((h'.resolve_right (by omega)).trans ?_)
+      exact WithZero.exp_le_exp.2 (by omega)
+    · -- `α_w > 0` at the real places
+      exact hinf w _ fun hw ↦ hαi ⟨w, hw⟩ (Finset.mem_univ _)
 
 end NumberField.Modulus
 

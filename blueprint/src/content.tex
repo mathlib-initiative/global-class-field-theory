@@ -4418,15 +4418,72 @@ $K_v$); and $\alpha_v>0$ at the real places of $\mathfrak m_\infty$ is open by c
 $\alpha\mapsto\alpha_v\in K_v\cong\R$.
 \end{proof}
 
+\begin{definition}[Higher unit groups of a local field (local-cft)]
+\label{def:local-higher-units}
+\lean{LocalField.higherUnitGroup, LocalField.mem_higherUnitGroup_iff,
+  LocalField.exists_higherUnitGroup_le, LocalField.uniformizerUnit}
+\uses{def:local-field}
+\leanok
+The higher unit groups $U_K^{(n)}=\{x\in K^\times:v(x)=1,\ v(x-1)\le v(\varpi)^n\}$ of a nonarchimedean
+local field $K$, $\varpi$ its chosen uniformiser (for $n\ge1$ the condition $v(x)=1$ is automatic,
+\texttt{mem\_higherUnitGroup\_iff}); every open subgroup of $K^\times$ contains some $U_K^{(n+1)}$
+(\texttt{exists\_higherUnitGroup\_le}). (local-cft.)
+\end{definition}
+
 \begin{theorem}[Congruence subgroups are cofinal]
 \label{thm:congruence-subgroups-basis}
-\lean{NumberField.Modulus.exists_congruenceSubgroup_le}
+\lean{NumberField.Modulus.exists_congruenceSubgroup_le,
+  IsGlobalField.IdeleGroup.component_ofCompletion_self,
+  IsGlobalField.IdeleGroup.component_ofCompletion_of_ne,
+  IsGlobalField.IdeleGroup.exists_finset_forall_mem_of_mem_nhds_one,
+  IsGlobalField.IdeleGroup.exists_finset_forall_mem_of_isOpen,
+  NumberField.InfinitePlace.Completion.mem_of_isOpen}
 \uses{def:congruence-subgroup, thm:existence-compact}
-Every open subgroup of finite index of $C_K$ contains some $C_K^\mathfrak m$. (NSW (8.3.14) proof.)
+\leanok
+Every open subgroup of finite index of $C_K$ contains some $C_K^\mathfrak m$. (NSW (8.3.14) proof.) On the
+way: an open subgroup $U$ of $J_K$ is cut out, on the id\`eles which are units at every place, by the
+components at finitely many places (\texttt{IdeleGroup.exists\_finset\_forall\_mem\_of\_isOpen}): for a finite
+set $I$ of places, such an id\`ele $\alpha$ lies in $U$ as soon as the id\`eles $\alpha_v$ (at $v$, $1$
+elsewhere) do for $v\in I$; and an open subgroup of $K_w^\times$ at an infinite place $w$ contains $\R_{>0}$
+if $w$ is real and is all of $K_w^\times\cong\C^\times$ if $w$ is complex
+(\texttt{InfinitePlace.Completion.mem\_of\_isOpen}).
 \end{theorem}
 \begin{proof}
+\uses{thm:idele-topology, def:s-ideles, def:place, def:infinite-place, def:local-higher-units,
+  thm:finite-place-local-field, thm:nf-places}
+\leanok
 NSW: the preimage in $J_K$ contains a product $\prod_vV_v$ with $V_v$ open in $U_v$, equal to $\OO_v^\times$
 almost everywhere, and $V_v\supseteq\R_{>0}$ (resp.\ $\C^\times$) at infinite places.
+
+In detail. Let $H'\le J_K$ be the preimage of $H$, an open subgroup.
+(1) Through \texttt{IdeleGroup.homeomorphRestrictedProduct}, $J_K$ is the restricted product of the
+$K_v^\times$ with respect to the open subgroups $\OO_v^\times$ (Theorem~\ref{thm:idele-topology}); there a
+neighbourhood of $1$ is the image of a neighbourhood of $1$ in $\prod_v\OO_v^\times$ (Mathlib's
+\texttt{RestrictedProduct.nhds\_eq\_map\_structureMap}), which contains a box
+$\prod_{v\in I}t_v\times\prod_{v\notin I}\OO_v^\times$ of the product topology, $I$ a finite set of places. So
+$H'$ contains every id\`ele which is a unit at every place and $1$ at the places of $I$
+(\texttt{IdeleGroup.exists\_finset\_forall\_mem\_of\_mem\_nhds\_one}).
+(2) If such a unit id\`ele $\alpha$ has $\alpha_v\in H'$ (as the id\`ele $\alpha_v$ at $v$, $1$ elsewhere) for
+every $v\in I$, then $\alpha=(\alpha\gamma^{-1})\gamma$ with $\gamma=\prod_{v\in I}\alpha_v\in H'$, and
+$\alpha\gamma^{-1}$ is a unit id\`ele which is $1$ at the places of $I$ (\texttt{component\_ofCompletion\_self},
+\texttt{component\_ofCompletion\_of\_ne}), so lies in $H'$ by (1).
+(3) At a finite place $w$, $H'\cap K_w^\times$ is an open subgroup of $K_w^\times$ (the embedding
+$K_w^\times\to J_K$ is continuous), so it contains a higher unit group $U_w^{(n+1)}$
+(Definition~\ref{def:local-higher-units}, $K_w$ being a local field, Theorem~\ref{thm:finite-place-local-field});
+as $v(\varpi^{n+1})=e^k$ for some $k\in\Z$, it contains every $u\in K_w^\times$ with $v(u-1)\le e^{-N_w}$,
+$N_w=\max(-k,0)$.
+(4) At an infinite place $w$, the open subgroup $M=H'\cap K_w^\times$ is closed, so it contains the image of
+every continuous homomorphism from a connected group: at a real place, of $\R_{>0}=\R_{\ge0}^\times\to K_w^\times$,
+the inverse of $K_w\cong\R$, which hits every $x>0$ ($\R_{>0}$ is connected,
+Theorem~\ref{thm:existence-compact}); at a complex place, of $\C^\times\cong K_w^\times$ ($\C^\times$ is
+connected).
+(5) Let $\mathfrak m_f=\prod_\mathfrak p\mathfrak p^{N_\mathfrak p+1}$, the product over the primes
+$\mathfrak p$ whose places lie in $I$, and $\mathfrak m_\infty$ the set of all real places. The exponent of such
+a $\mathfrak p$ in $\mathfrak m_f$ is at least $N_\mathfrak p+1\ge1$, so an id\`ele $\alpha$ of the subgroup
+defining $C_K^\mathfrak m$ is a unit at every place, has $v(\alpha_\mathfrak p-1)\le e^{-N_\mathfrak p-1}$ at
+these primes and $\alpha_w>0$ at the real places; by (2)--(4), $\alpha\in H'$. Hence $C_K^\mathfrak m\le H$.
+Only the openness of $H$ is used; for a number field every open subgroup of $C_K$ has finite index anyway
+(Theorem~\ref{thm:existence-compact}).
 \end{proof}
 
 \begin{theorem}[Id\`ele classes and ray classes]
