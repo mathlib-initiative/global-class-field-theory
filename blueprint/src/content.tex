@@ -2187,7 +2187,9 @@ and $J_K\to J_L$ descends to $C_K\to C_L$.
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr_algebraMap,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_congr,
   AbsoluteValue.Completion.congr_algebraMap, ValuationSubring.comap_eq_of_smul_eq,
-  NumberField.InfinitePlace.apply_eq_of_smul_eq}
+  NumberField.InfinitePlace.apply_eq_of_smul_eq, IsGlobalField.AdeleRing.smul_algebraMap,
+  IsGlobalField.IdeleGroup.smul_unitEmbedding, IsGlobalField.IdeleClassGroup.smul_mk}
+\leanok
 \uses{def:place-action, def:idele-class-group, def:local-extension}
 $\Gal(L/K)$ acts on $\Ad_L$ by ring automorphisms, $(\sigma x)_{\sigma w}=\sigma_w(x_w)$ where
 $\sigma_w:L_w\to L_{\sigma w}$ is the continuous extension of $\sigma$
@@ -2206,6 +2208,7 @@ extends to the adic completions (\texttt{HeightOneSpectrum.adicCompletion.congr}
 valuations.
 \end{definition}
 \begin{proof}
+\leanok
 \uses{thm:arch-galois, thm:weak-approximation, thm:height-one-to-finite-place, thm:idele-topology}
 \emph{Construction of $\sigma_v$.} Let $\sigma v=w$. At infinite places, $w\circ\sigma=v$, so
 $\sigma$ is an isometry $(L,v)\to(L,w)$ and extends to the completions
@@ -2226,8 +2229,12 @@ the restricted-product map along the bijection $w\mapsto\sigma^{-1}w$ of the pla
 \texttt{RestrictedProduct.mapAlongRingHom}), a ring endomorphism because each $\sigma_v$ is a ring
 map sending $\OO_v$ into $\OO_{\sigma v}$; the action axioms are the two composition rules,
 componentwise. The characterisation \texttt{galAction\_apply} holds by construction. On units it is
-the action on $J_L$; it preserves $L^\times$ because $\sigma_v$ extends $\sigma$, and so descends to
-$C_L$.
+the action on $J_L$; it preserves $L^\times$ because $\sigma_v$ extends $\sigma$: the principal
+ad\`ele of $a\in L$ goes to that of $\sigma a$ (\texttt{AdeleRing.smul\_algebraMap}), so the
+principal id\`ele of $x\in L^\times$ goes to that of $\sigma x$
+(\texttt{IdeleGroup.smul\_unitEmbedding}). Hence each $\sigma$ induces an endomorphism of
+$C_L=J_L/L^\times$, $\sigma[x]=[\sigma x]$ (\texttt{IdeleClassGroup.smul\_mk}), and the axioms of a
+\texttt{MulDistribMulAction} hold on representatives, where they are those of the action on $J_L$.
 \end{proof}
 
 \begin{theorem}[The action is continuous and preserves principal id\`eles]

@@ -28,6 +28,7 @@ local norms.
   `IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr`, the extension of a ring isomorphism
   carrying one adic valuation to another to the adic completions.
 * `IsGlobalField.AdeleRing.galAction`: `Gal(L/K)` acting on `𝔸_L`.
+* `IsGlobalField.IdeleClassGroup.instMulDistribMulAction`: the induced action on `C_L`.
 * `IsGlobalField.IdeleGroup.galRep`, `IsGlobalField.IdeleClassGroup.galRep`: `J_L`, `C_L` as
   `Rep ℤ Gal(L/K)`.
 * `IsGlobalField.IdeleClassGroup.shortComplex`: `0 → Lˣ → J_L → C_L → 0`.
@@ -48,6 +49,9 @@ local norms.
 * `IsGlobalField.AdeleRing.galAction_apply`, `IsGlobalField.AdeleRing.smul_apply`,
   `IsGlobalField.AdeleRing.continuous_galAction`,
   `IsGlobalField.IdeleGroup.galAction_principalSubgroup`: the Galois action.
+* `IsGlobalField.AdeleRing.smul_algebraMap`, `IsGlobalField.IdeleGroup.smul_unitEmbedding`: it
+  extends the action on `L` (on `Lˣ`); `IsGlobalField.IdeleClassGroup.smul_mk`: the action on
+  `C_L` on representatives.
 * `IsGlobalField.Place.continuous_completionEquivOfSMulEq`,
   `IsGlobalField.Place.completionEquivOfSMulEq_algebraMap`,
   `IsGlobalField.Place.completionEquivOfSMulEq_mem_integers`,
@@ -88,6 +92,10 @@ Hausdorff (`Place.instT2SpaceCompletion`, in `GlobalClassFieldTheory.Foundations
 dependent-type transport between `L_{(στ)⁻¹ w}` and `L_{τ⁻¹ σ⁻¹ w}` is handled by stating the
 composition rules for a family `x : ∀ v, L_v` and an equation of places
 (`completionEquivOfSMulEq_one_apply`, `completionEquivOfSMulEq_mul_apply`).
+On `J_L = 𝔸_Lˣ` the action is Mathlib's `Units.mulDistribMulActionRight`; it maps the principal
+idèle of `x ∈ Lˣ` to that of `σ x` (`IdeleGroup.smul_unitEmbedding`, because each `σ_v` extends
+`σ`), so each `σ` descends to `C_L = J_L / Lˣ` by `QuotientGroup.map`, and the action axioms on
+`C_L` are those on `J_L`, checked on representatives (`IdeleClassGroup.smul_mk` is `rfl`).
 The generic ingredients (`WithVal.uniformContinuous_congr`,
 `IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr`,
 `AbsoluteValue.Completion.congr_algebraMap`, `ValuationSubring.comap_eq_of_smul_eq`,
@@ -550,15 +558,50 @@ instance IdeleGroup.instMulDistribMulAction : MulDistribMulAction Gal(L/K) (Idel
 abbrev IdeleGroup.galRep : Rep ℤ Gal(L/K) :=
   Rep.ofMulDistribMulAction Gal(L/K) (IdeleGroup L)
 
-/-- `Gal(L/K)` acts on `C_L`: the action on `J_L` preserves the principal idèles. -/
+variable {K L} in
+/-- The Galois action on `𝔸_L` extends the action on `L`: `σ` maps the principal adèle of `a ∈ L`
+to the principal adèle of `σ a`, componentwise because each `σ_v : L_v → L_{σ v}` extends `σ`
+(`Place.completionEquivOfSMulEq_algebraMap`). (NSW VIII §1, implicit: `L` is a `G`-submodule of
+`𝔸_L`.) -/
+-- blueprint: def:idele-galois-action
+@[simp]
+theorem AdeleRing.smul_algebraMap [IsGlobalField L] (σ : Gal(L/K)) (a : L) :
+    σ • algebraMap L (AdeleRing L) a = algebraMap L (AdeleRing L) (σ a) :=
+  Subtype.ext <| funext fun _ => Place.completionEquivOfSMulEq_algebraMap σ _ a
+
+variable {K L} in
+/-- The Galois action on `J_L` extends the action on `Lˣ`: `σ` maps the principal idèle of
+`x ∈ Lˣ` to the principal idèle of `σ x` (`AdeleRing.smul_algebraMap`). -/
+-- blueprint: def:idele-galois-action
+@[simp]
+theorem IdeleGroup.smul_unitEmbedding [IsGlobalField L] (σ : Gal(L/K)) (x : Lˣ) :
+    σ • IdeleGroup.unitEmbedding L x = IdeleGroup.unitEmbedding L (σ • x) :=
+  Units.ext <| AdeleRing.smul_algebraMap σ x
+
+/-- `Gal(L/K)` acts on `C_L = J_L / Lˣ`: each `σ` acts on `J_L` by a group automorphism mapping
+the principal idèle of `x ∈ Lˣ` to that of `σ x` (`IdeleGroup.smul_unitEmbedding`), so it
+preserves `Lˣ` and descends to the quotient (`QuotientGroup.map`); the action axioms hold on
+representatives. Pinned by `IdeleClassGroup.smul_mk` (`rfl`). (NSW VIII §1: the idèle class group
+of a Galois extension is a `G`-module.) -/
 -- blueprint: def:idele-galois-action
 instance IdeleClassGroup.instMulDistribMulAction [IsGlobalField L] :
     MulDistribMulAction Gal(L/K) (IdeleClassGroup L) where
-  smul σ := QuotientGroup.map _ _ (MulDistribMulAction.toMonoidHom (IdeleGroup L) σ) sorry
-  one_smul := sorry
-  mul_smul := sorry
-  smul_mul := sorry
-  smul_one := sorry
+  smul σ := QuotientGroup.map _ _ (MulDistribMulAction.toMonoidHom (IdeleGroup L) σ) <| by
+    rintro _ ⟨x, rfl⟩
+    exact ⟨σ • x, (IdeleGroup.smul_unitEmbedding σ x).symm⟩
+  one_smul x := QuotientGroup.induction_on x fun y => congrArg QuotientGroup.mk (one_smul _ y)
+  mul_smul σ τ x := QuotientGroup.induction_on x fun y =>
+    congrArg QuotientGroup.mk (mul_smul σ τ y)
+  smul_mul _ := map_mul _
+  smul_one _ := map_one _
+
+variable {K L} in
+/-- The Galois action on `C_L` on representatives: `σ [x] = [σ x]` for `x ∈ J_L`. -/
+-- blueprint: def:idele-galois-action
+@[simp]
+theorem IdeleClassGroup.smul_mk [IsGlobalField L] (σ : Gal(L/K)) (x : IdeleGroup L) :
+    σ • (x : IdeleClassGroup L) = ((σ • x : IdeleGroup L) : IdeleClassGroup L) :=
+  rfl
 
 /-- The idèle class group `C_L` as a `Gal(L/K)`-representation. -/
 -- blueprint: def:idele-galois-action
