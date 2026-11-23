@@ -2639,7 +2639,8 @@ The maps commute with restriction to decomposition groups and with the projectio
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers,
   Matrix.det_blockDiagonal', LinearMap.det_piMap, Algebra.norm_pi,
   Module.Basis.algebraMap_eq_sum_smul, Algebra.finiteDimensional_span_range_algebraMap,
-  Algebra.norm_algebraMap_eq_of_span_eq_top}
+  Algebra.norm_algebraMap_eq_of_span_eq_top, IsGlobalField.IdeleGroup.norm_norm,
+  IsGlobalField.IdeleClassGroup.norm_norm}
 \uses{def:adele-map, def:local-extension, def:idele-class-group}
 \leanok
 For $L/K$ finite, $N_{L/K}:J_L\to J_K$, $(N\alpha)_v=\prod_{w\mid v}N_{L_w/K_v}(\alpha_w)$; it extends the
@@ -2647,6 +2648,8 @@ field norm on $L^\times$ and induces $N_{L/K}:C_L\to C_K$. (NSW VIII~\S1.) The i
 for every finite extension of fields $L/K$; that it extends the field norm is the identity
 $N_{L/K}(x)=\prod_{w\mid v}N_{L_w/K_v}(x)$ in $K_v$ for $x\in L$ and every place $v$ of the global
 field $K$ (\texttt{Place.algebraMap\_norm\_eq\_finprod}), NSW's $L\otimes_KK_v=\prod_{w\mid v}L_w$.
+It is transitive in towers $K\subseteq K'\subseteq L$: $N_{K'/K}\circ N_{L/K'}=N_{L/K}$ on $J_L$ and
+on $C_L$ (not stated separately in NSW; standard).
 \end{definition}
 \begin{proof}
 \leanok
@@ -2672,6 +2675,13 @@ norms (the determinant of a block diagonal matrix with blocks of varying sizes i
 their determinants), so $N_{L/K}(x)=\prod_{w\mid v}N_{L_w/K_v}(x)$. Hence $N_{L/K}$ maps the principal
 id\`ele of $x\in L^\times$ to that of $N_{L/K}(x)$, and it induces $N_{L/K}:C_L\to C_K$. Deviation from
 NSW: $L/K$ need not be separable, and the tensor product $L\otimes_KK_v$ is not formed.
+
+Transitivity, at a place $v$ of $K$: grouping the places $w\mid v$ of $L$ by their restrictions
+$u=w|_{K'}$ (restriction of places is transitive, Definition~\ref{def:place-action}),
+$\prod_{u\mid v}N_{K'_u/K_v}\bigl(\prod_{w\mid u}N_{L_w/K'_u}(\alpha_w)\bigr)
+=\prod_{w\mid v}N_{L_w/K_v}(\alpha_w)$, by transitivity of the local norms for the tower of
+completions $K_v\subseteq K'_u\subseteq L_w$ (Definition~\ref{def:local-extension}); on $C_L$ it
+follows on representatives.
 \end{proof}
 
 \begin{theorem}[Id\`elic norms are local norms]
@@ -4398,10 +4408,20 @@ $\prod_{v\in S}N(L_w^\times)\times\prod_{v\notin S}\OO_v^\times$ for $S$ contain
 \lean{IsGlobalField.IdeleClassGroup.ContainsNormSubgroup, IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.mono,
   IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.top, IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.of_comap_norm}
 \uses{def:idele-norm-map, thm:finite-ext-global}
+\leanok
 $H\le C_K$ \emph{contains a norm subgroup} if $N_{L/K}C_L\le H$ for some finite separable $L/K$; upward
 closed, true for $C_K$, and descends along norms from finite separable $K'/K$. (Mirrors local-cft's
 \texttt{LocalField.ContainsNormSubgroup}.)
 \end{definition}
+\begin{proof}
+\leanok
+Upward closure and $C_K=N_{K/K}C_K$ are immediate. Descent: if $N_{L/K'}C_L\le N_{K'/K}^{-1}(H)$ for a
+finite $L\subseteq K'^{\mathrm{sep}}$ over $K'$, then $L/K$ is finite separable, so it embeds into
+$K^{\mathrm{sep}}$ over $K$; let $M\subseteq K^{\mathrm{sep}}$ be the normal closure of its image, an
+extension of $L$. Transitivity of the norm (Definition~\ref{def:idele-norm-map}) gives
+$N_{M/K}C_M=N_{K'/K}\bigl(N_{L/K'}(N_{M/L}C_M)\bigr)\le N_{K'/K}(N_{L/K'}C_L)\le H$; the fields $L$ and
+$M$ are global fields by Theorem~\ref{thm:finite-ext-global}.
+\end{proof}
 
 \begin{definition}[Local existence (local-cft)]
 \label{def:local-existence}

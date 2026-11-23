@@ -2634,7 +2634,10 @@ S38's and this entry does not repeat it.)*
   `IsGlobalField.Place.denseRange_algebraMap_pi_comap_eq` (S34's weak approximation for `L` at the places over `v`) and
   `IsGlobalField.Place.finsum_finrank_completion_eq` (S10's `sum_localDegree_eq` over the subtype); the idèlic norm
   `IsGlobalField.IdeleGroup.norm` with `IdeleGroup.norm_apply` (`rfl`-level pin), `IdeleGroup.norm_unitEmbedding`,
-  `IdeleClassGroup.norm`, `Place.norm_mem_integers` and `Place.eventually_forall_comap_eq`. The Mathlib form of the
+  `IdeleClassGroup.norm`, `Place.norm_mem_integers` and `Place.eventually_forall_comap_eq`; its transitivity in towers
+  `K ⊆ K' ⊆ L`, `IdeleGroup.norm_norm` and `IdeleClassGroup.norm_norm` (added by gcft-320: the places `w ∣ v` grouped
+  by `w|_{K'}` with Mathlib's `Equiv.sigmaSubtypeFiberEquivSubtype`, then Mathlib's `Algebra.norm_norm` for the
+  completions `K_v ⊆ K'_u ⊆ L_w`, `Place.isScalarTower_completion`). The Mathlib form of the
   idèlic norm is the same construction on `NumberField.IdeleGroup (𝓞 L) L`: a finite product of the local norms at the
   primes over `𝔭` (Mathlib's `IsDedekindDomain.primesOver_finite`) and at the infinite places over `v`, with (d) for the
   integrality; `norm_unitEmbedding` then needs the decomposition above.
@@ -2648,7 +2651,9 @@ S38's and this entry does not repeat it.)*
   `/tmp/gcft180/probe/gap.lean`, not committed).
 - **Retires here.** `def:idele-norm-map` (sorry-free and `\leanok` since gcft-180; the scaffold's 8 sorries of
   `IdeleGroup.norm`, `IdeleGroup.norm_unitEmbedding`, `IdeleClassGroup.norm`); used by `thm:idele-norm-image`,
-  `thm:first-inequality`, the Chevalley and Kummer norm-group nodes and the norm-group nodes of Chapters 9–10.
+  `thm:first-inequality`, the Chevalley and Kummer norm-group nodes and the norm-group nodes of Chapters 9–10; the
+  transitivity by `def:contains-norm-subgroup` (`ContainsNormSubgroup.of_comap_norm`, gcft-320) and the towers of
+  `thm:second-inequality-reduction`.
 - **Status.** proposed. Import-minimal `module` probes (worker, 2026-11-23, `lake env lean -DmaxSynthPendingDepth=3
   -Dweak.linter.mathlibStandardSet=true`, the declarations verbatim): `Matrix.det_blockDiagonal'` over
   `Mathlib.LinearAlgebra.Matrix.Block` alone (`/tmp/gcft180/probe/S53a.lean`); with `LinearMap.det_piMap` over
