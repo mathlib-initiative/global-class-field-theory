@@ -28,8 +28,8 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S8 | The `S`-unit theorem (`Set.unit K` f.g. of rank `#S − 1`), declared TODO in Mathlib's `SInteger.lean`; the Dedekind lemma "a height-one prime is the radical of a principal ideal when the class group is finite" | `NumberTheory/NumberField/Units/…` / `RingTheory/DedekindDomain/SInteger` | `thm:s-unit-theorem` (sorry-free since gcft-131) | proposed (both halves proved: function fields at gcft-130, ingredients S39; number fields, the Dedekind lemma `HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq` and the `IsGlobalField` assembly at gcft-131, 2026-11-22; proofs ready, axiom-clean; → `TechDebt.md` M32 (M31 on the branch; renumbered at the reviewer's second merge with `main` @ `d9cae2e`, where gcft-118 had taken M31)) |
 | S9 | Non-cyclic Kummer theory (`K(Δ^{1/n})`, the Kummer pairing, `[L:K] = [Δ:Kˣⁿ]`) | `FieldTheory/KummerExtension` | `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` | proposed (all three nodes proved here, gcft-221–225: hard node 4 closed; one PR together with local-cft's M10, see **Coordinate with**) |
 | S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`, `∑_{w∣v} [L_w:K_v] = [L:K]`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension` (sorry-free since gcft-144), `thm:local-degree` (sorry-free since gcft-145) | proposed (Dedekind-form `FiniteDimensional`/`ValuativeExtension` drafted sorry-free, gcft-143; specialisation to places of fields sorry-free, gcft-144; `[L_w:K_v] = e f` in the Dedekind form and the sum formula sorry-free, gcft-145) |
-| S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions); infinite places: `NumberTheory/NumberField/Completion/Ramification`, `Analysis/Normed/Field/WithAbs` | `thm:decomposition-equiv-local-galois`, `thm:arch-galois` (sorry-free since gcft-152) | proposed (infinite-place half proved at gcft-152, with the generic `AbsoluteValue.Completion.congr` → `TechDebt.md` M15, PR-ready — both import-minimal probes re-run by the reviewer, 2026-11-22; finite half open) |
-| S12 | Galois action on adèles, idèles and idèle classes; its generic ingredients: a ring isomorphism carrying one valuation to another is uniformly continuous for them (`WithVal.uniformContinuous_congr`) and extends to the adic completions (`HeightOneSpectrum.adicCompletion.congr`, valuation-preserving), Galois translates of valuation subrings / infinite places (proofs ready) | `NumberTheory/NumberField/AdeleRing`; `Topology/Algebra/Valued/WithVal`, `RingTheory/DedekindDomain/AdicValuation/Completion`, `RingTheory/Valuation/ValuationSubring`, `NumberTheory/NumberField/InfinitePlace/Ramification`, `Analysis/Normed/Field/WithAbs` (with S11) | `def:idele-galois-action` (sorry-free and `\leanok` since gcft-163: the adèle half `AdeleRing.galAction` + pin at gcft-162, the `C_L` half `IdeleClassGroup.instMulDistribMulAction` at gcft-163), `thm:idele-galois-action-continuous`; `def:adele-map` (functoriality in the field, sorry-free since gcft-161); `def:local-factor-rep` (the local factors `J_L(v)`, `U_L(v)`, sorry-free and `\leanok` since gcft-168); `def:s-idele-rep` (the `S`-idèles `J_{L,S}` of an extension, sorry-free and `\leanok` since gcft-172) | proposed (functoriality half proved at gcft-161; adèle half of the action proved at gcft-162, axiom-clean; the generic ingredients PR-ready → `TechDebt.md` M40 (M38 at the gcft-162 review; M39 at the gcft-162 worker's merge with `main` @ `01db45a`, where gcft-149 had taken M38; renumbered M40 at the second gcft-162 review's merge with `main` @ `e5f6962`, where gcft-124 had taken M39), import-minimal probes by the gcft-162 worker, re-run by the reviewer 2026-11-23, see the S12 section; the `C_L` half proved at gcft-163, axiom-clean) |
+| S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions); infinite places: `NumberTheory/NumberField/Completion/Ramification`, `Analysis/Normed/Field/WithAbs` | `thm:decomposition-equiv-local-galois`, `thm:arch-galois` (sorry-free since gcft-152), `thm:decomposition-card` (sorry-free since gcft-147) | proposed (infinite-place half proved at gcft-152, with the generic `AbsoluteValue.Completion.congr` → `TechDebt.md` M15, PR-ready — both import-minimal probes re-run by the reviewer, 2026-11-22; finite-place count `#G_w = [L_w : K_v]` proved at gcft-147; finite isomorphism open — gcft-148) |
+| S12 | Galois action on adèles, idèles and idèle classes; its generic ingredients: a ring isomorphism carrying one valuation to another is uniformly continuous for them (`WithVal.uniformContinuous_congr`) and extends to the adic completions (`HeightOneSpectrum.adicCompletion.congr`, valuation-preserving), Galois translates of valuation subrings / infinite places (proofs ready) | `NumberTheory/NumberField/AdeleRing`; `Topology/Algebra/Valued/WithVal`, `RingTheory/DedekindDomain/AdicValuation/Completion`, `RingTheory/Valuation/ValuationSubring`, `NumberTheory/NumberField/InfinitePlace/Ramification`, `Analysis/Normed/Field/WithAbs` (with S11) | `def:idele-galois-action` (sorry-free and `\leanok` since gcft-163: the adèle half `AdeleRing.galAction` + pin at gcft-162, the `C_L` half `IdeleClassGroup.instMulDistribMulAction` at gcft-163), `thm:idele-galois-action-continuous` (sorry-free and `\leanok` since gcft-164); `def:adele-map` (functoriality in the field, sorry-free since gcft-161); `def:local-factor-rep` (the local factors `J_L(v)`, `U_L(v)`, sorry-free and `\leanok` since gcft-168); `def:s-idele-rep` (the `S`-idèles `J_{L,S}` of an extension, sorry-free and `\leanok` since gcft-172) | proposed (functoriality half proved at gcft-161; adèle half of the action proved at gcft-162, axiom-clean; the generic ingredients PR-ready → `TechDebt.md` M40 (M38 at the gcft-162 review; M39 at the gcft-162 worker's merge with `main` @ `01db45a`, where gcft-149 had taken M38; renumbered M40 at the second gcft-162 review's merge with `main` @ `e5f6962`, where gcft-124 had taken M39), import-minimal probes by the gcft-162 worker, re-run by the reviewer 2026-11-23, see the S12 section; the `C_L` half proved at gcft-163, axiom-clean; continuity and stability of `Lˣ` proved at gcft-164, axiom-clean) |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group` (sorry-free since gcft-331), `thm:ray-class-group-finite` (sorry-free since gcft-332) | proposed (whole file proved here → `TechDebt.md` M11; PR = move, after M10) |
 | S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed (definition half proved at gcft-108 → `TechDebt.md` M4, PR-ready; partition half proved at gcft-109 → `TechDebt.md` M16 (M14 at the gcft-109 review; renumbered at the gcft-109 worker's merge with `main` @ `fad94cd`, where M14/M15 are gcft-221's/gcft-152's), PR form restated there on `{A : ValuationSubring K // IsDiscreteValuationRing A}`; order M8 (c) → M4 → M16) |
 | S15 | `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion; proved in `upstream/local-cft/0002`) | `FieldTheory/KummerExtension` (+ `RingTheory/Valuation/ValuationSubring` glue) | `thm:kummer-unramified-criterion` (`LocalField.finrank_kummer_eq_one_iff` at the pin bump) → `TechDebt.md` M5 | proposed |
@@ -590,20 +590,43 @@ pinned Mathlib `6c9a0a07`.
   (import-minimal probes by the gcft-152 worker: the generic block compiles over `Mathlib.Analysis.Normed.Field.WithAbs`
   alone, the infinite-place block (with the one-line instance `InfinitePlace.liesOver_comap`) over
   `Mathlib.NumberTheory.NumberField.Completion.Ramification` alone).
-- **Retires here.** `thm:decomposition-restrict`, `thm:decomposition-card`, `thm:decomposition-equiv-local-galois`;
-  `thm:arch-galois` (retired at gcft-152).
+- **Finite-place count (proved at gcft-147, `GlobalClassFieldTheory/Galois/DecompositionGroup.lean`, axiom-clean,
+  0 warnings).** `IsGlobalField.FinitePlace.card_decompositionGroup : Nat.card (Place.decompositionGroup K (Sum.inl w)) =
+  Module.finrank (w.comap K).completion w.completion` by orbit–stabiliser (Mathlib's
+  `MulAction.orbitProdStabilizerEquivGroup`, `IsGalois.card_aut_eq_finrank`) and the sum formula
+  `Place.sum_localDegree_eq` (S10), with the helper `IsGlobalField.FinitePlace.finrank_completion_eq_of_isGalois` (for
+  `L / K` Galois all finite places `w ∣ v` have the same `[L_w : K_v]`: `e(Q) f(Q)` of conjugate primes `Q` of the
+  integral closure of `v`, by S10's `finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg` and Mathlib's
+  `Ideal.ramificationIdx_eq_of_isGaloisGroup`, `Ideal.inertiaDeg_eq_of_isGaloisGroup`). Both are stated on the
+  intrinsic places, so they ride with S14. Mathlib form (S10's Dedekind setting `A ⊆ B`, `K ⊆ L`, `G` a Galois group
+  of `B / A` (`IsGaloisGroup G A B`), height-one primes `w, w' ∣ v`; compiled by the gcft-147 worker as a plain probe
+  over `GlobalClassFieldTheory.Galois.PlacesOver` + `Mathlib.NumberTheory.RamificationInertia.Galois`, both
+  axiom-clean, `/tmp/gcft147/MathlibForm.lean`): `[L_w : K_v] = [L_{w'} : K_v]` is a four-step `rw` (S10's
+  `finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg` twice, Mathlib's `Ideal.ramificationIdx_eq_of_isGaloisGroup`,
+  `Ideal.inertiaDeg_eq_of_isGaloisGroup`), and with `[Module.Finite A B] [Module.Flat A B]
+  [Algebra.HasSeparableResidueFieldsAt A B v.asIdeal]` (automatic for finite residue fields)
+  `Nat.card (MulAction.stabilizer G w.asIdeal) = [L_w : K_v]` is S10's formula + Mathlib's `Ideal.card_stabilizer_eq`,
+  `Ideal.ramificationIdxIn_eq_ramificationIdx`, `Ideal.inertiaDegIn_eq_inertiaDeg` — the natural Mathlib statements;
+  the two lemmas here are their analogues on the intrinsic places `IsGlobalField.Place`. (Reviewer, gcft-147 review,
+  2026-11-23: the probe re-run, both axiom-clean; the Dedekind-form pair is recorded as the "conjugate primes" postscript of
+  `TechDebt.md` **M6** (S10's entry, whose `finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg` it is a corollary of) —
+  S11 keeps the combined decomposition-group ask, M15 its infinite-place half.)
+- **Retires here.** `thm:decomposition-restrict`, `thm:decomposition-card` (retired at gcft-147),
+  `thm:decomposition-equiv-local-galois`; `thm:arch-galois` (retired at gcft-152).
 - **Status.** proposed (infinite-place half proved, PR-ready → `TechDebt.md` **M15**, numbered at the gcft-152 review,
   2026-11-22, where both import-minimal probes were re-run by the reviewer and the PR-time adjustments are listed: drop
   the unused `[FiniteDimensional K L]` of `isGalois_completion`/`decompositionGroupMulEquivGal` (a `#lint
   unusedArguments` finding; the proofs use `[IsGalois K L]` only) and rename `bijective_extendDecompositionGroup` →
-  `extendDecompositionGroup_bijective`; finite half open — gcft-146/147/148)
+  `extendDecompositionGroup_bijective`; finite half: restriction proved at gcft-146, count at gcft-147, the
+  isomorphism open — gcft-148)
 
 ### S12 — the Galois action on adèles and idèle classes
 - **Target.** `Mathlib/NumberTheory/NumberField/AdeleRing.lean` (the action); the generic ingredients below next to
   their Mathlib neighbours.
 - **Statement.** scaffold `GlobalClassFieldTheory/IdeleCohomology/GaloisAction.lean`:
   `MulSemiringAction Gal(L/K) (AdeleRing L)` (pinned componentwise by `AdeleRing.galAction_apply`), the induced
-  `MulDistribMulAction` on `IdeleClassGroup L`, continuity (`AdeleRing.continuous_galAction`), `J_L^G = J_K`,
+  `MulDistribMulAction` on `IdeleClassGroup L`, continuity (`AdeleRing.continuous_galAction`,
+  `IdeleGroup.continuous_galAction`), stability of `Lˣ` (`IdeleGroup.galAction_principalSubgroup`), `J_L^G = J_K`,
   `C_L^G = C_K`.
 - **Adèle half (proved at gcft-162, axiom-clean).** `IsGlobalField.AdeleRing.galAction` is explicit, for ANY field
   extension `L / K` (no finiteness, no global hypothesis): `σ` acts by Mathlib's `RestrictedProduct.mapAlongRingHom`
@@ -647,6 +670,16 @@ pinned Mathlib `6c9a0a07`.
   `NumberField.AdeleRing (𝓞 L) L` carries the action (the adèle half above); `smul_algebraMap` is then the
   statement that `algebraMap L (AdeleRing (𝓞 L) L)` is `Gal(L/K)`-equivariant (not Mathlib's root
   `smul_algebraMap`, which says that an action fixes the image of the base ring).
+- **Continuity and principal idèles (proved at gcft-164, axiom-clean).** `IsGlobalField.AdeleRing.continuous_galAction`
+  is Mathlib's `RestrictedProduct.mapAlong_continuous` (the action is by construction `mapAlong` along the injection
+  `w ↦ σ⁻¹ w`, `Function.Injective.tendsto_cofinite`, of the continuous `Place.completionEquivOfSMulEq σ _`, which map
+  `𝒪` into `𝒪`), exactly as `AdeleRing.continuous_map`; `IsGlobalField.IdeleGroup.continuous_galAction` follows by
+  `Units.continuous_iff` (the unit `σ • x` has underlying adèle `σ • ↑x` and inverse `σ • ↑x⁻¹`). Both are packaged as
+  `ContinuousConstSMul Gal(L/K) _` instances (`AdeleRing.instContinuousConstSMul`, `IdeleGroup.instContinuousConstSMul`),
+  the Mathlib form of "acts by homeomorphisms": `Homeomorph.smul σ` is the homeomorphism.
+  `IsGlobalField.IdeleGroup.galAction_principalSubgroup` (`σ(Lˣ) = Lˣ` as `Subgroup.map`) is `le_antisymm` of
+  `IdeleGroup.smul_unitEmbedding` and `smul_inv_smul`. For `NumberField.AdeleRing (𝓞 L) L` the proofs would be the
+  same factorwise (`mapAlong_continuous` on `FiniteAdeleRing`, `continuous_pi` on the product `InfiniteAdeleRing`).
 - **Not already in Mathlib.** `NumberField.IdeleClassGroup` is a bare quotient; no action on `AdeleRing`/`IdeleGroup`
   (grep `MulSemiringAction`, `MulAction` in `AdeleRing.lean`: none); Mathlib has only
   `MulAction Gal(K/k) (InfinitePlace K)` (`InfinitePlace/Ramification.lean`). For the ingredients (grep at
@@ -689,7 +722,7 @@ pinned Mathlib `6c9a0a07`.
   Mathlib form is the same subgroup of `NumberField.IdeleGroup (𝓞 L) L` once the adèle half above is there (no
   further generic ingredient is needed).
 - **Retires here.** `def:idele-galois-action` (the adèle half retired at gcft-162, the `C_L` half at gcft-163),
-  `thm:idele-galois-action-continuous`,
+  `thm:idele-galois-action-continuous` (retired at gcft-164),
   `thm:idele-invariants`, `thm:idele-class-invariants`; `def:adele-map` (sorry-free since gcft-161);
   `def:local-factor-rep` (sorry-free and `\leanok` since gcft-168); `def:s-idele-rep` (sorry-free and `\leanok` since
   gcft-172).
@@ -701,7 +734,8 @@ pinned Mathlib `6c9a0a07`.
   `Mathlib.Topology.Algebra.Valued.WithVal`; `adicCompletion.congr` + its four lemmas over
   `Mathlib.RingTheory.DedekindDomain.AdicValuation.Completion`, needing only a `noncomputable`; the two translate lemmas
   over their files; all `[propext, Classical.choice, Quot.sound]`); the `C_L` half proved at gcft-163 (axiom-clean;
-  `def:idele-galois-action` is `\leanok`), continuity gcft-164)
+  `def:idele-galois-action` is `\leanok`); continuity and stability of `Lˣ` proved at gcft-164 (axiom-clean;
+  `thm:idele-galois-action-continuous` is `\leanok`))
 
 ### S13 — moduli and ray class groups
 - **Target.** a new `Mathlib/NumberTheory/NumberField/RayClassGroup.lean` (next to `ClassNumber.lean`).

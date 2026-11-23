@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-164-idele-galois-action-continuous
 title: "Ch2 Idèle cohomology: The Galois action is continuous and preserves principal idèles"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-162-idele-galois-action-adeles
@@ -80,4 +80,81 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 2 in 2 declaration(s).
+
+  Worker session (2026-11-23): both listed sorries are gone, axiom-clean; status complete.
+  - `IsGlobalField.AdeleRing.continuous_galAction`: by construction (gcft-162) `x ↦ σ • x` is Mathlib's
+    `RestrictedProduct.mapAlongRingHom` along `w ↦ σ⁻¹ • w` of the factor maps
+    `Place.completionEquivOfSMulEq σ (smul_inv_smul σ w)`, so the proof is `RestrictedProduct.mapAlong_continuous`
+    with `(MulAction.injective σ⁻¹).tendsto_cofinite`, `Place.completionEquivOfSMulEq_mem_integers` (integrality) and
+    `Place.continuous_completionEquivOfSMulEq` (continuity of the factors) — the gcft-162 heads-up term, proof
+    arguments explicit; the same shape as `AdeleRing.continuous_map`.
+  - `IsGlobalField.IdeleGroup.galAction_principalSubgroup`: `le_antisymm` of `IdeleGroup.smul_unitEmbedding`
+    (`σ(Lˣ) ⊆ Lˣ`) and `smul_inv_smul` (`Lˣ ⊆ σ(Lˣ)`: the principal idèle of `x` is `σ •` that of `σ⁻¹ • x`) — the
+    gcft-163 heads-up term.
+  - Added, sorry-free and anchored to the node (`\lean{}` += 3, `-- blueprint:` comments):
+    `IsGlobalField.IdeleGroup.continuous_galAction` (`Units.continuous_iff`: the unit `σ • x` has value `σ • ↑x` and
+    inverse `σ • ↑x⁻¹`) and the instances `IsGlobalField.AdeleRing.instContinuousConstSMul`,
+    `IsGlobalField.IdeleGroup.instContinuousConstSMul`. Reason: the node's statement reads "Each σ acts on 𝔸_L and
+    J_L by homeomorphisms", of which the pinned `AdeleRing.continuous_galAction` covered only `𝔸_L` (the spine brief's
+    row for the node names `NumberField.IdeleGroup.continuous_galAction`); with the `ContinuousConstSMul` instances Mathlib's
+    `Homeomorph.smul σ` is the homeomorphism on both (scratch: `noncomputable example (σ : Gal(L/K)) : IdeleGroup L ≃ₜ
+    IdeleGroup L := Homeomorph.smul σ` and the `AdeleRing L` one elaborate). No pinned signature changed; the
+    additions sit directly below the pinned theorem they package.
+  - Blueprint: `thm:idele-galois-action-continuous` `\leanok` (statement + proof); the statement adds the Lean form
+    (continuity, `ContinuousConstSMul`, `Homeomorph.smul`), the proof sketch the Lean route; `\uses` unchanged
+    (`def:idele-galois-action, thm:idele-topology`; no proof `\uses` needed — everything used is in
+    `def:idele-galois-action` or reached through it). Module docstring of `IdeleCohomology/GaloisAction.lean`: Main
+    statements + one Implementation-notes paragraph. Upstream suggestion S12 (`dashboard/upstream-suggestions.md`):
+    index row, Statement, a new "Continuity and principal idèles" bullet, Retires here, Status. `TechDebt.md` not
+    touched (reviewer-owned). Note for the next review: the gcft-163 review used the sorried
+    `AdeleRing.continuous_galAction` as the `sorryAx` positive control of its closure walker; it is now axiom-clean —
+    `IsGlobalField.IdeleClassGroup.map_injective` (still sorried, same module) works as the control (checked:
+    `sorryAx reached: true`).
+  - Axioms: `#print axioms` of the five declarations of the node = [propext, Classical.choice, Quot.sound] (5/5; no
+    `sorryAx`, so no reachability trace is needed — the pending-upstream gateway
+    `instIsNonarchimedeanLocalFieldAdicCompletion` is not reached). Kernel closure of the five (the gcft-163 review's
+    walker `closure.lean` re-pointed, run from this worktree): 43 562 constants, `CFT` 0, `LocalClassFieldTheory` 0,
+    `sorryAx` NOT reached; own constants in eight modules (`Foundations.Place` 181, `Foundations.AdeleRing` 57,
+    `IdeleCohomology.GaloisAction` 57, `Galois.PlacesOver` 13, `Galois.DecompositionGroup` 11,
+    `Foundations.LocalFieldAtPlace` 4, `Foundations.WeakApproximation` 4, `Foundations.GlobalField` 4): inherited debt
+    0 markers / 0 sites.
+  - `#lint only unusedArguments docBlame simpNF explicitVarsOfIff unusedHavesSuffices simpComm in
+    GlobalClassFieldTheory` (scratch importing GaloisAction): 0 findings in `IdeleCohomology.GaloisAction` (the 18
+    reported belong to other modules, as at gcft-163).
+  - Census: 231 -> 229 on the branch (-2, the target); 228 on the merged tree (= main's 230 - 2). Axiom sweep: branch
+    1928 decls / 222 sorryAx; merged tree 1933 / 221. No debt marker added (strict 0, soft 0); no `set_option`,
+    `erw`, `change`.
+  - Validation, branch tree (`b5c6ddc`, before the sync): `lake build` green (11002 jobs, 0 own-module warnings);
+    `python3 dashboard/generate.py`; `python3 scripts/sorry_census.py --set-baseline` -> 229; `bash
+    scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 229 <= 229, AXIOM SWEEP 1928 decls / 222 sorryAx,
+    177 notices, 0 own-module warnings, 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK.
+  - SYNC: `main` moved during the session (`75c38fe` -> `77eae64`, gcft-151-almost-all-unramified + its ledger
+    commit); ONE merge, commit `841ceb5`. Conflicts only in the generated `dashboard/SUMMARY.md` /
+    `scripts/.sorry-baseline` (regenerated / re-set on the merged tree, never hand-merged);
+    `Galois/DecompositionGroup.lean`, `content.tex` (different nodes), `upstream-suggestions.md` (gcft-151's S51 vs
+    this task's S12 edits), `TechDebt.md` and the gcft-151 task file auto-merged, disjoint from this task.
+  - Validation, merged tree (`841ceb5`): `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (11012 jobs,
+    census 228 <= 228, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 1933 decls / 221 sorryAx, anchoring OK,
+    naming OK, 0 own-module warnings, 176 sorry notices, 0 strict, pins OK); `python3
+    scripts/blueprint_dag_check.py --lean` OK (100 \leanok nodes = 43 reused + 57 proved; 824 \leanok names resolve =
+    277 + 547, axiom-clean); `python3 scripts/blueprint_uses_walk.py`: unreachable node pairs 5 (0 real, 5 aux-cache
+    artifacts — main's standing five; none involves this node).
+  - SYNC 2 (after the review's approval; the orchestrator's merge of the approved tip `b2fce93` into `main` stopped on
+    four bookkeeping conflicts). ONE merge commit takes `main` @ `1d3a4cb` (gcft-168-local-factor-rep,
+    gcft-145-local-degree, gcft-203-s-units-rep + their ledger commits); `main` moved twice while the conflicts were
+    being resolved (`683c164` -> `d6963b1` -> `1d3a4cb`), so two in-progress merges were discarded and redone (both had
+    reached GLOBAL-CFT GATE PASS on their trees: 217 / AXIOM SWEEP 1973 / 218, then 215 / 2007 / 216). Conflicts only in
+    `TechDebt.md` (union rule, a labelled worker Sync addendum + a Part III merge entry keeping the superseded gcft-164
+    sync verbatim; union checked by script), `dashboard/upstream-suggestions.md` (S12 row and Retires here: union of
+    one-line edits), `dashboard/SUMMARY.md` (regenerated) and `scripts/.sorry-baseline` (re-set: 210 = main's 212 - 2).
+    No `.lean` conflict; lake recompiled `GaloisAction` against gcft-145's `DecompositionGroup`/`PlacesOver`/
+    `LocalFieldAtPlace` and gcft-168's `LocalFactors` / gcft-203's `SUnitsHerbrand` against `GaloisAction`.
+  - Validation, merged tree (`main` @ `1d3a4cb` + this branch): `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE
+    PASS (11012 jobs, census 210 <= 210, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 2015 decls / 215 sorryAx =
+    main's 2012 / 217 + 3 - 2, anchoring OK, naming OK, 0 own-module warnings, 170 sorry notices, 0 strict, pins OK);
+    `#print axioms` 22/22 [propext, Classical.choice, Quot.sound] (this node's 5, def:local-factor-rep's 14,
+    def:s-units-rep's 3; positive control map_injective -> sorryAx); `python3 scripts/blueprint_dag_check.py --lean` OK
+    (106 \leanok nodes = 44 reused + 62 proved; 878 \leanok names resolve = 282 + 596, axiom-clean);
+    `python3 scripts/blueprint_uses_walk.py`: unreachable node pairs 5 (0 real, 5 aux-cache artifacts — main's standing
+    five).
