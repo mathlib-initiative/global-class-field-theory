@@ -3069,8 +3069,13 @@ $\det Y$. Both Herbrand quotients are defined because $M_1$, $M_2$ are finitely 
 
 \begin{theorem}[The $S$-unit logarithmic lattice]
 \label{thm:s-units-log-lattice}
-\lean{IsGlobalField.sUnitsLogEmbedding, IsGlobalField.isZLattice_sUnitsLogLattice,
-  IsGlobalField.sUnitsLogEmbedding_smul}
+\lean{IsGlobalField.sUnitsLogEmbedding, IsGlobalField.sUnitsLogEmbedding_apply,
+  IsGlobalField.isZLattice_sUnitsLogLattice,
+  IsGlobalField.FinitePlace.natCard_residueField_of_smul_eq,
+  IsGlobalField.FinitePlace.normalizedAbs_algebraMap_of_smul_eq,
+  NumberField.InfinitePlace.mult_smul,
+  NumberField.InfinitePlace.nnNorm_algebraMap_completion_of_smul_eq,
+  IsGlobalField.Place.normalizedAbs_algebraMap_of_smul_eq, IsGlobalField.sUnitsLogEmbedding_smul}
 \uses{thm:s-unit-theorem, def:s-units-rep, def:idele-norm, thm:product-formula}
 For $S\supseteq\Sinf$ nonempty, $\lambda:L_S^\times\to\R^{S_L}$, $x\mapsto(\log\lvert x\rvert_w)_{w\in S_L}$ is
 $G$-equivariant for the permutation action on $\R^{S_L}$, has kernel the roots of unity and image a
@@ -3079,10 +3084,27 @@ $\R[G]$-modules and $\R^{S_L}=\bigoplus_{v\in S}\Ind_{G_w}^G\R$. (Proof of NSW (
 generalises Mathlib's \texttt{NumberField.Units.logEmbedding}.)
 \end{theorem}
 \begin{proof}
-Equivariance: $\lvert\sigma x\rvert_{\sigma w}=\lvert x\rvert_w$. Image in $H$ by the product formula;
-discreteness since the $\lvert x\rvert_w$ are bounded only for finitely many $x$ (number fields:
-Mathlib's argument for $\OO_K^\times$ extended by valuations at finite $w\in S$; function fields: values
-in $\Z\log q$); full rank by the $S$-unit theorem.
+\uses{def:idele-galois-action, thm:adele-discrete-cocompact}
+The map $\lambda$ is a homomorphism (defined on all of $L^\times$, \texttt{sUnitsLogEmbedding}, with
+components \texttt{sUnitsLogEmbedding\_apply}): the $\lvert\cdot\rvert_w$ are multiplicative, with
+$\lvert1\rvert_w=1$, and nonzero on $L^\times$ (Definition~\ref{def:idele-norm}).
+Equivariance: $\lvert\sigma x\rvert_{\sigma w}=\lvert x\rvert_w$ for $x\in L$
+(\texttt{Place.normalizedAbs\_algebraMap\_of\_smul\_eq}), so
+$\lambda(\sigma x)_w=\lambda(x)_{\sigma^{-1}w}$ (\texttt{sUnitsLogEmbedding\_smul}). At a finite place
+(\texttt{FinitePlace.normalizedAbs\_algebraMap\_of\_smul\_eq}) $\lvert x\rvert_w=q_w^{-w(x)}$; $\sigma$
+carries the normalised valuation of $\sigma w$ to that of $w$
+(\texttt{FinitePlace.valuation\_apply\_of\_smul\_eq}, Definition~\ref{def:idele-galois-action}) and
+restricts to a ring isomorphism from the valuation ring of $w$ onto that of $\sigma w$, so
+$q_{\sigma w}=q_w$ (\texttt{FinitePlace.natCard\_residueField\_of\_smul\_eq}). At an infinite place
+$\lvert x\rvert_w=\lVert x\rVert_w^{m_w}$ with $\lVert x\rVert_w=w(x)$
+(\texttt{AbsoluteValue.Completion.norm\_algebraMap}, Theorem~\ref{thm:adele-discrete-cocompact}) and
+$(\sigma w)(\sigma x)=w(x)$ (\texttt{NumberField.InfinitePlace.apply\_eq\_of\_smul\_eq}), so
+$\lVert\sigma x\rVert_{\sigma w}=\lVert x\rVert_w$
+(\texttt{NumberField.InfinitePlace.nnNorm\_algebraMap\_completion\_of\_smul\_eq}); and $\sigma w$ is
+real if and only if $w$ is, so $m_{\sigma w}=m_w$ (\texttt{NumberField.InfinitePlace.mult\_smul}).
+Image in $H$ by the product formula; discreteness since the $\lvert x\rvert_w$ are bounded only for
+finitely many $x$ (number fields: Mathlib's argument for $\OO_K^\times$ extended by valuations at finite
+$w\in S$; function fields: values in $\Z\log q$); full rank by the $S$-unit theorem.
 \end{proof}
 
 \begin{theorem}[Herbrand quotient of the $S$-units]
