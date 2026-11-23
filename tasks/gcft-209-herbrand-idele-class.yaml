@@ -146,3 +146,9 @@ notes: |
   widths); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 119 <= 119, dashboard fresh,
   aggregator OK, AXIOM SWEEP 2525 project decls / 127 sorryAx (main 2525 / 128), anchoring OK, naming lint OK,
   0 own-module warnings, 0 strict, pins OK).
+  Merged tree (main @84da5d4, gcft-296, + gcft-209; merge commit with conflicts in the generated
+  dashboard/SUMMARY.md and scripts/.sorry-baseline only, both regenerated after lake build): `lake build` green (11032
+  jobs, 0 own-module warnings, 109 sorry notices); `blueprint_dag_check.py --lean` OK (1240 `\leanok` names = 283 +
+  957; 142 `\leanok` nodes; depth 27); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 117 <= 117
+  = main's 118 - 1, dashboard fresh, aggregator OK, AXIOM SWEEP 2530 project decls / 125 sorryAx, anchoring OK,
+  naming lint OK, 0 own-module warnings, 0 strict, pins OK).
