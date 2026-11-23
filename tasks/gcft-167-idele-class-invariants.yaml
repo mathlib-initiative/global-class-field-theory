@@ -80,8 +80,8 @@ notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 4 in 1 declaration(s).
 
-  Worker session 2026-11-23 (worktree_000099, from main @ 1ba6958; synced with main @ 2df8545) —
-  status complete.
+  Worker session 2026-11-23 (worktree_000099, from main @ 1ba6958; synced with main @ 2df8545, then
+  with main @ 7e109a0) — status complete.
 
   What landed (GlobalClassFieldTheory/IdeleCohomology/GaloisAction.lean, thm:idele-class-invariants):
   - The 4 obligations of `IsGlobalField.IdeleClassGroup.galRepInvariantsEquiv` are filled (the
@@ -141,3 +141,13 @@ notes: |
   `IsCyclotomicExtension.Rat.*`, `IsDecompositionField`, `Set.unit*` — also on main); blueprint PDF
   (`latexmk -pdf print.tex`): 0 undefined references, overfull boxes = main's 172 (identical set; the
   statement was reworded until no new box appeared).
+
+  Second sync (main @ 7e109a0, gcft-208-herbrand-s-units; merge 65415b1): conflicts only in the two
+  generated files (SUMMARY regenerated, baseline re-set after lake build to 157 = main's 161 − 4; the
+  SUMMARY diff against main is exactly this task's: total 161 -> 157, IdeleCohomology.GaloisAction
+  8 -> 4); no .lean conflict. Final validation on 65415b1: `lake build` green (11024 jobs, 0
+  own-module warnings); `bash scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS (census 157 <= 157,
+  AXIOM SWEEP 2254 decls / 159 sorryAx, own-module warnings 0, 0 strict, pins OK);
+  `blueprint_dag_check.py --lean` OK (1047 leanok names = 282 upstream + 765 in-repo, all
+  axiom-clean); the node's 6 names `#print axioms` = `[propext, Classical.choice, Quot.sound]`; PDF:
+  0 undefined references, overfull boxes = main's 172 (identical set).
