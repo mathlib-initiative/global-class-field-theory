@@ -81,6 +81,8 @@ induces `N_{L/K} : C_L → C_K`.
   and determinants on finite products), `IsGlobalField.Place.isClosed_of_finiteDimensional`,
   `IsGlobalField.Place.denseRange_algebraMap_pi_comap_eq` and
   `IsGlobalField.Place.finsum_finrank_completion_eq`.
+* `IsGlobalField.IdeleGroup.norm_norm`, `IsGlobalField.IdeleClassGroup.norm_norm`: the norm is
+  transitive in towers, `N_{K'/K} ∘ N_{L/K'} = N_{L/K}`.
 
 ## Implementation notes
 
@@ -140,7 +142,11 @@ closed, and contains the image of `L`, dense by weak approximation for `L`), and
 `Algebra.finiteDimensional_span_range_algebraMap`, `Algebra.norm_algebraMap_eq_of_span_eq_top`) and
 the Dedekind-level `HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers` are stated in
 the namespaces Mathlib would use, directly above their users (`dashboard/upstream-suggestions.md`,
-S53).
+S53). Transitivity in a tower `K ⊆ K' ⊆ L` is checked componentwise, grouping the places `w ∣ v`
+by `w|_{K'}` (Mathlib's `Equiv.sigmaSubtypeFiberEquivSubtype`), from Mathlib's `Algebra.norm_norm`
+for the completions `K_v ⊆ K'_u ⊆ L_w`; it is stated here, with the norm, rather than above its
+first user `IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.of_comap_norm`, because the towers
+of chapter `chap:second-inequality` need it too.
 
 ## References
 
@@ -1271,5 +1277,55 @@ def IdeleClassGroup.norm [IsGlobalField K] [IsGlobalField L] [FiniteDimensional 
   QuotientGroup.map _ _ (IdeleGroup.norm K L) <| by
     rintro _ ⟨x, rfl⟩
     exact ⟨Units.map (Algebra.norm K : L →* K) x, (IdeleGroup.norm_unitEmbedding K L x).symm⟩
+
+/-- **Transitivity of the idèlic norm** in a tower `K ⊆ K' ⊆ L` of finite extensions:
+`N_{K'/K} ∘ N_{L/K'} = N_{L/K}` on `J_L`. (Not stated separately in NSW; standard.)
+
+At a place `v` of `K`, grouping the places `w ∣ v` of `L` by their restrictions `u = w|_{K'}`
+(`Place.comap_comap`, Mathlib's `Equiv.sigmaSubtypeFiberEquivSubtype`) turns
+`∏_{u ∣ v} N_{K'_u/K_v}(∏_{w ∣ u} N_{L_w/K'_u}(α_w))` into `∏_{w ∣ v} N_{L_w/K_v}(α_w)`, by
+Mathlib's `Algebra.norm_norm` for the scalar tower `K_v ⊆ K'_u ⊆ L_w`
+(`Place.isScalarTower_completion`). -/
+-- blueprint: def:idele-norm-map
+theorem IdeleGroup.norm_norm (K' : Type) [Field K'] [Algebra K K'] [Algebra K' L]
+    [IsScalarTower K K' L] [FiniteDimensional K K'] [FiniteDimensional K' L]
+    [FiniteDimensional K L] (α : IdeleGroup L) :
+    IdeleGroup.norm K K' (IdeleGroup.norm K' L α) = IdeleGroup.norm K L α := by
+  refine Units.ext (DFunLike.ext _ _ fun v => ?_)
+  have : Finite {u : Place K' // u.comap K = v} := (Place.finite_comap_eq (L := K') v).to_subtype
+  have : Finite {w : Place L // w.comap K = v} := (Place.finite_comap_eq (L := L) v).to_subtype
+  have (u : Place K') : Finite {w : Place L // w.comap K' = u} :=
+    (Place.finite_comap_eq (L := L) u).to_subtype
+  let : Fintype {u : Place K' // u.comap K = v} := Fintype.ofFinite _
+  let : Fintype {w : Place L // w.comap K = v} := Fintype.ofFinite _
+  let (u : Place K') : Fintype {w : Place L // w.comap K' = u} := Fintype.ofFinite _
+  -- the places `w ∣ v` of `L`, grouped by `u = w|_{K'}`
+  let e := Equiv.sigmaSubtypeFiberEquivSubtype (Place.comap K' : Place L → Place K')
+    (p := fun w => w.comap K = v) (q := fun u => u.comap K = v)
+    (fun w => by rw [Place.comap_comap])
+  rw [IdeleGroup.norm_apply, IdeleGroup.norm_apply, finprod_eq_prod_of_fintype,
+    finprod_eq_prod_of_fintype, ← Fintype.prod_equiv e (fun p =>
+      haveI : p.2.val.LiesOver v := ⟨(e p).property⟩
+      Algebra.norm v.completion ((α : AdeleRing L) p.2.val)) _ (fun _ => rfl), Fintype.prod_sigma]
+  refine Fintype.prod_congr _ _ fun u => ?_
+  have : u.val.LiesOver v := ⟨u.property⟩
+  rw [IdeleGroup.norm_apply, MonoidHom.map_finprod _ (Set.toFinite _),
+    finprod_eq_prod_of_fintype]
+  refine Fintype.prod_congr _ _ fun w => ?_
+  have : w.val.LiesOver u.val := ⟨w.property⟩
+  have : w.val.LiesOver v := ⟨(e ⟨u, w⟩).property⟩
+  exact Algebra.norm_norm
+
+/-- **Transitivity of the norm on idèle classes** in a tower `K ⊆ K' ⊆ L` of finite extensions:
+`N_{K'/K} ∘ N_{L/K'} = N_{L/K}` on `C_L`, from `IdeleGroup.norm_norm` on representatives. (Not
+stated separately in NSW; standard.) -/
+-- blueprint: def:idele-norm-map
+theorem IdeleClassGroup.norm_norm (K' : Type) [Field K'] [Algebra K K'] [Algebra K' L]
+    [IsScalarTower K K' L] [IsGlobalField K] [IsGlobalField K'] [IsGlobalField L]
+    [FiniteDimensional K K'] [FiniteDimensional K' L] [FiniteDimensional K L]
+    (x : IdeleClassGroup L) :
+    IdeleClassGroup.norm K K' (IdeleClassGroup.norm K' L x) = IdeleClassGroup.norm K L x := by
+  induction x using QuotientGroup.induction_on with
+  | H α => exact congrArg QuotientGroup.mk (IdeleGroup.norm_norm K L K' α)
 
 end IsGlobalField
