@@ -193,7 +193,11 @@ notes: |
   IdeleCohomology.LocalFactors 3 -> 1). `TechDebt.md`, `blueprint/src/content.tex` (different nodes),
   main's two task files and its three Lean files (FirstInequality/Basic, IdealTheoretic/CongruenceSubgroup,
   SecondInequality/LocalIndices) auto-merged, no .lean conflict; the merged tree rebuilt them on this
-  branch's `LocalFactors.lean`: `lake build` green (11024 jobs, 0 own-module warnings).
+  branch's `LocalFactors.lean`: `lake build` green (11024 jobs, 0 own-module warnings). Merged-tree
+  validation (main @ 2df8545 + gcft-170): `bash scripts/global-cft-gate.sh`: GLOBAL-CFT GATE PASS
+  (census 160 <= 160, AXIOM SWEEP 2247 decls / 159 sorryAx, 0 own-module warnings, 0 strict, pins OK);
+  `blueprint_dag_check.py --lean` OK (123 `\leanok` nodes = 44 reused + 79 proved in-repo; all 1043
+  `\leanok` names resolve, axiom-clean).
 
   Hand-off: gcft-171 (`tateTrivial_localUnitsRep_of_isUnramifiedIn`) can use `Rep.coindIsoCoindRange`
   to turn `localUnitsRepIsoCoind`'s coinduction along the injective
