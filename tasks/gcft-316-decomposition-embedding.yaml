@@ -1,12 +1,13 @@
 schema_version: "1"
 id: gcft-316-decomposition-embedding
 title: "Ch9 Reciprocity/existence: Decomposition embeddings G_{K_v} → G_K"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-143-local-extension-dedekind
   - gcft-144-local-extension-places
   - gcft-148-decomposition-equiv-local-galois
+  - gcft-103-global-field
 summary: >
   Construct `Place.absoluteGaloisEmbedding` (+ pin `_apply`) and prove
   `range_absoluteGaloisEmbedding`.
@@ -97,4 +98,64 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 3 in 3 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 3 in 3 declaration(s).
+
+  gcft-316 worker (2026-11-23), on main @ f26eedc. DONE: all 3 sorries gone (census 189 -> 186 on that
+  tree), node def:decomposition-embedding \leanok (statement + proof); every name of the node
+  axiom-clean ([propext, Classical.choice, Quot.sound]) and gateway-free: no sorryAx is reached at all
+  (the proofs never use IsNonarchimedeanLocalField / the local-cft/0001 gateway instance, only the
+  completeness of K_v, the density of K and the discreteness of its valuation), so the
+  pending-upstream clause of the task does not apply.
+  - absoluteGaloisEmbedding: sorry-valued data replaced by the explicit restriction tau |-> i^-1 o tau o i
+    (Mathlib's AlgEquiv.restrictNormalHom for the algebra Ksep -> K_vsep given by
+    i = sepClosureEmbedding v, composed with AlgEquiv.restrictScalarsHom K); continuity: the preimage of
+    the fixing subgroup of K(theta) contains the open stabiliser of i theta (every open subgroup of G_K
+    contains the fixing subgroup of a finite separable K(theta), primitive element theorem).
+    absoluteGaloisEmbedding_apply is AlgEquiv.restrictNormal_commutes. No marker, no set_option.
+  - injectivity (new absoluteGaloisEmbedding_injective, from new
+    adjoin_range_sepClosureEmbedding_eq_top: i(Ksep) generates K_vsep over K_v): finite places by NSW's
+    Krasner argument (8.1.5)/(8.1.6) in the Mathlib-shaped IsSeparable.exists_isSeparable_mem_adjoin_of_denseRange
+    (K_v normed by its discrete valuation, rank-one normalisation as in PlacesOver.lean; F-bar by the
+    spectral norm; Mathlib's IsKrasner.krasner + continuity of roots + polynomial approximation).
+    Deviation recorded (docstrings, blueprint): NSW's approximating g splits in k-bar; in char p its root
+    beta near alpha is a priori inseparable, so beta is taken in F-bar and [F(beta):F] <= deg g =
+    [F(alpha):F] forces F(beta) = F(alpha), whence g = minpoly of the separable beta and beta is separable
+    over K. Infinite places (NSW: trivial): K_wsep embeds in C over K_w (image contains R) and Ksep has a
+    square root of -1 (char 0).
+  - range at finite places = decomposition group: one inclusion by isIntegral_algEquiv; the other
+    directly (deviation from NSW, which passes to the limit of the finite levels G_P(K|k) = G(K_P|k_p)):
+    spectral norm <= 1 iff integral over O_v (spectralNorm_le_one_iff_isIntegral), so the decomposition
+    hypothesis gives ||i x|| <= 1 -> ||i sigma x|| <= 1; the approximation lemma
+    minpoly.aeval_eq_zero_of_forall_norm_le_one_imp makes i(sigma theta) a K_v-conjugate of i(theta),
+    hence tau with tau o i = i o sigma on K(theta); finite subsets lie in some K(theta)
+    (IntermediateField.exists_primitive_element) and the closed sets {tau | tau (i x) = i (sigma x)}
+    (isClosed_setOf_apply_eq_of_isIntegral) of the compact G_{K_v} meet.
+  - Blueprint: \lean{} += sepClosureEmbedding (the routed gcft-01 hygiene item), the two new
+    Place-level helpers adjoin_range_sepClosureEmbedding_eq_top and absoluteGaloisEmbedding_injective,
+    and the nine Mathlib-shaped general lemmas of S54 (15 names in all); statement \uses now
+    def:global-field, def:place, def:finite-place-intrinsic, def:absolute-galois,
+    def:approximation-mathlib; proof \uses def:finite-place, def:infinite-place. Removed the scaffold
+    edges def:local-extension and thm:decomposition-equiv-local-galois: neither the statement nor the
+    proof uses them (the decomposition-group comparison is proved directly, see above; the proof text
+    still cites the finite-level theorem as NSW's route). blueprint_uses_walk: 0 real unreachable
+    pairs from this node (the walk's remaining FAIL is pre-existing: 6 upstream \lean{} names outside
+    the probe's imports + 5 aux-cache artifacts of other nodes). blueprint_dag_check --lean OK.
+    depends_on += gcft-103-global-field (owner of the new statement edge def:global-field, complete;
+    def:place / def:finite-place-intrinsic own no task, def:finite-place / def:infinite-place are
+    Mathlib); gcft-143/144/148 kept although their edges are gone (complete, no scheduling effect).
+  - dashboard/upstream-suggestions.md S54 (new, filed here): the nine general lemmas, import-minimal
+    module probe (5 public + 1 private Mathlib imports, 0 warnings, 9/9 axiom-clean) and exact? gaps under
+    import Mathlib. Renumber at merge time if main has taken S54 meanwhile.
+  - Imports added to Galois/AbsoluteGalois.lean: public Mathlib.Analysis.Normed.Field.Krasner, private
+    Mathlib.Analysis.Normed.Field.Approximation. range_absoluteGaloisEmbedding keeps its pinned
+    signature including the (now unused) [IsGlobalField K]. No strict marker, no set_option; the five
+    soft change/convert sites of the first version were retired (commit 969d532), so the module adds
+    no soft debt either.
+  - Synced with main twice (merges da7d73a: main @ 1ba6958; 9892819: main @ 15036b2), conflicts only
+    in the generated SUMMARY.md / .sorry-baseline. Final validation on the merged tree (main @ 15036b2
+    + gcft-316): lake build green (11024 jobs, 0 own-module warnings); bash scripts/global-cft-gate.sh
+    -> GLOBAL-CFT GATE PASS (census 170 <= 170 = main's 173 - 3; AXIOM SWEEP PASS 2188 decls / 165
+    sorryAx; 0 own-module warnings; 0 strict; pins OK); blueprint_dag_check --lean OK (1007 leanok
+    names = 282 upstream + 725 in-repo); uses walk 0 real pairs; #print axioms of the node's 15 names
+    [propext, Classical.choice, Quot.sound]; PDF (latexmk print.tex) 172 overfull boxes = main's 172,
+    0 undefined references.
