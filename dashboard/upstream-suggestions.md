@@ -71,6 +71,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S51 | Almost all primes are unramified: for a finite extension `B / A` of Dedekind domains with separable fraction fields, only finitely many height-one primes of `B` are ramified over `A` (`IsDedekindDomain.HeightOneSpectrum.finite_setOf_not_isUnramifiedAt`: they divide the nonzero different ideal; proof ready) | `RingTheory/DedekindDomain/Different` (next to `dvd_differentIdeal_iff`; needs the new import `RingTheory/DedekindDomain/Factorization` for `Ideal.finite_factors`) | nothing sorried; the Mathlib-shaped core of `thm:almost-all-unramified` (`IsGlobalField.FinitePlace.finite_setOf_not_isUnramifiedIn`, proved at gcft-151, axiom-clean, gateway-free; PR = move) | proposed (→ `TechDebt.md` **M42**, numbered M41 at the gcft-151 review, 2026-11-23, **M42** since the gcft-151 worker's merge with `main` @ `75c38fe` after the approval, where the gcft-325 review had meanwhile taken M41; filed by the gcft-151 worker, 2026-11-23, on `main` @ `01db45a` + gcft-151 as S49, S50 since the worker's merge with `main` @ `e5f6962`, where gcft-124 had meanwhile taken S49, **S51** since the worker's merge with `main` @ `75c38fe`, where gcft-325 had meanwhile taken S50 — the branch commit `f89c4a5` message ("upstream suggestion S49"), "S50" in the commits `e72ff18`/`37383ef`, in the gcft-151 Part III entry of `TechDebt.md` and in its review verdict, and "M41" in that verdict, mean this row (the gcft-151 task notes record the renumbering); import-minimal `module` probe with two imports, 0 warnings, axiom-clean, re-run by the reviewer at `6c9a0a07` (`/tmp/gcft151-review/probe/S50a.lean`); `exact?` under `import Mathlib` fails on the `IsUnramifiedAt` and the `ramificationIdx ≠ 1` forms — a genuine gap; the node's five Lean names `#print axioms`-clean by the reviewer) |
 | S52 | Open subgroups of `K_wˣ` at an infinite place contain the identity component: every `x > 0` at a real place, all of `K_wˣ ≅ ℂˣ` at a complex place (`NumberField.InfinitePlace.Completion.mem_of_isOpen`; proof ready) | `NumberTheory/NumberField/Completion/InfinitePlace` (with the imports `Analysis/Complex/Convex` for `PathConnectedSpace ℂˣ` and, through S50, `Topology/Instances/NNReal/Lemmas`) | nothing sorried; the archimedean step of `NumberField.Modulus.exists_congruenceSubgroup_le` (`thm:congruence-subgroups-basis`, proved at gcft-334; PR = move, after S50) | proposed (→ `TechDebt.md` **M43**, numbered at the gcft-334 review, 2026-11-23 — M42 on the reviewed HEAD `e9b4918`, whose `main` @ `75c38fe` had M41 as its latest, **M43** since the reviewer's merge of `main` @ `77eae64`, where gcft-151's merge-race merge had meanwhile taken S51 and M42; filed by the gcft-334 worker, 2026-11-23, on `main` @ `75c38fe` + gcft-334 as S51, **S52** since that merge — the "S51" / "M42" tokens in the gcft-334 task notes, its commit messages and its ledger commit `23f5c68` mean this row; the import-minimal `module` probe and the `exact?` gaps under `import Mathlib` run by the worker, the `module` probe (three imports + S50 restated, `/tmp/gcft334-review/S51.lean`: 0 warnings, axiom-clean) and the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07`, see the S52 section) |
 | S53 | Norms along a base change and on finite products: `N_{E/F}(x) = N_{L/K}(x)` when the images of a `K`-basis of `L` span `E` over `F` and `[E : F] = [L : K]` (`Algebra.norm_algebraMap_eq_of_span_eq_top`); the norm on a finite product of algebras is the product of the norms (`Algebra.norm_pi`), from the dependent block diagonal determinant (`LinearMap.det_piMap`, `Matrix.det_blockDiagonal'`); local norms preserve the integers (`HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers`; proofs ready) | `LinearAlgebra/Matrix/Block` (next to `Matrix.BlockTriangular.det_fintype`), `LinearAlgebra/Determinant` (next to `LinearMap.det_pi`), `RingTheory/Norm/Defs` (next to `Algebra.norm_eq_matrix_det`; with `LinearAlgebra/Dimension/OrzechProperty`), `RingTheory/DedekindDomain/AdicValuation/…` (with S10) | `def:idele-norm-map` (sorry-free and `\leanok` since gcft-180: `IsGlobalField.IdeleGroup.norm`, `IdeleGroup.norm_unitEmbedding`, `IdeleClassGroup.norm`) | proposed (→ `TechDebt.md` **M44**, numbered at the gcft-180 review, 2026-11-23, on the merged tree = the reviewed HEAD `f379647` + the reviewer's merge `3893546` of `main` @ `1c6c9db`, whose latest is M43; filed by the gcft-180 worker, 2026-11-23, on `main` @ `d6963b1` + gcft-180; import-minimal `module` probes and `exact?` gaps under `import Mathlib` run by the worker, the six-lemma `module` probe (`/tmp/gcft180-review/S53.lean`: 0 warnings, 6/6 axiom-clean) and the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07`; see the S53 section) |
+| S54 | Krasner's lemma against a dense subfield: over a complete nonarchimedean `F` with `K → F` dense, every `α` separable over `F` lies in `F⟮β⟯` for some `β` separable over `K` (`IsSeparable.exists_isSeparable_mem_adjoin_of_denseRange`), so any `K`-embedding `Kˢᵉᵖ → Fˢᵉᵖ` generates `Fˢᵉᵖ` (`SeparableClosure.adjoin_range_eq_top_of_denseRange`; at infinite places `NumberField.InfinitePlace.Completion.adjoin_range_separableClosure_eq_top`); the spectral norm is `≤ 1` exactly on the elements integral over the unit ball (`spectralNorm_le_one_iff_isIntegral`); embeddings inducing the same absolute value are conjugate (`minpoly.aeval_eq_zero_of_forall_norm_le_one_imp`); with `Polynomial.norm_aeval_le_of_forall_norm_coeff_le`, `isClosed_setOf_apply_eq_of_isIntegral` (Krull topology), `IntermediateField.eqOn_adjoin`, `IntermediateField.exists_primitive_element` (proofs ready) | `Analysis/Normed/Field/Dense` (next to `IsAlgClosed.of_denseRange`), `Analysis/Normed/Unbundled/SpectralNorm` (with `RingTheory/Valuation/LocalSubring`), `Analysis/Normed/Field/Approximation`, `FieldTheory/KrullTopology` (next to `stabilizer_isOpen_of_isIntegral`), `FieldTheory/IntermediateField/Adjoin/Defs` (next to `adjoin_algHom_ext`), `FieldTheory/PrimitiveElement`, `NumberTheory/NumberField/Completion/InfinitePlace` | nothing sorried; the general inputs of `def:decomposition-embedding` (`IsGlobalField.Place.absoluteGaloisEmbedding`, its injectivity and its image at finite places, proved at gcft-316, axiom-clean, gateway-free; PR = move) | proposed (filed by the gcft-316 worker, 2026-11-23, on `main` @ `f26eedc` + gcft-316; import-minimal `module` probe and `exact?` gaps under `import Mathlib` run by the worker, see the S54 section) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -2719,3 +2720,85 @@ S38's and this entry does not repeat it.)*
   (`LinearAlgebra/Matrix/Determinant/Basic.lean:639`) and `LinearMap.det_pi` (`LinearAlgebra/Determinant.lean:381`), and nothing named
   `norm_pi` / `norm_prod` under `RingTheory/Norm`; all 17 `\lean{}` names of `def:idele-norm-map` `#print axioms`-clean on the reviewed HEAD
   and on the merged tree. The Mathlib PR for (a) should also re-derive the non-dependent `det_blockDiagonal` from `det_blockDiagonal'`.
+
+### S54 — Krasner's lemma against a dense subfield; spectral norm and integrality; conjugate embeddings *(filed by the gcft-316 worker, 2026-11-23, on `main` @ `f26eedc` + gcft-316)*
+- **Target.** (a) `Mathlib/Analysis/Normed/Field/Dense.lean`, next to `IsAlgClosed.of_denseRange` (same proof
+  pattern, same imports): `IsSeparable.exists_isSeparable_mem_adjoin_of_denseRange`,
+  `SeparableClosure.adjoin_range_eq_top_of_denseRange`; (b) `Mathlib/Analysis/Normed/Unbundled/SpectralNorm.lean`,
+  next to `spectralValue_le_one_iff` (with the import `Mathlib/RingTheory/Valuation/LocalSubring.lean` for
+  `IsIntegrallyClosed` of a valuation subring): `spectralNorm_le_one_iff_isIntegral`; (c)
+  `Mathlib/Analysis/Normed/Field/Approximation.lean`: `Polynomial.norm_aeval_le_of_forall_norm_coeff_le`,
+  `minpoly.aeval_eq_zero_of_forall_norm_le_one_imp`; (d) `Mathlib/FieldTheory/KrullTopology.lean`, next to
+  `stabilizer_isOpen_of_isIntegral`: `isClosed_setOf_apply_eq_of_isIntegral`; (e)
+  `Mathlib/FieldTheory/IntermediateField/Adjoin/Defs.lean`, next to `adjoin_algHom_ext`:
+  `IntermediateField.eqOn_adjoin`; (f) `Mathlib/FieldTheory/PrimitiveElement.lean`, next to
+  `exists_primitive_element_of_finite_intermediateField`: `IntermediateField.exists_primitive_element`; (g)
+  `Mathlib/NumberTheory/NumberField/Completion/InfinitePlace.lean`:
+  `NumberField.InfinitePlace.Completion.adjoin_range_separableClosure_eq_top`.
+- **Statement.** Verbatim from `GlobalClassFieldTheory/Galois/AbsoluteGalois.lean` (proved, axiom-clean, 0 warnings):
+  ```lean
+  theorem IsSeparable.exists_isSeparable_mem_adjoin_of_denseRange
+      {K F Ω : Type*} [Field K] [NontriviallyNormedField F] [CompleteSpace F] [IsUltrametricDist F]
+      [NormedField Ω] [NormedAlgebra F Ω] [Algebra.IsAlgebraic F Ω] [IsAlgClosed Ω]
+      [Algebra K F] [Algebra K Ω] [IsScalarTower K F Ω]
+      (hd : DenseRange (algebraMap K F)) {α : Ω} (hα : IsSeparable F α) :
+      ∃ β : Ω, IsSeparable K β ∧ α ∈ F⟮β⟯
+  theorem SeparableClosure.adjoin_range_eq_top_of_denseRange {K F : Type*} [Field K]
+      [NontriviallyNormedField F] [CompleteSpace F] [IsUltrametricDist F] [Algebra K F]
+      (hd : DenseRange (algebraMap K F)) (ι : SeparableClosure K →ₐ[K] SeparableClosure F) :
+      adjoin F (Set.range ι) = ⊤
+  theorem spectralNorm_le_one_iff_isIntegral {F L : Type*} [NormedField F] [Field L]
+      [Algebra F L] (O : ValuationSubring F) (hO : ∀ x : F, x ∈ O ↔ ‖x‖ ≤ 1) [Algebra O L]
+      [IsScalarTower O F L] {y : L} (hy : IsIntegral F y) :
+      spectralNorm F L y ≤ 1 ↔ IsIntegral O y
+  theorem minpoly.aeval_eq_zero_of_forall_norm_le_one_imp
+      {K F E E' : Type*} [Field K] [NontriviallyNormedField F] [Algebra K F]
+      [NormedField E] [NormedAlgebra F E] [Algebra K E] [IsScalarTower K F E]
+      [Field E'] [Algebra K E'] (hd : DenseRange (algebraMap K F)) (ι₁ ι₂ : E' →ₐ[K] E)
+      (h : ∀ x, ‖ι₁ x‖ ≤ 1 → ‖ι₂ x‖ ≤ 1) (θ : E') :
+      Polynomial.aeval (ι₂ θ) (minpoly F (ι₁ θ)) = 0
+  theorem NumberField.InfinitePlace.Completion.adjoin_range_separableClosure_eq_top {K : Type*}
+      [Field K] (w : InfinitePlace K) (ι : SeparableClosure K →ₐ[K] SeparableClosure w.Completion) :
+      adjoin w.Completion (Set.range ι) = ⊤
+  ```
+  with the four helpers `Polynomial.norm_aeval_le_of_forall_norm_coeff_le` (`‖p(y)‖ ≤ η ∑_{i<n} ‖y‖ⁱ` for
+  `natDegree p < n` and coefficients of norm `≤ η`), `isClosed_setOf_apply_eq_of_isIntegral`
+  (`IsClosed {τ : Gal(E/F) | τ a = b}` for `E / F` algebraic), `IntermediateField.eqOn_adjoin`
+  (`Set.EqOn f g s → Set.EqOn f g (adjoin F s)` for `F`-algebra maps out of a field) and
+  `IntermediateField.exists_primitive_element` (`∃ α, F⟮α⟯ = L` for a finite-dimensional separable intermediate
+  field `L`). Proofs: (a) is `IsAlgClosed.of_denseRange`'s argument (approximation of the minimal polynomial `f` of
+  `α` by a monic `g ∈ K[X]`, continuity of roots, `IsKrasner.krasner`) without the hypothesis that `K` is
+  algebraically closed: the root `β` of `g` near `α` satisfies `[F⟮β⟯ : F] ≤ deg g = [F⟮α⟯ : F]`, so
+  `F⟮β⟯ = F⟮α⟯`, `β` is separable over `F` with minimal polynomial `g`, and `g` is separable; the separable-closure
+  form takes `Ω = F̄` with Mathlib's `spectralNorm.normedField`, and a `β` separable over `K` is in the image of `ι`
+  (`Polynomial.Splits.image_rootSet`). (b) from `spectralValue_le_one_iff`, `lifts_and_natDegree_eq_and_monic` and
+  `minpoly.isIntegrallyClosed_eq_field_fractions'`. The conjugacy lemma approximates `p = minpoly F (ι₁ θ)` by
+  `g ∈ K[X]`: `‖ι₁ (g θ)‖ = ‖(g - p)(ι₁ θ)‖` is small, the hypothesis scaled by `c ∈ K` of small norm makes
+  `‖ι₂ (g θ)‖ = ‖g (ι₂ θ)‖` small, and `‖p (ι₂ θ)‖ ≤ ‖g (ι₂ θ)‖ + ‖(p - g)(ι₂ θ)‖`. (g) embeds `K_wˢᵉᵖ` into `ℂ`
+  over `K_w → ℂ` (`IsAlgClosed.lift`); the image of `K_w` contains `ℝ`, and a square root of `-1` in `Kˢᵉᵖ` goes to
+  `±i`.
+- **In-repo vocabulary (not for Mathlib as such).** `IsGlobalField.Place.sepClosureEmbedding`,
+  `IsGlobalField.Place.absoluteGaloisEmbedding` (with `_apply`, `_injective`, `range_`) and
+  `IsGlobalField.Place.adjoin_range_sepClosureEmbedding_eq_top`: the restriction `G_{K_v} → G_K` along a
+  `K`-embedding `Kˢᵉᵖ → K_vˢᵉᵖ`, NSW (8.1.5). A Mathlib form would state the decomposition embedding for any field
+  with an absolute value and its completion, and the image as the stabiliser of the valuation subring of `Kˢᵉᵖ`
+  induced by `ι` (the compactness argument of `range_absoluteGaloisEmbedding`, from (b), the conjugacy lemma, (d)
+  and (f)).
+- **Not already in Mathlib.** At `6c9a0a07`: `Analysis/Normed/Field/Dense.lean` has only `IsAlgClosed.of_denseRange`
+  (algebraically closed `K`, characteristic zero), its TODO list asks for the separable variants; nothing relates
+  `spectralNorm` to integrality (`grep -n IsIntegral Mathlib/Analysis/Normed/Unbundled/SpectralNorm.lean` finds one
+  unrelated use); nothing in `FieldTheory/KrullTopology.lean` or `FieldTheory/Galois/` states the closedness of
+  `{τ | τ a = b}`; `IntermediateField.adjoin_algHom_ext` / `algHom_ext_of_eq_adjoin` are about maps *out of* the
+  adjoin, `AlgHom.eqOn_adjoin_iff` about `Algebra.adjoin`; `Field.exists_primitive_element_of_finite_intermediateField`
+  needs finitely many intermediate fields. Under `import Mathlib`, `exact?` fails on `eqOn_adjoin`,
+  `isClosed_setOf_apply_eq_of_isIntegral` and `spectralNorm_le_one_iff_isIntegral`, and times out (200000
+  heartbeats) on `IntermediateField.exists_primitive_element` (worker probe `/tmp/gcft316/gap.lean`, not committed).
+- **Retires here.** `def:decomposition-embedding` (sorry-free and `\leanok` since gcft-316; the scaffold's 3
+  sorries of `absoluteGaloisEmbedding`, `absoluteGaloisEmbedding_apply`, `range_absoluteGaloisEmbedding`); used by
+  `thm:artin-map-local` (`Place.absoluteGaloisEmbeddingAb`).
+- **Status.** proposed. Import-minimal `module` probe (worker, 2026-11-23, `lake env lean -DmaxSynthPendingDepth=3
+  -Dweak.linter.mathlibStandardSet=true -DrelaxedAutoImplicit=false`, the nine general declarations verbatim) over
+  `Mathlib.Analysis.Normed.Field.Krasner` + `Mathlib.FieldTheory.KrullTopology` + `Mathlib.FieldTheory.PrimitiveElement`
+  + `Mathlib.NumberTheory.NumberField.Completion.InfinitePlace` + `Mathlib.RingTheory.Valuation.LocalSubring` (public)
+  and `Mathlib.Analysis.Normed.Field.Approximation` (private) (`/tmp/gcft316/probe/S54.lean`): 0 warnings, 9/9
+  `#print axioms` `[propext, Classical.choice, Quot.sound]`.
