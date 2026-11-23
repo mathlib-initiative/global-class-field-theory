@@ -1998,15 +1998,50 @@ $\#\{w'\mid v\}\cdot[L_w:K_v]=[L:K]$, and $\#G_w=[L_w:K_v]$.
 \begin{theorem}[Decomposition groups are local Galois groups]
 \label{thm:decomposition-equiv-local-galois}
 \lean{IsGlobalField.FinitePlace.isGalois_completion, IsGlobalField.FinitePlace.decompositionGroupMulEquivGal,
-  IsGlobalField.FinitePlace.decompositionGroupMulEquivGal_apply, IsGlobalField.Place.isGalois_completion}
+  IsGlobalField.FinitePlace.decompositionGroupMulEquivGal_apply, IsGlobalField.Place.isGalois_completion,
+  IsGlobalField.Place.restrictGalComap, IsGlobalField.Place.restrictGal,
+  IsGlobalField.Place.restrictGal_comap, IsGlobalField.Place.restrictGalComap_injective,
+  IsGlobalField.Place.range_restrictGalComap, IsGlobalField.Place.restrictGal_injective,
+  IsGlobalField.Place.range_restrictGal,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.isGalois_of_liesOver,
+  IsGalois.of_adjoin_range_eq_top}
+\leanok
 \uses{thm:decomposition-restrict, thm:decomposition-card}
 For $L/K$ Galois and a finite place $w\mid v$: $L_w/K_v$ is Galois, and restriction is an isomorphism
 $\Gal(L_w/K_v)\cong G_w$ whose inverse $\sigma\mapsto\hat\sigma$ is characterised by
-$\hat\sigma(x)=\sigma(x)$ for $x\in L\subseteq L_w$. (NSW VIII~\S1; hard node 1.)
+$\hat\sigma(x)=\sigma(x)$ for $x\in L\subseteq L_w$. At every place $w\mid v$, finite or infinite,
+$L_w/K_v$ is Galois, and restriction is an injective homomorphism $\Gal(L_w/K_v)\to\Gal(L/K)$
+with image $G_w$ (\texttt{Place.restrictGal}: the restriction of
+Theorem~\ref{thm:decomposition-restrict} at finite places, the inverse of the isomorphism of
+Theorem~\ref{thm:arch-galois} at infinite places; defined at $w|_K$ and transported along
+$w|_K=v$, the transport unfolding by \texttt{rfl} at $w|_K$). Mathlib form of the Galois step: for
+Dedekind $A\subseteq B$ with fraction fields $K\subseteq L$, $L/K$ finite Galois and height-one
+primes $w\mid v$, $L_w/K_v$ is Galois; this is the base change of a Galois extension: if $E/F$ is
+finite Galois and $M/K$ is an extension of fields with compatible maps $F\to K$, $E\to M$ such that
+$M$ is generated over $K$ by the image of $E$, then $M/K$ is Galois. (NSW VIII~\S1, where
+$G_\mathfrak P(K|k)=G(K_\mathfrak P|k_\mathfrak p)$ is recalled from algebraic number theory; hard
+node 1.)
 \end{theorem}
 \begin{proof}
-Injective of source order $\#\mathrm{Aut}(L_w/K_v)\le[L_w:K_v]=\#G_w$; conversely each $\sigma\in G_w$
-is $w$-continuous and extends to $L_w$, giving $[L_w:K_v]$ automorphisms, so $L_w/K_v$ is Galois.
+\leanok
+\uses{def:local-extension, thm:arch-galois}
+$L_w/K_v$ is Galois (in the Dedekind form, specialised to the discrete valuation rings $A=v$,
+$B=w$): $L$ is the splitting field over $K$ of a separable polynomial $T$, and $L_w$ is spanned over
+$K_v$ by $L$ (Definition~\ref{def:local-extension}), hence generated over $K_v$ by the roots of $T$
+in $L\subseteq L_w$; as $T$ splits in $L$, it splits in $L_w$, so $L_w$ is a splitting
+field over $K_v$ of the image of $T$, which is separable. This is the base change of the Galois
+extension $L/K$, proved in the general form stated: the roots of $T$ in $M$ are the images of its
+roots in $E$, which generate $E$ over $F$, so they generate $M$ over $K$. Restriction
+$\Gal(L_w/K_v)\to G_w$ is injective (Theorem~\ref{thm:decomposition-restrict}) between groups of the
+same order $\#\Gal(L_w/K_v)=[L_w:K_v]=\#G_w$ (Theorem~\ref{thm:decomposition-card}), hence
+bijective; its inverse $\sigma\mapsto\hat\sigma$ satisfies $\hat\sigma(x)=\sigma(x)$ on $L$ because
+restriction does, $\tau|_L(x)=\tau(x)$. At infinite places this is
+Theorem~\ref{thm:arch-galois}; an element of $\Gal(L/K)$ fixes the place $w$ iff it fixes the
+infinite place $w$, so in both cases the image of the restriction is $G_w$. Deviation from the
+counting sketch of hard node 1: the Galois property of $L_w/K_v$ is proved directly by base change
+rather than by extending each $\sigma\in G_w$ to $L_w$ by continuity (the route at infinite places,
+Theorem~\ref{thm:arch-galois}); the order count $\#G_w=[L_w:K_v]$ then makes the restriction
+bijective.
 \end{proof}
 
 \begin{definition}[Local ramification of places]
@@ -3077,21 +3112,31 @@ $\det Y$. Both Herbrand quotients are defined because $M_1$, $M_2$ are finitely 
 \begin{theorem}[The $S$-unit logarithmic lattice]
 \label{thm:s-units-log-lattice}
 \lean{IsGlobalField.sUnitsLogEmbedding, IsGlobalField.sUnitsLogEmbedding_apply,
+  IsGlobalField.finite_setOf_mem_sUnits_norm_sUnitsLogEmbedding_le,
   IsGlobalField.isZLattice_sUnitsLogLattice,
   IsGlobalField.FinitePlace.natCard_residueField_of_smul_eq,
   IsGlobalField.FinitePlace.normalizedAbs_algebraMap_of_smul_eq,
   NumberField.InfinitePlace.mult_smul,
   NumberField.InfinitePlace.nnNorm_algebraMap_completion_of_smul_eq,
   IsGlobalField.Place.normalizedAbs_algebraMap_of_smul_eq, IsGlobalField.sUnitsLogEmbedding_smul}
+\leanok
 \uses{thm:s-unit-theorem, def:s-units-rep, def:idele-norm, thm:product-formula}
 For $S\supseteq\Sinf$ nonempty, $\lambda:L_S^\times\to\R^{S_L}$, $x\mapsto(\log\lvert x\rvert_w)_{w\in S_L}$ is
 $G$-equivariant for the permutation action on $\R^{S_L}$, has kernel the roots of unity and image a
 full lattice in the trace-zero hyperplane $H$; moreover $\R^{S_L}=H\oplus\R(1,\dots,1)$ as
 $\R[G]$-modules and $\R^{S_L}=\bigoplus_{v\in S}\Ind_{G_w}^G\R$. (Proof of NSW (8.1.1), not in NSW;
-generalises Mathlib's \texttt{NumberField.Units.logEmbedding}.)
+generalises Mathlib's \texttt{NumberField.Units.logEmbedding}.) In Lean the kernel and lattice
+statements (\texttt{isZLattice\_sUnitsLogLattice}) hold for every finite nonempty set
+$T\supseteq\Sinf$ of places of $L$, here $T=S_L$: the image is a discrete subgroup of $\R^T$ whose
+real span is $H$. On the way, \texttt{finite\_setOf\_mem\_sUnits\_norm\_sUnitsLogEmbedding\_le}: only
+finitely many $T$-units $x$ have $\lvert\log\lvert x\rvert_w\rvert\le r$ at all $w\in T$.
+\emph{Prose only, not realised by a declaration of this node:} the two decompositions of $\R^{S_L}$,
+linear algebra on the permutation representation, used in the proof of
+Theorem~\ref{thm:herbrand-s-units}.
 \end{theorem}
 \begin{proof}
-\uses{def:idele-galois-action, thm:adele-discrete-cocompact}
+\leanok
+\uses{def:idele-galois-action, thm:adele-discrete-cocompact, thm:idele-class-one-compact}
 The map $\lambda$ is a homomorphism (defined on all of $L^\times$, \texttt{sUnitsLogEmbedding}, with
 components \texttt{sUnitsLogEmbedding\_apply}): the $\lvert\cdot\rvert_w$ are multiplicative, with
 $\lvert1\rvert_w=1$, and nonzero on $L^\times$ (Definition~\ref{def:idele-norm}).
@@ -3109,9 +3154,26 @@ $(\sigma w)(\sigma x)=w(x)$ (\texttt{NumberField.InfinitePlace.apply\_eq\_of\_sm
 $\lVert\sigma x\rVert_{\sigma w}=\lVert x\rVert_w$
 (\texttt{NumberField.InfinitePlace.nnNorm\_algebraMap\_completion\_of\_smul\_eq}); and $\sigma w$ is
 real if and only if $w$ is, so $m_{\sigma w}=m_w$ (\texttt{NumberField.InfinitePlace.mult\_smul}).
-Image in $H$ by the product formula; discreteness since the $\lvert x\rvert_w$ are bounded only for
-finitely many $x$ (number fields: Mathlib's argument for $\OO_K^\times$ extended by valuations at finite
-$w\in S$; function fields: values in $\Z\log q$); full rank by the $S$-unit theorem.
+
+\emph{The lattice}, for number fields and function fields at once, by the argument of
+Theorem~\ref{thm:idele-class-one-compact}. The principal id\`ele of a $T$-unit $x$ lies in $J_{L,T}$
+(Definition~\ref{def:s-units}); if $\lvert\log\lvert x\rvert_w\rvert\le r$ at all $w\in T$, then
+$\lvert x\rvert_w\le e^r$ on $T$ and $\lvert x\rvert_w=1$ outside $T$
+(\texttt{IdeleGroup.normalizedAbs\_le\_of\_abs\_log\_le}), so $x$ lies in a compact box of ad\`eles
+(\texttt{AdeleRing.isCompact\_setOf\_forall\_normalizedAbs\_le}). By
+\texttt{AdeleRing.finite\_setOf\_algebraMap\_mem}, such a box contains only finitely many elements of
+$L$, as $L$ is discrete in $\Ad_L$. Hence the image $\Lambda=\lambda(L_T^\times)$ meets the closed
+unit ball in finitely many points and is discrete; if $\lambda(x)=0$, all powers of $x$ lie in that
+finite set, so $x$ has finite order, and conversely $\lambda$ kills the elements of finite order,
+$\R^T$ being torsion-free. The image lies in $H$ by the product formula, in the form
+\texttt{IdeleGroup.sum\_log\_normalizedAbs} and \texttt{IdeleGroup.absValue\_unitEmbedding}:
+$\sum_{w\in T}\log\lvert x\rvert_w=\log\lvert x\rvert=0$. Finally, $\lambda$ has torsion kernel on
+$L_T^\times$, which has rank $\#T-1$ (Theorem~\ref{thm:s-unit-theorem}), so $\Lambda$ has rank
+$\#T-1$; as $\Lambda$ is discrete, so has its real span (Mathlib:
+\texttt{Real.finrank\_eq\_int\_finrank\_of\_discrete}), which lies in the proper subspace $H$ of $\R^T$
+and is therefore $H$. (Deviation from the first sketch, which treated number fields by Mathlib's
+argument for $\OO_K^\times$ extended by the valuations at the finite $w\in S$ and function fields by
+the values in $\Z\log q$: the compact boxes of ad\`eles give both cases at once.)
 \end{proof}
 
 \begin{theorem}[Herbrand quotient of the $S$-units]
