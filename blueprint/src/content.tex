@@ -4751,14 +4751,45 @@ argument above needs no Galois closure, so it covers inseparable $L/K$ too.
 
 \begin{definition}[The id\`ele class module of $\Ksep$]
 \label{def:idele-class-rep}
-\lean{SeparableClosure.ideleClassRep}
-\uses{def:idele-class-transition, def:absolute-galois, thm:fixed-field-global, def:idele-galois-action}
+\lean{SeparableClosure.ideleClassRep, SeparableClosure.ideleClassRep_ρ_apply_of,
+  SeparableClosure.ideleClassLayer, SeparableClosure.ideleClassTransition,
+  SeparableClosure.ideleClassLayerAction,
+  SeparableClosure.ideleClassLayerAction_comp_ideleClassTransition,
+  SeparableClosure.ideleClassLayerAction_one, SeparableClosure.ideleClassLayerAction_mul,
+  SeparableClosure.openNormalCore, SeparableClosure.openNormalCore_le,
+  SeparableClosure.topOpenNormal, SeparableClosure.finiteDimensional_fixedField_openNormal,
+  SeparableClosure.isGlobalField_fixedField_openNormal}
+\leanok
+\uses{def:idele-class-transition, def:absolute-galois, thm:fixed-field-global, def:idele-galois-action,
+  def:adele-map}
 \texttt{SeparableClosure.ideleClassRep K : Rep ℤ Gal(SeparableClosure K/K)}: the directed colimit over
 open normal $U\trianglelefteq\GK$ (ordered by reverse inclusion) of
 \texttt{Additive (IsGlobalField.IdeleClassGroup (fixedField U))} along the injective transition maps, with
 $\GK$ acting on the $U$-layer through $\GK/U\cong\Gal(F_U/K)$. (NSW VIII~\S1: $C=I/\bar k^\times=\varinjlim
 C_K$.)
+In Lean the $U$-layer is \texttt{ideleClassLayer} ($F_U$ is finite over $K$ and global,
+Theorem~\ref{thm:fixed-field-global}), the transition map for $V\subseteq U$ is
+\texttt{ideleClassTransition}, the map $C_{F_U}\to C_{F_V}$ induced by $\Ad_{F_U}\to\Ad_{F_V}$ along
+$F_U\subseteq F_V$ (Definition~\ref{def:adele-map}; injective and equivariant,
+Definition~\ref{def:idele-class-transition}), and $\sigma\in\GK$ acts on the $U$-layer by
+$\sigma|_{F_U}\in\Gal(F_U/K)$ (\texttt{ideleClassLayerAction}, through Mathlib's
+\texttt{AlgEquiv.restrictNormal}). Restriction $\GK\to\Gal(F_U/K)$ has kernel $U$, so this is the
+action through $\GK/U\cong\Gal(F_U/K)$. The action on the image of the $U$-layer in $C$ is recorded
+by \texttt{ideleClassRep\_ρ\_apply\_of}. For an open subgroup $V$, the layer $C_{F_V}$ enters $C$
+through the layer of the open normal core of $V$ (\texttt{openNormalCore}); \texttt{topOpenNormal}
+is $U=\GK$, with $F_U=K$.
 \end{definition}
+\begin{proof}
+\leanok
+The layer actions commute with the transition maps: for $V\subseteq U$ open normal and $\sigma\in\GK$,
+the restrictions $\sigma|_{F_V}\in\Gal(F_V/K)$ and $\sigma|_{F_U}\in\Gal(F_U/K)$ are compatible along
+$F_U\subseteq F_V$ (both are $\sigma$ on $F_U\subseteq\Ksep$), so
+$\sigma|_{F_V}(\mathrm{map}\,x)=\mathrm{map}(\sigma|_{F_U}\,x)$ for $x\in C_{F_U}$ by the equivariance of
+the transition maps along compatible automorphisms (Definition~\ref{def:idele-class-transition}).
+Hence each $\sigma$ induces an endomorphism of the colimit. Restriction $\GK\to\Gal(F_U/K)$ is a group
+homomorphism, so $1$ acts as the identity and $\sigma\tau$ as $\sigma\circ\tau$ on every layer; by
+functoriality of the colimit the same holds on $C$, which is therefore a representation of $\GK$.
+\end{proof}
 
 \begin{theorem}[$C$ is discrete]
 \label{thm:idele-class-rep-discrete}
