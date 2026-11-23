@@ -84,10 +84,12 @@ completions, which are not set up here.
 of explicit isomorphisms. First, `J_{L,S}` is the product in `Rep ℤ Gal(L/K)` of the subgroups
 `J_{L,S} ∩ J_L(v)` over all places `v` of `K` (`sIdelesRepIsoPi`): the morphism is `Pi.lift` of the
 projections `x ↦ x_v` (`localFactorProj`, the idèle with the components of `x` at the places over
-`v` and `1` elsewhere, built with `RestrictedProduct.mkUnit`), and it is an isomorphism because it
-is bijective (Mathlib's `ConcreteCategory.isIso_iff_bijective`; its elements are read through
+`v` and `1` elsewhere: the finite product `∏_{w ∣ v} ι_w(x_w)` of the embeddings `ofCompletion`, so
+that it is a monoid homomorphism by construction), and it is an isomorphism because it is bijective
+(Mathlib's `ConcreteCategory.isIso_iff_bijective`; its elements are read through
 `Concrete.productEquiv`, for which the forgetful functor of `Rep` is written as
-`forget₂ (Rep ℤ G) (ModuleCat ℤ) ⋙ forget (ModuleCat ℤ)` to see that it preserves products).
+`forget₂ (Rep ℤ G) (ModuleCat ℤ) ⋙ forget (ModuleCat ℤ)` to see that it preserves products; the
+preimage of a family is glued with `RestrictedProduct.mkUnit`).
 Taking one family `J_{L,S} ∩ J_L(v)` indexed by all places, instead of the factors `J_L(v)` for
 `v ∈ S` and `U_L(v)` for `v ∉ S`, keeps the gluing argument uniform; the two descriptions of the
 factor are equalities of subgroups (`sIdelesLocalFactor_eq_localFactor`,

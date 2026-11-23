@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-174-s-idele-cohomology
 title: "Ch2 Idèle cohomology: Cohomology of S-idèles (hard node 2 (b))"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-172-s-idele-rep
@@ -9,6 +9,9 @@ depends_on:
   - gcft-171-local-units-unramified-trivial
   - gcft-151-almost-all-unramified
   - gcft-173-tate-cohomology-pi-upstream
+  - gcft-168-local-factor-rep
+  - gcft-142-place-action-transitive
+  - gcft-141-place-action
 summary: >
   Construct `IdeleGroup.tateCohomologySIdelesIso`: Ĥ^q(G, J_{L,S}) ≅ ⊕_{v∈S} Ĥ^q(G_w, L_wˣ).
 description: |
@@ -99,3 +102,69 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-174 worker (2026-11-23, on main @76c6a8e, merged with main @8c800c1): DONE — the listed sorry is gone,
+  axiom-clean; census 129 -> 128 on the branch (-1, the target), 122 -> 121 on the merged tree.
+  `IsGlobalField.IdeleGroup.tateCohomologySIdelesIso` was sorry-VALUED data (pin taxonomy (iv), *existence is the
+  content*); it is now the blueprint's explicit construction, the signature byte-identical to the scaffold's:
+    (tateCohomologyFunctor n).mapIso (sIdelesRepIsoPi K L S) ≪≫ TateCohomology.tateCohomologyPiIso _ n ≪≫
+    Pi.isoSubtypeOfIsZero _ (· ∈ S) (vanishing off S) ≪≫
+    Pi.mapIso fun v : S ↦ (J_{L,S} ∩ J_L(v) ≅ J_L(v)) ≫ tateCohomologyLocalFactorIso K L v n.
+  - `J_{L,S} ≅ ∏_v (J_{L,S} ∩ J_L(v))` in `Rep ℤ Gal(L/K)` (`sIdelesRepIsoPi`): the forward map is explicit,
+    `sIdelesRepToPi := Pi.lift (sIdelesProj K L S)`, the projections `x ↦ x_v` with
+    `localFactorProj K L v := ∏_{w ∣ v} (ofCompletion L w).comp (component L w)` (a finite product of monoid
+    homs, so its components `x_w` at `w ∣ v` / `1` elsewhere follow from `component_ofCompletion_self/_of_ne`,
+    no `change`); it is an iso because it is bijective (`sIdelesRepToPi_bijective`: read through Mathlib's
+    `Concrete.productEquiv`, the forgetful functor of `Rep` written as `forget₂ (Rep ℤ G) (ModuleCat ℤ) ⋙
+    forget (ModuleCat ℤ)` via `HasForget₂.forget_comp` to see that it preserves products; injective by
+    `eq_of_forall_localFactorProj_eq`, surjective by `exists_mem_sIdelesOver_forall_localFactorProj_eq` — the glued
+    idèle `x_w = (y_{w|_K})_w` is built with `RestrictedProduct.mkUnit`, finitely many places over `S` by
+    `Set.Finite.preimage'` + `Place.finite_comap_eq`), then `asIso` with `ConcreteCategory.isIso_iff_bijective`
+    (the iso's inverse is the canonical inverse of an explicit bijective morphism; no choice over a spec).
+  - One uniform family `J_{L,S} ∩ J_L(v)` over all places (`sIdelesLocalFactor`, its action instance + `rfl` pin
+    `val_smul`, `sIdelesLocalFactorRep`) keeps the gluing uniform; `= J_L(v)` for `v ∈ S`, `= U_L(v)` for `v ∉ S`
+    (`sIdelesLocalFactor_eq_localFactor/_eq_localUnits`, turned into Rep isos by `MulEquiv.subgroupCongr`, the
+    intertwining `fun _ ↦ rfl`).
+  - Vanishing off `S` (`isZero_tateCohomology_sIdelesLocalFactorRep`): `v ∉ S ⊇ S_∞` is `Sum.inl v'`, unramified by
+    `hS₂`, so gcft-171's `tateTrivial_localUnitsRep_of_isUnramifiedIn` + CFT_clean's
+    `TateCohomology.isZero_tateCohomology_of_tateTrivial` (stated with `Fintype.ofFinite`, bridged by gcft-170's
+    `tateCohomologyFintypeIso`); the factors are dropped by the generic, Mathlib-shaped
+    `CategoryTheory.Limits.Pi.isoSubtypeOfIsZero` (no zero morphisms needed: `IsZero.from_` off `p`) with its
+    `@[reassoc (attr := simp)]` component lemma — upstream-suggestions **S65** (import-minimal `module` probe over
+    `Mathlib.CategoryTheory.Limits.Shapes.Products` + `…/ZeroObjects`, 0 warnings, axiom-clean; `exact?` gap under
+    `import Mathlib`; probes in /tmp/gcft174/probe, not committed).
+  - Pins proved against the construction: `tateCohomologySIdelesIso_hom_comp_π` (the `v`-component, `v ∈ S`, is
+    `(tateCohomologyFunctor n).map (sIdelesToLocalFactor K L S v) ≫ (tateCohomologyLocalFactorIso K L v n).hom`,
+    `x ↦ x_v` followed by Shapiro) and `tateCohomologyFunctor_map_sIdelesToLocalFactor_eq_zero` (for `v ∉ S` the
+    projection `J_{L,S} → J_L(v)` factors through `U_L(v)` and induces `0`) — together they describe the iso
+    completely, which is what gcft-176 (`thm:idele-cohomology`: compatibility with `S ⊆ S'`, extension by zero) needs;
+    `rfl` pins `sIdelesProj_hom_apply`, `sIdelesToLocalFactor_hom_apply`.
+  - Blueprint: `thm:s-idele-cohomology` `\leanok` on statement and proof; `\lean{}` = the node's 32 names (the def,
+    the 2 pins, 29 sorry-free helpers, each `-- blueprint: thm:s-idele-cohomology`, placed immediately above
+    `tateCohomologySIdelesIso` or its pins); statement text += the description of the components; proof text expanded
+    (NSW (8.1.2) proof); proof `\uses{def:local-factor-rep, thm:place-action-transitive, def:place-action,
+    def:tate-toolkit}` = the direct kernel hits not already in the statement `\uses`; `def:tate-toolkit`
+    `\lean{}` += `TateCohomology.isZero_tateCohomology_of_tateTrivial` (CFT_clean, reused); `depends_on` += the
+    owners gcft-168, gcft-142, gcft-141 (all complete).
+  - Pending upstream: none reached — `#print axioms` of all 32 names is `[propext, Classical.choice, Quot.sound]`
+    (no `sorryAx`: since the 2026-11-23 pin bump `TateCohomology.tateCohomologyPiIso` is CFT_clean's and the gateway
+    instance is local-cft's), hence `\leanok` now.
+  - Debt: 0 strict, 0 soft added (`change` / `convert` / `erw` / `set_option` none; an earlier draft's three `change`s
+    were removed by restating `localFactorProj` as a finite product of monoid homs and going through the new
+    `eq_of_forall_component_eq` + component lemmas). Inherited (CFT_clean, through the reused Tate stack): the
+    `tateCohomologyPiIso` / `isZero_tateCohomology_of_tateTrivial` / `tateSh` closures, unchanged exposure since
+    gcft-170.
+  Validation (branch, main @76c6a8e + gcft-174): `lake build` green (11032 jobs, 0 own-module warnings);
+  `#lint in GlobalClassFieldTheory.IdeleCohomology.SIdelesCohomology` 0 errors (50 declarations, 15 linters);
+  `blueprint_dag_check.py` OK and `--lean` OK (on the merged tree: 1229 `\leanok` names = 283 reused + 946
+  in-repo, the node's 32 among them);
+  `blueprint_uses_walk.py` 0 real unreachable pairs (6 aux-cache artifacts and the 5 upstream names unknown to the
+  probe, all main's; every hit of `tateCohomologySIdelesIso` same-node, direct or reachable-only); blueprint PDF 76
+  pages, 0 undefined references, 178 overfull boxes = main @76c6a8e's (none in the node's lines).
+  Merged with main @8c800c1 (gcft-295-layer-coeff-iso), merge commit b8750a8: conflicts in generated files only
+  (dashboard/SUMMARY.md regenerated, scripts/.sorry-baseline re-set on the merged tree after lake build: 121 = main's
+  122 - 1; the SUMMARY diff against main is exactly this task's); TechDebt.md untouched here, content.tex auto-merged
+  (different nodes), no .lean conflict. Merged-tree validation: `lake build` green (11032 jobs, 0 own-module
+  warnings); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 121 <= 121, dashboard fresh,
+  aggregator OK, AXIOM SWEEP 2523 project decls / 129 sorryAx, anchoring OK, naming lint OK, 0 own-module warnings,
+  0 strict, pins OK).
