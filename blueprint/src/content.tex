@@ -4163,14 +4163,35 @@ subgroups containing it correspond to subgroups of $\Gal(L/K)^{\ab}$, hence to a
 \begin{theorem}[Open subgroups of $C_K^0$ have finite index]
 \label{thm:existence-compact}
 \lean{IsGlobalField.IdeleClassGroup.finiteIndex_of_isOpen_absValueOne,
-  IsGlobalField.IdeleClassGroup.finiteIndex_of_isOpen_of_charZero}
+  IsGlobalField.IdeleClassGroup.finiteIndex_of_isOpen_of_charZero,
+  IsGlobalField.numberField_of_charZero, NNReal.instConnectedSpaceUnits}
 \uses{thm:idele-class-one-compact, thm:idele-class-one-split}
+\leanok
 Open subgroups of the compact group $C_K^0$ have finite index; for number fields every open subgroup of $C_K$
-has finite index. (NSW (8.3.14), (8.2.1) Remark.)
+has finite index. (NSW (8.3.14), (8.2.1) Remark.) Number fields are singled out by characteristic~$0$:
+a global field of characteristic~$0$ is a number field (\texttt{numberField\_of\_charZero}). The general
+fact used, stated in the namespace Mathlib would use: $\R_{>0}$, realised as the unit group of
+$\R_{\ge0}$, is connected (\texttt{NNReal.instConnectedSpaceUnits}).
 \end{theorem}
 \begin{proof}
+\uses{def:global-field, def:infinite-place}
+\leanok
 Compactness; for number fields an open subgroup contains $\R_{>0}$, which has no proper open subgroups, so
 it is determined by its intersection with $C_K^0$.
+
+In detail. The quotient of the compact group $C_K^0$ (Theorem~\ref{thm:idele-class-one-compact}) by an
+open subgroup is discrete and compact, hence finite. A global field of characteristic~$0$ is a number
+field: a finite extension of $\F_p(t)$ has characteristic~$p$ (Definition~\ref{def:global-field}). For a
+number field $K$ and an open subgroup $H\le C_K$, let $s:\R_{>0}\to C_K$ be the continuous section of
+$\lvert\cdot\rvert$ at an infinite place $w$ (Theorem~\ref{thm:idele-class-one-split}; a number field has
+an infinite place, Definition~\ref{def:infinite-place}). The subgroup $H$ is open, hence closed, and
+$s(\R_{>0})$ is connected ($\R_{>0}=\R_{\ge0}^\times$ is homeomorphic to the interval $(0,\infty)$ of
+$\R_{\ge0}$) and contains $1\in H$, so $s(\R_{>0})\subseteq H$. Every $x\in C_K$ is
+$x=(x\,s(\lvert x\rvert)^{-1})\,s(\lvert x\rvert)$ with $\lvert x\,s(\lvert x\rvert)^{-1}\rvert=1$, so
+$C_K=C_K^0\cdot H$, and, $C_K$ being commutative,
+$[C_K:H]=[C_K^0\cdot H:H]=[C_K^0:C_K^0\cap H]$, which is finite by the first part, $C_K^0\cap H$ being open
+in $C_K^0$. (The splitting $C_K\cong C_K^0\times\R_{>0}$ of Theorem~\ref{thm:idele-class-one-split} is used
+through its section $s$ only.)
 \end{proof}
 
 \begin{theorem}[Universal norms and the connected component]
