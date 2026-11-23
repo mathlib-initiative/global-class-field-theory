@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-268-idele-norm-residue
 title: "Ch7 Invariant map: The idèlic norm residue symbol (α, L/K) = ∏_v (α_v, L_w/K_v)"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-196-arch-norm-index
@@ -118,3 +118,49 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 1 declaration(s). No worker session yet.
+
+  Worker session (2026-11-23), base main @f26eedc, synced to main @1ba6958 (merge b5809a8).
+  DONE — both obligations of `IsGlobalField.IdeleGroup.normResidueSymbol` filled, pinned data (`toFun`)
+  unchanged: `map_one'` by `map_one`/`finprod_one`; `map_mul'` by `map_mul` + `finprod_mul_distrib`
+  on the finite support `hasFiniteMulSupport_localSymbol` (NSW VIII §1 before (8.1.11): "the product is
+  finite because (α_p, K_p|k_p) = 1 for all p with α_p ∈ U_p and p unramified in K|k" — the route of the
+  node, no deviation). New sorry-free helpers, all `-- blueprint: def:idele-norm-residue` and in its
+  `\lean{}`: `Place.localSymbolComap_inl` (unfolding at `.inl w`, rfl), `Place.localSymbolComap_inl_apply`
+  (= `LocalField.normResidueMulEquiv L_w/K_v` on the class of `x`), `Place.localSymbolComap_inl_eq_one_
+  of_ramificationIdx_eq_one` (e(w|v)=1 ⇒ L_w/K_v unramified (`FinitePlace.isUnramified_completion_iff`)
+  ⇒ (x, L_w/K_v) = Frob^{v(x)} (`LocalField.normResidueMulEquiv_unramified`) = 1 for x ∈ 𝒪_vˣ
+  (`LocalField.ker_addVal`)), `Place.localSymbol_comap` (the LiesOver-transport unfolding lemma, rfl —
+  the item TechDebt Part II owed to this task), `Place.localSymbol_eq_one_of_isUnramifiedIn` (v-indexed
+  form), `IdeleGroup.hasFiniteMulSupport_localSymbol` (S-idèle via `exists_mem_sIdeles` +
+  `FinitePlace.finite_setOf_not_isUnramifiedIn` + the above). `Place.localSymbolComap` and
+  `Place.localSymbol` now anchored (gcft-01 follow-up (i)).
+  Axioms: all 9 names `[propext, Classical.choice, Quot.sound]` (`#print axioms` + dag --lean); the
+  gateway instance is local-cft's since the pin bump, so no pending-upstream sorryAx trace is involved.
+  Blueprint: node `\leanok` (statement + new `proof` environment); proof `\uses{thm:almost-all-unramified,
+  thm:isUnramified-compare, def:idele-norm}` — the two routed gcft-02 gaps + `def:idele-norm`
+  (`exists_mem_sIdeles`), the one real pair the reviewer walk found; node text says how the finite-place
+  symbol is evaluated.
+  KERNEL-PERFORMANCE LESSON (for gcft-269 / gcft-270, which evaluate these symbols): a single defeq
+  between an APPLIED `localSymbolComap K (.inl w) x` / `localSymbol v w x` and an applied
+  `LocalField.normResidueMulEquiv …` makes the kernel unfold `normResidueMulEquiv` (12-15 s of kernel
+  time per check, measured with `exact` and with `rfl`); go through `localSymbol_comap` while `w` is
+  still a variable, then
+  `localSymbolComap_inl_apply` (each step ~0.1 s). Likewise, instances needed by the local computation
+  (`IsGlobalField.of_finiteDimensional K L`, `FinitePlace.isGalois_completion K w`) must appear in the
+  proof term exactly as in those lemmas: a term-mode `haveI` (inlined) costs 0.1 s, a `have`/`let` 6 s
+  (measured; the `haveILetI` linter flags only the TACTIC `haveI`, so term mode is warning-free). Also
+  give `K` explicitly to `localSymbolComap_inl*` (implicit `K` is only inferable from the expected type
+  and timed out at `whnf`), and do not write `Sum.inl w` where a `Place L` metavariable must be
+  assigned (instance search for `LiesOver (Sum.inl w) …` fails: `Place` is a def over `Sum`).
+  Validation on the merged tree (main @1ba6958 + gcft-268): `lake build` green (11012 jobs, 0
+  own-module warnings); census 175 -> 173 (branch base: 189 -> 187), baseline re-set; GLOBAL-CFT GATE
+  PASS (AXIOM SWEEP 2158 decls / 171 sorryAx, 149 sorry notices, 0 strict, pins OK);
+  `blueprint_dag_check.py --lean` OK (117 leanok = 44 + 73; 991 names = 282 + 709);
+  `blueprint_uses_walk.py --deep`: reviewer walk 5 (0 real, 5 aux-cache artifacts) = main's standing
+  five; deep walk 66 (60 real, 6 artifacts), none with this node as source; `--decl` on the 9 names:
+  161 hits = 11 direct / 132 reachable-only / 18 same-node, 0 unreachable, 0 unanchored. The remaining
+  `def:place -> …` deep pairs are carried by `Place.invComap` (gcft-197) and
+  `Place.absoluteGaloisEmbeddingAb` / `Place.sepClosureEmbedding` (not this task's).
+  Debt: strict 0 -> 0, soft unchanged (no change/convert/erw/set_option added). No dependency proposal.
+  Optional local-cft convenience (not filed): "for L/K unramified, the norm residue symbol of a unit is
+  1" (here inline: `ker_addVal` + `normResidueMulEquiv_unramified`).
