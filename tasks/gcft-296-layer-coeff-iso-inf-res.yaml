@@ -1,11 +1,12 @@
 schema_version: "1"
 id: gcft-296-layer-coeff-iso-inf-res
 title: "Ch8 Formation module: The layer bridge intertwines layerInf / layerRes with inflation / restriction"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-295-layer-coeff-iso
   - gcft-291-idele-class-transition
+  - gcft-292-idele-class-rep
 summary: >
   Prove `layerCohH2IdeleClassIso_inf` and `layerCohH2IdeleClassIso_res`.
 description: |
@@ -75,3 +76,66 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  gcft-296 worker (2026-11-23, on main @8c800c1): DONE — both sorries filled, axiom-clean; census 122 -> 120 (-2, the
+  target). Statements untouched (the two pinned theorems are byte-identical apart from their docstrings, which now
+  cite NSW VIII §1 / (8.1.22) and the route).
+  - Route (the blueprint's: mirror local-cft's `layerCohH2UnitsIso_inf` / `_res`, `galoisMap` for `galoisUnitsMap`).
+    Each pinned theorem is local-cft's `ModuleCat.hom_apply_eq_of_inv_comp_eq` applied to a square of morphisms,
+    proved as a separate lemma: `layerCohH2IdeleClassIso_inv_comp_layerInf` (`bridge_V⁻¹ ≫ layerInf = galoisMap ≫
+    bridge_W⁻¹`) and `layerCohH2IdeleClassIso_inv_comp_layerRes`. Each square: `groupCohomology.map_comp` twice +
+    `groupCohomology.map_congr`; the group maps agree pointwise (local-cft's `layerMulEquiv_mk_apply` +
+    `AlgEquiv.restrictNormal_commutes`, as in local-cft); the coefficient maps `C_{F_V} → C^W` (resp.
+    `C_{F_W} → C^W`) agree by two new direct-limit lemmas: `of_openNormalCore_map_map` (the open normal core of
+    `W ≤ V` lies in that of `V`, Mathlib's `Subgroup.normalCore_mono`; both sides are the image of `x` in the layer
+    of the core of `W`: `IdeleClassGroup.map_comp` twice + `Module.DirectLimit.of_f`) and `of_openNormalCore_map_self`
+    (from the new `IsGlobalField.IdeleClassGroup.map_self_apply : map F F x = x` for `Algebra.id` — idempotent by
+    `map_comp`, injective by `map_injective`). In local-cft both coefficient identities are `rfl` (inclusions into
+    `Kˢᵉᵖ`); here `C` is a direct limit, hence the two lemmas.
+  - 5 new sorry-free helpers, each anchored `-- blueprint: thm:layer-coeff-iso-inf-res` immediately above its first
+    user and listed in the node's `\lean{}` (7 names): `of_openNormalCore_map_map`,
+    `layerCohH2IdeleClassIso_inv_comp_layerInf`, `IsGlobalField.IdeleClassGroup.map_self_apply` (`_root_`-prefixed,
+    in Layers.lean next to its user, per the shared-file rule; its Mathlib-shaped home would be next to `map_comp` in
+    `IdeleCohomology/GaloisAction.lean`), `of_openNormalCore_map_self`, `layerCohH2IdeleClassIso_inv_comp_layerRes`.
+  - Why separate square lemmas (Lean note for the users of the bridge, e.g. `layerInv_inf/_res` in
+    `FormationModule/Basic.lean`): heartbeats are shared between a theorem's statement and its (async) body (Lean's
+    `Core.wrapAsync` adds the header's count), and the PINNED pointwise statements already cost 108k (`_inf`) / 60k
+    (`_res`) of the default 200k: their `haveI : IsScalarTower … := .of_algebraMap_eq …` /
+    `haveI : FiniteDimensional … := FiniteDimensional.right K _ _` types and `galoisMap`'s
+    `IsScalarTower F_U F_U F_W` / `Normal F_U F_V` arguments are found by instance search, and `SMul`/`Module`/
+    `MulAction` searches between fixed fields go through the intermediate-field instances first (300-700 ms each).
+    The local-cft proof shape inline (explicit `key` statement) timed out; with `refine` unification only it fit at
+    196k/200k. The square lemmas instead take the tower instances from proof terms (`haveI :=
+    isScalarTower_fixedField_fixedField K hVU hWV`, `haveI := (isGalois_fixedField_of_normal …).2.to_normal`,
+    `haveI := finiteDimensional_fixedField_of_le K W hWV`): their statements cost 35k, and the pointwise theorems
+    become term-mode one-liners. Measured (`#count_heartbeats in` on a copy of the module, `-DmaxSynthPendingDepth=3`):
+    `of_openNormalCore_map_map` 37k, `layerCohH2IdeleClassIso_inv_comp_layerInf` 124k, `layerCohH2IdeleClassIso_inf`
+    108k (= its statement), `map_self_apply` 0.5k, `of_openNormalCore_map_self` 18k,
+    `layerCohH2IdeleClassIso_inv_comp_layerRes` 99k, `layerCohH2IdeleClassIso_res` 60k (= its statement); all under
+    the default, no `set_option`. Other observations: (a) the remaining cost of the squares is unification between
+    local-cft's `Gal(F_V/F_U)` (elaborated with `CommSemiring` = `SubsemiringClass.toCommSemiring`) and the repo's
+    `galRep`/`galoisRestrictHom` `Gal` (`Field.toSemifield.toCommSemiring`): each `AlgEquiv.aut` comparison unfolds to
+    structure eta (~2.6k heartbeats); (b) `rw` is very expensive here (`rw [map_self_apply]` 59k vs 6k for
+    `congrArg (fun z => …)`; `rw` with a `rfl` lemma for `bridge.inv` 33k); (c) `restrictNormal_commutes _ F_W y` in
+    the restriction square infers `χ` from the `h₂` side (`Gal(F_W/F_V)`) and then fails to find `Normal F_V F_W`:
+    pass `AlgEquiv.restrictScalars F_U (layerMulEquiv K V W hWV (mk σ))` explicitly, as local-cft does; (d) a scratch
+    file run with plain `lake env lean` must pass the lakefile's `-DmaxSynthPendingDepth=3`, else the pinned
+    statements themselves time out.
+  - Blueprint: `thm:layer-coeff-iso-inf-res` `\leanok` on statement and proof; `\lean{}` += the 5 helpers; statement
+    text += the NSW reference (VIII §1, implicit in (8.1.22)); new proof environment (the two squares; group maps;
+    coefficient maps via the open normal cores, resp. the identity transition map; the Lean note on instances from
+    proof terms) with proof `\uses{def:idele-class-rep, def:absolute-galois, def:units-layer-bridge}` = the directly
+    invoked nodes not in the statement `\uses` (`def:idele-class-rep`: `openNormalCore_le`,
+    `isScalarTower_fixedField_fixedField`, `finiteDimensional_fixedField_of_le`, `ideleClassLayer`,
+    `ideleClassTransition`; `def:absolute-galois`: `layerMulEquiv`, `isGalois_fixedField_of_normal`,
+    `fixedFieldAlgebra`, `Module.DirectLimit`; `def:units-layer-bridge`: `ModuleCat.hom_apply_eq_of_inv_comp_eq`, the
+    mirrored template); `depends_on` += gcft-292 (owner of `def:idele-class-rep`, complete); the two upstream nodes
+    own no task. `layerMulEquiv_mk_apply` (local-cft) is used but, as at gcft-295, not added to a reused node.
+  - Module docstring: Main statements (the squares and their coefficient halves), Implementation notes (the route and
+    the heartbeat reason for the square lemmas), References += (8.1.22). `dashboard/upstream-suggestions.md` S12: a
+    bullet for `map_self_apply` (in-repo vocabulary only; the bridge lemmas are class-formation material, not a Mathlib
+    ask). No change to `isZero_layerCohH1_ideleClassRep` (gcft-297's).
+  - Pending upstream: none reached — `#print axioms` of all 7 names is `[propext, Classical.choice, Quot.sound]` (no
+    `sorryAx` at all; `instIsNonarchimedeanLocalFieldAdicCompletion` is not in the closure), hence `\leanok` now.
+  - No strict marker, no `erw`, no `change`/`convert`/`show` tactic, no `set_option`; the module still carries no
+    marker.
