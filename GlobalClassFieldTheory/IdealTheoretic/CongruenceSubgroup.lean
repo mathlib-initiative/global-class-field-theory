@@ -337,8 +337,8 @@ units at every place, by the components at finitely many places: for a finite se
 idèle `α ∈ J_{K,∅}` lies in `U` as soon as the idèles `α_v` (at `v`, `1` elsewhere), `v ∈ I`, do.
 With `I` as in `exists_finset_forall_mem_of_mem_nhds_one`, `α = (α γ⁻¹) γ` for
 `γ = ∏_{v ∈ I} α_v ∈ U`, and `α γ⁻¹` is a unit at every place and `1` at the places of `I`. (NSW
-(8.3.14) proof: `U ⊇ ∏_v V_v`, with `V_v` the open subgroup `U ∩ K_vˣ` of `U_v` for `v ∈ I` and
-`V_v = U_v` otherwise.) -/
+(8.3.14) proof: `U ⊇ ∏_v V_v` with `V_v = U ∩ U_v` for `v ∈ I` and `V_v = U_v` otherwise, where
+`U_v = 𝒪_vˣ` at the finite places and `U_v = K_vˣ` at the infinite ones.) -/
 -- blueprint: thm:congruence-subgroups-basis
 theorem exists_finset_forall_mem_of_isOpen {U : Subgroup (IdeleGroup K)}
     (hU : IsOpen (U : Set (IdeleGroup K))) :
