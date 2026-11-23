@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-169-local-factor-induced
 title: "Ch2 Idèle cohomology: Local factors are coinduced (hard node 2 (a))"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-168-local-factor-rep
@@ -103,4 +103,76 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 2 in 2 declaration(s).
+
+  Worker session (2026-11-23, branch from main @ f26eedc). DONE: both sorry-valued data declarations
+  replaced by the blueprint's explicit construction, signatures unchanged; census 189 -> 187 (-2, the
+  target); `thm:local-factor-induced` gets `\leanok` on statement and proof.
+
+  Construction (pin taxonomy (iv), built explicitly, no `Classical.choice`-valued data): the
+  coinduction isomorphisms are `Rep.mkIso (Representation.Equiv.mk (LinearEquiv.ofBijective F _) _)`
+  of the explicit maps F = `IdeleGroup.localFactorToCoind K L v w` (for ANY `w` with
+  `[w.LiesOver v]`; the iso uses `w = Place.over L v`) and `IdeleGroup.localUnitsToCoind K L w`,
+  both `x ↦ (g ↦ (g • x)_w)` into Mathlib's `Representation.coindV` (functions `f : G → A` with
+  `f (φ τ * g) = τ • f g`, `G` acting by `(h • f) g = f (g * h)`). Equivariance is `mul_smul`; the
+  values are coinduced by `IdeleGroup.component_restrictGal_smul` (`(τ|_L • x)_w = τ(x_w)`), resp.
+  `component_smul_eq_of_continuous` with `FinitePlace.continuous_algEquiv_completion` and
+  `restrictDecompositionGroup_commutes`. Bijectivity by orbit–stabiliser
+  (`eq_one_of_forall_component_smul_eq_one`, `exists_mem_localFactor_forall_component_smul_eq`,
+  `exists_mem_localUnits_forall_component_smul_eq`, through the intrinsic `G_w`-equivariance
+  `f (σ g) = σ_w (f g)` for `σ • w = w`); the choices of the `g_u` with `g_u⁻¹ • w = u` live only in
+  the surjectivity proof, the idèle being built by Mathlib's `RestrictedProduct.mkUnit`
+  (`exists_mem_localFactor_forall_component_eq`). Pins: `localFactorToCoind_apply`,
+  `localUnitsToCoind_apply`, `localFactorRepIsoCoind_hom_apply`, `localUnitsRepIsoCoind_hom_apply`
+  (all `rfl`).
+  New helpers (all in `IdeleCohomology/LocalFactors.lean`, immediately above their users, all in the
+  node's `\lean{}`, 25 + the 2 targets = 27 names): `Place.completionEquivOfSMulEq_apply_of_eq`,
+  `Place.completionEquivOfSMulEq_apply_eq_of_continuous` (uniqueness of continuous extensions),
+  `Place.continuous_algEquiv_completion` (all places), `Place.restrictGal_commutes` (the missing pin
+  of `Place.restrictGal`), `Place.restrictGal_smul`, `Place.exists_restrictGal_eq`,
+  `Place.completionEquivOfSMulEq_restrictGal_apply`,
+  `HeightOneSpectrum.mem_integer_adicCompletion_iff` (Mathlib-shaped: `𝒪[K_v] = 𝒪_v`; recorded in
+  `dashboard/upstream-suggestions.md` S12 with a Mathlib-only proof compiled over
+  `Mathlib.RingTheory.DedekindDomain.AdicValuation.Completion` + `Mathlib.Topology.Algebra.Valued.ValuativeRel`),
+  `FinitePlace.integerUnitOfMemUnits` + `coe_integerUnitOfMemUnits`, `IdeleGroup.component_smul_of_smul_eq`,
+  `component_smul_eq_of_continuous`, `component_restrictGal_smul`,
+  `exists_mem_localFactor_forall_component_eq`, `eq_one_of_forall_component_smul_eq_one`,
+  `exists_mem_localFactor_forall_component_smul_eq`, `exists_mem_localUnits_forall_component_smul_eq`,
+  `localFactorToCoind` (+ `_apply`, `_bijective`), `localUnitsToCoind` (+ `_apply`, `_bijective`),
+  `localFactorRepIsoCoind_hom_apply`, `localUnitsRepIsoCoind_hom_apply`.
+  Blueprint hygiene follow-up (ii) done: the node text now states the Lean form (coinduction along the
+  injective `Place.restrictGal v w`, resp. `G_w.subtype ∘ FinitePlace.restrictDecompositionGroup`,
+  equivalent to NSW's `res` along `G_w ≅ Gal(L_w/K_v)` then `coind G_w.subtype`), proof rewritten to
+  the construction; proof `\uses` += `thm:decomposition-restrict, def:idele-galois-action,
+  thm:weak-approximation, thm:isUnramified-compare` (carriers: `FinitePlace.continuous_algEquiv_completion`
+  / `restrictDecompositionGroup_commutes`, `Place.completionEquivOfSMulEq*`, `Place.denseRange_algebraMap`,
+  `ValuativeRel.mem_integer_iff_le_one`).
+
+  Validation (this worktree): `lake build` green, 11012 jobs, 0 own-module warnings (only the 3
+  remaining `declaration uses sorry` notices of the module = gcft-170/171's); `#print axioms` of all
+  27 names: `[propext, Classical.choice, Quot.sound]` (the gateway instance is now upstream in
+  local-cft at the pinned rev, so no pending-upstream `sorryAx` trace is needed);
+  `blueprint_dag_check.py --lean` OK (111 `\leanok` nodes = 44 reused + 67 proved in-repo; all 943
+  `\leanok` names resolve and are axiom-clean); `blueprint_uses_walk.py`: 0 real unreachable pairs
+  (5 aux-cache artifacts, none from this node; the walk's exit 1 is the pre-existing 7 upstream
+  `\lean{}` names absent from the probe environment — `IsCyclotomicExtension.Rat.inertiaDeg_eq`, …,
+  `Set.unitEquivUnitsInteger` — not this task's); debt: 0 strict, 0 soft markers in the module (no
+  `change`/`convert`/`show`/`erw`/`set_option`/`simp`-on-defeq seams; term proofs + `rw`).
+  `#lint only unusedArguments docBlame simpNF explicitVarsOfIff unusedHavesSuffices simpComm in
+  GlobalClassFieldTheory.IdeleCohomology.LocalFactors` (and the default 15 linters): 1 finding, the
+  PINNED `[IsGlobalField L]` of `localUnitsRepIsoCoind` (argument 7, unused by the construction;
+  the helpers are stated without it); signature not edited (blueprint-pinned), recorded in S12 as a
+  PR-time adjustment.
+
+  Notes for the consumers. gcft-170 (Shapiro): `localFactorRepIsoCoind` coinduces along the injective
+  `Place.restrictGal v (Place.over L v)` (image `G_w`, `Place.range_restrictGal`), not along a
+  subgroup inclusion: Mathlib's `groupCohomology.coindIso` wants `S.subtype`, so go through
+  `MonoidHom.ofInjective (Place.restrictGal_injective ..)` (or restate the coinduced module along
+  `(restrictGal v w).range.subtype`). gcft-171: `localUnitsRepIsoCoind` takes `[IsGlobalField L]`
+  (pinned), which `tateTrivial_localUnitsRep_of_isUnramifiedIn` does not have —
+  `haveI := IsGlobalField.of_finiteDimensional K L` supplies it; its coinduction map is
+  `G_w.subtype ∘ FinitePlace.restrictDecompositionGroup K w` (`= Place.restrictGalComap K (Sum.inl w)`
+  by `rfl`), injective by `FinitePlace.restrictDecompositionGroup_injective`. Instance search does not
+  see through `Place.completion (Sum.inl w)` (`Place` is a `def`, TechDebt Part II frontier note):
+  state unit-valued facts at a VARIABLE place and specialise, or go through `Units.coeHom w.completion`
+  / `@Eq (w.completion)ˣ` as `localUnitsToCoind_bijective` does.

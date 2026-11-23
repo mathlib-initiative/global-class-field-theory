@@ -25,8 +25,12 @@ For a finite Galois extension `L / K` of global fields and a place `v` of `K`, t
   `IsGlobalField.IdeleGroup.localUnits.instMulDistribMulAction`: the restricted `Gal(L/K)`-actions.
 * `IsGlobalField.IdeleGroup.localFactorRep`, `IsGlobalField.IdeleGroup.localUnitsRep`: `J_L(v)`,
   `U_L(v)` as `Rep ℤ Gal(L/K)`.
+* `IsGlobalField.IdeleGroup.localFactorToCoind`, `IsGlobalField.IdeleGroup.localUnitsToCoind`: the
+  maps `x ↦ (g ↦ (g • x)_w)` from `J_L(v)`, `U_L(v)` to the coinduced modules.
 * `IsGlobalField.IdeleGroup.localFactorRepIsoCoind`,
   `IsGlobalField.IdeleGroup.localUnitsRepIsoCoind`: local factors are coinduced.
+* `IsGlobalField.FinitePlace.integerUnitOfMemUnits`: a unit of `𝒪_w` as a unit of the integers
+  `𝒪[L_w]` of the valuative relation of `L_w`.
 * `IsGlobalField.IdeleGroup.groupCohomologyLocalFactorIso`,
   `IsGlobalField.IdeleGroup.tateCohomologyLocalFactorIso`: Shapiro for local factors.
 
@@ -40,6 +44,19 @@ For a finite Galois extension `L / K` of global fields and a place `v` of `K`, t
 * `IsGlobalField.IdeleGroup.smul_mem_localFactor`, `IsGlobalField.IdeleGroup.smul_mem_localUnits`:
   `J_L(v)` and `U_L(v)` are `Gal(L/K)`-stable; `IsGlobalField.IdeleGroup.localFactor.val_smul`,
   `IsGlobalField.IdeleGroup.localUnits.val_smul`: the restricted actions are the action on `J_L`.
+* `IsGlobalField.IdeleGroup.component_restrictGal_smul`: `(τ|_L • x)_w = τ(x_w)` for
+  `τ ∈ Gal(L_w/K_v)`; on the way `IsGlobalField.Place.completionEquivOfSMulEq_restrictGal_apply`
+  (the continuous extension of `τ|_L` is `τ`), `IsGlobalField.Place.restrictGal_commutes`,
+  `IsGlobalField.Place.continuous_algEquiv_completion` and
+  `IsGlobalField.Place.completionEquivOfSMulEq_apply_eq_of_continuous` (uniqueness of the
+  continuous extension).
+* `IsGlobalField.IdeleGroup.exists_mem_localFactor_forall_component_smul_eq`,
+  `IsGlobalField.IdeleGroup.exists_mem_localUnits_forall_component_smul_eq`,
+  `IsGlobalField.IdeleGroup.eq_one_of_forall_component_smul_eq_one`: `x ↦ (g ↦ (g • x)_w)` is a
+  bijection from `J_L(v)` (resp. `U_L(v)`) onto the `G_w`-equivariant functions
+  `Gal(L/K) → L_wˣ` (resp. with values in `𝒪_wˣ`);
+  `IsGlobalField.IdeleGroup.localFactorToCoind_bijective`,
+  `IsGlobalField.IdeleGroup.localUnitsToCoind_bijective`.
 * `IsGlobalField.IdeleGroup.tateTrivial_localUnitsRep_of_isUnramifiedIn`.
 
 ## Implementation notes
@@ -61,6 +78,23 @@ coinduction is along the injective restriction `Gal(L_w/K_v) → Gal(L/K)`
 (`IsGlobalField.Place.restrictGal`, image `G_w`) rather than along `G_w ↪ Gal(L/K)` after
 identifying `G_w ≅ Gal(L_w/K_v)`; the two modules are isomorphic.
 
+The coinduction isomorphisms are explicit: `x ↦ (g ↦ (g • x)_w)`, a map of `Gal(L/K)`-modules into
+Mathlib's `Rep.coind`, whose carrier is the functions `f : Gal(L/K) → L_wˣ` with
+`f(τ|_L g) = τ(f(g))` and on which `h` acts by `(h • f)(g) = f(g h)`. That the values are
+equivariant is `component_restrictGal_smul`: for `σ ∈ G_w`, `(σ • y)_w = σ_w(y_w)` with `σ_w` the
+continuous extension of `σ` (`Place.completionEquivOfSMulEq`), and the continuous extension of
+`τ|_L` is `τ`, every `τ ∈ Gal(L_w/K_v)` being continuous; this is uniqueness of continuous
+extensions, `L` being dense in `L_w`. The map is bijective by orbit–stabiliser: every place
+`u ∣ v` is `g⁻¹ • w` (`Place.exists_smul_eq_of_comap_eq`), `(g • x)_w = g_u(x_u)`, and a
+`G_w`-equivariant `f` is the image of the idèle with components `x_u = (g_u⁻¹)_w(f(g_u))` for chosen
+`g_u` (`RestrictedProduct.mkUnit`; there are finitely many `u ∣ v`); the choices are made in the
+proof of surjectivity only, the isomorphism being `LinearEquiv.ofBijective` of the explicit map. For
+the units, the values are taken in local-cft's `𝒪[L_w]ˣ` (`LocalField.integerUnitsRep`), whose
+elements are those of `𝒪_w` (`HeightOneSpectrum.mem_integer_adicCompletion_iff`). At a finite
+place given as `Sum.inl w`, instance search does not see through `Place.completion (Sum.inl w)`
+(`Place` is a `def`): the unit-valued proofs go through `Units.coeHom w.completion` and
+`@Eq (w.completion)ˣ`, i.e. through the instances of `w.completion` itself.
+
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., Chapter VIII §1
@@ -74,6 +108,8 @@ idèle group, local factor, coinduced module, Shapiro's lemma, cohomologically t
 @[expose] public noncomputable section
 
 open CategoryTheory
+
+open scoped ValuativeRel
 
 namespace IsGlobalField.IdeleGroup
 
@@ -210,19 +246,434 @@ with the restricted action `localUnits.instMulDistribMulAction`; `U_L(v) = J_L(v
 def localUnitsRep [FiniteDimensional K L] (v : Place K) : Rep ℤ Gal(L/K) :=
   Rep.ofMulDistribMulAction Gal(L/K) (localUnits K L v)
 
+end IsGlobalField.IdeleGroup
+
+/-! ### Local factors are coinduced
+
+The `w`-components of the translates of an idèle `x ∈ J_L(v)`, `g ↦ (g • x)_w`, form a function
+`Gal(L/K) → L_wˣ` which is equivariant for the decomposition group `G_w` acting on `L_wˣ` through
+`G_w ≅ Gal(L_w/K_v)`: `(σ • y)_w = σ_w(y_w)` for `σ ∈ G_w`, where the continuous extension `σ_w` of
+`σ` to `L_w` is the local Galois element restricting to `σ`. Conversely, a `G_w`-equivariant
+function is of this form for a unique `x ∈ J_L(v)`: `Gal(L/K)` acts transitively on the places over
+`v`, and an equivariant function is determined by its values on one `g` for each place `g⁻¹ • w`. -/
+
+namespace IsGlobalField.Place
+
+variable {K L : Type} [Field K] [Field L] [Algebra K L]
+
+/-- `σ_u : L_u ≃+* L_w` transported along an equality of places `u = u'`, for the components of a
+family `x = (x_u)_u`. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:local-factor-induced
+theorem completionEquivOfSMulEq_apply_of_eq (x : ∀ u : Place L, u.completion) {σ : Gal(L/K)}
+    {u u' w : Place L} (hu : u = u') (h : σ • u = w) (h' : σ • u' = w) :
+    completionEquivOfSMulEq σ h (x u) = completionEquivOfSMulEq σ h' (x u') := by
+  subst hu
+  rfl
+
+/-- **Uniqueness of the continuous extension.** For `σ • u = w`, every continuous map
+`f : L_u → L_w` extending `σ : L → L` is `σ_u`: both are continuous and agree on the dense subfield
+`L` (`denseRange_algebraMap`). (Not in NSW; standard.) -/
+-- blueprint: thm:local-factor-induced
+theorem completionEquivOfSMulEq_apply_eq_of_continuous {σ : Gal(L/K)} {u w : Place L}
+    (h : σ • u = w) {f : u.completion → w.completion} (hf : Continuous f)
+    (hfσ : ∀ a : L, f (algebraMap L u.completion a) = algebraMap L w.completion (σ a))
+    (y : u.completion) : completionEquivOfSMulEq σ h y = f y :=
+  congrFun ((denseRange_algebraMap u).equalizer (continuous_completionEquivOfSMulEq σ h) hf
+    (funext fun a ↦ (completionEquivOfSMulEq_algebraMap σ h a).trans (hfσ a).symm)) y
+
+/-- For `L / K` finite Galois and a place `w ∣ v`, every `τ ∈ Gal(L_w / K_v)` is continuous:
+`FinitePlace.continuous_algEquiv_completion` at finite places; at infinite places `τ` is the
+continuous extension `σ̂` of some `σ ∈ G_w`
+(`NumberField.InfinitePlace.decompositionGroupMulEquivGal` is onto). (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:local-factor-induced
+theorem continuous_algEquiv_completion [FiniteDimensional K L] [IsGalois K L] (v : Place K)
+    (w : Place L) [w.LiesOver v] (τ : Gal(w.completion/v.completion)) : Continuous τ := by
+  obtain ⟨rfl⟩ := ‹w.LiesOver v›
+  rcases w with w | w
+  · exact FinitePlace.continuous_algEquiv_completion τ
+  · obtain ⟨σ, rfl⟩ :=
+      (NumberField.InfinitePlace.decompositionGroupMulEquivGal (K := K) w).surjective τ
+    exact AbsoluteValue.Completion.continuous_congr _
+      (NumberField.InfinitePlace.apply_eq_of_mem_stabilizer σ.property)
+
+/-- The characterisation of `restrictGal`: `τ|_L (x) = τ(x)` for `x ∈ L ⊆ L_w`
+(`FinitePlace.restrictDecompositionGroup_commutes` at finite places,
+`NumberField.InfinitePlace.decompositionGroupMulEquivGal_apply` at infinite places). -/
+-- blueprint: thm:local-factor-induced
+theorem restrictGal_commutes [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (v : Place K) (w : Place L) [w.LiesOver v] (τ : Gal(w.completion/v.completion)) (a : L) :
+    algebraMap L w.completion (restrictGal v w τ a) = τ (algebraMap L w.completion a) := by
+  obtain ⟨rfl⟩ := ‹w.LiesOver v›
+  rcases w with w | w
+  · exact FinitePlace.restrictDecompositionGroup_commutes K w τ a
+  · obtain ⟨σ, rfl⟩ :=
+      (NumberField.InfinitePlace.decompositionGroupMulEquivGal (K := K) w).surjective τ
+    have h : restrictGal (comap K (Sum.inr w)) (Sum.inr w)
+        (NumberField.InfinitePlace.decompositionGroupMulEquivGal w σ) = σ :=
+      congrArg Subtype.val (MulEquiv.symm_apply_apply _ σ)
+    rw [h]
+    exact (NumberField.InfinitePlace.decompositionGroupMulEquivGal_apply w σ a).symm
+
+/-- The restriction `τ|_L` of `τ ∈ Gal(L_w / K_v)` fixes `w` (`range_restrictGal`). -/
+-- blueprint: thm:local-factor-induced
+theorem restrictGal_smul [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] (v : Place K)
+    (w : Place L) [w.LiesOver v] (τ : Gal(w.completion/v.completion)) :
+    restrictGal v w τ • w = w :=
+  MulAction.mem_stabilizer_iff.1 (range_restrictGal v w ▸ ⟨τ, rfl⟩ :
+    restrictGal v w τ ∈ decompositionGroup K w)
+
+/-- Every `σ ∈ G_w` is the restriction of some `τ ∈ Gal(L_w / K_v)` (`range_restrictGal`). -/
+-- blueprint: thm:local-factor-induced
+theorem exists_restrictGal_eq [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (v : Place K) (w : Place L) [w.LiesOver v] {σ : Gal(L/K)} (h : σ • w = w) :
+    ∃ τ : Gal(w.completion/v.completion), restrictGal v w τ = σ :=
+  (range_restrictGal v w ▸ MulAction.mem_stabilizer_iff.2 h : σ ∈ (restrictGal v w).range)
+
+/-- The continuous extension to `L_w` of the restriction `τ|_L` of `τ ∈ Gal(L_w / K_v)` is `τ`
+(`completionEquivOfSMulEq_apply_eq_of_continuous`, `continuous_algEquiv_completion`,
+`restrictGal_commutes`). (NSW VIII §1, implicit in `G_𝔓(K|k) = G(K_𝔓|k_𝔭)`.) -/
+-- blueprint: thm:local-factor-induced
+theorem completionEquivOfSMulEq_restrictGal_apply [IsGlobalField K] [FiniteDimensional K L]
+    [IsGalois K L] (v : Place K) (w : Place L) [w.LiesOver v] (τ : Gal(w.completion/v.completion))
+    (h : restrictGal v w τ • w = w) (y : w.completion) :
+    completionEquivOfSMulEq (restrictGal v w τ) h y = τ y :=
+  completionEquivOfSMulEq_apply_eq_of_continuous h (continuous_algEquiv_completion v w τ)
+    (fun a ↦ (restrictGal_commutes v w τ a).symm) y
+
+end IsGlobalField.Place
+
+namespace IsDedekindDomain.HeightOneSpectrum
+
+variable {R : Type*} [CommRing R] [IsDedekindDomain R] {K : Type*} [Field K] [Algebra R K]
+  [IsFractionRing R K]
+
+/-- The integers `𝒪[K_v]` of the valuative relation of the completion `K_v` are its valuation ring
+`𝒪_v = v.adicCompletionIntegers K` (`ValuativeRel.mem_integer_iff_le_one` for Mathlib's
+compatible valuation `Valued.v`). (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:local-factor-induced
+theorem mem_integer_adicCompletion_iff {v : HeightOneSpectrum R} {x : v.adicCompletion K} :
+    x ∈ 𝒪[v.adicCompletion K] ↔ x ∈ v.adicCompletionIntegers K :=
+  (ValuativeRel.mem_integer_iff_le_one Valued.v x).trans (mem_adicCompletionIntegers R K v).symm
+
+end IsDedekindDomain.HeightOneSpectrum
+
+namespace IsGlobalField.FinitePlace
+
+variable {L : Type} [Field L]
+
+/-- A unit `a` of `L_w` which is a unit of the valuation ring `𝒪_w`, as a unit of the integers
+`𝒪[L_w]` of the valuative relation of `L_w` (`mem_integer_adicCompletion_iff`). -/
+-- blueprint: thm:local-factor-induced
+def integerUnitOfMemUnits (w : FinitePlace L) {a : (w.completion)ˣ}
+    (ha : a ∈ w.integers.toSubmonoid.units) : 𝒪[w.completion]ˣ where
+  val := ⟨a, IsDedekindDomain.HeightOneSpectrum.mem_integer_adicCompletion_iff.2
+    (Submonoid.val_mem_of_mem_units _ ha)⟩
+  inv := ⟨↑a⁻¹, IsDedekindDomain.HeightOneSpectrum.mem_integer_adicCompletion_iff.2
+    (Submonoid.inv_val_mem_of_mem_units _ ha)⟩
+  val_inv := Subtype.ext a.mul_inv
+  inv_val := Subtype.ext a.inv_mul
+
+/-- The unit `integerUnitOfMemUnits w ha` of `𝒪[L_w]` is `a`. -/
+-- blueprint: thm:local-factor-induced
+@[simp]
+theorem coe_integerUnitOfMemUnits (w : FinitePlace L) {a : (w.completion)ˣ}
+    (ha : a ∈ w.integers.toSubmonoid.units) :
+    ((integerUnitOfMemUnits w ha : 𝒪[w.completion]) : w.completion) = a :=
+  rfl
+
+end IsGlobalField.FinitePlace
+
+namespace IsGlobalField.IdeleGroup
+
+variable {K L : Type} [Field K] [Field L] [Algebra K L]
+
+/-- For `σ` in the decomposition group of `w` (`σ • w = w`), the `w`-component of `σ • x` is
+`σ_w(x_w)` (`component_smul` transported along `σ⁻¹ • w = w`). -/
+-- blueprint: thm:local-factor-induced
+theorem component_smul_of_smul_eq {σ : Gal(L/K)} {w : Place L} (h : σ • w = w)
+    (x : IdeleGroup L) :
+    (component L w (σ • x) : w.completion) =
+      Place.completionEquivOfSMulEq σ h (component L w x) :=
+  (component_smul σ x w).trans (Place.completionEquivOfSMulEq_apply_of_eq
+    (fun u ↦ (component L u x : u.completion)) (inv_smul_eq_iff.2 h.symm) _ _)
+
+/-- For `σ ∈ G_w` and a continuous `τ : L_w → L_w` extending `σ`, `(σx)_w = τ(x_w)`
+(`component_smul_of_smul_eq`, `Place.completionEquivOfSMulEq_apply_eq_of_continuous`). -/
+-- blueprint: thm:local-factor-induced
+theorem component_smul_eq_of_continuous {σ : Gal(L/K)} {w : Place L} (h : σ • w = w)
+    {τ : w.completion → w.completion} (hτ : Continuous τ)
+    (hτσ : ∀ a : L, τ (algebraMap L w.completion a) = algebraMap L w.completion (σ a))
+    (x : IdeleGroup L) : (component L w (σ • x) : w.completion) = τ (component L w x) :=
+  (component_smul_of_smul_eq h x).trans
+    (Place.completionEquivOfSMulEq_apply_eq_of_continuous h hτ hτσ _)
+
+/-- For `τ ∈ Gal(L_w / K_v)`, the `w`-component of `τ|_L • x` is `τ(x_w)`. (NSW VIII §1, implicit
+in `I_K(𝔭) = Ind_G^{G_𝔭}(K_𝔭ˣ)`.) -/
+-- blueprint: thm:local-factor-induced
+theorem component_restrictGal_smul [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (v : Place K) (w : Place L) [w.LiesOver v] (τ : Gal(w.completion/v.completion))
+    (x : IdeleGroup L) : component L w (Place.restrictGal v w τ • x) = τ • component L w x :=
+  Units.ext (component_smul_eq_of_continuous (Place.restrictGal_smul v w τ)
+    (Place.continuous_algEquiv_completion v w τ)
+    (fun a ↦ (Place.restrictGal_commutes v w τ a).symm) x)
+
+/-- An idèle concentrated at the places over `v` with prescribed components there: for every
+family `y = (y_u)_u` of units, some `x ∈ J_L(v)` has `x_u = y_u` at every `u ∣ v` (and `x_u = 1`
+elsewhere; there are finitely many `u ∣ v`, `Place.finite_comap_eq`). (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:local-factor-induced
+theorem exists_mem_localFactor_forall_component_eq [FiniteDimensional K L] (v : Place K)
+    (y : ∀ u : Place L, (u.completion)ˣ) :
+    ∃ x ∈ localFactor K L v, ∀ u : Place L, u.comap K = v → component L u x = y u := by
+  classical
+  let y' : ∀ u : Place L, (u.completion)ˣ := fun u ↦ if u.comap K = v then y u else 1
+  have hy' : ∀ᶠ u in Filter.cofinite, y' u ∈ (Submonoid.ofClass u.integers).units := by
+    filter_upwards [(Place.finite_comap_eq (L := L) v).compl_mem_cofinite] with u hu
+    have h1 : y' u = 1 := ite_eq_right hu
+    rw [h1]
+    exact one_mem _
+  let x : IdeleGroup L := RestrictedProduct.mkUnit y' hy'
+  have hx (u : Place L) : component L u x = y' u := Units.ext rfl
+  exact ⟨x, mem_localFactor_iff.2 fun u hu ↦ (hx u).trans (ite_eq_right hu),
+    fun u hu ↦ (hx u).trans (ite_eq_left hu)⟩
+
+/-- An idèle `x ∈ J_L(v)` all of whose translates `g • x` have trivial `w`-component, for a place
+`w ∣ v`, is trivial: every place `u ∣ v` is `g⁻¹ • w` for some `g`
+(`Place.exists_smul_eq_of_comap_eq`), and `(g • x)_w = g_u(x_u)`. -/
+-- blueprint: thm:local-factor-induced
+theorem eq_one_of_forall_component_smul_eq_one [FiniteDimensional K L] [IsGalois K L]
+    {v : Place K} {w : Place L} [w.LiesOver v] {x : IdeleGroup L} (hx : x ∈ localFactor K L v)
+    (h : ∀ g : Gal(L/K), component L w (g • x) = 1) : x = 1 := by
+  have hc (u : Place L) : component L u x = 1 := by
+    by_cases hu : u.comap K = v
+    · obtain ⟨σ, rfl⟩ :=
+        Place.exists_smul_eq_of_comap_eq w u (‹w.LiesOver v›.comap_eq.trans hu.symm)
+      have := congrArg Units.val (h σ⁻¹)
+      rw [component_smul, Units.val_one, map_eq_one_iff _ (RingEquiv.injective _), inv_inv]
+        at this
+      exact Units.ext this
+    · exact mem_localFactor_iff.1 hx u hu
+  exact Units.ext (Subtype.ext (funext fun u ↦ congrArg Units.val (hc u)))
+
+/-- **Equivariant functions come from `J_L(v)`.** Let `w ∣ v`. A function `f : Gal(L/K) → L_wˣ`
+with `f(σg) = σ_w(f(g))` for every `σ ∈ G_w` is `g ↦ (g • x)_w` for some `x ∈ J_L(v)`: choose for
+each `u ∣ v` some `g_u` with `g_u⁻¹ • w = u` and put `x_u = (g_u⁻¹)_w(f(g_u))`; then
+`(σ • x)_w = (σ g_u⁻¹)_w(f(g_u)) = f(σ)` for `u = σ⁻¹ • w`, as `σ g_u⁻¹ ∈ G_w`. (NSW VIII §1:
+`I_K(𝔭) = ∏_{σ ∈ G/G_𝔭} K_{σ𝔓}ˣ`.) -/
+-- blueprint: thm:local-factor-induced
+theorem exists_mem_localFactor_forall_component_smul_eq [FiniteDimensional K L] [IsGalois K L]
+    (v : Place K) (w : Place L) [w.LiesOver v] (f : Gal(L/K) → (w.completion)ˣ)
+    (hf : ∀ (σ : Gal(L/K)) (h : σ • w = w) (g : Gal(L/K)),
+      (f (σ * g) : w.completion) = Place.completionEquivOfSMulEq σ h (f g)) :
+    ∃ x ∈ localFactor K L v, ∀ g : Gal(L/K), component L w (g • x) = f g := by
+  classical
+  -- for each place `u` over `v`, an element `g u` with `(g u)⁻¹ • w = u`
+  have hex (u : Place L) : ∃ g : Gal(L/K), u.comap K = v → g⁻¹ • w = u := by
+    by_cases hu : u.comap K = v
+    · obtain ⟨g, hg⟩ :=
+        Place.exists_smul_eq_of_comap_eq w u (‹w.LiesOver v›.comap_eq.trans hu.symm)
+      exact ⟨g⁻¹, fun _ ↦ by rwa [inv_inv]⟩
+    · exact ⟨1, fun h ↦ (hu h).elim⟩
+  choose g hg using hex
+  obtain ⟨x, hx, hxc⟩ := exists_mem_localFactor_forall_component_eq v fun u ↦
+    if hu : u.comap K = v then
+      Units.map (Place.completionEquivOfSMulEq (g u)⁻¹ (hg u hu) : _ →* _) (f (g u))
+    else 1
+  refine ⟨x, hx, fun σ ↦ Units.ext ?_⟩
+  have hu : (σ⁻¹ • w).comap K = v := (Place.comap_smul _ _).trans ‹w.LiesOver v›.comap_eq
+  have hσ : (σ * (g (σ⁻¹ • w))⁻¹) • w = w := by rw [mul_smul, hg _ hu, smul_inv_smul]
+  rw [component_smul, hxc _ hu, dite_eq_left hu, Units.coe_map, MonoidHom.coe_ofClass,
+    ← RingEquiv.trans_apply, Place.completionEquivOfSMulEq_trans, ← hf _ hσ, inv_mul_cancel_right]
+
+/-- The unit version of `exists_mem_localFactor_forall_component_smul_eq`: if moreover `f` takes
+values in `𝒪_wˣ`, then `x ∈ U_L(v)`, since `x_u = (g⁻¹ • g • x)_u` with `g • u = w` and `g⁻¹` maps
+`𝒪_wˣ` to `𝒪_uˣ` (`component_smul_mem_units`). -/
+-- blueprint: thm:local-factor-induced
+theorem exists_mem_localUnits_forall_component_smul_eq [FiniteDimensional K L] [IsGalois K L]
+    (v : Place K) (w : Place L) [w.LiesOver v] (f : Gal(L/K) → (w.completion)ˣ)
+    (hf : ∀ (σ : Gal(L/K)) (h : σ • w = w) (g : Gal(L/K)),
+      (f (σ * g) : w.completion) = Place.completionEquivOfSMulEq σ h (f g))
+    (hfu : ∀ g, f g ∈ w.integers.toSubmonoid.units) :
+    ∃ x ∈ localUnits K L v, ∀ g : Gal(L/K), component L w (g • x) = f g := by
+  obtain ⟨x, hx, hxf⟩ := exists_mem_localFactor_forall_component_smul_eq v w f hf
+  refine ⟨x, mem_localUnits_iff.2 ⟨hx, fun u hu ↦ ?_⟩, hxf⟩
+  obtain ⟨σ, rfl⟩ :=
+    Place.exists_smul_eq_of_comap_eq w u (‹w.LiesOver v›.comap_eq.trans hu.symm)
+  have := component_smul_mem_units σ (x := σ⁻¹ • x) (w := σ • w)
+    (by rw [inv_smul_smul, hxf]; exact hfu σ⁻¹)
+  rwa [smul_inv_smul] at this
+
+variable (K L)
+
+/-- The map `J_L(v) → Coind(L_wˣ)`, `x ↦ (g ↦ (g • x)_w)`, for a place `w ∣ v`: its values are
+`G_w`-equivariant functions for the action of `Gal(L_w / K_v)` through the restriction
+`Place.restrictGal v w` (`component_restrictGal_smul`), and it is a bijection
+(`localFactorToCoind_bijective`). Pinned by `localFactorToCoind_apply`. (NSW VIII §1:
+`I_K(𝔭) = Ind_G^{G_𝔭}(K_𝔭ˣ)`.) -/
+-- blueprint: thm:local-factor-induced
+def localFactorToCoind [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] (v : Place K)
+    (w : Place L) [w.LiesOver v] :
+    Additive (localFactor K L v) →ₗ[ℤ]
+      Representation.coindV (Place.restrictGal v w)
+        (Rep.ofAlgebraAutOnUnits v.completion w.completion).ρ :=
+  LinearMap.codRestrict _ (AddMonoidHom.toIntLinearMap
+    { toFun x g := Additive.ofMul
+        (component L w (g • ((Additive.toMul x : localFactor K L v) : IdeleGroup L)))
+      map_zero' := funext fun g ↦ congrArg Additive.ofMul
+        ((congrArg (component L w) (smul_one g)).trans (map_one _))
+      map_add' _ _ := funext fun g ↦ congrArg Additive.ofMul
+        ((congrArg (component L w) (smul_mul' g _ _)).trans (map_mul _ _ _)) })
+    fun _ τ _ ↦ congrArg Additive.ofMul ((congrArg (component L w) (mul_smul _ _ _)).trans
+      (component_restrictGal_smul v w τ _))
+
+/-- `localFactorToCoind` on components: the value at `g` of the image of `x` is `(g • x)_w`. -/
+-- blueprint: thm:local-factor-induced
+theorem localFactorToCoind_apply [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (v : Place K) (w : Place L) [w.LiesOver v] (x : Additive (localFactor K L v)) (g : Gal(L/K)) :
+    (localFactorToCoind K L v w x).val g =
+      Additive.ofMul
+        (component L w (g • ((Additive.toMul x : localFactor K L v) : IdeleGroup L))) :=
+  rfl
+
+/-- `localFactorToCoind` is bijective: injective by `eq_one_of_forall_component_smul_eq_one`,
+surjective by `exists_mem_localFactor_forall_component_smul_eq`, a `Gal(L_w / K_v)`-equivariant
+function being `G_w`-equivariant for the continuous extensions `σ_w = τ` of `σ = τ|_L`
+(`Place.completionEquivOfSMulEq_restrictGal_apply`). (NSW VIII §1.) -/
+-- blueprint: thm:local-factor-induced
+theorem localFactorToCoind_bijective [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (v : Place K) (w : Place L) [w.LiesOver v] :
+    Function.Bijective (localFactorToCoind K L v w) := by
+  refine ⟨(injective_iff_map_eq_zero _).2 fun x hx ↦ ?_, fun f ↦ ?_⟩
+  · have h (g : Gal(L/K)) :
+        component L w (g • ((Additive.toMul x : localFactor K L v) : IdeleGroup L)) = 1 :=
+      congrArg Additive.toMul (congrFun (congrArg Subtype.val hx) g)
+    exact congrArg Additive.ofMul
+      (Subtype.ext (eq_one_of_forall_component_smul_eq_one (Additive.toMul x).property h))
+  · have hf (σ : Gal(L/K)) (h : σ • w = w) (g : Gal(L/K)) :
+        ((Additive.toMul (f.val (σ * g)) : (w.completion)ˣ) : w.completion) =
+          Place.completionEquivOfSMulEq σ h (Additive.toMul (f.val g) : (w.completion)ˣ) := by
+      obtain ⟨τ, rfl⟩ := Place.exists_restrictGal_eq v w h
+      rw [Place.completionEquivOfSMulEq_restrictGal_apply, f.property τ g]
+      rfl
+    obtain ⟨x, hx, hxf⟩ := exists_mem_localFactor_forall_component_smul_eq v w
+      (fun g ↦ Additive.toMul (f.val g)) hf
+    exact ⟨Additive.ofMul ⟨x, hx⟩, Subtype.ext (funext fun g ↦ congrArg Additive.ofMul (hxf g))⟩
+
 /-- **Local factors are coinduced**: `J_L(v) ≅ Coind (L_wˣ)` for the chosen place `w = over L v`,
 coinduced along the restriction `Gal(L_w/K_v) → Gal(L/K)` (orbit–stabiliser
-`G / G_w ≅ {w' ∣ v}`). (NSW VIII §1: `I_K(𝔭) = Ind_G^{G_𝔭}(K_𝔭ˣ)`; hard node 2 (a).) -/
+`G / G_w ≅ {w' ∣ v}`). The isomorphism is `localFactorToCoind`, `x ↦ (g ↦ (g • x)_w)`, which is
+`Gal(L/K)`-equivariant: `(h • g • x)_w = ((h g) • x)_w`. Pinned by
+`localFactorRepIsoCoind_hom_apply`. (NSW VIII §1: `I_K(𝔭) = Ind_G^{G_𝔭}(K_𝔭ˣ)`; hard node 2 (a).
+Deviation: the coinduction is along the injective `Place.restrictGal v w` with image `G_w`, not
+along `G_w ↪ Gal(L/K)`.) -/
 -- blueprint: thm:local-factor-induced
 def localFactorRepIsoCoind [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
     (v : Place K) :
     localFactorRep K L v ≅
       Rep.coind (Place.restrictGal v (Place.over L v))
         (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) :=
-  sorry
+  Rep.mkIso <| .mk (.ofBijective _ (localFactorToCoind_bijective K L v (Place.over L v))) fun g ↦
+    LinearMap.ext fun _ ↦ Subtype.ext <| funext fun h ↦
+      congrArg Additive.ofMul (congrArg (component L _) (mul_smul h g _).symm)
+
+/-- `localFactorRepIsoCoind` on components: `x ↦ (g ↦ (g • x)_w)` for `w = over L v`. -/
+-- blueprint: thm:local-factor-induced
+theorem localFactorRepIsoCoind_hom_apply [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (v : Place K) (x : localFactorRep K L v) (g : Gal(L/K)) :
+    ((localFactorRepIsoCoind K L v).hom.hom x).val g =
+      Additive.ofMul (component L (Place.over L v)
+        (g • ((Additive.toMul x : localFactor K L v) : IdeleGroup L))) :=
+  rfl
+
+/-- The map `U_L(v) → Coind(𝒪_wˣ)`, `x ↦ (g ↦ (g • x)_w)`, for a finite place `w` of `L` over
+`v = w|_K`, with values in the units of the integers `𝒪[L_w]` of the valuative relation of `L_w`
+(`FinitePlace.integerUnitOfMemUnits`; `g • x ∈ U_L(v)`, `smul_mem_localUnits`); the values are
+equivariant for `Gal(L_w / K_v)` acting through `FinitePlace.restrictDecompositionGroup`
+(`component_smul_eq_of_continuous`). Pinned by `localUnitsToCoind_apply`. (NSW VIII §1, the
+analogue for `U_K(𝔭)` of `I_K(𝔭) = Ind_G^{G_𝔭}(K_𝔭ˣ)`.) -/
+-- blueprint: thm:local-factor-induced
+def localUnitsToCoind [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (w : FinitePlace L) :
+    Additive (localUnits K L (Sum.inl (w.comap K))) →ₗ[ℤ]
+      Representation.coindV ((Place.decompositionGroup K (Sum.inl w)).subtype.comp
+          (FinitePlace.restrictDecompositionGroup K w))
+        (LocalField.integerUnitsRep (w.comap K).completion w.completion).ρ :=
+  LinearMap.codRestrict _ (AddMonoidHom.toIntLinearMap
+    { toFun x g := Additive.ofMul (FinitePlace.integerUnitOfMemUnits w
+        ((mem_localUnits_iff.1 (smul_mem_localUnits g (Additive.toMul x).property)).2
+          (Sum.inl w) rfl))
+      map_zero' := funext fun g ↦ congrArg Additive.ofMul <| Units.ext <| Subtype.ext <|
+        (congrArg ((Units.coeHom w.completion).comp (component L (Sum.inl w))) (smul_one g)).trans
+          (map_one _)
+      map_add' _ _ := funext fun g ↦ congrArg Additive.ofMul <| Units.ext <| Subtype.ext <|
+        (congrArg ((Units.coeHom w.completion).comp (component L (Sum.inl w)))
+          (smul_mul' g _ _)).trans (map_mul _ _ _) })
+    fun x τ g ↦ congrArg Additive.ofMul <| Units.ext <| Subtype.ext <|
+      (congrArg ((Units.coeHom w.completion).comp (component L (Sum.inl w)))
+        (mul_smul (FinitePlace.restrictDecompositionGroup K w τ : Gal(L/K)) g
+          ((Additive.toMul x : localUnits K L _) : IdeleGroup L))).trans
+        (component_smul_eq_of_continuous
+          (MulAction.mem_stabilizer_iff.1 (FinitePlace.restrictDecompositionGroup K w τ).property)
+          (FinitePlace.continuous_algEquiv_completion τ)
+          (fun a ↦ (FinitePlace.restrictDecompositionGroup_commutes K w τ a).symm) _)
+
+/-- `localUnitsToCoind` on components: the value at `g` of the image of `x` is `(g • x)_w`, as an
+element of `L_w`. -/
+-- blueprint: thm:local-factor-induced
+theorem localUnitsToCoind_apply [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (w : FinitePlace L) (x : Additive (localUnits K L (Sum.inl (w.comap K))))
+    (g : Gal(L/K)) :
+    ((Additive.toMul ((localUnitsToCoind K L w x).val g) : 𝒪[w.completion]ˣ) : w.completion) =
+      Units.coeHom w.completion (component L (Sum.inl w)
+        (g • ((Additive.toMul x : localUnits K L _) : IdeleGroup L))) :=
+  rfl
+
+/-- `localUnitsToCoind` is bijective: injective by `eq_one_of_forall_component_smul_eq_one`,
+surjective by `exists_mem_localUnits_forall_component_smul_eq`, the continuous extension of
+`τ|_L` being `τ` (`Place.completionEquivOfSMulEq_apply_eq_of_continuous`,
+`FinitePlace.continuous_algEquiv_completion`) and `Gal(L_w / K_v) → G_w` onto
+(`FinitePlace.decompositionGroupMulEquivGal`). (NSW VIII §1.) -/
+-- blueprint: thm:local-factor-induced
+theorem localUnitsToCoind_bijective [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (w : FinitePlace L) : Function.Bijective (localUnitsToCoind K L w) := by
+  have : Place.LiesOver (Sum.inl w : Place L) (Sum.inl (w.comap K)) := ⟨rfl⟩
+  refine ⟨(injective_iff_map_eq_zero _).2 fun x hx ↦ ?_, fun f ↦ ?_⟩
+  · have h (g : Gal(L/K)) : @Eq (w.completion)ˣ
+        (component L (Sum.inl w) (g • ((Additive.toMul x : localUnits K L _) : IdeleGroup L))) 1 :=
+      Units.ext (α := w.completion)
+        (congrArg (fun u : 𝒪[w.completion]ˣ ↦ ((u : 𝒪[w.completion]) : w.completion))
+          (congrArg Additive.toMul (congrFun (congrArg Subtype.val hx) g)))
+    exact congrArg Additive.ofMul (Subtype.ext (eq_one_of_forall_component_smul_eq_one
+      (v := Sum.inl (w.comap K)) (w := Sum.inl w)
+      (mem_localUnits_iff.1 (Additive.toMul x).property).1 h))
+  · let f' : Gal(L/K) → (w.completion)ˣ := fun g ↦
+      Units.map (𝒪[w.completion].subtype : 𝒪[w.completion] →* w.completion)
+        (Additive.toMul (f.val g))
+    refine (exists_mem_localUnits_forall_component_smul_eq (Sum.inl (w.comap K)) (Sum.inl w) f'
+      (fun σ h g ↦ ?_) (fun g ↦ ?_)).elim fun x ⟨hx, hxf⟩ ↦ ⟨Additive.ofMul ⟨x, hx⟩,
+        Subtype.ext <| funext fun g ↦ congrArg Additive.ofMul <| Units.ext <| Subtype.ext <|
+          congrArg (Units.coeHom w.completion) (hxf g)⟩
+    · obtain ⟨τ, rfl⟩ : ∃ τ, (FinitePlace.restrictDecompositionGroup K w τ : Gal(L/K)) = σ :=
+        ⟨FinitePlace.decompositionGroupMulEquivGal K w ⟨σ, MulAction.mem_stabilizer_iff.2 h⟩,
+          congrArg Subtype.val (MulEquiv.ofBijective_apply_symm_apply _ _)⟩
+      exact (congrArg (fun a ↦ ((Additive.toMul a : 𝒪[w.completion]ˣ) : 𝒪[w.completion]) :
+          _ → w.completion) (f.property τ g)).trans
+        (Place.completionEquivOfSMulEq_apply_eq_of_continuous h
+          (FinitePlace.continuous_algEquiv_completion τ)
+          (fun a ↦ (FinitePlace.restrictDecompositionGroup_commutes K w τ a).symm) _).symm
+    · exact Submonoid.mem_units_of_val_mem_inv_val_mem w.integers.toSubmonoid (x := f' g)
+        (IsDedekindDomain.HeightOneSpectrum.mem_integer_adicCompletion_iff.1
+          (Additive.toMul (f.val g)).val.property)
+        (IsDedekindDomain.HeightOneSpectrum.mem_integer_adicCompletion_iff.1
+          (Additive.toMul (f.val g)).inv.property)
 
 /-- **Local units are coinduced**: for a finite place `w` of `L` over `v = w|_K`,
-`U_L(v) ≅ Coind (𝒪_wˣ)` along the restriction `Gal(L_w/K_v) → Gal(L/K)`. -/
+`U_L(v) ≅ Coind (𝒪_wˣ)` along the restriction `Gal(L_w/K_v) → Gal(L/K)`. The isomorphism is
+`localUnitsToCoind`, `x ↦ (g ↦ (g • x)_w)`. Pinned by `localUnitsRepIsoCoind_hom_apply`. (NSW
+VIII §1 before (8.1.2), the analogue for `U_K(𝔭)` of `I_K(𝔭) = Ind_G^{G_𝔭}(K_𝔭ˣ)`; hard node 2
+(a). Deviation: the coinduction is along the
+injective `G_w.subtype ∘ FinitePlace.restrictDecompositionGroup` with image `G_w`, and `𝒪_wˣ` is
+local-cft's `LocalField.integerUnitsRep`, the units of the integers `𝒪[L_w]` of the valuative
+relation, which are those of `𝒪_w`.) -/
 -- blueprint: thm:local-factor-induced
 def localUnitsRepIsoCoind [IsGlobalField K] [IsGlobalField L] [FiniteDimensional K L]
     [IsGalois K L] (w : FinitePlace L) :
@@ -230,7 +681,21 @@ def localUnitsRepIsoCoind [IsGlobalField K] [IsGlobalField L] [FiniteDimensional
       Rep.coind ((Place.decompositionGroup K (Sum.inl w)).subtype.comp
           (FinitePlace.restrictDecompositionGroup K w))
         (LocalField.integerUnitsRep (w.comap K).completion w.completion) :=
-  sorry
+  Rep.mkIso <| .mk (.ofBijective _ (localUnitsToCoind_bijective K L w)) fun g ↦
+    LinearMap.ext fun _ ↦ Subtype.ext <| funext fun h ↦ congrArg Additive.ofMul <|
+      Units.ext <| Subtype.ext <|
+        congrArg ((Units.coeHom w.completion).comp (component L (Sum.inl w))) (mul_smul h g _).symm
+
+/-- `localUnitsRepIsoCoind` on components: `x ↦ (g ↦ (g • x)_w)`, as elements of `L_w`. -/
+-- blueprint: thm:local-factor-induced
+theorem localUnitsRepIsoCoind_hom_apply [IsGlobalField K] [IsGlobalField L] [FiniteDimensional K L]
+    [IsGalois K L] (w : FinitePlace L) (x : localUnitsRep K L (Sum.inl (w.comap K)))
+    (g : Gal(L/K)) :
+    ((Additive.toMul (((localUnitsRepIsoCoind K L w).hom.hom x).val g) : 𝒪[w.completion]ˣ) :
+        w.completion) =
+      Units.coeHom w.completion (component L (Sum.inl w)
+        (g • ((Additive.toMul x : localUnits K L _) : IdeleGroup L))) :=
+  rfl
 
 /-- **Shapiro for local factors**: `H^q(G, J_L(v)) ≅ H^q(Gal(L_w/K_v), L_wˣ)` for `q ≥ 0` (`w` the
 chosen place over `v`). (NSW VIII §1 before (8.1.2).) -/
