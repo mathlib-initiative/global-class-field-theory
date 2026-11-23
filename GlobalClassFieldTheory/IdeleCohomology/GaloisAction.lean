@@ -46,9 +46,12 @@ local norms.
   `𝔸_K → 𝔸_L` and `J_K → J_L` are injective, continuous and extend `K → L`; on the way
   `IsGlobalField.Place.algebraMap_mem_integers_of_liesOver` (`K_v → L_w` maps `𝒪_v` into `𝒪_w`)
   and `IsGlobalField.Place.tendsto_comap_cofinite` (`w ↦ w|_K` has finite fibres).
-* `IsGlobalField.AdeleRing.galAction_apply`, `IsGlobalField.AdeleRing.smul_apply`,
-  `IsGlobalField.AdeleRing.continuous_galAction`,
-  `IsGlobalField.IdeleGroup.galAction_principalSubgroup`: the Galois action.
+* `IsGlobalField.AdeleRing.galAction_apply`, `IsGlobalField.AdeleRing.smul_apply`: the Galois
+  action componentwise.
+* `IsGlobalField.AdeleRing.continuous_galAction`, `IsGlobalField.IdeleGroup.continuous_galAction`
+  (and the instances `IsGlobalField.AdeleRing.instContinuousConstSMul`,
+  `IsGlobalField.IdeleGroup.instContinuousConstSMul`): `Gal(L/K)` acts on `𝔸_L` and `J_L` by
+  homeomorphisms; `IsGlobalField.IdeleGroup.galAction_principalSubgroup`: it preserves `Lˣ`.
 * `IsGlobalField.AdeleRing.smul_algebraMap`, `IsGlobalField.IdeleGroup.smul_unitEmbedding`: it
   extends the action on `L` (on `Lˣ`); `IsGlobalField.IdeleClassGroup.smul_mk`: the action on
   `C_L` on representatives.
@@ -96,6 +99,10 @@ On `J_L = 𝔸_Lˣ` the action is Mathlib's `Units.mulDistribMulActionRight`; it
 idèle of `x ∈ Lˣ` to that of `σ x` (`IdeleGroup.smul_unitEmbedding`, because each `σ_v` extends
 `σ`), so each `σ` descends to `C_L = J_L / Lˣ` by `QuotientGroup.map`, and the action axioms on
 `C_L` are those on `J_L`, checked on representatives (`IdeleClassGroup.smul_mk` is `rfl`).
+Each `σ` acts continuously on `𝔸_L`, as a restricted-product map of continuous maps
+(`RestrictedProduct.mapAlong_continuous`, as for `AdeleRing.continuous_map`), hence on `J_L`
+(`Units.continuous_iff`); these are the `ContinuousConstSMul` instances, so that Mathlib's
+`Homeomorph.smul σ` is the homeomorphism of `σ`.
 The generic ingredients (`WithVal.uniformContinuous_congr`,
 `IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr`,
 `AbsoluteValue.Completion.congr_algebraMap`, `ValuationSubring.comap_eq_of_smul_eq`,
@@ -613,19 +620,60 @@ abbrev IdeleClassGroup.galRep [IsGlobalField L] : Rep ℤ Gal(L/K) :=
 
 variable {K L}
 
-/-- Each `σ ∈ Gal(L/K)` acts on `𝔸_L` by a homeomorphism (it permutes the places and is an isometry
-`L_w → L_{σw}`). (NSW VIII §1.) -/
+/-- Each `σ ∈ Gal(L/K)` acts continuously on `𝔸_L`, hence by a homeomorphism with inverse the
+action of `σ⁻¹` (`AdeleRing.instContinuousConstSMul`, Mathlib's `Homeomorph.smul`): `σ` permutes
+the places, and `σ_w : L_w → L_{σw}` is continuous and maps `𝒪_w` into `𝒪_{σw}`. By construction
+`x ↦ σ • x` is Mathlib's `RestrictedProduct.mapAlong` along the bijection `w ↦ σ⁻¹ w` of the
+places (injective, so it tends to the cofinite filter along the cofinite filter) of the continuous
+maps `σ_{σ⁻¹ w} : L_{σ⁻¹ w} → L_w` (`Place.continuous_completionEquivOfSMulEq`), which map
+`𝒪_{σ⁻¹ w}` into `𝒪_w` (`Place.completionEquivOfSMulEq_mem_integers`), and such a map is
+continuous (`RestrictedProduct.mapAlong_continuous`). (NSW VIII §1, implicit in "the idèle group
+`I_K` is then a `G`-module".) -/
 -- blueprint: thm:idele-galois-action-continuous
 theorem AdeleRing.continuous_galAction (σ : Gal(L/K)) :
     Continuous (fun x : AdeleRing L => σ • x) :=
-  sorry
+  RestrictedProduct.mapAlong_continuous (fun v : Place L => v.completion)
+    (fun v : Place L => v.completion) (fun w => σ⁻¹ • w) (MulAction.injective σ⁻¹).tendsto_cofinite
+    (fun w => Place.completionEquivOfSMulEq σ (smul_inv_smul σ w))
+    (Filter.Eventually.of_forall fun _ _ hx => Place.completionEquivOfSMulEq_mem_integers σ _ hx)
+    fun _ => Place.continuous_completionEquivOfSMulEq σ _
 
-/-- The Galois action preserves the principal idèles: `σ(Lˣ) = Lˣ`. -/
+/-- `Gal(L/K)` acts on `𝔸_L` by homeomorphisms (`AdeleRing.continuous_galAction`): the
+homeomorphism of `σ` is Mathlib's `Homeomorph.smul σ : 𝔸_L ≃ₜ 𝔸_L`. -/
+-- blueprint: thm:idele-galois-action-continuous
+instance AdeleRing.instContinuousConstSMul : ContinuousConstSMul Gal(L/K) (AdeleRing L) :=
+  ⟨AdeleRing.continuous_galAction⟩
+
+/-- Each `σ ∈ Gal(L/K)` acts continuously on `J_L`, hence by a homeomorphism: Mathlib's topology
+on `J_L = 𝔸_Lˣ` is induced by `x ↦ (x, x⁻¹)` (`Units.continuous_iff`), and the unit `σ • x` has
+underlying adèle `σ • ↑x` and inverse `σ • ↑x⁻¹` (`Units.mulDistribMulActionRight`), both
+continuous in `x` by `AdeleRing.continuous_galAction`. (NSW VIII §1, implicit.) -/
+-- blueprint: thm:idele-galois-action-continuous
+theorem IdeleGroup.continuous_galAction (σ : Gal(L/K)) :
+    Continuous (fun x : IdeleGroup L => σ • x) :=
+  Units.continuous_iff.2 ⟨(AdeleRing.continuous_galAction σ).comp Units.continuous_val,
+    (AdeleRing.continuous_galAction σ).comp Units.continuous_coe_inv⟩
+
+/-- `Gal(L/K)` acts on `J_L` by homeomorphisms (`IdeleGroup.continuous_galAction`): the
+homeomorphism of `σ` is Mathlib's `Homeomorph.smul σ : J_L ≃ₜ J_L`. -/
+-- blueprint: thm:idele-galois-action-continuous
+instance IdeleGroup.instContinuousConstSMul : ContinuousConstSMul Gal(L/K) (IdeleGroup L) :=
+  ⟨IdeleGroup.continuous_galAction⟩
+
+/-- The Galois action preserves the principal idèles: `σ(Lˣ) = Lˣ`. It maps the principal idèle of
+`x ∈ Lˣ` to that of `σ x` (`IdeleGroup.smul_unitEmbedding`), so `σ(Lˣ) ⊆ Lˣ`; and the principal
+idèle of `x` is the image of that of `σ⁻¹ x`, so `Lˣ ⊆ σ(Lˣ)`. (NSW VIII §1, implicit: `Lˣ` is a
+`G`-submodule of `J_L`, so that `C_L = J_L / Lˣ` is a `G`-module.) -/
 -- blueprint: thm:idele-galois-action-continuous
 theorem IdeleGroup.galAction_principalSubgroup [IsGlobalField L] (σ : Gal(L/K)) :
     (IdeleGroup.principalSubgroup L).map (MulDistribMulAction.toMonoidHom (IdeleGroup L) σ) =
-      IdeleGroup.principalSubgroup L :=
-  sorry
+      IdeleGroup.principalSubgroup L := by
+  refine le_antisymm ?_ fun y hy => ?_
+  · rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
+    exact ⟨σ • x, (IdeleGroup.smul_unitEmbedding σ x).symm⟩
+  · obtain ⟨x, rfl⟩ := hy
+    exact ⟨_, ⟨σ⁻¹ • x, rfl⟩, by
+      rw [MulDistribMulAction.toMonoidHom_apply, IdeleGroup.smul_unitEmbedding, smul_inv_smul]⟩
 
 variable (K L)
 
