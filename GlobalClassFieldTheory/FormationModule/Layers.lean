@@ -68,8 +68,9 @@ map `C_{F_W} → C_{F_W}` along the identity is the identity (restriction). The 
 follow by local-cft's `ModuleCat.hom_apply_eq_of_inv_comp_eq`. The squares are separate lemmas whose
 statements take the instances of the tower `F_U ⊆ F_V ⊆ F_W` from proof terms
 (`SeparableClosure.isScalarTower_fixedField_fixedField`, ...): the pinned pointwise statements,
-whose `haveI`s are found by instance search, already use about half of the default heartbeat
-budget, which the square proofs would exceed.
+whose `haveI`s and `galoisMap` instances are found by instance search, already cost about 108k
+(inflation) and 60k (restriction) of the default 200k heartbeats, which a theorem's statement and
+proof share; proved inline, the inflation square takes its theorem to the limit (196k measured).
 
 ## References
 

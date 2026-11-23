@@ -139,3 +139,22 @@ notes: |
     `sorryAx` at all; `instIsNonarchimedeanLocalFieldAdicCompletion` is not in the closure), hence `\leanok` now.
   - No strict marker, no `erw`, no `change`/`convert`/`show` tactic, no `set_option`; the module still carries no
     marker.
+  Validation (branch, main @8c800c1 + gcft-296, commit 022dd27): `lake build` green (11032 jobs, 0 own-module
+  warnings); `#print axioms` of the node's 7 names `[propext, Classical.choice, Quot.sound]`; `#lint in
+  GlobalClassFieldTheory.FormationModule.Layers` 0 errors (16 declarations); `blueprint_dag_check.py` OK and `--lean`
+  OK (1203 `\leanok` names = 282 + 921); `blueprint_uses_walk.py`: 0 real unreachable pairs (the 6 aux-cache
+  artifacts and the 5 upstream names unknown to the probe are main's), `--decl` on the 7 names: every hit same-node,
+  direct or reachable-only (`def:idele-class-rep` direct through the new proof edge); `--deep`: no pair involves this
+  node; blueprint PDF 77 pages, 0 undefined references, 178 overfull boxes = main @8c800c1's (identical widths);
+  census 122 -> 120.
+  Merged with main @91f45ed (gcft-174-s-idele-cohomology), merge commit 037b58c: conflicts in generated files only
+  (dashboard/SUMMARY.md regenerated, scripts/.sorry-baseline re-set on the merged tree after lake build: 119 = main's
+  121 - 2; the SUMMARY diff against main is exactly this task's, total 121 -> 119, FormationModule.Layers 3 -> 1);
+  TechDebt.md byte-identical to main's (untouched here), content.tex and upstream-suggestions.md auto-merged
+  (different nodes / sections), no .lean conflict. Merged-tree validation: `lake build` green (11032 jobs, 0
+  own-module warnings); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 119 <= 119, dashboard fresh,
+  aggregator OK, AXIOM SWEEP 2528 project decls / 127 sorryAx, anchoring OK, naming lint OK, 0 own-module warnings,
+  0 strict, pins OK); the 7 names `[propext, Classical.choice, Quot.sound]`; `#lint` 0 errors; `blueprint_dag_check.py
+  --lean` OK (140 `\leanok` nodes = main's 139 + this node; 1236 names = 283 + 953); `blueprint_uses_walk.py` 0 real
+  unreachable pairs (6 aux-cache artifacts and the 5 unknown upstream names, all main's); blueprint PDF 77 pages, 0
+  undefined references, 178 overfull boxes = main @91f45ed's (identical widths).
