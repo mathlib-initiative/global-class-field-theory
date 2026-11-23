@@ -9,6 +9,8 @@ public import GlobalClassFieldTheory.Galois.AbsoluteGalois
 public import GlobalClassFieldTheory.IdeleCohomology.GaloisAction
 public import LocalClassFieldTheory.Foundations.Layers
 
+import GlobalClassFieldTheory.SecondInequality.Basic
+
 /-!
 # The idèle class module `C` of `Kˢᵉᵖ`
 
@@ -209,11 +211,290 @@ theorem ideleClassRep_ρ_apply_of (σ : G_K) (U : (OpenNormalSubgroup G_K)ᵒᵈ
         (ideleClassLayerAction K σ U x) :=
   Module.DirectLimit.map_apply_of _ (ideleClassLayerAction_comp_ideleClassTransition K σ) x
 
+omit [IsGlobalField K] in
+/-- The open normal subgroups of `G_K`, ordered by reverse inclusion, are directed: `U ∩ V` lies in
+both. (Instance search reaches this through `OrderDual.isDirected_le` and the lattice
+`OpenNormalSubgroup.instLatticeOfSeparatelyContinuousMul`, but not within the default
+synthesis budget; this is the direct instance.) -/
+-- blueprint: def:idele-class-rep
+instance isDirectedOrder_openNormalSubgroup : IsDirectedOrder (OpenNormalSubgroup G_K)ᵒᵈ :=
+  ⟨fun U V => ⟨U ⊔ V, le_sup_left, le_sup_right⟩⟩
+
+omit [IsGlobalField K] in
+/-- For subgroups `V ≤ U` of `G_K`, the fixed fields form a tower `K ⊆ F_U ⊆ F_V`
+(`SeparableClosure.fixedFieldAlgebra`: all the algebra maps are inclusions into `Kˢᵉᵖ`). -/
+-- blueprint: def:idele-class-rep
+theorem isScalarTower_fixedField {U V : Subgroup G_K} (h : V ≤ U) :
+    letI := fixedFieldAlgebra K h
+    IsScalarTower K (fixedField U) (fixedField V) :=
+  letI := fixedFieldAlgebra K h
+  IsScalarTower.of_algebraMap_eq fun _ => rfl
+
+omit [IsGlobalField K] in
+/-- For subgroups `W ≤ V ≤ U` of `G_K`, the fixed fields form a tower `F_U ⊆ F_V ⊆ F_W`
+(`SeparableClosure.fixedFieldAlgebra`). -/
+-- blueprint: def:idele-class-rep
+theorem isScalarTower_fixedField_fixedField {U V W : Subgroup G_K} (hVU : V ≤ U) (hWV : W ≤ V) :
+    letI := fixedFieldAlgebra K hVU
+    letI := fixedFieldAlgebra K hWV
+    letI := fixedFieldAlgebra K (hWV.trans hVU)
+    IsScalarTower (fixedField U) (fixedField V) (fixedField W) :=
+  letI := fixedFieldAlgebra K hVU
+  letI := fixedFieldAlgebra K hWV
+  letI := fixedFieldAlgebra K (hWV.trans hVU)
+  IsScalarTower.of_algebraMap_eq fun _ => rfl
+
+omit [IsGlobalField K] in
+/-- For a subgroup `U` and an open subgroup `V ≤ U` of `G_K`, `F_V / F_U` is finite, as `F_V / K`
+is (`SeparableClosure.finiteDimensional_fixedField`). -/
+-- blueprint: def:idele-class-rep
+theorem finiteDimensional_fixedField_of_le {U : Subgroup G_K} (V : OpenSubgroup G_K)
+    (h : (V : Subgroup G_K) ≤ U) :
+    letI := fixedFieldAlgebra K h
+    FiniteDimensional (fixedField U) (fixedField (V : Subgroup G_K)) :=
+  letI := fixedFieldAlgebra K h
+  haveI := isScalarTower_fixedField K h
+  haveI := finiteDimensional_fixedField K V
+  FiniteDimensional.right K _ _
+
+/-- The transition maps `C_{F_U} → C_{F_V}` of `C` are injective
+(`IsGlobalField.IdeleClassGroup.map_injective`). (NSW VIII §1: `C = lim→ C_K` along injections.) -/
+-- blueprint: def:idele-class-rep
+theorem ideleClassTransition_injective (U V : (OpenNormalSubgroup G_K)ᵒᵈ) (h : U ≤ V) :
+    Function.Injective (ideleClassTransition K U V h) := by
+  have h' : ((OrderDual.ofDual V : OpenNormalSubgroup G_K) : Subgroup G_K) ≤
+      (OrderDual.ofDual U : OpenNormalSubgroup G_K) := h
+  let := fixedFieldAlgebra K h'
+  have := finiteDimensional_fixedField_of_le K (OrderDual.ofDual V).toOpenSubgroup h'
+  exact fun x y hxy => Additive.toMul.injective
+    (IsGlobalField.IdeleClassGroup.map_injective _ _ (congrArg Additive.toMul hxy))
+
+/-- The transition maps of `C` compose: `C_{F_U} → C_{F_V} → C_{F_W}` is `C_{F_U} → C_{F_W}`
+(`IsGlobalField.IdeleClassGroup.map_comp` for the tower of fixed fields). (NSW VIII §1: the
+`C_K` form a direct system.) -/
+-- blueprint: def:idele-class-rep
+theorem ideleClassTransition_ideleClassTransition (U V W : (OpenNormalSubgroup G_K)ᵒᵈ)
+    (hUV : U ≤ V) (hVW : V ≤ W) (x : ideleClassLayer K U) :
+    ideleClassTransition K V W hVW (ideleClassTransition K U V hUV x) =
+      ideleClassTransition K U W (hUV.trans hVW) x := by
+  have h₁ : ((OrderDual.ofDual V : OpenNormalSubgroup G_K) : Subgroup G_K) ≤
+      (OrderDual.ofDual U : OpenNormalSubgroup G_K) := hUV
+  have h₂ : ((OrderDual.ofDual W : OpenNormalSubgroup G_K) : Subgroup G_K) ≤
+      (OrderDual.ofDual V : OpenNormalSubgroup G_K) := hVW
+  let := fixedFieldAlgebra K h₁
+  let := fixedFieldAlgebra K h₂
+  let := fixedFieldAlgebra K (h₂.trans h₁)
+  have := isScalarTower_fixedField_fixedField K h₁ h₂
+  have := finiteDimensional_fixedField_of_le K (OrderDual.ofDual V).toOpenSubgroup h₁
+  have := finiteDimensional_fixedField_of_le K (OrderDual.ofDual W).toOpenSubgroup h₂
+  have := finiteDimensional_fixedField_of_le K (OrderDual.ofDual W).toOpenSubgroup (h₂.trans h₁)
+  exact congrArg Additive.ofMul
+    (DFunLike.congr_fun (IsGlobalField.IdeleClassGroup.map_comp _ _) x.toMul)
+
+/-- The idèle class groups `C_{F_U}` of the fixed fields of the open normal subgroups of `G_K`
+form a directed system along the transition maps: `C_{F_U} → C_{F_U}` is the identity (it is
+injective and idempotent, `SeparableClosure.ideleClassTransition_injective`), and the transition
+maps compose (`SeparableClosure.ideleClassTransition_ideleClassTransition`). (NSW VIII §1.) -/
+-- blueprint: def:idele-class-rep
+instance directedSystem_ideleClassTransition :
+    DirectedSystem (ideleClassLayer K) fun U V h => ideleClassTransition K U V h where
+  map_self U x := ideleClassTransition_injective K U U le_rfl
+    (ideleClassTransition_ideleClassTransition K U U U le_rfl le_rfl x)
+  map_map _ _ _ hij hjk x := ideleClassTransition_ideleClassTransition K _ _ _ hij hjk x
+
+/-- If the maps of a directed system of modules are injective, so are the canonical maps to its
+direct limit: two elements of the `i`-th module identified in the limit are identified at some
+later stage (`Module.DirectLimit.exists_eq_of_of_eq`). (Not in NSW; the module analogue of
+Mathlib's `Ring.DirectLimit.of_injective`.) -/
+-- blueprint: def:idele-class-rep
+theorem _root_.Module.DirectLimit.of_injective {R ι : Type*} [Semiring R] [Preorder ι]
+    {G : ι → Type*} [∀ i, AddCommMonoid (G i)] [∀ i, Module R (G i)]
+    {f : ∀ i j, i ≤ j → G i →ₗ[R] G j} [DecidableEq ι] [IsDirectedOrder ι]
+    [DirectedSystem G (f · · ·)] (hf : ∀ i j hij, Function.Injective (f i j hij)) (i : ι) :
+    Function.Injective (Module.DirectLimit.of R ι G f i) := fun _ _ h =>
+  have ⟨_, _, h⟩ := Module.DirectLimit.exists_eq_of_of_eq h
+  hf _ _ _ h
+
 /-- `C` is a discrete `G_K`-module: an element of the `U`-layer is fixed by the open subgroup `U`.
 (NSW VIII §1: "`I` is a discrete `G_k`-module".) -/
 -- blueprint: thm:idele-class-rep-discrete
 theorem isDiscrete_ideleClassRep : ContinuousCohomology.IsDiscrete (ideleClassRep K) :=
   sorry
+
+variable {K} in
+omit [IsGlobalField K] in
+/-- **Galois descent for idèle classes along an intermediate field.** For `K ⊆ F ⊆ L` with `L / K`
+finite Galois, an idèle class `c` of `L` fixed by every `σ ∈ Gal(L/K)` that fixes `F` pointwise
+comes from `C_F`: `C_L^{Gal(L/F)} = C_F`
+(`IsGlobalField.IdeleClassGroup.exists_map_eq_of_forall_smul_eq` for the Galois extension `L / F`),
+where `τ ∈ Gal(L/F)` acts on `C_L` as its image in `Gal(L/K)`
+(`IsGlobalField.IdeleClassGroup.restrictScalars_smul`), which fixes `F`. (NSW VIII §1:
+`C_K = C^{G_K}`; the form of `thm:idele-class-quotient-invariants` for a field `F` given with an
+algebra map rather than as a fixed field.) -/
+-- blueprint: thm:idele-class-rep-invariants
+theorem _root_.IsGlobalField.IdeleClassGroup.exists_map_eq_of_forall_smul_eq_of_isScalarTower
+    {F L : Type} [Field F] [Field L] [Algebra K F] [Algebra K L] [Algebra F L]
+    [IsScalarTower K F L] [IsGlobalField F] [IsGlobalField L] [FiniteDimensional K L]
+    [IsGalois K L] {c : IsGlobalField.IdeleClassGroup L}
+    (hc : ∀ σ : Gal(L/K), (∀ a : F, σ (algebraMap F L a) = algebraMap F L a) → σ • c = c) :
+    haveI := FiniteDimensional.right K F L
+    ∃ x : IsGlobalField.IdeleClassGroup F, IsGlobalField.IdeleClassGroup.map F L x = c := by
+  have := FiniteDimensional.right K F L
+  have := IsGalois.tower_top_of_isGalois K F L
+  exact IsGlobalField.IdeleClassGroup.exists_map_eq_of_forall_smul_eq fun τ =>
+    (IsGlobalField.IdeleClassGroup.restrictScalars_smul K τ c).symm.trans (hc _ τ.commutes)
+
+/-- **Descent on a layer.** An element `y` of the `V`-layer `C_{F_V}` fixed by the action of every
+`σ ∈ G_K` comes from `C_K`: every `τ ∈ Gal(F_V/K)` is the restriction of some `σ ∈ G_K` (Mathlib's
+`AlgEquiv.restrictNormalHom_surjective`), so `y` is `Gal(F_V/K)`-invariant, and
+`C_{F_V}^{Gal(F_V/K)} = C_K` (`IsGlobalField.IdeleClassGroup.exists_map_eq_of_forall_smul_eq`).
+(NSW VIII §1: `C_K = C^{G_K}`.) -/
+-- blueprint: thm:idele-class-rep-invariants
+theorem exists_map_eq_of_forall_ideleClassLayerAction_eq (V : (OpenNormalSubgroup G_K)ᵒᵈ)
+    (y : ideleClassLayer K V) (hy : ∀ σ : G_K, ideleClassLayerAction K σ V y = y) :
+    ∃ x : IsGlobalField.IdeleClassGroup K, IsGlobalField.IdeleClassGroup.map K
+      (fixedField ((OrderDual.ofDual V : OpenNormalSubgroup G_K) : Subgroup G_K)) x = y.toMul := by
+  have := isGalois_fixedField K (OrderDual.ofDual V)
+  refine IsGlobalField.IdeleClassGroup.exists_map_eq_of_forall_smul_eq fun τ => ?_
+  obtain ⟨σ, rfl⟩ := AlgEquiv.restrictNormalHom_surjective (SeparableClosure K) τ
+  exact congrArg Additive.toMul (hy σ)
+
+/-- **Descent on a layer, relative form.** For an open subgroup `U` and an open normal `V ≤ U` of
+`G_K`, an element `y` of the `V`-layer `C_{F_V}` fixed by the action of every `σ ∈ U` comes from
+`C_{F_U}`. A `τ ∈ Gal(F_V/K)` fixing `F_U` is the restriction of some `σ ∈ G_K`
+(`AlgEquiv.restrictNormalHom_surjective`), which fixes `F_U`, hence lies in `U` (Galois
+correspondence for closed subgroups, Mathlib's `InfiniteGalois.fixingSubgroup_fixedField`), so
+`τ y = y`; conclude by Galois descent along `F_U ⊆ F_V`
+(`IsGlobalField.IdeleClassGroup.exists_map_eq_of_forall_smul_eq_of_isScalarTower`).
+(NSW VIII §1: `C_K = C^{G_K}` for the finite separable extensions `K` of the base.) -/
+-- blueprint: thm:idele-class-rep-invariants
+theorem exists_map_eq_of_forall_mem_ideleClassLayerAction_eq (U : OpenSubgroup G_K)
+    (V : (OpenNormalSubgroup G_K)ᵒᵈ)
+    (hVU : ((OrderDual.ofDual V : OpenNormalSubgroup G_K) : Subgroup G_K) ≤ U)
+    (y : ideleClassLayer K V)
+    (hy : ∀ σ ∈ (U : Subgroup G_K), ideleClassLayerAction K σ V y = y) :
+    letI := fixedFieldAlgebra K hVU
+    haveI := finiteDimensional_fixedField_of_le K (OrderDual.ofDual V).toOpenSubgroup hVU
+    ∃ x : IsGlobalField.IdeleClassGroup (fixedField (U : Subgroup G_K)),
+      IsGlobalField.IdeleClassGroup.map _ _ x = y.toMul := by
+  let := fixedFieldAlgebra K hVU
+  have := isScalarTower_fixedField K hVU
+  have := isGalois_fixedField K (OrderDual.ofDual V)
+  refine IsGlobalField.IdeleClassGroup.exists_map_eq_of_forall_smul_eq_of_isScalarTower (K := K)
+    fun τ hτ => ?_
+  obtain ⟨σ, rfl⟩ := AlgEquiv.restrictNormalHom_surjective (SeparableClosure K) τ
+  -- `σ` fixes `F_U`, so it lies in `U`
+  refine congrArg Additive.toMul (hy σ ((InfiniteGalois.fixingSubgroup_fixedField
+    ⟨(U : Subgroup G_K), U.isClosed⟩).le ((IntermediateField.mem_fixingSubgroup_iff _ _).2
+      fun a ha => ?_)))
+  exact (AlgEquiv.restrictNormalHom_apply _ σ _).symm.trans (congrArg Subtype.val (hτ ⟨a, ha⟩))
+
+/-- For an open subgroup `U` and an open normal `V ≤ U` of `G_K`, every `σ ∈ U` fixes the image of
+`C_{F_U}` in the `V`-layer: `σ|_{F_V}` is compatible with the identity of `F_U`
+(`IsGlobalField.IdeleClassGroup.smul_map_eq_map_smul` with `τ = 1`). (NSW VIII §1:
+`C_K ⊆ C^{G_K}`.) -/
+-- blueprint: thm:idele-class-rep-invariants
+theorem ideleClassLayerAction_map_of_mem (U : OpenSubgroup G_K) (V : (OpenNormalSubgroup G_K)ᵒᵈ)
+    (hVU : ((OrderDual.ofDual V : OpenNormalSubgroup G_K) : Subgroup G_K) ≤ U) {σ : G_K}
+    (hσ : σ ∈ (U : Subgroup G_K))
+    (x : IsGlobalField.IdeleClassGroup (fixedField (U : Subgroup G_K))) :
+    letI := fixedFieldAlgebra K hVU
+    haveI := finiteDimensional_fixedField_of_le K (OrderDual.ofDual V).toOpenSubgroup hVU
+    ideleClassLayerAction K σ V (Additive.ofMul (IsGlobalField.IdeleClassGroup.map _ _ x)) =
+      Additive.ofMul (IsGlobalField.IdeleClassGroup.map _ _ x) := by
+  let := fixedFieldAlgebra K hVU
+  have := finiteDimensional_fixedField_of_le K (OrderDual.ofDual V).toOpenSubgroup hVU
+  have := isGalois_fixedField K (OrderDual.ofDual V)
+  refine congrArg Additive.ofMul ((IsGlobalField.IdeleClassGroup.smul_map_eq_map_smul
+    (τ := (1 : Gal(fixedField (U : Subgroup G_K) / fixedField (U : Subgroup G_K))))
+    (fun a => Subtype.ext ?_) x).trans (congrArg _ (@one_smul _ _ _
+      (IsGlobalField.IdeleClassGroup.instMulDistribMulAction _ _).toMulAction x)))
+  exact (AlgEquiv.restrictNormal_apply _ σ _).trans ((mem_fixedField_iff _ _).1 a.property σ hσ)
+
+open Classical in
+/-- Every `G_K`-invariant element `c` of `C` is the image of an idèle class of `K` through the
+layer of `G_K`: `c` comes from some layer `V` (`Module.DirectLimit.exists_of`), where it is fixed
+by the layer actions (`SeparableClosure.ideleClassRep_ρ_apply_of`; the layer embeds in `C`,
+`Module.DirectLimit.of_injective`), hence comes from `C_K`
+(`SeparableClosure.exists_map_eq_of_forall_ideleClassLayerAction_eq`); and `C_K → C_{F_{G_K}} →
+C_{F_V}` is `C_K → C_{F_V}` (`IsGlobalField.IdeleClassGroup.map_comp`). (NSW VIII §1:
+`C^{G_K} ⊆ C_K`.) -/
+-- blueprint: thm:idele-class-rep-invariants
+theorem exists_of_topOpenNormal_eq (c : (ideleClassRep K).V)
+    (hc : ∀ σ : G_K, (ideleClassRep K).ρ σ c = c) :
+    ∃ x : IsGlobalField.IdeleClassGroup K,
+      Module.DirectLimit.of ℤ _ (ideleClassLayer K) (ideleClassTransition K)
+          (OrderDual.toDual (topOpenNormal K)) (Additive.ofMul (IsGlobalField.IdeleClassGroup.map K
+            (fixedField ((topOpenNormal K : OpenNormalSubgroup G_K) : Subgroup G_K)) x)) = c := by
+  have hex := Module.DirectLimit.exists_of (R := ℤ) (ι := (OpenNormalSubgroup G_K)ᵒᵈ)
+    (G := ideleClassLayer K) (f := ideleClassTransition K) c
+  refine hex.elim fun V h => h.elim fun y hy => ?_
+  have hx := exists_map_eq_of_forall_ideleClassLayerAction_eq K V y fun σ =>
+    Module.DirectLimit.of_injective (ideleClassTransition_injective K) V
+      ((ideleClassRep_ρ_apply_of K σ V y).symm.trans ((congrArg _ hy).trans ((hc σ).trans hy.symm)))
+  refine hx.elim fun x hx => ⟨x, ?_⟩
+  have h : ((OrderDual.ofDual V : OpenNormalSubgroup G_K) : Subgroup G_K) ≤
+      (topOpenNormal K : OpenNormalSubgroup G_K) := fun _ _ => trivial
+  let := fixedFieldAlgebra K h
+  have := isScalarTower_fixedField K h
+  have := finiteDimensional_fixedField_of_le K (OrderDual.ofDual V).toOpenSubgroup h
+  exact (Module.DirectLimit.of_f (hij := OrderDual.toDual_le.2 fun _ _ => trivial)).symm.trans
+    ((congrArg _ (congrArg Additive.ofMul ((DFunLike.congr_fun
+      (IsGlobalField.IdeleClassGroup.map_comp K
+        (fixedField ((topOpenNormal K : OpenNormalSubgroup G_K) : Subgroup G_K))
+        (M := fixedField ((OrderDual.ofDual V : OpenNormalSubgroup G_K) : Subgroup G_K))) x).trans
+      hx))).trans hy)
+
+open Classical in
+/-- For an open subgroup `U ≤ G_K` with open normal core `W`, every `U`-invariant element `c` of
+`C` is the image of an idèle class of `F_U` through the layer of `W`: `c` comes from some layer
+`V ≤ W` (`Module.DirectLimit.exists_of`, the open normal subgroups being directed), where it is
+fixed by the actions of the `σ ∈ U` (the layer embeds in `C`, `Module.DirectLimit.of_injective`),
+hence comes from `C_{F_U}`
+(`SeparableClosure.exists_map_eq_of_forall_mem_ideleClassLayerAction_eq`); and
+`C_{F_U} → C_{F_W} → C_{F_V}` is `C_{F_U} → C_{F_V}` (`IsGlobalField.IdeleClassGroup.map_comp`).
+(NSW VIII §1: `C^U ⊆ C_{F_U}`.) -/
+-- blueprint: thm:idele-class-rep-invariants
+theorem exists_of_openNormalCore_eq (U : OpenSubgroup G_K) (c : (ideleClassRep K).V)
+    (hc : ∀ σ ∈ (U : Subgroup G_K), (ideleClassRep K).ρ σ c = c) :
+    letI := fixedFieldAlgebra K (openNormalCore_le K U)
+    haveI := finiteDimensional_fixedField_of_le K (openNormalCore K U).toOpenSubgroup
+      (openNormalCore_le K U)
+    ∃ x : IsGlobalField.IdeleClassGroup (fixedField (U : Subgroup G_K)),
+      Module.DirectLimit.of ℤ _ (ideleClassLayer K) (ideleClassTransition K)
+          (OrderDual.toDual (openNormalCore K U))
+          (Additive.ofMul (IsGlobalField.IdeleClassGroup.map (fixedField (U : Subgroup G_K))
+            (fixedField ((openNormalCore K U : OpenNormalSubgroup G_K) : Subgroup G_K)) x)) =
+        c := by
+  -- `c` comes from a layer `V` below the open normal core `W` of `U`
+  have hex := Module.DirectLimit.exists_of (R := ℤ) (ι := (OpenNormalSubgroup G_K)ᵒᵈ)
+    (G := ideleClassLayer K) (f := ideleClassTransition K) c
+  refine hex.elim fun V₀ h => h.elim fun y₀ hy₀ => ?_
+  refine (directed_of (· ≤ ·) V₀ (OrderDual.toDual (openNormalCore K U))).elim fun V h => ?_
+  have hy : Module.DirectLimit.of ℤ _ (ideleClassLayer K) (ideleClassTransition K) V
+      (ideleClassTransition K V₀ V h.1 y₀) = c := Module.DirectLimit.of_f.trans hy₀
+  have h₁ : ((openNormalCore K U : OpenNormalSubgroup G_K) : Subgroup G_K) ≤ U :=
+    openNormalCore_le K U
+  have h₂ : ((OrderDual.ofDual V : OpenNormalSubgroup G_K) : Subgroup G_K) ≤
+      (openNormalCore K U : OpenNormalSubgroup G_K) := fun _ hg => OrderDual.toDual_le.1 h.2 hg
+  have hx := exists_map_eq_of_forall_mem_ideleClassLayerAction_eq K U V
+    (h₂.trans h₁) _ fun σ hσ => Module.DirectLimit.of_injective
+      (ideleClassTransition_injective K) V ((ideleClassRep_ρ_apply_of K σ V _).symm.trans
+        ((congrArg _ hy).trans ((hc σ hσ).trans hy.symm)))
+  refine hx.elim fun x hx => ⟨x, ?_⟩
+  let := fixedFieldAlgebra K h₁
+  let := fixedFieldAlgebra K h₂
+  let := fixedFieldAlgebra K (h₂.trans h₁)
+  have := isScalarTower_fixedField_fixedField K h₁ h₂
+  have := finiteDimensional_fixedField_of_le K (openNormalCore K U).toOpenSubgroup h₁
+  have := finiteDimensional_fixedField_of_le K (OrderDual.ofDual V).toOpenSubgroup h₂
+  have := finiteDimensional_fixedField_of_le K (OrderDual.ofDual V).toOpenSubgroup (h₂.trans h₁)
+  exact (Module.DirectLimit.of_f (hij := h.2)).symm.trans
+    ((congrArg _ (congrArg Additive.ofMul ((DFunLike.congr_fun
+      (IsGlobalField.IdeleClassGroup.map_comp (fixedField (U : Subgroup G_K))
+        (fixedField ((openNormalCore K U : OpenNormalSubgroup G_K) : Subgroup G_K))
+        (M := fixedField ((OrderDual.ofDual V : OpenNormalSubgroup G_K) : Subgroup G_K))) x).trans
+      hx))).trans hy)
 
 open Classical in
 /-- `C^{G_K} = C_K`: the inclusion of `C_K` in the layer of `U = G_K` is an isomorphism onto the
@@ -225,11 +506,29 @@ def ideleClassRepInvariantsEquiv :
     ({ toFun := fun x => ⟨Module.DirectLimit.of ℤ _ (ideleClassLayer K) (ideleClassTransition K)
           (OrderDual.toDual (topOpenNormal K)) (Additive.ofMul (IsGlobalField.IdeleClassGroup.map K
             (fixedField ((topOpenNormal K : OpenNormalSubgroup G_K) : Subgroup G_K)) x.toMul)),
-          sorry⟩
-       map_zero' := sorry
-       map_add' := sorry } :
+          (Representation.mem_invariants _ _).2 fun σ => by
+            rw [ideleClassRep_ρ_apply_of]
+            exact congrArg _ (congrArg Additive.ofMul
+              (IsGlobalField.IdeleClassGroup.smul_map _ x.toMul))⟩
+       map_zero' := Subtype.ext <|
+         (congrArg (Module.DirectLimit.of ℤ _ (ideleClassLayer K) (ideleClassTransition K)
+            (OrderDual.toDual (topOpenNormal K))) (congrArg Additive.ofMul
+              (map_one (IsGlobalField.IdeleClassGroup.map K
+                (fixedField ((topOpenNormal K : OpenNormalSubgroup G_K) : Subgroup G_K)))))).trans
+          (map_zero _)
+       map_add' := fun x y => Subtype.ext <|
+         (congrArg (Module.DirectLimit.of ℤ _ (ideleClassLayer K) (ideleClassTransition K)
+            (OrderDual.toDual (topOpenNormal K))) (congrArg Additive.ofMul
+              (map_mul _ x.toMul y.toMul))).trans (map_add _ _ _) } :
       Additive (IsGlobalField.IdeleClassGroup K) →+ classInv (ideleClassRep K))
-    sorry).symm
+    (by
+      refine ⟨fun x y h => Additive.toMul.injective <| IsGlobalField.IdeleClassGroup.map_injective K
+        (fixedField ((topOpenNormal K : OpenNormalSubgroup G_K) : Subgroup G_K)) <|
+          congrArg Additive.toMul (Module.DirectLimit.of_injective
+            (ideleClassTransition_injective K) _ (congrArg Subtype.val h)), fun c => ?_⟩
+      exact (exists_of_topOpenNormal_eq K c.val
+        ((Representation.mem_invariants _ _).1 c.property)).elim
+          fun x hx => ⟨Additive.ofMul x, Subtype.ext hx⟩)).symm
 
 open Classical in
 /-- `C^U = C_{F_U}` for every open subgroup `U ≤ G_K`: `C_{F_U}` enters `C` through the layer of the
@@ -248,11 +547,31 @@ def ideleClassRepInvariantsEquivFixedField (U : OpenSubgroup G_K) :
           (OrderDual.toDual (openNormalCore K U))
           (Additive.ofMul (IsGlobalField.IdeleClassGroup.map (fixedField (U : Subgroup G_K))
             (fixedField ((openNormalCore K U : OpenNormalSubgroup G_K) : Subgroup G_K)) x.toMul)),
-          sorry⟩
-       map_zero' := sorry
-       map_add' := sorry } :
+          (Representation.mem_invariants _ _).2 fun σ =>
+            (ideleClassRep_ρ_apply_of K σ.val _ _).trans (congrArg _
+              (ideleClassLayerAction_map_of_mem K U _ (openNormalCore_le K U) σ.property
+                x.toMul))⟩
+       map_zero' := Subtype.ext <|
+         (congrArg (Module.DirectLimit.of ℤ _ (ideleClassLayer K) (ideleClassTransition K)
+            (OrderDual.toDual (openNormalCore K U))) (congrArg Additive.ofMul
+              (map_one (IsGlobalField.IdeleClassGroup.map (fixedField (U : Subgroup G_K))
+                (fixedField ((openNormalCore K U : OpenNormalSubgroup G_K) :
+                  Subgroup G_K)))))).trans
+          (map_zero _)
+       map_add' := fun x y => Subtype.ext <|
+         (congrArg (Module.DirectLimit.of ℤ _ (ideleClassLayer K) (ideleClassTransition K)
+            (OrderDual.toDual (openNormalCore K U))) (congrArg Additive.ofMul
+              (map_mul _ x.toMul y.toMul))).trans (map_add _ _ _) } :
       Additive (IsGlobalField.IdeleClassGroup (fixedField (U : Subgroup G_K))) →+
         classInv (Rep.res (U : Subgroup G_K).subtype (ideleClassRep K)))
-    sorry).symm
+    (by
+      refine ⟨fun x y h => Additive.toMul.injective <| IsGlobalField.IdeleClassGroup.map_injective
+        (fixedField (U : Subgroup G_K))
+        (fixedField ((openNormalCore K U : OpenNormalSubgroup G_K) : Subgroup G_K)) <|
+          congrArg Additive.toMul (Module.DirectLimit.of_injective
+            (ideleClassTransition_injective K) _ (congrArg Subtype.val h)), fun c => ?_⟩
+      exact (exists_of_openNormalCore_eq K U c.val fun σ hσ =>
+        (Representation.mem_invariants _ _).1 c.property ⟨σ, hσ⟩).elim
+          fun x hx => ⟨Additive.ofMul x, Subtype.ext hx⟩)).symm
 
 end SeparableClosure

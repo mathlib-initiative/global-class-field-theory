@@ -4744,7 +4744,13 @@ argument above needs no Galois closure, so it covers inseparable $L/K$ too.
   SeparableClosure.ideleClassLayerAction_one, SeparableClosure.ideleClassLayerAction_mul,
   SeparableClosure.openNormalCore, SeparableClosure.openNormalCore_le,
   SeparableClosure.topOpenNormal, SeparableClosure.finiteDimensional_fixedField_openNormal,
-  SeparableClosure.isGlobalField_fixedField_openNormal}
+  SeparableClosure.isGlobalField_fixedField_openNormal,
+  SeparableClosure.isDirectedOrder_openNormalSubgroup, SeparableClosure.isScalarTower_fixedField,
+  SeparableClosure.isScalarTower_fixedField_fixedField,
+  SeparableClosure.finiteDimensional_fixedField_of_le,
+  SeparableClosure.ideleClassTransition_injective,
+  SeparableClosure.ideleClassTransition_ideleClassTransition,
+  SeparableClosure.directedSystem_ideleClassTransition, Module.DirectLimit.of_injective}
 \leanok
 \uses{def:idele-class-transition, def:absolute-galois, thm:fixed-field-global, def:idele-galois-action,
   def:adele-map}
@@ -4775,6 +4781,19 @@ the transition maps along compatible automorphisms (Definition~\ref{def:idele-cl
 Hence each $\sigma$ induces an endomorphism of the colimit. Restriction $\GK\to\Gal(F_U/K)$ is a group
 homomorphism, so $1$ acts as the identity and $\sigma\tau$ as $\sigma\circ\tau$ on every layer; by
 functoriality of the colimit the same holds on $C$, which is therefore a representation of $\GK$.
+
+\emph{The layers embed in $C$.} For $W\subseteq V\subseteq U$ the fixed fields form a tower of
+inclusions $K\subseteq F_U\subseteq F_V\subseteq F_W$ inside $\Ksep$, with $F_V/F_U$ finite
+(\texttt{isScalarTower\_fixedField}, \texttt{isScalarTower\_fixedField\_fixedField},
+\texttt{finiteDimensional\_fixedField\_of\_le}). So the transition maps are injective and
+$C_{F_U}\to C_{F_V}\to C_{F_W}$ is $C_{F_U}\to C_{F_W}$ (Definition~\ref{def:idele-class-transition});
+$C_{F_U}\to C_{F_U}$ is injective and idempotent, hence the identity. The layers therefore form a
+directed system (\texttt{directedSystem\_ideleClassTransition}) over the directed set of open normal
+subgroups, $U\cap V$ lying in both (\texttt{isDirectedOrder\_openNormalSubgroup}). Two elements of
+$C_{F_U}$ with the same image in $C$ agree in some later layer, to which the transition map is
+injective; so every layer embeds in $C$ (the general statement for a directed system of modules with
+injective maps is \texttt{Module.DirectLimit.of\_injective}, the module form of Mathlib's
+\texttt{Ring.DirectLimit.of\_injective}).
 \end{proof}
 
 \begin{theorem}[$C$ is discrete]
@@ -4790,15 +4809,53 @@ An element of the $U$-layer is fixed by the open subgroup $U$.
 
 \begin{theorem}[Invariants of $C$]
 \label{thm:idele-class-rep-invariants}
-\lean{SeparableClosure.ideleClassRepInvariantsEquiv, SeparableClosure.ideleClassRepInvariantsEquivFixedField}
+\lean{SeparableClosure.ideleClassRepInvariantsEquiv, SeparableClosure.ideleClassRepInvariantsEquivFixedField,
+  IsGlobalField.IdeleClassGroup.exists_map_eq_of_forall_smul_eq_of_isScalarTower,
+  SeparableClosure.exists_map_eq_of_forall_ideleClassLayerAction_eq,
+  SeparableClosure.exists_map_eq_of_forall_mem_ideleClassLayerAction_eq,
+  SeparableClosure.ideleClassLayerAction_map_of_mem, SeparableClosure.exists_of_topOpenNormal_eq,
+  SeparableClosure.exists_of_openNormalCore_eq}
+\leanok
 \uses{def:idele-class-rep, thm:idele-class-invariants, thm:idele-class-quotient-invariants, def:units-layer-bridge}
 \texttt{classInv (ideleClassRep K) ≃+ Additive (IdeleClassGroup K)}, and for every open $U$ the
 $U$-invariants of \texttt{Rep.res U.subtype (ideleClassRep K)} are \texttt{Additive (IdeleClassGroup (fixedField
 U))}. (NSW VIII~\S1: $C_K=C^{G_K}$.)
+In Lean both are the inverses of explicit maps: $C_K\to C$ is the transition map $C_K\to C_{F_{\GK}}$
+followed by the inclusion of the layer of $\GK$, and $C_{F_U}\to C$ is the transition map
+$C_{F_U}\to C_{F_W}$ followed by the inclusion of the layer of the open normal core $W\subseteq U$
+(Definition~\ref{def:idele-class-rep}).
 \end{theorem}
 \begin{proof}
-An invariant element lies in some layer $V\le U$ normal, where it is $\Gal(F_V/F_U)$-invariant, i.e.\ in
-$C_{F_U}$ (Theorem~\ref{thm:idele-class-invariants}).
+\leanok
+\uses{def:idele-class-transition, thm:idele-class-base-change, def:absolute-galois}
+\emph{The maps land in the invariants.} $\sigma\in\GK$ acts on the layer of $\GK$ through
+$\sigma|_{F_{\GK}}\in\Gal(F_{\GK}/K)$, which fixes the image of $C_K$
+(Theorem~\ref{thm:idele-class-invariants}). $\sigma\in U$ acts on the layer of $W$ through
+$\sigma|_{F_W}$, which is compatible with the identity of $F_U$ as $\sigma$ fixes $F_U$; so it fixes
+the image of $C_{F_U}$ (equivariance of the transition maps along compatible automorphisms,
+Definition~\ref{def:idele-class-transition}; \texttt{ideleClassLayerAction\_map\_of\_mem}).
+
+\emph{Injectivity.} The transition maps are injective (Definition~\ref{def:idele-class-transition})
+and the layers embed in $C$ (Definition~\ref{def:idele-class-rep}).
+
+\emph{Surjectivity.} An invariant element $c$ comes from some layer $V$, which may be taken inside
+$W$ as the open normal subgroups are directed: $c=[y]$ with $y\in C_{F_V}$. As $C_{F_V}$ embeds in
+$C$, $y$ is fixed by $\sigma|_{F_V}$ for every $\sigma$ in $\GK$, resp.\ in $U$. Every
+$\tau\in\Gal(F_V/K)$ is the restriction of some $\sigma\in\GK$; if $\tau$ fixes $F_U$, so does $\sigma$,
+which then lies in $U$ by the Galois correspondence for the closed subgroup $U$. Hence $y$ is fixed by
+$\Gal(F_V/K)$, resp.\ by the elements of $\Gal(F_V/K)$ fixing $F_U$, which act on $C_{F_V}$ as the
+elements of $\Gal(F_V/F_U)$ (Theorem~\ref{thm:idele-class-base-change}); so $y$ comes from $C_K$,
+resp.\ from $C_{F_U}$ (Theorem~\ref{thm:idele-class-invariants} for $F_V/K$, resp.\ for $F_V/F_U$:
+\texttt{exists\_map\_eq\_of\_forall\_ideleClassLayerAction\_eq},
+\texttt{exists\_map\_eq\_of\_forall\_mem\_ideleClassLayerAction\_eq}, the latter through the descent
+lemma \texttt{IdeleClassGroup.exists\_map\_eq\_of\_forall\_smul\_eq\_of\_isScalarTower} for a field
+$K\subseteq F\subseteq L$ given with an algebra map). Finally the transition maps compose
+(Definition~\ref{def:idele-class-transition}), so the image of that class of $C_K$, resp.\ $C_{F_U}$,
+through the layer of $\GK$, resp.\ $W$, is $c$ (\texttt{exists\_of\_topOpenNormal\_eq},
+\texttt{exists\_of\_openNormalCore\_eq}). This is the argument of
+Theorem~\ref{thm:idele-class-quotient-invariants} carried out on the layers of $C$, whose fixed fields
+are intermediate fields of $\Ksep/K$ rather than of a finite Galois extension; its declarations are not
+used as such.
 \end{proof}
 
 \begin{theorem}[The id\`ele class layer bridge]
