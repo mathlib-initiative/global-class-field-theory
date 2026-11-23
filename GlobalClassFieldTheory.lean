@@ -25,12 +25,14 @@ public import GlobalClassFieldTheory.FormationModule.Basic
 public import GlobalClassFieldTheory.FormationModule.IdeleClassRep
 public import GlobalClassFieldTheory.FormationModule.Layers
 public import GlobalClassFieldTheory.Foundations.AdeleRing
+public import GlobalClassFieldTheory.Foundations.FunctionFieldGenus
 public import GlobalClassFieldTheory.Foundations.GlobalField
 public import GlobalClassFieldTheory.Foundations.IdeleNorm
 public import GlobalClassFieldTheory.Foundations.LocalFieldAtPlace
 public import GlobalClassFieldTheory.Foundations.Place
 public import GlobalClassFieldTheory.Foundations.SIdeles
 public import GlobalClassFieldTheory.Foundations.SUnits
+public import GlobalClassFieldTheory.Foundations.StrongApproximation
 public import GlobalClassFieldTheory.Foundations.WeakApproximation
 public import GlobalClassFieldTheory.FunctionField.ArtinMap
 public import GlobalClassFieldTheory.FunctionField.ConstantFieldExtension

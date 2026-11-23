@@ -298,3 +298,30 @@ notes: |
     blueprint_dag_check.py --lean is OK (223 nodes, 84 \leanok, 682 \leanok names resolve). These are
     `main`'s figures apart from the proposals count. The global declaration stays the anchored sorry
     (rule 8 (d)).
+  - MERGE WITH MAIN @ 5eec133 (2026-11-23). `main` had moved past this branch again, to 32d7e3a
+    (gcft-120, gcft-144 and gcft-121, with their reviews). The merge was started against 32d7e3a;
+    `main` then moved to 5eec133 (gcft-146) before the work was finished, so it was aborted and redone
+    against 5eec133 by the same scripted rules, and there is one merge commit. It brings gcft-120,
+    gcft-144, gcft-121 and gcft-146. Only bookkeeping conflicted. dashboard/upstream-suggestions.md:
+    union rule, and this task's entry is now S47, because gcft-146 took S46. TechDebt.md: the mirror
+    is re-synced as a labelled worker sync; Part II and Part III follow the union rule, `main`'s blocks
+    first; the auto-merged proposals paragraph now names this merge (count 7). SUMMARY.md and the
+    baseline are regenerated: census 257 = `main`'s, and the dashboard differs from `main`'s only by
+    this seventh open proposal.
+  - ADOPTION DIFFS REFRESHED, AND THE COMPILE TEST REDONE. Only the two content.tex hunk headers of
+    each diff move (2552 -> 2687; 2704 -> 2839 plain, 2712 -> 2847 stacked): `main`'s net +135 lines
+    are all in chap:foundations and chap:galois. Plain applies with no offset; stacked applies after
+    0002's diff; plain after 0002 fails (LocalIndices.lean:24, content.tex:2687); the composition
+    check holds; the blueprint checks pass (223 nodes; 88, 88, 89 \leanok). AdeleRing changed
+    (gcft-120, gcft-121) and now imports gcft-120's new FunctionFieldGenus and StrongApproximation, so
+    LocalIndices.lean's import closure is the file and nine own modules, and the compile test was
+    redone after the merged tree's lake build (10984 jobs), against the same dev scratch (all 10457
+    jobs current; patch-ids identical). All four outputs are identical to the earlier ones, line
+    numbers included. The series and its PASS block are unchanged: no pin and no upstream-check script
+    moved, and the dependency mirrors' `main` are unchanged. The adoption at the pin bump takes the
+    census 257 -> 256.
+  - GATE on the 5eec133 merged tree: GLOBAL-CFT GATE PASS (10984 jobs; census 257 <= 257; 1819 decls,
+    261 reach sorryAx; 201 sorry notices; 0 own-module warnings; 0 strict; 7 open proposals).
+    blueprint_dag_check.py --lean is OK (223 nodes, 88 \leanok, 737 \leanok names resolve). These are
+    `main`'s figures apart from the proposals count. The global declaration stays the anchored sorry
+    (rule 8 (d)).

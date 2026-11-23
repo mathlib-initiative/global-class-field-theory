@@ -23,11 +23,11 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S3 | `CompactSpace (v.adicCompletionIntegers K)`, `LocallyCompactSpace (v.adicCompletion K)` | same | `thm:adic-locally-compact` | drafted (in-repo, gcft-112) |
 | S4 | `IsNonarchimedeanLocalField (v.adicCompletion K)` (the gateway instance) | same (or `Topology/Algebra/Valued/LocalField`) | `thm:adic-is-local-field` | proposed (proved axiom-clean in the local-cft dependency change `upstream/local-cft/0001-adic-completion-local-field`, gcft-113, which carries S2 + S3 along; the in-repo declaration stays sorried until the pin bump) |
 | S5 | `LocallyCompactSpace (FiniteAdeleRing R K)` / `(NumberField.AdeleRing (𝓞 K) K)` | `RingTheory/DedekindDomain/FiniteAdeleRing`, `NumberTheory/NumberField/AdeleRing` | `thm:finite-adele-locally-compact` (sorry-free since gcft-118, in its all-places form) | proposed (the all-places form `IsGlobalField.AdeleRing.instLocallyCompactSpace` proved axiom-clean at gcft-118; both Mathlib forms proof-ready on top of S3 — worker probe, see the S5 section; ships with or after S3); graduated to `TechDebt.md` Part IV **M31** at the gcft-118 review, the worker's probe re-run there (numbered M28 at that review; M30 since the gcft-118 worker's merge with `main` @ `908975e`, 2026-11-22, where gcft-224 and gcft-282 had meanwhile taken M28 and M29; **M31** since the second review's merge with `main` @ `52d07e1`, where gcft-123 had taken M30)) |
-| S6 | `K` discrete and `𝔸_K / K` compact | `NumberTheory/NumberField/AdeleRing` | `thm:adele-discrete-cocompact` | proposed |
+| S6 | `K` discrete and `𝔸_K / K` compact; strong approximation `𝔸_K^f = K + ∏_v 𝒪_v` for the finite adèles of a Dedekind domain (with `R` dense in `𝒪_v`, a common denominator, and the compactness of `∏_v 𝒪_v`); `𝓞 K` cocompact in `K_∞`; `‖x‖ = v x` in `v.Completion`; and the idèle corollaries: `Kˣ` discrete and closed in `J_K`, `C_K` Hausdorff, with `T2Space` for the (finite, infinite) adèles (proofs ready) | `NumberTheory/NumberField/AdeleRing`, `RingTheory/DedekindDomain/FiniteAdeleRing`, `NumberTheory/NumberField/InfiniteAdeleRing`, `Analysis/Normed/Field/WithAbs` | `thm:adele-discrete-cocompact` (sorry-free since gcft-120); `thm:idele-topology` (sorry-free since gcft-121) | proposed (proved axiom-clean at gcft-120, the idèle corollaries at gcft-121; the Dedekind and number-field inputs Mathlib-shaped in `Foundations/StrongApproximation.lean`, see the S6 section); graduated to `TechDebt.md` Part IV **M36** at the gcft-120 review (2026-11-22), the worker's not-in-Mathlib probes re-run there |
 | S7 | `IsEmpty (NumberField.InfinitePlace K)` in positive characteristic | `NumberTheory/NumberField/InfinitePlace/Basic` | `thm:infinite-place-global` | proposed (proved at gcft-107 → `TechDebt.md` M3, PR-ready with no new import) |
 | S8 | The `S`-unit theorem (`Set.unit K` f.g. of rank `#S − 1`), declared TODO in Mathlib's `SInteger.lean`; the Dedekind lemma "a height-one prime is the radical of a principal ideal when the class group is finite" | `NumberTheory/NumberField/Units/…` / `RingTheory/DedekindDomain/SInteger` | `thm:s-unit-theorem` (sorry-free since gcft-131) | proposed (both halves proved: function fields at gcft-130, ingredients S39; number fields, the Dedekind lemma `HeightOneSpectrum.exists_ne_zero_forall_mem_iff_eq` and the `IsGlobalField` assembly at gcft-131, 2026-11-22; proofs ready, axiom-clean; → `TechDebt.md` M32 (M31 on the branch; renumbered at the reviewer's second merge with `main` @ `d9cae2e`, where gcft-118 had taken M31)) |
 | S9 | Non-cyclic Kummer theory (`K(Δ^{1/n})`, the Kummer pairing, `[L:K] = [Δ:Kˣⁿ]`) | `FieldTheory/KummerExtension` | `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` | proposed (all three nodes proved here, gcft-221–225: hard node 4 closed; one PR together with local-cft's M10, see **Coordinate with**) |
-| S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension`, `thm:local-degree` | proposed (Dedekind-form `FiniteDimensional`/`ValuativeExtension` drafted sorry-free, gcft-143; `e f` open) |
+| S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension` (sorry-free since gcft-144), `thm:local-degree` | proposed (Dedekind-form `FiniteDimensional`/`ValuativeExtension` drafted sorry-free, gcft-143; specialisation to places of fields sorry-free, gcft-144; `e f` open) |
 | S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)` | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions); infinite places: `NumberTheory/NumberField/Completion/Ramification`, `Analysis/Normed/Field/WithAbs` | `thm:decomposition-equiv-local-galois`, `thm:arch-galois` (sorry-free since gcft-152) | proposed (infinite-place half proved at gcft-152, with the generic `AbsoluteValue.Completion.congr` → `TechDebt.md` M15, PR-ready — both import-minimal probes re-run by the reviewer, 2026-11-22; finite half open) |
 | S12 | Galois action on adèles, idèles and idèle classes | `NumberTheory/NumberField/AdeleRing` | `def:idele-galois-action`, `thm:idele-galois-action-continuous` | proposed |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group` (sorry-free since gcft-331), `thm:ray-class-group-finite` (sorry-free since gcft-332) | proposed (whole file proved here → `TechDebt.md` M11; PR = move, after M10) |
@@ -63,7 +63,8 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S43 | Valuations of fractional ideals of a Dedekind domain: nonzero fractional ideals with the same valuations are equal (`FractionalIdeal.eq_of_count_eq`), `z ∈ I ↔ ∀ v, v(z) ≥ v(I)` (`IsDedekindDomain.mem_iff_forall_intValuation_le`); the fractional ideal `∏_P P^{v_P(x_P)}` of a finite idèle (`IsGlobalField.IdeleGroup.toFractionalIdeal`; proofs ready) | `RingTheory/DedekindDomain/Factorization` (with the import of `…/AdicValuation/Valuation` that S38 adds), `RingTheory/DedekindDomain/FiniteAdeleRing` (the idèle map, restated on `(FiniteAdeleRing R K)ˣ`) | nothing sorried; the Dedekind arithmetic and the map `J_K → I_K` of `thm:idele-class-ray-class` (proved at gcft-335; PR = move, the idèle map restated in Mathlib's vocabulary) | proposed (→ `TechDebt.md` **M33**, numbered at the gcft-335 review, 2026-11-22; filed by the gcft-335 worker, 2026-11-22; numbered S36 on the branch, S41 at the worker's merge with `main` @ `6af1996`, where gcft-117, gcft-196, gcft-132, gcft-130 and gcft-224 had meanwhile taken S36–S40, S42 at its merge with `main` @ `908975e`, where gcft-282 had meanwhile taken S41, **S43** since its merge with `main` @ `52d07e1`, where gcft-123 had meanwhile taken S42 — the branch commit messages and the gcft-335 task notes say S36, S41 or S42 and mean this row; S38 (gcft-132) already carries the valuation of a principal fractional ideal, which the branch had proved under the same name and now uses from `main`; import-minimal `module` probe and the not-in-Mathlib greps / `exact?` under `import Mathlib` run by the worker) |
 | S44 | A continuous homomorphism of commutative topological groups with a continuous homomorphic section splits off its kernel (`ContinuousMulEquiv.kerProdOfRightInverse` and its four projection lemmas); `RestrictedProduct.mulSingle` is continuous (`RestrictedProduct.continuous_mulSingle`); the isometric embedding `ℝ → K_v` at an infinite place (`NumberField.InfinitePlace.Completion.ofReal`, `norm_ofReal`, `isometry_ofReal`) (proofs ready) | `Topology/Algebra/ContinuousMonoidHom` (or a new `Topology/Algebra/Group/Splitting`), `Topology/Algebra/RestrictedProduct/TopologicalSpace`, `NumberTheory/NumberField/Completion/InfinitePlace` | nothing sorried; the general inputs of `thm:idele-class-one-split` (`IsGlobalField.IdeleClassGroup.absValueOneProdEquiv`, proved at gcft-125; PR = move) | proposed (→ `TechDebt.md` M34, numbered at the gcft-125 review; filed by the gcft-125 worker, 2026-11-22, on `main` @ `ebd4ea2` + gcft-125 as S43 (still S43 on the worker's merged tree `main` @ `2bef5b2` + gcft-125); **S44** since the reviewer's merge with `main` @ `9c8d125` at the gcft-125 review, where gcft-335 had meanwhile taken S43 and M33 — the gcft-125 task notes ("S43") and its Part III entry's branch figures, kept verbatim, mean this row and M34; `exact?` under `import Mathlib` fails on all three, see the S44 section; the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07` — genuine gaps; all 22 `\lean{}` names of the node axiom-clean by the reviewer's own `#print axioms`) |
 | S45 | The index of the `n`-th powers in a finitely generated abelian group, `[M : nM] = n ^ rank M · #M[n]` (additive and multiplicative; Mathlib has only the free case `AddSubgroup.index_range_nsmul`); `xⁿ` is a unit of a valuation subring iff `x` is | `GroupTheory/IndexNSmul` (next to `index_range_nsmul`), `RingTheory/Valuation/ValuationSubring` (next to `mem_unitGroup_iff`) | nothing sorried; the group-theoretic and valuation steps of `IsGlobalField.index_range_powMonoidHom_sUnits` (`[K_Sˣ : K_Sˣⁿ] = n ^ #S`) and `IsGlobalField.finrank_chevalleyField` (`def:second-inequality-setup`, proved at gcft-230; PR = move) | proposed (→ `TechDebt.md` **M35**, numbered at the gcft-230 review, 2026-11-22; filed by the gcft-230 worker, 2026-11-22; S43 on the branch, S44 since the worker's merge with `main` @ `9c8d125`, where gcft-335 had meanwhile taken S43, **S45** since the reviewer's merge with `main` @ `20f1729` at the gcft-230 review, where gcft-125 had meanwhile taken S44 — the four "upstream suggestion S44" docstring tokens of `SecondInequality/Chevalley.lean` and the gcft-230 task notes / commit messages ("S43"/"S44") mean this row; proofs ready, axiom-clean; both import-minimal probes and the `exact?` gaps under `import Mathlib` run by the worker) |
-| S46 | Three generic lemmas behind `[Kˣ : Kˣⁿ]` (finite-index invariance of `[G : f(G)]·#ker f⁻¹`, `#(R/xR) = #𝓀^{v(x)}` in a DVR, the binomial theorem in Hensel form) — landing in local-cft via `upstream/local-cft/0003-local-pow-index` | `GroupTheory/Index`, `RingTheory/DiscreteValuationRing/Basic`, `Algebra/Polynomial/…` | nothing here directly (shortens local-cft's `Existence/Kummer.lean`; `thm:local-pow-index` after the pin bump) | proposed (owner: local-cft's UPSTREAM list once the proposal merges) |
+| S46 | Valuation rings are preserved by homeomorphic ring isomorphisms of valued fields (the converse `Valued.v_lt_one_of_tendsto_zero_pow` of Mathlib's `tendsto_zero_pow_of_v_lt_one`: topologically nilpotent = valuation `< 1`; `v_map_lt_one_of_continuous`, `v_map_le_one_of_continuous_symm`, `v_map_le_one_iff_of_continuous`); linear maps out of finite-dimensional Hausdorff topological vector spaces over `adicCompletion K v` are continuous (`adicCompletion.continuous_linearMap_of_finiteDimensional`) (proofs ready) | `Topology/Algebra/Valued/WithZeroMulInt` (next to `tendsto_zero_pow_of_v_lt_one`); `RingTheory/DedekindDomain/AdicValuation/Completion` (with S10's relocation of the `IsRankOneDiscrete` instance) | nothing sorried; the topological steps of `IsGlobalField.FinitePlace.restrictDecompositionGroup` and `restrictDecompositionGroup_injective` (`thm:decomposition-restrict`, proved at gcft-146: every `τ ∈ Gal(L_w/K_v)` is continuous and preserves `𝒪_w`; PR = move) | proposed (→ `TechDebt.md` **M37**, numbered at the gcft-146 review, 2026-11-23; filed by the gcft-146 worker, 2026-11-22, on `main` @ `ae57920` + gcft-146; both import-minimal probes and the `exact?` gaps under `import Mathlib` run by the worker, the `exact?` probe and the (a) import-minimal probe re-run by the reviewer at `6c9a0a07`; all 11 `\lean{}` names of the node axiom-clean by the reviewer's own `#print axioms`) |
+| S47 | Three generic lemmas behind `[Kˣ : Kˣⁿ]` (finite-index invariance of `[G : f(G)]·#ker f⁻¹`, `#(R/xR) = #𝓀^{v(x)}` in a DVR, the binomial theorem in Hensel form) — landing in local-cft via `upstream/local-cft/0003-local-pow-index` | `GroupTheory/Index`, `RingTheory/DiscreteValuationRing/Basic`, `Algebra/Polynomial/…` | nothing here directly (shortens local-cft's `Existence/Kummer.lean`; `thm:local-pow-index` after the pin bump) | proposed (owner: local-cft's UPSTREAM list once the proposal merges) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -230,13 +231,92 @@ exists at the pin.
   PR.
 
 ### S6 — `K` discrete and cocompact in `𝔸_K`
-- **Target.** `Mathlib/NumberTheory/NumberField/AdeleRing.lean`.
+- **Target.** `Mathlib/NumberTheory/NumberField/AdeleRing.lean` (the two theorems); (a)–(b) below in
+  `Mathlib/RingTheory/DedekindDomain/FiniteAdeleRing.lean` (with the local density lemma next to
+  `HeightOneSpectrum.exists_valuation_sub_lt_of_integer` in `…/AdicValuation/Completion.lean`, and the compactness after
+  S3); (c) in `Mathlib/NumberTheory/NumberField/InfiniteAdeleRing.lean`, after `denseRange_algebraMap`; (d) in
+  `Mathlib/Analysis/Normed/Field/WithAbs.lean`, after `AbsoluteValue.Completion.norm_coe`.
 - **Statement.** `DiscreteTopology (NumberField.AdeleRing.principalSubgroup (𝓞 K) K)` and
-  `CompactSpace (NumberField.AdeleRing (𝓞 K) K ⧸ NumberField.AdeleRing.principalSubgroup (𝓞 K) K)`.
-- **Not already in Mathlib.** the `CompactSpace` `#synth` fails; `principalSubgroup` exists as an `AddSubgroup` with no
-  topological lemma.
-- **Retires here.** `thm:adele-discrete-cocompact` (and through it compactness of `C_K^0`, `thm:idele-class-one-compact`).
-- **Status.** proposed
+  `CompactSpace (NumberField.AdeleRing (𝓞 K) K ⧸ NumberField.AdeleRing.principalSubgroup (𝓞 K) K)`, from (verbatim from
+  `GlobalClassFieldTheory/Foundations/StrongApproximation.lean`, `R` Dedekind with fraction field `K`):
+  ```lean
+  -- (a) strong approximation: `𝔸_K^f = K + ∏_v 𝒪_v`
+  theorem IsDedekindDomain.FiniteAdeleRing.exists_forall_sub_mem_adicCompletionIntegers
+      (a : FiniteAdeleRing R K) : ∃ x : K, ∀ v : HeightOneSpectrum R,
+        a v - algebraMap K (v.adicCompletion K) x ∈ v.adicCompletionIntegers K
+  -- on the way: `R` is dense in `𝒪_v`, and a common denominator
+  theorem IsDedekindDomain.HeightOneSpectrum.exists_valued_sub_algebraMap_lt (v : HeightOneSpectrum R)
+      {z y : v.adicCompletion K} (hz : Valued.v z ≤ 1) (hy0 : y ≠ 0) (hy : Valued.v y ≤ 1) :
+      ∃ r : R, Valued.v (z - algebraMap R (v.adicCompletion K) r) < Valued.v y
+  theorem IsDedekindDomain.FiniteAdeleRing.exists_nonZeroDivisor_mul_mem (a : FiniteAdeleRing R K) :
+      ∃ d ∈ R⁰, ∀ v, a v * algebraMap R (v.adicCompletion K) d ∈ v.adicCompletionIntegers K
+  -- (b) the integral finite adèles are compact
+  theorem IsDedekindDomain.FiniteAdeleRing.isCompact_setOf_forall_mem_adicCompletionIntegers
+      [Ring.HasFiniteQuotients R] :
+      IsCompact {a : FiniteAdeleRing R K | ∀ v, a v ∈ v.adicCompletionIntegers K}
+  -- (c) `𝓞 K` is cocompact in `K_∞`, and `𝔸_K = K + C` for a compact `C`
+  theorem NumberField.InfiniteAdeleRing.exists_isCompact_forall_exists_sub_mem :
+      ∃ C : Set (InfiniteAdeleRing K), IsCompact C ∧ ∀ z : InfiniteAdeleRing K, ∃ r : 𝓞 K,
+        z - algebraMap K (InfiniteAdeleRing K) (algebraMap (𝓞 K) K r) ∈ C
+  theorem NumberField.AdeleRing.exists_isCompact_forall_exists_sub_mem :
+      ∃ C : Set (AdeleRing (𝓞 K) K), IsCompact C ∧
+        ∀ a : AdeleRing (𝓞 K) K, ∃ x : K, a - algebraMap K (AdeleRing (𝓞 K) K) x ∈ C
+  -- (d)
+  theorem AbsoluteValue.Completion.norm_algebraMap {F : Type*} [Field F] (v : AbsoluteValue F ℝ)
+      (x : F) : ‖algebraMap F v.Completion x‖ = v x
+  ```
+  The quotient compactness is `QuotientAddGroup.mk '' C = univ`; the discreteness takes `U = {(z, b) : ‖z_w‖ < 1 ∀ w,
+  b ∈ ∏_v 𝒪_v}`, an element of `K ∩ U` being an algebraic integer of norm `< 1` (`InfinitePlace.one_le_of_lt_one`).
+- **Not already in Mathlib.** At `6c9a0a07`: the `CompactSpace` `#synth` fails; `principalSubgroup` exists as an
+  `AddSubgroup` with no topological lemma; `RingTheory/DedekindDomain/FiniteAdeleRing.lean` has the ring, the algebra and
+  the units but no approximation statement (grep `approx`, `dense`, `sub_mem`), and only the local denominator
+  `adicCompletion.mul_nonZeroDivisor_mem_adicCompletionIntegers` and the density of `R` in `R_v`
+  (`exists_valuation_sub_lt_of_integer`) exist; `InfiniteAdeleRing.lean` stops at `denseRange_algebraMap` and the norm.
+- **Retires here.** Nothing sorried any more: `thm:adele-discrete-cocompact`
+  (`IsGlobalField.AdeleRing.discreteTopology_principalSubgroup`, `IsGlobalField.AdeleRing.compactSpace_quotient`, in the
+  all-places form, proved at gcft-120 in `Foundations/AdeleRing.lean`, axiom-clean, through
+  `NumberField.AdeleRing.isGlobalFieldRingEquiv` and, for function fields,
+  `FunctionField.exists_isCompact_forall_exists_sub_mem` along `FunctionField.adeleRingEquiv`, which also uses the
+  finiteness of the genus and of the constants of S39 (d)); through it the compactness of `C_K^0`
+  (`thm:idele-class-one-compact`).
+- **Status.** proposed (proofs ready; all 11 `\lean{}` names of `thm:adele-discrete-cocompact` `[propext,
+  Classical.choice, Quot.sound]`, gateway-free). The two Mathlib-form theorems are two-line consequences of (a)–(c)
+  (the gcft-120 notes); (a)–(b) need no global field at all. Ships after S3 (the compactness of `𝒪_v`). → `TechDebt.md`
+  Part IV **M36** (gcft-120 review, 2026-11-22: the not-in-Mathlib claims above re-run at `6c9a0a07` by the reviewer — confirmed;
+  the eight statements re-`#check`ed and `#print axioms`-clean; one polish item for the PR: `StrongApproximation.lean`'s
+  `public import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem` is not load-bearing and goes).
+- **The idèle corollaries** *(added by the gcft-121 worker, 2026-11-22; `thm:idele-topology`, second half)*. `Kˣ` is a
+  discrete closed subgroup of `J_K` and `C_K` is Hausdorff, with the Hausdorff adèle ring on the way. Target: the three
+  statements in `Mathlib/NumberTheory/NumberField/AdeleRing.lean` after the two theorems above (that file then needs
+  `Mathlib/Topology/Algebra/Group/Units`, for `IsTopologicalGroup` on units); the `T2Space` instances next to the
+  topologies, in `RingTheory/DedekindDomain/FiniteAdeleRing.lean`, `NumberTheory/NumberField/InfiniteAdeleRing.lean`
+  and `NumberTheory/NumberField/AdeleRing.lean`. Mathlib form (`R = 𝓞 K`):
+  ```lean
+  instance : T2Space (FiniteAdeleRing R K)       -- restricted product of the Hausdorff `adicCompletion`s
+  instance : T2Space (InfiniteAdeleRing K)
+  instance : T2Space (NumberField.AdeleRing (𝓞 K) K)
+  theorem NumberField.IdeleGroup.discreteTopology_principalSubgroup :
+      DiscreteTopology (NumberField.IdeleGroup.principalSubgroup (𝓞 K) K)
+  theorem NumberField.IdeleGroup.isClosed_principalSubgroup :
+      IsClosed (NumberField.IdeleGroup.principalSubgroup (𝓞 K) K : Set (NumberField.IdeleGroup (𝓞 K) K))
+  instance : T2Space (NumberField.IdeleClassGroup (𝓞 K) K)
+  ```
+  Proved here in the all-places form (`IsGlobalField.AdeleRing.instT2Space`, via the per-place
+  `IsGlobalField.Place.instT2SpaceCompletion`; `IsGlobalField.IdeleGroup.discreteTopology_principalSubgroup`,
+  `IsGlobalField.IdeleGroup.isClosed_principalSubgroup`, `IsGlobalField.IdeleClassGroup.instT2Space`, in
+  `Foundations/AdeleRing.lean`), each in a few lines that transfer verbatim: `Units.val` is a continuous injection
+  `J_K → 𝔸_K` carrying `Kˣ` into the discrete `K` (`DiscreteTopology.of_continuous_injective`); a discrete subgroup
+  of the Hausdorff topological group `𝔸_Kˣ` (`Units.instT2Space`) is closed (`Subgroup.isClosed_of_discreteTopology`);
+  then `QuotientGroup.instT3Space`. The local compactness of `J_K` and `C_K` is then automatic (Mathlib's
+  `LocallyCompactSpace αˣ` for `T1Space α`, and `QuotientGroup.instLocallyCompactSpace`) once S5's
+  `LocallyCompactSpace` of the adèles is in. **Not already in Mathlib** (worker probe under `import Mathlib` at
+  `6c9a0a07`): `#synth` fails for `T2Space` of `FiniteAdeleRing (𝓞 K) K`, `InfiniteAdeleRing K`,
+  `AdeleRing (𝓞 K) K` (also via `inferInstanceAs` on the underlying product), `IdeleGroup (𝓞 K) K` and
+  `IdeleClassGroup (𝓞 K) K`, and for `DiscreteTopology (IdeleGroup.principalSubgroup (𝓞 K) K)`; `principalSubgroup`
+  occurs in Mathlib only in its two definitions and the definitions of `IdeleClassGroup` and its embeddings. **Status.**
+  proofs ready (the four names `[propext, Classical.choice, Quot.sound]`, gateway-free: at a finite place the instance
+  `HeightOneSpectrum.adicCompletion.instIsValuativeTopology` is named, not synthesised); ships with the two adèle
+  theorems above.
 
 ### S7 — no infinite places in positive characteristic
 - **Target.** `Mathlib/NumberTheory/NumberField/InfinitePlace/Basic.lean`.
@@ -428,9 +508,24 @@ pinned Mathlib `6c9a0a07`.
   is not in its import closure), so the proof-local restatement is justified. The proved part is now Part IV **M6** of
   `TechDebt.md` (exact statements, target file, the instance relocation as a prerequisite of the same PR; numbered M4
   at the gcft-143 review, renumbered M6 at the merge with `main`, where gcft-108 had taken M4 and gcft-226 M5).
-- **Retires here.** `def:local-extension`, `thm:local-degree`.
+- **Specialised to places of fields (gcft-144, sorry-free and axiom-clean).** For finite places `w ∣ v` (discrete
+  valuation subrings, `FinitePlace.LiesOver w v`: `w ∩ K = v`) the Dedekind form applies with `A = v`, `B = w`:
+  `IsGlobalField.FinitePlace.algebraOfLiesOver` (the restriction `v → w` of `K → L`, a non-instance `def` like Mathlib's
+  `Localization.AtPrime.algebraOfLiesOver`) with its companion instances stated under `letI` (scalar tower `v ⊆ w ⊆ L`,
+  torsion-freeness, the maximal ideal of `w` over that of `v`), `FinitePlace.uniformContinuous_algebraMap_liesOver`,
+  and the completion instances `FinitePlace.instAlgebraCompletion` (literally `adicCompletion.algebraOfLiesOver` for
+  `A = v`, `B = w`), `instIsScalarTowerCompletion`, `instContinuousSMulCompletion`,
+  `instFiniteDimensionalCompletion`, `instValuativeExtensionCompletion`. For all places (`Place.algebraOfLiesOver`, a
+  transport along `w|_K = v`, Mathlib's `AbsoluteValue.Completion.algebraOfLiesOver` at infinite places):
+  `Place.finiteDimensional_completion`, `Place.continuousSMul_completion`,
+  `Place.algebraMap_completion_algebraMap` (`K_v → L_w` extends `K → L`) and `Place.isScalarTower_completion` (the
+  completions of a tower of fields form a scalar tower: uniqueness of continuous extensions, `K` dense in `K_u`). For
+  Mathlib these ride with the intrinsic finite places (S14 / `TechDebt.md` M16, which restates them on
+  `{A : ValuationSubring K // IsDiscreteValuationRing A}`); Mathlib's own vocabulary (`HeightOneSpectrum`) needs only
+  the Dedekind form above.
+- **Retires here.** `def:local-extension` (sorry-free and axiom-clean since gcft-144), `thm:local-degree`.
 - **Status.** proposed (the Dedekind-form `FiniteDimensional` / `ValuativeExtension` part drafted and reviewer-verified,
-  see `TechDebt.md` M6; `[L_w:K_v] = e f` open, gcft-145)
+  see `TechDebt.md` M6; the place-level specialisation sorry-free, gcft-144; `[L_w:K_v] = e f` open, gcft-145)
 
 ### S11 — decomposition groups are local Galois groups
 - **Target.** `Mathlib/NumberTheory/RamificationInertia/HilbertTheory.lean` (with S10).
@@ -1617,6 +1712,10 @@ notes, kept verbatim, still say S15 / S16 / S20 / S25 / S26. The immediate route
   `SeparablyGenerated.lean` line 285 keeps the converse as "TODO: show that this is an if and only if", `RatFunc/Valuation.lean`
   stops at `inftyValuation.X_inv`, no `genus` under `NumberTheory`/`FieldTheory`/`RingTheory`, `SInteger.lean` still lists
   the `S`-unit theorem as a TODO. → `TechDebt.md` M27.
+  *gcft-120 (2026-11-22):* (c) and the first two statements of (d) moved verbatim (same names, statements, proofs,
+  anchors) from `Foundations/SUnits.lean` to the new upstream module `Foundations/FunctionFieldGenus.lean`, which
+  `Foundations/AdeleRing.lean` imports: the finiteness of the constants gives the discreteness of a function field in
+  its adèles and the finiteness of the genus their cocompactness (S6).
 
 ### S40 — characters into `μ_n`: counting them, and nondegenerate pairings into `μ_n` are perfect *(filed by the gcft-224 worker, 2026-11-22; numbered S29 on the branch, S32 at the worker's merge with `main` @ `d21ac13`, where gcft-142, gcft-116 and gcft-194 had meanwhile taken S29–S31, S33 at its merge with `main` @ `b04818c`, where gcft-129 had taken S32, S34 at the reviewer's merge with `main` @ `9e1c1d8` at the gcft-224 approval review, where gcft-333 had meanwhile taken S33, and **S40** since the worker's merge with `main` @ `6d6d9f0` after that approval, where gcft-126, gcft-115, gcft-117, gcft-196 and gcft-132 had meanwhile taken S34–S38 — the gcft-224 task notes and `TechDebt.md` entries, kept verbatim, say S33 or S34 (and M22) and mean this section (and M28); **S40** / **M28** since the second gcft-224 review's merge with `main` @ `7d997b2` (2026-11-22), where gcft-130 had meanwhile taken S39 and M27)*
 - **Target.** `Mathlib/GroupTheory/FiniteAbelian/Duality.lean` (after `CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity`)
@@ -1950,7 +2049,66 @@ S38's and this entry does not repeat it.)*
   (`IndexNSmul.lean`: only the free `index_range_nsmul` and `relIndex_map_nsmul`; no `index_range_pow*`, no `pow_mem_unitGroup*`)
   — genuine gaps. The repo's `#print axioms` of all eight `\lean{}` names of `def:second-inequality-setup` agree.*
 
-### S46 — three generic lemmas behind `[Kˣ : Kˣⁿ] = n · #μ_n(K) · q^{v_K(n)}` *(recorded at the gcft-227 review, 2026-11-21; numbered S15 there, renumbered S20 at the merge with `main`, where S15–S19 had been taken, S25 at the next, where S20–S24 had been taken, S26 at the merge with `main` @ `f628403`, where S25 had been taken, S27 at the merge with `main` @ `91319f0`, where S26 had been taken, S39 at the merge with `main` @ `6d6d9f0`, where S27–S38 had been taken, and S46 at the merge with `main` @ `892e280`, where S39–S45 had been taken)*
+### S46 — homeomorphic ring isomorphisms of valued fields preserve the valuation rings; continuity of linear maps over `K_v` *(filed by the gcft-146 worker, 2026-11-22, on `main` @ `ae57920` + gcft-146)*
+- **Target.** (a) `Mathlib/Topology/Algebra/Valued/WithZeroMulInt.lean`, next to `Valued.tendsto_zero_pow_of_v_lt_one`
+  (no new import; the file's `-- TODO: use ValuativeRel` applies to both). (b)
+  `Mathlib/RingTheory/DedekindDomain/AdicValuation/Completion.lean` — together with S10's relocation of the instance
+  `IsRankOneDiscrete (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)` from `NumberTheory/NumberField/Completion/FinitePlace.lean`
+  (which would shorten the proof below by its first four lines), plus the imports `Topology.Algebra.Module.FiniteDimension`
+  and `Topology.Algebra.Valued.NormedValued` (or in a small new file importing both, if that import cost is unwanted there).
+- **Statement.** Verbatim from `GlobalClassFieldTheory/Galois/DecompositionGroup.lean` (all five proved, axiom-clean,
+  0 warnings):
+  ```lean
+  -- (a), with `{R S Γ₀ Γ₀' : Type*} [LinearOrderedCommGroupWithZero Γ₀] [LinearOrderedCommGroupWithZero Γ₀']`
+  theorem Valued.v_lt_one_of_tendsto_zero_pow [Ring R] [Valued R Γ₀] {x : R}
+      (h : Tendsto (fun n : ℕ ↦ x ^ n) atTop (𝓝 0)) : v x < 1
+  theorem Valued.v_map_lt_one_of_continuous [Ring R] [Ring S] [Valued R Γ₀] [Valued S Γ₀']
+      [MulArchimedean Γ₀] {f : R →+* S} (hf : Continuous f) {x : R} (hx : v x < 1) : v (f x) < 1
+  theorem Valued.v_map_le_one_of_continuous_symm [Field R] [Field S] [Valued R Γ₀] [Valued S Γ₀']
+      [MulArchimedean Γ₀'] (e : R ≃+* S) (he : Continuous e.symm) {x : R} (hx : v x ≤ 1) : v (e x) ≤ 1
+  theorem Valued.v_map_le_one_iff_of_continuous [Field R] [Field S] [Valued R Γ₀] [Valued S Γ₀']
+      [MulArchimedean Γ₀] [MulArchimedean Γ₀'] (e : R ≃+* S) (he : Continuous e)
+      (he' : Continuous e.symm) {x : R} : v (e x) ≤ 1 ↔ v x ≤ 1
+  -- (b), for a Dedekind domain `R` with fraction field `K` and `v : HeightOneSpectrum R`
+  theorem IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuous_linearMap_of_finiteDimensional
+      {E F : Type*} [AddCommGroup E] [Module (v.adicCompletion K) E] [TopologicalSpace E]
+      [IsTopologicalAddGroup E] [ContinuousSMul (v.adicCompletion K) E] [T2Space E]
+      [FiniteDimensional (v.adicCompletion K) E] [AddCommGroup F] [Module (v.adicCompletion K) F]
+      [TopologicalSpace F] [IsTopologicalAddGroup F] [ContinuousSMul (v.adicCompletion K) F]
+      (f : E →ₗ[v.adicCompletion K] F) : Continuous f
+  ```
+  (a): the ball `{v < 1}` is a neighbourhood of `0` (`Valued.mem_nhds_zero`, `Valuation.restrict_lt_one_iff`), so
+  `x ^ n → 0` forces `v x < 1`; a continuous ring map preserves `x ^ n → 0`; for a homeomorphic ring isomorphism,
+  `v (e x) > 1` gives `v (e x)⁻¹ < 1`, hence `v x⁻¹ < 1` along `e.symm`. (b): `K_v` normed by `‖x‖ = 2 ^ (-v(x))`
+  (`Valued.toNontriviallyNormedField` for the rank-one structure `IsRankOneDiscrete.rankOne (e := 2)`) is a complete
+  nontrivially normed field whose topology is the valued one, so `LinearMap.continuous_of_finiteDimensional` applies.
+- **Not already in Mathlib.** At `6c9a0a07`: grep `tendsto_zero_pow`, `v_lt_one_of`, `lt_one_of_tendsto`: only the
+  forward `Valued.tendsto_zero_pow_of_v_lt_one` (and its `exp (-1)` variant) in `WithZeroMulInt.lean`; no statement that
+  continuous maps or homeomorphic ring isomorphisms of valued rings preserve `{v < 1}` / `{v ≤ 1}`; no normed or
+  `NontriviallyNormedField` structure on `adicCompletion K v` outside the number-field file (which needs
+  `Ring.HasFiniteQuotients` for its `NormedField` instance). Under `import Mathlib` (lakefile's `-DmaxSynthPendingDepth=3`),
+  `exact?` fails on the converse lemma, on the `≤ 1 ↔ ≤ 1` statement and on (b) (`/tmp/scratch146/probe/S46c.lean`).
+- **Retires here.** Nothing sorried: the topological steps of `thm:decomposition-restrict` (proved at gcft-146):
+  `IsGlobalField.FinitePlace.continuous_algEquiv_completion` (every `τ ∈ Gal(L_w/K_v)` is continuous, by (b)) and
+  `IsGlobalField.FinitePlace.algEquiv_mem_integers_iff` (`τ` preserves `𝒪_w`, by (a)), hence that restriction
+  `τ ↦ τ|_L` lands in `G_w` (`restrictNormal_mem_decompositionGroup`) and is injective (density of `L` in `L_w`). The
+  `IsGlobalField.FinitePlace.*` specialisations belong with S10 / M6 and the decomposition-group comparison
+  (`thm:decomposition-equiv-local-galois`, "decomposition group ≃ local Galois group" in the nominated list above).
+- **Status.** proposed → `TechDebt.md` **M37** (numbered at the gcft-146 review, 2026-11-23, after `main` @ `32d7e3a`'s M36).
+  Import-minimal `module` probes (worker, 2026-11-22, `-DmaxSynthPendingDepth=3`): (a) elaborates
+  verbatim with the single import `Mathlib.Topology.Algebra.Valued.WithZeroMulInt` (`/tmp/scratch146/probe/S46a.lean`),
+  (b) with the imports `Mathlib.RingTheory.DedekindDomain.AdicValuation.Completion`,
+  `Mathlib.Topology.Algebra.Module.FiniteDimension`, `Mathlib.Topology.Algebra.Valued.NormedValued` and
+  `Mathlib.RingTheory.Valuation.Discrete.RankOne` (`/tmp/scratch146/probe/S46b.lean`); `#print axioms`:
+  `[propext, Classical.choice, Quot.sound]`.
+  *Reviewer (gcft-146 review, 2026-11-23): the `exact?` probe (`S46c.lean`) re-run verbatim under `import Mathlib` at
+  `6c9a0a07` — fails on all three statements; the (a) probe re-run (`/tmp/gcft146-review/S46a.lean`) — elaborates, axiom-clean;
+  `grep tendsto_zero_pow` in `Mathlib/Topology/Algebra/Valued/` finds only the forward lemma and its `exp (-1)` variant; Mathlib's
+  `IsRankOneDiscrete` instance for `adicCompletion` confirmed unavailable at this file's imports (`#synth` fails,
+  `/tmp/gcft146-review/probe_inst.lean`) — the proof-local three-liner, now at three sites, is an import-graph artifact that S10's
+  relocation retires (TechDebt.md, the gcft-146 Part III entry, item (f)).*
+
+### S47 — three generic lemmas behind `[Kˣ : Kˣⁿ] = n · #μ_n(K) · q^{v_K(n)}` *(recorded at the gcft-227 review, 2026-11-21; numbered S15 there, renumbered S20 at the merge with `main`, where S15–S19 had been taken, S25 at the next, where S20–S24 had been taken, S26 at the merge with `main` @ `f628403`, where S25 had been taken, S27 at the merge with `main` @ `91319f0`, where S26 had been taken, S39 at the merge with `main` @ `6d6d9f0`, where S27–S38 had been taken, S46 at the merge with `main` @ `892e280`, where S39–S45 had been taken, and S47 at the merge with `main` @ `5eec133`, where S46 had been taken)*
 - **Target.** Three files, one lemma each: `Mathlib/GroupTheory/Index.lean` (next to `Subgroup.index_range`, which is the
   finite-kernel special case), `Mathlib/RingTheory/DiscreteValuationRing/Basic.lean` (or beside `cardQuot_pow_of_prime` in
   `RingTheory/Ideal/Norm/AbsNorm.lean`), and the polynomial/binomial API (`Mathlib/Algebra/Polynomial/…`, near
@@ -1998,6 +2156,9 @@ S38's and this entry does not repeat it.)*
   S42 (gcft-123, the norm form of the product formula over Dedekind domains), S43 (gcft-335, valuations of fractional
   ideals of a Dedekind domain and the fractional ideal of a finite idèle), S44 (gcft-125, split continuous surjections
   of commutative topological groups) and S45 (gcft-230, the index of the `n`-th powers in a finitely generated abelian
-  group), all above; index row and heading renumbered again, the text otherwise unchanged. The gcft-227 task notes and
-  `TechDebt.md` entries, kept verbatim, still say S15, S20, S25, S26, S27 or S39; they mean S46 (the S27 and S39 of
-  `main` are gcft-114's and gcft-130's entries).
+  group), all above; index row and heading renumbered again, the text otherwise unchanged. **S47** since the gcft-227
+  worker's merge with `main` @ `5eec133` (2026-11-23), `main` having meanwhile taken S46 (gcft-146, homeomorphic ring
+  isomorphisms of valued fields preserve the valuation rings, and continuity of linear maps over `K_v`), above; index
+  row and heading renumbered again, the text otherwise unchanged. The gcft-227 task notes and `TechDebt.md` entries,
+  kept verbatim, still say S15, S20, S25, S26, S27, S39 or S46; they mean S47 (the S27, S39 and S46 of `main` are
+  gcft-114's, gcft-130's and gcft-146's entries).

@@ -261,7 +261,7 @@ Otherwise the two declarations clash: `environment already contains
    --set-baseline` (the baseline falls by 1: 369 → 368 at filing, 343 → 342 at the first merge
    with `main`, 325 → 324 on `main` @ `fad94cd` at revision 2, 324 → 323 on `main` @ `5708b6d`,
    323 → 322 on `main` @ `f628403`, 319 → 318 on `main` @ `91319f0`, 286 → 285 on `main` @
-   `6d6d9f0`, 269 → 268 on `main` @ `892e280`) and `python3
+   `6d6d9f0`, 269 → 268 on `main` @ `892e280`, 257 → 256 on `main` @ `5eec133`) and `python3
    dashboard/generate.py`, and remove the proposal directory
    `upstream/local-cft/0003-local-pow-index/` (the dashboard counts open proposals).
 
@@ -332,6 +332,18 @@ context line is identical. `git apply --check` passes with no offset, for this d
 tree and for the stacked diff after 0002's adoption diff. After 0002's diff, this one fails at
 `LocalIndices.lean:24` and `content.tex:2552`.
 
+**Refreshed again at the merge with `main` @ `5eec133` (2026-11-23).** Between `892e280` and
+`5eec133`, `main` (gcft-120, gcft-144, gcft-121 and gcft-146) grew `blueprint/src/content.tex` by
+a net 135 lines (159 added, 24 removed), all in the nodes of chapters `chap:foundations` and
+`chap:galois`, above `def:local-kummer`. So both diffs applied only with that offset, and nothing
+moved between their two `content.tex` hunks. Both were regenerated on the merged
+tree by the same method, which reproduces the previous versions byte for byte on `3ce32ad`. Again
+only the two `content.tex` hunk headers of each diff change: 2552 → 2687 for both, then 2704 →
+2839 (this diff) and 2712 → 2847 (the stacked one). Every `+`/`-` line and every context line is
+identical. `git apply --check` passes with no offset, for this diff on the merged tree and for the
+stacked diff after 0002's adoption diff. After 0002's diff, this one fails at
+`LocalIndices.lean:24` and `content.tex:2687`.
+
 ```diff
 --- a/GlobalClassFieldTheory/SecondInequality/LocalIndices.lean
 +++ b/GlobalClassFieldTheory/SecondInequality/LocalIndices.lean
@@ -375,7 +387,7 @@ tree and for the stacked diff after 0002's adoption diff. After 0002's diff, thi
  namespace IsGlobalField.Place
 --- a/blueprint/src/content.tex
 +++ b/blueprint/src/content.tex
-@@ -2552,10 +2552,13 @@
+@@ -2687,10 +2687,13 @@
  \begin{definition}[Local Kummer and Artin--Schreier tools (local-cft)]
  \label{def:local-kummer}
  \lean{LocalField.exists_forall_exists_pow_eq, LocalField.finiteIndex_range_powMonoidHom,
@@ -392,7 +404,7 @@ tree and for the stacked diff after 0002's adoption diff. After 0002's diff, thi
  \end{definition}
  
  \begin{definition}[Kummer extensions and the Kummer pairing]
-@@ -2704,21 +2707,21 @@
+@@ -2839,21 +2842,21 @@
  $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
  \end{proof}
  
@@ -460,8 +472,8 @@ The stacked diff was verified in scratches:
   diff applied. A `git merge-file --diff3` of the two single adoptions over the merged tree has 2
   conflict regions per file. Outside them, the stacked result contains all of that union's text,
   in order. All of this was re-checked at revision 2 on the merged tree with `main` @ `fad94cd`,
-  and again on the merged trees with `main` @ `5708b6d`, @ `f628403`, @ `91319f0`, @ `6d6d9f0`
-  and @ `892e280`.
+  and again on the merged trees with `main` @ `5708b6d`, @ `f628403`, @ `91319f0`, @ `6d6d9f0`,
+  @ `892e280` and @ `5eec133`.
 * `LocalIndices.lean` was compiled with `lean` and the lakefile's `leanOptions`, against a
   local-cft build of `3a963635f` + 0002's series + this series. `LEAN_PATH` was this repository's
   `lake env printenv LEAN_PATH`, with local-cft's build directory replaced by that build's. At
@@ -497,12 +509,21 @@ The stacked diff was verified in scratches:
   `Foundations/SIdeles.lean`, so it is seven own modules, not six. The test was redone on the
   merged tree after its `lake build` (10978 jobs), against the same dev scratch (still up to date:
   all 10457 jobs current; patch-ids identical). All four outputs were identical to the previous
+  run's, line numbers included. The merge with `main` @ `5eec133` changed
+  `Foundations/AdeleRing.lean` (gcft-120, gcft-121), which now imports the two new modules
+  `Foundations/FunctionFieldGenus.lean` and `Foundations/StrongApproximation.lean` (gcft-120). So
+  the closure is now the file and nine own modules: `Foundations.{GlobalField, Place,
+  LocalFieldAtPlace, FunctionFieldGenus, StrongApproximation, AdeleRing, SIdeles, IdeleNorm}` and
+  `SecondInequality.KummerTheory`. The test was redone on the merged tree after its `lake build`
+  (10984 jobs), against the same dev scratch (still up to date: all 10457 jobs current; patch-ids
+  identical; tree after 0002 still `449b8b4`). All four outputs were identical to the previous
   run's, line numbers included.
 * `scripts/blueprint_dag_check.py` and `scripts/blueprint_anchor.py` pass on the blueprint after
-  both adoptions: 223 nodes and 85 `\leanok` on the merged tree with `main` @ `892e280` (222 nodes
-  and 76 with `main` @ `6d6d9f0`, 64 with `main` @ `91319f0`, 62 with `main` @ `f628403`, 61 with `main` @ `5708b6d`, 60 at revision 2,
+  both adoptions: 223 nodes and 89 `\leanok` on the merged tree with `main` @ `5eec133` (85 with
+  `main` @ `892e280`, 222 nodes and 76 with `main` @ `6d6d9f0`, 64 with `main` @ `91319f0`, 62 with `main` @ `f628403`, 61 with `main` @ `5708b6d`, 60 at revision 2,
   and 220 nodes with 50 `\leanok` at the first merge). They also pass with the plain diff alone
-  (84 `\leanok`; 75 at `6d6d9f0`) and on the un-adopted merged tree (84; 75 at `6d6d9f0`).
+  (88 `\leanok`; 84 at `892e280`, 75 at `6d6d9f0`) and on the un-adopted merged tree (88; 84 at
+  `892e280`, 75 at `6d6d9f0`).
 
 The stacked diff is fenced as `udiff`, so that extracting "the ```` ```diff ```` block" of this
 README still gives the plain diff above.
@@ -552,7 +573,7 @@ README still gives the plain diff above.
  namespace IsGlobalField.Place
 --- a/blueprint/src/content.tex
 +++ b/blueprint/src/content.tex
-@@ -2552,12 +2552,15 @@
+@@ -2687,12 +2687,15 @@
  \begin{definition}[Local Kummer and Artin--Schreier tools (local-cft)]
  \label{def:local-kummer}
  \lean{LocalField.exists_forall_exists_pow_eq, LocalField.finiteIndex_range_powMonoidHom,
@@ -571,7 +592,7 @@ README still gives the plain diff above.
  criterion: for $n$ invertible in the residue field, $\mu_n\subseteq K$ and $L=K(\alpha)$ with
  $\alpha^n=a$, $L/K$ is unramified iff $a\in\OO_K^\times K^{\times n}$, and $K(\alpha)=K$ iff
  $a\in K^{\times n}$. (local-cft.)
-@@ -2712,21 +2715,21 @@
+@@ -2847,21 +2850,21 @@
  $a\in K_v^{\times n}$: if $a=b^n$, then $\alpha/b\in\mu_n\subseteq K_v$.
  \end{proof}
  

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-120-adele-discrete-cocompact
 title: "Ch0 Foundations: K is discrete and cocompact in 𝔸_K"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-103-global-field
@@ -82,4 +82,82 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 2 in 2 declaration(s).
+
+  gcft-120 worker (2026-11-22): both sorries proved, axiom-clean ([propext, Classical.choice,
+  Quot.sound] for all 11 \lean{} names of thm:adele-discrete-cocompact — no sorryAx at all, so the
+  pending gateway upstream/local-cft/0001 is NOT reached: the compactness of O_v is
+  HeightOneSpectrum.instCompactSpaceAdicCompletionIntegers, named explicitly, never
+  IsNonarchimedeanLocalField). Statements unchanged (verbatim). Census -2 (276 -> 274 on the branch;
+  270 = main's 272 - 2 on the merged tree). No new strict debt, no annotation, no soft site, no
+  dependency proposal. The node gets \leanok (statement + proof) now.
+
+  Route (deviation from the blueprint's first sketch, recorded in the node: no base change
+  A_K = A_k (x)_k K; strong approximation + lattices at infinity instead):
+  - Discreteness (AdeleRing.lean, in place): W = adeles integral at every finite place (open,
+    RestrictedProduct.isOpen_forall_mem); x in K lies in W iff x lies in every finite place
+    (FinitePlace.algebraMap_mem_integers_iff). NF: such x lies in O_K
+    (HeightOneSpectrum.mem_integers_of_valuation_le_one), and U = W cap {|a_w| < 1 for all infinite w}
+    meets K in 0 (Mathlib InfinitePlace.one_le_of_lt_one). FF (char p, separable presentation): the
+    constants are finitely many (FunctionField.finite_setOf_forall_mem), the adele ring is T1, so
+    U = W minus the finitely many nonzero constants. Tail: {0} = val^-1 U is open in the range
+    (discreteTopology_of_isOpen_singleton_zero).
+  - Cocompactness: A_K = K + C for a compact C, transported along the comparison isomorphisms
+    (NumberField.AdeleRing.isGlobalFieldRingEquiv, FunctionField.adeleRingEquiv); then
+    QuotientAddGroup.mk '' C = univ. The statement IsGlobalField.AdeleRing.compactSpace_quotient was
+    MOVED (verbatim) from before `end IsGlobalField` to the end of AdeleRing.lean, after
+    FunctionField.adeleRingEquiv_apply, because its proof needs both isomorphisms, which the file
+    defines after it (the TechDebt "move the node" lesson, at file level).
+  - New module GlobalClassFieldTheory/Foundations/StrongApproximation.lean (imports
+    LocalFieldAtPlace + FunctionFieldGenus + Mathlib NumberField.AdeleRing, Units.DirichletTheorem;
+    imported by AdeleRing.lean; wired into the root): Mathlib-shaped strong approximation for the
+    finite adeles of any Dedekind domain
+    (IsDedekindDomain.FiniteAdeleRing.exists_forall_sub_mem_adicCompletionIntegers: common
+    denominator exists_nonZeroDivisor_mul_mem, R dense in O_v
+    HeightOneSpectrum.exists_valued_sub_algebraMap_lt, CRT IsDedekindDomain.exists_forall_sub_mem_ideal),
+    compactness of the integral finite adeles (isCompact_setOf_forall_mem_adicCompletionIntegers, image
+    of the structure map), HeightOneSpectrum.algebraMap_mem_adicCompletionIntegers,
+    AbsoluteValue.Completion.norm_algebraMap, O_K cocompact in K_infty
+    (NumberField.InfiniteAdeleRing.exists_isCompact_forall_exists_sub_mem: density + integral basis +
+    fractional parts; closed balls compact via the isometric closed embedding into C), and
+    NumberField.AdeleRing.exists_isCompact_forall_exists_sub_mem (Mathlib's adeles).
+  - FunctionField.exists_isCompact_forall_exists_sub_mem (AdeleRing.lean, directly above its user,
+    because it needs FunctionField.InfinitePlace.instFinite of the same file): strong approximation for
+    ringOfIntegers and for ringOfIntegersAtInfinity (finitely many places over infinity, so the
+    infinity components form a finite adele of R_infty), then the finiteness of the genus
+    (finite_quotient_ringOfIntegers_sup_ringOfIntegersAtInfinity) writes y = q + r + s; O_w compact via
+    adicCompletionRingEquiv onto the integers at toFinitePlace w.
+
+  RELOCATION (no statement change): RatFunc.exists_mem_degreeLT_X_pow_mul_sub_mem_valuationSubring,
+  FunctionField.finite_setOf_forall_mem and
+  FunctionField.finite_quotient_ringOfIntegers_sup_ringOfIntegersAtInfinity (thm:ff-units, proved by
+  gcft-130) moved verbatim — same names, statements, proofs and `-- blueprint: thm:ff-units` anchors —
+  from Foundations/SUnits.lean to the new module Foundations/FunctionFieldGenus.lean (imports Place +
+  Mathlib DedekindDomain.IntegralClosure), upstream of AdeleRing.lean, which SUnits.lean imports
+  (SUnits gets them back through the import chain; its module docstring says where they live). The
+  alternative, re-proving them in AdeleRing.lean, would have been ~150 lines of duplication. They stay
+  in the \lean{} list of thm:ff-units; thm:adele-discrete-cocompact's proof \uses gains thm:ff-units.
+
+  Heads-up for gcft-121 (thm:idele-topology (b)): its three sorried declarations
+  (IdeleGroup.discreteTopology_principalSubgroup, IdeleGroup.isClosed_principalSubgroup,
+  IdeleClassGroup.instT2Space) still sit ABOVE AdeleRing.discreteTopology_principalSubgroup in
+  AdeleRing.lean (as in the scaffold), so to use it they must move below it (not done here: no
+  reordering of another task's declarations).
+
+  Blueprint thm:adele-discrete-cocompact: \lean{} += 9 helpers (above), \leanok on statement and
+  proof, statement text names the helpers, proof rewritten to the formal route (deviation recorded),
+  proof \uses = def:adele-ring, def:finite-place, def:infinite-place, def:finite-place-intrinsic,
+  thm:height-one-to-finite-place, thm:global-valuation-subring-dvr, thm:adic-locally-compact,
+  thm:finite-place-local-field, thm:function-field-finite-quotients, def:ff-infinite-places,
+  thm:ff-separating-transcendental, thm:ff-units (blueprint_uses_walk: every edge of the node direct
+  or reachable-only, 0 unreachable; the walk's overall FAIL line is pre-existing — upstream \lean{}
+  names not imported by the probe, e.g. IsCyclotomicExtension.Rat.inertiaDeg_eq). Upstream
+  suggestions: S6 filled in (statements, targets, not-in-Mathlib, status proofs ready); S39 relocation
+  note.
+
+  Synced with main twice: @ 9c8d125 (gcft-131, gcft-335; conflict only in the SUnits.lean module
+  docstring, both sides kept, + generated files) and @ 20f1729 (gcft-125; generated files only).
+  Validation on the final merged tree (main @ 20f1729 + gcft-120): lake build green (10980 jobs);
+  bash scripts/global-cft-gate.sh -> GLOBAL-CFT GATE PASS (census 268 <= 268 = main's 270 - 2, AXIOM
+  SWEEP 1764 decls / 298 sorryAx, 212 notices, 0 own-module warnings, 0 strict, pins OK);
+  blueprint_dag_check --lean OK (84 \leanok = 36 + 48, 685 names resolve).

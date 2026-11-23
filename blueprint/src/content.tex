@@ -913,7 +913,9 @@ instance of Theorem~\ref{thm:finite-place-local-field}: the proof does not go th
 \lean{IsGlobalField.IdeleGroup.homeomorphRestrictedProduct,
   RestrictedProduct.continuous_unitsEquiv, RestrictedProduct.continuous_unitsEquiv_symm,
   IsGlobalField.IdeleGroup.discreteTopology_principalSubgroup,
+  IsGlobalField.Place.instT2SpaceCompletion, IsGlobalField.AdeleRing.instT2Space,
   IsGlobalField.IdeleGroup.isClosed_principalSubgroup, IsGlobalField.IdeleClassGroup.instT2Space}
+\leanok
 \uses{def:idele-class-group, thm:finite-adele-locally-compact, thm:adele-discrete-cocompact,
   def:approximation-mathlib}
 The unit-group topology on $J_K$ (Mathlib's topology on \texttt{Units}) coincides with the
@@ -923,12 +925,17 @@ monoids $R_i$ with respect to open submonoids $B_i$: the canonical isomorphism
 $(\prod'_i(R_i,B_i))^\times\cong\prod'_i(R_i^\times,B_i^\times)$ and its inverse are continuous
 (\texttt{continuous\_unitsEquiv} and \texttt{continuous\_unitsEquiv\_symm}, Mathlib-shaped, in the
 namespace \texttt{RestrictedProduct}). $K^\times$ is a discrete closed subgroup of $J_K$, so $C_K$
-is a Hausdorff locally compact topological group. (NSW VIII~\S1, (8.1.24) ff.: ``$k^\times$ is a
+is a Hausdorff locally compact topological group. On the way: the completions $K_v$ and the ad\`ele
+ring $\Ad_K$ are Hausdorff (\texttt{Place.instT2SpaceCompletion}, \texttt{AdeleRing.instT2Space});
+the topological-group structures of $J_K$ and $C_K$ and their local compactness are Mathlib's
+instances (units of a topological ring, quotient groups), given
+Theorem~\ref{thm:finite-adele-locally-compact}. (NSW VIII~\S1, (8.1.24) ff.: ``$k^\times$ is a
 discrete, closed subgroup''. Deviation: NSW gives $I_k$ the restricted-product topology by definition;
 here $J_K$ is the unit group of $\Ad_K$ with Mathlib's topology on units, and the two topologies
 are identified by \texttt{homeomorphRestrictedProduct}.)
 \end{theorem}
 \begin{proof}
+\leanok
 Mathlib's \texttt{RestrictedProduct.unitsEquiv} is the algebraic statement; it remains to check that it
 is continuous in both directions, for any restricted product $\prod'_i(R_i,B_i)$ of topological
 monoids with respect to open submonoids. Units carry the topology induced by $x\mapsto(x,x^{-1})$, so
@@ -942,24 +949,101 @@ $w_i,w_i^{-1}\in B_i$ for all $i\in T$ form an open neighbourhood of $u$, becaus
 On it, \texttt{unitsEquiv} factors through
 $\prod_{i\in T}B_i^\times\times\prod_{i\notin T}R_i^\times$ with the product topology, and there it is
 continuous componentwise. For the id\`eles take $R_v=K_v$ and $B_v=\OO_v$, which is open in $K_v$.
-Discreteness of $K^\times$ in $J_K$ follows from that of $K$ in $\Ad_K$.
+
+\emph{$K^\times$ and $C_K$.} The inclusion $J_K\to\Ad_K$, $u\mapsto u$, is continuous (the first
+component of $u\mapsto(u,u^{-1})$) and injective, and it maps $K^\times$ into the diagonal image of
+$K$, which is discrete (Theorem~\ref{thm:adele-discrete-cocompact}); a space with a continuous
+injection into a discrete space is discrete, so $K^\times$ is discrete in $J_K$. The completions
+are Hausdorff: at a finite place $K_v$ carries the valuative topology of Mathlib's
+\texttt{adicCompletion}, and at an infinite place it is $\R$ or $\C$. (The valuative topology is
+named explicitly, \texttt{adicCompletion.instIsValuativeTopology}: it is also a parent of the
+local-field instance of Theorem~\ref{thm:adic-is-local-field}, which the proof must not use.)
+Hence the restricted product $\Ad_K$ is Hausdorff, and so is its unit group $J_K$, which embeds
+into $\Ad_K\times\Ad_K^{\mathrm{op}}$. A discrete subgroup of a Hausdorff topological group is
+closed (Mathlib's \texttt{Subgroup.isClosed\_of\_discreteTopology}), so $K^\times$ is closed in
+$J_K$, and the quotient of a topological group by a closed normal subgroup is Hausdorff, indeed
+regular (\texttt{QuotientGroup.instT3Space}). Finally, $J_K$ is a locally compact topological
+group, the units of the locally compact Hausdorff ring $\Ad_K$ being closed in
+$\Ad_K\times\Ad_K^{\mathrm{op}}$, and a quotient of a locally compact group is locally compact.
+(These statements use Mathlib's topology on units directly, not
+\texttt{homeomorphRestrictedProduct}.)
 \end{proof}
 
 \begin{theorem}[$K$ is discrete and cocompact in $\Ad_K$]
 \label{thm:adele-discrete-cocompact}
 \lean{IsGlobalField.AdeleRing.discreteTopology_principalSubgroup,
-  IsGlobalField.AdeleRing.compactSpace_quotient}
+  IsGlobalField.AdeleRing.compactSpace_quotient,
+  IsDedekindDomain.FiniteAdeleRing.exists_forall_sub_mem_adicCompletionIntegers,
+  IsDedekindDomain.FiniteAdeleRing.exists_nonZeroDivisor_mul_mem,
+  IsDedekindDomain.FiniteAdeleRing.isCompact_setOf_forall_mem_adicCompletionIntegers,
+  IsDedekindDomain.HeightOneSpectrum.exists_valued_sub_algebraMap_lt,
+  IsDedekindDomain.HeightOneSpectrum.algebraMap_mem_adicCompletionIntegers,
+  AbsoluteValue.Completion.norm_algebraMap,
+  NumberField.InfiniteAdeleRing.exists_isCompact_forall_exists_sub_mem,
+  NumberField.AdeleRing.exists_isCompact_forall_exists_sub_mem,
+  FunctionField.exists_isCompact_forall_exists_sub_mem}
 \uses{def:idele-class-group, thm:finite-adele-locally-compact, thm:nf-adele-ring-equiv,
   def:ff-adele-ring}
+\leanok
 For a global field, the diagonal image of $K$ in $\Ad_K$ is discrete and $\Ad_K/K$ is compact.
-(NSW VIII~\S1 refers to standard texts; proof not in NSW.)
+(NSW VIII~\S1 refers to standard texts; proof not in NSW.) On the way, for a Dedekind domain $R$
+with fraction field $K$: \emph{strong approximation}, every finite ad\`ele of Mathlib's
+\texttt{FiniteAdeleRing R K} lies in $K+\prod_v\OO_v$
+(\texttt{exists\_forall\_sub\_mem\_adicCompletionIntegers}), with $R$ dense in every $\OO_v$
+(\texttt{exists\_valued\_sub\_algebraMap\_lt}) and a common denominator $d\in R$ of a finite ad\`ele
+(\texttt{exists\_nonZeroDivisor\_mul\_mem}); the integral finite ad\`eles form a compact set when
+$R$ has finite quotients (\texttt{isCompact\_setOf\_forall\_mem\_adicCompletionIntegers}); and
+$\Ad_K=K+C$ for a compact set $C$, in Mathlib's ad\`eles $K_\infty\times\Ad_K^f$ of a number field,
+where $\OO_K$ is cocompact in $K_\infty$
+(\texttt{NumberField.InfiniteAdeleRing.exists\_isCompact\_forall\_exists\_sub\_mem}), and in the
+product $\Ad_K^f\times\prod_{w\mid\infty}K_w$ of Definition~\ref{def:ff-adele-ring} for a function
+field (\texttt{FunctionField.exists\_isCompact\_forall\_exists\_sub\_mem}).
 \end{theorem}
 \begin{proof}
-Reduce to $\Q$, resp.\ $\F_p(t)$, by $\Ad_K\cong\Ad_{k}\otimes_k K$ for the base $k$ and a basis of
-$K/k$. For $\Q$: $\Q\cap(\widehat\Z\times(-\tfrac12,\tfrac12))=0$ and
-$\Ad_\Q=\Q+\widehat\Z\times[0,1]$. For $\F_p(t)$: $\F_p[t]$ and the valuation ring at $\infty$
-intersect in $\F_p$, and every ad\`ele is a principal ad\`ele plus an integral one (partial
-fractions).
+\leanok
+\uses{def:adele-ring, def:finite-place, def:infinite-place, def:finite-place-intrinsic,
+  thm:height-one-to-finite-place, thm:global-valuation-subring-dvr, thm:adic-locally-compact,
+  thm:finite-place-local-field, thm:function-field-finite-quotients, def:ff-infinite-places,
+  thm:ff-separating-transcendental, thm:ff-units}
+\emph{Strong approximation.} A finite ad\`ele $a$ is integral outside a finite set of places, at
+each of which some nonzero $b_v\in R$ makes $b_va_v$ integral; their product $d$ makes $da$
+integral. $R$ is dense in $\OO_v$: $K$ is dense in $K_v$, an element $k\in K$ close to $z\in\OO_v$
+lies in $R_v$, and $R$ is dense in $R_v$ (Mathlib). At the finitely many $v\mid d$ choose
+$r_v\in R$ with $v(da_v-r_v)<v(d)$; the Chinese remainder theorem gives $t\in R$ with
+$t\equiv r_v\bmod v^{\operatorname{ord}_v d}$, so $v(da_v-t)\le v(d)$ for all $v$ (trivially for
+$v\nmid d$), and $a-t/d$ is integral everywhere. The integral finite ad\`eles are the image of
+the compact product $\prod_v\OO_v$ (Theorem~\ref{thm:adic-locally-compact}).
+
+\emph{Discreteness.} The ad\`eles integral at every finite place form an open neighbourhood $W$
+of $0$, and $x\in K$ lies in $W$ iff it lies in every finite place
+(Theorem~\ref{thm:global-valuation-subring-dvr}). For a number field such an $x$ lies in $\OO_K$,
+and if moreover $|x|_w<1$ at every infinite place then $x=0$, the norm of a nonzero algebraic
+integer being at least $1$. For a function field (with a separable presentation,
+Theorem~\ref{thm:ff-separating-transcendental}) the elements of $K$ lying in every finite place,
+the constants, are finitely many (Theorem~\ref{thm:ff-units}), and the ad\`ele ring is Hausdorff,
+so $W$ minus the finitely many nonzero constants is an open neighbourhood of $0$ meeting $K$ only
+in $0$.
+
+\emph{Cocompactness.} It suffices to find a compact $C$ with $\Ad_K=K+C$; it is transported along
+the comparison isomorphisms of Theorem~\ref{thm:nf-adele-ring-equiv} and
+Definition~\ref{def:ff-adele-ring}. Number fields: strong approximation for $\OO_K$ makes the
+finite part of an ad\`ele integral; $K$ is dense in $K_\infty$, and every $y\in K$ is
+$r+\sum_ic_ib_i$ with $r\in\OO_K$ and $0\le c_i<1$ for an integral basis $(b_i)$, so subtracting
+$r$ (which keeps the finite part integral) puts the infinite part in the product of the closed
+balls of radius $1+\sum_iw(b_i)$, compact since each $K_w$ embeds isometrically onto a closed
+subset of $\C$. Function fields: strong approximation for the ring of integers $R$ makes the finite
+part integral up to $y_1\in K$; the places over $\infty$ are the finitely many height-one primes
+of the ring of integers at infinity $R_\infty$ (Definition~\ref{def:ff-adele-ring}), so strong
+approximation for $R_\infty$ makes the components at $\infty$ integral up to $y_2\in K$; the genus
+is finite (Theorem~\ref{thm:ff-units}): $y_2=q+r+s$ with $r\in R$, $s\in R_\infty$ and $q$ one of
+finitely many representatives of $K/(R+R_\infty)$, and then $a-y_1-r$ is integral at the finite
+places and congruent to $q$ modulo $\prod_{w\mid\infty}\OO_w$. So $C$ is a finite union of
+products of compact sets ($\OO_w$ is compact, being carried onto the integers at the finite place
+of $w$ by the isomorphism of completions of Theorem~\ref{thm:height-one-to-finite-place}, and
+Theorem~\ref{thm:finite-place-local-field}). (Deviation from the scaffold's sketch, which reduced to
+$\Q$ and $\F_p(t)$ through $\Ad_K\cong\Ad_k\otimes_kK$: strong approximation and the lattices at
+the infinite places replace the base change of ad\`eles. In Lean the cocompactness statement sits
+at the end of its module, after the comparison isomorphisms it is proved with.)
 \end{proof}
 
 \begin{definition}[Absolute value, degree and norm-one id\`eles]
@@ -1633,11 +1717,20 @@ $G_w=\mathtt{MulAction.stabilizer}\ \Gal(L/K)\ w$ (an \texttt{abbrev}). (NSW VII
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.finiteDimensional_of_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.valuativeExtension_of_liesOver,
-  IsGlobalField.FinitePlace.LiesOver, IsGlobalField.FinitePlace.instAlgebraCompletion,
+  IsGlobalField.FinitePlace.LiesOver, IsGlobalField.FinitePlace.algebraOfLiesOver,
+  IsGlobalField.FinitePlace.isScalarTower_algebraOfLiesOver,
+  IsGlobalField.FinitePlace.isTorsionFree_algebraOfLiesOver,
+  IsGlobalField.FinitePlace.liesOver_toHeightOneSpectrum,
+  IsGlobalField.FinitePlace.uniformContinuous_algebraMap_liesOver,
+  IsGlobalField.FinitePlace.instAlgebraCompletion,
+  IsGlobalField.FinitePlace.instIsScalarTowerCompletion,
+  IsGlobalField.FinitePlace.instContinuousSMulCompletion,
   IsGlobalField.Place.algebraCompletion, IsGlobalField.Place.localDegree,
   IsGlobalField.FinitePlace.instFiniteDimensionalCompletion,
   IsGlobalField.FinitePlace.instValuativeExtensionCompletion,
-  IsGlobalField.Place.finiteDimensional_completion, IsGlobalField.Place.isScalarTower_completion}
+  IsGlobalField.Place.finiteDimensional_completion, IsGlobalField.Place.continuousSMul_completion,
+  IsGlobalField.Place.algebraMap_completion_algebraMap, IsGlobalField.Place.isScalarTower_completion}
+\leanok
 \uses{def:place-action, thm:finite-place-local-field, def:infinite-place, def:arch-local-field}
 For Dedekind $A\subseteq B$ with fraction fields $K\subseteq L$ ($L/K$ finite) and $w\mid v$
 height-one primes: the continuous extension $K_v\to L_w$ of $K\to L$ (Mathlib's
@@ -1645,14 +1738,21 @@ height-one primes: the continuous extension $K_v\to L_w$ of $K\to L$ (Mathlib's
 and a topological $K_v$-module), with \texttt{FiniteDimensional} and \texttt{ValuativeExtension},
 and $w=v^{e(w|v)}$ on $K_v$ for the multiplicative valuations (general Dedekind form,
 Mathlib-shaped). For finite places of global
-fields, the class \texttt{FinitePlace.LiesOver w v} ($w|_K=v$) and the resulting instance
-\texttt{Algebra v.completion w.completion}; \texttt{Place.algebraCompletion} combines it with
-Mathlib's \texttt{AbsoluteValue.Completion.algebraOfLiesOver} at infinite places, and
-\texttt{Place.localDegree w} $=[L_w:K_{w|_K}]$. Thus every \texttt{LocalField.*} result applies to
-$L_w/K_v$. (NSW VIII~\S1: $K_\mathfrak p=i_\mathfrak p(K)k_\mathfrak p$. Mathlib has the infinite
-case only.)
+fields, the class \texttt{FinitePlace.LiesOver w v} ($w|_K=v$), the local map $v\to w$ of their
+discrete valuation rings (\texttt{FinitePlace.algebraOfLiesOver}, with the maximal ideal of $w$ over
+that of $v$) and the resulting instance \texttt{Algebra v.completion w.completion}, again a
+scalar tower $K\subseteq K_v\subseteq L_w$ and a topological $K_v$-module;
+\texttt{Place.algebraCompletion} combines it with Mathlib's
+\texttt{AbsoluteValue.Completion.algebraOfLiesOver} at infinite places, and
+\texttt{Place.localDegree w} $=[L_w:K_{w|_K}]$. For every place $w\mid v$: $K_v\to L_w$ is
+continuous and extends $K\to L$, and $L_w$ is finite-dimensional over $K_v$ for $L/K$ finite; the
+completions in a tower $K\subseteq L\subseteq M$ form a scalar tower $K_u\subseteq L_v\subseteq M_w$.
+Thus every \texttt{LocalField.*} result applies to $L_w/K_v$. (NSW VIII~\S1:
+$K_\mathfrak p=i_\mathfrak p(K)k_\mathfrak p$. Mathlib has the infinite case only.)
 \end{definition}
 \begin{proof}
+\leanok
+\uses{thm:weak-approximation}
 General Dedekind form. On $K$ the map $K_v\to L_w$ is $K\to L$, so $K\subseteq K_v\subseteq L_w$ is a
 scalar tower; it is continuous, so $L_w$ is a topological $K_v$-module. \emph{Valuative
 extension:} $w(x)=v(x)^{e(w|v)}$ for $x\in K_v$, because both sides are locally constant away
@@ -1662,7 +1762,15 @@ $K_\mathfrak p=i_\mathfrak p(K)k_\mathfrak p$): normalise $|x|_v=2^{-v(x)}$, mak
 nontrivially normed field with its own topology; the $K_v$-span of a $K$-basis of $L$ is a
 finite-dimensional, hence closed, subspace of $L_w$ containing the dense image of $L$, so it is
 $L_w=K_v\cdot L$. Finite places of global fields: specialise to the discrete valuation rings
-$A=v$, $B=w$; infinite places: Mathlib.
+$A=v$, $B=w$, Dedekind domains with fraction fields $K$ and $L$: the restriction of $K\to L$ maps $v=w\cap K$
+into $w$, injectively, and the maximal ideal of $w$ lies over that of $v$ (an element of $K$ is a
+nonunit of $w\cap K$ iff it is a nonunit of $w$), so $K\to L$ is uniformly continuous for the two
+adic valuations and the general form gives the algebra, the scalar tower, continuity,
+\texttt{FiniteDimensional} and \texttt{ValuativeExtension}. Infinite places: Mathlib's
+\texttt{AbsoluteValue.Completion.algebraOfLiesOver} is continuous and extends $K\to L$, and
+$[L_w:K_v]$ is $1$ or $2$. Towers: $K_u\to M_w$ and $K_u\to L_v\to M_w$ are continuous maps into a
+Hausdorff space that agree on $K$, which is dense in $K_u$ (Theorem~\ref{thm:weak-approximation}),
+hence equal (uniqueness of continuous extensions).
 \end{proof}
 
 \begin{theorem}[Local degrees]
@@ -1683,17 +1791,44 @@ closure; Mathlib's \texttt{Ideal.sum\_ramification\_inertia\_eq\_finrank}; infin
 \begin{theorem}[Restriction from local to global Galois groups]
 \label{thm:decomposition-restrict}
 \lean{IsGlobalField.FinitePlace.restrictDecompositionGroup,
-  IsGlobalField.FinitePlace.restrictDecompositionGroup_injective}
+  IsGlobalField.FinitePlace.restrictDecompositionGroup_injective,
+  IsGlobalField.FinitePlace.restrictDecompositionGroup_commutes,
+  IsGlobalField.FinitePlace.restrictNormal_mem_decompositionGroup,
+  IsGlobalField.FinitePlace.continuous_algEquiv_completion,
+  IsGlobalField.FinitePlace.algEquiv_mem_integers_iff,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuous_linearMap_of_finiteDimensional,
+  Valued.v_lt_one_of_tendsto_zero_pow, Valued.v_map_lt_one_of_continuous,
+  Valued.v_map_le_one_of_continuous_symm, Valued.v_map_le_one_iff_of_continuous}
+\leanok
 \uses{def:local-extension, def:decomposition-group}
 For $L/K$ Galois and a finite place $w$ of $L$ over $v$: every $\tau\in\Gal(L_w/K_v)$ preserves the
 image of $L$ and restricts to an element of $G_w$; this gives an injective homomorphism
-$\Gal(L_w/K_v)\to G_w$. (NSW VIII~\S1: $G_\mathfrak p(K|k)=G(K_\mathfrak p|k_\mathfrak p)$; hard node 1
-(b).)
+$\Gal(L_w/K_v)\to G_w$, characterised by $\tau|_L(x)=\tau(x)$ for $x\in L\subseteq L_w$
+(\texttt{restrictDecompositionGroup\_commutes}). On the way: for $L/K$ finite and $w\mid v$, every
+$\tau\in\Gal(L_w/K_v)$ is continuous and preserves $\OO_w$; more generally every $K_v$-linear map
+out of a finite-dimensional Hausdorff topological $K_v$-vector space is continuous, and a
+ring isomorphism of valued fields (archimedean value groups) which is a homeomorphism preserves the
+valuation rings. (NSW VIII~\S1: $G_\mathfrak p(K|k)=G(K_\mathfrak p|k_\mathfrak p)$; hard node 1
+(b). Deviation: the helpers are stated without NSW's global-field hypothesis, for any field $K$
+with a finite place $v$ and any Dedekind completion respectively.)
 \end{theorem}
 \begin{proof}
-$L$ is normal over $K$, so $\tau$ permutes the roots in $L_w$ of minimal polynomials of elements of
-$L$; the restriction preserves $w$ because it is continuous for the $w$-topology; injectivity by
-density of $L$ in $L_w$.
+\leanok
+\uses{thm:global-valuation-subring-dvr}
+$L$ is normal over $K$, so $\tau$, a $K$-automorphism of $L_w$, permutes the roots in $L_w$ of
+minimal polynomials of elements of $L$, hence preserves the image of $L$ and restricts to
+$\tau|_L\in\Gal(L/K)$ (Mathlib's \texttt{AlgEquiv.restrictNormalHom}); $\tau\mapsto\tau|_L$ is a
+homomorphism. The restriction preserves $w$ because $\tau$ is continuous for the $w$-topology:
+normalise $|x|_v=2^{-v(x)}$, making $K_v$ a complete nontrivially normed field with its own
+topology; $L_w$ is a finite-dimensional Hausdorff topological $K_v$-vector space
+(Definition~\ref{def:local-extension}), so the $K_v$-linear maps $\tau$ and $\tau^{-1}$ are
+continuous. A continuous ring homomorphism maps topologically nilpotent elements to topologically
+nilpotent ones, and in a valued field these are the elements of valuation $<1$ ($x^n\to0$ iff
+$v(x)<1$); so $\tau$ and $\tau^{-1}$ preserve $\{v<1\}$, and therefore $\OO_w$: if $v(\tau y)>1$
+then $v((\tau y)^{-1})<1$, so $v(y^{-1})<1$ by $\tau^{-1}$. As $\OO_w\cap L=w$
+(Theorem~\ref{thm:global-valuation-subring-dvr}), $x\in w\iff\tau|_L(x)\in w$ for $x\in L$, i.e.
+$\tau|_L(w)=w$. Injectivity by density of $L$ in $L_w$: if $\tau|_L=1$, the continuous $\tau$ and
+the identity agree on the dense image of $L$.
 \end{proof}
 
 \begin{theorem}[Order of the decomposition group]
