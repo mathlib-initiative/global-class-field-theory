@@ -276,6 +276,21 @@ the diff by the same rule: delete the eight declarations, import
 `LocalClassFieldTheory.Foundations.AdicCompletion`, `\leanok` the gateway node, point the three nodes'
 text at local-cft.
 
+*Update (gcft-145 revision, 2026-11-23):* `LocalFieldAtPlace.lean` changed after the diff below was
+cut, so its `LocalFieldAtPlace.lean` hunks no longer apply verbatim; re-cut them by the rule above.
+The namespace block now opens with two `Prop` instances that are NOT among the eight and stay:
+`adicCompletion.instIsRankOneDiscrete` (`IsRankOneDiscrete (Valued.v : Valuation (v.adicCompletion
+K) ℤᵐ⁰)`) and `instIsDiscreteValuationRingAdicCompletionIntegers` (`IsDiscreteValuationRing
+(v.adicCompletionIntegers K)`) — Mathlib's instances of `NumberField/Completion/FinitePlace.lean`,
+stated once for the Dedekind-form development and anchored to `def:finite-place-intrinsic`, which
+stays in-repo (so no node becomes mixed at the bump); `instCompactSpaceAdicCompletionIntegers` uses
+them instead of its proof-local `have` (local-cft's copy keeps the `have`; the eight statements are
+unchanged, so the clash by name and the deletion are as described), and the module docstring says
+so. local-cft's file declares neither name, and `Prop` instances cannot diamond. In
+`blueprint/src/content.tex`, `thm:adic-locally-compact`'s proof now `\uses{def:finite-place-intrinsic}`
+(the DVR instance); after the bump local-cft's proof keeps its own `have`, so the adoption may drop
+that edge.
+
 ```diff
 diff --git a/GlobalClassFieldTheory/Foundations/LocalFieldAtPlace.lean b/GlobalClassFieldTheory/Foundations/LocalFieldAtPlace.lean
 index e12a981..731639c 100644

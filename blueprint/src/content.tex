@@ -414,7 +414,9 @@ subring of $K$, and the density of $K$ in $K_v$. (Mathlib.)
 \lean{IsGlobalField.FinitePlace, IsGlobalField.FinitePlace.toHeightOneSpectrum,
   IsGlobalField.FinitePlace.completion, IsGlobalField.FinitePlace.integers,
   IsDedekindDomain.HeightOneSpectrum.toFinitePlace,
-  IsDedekindDomain.HeightOneSpectrum.coe_toFinitePlace}
+  IsDedekindDomain.HeightOneSpectrum.coe_toFinitePlace,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.instIsRankOneDiscrete,
+  IsDedekindDomain.HeightOneSpectrum.instIsDiscreteValuationRingAdicCompletionIntegers}
 \leanok
 \uses{def:finite-place}
 For a field $K$, \texttt{IsGlobalField.FinitePlace K := \{A : ValuationSubring K //
@@ -423,9 +425,13 @@ ring $v$ is a height-one prime (\texttt{toHeightOneSpectrum v : HeightOneSpectru
 completion is \texttt{v.completion := v.toHeightOneSpectrum.adicCompletion K} and
 \texttt{v.integers} its valuation ring (\texttt{abbrev}s). For a Dedekind domain $R$ with fraction
 field $K$, \texttt{HeightOneSpectrum.toFinitePlace v} is the localisation
-\texttt{valuationSubringAtPrime K v}. NSW VIII~\S1: ``the primes $\mathfrak p$ of $k$'' and their
-completions $k_\mathfrak p$; deviation: places are realised as valuation subrings rather than as
-equivalence classes of absolute values (Remark~\ref{rem:lean-conventions}, item 5).
+\texttt{valuationSubringAtPrime K v}, and the completions are discretely valued: the valuation of
+$K_v$ is discrete of rank one (its value group is that of $v$) and $\OO_v$ is a discrete valuation
+ring (two instances; Mathlib has both for every Dedekind $R$, but in its number-field library, so
+they are restated here, next to the completions of finite places). NSW VIII~\S1: ``the primes
+$\mathfrak p$ of $k$'' and their completions $k_\mathfrak p$; deviation: places are realised as
+valuation subrings rather than as equivalence classes of absolute values
+(Remark~\ref{rem:lean-conventions}, item 5).
 \end{definition}
 
 \begin{theorem}[Height-one primes give finite places]
@@ -648,11 +654,12 @@ NSW; standard.)
 \end{theorem}
 \begin{proof}
 \leanok
-$\OO_v$ is complete and a discrete valuation ring (Mathlib), with finite residue field; apply the
+\uses{def:finite-place-intrinsic}
+$\OO_v$ is complete and a discrete valuation ring, with finite residue field; apply the
 compactness criterion. $\OO_v$ is an open neighbourhood of $0$. In detail: $\OO_v$ is closed in the
-complete field $K_v$; the valuation of $K_v$ is discrete (its value group is that of $v$), so
-$\OO_v$ is a discrete valuation ring, and any rank-one normalisation of it feeds the criterion; the
-residue field is $R/v$ (Theorem~\ref{thm:adic-residue-finite}).
+complete field $K_v$; the valuation of $K_v$ is discrete of rank one, so $\OO_v$ is a discrete
+valuation ring (Definition~\ref{def:finite-place-intrinsic}), and any rank-one normalisation of it
+feeds the criterion; the residue field is $R/v$ (Theorem~\ref{thm:adic-residue-finite}).
 \end{proof}
 
 \begin{theorem}[Completions are nonarchimedean local fields]
@@ -1714,6 +1721,7 @@ $G_w=\mathtt{MulAction.stabilizer}\ \Gal(L/K)\ w$ (an \texttt{abbrev}). (NSW VII
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuous_algebraMap_of_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.isScalarTower_of_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuousSMul_of_liesOver,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.span_range_algebraMap_eq_top,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.finiteDimensional_of_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.valuativeExtension_of_liesOver,
@@ -1777,11 +1785,10 @@ hence equal (uniqueness of continuous extensions).
 \label{thm:local-degree}
 \lean{IsDedekindDomain.HeightOneSpectrum.finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg,
   IsGlobalField.Place.sum_localDegree_eq,
-  IsDedekindDomain.HeightOneSpectrum.adicCompletion.isRankOneDiscrete,
-  IsDedekindDomain.HeightOneSpectrum.isDiscreteValuationRing_adicCompletionIntegers,
   IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers.exists_uniformizer,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.finrank_le_of_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers.algebraOfLiesOver,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers.coe_algebraMap_of_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers.moduleFinite_of_liesOver,
   IsGlobalField.FinitePlace.finrank_comap_completion,
   IsGlobalField.FinitePlace.comap_toFinitePlace_integralClosure,

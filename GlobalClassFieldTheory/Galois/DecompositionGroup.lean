@@ -163,12 +163,8 @@ theorem adicCompletion.continuous_linearMap_of_finiteDimensional {E F : Type*} [
     [IsTopologicalAddGroup F] [ContinuousSMul (v.adicCompletion K) F]
     (f : E →ₗ[v.adicCompletion K] F) : Continuous f := by
   -- `K_v` as a complete nontrivially normed field, as in
-  -- `adicCompletion.finiteDimensional_of_liesOver` (Mathlib's `IsRankOneDiscrete` instance lives in
-  -- `NumberTheory/NumberField/Completion/FinitePlace`, not imported here; upstream suggestion S10)
-  have : (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰).IsRankOneDiscrete := by
-    have h : (v.valuation K).IsRankOneDiscrete := Valuation.IsRankOneDiscrete.mk' _
-    exact ⟨⟨h.generator, by rw [h.generator_zpowers_eq_valueGroup,
-      adicCompletion_valueGroup_eq], h.generator_lt_one⟩⟩
+  -- `adicCompletion.span_range_algebraMap_eq_top`, normalising the discrete valuation
+  -- (`adicCompletion.instIsRankOneDiscrete`)
   let : (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰).RankOne :=
     Valuation.IsRankOneDiscrete.rankOne _ (e := 2) one_lt_two
   let : NontriviallyNormedField (v.adicCompletion K) :=

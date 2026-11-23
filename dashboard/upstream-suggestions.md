@@ -177,6 +177,10 @@ exists at the pin.
   `NumberField/Completion/FinitePlace.lean`, the second is `Valuation.IsRankOneDiscrete.rankOne _ (e := 2)` (new import
   `Mathlib.RingTheory.Valuation.Discrete.RankOne`). For the PR, the S10 relocation of that instance to
   `AdicValuation/Completion.lean` removes the restatement; otherwise Mathlib-only, so it moves verbatim.
+  *(gcft-145 revision: in this repository the restatement is now the `Prop` instance
+  `adicCompletion.instIsRankOneDiscrete` of the same file, beside `instIsDiscreteValuationRingAdicCompletionIntegers`,
+  and `instCompactSpaceAdicCompletionIntegers` uses them; local-cft's copy in `upstream/local-cft/0001` keeps its
+  proof-local `have`.)*
 
 ### S4 — `IsNonarchimedeanLocalField (v.adicCompletion K)`
 - **Target.** same file, or wherever `IsNonarchimedeanLocalField` instances live; local-cft wants it next to
@@ -496,9 +500,11 @@ pinned Mathlib `6c9a0a07`.
   `K`-basis of `L` is closed and dense; `K_v` normed by `2 ^ (-v(x))` inside the proof),
   `adicCompletion.valued_liesOver` (`Valued.v x ^ e(w|v) = Valued.v (algebraMap K_v L_w x)`, the completed
   `valuation_liesOver`), `adicCompletion.valuativeExtension_of_liesOver`. For the PR, move the instance
-  `IsRankOneDiscrete (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)` from `NumberField/Completion/FinitePlace.lean`
-  to `AdicValuation/Completion.lean` (the finite-dimension proof re-derives it locally because `PlacesOver.lean`
-  does not import the number-field file), and state the FinitePlace NF instance as a corollary.
+  `IsRankOneDiscrete (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)` (and with it `IsDiscreteValuationRing
+  (v.adicCompletionIntegers K)`) from `NumberField/Completion/FinitePlace.lean` to `AdicValuation/Completion.lean`,
+  and state the FinitePlace NF instance as a corollary. (Until then this repository states the two as `Prop`
+  instances of `Foundations/LocalFieldAtPlace.lean`, which does not import the number-field file — see the
+  gcft-145 bullet below; the proof-local re-derivation of gcft-143 is gone.)
 - **Reviewer verification (gcft-143 review).** `#print axioms` on all eight Dedekind-form declarations:
   `[propext, Classical.choice, Quot.sound]`; greps at `6c9a0a07` confirm no `Algebra (v.adicCompletion K)
   (w.adicCompletion L)` is *defined* in Mathlib (only assumed, `FinitePlace.lean:431`) and the only `ValuativeExtension`
@@ -529,11 +535,21 @@ pinned Mathlib `6c9a0a07`.
   `adicCompletionIntegers.moduleFinite_of_liesOver` (`𝒪_w` is a finite `𝒪_v`-module: the coordinates in a
   `K_v`-basis of `L_w` are continuous, so they map `c 𝒪_w` into `𝒪_vⁿ`) and Mathlib's
   `Ideal.sum_ramification_inertia_eq_finrank` for `𝒪_v → 𝒪_w`, whose only prime over `𝔪_v` is `𝔪_w`;
-  `adicCompletion.finrank_le_of_liesOver` (`[L_w : K_v] ≤ [L : K]`, the span argument of
-  `finiteDimensional_of_liesOver`); and the local helpers `adicCompletion.isRankOneDiscrete`,
-  `isDiscreteValuationRing_adicCompletionIntegers` (both proved by Mathlib in `NumberField/Completion/FinitePlace.lean`
-  and restated because `PlacesOver.lean` does not import it — they retire with the relocation above) and
-  `adicCompletionIntegers.exists_uniformizer`. The sum formula `IsGlobalField.Place.sum_localDegree_eq`
+  `adicCompletion.finrank_le_of_liesOver` (`[L_w : K_v] ≤ [L : K]`), which shares with
+  `finiteDimensional_of_liesOver` the span lemma `adicCompletion.span_range_algebraMap_eq_top` (`L_w = K_v · L`: a
+  `K`-basis of `L` spans `L_w` over `K_v`); `adicCompletionIntegers.coe_algebraMap_of_liesOver` (the local map is the
+  restriction of `K_v → L_w`, `rfl`) and `adicCompletionIntegers.exists_uniformizer`. The discreteness of the
+  valuation of `K_v` and the discrete valuation ring `𝒪_v` that these proofs use are Mathlib's instances of
+  `NumberField/Completion/FinitePlace.lean` (proved there for every Dedekind `R`); since the gcft-145 revision this
+  repository states them ONCE, as the `Prop` instances `adicCompletion.instIsRankOneDiscrete` and
+  `instIsDiscreteValuationRingAdicCompletionIntegers` of `Foundations/LocalFieldAtPlace.lean` (node
+  `def:finite-place-intrinsic`), for the files that do not import the number-field library (`LocalFieldAtPlace.lean`,
+  `WeakApproximation.lean`, `DecompositionGroup.lean`); they replace the proof-local copies in
+  `instCompactSpaceAdicCompletionIntegers`, `finiteDimensional_of_liesOver` and
+  `continuous_linearMap_of_finiteDimensional` and gcft-145's first-round restatements, and retire with the relocation
+  above. `PlacesOver.lean` also sees Mathlib's two instances, through its non-public import of `Foundations/SUnits`
+  (which reaches the number-field adèles), and instance search finds those there; `Prop` instances, so no diamond.
+  The sum formula `IsGlobalField.Place.sum_localDegree_eq`
   (`∑_{w∣v} [L_w : K_v] = [L : K]` for global fields, every finite `L / K`) is stated on the intrinsic places, so for
   Mathlib it rides with S14 (`TechDebt.md` M16); its separable finite-place case is the Dedekind-form statement plus
   Mathlib's sum formula for the integral closure, the inseparable case uses `[L : Lᵖ] = p` for global fields (S39).

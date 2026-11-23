@@ -65,8 +65,10 @@ For `w` over `v` the completion `L_w` is an algebra over `K_v` (the continuous e
   extension, a valuation subring is determined by its restriction.
 * `IsDedekindDomain.HeightOneSpectrum.adicCompletion.finiteDimensional_of_liesOver`,
   `IsDedekindDomain.HeightOneSpectrum.adicCompletion.valuativeExtension_of_liesOver`: `L_w / K_v`
-  is a finite valuative extension, in the Dedekind form;
-  `IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_liesOver`: `w = v ^ e(w|v)` on `K_v`.
+  is a finite valuative extension, in the Dedekind form (from
+  `IsDedekindDomain.HeightOneSpectrum.adicCompletion.span_range_algebraMap_eq_top`:
+  `L_w = K_v · L`); `IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_liesOver`:
+  `w = v ^ e(w|v)` on `K_v`.
 * `IsGlobalField.FinitePlace.instFiniteDimensionalCompletion`,
   `IsGlobalField.FinitePlace.instValuativeExtensionCompletion`,
   `IsGlobalField.FinitePlace.instIsScalarTowerCompletion`,
@@ -79,7 +81,8 @@ For `w` over `v` the completion `L_w` is an algebra over `K_v` (the continuous e
 * `IsDedekindDomain.HeightOneSpectrum.finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg`,
   `IsGlobalField.Place.sum_localDegree_eq`: local degrees; on the way
   `IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers.moduleFinite_of_liesOver` (`𝒪_w` is a
-  finite `𝒪_v`-module, `adicCompletionIntegers.algebraOfLiesOver` the local map `𝒪_v → 𝒪_w`),
+  finite `𝒪_v`-module, `adicCompletionIntegers.algebraOfLiesOver` the local map `𝒪_v → 𝒪_w`,
+  the restriction of `K_v → L_w` by `adicCompletionIntegers.coe_algebraMap_of_liesOver`),
   `IsDedekindDomain.HeightOneSpectrum.adicCompletion.finrank_le_of_liesOver`
   (`[L_w : K_v] ≤ [L : K]`), `IsGlobalField.FinitePlace.sum_finrank_completion_of_isSeparable`
   (the separable case at finite places),
@@ -100,8 +103,13 @@ Dedekind form. The `FiniteDimensional` and `ValuativeExtension` instances on `L_
 `LocalField.*` statement apply (`rem:lean-conventions`, item 8). In the Dedekind form, finite
 dimension is NSW's `K_𝔓 = i_𝔭(K) k_𝔭`: the `K_v`-span of a `K`-basis of `L` is closed in `L_w` (a
 finite-dimensional subspace over `K_v`, made a complete nontrivially normed field inside the proof
-only) and contains the dense image of `L`; the valuative extension comes from `w = v ^ e(w|v)` on
-`K_v`, Mathlib's `valuation_liesOver` extended by density.
+only, by a rank-one normalisation of its discrete valuation) and contains the dense image of `L`
+(`adicCompletion.span_range_algebraMap_eq_top`, which also bounds `[L_w : K_v] ≤ [L : K]`); the
+valuative extension comes from `w = v ^ e(w|v)` on `K_v`, Mathlib's `valuation_liesOver` extended
+by density. The discreteness of `K_v` and the discrete valuation ring `𝒪_v` are instances: those
+of `GlobalClassFieldTheory.Foundations.LocalFieldAtPlace`, and Mathlib's copies of
+`NumberTheory/NumberField/Completion/FinitePlace.lean`, in scope here through the import of
+`GlobalClassFieldTheory.Foundations.SUnits` (instance search finds the latter; both are `Prop`s).
 
 For intrinsic finite places `w ∣ v` the Dedekind form applies to the discrete valuation rings
 `A = v`, `B = w` themselves: `FinitePlace.algebraOfLiesOver` (the restriction of `K → L`, not an
@@ -214,32 +222,28 @@ theorem adicCompletion.continuousSMul_of_liesOver :
   continuousSMul_of_algebraMap _ _ (adicCompletion.continuous_algebraMap_of_liesOver K L v w)
 
 open scoped WithZero in
-/-- For `L / K` finite, `L_w` is finite-dimensional over `K_v`, and in fact `L_w = K_v · L`: the
-`K_v`-span of a `K`-basis of `L` is a finite-dimensional, hence closed, subspace of `L_w` (`K_v` is
-a complete nontrivially normed field for any rank-one normalisation of its valuation), and it
-contains the dense image of `L`. (NSW VIII §1: the completion `K_𝔓` is `i_𝔭(K) k_𝔭`. Deviation:
-stated for any Dedekind `A ⊆ B`, without NSW's global-field hypothesis.) -/
+/-- `L_w = K_v · L`: for a finite `K`-basis `b` of `L`, the `K_v`-span of its image in `L_w` is all
+of `L_w`. The span is a finite-dimensional, hence closed, subspace of `L_w` (`K_v` is a complete
+nontrivially normed field for any rank-one normalisation of its valuation, inducing its own
+topology), and it contains the dense image of `L`. (NSW VIII §1: the completion `K_𝔓` is
+`i_𝔭(K) k_𝔭`. Deviation: stated for any Dedekind `A ⊆ B`, without NSW's global-field
+hypothesis.) -/
 -- blueprint: def:local-extension
-theorem adicCompletion.finiteDimensional_of_liesOver [FiniteDimensional K L] :
+theorem adicCompletion.span_range_algebraMap_eq_top {ι : Type*} [Finite ι]
+    (b : Module.Basis ι K L) :
     letI := adicCompletion.algebraOfLiesOver K L v w
-    FiniteDimensional (v.adicCompletion K) (w.adicCompletion L) := by
+    Submodule.span (v.adicCompletion K)
+      (Set.range fun i ↦ algebraMap L (w.adicCompletion L) (b i)) = ⊤ := by
   let := adicCompletion.algebraOfLiesOver K L v w
   have := adicCompletion.isScalarTower_of_liesOver K L v w
   have := adicCompletion.continuousSMul_of_liesOver K L v w
-  -- `K_v` as a complete nontrivially normed field, with its own topology (`‖x‖ = 2 ^ (-v(x))`).
-  -- Mathlib proves the `IsRankOneDiscrete` instance below in
-  -- `NumberTheory/NumberField/Completion/FinitePlace.lean`, which this file does not import (it
-  -- belongs in `AdicValuation/Completion.lean`, see upstream suggestion S10): same three lines.
-  have : (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰).IsRankOneDiscrete := by
-    have h : (v.valuation K).IsRankOneDiscrete := Valuation.IsRankOneDiscrete.mk' _
-    exact ⟨⟨h.generator, by rw [h.generator_zpowers_eq_valueGroup,
-      adicCompletion_valueGroup_eq], h.generator_lt_one⟩⟩
+  have := Fintype.ofFinite ι
+  -- `K_v` as a complete nontrivially normed field, with its own topology (`‖x‖ = 2 ^ (-v(x))`)
   let : (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰).RankOne :=
     Valuation.IsRankOneDiscrete.rankOne _ (e := 2) one_lt_two
   let : NontriviallyNormedField (v.adicCompletion K) :=
     Valued.toNontriviallyNormedField (v.adicCompletion K) ℤᵐ⁰
-  -- the `K_v`-span `W` of a `K`-basis of `L`: closed in `L_w`, and containing `L`
-  let b := Module.finBasis K L
+  -- the span `W`: closed in `L_w`, and containing `L`
   let W := Submodule.span (v.adicCompletion K)
     (Set.range fun i ↦ algebraMap L (w.adicCompletion L) (b i))
   have : FiniteDimensional (v.adicCompletion K) W :=
@@ -251,10 +255,20 @@ theorem adicCompletion.finiteDimensional_of_liesOver [FiniteDimensional K L] :
     rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply K L (w.adicCompletion L),
       ← Algebra.smul_def]
     exact Submodule.smul_of_tower_mem W _ (Submodule.subset_span ⟨i, rfl⟩)
-  have hWtop : W = ⊤ :=
-    eq_top_iff.2 fun x _ ↦ hW.closure_subset_iff.2 (Set.range_subset_iff.2 hL)
-      (denseRange_algebraMap L w x)
-  exact ⟨hWtop ▸ Submodule.fg_span (Set.finite_range _)⟩
+  exact eq_top_iff.2 fun x _ ↦ hW.closure_subset_iff.2 (Set.range_subset_iff.2 hL)
+    (denseRange_algebraMap L w x)
+
+/-- For `L / K` finite, `L_w` is finite-dimensional over `K_v`: it is spanned by a `K`-basis of `L`
+(`adicCompletion.span_range_algebraMap_eq_top`). (NSW VIII §1: the completion `K_𝔓` is
+`i_𝔭(K) k_𝔭`. Deviation: stated for any Dedekind `A ⊆ B`, without NSW's global-field
+hypothesis.) -/
+-- blueprint: def:local-extension
+theorem adicCompletion.finiteDimensional_of_liesOver [FiniteDimensional K L] :
+    letI := adicCompletion.algebraOfLiesOver K L v w
+    FiniteDimensional (v.adicCompletion K) (w.adicCompletion L) := by
+  let := adicCompletion.algebraOfLiesOver K L v w
+  have h := adicCompletion.span_range_algebraMap_eq_top K L v w (Module.finBasis K L)
+  exact ⟨h ▸ Submodule.fg_span (Set.finite_range _)⟩
 
 /-- The valuation of `L_w` restricts to the `e(w|v)`-th power of the valuation of `K_v`: both sides
 are locally constant away from `0`, and they agree on the dense subfield `K` (Mathlib's
@@ -294,71 +308,26 @@ theorem adicCompletion.valuativeExtension_of_liesOver :
       (Ideal.ramificationIdx_pos_of_isDedekindDomain' w.asIdeal v.ne_bot).ne']
 
 open scoped WithZero in
-/-- The valuation of `K_v` is discrete of rank one. Mathlib proves this instance in
-`NumberTheory/NumberField/Completion/FinitePlace.lean`, which this file does not import (it belongs
-in `AdicValuation/Completion.lean`, upstream suggestion S10); same three lines. -/
--- blueprint: thm:local-degree
-theorem adicCompletion.isRankOneDiscrete :
-    (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰).IsRankOneDiscrete := by
-  have h : (v.valuation K).IsRankOneDiscrete := Valuation.IsRankOneDiscrete.mk' _
-  exact ⟨⟨h.generator, by rw [h.generator_zpowers_eq_valueGroup,
-    adicCompletion_valueGroup_eq], h.generator_lt_one⟩⟩
-
-/-- The valuation ring `𝒪_v` of `K_v` is a discrete valuation ring, its valuation being discrete
-of rank one (`adicCompletion.isRankOneDiscrete`). Mathlib proves this instance in
-`NumberTheory/NumberField/Completion/FinitePlace.lean` (upstream suggestion S10). -/
--- blueprint: thm:local-degree
-theorem isDiscreteValuationRing_adicCompletionIntegers :
-    IsDiscreteValuationRing (v.adicCompletionIntegers K) := by
-  have := adicCompletion.isRankOneDiscrete K v
-  exact inferInstanceAs (IsDiscreteValuationRing Valued.v.valuationSubring)
-
-open scoped WithZero in
 /-- `𝒪_v` has a uniformiser of valuation `exp (-1)`, generating its maximal ideal. -/
 -- blueprint: thm:local-degree
 theorem adicCompletionIntegers.exists_uniformizer :
     ∃ π : v.adicCompletionIntegers K, Valued.v (π : v.adicCompletion K) = WithZero.exp (-1) ∧
       IsLocalRing.maximalIdeal (v.adicCompletionIntegers K) = Ideal.span {π} := by
-  have := adicCompletion.isRankOneDiscrete K v
   obtain ⟨π, hπ⟩ := Valuation.exists_isUniformizer_of_isCyclic_of_nontrivial
     (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)
   refine ⟨π, ?_, Valuation.IsUniformizer.is_generator hπ⟩
   rw [hπ.val, Valuation.IsRankOneDiscrete.generator_eq_exp_neg_one_of_surjective
     (valuedAdicCompletion_surjective K v), Units.val_mk0]
 
-open scoped WithZero in
-/-- For `L / K` finite, `[L_w : K_v] ≤ [L : K]`: the `K_v`-span of a `K`-basis of `L` is closed in
-`L_w` (finite-dimensional over the complete field `K_v`) and contains the dense image of `L`, so it
-is all of `L_w` (the argument of `adicCompletion.finiteDimensional_of_liesOver`). (NSW VIII §1:
-`K_𝔓 = i_𝔓(K) k_𝔭`.) -/
+/-- For `L / K` finite, `[L_w : K_v] ≤ [L : K]`: a `K`-basis of `L` spans `L_w` over `K_v`
+(`adicCompletion.span_range_algebraMap_eq_top`). (NSW VIII §1: `K_𝔓 = i_𝔓(K) k_𝔭`.) -/
 -- blueprint: thm:local-degree
 theorem adicCompletion.finrank_le_of_liesOver [FiniteDimensional K L] :
     letI := adicCompletion.algebraOfLiesOver K L v w
     Module.finrank (v.adicCompletion K) (w.adicCompletion L) ≤ Module.finrank K L := by
   let := adicCompletion.algebraOfLiesOver K L v w
-  have := adicCompletion.isScalarTower_of_liesOver K L v w
-  have := adicCompletion.continuousSMul_of_liesOver K L v w
-  have := adicCompletion.isRankOneDiscrete K v
-  let : (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰).RankOne :=
-    Valuation.IsRankOneDiscrete.rankOne _ (e := 2) one_lt_two
-  let : NontriviallyNormedField (v.adicCompletion K) :=
-    Valued.toNontriviallyNormedField (v.adicCompletion K) ℤᵐ⁰
-  let b := Module.finBasis K L
-  let W := Submodule.span (v.adicCompletion K)
-    (Set.range fun i ↦ algebraMap L (w.adicCompletion L) (b i))
-  have : FiniteDimensional (v.adicCompletion K) W :=
-    FiniteDimensional.span_of_finite _ (Set.finite_range _)
-  have hW : IsClosed (W : Set (w.adicCompletion L)) := W.isClosed_of_finiteDimensional
-  have hL (l : L) : algebraMap L (w.adicCompletion L) l ∈ W := by
-    rw [← b.sum_repr l, map_sum]
-    refine Submodule.sum_mem _ fun i _ ↦ ?_
-    rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply K L (w.adicCompletion L),
-      ← Algebra.smul_def]
-    exact Submodule.smul_of_tower_mem W _ (Submodule.subset_span ⟨i, rfl⟩)
-  have hWtop : W = ⊤ :=
-    eq_top_iff.2 fun x _ ↦ hW.closure_subset_iff.2 (Set.range_subset_iff.2 hL)
-      (denseRange_algebraMap L w x)
-  exact (finrank_le_of_span_eq_top hWtop).trans (Fintype.card_fin _).le
+  have h := adicCompletion.span_range_algebraMap_eq_top K L v w (Module.finBasis K L)
+  exact (finrank_le_of_span_eq_top h).trans (Fintype.card_fin _).le
 
 /-- The local map `𝒪_v → 𝒪_w` of the valuation rings of the completions: the restriction of
 `K_v → L_w`, which maps `𝒪_v` into `𝒪_w` since `w = v ^ e(w|v)` on `K_v`
@@ -374,6 +343,17 @@ def adicCompletionIntegers.algebraOfLiesOver :
     rw [← adicCompletion.valued_liesOver]
     exact pow_le_one₀ zero_le hx).toAlgebra
 
+/-- The local map `𝒪_v → 𝒪_w` is the restriction of `K_v → L_w`: it sends `x ∈ 𝒪_v ⊆ K_v` to
+its image in `L_w`. -/
+-- blueprint: thm:local-degree
+theorem adicCompletionIntegers.coe_algebraMap_of_liesOver (x : v.adicCompletionIntegers K) :
+    letI := adicCompletion.algebraOfLiesOver K L v w
+    letI := adicCompletionIntegers.algebraOfLiesOver K L v w
+    ((algebraMap (v.adicCompletionIntegers K) (w.adicCompletionIntegers L) x :
+      w.adicCompletionIntegers L) : w.adicCompletion L) =
+      algebraMap (v.adicCompletion K) (w.adicCompletion L) x :=
+  rfl
+
 open scoped WithZero in
 /-- For `L / K` finite, `𝒪_w` is a finite `𝒪_v`-module: the coordinates in a `K_v`-basis of `L_w`
 are continuous (a finite-dimensional Hausdorff vector space over the complete field `K_v`), so
@@ -388,12 +368,10 @@ theorem adicCompletionIntegers.moduleFinite_of_liesOver [FiniteDimensional K L] 
   let := adicCompletionIntegers.algebraOfLiesOver K L v w
   have := adicCompletion.continuousSMul_of_liesOver K L v w
   have := adicCompletion.finiteDimensional_of_liesOver K L v w
-  have := adicCompletion.isRankOneDiscrete K v
   let : (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰).RankOne :=
     Valuation.IsRankOneDiscrete.rankOne _ (e := 2) one_lt_two
   let : NontriviallyNormedField (v.adicCompletion K) :=
     Valued.toNontriviallyNormedField (v.adicCompletion K) ℤᵐ⁰
-  have := isDiscreteValuationRing_adicCompletionIntegers K v
   -- the coordinates `φ` are continuous, so `S = φ⁻¹(𝒪_vⁿ)` is a neighbourhood of `0`
   let φ := (Module.finBasis (v.adicCompletion K) (w.adicCompletion L)).equivFun
   have hφ : Continuous φ := LinearMap.continuous_of_finiteDimensional φ.toLinearMap
@@ -453,8 +431,6 @@ theorem finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg [FiniteDimensio
   let := adicCompletion.algebraOfLiesOver K L v w
   let := adicCompletionIntegers.algebraOfLiesOver K L v w
   have := adicCompletionIntegers.moduleFinite_of_liesOver K L v w
-  have := isDiscreteValuationRing_adicCompletionIntegers K v
-  have := isDiscreteValuationRing_adicCompletionIntegers L w
   have : IsScalarTower (v.adicCompletionIntegers K) (w.adicCompletionIntegers L)
       (w.adicCompletion L) := .of_algebraMap_eq fun _ ↦ rfl
   have : Module.IsTorsionFree (v.adicCompletionIntegers K) (w.adicCompletionIntegers L) :=
@@ -466,8 +442,8 @@ theorem finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg [FiniteDimensio
   have hval (x : v.adicCompletionIntegers K) :
       Valued.v ((algebraMap (v.adicCompletionIntegers K) (w.adicCompletionIntegers L) x :
         w.adicCompletionIntegers L) : w.adicCompletion L) =
-        Valued.v (x : v.adicCompletion K) ^ w.asIdeal.ramificationIdx A :=
-    (adicCompletion.valued_liesOver K L v w x).symm
+        Valued.v (x : v.adicCompletion K) ^ w.asIdeal.ramificationIdx A := by
+    rw [adicCompletionIntegers.coe_algebraMap_of_liesOver, ← adicCompletion.valued_liesOver]
   have hLO : (IsLocalRing.maximalIdeal (w.adicCompletionIntegers L)).LiesOver
       (IsLocalRing.maximalIdeal (v.adicCompletionIntegers K)) := by
     refine (Ideal.liesOver_iff _ _).2 (Ideal.ext fun x ↦ ?_)
@@ -486,13 +462,16 @@ theorem finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg [FiniteDimensio
       (w.adicCompletionIntegers L)) :=
     { default := ⟨IsLocalRing.maximalIdeal _, inferInstance, hLO⟩
       uniq q := Subtype.ext (IsLocalRing.eq_maximalIdeal (Ideal.primesOver.isMaximal q)) }
-  have hsum := Ideal.sum_ramification_inertia_eq_finrank
-    (IsLocalRing.maximalIdeal (v.adicCompletionIntegers K)) (w.adicCompletionIntegers L)
-  rw [Fintype.sum_unique] at hsum
+  have hsum : (IsLocalRing.maximalIdeal (w.adicCompletionIntegers L)).ramificationIdx
+        (v.adicCompletionIntegers K) *
+      (IsLocalRing.maximalIdeal (w.adicCompletionIntegers L)).inertiaDeg
+        (v.adicCompletionIntegers K) =
+      Module.finrank (v.adicCompletionIntegers K) (w.adicCompletionIntegers L) := by
+    have h := Ideal.sum_ramification_inertia_eq_finrank
+      (IsLocalRing.maximalIdeal (v.adicCompletionIntegers K)) (w.adicCompletionIntegers L)
+    rwa [Fintype.sum_unique] at h
   rw [IsFractionRing.finrank_eq (v.adicCompletionIntegers K) (v.adicCompletion K)
     (w.adicCompletionIntegers L) (w.adicCompletion L), ← hsum]
-  change (IsLocalRing.maximalIdeal _).ramificationIdx _ *
-    (IsLocalRing.maximalIdeal _).inertiaDeg _ = _
   congr 1
   · -- `e`: `𝔪_v 𝒪_w = 𝔪_w ^ e(w|v)`, comparing the valuations of uniformisers
     obtain ⟨πv, hπv, hmv⟩ := adicCompletionIntegers.exists_uniformizer K v
@@ -524,11 +503,9 @@ theorem finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg [FiniteDimensio
       residueFieldEquivAdicCompletion_mk, Ideal.Quotient.algebraMap_mk_of_liesOver]
     refine (Ideal.Quotient.algebraMap_mk_of_liesOver (IsLocalRing.maximalIdeal _)
       (IsLocalRing.maximalIdeal _) _).trans (congrArg (IsLocalRing.residue _) (Subtype.ext ?_))
-    change algebraMap (v.adicCompletion K) (w.adicCompletion L)
-        ((algebraMap A K a : K) : v.adicCompletion K) =
-      ((algebraMap B L (algebraMap A B a) : L) : w.adicCompletion L)
-    rw [adicCompletion.algebraMap_coe_of_liesOver, ← IsScalarTower.algebraMap_apply,
-      IsScalarTower.algebraMap_apply A B L]
+    rw [adicCompletionIntegers.coe_algebraMap_of_liesOver, algebraMap_adicCompletionIntegers_apply,
+      algebraMap_adicCompletionIntegers_apply, adicCompletion.algebraMap_coe_of_liesOver,
+      ← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply A B L]
 
 end AKLB
 
