@@ -166,6 +166,10 @@ notes: |
   `bash scripts/global-cft-gate.sh` on the merged tree (HEAD c35bb18): GLOBAL-CFT GATE PASS (11024
   jobs, census 167 <= 167, AXIOM SWEEP PASS 2215 decls / 163 sorryAx (main @227eb54: 2198 / 164),
   0 own-module warnings, 0 strict sites, pins OK).
+  Second sync, with main @e19f918 (gcft-204-idele-class-s-ses, which edits FirstInequality/Basic.lean,
+  an importer of SUnitsHerbrand.lean): conflicts only in the two generated files; census 162 = main's
+  163 - 1, the SUMMARY diff against main exactly this task's; the node's 10 names axiom-clean on the
+  merged tree; gate figures in the merge commit's follow-up.
   For the next tasks: gcft-209 (herbrand-idele-class) can use `herbrandG_sUnitsRep` directly;
   gcft-202 (herbrand-s-ideles) gets `groupCohomology.herbrandG_pi` (finite products of Reps) for the
   product over S.

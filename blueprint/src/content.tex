@@ -3254,14 +3254,40 @@ $L^\times$.
 
 \begin{theorem}[The $S$-unit sequence]
 \label{thm:idele-class-S-ses}
-\lean{IsGlobalField.IdeleClassGroup.sUnitsShortComplex, IsGlobalField.IdeleClassGroup.sUnitsShortComplex_shortExact}
-\uses{def:s-units-rep, def:s-idele-rep, thm:idele-class-finite-index-S, def:idele-class-ses}
+\lean{IsGlobalField.IdeleClassGroup.sUnitsShortComplex, IsGlobalField.IdeleClassGroup.sUnitsShortComplex_shortExact,
+  IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdelesOver_iff,
+  IsGlobalField.IdeleGroup.exists_finset_mul_sIdelesOver_eq_top}
+\leanok
+\uses{def:s-units-rep, def:s-idele-rep, thm:idele-class-finite-index-S, def:idele-class-ses,
+  def:s-units, def:idele-galois-action}
 If $S$ is large enough that $J_L=L^\times J_{L,S}$ (Theorem~\ref{thm:idele-class-finite-index-S} for $L$
 and the places over $S$), then $0\to L_S^\times\to J_{L,S}\to C_L\to0$ is short exact in
 \texttt{Rep ℤ Gal(L/K)}. (Proof of NSW (8.1.1), not in NSW.)
+The maps are the diagonal embedding $L_S^\times\to J_{L,S}$ and the restriction to $J_{L,S}$ of the
+quotient map $J_L\to C_L$. The hypothesis $J_L=L^\times J_{L,S}$ holds for every finite $S$ containing
+a suitable finite $S_0$ (\texttt{IdeleGroup.exists\_finset\_mul\_sIdelesOver\_eq\_top}). On the way,
+$x\in L^\times$ is an $S_L$-unit iff its principal id\`ele lies in $J_{L,S}$, i.e.\
+$L_S^\times=L^\times\cap J_{L,S}$ (\texttt{IdeleGroup.unitEmbedding\_mem\_sIdelesOver\_iff}, the
+analogue of Definition~\ref{def:s-units} for $L$ and the places over $S$).
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:global-valuation-subring-dvr, def:s-ideles}
 $J_{L,S}\cap L^\times=L_S^\times$ and $J_{L,S}\to J_L/L^\times$ is onto.
+In detail: both conditions in $L_S^\times=L^\times\cap J_{L,S}$ are conditions at the places $w$ of
+$L$ with $w|_K\notin S$ (\texttt{mem\_sIdelesOver\_iff}, \texttt{mem\_sUnits}): at a finite place
+$w$, an element of $L$ lies in $\OO_w$ iff it lies in the valuation subring $w$
+(Theorem~\ref{thm:global-valuation-subring-dvr}), and at an infinite place $\OO_w=L_w$. The
+embedding is equivariant because the action on $J_L$ extends that on $L^\times$
+(\texttt{IdeleGroup.smul\_unitEmbedding}, Definition~\ref{def:idele-galois-action}), the quotient
+map is equivariant by construction, and the composite is trivial. Exactness at $J_{L,S}$: an
+$S$-id\`ele with trivial class is the principal id\`ele of some $x\in L^\times$, which then lies in
+$L_S^\times$. The embedding is injective as $L^\times\to J_L$ is
+(Definition~\ref{def:idele-class-ses}), and $J_{L,S}\to C_L$ is onto because every id\`ele is $yz$
+with $y\in L^\times$ and $z\in J_{L,S}$, whose class is that of $z$. For $S$ large: by
+Theorem~\ref{thm:idele-class-finite-index-S} for $L$ there is a finite set $T_0$ of places of $L$ with
+$J_L=L^\times J_{L,T_0}$; if $S$ contains the restrictions to $K$ of the places in $T_0$, a place of $L$
+not over $S$ is not in $T_0$, so $J_{L,T_0}\subseteq J_{L,S}$.
 \end{proof}
 
 \begin{definition}[Herbrand quotients of lattices]
