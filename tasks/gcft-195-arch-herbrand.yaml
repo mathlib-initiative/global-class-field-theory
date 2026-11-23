@@ -201,3 +201,9 @@ notes: |
   53df175). Debt: none added, none touched (0 strict sites in the repo; no marker on the node's
   declarations); `dashboard/SUMMARY.md` regenerated, unchanged; `dashboard/upstream-suggestions.md`
   untouched (the helper is dependency-shaped, see the review's Part II note).
+
+  Validation (b7afb23 = main @ 662f96b + this session; `merge-base --is-ancestor main HEAD` true):
+  `lake build` green (11012 jobs, 0 own-module warnings); `bash scripts/global-cft-gate.sh` → GLOBAL-CFT
+  GATE PASS (census 184 <= 184, dashboard fresh, aggregator OK, AXIOM SWEEP 2078 project decls / 178
+  sorryAx, anchoring OK, naming lint OK, 156 'declaration uses sorry' notices, 0 own-module warnings,
+  0 strict sites, pins OK); `python3 scripts/blueprint_dag_check.py` and `--lean`: OK.
