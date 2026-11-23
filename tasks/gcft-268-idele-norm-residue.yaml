@@ -161,6 +161,10 @@ notes: |
   161 hits = 11 direct / 132 reachable-only / 18 same-node, 0 unreachable, 0 unanchored. The remaining
   `def:place -> …` deep pairs are carried by `Place.invComap` (gcft-197) and
   `Place.absoluteGaloisEmbeddingAb` / `Place.sepClosureEmbedding` (not this task's).
+  `#lint` (default set, and `only unusedArguments docBlame simpNF explicitVarsOfIff unusedHavesSuffices
+  simpComm`) on the module: only the pre-existing findings on `Padic.mem_range_norm_cyclotomic_iff`, none
+  on the 9 names. Blueprint PDF from a scratch copy (`latexmk -pdf print.tex`): exit 0, no undefined
+  reference, 173 overfull boxes = main's 173 (identical multiset).
   Debt: strict 0 -> 0, soft unchanged (no change/convert/erw/set_option added). No dependency proposal.
   Optional local-cft convenience (not filed): "for L/K unramified, the norm residue symbol of a unit is
   1" (here inline: `ker_addVal` + `normResidueMulEquiv_unramified`).
