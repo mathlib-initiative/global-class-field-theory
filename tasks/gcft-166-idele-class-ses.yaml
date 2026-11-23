@@ -142,3 +142,30 @@ notes: |
     SWEEP PASS 1944 decls / 220 sorryAx (main @ `d9727fd`: 1938 / 222), anchoring OK, naming OK, 0 own-module
     warnings, 175 sorry notices (main: 177), 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK
     (102 `\leanok` nodes = 44 reused + 58 proved in-repo; 833 `\leanok` names resolve = 280 + 553).
+  Revision session (2026-11-23, after the approval; the review's reviewer had merged `main` @ `683c164` and @ `d6963b1`
+  as `b01e3cb` / `6be439d` and committed the ledger `e2178b4`): the orchestrator's merge of `e2178b4` into `main` @
+  `1d3a4cb` (gcft-203-s-units-rep) stopped on `TechDebt.md`, `dashboard/SUMMARY.md`, `scripts/.sorry-baseline`. No
+  task content redone; ONE merge commit of `main` @ `aee7c6e` (`main` moved `1d3a4cb` -> `286e721` (gcft-172) ->
+  `06beb72` (gcft-164) -> `1c6c9db` (gcft-147) -> `aee7c6e` (gcft-180) during the session; the in-progress merge was
+  redone each time, the three discarded attempts all GLOBAL-CFT GATE PASS on their trees: census 203 <= 203, 201 <= 201,
+  200 <= 200).
+  - Conflicts and resolution: `IdeleCohomology/GaloisAction.lean` -- the module docstring only (gcft-164's continuity
+    paragraph and this task's idele-class-sequence paragraph appended at the same place in `## Implementation notes`;
+    both kept, gcft-164's first, "is then exact" -> "is exact"); every declaration auto-merged (incl. gcft-180's +427-line
+    idelic norm in the same module), `git diff main` on the file = this task's reviewed hunks (+69/-9). `dashboard/upstream-suggestions.md` -- S12 row, bullets, Retires here,
+    Status: unions (gcft-164's entries first, then this task's). `TechDebt.md` -- union rule (Part II, "A merge race
+    between two approved proof tasks ..."): `main`'s mirror paragraph kept verbatim + a labelled *Sync addendum*, the
+    gcft-166 review's superseded *Last synced* paragraph kept verbatim in a new Part III merge entry (not a review),
+    frontier row = `main`'s + the review's edits re-applied, dependency rows / proposals line = unions, Part II/III in
+    landing order; checked by script (`main` 1699/1702 blocks and branch 1627/1635 blocks carried byte-identical and in
+    order, the rest accounted for). The two generated files regenerated / re-set on the merged tree, never hand-merged.
+  - Merged tree (`main` @ `aee7c6e` + this branch): `lake build` green (11012 jobs, 34 own modules recompiled, 0 errors,
+    0 own-module warnings, 163 sorry notices); `python3 dashboard/generate.py` -> 192 sorries / 37 files (main 196; only
+    the two `IdeleCohomology.GaloisAction` rows move, 16 -> 12); `python3 scripts/sorry_census.py --set-baseline` -> 192
+    = 196 - 4; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 192 <= 192, dashboard fresh, aggregator
+    OK, AXIOM SWEEP PASS 2058 decls / 201 sorryAx (main @ `aee7c6e`: 2052 / 203), anchoring OK, naming OK, 0 own-module
+    warnings, 0 strict, pins OK); `#print axioms` on the 5 `\lean{}` names of `def:idele-class-ses` (and gcft-164's 5,
+    same module) = [propext, Classical.choice, Quot.sound], positive control `IdeleClassGroup.map_injective` -> sorryAx;
+    `python3 scripts/blueprint_dag_check.py --lean` OK (110 `\leanok` nodes = 44 reused + 66 proved in-repo; 908
+    `\leanok` names resolve = 282 + 626); kernel closure of the 5 names unchanged (67 283 constants, CFT 0,
+    LocalClassFieldTheory 0, sorryAx not reached).

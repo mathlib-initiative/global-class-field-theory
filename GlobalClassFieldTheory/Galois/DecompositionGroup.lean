@@ -11,6 +11,7 @@ public import Mathlib.NumberTheory.NumberField.Completion.Ramification
 public import Mathlib.RingTheory.Frobenius
 public import Mathlib.Topology.Algebra.Valued.WithZeroMulInt
 
+import Mathlib.NumberTheory.RamificationInertia.Galois
 import Mathlib.RingTheory.DedekindDomain.Different
 import Mathlib.RingTheory.DedekindDomain.Factorization
 
@@ -48,7 +49,9 @@ local Frobenius of local-cft restricts to an arithmetic Frobenius of `L / K`.
   (linear maps out of finite-dimensional `K_v`-spaces are continuous) and
   `Valued.v_map_le_one_iff_of_continuous` (homeomorphic ring isomorphisms of valued fields preserve
   the valuation rings).
-* `IsGlobalField.FinitePlace.card_decompositionGroup`: `#G_w = [L_w : K_v]`.
+* `IsGlobalField.FinitePlace.card_decompositionGroup`: `#G_w = [L_w : K_v]`; on the way
+  `IsGlobalField.FinitePlace.finrank_completion_eq_of_isGalois` (in a Galois extension all finite
+  places `w ∣ v` have the same local degree).
 * `IsGlobalField.FinitePlace.decompositionGroupMulEquivGal_apply`: `σ̂(x) = σ(x)` on `L ⊆ L_w`.
 * `ValuativeRel.isDiscreteValuationRing_integer`, `ValuativeRel.mem_maximalIdeal_pow_iff`,
   `ValuativeRel.ramificationIdx_maximalIdeal_integer_eq`: for a surjective compatible valuation
@@ -84,14 +87,19 @@ the image of the normal extension `L` and restricts to `τ|_L ∈ Gal(L/K)` (Mat
 `AlgEquiv.restrictNormalHom`), and `τ|_L` fixes `w`: `τ` is continuous, `L_w` being
 finite-dimensional over the complete field `K_v`, so `τ` and `τ⁻¹` preserve the topologically
 nilpotent elements, i.e. those of valuation `< 1`, hence `𝒪_w`, whose trace on `L` is `w`.
-Injectivity is density of `L` in `L_w`; `restrictDecompositionGroup_commutes` is the pin. The
-archimedean isomorphism (between groups of order at most two, hence unique) is the explicit
-continuous extension `σ ↦ σ̂`: an element `σ` of `G_w` preserves `w`, so it is an isometry of `L`
-for `w` and extends to the completion (`AbsoluteValue.Completion.congr`, the completion of
-`WithAbs.congr`), `K_v`-linearly because `K` is dense in `K_v`; it is injective as `L → L_w` is,
-and `#G_w = [L_w : K_v] ≥ #Gal(L_w/K_v)` makes it bijective and `L_w / K_v` Galois. Statements
-about local fields at places of `L` take `[IsGlobalField L]` (derivable by
-`IsGlobalField.of_finiteDimensional`).
+Injectivity is density of `L` in `L_w`; `restrictDecompositionGroup_commutes` is the pin. The order
+`#G_w = [L_w : K_v]` is counted before the isomorphism, which it makes bijective: orbit–stabiliser
+for the transitive action on the places over `v`, the local degree formula
+`∑_{w ∣ v} [L_w : K_v] = [L : K]` of `PlacesOver.lean`, and the equality of the local degrees of
+the places over `v`, which are `e(Q) f(Q)` for the conjugate primes `Q` of the integral closure of
+`v` in `L` (Mathlib's `Ideal.ramificationIdx_eq_of_isGaloisGroup`,
+`Ideal.inertiaDeg_eq_of_isGaloisGroup`). The archimedean isomorphism (between groups of order at
+most two, hence unique) is the explicit continuous extension `σ ↦ σ̂`: an element `σ` of `G_w`
+preserves `w`, so it is an isometry of `L` for `w` and extends to the completion
+(`AbsoluteValue.Completion.congr`, the completion of `WithAbs.congr`), `K_v`-linearly because `K`
+is dense in `K_v`; it is injective as `L → L_w` is, and `#G_w = [L_w : K_v] ≥ #Gal(L_w/K_v)`
+makes it bijective and `L_w / K_v` Galois. Statements about local fields at places of `L` take
+`[IsGlobalField L]` (derivable by `IsGlobalField.of_finiteDimensional`).
 
 The comparison of the ramification vocabularies (`thm:isUnramified-compare`) unfolds local-cft's
 `LocalField.ramificationIdx` and `LocalField.inertiaDeg`, which are by definition Mathlib's
@@ -293,14 +301,92 @@ theorem restrictDecompositionGroup_injective [FiniteDimensional K L] [IsGalois K
   rw [Function.comp_apply, ← restrictDecompositionGroup_commutes, hτ]
   rfl
 
-/-- `#G_w = [L_w : K_v]` (orbit–stabiliser and `∑_{w' ∣ v} [L_{w'} : K_v] = [L : K]`). (Hard node 1
-(c).) -/
+variable {K} in
+/-- For `L / K` finite Galois, all finite places `w ∣ v` of `L` have the same local degree
+`[L_w : K_v]`. With `B` the integral closure of the discrete valuation ring `v` in `L`, the places
+`w, w'` over `v` are the localisations `B_Q`, `B_Q'` at primes over `𝔪_v`
+(`ValuationSubring.exists_heightOneSpectrum_of_comap_eq`), with local degrees `e(Q) f(Q)` and
+`e(Q') f(Q')` (`finrank_completion_toFinitePlace`,
+`HeightOneSpectrum.finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg`); `Gal(L/K)` acts on
+`B` as a Galois group over `v` (`IsGaloisGroup.of_isFractionRing`), so the conjugate primes `Q`,
+`Q'` have the same `e` and `f` (Mathlib's `Ideal.ramificationIdx_eq_of_isGaloisGroup`,
+`Ideal.inertiaDeg_eq_of_isGaloisGroup`). (NSW VIII §1: the conjugate primes `σ𝔓 ∣ 𝔭` have the
+same local degree.) -/
+-- blueprint: thm:decomposition-card
+theorem finrank_completion_eq_of_isGalois [FiniteDimensional K L] [IsGalois K L]
+    (v : FinitePlace K) (w w' : FinitePlace L) [w.LiesOver v] [w'.LiesOver v] :
+    Module.finrank v.completion w.completion = Module.finrank v.completion w'.completion := by
+  let A := v.val
+  let B := integralClosure A L
+  have : IsDedekindDomain B := integralClosure.isDedekindDomain A K L
+  have : IsFractionRing B L := integralClosure.isFractionRing_of_finite_extension K L
+  let := IsIntegralClosure.MulSemiringAction A K L B
+  have : IsGaloisGroup Gal(L/K) A B := IsGaloisGroup.of_isFractionRing _ _ _ K L
+  have hA : A ≠ ⊤ := v.val.ne_top_of_isDiscreteValuationRing
+  -- the local degree at the place `B_Q` over `v` is `e(Q) f(Q)`
+  have hdeg (Q : HeightOneSpectrum B) [Q.asIdeal.LiesOver v.toHeightOneSpectrum.asIdeal]
+      [(Q.toFinitePlace L).LiesOver v] :
+      Module.finrank v.completion (Q.toFinitePlace L).completion =
+        Q.asIdeal.ramificationIdx A * Q.asIdeal.inertiaDeg A :=
+    (finrank_completion_toFinitePlace v Q).trans
+      (HeightOneSpectrum.finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg K L
+        v.toHeightOneSpectrum Q)
+  obtain ⟨Q, hQ, hQw⟩ := A.exists_heightOneSpectrum_of_comap_eq (B := B) hA (W := w.val)
+    ‹w.LiesOver v›.comap_eq
+  obtain ⟨Q', hQ', hQw'⟩ := A.exists_heightOneSpectrum_of_comap_eq (B := B) hA (W := w'.val)
+    ‹w'.LiesOver v›.comap_eq
+  have : Q.asIdeal.LiesOver v.toHeightOneSpectrum.asIdeal := hQ
+  have : Q'.asIdeal.LiesOver v.toHeightOneSpectrum.asIdeal := hQ'
+  obtain rfl : Q.toFinitePlace L = w := Subtype.ext hQw
+  obtain rfl : Q'.toFinitePlace L = w' := Subtype.ext hQw'
+  rw [hdeg Q, hdeg Q', Ideal.ramificationIdx_eq_of_isGaloisGroup (IsLocalRing.maximalIdeal A)
+    Q.asIdeal Q'.asIdeal Gal(L/K), Ideal.inertiaDeg_eq_of_isGaloisGroup
+    (IsLocalRing.maximalIdeal A) Q.asIdeal Q'.asIdeal Gal(L/K)]
+
+/-- **The order of the decomposition group.** For `L / K` finite Galois and a finite place `w` of
+`L` over `v = w|_K`, `#G_w = [L_w : K_v]`. Orbit–stabiliser: the orbit of `w` is the set of places
+`w' ∣ v` (`Place.exists_smul_eq_of_comap_eq`, `Place.comap_smul`), so
+`#{w' ∣ v} · #G_w = #Gal(L/K) = [L : K]`; all `[L_{w'} : K_v]` are equal
+(`finrank_completion_eq_of_isGalois`), so `∑_{w' ∣ v} [L_{w'} : K_v] = [L : K]`
+(`Place.sum_localDegree_eq`) reads `#{w' ∣ v} · [L_w : K_v] = [L : K]`. (NSW VIII §1, where
+`G_𝔓(K|k) = G(K_𝔓|k_𝔭)`, hence `#G_𝔓(K|k) = [K_𝔓 : k_𝔭]`, is recalled from algebraic number
+theory; hard node 1 (c). Deviation: the order is counted directly, and then gives the bijectivity
+of the restriction `Gal(L_w/K_v) → G_w`, `decompositionGroupMulEquivGal`.) -/
 -- blueprint: thm:decomposition-card
 theorem card_decompositionGroup [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
     (w : FinitePlace L) :
     Nat.card (Place.decompositionGroup K (Sum.inl w)) =
-      Module.finrank (w.comap K).completion w.completion :=
-  sorry
+      Module.finrank (w.comap K).completion w.completion := by
+  -- the orbit of `w` is the fibre over `w|_K`
+  have horbit : MulAction.orbit Gal(L/K) (α := Place L) (Sum.inl w) =
+      {w' : Place L | w'.comap K = Place.comap K (Sum.inl w)} := by
+    ext w'
+    refine ⟨?_, fun hw' ↦ Place.exists_smul_eq_of_comap_eq _ _ hw'.symm⟩
+    rintro ⟨σ, rfl⟩
+    exact Place.comap_smul σ _
+  -- every place of the fibre has local degree `[L_w : K_v]`
+  have hdeg (w' : Place L) (hw' : w'.comap K = Place.comap K (Sum.inl w)) :
+      w'.localDegree K = Module.finrank (w.comap K).completion w.completion := by
+    rcases w' with w' | w'
+    · have : w'.LiesOver (w.comap K) := ⟨congrArg Subtype.val (Sum.inl_injective hw')⟩
+      exact (finrank_comap_completion w').trans (finrank_completion_eq_of_isGalois _ w' w)
+    · exact (Sum.inr_ne_inl hw').elim
+  -- `∑_{w' ∣ v} [L_{w'} : K_v] = [L : K]`, a sum of `#{w' ∣ v}` equal terms
+  set T := (Place.finite_comap_eq (L := L) (Place.comap K (Sum.inl w))).toFinset
+  have hsum := Place.sum_localDegree_eq (L := L) (Place.comap K (Sum.inl w))
+  rw [finsum_cond_eq_sum_of_cond_iff _ (t := T) fun {w'} _ ↦ by simp [T],
+    Finset.sum_congr rfl fun w' hw' ↦ hdeg w' (by simpa [T] using hw'), Finset.sum_const,
+    smul_eq_mul] at hsum
+  -- orbit–stabiliser: `#{w' ∣ v} · #G_w = #Gal(L/K) = [L : K]`
+  have hcard : Nat.card (MulAction.orbit Gal(L/K) (α := Place L) (Sum.inl w)) *
+      Nat.card (Place.decompositionGroup K (Sum.inl w)) = Module.finrank K L := by
+    rw [← Nat.card_prod, ← IsGalois.card_aut_eq_finrank]
+    exact Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup Gal(L/K) (X := Place L)
+      (Sum.inl w))
+  rw [horbit, Nat.card_coe_set_eq, Set.ncard_eq_toFinset_card _ (Place.finite_comap_eq _), ← hsum]
+    at hcard
+  exact Nat.eq_of_mul_eq_mul_left (Finset.card_pos.2 ⟨Sum.inl w, (Set.Finite.mem_toFinset _).2 rfl⟩)
+    hcard
 
 /-- For `L / K` finite Galois and a finite place `w ∣ v`, `L_w / K_v` is Galois. (NSW VIII §1.) -/
 -- blueprint: thm:decomposition-equiv-local-galois

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-147-decomposition-card
 title: "Ch1 Galois structure: #G_w = [L_w : K_v]"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-141-place-action
@@ -89,3 +89,66 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  DONE (gcft-147, 2026-11-23, worktree_000081; base main @d6963b1, merged main @1d3a4cb, then main @286e721). The
+  one listed sorry,
+  `IsGlobalField.FinitePlace.card_decompositionGroup` (`GlobalClassFieldTheory/Galois/DecompositionGroup.lean`), is
+  proved; statement byte-identical (blueprint-pinned). Census 217 -> 216 on the branch base (-1 = target;
+  `Galois.DecompositionGroup` 7 -> 6); 212 -> 211 on the first merged tree (main @1d3a4cb, gcft-203), 207 -> 206 on
+  the final merged tree (main @286e721, gcft-172). No strict or soft debt
+  added (no `change`/`convert`/`erw`/`set_option`/local instance/seam), 0 own-module warnings. One new PRIVATE import,
+  `Mathlib.NumberTheory.RamificationInertia.Galois` (proof-only: the two Galois-invariance lemmas below; it is not in
+  the module's import closure otherwise -- the plain scratch saw it through the full closure, the `module` file did
+  not).
+
+  ROUTE (the blueprint sketch). Orbit-stabiliser on `Place L`: the orbit of `.inl w` is the fibre
+  `{w' | w'.comap K = (.inl w).comap K}` (`Place.exists_smul_eq_of_comap_eq`, `Place.comap_smul`), and
+  `#orbit * #G_w = #Gal(L/K) = [L : K]` (Mathlib's `MulAction.orbitProdStabilizerEquivGroup`,
+  `IsGalois.card_aut_eq_finrank`); `Place.sum_localDegree_eq` (thm:local-degree) with every summand equal to
+  `[L_w : K_v]` gives `#fibre * [L_w : K_v] = [L : K]`; cancel `#fibre > 0`.
+  "All [L_{w'} : K_v] are equal" is the new helper `IsGlobalField.FinitePlace.finrank_completion_eq_of_isGalois`
+  (`(v : FinitePlace K) (w w' : FinitePlace L) [w.LiesOver v] [w'.LiesOver v]`, `L / K` finite Galois): with `B` the
+  integral closure of `v` in `L`, `w = B_Q`, `w' = B_Q'` (`ValuationSubring.exists_heightOneSpectrum_of_comap_eq`),
+  `[L_{B_Q} : K_v] = e(Q) f(Q)` (`finrank_completion_toFinitePlace` +
+  `HeightOneSpectrum.finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg`), and `Gal(L/K)` is a Galois group of
+  `B / v` (`IsGaloisGroup.of_isFractionRing`), so Mathlib's `Ideal.ramificationIdx_eq_of_isGaloisGroup` /
+  `Ideal.inertiaDeg_eq_of_isGaloisGroup` equate `e`, `f` of the conjugate primes. Why not the conjugation
+  `sigma_w : L_w ~ L_{sigma w}` itself: it is `Place.completionEquivOfSMulEq` of `IdeleCohomology/GaloisAction.lean`,
+  which IMPORTS this module, so it cannot be used here and copying it would duplicate def:idele-galois-action; the
+  e*f route needs nothing new. The helper is anchored (`-- blueprint: thm:decomposition-card`, added to the node's
+  `\lean{}`), immediately above its user; no unrelated declaration moved.
+
+  AXIOMS. `#print axioms` on the merged tree: `card_decompositionGroup` and `finrank_completion_eq_of_isGalois`:
+  [propext, Classical.choice, Quot.sound] -- no `sorryAx` at all (the gateway instance is local-cft's since the pin
+  bump, so the "pending upstream" clause of the description no longer applies). Hence thm:decomposition-card gets
+  `\leanok` on statement and proof NOW.
+
+  BLUEPRINT. thm:decomposition-card: `\lean{}` += `finrank_completion_eq_of_isGalois`; `\leanok` (statement +
+  proof); statement text states the hypotheses, the NSW VIII Sec. 1 reference and the deviation (the order is counted
+  directly and then gives the bijectivity of the restriction in thm:decomposition-equiv-local-galois; NSW recalls
+  `G_P(K|k) = G(K_P|k_p)` from algebraic number theory); proof rewritten to the formal route. `\uses` unchanged (every
+  walk edge of the two names is same-node / direct / reachable-only). PDF (`latexmk -pdf print.tex` in scratch copies):
+  169 overfull boxes before and after the change on the branch base (the first wording added one in the proof;
+  rephrased); on the final merged tree 170 = main @286e721's 170, the same boxes (compared by width and text), none
+  in the node.
+  `dashboard/upstream-suggestions.md` S11: table row + a "Finite-place count" bullet (the Mathlib form compiled as a
+  plain probe, `/tmp/gcft147/MathlibForm.lean`, both axiom-clean: in S10's Dedekind setting with
+  `IsGaloisGroup G A B`, `[L_w : K_v] = [L_{w'} : K_v]` is a four-step `rw`, and `Nat.card (stabilizer G w.asIdeal) =
+  [L_w : K_v]` follows from Mathlib's `Ideal.card_stabilizer_eq` under `HasSeparableResidueFieldsAt`), Retires-here
+  and Status updated; no new S-number taken. TechDebt.md untouched (reviewer-owned).
+
+  VALIDATION (final merged tree = this branch + main @286e721). `lake build`: Build completed successfully (11012
+  jobs), 0 own-module warnings, 170 `declaration uses sorry` notices. `python3 dashboard/generate.py`: 206 sorries,
+  0 strict. `python3 scripts/sorry_census.py --set-baseline`: 206. `bash scripts/global-cft-gate.sh`: GLOBAL-CFT GATE
+  PASS (census 206 <= 206, AXIOM SWEEP PASS 2026 decls / 215 sorryAx, aggregator OK, anchoring OK, naming OK, 0
+  own-module warnings, 0 strict sites, pins OK); the same gate also PASSED on the first merged tree (main @1d3a4cb:
+  census 211 <= 211, 2013 decls / 216 sorryAx). `#print axioms` of both names: [propext, Classical.choice,
+  Quot.sound]. `python3 scripts/blueprint_dag_check.py --lean`: OK, 107 `\leanok` nodes = 44 reused + 63 in-repo
+  (105 = 44 + 61 on the branch base), all 881 `\leanok` names resolve, the in-repo ones axiom-clean. `python3
+  scripts/blueprint_uses_walk.py --deep`: reviewer walk 5 unreachable pairs (0 real, 5 aux-cache artifacts) = main's
+  standing five, FAIL line = the pre-existing 7 upstream `\lean{}` names absent from the probe; deep walk 72 (66 real,
+  6 artifacts; 73 / 67 on the branch base and on the first merged tree), none involving thm:decomposition-card;
+  `--decl` on both names: every edge same-node / direct / reachable-only.
+
+  NEXT. gcft-148 (thm:decomposition-equiv-local-galois) can now use `card_decompositionGroup`:
+  `#Gal(L_w/K_v) <= [L_w : K_v] = #G_w` with `restrictDecompositionGroup_injective` gives bijectivity.
