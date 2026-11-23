@@ -153,19 +153,30 @@ notes: |
   the Lean route, with the deviation from NSW stated (Frob_w on the constants from the Frobenius congruence, product in
   ⟨τ⟩). depends_on mirrored: += the owners of the new edges (gcft-122, 150, 148, 149, 227, 228, 107, 142, 105; all
   complete; def:global-ramification has no owner task, the two upstream nodes need none).
-  upstream-suggestions: S61 (new: `finprod_zpow_eq_zpow_finsum`, Mathlib-shaped; import-minimal `module` probe over
+  upstream-suggestions: S62 (filed as S61 on the branch; renumbered at the worker's merge with main @ 309ca63,
+  where gcft-263 had taken S61): `finprod_zpow_eq_zpow_finsum`, Mathlib-shaped; import-minimal `module` probe over
   `Mathlib.Algebra.BigOperators.Finprod` alone, 0 warnings, axiom-clean; `exact?` fails there, times out under `import
-  Mathlib`). The other helpers are project-level (IsGlobalField.* / FunctionField.* on this repo's objects): no S-entry.
+  Mathlib`. The other helpers are project-level (IsGlobalField.* / FunctionField.* on this repo's objects): no S-entry.
 
-  Census: 145 -> 144 (exactly −1; SUMMARY diff vs main: total 145 -> 144, InvariantMap.Reciprocity 7 -> 6). Debt: 0
-  strict before and after. No dependency proposal.
+  Census: 145 -> 144 on the branch (exactly −1); on the merged tree (main @ 309ca63 + this branch) 141 -> 140 (SUMMARY
+  diff vs main: total 141 -> 140, InvariantMap.Reciprocity 7 -> 6). Debt: 0 strict before and after. No dependency
+  proposal.
 
-  Validation (tree = main @ 89e0b4e + this branch): `lake build` green (11024 jobs, 0 own-module warnings; the module
-  builds in ~7 s); the node's 12 names `#print axioms` [propext, Classical.choice, Quot.sound], positive control
-  `char_normResidueSymbol_eq_inv_cup` shows sorryAx; `#lint in GlobalClassFieldTheory.InvariantMap.Reciprocity`: 1 finding,
-  pre-existing (`Padic.mem_range_norm_cyclotomic_iff` unused `[FiniteDimensional v.completion L]`), none on this task's
-  names; `blueprint_dag_check.py --lean` OK (132 `\leanok` nodes = 44 + 88, 1143 names = 282 upstream + 861 in-repo,
-  all axiom-clean; main 131 / 1131); `blueprint_uses_walk.py`: 5 unreachable pairs, 0 real (main's 5 aux-cache
-  artifacts), deep walk 50 real pairs (main's), none involving thm:reciprocity-constant-field; blueprint PDF
-  (`pdflatex print.tex` ×2): 0 undefined references, 178 overfull boxes (main 179: the old proof text's 89.5pt box is
-  gone, no new one). Gate: see the commit after this one.
+  Validation, branch tree (main @ 89e0b4e + this branch, commit 395d47f): `lake build` green (11024 jobs, 0 own-module
+  warnings; the module builds in ~7 s); the node's 12 names `#print axioms` [propext, Classical.choice, Quot.sound],
+  positive control `char_normResidueSymbol_eq_inv_cup` shows sorryAx; `#lint in GlobalClassFieldTheory.InvariantMap.
+  Reciprocity`: 1 finding, pre-existing (`Padic.mem_range_norm_cyclotomic_iff` unused `[FiniteDimensional v.completion L]`),
+  none on this task's names; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 144 <= 144, dashboard
+  fresh, aggregator OK, AXIOM SWEEP PASS 2385 project decls / 146 sorryAx, anchoring OK, naming OK, 0 own-module warnings
+  (126 sorry notices), 0 strict, pins cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0).
+  Merge of main @ 309ca63 (gcft-292, gcft-263 + their ledger/merge commits): conflicts in bookkeeping only —
+  dashboard/upstream-suggestions.md (both sides added an S61: main's gcft-263 entry kept as S61, this task's renumbered
+  S62, index row and section, with its numbering history in the heading), dashboard/SUMMARY.md and scripts/.sorry-baseline
+  regenerated / re-set on the merged tree after lake build (140 = main's 141 - 1); TechDebt.md, blueprint/src/content.tex
+  (different nodes) and main's task files auto-merged; no .lean conflict (main: FormationModule/IdeleClassRep.lean,
+  InvariantMap/CyclotomicSplitting.lean; no name clash with this task's 11 helpers).
+  Validation, merged tree: `lake build` green (11030 jobs, 0 own-module warnings); `blueprint_dag_check.py --lean` OK (134
+  `\leanok` nodes = 44 + 90, 1159 names = 282 upstream + 877 in-repo, all axiom-clean); `blueprint_uses_walk.py`: 5
+  unreachable pairs, 0 real (main's 5 aux-cache artifacts), deep walk 50 real pairs (main's), none involving
+  thm:reciprocity-constant-field; blueprint PDF (`pdflatex print.tex` x2): 74 pages, 0 undefined references, 178 overfull
+  boxes = main's 179 minus the 89.5pt box of the old proof text (no new one); gate: see the final commit.

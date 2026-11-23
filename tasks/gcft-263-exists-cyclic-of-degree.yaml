@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-263-exists-cyclic-of-degree
 title: "Ch7 Invariant map: Cyclic extensions of every degree"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-103-global-field
@@ -77,3 +77,61 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session (gcft-263, 2026-11-23, on main @ 89e0b4e; synced with main @ 033e900). The listed
+  sorry is filled: `IsGlobalField.exists_isCyclic_finrank_eq` proved, signature untouched (blueprint-pinned),
+  census 145 -> 144 on the branch (-1, the target), 142 -> 141 on the merged tree; no new sorry, no strict
+  or soft debt, 0 own-module warnings. `#print axioms` of the theorem and of the two new helpers:
+  [propext, Classical.choice, Quot.sound] -- no sorryAx at all (positive control: the neighbouring
+  `exists_isCyclic_forall_dvd_localDegree` shows sorryAx). The "pending upstream" gateway
+  `HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion` of the description is local-cft's own
+  sorry-free instance at the current pin (`LocalClassFieldTheory/Foundations/AdicCompletion.lean`), so no
+  reachability trace is needed and the node gets `\leanok` (statement + proof) now.
+  Route: `IsGlobalField.out` splits the two cases.
+  - Function fields: `K` has characteristic `p` through `F_p(t) -> K` (`charP_of_injective_algebraMap'`);
+    the constant-field extension `FunctionField.constantFieldExtension K n` is cyclic of degree `n`
+    (`FunctionField.isCyclic_constantFieldExtension`, gcft-342) -- exactly the blueprint sketch.
+  - Number fields: new `NumberField.exists_isCyclic_finrank_eq`. DEVIATION from the scaffold sketch
+    (recorded in the blueprint proof, the module docstring and the docstring): instead of a compositum M0 of
+    cyclotomic subfields of prime-power degree n[K:Q] and Gal(KM0/K) = Gal(M0/M0 ∩ K), one cyclotomic
+    field: a prime l ≡ 1 mod n[K:Q] (`Nat.exists_prime_gt_modEq_one`, elementary Dirichlet), a primitive
+    l-th root zeta in Ksep (`SeparableClosure.hasEnoughRootsOfUnity`); K(zeta)/K is cyclotomic
+    (`IsPrimitiveRoot.intermediateField_adjoin_isCyclotomicExtension`), Galois, with Gal(K(zeta)/K)
+    embedded into the cyclic (Z/l)^x (`IsPrimitiveRoot.autToPow_injective`, `ZMod.isCyclic_units_prime`,
+    `isCyclic_of_injective`); l - 1 = natDegree (minpoly Q zeta) (`Polynomial.cyclotomic_eq_minpoly_rat`)
+    divides [K(zeta):Q] = [K:Q][K(zeta):K] (`minpoly.degree_dvd`, `Module.finrank_mul_finrank`), so
+    n | [K(zeta):K]. `IsCyclotomicExtension.autEquivPow` (named in the task description) is not needed:
+    irreducibility of Phi_l over K is never used, only over Q.
+  - Galois step: new `IntermediateField.exists_le_isCyclic_finrank_eq_of_dvd` -- for L/K finite Galois
+    with cyclic group (an intermediate field of Omega/K) and n | [L:K], the fixed field of the n-th powers
+    H (index gcd([L:K], n) = n, `IsCyclic.index_powMonoidHom_range`; normal since Gal(L/K) is
+    commutative) lifted to Omega (`IntermediateField.lift`, `liftAlgEquiv`) is Galois with
+    Gal = Gal(L/K)/H (`IsGalois.normalAutEquivQuotient`), cyclic of order n.
+  New declarations (both axiom-clean, anchored `-- blueprint: thm:exists-cyclic-of-degree`, added to the
+  node's `\lean{}`): `NumberField.exists_isCyclic_finrank_eq`,
+  `IntermediateField.exists_le_isCyclic_finrank_eq_of_dvd`; both Mathlib-shaped, recorded as upstream
+  suggestion S61 in `dashboard/upstream-suggestions.md` (the Lean docstrings cite it by lemma name only):
+  `exact?` under `import Mathlib` fails on both statements and on the L-intrinsic form; import-minimal
+  `module` probes (/tmp/gcft263/probe/S61a.lean: the Galois lemma over `Mathlib.FieldTheory.Galois.Basic`
+  alone; /tmp/gcft263/probe/S61.lean: both, seven imports), 0 warnings. Imports added to
+  `InvariantMap/CyclotomicSplitting.lean`, all private (only proofs use them):
+  `GlobalClassFieldTheory.FunctionField.ConstantFieldExtension`, `Mathlib.NumberTheory.Cyclotomic.Gal`,
+  `Mathlib.NumberTheory.PrimesCongruentOne`, `Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed`,
+  `Mathlib.RingTheory.ZMod.UnitsCyclic` (no import cycle: ConstantFieldExtension imports only Foundations
+  and Galois modules). `depends_on` unchanged: the node's `\uses` edges are unchanged (statement
+  def:global-field; proof def:ff-constant-extension, def:cyclotomic-mathlib), both owners complete.
+  Checks (merged tree = main @ 033e900 + this branch): lake build green (11030 jobs, 0 own-module
+  warnings); GLOBAL-CFT GATE PASS (census 141 <= 141, AXIOM SWEEP 2382 project decls / 141 sorryAx,
+  0 own-module warnings, 0 strict, pins OK); blueprint_dag_check --lean OK (1147 leanok names = 282 + 865,
+  main's 1144 + the node's 3); blueprint_uses_walk: 0 real unreachable pairs (the walk's FAIL is
+  pre-existing: five `\lean{}` names of other nodes that are not constants, and 5 aux-cache artifacts);
+  --decl on the node's three names: every hit direct (def:ff-constant-extension, def:global-field) or
+  same-node; the deep walk lists no pair of this node; `#lint in
+  GlobalClassFieldTheory.InvariantMap.CyclotomicSplitting`: 0 errors in 5 declarations (15 linters);
+  PDF (latexmk print.tex): 74 pages, 0 undefined refs, 179 overfull = main's (identical widths; the node's
+  prose was reworded until its long identifiers stopped overflowing).
+  Sync: merged main @ 033e900 (gcft-292-idele-class-rep + its ledger and review-merge commits) into the
+  branch -- conflicts only in the generated dashboard/SUMMARY.md and scripts/.sorry-baseline (regenerated /
+  re-set on the merged tree after lake build: 141 = main's 142 - 1); TechDebt.md (untouched here),
+  blueprint/src/content.tex, dashboard/upstream-suggestions.md (main added no S-entry; S61 is free) and
+  main's task file auto-merged; no .lean conflict.
