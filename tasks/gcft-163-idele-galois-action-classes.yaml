@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-163-idele-galois-action-classes
 title: "Ch2 Idèle cohomology: The Galois action on idèle classes"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-141-place-action
@@ -88,4 +88,58 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 5 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 5 in 1 declaration(s).
+
+  Worker session (2026-11-23, base `main` @ `7b7a932`): COMPLETE — the 5 listed sorries filled, axiom-clean, the
+  pinned signature unchanged.
+  - `IsGlobalField.IdeleClassGroup.instMulDistribMulAction` is explicit data, the blueprint's construction (no
+    `Classical.choice` witness): `smul σ := QuotientGroup.map _ _ (MulDistribMulAction.toMonoidHom (IdeleGroup L) σ) h`
+    exactly as in the scaffold, with `h : principalSubgroup L ≤ (principalSubgroup L).comap _` by `rintro _ ⟨x, rfl⟩;
+    exact ⟨σ • x, (IdeleGroup.smul_unitEmbedding σ x).symm⟩`; `one_smul`/`mul_smul` by `QuotientGroup.induction_on` and
+    `congrArg QuotientGroup.mk` of the axioms of the action on `J_L`; `smul_mul _ := map_mul _`, `smul_one _ := map_one _`
+    (each `σ` acts by a monoid homomorphism).
+  - New declarations (`IdeleCohomology/GaloisAction.lean`, each `-- blueprint: def:idele-galois-action` and added to the
+    node's `\lean{}`): `IsGlobalField.AdeleRing.smul_algebraMap` (`@[simp]`; `σ • algebraMap L (AdeleRing L) a =
+    algebraMap L (AdeleRing L) (σ a)`, `Subtype.ext <| funext fun _ => Place.completionEquivOfSMulEq_algebraMap σ _ a` —
+    gcft-162's heads-up, with `fun _` because the bound place is unused) and `IsGlobalField.IdeleGroup.smul_unitEmbedding`
+    (`@[simp]`; `σ • unitEmbedding L x = unitEmbedding L (σ • x)`, `Units.ext` of the former), directly above the
+    instance; `IsGlobalField.IdeleClassGroup.smul_mk` (`@[simp]`; `σ • (x : C_L) = ↑(σ • x)`, `rfl`), directly below it —
+    the pin of the instance for its downstream users (`def:idele-class-ses`, `IdeleClassGroup.map_smul`, `galoisMap`,
+    `galRepInvariantsEquiv`, ...). Naming: `smul_algebraMap` has the shape of Mathlib's `Polynomial.smul_C` (the action on
+    the big ring extends the action on the coefficients); it is namespaced and is NOT Mathlib's root `smul_algebraMap`
+    (an action fixing the image of the base ring) — recorded in S12.
+  - Also in `def:idele-galois-action`, found by `python3 scripts/blueprint_uses_walk.py --deep`: gcft-162's sorry-free
+    `IsGlobalField.IdeleGroup.instMulDistribMulAction` was unanchored, so the walk attributed it to
+    `def:idele-class-group` (an INVERTED pair `def:idele-class-group -> def:idele-galois-action`); it now has a docstring,
+    a `-- blueprint:` anchor and its `\lean{}` entry. The statement `\uses` gets `def:galois-units-rep` (both `galRep`s are
+    `Rep.ofMulDistribMulAction`). Deep walk: 79 -> 74 unreachable pairs (73 -> 68 real: these two plus
+    `def:local-factor-rep`/`def:s-idele-rep`/`def:s-units-rep -> def:galois-units-rep`, now reachable through the new edge).
+    Reviewer walk unchanged: `unreachable node pairs: 5 (0 real, 5 aux-cache artifacts)` = main's standing five (the
+    `def:adele-map`/`def:idele-norm-map -> def:idele-galois-action` artifacts now go through
+    `IdeleClassGroup.instMulDistribMulAction._proof_2` instead of `_proof_1`); its FAIL line comes only from main's 7
+    standing upstream `\lean{}` names absent from the probe environment.
+  - Blueprint: `def:idele-galois-action` is now `\leanok` on its statement AND its proof environment (pre-split with
+    gcft-162, which is complete; this task is the last of the two). The proof sketch's last sentences spell out the
+    descent (principal adèles/idèles go to principal ones, `σ[x] = [σ x]`, the axioms on representatives).
+    `python3 scripts/blueprint_dag_check.py --lean` OK (97 `\leanok` nodes = 43 reused + 54 proved in-repo; 811 `\leanok`
+    names resolve = 277 + 534). Blueprint PDF (`latexmk -pdf print.tex` in a scratch copy): 59 pages, 166 overfull boxes,
+    the same set as main's.
+  - Axioms: `#print axioms` on all 29 `\lean{}` names of `def:idele-galois-action` = [propext, Classical.choice,
+    Quot.sound] (29/29, no `sorryAx` — in particular `IdeleClassGroup.instMulDistribMulAction` and
+    `IdeleClassGroup.galRep`, which carried it). No reachability trace needed (no `sorryAx` at all; the gateway
+    `instIsNonarchimedeanLocalFieldAdicCompletion` is not reached). `#lint only unusedArguments docBlame simpNF
+    explicitVarsOfIff unusedHavesSuffices simpComm in GlobalClassFieldTheory` (scratch importing GaloisAction): 0
+    findings in `IdeleCohomology.GaloisAction` (the 18 reported belong to other modules).
+  - Census: 238 -> 233 (-5, the target); axiom sweep `main` @ `7b7a932` 1914 decls / 231 `sorryAx` users -> 1922 / 226
+    (measured by rebuilding main's GaloisAction.lean in place, then restored); 182 -> 181 `declaration uses sorry`
+    notices. No debt marker added (strict 0, soft 0); no `set_option`, no `erw`, no `change`.
+  - Upstream suggestion S12 (`dashboard/upstream-suggestions.md`): row and section record the idèle-class half (proved,
+    axiom-clean, node `\leanok`).
+  - Heads-up for gcft-164 (tested in a scratch, not committed — it is that task's sorry):
+    `IdeleGroup.galAction_principalSubgroup` is `ext y; constructor; · rintro ⟨_, ⟨x, rfl⟩, rfl⟩; exact ⟨σ • x,
+    (IdeleGroup.smul_unitEmbedding σ x).symm⟩; · rintro ⟨x, rfl⟩; exact ⟨_, ⟨σ⁻¹ • x, rfl⟩, by
+    rw [MulDistribMulAction.toMonoidHom_apply, IdeleGroup.smul_unitEmbedding, smul_inv_smul]⟩` (axiom-clean).
+  - Validation (final tree): `lake build` green (11002 jobs, 0 errors, 0 own-module warnings); `python3
+    dashboard/generate.py` -> 233 sorries, strict 0; `python3 scripts/sorry_census.py --set-baseline` -> 233; `bash
+    scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 233 <= 233, dashboard fresh, aggregator OK, AXIOM SWEEP
+    PASS 1922 decls / 226 sorryAx, anchoring OK, naming OK, 0 own-module warnings, 181 sorry notices, 0 strict, pins OK).
