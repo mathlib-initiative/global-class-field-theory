@@ -4032,13 +4032,31 @@ Theorem~\ref{thm:sum-local-inv-inf-res}.
 
 \begin{definition}[The id\`elic norm residue symbol]
 \label{def:idele-norm-residue}
-\lean{IsGlobalField.IdeleGroup.normResidueSymbol}
+\lean{IsGlobalField.IdeleGroup.normResidueSymbol, IsGlobalField.IdeleGroup.hasFiniteMulSupport_localSymbol,
+  IsGlobalField.Place.localSymbolComap, IsGlobalField.Place.localSymbolComap_inl,
+  IsGlobalField.Place.localSymbolComap_inl_apply,
+  IsGlobalField.Place.localSymbolComap_inl_eq_one_of_ramificationIdx_eq_one, IsGlobalField.Place.localSymbol,
+  IsGlobalField.Place.localSymbol_comap, IsGlobalField.Place.localSymbol_eq_one_of_isUnramifiedIn}
+\leanok
 \uses{def:local-reciprocity, thm:arch-norm-index, thm:decomposition-equiv-local-galois, thm:arch-galois,
   def:idele-galois-action}
 For $L/K$ finite Galois, $(\alpha,L/K)=\prod_v(\alpha_v,L_w/K_v)\in\Gal(L/K)^{\ab}$ (local symbols mapped
 through $G_w\hookrightarrow G$; almost all factors are $1$), a homomorphism
-$J_K\to\Gal(L/K)^{\ab}$. (NSW VIII~\S1 before (8.1.11).)
+$J_K\to\Gal(L/K)^{\ab}$. (NSW VIII~\S1 before (8.1.11).) The local symbol at a place $w\mid v$ is
+local-cft's norm residue isomorphism of $L_w/K_v$ at finite places and the archimedean one at infinite
+places; at a finite place $w$ it is evaluated as \texttt{LocalField.normResidueMulEquiv} of $L_w/K_v$
+on the class of $x\in K_v^\times$ modulo norms.
 \end{definition}
+\begin{proof}
+\leanok
+\uses{thm:almost-all-unramified, thm:isUnramified-compare, def:idele-norm}
+NSW: the product is finite because $(\alpha_v,L_w/K_v)=1$ for all $v$ such that $\alpha_v\in U_v$ and $v$
+is unramified in $L$. Indeed $\alpha$ is an $S$-id\`ele for a finite $S\supseteq S_\infty$, and only
+finitely many places ramify in $L$ (Theorem~\ref{thm:almost-all-unramified}); at a finite place $v\notin S$
+unramified in $L$, $L_w/K_v$ is unramified (Theorem~\ref{thm:isUnramified-compare}), so
+$(\alpha_v,L_w/K_v)=\Frob^{v(\alpha_v)}=1$ (\texttt{LocalField.normResidueMulEquiv\_unramified}, $v(\alpha_v)=0$
+for a unit). A product of homomorphisms with finite support is a homomorphism.
+\end{proof}
 
 \begin{theorem}[The cup-product formula for the id\`elic symbol]
 \label{thm:idele-norm-residue-cup}
