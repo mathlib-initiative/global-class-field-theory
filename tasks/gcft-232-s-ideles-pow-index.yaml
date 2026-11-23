@@ -166,3 +166,13 @@ notes: |
     in Chevalley (33 decls), AdeleRing (51), CongruenceSubgroup (42); blueprint PDF: 0 undefined
     references, 171 overfull boxes (main's 172: the def:idele-class-group paragraph reflowed); no new import, no debt marker, no change/convert; no
     dependency (cft / local-cft) change needed.
+  - SYNCED WITH MAIN: merged main @ f5946b9 (gcft-208, gcft-167 + their ledger and review-merge
+    commits; merge b70f278) — conflicts only in the two generated files: SUMMARY.md regenerated and
+    the baseline re-set on the merged tree after lake build (156 = main's 157 - 1; the SUMMARY diff
+    against main is exactly this task's, SecondInequality.Chevalley 9 -> 8). TechDebt.md,
+    content.tex (different nodes), upstream-suggestions.md and main's task files auto-merged; no .lean
+    conflict. Merged tree: `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (11024 jobs,
+    census 156 <= 156, dashboard fresh, aggregator OK, AXIOM SWEEP 2265 decls / 158 sorryAx, anchoring
+    OK, naming lint OK, 0 own-module warnings (138 `declaration uses sorry` notices), 0 strict sites,
+    pins cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0); `blueprint_dag_check.py --lean`
+    OK (125 \leanok nodes = 44 + 81; 1050 \leanok names axiom-clean).
