@@ -2886,9 +2886,13 @@ subgroup is again terminal, and its layer is the cohomology of the trivial group
 \label{thm:arch-herbrand}
 \lean{NumberField.InfinitePlace.herbrandG_units, IsGlobalField.Place.herbrandG_units,
   groupCohomology.herbrandG_ofAlgebraAutOnUnits_eq_natCard_groupCohomology_two}
+\leanok
 \uses{thm:arch-tate-cohomology, def:herbrand-local, def:local-extension}
-For $w\mid v$ infinite with $L_w/K_v$ Galois, $h(\Gal(L_w/K_v),L_w^\times)=[L_w:K_v]$; consequently, for
-every place $w\mid v$ of a cyclic $L/K$, $h(\Gal(L_w/K_v),L_w^\times)=[L_w:K_v]$
+For infinite places $w\mid v$ of an extension $L/K$, $h(\Gal(L_w/K_v),L_w^\times)=[L_w:K_v]$ ($2$ for
+$\C/\R$, $1$ for the trivial extension), under the hypotheses, automatic at infinite places, that
+$L_w/K_v$ is finite with cyclic automorphism group (the shape of \texttt{LocalField.herbrandG\_units});
+consequently, for every place $w\mid v$ of a finite Galois extension $L/K$ of global fields with
+$\Gal(L_w/K_v)$ cyclic (e.g.\ $L/K$ cyclic), $h(\Gal(L_w/K_v),L_w^\times)=[L_w:K_v]$
 (\texttt{IsGlobalField.Place.herbrandG\_units}, by \texttt{LocalField.herbrandG\_units} at finite places).
 On the way, for a finite extension $E/F$ with cyclic automorphism group $G$ (not necessarily
 Galois), $h(G,E^\times)=\#H^2(G,E^\times)$
@@ -2896,6 +2900,7 @@ Galois), $h(G,E^\times)=\#H^2(G,E^\times)$
 (NSW (7.1.1) proof, (7.2.17).)
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{def:herbrand, def:galois-units-rep, def:tate-toolkit, def:arch-inv, thm:arch-norm-index,
   thm:finite-ext-global, thm:finite-place-local-field, thm:decomposition-equiv-local-galois}
 For $E/F$ finite with cyclic automorphism group $G$: periodicity of the Tate cohomology of a cyclic

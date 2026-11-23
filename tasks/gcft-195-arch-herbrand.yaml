@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-195-arch-herbrand
 title: "Ch3 Archimedean: Archimedean and place-level Herbrand quotients"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-192-arch-tate-cohomology
@@ -159,3 +159,45 @@ notes: |
   and set `status: complete` (`\leanok` on `thm:arch-herbrand` waits for the pin bump of
   `upstream/local-cft/0001-adic-completion-local-field/`). If gcft-148 restates
   `FinitePlace.isGalois_completion`, adapt the one `have` in the finite branch.
+
+  CLOSED (gcft-195 closing session, 2026-11-23, worktree_000091; base main @ 662f96b, which contains
+  gcft-148 (complete: `FinitePlace.isGalois_completion` proved, signature byte-identical) and the
+  operator pin bump 4ecc9b4 (local-cft 06df5981 ships the gateway
+  `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion` from
+  `upstream/local-cft/0001-adic-completion-local-field/`, axiom-clean). STATUS: complete. No Lean change:
+  the previous session's proofs build unchanged (the one `have` of the finite branch needed no
+  adaptation).
+
+  Sorry trace, re-run as asked above (same kernel walk over type + value, theorem bodies included,
+  listing every reached constant whose own type/value mentions `sorryAx`; scratch
+  `/tmp/gcft195-w91/trace.lean`, `lake env lean` on the built tree):
+  - `IsGlobalField.Place.herbrandG_units`: 70298 constants visited, sorry sources: NONE (it still
+    reaches `FinitePlace.isGalois_completion`, the gateway instance, `LocalField.herbrandG_units` and
+    `NumberField.InfinitePlace.herbrandG_units` — both branches walked — and none of them is tainted).
+  - `NumberField.InfinitePlace.herbrandG_units`: 46852 visited, none.
+  - `groupCohomology.herbrandG_ofAlgebraAutOnUnits_eq_natCard_groupCohomology_two`: 35022 visited, none.
+  - positive control, same run: `IsGlobalField.Place.inv_inf` (textual `sorry`, gcft-197's): 75500
+    visited, sorry source found (itself), `#print axioms` shows `sorryAx`.
+  `#print axioms` of the node's three `\lean{}` names (and of `FinitePlace.isGalois_completion` and the
+  gateway): [propext, Classical.choice, Quot.sound]. So the node is axiom-clean outright, not only
+  "gateway-only".
+
+  Blueprint (`thm:arch-herbrand`): `\leanok` on the statement and on the proof environment
+  (`blueprint_dag_check.py --lean` had listed the node among the "ready for \leanok" ones; after the
+  edit: OK, all 934 `\leanok` names resolve axiom-clean, 652 in-repo = 649 + these 3, the node no longer
+  listed). Statement prose made exact to the pinned Lean statements (no signature touched): the
+  infinite-place half is for any extension `L/K`, under the hypotheses `L_w/K_v` finite with cyclic
+  automorphism group, automatic at infinite places (`finiteDimensional_completion_of_liesOver`,
+  `natCard_algEquiv_completion_le_two`) — it said "with `L_w/K_v` Galois", which is not the Lean
+  hypothesis; the all-places half is for a finite Galois `L/K` of global fields with `Gal(L_w/K_v)`
+  cyclic, `L/K` cyclic being an example — it said "of a cyclic `L/K`", narrower than the Lean
+  statement. Proof environment and both `\uses` lists unchanged: `blueprint_uses_walk.py --decl` on
+  the three names gives only same-node / direct / reachable-only edges; reviewer walk 0 real
+  unreachable pairs (5 aux-cache artifacts, none from this node; its FAIL line is the pre-existing 7
+  upstream `\lean{}` names that are not constants of the environment). PDF (`latexmk -pdf print.tex`,
+  scratch copies): 0 undefined references, 173 overfull boxes (main @ 662f96b: 174).
+
+  Census: unchanged, 184 = baseline (this session removes no textual sorry; the task's -2 landed in
+  53df175). Debt: none added, none touched (0 strict sites in the repo; no marker on the node's
+  declarations); `dashboard/SUMMARY.md` regenerated, unchanged; `dashboard/upstream-suggestions.md`
+  untouched (the helper is dependency-shaped, see the review's Part II note).
