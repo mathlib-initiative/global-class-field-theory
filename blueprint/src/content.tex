@@ -2411,14 +2411,63 @@ $\sigma(L^\times)\subseteq L^\times$; and that of $x$ is the image of that of $\
 
 \begin{theorem}[Invariant id\`eles]
 \label{thm:idele-invariants}
-\lean{IsGlobalField.IdeleGroup.galRepInvariantsEquiv}
+\lean{IsGlobalField.IdeleGroup.galRepInvariantsEquiv,
+  IsGlobalField.IdeleGroup.galRepInvariantsEquiv_symm_apply,
+  IsGlobalField.IdeleGroup.exists_map_eq_of_forall_smul_eq, IsGlobalField.IdeleGroup.smul_map,
+  IsGlobalField.AdeleRing.exists_map_eq_of_forall_smul_eq,
+  IsGlobalField.AdeleRing.exists_algebraMap_eq_of_forall_smul_eq, IsGlobalField.AdeleRing.smul_map,
+  IsGlobalField.Place.mem_range_algebraMap_of_forall_completionEquivOfSMulEq,
+  IsGlobalField.Place.exists_completionEquivOfSMulEq_eq,
+  IsGlobalField.Place.completionEquivOfSMulEq_algebraMap_of_liesOver,
+  IsGlobalField.Place.algebraMap_mem_integers_iff_of_liesOver,
+  IsGlobalField.FinitePlace.algebraMap_mem_integers_iff_of_liesOver,
+  IsGlobalField.Place.completionEquivOfSMulEq_apply_congr,
+  IsGlobalField.Place.algebraMap_completion_apply_congr}
+\leanok
 \uses{def:idele-galois-action, def:adele-map, thm:decomposition-equiv-local-galois, thm:arch-galois}
 $J_L^{G}=J_K$: the map $J_K\to J_L$ is an isomorphism onto the invariants. (NSW VIII~\S1:
-``$I_K=I^{G_K}$''.)
+``$I_K=I^{G_K}$''.) In Lean, \texttt{IdeleGroup.galRepInvariantsEquiv K L} identifies the invariants
+\texttt{classInv (IdeleGroup.galRep K L)} with $J_K$, its inverse being $J_K\to J_L$
+(\texttt{galRepInvariantsEquiv\_symm\_apply}), for every finite Galois extension of fields $L/K$:
+the places and id\`eles are those of Remark~\ref{rem:lean-conventions}, and no global-field
+hypothesis is needed (a deviation from NSW, which states it for global fields). On the way, at the
+level of ad\`eles and componentwise: the image of $\Ad_K$ is invariant (\texttt{AdeleRing.smul\_map}),
+every invariant ad\`ele comes from $\Ad_K$ (\texttt{AdeleRing.exists\_map\_eq\_of\_forall\_smul\_eq}),
+and $L_w^{G_w}=K_v$ for the action of $G_w$ on $L_w$ by the extensions $\sigma_w$
+(\texttt{Place.mem\_range\_algebraMap\_of\_forall\_completionEquivOfSMulEq}).
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:place-action-transitive, def:place-action, def:local-extension,
+  thm:decomposition-restrict, thm:weak-approximation, thm:idele-topology}
 An invariant id\`ele has $x_{\sigma w}=\sigma_w(x_w)$, so it is determined by $x_w$ for one $w\mid v$,
 with $x_w\in(L_w^\times)^{G_w}=K_v^\times$ (Galois theory of $L_w/K_v$); integrality is preserved.
+In Lean the argument runs on ad\`eles. \emph{The image of $\Ad_K$ is invariant:}
+$(\sigma y)_w=\sigma_{\sigma^{-1}w}(y_{\sigma^{-1}w})$ (Definition~\ref{def:idele-galois-action}),
+$(\sigma^{-1}w)|_K=w|_K$ (Definition~\ref{def:place-action}), and for places $u$, $w=\sigma u$ over
+$v$ the map $\sigma_u\colon L_u\to L_w$ is the identity on $K_v$: both sides are continuous and agree
+on the dense subfield $K$ (Theorem~\ref{thm:weak-approximation}, Definition~\ref{def:local-extension};
+the completions are Hausdorff, Theorem~\ref{thm:idele-topology})
+(\texttt{Place.completionEquivOfSMulEq\_algebraMap\_of\_liesOver}).
+\emph{Local Galois theory:} for a place $w$ over $v$, every $\tau\in\Gal(L_w/K_v)$ is $\sigma_w$ for
+some $\sigma\in G_w$ (\texttt{Place.exists\_completionEquivOfSMulEq\_eq}): at a finite place
+$\sigma=\tau|_L$ (Theorem~\ref{thm:decomposition-restrict}), and the continuous maps $\tau$, $\sigma_w$
+agree on the dense subfield $L$; at an infinite place $\tau$ is the continuous extension of an element
+of $G_w$ (Theorem~\ref{thm:arch-galois}), which is $\sigma_w$ by construction. As $L_w/K_v$ is Galois
+(Theorem~\ref{thm:decomposition-equiv-local-galois}, in its Dedekind form, and
+Theorem~\ref{thm:arch-galois}), an element of $L_w$ fixed by all $\sigma_w$, $\sigma\in G_w$, lies in
+$K_v$. \emph{Invariant ad\`eles:} for an invariant ad\`ele $a$ and a place $v$ of $K$, choose
+$w_0\mid v$; $a_{w_0}$ is fixed by $G_{w_0}$, hence equals some $x_v\in K_v$; every $w\mid v$ is
+$\sigma w_0$ (Theorem~\ref{thm:place-action-transitive}), and $a_w=\sigma_{w_0}(a_{w_0})=x_v$
+(\texttt{AdeleRing.exists\_algebraMap\_eq\_of\_forall\_smul\_eq}). The family $(x_v)_v$ is an ad\`ele
+of $K$: $x\in K_v$ is integral iff its image in $L_w$ is, the valuation of $L_w$ restricting to the
+$e(w|v)$-th power of that of $K_v$ (Definition~\ref{def:local-extension},
+\texttt{Place.algebraMap\_mem\_integers\_iff\_of\_liesOver}), so the places $v$ where $x_v$ is not
+integral are restrictions of the finitely many places of $L$ where $a$ is not integral; its image in
+$\Ad_L$ is $a$. \emph{Id\`eles:} an invariant id\`ele $y$ and its inverse are invariant ad\`eles, so
+$y=a$, $y^{-1}=b$ for ad\`eles $a$, $b$ of $K$, and $ab=ba=1$ by injectivity of $\Ad_K\to\Ad_L$
+(Definition~\ref{def:adele-map}) (\texttt{IdeleGroup.exists\_map\_eq\_of\_forall\_smul\_eq}). With the
+injectivity of $J_K\to J_L$ this gives the isomorphism.
 \end{proof}
 
 \begin{definition}[The id\`ele class sequence]
