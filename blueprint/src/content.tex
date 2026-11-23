@@ -4676,18 +4676,53 @@ Remark~\ref{rem:lean-conventions}, item 10.)
 
 \begin{definition}[Decomposition embeddings of absolute Galois groups]
 \label{def:decomposition-embedding}
-\lean{IsGlobalField.Place.absoluteGaloisEmbedding, IsGlobalField.Place.range_absoluteGaloisEmbedding,
-  IsGlobalField.Place.absoluteGaloisEmbedding_apply}
-\uses{def:absolute-galois, def:local-extension, thm:decomposition-equiv-local-galois, def:approximation-mathlib}
-For a place $v$ of $K$, a choice of $K$-embedding $\Ksep\to K_v^{\mathrm{sep}}$ over $K\to K_v$ (Mathlib's
-\texttt{IsSepClosed.lift}) defines a continuous injective homomorphism $G_{K_v}\to\GK$ by restriction; its
-image is the decomposition group of the induced place of $\Ksep$. (NSW (8.1.5): $(\bar k)_\mathfrak
-p=\overline{(k_\mathfrak p)}$, Krasner.)
+\lean{IsGlobalField.Place.sepClosureEmbedding, IsGlobalField.Place.absoluteGaloisEmbedding,
+  IsGlobalField.Place.range_absoluteGaloisEmbedding, IsGlobalField.Place.absoluteGaloisEmbedding_apply,
+  IsGlobalField.Place.adjoin_range_sepClosureEmbedding_eq_top,
+  IsGlobalField.Place.absoluteGaloisEmbedding_injective,
+  IsSeparable.exists_isSeparable_mem_adjoin_of_denseRange, SeparableClosure.adjoin_range_eq_top_of_denseRange,
+  NumberField.InfinitePlace.Completion.adjoin_range_separableClosure_eq_top,
+  spectralNorm_le_one_iff_isIntegral, minpoly.aeval_eq_zero_of_forall_norm_le_one_imp,
+  Polynomial.norm_aeval_le_of_forall_norm_coeff_le, isClosed_setOf_apply_eq_of_isIntegral,
+  IntermediateField.eqOn_adjoin, IntermediateField.exists_primitive_element}
+\leanok
+\uses{def:global-field, def:place, def:finite-place-intrinsic, def:absolute-galois, def:approximation-mathlib}
+For a place $v$ of $K$, a choice of $K$-embedding $\iota:\Ksep\to K_v^{\mathrm{sep}}$ over $K\to K_v$
+(Mathlib's \texttt{IsSepClosed.lift}) defines a continuous injective homomorphism $G_{K_v}\to\GK$ by
+restriction, $\tau\mapsto\iota^{-1}\circ\tau\circ\iota$; at a finite place its image is the decomposition
+group of the induced place of $\Ksep$, whose valuation ring is $\{x\mid\iota(x)$ integral over $\OO_v\}$.
+(NSW (8.1.5): $(\bar k)_\mathfrak p=\overline{(k_\mathfrak p)}$, Krasner, and $G(\overline{k_\mathfrak
+p}|k_\mathfrak p)\cong G_\mathfrak p(\bar k|k)$.)
 \end{definition}
 \begin{proof}
-The image of $\Ksep$ is the separable closure of $K$ in $K_v^{\mathrm{sep}}$, stable under $G_{K_v}$;
-injectivity is NSW's Krasner argument ((8.1.6); Mathlib's \texttt{IsKrasner.krasner}): $\Ksep$ is dense in
-$K_v^{\mathrm{sep}}$.
+\leanok
+\uses{def:finite-place, def:infinite-place}
+The image $\iota(\Ksep)$ is normal over $K$, hence stable under $G_{K_v}$, and the restriction to it
+(\texttt{AlgEquiv.restrictNormalHom}) is continuous: the preimage of the fixing subgroup of a finite
+separable $K(\theta)$ contains the open stabiliser of $\iota\theta$ (primitive element theorem).
+\emph{Injectivity:} $\iota(\Ksep)$ generates $K_v^{\mathrm{sep}}$ over $K_v$. At a finite place this is NSW's
+Krasner argument ((8.1.6); Mathlib's \texttt{IsKrasner.krasner}): for $\alpha$ separable over $K_v$ with
+minimal polynomial $f$, a monic $g\in K[X]$ of the same degree close to $f$ ($K$ is dense in $K_v$, normed
+by its discrete valuation) has a root $\beta$ closer to $\alpha$ than every other conjugate of $\alpha$
+(continuity of roots in $\overline{K_v}$ with the spectral norm), so $\alpha\in K_v(\beta)$. Deviation from
+NSW, whose $g$ splits in $\bar k$: in positive characteristic $\beta$ is a priori inseparable over $K$, but
+$[K_v(\beta):K_v]\le\deg g=[K_v(\alpha):K_v]$ forces $K_v(\beta)=K_v(\alpha)$, so $g$ is the minimal
+polynomial over $K_v$ of the separable $\beta$, and $\beta$ is separable over $K$, hence in $\iota(\Ksep)$.
+At an infinite place (trivial in NSW), $K_v^{\mathrm{sep}}$ embeds into $\C$ over $K_v\supseteq\R$, and
+$\iota(\Ksep)$ contains a square root of $-1$ ($K$ has characteristic $0$).
+\emph{The image at a finite place:} $K_v$-automorphisms preserve integrality over $\OO_v$. Conversely let
+$\sigma\in\GK$ preserve the valuation ring. The spectral norm of $K_v^{\mathrm{sep}}$ is $\le1$ exactly on
+the elements integral over $\OO_v$, so $\|\iota x\|\le1$ implies $\|\iota\sigma x\|\le1$. Approximating the
+minimal polynomial $p$ of $\iota\theta$ over $K_v$ by $g\in K[X]$, $\|\iota(g(\theta))\|=\|g(\iota\theta)\|$ is
+small, hence (scaling by elements of $K$) so is $\|\iota\sigma(g(\theta))\|=\|g(\iota\sigma\theta)\|$, and
+$p(\iota\sigma\theta)=0$: $\iota\sigma\theta$ is a conjugate of $\iota\theta$ over $K_v$, so some
+$\tau\in G_{K_v}$ satisfies $\tau\circ\iota=\iota\circ\sigma$ on $K(\theta)$. Every finite subset of $\Ksep$
+lies in some $K(\theta)$, and the closed sets $\{\tau\mid\tau\iota x=\iota\sigma x\}$ of the compact group
+$G_{K_v}$ therefore meet. Deviation from NSW: there the surjectivity onto the decomposition group is the
+limit of the finite levels $G_\mathfrak P(K|k)=G(K_\mathfrak P|k_\mathfrak p)$
+(Theorem~\ref{thm:decomposition-equiv-local-galois} here); it is proved directly, without identifying the
+completions of the finite subextensions inside $K_v^{\mathrm{sep}}$. Neither the local field structure of
+$K_v$ nor the gateway instance (Theorem~\ref{thm:adic-is-local-field}) is used.
 \end{proof}
 
 \begin{theorem}[Local--global compatibility of the Artin map]
