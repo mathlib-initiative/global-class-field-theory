@@ -1,14 +1,23 @@
 schema_version: "1"
 id: gcft-291-idele-class-transition
 title: "Ch8 Formation module: Transition maps C_K → C_L: injective, functorial, equivariant; galoisMap"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-161-adele-map
   - gcft-167-idele-class-invariants
   - gcft-162-idele-galois-action-adeles
   - gcft-163-idele-galois-action-classes
-  - gcft-240-idele-class-base-change
+  - gcft-141-place-action
+  - gcft-142-place-action-transitive
+  - gcft-143-local-extension-dedekind
+  - gcft-144-local-extension-places
+  - gcft-126-weak-approximation
+  - gcft-119-idele-topology-homeomorph
+  - gcft-121-idele-topology-discrete
+  - gcft-165-idele-invariants
+  - gcft-166-idele-class-ses
+  - gcft-180-idele-norm-map
 summary: >
   Prove `IdeleClassGroup.map_injective`, `map_comp`, `map_smul` and fill `IdeleClassGroup.galoisMap`.
 description: |
@@ -86,4 +95,93 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 4 in 4 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 4 in 4 declaration(s).
+
+  Worker session 2026-11-23 (worktree_000103, from main @ 16bd07f; synced with main @ 41f72bb) — status
+  complete.
+
+  What landed (GlobalClassFieldTheory/IdeleCohomology/GaloisAction.lean, def:idele-class-transition), all 4
+  sorries gone, signatures untouched, galoisMap's data untouched (pin taxonomy (i): only its `isIntertwining'`
+  obligation was open):
+  - `IdeleClassGroup.map_comp`: on representatives from the new `IdeleGroup.map_map` / `AdeleRing.map_map`
+    (componentwise: `x_{(u|_L)|_K} = x_{u|_K}` by `Place.comap_comap` + the transport `Place.algebraMap_completion_
+    apply_congr`, then the scalar tower of completions `Place.isScalarTower_completion`); `QuotientGroup.monoidHom_ext`.
+  - `IdeleClassGroup.map_smul` and galoisMap's intertwining: both are cases of ONE equivariance statement for a
+    compatible pair `σ ∈ Gal(L/K)`, `τ ∈ Gal(F/E)` (`σ ∘ ι = ι ∘ τ` on `F`, arbitrary bases):
+    `IdeleClassGroup.smul_map_eq_map_smul` (from `AdeleRing/IdeleGroup.smul_map_eq_map_smul`,
+    `Place.comap_smul_eq_smul_comap` — `(σ w)|_F = τ (w|_F)` — and `Place.completionEquivOfSMulEq_algebraMap_comap` —
+    the square of completions commutes, by density). `map_smul` = the case `τ = σ.restrictNormal L`
+    (`AlgEquiv.restrictNormal_commutes`); galoisMap = the case `σ ∈ Gal(N/L)`, `τ = galoisRestrictHom K L M N σ`
+    (`restrictNormal_commutes (restrictScalars K σ) M`, defeq), so no comparison of the Gal(N/L)- and Gal(N/K)-actions
+    (gcft-240's `restrictScalars_smul`, in a module that imports this one) is needed.
+  - `IdeleClassGroup.map_injective`, for EVERY finite `L / K` (the statement has no separability; inseparable
+    extensions have no Galois closure, so the blueprint's sketch "pass to a Galois closure" cannot work in general):
+    at one place `v` (`Place.instNonempty`), if `y ∈ J_K` maps to the principal idèle of `a ∈ Lˣ`, the images of `a`
+    in the `L_w`, `w ∣ v`, are those of `y_v ∈ K_v`; `K_v` and `L` are linearly disjoint over `K`
+    (`Place.mem_range_algebraMap_of_forall_algebraMap_eq`: the images of a `K`-basis of `L` form a `K_v`-basis of
+    `∏_{w ∣ v} L_w`, by the span/density/dimension count already used for `Place.algebraMap_norm_eq_finprod` —
+    `Algebra.finiteDimensional_span_range_algebraMap`, `Place.isClosed_of_finiteDimensional`,
+    `Place.denseRange_algebraMap_pi_comap_eq`, `Place.finsum_finrank_completion_eq` — and the new generic
+    `Algebra.mem_range_algebraMap_of_span_eq_top`: coordinates), so `a ∈ K` and `y` is principal
+    (`IdeleGroup.map_injective`, `map_unitEmbedding`). `map_injective` was MOVED from its scaffold position (above
+    `map_comp`) to the end of the file, after the norm section, because it uses that section's lemmas (a forward
+    reference is impossible); nothing in the file used it, and no other declaration was reordered.
+  - 8 helpers of this task + 5 adopted from gcft-251, each `-- blueprint: def:idele-class-transition`, docstring citing
+    NSW VIII §1 (or "Not in NSW; standard."), all listed in the node's `\lean{}` (13 names): `AdeleRing.map_map`,
+    `IdeleGroup.map_map`, `Algebra.mem_range_algebraMap_of_span_eq_top`,
+    `Place.mem_range_algebraMap_of_forall_algebraMap_eq`, and the five equivariance lemmas below. NSW checked against
+    the text (/tmp/gcft00/nsw.txt, VIII §1 p. 425–426: "If K is a finite separable extension of k, then I_k naturally
+    injects into I_K … C = lim C_K … C_K = C^{G_K}"); deviation stated in the docstrings and the node: injectivity is
+    proved for all finite extensions, not only separable ones, and not through `C_K = C^{G_K}`.
+
+  Deduplication with gcft-251 (merged into main concurrently, @ 8ec25d8/41f72bb): gcft-251 proved, in
+  Cohomology/H1Trivial.lean for thm:idele-class-quotient-invariants, the same five equivariance lemmas as this
+  branch's `Place.comap_smul_of_commutes`, `Place.completionEquivOfSMulEq_algebraMap_of_commutes`,
+  `AdeleRing/IdeleGroup/IdeleClassGroup.smul_map_of_commutes` (statements equal up to names; this branch's square was
+  stated for general `u ∣ v`). Its worker's notes anticipated the move ("the five equivariance lemmas would naturally
+  move to IdeleCohomology/GaloisAction.lean next to map_smul … if gcft-291 wants them"). Resolution (commit 761d25d,
+  after the mechanical merge d35b5a0): gcft-251's five statements, docstrings and proofs moved VERBATIM into
+  GaloisAction.lean (a `section Equivariance` above `map_smul`; anchor changed to def:idele-class-transition); this
+  branch's `*_of_commutes` deleted; H1Trivial.lean unchanged except the removed section and its module docstring (no
+  call site edited: same names, same signatures). Blueprint: the five names moved from thm:idele-class-quotient-
+  invariants's `\lean{}` to def:idele-class-transition's; that node's proof text now cites def:idele-class-transition
+  for the equivariance and its proof `\uses` became def:adele-map, def:idele-galois-action, def:idele-class-transition
+  (the edges def:place-action, def:local-extension, thm:idele-invariants, thm:weak-approximation, thm:idele-topology
+  moved with the lemmas: `blueprint_uses_walk.py --decl` on its remaining six names hits only def:idele-galois-action,
+  def:adele-map, thm:idele-class-invariants, thm:idele-class-base-change, def:idele-class-transition); its `\leanok`
+  stands (its six names re-checked axiom-clean). The gcft-251 task file is left as its record.
+
+  Blueprint (def:idele-class-transition): `\leanok` on statement and proof; `\lean{}` 4 -> 13 names; statement text
+  += the Lean form (all finite `L / K`; any compatible pair over arbitrary bases; `map_smul` the case `τ = σ|_F`);
+  statement `\uses` += def:place-action (Place.comap and the place action occur in the helpers' types),
+  def:units-layer-bridge (galoisMap's body uses local-cft's `groupCohomology.galoisRestrictHom`; flagged by
+  `blueprint_uses_walk.py --deep`, a pre-existing pair, now fixed); proof `\uses` = def:local-extension,
+  thm:place-action-transitive, thm:weak-approximation, thm:idele-topology, thm:idele-invariants, def:idele-class-ses,
+  def:idele-norm-map (the kernel hits of the 13 names per `--decl`), REPLACING the scaffold's thm:idele-class-base-change:
+  that node's Lean lives in SecondInequality/Basic.lean, which imports this module, so the edge could never be a Lean
+  dependency (the proof uses none of its declarations). depends_on mirrored: += the owners of the new edges (gcft-141,
+  142, 143, 144, 126, 119, 121, 165, 166, 180; all complete), -= gcft-240 (owner of the dropped edge; complete).
+  Proof text = the Lean route (functoriality, equivariance, injectivity by linear disjointness).
+
+  Census: 154 -> 150 on the branch (exactly −4); on the merged tree 152 -> 148 (SUMMARY diff vs main: total 152 -> 148,
+  IdeleCohomology.GaloisAction 4 -> 0). Debt: 0 strict before and after; no set_option, erw, change/convert, local
+  instance or other marker added. No dependency proposal needed. upstream-suggestions: S59 (new:
+  `Algebra.mem_range_algebraMap_of_span_eq_top`, Mathlib-shaped; import-minimal `module` probe over
+  `Mathlib.LinearAlgebra.Dimension.OrzechProperty` + `Mathlib.LinearAlgebra.FiniteDimensional.Defs` with S53's
+  `Module.Basis.algebraMap_eq_sum_smul`, 0 warnings, axiom-clean; `exact?` under `import Mathlib` fails — genuine gap)
+  and an S12 "Transition maps" bullet (in-repo vocabulary; records the dedup), with the gcft-167 bullet's "whose general
+  case passes to a Galois closure" corrected and the gcft-251 bullet noting the move.
+
+  Axioms: the node's 13 names `#print axioms` = `[propext, Classical.choice, Quot.sound]` (no `sorryAx`; the pending
+  gateway of gcft-113 is upstream now and not reached), also the 6 remaining names of thm:idele-class-quotient-
+  invariants after the move; positive control `IdeleClassGroup.isZero_groupCohomology_one` shows `sorryAx`. Batteries
+  `#lint` harness (`lintCore`, 16 linters incl. docBlameThm, unusedArguments, simpNF) on the 13 names: 0 findings.
+
+  Validation on the final tree (main @ 41f72bb + this branch, HEAD 761d25d): `lake build` green (11024 jobs, 0
+  own-module warnings); `bash scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS (census 148 <= 148, dashboard fresh,
+  aggregator OK, AXIOM SWEEP PASS 2342 project decls / 150 sorryAx, anchoring OK, naming lint OK, own-module warnings
+  0 (130 sorry notices), 0 strict, pins cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0);
+  `blueprint_dag_check.py --lean` OK (1104 `\leanok` names = 282 upstream + 822 in-repo, all axiom-clean; main had
+  1096); `blueprint_uses_walk.py`: 5 unreachable pairs, 0 real (the 5 aux-cache artifacts of main), deep walk 50 real
+  pairs, none involving def:idele-class-transition or thm:idele-class-quotient-invariants (main's other nodes); blueprint
+  PDF (`latexmk -pdf print.tex`): 0 undefined references, 169 overfull boxes = main's 169 (identical widths).

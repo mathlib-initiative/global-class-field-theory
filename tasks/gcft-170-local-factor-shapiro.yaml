@@ -144,13 +144,15 @@ notes: |
   `groupCohomology.coindIsoOfInjective`, `groupCohomology.coindIso_hom_eq_map`,
   `groupCohomology.coindIsoOfInjective_hom_eq_map`, `TateCohomology.tateCohomologyFintypeIso`,
   `TateCohomology.tateCohomologyCoindIsoOfInjective`. The six general ones are recorded as upstream
-  suggestion S59 / `TechDebt.md` M53 (`dashboard/upstream-suggestions.md`: (a)–(c) Mathlib, (d) the
+  suggestion S63 / `TechDebt.md` M57 (`dashboard/upstream-suggestions.md`: (a)–(c) Mathlib, (d) the
   Tate pair a CFT_clean candidate; import-minimal `module` probe of (a)–(b) over Mathlib's
   GroupCohomology/Shapiro + Functoriality, 0 warnings). Filed as S55 on the branch (commit `197207a`'s
   message says S55), S56 since the merge with `main` @ `2df8545`, where gcft-228 had meanwhile taken
   S55, S57 / M51 since the reviewer's merge of `main` @ `7e109a0` at the review (gcft-208 had taken
-  S56), S59 / M53 since the merge-race merge of `main` @ `41f72bb` (gcft-171 and gcft-240 had taken
-  S57 / M51 and S58 / M52; "S56" in the paragraphs below means S59). Blueprint: node statement adds
+  S56), S59 / M53 since the merge-race merge `ba25cf9` of `main` @ `41f72bb` (gcft-171 and gcft-240 had taken
+  S57 / M51 and S58 / M52), S63 / M57 since the second merge-race merge, of `main` @ `0b05893`
+  (gcft-291, gcft-342, gcft-263 and gcft-270 had taken S59 / M53, S60 / M54, S61 / M55 and S62 / M56; "S56" in the paragraphs below
+  and "S59" / "M53" in the merge-race paragraph mean S63 / M57). Blueprint: node statement adds
   the restriction-then-projection description; proof rewritten to the construction; proof
   `\uses{def:galois-units-rep,
   def:tate-toolkit, thm:decomposition-equiv-local-galois}` (carriers: `groupCohomology.coindIso` /
@@ -231,6 +233,27 @@ notes: |
   PDF 169 overfull = main's, 0 undefined references. Open item for the reviewer (not this task's
   declaration): dropping the vestigial `[IsGlobalField K]` of `Place.restrictGal_commutes` has no owner
   left (the gcft-170 review routed it to gcft-171, the gcft-171 review back to gcft-170).
+
+  Second merge-race merge (2026-11-23, same revision; not a review): `main` moved on before `ba25cf9`
+  was handed back (to `7a0be5c`, `033e900`, `d21bcf3` and `0b05893`: gcft-291, gcft-342's second merge-race revision, gcft-292, gcft-263, gcft-293, gcft-270), so `main` @ `0b05893` is merged as a SECOND merge commit on top
+  of `ba25cf9` (the three earlier attempts, against `7a0be5c`, `033e900` and `d21bcf3`, discarded uncommitted). Conflicts
+  in bookkeeping only: `dashboard/upstream-suggestions.md` (gcft-291, gcft-342, gcft-263 and gcft-270 had taken S59, S60, S61 and S62:
+  this task's entry renumbered S63, its `TechDebt.md` entry M57), the two generated files
+  (regenerated / re-set on the merged tree after `lake build`: 137 = main's 139 − 2,
+  29 files) and `TechDebt.md` (union rule: main's gcft-270 *Last synced* paragraph + the
+  re-written *Sync addendum*, the mirror rows re-merged, Part IV M57, a second labelled Part III
+  merge entry keeping the first addendum verbatim). No `.lean` conflict: the Lean tree differs from
+  `main` exactly by this task's `IdeleCohomology/LocalFactors.lean` patch, rebuilt on gcft-291's
+  `GaloisAction.lean`. Merged-tree validation (main @ 0b05893 + gcft-170): `lake build` green (11032
+  jobs, 0 own-module warnings, 121 sorry notices); `bash scripts/global-cft-gate.sh`: GLOBAL-CFT
+  GATE PASS (census 137 <= 137, AXIOM SWEEP 2418 decls / 137 sorryAx, 0 strict,
+  pins OK); `#print axioms`: the node's 12 names (and gcft-171's 22, gcft-167's 6, gcft-291's 13, the
+  6 remaining names of gcft-251's node) `[propext, Classical.choice, Quot.sound]`, positive control
+  `sorryAx`; the node's kernel closure byte-identical to the first merge's (77 410 constants, `CFT`
+  455 in 31 modules, `sorryAx` not reached); `blueprint_dag_check.py --lean` OK (136 `\leanok`
+  nodes = 44 + 92; 1173 names resolve); `blueprint_uses_walk.py`: 6 unreachable pairs,
+  0 real (as at the first merge); PDF 178 overfull boxes = main's (identical widths), 0
+  undefined references.
 
   Hand-off: gcft-171 landed on `main` by Mackey's decomposition, without `Rep.coindIsoCoindRange`
   (the hand-off this paragraph first proposed); gcft-174 uses `tateCohomologyLocalFactorIso` for the

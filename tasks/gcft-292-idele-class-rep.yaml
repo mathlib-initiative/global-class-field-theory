@@ -1,13 +1,14 @@
 schema_version: "1"
 id: gcft-292-idele-class-rep
 title: "Ch8 Formation module: The idèle class module C = colim_U C_{F_U} as a Rep ℤ G_K"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-291-idele-class-transition
   - gcft-105-finite-ext-global
   - gcft-162-idele-galois-action-adeles
   - gcft-163-idele-galois-action-classes
+  - gcft-161-adele-map
 summary: >
   Fill the 3 obligations of `SeparableClosure.ideleClassRep`.
 description: |
@@ -102,3 +103,50 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 3 in 1 declaration(s). No worker session yet.
+
+  gcft-292 worker (2026-11-23, on main @7a0be5c): DONE — the 3 obligations of
+  `SeparableClosure.ideleClassRep` are filled, axiom-clean; census 148 -> 145 (-3, the target).
+  The data and the signature are untouched (the `hg` argument of `Module.DirectLimit.map` is a proof).
+  - `toFun`'s `hg`: new `ideleClassLayerAction_comp_ideleClassTransition` — for `V ⊆ U` the restrictions
+    `σ|_{F_V}`, `σ|_{F_U}` are a compatible pair along `F_U ⊆ F_V` (both are `σ` on `F_U`, Mathlib's
+    `AlgEquiv.restrictNormal_apply`), so gcft-291's `IsGlobalField.IdeleClassGroup.smul_map_eq_map_smul`
+    applies (the compatible-pair form, not `map_smul`, which would need a restriction-of-restriction lemma).
+  - `map_one'` / `map_mul'`: new `ideleClassLayerAction_one` / `ideleClassLayerAction_mul` (Mathlib's
+    `AlgEquiv.restrictNormalHom` is a group homomorphism), rewritten under `Module.DirectLimit.map` by
+    `simp only [funext …]`, then `Module.DirectLimit.map_id` / `map_comp` by `exact`.
+  - New pin `ideleClassRep_ρ_apply_of` (`@[simp]`, `Module.DirectLimit.map_apply_of`): `σ` acts on the image of
+    the `U`-layer by `σ|_{F_U}`.
+  - Blueprint hygiene follow-up (i) done: `openNormalCore`, `topOpenNormal`, `ideleClassLayer`,
+    `ideleClassTransition`, `ideleClassLayerAction` anchored (`-- blueprint: def:idele-class-rep`) and listed in
+    the node's `\lean{}`; so are the three other unanchored scaffold helpers of the file, `openNormalCore_le`,
+    `finiteDimensional_fixedField_openNormal`, `isGlobalField_fixedField_openNormal` (docstrings added), and the
+    four new names: `\lean{}` 1 -> 13 names. Node `\leanok` (statement + a new `proof` environment with the
+    sketch above); statement `\uses` += `def:adele-map` (the body of `ideleClassTransition` is
+    `IdeleClassGroup.map`; a kernel hit, before only reachable through `def:idele-class-transition`) ->
+    `depends_on` += gcft-161-adele-map (complete). Module docstring updated. `dashboard/upstream-suggestions.md`
+    S12: bullet + Retires-here / Status / index-row clauses (in-repo vocabulary only, no new S-entry).
+  - Certification: `thm:fixed-field-global` was already `\leanok`; `SeparableClosure.isGlobalField_fixedField`
+    re-checked `[propext, Classical.choice, Quot.sound]`.
+  - Pending upstream: none — gcft-113's instance now lives in local-cft at the pin (`upstream/` holds
+    `.gitkeep` only); no `sorryAx` anywhere in the node.
+  Validation (on HEAD = main @7a0be5c + this task, nothing to merge): `lake build` green (11024 jobs, 0 own-module
+  warnings); `#print axioms` of all 13 `\lean{}` names and of `isGlobalField_fixedField` =
+  `[propext, Classical.choice, Quot.sound]` (positive control `isDiscrete_ideleClassRep` reaches `sorryAx`);
+  `#lint in GlobalClassFieldTheory.FormationModule.IdeleClassRep` 0 findings in 17 declarations (15 linters);
+  `blueprint_dag_check.py --lean` OK (131 `\leanok` nodes = 44 + 87, 1117 `\leanok` names = 282 + 835);
+  `blueprint_uses_walk.py`: 0 real unreachable pairs (the 5 aux-cache artifacts and the 6 upstream names
+  unknown to the probe are main's; every hit of the 13 names is same-node, direct or reachable-only); blueprint
+  PDF 71 pages, 0 undefined references, 169 overfull boxes = main's (identical widths); dashboard regenerated,
+  baseline re-set to 145; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 145 <= 145,
+  AXIOM SWEEP 2349 project decls / 145 sorryAx, 0 own-module warnings, 0 strict, pins OK). No strict marker,
+  no `erw` / `change` / `convert` / `set_option` added; the touched module carries no marker.
+  Lean notes for the users of `C` (gcft-293, gcft-294, gcft-295, Layers): (a) `Rep.of` gives the carrier of
+  `ideleClassRep K` the `ℤ`-module structure `AddCommGroup.toIntModule`, while `Module.DirectLimit.of` / `map`
+  use `Module.DirectLimit.module` — equal by unfolding, not reducibly — so a `Module.DirectLimit` lemma does not
+  `rw` on `(ideleClassRep K).ρ σ …` goals (`Module.DirectLimit.hom_ext` even produces goals that are ill-typed at
+  `implicit` transparency): rewrite with `ideleClassRep_ρ_apply_of`, or state the step in the `Module.DirectLimit`
+  instances and close the goal with `exact`; (b) `simp [ideleClassRep_ρ_apply_of]` rewrites but its closing
+  `rfl` runs at reducible transparency, where `(ideleClassRep K).V` (the carrier of a `def`) does not unfold to
+  the `Module.DirectLimit`, so it can leave `of U y = of U y`: use `rw` (default-transparency `rfl`) or `exact`;
+  (c) scratch files must pass the lakefile's `-DmaxSynthPendingDepth=3` (with the default 1, `Module ℤ
+  (ideleClassLayer K U)` is not found and the scaffold itself fails to elaborate under `lake env lean`).

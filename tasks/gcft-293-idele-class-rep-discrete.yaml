@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-293-idele-class-rep-discrete
 title: "Ch8 Formation module: C is a discrete G_K-module"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-292-idele-class-rep
@@ -72,3 +72,40 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-293 worker (2026-11-23, on main @033e900): DONE — `SeparableClosure.isDiscrete_ideleClassRep` proved,
+  axiom-clean; census 142 -> 141 (-1, the target). Signature untouched.
+  - Route = the blueprint sketch ("an element of the U-layer is fixed by the open subgroup U"): `IsDiscrete` entered
+    through CFT_clean's API lemma `ContinuousCohomology.isDiscrete_iff` (no default-transparency unfolding of the
+    `def`); `a ∈ C` written as `of U x` by `Module.DirectLimit.exists_of` (under `classical`, the scaffold's
+    `open Classical` decidability; the `Nonempty` / `IsDirectedOrder` instances on `(OpenNormalSubgroup G_K)ᵒᵈ`
+    synthesise); the stabiliser of `of U x` is Mathlib's `Representation.stabilizer` (a `Subgroup`, carrier
+    `{g | ρ g v = v}` — the `IsDiscrete` set), which contains the open `U`, so `Subgroup.isOpen_mono` closes.
+  - New sorry-free helper `SeparableClosure.ideleClassLayerAction_eq_id_of_mem` (`σ ∈ U` acts as `LinearMap.id` on
+    the `U`-layer: `σ` fixes `F_U` pointwise, so `σ|_{F_U} = 1` by `AlgEquiv.restrictNormal_apply` +
+    `IntermediateField.mem_fixedField_iff`; then `simp` as in `ideleClassLayerAction_one`), anchored
+    `-- blueprint: thm:idele-class-rep-discrete` and added to the node's `\lean{}`; likely reusable by gcft-294.
+  - The `Rep.of` carrier-instance seam of the gcft-292 review (TechDebt, "A `Rep.of (X := …)` carrier does not carry
+    the colimit's own `Module ℤ` instance") avoided by construction, as prescribed there: the action on `of U x` is
+    rewritten only with the pin `ideleClassRep_ρ_apply_of`, membership enters by `Representation.mem_stabilizer.2`
+    (an `Iff.mpr`, not a `rw`: `rw [Representation.mem_stabilizer]` does NOT match after `obtain ⟨U, x, rfl⟩`,
+    the goal being ill-typed at `implicit` transparency — measured in a scratch). local-cft's `isDiscrete_unitsRep`
+    (one soft `convert`) NOT mirrored: no `erw` / `change` / `convert` / `set_option`, no strict or soft marker; the
+    module carries none.
+  - One private import `Mathlib.RepresentationTheory.Stabilizer` (proof-only, as GaloisAction.lean's Hilbert90).
+  - Blueprint: node `\leanok` on statement and proof; `\lean{}` 1 -> 2 names; proof `\uses{def:absolute-galois}`
+    (kernel hits `isGalois_fixedField`, `Module.DirectLimit.exists_of`; a `\leanok` upstream node, so no
+    `depends_on` change); proof text expanded. Module docstring updated (Main statements + Implementation notes).
+    `dashboard/upstream-suggestions.md` S12: bullet + Retires-here / Status / index-row clauses (in-repo vocabulary
+    only, no new S-entry).
+  - Pending upstream: none — gcft-113's instance lives in local-cft at the pin; no `sorryAx` in the node.
+  Validation (HEAD = main @033e900 + this task; main has not moved): `lake build` green (11026 jobs, 0 own-module
+  warnings); `#print axioms` of both `\lean{}` names = `[propext, Classical.choice, Quot.sound]` (positive control
+  `ideleClassRepInvariantsEquiv` reaches `sorryAx`); `#lint in GlobalClassFieldTheory.FormationModule.IdeleClassRep`
+  0 findings in 18 declarations (15 linters); `blueprint_dag_check.py --lean` OK (133 `\leanok` nodes = 44 + 89,
+  1146 `\leanok` names = 282 + 864); `blueprint_uses_walk.py`: 0 real unreachable pairs (its FAIL line is main's:
+  the 6 upstream names unknown to the probe; the 5 aux-cache artifacts are main's), every hit of the two names
+  same-node / direct / reachable-only, the deep walk lists no pair of this node; blueprint PDF 73 pages, 0 undefined
+  references, 179 overfull boxes = main's (identical widths; a first proof text with a long `\texttt` name added
+  one, rephrased); dashboard regenerated, baseline re-set to 141; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE
+  PASS (census 141 <= 141, AXIOM SWEEP 2381 project decls / 141 sorryAx, 0 own-module warnings, 0 strict, pins OK).

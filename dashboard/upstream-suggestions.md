@@ -29,7 +29,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S9 | Non-cyclic Kummer theory (`K(Δ^{1/n})`, the Kummer pairing, `[L:K] = [Δ:Kˣⁿ]`) | `FieldTheory/KummerExtension` | `def:kummer-pairing`, `thm:kummer-galois-abelian`, `thm:kummer-correspondence` | proposed (all three nodes proved here, gcft-221–225: hard node 4 closed; one PR together with local-cft's M10, see **Coordinate with**) |
 | S10 | Extensions of adic completions `K_v → L_w` (`Algebra`, `FiniteDimensional`, `ValuativeExtension`, `[L_w:K_v] = e f`, `∑_{w∣v} [L_w:K_v] = [L:K]`) | `RingTheory/DedekindDomain/AdicValuation/Ramification` | `def:local-extension` (sorry-free since gcft-144), `thm:local-degree` (sorry-free since gcft-145) | proposed (Dedekind-form `FiniteDimensional`/`ValuativeExtension` drafted sorry-free, gcft-143; specialisation to places of fields sorry-free, gcft-144; `[L_w:K_v] = e f` in the Dedekind form and the sum formula sorry-free, gcft-145) |
 | S11 | Decomposition group `≃*` local Galois group `Gal(L_w/K_v)`; the base change of a finite Galois extension is Galois (`IsGalois.of_adjoin_range_eq_top`; proof ready) | `NumberTheory/RamificationInertia/HilbertTheory` (+ completions); infinite places: `NumberTheory/NumberField/Completion/Ramification`, `Analysis/Normed/Field/WithAbs`; base change: `FieldTheory/Galois/Basic` (next to `IsGalois.sup_right`) | `thm:decomposition-equiv-local-galois` (sorry-free since gcft-148), `thm:arch-galois` (sorry-free since gcft-152), `thm:decomposition-card` (sorry-free since gcft-147), `thm:frobenius-compare` (sorry-free since gcft-150) | proposed (infinite-place half proved at gcft-152, with the generic `AbsoluteValue.Completion.congr` → `TechDebt.md` M15, PR-ready — both import-minimal probes re-run by the reviewer, 2026-11-22; finite-place count `#G_w = [L_w : K_v]` proved at gcft-147; finite isomorphism proved at gcft-148, axiom-clean, its Galois step Mathlib-shaped: the generic `IsGalois.of_adjoin_range_eq_top` (compiles over `Mathlib.FieldTheory.Galois.Basic` alone, `exact?` under `import Mathlib` finds nothing — worker probes, both re-run by the reviewer 2026-11-23 → `TechDebt.md` **M46**, PR-ready) and its Dedekind form `HeightOneSpectrum.adicCompletion.isGalois_of_liesOver` (ships with S10); Frobenius comparison proved at gcft-150, axiom-clean, on the intrinsic places (rides with S14; PR drops the unused `_h` of `isArithFrobAt_frobenius`)) |
-| S12 | Galois action on adèles, idèles and idèle classes; its generic ingredients: a ring isomorphism carrying one valuation to another is uniformly continuous for them (`WithVal.uniformContinuous_congr`) and extends to the adic completions (`HeightOneSpectrum.adicCompletion.congr`, valuation-preserving), Galois translates of valuation subrings / infinite places (proofs ready) | `NumberTheory/NumberField/AdeleRing`; `Topology/Algebra/Valued/WithVal`, `RingTheory/DedekindDomain/AdicValuation/Completion`, `RingTheory/Valuation/ValuationSubring`, `NumberTheory/NumberField/InfinitePlace/Ramification`, `Analysis/Normed/Field/WithAbs` (with S11) | `def:idele-galois-action` (sorry-free and `\leanok` since gcft-163: the adèle half `AdeleRing.galAction` + pin at gcft-162, the `C_L` half `IdeleClassGroup.instMulDistribMulAction` at gcft-163), `thm:idele-galois-action-continuous` (sorry-free and `\leanok` since gcft-164); `thm:idele-invariants` (`J_L^G = J_K`, sorry-free and `\leanok` since gcft-165); `def:adele-map` (functoriality in the field, sorry-free since gcft-161); `def:idele-class-ses` (the idèle class sequence, sorry-free since gcft-166); `def:local-factor-rep` (the local factors `J_L(v)`, `U_L(v)`, sorry-free and `\leanok` since gcft-168); `def:s-idele-rep` (the `S`-idèles `J_{L,S}` of an extension, sorry-free and `\leanok` since gcft-172); the equivariance half of `thm:s-units-log-lattice` (`|σ x|_{σ v} = |x|_v`, `sUnitsLogEmbedding_smul`, sorry-free since gcft-206); `thm:local-factor-induced` (the coinduction isomorphisms `localFactorRepIsoCoind`, `localUnitsRepIsoCoind`, sorry-free and `\leanok` since gcft-169); `thm:idele-class-S-ses` (the `S`-unit sequence `0 → L_Sˣ → J_{L,S} → C_L → 0`, sorry-free and `\leanok` since gcft-204); `thm:idele-class-invariants` (`C_L^G = C_K`, sorry-free and `\leanok` since gcft-167); `thm:idele-class-base-change` (base change and the corestriction in degree `0`, sorry-free and `\leanok` since gcft-240); `thm:idele-class-quotient-invariants` (the bridge `C_L^N = C_{L^N}` and the equivariance of the transition maps along compatible automorphisms, sorry-free and `\leanok` since gcft-251) | proposed (functoriality half proved at gcft-161; adèle half of the action proved at gcft-162, axiom-clean; the generic ingredients PR-ready → `TechDebt.md` M40 (M38 at the gcft-162 review; M39 at the gcft-162 worker's merge with `main` @ `01db45a`, where gcft-149 had taken M38; renumbered M40 at the second gcft-162 review's merge with `main` @ `e5f6962`, where gcft-124 had taken M39), import-minimal probes by the gcft-162 worker, re-run by the reviewer 2026-11-23, see the S12 section; the `C_L` half proved at gcft-163, axiom-clean; continuity and stability of `Lˣ` proved at gcft-164, axiom-clean; equivariance of the normalised absolute values proved at gcft-206, axiom-clean, with the Mathlib-shaped `NumberField.InfinitePlace.mult_smul` and `nnNorm_algebraMap_completion_of_smul_eq` → `TechDebt.md` M45, probe re-run by the reviewer 2026-11-23; the idèle class sequence proved at gcft-166, axiom-clean; the invariants `J_L^G = J_K` proved at gcft-165, axiom-clean; the local factors coinduced at gcft-169, axiom-clean, with the Mathlib-shaped `HeightOneSpectrum.mem_integer_adicCompletion_iff` (Mathlib-only proof compiled by the worker over `AdicValuation/Completion` + `Valued/ValuativeRel`, re-run by the reviewer 2026-11-23 → `TechDebt.md` **M47**), see the S12 section; the `S`-unit sequence proved at gcft-204, axiom-clean; the invariants `C_L^G = C_K` proved at gcft-167, axiom-clean, in-repo vocabulary only; base change and the corestriction in degree `0` proved at gcft-240, axiom-clean, with the two Mathlib-shaped lemmas filed as S58; the invariants under a normal subgroup and the equivariance of the transition maps along compatible automorphisms proved at gcft-251, axiom-clean, in-repo vocabulary only) |
+| S12 | Galois action on adèles, idèles and idèle classes; its generic ingredients: a ring isomorphism carrying one valuation to another is uniformly continuous for them (`WithVal.uniformContinuous_congr`) and extends to the adic completions (`HeightOneSpectrum.adicCompletion.congr`, valuation-preserving), Galois translates of valuation subrings / infinite places (proofs ready) | `NumberTheory/NumberField/AdeleRing`; `Topology/Algebra/Valued/WithVal`, `RingTheory/DedekindDomain/AdicValuation/Completion`, `RingTheory/Valuation/ValuationSubring`, `NumberTheory/NumberField/InfinitePlace/Ramification`, `Analysis/Normed/Field/WithAbs` (with S11) | `def:idele-galois-action` (sorry-free and `\leanok` since gcft-163: the adèle half `AdeleRing.galAction` + pin at gcft-162, the `C_L` half `IdeleClassGroup.instMulDistribMulAction` at gcft-163), `thm:idele-galois-action-continuous` (sorry-free and `\leanok` since gcft-164); `thm:idele-invariants` (`J_L^G = J_K`, sorry-free and `\leanok` since gcft-165); `def:adele-map` (functoriality in the field, sorry-free since gcft-161); `def:idele-class-ses` (the idèle class sequence, sorry-free since gcft-166); `def:local-factor-rep` (the local factors `J_L(v)`, `U_L(v)`, sorry-free and `\leanok` since gcft-168); `def:s-idele-rep` (the `S`-idèles `J_{L,S}` of an extension, sorry-free and `\leanok` since gcft-172); the equivariance half of `thm:s-units-log-lattice` (`|σ x|_{σ v} = |x|_v`, `sUnitsLogEmbedding_smul`, sorry-free since gcft-206); `thm:local-factor-induced` (the coinduction isomorphisms `localFactorRepIsoCoind`, `localUnitsRepIsoCoind`, sorry-free and `\leanok` since gcft-169); `thm:idele-class-S-ses` (the `S`-unit sequence `0 → L_Sˣ → J_{L,S} → C_L → 0`, sorry-free and `\leanok` since gcft-204); `thm:idele-class-invariants` (`C_L^G = C_K`, sorry-free and `\leanok` since gcft-167); `thm:idele-class-base-change` (base change and the corestriction in degree `0`, sorry-free and `\leanok` since gcft-240); `thm:idele-class-quotient-invariants` (the bridge `C_L^N = C_{L^N}` and the equivariance of the transition maps along compatible automorphisms, sorry-free and `\leanok` since gcft-251); `def:idele-class-transition` (the transition maps `C_K → C_L`: injective for every finite `L / K`, functorial, equivariant, and the change-of-layer map `galoisMap`; sorry-free and `\leanok` since gcft-291); `def:idele-class-rep` (the idèle class module `C = lim→ C_{F_U}` of `Kˢᵉᵖ` as `Rep ℤ G_K`; sorry-free and `\leanok` since gcft-292); `thm:idele-class-rep-discrete` (`C` is a discrete `G_K`-module; sorry-free and `\leanok` since gcft-293) | proposed (functoriality half proved at gcft-161; adèle half of the action proved at gcft-162, axiom-clean; the generic ingredients PR-ready → `TechDebt.md` M40 (M38 at the gcft-162 review; M39 at the gcft-162 worker's merge with `main` @ `01db45a`, where gcft-149 had taken M38; renumbered M40 at the second gcft-162 review's merge with `main` @ `e5f6962`, where gcft-124 had taken M39), import-minimal probes by the gcft-162 worker, re-run by the reviewer 2026-11-23, see the S12 section; the `C_L` half proved at gcft-163, axiom-clean; continuity and stability of `Lˣ` proved at gcft-164, axiom-clean; equivariance of the normalised absolute values proved at gcft-206, axiom-clean, with the Mathlib-shaped `NumberField.InfinitePlace.mult_smul` and `nnNorm_algebraMap_completion_of_smul_eq` → `TechDebt.md` M45, probe re-run by the reviewer 2026-11-23; the idèle class sequence proved at gcft-166, axiom-clean; the invariants `J_L^G = J_K` proved at gcft-165, axiom-clean; the local factors coinduced at gcft-169, axiom-clean, with the Mathlib-shaped `HeightOneSpectrum.mem_integer_adicCompletion_iff` (Mathlib-only proof compiled by the worker over `AdicValuation/Completion` + `Valued/ValuativeRel`, re-run by the reviewer 2026-11-23 → `TechDebt.md` **M47**), see the S12 section; the `S`-unit sequence proved at gcft-204, axiom-clean; the invariants `C_L^G = C_K` proved at gcft-167, axiom-clean, in-repo vocabulary only; base change and the corestriction in degree `0` proved at gcft-240, axiom-clean, with the two Mathlib-shaped lemmas filed as S58; the invariants under a normal subgroup and the equivariance of the transition maps along compatible automorphisms proved at gcft-251, axiom-clean, in-repo vocabulary only; the transition maps proved at gcft-291, axiom-clean, with the Mathlib-shaped `Algebra.mem_range_algebraMap_of_span_eq_top` filed as S59; the idèle class module of `Kˢᵉᵖ` proved at gcft-292, axiom-clean, in-repo vocabulary only; its discreteness proved at gcft-293, axiom-clean, in-repo vocabulary only) |
 | S13 | Moduli and ray class groups | new `NumberTheory/NumberField/RayClassGroup` | `def:modulus`, `def:ray-class-group` (sorry-free since gcft-331), `thm:ray-class-group-finite` (sorry-free since gcft-332) | proposed (whole file proved here → `TechDebt.md` M11; PR = move, after M10) |
 | S14 | Function-field places at infinity | `NumberTheory/FunctionField` | `def:ff-infinite-places`, `thm:ff-places-partition` | proposed (definition half proved at gcft-108 → `TechDebt.md` M4, PR-ready; partition half proved at gcft-109 → `TechDebt.md` M16 (M14 at the gcft-109 review; renumbered at the gcft-109 worker's merge with `main` @ `fad94cd`, where M14/M15 are gcft-221's/gcft-152's), PR form restated there on `{A : ValuationSubring K // IsDiscreteValuationRing A}`; order M8 (c) → M4 → M16) |
 | S15 | `K⟮α⟯ = ⊥ ↔ a ∈ Kˣⁿ` for `αⁿ = a` (triviality half of the Kummer criterion; proved in `upstream/local-cft/0002`) | `FieldTheory/KummerExtension` (+ `RingTheory/Valuation/ValuationSubring` glue) | `thm:kummer-unramified-criterion` (`LocalField.finrank_kummer_eq_one_iff` at the pin bump) → `TechDebt.md` M5 | proposed |
@@ -76,7 +76,11 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S56 | `0 → W → A → A ⧸ W → 0` is short exact for a subrepresentation `W` of `A : Rep k G` (`Rep.subtype_comp_mkQ`, `Rep.shortExact_subtype_mkQ`; proofs ready) | `RepresentationTheory/Rep/Basic` (next to `Rep.subtype` / `Rep.mkQ`; with the imports `Algebra/Homology/ShortComplex/ModuleCat`, `…/ShortExact`) | nothing sorried; the short exact sequence of `groupCohomology.herbrandG_quotient_of_finite` (`thm:herbrand-s-units`, proved at gcft-208; PR = move) | proposed (→ `TechDebt.md` **M50**, numbered at the gcft-208 review, 2026-11-23, on the merged tree = the reviewed HEAD `1ba73a8` + the reviewer's merge of `main` @ `2df8545`, whose Part IV ends at M49; filed by the gcft-208 worker, 2026-11-23, on `main` @ `271cc83` + gcft-208 as S54, S55 after its merge with `main` @ `227eb54`, **S56** since that review merge, where gcft-228 had taken S55 — the "S55" tokens in the module's docstrings mean this row; import-minimal `module` probe and `exact?` gaps under `import Mathlib` run by the worker, the `module` probe (three imports, the two theorems verbatim, `/tmp/gcft208-review/probe/S55.lean`: 0 warnings, axiom-clean) and the not-in-Mathlib grep re-run by the reviewer at `6c9a0a07`; see the S56 section) |
 | S57 | Mackey's decomposition of a coinduced representation: restricted to a subgroup `H`, `Coind_φ B` (`φ : G' →* G`) is the sum over the double cosets `φ(G') g H` of the coinductions from `H ∩ g⁻¹ φ(G') g` to `H` (`Rep.sum_resCoindToCoindMackey_comp_coindMackeyToResCoind`, with `Rep.mackeySubgroup`, `Rep.mackeyHom`, `Rep.resCoindToCoindMackey`, `Rep.coindMackeyToResCoind`, `DoubleCoset.exists_eq_mul_out_mul_iff`; proofs ready); its CFT_clean-shaped corollary, coinduction along an injective homomorphism preserves cohomological triviality (`groupCohomology.TateTrivial.coind`) | `RepresentationTheory/Coinduced` (or a new `RepresentationTheory/Mackey`), `GroupTheory/DoubleCoset` (next to `mem_quotToDoubleCoset_iff`); the corollary next to CFT_clean's `groupCohomology.tateTrivial_of_isInduced` | nothing sorried; the cohomological triviality of `U_L(v)` for unramified `v` (`IsGlobalField.IdeleGroup.tateTrivial_localUnitsRep_of_isUnramifiedIn`, `thm:local-units-unramified-trivial`, proved at gcft-171; PR = move) | proposed (→ `TechDebt.md` **M51**, numbered at the gcft-171 review, 2026-11-23, on the merged tree `e2485d9` = the reviewed HEAD `8299dbc` + the reviewer's merge of `main` @ `f5946b9`, whose Part IV ended at M50; filed by the gcft-171 worker, 2026-11-23, on `main` @ `3f808a3` + gcft-171 as S54, **S57** since the worker's merge with `main` @ `7e109a0`, where gcft-316, gcft-228 and gcft-208 had taken S54–S56 — the branch commit message `9ed9016` ("S54") means this row; import-minimal `module` probe for the Mathlib half run by the worker and RE-RUN by the reviewer (`/tmp/gcft171-review/probe/S57a.lean`, (a)+(b) byte-identical to the module's sections: 0 warnings, axiom-clean), the not-in-Mathlib / not-in-dependency greps re-run at `6c9a0a07` / the pins, all 22 `\lean{}` names of the node `#print axioms`-clean on the reviewed HEAD and the merged tree; reviewer note for the PR: define `coindMackeyExtend` as `Function.extend` and derive the two pins from `Function.FactorsThrough.extend_apply` / `extend_apply'` — see the S57 section) |
 | S58 | The norm is the product of the conjugates over a left transversal: `algebraMap K L (N_{K'/K} x) = ∏_{σ ∈ T} σ x` for `K ⊆ K' ⊆ L`, `L / K` finite Galois, `T` a left transversal of `Gal(L/K')` in `Gal(L/K)` (`Algebra.algebraMap_norm_eq_prod_of_isComplement`); the norm of a finite-dimensional Hausdorff topological algebra over a complete nontrivially normed field is continuous (`Algebra.continuous_norm_of_finiteDimensional`) (proofs ready) | `RingTheory/Norm/Transitivity` (next to `Algebra.norm_eq_prod_automorphisms`; with the import `GroupTheory/Complement`); `Topology/Algebra/Module/FiniteDimension` (next to `LinearMap.continuous_of_finiteDimensional`; with the imports `Topology/Instances/Matrix`, `RingTheory/Norm/Defs`, or a small new file) | nothing sorried; the generic steps of `IsGlobalField.IdeleGroup.norm_map_eq_prod_smul` (`thm:idele-class-base-change`, proved at gcft-240; PR = move) | proposed (filed by the gcft-240 worker, 2026-11-23, on `main` @ `f5946b9` + gcft-240 as S57, **S58** since its merge with `main` @ `636fc23`, where gcft-171 had meanwhile taken S57; import-minimal `module` probes and the `exact?` gaps under `import Mathlib` run by the worker, see the S58 section) |
-| S59 | Shapiro's lemma along an injective group homomorphism `φ : S →* G`: coinduction along `φ` is coinduction along `φ.range ≤ G` of the transported module (`Rep.coindIsoCoindRange`), so `Hⁿ(G, Coind_φ A) ≅ Hⁿ(S, A)` (`groupCohomology.coindIsoOfInjective`); Shapiro's isomorphism is restriction followed by evaluation at `1` (`groupCohomology.coindIso_hom_eq_map`, `groupCohomology.coindIsoOfInjective_hom_eq_map`); the Tate form (`TateCohomology.tateCohomologyCoindIsoOfInjective`, with `TateCohomology.tateCohomologyFintypeIso`) is a CFT_clean candidate, not a Mathlib ask (proofs ready) | `RepresentationTheory/Coinduced` (next to `Rep.coindIso`), `RepresentationTheory/Homological/GroupCohomology/Shapiro` (next to `groupCohomology.coindIso`); CFT_clean `CFT/RepresentationTheory/Homological/TateCohomology/Shapiro.lean` (next to `TateCohomology.tateSh`) | `thm:local-factor-shapiro` (sorry-free and `\leanok` since gcft-170: `IsGlobalField.IdeleGroup.groupCohomologyLocalFactorIso`, `tateCohomologyLocalFactorIso`, `groupCohomologyLocalFactorIso_hom`) | proposed (→ `TechDebt.md` **M53** — M51 at the gcft-170 review, 2026-11-23, on the merged tree = the reviewed HEAD `578a2d5` + the reviewer's merge of `main` @ `7e109a0`, whose Part IV ended at M50; **M53** since the gcft-170 worker's merge of `main` @ `41f72bb` after the approval, where gcft-171 and gcft-240 had meanwhile taken M51 and M52; filed by the gcft-170 worker, 2026-11-23, on `main` @ `227eb54` + gcft-170 as S55, S56 since the worker's merge with `main` @ `2df8545`, where gcft-228 had meanwhile taken S55, S57 since the reviewer's merge of `main` @ `7e109a0` at the gcft-170 review, where gcft-208 had meanwhile taken S56, **S59** since the worker's merge of `main` @ `41f72bb` after the approval, where gcft-171 and gcft-240 had meanwhile taken S57 and S58 — the gcft-170 commits `197207a` ("S55") and `c7e0069` / the task file's earlier `notes:` ("S56"), and the gcft-170 review's ledger text in `TechDebt.md` ("S57", "M51"), mean this row and M53; import-minimal `module` probe of (a)–(b) run by the worker and re-run by the reviewer, see the S59 section) |
+| S59 | Linear disjointness along a base change: if the image of `L` spans `E` over `F` and `[E : F] = [L : K]` (i.e. `F ⊗_K L ≅ E`), an element of `L` whose image in `E` comes from `F` lies in `K` (`Algebra.mem_range_algebraMap_of_span_eq_top`; proof ready) | `LinearAlgebra/Dimension/OrzechProperty` (next to `basisOfTopLeSpanOfCardEqFinrank`) or `RingTheory/Norm/Defs` with S53's `Algebra.norm_algebraMap_eq_of_span_eq_top`, which has the same hypotheses; ships with S53's `Module.Basis.algebraMap_eq_sum_smul` | nothing sorried; the generic step of `IsGlobalField.IdeleClassGroup.map_injective` (`def:idele-class-transition`, proved at gcft-291: `K_v` and `L` are linearly disjoint over `K`, `IsGlobalField.Place.mem_range_algebraMap_of_forall_algebraMap_eq`; PR = move) | proposed (→ `TechDebt.md` **M53**, numbered at the gcft-291 review, 2026-11-23, on the reviewed HEAD `8e130d6`, which contained `main` @ `41f72bb`, whose Part IV ended at M52; filed by the gcft-291 worker, 2026-11-23, on `main` @ `16bd07f` + gcft-291; import-minimal `module` probe and the `exact?` gap under `import Mathlib` run by the worker, the `module` probe (two imports, the two declarations verbatim, `/tmp/gcft291-review/probe/S59.lean`: 0 warnings, axiom-clean) and the not-in-Mathlib grep re-run by the reviewer at `6c9a0a07`; see the S59 section; the Lean docstrings cite it by lemma name only) |
+| S60 | Finite fields inside fields: `X ^ N - X` has exactly `N` roots in a separably closed field of characteristic `p ∣ N` (`IsSepClosed.natCard_pow_eq_self`); `N` distinct roots of `X ^ N - X` are all of them (`exists_apply_eq_of_pow_eq_self`); roots of `X ^ N - X` are integral (`isIntegral_of_pow_eq_self`) and algebraic over the prime field (`mem_algebraicClosure_bot_of_pow_eq_self`); `x ^ q ^ a = x`, `a ∣ b` ⇒ `x ^ q ^ b = x` (`pow_pow_eq_self_of_dvd`); in characteristic `p` every valuation subring contains the algebraic closure of the prime field, and a finite residue field is a vector space over it (`ValuationSubring.mem_of_isAlgebraic_bot`, `ValuationSubring.exists_natCard_residueField_eq_pow`); `[B : A] ≤ [R : F]` for a field `R` mapping into an `A`-algebra `B` with spanning image and a subfield `F ⊆ R` mapping into `A` (`Module.finrank_le_finrank_of_span_range_eq_top`); proofs ready | `FieldTheory/Finite/GaloisField` (the root counts), `RingTheory/IntegralClosure/IsIntegral/Basic`, `Algebra/Group/Basic` (next to `pow_iterate`), `FieldTheory/AlgebraicClosure` (next to `mem_algebraicClosure_iff`), `RingTheory/Valuation/ValuationSubring` (+ `RingTheory/LocalRing/ResidueField/Basic`), `LinearAlgebra/Dimension/Constructions` (next to `finrank_le_of_span_eq_top`) | nothing sorried; the finite-field and constant-field steps of `def:ff-constant-extension` (`FunctionField.isCyclic_constantFieldExtension`, `isUnramifiedIn_constantFieldExtension`, `localDegree_constantFieldExtension`, proved at gcft-342; PR = move). The two `LocalField` lemmas of the same node (`LocalField.mem_range_algebraMap_of_pow_eq_self`, the Teichmüller lifts; `LocalField.exists_natCard_residueField_eq_pow`) are local-cft dependency-change candidates, not Mathlib ones | proposed (→ `TechDebt.md` **M54**, numbered M46 at the gcft-342 review, 2026-11-23, on the reviewed HEAD `16d1531`, which already contained `main` @ `cc3a56c`, whose latest is M45, M51 since the gcft-342 worker's merge with `main` @ `7e109a0` after the approval, where gcft-148 M46, gcft-169 M47, gcft-316 M48, gcft-228 M49 and gcft-208 M50 had meanwhile been taken, **M54** since the gcft-342 worker's merge with `main` @ `7a0be5c` after the re-review, where gcft-171 M51, gcft-240 M52 and gcft-291 M53 had meanwhile been taken; filed by the gcft-342 worker, 2026-11-23, on `main` @ `d6963b1` + gcft-342 as S53, S54 since the worker's merge with `main` @ `aee7c6e`, where gcft-180 had meanwhile taken S53, S57 since the worker's merge with `main` @ `7e109a0` after the approval, where gcft-316 S54, gcft-228 S55 and gcft-208 S56 had meanwhile been taken, **S60** since the worker's merge with `main` @ `7a0be5c` after the re-review, where gcft-171 S57, gcft-240 S58 and gcft-291 S59 had meanwhile been taken — the "S53" tokens in the gcft-342 branch commit `2296b18` message, and "S54" in the gcft-342 review verdict, in its `TechDebt.md` Part III entry, in the task notes' history and in the branch commits `75561f4`, `ca9a20b` and `b096cb4`, and "S57" / "M51" in the worker's merge `fdb4c66` and the reviewer's merge `bb93ceb`, in the gcft-342 re-review verdict, in their `TechDebt.md` Part III entries and in the task notes' history, mean this row; the not-in-Mathlib greps and five `exact?` gaps under `import Mathlib` run by the worker, four of the `exact?` gaps (`isIntegral_of_pow_eq_self`, `pow_pow_eq_self_of_dvd`, `IsSepClosed.natCard_pow_eq_self`, `ValuationSubring.mem_of_isAlgebraic_bot`) and the greps re-run by the reviewer at `6c9a0a07` (`/tmp/gcft342-review-edison/probe.lean`); all eight statements `#print axioms`-clean and `#lint`-clean by the reviewer; see the S60 section) |
+| S61 | Cyclic extensions of every degree: a finite Galois `L / K` with cyclic group has, for every `n ∣ [L : K]`, a subextension `M ≤ L` cyclic of degree `n` over `K`, the fixed field of the `n`-th powers (`IntermediateField.exists_le_isCyclic_finrank_eq_of_dvd`); a number field `K` has a cyclic extension of every degree `n` inside `Kˢᵉᵖ`, a layer of `K(ζ_ℓ)` for a prime `ℓ ≡ 1 mod n [K : ℚ]` (`NumberField.exists_isCyclic_finrank_eq`) (proofs ready) | `FieldTheory/Galois/Basic` (next to `IsGalois.normalAutEquivQuotient`; no new import); `NumberTheory/Cyclotomic/Gal` (next to `IsPrimitiveRoot.autToPow_injective`; with the imports `NumberTheory/NumberField/Basic`, `NumberTheory/PrimesCongruentOne`, `RingTheory/RootsOfUnity/AlgebraicallyClosed`, `RingTheory/ZMod/UnitsCyclic`) | nothing sorried; the Galois-theoretic step and the number-field case of `IsGlobalField.exists_isCyclic_finrank_eq` (`thm:exists-cyclic-of-degree`, proved at gcft-263; PR = move) | proposed (→ `TechDebt.md` **M55**, numbered at the gcft-263 review, 2026-11-23, on the reviewed HEAD `ec0a705`, which contained `main` @ `033e900`, whose Part IV ends at M54 — no S/M collision; filed by the gcft-263 worker, 2026-11-23, on `main` @ `89e0b4e` + gcft-263; import-minimal `module` probes and the `exact?` gaps under `import Mathlib` run by the worker; the not-in-Mathlib greps, `#print axioms` (both `[propext, Classical.choice, Quot.sound]`) and `#lint` (0 findings) re-run by the reviewer at `6c9a0a07`; see the S61 section) |
+| S62 | `∏ᶠ i, a ^ f i = a ^ ∑ᶠ i, f i` for finitely supported integer exponents in a commutative group (`finprod_zpow_eq_zpow_finsum`; proof ready) | `Algebra/BigOperators/Finprod` (next to `finprod_pow`) | nothing sorried; the `finprod` step of `FunctionField.normResidueSymbol_eq_one_constantFieldExtension` and `IsGlobalField.IdeleGroup.degree_unitEmbedding` (`thm:reciprocity-constant-field`, proved at gcft-270; PR = move) | proposed (→ `TechDebt.md` **M56**, numbered at the gcft-270 review, 2026-11-23, on the reviewed HEAD `4cd07c0`, which already contained `main` @ `d21bcf3`, whose Part IV ends at M55 — no S/M collision; filed by the gcft-270 worker, 2026-11-23, on `main` @ `89e0b4e` + gcft-270 as S61, **S62** since the worker's merge with `main` @ `309ca63`, where gcft-263 had taken S61; the import-minimal `module` probe (`/tmp/gcft270-review/S62.lean`: the declaration verbatim over `Mathlib.Algebra.BigOperators.Finprod` alone, 0 warnings, axiom-clean), the not-in-Mathlib grep and `#print axioms` re-run by the reviewer at `6c9a0a07`; see the S62 section) |
+| S63 | Shapiro's lemma along an injective group homomorphism `φ : S →* G`: coinduction along `φ` is coinduction along `φ.range ≤ G` of the transported module (`Rep.coindIsoCoindRange`), so `Hⁿ(G, Coind_φ A) ≅ Hⁿ(S, A)` (`groupCohomology.coindIsoOfInjective`); Shapiro's isomorphism is restriction followed by evaluation at `1` (`groupCohomology.coindIso_hom_eq_map`, `groupCohomology.coindIsoOfInjective_hom_eq_map`); the Tate form (`TateCohomology.tateCohomologyCoindIsoOfInjective`, with `TateCohomology.tateCohomologyFintypeIso`) is a CFT_clean candidate, not a Mathlib ask (proofs ready) | `RepresentationTheory/Coinduced` (next to `Rep.coindIso`), `RepresentationTheory/Homological/GroupCohomology/Shapiro` (next to `groupCohomology.coindIso`); CFT_clean `CFT/RepresentationTheory/Homological/TateCohomology/Shapiro.lean` (next to `TateCohomology.tateSh`) | `thm:local-factor-shapiro` (sorry-free and `\leanok` since gcft-170: `IsGlobalField.IdeleGroup.groupCohomologyLocalFactorIso`, `tateCohomologyLocalFactorIso`, `groupCohomologyLocalFactorIso_hom`) | proposed (→ `TechDebt.md` **M57** — M51 at the gcft-170 review, 2026-11-23, on the merged tree = the reviewed HEAD `578a2d5` + the reviewer's merge of `main` @ `7e109a0`, whose Part IV ended at M50; M53 since the gcft-170 worker's merge `ba25cf9` of `main` @ `41f72bb` after the approval, where gcft-171 and gcft-240 had meanwhile taken M51 and M52; **M57** since the worker's second merge, of `main` @ `0b05893` (2026-11-23), where gcft-291, gcft-342, gcft-263 and gcft-270 had meanwhile taken M53, M54, M55 and M56; filed by the gcft-170 worker, 2026-11-23, on `main` @ `227eb54` + gcft-170 as S55, S56 since the worker's merge with `main` @ `2df8545`, where gcft-228 had meanwhile taken S55, S57 since the reviewer's merge of `main` @ `7e109a0` at the gcft-170 review, where gcft-208 had meanwhile taken S56, S59 since the worker's merge `ba25cf9` of `main` @ `41f72bb` after the approval, where gcft-171 and gcft-240 had meanwhile taken S57 and S58, **S63** since the worker's second merge, of `main` @ `0b05893`, where gcft-291, gcft-342, gcft-263 and gcft-270 had meanwhile taken S59, S60, S61 and S62 — the gcft-170 commits `197207a` ("S55") and `c7e0069` / the task file's earlier `notes:` ("S56"), the gcft-170 review's ledger text in `TechDebt.md` ("S57", "M51"), and the merge commit `ba25cf9` with its `TechDebt.md` merge entry ("S59", "M53"), mean this row and M57; import-minimal `module` probe of (a)–(b) run by the worker and re-run by the reviewer, see the S63 section) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -918,7 +922,8 @@ pinned Mathlib `6c9a0a07`.
     `IdeleGroup.unitEmbedding_injective`), so `a ∈ Kˣ` (Mathlib's `IsGalois.mem_range_algebraMap_iff_fixed`), and the
     idèle is principal (`IdeleGroup.map_injective`); whence `IsGlobalField.IdeleClassGroup.map_injective_of_isGalois`
     (`C_K → C_L` is injective; the Galois case of `def:idele-class-transition`'s `IdeleClassGroup.map_injective`,
-    whose general case passes to a Galois closure);
+    whose general case was planned through a Galois closure and is proved at gcft-291 at one place instead, see the
+    transition-maps bullet below);
   * `IsGlobalField.IdeleClassGroup.exists_map_eq_of_forall_smul_eq` — every invariant class comes from `C_K`: for a
     representative `y`, `σ ↦ σ y / y` is a 1-cocycle with values in `Lˣ`, a coboundary `σ ↦ σ β / β` by Mathlib's
     Hilbert 90 (`groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units`), and `y / β` is an invariant
@@ -952,7 +957,8 @@ pinned Mathlib `6c9a0a07`.
   τ_{w|_F}`: continuous, equal on the dense subfield `F`), with gcft-165's transport lemma
   `Place.completionEquivOfSMulEq_apply_congr`. This is the general (compatible-automorphism) form of
   `def:idele-class-transition`'s `IdeleClassGroup.map_smul` (the case `τ = σ|_F`, gcft-291), proved without it; the
-  Mathlib home of both is next to the transition map, i.e. `IdeleCohomology/GaloisAction.lean` here. Then the bridge
+  Mathlib home of both is next to the transition map, i.e. `IdeleCohomology/GaloisAction.lean` here (where the five
+  lemmas moved, statements verbatim, at gcft-291's merge with `main` @ `41f72bb`; `map_smul` and `galoisMap` use them). Then the bridge
   of `rem:lean-conventions` D: `IsGlobalField.IdeleClassGroup.fixedFieldToInvariants` (the transition map
   `C_{L^N} → C_L` into the `N`-invariants of `C_L|_H`, a `LinearMap.codRestrict`, pinned by
   `fixedFieldToInvariants_apply`, `rfl`), bijective by `IdeleClassGroup.fixedFieldToInvariants_bijective`
@@ -962,6 +968,52 @@ pinned Mathlib `6c9a0a07`.
   _))`, pinned by `quotientToInvariantsIso_inv_hom_apply` (`rfl`) and `map_quotientToInvariantsIso_hom_apply`. No
   generic Mathlib ingredient was needed (in-repo vocabulary only). The Mathlib form is the same argument for
   `NumberField.IdeleClassGroup` once the action is there.
+- **Transition maps (gcft-291, sorry-free and axiom-clean).** For `L / K` finite, `IsGlobalField.IdeleClassGroup.map :
+  C_K → C_L` (gcft-161) is functorial in towers `K ⊆ L ⊆ M` (`IdeleClassGroup.map_comp`, from
+  `IsGlobalField.AdeleRing.map_map` / `IdeleGroup.map_map`: componentwise `Place.comap_comap` (`def:place-action`) and
+  the scalar tower of completions `Place.isScalarTower_completion` (`def:local-extension`, with S10)),
+  Galois-equivariant (`IdeleClassGroup.map_smul`: `σ (map x) = map (σ|_L x)` for `L / K` normal, `σ ∈ Gal(M/K)`) and
+  injective for EVERY finite `L / K`, separable or not (`IdeleClassGroup.map_injective`); and the change-of-layer map
+  `IdeleClassGroup.galoisMap : Hⁿ(Gal(M/K), C_M) ⟶ Hⁿ(Gal(N/L), C_N)` (local-cft's `galoisRestrictHom` and
+  `C_M → C_N`, the analogue of local-cft's `galoisUnitsMap`) is well defined. Ingredients, in-repo vocabulary except
+  the last generic lemma:
+  * equivariance for a compatible pair `σ ∈ Gal(L/K)`, `τ ∈ Gal(F/E)` (`σ ∘ ι = ι ∘ τ` on `F`, ARBITRARY bases `K`,
+    `E`): the five lemmas of the gcft-251 bullet above (`IsGlobalField.Place.comap_smul_eq_smul_comap`,
+    `Place.completionEquivOfSMulEq_algebraMap_comap`, `AdeleRing.smul_map_eq_map_smul`,
+    `IdeleGroup.smul_map_eq_map_smul`, `IdeleClassGroup.smul_map_eq_map_smul`), proved in parallel by both tasks
+    (gcft-291's copies were `*_of_commutes`) and deduplicated at gcft-291's merge with `main` @ `41f72bb`: the gcft-251
+    statements, verbatim, now live in `IdeleCohomology/GaloisAction.lean` under `def:idele-class-transition`, and
+    `Cohomology/H1Trivial.lean` uses them from there. One statement serves `map_smul` (`τ = σ|_F`, Mathlib's
+    `AlgEquiv.restrictNormal_commutes`) and `galoisMap` (`σ ∈ Gal(N/L)`, `τ = σ|_M ∈ Gal(M/K)`), so the base-change
+    lemmas above (`restrictScalars_smul`) are not needed for it;
+  * injectivity at one place `v`: `IsGlobalField.Place.mem_range_algebraMap_of_forall_algebraMap_eq` (`K_v` and `L` are
+    linearly disjoint over `K`: an `a ∈ L` whose images in the `L_w`, `w ∣ v`, come from one `x ∈ K_v` lies in `K`),
+    from S53's span and dimension count for `∏_{w ∣ v} L_w` (as in `Place.algebraMap_norm_eq_finprod`) and the generic
+    S59 `Algebra.mem_range_algebraMap_of_span_eq_top`. For `L / K` Galois this is gcft-167's
+    `map_injective_of_isGalois`; the planned route through a Galois closure is not used, as inseparable extensions
+    have none.
+  The Mathlib form is the same set of statements for `NumberField.IdeleClassGroup` once the action is there, with the
+  restriction of places along `InfinitePlace.comap` and `Ideal.comap`.
+- **The idèle class module of `Kˢᵉᵖ` (gcft-292, sorry-free and axiom-clean).** `SeparableClosure.ideleClassRep K :
+  Rep ℤ G_K` is the directed colimit (Mathlib's `Module.DirectLimit` over `(OpenNormalSubgroup G_K)ᵒᵈ`) of the
+  `C_{F_U}` along the transition maps of the bullet above, `σ` acting on the `U`-layer by `σ|_{F_U}`
+  (`SeparableClosure.ideleClassLayerAction`). The layer actions commute with the transition maps
+  (`ideleClassLayerAction_comp_ideleClassTransition`: `σ|_{F_V}` and `σ|_{F_U}` are a compatible pair, so
+  `IdeleClassGroup.smul_map_eq_map_smul` applies), and `1` and products act as they should on every layer
+  (`ideleClassLayerAction_one`, `ideleClassLayerAction_mul`, from Mathlib's `AlgEquiv.restrictNormalHom`), so
+  `Module.DirectLimit.map_id` and `Module.DirectLimit.map_comp` give the action axioms; the action on a layer is pinned
+  by `ideleClassRep_ρ_apply_of`. No generic Mathlib ingredient was needed (in-repo vocabulary only). The Mathlib form is
+  the same colimit of `NumberField.IdeleClassGroup` once the action is there. Lean note for the users of `C`: `Rep.of`
+  gives the carrier the `ℤ`-module structure `AddCommGroup.toIntModule`, while `Module.DirectLimit.of` / `map` use
+  `Module.DirectLimit.module`; the two agree by unfolding but not reducibly, so a `Module.DirectLimit` lemma does not
+  `rw` on a goal about `(ideleClassRep K).ρ σ` — use `ideleClassRep_ρ_apply_of`, or state the step in the
+  `Module.DirectLimit` instances and close the goal with `exact`.
+- **Discreteness of `C` (gcft-293, sorry-free and axiom-clean).** `SeparableClosure.isDiscrete_ideleClassRep`: every
+  element of `C` is `of U x` for some open normal `U` (`Module.DirectLimit.exists_of`), `σ ∈ U` acts trivially on the
+  `U`-layer (`SeparableClosure.ideleClassLayerAction_eq_id_of_mem`: `σ` fixes `F_U` pointwise, so `σ|_{F_U} = 1`), so
+  the stabiliser — Mathlib's `Representation.stabilizer`, a subgroup — contains the open `U` and is open
+  (`Subgroup.isOpen_mono`). No generic Mathlib ingredient was needed (in-repo vocabulary only); the action on `of U x`
+  is rewritten only with the pin `ideleClassRep_ρ_apply_of`, as the Lean note above prescribes.
 - **Retires here.** `def:idele-galois-action` (the adèle half retired at gcft-162, the `C_L` half at gcft-163),
   `thm:idele-galois-action-continuous` (retired at gcft-164),
   `thm:idele-invariants` (sorry-free and `\leanok` since gcft-165), `thm:idele-class-invariants` (sorry-free and
@@ -972,7 +1024,10 @@ pinned Mathlib `6c9a0a07`.
   gcft-206; the two infinite-place helpers would move to Mathlib); `thm:local-factor-induced` (sorry-free and
   `\leanok` since gcft-169); `thm:idele-class-S-ses` (sorry-free and `\leanok` since gcft-204);
   `thm:idele-class-base-change` (sorry-free and `\leanok` since gcft-240);
-  `thm:idele-class-quotient-invariants` (sorry-free and `\leanok` since gcft-251).
+  `thm:idele-class-quotient-invariants` (sorry-free and `\leanok` since gcft-251); `def:idele-class-transition`
+  (sorry-free and `\leanok` since gcft-291); `def:idele-class-rep` (the idèle class module of `Kˢᵉᵖ`, sorry-free and
+  `\leanok` since gcft-292); `thm:idele-class-rep-discrete` (`C` is discrete, sorry-free and `\leanok` since
+  gcft-293).
 - **Status.** proposed (functoriality half proved at gcft-161 (`def:adele-map`); adèle half of the action proved at
   gcft-162; the generic ingredients PR-ready → `TechDebt.md` **M40** (numbered M38 at the gcft-162 review, 2026-11-23;
   M39 since the gcft-162 worker's merge with `main` @ `01db45a`, where gcft-149 had taken M38; **M40** since the second
@@ -990,7 +1045,11 @@ pinned Mathlib `6c9a0a07`.
   `thm:idele-class-invariants` is `\leanok`); base change and the corestriction in degree `0` proved at gcft-240
   (axiom-clean; `thm:idele-class-base-change` is `\leanok`; its two generic lemmas are S58); the invariants under a
   normal subgroup and the equivariance of the transition maps along compatible automorphisms proved at gcft-251
-  (axiom-clean, in-repo vocabulary only; `thm:idele-class-quotient-invariants` is `\leanok`))
+  (axiom-clean, in-repo vocabulary only; `thm:idele-class-quotient-invariants` is `\leanok`); the transition maps
+  proved at gcft-291 (axiom-clean; `def:idele-class-transition` is `\leanok`; its generic lemma is S59); the idèle
+  class module of `Kˢᵉᵖ` proved at gcft-292 (axiom-clean, in-repo vocabulary only; `def:idele-class-rep` is `\leanok`);
+  its discreteness proved at gcft-293 (axiom-clean, in-repo vocabulary only; `thm:idele-class-rep-discrete` is
+  `\leanok`))
 
 ### S13 — moduli and ray class groups
 - **Target.** a new `Mathlib/NumberTheory/NumberField/RayClassGroup.lean` (next to `ClassNumber.lean`).
@@ -3232,7 +3291,196 @@ S38's and this entry does not repeat it.)*
   `Mathlib.Topology.Instances.Matrix` + `Mathlib.RingTheory.Norm.Defs` (`/tmp/gcft240/probe/S57b.lean`; each of the
   three is needed): 0 warnings, `#print axioms` `[propext, Classical.choice, Quot.sound]`.
 
-### S59 — Shapiro's lemma along an injective group homomorphism; Shapiro's isomorphism is restriction followed by evaluation at `1` *(filed by the gcft-170 worker, 2026-11-23, on `main` @ `227eb54` + gcft-170 as S55; S56 since the worker's merge with `main` @ `2df8545`, where gcft-228 had meanwhile taken S55; S57 since the reviewer's merge of `main` @ `7e109a0` at the gcft-170 review (2026-11-23), where gcft-208 had meanwhile taken S56; **S59** since the gcft-170 worker's merge of `main` @ `41f72bb` after the approval (2026-11-23), where gcft-171 and gcft-240 had meanwhile taken S57 and S58 — the gcft-170 commit `197207a` message ("upstream-suggestions S55"), the merge commit `c7e0069` and the task file's earlier `notes:` ("S56"), and the gcft-170 review's ledger text in `TechDebt.md` ("S57"), mean this entry)*
+### S59 — linear disjointness along a base change *(filed by the gcft-291 worker, 2026-11-23, on `main` @ `16bd07f` + gcft-291; the Lean docstrings cite it by lemma name only)*
+- **Target.** `Mathlib/LinearAlgebra/Dimension/OrzechProperty.lean`, next to `basisOfTopLeSpanOfCardEqFinrank` (the
+  lemma needs only it and `Module.finBasis`), or with S53's `Algebra.norm_algebraMap_eq_of_span_eq_top` (same hypotheses)
+  wherever that lands; it ships with S53's `Module.Basis.algebraMap_eq_sum_smul`, which it uses.
+- **Statement.** Verbatim from `GlobalClassFieldTheory/IdeleCohomology/GaloisAction.lean` (proved, axiom-clean,
+  0 warnings):
+  ```lean
+  theorem Algebra.mem_range_algebraMap_of_span_eq_top {K L F E : Type*} [Field K] [Field L]
+      [Field F] [Algebra K L] [Algebra K F] [FiniteDimensional K L] [CommRing E] [Algebra F E]
+      [Algebra L E]
+      (hcomp : ∀ k : K, algebraMap F E (algebraMap K F k) = algebraMap L E (algebraMap K L k))
+      (hspan : Submodule.span F (Set.range (algebraMap L E)) = ⊤)
+      (hdim : Module.finrank F E = Module.finrank K L) {l : L} {c : F}
+      (h : algebraMap L E l = algebraMap F E c) : l ∈ Set.range (algebraMap K L)
+  ```
+  The hypotheses say that `F ⊗_K L → E` is an isomorphism (without forming the tensor product): the images of a
+  `K`-basis `b` of `L` are `[E : F]` vectors spanning `E`, hence an `F`-basis (`basisOfTopLeSpanOfCardEqFinrank`), in
+  which the image of `l` has the coordinates of `l` mapped to `F` (`Module.Basis.algebraMap_eq_sum_smul`). If it is
+  `c • 1`, they are `c` times those of `1`; some coordinate of `1 ≠ 0` is nonzero, so `c` is the image of a ratio of
+  coordinates `k ∈ K`, and `l = k` coordinatewise.
+- **Not already in Mathlib.** At `6c9a0a07`: `Subalgebra.LinearDisjoint` / `IntermediateField.LinearDisjoint`
+  (`RingTheory/LinearDisjoint.lean`, `FieldTheory/LinearDisjoint.lean`) concern two subalgebras of ONE algebra over `R`,
+  with `inf_eq_bot` (`A ⊓ B = ⊥`) as the corresponding consequence; a Mathlib-native proof of this statement would pass
+  through the images of `F` and `L` in `E` as `K`-subalgebras, `Subalgebra.LinearDisjoint.of_basis_right` and
+  `inf_eq_bot`, plus injectivity of `L → E` — longer than the coordinate argument, and no lemma packages it. Under
+  `import Mathlib` `exact?` fails on the statement (worker probe `/tmp/gcft291/Gap.lean`, not committed).
+- **Retires here.** Nothing sorried: the generic step of `IsGlobalField.IdeleClassGroup.map_injective`
+  (`def:idele-class-transition`, proved at gcft-291) through
+  `IsGlobalField.Place.mem_range_algebraMap_of_forall_algebraMap_eq` (`E = ∏_{w ∣ v} L_w`, `F = K_v`: `K_v` and `L` are
+  linearly disjoint over `K`). The node's other helpers are in-repo vocabulary of S12.
+- **Status.** proposed (→ `TechDebt.md` **M53**, numbered at the gcft-291 review, 2026-11-23; the probe below RE-RUN by the reviewer —
+  `/tmp/gcft291-review/probe/S59.lean`, the two declarations extracted verbatim from the module, same two imports, same options: 0 warnings,
+  `#print axioms` `[propext, Classical.choice, Quot.sound]`; the not-in-Mathlib grep re-run at `6c9a0a07`: no
+  `mem_range_algebraMap_of_span_eq_top` anywhere in `Mathlib/`). Import-minimal `module` probe (worker, 2026-11-23, `lake env lean -DmaxSynthPendingDepth=3
+  -Dweak.linter.mathlibStandardSet=true`, the declaration and S53's `Module.Basis.algebraMap_eq_sum_smul` verbatim):
+  elaborates over `Mathlib.LinearAlgebra.Dimension.OrzechProperty` + `Mathlib.LinearAlgebra.FiniteDimensional.Defs`
+  (`/tmp/gcft291/probe/S59.lean`; each of the two is needed: without the first, unknown
+  `basisOfTopLeSpanOfCardEqFinrank`; without the second, `FiniteDimensional` is not a class), 0 warnings,
+  `#print axioms` `[propext, Classical.choice, Quot.sound]`.
+
+### S60 — finite fields inside fields: roots of `X ^ N - X`, the constants in valuation subrings *(filed by the gcft-342 worker, 2026-11-23, on `main` @ `d6963b1` + gcft-342 as S53; S54 since the worker's merge with `main` @ `aee7c6e`, where gcft-180 had meanwhile taken S53; S57 since the worker's merge with `main` @ `7e109a0` after the approval, where gcft-316 S54, gcft-228 S55 and gcft-208 S56 had meanwhile been taken; **S60** since the worker's merge with `main` @ `7a0be5c` after the re-review, where gcft-171 S57, gcft-240 S58 and gcft-291 S59 had meanwhile been taken — the "S53" token in the gcft-342 branch commit `2296b18` message, the "S54" tokens of the gcft-342 review, its `TechDebt.md` Part III entry and the branch commits up to `b096cb4`, and the "S57" tokens of the worker's merge `fdb4c66`, of the gcft-342 re-review and of their `TechDebt.md` Part III entries mean this entry; M46 in `TechDebt.md` Part IV at the gcft-342 review, 2026-11-23, M51 since the merge with `main` @ `7e109a0`, where gcft-148 M46, gcft-169 M47, gcft-316 M48, gcft-228 M49 and gcft-208 M50 had meanwhile been taken, **M54** since the merge with `main` @ `7a0be5c`, where gcft-171 M51, gcft-240 M52 and gcft-291 M53 had meanwhile been taken)*
+- **Target.** Mathlib, by statement: the two root counts next to `galois_poly_separable` and
+  `FiniteField.roots_X_pow_card_sub_X` (`Mathlib/FieldTheory/Finite/GaloisField.lean`, `…/Finite/Basic.lean`);
+  `isIntegral_of_pow_eq_self` in `Mathlib/RingTheory/IntegralClosure/IsIntegral/Basic.lean`; `pow_pow_eq_self_of_dvd` in
+  `Mathlib/Algebra/Group/Basic.lean`, next to `pow_iterate`; `mem_algebraicClosure_bot_of_pow_eq_self` next to
+  `mem_algebraicClosure_iff` (`Mathlib/FieldTheory/AlgebraicClosure.lean`); the two `ValuationSubring` lemmas in `Mathlib/RingTheory/Valuation/ValuationSubring.lean`
+  (the second needs `IsLocalRing.ResidueField` and `Module.natCard_eq_pow_finrank`); the dimension bound next to
+  `finrank_le_of_span_eq_top` (`Mathlib/LinearAlgebra/Dimension/Constructions.lean`).
+- **Statement.** Verbatim from `GlobalClassFieldTheory/FunctionField/ConstantFieldExtension.lean` (proved, axiom-clean,
+  0 warnings):
+  ```lean
+  theorem isIntegral_of_pow_eq_self {R A : Type*} [CommRing R] [Ring A] [Algebra R A] [Nontrivial R]
+      {N : ℕ} (hN : 1 < N) {x : A} (hx : x ^ N = x) : IsIntegral R x
+  theorem pow_pow_eq_self_of_dvd {M : Type*} [Monoid M] {x : M} {q a b : ℕ} (h : x ^ q ^ a = x)
+      (hab : a ∣ b) : x ^ q ^ b = x
+  theorem exists_apply_eq_of_pow_eq_self {F ι : Type*} [Field F] [Fintype ι] {N : ℕ} (hN : 1 < N)
+      {f : ι → F} (hf : Function.Injective f) (hcard : Fintype.card ι = N)
+      (hroot : ∀ i, f i ^ N = f i) {x : F} (hx : x ^ N = x) : ∃ i, f i = x
+  theorem IsSepClosed.natCard_pow_eq_self {F : Type*} [Field F] [IsSepClosed F] (p : ℕ)
+      [CharP F p] {N : ℕ} (hpN : p ∣ N) (hN : 1 < N) : Nat.card {x : F // x ^ N = x} = N
+  theorem Module.finrank_le_finrank_of_span_range_eq_top {A B R : Type*} [Field A] [Ring B]
+      [Algebra A B] [Field R] (ψ : R →+* B) (F : Subfield R) [Module.Finite F R]
+      (hF : ∀ x : F, ψ x ∈ Set.range (algebraMap A B))
+      (hspan : Submodule.span A (Set.range ψ) = ⊤) :
+      Module.finrank A B ≤ Module.finrank F R
+  theorem mem_algebraicClosure_bot_of_pow_eq_self {K : Type*} [Field K] {N : ℕ} (hN : 1 < N)
+      {x : K} (hx : x ^ N = x) : x ∈ algebraicClosure (⊥ : Subfield K) K
+  theorem ValuationSubring.mem_of_isAlgebraic_bot {K : Type*} [Field K] (p : ℕ) [Fact p.Prime]
+      [CharP K p] (A : ValuationSubring K) {x : K} (hx : IsAlgebraic (⊥ : Subfield K) x) : x ∈ A
+  theorem ValuationSubring.exists_natCard_residueField_eq_pow {K : Type*} [Field K] (p : ℕ)
+      [Fact p.Prime] [CharP K p] (A : ValuationSubring K) [Finite (IsLocalRing.ResidueField A)] :
+      ∃ t, Nat.card (IsLocalRing.ResidueField A) =
+        Nat.card (algebraicClosure (⊥ : Subfield K) K) ^ t
+  ```
+  Proofs: `X ^ N - X` is monic; induction on the quotient `b / a`; `X ^ N - X` has at most `N` roots
+  (`Polynomial.card_le_degree_of_subset_roots`); it is separable when `p ∣ N` (`galois_poly_separable`), so it splits
+  with `N` distinct roots in a separably closed field (`Polynomial.card_rootSet_eq_natDegree`); the image of an
+  `F`-basis of `R` spans `B` (`finrank_le_of_span_eq_top`); integral over `ℤ`, hence algebraic over the prime field;
+  the prime field consists of roots of `X ^ p - X` (it lies in the fixed field of the Frobenius), valuation subrings are
+  integrally closed (this repository's `ValuationSubring.mem_of_isIntegral`, S23's neighbourhood); the constants form a
+  field, so they embed into the residue field, a vector space over their image (`Module.natCard_eq_pow_finrank`).
+- **Not already in Mathlib.** At `6c9a0a07`: no statement on the roots of `X ^ N - X` beyond its degree and
+  non-vanishing (`Polynomial.degree_X_pow_sub_X`, `natDegree_X_pow_sub_X`, `X_pow_sub_X_ne_zero`) and the finite-field
+  facts (`FiniteField.roots_X_pow_card_sub_X`, `GaloisField.card` for the splitting field over `ZMod p`); no
+  `pow_pow_eq_self`, `isIntegral_of_pow_eq_self` or `of_pow_eq_self` anywhere under `Mathlib/` (`grep -rln`); no
+  statement on `algebraicClosure (⊥ : Subfield K) K` (`grep -rn "algebraicClosure (⊥"` finds nothing). Under
+  `import Mathlib`, `exact?` fails on `isIntegral_of_pow_eq_self`, `pow_pow_eq_self_of_dvd`,
+  `IsSepClosed.natCard_pow_eq_self`, `mem_algebraicClosure_bot_of_pow_eq_self` and
+  `ValuationSubring.mem_of_isAlgebraic_bot` (worker probe `.lake/scratch/probe.lean`, not committed).
+- **Retires here.** Nothing sorried: the finite-field steps of the node `def:ff-constant-extension` (gcft-342). The
+  node's other helpers are project-level (`IsGlobalField.constantFieldCard` and `IsGlobalField.FinitePlace.degree` are
+  this repository's definitions: `IsGlobalField.finite_algebraicClosure`, `exists_constantFieldCard_eq_pow`,
+  `pow_constantFieldCard_of_mem`, `FinitePlace.nonempty_of_charP`, `FinitePlace.natCard_residueField_eq_pow_degree`,
+  `FinitePlace.degree_pos`, `FinitePlace.span_image_algebraMap_completion_eq_top`) and get no S-entry; the two
+  `LocalField` lemmas (`LocalField.mem_range_algebraMap_of_pow_eq_self`: every root of `X ^ #𝓀[K] - X` in an extension
+  of a local field `K` lies in `K`, by the Teichmüller lifts; `LocalField.exists_natCard_residueField_eq_pow`: a finite
+  field mapping into a local field embeds into its residue field) belong in local-cft's `Unramified/Basic.lean`, next to
+  `LocalField.IsUnramified.isSplittingField`, whose proof contains the first inline.
+- **Status.** proposed (→ `TechDebt.md` **M54**, numbered M46 at the gcft-342 review, 2026-11-23, on the reviewed HEAD `16d1531`, which already contained `main` @ `cc3a56c`, whose latest is M45; renumbered M51 at the gcft-342 worker's merge with `main` @ `7e109a0` after the approval, where gcft-148 M46, gcft-169 M47, gcft-316 M48, gcft-228 M49 and gcft-208 M50 had been taken; renumbered **M54** at the gcft-342 worker's merge with `main` @ `7a0be5c` after the re-review, where gcft-171 S57 / M51, gcft-240 S58 / M52 and gcft-291 S59 / M53 had been taken). Reviewer re-verification: the eight statements `#print axioms`-clean (`[propext, Classical.choice, Quot.sound]`; `pow_pow_eq_self_of_dvd` only `propext`) and `#lint`-clean in the module; four `exact?` gap probes under `import Mathlib` re-run at `6c9a0a07` (`/tmp/gcft342-review-edison/probe.lean`: `isIntegral_of_pow_eq_self`, `pow_pow_eq_self_of_dvd`, `IsSepClosed.natCard_pow_eq_self`, `ValuationSubring.mem_of_isAlgebraic_bot` — all four fail, genuine gaps); greps re-run: no `pow_pow_eq_self`, `isIntegral_of_pow_eq_self`, `natCard_pow_eq_self`, `of_pow_eq_self` under `Mathlib/`, no `algebraicClosure (⊥`. PR-time renames suggested in M54 (not asked of the task): `exists_apply_eq_of_pow_eq_self` → `mem_range_of_pow_eq_self`, `IsSepClosed.natCard_pow_eq_self` → `IsSepClosed.natCard_setOf_pow_eq_self`. Re-verified at the gcft-342 RE-REVIEW after the merge-race bounce (2026-11-23, on the bounced tree `fdb4c66` and the merged tree `bb93ceb` = `fdb4c66` + the reviewer's merge of `main` @ `f5946b9`): the eight statements verbatim in the module, `#print axioms`-clean (27/27 names of the node, `/tmp/gcft342-review/axioms.out`) and `#lint`-clean (0 findings, 6 named + 15 default linters, `/tmp/gcft342-review/lint.out`); S57 / M51 collide with nothing on `main` @ `f5946b9` (gcft-167 added no S- or M-entry). *Numbering (the gcft-342 worker's merge with `main` @ `7a0be5c`, 2026-11-23; not a review):* `main` had meanwhile given gcft-171 S57 / M51, gcft-240 S58 / M52 and gcft-291 S59 / M53 (the entries above), so this entry is **S60** / **M54** — the re-review's "S57 / M51" in this paragraph means S60 / M54; S60 / M54 collide with nothing on `main` @ `7a0be5c`.
+
+### S61 — cyclic subextensions of a cyclic extension; cyclic extensions of every degree of a number field *(filed by the gcft-263 worker, 2026-11-23, on `main` @ `89e0b4e` + gcft-263; the Lean docstrings cite it by lemma name only)*
+- **Target.** `Mathlib/FieldTheory/Galois/Basic.lean`, after `IsGalois.normalAutEquivQuotient` (the Galois-theoretic
+  lemma needs nothing beyond that file: `IsCyclic.index_powMonoidHom_range` is already imported there); the number-field
+  statement in `Mathlib/NumberTheory/Cyclotomic/Gal.lean`, after `IsPrimitiveRoot.autToPow_injective` (or a new
+  `Mathlib/NumberTheory/NumberField/Cyclotomic/CyclicExtension.lean`), with the imports listed in the probe below.
+- **Statement.** Verbatim from `GlobalClassFieldTheory/InvariantMap/CyclotomicSplitting.lean` (proved, axiom-clean,
+  0 warnings, `#lint` 0 findings):
+  ```lean
+  theorem IntermediateField.exists_le_isCyclic_finrank_eq_of_dvd {K Ω : Type*} [Field K] [Field Ω]
+      [Algebra K Ω] (L : IntermediateField K Ω) [FiniteDimensional K L] [IsGalois K L]
+      [IsCyclic Gal(L/K)] {n : ℕ} (hn : n ∣ Module.finrank K L) :
+      ∃ M : IntermediateField K Ω, M ≤ L ∧ FiniteDimensional K M ∧ IsGalois K M ∧
+        IsCyclic Gal(M/K) ∧ Module.finrank K M = n
+  theorem NumberField.exists_isCyclic_finrank_eq (K : Type*) [Field K] [NumberField K] (n : ℕ)
+      (hn : 0 < n) :
+      ∃ M : IntermediateField K (SeparableClosure K), FiniteDimensional K M ∧ IsGalois K M ∧
+        IsCyclic Gal(M/K) ∧ Module.finrank K M = n
+  ```
+  Proofs: the subgroup `H` of `n`-th powers of the cyclic `Gal(L/K)` has index `gcd([L : K], n) = n`
+  (`IsCyclic.index_powMonoidHom_range`, `IsGalois.card_aut_eq_finrank`), it is normal (`Gal(L/K)` is commutative), and
+  `M` is the image in `Ω` of its fixed field (`IntermediateField.lift`, `liftAlgEquiv`), Galois with
+  `Gal(M/K) ≃ Gal(L/K) ⧸ H` (`IsGalois.of_fixedField_normal_subgroup`, `IsGalois.normalAutEquivQuotient`), hence cyclic
+  of order `n`. For the number field: a prime `ℓ ≡ 1 mod n [K : ℚ]` (`Nat.exists_prime_gt_modEq_one`), a primitive
+  `ℓ`-th root of unity `ζ ∈ Kˢᵉᵖ` (`SeparableClosure.hasEnoughRootsOfUnity`); `K⟮ζ⟯ / K` is cyclotomic, Galois, with
+  `Gal(K⟮ζ⟯/K) ↪ (ZMod ℓ)ˣ` cyclic (`IsPrimitiveRoot.autToPow_injective`, `ZMod.isCyclic_units_prime`,
+  `isCyclic_of_injective`), and `ℓ - 1 = natDegree (minpoly ℚ ζ)` (`Polynomial.cyclotomic_eq_minpoly_rat`) divides
+  `[K⟮ζ⟯ : ℚ] = [K : ℚ] [K⟮ζ⟯ : K]` (`minpoly.degree_dvd`, `Module.finrank_mul_finrank`), so `n ∣ [K⟮ζ⟯ : K]`; then the
+  first lemma.
+- **Not already in Mathlib.** At `6c9a0a07`: the Galois correspondence provides the pieces (`IsGalois.of_fixedField_normal_subgroup`,
+  `IsGalois.normalAutEquivQuotient`, `IntermediateField.finrank_fixedField_eq_card`) and `IsCyclic.index_powMonoidHom_range`
+  the subgroup, but no lemma produces a cyclic subextension of a given degree; `grep -rn "IsCyclic Gal"` under `Mathlib/`
+  finds only Kummer theory (`isCyclic_of_isSplittingField_X_pow_sub_C`, `exists_root_adjoin_eq_top_of_isCyclic`),
+  `IsQuadraticExtension.isCyclic`, finite fields and `IsAbelianGalois.of_isCyclic`, and `grep -rln "exists_isCyclic"` only
+  `GroupTheory/SpecificGroups/VirtuallyCyclic.lean` (virtually cyclic groups); the cyclotomic files compute
+  `Gal(K(ζ_n)/K)` (`IsCyclotomicExtension.autEquivPow` under irreducibility of `Φ_n` over `K`) but state no existence of
+  cyclic extensions of a given degree. Under `import Mathlib`, `exact?` fails on both statements and on the
+  `L`-intrinsic form `∃ M : IntermediateField K L, IsGalois K M ∧ Module.finrank K M = n` (worker probe
+  `/tmp/gcft263/gap.lean`, not committed).
+- **Retires here.** Nothing sorried: the number-field case and the Galois-theoretic step of
+  `IsGlobalField.exists_isCyclic_finrank_eq` (`thm:exists-cyclic-of-degree`, proved at gcft-263; its function-field case
+  is the project's constant-field extension, `FunctionField.isCyclic_constantFieldExtension`, S60's node).
+- **Status.** proposed. Import-minimal `module` probes (worker, 2026-11-23, `lake env lean -DmaxSynthPendingDepth=3
+  -Dweak.linter.mathlibStandardSet=true`, the declarations verbatim): the first lemma alone elaborates over
+  `Mathlib.FieldTheory.Galois.Basic` (`/tmp/gcft263/probe/S61a.lean`), both together over the public imports
+  `Mathlib.FieldTheory.Galois.Basic`, `Mathlib.NumberTheory.NumberField.Basic`, `Mathlib.FieldTheory.SeparableClosure` and
+  the private imports `Mathlib.NumberTheory.Cyclotomic.Gal`, `Mathlib.NumberTheory.PrimesCongruentOne`,
+  `Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed`, `Mathlib.RingTheory.ZMod.UnitsCyclic`
+  (`/tmp/gcft263/probe/S61.lean`); 0 warnings; in-repo `#print axioms` of both `[propext, Classical.choice, Quot.sound]`.
+  Reviewer re-verification (gcft-263 review, 2026-11-23, on the reviewed HEAD `ec0a705`): both statements verbatim in the module, `#print axioms`
+  `[propext, Classical.choice, Quot.sound]` (`/tmp/gcft263-review/probe/axioms.lean`; positive control `exists_isCyclic_forall_dvd_localDegree` →
+  `sorryAx`), `#lint in GlobalClassFieldTheory.InvariantMap.CyclotomicSplitting` 0 findings in 5 declarations; the kernel closure of the two
+  (39 879 constants) is pure Mathlib — no own constant but themselves, no CFT_clean, no local-cft; not-in-Mathlib greps re-run at `6c9a0a07`:
+  `IsCyclic Gal(·/·)` only in Kummer theory, `IsQuadraticExtension.isCyclic`, finite fields and `IsAbelianGalois.of_isCyclic`; `exists_isCyclic`
+  only in `GroupTheory/SpecificGroups/VirtuallyCyclic.lean`; no `∧ Module.finrank K _ = n` existence statement under `FieldTheory/` or
+  `NumberTheory/`. → `TechDebt.md` **M55** (Part IV; numbered on the reviewed HEAD, whose Part IV ended at M54; no collision with `main` @ `033e900`).
+
+### S62 — `finprod` of integer powers of a fixed element *(filed by the gcft-270 worker, 2026-11-23, on `main` @ `89e0b4e` + gcft-270 as S61; **S62** since the worker's merge with `main` @ `309ca63`, where gcft-263 had meanwhile taken S61 — the "S61" token in the gcft-270 branch commit `395d47f` message means this entry; the Lean docstrings cite it by lemma name only)*
+- **Target.** `Mathlib/Algebra/BigOperators/Finprod.lean`, next to `finprod_pow` (`(∏ᶠ i, f i) ^ n = ∏ᶠ i, f i ^ n`) — the
+  "varying exponent, fixed base" companion, the `finprod` analogue of `Finset.prod_pow_eq_pow_sum` (ℕ exponents) for
+  integer exponents; with `@[to_additive]` it gives `∑ᶠ i, f i • a = (∑ᶠ i, f i) • a` for finitely supported `f : ι → ℤ`
+  (Mathlib's `finsum_smul'` covers that additive form for modules, but has no multiplicative counterpart).
+- **Statement.** Verbatim from `GlobalClassFieldTheory/InvariantMap/Reciprocity.lean` (proved, axiom-clean, 0 warnings):
+  ```lean
+  theorem finprod_zpow_eq_zpow_finsum {G ι : Type*} [CommGroup G] (a : G) {f : ι → ℤ}
+      (hf : f.HasFiniteSupport) : ∏ᶠ i, a ^ f i = a ^ ∑ᶠ i, f i
+  ```
+  Proof: both sides are finite sums/products over a finset containing the support
+  (`finprod_eq_prod_of_mulSupport_subset`, `finsum_eq_sum_of_support_subset`), and on a finset it is `map_prod` of
+  `zpowersHom G a` with `ofAdd_sum`. (A Mathlib proof could be `(zpowersHom G a).map_finprod` once an `ofAdd_finsum`
+  exists; there is none — `ofAdd_sum` is the `Finset` form only.)
+- **Not already in Mathlib.** At `6c9a0a07`: `Mathlib/Algebra/BigOperators/Finprod.lean` mentions `zpow` nowhere and has
+  only fixed-exponent `finprod_pow`; no `zpow_sum`/`finprod_zpow`/`zpow_finsum`/`ofAdd_finsum` anywhere under `Mathlib/`
+  (`grep -rn`). Under `import Mathlib.Algebra.BigOperators.Finprod`, `exact?` fails on the statement; under
+  `import Mathlib` it times out at 10⁶ heartbeats (worker probes `/tmp/gcft270/probe/S61.lean`, `S61full.lean` — named for the branch number, not
+  committed).
+- **Retires here.** Nothing sorried: the two `finprod` → exponent steps of `thm:reciprocity-constant-field` (gcft-270) —
+  `(a, K 𝔽_{q^r}/K) = ∏_v τ ^ (v(a) deg v) = τ ^ deg a` in `Gal(K 𝔽_{q^r}/K)ᵃᵇ`, and `|a| = ∏_v (q⁻¹) ^ (v(a) deg v) =
+  (q⁻¹) ^ deg a` in `ℝ≥0ˣ` (`IsGlobalField.IdeleGroup.degree_unitEmbedding`). The node's other helpers are project-level
+  (`IsGlobalField.FinitePlace.*`, `IsGlobalField.IdeleGroup.*`, `IsGlobalField.Place.*`, `FunctionField.*` on this
+  repository's places, idèles, local symbols and constant-field extensions) and get no S-entry.
+- **Status.** proposed. Import-minimal `module` probe (worker, 2026-11-23, `lake env lean -DmaxSynthPendingDepth=3
+  -Dweak.linter.mathlibStandardSet=true`, the declaration verbatim): elaborates over
+  `Mathlib.Algebra.BigOperators.Finprod` alone (`/tmp/gcft270/probe/S61mod.lean`), 0 warnings, `#print axioms`
+  `[propext, Classical.choice, Quot.sound]`.
+  Reviewer (gcft-270 review, 2026-11-23): the `module` probe re-run verbatim (`/tmp/gcft270-review/S62.lean`, same options) — 0 warnings,
+  `[propext, Classical.choice, Quot.sound]`; the not-in-Mathlib grep re-run at `6c9a0a07` (`finprod_zpow`/`zpow_finsum`/`ofAdd_finsum`: only
+  the unrelated `Meromorphic*.logDeriv_finprod_zpow_eventuallyEq`; `Finprod.lean` has the fixed-exponent `finprod_pow` only).
+  → `TechDebt.md` **M56** (Part IV; numbered on the reviewed HEAD `4cd07c0`, whose Part IV ended at M55; no collision with `main` @ `d21bcf3`).
+
+### S63 — Shapiro's lemma along an injective group homomorphism; Shapiro's isomorphism is restriction followed by evaluation at `1` *(filed by the gcft-170 worker, 2026-11-23, on `main` @ `227eb54` + gcft-170 as S55; S56 since the worker's merge with `main` @ `2df8545`, where gcft-228 had meanwhile taken S55; S57 since the reviewer's merge of `main` @ `7e109a0` at the gcft-170 review (2026-11-23), where gcft-208 had meanwhile taken S56; S59 since the gcft-170 worker's merge `ba25cf9` of `main` @ `41f72bb` after the approval (2026-11-23), where gcft-171 and gcft-240 had meanwhile taken S57 and S58; **S63** since the worker's second merge, of `main` @ `0b05893` (2026-11-23), where gcft-291, gcft-342, gcft-263 and gcft-270 had meanwhile taken S59, S60, S61 and S62 — the gcft-170 commit `197207a` message ("upstream-suggestions S55"), the merge commit `c7e0069` and the task file's earlier `notes:` ("S56"), the gcft-170 review's ledger text in `TechDebt.md` ("S57"), and the merge commit `ba25cf9` with its `TechDebt.md` merge entry ("S59"), mean this entry)*
 - **Target.** (a) `Mathlib/RepresentationTheory/Coinduced.lean`, next to `Rep.coindIso`: `Rep.coindIsoCoindRange`
   (with the `rfl` pin `Rep.coindIsoCoindRange_hom_apply`); (b) `Mathlib/RepresentationTheory/Homological/GroupCohomology/Shapiro.lean`,
   next to `groupCohomology.coindIso` (with the import of `…/GroupCohomology/Functoriality` for `groupCohomology.mapIso`):
@@ -3295,10 +3543,11 @@ S38's and this entry does not repeat it.)*
   `G_w.subtype ∘ restrictDecompositionGroup`, so (a) turns it into a subgroup coinduction), `thm:s-idele-cohomology`
   (gcft-174: the Tate isomorphisms on the finitely many `v ∈ S`), `thm:idele-h2-local-brauer` (gcft-178: the local
   components `c_v = π_w(res c)` are `groupCohomologyLocalFactorIso_hom`).
-- **Status.** proposed (→ `TechDebt.md` **M53**: M51 at the gcft-170 review, 2026-11-23, on the merged tree = the reviewed HEAD
-  `578a2d5` + the reviewer's merge of `main` @ `7e109a0`, whose Part IV ended at M50; **M53** since the gcft-170 worker's merge
-  of `main` @ `41f72bb` after the approval, where gcft-171 and gcft-240 had meanwhile taken M51 and M52; filed by the gcft-170
-  worker, 2026-11-23). Reviewer re-run of the worker's import-minimal `module` probe of (a)–(b)
+- **Status.** proposed (→ `TechDebt.md` **M57**: M51 at the gcft-170 review, 2026-11-23, on the merged tree = the reviewed HEAD
+  `578a2d5` + the reviewer's merge of `main` @ `7e109a0`, whose Part IV ended at M50; M53 since the gcft-170 worker's merge
+  `ba25cf9` of `main` @ `41f72bb` after the approval, where gcft-171 and gcft-240 had meanwhile taken M51 and M52; **M57** since
+  the worker's second merge, of `main` @ `0b05893`, where gcft-291, gcft-342, gcft-263 and gcft-270 had meanwhile taken
+  M53, M54, M55 and M56; filed by the gcft-170 worker, 2026-11-23). Reviewer re-run of the worker's import-minimal `module` probe of (a)–(b)
   (`/tmp/gcft170-review/ProbeS56.lean` = `/tmp/gcft170/probe/S55a.lean` + `#print axioms`, same options): 0 warnings, both
   `[propext, Classical.choice, Quot.sound]`; the not-in-Mathlib greps re-run at `6c9a0a07` (`coindIso` occurs in Mathlib only at
   the two definitions; no `Function.Injective`/`MonoidHom.ofInjective` in `Coinduced.lean`, `Induced.lean` or the two
