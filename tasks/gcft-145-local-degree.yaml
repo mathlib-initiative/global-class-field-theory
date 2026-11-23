@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-145-local-degree
 title: "Ch1 Galois structure: Local degrees: [L_w : K_v] = e f and ∑_{w∣v} [L_w : K_v] = [L : K]"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-143-local-extension-dedekind
@@ -109,4 +109,141 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 2 in 2 declaration(s).
+
+  Worker session (2026-11-23): both sorries proved, axiom-clean ([propext, Classical.choice,
+  Quot.sound] for both and for all 19 new helpers; no sorryAx at all, in particular not through the
+  pending gateway instIsNonarchimedeanLocalFieldAdicCompletion, which no proof here uses). Census −2
+  (262 → 260 on the branch; 257 → 255 on the merged tree). 0 strict sites (no set_option / erw /
+  local instance), 0 own-module warnings. No dependency proposal needed. [Correction at the revision:
+  "no new debt", as first written here, was wrong — the first round added two soft `change` sites in
+  the body of finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg (dashboard soft 0 → 2, entered
+  by the review under one annotations.json key) and two restated Mathlib instances, one of them a
+  fourth copy of the IsRankOneDiscrete three-liner whose retirement this task owned; plus a repeated
+  span argument. All retired at the revision — see "Revision" below.]
+
+  Route. (1) `finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg`, in the pinned general
+  Dedekind form (no finiteness of residue fields, no separability): `𝒪_w` is a finite `𝒪_v`-module
+  (`adicCompletionIntegers.moduleFinite_of_liesOver`: the coordinates in a `K_v`-basis of `L_w` are
+  continuous, `K_v` normed proof-locally as in `finiteDimensional_of_liesOver`, so they map `c 𝒪_w`
+  into `𝒪_vⁿ`); torsion-free hence flat over the DVR `𝒪_v`, single prime `𝔪_w` over `𝔪_v`, so
+  Mathlib's `Ideal.sum_ramification_inertia_eq_finrank` gives `[L_w : K_v] = e(𝔪_w|𝒪_v) f(𝔪_w|𝒪_v)`;
+  `e` = `e(w|v)` from `valued_liesOver` on uniformisers (`𝔪_v 𝒪_w = 𝔪_w ^ e`, then
+  `Ideal.ramificationIdx'_spec`), `f` = `f(w|v)` from `residueFieldEquivAdicCompletion` on both sides.
+  (2) `Place.sum_localDegree_eq` by strong induction on `[L : K]`: separable `L / K` — finite places
+  via the integral closure `B` of `v` in `L` (finite, Dedekind; its primes over `𝔪_v` ↔ the places
+  over `v`), (1) for `(v, B, Q)` and `HeightOneSpectrum.adicCompletionRingEquiv` (shown `K_v`-linear by
+  density), Mathlib's sum formula; infinite places via Mathlib's
+  `NumberField.InfinitePlace.sum_inertiaDeg_eq_finrank` (`K` is a number field there). Inseparable
+  `L / K` — char `p > 0`, `M = K(Lᵖ) ≠ L` (`Algebra.IsSeparable.of_adjoin_range_frobenius_eq_top`),
+  the tower lemma `sum_localDegree_eq_of_isScalarTower` with IH for `M / K` and
+  `FinitePlace.sum_finrank_completion_of_pow_mem` for `L / M`: a uniformiser of `u` is a `p`-th power
+  `y ^ p` in `L` (else `L = Lᵖ(x) ⊆ M`, using `L = Lᵖ(t)`), the unique place `w ∣ u`, and
+  `p ≤ [L_w : M_u] ≤ [L : M] ≤ p`. Deviation from the blueprint's sketch (rewritten in the node):
+  no tensor product `L ⊗_K K_v`; the inseparable case is handled explicitly and needs `[L : Lᵖ] = p`
+  for global fields (it genuinely fails for non-excellent DVRs), via the Frobenius lemmas of
+  `Foundations/SUnits.lean` (`Subfield.closure_insert_range_frobenius_eq_top_of_notMem`,
+  `FunctionField.closure_insert_range_frobenius_eq_top`,
+  `Algebra.IsSeparable.of_adjoin_range_frobenius_eq_top`; thm:ff-units) — PlacesOver.lean now
+  imports SUnits non-publicly (and `Mathlib.RingTheory.RamificationInertia.Basic`), no cycle.
+
+  New anchored declarations (all in node thm:local-degree's \lean{}, `-- blueprint: thm:local-degree`):
+  Dedekind form `adicCompletion.isRankOneDiscrete`, `isDiscreteValuationRing_adicCompletionIntegers`
+  (both proved by Mathlib in NumberField/Completion/FinitePlace.lean, "not imported here" — false,
+  see the revision, which deleted both), `adicCompletionIntegers.exists_uniformizer`, `adicCompletion.finrank_le_of_liesOver`,
+  `adicCompletionIntegers.algebraOfLiesOver` (non-instance def), `…moduleFinite_of_liesOver`;
+  `FinitePlace.{finrank_comap_completion, comap_toFinitePlace_integralClosure,
+  finrank_completion_toFinitePlace, sum_finrank_completion_of_isSeparable,
+  sum_finrank_completion_of_pow_mem}`; `Place.{localDegree_eq_finrank, finsum_comap_eq_inl,
+  finsum_comap_eq_inr, sum_localDegree_inr_eq, sum_localDegree_eq_of_isSeparable,
+  sum_localDegree_eq_of_pow_mem, localDegree_mul_localDegree, sum_localDegree_eq_of_isScalarTower}`.
+  `adicCompletion.finrank_le_of_liesOver` repeats the span/closedness argument of the reviewed
+  `finiteDimensional_of_liesOver` (left untouched); a shared `span = ⊤` lemma would dedupe both
+  [done at the revision: `adicCompletion.span_range_algebraMap_eq_top`].
+
+  Blueprint: thm:local-degree \leanok (statement + proof), proof rewritten to the actual route,
+  proof \uses += thm:place-action-transitive (the hygiene follow-up from gcft-02) and the nodes the
+  proof uses (def:place-action, def:local-ramification, def:arch-local-field, thm:adic-residue-finite,
+  thm:height-one-to-finite-place, thm:infinite-place-global, thm:ff-units,
+  thm:ff-separating-transcendental, thm:finite-ext-global); def:global-ramification \leanok
+  (certification: ramificationIdx / inertiaDeg / IsUnramifiedIn axiom-clean); def:arch-local-field
+  \lean += Mathlib's NumberField.InfinitePlace.{inertiaDeg_eq_finrank, sum_inertiaDeg_eq_finrank}.
+  dashboard/upstream-suggestions.md S10 row + section updated (local degrees proved). For gcft-147:
+  `Place.sum_localDegree_eq` and `Place.localDegree_eq_finrank` are the interface.
+
+  First-round validation (merged tree = main @ 5eec133 + this task): lake build green (10984 jobs); gate PASS
+  (census 255 <= 255, AXIOM SWEEP PASS 1852 decls / 259 sorryAx, 199 sorry notices, 0 own-module
+  warnings, 0 strict sites, dashboard fresh, anchoring + naming OK, pins OK);
+  blueprint_dag_check.py --lean OK (763 \leanok names resolve: 264 upstream, 499 in-repo
+  axiom-clean). On the pre-merge branch: gate PASS (census 260 <= 260, sweep 1837 / 266).
+
+  Revision (2026-11-23, on the review's request_changes; commit 70722e4 + one merge of main @ 75c38fe).
+  Statements, route and the other 17 helpers unchanged; both pinned signatures byte-identical.
+  (1) Restated Mathlib instances retired (the owned exit route of gcft-146's IsRankOneDiscrete item),
+  route A: ONE pair of `Prop` instances in Foundations/LocalFieldAtPlace.lean,
+  `HeightOneSpectrum.adicCompletion.instIsRankOneDiscrete` and
+  `HeightOneSpectrum.instIsDiscreteValuationRingAdicCompletionIntegers`, with true docstrings (Mathlib
+  has both for every Dedekind R in NumberField/Completion/FinitePlace.lean, which LocalFieldAtPlace,
+  WeakApproximation and DecompositionGroup do not import; Prop instances, no diamond where Mathlib's are
+  in scope). Re-probed on the merged tree (/tmp/gcft145-rev2-backup/probes/): #synth fails under
+  LocalFieldAtPlace's own header (Place + local-cft's AdicCompletion), so the pair is needed; under the
+  WeakApproximation and DecompositionGroup headers it finds the repo instances and Mathlib's instance
+  constants are unknown; under PlacesOver's header (private import of Foundations.SUnits) #synth finds
+  Mathlib's — the PlacesOver module docstring says "in scope in this file's proofs". Deleted: the two
+  theorems adicCompletion.isRankOneDiscrete / isDiscreteValuationRing_adicCompletionIntegers (and every
+  `have :=` on them; out of thm:local-degree's \lean{}), and the proof-local copies in
+  PlacesOver.adicCompletion.finiteDimensional_of_liesOver, in
+  DecompositionGroup.adicCompletion.continuous_linearMap_of_finiteDimensional (deleted at 70722e4, when
+  that file was unchanged on main as the review's condition required; gcft-149 landed changes there
+  afterwards and merged cleanly, disjoint hunks — nothing left for gcft-147/148/150/151 to own) and in
+  LocalFieldAtPlace.instCompactSpaceAdicCompletionIntegers (since moved to local-cft by the operator's
+  local-cft/0001 adoption, whose upstream proof keeps its own proof-local copy, out of this repo's
+  reach; S3 says so). No copy is left in the repository. Anchor deviation from route A:
+  `-- blueprint: def:finite-place-intrinsic` (both names in its \lean{}, plus one sentence), not
+  thm:adic-locally-compact, because (a) WeakApproximation.continuous_algebraMap_comp_ofAbs
+  (thm:weak-approximation) reaches the IsRankOneDiscrete instance by instance search, and
+  thm:weak-approximation reaches def:finite-place-intrinsic but not thm:adic-locally-compact in the
+  \uses graph; (b) since the local-cft/0001 adoption, thm:adic-locally-compact's \lean{} names are
+  local-cft's, so in-repo names there would make it a mixed node. thm:adic-locally-compact is main's
+  text again (70722e4's edit of its proof text / \uses tied it to the new instances, void now that its
+  declarations are local-cft's).
+  (2) S10 (and S3) in dashboard/upstream-suggestions.md now say what is true on the merged tree: the two
+  instances of LocalFieldAtPlace replace the proof-local copies, PlacesOver sees Mathlib's in its proofs,
+  local-cft's compactness proof keeps its own copy; both retire with S10's relocation.
+  (3) The two soft `change` sites retired by the review's compiled routes: a typed
+  `have hsum : … := by have h := Ideal.sum_ramification_inertia_eq_finrank …; rwa [Fintype.sum_unique] at h`
+  then `rw [IsFractionRing.finrank_eq …, ← hsum]; congr 1`; and the named rfl API lemma
+  `adicCompletionIntegers.coe_algebraMap_of_liesOver` (anchored thm:local-degree, in its \lean{}; `hval`
+  uses it too) with `algebraMap_adicCompletionIntegers_apply`. Nothing relocated onto `show` or a bare
+  `rfl`. generate.py shows Galois.PlacesOver soft 0 again, so the annotations.json key
+  `GlobalClassFieldTheory.Galois.PlacesOver::change::finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg`
+  is deleted (annotations.json = main's file).
+  (4) `adicCompletion.span_range_algebraMap_eq_top` (L_w = K_v · L: a finite K-basis of L spans L_w over
+  K_v; def:local-extension, in its \lean{}, which keeps \leanok) extracted; finiteDimensional_of_liesOver
+  (`⟨h ▸ Submodule.fg_span …⟩`) and finrank_le_of_liesOver (`finrank_le_of_span_eq_top`) are two-liners
+  on it — the duplication item PlacesOver::duplication::adicCompletion.finrank_le_of_liesOver is gone.
+  (5) Merge: one merge commit takes main @ 75c38fe (gcft-227 third review, gcft-195, gcft-149, gcft-124,
+  gcft-162, the operator's pin bump to cft 79ff3682 / localClassFieldTheory 06df5981 with the seven
+  adopted proposals, gcft-325, gcft-163); the merge in progress from the previous session (main @
+  e5f6962) and two of this session (7b7a932, deff103 — overtaken by main while resolving) were aborted
+  and redone. Conflicts: LocalFieldAtPlace.lean (the adoption's deletions kept, the two instances kept),
+  upstream/local-cft/0001/README.md (modify/delete: removed with the adopted directory), TechDebt.md
+  (union rule: main's mirror paragraph + a labelled worker Sync addendum, soft and frontier rows
+  re-synced, the gcft-145 review entry moved byte-identical after main's entries, then a labelled merge
+  entry keeping the superseded gcft-145 sync verbatim; checked by script), dashboard/SUMMARY.md and
+  scripts/.sorry-baseline (regenerated / re-set on the merged tree: 229 = main's 231 − 2).
+  Pre-existing explicitVarsOfIff lint hits in the touched modules (FinitePlace.algebraMap_mem_integers_iff,
+  algebraMap_mem_nonunits_valuationSubringAtPrime_iff, ValuationSubring.pow_mem_iff) are other tasks'
+  declarations on main, signatures left alone; this task's names lint clean.
+
+  Revision validation (merged tree = main @ 75c38fe + this branch): lake build green (11002 jobs); gate
+  PASS (census 229 <= 229, 38 files; AXIOM SWEEP PASS 1960 decls / 222 sorryAx (main 1925 / 224: −2 =
+  the two filled declarations); 177 sorry notices (main 179); 0 own-module warnings; 0 strict sites;
+  soft 4 = main's (Galois.PlacesOver 0); dashboard fresh, 0 open proposals; anchoring + naming OK; pins
+  OK cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0). blueprint_dag_check.py --lean OK (100
+  \leanok = 43 upstream + 57 in-repo; all 843 \leanok names resolve, axiom-clean; depth 34);
+  blueprint_uses_walk.py: 5 unreachable pairs = main's standing 5 aux-cache artifacts (0 real).
+  #print axioms [propext, Classical.choice, Quot.sound] on the two instances, span_range_algebraMap_eq_top,
+  coe_algebraMap_of_liesOver, finiteDimensional_of_liesOver, finrank_le_of_liesOver,
+  moduleFinite_of_liesOver, exists_uniformizer, both pinned theorems,
+  continuous_linearMap_of_finiteDimensional and the def:global-ramification defs.
