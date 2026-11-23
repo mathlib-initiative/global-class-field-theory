@@ -550,6 +550,9 @@ theorem AdeleRing.galAction_apply (σ : Gal(L/K)) (w : Place L) :
     Place.continuous_completionEquivOfSMulEq σ _,
     Place.completionEquivOfSMulEq_algebraMap σ _, fun _ => rfl⟩
 
+/-- `Gal(L/K)` acts on `J_L = 𝔸_Lˣ` through its action on `𝔸_L` by ring automorphisms
+(Mathlib's `Units.mulDistribMulActionRight`). (NSW VIII §1.) -/
+-- blueprint: def:idele-galois-action
 instance IdeleGroup.instMulDistribMulAction : MulDistribMulAction Gal(L/K) (IdeleGroup L) :=
   Units.mulDistribMulActionRight
 

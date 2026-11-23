@@ -2169,7 +2169,8 @@ and $J_K\to J_L$ descends to $C_K\to C_L$.
 
 \begin{definition}[The Galois action on ad\`eles, id\`eles and id\`ele classes]
 \label{def:idele-galois-action}
-\lean{IsGlobalField.AdeleRing.galAction, IsGlobalField.IdeleGroup.galRep,
+\lean{IsGlobalField.AdeleRing.galAction, IsGlobalField.IdeleGroup.instMulDistribMulAction,
+  IsGlobalField.IdeleGroup.galRep,
   IsGlobalField.IdeleClassGroup.instMulDistribMulAction, IsGlobalField.IdeleClassGroup.galRep,
   IsGlobalField.AdeleRing.galAction_apply, IsGlobalField.AdeleRing.smul_apply,
   IsGlobalField.Place.completionEquivOfSMulEq,
@@ -2190,7 +2191,7 @@ and $J_K\to J_L$ descends to $C_K\to C_L$.
   NumberField.InfinitePlace.apply_eq_of_smul_eq, IsGlobalField.AdeleRing.smul_algebraMap,
   IsGlobalField.IdeleGroup.smul_unitEmbedding, IsGlobalField.IdeleClassGroup.smul_mk}
 \leanok
-\uses{def:place-action, def:idele-class-group, def:local-extension}
+\uses{def:place-action, def:idele-class-group, def:local-extension, def:galois-units-rep}
 $\Gal(L/K)$ acts on $\Ad_L$ by ring automorphisms, $(\sigma x)_{\sigma w}=\sigma_w(x_w)$ where
 $\sigma_w:L_w\to L_{\sigma w}$ is the continuous extension of $\sigma$
 (\texttt{AdeleRing.galAction}, a \texttt{MulSemiringAction}); it preserves $L^\times$, so it
