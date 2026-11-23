@@ -19,108 +19,86 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-23 by the reviewer at the RE-REVIEW of `gcft-166-idele-class-ses` after the merge-race bounce (verdict
-approve), on the reviewed HEAD `579f87c` = the approved tip `e2178b4` (the reviewed `75e9ed4` + the first review's merges
-`b01e3cb` of `main` @ `683c164` and `6be439d` of `main` @ `d6963b1` + its ledger commit) + the worker's TWO merge commits
-`210393d` (of `main` @ `aee7c6e`: gcft-203-s-units-rep, gcft-172-s-idele-rep, gcft-164-idele-galois-action-continuous,
-gcft-147-decomposition-card, gcft-180-idele-norm-map + their ledger and review-merge commits) and `579f87c` (of `main` @
-`cc3a56c`: gcft-206-s-units-log-embedding + its ledger and review-merge commits), made after the orchestrator's merge of the
-approved branch into `main` @ `1d3a4cb` stopped on `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`; `git
-merge-base --is-ancestor main HEAD` TRUE at review start (`main` @ `cc3a56c`), FALSE at the re-check after this re-review's ledger
-commit `5bdd5ec`: `main` had moved to `f26eedc` (gcft-148-decomposition-equiv-local-galois + its ledger commit) and, while that
-merge was being resolved, to `271cc83` (gcft-207-s-units-log-lattice + its ledger and review-merge commits) — the first
-in-progress merge was aborted and ONE merge of `main` @ `271cc83` made by the reviewer AFTER the ledger commit, as the merge
-commit that carries this paragraph's final figures; conflicts in the four bookkeeping files only — `TechDebt.md` (union rule, see
-the re-review's Part III entry, **Merge**), `dashboard/upstream-suggestions.md` (the S11 / S12 index rows: `main`'s S11 as
-gcft-148 left it, this task's S12), `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` (both sides had moved them by different
-amounts — −4 here, gcft-148's −4 + gcft-207's −1 on `main`; regenerated / re-set on the merged tree after `lake build`, never
-hand-merged) — while `blueprint/src/content.tex` (different nodes) and the gcft-148 / gcft-207 task files auto-merged and NO
-`.lean` conflicted (`main`'s Lean changes `Galois/DecompositionGroup.lean` (gcft-148, +190, which
-`IdeleCohomology/GaloisAction.lean` imports publicly and was rebuilt on) and `FirstInequality/SUnitsHerbrand.lean` (gcft-207,
-downstream); this branch's `IdeleCohomology/GaloisAction.lean` only). The worker's two merges audited: ONE `.lean` conflict in
-all, the module docstring of `IdeleCohomology/GaloisAction.lean` (gcft-164's continuity paragraph and this task's
-idèle-class-sequence paragraph appended at the same place in `## Implementation notes`; both kept, "is then exact" → "is exact") —
-the task's Lean patch against `main` (`git diff main HEAD -- …GaloisAction.lean`, 114 lines) differs from the approved patch (`git
-diff d6963b1 e2178b4 -- …`, 114 lines) ONLY in context lines and that re-wrap, hunk headers stripped: every declaration
-byte-identical to the approved ones; `dashboard/annotations.json`, the pin files, `upstream/` (`.gitkeep` only) and
-`GlobalClassFieldTheory.lean` identical to `main`'s; `git diff main...HEAD --stat` = this task's seven files (`GaloisAction.lean`
-+69/−9, `blueprint/src/content.tex` +19/−2, `dashboard/upstream-suggestions.md` +16/−3 — S12 row, bullet, Retires-here and Status,
-unions with `main`'s clauses kept —, `dashboard/SUMMARY.md`, `scripts/.sorry-baseline`, the task file, `TechDebt.md`); no conflict
-marker in any file; the line-set check of the `TechDebt.md` merge against its parents: versus `main` @ `cc3a56c` 4 misses (the
-frontier row, the two dependency rows, the proposals paragraph — all mirror blocks, each `main`'s with the gcft-166 clauses
-added), versus the approved tip `e2178b4` 6 (the same four + two Part II base lines that `main` had extended with gcft-164's /
-gcft-172's *Recurred* sentences, both present in `main`'s longer form), versus the first merge `210393d` 42 (its *Sync addendum*,
-re-synced by the worker's second merge, + the same four) — no Part II / Part III line lost. The committed `dashboard/SUMMARY.md`
-is the merged-tree gate's `python3 dashboard/generate.py` output byte for byte (check 2b; `git status` clean after my run) and
-differs from `main` @ `271cc83`'s only in the total (188 → **184** sorries; **37** files on both; 56 modules scanned) and in the
-two `IdeleCohomology.GaloisAction` rows (16 → **12**: the task's four listed sorries — the three proof obligations of
-`IdeleClassGroup.shortComplex` and `shortComplex_shortExact`); on the bounced tree `579f87c` it was 193 → 189 against `main` @
-`cc3a56c`, the same two rows. `scripts/.sorry-baseline` = **184** = 188 (`main` @ `271cc83`) − 4 (re-set by the reviewer at the
-merge; the worker's re-set was 189 = 193 − 4 on `cc3a56c`, the first review's 213 = 217 − 4 on `d6963b1`); **156** sorried
-declarations (the gate's notice count; `main` 158) — the proof tasks merged so far fall 369 → 184 anchored sorries (the gcft-207
-paragraph, superseded and kept verbatim at the end of this re-review's Part III entry, itemises them through gcft-207 (−1); then
-**gcft-166 −4**). `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS` twice (my runs): on the bounced tree `579f87c`
-(`/tmp/gcft166-review-gate.log`: `Build completed successfully (11012 jobs)`, 0 `error:`, census 189 ≤ 189, dashboard fresh and
-agreeing (189; 0 open proposals), aggregator complete, `AXIOM SWEEP PASS — 2067 project decls scanned, 199 use sorryAx` (`main` @
-`cc3a56c` 2061 / 201: + 6 constants = the three new helpers and the auxiliaries of the filled `shortComplex`; − 2 `sorryAx` users
-= the two filled declarations), anchoring OK, naming lint OK, own-module warnings 0 with 161 `declaration uses sorry` notices,
-`debt tracking OK: 0 strict site(s)`, pins `cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0`) and on the MERGED tree
-(`/tmp/gcft166-rereview/gate-merged.log`: `Build completed successfully (11012 jobs)` — `Galois.DecompositionGroup`,
-`IdeleCohomology.GaloisAction`, `FirstInequality.SUnitsHerbrand` and their dependents rebuilt —, 0 `error:`, census **184** ≤ 184,
-dashboard fresh and agreeing (184; **0** open proposals), aggregator complete, `AXIOM SWEEP PASS — 2078 project decls scanned, 178
-use sorryAx` (`main` @ `271cc83` 2072 / 180: + 6 / − 2, this task's delta), anchoring OK, naming lint OK, **own-module warnings
-0** with 156 `declaration uses sorry` notices, `debt tracking OK: 0 strict site(s)`, pins unchanged). Every content check of the
-first review re-run from scratch on `579f87c`, not carried over, and `#print axioms` / the closure walk re-run once more on the
-merged tree after its build (same output) (Part II, **Re-reviewing a merge-race resolution …**): `#print axioms` by my own probe
-(`/tmp/gcft166-rereview/Axioms.lean`) on ALL 5 `\lean{}` names of `def:idele-class-ses` (`IdeleClassGroup.shortComplex`,
-`shortComplex_shortExact`, `Place.instNonempty`, `AdeleRing.instNontrivial`, `IdeleGroup.unitEmbedding_injective`): 5/5 `[propext,
-Classical.choice, Quot.sound]`, positive control the sorried `IdeleGroup.galRepInvariantsEquiv` → `sorryAx`; `#check` of the five
-= the scaffold's two pinned headers and the three helpers as the first review recorded them (`shortComplex : (K L : Type) → [Field
-K] → [Field L] → [Algebra K L] → [IsGlobalField L] → ShortComplex (Rep ℤ Gal(L/K))`; `Place.instNonempty : ∀ (K : Type) [Field K]
-[IsGlobalField K], Nonempty (Place K)`; `AdeleRing.instNontrivial : ∀ (K : Type) [Field K] [Nonempty (Place K)], Nontrivial
-(AdeleRing K)`; `unitEmbedding_injective : ∀ (K : Type) [Field K] [IsGlobalField K], Function.Injective ⇑(IdeleGroup.unitEmbedding
-K)`); the complex's three objects `rfl` to `Rep.ofAlgebraAutOnUnits K L`, `IdeleGroup.galRep K L`, `IdeleClassGroup.galRep K L`
-and its two maps `rfl` on elements to `Additive.ofMul (unitEmbedding L x)` and `Additive.ofMul (QuotientGroup.mk x)`; `Gal(L/K) =
-(L ≃ₐ[K] L)` by `rfl`; instance search finds `Nonempty (Place F)` for `[NumberField F]` and `Nontrivial (AdeleRing F)` for
-`[IsGlobalField F]`. `python3 scripts/blueprint_dag_check.py --lean` → OK on the bounced tree
-(`/tmp/gcft166-rereview/dag-lean.log`: 224 nodes, 110 `\leanok` = 44 reused upstream + 66 proved in-repo = `main` @ `cc3a56c`'s
-109 + `def:idele-class-ses`; 1163 `\lean{}` names; all 908 `\leanok` names resolve, 282 reused + 626 proved in-repo axiom-clean;
-the 255 NEW names of to-prove nodes all realised; depth 33) and on the MERGED tree (`/tmp/gcft166-rereview/dag-lean-merged.log`:
-224 nodes, **112** `\leanok` = **44** reused upstream + **68** proved in-repo = `main` @ `271cc83`'s 111 + `def:idele-class-ses`;
-1173 `\lean{}` names; all 931 `\leanok` names resolve, 282 reused + 649 proved in-repo axiom-clean; the 242 NEW names of to-prove
-nodes all realised; depth 33; 6 info-line ready-nodes — `thm:finite-place-local-field`, `thm:isUnramified-compare`,
-`thm:arch-herbrand`, `def:place-inv`, `thm:idele-class-ray-class`, `def:global-dirichlet-density`; the 4 info-line ready-nodes
-`thm:finite-place-local-field`, `thm:isUnramified-compare`, `thm:idele-class-ray-class`, `def:global-dirichlet-density` still
-waiting for the operator's post-bump adoption sweep); the node's `\uses` re-checked (`def:idele-galois-action`,
-`def:galois-units-rep` on the statement; `def:global-field`, `def:finite-place-intrinsic`, `thm:place-action-transitive` on the
-proof — the owners of `IsGlobalField.out`, `HeightOneSpectrum.toFinitePlace`, `FinitePlace.exists_comap_eq`, all `\leanok`); the
-task's four `depends_on` (gcft-162, gcft-163, gcft-103, gcft-142) all `status: complete`. **Strict 0** (every class 0;
-`annotations.json` identical to `main`'s — gcft-124's three soft keys only). **Soft 4 in 1 file** (`Foundations.IdeleNorm` 4,
-gcft-124's, routed to gcft-326; gcft-166 adds none: diff hygiene re-grepped on the 69 added Lean lines — no `set_option`, `erw`
-(the one textual hit is "otherwise" in a docstring), `change`, `convert`, `show`, `simp` (none at all), `native_decide`, `admit`,
-`sorryAx`, `axiom`, `unsafe`, `implemented_by`, `nolint`, `attribute [`, `implicit_reducible`, `Classical.choose`,
-`respectTransparency`, `maxHeartbeats`, `decide`, `exact?`; 0 lines over 100 characters by character count, the whole 1275-line
-module; 12 `sorry` sites left in the module = the dashboard's 12 = 4 + 4 + 4 over `thm:idele-invariants` (gcft-165),
-`thm:idele-class-invariants` (gcft-167), `def:idele-class-transition` (gcft-291)) — and the module carries 0 markers of any class,
-nothing to retire. `#lint only unusedArguments docBlame simpNF explicitVarsOfIff unusedHavesSuffices simpComm in
-GlobalClassFieldTheory.IdeleCohomology.GaloisAction` (`/tmp/gcft166-rereview/Lint.lean`): **0 errors in 75 declarations** (58 at
-the first review; the module grew with gcft-164's and gcft-180's additions, still 0). Proposals: **0** open (gcft-166 files none;
-`upstream/` empty since the pin bump). Dependency rows unchanged (pins not moved since the bump: cft `79ff3682`,
-localClassFieldTheory `06df5981`, mathlib `6c9a0a07`; both = their mirrors' `origin/main`, `/tmp/global-cft/mirrors/cft.git` and
-`lcft.git`, seen at this re-review); both dependency ledgers re-read at the pins — CFT_clean (`TechDebt.md` ends with three `###
-G45.` headings after §G43, the Mathlib `6c9a0a07` master bump, and §G44; `dashboard/SUMMARY.md` 792 strict / 431
-`respectTransparency` / 170 `erw` / 33 `maxHeartbeats` / 1688 soft `change`), local-cft (`dashboard/SUMMARY.md` 0 sorries / 0
-strict / 6 soft `change`/`convert` sites in 3 modules; latest Part III entries the 2026-11-22 PR entries for `local-cft/0001` and
-`0003`). **Inherited debt: unchanged at `main`'s repo-wide figure (369 CFT_clean markers at 361 sites, the gcft-282 union)** —
-gcft-166 adds NOTHING to it, re-walked by me on `579f87c` and again on the merged tree (`/tmp/gcft166-rereview/closure.lean`, the
-first review's walker; positive control in the same session: the sorried `IdeleClassGroup.map_injective` → 47 716 constants,
-`sorryAx` reached): the kernel closure of the five declarations is **67 283 constants, `CFT` 0, `LocalClassFieldTheory` 0, own 352
-in eight modules (`Foundations.Place` 181, `IdeleCohomology.GaloisAction` 70, `Foundations.AdeleRing` 56, `Galois.PlacesOver` 22,
-`Galois.DecompositionGroup` 11, `Foundations.LocalFieldAtPlace` 4, `Foundations.WeakApproximation` 4, `Foundations.GlobalField`
-4), `sorryAx` NOT reached** — the first review's figures to the constant, on a tree where gcft-164's, gcft-180's, gcft-147's and
-gcft-206's Lean has landed around the node: the node's inherited debt is **0 markers / 0 sites**, with a dependency REACH of 0
-constants. The next review re-syncs this paragraph. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the
-dependencies' headline figures.*
+*Last synced: 2026-11-23 by the reviewer at the review of `gcft-268-idele-norm-residue` (verdict approve), on the MERGED tree
+`e3a2651` = the reviewed HEAD `774dd2e` (the proof commit `c78aa3c` on task base `main` @ `f26eedc` (gcft-148-decomposition-equiv-local-
+galois + its ledger commit) + the worker's merge `b5809a8` of `main` @ `1ba6958` (gcft-150, gcft-169, gcft-165 + their ledger and
+review-merge commits) + the notes commits `46656c4`, `774dd2e`) + the reviewer's ONE merge of `main` @ `15036b2` (gcft-197-place-inv-inf-res
++ its ledger and review-merge commits). `git merge-base --is-ancestor main HEAD` TRUE at review start (`main` @ `1ba6958`), FALSE after
+the content checks (`main` had moved to `15036b2`); the merge made by the reviewer BEFORE this ledger commit, so that the ledger is written
+once, on the final tree. Conflicts in the two generated files only — and of the SILENT kind Part II warns about (**Identical ±n moves of the
+generated files merge silently to the WRONG number …**): both sides had moved them by the same −2 (175 → 173), so git flagged
+`dashboard/SUMMARY.md` (the `36 files` / `35 files` headline differed) but auto-merged `scripts/.sorry-baseline` to 173; both regenerated /
+re-set on the merged tree after `lake build`: **171** = `main`'s 173 − 2. `TechDebt.md` (untouched by the branch), `blueprint/src/content.tex`
+(different nodes), `dashboard/upstream-suggestions.md` (untouched by the branch) and the gcft-197 task file auto-merged; NO `.lean` conflict
+(`main`'s one Lean change, `Archimedean/InvariantMap.lean` +222 (gcft-197), is imported transitively by this branch's
+`InvariantMap/Reciprocity.lean` and was rebuilt under it by the merged-tree gate run). The task's Lean patch against `main` (`git diff main
+HEAD -- …Reciprocity.lean`, 135 `+` / 5 `-` lines: the two proof obligations `map_one'`/`map_mul'` of `IdeleGroup.normResidueSymbol`, 7
+sorry-free helpers, docstrings and anchors on the two pre-existing carriers, the module docstring) is byte-identical to its pre-merge form;
+`git diff --check` clean; no conflict marker in any file; `dashboard/annotations.json`, the pin files, `upstream/` (`.gitkeep` only) and
+`GlobalClassFieldTheory.lean` identical to `main`'s. The committed `dashboard/SUMMARY.md` is the merged-tree gate's `python3
+dashboard/generate.py` output byte for byte (check 2b; `git status` clean after my run): **171** sorries, **35** files, 56 modules scanned,
+strict **0**, soft **4** (gcft-124's three keys, unchanged), **0** open proposals; **147** sorried declarations (the gate's notice count;
+`main` 148); the proof tasks merged so far fall 369 → 171 anchored sorries (the gcft-150 paragraph, kept verbatim at the end of the gcft-169
+Part III entry, itemises them through gcft-150 (−2); then gcft-169 −2, gcft-165 −4, gcft-197 −2, **gcft-268 −2**). `bash
+scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS` twice (my runs): on the reviewed HEAD `774dd2e` (`/tmp/gcft-268-review-gate.log`:
+`Build completed successfully (11012 jobs)`, 0 `error:`, census 173 ≤ 173, dashboard fresh and agreeing (173; 0 open proposals), aggregator
+complete, `AXIOM SWEEP PASS — 2158 project decls scanned, 171 use sorryAx` (`main` @ `1ba6958` 2148 / 172: + 10 constants = the 7 new
+theorems and their auxiliaries, − 1 `sorryAx` user = the filled `normResidueSymbol`), anchoring OK, naming lint OK, own-module warnings 0
+with 149 `declaration uses sorry` notices, `debt tracking OK: 0 strict site(s)`, pins `cft=79ff368 localClassFieldTheory=06df598
+mathlib=6c9a0a0`) and on the merged tree `e3a2651` (`/tmp/gcft268-review/gate-merged.log`: `Build completed successfully (11012 jobs)` —
+`Archimedean.InvariantMap` and its dependents, `InvariantMap.Reciprocity` among them, rebuilt —, 0 `error:`, census **171** ≤ 171, dashboard
+fresh and agreeing (171; 0 open proposals), aggregator complete, `AXIOM SWEEP PASS — 2166 project decls scanned, 169 use sorryAx` (`main` @
+`15036b2` 2156 / 170: + 10 / − 1, this task's delta), anchoring OK, naming lint OK, **own-module warnings 0** with 147 `declaration uses
+sorry` notices, `debt tracking OK: 0 strict site(s)`, pins unchanged). `#print axioms` by my own probe (`/tmp/gcft268-review/Axioms.lean`)
+on ALL 9 `\lean{}` names of `def:idele-norm-residue`: 9/9 `[propext, Classical.choice, Quot.sound]` on the reviewed HEAD and again on the
+merged tree; `#check` on `normResidueSymbol`, `localSymbol_eq_one_of_isUnramifiedIn`, `localSymbolComap_inl_eq_one_of_ramificationIdx_eq_one`
+prints the statements as the node and the docstrings say. The kernel closure (`/tmp/gcft268-review/closure.lean`, the gcft-195 walker
+re-rooted at `InvariantMap.Reciprocity`, the 9 names as roots): **93 127 constants, `sorryAx` NOT reached** (positive control in the same
+session: the sorried `IdeleGroup.char_normResidueSymbol_eq_inv_cup` → 93 298 constants, `sorryAx` reached), `CFT` 4517 constants in 137
+modules, local-cft 505 constants in 13 modules (`UnitsCohomology.Basic` 84, `InvariantMap.Order` 83, `InvariantMap.Basic` 68,
+`Unramified.Basic` 64, `Foundations.Basic` 59, `InvariantMap.Unramified` 33, `Reciprocity` 27, `GroupCohomology.OrderBound` 23,
+`GroupCohomology.Galois` 22, `Foundations.AdicCompletion` 14, `Unramified.MaximalUnramified` 12, `GroupCohomology.Filtration` 11,
+`Foundations.GaloisUnitsMap` 5), own 528 in 11 modules; the CFT_clean marker intersection (`/tmp/gcft268-review/intersect.py`, the
+gcft-195/gcft-282 method — this repo's `line_markers`/`nearest_decl` taxonomy over CFT_clean's tree, intersected with the closure):
+**336 CFT_clean markers at 328 sites (39 `respectTransparency`, 3 `maxRecDepth`, 14 `set_option`, 29 `erw` at 21 sites, 251 seams), all
+inside the gcft-282 repo-wide union (369 / 361 by the same method: 0 sites new to the union)**; against the pinned carrier
+`Place.localSymbolComap` alone (on `main` since gcft-01; its own closure 77 126 constants, 331 markers at 323 sites) this task's PROOFS add
+exactly 5 sites — 1 `respectTransparency` (`TateCohomology.Tate:1854`, `cokernelTateH0NormTrivialIsoZMod_apply`) and 4 seams
+(`FiniteReciprocity.NakayamaMap:467/478/487/496`, `ClassFieldTheory.deltaIso` / `nakayamaCup`) — reached through local-cft's
+`LocalField.normResidueMulEquiv_unramified` (the unramified normalisation, NSW's own argument for the finiteness of the product); local-cft
+strict 0 (it has none), its 4 soft `convert` sites `InvariantMap.Order::NormalBasisLatticeBound.{mul_sub_mem, inv_mem_normalBasisUnits,
+exists_normalBasisUnits_limit}` and `Unramified.Basic::frobenius_restrict` (all annotated `removable:false` / `idiomatic` in its
+`annotations.json`) ARE in the closure — through `LocalField.normResidueMulEquiv` itself, already reached by `main`'s `localSymbolComap` —
+see **Inherited** in the Part III entry. `python3 scripts/blueprint_dag_check.py --lean` → OK on the reviewed HEAD (117 `\leanok` nodes =
+44 reused upstream + 73 proved in-repo = `main` @ `1ba6958`'s 116 + `def:idele-norm-residue`; all 991 `\leanok` names resolve, 282 reused +
+709 proved in-repo axiom-clean; 231 NEW names all realised; depth 33) and on the merged tree (**119 = 44 + 75** = `main` @ `15036b2`'s 118 +
+this node; all 1001 `\leanok` names resolve, 282 + 719; 228 NEW names all realised; the info line's 5 ready-for-`\leanok` nodes
+`thm:finite-place-local-field`, `thm:isUnramified-compare`, `thm:arch-herbrand`, `thm:idele-class-ray-class`, `def:global-dirichlet-density`
+— none this task's). `python3 scripts/blueprint_uses_walk.py --dump` (reviewed HEAD, `/tmp/gcft268-review/walk.dump`): `unreachable node
+pairs: 5 (0 real, 5 aux-cache artifacts)` = `main`'s standing five, FAIL line = the pre-existing 7 upstream `\lean{}` names absent from
+the probe environment, none of this node's; `--decl` on `hasFiniteMulSupport_localSymbol`, `normResidueSymbol`,
+`localSymbol_eq_one_of_isUnramifiedIn`, `localSymbolComap_inl_eq_one_of_ramificationIdx_eq_one`: every `direct` hit lands in the node's
+`\uses` (`thm:almost-all-unramified`, `def:idele-norm`, `thm:decomposition-equiv-local-galois`), `def:s-ideles` reachable-only through
+`def:idele-norm`, 0 unreachable, 0 unanchored; the `def:place → …` INVERTED pair the un-anchored `Place.localSymbolComap` used to carry
+(Part II, **`LiesOver` transports …**) is gone — both carriers are anchored to `def:idele-norm-residue` now; `--deep --from-dump`:
+57 pairs (51 real, 6 aux-cache artifacts — the worker's pre-merge 66 / 60 minus the `Place.invComap` pairs gcft-197 anchored
+away), 0 with this node as source or target. **Strict 0** (every class 0;
+`annotations.json` identical to `main`'s — gcft-124's three soft keys only). **Soft 4 in 1 file** (`Foundations.IdeleNorm` 4, gcft-124's,
+routed to gcft-326; gcft-268 adds none: diff hygiene re-grepped on the 135 added Lean lines — no `set_option`, `erw`, `change`, `convert`,
+`show`, `native_decide`, `admit`, `sorryAx`, `axiom`, `unsafe`, `implemented_by`, `nolint`, `attribute [`, `implicit_reducible`,
+`Classical.choose`, `respectTransparency`, `maxHeartbeats`, `decide`, `exact?`; two `simp only` calls with explicit lemma lists —
+`[map_one, finprod_one]` terminal, `[map_mul]` followed by the `exact finprod_mul_distrib …` that closes the goal —; 0 lines over 100
+characters by character count, the whole 441-line module) — and the module carries 0 markers of any class, nothing to retire. `#lint only
+unusedArguments docBlame simpNF explicitVarsOfIff unusedHavesSuffices simpComm in GlobalClassFieldTheory.InvariantMap.Reciprocity`
+(`/tmp/gcft268-review/Lint.lean`): **2 findings in 17 declarations, NONE on this task's 9 names** — `explicitVarsOfIff` and
+`unusedArguments` (argument 10, `[FiniteDimensional v.completion L]`) on gcft-282's pinned `Padic.mem_range_norm_cyclotomic_iff`, both
+pre-existing and recorded at the gcft-282 review as PR-shape items of a pinned statement. Proposals: **0** open (gcft-268 files none;
+`upstream/` holds `.gitkeep` only). Dependency rows unchanged (pins not moved since the bump: cft `79ff3682`, localClassFieldTheory
+`06df5981`, mathlib `6c9a0a07`; `.lake/packages/{cft,localClassFieldTheory,mathlib}` HEADs = the pins); both dependency ledgers re-read at
+the pins — CFT_clean (`TechDebt.md` ends with three `### G45.` headings after §G43 and §G44; `dashboard/SUMMARY.md` 792 strict / 431
+`respectTransparency` / 170 `erw` / 33 `maxHeartbeats` / 1688 soft `change`), local-cft (`dashboard/SUMMARY.md` 0 sorries / 0 strict / 6
+soft `change`/`convert` sites in 3 modules; latest Part III entries the 2026-11-22 PR entries for `local-cft/0001` and `0003`). The next
+review re-syncs this paragraph. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -133,15 +111,15 @@ dependencies' headline figures.*
 | seam | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | | |
 | change / convert *(soft)* | **4** | **1** | `Foundations.IdeleNorm` **4** (0 → 4 at gcft-124, 2026-11-23; three keys, all `removable:true`, cause `pending-removal`, annotated at the gcft-124 review with routes COMPILED in `/tmp/gcft124-review/Soft.lean` against the reviewed module: `::change::RestrictedProduct.isCompact_forall_mem` 2 — the two `convert … using 1` → two named set equalities + `rw` (`isCompact_forall_mem'` in the scratch, axiom-clean); `::change::isCompact_setOf_normalizedAbs_le` 1 — the `change` in the `.inr w` arm of the `Place`-level lemma → move the infinite-place computation into its own lemma on `w.Completion` (`NumberField.InfinitePlace.Completion.isCompact_setOf_nnnorm_pow_mult_le`, axiom-clean in the scratch) and make the arm an `exact` up to defeq like the `.inl` arm (`simp only [Place.normalizedAbs_inr]` does NOT fire in the arm — the by-cases-`def` trap, Part II); `::change::compactSpace_absValueOne` 1 — `change IdeleGroup.absValue K β = 1` → `rw [SetLike.mem_coe, MonoidHom.mem_ker]`; owner: no open task touches the module (sorry-free) — routed to **gcft-325-existence-compact**, the first consumer of `compactSpace_absValueOne`, by attachment to its task text (operator), else its reviewer asks for it; the `explicitVarsOfIff` hit on `FinitePlace.normalizedAbs_le_one_iff` rides along) — **gcft-325 review (2026-11-23): the attachment did not happen and the gcft-325 contribution does not touch `Foundations/IdeleNorm.lean` (unchanged since `e5f6962`; the three compiled routes stay valid), so it is not asked of that task; RE-ROUTED to gcft-326-norm-group-connected-component (open; first open consumer of the `absValueSection` / `absValueOneProdEquiv` API) by attachment to its task text (operator), failing which its reviewer asks for it — Part III, the gcft-325 entry**. History: (`Galois.PlacesOver` 0 → 2 at gcft-145 → **0** at gcft-145's revision (the two soft `change` sites in the body of `finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg`, unreported in the task's first `notes:`, entered at the gcft-145 review under the one key `GlobalClassFieldTheory.Galois.PlacesOver::change::finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg` with both retirement routes compiled, owner gcft-145's revision; retired by the owner on exactly those routes — a typed `have hsum … := by …; rwa [Fintype.sum_unique] at h` for the `Unique`-reduced sum formula, and the named `rfl` lemma `adicCompletionIntegers.coe_algebraMap_of_liesOver` (anchored `thm:local-degree`) + Mathlib's `algebraMap_adicCompletionIntegers_apply` for the residue-field compatibility; nothing relocated onto `show` or a bare `rfl`; the key deleted, `annotations.json` = `main`'s); `Foundations.IdeleNorm` 5 → **0** at gcft-125: the five soft `change` sites entered at gcft-123 under four keys (`::change::hasFiniteMulSupport_toNNReal_valuation` 1, `::change::finprod_mul_finprod_toNNReal_valuation_eq_one` 1, `::change::finprod_normalizedAbs_algebraMap` 1, `::change::NumberField.finprod_normalizedAbs_algebraMap` 2), routed to gcft-124 / gcft-125 by name, retired by gcft-125 — site 1 `rw [HeightOneSpectrum.Support, Set.mem_ofPred_eq, map_inv₀]`; site 2 the `change P x = 1` deleted (`exact h.symm` unifies through the `let`); sites 3/4 `set φ : Place K → ℝ≥0 := fun v ↦ …`; site 5 the new `@[simp] rfl` projection lemmas `Place.normalizedAbs_inl`/`_inr` at the by-cases definition (anchored `def:idele-norm`, which keeps `\leanok`), used through `refine (congrArg NNReal.toReal (Place.normalizedAbs_inr w _)).trans ?_` + the original `rw` chain, because the review-compiled `exact congrArg (· ^ w.mult) (AbsoluteValue.Completion.norm_coe …)` does not elaborate inside the `module` file (Mathlib's `WithAbs.lean` is a `module` with a non-`@[expose]`d `public section`); the four keys deleted, `annotations.json` `items` empty — Part II, **A `let`-folded goal and a by-cases `def` …** (postscript) and **A retirement route compiled in a plain scratch can fail inside a `module` file …**; history: `Foundations.IdeleNorm` 0 → 5 at gcft-123 → **0** at gcft-125; `Foundations.AdeleRing` 2 → **0** at gcft-116 (the two `change` sites of `AdeleRing.mulSingle`, the one key `Foundations.AdeleRing::change::mulSingle` carried since the scaffold and routed to gcft-116 by name at the gcft-119 review, retired by its owner — `map_one'`/`map_mul'` are now Mathlib's `RestrictedProduct.mulSingle_one`/`mulSingle_mul` as terms); `Foundations.Place` 0 since gcft-109's revision round) | 0 |
-| **sorry frontier** | **184** | **37** | baseline 184 (`scripts/.sorry-baseline`; = 188 on `main` @ `271cc83` − 4 at gcft-166 (the worker's merged tree `579f87c` after the approval, re-synced and CONFIRMED by the reviewer at the gcft-166 RE-REVIEW, 2026-11-23, verdict approve — census, dashboard and per-directory sums re-checked on that tree, which contained `main` @ `cc3a56c` — and re-set to **184** at the reviewer's ONE merge of `main` @ `271cc83` (gcft-148-decomposition-equiv-local-galois, gcft-207-s-units-log-lattice + their ledger and review-merge commits) AFTER the re-review's ledger commit `5bdd5ec` (a first in-progress merge, of `main` @ `f26eedc`, aborted when `main` moved again), where the two generated files CONFLICTED (−4 here against gcft-148's −4 + gcft-207's −1) and were regenerated / re-set on the merged tree after `lake build`: the approved tip `e2178b4` (the reviewed `75e9ed4` + the reviewer's merges `b01e3cb` of `main` @ `683c164` and `6be439d` of `main` @ `d6963b1` + the review's ledger commit) + `main` @ `aee7c6e` (gcft-203-s-units-rep, gcft-172-s-idele-rep, gcft-164-idele-galois-action-continuous, gcft-147-decomposition-card, gcft-180-idele-norm-map + their ledger and review-merge commits) in the merge commit `210393d`, after the orchestrator's merge of the approved branch into `main` @ `1d3a4cb` had stopped on three bookkeeping files, + `main` @ `cc3a56c` (gcft-206-s-units-log-embedding + its ledger and review-merge commits) in a second merge commit; the two generated files CONFLICTED both times (`main` had moved them by gcft-203's −5, gcft-172's −5, gcft-164's −2, gcft-147's −1 and gcft-180's −8, then by gcft-206's −3; the branch by −4) and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the worker on that tree; the branch's own history: 230 on `main` @ `77eae64` − 4 = 226, re-set to 225 at the worker's merge `88fd804` of `main` @ `d9727fd`, to 215 at the reviewer's merge `b01e3cb` of `main` @ `683c164` and to 213 at the reviewer's merge `6be439d` of `main` @ `d6963b1` (both BEFORE the review's ledger commit `e2178b4`), to 192 at the worker's merge `210393d` of `main` @ `aee7c6e`, to 189 at the worker's second merge `579f87c` of `main` @ `cc3a56c`, and to **184** here; the −4: `IdeleCohomology.GaloisAction` 16 → **12**, `def:idele-class-ses` closed and `\leanok`), where 188 = 189 on `main` @ `f26eedc` − 1 at gcft-207 (the reviewed HEAD `518d73d` at its review, 2026-11-23, verdict approve, which already CONTAINED `main` @ `f26eedc` — no reviewer merge, nothing to re-set; the branch's own history: 193 on `main` @ `cc3a56c` − 1 = 192, re-set to **188** at the worker's merge `5254a78` of `main` @ `f26eedc` (gcft-148's −4) — the two generated files CONFLICTED and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the reviewer on that tree; the −1: `FirstInequality.SUnitsHerbrand` 2 → **1**, `thm:s-units-log-lattice` closed and `\leanok` on statement and proof — the lattice half `isZLattice_sUnitsLogLattice`, the arithmetic input of hard node 3, proved uniformly for number fields and function fields by the compact-adèle-box argument of `thm:idele-class-one-compact`), where 189 = 193 on `main` @ `cc3a56c` − 4 at gcft-148 (the reviewed HEAD `5deb45a` at its review, 2026-11-23, verdict approve, which already CONTAINED `main` @ `cc3a56c` — no reviewer merge, nothing to re-set; the branch's own history: 204 on `main` @ `1c6c9db` − 4 = 200, re-set to 192 at the worker's merge `2e51a9e` of `main` @ `aee7c6e` (gcft-180's −8) and to **189** at the worker's merge `138baf6` of `main` @ `cc3a56c` (gcft-206's −3) — the two generated files CONFLICTED each time and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the reviewer on that tree; the −4: `Galois.DecompositionGroup` 6 → **2**, `thm:decomposition-equiv-local-galois` closed and `\leanok` on statement and proof — hard node 1 of the spine brief closed), where 193 = 196 on `main` @ `aee7c6e` − 3 at gcft-206 (merged tree at its review, 2026-11-23, verdict approve: the reviewed HEAD `0ca519a` (which contained `main` @ `1c6c9db`) + the reviewer's ONE merge commit `b3e3319` of `main` @ `aee7c6e` (gcft-180-idele-norm-map + its ledger commit), made BEFORE the review's ledger commit, where the two generated files CONFLICTED (−3 here against gcft-180's −8) and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the reviewer on that tree; the branch's own history: 205 on `main` @ `06beb72` − 3 = 202, re-set to 201 at the worker's merge `82caefe` of `main` @ `1c6c9db` (gcft-147's −1; the two generated files CONFLICTED and were regenerated / re-set on the merged tree), and to **193** here; the −3: `FirstInequality.SUnitsHerbrand` 5 → **2**, the homomorphism and equivariance halves of `thm:s-units-log-lattice` closed — `sUnitsLogEmbedding`'s two obligations and `sUnitsLogEmbedding_smul`; no `\leanok` yet, the node is pre-split with gcft-207), where 196 = 204 on `main` @ `1c6c9db` − 8 at gcft-180 (merged tree at its review, 2026-11-23, verdict approve: the reviewed HEAD `f379647` (which contained `main` @ `06beb72`) + the reviewer's ONE merge commit `3893546` of `main` @ `1c6c9db` (gcft-147-decomposition-card + its ledger commit and its review merge), made BEFORE the review's ledger commit, where the two generated files CONFLICTED (−8 here against gcft-147's −1) and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the reviewer on that tree; the branch's own history: 217 on `main` @ `d6963b1` − 8 = 209, re-set to 199 at the worker's merge `30f8d87` of `main` @ `286e721` (gcft-203's −5, gcft-172's −5) and to 197 at the worker's merge `2b1991f` of `main` @ `06beb72` (gcft-164's −2) — the two generated files CONFLICTED each time and were regenerated / re-set on the merged tree — and to **196** here; the −8: `IdeleCohomology.GaloisAction` 24 → **16**, `def:idele-norm-map` closed and `\leanok` on statement and proof), where 204 = 205 on `main` @ `06beb72` − 1 at gcft-147 (merged tree at its review, 2026-11-23, verdict approve: the reviewed HEAD `89e9c6e` (which contained `main` @ `286e721`) + the reviewer's ONE merge commit of `main` @ `06beb72` (gcft-164-idele-galois-action-continuous's re-review merge + its ledger commit), made AFTER the review's ledger commit `62b17f7` at the verdict's sync re-check, where the two generated files CONFLICTED (−1 here against gcft-164's −2) and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the reviewer on that tree; the branch's own history: 217 on `main` @ `d6963b1` − 1 = 216, re-set to 211 at the worker's merge `0dceee0` of `main` @ `1d3a4cb` and to 206 at the worker's merge `a0e26f9` of `main` @ `286e721` (the two generated files CONFLICTED each time — −1 against gcft-203's −5, then gcft-172's −5 — and were regenerated / re-set), and to **204** here; the −1: `Galois.DecompositionGroup` 7 → **6**, `thm:decomposition-card` closed and `\leanok`), where 205 = 207 on `main` @ `286e721` − 2 at gcft-164 (RE-REVIEW after the merge-race bounce, 2026-11-23, verdict approve: the merged tree = the worker's re-synced tip `96e38ce` (the approved `b2fce93` + its merge of `main` @ `1d3a4cb`) + `main` @ `286e721` (gcft-172-s-idele-rep + its ledger commit), merged by the reviewer BEFORE this ledger commit, where the two generated files CONFLICTED (−2 here against gcft-172's −5) and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the reviewer on that tree; the branch's own history: 231 on `main` @ `75c38fe` − 2 = 229, re-set to 228 at the worker's merge `841ceb5` of `main` @ `77eae64`, to 227 at the first review's merge `57324c5` of `main` @ `d9727fd`, to 210 at the worker's merge `96e38ce` of `main` @ `1d3a4cb` (gcft-168's −10, gcft-145's −2, gcft-203's −5) after the orchestrator's merge of the approved branch failed on four bookkeeping files, and to **205** here; the −2: `IdeleCohomology.GaloisAction` 26 → **24**, `thm:idele-galois-action-continuous` closed and `\leanok`), where 207 = 212 on `main` @ `1d3a4cb` − 5 at gcft-172 (merged tree at its review, 2026-11-23; this branch = 219 on `main` @ `683c164` − 5 = 214, re-set to 212 at the worker's merge `9ea2549` of `main` @ `d6963b1` (gcft-145-local-degree + its two ledger commits; the two generated files CONFLICTED — −5 against gcft-145's −2 — and were regenerated / re-set on the merged tree), and to **207** at the reviewer's merge `6cd2491` of `main` @ `1d3a4cb` (gcft-203-s-units-rep + its ledger commit and its two review merges) BEFORE the review's ledger commit — where the two generated files did NOT conflict (both sides had moved them by the SAME −5, 217 → 212) and git merged them silently to the WRONG 212; regenerated / re-set on the merged tree after `lake build` and folded into the merge commit (Part II, **Identical ±n moves of the generated files merge silently to the WRONG number …**); census, dashboard and per-directory sums re-checked by the reviewer on that tree; the −5: `IdeleCohomology.SIdelesCohomology` 18 → **13**, `def:s-idele-rep` closed and `\leanok`), where 212 = 217 on `main` @ `d6963b1` − 5 at gcft-203 (merged tree at its review, 2026-11-23; this branch = 231 on `main` @ `75c38fe` − 5 = 226, re-set to 225 at the worker's merge `9f611c1` of `main` @ `77eae64` (the two generated files CONFLICTED and were regenerated / re-set on the merged tree), to 214 at the reviewer's merge `4f1731b` of `main` @ `683c164` (gcft-334-congruence-subgroups-basis, gcft-168-local-factor-rep + their ledger commits) BEFORE the review's ledger commit `a037255`, and to **212** at the reviewer's second merge, of `main` @ `d6963b1` (gcft-145-local-degree + its ledger commits, landed during the review), AFTER the ledger commit — where `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` CONFLICTED each time (both sides had moved them by different amounts: −5 against gcft-334's −1 + gcft-168's −10, then against gcft-145's −2) and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the reviewer on that tree; the −5: `FirstInequality.SUnitsHerbrand` 10 → **5**, `def:s-units-rep` closed and `\leanok`), where 217 = 219 on `main` @ `683c164` − 2 at gcft-145 (merged tree at its second review (verdict approve); this branch = 262 on `main` @ `ae57920` − 2 = 260, re-set to 255 at the worker's merge of `main` @ `5eec133`, to 229 at the worker's merge of `main` @ `75c38fe` after the first review's request_changes, and then at the second reviewer's THREE merges, all before or around its ledger commit `f847d09` — to 228 at `86333b1` (`main` @ `77eae64`), to 227 at `f9398c5` (`main` @ `d9727fd`, gcft-334 having landed while the ledger was being written) and to 217 at the merge of `main` @ `683c164` (gcft-168 having landed between the ledger commit and the verdict's sync check) — where the two generated files CONFLICTED each time (both sides had moved them by different amounts: −2 against gcft-151's −1, gcft-334's −1, gcft-168's −10) and were regenerated / re-set on the merged tree; the −2: `Galois.PlacesOver` 2 → **0**, `thm:local-degree` closed and `\leanok`, the module sorry-free), where 219 = 229 on `main` @ `d9727fd` − 10 at gcft-168 (merged tree at its review, 2026-11-23; this branch = 231 on `main` @ `75c38fe` − 10 = 221, re-set to 220 at the worker's merge `eaf3546` of `main` @ `77eae64` (the two generated files CONFLICTED and were regenerated / re-set on the merged tree) and to **219** at the reviewer's merge of `main` @ `d9727fd` (gcft-334-congruence-subgroups-basis + its ledger commit) AFTER the review's ledger commit `c0d4401`, where `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` CONFLICTED again (`main` had moved them by gcft-334's −1, the branch by −10) and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the reviewer on that tree; the −10: `IdeleCohomology.LocalFactors` 15 → **5**, `def:local-factor-rep` closed and `\leanok`), where 229 = 230 on `main` @ `77eae64` − 1 at gcft-334 (merged tree; this branch = 231 on `main` @ `75c38fe` − 1 = 230 — the worker branched from `main` @ `deff103`, merged `main` @ `75c38fe` as `31a4102` (the two generated files stayed at `main`'s 231 through that merge) and re-set the baseline to 230 in the bookkeeping commit `411afca` — re-set to 229 at the reviewer's merge of `main` @ `77eae64` (gcft-151's merge-race merge `75b0a13` + its re-review ledger commit) AFTER the review's ledger commit `23f5c68`, where `dashboard/SUMMARY.md` CONFLICTED (both sides had moved it by −1) and was regenerated and `scripts/.sorry-baseline` (230 on both sides, auto-merged) re-set on the merged tree; the −1: `IdealTheoretic.CongruenceSubgroup` 1 → **0**, sorry-free, `thm:congruence-subgroups-basis` closed and `\leanok`), where 230 = 231 on `main` @ `75c38fe` − 1 at gcft-151 (the worker's merged tree `75b0a13` after the approval, re-synced and CONFIRMED by the reviewer at the gcft-151 re-review, 2026-11-23 — census, dashboard and per-directory sums re-checked on that tree; this branch = 249 on `main` @ `01db45a` − 1 = 248, re-set to 247 at the worker's merge of `main` @ `e5f6962`, to 237 at the reviewer's merge `562a381` of `main` @ `7b7a932` at its review (verdict approve), where the two generated files CONFLICTED (both sides had moved them by different amounts, −1 and the pin bump's −8) and were regenerated/re-set on the merged tree, and to 230 at the worker's merge of `main` @ `75c38fe` after the approval, where they CONFLICTED again (`main` had moved them by gcft-325's −2 and gcft-163's −5) and were regenerated/re-set on the merged tree; the −1: `Galois.DecompositionGroup` 8 → **7**, `thm:almost-all-unramified` closed), where 231 = 236 on `main` @ `deff103` − 5 at gcft-163 (HEAD already contained `main` @ `deff103` — the worker re-set the baseline on its base `main` @ `7b7a932` + gcft-163 = 233 and at its merge of `main` @ `deff103` = 231, where the two generated files CONFLICTED and were regenerated / re-set on the merged tree; `main` did not move during the review, nothing to re-set; the −5: `IdeleCohomology.GaloisAction` 31 → **26**, `def:idele-galois-action` closed and `\leanok`), where 236 = 238 on `main` @ `7b7a932` − 2 at gcft-325 (merged tree; this branch = 248 on `main` @ `e5f6962` − 2 = 246 (the worker's re-set), re-set to 236 at the reviewer's merge of `main` @ `7b7a932`, where the two generated files CONFLICTED — `main` had moved them by −10 and the branch by −2 — and were regenerated / re-set on the merged tree; the −2: `Reciprocity.NormGroups` 4 → **2**, `thm:existence-compact` closed), where 238 = 246 on `main` @ `0327726` − 8 at the operator's pin bump (`f56c499`/`7b7a932`, 2026-11-23, not a review: `SecondInequality.LocalIndices` 4 → 1, `FirstInequality.HerbrandLattice` 2 → 0, `IdeleCohomology.TateCohomology` 2 → 0, `Foundations.LocalFieldAtPlace` 1 → 0 — the sorried copies of the seven adopted proposals deleted or their nodes proved from the dependencies; 42 → 39 files), where 246 = 248 on `main` @ `e5f6962` − 2 at gcft-162 (merged tree at its second review (verdict approve); this branch = 262 on `main` @ `ae57920` − 2 = 260, re-set to 257 at the worker's merge of `main` @ `32d7e3a`, to 255 at the first reviewer's merge of `main` @ `5eec133`, to 247 at the worker's merge of `main` @ `01db45a` after the first review's request_changes, and to 246 at the second reviewer's merge of `main` @ `e5f6962`, where the two generated files CONFLICTED (both sides had moved them by different amounts, −2 and gcft-124's −1) and were regenerated/re-set on the merged tree), where 248 = 249 on `main` @ `01db45a` − 1 at gcft-124 (the reviewed tree already contained `main` @ `01db45a` — the worker re-set the baseline at each of its three merges: 254 on `main` @ `5b3436a` + gcft-124, 252 on `65b527a`, 248 on `01db45a`; `main` did not move during the review, nothing to re-set), where 249 = 253 on `main` @ `65b527a` − 4 at gcft-149 (merged tree; this branch = 255 on `main` @ `aeb0081` − 4 = 251 — the worker had re-set 258 on its base `main` @ `ae57920` + gcft-149, 253 at its merge of `main` @ `5eec133`, 251 at its merge of `main` @ `aeb0081` — re-set to 249 at the reviewer's merge of `main` @ `65b527a`, where the two generated files CONFLICTED (both sides had moved them by different amounts, −4 and −2) and were regenerated/re-set on the merged tree), where 253 = 255 on `main` @ `5b3436a` − 2 at gcft-195 (merged tree; this branch = 257 on `main` @ `5eec133` − 2 = 255, re-set to 253 at the reviewer's merge of `main` @ `5b3436a` — both sides had moved the two generated files by the same −2, so git auto-merged them to 255 without a conflict and the reviewer regenerated/re-set them on the merged tree), where 255 = 257 on `main` @ `5eec133` − 2 at gcft-161 (merged tree; this branch = 259 on `main` @ `32d7e3a` − 2 = 257, re-set to 255 at the reviewer's merge of `main` @ `5eec133` — both sides had moved the two generated files by the same −2, so git auto-merged them to 257 without a conflict and the reviewer regenerated/re-set them on the merged tree), where 257 = 259 on `main` @ `32d7e3a` − 2 at gcft-146 (the worker's merged tree; this branch = 262 on `main` @ `ae57920` − 2 = 260, re-set to 257 at the worker's merge of `main` @ `32d7e3a`), where 259 = 262 on `main` @ `ae57920` − 3 at gcft-121 (merged tree; this branch = 267 on `main` @ `663d55b` − 3 = 264, re-set to 259 at the reviewer's merge of `main` @ `ae57920`), where 262 = 267 on `main` @ `663d55b` − 5 at gcft-144 (merged tree, third review; this branch = 269 on `main` @ `892e280` − 5 = 264 at the worker's third merge, re-set to 262 at the reviewer's merge of `main` @ `663d55b`), where 267 = 269 on `main` @ `892e280` − 2 at gcft-120 (merged tree; this branch = 276 on `main` @ `d9cae2e` − 2, re-set to 270 at the worker's merge of `main` @ `9c8d125`, to 268 at its merge of `main` @ `20f1729` and to 267 at the reviewer's merge of `main` @ `892e280`), where 269 = 270 on `main` @ `20f1729` − 1 at gcft-230 (merged tree; this branch = 274 on `main` @ `2bef5b2` − 1, re-set to 271 at the worker's merge of `main` @ `9c8d125` and to 269 at the reviewer's merge of `main` @ `20f1729`), where 270 = 272 on `main` @ `9c8d125` − 2 at gcft-125 (merged tree; this branch = 278 on `main` @ `ebd4ea2` − 2, re-set to 272 at the worker's merge of `main` @ `2bef5b2` and to 270 at the reviewer's merge of `main` @ `9c8d125`), where 272 = 274 on `main` @ `2bef5b2` − 2 at gcft-335 (HEAD already contained `main`; the branch re-set the baseline at each of its five merges: 278 on `main` @ `6af1996` + gcft-335, 277 on `908975e`, 275 on `52d07e1`, 274 on `d9cae2e`, 272 on `2bef5b2`), where 274 = 276 on `main` @ `d9cae2e` − 2 at gcft-131 (merged tree; this branch = 279 on `main` @ `908975e` − 2, re-set at each of the reviewer's two merges: 275 on `main` @ `52d07e1` + gcft-131, 274 on `main` @ `d9cae2e` + gcft-131), where 276 = 277 on `main` @ `52d07e1` − 1 at gcft-118, where 277 = 278 on `main` @ `ebd4ea2` − 1 at gcft-225 (merged tree; 278 on both branches before the merge, each − 1 from `main` @ `908975e`'s 279), where 278 = 279 on `main` @ `908975e` − 1 at gcft-123, where 279 = 280 on `main` @ `6af1996` − 1 at gcft-282, where 280 = 285 on `main` @ `7d997b2` − 5 at gcft-224, where 285 = 286 on `main` @ `6d6d9f0` − 1 at gcft-130, where 286 = 289 on `main` @ `5a5fbf8` − 3 at gcft-132, where 289 = 291 on `main` @ `061bbb7` − 2 at gcft-196, where 291 = 297 on `main` @ `c08e4ff` − 6 at gcft-122, where 297 = 299 on `main` @ `4c9ca72` − 2 at gcft-117, where 299 = 300 on `main` @ `b5cda3d` − 1 at gcft-115, where 300 = 301 on `main` @ `9e1c1d8` − 1 at gcft-126, where 301 = 305 on `main` @ `b04818c` − 4 at gcft-333, where 305 = 306 on `main` @ `d21ac13` − 1 at gcft-129, where 306 = 309 on `main` @ `5557f05` − 3 at gcft-194, where 309 = 312 on `main` @ `a8f934f` − 3 at gcft-116, where 312 = 315 on `main` @ `9bebcb5` (= `2c79736`, gcft-113 moving no sorry) − 3 at gcft-142 (− 2 at its first round, − 1 at its revision), where 315 = 316 on `main` @ `e95bb0f` (= `a8005ae`, gcft-175 moving no sorry) − 1 at gcft-223, where 316 = 319 on `main` @ `91319f0` − 3 at gcft-114, where 319 = 321 on `main` @ `b212591` − 2 at gcft-193, where 321 = 323 on `main` @ `f628403` − 2 at gcft-222, where 323 = 324 on `main` @ `5708b6d` − 1 at gcft-109, where 324 = 325 on `main` @ `fad94cd` − 1 at gcft-128, where 325 = 327 on `main` @ `2c9ce6d` − 2 at gcft-152, 327 = 329 on `main` @ `46fd418` − 2 at gcft-221 and 329 = 330 on `main` @ `b5ee9b7` (332 on `main` @ `746a042` = 330 + 2 anchored scaffold at gcft-267, the hard-node-6 route change, − 2 at gcft-112) − 1 at gcft-110); densest: `IdeleCohomology.GaloisAction` **12** (35 → 33 at gcft-161: `def:adele-map` closed → 31 at gcft-162 → 26 at gcft-163: `def:idele-galois-action` closed → 24 at gcft-164: `thm:idele-galois-action-continuous` closed → 16 at gcft-180: `def:idele-norm-map` closed → **12** at gcft-166: `def:idele-class-ses` closed) · `IdeleCohomology.SIdelesCohomology` **13** (18 → **13** at gcft-172: `def:s-idele-rep` closed) · `IdeleCohomology.LocalFactors` **5** (15 → **5** at gcft-168: `def:local-factor-rep` closed) · `FormationModule.IdeleClassRep` 12 · `Galois.DecompositionGroup` **2** (16 → 14 at gcft-152 → 12 at gcft-146 → 8 at gcft-149 → 7 at gcft-151 → 6 at gcft-147: `thm:decomposition-card` closed → **2** at gcft-148: `thm:decomposition-equiv-local-galois` closed, hard node 1 closed) · `Reciprocity.Existence` 11 (`Foundations.AdeleRing` 11 → 8 at gcft-116; `Foundations.IdeleNorm` 10 → 4 at gcft-122 → 3 at gcft-123 → 1 at gcft-125 → **0** at gcft-124; then five modules at 10, and `Archimedean.InvariantMap` 11 → 9 at gcft-193 → 6 at gcft-194 → 4 at gcft-196 → **2** at gcft-195; `Galois.PlacesOver` 10 → 7 at gcft-142 → 2 at gcft-144 → **0** at gcft-145 (sorry-free: `thm:local-degree` closed); `SecondInequality.KummerTheory` 11 → 9 at gcft-221 → 7 at gcft-222 → 6 at gcft-223 → 1 at gcft-224 → **0** at gcft-225, sorry-free); per directory (summed from the dashboard's per-module table): `Foundations` **0** (sorry-free since the pin bump: `LocalFieldAtPlace` 1 → **0**, the gateway now local-cft's; before it 1 module with a sorry — `LocalFieldAtPlace` 1; `IdeleNorm` 1 → **0** at gcft-124 (sorry-free: `thm:idele-class-one-compact` closed — `C_K^0` compact by the `S`-unit lattice, gateway-free); `AdeleRing` 3 → **0** at gcft-121 (sorry-free); `StrongApproximation` and `FunctionFieldGenus` new at gcft-120, sorry-free; `WeakApproximation` 1 → 0 at gcft-126 (sorry-free), `Place` 8 → 6 at gcft-108, 6 → 4 at gcft-107, 4 → 2 at gcft-106, 2 → 1 at gcft-110 and 1 → 0 at gcft-109 (sorry-free), `GlobalField` 5 → 2 at gcft-103, gcft-101 and gcft-105, 2 → 1 at gcft-102 and 1 → 0 at gcft-104 (sorry-free), `AdeleRing` 13 → 11 at gcft-119, 11 → 8 at gcft-116, 8 → 6 at gcft-117, 6 → 5 at gcft-118, 5 → 3 at gcft-120 (`def:ff-adele-ring`, `thm:finite-adele-locally-compact` and `thm:adele-discrete-cocompact` sorry-free — `K` discrete and cocompact in `𝔸_K`, by strong approximation + the lattices at infinity, gateway-free) and 3 → **0** at gcft-121 (sorry-free: `thm:idele-topology` closed — `Kˣ` discrete and closed in `J_K`, `C_K` Hausdorff, via Mathlib's units topology, gateway-free), `IdeleNorm` 10 → 4 at gcft-122, 4 → 3 at gcft-123, 3 → 1 at gcft-125 (`thm:product-formula` and `thm:idele-class-one-split` closed) and 1 → **0** at gcft-124 (`thm:idele-class-one-compact` closed), `SIdeles` 6 → 5 at gcft-127, 5 → 4 at gcft-128, 4 → 3 at gcft-129 and 3 → 0 at gcft-132 (sorry-free: `thm:idele-class-finite-index-S` closed), `SUnits` 3 → 2 at gcft-130 (`thm:ff-units` closed, the function-field `S`-unit theorem) and 2 → **0** at gcft-131 (sorry-free: `thm:s-unit-theorem` closed, the `S`-unit theorem for every global field), `LocalFieldAtPlace` 10 → 7 at gcft-111, 7 → 5 at gcft-112, 5 → 2 at gcft-114 and 2 → 1 at gcft-115 — the 1 left is the gateway `instIsNonarchimedeanLocalFieldAdicCompletion` (gcft-113, `upstream/local-cft/0001`; the module and the directory lose it at the pin bump, which also makes `thm:finite-place-local-field` axiom-clean)) · `Galois` **5** (2 since gcft-145; `PlacesOver` 18 → 16 at gcft-143, 16 → 10 at gcft-141, 10 → 7 at gcft-142, 7 → 2 at gcft-144 (`def:local-extension` closed) and 2 → **0** at gcft-145 (sorry-free: `thm:local-degree` closed and `\leanok` — `[L_w : K_v] = e(w|v) f(w|v)` in the Dedekind form and `∑_{w∣v} [L_w : K_v] = [L : K]` for every finite `L / K`; `def:global-ramification` certified `\leanok`), `DecompositionGroup` 16 → 14 at gcft-152, 14 → 12 at gcft-146 (`thm:decomposition-restrict` closed), 12 → 8 at gcft-149 (`thm:isUnramified-compare` textually sorry-free, axiom-clean since the pin bump — ready for `\leanok`, the operator's post-bump sweep) and 8 → 7 at gcft-151 (`thm:almost-all-unramified` closed and `\leanok`: uniformly for number fields and function fields through Mathlib's different ideal) and 7 → 6 at gcft-147 (`thm:decomposition-card` closed and `\leanok`: `#G_w = [L_w : K_v]` by orbit–stabiliser + the sum formula, with the new helper `finrank_completion_eq_of_isGalois` — equal local degrees of conjugate places through Mathlib's `Ideal.*_eq_of_isGaloisGroup`; left: `thm:decomposition-equiv-local-galois` 4 — gcft-148, `thm:frobenius-compare` 2 — gcft-150) and 6 → **2** at gcft-148 (`thm:decomposition-equiv-local-galois` closed and `\leanok` on statement and proof — hard node 1 closed: `L_w / K_v` Galois by BASE CHANGE of `L / K` (the Mathlib-shaped `IsGalois.of_adjoin_range_eq_top`, M46, and its Dedekind form `adicCompletion.isGalois_of_liesOver`), `G_w ≃* Gal(L_w/K_v)` as the inverse of the gcft-146 restriction, bijective by the gcft-147 count, `Place.restrictGal` injective with image `G_w` at every place, `restrictGal_comap` by `rfl`; left: `thm:frobenius-compare` 2 — gcft-150)) · `IdeleCohomology` **30** (3 since the pin bump — `TateCohomology` 2 → 0, `thm:tate-cohomology-pi`/colimit now CFT_clean's; before it 4; `GaloisAction` 35 → 33 at gcft-161 (`def:adele-map` closed — `𝔸_K → 𝔸_L`, `J_K → J_L`, `C_K → C_L` with injectivity, continuity and `K → L` compatibility, gateway-free; left there, by node: `def:idele-galois-action` 7 — gcft-162/163, `thm:idele-galois-action-continuous` 2 — gcft-164, `thm:idele-invariants` 4 — gcft-165, `def:idele-class-ses` 4 — gcft-166, `thm:idele-class-invariants` 4 — gcft-167, `def:idele-class-transition` 4 — gcft-291, `def:idele-norm-map` 8 — gcft-180) → 31 at gcft-162 (the adèle half of `def:idele-galois-action`: `AdeleRing.galAction` is explicit data and its pin `galAction_apply` is proved, the scaffold's last sorry-valued data instance gone; left for the node: `IdeleClassGroup.instMulDistribMulAction` 5 — gcft-163) → 26 at gcft-163 (`def:idele-galois-action` closed, `\leanok` on statement and proof: the five proof obligations of `IdeleClassGroup.instMulDistribMulAction` filled, axiom-clean, through the new pins `AdeleRing.smul_algebraMap` / `IdeleGroup.smul_unitEmbedding` / `IdeleClassGroup.smul_mk`) → 24 at gcft-164 (`thm:idele-galois-action-continuous` closed, `\leanok` on statement and proof: `AdeleRing.continuous_galAction` is Mathlib's `RestrictedProduct.mapAlong_continuous` on the gcft-162 construction, `IdeleGroup.galAction_principalSubgroup` is `le_antisymm` of `smul_unitEmbedding` and `smul_inv_smul`, plus the sorry-free additions `IdeleGroup.continuous_galAction` and the two `ContinuousConstSMul` instances — all axiom-clean; left there, by node: `thm:idele-invariants` 4 — gcft-165, `def:idele-class-ses` 4 — gcft-166, `thm:idele-class-invariants` 4 — gcft-167, `def:idele-class-transition` 4 — gcft-291, `def:idele-norm-map` 8 — gcft-180) → 16 at gcft-180 (`def:idele-norm-map` closed and `\leanok` on statement and proof: the eight listed sorries filled, axiom-clean — the six proof obligations of `IdeleGroup.norm` (almost-all integrality of `(Nα)_v` and `(Nα)_v⁻¹` by `Place.eventually_forall_comap_eq` + `Place.norm_mem_integers`, `val_inv`/`inv_val` componentwise, `map_one'`/`map_mul'` by `finprod_one`/`finprod_mul_distrib` over the finite fibre), `IdeleGroup.norm_unitEmbedding` by the new pin `IdeleGroup.norm_apply` + `Place.algebraMap_norm_eq_finprod` (`N_{L/K}(x) = ∏_{w∣v} N_{L_w/K_v}(x)` in `K_v`, NSW's `L ⊗_K K_v = ∏_{w∣v} L_w` proved WITHOUT the tensor product: density by weak approximation + closedness of finite-dimensional subspaces + the dimension count of `thm:local-degree`, then `Algebra.norm_algebraMap_eq_of_span_eq_top` and `Algebra.norm_pi`; valid for inseparable `L / K` too), and `IdeleClassGroup.norm` by the `IdeleClassGroup.map` pattern; the pinned DATA of `IdeleGroup.norm` byte-identical to the scaffold's; 14 sorry-free helpers added to the node's `\lean{}` — the pin, `Place.{norm_mem_integers, eventually_forall_comap_eq, isClosed_of_finiteDimensional, denseRange_algebraMap_pi_comap_eq, finsum_finrank_completion_eq, algebraMap_norm_eq_finprod}`, the Dedekind-form `HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers` and the six generic lemmas `Matrix.det_blockDiagonal'`, `LinearMap.det_piMap`, `Algebra.norm_pi`, `Module.Basis.algebraMap_eq_sum_smul`, `Algebra.finiteDimensional_span_range_algebraMap`, `Algebra.norm_algebraMap_eq_of_span_eq_top` (S53 / **M44**); left there, by node: `thm:idele-invariants` 4 — gcft-165, `def:idele-class-ses` 4 — gcft-166, `thm:idele-class-invariants` 4 — gcft-167, `def:idele-class-transition` 4 — gcft-291) → **12** at gcft-166 (`def:idele-class-ses` closed, `\leanok` on statement and proof: the three proof obligations of `IdeleClassGroup.shortComplex` — the two `isIntertwining'` fields, `smul_unitEmbedding` / `rfl` on representatives, and `zero` — and `shortComplex_shortExact` filled, axiom-clean, with the three new helpers `Place.instNonempty` (a global field has a place: NF Mathlib's `Nonempty (InfinitePlace K)`, FF a place over a maximal ideal of `𝔽_p[t]` via `FinitePlace.exists_comap_eq`), `AdeleRing.instNontrivial` and `IdeleGroup.unitEmbedding_injective`; left there, by node: `thm:idele-invariants` 4 — gcft-165, `thm:idele-class-invariants` 4 — gcft-167, `def:idele-class-transition` 4 — gcft-291); `SIdelesCohomology` 18 → **13** at gcft-172 (`def:s-idele-rep` closed and `\leanok` on statement and proof: the five proof obligations of `sIdelesRep`'s action filled, axiom-clean, through the stability lemma `smul_mem_sIdelesOver` and the `rfl` pin `sIdelesOver.val_smul`; left there, by node (counted at the gcft-164 re-review): `thm:s-idele-cohomology` 1 — gcft-174, `thm:idele-cohomology` 1 — gcft-176, `thm:idele-h1` 1 — gcft-177, `thm:idele-h2-local-brauer` 3 — gcft-178, `thm:local-components-inf-res` 6 — gcft-179, `thm:idele-norm-image` 1 — gcft-181); `LocalFactors` 15 → **5** at gcft-168 (`def:local-factor-rep` closed, `\leanok` on statement and proof: the five proof obligations of each of `localFactor.instMulDistribMulAction` / `localUnits.instMulDistribMulAction` filled, axiom-clean, through the new `IdeleGroup.component_smul` (`rfl`), `component_smul_mem_units`, `smul_mem_localFactor`, `smul_mem_localUnits` and the `rfl` pins `localFactor.val_smul` / `localUnits.val_smul`; left there, by node: `thm:local-factor-induced` 2 — gcft-169, `thm:local-factor-shapiro` 2 — gcft-170, `thm:local-units-unramified-trivial` 1 — gcft-171); `TateCohomology` 0 since the pin bump) · `Archimedean` **2** (1; `Basic` 5 → 3 at gcft-191 and 3 → 0 at gcft-192 (sorry-free), `InvariantMap` 11 → 9 at gcft-193, 9 → 6 at gcft-194, 6 → 4 at gcft-196 (`thm:arch-norm-index` sorry-free) and 4 → **2** at gcft-195 (`thm:arch-herbrand` textually sorry-free: `herbrandG_units` axiom-clean, the uniform `Place.herbrandG_units` reaching `sorryAx` only through the gateway and gcft-148's `FinitePlace.isGalois_completion` — task left `open`, `\leanok` after gcft-148 and the pin bump — both done: `Place.herbrandG_units` axiom-clean since gcft-148, `thm:arch-herbrand` and `def:place-inv` on the dag check's ready-for-`\leanok` info line, their owners add the marks) — the 2 left are `Place.inv_inf`/`Place.inv_res` (gcft-197)) · `FirstInequality` **11** (2 since the pin bump — `HerbrandLattice` 2 → 0, `herbrandG_eq_of_isZLattice` and `herbrandG_coind` now CFT_clean's; before it 22 in 3; `SUnitsHerbrand` 10 → **5** at gcft-203 (`def:s-units-rep` closed and `\leanok` on statement and proof: the five proof obligations of the `letI`-bound `MulDistribMulAction Gal(L/K) (sUnits L {w | w.comap K ∈ S})` inside `sUnitsRep` filled, axiom-clean, through the new stability lemma `smul_mem_sUnits` (`σ T ⊆ T → σ • x ∈ sUnits L T`, via `Place.comap_smul` for `T = S_L`) and the `rfl` pin `coe_toMul_sUnitsRep_ρ_apply`; left there at gcft-203, by node: `thm:s-units-log-lattice` 4 — gcft-206/207, `thm:herbrand-s-units` 1 — gcft-208) → **2** at gcft-206 (the homomorphism and equivariance halves of `thm:s-units-log-lattice` closed, axiom-clean: `sUnitsLogEmbedding`'s `map_zero'`/`map_add'` filled and `sUnitsLogEmbedding_smul` proved as `congrArg Real.log` of the new `Place.normalizedAbs_algebraMap_of_smul_eq` (`|σ x|_{σ v} = |x|_v`, by cases from `FinitePlace.normalizedAbs_algebraMap_of_smul_eq` + `natCard_residueField_of_smul_eq` and the Mathlib-shaped `NumberField.InfinitePlace.mult_smul` + `nnNorm_algebraMap_completion_of_smul_eq`, S12 / **M45**), six sorry-free helpers added to the node's `\lean{}`; NO `\leanok` — pre-split, gcft-207 adds it; left there, by node: `thm:s-units-log-lattice` 1 (`isZLattice_sUnitsLogLattice`) — gcft-207, `thm:herbrand-s-units` 1 — gcft-208) → **1** at gcft-207 (`thm:s-units-log-lattice` closed and `\leanok` on statement and proof: `isZLattice_sUnitsLogLattice` proved uniformly for number fields and function fields by the compact-adèle-box argument of `thm:idele-class-one-compact` — kernel = the elements of finite order, image in the trace-zero hyperplane by the product formula, discrete, real span = `H` by the rank of the `S`-unit theorem and `Real.finrank_eq_int_finrank_of_discrete`; the sorry-free helper `finite_setOf_mem_sUnits_norm_sUnitsLogEmbedding_le` (bounded `T`-units are finitely many) added to the node's `\lean{}`; left there: `thm:herbrand-s-units` 1 — gcft-208); `Basic` 10 unchanged) · `SecondInequality` **18** (4; `LocalIndices` 4 → 1 at the pin bump — `index_range_powMonoidHom` now local-cft's; `KummerTheory` 11 → 9 at gcft-221, 9 → 7 at gcft-222, 7 → 6 at gcft-223, 6 → 1 at gcft-224 and 1 → 0 at gcft-225 (sorry-free: `thm:kummer-correspondence` `\leanok`, hard node 4 closed); `Chevalley` 10 → **9** at gcft-230 (`def:second-inequality-setup` closed: `[T : K] = p^s`, `\leanok`; left: `thm:frobenius-generate` 1 — gcft-229, `thm:chevalley-places` 1 — gcft-231, `thm:s-ideles-pow-index` 1 — gcft-232, `thm:chevalley-units-intersection` 1 — gcft-233, `thm:kummer-norm-group` 1 — gcft-234, `thm:chevalley-intersection` 3 — gcft-235/236/237, `thm:second-inequality-kummer` 1 — gcft-238)) · `Cohomology` 5 (2) · `InvariantMap` 33 (5 of 6 modules; `Reciprocity` 8 → 10 at gcft-267: +2 anchored scaffold, `thm:cyclotomic-norm-group` and `thm:sum-inv-zero-rat`, 10 → **9** at gcft-282: `thm:cyclotomic-norm-group` closed, `CyclotomicNormGroup` new and sorry-free) · `FormationModule` 26 (3) · `Reciprocity` **20** (3; `NormGroups` 4 → **2** at gcft-325 — `thm:existence-compact` closed; left: `thm:norm-group-open` 2 — gcft-319) · `IdealTheoretic` **14** (4; `Modulus` 9 → 3 at gcft-331 and 3 → 0 at gcft-332 (sorry-free); `CongruenceSubgroup` 7 → 3 at gcft-333, 3 → 1 at gcft-335 (`thm:idele-class-ray-class` closed: `C_K / C_K^𝔪 ≃* Cl_𝔪` built explicitly and axiom-clean, its uniformiser pin reaching `sorryAx` only through the gateway — `\leanok` at the pin bump) and 1 → **0** at gcft-334 (sorry-free: `thm:congruence-subgroups-basis` closed and `\leanok` — every open subgroup of finite index of `C_K` contains a `C_K^𝔪`, NSW (8.3.14) proof, the finite places through local-cft's `LocalField.exists_higherUnitGroup_le` at the completions, the first node to lean on `LocalField.*` through the landed gateway); left in the directory: `Conductor` 3, `ArtinMapIdeals` 4, `KroneckerWeber` 3, `HilbertClassField` 4) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
+| **sorry frontier** | **171** | **35** | baseline 171 (`scripts/.sorry-baseline`; = 173 on `main` @ `15036b2` − 2 at gcft-268 (the merged tree `e3a2651` at the gcft-268 review, 2026-11-23, verdict approve = the reviewed HEAD `774dd2e` (which contained `main` @ `1ba6958`) + the REVIEWER's ONE merge of `main` @ `15036b2` (gcft-197-place-inv-inf-res + its ledger and review-merge commits), made BEFORE the ledger commit — the two generated files had been moved by the SAME −2 on both sides (175 → 173), `dashboard/SUMMARY.md` flagged (its files headline differed), `scripts/.sorry-baseline` silently auto-merged to the WRONG 173; both regenerated / re-set on the merged tree after `lake build`; the branch itself had re-set the baseline at its one merge: 189 → 187 on its base `main` @ `f26eedc`, 173 at its merge of `main` @ `1ba6958`; the −2: `InvariantMap.Reciprocity` 9 → **7** — `def:idele-norm-residue` closed and `\leanok` on statement and proof, the two proof obligations of `IdeleGroup.normResidueSymbol` filled with its pinned data untouched), where 173 = 175 on `main` @ `1ba6958` − 2 at gcft-197 (the merged tree `4c0afe1` at the gcft-197 review, 2026-11-23, verdict approve = the reviewed HEAD `da4a949` (which contained `main` @ `3f808a3`) + the REVIEWER's ONE merge of `main` @ `1ba6958` (gcft-165-idele-invariants + its ledger and review-merge commits), made BEFORE the ledger commit — conflicts in the two generated files only, regenerated / re-set on the merged tree after `lake build`; the branch itself had re-set the baseline at each of its two merges: 189 → 187 on its base `main` @ `f26eedc`, 179 at its merge of `main` @ `5141359`, 177 at its merge of `main` @ `3f808a3`; the −2: `Archimedean.InvariantMap` 2 → **0** — `thm:place-inv-inf-res` closed and `\leanok` on statement and proof, `def:place-inv` certified `\leanok`, the module AND the `Archimedean` directory sorry-free; 36 → 35 files), where 175 = 179 on `main` @ `3f808a3` − 4 at gcft-165 (the merged tree `b4c638f` at the gcft-165 review, 2026-11-23, verdict approve = the reviewed HEAD `c008a8f` (which contained `main` @ `5141359`) + the REVIEWER's ONE merge of `main` @ `3f808a3` (gcft-169-local-factor-induced + its ledger and review-merge commits), made BEFORE the review's ledger commit — the two generated files CONFLICTED (−4 here against gcft-169's −2) and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the reviewer on that tree; the branch's own history: 189 on `main` @ `f26eedc` − 4 = 185, re-set to 179 at the worker's merge `89abfc8` of `main` @ `5a2985e` (gcft-166's −4, gcft-207's −1, gcft-320's −1) and to **177** at its merge `38cd02f` of `main` @ `5141359` (gcft-150's −2), the two generated files conflicting both times and regenerated / re-set on the merged tree after `lake build`; the −4: `IdeleCohomology.GaloisAction` 12 → **8**, `thm:idele-invariants` closed and `\leanok` on statement and proof — the four proof obligations of the pinned `IdeleGroup.galRepInvariantsEquiv` filled, `J_L^G = J_K` for every finite Galois extension of fields, 13 sorry-free helpers), where 179 = 181 on `main` @ `5141359` − 2 at gcft-169 (the FINAL merged tree `26238d0` at the gcft-169 review, 2026-11-23, verdict approve = the reviewed HEAD `6416be0` (which contained `main` @ `662f96b`) + the reviewer's TWO merges, `a72a4ae` of `main` @ `5a2985e` and `26238d0` of `main` @ `5141359`, both BEFORE the review's ledger commit — the two generated files CONFLICTED both times (−2 here against gcft-320's −1, then against gcft-150's −2) and were regenerated / re-set on the merged tree after `lake build` (181, then **179**; at the second merge `scripts/.sorry-baseline` had silently AUTO-merged to 181, both sides having moved it 183 → 181); census, dashboard and per-directory sums re-checked by the reviewer on the final tree; the branch's own history: 189 on `main` @ `f26eedc` − 2 = 187, re-set to **182** at the worker's merge `e6563e4` of `main` @ `662f96b` (gcft-166's −4, gcft-207's −1; the two generated files conflicting and regenerated / re-set on the merged tree after `lake build`), then 181 and **179** at the reviewer's two merges; the −2: `IdeleCohomology.LocalFactors` 5 → **3**, `thm:local-factor-induced` closed and `\leanok` on statement and proof — `localFactorRepIsoCoind` / `localUnitsRepIsoCoind` built explicitly as `LinearEquiv.ofBijective` of `x ↦ (g ↦ (g • x)_w)` into Mathlib's `Rep.coind`, hard node 2 (a) of the spine brief closed)), where 181 = 183 on `main` @ `5a2985e` − 2 at gcft-150 (the worker's merged tree `a1f6190`, re-synced and CONFIRMED by the reviewer at the gcft-150 review, 2026-11-23, verdict approve — census, dashboard and per-directory sums re-checked on that tree, which contained `main` @ `662f96b`; the branch's own history: 189 on `main` @ `f26eedc` − 2 = 187, re-set to 186 at the worker's merge `915c70c` of `main` @ `271cc83` and to **182** at its merge `1d3026d` of `main` @ `662f96b`, the two generated files conflicting both times and regenerated / re-set on the merged tree after `lake build`; re-set to **181** at the REVIEWER's merge of `main` @ `5a2985e` (gcft-320-contains-norm-subgroup's merge-race merge + its re-review ledger commit) AFTER the review's ledger commit `b00c7f0`, where the two generated files conflicted again (−2 here against gcft-320's −1) and were regenerated / re-set on the merged tree after `lake build`; the −2: `Galois.DecompositionGroup` 2 → **0**, the module sorry-free, `thm:frobenius-compare` closed and `\leanok`), where 183 = 184 on `main` @ `662f96b` − 1 at gcft-320 (the gcft-320 worker's merged tree `630d6cc` after the approval, re-synced and CONFIRMED by the reviewer at the gcft-320 RE-REVIEW, 2026-11-23, verdict approve — census, dashboard and per-directory sums re-checked on that tree, which contained `main` @ `662f96b`; `main` did not move during the re-review, nothing to re-set; this branch = 196 on `main` @ `aee7c6e` − 1 = 195, re-set to 192 at the worker's merge `eac4b9c` of `main` @ `cc3a56c` (gcft-206-s-units-log-embedding + its ledger commit and review merge), where the two generated files CONFLICTED (−1 against gcft-206's −3) and were regenerated / re-set on the merged tree — the tree of its review (the reviewed HEAD `847cb86`, 2026-11-23, verdict approve; `main` did not move during the review, nothing to re-set) — and to **183** at the worker's merge of `main` @ `662f96b` (gcft-148-decomposition-equiv-local-galois, gcft-207-s-units-log-lattice and gcft-166-idele-class-ses + their ledger and review-merge commits) after the orchestrator's merge of the approved branch into `main` failed, where they CONFLICTED again (`main` had moved them by gcft-148's −4, gcft-207's −1 and gcft-166's −4) and were regenerated / re-set on the merged tree after `lake build`; the −1: `Reciprocity.Existence` 11 → **10**, `def:contains-norm-subgroup` closed and `\leanok` on statement and proof, the two sorry-free transitivity lemmas `IdeleGroup.norm_norm` / `IdeleClassGroup.norm_norm` added to `def:idele-norm-map`'s `\lean{}`), where 184 = 188 on `main` @ `271cc83` − 4 at gcft-166 (the worker's merged tree `579f87c` after the approval, re-synced and CONFIRMED by the reviewer at the gcft-166 RE-REVIEW, 2026-11-23, verdict approve — census, dashboard and per-directory sums re-checked on that tree, which contained `main` @ `cc3a56c` — and re-set to **184** at the reviewer's ONE merge of `main` @ `271cc83` (gcft-148-decomposition-equiv-local-galois, gcft-207-s-units-log-lattice + their ledger and review-merge commits) AFTER the re-review's ledger commit `5bdd5ec` (a first in-progress merge, of `main` @ `f26eedc`, aborted when `main` moved again), where the two generated files CONFLICTED (−4 here against gcft-148's −4 + gcft-207's −1) and were regenerated / re-set on the merged tree after `lake build`: the approved tip `e2178b4` (the reviewed `75e9ed4` + the reviewer's merges `b01e3cb` of `main` @ `683c164` and `6be439d` of `main` @ `d6963b1` + the review's ledger commit) + `main` @ `aee7c6e` (gcft-203-s-units-rep, gcft-172-s-idele-rep, gcft-164-idele-galois-action-continuous, gcft-147-decomposition-card, gcft-180-idele-norm-map + their ledger and review-merge commits) in the merge commit `210393d`, after the orchestrator's merge of the approved branch into `main` @ `1d3a4cb` had stopped on three bookkeeping files, + `main` @ `cc3a56c` (gcft-206-s-units-log-embedding + its ledger and review-merge commits) in a second merge commit; the two generated files CONFLICTED both times (`main` had moved them by gcft-203's −5, gcft-172's −5, gcft-164's −2, gcft-147's −1 and gcft-180's −8, then by gcft-206's −3; the branch by −4) and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the worker on that tree; the branch's own history: 230 on `main` @ `77eae64` − 4 = 226, re-set to 225 at the worker's merge `88fd804` of `main` @ `d9727fd`, to 215 at the reviewer's merge `b01e3cb` of `main` @ `683c164` and to 213 at the reviewer's merge `6be439d` of `main` @ `d6963b1` (both BEFORE the review's ledger commit `e2178b4`), to 192 at the worker's merge `210393d` of `main` @ `aee7c6e`, to 189 at the worker's second merge `579f87c` of `main` @ `cc3a56c`, and to **184** here; the −4: `IdeleCohomology.GaloisAction` 16 → **12**, `def:idele-class-ses` closed and `\leanok`), where 188 = 189 on `main` @ `f26eedc` − 1 at gcft-207 (the reviewed HEAD `518d73d` at its review, 2026-11-23, verdict approve, which already CONTAINED `main` @ `f26eedc` — no reviewer merge, nothing to re-set; the branch's own history: 193 on `main` @ `cc3a56c` − 1 = 192, re-set to **188** at the worker's merge `5254a78` of `main` @ `f26eedc` (gcft-148's −4) — the two generated files CONFLICTED and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the reviewer on that tree; the −1: `FirstInequality.SUnitsHerbrand` 2 → **1**, `thm:s-units-log-lattice` closed and `\leanok` on statement and proof — the lattice half `isZLattice_sUnitsLogLattice`, the arithmetic input of hard node 3, proved uniformly for number fields and function fields by the compact-adèle-box argument of `thm:idele-class-one-compact`), where 189 = 193 on `main` @ `cc3a56c` − 4 at gcft-148 (the reviewed HEAD `5deb45a` at its review, 2026-11-23, verdict approve, which already CONTAINED `main` @ `cc3a56c` — no reviewer merge, nothing to re-set; the branch's own history: 204 on `main` @ `1c6c9db` − 4 = 200, re-set to 192 at the worker's merge `2e51a9e` of `main` @ `aee7c6e` (gcft-180's −8) and to **189** at the worker's merge `138baf6` of `main` @ `cc3a56c` (gcft-206's −3) — the two generated files CONFLICTED each time and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the reviewer on that tree; the −4: `Galois.DecompositionGroup` 6 → **2**, `thm:decomposition-equiv-local-galois` closed and `\leanok` on statement and proof — hard node 1 of the spine brief closed), where 193 = 196 on `main` @ `aee7c6e` − 3 at gcft-206 (merged tree at its review, 2026-11-23, verdict approve: the reviewed HEAD `0ca519a` (which contained `main` @ `1c6c9db`) + the reviewer's ONE merge commit `b3e3319` of `main` @ `aee7c6e` (gcft-180-idele-norm-map + its ledger commit), made BEFORE the review's ledger commit, where the two generated files CONFLICTED (−3 here against gcft-180's −8) and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the reviewer on that tree; the branch's own history: 205 on `main` @ `06beb72` − 3 = 202, re-set to 201 at the worker's merge `82caefe` of `main` @ `1c6c9db` (gcft-147's −1; the two generated files CONFLICTED and were regenerated / re-set on the merged tree), and to **193** here; the −3: `FirstInequality.SUnitsHerbrand` 5 → **2**, the homomorphism and equivariance halves of `thm:s-units-log-lattice` closed — `sUnitsLogEmbedding`'s two obligations and `sUnitsLogEmbedding_smul`; no `\leanok` yet, the node is pre-split with gcft-207), where 196 = 204 on `main` @ `1c6c9db` − 8 at gcft-180 (merged tree at its review, 2026-11-23, verdict approve: the reviewed HEAD `f379647` (which contained `main` @ `06beb72`) + the reviewer's ONE merge commit `3893546` of `main` @ `1c6c9db` (gcft-147-decomposition-card + its ledger commit and its review merge), made BEFORE the review's ledger commit, where the two generated files CONFLICTED (−8 here against gcft-147's −1) and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the reviewer on that tree; the branch's own history: 217 on `main` @ `d6963b1` − 8 = 209, re-set to 199 at the worker's merge `30f8d87` of `main` @ `286e721` (gcft-203's −5, gcft-172's −5) and to 197 at the worker's merge `2b1991f` of `main` @ `06beb72` (gcft-164's −2) — the two generated files CONFLICTED each time and were regenerated / re-set on the merged tree — and to **196** here; the −8: `IdeleCohomology.GaloisAction` 24 → **16**, `def:idele-norm-map` closed and `\leanok` on statement and proof), where 204 = 205 on `main` @ `06beb72` − 1 at gcft-147 (merged tree at its review, 2026-11-23, verdict approve: the reviewed HEAD `89e9c6e` (which contained `main` @ `286e721`) + the reviewer's ONE merge commit of `main` @ `06beb72` (gcft-164-idele-galois-action-continuous's re-review merge + its ledger commit), made AFTER the review's ledger commit `62b17f7` at the verdict's sync re-check, where the two generated files CONFLICTED (−1 here against gcft-164's −2) and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the reviewer on that tree; the branch's own history: 217 on `main` @ `d6963b1` − 1 = 216, re-set to 211 at the worker's merge `0dceee0` of `main` @ `1d3a4cb` and to 206 at the worker's merge `a0e26f9` of `main` @ `286e721` (the two generated files CONFLICTED each time — −1 against gcft-203's −5, then gcft-172's −5 — and were regenerated / re-set), and to **204** here; the −1: `Galois.DecompositionGroup` 7 → **6**, `thm:decomposition-card` closed and `\leanok`), where 205 = 207 on `main` @ `286e721` − 2 at gcft-164 (RE-REVIEW after the merge-race bounce, 2026-11-23, verdict approve: the merged tree = the worker's re-synced tip `96e38ce` (the approved `b2fce93` + its merge of `main` @ `1d3a4cb`) + `main` @ `286e721` (gcft-172-s-idele-rep + its ledger commit), merged by the reviewer BEFORE this ledger commit, where the two generated files CONFLICTED (−2 here against gcft-172's −5) and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the reviewer on that tree; the branch's own history: 231 on `main` @ `75c38fe` − 2 = 229, re-set to 228 at the worker's merge `841ceb5` of `main` @ `77eae64`, to 227 at the first review's merge `57324c5` of `main` @ `d9727fd`, to 210 at the worker's merge `96e38ce` of `main` @ `1d3a4cb` (gcft-168's −10, gcft-145's −2, gcft-203's −5) after the orchestrator's merge of the approved branch failed on four bookkeeping files, and to **205** here; the −2: `IdeleCohomology.GaloisAction` 26 → **24**, `thm:idele-galois-action-continuous` closed and `\leanok`), where 207 = 212 on `main` @ `1d3a4cb` − 5 at gcft-172 (merged tree at its review, 2026-11-23; this branch = 219 on `main` @ `683c164` − 5 = 214, re-set to 212 at the worker's merge `9ea2549` of `main` @ `d6963b1` (gcft-145-local-degree + its two ledger commits; the two generated files CONFLICTED — −5 against gcft-145's −2 — and were regenerated / re-set on the merged tree), and to **207** at the reviewer's merge `6cd2491` of `main` @ `1d3a4cb` (gcft-203-s-units-rep + its ledger commit and its two review merges) BEFORE the review's ledger commit — where the two generated files did NOT conflict (both sides had moved them by the SAME −5, 217 → 212) and git merged them silently to the WRONG 212; regenerated / re-set on the merged tree after `lake build` and folded into the merge commit (Part II, **Identical ±n moves of the generated files merge silently to the WRONG number …**); census, dashboard and per-directory sums re-checked by the reviewer on that tree; the −5: `IdeleCohomology.SIdelesCohomology` 18 → **13**, `def:s-idele-rep` closed and `\leanok`), where 212 = 217 on `main` @ `d6963b1` − 5 at gcft-203 (merged tree at its review, 2026-11-23; this branch = 231 on `main` @ `75c38fe` − 5 = 226, re-set to 225 at the worker's merge `9f611c1` of `main` @ `77eae64` (the two generated files CONFLICTED and were regenerated / re-set on the merged tree), to 214 at the reviewer's merge `4f1731b` of `main` @ `683c164` (gcft-334-congruence-subgroups-basis, gcft-168-local-factor-rep + their ledger commits) BEFORE the review's ledger commit `a037255`, and to **212** at the reviewer's second merge, of `main` @ `d6963b1` (gcft-145-local-degree + its ledger commits, landed during the review), AFTER the ledger commit — where `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` CONFLICTED each time (both sides had moved them by different amounts: −5 against gcft-334's −1 + gcft-168's −10, then against gcft-145's −2) and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the reviewer on that tree; the −5: `FirstInequality.SUnitsHerbrand` 10 → **5**, `def:s-units-rep` closed and `\leanok`), where 217 = 219 on `main` @ `683c164` − 2 at gcft-145 (merged tree at its second review (verdict approve); this branch = 262 on `main` @ `ae57920` − 2 = 260, re-set to 255 at the worker's merge of `main` @ `5eec133`, to 229 at the worker's merge of `main` @ `75c38fe` after the first review's request_changes, and then at the second reviewer's THREE merges, all before or around its ledger commit `f847d09` — to 228 at `86333b1` (`main` @ `77eae64`), to 227 at `f9398c5` (`main` @ `d9727fd`, gcft-334 having landed while the ledger was being written) and to 217 at the merge of `main` @ `683c164` (gcft-168 having landed between the ledger commit and the verdict's sync check) — where the two generated files CONFLICTED each time (both sides had moved them by different amounts: −2 against gcft-151's −1, gcft-334's −1, gcft-168's −10) and were regenerated / re-set on the merged tree; the −2: `Galois.PlacesOver` 2 → **0**, `thm:local-degree` closed and `\leanok`, the module sorry-free), where 219 = 229 on `main` @ `d9727fd` − 10 at gcft-168 (merged tree at its review, 2026-11-23; this branch = 231 on `main` @ `75c38fe` − 10 = 221, re-set to 220 at the worker's merge `eaf3546` of `main` @ `77eae64` (the two generated files CONFLICTED and were regenerated / re-set on the merged tree) and to **219** at the reviewer's merge of `main` @ `d9727fd` (gcft-334-congruence-subgroups-basis + its ledger commit) AFTER the review's ledger commit `c0d4401`, where `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` CONFLICTED again (`main` had moved them by gcft-334's −1, the branch by −10) and were regenerated / re-set on the merged tree after `lake build`; census, dashboard and per-directory sums re-checked by the reviewer on that tree; the −10: `IdeleCohomology.LocalFactors` 15 → **5**, `def:local-factor-rep` closed and `\leanok`), where 229 = 230 on `main` @ `77eae64` − 1 at gcft-334 (merged tree; this branch = 231 on `main` @ `75c38fe` − 1 = 230 — the worker branched from `main` @ `deff103`, merged `main` @ `75c38fe` as `31a4102` (the two generated files stayed at `main`'s 231 through that merge) and re-set the baseline to 230 in the bookkeeping commit `411afca` — re-set to 229 at the reviewer's merge of `main` @ `77eae64` (gcft-151's merge-race merge `75b0a13` + its re-review ledger commit) AFTER the review's ledger commit `23f5c68`, where `dashboard/SUMMARY.md` CONFLICTED (both sides had moved it by −1) and was regenerated and `scripts/.sorry-baseline` (230 on both sides, auto-merged) re-set on the merged tree; the −1: `IdealTheoretic.CongruenceSubgroup` 1 → **0**, sorry-free, `thm:congruence-subgroups-basis` closed and `\leanok`), where 230 = 231 on `main` @ `75c38fe` − 1 at gcft-151 (the worker's merged tree `75b0a13` after the approval, re-synced and CONFIRMED by the reviewer at the gcft-151 re-review, 2026-11-23 — census, dashboard and per-directory sums re-checked on that tree; this branch = 249 on `main` @ `01db45a` − 1 = 248, re-set to 247 at the worker's merge of `main` @ `e5f6962`, to 237 at the reviewer's merge `562a381` of `main` @ `7b7a932` at its review (verdict approve), where the two generated files CONFLICTED (both sides had moved them by different amounts, −1 and the pin bump's −8) and were regenerated/re-set on the merged tree, and to 230 at the worker's merge of `main` @ `75c38fe` after the approval, where they CONFLICTED again (`main` had moved them by gcft-325's −2 and gcft-163's −5) and were regenerated/re-set on the merged tree; the −1: `Galois.DecompositionGroup` 8 → **7**, `thm:almost-all-unramified` closed), where 231 = 236 on `main` @ `deff103` − 5 at gcft-163 (HEAD already contained `main` @ `deff103` — the worker re-set the baseline on its base `main` @ `7b7a932` + gcft-163 = 233 and at its merge of `main` @ `deff103` = 231, where the two generated files CONFLICTED and were regenerated / re-set on the merged tree; `main` did not move during the review, nothing to re-set; the −5: `IdeleCohomology.GaloisAction` 31 → **26**, `def:idele-galois-action` closed and `\leanok`), where 236 = 238 on `main` @ `7b7a932` − 2 at gcft-325 (merged tree; this branch = 248 on `main` @ `e5f6962` − 2 = 246 (the worker's re-set), re-set to 236 at the reviewer's merge of `main` @ `7b7a932`, where the two generated files CONFLICTED — `main` had moved them by −10 and the branch by −2 — and were regenerated / re-set on the merged tree; the −2: `Reciprocity.NormGroups` 4 → **2**, `thm:existence-compact` closed), where 238 = 246 on `main` @ `0327726` − 8 at the operator's pin bump (`f56c499`/`7b7a932`, 2026-11-23, not a review: `SecondInequality.LocalIndices` 4 → 1, `FirstInequality.HerbrandLattice` 2 → 0, `IdeleCohomology.TateCohomology` 2 → 0, `Foundations.LocalFieldAtPlace` 1 → 0 — the sorried copies of the seven adopted proposals deleted or their nodes proved from the dependencies; 42 → 39 files), where 246 = 248 on `main` @ `e5f6962` − 2 at gcft-162 (merged tree at its second review (verdict approve); this branch = 262 on `main` @ `ae57920` − 2 = 260, re-set to 257 at the worker's merge of `main` @ `32d7e3a`, to 255 at the first reviewer's merge of `main` @ `5eec133`, to 247 at the worker's merge of `main` @ `01db45a` after the first review's request_changes, and to 246 at the second reviewer's merge of `main` @ `e5f6962`, where the two generated files CONFLICTED (both sides had moved them by different amounts, −2 and gcft-124's −1) and were regenerated/re-set on the merged tree), where 248 = 249 on `main` @ `01db45a` − 1 at gcft-124 (the reviewed tree already contained `main` @ `01db45a` — the worker re-set the baseline at each of its three merges: 254 on `main` @ `5b3436a` + gcft-124, 252 on `65b527a`, 248 on `01db45a`; `main` did not move during the review, nothing to re-set), where 249 = 253 on `main` @ `65b527a` − 4 at gcft-149 (merged tree; this branch = 255 on `main` @ `aeb0081` − 4 = 251 — the worker had re-set 258 on its base `main` @ `ae57920` + gcft-149, 253 at its merge of `main` @ `5eec133`, 251 at its merge of `main` @ `aeb0081` — re-set to 249 at the reviewer's merge of `main` @ `65b527a`, where the two generated files CONFLICTED (both sides had moved them by different amounts, −4 and −2) and were regenerated/re-set on the merged tree), where 253 = 255 on `main` @ `5b3436a` − 2 at gcft-195 (merged tree; this branch = 257 on `main` @ `5eec133` − 2 = 255, re-set to 253 at the reviewer's merge of `main` @ `5b3436a` — both sides had moved the two generated files by the same −2, so git auto-merged them to 255 without a conflict and the reviewer regenerated/re-set them on the merged tree), where 255 = 257 on `main` @ `5eec133` − 2 at gcft-161 (merged tree; this branch = 259 on `main` @ `32d7e3a` − 2 = 257, re-set to 255 at the reviewer's merge of `main` @ `5eec133` — both sides had moved the two generated files by the same −2, so git auto-merged them to 257 without a conflict and the reviewer regenerated/re-set them on the merged tree), where 257 = 259 on `main` @ `32d7e3a` − 2 at gcft-146 (the worker's merged tree; this branch = 262 on `main` @ `ae57920` − 2 = 260, re-set to 257 at the worker's merge of `main` @ `32d7e3a`), where 259 = 262 on `main` @ `ae57920` − 3 at gcft-121 (merged tree; this branch = 267 on `main` @ `663d55b` − 3 = 264, re-set to 259 at the reviewer's merge of `main` @ `ae57920`), where 262 = 267 on `main` @ `663d55b` − 5 at gcft-144 (merged tree, third review; this branch = 269 on `main` @ `892e280` − 5 = 264 at the worker's third merge, re-set to 262 at the reviewer's merge of `main` @ `663d55b`), where 267 = 269 on `main` @ `892e280` − 2 at gcft-120 (merged tree; this branch = 276 on `main` @ `d9cae2e` − 2, re-set to 270 at the worker's merge of `main` @ `9c8d125`, to 268 at its merge of `main` @ `20f1729` and to 267 at the reviewer's merge of `main` @ `892e280`), where 269 = 270 on `main` @ `20f1729` − 1 at gcft-230 (merged tree; this branch = 274 on `main` @ `2bef5b2` − 1, re-set to 271 at the worker's merge of `main` @ `9c8d125` and to 269 at the reviewer's merge of `main` @ `20f1729`), where 270 = 272 on `main` @ `9c8d125` − 2 at gcft-125 (merged tree; this branch = 278 on `main` @ `ebd4ea2` − 2, re-set to 272 at the worker's merge of `main` @ `2bef5b2` and to 270 at the reviewer's merge of `main` @ `9c8d125`), where 272 = 274 on `main` @ `2bef5b2` − 2 at gcft-335 (HEAD already contained `main`; the branch re-set the baseline at each of its five merges: 278 on `main` @ `6af1996` + gcft-335, 277 on `908975e`, 275 on `52d07e1`, 274 on `d9cae2e`, 272 on `2bef5b2`), where 274 = 276 on `main` @ `d9cae2e` − 2 at gcft-131 (merged tree; this branch = 279 on `main` @ `908975e` − 2, re-set at each of the reviewer's two merges: 275 on `main` @ `52d07e1` + gcft-131, 274 on `main` @ `d9cae2e` + gcft-131), where 276 = 277 on `main` @ `52d07e1` − 1 at gcft-118, where 277 = 278 on `main` @ `ebd4ea2` − 1 at gcft-225 (merged tree; 278 on both branches before the merge, each − 1 from `main` @ `908975e`'s 279), where 278 = 279 on `main` @ `908975e` − 1 at gcft-123, where 279 = 280 on `main` @ `6af1996` − 1 at gcft-282, where 280 = 285 on `main` @ `7d997b2` − 5 at gcft-224, where 285 = 286 on `main` @ `6d6d9f0` − 1 at gcft-130, where 286 = 289 on `main` @ `5a5fbf8` − 3 at gcft-132, where 289 = 291 on `main` @ `061bbb7` − 2 at gcft-196, where 291 = 297 on `main` @ `c08e4ff` − 6 at gcft-122, where 297 = 299 on `main` @ `4c9ca72` − 2 at gcft-117, where 299 = 300 on `main` @ `b5cda3d` − 1 at gcft-115, where 300 = 301 on `main` @ `9e1c1d8` − 1 at gcft-126, where 301 = 305 on `main` @ `b04818c` − 4 at gcft-333, where 305 = 306 on `main` @ `d21ac13` − 1 at gcft-129, where 306 = 309 on `main` @ `5557f05` − 3 at gcft-194, where 309 = 312 on `main` @ `a8f934f` − 3 at gcft-116, where 312 = 315 on `main` @ `9bebcb5` (= `2c79736`, gcft-113 moving no sorry) − 3 at gcft-142 (− 2 at its first round, − 1 at its revision), where 315 = 316 on `main` @ `e95bb0f` (= `a8005ae`, gcft-175 moving no sorry) − 1 at gcft-223, where 316 = 319 on `main` @ `91319f0` − 3 at gcft-114, where 319 = 321 on `main` @ `b212591` − 2 at gcft-193, where 321 = 323 on `main` @ `f628403` − 2 at gcft-222, where 323 = 324 on `main` @ `5708b6d` − 1 at gcft-109, where 324 = 325 on `main` @ `fad94cd` − 1 at gcft-128, where 325 = 327 on `main` @ `2c9ce6d` − 2 at gcft-152, 327 = 329 on `main` @ `46fd418` − 2 at gcft-221 and 329 = 330 on `main` @ `b5ee9b7` (332 on `main` @ `746a042` = 330 + 2 anchored scaffold at gcft-267, the hard-node-6 route change, − 2 at gcft-112) − 1 at gcft-110); densest: `IdeleCohomology.GaloisAction` **8** (35 → 33 at gcft-161: `def:adele-map` closed → 31 at gcft-162 → 26 at gcft-163: `def:idele-galois-action` closed → 24 at gcft-164: `thm:idele-galois-action-continuous` closed → 16 at gcft-180: `def:idele-norm-map` closed → 12 at gcft-166: `def:idele-class-ses` closed → **8** at gcft-165: `thm:idele-invariants` closed) · `IdeleCohomology.SIdelesCohomology` **13** (18 → **13** at gcft-172: `def:s-idele-rep` closed) · `IdeleCohomology.LocalFactors` **3** (15 → 5 at gcft-168: `def:local-factor-rep` closed → **3** at gcft-169: `thm:local-factor-induced` closed, hard node 2 (a) closed) · `FormationModule.IdeleClassRep` 12 · `Galois.DecompositionGroup` **0** (16 → 14 at gcft-152 → 12 at gcft-146 → 8 at gcft-149 → 7 at gcft-151 → 6 at gcft-147: `thm:decomposition-card` closed → 2 at gcft-148: `thm:decomposition-equiv-local-galois` closed, hard node 1 closed → **0** at gcft-150: `thm:frobenius-compare` closed, the module sorry-free) · `Reciprocity.Existence` **10** (11 → **10** at gcft-320: `def:contains-norm-subgroup` closed) (`Foundations.AdeleRing` 11 → 8 at gcft-116; `Foundations.IdeleNorm` 10 → 4 at gcft-122 → 3 at gcft-123 → 1 at gcft-125 → **0** at gcft-124; then five modules at 10, and `Archimedean.InvariantMap` 11 → 9 at gcft-193 → 6 at gcft-194 → 4 at gcft-196 → **2** at gcft-195; `Galois.PlacesOver` 10 → 7 at gcft-142 → 2 at gcft-144 → **0** at gcft-145 (sorry-free: `thm:local-degree` closed); `SecondInequality.KummerTheory` 11 → 9 at gcft-221 → 7 at gcft-222 → 6 at gcft-223 → 1 at gcft-224 → **0** at gcft-225, sorry-free); per directory (summed from the dashboard's per-module table): `Foundations` **0** (sorry-free since the pin bump: `LocalFieldAtPlace` 1 → **0**, the gateway now local-cft's; before it 1 module with a sorry — `LocalFieldAtPlace` 1; `IdeleNorm` 1 → **0** at gcft-124 (sorry-free: `thm:idele-class-one-compact` closed — `C_K^0` compact by the `S`-unit lattice, gateway-free); `AdeleRing` 3 → **0** at gcft-121 (sorry-free); `StrongApproximation` and `FunctionFieldGenus` new at gcft-120, sorry-free; `WeakApproximation` 1 → 0 at gcft-126 (sorry-free), `Place` 8 → 6 at gcft-108, 6 → 4 at gcft-107, 4 → 2 at gcft-106, 2 → 1 at gcft-110 and 1 → 0 at gcft-109 (sorry-free), `GlobalField` 5 → 2 at gcft-103, gcft-101 and gcft-105, 2 → 1 at gcft-102 and 1 → 0 at gcft-104 (sorry-free), `AdeleRing` 13 → 11 at gcft-119, 11 → 8 at gcft-116, 8 → 6 at gcft-117, 6 → 5 at gcft-118, 5 → 3 at gcft-120 (`def:ff-adele-ring`, `thm:finite-adele-locally-compact` and `thm:adele-discrete-cocompact` sorry-free — `K` discrete and cocompact in `𝔸_K`, by strong approximation + the lattices at infinity, gateway-free) and 3 → **0** at gcft-121 (sorry-free: `thm:idele-topology` closed — `Kˣ` discrete and closed in `J_K`, `C_K` Hausdorff, via Mathlib's units topology, gateway-free), `IdeleNorm` 10 → 4 at gcft-122, 4 → 3 at gcft-123, 3 → 1 at gcft-125 (`thm:product-formula` and `thm:idele-class-one-split` closed) and 1 → **0** at gcft-124 (`thm:idele-class-one-compact` closed), `SIdeles` 6 → 5 at gcft-127, 5 → 4 at gcft-128, 4 → 3 at gcft-129 and 3 → 0 at gcft-132 (sorry-free: `thm:idele-class-finite-index-S` closed), `SUnits` 3 → 2 at gcft-130 (`thm:ff-units` closed, the function-field `S`-unit theorem) and 2 → **0** at gcft-131 (sorry-free: `thm:s-unit-theorem` closed, the `S`-unit theorem for every global field), `LocalFieldAtPlace` 10 → 7 at gcft-111, 7 → 5 at gcft-112, 5 → 2 at gcft-114 and 2 → 1 at gcft-115 — the 1 left is the gateway `instIsNonarchimedeanLocalFieldAdicCompletion` (gcft-113, `upstream/local-cft/0001`; the module and the directory lose it at the pin bump, which also makes `thm:finite-place-local-field` axiom-clean)) · `Galois` **3** (1 since gcft-150 — `AbsoluteGalois` 3 only; `PlacesOver` 18 → 16 at gcft-143, 16 → 10 at gcft-141, 10 → 7 at gcft-142, 7 → 2 at gcft-144 (`def:local-extension` closed) and 2 → **0** at gcft-145 (sorry-free: `thm:local-degree` closed and `\leanok` — `[L_w : K_v] = e(w|v) f(w|v)` in the Dedekind form and `∑_{w∣v} [L_w : K_v] = [L : K]` for every finite `L / K`; `def:global-ramification` certified `\leanok`), `DecompositionGroup` 16 → 14 at gcft-152, 14 → 12 at gcft-146 (`thm:decomposition-restrict` closed), 12 → 8 at gcft-149 (`thm:isUnramified-compare` textually sorry-free, axiom-clean since the pin bump — ready for `\leanok`, the operator's post-bump sweep) and 8 → 7 at gcft-151 (`thm:almost-all-unramified` closed and `\leanok`: uniformly for number fields and function fields through Mathlib's different ideal) and 7 → 6 at gcft-147 (`thm:decomposition-card` closed and `\leanok`: `#G_w = [L_w : K_v]` by orbit–stabiliser + the sum formula, with the new helper `finrank_completion_eq_of_isGalois` — equal local degrees of conjugate places through Mathlib's `Ideal.*_eq_of_isGaloisGroup`; left: `thm:decomposition-equiv-local-galois` 4 — gcft-148, `thm:frobenius-compare` 2 — gcft-150) and 6 → **2** at gcft-148 (`thm:decomposition-equiv-local-galois` closed and `\leanok` on statement and proof — hard node 1 closed: `L_w / K_v` Galois by BASE CHANGE of `L / K` (the Mathlib-shaped `IsGalois.of_adjoin_range_eq_top`, M46, and its Dedekind form `adicCompletion.isGalois_of_liesOver`), `G_w ≃* Gal(L_w/K_v)` as the inverse of the gcft-146 restriction, bijective by the gcft-147 count, `Place.restrictGal` injective with image `G_w` at every place, `restrictGal_comap` by `rfl`; left: `thm:frobenius-compare` 2 — gcft-150) and 2 → **0** at gcft-150 (sorry-free: `thm:frobenius-compare` closed and `\leanok` — `Frob_w`, the transport of local-cft's `LocalField.frobenius K_v L_w`, satisfies `Frob_w(x) ≡ x^{#κ(v)} (mod 𝔪_w)` on `𝒪_w` at every finite place and is Mathlib's `arithFrobAt (𝓞 K) Gal(L/K) 𝔓` at an unramified prime of a number field; the module's seven nodes all closed, `thm:isUnramified-compare`'s `\leanok` the adoption sweep's)) · `IdeleCohomology` **24** (3 since the pin bump — `TateCohomology` 2 → 0, `thm:tate-cohomology-pi`/colimit now CFT_clean's; before it 4; `GaloisAction` 35 → 33 at gcft-161 (`def:adele-map` closed — `𝔸_K → 𝔸_L`, `J_K → J_L`, `C_K → C_L` with injectivity, continuity and `K → L` compatibility, gateway-free; left there, by node: `def:idele-galois-action` 7 — gcft-162/163, `thm:idele-galois-action-continuous` 2 — gcft-164, `thm:idele-invariants` 4 — gcft-165, `def:idele-class-ses` 4 — gcft-166, `thm:idele-class-invariants` 4 — gcft-167, `def:idele-class-transition` 4 — gcft-291, `def:idele-norm-map` 8 — gcft-180) → 31 at gcft-162 (the adèle half of `def:idele-galois-action`: `AdeleRing.galAction` is explicit data and its pin `galAction_apply` is proved, the scaffold's last sorry-valued data instance gone; left for the node: `IdeleClassGroup.instMulDistribMulAction` 5 — gcft-163) → 26 at gcft-163 (`def:idele-galois-action` closed, `\leanok` on statement and proof: the five proof obligations of `IdeleClassGroup.instMulDistribMulAction` filled, axiom-clean, through the new pins `AdeleRing.smul_algebraMap` / `IdeleGroup.smul_unitEmbedding` / `IdeleClassGroup.smul_mk`) → 24 at gcft-164 (`thm:idele-galois-action-continuous` closed, `\leanok` on statement and proof: `AdeleRing.continuous_galAction` is Mathlib's `RestrictedProduct.mapAlong_continuous` on the gcft-162 construction, `IdeleGroup.galAction_principalSubgroup` is `le_antisymm` of `smul_unitEmbedding` and `smul_inv_smul`, plus the sorry-free additions `IdeleGroup.continuous_galAction` and the two `ContinuousConstSMul` instances — all axiom-clean; left there, by node: `thm:idele-invariants` 4 — gcft-165, `def:idele-class-ses` 4 — gcft-166, `thm:idele-class-invariants` 4 — gcft-167, `def:idele-class-transition` 4 — gcft-291, `def:idele-norm-map` 8 — gcft-180) → 16 at gcft-180 (`def:idele-norm-map` closed and `\leanok` on statement and proof: the eight listed sorries filled, axiom-clean — the six proof obligations of `IdeleGroup.norm` (almost-all integrality of `(Nα)_v` and `(Nα)_v⁻¹` by `Place.eventually_forall_comap_eq` + `Place.norm_mem_integers`, `val_inv`/`inv_val` componentwise, `map_one'`/`map_mul'` by `finprod_one`/`finprod_mul_distrib` over the finite fibre), `IdeleGroup.norm_unitEmbedding` by the new pin `IdeleGroup.norm_apply` + `Place.algebraMap_norm_eq_finprod` (`N_{L/K}(x) = ∏_{w∣v} N_{L_w/K_v}(x)` in `K_v`, NSW's `L ⊗_K K_v = ∏_{w∣v} L_w` proved WITHOUT the tensor product: density by weak approximation + closedness of finite-dimensional subspaces + the dimension count of `thm:local-degree`, then `Algebra.norm_algebraMap_eq_of_span_eq_top` and `Algebra.norm_pi`; valid for inseparable `L / K` too), and `IdeleClassGroup.norm` by the `IdeleClassGroup.map` pattern; the pinned DATA of `IdeleGroup.norm` byte-identical to the scaffold's; 14 sorry-free helpers added to the node's `\lean{}` — the pin, `Place.{norm_mem_integers, eventually_forall_comap_eq, isClosed_of_finiteDimensional, denseRange_algebraMap_pi_comap_eq, finsum_finrank_completion_eq, algebraMap_norm_eq_finprod}`, the Dedekind-form `HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers` and the six generic lemmas `Matrix.det_blockDiagonal'`, `LinearMap.det_piMap`, `Algebra.norm_pi`, `Module.Basis.algebraMap_eq_sum_smul`, `Algebra.finiteDimensional_span_range_algebraMap`, `Algebra.norm_algebraMap_eq_of_span_eq_top` (S53 / **M44**); left there, by node: `thm:idele-invariants` 4 — gcft-165, `def:idele-class-ses` 4 — gcft-166, `thm:idele-class-invariants` 4 — gcft-167, `def:idele-class-transition` 4 — gcft-291) → **12** at gcft-166 (`def:idele-class-ses` closed, `\leanok` on statement and proof: the three proof obligations of `IdeleClassGroup.shortComplex` — the two `isIntertwining'` fields, `smul_unitEmbedding` / `rfl` on representatives, and `zero` — and `shortComplex_shortExact` filled, axiom-clean, with the three new helpers `Place.instNonempty` (a global field has a place: NF Mathlib's `Nonempty (InfinitePlace K)`, FF a place over a maximal ideal of `𝔽_p[t]` via `FinitePlace.exists_comap_eq`), `AdeleRing.instNontrivial` and `IdeleGroup.unitEmbedding_injective`; left there, by node: `thm:idele-invariants` 4 — gcft-165, `thm:idele-class-invariants` 4 — gcft-167, `def:idele-class-transition` 4 — gcft-291) → **8** at gcft-165 (`thm:idele-invariants` closed, `\leanok` on statement and proof: the four proof obligations of `IdeleGroup.galRepInvariantsEquiv` filled, axiom-clean, for EVERY finite Galois extension of fields `L / K` — the image of `𝔸_K` / `J_K` is invariant (`AdeleRing.smul_map`, `IdeleGroup.smul_map`), every invariant adèle / idèle comes from `K` (`AdeleRing.exists_map_eq_of_forall_smul_eq`, `IdeleGroup.exists_map_eq_of_forall_smul_eq`), `L_w^{G_w} = K_v` by Mathlib's `IsGalois.mem_range_algebraMap_iff_fixed` + the surjection `G_w ↠ Gal(L_w/K_v)` (`Place.exists_completionEquivOfSMulEq_eq`, restriction + density; no count, hence no `IsGlobalField`), `𝒪_w ∩ K_v = 𝒪_v` (`algebraMap_mem_integers_iff_of_liesOver`); 13 sorry-free helpers added to the node's `\lean{}`, the `@[simp]` `rfl` pin `galRepInvariantsEquiv_symm_apply` among them; left there, by node: `thm:idele-class-invariants` 4 — gcft-167, `def:idele-class-transition` 4 — gcft-291); `SIdelesCohomology` 18 → **13** at gcft-172 (`def:s-idele-rep` closed and `\leanok` on statement and proof: the five proof obligations of `sIdelesRep`'s action filled, axiom-clean, through the stability lemma `smul_mem_sIdelesOver` and the `rfl` pin `sIdelesOver.val_smul`; left there, by node (counted at the gcft-164 re-review): `thm:s-idele-cohomology` 1 — gcft-174, `thm:idele-cohomology` 1 — gcft-176, `thm:idele-h1` 1 — gcft-177, `thm:idele-h2-local-brauer` 3 — gcft-178, `thm:local-components-inf-res` 6 — gcft-179, `thm:idele-norm-image` 1 — gcft-181); `LocalFactors` 15 → **5** at gcft-168 (`def:local-factor-rep` closed, `\leanok` on statement and proof: the five proof obligations of each of `localFactor.instMulDistribMulAction` / `localUnits.instMulDistribMulAction` filled, axiom-clean, through the new `IdeleGroup.component_smul` (`rfl`), `component_smul_mem_units`, `smul_mem_localFactor`, `smul_mem_localUnits` and the `rfl` pins `localFactor.val_smul` / `localUnits.val_smul`; left there, by node: `thm:local-factor-induced` 2 — gcft-169, `thm:local-factor-shapiro` 2 — gcft-170, `thm:local-units-unramified-trivial` 1 — gcft-171) → **3** at gcft-169 (`thm:local-factor-induced` closed, `\leanok` on statement and proof: `localFactorRepIsoCoind` / `localUnitsRepIsoCoind` built explicitly — `LinearEquiv.ofBijective` of the explicit `x ↦ (g ↦ (g • x)_w)` into Mathlib's `Rep.coind`, bijective by orbit–stabiliser, 25 axiom-clean helpers incl. the Mathlib-shaped `HeightOneSpectrum.mem_integer_adicCompletion_iff` (M47) — hard node 2 (a) closed; left there, by node: `thm:local-factor-shapiro` 2 — gcft-170, `thm:local-units-unramified-trivial` 1 — gcft-171); `TateCohomology` 0 since the pin bump) · `Archimedean` **0** (sorry-free since gcft-197, 2026-11-23; `Basic` 5 → 3 at gcft-191 and 3 → 0 at gcft-192 (sorry-free), `InvariantMap` 11 → 9 at gcft-193, 9 → 6 at gcft-194, 6 → 4 at gcft-196 (`thm:arch-norm-index` sorry-free) and 4 → **2** at gcft-195 (`thm:arch-herbrand` textually sorry-free: `herbrandG_units` axiom-clean, the uniform `Place.herbrandG_units` reaching `sorryAx` only through the gateway and gcft-148's `FinitePlace.isGalois_completion` — task left `open`, `\leanok` after gcft-148 and the pin bump — both done: `Place.herbrandG_units` axiom-clean since gcft-148, `thm:arch-herbrand` and `def:place-inv` on the dag check's ready-for-`\leanok` info line, their owners add the marks) and 2 → **0** at gcft-197 (`thm:place-inv-inf-res` closed and `\leanok` on statement and proof: `Place.inv_inf`/`Place.inv_res` — `LocalField.inv_inf`/`inv_res` verbatim at finite places through `Place.inv_inl`, the `thm:arch-brauer` degree argument rerun on the place-level algebras at infinite places — plus the owed unfolding lemma `Place.inv_comap := rfl` and the anchoring of `Place.invComap` (gcft-01 follow-up (i)); `def:place-inv` certified `\leanok`; the module sorry-free)) · `FirstInequality` **11** (2 since the pin bump — `HerbrandLattice` 2 → 0, `herbrandG_eq_of_isZLattice` and `herbrandG_coind` now CFT_clean's; before it 22 in 3; `SUnitsHerbrand` 10 → **5** at gcft-203 (`def:s-units-rep` closed and `\leanok` on statement and proof: the five proof obligations of the `letI`-bound `MulDistribMulAction Gal(L/K) (sUnits L {w | w.comap K ∈ S})` inside `sUnitsRep` filled, axiom-clean, through the new stability lemma `smul_mem_sUnits` (`σ T ⊆ T → σ • x ∈ sUnits L T`, via `Place.comap_smul` for `T = S_L`) and the `rfl` pin `coe_toMul_sUnitsRep_ρ_apply`; left there at gcft-203, by node: `thm:s-units-log-lattice` 4 — gcft-206/207, `thm:herbrand-s-units` 1 — gcft-208) → **2** at gcft-206 (the homomorphism and equivariance halves of `thm:s-units-log-lattice` closed, axiom-clean: `sUnitsLogEmbedding`'s `map_zero'`/`map_add'` filled and `sUnitsLogEmbedding_smul` proved as `congrArg Real.log` of the new `Place.normalizedAbs_algebraMap_of_smul_eq` (`|σ x|_{σ v} = |x|_v`, by cases from `FinitePlace.normalizedAbs_algebraMap_of_smul_eq` + `natCard_residueField_of_smul_eq` and the Mathlib-shaped `NumberField.InfinitePlace.mult_smul` + `nnNorm_algebraMap_completion_of_smul_eq`, S12 / **M45**), six sorry-free helpers added to the node's `\lean{}`; NO `\leanok` — pre-split, gcft-207 adds it; left there, by node: `thm:s-units-log-lattice` 1 (`isZLattice_sUnitsLogLattice`) — gcft-207, `thm:herbrand-s-units` 1 — gcft-208) → **1** at gcft-207 (`thm:s-units-log-lattice` closed and `\leanok` on statement and proof: `isZLattice_sUnitsLogLattice` proved uniformly for number fields and function fields by the compact-adèle-box argument of `thm:idele-class-one-compact` — kernel = the elements of finite order, image in the trace-zero hyperplane by the product formula, discrete, real span = `H` by the rank of the `S`-unit theorem and `Real.finrank_eq_int_finrank_of_discrete`; the sorry-free helper `finite_setOf_mem_sUnits_norm_sUnitsLogEmbedding_le` (bounded `T`-units are finitely many) added to the node's `\lean{}`; left there: `thm:herbrand-s-units` 1 — gcft-208); `Basic` 10 unchanged) · `SecondInequality` **18** (4; `LocalIndices` 4 → 1 at the pin bump — `index_range_powMonoidHom` now local-cft's; `KummerTheory` 11 → 9 at gcft-221, 9 → 7 at gcft-222, 7 → 6 at gcft-223, 6 → 1 at gcft-224 and 1 → 0 at gcft-225 (sorry-free: `thm:kummer-correspondence` `\leanok`, hard node 4 closed); `Chevalley` 10 → **9** at gcft-230 (`def:second-inequality-setup` closed: `[T : K] = p^s`, `\leanok`; left: `thm:frobenius-generate` 1 — gcft-229, `thm:chevalley-places` 1 — gcft-231, `thm:s-ideles-pow-index` 1 — gcft-232, `thm:chevalley-units-intersection` 1 — gcft-233, `thm:kummer-norm-group` 1 — gcft-234, `thm:chevalley-intersection` 3 — gcft-235/236/237, `thm:second-inequality-kummer` 1 — gcft-238)) · `Cohomology` 5 (2) · `InvariantMap` **31** (5 of 6 modules; `Reciprocity` 8 → 10 at gcft-267: +2 anchored scaffold, `thm:cyclotomic-norm-group` and `thm:sum-inv-zero-rat`, 10 → 9 at gcft-282: `thm:cyclotomic-norm-group` closed, `CyclotomicNormGroup` new and sorry-free, 9 → **7** at gcft-268: `def:idele-norm-residue` closed and `\leanok` on statement and proof — `map_one'`/`map_mul'` of `IdeleGroup.normResidueSymbol` by `finprod_one` / `finprod_mul_distrib` on the finite support `hasFiniteMulSupport_localSymbol`, the unramified unit symbols trivial via `LocalField.normResidueMulEquiv_unramified` + `ker_addVal`; left there, by node: `thm:idele-norm-residue-cup` 1 — gcft-269, `thm:reciprocity-constant-field` 1 — gcft-270, `thm:sum-inv-zero-rat` 1 — gcft-283, `thm:sum-inv-zero-cyclic` 1 — gcft-273, `thm:sum-inv-zero` 1 — gcft-274, `thm:reciprocity-cyclotomic-rat` 1 — gcft-272, `thm:local-symbol-cyclotomic` 1 — gcft-271) · `FormationModule` 26 (3) · `Reciprocity` **19** (3; `NormGroups` 4 → **2** at gcft-325 — `thm:existence-compact` closed; left: `thm:norm-group-open` 2 — gcft-319; `Existence` 11 → **10** at gcft-320 — `def:contains-norm-subgroup` closed and `\leanok`; left there, by node: `thm:existence-reduction-prime` 1 — gcft-321, `thm:existence-kummer` 1 — gcft-322, `thm:existence-artin-schreier` 1 — gcft-323, `thm:existence` 4 (`exists_range_norm_eq` 1, `normGroupOrderIso` 3) — gcft-324, `thm:norm-group-connected-component` 1 — gcft-326, `thm:artin-map-injective-mod-D` 2 — gcft-327; `ArtinMap` 7 unchanged) · `IdealTheoretic` **14** (4; `Modulus` 9 → 3 at gcft-331 and 3 → 0 at gcft-332 (sorry-free); `CongruenceSubgroup` 7 → 3 at gcft-333, 3 → 1 at gcft-335 (`thm:idele-class-ray-class` closed: `C_K / C_K^𝔪 ≃* Cl_𝔪` built explicitly and axiom-clean, its uniformiser pin reaching `sorryAx` only through the gateway — `\leanok` at the pin bump) and 1 → **0** at gcft-334 (sorry-free: `thm:congruence-subgroups-basis` closed and `\leanok` — every open subgroup of finite index of `C_K` contains a `C_K^𝔪`, NSW (8.3.14) proof, the finite places through local-cft's `LocalField.exists_higherUnitGroup_le` at the completions, the first node to lean on `LocalField.*` through the landed gateway); left in the directory: `Conductor` 3, `ArtinMapIdeals` 4, `KroneckerWeber` 3, `HilbertClassField` 4) · `FunctionField` 7 (3) · `Analytic` 13 (5) | |
 
 | dependency | pinned rev | strict | respectTransparency | sorries | ledger |
 |---|---|---:|---:|---:|---|
-| `cft` (CFT_clean) | `79ff3682` | 792 | 431 (4 upstream-mirrored; 427 removable) | n/a in its SUMMARY (0 by its axiom sweep) | `.lake/packages/cft/TechDebt.md` (ends with THREE `### G45.` headings — PR #63 `cft/0004`, PR #64 `cft/0001`, PR #65 `cft/0002`; §G44 = PR #62 `cft/0003` — the renumbering item for CFT_clean's next bump); `dashboard/SUMMARY.md` there: 792 strict / 431 `respectTransparency` / 170 `erw` / 33 `maxHeartbeats` / 1688 soft `change`, unchanged by the four debt-neutral PRs; pin = mirror `main` `79ff3682` (`/tmp/global-cft/mirrors/cft.git`, seen at the gcft-325 and gcft-163 reviews, 2026-11-23; ledger and `dashboard/SUMMARY.md` re-read at the gcft-151 re-review, the gcft-334, gcft-168, gcft-203 and gcft-172 reviews, the gcft-164 re-review and the gcft-147, gcft-180, gcft-206, gcft-148, gcft-166 and gcft-207 reviews and the gcft-166 re-review, same figures) |
-| `localClassFieldTheory` | `06df5981` | 0 | 0 | 0 | `.lake/packages/localClassFieldTheory/TechDebt.md` (latest Part III entries the 2026-11-22 PR entries for `local-cft/0001` (PR #3, the gateway) and `local-cft/0003` (PR #4); `local-cft/0002` = PR #2); its `dashboard/SUMMARY.md`: 0 sorries, 0 strict, 6 soft `convert` sites in 3 modules — `Foundations.Layers` 1 (`isDiscrete_unitsRep`, annotated removable), `InvariantMap.Order` 4 (`NormalBasisLatticeBound.*`, annotated `removable:false`, cause `idiomatic`), `Unramified.Basic` 1 (`frobenius_restrict`, annotated `removable:false`, cause `idiomatic`); all 6 carry entries in its `annotations.json`; the new `Foundations/AdicCompletion.lean` (the gateway module this repo's `compactSpace_absValueOne` now reaches, and the only local-cft module in the kernel closure of `def:idele-norm-map` — 9 constants around `residueFieldEquivAdicCompletion`, via `thm:local-degree`, re-grepped at the gcft-180 review) carries no marker of any class, and neither do the three modules this repo's `thm:congruence-subgroups-basis` reaches since gcft-334 (`Foundations.AdicCompletion`, `Existence.ArtinSchreierCounting`, `UnitsCohomology.Basic` — grepped for every marker class at the gcft-334 review); pin = mirror `main` `06df598` (`/tmp/global-cft/mirrors/lcft.git`, seen at the gcft-325 and gcft-163 reviews; ledger and `dashboard/SUMMARY.md` re-read at the gcft-151 re-review, the gcft-334, gcft-168, gcft-203 and gcft-172 reviews, the gcft-164 re-review and the gcft-147, gcft-180, gcft-206, gcft-148, gcft-166 and gcft-207 reviews and the gcft-166 re-review, same figures; the module `Foundations/AdicCompletion.lean`, now the ONLY local-cft module in the kernel closure of `thm:s-units-log-lattice`'s lattice half (12 constants, see the mirror paragraph), re-grepped for every marker class at the gcft-207 review: none) |
+| `cft` (CFT_clean) | `79ff3682` | 792 | 431 (4 upstream-mirrored; 427 removable) | n/a in its SUMMARY (0 by its axiom sweep) | `.lake/packages/cft/TechDebt.md` (ends with THREE `### G45.` headings — PR #63 `cft/0004`, PR #64 `cft/0001`, PR #65 `cft/0002`; §G44 = PR #62 `cft/0003` — the renumbering item for CFT_clean's next bump); `dashboard/SUMMARY.md` there: 792 strict / 431 `respectTransparency` / 170 `erw` / 33 `maxHeartbeats` / 1688 soft `change`, unchanged by the four debt-neutral PRs; pin = mirror `main` `79ff3682` (`/tmp/global-cft/mirrors/cft.git`, seen at the gcft-325 and gcft-163 reviews, 2026-11-23; ledger and `dashboard/SUMMARY.md` re-read at the gcft-151 re-review, the gcft-334, gcft-168, gcft-203 and gcft-172 reviews, the gcft-164 re-review and the gcft-147, gcft-180, gcft-206, gcft-148, gcft-166, gcft-207 and gcft-320 reviews and the gcft-166 and gcft-320 re-reviews, and the gcft-150 review (merge-time re-read, same figures)); ledger and `dashboard/SUMMARY.md` re-read at the gcft-169 review (2026-11-23), same figures; `CFT` 0 in the kernel closure of `thm:local-factor-induced`; re-read at the gcft-165 review (2026-11-23), same figures; `CFT` 1 in the kernel closure of `thm:idele-invariants` — `ClassFieldTheory.classInv`, the `abbrev` of the pinned statement (`ClassFormations/Reciprocity.lean` l. 139), under no marker); re-read at the gcft-197 review (2026-11-23), same figures; `CFT` 95 modules / 3354 constants in the kernel closure of `thm:place-inv-inf-res` — 225 marker sites by this repo's taxonomy (192 seams, 18 `respectTransparency`, 12 `erw`, 2 `maxRecDepth`, 1 `set_option`), ALL already reached by `main`'s `Place.inv` (same 225), i.e. the gcft-193/194/196 `cyclicTarget`/Tate-cohomology family plus local-cft's `LocalField.inv` tower; nothing new inherited) |
+| `localClassFieldTheory` | `06df5981` | 0 | 0 | 0 | `.lake/packages/localClassFieldTheory/TechDebt.md` (latest Part III entries the 2026-11-22 PR entries for `local-cft/0001` (PR #3, the gateway) and `local-cft/0003` (PR #4); `local-cft/0002` = PR #2); its `dashboard/SUMMARY.md`: 0 sorries, 0 strict, 6 soft `convert` sites in 3 modules — `Foundations.Layers` 1 (`isDiscrete_unitsRep`, annotated removable), `InvariantMap.Order` 4 (`NormalBasisLatticeBound.*`, annotated `removable:false`, cause `idiomatic`), `Unramified.Basic` 1 (`frobenius_restrict`, annotated `removable:false`, cause `idiomatic`); all 6 carry entries in its `annotations.json`; the new `Foundations/AdicCompletion.lean` (the gateway module this repo's `compactSpace_absValueOne` now reaches, and the only local-cft module in the kernel closure of `def:idele-norm-map` — 9 constants around `residueFieldEquivAdicCompletion`, via `thm:local-degree`, re-grepped at the gcft-180 review) carries no marker of any class, and neither do the three modules this repo's `thm:congruence-subgroups-basis` reaches since gcft-334 (`Foundations.AdicCompletion`, `Existence.ArtinSchreierCounting`, `UnitsCohomology.Basic` — grepped for every marker class at the gcft-334 review); pin = mirror `main` `06df598` (`/tmp/global-cft/mirrors/lcft.git`, seen at the gcft-325 and gcft-163 reviews; ledger and `dashboard/SUMMARY.md` re-read at the gcft-151 re-review, the gcft-334, gcft-168, gcft-203 and gcft-172 reviews, the gcft-164 re-review and the gcft-147, gcft-180, gcft-206, gcft-148, gcft-166, gcft-207 and gcft-320 reviews and the gcft-166 and gcft-320 re-reviews, and the gcft-150 review (merge-time re-read, same figures); the module `Foundations/AdicCompletion.lean`, now the ONLY local-cft module in the kernel closure of `thm:s-units-log-lattice`'s lattice half (12 constants, see the mirror paragraph), re-grepped for every marker class at the gcft-207 review: none; `thm:frobenius-compare` (gcft-150) is the first node whose closure reaches `Unramified/Basic.lean` (18 constants around `LocalField.frobenius`) and `Foundations/Basic.lean` (17) — the one soft `convert` of `Unramified.Basic`, `frobenius_restrict`, is NOT in the closure, and `Foundations/Basic.lean` carries no marker (grep at the gcft-150 review)); re-read at the gcft-169 review (2026-11-23), same figures; the four modules in the kernel closure of `thm:local-factor-induced`'s units iso (`Foundations.Basic`, `Foundations.AdicCompletion`, `Unramified.Basic`, `UnitsCohomology.Basic` — 40 constants, the definition of `integerUnitsRep` and the valuative-relation layer under it) grepped for every marker class at that review: the one hit, `frobenius_restrict`'s soft `convert` in `Unramified.Basic`, is NOT in the closure); re-read at the gcft-165 review (2026-11-23), same figures; `LocalClassFieldTheory` 0 in the kernel closure of `thm:idele-invariants` (the node is pre-local-field); re-read at the gcft-197 review (2026-11-23), same figures; 13 local-cft modules in the kernel closure of `thm:place-inv-inf-res` (`Compatibility` — `LocalField.inv_inf`/`inv_res`, the first in-repo consumers —, `InvariantMap.{Basic, Order, Unramified}`, `UnitsCohomology.Basic`, `Unramified.{Basic, MaximalUnramified}`, `Foundations.{Basic, AdicCompletion, GaloisUnitsMap}`, `GroupCohomology.{Galois, Filtration, OrderBound}`): 0 strict (local-cft has none); its 4 soft `convert` sites `NormalBasisLatticeBound.{mul_sub_mem, inv_mem_normalBasisUnits, exists_normalBasisUnits_limit}` and `frobenius_restrict` ARE in the closure (through `LocalField.inv` itself — already in `main`'s `Place.inv` closure), each annotated `removable:false` / `idiomatic` there) |
 | `mathlib` | `6c9a0a07` | — | — | — | (pin only) |
 
-Open dependency-change proposals under `upstream/`: **0** (synced at the gcft-166 re-review, 2026-11-23, on the merged tree = the bounced tree `579f87c` + the reviewer's merge of `main` @ `271cc83` — `upstream/` holds `.gitkeep` only; previously at the gcft-207 review on the reviewed HEAD `518d73d`, which contained `main` @ `f26eedc`, at the gcft-206 review on the merged tree = the reviewed HEAD `0ca519a` + the reviewer's merge `b3e3319` of `main` @ `aee7c6e`, at the gcft-180 review on the merged tree = the reviewed HEAD `f379647` + the reviewer's merge `3893546` of `main` @ `1c6c9db`, at the gcft-147 review on the merged tree = the reviewed HEAD `89e9c6e` + the reviewer's merge of `main` @ `06beb72`, at the gcft-164 re-review on the merged tree = the reviewed HEAD `96e38ce` + the reviewer's merge `6113513` of `main` @ `286e721`, at the gcft-172 review on the merged tree = the reviewed HEAD `757fe0a` + the reviewer's merge `6cd2491` of `main` @ `1d3a4cb`, previously at the gcft-203 review on the merged tree = the reviewed HEAD `c89e822` + the reviewer's merge `4f1731b` of `main` @ `683c164`, previously at the gcft-168 review on the merged tree = the reviewed HEAD `a1e3362` + its ledger commit + `main` @ `d9727fd`, at the gcft-334 review on the merged tree `e9b4918` + `main` @ `77eae64`, at the gcft-151 re-review on `75b0a13`, at the gcft-163 review on `4796ccf` and at the gcft-325 review on the merged tree with `main` @ `7b7a932`) — the seven first-wave proposals were adopted at the operator's pin bump of 2026-11-23 (Part III, the operator's entry): CFT_clean PR #62 = `cft/0003-herbrand-coind`, PR #63 = `cft/0004-herbrand-lattice`, PR #64 = `cft/0001-tate-cohomology-pi`, PR #65 = `cft/0002-tate-cohomology-colimit` (pin `e73f1a875` → `79ff3682`); local-cft PR #2 = `local-cft/0002-kummer-unramified-criterion`, PR #3 = `local-cft/0001-adic-completion-local-field` (the gateway), PR #4 = `local-cft/0003-local-pow-index` (pin `3a963635f` → `06df5981`); the seven directories are removed and their adoptions landed with the bump (the eight gateway names clash otherwise — exactly what the gcft-325 branch's own gate showed before its merge with `main`). The series' review history stays in Part III under each proposal's task. gcft-325, gcft-163, gcft-151, gcft-334, gcft-168, gcft-203, gcft-172, gcft-164, gcft-147, gcft-180, gcft-206, gcft-148, gcft-207 and gcft-166 file no proposal.
+Open dependency-change proposals under `upstream/`: **0** (synced at the gcft-197 review, 2026-11-23, on the merged tree `4c0afe1` = the reviewed HEAD `da4a949` + the reviewer's merge of `main` @ `1ba6958` — `upstream/` holds `.gitkeep` only; previously at the gcft-165 review, 2026-11-23, on the merged tree `b4c638f` = the reviewed HEAD `c008a8f` + the reviewer's merge of `main` @ `3f808a3` — `upstream/` holds `.gitkeep` only; previously at the gcft-169 review, 2026-11-23, on the FINAL merged tree `26238d0` = the reviewed HEAD `6416be0` + the reviewer's merges of `main` @ `5a2985e` and @ `5141359` — `upstream/` holds `.gitkeep` only; previously at the gcft-150 review, 2026-11-23, on the merged tree = the reviewed HEAD `a1f6190` + the reviewer's merge of `main` @ `5a2985e` — `upstream/` holds `.gitkeep` only; previously at the gcft-320 re-review on the reviewed HEAD `4efd0c1`, which contained `main` @ `662f96b`, previously at the gcft-166 re-review on the merged tree = the bounced tree `579f87c` + the reviewer's merge of `main` @ `271cc83`, at the gcft-207 review on the reviewed HEAD `518d73d`, which contained `main` @ `f26eedc`, at the gcft-320 review on the reviewed HEAD `847cb86`, which already contained `main` @ `cc3a56c`, at the gcft-206 review on the merged tree = the reviewed HEAD `0ca519a` + the reviewer's merge `b3e3319` of `main` @ `aee7c6e`, at the gcft-180 review on the merged tree = the reviewed HEAD `f379647` + the reviewer's merge `3893546` of `main` @ `1c6c9db`, at the gcft-147 review on the merged tree = the reviewed HEAD `89e9c6e` + the reviewer's merge of `main` @ `06beb72`, at the gcft-164 re-review on the merged tree = the reviewed HEAD `96e38ce` + the reviewer's merge `6113513` of `main` @ `286e721`, at the gcft-172 review on the merged tree = the reviewed HEAD `757fe0a` + the reviewer's merge `6cd2491` of `main` @ `1d3a4cb`, previously at the gcft-203 review on the merged tree = the reviewed HEAD `c89e822` + the reviewer's merge `4f1731b` of `main` @ `683c164`, previously at the gcft-168 review on the merged tree = the reviewed HEAD `a1e3362` + its ledger commit + `main` @ `d9727fd`, at the gcft-334 review on the merged tree `e9b4918` + `main` @ `77eae64`, at the gcft-151 re-review on `75b0a13`, at the gcft-163 review on `4796ccf` and at the gcft-325 review on the merged tree with `main` @ `7b7a932`) — the seven first-wave proposals were adopted at the operator's pin bump of 2026-11-23 (Part III, the operator's entry): CFT_clean PR #62 = `cft/0003-herbrand-coind`, PR #63 = `cft/0004-herbrand-lattice`, PR #64 = `cft/0001-tate-cohomology-pi`, PR #65 = `cft/0002-tate-cohomology-colimit` (pin `e73f1a875` → `79ff3682`); local-cft PR #2 = `local-cft/0002-kummer-unramified-criterion`, PR #3 = `local-cft/0001-adic-completion-local-field` (the gateway), PR #4 = `local-cft/0003-local-pow-index` (pin `3a963635f` → `06df5981`); the seven directories are removed and their adoptions landed with the bump (the eight gateway names clash otherwise — exactly what the gcft-325 branch's own gate showed before its merge with `main`). The series' review history stays in Part III under each proposal's task. gcft-325, gcft-163, gcft-151, gcft-334, gcft-168, gcft-203, gcft-172, gcft-164, gcft-147, gcft-180, gcft-206, gcft-148, gcft-207, gcft-166, gcft-320, gcft-150, gcft-169 and gcft-165 file no proposal.
 
 *Historical (the state of the seven proposals as they stood open at the gcft-162 second review, 2026-11-23, before the bump; kept for the record and no longer the dashboard's figure):* **7** were open — `upstream/local-cft/0001-adic-completion-local-field/`
 (gcft-113, filed 2026-11-22: the gateway `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion`
@@ -574,6 +552,20 @@ map between completions of `K`); (iv) *existence is the content* (Shapiro/coindu
 `isColimitTateCohomologyOfIsFiltered`, `quotientToInvariantsIso`). Filling a (ii)–(iv) definition by `Classical.choice`
 over its own spec lemma is sorry-in-disguise unless the spec lemma is proved from the explicit construction first.
 
+**Filling a pin-taxonomy (iv) iso honestly — forward map as data, bijectivity as Props, `LinearEquiv.ofBijective` (gcft-169
+review).** The scaffold's *existence is the content* isomorphisms (taxonomy (iv) of **How a sorry-valued definition stays honest …**:
+the coinduction/Shapiro isos, `quotientToInvariantsIso`, …) are exactly the ones a `Classical.choice` over "some iso exists" would fill
+dishonestly — the type has many inhabitants, so a chosen one proves nothing and pins nothing. The honest fill that closed
+`thm:local-factor-induced` with zero debt: (1) write the FORWARD map as explicit data into the target's carrier
+(`localFactorToCoind : Additive (localFactor K L v) →ₗ[ℤ] coindV ρ A.ρ`, `x ↦ (g ↦ (g • x)_w)`, a `LinearMap.codRestrict` of an
+`AddMonoidHom.toIntLinearMap` whose membership proof is the values' equivariance); (2) prove bijectivity as two `Prop` lemmas, where
+every choice (`choose g hg` of orbit representatives) is confined to the surjectivity proof; (3) the iso is `Rep.mkIso
+(Representation.Equiv.mk (LinearEquiv.ofBijective F hF) hequiv)` with `hequiv` a one-line `congrArg` of `mul_smul`; (4) the pins
+(`F_apply`, `iso_hom_apply`) are `rfl`, so the consumers never see the inverse. Check: `#print axioms` clean, the forward map's `rfl`
+pin stated on the ISO's `.hom.hom`, and the closure free of `Classical.choice`-VALUED data other than `LinearEquiv.ofBijective`'s
+canonical inverse — which the blueprint names as the construction. Recurs at gcft-170 (Shapiro: `groupCohomology.coindIso` composed
+with the transport along `MonoidHom.ofInjective (restrictGal_injective ..)`), gcft-176 (`thm:idele-cohomology`) and gcft-251 (`quotientToInvariantsIso`).
+
 **A `_spec` pin can be FALSE when the scaffold drops a standing hypothesis of its node (gcft-221 review).** The node
 `def:kummer-pairing` opens with "Let `n` be invertible in `K`, `μ_n ⊆ K`, `Ω` a separable closure, …" (NSW (6.2.2)'s
 setting); the scaffold put `[IsSepClosed Ω]` on every theorem of `SecondInequality/KummerTheory.lean` *except* the pin
@@ -623,7 +615,48 @@ declaration on `w.comap K` and derive the `v`-indexed form. *Postscript (gcft-14
 `v`-indexed `restrictGal_injective` / `range_restrictGal` as `obtain ⟨rfl⟩ := h` + the `w|_K`-indexed lemma — no `change`, no `convert`,
 exactly as predicted; `inv_comap` and `localSymbol_comap` are still owed (gcft-197-place-inv-inf-res, gcft-268-idele-norm-residue), and
 their carriers `Place.invComap` / `Place.localSymbolComap` are still un-anchored, which the deep uses walk reports as an INVERTED pair
-against `thm:decomposition-equiv-local-galois` (Part III, the gcft-148 entry).*
+against `thm:decomposition-equiv-local-galois` (Part III, the gcft-148 entry).* *Second postscript (gcft-197 review): `inv_comap := rfl` delivered at gcft-197 and `Place.invComap` anchored to
+`def:place-inv` (the `def:place → …` INVERTED pairs it carried are gone; `localSymbol_comap` / `Place.localSymbolComap` remain gcft-268's).
+Two further shapes, proved there without `change`/`convert`, are the ones to copy for every tower lemma over three places
+(`thm:local-components-inf-res`, gcft-179; `def:sum-local-inv`'s inf/res, gcft-264): (a) *in a tower `w' ∣ w ∣ v` only TWO of the three
+`LiesOver` transports can be made canonical by `obtain ⟨rfl⟩`*, so never compare two transports — instead prove a `v`-indexed
+**characterisation** of the transported object that holds for every proof of `w|_K = v` (`Place.inv_inl : inv (.inl v) (.inl w) =
+LocalField.inv v.completion w.completion` for the place-level algebra, by `obtain ⟨h⟩ := ‹LiesOver _ _›; cases h; rfl` — the `rfl` at the
+`AddEquiv` level is instant where an element-level `rfl` unfolds `LocalField.inv` and times out) and apply the dependency's theorem
+verbatim to the place-level instances installed by `let`/`have` (`Place.isScalarTower_completion`, `finiteDimensional_completion`,
+`isGalois_completion`, `valuativeExtension_completion_inl`); (b) *where the dependency's theorem is stated for OTHER instances*
+(`NumberField.InfinitePlace.inv_inf` over `AbsoluteValue.Completion.algebraOfLiesOver`, only propositionally equal to the place-level
+transport), do not transport the theorem — rerun its argument on the place-level algebras (here a degree count: a nonzero class forces
+`[L_w : K_v] = 2`, the tower law gives the third degree, `galoisUnitsMap_eq_galoisUnitsIso_hom` turns the change-of-layer map into an
+isomorphism). Elaboration hazard recorded by the worker and worth keeping: `exact LocalField.inv_inf v.completion w.completion w'.completion x`
+fails ("failed to synthesize ValuativeRel v.completion") because the expected type fixes `Field (Place.completion (.inl v))` by unification
+before the local-field instances of `FinitePlace.completion v` are synthesized; `exact (LocalField.inv_inf … :) x` synthesizes them first.*
+*Third postscript (gcft-268 review): `localSymbol_comap := rfl` delivered at gcft-268 and `Place.localSymbolComap` anchored to
+`def:idele-norm-residue` — the seam's last owed unfolding lemma; all four transports (`algebraOfLiesOver`, `inv`, `localSymbol`,
+`restrictGal`) now have their `_comap` lemma and an anchored carrier, and the deep uses walk no longer reports a `def:place → …`
+INVERTED pair through `invComap` or `localSymbolComap` (the standing ones — `algebraOfLiesOver`/`algebraCompletion` → `def:local-extension`,
+`LiesOver` → `def:place-action`, `absoluteGaloisEmbeddingAb` → `def:decomposition-embedding` — predate both tasks and belong to their
+own nodes). The `v`-indexed consumer (`localSymbol_eq_one_of_isUnramifiedIn`) is again `obtain ⟨rfl⟩ := h; rw [localSymbol_comap];
+rcases w` + the `w|_K`-indexed lemma — the third task in a row to need no `change`/`convert` on a transport.*
+
+**Evaluating a transported local symbol: unfold at a VARIABLE place, never by one defeq against the applied
+`LocalField.normResidueMulEquiv` (gcft-268 review; the worker's measured lesson, kept for gcft-269/270/272 which evaluate these
+symbols).** `Place.localSymbolComap K (.inl w)` is BY DEFINITION `(LocalField.normResidueMulEquiv K_v L_w).toMonoidHom.comp
+(QuotientGroup.mk' …)`, yet asking the kernel for that defeq on an APPLIED term — `exact` or `rfl` between `localSymbolComap K (.inl w) x`
+(or `localSymbol v w x`) and `normResidueMulEquiv K_v L_w (QuotientGroup.mk x)` — makes it unfold `normResidueMulEquiv` (CFT_clean's
+`finiteRec` at a chosen cocycle: 12–15 s of kernel time PER CHECK, measured). The cheap route is three named steps, each ~0.1 s:
+`localSymbol_comap` (the `LiesOver` transport, stated while `w` is still a variable), `localSymbolComap_inl` (the definition at `.inl w`,
+UNAPPLIED — a `MonoidHom` equality by `rfl`, instant: one reduction of the `match` on `.inl w`, no element-level evaluation) and
+`localSymbolComap_inl_apply` (`DFunLike.congr_fun` of the previous + `rfl` on the `comp`). Two companions of the same lesson: (i) the
+instances the local computation needs (`IsGlobalField.of_finiteDimensional K L`, `FinitePlace.isGalois_completion K w`) must appear in the
+proof term EXACTLY as in those lemmas — a term-mode `haveI` (inlined) keeps them syntactically identical and costs 0.1 s, a `have`/`let`
+binding makes the kernel unfold `normResidueMulEquiv` again at the `.trans` (6 s, measured); the `haveILetI` linter flags only the
+TACTIC `haveI`, so term mode is warning-free; (ii) give `K` explicitly to `localSymbolComap_inl*` (implicit `K` is only inferable from the
+expected type and timed out at `whnf`), and do not write `Sum.inl w` where a `Place L` metavariable must be assigned — instance search for
+`LiesOver (Sum.inl w) …` fails because `Place` is a `def` over `Sum` (the by-cases-`def` trap of **`simp only [Place.normalizedAbs_inr]`
+does NOT fire …**, seen from the instance side). The general shape, for every `Place`-level wrapper of a dependency isomorphism: pin the
+UNAPPLIED unfolding lemma by `rfl` at the canonical place, derive the applied form by `congr_fun`, and never let a proof compare two
+applied forms by defeq.
 
 **`RestrictedProduct` bookkeeping has named Mathlib lemmas — do not `change` through `mulSingle` (gcft-01 review).**
 `AdeleRing.mulSingle`'s `map_one'`/`map_mul'` are the scaffold's only soft sites (2 `change`s, key
@@ -767,6 +800,18 @@ Mathlib's. `IsGlobalField.of_functionField` did exactly this (`𝔽_p(t) → �
 module-level activation for a whole section of declarations, and annotate it the moment it lands. Smaller cousin:
 `ZMod.castHom dvd_rfl Fq` gives `Algebra (ZMod (ringChar Fq)) Fq` from the imports a module already has, where
 `ZMod.algebra` would have pulled `Mathlib.Algebra.Algebra.ZMod` into a shared file.
+*Postscript (gcft-320 review).* The same in-proof `let` is also the honest cure when a GLOBAL Mathlib instance exists but
+instance search cannot afford to find it. In `ContainsNormSubgroup.of_comap_norm`, `L` is an intermediate field of `K'ˢᵉᵖ` and
+`M := IntermediateField.normalClosure K ↥L Kˢᵉᵖ`; `Module ↥L ↥M` (and then `Module.Finite ↥L ↥M`) time out at the default 20000
+`synthInstance` heartbeats — the reviewer's probe `/tmp/rev86/probe_nolet.lean` reproduces both timeouts — because `↥L` carries the
+many `SMul`/`Module` paths of a subfield of a separable closure. `let : Algebra ↥L ↥M := normalClosure.algebra K ↥L (SeparableClosure K)`
+names Mathlib's own instance (`Mathlib/FieldTheory/Normal/Closure.lean`, `noncomputable instance algebra`), so every later search is a
+one-step hit and there is no diamond; the alternative, `set_option synthInstance.maxHeartbeats`, is a strict marker. Rule: when a synth
+timeout names a goal whose canonical instance you can name, bind that instance with `let` rather than raise the budget — and say in the
+task notes that it IS the instance search would have found. Second rule from the same proof: `L` here keeps Mathlib's EXISTING
+`IntermediateField.algebra'` `Algebra K ↥L` and `IsScalarTower K K' ↥L`; the local-cft pattern `let : Algebra K L :=
+((algebraMap K' L).comp (algebraMap K K')).toAlgebra` (right for an abstract `L : Type`) would have ADDED a second `Algebra K ↥L` and,
+in the worker's probe, pushed the later searches over budget — do not copy a dependency's instance set-up across a change of carrier.
 
 **`\leanok` has two meanings from the first proof task on; the review tool only knows the first (gcft-103 review).**
 Scaffold-time (header of `content.tex`, `blueprint_dag_check.py --lean` check 6): a `\leanok` name exists UPSTREAM.
@@ -941,6 +986,20 @@ argument for `thm:congruence-subgroups-basis` uses only the openness of `H` (fin
 `IdeleClassGroup.finiteIndex_of_isOpen_of_charZero`), the type is byte-identical to the scaffold's, the rename is explained in the
 theorem and module docstrings and the `notes:`, no caller exists yet, and the reviewer keeps the pinned shape (the node says "of
 finite index"; `def:conductor` applies it to norm groups, open AND of finite index). The PR-cut grep `(_h` now has two hits.*
+
+*Third instance (gcft-150 review, 2026-11-23): `IsGlobalField.FinitePlace.isArithFrobAt_frobenius`'s `(_h : (w.comap K).IsUnramifiedIn L)`
+— and this time the hypothesis is made unused by a DEPENDENCY's design: local-cft's `LocalField.frobenius K_v L_w` is Mathlib's
+`arithFrobAt 𝒪[K_v] Gal(L_w/K_v) 𝓂[L_w]`, a `choose` from `exists_primesOver_isConj` whose congruence `IsArithFrobAt.arithFrobAt`
+needs only a prime with finite residue field, so `Frob_w(x) ≡ x^{#κ(v)} (mod 𝔪_w)` holds at EVERY finite place and "`v` unramified"
+is needed only for uniqueness (`AlgHom.IsArithFrobAt.eq_of_isUnramifiedAt`), i.e. in `NumberField.arithFrobAt_eq_frobenius`, where
+it is genuinely used. Type byte-identical to the scaffold's, the rename explained in the theorem and module docstrings, the node text
+and the `notes:`, S11 carries the PR-time drop, `#lint unusedArguments` silent, the one caller passes it positionally through the
+new helper `NumberField.isUnramifiedIn_comap_toFinitePlace` (real content: `Algebra.IsUnramifiedAt (𝓞 K) 𝔓 ⇒ (w|_K).IsUnramifiedIn L`
+by Galois conjugacy of the primes over `𝔓 ∩ 𝓞 K`); the worker's alternative — a hypothesis-free DUPLICATE of the pinned statement —
+was rightly rejected (a second copy of a pinned statement is the one thing worse than an unused binder). The reviewer keeps the
+pinned shape (no consumer asks for the stronger form yet; `thm:finite-artin-frobenius`, gcft-315, consumes `arithFrobAt_eq_frobenius`).
+Scaffold lesson for the future: when a node's Lean form is "a `choose`d element satisfies a congruence" plus "it is the unique one
+under a hypothesis", put the hypothesis on the UNIQUENESS statement only. The PR-cut grep `(_h` now has three hits.*
 
 *Merge note (2026-11-22, written by the gcft-201 worker while merging `main` into the gcft-201 branch).
 **Re-verifying a dependency-change proposal is four mechanical checks, …** (gcft-226 review) and the two gcft-201 notes
@@ -2248,6 +2307,19 @@ stripped — the delta must be context lines and the docstring re-wrap only (it 
 evidence and the content checks are re-run as at gcft-164. Also: `main` moved six times between the approval and the re-review;
 the worker committed one validated merge and merged the last `main` on top — two merge commits are fine, the object of review is
 `git diff main...HEAD` of the final tree.*
+*Recurred at the gcft-320 re-review (2026-11-23), the third bounce in `IdeleCohomology/GaloisAction.lean` within a day: this
+worker took the other road — two validated resolutions (against `f26eedc`, then `271cc83`) were discarded unpublished and the merge
+redone from the approved tip against the latest `main` (`662f96b`), so ONE merge commit carries the sync. Either road is acceptable;
+the object of review is unchanged (`git diff main...HEAD` of the final tree, patch-to-patch against the approved patch). Two things
+worth keeping from this instance. (a) The worker's reason for the redo is a real hazard, not a preference: `git merge-tree` of the
+first resolution with the next `main` auto-merges `dashboard/SUMMARY.md` / `scripts/.sorry-baseline` WITHOUT a conflict to 188 where the
+merged tree has 187 (both sides had moved them from the same base by different amounts that happened to agree on the total) — the
+**Identical ±n moves …** trap in its silent form; regenerate on the merged tree whatever git says. (b) The line-set check of point (3)
+can be upgraded to a block-level LCS (`difflib.SequenceMatcher` over blank-line/heading blocks; `/tmp/rev86b/unioncheck2.py`), which
+separates a MOVED block (present elsewhere byte-identical — here the superseded mirror paragraph relocated into the merge entry) from
+an ABSENT one, and lists the few rewritten blocks (mirror tables, proposals paragraph, notes the other side extended in-line) for
+reading by hand: 4 unmatched against `main`, 8 against the approved tip, every one accounted for; a naive greedy in-order matcher
+cascades into hundreds of false "out of order" reports after the first moved block — use the LCS.*
 
 *Merge note (2026-11-22, written by the gcft-175 worker while merging `main` into the gcft-175 branch a second time:
 `main` @ `8b394a1`, `dc77f6d`, then `7e450d0`; union rule). `main`'s notes above come first, since they landed first, and
@@ -2905,6 +2977,14 @@ require the walker to find the gateway and `sorryAx` there (39 273 constants, bo
 quote both results in the entry. A "clean" closure without its control is unverified and must not be written into the
 inherited-debt figure. `#print axioms` remains the authority for axiom-cleanliness (per-module pre-computed axiom
 extension, `Lean/Util/CollectAxioms.lean`); the walk is only for *which modules* a proof reaches.
+*Recurred at the gcft-320 re-review (2026-11-23), and the control did its job: a fresh walker written from memory passed
+`ci.value?` without `(allowOpaque := true)` and reported the node's six names at 6 443 constants, `CFT` 0, `LocalClassFieldTheory` 0,
+`sorryAx` not reached — a figure that LOOKS like a clean inherited-debt result — while the positive control
+`FinitePlace.isArithFrobAt_frobenius` (sorried, `#print axioms` → `sorryAx`) also came back `sorryAx` not reached. That second `false`
+is the alarm: switching to `env.toKernelEnv` alone changed nothing (the elaborator's view already had the constants), the flag did —
+69 536 / 0 / 9 / not reached for the node, 71 396 / 48 / reached for the control (`/tmp/rev86b/Closure.lean`). Rule of thumb, in one
+line: a walk whose positive control does not reach `sorryAx` has not read a single theorem body; fix the walker before reading its
+clean result.*
 
 **A retirement route compiled in a plain scratch can fail inside a `module` file — Mathlib's own `module` files expose nothing
 by default, so a defeq through their definitions is not available to our `isDefEq` (gcft-125 review).** The gcft-123 review
@@ -3594,6 +3674,29 @@ move the two instances up, delete the inline `have`, keep the names. The same "a
 reuse wherever a `S.Nonempty` or `[Nonempty (Place K)]` hypothesis is currently threaded for no other reason (`IdeleNorm`'s
 `exists_forall_exists_mem_sUnits_abs_log_le` derives it from `hS₂ : S.Nonempty`; with the instance in Foundations the hypothesis can be
 dropped where it serves only this purpose).
+
+**`L_w^{G_w} = K_v` needs the surjection `G_w ↠ Gal(L_w/K_v)`, not the isomorphism — so the fixed points of the decomposition group,
+and with them `J_L^G = J_K`, hold for every field `K` (gcft-165 review).** The blueprint sketch of `thm:idele-invariants` says
+"`x_w ∈ (L_wˣ)^{G_w} = K_vˣ` (Galois theory of `L_w/K_v`)", and the natural reflex is `FinitePlace.decompositionGroupMulEquivGal`
+(gcft-148), which carries `[IsGlobalField K]` because its bijectivity is the count `#G_w = [L_w : K_v]`. The worker's
+`Place.mem_range_algebraMap_of_forall_completionEquivOfSMulEq` uses less: Mathlib's `IsGalois.mem_range_algebraMap_iff_fixed` (over the
+instance `Place.isGalois_completion`, any finite Galois `L / K` since gcft-150 dropped its unused binder) reduces "fixed by every `σ_w`,
+`σ ∈ G_w`" to "fixed by every `τ ∈ Gal(L_w/K_v)`" as soon as every `τ` IS some `σ_w` — and that is restriction plus density: at a finite
+place `σ := τ|_L ∈ G_w` (gcft-146's `restrictDecompositionGroup`, no count needed), and `τ = σ_w` because both are continuous and agree
+on the dense `L ⊆ L_w` (`DenseRange.equalizer`); at an infinite place `τ` is gcft-152's `σ̂`, which is `σ_w` by `rfl`
+(`Place.exists_completionEquivOfSMulEq_eq`). The shape to remember: when a node needs "the invariants are the base field", reach for
+Mathlib's `IsGalois.mem_range_algebraMap_iff_fixed` + a SURJECTION onto the local Galois group, not for the in-repo isomorphism; the
+statement then drops every hypothesis the isomorphism's count carries. The same lemma pair will serve `thm:idele-class-invariants`
+(gcft-167, through the exact sequence) and any later "`(…)^{G_w}`" computation at a place.
+
+**`DFunLike.ext` on a restricted product retires a `change` — never `Subtype.ext` + `change` to reach the components of an adèle
+(gcft-165).** `IsGlobalField.AdeleRing K` is Mathlib's `RestrictedProduct` and a `DFunLike`; an equality of adèles such as
+`σ • AdeleRing.map K L x = AdeleRing.map K L x` is `refine DFunLike.ext _ _ fun w => ?_`, after which the componentwise goal is closed by
+`rw` with the `rfl`-pins `AdeleRing.smul_apply` / `AdeleRing.map_apply` and the place-level lemmas. The worker's first draft had
+`Subtype.ext` + `change` (one soft site), retired before the review by this reshaping (`d986ade`) — a genuine removal, not a
+relocation onto another tactic. Companion to **`RestrictedProduct` bookkeeping has named Mathlib lemmas — do not `change` through
+`mulSingle`** (gcft-01 review): the two named `DFunLike` facts (`ext` to split, the `_apply` pins to compute) cover the adèle side as
+`mulSingle`'s lemmas cover the idèle side.
 
 ---
 
@@ -28081,7 +28184,2012 @@ adds NOTHING to it, re-walked by me on the reviewed HEAD (`/tmp/gcft207-scratch/
 helper `finite_setOf_mem_sUnits_norm_sUnitsLogEmbedding_le` has the same reach (65 580 constants, `CFT` 0, the same 12). The next review
 re-syncs this paragraph. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
 
+### 2026-11-23 — task gcft-320-contains-norm-subgroup (review of `847cb86` = the proof commit `7042e41` on task base `main` @ `aee7c6e` + the worker's merge `eac4b9c` of `main` @ `cc3a56c` (gcft-206-s-units-log-embedding + its ledger commit and review merge) + the notes commit `847cb86`; HEAD contained `main` @ `cc3a56c` at review start and `main` did NOT move during the review, so no reviewer merge (see **Merge**); verdict **approve**)
+
+**Scope.** Proof task for the node `def:contains-norm-subgroup` (Ch9 Reciprocity/existence, `Reciprocity/Existence.lean`): **a subgroup
+`H ≤ C_K` *contains a norm subgroup* if `N_{L/K} C_L ≤ H` for some finite separable `L/K`; upward closed, true for `C_K`, and it descends
+along norms from a finite separable `K'/K`** — a step of the proof of NSW (8.1.24) (the existence theorem), not a numbered statement in
+NSW, mirroring local-cft's `LocalField.ContainsNormSubgroup` / `.of_comap_norm` / `.exists_intermediateField`. One listed sorry filled,
+target −1 met: `IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.of_comap_norm`, statement byte-identical to the scaffold's (`mono`
+and `top` were already sorry-free). Route = the blueprint sketch: from `N_{L/K'} C_L ≤ N_{K'/K}⁻¹(H)` with `L ⊆ K'ˢᵉᵖ` finite over `K'`,
+`L/K` is finite separable (`Module.Finite.trans`, `Algebra.IsSeparable.trans`, through Mathlib's existing `IntermediateField.algebra'`
+`Algebra K ↥L` and `IsScalarTower K K' ↥L`), so it embeds into `Kˢᵉᵖ` over `K` (`IsSepClosed.lift`); `M := IntermediateField.normalClosure
+K ↥L Kˢᵉᵖ` is finite over `K` (`normalClosure.is_finiteDimensional`) and over `L` (`Module.Finite.of_restrictScalars_finite`), and
+`N_{M/K} = N_{K'/K} ∘ N_{L/K'} ∘ N_{M/L}` by two rewrites with the NEW sorry-free API **`IsGlobalField.IdeleGroup.norm_norm`** /
+**`IsGlobalField.IdeleClassGroup.norm_norm`** — transitivity of the idèlic norm in a tower `K ⊆ K' ⊆ L`, `N_{K'/K} (N_{L/K'} α) =
+N_{L/K} α`, on `J_L` (no global-field hypothesis, like `IdeleGroup.norm` itself) and on `C_L` (by `QuotientGroup.induction_on`). Proof of
+the `J_L` version at a place `v` of `K`: the places `w ∣ v` of `L` grouped by `u = w|_{K'}` (Mathlib's
+`Equiv.sigmaSubtypeFiberEquivSubtype` with `Place.comap_comap`, `Fintype.prod_equiv` with the sigma-side function given explicitly so that
+the proof obligation is `rfl`, `Fintype.prod_sigma`), `IdeleGroup.norm_apply` twice, `MonoidHom.map_finprod`, then Mathlib's
+`Algebra.norm_norm` for the completions `K_v ⊆ K'_u ⊆ L_w` under the repo's `Place.isScalarTower_completion` (`def:local-extension`) —
+the `LiesOver` instances are Prop, so the `algebraOfLiesOver` algebras agree whatever proof builds them, no diamond. PLACEMENT of the two
+helpers: `IdeleCohomology/GaloisAction.lean`, directly after `IdeleClassGroup.norm`, anchored `-- blueprint: def:idele-norm-map` and added
+to that node's `\lean{}` (17 → 19 names; the node stays `\leanok`, its statement and proof paragraphs extended by a transitivity
+sentence / paragraph) — NOT above their first user in `Reciprocity/Existence.lean`: the exception of the gcft-110 review ("a helper that an
+EARLIER declaration will need goes where that declaration can see it, and the task notes say so") applies, `SecondInequality/Basic.lean`
+(`thm:second-inequality-reduction`, gcft-242's tower argument) needing exactly this lemma; the task notes and the module docstring say so.
+Blueprint: `def:contains-norm-subgroup` gets `\leanok` on the statement and a NEW `proof` environment (`\leanok`, the descent sketch
+with the normal closure and `Theorem~\ref{thm:finite-ext-global}` for the global-field instances on `L` and `M`); `\uses{def:idele-norm-map,
+thm:finite-ext-global}` unchanged (both `\leanok`), `depends_on` unchanged. Files: `IdeleCohomology/GaloisAction.lean` (+58, incl. one
+`## Main statements` bullet and one `## Implementation notes` sentence), `Reciprocity/Existence.lean` (+39/−2, incl. a `## Main
+statements` bullet, an `## Implementation notes` paragraph and the docstring's proof sketch), `blueprint/src/content.tex` (+22/−1),
+`dashboard/upstream-suggestions.md` (S53's in-repo vocabulary and Retires-here bullets name the two lemmas; no new S-entry — they are
+in-repo API of the idèlic norm, Mathlib's `Algebra.norm_norm` already being the generic fact), `dashboard/SUMMARY.md`,
+`scripts/.sorry-baseline`, the task file (`status: complete`, 62 lines of `notes:`). No dependency proposal. `TechDebt.md` and
+`annotations.json` untouched by the worker.
+
+**Checks, with the PASS/FAIL line each.** (1) *Statement faithfulness to NSW* — **PASS.** The pinned header of `of_comap_norm` is byte for
+byte the scaffold's (`diff` of the statement lines against `main` empty; `#check` quoted in the mirror paragraph): `K K' : Type`, `K'/K`
+finite separable with `[IsGlobalField K']` (a Prop class, derivable by `thm:finite-ext-global`, so the extra instance argument is
+redundant but harmless — the scaffold's pinned form, exactly local-cft's hypothesis set plus the global-field instance `IdeleClassGroup
+K'` needs to be stated), the conclusion the blueprint's "descends along norms from finite separable `K'/K`" literally; `ContainsNormSubgroup`
+itself (unchanged, gcft-01) takes `L : IntermediateField K (SeparableClosure K)` finite — WLOG against the blueprint's "some finite
+separable `L/K`" (every finite separable extension embeds in `Kˢᵉᵖ`), stated in its docstring, and the shape local-cft's own
+`exists_intermediateField` reduces to. Nothing vacuous, weakened or type-degenerate: `ContainsNormSubgroup K H` is a genuine existential
+over norm groups, and the hypothesis `ContainsNormSubgroup K' (H.comap N_{K'/K})` is the honest one (the proof USES it). The two new
+helpers are TRUE standard statements with exactly the instances the three norms need (`[IsScalarTower K K' L]`, the three
+`FiniteDimensional`, the three `IsGlobalField` on `C`), no `IsGlobalField` on the `J_L` form — strictly as general as `IdeleGroup.norm`.
+NSW cited ((8.1.24); "not stated separately in NSW; standard" for transitivity, the honest citation). `\leanok` claimed on statement AND
+proof: justified — 4/4 node names + 2/2 helpers axiom-clean by my probe, `blueprint_dag_check.py --lean` OK with 110 `\leanok` nodes.
+(2) *Right stacks* — **PASS.** Mathlib's `IsSepClosed.lift`, `IntermediateField.normalClosure` (+ `normalClosure.algebra`,
+`.is_finiteDimensional`, its `IsScalarTower` instances), `Module.Finite.trans` / `.of_restrictScalars_finite`, `Algebra.IsSeparable.trans`,
+`Algebra.norm_norm`, `Equiv.sigmaSubtypeFiberEquivSubtype`, `Fintype.prod_equiv` / `prod_sigma` / `prod_congr`, `MonoidHom.map_finprod`,
+`QuotientGroup.induction_on`; in-repo `def:idele-norm-map` (`IdeleGroup.norm_apply`), `def:place-action` (`Place.comap_comap`),
+`def:local-extension` (`Place.isScalarTower_completion`, `Place.finite_comap_eq`), `thm:finite-ext-global`. The kernel closure of the six
+names contains **0 CFT_clean constants and 9 local-cft constants**, the latter the same nine marker-free constants of the gateway module
+`Foundations/AdicCompletion.lean` that `def:idele-norm-map` already reached at gcft-180 (through `thm:local-degree`); no dependency notion
+redefined, no second local theory — the mirror of local-cft's `of_comap_norm` is the GLOBAL statement on `C_K`, not a copy. (3) *Reference
+discipline* — **PASS.** NSW (8.1.24) in every docstring and the module's `## References` ("the proof of (8.1.24) is not in NSW"); the only
+other reference is local-cft's own `LocalField.ContainsNormSubgroup.of_comap_norm` / `exists_intermediateField` (a dependency, named as the
+pattern mirrored); the Mathlib names are named as what is used. (4) *Genuinely proved* — **PASS.** 6/6 `[propext, Classical.choice,
+Quot.sound]`; kernel closure 69 542 constants, `sorryAx` NOT reached (the pending-upstream gateway instance is NOT in the closure, so the
+node's `\leanok` needs no post-bump adoption — the task notes say so and my walk confirms it); no hypothesis smuggled (the header is the
+scaffold's); no `Classical.choice`-valued data (the theorem is a Prop; `IsSepClosed.lift` is used inside the proof of an existential, which
+is exactly where a choice belongs). (5) *Code quality* — **PASS at the upstream-ready bar.** 0 own-module warnings (gate), 0 lines over
+100 characters by character count in both touched modules; hygiene grep on the 93 added Lean lines clean (no `set_option`, `erw`,
+`change`, `convert`, `show`, `simp`, `native_decide`, `admit`, `axiom`, `unsafe`, `implemented_by`, `nolint`, `attribute [`,
+`Classical.choose`, `exact?`); the proofs are `rw`/`refine`/`exact` chains — no `simp` at all, so nothing fragile mid-proof; Mathlib
+naming (`norm_norm`, the exact name of Mathlib's field-norm transitivity, in the `IdeleGroup` / `IdeleClassGroup` namespaces;
+`of_comap_norm` as local-cft); docstrings on both new declarations with the proof idea and the NSW status, module docstrings updated in
+both files (`## Main statements`, `## Implementation notes`). `#lint` (6 named linters, then the default 15) on BOTH touched modules:
+**0 findings** in 12 + 74 declarations — no `unusedArguments` (every `FiniteDimensional` / `IsGlobalField` instance of the two helpers is
+consumed by a norm in the statement). The one instance hint, `let : Algebra ↥L ↥M := normalClosure.algebra K ↥L (SeparableClosure K)`,
+is Mathlib's own global instance named explicitly (no diamond); my probe `/tmp/rev86/probe_nolet.lean` reproduces the worker's
+obstruction (both `Module ↥L ↥M` and `Module.Finite ↥L ↥M` time out at 20000 `synthInstance` heartbeats without it), so the `let` is the
+honest alternative to a `set_option synthInstance.maxHeartbeats` strict marker — Part II postscript. (6) *Zero own-module warnings* —
+**PASS** (0; the 163 → 162 `declaration uses sorry` notices are the frontier). (7) *Dependency proposal* — none filed; `upstream/` holds
+`.gitkeep` only; `STATEMENT-HEADERS CHANGED` n/a. (8) *Task file* — `status: complete` is justified: the listed sorry gone, axiom-clean,
+gate PASS; the `notes:` are accurate against my runs (census 196 → 195 on the base, 193 → 192 on the merged tree; AXIOM SWEEP 2063 / 200;
+dag `--lean` 909 names = 282 + 627; the 6-name axiom list; the two instance observations, both reproduced by my probe).
+
+**Gate.** `GLOBAL-CFT GATE PASS` on the reviewed HEAD `847cb86` (`/tmp/gcft320-review-gate.log`: `Build completed successfully (11012
+jobs)`, 0 `error:`, census 192 ≤ 192, dashboard fresh/agreeing (192; 0 open proposals), aggregator complete, `AXIOM SWEEP PASS — 2063
+project decls scanned, 200 use sorryAx` (= `main` @ `cc3a56c`'s 2061 / 201 + 2 constants − 1 `sorryAx` user), anchoring OK, naming lint
+OK, own-module warnings 0 / 162 notices, 0 strict sites, pins `cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0`); `git status`
+clean after the run (its `dashboard/SUMMARY.md` is the committed one byte for byte). `blueprint_dag_check.py --lean` OK (224 nodes, 110
+`\leanok` = 44 + 66, 909 names resolve, 253 NEW names realised, critical-path depth 33); `blueprint_uses_walk.py`: 0 real unreachable
+pairs (the standing 5 artifacts; FAIL line = the pre-existing 7 upstream names).
+
+**Mirror.** Re-synced above to the reviewed HEAD (= the final tree): **192** sorries / **37** files (`main` @ `cc3a56c`'s 193 − 1),
+`Reciprocity.Existence` 11 → **10**; strict 0; soft 4 in 1 file (unchanged); proposals 0; dependency rows unchanged (both ledgers re-read
+at the pins, same figures).
+
+**Debt added.** Strict: **none** (0 → 0; every class 0). Soft: **none** (`annotations.json` = `main`'s). Lint: **none** (0 findings on
+both modules). Instance hints: **one** `let`-bound canonical instance (not a marker class; recorded in Part II as the pattern to prefer
+over `synthInstance.maxHeartbeats`). **Removed.** None — neither touched module carries a marker of any class, nothing to retire; no
+declaration carrying a marker was touched. **Net delta.** strict 0 / soft 0 / inherited 0 (markers) — repo-wide inherited figure
+unchanged (369 CFT_clean markers at 361 sites, the gcft-282 union).
+
+**Frontier.** 196 → **195** on the proof commit (−1: `Reciprocity.Existence` 11 → 10), **193 → 192** on the reviewed HEAD (which contains
+`main` @ `cc3a56c`); 163 → 162 sorried declarations. `def:contains-norm-subgroup` closed and `\leanok` (110 `\leanok` nodes). Left in the
+module, by node: `thm:existence-reduction-prime` 1 (gcft-321), `thm:existence-kummer` 1 (gcft-322), `thm:existence-artin-schreier` 1
+(gcft-323), `thm:existence` 4 (`exists_range_norm_eq` 1, `normGroupOrderIso` 3 — gcft-324), `thm:norm-group-connected-component` 1
+(gcft-326), `thm:artin-map-injective-mod-D` 2 (gcft-327); `Reciprocity` directory 20 → **19** (`ArtinMap` 7, `NormGroups` 2 unchanged).
+
+**Inherited.** The kernel closure of the node's four names + the two helpers: 69 542 constants, **`CFT` 0, `LocalClassFieldTheory` 9**
+(the gateway module `Foundations/AdicCompletion.lean`'s `residueFieldEquivAdicCompletion` family — the same nine as `def:idele-norm-map`'s
+closure at gcft-180, inherited through `IdeleGroup.norm` → `thm:local-degree`; the module re-grepped at the pin: 0 markers of any class,
+0 `change`/`convert`), own 451 in nine modules, `sorryAx` not reached. Inherited debt of the node: **0 markers / 0 sites, dependency reach
+9 marker-free constants** — the contribution leans on no dependency seam and could not have avoided the reach (it is the norm's own).
+
+**Merge.** `git merge-base --is-ancestor main HEAD` TRUE at review start (the worker had merged `main` @ `cc3a56c` as `eac4b9c`, resolving
+the two generated files on the merged tree — the baseline 192 and the dashboard are the merged tree's, re-verified by my gate run) and
+re-checked TRUE before the verdict: `main` still `cc3a56c`, so NO reviewer merge this time and the reviewed HEAD is the final tree; the
+`git diff main...HEAD` is exactly this task's seven files (the two Lean modules, the blueprint, S53, the two generated files, the task
+file). The sync is re-checked once more after this ledger commit before the verdict.
+
+**Lessons.** (a) A `let`-bound canonical instance (`normalClosure.algebra K ↥L Kˢᵉᵖ`) retires a would-be `synthInstance.maxHeartbeats`
+before it is written: when the timeout names a goal whose Mathlib instance you can name, name it — no marker, no diamond, and the
+reviewer can confirm both the obstruction and the identity of the instance by probe (Part II postscript). (b) Mirroring a dependency's
+argument across a change of carrier (`L : Type` in local-cft → `L : IntermediateField K' K'ˢᵉᵖ` here) means keeping the CARRIER's existing
+instances (`IntermediateField.algebra'`, the tower), not re-creating the dependency's `toAlgebra` set-up, which would double the
+`Algebra K ↥L` instances; the worker's probe found the doubling pushes later searches over budget. (c) Transitivity of a place-indexed
+product over fibres is Mathlib's `Equiv.sigmaSubtypeFiberEquivSubtype` + `Fintype.prod_sigma`, with the sigma-side function of
+`Fintype.prod_equiv` written out so that the compatibility proof is `rfl` — this avoided the two `change`s of the worker's first draft
+(the task notes record the retirement), a soft-marker-free regrouping lemma worth copying for `thm:second-inequality-reduction`'s towers.
+(d) Helper placement: a general lemma that an EARLIER chapter will need goes with the API it belongs to (here the norm's module, anchored
+to the norm's `\leanok` node), and both the task notes and the module docstring must say so — the gcft-110 exception, applied cleanly.
+
+*The superseded sync, kept verbatim (the gcft-206 review's *Last synced* paragraph — `main` @ `cc3a56c`'s — replaced in the mirror by this
+review's paragraph; its figures are also in the gcft-206 entry's **Mirror**).*
+
+*Last synced: 2026-11-23 by the reviewer at the review of `gcft-206-s-units-log-embedding` (verdict approve), on the FINAL merged tree =
+the reviewed HEAD `0ca519a` (= the proof commit `607e84e` on task base `main` @ `06beb72` + the notes commit `c1aa52b` + the worker's
+merge `82caefe` of `main` @ `1c6c9db` (gcft-147-decomposition-card + its ledger commit and review merge) + the notes commit `c8aff54` +
+the docstring commit `0ca519a`) + this reviewer's ONE merge commit `b3e3319` of `main` @ `aee7c6e` (gcft-180-idele-norm-map + its ledger
+commit), made BEFORE this ledger commit because `git merge-base --is-ancestor main HEAD` was already FALSE at review start (gcft-180 had
+landed between the worker's sync and the review). Conflicts in the two generated files only (`dashboard/SUMMARY.md` regenerated,
+`scripts/.sorry-baseline` re-set on the merged tree: −3 here against gcft-180's −8); `TechDebt.md` (untouched by the worker),
+`dashboard/upstream-suggestions.md` (this task's S12 row + section bullet, `main`'s S53 row + section), `blueprint/src/content.tex`
+(different nodes) and the gcft-180 task file auto-merged; NO `.lean` conflict (`main`'s Lean change `IdeleCohomology/GaloisAction.lean`
+(+427), which this branch's only Lean change `FirstInequality/SUnitsHerbrand.lean` (+141/−8) IMPORTS and was rebuilt on, with its 31
+dependents); no conflict marker left in any file (`^<<<<<<< `, `^=======$`, `^>>>>>>> ` whole-line on the five touched files, `git diff
+--check`); the `git diff main` of the merged tree is exactly this task's six files. Regenerated by the merged-tree gate's `python3
+dashboard/generate.py`: the committed `dashboard/SUMMARY.md` is its output byte for byte (check 2b; `git status` clean after the run) and
+differs from `main` @ `aee7c6e`'s only in the total (196 → **193** sorries; **37** files on both; 56 modules scanned) and in the two
+`FirstInequality.SUnitsHerbrand` rows (5 → **2**: the task's three listed sorries, `IsGlobalField.sUnitsLogEmbedding`'s two proof
+obligations and `IsGlobalField.sUnitsLogEmbedding_smul`). `python3 scripts/sorry_census.py --set-baseline` = **193** = 196 (`main` @
+`aee7c6e`) − 3 (the worker's branch had 202 = 205 (`main` @ `06beb72`) − 3, re-set to 201 at its merge `82caefe` of `main` @ `1c6c9db`,
+where the two generated files CONFLICTED — −3 against gcft-147's −1 — and were regenerated / re-set on the merged tree; re-set to 193 by
+the reviewer at the merge above); **163** sorried declarations (the gate's notice count; the reviewed HEAD had 166 = `main` @ `1c6c9db`'s
+168 − 2 declarations) — the proof tasks merged so far fall 369 → 193 anchored sorries (the gcft-180 paragraph, superseded, itemised them
+through gcft-180 (−8); then **gcft-206 −3**). `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS` twice (my runs:
+`/tmp/gate_000084.log` on the reviewed HEAD `0ca519a`, which contained `main` @ `1c6c9db`: `Build completed successfully (11012 jobs)`,
+0 `error:`, census 201 ≤ 201, dashboard fresh and agreeing (201; 0 open proposals), aggregator complete, `AXIOM SWEEP PASS — 2038 project
+decls scanned, 211 use sorryAx` (`main` @ `1c6c9db` 2029 / 213: + 9 constants = the six new declarations and three compiler auxiliaries, − 2
+`sorryAx` users = the two proved declarations), anchoring OK, naming lint OK, **own-module warnings 0** with 166 `declaration uses sorry`
+notices, `debt tracking OK: 0 strict site(s)`, pins `cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0`; and
+`/tmp/rev84/gate-merged.log` on the FINAL merged tree `b3e3319`: `Build completed successfully (11012 jobs)` — `GaloisAction` rebuilt
+(5.7s), `SUnitsHerbrand` rebuilt on it (2.2s) with the 31 downstream modules —, 0 `error:`, census **193** ≤ 193, dashboard fresh and
+agreeing (193; **0** open proposals), aggregator complete, `AXIOM SWEEP PASS — 2061 project decls scanned, 201 use sorryAx` (= `main` @
+`aee7c6e` + 9 / − 2, this task's delta), anchoring OK, naming lint OK, own-module warnings 0 with 163 notices, 0 strict sites, pins
+unchanged). `#print axioms` by my own probe (`/tmp/rev84/Axioms.lean`, run on the reviewed HEAD AND re-run on the merged tree after its
+build) on the node's eight sorry-free `\lean{}` names (`IsGlobalField.sUnitsLogEmbedding`, `sUnitsLogEmbedding_apply`,
+`sUnitsLogEmbedding_smul`, `Place.normalizedAbs_algebraMap_of_smul_eq`, `FinitePlace.normalizedAbs_algebraMap_of_smul_eq`,
+`FinitePlace.natCard_residueField_of_smul_eq`, `NumberField.InfinitePlace.mult_smul`,
+`NumberField.InfinitePlace.nnNorm_algebraMap_completion_of_smul_eq`): 8/8 `[propext, Classical.choice, Quot.sound]`; the ninth name
+`isZLattice_sUnitsLogLattice` stays sorried (gcft-207), so the node correctly carries NO `\leanok`. `#check` of the two pinned headers on
+this tree = the scaffold's byte for byte (the `git diff 1c6c9db..0ca519a` of the statement lines is empty — only `:= sorry` → proofs;
+`sUnitsLogEmbedding_smul : ∀ (K L : Type) [Field K] [Field L] [Algebra K L] [IsGlobalField L] [FiniteDimensional K L] (T : Finset (Place
+L)) (σ : Gal(L/K)) (x : Lˣ) (w : ↥T) (hw : σ⁻¹ • ↑w ∈ T), sUnitsLogEmbedding L T (Additive.ofMul (σ • x)) w = sUnitsLogEmbedding L T
+(Additive.ofMul x) ⟨σ⁻¹ • ↑w, hw⟩`). `python3 scripts/blueprint_dag_check.py --lean` → OK on the reviewed HEAD (224 nodes, 108 `\leanok`
+= 44 + 64 = `main` @ `1c6c9db`'s; 886 names) and on the FINAL merged tree (224 nodes, **109** `\leanok` = **44** reused upstream + **65**
+proved in-repo = `main` @ `aee7c6e`'s (gcft-180's `def:idele-norm-map`); all 903 `\leanok` names resolve, 282 reused + 621 proved in-repo
+axiom-clean; the 257 NEW names of to-prove nodes all realised; the 4 info-line ready-nodes `thm:finite-place-local-field`,
+`thm:isUnramified-compare`, `thm:idele-class-ray-class`, `def:global-dirichlet-density` still waiting for the operator's post-bump
+adoption sweep). `python3 scripts/blueprint_uses_walk.py` (on the reviewed HEAD's build): `unreachable node pairs: 5 (0 real, 5 aux-cache
+artifacts)` = `main`'s standing five, its FAIL line the pre-existing 7 upstream `\lean{}` names absent from the probe environment; the
+node's new proof `\uses{def:idele-galois-action, thm:adele-discrete-cocompact}` are exact (`FinitePlace.valuation_apply_of_smul_eq` /
+`NumberField.InfinitePlace.apply_eq_of_smul_eq` are anchored at the former, `AbsoluteValue.Completion.norm_algebraMap` at the latter;
+both `\leanok`, so the task's `depends_on` is unchanged). **Strict 0** (every class 0; `annotations.json` identical to `main`'s —
+gcft-124's three soft keys only). **Soft 4 in 1 file** (`Foundations.IdeleNorm` 4, gcft-124's, routed to gcft-326 at the gcft-325
+review; gcft-206 adds none: diff hygiene re-grepped on the 141 added Lean lines — no `set_option`, `erw`, `change`, `convert`, `show`,
+`native_decide`, `admit`, `sorryAx`, `axiom`, `unsafe`, `implemented_by`, `nolint`, `attribute [`, `implicit_reducible`,
+`Classical.choose`, `respectTransparency`, `maxHeartbeats`, `decide`, `exact?`; the three `simp only [explicit list]` are terminal
+(`map_zero'`, `FinitePlace.normalizedAbs_algebraMap_of_smul_eq`) or followed by one `exact` (`map_add'`); 0 lines over 100 characters by
+character count (the whole module too — `awk length` over-counts the UTF-8 docstrings, re-checked in Python); 2 `sorry` sites left in the
+module = the dashboard's 2 = `isZLattice_sUnitsLogLattice` (gcft-207) + `herbrandG_sUnitsRep` (gcft-208)) — and the module carries 0
+markers of any class, nothing to retire. `#lint only unusedArguments docBlame simpNF explicitVarsOfIff unusedHavesSuffices simpComm in
+GlobalClassFieldTheory.FirstInequality.SUnitsHerbrand` (`/tmp/rev84/lint.out`, re-run on the merged tree): **1 finding, new** —
+`unusedArguments` on `IsGlobalField.sUnitsLogEmbedding_smul`, argument 7 `[FiniteDimensional K L]`, a hypothesis of the SCAFFOLD's pinned
+statement (gcft-01) that the proof does not need (the `Place L` action and `|σ x|_{σ v} = |x|_v` hold for any `Gal(L/K)`); dropping it is
+a strict generalisation, not a weakening — a PR-time adjustment like gcft-152's `[FiniteDimensional K L]` (M15), **routed to
+gcft-208-herbrand-s-units**, the node's consumer and the last task of the pre-split (drop the instance there, or gcft-207 if it touches
+the declaration first; `#lint` must then show 0); the default 15 linters: the same single finding; 0 `simpNF` on the new `@[simp] rfl`
+pin `sUnitsLogEmbedding_apply`. Proposals: **0** open (gcft-206 files none; `upstream/` empty). Dependency rows unchanged (pins not
+moved: cft `79ff3682`, localClassFieldTheory `06df5981`, mathlib `6c9a0a07`); both dependency ledgers re-read at the pins at this review
+— CFT_clean (`TechDebt.md` ends with three `### G45.` headings; `dashboard/SUMMARY.md` 792 strict / 431 `respectTransparency` (4
+upstream-mirrored) / 170 `erw` / 33 `maxHeartbeats` / 2 synth `maxHeartbeats` / 1688 soft `change`), local-cft (0 sorries / 0 strict / 6
+soft `convert` sites in 3 modules under 5 `annotations.json` keys). **Inherited debt: unchanged at `main`'s repo-wide figure (369
+CFT_clean markers at 361 sites, the gcft-282 union)** — gcft-206 adds NOTHING to it, re-walked by me on the reviewed HEAD AND the merged
+tree (`/tmp/rev84/closure.lean`, the gcft-147 walker re-pointed at `FirstInequality.SUnitsHerbrand`): the kernel closure of the node's
+eight sorry-free declarations is **44 514 constants, `CFT` 0, `LocalClassFieldTheory` 0, own 208 in eight modules (`Foundations.Place`
+140, `Foundations.LocalFieldAtPlace` 17, `Foundations.IdeleNorm` 16, `Galois.PlacesOver` 13, `FirstInequality.SUnitsHerbrand` 11,
+`Foundations.GlobalField` 6, `IdeleCohomology.GaloisAction` 4, `Foundations.StrongApproximation` 1), `sorryAx` NOT reached** — identical
+on both trees. The 16 `IdeleNorm` constants reached are the `normalizedAbs` API only (`FinitePlace.normalizedAbs` + `_mul`/`_one`/
+`_ne_zero`/`natCard_residueField_ne_zero`, `Place.normalizedAbs` + its three by-cases lemmas and match auxiliaries): NONE of the module's
+four soft-marked declarations (`RestrictedProduct.isCompact_forall_mem`, `isCompact_setOf_normalizedAbs_le`, `compactSpace_absValueOne`)
+is in the closure, so the node's inherited debt is **0 markers / 0 sites** with a dependency REACH of 0 constants — the first node of
+Ch4 to close with no CFT_clean or local-cft constant in its kernel closure at all (the `LocalFieldAtPlace` reach is
+`FinitePlace.finite_residueField`, in-repo). The next review re-syncs this paragraph. See the `Dependencies` block of
+`dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
+
+### 2026-11-23 — merge of `main` @ `662f96b` (gcft-148-decomposition-equiv-local-galois, gcft-207-s-units-log-lattice, gcft-166-idele-class-ses + their ledger and review-merge commits) into the approved gcft-320 branch (merge-conflict resolution by the gcft-320 worker after the orchestrator's merge of the branch into `main` failed; not a review)
+
+**Why.** The gcft-320 review (the entry above; verdict approve) left the branch at `2216502` (the reviewed HEAD `847cb86` + the ledger
+commit `2216502`; no reviewer merge — `main` had stayed at `cc3a56c` throughout that review). Before the orchestrator merged it, `main`
+moved to `f26eedc` — the gcft-148 review (the proof commit `886352f` on task base `main` @ `1c6c9db`, the worker's merges `2e51a9e` of
+`main` @ `aee7c6e` and `138baf6` of `main` @ `cc3a56c`, the docstring/S11 commit `d8d1e69`, the notes commit `5deb45a`, the ledger commit
+`f26eedc`) — and `git merge` of `2216502` into `main` stopped on `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`.
+While this session resolved that merge, `main` moved twice more: to `271cc83` — the gcft-207 review (the proof commit `c866855` on task
+base `main` @ `cc3a56c`, the worker's merge `5254a78` of `main` @ `f26eedc`, the notes commit `518d73d`, the ledger commit `271cc83`) —
+and to `662f96b` — the gcft-166 re-review (the approved branch: the proof commit `1ab314d` on task base `main` @ `77eae64`, its
+first-review merges and ledger commit `e2178b4`, the worker's merge-race merges `210393d` of `main` @ `aee7c6e` and `579f87c` of `main` @
+`cc3a56c`; then the re-review's ledger commit `5bdd5ec` and the re-reviewer's merge `662f96b` of `main` @ `271cc83`). The two earlier
+resolutions — against `f26eedc` (committed locally as `1c40951` + the notes commit `fe443da`) and against `271cc83` (committed locally as
+`ea0508a`), NEITHER published, each reaching `GLOBAL-CFT GATE PASS` on its tree (census 188 ≤ 188 with `AXIOM SWEEP PASS — 2072 / 180`;
+census 187 ≤ 187 with `2074 / 179`) — were discarded, their scripts and texts kept as the template, and the merge redone against
+`662f96b`, so that ONE merge commit takes the latest `main` (`git merge-base --is-ancestor main HEAD` re-checked before the commit). The
+same three files conflicted every time. (Merging a newer `main` on top of an earlier resolution instead would have walked into Part II's
+**Identical ±n moves of the generated files merge silently to the WRONG number …**: `git merge-tree` of `fe443da` with `271cc83` — base
+`f26eedc`, both sides moving `scripts/.sorry-baseline` and the dashboard total 189 → 188 — keeps 188 without a conflict where the merged
+tree has 187; against `2216502` the pair conflicts outright, and it is regenerated either way.) No `.lean` conflict: `main`'s Lean changes
+since `cc3a56c` are gcft-148's `Galois/DecompositionGroup.lean`, which `IdeleCohomology/GaloisAction.lean` publicly imports, gcft-207's
+`FirstInequality/SUnitsHerbrand.lean`, which publicly imports `GaloisAction`, and gcft-166's edits to `GaloisAction` ITSELF — the module
+this branch adds its two transitivity lemmas to — which auto-merged: gcft-166's hunks are a `## Main statements` bullet, an `##
+Implementation notes` paragraph and the `IdeleClassGroup.shortComplex` section, this branch's a `## Main statements` bullet, an `##
+Implementation notes` sentence and the two lemmas after `IdeleClassGroup.norm` at the end of the file, and the `git diff main` of the
+module is exactly this branch's three hunks. Lake recompiled `DecompositionGroup`, the merged `GaloisAction`, `SUnitsHerbrand`,
+`Reciprocity/Existence.lean` and everything else downstream (green, 11012 jobs, 0 own-module warnings), and the names of this node and of
+the three `main` nodes were re-probed on the final tree (axiom-clean, see the *Sync addendum*); `blueprint/src/content.tex` (gcft-148's
+`thm:decomposition-equiv-local-galois`, gcft-207's `thm:s-units-log-lattice` and gcft-166's `def:idele-class-ses` vs this task's
+`def:idele-norm-map` `\lean{}` list and transitivity paragraph and `def:contains-norm-subgroup`), `dashboard/upstream-suggestions.md`
+(gcft-148's S11, gcft-207's S8 and gcft-166's S12 edits vs this task's S53 bullets) and the three `main` task files auto-merged;
+`dashboard/annotations.json`, `upstream/` and the pin files are identical on both sides.
+
+**Resolution.**
+
+- `dashboard/SUMMARY.md`, `scripts/.sorry-baseline` — conflicted outright (`main` 184, the branch 192); regenerated / re-set on the merged
+  tree after `lake build` (**183** = 184 − 1), never hand-merged; the regenerated dashboard differs from `main`'s only in the total and
+  the two `Reciprocity.Existence` rows (11 → **10**).
+
+- `dashboard/upstream-suggestions.md`, `blueprint/src/content.tex`, `IdeleCohomology/GaloisAction.lean` — auto-merged, checked: the `git
+  diff` against `main` is exactly this task's S53 bullets, its two blueprint nodes and its three module hunks, the `git diff` against
+  `2216502` exactly the three `main` tasks' edits. gcft-320 takes no S- or M-number; gcft-148's M46 and gcft-207's M32 (c) stand.
+
+- This file, by the union rule (Part II, **A merge race between two approved proof tasks …** (ii), and **A review entry's merge recipe is
+  the union rule …**); four conflict regions. (1) Mirror paragraph: `main`'s *Last synced* paragraph (the gcft-166 re-review's) kept
+  verbatim, followed by this worker's labelled *Sync addendum*; the gcft-320 review's *Last synced* paragraph (on its reviewed HEAD
+  `847cb86`, frontier 192) is superseded — its figures are in the gcft-320 entry above (**Mirror**), and its text is kept verbatim at the
+  end of this entry, so that the entry's "Re-synced above" and "quoted in the mirror paragraph" still resolve. (2) Mirror rows and the
+  proposals paragraph: the frontier row is `main`'s with the gcft-320 review's edits re-applied for this tree — a token-level three-way
+  merge of the two rows against `cc3a56c`'s, the two sides' edits disjoint except the total and the baseline prefix, which were written by
+  hand (total → **183**; the chain's new first link "= 184 on `main` @ `662f96b` − 1 at gcft-320 (the gcft-320 worker's merged tree, not a
+  review; …)", then `main`'s gcft-166, gcft-207 and gcft-148 links verbatim); the other edits stand as each side wrote them (`main`'s
+  `Galois.DecompositionGroup` **2**, `Galois` **5** and `Archimedean` clauses of gcft-148, `FirstInequality` **11** with its
+  `SUnitsHerbrand` clause of gcft-207 and the densest `IdeleCohomology.GaloisAction` **12** and per-directory `IdeleCohomology` **30** of
+  gcft-166; the review's densest `Reciprocity.Existence` **10** and per-directory `Reciprocity` **19** with its `Existence` clause); the
+  per-directory figures sum to the dashboard's 183 in 37 files. The two dependency rows: each side had appended its own reviews to the
+  same re-read list at the same pins and figures (`main` "… gcft-206, gcft-148, gcft-166 and gcft-207 reviews and the gcft-166 re-review",
+  the branch "… gcft-206 and gcft-320 reviews"); their union "the gcft-147, gcft-180, gcft-206, gcft-148, gcft-166, gcft-207 and gcft-320
+  reviews and the gcft-166 re-review, same figures" is written, gcft-207's `Foundations/AdicCompletion.lean` clause of the local-cft row
+  kept; nothing else in the rows differs. The proposals paragraph (re-synced by the gcft-320 review and by `main`'s gcft-207 review and
+  gcft-166 re-review): `main`'s gcft-166 re-sync, with the gcft-320 review's sync ("on the reviewed HEAD `847cb86`, which already
+  contained `main` @ `cc3a56c`") inserted in its "previously at" history in time order (after the gcft-207 review's, before the gcft-206
+  review's) and gcft-320 appended to its "file no proposal" list; true of this tree (**0** open). The soft row is common to both. (3)–(4)
+  Part III: `main`'s gcft-148 review entry, the `---` `main` has after it, `main`'s gcft-207 review entry and its four gcft-166 entries
+  (review, the worker's two merge entries, re-review), then the gcft-320 review entry (landing order), then this entry. The gcft-148 and
+  gcft-320 entries both end with the gcft-206 review's *Last synced* paragraph, which each kept verbatim when its own sync replaced it;
+  git matched that shared tail once, so it stands twice in the result, byte-identical, at the end of each entry as each entry wrote it
+  (`main`'s gcft-207 and gcft-166 entries end with their own kept texts, as `main` has them). Auto-merged, checked: Part II — `main`'s
+  gcft-148 postscript to **`LiesOver` transports (`h.comap_eq ▸ …`, `obtain rfl := h.comap_eq`) are a maintenance seam, not debt …**, its
+  note **When the natural isomorphism lives downstream, prove the property by base change …**, gcft-207's note **When the blueprint sketch
+  splits NF/FF, look first for the in-repo uniform tool …**, gcft-166's postscript *Recurred at the gcft-166 re-review …* to
+  **Re-reviewing a merge-race resolution: what is new evidence, what carries over, and how to check the ledger merge …** and its note **A
+  proof task's helper instances land where the protocol puts them …** where `main` has them, the gcft-320 review's postscript to
+  **Mathlib's deliberately non-global instances go in an in-proof `let` …** where the branch has it; Part IV — `main`'s M15 postscript,
+  M46 and M32's (c) (gcft-166 and gcft-320 add no M-entry).
+
+- Checked by script (`/tmp/gcft320-merge4/unioncheck.py`: blocks split on blank lines, a Markdown heading (`^#{1,6} `) always opening a
+  block; each parent's block list matched against the result's in sequence by `difflib.SequenceMatcher`): all 1779 blocks of `main` @
+  `662f96b` but four are in the result byte-identical and in `main`'s order — the four are the mirror table (the frontier row), the
+  dependency table and the proposals paragraph (the unions above) and the Part II note **Mathlib's deliberately non-global instances go in
+  an in-proof `let` …** (all 13 of `main`'s lines kept in order: the gcft-320 review's 12-line postscript, auto-merged inside it); all
+  1729 blocks of the branch's `2216502` but eight are in the result byte-identical and in the branch's order — the eight are the
+  superseded *Last synced* paragraph (moved, byte-identical, to the end of this entry), the mirror table, the dependency table, the
+  proposals paragraph, the Part II note **Re-reviewing a merge-race resolution …** (all 29 of the branch's lines kept in order: gcft-166's
+  8-line postscript, auto-merged inside it) and the three blocks in which a `main` review extended a line (gcft-148's postscripts to the
+  Part II note **`LiesOver` transports …** and to M15, gcft-207's (c) and Status edit in M32), which stand as `main` has them; the 13
+  blocks of the result outside both parents' sequences are the *Sync addendum*, the mirror table, the dependency table, the proposals
+  paragraph and this entry (heading, **Why.**, **Resolution.**, four bullets, the kept-sync preamble, the kept sync); no conflict marker
+  is left (`^<<<<<<< `, `^=======$`, `^>>>>>>> ` with `re.M`).
+
+*The superseded sync, kept verbatim* (the gcft-320 review's "Last synced" paragraph on its reviewed HEAD `847cb86`, replaced in the mirror
+by `main`'s gcft-166 re-review paragraph and the *Sync addendum*; the gcft-320 entry above cites it as "Re-synced above" and as "the
+mirror paragraph"):
+
+*Last synced: 2026-11-23 by the reviewer at the review of `gcft-320-contains-norm-subgroup` (verdict approve), on the reviewed HEAD
+`847cb86` = the proof commit `7042e41` on task base `main` @ `aee7c6e` + the worker's merge `eac4b9c` of `main` @ `cc3a56c`
+(gcft-206-s-units-log-embedding + its ledger commit and review merge; conflicts in the two generated files only, regenerated / re-set by
+the worker on the merged tree, 192 = 193 − 1; `TechDebt.md` untouched by the branch, `blueprint/src/content.tex` (different nodes),
+`dashboard/upstream-suggestions.md` (S12 `main`'s, S53 this task's) and the gcft-206 task file auto-merged; no `.lean` conflict) + the
+notes commit `847cb86`. `git merge-base --is-ancestor main HEAD` was TRUE at review start AND re-checked TRUE before the verdict
+(`main` did not move during this review: still `cc3a56c`), so NO reviewer merge was needed and the reviewed HEAD is the final tree.
+Regenerated by the gate's `python3 dashboard/generate.py` (my run): the committed `dashboard/SUMMARY.md` is its output byte for byte
+(check 2b; `git status` clean after the run) and differs from `main` @ `cc3a56c`'s only in the total (193 → **192** sorries; **37** files
+on both; 56 modules scanned) and in the two `Reciprocity.Existence` rows (11 → **10**: the task's one listed sorry,
+`IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.of_comap_norm`). `python3 scripts/sorry_census.py --set-baseline` = **192** = 193
+(`main` @ `cc3a56c`) − 1 (the proof commit alone: 195 = 196 (`aee7c6e`) − 1; re-set to 192 at the worker's merge); **162** sorried
+declarations (the gate's notice count = `main`'s 163 − 1) — the proof tasks merged so far fall 369 → 192 anchored sorries (the gcft-206
+paragraph, superseded and kept verbatim at the end of this review's Part III entry, itemises them through gcft-206 (−3); then
+**gcft-320 −1**). `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS` (my run, `/tmp/gcft320-review-gate.log`, on the reviewed
+HEAD `847cb86`: `Build completed successfully (11012 jobs)`, 0 `error:`, census 192 ≤ 192, dashboard fresh and agreeing (192; 0 open
+proposals), aggregator complete, `AXIOM SWEEP PASS — 2063 project decls scanned, 200 use sorryAx` (`main` @ `cc3a56c` 2061 / 201: + 2
+constants = the two new transitivity lemmas, − 1 `sorryAx` user = the proved declaration; the worker's figures reproduced), anchoring OK,
+naming lint OK, **own-module warnings 0** with 162 `declaration uses sorry` notices, `debt tracking OK: 0 strict site(s)`, pins
+`cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0`). `#print axioms` by my own probe (`/tmp/rev86/Axioms.lean`) on the node's
+four `\lean{}` names and the two new helpers (`IsGlobalField.IdeleClassGroup.ContainsNormSubgroup`, `.mono`, `.top`, `.of_comap_norm`,
+`IsGlobalField.IdeleGroup.norm_norm`, `IsGlobalField.IdeleClassGroup.norm_norm`): 6/6 `[propext, Classical.choice, Quot.sound]`; kernel
+closure of the six by my own walker (`/tmp/rev86/closure.lean`, the gcft-147 walker re-pointed at the root module): **69 542 constants,
+`CFT` 0, `LocalClassFieldTheory` 9, `sorryAx` NOT reached**, own 451 in nine modules (`Foundations.Place` 203, `Galois.PlacesOver` 114,
+`Foundations.AdeleRing` 59, `IdeleCohomology.GaloisAction` 31, `Reciprocity.Existence` 14, `Foundations.WeakApproximation` 12,
+`Foundations.SUnits` 8, `Foundations.LocalFieldAtPlace` 5, `Foundations.GlobalField` 5) — the 9 local-cft constants are the SAME nine as
+at gcft-180 (`residueFieldEquivAdicCompletion` + its six `_proof_n` auxiliaries, `residue_comp_algebraMap_adicCompletionIntegers_surjective`,
+`ker_residue_comp_algebraMap_adicCompletionIntegers`, all in the gateway module `Foundations/AdicCompletion.lean`, reached through
+`def:idele-norm-map` → `thm:local-degree`), a module re-grepped at the pin at this review for every marker class and for
+`change`/`convert`: **0** — so the node's inherited debt is **0 markers / 0 sites** with a dependency REACH of 9 marker-free constants.
+Statement faithfulness re-established by the same probe: the pinned header of `of_comap_norm` is byte for byte the scaffold's (`diff` of
+the statement lines against `main` empty; `#check`: `∀ {K : Type} [Field K] [IsGlobalField K] {K' : Type} [Field K'] [Algebra K K']
+[IsGlobalField K'] [FiniteDimensional K K'] [Algebra.IsSeparable K K'] {H : Subgroup (IdeleClassGroup K)}, ContainsNormSubgroup K'
+(Subgroup.comap (IdeleClassGroup.norm K K') H) → ContainsNormSubgroup K H`), and the two new helpers state
+`N_{K'/K} (N_{L/K'} α) = N_{L/K} α` on `J_L` (no global-field hypothesis, like `IdeleGroup.norm` itself) and on `C_L`, under
+`[IsScalarTower K K' L]` and the three `FiniteDimensional` instances the three norms need. `python3 scripts/blueprint_dag_check.py --lean`
+→ OK (224 nodes, **110** `\leanok` = **44** reused upstream + **66** proved in-repo = `main` @ `cc3a56c`'s 109 + `def:contains-norm-subgroup`;
+all 909 `\leanok` names resolve, 282 reused + 627 proved in-repo axiom-clean; the 253 NEW names of to-prove nodes all realised; the 4
+info-line ready-nodes `thm:finite-place-local-field`, `thm:isUnramified-compare`, `thm:idele-class-ray-class`,
+`def:global-dirichlet-density` still waiting for the operator's post-bump adoption sweep). `python3 scripts/blueprint_uses_walk.py`:
+`unreachable node pairs: 5 (0 real, 5 aux-cache artifacts)` = `main`'s standing five (no new pair for `def:contains-norm-subgroup` →
+`def:idele-norm-map`), its FAIL line the pre-existing 7 upstream `\lean{}` names absent from the probe environment. **Strict 0** (every
+class 0; `annotations.json` identical to `main`'s — gcft-124's three soft keys only). **Soft 4 in 1 file** (`Foundations.IdeleNorm` 4,
+gcft-124's, routed to gcft-326 at the gcft-325 review; gcft-320 adds none: diff hygiene re-grepped on its 93 added Lean lines — no
+`set_option`, `erw`, `change`, `convert`, `show`, `simp`, `native_decide`, `admit`, `sorryAx`, `axiom`, `unsafe`, `implemented_by`,
+`nolint`, `attribute [`, `implicit_reducible`, `Classical.choose`, `respectTransparency`, `maxHeartbeats`, `decide`, `exact?`; the proofs
+are `rw`/`refine`/`exact` chains, not one `simp`; 0 lines over 100 characters by character count in both touched modules; 16 + 10 `sorry`
+sites left in the two modules = the dashboard's 16 + 10). `#lint only unusedArguments docBlame simpNF explicitVarsOfIff
+unusedHavesSuffices simpComm` and the default 15 linters on BOTH touched modules (`/tmp/rev86/lint.lean`): **0 findings** (12 + 74
+declarations). The one instance hint in the proof — `let : Algebra ↥L ↥M := normalClosure.algebra K ↥L (SeparableClosure K)` — names
+Mathlib's own global instance (`Mathlib/FieldTheory/Normal/Closure.lean:181`, `noncomputable instance algebra`), so there is no diamond;
+my probe `/tmp/rev86/probe_nolet.lean` CONFIRMS the worker's obstruction: without it, `Module ↥L ↥M` and `Module.Finite ↥L ↥M` time out
+at the default 20000 `synthInstance` heartbeats — the `let` is the honest cure for a `set_option synthInstance.maxHeartbeats` marker that
+was never written (Part II postscript at **Mathlib's deliberately non-global instances go in an in-proof `let` …**). Proposals: **0** open
+(gcft-320 files none; `upstream/` holds `.gitkeep` only). Dependency rows unchanged (pins not moved: cft `79ff3682`, localClassFieldTheory
+`06df5981`, mathlib `6c9a0a07` = `scripts/.dependency-pins`); both dependency ledgers re-read at the pins at this review — CFT_clean
+(`TechDebt.md` ends with three `### G45.` headings; `dashboard/SUMMARY.md` 792 strict / 431 `respectTransparency` (4 upstream-mirrored) /
+170 `erw` / 33 `maxHeartbeats` / 2 synth `maxHeartbeats` / 1688 soft `change`), local-cft (0 sorries / 0 strict / 6 soft `convert` sites
+in 3 modules; latest Part III entries the 2026-11-22 PR entries for `local-cft/0001` and `0003`). **Inherited debt: unchanged at `main`'s
+repo-wide figure (369 CFT_clean markers at 361 sites, the gcft-282 union)** — gcft-320 adds NOTHING to it (closure `CFT` 0; the 9
+local-cft constants reached are marker-free, above). The next review re-syncs this paragraph. See the `Dependencies` block of
+`dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
+
+### 2026-11-23 — task gcft-320-contains-norm-subgroup (RE-REVIEW after the merge-race bounce, of `4efd0c1` = the approved tip `2216502` (the reviewed `847cb86` + the first review's ledger commit) + the worker's ONE merge commit `630d6cc` of `main` @ `662f96b` (gcft-148-decomposition-equiv-local-galois, gcft-207-s-units-log-lattice, gcft-166-idele-class-ses + their ledger and review-merge commits), made after the orchestrator's merge of the approved branch into `main` @ `f26eedc` stopped on three bookkeeping files, + the notes commit `4efd0c1`; HEAD contained `main` @ `662f96b` at review start and `main` did NOT move during the re-review, so no reviewer merge (see **Merge**); verdict **approve**)
+
+**Scope.** The same contribution as the gcft-320 review (the entry two above): the proof task for `def:contains-norm-subgroup` (Ch9
+Reciprocity/existence, `Reciprocity/Existence.lean`) — **`H ≤ C_K` contains a norm subgroup descends along the norm of a finite
+separable `K' / K`** (a step of the proof of NSW (8.1.24), mirroring local-cft's `LocalField.ContainsNormSubgroup.of_comap_norm`),
+proved as the blueprint's descent (embed `L ⊆ K'ˢᵉᵖ` into `Kˢᵉᵖ` over `K`, take the normal closure `M`, `N_{M/K} = N_{K'/K} ∘ N_{L/K'}
+∘ N_{M/L}`), with the two sorry-free transitivity lemmas `IsGlobalField.IdeleGroup.norm_norm` / `IdeleClassGroup.norm_norm` anchored to
+`def:idele-norm-map` in `IdeleCohomology/GaloisAction.lean`. The Lean is the approved Lean, checked patch-to-patch (the mirror
+paragraph above): `Existence.lean`'s `+`/`-` lines against `main` = those of the approved tip against `main`; `GaloisAction.lean`'s
+three hunks against `main` = those of the approved tip against the task base `cc3a56c`; and `git diff 2216502 HEAD -- '*.lean'`
+(+393/−25 in `Galois/DecompositionGroup.lean`, `FirstInequality/SUnitsHerbrand.lean`, `GaloisAction.lean`) = `git diff cc3a56c main --
+'*.lean'` line for line — the merge brought in `main`'s Lean and nothing else; `annotations.json`, the pin files, `upstream/`
+(`.gitkeep`) and the root aggregator identical to `main`'s; the only other files in `git diff main...HEAD --stat` are this task's
+(`blueprint/src/content.tex` — the two nodes; `dashboard/upstream-suggestions.md` — the S53 bullets; the two generated files; the task
+file; this ledger). Why a full re-review: a re-review is a review (Part II, **Re-reviewing a merge-race resolution …**), the module
+the helpers live in now also holds gcft-166's `shortComplex` section and imports gcft-148's rebuilt `DecompositionGroup`, and every
+content check is cheap on a cached build — all of them were re-run from scratch on `4efd0c1`, none carried over.
+
+**Checks, with the PASS/FAIL line each.** (1) *Statement faithfulness to NSW* — **PASS.** The pinned header of
+`IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.of_comap_norm` is `main`'s byte for byte (`git show main:… | grep -A5` against
+the tree: identical lines 90–94 ↔ 104–108, `:= sorry` → `:= by`); `#check` on `4efd0c1`: `∀ {K : Type} [Field K] [IsGlobalField K] {K'
+: Type} [Field K'] [Algebra K K'] [IsGlobalField K'] [FiniteDimensional K K'] [Algebra.IsSeparable K K'] {H : Subgroup
+(IdeleClassGroup K)}, ContainsNormSubgroup K' (H.comap (IdeleClassGroup.norm K K')) → ContainsNormSubgroup K H` — the node's
+"descends along norms from finite separable `K'/K`"; `K K' : Type`; `ContainsNormSubgroup` (gcft-01, unchanged) quantifies over `L :
+IntermediateField K (SeparableClosure K)` finite — the `SeparableClosure` carrier; no NF/FF split arises (the statement is uniform;
+`IsGlobalField.of_finiteDimensional` supplies `L` and `M`); `inv` is not involved. The helpers: `IdeleGroup.norm_norm : … [IsScalarTower
+K K' L] [FiniteDimensional K K'] [FiniteDimensional K' L] [FiniteDimensional K L] (α : IdeleGroup L), norm K K' (norm K' L α) = norm K L
+α` (no global-field hypothesis, like `IdeleGroup.norm`) and `IdeleClassGroup.norm_norm` with the three `IsGlobalField` instances the
+three class-group norms need — exactly `N_{K'/K} ∘ N_{L/K'} = N_{L/K}`, "not stated separately in NSW; standard" in the docstrings and
+the node; the redundant-looking `[FiniteDimensional K L]` is the instance `norm K L` is stated with (Prop, no diamond). The blueprint:
+`def:contains-norm-subgroup` `\leanok` on statement and proof is earned (4/4 + 2/2 axiom-clean, below; DAG `--lean` OK with 113 `\leanok`
+nodes = `main`'s 112 + this one); `def:idele-norm-map`'s `\lean{}` list carries the two helpers (19 names) and stays `\leanok`, its
+transitivity sentence and proof paragraph match the Lean. (2) *Right stacks* — **PASS.** Mathlib's `IsSepClosed.lift`,
+`IntermediateField.normalClosure` (+ `normalClosure.algebra`, `normalClosure.is_finiteDimensional` via `inferInstance`),
+`Module.Finite.trans` / `of_restrictScalars_finite`, `Algebra.IsSeparable.trans`, `IsScalarTower.of_algHom`, `Algebra.norm_norm`,
+`Equiv.sigmaSubtypeFiberEquivSubtype`, `Fintype.prod_equiv` / `prod_sigma` / `prod_congr`, `MonoidHom.map_finprod`,
+`QuotientGroup.induction_on`; in-repo `IdeleGroup.norm_apply` (`def:idele-norm-map`), `Place.comap_comap` (`def:place-action`),
+`Place.isScalarTower_completion` and `Place.finite_comap_eq` (`def:local-extension`). Kernel closure of the six names (my walker,
+`/tmp/rev86b/Closure.lean`, WITH its positive control): 69 536 constants, `CFT` **0**, `LocalClassFieldTheory` **9** — the
+`residueFieldEquivAdicCompletion` family of local-cft's gateway module `Foundations/AdicCompletion.lean`, reached through
+`IdeleGroup.norm` → `thm:local-degree` exactly as at gcft-180 / the first gcft-320 review (69 542 on `847cb86`; the merged tree's
+rebuilt auxiliaries account for the −6), the module re-grepped at the pin: 0 markers of any class — `sorryAx` NOT reached; control
+`FinitePlace.isArithFrobAt_frobenius` → 71 396 / 48 local-cft constants incl. the gateway instance / `sorryAx` reached. No dependency
+notion redefined, no second local theory, nothing of CFT_clean reached (a pre-cohomological node). (3) *Reference discipline* —
+**PASS.** NSW (8.1.24) in the module's `## References` and the descent's docstring ("not in NSW; mirrors local-cft's …" — the
+dependency named as the pattern), NSW VIII §1 for the norm; Mathlib names named as used; nothing lifted from another formalisation.
+(4) *Genuinely proved* — **PASS.** `#print axioms` (`/tmp/rev86b/Axioms.lean`): `ContainsNormSubgroup`, `.mono`, `.top`,
+`.of_comap_norm`, `IdeleGroup.norm_norm`, `IdeleClassGroup.norm_norm` = 6/6 `[propext, Classical.choice, Quot.sound]`; the
+pending-upstream gateway instance is NOT in the closure (above), so the `\leanok` needs no post-bump adoption; the theorem is a Prop
+(no `Classical.choice`-valued data — `IsSepClosed.lift` is used inside the proof of an existential, where a choice belongs); the
+hypotheses are the scaffold's. Not a hard node (spine §3 lists none here). (5) *Code quality* — **PASS at the upstream-ready bar.**
+`rw`/`refine`/`exact` chains, no `simp` at all; hygiene grep on the 93 added Lean lines clean (no `set_option`, `erw`, `change`,
+`convert`, `show`, `native_decide`, `admit`, `axiom`, `unsafe`, `implemented_by`, `nolint`, `attribute [`, `implicit_reducible`,
+`Classical.choose`, `exact?`, `decide`); 0 lines over 100 characters by character count in both modules; docstrings on both helpers and
+the descent (proof idea + NSW status); module docstrings extended in both files (`## Main statements`, `## Implementation notes`,
+coherent after the auto-merge with gcft-166's paragraphs); Mathlib naming (`norm_norm`, `of_comap_norm`); `#lint` (6 named linters,
+then the default 15) **0 findings** in 77 + 12 declarations (`/tmp/rev86b/Lint.lean`); the one instance hint `let : Algebra ↥L ↥M :=
+normalClosure.algebra K ↥L (SeparableClosure K)` is Mathlib's own global instance named explicitly (the first review reproduced the
+20000-heartbeat obstruction by probe; Part II postscript at **Mathlib's deliberately non-global instances go in an in-proof `let` …**),
+not a marker. (6) *Zero own-module warnings* — **PASS** (0; 155 `declaration uses sorry` notices = the frontier). (7) *Debt* —
+**PASS.** Strict 0, soft 0 added, `annotations.json` identical to `main`'s; neither touched module carries a marker, nothing to
+retire; inherited 0 markers / 0 sites (below). (8) *Dependency proposal* — none (`upstream/` holds `.gitkeep` only);
+`STATEMENT-HEADERS CHANGED` not applicable. (9) *The worker's merge itself* — **PASS.** `git merge-base --is-ancestor main HEAD` TRUE;
+the Lean patch-to-patch identities above; the two generated files regenerated / re-set on the merged tree (183 = 184 − 1; the gate's
+regeneration reproduces the committed dashboard byte for byte); `blueprint/src/content.tex` against `main`: only the two nodes;
+`dashboard/upstream-suggestions.md` against `main`: only the S53 bullets; this file by the union rule, checked by my own block-level
+LCS against BOTH parents (`/tmp/rev86b/unioncheck2.py`): `main` @ `662f96b` 1779 blocks / 4 unmatched (the frontier row, the
+dependency table, the proposals paragraph — the unions — and the Part II note **Mathlib's deliberately non-global instances …**, all
+13 of `main`'s lines kept with the gcft-320 postscript inside it); the approved tip `2216502` 1729 blocks / 8 unmatched (the gcft-320
+review's *Last synced* paragraph — MOVED, byte-identical, to the end of the merge entry — the same three mirror blocks, and the four
+blocks `main` had extended in-line: **`LiesOver` transports …**, **Re-reviewing a merge-race resolution …**, M15, M32 — each present as
+`main` has it); all 232 headings of `main` and all 226 of the branch present and in order (HEAD 234 = `main`'s + the gcft-320 review
+entry + the merge entry); 0 conflict markers (`^<<<<<<< `, `^=======$`, `^>>>>>>> `), `git diff --check` clean; the worker's mirror
+edits read by hand — the frontier row's total, baseline chain, densest `Reciprocity.Existence` 10 and per-directory `Reciprocity` 19
+agree with the regenerated dashboard, the per-directory figures sum to 183, the dependency rows and the proposals paragraph are the
+unions they claim to be, and the *Sync addendum* is labelled as a worker's merge, not a review. The worker's figures (183, 2080 / 177,
+155 notices, 113 = 44 + 69, 937 names, 6/6 clean, 4 / 8 unmatched blocks) all reproduced by my runs. (10) *Task notes honesty* —
+**PASS**: the revision-session notes describe the three attempts, the one published merge, each file's resolution, the
+`merge-tree` observation and the merged-tree validation exactly as found; `status: complete` stands; the two `depends_on` tasks
+(gcft-180, gcft-105) are `status: complete`.
+
+**Gate (my run, `/tmp/rev86b/gate.log`, on the reviewed HEAD `4efd0c1`).** `GLOBAL-CFT GATE PASS` — `Build completed successfully
+(11012 jobs)` (a replay: the committed build is the worker's merged-tree build), 0 `error:`, census **183** ≤ 183, dashboard fresh and
+agreeing (183; 0 open proposals), aggregator complete, `AXIOM SWEEP PASS — 2080 project decls scanned, 177 use sorryAx` (= `main` @
+`662f96b`'s 2078 / 178 + this task's 2 constants − 1 `sorryAx` user), anchoring OK, naming lint OK, own-module warnings 0 with 155
+notices, `debt tracking OK: 0 strict site(s)`, pins `cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0`; `git status` clean
+after the run. `python3 scripts/blueprint_dag_check.py --lean` OK (224 nodes, 113 `\leanok` = 44 + 69, 1175 `\lean{}` names, all 937
+`\leanok` names resolve and are axiom-clean, 238 NEW names realised, depth 33, the 6 info-line ready-nodes = `main`'s).
+
+**Reviewer's own checks (reproduced, not read).** (a) `/tmp/rev86b/Axioms.lean`: `#print axioms` × 6 (+ control), `#check` × 3. (b)
+`/tmp/rev86b/Closure.lean`: the kernel-closure walk with its positive control (and the type-only draft it replaced — Part II,
+**A kernel-closure walk is evidence only with a POSITIVE CONTROL …**, *Recurred*). (c) `/tmp/rev86b/Lint.lean`: `#lint` 0 findings,
+both modules, 6 then 15 linters. (d) Diff hygiene on the 93 added Lean lines; whole-module line lengths by character count. (e)
+The three patch-to-patch identities (`bash -c` with process substitution: `diff <(git diff … | grep '^[+-]' …) <(…)`). (f)
+`/tmp/rev86b/unioncheck2.py` (block LCS against both parents) and the heading-set check; conflict-marker grep; `git diff --check`.
+(g) The mirror's per-directory sum re-derived from `dashboard/SUMMARY.md` by script (183). (h) Both dependency ledgers and dashboards
+re-read at the pins; `scripts/.dependency-pins` = `lake-manifest.json`. (i) `blueprint_dag_check.py --lean` (`/tmp/rev86b/dag.log`).
+
+**Mirror.** Re-synced above on the reviewed HEAD (= the final tree) from the gate's regeneration (byte-identical to the committed
+`SUMMARY.md`): sorry frontier **183** / **37** files (`main` @ `662f96b` 184 / 37; `Reciprocity.Existence` 11 → **10**; `Reciprocity`
+directory 20 → **19**), baseline **183**, strict **0**, soft **4** in 1 file (gcft-124's, unchanged), proposals **0**; `Dependencies`:
+cft `79ff3682` 792 strict / 431 `respectTransparency` (4 upstream-mirrored, 427 removable), localClassFieldTheory `06df5981` 0 / 0 / 0
+(6 soft `convert` under 5 keys), mathlib `6c9a0a07` — pins unchanged, both ledgers re-read (CFT_clean ends with three `### G45.`
+headings; its `SUMMARY.md` 792 / 431 / 170 `erw` / 33 `maxHeartbeats` / 1688 soft `change`; local-cft's latest Part III entries the
+2026-11-22 PR entries for `local-cft/0001` and `0003`). `main`'s gcft-166 re-review *Last synced* paragraph and the worker's *Sync
+addendum* (in the mirror at review start) are superseded by this re-review's paragraph and kept verbatim below; the frontier row's
+gcft-320 clause now records this re-review's confirmation; the dependency rows and the proposals paragraph gain the re-review.
+
+**Debt added.** None (strict 0, soft 0; `annotations.json` unchanged). **Removed.** None to remove (neither module carries a marker;
+no marked declaration touched). **Net delta.** Strict 0 → 0; soft 4 → 4; inherited 0 → 0 for this node (repo-wide figure unchanged);
+sorries 184 → **183** on the merged tree against `main` @ `662f96b` (193 → 192 at the first review against `cc3a56c`; 196 → 195 against
+the task base `aee7c6e`; the task's −1, its target); 156 → 155 sorried declarations. **Frontier.** `Reciprocity.Existence` 11 → **10**;
+left there, by node (re-counted at this re-review): `thm:existence-reduction-prime` 1 — gcft-321, `thm:existence-kummer` 1 — gcft-322,
+`thm:existence-artin-schreier` 1 — gcft-323, `thm:existence` 4 (`exists_range_norm_eq` 1, `normGroupOrderIso` 3) — gcft-324,
+`thm:norm-group-connected-component` 1 — gcft-326, `thm:artin-map-injective-mod-D` 2 — gcft-327; `ArtinMap` 7, `NormGroups` 2
+unchanged. `def:contains-norm-subgroup` is `\leanok` (statement and proof), correctly; `def:idele-norm-map` keeps its `\leanok` with
+19 names. Downstream unblocked: gcft-321 (`thm:existence-reduction-prime`, whose statement uses the descent) and, through the
+transitivity lemmas, gcft-242's towers in `SecondInequality/Basic.lean`. **Inherited.** 0 markers / 0 sites for the node (closure `CFT`
+0 / `LocalClassFieldTheory` 9 marker-free constants of the gateway module — the norm's own reach since gcft-180, not avoidable and not
+debt); repo-wide figure unchanged at 369 CFT_clean markers at 361 sites (the gcft-282 union). **Dependency pins seen:** cft
+`79ff3682002c`, localClassFieldTheory `06df5981f6ba`, mathlib `6c9a0a07bbbc` = `scripts/.dependency-pins`. **`STATEMENT-HEADERS
+CHANGED`:** n/a (no proposal).
+
+**Merge.** None by the reviewer: `git merge-base --is-ancestor main HEAD` TRUE at review start (`main` @ `662f96b`, merged by the
+worker as `630d6cc`) and re-checked TRUE before the verdict after this ledger commit; the reviewed HEAD `4efd0c1` is the final tree.
+**Part IV:** no new M-entry (the transitivity lemmas are in-repo vocabulary of S53; Mathlib's `Algebra.norm_norm` is the generic
+fact). **Part II:** two *Recurred* addenda — to **Re-reviewing a merge-race resolution …** (the redo-from-tip road, the `merge-tree`
+hazard, the block-LCS upgrade of the line-set check) and to **A kernel-closure walk is evidence only with a POSITIVE CONTROL …** (the
+control caught my type-only draft).
+
+**Lessons learnt / where the difficulty lies (actionable).** (1) *The bounce again cost a round and changed no Lean:* three tasks
+landed on `main` between the first review's sync (`cc3a56c`) and the orchestrator's merge; the worker's resolution was clean and
+every figure reproduced. The one thing that would shorten these rounds is structural, not behavioural — the three bookkeeping files
+conflict on every pair of concurrent proof tasks by construction (a single shared total, a single mirror paragraph) — so until the
+operator changes that, the worker's and reviewer's sync discipline (merge `main` as the LAST step, re-check before the verdict) is
+the whole mitigation, and it was followed here. (2) *A redo-from-tip merge is reviewed exactly like stacked merges:* patch-to-patch
+on the Lean, regeneration on the generated files, union by block LCS on this file — the recipe did not need to know which road the
+worker took. (3) *The positive control is not optional* (Part II addendum): my own first walker would have written a clean inherited-debt
+figure that was unverified; the control's second `false` is what sent me back to the `allowOpaque` flag. (4) *Helper placement
+exception used well:* the transitivity lemmas sit with the norm's API under the norm's `\leanok` node because an EARLIER chapter needs
+them — the gcft-110 exception, stated in the task notes AND the module docstring; a reviewer looking for them above their first user
+in `Existence.lean` should read the docstring first.
+
+*The superseded syncs, kept verbatim* (the mirror head's two paragraphs this re-review's *Last synced* replaces: `main`'s gcft-166
+re-review paragraph, then the gcft-320 worker's *Sync addendum*; the first's figures are also in the gcft-166 re-review entry's
+**Mirror**, the second's in the merge entry above):
+
+*Last synced: 2026-11-23 by the reviewer at the RE-REVIEW of `gcft-166-idele-class-ses` after the merge-race bounce (verdict
+approve), on the reviewed HEAD `579f87c` = the approved tip `e2178b4` (the reviewed `75e9ed4` + the first review's merges
+`b01e3cb` of `main` @ `683c164` and `6be439d` of `main` @ `d6963b1` + its ledger commit) + the worker's TWO merge commits
+`210393d` (of `main` @ `aee7c6e`: gcft-203-s-units-rep, gcft-172-s-idele-rep, gcft-164-idele-galois-action-continuous,
+gcft-147-decomposition-card, gcft-180-idele-norm-map + their ledger and review-merge commits) and `579f87c` (of `main` @
+`cc3a56c`: gcft-206-s-units-log-embedding + its ledger and review-merge commits), made after the orchestrator's merge of the
+approved branch into `main` @ `1d3a4cb` stopped on `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`; `git
+merge-base --is-ancestor main HEAD` TRUE at review start (`main` @ `cc3a56c`), FALSE at the re-check after this re-review's ledger
+commit `5bdd5ec`: `main` had moved to `f26eedc` (gcft-148-decomposition-equiv-local-galois + its ledger commit) and, while that
+merge was being resolved, to `271cc83` (gcft-207-s-units-log-lattice + its ledger and review-merge commits) — the first
+in-progress merge was aborted and ONE merge of `main` @ `271cc83` made by the reviewer AFTER the ledger commit, as the merge
+commit that carries this paragraph's final figures; conflicts in the four bookkeeping files only — `TechDebt.md` (union rule, see
+the re-review's Part III entry, **Merge**), `dashboard/upstream-suggestions.md` (the S11 / S12 index rows: `main`'s S11 as
+gcft-148 left it, this task's S12), `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` (both sides had moved them by different
+amounts — −4 here, gcft-148's −4 + gcft-207's −1 on `main`; regenerated / re-set on the merged tree after `lake build`, never
+hand-merged) — while `blueprint/src/content.tex` (different nodes) and the gcft-148 / gcft-207 task files auto-merged and NO
+`.lean` conflicted (`main`'s Lean changes `Galois/DecompositionGroup.lean` (gcft-148, +190, which
+`IdeleCohomology/GaloisAction.lean` imports publicly and was rebuilt on) and `FirstInequality/SUnitsHerbrand.lean` (gcft-207,
+downstream); this branch's `IdeleCohomology/GaloisAction.lean` only). The worker's two merges audited: ONE `.lean` conflict in
+all, the module docstring of `IdeleCohomology/GaloisAction.lean` (gcft-164's continuity paragraph and this task's
+idèle-class-sequence paragraph appended at the same place in `## Implementation notes`; both kept, "is then exact" → "is exact") —
+the task's Lean patch against `main` (`git diff main HEAD -- …GaloisAction.lean`, 114 lines) differs from the approved patch (`git
+diff d6963b1 e2178b4 -- …`, 114 lines) ONLY in context lines and that re-wrap, hunk headers stripped: every declaration
+byte-identical to the approved ones; `dashboard/annotations.json`, the pin files, `upstream/` (`.gitkeep` only) and
+`GlobalClassFieldTheory.lean` identical to `main`'s; `git diff main...HEAD --stat` = this task's seven files (`GaloisAction.lean`
++69/−9, `blueprint/src/content.tex` +19/−2, `dashboard/upstream-suggestions.md` +16/−3 — S12 row, bullet, Retires-here and Status,
+unions with `main`'s clauses kept —, `dashboard/SUMMARY.md`, `scripts/.sorry-baseline`, the task file, `TechDebt.md`); no conflict
+marker in any file; the line-set check of the `TechDebt.md` merge against its parents: versus `main` @ `cc3a56c` 4 misses (the
+frontier row, the two dependency rows, the proposals paragraph — all mirror blocks, each `main`'s with the gcft-166 clauses
+added), versus the approved tip `e2178b4` 6 (the same four + two Part II base lines that `main` had extended with gcft-164's /
+gcft-172's *Recurred* sentences, both present in `main`'s longer form), versus the first merge `210393d` 42 (its *Sync addendum*,
+re-synced by the worker's second merge, + the same four) — no Part II / Part III line lost. The committed `dashboard/SUMMARY.md`
+is the merged-tree gate's `python3 dashboard/generate.py` output byte for byte (check 2b; `git status` clean after my run) and
+differs from `main` @ `271cc83`'s only in the total (188 → **184** sorries; **37** files on both; 56 modules scanned) and in the
+two `IdeleCohomology.GaloisAction` rows (16 → **12**: the task's four listed sorries — the three proof obligations of
+`IdeleClassGroup.shortComplex` and `shortComplex_shortExact`); on the bounced tree `579f87c` it was 193 → 189 against `main` @
+`cc3a56c`, the same two rows. `scripts/.sorry-baseline` = **184** = 188 (`main` @ `271cc83`) − 4 (re-set by the reviewer at the
+merge; the worker's re-set was 189 = 193 − 4 on `cc3a56c`, the first review's 213 = 217 − 4 on `d6963b1`); **156** sorried
+declarations (the gate's notice count; `main` 158) — the proof tasks merged so far fall 369 → 184 anchored sorries (the gcft-207
+paragraph, superseded and kept verbatim at the end of this re-review's Part III entry, itemises them through gcft-207 (−1); then
+**gcft-166 −4**). `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS` twice (my runs): on the bounced tree `579f87c`
+(`/tmp/gcft166-review-gate.log`: `Build completed successfully (11012 jobs)`, 0 `error:`, census 189 ≤ 189, dashboard fresh and
+agreeing (189; 0 open proposals), aggregator complete, `AXIOM SWEEP PASS — 2067 project decls scanned, 199 use sorryAx` (`main` @
+`cc3a56c` 2061 / 201: + 6 constants = the three new helpers and the auxiliaries of the filled `shortComplex`; − 2 `sorryAx` users
+= the two filled declarations), anchoring OK, naming lint OK, own-module warnings 0 with 161 `declaration uses sorry` notices,
+`debt tracking OK: 0 strict site(s)`, pins `cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0`) and on the MERGED tree
+(`/tmp/gcft166-rereview/gate-merged.log`: `Build completed successfully (11012 jobs)` — `Galois.DecompositionGroup`,
+`IdeleCohomology.GaloisAction`, `FirstInequality.SUnitsHerbrand` and their dependents rebuilt —, 0 `error:`, census **184** ≤ 184,
+dashboard fresh and agreeing (184; **0** open proposals), aggregator complete, `AXIOM SWEEP PASS — 2078 project decls scanned, 178
+use sorryAx` (`main` @ `271cc83` 2072 / 180: + 6 / − 2, this task's delta), anchoring OK, naming lint OK, **own-module warnings
+0** with 156 `declaration uses sorry` notices, `debt tracking OK: 0 strict site(s)`, pins unchanged). Every content check of the
+first review re-run from scratch on `579f87c`, not carried over, and `#print axioms` / the closure walk re-run once more on the
+merged tree after its build (same output) (Part II, **Re-reviewing a merge-race resolution …**): `#print axioms` by my own probe
+(`/tmp/gcft166-rereview/Axioms.lean`) on ALL 5 `\lean{}` names of `def:idele-class-ses` (`IdeleClassGroup.shortComplex`,
+`shortComplex_shortExact`, `Place.instNonempty`, `AdeleRing.instNontrivial`, `IdeleGroup.unitEmbedding_injective`): 5/5 `[propext,
+Classical.choice, Quot.sound]`, positive control the sorried `IdeleGroup.galRepInvariantsEquiv` → `sorryAx`; `#check` of the five
+= the scaffold's two pinned headers and the three helpers as the first review recorded them (`shortComplex : (K L : Type) → [Field
+K] → [Field L] → [Algebra K L] → [IsGlobalField L] → ShortComplex (Rep ℤ Gal(L/K))`; `Place.instNonempty : ∀ (K : Type) [Field K]
+[IsGlobalField K], Nonempty (Place K)`; `AdeleRing.instNontrivial : ∀ (K : Type) [Field K] [Nonempty (Place K)], Nontrivial
+(AdeleRing K)`; `unitEmbedding_injective : ∀ (K : Type) [Field K] [IsGlobalField K], Function.Injective ⇑(IdeleGroup.unitEmbedding
+K)`); the complex's three objects `rfl` to `Rep.ofAlgebraAutOnUnits K L`, `IdeleGroup.galRep K L`, `IdeleClassGroup.galRep K L`
+and its two maps `rfl` on elements to `Additive.ofMul (unitEmbedding L x)` and `Additive.ofMul (QuotientGroup.mk x)`; `Gal(L/K) =
+(L ≃ₐ[K] L)` by `rfl`; instance search finds `Nonempty (Place F)` for `[NumberField F]` and `Nontrivial (AdeleRing F)` for
+`[IsGlobalField F]`. `python3 scripts/blueprint_dag_check.py --lean` → OK on the bounced tree
+(`/tmp/gcft166-rereview/dag-lean.log`: 224 nodes, 110 `\leanok` = 44 reused upstream + 66 proved in-repo = `main` @ `cc3a56c`'s
+109 + `def:idele-class-ses`; 1163 `\lean{}` names; all 908 `\leanok` names resolve, 282 reused + 626 proved in-repo axiom-clean;
+the 255 NEW names of to-prove nodes all realised; depth 33) and on the MERGED tree (`/tmp/gcft166-rereview/dag-lean-merged.log`:
+224 nodes, **112** `\leanok` = **44** reused upstream + **68** proved in-repo = `main` @ `271cc83`'s 111 + `def:idele-class-ses`;
+1173 `\lean{}` names; all 931 `\leanok` names resolve, 282 reused + 649 proved in-repo axiom-clean; the 242 NEW names of to-prove
+nodes all realised; depth 33; 6 info-line ready-nodes — `thm:finite-place-local-field`, `thm:isUnramified-compare`,
+`thm:arch-herbrand`, `def:place-inv`, `thm:idele-class-ray-class`, `def:global-dirichlet-density`; the 4 info-line ready-nodes
+`thm:finite-place-local-field`, `thm:isUnramified-compare`, `thm:idele-class-ray-class`, `def:global-dirichlet-density` still
+waiting for the operator's post-bump adoption sweep); the node's `\uses` re-checked (`def:idele-galois-action`,
+`def:galois-units-rep` on the statement; `def:global-field`, `def:finite-place-intrinsic`, `thm:place-action-transitive` on the
+proof — the owners of `IsGlobalField.out`, `HeightOneSpectrum.toFinitePlace`, `FinitePlace.exists_comap_eq`, all `\leanok`); the
+task's four `depends_on` (gcft-162, gcft-163, gcft-103, gcft-142) all `status: complete`. **Strict 0** (every class 0;
+`annotations.json` identical to `main`'s — gcft-124's three soft keys only). **Soft 4 in 1 file** (`Foundations.IdeleNorm` 4,
+gcft-124's, routed to gcft-326; gcft-166 adds none: diff hygiene re-grepped on the 69 added Lean lines — no `set_option`, `erw`
+(the one textual hit is "otherwise" in a docstring), `change`, `convert`, `show`, `simp` (none at all), `native_decide`, `admit`,
+`sorryAx`, `axiom`, `unsafe`, `implemented_by`, `nolint`, `attribute [`, `implicit_reducible`, `Classical.choose`,
+`respectTransparency`, `maxHeartbeats`, `decide`, `exact?`; 0 lines over 100 characters by character count, the whole 1275-line
+module; 12 `sorry` sites left in the module = the dashboard's 12 = 4 + 4 + 4 over `thm:idele-invariants` (gcft-165),
+`thm:idele-class-invariants` (gcft-167), `def:idele-class-transition` (gcft-291)) — and the module carries 0 markers of any class,
+nothing to retire. `#lint only unusedArguments docBlame simpNF explicitVarsOfIff unusedHavesSuffices simpComm in
+GlobalClassFieldTheory.IdeleCohomology.GaloisAction` (`/tmp/gcft166-rereview/Lint.lean`): **0 errors in 75 declarations** (58 at
+the first review; the module grew with gcft-164's and gcft-180's additions, still 0). Proposals: **0** open (gcft-166 files none;
+`upstream/` empty since the pin bump). Dependency rows unchanged (pins not moved since the bump: cft `79ff3682`,
+localClassFieldTheory `06df5981`, mathlib `6c9a0a07`; both = their mirrors' `origin/main`, `/tmp/global-cft/mirrors/cft.git` and
+`lcft.git`, seen at this re-review); both dependency ledgers re-read at the pins — CFT_clean (`TechDebt.md` ends with three `###
+G45.` headings after §G43, the Mathlib `6c9a0a07` master bump, and §G44; `dashboard/SUMMARY.md` 792 strict / 431
+`respectTransparency` / 170 `erw` / 33 `maxHeartbeats` / 1688 soft `change`), local-cft (`dashboard/SUMMARY.md` 0 sorries / 0
+strict / 6 soft `change`/`convert` sites in 3 modules; latest Part III entries the 2026-11-22 PR entries for `local-cft/0001` and
+`0003`). **Inherited debt: unchanged at `main`'s repo-wide figure (369 CFT_clean markers at 361 sites, the gcft-282 union)** —
+gcft-166 adds NOTHING to it, re-walked by me on `579f87c` and again on the merged tree (`/tmp/gcft166-rereview/closure.lean`, the
+first review's walker; positive control in the same session: the sorried `IdeleClassGroup.map_injective` → 47 716 constants,
+`sorryAx` reached): the kernel closure of the five declarations is **67 283 constants, `CFT` 0, `LocalClassFieldTheory` 0, own 352
+in eight modules (`Foundations.Place` 181, `IdeleCohomology.GaloisAction` 70, `Foundations.AdeleRing` 56, `Galois.PlacesOver` 22,
+`Galois.DecompositionGroup` 11, `Foundations.LocalFieldAtPlace` 4, `Foundations.WeakApproximation` 4, `Foundations.GlobalField`
+4), `sorryAx` NOT reached** — the first review's figures to the constant, on a tree where gcft-164's, gcft-180's, gcft-147's and
+gcft-206's Lean has landed around the node: the node's inherited debt is **0 markers / 0 sites**, with a dependency REACH of 0
+constants. The next review re-syncs this paragraph. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and the
+dependencies' headline figures.*
+
+*Sync addendum (2026-11-23, written by the gcft-320 worker while merging `main` @ `662f96b` (gcft-148-decomposition-equiv-local-galois,
+gcft-207-s-units-log-lattice and gcft-166-idele-class-ses + their ledger and review-merge commits) into the approved gcft-320 branch
+`2216502` after the orchestrator's merge of the branch into `main` failed: merge-conflict resolution, not a review; the next review
+re-syncs). The *Last synced* paragraph above is `main`'s (the gcft-166 re-review's), kept verbatim; the gcft-320 review's paragraph (on
+its reviewed HEAD `847cb86`, frontier 192) is superseded and kept verbatim at the end of the Part III merge entry. The table below IS the
+merged tree: the gate's `python3 dashboard/generate.py` on it reproduces the committed `dashboard/SUMMARY.md` byte for byte, which differs
+from `main` @ `662f96b`'s only in the total (184 → **183** sorries; **37** files on both; 56 modules scanned) and in the two
+`Reciprocity.Existence` rows (11 → **10**: gcft-320's `IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.of_comap_norm`); `python3
+scripts/sorry_census.py --set-baseline` = **183** = 184 − 1; **155** sorried declarations (the gate's notice count = `main`'s 156 − 1).
+The frontier row is `main`'s with the gcft-320 review's edits re-applied (total, baseline chain, densest `Reciprocity.Existence` **10**,
+per directory `Reciprocity` **19**; the per-directory figures sum to the dashboard's 183); the two dependency rows and the proposals
+paragraph name both sides' re-syncs at the same pins; strict 0, soft 4 in 1 file (`Foundations.IdeleNorm`, gcft-124's), proposals **0**
+(gcft-148, gcft-207, gcft-166 and gcft-320 file none; `upstream/` holds `.gitkeep` only), dependency figures and pins unchanged
+(`cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0`). `bash scripts/global-cft-gate.sh` on the merged tree → `GLOBAL-CFT GATE
+PASS` (`/tmp/gcft320-merge4/gate.log`: `Build completed successfully (11012 jobs)`, 0 `error:`, census 183 ≤ 183, dashboard fresh and
+agreeing (183; 0 open proposals), aggregator complete, `AXIOM SWEEP PASS — 2080 project decls scanned, 177 use sorryAx` (`main` @
+`662f96b` 2078 / 178: + 2 constants = the two transitivity lemmas, − 1 `sorryAx` user = the proved declaration), anchoring OK, naming lint
+OK, own-module warnings 0 with 155 `declaration uses sorry` notices, `debt tracking OK: 0 strict site(s)`, pins OK). `#print axioms` on
+the merged tree (`/tmp/gcft320-merge4/probe/Axioms.lean`): the node's four `\lean{}` names and the two helpers `IdeleGroup.norm_norm` /
+`IdeleClassGroup.norm_norm` 6/6 `[propext, Classical.choice, Quot.sound]`, likewise gcft-148's four pinned names, gcft-207's
+`isZLattice_sUnitsLogLattice` / `finite_setOf_mem_sUnits_norm_sUnitsLogEmbedding_le` and gcft-166's `IdeleClassGroup.shortComplex` /
+`shortComplex_shortExact` (all rebuilt here: `GaloisAction` — gcft-166's module and this branch's — imports gcft-148's module, gcft-207's
+imports `GaloisAction`), positive control `FinitePlace.isArithFrobAt_frobenius` → `sorryAx`. `python3 scripts/blueprint_dag_check.py
+--lean` → OK (224 nodes, **113** `\leanok` = 44 reused upstream + **69** proved in-repo = `main`'s 112 + `def:contains-norm-subgroup`; all
+937 `\leanok` names resolve, 282 reused + 655 proved in-repo axiom-clean; the 238 NEW names of to-prove nodes all realised; the info
+line's 6 ready nodes = `main`'s); `python3 scripts/blueprint_uses_walk.py`: `unreachable node pairs: 5 (0 real, 5 aux-cache artifacts)` =
+`main`'s standing five, its FAIL line the pre-existing 7 upstream `\lean{}` names absent from the probe environment. Part III, the merge
+entry, records the resolution.*
+
+### 2026-11-23 — task gcft-150-frobenius-compare (review of `a1f6190` = the proof commit `82e4ca5` on task base `main` @ `f26eedc` (gcft-148-decomposition-equiv-local-galois + its ledger commit) + the worker's merge `915c70c` of `main` @ `271cc83` (gcft-207-s-units-log-lattice + its ledger commit) + the S11 commit `0802078` + the blueprint proof-text commit `5c061e6` + the notes commit `756eebb` + the worker's merge `1d3026d` of `main` @ `662f96b` (gcft-166-idele-class-ses's re-review merge + its ledger commits) + the notes commit `a1f6190`; HEAD contained `main` @ `662f96b` at review start and at the ledger commit `b00c7f0`; `main` moved to `5a2985e` (gcft-320-contains-norm-subgroup's merge-race merge `630d6cc` + its re-review ledger commit) before the verdict's sync check and was merged by the reviewer AFTER the ledger commit, as the merge commit that carries this entry's final figures — bookkeeping conflicts only, no `.lean` conflict (see **Merge**); verdict **approve**)
+
+**Scope.** Proof task for the node `thm:frobenius-compare` (Ch1 Galois structure, `Galois/DecompositionGroup.lean` — the module's
+LAST open task; the brief's Ch1 row "for `w ∣ v` unramified, `decompositionGroupMulEquivGal` sends `arithFrobAt (𝓞 K) Gal(L/K) w`
+to `LocalField.frobenius K_v L_w`", realised by the blueprint as the definition `IsGlobalField.FinitePlace.frobenius` — the
+transport of local-cft's `LocalField.frobenius K_v L_w` along `decompositionGroupMulEquivGal` —, its congruence
+`isArithFrobAt_frobenius` and the number-field comparison `NumberField.arithFrobAt_eq_frobenius`): **`Frob_w(x) ≡ x^{#κ(v)}
+(mod 𝔪_w)` for `x ∈ 𝒪_w`, and for number fields `Frob_w = arithFrobAt (𝓞 K) Gal(L/K) 𝔓` at a prime `𝔓` unramified over `𝓞 K`**
+(NSW, the paragraph before (9.1.3): `Frob_𝔭` — the node, the four docstrings and the module docstring cite it). Two listed sorries
+filled, target −2 met; the pinned headers byte-identical to the scaffold's except ONE binder name (`isArithFrobAt_frobenius`'s
+`(h : (w.comap K).IsUnramifiedIn L)` → `(_h : …)`, type unchanged — Part II, **An unused EXPLICIT hypothesis of a pinned statement
+IS a build warning …**, third instance, recorded there). Route (the blueprint sketch made precise; the proof `\uses` now record it):
+local-cft's `LocalField.frobenius K_v L_w` is Mathlib's `arithFrobAt 𝒪[K_v] Gal(L_w/K_v) 𝓂[L_w]`, so `LocalField.isArithFrobAt_frobenius`
+gives `σ y − y^{q'} ∈ 𝓂[L_w]` for `y ∈ 𝒪[L_w]`, `q' = #(𝒪[K_v] ⧸ 𝓂[L_w].under 𝒪[K_v])`; `Ideal.over_def` and gcft-149's
+`residueFieldEquivIntegerAdicCompletion` make `q' = #κ(v)`; gcft-148's `decompositionGroupMulEquivGal_apply` (+
+`MulEquiv.apply_symm_apply`) identifies `σ` with `Frob_w` on `L ⊆ L_w`; `x ∈ 𝒪_w ⇒ ι x ∈ 𝒪[L_w]` (`algebraMap_mem_integers_iff`, S48's
+`mem_integer_iff_le_one`), `𝓂[L_w]`-membership as `Valued.v < 1` (`mem_maximalIdeal_iff_lt_one`), and `Valued.v ∘ ι` is `w`'s adic
+valuation on `L` (Mathlib's `valuedAdicCompletion_eq_valuation'`), equivalent to `w.val.valuation` (Mathlib's
+`IsDiscreteValuationRing.maximalIdeal_valuation_isEquiv`). Number fields: the congruence at `𝔓` (`𝓞 L ⊆ w` by
+`algebraMap_mem_toFinitePlace`; `𝔓`-membership = `w`-valuation `< 1` by gcft-142's `algebraMap_mem_nonunits_valuationSubringAtPrime_iff`;
+`#κ(w|_K) = #(𝓞 K ⧸ 𝔭)` by gcft-151's `comap_toFinitePlace` + `IsLocalization.AtPrime.equivQuotMaximalIdeal`) makes `Frob_w` an
+`IsArithFrobAt (𝓞 K) _ 𝔓`; Mathlib's `AlgHom.IsArithFrobAt.eq_of_isUnramifiedAt` (uniqueness at an unramified prime of the noetherian
+`𝓞 L`, `primeCompl_le_nonZeroDivisors`, the hypothesis `h` as the `Algebra.IsUnramifiedAt` instance) and
+`MulSemiringAction.toAlgHom_injective` under `IsGaloisGroup.faithful` conclude. ONE sorry-free helper,
+`NumberField.isUnramifiedIn_comap_toFinitePlace` (`𝔓` unramified over `𝓞 K` ⇒ the place under `𝔓` is `IsUnramifiedIn L`: a place over
+`w|_K` contains `𝓞 L` (`RingOfIntegers.algebraMap_mem_valuationSubring`), is `(𝓞 L)_𝔔` (`exists_toFinitePlace_eq`) with `𝔔 ∩ 𝓞 K =
+𝔓 ∩ 𝓞 K` (`comap_toFinitePlace`, `toFinitePlace_injective`), and `e(𝔔) = e(𝔓) = 1` by `ramificationIdx_toFinitePlace`, Mathlib's
+`Ideal.ramificationIdx_eq_of_isGaloisGroup` and `Ideal.ramificationIdx_eq_one`), anchored `-- blueprint: thm:frobenius-compare`, added
+to the node's `\lean{}`, placed directly above its user — it supplies the pinned `_h` with real content and is the
+`Algebra.IsUnramifiedAt ⇒ IsUnramifiedIn` bridge the ideal-theoretic chapter (`def:artin-map-ideals`, gcft-338; Chebotarev) will
+want. Hygiene routed to this task and DELIVERED: the unused `[IsGlobalField K]` dropped from `FinitePlace.isGalois_completion`,
+`Place.isGalois_completion`, `Place.restrictGalComap`, `Place.restrictGal`, `restrictGal_comap`, `restrictGalComap_injective`,
+`restrictGal_injective` (gcft-148 review → M46's PR-time item) and from `ramificationIdx_eq_localField`, `inertiaDeg_eq_localField`
+(gcft-151 re-review); KEPT, because used, on `range_restrictGalComap` / `range_restrictGal` (their image `G_w` comes from
+`FinitePlace.decompositionGroupMulEquivGal`, i.e. from the count `#G_w = [L_w : K_v]` — verified against the def, l. 522
+`decompositionGroupMulEquivGal [IsGlobalField K]`); instance binders only, every caller positional (`InvariantMap/Reciprocity`,
+`IdeleCohomology/LocalFactors`, `SIdelesCohomology`, `Archimedean/InvariantMap`), full build green; the blueprint statements of
+`thm:decomposition-equiv-local-galois` and `thm:isUnramified-compare` carry the deviation sentences ("for any field `K`; the
+global-field hypothesis enters through `#G_w = [L_w : K_v]`"). Deferred with reasons, accepted: the five `explicitVarsOfIff`
+findings (S48's PR-time list — explicit → implicit breaks positional callers while `thm:isUnramified-compare`'s consumers gcft-171,
+gcft-235/236/237, gcft-337 are open) and M15's two `[FiniteDimensional K L]` (gcft-152's PR-time items, not routed here). Blueprint:
+`\lean{}` 3 → 4 names, `\leanok` on statement AND proof, the statement restated with the helper and the deviation (the congruence
+holds at every finite place; the pinned hypothesis is kept, unused, "which is what makes `Frob_w` canonical"), the proof rewritten
+to the formal route with `\uses{def:local-ramification, thm:finite-place-local-field, thm:global-valuation-subring-dvr,
+thm:height-one-to-finite-place, thm:nf-places, thm:almost-all-unramified, thm:place-action-transitive}` (statement `\uses` unchanged).
+Files: `Galois/DecompositionGroup.lean` (+146/−27, incl. the module docstring's `## Main statements` and `## Implementation notes`),
+`blueprint/src/content.tex` (+46/−8), `dashboard/upstream-suggestions.md` (+29/−4: S11 row, a "Frobenius" bullet, Retires-here,
+Status with the routed item DONE and the PR-time `_h` drop; S48 Status with the deferred `explicitVarsOfIff` items and the dropped
+binders; no S-number taken), `dashboard/SUMMARY.md`, `scripts/.sorry-baseline`, the task file (`status: complete`, the stale
+"pending upstream" paragraph of the task text flagged as such — the gateway is local-cft's since the pin bump). No dependency
+proposal; no new import. `TechDebt.md` and `annotations.json` untouched by the worker.
+
+**Checks, with the PASS/FAIL line each.** (1) *Statement faithfulness to NSW* — **PASS.** `#check` on this tree (the mirror
+paragraph): the three pinned headers equal the scaffold's up to the `_h` rename — the header diff of the whole module against `main`
+is exactly 9 instance-binder drops + 1 rename + 1 new declaration; `K : Type`; `Gal(L/K) = (L ≃ₐ[K] L)`; `Frob_w : Gal(L/K)` is the
+coercion of an element of `G_w = decompositionGroup K (Sum.inl w)` (the node's `∈ G_w`); the congruence is NSW's `Frob_𝔓(x) ≡ x^{N𝔭}
+(mod 𝔓)` for integral `x`, localised at `𝔪_w` (`x ∈ w.val`, `w.val.valuation (…) < 1`, `q = Nat.card (ResidueField (w.comap K).val) =
+N𝔭`) — the gcft-01 scaffold's shape, unchanged; the `IsGlobalField` discipline: the congruence uniform over NF and FF (intrinsic
+places), the comparison with Mathlib's `arithFrobAt (𝓞 K)` NF-only, as the brief's row and the node say; `SeparableClosure` and the
+`inv` normalisation do not arise at this node. The unused `_h` is mathematically right — Mathlib's `arithFrobAt` is a choice from
+`exists_primesOver_isConj` (`Frobenius.lean` l. 264), whose congruence `IsArithFrobAt.arithFrobAt` (l. 268) needs only `Q.IsPrime`
+and `Finite (S ⧸ Q)`, so it holds at EVERY finite place; unramifiedness makes the element unique (`eq_of_isUnramifiedAt`, l. 168),
+hence canonical — exactly where `arithFrobAt_eq_frobenius` uses it. The pinned (weaker) shape is kept, per the Part II rule's
+"keep the pinned shape" option: the node text states the deviation, the docstring explains the binder, S11 carries the PR-time drop,
+the one caller passes it positionally through the helper; authorising the drop as a strengthening would be blueprint-compatible but
+is a signature edit no consumer asks for yet. (2) *Right stacks* — **PASS.** local-cft's `LocalField.frobenius` /
+`isArithFrobAt_frobenius` used AS IS at the completions, through the gateway instance
+`FinitePlace.instIsNonarchimedeanLocalFieldCompletion` (local-cft's since the bump); Mathlib's `arithFrobAt`,
+`AlgHom.IsArithFrobAt.eq_of_isUnramifiedAt`, `Ideal.ramificationIdx_eq_of_isGaloisGroup`, `Ideal.ramificationIdx_eq_one`,
+`IsGaloisGroup.faithful`, `MulSemiringAction.toAlgHom_injective`, `IsLocalization.AtPrime.equivQuotMaximalIdeal`; no second local
+theory, no redefinition of a dependency notion (the closure's 49 local-cft constants are listed in the mirror paragraph; `CFT` 0 — the
+node is not cohomological). (3) *Reference discipline* — **PASS.** NSW only (the paragraph before (9.1.3); "Not in NSW; bookkeeping"
+where the comparison is bookkeeping); no text or construction from another Lean formalisation (the 146 added lines read in full).
+(4) *Genuinely proved* — **PASS.** 4/4 names `[propext, Classical.choice, Quot.sound]` by my probe, positive control `sorryAx`
+reached; no hypothesis added anywhere; `FinitePlace.frobenius`'s data is the blueprint's construction (the transport of local-cft's
+Frobenius), untouched by this task. (5) *Quality bar* — **PASS.** No `simp` at all (`intro`/`have`/`set`/`obtain`/`rw`/`rwa`/`exact`),
+`rw` over `erw`, no `set_option`, no `change`/`convert`, docstrings on all four (route, NSW cite, the `_h` explanation), module
+docstring extended, Mathlib naming (`isUnramifiedIn_comap_toFinitePlace` in `NumberField`; `arithFrobAt_eq_frobenius`), 0 lines > 100
+characters, **0 own-module warnings** (gate), `#lint` = the 7 pre-existing findings only. (6) *Debt* — **PASS.** Strict 0 → 0, soft
+4 → 4 (this contribution 0), `annotations.json` untouched; the module carries no marker; the four routed `unusedArguments` items
+RETIRED at source. (7) *Dependency proposals* — n/a (none filed; `STATEMENT-HEADERS CHANGED` n/a). (8) *Merge race* — HEAD contained
+`main` @ `662f96b` at review start and at the ledger commit; `main` moved to `5a2985e` before the verdict's sync check and was merged by
+the reviewer (bookkeeping conflicts only; merged-tree gate PASS, see **Merge**); `git merge-base --is-ancestor main HEAD` TRUE at the
+verdict.
+
+**Gate (my run).** On the reviewed HEAD `a1f6190` (`/tmp/gcft150-review-gate.log`): `GLOBAL-CFT GATE PASS` — `Build completed
+successfully (11012 jobs)`, 0 `error:`, census 182 ≤ 182, dashboard fresh and agreeing (182; 0 open proposals), aggregator complete,
+`AXIOM SWEEP PASS — 2079 project decls scanned, 176 use sorryAx` (`main` @ `662f96b` 2078 / 178), anchoring OK, naming lint OK,
+own-module warnings 0 (154 notices), `debt tracking OK: 0 strict site(s)`, pins `cft=79ff368 localClassFieldTheory=06df598
+mathlib=6c9a0a0`; `git status` clean after the run. On the MERGED tree (the reviewed HEAD + `b00c7f0` + the reviewer's merge of `main`
+@ `5a2985e`; `/tmp/gcft150-review/merge-build.log`, `/tmp/gcft150-review/gate-merged.log`): `lake build` → `Build completed
+successfully (11012 jobs)` (`IdeleCohomology.GaloisAction`, `Reciprocity.Existence` and their dependents rebuilt), 0 `error:`;
+`GLOBAL-CFT GATE PASS` — census 181 ≤ 181, dashboard fresh and agreeing (181; 0 open proposals), aggregator complete, `AXIOM SWEEP
+PASS — 2081 project decls scanned, 175 use sorryAx` (`main` @ `5a2985e` 2080 / 177: + 1 / − 2, this task's delta), anchoring OK,
+naming lint OK, own-module warnings 0 (153 notices), `debt tracking OK: 0 strict site(s)`, pins unchanged; `#print axioms` on the four
+names re-run there: 4/4 clean; `blueprint_dag_check.py --lean` → OK, **114** `\leanok` = 44 + 70 (`main`'s 113 + this node), 941
+names resolve (282 + 659).
+
+**Reviewer's own checks (reproduced, not read).** (a) `/tmp/gcft150-review/Axioms.lean`: `#print axioms` on the four names + four of
+the nine re-bound declarations; `#check` of the four. (b) Header diff `git show main:…DecompositionGroup.lean` vs HEAD, regex over
+every `theorem/def/instance … :=` (Python). (c) `/tmp/gcft150-review/closure.lean` (the gcft-147 walker): 4 roots → 71 992 constants,
+`CFT` 0, `LocalClassFieldTheory` 49 (listed in the mirror paragraph), `sorryAx` false, own 410 in seven modules; positive control
+`Place.absoluteGaloisEmbedding` → `sorryAx` true. (d) `blueprint_dag_check.py --lean` (`/tmp/gcft150-review/dag.out`);
+`blueprint_uses_walk.py --dump` (`/tmp/gcft150-review/walk.out`, `walk-dump.txt`), `--from-dump … --decl` × 4. (e)
+`/tmp/gcft150-review/Lint.lean`: `#lint only …` (six linters) on the module. (f) Diff hygiene on the 146 added Lean lines (pattern
+grep: "base change", "Dependency-change" in docstrings only); character-count line length, module-wide (Python, 0 > 100); `grep -c
+sorry` on the module = 0; `(_h` across the tree = 3 hits (`KummerTheory` `_hΔ`, `CongruenceSubgroup` `_hfin`, this `_h`). (g) The
+worker's two merges: `git diff f26eedc 82e4ca5 -- GlobalClassFieldTheory/` vs `git diff main HEAD -- GlobalClassFieldTheory/`, ±
+lines identical (173 each); pin files, `annotations.json`, `upstream/` and the root aggregator identical to `main`'s; `git diff
+--check` clean. (h) The blueprint PDF from a scratch copy of HEAD's `blueprint/src` (`/tmp/gcft150-review/print/print.log`: 64
+pages, 0 undefined references, 173 overfull; every `\ref` label of the new proof text grepped as defined). (i) Three ledgers read at
+the pins (unchanged since the gcft-166 re-review; `lake-manifest.json` = `scripts/.dependency-pins`). (j) Mathlib's
+`RingTheory/Frobenius.lean` read at `6c9a0a07` (`AlgHom.IsArithFrobAt` l. 55, `eq_of_isUnramifiedAt` l. 168, `arithFrobAt` l. 264,
+`IsArithFrobAt.arithFrobAt` l. 268 — the unconditional congruence that makes `_h` unused) and local-cft's `Unramified/Basic.lean`
+l. 246–252 (`frobenius := arithFrobAt 𝒪[K] Gal(L/K) 𝓂[L]`, `isArithFrobAt_frobenius`). (k) `range_restrictGalComap`'s kept
+`[IsGlobalField K]`: the body's `FinitePlace.decompositionGroupMulEquivGal` requires it (l. 522). (l) The task's `depends_on`
+(gcft-148, gcft-149) both `status: complete`; gcft-315-finite-artin-frobenius (`depends_on` this task) open, now unblocked on this side.
+
+**Mirror.** Re-synced on the reviewed HEAD from the gate's regeneration (byte-identical to the committed `SUMMARY.md`): sorry frontier
+**184 → 182** against `main` @ `662f96b` (37 → **36** files; `Galois.DecompositionGroup` 2 → **0**, the module leaves both per-module
+tables; directory `Galois` 5 → **3** over 1 module — `AbsoluteGalois` 3; 56 modules scanned), strict 0 → 0, soft 4 → 4 (1 file, 3
+keys, unchanged), dependency rows unchanged (pins not moved), proposals 0. **Debt added:** strict none; soft none (the diff hygiene
+list in the mirror paragraph). *Recorded, not counted (lint, not a marker):* (i) the pinned `_h` of `isArithFrobAt_frobenius` — the
+third `_h` instance (Part II), its PR-time drop in S11; (ii) the five `explicitVarsOfIff` findings and M15's two `[FiniteDimensional
+K L]`, all pre-existing, deferred with reasons to the adoption sweep / PR time (S48, M15) — the obstruction accepted:
+`thm:isUnramified-compare`'s consumers are open and pass positionally. *Measured, not counted:* none — no inline duplicate of a named
+lemma in the 146 added lines (the `hσ`, `hxw`, `hq`, `hlt`, `hval` `have`s of `isArithFrobAt_frobenius` are each one bridging step used
+once; `hq` of `arithFrobAt_eq_frobenius` likewise). **Debt removed:** none to remove — the touched module and declarations carried 0
+markers of any class; the four routed `unusedArguments` findings RETIRED at source (nine instance binders dropped, blueprint
+statements updated in the same commit). **Net delta:** strict 0 → 0; soft 4 → 4 (repo, gcft-124's; this contribution 0 → 0);
+inherited unchanged at `main`'s repo-wide figure (369 CFT_clean markers at 361 sites, the gcft-282 union) — this task adds 0 (kernel
+closure `CFT` 0; `LocalClassFieldTheory` 49 constants of three marker-free reaches, see **Inherited**). **Frontier (against `main` @
+`662f96b`, contained by the reviewed HEAD):** 184 → **182** sorries (37 → 36 files), 156 → 154 sorried declarations, `sorryAx` users
+178 → 176, baseline 184 → 182 — the task's −2, exactly its target (against the task base `f26eedc`: 189 → 187, the worker's figure);
+on the MERGED tree against `main` @ `5a2985e`: 183 → **181** sorries (37 → 36 files), 155 → 153 sorried declarations, `sorryAx` users
+177 → 175, baseline 183 → **181**, `\leanok` nodes 113 → **114** — the same −2 / +1;
+`thm:frobenius-compare` is `\leanok` (statement and proof), correctly — 4/4 names axiom-clean, no gateway caveat (the task text's
+"pending upstream" paragraph predates the pin bump, as the worker noted); **`Galois/DecompositionGroup.lean` is sorry-free — the
+module's seven nodes are all closed** (`thm:decomposition-restrict` gcft-146, `thm:decomposition-card` gcft-147,
+`thm:decomposition-equiv-local-galois` gcft-148, `thm:isUnramified-compare` gcft-149 (axiom-clean; its `\leanok` is the adoption
+sweep's), `thm:frobenius-compare` gcft-150, `thm:almost-all-unramified` gcft-151, `thm:arch-galois` gcft-152); Ch1 left:
+`AbsoluteGalois` 3 (`def:decomposition-embedding`, gcft-316); 369 → 182 since the scaffold. `\leanok` nodes 112 → **113** (44 reused
++ 69 proved). Unblocked downstream: `thm:finite-artin-frobenius` (gcft-315, `normResidueMulEquiv (ι_v π_v) = Frob_v`) now has its
+`Frob_v` with both characterisations; `def:artin-map-ideals` (gcft-338, `𝔭 ↦ Frob_𝔭`) and Chebotarev have `arithFrobAt_eq_frobenius`
+and the `IsUnramifiedAt ⇒ IsUnramifiedIn` bridge. **Dependency pins seen:** cft `79ff3682002c` (792 strict / 431
+`respectTransparency`; `TechDebt.md` ends with three `### G45.` headings), localClassFieldTheory `06df5981f6ba` (0 / 0 / 0; 6 soft
+`convert`), mathlib `6c9a0a07bbbc`. **`STATEMENT-HEADERS CHANGED`:** n/a (no proposal). **Inherited.** 0 markers / 0 sites for this
+node ((c), with its positive control). The closure's dependency reach is **49 constants of local-cft in three modules**:
+`Foundations.AdicCompletion` 14 (the gateway, `residueFieldEquivAdicCompletion` and companions — the gcft-147/148 reach, through
+`card_decompositionGroup` and the residue-field comparison), `Foundations.Basic` 17 (the `ValuativeRel` of `L_w` as a finite extension
+of `K_v`: `valuativeRelOfFinite`, `algEquiv_vle_iff`, `exists_spectralNorm_of_finite`, `hasExtension_valuation`, …) and
+`Unramified.Basic` 18 (`LocalField.frobenius`, `isArithFrobAt_frobenius`, `integerMulSemiringAction`, `integer_smulCommClass`,
+`isInvariant_integer`, `finite_integer_quotient_maximalIdeal`) — the FIRST node whose closure enters `Unramified.Basic`, the module
+with local-cft's one soft `convert` site (`frobenius_restrict`, l. 751, annotated `removable:false`, cause `idiomatic`, in its
+`annotations.json`): that declaration is NOT in the closure, and `Foundations.Basic` / `Foundations.AdicCompletion` carry no marker of
+any class (grep at this review; local-cft's ledger: 0 strict). Nothing to record as debt; "could it have leaned on less" does not
+arise — the three reaches are exactly the local Frobenius, the local-field structure of `L_w / K_v` and the gateway, i.e. the stack
+the blueprint pins. Dependency ledgers unchanged (pins not moved). **Merge:** ONE reviewer merge, of `main` @ `5a2985e`
+(gcft-320-contains-norm-subgroup's merge-race merge `630d6cc` + its re-review ledger commit), made AFTER this entry's ledger commit
+`b00c7f0` when the pre-verdict re-check of `git merge-base --is-ancestor main HEAD` turned FALSE (`main` @ `662f96b` at review start
+and at the ledger commit). Conflicts in the three bookkeeping files only: (i) `TechDebt.md` — four conflict regions, resolved by the
+union rule with a script (`/tmp/gcft150-review/resolve_merge.py`): the mirror head takes THIS review's *Last synced* paragraph,
+re-synced to the merged tree (the paragraph above), and `main`'s gcft-320 re-review paragraph is kept verbatim at the end of this
+entry; the frontier row is `main`'s (gcft-320's chain) with this review's gcft-150 clause prepended and its per-module edits
+re-applied (`Galois.DecompositionGroup` **0**, `Galois` **3**; total **181**, 36 files, baseline **181**); the two dependency rows and
+the proposals paragraph are `main`'s with this review's additions re-applied (the re-read list, the `Unramified.Basic` reach, the
+gcft-150 sync and no-proposal entries); Part III = `main`'s three gcft-320 entries (review, merge, re-review — ending, as `main` has
+them, with the gcft-166 re-review paragraph and the gcft-320 worker's *Sync addendum*), then this entry; M46's status line is this
+review's extension of `main`'s. Line-set check against BOTH parents (`main` @ `5a2985e` and the ledger commit `b00c7f0`): exactly the
+five intentionally merged lines of each are absent (the frontier row, the two dependency rows, the proposals paragraph, and M46's
+status line / this entry's superseded-paragraph label), every other line of both parents present; 0 conflict markers (`^<<<<<<< `,
+`^=======$`, `^>>>>>>> `, `re.M`). (ii) `dashboard/SUMMARY.md` regenerated and (iii) `scripts/.sorry-baseline` re-set on the merged
+tree after `lake build` (181 = 183 − 2; the SUMMARY diff against `main` is exactly this task's two rows + the total). Auto-merged:
+`blueprint/src/content.tex` (different nodes), `dashboard/upstream-suggestions.md` (S11 / S48 this task's, S53 `main`'s), the
+gcft-320 task file, and `main`'s two Lean files (`IdeleCohomology/GaloisAction.lean`, `Reciprocity/Existence.lean`) — no `.lean`
+conflict, `git diff --check` clean. Merged-tree validation in **Gate** above (PASS). The worker's own two merges (`915c70c`,
+`1d3026d`) had bookkeeping conflicts only and were re-gated on the merged trees (figures in the task notes, the second reproduced
+on the reviewed HEAD).
+
+**Lessons / where the difficulty lies.** (1) A pinned hypothesis can be made unused by the DEPENDENCY's design: local-cft's
+`frobenius` is Mathlib's `arithFrobAt`, a `choose` whose congruence holds at every prime with finite residue field, so "for `v`
+unramified" buys nothing for the congruence and everything for uniqueness. The honest handling was the `_h` rename + the deviation in
+the node + a helper that supplies the hypothesis with real content for the one caller; the alternative (a hypothesis-free duplicate of
+a pinned statement) was rightly rejected. Scaffold lesson: when a node's Lean form is "a `choose`d element satisfies a congruence" +
+"it is the unique one under a hypothesis", put the hypothesis on the UNIQUENESS statement only (Part II, the `_h` rule, third
+instance). (2) The two ramification vocabularies differ in QUANTIFIER shape, not only in presentation: `Algebra.IsUnramifiedAt (𝓞 K) 𝔓`
+is at one prime, `(w|_K).IsUnramifiedIn L` quantifies over all places over `v` — so the bridge needs Galois conjugacy
+(`Ideal.ramificationIdx_eq_of_isGaloisGroup`), i.e. `[IsGalois K L]`, and is false without it in general. `isUnramifiedIn_comap_toFinitePlace`
+is now the one place that knows this; Ch10 / Ch11 consumers should use it rather than re-derive it. (3) The routed `[IsGlobalField
+K]` cleanup confirms the gcft-148 lesson and sharpens it: the global-field hypothesis of the whole decomposition-group family enters
+through ONE count (`#G_w = [L_w : K_v]`), so it belongs on `decompositionGroupMulEquivGal` and the `range_restrictGal*` pair only;
+nine declarations lost it with every caller untouched BECAUSE the binders were instance-implicit — scaffold tasks should bind
+"possibly unneeded" hypotheses as instances, never explicitly, exactly so that later generalisation is free (the explicit `_h`
+above is the counter-example: it cannot be dropped without touching callers). (4) Inherited-debt reach grows as nodes lean on more
+of local-cft: this is the first closure to enter `Unramified.Basic` (local-cft's `convert` seam `frobenius_restrict` lives there,
+unreached). The Ch9 Frobenius compatibility (`thm:finite-artin-frobenius`, gcft-315, via `normResidueMulEquiv_unramified`) is the
+likely first node to reach deeper into `Unramified.*`; its reviewer re-walks and records the reach, as every review since gcft-147 has.
+(5) Review mechanics: a worker who merges `main` twice during a task and re-gates each time leaves the reviewer a branch that
+already contains `main` — the Lean patch against `main` was byte-identical to the proof commit's, so the two merge audits reduced to
+one `diff` of `diff`s. That is the shape the brief asks for; it worked.
+
+**Superseded mirror paragraph kept verbatim (replaced at this review's re-sync at the merge with `main` @ `5a2985e`) — `main`'s gcft-320 re-review *Last synced* paragraph, which had superseded the gcft-166 re-review's (that one is kept verbatim at the end of the gcft-320 re-review entry above, as `main` has it, followed by the gcft-320 worker's *Sync addendum*):**
+
+*Last synced: 2026-11-23 by the reviewer at the RE-REVIEW of `gcft-320-contains-norm-subgroup` after the merge-race bounce (verdict
+approve), on the reviewed HEAD `4efd0c1` = the approved tip `2216502` (the reviewed `847cb86` = the proof commit `7042e41` on task base
+`main` @ `aee7c6e` + the worker's merge `eac4b9c` of `main` @ `cc3a56c` + the notes commit; + the first review's ledger commit `2216502`)
++ the worker's ONE merge commit `630d6cc` of `main` @ `662f96b` (gcft-148-decomposition-equiv-local-galois, gcft-207-s-units-log-lattice,
+gcft-166-idele-class-ses + their ledger and review-merge commits), made after the orchestrator's merge of the approved branch into `main`
+@ `f26eedc` stopped on `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` (two earlier resolutions, against `f26eedc`
+and `271cc83`, discarded unpublished as `main` moved; the merge redone from `2216502` against `662f96b`), + the notes commit `4efd0c1`.
+`git merge-base --is-ancestor main HEAD` TRUE at review start (`main` @ `662f96b`) and re-checked before the verdict, so NO reviewer
+merge and the reviewed HEAD is the final tree. The Lean is the approved Lean, checked patch-to-patch: `git diff main HEAD --
+Reciprocity/Existence.lean` has the same `+`/`-` lines as `git diff main 2216502 -- …` and `git diff main HEAD --
+IdeleCohomology/GaloisAction.lean` (3 hunks) the same as `git diff cc3a56c 2216502 -- …`; conversely `git diff 2216502 HEAD -- '*.lean'`
+(three files, +393/−25: gcft-148's `Galois/DecompositionGroup.lean`, gcft-207's `FirstInequality/SUnitsHerbrand.lean`, gcft-166's hunks
+in `GaloisAction.lean`) has exactly the `+`/`-` lines of `git diff cc3a56c main -- '*.lean'` — the merge brought in `main`'s Lean and
+nothing else; the pinned header of `ContainsNormSubgroup.of_comap_norm` is `main`'s byte for byte (`git show main:… | grep -A5`), only
+`:= sorry` → the proof. The gate's `python3 dashboard/generate.py` (my run) reproduces the committed `dashboard/SUMMARY.md` byte for
+byte (check 2b; `git status` clean after the run); it differs from `main` @ `662f96b`'s only in the total (184 → **183** sorries;
+**37** files on both; 56 modules scanned) and in the two `Reciprocity.Existence` rows (11 → **10**: the task's one listed sorry,
+`IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.of_comap_norm`); the mirror row's per-directory figures re-summed from the
+regenerated dashboard (`Foundations` 0, `Galois` 5, `IdeleCohomology` 30, `Archimedean` 2, `FirstInequality` 11, `SecondInequality` 18,
+`Cohomology` 5, `InvariantMap` 33, `FormationModule` 26, `Reciprocity` 19, `IdealTheoretic` 14, `FunctionField` 7, `Analytic` 13 =
+**183**). `python3 scripts/sorry_census.py --set-baseline` = **183** = 184 (`main` @ `662f96b`) − 1 (re-set by the worker on the merged
+tree; the branch's history: 195 = 196 − 1 on `aee7c6e`, 192 at `eac4b9c`, **183** at `630d6cc`); **155** sorried declarations (the
+gate's notice count = `main`'s 156 − 1) — the proof tasks merged so far fall 369 → 183 anchored sorries (the gcft-166 re-review
+paragraph, kept verbatim in this re-review's Part III entry, itemises them through gcft-166 (−4); then **gcft-320 −1**). `bash
+scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS` on `4efd0c1` (my run, `/tmp/rev86b/gate.log`: `Build completed successfully
+(11012 jobs)`, 0 `error:`, census 183 ≤ 183, dashboard fresh and agreeing (183; 0 open proposals), aggregator complete, `AXIOM SWEEP
+PASS — 2080 project decls scanned, 177 use sorryAx` (= `main` @ `662f96b`'s 2078 / 178 + 2 constants, the two transitivity lemmas, − 1
+`sorryAx` user, the proved declaration), anchoring OK, naming lint OK, **own-module warnings 0** with 155 `declaration uses sorry`
+notices, `debt tracking OK: 0 strict site(s)`, pins `cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0`). `#print axioms` by
+my own probe (`/tmp/rev86b/Axioms.lean`) on the node's four `\lean{}` names and the two helpers `IdeleGroup.norm_norm` /
+`IdeleClassGroup.norm_norm`: 6/6 `[propext, Classical.choice, Quot.sound]`; positive control `FinitePlace.isArithFrobAt_frobenius` →
+`sorryAx`. Kernel-closure walk (`/tmp/rev86b/Closure.lean`, over `env.toKernelEnv` with `value? (allowOpaque := true)` — my first
+draft omitted the flag and the POSITIVE CONTROL caught it, Part II): the six names reach **69 536** constants, `CFT` **0**,
+`LocalClassFieldTheory` **9** (the `residueFieldEquivAdicCompletion` family of the gateway module `Foundations/AdicCompletion.lean`,
+re-grepped at the pin: 0 markers of any class, 0 `change`/`convert`), own 451, `sorryAx` NOT reached (the first review's 69 542 on
+`847cb86`, the same nine); control → 71 396 constants, 48 local-cft constants including the gateway instance, `sorryAx` reached.
+`#lint` (the 6 named linters, then the default 15) on both touched modules: **0 findings** in 77 + 12 declarations. `python3
+scripts/blueprint_dag_check.py --lean` → OK (224 nodes, **113** `\leanok` = 44 reused upstream + **69** proved in-repo = `main`'s 112
++ `def:contains-norm-subgroup`; 1175 `\lean{}` names; all 937 `\leanok` names resolve, 282 reused + 655 proved in-repo axiom-clean;
+the 238 NEW names of to-prove nodes all realised; depth 33; the info line's 6 ready nodes = `main`'s). **Strict 0** (every class 0;
+`annotations.json` identical to `main`'s — gcft-124's three soft keys only). **Soft 4 in 1 file** (`Foundations.IdeleNorm` 4,
+gcft-124's, routed to gcft-326; gcft-320 adds none — hygiene grep on the 93 added Lean lines: no `set_option`, `erw`, `change`,
+`convert`, `show`, `simp`, `native_decide`, `admit`, `sorry`, `axiom`, `unsafe`, `implemented_by`, `nolint`, `attribute [`,
+`implicit_reducible`, `Classical.choose`, `exact?`, `decide`; 0 lines over 100 characters by character count in both modules).
+Proposals: **0** open (`upstream/` holds `.gitkeep` only; gcft-320 files none). Dependency rows unchanged (pins not moved: cft
+`79ff3682`, localClassFieldTheory `06df5981`, mathlib `6c9a0a07` = `scripts/.dependency-pins` = `lake-manifest.json`); both dependency
+ledgers re-read at the pins at this re-review — CFT_clean (`TechDebt.md` ends with three `### G45.` headings; `dashboard/SUMMARY.md`
+792 strict / 431 `respectTransparency` (4 upstream-mirrored) / 170 `erw` / 33 `maxHeartbeats` / 2 synth `maxHeartbeats` / 1688 soft
+`change`), local-cft (0 sorries / 0 strict / 6 soft `convert` sites in 3 modules under 5 `annotations.json` keys; latest Part III
+entries the 2026-11-22 PR entries for `local-cft/0001` and `0003`). **Inherited debt: unchanged at `main`'s repo-wide figure (369
+CFT_clean markers at 361 sites, the gcft-282 union)** — gcft-320 adds NOTHING to it (closure `CFT` 0; the 9 local-cft constants
+reached are marker-free). The worker's merge of this file was checked by a block-level LCS against BOTH parents
+(`/tmp/rev86b/unioncheck2.py`, `difflib.SequenceMatcher` over blank-line/heading blocks): of `main` @ `662f96b`'s 1779 blocks 4 are
+unmatched (the frontier row, the dependency table, the proposals paragraph, the Part II note **Mathlib's deliberately non-global
+instances go in an in-proof `let` …** carrying the gcft-320 postscript); of the approved tip `2216502`'s 1729 blocks 8 (the gcft-320
+review's *Last synced* paragraph — MOVED, present byte-identical at the end of the merge entry — the same three mirror blocks, and four
+blocks `main` had extended in-line: the Part II notes **`LiesOver` transports …** and **Re-reviewing a merge-race resolution …**, M15
+and M32, each present as `main` has it); all 232 of `main`'s headings and all 226 of the branch's are present, in order; 0 conflict
+markers; `git diff --check` clean. The next review re-syncs this paragraph. See the `Dependencies` block of `dashboard/SUMMARY.md` for
+the pins and the dependencies' headline figures.*
+
+### 2026-11-23 — task gcft-169-local-factor-induced (review of `6416be0` = the proof commit `850cb6a` on task base `main` @ `f26eedc` + the worker's merge `e6563e4` of `main` @ `662f96b` (gcft-166-idele-class-ses, gcft-207-s-units-log-lattice + their ledger and review-merge commits) + the notes commit `311f8ef` + the blueprint-reword commit `6416be0`; HEAD contained `main` @ `662f96b` at review start; `main` moved TWICE during the review — to `5a2985e` (gcft-320-contains-norm-subgroup's merge-race re-review + its ledger commit) during the gate run on the reviewed HEAD and to `5141359` (gcft-150-frobenius-compare + its ledger and review-merge commits) while the first merge was being re-gated — and was merged by the reviewer BEFORE this ledger commit as `a72a4ae` and `26238d0`, bookkeeping conflicts only, no `.lean` conflict (see **Merge**); verdict **approve**)
+
+**Scope.** Proof task for `thm:local-factor-induced` — *Local factors are coinduced* (Ch2 idèle cohomology,
+`IdeleCohomology/LocalFactors.lean`; **hard node 2 (a)** of `docs/spine-brief.md` §3, the first node of the Shapiro chain
+`local-factor-induced → local-factor-shapiro → s-idele-cohomology → idele-cohomology` on the critical path): **for `L / K` finite
+Galois with group `G`, a place `v` of `K` and `w ∣ v`, `J_L(v) = ∏_{u ∣ v} L_uˣ ≅ Coind_ρ (L_wˣ)` along the injective restriction
+`ρ = Place.restrictGal v w : Gal(L_w/K_v) → G` (image `G_w`), and for a finite `w`, `U_L(v) = ∏_{u ∣ v} 𝒪_uˣ ≅ Coind_ρ (𝒪_wˣ)` with
+local-cft's `LocalField.integerUnitsRep`** (NSW VIII §1, `I_K(𝔭) = Ind_G^{G_𝔭}(K_𝔭ˣ)` and its units analogue; NSW's `Ind_H^G A =
+Map_H(G, A)` IS Mathlib's `coindV`). The two listed sorries — both sorry-VALUED data of pin taxonomy (iv), *existence is the content*
+(Part II, **How a sorry-valued definition stays honest …**) — filled by the blueprint's explicit construction, headers byte-identical to
+the scaffold's: `IsGlobalField.IdeleGroup.localFactorRepIsoCoind`, `IsGlobalField.IdeleGroup.localUnitsRepIsoCoind` are `Rep.mkIso` of
+`Representation.Equiv.mk (LinearEquiv.ofBijective F _) _` for the explicit maps `F = localFactorToCoind K L v w` / `localUnitsToCoind K L
+w`, `x ↦ (g ↦ (g • x)_w)`, into Mathlib's `Representation.coindV` (functions `f : G → A` with `f (ρ τ * g) = τ • f g`, `G` acting by `(h •
+f) g = f (g * h)`); equivariance of the values is `component_restrictGal_smul` (`(τ|_L • x)_w = τ (x_w)`: `(σ • y)_w = σ_w (y_w)` for `σ ∈
+G_w` and the continuous extension of `τ|_L` is `τ`, by uniqueness of continuous extensions on the dense `L ⊆ L_w`), equivariance of the
+map is `mul_smul`, bijectivity is orbit–stabiliser (`eq_one_of_forall_component_smul_eq_one`,
+`exists_mem_localFactor_forall_component_smul_eq`, `exists_mem_localUnits_forall_component_smul_eq`; the idèle with prescribed components
+at the finitely many `u ∣ v` from Mathlib's `RestrictedProduct.mkUnit`); the choices of the `g_u` with `g_u⁻¹ • w = u` live in the
+surjectivity PROOF only. Target −2 met. 25 new sorry-free helpers, each directly above its user and all in the node's `\lean{}` (2 → 27
+names): `Place.completionEquivOfSMulEq_apply_of_eq`, `Place.completionEquivOfSMulEq_apply_eq_of_continuous` (uniqueness of the
+continuous extension, `DenseRange.equalizer`), `Place.continuous_algEquiv_completion` (every `τ ∈ Gal(L_w/K_v)` continuous, at ALL
+places — finite via `FinitePlace.continuous_algEquiv_completion`, infinite via `thm:arch-galois`'s `decompositionGroupMulEquivGal`
+surjectivity + `AbsoluteValue.Completion.continuous_congr`), `Place.restrictGal_commutes` (the missing pin of `Place.restrictGal`),
+`Place.restrictGal_smul`, `Place.exists_restrictGal_eq`, `Place.completionEquivOfSMulEq_restrictGal_apply`,
+`HeightOneSpectrum.mem_integer_adicCompletion_iff` (`𝒪[K_v] = 𝒪_v`, Mathlib-shaped → **M47**), `FinitePlace.integerUnitOfMemUnits` +
+`coe_integerUnitOfMemUnits`, `IdeleGroup.component_smul_of_smul_eq`, `component_smul_eq_of_continuous`, `component_restrictGal_smul`,
+`exists_mem_localFactor_forall_component_eq`, the three bijection lemmas, `localFactorToCoind` (+ `_apply`, `_bijective`),
+`localUnitsToCoind` (+ `_apply`, `_bijective`), and the `rfl` pins `localFactorRepIsoCoind_hom_apply` /
+`localUnitsRepIsoCoind_hom_apply`. Blueprint: `\leanok` on statement AND proof; the node text rewritten to the Lean form (the gcft-01
+review's hygiene follow-up (ii): coinduction along the injective `ρ` directly, with the deviation from NSW's `res` along `G_w ≅ Gal(L_w/
+K_v)` then `coind G_w.subtype` stated and justified); the proof rewritten to the construction; proof `\uses` += `thm:decomposition-
+restrict`, `def:idele-galois-action`, `thm:weak-approximation`, `thm:isUnramified-compare` (owners of `FinitePlace.
+restrictDecompositionGroup_commutes` / `continuous_algEquiv_completion`, `Place.completionEquivOfSMulEq*`, `Place.denseRange_algebraMap`,
+`ValuativeRel.mem_integer_iff_le_one` — checked against each node's `\lean{}`); the statement reworded once more so the PDF adds no
+overfull box. Files (against `main`): `IdeleCohomology/LocalFactors.lean` (+469/−4, incl. the module docstring's `## Main definitions`,
+`## Main statements`, `## Implementation notes`), `blueprint/src/content.tex` (+68/−10), `dashboard/upstream-suggestions.md` (the S12 row,
+a section bullet "Local factors are coinduced", Retires-here and Status; no S-number taken), `dashboard/SUMMARY.md`,
+`scripts/.sorry-baseline`, the task file (`status: complete`). No dependency proposal; one new `open scoped ValuativeRel`, no new import.
+`TechDebt.md` and `annotations.json` untouched by the worker.
+
+**Checks, with the PASS/FAIL line each.** (1) *Statement faithfulness to NSW* — **PASS.** Both pinned headers are byte-identical to
+the scaffold's (`git diff main...HEAD`: only `:= sorry` → the term and the docstrings; `#check` of both on all three trees). The Lean
+says what the node says and the node what NSW says: `localFactorRep K L v ≅ Rep.coind (Place.restrictGal v (Place.over L v))
+(Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion)` — `Rep.coind : (G →* H) → Rep k G → Rep k H` with `coindV`'s carrier
+`{f : H → A | ∀ g h, f (φ g * h) = ρ g (f h)}` and action `(h • f) h₁ = f (h₁ * h)` (read at `Mathlib/RepresentationTheory/
+Coinduced.lean` l. 59 / 79), which is NSW I §6's `Ind_H^G A = Map_H(G, A)` (= `Hom_{ℤ[H]}(ℤ[G], A)`, induction for finite `G`) applied
+to `H = Gal(L_w/K_v) ↪ G` with image `G_w`; `Place.restrictGal` is the genuine restriction (`AlgEquiv.restrictNormalHom` of the
+`K`-automorphism of `L_w`, read at `Galois/DecompositionGroup.lean`), injective with range `G_w` (`range_restrictGal`); `L_wˣ` is
+Mathlib's `Rep.ofAlgebraAutOnUnits K_v L_w`. Units: `localUnitsRep K L (Sum.inl (w.comap K)) ≅ Rep.coind (G_w.subtype.comp
+(FinitePlace.restrictDecompositionGroup K w)) (LocalField.integerUnitsRep K_v L_w)` — local-cft's `𝒪[L_w]ˣ` (the integers of the
+valuative relation), equal to `𝒪_w` by the new bridge `mem_integer_adicCompletion_iff`, so NSW's `U_𝔓 = 𝒪_𝔓ˣ`. `K L : Type`; the node is
+uniform in NF/FF (NSW's is), the NF-only infinite-place case handled inside `continuous_algEquiv_completion` / `restrictGal_commutes`
+by cases on the place; no `SeparableClosure`, no `inv` normalisation involved. The `\leanok` is justified: 27/27 `\lean{}` names
+`[propext, Classical.choice, Quot.sound]` by my own probe, on all three trees. The deviation (coinduce along `ρ`, not along
+`G_w.subtype` after `res`) is stated in the node and the docstrings, and the consumer notes for gcft-170 say how to reach Mathlib's
+`groupCohomology.coindIso` (which wants `S.subtype`) from it. (2) *Right stacks* — **PASS.** Mathlib's `Rep.coind`/`coindV`,
+`Rep.ofAlgebraAutOnUnits`, `Rep.mkIso`, `Representation.Equiv.mk`, `LinearEquiv.ofBijective`, `RestrictedProduct.mkUnit`,
+`DenseRange.equalizer`; local-cft's `LocalField.integerUnitsRep` at the completion through the landed gateway instance; the repo's own
+Ch0–Ch2 layer (`Place.completionEquivOfSMulEq`, `IdeleGroup.component_smul`, `restrictGal`, `decompositionGroupMulEquivGal` at both
+kinds of place). Nothing of either dependency redefined or re-derived — `mem_integer_adicCompletion_iff` is a bridge between Mathlib's
+`adicCompletionIntegers` and the `𝒪[·]` of the valuative relation, not a second notion of integers; CFT_clean is imported (for the
+Shapiro nodes below) but NOT reached by the kernel closure (`CFT` 0). (3) *Reference discipline* — **PASS.** NSW VIII §1 cited in the
+node and the main docstrings (the units iso "before (8.1.2)"); helpers honestly marked "(Not in NSW; bookkeeping / standard.)"; no other
+Lean formalisation cited or lifted; the S12 not-in-Mathlib grep re-run by me (see (9)). (4) *Genuinely proved* — **PASS.** Kernel:
+27/27 axiom-clean (a); closures 69 760 / 71 636 constants, `sorryAx` NOT reached, `CFT` 0, local-cft 9 / 40 marker-free constants (c);
+no hypothesis smuggled (headers unchanged; every helper's binder list is a subset of the node's — `[IsGlobalField K] [FiniteDimensional K
+L] [IsGalois K L]`, `[w.LiesOver v]`); the data is the explicit forward map with `rfl` pins (`localFactorToCoind_apply`,
+`localUnitsToCoind_apply`, `*_hom_apply`) — the only `Classical.choice` in the VALUE is the canonical inverse inside
+`LinearEquiv.ofBijective`, exactly the blueprint's prescription ("the isomorphisms their `LinearEquiv.ofBijective`"), and the `choose g
+hg` sits inside the surjectivity proof (a `Prop`). The sweep's −2 `sorryAx` users are the two filled declarations; no downstream
+declaration lost `sorryAx` through them (`groupCohomologyLocalFactorIso`, `tateCohomologyLocalFactorIso`,
+`tateTrivial_localUnitsRep_of_isUnramifiedIn` still sorried on their own account). (5) *Quality* — **PASS.** Docstrings on all 27
+declarations with the NSW reference or the bookkeeping tag, the two isos' docstrings carrying the construction, the pins and the
+deviation; module docstring extended in three sections; term-mode constructions and `rw`/`obtain`/`refine`/`rcases` proofs; NOT ONE
+`simp` call in the 469 added lines, no `erw`, `set_option`, `change`, `convert`, `show`; the one attribute `@[simp]` on the `rfl` lemma
+`coe_integerUnitOfMemUnits` (`simpNF`-clean); 0 lines over 100 characters; Mathlib naming throughout (`exists_mem_localFactor_forall_
+component_smul_eq`, `component_restrictGal_smul`, `mem_integer_adicCompletion_iff`, …); `#lint` (six linters) → 1 finding on the
+reviewed HEAD, the PINNED `[IsGlobalField L]` of `localUnitsRepIsoCoind` (the scaffold's binder — blueprint-pinned, correctly not
+edited; S12 records it as a PR-time adjustment; gcft-171's consumer supplies it by `IsGlobalField.of_finiteDimensional K L`), + 1 on
+the final merged tree that did not exist when the task was written: `Place.restrictGal_commutes`'s `[IsGlobalField K]`, made vestigial
+by gcft-150's generalisation of `Place.restrictGal` — measured, not counted, routed below. (6) *Zero own-module warnings* — **PASS**
+(gate: 0 on all three trees; 154 / 153 / 151 `declaration uses sorry` notices = the anchored frontier). (7) *Blueprint DAG* — **PASS**:
+`blueprint_dag_check.py --lean` OK on all three trees (112 → **113** = 44 + 69 on the reviewed HEAD; 114 = 44 + 70; **115 = 44 + 71** on
+the final merged tree, the +1 this node each time; 958 / 964 / 968 `\leanok` names resolve axiom-clean; info line unchanged at 6 ready
+nodes, among them `thm:isUnramified-compare` — a proof `\uses` of this node, axiom-clean, `\leanok` at the operator's adoption sweep);
+`blueprint_uses_walk.py --decl` on the two isos and the two `_bijective` lemmas: every `direct` hit in the node's `\uses`
+(`def:idele-galois-action`, `def:local-factor-rep`, `thm:place-action-transitive`, `thm:decomposition-equiv-local-galois`,
+`thm:decomposition-restrict`), 0 unreachable, 0 unanchored; the whole-blueprint walk `5 (0 real, 5 aux-cache artifacts)` = `main`'s
+standing five; the four new proof `\uses` each own an ingredient actually used (checked name by name against the four nodes' `\lean{}`
+lists); the PDF builds from scratch copies of HEAD's and `main`'s `blueprint/src` (exit 0, no undefined reference, 174 overfull boxes on
+both). (8) *Dependency proposals* — n/a (none filed, none touched; 0 open; `STATEMENT-HEADERS CHANGED` n/a). (9) *Task notes honesty*
+— **PASS**: every figure re-checked and correct (census 189 → 187 on the branch, 182 on the worker's merged tree = 184 − 2; 11012 jobs;
+0 warnings; 2124 / 176; 154 notices; 27/27 axiom-clean; 113 = 44 + 69; 958 names; walk 0 real pairs; PDF 174 = 174; the `#lint`
+finding; the S12 probe re-run by me (`/tmp/gcft169-scratch/ProbeS12.lean`): the Mathlib-only proof `rw [Valuation.mem_integer_iff, ←
+(ValuativeRel.valuation _).vle_one_iff, Valued.v.vle_one_iff, mem_adicCompletionIntegers]` compiles over
+`Mathlib.RingTheory.DedekindDomain.AdicValuation.Completion` + `Mathlib.Topology.Algebra.Valued.ValuativeRel` alone, `#print axioms` =
+`[propext, Classical.choice, Quot.sound]`, `exact?` on the statement finds only the lemma itself; grep at `6c9a0a07`: `𝒪[` occurs in
+`RingTheory/DedekindDomain/AdicValuation/` only in a docstring of `Valuation.lean` l. 571, `ValuativeRel.valuation` / `integer
+(valuation` nowhere there). The consumer notes (gcft-170: go through `MonoidHom.ofInjective (restrictGal_injective ..)` or restate along
+`(restrictGal v w).range.subtype`; gcft-171: `IsGlobalField.of_finiteDimensional`, the `Units.coeHom w.completion` idiom for facts at
+`Sum.inl w`) are accurate and useful.
+
+**Gate (my runs).** On the reviewed HEAD `6416be0` (`/tmp/gcft169-gate.log`): `GLOBAL-CFT GATE PASS` — `Build completed successfully
+(11012 jobs)`, 0 `error:`, census 182 ≤ 182, dashboard fresh and agreeing (182; 0 open proposals), aggregator complete, `AXIOM SWEEP
+PASS — 2124 project decls scanned, 176 use sorryAx` (`main` @ `662f96b` 2078 / 178), anchoring OK, naming lint OK, own-module warnings
+0 (154 notices), `debt tracking OK: 0 strict site(s)`, pins `cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0`. On the first
+merged tree `a72a4ae` (`/tmp/gcft169-scratch/gate-merged.log`): PASS, 181 ≤ 181, 2126 / 175, 153 notices. On the FINAL merged tree
+`26238d0` (`/tmp/gcft169-scratch/gate-merged2.log`): `GLOBAL-CFT GATE PASS` — 11012 jobs (`Galois.DecompositionGroup`,
+`IdeleCohomology.LocalFactors` and their dependents rebuilt), 0 `error:`, census **179** ≤ 179, dashboard fresh and agreeing (179; 0
+open proposals), aggregator complete, `AXIOM SWEEP PASS — 2127 project decls scanned, 173 use sorryAx` (`main` @ `5141359` 2081 / 175:
++ 46 / − 2), anchoring OK, naming lint OK, own-module warnings 0 (151 notices), `debt tracking OK: 0 strict site(s)`, pins unchanged;
+`git status` clean after every run.
+
+**Reviewer's own checks (reproduced, not read).** (a) `/tmp/gcft169-scratch/Axioms.lean`: `#print axioms` on the 27 names + the
+positive control; `#check` of the two pinned headers, of `Rep.coind`, `Representation.coindV`, `Rep.ofAlgebraAutOnUnits`,
+`LocalField.integerUnitsRep`, `Place.restrictGal`, `range_restrictGal`, `FinitePlace.restrictDecompositionGroup`, `Rep.mkIso`,
+`Representation.Equiv.mk`, `Place.completionEquivOfSMulEq`, `ValuativeRel.mem_integer_iff_le_one`, `Place.denseRange_algebraMap`,
+`FinitePlace.continuous_algEquiv_completion`, `restrictDecompositionGroup_commutes`, `Place.finite_comap_eq`,
+`Place.exists_smul_eq_of_comap_eq`, `IdeleGroup.component_smul`, `component_smul_mem_units`; run on all three trees (axiom lines
+identical). (b) `git diff main...HEAD` of the two statement lines: empty (only the bodies and docstrings). (c)
+`/tmp/gcft169-scratch/Closure.lean` (the gcft-207 walker + a `sorryAx` flag + own-module counts) on the two isos and the two
+`_hom_apply` pins, all three trees: sizes and module/constant lists identical (own 532 / 546 constants in 10 modules — `Foundations.
+Place` 176 / 179, `Galois.PlacesOver` 133 / 131, `Galois.DecompositionGroup` 69 / 39, `IdeleCohomology.GaloisAction` 50, `Foundations.
+AdeleRing` 46, `IdeleCohomology.LocalFactors` 39 / 60, `Foundations.SUnits` 8, `Foundations.GlobalField` 5 / 7, `Foundations.
+WeakApproximation` 4, `Foundations.LocalFieldAtPlace` 2 / 22). (d) `blueprint_dag_check.py --lean` ×3; `blueprint_uses_walk.py
+--dump` + `--decl` ×4. (e) `/tmp/gcft169-scratch/Lint.lean`: `#lint only …` (six linters) on the module, reviewed HEAD and final merged
+tree. (f) Diff hygiene on the 469 added Lean lines (pattern grep: one `@[simp]`, nothing else); character-count line length, module-wide
+(Python, 0 > 100); the 3 `sorry` sites left = ll. 707 / 716 / 724, anchored `thm:local-factor-shapiro` ×2 and
+`thm:local-units-unramified-trivial`. (g) The blueprint PDF from scratch copies of HEAD's and `main`'s `blueprint/src`
+(`/tmp/gcft169-scratch/bp`, `bpmain`; `pdflatex` twice each). (h) Three ledgers read at the pins (`lake-manifest.json` =
+`scripts/.dependency-pins`: cft `79ff3682002c`, localClassFieldTheory `06df5981f6ba`, mathlib `6c9a0a07bbbc`;
+`.lake/packages/{cft,localClassFieldTheory,mathlib}` HEADs = the pins); the four local-cft modules in the units iso's closure grepped for
+every marker class (`set_option`, `erw`, `convert`, `change`, `respectTransparency`, `maxHeartbeats`, `implicit_reducible`, `attribute
+[local instance]`, `native_decide`): one hit, `Unramified/Basic.lean` l. 751 `convert h using 1` in `frobenius_restrict`
+(`removable:false`, cause `idiomatic` in local-cft's `annotations.json`), NOT in the closure. (i) Mathlib's `Coinduced.lean` read at
+`coindV` / `coind` for the carrier and the action the blueprint prose states; `Galois/DecompositionGroup.lean` read at
+`restrictDecompositionGroup`, `restrictGalComap`, `restrictGal`, `range_restrictGalComap` for the restriction's genuineness and its
+range. (j) `/tmp/gcft169-scratch/ProbeS12.lean` (the S12 Mathlib-only probe + `exact?`). (k) `git diff --check` clean on each merged
+tree; no conflict marker in any file; the Lean patch against `main` identical to the proof commit's (473 lines) after each merge; the
+worker's own merge `e6563e4` audited the same way. (l) The four `depends_on` tasks (gcft-168, gcft-142, gcft-148, gcft-152) all
+`status: complete`; gcft-170 / gcft-171 `open`, unblocked on this dependency.
+
+**Mirror.** Re-synced on the FINAL merged tree from the gate's regeneration (byte-identical to the committed `SUMMARY.md`): sorry
+frontier **181 → 179** against `main` @ `5141359` (36 files on both; `IdeleCohomology.LocalFactors` 5 → **3**; directory
+`IdeleCohomology` 30 → **28** over 3 modules — `GaloisAction` 12 + `LocalFactors` 3 + `SIdelesCohomology` 13; 56 modules scanned),
+strict 0 → 0, soft 4 → 4 (1 file, 3 keys, unchanged), dependency rows unchanged (pins not moved), proposals 0. **Debt added:** strict
+none; soft none (`annotations.json` untouched; the diff hygiene list in the mirror paragraph). *Measured, not counted:* (i) the
+`unusedArguments` finding on the PINNED `[IsGlobalField L]` of `localUnitsRepIsoCoind` — the scaffold's binder, which the worker
+correctly left alone; S12's PR-time adjustment, carried to the cut; (ii) NEW on the final merged tree only: `Place.restrictGal_commutes`
+`[IsGlobalField K]` (argument 6), vestigial since gcft-150 dropped the binder from `Place.restrictGal` — not this task's doing at its
+base, where `restrictGal` required it; a one-binder drop (and the same check on `restrictGal_smul`, `exists_restrictGal_eq`,
+`completionEquivOfSMulEq_restrictGal_apply`, `component_restrictGal_smul`, `localFactorToCoind*` and `localFactorRepIsoCoind*`, which
+`#lint` still reports clean because `range_restrictGal` keeps the binder) for the NEXT task that touches the module — gcft-170
+(Shapiro, whose declarations sit directly below) or gcft-171 — by attachment to its review, failing which its reviewer asks for it;
+(iii) no inline duplicate of a named lemma in the 469 added lines (each helper used ≥ 1×; the two `_apply` pins and the two `_hom_apply`
+pins are `rfl` API for the consumers). **Debt removed:** none to remove — the touched module and declarations carried 0 markers of any
+class. **Net delta:** strict 0 → 0; soft 4 → 4 (repo, gcft-124's; this contribution 0 → 0); inherited unchanged at `main`'s repo-wide
+figure (369 CFT_clean markers at 361 sites, the gcft-282 union) — this task adds 0 (kernel closure `CFT` 0; `LocalClassFieldTheory` 9 /
+40 constants of marker-free declarations). **Frontier (against `main` @ `5141359`, merged in):** 181 → **179** sorries (36 files on
+both), 153 → 151 sorried declarations, `sorryAx` users 175 → 173, baseline 181 → 179 — the task's −2, exactly its target (against the
+task base `f26eedc`: 189 → 187, the worker's figure; against `main` @ `662f96b` at review start: 184 → 182); `thm:local-factor-induced`
+is `\leanok` (statement and proof), correctly — 27/27 names axiom-clean, no gateway caveat; **hard node 2 (a) of the spine brief is
+closed** (the first of the three pin-taxonomy (iv) coinduction/Shapiro isos; (b) finite products and (c) filtered colimits landed
+upstream at the pin bump as `tateCohomologyPiIso` / `isColimitTateCohomologyOfIsFiltered`), so gcft-170-local-factor-shapiro and
+gcft-171-local-units-unramified-trivial are unblocked on every `depends_on`; 369 → 179 since the scaffold. `IdeleCohomology` chapter
+left: `GaloisAction` 12 (gcft-165, gcft-167, gcft-291), `LocalFactors` 3 (gcft-170 ×2, gcft-171), `SIdelesCohomology` 13 (gcft-174,
+gcft-176, …). **Dependency pins seen:** cft `79ff3682002c` (792 strict / 431 `respectTransparency`; `TechDebt.md` ends with three `###
+G45.` headings), localClassFieldTheory `06df5981f6ba` (0 / 0 / 0; 6 soft `convert`), mathlib `6c9a0a07bbbc`. **`STATEMENT-HEADERS
+CHANGED`:** n/a (no proposal). **Inherited.** 0 markers / 0 sites for this node ((c), (h)). The closure's dependency reach: the factor
+iso — 9 constants of `LocalClassFieldTheory.Foundations.AdicCompletion` (the adopted gateway module, marker-free; the
+`residueFieldEquivAdicCompletion` cluster reached through `Place`'s intrinsic finite-place layer, as at gcft-147/207); the units iso —
+40 constants in four modules: the gateway's 14 (`instIsNonarchimedeanLocalFieldAdicCompletion`, `instLocallyCompactSpaceAdicCompletion`,
+`instCompactSpaceAdicCompletionIntegers`, `finite_residueField_adicCompletionIntegers`, the `residueFieldEquivAdicCompletion` cluster),
+`Foundations.Basic`'s valuative-relation layer (`valuativeRelOfFinite` + proofs, `valuativeRel_eq_valuativeRelOfFinite`,
+`vle_valuativeRelOfFinite_iff`, `algEquiv_vle_iff`, `exists_spectralNorm_of_finite`, `spectralNorm_pow_finrank`,
+`ValuativeRel.vle_one_of_eval_eq_zero`), `Unramified.Basic`'s `integerMulSemiringAction` (+ 8 proofs) and `UnitsCohomology.Basic`'s
+`integerUnitsRep` (+ 2 proofs) — i.e. exactly the definition of `𝒪[L_w]ˣ` as a `Gal(L_w/K_v)`-module and the compatibility of the
+valuative relation with the Galois action; `CFT` 0 (Part II, **Inherited debt is decided by the kernel closure, not by the import
+list**). None of the 40 constants (the 9 are among the 40) carries a marker; the one marked site among the four modules (`frobenius_restrict`'s soft `convert`,
+`removable:false`/`idiomatic`) is not reached. The module carries no `respectTransparency` seam, `maxHeartbeats` budget,
+`implicit_reducible` seal, `erw`, `change` or `convert` (grep at this review), local-cft's ledger has 0 strict markers, so there is
+nothing to record as inherited debt and "could it have leaned on less" does not arise: the statement itself is about local-cft's
+`integerUnitsRep`, and the reach is its definition. Dependency ledgers unchanged (pins not moved). **Merge:** `git merge-base
+--is-ancestor main HEAD` TRUE at review start (`main` @ `662f96b`); `main` moved to `5a2985e` during the gate run on the reviewed HEAD
+and to `5141359` while the first merged tree was being re-gated; both merged by the reviewer BEFORE this ledger commit, as `a72a4ae`
+and `26238d0` (so that `TechDebt.md`, untouched by the branch, auto-merged and this entry is written once, on the final tree):
+conflicts in the two generated files both times (regenerated / re-set on the merged tree after `lake build`: 181 = 183 − 2, then
+**179** = 181 − 2 — at the second merge `scripts/.sorry-baseline` had silently AUTO-merged to 181, both sides having moved it 183 → 181,
+the trap of Part II, **A merge race between two approved proof tasks …**) and, at the second, in `dashboard/upstream-suggestions.md` (the
+adjacent S11 / S12 index rows: `main`'s S11 as gcft-150 left it, this task's S12; each side's row equal to the base on the other's,
+verified by script); `blueprint/src/content.tex` (different nodes) and the gcft-320 / gcft-150 task files auto-merged; NO `.lean`
+conflict (`main`: `IdeleCohomology/GaloisAction.lean` +58, `Reciprocity/Existence.lean` (gcft-320), `Galois/DecompositionGroup.lean` +173
+(gcft-150) — the first and third imported publicly by `LocalFactors.lean`, rebuilt under them both times); the Lean patch against `main`
+identical to the proof commit's after each merge; `git diff --check` clean; merged-tree gate PASS both times (figures above);
+re-checked `git merge-base --is-ancestor main HEAD` TRUE before this ledger commit and again before the verdict (recorded in the
+verdict notes).
+
+**Lessons / where the difficulty lies.** (1) **The first pin-taxonomy (iv) iso closed, with ZERO debt of any class and no `simp`:**
+build the forward map as explicit data (`x ↦ (g ↦ (g • x)_w)` into `coindV`, equivariance of the values and of the map as two
+one-line `congrArg` chains), prove bijectivity as two Prop lemmas (the `choose` of orbit representatives confined to the surjectivity
+proof), and take `LinearEquiv.ofBijective` — the pins are then `rfl`, the inverse is canonical, and the blueprint's "the isomorphisms
+their `LinearEquiv.ofBijective`" is literally true of the term. The same recipe applies to the two Shapiro isos of gcft-170 (there the
+forward map is Mathlib's `groupCohomology.coindIso` composed with `Rep.coind`'s functoriality along `MonoidHom.ofInjective
+(restrictGal_injective ..)`) and to any remaining existence-content iso of the scaffold (Part II, **Filling a pin-taxonomy (iv) iso
+honestly …**, written at this review). (2) The uniqueness-of-continuous-extension lemma
+(`Place.completionEquivOfSMulEq_apply_eq_of_continuous`) is the whole bridge between `def:idele-galois-action`'s `σ_w` (defined by
+`Completion.map`) and local Galois elements: every `τ ∈ Gal(L_w/K_v)` is continuous and restricts to `τ|_L`, hence IS `(τ|_L)_w`. It
+was stated once at a variable place and proved by `DenseRange.equalizer`; the two kinds of place meet only in
+`continuous_algEquiv_completion` / `restrictGal_commutes` (by `rcases w with w | w` after `obtain ⟨rfl⟩ := ‹w.LiesOver v›`) — the
+`LiesOver` transport idiom of Part II, **`LiesOver` transports …**, used as designed. (3) The instance-search frontier note (Part II:
+`Place` is a `def`) recurred for unit-valued facts at `Sum.inl w`: the worker went through `Units.coeHom w.completion` and `@Eq
+(w.completion)ˣ` rather than restating at a variable place, and recorded the idiom in the task notes for gcft-171 — the right call for
+proofs that are two lines each; a variable-place restatement remains the route if gcft-171 needs more than a handful. (4) Where the
+difficulty now lies: gcft-170 must reconcile Mathlib's `groupCohomology.coindIso`, stated for a subgroup inclusion `S.subtype`, with a
+coinduction along an injective hom into a different group — either `MonoidHom.ofInjective` + `Rep.coind`'s functoriality in `φ`, or a
+restatement along `(restrictGal v w).range.subtype` followed by the transport `Gal(L_w/K_v) ≃* G_w`; the worker's notes name both; the
+Tate version then goes through CFT_clean's `TateCohomology.tateSh` (the spine brief's route). (5) Two `unusedArguments` findings on the
+module now, neither of this task's making: the pinned `[IsGlobalField L]` (scaffold) and the merge-induced `[IsGlobalField K]` of
+`restrictGal_commutes` (gcft-150); routed above — the blueprint pin protects the signature from the worker, so the first waits for the
+PR cut, and the second is a one-line follow-up. (6) The baseline auto-merge trap fired again at the second merge (both sides 183 → 181,
+merged tree 179): the rule stands — regenerate and re-set on the merged tree after `lake build`, never trust a clean auto-merge of
+`scripts/.sorry-baseline` or `dashboard/SUMMARY.md`.
+
+**Superseded mirror paragraph kept verbatim (replaced at this review's re-sync) — the gcft-150 review's *Last synced* paragraph as it stood on `main` @ `5141359`:**
+
+*Last synced: 2026-11-23 by the reviewer at the review of `gcft-150-frobenius-compare` (verdict approve), on the FINAL merged tree =
+the reviewed HEAD `a1f6190` (= the proof commit `82e4ca5` on task base `main` @ `f26eedc` (gcft-148-decomposition-equiv-local-galois +
+its ledger commit) + the worker's merge `915c70c` of `main` @ `271cc83` (gcft-207-s-units-log-lattice + its ledger commit) + the S11
+commit `0802078` + the blueprint proof-text commit `5c061e6` + the notes commit `756eebb` + the worker's merge `1d3026d` of `main` @
+`662f96b` (gcft-166-idele-class-ses's re-review merge + its ledger commits) + the notes commit `a1f6190`) + the review's ledger commit
+`b00c7f0` + the REVIEWER's merge of `main` @ `5a2985e` (gcft-320-contains-norm-subgroup's merge-race merge `630d6cc` + its re-review
+ledger commit), the merge commit that carries this paragraph's final figures: `git merge-base --is-ancestor main HEAD` TRUE at review
+start (`main` @ `662f96b`) but FALSE at the re-check after the ledger commit — `main` had moved to `5a2985e` — so ONE merge was made
+AFTER the ledger commit; conflicts in the three bookkeeping files only (`TechDebt.md` by the union rule — the two *Last synced*
+paragraphs, the frontier row, the dependency rows, the proposals paragraph and both sides' Part III entries, see **Merge** in this
+review's Part III entry —, `dashboard/SUMMARY.md` regenerated and `scripts/.sorry-baseline` re-set on the merged tree after `lake
+build`, never hand-merged), while `blueprint/src/content.tex` (different nodes), `dashboard/upstream-suggestions.md` (S11 / S48 this
+task's, S53 `main`'s) and the gcft-320 task file auto-merged and NO `.lean` conflicted (`main`'s Lean changes:
+`IdeleCohomology/GaloisAction.lean` — gcft-320's `norm_norm` hunks; an importer of this module, rebuilt on the dropped instance
+binders — and `Reciprocity/Existence.lean`, gcft-320's, downstream; this branch's `Galois/DecompositionGroup.lean` only). On the
+merged tree, re-run from scratch: `lake build` → `Build completed successfully (11012 jobs)`, 0 `error:`, 0 own-module warnings;
+`python3 dashboard/generate.py` → 181 sorries, strict 0; `python3 scripts/sorry_census.py --set-baseline` → **181** = 183 (`main` @
+`5a2985e`) − 2; `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS` (`/tmp/gcft150-review/gate-merged.log`: census 181 ≤ 181,
+dashboard fresh and agreeing (181; 0 open proposals), aggregator complete, `AXIOM SWEEP PASS — 2081 project decls scanned, 175 use
+sorryAx` (`main` @ `5a2985e` 2080 / 177: + 1 constant = the helper, − 2 `sorryAx` users = the two filled theorems), anchoring OK,
+naming lint OK, **own-module warnings 0** with 153 `declaration uses sorry` notices, `debt tracking OK: 0 strict site(s)`, pins
+unchanged); `#print axioms` on the four names re-run on the merged tree: 4/4 clean; `blueprint_dag_check.py --lean` → OK
+(`/tmp/gcft150-review/dag-merged.out`: 224 nodes, **114** `\leanok` = 44 reused upstream + **70** proved in-repo = `main` @
+`5a2985e`'s 113 + `thm:frobenius-compare`; all 941 `\leanok` names resolve, 282 reused + 659 proved in-repo axiom-clean; the 235 NEW
+names of to-prove nodes all realised; depth 33; the info line's 6 ready nodes = `main`'s). The committed `dashboard/SUMMARY.md` is that
+run's output byte for byte and differs from `main` @ `5a2985e`'s only in the total (183 → **181** sorries; 37 → **36** files; 56 modules
+scanned) and in the two `Galois.DecompositionGroup` rows, which leave both per-module tables (2 → **0**). The figures that follow were
+taken on the reviewed HEAD `a1f6190` against `main` @ `662f96b` and are the same task delta. The worker's two merges audited: NO `.lean` conflict (`main`'s Lean changes between `f26eedc` and `662f96b` are
+`FirstInequality/SUnitsHerbrand.lean` (gcft-207, downstream) and `IdeleCohomology/GaloisAction.lean` (gcft-166, an importer of this
+module, rebuilt on the dropped instance binders without change)); the task's Lean patch against `main` (`git diff main HEAD --
+GlobalClassFieldTheory/`, 173 ± lines) is IDENTICAL to the proof commit's patch against its base (`git diff f26eedc 82e4ca5 -- …`),
+hunk headers and context stripped; `dashboard/annotations.json`, the four pin files, `upstream/` (`.gitkeep` only) and
+`GlobalClassFieldTheory.lean` identical to `main`'s; `git diff --numstat main...HEAD` = this task's six files
+(`Galois/DecompositionGroup.lean` +146/−27, `blueprint/src/content.tex` +46/−8, `dashboard/upstream-suggestions.md` +29/−4,
+`dashboard/SUMMARY.md` +1/−3, `scripts/.sorry-baseline` 1/1, the task file +124/−1); `git diff --check` clean, no conflict marker.
+On the reviewed HEAD the gate's `python3 dashboard/generate.py` output (check 2b; `git status` clean after my run) differed from
+`main` @ `662f96b`'s only in the total (184 → **182** sorries; 37 → **36** files; 56 modules scanned) and in the two
+`Galois.DecompositionGroup` rows, which LEAVE both per-module tables (2 → **0**: the task's two listed sorries,
+`FinitePlace.isArithFrobAt_frobenius` and `NumberField.arithFrobAt_eq_frobenius` — the module is sorry-free; the `Galois`
+directory's remaining 3 are `AbsoluteGalois`'s). `scripts/.sorry-baseline` there = **182** = 184 (`main` @ `662f96b`) − 2 (re-set
+by the worker at its second merge; 186 = 188 − 2 at its first, 187 = 189 − 2 on the task base), and **181** = 183 − 2 on the merged
+tree (re-set by the reviewer at the merge); **153** sorried declarations on the merged tree (the gate's notice count; `main` @
+`5a2985e` 155; the reviewed HEAD 154 against `main` @ `662f96b`'s 156) — the proof tasks merged so far fall 369 → 181 anchored
+sorries (the gcft-320 re-review paragraph, superseded and kept verbatim at the end of this review's Part III entry, itemises them
+through gcft-320 (−1); then **gcft-150 −2**). `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS` (my run, `/tmp/gcft150-review-gate.log`: `Build completed
+successfully (11012 jobs)`, 0 `error:`, census 182 ≤ 182, dashboard fresh and agreeing (182; 0 open proposals), aggregator
+complete, `AXIOM SWEEP PASS — 2079 project decls scanned, 176 use sorryAx` (`main` @ `662f96b` 2078 / 178: + 1 constant = the
+helper `isUnramifiedIn_comap_toFinitePlace`, − 2 `sorryAx` users = the two filled theorems), anchoring OK, naming lint OK,
+**own-module warnings 0** with 154 `declaration uses sorry` notices, `debt tracking OK: 0 strict site(s)`, pins `cft=79ff368
+localClassFieldTheory=06df598 mathlib=6c9a0a0`). Content checks by my own probes (Part III, this review's entry): `#print axioms`
+(`/tmp/gcft150-review/Axioms.lean`) on ALL 4 `\lean{}` names of `thm:frobenius-compare` (`FinitePlace.frobenius`,
+`FinitePlace.isArithFrobAt_frobenius`, `NumberField.isUnramifiedIn_comap_toFinitePlace`, `NumberField.arithFrobAt_eq_frobenius`):
+4/4 `[propext, Classical.choice, Quot.sound]`, and on four of the nine declarations whose `[IsGlobalField K]` was dropped
+(`FinitePlace.isGalois_completion`, `Place.restrictGal`, `ramificationIdx_eq_localField`, `inertiaDeg_eq_localField`: clean);
+positive control the sorried `Place.absoluteGaloisEmbedding` → `sorryAx` reached (closure walker); `#check` of the four = the
+scaffold's three pinned headers (the ONE change: the binder name `h` → `_h` of `isArithFrobAt_frobenius`, type unchanged) and the
+helper `isUnramifiedIn_comap_toFinitePlace : ∀ {K L : Type} [Field K] [Field L] [Algebra K L] [NumberField K] [NumberField L]
+[FiniteDimensional K L] [IsGalois K L] (P : HeightOneSpectrum (𝓞 L)), Algebra.IsUnramifiedAt (𝓞 K) P.asIdeal →
+((P.toFinitePlace L).comap K).IsUnramifiedIn L`; the header diff of the whole module against `main` (regex over every
+`theorem/def/instance … :=`, Python): exactly 9 instance-binder drops + 1 rename + 1 new declaration, nothing else. `python3
+scripts/blueprint_dag_check.py --lean` → OK (`/tmp/gcft150-review/dag.out`: 224 nodes, **113** `\leanok` = **44** reused upstream +
+**69** proved in-repo = `main`'s 112 + `thm:frobenius-compare`; 1174 `\lean{}` names; all 935 `\leanok` names resolve, 282 reused +
+653 proved in-repo axiom-clean; the 239 NEW names of to-prove nodes all realised; depth 33; the 6 info-line ready-nodes unchanged
+— `thm:finite-place-local-field`, `thm:isUnramified-compare`, `thm:arch-herbrand`, `def:place-inv`, `thm:idele-class-ray-class`,
+`def:global-dirichlet-density`, the operator's adoption sweep). `blueprint_uses_walk.py --dump` + `--from-dump … --decl` × 4
+(`/tmp/gcft150-review/walk*.txt`): every edge of the four names same-node / direct / reachable-only, 0 unreachable, 0 unanchored
+(the walk's overall FAIL is the pre-existing one — 7 upstream `\lean{}` names absent from the root environment, 5 aux-cache
+artifacts, 0 real pairs — on `main` and here alike). PDF (`latexmk -pdf` on a scratch copy of `blueprint/src`,
+`/tmp/gcft150-review/print/print.log`): 64 pages, 0 undefined references, 173 overfull boxes (`main` 174). **Strict 0** (every
+class 0; `annotations.json` identical to `main`'s — gcft-124's three soft keys only). **Soft 4 in 1 file** (`Foundations.IdeleNorm`
+4, gcft-124's, routed to gcft-326; gcft-150 adds none: diff hygiene re-grepped on the 146 added Lean lines — no `set_option`,
+`erw`, `change` / `convert` (the two textual hits are "base change" and "Dependency-change" in docstrings), `show`, `simp` (none at
+all), `native_decide`, `admit`, `sorryAx`, `axiom`, `unsafe`, `implemented_by`, `nolint`, `attribute [`, `implicit_reducible`,
+`Classical.choose`, `respectTransparency`, `maxHeartbeats`, `decide`, `exact?`; 0 lines over 100 characters by character count,
+the whole 1485-line module; 0 `sorry` sites left in the module) — and the module carries 0 markers of any class, nothing to retire.
+`#lint only unusedArguments docBlame simpNF explicitVarsOfIff unusedHavesSuffices simpComm in
+GlobalClassFieldTheory.Galois.DecompositionGroup` (`/tmp/gcft150-review/Lint.lean`): **7 errors in 74 declarations** (`main`: 11 in
+73, the worker's figures reproduced) = the 5 pre-existing `explicitVarsOfIff` findings (`algEquiv_mem_integers_iff` `y`;
+`ValuativeRel.mem_integer_iff_le_one` / `mem_maximalIdeal_iff_lt_one` `x`, `integer_dvd_iff_le` `x y`;
+`isUnramified_completion_iff` `K w` — deferred to PR time with the reason recorded in S48) + M15's two `[FiniteDimensional K L]`
+(`InfinitePlace.isGalois_completion`, `InfinitePlace.decompositionGroupMulEquivGal`, gcft-152's PR-time items); the FOUR
+`unusedArguments` findings routed to this task (gcft-148 review: the `[IsGlobalField K]` of `FinitePlace.isGalois_completion` and
+of the `Place.restrictGal` family; gcft-151 re-review: `ramificationIdx_eq_localField` / `inertiaDeg_eq_localField`) are GONE —
+retired at source by dropping the nine instance binders, the blueprint statements of `thm:decomposition-equiv-local-galois` and
+`thm:isUnramified-compare` updated in the same commit; NONE on the four Frobenius names (the pinned `_h` is invisible to the
+linter by design — Part II, the `_h` rule, third instance; PR-cut grep `(_h` = 3 hits). Proposals: **0** open (gcft-150 files
+none; `upstream/` holds `.gitkeep` only). Dependency rows unchanged (pins not moved since the bump: cft `79ff3682`,
+localClassFieldTheory `06df5981`, mathlib `6c9a0a07` = `lake-manifest.json` = `scripts/.dependency-pins`;
+`.lake/packages/{cft,localClassFieldTheory}` HEADs = the PR #65 / PR #4 merges = the pins); both dependency ledgers re-read at the
+pins — CFT_clean (`TechDebt.md` ends with three `### G45.` headings after §G43 and §G44; `dashboard/SUMMARY.md` 792 strict / 431
+`respectTransparency` / 170 `erw` / 33 `maxHeartbeats` / 1688 soft `change`), local-cft (`dashboard/SUMMARY.md` 0 sorries / 0
+strict / 6 soft `change`/`convert` sites in 3 modules — `Foundations.Layers` 1, `InvariantMap.Order` 4, `Unramified.Basic` 1;
+latest Part III entries the 2026-11-22 PR entries for `local-cft/0001` and `0003`). **Inherited debt: unchanged at `main`'s
+repo-wide figure (369 CFT_clean markers at 361 sites, the gcft-282 union)** — gcft-150 adds NOTHING to it, walked by me
+(`/tmp/gcft150-review/closure.lean`, the gcft-147 walker; positive control in the same session: the sorried
+`Place.absoluteGaloisEmbedding` → 34 420 constants, `sorryAx` reached): the kernel closure of the node's four declarations is
+**71 992 constants, `CFT` 0, `LocalClassFieldTheory` 49 in three modules — `Foundations.AdicCompletion` 14 (the gateway and
+`residueFieldEquivAdicCompletion` with its auxiliaries, the gcft-147/148 reach), `Foundations.Basic` 17 (`valuativeRelOfFinite` +
+7 auxiliaries, `valuativeRel_eq_valuativeRelOfFinite`, `vle_valuativeRelOfFinite_iff`, `algEquiv_vle_iff`,
+`exists_spectralNorm_of_finite`, `spectralNorm_pow_finrank`, `ValuativeExtension.hasExtension_valuation` + 2 `_simp`,
+`ValuativeRel.vle_one_of_eval_eq_zero`: the `ValuativeRel` of `L_w` as a finite extension of `K_v`) and `Unramified.Basic` 18
+(`LocalField.frobenius` + 2 auxiliaries, `isArithFrobAt_frobenius`, `integerMulSemiringAction` + 8 auxiliaries,
+`integer_smulCommClass`, `isInvariant_integer`, `finite_integer_quotient_maximalIdeal` + 1 auxiliary, `galResidueHom._proof_2`);
+own 410 in seven modules (`Foundations.Place` 181, `Galois.PlacesOver` 135, `Galois.DecompositionGroup` 52,
+`Foundations.LocalFieldAtPlace` 22, `Foundations.SUnits` 8, `Foundations.GlobalField` 8, `Foundations.WeakApproximation` 4);
+`sorryAx` NOT reached** — the FIRST node whose closure enters local-cft's `Unramified.Basic`, the module carrying local-cft's one
+soft `convert` site (`frobenius_restrict`, l. 751, annotated there `removable:false`, cause `idiomatic`): that declaration is NOT
+among the 49 (grepped), and `Foundations.Basic` / `Foundations.AdicCompletion` carry no marker of any class (grep at this review);
+so the node's inherited debt is **0 markers / 0 sites**, with a dependency REACH of 49 marker-free constants, recorded so the next
+bump's re-check knows where to look. The next review re-syncs this paragraph. See the `Dependencies` block of
+`dashboard/SUMMARY.md` for the pins and the dependencies' headline figures.*
+
+### 2026-11-23 — task gcft-165-idele-invariants (review of `c008a8f` = the proof commit `c7fdf8d` on task base `main` @ `f26eedc` (gcft-148-decomposition-equiv-local-galois + its ledger commit) + the worker's merge `89abfc8` of `main` @ `5a2985e` (gcft-166-idele-class-ses's re-review merge, gcft-207-s-units-log-lattice, gcft-320-contains-norm-subgroup + their ledger and review-merge commits) + the soft-marker commit `d986ade` + the notes commit `967e807` + the worker's merge `38cd02f` of `main` @ `5141359` (gcft-150-frobenius-compare + its ledger and review-merge commits) + the simplification commit `579ddce` + the notes commit `c008a8f`; HEAD contained `main` @ `5141359` at review start; `main` moved ONCE during the content checks — to `3f808a3` (gcft-169-local-factor-induced + its ledger and review-merge commits) — and was merged by the reviewer BEFORE this ledger commit as `b4c638f`, bookkeeping conflicts only, no `.lean` conflict (see **Merge**); verdict **approve**)
+
+**Scope.** Proof task for the node `thm:idele-invariants` (Ch2 Idèle cohomology, `IdeleCohomology/GaloisAction.lean`; the brief's
+Ch2 row "`J_L^{Gal(L/K)} = J_K`", NSW VIII §1 "`I_K = I^{G_K}`"): **the four proof obligations of the pinned
+`IsGlobalField.IdeleGroup.galRepInvariantsEquiv : classInv (IdeleGroup.galRep K L) ≃+ Additive (IdeleGroup K)`** — membership of the
+image of `J_K` in the invariants, `map_zero'`, `map_add'`, bijectivity — filled, target −4 met; the pinned header and the pinned DATA
+(`AddEquiv.ofBijective (x ↦ ofMul (IdeleGroup.map K L x.toMul)) _ |>.symm`) byte-identical to the gcft-01 scaffold's. Route (the
+blueprint sketch "an invariant idèle has `x_{σw} = σ_w(x_w)`, so it is determined by `x_w` for one `w ∣ v`, with `x_w ∈ (L_wˣ)^{G_w}
+= K_vˣ`; integrality is preserved" made precise on ADÈLES, the proof `\uses` now recording it): (i) *the image of `𝔸_K` is invariant*
+— `(σ y)_w = σ_{σ⁻¹w}(y_{σ⁻¹w})` (gcft-162's `AdeleRing.smul_apply`), `(σ⁻¹ w)|_K = w|_K` (gcft-141's `Place.comap_smul`), and
+`σ_u : L_u → L_w` is the identity on `K_v` for `u, w = σ u` over `v` (`Place.completionEquivOfSMulEq_algebraMap_of_liesOver`:
+`DenseRange.equalizer` on the dense `K ⊆ K_v`, where `σ_u` and the two `K_v → L_·` are continuous and `σ` is the identity on `K`); (ii)
+*local Galois theory* — every `τ ∈ Gal(L_w/K_v)` is `σ_w` for some `σ ∈ G_w` (`Place.exists_completionEquivOfSMulEq_eq`: at a finite
+place `σ := τ|_L` by gcft-146's `FinitePlace.restrictDecompositionGroup`, and `τ = σ_w` by `DenseRange.equalizer` on `L ⊆ L_w`,
+`FinitePlace.continuous_algEquiv_completion` and `completionEquivOfSMulEq_algebraMap`; at an infinite place `σ :=
+(decompositionGroupMulEquivGal w).symm τ`, gcft-152's `σ̂` being `σ_w` by `rfl`), and `L_w / K_v` is Galois (gcft-148's
+`Place.isGalois_completion`, an INSTANCE for any finite Galois `L / K` since gcft-150 dropped its `[IsGlobalField K]`), so Mathlib's
+`IsGalois.mem_range_algebraMap_iff_fixed` gives `L_w^{G_w} = K_v` (`Place.mem_range_algebraMap_of_forall_completionEquivOfSMulEq`);
+(iii) *invariant adèles* — for `v` choose `w₀ ∣ v` (gcft-144's `Place.exists_comap_eq`); `a_{w₀}` is fixed by `G_{w₀}` (`a = σ • a` +
+`smul_apply`), hence `= x_v ∈ K_v`; every `w ∣ v` is `σ w₀` (gcft-142's `Place.exists_smul_eq_of_comap_eq`) and `a_w =
+σ_{w₀}(a_{w₀}) = x_v` by (i) (`AdeleRing.exists_algebraMap_eq_of_forall_smul_eq`); `(x_v)_v` is an adèle because `x_v ∈ 𝒪_v ↔ ι x_v ∈
+𝒪_w` (`FinitePlace.algebraMap_mem_integers_iff_of_liesOver`: gcft-143's `valued_liesOver`, `|ι x|_w = |x|_v^{e(w|v)}`, `e(w|v) > 0` by
+Mathlib's `Ideal.ramificationIdx_pos_of_isDedekindDomain'`, and `pow_le_one_iff`; `Place.algebraMap_mem_integers_iff_of_liesOver` adds
+the trivial infinite case `𝒪 = ⊤`), so the places where `x_v` is not integral are images under `w ↦ w|_K` of the finitely many where `a`
+is not (`Filter.eventually_cofinite`, `Set.Finite.image`, with `Place.over L v` as the witness) (`AdeleRing.exists_map_eq_of_forall_smul_eq`);
+(iv) *idèles* — `y`, `y⁻¹` are invariant adèles, so `y = ι a`, `y⁻¹ = ι b` with `ab = ba = 1` by gcft-161's `AdeleRing.map_injective`
+(`IdeleGroup.exists_map_eq_of_forall_smul_eq`); with `IdeleGroup.map_injective` this is the bijectivity. **13 sorry-free helpers** (12
+theorems + the `@[simp]` `rfl` pin `IdeleGroup.galRepInvariantsEquiv_symm_apply`: the inverse IS `IdeleGroup.map`), each anchored
+`-- blueprint: thm:idele-invariants`, NSW-cited (VIII §1; "Not in NSW; dependent-type bookkeeping" for the two `rfl` transports
+`Place.completionEquivOfSMulEq_apply_congr`, `Place.algebraMap_completion_apply_congr`), added to the node's `\lean{}` (1 → 14 names),
+placed directly above the def (no reordering). Blueprint: `\leanok` on statement AND proof; the statement restated with the deviation
+(every finite Galois extension of fields `L / K`, the places of `rem:lean-conventions`; no global-field hypothesis — a GENERALISATION
+of NSW, which states it for global fields, and the shape the gcft-01 scaffold pinned: the def never carried `[IsGlobalField]`) and the
+three adèle-level / componentwise names; the proof rewritten to the formal route with `\uses{thm:place-action-transitive,
+def:place-action, def:local-extension, thm:decomposition-restrict, thm:weak-approximation, thm:idele-topology}` (statement `\uses`
+unchanged). Module docstring (Main statements, Implementation notes) and S12 (new **Invariant idèles** bullet, index row, Retires here,
+Status) updated; `depends_on` += the owners of the new proof edges (gcft-141/142/143/144/146/126/119/121, all `complete`); `status:
+complete`. Hygiene: the module carries no marker; the worker's first draft had ONE soft `change` (in `AdeleRing.smul_map`) and retired
+it before the review (`d986ade`: `DFunLike.ext` instead of `Subtype.ext` + `change`) — soft 4 → 4, exactly `main`'s.
+
+**Checks, with the PASS/FAIL line each.** (1) *Statement faithfulness to NSW* — **PASS.** `#check` on this tree (the mirror
+paragraph): the pinned header equals the scaffold's byte for byte; `K L : Type`; `Gal(L/K) = (L ≃ₐ[K] L)`; the invariants are
+CFT_clean's `classInv (IdeleGroup.galRep K L)` (= `(Rep.ofMulDistribMulAction Gal(L/K) (IdeleGroup L)).ρ.invariants` with the
+representation's own `ℤ`-module instance), the target `Additive (IdeleGroup K)`, and the pin `galRepInvariantsEquiv_symm_apply` fixes
+the inverse as the natural `J_K → J_L` — NSW VIII §1's "`I_k = I_K^{G}`" in the form "the embedding is an isomorphism onto the
+invariants". The 13 helpers say what their docstrings say (read against the statements): `smul_map` (`σ • ι x = ι x`),
+`exists_map_eq_of_forall_smul_eq` (invariant ⇒ in the image), `exists_algebraMap_eq_of_forall_smul_eq` (one `x ∈ K_v` is `a_w` for all
+`w ∣ v`, with `[w.LiesOver v]` bound inside the `∀`, so `algebraMap v.completion w.completion` is `algebraOfLiesOver`),
+`mem_range_algebraMap_of_forall_completionEquivOfSMulEq` (`L_w^{G_w} ⊆ K_v`), `exists_completionEquivOfSMulEq_eq` (`G_w →
+Gal(L_w/K_v)` surjective), `completionEquivOfSMulEq_algebraMap_of_liesOver` (`σ_u` is `K_v`-linear), the two `_iff_of_liesOver` (`𝒪_w ∩
+K_v = 𝒪_v`), the two `_congr` transports (`rfl` after `subst`). The deviation (any field `K`) is a strict generalisation, stated in the
+node and the def's docstring, and is mathematically right: the four inputs — a place over every `v`, transitivity of `Gal(L/K)` on the
+places over `v`, `L_w / K_v` Galois with `G_w ↠ Gal(L_w/K_v)`, and `𝒪_w ∩ K_v = 𝒪_v` — hold for every finite Galois extension of
+fields with the intrinsic places (the gcft-142/144/146/148 nodes are stated at that generality). The `IsGlobalField` discipline: the
+statement is uniform over NF and FF (and beyond), no case split anywhere; `SeparableClosure` and the `inv` normalisation do not arise
+at this node. (2) *Right stacks* — **PASS.** CFT_clean's `classInv` for the invariants (the pinned statement; the one `CFT` constant in
+the kernel closure, no redefinition); the in-repo intrinsic places / completions / adèles of `rem:lean-conventions`; Mathlib's
+`IsGalois.mem_range_algebraMap_iff_fixed`, `Ideal.ramificationIdx_pos_of_isDedekindDomain'`, `pow_le_one_iff`, `DenseRange.equalizer`,
+`Filter.eventually_cofinite`, `Representation.mem_invariants`, `AddEquiv.ofBijective`, `Units.ext`, `DFunLike.ext`; no local-cft
+(`LocalClassFieldTheory` 0 in the closure — the node needs no local field, only the finite-dimensional Galois extension `L_w / K_v`),
+no second local theory, no `IsGlobalField` instance threaded where none is needed. (3) *Reference discipline* — **PASS.** NSW only
+(VIII §1 on every docstring, with the exact phrase being formalised — "`I_K = I^{G_K}`", "`G(K_𝔓|k_𝔭) = G_𝔓(K|k)`", "`K_𝔓^{G_𝔓} =
+k_𝔭`", "`𝒪_𝔓 ∩ k_𝔭 = 𝒪_𝔭`"); "Not in NSW; dependent-type bookkeeping" on the two transports; no text or construction from another Lean
+formalisation (the 251 added lines read in full). (4) *Genuinely proved* — **PASS.** 14/14 names `[propext, Classical.choice,
+Quot.sound]` by my probe on the reviewed HEAD and again on the merged tree, positive control `sorryAx` reached; the kernel closure of
+the 14 (65 339 constants) reaches NO `sorryAx` — in particular not the pending-upstream gateway the task text allowed; no hypothesis
+added to any pinned statement; the data of `galRepInvariantsEquiv` is the scaffold's explicit construction, untouched; the only
+`Classical.choose` is inside the `∃`-proof `AdeleRing.exists_map_eq_of_forall_smul_eq` (a Prop), no choice-valued data anywhere.
+(5) *Quality bar* — **PASS.** ONE `simp only`, terminal on its subgoal; `rw` over `erw` (0 `erw`); no `set_option`, no
+`change`/`convert`/`show`; docstrings on all 14 (route, NSW cite, the names of the lemmas used), module docstring extended in two
+sections; Mathlib naming (`smul_map`, `exists_map_eq_of_forall_smul_eq`, `mem_range_algebraMap_of_forall_…`,
+`algebraMap_mem_integers_iff_of_liesOver`, `_apply_congr`); the pin is `@[simp]` and `simpNF`-clean; 0 lines > 100 characters by
+character count; **0 own-module warnings** (gate, on both trees); `#lint` (6 linters) = **0 errors in 90 declarations** on the
+module. (6) *Debt* — **PASS.** Strict 0 → 0, soft 4 → 4 (this contribution 0 — its one draft `change` retired by the worker before
+the review, by a real reshaping, not a relocation), `annotations.json` untouched; the module carries no marker; nothing to retire.
+(7) *Dependency proposals* — n/a (none filed; `STATEMENT-HEADERS CHANGED` n/a; `upstream/` holds `.gitkeep` only). (8) *Merge
+race* — HEAD contained `main` @ `5141359` at review start; `main` moved to `3f808a3` during the content checks and was merged by the
+reviewer BEFORE this ledger commit (bookkeeping conflicts only; merged-tree gate PASS, see **Merge**); `git merge-base
+--is-ancestor main HEAD` TRUE at the ledger commit and re-checked at the verdict.
+
+**Gate (my run).** On the reviewed HEAD `c008a8f` (`/tmp/gcft165-gate-2009106.log`): `GLOBAL-CFT GATE PASS` — `Build completed
+successfully (11012 jobs)`, 0 `error:`, census 177 ≤ 177, dashboard fresh and agreeing (177; 0 open proposals), aggregator complete,
+`AXIOM SWEEP PASS — 2102 project decls scanned, 174 use sorryAx` (`main` @ `5141359` 2081 / 175: + 21 constants = the 14 names and
+their auxiliaries — `exists_completionEquivOfSMulEq_eq.match_1`, the `_proof_n` of the def —, − 1 `sorryAx` user = the filled def),
+anchoring OK, naming lint OK, own-module warnings 0 (152 `declaration uses sorry` notices = the anchored frontier), `debt tracking OK: 0
+strict site(s)`, pins `cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0`. On the merged tree `b4c638f`
+(`/tmp/gcft165-review/gate-merged.log`): `GLOBAL-CFT GATE PASS` — 11012 jobs, census 175 ≤ 175, `AXIOM SWEEP PASS — 2148 project
+decls scanned, 172 use sorryAx`, own-module warnings 0 (150 notices), 0 strict, pins unchanged.
+
+**Reviewer's own checks (reproduced, not read).** (a) `/tmp/gcft165_axioms.lean`: `#print axioms` on the 14 names, 14/14 clean,
+and `#check` on four of them (the pinned header, `exists_completionEquivOfSMulEq_eq`, `mem_range_algebraMap_of_forall_…`,
+`AdeleRing.exists_map_eq_of_forall_smul_eq`) — the statements as the blueprint and the docstrings say; re-run on the merged tree, same.
+(b) `/tmp/gcft165-review/closure.lean` (the gcft-147 kernel-closure walker re-rooted at `IdeleCohomology.GaloisAction`): the 14 roots →
+65 339 constants, `CFT` 1 (`ClassFieldTheory.classInv`, marker-free), `LocalClassFieldTheory` 0, own 448 in seven modules, `sorryAx`
+NOT reached; positive control `IdeleClassGroup.galRepInvariantsEquiv` → 48 074 constants, `sorryAx` reached. (c)
+`/tmp/gcft165_lint.lean`: `#lint only unusedArguments docBlame simpNF explicitVarsOfIff unusedHavesSuffices simpComm in …GaloisAction`
+→ 0 errors in 90 declarations. (d) `python3 scripts/blueprint_dag_check.py --lean` → OK on the reviewed HEAD (115 `\leanok` = 44 + 71,
+955 names resolve, 673 proved in-repo axiom-clean) and on the merged tree (116 = 44 + 72, 982 names, 700 proved in-repo); the info
+line's 6 ready nodes unchanged. (e) `blueprint_uses_walk.py --dump /tmp/gcft165-walk.txt` + `--from-dump … --decl` × 14: 178 edges, all
+same-node / direct / reachable-only, 0 unreachable, 0 unanchored; overall FAIL = the pre-existing 7 non-constant upstream names + 5
+aux-cache artifacts, 0 real pairs, as on `main`. (f) Diff hygiene on the 251 added Lean lines (Python over `git diff main...HEAD`): the
+grep list of the mirror paragraph, all 0 except the one terminal `simp only`; 0 lines > 100 characters in the module (1577 lines).
+(g) PDF from a scratch copy of HEAD's `blueprint/src` (`/tmp/gcft165-review/bp`, `latexmk -pdf print.tex`): exit 0, 65 pages, 0
+undefined references, 173 overfull boxes = `main` @ `5141359`'s. (h) The 13 `depends_on` tasks all `status: complete` (grep). (i) The
+three ledgers re-read: this repo's (gcft-169's paragraph the latest), CFT_clean's (§G43–§G45 ×3 the tail; SUMMARY 792 / 431 / 170 /
+33 / 1688), local-cft's (0 / 0 / 6 soft; Part III tail the two 2026-11-22 PR entries); pins = manifest = `.dependency-pins` =
+package HEADs.
+
+**Mirror.** Re-synced on the merged tree `b4c638f` from the gate's regeneration (byte-identical to the committed `SUMMARY.md`): sorry
+frontier **179 → 175** against `main` @ `3f808a3` (36 files on both; `IdeleCohomology.GaloisAction` 12 → **8**; on the reviewed HEAD
+against `main` @ `5141359`: 181 → **177**), baseline 175; **150** sorried declarations (`main` 151); strict 0 (every class 0); soft 4
+in 1 file (unchanged); dependency rows unchanged (cft `79ff3682` 792 / 431; localClassFieldTheory `06df5981` 0 / 0 / 0; mathlib
+`6c9a0a07`); proposals 0. The frontier row above gains the gcft-165 clause (`= 179 on main @ 3f808a3 − 4 at gcft-165`), the
+`IdeleCohomology.GaloisAction` chain its `→ **8** at gcft-165` step and the `IdeleCohomology` directory total 28 → **24**.
+
+**Debt added.** None: strict 0 → 0, soft 4 → 4, `annotations.json` untouched, no new marker of any class. **Debt removed.** None in
+the committed tree (nothing was there to remove); the worker's own draft `change` never reached `main`. **Net delta.** Strict 0, soft
+0, inherited 0 (see **Inherited**). **Frontier.** 181 → 177 on the reviewed HEAD (−4, the target; `IdeleCohomology.GaloisAction` 12 →
+8: `thm:idele-invariants` closed and `\leanok` on statement and proof); 179 → 175 on the merged tree. Left in the module, by node:
+`thm:idele-class-invariants` 4 — gcft-167 (now unblocked: its statement `\uses` this node, and `IdeleGroup.galRepInvariantsEquiv`
+is sorry-free), `def:idele-class-transition` 4 — gcft-291.
+
+**Inherited.** 0 markers / 0 sites: the kernel closure of the node's 14 declarations reaches ONE dependency constant, CFT_clean's
+`ClassFieldTheory.classInv` (an `abbrev` in `ClassFormations/Reciprocity.lean` l. 139 carrying no marker; the module's
+`implicit_reducible` seals and its one `respectTransparency` site are on other declarations and are NOT in the closure), and no local-cft
+constant at all. Nothing the contribution leans on carries a `respectTransparency` seam, a `maxHeartbeats` budget, a seal or an `erw`;
+nothing could have been avoided because nothing is leaned on. Repo-wide inherited figure unchanged (369 CFT_clean markers at 361 sites).
+
+**Lessons / where the difficulty lies.** (1) *Fixed points of the decomposition group need only the SURJECTIVITY of `G_w →
+Gal(L_w/K_v)`, not the bijection.* `Place.mem_range_algebraMap_of_forall_completionEquivOfSMulEq` is Mathlib's
+`IsGalois.mem_range_algebraMap_iff_fixed` (`L_w / K_v` Galois, gcft-148) fed with `exists_completionEquivOfSMulEq_eq`, and that
+surjectivity is restriction + density (gcft-146's `restrictDecompositionGroup`, `DenseRange.equalizer`) — it never uses
+`FinitePlace.decompositionGroupMulEquivGal`, whose bijectivity needs the count `#G_w = [L_w : K_v]` and hence `[IsGlobalField K]`. This
+is exactly why the node holds for every field `K` and why the worker could drop the by-cases call of the Dedekind Galois lemma once
+gcft-150 had made `Place.isGalois_completion` an instance: the generality is not an accident of the scaffold but the shape of the
+proof. Recorded in Part II (**`L_w^{G_w} = K_v` needs the surjection, not the isomorphism …**). (2) *`DFunLike.ext` on a restricted
+product retires a `change`.* The draft proved `σ • ι x = ι x` in `𝔸_L` by `Subtype.ext` + `change` to expose the components; `AdeleRing`
+is Mathlib's `RestrictedProduct`, a `DFunLike`, so `refine DFunLike.ext _ _ fun w => ?_` yields the componentwise goal on which the
+`rfl`-pins `AdeleRing.smul_apply` / `AdeleRing.map_apply` rewrite directly — the soft marker never entered the tree (Part II). (3)
+*Where the difficulty lies for the next node.* `thm:idele-class-invariants` (gcft-167) needs `H¹(G, Lˣ) = 0` on the exact sequence
+`0 → Lˣ → J_L → C_L → 0` (gcft-166's `shortComplex_shortExact`) plus THIS node's `galRepInvariantsEquiv` at the `J_L` end; the
+dependent-type pattern to reuse is the two `_congr` transports (state the equality for a family `x : ∀ v, completion v` and an
+equation of places, prove by `subst` + `rfl`) rather than `▸`/`cast` inside terms.
+
+**Merge.** `main` moved from `5141359` to `3f808a3` (gcft-169-local-factor-induced + its ledger commit) while the content checks
+ran. Merged by the reviewer as `b4c638f` BEFORE this ledger commit, so the ledger is written once on the final tree. Conflicts in
+three bookkeeping files only: `dashboard/upstream-suggestions.md` (three S12 blocks — index row: union, this task's
+`thm:idele-invariants` node clause and status clause folded into `main`'s gcft-169 row, which carries `thm:local-factor-induced` and
+M47; the S12 section: both bullets kept, gcft-165's then gcft-169's; the *Status* line: union), `dashboard/SUMMARY.md` (regenerated on
+the merged tree after `lake build`) and `scripts/.sorry-baseline` (re-set on the merged tree: **175** = `main`'s 179 − 4; both sides had
+moved it by different amounts, −2 and −4, so git flagged it — no silent wrong number this time). `TechDebt.md` (untouched by the
+branch), `blueprint/src/content.tex` (different nodes) and the gcft-169 task file auto-merged; NO `.lean` conflict: `main`'s one Lean
+change, `IdeleCohomology/LocalFactors.lean` (gcft-169, +473), imports this branch's `GaloisAction.lean` publicly and was rebuilt on it in
+the merged-tree gate (`Build completed successfully (11012 jobs)`, 0 own-module warnings). The SUMMARY diff of the merged tree against
+`main` is exactly this task's (total 179 → 175, `GaloisAction` 12 → 8); `git diff --check` clean, 0 conflict markers (the 26 textual
+`<<<<<<<`/`>>>>>>>` hits in `TechDebt.md` are prose in earlier entries, equal to `main`'s count). The ledger commit follows the merge
+commit; `git merge-base --is-ancestor main HEAD` TRUE at both.
+
+**Superseded mirror paragraph kept verbatim (replaced at this review's re-sync) — `main`'s gcft-169 *Last synced* paragraph:**
+
+*Last synced: 2026-11-23 by the reviewer at the review of `gcft-169-local-factor-induced` (verdict approve), on the MERGED tree
+`26238d0` = the reviewed HEAD `6416be0` (the proof commit `850cb6a` on task base `main` @ `f26eedc` + the worker's merge `e6563e4` of
+`main` @ `662f96b` (gcft-166-idele-class-ses, gcft-207-s-units-log-lattice + their ledger and review-merge commits) + the notes commit
+`311f8ef` + the blueprint-reword commit `6416be0`) + the reviewer's TWO merges, `a72a4ae` of `main` @ `5a2985e` (gcft-320-contains-norm-
+subgroup's merge-race re-review + its ledger commit) and `26238d0` of `main` @ `5141359` (gcft-150-frobenius-compare + its ledger and
+review-merge commits). `git merge-base --is-ancestor main HEAD` TRUE at review start (`main` @ `662f96b`), FALSE after the gate run on
+the reviewed HEAD (`main` had moved to `5a2985e`) and FALSE again while the first merge was being re-gated (`main` had moved to
+`5141359`); both merges made by the reviewer BEFORE this ledger commit, so that the ledger is written once, on the final merged tree.
+Conflicts in bookkeeping only, both times: the two generated files (`dashboard/SUMMARY.md` regenerated and `scripts/.sorry-baseline`
+re-set on the merged tree after `lake build` — 181 = 183 − 2 at the first merge; **179** = `main`'s 181 − 2 at the second, where the
+baseline had silently AUTO-merged to 181 because both sides had moved it 183 → 181 — Part II, **A merge race between two approved proof
+tasks …**; the SUMMARY diff against `main` is exactly this task's: total 181 → 179, `IdeleCohomology.LocalFactors` 5 → 3) and, at the
+second merge, `dashboard/upstream-suggestions.md` (the adjacent S11 / S12 index rows: `main`'s S11 as gcft-150 left it, this task's S12 —
+each side's row equal to the base on the other's); `TechDebt.md` (untouched by the branch), `blueprint/src/content.tex` (different
+nodes) and the gcft-320 / gcft-150 task files auto-merged; NO `.lean` conflicted (`main`'s Lean changes: `IdeleCohomology/GaloisAction.lean`
++58, the `norm_norm` lemmas, and `Reciprocity/Existence.lean` (gcft-320); `Galois/DecompositionGroup.lean` +173 (gcft-150, which also
+DROPS the unused `[IsGlobalField K]` from the `Place.restrictGal` family) — the first two and the last imported publicly by this branch's
+`IdeleCohomology/LocalFactors.lean`, which was rebuilt on them both times; this branch's `LocalFactors.lean` only). The task's Lean patch
+against `main` (`git diff main HEAD -- …LocalFactors.lean`, 473 `+`/`-` lines) is byte-identical to the proof commit's (`git diff
+f26eedc 850cb6a -- …`) after each merge; `git diff --check` clean; no conflict marker in any file; `dashboard/annotations.json`, the pin
+files, `upstream/` (`.gitkeep` only) and `GlobalClassFieldTheory.lean` identical to `main`'s. The committed `dashboard/SUMMARY.md` is
+the merged-tree gate's `python3 dashboard/generate.py` output byte for byte (check 2b; `git status` clean after my run): **179**
+sorries, **36** files, 56 modules scanned, strict **0**, soft **4** (gcft-124's three keys, unchanged), **0** open proposals; **151**
+sorried declarations (the gate's notice count; `main` 153); the proof tasks merged so far fall 369 → 179 anchored sorries (the gcft-150
+paragraph, superseded and kept verbatim at the end of this review's Part III entry, itemises them through gcft-150 (−2); then
+**gcft-169 −2**). `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS` three times (my runs): on the reviewed HEAD `6416be0`
+(`/tmp/gcft169-gate.log`: `Build completed successfully (11012 jobs)`, 0 `error:`, census 182 ≤ 182, dashboard fresh and agreeing (182; 0
+open proposals), aggregator complete, `AXIOM SWEEP PASS — 2124 project decls scanned, 176 use sorryAx` (`main` @ `662f96b` 2078 / 178: +
+46 constants = the 25 new helpers with their auxiliaries and the two filled definitions' auxiliaries; − 2 `sorryAx` users = the two
+filled declarations), anchoring OK, naming lint OK, own-module warnings 0 with 154 `declaration uses sorry` notices, `debt tracking OK:
+0 strict site(s)`, pins `cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0`), on the first merged tree `a72a4ae`
+(`/tmp/gcft169-scratch/gate-merged.log`: PASS, census 181 ≤ 181, `AXIOM SWEEP PASS — 2126 / 175` = `main` @ `5a2985e`'s 2080 / 177 + 46 /
+− 2, 153 notices, 0 strict) and on the FINAL merged tree `26238d0` (`/tmp/gcft169-scratch/gate-merged2.log`: `Build completed
+successfully (11012 jobs)` — `Galois.DecompositionGroup`, `IdeleCohomology.LocalFactors` and their dependents rebuilt —, 0 `error:`,
+census **179** ≤ 179, dashboard fresh and agreeing (179; 0 open proposals), aggregator complete, `AXIOM SWEEP PASS — 2127 project decls
+scanned, 173 use sorryAx` (`main` @ `5141359` 2081 / 175: + 46 / − 2, this task's delta), anchoring OK, naming lint OK, **own-module
+warnings 0** with 151 `declaration uses sorry` notices, `debt tracking OK: 0 strict site(s)`, pins unchanged). `#print axioms` by my own
+probe (`/tmp/gcft169-scratch/Axioms.lean`) on ALL 27 `\lean{}` names of `thm:local-factor-induced`: 27/27 `[propext, Classical.choice,
+Quot.sound]` on the reviewed HEAD and again on both merged trees (the axiom lines identical; the `#check` lines differ on the final tree
+only in `Place.restrictGal`'s binder list, gcft-150's generalisation), positive control the sorried
+`IdeleGroup.groupCohomologyLocalFactorIso` → `sorryAx`; the kernel closures (`/tmp/gcft169-scratch/Closure.lean`, the gcft-207 walker
+extended with a `sorryAx` flag): `localFactorRepIsoCoind` 69 760 constants, `localUnitsRepIsoCoind` 71 636, their `_hom_apply` pins
+69 762 / 71 638, **`sorryAx` NOT reached, `CFT` 0**, local-cft 9 constants of `Foundations.AdicCompletion` (the factor iso) and 40
+constants of `Foundations.Basic`, `Foundations.AdicCompletion`, `Unramified.Basic`, `UnitsCohomology.Basic` (the units iso — see
+**Inherited** in the Part III entry: none carries a marker); identical sizes and module/constant lists on all three trees; positive
+control the sorried `tateCohomologyLocalFactorIso` → `sorryAx` reached. `python3 scripts/blueprint_dag_check.py --lean` → OK on the
+reviewed HEAD (113 `\leanok` nodes = 44 reused upstream + 69 proved in-repo = `main` @ `662f96b`'s 112 + this node; all 958 `\leanok`
+names resolve, 282 reused + 676 proved in-repo axiom-clean; 240 NEW names all realised), on the first merged tree (114 = 44 + 70; 964
+names) and on the FINAL merged tree (**115 = 44 + 71** = `main` @ `5141359`'s 114 + this node; all 968 `\leanok` names resolve, 282 reused + 686 proved in-repo axiom-clean; 233 NEW names all realised; depth 33; the info line's 6 ready nodes = `main`'s). `python3
+scripts/blueprint_uses_walk.py` (reviewed HEAD): `unreachable node pairs: 5 (0 real, 5 aux-cache artifacts)` = `main`'s standing five,
+FAIL line = the pre-existing 7 upstream `\lean{}` names absent from the probe environment, none of this node's; `--decl` on the two isos
+and the two `_bijective` lemmas: every `direct` hit lands in the node's `\uses` (`def:idele-galois-action`, `def:local-factor-rep`,
+`thm:place-action-transitive`, `thm:decomposition-equiv-local-galois`, `thm:decomposition-restrict`). **Strict 0** (every class 0;
+`annotations.json` identical to `main`'s — gcft-124's three soft keys only). **Soft 4 in 1 file** (`Foundations.IdeleNorm` 4,
+gcft-124's, routed to gcft-326; gcft-169 adds none: diff hygiene re-grepped on the 469 added Lean lines — no `set_option`, `erw`,
+`change`, `convert`, `show`, `simp` (not one call), `native_decide`, `admit`, `sorryAx`, `axiom`, `unsafe`, `implemented_by`, `nolint`,
+`attribute [`, `implicit_reducible`, `Classical.choose`, `respectTransparency`, `maxHeartbeats`, `decide`, `exact?`; the single
+attribute is `@[simp]` on the `rfl` lemma `coe_integerUnitOfMemUnits`, `simpNF`-clean; 0 lines over 100 characters by character count,
+the whole 726-line module; 3 `sorry` sites left in the module = the dashboard's 3 = `thm:local-factor-shapiro` 2 (gcft-170) +
+`thm:local-units-unramified-trivial` 1 (gcft-171)) — and the module carries 0 markers of any class, nothing to retire. `#lint only
+unusedArguments docBlame simpNF explicitVarsOfIff unusedHavesSuffices simpComm in GlobalClassFieldTheory.IdeleCohomology.LocalFactors`
+(`/tmp/gcft169-scratch/Lint.lean`): **1 finding in 44 declarations on the reviewed HEAD** — `unusedArguments` on the PINNED header of
+`localUnitsRepIsoCoind`, argument 7 `[IsGlobalField L]` (the scaffold's binder, blueprint-pinned, not this task's to drop; recorded by
+the worker in S12 as a PR-time adjustment) — and **2 on the final merged tree**: the same plus `Place.restrictGal_commutes`, argument 6
+`[IsGlobalField K]`, which gcft-150's generalisation of `Place.restrictGal` made vestigial AFTER this task was written (measured, not
+counted; a one-binder drop for the next task that touches the module — gcft-170 or gcft-171 — see the Part III entry). Proposals: **0**
+open (gcft-169 files none; `upstream/` holds `.gitkeep` only). Dependency rows unchanged (pins not moved since the bump: cft `79ff3682`,
+localClassFieldTheory `06df5981`, mathlib `6c9a0a07`; `.lake/packages/{cft,localClassFieldTheory,mathlib}` HEADs = the pins); both
+dependency ledgers re-read at the pins — CFT_clean (`TechDebt.md` ends with three `### G45.` headings after §G44; `dashboard/SUMMARY.md`
+792 strict / 431 `respectTransparency` / 170 `erw` / 33 `maxHeartbeats` / 1688 soft `change`), local-cft (`dashboard/SUMMARY.md` 0
+sorries / 0 strict / 6 soft `change`/`convert` sites in 3 modules; latest Part III entries the 2026-11-22 PR entries for `local-cft/0001`
+and `0003`). **Inherited debt: unchanged at `main`'s repo-wide figure (369 CFT_clean markers at 361 sites, the gcft-282 union)** —
+gcft-169 adds NOTHING to it (closure `CFT` 0; the local-cft constants reached are marker-free: the only marked site in the four reached
+modules, `Unramified.Basic::convert::frobenius_restrict`, is NOT in the closure — the module's one reached constant is
+`integerMulSemiringAction`). The blueprint PDF from scratch copies of HEAD's and `main` @ `5a2985e`'s `blueprint/src`
+(`/tmp/gcft169-scratch/bp`, `bpmain`): both build (exit 0, no undefined reference, 174 overfull boxes on both — the worker's reword
+holds; 64 vs 63 pages). The next review re-syncs this paragraph. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and
+the dependencies' headline figures.*
+
 ---
+
+### 2026-11-23 — task gcft-197-place-inv-inf-res (review of `da4a949` = the proof commit `644d2ee` on task base `main` @ `f26eedc` (gcft-148-decomposition-equiv-local-galois + its ledger commit) + the worker's merge `97cf495` of `main` @ `5141359` (gcft-150-frobenius-compare, gcft-320-contains-norm-subgroup, gcft-166-idele-class-ses, gcft-207-s-units-log-lattice + their ledger and review-merge commits) + the binder commit `b1dbaed` + the notes commit `54bd799` + the worker's merge `942bdcd` of `main` @ `3f808a3` (gcft-169-local-factor-induced + its ledger and review-merge commits) + the notes commit `da4a949`; HEAD contained `main` @ `3f808a3` at review start; `main` moved ONCE during the content checks — to `1ba6958` (gcft-165-idele-invariants + its ledger and review-merge commits) — and was merged by the reviewer BEFORE this ledger commit as `4c0afe1`, conflicts in the two generated files only, no `.lean` conflict (see **Merge**); verdict **approve**)
+
+**Scope.** Proof task for the node `thm:place-inv-inf-res` (Ch3 Archimedean, `Archimedean/InvariantMap.lean`; the brief's Ch3/§4 rule
+"`inv_inf`/`inv_res` statements must match `LocalField.inv_inf`/`inv_res`, so that `def:sum-local-inv` is written uniformly over
+`v : Place K`"; NSW (7.1.4), (7.2.17)): **the two pinned theorems `IsGlobalField.Place.inv_inf` and `IsGlobalField.Place.inv_res`
+proved**, target −2 met, census 189 → 187 on the task base, 177 on the reviewed HEAD against `main` @ `3f808a3`'s 179, **173** on the
+merged tree against `main` @ `1ba6958`'s 175. Statements untouched (blueprint-pinned, byte-identical to the gcft-01 scaffold's — the
+`#check` output in `/tmp/gcft197-review/Axioms.lean`): for places `w' ∣ w ∣ v` of `K ⊆ L ⊆ L'` (`[w.LiesOver v] [w'.LiesOver w]
+[w'.LiesOver v]`, every finite Galois, `K` a global field) `(inv v w' (galoisUnitsMap K_v K_v L_w L'_{w'} 2 x) : QModZ) = inv v w x`,
+and for `w ∣ v' ∣ v` of `K ⊆ K' ⊆ L` (`K'` a global field too) `(inv v' w (galoisUnitsMap K_v K'_{v'} L_w L_w 2 x) : QModZ) =
+[K'_{v'} : K_v] • inv v w x` — the shapes of local-cft's `LocalField.inv_inf`/`inv_res` with `Place.completion` for the fields and the
+`Place.algebraOfLiesOver` instances for the algebras. Route (the blueprint sketch "case split: `LocalField.inv_inf`/`inv_res` at
+finite places, Theorem arch-brauer at infinite places", made precise, with ONE deviation recorded in the node's proof text): the
+place-level algebras and `Place.inv` are `h.comap_eq ▸` transports of the canonical `w|_K`-indexed objects, and in a tower of three
+places at most two of the three transports can be made canonical, so the proofs never compare two transports. (i) *Finite places* —
+`Place.inv_inl : inv (.inl v) (.inl w) = LocalField.inv v.completion w.completion` for the algebra of the places, whatever the proof of
+`w|_K = v` (`obtain ⟨h⟩ := ‹LiesOver _ _›; cases h; rfl`); local-cft's `LocalField.inv_inf`/`inv_res` are stated for ANY tower of finite
+Galois extensions of a nonarchimedean local field, so after `rw [inv_inl, inv_inl]` they apply verbatim (`exact (LocalField.inv_inf
+v.completion w.completion w'.completion :) x`) to the place-level instances installed by `let`/`have` (`Place.isScalarTower_completion`,
+`finiteDimensional_completion`, `isGalois_completion`). For `inv_res` the intermediate completion `K'_{v'}` must be a local field and a
+valuative extension of `K_v`: the deviation — NOT `LocalField.isNonarchimedeanLocalField_of_finite` (the sketch's) but the canonical
+instance `FinitePlace.instIsNonarchimedeanLocalFieldCompletion` (`K'` is a global field, the pinned `[IsGlobalField K']`) and the new
+`Place.valuativeExtension_completion_inl` (substitution + `FinitePlace.instValuativeExtensionCompletion`), which is the honest choice:
+the place-level algebra `K_v → K'_{v'}` IS the canonical one up to the transport, and a second local-field structure on `K'_{v'}`
+extended from `K_v` would have had to be identified with the canonical one. The 7 remaining mixed cases of the `rcases` (an infinite
+place under a finite one, or `w'` infinite in the finite branch) are contradictions (`Sum.inl_ne_inr ‹LiesOver (.inl _) (.inr _)›.comap_eq`,
+`hw' ⟨_, rfl⟩`). (ii) *Infinite places* — the argument of `NumberField.InfinitePlace.inv_inf`/`inv_res` (`thm:arch-brauer`) rerun on
+the place-level algebras instead of transporting those theorems (whose `AbsoluteValue.Completion.algebraOfLiesOver` instances are only
+propositionally equal to the non-canonical transport): `x = 0` is `map_zero`; for `x ≠ 0`, `Place.two_le_finrank_completion_of_ne_zero`
+(`inv` is an isomorphism onto `cyclicTarget [L_w : K_v]`, which is `⊥` for degree `≤ 1` — `cyclicTarget_eq_bot_of_le_one`),
+`Place.finrank_completion_le_two_of_mem_infinitePlaces` (`[L_w : K_v] ≤ 2`, gcft-193's `finrank_completion_le_two` after
+substitution), `Place.mem_infinitePlaces_of_liesOver` (`w` infinite ⇒ `v` infinite) and the tower law `Module.finrank_mul_finrank` give
+`[L'_{w'} : L_w] = 1` (inflation) resp. `[K'_{v'} : K_v] ∈ {1, 2}` (restriction); a degree-1 step is a bijective `algebraMap`
+(`Algebra.finrank_eq_one_iff_bijective_algebraMap`), so the change-of-layer map is the isomorphism `galoisUnitsIso`
+(`groupCohomology.galoisUnitsMap_eq_galoisUnitsIso_hom`, gcft-194) and both sides are the unique nonzero element `1/2` of `cyclicTarget
+2` (`coe_cyclicTarget_eq_qmod_half_of_ne_zero`, gcft-193); in the restriction's degree-2 case the left side lies in `cyclicTarget 1 = 0`
+and `2 • (1/2) = 0` in `ℚ/ℤ` (`QuotientAddGroup.eq_zero_iff`, witness `1`). **5 sorry-free helpers** (`inv_inl`,
+`valuativeExtension_completion_inl`, `mem_infinitePlaces_of_liesOver`, `finrank_completion_le_two_of_mem_infinitePlaces`,
+`two_le_finrank_completion_of_ne_zero`), each anchored `-- blueprint: thm:place-inv-inf-res`, docstringed with the lemma used, added
+to the node's `\lean{}` (2 → 7 names), placed directly above their users; the two helpers that need only `[Algebra.IsAlgebraic K L]`
+(what `Place.LiesOver` needs) take that instead of `[FiniteDimensional K L]` (the binder commit `b1dbaed`). **Blueprint hygiene
+(gcft-01 review follow-up (i), Part II *`LiesOver` transports*):** `Place.invComap` now carries `-- blueprint: def:place-inv` and is in
+that node's `\lean{}` together with the owed unfolding lemma `Place.inv_comap : inv (w.comap K) w = invComap K w := rfl`;
+`def:place-inv`'s statement text corrected to the Lean target (`cyclicTarget [L_w : K_v]`, not a `Place.localDegree` that does not
+exist) and `\leanok` (its three names axiom-clean); `thm:place-inv-inf-res` `\leanok` on statement AND proof, its proof `\uses` +=
+`def:local-inv`, `def:local-extension`, `thm:decomposition-equiv-local-galois`, `thm:finite-place-local-field`, `def:arch-inv` (all
+already reachable; now direct), its proof text rewritten to the formal route (both branches, the deviation named). Module docstring
+(Main definitions, Main statements, Implementation notes) extended; `status: complete`; the task text's stale "pending upstream"
+paragraph (the gateway, landed at the pin bump) called out as stale in `notes:` rather than silently ignored.
+
+**Checks, with the PASS/FAIL line each.** (1) *Statement faithfulness to NSW* — **PASS.** `#check @IsGlobalField.Place.inv_inf` /
+`inv_res` on this tree: `K L L' : Type` (`K' : Type`), `[IsGlobalField K]` (`[IsGlobalField K']`), the Galois group `Gal(L_w/K_v) =
+(w.completion ≃ₐ[v.completion] w.completion)` through `Rep.ofAlgebraAutOnUnits`, the targets CFT_clean's `cyclicTarget` coerced into
+`QModZ`, the maps Mathlib's `groupCohomology.galoisUnitsMap` — the exact shapes of `LocalField.inv_inf`/`inv_res` (local-cft
+`Compatibility.lean` ll. 59, 191, re-read), which is what the blueprint node and the brief's §4 prescribe, and NSW (7.1.4)'s
+`inv_{L'|K} ∘ inf = inv_{L|K}`, `inv_{L|K'} ∘ res = [K' : K] · inv_{L|K}` (the citation pre-exists from gcft-01/193/194 and is not
+re-litigated here). The `inv` normalisation is untouched: `invComap` is `LocalField.inv` at `.inl` and `NumberField.InfinitePlace.inv`
+at `.inr` (`inv_{∞}(ℂ/ℝ) = 1/2`, gcft-193), and `inv_comap` is `rfl`. The `IsGlobalField` discipline: uniform statements over NF and
+FF, the case split is on the PLACE (finite/infinite), not on the field; `SeparableClosure` does not arise. The 5 helpers say what
+their docstrings say: `inv_inl` (the place-level `inv` at finite places IS `LocalField.inv` — a characterisation, not a redefinition),
+`valuativeExtension_completion_inl`, `mem_infinitePlaces_of_liesOver`, `finrank_completion_le_two_of_mem_infinitePlaces`,
+`two_le_finrank_completion_of_ne_zero` (read against the statements). No hypothesis weakened or added to a pinned statement (the diff
+touches no statement line of the two theorems). (2) *Right stacks* — **PASS.** Local-cft's `LocalField.inv_inf`/`inv_res` applied
+verbatim at finite places (the FIRST in-repo consumers of `Compatibility.lean`), through the in-repo gateway wrapper
+`FinitePlace.instIsNonarchimedeanLocalFieldCompletion` (= local-cft's `instIsNonarchimedeanLocalFieldAdicCompletion`) and
+`FinitePlace.instValuativeExtensionCompletion`; CFT_clean's `cyclicTarget`/`QModZ`/`qmod`/`qmodHom` for the target; Mathlib's
+`groupCohomology.galoisUnitsMap`, `Module.finrank_mul_finrank`, `Module.finrank_pos`, `Algebra.finrank_eq_one_iff_bijective_algebraMap`,
+`QuotientAddGroup.eq_zero_iff`; no second local theory (no re-derivation of inflation/restriction compatibility at finite places, not
+even the unramified-compositum argument), no redefinition — `inv_inl` and `inv_comap` are `rfl`-level characterisations of the existing
+transport. (3) *Reference discipline* — **PASS.** NSW only ((7.1.4), (7.2.17), (8.1.10) on the docstrings; "Not in NSW" implicit for
+the four dependent-type/degree helpers, whose docstrings name the Lean lemma they wrap); no text or construction from another Lean
+formalisation (the 211 added lines read in full). (4) *Genuinely proved* — **PASS.** 10/10 names `[propext, Classical.choice,
+Quot.sound]` by my probe on the reviewed HEAD and again on the merged tree; the kernel closures of `inv_inf` (75 601 constants) and
+`inv_res` (75 609) reach NO `sorryAx`; no hypothesis smuggled in (statements untouched); no sorry-valued data was involved (both are
+`theorem`s; `Place.inv`'s data is the gcft-01 construction, untouched); the proofs are honest case analyses, not `Subsingleton`
+tricks on the statements — the one `Subsingleton.elim` is on `cyclicTarget 1 = ⊥`, a genuine zero group. (5) *Quality bar* — **PASS.**
+Not one `simp`; `rw` over `erw` (0 `erw`); no `set_option`, no `change`/`convert`/`show`; `nlinarith`/`omega`/`norm_num` for the
+degree arithmetic (terminal); docstrings on all 7 new declarations and extended on `inv_inf`/`inv_res`/`invComap`; module docstring
+extended in three sections; Mathlib naming (`inv_inl`, `inv_comap`, `mem_infinitePlaces_of_liesOver`,
+`finrank_completion_le_two_of_mem_infinitePlaces`, `two_le_finrank_completion_of_ne_zero`, `valuativeExtension_completion_inl`); the
+anonymous `let : Algebra … := algebraOfLiesOver …` / `have : … := …` installs are the module's established idiom (gcft-193's
+`let := AbsoluteValue.Completion.algebraOfLiesOver …`) and are needed because `Place.completion` is a `def` over `Sum`, so instances keyed
+on `Place.completion (.inl v)` do not fire for `FinitePlace.completion v` (the worker's documented quirk); 0 lines > 100 characters by
+character count; **0 own-module warnings** (gate, on both trees); `#lint` (6 linters) = 4 findings in the module, all on
+pre-existing gcft-194/196 declarations, none on this task's 10 names. (6) *Debt* — **PASS.** Strict 0 → 0, soft 4 → 4 (this
+contribution 0 of any class), `annotations.json` untouched; the module carries no marker; nothing to retire. The inherited exposure is
+measured, not asserted (see **Inherited**): unchanged. (7) *Dependency proposals* — n/a (none filed; `STATEMENT-HEADERS CHANGED` n/a;
+`upstream/` holds `.gitkeep` only). (8) *Merge race* — HEAD contained `main` @ `3f808a3` at review start; `main` moved to `1ba6958`
+during the content checks and was merged by the reviewer BEFORE this ledger commit (the two generated files only; merged-tree gate
+PASS, see **Merge**); `git merge-base --is-ancestor main HEAD` TRUE at the ledger commit and re-checked at the verdict.
+
+**Gate (my run).** On the reviewed HEAD `da4a949` (`/tmp/gcft197-review/gate.log`): `GLOBAL-CFT GATE PASS` — `Build completed
+successfully (11012 jobs)` (replayed), 0 `error:`, census 177 ≤ 177, dashboard fresh and agreeing (177; 0 open proposals), aggregator
+complete, `AXIOM SWEEP PASS — 2135 project decls scanned, 171 use sorryAx` (`main` @ `3f808a3` 2127 / 173: + 8 constants = the 7
+helpers and `inv_res`'s auxiliary, − 2 `sorryAx` users = the two filled theorems), anchoring OK, naming lint OK, own-module warnings 0
+(149 `declaration uses sorry` notices = the anchored frontier), `debt tracking OK: 0 strict site(s)`, pins `cft=79ff368
+localClassFieldTheory=06df598 mathlib=6c9a0a0`. On the merged tree `4c0afe1` (`/tmp/gcft197-review/gate-merged.log`): `GLOBAL-CFT GATE
+PASS` — 11012 jobs (`IdeleCohomology.GaloisAction` and its dependents rebuilt; `lake build` log `/tmp/gcft197-review/build-merged.log`,
+0 `warning: GlobalClassFieldTheory` lines other than `declaration uses sorry`), census **173** ≤ 173, `AXIOM SWEEP PASS — 2156 project
+decls scanned, 170 use sorryAx` (`main` @ `1ba6958` 2148 / 172: + 8 / − 2), own-module warnings 0 (148 notices), 0 strict, pins
+unchanged.
+
+**Reviewer's own checks (reproduced, not read).** (a) `/tmp/gcft197-review/Axioms.lean`: `#print axioms` on the 10 names — 10/10
+clean on both trees — and `#check` on the two pinned theorems (statements as the blueprint says; the binder lists quoted in the Scope).
+(b) `/tmp/gcft197-review/Closure.lean` (the gcft-169 kernel-closure walker re-rooted at `Archimedean.InvariantMap`, extended with the
+list of local-cft's five annotated soft sites): `inv_inf` 75 601 / `inv_res` 75 609 constants, `sorryAx` NOT reached, `CFT` 95 modules /
+3354 constants, local-cft 13 modules (figures in the mirror paragraph); `Place.inv` (`main`'s) 75 206 / 95 / 12 — the new theorems add
+`Compatibility` (2 constants: `inv_inf`, `inv_res`) and nothing else outside the `Place.inv` closure's modules. (c)
+`/tmp/gcft197-review/Dump.lean` + `inherited.py`: the dependency constants of eight closures dumped (`Place.inv_inf`, `Place.inv_res`;
+`main`'s `Place.inv`, `NumberField.InfinitePlace.inv_inf`/`inv_res`/`normResidueMulEquiv`, `Place.herbrandG_units`; local-cft's
+`LocalField.normResidueMulEquiv`) and intersected with every strict-marker site of both dependency trees under THIS repo's taxonomy
+(`line_markers` + `nearest_decl` of `dashboard/generate.py`; CFT_clean 2945 sites — 2192 seams, 431 `respectTransparency`, 143
+`set_option`, 129 `erw` lines, 36 `maxHeartbeats`, 14 `maxRecDepth`; local-cft 0): this task 225 sites = `main`'s `Place.inv` 225
+(same breakdown), ⊆ the 366 of the `LocalField.normResidueMulEquiv` family (gcft-282's) — **0 sites new to the repo**. (d)
+`/tmp/gcft197-review/Lint.lean`: `#lint only unusedArguments docBlame simpNF checkType explicitVarsOfIff unusedHavesSuffices in …InvariantMap`
+→ 4 findings / 68 declarations, none on the 10 names (listed in the mirror paragraph). (e) `python3 scripts/blueprint_dag_check.py
+--lean` → OK on the reviewed HEAD (117 `\leanok` = 44 + 73, 978 names resolve, 696 proved in-repo axiom-clean, undefined labels 0 — the
+five new proof `\uses` edges resolve) and on the merged tree (118 = 44 + 74, 992 names, 710 proved in-repo); the info line's 5 ready
+nodes none this task's. (f) `blueprint_uses_walk.py --dump /tmp/gcft197-review/walk.txt` + `--from-dump … --decl` on `inv_inf`,
+`inv_res`, `inv_inl`, `inv_comap`: every edge same-node / direct / reachable-only, 0 unreachable, 0 unanchored; overall FAIL = the
+pre-existing 7 non-constant upstream names + 5 aux-cache artifacts, 0 real pairs, as on `main`. (g) Diff hygiene on the 211 added Lean
+lines (`grep -E` over `git diff main...HEAD`, the list in the mirror paragraph): all 0; the one hit of the word "change" is prose in a
+docstring ("the change-of-layer maps"). (h) The 5 `depends_on` tasks (gcft-193, 143, 144, 148, 194) all `status: complete` (grep).
+(i) The three ledgers re-read: this repo's (gcft-165's paragraph the latest at review start), CFT_clean's (§G43–§G45 ×3 the tail;
+SUMMARY 792 / 431 / 170 / 33 / 1688), local-cft's (0 / 0 / 6 soft, the 5 annotated keys read; Part III tail the two 2026-11-22 PR
+entries); pins = manifest = `.dependency-pins` = package HEADs (`79ff3682002c`, `06df5981f6ba`, `6c9a0a07bbbc`). (j) The PDF was NOT
+rebuilt by me (the worker reports 172 overfull boxes vs `main`'s 173 and no undefined reference; the dag check's `undefined labels: 0`
+covers the `\uses`/`\label` consistency this review needs).
+
+**Mirror.** Re-synced on the merged tree `4c0afe1` from the gate's regeneration (byte-identical to the committed `SUMMARY.md`): sorry
+frontier **175 → 173** against `main` @ `1ba6958` (36 → **35** files; `Archimedean.InvariantMap` 2 → **0**, the module and the
+`Archimedean` directory sorry-free; on the reviewed HEAD against `main` @ `3f808a3`: 179 → **177**), baseline 173; **148** sorried
+declarations (`main` 150); strict 0 (every class 0); soft 4 in 1 file (unchanged); dependency rows unchanged (cft `79ff3682` 792 / 431;
+localClassFieldTheory `06df5981` 0 / 0 / 0; mathlib `6c9a0a07`); proposals 0. The frontier row above gains the gcft-197 clause (`= 175 on
+main @ 1ba6958 − 2 at gcft-197`), the `Archimedean` directory goes **2 → 0** (sorry-free) and the dependency rows gain this review's
+closure figures.
+
+**Debt added.** None: strict 0 → 0, soft 4 → 4, `annotations.json` untouched, no new marker of any class. **Debt removed.** None in the
+tree (nothing was there to remove: the module carries no marker). **Net delta.** Strict 0, soft 0, inherited 0 (see **Inherited**).
+**Frontier.** 179 → 177 on the reviewed HEAD (−2, the target; `Archimedean.InvariantMap` 2 → 0: `thm:place-inv-inf-res` closed and
+`\leanok` on statement and proof, `def:place-inv` certified `\leanok`); 175 → 173 on the merged tree. Ch3 (`Archimedean/`) is now
+sorry-free; `thm:arch-herbrand` (gcft-195, axiom-clean, `\leanok` still to be added by its owner) is the chapter's last open mark.
+
+**Inherited.** Leaned on, by design of the route: local-cft's `LocalField.inv_inf`/`inv_res` (`Compatibility.lean`, marker-free
+themselves) and, under them, `LocalField.inv`'s construction (`InvariantMap.{Basic, Order, Unramified}`, `UnitsCohomology.Basic`,
+`Unramified.{Basic, MaximalUnramified}`, the `GroupCohomology.*` layer) — all marker-free in the strict sense (local-cft has 0 strict
+sites) but carrying the 4 soft `convert` sites `NormalBasisLatticeBound.{mul_sub_mem, inv_mem_normalBasisUnits,
+exists_normalBasisUnits_limit}` (`InvariantMap.Order`) and `frobenius_restrict` (`Unramified.Basic`), each annotated `removable:false` /
+`idiomatic` in local-cft's `annotations.json` — and, through them and through `NumberField.InfinitePlace.inv` (gcft-193),
+CFT_clean's `cyclicTarget`/Tate-cohomology/finite-cyclic tower: **225 CFT_clean marker sites by this repo's taxonomy (192 seams, 18
+`respectTransparency`, 12 `erw`, 2 `maxRecDepth`, 1 `set_option`), all CFT_clean's own annotated debt (its `TechDebt.md` §G-series,
+`dashboard/SUMMARY.md`), and EXACTLY the set `main`'s `Place.inv` already reaches** — the two theorems add the two `Compatibility`
+constants and no marked dependency constant. Could the contribution have avoided it? No — within rule 3 the finite-place identities
+ARE local-cft's `inv_inf`/`inv_res` (the blueprint's `\uses{def:local-inv}` prescribes `LocalField.inv`), and the archimedean branch
+leans on CFT_clean only through `cyclicTarget` and gcft-193/194's `inv`, already on `main`. Repo-wide inherited figure unchanged (369
+CFT_clean markers at 361 sites by the gcft-282 count; 366 sites for the same family by this review's taxonomy run — the two methods
+differ in how `erw [a, b]` and seam attributions are counted, not in the set of declarations; both say this task adds nothing). Dependency
+ledgers unchanged (pins not moved).
+
+**Lessons / where the difficulty lies.** (1) *Three places, two canonical transports.* The `LiesOver`-transport seam of Part II bites
+exactly when a statement involves three places: `obtain ⟨rfl⟩` can canonicalise `w|_K = v` and `w'|_L = w`, never also `w'|_K = v`.
+The honest resolution is NOT a `convert`/`change` across the third transport but a `v`-indexed characterisation that holds for every
+proof of the equation (`inv_inl`, proved by `cases h; rfl` at the `AddEquiv` level — the element-level `rfl` unfolds `LocalField.inv`
+and times out), after which the dependency's theorem applies verbatim. Recorded in Part II (second postscript of *`LiesOver`
+transports*), with the elaboration hazard `exact (LocalField.inv_inf … :) x`. (2) *Rerun, don't transport, an archimedean argument
+stated for other instances.* `NumberField.InfinitePlace.inv_inf`/`inv_res` are over `AbsoluteValue.Completion.algebraOfLiesOver`, only
+propositionally equal to the place-level transport; the worker rerun the degree count on the place-level algebras in ~25 lines rather
+than build a transport along a propositional equality of `Algebra` instances. The cost is a small duplication of `thm:arch-brauer`'s
+argument; the alternative — stating `thm:arch-brauer` itself for an arbitrary `Algebra` instance compatible with `LiesOver` — is
+the PR-time generalisation if the pattern recurs (gcft-179's `thm:local-components-inf-res` will meet it a third time). (3) *The
+stale "pending upstream" paragraph of the gcft-02 task texts.* The task description still tells workers to expect `sorryAx` through
+the gateway; the worker correctly ignored it and said so. Every Ch2–Ch9 task filed before the pin bump carries the same paragraph —
+an operator sweep of the task files would stop each worker re-deriving the same conclusion. (4) *Where the difficulty lies for the
+next consumer.* `def:sum-local-inv` (gcft-264) and `thm:sum-local-inv-inf-res` (gcft-265) now have `Place.inv_inf`/`inv_res` uniform over
+`v : Place K` exactly as the brief's §4 asked; what they still lack is the decomposition of `res` on the Shapiro factors
+(`thm:local-components-inf-res`, gcft-179), where the three-place pattern of (1) will recur with `localFactorRep` in place of
+`Rep.ofAlgebraAutOnUnits`.
+
+**Merge.** `main` moved from `3f808a3` to `1ba6958` (gcft-165-idele-invariants + its ledger commit and review merge) while the content
+checks ran. Merged by the reviewer as `4c0afe1` BEFORE this ledger commit, so the ledger is written once on the final tree. Conflicts
+in the two generated files only: `dashboard/SUMMARY.md` (regenerated on the merged tree after `lake build`) and `scripts/.sorry-baseline`
+(re-set on the merged tree: **173** = `main`'s 175 − 2; both sides had moved it by different amounts, −2 and −4, so git flagged it).
+`TechDebt.md` (untouched by the branch), `blueprint/src/content.tex` (different nodes), `dashboard/upstream-suggestions.md` (untouched
+by the branch) and the gcft-165 task file auto-merged; NO `.lean` conflict: `main`'s one Lean change, `IdeleCohomology/GaloisAction.lean`
+(gcft-165, +256), is not imported by this branch's `Archimedean/InvariantMap.lean`; the merged tree rebuilt green (`Build completed
+successfully (11012 jobs)`, 0 own-module warnings). The SUMMARY diff of the merged tree against `main` is exactly this task's (total
+175 → 173, `Archimedean.InvariantMap` 2 → 0, 36 → 35 files); `git diff --check` clean, 0 conflict markers. The ledger commit follows the
+merge commit; `git merge-base --is-ancestor main HEAD` TRUE at both.
+
+**Superseded mirror paragraph kept verbatim (replaced at this review's re-sync) — `main`'s gcft-165 *Last synced* paragraph:**
+
+*Last synced: 2026-11-23 by the reviewer at the review of `gcft-165-idele-invariants` (verdict approve), on the MERGED tree
+`b4c638f` = the reviewed HEAD `c008a8f` (the proof commit `c7fdf8d` on task base `main` @ `f26eedc` (gcft-148-decomposition-equiv-
+local-galois + its ledger commit) + the worker's merge `89abfc8` of `main` @ `5a2985e` (gcft-166-idele-class-ses's re-review merge,
+gcft-207-s-units-log-lattice, gcft-320-contains-norm-subgroup + their ledger and review-merge commits) + the soft-marker commit
+`d986ade` (`DFunLike.ext` in place of `Subtype.ext` + `change` in `AdeleRing.smul_map`) + the notes commit `967e807` + the worker's
+merge `38cd02f` of `main` @ `5141359` (gcft-150-frobenius-compare + its ledger and review-merge commits) + the simplification commit
+`579ddce` (`Place.isGalois_completion` as an instance after gcft-150 dropped its `[IsGlobalField K]`) + the notes commit `c008a8f`) +
+the REVIEWER's ONE merge `b4c638f` of `main` @ `3f808a3` (gcft-169-local-factor-induced + its ledger and review-merge commits).
+`git merge-base --is-ancestor main HEAD` TRUE at review start (`main` @ `5141359`) but FALSE after the content checks (`main` had
+moved to `3f808a3`); the merge was made by the reviewer BEFORE this ledger commit, so that the ledger is written once, on the final
+merged tree. Conflicts in bookkeeping only: the two generated files (`dashboard/SUMMARY.md` regenerated and `scripts/.sorry-baseline`
+re-set on the merged tree after `lake build` — **175** = `main`'s 179 − 4; the SUMMARY diff against `main` is exactly this task's:
+total 179 → 175, `IdeleCohomology.GaloisAction` 12 → 8) and `dashboard/upstream-suggestions.md` (three blocks, all S12: the index
+row — union, this task's `thm:idele-invariants` node clause and status clause folded into `main`'s gcft-169 row; the S12 section —
+both bullets kept, **Invariant idèles (gcft-165)** then **Local factors are coinduced (gcft-169)**; the S12 *Status* line — union);
+`TechDebt.md` (untouched by the branch), `blueprint/src/content.tex` (different nodes) and the gcft-169 task file auto-merged; NO
+`.lean` conflicted (`main`'s one Lean change, `IdeleCohomology/LocalFactors.lean` +473 (gcft-169), imports this branch's
+`IdeleCohomology/GaloisAction.lean` publicly and was rebuilt on it; this branch's `GaloisAction.lean` only). The task's Lean patch
+against `main` (`git diff main HEAD -- …GaloisAction.lean`, 251 `+` / 5 `-` lines) is the reviewed content in full — the 13 helpers,
+the def's body and the `rfl` pin, nothing else; `dashboard/annotations.json`, the four pin files, `upstream/` (`.gitkeep` only) and
+`GlobalClassFieldTheory.lean` identical to `main`'s; `git diff --numstat main HEAD` = this task's six files (`GaloisAction.lean`
++251/−5, `blueprint/src/content.tex` +51/−2, `dashboard/upstream-suggestions.md` +31/−4, `dashboard/SUMMARY.md` +3/−3,
+`scripts/.sorry-baseline` 1/1, the task file +87/−2); `git diff --check` clean, no conflict marker. On the merged tree, re-run from
+scratch: `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS` (`/tmp/gcft165-review/gate-merged.log`: `Build completed
+successfully (11012 jobs)`, 0 `error:`, census 175 ≤ 175, dashboard fresh and agreeing (175; 0 open proposals), aggregator complete,
+`AXIOM SWEEP PASS — 2148 project decls scanned, 172 use sorryAx` (`main` @ `3f808a3` 2127 / 173: + 21 constants = the 14 names of the
+node and their auxiliaries, − 1 `sorryAx` user = the filled `galRepInvariantsEquiv`), anchoring OK, naming lint OK, **own-module
+warnings 0** with 150 `declaration uses sorry` notices (`main` 151), `debt tracking OK: 0 strict site(s)`, pins `cft=79ff368
+localClassFieldTheory=06df598 mathlib=6c9a0a0`); `#print axioms` on the node's 14 names re-run on the merged tree: 14/14 `[propext,
+Classical.choice, Quot.sound]`; `blueprint_dag_check.py --lean` → OK (224 nodes, **116** `\leanok` = 44 reused upstream + **72**
+proved in-repo = `main`'s 115 + `thm:idele-invariants`; all 982 `\leanok` names resolve, 282 reused + 700 proved in-repo axiom-clean;
+the 232 NEW names of to-prove nodes all realised; depth 33; the info line's 6 ready nodes = `main`'s). The committed
+`dashboard/SUMMARY.md` is that run's output byte for byte. The figures that follow were taken on the reviewed HEAD `c008a8f` against
+`main` @ `5141359` and are the same task delta. On the reviewed HEAD the gate's `python3 dashboard/generate.py` output (check 2b; `git
+status` clean after my run) differed from `main` @ `5141359`'s only in the total (181 → **177** sorries; 36 files on both; 56 modules
+scanned) and in the two `IdeleCohomology.GaloisAction` rows (12 → **8**: the task's four listed sorries, the four proof obligations of
+`IdeleGroup.galRepInvariantsEquiv`, its data untouched). `scripts/.sorry-baseline` there = **177** = 181 (`main` @ `5141359`) − 4
+(re-set by the worker at its second merge; 179 = 183 − 4 at its first, 185 = 189 − 4 on the task base), and **175** = 179 − 4 on the
+merged tree (re-set by the reviewer at the merge); **150** sorried declarations on the merged tree (the gate's notice count; `main` @
+`3f808a3` 151; the reviewed HEAD 152 against `main` @ `5141359`'s 153) — the proof tasks merged so far fall 369 → 175 anchored sorries
+(the gcft-169 paragraph, superseded and kept verbatim at the end of this review's Part III entry, itemises them through gcft-169 (−2);
+then **gcft-165 −4**). `bash scripts/global-cft-gate.sh` on the reviewed HEAD → `GLOBAL-CFT GATE PASS` (my run,
+`/tmp/gcft165-gate-2009106.log`: `Build completed successfully (11012 jobs)`, 0 `error:`, census 177 ≤ 177, dashboard fresh and
+agreeing (177; 0 open proposals), aggregator complete, `AXIOM SWEEP PASS — 2102 project decls scanned, 174 use sorryAx` (`main` @
+`5141359` 2081 / 175), anchoring OK, naming lint OK, **own-module warnings 0** with 152 `declaration uses sorry` notices, `debt tracking
+OK: 0 strict site(s)`, pins unchanged). Content checks by my own probes (Part III, this review's entry): `#print axioms`
+(`/tmp/gcft165_axioms.lean`) on ALL 14 `\lean{}` names of `thm:idele-invariants`: 14/14 `[propext, Classical.choice, Quot.sound]`;
+positive control the sorried `IdeleClassGroup.galRepInvariantsEquiv` → `sorryAx` reached (closure walker, same session); `#check` of
+`galRepInvariantsEquiv` = the gcft-01 scaffold's pinned header byte for byte (`(K L : Type) [Field K] [Field L] [Algebra K L]
+[FiniteDimensional K L] [IsGalois K L] : classInv (IdeleGroup.galRep K L) ≃+ Additive (IdeleGroup K)`), its data the scaffold's
+explicit `AddEquiv.ofBijective (x ↦ ofMul (IdeleGroup.map K L x.toMul)) _ |>.symm` verbatim. `blueprint_uses_walk.py --dump` +
+`--from-dump … --decl` × 14 (`/tmp/gcft165-walk.txt`): all 178 edges of the 14 names same-node / direct / reachable-only, 0
+unreachable, 0 unanchored (the walk's overall FAIL is the pre-existing one — 7 upstream `\lean{}` names absent from the root
+environment, 5 aux-cache artifacts, 0 real pairs — on `main` and here alike). `#lint only unusedArguments docBlame simpNF
+explicitVarsOfIff unusedHavesSuffices simpComm in GlobalClassFieldTheory.IdeleCohomology.GaloisAction` (`/tmp/gcft165_lint.lean`): **0
+errors in 90 declarations** (+ 78 automatically generated). PDF (`latexmk -pdf` on a scratch copy of HEAD's `blueprint/src`,
+`/tmp/gcft165-review/print/print.log`): 65 pages, 0 undefined references, 173 overfull boxes (= `main` @ `5141359`'s 173 at the
+gcft-150 review). **Strict 0** (every class 0; `annotations.json` identical to `main`'s — gcft-124's three soft keys only). **Soft 4
+in 1 file** (`Foundations.IdeleNorm` 4, gcft-124's, routed to gcft-326; gcft-165 adds none — the worker's first draft had ONE `change`
+in `AdeleRing.smul_map` and retired it at `d986ade` by `DFunLike.ext` before the review, Part II, **`DFunLike.ext` on a restricted
+product …**; diff hygiene re-grepped on the 251 added Lean lines — no `set_option`, `erw`, `change` / `convert`, `show`,
+`native_decide`, `admit`, `sorryAx`, `axiom`, `unsafe`, `implemented_by`, `nolint`, `attribute [`, `implicit_reducible`,
+`respectTransparency`, `maxHeartbeats`, `decide`, `exact?`; ONE `simp only`, terminal on its subgoal
+(`completionEquivOfSMulEq_algebraMap_of_liesOver`); `Classical.choose` only inside the `∃`-proof `AdeleRing.exists_map_eq_of_forall_smul_eq`
+(Prop, not data); 0 lines over 100 characters by character count, the whole 1577-line module) — and the module carries 0 markers of
+any class, nothing to retire. **Inherited debt: unchanged at `main`'s repo-wide figure (369 CFT_clean markers at 361 sites, the
+gcft-282 union)** — gcft-165 adds NOTHING to it, walked by me (`/tmp/gcft165-review/closure.lean`, the gcft-147 walker re-rooted at
+`IdeleCohomology.GaloisAction`; positive control in the same session: the sorried `IdeleClassGroup.galRepInvariantsEquiv` → 48 074
+constants, `sorryAx` reached): the kernel closure of the node's 14 declarations is **65 339 constants, `CFT` 1 —
+`ClassFieldTheory.classInv` (the `abbrev` in the pinned statement, `Reciprocity.lean` l. 139, under no marker: that module's
+`implicit_reducible` / `respectTransparency` sites are on other declarations, ll. 183, 651, 1176 ff.) —, `LocalClassFieldTheory` 0;
+own 448 in seven modules (`Foundations.Place` 156, `Galois.PlacesOver` 94, `IdeleCohomology.GaloisAction` 95,
+`Galois.DecompositionGroup` 54, `Foundations.AdeleRing` 43, `Foundations.WeakApproximation` 4, `Foundations.LocalFieldAtPlace` 2);
+`sorryAx` NOT reached** — the node is pre-local-field (no `LocalField.*` is needed for `J_L^G = J_K`; local Galois theory enters
+through the in-repo `Place.isGalois_completion` and the restriction `FinitePlace.restrictDecompositionGroup`, not through the count
+`#G_w = [L_w : K_v]`, which is why the statement holds for any field `K`), so the node's inherited debt is **0 markers / 0 sites** with a
+dependency REACH of one marker-free constant. Proposals: **0** open (gcft-165 files none; `upstream/` holds `.gitkeep` only).
+Dependency rows unchanged (pins not moved since the bump: cft `79ff3682`, localClassFieldTheory `06df5981`, mathlib `6c9a0a07` =
+`lake-manifest.json` = `scripts/.dependency-pins`; `.lake/packages/{cft,localClassFieldTheory}` HEADs = the pins); both dependency
+ledgers re-read at the pins — CFT_clean (`TechDebt.md` ends with three `### G45.` headings after §G43 and §G44; `dashboard/SUMMARY.md`
+792 strict / 431 `respectTransparency` / 170 `erw` / 33 `maxHeartbeats` / 1688 soft `change`), local-cft (`dashboard/SUMMARY.md` 0
+sorries / 0 strict / 6 soft `change`/`convert` sites in 3 modules; latest Part III entries the 2026-11-22 PR entries for
+`local-cft/0001` and `0003`). The next review re-syncs this paragraph. See the `Dependencies` block of `dashboard/SUMMARY.md` for the
+pins and the dependencies' headline figures.*
+
+### 2026-11-23 — task gcft-268-idele-norm-residue (review of `774dd2e` = the proof commit `c78aa3c` on task base `main` @ `f26eedc` (gcft-148-decomposition-equiv-local-galois + its ledger commit) + the worker's merge `b5809a8` of `main` @ `1ba6958` (gcft-150-frobenius-compare, gcft-169-local-factor-induced, gcft-165-idele-invariants + their ledger and review-merge commits) + the notes commits `46656c4`, `774dd2e`; HEAD contained `main` @ `1ba6958` at review start; `main` moved ONCE during the content checks — to `15036b2` (gcft-197-place-inv-inf-res + its ledger and review-merge commits) — and was merged by the reviewer BEFORE this ledger commit as `e3a2651`, conflicts in the two generated files only, no `.lean` conflict (see **Merge**); verdict **approve**)
+
+**Scope.** Proof task for the node `def:idele-norm-residue` (Ch7 Invariant map, `InvariantMap/Reciprocity.lean`; NSW VIII §1, the
+paragraph before (8.1.11): `(α, K|k) := ∏_𝔭 (α_𝔭, K_𝔓|k_𝔭) ∈ G(K|k)^{ab}`, "the product is finite because `(α_𝔭, K_𝔓|k_𝔭) = 1` for all
+`𝔭` with `α_𝔭 ∈ U_𝔭` and `𝔭` unramified in `K|k`"): **the two proof obligations `map_one'` / `map_mul'` of the pinned
+`IsGlobalField.IdeleGroup.normResidueSymbol K L : IdeleGroup K →* Group.Abelianization Gal(L/K)`** filled, target −2 met; the pinned
+header and the pinned DATA (`toFun α := ∏ᶠ v, Abelianization.map (Place.restrictGal v (Place.over L v)) (Place.localSymbol v (Place.over L
+v) (component K v α))`) byte-identical to the gcft-01 scaffold's. Route = NSW's sentence made formal: `map_one'` is `map_one` +
+`finprod_one`; `map_mul'` is `map_mul` + `finprod_mul_distrib` on the finite support **`IdeleGroup.hasFiniteMulSupport_localSymbol`** —
+`α` is an `S`-idèle for a finite `S ⊇ S_∞` (gcft-122's `exists_mem_sIdeles`), finitely many finite places ramify in `L` (gcft-151's
+`FinitePlace.finite_setOf_not_isUnramifiedIn`, `thm:almost-all-unramified`), and outside `S ∪ Sum.inl '' Ram(L/K)` the place is finite,
+unramified in `L` and `α_v ∈ 𝒪_vˣ`, where **`Place.localSymbol_eq_one_of_isUnramifiedIn`** gives `(α_v, L_w/K_v) = 1`: by
+`localSymbol_comap` (the `LiesOver` transport, `rfl`) and the case split on `w`, this is
+**`Place.localSymbolComap_inl_eq_one_of_ramificationIdx_eq_one`** — `e(w|v) = 1` makes `L_w / K_v` unramified in local-cft's sense
+(gcft-149's `FinitePlace.isUnramified_completion_iff`, `thm:isUnramified-compare`), local-cft's `LocalField.normResidueMulEquiv_unramified`
+evaluates the symbol as `Frob_{L_w/K_v} ^ v_K(x)`, and `v_K(x) = 0` for a unit by `LocalField.ker_addVal` (the two memberships `x ∈ 𝒪_v`,
+`x⁻¹ ∈ 𝒪_v` of `mem_sIdeles` assembled into a `𝒪[K_v]ˣ`, the `ValuativeRel.mem_integer_iff_le_one` bridge between the place's `integers`
+and `𝒪[K_v]`). **7 sorry-free helpers**, each anchored `-- blueprint: def:idele-norm-residue`, NSW-cited (VIII §1 / (7.2.11)), added to
+the node's `\lean{}` (1 → 9 names, the two pre-existing carriers `Place.localSymbolComap` and `Place.localSymbol` now anchored — gcft-01
+review follow-up (i) discharged): the three unfolding lemmas `localSymbolComap_inl` (the definition at `.inl w`, unapplied, `rfl`),
+`localSymbolComap_inl_apply` (`DFunLike.congr_fun` + `rfl`), `localSymbol_comap` (`rfl`, the item Part II owed to this task), the two
+triviality lemmas and the finiteness lemma. Blueprint: `\leanok` on the statement AND a new `proof` environment (NSW's finiteness argument,
+`\uses{thm:almost-all-unramified, thm:isUnramified-compare, def:idele-norm}` — the two gcft-02 `\uses` gaps routed to this task, plus
+`def:idele-norm` for `exists_mem_sIdeles`); the node text says how the finite-place symbol is evaluated. Module docstring (Main
+statements, Implementation notes — the kernel-performance paragraph) extended; `status: complete`; `depends_on` already carried every
+edge (all 7 owners `complete`, re-checked). Hygiene: the module carries no marker; the task adds none (soft 4 → 4, `main`'s).
+
+**Checks, with the PASS/FAIL line each.** (1) *Statement faithfulness to NSW* — **PASS.** `#check` on this tree (the mirror paragraph):
+the pinned header equals the scaffold's byte for byte; `K L : Type`; `Gal(L/K) = (L ≃ₐ[K] L)`; `[IsGlobalField K] [FiniteDimensional K L]
+[IsGalois K L]` — NSW's "finite Galois extension of global fields", uniform over NF and FF (no case split anywhere; the FF places at `∞`
+are `.inl`, finite, and go through the same local-cft symbol); the local symbol at a finite place IS local-cft's `normResidueMulEquiv`
+precomposed with `K_vˣ → K_vˣ/N(L_wˣ)` and the archimedean one is gcft-196's (`thm:arch-norm-index`), pushed into `Gal(L/K)^{ab}` along
+`restrictGal` — NSW's `G(K_𝔓|k_𝔭) ≅ G_𝔓 ⊆ G`; the chosen `Place.over L v` is NSW's "we fix a prime `𝔓 ∣ 𝔭`" and the value in the
+abelianisation does not depend on it (the gcft-01 design, not this task's). The 7 helpers say what their docstrings say (read against the
+statements): the two unfolding lemmas ARE the definition; `localSymbolComap_inl_eq_one_of_ramificationIdx_eq_one` has hypotheses `e(w|v) =
+1`, `x ∈ 𝒪_v`, `x⁻¹ ∈ 𝒪_v` — exactly "`𝔭` unramified and `α_𝔭 ∈ U_𝔭`", no more; `localSymbol_eq_one_of_isUnramifiedIn` is its `v`-indexed
+form with `v = .inl v'` and `v'.IsUnramifiedIn L` (= `∀ w ∣ v', e(w|v') = 1`, the `def:global-ramification` notion); the finiteness lemma
+is `HasFiniteMulSupport` of the exact family the `∏ᶠ` ranges over. The `inv` normalisation enters only through
+`normResidueMulEquiv_unramified`'s `Frob^{+v(x)}` (Serre/NSW sign) and only at exponent 0, so no sign question arises here; `SeparableClosure`
+does not arise. (2) *Right stacks* — **PASS.** local-cft's `LocalField.normResidueMulEquiv`, `normResidueMulEquiv_unramified`,
+`IsUnramified`, `ker_addVal` at the completions (through the landed gateway instance); the in-repo bridge `thm:isUnramified-compare` for the
+two `IsUnramified` vocabularies (`rem:lean-conventions` 9); Mathlib's `finprod_one`, `finprod_mul_distrib`, `Function.mulSupport_subset_iff'`,
+`Set.Finite.{union, image, subset}`, `ValuativeRel.mem_integer_iff_le_one`; no second local theory, no redefinition (`localSymbolComap` and
+`localSymbol` unchanged — their new docstrings only); CFT_clean reached only through local-cft (the closure: 4517 `CFT` constants, all under
+`normResidueMulEquiv` / `normResidueMulEquiv_unramified`). (3) *Reference discipline* — **PASS.** NSW only (VIII §1 before (8.1.11) on the
+finiteness lemmas and the def, (7.2.11)/(7.2.17) on the local symbols); the quoted NSW sentence in the docstring is the one being
+formalised; no text or construction from another Lean formalisation (the 135 added lines read in full). (4) *Genuinely proved* — **PASS.**
+9/9 names `[propext, Classical.choice, Quot.sound]` by my probe on the reviewed HEAD and again on the merged tree, positive control
+`sorryAx` reached; the kernel closure of the 9 (93 127 constants) reaches NO `sorryAx`; no hypothesis added to the pinned statement; the
+data of `normResidueSymbol` is the scaffold's explicit construction, untouched; the only `Classical.choice`-valued datum in sight is the
+pre-existing `Place.over` (gcft-144, NSW's fixed `𝔓 ∣ 𝔭`), none introduced here. (5) *Quality bar* — **PASS.** Two `simp only` with explicit
+lemma lists (`[map_one, finprod_one]` terminal; `[map_mul]` immediately closed by `exact finprod_mul_distrib …` — not a fragile mid-proof
+`simp`); `rw` over `erw` (0 `erw`); no `set_option`, `change`, `convert`, `show`; term-mode `haveI` for the instance inlining, with a
+comment explaining the measured reason (Part II, **Evaluating a transported local symbol …**); docstrings on all 9 (route, NSW cite, the
+names of the lemmas used), module docstring extended in two sections; Mathlib naming (`localSymbolComap_inl`, `_inl_apply`,
+`_eq_one_of_ramificationIdx_eq_one`, `_eq_one_of_isUnramifiedIn`, `hasFiniteMulSupport_localSymbol`); 0 lines > 100 characters by
+character count; **0 own-module warnings** (gate, on both trees); `#lint` (6 linters) = **2 findings in 17 declarations, none on the 9
+names** (both on gcft-282's pinned `Padic.mem_range_norm_cyclotomic_iff`, pre-existing and already recorded). (6) *Debt* — **PASS.**
+Strict 0 → 0, soft 4 → 4 (this contribution 0), `annotations.json` untouched; the module carries no marker; nothing to retire. (7)
+*Dependency proposals* — n/a (none filed; `STATEMENT-HEADERS CHANGED` n/a; `upstream/` holds `.gitkeep` only). (8) *Merge race* — HEAD
+contained `main` @ `1ba6958` at review start; `main` moved to `15036b2` during the content checks and was merged by the reviewer BEFORE
+this ledger commit (bookkeeping conflicts only; merged-tree gate PASS, see **Merge**); `git merge-base --is-ancestor main HEAD` TRUE at the
+ledger commit and re-checked at the verdict.
+
+**Gate (my run).** On the reviewed HEAD `774dd2e` (`/tmp/gcft-268-review-gate.log`): `GLOBAL-CFT GATE PASS` — `Build completed
+successfully (11012 jobs)`, 0 `error:`, census 173 ≤ 173, dashboard fresh and agreeing (173; 0 open proposals), aggregator complete,
+`AXIOM SWEEP PASS — 2158 project decls scanned, 171 use sorryAx` (`main` @ `1ba6958` 2148 / 172: + 10 constants = the 7 new theorems and
+their auxiliaries, − 1 `sorryAx` user = the filled def), anchoring OK, naming lint OK, own-module warnings 0 (149 `declaration uses sorry`
+notices = the anchored frontier), `debt tracking OK: 0 strict site(s)`, pins `cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0`.
+On the merged tree `e3a2651` (`/tmp/gcft268-review/gate-merged.log`): `GLOBAL-CFT GATE PASS` — 11012 jobs (`Archimedean.InvariantMap`
+and its dependents rebuilt), census 171 ≤ 171, `AXIOM SWEEP PASS — 2166 project decls scanned, 169 use sorryAx`, own-module warnings 0
+(147 notices), 0 strict, pins unchanged.
+
+**Reviewer's own checks (reproduced, not read).** (a) `/tmp/gcft268-review/Axioms.lean`: `#print axioms` on the 9 names, 9/9 clean, and
+`#check` on three of them (the pinned header, `localSymbol_eq_one_of_isUnramifiedIn`, `localSymbolComap_inl_eq_one_of_ramificationIdx_eq_one`)
+— the statements as the blueprint and the docstrings say; re-run on the merged tree, same. (b) `/tmp/gcft268-review/closure.lean` (the
+gcft-195 kernel-closure walker re-rooted at `InvariantMap.Reciprocity`): the 9 roots → 93 127 constants, `CFT` 4517 in 137 modules,
+`LocalClassFieldTheory` 505 in 13 modules, own 528 in 11 modules, `sorryAx` NOT reached; positive control
+`IdeleGroup.char_normResidueSymbol_eq_inv_cup` → 93 298 constants, `sorryAx` reached; the single-root closure of the pinned
+`Place.localSymbolComap` (77 126 constants) for the delta attribution of **Inherited**. (c) `/tmp/gcft268-review/intersect.py` (the
+gcft-195/282 marker intersection) on both closures — the figures of **Inherited**. (d) `/tmp/gcft268-review/Lint.lean`: `#lint only
+unusedArguments docBlame simpNF explicitVarsOfIff unusedHavesSuffices simpComm in …Reciprocity` → 2 findings in 17 declarations, none on
+the 9 names. (e) `python3 scripts/blueprint_dag_check.py --lean` → OK on the reviewed HEAD (117 `\leanok` = 44 + 73, 991 names resolve, 709
+proved in-repo) and on the merged tree (119 = 44 + 75, 1001 names, 719 proved in-repo); the info line's ready nodes 6 → 5 (`def:place-inv`
+certified by gcft-197), none this task's. (f) `blueprint_uses_walk.py --dump /tmp/gcft268-review/walk.dump` + `--from-dump … --decl` on
+four of the names: every `direct` hit in the node's `\uses`, 0 unreachable, 0 unanchored; overall FAIL = the pre-existing 7 non-constant
+upstream names + 5 aux-cache artifacts, 0 real pairs, as on `main`. (g) Diff hygiene on the 135 added Lean lines (Python over `git diff
+main...HEAD`): the grep list of the mirror paragraph, all 0 except the two `simp only`; 0 lines > 100 characters in the module (441 lines).
+(h) The 7 `depends_on` tasks all `status: complete` (grep). (i) The blueprint macros used by the new proof text (`\Frob`, `\ab`, the escaped
+`\texttt{…\_unramified}`) resolve in `blueprint/src/macros/common.tex`; the worker's `latexmk` run (173 overfull boxes = `main`'s, 0 undefined
+references) not repeated. (j) The three ledgers re-read: this repo's (gcft-197's paragraph the latest), CFT_clean's (§G43–§G45 ×3 the tail;
+SUMMARY 792 / 431 / 170 / 33 / 1688), local-cft's (0 / 0 / 6 soft; Part III tail the two 2026-11-22 PR entries); pins = manifest =
+`.dependency-pins` = package HEADs.
+
+**Mirror.** Re-synced on the merged tree `e3a2651` from the gate's regeneration (byte-identical to the committed `SUMMARY.md`): sorry
+frontier **173 → 171** against `main` @ `15036b2` (35 files on both; `InvariantMap.Reciprocity` 9 → **7**; on the reviewed HEAD against
+`main` @ `1ba6958`: 175 → **173**), baseline 171; **147** sorried declarations (`main` 148); strict 0 (every class 0); soft 4 in 1 file
+(unchanged); dependency rows unchanged (cft `79ff3682` 792 / 431; localClassFieldTheory `06df5981` 0 / 0 / 0; mathlib `6c9a0a07`); proposals
+0. The frontier row above gains the gcft-268 clause (`= 173 on main @ 15036b2 − 2 at gcft-268`), the `InvariantMap` directory goes 33 →
+**31** with the `Reciprocity` chain's `9 → **7** at gcft-268` step and its by-node remainder, and the dependency rows gain this review's
+closure figures.
+
+**Debt added.** None: strict 0 → 0, soft 4 → 4, `annotations.json` untouched, no new marker of any class. **Debt removed.** None in the
+tree (nothing was there to remove: the module carries no marker); the Part II seam item owed to this task (`localSymbol_comap`) is
+delivered, which is maintenance, not a counted marker. **Net delta.** Strict 0, soft 0, inherited 0 against the repo-wide union (see
+**Inherited**: +5 sites against the pinned carrier's own footprint, all already in the union). **Frontier.** 175 → 173 on the reviewed HEAD
+(−2, the target; `InvariantMap.Reciprocity` 9 → 7: `def:idele-norm-residue` closed and `\leanok` on statement and proof); 173 → 171 on the
+merged tree. Left in the module, by node: `thm:idele-norm-residue-cup` 1 — gcft-269 (now unblocked), `thm:reciprocity-constant-field` 1 —
+gcft-270 (now unblocked), `thm:sum-inv-zero-rat` 1 — gcft-283, `thm:sum-inv-zero-cyclic` 1 — gcft-273, `thm:sum-inv-zero` 1 — gcft-274,
+`thm:reciprocity-cyclotomic-rat` 1 — gcft-272, `thm:local-symbol-cyclotomic` 1 — gcft-271.
+
+**Inherited.** Leaned on, by design of the route: local-cft's `LocalField.normResidueMulEquiv` (pinned in the carrier since gcft-01),
+`normResidueMulEquiv_unramified`, `IsUnramified`, `ker_addVal`, `isUnramified_iff_ramificationIdx_eq_one` — all marker-free in the strict
+sense (local-cft has 0 strict sites) but carrying the 4 soft `convert` sites `NormalBasisLatticeBound.{mul_sub_mem,
+inv_mem_normalBasisUnits, exists_normalBasisUnits_limit}` (`InvariantMap.Order`) and `frobenius_restrict` (`Unramified.Basic`), each
+annotated `removable:false` / `idiomatic` in local-cft's `annotations.json` — and, under them, CFT_clean's finite-reciprocity / Nakayama /
+Tate tower: **336 CFT_clean markers at 328 sites by the gcft-195/282 method (39 `respectTransparency` — `Nakayama.Duality` 6,
+`Tate` 3, `CompleteResolutionTateBridge` 3, `Cup.TateComparison` 3, the Shapiro files 2+2+2+1+1+1+1, `Cup.HomComplexConnecting` 2,
+`Cup.CochainDescent` 2, nine singletons —, 3 `maxRecDepth` (`Cup.DiagonalNegPos:122`, `CompleteResolutionTateBridge:794`,
+`ShapiroStdChangeOfGroup:122`), 14 `set_option` (13 `linter.unusedDecidableInType false` in `Nakayama.Duality`, 1 in
+`Triviality.PElementary`), 29 `erw` at 21 sites (`DiagonalHomEquivComp` 4, `ShapiroGlue` 3, `Cup.TateComparison` 3, …), 251 seams
+(`Cup.DiagonalBasis` 18, `Nakayama.Duality` 15, `FiniteRepZeroModelTate` 15, `FiniteCyclic.Periodicity` 13, …; the full site list in
+`/tmp/gcft268-review/intersect.out`), all CFT_clean's own annotated debt (its `TechDebt.md` §G-series, `dashboard/SUMMARY.md`), and ALL
+inside the gcft-282 repo-wide union (369 markers / 361 sites; 0 sites new to it — the union does not move)**. Attribution: the pinned
+carrier `Place.localSymbolComap` (on `main` since the scaffold) already reaches 331 markers at 323 of these sites through
+`normResidueMulEquiv`; this task's PROOFS add exactly **5 sites** — 1 `respectTransparency` (`TateCohomology/Tate.lean:1854`,
+`cokernelTateH0NormTrivialIsoZMod_apply`) and 4 seams (`FiniteReciprocity/NakayamaMap.lean:467, 478, 487, 496` — `@[implicit_reducible]`
+on `rhoNormQuot`/`trivPairing`, attributed to `ClassFieldTheory.deltaIso` / `nakayamaCup`) — through `normResidueMulEquiv_unramified`
+(whose proof goes through `finrec_nakayama_map_spec`). Could the contribution have avoided them? Not within the task as written: the
+task text and NSW's own sentence prescribe `(α_𝔭, K_𝔓|k_𝔭) = Frob^{v(α_𝔭)} = 1`, i.e. `normResidueMulEquiv_unramified`. An alternative
+exists for the record — `LocalField.IsUnramified.norm_units_surjective` (a unit of `𝒪_v` is a norm from `𝒪_wˣ` when `L_w/K_v` is
+unramified, `thm:norm-units-surjective` upstream) makes `QuotientGroup.mk x = 1` and the symbol `1` by `map_one`, leaning on
+`tateTrivial_integerUnits` instead of Frobenius — but it is not NSW's argument, and its own closure (the filtration / Tate-triviality
+stack) is not visibly smaller; not asked for. Repo-wide inherited figure unchanged (369 CFT_clean markers at 361 sites by the gcft-282
+count). Dependency ledgers unchanged (pins not moved).
+
+**Lessons / where the difficulty lies.** (1) *The seam of Part II closes on schedule.* `localSymbol_comap := rfl` + `localSymbolComap`
+anchored, the last of the four `LiesOver` transports to get its unfolding lemma; the `v`-indexed consumer is again `obtain ⟨rfl⟩ := h` +
+`rw [localSymbol_comap]` + `rcases w` + the `w|_K`-indexed lemma, no `change`/`convert` — the third task in a row to confirm the pattern
+(gcft-148, gcft-197, gcft-268); recorded as the third postscript of **`LiesOver` transports …**. (2) *Kernel cost is the real difficulty
+of evaluating these symbols, and it has a shape.* One defeq between an APPLIED `localSymbolComap K (.inl w) x` and the applied
+`normResidueMulEquiv` costs 12–15 s of kernel time; three named steps (`localSymbol_comap` at a variable `w`, the UNAPPLIED
+`localSymbolComap_inl` by `rfl`, `localSymbolComap_inl_apply` by `congr_fun`) cost 0.1 s each, PROVIDED the instances in the proof term are
+syntactically those of the lemmas (term-mode `haveI`, not `have`/`let`: 6 s otherwise). New Part II note (**Evaluating a transported local
+symbol …**) — gcft-269 (`χ((α, L/K)) = inv(α ∪ δχ)`), gcft-270 (constant-field symbols) and gcft-272 (cyclotomic symbols) all evaluate
+`localSymbol` at finite places and should start from `localSymbolComap_inl_apply`, never from `rfl`/`exact` against the dependency's
+isomorphism. (3) *Where the difficulty lies for the next nodes.* gcft-269 needs the LOCAL cup-product formula
+`ClassFieldTheory.hOneQModZIsoHom_finiteRec_H0Iso_inv` (local-cft, `def:local-reciprocity`) at every place and the decomposition of
+`inv_{L/K}(α ∪ δχ)` into local invariants through `def:sum-local-inv`'s `cyclicIncl` sum — the finite support proved here
+(`hasFiniteMulSupport_localSymbol`) is the same finiteness the sum of local invariants needs, so the `S` of `exists_mem_sIdeles` should be
+reused rather than re-derived; gcft-270 needs `normResidueMulEquiv_unramified` at EVERY place of a constant-field extension plus the product
+formula `∑_v v(a) deg v = 0` (gcft-123) — the unit case here (`v(x) = 0`) is the exponent-0 instance of the `Frob^{v(a)}` computation it
+will do. (4) *A local-cft convenience, not filed (worker's note, agreed):* "for `L/K` unramified the norm residue symbol of a unit is `1`"
+(`normResidueMulEquiv (mk u) = 1` for `u ∈ 𝒪[K]ˣ`) is a two-line corollary of `normResidueMulEquiv_unramified` + `ker_addVal` that
+gcft-270 and `thm:finite-artin-frobenius` (gcft-315) will want again; if a third consumer appears, propose it upstream
+(`Reciprocity.lean`, next to `normResidueMulEquiv_unramified`) rather than inlining a fourth copy.
+
+**Merge.** `main` moved from `1ba6958` to `15036b2` (gcft-197-place-inv-inf-res + its ledger commit and review merge) while the content
+checks ran. Merged by the reviewer as `e3a2651` BEFORE this ledger commit, so the ledger is written once on the final tree. Conflicts in the
+two generated files only, of the silent kind: both sides had moved `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` by the SAME −2
+(175 → 173) — git flagged `SUMMARY.md` only because the `36 files`/`35 files` headline differed, and auto-merged the baseline to the WRONG
+173; both regenerated / re-set on the merged tree after `lake build` (**171** = `main`'s 173 − 2), exactly the Part II warning
+(**Identical ±n moves of the generated files merge silently to the WRONG number …**). `TechDebt.md` (untouched by the branch),
+`blueprint/src/content.tex` (different nodes), `dashboard/upstream-suggestions.md` (untouched by the branch) and the gcft-197 task file
+auto-merged; NO `.lean` conflict: `main`'s one Lean change, `Archimedean/InvariantMap.lean` (gcft-197, +222), is imported transitively by
+this branch's `InvariantMap/Reciprocity.lean` and the merged tree rebuilt green under it (`Build completed successfully (11012 jobs)`, 0
+own-module warnings). The SUMMARY diff of the merged tree against `main` is exactly this task's (total 173 → 171, `InvariantMap.Reciprocity`
+9 → 7, 35 files on both); `git diff --check` clean, 0 conflict markers. The ledger commit follows the merge commit; `git merge-base
+--is-ancestor main HEAD` TRUE at both.
+
+**Superseded mirror paragraph kept verbatim (replaced at this review's re-sync) — `main`'s gcft-197 *Last synced* paragraph:**
+
+*Last synced: 2026-11-23 by the reviewer at the review of `gcft-197-place-inv-inf-res` (verdict approve), on the MERGED tree
+`4c0afe1` = the reviewed HEAD `da4a949` (the proof commit `644d2ee` on task base `main` @ `f26eedc` + the worker's merges `97cf495` of
+`main` @ `5141359` and `942bdcd` of `main` @ `3f808a3` + the binder commit `b1dbaed` + the notes commits `54bd799`, `da4a949`) + the
+reviewer's ONE merge of `main` @ `1ba6958` (gcft-165-idele-invariants + its ledger and review-merge commits). `git merge-base
+--is-ancestor main HEAD` TRUE at review start (`main` @ `3f808a3`), FALSE after the content checks (`main` had moved to `1ba6958`);
+the merge made by the reviewer BEFORE this ledger commit, so that the ledger is written once, on the final tree. Conflicts in the two
+generated files only (`dashboard/SUMMARY.md` regenerated and `scripts/.sorry-baseline` re-set on the merged tree after `lake build`:
+**173** = `main`'s 175 − 2; both sides had moved the baseline by different amounts, −2 and −4, so git flagged it); `TechDebt.md`
+(untouched by the branch), `blueprint/src/content.tex` (different nodes), `dashboard/upstream-suggestions.md` (untouched by the branch)
+and the gcft-165 task file auto-merged; NO `.lean` conflict (`main`'s one Lean change, `IdeleCohomology/GaloisAction.lean` +256
+(gcft-165), is not imported by this branch's `Archimedean/InvariantMap.lean`, the only module the branch touches). The task's Lean
+patch against `main` (`git diff main HEAD -- …InvariantMap.lean`, 222 `+`/`-` lines, the two proof bodies + 7 sorry-free helpers +
+docstrings) is byte-identical to its pre-merge form; `git diff --check` clean; no conflict marker in any file; `dashboard/annotations.json`,
+the pin files, `upstream/` (`.gitkeep` only) and `GlobalClassFieldTheory.lean` identical to `main`'s. The committed `dashboard/SUMMARY.md`
+is the merged-tree gate's `python3 dashboard/generate.py` output byte for byte (check 2b; `git status` clean after my run): **173**
+sorries, **35** files, 56 modules scanned, strict **0**, soft **4** (gcft-124's three keys, unchanged), **0** open proposals; **148**
+sorried declarations (the gate's notice count; `main` 150); the proof tasks merged so far fall 369 → 173 anchored sorries (the gcft-150
+paragraph, kept verbatim at the end of the gcft-169 Part III entry, itemises them through gcft-150 (−2); then gcft-169 −2, gcft-165 −4,
+**gcft-197 −2**). `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS` twice (my runs): on the reviewed HEAD `da4a949`
+(`/tmp/gcft197-review/gate.log`: `Build completed successfully (11012 jobs)`, 0 `error:`, census 177 ≤ 177, dashboard fresh and
+agreeing (177; 0 open proposals), aggregator complete, `AXIOM SWEEP PASS — 2135 project decls scanned, 171 use sorryAx` (`main` @
+`3f808a3` 2127 / 173: + 8 constants = the 7 new helpers + `inv_res`'s auxiliary; − 2 `sorryAx` users = the two filled theorems),
+anchoring OK, naming lint OK, own-module warnings 0 with 149 `declaration uses sorry` notices, `debt tracking OK: 0 strict site(s)`,
+pins `cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0`) and on the merged tree `4c0afe1` (`/tmp/gcft197-review/gate-merged.log`:
+`Build completed successfully (11012 jobs)` — `IdeleCohomology.GaloisAction` and its dependents rebuilt —, 0 `error:`, census **173** ≤
+173, dashboard fresh and agreeing (173; 0 open proposals), aggregator complete, `AXIOM SWEEP PASS — 2156 project decls scanned, 170 use
+sorryAx` (`main` @ `1ba6958` 2148 / 172: + 8 / − 2, this task's delta), anchoring OK, naming lint OK, **own-module warnings 0** with 148
+`declaration uses sorry` notices, `debt tracking OK: 0 strict site(s)`, pins unchanged). `#print axioms` by my own probe
+(`/tmp/gcft197-review/Axioms.lean`) on ALL 10 `\lean{}` names of `def:place-inv` (3) and `thm:place-inv-inf-res` (7): 10/10 `[propext,
+Classical.choice, Quot.sound]` on the reviewed HEAD and again on the merged tree; the kernel closures (`/tmp/gcft197-review/Closure.lean`,
+the gcft-169 walker re-rooted at `Archimedean.InvariantMap`): `Place.inv_inf` 75 601 constants, `Place.inv_res` 75 609, **`sorryAx` NOT
+reached**, `CFT` 95 modules / 3354 constants, local-cft 13 modules (`Compatibility` 2 — `inv_inf`, `inv_res` —, `InvariantMap.Basic`
+59, `InvariantMap.Order` 83, `InvariantMap.Unramified` 30, `UnitsCohomology.Basic` 84, `Unramified.Basic` 64, `Unramified.MaximalUnramified`
+12, `Foundations.Basic` 59, `Foundations.AdicCompletion` 14, `Foundations.GaloisUnitsMap` 5, `GroupCohomology.Galois` 22,
+`GroupCohomology.Filtration` 11, `GroupCohomology.OrderBound` 23); the dependency-marker intersection
+(`/tmp/gcft197-review/inherited.py`, this repo's `line_markers`/`nearest_decl` taxonomy run over both dependency trees and intersected
+with the dumped closures): **225 CFT_clean marker sites reached (192 seams, 18 `respectTransparency`, 12 `erw`, 2 `maxRecDepth`, 1
+`set_option`) — exactly the footprint of `Place.inv` on `main` (225, same class breakdown), 0 sites not already reached by `main`'s
+`Place.inv` / `NumberField.InfinitePlace.normResidueMulEquiv` / `LocalField.normResidueMulEquiv` family (366 sites)**; local-cft strict
+0 (it has none), its 4 soft `convert` sites `InvariantMap.Order::NormalBasisLatticeBound.{mul_sub_mem, inv_mem_normalBasisUnits,
+exists_normalBasisUnits_limit}` and `Unramified.Basic::frobenius_restrict` (all annotated `removable:false` / `idiomatic` in its
+`annotations.json`) ARE in the closure — through `LocalField.inv` itself, so already reached by `main`'s `Place.inv` — see **Inherited**
+in the Part III entry. `python3 scripts/blueprint_dag_check.py --lean` → OK on the reviewed HEAD (117 `\leanok` nodes = 44 reused
+upstream + 73 proved in-repo = `main` @ `3f808a3`'s 115 + `def:place-inv` + `thm:place-inv-inf-res`; all 978 `\leanok` names resolve,
+282 reused + 696 proved in-repo axiom-clean; 230 NEW names all realised; depth 33) and on the merged tree (**118 = 44 + 74** = `main` @
+`1ba6958`'s 116 + these two; all 992 `\leanok` names resolve, 282 + 710; 229 NEW names all realised; the info
+line's 5 ready-for-`\leanok` nodes `thm:finite-place-local-field`, `thm:isUnramified-compare`, `thm:arch-herbrand`,
+`thm:idele-class-ray-class`, `def:global-dirichlet-density` — none this task's). `python3 scripts/blueprint_uses_walk.py --dump` (reviewed
+HEAD, `/tmp/gcft197-review/walk.txt`): `unreachable node pairs: 5 (0 real, 5 aux-cache artifacts)` = `main`'s standing five, FAIL line =
+the pre-existing 7 upstream `\lean{}` names absent from the probe environment, none of this node's; `--decl` on `inv_inf`, `inv_res`,
+`inv_inl`, `inv_comap`: every `direct` hit lands in the node's `\uses` (`def:place-inv`, `def:arch-inv`, `thm:arch-brauer`,
+`def:local-extension`, `thm:decomposition-equiv-local-galois`, `thm:finite-place-local-field`), 0 unreachable, 0 unanchored; the
+`def:place → …` INVERTED pairs the un-anchored `Place.invComap` used to carry are gone (the carrier is anchored to `def:place-inv`
+now). **Strict 0** (every class 0; `annotations.json` identical to `main`'s — gcft-124's three soft keys only). **Soft 4 in 1 file**
+(`Foundations.IdeleNorm` 4, gcft-124's, routed to gcft-326; gcft-197 adds none: diff hygiene re-grepped on the 211 added Lean lines — no
+`set_option`, `erw`, `change`, `convert`, `show`, `simp` (not one call), `native_decide`, `admit`, `sorryAx`, `axiom`, `unsafe`,
+`implemented_by`, `nolint`, `attribute [`, `implicit_reducible`, `Classical.choose`, `respectTransparency`, `maxHeartbeats`, `decide`,
+`exact?`; no attribute at all; 0 lines over 100 characters by character count, the whole 1427-line module; 0 `sorry` left in the module =
+the dashboard's 0) — and the module carries 0 markers of any class, nothing to retire. `#lint only unusedArguments docBlame simpNF
+checkType explicitVarsOfIff unusedHavesSuffices in GlobalClassFieldTheory.Archimedean.InvariantMap` (`/tmp/gcft197-review/Lint.lean`):
+**4 findings in 68 declarations, NONE on this task's 10 names** — `explicitVarsOfIff` on gcft-196's `IsRamified.mem_range_norm_iff` /
+`IsRamified.normResidueMulEquiv_mk_eq_one_iff` and `unusedArguments` on gcft-194's pinned `NumberField.InfinitePlace.inv_inf` /
+`inv_res` (argument 10, `[IsScalarTower …]`), all pre-existing (measured, not counted; PR-time adjustments for the module's owner).
+Proposals: **0** open (gcft-197 files none; `upstream/` holds `.gitkeep` only). Dependency rows unchanged (pins not moved since the bump:
+cft `79ff3682`, localClassFieldTheory `06df5981`, mathlib `6c9a0a07`; `.lake/packages/{cft,localClassFieldTheory,mathlib}` HEADs = the
+pins); both dependency ledgers re-read at the pins — CFT_clean (`TechDebt.md` ends with three `### G45.` headings after §G43 and §G44;
+`dashboard/SUMMARY.md` 792 strict / 431 `respectTransparency` / 170 `erw` / 33 `maxHeartbeats` / 1688 soft `change`), local-cft
+(`dashboard/SUMMARY.md` 0 sorries / 0 strict / 6 soft `change`/`convert` sites in 3 modules; latest Part III entries the 2026-11-22 PR
+entries for `local-cft/0001` and `0003`). The next review re-syncs this paragraph. See the `Dependencies` block of `dashboard/SUMMARY.md`
+for the pins and the dependencies' headline figures.*
 
 # Part IV — Mathlib TODOs
 
@@ -30505,6 +32613,49 @@ below and the gcft-106 task file cite the old numbers; they mean this entry.)*
   `L ⊗_K K'`-type composita stated as abstract fields (the Ch5 Kummer base changes, `thm:second-inequality-reduction`), should they
   need it.
 - **Status.** Not opened. Numbered M46 at the gcft-148 review (2026-11-23); its S-entry is S11, which with this entry has both halves
-  (M15 infinite places, M46 finite places) proved and PR-ready; the combined decomposition-group ask `stabilizer ≃* Gal(L_w/K_v)` in
+  (M15 infinite places, M46 finite places) proved and PR-ready; the PR-time adjustment routed to gcft-150 above is DONE in-repo
+  (gcft-150 review, 2026-11-23: the unused `[IsGlobalField K]` dropped from `FinitePlace.isGalois_completion`,
+  `Place.isGalois_completion`, `Place.restrictGalComap`, `Place.restrictGal`, `restrictGal_comap`, `restrictGalComap_injective`,
+  `restrictGal_injective` — and, from the gcft-151 re-review's list, `ramificationIdx_eq_localField`, `inertiaDeg_eq_localField`;
+  KEPT, because used, on `range_restrictGalComap` / `range_restrictGal`, whose image `G_w` comes through
+  `FinitePlace.decompositionGroupMulEquivGal`'s count; `#lint unusedArguments` on the module now reports M15's two
+  `[FiniteDimensional K L]` only; the blueprint statement of `thm:decomposition-equiv-local-galois` says so); the combined decomposition-group ask `stabilizer ≃* Gal(L_w/K_v)` in
   Mathlib's own vocabulary (`HeightOneSpectrum`, `Ideal.primesOver`) is NOT drafted — S11's section says so — because
   `thm:decomposition-restrict` is stated on the intrinsic places.
+
+### M47 — the integers of Mathlib's valuative relation on an adic completion are its valuation ring (`HeightOneSpectrum.mem_integer_adicCompletion_iff : x ∈ 𝒪[v.adicCompletion K] ↔ x ∈ v.adicCompletionIntegers K`) *(proposed; gcft-169)*
+- **Target.** `Mathlib/RingTheory/DedekindDomain/AdicValuation/Completion.lean`, next to its `instance : ValuativeRel (v.adicCompletion
+  K)` (`ValuativeRel.ofValuation (valuation K v)`, so `Valued.v` is a compatible valuation) — the one-line bridge between the two
+  descriptions of the integers of `K_v`: Mathlib's `adicCompletionIntegers` (the `Valued.v`-valuation subring, `mem_adicCompletionIntegers
+  : x ∈ 𝒪_v ↔ Valued.v x ≤ 1`) and the `𝒪[K_v]` of the valuative relation, which local-cft's whole `LocalField.*` API (`integerUnitsRep`,
+  `IsUnramified`, `frobenius`, the unit filtration) is stated on. No new import: the lemma compiles over
+  `Mathlib.RingTheory.DedekindDomain.AdicValuation.Completion` + `Mathlib.Topology.Algebra.Valued.ValuativeRel` (the `𝒪[·]` notation)
+  alone — reviewer-reproduced (`/tmp/gcft169-scratch/ProbeS12.lean`, the worker's probe re-run): `#print axioms` = `[propext,
+  Classical.choice, Quot.sound]`.
+- **Statement.** `GlobalClassFieldTheory/IdeleCohomology/LocalFactors.lean` (proved at gcft-169, axiom-clean, 0 warnings), verbatim:
+  ```lean
+  -- RingTheory/DedekindDomain/AdicValuation/Completion.lean, namespace IsDedekindDomain.HeightOneSpectrum
+  variable {R : Type*} [CommRing R] [IsDedekindDomain R] {K : Type*} [Field K] [Algebra R K]
+    [IsFractionRing R K]
+  theorem mem_integer_adicCompletion_iff {v : HeightOneSpectrum R} {x : v.adicCompletion K} :
+      x ∈ 𝒪[v.adicCompletion K] ↔ x ∈ v.adicCompletionIntegers K
+  ```
+  Mathlib-only proof (the worker's, reviewer-reproduced): `rw [Valuation.mem_integer_iff, ← (ValuativeRel.valuation _).vle_one_iff,
+  Valued.v.vle_one_iff, mem_adicCompletionIntegers]`. (In the repo it is `(ValuativeRel.mem_integer_iff_le_one Valued.v x).trans
+  (mem_adicCompletionIntegers R K v).symm` through the in-repo `ValuativeRel.mem_integer_iff_le_one` of `thm:isUnramified-compare`, S48 —
+  which is the general form "for any compatible valuation `u`, `x ∈ 𝒪[F] ↔ u x ≤ 1`" and would go to
+  `Mathlib/RingTheory/Valuation/ValuativeRel/Basic.lean`; either lemma makes the other a one-liner.)
+- **Not already in Mathlib.** At `6c9a0a07` (reviewer re-check, 2026-11-23): `grep -rn "𝒪\[" Mathlib/RingTheory/DedekindDomain/
+  AdicValuation/` → only the docstring of `Valuation.lean` l. 571; `grep -rln "ValuativeRel.valuation\|integer (valuation"` there → none;
+  `exact?` on the statement under the two imports returns only the lemma itself. Neither dependency has it: local-cft's
+  `Foundations/AdicCompletion.lean` (the adopted gateway) builds `IsNonarchimedeanLocalField (v.adicCompletion K)` without ever naming
+  `𝒪[v.adicCompletion K]` against `adicCompletionIntegers`.
+- **Retires here.** Nothing sorried: `thm:local-factor-induced` is proved and `\leanok`. At the Mathlib bump that carries it, delete the
+  in-repo copy (a verbatim move) and drop its name from the node's `\lean{}`. Prospective reuse in this repo: every statement that puts a
+  Mathlib-side unit of `𝒪_w` into a local-cft-side `𝒪[L_w]ˣ` or back — `FinitePlace.integerUnitOfMemUnits` here, the unramified-units
+  triviality `thm:local-units-unramified-trivial` (gcft-171, which transports `LocalField.IsUnramified.tateTrivial_integerUnits` along
+  `localUnitsRepIsoCoind`), the `S`-idèle cohomology `thm:s-idele-cohomology` (gcft-174), the norm-index computations of Ch5
+  (`thm:local-pow-index`'s consumers) and the conductor layer of Ch10 (`LocalField.exists_higherUnitGroup_le` at the completions, already
+  used by `thm:congruence-subgroups-basis`).
+- **Status.** Not opened. Numbered M47 at the gcft-169 review (2026-11-23; the next free number on `main` @ `5141359`, whose Part IV
+  ends at M46); its S-entry is S12 (the "Local factors are coinduced" bullet), which lists it as the node's Mathlib-shaped ingredient.

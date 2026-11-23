@@ -33,6 +33,10 @@ corollaries.
 
 ## Main statements
 
+* `IsGlobalField.Place.localSymbol_eq_one_of_isUnramifiedIn`: the local symbol of a unit at a
+  finite place unramified in `L` is trivial; hence
+  `IsGlobalField.IdeleGroup.hasFiniteMulSupport_localSymbol`: the product defining the idèlic
+  symbol is finite (NSW VIII §1 before (8.1.11)).
 * `IsGlobalField.IdeleGroup.char_normResidueSymbol_eq_inv_cup`: NSW (8.1.11).
 * `FunctionField.normResidueSymbol_eq_one_constantFieldExtension`.
 * `Padic.mem_range_norm_cyclotomic_iff`: `N(ℚ_p(ζ_{p^r})ˣ) = ⟨p⟩ × (1 + p^rℤ_p)`.
@@ -56,6 +60,15 @@ groups (`Padic.mem_range_norm_cyclotomic_iff`) are proved over Mathlib's `ℚ_[p
 nonarchimedean local field in Mathlib, and transported to that completion
 (`InvariantMap/CyclotomicNormGroup.lean`).
 
+At a finite place the local symbol is evaluated through the unfolding lemmas
+`IsGlobalField.Place.localSymbol_comap` (the `LiesOver` transport, at a variable place `w`) and
+`IsGlobalField.Place.localSymbolComap_inl` (the definition at `.inl w`, unapplied), then
+`IsGlobalField.Place.localSymbolComap_inl_apply`: the kernel checks each of these steps instantly,
+whereas a single defeq between an applied `localSymbolComap K (.inl w) x` (or `localSymbol v w x`)
+and an applied `LocalField.normResidueMulEquiv` makes it unfold the latter (seconds per check).
+For the same reason the instances of the local computation are introduced by a term-mode `haveI`,
+so that they appear in the proof term exactly as in these lemmas.
+
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (7.2.12),
@@ -76,7 +89,9 @@ variable (K : Type) {L : Type} [Field K] [Field L] [Algebra K L]
 
 /-- The local norm residue symbol at a place `w` of `L` over `w|_K`: local-cft's
 `LocalField.normResidueMulEquiv` at finite places and
-`NumberField.InfinitePlace.normResidueMulEquiv` at infinite places. -/
+`NumberField.InfinitePlace.normResidueMulEquiv` at infinite places. (NSW (7.2.11), (7.2.17): the
+local symbols `( , L_w/K_v)` whose product is the idèlic symbol of NSW VIII §1 before (8.1.11).) -/
+-- blueprint: def:idele-norm-residue
 def localSymbolComap [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] :
     (w : Place L) →
       ((w.comap K).completion)ˣ →* Group.Abelianization Gal(w.completion/(w.comap K).completion)
@@ -92,16 +107,102 @@ def localSymbolComap [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] :
         (QuotientGroup.mk' (Units.map (Algebra.norm (w.comap (algebraMap K L)).Completion :
           w.Completion →* (w.comap (algebraMap K L)).Completion)).range))
 
+/-- At a finite place `w`, `localSymbolComap K w` is local-cft's norm residue isomorphism of
+`L_w / K_v`, `v = w|_K`, precomposed with `K_vˣ → K_vˣ / N(L_wˣ)` (the unfolding lemma of the
+definition, by `rfl`). (NSW (7.2.11).) -/
+-- blueprint: def:idele-norm-residue
+theorem localSymbolComap_inl [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (w : FinitePlace L) :
+    haveI := FinitePlace.isGalois_completion K w
+    localSymbolComap K (.inl w) =
+      (LocalField.normResidueMulEquiv (w.comap K).completion w.completion).toMonoidHom.comp
+        (QuotientGroup.mk' (Units.map
+          (Algebra.norm (w.comap K).completion : w.completion →* (w.comap K).completion)).range) :=
+  rfl
+
+/-- At a finite place `w`, the local symbol of `x ∈ K_vˣ`, `v = w|_K`, is local-cft's
+`LocalField.normResidueMulEquiv` of `L_w / K_v` at the class of `x` modulo norms. (NSW
+(7.2.11).) -/
+-- blueprint: def:idele-norm-residue
+theorem localSymbolComap_inl_apply [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (w : FinitePlace L) (x : ((w.comap K).completion)ˣ) :
+    haveI := FinitePlace.isGalois_completion K w
+    localSymbolComap K (.inl w) x =
+      LocalField.normResidueMulEquiv (w.comap K).completion w.completion (QuotientGroup.mk x) :=
+  (DFunLike.congr_fun (localSymbolComap_inl K w) x).trans rfl
+
+open scoped ValuativeRel in
+/-- **Unramified local symbols of units are trivial.** At a finite place `w` of `L` with
+`e(w|v) = 1`, `v = w|_K`, the local symbol of a unit `x ∈ 𝒪_vˣ` is `1`: `L_w / K_v` is unramified
+(`FinitePlace.isUnramified_completion_iff`), so local-cft's
+`LocalField.normResidueMulEquiv_unramified` gives `(x, L_w/K_v) = Frob^{v(x)}`, and `v(x) = 0`
+(`LocalField.ker_addVal`). (NSW VIII §1 before (8.1.11): "`(α_𝔭, K_𝔭|k_𝔭) = 1` for all primes `𝔭`
+such that `α_𝔭 ∈ U_𝔭` and `𝔭` is unramified".) -/
+-- blueprint: def:idele-norm-residue
+theorem localSymbolComap_inl_eq_one_of_ramificationIdx_eq_one [IsGlobalField K]
+    [FiniteDimensional K L] [IsGalois K L] (w : FinitePlace L) (hw : w.ramificationIdx K = 1)
+    (x : ((w.comap K).completion)ˣ) (hx : (x : (w.comap K).completion) ∈ (w.comap K).integers)
+    (hx' : ((x⁻¹ : ((w.comap K).completion)ˣ) : (w.comap K).completion) ∈ (w.comap K).integers) :
+    localSymbolComap K (.inl w) x = 1 :=
+  -- `L_w / K_v` is unramified
+  have hunr : LocalField.IsUnramified (w.comap K).completion w.completion :=
+    (FinitePlace.isUnramified_completion_iff K w).1 hw
+  -- `x` is a unit of `𝒪[K_v]`, so `v(x) = 0`
+  have h0 : LocalField.addVal (w.comap K).completion (Additive.ofMul x) = 0 := by
+    have hint (y : (w.comap K).completion) (hy : y ∈ (w.comap K).integers) :
+        y ∈ 𝒪[(w.comap K).completion] :=
+      (ValuativeRel.mem_integer_iff_le_one
+        (IsDedekindDomain.HeightOneSpectrum.adicCompletion.valuation K
+          (w.comap K).toHeightOneSpectrum) y).2 hy
+    rw [← AddMonoidHom.mem_ker, LocalField.ker_addVal]
+    exact ⟨⟨⟨x, hint _ hx⟩, ⟨_, hint _ hx'⟩, Subtype.ext x.mul_inv, Subtype.ext x.inv_mul⟩,
+      Units.ext rfl⟩
+  -- `haveI`, not `have`: inlined, the instances agree syntactically with those of
+  -- `localSymbolComap_inl_apply`; `have`-bound, they make the kernel unfold
+  -- `LocalField.normResidueMulEquiv` at the `trans` below (6 s instead of 0.1 s)
+  haveI := IsGlobalField.of_finiteDimensional K L
+  haveI := FinitePlace.isGalois_completion K w
+  (localSymbolComap_inl_apply K w x).trans
+    ((LocalField.normResidueMulEquiv_unramified _ _ hunr x).trans (by
+      rw [h0, zpow_zero]
+      exact map_one _))
+
 variable {K}
 
 /-- The local norm residue symbol `K_vˣ → Gal(L_w/K_v)ᵃᵇ` at a place `w` over `v` (local-cft's
 `LocalField.normResidueMulEquiv` at finite places, the archimedean sign map at infinite places),
-transported from `localSymbolComap` along `w|_K = v`. -/
+transported from `localSymbolComap` along `w|_K = v`. (NSW (7.2.11), (7.2.17).) -/
+-- blueprint: def:idele-norm-residue
 def localSymbol [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] (v : Place K)
     (w : Place L) [h : w.LiesOver v] :
     (v.completion)ˣ →* Group.Abelianization Gal(w.completion/v.completion) := by
   obtain rfl := h.comap_eq
   exact localSymbolComap K w
+
+/-- At the canonical `w|_K`, the transported local symbol `localSymbol` is `localSymbolComap` (the
+unfolding lemma of the `LiesOver` transport, by `rfl`). -/
+-- blueprint: def:idele-norm-residue
+theorem localSymbol_comap [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (w : Place L) : localSymbol (w.comap K) w = localSymbolComap K w :=
+  rfl
+
+/-- **Unramified local symbols of units are trivial**: for a place `w` of `L` over a finite place
+`v = v'` of `K` which is unramified in `L`, the local symbol of a unit `x ∈ 𝒪_vˣ` is `1`
+(`localSymbolComap_inl_eq_one_of_ramificationIdx_eq_one`; `w` is finite, as `v` is). (NSW VIII §1
+before (8.1.11).) -/
+-- blueprint: def:idele-norm-residue
+theorem localSymbol_eq_one_of_isUnramifiedIn [IsGlobalField K] [FiniteDimensional K L]
+    [IsGalois K L] (v : Place K) (w : Place L) [h : w.LiesOver v] {v' : FinitePlace K}
+    (hv : v = .inl v') (hunr : v'.IsUnramifiedIn L) (x : (v.completion)ˣ)
+    (hx : (x : v.completion) ∈ v.integers)
+    (hx' : ((x⁻¹ : (v.completion)ˣ) : v.completion) ∈ v.integers) :
+    localSymbol v w x = 1 := by
+  obtain ⟨rfl⟩ := h
+  rw [localSymbol_comap]
+  rcases w with w | w
+  · obtain rfl : w.comap K = v' := Sum.inl_injective hv
+    exact localSymbolComap_inl_eq_one_of_ramificationIdx_eq_one K w (hunr w rfl) x hx hx'
+  · exact (Sum.inr_ne_inl hv).elim
 
 end IsGlobalField.Place
 
@@ -109,16 +210,45 @@ namespace IsGlobalField.IdeleGroup
 
 variable (K L : Type) [Field K] [Field L] [Algebra K L]
 
+/-- The local symbols `(α_v, L_w/K_v)` of an idèle `α`, mapped into `Gal(L/K)ᵃᵇ`, are `1` at almost
+all places `v`: `α` is an `S`-idèle for a finite set `S ⊇ S_∞` (`exists_mem_sIdeles`), finitely many
+finite places ramify in `L` (`FinitePlace.finite_setOf_not_isUnramifiedIn`), and outside these
+`v` is finite, unramified in `L` and `α_v ∈ 𝒪_vˣ`, so `(α_v, L_w/K_v) = 1`
+(`Place.localSymbol_eq_one_of_isUnramifiedIn`). (NSW VIII §1 before (8.1.11): "The product on the
+right is finite".) -/
+-- blueprint: def:idele-norm-residue
+theorem hasFiniteMulSupport_localSymbol [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (α : IdeleGroup K) :
+    (fun v : Place K ↦ Group.Abelianization.map (Place.restrictGal v (Place.over L v))
+      (Place.localSymbol v (Place.over L v) (component K v α))).HasFiniteMulSupport := by
+  obtain ⟨S, hS, hα⟩ := exists_mem_sIdeles K α
+  refine (S.finite_toSet.union ((FinitePlace.finite_setOf_not_isUnramifiedIn K (L := L)).image
+    Sum.inl)).subset (Function.mulSupport_subset_iff'.2 fun v hv ↦ ?_)
+  have hvS : v ∉ S := fun h ↦ hv (Set.mem_union_left _ h)
+  -- `v` is a finite place (`S` contains the infinite ones), unramified in `L`, and `α_v ∈ 𝒪_vˣ`
+  obtain ⟨v', hv'⟩ : ∃ v' : FinitePlace K, v = .inl v' := by
+    rcases v with v | v
+    · exact ⟨v, rfl⟩
+    · exact (hvS (hS ⟨v, rfl⟩)).elim
+  have hunr : v'.IsUnramifiedIn L :=
+    not_not.1 fun h ↦ hv (Set.mem_union_right _ ⟨v', h, hv'.symm⟩)
+  obtain ⟨h1, h2⟩ := mem_sIdeles.1 hα v hvS
+  rw [Place.localSymbol_eq_one_of_isUnramifiedIn v (Place.over L v) hv' hunr _ h1 h2, map_one]
+
 /-- The **idèlic norm residue symbol** `(α, L/K) = ∏_v (α_v, L_w/K_v) ∈ Gal(L/K)ᵃᵇ` (local symbols
-mapped through `Gal(L_w/K_v) ≅ G_w ↪ G`; almost all factors are `1`). (NSW VIII §1 before
+mapped through `Gal(L_w/K_v) ≅ G_w ↪ G`; almost all factors are `1`,
+`hasFiniteMulSupport_localSymbol`, so the finite product is multiplicative). (NSW VIII §1 before
 (8.1.11).) -/
 -- blueprint: def:idele-norm-residue
 def normResidueSymbol [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] :
     IdeleGroup K →* Group.Abelianization Gal(L/K) where
   toFun α := ∏ᶠ v : Place K, Group.Abelianization.map (Place.restrictGal v (Place.over L v))
     (Place.localSymbol v (Place.over L v) (IdeleGroup.component K v α))
-  map_one' := sorry
-  map_mul' := sorry
+  map_one' := by simp only [map_one, finprod_one]
+  map_mul' α β := by
+    simp only [map_mul]
+    exact finprod_mul_distrib (hasFiniteMulSupport_localSymbol K L α)
+      (hasFiniteMulSupport_localSymbol K L β)
 
 /-- **The cup-product formula for the idèlic symbol**: for a character `χ ∈ H¹(G, ℚ/ℤ)` and
 `α ∈ J_K = H⁰(G, J_L)`, `χ((α, L/K)) = inv_{L/K}(α ∪ δχ)`, where `α ∪ δχ` is the image of
