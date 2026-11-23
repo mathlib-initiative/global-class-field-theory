@@ -185,4 +185,8 @@ notes: |
   axiom-clean); `blueprint_uses_walk.py`: 5 unreachable pairs, 0 real (main's 5 aux-cache artifacts), deep walk: none
   involving thm:reciprocity-constant-field; blueprint PDF (`pdflatex print.tex` x2, on main @ 309ca63 + this branch;
   gcft-293's blueprint change is one node's proof text): 74 pages, 0 undefined references, 178 overfull boxes = main's 179
-  minus the 89.5pt box of the old proof text (no new one); gate: see the final commit.
+  minus the 89.5pt box of the old proof text (no new one).
+  Gate on the merged tree (HEAD 755636c = main @ d21bcf3 + this branch): `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT
+  GATE PASS (census 139 <= 139, dashboard fresh / census agrees, aggregator OK, AXIOM SWEEP PASS 2395 project decls / 139
+  sorryAx, anchoring OK, naming lint OK, 0 own-module warnings (123 sorry notices), 0 strict sites, pins cft=79ff368
+  localClassFieldTheory=06df598 mathlib=6c9a0a0).
