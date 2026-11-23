@@ -76,7 +76,10 @@ induces `N_{L/K} : C_L → C_K`.
   `K_v`), `IsGlobalField.Place.algebraMap_mem_integers_iff_of_liesOver` (`𝒪_w ∩ K_v = 𝒪_v`) and
   `IsGlobalField.AdeleRing.exists_algebraMap_eq_of_forall_smul_eq` (the components of an invariant
   adèle at the places over `v` are one element of `K_v`).
-* `IsGlobalField.IdeleClassGroup.shortComplex_shortExact`: `0 → Lˣ → J_L → C_L → 0` is exact.
+* `IsGlobalField.IdeleClassGroup.shortComplex_shortExact`: `0 → Lˣ → J_L → C_L → 0` is exact; on
+  the way `IsGlobalField.Place.instNonempty` (a global field has a place),
+  `IsGlobalField.AdeleRing.instNontrivial` and `IsGlobalField.IdeleGroup.unitEmbedding_injective`
+  (`Kˣ → J_K` is injective).
 * `IsGlobalField.IdeleClassGroup.map_injective`, `IsGlobalField.IdeleClassGroup.map_comp`,
   `IsGlobalField.IdeleClassGroup.map_smul`: the transition maps.
 * `IsGlobalField.IdeleGroup.norm_apply`: `(Nα)_v = ∏_{w ∣ v} N_{L_w/K_v}(α_w)`;
@@ -90,6 +93,8 @@ induces `N_{L/K} : C_L → C_K`.
   and determinants on finite products), `IsGlobalField.Place.isClosed_of_finiteDimensional`,
   `IsGlobalField.Place.denseRange_algebraMap_pi_comap_eq` and
   `IsGlobalField.Place.finsum_finrank_completion_eq`.
+* `IsGlobalField.IdeleGroup.norm_norm`, `IsGlobalField.IdeleClassGroup.norm_norm`: the norm is
+  transitive in towers, `N_{K'/K} ∘ N_{L/K'} = N_{L/K}`.
 
 ## Implementation notes
 
@@ -141,6 +146,10 @@ carries an `IsGlobalField` hypothesis, resp. `NumberField.InfinitePlace.isGalois
 injectivity of `𝔸_K → 𝔸_L`. The dependent-type transports along equations of places are the two
 `rfl` lemmas `Place.completionEquivOfSMulEq_apply_congr` and
 `Place.algebraMap_completion_apply_congr`.
+The idèle class sequence `0 → Lˣ → J_L → C_L → 0` is exact at `J_L` and on the right by the
+definition of `C_L` as a quotient; on the left it needs `𝔸_L ≠ 0`, i.e. a place of `L`
+(`Place.instNonempty`: an infinite place of a number field, and for a function field a place over
+a finite place of `𝔽_p(t)`).
 The generic ingredients (`WithVal.uniformContinuous_congr`,
 `IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr`,
 `AbsoluteValue.Completion.congr_algebraMap`, `ValuationSubring.comap_eq_of_smul_eq`,
@@ -160,7 +169,11 @@ closed, and contains the image of `L`, dense by weak approximation for `L`), and
 `Algebra.finiteDimensional_span_range_algebraMap`, `Algebra.norm_algebraMap_eq_of_span_eq_top`) and
 the Dedekind-level `HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers` are stated in
 the namespaces Mathlib would use, directly above their users (`dashboard/upstream-suggestions.md`,
-S53).
+S53). Transitivity in a tower `K ⊆ K' ⊆ L` is checked componentwise, grouping the places `w ∣ v`
+by `w|_{K'}` (Mathlib's `Equiv.sigmaSubtypeFiberEquivSubtype`), from Mathlib's `Algebra.norm_norm`
+for the completions `K_v ⊆ K'_u ⊆ L_w`; it is stated here, with the norm, rather than above its
+first user `IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.of_comap_norm`, because the towers
+of chapter `chap:second-inequality` need it too.
 
 ## References
 
@@ -971,7 +984,43 @@ theorem IdeleGroup.galRepInvariantsEquiv_symm_apply [FiniteDimensional K L] [IsG
       Additive.ofMul (IdeleGroup.map K L x.toMul) :=
   rfl
 
-/-- The idèle class sequence `0 → Lˣ → J_L → C_L → 0` in `Rep ℤ Gal(L/K)`. (NSW VIII §1.) -/
+open Polynomial in
+/-- A global field has a place: an infinite place if it is a number field (Mathlib's
+`NumberField.InfinitePlace K` is nonempty), and otherwise a finite place over the finite place of
+`𝔽_p(t)` at a maximal ideal of `𝔽_p[t]` (`HeightOneSpectrum.toFinitePlace`), places extending
+along the finite extension `K / 𝔽_p(t)` (`FinitePlace.exists_comap_eq`). (Not in NSW; standard.) -/
+-- blueprint: def:idele-class-ses
+instance Place.instNonempty [IsGlobalField K] : Nonempty (Place K) := by
+  obtain _ | ⟨p, _, _, _⟩ := IsGlobalField.out (K := K)
+  · exact ⟨.inr (Classical.arbitrary _)⟩
+  · -- the place of `𝔽_p(t)` at a maximal ideal of `𝔽_p[t]`, which is not a field
+    obtain ⟨M, hM⟩ := Ideal.exists_maximal (ZMod p)[X]
+    let 𝔭 : IsDedekindDomain.HeightOneSpectrum (ZMod p)[X] :=
+      ⟨M, hM.isPrime, Ring.ne_bot_of_isMaximal_of_not_isField hM (Polynomial.not_isField _)⟩
+    obtain ⟨w, -⟩ := FinitePlace.exists_comap_eq (L := K) (𝔭.toFinitePlace (RatFunc (ZMod p)))
+    exact ⟨.inl w⟩
+
+/-- The adèle ring of a field with a place is nontrivial: `0 ≠ 1` at that place. In particular the
+adèle ring of a global field is nontrivial (`Place.instNonempty`). (Not in NSW; standard.) -/
+-- blueprint: def:idele-class-ses
+instance AdeleRing.instNontrivial [Nonempty (Place K)] : Nontrivial (AdeleRing K) := by
+  obtain ⟨v⟩ := ‹Nonempty (Place K)›
+  exact ⟨0, 1, fun h ↦ zero_ne_one (congrArg (fun a : AdeleRing K ↦ a v) h)⟩
+
+/-- The diagonal embedding `Kˣ → J_K` is injective: `K → 𝔸_K` is a ring homomorphism from a field
+to a nontrivial ring (`AdeleRing.instNontrivial`). (NSW VIII §1, implicit: `Kˣ ⊆ J_K`.) -/
+-- blueprint: def:idele-class-ses
+theorem IdeleGroup.unitEmbedding_injective [IsGlobalField K] :
+    Function.Injective (IdeleGroup.unitEmbedding K) :=
+  Units.map_injective (algebraMap K (AdeleRing K)).injective
+
+/-- The idèle class sequence `0 → Lˣ → J_L → C_L → 0` in `Rep ℤ Gal(L/K)`. (NSW VIII §1.)
+
+The first map is the diagonal embedding `Lˣ → J_L` onto the principal idèles, equivariant because
+the Galois action on `J_L` extends that on `Lˣ` (`IdeleGroup.smul_unitEmbedding`); the second is
+the quotient map `J_L → C_L = J_L / Lˣ`, equivariant by construction of the action on `C_L`
+(`IdeleClassGroup.smul_mk` is `rfl`); their composite is trivial because a principal idèle has
+trivial class. -/
 -- blueprint: def:idele-class-ses
 def IdeleClassGroup.shortComplex [IsGlobalField L] : ShortComplex (Rep ℤ Gal(L/K)) where
   X₁ := Rep.ofAlgebraAutOnUnits K L
@@ -979,17 +1028,34 @@ def IdeleClassGroup.shortComplex [IsGlobalField L] : ShortComplex (Rep ℤ Gal(L
   X₃ := IdeleClassGroup.galRep K L
   f := Rep.ofHom
     { toLinearMap := (IdeleGroup.unitEmbedding L).toAdditive.toIntLinearMap
-      isIntertwining' := sorry }
+      isIntertwining' := fun σ ↦ LinearMap.ext fun x ↦
+        congrArg Additive.ofMul (IdeleGroup.smul_unitEmbedding σ x.toMul).symm }
   g := Rep.ofHom
     { toLinearMap := (QuotientGroup.mk' (IdeleGroup.principalSubgroup L)).toAdditive.toIntLinearMap
-      isIntertwining' := sorry }
-  zero := sorry
+      isIntertwining' := fun _ ↦ rfl }
+  zero := by
+    ext x
+    exact (QuotientGroup.eq_one_iff _).2 ⟨x.toMul, rfl⟩
 
-/-- The idèle class sequence is short exact. -/
+/-- The idèle class sequence is short exact: `C_L` is by definition the quotient of `J_L` by the
+principal idèles, the image of `Lˣ`, so the sequence is exact at `J_L` and `J_L → C_L` is onto; and
+`Lˣ → J_L` is injective (`IdeleGroup.unitEmbedding_injective`). (NSW VIII §1.) -/
 -- blueprint: def:idele-class-ses
 theorem IdeleClassGroup.shortComplex_shortExact [IsGlobalField L] :
-    (IdeleClassGroup.shortComplex K L).ShortExact :=
-  sorry
+    (IdeleClassGroup.shortComplex K L).ShortExact where
+  exact := by
+    apply (forget₂ (Rep ℤ Gal(L/K)) (ModuleCat ℤ)).reflects_exact_of_faithful
+    rw [ShortComplex.moduleCat_exact_iff]
+    intro x hx
+    have hx' : (Additive.toMul x : IdeleGroup L) ∈
+        (QuotientGroup.mk' (IdeleGroup.principalSubgroup L)).ker := hx
+    rw [QuotientGroup.ker_mk'] at hx'
+    obtain ⟨u, hu⟩ := hx'
+    exact ⟨Additive.ofMul u, hu⟩
+  mono_f := (Rep.mono_iff_injective _).2 fun _ _ h ↦
+    Additive.toMul.injective (IdeleGroup.unitEmbedding_injective L (congrArg Additive.toMul h))
+  epi_g := (Rep.epi_iff_surjective _).2
+    (QuotientGroup.mk_surjective (s := IdeleGroup.principalSubgroup L))
 
 /-- `J_K → J_L` maps principal idèles to principal idèles: the principal idèle of `x ∈ Kˣ` goes to
 that of `x ∈ Lˣ` (`AdeleRing.map_algebraMap`). (NSW VIII §1.) -/
@@ -1468,5 +1534,55 @@ def IdeleClassGroup.norm [IsGlobalField K] [IsGlobalField L] [FiniteDimensional 
   QuotientGroup.map _ _ (IdeleGroup.norm K L) <| by
     rintro _ ⟨x, rfl⟩
     exact ⟨Units.map (Algebra.norm K : L →* K) x, (IdeleGroup.norm_unitEmbedding K L x).symm⟩
+
+/-- **Transitivity of the idèlic norm** in a tower `K ⊆ K' ⊆ L` of finite extensions:
+`N_{K'/K} ∘ N_{L/K'} = N_{L/K}` on `J_L`. (Not stated separately in NSW; standard.)
+
+At a place `v` of `K`, grouping the places `w ∣ v` of `L` by their restrictions `u = w|_{K'}`
+(`Place.comap_comap`, Mathlib's `Equiv.sigmaSubtypeFiberEquivSubtype`) turns
+`∏_{u ∣ v} N_{K'_u/K_v}(∏_{w ∣ u} N_{L_w/K'_u}(α_w))` into `∏_{w ∣ v} N_{L_w/K_v}(α_w)`, by
+Mathlib's `Algebra.norm_norm` for the scalar tower `K_v ⊆ K'_u ⊆ L_w`
+(`Place.isScalarTower_completion`). -/
+-- blueprint: def:idele-norm-map
+theorem IdeleGroup.norm_norm (K' : Type) [Field K'] [Algebra K K'] [Algebra K' L]
+    [IsScalarTower K K' L] [FiniteDimensional K K'] [FiniteDimensional K' L]
+    [FiniteDimensional K L] (α : IdeleGroup L) :
+    IdeleGroup.norm K K' (IdeleGroup.norm K' L α) = IdeleGroup.norm K L α := by
+  refine Units.ext (DFunLike.ext _ _ fun v => ?_)
+  have : Finite {u : Place K' // u.comap K = v} := (Place.finite_comap_eq (L := K') v).to_subtype
+  have : Finite {w : Place L // w.comap K = v} := (Place.finite_comap_eq (L := L) v).to_subtype
+  have (u : Place K') : Finite {w : Place L // w.comap K' = u} :=
+    (Place.finite_comap_eq (L := L) u).to_subtype
+  let : Fintype {u : Place K' // u.comap K = v} := Fintype.ofFinite _
+  let : Fintype {w : Place L // w.comap K = v} := Fintype.ofFinite _
+  let (u : Place K') : Fintype {w : Place L // w.comap K' = u} := Fintype.ofFinite _
+  -- the places `w ∣ v` of `L`, grouped by `u = w|_{K'}`
+  let e := Equiv.sigmaSubtypeFiberEquivSubtype (Place.comap K' : Place L → Place K')
+    (p := fun w => w.comap K = v) (q := fun u => u.comap K = v)
+    (fun w => by rw [Place.comap_comap])
+  rw [IdeleGroup.norm_apply, IdeleGroup.norm_apply, finprod_eq_prod_of_fintype,
+    finprod_eq_prod_of_fintype, ← Fintype.prod_equiv e (fun p =>
+      haveI : p.2.val.LiesOver v := ⟨(e p).property⟩
+      Algebra.norm v.completion ((α : AdeleRing L) p.2.val)) _ (fun _ => rfl), Fintype.prod_sigma]
+  refine Fintype.prod_congr _ _ fun u => ?_
+  have : u.val.LiesOver v := ⟨u.property⟩
+  rw [IdeleGroup.norm_apply, MonoidHom.map_finprod _ (Set.toFinite _),
+    finprod_eq_prod_of_fintype]
+  refine Fintype.prod_congr _ _ fun w => ?_
+  have : w.val.LiesOver u.val := ⟨w.property⟩
+  have : w.val.LiesOver v := ⟨(e ⟨u, w⟩).property⟩
+  exact Algebra.norm_norm
+
+/-- **Transitivity of the norm on idèle classes** in a tower `K ⊆ K' ⊆ L` of finite extensions:
+`N_{K'/K} ∘ N_{L/K'} = N_{L/K}` on `C_L`, from `IdeleGroup.norm_norm` on representatives. (Not
+stated separately in NSW; standard.) -/
+-- blueprint: def:idele-norm-map
+theorem IdeleClassGroup.norm_norm (K' : Type) [Field K'] [Algebra K K'] [Algebra K' L]
+    [IsScalarTower K K' L] [IsGlobalField K] [IsGlobalField K'] [IsGlobalField L]
+    [FiniteDimensional K K'] [FiniteDimensional K' L] [FiniteDimensional K L]
+    (x : IdeleClassGroup L) :
+    IdeleClassGroup.norm K K' (IdeleClassGroup.norm K' L x) = IdeleClassGroup.norm K L x := by
+  induction x using QuotientGroup.induction_on with
+  | H α => exact congrArg QuotientGroup.mk (IdeleGroup.norm_norm K L K' α)
 
 end IsGlobalField

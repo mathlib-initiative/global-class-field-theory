@@ -2472,11 +2472,28 @@ injectivity of $J_K\to J_L$ this gives the isomorphism.
 
 \begin{definition}[The id\`ele class sequence]
 \label{def:idele-class-ses}
-\lean{IsGlobalField.IdeleClassGroup.shortComplex, IsGlobalField.IdeleClassGroup.shortComplex_shortExact}
+\lean{IsGlobalField.IdeleClassGroup.shortComplex, IsGlobalField.IdeleClassGroup.shortComplex_shortExact,
+  IsGlobalField.Place.instNonempty, IsGlobalField.AdeleRing.instNontrivial,
+  IsGlobalField.IdeleGroup.unitEmbedding_injective}
+\leanok
 \uses{def:idele-galois-action, def:galois-units-rep}
 The short exact sequence $0\to L^\times\to J_L\to C_L\to0$ in \texttt{Rep ℤ Gal(L/K)}, with first term
-\texttt{Rep.ofAlgebraAutOnUnits K L}. (NSW VIII~\S1.)
+\texttt{Rep.ofAlgebraAutOnUnits K L}. (NSW VIII~\S1.) On the way: a global field has a place
+(\texttt{Place.instNonempty}), so $\Ad_K\neq0$ and $K^\times\to J_K$ is injective.
 \end{definition}
+\begin{proof}
+\leanok
+\uses{def:global-field, def:finite-place-intrinsic, thm:place-action-transitive}
+The maps are the diagonal embedding of $L^\times$ onto the principal id\`eles and the quotient map;
+they are equivariant because the action on $J_L$ extends that on $L^\times$
+(\texttt{IdeleGroup.smul\_unitEmbedding}) and $\sigma[x]=[\sigma x]$ on $C_L$
+(\texttt{IdeleClassGroup.smul\_mk}). As $C_L=J_L/L^\times$ by definition, the composite is trivial,
+the sequence is exact at $J_L$ and $J_L\to C_L$ is onto. The diagonal embedding is injective as soon
+as $\Ad_L\neq0$, i.e.\ as soon as $L$ has a place: a number field has an infinite place, and a
+function field, a finite extension of $\F_p(t)$ (Definition~\ref{def:global-field}), has a finite
+place over the finite place of $\F_p(t)$ at a maximal ideal of $\F_p[t]$
+(Definition~\ref{def:finite-place-intrinsic}, Theorem~\ref{thm:place-action-transitive}).
+\end{proof}
 
 \begin{theorem}[Invariant id\`ele classes]
 \label{thm:idele-class-invariants}
@@ -2723,7 +2740,8 @@ The maps commute with restriction to decomposition groups and with the projectio
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers,
   Matrix.det_blockDiagonal', LinearMap.det_piMap, Algebra.norm_pi,
   Module.Basis.algebraMap_eq_sum_smul, Algebra.finiteDimensional_span_range_algebraMap,
-  Algebra.norm_algebraMap_eq_of_span_eq_top}
+  Algebra.norm_algebraMap_eq_of_span_eq_top, IsGlobalField.IdeleGroup.norm_norm,
+  IsGlobalField.IdeleClassGroup.norm_norm}
 \uses{def:adele-map, def:local-extension, def:idele-class-group}
 \leanok
 For $L/K$ finite, $N_{L/K}:J_L\to J_K$, $(N\alpha)_v=\prod_{w\mid v}N_{L_w/K_v}(\alpha_w)$; it extends the
@@ -2731,6 +2749,8 @@ field norm on $L^\times$ and induces $N_{L/K}:C_L\to C_K$. (NSW VIII~\S1.) The i
 for every finite extension of fields $L/K$; that it extends the field norm is the identity
 $N_{L/K}(x)=\prod_{w\mid v}N_{L_w/K_v}(x)$ in $K_v$ for $x\in L$ and every place $v$ of the global
 field $K$ (\texttt{Place.algebraMap\_norm\_eq\_finprod}), NSW's $L\otimes_KK_v=\prod_{w\mid v}L_w$.
+It is transitive in towers $K\subseteq K'\subseteq L$: $N_{K'/K}\circ N_{L/K'}=N_{L/K}$ on $J_L$ and
+on $C_L$ (not stated separately in NSW; standard).
 \end{definition}
 \begin{proof}
 \leanok
@@ -2756,6 +2776,13 @@ norms (the determinant of a block diagonal matrix with blocks of varying sizes i
 their determinants), so $N_{L/K}(x)=\prod_{w\mid v}N_{L_w/K_v}(x)$. Hence $N_{L/K}$ maps the principal
 id\`ele of $x\in L^\times$ to that of $N_{L/K}(x)$, and it induces $N_{L/K}:C_L\to C_K$. Deviation from
 NSW: $L/K$ need not be separable, and the tensor product $L\otimes_KK_v$ is not formed.
+
+Transitivity, at a place $v$ of $K$: grouping the places $w\mid v$ of $L$ by their restrictions
+$u=w|_{K'}$ (restriction of places is transitive, Definition~\ref{def:place-action}),
+$\prod_{u\mid v}N_{K'_u/K_v}\bigl(\prod_{w\mid u}N_{L_w/K'_u}(\alpha_w)\bigr)
+=\prod_{w\mid v}N_{L_w/K_v}(\alpha_w)$, by transitivity of the local norms for the tower of
+completions $K_v\subseteq K'_u\subseteq L_w$ (Definition~\ref{def:local-extension}); on $C_L$ it
+follows on representatives.
 \end{proof}
 
 \begin{theorem}[Id\`elic norms are local norms]
@@ -3144,21 +3171,31 @@ $\det Y$. Both Herbrand quotients are defined because $M_1$, $M_2$ are finitely 
 \begin{theorem}[The $S$-unit logarithmic lattice]
 \label{thm:s-units-log-lattice}
 \lean{IsGlobalField.sUnitsLogEmbedding, IsGlobalField.sUnitsLogEmbedding_apply,
+  IsGlobalField.finite_setOf_mem_sUnits_norm_sUnitsLogEmbedding_le,
   IsGlobalField.isZLattice_sUnitsLogLattice,
   IsGlobalField.FinitePlace.natCard_residueField_of_smul_eq,
   IsGlobalField.FinitePlace.normalizedAbs_algebraMap_of_smul_eq,
   NumberField.InfinitePlace.mult_smul,
   NumberField.InfinitePlace.nnNorm_algebraMap_completion_of_smul_eq,
   IsGlobalField.Place.normalizedAbs_algebraMap_of_smul_eq, IsGlobalField.sUnitsLogEmbedding_smul}
+\leanok
 \uses{thm:s-unit-theorem, def:s-units-rep, def:idele-norm, thm:product-formula}
 For $S\supseteq\Sinf$ nonempty, $\lambda:L_S^\times\to\R^{S_L}$, $x\mapsto(\log\lvert x\rvert_w)_{w\in S_L}$ is
 $G$-equivariant for the permutation action on $\R^{S_L}$, has kernel the roots of unity and image a
 full lattice in the trace-zero hyperplane $H$; moreover $\R^{S_L}=H\oplus\R(1,\dots,1)$ as
 $\R[G]$-modules and $\R^{S_L}=\bigoplus_{v\in S}\Ind_{G_w}^G\R$. (Proof of NSW (8.1.1), not in NSW;
-generalises Mathlib's \texttt{NumberField.Units.logEmbedding}.)
+generalises Mathlib's \texttt{NumberField.Units.logEmbedding}.) In Lean the kernel and lattice
+statements (\texttt{isZLattice\_sUnitsLogLattice}) hold for every finite nonempty set
+$T\supseteq\Sinf$ of places of $L$, here $T=S_L$: the image is a discrete subgroup of $\R^T$ whose
+real span is $H$. On the way, \texttt{finite\_setOf\_mem\_sUnits\_norm\_sUnitsLogEmbedding\_le}: only
+finitely many $T$-units $x$ have $\lvert\log\lvert x\rvert_w\rvert\le r$ at all $w\in T$.
+\emph{Prose only, not realised by a declaration of this node:} the two decompositions of $\R^{S_L}$,
+linear algebra on the permutation representation, used in the proof of
+Theorem~\ref{thm:herbrand-s-units}.
 \end{theorem}
 \begin{proof}
-\uses{def:idele-galois-action, thm:adele-discrete-cocompact}
+\leanok
+\uses{def:idele-galois-action, thm:adele-discrete-cocompact, thm:idele-class-one-compact}
 The map $\lambda$ is a homomorphism (defined on all of $L^\times$, \texttt{sUnitsLogEmbedding}, with
 components \texttt{sUnitsLogEmbedding\_apply}): the $\lvert\cdot\rvert_w$ are multiplicative, with
 $\lvert1\rvert_w=1$, and nonzero on $L^\times$ (Definition~\ref{def:idele-norm}).
@@ -3176,9 +3213,26 @@ $(\sigma w)(\sigma x)=w(x)$ (\texttt{NumberField.InfinitePlace.apply\_eq\_of\_sm
 $\lVert\sigma x\rVert_{\sigma w}=\lVert x\rVert_w$
 (\texttt{NumberField.InfinitePlace.nnNorm\_algebraMap\_completion\_of\_smul\_eq}); and $\sigma w$ is
 real if and only if $w$ is, so $m_{\sigma w}=m_w$ (\texttt{NumberField.InfinitePlace.mult\_smul}).
-Image in $H$ by the product formula; discreteness since the $\lvert x\rvert_w$ are bounded only for
-finitely many $x$ (number fields: Mathlib's argument for $\OO_K^\times$ extended by valuations at finite
-$w\in S$; function fields: values in $\Z\log q$); full rank by the $S$-unit theorem.
+
+\emph{The lattice}, for number fields and function fields at once, by the argument of
+Theorem~\ref{thm:idele-class-one-compact}. The principal id\`ele of a $T$-unit $x$ lies in $J_{L,T}$
+(Definition~\ref{def:s-units}); if $\lvert\log\lvert x\rvert_w\rvert\le r$ at all $w\in T$, then
+$\lvert x\rvert_w\le e^r$ on $T$ and $\lvert x\rvert_w=1$ outside $T$
+(\texttt{IdeleGroup.normalizedAbs\_le\_of\_abs\_log\_le}), so $x$ lies in a compact box of ad\`eles
+(\texttt{AdeleRing.isCompact\_setOf\_forall\_normalizedAbs\_le}). By
+\texttt{AdeleRing.finite\_setOf\_algebraMap\_mem}, such a box contains only finitely many elements of
+$L$, as $L$ is discrete in $\Ad_L$. Hence the image $\Lambda=\lambda(L_T^\times)$ meets the closed
+unit ball in finitely many points and is discrete; if $\lambda(x)=0$, all powers of $x$ lie in that
+finite set, so $x$ has finite order, and conversely $\lambda$ kills the elements of finite order,
+$\R^T$ being torsion-free. The image lies in $H$ by the product formula, in the form
+\texttt{IdeleGroup.sum\_log\_normalizedAbs} and \texttt{IdeleGroup.absValue\_unitEmbedding}:
+$\sum_{w\in T}\log\lvert x\rvert_w=\log\lvert x\rvert=0$. Finally, $\lambda$ has torsion kernel on
+$L_T^\times$, which has rank $\#T-1$ (Theorem~\ref{thm:s-unit-theorem}), so $\Lambda$ has rank
+$\#T-1$; as $\Lambda$ is discrete, so has its real span (Mathlib:
+\texttt{Real.finrank\_eq\_int\_finrank\_of\_discrete}), which lies in the proper subspace $H$ of $\R^T$
+and is therefore $H$. (Deviation from the first sketch, which treated number fields by Mathlib's
+argument for $\OO_K^\times$ extended by the valuations at the finite $w\in S$ and function fields by
+the values in $\Z\log q$: the compact boxes of ad\`eles give both cases at once.)
 \end{proof}
 
 \begin{theorem}[Herbrand quotient of the $S$-units]
@@ -4504,10 +4558,20 @@ $\prod_{v\in S}N(L_w^\times)\times\prod_{v\notin S}\OO_v^\times$ for $S$ contain
 \lean{IsGlobalField.IdeleClassGroup.ContainsNormSubgroup, IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.mono,
   IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.top, IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.of_comap_norm}
 \uses{def:idele-norm-map, thm:finite-ext-global}
+\leanok
 $H\le C_K$ \emph{contains a norm subgroup} if $N_{L/K}C_L\le H$ for some finite separable $L/K$; upward
 closed, true for $C_K$, and descends along norms from finite separable $K'/K$. (Mirrors local-cft's
 \texttt{LocalField.ContainsNormSubgroup}.)
 \end{definition}
+\begin{proof}
+\leanok
+Upward closure and $C_K=N_{K/K}C_K$ are immediate. Descent: if $N_{L/K'}C_L\le N_{K'/K}^{-1}(H)$ for a
+finite $L\subseteq K'^{\mathrm{sep}}$ over $K'$, then $L/K$ is finite separable, so it embeds into
+$K^{\mathrm{sep}}$ over $K$; let $M\subseteq K^{\mathrm{sep}}$ be the normal closure of its image, an
+extension of $L$. Transitivity of the norm (Definition~\ref{def:idele-norm-map}) gives
+$N_{M/K}C_M=N_{K'/K}\bigl(N_{L/K'}(N_{M/L}C_M)\bigr)\le N_{K'/K}(N_{L/K'}C_L)\le H$; the fields $L$ and
+$M$ are global fields by Theorem~\ref{thm:finite-ext-global}.
+\end{proof}
 
 \begin{definition}[Local existence (local-cft)]
 \label{def:local-existence}
