@@ -179,6 +179,7 @@ notes: |
   Downstream: no declaration uses compactSpace_absValueOne yet (grep), so the sorryAx-user count falls
   by exactly the filled declaration; thm:existence-compact (finiteIndex_of_isOpen_normOne) and
   thm:congruence-subgroups-basis can now use it.
+
   Validation (final: branch = main @ 01db45a + gcft-124; main merged three times during the session,
   @ 5b3436a and @ 65b527a without conflicts, @ 01db45a with bookkeeping conflicts only — S48 -> S49,
   SUMMARY/baseline regenerated): lake build green (10984 jobs, 0 own-module warnings); dashboard
