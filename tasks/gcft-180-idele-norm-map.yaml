@@ -177,3 +177,11 @@ notes: |
   declarations.
   For gcft-181 (thm:idele-norm-image): `IdeleGroup.norm_apply` is the componentwise interface;
   `Place.norm_mem_integers` gives `N(𝒪_w) ⊆ 𝒪_v`.
+  Second sync (2b1991f = main @ 06beb72 + this task; main had meanwhile taken gcft-164, which also edits
+  GaloisAction.lean — the continuity proofs and two `ContinuousConstSMul` instances higher up in the file,
+  plus module-docstring bullets; auto-merged, disjoint hunks; conflicts only in SUMMARY.md /
+  .sorry-baseline, regenerated / re-set after lake build: 197 = main's 205 - 8): gate PASS (census
+  197 <= 197, AXIOM SWEEP 2051 decls / 204 sorryAx, 166 notices, 0 own-module warnings, 0 strict, pins
+  OK); `blueprint_dag_check.py --lean` OK (108 `\leanok` = 44 + 64; all 901 names resolve, axiom-clean);
+  uses walk 0 real pairs (5 aux-cache artifacts, as above); `#print axioms` of the 17 names unchanged
+  (`[propext, Classical.choice, Quot.sound]`).
