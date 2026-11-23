@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-251-idele-class-quotient-invariants
 title: "Ch6 H¹/H² of C_L: The bridge A^N ↔ C_{L^N} (invariants under a normal subgroup)"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-167-idele-class-invariants
@@ -146,3 +146,13 @@ notes: |
     thm:h1-idele-class-trivial, another task). Strict debt 0 -> 0; soft (`change`) unchanged (the two
     `change`s of a first draft replaced by `simp only`/`rw`). upstream-suggestions: S12 "Invariants under a
     normal subgroup (gcft-251)" bullet, Retires here, Status, index row (in-repo vocabulary only, no new S-number).
+  - Validation (tree = main @ 16bd07f + this branch's commit 8ec25d8; main had not moved): `bash
+    scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (Build completed successfully (11024 jobs); census 153 <=
+    153; dashboard fresh; aggregator OK; AXIOM SWEEP PASS 2326 project decls / 155 sorryAx (main: 156); anchoring
+    OK; naming lint OK; 0 own-module warnings; 0 strict; pins OK). `python3 scripts/blueprint_dag_check.py --lean`
+    OK (1093 \leanok names = 282 reused + 811 in-repo, all axiom-clean). `scripts/blueprint_uses_walk.py`: 0 real
+    unreachable pairs (5 aux-cache artifacts, as on main; its FAIL line is the 6 pre-existing upstream `\lean{}`
+    names unresolved in the plain probe, unrelated to this node). PDF (latexmk print.tex): 70 pages, 0 undefined
+    references, 170 overfull boxes = main's 170 (identical set; a first draft's three extra overfull boxes from long
+    `\texttt` names were removed by rewording).
+  - Status complete: the listed sorry is gone (axiom-clean, gateway-free), the gate passes.
