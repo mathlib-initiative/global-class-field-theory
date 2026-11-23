@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-145-local-degree
 title: "Ch1 Galois structure: Local degrees: [L_w : K_v] = e f and ∑_{w∣v} [L_w : K_v] = [L : K]"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-143-local-extension-dedekind
@@ -109,4 +109,64 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 2 in 2 declaration(s).
+
+  Worker session (2026-11-23): both sorries proved, axiom-clean ([propext, Classical.choice,
+  Quot.sound] for both and for all 19 new helpers; no sorryAx at all, in particular not through the
+  pending gateway instIsNonarchimedeanLocalFieldAdicCompletion, which no proof here uses). Census −2
+  (262 → 260 on the branch; 257 → 255 on the merged tree). No new debt (0 strict sites, no
+  set_option / erw / local instance), 0 own-module warnings. No dependency proposal needed.
+
+  Route. (1) `finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg`, in the pinned general
+  Dedekind form (no finiteness of residue fields, no separability): `𝒪_w` is a finite `𝒪_v`-module
+  (`adicCompletionIntegers.moduleFinite_of_liesOver`: the coordinates in a `K_v`-basis of `L_w` are
+  continuous, `K_v` normed proof-locally as in `finiteDimensional_of_liesOver`, so they map `c 𝒪_w`
+  into `𝒪_vⁿ`); torsion-free hence flat over the DVR `𝒪_v`, single prime `𝔪_w` over `𝔪_v`, so
+  Mathlib's `Ideal.sum_ramification_inertia_eq_finrank` gives `[L_w : K_v] = e(𝔪_w|𝒪_v) f(𝔪_w|𝒪_v)`;
+  `e` = `e(w|v)` from `valued_liesOver` on uniformisers (`𝔪_v 𝒪_w = 𝔪_w ^ e`, then
+  `Ideal.ramificationIdx'_spec`), `f` = `f(w|v)` from `residueFieldEquivAdicCompletion` on both sides.
+  (2) `Place.sum_localDegree_eq` by strong induction on `[L : K]`: separable `L / K` — finite places
+  via the integral closure `B` of `v` in `L` (finite, Dedekind; its primes over `𝔪_v` ↔ the places
+  over `v`), (1) for `(v, B, Q)` and `HeightOneSpectrum.adicCompletionRingEquiv` (shown `K_v`-linear by
+  density), Mathlib's sum formula; infinite places via Mathlib's
+  `NumberField.InfinitePlace.sum_inertiaDeg_eq_finrank` (`K` is a number field there). Inseparable
+  `L / K` — char `p > 0`, `M = K(Lᵖ) ≠ L` (`Algebra.IsSeparable.of_adjoin_range_frobenius_eq_top`),
+  the tower lemma `sum_localDegree_eq_of_isScalarTower` with IH for `M / K` and
+  `FinitePlace.sum_finrank_completion_of_pow_mem` for `L / M`: a uniformiser of `u` is a `p`-th power
+  `y ^ p` in `L` (else `L = Lᵖ(x) ⊆ M`, using `L = Lᵖ(t)`), the unique place `w ∣ u`, and
+  `p ≤ [L_w : M_u] ≤ [L : M] ≤ p`. Deviation from the blueprint's sketch (rewritten in the node):
+  no tensor product `L ⊗_K K_v`; the inseparable case is handled explicitly and needs `[L : Lᵖ] = p`
+  for global fields (it genuinely fails for non-excellent DVRs), via the Frobenius lemmas of
+  `Foundations/SUnits.lean` (`Subfield.closure_insert_range_frobenius_eq_top_of_notMem`,
+  `FunctionField.closure_insert_range_frobenius_eq_top`,
+  `Algebra.IsSeparable.of_adjoin_range_frobenius_eq_top`; thm:ff-units) — PlacesOver.lean now
+  imports SUnits non-publicly (and `Mathlib.RingTheory.RamificationInertia.Basic`), no cycle.
+
+  New anchored declarations (all in node thm:local-degree's \lean{}, `-- blueprint: thm:local-degree`):
+  Dedekind form `adicCompletion.isRankOneDiscrete`, `isDiscreteValuationRing_adicCompletionIntegers`
+  (both proved by Mathlib in NumberField/Completion/FinitePlace.lean, not imported here — restated,
+  S10), `adicCompletionIntegers.exists_uniformizer`, `adicCompletion.finrank_le_of_liesOver`,
+  `adicCompletionIntegers.algebraOfLiesOver` (non-instance def), `…moduleFinite_of_liesOver`;
+  `FinitePlace.{finrank_comap_completion, comap_toFinitePlace_integralClosure,
+  finrank_completion_toFinitePlace, sum_finrank_completion_of_isSeparable,
+  sum_finrank_completion_of_pow_mem}`; `Place.{localDegree_eq_finrank, finsum_comap_eq_inl,
+  finsum_comap_eq_inr, sum_localDegree_inr_eq, sum_localDegree_eq_of_isSeparable,
+  sum_localDegree_eq_of_pow_mem, localDegree_mul_localDegree, sum_localDegree_eq_of_isScalarTower}`.
+  `adicCompletion.finrank_le_of_liesOver` repeats the span/closedness argument of the reviewed
+  `finiteDimensional_of_liesOver` (left untouched); a shared `span = ⊤` lemma would dedupe both.
+
+  Blueprint: thm:local-degree \leanok (statement + proof), proof rewritten to the actual route,
+  proof \uses += thm:place-action-transitive (the hygiene follow-up from gcft-02) and the nodes the
+  proof uses (def:place-action, def:local-ramification, def:arch-local-field, thm:adic-residue-finite,
+  thm:height-one-to-finite-place, thm:infinite-place-global, thm:ff-units,
+  thm:ff-separating-transcendental, thm:finite-ext-global); def:global-ramification \leanok
+  (certification: ramificationIdx / inertiaDeg / IsUnramifiedIn axiom-clean); def:arch-local-field
+  \lean += Mathlib's NumberField.InfinitePlace.{inertiaDeg_eq_finrank, sum_inertiaDeg_eq_finrank}.
+  dashboard/upstream-suggestions.md S10 row + section updated (local degrees proved). For gcft-147:
+  `Place.sum_localDegree_eq` and `Place.localDegree_eq_finrank` are the interface.
+
+  Validation (merged tree = main @ 5eec133 + this task): lake build green (10984 jobs); gate PASS
+  (census 255 <= 255, AXIOM SWEEP PASS 1852 decls / 259 sorryAx, 199 sorry notices, 0 own-module
+  warnings, 0 strict sites, dashboard fresh, anchoring + naming OK, pins OK);
+  blueprint_dag_check.py --lean OK (763 \leanok names resolve: 264 upstream, 499 in-repo
+  axiom-clean). On the pre-merge branch: gate PASS (census 260 <= 260, sweep 1837 / 266).
