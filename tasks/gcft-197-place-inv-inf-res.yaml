@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-197-place-inv-inf-res
 title: "Ch3 Archimedean: Local invariants at all places and inflation, restriction"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-193-arch-inv
@@ -99,3 +99,77 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  DONE (gcft-197, 2026-11-23). Both listed sorries filled in `GlobalClassFieldTheory/Archimedean/InvariantMap.lean`,
+  axiom-clean with no `sorryAx` at all. Census 189 -> 187 on the branch base (main @f26eedc), i.e. -2 = target; on the
+  merged tree (main @5141359: gcft-150, gcft-320, gcft-166, gcft-207) 181 -> 179. `def:place-inv` (sorry-free
+  certification node) and `thm:place-inv-inf-res` are `\leanok` (statement; the latter also its proof). No new strict or
+  soft debt (no `change`/`convert`/`erw`/`set_option`/seam/`attribute [local instance]`), 0 own-module warnings, no new
+  import, statements untouched (blueprint-pinned).
+
+  STALE "PENDING UPSTREAM" PARAGRAPH. The description's gcft-113 bullet predates the operator's pin bump: the gateway
+  `instIsNonarchimedeanLocalFieldAdicCompletion` is local-cft's instance at the pinned rev 06df598, so "axiom-clean" here
+  is plain [propext, Classical.choice, Quot.sound] -- no reachability caveat, no deferred `\leanok`. `#print axioms`
+  (scratch /tmp/gcft197/Axioms.lean, merged tree) on all 10 names of the two nodes: `Place.inv`, `Place.invComap`,
+  `Place.inv_comap`, `Place.inv_inf`, `Place.inv_res`, `Place.inv_inl`, `Place.valuativeExtension_completion_inl`,
+  `Place.mem_infinitePlaces_of_liesOver`, `Place.finrank_completion_le_two_of_mem_infinitePlaces`,
+  `Place.two_le_finrank_completion_of_ne_zero` -> each [propext, Classical.choice, Quot.sound].
+
+  ROUTE (and the one deviation from the blueprint sketch, now reflected in the node's proof text). The place-level
+  algebras `K_v -> L_w` (`Place.algebraOfLiesOver`) and `Place.inv` are `h.comap_eq ▸` transports of the canonical
+  `w|_K`-indexed objects; in a tower of three places only two of the three `LiesOver` instances can be made canonical by
+  `obtain ⟨rfl⟩`, so the proofs never compare two transports:
+  * finite places: new `Place.inv_inl` -- `inv (.inl v) (.inl w) = LocalField.inv v.completion w.completion` for the
+    algebra `Place.algebraOfLiesOver (.inl v) (.inl w)` (proof: `cases` on the place-level `LiesOver`, then `rfl`; the
+    AddEquiv-level `rfl` is instant, an element-level `rfl` times out by unfolding `LocalField.inv`). local-cft's
+    `LocalField.inv_inf`/`inv_res` are stated for ANY tower of finite Galois extensions of a local field, so they apply
+    verbatim with the place-level instances installed by `let`/`have` (`Place.isScalarTower_completion`,
+    `Place.finiteDimensional_completion`, `Place.isGalois_completion`). Deviation: the sketch's
+    `LocalField.isNonarchimedeanLocalField_of_finite` for intermediate completions is NOT needed -- `K'` is a global field
+    (pinned `[IsGlobalField K']`), so `K'_{v'}` carries the canonical adic-completion local-field instance
+    (`FinitePlace.instIsNonarchimedeanLocalFieldCompletion`), and the place-level algebra `K_v -> K'_{v'}` is a valuative
+    extension by the new `Place.valuativeExtension_completion_inl` (substitution + `FinitePlace.instValuativeExtensionCompletion`).
+  * infinite places: the argument of `NumberField.InfinitePlace.inv_inf`/`inv_res` (thm:arch-brauer) is rerun on the
+    place-level algebras instead of transporting those theorems (whose `AbsoluteValue.Completion.algebraOfLiesOver`
+    instances are only propositionally equal to the non-canonical place-level transport): new
+    `Place.two_le_finrank_completion_of_ne_zero` (a nonzero class forces `[L_w:K_v] >= 2`, read off `inv`),
+    `Place.finrank_completion_le_two_of_mem_infinitePlaces`, `Place.mem_infinitePlaces_of_liesOver`, then the tower law
+    (`Module.finrank_mul_finrank`), `groupCohomology.galoisUnitsMap_eq_galoisUnitsIso_hom` (thm:arch-brauer) and
+    `coe_cyclicTarget_eq_qmod_half_of_ne_zero` (def:arch-inv).
+  Elaboration hazard worth knowing (met twice): `exact LocalField.inv_inf v.completion w.completion w'.completion x` fails
+  with "failed to synthesize ValuativeRel v.completion" because the type of `x` (over `Place.completion (.inl v)`) fixes
+  the `Field` instance by unification BEFORE the local-field instances are synthesized; `(LocalField.inv_inf … :) x`
+  synthesizes them first. Also the documented `Place`-is-a-`def`-over-`Sum` quirk: `Module.finrank (Place.completion
+  (.inr v)) …` cannot be written (no `Field` synthesis at `Sum.inr`), hence the infinite branches are stated at a variable
+  `v : Place K` with `hw : w ∈ infinitePlaces L` instead of after an `rcases`.
+
+  BLUEPRINT HYGIENE (gcft-01 review follow-up (i), TechDebt Part II "LiesOver transports"): `Place.invComap` now carries
+  `-- blueprint: def:place-inv` and is in that node's `\lean{}`, together with the unfolding lemma
+  `Place.inv_comap : inv (w.comap K) w = invComap K w := rfl` (owed since gcft-01; `localSymbol_comap` is gcft-268's). The
+  five sorry-free helpers above are anchored to `thm:place-inv-inf-res` and in its `\lean{}`; its proof `\uses` +=
+  def:local-inv, def:local-extension, thm:decomposition-equiv-local-galois, thm:finite-place-local-field, def:arch-inv
+  (all already reachable; now direct). def:place-inv's statement text corrected to the Lean target
+  (`cyclicTarget [L_w:K_v]`, not `Place.localDegree w`).
+
+  VALIDATION (merged tree = main @5141359 + this branch): `lake build` green (11012 jobs, 0 own-module warnings);
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 179 <= 179, AXIOM SWEEP 2089 decls / 173 sorryAx,
+  0 strict, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (116 \leanok nodes = 44 reused + 72 proved
+  in-repo, main's 114 + these two; all 951 \leanok names resolve, 669 in-repo axiom-clean); `blueprint_uses_walk.py
+  --deep` (dump /tmp/gcft197/walk2.txt): reviewer walk 5 pairs (0 real, 5 aux artifacts) = main's standing five;
+  `--decl` on the 10 names: 157 hits = 35 direct / 108 reachable-only / 14 same-node, 0 unreachable, 0 unanchored;
+  deep walk 65 (59 real, 6 artifacts) vs the 69 (63 real) recorded at the gcft-148 review -- the `def:place -> ...`
+  pairs carried by the un-anchored `invComap` are gone; `def:place -> thm:decomposition-equiv-local-galois [INVERTED]`
+  remains, carried only by `Place.localSymbolComap` (gcft-268).
+  `#lint only unusedArguments docBlame simpNF checkType` reports nothing on the 10 names (it does report the pinned
+  `NumberField.InfinitePlace.inv_inf/inv_res` unused `[IsScalarTower …]` -- gcft-194's, not touched). PDF build: no
+  undefined references, 172 overfull boxes vs main's 173 (none in the two touched nodes).
+  Info line of `dag --lean` (not this task's): `thm:arch-herbrand` is axiom-clean and ready for `\leanok`
+  (owner gcft-195, open).
+
+  FINAL SYNC (second merge, main @3f808a3 = gcft-169-local-factor-induced + its ledger/review merges): conflicts only in
+  dashboard/SUMMARY.md (regenerated; scripts/.sorry-baseline auto-merged to 179, both sides 181 -> 179, re-set to 177 =
+  main's 179 - 2 on the merged tree after lake build); no .lean conflict. Merged tree: `bash scripts/global-cft-gate.sh`
+  -> GLOBAL-CFT GATE PASS (census 177 <= 177, AXIOM SWEEP 2135 decls / 171 sorryAx, 0 own-module warnings, 0 strict, pins
+  OK); dag --lean OK (117 \leanok nodes = 44 + 73, main's 115 + these two; 978 names resolve, 696 in-repo axiom-clean);
+  reviewer uses walk 5 pairs (0 real); `--decl` on the 10 names unchanged: 35 direct / 108 reachable-only / 14 same-node,
+  0 unreachable, 0 unanchored.
