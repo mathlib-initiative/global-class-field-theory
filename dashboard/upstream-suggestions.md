@@ -643,8 +643,10 @@ pinned Mathlib `6c9a0a07`.
   unusedArguments` finding; the proofs use `[IsGalois K L]` only) and rename `bijective_extendDecompositionGroup` →
   `extendDecompositionGroup_bijective`; finite half: restriction proved at gcft-146, count at gcft-147, the
   isomorphism at gcft-148 — the generic base-change lemma (a) PR-ready, the Dedekind form (b) ships with S10; PR-time
-  adjustment for the intrinsic-place `FinitePlace.isGalois_completion`: drop its unused `[IsGlobalField K]` (a `#lint
-  unusedArguments` finding; the proof does not use it))
+  adjustments for the intrinsic-place layer (`#lint unusedArguments` findings, worker's `#lint in
+  GlobalClassFieldTheory.Galois.DecompositionGroup`, 2026-11-23; the signatures are blueprint-pinned here): drop the
+  unused `[IsGlobalField K]` of `FinitePlace.isGalois_completion` and of the scaffold's `Place.restrictGalComap` (and
+  then of `Place.restrictGal` and its lemmas, which only pass it on))
 
 ### S12 — the Galois action on adèles and idèle classes
 - **Target.** `Mathlib/NumberTheory/NumberField/AdeleRing.lean` (the action); the generic ingredients below next to

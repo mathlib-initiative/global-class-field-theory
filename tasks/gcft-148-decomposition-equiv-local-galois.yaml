@@ -166,4 +166,20 @@ notes: |
   lemma, PR = verbatim move to `Mathlib/FieldTheory/Galois/Basic.lean` next to `IsGalois.sup_right`, no new import:
   import-minimal probe compiles it over `Mathlib.FieldTheory.Galois.Basic` alone; `exact?` under `import Mathlib`
   fails on its statement; the Dedekind form ships with S10), Retires-here / Status / index row updated, PR-time note:
-  drop the unused `[IsGlobalField K]` of the pinned `FinitePlace.isGalois_completion`. No dependency-change proposal.
+  drop the unused `[IsGlobalField K]` of the pinned `FinitePlace.isGalois_completion` and of the scaffold's
+  `Place.restrictGalComap` (`#lint in GlobalClassFieldTheory.Galois.DecompositionGroup`: 6 `unusedArguments` findings,
+  all on pinned signatures -- these two, the pre-existing `ramificationIdx_eq_localField`/`inertiaDeg_eq_localField`
+  and the two infinite-place ones already listed under S11 / M15; none on the new helpers). No dependency-change
+  proposal.
+
+  VALIDATION. Synced with main @aee7c6e (gcft-180) by merge 2e51a9e: conflicts only in the two generated files
+  (SUMMARY.md regenerated, baseline re-set on the merged tree after lake build: 192 = main's 196 - 4); no .lean
+  conflict. Merged-tree gate: GLOBAL-CFT GATE PASS (11012 jobs, census 192 <= 192, AXIOM SWEEP 2061 decls / 183
+  sorryAx, 161 sorry notices, 0 own-module warnings, 0 strict, pins OK). `blueprint_dag_check.py --lean`: OK (916
+  `\leanok` names resolve, 282 upstream + 634 in-repo); its info line now lists thm:arch-herbrand (gcft-195) and
+  def:place-inv (gcft-197) as ready for `\leanok` -- their finite-place branches reached `sorryAx` only through
+  `FinitePlace.isGalois_completion` (`#print axioms` of `Place.invComap`, `Place.inv`, `Place.herbrandG_units`,
+  `NumberField.InfinitePlace.herbrandG_units` now clean); their owners add the marks. `blueprint_uses_walk.py --deep`:
+  reviewer walk 5 unreachable pairs (0 real, 5 aux-cache artifacts), deep walk 69 (63 real, all pre-existing), none
+  with this node as source; `--decl` on the node's names: every edge same-node / direct / reachable-only. PDF
+  (`latexmk -pdf print.tex`): no undefined reference, 170 overfull boxes = main's 170.

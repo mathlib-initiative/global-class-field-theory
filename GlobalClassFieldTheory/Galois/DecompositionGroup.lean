@@ -492,7 +492,10 @@ theorem isGalois_completion [IsGlobalField K] [FiniteDimensional K L] [IsGalois 
 
 /-- **Decomposition groups are local Galois groups.** For `L / K` finite Galois and a finite place
 `w ∣ v`, the inverse `σ ↦ σ̂` of the restriction isomorphism `Gal(L_w / K_v) ≅ G_w`
-(`decompositionGroupMulEquivGal_apply`: `σ̂(x) = σ(x)` for `x ∈ L`). (NSW VIII §1; hard node 1.) -/
+(`decompositionGroupMulEquivGal_apply`: `σ̂(x) = σ(x)` for `x ∈ L`). The restriction
+`restrictDecompositionGroup` is injective (`restrictDecompositionGroup_injective`) between groups of
+the same order `#Gal(L_w/K_v) = [L_w : K_v] = #G_w` (`isGalois_completion`,
+`card_decompositionGroup`), hence bijective. (NSW VIII §1; hard node 1.) -/
 -- blueprint: thm:decomposition-equiv-local-galois
 def decompositionGroupMulEquivGal [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
     (w : FinitePlace L) :
