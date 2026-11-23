@@ -24,6 +24,10 @@ places of a global field.
 
 ## Main statements
 
+* `IsDedekindDomain.HeightOneSpectrum.adicCompletion.instIsRankOneDiscrete`,
+  `IsDedekindDomain.HeightOneSpectrum.instIsDiscreteValuationRingAdicCompletionIntegers`: the
+  valuation of `K_v` is discrete of rank one and `𝒪_v` is a discrete valuation ring, for every
+  Dedekind `R`.
 * `IsGlobalField.isDiscreteValuationRing_of_ne_top`,
   `IsGlobalField.FinitePlace.finite_residueField`,
   `IsGlobalField.Place.eventually_algebraMap_mem_integers`: the places of a global field; on the
@@ -41,12 +45,25 @@ places of a global field.
 ## Implementation notes
 
 This file formalises the section "Places and completions" (second half) of blueprint chapter
-`chap:foundations` (nodes `thm:global-valuation-subring-dvr`, `thm:finite-place-local-field`). The
-nodes `thm:adic-residue-finite`, `thm:adic-locally-compact` and `thm:adic-is-local-field` before
+`chap:foundations` (nodes `thm:global-valuation-subring-dvr`, `thm:finite-place-local-field`),
+and the two instances of `def:finite-place-intrinsic` that make the completions discretely valued.
+The nodes `thm:adic-residue-finite`, `thm:adic-locally-compact` and `thm:adic-is-local-field` before
 them name local-cft's declarations: the residue field of `𝒪_v` is `R ⧸ v`
 (`IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletion`), `𝒪_v` is compact, `K_v` is
 locally compact and a nonarchimedean local field. They were proved here first and moved to
 local-cft by the dependency change `upstream/local-cft/0001-adic-completion-local-field`.
+
+The two instances say that the valuation of `K_v` is discrete of rank one and that `𝒪_v` is a
+discrete valuation ring. Mathlib proves both for every Dedekind `R`, but in
+`NumberTheory/NumberField/Completion/FinitePlace.lean`, which is imported neither here (nor by
+local-cft's `AdicCompletion.lean`, whose compactness proof restates the first proof-locally) nor by
+`Foundations/WeakApproximation.lean` and `Galois/DecompositionGroup.lean`. Stated once here, they
+replace the proof-local copies `Galois/PlacesOver.lean` and `Galois/DecompositionGroup.lean` had and
+keep the Dedekind-form development independent of Mathlib's number-field completions (upstream
+suggestion S10 moves Mathlib's instances next to the completion, retiring these).
+`Galois/PlacesOver.lean` sees Mathlib's instances too, in its proofs, through its private import of
+`Foundations/SUnits.lean` (which reaches the number-field adèles); being `Prop`s, the two pairs
+cannot diamond.
 
 A valuation subring `A ≠ K` of a global field is the localisation `R_v` of a Dedekind domain `R`
 with finite quotients at a height-one prime: `R = 𝓞 K` for a number field, and for a function field
@@ -78,6 +95,31 @@ namespace IsDedekindDomain.HeightOneSpectrum
 
 variable {R : Type*} [CommRing R] [IsDedekindDomain R] (K : Type*) [Field K] [Algebra R K]
   [IsFractionRing R K] (v : HeightOneSpectrum R)
+
+open scoped WithZero in
+/-- The valuation of `K_v` is discrete of rank one: its value group is that of the `v`-adic
+valuation of `K` (`adicCompletion_valueGroup_eq`). Mathlib has this instance for every Dedekind
+`R`, but in `NumberTheory/NumberField/Completion/FinitePlace.lean`, which neither this file nor
+`Foundations/WeakApproximation.lean` and `Galois/DecompositionGroup.lean` import; it is stated here
+to keep the Dedekind-form development independent of Mathlib's number-field completions (upstream
+suggestion S10 moves Mathlib's instance next to the completion, retiring this one). The class is a
+`Prop`, so no diamond arises where Mathlib's instance is in scope as well (the proofs of
+`Galois/PlacesOver.lean`). (Not in NSW; standard.) -/
+-- blueprint: def:finite-place-intrinsic
+instance adicCompletion.instIsRankOneDiscrete :
+    (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰).IsRankOneDiscrete := by
+  have h : (v.valuation K).IsRankOneDiscrete := Valuation.IsRankOneDiscrete.mk' _
+  exact ⟨⟨h.generator, by rw [h.generator_zpowers_eq_valueGroup, adicCompletion_valueGroup_eq],
+    h.generator_lt_one⟩⟩
+
+/-- The valuation ring `𝒪_v` of `K_v` is a discrete valuation ring, the valuation of `K_v` being
+discrete of rank one (`adicCompletion.instIsRankOneDiscrete`). Mathlib has this instance for every
+Dedekind `R` in the same number-field file; stated here for the same reason, and likewise a `Prop`.
+(Not in NSW; standard.) -/
+-- blueprint: def:finite-place-intrinsic
+instance instIsDiscreteValuationRingAdicCompletionIntegers :
+    IsDiscreteValuationRing (v.adicCompletionIntegers K) :=
+  inferInstanceAs (IsDiscreteValuationRing Valued.v.valuationSubring)
 
 /-- The residue field of the localisation `R_v = valuationSubringAtPrime K v` of a Dedekind domain
 `R` at a height-one prime `v` is `R ⧸ v` (`IsLocalization.AtPrime.equivQuotMaximalIdeal`, `v` being

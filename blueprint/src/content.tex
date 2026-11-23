@@ -414,7 +414,9 @@ subring of $K$, and the density of $K$ in $K_v$. (Mathlib.)
 \lean{IsGlobalField.FinitePlace, IsGlobalField.FinitePlace.toHeightOneSpectrum,
   IsGlobalField.FinitePlace.completion, IsGlobalField.FinitePlace.integers,
   IsDedekindDomain.HeightOneSpectrum.toFinitePlace,
-  IsDedekindDomain.HeightOneSpectrum.coe_toFinitePlace}
+  IsDedekindDomain.HeightOneSpectrum.coe_toFinitePlace,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.instIsRankOneDiscrete,
+  IsDedekindDomain.HeightOneSpectrum.instIsDiscreteValuationRingAdicCompletionIntegers}
 \leanok
 \uses{def:finite-place}
 For a field $K$, \texttt{IsGlobalField.FinitePlace K := \{A : ValuationSubring K //
@@ -423,9 +425,13 @@ ring $v$ is a height-one prime (\texttt{toHeightOneSpectrum v : HeightOneSpectru
 completion is \texttt{v.completion := v.toHeightOneSpectrum.adicCompletion K} and
 \texttt{v.integers} its valuation ring (\texttt{abbrev}s). For a Dedekind domain $R$ with fraction
 field $K$, \texttt{HeightOneSpectrum.toFinitePlace v} is the localisation
-\texttt{valuationSubringAtPrime K v}. NSW VIII~\S1: ``the primes $\mathfrak p$ of $k$'' and their
-completions $k_\mathfrak p$; deviation: places are realised as valuation subrings rather than as
-equivalence classes of absolute values (Remark~\ref{rem:lean-conventions}, item 5).
+\texttt{valuationSubringAtPrime K v}, and the completions are discretely valued: the valuation of
+$K_v$ is discrete of rank one (its value group is that of $v$) and $\OO_v$ is a discrete valuation
+ring (two instances; Mathlib has both for every Dedekind $R$, but in its number-field library, so
+they are restated here, next to the completions of finite places). NSW VIII~\S1: ``the primes
+$\mathfrak p$ of $k$'' and their completions $k_\mathfrak p$; deviation: places are realised as
+valuation subrings rather than as equivalence classes of absolute values
+(Remark~\ref{rem:lean-conventions}, item 5).
 \end{definition}
 
 \begin{theorem}[Height-one primes give finite places]
@@ -1790,6 +1796,7 @@ $G_w=\mathtt{MulAction.stabilizer}\ \Gal(L/K)\ w$ (an \texttt{abbrev}). (NSW VII
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuous_algebraMap_of_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.isScalarTower_of_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuousSMul_of_liesOver,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.span_range_algebraMap_eq_top,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.finiteDimensional_of_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_liesOver,
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.valuativeExtension_of_liesOver,
@@ -1852,16 +1859,69 @@ hence equal (uniqueness of continuous extensions).
 \begin{theorem}[Local degrees]
 \label{thm:local-degree}
 \lean{IsDedekindDomain.HeightOneSpectrum.finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg,
-  IsGlobalField.Place.sum_localDegree_eq}
+  IsGlobalField.Place.sum_localDegree_eq,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers.exists_uniformizer,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletion.finrank_le_of_liesOver,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers.algebraOfLiesOver,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers.coe_algebraMap_of_liesOver,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers.moduleFinite_of_liesOver,
+  IsGlobalField.FinitePlace.finrank_comap_completion,
+  IsGlobalField.FinitePlace.comap_toFinitePlace_integralClosure,
+  IsGlobalField.FinitePlace.finrank_completion_toFinitePlace,
+  IsGlobalField.FinitePlace.sum_finrank_completion_of_isSeparable,
+  IsGlobalField.FinitePlace.sum_finrank_completion_of_pow_mem,
+  IsGlobalField.Place.localDegree_eq_finrank, IsGlobalField.Place.finsum_comap_eq_inl,
+  IsGlobalField.Place.finsum_comap_eq_inr, IsGlobalField.Place.sum_localDegree_inr_eq,
+  IsGlobalField.Place.sum_localDegree_eq_of_isSeparable,
+  IsGlobalField.Place.sum_localDegree_eq_of_pow_mem, IsGlobalField.Place.localDegree_mul_localDegree,
+  IsGlobalField.Place.sum_localDegree_eq_of_isScalarTower}
 \uses{def:local-extension, def:global-ramification}
+\leanok
 $[L_w:K_v]=e(w|v)f(w|v)$ for finite places, and $\sum_{w\mid v}[L_w:K_v]=[L:K]$ for every place $v$
-of $K$. (NSW VIII~\S1, used in the proof of (8.1.10).)
+of $K$. (NSW VIII~\S1, used in the proof of (8.1.10).) The first holds in the Dedekind form, for any
+Dedekind $A\subseteq B$ with $L/K$ finite (no finiteness of residue fields, no separability); the
+second for every finite $L/K$, separable or not.
 \end{theorem}
 \begin{proof}
-For the first, $\OO_w$ is free of rank $ef$ over $\OO_v$ (complete discrete valuation rings). For the
-second, $L\otimes_KK_v\cong\prod_{w\mid v}L_w$ (finite places: complete the semilocal integral
-closure; Mathlib's \texttt{Ideal.sum\_ramification\_inertia\_eq\_finrank}; infinite places: Mathlib's
-\texttt{NumberField.InfinitePlace.mult} counting).
+\leanok
+\uses{thm:place-action-transitive, def:place-action, def:local-ramification, def:arch-local-field,
+  thm:adic-residue-finite, thm:height-one-to-finite-place, thm:infinite-place-global, thm:ff-units,
+  thm:ff-separating-transcendental, thm:finite-ext-global}
+\emph{First assertion.} $\OO_w$ is a finite $\OO_v$-module: the coordinates in a $K_v$-basis of $L_w$
+are continuous ($K_v$ is complete, $L_w$ a finite-dimensional Hausdorff $K_v$-vector space), so they
+map $c\,\OO_w$ into $\OO_v^n$ for some $c\in K_v^\times$, and $\OO_v$ is noetherian; no separability
+is needed (this is where completeness enters). It is torsion-free, hence flat, over the discrete
+valuation ring $\OO_v$, with $\mathfrak m_w$ the only prime over $\mathfrak m_v$, so
+$[L_w:K_v]=[\OO_w:\OO_v]=e(\mathfrak m_w|\OO_v)f(\mathfrak m_w|\OO_v)$ (Mathlib's
+\texttt{Ideal.sum\_ramification\_inertia\_eq\_finrank}). As $w=v^{e(w|v)}$ on $K_v$, a uniformiser
+of $\OO_v$ has $w$-valuation $e(w|v)$, so $\mathfrak m_v\OO_w=\mathfrak m_w^{e(w|v)}$; the residue
+fields are $A/v$ and $B/w$ (Theorem~\ref{thm:adic-residue-finite}), compatibly, so the local inertia
+degree is $f(w|v)$.
+
+\emph{Second assertion.} Infinite places: $K$ is then a number field
+(Theorem~\ref{thm:infinite-place-global}) and this is Mathlib's sum of the archimedean inertia
+degrees \texttt{NumberField.InfinitePlace.sum\_inertiaDeg\_eq\_finrank} ($[L_w:K_v]\in\{1,2\}$,
+counted by $\mathrm{mult}$). Finite places and $L/K$ separable: the integral closure $B$ of the
+discrete valuation ring $v$ in $L$ is a Dedekind domain, finite and free over $v$, whose primes $Q$
+over $\mathfrak m_v$ are exactly the places $B_Q$ over $v$
+(Theorem~\ref{thm:place-action-transitive}); the completion of $L$ at the place $B_Q$ is its
+completion at $Q$, $K_v$-linearly (Theorem~\ref{thm:height-one-to-finite-place}), so by the first
+assertion $\sum_{w\mid v}[L_w:K_v]=\sum_Q e(Q)f(Q)=[B:v]=[L:K]$. General $L/K$, by induction on
+$[L:K]$: local degrees are multiplicative in towers $K\subseteq M\subseteq L$, so the formula for
+$M/K$ and for $L/M$ gives it for $L/K$ (group the $w\mid v$ by $w|_M$). If $L/K$ is inseparable, $K$
+has characteristic $p>0$ and $M=K(L^p)\ne L$, as a finite extension $L/K$ with $L=K(L^p)$ is
+separable (Theorem~\ref{thm:ff-units}); the formula holds for $M/K$ by induction, and for $L/M$
+as follows. Write $L=L^p(t)$ for a separating transcendental $t$
+(Theorems~\ref{thm:ff-separating-transcendental}, \ref{thm:ff-units}). Every element of $M$ is a
+$p$-th power in $L$, since otherwise $L=L^p(x)\subseteq M$; so a uniformiser $\pi$ of a place $u$ of
+$M$ is $y^p$ with $y\in L\setminus M$, $L=M(y)$ has degree $\le p$, $L/M$ is purely inseparable with
+a single place $w\mid u$ (Theorem~\ref{thm:place-action-transitive}), and
+$p\le[L_w:M_u]\le[L:M]\le p$: $X^p-\pi$ is irreducible over $M_u$ ($\pi$ is not a $p$-th power in
+$M_u$, its valuation being $1$), and $L$ spans $L_w$ over $M_u$ (the argument of
+Definition~\ref{def:local-extension}). Deviation from NSW: NSW's
+$L\otimes_KK_v\cong\prod_{w\mid v}L_w$ is used for separable $L/K$; the inseparable steps use that
+$[L:L^p]=p$ for a global field of characteristic $p$ --- for a non-excellent discrete valuation ring
+the local degrees in a purely inseparable extension can be too small.
 \end{proof}
 
 \begin{theorem}[Restriction from local to global Galois groups]
@@ -1936,6 +1996,7 @@ is $w$-continuous and extends to $L_w$, giving $[L_w:K_v]$ automorphisms, so $L_
 \label{def:global-ramification}
 \lean{IsGlobalField.FinitePlace.ramificationIdx, IsGlobalField.FinitePlace.inertiaDeg,
   IsGlobalField.FinitePlace.IsUnramifiedIn}
+\leanok
 \uses{def:place-action}
 For a finite place $w$ of $L$ over $v=w|_K$: $e(w|v)$ and $f(w|v)$ are Mathlib's
 \texttt{Ideal.ramificationIdx}/\texttt{Ideal.inertiaDeg} of $\mathfrak m_w$ over the local map
@@ -2082,10 +2143,13 @@ for both kinds of global fields.
 \lean{NumberField.InfinitePlace.LiesOver, AbsoluteValue.Completion.algebraOfLiesOver,
   NumberField.InfinitePlace.IsRamified.finrank_eq_two, NumberField.InfinitePlace.IsUnramified.finrank_eq_one,
   NumberField.InfinitePlace.IsUnramified, NumberField.InfinitePlace.isUnramified_iff_stabilizer_eq_bot,
-  NumberField.InfinitePlace.not_isUnramified_iff_card_stabilizer_eq_two}
+  NumberField.InfinitePlace.not_isUnramified_iff_card_stabilizer_eq_two,
+  NumberField.InfinitePlace.inertiaDeg_eq_finrank, NumberField.InfinitePlace.sum_inertiaDeg_eq_finrank}
 \leanok
 For $w\mid v$ infinite places: the algebra $K_v\to L_w$, $[L_w:K_v]\in\{1,2\}$ ($2$ iff $v$ real and
-$w$ complex), and the stabiliser of $w$ in $\Gal(L/K)$ is trivial, resp.\ of order $2$. (Mathlib.)
+$w$ complex), and the stabiliser of $w$ in $\Gal(L/K)$ is trivial, resp.\ of order $2$; for number
+fields, $\sum_{w\mid v}[L_w:K_v]=[L:K]$ (the archimedean inertia degree is the local degree for any
+compatible algebra). (Mathlib.)
 \end{definition}
 
 \begin{theorem}[Archimedean decomposition groups]
