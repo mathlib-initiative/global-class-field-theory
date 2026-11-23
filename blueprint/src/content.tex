@@ -2461,11 +2461,28 @@ with $x_w\in(L_w^\times)^{G_w}=K_v^\times$ (Galois theory of $L_w/K_v$); integra
 
 \begin{definition}[The id\`ele class sequence]
 \label{def:idele-class-ses}
-\lean{IsGlobalField.IdeleClassGroup.shortComplex, IsGlobalField.IdeleClassGroup.shortComplex_shortExact}
+\lean{IsGlobalField.IdeleClassGroup.shortComplex, IsGlobalField.IdeleClassGroup.shortComplex_shortExact,
+  IsGlobalField.Place.instNonempty, IsGlobalField.AdeleRing.instNontrivial,
+  IsGlobalField.IdeleGroup.unitEmbedding_injective}
+\leanok
 \uses{def:idele-galois-action, def:galois-units-rep}
 The short exact sequence $0\to L^\times\to J_L\to C_L\to0$ in \texttt{Rep ℤ Gal(L/K)}, with first term
-\texttt{Rep.ofAlgebraAutOnUnits K L}. (NSW VIII~\S1.)
+\texttt{Rep.ofAlgebraAutOnUnits K L}. (NSW VIII~\S1.) On the way: a global field has a place
+(\texttt{Place.instNonempty}), so $\Ad_K\neq0$ and $K^\times\to J_K$ is injective.
 \end{definition}
+\begin{proof}
+\leanok
+\uses{def:global-field, def:finite-place-intrinsic, thm:place-action-transitive}
+The maps are the diagonal embedding of $L^\times$ onto the principal id\`eles and the quotient map;
+they are equivariant because the action on $J_L$ extends that on $L^\times$
+(\texttt{IdeleGroup.smul\_unitEmbedding}) and $\sigma[x]=[\sigma x]$ on $C_L$
+(\texttt{IdeleClassGroup.smul\_mk}). As $C_L=J_L/L^\times$ by definition, the composite is trivial,
+the sequence is exact at $J_L$ and $J_L\to C_L$ is onto. The diagonal embedding is injective as soon
+as $\Ad_L\neq0$, i.e.\ as soon as $L$ has a place: a number field has an infinite place, and a
+function field, a finite extension of $\F_p(t)$ (Definition~\ref{def:global-field}), has a finite
+place over the finite place of $\F_p(t)$ at a maximal ideal of $\F_p[t]$
+(Definition~\ref{def:finite-place-intrinsic}, Theorem~\ref{thm:place-action-transitive}).
+\end{proof}
 
 \begin{theorem}[Invariant id\`ele classes]
 \label{thm:idele-class-invariants}
