@@ -158,3 +158,52 @@ notes: |
     on the merged tree (census 257 <= 257, AXIOM SWEEP 1863 decls / 259 sorryAx, 201 notices, 0 own-module
     warnings, 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (726 \leanok names
     resolve; 291 NEW names of to-prove nodes realised in-repo, none upstream).
+
+  Revision session (2026-11-23, on the review's request_changes — reviewed HEAD `4d0e4b4`, reviewer tip `694d40c`):
+  status stays complete; the two items of the feedback are done, plus the optional polish.
+  - BLUEPRINT (the reason for the bounce), commit `8413f5f`: `def:idele-galois-action`'s proof environment now reads
+    `\uses{thm:arch-galois, thm:weak-approximation, thm:height-one-to-finite-place, thm:idele-topology}` — the
+    composition rules `Place.completionEquivOfSMulEq_one`/`_trans` close by `DenseRange.equalizer`, whose `[T2Space]`
+    instance is gcft-121's `IsGlobalField.Place.instT2SpaceCompletion`, anchored `thm:idele-topology` — and the sketch
+    cites it where it says the completions are Hausdorff ("(Theorem~\ref{thm:idele-topology},
+    \texttt{Place.instT2SpaceCompletion})"). No cycle (`thm:idele-galois-action-continuous` already carries the same
+    edge; the walk's graph check: acyclic). No Lean change. `python3 scripts/blueprint_uses_walk.py`, last two lines,
+    on the final merged tree (and identically on the pre-merge tree `8413f5f`):
+        unreachable node pairs: 5 (0 real, 5 aux-cache artifacts)
+        BLUEPRINT USES WALK FAIL
+    — 0 real pairs (the review's `def:idele-galois-action -> thm:idele-topology` is gone); the 5 artifacts are main's
+    standing ones (`def:adele-map`/`def:idele-norm-map -> def:idele-galois-action` through
+    `IdeleClassGroup.instMulDistribMulAction._proof_1`, `def:tate-nakayama-global`/`thm:finite-artin -> def:artin-map`,
+    `thm:arch-galois -> thm:decomposition-restrict`), and the FAIL status comes only from the 7 upstream `\lean{}` names
+    absent from the probe's environment (`IsCyclotomicExtension.Rat.inertiaDeg_eq`, …, `Set.unitEquivUnitsInteger`;
+    main's standing list — the script's `report` returns the number of REAL pairs, 0 here).
+    `python3 scripts/blueprint_dag_check.py --lean` OK.
+  - Optional polish, commit `bf45515`: `IsGlobalField.FinitePlace.valuation_apply_of_smul_eq` is now over
+    `{K L : Type*}` (like its neighbour `valuation_apply_of_comap_eq`); the two mid-proof `simp only` of
+    `WithVal.uniformContinuous_congr` are `rw` (same lemma lists; this also drops the two private `_simp_` auxiliaries
+    that `simp only [… ← map_mul …]` generated: the module's new constants are 53, not the review's 55).
+  - SYNC, commit `d84495d` = ONE merge of `main` @ `01db45a`. `main` moved three times during the session (`aeb0081`
+    → `5b3436a` gcft-227 third review → `65b527a` gcft-195 → `01db45a` gcft-149); two in-progress merges were aborted
+    and redone. Conflicts: `GlobalClassFieldTheory/IdeleCohomology/GaloisAction.lean` (the three hunks the review
+    predicted; resolved by its recipe — gcft-161's ten declarations kept where main has them, `IdeleGroup.map_injective`
+    and `IdeleGroup.continuous_map` above this branch's `end IsGlobalField`; both `## Main statements` bullet groups;
+    this branch's `## Implementation notes` with gcft-161's `AdeleRing.map_apply`/`RestrictedProduct.mapAlong` sentence
+    appended; difflib-checked against both parents), `dashboard/upstream-suggestions.md` (S12 row + section: both
+    tasks' edits kept), `TechDebt.md` (union rule: main's Last-synced paragraph + a labelled worker Sync addendum,
+    frontier row re-synced, Part III main's blocks first, then the gcft-162 review entry moved byte-identical, then a
+    labelled merge entry keeping the superseded gcft-162 sync verbatim; block-level union check by script), and the two
+    generated files (regenerated / re-set, never hand-merged). M-NUMBERING: gcft-149's review took M38 on main first,
+    so this task's Mathlib TODO is now **M39** (`TechDebt.md` Part IV heading + *Numbering* sentence;
+    `upstream-suggestions.md` S12 row and Status re-pointed with the old number as a parenthetical).
+  - Validation on the final merged tree (`main` @ `01db45a` + this branch): `lake build` green (10984 jobs, 0 errors,
+    0 own-module warnings); `python3 dashboard/generate.py` → 247 sorries / 43 files (main 249; only the two
+    `IdeleCohomology.GaloisAction` rows move, 33 → 31); `python3 scripts/sorry_census.py --set-baseline` → 247 = main's
+    249 − 2 (the review's expected 253 = 255 − 2 was against `aeb0081`, before gcft-195's −2 and gcft-149's −4);
+    `bash scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS (census 247 <= 247, dashboard fresh, 7 proposals,
+    AXIOM SWEEP PASS 1913 decls / 247 sorryAx = main's 1860 / 253 + 53 / − 6, 191 notices, 0 own-module warnings,
+    0 strict, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (89 \leanok = 36 + 53, 1053 \lean names,
+    750 resolve = 262 + 488, 303 NEW names realised, depth 36); `#print axioms` on the 24 names (galAction,
+    galAction_apply, smul_apply, IdeleGroup.instMulDistribMulAction, IdeleGroup.galRep and the 19 helpers) = 24/24
+    [propext, Classical.choice, Quot.sound] (controls: IdeleClassGroup.instMulDistribMulAction/galRep carry sorryAx —
+    gcft-163's 5 sorries); `#lint only unusedArguments docBlame simpNF explicitVarsOfIff unusedHavesSuffices` on the
+    24: 0 findings.
