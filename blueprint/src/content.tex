@@ -2688,14 +2688,46 @@ Theorem~\ref{thm:isUnramified-compare}). In Lean the maps are \texttt{localFacto
 
 \begin{theorem}[Shapiro for local factors]
 \label{thm:local-factor-shapiro}
-\lean{IsGlobalField.IdeleGroup.groupCohomologyLocalFactorIso, IsGlobalField.IdeleGroup.tateCohomologyLocalFactorIso}
+\lean{IsGlobalField.IdeleGroup.groupCohomologyLocalFactorIso, IsGlobalField.IdeleGroup.tateCohomologyLocalFactorIso,
+  IsGlobalField.IdeleGroup.groupCohomologyLocalFactorIso_hom,
+  IsGlobalField.IdeleGroup.localFactorComponent, IsGlobalField.IdeleGroup.localFactorComponent_hom_apply,
+  Rep.coindIsoCoindRange, Rep.coindIsoCoindRange_hom_apply, groupCohomology.coindIsoOfInjective,
+  groupCohomology.coindIso_hom_eq_map, groupCohomology.coindIsoOfInjective_hom_eq_map,
+  TateCohomology.tateCohomologyFintypeIso, TateCohomology.tateCohomologyCoindIsoOfInjective}
+\leanok
 \uses{thm:local-factor-induced}
-$H^q(G,J_L(v))\cong H^q(\Gal(L_w/K_v),L_w^\times)$ for $q\ge0$ and
-$\Hhat^q(G,J_L(v))\cong\Hhat^q(\Gal(L_w/K_v),L_w^\times)$ for $q\in\Z$. (NSW VIII~\S1 before (8.1.2).)
+$H^q(G,J_L(v))\cong H^q(\Gal(L_w/K_v),L_w^\times)$ for $q\ge0$, given by restriction along
+$\rho\colon\Gal(L_w/K_v)\to G$ followed by the projection $\pi_w\colon J_L(v)\to L_w^\times$,
+$x\mapsto x_w$ (\texttt{groupCohomologyLocalFactorIso\_hom}), and
+$\Hhat^q(G,J_L(v))\cong\Hhat^q(\Gal(L_w/K_v),L_w^\times)$ for $q\in\Z$. (NSW VIII~\S1 before (8.1.2),
+by Shapiro's lemma (1.6.4) and its Tate form, the remark after (1.6.4).)
 \end{theorem}
 \begin{proof}
-\texttt{groupCohomology.coindIso}, resp.\ \texttt{TateCohomology.tateSh} (coinduction equals
-induction for finite index), and the isomorphism $G_w\cong\Gal(L_w/K_v)$.
+\leanok
+\uses{def:galois-units-rep, def:tate-toolkit, thm:decomposition-equiv-local-galois}
+Theorem~\ref{thm:local-factor-induced} gives $J_L(v)\cong\mathtt{Rep.coind}\ \rho\ (L_w^\times)$, with
+$\rho$ injective of image $G_w$ (Theorem~\ref{thm:decomposition-equiv-local-galois}). Shapiro's lemma
+is \texttt{groupCohomology.coindIso}, resp.\ \texttt{TateCohomology.tateSh} (coinduction equals
+induction for finite index), for coinduction along the inclusion of a subgroup. Along an injective
+$\varphi\colon S\to G$: coinduction along $\varphi$ is coinduction along $\varphi(S)\le G$ of the
+$\varphi(S)$-module $A$ transported along $S\cong\varphi(S)$, by the identity on functions
+(\texttt{Rep.coindIsoCoindRange}). Shapiro for $\varphi(S)\le G$ followed by the relabelling of the
+group along $\varphi(S)\cong S$, the identity on $A$, is Shapiro along $\varphi$: the relabelling
+is Mathlib's \texttt{groupCohomology.mapIso}, resp.\ CFT\_clean's
+\texttt{tateCohomologyIsoOfCompatiblePair}, and the composites are
+\texttt{coindIsoOfInjective}, resp.\ \texttt{tateCohomologyCoindIsoOfInjective}. For
+$\varphi=\rho$ this is Shapiro for $G_w\le G$ composed with $G_w\cong\Gal(L_w/K_v)$. Mathlib's
+\texttt{tateCohomology} takes any \texttt{Fintype} instance of the group, while CFT\_clean's statements
+use \texttt{Fintype.ofFinite}; \texttt{tateCohomologyFintypeIso} is the \texttt{eqToIso} between two
+instances. Shapiro's isomorphism is restriction to the subgroup followed by $f\mapsto f(1)$ (NSW (1.6.4);
+\texttt{groupCohomology.coindIso\_hom\_eq\_map}): restriction is $\mathrm{sh}\circ\eta_*$ for the unit
+$\eta$ of $\mathrm{Res}\dashv\mathrm{Coind}$ (CFT\_clean's
+\texttt{TateCohomology.coindIso\_unit\_realizes\_res}), so by the triangle identity
+$\mathrm{Coind}(\varepsilon)\circ\eta=\mathrm{id}$ for the counit $\varepsilon(f)=f(1)$ and the
+naturality of $\mathrm{sh}$,
+$\mathrm{sh}=\mathrm{sh}\circ\mathrm{Coind}(\varepsilon)_*\circ\eta_*
+=\varepsilon_*\circ\mathrm{sh}\circ\eta_*=\varepsilon_*\circ\mathrm{res}$. Composed with
+$x\mapsto(g\mapsto(gx)_w)$, evaluation at $1$ is $\pi_w$ (\texttt{localFactorComponent}).
 \end{proof}
 
 \begin{theorem}[Unramified local units are cohomologically trivial]
