@@ -66,6 +66,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S46 | Valuation rings are preserved by homeomorphic ring isomorphisms of valued fields (the converse `Valued.v_lt_one_of_tendsto_zero_pow` of Mathlib's `tendsto_zero_pow_of_v_lt_one`: topologically nilpotent = valuation `< 1`; `v_map_lt_one_of_continuous`, `v_map_le_one_of_continuous_symm`, `v_map_le_one_iff_of_continuous`); linear maps out of finite-dimensional Hausdorff topological vector spaces over `adicCompletion K v` are continuous (`adicCompletion.continuous_linearMap_of_finiteDimensional`) (proofs ready) | `Topology/Algebra/Valued/WithZeroMulInt` (next to `tendsto_zero_pow_of_v_lt_one`); `RingTheory/DedekindDomain/AdicValuation/Completion` (with S10's relocation of the `IsRankOneDiscrete` instance) | nothing sorried; the topological steps of `IsGlobalField.FinitePlace.restrictDecompositionGroup` and `restrictDecompositionGroup_injective` (`thm:decomposition-restrict`, proved at gcft-146: every `τ ∈ Gal(L_w/K_v)` is continuous and preserves `𝒪_w`; PR = move) | proposed (→ `TechDebt.md` **M37**, numbered at the gcft-146 review, 2026-11-23; filed by the gcft-146 worker, 2026-11-22, on `main` @ `ae57920` + gcft-146; both import-minimal probes and the `exact?` gaps under `import Mathlib` run by the worker, the `exact?` probe and the (a) import-minimal probe re-run by the reviewer at `6c9a0a07`; all 11 `\lean{}` names of the node axiom-clean by the reviewer's own `#print axioms`) |
 | S47 | Three generic lemmas behind `[Kˣ : Kˣⁿ]` (finite-index invariance of `[G : f(G)]·#ker f⁻¹`, `#(R/xR) = #𝓀^{v(x)}` in a DVR, the binomial theorem in Hensel form) — landing in local-cft via `upstream/local-cft/0003-local-pow-index` | `GroupTheory/Index`, `RingTheory/DiscreteValuationRing/Basic`, `Algebra/Polynomial/…` | nothing here directly (shortens local-cft's `Existence/Kummer.lean`; `thm:local-pow-index` after the pin bump) | proposed (owner: local-cft's UPSTREAM list once the proposal merges) |
 | S48 | The integers `𝒪[F]` of a valuative relation through any compatible valuation `u` (`ValuativeRel.mem_integer_iff_le_one`, `mem_maximalIdeal_iff_lt_one`, `integer_dvd_iff_le`); for `u` surjective onto `ℤᵐ⁰`: `𝓂[F] = (ϖ)` for `u ϖ = exp (-1)`, `x ∈ 𝓂[F] ^ n ↔ u x ≤ exp (-n)`, `𝒪[F]` is a discrete valuation ring (`maximalIdeal_eq_span_singleton`, `exists_valuation_eq_exp_neg_one`, `mem_maximalIdeal_pow_iff`, `isDiscreteValuationRing_integer`), and the ramification index of `𝓂[E]` over `𝒪[F]` is `n` when `u_E|_F = u ^ n` (`ramificationIdx_maximalIdeal_integer_eq`); Dedekind form: the residue field of `𝒪[K_v]` is `R ⧸ v` (`HeightOneSpectrum.residueFieldEquivIntegerAdicCompletion`) and completion does not change `e`, `f` (`HeightOneSpectrum.ramificationIdx_adicCompletion_eq`, `inertiaDeg_adicCompletion_eq`) (proofs ready) | `RingTheory/Valuation/DiscreteValuativeRel` (or `Topology/Algebra/Valued/ValuativeRel`, next to the `𝒪[·]` notation); `RingTheory/DedekindDomain/AdicValuation/Completion` (residue field, with S2) and `…/AdicValuation/Ramification` (`e`, `f`, with S10) | nothing sorried; the comparison of the ramification vocabularies `thm:isUnramified-compare` (`IsGlobalField.FinitePlace.ramificationIdx_eq_localField`, `inertiaDeg_eq_localField`, proved at gcft-149, gateway-free; PR = move) | proposed (→ `TechDebt.md` **M38**, numbered at the gcft-149 review, 2026-11-23; filed by the gcft-149 worker, 2026-11-23, on `main` @ `5eec133` + gcft-149 as S47, still S47 on the reviewed tree `main` @ `aeb0081` + gcft-149, **S48** since the reviewer's merge with `main` @ `65b527a` at the gcft-149 review, where gcft-227's third review had meanwhile taken S47 — the one "S47" token in the `## Implementation notes` of `GlobalClassFieldTheory/Galois/DecompositionGroup.lean`, the gcft-149 task notes and commit messages, kept verbatim, mean this row; the import-minimal `module` probe and the `exact?` gaps under `import Mathlib` run by the worker, the (a) `module` probe (`S47a.lean`, five imports, 0 warnings, 8/8 axiom-clean) and the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07` — one precision: Mathlib's `IsDiscreteValuationRing 𝒪[K]` also comes from `CompactSpace 𝒪[K]` (`Topology/Algebra/Valued/LocallyCompact.lean`), still a topological hypothesis, so the purely algebraic (a) is a genuine gap; 19 of the node's 20 `\lean{}` names axiom-clean by the reviewer's own `#print axioms`, the 20th (`isUnramified_completion_iff`) `sorryAx` through the gateway `local-cft/0001` only) |
+| S49 | The `n`-th powers of `ℝˣ`, `ℂˣ` and of the completions at infinite places: `[Gˣ : Gˣⁿ]` is invariant under `G ≃* H` (`MulEquiv.index_range_powMonoidHom`); `μ_n(ℝ) ≤ μ_2(ℝ)`, `#μ_n(ℝ) = gcd(n, 2)` and `[ℝˣ : ℝˣⁿ] = gcd(n, 2)` (`Real.rootsOfUnity_le_rootsOfUnity_two`, `Real.natCard_rootsOfUnity`, `Real.index_range_powMonoidHom`); `kˣⁿ = kˣ` for `k` algebraically closed (`IsAlgClosed.range_powMonoidHom_eq_top`); `‖n‖ = n` in `K_w` (`NumberField.InfinitePlace.Completion.norm_natCast`) and the index formula at an infinite place (`NumberField.InfinitePlace.Completion.index_range_powMonoidHom`) (proofs ready) | `GroupTheory/Index` (next to `Subgroup.index_map_equiv`); a new `RingTheory/RootsOfUnity/Real` (beside `RootsOfUnity/Complex`), the index with `Analysis/SpecialFunctions/Pow/Real` (or for real closed fields, `FieldTheory/IsRealClosed/Basic`); `FieldTheory/IsAlgClosed/Basic` (next to `IsAlgClosed.exists_pow_nat_eq`); `NumberTheory/NumberField/Completion/InfinitePlace` | nothing sorried; the infinite-place half of `IsGlobalField.Place.index_range_powMonoidHom` (`thm:local-pow-index`, proved at gcft-228; PR = move) | proposed (filed by the gcft-228 worker, 2026-11-23, on `main` @ `01db45a` + gcft-228; import-minimal `module` probe and the `exact?` gaps under `import Mathlib` run by the worker, see the S49 section) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -2256,3 +2257,63 @@ S38's and this entry does not repeat it.)*
   `Mathlib.RingTheory.RamificationInertia.Ramification`, `Mathlib.RingTheory.Valuation.Extension`, no warning
   (`/tmp/scratch149/probe/S47a.lean`); `#print axioms`: `[propext, Classical.choice, Quot.sound]` for all eight. (b) needs the
   repository's S2 / S10 declarations and ships after them.
+
+### S49 — the `n`-th powers of `ℝˣ`, `ℂˣ` and of the completions at infinite places *(filed by the gcft-228 worker, 2026-11-23, on `main` @ `01db45a` + gcft-228)*
+- **Target.** (a) `Mathlib/GroupTheory/Index.lean`, next to `Subgroup.index_map_equiv` (no new import). (b) A new
+  `Mathlib/RingTheory/RootsOfUnity/Real.lean`, beside `RingTheory/RootsOfUnity/Complex.lean`, for the two
+  roots-of-unity statements; the index statement needs `Real.rpow_inv_natCast_pow`, so it goes to
+  `Mathlib/Analysis/SpecialFunctions/Pow/Real.lean` (or, stated for real closed fields, to
+  `Mathlib/FieldTheory/IsRealClosed/Basic.lean` through `IsRealClosed.exists_eq_pow_of_odd` and
+  `exists_eq_pow_of_nonneg`). (c) `Mathlib/FieldTheory/IsAlgClosed/Basic.lean`, next to `IsAlgClosed.exists_pow_nat_eq`.
+  (d) `Mathlib/NumberTheory/NumberField/Completion/InfinitePlace.lean` (with the index formula at an infinite place,
+  which also needs `RingTheory/RootsOfUnity/Complex` and `Analysis/Complex/Polynomial/Basic`).
+- **Statement.** Verbatim from `GlobalClassFieldTheory/SecondInequality/LocalIndices.lean` (all proved, axiom-clean,
+  0 warnings):
+  ```lean
+  -- (a)
+  theorem MulEquiv.index_range_powMonoidHom {G H : Type*} [CommGroup G] [CommGroup H]
+      (e : G ≃* H) (n : ℕ) :
+      (powMonoidHom n : G →* G).range.index = (powMonoidHom n : H →* H).range.index
+  -- (b)
+  theorem Real.rootsOfUnity_le_rootsOfUnity_two {n : ℕ} (hn : n ≠ 0) :
+      rootsOfUnity n ℝ ≤ rootsOfUnity 2 ℝ
+  protected theorem Real.natCard_rootsOfUnity {n : ℕ} (hn : n ≠ 0) :
+      Nat.card (rootsOfUnity n ℝ) = n.gcd 2
+  theorem Real.index_range_powMonoidHom {n : ℕ} (hn : n ≠ 0) :
+      (powMonoidHom n : ℝˣ →* ℝˣ).range.index = n.gcd 2
+  -- (c)
+  theorem IsAlgClosed.range_powMonoidHom_eq_top (k : Type*) [Field k] [IsAlgClosed k] {n : ℕ}
+      (hn : n ≠ 0) : (powMonoidHom n : kˣ →* kˣ).range = ⊤
+  -- (d), for `{K : Type*} [Field K] (w : InfinitePlace K)`
+  protected theorem NumberField.InfinitePlace.Completion.norm_natCast (n : ℕ) :
+      ‖(n : w.Completion)‖ = n
+  theorem NumberField.InfinitePlace.Completion.index_range_powMonoidHom {n : ℕ} (hn : n ≠ 0) :
+      ((powMonoidHom n : (w.Completion)ˣ →* (w.Completion)ˣ).range.index : ℝ) =
+        n * Nat.card (rootsOfUnity n w.Completion) /
+          ((‖(n : w.Completion)‖₊ ^ w.mult : ℝ≥0) : ℝ)
+  ```
+  (a): `Subgroup.index_map_equiv`, the image of `Gⁿ` under `e` being `Hⁿ`. (b): `|ζ|ⁿ = 1` forces `|ζ| = 1`, so
+  `μ_n(ℝ) = μ_n(ℝ) ⊓ μ_2(ℝ) = μ_{gcd(n, 2)}(ℝ)` (`rootsOfUnity_inf_rootsOfUnity`), of order `gcd(n, 2)` (`-1` is a
+  primitive square root of unity); `ℝˣⁿ` is `ℝ_{>0}` for `n` even, of index `2` by `Subgroup.index_eq_two_iff` with
+  `a = -1`, and `ℝˣ` for `n` odd (`x = (±|x|^{1/n})ⁿ`). (c): `IsAlgClosed.exists_pow_nat_eq`. (d): `K_w → ℂ` is an
+  isometry (`isometry_extensionEmbedding`); the index formula is transported along `ringEquivRealOfIsReal`,
+  `ringEquivComplexOfIsComplex` by (a) and `MulEquiv.restrictRootsOfUnity`, from (b), (c) and
+  `Complex.card_rootsOfUnity`.
+- **Not already in Mathlib.** At `6c9a0a07`: grep `rootsOfUnity . ℝ`, `rootsOfUnity n ℝ`: nothing (only `ℂ` and the
+  circle); the only index-of-powers results are `IsCyclic.index_powMonoidHom_range`/`_ker` (finite cyclic groups) and
+  `AddSubgroup.index_range_nsmul` (free abelian groups, see S45); nothing transports `(powMonoidHom n).range.index`
+  along an isomorphism; `IsAlgClosed.exists_pow_nat_eq` is the elementwise form of (c), with no `powMonoidHom`
+  statement; the norm of a natural number in `w.Completion` is proved only for `ℚ` (`Rat.norm_infinitePlace_completion`),
+  and the generic `norm_natCast` needs `NormSMulClass ℤ`, which `w.Completion` does not have (`#synth` fails). Under
+  `import Mathlib`, `exact?` fails on all six statements (the last by heartbeat timeout;
+  `/tmp/w228/probe/exact.lean`).
+- **Retires here.** Nothing sorried: the infinite-place half of `IsGlobalField.Place.index_range_powMonoidHom`
+  (`thm:local-pow-index`, proved at gcft-228; its finite-place half is local-cft's `LocalField.index_range_powMonoidHom`,
+  proposal `upstream/local-cft/0003-local-pow-index`, through `LocalField.addVal_eq_neg_log`, a local-cft candidate
+  recorded at the gcft-335 review). PR = move.
+- **Status.** proposed. Import-minimal `module` probe (worker, 2026-11-23, `-DmaxSynthPendingDepth=3`): the seven
+  declarations elaborate verbatim with the imports `Mathlib.GroupTheory.Index`, `Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots`,
+  `Mathlib.Analysis.SpecialFunctions.Pow.Real`, `Mathlib.FieldTheory.IsAlgClosed.Basic`,
+  `Mathlib.NumberTheory.NumberField.Completion.InfinitePlace`, `Mathlib.RingTheory.RootsOfUnity.Complex` and
+  `Mathlib.Analysis.Complex.Polynomial.Basic` (`/tmp/w228/probe/S49.lean`); `#print axioms`:
+  `[propext, Classical.choice, Quot.sound]` for all seven.

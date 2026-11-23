@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-228-place-pow-index
 title: "Ch5 Second inequality: Index of n-th powers at every place of a global field"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-103-global-field
@@ -113,3 +113,80 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-228 worker (2026-11-23), complete under the "Pending upstream" convention (TechDebt.md Part II).
+  - PROVED. `IsGlobalField.Place.index_range_powMonoidHom` has no textual sorry any more; census 255 ->
+    254 on the branch, 249 -> 248 on the tree merged with `main` @ 01db45a. Statement unchanged. Ten new
+    helpers, all in GlobalClassFieldTheory/SecondInequality/LocalIndices.lean, anchored
+    `-- blueprint: thm:local-pow-index` and listed in that node's \lean{}:
+    IsGlobalField.FinitePlace.{index_range_powMonoidHom, natCard_residueField_completion},
+    NumberField.InfinitePlace.Completion.{index_range_powMonoidHom, norm_natCast},
+    MulEquiv.index_range_powMonoidHom, Real.{rootsOfUnity_le_rootsOfUnity_two, natCard_rootsOfUnity,
+    index_range_powMonoidHom}, IsAlgClosed.range_powMonoidHom_eq_top, and LocalField.addVal_eq_neg_log
+    (moved, see REFACTOR). No new import, no debt marker, no change/convert, 0 own-module warnings.
+  - ROUTE (the blueprint sketch, at the place level). Case split on the place. Finite `v`: local-cft's
+    formula `n · #μ_n(K_v) · q^{v(n)}` (`LocalField.index_range_powMonoidHom` at the local field
+    `K_v`), with `q = #𝓀[K_v] = #κ(v)` (`natCard_residueField_completion`: 𝒪[K_v] for local-cft's
+    valuative relation and Mathlib's 𝒪_v are the same set, as the two valuations are equivalent, and
+    the residue field of 𝒪_v is `v / 𝔪_v` by `residueFieldEquivAdicCompletion`), and
+    `|n|_v = q^{-v(n)}`, since `v(n) = -log Valued.v n` (`addVal_eq_neg_log` with Mathlib's
+    `valuedAdicCompletion_surjective`) and `v(n) ≥ 0` (`n ∈ 𝒪_v`). Infinite `w`: `n ≠ 0` (from
+    `(n : K) ≠ 0`), `‖n‖ = n` in `K_w` (the isometry `K_w → ℂ`), and the index and `#μ_n` transported
+    along `ringEquivRealOfIsReal` / `ringEquivComplexOfIsComplex` (`MulEquiv.index_range_powMonoidHom`,
+    `MulEquiv.restrictRootsOfUnity`). In ℝ, `μ_n = μ_n ⊓ μ_2 = μ_{gcd(n,2)}` and `ℝˣⁿ` is `ℝ_{>0}`
+    (index 2 by `Subgroup.index_eq_two_iff`, a = -1) for n even, `ℝˣ` for n odd (`±|x|^{1/n}`), so
+    both are `gcd(n, 2)` and the formula is `n · gcd(n,2) / n`. In ℂ, `ℂˣⁿ = ℂˣ`,
+    `#μ_n(ℂ) = n` (`Complex.card_rootsOfUnity`) and the formula is `n · n / n² = 1`.
+  - TRACE (pending upstream). `#print axioms IsGlobalField.Place.index_range_powMonoidHom` =
+    [propext, sorryAx, Classical.choice, Quot.sound]. A kernel reachability walk over type + value
+    (/tmp/w228/trace.lean, `lake env lean --run`, importing the module) finds exactly two reachable
+    declarations whose own term contains sorryAx: the gateway
+    `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion`
+    (gcft-113, upstream/local-cft/0001) and `LocalField.index_range_powMonoidHom` (gcft-227,
+    upstream/local-cft/0003), both listed in this task's "Pending upstream" paragraph. Same two for
+    `FinitePlace.index_range_powMonoidHom`; `natCard_residueField_completion` reaches the gateway
+    only. The other eight helpers, and in particular the whole infinite-place branch, are
+    axiom-clean: [propext, Classical.choice, Quot.sound]. Hence NO \leanok on thm:local-pow-index: it
+    waits for the bump's adoption of 0001 and 0003 (after both, the node is axiom-clean, see UPSTREAM).
+  - REFACTOR (one cross-file move). `LocalField.addVal_eq_neg_log` (gcft-335's general lemma: local-cft's
+    `addVal` is `-log` of any compatible surjective ℤᵐ⁰-valuation) was in
+    IdealTheoretic/CongruenceSubgroup.lean, which imports LocalIndices.lean, so it could not be used
+    here. It moved verbatim (statement and proof; `open scoped WithZero in` instead of the file-level
+    scope) into LocalIndices.lean, at the end of the `LocalField` block, above its new first user. Its
+    \lean{} entry moved from thm:idele-class-ray-class to thm:local-pow-index, and
+    thm:idele-class-ray-class got thm:local-pow-index in its proof \uses (the walk's suggested fix);
+    the ray-class statement text cites the theorem and CongruenceSubgroup.lean's docstring bullet
+    points at the new module. The call site there is unchanged. The local-cft candidate noted at the
+    gcft-335 review (move it next to `valuation_eq_zpow_addVal`) still stands. Overlap noted, not
+    acted on: gcft-149 (landed on `main` during this task) proved
+    `HeightOneSpectrum.residueFieldEquivIntegerAdicCompletion : R ⧸ v ≃+* 𝓀[K_v]` in
+    Galois/DecompositionGroup.lean (S48 (b)); `natCard_residueField_completion` would be its one-line
+    corollary, but using it means importing that Galois module into LocalIndices.lean (and breaking
+    proposal 0002's adoption diff, whose first hunk is the import block); kept the 12-line glue via
+    Mathlib's `adicCompletionIntegers` instead. Once S48 (b) moves below LocalIndices (or into
+    Mathlib) the helper becomes `Nat.card_congr (residueFieldEquivIntegerAdicCompletion K
+    v.toHeightOneSpectrum).symm.toEquiv`.
+  - BLUEPRINT. thm:local-pow-index: \lean{} += the ten names; statement \uses +=
+    thm:global-valuation-subring-dvr, thm:finite-place-local-field (the gcft-02 hygiene item) and
+    def:finite-place-intrinsic, def:infinite-place (to make the walk's reachable-only edges direct);
+    proof \uses{thm:adic-residue-finite} and the place-level argument; statement text: the
+    place-level sentence and the NSW pointer — not in NSW as stated, but for nonarchimedean K_v it is
+    Tate's local Euler–Poincaré formula NSW (7.3.1) for μ_n with (7.1.8)(ii) (checked in the NSW
+    text). `python3 scripts/blueprint_dag_check.py`: OK. `python3 scripts/blueprint_uses_walk.py`:
+    0 real unreachable pairs (5 pre-existing aux-cache artifacts; its exit 1 comes from the
+    pre-existing upstream \lean{} names that are not constants, unchanged); every edge of the new
+    names is same-node or direct. PDF blueprint (latexmk in /tmp): 162 overfull boxes = `main`'s 162,
+    no undefined reference.
+  - UPSTREAM. (i) Proposal upstream/local-cft/0003-local-pow-index/README.md: this task edits lines its
+    adoption diffs touch, so both diffs were regenerated by the README's method — plain on this tree,
+    stacked on this tree + 0002's diff; `git apply --check` passes with no offset (and 0002's diff
+    still applies, with offsets); new "Regenerated by gcft-228" paragraph; part 1 (the declaration
+    now has a global user, which resolves to the upstream theorem) and part 2 (\leanok waits for the
+    gateway) updated; baseline note 248 -> 247; compile test redone against
+    /tmp/global-cft/scratch/dev-gcft227-lcft (3a96363 + 0002 + 0003, all 10457 jobs current,
+    patch-ids identical): un-adopted and 0002-only fail "already declared", plain-only compiles with
+    2 sorry notices (0002's), both compile with 0; after both, `Place.index_range_powMonoidHom` reaches
+    sorryAx through the gateway only. The series and its PASS block are unchanged (no dependency-side
+    change). (ii) Mathlib upstream suggestion S49 (dashboard/upstream-suggestions.md, index row +
+    section): the seven Mathlib-shaped helpers; import-minimal `module` probe (7 imports) elaborates,
+    axiom-clean; `exact?` under `import Mathlib` fails on all six statements probed.
