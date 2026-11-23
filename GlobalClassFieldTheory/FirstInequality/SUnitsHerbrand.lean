@@ -126,7 +126,9 @@ theorem coe_toMul_sUnitsRep_ρ_apply [FiniteDimensional K L] {S : Finset (Place 
 values, for a finite set `T` of places of a global field `L`. It is a homomorphism: the normalised
 absolute values are multiplicative with `|1|_w = 1` (`Place.normalizedAbs_mul`,
 `Place.normalizedAbs_one`) and do not vanish on `Lˣ` (`Place.normalizedAbs_ne_zero`), and `log`
-turns products of positive reals into sums. Pinned by `sUnitsLogEmbedding_apply` (`rfl`). -/
+turns products of positive reals into sums. Pinned by `sUnitsLogEmbedding_apply` (`rfl`). (Proof
+of NSW (8.1.1), not in NSW; generalises Mathlib's `NumberField.Units.logEmbedding`, and is defined
+on all of `Lˣ` rather than on the `T`-units only.) -/
 -- blueprint: thm:s-units-log-lattice
 def sUnitsLogEmbedding [IsGlobalField L] (T : Finset (Place L)) : Additive Lˣ →+ (T → ℝ) where
   toFun x w :=
@@ -258,7 +260,8 @@ theorem Place.normalizedAbs_algebraMap_of_smul_eq [IsGlobalField L] (σ : Gal(L/
 
 /-- The log embedding is `Gal(L/K)`-equivariant for the permutation action on `ℝ^T`:
 `log |σ x|_w = log |x|_{σ⁻¹ w}`, which is `|σ y|_{σ v} = |y|_v`
-(`Place.normalizedAbs_algebraMap_of_smul_eq`) for `y = x` and `v = σ⁻¹ w`. -/
+(`Place.normalizedAbs_algebraMap_of_smul_eq`) for `y = x` and `v = σ⁻¹ w`. (Proof of NSW (8.1.1),
+not in NSW.) -/
 -- blueprint: thm:s-units-log-lattice
 theorem sUnitsLogEmbedding_smul [IsGlobalField L] [FiniteDimensional K L] (T : Finset (Place L))
     (σ : Gal(L/K)) (x : Lˣ) (w : T) (hw : σ⁻¹ • (w : Place L) ∈ T) :
