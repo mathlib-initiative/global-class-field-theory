@@ -1,11 +1,13 @@
 schema_version: "1"
 id: gcft-166-idele-class-ses
 title: "Ch2 Idèle cohomology: The idèle class sequence 0 → Lˣ → J_L → C_L → 0"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-162-idele-galois-action-adeles
   - gcft-163-idele-galois-action-classes
+  - gcft-103-global-field
+  - gcft-142-place-action-transitive
 summary: >
   Fill `IdeleClassGroup.shortComplex` (3 obligations) and prove `shortComplex_shortExact`.
 description: |
@@ -76,4 +78,52 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 4 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 4 in 2 declaration(s).
+
+  Worker session (2026-11-23, base `main` @ `77eae64`, fast-forwarded from the session's start `75c38fe` before any
+  edit): COMPLETE — the 4 listed sorries filled, axiom-clean, both pinned signatures and the scaffold's data unchanged.
+  - `IsGlobalField.IdeleClassGroup.shortComplex` (3 obligations): `f`'s `isIntertwining'` is `LinearMap.ext` of
+    `congrArg Additive.ofMul (IdeleGroup.smul_unitEmbedding σ x.toMul).symm` (gcft-163's pin: the action on `J_L`
+    extends that on `Lˣ`); `g`'s is `rfl` (`IdeleClassGroup.smul_mk` is `rfl`); `zero` is `ext x` +
+    `(QuotientGroup.eq_one_iff _).2 ⟨x.toMul, rfl⟩` (a principal idèle has trivial class). The maps stay the
+    scaffold's explicit `unitEmbedding L` and `QuotientGroup.mk'` (no `Classical.choice` data).
+  - `IsGlobalField.IdeleClassGroup.shortComplex_shortExact`: `exact` through `forget₂ _ (ModuleCat ℤ)`
+    (`reflects_exact_of_faithful`, `ShortComplex.moduleCat_exact_iff`) and `QuotientGroup.ker_mk'` (the kernel of
+    `J_L → C_L` is `principalSubgroup L = range unitEmbedding`), local-cft's `unitsShortComplex_shortExact` pattern;
+    `mono_f` by `Rep.mono_iff_injective` + the new `IdeleGroup.unitEmbedding_injective`; `epi_g` by
+    `Rep.epi_iff_surjective` + `QuotientGroup.mk_surjective`.
+  - Injectivity of `Lˣ → J_L` is the one non-formal point: it needs `𝔸_L ≠ 0`, i.e. a place of `L` (with no place
+    `𝔸_L` would be the zero ring). New declarations (`IdeleCohomology/GaloisAction.lean`, directly above
+    `shortComplex`, each `-- blueprint: def:idele-class-ses` and added to the node's `\lean{}`):
+    `IsGlobalField.Place.instNonempty` (`[IsGlobalField K] : Nonempty (Place K)`: the NF case is Mathlib's
+    `Nonempty (InfinitePlace K)`; in the FF case a finite place of `K` over the place of `𝔽_p(t)` at a maximal ideal
+    of `𝔽_p[t]` (`HeightOneSpectrum.toFinitePlace`, `Polynomial.not_isField`), by `FinitePlace.exists_comap_eq`
+    along the finite `K / 𝔽_p(t)` from `IsGlobalField.out`), `IsGlobalField.AdeleRing.instNontrivial`
+    (`[Nonempty (Place K)] : Nontrivial (AdeleRing K)`, stated with the minimal hypothesis; `0 ≠ 1` at the place) and
+    `IsGlobalField.IdeleGroup.unitEmbedding_injective` (`Units.map_injective` of
+    `(algebraMap K (AdeleRing K)).injective`).
+    No existing declaration provided either fact (grep `Nonempty (Place`, `Nontrivial`, `unitEmbedding_injective`:
+    only the inline `have : Nontrivial (AdeleRing K)` inside `AdeleRing.finite_setOf_algebraMap_mem` in
+    `Foundations/IdeleNorm.lean`, under a `[Nonempty (Place K)]` hypothesis; left untouched, keeping the edit local).
+  - Blueprint: `def:idele-class-ses` is `\leanok` on its statement AND a new `proof` environment (`\leanok`; the
+    sketch: equivariance, exactness from the quotient, injectivity from a place), proof `\uses{def:global-field,
+    def:finite-place-intrinsic, thm:place-action-transitive}` (the owners of `IsGlobalField.out`,
+    `HeightOneSpectrum.toFinitePlace`, `FinitePlace.exists_comap_eq`; all three already `\leanok`); `depends_on` += the
+    owners of the new proof `\uses`: gcft-103 (`def:global-field`), gcft-142 (`thm:place-action-transitive`), both
+    complete (`def:finite-place-intrinsic` has been sorry-free since the scaffold and owns no task). Uses walk
+    (`--decl` on the five names): every hit `same-node`, `direct` or `reachable-only`, none unreachable; reviewer
+    walk `unreachable node pairs: 5 (0 real, 5 aux-cache artifacts)` = main's standing five (its FAIL line comes only
+    from main's 7 standing upstream `\lean{}` names absent from the probe environment).
+    `python3 scripts/blueprint_dag_check.py --lean` OK (100 `\leanok` nodes = 43 reused + 57 proved in-repo; 824
+    `\leanok` names resolve = 277 + 547). Blueprint PDF (`latexmk -pdf print.tex`, scratch copy): 60 pages, no undefined
+    reference, 166 overfull boxes (main's count).
+  - Axioms: `#print axioms` on all 5 `\lean{}` names of `def:idele-class-ses` = [propext, Classical.choice, Quot.sound]
+    (5/5, no `sorryAx`; the gateway `instIsNonarchimedeanLocalFieldAdicCompletion` is upstream since the pin bump and
+    not reached anyway — no reachability trace needed). `#lint only unusedArguments docBlame simpNF explicitVarsOfIff
+    unusedHavesSuffices simpComm in GlobalClassFieldTheory` (scratch importing GaloisAction): 0 findings in
+    `IdeleCohomology.GaloisAction` (the 18 reported belong to other modules, as at gcft-163).
+  - Census: 230 -> 226 (-4, the target); no debt marker added (strict 0, soft 0); no `set_option`, no `erw`.
+  - Upstream suggestion S12 (`dashboard/upstream-suggestions.md`): row and section record the idèle class sequence
+    (proved, axiom-clean, node `\leanok`).
+  - Downstream: `Place.instNonempty` / `AdeleRing.instNontrivial` are global instances from GaloisAction on; the full
+    `lake build` (11012 jobs) is green with 0 own-module warnings, so no downstream proof changed behaviour.

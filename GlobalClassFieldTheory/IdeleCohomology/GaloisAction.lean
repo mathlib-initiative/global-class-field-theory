@@ -60,7 +60,10 @@ local norms.
   `𝒪_v` into `𝒪_w` and is functorial in `σ`;
   `WithVal.uniformContinuous_congr`: a ring isomorphism carrying one valuation to another is
   uniformly continuous.
-* `IsGlobalField.IdeleClassGroup.shortComplex_shortExact`: `0 → Lˣ → J_L → C_L → 0` is exact.
+* `IsGlobalField.IdeleClassGroup.shortComplex_shortExact`: `0 → Lˣ → J_L → C_L → 0` is exact; on
+  the way `IsGlobalField.Place.instNonempty` (a global field has a place),
+  `IsGlobalField.AdeleRing.instNontrivial` and `IsGlobalField.IdeleGroup.unitEmbedding_injective`
+  (`Kˣ → J_K` is injective).
 * `IsGlobalField.IdeleClassGroup.map_injective`, `IsGlobalField.IdeleClassGroup.map_comp`,
   `IsGlobalField.IdeleClassGroup.map_smul`: the transition maps.
 * `IsGlobalField.IdeleGroup.norm_unitEmbedding`: the idèlic norm extends the field norm.
@@ -96,6 +99,10 @@ On `J_L = 𝔸_Lˣ` the action is Mathlib's `Units.mulDistribMulActionRight`; it
 idèle of `x ∈ Lˣ` to that of `σ x` (`IdeleGroup.smul_unitEmbedding`, because each `σ_v` extends
 `σ`), so each `σ` descends to `C_L = J_L / Lˣ` by `QuotientGroup.map`, and the action axioms on
 `C_L` are those on `J_L`, checked on representatives (`IdeleClassGroup.smul_mk` is `rfl`).
+The idèle class sequence `0 → Lˣ → J_L → C_L → 0` is then exact at `J_L` and on the right by
+the definition of `C_L` as a quotient; on the left it needs `𝔸_L ≠ 0`, i.e. a place of `L`
+(`Place.instNonempty`: an infinite place of a number field, and for a function field a place over
+a finite place of `𝔽_p(t)`).
 The generic ingredients (`WithVal.uniformContinuous_congr`,
 `IsDedekindDomain.HeightOneSpectrum.adicCompletion.congr`,
 `AbsoluteValue.Completion.congr_algebraMap`, `ValuationSubring.comap_eq_of_smul_eq`,
@@ -640,7 +647,43 @@ def IdeleGroup.galRepInvariantsEquiv [FiniteDimensional K L] [IsGalois K L] :
        map_add' := sorry } : Additive (IdeleGroup K) →+ classInv (IdeleGroup.galRep K L))
     sorry).symm
 
-/-- The idèle class sequence `0 → Lˣ → J_L → C_L → 0` in `Rep ℤ Gal(L/K)`. (NSW VIII §1.) -/
+open Polynomial in
+/-- A global field has a place: an infinite place if it is a number field (Mathlib's
+`NumberField.InfinitePlace K` is nonempty), and otherwise a finite place over the finite place of
+`𝔽_p(t)` at a maximal ideal of `𝔽_p[t]` (`HeightOneSpectrum.toFinitePlace`), places extending
+along the finite extension `K / 𝔽_p(t)` (`FinitePlace.exists_comap_eq`). (Not in NSW; standard.) -/
+-- blueprint: def:idele-class-ses
+instance Place.instNonempty [IsGlobalField K] : Nonempty (Place K) := by
+  obtain _ | ⟨p, _, _, _⟩ := IsGlobalField.out (K := K)
+  · exact ⟨.inr (Classical.arbitrary _)⟩
+  · -- the place of `𝔽_p(t)` at a maximal ideal of `𝔽_p[t]`, which is not a field
+    obtain ⟨M, hM⟩ := Ideal.exists_maximal (ZMod p)[X]
+    let 𝔭 : IsDedekindDomain.HeightOneSpectrum (ZMod p)[X] :=
+      ⟨M, hM.isPrime, Ring.ne_bot_of_isMaximal_of_not_isField hM (Polynomial.not_isField _)⟩
+    obtain ⟨w, -⟩ := FinitePlace.exists_comap_eq (L := K) (𝔭.toFinitePlace (RatFunc (ZMod p)))
+    exact ⟨.inl w⟩
+
+/-- The adèle ring of a field with a place is nontrivial: `0 ≠ 1` at that place. In particular the
+adèle ring of a global field is nontrivial (`Place.instNonempty`). (Not in NSW; standard.) -/
+-- blueprint: def:idele-class-ses
+instance AdeleRing.instNontrivial [Nonempty (Place K)] : Nontrivial (AdeleRing K) := by
+  obtain ⟨v⟩ := ‹Nonempty (Place K)›
+  exact ⟨0, 1, fun h ↦ zero_ne_one (congrArg (fun a : AdeleRing K ↦ a v) h)⟩
+
+/-- The diagonal embedding `Kˣ → J_K` is injective: `K → 𝔸_K` is a ring homomorphism from a field
+to a nontrivial ring (`AdeleRing.instNontrivial`). (NSW VIII §1, implicit: `Kˣ ⊆ J_K`.) -/
+-- blueprint: def:idele-class-ses
+theorem IdeleGroup.unitEmbedding_injective [IsGlobalField K] :
+    Function.Injective (IdeleGroup.unitEmbedding K) :=
+  Units.map_injective (algebraMap K (AdeleRing K)).injective
+
+/-- The idèle class sequence `0 → Lˣ → J_L → C_L → 0` in `Rep ℤ Gal(L/K)`. (NSW VIII §1.)
+
+The first map is the diagonal embedding `Lˣ → J_L` onto the principal idèles, equivariant because
+the Galois action on `J_L` extends that on `Lˣ` (`IdeleGroup.smul_unitEmbedding`); the second is
+the quotient map `J_L → C_L = J_L / Lˣ`, equivariant by construction of the action on `C_L`
+(`IdeleClassGroup.smul_mk` is `rfl`); their composite is trivial because a principal idèle has
+trivial class. -/
 -- blueprint: def:idele-class-ses
 def IdeleClassGroup.shortComplex [IsGlobalField L] : ShortComplex (Rep ℤ Gal(L/K)) where
   X₁ := Rep.ofAlgebraAutOnUnits K L
@@ -648,17 +691,34 @@ def IdeleClassGroup.shortComplex [IsGlobalField L] : ShortComplex (Rep ℤ Gal(L
   X₃ := IdeleClassGroup.galRep K L
   f := Rep.ofHom
     { toLinearMap := (IdeleGroup.unitEmbedding L).toAdditive.toIntLinearMap
-      isIntertwining' := sorry }
+      isIntertwining' := fun σ ↦ LinearMap.ext fun x ↦
+        congrArg Additive.ofMul (IdeleGroup.smul_unitEmbedding σ x.toMul).symm }
   g := Rep.ofHom
     { toLinearMap := (QuotientGroup.mk' (IdeleGroup.principalSubgroup L)).toAdditive.toIntLinearMap
-      isIntertwining' := sorry }
-  zero := sorry
+      isIntertwining' := fun _ ↦ rfl }
+  zero := by
+    ext x
+    exact (QuotientGroup.eq_one_iff _).2 ⟨x.toMul, rfl⟩
 
-/-- The idèle class sequence is short exact. -/
+/-- The idèle class sequence is short exact: `C_L` is by definition the quotient of `J_L` by the
+principal idèles, the image of `Lˣ`, so the sequence is exact at `J_L` and `J_L → C_L` is onto; and
+`Lˣ → J_L` is injective (`IdeleGroup.unitEmbedding_injective`). (NSW VIII §1.) -/
 -- blueprint: def:idele-class-ses
 theorem IdeleClassGroup.shortComplex_shortExact [IsGlobalField L] :
-    (IdeleClassGroup.shortComplex K L).ShortExact :=
-  sorry
+    (IdeleClassGroup.shortComplex K L).ShortExact where
+  exact := by
+    apply (forget₂ (Rep ℤ Gal(L/K)) (ModuleCat ℤ)).reflects_exact_of_faithful
+    rw [ShortComplex.moduleCat_exact_iff]
+    intro x hx
+    have hx' : (Additive.toMul x : IdeleGroup L) ∈
+        (QuotientGroup.mk' (IdeleGroup.principalSubgroup L)).ker := hx
+    rw [QuotientGroup.ker_mk'] at hx'
+    obtain ⟨u, hu⟩ := hx'
+    exact ⟨Additive.ofMul u, hu⟩
+  mono_f := (Rep.mono_iff_injective _).2 fun _ _ h ↦
+    Additive.toMul.injective (IdeleGroup.unitEmbedding_injective L (congrArg Additive.toMul h))
+  epi_g := (Rep.epi_iff_surjective _).2
+    (QuotientGroup.mk_surjective (s := IdeleGroup.principalSubgroup L))
 
 /-- `J_K → J_L` maps principal idèles to principal idèles: the principal idèle of `x ∈ Kˣ` goes to
 that of `x ∈ Lˣ` (`AdeleRing.map_algebraMap`). (NSW VIII §1.) -/
