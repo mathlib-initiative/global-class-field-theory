@@ -147,3 +147,11 @@ notes: |
   (0 strict sites), pins `cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0`). Sync: main
   did not move (`git merge-base --is-ancestor main HEAD` true at 75c38fe); no merge needed. No
   dependency-change proposal filed; `annotations.json` and `TechDebt.md` untouched.
+  Inherited debt: kernel closure of the node's 14 names (the gcft-163 review's walker re-pointed at
+  `IdeleCohomology.LocalFactors`, `/tmp/gcft168/closure.lean`; positive control in the same session:
+  the sorried `IdeleGroup.localFactorRepIsoCoind` -> `sorryAx` reached) = 28 755 constants, `CFT` 0,
+  `LocalClassFieldTheory` 0, `sorryAx` NOT reached; own constants in `Foundations.Place` 152,
+  `IdeleCohomology.GaloisAction` 50, `Foundations.AdeleRing` 46, `IdeleCohomology.LocalFactors` 32,
+  `Galois.PlacesOver` 20, `Galois.DecompositionGroup` 11, `Foundations.WeakApproximation` 4 — so 0
+  inherited markers. Upstream suggestion S12 (`dashboard/upstream-suggestions.md`) gains a "Local
+  factors (gcft-168)" bullet and `def:local-factor-rep` in its Retires-here lists (commit ba0c106).
