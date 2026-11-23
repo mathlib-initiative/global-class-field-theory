@@ -8,6 +8,7 @@ module
 public import GlobalClassFieldTheory.Foundations.LocalFieldAtPlace
 public import GlobalClassFieldTheory.Foundations.StrongApproximation
 public import Mathlib.NumberTheory.NumberField.AdeleRing
+public import Mathlib.Topology.Algebra.Group.Units
 public import Mathlib.Topology.Algebra.RestrictedProduct.TopologicalSpace
 public import Mathlib.Topology.Algebra.RestrictedProduct.Units
 
@@ -52,7 +53,9 @@ quotient by the principal idèles (NSW VIII §1: `I_k = ∏'_𝔭 k_𝔭ˣ`, `C_
   the restricted product of the unit groups is a homeomorphism.
 * `IsGlobalField.IdeleGroup.discreteTopology_principalSubgroup`,
   `IsGlobalField.IdeleGroup.isClosed_principalSubgroup`,
-  `IsGlobalField.IdeleClassGroup.instT2Space`.
+  `IsGlobalField.IdeleClassGroup.instT2Space`: `Kˣ ⊆ J_K` is a discrete closed subgroup and `C_K`
+  is Hausdorff; on the way `IsGlobalField.Place.instT2SpaceCompletion` and
+  `IsGlobalField.AdeleRing.instT2Space` (the completions and `𝔸_K` are Hausdorff).
 * `FunctionField.InfinitePlace.instFinite`: a function field has finitely many places over `∞`.
 * `RestrictedProduct.continuous_rng_of_le_principal`: a map into a restricted product whose values
   are all integral on a fixed set `T` with `𝓕 ≤ 𝓟 T` is continuous if its coordinates are.
@@ -110,6 +113,19 @@ isomorphisms transport it; this is why `IsGlobalField.AdeleRing.compactSpace_quo
 the end of the file, after `FunctionField.adeleRingEquiv`. The finiteness of the places over `∞`
 (`FunctionField.InfinitePlace.instFinite`) is what makes the components at `∞` a finite adèle of
 the ring of integers at infinity, so the function-field half lives here as well.
+
+`Kˣ ⊆ J_K` is discrete because `u ↦ u` is a continuous injection `J_K → 𝔸_K` (Mathlib's topology
+on units is induced by `u ↦ (u, u⁻¹)`) carrying it into the discrete `K ⊆ 𝔸_K`; this is why
+`IsGlobalField.IdeleGroup.discreteTopology_principalSubgroup` and the two statements built on it
+follow `IsGlobalField.AdeleRing.discreteTopology_principalSubgroup`. It is closed, as a discrete
+subgroup of the Hausdorff topological group `J_K`, and then `C_K` is Hausdorff (Mathlib's
+`QuotientGroup.instT3Space`). The topological-group structures of `J_K` and `C_K` and their local
+compactness are Mathlib's instances (units of a topological ring, closed in `𝔸_K × 𝔸_Kᵐᵒᵖ`;
+quotient groups), whence the import of `Mathlib.Topology.Algebra.Group.Units`. At a finite place
+`IsGlobalField.Place.instT2SpaceCompletion` names Mathlib's
+`HeightOneSpectrum.adicCompletion.instIsValuativeTopology` instead of leaving it to instance
+search, for the reason given above for `LocallyCompactSpace`: `IsValuativeTopology` is also a
+parent of `IsNonarchimedeanLocalField`.
 
 ## References
 
@@ -323,24 +339,6 @@ def IdeleGroup.homeomorphRestrictedProduct :
     continuous_toFun := RestrictedProduct.continuous_unitsEquiv Place.isOpen_integers.out
     continuous_invFun := RestrictedProduct.continuous_unitsEquiv_symm }
 
-/-- The principal idèles form a discrete subgroup of `J_K` (NSW VIII §1: "`kˣ` is a discrete,
-closed subgroup"). -/
--- blueprint: thm:idele-topology
-theorem IdeleGroup.discreteTopology_principalSubgroup [IsGlobalField K] :
-    DiscreteTopology (IdeleGroup.principalSubgroup K) :=
-  sorry
-
-/-- The principal idèles form a closed subgroup of `J_K`. -/
--- blueprint: thm:idele-topology
-theorem IdeleGroup.isClosed_principalSubgroup [IsGlobalField K] :
-    IsClosed (IdeleGroup.principalSubgroup K : Set (IdeleGroup K)) :=
-  sorry
-
-/-- The idèle class group is Hausdorff (so a Hausdorff locally compact topological group). -/
--- blueprint: thm:idele-topology
-instance IdeleClassGroup.instT2Space [IsGlobalField K] : T2Space (IdeleClassGroup K) :=
-  sorry
-
 /-- The diagonal image of a global field `K` in `𝔸_K` is discrete. (NSW VIII §1 refers to standard
 texts; proof not in NSW.)
 
@@ -422,6 +420,64 @@ theorem AdeleRing.discreteTopology_principalSubgroup [IsGlobalField K] :
     exact ⟨fun h ↦ h ▸ hU0, hUK x⟩
   rw [h]
   exact hU.preimage continuous_subtypeVal
+
+/-- The principal idèles form a discrete subgroup of `J_K` (NSW VIII §1: "`kˣ` is a discrete,
+closed subgroup"). The topology of `J_K = 𝔸_Kˣ` is induced by `u ↦ (u, u⁻¹)`, so `u ↦ u` is a
+continuous injection `J_K → 𝔸_K` (`Units.continuous_val`); it maps the principal idèles into the
+diagonal image of `K`, which is discrete (`AdeleRing.discreteTopology_principalSubgroup`), and a
+space with a continuous injection into a discrete space is discrete
+(`DiscreteTopology.of_continuous_injective`). -/
+-- blueprint: thm:idele-topology
+theorem IdeleGroup.discreteTopology_principalSubgroup [IsGlobalField K] :
+    DiscreteTopology (IdeleGroup.principalSubgroup K) := by
+  have := AdeleRing.discreteTopology_principalSubgroup K
+  -- `u ↦ u` maps the principal idèles into the diagonal image of `K`
+  have hmem (u : IdeleGroup.principalSubgroup K) :
+      ((u : IdeleGroup K) : AdeleRing K) ∈ (algebraMap K (AdeleRing K)).range := by
+    obtain ⟨x, hx⟩ := u.property
+    exact ⟨x, congrArg Units.val hx⟩
+  exact DiscreteTopology.of_continuous_injective
+    (f := fun u => (⟨_, hmem u⟩ : (algebraMap K (AdeleRing K)).range))
+    ((Units.continuous_val.comp continuous_subtypeVal).subtype_mk hmem)
+    fun u u' h => Subtype.ext (Units.ext (congrArg Subtype.val h))
+
+/-- The completions of a field at its places are Hausdorff: at a finite place `K_v` carries the
+valuative topology of Mathlib's `adicCompletion` (`IsValuativeTopology.instT2Space`), at an
+infinite place it is `ℝ` or `ℂ`. (Not in NSW, which takes it for granted; a step towards
+`IdeleGroup.isClosed_principalSubgroup`.) -/
+-- blueprint: thm:idele-topology
+instance Place.instT2SpaceCompletion (v : Place K) : T2Space v.completion := by
+  rcases v with v | w
+  · exact @IsValuativeTopology.instT2Space v.completion _ _ _
+      (HeightOneSpectrum.adicCompletion.instIsValuativeTopology K v.toHeightOneSpectrum)
+  · exact inferInstanceAs (T2Space w.Completion)
+
+/-- The adèle ring is Hausdorff, as a restricted product of the Hausdorff completions
+(`IsGlobalField.Place.instT2SpaceCompletion`). (Not in NSW, which takes it for granted; a step
+towards `IdeleGroup.isClosed_principalSubgroup`.) -/
+-- blueprint: thm:idele-topology
+instance AdeleRing.instT2Space : T2Space (AdeleRing K) :=
+  inferInstanceAs <| T2Space (Πʳ v : Place K, [v.completion, v.integers])
+
+/-- The principal idèles form a closed subgroup of `J_K` (NSW VIII §1: "`kˣ` is a discrete,
+closed subgroup"): a discrete subgroup of a Hausdorff topological group is closed
+(`Subgroup.isClosed_of_discreteTopology`, with `IdeleGroup.discreteTopology_principalSubgroup`),
+and `J_K` is Hausdorff as the unit group of the Hausdorff ring `𝔸_K` (`AdeleRing.instT2Space`). -/
+-- blueprint: thm:idele-topology
+theorem IdeleGroup.isClosed_principalSubgroup [IsGlobalField K] :
+    IsClosed (IdeleGroup.principalSubgroup K : Set (IdeleGroup K)) :=
+  have := IdeleGroup.discreteTopology_principalSubgroup K
+  Subgroup.isClosed_of_discreteTopology
+
+/-- The idèle class group is Hausdorff (so a Hausdorff locally compact topological group): the
+quotient of a topological group by a closed normal subgroup is T3 (`QuotientGroup.instT3Space`),
+and `Kˣ` is closed in `J_K` (`IdeleGroup.isClosed_principalSubgroup`). The rest is Mathlib's: the
+units of the locally compact Hausdorff ring `𝔸_K` (`AdeleRing.instLocallyCompactSpace`) form a
+locally compact topological group, and so does its quotient `C_K` by a normal subgroup. -/
+-- blueprint: thm:idele-topology
+instance IdeleClassGroup.instT2Space [IsGlobalField K] : T2Space (IdeleClassGroup K) :=
+  have := IdeleGroup.isClosed_principalSubgroup K
+  inferInstance
 
 end IsGlobalField
 

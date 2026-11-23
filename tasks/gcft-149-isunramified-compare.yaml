@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-149-isunramified-compare
 title: "Ch1 Galois structure: The global and local ramification vocabularies agree"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-141-place-action
@@ -89,3 +89,74 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 4 in 4 declaration(s). No worker session yet.
+
+  DONE (gcft-149, 2026-11-23). All four listed sorries filled in `GlobalClassFieldTheory/Galois/DecompositionGroup.lean`,
+  statements byte-identical (blueprint-pinned). Census 262 -> 258 on the branch base (main @ae57920), i.e. -4 = target;
+  on the merged tree (main @5eec133, gcft-146) 257 -> 253. No new strict or soft debt (no `change`/`convert`/`erw`/
+  `set_option`/seam), 0 own-module warnings, no new import.
+
+  AXIOMS. `#print axioms`: `ramificationIdx_eq_localField`, `inertiaDeg_eq_localField`,
+  `NumberField.ramificationIdx_toFinitePlace` and all 16 new helpers: [propext, Classical.choice, Quot.sound] -- no
+  `sorryAx`, not even through the gateway (none of them uses the local-field structure of the completions).
+  `isUnramified_completion_iff`: [propext, sorryAx, Classical.choice, Quot.sound]. Reachability trace (a kernel walk over
+  types and values, collecting the reachable constants whose own type/value mentions `sorryAx`): the ONLY one is
+  `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion` (the gateway, pending
+  `upstream/local-cft/0001-adic-completion-local-field/`, task gcft-113), reached through
+  `FinitePlace.instIsNonarchimedeanLocalFieldCompletion` for `K_v` and `L_w`, which local-cft's
+  `LocalField.isUnramified_iff_ramificationIdx_eq_one` needs (`[IsNonarchimedeanLocalField K_v]`,
+  `[IsNonarchimedeanLocalField L_w]`, for `Module.Finite 𝒪[K_v] 𝒪[L_w]` and the finite residue fields). The same walk on
+  the other three gives `[]`. Hence `thm:isUnramified-compare` gets `\leanok` only after the pin bump (the post-bump
+  adoption sweeps it); it is NOT marked now. (`blueprint_dag_check.py --lean` lists it as not yet ready, correctly.)
+
+  ROUTE (the blueprint sketch, made precise). local-cft's `LocalField.ramificationIdx K_v L_w` / `inertiaDeg` are by
+  definition Mathlib's `Ideal.ramificationIdx` / `Ideal.inertiaDeg` of `𝓂[L_w]` over `𝒪[K_v]` (the integers of the
+  valuative relations), so the proofs unfold them (rule 3: no local-cft change, the brief §4 "local half" needs none).
+  (a) General `ValuativeRel` facts (namespace `ValuativeRel`, Mathlib-shaped): for a compatible valuation `u`,
+  `mem_integer_iff_le_one`, `mem_maximalIdeal_iff_lt_one`, `integer_dvd_iff_le`; for `u : Valuation F ℤᵐ⁰` compatible
+  and surjective, `maximalIdeal_eq_span_singleton` (`u ϖ = exp (-1)` ⇒ `𝓂[F] = (ϖ)`), `exists_valuation_eq_exp_neg_one`,
+  `mem_maximalIdeal_pow_iff` (`x ∈ 𝓂[F] ^ n ↔ u x ≤ exp (-n)`), `isDiscreteValuationRing_integer`
+  (`IsDiscreteValuationRing.ofHasUnitMulPowIrreducibleFactorization`), and `ramificationIdx_maximalIdeal_integer_eq`
+  (`u_E|_F = u ^ n` ⇒ `e(𝓂[E] | 𝒪[F]) = n`, via `Ideal.ramificationIdx'_eq_ramificationIdx` + `ramificationIdx'_spec`).
+  (b) Dedekind form (namespace `IsDedekindDomain.HeightOneSpectrum`, the setting of `PlacesOver.lean`'s AKLB section):
+  `toIntegerAdicCompletion : R →+* 𝒪[K_v]`, its kernel/surjectivity onto `𝓀[K_v]` (surjectivity from
+  `residue_comp_algebraMap_adicCompletionIntegers_surjective` of `thm:adic-residue-finite`),
+  `residueFieldEquivIntegerAdicCompletion : R ⧸ v ≃+* 𝓀[K_v]`, then `ramificationIdx_adicCompletion_eq` (from (a) with
+  `u = Valued.v` and `adicCompletion.valued_liesOver`: `w = v ^ e(w|v)` on `K_v`) and `inertiaDeg_adicCompletion_eq`
+  (`Ideal.inertiaDeg_eq_of_isMaximal` on both sides + `Algebra.finrank_eq_of_equiv_equiv` with the two residue
+  isomorphisms, compatible because `K_v → L_w` extends `K → L`, `adicCompletion.algebraMap_coe_of_liesOver`). The
+  FinitePlace theorems are these for the DVRs `A = v`, `B = w` (under `let := algebraOfLiesOver (w.comap K) w`).
+  `isUnramified_completion_iff`: `ramificationIdx_eq_localField` + local-cft's `isUnramified_iff_ramificationIdx_eq_one`
+  (`IsGlobalField L` from `IsGlobalField.of_finiteDimensional`). `NumberField.ramificationIdx_toFinitePlace`: Mathlib's
+  `HeightOneSpectrum.valuation_liesOver` twice -- for `𝔓 ∣ 𝔓 ∩ 𝓞 K` (`HeightOneSpectrum.under`) and for the DVRs
+  `w|_K ⊆ w`, `w = (𝓞 L)_𝔓` having the valuation of `𝔓` (`valuation_toHeightOneSpectrum_toFinitePlace`) -- so the two
+  normalised valuations of `K` are equivalent, hence equal (`Valuation.IsEquiv.eq_of_surjective`), and the exponents
+  agree at an element of valuation `exp (-1)`.
+  Why the Dedekind form (not a direct FinitePlace proof): in the FinitePlace context instance search finds
+  `IsLocalRing 𝒪[K_v]` (inside `Ideal.inertiaDeg_eq_of_isMaximal 𝓂[K_v] 𝓂[L_w]`) through
+  `IsNonarchimedeanLocalField K_v → IsDiscreteValuationRing 𝒪[K_v]`, i.e. through the gateway (`sorryAx`), although the
+  clean `ValuationRing.isLocalRing` exists; in the generic Dedekind context no `Ring.HasFiniteQuotients` is available, so
+  the gateway cannot fire, and the specialisation is a single `exact`. In that context the search for
+  `IsLocalHom (algebraMap K_v L_w)` times out (synthInstance heartbeats), so the proof states it (a ring map out of a
+  field is local, one line) -- recorded in the module docstring; no `set_option`.
+
+  BLUEPRINT. `thm:isUnramified-compare`: `\lean{}` += the 16 helpers (all with `-- blueprint:` anchors); statement text
+  adds the Dedekind form and the valuation input (no new statement `\uses`); proof gains
+  `\uses{thm:adic-residue-finite, thm:height-one-to-finite-place, thm:finite-ext-global, thm:finite-place-local-field}`
+  and the detailed route. `blueprint_uses_walk.py --decl` on the four main names and the Dedekind ones: every edge
+  same-node/direct/reachable-only, no unreachable pair (the walk's overall FAIL is pre-existing and unrelated: 7 upstream
+  `\lean{}` names absent from the root environment, 5 aux-cache artifacts, 0 real pairs). `blueprint_dag_check.py --lean`
+  OK; info for the reviewer, not this task's node: `def:global-ramification` and `def:global-dirichlet-density` still
+  listed as ready for `\leanok` (left untouched, as by gcft-144).
+
+  UPSTREAM. New `dashboard/upstream-suggestions.md` S47 (index row + section): (a) the `ValuativeRel` facts (import-minimal
+  `module` probe with five Mathlib imports, the ramification lemma in its `[(valuation F).HasExtension (valuation E)]`
+  form since the repo's `[ValuativeExtension F E]` reaches the algebra through local-cft's
+  `ValuativeExtension.hasExtension_valuation`, itself on local-cft's Mathlib list; `exact?` under `import Mathlib` fails
+  on four statements), (b) the Dedekind half, shipping after S2 / S10. The module docstring says S47 (one token in the
+  Implementation notes; renumber with the row if `main` takes S47 first). No dependency-change proposal: nothing here
+  needs a change in local-cft or CFT_clean (only the pending gateway S4 / local-cft 0001 for `isUnramified_completion_iff`).
+
+  MERGE. `git merge main` (@5eec133: gcft-146 decomposition-restrict, gcft-121): conflicts only in the generated
+  `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`, resolved by regeneration on the merged tree (253 = main's 257 - 4);
+  `DecompositionGroup.lean` (gcft-146's helpers at the top and its docstring rewrite), blueprint, TechDebt.md,
+  upstream-suggestions (gcft-146's S46; this task's S47 added after the merge) and task files auto-merged, disjoint.
