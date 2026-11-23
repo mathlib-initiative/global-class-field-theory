@@ -7,6 +7,7 @@ depends_on:
   - gcft-192-arch-tate-cohomology
   - gcft-143-local-extension-dedekind
   - gcft-144-local-extension-places
+  - gcft-148-decomposition-equiv-local-galois
 summary: >
   Prove `NumberField.InfinitePlace.herbrandG_units` and `IsGlobalField.Place.herbrandG_units`.
 description: |
@@ -35,6 +36,15 @@ description: |
   - `gcft-143-local-extension-dedekind` — `def:local-extension`: statement \uses of
     `thm:arch-herbrand`
   - `gcft-144-local-extension-places` — `def:local-extension`: statement \uses of `thm:arch-herbrand`
+  - `gcft-148-decomposition-equiv-local-galois` — `thm:decomposition-equiv-local-galois`: proof \uses of
+    `thm:arch-herbrand` (manual edge added by the gcft-195 worker, 2026-11-23): the finite-place branch
+    of `IsGlobalField.Place.herbrandG_units` needs `L_w / K_v` Galois
+    (`IsGlobalField.FinitePlace.isGalois_completion`) for `LocalField.herbrandG_units`; the statement
+    does not mention it, so the statement-level sorry trace of gcft-02 could not see the edge. The other
+    proof \uses added at the same time are owned by complete tasks or reused upstream nodes:
+    `def:arch-inv` (gcft-193), `thm:arch-norm-index` (gcft-196), `thm:finite-ext-global` (gcft-105),
+    `thm:finite-place-local-field` (gcft-115); `def:herbrand`, `def:galois-units-rep`,
+    `def:tate-toolkit` (`\leanok`).
   Reused upstream nodes (`\leanok`, no task): `def:herbrand-local`.
 
   Pending upstream (worker brief rule 8): this task's closure contains dependency-change task(s) whose
@@ -77,4 +87,75 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 2 in 2 declaration(s).
+
+  gcft-195 worker session (2026-11-23), on main @ ae57920, synced with main @ 5eec133 (gcft-121,
+  gcft-146). STATUS: left `open` — both textual sorries are gone (census 257 -> 255 on the merged tree),
+  but `IsGlobalField.Place.herbrandG_units` is not yet axiom-clean in the sense of this task: its
+  finite-place branch reaches `sorryAx` through gcft-148's `IsGlobalField.FinitePlace.isGalois_completion`
+  (open), not only through the gateway. Nothing else remains to be written here; see "What remains".
+
+  What landed (GlobalClassFieldTheory/Archimedean/InvariantMap.lean):
+  - NEW helper `groupCohomology.herbrandG_ofAlgebraAutOnUnits_eq_natCard_groupCohomology_two`
+    (`-- blueprint: thm:arch-herbrand`, added to the node's \lean{}; stated with `_root_` immediately
+    above its user): for a finite extension `E / F` with cyclic automorphism group (NOT necessarily
+    Galois), `h(Aut(E/F), Eˣ) = #H²(Aut(E/F), Eˣ)` — CFT_clean's `tateCohomology_periodic_iso` gives
+    `Ĥ⁰ ≅ Ĥ² = H²` and `Ĥ⁻¹ ≅ Ĥ¹ = H¹` (`TateCohomology.tateCohomologyIsoGroupCohomology`), and
+    `H¹ = 0` by Mathlib's Hilbert 90 `groupCohomology.H1ofAutOnUnitsUnique` (the forward direction of
+    the argument of local-cft's `LocalField.natCard_H2_units_of_isCyclic`). Axiom-clean
+    (`[propext, Classical.choice, Quot.sound]`). Dependency-shaped (CFT_clean's `herbrandG` + Mathlib's
+    Hilbert 90), not Mathlib-shaped: a candidate for the next CFT_clean (`FiniteCyclic/HerbrandG.lean`)
+    or local-cft (`InvariantMap/Order.lean`, next to `natCard_H2_units_of_isCyclic`) bundle; nothing is
+    copied or redefined, so no `upstream/` proposal was filed.
+  - `NumberField.InfinitePlace.herbrandG_units` PROVED, axiom-clean: no case split — the helper, then
+    `#H² = [L_w : K_v]` through the archimedean `inv v w : H² ≃+ cyclicTarget [L_w:K_v]`
+    (`cyclicTargetAddEquivZMod`, `Nat.card_zmod`); this is the blueprint's `h = 2/1` for `ℂ/ℝ` and `1`
+    for the trivial extension, computed uniformly.
+  - `IsGlobalField.Place.herbrandG_units` PROVED modulo gcft-148: `obtain ⟨rfl⟩ := ‹w.LiesOver v›` and
+    `rcases w` (the TechDebt Part II LiesOver idiom, no `change`/`convert`); finite places: `L` global
+    by `IsGlobalField.of_finiteDimensional`, `L_w / K_v` Galois by `FinitePlace.isGalois_completion`
+    (gcft-148, sorried), the cyclicity hypothesis re-read on the `FinitePlace` algebra by `‹_›`, then
+    local-cft's `LocalField.herbrandG_units`; infinite places: `finiteDimensional_completion_of_liesOver`
+    and `NumberField.InfinitePlace.herbrandG_units`.
+  - Docstrings cite NSW (1.7.1) (periodicity), (6.2.1) (Hilbert 90), (7.1.1) proof, (7.2.17); module
+    docstring (Main statements, Implementation notes, References) updated.
+
+  Sorry trace (kernel walk over type + value from the declaration, listing every reached constant whose
+  own type/value mentions `sorryAx`; scratch `/tmp/gcft195/trace.lean`, merged tree):
+  - `groupCohomology.herbrandG_ofAlgebraAutOnUnits_eq_natCard_groupCohomology_two`: none.
+  - `NumberField.InfinitePlace.herbrandG_units`: none.
+  - `IsGlobalField.Place.herbrandG_units`:
+    `IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion` (the gateway,
+    gcft-113, allowed) and `IsGlobalField.FinitePlace.isGalois_completion` (gcft-148, OPEN — the
+    blocker). The obstruction is genuine, not a proof gap here: the statement's right-hand side is
+    `[L_w : K_v]`, and for a non-Galois `L_w / K_v` with cyclic `Aut` the Herbrand quotient is
+    `#Aut(L_w/K_v) = [L_w : L_w^Aut] < [L_w : K_v]`, so ANY proof must use that `L_w / K_v` is Galois,
+    i.e. gcft-148's `thm:decomposition-equiv-local-galois` (not this task's to prove: it is that task's
+    first listed sorry, in a file this task does not own).
+
+  Blueprint (`thm:arch-herbrand`): \lean{} += the helper; the statement mentions it; the proof
+  environment rewritten to the route actually taken, with `\uses{def:herbrand, def:galois-units-rep,
+  def:tate-toolkit, def:arch-inv, thm:arch-norm-index, thm:finite-ext-global, thm:finite-place-local-field,
+  thm:decomposition-equiv-local-galois}` — `python3 scripts/blueprint_uses_walk.py` on the new build
+  found exactly four real missing edges for this node before the edit (`def:arch-inv`,
+  `thm:arch-norm-index`, `thm:decomposition-equiv-local-galois`, `thm:finite-ext-global`) and none
+  after (its overall FAIL is the pre-existing "\lean{} names that are not constants of the
+  environment" line — 7 upstream names such as `IsCyclotomicExtension.autEquivPow`, identical on the
+  pre-edit tree); `python3 scripts/blueprint_dag_check.py`: OK, critical-path depth unchanged (36). No
+  `\leanok` (one declaration of the node still reaches a non-gateway `sorryAx`; after gcft-148 the
+  node is gateway-only and gets `\leanok` at the post-bump adoption sweep).
+
+  Debt: no new strict marker, no `change`/`convert`, no `set_option`; 0 own-module warnings.
+
+  Validation (merged tree, main @ 5eec133 + gcft-195): `lake build` green (10984 jobs, 0 own-module
+  warnings); `bash scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS (census 255 <= 255, AXIOM SWEEP
+  1820 project decls / 260 sorryAx — main's 1819 / 261 plus the helper, minus
+  `NumberField.InfinitePlace.herbrandG_units` —, 199 'declaration uses sorry' notices, 0 strict sites,
+  pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (88 \leanok nodes = 36 reused + 52
+  in-repo, all 737 \leanok names resolve axiom-clean).
+
+  What remains (for the session that closes this task, after gcft-148 is complete): re-run the sorry
+  trace of `IsGlobalField.Place.herbrandG_units`; it must list only the gateway. Record that trace here
+  and set `status: complete` (`\leanok` on `thm:arch-herbrand` waits for the pin bump of
+  `upstream/local-cft/0001-adic-completion-local-field/`). If gcft-148 restates
+  `FinitePlace.isGalois_completion`, adapt the one `have` in the finite branch.
