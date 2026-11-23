@@ -4789,14 +4789,98 @@ $[H_K:K]=h_K$, and a prime splits completely in $H_K$ iff it is principal; $H_K$
 \begin{definition}[Constant-field extensions]
 \label{def:ff-constant-extension}
 \lean{FunctionField.constantFieldExtension, FunctionField.isCyclic_constantFieldExtension,
-  FunctionField.isUnramifiedIn_constantFieldExtension, FunctionField.localDegree_constantFieldExtension}
+  FunctionField.isUnramifiedIn_constantFieldExtension, FunctionField.localDegree_constantFieldExtension,
+  FunctionField.ramificationIdx_and_finrank_completion_constantFieldExtension,
+  FunctionField.constantFieldExtension_eq_adjoin_rootSet,
+  FunctionField.isSplittingField_constantFieldExtension,
+  FunctionField.natCard_setOf_pow_eq_self_constantFieldExtension,
+  FunctionField.span_setOf_pow_eq_self_constantFieldExtension,
+  IsGlobalField.FinitePlace.nonempty_of_charP, IsGlobalField.constantFieldCard_eq_natCard_algebraicClosure,
+  IsGlobalField.finite_algebraicClosure, IsGlobalField.exists_constantFieldCard_eq_pow,
+  IsGlobalField.pow_constantFieldCard_of_mem, IsGlobalField.FinitePlace.natCard_residueField_eq_pow_degree,
+  IsGlobalField.FinitePlace.degree_pos, IsGlobalField.FinitePlace.span_image_algebraMap_completion_eq_top,
+  ValuationSubring.mem_of_isAlgebraic_bot, ValuationSubring.exists_natCard_residueField_eq_pow,
+  LocalField.mem_range_algebraMap_of_pow_eq_self, LocalField.exists_natCard_residueField_eq_pow,
+  mem_algebraicClosure_bot_of_pow_eq_self, isIntegral_of_pow_eq_self, pow_pow_eq_self_of_dvd,
+  exists_apply_eq_of_pow_eq_self, IsSepClosed.natCard_pow_eq_self,
+  Module.finrank_le_finrank_of_span_range_eq_top}
+\leanok
 \uses{def:global-field, def:global-ramification, def:local-extension, thm:local-degree,
   def:idele-norm}
 For a global function field $K$ with constant field $\kappa$ of order $q$ and $r\ge1$,
 \texttt{FunctionField.constantFieldExtension K r : IntermediateField K (SeparableClosure K)} is
 $K\F_{q^r}$: cyclic of degree $r$, unramified at every place, with local degree $r/\gcd(r,\deg v)$. (NSW
 VIII~\S1 before (8.1.9): $k(\mu)$, $G(k(\mu)|k)\cong\Zhat$.)
+In Lean $K\F_{q^r}$ is $K$ adjoined the roots of $X^{q^r}-X$ in $\Ksep$, a splitting field of
+$X^{q^r}-X$ over $K$ (\texttt{constantFieldExtension\_eq\_adjoin\_rootSet},
+\texttt{isSplittingField\_constantFieldExtension}); it contains exactly $q^s$ roots of
+$X^{q^s}-X$ for $0<s\mid r$ (the field $\F_{q^s}$; \texttt{natCard\_setOf\_pow\_eq\_self\_constantFieldExtension})
+and is spanned over $K$ by $\F_{q^r}$ (\texttt{span\_setOf\_pow\_eq\_self\_constantFieldExtension}).
+The local statement behind the last two properties is
+\texttt{ramificationIdx\_and\_finrank\_completion\_constantFieldExtension}: at a finite place
+$w\mid v$ of $L=K\F_{q^r}$, local-cft's $e(L_w/K_v)$ is $1$ and $[L_w:K_v]=r/\gcd(r,\deg v)$. The
+constant field is $\kappa=$ \texttt{algebraicClosure ($\bot$ : Subfield K) K}, the relative algebraic
+closure of the prime field (\texttt{constantFieldCard\_eq\_natCard\_algebraicClosure}); it is finite
+(\texttt{finite\_algebraicClosure}), of order $q=p^k$ with $k\ge1$
+(\texttt{exists\_constantFieldCard\_eq\_pow}), with $c^q=c$ on $\kappa$
+(\texttt{pow\_constantFieldCard\_of\_mem}), and $\#\kappa(v)=q^{\deg v}$ with $\deg v\ge1$ at every
+finite place (\texttt{FinitePlace.natCard\_residueField\_eq\_pow\_degree},
+\texttt{FinitePlace.degree\_pos}), which also supplies the identity $\#\kappa(v)=q^{\deg v}$ that
+Definition~\ref{def:idele-norm} leaves to prose. The remaining names are Mathlib-shaped helpers
+(\texttt{dashboard/upstream-suggestions.md}, S53): in characteristic $p$ every valuation subring
+contains $\kappa$, and its residue field, if finite, has order a power of $\#\kappa$
+(\texttt{ValuationSubring.mem\_of\_isAlgebraic\_bot},
+\texttt{ValuationSubring.exists\_natCard\_residueField\_eq\_pow}); a global field of characteristic $p$
+has a finite place (\texttt{FinitePlace.nonempty\_of\_charP}); $X^N-X$ has $N$ roots in a separably
+closed field of characteristic $p\mid N$ (\texttt{IsSepClosed.natCard\_pow\_eq\_self}), $N$ distinct
+roots of $X^N-X$ in a field are all of them (\texttt{exists\_apply\_eq\_of\_pow\_eq\_self}), its roots are
+integral and algebraic over the prime field (\texttt{isIntegral\_of\_pow\_eq\_self},
+\texttt{mem\_algebraicClosure\_bot\_of\_pow\_eq\_self}), and are roots of $X^{q^b}-X$ when
+$x^{q^a}=x$ and $a\mid b$ (\texttt{pow\_pow\_eq\_self\_of\_dvd}); the Teichm\"uller lifts: every root of
+$X^{\#\kappa_K}-X$ in an extension of a local field $K$ lies in $K$
+(\texttt{LocalField.mem\_range\_algebraMap\_of\_pow\_eq\_self}), and a finite field mapping into a local
+field embeds into its residue field (\texttt{LocalField.exists\_natCard\_residueField\_eq\_pow}) ---
+the two \texttt{LocalField} lemmas are dependency-change candidates for local-cft; the images of a
+$K$-spanning set of $L$ span $L_w$ over $K_v$
+(\texttt{FinitePlace.span\_image\_algebraMap\_completion\_eq\_top}); and
+$[B:A]\le[R:F]$ when a field $R$ maps into an $A$-algebra $B$ with image spanning $B$ and a subfield
+$F\subseteq R$ maps into $A$ (\texttt{Module.finrank\_le\_finrank\_of\_span\_range\_eq\_top}).
 \end{definition}
+\begin{proof}
+\leanok
+\uses{thm:finite-ext-global, def:finite-place-intrinsic, thm:height-one-to-finite-place,
+  thm:global-valuation-subring-dvr, thm:finite-place-local-field, def:place-action,
+  thm:place-action-transitive, def:local-ramification, thm:isUnramified-compare}
+Write $L=K\F_{q^r}$ and $R=\F_{q^r}=\{x\in L : x^{q^r}=x\}$, a subfield of $L$ (the fixed points of a
+power of the Frobenius, $q=p^k$). The constant field $\kappa$ lies in every valuation subring of $K$
+(its elements are integral over the prime field, whose elements are roots of $X^p-X$), so it embeds
+into every residue field; a place of $K$ over the $t$-adic place of $\F_p(t)$ shows that $\kappa$ is
+finite, and $\kappa(v)$ is a $\kappa$-vector space, $\#\kappa(v)=q^{\deg v}$.
+
+\emph{Cyclic of degree $r$.} $X^{q^r}-X$ is separable ($p\mid q^r$), so it splits in $\Ksep$ with
+$q^r$ distinct roots, all in $L$: $L$ is its splitting field over $K$, finite and Galois, and
+$\#R=q^r$. $\Gal(L/K)$ acts on $R$, faithfully because $R$ spans $L$ over $K$; its fixed points are
+$R\cap K$, and an element of $K$ with $x^{q^r}=x$ is algebraic over the prime field, i.e.\ lies in
+$\kappa$, so the fixed field is $\kappa$, of order $q$. Artin's theorem gives
+$[R:\kappa]=\#\Gal(L/K)$, so $q^r=\#R=q^{\#\Gal(L/K)}$ and $[L:K]=\#\Gal(L/K)=r$; and
+$\Gal(L/K)\cong\Gal(R/\kappa)$ is cyclic, as every Galois group of a finite field is. This is NSW's
+$G(k\F_{q^r}|k)\cong G(\F_{q^r}|\F_q)$.
+
+\emph{Local degree, unramified.} Let $w\mid v$, $d=\deg v$, $g=\gcd(r,d)$, $e=e(w|v)$, $f=f(w|v)$
+(Theorem~\ref{thm:isUnramified-compare}: the intrinsic $e$ is local-cft's $e(L_w/K_v)$, and
+$\#\kappa_{K_v}=\#\kappa(v)=q^d$). First, $R$ maps into $L_w$ and its elements are roots of
+$X^{q^r}-X$, hence integral, so $R$ embeds into the residue field $\kappa_{L_w}$, of order
+$q^{df}$: so $q^{df}$ is a power of $q^r$, $r\mid df$, and $r/g\mid f$ since $r/g$ and $d/g$ are
+coprime. Second, $L_w$ is spanned over $K_v$ by the image of $R$ (it is spanned by the image of any
+$K$-basis of $L$, Definition~\ref{def:local-extension}, and $R$ spans $L$). The subfield
+$R_g=\F_{q^g}\subseteq R$ maps into $K_v$: its elements are roots of $X^{q^d}-X$ ($g\mid d$), and
+$K_v$ already contains $q^d$ such roots, the Teichm\"uller lifts of $\kappa_{K_v}$ (Hensel), which
+exhaust the roots in the field $L_w$. Since $\#R=\#R_g^{[R:R_g]}$, $R$ has dimension $r/g$ over
+$R_g$, and the image of an $R_g$-basis of $R$ spans $L_w$ over $K_v$. Hence
+$ef=[L_w:K_v]\le r/g\le f$, so $e=1$ and $[L_w:K_v]=f=r/g$. (NSW reads both properties off the
+residue field extension of $K_v(\mu_{q^r-1})/K_v$; here unramifiedness is a consequence of the two
+inequalities.)
+\end{proof}
 
 \begin{theorem}[The degree is surjective (F.~K.~Schmidt)]
 \label{thm:ff-degree-surjective}

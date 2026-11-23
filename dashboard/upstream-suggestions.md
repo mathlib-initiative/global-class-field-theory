@@ -70,6 +70,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S50 | `ℝ_{>0} = ℝ≥0ˣ` is connected (`NNReal.instConnectedSpaceUnits`; proof ready) | `Topology/Instances/NNReal/Lemmas` (no new import) | nothing sorried; the connectedness step of `IsGlobalField.IdeleClassGroup.finiteIndex_of_isOpen_of_charZero` (`thm:existence-compact`, proved at gcft-325; PR = move) | proposed (→ `TechDebt.md` **M41**, numbered at the gcft-325 review, 2026-11-23, on the merged tree with `main` @ `7b7a932`, whose latest is M40; filed by the gcft-325 worker, 2026-11-23, on `main` @ `e5f6962` + gcft-325 — still S50 after the reviewer's merge, `main`'s latest being S49; the import-minimal `module` probe and the `inferInstance` / `exact?` gaps under `import Mathlib` run by the worker, the gap re-run by the reviewer at `6c9a0a07` (`#synth ConnectedSpace ℝ≥0ˣ` / `PreconnectedSpace ℝ≥0ˣ` fail, `ConnectedSpace ℂˣ` resolves) and the instance `#print axioms`-clean by the reviewer; see the S50 section) |
 | S51 | Almost all primes are unramified: for a finite extension `B / A` of Dedekind domains with separable fraction fields, only finitely many height-one primes of `B` are ramified over `A` (`IsDedekindDomain.HeightOneSpectrum.finite_setOf_not_isUnramifiedAt`: they divide the nonzero different ideal; proof ready) | `RingTheory/DedekindDomain/Different` (next to `dvd_differentIdeal_iff`; needs the new import `RingTheory/DedekindDomain/Factorization` for `Ideal.finite_factors`) | nothing sorried; the Mathlib-shaped core of `thm:almost-all-unramified` (`IsGlobalField.FinitePlace.finite_setOf_not_isUnramifiedIn`, proved at gcft-151, axiom-clean, gateway-free; PR = move) | proposed (→ `TechDebt.md` **M42**, numbered M41 at the gcft-151 review, 2026-11-23, **M42** since the gcft-151 worker's merge with `main` @ `75c38fe` after the approval, where the gcft-325 review had meanwhile taken M41; filed by the gcft-151 worker, 2026-11-23, on `main` @ `01db45a` + gcft-151 as S49, S50 since the worker's merge with `main` @ `e5f6962`, where gcft-124 had meanwhile taken S49, **S51** since the worker's merge with `main` @ `75c38fe`, where gcft-325 had meanwhile taken S50 — the branch commit `f89c4a5` message ("upstream suggestion S49"), "S50" in the commits `e72ff18`/`37383ef`, in the gcft-151 Part III entry of `TechDebt.md` and in its review verdict, and "M41" in that verdict, mean this row (the gcft-151 task notes record the renumbering); import-minimal `module` probe with two imports, 0 warnings, axiom-clean, re-run by the reviewer at `6c9a0a07` (`/tmp/gcft151-review/probe/S50a.lean`); `exact?` under `import Mathlib` fails on the `IsUnramifiedAt` and the `ramificationIdx ≠ 1` forms — a genuine gap; the node's five Lean names `#print axioms`-clean by the reviewer) |
 | S52 | Open subgroups of `K_wˣ` at an infinite place contain the identity component: every `x > 0` at a real place, all of `K_wˣ ≅ ℂˣ` at a complex place (`NumberField.InfinitePlace.Completion.mem_of_isOpen`; proof ready) | `NumberTheory/NumberField/Completion/InfinitePlace` (with the imports `Analysis/Complex/Convex` for `PathConnectedSpace ℂˣ` and, through S50, `Topology/Instances/NNReal/Lemmas`) | nothing sorried; the archimedean step of `NumberField.Modulus.exists_congruenceSubgroup_le` (`thm:congruence-subgroups-basis`, proved at gcft-334; PR = move, after S50) | proposed (→ `TechDebt.md` **M43**, numbered at the gcft-334 review, 2026-11-23 — M42 on the reviewed HEAD `e9b4918`, whose `main` @ `75c38fe` had M41 as its latest, **M43** since the reviewer's merge of `main` @ `77eae64`, where gcft-151's merge-race merge had meanwhile taken S51 and M42; filed by the gcft-334 worker, 2026-11-23, on `main` @ `75c38fe` + gcft-334 as S51, **S52** since that merge — the "S51" / "M42" tokens in the gcft-334 task notes, its commit messages and its ledger commit `23f5c68` mean this row; the import-minimal `module` probe and the `exact?` gaps under `import Mathlib` run by the worker, the `module` probe (three imports + S50 restated, `/tmp/gcft334-review/S51.lean`: 0 warnings, axiom-clean) and the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07`, see the S52 section) |
+| S53 | Finite fields inside fields: `X ^ N - X` has exactly `N` roots in a separably closed field of characteristic `p ∣ N` (`IsSepClosed.natCard_pow_eq_self`); `N` distinct roots of `X ^ N - X` are all of them (`exists_apply_eq_of_pow_eq_self`); roots of `X ^ N - X` are integral (`isIntegral_of_pow_eq_self`) and algebraic over the prime field (`mem_algebraicClosure_bot_of_pow_eq_self`); `x ^ q ^ a = x`, `a ∣ b` ⇒ `x ^ q ^ b = x` (`pow_pow_eq_self_of_dvd`); in characteristic `p` every valuation subring contains the algebraic closure of the prime field, and a finite residue field is a vector space over it (`ValuationSubring.mem_of_isAlgebraic_bot`, `ValuationSubring.exists_natCard_residueField_eq_pow`); `[B : A] ≤ [R : F]` for a field `R` mapping into an `A`-algebra `B` with spanning image and a subfield `F ⊆ R` mapping into `A` (`Module.finrank_le_finrank_of_span_range_eq_top`); proofs ready | `FieldTheory/Finite/GaloisField` (the root counts), `RingTheory/IntegralClosure/IsIntegral/Basic`, `Algebra/Group/Basic` (next to `pow_iterate`), `FieldTheory/AlgebraicClosure` (next to `mem_algebraicClosure_iff`), `RingTheory/Valuation/ValuationSubring` (+ `RingTheory/LocalRing/ResidueField/Basic`), `LinearAlgebra/Dimension/Constructions` (next to `finrank_le_of_span_eq_top`) | nothing sorried; the finite-field and constant-field steps of `def:ff-constant-extension` (`FunctionField.isCyclic_constantFieldExtension`, `isUnramifiedIn_constantFieldExtension`, `localDegree_constantFieldExtension`, proved at gcft-342; PR = move). The two `LocalField` lemmas of the same node (`LocalField.mem_range_algebraMap_of_pow_eq_self`, the Teichmüller lifts; `LocalField.exists_natCard_residueField_eq_pow`) are local-cft dependency-change candidates, not Mathlib ones | proposed (filed by the gcft-342 worker, 2026-11-23, on `main` @ `d6963b1` + gcft-342; the not-in-Mathlib greps and five `exact?` gaps under `import Mathlib` run by the worker, see the S53 section) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -2534,3 +2535,63 @@ S38's and this entry does not repeat it.)*
   instance restated): 0 warnings, `#print axioms` `[propext, Classical.choice, Quot.sound]`; the not-in-Mathlib greps re-run at
   `6c9a0a07` (no `connectedComponent` under `Mathlib/NumberTheory`; no `Subgroup ℝˣ` / `Subgroup.*ℂˣ` / `connectedComponent.*ˣ`
   statement). Ships after S50/M41, as the section says.
+
+### S53 — finite fields inside fields: roots of `X ^ N - X`, the constants in valuation subrings *(filed by the gcft-342 worker, 2026-11-23, on `main` @ `d6963b1` + gcft-342)*
+- **Target.** Mathlib, by statement: the two root counts next to `galois_poly_separable` and
+  `FiniteField.roots_X_pow_card_sub_X` (`Mathlib/FieldTheory/Finite/GaloisField.lean`, `…/Finite/Basic.lean`);
+  `isIntegral_of_pow_eq_self` in `Mathlib/RingTheory/IntegralClosure/IsIntegral/Basic.lean`; `pow_pow_eq_self_of_dvd` in
+  `Mathlib/Algebra/Group/Basic.lean`, next to `pow_iterate`; `mem_algebraicClosure_bot_of_pow_eq_self` next to
+  `mem_algebraicClosure_iff` (`Mathlib/FieldTheory/AlgebraicClosure.lean`); the two `ValuationSubring` lemmas in `Mathlib/RingTheory/Valuation/ValuationSubring.lean`
+  (the second needs `IsLocalRing.ResidueField` and `Module.natCard_eq_pow_finrank`); the dimension bound next to
+  `finrank_le_of_span_eq_top` (`Mathlib/LinearAlgebra/Dimension/Constructions.lean`).
+- **Statement.** Verbatim from `GlobalClassFieldTheory/FunctionField/ConstantFieldExtension.lean` (proved, axiom-clean,
+  0 warnings):
+  ```lean
+  theorem isIntegral_of_pow_eq_self {R A : Type*} [CommRing R] [Ring A] [Algebra R A] [Nontrivial R]
+      {N : ℕ} (hN : 1 < N) {x : A} (hx : x ^ N = x) : IsIntegral R x
+  theorem pow_pow_eq_self_of_dvd {M : Type*} [Monoid M] {x : M} {q a b : ℕ} (h : x ^ q ^ a = x)
+      (hab : a ∣ b) : x ^ q ^ b = x
+  theorem exists_apply_eq_of_pow_eq_self {F ι : Type*} [Field F] [Fintype ι] {N : ℕ} (hN : 1 < N)
+      {f : ι → F} (hf : Function.Injective f) (hcard : Fintype.card ι = N)
+      (hroot : ∀ i, f i ^ N = f i) {x : F} (hx : x ^ N = x) : ∃ i, f i = x
+  theorem IsSepClosed.natCard_pow_eq_self {F : Type*} [Field F] [IsSepClosed F] (p : ℕ)
+      [CharP F p] {N : ℕ} (hpN : p ∣ N) (hN : 1 < N) : Nat.card {x : F // x ^ N = x} = N
+  theorem Module.finrank_le_finrank_of_span_range_eq_top {A B R : Type*} [Field A] [Ring B]
+      [Algebra A B] [Field R] (ψ : R →+* B) (F : Subfield R) [Module.Finite F R]
+      (hF : ∀ x : F, ψ x ∈ Set.range (algebraMap A B))
+      (hspan : Submodule.span A (Set.range ψ) = ⊤) :
+      Module.finrank A B ≤ Module.finrank F R
+  theorem mem_algebraicClosure_bot_of_pow_eq_self {K : Type*} [Field K] {N : ℕ} (hN : 1 < N)
+      {x : K} (hx : x ^ N = x) : x ∈ algebraicClosure (⊥ : Subfield K) K
+  theorem ValuationSubring.mem_of_isAlgebraic_bot {K : Type*} [Field K] (p : ℕ) [Fact p.Prime]
+      [CharP K p] (A : ValuationSubring K) {x : K} (hx : IsAlgebraic (⊥ : Subfield K) x) : x ∈ A
+  theorem ValuationSubring.exists_natCard_residueField_eq_pow {K : Type*} [Field K] (p : ℕ)
+      [Fact p.Prime] [CharP K p] (A : ValuationSubring K) [Finite (IsLocalRing.ResidueField A)] :
+      ∃ t, Nat.card (IsLocalRing.ResidueField A) =
+        Nat.card (algebraicClosure (⊥ : Subfield K) K) ^ t
+  ```
+  Proofs: `X ^ N - X` is monic; induction on the quotient `b / a`; `X ^ N - X` has at most `N` roots
+  (`Polynomial.card_le_degree_of_subset_roots`); it is separable when `p ∣ N` (`galois_poly_separable`), so it splits
+  with `N` distinct roots in a separably closed field (`Polynomial.card_rootSet_eq_natDegree`); the image of an
+  `F`-basis of `R` spans `B` (`finrank_le_of_span_eq_top`); integral over `ℤ`, hence algebraic over the prime field;
+  the prime field consists of roots of `X ^ p - X` (it lies in the fixed field of the Frobenius), valuation subrings are
+  integrally closed (this repository's `ValuationSubring.mem_of_isIntegral`, S23's neighbourhood); the constants form a
+  field, so they embed into the residue field, a vector space over their image (`Module.natCard_eq_pow_finrank`).
+- **Not already in Mathlib.** At `6c9a0a07`: no statement on the roots of `X ^ N - X` beyond its degree and
+  non-vanishing (`Polynomial.degree_X_pow_sub_X`, `natDegree_X_pow_sub_X`, `X_pow_sub_X_ne_zero`) and the finite-field
+  facts (`FiniteField.roots_X_pow_card_sub_X`, `GaloisField.card` for the splitting field over `ZMod p`); no
+  `pow_pow_eq_self`, `isIntegral_of_pow_eq_self` or `of_pow_eq_self` anywhere under `Mathlib/` (`grep -rln`); no
+  statement on `algebraicClosure (⊥ : Subfield K) K` (`grep -rn "algebraicClosure (⊥"` finds nothing). Under
+  `import Mathlib`, `exact?` fails on `isIntegral_of_pow_eq_self`, `pow_pow_eq_self_of_dvd`,
+  `IsSepClosed.natCard_pow_eq_self`, `mem_algebraicClosure_bot_of_pow_eq_self` and
+  `ValuationSubring.mem_of_isAlgebraic_bot` (worker probe `.lake/scratch/probe.lean`, not committed).
+- **Retires here.** Nothing sorried: the finite-field steps of the node `def:ff-constant-extension` (gcft-342). The
+  node's other helpers are project-level (`IsGlobalField.constantFieldCard` and `IsGlobalField.FinitePlace.degree` are
+  this repository's definitions: `IsGlobalField.finite_algebraicClosure`, `exists_constantFieldCard_eq_pow`,
+  `pow_constantFieldCard_of_mem`, `FinitePlace.nonempty_of_charP`, `FinitePlace.natCard_residueField_eq_pow_degree`,
+  `FinitePlace.degree_pos`, `FinitePlace.span_image_algebraMap_completion_eq_top`) and get no S-entry; the two
+  `LocalField` lemmas (`LocalField.mem_range_algebraMap_of_pow_eq_self`: every root of `X ^ #𝓀[K] - X` in an extension
+  of a local field `K` lies in `K`, by the Teichmüller lifts; `LocalField.exists_natCard_residueField_eq_pow`: a finite
+  field mapping into a local field embeds into its residue field) belong in local-cft's `Unramified/Basic.lean`, next to
+  `LocalField.IsUnramified.isSplittingField`, whose proof contains the first inline.
+- **Status.** proposed.

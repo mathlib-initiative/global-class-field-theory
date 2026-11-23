@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-342-ff-constant-extension
 title: "Ch10 Ideal-theoretic: Constant-field extensions of function fields"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-103-global-field
@@ -85,3 +85,48 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 3 in 3 declaration(s). No worker session yet.
+
+  Worker session (gcft-342, 2026-11-23, on main @ d6963b1). All three listed sorries filled, census
+  217 -> 214 (-3, the target), no new sorry, no strict or soft debt in the module, 0 own-module
+  warnings. `#print axioms` of `FunctionField.isCyclic_constantFieldExtension`,
+  `FunctionField.isUnramifiedIn_constantFieldExtension`, `FunctionField.localDegree_constantFieldExtension`
+  (and of every new helper): [propext, Classical.choice, Quot.sound] -- no sorryAx at all: the
+  "pending upstream" gateway `HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion` of the
+  description is now local-cft's own sorry-free instance at the current pin 06df598, so no reachability
+  trace is needed and the node gets `\leanok` now. Statements unchanged (blueprint-pinned).
+  Route (blueprint proof of `def:ff-constant-extension`, NSW VIII §1 before (8.1.9)):
+  - constant field: kappa = `algebraicClosure (⊥ : Subfield K) K` (its subalgebra is the
+    `integralClosure` of `constantFieldCard`); in char p it lies in every valuation subring and embeds
+    in every residue field; finite via a place over the t-adic place of F_p(t); q = p^k (k >= 1);
+    #kappa(v) = q^(deg v), deg v >= 1.
+  - cyclic of degree r: L = K F_{q^r} is the splitting field of the separable X^{q^r} - X;
+    R = F_{q^r} (eqLocusField of iterateFrobenius, q = p^k) has q^r elements; Gal(L/K) acts faithfully
+    on R (R spans L) with fixed field R ∩ K = kappa; Artin (`FixedPoints.finrank_eq_card`) gives
+    q^r = q^#Gal, so [L:K] = r, and Gal(L/K) ≃ Gal(R/kappa) (`FixedPoints.toAlgAutMulEquiv`) is cyclic.
+  - local: at w | v (d = deg v, g = gcd(r,d)): R embeds in the residue field of L_w, so r/g | f;
+    L_w is spanned over K_v by R, which has dimension r/g over F_{q^g}, and F_{q^g} ⊆ K_v by the
+    Teichmüller lifts (every root of X^{q^d} - X in L_w lies in K_v); so e f = [L_w:K_v] <= r/g <= f,
+    e = 1 and [L_w:K_v] = r/g. `isUnramifiedIn` via `FinitePlace.ramificationIdx_eq_localField`
+    (Galois/DecompositionGroup.lean, imported privately for the proofs; `public import
+    LocalClassFieldTheory.Foundations.Basic` added for `LocalField.ramificationIdx` in the statement of
+    the new local lemma).
+  New declarations (all axiom-clean, all anchored in the `\lean{}` list of `def:ff-constant-extension`,
+  which is now `\leanok` with a `\leanok` proof environment and proof `\uses`): the local lemma
+  `FunctionField.ramificationIdx_and_finrank_completion_constantFieldExtension`;
+  `FunctionField.constantFieldExtension_eq_adjoin_rootSet`, `isSplittingField_constantFieldExtension`,
+  `natCard_setOf_pow_eq_self_constantFieldExtension`, `span_setOf_pow_eq_self_constantFieldExtension`;
+  `IsGlobalField.FinitePlace.nonempty_of_charP`, `constantFieldCard_eq_natCard_algebraicClosure`,
+  `finite_algebraicClosure`, `exists_constantFieldCard_eq_pow`, `pow_constantFieldCard_of_mem`,
+  `FinitePlace.natCard_residueField_eq_pow_degree`, `FinitePlace.degree_pos`,
+  `FinitePlace.span_image_algebraMap_completion_eq_top`; Mathlib-shaped (upstream suggestion S53):
+  `isIntegral_of_pow_eq_self`, `pow_pow_eq_self_of_dvd`, `exists_apply_eq_of_pow_eq_self`,
+  `IsSepClosed.natCard_pow_eq_self`, `Module.finrank_le_finrank_of_span_range_eq_top`,
+  `mem_algebraicClosure_bot_of_pow_eq_self`, `ValuationSubring.mem_of_isAlgebraic_bot`,
+  `ValuationSubring.exists_natCard_residueField_eq_pow`; local-cft dependency-change candidates (recorded
+  in S53 and the docstrings; no proposal filed, nothing is sorried on them):
+  `LocalField.mem_range_algebraMap_of_pow_eq_self` (Teichmüller lifts),
+  `LocalField.exists_natCard_residueField_eq_pow`.
+  `natCard_residueField_eq_pow_degree` also supplies the identity #kappa(v) = q^(deg v) that
+  `def:idele-norm` leaves to prose. Checks: lake build green; blueprint_dag_check --lean OK;
+  blueprint_uses_walk: 0 real unreachable pairs for this node (the walk's FAIL is pre-existing: seven
+  `\lean{}` names of other nodes that are not constants, and the deep walk's pairs elsewhere).
