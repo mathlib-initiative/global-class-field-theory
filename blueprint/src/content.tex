@@ -777,7 +777,8 @@ gives no Galois action and no topological lemmas on the id\`eles. (Mathlib.)
   IsGlobalField.IdeleGroup.unitEmbedding, IsGlobalField.IdeleGroup.principalSubgroup,
   IsGlobalField.IdeleClassGroup.ofCompletion, IsGlobalField.AdeleRing.evalRingHom,
   IsGlobalField.AdeleRing.mulSingle, IsGlobalField.IdeleGroup.component,
-  IsGlobalField.IdeleGroup.ofCompletion}
+  IsGlobalField.IdeleGroup.ofCompletion, IsGlobalField.IdeleGroup.component_ofCompletion_self,
+  IsGlobalField.IdeleGroup.component_ofCompletion_of_ne}
 \leanok
 \uses{def:place, def:global-field, thm:global-valuation-subring-dvr}
 \texttt{IsGlobalField.AdeleRing K := Πʳ v : Place K, [v.completion, v.integers]} (cofinite
@@ -785,7 +786,9 @@ restricted product, with its ring structure and restricted-product topology), wi
 \texttt{AdeleRing.evalRingHom v : AdeleRing K →+* v.completion} and the embeddings
 \texttt{AdeleRing.mulSingle v : v.completion →* AdeleRing K} ($x$ at $v$, $1$ elsewhere);
 \texttt{IdeleGroup K := (AdeleRing K)ˣ}, with the components \texttt{IdeleGroup.component v} and
-the embeddings \texttt{IdeleGroup.ofCompletion v : (v.completion)ˣ →* IdeleGroup K};
+the embeddings \texttt{IdeleGroup.ofCompletion v : (v.completion)ˣ →* IdeleGroup K} (the id\`ele
+\texttt{ofCompletion v x} has component $x$ at $v$ and $1$ at every other place,
+\texttt{component\_ofCompletion\_self}, \texttt{component\_ofCompletion\_of\_ne});
 \texttt{IdeleGroup.unitEmbedding : Kˣ →* IdeleGroup K} is the diagonal embedding (an element of $K$
 is integral at almost all places, Theorem~\ref{thm:global-valuation-subring-dvr}),
 \texttt{principalSubgroup} its range;
@@ -3728,15 +3731,32 @@ places.
 
 \begin{theorem}[Index of Chevalley's subgroup]
 \label{thm:s-ideles-pow-index}
-\lean{IsGlobalField.IdeleGroup.chevalleySubgroup, IsGlobalField.IdeleGroup.index_chevalleySubgroup}
-\uses{def:second-inequality-setup, thm:local-pow-index, thm:product-formula}
+\lean{IsGlobalField.IdeleGroup.chevalleySubgroup, IsGlobalField.IdeleGroup.index_chevalleySubgroup,
+  IsGlobalField.IdeleGroup.relIndex_iInf_comap_component_sIdeles}
+\uses{def:second-inequality-setup, thm:local-pow-index, thm:product-formula, def:s-ideles}
+\leanok
 In the setting of Definition~\ref{def:second-inequality-setup}, let
 $E_S=\prod_{v\in S}K_v^{\times p}\times\prod_{v\notin S}\OO_v^\times$ (\texttt{chevalleySubgroup K S p}). Then
-$[J_{K,S}:E_S]=\prod_{v\in S}[K_v^\times:K_v^{\times p}]=p^{2s}$. (Hard node 5 (b).)
+$[J_{K,S}:E_S]=\prod_{v\in S}[K_v^\times:K_v^{\times p}]=p^{2s}$. (Hard node 5 (b).) The first equality is an
+instance of: for finite sets $T\subseteq S$ of places and subgroups $H_v\le K_v^\times$, the $S$-id\`eles $\alpha$
+with $\alpha_v\in H_v$ for all $v\in T$ have index $\prod_{v\in T}[K_v^\times:H_v]$ in $J_{K,S}$
+(\texttt{relIndex\_iInf\_comap\_component\_sIdeles}; not in NSW, standard).
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{def:s-units, def:idele-norm}
 Theorem~\ref{thm:local-pow-index} with $\#\mu_p(K_v)=p$, and $\prod_{v\in S}\lvert p\rvert_v=1$ (product
 formula; $p$ is an $S$-unit).
+
+In Lean: the components at the places of $T$ give a homomorphism $J_{K,S}\to\prod_{v\in T}K_v^\times/H_v$ whose
+kernel is the subgroup in question; it is onto, as an $S$-id\`ele may have any components at the places of
+$S\supseteq T$ (the product over $v\in T$ of the id\`eles equal to $x_v$ at $v$ and to $1$ elsewhere). For $E_S$
+($T=S$, $H_v=K_v^{\times p}$), $[K_v^\times:K_v^{\times p}]=p\cdot\#\mu_p(K_v)/\lvert p\rvert_v$ at every place
+(\texttt{Place.index\_range\_powMonoidHom}), with $\#\mu_p(K_v)=p$ as $\mu_p\subseteq K\subseteq K_v$. The places
+outside $S$ are finite and not above $p$, so $p$ is an $S$-unit and $\lvert p\rvert_v=1$ there; hence
+$\prod_{v\in S}\lvert p\rvert_v=\prod_v\lvert p\rvert_v=1$ (\texttt{Place.finprod\_normalizedAbs\_algebraMap}).
+Of the hypotheses on $S$ only $S\supseteq\Sinf$ and that $S$ contains the places above $p$ are used, and of the
+primality of $p$ only $p\ne0$.
 \end{proof}
 
 \begin{theorem}[Global elements of Chevalley's subgroup]
@@ -5064,8 +5084,6 @@ local field $K$, $\varpi$ its chosen uniformiser (for $n\ge1$ the condition $v(x
 \begin{theorem}[Congruence subgroups are cofinal]
 \label{thm:congruence-subgroups-basis}
 \lean{NumberField.Modulus.exists_congruenceSubgroup_le,
-  IsGlobalField.IdeleGroup.component_ofCompletion_self,
-  IsGlobalField.IdeleGroup.component_ofCompletion_of_ne,
   IsGlobalField.IdeleGroup.exists_finset_forall_mem_of_mem_nhds_one,
   IsGlobalField.IdeleGroup.exists_finset_forall_mem_of_isOpen,
   NumberField.InfinitePlace.Completion.mem_of_isOpen}

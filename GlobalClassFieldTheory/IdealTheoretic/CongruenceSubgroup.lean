@@ -276,23 +276,6 @@ namespace IsGlobalField.IdeleGroup
 
 variable {K : Type*} [Field K]
 
-/-- The idèle `x ∈ K_vˣ` (at `v`, `1` elsewhere) has component `x` at `v`. -/
--- blueprint: thm:congruence-subgroups-basis
-@[simp]
-theorem component_ofCompletion_self (v : Place K) (x : (v.completion)ˣ) :
-    component K v (ofCompletion K v x) = x := by
-  classical
-  exact Units.ext (RestrictedProduct.mulSingle_eq_same (G := Place.completion)
-    (fun v : Place K ↦ v.integers) v (x : v.completion))
-
-/-- The idèle `x ∈ K_vˣ` (at `v`, `1` elsewhere) has component `1` at every other place. -/
--- blueprint: thm:congruence-subgroups-basis
-theorem component_ofCompletion_of_ne {u v : Place K} (h : u ≠ v) (x : (v.completion)ˣ) :
-    component K u (ofCompletion K v x) = 1 := by
-  classical
-  exact Units.ext (RestrictedProduct.mulSingle_eq_of_ne (G := Place.completion)
-    (fun v : Place K ↦ v.integers) (x : v.completion) h)
-
 /-- **Neighbourhoods of `1` in `J_K`.** Every neighbourhood `U` of `1` in `J_K` contains
 `∏_{v ∉ I} 𝒪_vˣ` for a finite set `I` of places: the idèles which are units at every place and `1`
 at the places of `I`. By `IdeleGroup.homeomorphRestrictedProduct`, `J_K` is the restricted product
