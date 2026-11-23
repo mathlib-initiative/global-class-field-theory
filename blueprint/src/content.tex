@@ -2020,7 +2020,10 @@ primes $w\mid v$, $L_w/K_v$ is Galois; this is the base change of a Galois exten
 finite Galois and $M/K$ is an extension of fields with compatible maps $F\to K$, $E\to M$ such that
 $M$ is generated over $K$ by the image of $E$, then $M/K$ is Galois. (NSW VIII~\S1, where
 $G_\mathfrak P(K|k)=G(K_\mathfrak P|k_\mathfrak p)$ is recalled from algebraic number theory; hard
-node 1.)
+node 1. Deviation: that $L_w/K_v$ is Galois and that the restriction \texttt{Place.restrictGal} is
+an injective homomorphism are stated for any field $K$, without NSW's global-field hypothesis; it
+enters through $\#G_w=[L_w:K_v]$ (Theorem~\ref{thm:decomposition-card}), i.e.\ into the
+isomorphism and the image $G_w$.)
 \end{theorem}
 \begin{proof}
 \leanok
@@ -2094,7 +2097,8 @@ $f(w|v)=$ \texttt{LocalField.inertiaDeg $K_v$ $L_w$}, and $e(w|v)=1$ iff
 the intrinsic $e$ of the corresponding places; more generally, for Dedekind $A\subseteq B$ with $B$
 integral over $A$ and fraction fields $K\subseteq L$, the ramification index of a height-one prime
 $\mathfrak P$ of $B$ over $A$ is the intrinsic $e$ of the place $B_{\mathfrak P}$ of $L$ over its
-restriction to $K$. The first two hold in the general Dedekind form of
+restriction to $K$. The first two hold for any field $K$ (they do not use the local-field
+structure of the completions), and in the general Dedekind form of
 Definition~\ref{def:local-extension}: for Dedekind $A\subseteq B$ and height-one primes $w\mid v$,
 the ramification index and the inertia degree of $\mathfrak m_{L_w}$ over $\OO_{K_v}$ are $e(w|v)$
 and $f(w|v)$, where $\OO_{K_v}$, $\mathfrak m_{K_v}$ are the integers and the maximal ideal of the
@@ -2137,19 +2141,53 @@ are equivalent normalised valuations, hence equal, and the two exponents agree.
 \begin{theorem}[Global and local Frobenius]
 \label{thm:frobenius-compare}
 \lean{IsGlobalField.FinitePlace.frobenius, IsGlobalField.FinitePlace.isArithFrobAt_frobenius,
-  NumberField.arithFrobAt_eq_frobenius}
+  NumberField.isUnramifiedIn_comap_toFinitePlace, NumberField.arithFrobAt_eq_frobenius}
+\leanok
 \uses{thm:decomposition-equiv-local-galois, thm:isUnramified-compare}
 For $L/K$ Galois and $w\mid v$ finite with $v$ unramified in $L$,
 $\Frob_w:=$ \texttt{decompositionGroupMulEquivGal}$^{-1}$(\texttt{LocalField.frobenius $K_v$ $L_w$})
 $\in G_w$ is an arithmetic Frobenius (\texttt{AlgHom.IsArithFrobAt}) at $\mathfrak m_w$ over the
 integral closure of $v$ in $L$; for number fields it is Mathlib's \texttt{arithFrobAt (𝓞 K) Gal(L/K)
-𝔓} for the prime $\mathfrak P$ of $\OO_L$ under $w$. (NSW, the paragraph before (9.1.3):
-$\Frob_\mathfrak p$.)
+𝔓} for the prime $\mathfrak P$ of $\OO_L$ under $w$. On the way, for number fields and $L/K$
+Galois: if $\mathfrak P$ is unramified over $\OO_K$, the place $w|_K$ of $K$ under $\mathfrak P$ is
+unramified in $L$. (NSW, the paragraph before (9.1.3): $\Frob_\mathfrak p$. Deviation: the
+congruence holds at every finite place, ramified or not; the Lean statement keeps the hypothesis
+that $v$ is unramified, unused (binder \texttt{\_h}), which is what makes $\Frob_w$ canonical, as
+the comparison with \texttt{arithFrobAt} shows.)
 \end{theorem}
 \begin{proof}
-\texttt{LocalField.isArithFrobAt\_frobenius} on the completion; the congruence
-$\sigma(x)\equiv x^{q}\bmod\mathfrak m_w$ for $x$ integral restricts from $L_w$ to $L$; uniqueness of
-the Frobenius at an unramified prime.
+\leanok
+\uses{def:local-ramification, thm:finite-place-local-field, thm:global-valuation-subring-dvr,
+  thm:height-one-to-finite-place, thm:nf-places, thm:almost-all-unramified,
+  thm:place-action-transitive}
+The congruence. $K_v$ and $L_w$ are local fields (Theorem~\ref{thm:finite-place-local-field}), and
+local-cft's Frobenius $\sigma$ of $L_w/K_v$ (\texttt{LocalField.frobenius}), Mathlib's
+\texttt{arithFrobAt} of $\OO_{L_w}/\OO_{K_v}$ at $\mathfrak m_{L_w}$, satisfies
+$\sigma(y)\equiv y^{\#k_v}\bmod\mathfrak m_{L_w}$ for $y\in\OO_{L_w}$ (local-cft's
+\texttt{isArithFrobAt\_frobenius}), where $\mathfrak m_{L_w}$ lies over $\mathfrak m_{K_v}$ and $k_v$
+is the residue field of $\OO_{K_v}$. By
+Theorem~\ref{thm:decomposition-equiv-local-galois}, $\sigma(x)=\Frob_w(x)$ for $x\in L\subseteq L_w$.
+Let $x\in\OO_w$. Then $x\in\OO_{L_w}$ (Theorem~\ref{thm:global-valuation-subring-dvr}),
+$\#k_v=\#\kappa(v)$, the residue field of $\OO_{K_v}$ being that of $v$
+(Theorem~\ref{thm:isUnramified-compare}), and the valuation of $L_w$ restricts to the valuation of
+$w$ on $L$; so $\Frob_w(x)-x^{\#\kappa(v)}\in\mathfrak m_w$. This does not use that $v$ is unramified.
+
+Number fields. Let $w=(\OO_L)_\mathfrak P$ and $\mathfrak p=\mathfrak P\cap\OO_K$; then
+$w|_K=(\OO_K)_\mathfrak p$ (Theorem~\ref{thm:almost-all-unramified}), with residue field
+$\OO_K/\mathfrak p$. If $\mathfrak P$ is unramified over $\OO_K$, then $w|_K$ is unramified in $L$: a
+place $w'\mid w|_K$ contains $\OO_L$ (Theorem~\ref{thm:nf-places}), so it is $(\OO_L)_\mathfrak Q$ for
+a prime $\mathfrak Q$ of $\OO_L$, which lies over $\mathfrak p$ since $w'|_K=w|_K$
+(Theorems~\ref{thm:height-one-to-finite-place} and~\ref{thm:almost-all-unramified}), and
+$e(w'|w|_K)=e(\mathfrak Q|\mathfrak p)=e(\mathfrak P|\mathfrak p)=1$
+(Theorem~\ref{thm:isUnramified-compare}; the primes over $\mathfrak p$ are conjugate under
+$\Gal(L/K)$, Mathlib's \texttt{Ideal.ramificationIdx\_eq\_of\_isGaloisGroup}). As $\OO_L\subseteq w$ and
+an element of $\OO_L$ lies in $\mathfrak P$ iff its $w$-valuation is $<1$
+(Theorem~\ref{thm:place-action-transitive}), the congruence makes $\Frob_w$ an arithmetic Frobenius
+at $\mathfrak P$ over $\OO_K$, and so is \texttt{arithFrobAt (𝓞 K) Gal(L/K) 𝔓}
+(Definition~\ref{def:local-ramification}). At a prime of the noetherian domain $\OO_L$ unramified
+over $\OO_K$ an arithmetic Frobenius is unique (Mathlib's
+\texttt{AlgHom.IsArithFrobAt.eq\_of\_isUnramifiedAt}), and $\Gal(L/K)$ acts faithfully on $\OO_L$;
+hence the two are equal.
 \end{proof}
 
 \begin{theorem}[Almost all places are unramified]
@@ -2423,11 +2461,28 @@ with $x_w\in(L_w^\times)^{G_w}=K_v^\times$ (Galois theory of $L_w/K_v$); integra
 
 \begin{definition}[The id\`ele class sequence]
 \label{def:idele-class-ses}
-\lean{IsGlobalField.IdeleClassGroup.shortComplex, IsGlobalField.IdeleClassGroup.shortComplex_shortExact}
+\lean{IsGlobalField.IdeleClassGroup.shortComplex, IsGlobalField.IdeleClassGroup.shortComplex_shortExact,
+  IsGlobalField.Place.instNonempty, IsGlobalField.AdeleRing.instNontrivial,
+  IsGlobalField.IdeleGroup.unitEmbedding_injective}
+\leanok
 \uses{def:idele-galois-action, def:galois-units-rep}
 The short exact sequence $0\to L^\times\to J_L\to C_L\to0$ in \texttt{Rep ℤ Gal(L/K)}, with first term
-\texttt{Rep.ofAlgebraAutOnUnits K L}. (NSW VIII~\S1.)
+\texttt{Rep.ofAlgebraAutOnUnits K L}. (NSW VIII~\S1.) On the way: a global field has a place
+(\texttt{Place.instNonempty}), so $\Ad_K\neq0$ and $K^\times\to J_K$ is injective.
 \end{definition}
+\begin{proof}
+\leanok
+\uses{def:global-field, def:finite-place-intrinsic, thm:place-action-transitive}
+The maps are the diagonal embedding of $L^\times$ onto the principal id\`eles and the quotient map;
+they are equivariant because the action on $J_L$ extends that on $L^\times$
+(\texttt{IdeleGroup.smul\_unitEmbedding}) and $\sigma[x]=[\sigma x]$ on $C_L$
+(\texttt{IdeleClassGroup.smul\_mk}). As $C_L=J_L/L^\times$ by definition, the composite is trivial,
+the sequence is exact at $J_L$ and $J_L\to C_L$ is onto. The diagonal embedding is injective as soon
+as $\Ad_L\neq0$, i.e.\ as soon as $L$ has a place: a number field has an infinite place, and a
+function field, a finite extension of $\F_p(t)$ (Definition~\ref{def:global-field}), has a finite
+place over the finite place of $\F_p(t)$ at a maximal ideal of $\F_p[t]$
+(Definition~\ref{def:finite-place-intrinsic}, Theorem~\ref{thm:place-action-transitive}).
+\end{proof}
 
 \begin{theorem}[Invariant id\`ele classes]
 \label{thm:idele-class-invariants}
@@ -2674,7 +2729,8 @@ The maps commute with restriction to decomposition groups and with the projectio
   IsDedekindDomain.HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers,
   Matrix.det_blockDiagonal', LinearMap.det_piMap, Algebra.norm_pi,
   Module.Basis.algebraMap_eq_sum_smul, Algebra.finiteDimensional_span_range_algebraMap,
-  Algebra.norm_algebraMap_eq_of_span_eq_top}
+  Algebra.norm_algebraMap_eq_of_span_eq_top, IsGlobalField.IdeleGroup.norm_norm,
+  IsGlobalField.IdeleClassGroup.norm_norm}
 \uses{def:adele-map, def:local-extension, def:idele-class-group}
 \leanok
 For $L/K$ finite, $N_{L/K}:J_L\to J_K$, $(N\alpha)_v=\prod_{w\mid v}N_{L_w/K_v}(\alpha_w)$; it extends the
@@ -2682,6 +2738,8 @@ field norm on $L^\times$ and induces $N_{L/K}:C_L\to C_K$. (NSW VIII~\S1.) The i
 for every finite extension of fields $L/K$; that it extends the field norm is the identity
 $N_{L/K}(x)=\prod_{w\mid v}N_{L_w/K_v}(x)$ in $K_v$ for $x\in L$ and every place $v$ of the global
 field $K$ (\texttt{Place.algebraMap\_norm\_eq\_finprod}), NSW's $L\otimes_KK_v=\prod_{w\mid v}L_w$.
+It is transitive in towers $K\subseteq K'\subseteq L$: $N_{K'/K}\circ N_{L/K'}=N_{L/K}$ on $J_L$ and
+on $C_L$ (not stated separately in NSW; standard).
 \end{definition}
 \begin{proof}
 \leanok
@@ -2707,6 +2765,13 @@ norms (the determinant of a block diagonal matrix with blocks of varying sizes i
 their determinants), so $N_{L/K}(x)=\prod_{w\mid v}N_{L_w/K_v}(x)$. Hence $N_{L/K}$ maps the principal
 id\`ele of $x\in L^\times$ to that of $N_{L/K}(x)$, and it induces $N_{L/K}:C_L\to C_K$. Deviation from
 NSW: $L/K$ need not be separable, and the tensor product $L\otimes_KK_v$ is not formed.
+
+Transitivity, at a place $v$ of $K$: grouping the places $w\mid v$ of $L$ by their restrictions
+$u=w|_{K'}$ (restriction of places is transitive, Definition~\ref{def:place-action}),
+$\prod_{u\mid v}N_{K'_u/K_v}\bigl(\prod_{w\mid u}N_{L_w/K'_u}(\alpha_w)\bigr)
+=\prod_{w\mid v}N_{L_w/K_v}(\alpha_w)$, by transitivity of the local norms for the tower of
+completions $K_v\subseteq K'_u\subseteq L_w$ (Definition~\ref{def:local-extension}); on $C_L$ it
+follows on representatives.
 \end{proof}
 
 \begin{theorem}[Id\`elic norms are local norms]
@@ -3123,21 +3188,31 @@ $\det Y$. Both Herbrand quotients are defined because $M_1$, $M_2$ are finitely 
 \begin{theorem}[The $S$-unit logarithmic lattice]
 \label{thm:s-units-log-lattice}
 \lean{IsGlobalField.sUnitsLogEmbedding, IsGlobalField.sUnitsLogEmbedding_apply,
+  IsGlobalField.finite_setOf_mem_sUnits_norm_sUnitsLogEmbedding_le,
   IsGlobalField.isZLattice_sUnitsLogLattice,
   IsGlobalField.FinitePlace.natCard_residueField_of_smul_eq,
   IsGlobalField.FinitePlace.normalizedAbs_algebraMap_of_smul_eq,
   NumberField.InfinitePlace.mult_smul,
   NumberField.InfinitePlace.nnNorm_algebraMap_completion_of_smul_eq,
   IsGlobalField.Place.normalizedAbs_algebraMap_of_smul_eq, IsGlobalField.sUnitsLogEmbedding_smul}
+\leanok
 \uses{thm:s-unit-theorem, def:s-units-rep, def:idele-norm, thm:product-formula}
 For $S\supseteq\Sinf$ nonempty, $\lambda:L_S^\times\to\R^{S_L}$, $x\mapsto(\log\lvert x\rvert_w)_{w\in S_L}$ is
 $G$-equivariant for the permutation action on $\R^{S_L}$, has kernel the roots of unity and image a
 full lattice in the trace-zero hyperplane $H$; moreover $\R^{S_L}=H\oplus\R(1,\dots,1)$ as
 $\R[G]$-modules and $\R^{S_L}=\bigoplus_{v\in S}\Ind_{G_w}^G\R$. (Proof of NSW (8.1.1), not in NSW;
-generalises Mathlib's \texttt{NumberField.Units.logEmbedding}.)
+generalises Mathlib's \texttt{NumberField.Units.logEmbedding}.) In Lean the kernel and lattice
+statements (\texttt{isZLattice\_sUnitsLogLattice}) hold for every finite nonempty set
+$T\supseteq\Sinf$ of places of $L$, here $T=S_L$: the image is a discrete subgroup of $\R^T$ whose
+real span is $H$. On the way, \texttt{finite\_setOf\_mem\_sUnits\_norm\_sUnitsLogEmbedding\_le}: only
+finitely many $T$-units $x$ have $\lvert\log\lvert x\rvert_w\rvert\le r$ at all $w\in T$.
+\emph{Prose only, not realised by a declaration of this node:} the two decompositions of $\R^{S_L}$,
+linear algebra on the permutation representation, used in the proof of
+Theorem~\ref{thm:herbrand-s-units}.
 \end{theorem}
 \begin{proof}
-\uses{def:idele-galois-action, thm:adele-discrete-cocompact}
+\leanok
+\uses{def:idele-galois-action, thm:adele-discrete-cocompact, thm:idele-class-one-compact}
 The map $\lambda$ is a homomorphism (defined on all of $L^\times$, \texttt{sUnitsLogEmbedding}, with
 components \texttt{sUnitsLogEmbedding\_apply}): the $\lvert\cdot\rvert_w$ are multiplicative, with
 $\lvert1\rvert_w=1$, and nonzero on $L^\times$ (Definition~\ref{def:idele-norm}).
@@ -3155,9 +3230,26 @@ $(\sigma w)(\sigma x)=w(x)$ (\texttt{NumberField.InfinitePlace.apply\_eq\_of\_sm
 $\lVert\sigma x\rVert_{\sigma w}=\lVert x\rVert_w$
 (\texttt{NumberField.InfinitePlace.nnNorm\_algebraMap\_completion\_of\_smul\_eq}); and $\sigma w$ is
 real if and only if $w$ is, so $m_{\sigma w}=m_w$ (\texttt{NumberField.InfinitePlace.mult\_smul}).
-Image in $H$ by the product formula; discreteness since the $\lvert x\rvert_w$ are bounded only for
-finitely many $x$ (number fields: Mathlib's argument for $\OO_K^\times$ extended by valuations at finite
-$w\in S$; function fields: values in $\Z\log q$); full rank by the $S$-unit theorem.
+
+\emph{The lattice}, for number fields and function fields at once, by the argument of
+Theorem~\ref{thm:idele-class-one-compact}. The principal id\`ele of a $T$-unit $x$ lies in $J_{L,T}$
+(Definition~\ref{def:s-units}); if $\lvert\log\lvert x\rvert_w\rvert\le r$ at all $w\in T$, then
+$\lvert x\rvert_w\le e^r$ on $T$ and $\lvert x\rvert_w=1$ outside $T$
+(\texttt{IdeleGroup.normalizedAbs\_le\_of\_abs\_log\_le}), so $x$ lies in a compact box of ad\`eles
+(\texttt{AdeleRing.isCompact\_setOf\_forall\_normalizedAbs\_le}). By
+\texttt{AdeleRing.finite\_setOf\_algebraMap\_mem}, such a box contains only finitely many elements of
+$L$, as $L$ is discrete in $\Ad_L$. Hence the image $\Lambda=\lambda(L_T^\times)$ meets the closed
+unit ball in finitely many points and is discrete; if $\lambda(x)=0$, all powers of $x$ lie in that
+finite set, so $x$ has finite order, and conversely $\lambda$ kills the elements of finite order,
+$\R^T$ being torsion-free. The image lies in $H$ by the product formula, in the form
+\texttt{IdeleGroup.sum\_log\_normalizedAbs} and \texttt{IdeleGroup.absValue\_unitEmbedding}:
+$\sum_{w\in T}\log\lvert x\rvert_w=\log\lvert x\rvert=0$. Finally, $\lambda$ has torsion kernel on
+$L_T^\times$, which has rank $\#T-1$ (Theorem~\ref{thm:s-unit-theorem}), so $\Lambda$ has rank
+$\#T-1$; as $\Lambda$ is discrete, so has its real span (Mathlib:
+\texttt{Real.finrank\_eq\_int\_finrank\_of\_discrete}), which lies in the proper subspace $H$ of $\R^T$
+and is therefore $H$. (Deviation from the first sketch, which treated number fields by Mathlib's
+argument for $\OO_K^\times$ extended by the valuations at the finite $w\in S$ and function fields by
+the values in $\Z\log q$: the compact boxes of ad\`eles give both cases at once.)
 \end{proof}
 
 \begin{theorem}[Herbrand quotient of the $S$-units]
@@ -4483,10 +4575,20 @@ $\prod_{v\in S}N(L_w^\times)\times\prod_{v\notin S}\OO_v^\times$ for $S$ contain
 \lean{IsGlobalField.IdeleClassGroup.ContainsNormSubgroup, IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.mono,
   IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.top, IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.of_comap_norm}
 \uses{def:idele-norm-map, thm:finite-ext-global}
+\leanok
 $H\le C_K$ \emph{contains a norm subgroup} if $N_{L/K}C_L\le H$ for some finite separable $L/K$; upward
 closed, true for $C_K$, and descends along norms from finite separable $K'/K$. (Mirrors local-cft's
 \texttt{LocalField.ContainsNormSubgroup}.)
 \end{definition}
+\begin{proof}
+\leanok
+Upward closure and $C_K=N_{K/K}C_K$ are immediate. Descent: if $N_{L/K'}C_L\le N_{K'/K}^{-1}(H)$ for a
+finite $L\subseteq K'^{\mathrm{sep}}$ over $K'$, then $L/K$ is finite separable, so it embeds into
+$K^{\mathrm{sep}}$ over $K$; let $M\subseteq K^{\mathrm{sep}}$ be the normal closure of its image, an
+extension of $L$. Transitivity of the norm (Definition~\ref{def:idele-norm-map}) gives
+$N_{M/K}C_M=N_{K'/K}\bigl(N_{L/K'}(N_{M/L}C_M)\bigr)\le N_{K'/K}(N_{L/K'}C_L)\le H$; the fields $L$ and
+$M$ are global fields by Theorem~\ref{thm:finite-ext-global}.
+\end{proof}
 
 \begin{definition}[Local existence (local-cft)]
 \label{def:local-existence}

@@ -29,7 +29,11 @@ image a full lattice in the trace-zero hyperplane. Comparing with the permutatio
 
 * `IsGlobalField.smul_mem_sUnits`: `σ ∈ Gal(L/K)` maps the `T`-units into themselves if
   `σ T ⊆ T`; `IsGlobalField.coe_toMul_sUnitsRep_ρ_apply`: `σ` acts on `sUnitsRep` as on `Lˣ`.
-* `IsGlobalField.isZLattice_sUnitsLogLattice`, `IsGlobalField.sUnitsLogEmbedding_smul`; on the way
+* `IsGlobalField.isZLattice_sUnitsLogLattice`: the log embedding has kernel the roots of unity on
+  the `T`-units and maps them onto a discrete subgroup spanning the trace-zero hyperplane; on the
+  way `IsGlobalField.finite_setOf_mem_sUnits_norm_sUnitsLogEmbedding_le` (only finitely many
+  `T`-units have bounded log embedding).
+* `IsGlobalField.sUnitsLogEmbedding_smul`: the log embedding is equivariant; on the way
   `IsGlobalField.Place.normalizedAbs_algebraMap_of_smul_eq` (`|σ x|_{σ v} = |x|_v`), from
   `IsGlobalField.FinitePlace.normalizedAbs_algebraMap_of_smul_eq` (finite places; with
   `IsGlobalField.FinitePlace.natCard_residueField_of_smul_eq`: conjugate finite places have residue
@@ -49,6 +53,17 @@ Mathlib's `NumberField.Units.logEmbedding`; the decompositions `ℝ^{S_L} = H �
 `ℝ^{S_L} = ⊕_{v ∈ S} Ind_{G_w}^G ℝ` of the node are linear algebra on the permutation
 representation, used in the proof of `herbrandG_sUnitsRep`. Here `n_v = [L_w : K_v]` for the chosen
 place `w = IsGlobalField.Place.over L v`.
+
+The lattice statement is proved for number fields and function fields at once, by the argument
+for the compactness of `C_K^0` (`IdeleGroup.exists_forall_exists_mem_sUnits_abs_log_le`): a
+`T`-unit with bounded log embedding lies in a compact box of adèles, which meets the discrete
+`L ⊆ 𝔸_L` in a finite set (`finite_setOf_mem_sUnits_norm_sUnitsLogEmbedding_le`). So the image is
+discrete and the kernel is torsion; the image lies in the trace-zero hyperplane by the product
+formula, and spans it because it has rank `#T - 1` by the `S`-unit theorem (`rank_sUnits`), and
+the real span of a discrete subgroup has dimension its rank. This replaces the blueprint's first
+sketch, which treated number fields by Mathlib's argument for `(𝓞 K)ˣ`
+(`NumberField.Units.unitLattice`) extended by the valuations at the finite places of `T`, and
+function fields by the values in `ℤ log q`.
 
 The equivariance `log |σ x|_w = log |x|_{σ⁻¹ w}` is checked on `L` itself, before completing: at a
 finite place the normalised absolute value is `q_v ^ (-v(x))`, and `σ` carries the adic valuation
@@ -156,10 +171,52 @@ theorem sUnitsLogEmbedding_apply [IsGlobalField L] (T : Finset (Place L)) (x : A
         (algebraMap L (w : Place L).completion (x.toMul : L))) :=
   rfl
 
+variable {L} in
+/-- **Bounded `T`-units are finitely many**: for a finite nonempty set `T ⊇ S_∞` of places of a
+global field `L` and `r : ℝ`, only finitely many `T`-units `x` have `|log |x|_w| ≤ r` at every
+`w ∈ T`. The principal idèle of such an `x` is a `T`-idèle
+(`IdeleGroup.unitEmbedding_mem_sIdeles_iff`), so `|x|_w ≤ e^r` on `T` and `|x|_w = 1` outside `T`
+(`IdeleGroup.normalizedAbs_le_of_abs_log_le`): `x` lies in a compact set of adèles
+(`AdeleRing.isCompact_setOf_forall_normalizedAbs_le`), which contains only finitely many elements of
+`L`, as `L` is discrete in `𝔸_L` (`AdeleRing.finite_setOf_algebraMap_mem`). (Proof of NSW (8.1.1),
+not in NSW; the analogue of Mathlib's `NumberField.Units.unitLattice_inter_ball_finite`.) -/
+-- blueprint: thm:s-units-log-lattice
+theorem finite_setOf_mem_sUnits_norm_sUnitsLogEmbedding_le [IsGlobalField L]
+    {T : Finset (Place L)} (hT₁ : infinitePlaces L ⊆ T) (hT₂ : T.Nonempty) (r : ℝ) :
+    {x : Lˣ | x ∈ sUnits L T ∧ ‖sUnitsLogEmbedding L T (Additive.ofMul x)‖ ≤ r}.Finite := by
+  classical
+  obtain ⟨w₀, -⟩ := hT₂
+  have : Nonempty (Place L) := ⟨w₀⟩
+  -- the compact set of adèles with `|a_w|_w ≤ e^r` on `T` and `|a_w|_w ≤ 1` outside `T`
+  let c : Place L → ℝ := fun w ↦ if w ∈ T then Real.exp r else 1
+  have hW := AdeleRing.isCompact_setOf_forall_normalizedAbs_le c
+    (Filter.eventually_cofinite.2 (T.finite_toSet.subset fun w hw ↦ by
+      by_contra hwT
+      exact hw (ite_eq_right hwT).le))
+  refine ((AdeleRing.finite_setOf_algebraMap_mem hW).preimage
+    (f := fun x : Lˣ ↦ (x : L)) Units.val_injective.injOn).subset fun x hx ↦ ?_
+  exact IdeleGroup.normalizedAbs_le_of_abs_log_le hT₁
+    ((IdeleGroup.unitEmbedding_mem_sIdeles_iff L T x).2 hx.1)
+    (fun w hw ↦ by
+      have h := (norm_le_pi_norm (sUnitsLogEmbedding L T (Additive.ofMul x)) ⟨w, hw⟩).trans hx.2
+      rwa [Real.norm_eq_abs] at h)
+    (fun w hw ↦ (ite_eq_left hw).ge) (fun w hw ↦ (ite_eq_right hw).ge)
+
 /-- **The `S`-unit lattice**: for a finite nonempty set `T ⊇ S_∞` of places of a global field `L`,
 the log embedding has kernel the roots of unity on `L_Tˣ`, and maps `L_Tˣ` onto a discrete subgroup
 spanning the trace-zero hyperplane `H = {f : ∑_w f(w) = 0}` (a full lattice in `H`). (Proof of NSW
-(8.1.1), not in NSW; generalises Mathlib's `NumberField.Units.logEmbedding`.) -/
+(8.1.1), not in NSW; generalises Mathlib's `NumberField.Units.logEmbedding`.)
+
+Only finitely many `T`-units `x` have `‖λ(x)‖ ≤ 1`
+(`finite_setOf_mem_sUnits_norm_sUnitsLogEmbedding_le`). So the image `Λ = λ(L_Tˣ)` meets the unit
+ball in finitely many points and is discrete; and if `λ(x) = 0`, all powers of `x` lie in that
+finite set, so `x` has finite order, while conversely `λ` kills the elements of finite order, `ℝ^T`
+being torsion-free. The image lies in `H` by the product formula: the principal idèle of `x` is a
+`T`-idèle, so `∑_{w ∈ T} log |x|_w = log |x| = 0` (`IdeleGroup.sum_log_normalizedAbs`,
+`IdeleGroup.absValue_unitEmbedding`). Finally, `λ` has torsion kernel on `L_Tˣ`, which has rank
+`#T - 1` (the `S`-unit theorem, `rank_sUnits`), so `Λ` has rank `#T - 1`, and so has its real span,
+`Λ` being discrete (`Real.finrank_eq_int_finrank_of_discrete`): a subspace of the proper subspace
+`H` of `ℝ^T` of dimension `#T - 1 ≥ dim H`, hence `H`. -/
 -- blueprint: thm:s-units-log-lattice
 theorem isZLattice_sUnitsLogLattice [IsGlobalField L] (T : Finset (Place L))
     (hT₁ : infinitePlaces L ⊆ T) (hT₂ : T.Nonempty) :
@@ -169,8 +226,93 @@ theorem isZLattice_sUnitsLogLattice [IsGlobalField L] (T : Finset (Place L))
       DiscreteTopology ((sUnits L T).toAddSubgroup.map (sUnitsLogEmbedding L T)) ∧
       Submodule.span ℝ (((sUnits L T).toAddSubgroup.map (sUnitsLogEmbedding L T) :
           Set (T → ℝ))) =
-        LinearMap.ker (∑ w : T, LinearMap.proj w : (T → ℝ) →ₗ[ℝ] ℝ) :=
-  sorry
+        LinearMap.ker (∑ w : T, LinearMap.proj w : (T → ℝ) →ₗ[ℝ] ℝ) := by
+  classical
+  -- the `T`-units `x` with `‖λ x‖ ≤ 1` are finitely many
+  have hfin := finite_setOf_mem_sUnits_norm_sUnitsLogEmbedding_le hT₁ hT₂ 1
+  set ℓ := sUnitsLogEmbedding L T
+  set Λ := (sUnits L T).toAddSubgroup.map ℓ
+  obtain ⟨w₀, hw₀⟩ := hT₂
+  -- the kernel: the elements of finite order
+  have hker (x : Lˣ) (hx : x ∈ sUnits L T) : ℓ (Additive.ofMul x) = 0 ↔ IsOfFinOrder x := by
+    refine ⟨fun h ↦ finite_powers.1 (hfin.subset fun y hy ↦ ?_), fun h ↦ ?_⟩
+    · -- the powers of `x` lie in the finite set
+      obtain ⟨n, rfl⟩ := (Submonoid.mem_powers_iff _ _).1 hy
+      refine ⟨pow_mem hx n, ?_⟩
+      rw [ofMul_pow, map_nsmul, h, smul_zero, norm_zero]
+      exact zero_le_one
+    · -- `n • λ(x) = λ(xⁿ) = 0` with `n ≠ 0`
+      obtain ⟨n, hn, hxn⟩ := h.exists_pow_eq_one
+      have h0 : n • ℓ (Additive.ofMul x) = 0 := by
+        rw [← map_nsmul, ← ofMul_pow, hxn, ofMul_one, map_zero]
+      rwa [← Nat.cast_smul_eq_nsmul ℝ, smul_eq_zero, Nat.cast_eq_zero, or_iff_right hn.ne'] at h0
+  -- the image lies in the trace-zero hyperplane: the product formula
+  have hsub : (Λ : Set (T → ℝ)) ⊆
+      LinearMap.ker (∑ w : T, LinearMap.proj w : (T → ℝ) →ₗ[ℝ] ℝ) := by
+    rintro _ ⟨x, hx, rfl⟩
+    rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sum_apply]
+    have h := IdeleGroup.sum_log_normalizedAbs hT₁
+      ((IdeleGroup.unitEmbedding_mem_sIdeles_iff L T (Additive.toMul x)).2 hx)
+    rw [IdeleGroup.absValue_unitEmbedding, Units.val_one, NNReal.coe_one, Real.log_one,
+      ← Finset.sum_coe_sort T] at h
+    exact h
+  -- the image is discrete: it meets the unit ball in finitely many points
+  have hdisc : DiscreteTopology Λ := by
+    refine discreteTopology_of_isOpen_singleton_zero (isOpen_singleton_of_finite_mem_nhds 0
+      (Metric.closedBall_mem_nhds 0 one_pos) ?_)
+    refine ((hfin.image fun x ↦ ℓ (Additive.ofMul x)).preimage
+      (f := Subtype.val) Subtype.val_injective.injOn).subset ?_
+    rintro ⟨y, hy⟩ hy1
+    obtain ⟨x, hx, rfl⟩ := AddSubgroup.mem_map.1 hy
+    rw [Metric.mem_closedBall, dist_zero_right] at hy1
+    exact ⟨Additive.toMul x, ⟨hx, hy1⟩, rfl⟩
+  refine ⟨hker, hsub, hdisc, ?_⟩
+  -- the image is the range of `φ = λ` on `L_Tˣ`, whose kernel is torsion
+  let φ : Additive (sUnits L T) →+ (T → ℝ) := ℓ.comp (MonoidHom.toAdditive (sUnits L T).subtype)
+  have hrange : LinearMap.range φ.toIntLinearMap = Λ.toIntSubmodule := by
+    ext y
+    rw [LinearMap.mem_range, ← SetLike.mem_coe, AddSubgroup.coe_toIntSubmodule, SetLike.mem_coe]
+    refine ⟨?_, fun hy ↦ ?_⟩
+    · rintro ⟨x, rfl⟩
+      exact AddSubgroup.mem_map.2 ⟨Additive.ofMul ((Additive.toMul x : sUnits L T) : Lˣ),
+        (Additive.toMul x).property, rfl⟩
+    · obtain ⟨x, hx, rfl⟩ := AddSubgroup.mem_map.1 hy
+      exact ⟨Additive.ofMul ⟨Additive.toMul x, hx⟩, rfl⟩
+  have hspan : Submodule.span ℤ (Λ : Set (T → ℝ)) = Λ.toIntSubmodule := by
+    rw [← AddSubgroup.coe_toIntSubmodule, Submodule.span_eq]
+  have : Module.Finite ℤ (Additive (sUnits L T)) :=
+    Module.Finite.iff_addGroup_fg.2 (GroupFG.iff_add_fg.1 (sUnits_fg L T hT₁ ⟨w₀, hw₀⟩))
+  have hkerφ : Module.finrank ℤ (LinearMap.ker φ.toIntLinearMap) = 0 := by
+    refine Module.finrank_eq_zero_of_rank_eq_zero <| rank_eq_zero_iff.2 fun x ↦ ?_
+    obtain ⟨n, hn, hxn⟩ := ((hker _ (Additive.toMul x.val).property).1
+      (LinearMap.mem_ker.1 x.property)).exists_pow_eq_one
+    have hxn' : (Additive.toMul x.val : sUnits L T) ^ n = 1 := Subtype.ext hxn
+    refine ⟨n, by exact_mod_cast hn.ne', Subtype.ext ?_⟩
+    rw [Submodule.coe_smul, natCast_zsmul, Submodule.coe_zero, ← ofMul_toMul x.val, ← ofMul_pow,
+      hxn', ofMul_one]
+  -- `Λ` has rank `#T - 1` (the `S`-unit theorem)
+  have hrank : Module.finrank ℤ Λ.toIntSubmodule = T.card - 1 := by
+    have h := LinearMap.finrank_range_add_finrank_ker φ.toIntLinearMap
+    rw [hkerφ, add_zero, rank_sUnits L T hT₁ ⟨w₀, hw₀⟩, hrange] at h
+    exact h
+  -- so its real span has dimension `#T - 1`, at least that of the proper subspace `H`
+  have hdZ : DiscreteTopology (Submodule.span ℤ (Λ : Set (T → ℝ))) := by
+    rw [hspan]
+    exact hdisc
+  have hdim := Real.finrank_eq_int_finrank_of_discrete hdZ
+  rw [Set.finrank, Set.finrank, hspan, hrank] at hdim
+  have hH : LinearMap.ker (∑ w : T, LinearMap.proj w : (T → ℝ) →ₗ[ℝ] ℝ) ≠ ⊤ := by
+    intro h
+    have h1 : (Pi.single ⟨w₀, hw₀⟩ 1 : T → ℝ) ∈
+        LinearMap.ker (∑ w : T, LinearMap.proj w : (T → ℝ) →ₗ[ℝ] ℝ) := h ▸ Submodule.mem_top
+    rw [LinearMap.mem_ker, LinearMap.sum_apply] at h1
+    simp only [LinearMap.proj_apply, Fintype.sum_pi_single'] at h1
+    exact one_ne_zero h1
+  have hlt := Submodule.finrank_lt hH
+  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_coe] at hlt
+  refine Submodule.eq_of_le_of_finrank_le (Submodule.span_le.2 hsub) ?_
+  rw [hdim]
+  omega
 
 variable {K L} in
 open scoped Pointwise in

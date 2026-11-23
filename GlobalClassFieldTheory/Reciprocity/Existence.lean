@@ -25,6 +25,8 @@ to subgroups of prime index `p` with `μ_p ⊆ K` (Kummer: the norm group of `K(
 
 ## Main statements
 
+* `IsGlobalField.IdeleClassGroup.ContainsNormSubgroup.of_comap_norm`: descent along the norm of a
+  finite separable `K' / K`.
 * `IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_forall_index_prime`,
   `IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_index_prime_of_hasEnoughRootsOfUnity`,
   `IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_index_eq_charP`: the steps.
@@ -41,6 +43,11 @@ This file formalises the nodes `def:contains-norm-subgroup`, `thm:existence-redu
 theorem. Number fields are singled out by characteristic zero, function fields by a positive
 characteristic. NSW's refinement of (8.1.26), `coker(C_K → G_Kᵃᵇ) = Ẑ/ℤ` for function fields, is
 prose only (`thm:ff-hilbert-class-field`).
+
+The descent `ContainsNormSubgroup.of_comap_norm` is local-cft's argument: a finite extension `L`
+of `K'` inside `K'ˢᵉᵖ` is finite separable over `K`, so it embeds into `Kˢᵉᵖ` (Mathlib's
+`IsSepClosed.lift`), and the norm group of the normal closure of its image lies in
+`N_{K'/K}(N_{L/K'} C_L)` by transitivity of the norm (`IsGlobalField.IdeleClassGroup.norm_norm`).
 
 ## References
 
@@ -85,14 +92,40 @@ theorem ContainsNormSubgroup.top : ContainsNormSubgroup K ⊤ :=
   ⟨⊥, inferInstance, le_top⟩
 
 /-- Containing a norm subgroup descends along norms: if `H.comap N_{K'/K}` contains a norm subgroup
-of `C_{K'}` for a finite separable `K' / K`, then `H` contains a norm subgroup of `C_K`. -/
+of `C_{K'}` for a finite separable `K' / K`, then `H` contains a norm subgroup of `C_K`. (A step of
+the proof of NSW (8.1.24), not in NSW; mirrors local-cft's
+`LocalField.ContainsNormSubgroup.of_comap_norm`.)
+
+If `N_{L/K'} C_L ≤ N_{K'/K}⁻¹(H)` for `L ⊆ K'ˢᵉᵖ` finite over `K'`, then `L / K` is finite
+separable, so it embeds into `Kˢᵉᵖ` over `K` (Mathlib's `IsSepClosed.lift`); for the normal
+closure `M ⊆ Kˢᵉᵖ` of its image, transitivity of the norm (`IdeleClassGroup.norm_norm`) gives
+`N_{M/K} C_M = N_{K'/K}(N_{L/K'}(N_{M/L} C_M)) ≤ N_{K'/K}(N_{L/K'} C_L) ≤ H`. -/
 -- blueprint: def:contains-norm-subgroup
 theorem ContainsNormSubgroup.of_comap_norm {K' : Type} [Field K'] [Algebra K K']
     [IsGlobalField K'] [FiniteDimensional K K'] [Algebra.IsSeparable K K']
     {H : Subgroup (IdeleClassGroup K)}
     (h : ContainsNormSubgroup K' (H.comap (IdeleClassGroup.norm K K'))) :
-    ContainsNormSubgroup K H :=
-  sorry
+    ContainsNormSubgroup K H := by
+  obtain ⟨L, hL, hN⟩ := h
+  have := IsGlobalField.of_finiteDimensional K' L
+  -- `L / K` is finite separable, through the tower `K ⊆ K' ⊆ L`
+  have : FiniteDimensional K L := Module.Finite.trans K' L
+  have : Algebra.IsSeparable K L := Algebra.IsSeparable.trans K K' L
+  -- embed `L` into `Kˢᵉᵖ` over `K`, and take the normal closure `M` of its image
+  let : Algebra L (SeparableClosure K) :=
+    (IsSepClosed.lift : L →ₐ[K] SeparableClosure K).toAlgebra
+  have : IsScalarTower K L (SeparableClosure K) := IsScalarTower.of_algHom _
+  refine ⟨IntermediateField.normalClosure K L (SeparableClosure K), inferInstance, ?_⟩
+  let : Algebra L (IntermediateField.normalClosure K L (SeparableClosure K)) :=
+    normalClosure.algebra K L (SeparableClosure K)
+  have : FiniteDimensional L (IntermediateField.normalClosure K L (SeparableClosure K)) :=
+    Module.Finite.of_restrictScalars_finite K L _
+  have := IsGlobalField.of_finiteDimensional K
+    (IntermediateField.normalClosure K L (SeparableClosure K))
+  -- `N_{M/K} = N_{K'/K} ∘ N_{L/K'} ∘ N_{M/L}`
+  rintro _ ⟨x, rfl⟩
+  rw [← IdeleClassGroup.norm_norm K _ L, ← IdeleClassGroup.norm_norm K L K']
+  exact hN ⟨_, rfl⟩
 
 variable (K)
 
