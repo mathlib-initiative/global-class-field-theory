@@ -174,7 +174,9 @@ notes: |
   notices; 0 strict sites; pins OK: cft 79ff368, localClassFieldTheory 06df598, mathlib 6c9a0a0);
   `blueprint_dag_check.py --lean` OK (113 `\leanok` nodes = 44 reused + 69 proved in-repo; all 958
   `\leanok` names resolve, 676 in-repo axiom-clean); uses walk 0 real unreachable pairs; `#print axioms`
-  of the node's 27 names on the merged tree: all `[propext, Classical.choice, Quot.sound]`.
+  of the node's 27 names on the merged tree: all `[propext, Classical.choice, Quot.sound]`. Blueprint
+  PDF (`pdflatex print.tex`, twice): builds, no undefined reference; 174 overfull boxes = main's set
+  exactly (the node's statement reworded so that no long `\texttt` name ends a line).
 
   Notes for the consumers. gcft-170 (Shapiro): `localFactorRepIsoCoind` coinduces along the injective
   `Place.restrictGal v (Place.over L v)` (image `G_w`, `Place.range_restrictGal`), not along a

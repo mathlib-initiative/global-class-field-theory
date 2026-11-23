@@ -2525,15 +2525,15 @@ $\OO_{\sigma^{-1}w}$ into $\OO_w$ and $(\sigma x)^{-1}=\sigma(x^{-1})$
 Let $L/K$ be finite Galois with group $G$, $v$ a place of $K$ and $w\mid v$ (in Lean the chosen place
 \texttt{Place.over L v}). Then $J_L(v)\cong\mathtt{Rep.coind}\ \rho\ (L_w^\times)$, where $L_w^\times$
 is the $\Gal(L_w/K_v)$-module \texttt{Rep.ofAlgebraAutOnUnits $K_v$ $L_w$} and
-$\rho=\mathtt{Place.restrictGal}\colon\Gal(L_w/K_v)\to G$ is the injective restriction with image $G_w$
-(Theorem~\ref{thm:decomposition-equiv-local-galois}). For a finite place $w$ of $L$ over $v=w|_K$,
-$U_L(v)\cong\mathtt{Rep.coind}\ \rho\ (\OO_w^\times)$, where $\OO_w^\times$ is local-cft's
-\texttt{LocalField.integerUnitsRep $K_v$ $L_w$} and $\rho$ is the restriction
-$\Gal(L_w/K_v)\to G_w\subseteq G$ (\texttt{G\_w.subtype.comp (FinitePlace.restrictDecompositionGroup K w)}).
-Both isomorphisms are $x\mapsto\bigl(g\mapsto(gx)_w\bigr)$. (NSW VIII~\S1:
+$\rho\colon\Gal(L_w/K_v)\to G$ is the injective restriction \texttt{Place.restrictGal}, with image
+$G_w$ (Theorem~\ref{thm:decomposition-equiv-local-galois}). For a finite place $w$ of $L$ over
+$v=w|_K$, $U_L(v)\cong\mathtt{Rep.coind}\ \rho\ (\OO_w^\times)$, where $\rho$ is the restriction
+$\Gal(L_w/K_v)\to G_w\subseteq G$ and $\OO_w^\times$, the units of the integers of $L_w$, is
+local-cft's \texttt{LocalField.integerUnitsRep}. Both isomorphisms are
+$x\mapsto\bigl(g\mapsto(gx)_w\bigr)$. (NSW VIII~\S1:
 $I_K(\mathfrak p)=\Ind_G^{G_\mathfrak p}(K_\mathfrak p^\times)$, and likewise for the units
-$U_K(\mathfrak p)$; hard node 2 (a). Deviation: NSW induces from
-$G_\mathfrak p$, acting on $K_\mathfrak P^\times$ through $G_\mathfrak p\cong\Gal(K_\mathfrak P|k_\mathfrak p)$;
+$U_K(\mathfrak p)$; hard node 2 (a). Deviation: NSW induces from $G_\mathfrak p$, acting on
+$K_\mathfrak P^\times$ through $G_\mathfrak p\cong\Gal(K_\mathfrak P|k_\mathfrak p)$;
 here the coinduction is along the injective $\rho$ directly, which is the same as restricting along
 $G_w\cong\Gal(L_w/K_v)$ and then coinducing along $G_w\hookrightarrow G$; for finite $G$, coinduction
 is induction.)
