@@ -162,8 +162,10 @@ notes: |
   uses walk (reviewer + deep, `--decl` on each of the node's 10 names): every edge direct /
   same-node / reachable, 0 unreachable or unanchored from this node (the walk's overall FAIL is
   pre-existing: 7 \lean{} names that are not constants of the root environment,
-  IsCyclotomicExtension.* / IsDecompositionField / IsKrasner.krasner / Set.unit*); gate: see the
-  final commit.
+  IsCyclotomicExtension.* / IsDecompositionField / IsKrasner.krasner / Set.unit*);
+  `bash scripts/global-cft-gate.sh` on the merged tree (HEAD c35bb18): GLOBAL-CFT GATE PASS (11024
+  jobs, census 167 <= 167, AXIOM SWEEP PASS 2215 decls / 163 sorryAx (main @227eb54: 2198 / 164),
+  0 own-module warnings, 0 strict sites, pins OK).
   For the next tasks: gcft-209 (herbrand-idele-class) can use `herbrandG_sUnitsRep` directly;
   gcft-202 (herbrand-s-ideles) gets `groupCohomology.herbrandG_pi` (finite products of Reps) for the
   product over S.
