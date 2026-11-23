@@ -3723,4 +3723,7 @@ S38's and this entry does not repeat it.)*
   `(ZMod (2 ^ n))ˣ` the one by `⟨-1⟩`). → `TechDebt.md` **M60** (Part IV; numbered M57 on the reviewed HEAD `c3764f5`, whose Part IV ended at
   M56, with no collision with `main` @ `0b05893` then; **M60** since the gcft-264 worker's merge of `main` @ `91f45ed` after
   the review, where gcft-294, gcft-170 and gcft-174 had meanwhile taken M57, M58 and M59 — Part II of `TechDebt.md`, **Part IV M-numbers
-  are assigned on the merged tree …**).
+  are assigned on the merged tree …**). Merge-race re-review (2026-11-23, of the worker's merge commit `6630967`; verdict approve): the
+  S66 / M60 numbering confirmed collision-free on the merged tree (S63–S65 and M57–M59 are gcft-294's, gcft-170's and gcft-174's; no
+  duplicate S- or M-heading), the eight statements above still verbatim the module's (the Lean patch is byte-identical to the approved one;
+  `#print axioms` 23/23 clean re-run on the merged tree).
