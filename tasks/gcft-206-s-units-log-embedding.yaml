@@ -132,3 +132,10 @@ notes: |
     blueprint_dag_check.py --lean OK (884 leanok names, 261 NEW to-prove names none upstream);
     blueprint_uses_walk.py: 0 real unreachable pairs (its FAIL line is pre-existing on main: 7 \lean{}
     upstream names not constants of the root environment, e.g. IsKrasner.krasner, Set.unit).
+  - Synced with main @1c6c9db (gcft-147-decomposition-card) by merge 82caefe: conflicts only in
+    bookkeeping (upstream-suggestions index table: main's S11 row + this task's S12 row; SUMMARY.md and
+    .sorry-baseline regenerated after lake build on the merged tree: 201 = main's 204 - 3). Merged-tree
+    validation: lake build green (11012 jobs, 0 own-module warnings); GLOBAL-CFT GATE PASS (census
+    201 <= 201, AXIOM SWEEP 2038 decls / 211 sorryAx, 166 sorry notices, 0 strict, pins OK); the 8 names
+    of this task re-checked axiom-clean over the root import; blueprint_dag_check.py --lean OK (108
+    leanok nodes = 44 + 64, 886 leanok names, 260 NEW to-prove names none upstream).
