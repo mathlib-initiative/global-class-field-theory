@@ -39,6 +39,12 @@ local norms.
 
 ## Main statements
 
+* `IsGlobalField.AdeleRing.map_injective`, `IsGlobalField.AdeleRing.continuous_map`,
+  `IsGlobalField.AdeleRing.map_algebraMap`, `IsGlobalField.IdeleGroup.map_injective`,
+  `IsGlobalField.IdeleGroup.continuous_map`, `IsGlobalField.IdeleGroup.map_unitEmbedding`:
+  `𝔸_K → 𝔸_L` and `J_K → J_L` are injective, continuous and extend `K → L`; on the way
+  `IsGlobalField.Place.algebraMap_mem_integers_of_liesOver` (`K_v → L_w` maps `𝒪_v` into `𝒪_w`)
+  and `IsGlobalField.Place.tendsto_comap_cofinite` (`w ↦ w|_K` has finite fibres).
 * `IsGlobalField.AdeleRing.galAction_apply`, `IsGlobalField.AdeleRing.smul_apply`,
   `IsGlobalField.AdeleRing.continuous_galAction`,
   `IsGlobalField.IdeleGroup.galAction_principalSubgroup`: the Galois action.
@@ -62,7 +68,9 @@ This file formalises the first part of blueprint chapter `chap:idele-cohomology`
 `thm:idele-invariants`, `def:idele-class-ses`, `thm:idele-class-invariants`,
 `def:idele-norm-map`) and the node `def:idele-class-transition` of chapter `chap:formation-module`
 (placed here because chapters 2–5 already use the map `C_K → C_L`). All maps are explicit, with
-some proof obligations still open.
+some proof obligations still open. The embedding `𝔸_K → 𝔸_L` is written out componentwise, so
+that `AdeleRing.map_apply` holds by `rfl`; as a function it is Mathlib's
+`RestrictedProduct.mapAlong` along `w ↦ w|_K`, whence its continuity.
 
 The Galois action on `𝔸_L` is constructed explicitly, for any field extension `L / K` (no
 finiteness or global-field hypothesis is needed): `σ` acts by Mathlib's
@@ -103,12 +111,55 @@ namespace IsGlobalField
 
 variable (K L : Type) [Field K] [Field L] [Algebra K L]
 
+variable {K L} in
+/-- For finite places `w ∣ v`, the embedding `K_v → L_w` maps `𝒪_v` into `𝒪_w`: the valuation of
+`L_w` restricts to the `e(w|v)`-th power of that of `K_v`
+(`HeightOneSpectrum.adicCompletion.valued_liesOver` for the discrete valuation rings `A = v`,
+`B = w`), so `|x|_v ≤ 1` implies `|x|_w ≤ 1`. (NSW VIII §1, implicit: `𝒪_𝔭 ⊆ 𝒪_𝔓`.) -/
+-- blueprint: def:adele-map
+theorem FinitePlace.algebraMap_mem_integers_of_liesOver {v : FinitePlace K} {w : FinitePlace L}
+    [w.LiesOver v] {x : v.completion} (hx : x ∈ v.integers) :
+    algebraMap v.completion w.completion x ∈ w.integers := by
+  let := FinitePlace.algebraOfLiesOver v w
+  rw [IsDedekindDomain.HeightOneSpectrum.mem_adicCompletionIntegers] at hx ⊢
+  rw [← IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_liesOver K L
+    v.toHeightOneSpectrum w.toHeightOneSpectrum x]
+  exact pow_le_one₀ zero_le hx
+
+variable {K L} in
+/-- For places `w ∣ v`, the embedding `K_v → L_w` maps `𝒪_v` into `𝒪_w`:
+`FinitePlace.algebraMap_mem_integers_of_liesOver` at finite places, while `𝒪_w = L_w` at infinite
+places. (NSW VIII §1, implicit.) -/
+-- blueprint: def:adele-map
+theorem Place.algebraMap_mem_integers_of_liesOver [Algebra.IsAlgebraic K L] {v : Place K}
+    {w : Place L} [w.LiesOver v] {x : v.completion} (hx : x ∈ v.integers) :
+    algebraMap v.completion w.completion x ∈ w.integers := by
+  obtain ⟨rfl⟩ := ‹w.LiesOver v›
+  rcases w with w | w
+  · exact FinitePlace.algebraMap_mem_integers_of_liesOver (v := w.comap K) (w := w) hx
+  · trivial
+
+variable {K L} in
+/-- For `L / K` finite, the restriction of places `w ↦ w|_K` has finite fibres
+(`Place.finite_comap_eq`), so it tends to the cofinite filter along the cofinite filter: what holds
+at almost all places of `K` holds at the places of `L` over them, which are almost all places of
+`L`. (NSW VIII §1, implicit.) -/
+-- blueprint: def:adele-map
+theorem Place.tendsto_comap_cofinite [FiniteDimensional K L] :
+    Filter.Tendsto (Place.comap K : Place L → Place K) Filter.cofinite Filter.cofinite :=
+  .cofinite_of_finite_preimage_singleton fun v => (Place.finite_comap_eq v).to_subtype
+
 /-- The embedding `𝔸_K → 𝔸_L`, `(x_v)_v ↦ (x_{w|_K})_w`, componentwise the embeddings
-`K_v → L_w`: an injective continuous ring homomorphism extending `K → L`. (NSW VIII §1: "`I_k`
-naturally injects into `I_K`".) -/
+`K_v → L_w`: an injective continuous ring homomorphism extending `K → L`
+(`AdeleRing.map_injective`, `AdeleRing.continuous_map`, `AdeleRing.map_algebraMap`). An adèle of
+`K` is integral at almost all places `v`; its image is integral at the places of `L` over them
+(`Place.algebraMap_mem_integers_of_liesOver`), which are almost all places of `L`
+(`Place.tendsto_comap_cofinite`). (NSW VIII §1: "`I_k` naturally injects into `I_K`".) -/
 -- blueprint: def:adele-map
 def AdeleRing.map [FiniteDimensional K L] : AdeleRing K →+* AdeleRing L where
-  toFun x := ⟨fun w => algebraMap (w.comap K).completion w.completion (x (w.comap K)), sorry⟩
+  toFun x := ⟨fun w => algebraMap (w.comap K).completion w.completion (x (w.comap K)),
+    (Place.tendsto_comap_cofinite.eventually x.property).mono fun _ hx =>
+      Place.algebraMap_mem_integers_of_liesOver hx⟩
   map_one' := Subtype.ext <| funext fun w => map_one (algebraMap (w.comap K).completion _)
   map_mul' x y := Subtype.ext <| funext fun w =>
     map_mul (algebraMap (w.comap K).completion w.completion) (x (w.comap K)) (y (w.comap K))
@@ -116,10 +167,64 @@ def AdeleRing.map [FiniteDimensional K L] : AdeleRing K →+* AdeleRing L where
   map_add' x y := Subtype.ext <| funext fun w =>
     map_add (algebraMap (w.comap K).completion w.completion) (x (w.comap K)) (y (w.comap K))
 
+/-- `AdeleRing.map` componentwise: the `w`-component of the image of `x` is `x_{w|_K} ∈ K_{w|_K}`
+embedded in `L_w`. -/
+-- blueprint: def:adele-map
+@[simp]
+theorem AdeleRing.map_apply [FiniteDimensional K L] (x : AdeleRing K) (w : Place L) :
+    AdeleRing.map K L x w = algebraMap (w.comap K).completion w.completion (x (w.comap K)) :=
+  rfl
+
+/-- `𝔸_K → 𝔸_L` extends `K → L`: it sends the principal adèle of `x ∈ K` to the principal adèle of
+`x ∈ L`, componentwise because `K_v → L_w` extends `K → L`
+(`Place.algebraMap_completion_algebraMap`). (NSW VIII §1.) -/
+-- blueprint: def:adele-map
+theorem AdeleRing.map_algebraMap [IsGlobalField K] [IsGlobalField L] [FiniteDimensional K L]
+    (x : K) :
+    AdeleRing.map K L (algebraMap K (AdeleRing K) x) =
+      algebraMap L (AdeleRing L) (algebraMap K L x) :=
+  Subtype.ext <| funext fun w => Place.algebraMap_completion_algebraMap (w.comap K) w x
+
+/-- `𝔸_K → 𝔸_L` is continuous: it is Mathlib's `RestrictedProduct.mapAlong` along `w ↦ w|_K`
+(`Place.tendsto_comap_cofinite`) of the continuous embeddings `K_v → L_w`
+(`Place.continuousSMul_completion`), which map `𝒪_v` into `𝒪_w`, and such a map is continuous
+(`RestrictedProduct.mapAlong_continuous`). (NSW VIII §1, implicit.) -/
+-- blueprint: def:adele-map
+theorem AdeleRing.continuous_map [FiniteDimensional K L] : Continuous (AdeleRing.map K L) :=
+  RestrictedProduct.mapAlong_continuous (fun v : Place K => v.completion)
+    (fun w : Place L => w.completion) (Place.comap K) Place.tendsto_comap_cofinite
+    (fun w => algebraMap (w.comap K).completion w.completion)
+    (.of_forall fun _ _ hx => Place.algebraMap_mem_integers_of_liesOver hx)
+    fun w => continuous_algebraMap (w.comap K).completion w.completion
+
+/-- `𝔸_K → 𝔸_L` is injective: every place `v` of `K` has a place `w ∣ v` of `L`
+(`Place.exists_comap_eq`), and the field homomorphism `K_v → L_w` is injective. (NSW VIII §1:
+"`I_k` naturally injects into `I_K`".) -/
+-- blueprint: def:adele-map
+theorem AdeleRing.map_injective [FiniteDimensional K L] :
+    Function.Injective (AdeleRing.map K L) := by
+  refine (injective_iff_map_eq_zero _).2 fun x hx => Subtype.ext <| funext fun v => ?_
+  obtain ⟨w, rfl⟩ := Place.exists_comap_eq (L := L) v
+  exact (map_eq_zero_iff _ (algebraMap (w.comap K).completion w.completion).injective).1
+    (congrArg (fun y : AdeleRing L => y w) hx)
+
 /-- The embedding `J_K → J_L` of idèle groups. -/
 -- blueprint: def:adele-map
 def IdeleGroup.map [FiniteDimensional K L] : IdeleGroup K →* IdeleGroup L :=
   Units.map (AdeleRing.map K L).toMonoidHom
+
+/-- `J_K → J_L` is injective, as `𝔸_K → 𝔸_L` is (`AdeleRing.map_injective`). (NSW VIII §1:
+"`I_k` naturally injects into `I_K`".) -/
+-- blueprint: def:adele-map
+theorem IdeleGroup.map_injective [FiniteDimensional K L] :
+    Function.Injective (IdeleGroup.map K L) :=
+  Units.map_injective (AdeleRing.map_injective K L)
+
+/-- `J_K → J_L` is continuous for the unit-group topologies, as `𝔸_K → 𝔸_L` is
+(`AdeleRing.continuous_map`). -/
+-- blueprint: def:adele-map
+theorem IdeleGroup.continuous_map [FiniteDimensional K L] : Continuous (IdeleGroup.map K L) :=
+  Units.continuous_map (AdeleRing.continuous_map K L)
 
 end IsGlobalField
 
@@ -509,11 +614,23 @@ theorem IdeleClassGroup.shortComplex_shortExact [IsGlobalField L] :
     (IdeleClassGroup.shortComplex K L).ShortExact :=
   sorry
 
-/-- The transition map `C_K → C_L` induced by `J_K → J_L`. (NSW VIII §1: `C = lim C_K`.) -/
+/-- `J_K → J_L` maps principal idèles to principal idèles: the principal idèle of `x ∈ Kˣ` goes to
+that of `x ∈ Lˣ` (`AdeleRing.map_algebraMap`). (NSW VIII §1.) -/
+-- blueprint: def:adele-map
+theorem IdeleGroup.map_unitEmbedding [IsGlobalField K] [IsGlobalField L] [FiniteDimensional K L]
+    (x : Kˣ) :
+    IdeleGroup.map K L (IdeleGroup.unitEmbedding K x) =
+      IdeleGroup.unitEmbedding L (Units.map (algebraMap K L : K →* L) x) :=
+  Units.ext (AdeleRing.map_algebraMap K L x)
+
+/-- The transition map `C_K → C_L` induced by `J_K → J_L`, which maps `Kˣ` into `Lˣ`
+(`IdeleGroup.map_unitEmbedding`). (NSW VIII §1: `C = lim C_K`.) -/
 -- blueprint: def:adele-map
 def IdeleClassGroup.map [IsGlobalField K] [IsGlobalField L] [FiniteDimensional K L] :
     IdeleClassGroup K →* IdeleClassGroup L :=
-  QuotientGroup.map _ _ (IdeleGroup.map K L) sorry
+  QuotientGroup.map _ _ (IdeleGroup.map K L) <| by
+    rintro _ ⟨x, rfl⟩
+    exact ⟨Units.map (algebraMap K L : K →* L) x, (IdeleGroup.map_unitEmbedding K L x).symm⟩
 
 /-- The transition map `C_K → C_L` is injective (for `L / K` Galois, `C_K = C_L^{Gal(L/K)}`; in
 general pass to a Galois closure). -/

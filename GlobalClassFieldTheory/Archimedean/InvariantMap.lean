@@ -52,7 +52,10 @@ and restriction identities of local-cft's `LocalField.inv_inf`/`LocalField.inv_r
   `Real.eq_brauerAddEquiv`: `Br(ℝ) ≃+ (1/2)ℤ/ℤ` sends every nonzero class, also of every layer, to
   `1/2`, and is the unique such isomorphism; `Complex.isZero_tateProfinite_unitsRep_two`:
   `Br(ℂ) = 0`.
-* `NumberField.InfinitePlace.herbrandG_units`, `IsGlobalField.Place.herbrandG_units`.
+* `groupCohomology.herbrandG_ofAlgebraAutOnUnits_eq_natCard_groupCohomology_two`:
+  `h(Aut(E/F), Eˣ) = #H²(Aut(E/F), Eˣ)` for a finite extension with cyclic automorphism group;
+  `NumberField.InfinitePlace.herbrandG_units`, `IsGlobalField.Place.herbrandG_units`:
+  `h(Gal(L_w/K_v), L_wˣ) = [L_w : K_v]` at infinite places and at all places.
 * `Real.range_norm_complex`, `Real.index_range_norm_complex`: `N_{ℂ/ℝ}(ℂˣ) = ℝ_{>0}`, of index `2`.
 * `NumberField.InfinitePlace.char_normResidueMulEquiv_eq_inv_cup`: NSW (7.2.12) at infinite
   places, `χ((a, L_w/K_v)) = inv(a ∪ δχ)`; `NumberField.InfinitePlace.eq_normResidueMulEquiv`:
@@ -81,15 +84,18 @@ layer is `H²(Gal(ℂ/ℝ), ℂˣ)` along local-cft's `SeparableClosure.quotient
 for the class module `L_wˣ` of `Gal(L_w/K_v)` at the fundamental class `inv⁻¹(1/[L_w:K_v])`
 (`inv⁻¹(1/2)` for `ℂ/ℝ`), through the field-generic `ClassFieldTheory.unitsNormResidueMulEquiv`;
 `Gal(L_w/K_v)`, of order at most two, is its own abelianization
-(`Group.Abelianization.equivOfIsMulCommutative`). No `sorry` value remains in this file. Statements
+(`Group.Abelianization.equivOfIsMulCommutative`). The archimedean Herbrand quotient is computed
+without a case split: for a finite extension with cyclic automorphism group, periodicity and
+Hilbert 90 give `h = #Ĥ⁰ / #Ĥ⁻¹ = #H² / #H¹ = #H²`, and `inv` counts `H²`; at finite places
+local-cft's `LocalField.herbrandG_units` applies. No `sorry` value remains in this file. Statements
 over a place `w` of `L` above a place `v` of `K` use the classes
 `NumberField.InfinitePlace.LiesOver` and `IsGlobalField.Place.LiesOver`, so that towers of
 completions carry scalar-tower structures.
 
 ## References
 
-* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (3.1.3), (3.1.6),
-  (7.1.4), (7.2.12), (7.2.17), (8.1.10)
+* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (1.7.1), (3.1.3),
+  (3.1.6), (6.2.1), (7.1.1), (7.1.4), (7.2.12), (7.2.17), (8.1.10)
 
 ## Tags
 
@@ -475,17 +481,60 @@ theorem inv_res {K' : Type} [Field K'] [Algebra K K'] [Algebra K' L] [IsScalarTo
       ← map_nsmul, qmodHom, QuotientAddGroup.mk'_apply, eq_comm, QuotientAddGroup.eq_zero_iff]
     exact ⟨1, by norm_num⟩
 
+/-- **The Herbrand quotient of the units of a cyclic extension is the order of `H²`**: for a finite
+extension `E / F` with cyclic automorphism group, `h(Aut(E/F), Eˣ) = #H²(Aut(E/F), Eˣ)`. By the
+periodicity of the Tate cohomology of a cyclic group (CFT_clean's
+`groupCohomology.tateCohomology_periodic_iso`; NSW (1.7.1)), `Ĥ⁰ ≅ Ĥ² = H²` and
+`Ĥ⁻¹ ≅ Ĥ¹ = H¹`, which is trivial by Hilbert's Satz 90 (`groupCohomology.H1ofAutOnUnitsUnique`;
+NSW (6.2.1)). `E / F` need not be Galois. (The field-generic step of the Herbrand quotient
+computations in the proof of NSW (7.1.1) and in (7.2.17).) -/
+-- blueprint: thm:arch-herbrand
+theorem _root_.groupCohomology.herbrandG_ofAlgebraAutOnUnits_eq_natCard_groupCohomology_two
+    (F E : Type) [Field F] [Field E] [Algebra F E] [FiniteDimensional F E] [IsCyclic Gal(E/F)] :
+    letI := IsCyclic.commGroup (α := Gal(E/F))
+    groupCohomology.herbrandG (Rep.ofAlgebraAutOnUnits F E) =
+      Nat.card (groupCohomology (Rep.ofAlgebraAutOnUnits F E) 2) := by
+  let := IsCyclic.commGroup (α := Gal(E/F))
+  obtain ⟨σ, hσ⟩ := IsCyclic.exists_generator (α := Gal(E/F))
+  -- CFT_clean's Tate API binds `Fintype` through `Fintype.ofFinite`
+  let : Fintype Gal(E/F) := Fintype.ofFinite _
+  set A := Rep.ofAlgebraAutOnUnits F E
+  -- periodicity: `Ĥ² ≅ Ĥ⁰` and `Ĥ¹ ≅ Ĥ⁻¹`
+  obtain ⟨e2⟩ := groupCohomology.tateCohomology_periodic_iso _ σ hσ
+    (groupCohomology.span_chi0 σ hσ) A 0 1
+  obtain ⟨e1⟩ := groupCohomology.tateCohomology_periodic_iso _ σ hσ
+    (groupCohomology.span_chi0 σ hσ) A (-1) 1
+  -- in positive degrees Tate cohomology is group cohomology
+  have h0 : Nat.card (tateCohomology A 0) = Nat.card (groupCohomology A 2) :=
+    Nat.card_congr
+      (e2.symm ≪≫ TateCohomology.tateCohomologyIsoGroupCohomology A 2).toLinearEquiv.toEquiv
+  -- Hilbert 90: `Ĥ⁻¹ ≅ Ĥ¹ = H¹ = 0`
+  have h1 : Nat.card (tateCohomology A (-1)) = 1 :=
+    (Nat.card_congr (e1.symm ≪≫
+      TateCohomology.tateCohomologyIsoGroupCohomology A 1).toLinearEquiv.toEquiv).trans
+      (Nat.card_unique (α := groupCohomology.H1 A))
+  rw [groupCohomology.herbrandG, h0, h1, Nat.cast_one, div_one]
+
 /-- **Archimedean Herbrand quotients**: for infinite places `w ∣ v` with `L_w / K_v` cyclic,
 `h(Gal(L_w/K_v), L_wˣ) = [L_w : K_v]` (`2` for `ℂ/ℝ`, `1` for the trivial extension). (NSW (7.1.1)
-proof, (7.2.17).) -/
+proof, (7.2.17).)
+
+`h = #H²(Gal(L_w/K_v), L_wˣ)`
+(`groupCohomology.herbrandG_ofAlgebraAutOnUnits_eq_natCard_groupCohomology_two`: `Ĥ⁰ ≅ Ĥ² = H²`
+and `Ĥ⁻¹ ≅ Ĥ¹ = H¹ = 0`), and the archimedean invariant map
+`inv : H² ≃+ (1/[L_w:K_v])ℤ/ℤ ≅ ℤ/[L_w:K_v]` counts `H²`. -/
 -- blueprint: thm:arch-herbrand
 theorem herbrandG_units (v : InfinitePlace K) (w : InfinitePlace L) [w.LiesOver v] :
     letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
     ∀ [FiniteDimensional v.Completion w.Completion] [IsCyclic Gal(w.Completion/v.Completion)],
       letI := IsCyclic.commGroup (α := Gal(w.Completion/v.Completion))
       groupCohomology.herbrandG (Rep.ofAlgebraAutOnUnits v.Completion w.Completion) =
-        Module.finrank v.Completion w.Completion :=
-  sorry
+        Module.finrank v.Completion w.Completion := by
+  let := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
+  intro _ _
+  rw [groupCohomology.herbrandG_ofAlgebraAutOnUnits_eq_natCard_groupCohomology_two,
+    Nat.card_congr ((inv v w).toEquiv.trans
+      (cyclicTargetAddEquivZMod Module.finrank_pos.ne').toEquiv), Nat.card_zmod]
 
 end NumberField.InfinitePlace
 
@@ -1148,13 +1197,31 @@ theorem inv_res {K' : Type} [Field K'] [Algebra K K'] [Algebra K' L] [IsScalarTo
 /-- **Local Herbrand quotients at all places**: for a place `w ∣ v` of a finite Galois extension of
 global fields with `L_w / K_v` cyclic (e.g. `L / K` cyclic), `h(Gal(L_w/K_v), L_wˣ) = [L_w : K_v]`
 (`LocalField.herbrandG_units` at finite places, `NumberField.InfinitePlace.herbrandG_units` at
-infinite places). (NSW (7.1.1) proof, (7.2.17).) -/
+infinite places). (NSW (7.1.1) proof, (7.2.17).)
+
+After substituting `v := w|_K`, a case split: at a finite place `L_w / K_v` is an extension of
+nonarchimedean local fields (`FinitePlace.instIsNonarchimedeanLocalFieldCompletion`, with `L` a
+global field by `IsGlobalField.of_finiteDimensional`, and
+`FinitePlace.instValuativeExtensionCompletion`), Galois by `FinitePlace.isGalois_completion`, so
+local-cft's `LocalField.herbrandG_units` applies; at an infinite place `L_w / K_v` is finite
+(`finiteDimensional_completion_of_liesOver`) and `NumberField.InfinitePlace.herbrandG_units`
+applies. -/
 -- blueprint: thm:arch-herbrand
 theorem herbrandG_units [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] (v : Place K)
     (w : Place L) [w.LiesOver v] [IsCyclic Gal(w.completion/v.completion)] :
     letI := IsCyclic.commGroup (α := Gal(w.completion/v.completion))
     groupCohomology.herbrandG (Rep.ofAlgebraAutOnUnits v.completion w.completion) =
-      Module.finrank v.completion w.completion :=
-  sorry
+      Module.finrank v.completion w.completion := by
+  obtain ⟨rfl⟩ := ‹w.LiesOver v›
+  rcases w with w | w
+  · have := IsGlobalField.of_finiteDimensional K L
+    have := FinitePlace.isGalois_completion K w
+    have : IsCyclic Gal(w.completion/(w.comap K).completion) := ‹_›
+    exact LocalField.herbrandG_units (w.comap K).completion w.completion
+  · let := AbsoluteValue.Completion.algebraOfLiesOver (w.comap (algebraMap K L)).val w.val
+    have := NumberField.InfinitePlace.finiteDimensional_completion_of_liesOver
+      (w.comap (algebraMap K L)) w
+    have : IsCyclic Gal(w.Completion/(w.comap (algebraMap K L)).Completion) := ‹_›
+    exact NumberField.InfinitePlace.herbrandG_units (w.comap (algebraMap K L)) w
 
 end IsGlobalField.Place
