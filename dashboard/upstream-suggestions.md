@@ -660,7 +660,13 @@ pinned Mathlib `6c9a0a07`.
   `Ideal.ramificationIdx_eq_of_isGaloisGroup`). All three are stated on the intrinsic places and ride with S14. PR-time
   adjustment: drop the unused explicit binder `(_h : (w.comap K).IsUnramifiedIn L)` of `isArithFrobAt_frobenius` (kept here,
   `_`-prefixed, because the blueprint pins it; `NumberField.arithFrobAt_eq_frobenius` supplies it through the helper — after
-  the drop it no longer needs the helper, which stays as the bridge `Algebra.IsUnramifiedAt` ⇒ `IsUnramifiedIn`).
+  the drop it no longer needs the helper, which stays as the bridge `Algebra.IsUnramifiedAt` ⇒ `IsUnramifiedIn`). *Reviewer, gcft-150
+  review (2026-11-23): `#print axioms` on the four names re-run (`/tmp/gcft150-review/Axioms.lean`, 4/4 clean); the header diff of the
+  module against `main` is exactly the 9 instance-binder drops + the `_h` rename + the helper; the `_h` is unused for the reason the
+  bullet gives — `IsArithFrobAt.arithFrobAt` (Mathlib `RingTheory/Frobenius.lean` l. 268) holds at every prime with finite residue
+  field — so the PR-time drop is a strengthening, not a repair; the pinned shape is kept in-repo (`TechDebt.md` Part II, the `_h`
+  rule, third instance). `thm:frobenius-compare` is the first node whose kernel closure reaches local-cft's `Unramified/Basic.lean`
+  (18 constants around `LocalField.frobenius`; marker-free at the reached constants).*
 - **Retires here.** `thm:decomposition-restrict`, `thm:decomposition-card` (retired at gcft-147),
   `thm:decomposition-equiv-local-galois` (retired at gcft-148), `thm:frobenius-compare` (retired at gcft-150);
   `thm:arch-galois` (retired at gcft-152).
