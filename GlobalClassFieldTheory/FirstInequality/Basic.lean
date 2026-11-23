@@ -66,6 +66,13 @@ quotient map `J_L → C_L`, and it is short exact as soon as `J_L = Lˣ J_{L,S}`
 (`IdeleGroup.exists_finset_mul_sIdelesOver_eq_top`, from
 `IdeleGroup.exists_finset_mul_sIdeles_eq_top` for `L`).
 
+The Herbrand quotient of `C_L` is computed on the `S`-unit sequence for one explicit finite `S`:
+a place of `K` (to make `S` nonempty, as the `S`-unit lattice needs), a set `S₀` with
+`J_L = Lˣ J_{L,S}` for `S ⊇ S₀`, the archimedean places and the places ramified in `L` (the
+hypotheses of the two Herbrand quotients). The Herbrand quotients of `L_Sˣ` and `J_{L,S}` are
+defined, so CFT_clean's `groupCohomology.herbrandG_mul` (two of three) makes `h(G, C_L)` defined and
+multiplicative, and `h(G, C_L) = n` is cancellation in `ℚ` by the nonzero `∏_{v ∈ S} n_v`.
+
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (8.1.1); the proof
@@ -267,14 +274,61 @@ theorem IdeleGroup.exists_finset_mul_sIdelesOver_eq_top [IsGlobalField L] [Finit
       (IdeleGroup.mem_sIdeles.1 hx w fun h ↦ hw (hS (Finset.mem_image_of_mem _ h)))) _
 
 /-- **Herbrand quotient of the idèle class group**: for `L / K` cyclic of degree `n`,
-`h(G, C_L) = n`. (Proof of NSW (8.1.1), not in NSW.) -/
+`h(G, C_L) = n` (in particular `h(G, C_L)` is defined). (Proof of NSW (8.1.1), not in NSW.)
+
+Take a finite set `S` of places of `K` containing a place `v₀` (a global field has one,
+`Place.instNonempty`), a finite set `S₀` with `J_L = Lˣ J_{L,S}` for all `S ⊇ S₀`
+(`IdeleGroup.exists_finset_mul_sIdelesOver_eq_top`), the archimedean places (finitely many,
+`finite_infinitePlace`) and the places ramified in `L` (finitely many,
+`FinitePlace.finite_setOf_not_isUnramifiedIn`). Then `0 → L_Sˣ → J_{L,S} → C_L → 0` is short
+exact (`IdeleClassGroup.sUnitsShortComplex_shortExact`), `h(G, J_{L,S}) = ∏_{v ∈ S} n_v`
+(`IdeleGroup.herbrandG_sIdelesRep`) and `h(G, L_Sˣ) = (∏_{v ∈ S} n_v) / n`
+(`herbrandG_sUnitsRep`), both defined. So `h(G, C_L)` is defined and
+`∏_{v ∈ S} n_v = (∏_{v ∈ S} n_v) / n · h(G, C_L)` (CFT_clean's `groupCohomology.herbrandG_mul`),
+whence `h(G, C_L) = n`, as `∏_{v ∈ S} n_v ≠ 0`. -/
 -- blueprint: thm:herbrand-idele-class
 theorem IdeleClassGroup.herbrandG_eq_finrank [IsGlobalField K] [IsGlobalField L]
     [FiniteDimensional K L] [IsGalois K L] [IsCyclic Gal(L/K)] :
     letI := IsCyclic.commGroup (α := Gal(L/K))
     groupCohomology.HerbrandGDefined (IdeleClassGroup.galRep K L) ∧
-      groupCohomology.herbrandG (IdeleClassGroup.galRep K L) = Module.finrank K L :=
-  sorry
+      groupCohomology.herbrandG (IdeleClassGroup.galRep K L) = Module.finrank K L := by
+  let := IsCyclic.commGroup (α := Gal(L/K))
+  -- `S = {v₀} ∪ S₀ ∪ S_∞ ∪ Ram(L/K)`: `S ≠ ∅`, `J_L = Lˣ J_{L,S}`, and `S` contains the
+  -- archimedean and the ramified places
+  obtain ⟨v₀⟩ := Place.instNonempty K
+  obtain ⟨S₀, hS₀⟩ := IdeleGroup.exists_finset_mul_sIdelesOver_eq_top K L
+  have := finite_infinitePlace K
+  have hSfin : ({v₀} ∪ ↑S₀ ∪ infinitePlaces K ∪
+      Sum.inl '' {v : FinitePlace K | ¬ v.IsUnramifiedIn L} : Set (Place K)).Finite :=
+    (((Set.finite_singleton v₀).union S₀.finite_toSet).union (Set.finite_range _)).union
+      ((FinitePlace.finite_setOf_not_isUnramifiedIn K).image _)
+  set S := hSfin.toFinset
+  have hS₀S : S₀ ⊆ S := fun v hv ↦ hSfin.mem_toFinset.2
+    (Set.mem_union_left _ (Set.mem_union_left _ (Set.mem_union_right _ hv)))
+  have hS₁ : infinitePlaces K ⊆ S := fun v hv ↦ hSfin.mem_toFinset.2
+    (Set.mem_union_left _ (Set.mem_union_right _ hv))
+  have hS₂ (v : FinitePlace K) (hv : ¬ v.IsUnramifiedIn L) : Sum.inl v ∈ S :=
+    hSfin.mem_toFinset.2 (Set.mem_union_right _ (Set.mem_image_of_mem _ hv))
+  have hS₃ : S.Nonempty := ⟨v₀, hSfin.mem_toFinset.2
+    (Set.mem_union_left _ (Set.mem_union_left _ (Set.mem_union_left _ rfl)))⟩
+  -- `h(G, J_{L,S}) = ∏_{v ∈ S} n_v` and `h(G, L_Sˣ) = (∏_{v ∈ S} n_v) / n`, both defined
+  obtain ⟨hJ, hJS⟩ := IdeleGroup.herbrandG_sIdelesRep K L S hS₁ hS₂
+  obtain ⟨hU, hUS⟩ := herbrandG_sUnitsRep K L S hS₁ hS₃
+  -- `h` is multiplicative on the short exact sequence `0 → L_Sˣ → J_{L,S} → C_L → 0`
+  obtain ⟨σ, hσ⟩ := IsCyclic.exists_generator (α := Gal(L/K))
+  obtain ⟨-, -, hC, hmul⟩ := groupCohomology.herbrandG_mul (groupCohomology.chi0 σ hσ) σ hσ
+    (groupCohomology.span_chi0 σ hσ)
+    (IdeleClassGroup.sUnitsShortComplex_shortExact K L S (hS₀ S hS₀S)) (Or.inl ⟨hU, hJ⟩)
+  refine ⟨hC, ?_⟩
+  have hmul' : groupCohomology.herbrandG (IdeleGroup.sIdelesRep K L S) =
+      groupCohomology.herbrandG (sUnitsRep K L S) *
+        groupCohomology.herbrandG (IdeleClassGroup.galRep K L) := hmul
+  -- `∏_{v ∈ S} n_v = (∏_{v ∈ S} n_v) / n · h(G, C_L)` with `∏_{v ∈ S} n_v ≠ 0` and `n ≠ 0`
+  have hP : ∏ v ∈ S, (Module.finrank v.completion (Place.over L v).completion : ℚ) ≠ 0 :=
+    Finset.prod_ne_zero_iff.2 fun v _ ↦ Nat.cast_ne_zero.2 Module.finrank_pos.ne'
+  rw [hJS, hUS, div_mul_eq_mul_div, eq_div_iff (Nat.cast_ne_zero.2 Module.finrank_pos.ne')]
+    at hmul'
+  exact (mul_left_cancel₀ hP hmul').symm
 
 /-- **The first inequality**: for `L / K` cyclic of degree `n`, `n ∣ #Ĥ⁰(G, C_L)`. (NSW (8.1.1),
 `i = 0`, one inequality; proof not in NSW.) -/
