@@ -93,8 +93,8 @@ notes: |
   Quot.sound] by `#print axioms` for all 20 names of the node, and by the gate's kernel sweep). No
   sorryAx at all — the pending gateway upstream/local-cft/0001 is NOT reached (the one place where
   instance search would go through it is named around, see below). Statement unchanged (verbatim:
-  `CompactSpace (absValueOne K)` for `(K : Type*) [Field K] [IsGlobalField K]`). Census 255 -> 254
-  (-1, the target; Foundations.IdeleNorm 1 -> 0). No strict marker, no soft change/convert, no
+  `CompactSpace (absValueOne K)` for `(K : Type*) [Field K] [IsGlobalField K]`). Census -1, the
+  target (Foundations.IdeleNorm 1 -> 0; 255 -> 254 on main @ 5b3436a, 253 -> 252 on main @ 65b527a). No strict marker, no soft change/convert, no
   seam, no annotation, no dependency proposal.
 
   ROUTE — a documented deviation from the blueprint sketch (Fujisaki's lemma by Blichfeldt for the
@@ -164,9 +164,9 @@ notes: |
   is pre-existing: 7 upstream \lean{} names not in the probe environment, 5 aux-cache artifacts of
   other nodes). blueprint_dag_check --lean OK (90 \leanok nodes = 36 upstream + 54 in-repo, 508
   in-repo names axiom-clean; its info line def:global-ramification / def:global-dirichlet-density is
-  pre-existing and unrelated). Blueprint PDF (latexmk from a /tmp copy): 58 pages, 0 errors, 0
-  undefined references, 160 overfull boxes (main's 162; the old node's two are gone, the new text
-  adds none).
+  pre-existing and unrelated). Blueprint PDF (latexmk from a /tmp copy, merged tree): 58 pages, 0
+  errors, 0 undefined references, 162 overfull boxes = main's 162 (a first wording with the texttt
+  names in the italic statement added 5; reworded).
 
   Upstream suggestions: new S48 (index row + section) for the four Mathlib-shaped lemmas
   (RestrictedProduct.isCompact_forall_mem, Units.isCompact_setOf_val_mem_and_val_inv_mem,
