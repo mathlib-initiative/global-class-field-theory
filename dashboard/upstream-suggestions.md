@@ -71,6 +71,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S51 | Almost all primes are unramified: for a finite extension `B / A` of Dedekind domains with separable fraction fields, only finitely many height-one primes of `B` are ramified over `A` (`IsDedekindDomain.HeightOneSpectrum.finite_setOf_not_isUnramifiedAt`: they divide the nonzero different ideal; proof ready) | `RingTheory/DedekindDomain/Different` (next to `dvd_differentIdeal_iff`; needs the new import `RingTheory/DedekindDomain/Factorization` for `Ideal.finite_factors`) | nothing sorried; the Mathlib-shaped core of `thm:almost-all-unramified` (`IsGlobalField.FinitePlace.finite_setOf_not_isUnramifiedIn`, proved at gcft-151, axiom-clean, gateway-free; PR = move) | proposed (→ `TechDebt.md` **M42**, numbered M41 at the gcft-151 review, 2026-11-23, **M42** since the gcft-151 worker's merge with `main` @ `75c38fe` after the approval, where the gcft-325 review had meanwhile taken M41; filed by the gcft-151 worker, 2026-11-23, on `main` @ `01db45a` + gcft-151 as S49, S50 since the worker's merge with `main` @ `e5f6962`, where gcft-124 had meanwhile taken S49, **S51** since the worker's merge with `main` @ `75c38fe`, where gcft-325 had meanwhile taken S50 — the branch commit `f89c4a5` message ("upstream suggestion S49"), "S50" in the commits `e72ff18`/`37383ef`, in the gcft-151 Part III entry of `TechDebt.md` and in its review verdict, and "M41" in that verdict, mean this row (the gcft-151 task notes record the renumbering); import-minimal `module` probe with two imports, 0 warnings, axiom-clean, re-run by the reviewer at `6c9a0a07` (`/tmp/gcft151-review/probe/S50a.lean`); `exact?` under `import Mathlib` fails on the `IsUnramifiedAt` and the `ramificationIdx ≠ 1` forms — a genuine gap; the node's five Lean names `#print axioms`-clean by the reviewer) |
 | S52 | Open subgroups of `K_wˣ` at an infinite place contain the identity component: every `x > 0` at a real place, all of `K_wˣ ≅ ℂˣ` at a complex place (`NumberField.InfinitePlace.Completion.mem_of_isOpen`; proof ready) | `NumberTheory/NumberField/Completion/InfinitePlace` (with the imports `Analysis/Complex/Convex` for `PathConnectedSpace ℂˣ` and, through S50, `Topology/Instances/NNReal/Lemmas`) | nothing sorried; the archimedean step of `NumberField.Modulus.exists_congruenceSubgroup_le` (`thm:congruence-subgroups-basis`, proved at gcft-334; PR = move, after S50) | proposed (→ `TechDebt.md` **M43**, numbered at the gcft-334 review, 2026-11-23 — M42 on the reviewed HEAD `e9b4918`, whose `main` @ `75c38fe` had M41 as its latest, **M43** since the reviewer's merge of `main` @ `77eae64`, where gcft-151's merge-race merge had meanwhile taken S51 and M42; filed by the gcft-334 worker, 2026-11-23, on `main` @ `75c38fe` + gcft-334 as S51, **S52** since that merge — the "S51" / "M42" tokens in the gcft-334 task notes, its commit messages and its ledger commit `23f5c68` mean this row; the import-minimal `module` probe and the `exact?` gaps under `import Mathlib` run by the worker, the `module` probe (three imports + S50 restated, `/tmp/gcft334-review/S51.lean`: 0 warnings, axiom-clean) and the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07`, see the S52 section) |
 | S53 | Norms along a base change and on finite products: `N_{E/F}(x) = N_{L/K}(x)` when the images of a `K`-basis of `L` span `E` over `F` and `[E : F] = [L : K]` (`Algebra.norm_algebraMap_eq_of_span_eq_top`); the norm on a finite product of algebras is the product of the norms (`Algebra.norm_pi`), from the dependent block diagonal determinant (`LinearMap.det_piMap`, `Matrix.det_blockDiagonal'`); local norms preserve the integers (`HeightOneSpectrum.adicCompletion.norm_mem_adicCompletionIntegers`; proofs ready) | `LinearAlgebra/Matrix/Block` (next to `Matrix.BlockTriangular.det_fintype`), `LinearAlgebra/Determinant` (next to `LinearMap.det_pi`), `RingTheory/Norm/Defs` (next to `Algebra.norm_eq_matrix_det`; with `LinearAlgebra/Dimension/OrzechProperty`), `RingTheory/DedekindDomain/AdicValuation/…` (with S10) | `def:idele-norm-map` (sorry-free and `\leanok` since gcft-180: `IsGlobalField.IdeleGroup.norm`, `IdeleGroup.norm_unitEmbedding`, `IdeleClassGroup.norm`) | proposed (→ `TechDebt.md` **M44**, numbered at the gcft-180 review, 2026-11-23, on the merged tree = the reviewed HEAD `f379647` + the reviewer's merge `3893546` of `main` @ `1c6c9db`, whose latest is M43; filed by the gcft-180 worker, 2026-11-23, on `main` @ `d6963b1` + gcft-180; import-minimal `module` probes and `exact?` gaps under `import Mathlib` run by the worker, the six-lemma `module` probe (`/tmp/gcft180-review/S53.lean`: 0 warnings, 6/6 axiom-clean) and the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07`; see the S53 section) |
+| S54 | `0 → W → A → A ⧸ W → 0` is short exact for a subrepresentation `W` of `A : Rep k G` (`Rep.subtype_comp_mkQ`, `Rep.shortExact_subtype_mkQ`; proofs ready) | `RepresentationTheory/Rep/Basic` (next to `Rep.subtype` / `Rep.mkQ`; with the imports `Algebra/Homology/ShortComplex/ModuleCat`, `…/ShortExact`) | nothing sorried; the short exact sequence of `groupCohomology.herbrandG_quotient_of_finite` (`thm:herbrand-s-units`, proved at gcft-208; PR = move) | proposed |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -2732,3 +2733,41 @@ S38's and this entry does not repeat it.)*
   (`LinearAlgebra/Matrix/Determinant/Basic.lean:639`) and `LinearMap.det_pi` (`LinearAlgebra/Determinant.lean:381`), and nothing named
   `norm_pi` / `norm_prod` under `RingTheory/Norm`; all 17 `\lean{}` names of `def:idele-norm-map` `#print axioms`-clean on the reviewed HEAD
   and on the merged tree. The Mathlib PR for (a) should also re-derive the non-dependent `det_blockDiagonal` from `det_blockDiagonal'`.
+
+### S54 — `0 → W → A → A ⧸ W → 0` is short exact for a subrepresentation *(filed by the gcft-208 worker, 2026-11-23, on `main` @ `271cc83` + gcft-208)*
+- **Target.** `Mathlib/RepresentationTheory/Rep/Basic.lean`, namespace `Rep`, after `Rep.subtype` / `Rep.mkQ`
+  (the file needs the imports `Mathlib.Algebra.Homology.ShortComplex.ModuleCat` and
+  `Mathlib.Algebra.Homology.ShortComplex.ShortExact`, or the lemmas go in a small new file
+  `RepresentationTheory/Rep/ShortExact.lean`).
+- **Statement.** Verbatim from `GlobalClassFieldTheory/FirstInequality/SUnitsHerbrand.lean` (proved, axiom-clean,
+  0 warnings):
+  ```lean
+  theorem Rep.subtype_comp_mkQ {k G : Type*} [CommRing k] [Monoid G] (A : Rep k G)
+      (W : Submodule k A) (hW : ∀ g, W ≤ W.comap (A.ρ g)) : A.subtype W hW ≫ A.mkQ W hW = 0
+  theorem Rep.shortExact_subtype_mkQ {k G : Type*} [CommRing k] [Monoid G] (A : Rep k G)
+      (W : Submodule k A) (hW : ∀ g, W ≤ W.comap (A.ρ g)) :
+      (ShortComplex.mk _ _ (A.subtype_comp_mkQ W hW)).ShortExact
+  ```
+  The `Rep` form of `LinearMap.exact_subtype_mkQ` (`Algebra/Exact/Basic.lean`): exactness is reflected by the
+  faithful `forget₂ (Rep k G) (ModuleCat k)` and checked by `ShortComplex.moduleCat_exact_iff`; mono and epi by
+  `Rep.mono_iff_injective`, `Rep.epi_iff_surjective`. Stated over an arbitrary commutative ring `k` on purpose: over
+  `ℤ`, instance synthesis on the carrier of `A.subrepresentation W hW` finds `AddCommGroup.toIntModule` rather than
+  the representation's own `Module ℤ` structure (not definitionally equal for an abstract `A`), so the `ℤ`-instance
+  of e.g. `Representation.IntertwiningMap.ext` does not apply — the generic statement specialises to `ℤ` without
+  any synthesis.
+- **Not already in Mathlib.** At `6c9a0a07`: `Rep.subtype`, `Rep.mkQ`, `Rep.subrepresentation`, `Rep.quotient`
+  (`RepresentationTheory/Rep/Basic.lean`) come with no exactness statement; the `ShortExact` occurrences under
+  `RepresentationTheory/` are about functors applied to short exact sequences (`Rep.Res`, the Tate, group cohomology
+  and group homology long exact sequences). Under `import Mathlib`, `exact?` fails on both statements (worker probe
+  `/tmp/gcft208/probe/gap.lean`, not committed).
+- **Retires here.** Nothing sorried: the short exact sequence `0 → W → A → A ⧸ W → 0` of
+  `groupCohomology.herbrandG_quotient_of_finite` (`h(A) = h(A ⧸ W)` for finite `W`), used by
+  `IsGlobalField.exists_isZLattice_herbrandG_sUnitsRep_mul` to pass from `L_Sˣ × ℤ` to the lattice
+  `λ(L_Sˣ) ⊕ ℤ(1, …, 1)` (`thm:herbrand-s-units`, proved at gcft-208). The companion general lemmas of the same node
+  (`groupCohomology.herbrandG_pi`, `herbrandG_quotient_of_finite`, `herbrandG_prod`) are CFT_clean-shaped (pure
+  Herbrand-quotient algebra on CFT_clean's `herbrandG`; spec brief §4) and get no S-entry.
+- **Status.** proposed. Import-minimal `module` probe (worker, 2026-11-23, `lake env lean -DmaxSynthPendingDepth=3
+  -Dweak.linter.mathlibStandardSet=true`, the declarations verbatim): elaborates over
+  `Mathlib.RepresentationTheory.Rep.Basic` + `Mathlib.Algebra.Homology.ShortComplex.ModuleCat` +
+  `Mathlib.Algebra.Homology.ShortComplex.ShortExact` (`/tmp/gcft208/probe/S54.lean`): 0 warnings, `#print axioms`
+  `[propext, Classical.choice, Quot.sound]`.
