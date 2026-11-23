@@ -1205,16 +1205,93 @@ Theorem~\ref{thm:nf-adele-ring-equiv}, which is built from the same two ingredie
 
 \begin{theorem}[$C_K^0$ is compact]
 \label{thm:idele-class-one-compact}
-\lean{IsGlobalField.IdeleClassGroup.compactSpace_absValueOne}
+\lean{IsGlobalField.IdeleClassGroup.compactSpace_absValueOne,
+  IsGlobalField.IdeleGroup.exists_forall_exists_mem_sUnits_abs_log_le,
+  IsGlobalField.IdeleGroup.abs_log_normalizedAbs_le,
+  IsGlobalField.IdeleGroup.normalizedAbs_le_of_abs_log_le,
+  IsGlobalField.IdeleGroup.sum_log_normalizedAbs, IsGlobalField.IdeleGroup.log_normalizedAbs_mul,
+  IsGlobalField.IdeleGroup.log_normalizedAbs_inv,
+  IsGlobalField.IdeleGroup.normalizedAbs_apply_ne_zero,
+  IsGlobalField.AdeleRing.isCompact_setOf_forall_normalizedAbs_le,
+  IsGlobalField.AdeleRing.finite_setOf_algebraMap_mem,
+  IsGlobalField.Place.isCompact_setOf_normalizedAbs_le,
+  IsGlobalField.Place.mem_integers_of_normalizedAbs_le_one,
+  IsGlobalField.FinitePlace.isCompact_setOf_normalizedAbs_le,
+  IsGlobalField.FinitePlace.isClosed_setOf_normalizedAbs_le,
+  IsGlobalField.FinitePlace.normalizedAbs_le_one_iff,
+  IsGlobalField.FinitePlace.one_lt_natCard_residueField,
+  RestrictedProduct.isCompact_forall_mem, Units.isCompact_setOf_val_mem_and_val_inv_mem,
+  IsZLattice.of_finrank_eq, ZLattice.exists_forall_exists_norm_sub_le}
 \uses{def:idele-norm, thm:product-formula}
+\leanok
 For a global field, $C_K^0$ is compact. (NSW VIII~\S1 before (8.1.25), citing other texts; proof not
-in NSW.)
+in NSW.) On the way: for a finite nonempty set $S\supseteq\Sinf$ of places there is $M\ge0$ such
+that every $S$-id\`ele $\beta$ of absolute value $1$ has
+$\lvert\log\lvert(\beta x^{-1})_v\rvert_v\rvert\le M$ at all $v\in S$ for some $S$-unit $x$
+(\texttt{IdeleGroup.exists\_forall\_exists\_mem\_sUnits\_abs\_log\_le}); the closed balls
+$\{x\in K_v:\lvert x\rvert_v\le c\}$ are compact (\texttt{Place.isCompact\_setOf\_normalizedAbs\_le}),
+hence so are the boxes $\{a\in\Ad_K:\lvert a_v\rvert_v\le c_v\text{ for all }v\}$ with $c_v\le1$
+for almost all $v$ (\texttt{AdeleRing.isCompact\_setOf\_forall\_normalizedAbs\_le}); and a compact
+subset of $\Ad_K$ contains only finitely many elements of $K$
+(\texttt{AdeleRing.finite\_setOf\_algebraMap\_mem}). The general facts used, stated in the
+namespaces Mathlib would use: in a restricted product $\prod'_i(R_i,A_i)$, the elements with
+$a_i\in B_i$ for all $i$ form a compact set if every $B_i$ is compact and $B_i\subseteq A_i$ for
+almost all $i$ (\texttt{RestrictedProduct.isCompact\_forall\_mem}); the units $u$ of a Hausdorff
+topological monoid with $u,u^{-1}$ in a compact set form a compact set
+(\texttt{Units.isCompact\_setOf\_val\_mem\_and\_val\_inv\_mem}); a discrete subgroup of full rank
+of a finite-dimensional real vector space is a lattice (\texttt{IsZLattice.of\_finrank\_eq}); and
+every vector lies within a bounded distance of a lattice
+(\texttt{ZLattice.exists\_forall\_exists\_norm\_sub\_le}).
 \end{theorem}
 \begin{proof}
-\uses{thm:adele-discrete-cocompact, thm:idele-topology}
-Fujisaki: there is a compact $W\subseteq\Ad_K$ such that every id\`ele $\alpha$ of absolute value $1$
-has $\alpha W\cap K^\times\ne\emptyset$ (Minkowski/Blichfeldt with the Haar measure of $\Ad_K/K$);
-then $J_K^0=K^\times\cdot(J_K^0\cap\{\alpha:\alpha,\alpha^{-1}\in W\cdot W\})$, a compact set.
+\uses{thm:adele-discrete-cocompact, thm:idele-topology, thm:s-unit-theorem,
+  thm:idele-class-finite-index-S, def:s-ideles, def:s-units, thm:adic-locally-compact,
+  thm:global-valuation-subring-dvr, def:place, def:infinite-place}
+\leanok
+The classical proof by the $S$-unit theorem. Take a finite nonempty $S\supseteq\Sinf$ with
+$J_K=K^\times J_{K,S}$ (Theorem~\ref{thm:idele-class-finite-index-S}); then $C_K^0$ is the image of
+the $S$-id\`eles of absolute value $1$. Fix $v_0\in S$ and let
+$\ell(\beta)=(\log\lvert\beta_v\rvert_v)_{v\in S\smallsetminus\{v_0\}}\in\R^{S\smallsetminus\{v_0\}}$.
+For an $S$-id\`ele $\beta$ of absolute value $1$, $\lvert\beta_v\rvert_v=1$ outside $S$ and
+$\sum_{v\in S}\log\lvert\beta_v\rvert_v=\log\lvert\beta\rvert=0$, so a bound
+$\lVert\ell(\beta)\rVert\le M$ gives $\lvert\log\lvert\beta_v\rvert_v\rvert\le\#S\cdot M$ at all
+$v\in S$, including $v_0$. The principal id\`ele of an $S$-unit $x$ is such an $\beta$ (product
+formula, Theorem~\ref{thm:product-formula}); if $\lVert\ell(x)\rVert\le1$, then $x$ lies in the
+compact box of ad\`eles with $\lvert a_v\rvert_v\le e^{\#S}$ on $S$ and $\lvert a_v\rvert_v\le1$
+outside $S$, which contains only finitely many elements of $K$, as $K$ is discrete
+(Theorem~\ref{thm:adele-discrete-cocompact}) and hence closed in the Hausdorff $\Ad_K$
+(Theorem~\ref{thm:idele-topology}). So $L=\ell(K_S^\times)$ is a discrete subgroup of
+$\R^{S\smallsetminus\{v_0\}}$, and $\ell$ has finite kernel on $K_S^\times$, which is finitely
+generated of rank $\#S-1$ (Theorem~\ref{thm:s-unit-theorem}): $L$ has rank
+$\#S-1=\dim\R^{S\smallsetminus\{v_0\}}$, so it is a lattice (the real span of a discrete subgroup has
+dimension its rank), and every vector of $\R^{S\smallsetminus\{v_0\}}$ is within $R=\sum_i\lVert
+b_i\rVert$ of $L$, for a basis $b$ of $L$ (subtract the integer parts of the coordinates). For an
+$S$-id\`ele $\beta$ of absolute value $1$ choose $x\in K_S^\times$ with
+$\lVert\ell(\beta)-\ell(x)\rVert\le R$: then $\beta x^{-1}$ and its inverse lie in the compact box
+$W$ of ad\`eles with $\lvert a_v\rvert_v\le e^{\#S\cdot R}$ on $S$ and $\lvert a_v\rvert_v\le1$
+outside $S$. The id\`eles $u$ with $u,u^{-1}\in W$ form a compact subset $E$ of $J_K$
+($u\mapsto(u,u^{-1})$ is a closed embedding $J_K\to\Ad_K\times\Ad_K^{\mathrm{op}}$), the id\`eles of
+absolute value $1$ a closed subset $N$, and $C_K^0$ is the image of the compact set $E\cap N$.
+
+\emph{Balls and boxes.} At a finite place, $\{\lvert x\rvert_v\le c\}$ is closed (the valuation is
+locally constant away from $0$) and lies in $t\OO_v$ for some $t\in K_v$ with
+$\lvert t\rvert_v=q_v^n\ge c$ ($q_v=\#\kappa(v)>1$, Theorem~\ref{thm:global-valuation-subring-dvr}),
+the image of the compact $\OO_v$ (Theorem~\ref{thm:adic-locally-compact}); at an infinite place
+$w$, $\{\lVert x\rVert^{m_w}\le c\}$ is closed and lies in the closed ball of radius $\max(c,1)$,
+compact as $K_w$ embeds isometrically onto a closed subset of $\C$. A box $\prod_vB_v$ with $B_v$
+compact and $B_v\subseteq\OO_v$ for almost all $v$ is compact in the restricted product: it is the
+image of the compact box of the restricted product along the principal filter of
+$\{v:B_v\subseteq\OO_v\}$, which carries the product topology. (At a finite place the
+topological-ring structure of $K_v$ is named explicitly: it is also reached through the
+local-field instance of Theorem~\ref{thm:adic-is-local-field}, which the proof must not use.)
+
+Deviation from the first sketch (Fujisaki's lemma: a compact $W\subseteq\Ad_K$ with
+$\alpha W\cap K^\times\ne\emptyset$ for every id\`ele $\alpha$ of absolute value $1$, by Blichfeldt's
+principle for the Haar measure of $\Ad_K/K$, and then
+$J_K^0=K^\times\cdot(J_K^0\cap\{\alpha:\alpha,\alpha^{-1}\in W\cdot W\})$): the $S$-unit theorem and
+the finiteness of the class group replace the Haar measure of $\Ad_K$ and its scaling
+$\mu(\alpha E)=\lvert\alpha\rvert\mu(E)$ by id\`eles, which Mathlib does not provide for restricted
+products.
 \end{proof}
 
 \begin{theorem}[Splitting off the absolute value]
