@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-203-s-units-rep
 title: "Ch4 First inequality: S-units of L as a Gal(L/K)-representation"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-129-s-units
@@ -75,4 +75,65 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 5 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 5 in 1 declaration(s).
+
+  Worker session 2026-11-23 (detached HEAD at main @75c38fe; merged main @77eae64 before finishing) — COMPLETE.
+  The five listed sorries are gone: `IsGlobalField.sUnitsRep` is sorry-free and axiom-clean (`#print axioms`:
+  propext, Classical.choice, Quot.sound — on the branch and on the merged tree). Signature byte-identical to the
+  scaffold's; the data is unchanged (`smul := fun σ x ↦ ⟨σ • (x : Lˣ), _⟩`, the `letI` + `Rep.ofMulDistribMulAction`
+  shape of pin taxonomy (i) kept); only the five proof terms are filled. Census 231 -> 226 on the branch (delta -5);
+  230 (main @77eae64) - 5 = 225 on the merged tree. Strict debt 0 -> 0, soft 0 added (no `change`/`convert`/`erw`/
+  `set_option`/seam; no annotation needed); no import added; no dependency proposal.
+
+  Route (the task's: `L_Sˣ` is `Gal(L/K)`-stable because the places over `S` are permuted):
+  - Membership: new helper `IsGlobalField.smul_mem_sUnits` (directly above its user): for `σ ∈ Gal(L/K)` and any set
+    `T` of places of `L` with `σ T ⊆ T`, `σ` maps `sUnits L T` into itself. At a finite place `w ∉ T`, the place
+    `σ⁻¹ w` is not in `T` (else `w = σ σ⁻¹ w ∈ T`), so `mem_sUnits` (gcft-129) gives `x, x⁻¹ ∈ σ⁻¹ • w` as valuation
+    subrings, and `ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem` turns that into `σ x, σ x⁻¹ ∈ w`. The
+    place `σ⁻¹ • Sum.inl w` is named by a `let u : Place L := .inl w` (the `Place`-is-a-`def`-over-`Sum` quirk, Part II:
+    `σ⁻¹ • (Sum.inl w : Place L)` does not elaborate, the ascription being lost); `σ⁻¹ • u` is then definitionally
+    `Sum.inl ⟨σ⁻¹ • w.val, _⟩`, the finite place `mem_sUnits` wants (`isDiscreteValuationRing_pointwise_smul`,
+    gcft-141). `open scoped Pointwise in` on that one declaration only. For `T = {w | w.comap K ∈ S}` the hypothesis
+    is `Place.comap_smul` (gcft-141), passed as `((Place.comap_smul σ w).symm ▸ hw : (σ • w).comap K ∈ S)` (a type
+    ascription, since `▸` cannot see `Place.comap K (σ • w)` inside the `setOf` membership).
+  - The four action axioms: `Subtype.ext` of `one_smul`, `mul_smul`, `smul_mul'`, `smul_one` in `Lˣ` (Mathlib's
+    `AlgEquiv` action `σ • x = Units.map σ x`; subgroup coercions are definitional).
+  - Pin: `IsGlobalField.coe_toMul_sUnitsRep_ρ_apply` (`rfl`; name and shape mirror local-cft's
+    `LocalField.coe_toMul_integerUnitsRep_ρ_apply`): `↑(toMul ((sUnitsRep K L S).ρ σ x)) = σ • ↑(toMul x)` in `Lˣ`, so
+    downstream users (gcft-204's `isIntertwining'` fields, gcft-208) never unfold the local instance. Checked from a
+    `module` scratch with `public import` (the downstream compilation mode): the inclusion
+    `sUnitsRep K L S ⟶ Rep.ofAlgebraAutOnUnits K L` intertwines by `rfl`, and the pin works under `rw`/`simp only`.
+
+  Blueprint `def:s-units-rep`: `\lean{}` += `IsGlobalField.smul_mem_sUnits`, `IsGlobalField.coe_toMul_sUnitsRep_ρ_apply`
+  (every declaration written for the node is anchored `-- blueprint: def:s-units-rep`, sorry-free or not); `\leanok`
+  on the statement and on a NEW `proof` environment (the node had none) describing the route; statement `\uses` +=
+  `def:place-action` (`Place.comap`, `Place.comap_smul`, `Place.instMulAction` occur in the def body) and
+  `def:galois-units-rep` (`Rep.ofMulDistribMulAction`), both previously reachable-only through
+  `def:idele-galois-action` (that edge is kept). `blueprint/src/print.tex` declares U+03C1 (`ρ`) for the
+  `\texttt` name, next to the existing U+03C3; the PDF builds (`latexmk -pdf print.tex`, scratch copy) with the
+  same 15 pre-existing hyperref warnings as HEAD. Module docstring: Main statements lists the two new declarations,
+  Implementation notes one sentence on the restricted action.
+
+  Downstream `\leanok` sweep (Part II, "A proof can complete a node it does not own"): the backward kernel closure
+  of the three declarations among project constants is {`IdeleClassGroup.sUnitsShortComplex`,
+  `…sUnitsShortComplex_shortExact`, `herbrandG_sUnitsRep`} plus the node's own constants — all three still textually
+  sorried (gcft-204, gcft-208), so no other node changes status; the `--lean` info line lists the same five pre-existing
+  ready nodes as `main`. Pending-upstream clause: moot — gcft-113's gateway landed at the 2026-11-23 pin bump, and the
+  node's kernel closure (23 611 constants) reaches no CFT_clean (0) or local-cft (0) constant and no `sorryAx`; own
+  constants in `Galois.PlacesOver` 20, `FirstInequality.SUnitsHerbrand` 11, `Foundations.SIdeles` 5,
+  `Foundations.Place` 3 (positive controls in the same session: `FinitePlace.instIsNonarchimedeanLocalFieldCompletion`
+  -> 43 508 constants, 14 local-cft; the sorried `herbrandG_sUnitsRep` -> `sorryAx` true). Inherited debt: 0.
+
+  Validation on the branch (before the merge): `lake build` green (11002 jobs, 0 own-module warnings, 178 sorry
+  notices = 179 - 1); gate PASS (census 226 <= 226, AXIOM SWEEP 1933 decls / 223 sorryAx = main's 1925 / 224 + 8 new
+  constants (the two theorems, `sUnitsRep._proof_n` and a simp auxiliary) - 1 (`sUnitsRep`)). `#lint` (all 15 default
+  linters) in `GlobalClassFieldTheory.FirstInequality.SUnitsHerbrand`: 0 errors in 7 declarations.
+  Merged tree (main @77eae64 + gcft-203; merge 9f611c1, conflicts only in the two generated files, regenerated /
+  re-set): `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (11012 jobs, census 225 <= 225, dashboard fresh,
+  aggregator OK, AXIOM SWEEP PASS 1938 decls / 222 sorryAx, anchoring OK, naming OK, 0 own-module warnings, 177 sorry
+  notices, 0 strict, pins cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0); `python3
+  scripts/blueprint_dag_check.py --lean` OK (100 `\leanok` nodes = 43 + 57; 822 `\leanok` names = 277 reused + 545
+  in-repo, axiom-clean); `python3 scripts/blueprint_uses_walk.py`: unreachable node pairs 5 (0 real, 5 aux-cache
+  artifacts) = main's standing five, its FAIL line the pre-existing 7 upstream names absent from the probe; `--decl`
+  on the three names: every edge same-node / direct / reachable-only; `--deep` 74 (68 real, 6 artifacts) as on main,
+  none involving `def:s-units-rep`.
