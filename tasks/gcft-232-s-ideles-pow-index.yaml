@@ -178,3 +178,35 @@ notes: |
     OK, naming lint OK, 0 own-module warnings (138 `declaration uses sorry` notices), 0 strict sites,
     pins cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0); `blueprint_dag_check.py --lean`
     OK (125 \leanok nodes = 44 + 81; 1050 \leanok names axiom-clean).
+  - MERGE-RACE REVISION (after the approval, revision feedback for worktree_000100): the orchestrator's
+    merge of the approved tip 17fd211 (the reviewed fe919a9 + the review's ledger commit) into main @
+    636fc23 stopped on a TechDebt.md content conflict. Merged main @ 16bd07f
+    (gcft-171-local-units-unramified-trivial, gcft-195-arch-herbrand, gcft-240-idele-class-base-change +
+    their worker merges, notes, review-merge and ledger commits) as ONE merge commit; main moved twice
+    during the session, so two in-progress merges (against 636fc23 and 3a581eb, both gated to PASS on
+    their trees, census 155) were discarded unpublished and the merge redone with the same scripted
+    resolution. No .lean conflict (main's Lean: IdeleCohomology/LocalFactors.lean, upstream of
+    Chevalley.lean and downstream of AdeleRing.lean, and SecondInequality/Basic.lean, downstream of
+    Chevalley.lean; no name clash with the moved lemmas); the Lean patch against main is byte-identical
+    (cmp of the two diffs). dashboard/SUMMARY.md and scripts/.sorry-baseline conflicted (main 154,
+    branch 156) and were regenerated / re-set on the merged tree after lake build: 153 = 154 - 1 (the
+    SUMMARY diff against main is exactly this task's: total 154 -> 153, SecondInequality.Chevalley 9 ->
+    8; at the two discarded attempts they had auto-merged silently to the wrong 156). content.tex,
+    upstream-suggestions.md and main's Lean and task files auto-merged (checked: each diff is exactly
+    one side's). TechDebt.md by the union rule (Part II; a worker edit confined to the conflict
+    resolution and a labelled merge entry): main's gcft-240 Last-synced paragraph kept verbatim + a
+    labelled worker Sync addendum; the frontier row = main's with the review's edits re-applied (153;
+    SecondInequality 14 in 3 modules, both sides' corrections of the stale 18 (4) recorded); the
+    proposals paragraph = main's re-sync with the review's sync inserted in time order; Part III =
+    main's entries (gcft-171, gcft-195 x5, gcft-240), the gcft-232 review entry, then a labelled merge
+    entry (not a review) ending with the superseded gcft-232 sync verbatim. Union checked by script
+    against HEAD and MERGE_HEAD (all 2055 blocks of main kept byte-identical and in order but 3: the
+    mirror table, the proposals paragraph, M43 with the review's parenthetical; all 1982 of the branch
+    but 4: the moved sync, the mirror table, the dependency table, the proposals paragraph). Merged
+    tree: `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (11024 jobs, census 153 <= 153,
+    dashboard fresh, aggregator OK, AXIOM SWEEP 2320 decls / 155 sorryAx = main's 2309 / 156 + 11 - 1,
+    anchoring OK, naming lint OK, 0 own-module warnings (135 notices), 0 strict sites, pins OK); #print
+    axioms 9/9 [propext, Classical.choice, Quot.sound] (the node's 3 names, the 2 moved lemmas,
+    gcft-171's 2, gcft-240's 2; positive control sorryAx); `blueprint_dag_check.py --lean` OK (128
+    \leanok nodes = 44 + 84; 1085 \leanok names axiom-clean); uses walk 5 pairs (0 real), --decl on the
+    5 names 0 unreachable / 0 unanchored. Status stays complete.
