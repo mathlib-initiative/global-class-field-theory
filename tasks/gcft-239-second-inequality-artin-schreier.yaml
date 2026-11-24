@@ -226,6 +226,24 @@ notes: |
      GLOBAL-CFT GATE PASS (census 104 <= 104, AXIOM SWEEP 2689 decls / 114 sorryAx, 0 own-module
      warnings, 0 strict, pins OK); blueprint_dag_check --lean OK (174 NEW names of to-prove nodes
      realised in-repo, none upstream); tend-task verify tasks valid.
+     Synced with main @ 8ba5ccd (gcft-269 + ledger; clean merge, no conflict): merged tree lake
+     build OK, dashboard regenerated / baseline re-set (103 = main's; this task moves neither),
+     GLOBAL-CFT GATE PASS (census 103 <= 103, AXIOM SWEEP 2693 decls / 113 sorryAx, 0 own-module
+     warnings, 0 strict, pins OK).
+
+  STATUS AFTER SESSION 1: open (blocked). What remains: the one listed sorry,
+  `IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_charP`, unchanged (statement correct,
+  Q1). It is out of reach without new function-field infrastructure: (A) the Artin-Schreier
+  reciprocity law sum_v [x, b)_v = 0 (Schmid's residue formula + the residue theorem; not
+  obtainable from thm:sum-inv-zero-cyclic, which is downstream of the second inequality) and
+  (B) the global duality R = V for Artin-Schreier classes (Riemann's inequality or Weil's adelic
+  duality) — Q3, Q4. Neither, nor differentials/residues/Riemann-Roch for function fields, exists
+  in Mathlib, CFT_clean, local-cft or this repo. Landed: the corrected blueprint route
+  (\notready, statement unchanged), the proved first step
+  exists_pow_sub_self_mem_range_adjoin_eq_top_of_isCyclic (+ S70), depends_on += gcft-211,
+  gcft-229. Next step for the operator: decide the route of Q6 ((i) residues or (ii) a
+  Riemann-Roch layer) and file the infrastructure nodes/tasks; this task then becomes the
+  assembly N7 (the Artin-Schreier form of Chevalley's count, worked out in the node's proof).
   Q6 Route recommendation and decomposition for follow-up work. status: SETTLED.
      Recommendation (for the operator/reviewer; no task filed by this session, as the choice
      between (i) and (ii) below is a design decision for the blueprint owner):
