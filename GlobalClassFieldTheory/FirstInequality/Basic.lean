@@ -39,7 +39,8 @@ quotients) and `h(L_Sˣ) = (∏_{v ∈ S} n_v) / n` (the `S`-unit lattice). Henc
   `IsGlobalField.IdeleClassGroup.natCard_tateCohomology_zero`: `#Ĥ⁰(G, C_L) = [C_K : N_{L/K} C_L]`
   for `L / K` finite Galois, and `IsGlobalField.IdeleClassGroup.map_norm_eq_prod_automorphisms`:
   `N_{L/K}` followed by `C_K → C_L` is the norm `x ↦ ∏_σ σ x` of the `G`-module `C_L`.
-* `IsGlobalField.IdeleClassGroup.range_norm_ne_top_of_isCyclic`.
+* `IsGlobalField.IdeleClassGroup.range_norm_ne_top_of_isCyclic`: `N_{L/K} C_L ≠ C_K` for `L / K`
+  cyclic with `L ≠ K`.
 
 ## Implementation notes
 
@@ -90,6 +91,8 @@ isomorphism `C_L^G ≅ C_K` (`IdeleClassGroup.galRepInvariantsEquiv`), which car
 The Tate cohomology groups of the statements use Mathlib's `Fintype` instance on `Gal(L/K)`,
 CFT_clean's Tate API `Fintype.ofFinite`; the two are equal (`Fintype` is a subsingleton), which
 `groupCohomology.herbrandG_eq_natCard_div_natCard` and a rewrite by `Subsingleton.elim` bridge.
+The corollary `IdeleClassGroup.range_norm_ne_top_of_isCyclic` is the norm-index form read at
+index `1` (`Subgroup.index_eq_one`): `C_K` itself has index `1 < [L : K]` for `L ≠ K`.
 
 ## References
 
@@ -472,11 +475,18 @@ theorem IdeleClassGroup.finrank_le_index_norm [IsGlobalField K] [IsGlobalField L
   exact Nat.le_of_dvd (Nat.pos_of_ne_zero (Nat.cast_ne_zero.1 (div_ne_zero_iff.1 h).1))
     (IdeleClassGroup.finrank_dvd_natCard_tateCohomology_zero K L)
 
-/-- For `L ≠ K` cyclic over `K`, `N_{L/K} C_L ≠ C_K`. (Used in NSW (8.1.15).) -/
+/-- For `L ≠ K` cyclic over `K`, `N_{L/K} C_L ≠ C_K`. (Used in NSW (8.1.15), whose proof needs
+only the first inequality.)
+
+If `N_{L/K} C_L = C_K`, its index is `1` (`Subgroup.index_eq_one`), and the first inequality
+`[C_K : N_{L/K} C_L] ≥ [L : K]` (`IdeleClassGroup.finrank_le_index_norm`) gives `[L : K] ≤ 1`; as
+`[L : K] ≥ 1` (`Module.finrank_pos`), `[L : K] = 1`, i.e. `L = K`. -/
 -- blueprint: thm:first-inequality-corollaries
 theorem IdeleClassGroup.range_norm_ne_top_of_isCyclic [IsGlobalField K] [IsGlobalField L]
     [FiniteDimensional K L] [IsGalois K L] [IsCyclic Gal(L/K)] (h : Module.finrank K L ≠ 1) :
     (IdeleClassGroup.norm K L).range ≠ ⊤ :=
-  sorry
+  -- `N_{L/K} C_L = C_K` would give `1 ≤ [L : K] ≤ [C_K : N_{L/K} C_L] = 1`
+  fun htop ↦ h (le_antisymm ((IdeleClassGroup.finrank_le_index_norm K L).trans_eq
+    (Subgroup.index_eq_one.2 htop)) Module.finrank_pos)
 
 end IsGlobalField
