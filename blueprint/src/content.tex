@@ -4572,7 +4572,12 @@ which refers to other texts for (8.1.1).)
   LocalField.artinSchreierSymbol_apply_norm_eq_one_of_pow_sub_eq,
   LocalField.artinSchreierSymbol_apply_norm_eq_one_of_apply_eq_one, LocalField.addVal_norm,
   LocalField.trace_algebraMap_residueField, LocalField.artinSchreierSymbol_norm_eq_of_apply_eq,
-  LocalField.artinSchreierSymbol_norm_of_not_dvd_inertiaDeg}
+  LocalField.artinSchreierSymbol_norm_of_not_dvd_inertiaDeg,
+  Finset.exists_mem_prod_one_add_mul_eq, LocalField.valuation_lt_one_of_addVal_eq_one,
+  LocalField.artinSchreierSymbol_inv_one_add_mul, LocalField.valuation_trace_le_one,
+  LocalField.exists_norm_one_add_mul_eq_add_trace_mul, LocalField.residue_trace_of_isUnramified,
+  LocalField.artinSchreierSymbol_norm_of_isUnramified, LocalField.valuativeExtension_of_isScalarTower,
+  LocalField.splits_X_pow_card_pow_inertiaDeg_sub_X, LocalField.artinSchreierSymbol_norm}
 \uses{thm:first-inequality, def:local-kummer, thm:idele-norm-image, thm:ff-units,
   thm:idele-class-finite-index-S}
 If $K$ has characteristic $p$ and $L/K$ is cyclic of degree $p$, then $[C_K:N_{L/K}C_L]\le p$. (NSW
@@ -4633,16 +4638,19 @@ $\inv_{F_U/F_\top}(\mathrm{res}\,u_{F_U/K})=\inv_{F_U/K}(u_{F_U/K})$, $F_\top\co
 \texttt{finiteRec} is transported (CFT\_clean's \texttt{rec\_naturality\_square}, the class of the
 cocycle being all that matters); finally Frobenius moves the root $\beta$ of
 $X^p-X-c$ by $\Tr(\bar c)$ ($\beta^q-\beta=\sum_{i<f}c^{p^i}$). From (U): (i) norm
-functoriality $[b,y)_E=[b,N_{E/F}y)_F$ for $E/F$ finite separable and $b\in F$: the composite
+functoriality $[b,y)_E=[b,N_{E/F}y)_F$ for $E/F$ finite and $b\in F$: the composite
 kills $\ker[b,\cdot)_E$ (norms in towers; proved,
 \texttt{LocalField.artinSchreierSymbol\_apply\_norm\_eq\_one\_of\_apply\_eq\_one}), so it is
 $\lambda_b[b,\cdot)_E$, $\lambda_b$ is independent of $b$ by additivity (proved,
 \texttt{MonoidHom.eq\_of\_ker\_le\_of\_apply\_eq}), and $\lambda=1$ by evaluating at $b=c\in\OO_F$,
 $y=\pi_E$ if $p\nmid f(E/F)$ (proved, \texttt{LocalField.artinSchreierSymbol\_norm\_of\_not\_dvd\_inertiaDeg},
-with $v_F(N_{E/F}y)=f\,v_E(y)$), at $b=\pi_F^{-1}$, $y=1+c\pi_F$ if $p\nmid e(E/F)$ (with $[z,z)=0$ for
-$z=\pi_F^{-1}+c$, $N(1+c\pi_F)\in(1+\Tr_{E/F}(c)\pi_F)(1+\pi_F^2\OO_F)$ and
-$\Tr_{E/F}(c)\equiv e\Tr_{\kappa_E/\kappa_F}(\bar c)$), and in general through the maximal
-unramified subextension; (ii) $\sum_v[b,b-\alpha)_v=\deg(\operatorname{div}(b-\alpha))
+with $v_F(N_{E/F}y)=f\,v_E(y)$), at $b=\pi_F^{-1}$, $y=1+c\pi_F$ if $E/F$ is unramified (proved,
+\texttt{LocalField.artinSchreierSymbol\_norm\_of\_isUnramified}: $[\pi^{-1},1+c\pi)=\Tr(\bar c)$ by
+$[z,z)=0$ for $z=\pi^{-1}+c$, $N(1+c\pi_F)\in(1+\Tr_{E/F}(c)\pi_F)(1+\pi_F^2\OO_F)$ by expanding
+$\prod_\sigma(1+\sigma(c)\pi_F)$, and $\Tr_{E/F}(c)\equiv\Tr_{\kappa_E/\kappa_F}(\bar c)$ as
+$\Gal(E/F)\cong\Gal(\kappa_E/\kappa_F)$), and in general through the unramified extension of
+degree $f(E/F)$, the splitting field of $X^{q^f}-X$, which embeds into $E$ (proved,
+\texttt{LocalField.artinSchreierSymbol\_norm}); (ii) $\sum_v[b,b-\alpha)_v=\deg(\operatorname{div}(b-\alpha))
 \Tr_{\F_p(\alpha)/\F_p}(\alpha)=0$ for a constant $\alpha$ ($[b-\alpha,b-\alpha)_v=0$ at every place,
 (U), product formula); (iii) $\sum_w[b,x)_w=\sum_v[b,N_{K/k}x)_v$ for $K/k$ finite separable and
 $b\in k$, by (i); (iv) hence $\sum_v[b,P(b))_v=0$ for $P\in\F_p[X]$ irreducible ($P(b)$ is a product
