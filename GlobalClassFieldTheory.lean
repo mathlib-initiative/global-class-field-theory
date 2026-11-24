@@ -46,6 +46,7 @@ public import GlobalClassFieldTheory.IdealTheoretic.CongruenceSubgroup
 public import GlobalClassFieldTheory.IdealTheoretic.HilbertClassField
 public import GlobalClassFieldTheory.IdealTheoretic.KroneckerWeber
 public import GlobalClassFieldTheory.IdealTheoretic.Modulus
+public import GlobalClassFieldTheory.IdeleCohomology.BaseChange
 public import GlobalClassFieldTheory.IdeleCohomology.GaloisAction
 public import GlobalClassFieldTheory.IdeleCohomology.LocalFactors
 public import GlobalClassFieldTheory.IdeleCohomology.SIdelesCohomology

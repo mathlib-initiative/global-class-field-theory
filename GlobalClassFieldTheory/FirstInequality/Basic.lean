@@ -6,6 +6,7 @@ Authors: Global Class Field Theory contributors
 module
 
 public import GlobalClassFieldTheory.FirstInequality.SUnitsHerbrand
+public import GlobalClassFieldTheory.IdeleCohomology.BaseChange
 public import GlobalClassFieldTheory.IdeleCohomology.SIdelesCohomology
 
 /-!
@@ -34,7 +35,10 @@ quotients) and `h(L_Sˣ) = (∏_{v ∈ S} n_v) / n` (the `S`-unit lattice). Henc
   `IsGlobalField.IdeleGroup.unitEmbedding_mem_sIdelesOver_iff`: `L_Sˣ = Lˣ ∩ J_{L,S}`.
 * `IsGlobalField.IdeleClassGroup.herbrandG_eq_finrank`: `h(G, C_L) = n`.
 * `IsGlobalField.IdeleClassGroup.finrank_dvd_natCard_tateCohomology_zero`,
-  `IsGlobalField.IdeleClassGroup.finrank_le_index_norm`: the first inequality.
+  `IsGlobalField.IdeleClassGroup.finrank_le_index_norm`: the first inequality; on the way
+  `IsGlobalField.IdeleClassGroup.natCard_tateCohomology_zero`: `#Ĥ⁰(G, C_L) = [C_K : N_{L/K} C_L]`
+  for `L / K` finite Galois, and `IsGlobalField.IdeleClassGroup.map_norm_eq_prod_automorphisms`:
+  `N_{L/K}` followed by `C_K → C_L` is the norm `x ↦ ∏_σ σ x` of the `G`-module `C_L`.
 * `IsGlobalField.IdeleClassGroup.range_norm_ne_top_of_isCyclic`.
 
 ## Implementation notes
@@ -73,10 +77,24 @@ hypotheses of the two Herbrand quotients). The Herbrand quotients of `L_Sˣ` and
 defined, so CFT_clean's `groupCohomology.herbrandG_mul` (two of three) makes `h(G, C_L)` defined and
 multiplicative, and `h(G, C_L) = n` is cancellation in `ℚ` by the nonzero `∏_{v ∈ S} n_v`.
 
+The first inequality is read off `#Ĥ⁰(G, C_L) / #Ĥ⁻¹(G, C_L) = h(G, C_L) = n`
+(`groupCohomology.herbrandG_eq_natCard_div_natCard`): the quotient is nonzero, so are both orders,
+and `#Ĥ⁰(G, C_L) = n · #Ĥ⁻¹(G, C_L)`. For the norm-index form, `#Ĥ⁰(G, C_L)` is identified
+with `[C_K : N_{L/K} C_L]` for every finite Galois `L / K`
+(`IdeleClassGroup.natCard_tateCohomology_zero`) through CFT_clean's `Ĥ⁰(G, A) ≅ A^G / N_G A`
+(`TateCohomology.tateCohomologyIsoNormQuotient`, `TateCohomology.cokernelTateToNorm0`) and the
+isomorphism `C_L^G ≅ C_K` (`IdeleClassGroup.galRepInvariantsEquiv`), which carries `N_G C_L` onto
+`N_{L/K} C_L` because `N_G = ∏_σ σ` is `N_{L/K}` followed by `C_K → C_L`
+(`IdeleClassGroup.map_norm_eq_prod_automorphisms`, the case `K' = L` of the corestriction formula
+`IdeleClassGroup.norm_map_eq_prod_smul` of `GlobalClassFieldTheory.IdeleCohomology.BaseChange`).
+The Tate cohomology groups of the statements use Mathlib's `Fintype` instance on `Gal(L/K)`,
+CFT_clean's Tate API `Fintype.ofFinite`; the two are equal (`Fintype` is a subsingleton), which
+`groupCohomology.herbrandG_eq_natCard_div_natCard` and a rewrite by `Subsingleton.elim` bridge.
+
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (8.1.1); the proof
-  is not in NSW
+  is not in NSW; Chapter I §2 (`Ĥ⁰(G, A) = A^G / N_G A`) and Chapter VIII §1 (`C_L^G = C_K`)
 
 ## Tags
 
@@ -331,20 +349,128 @@ theorem IdeleClassGroup.herbrandG_eq_finrank [IsGlobalField K] [IsGlobalField L]
   exact (mul_left_cancel₀ hP hmul').symm
 
 /-- **The first inequality**: for `L / K` cyclic of degree `n`, `n ∣ #Ĥ⁰(G, C_L)`. (NSW (8.1.1),
-`i = 0`, one inequality; proof not in NSW.) -/
+`i = 0`, one inequality; proof not in NSW.)
+
+By `IdeleClassGroup.herbrandG_eq_finrank`, `#Ĥ⁰(G, C_L) / #Ĥ⁻¹(G, C_L) = h(G, C_L) = n` in `ℚ`
+(`groupCohomology.herbrandG_eq_natCard_div_natCard`). This quotient is nonzero, so its denominator
+`#Ĥ⁻¹(G, C_L)` is nonzero, and `#Ĥ⁰(G, C_L) = n · #Ĥ⁻¹(G, C_L)`. -/
 -- blueprint: thm:first-inequality
 theorem IdeleClassGroup.finrank_dvd_natCard_tateCohomology_zero [IsGlobalField K]
     [IsGlobalField L] [FiniteDimensional K L] [IsGalois K L] [IsCyclic Gal(L/K)] :
-    Module.finrank K L ∣ Nat.card (tateCohomology (IdeleClassGroup.galRep K L) 0) :=
-  sorry
+    Module.finrank K L ∣ Nat.card (tateCohomology (IdeleClassGroup.galRep K L) 0) := by
+  let := IsCyclic.commGroup (α := Gal(L/K))
+  -- `#Ĥ⁰(G, C_L) / #Ĥ⁻¹(G, C_L) = h(G, C_L) = n`
+  have h : (Nat.card (tateCohomology (IdeleClassGroup.galRep K L) 0) : ℚ) /
+      Nat.card (tateCohomology (IdeleClassGroup.galRep K L) (-1)) = Module.finrank K L :=
+    (groupCohomology.herbrandG_eq_natCard_div_natCard _).symm.trans
+      (IdeleClassGroup.herbrandG_eq_finrank K L).2
+  -- `n ≠ 0`, so `#Ĥ⁻¹(G, C_L) ≠ 0`
+  have h1 := (div_ne_zero_iff.1 (h.trans_ne (Nat.cast_ne_zero.2 Module.finrank_pos.ne'))).2
+  rw [div_eq_iff h1] at h
+  exact ⟨Nat.card (tateCohomology (IdeleClassGroup.galRep K L) (-1)), by exact_mod_cast h⟩
+
+/-- **The norm is the product of the automorphisms on idèle classes**: for `L / K` finite Galois,
+`N_{L/K} : C_L → C_K` followed by the transition map `C_K → C_L` is `x ↦ ∏_{σ ∈ Gal(L/K)} σ x`,
+the norm `N_G` of the `Gal(L/K)`-module `C_L`. (NSW VIII §1; the idèle-class analogue of Mathlib's
+`Algebra.norm_eq_prod_automorphisms`.)
+
+This is the corestriction formula `IdeleClassGroup.norm_map_eq_prod_smul` for `K' = L`: the group
+`Gal(L/L)` is trivial, so the whole of `Gal(L/K)` is a left transversal of its image
+(`Subgroup.isComplement_univ_left`), and the transition map `C_L → C_L` is the identity, as it is
+idempotent (`IdeleClassGroup.map_comp`) and injective (`IdeleClassGroup.map_injective`). -/
+-- blueprint: thm:first-inequality
+theorem IdeleClassGroup.map_norm_eq_prod_automorphisms [IsGlobalField K] [IsGlobalField L]
+    [FiniteDimensional K L] [IsGalois K L] [Fintype Gal(L/K)] (x : IdeleClassGroup L) :
+    IdeleClassGroup.map K L (IdeleClassGroup.norm K L x) = ∏ σ : Gal(L/K), σ • x := by
+  -- `Gal(L/K)` is a left transversal of the trivial subgroup `Gal(L/L)`
+  have hT : Subgroup.IsComplement ((Finset.univ : Finset Gal(L/K)) : Set Gal(L/K))
+      (AlgEquiv.restrictScalarsHom K : Gal(L/L) →* Gal(L/K)).range := by
+    rw [Finset.coe_univ, Subgroup.isComplement_univ_left]
+    exact ⟨1, Set.ext fun σ ↦ ⟨fun ⟨τ, hτ⟩ ↦ by
+      rw [Set.mem_singleton_iff, ← hτ, Subsingleton.elim τ 1, map_one], fun h ↦ ⟨1, by
+        rw [Set.mem_singleton_iff] at h; rw [h, map_one]⟩⟩⟩
+  rw [IdeleClassGroup.norm_map_eq_prod_smul K L L Finset.univ hT x]
+  -- the transition map `C_L → C_L` is the identity
+  refine Finset.prod_congr rfl fun σ _ ↦ congrArg (σ • ·) ?_
+  exact IdeleClassGroup.map_injective L L
+    (DFunLike.congr_fun (IdeleClassGroup.map_comp L L) x)
+
+/-- **The order of `Ĥ⁰` of the idèle class group is the norm index**: for `L / K` finite Galois
+with group `G`, `#Ĥ⁰(G, C_L) = [C_K : N_{L/K} C_L]`, as
+`Ĥ⁰(G, C_L) = C_L^G / N_G C_L = C_K / N_{L/K} C_L`. (NSW I §2: `Ĥ⁰(G, A) = A^G / N_G A`;
+NSW VIII §1: `C_L^G = C_K`.)
+
+CFT_clean's identification `Ĥ⁰(G, A) ≅ A^G / N_G A` (`TateCohomology.tateCohomologyIsoNormQuotient`
+and `TateCohomology.cokernelTateToNorm0`: the cokernel of the norm `A_G → A^G`) reduces the claim to
+the index of the norms in the invariants. The isomorphism `C_L^G ≅ C_K`
+(`IdeleClassGroup.galRepInvariantsEquiv`, inverse to the transition map `C_K → C_L`) carries
+`N_G C_L` onto `N_{L/K} C_L`, because `N_G x = ∏_σ σ x` is the image of `N_{L/K} x` in `C_L`
+(`IdeleClassGroup.map_norm_eq_prod_automorphisms`), and an isomorphism preserves indices
+(`AddSubgroup.index_map_equiv`). -/
+-- blueprint: thm:first-inequality
+theorem IdeleClassGroup.natCard_tateCohomology_zero [IsGlobalField K] [IsGlobalField L]
+    [FiniteDimensional K L] [IsGalois K L] :
+    Nat.card (tateCohomology (IdeleClassGroup.galRep K L) 0) =
+      (IdeleClassGroup.norm K L).range.index := by
+  -- CFT_clean's Tate API binds `Fintype` through `Fintype.ofFinite`
+  let : Fintype Gal(L/K) := Fintype.ofFinite _
+  -- the norm `N_G = ∑_σ σ` of `C_L` is `N_{L/K}` followed by `C_K → C_L`
+  have hN (a : Additive (IdeleClassGroup L)) : (IdeleClassGroup.galRep K L).ρ.norm a =
+      Additive.ofMul (IdeleClassGroup.map K L (IdeleClassGroup.norm K L (Additive.toMul a))) := by
+    apply Additive.toMul.injective
+    rw [IdeleClassGroup.map_norm_eq_prod_automorphisms]
+    exact Representation.norm_ofMulDistribMulAction_eq a
+  -- so `C_L^G ≅ C_K` maps the norm `N_G a ∈ C_L^G` to `N_{L/K} a`
+  have he (a : Additive (IdeleClassGroup L)) : IdeleClassGroup.galRepInvariantsEquiv K L
+      ((TateCohomology.normCoinvariantsToInvariants (IdeleClassGroup.galRep K L)).hom
+        (((Rep.coinvariantsMk ℤ Gal(L/K)).app (IdeleClassGroup.galRep K L)).hom a)) =
+      Additive.ofMul (IdeleClassGroup.norm K L (Additive.toMul a)) := by
+    rw [← AddEquiv.eq_symm_apply]
+    exact Subtype.ext ((TateCohomology.normCoinvariantsToInvariants_coinvariantsMk
+      (IdeleClassGroup.galRep K L) a).trans (hN a))
+  have hmk := (ModuleCat.epi_iff_surjective
+    ((Rep.coinvariantsMk ℤ Gal(L/K)).app (IdeleClassGroup.galRep K L))).1 inferInstance
+  -- hence `C_L^G ≅ C_K` maps `N_G C_L` onto `N_{L/K} C_L`
+  have hmap : (LinearMap.range (TateCohomology.normCoinvariantsToInvariants
+      (IdeleClassGroup.galRep K L)).hom).toAddSubgroup.map
+        (IdeleClassGroup.galRepInvariantsEquiv K L : _ →+ _) =
+      Subgroup.toAddSubgroup (IdeleClassGroup.norm K L).range := by
+    ext y
+    rw [AddSubgroup.mem_map, Additive.mem_toAddSubgroup, MonoidHom.mem_range]
+    constructor
+    · rintro ⟨z, ⟨c, rfl⟩, rfl⟩
+      obtain ⟨a, rfl⟩ := hmk c
+      exact ⟨Additive.toMul a, (congrArg Additive.toMul (he a)).symm⟩
+    · rintro ⟨c, hc⟩
+      exact ⟨_, ⟨_, rfl⟩, (he (Additive.ofMul c)).trans (congrArg Additive.ofMul hc)⟩
+  -- `Ĥ⁰(G, C_L) ≅ C_L^G / N_G C_L` (CFT_clean), and `[C_L^G : N_G C_L] = [C_K : N_{L/K} C_L]`
+  rw [Subsingleton.elim (AlgEquiv.fintype K L) (Fintype.ofFinite _),
+    Nat.card_congr (TateCohomology.tateCohomologyIsoNormQuotient _ ≪≫
+      TateCohomology.cokernelTateToNorm0 _ ≪≫
+      ModuleCat.cokernelIsoRangeQuotient _).toLinearEquiv.toEquiv,
+    ← Subgroup.index_toAddSubgroup, ← hmap, AddSubgroup.index_map_equiv]
+  rfl
 
 /-- **The first inequality**, norm-index form: for `L / K` cyclic of degree `n`,
-`[C_K : N_{L/K} C_L] ≥ n` (as `Ĥ⁰(G, C_L) = C_K / N_{L/K} C_L`). -/
+`[C_K : N_{L/K} C_L] ≥ n` (as `Ĥ⁰(G, C_L) = C_K / N_{L/K} C_L`).
+
+`[C_K : N_{L/K} C_L] = #Ĥ⁰(G, C_L)` (`IdeleClassGroup.natCard_tateCohomology_zero`), which `n`
+divides (`IdeleClassGroup.finrank_dvd_natCard_tateCohomology_zero`) and which is nonzero, as
+`#Ĥ⁰(G, C_L) / #Ĥ⁻¹(G, C_L) = h(G, C_L) = n ≠ 0` (`IdeleClassGroup.herbrandG_eq_finrank`). -/
 -- blueprint: thm:first-inequality
 theorem IdeleClassGroup.finrank_le_index_norm [IsGlobalField K] [IsGlobalField L]
     [FiniteDimensional K L] [IsGalois K L] [IsCyclic Gal(L/K)] :
-    Module.finrank K L ≤ (IdeleClassGroup.norm K L).range.index :=
-  sorry
+    Module.finrank K L ≤ (IdeleClassGroup.norm K L).range.index := by
+  let := IsCyclic.commGroup (α := Gal(L/K))
+  -- `#Ĥ⁰(G, C_L) / #Ĥ⁻¹(G, C_L) = h(G, C_L) = n ≠ 0`, so `#Ĥ⁰(G, C_L) ≠ 0`
+  have h : (Nat.card (tateCohomology (IdeleClassGroup.galRep K L) 0) : ℚ) /
+      Nat.card (tateCohomology (IdeleClassGroup.galRep K L) (-1)) ≠ 0 :=
+    ((groupCohomology.herbrandG_eq_natCard_div_natCard _).symm.trans
+      (IdeleClassGroup.herbrandG_eq_finrank K L).2).trans_ne
+        (Nat.cast_ne_zero.2 Module.finrank_pos.ne')
+  rw [← IdeleClassGroup.natCard_tateCohomology_zero]
+  exact Nat.le_of_dvd (Nat.pos_of_ne_zero (Nat.cast_ne_zero.1 (div_ne_zero_iff.1 h).1))
+    (IdeleClassGroup.finrank_dvd_natCard_tateCohomology_zero K L)
 
 /-- For `L ≠ K` cyclic over `K`, `N_{L/K} C_L ≠ C_K`. (Used in NSW (8.1.15).) -/
 -- blueprint: thm:first-inequality-corollaries

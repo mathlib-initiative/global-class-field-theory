@@ -108,7 +108,8 @@ notes: |
   - 8 sorry-free helpers, each `-- blueprint: thm:idele-h2-local-brauer`, immediately above their
     user and added to the node's `\lean{}`; the Mathlib-shaped `ModuleCat.coprodIsoDirectSum_inv_comp_π`,
     `ModuleCat.finsum_ι_π_apply`, `CategoryTheory.Limits.Sigma.mapIso_hom_comp_π` filed as upstream
-    suggestion S68 (import-minimal probes: no new import), the two `TateCohomology.*` comparisons
+    suggestion S69 (filed as S68; renumbered at the review, gcft-177 having taken S68/M62; Mathlib
+    TODO M63) (import-minimal probes: no new import), the two `TateCohomology.*` comparisons
     noted there to travel with S64 (d) to CFT_clean. Upstream names now used are listed in the reused
     toolkit nodes: `TateCohomology.isoGroupCohomology`, `ModuleCat.coprodIsoDirectSum`
     (`def:galois-units-rep`), `TateCohomology.tateSh_hom_comp_iso`,
@@ -121,3 +122,33 @@ notes: |
     landed at the 2026-11-23 pin bump); `python3 scripts/blueprint_dag_check.py --lean`: all 1313
     `\leanok` names resolve, in-repo ones axiom-clean.
   - Debt: no strict marker, no `set_option`, no `erw`; 0 own-module warnings.
+
+  Revision session (2026-11-24, after the review's request_changes for the merge race only; every
+  content check had passed): ONE merge of `main` @ `c7b84ad` into the branch at the reviewer's ledger
+  commit `d63260b`. The review asked for `main` @ `be716bf` (gcft-177-idele-h1, which closed
+  `thm:idele-h1` in the same module); `main` moved once more during the session (gcft-210-first-inequality:
+  review-merge `cc636d1` + ledger commit `c7b84ad`, which contains `be716bf`), so the merge took the
+  latest `main`.
+  - `.lean` conflict in `IdeleCohomology/SIdelesCohomology.lean`, module docstring only: both
+    *Implementation notes* paragraphs kept, `main`'s `H¹(G, J_L) = 0` paragraph first, then this task's
+    `H²` paragraph; every declaration hunk auto-merged; nothing else in the file touched (the optional
+    `rintro h` -> `intro h` nit was not folded in, as the review asked that no other `.lean` content
+    change). The merged module = `main`'s + exactly this task's change-lines (checked both ways).
+  - `blueprint/src/content.tex`: `def:galois-units-rep` takes this task's side (superset `\lean{}`
+    list, subsuming sentence); `thm:idele-h1`, `thm:first-inequality` and `thm:idele-h2-local-brauer`
+    intact. `dashboard/upstream-suggestions.md`: `main`'s S68 kept, this task's S69 after it (no
+    renumbering; `main` took no number after S68 / M62).
+  - `TechDebt.md` by the union rule: both *Last synced* paragraphs side by side (`main`'s gcft-210 one,
+    the gcft-178 review's) + a worker *Sync addendum* for the merged tree; frontier row = `main`'s row
+    behind a new head that carries the review's clause verbatim; dependency rows unioned; Part II, III
+    and IV: `main`'s gcft-177 / gcft-210 material first, then gcft-178's (M62, then M63).
+  - Generated files: `dashboard/SUMMARY.md` conflicted, `scripts/.sorry-baseline` auto-merged SILENTLY
+    to the wrong 112 (both sides 115 -> 112); both regenerated / re-set on the merged tree after
+    `lake build`: census 109 = `main`'s 112 - 3 (the review expected 111 = 114 - 3 at `be716bf`;
+    gcft-210's -2 landed meanwhile); the SUMMARY diff against `main` is exactly this task's (total
+    112 -> 109, `IdeleCohomology.SIdelesCohomology` 10 -> 7, files 28 -> 28).
+  - Merged tree: GLOBAL-CFT GATE PASS (census 109 <= 109, AXIOM SWEEP 2674 decls / 117 sorryAx,
+    0 own-module warnings, 101 sorry notices, 0 strict, pins OK); `#print axioms` of the node's 11
+    `\lean{}` names 11/11 `[propext, Classical.choice, Quot.sound]`; `#lint` 0 errors in 94
+    declarations; `blueprint_dag_check.py --lean` OK (147 `\leanok` nodes = 44 + 103, 1318 names =
+    289 + 1029 resolve, depth 26).
