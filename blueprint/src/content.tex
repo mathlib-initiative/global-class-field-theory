@@ -4478,7 +4478,8 @@ argument below uses Kummer theory and the first inequality, but no reciprocity l
 \begin{proof}
 \uses{def:kummer-cyclic, thm:kummer-correspondence, thm:kummer-unramified-criterion, thm:frobenius-compare,
   thm:isUnramified-compare, thm:first-inequality-corollaries, thm:idele-norm-image, def:tate-toolkit,
-  thm:idele-class-finite-index-S, thm:s-unit-theorem}
+  thm:idele-class-finite-index-S, thm:s-unit-theorem, thm:kummer-norm-group, thm:s-ideles-pow-index,
+  thm:local-degree, thm:frobenius-generate, def:idele-class-group}
 (a) \emph{Local norms.} $L=K(a^{1/p})$ with $a\in K_S^\times$ (Theorem~\ref{thm:kummer-correspondence}: $L\subseteq T$
 is cut out by a subgroup of $K_S^\times K^{\times p}/K^{\times p}$), so $L/K$ is unramified outside $S$
 (Theorem~\ref{thm:kummer-unramified-criterion}; $S$ contains the places above $p$). At $v\in S$: for $x\in K_v^\times$,
@@ -4486,6 +4487,17 @@ $N_{L_w/K_v}(x)=x^{[L_w:K_v]}$ with $[L_w:K_v]\mid p$, so $K_v^{\times p}\subset
 $v$ splits completely in $L$, so $L_w=K_v$. At $v\notin S\cup S'$: $L_w/K_v$ is unramified, so every unit is a
 norm (\texttt{LocalField.IsUnramified.norm\_units\_surjective}). Hence $D\subseteq N_{L/K}J_L$ by
 Theorem~\ref{thm:idele-norm-image}.
+
+In Lean, (a) is checked componentwise (Theorem~\ref{thm:idele-norm-image}: every component $\beta_v$ of $\beta\in D$
+is a norm from $L_w$), and outside $S'$ it is read off the full Kummer extension $T\supseteq L$ instead of a Kummer
+generator of $L$. At $v\in S'$, $e(w|v)=f(w|v)=1$, so $[L_w:K_v]=e(w|v)f(w|v)=1$
+(Theorems~\ref{thm:chevalley-places} and~\ref{thm:local-degree}) and every element of $K_v^\times$ is a norm. At the
+other places $v$, the id\`ele with component $\beta_v$ at $v$ and $1$ elsewhere lies in $E_S$ ($\beta_v\in K_v^{\times p}$
+if $v\in S$, $\beta_v\in\OO_v^\times$ if $v\notin S\cup S'$; Theorem~\ref{thm:s-ideles-pow-index}), hence in
+$N_{T/K}J_T$ (Theorem~\ref{thm:kummer-norm-group}); as $N_{T/K}=N_{L/K}\circ N_{T/L}$
+(Definition~\ref{def:idele-norm-map}), $\beta_v$ is the $v$-component of an id\`elic norm from $L$, hence a local norm.
+Neither $[L:K]=p$ nor the cyclicity of $L/K$ is used: (a) holds for every Galois subextension $L\subseteq T$ in which
+the places of $S'$ split completely.
 
 (b) \emph{Kummer duality with the Frobenius basis.} For $v\in S'$ ($v\nmid p$, $\mu_p\subseteq K_v$),
 $\OO_v^\times/\OO_v^{\times p}\cong\kappa(v)^\times/\kappa(v)^{\times p}$ has order $p$, so the target has order
