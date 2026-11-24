@@ -208,3 +208,22 @@ notes: |
     `chevalleyCoreSubgroup_le_range_norm` 24 direct, 21 reachable-only, 2 same-node, 0
     unreachable; blueprint PDF: 84 pages, 0 undefined references, 177 overfull boxes = main @
     49f7eba's 84 pages / 177.
+  - SYNC. One merge of `main` @ f97849e (gcft-262-sum-local-inv-inf-res + its reviewer sync merge
+    and ledger commit), commit 0731444: conflicts in the two generated files only
+    (dashboard/SUMMARY.md regenerated and scripts/.sorry-baseline re-set on the merged tree after
+    `lake build`: 88 = main's 89 - this task's 1; the SUMMARY diff against main is exactly this
+    task's, total 89 -> 88, SecondInequality.Chevalley 4 -> 3); content.tex, TechDebt.md,
+    annotations.json, upstream-suggestions.md and the gcft-262 files auto-merged; no .lean conflict
+    (gcft-262 edits InvariantMap/SumLocal, Archimedean/InvariantMap, IdeleCohomology/SIdelesCohomology).
+  - VALIDATION ON THE MERGED TREE (main @ f97849e + gcft-235): `lake build` green (11108 jobs), 0
+    own-module warnings; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 88 <= 88,
+    dashboard fresh, aggregator OK, AXIOM SWEEP 2776 decls / 99 sorryAx, anchoring OK, naming lint
+    OK, 0 own-module warnings (83 `declaration uses sorry` notices), 0 strict sites, pins
+    cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0); `#print axioms` of the theorem
+    re-run: [propext, Classical.choice, Quot.sound]; `#lint in
+    GlobalClassFieldTheory.SecondInequality.Chevalley`: the same 2 `unusedArguments` findings
+    (above); `blueprint_dag_check.py --lean` OK (1408 \leanok names = 305 reused + 1103 in-repo;
+    the same 4 "ready for \leanok" nodes, none of them this task's); `blueprint_uses_walk.py`: 0
+    real unreachable pairs (6 aux-cache artifacts + the 3 non-constant \lean{} names, as on main;
+    the theorem 24 direct / 21 reachable-only / 2 same-node / 0 unreachable); blueprint PDF: 84
+    pages, 0 undefined references, 177 overfull boxes.
