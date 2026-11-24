@@ -4576,66 +4576,115 @@ which refers to other texts for (8.1.1).)
 \begin{theorem}[The second inequality, Artin--Schreier case]
 \label{thm:second-inequality-artin-schreier}
 \lean{IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_charP,
-  exists_pow_sub_self_mem_range_adjoin_eq_top_of_isCyclic}
+  exists_pow_sub_self_mem_range_adjoin_eq_top_of_isCyclic, LocalField.isUnramified_of_pow_sub_eq,
+  LocalField.killsLayerNorms_localReciprocityMap,
+  LocalField.higherUnitGroup_sup_le_ker_artinSchreierSymbol,
+  LocalField.index_higherUnitGroup_sup_eq_relIndex_and_exists_eq,
+  LocalField.mem_higherUnitGroup_sup_iff,
+  IsGlobalField.Place.finrank_completion_eq_one_of_pow_sub_eq,
+  IsGlobalField.FinitePlace.isUnramifiedIn_of_pow_sub_eq,
+  IsGlobalField.exists_pow_sub_eq_of_sup_sIdeles_eq_top, LocalField.poleSubgroup_mono,
+  LocalField.mem_poleSubgroup_zero_iff, LocalField.exists_mem_poleSubgroup,
+  IsGlobalField.AdeleRing.poleSubgroup, IsGlobalField.AdeleRing.mem_poleSubgroup,
+  IsGlobalField.AdeleRing.poleSubgroup_mono, IsGlobalField.AdeleRing.coe_poleSubgroup_zero,
+  IsGlobalField.AdeleRing.isOpen_poleSubgroup, IsGlobalField.AdeleRing.exists_mem_poleSubgroup,
+  IsGlobalField.AdeleRing.exists_sup_poleSubgroup_eq_top,
+  IsGlobalField.AdeleRing.relIndex_comap_poleSubgroup}
 \uses{thm:first-inequality, def:local-kummer, thm:idele-norm-image, thm:ff-units,
   thm:idele-class-finite-index-S}
 \notready
 If $K$ has characteristic $p$ and $L/K$ is cyclic of degree $p$, then $[C_K:N_{L/K}C_L]\le p$. (NSW
-(8.1.1); proof not in NSW.) \textbf{Not ready} (assessment of gcft-239): every known algebraic proof
-needs function-field arithmetic that is not in the DAG --- the Artin--Schreier reciprocity law and a
-global duality for Artin--Schreier classes, both of Riemann--Roch level; see the proof.
+(8.1.1); proof not in NSW.) \textbf{Not ready} (assessments of gcft-239): the proof below is an
+algebraic Artin--Schreier form of Chevalley's count; it needs neither residues nor the
+Riemann--Roch theorem, but it needs the Artin--Schreier reciprocity law, whose local input is the
+unramified normalisation of local-cft's reciprocity map (a dependency-change candidate), and an
+exact count of global Artin--Schreier classes; neither is formalised yet.
 \end{theorem}
 \begin{proof}
-\uses{thm:first-inequality-corollaries, thm:frobenius-generate}
-$L=K(\wp^{-1}(a))$ with $\wp(x)=x^p-x$ and $a\in K\setminus\wp(K)$: for a generator $\sigma$ of
-$\Gal(L/K)$, $N=\sigma-1$ is $K$-linear with $N^p=\sigma^p-1=0$ and kernel $K$, so some $\gamma$ has
-$N\gamma\in K^\times$; scaled, $\sigma\gamma=\gamma+1$, so $a=\wp(\gamma)$ is $\sigma$-invariant, and
-$K(\gamma)\ne K$ has degree dividing $p$ (\texttt{exists\_pow\_sub\_self\_mem\_range\_adjoin\_eq\_top\_of\_isCyclic},
-proved; not in NSW, standard Artin--Schreier theory, a Mathlib TODO; the characteristic-$p$ analogue of
-Mathlib's \texttt{exists\_root\_adjoin\_eq\_top\_of\_isCyclic}). This is the only proved step.
+\uses{thm:first-inequality-corollaries, thm:frobenius-generate, thm:adele-discrete-cocompact,
+  thm:chevalley-units-intersection}
+Notation: $\wp(x)=x^p-x$; for a place $v$, $b\in K_v$ and $x\in K_v^\times$, $[b,x)_v\in\F_p$ is
+local-cft's Artin--Schreier symbol $\chi_b(\rec_{K_v}(x))$ of the local reciprocity map
+(\texttt{LocalField.artinSchreierSymbol}); it is additive in $b$, multiplicative in $x$, vanishes
+for $b\in\wp(K_v)$, satisfies $[b,b)_v=0$ and the conductor bound $[b,x)_v=0$ if
+$v(b(x-1))<1$, and $[b,\cdot)_v=0$ only for $b\in\wp(K_v)$ (the local reciprocity map kills
+the norms of the finite layers and has dense image). Its kernel on $K_v^\times$ is the norm group
+of $K_v(\wp^{-1}b)$ (local-cft's kernel on the finite layers).
 
-Chevalley's Kummer-case argument (Theorem~\ref{thm:second-inequality-kummer}) does not transfer. Its
-upper bound rests on Theorem~\ref{thm:chevalley-intersection}(c), which shows that the global elements of
-Chevalley's subgroup are $p$-th powers by applying the first inequality to the Kummer extensions that
-they generate: it uses the self-duality of Kummer theory ($\mu_p\cong\Z/p$). In characteristic $p$ the
-extensions of exponent $p$ are parametrised by the additive group $K/\wp(K)$, the id\`ele side stays
-multiplicative, and $x\in K^\times$ only generates the purely inseparable $K(x^{1/p})$. Moreover the
-additive groups $\{b\in K:b\in\OO_v+\wp(K_v)\ \forall v\notin S\}/\wp(K)$ and $K_v/(\OO_v+\wp(K_v))$ are
-infinite (for $K=\F_p(t)$ and $S=\{\infty\}$ the classes of the $t^n$, $p\nmid n$, are independent), and
-$K_v^{\times p}$ has infinite index in $K_v^\times$.
+\emph{Step 0 (proved).} $L=K(\gamma)$ with $\wp(\gamma)=a\in K$: for a generator $\sigma$ of
+$\Gal(L/K)$, $N=\sigma-1$ is $K$-linear with $N^p=\sigma^p-1=0$ and kernel $K$, so some $\gamma$
+has $N\gamma\in K^\times$; scaled, $\sigma\gamma=\gamma+1$
+(\texttt{exists\_pow\_sub\_self\_mem\_range\_adjoin\_eq\_top\_of\_isCyclic}; a Mathlib TODO).
+Chevalley's Kummer argument (Theorem~\ref{thm:second-inequality-kummer}) does not transfer as it
+is: its step (c) uses the self-duality of Kummer theory, while in characteristic $p$ the extensions
+of exponent $p$ are parametrised by the additive group $K/\wp(K)$, and $x\in K^\times$ generates
+only the purely inseparable $K(x^{1/p})$; moreover $K_v^{\times p}$ has infinite index in
+$K_v^\times$ and $K_v/(\OO_v+\wp(K_v))$ is infinite.
 
-\emph{The Artin--Schreier form of Chevalley's count.} Let $S\ne\emptyset$ be finite with
-$J_K=K^\times J_{K,S}$ (Theorem~\ref{thm:idele-class-finite-index-S}) and $a\in\OO_v$ for $v\notin S$, let
-$V\ni a$ be a finite group of classes in $(\OO_S+\wp(K))/\wp(K)$, $T=K(\wp^{-1}V)$ (so
-$\Gal(T/K)\cong\Hom(V,\F_p)$, and $T/K$ is unramified outside $S$), and $S'$ a set of $\dim V-1$ places
-outside $S$, split in $L$, whose Frobenius elements form a basis of $\Gal(T/L)$
-(Theorem~\ref{thm:frobenius-generate}). Put
-$D=\prod_{v\in S}N(T_w^\times)\times\prod_{v\in S'}K_v^\times\times\prod_{v\notin S\cup S'}\OO_v^\times$, a
-subgroup of $N_{L/K}J_L$ (Theorem~\ref{thm:idele-norm-image}). Granted
-\begin{enumerate}
-  \item[(A)] the reciprocity law $\sum_v[x,b)_v=0$ for $x\in K^\times$, $b\in K$, where $[x,b)_v$ is the
-    local Artin--Schreier symbol (\texttt{LocalField.artinSchreierSymbol} of the local reciprocity map),
-\end{enumerate}
-every $x\in K^\times\cap D$ has $v(x)\equiv0\bmod p$ at the places of $S'$ (at $v\in S'$ the symbol is
-$v(x)$ times the pairing with $\Frob_v$, and these are independent), so
-$K^\times\cap D=(K_S^\times\cap D)\,(K_{S\cup S'}^\times)^p$ and $[J_K:K^\times D]=p\,\#R/\#V$, where $R$ is
-the group of families $(c_v)\in\prod_{v\in S}V_v$ ($V_v$ the image of $V$ in $K_v/\wp(K_v)$) with
-$\sum_v[x,c_v)_v=0$ for all $x\in K_S^\times$. The diagonal embeds $V$ into $R$: by (A), and by the first
-inequality (Theorem~\ref{thm:first-inequality-corollaries}), a class split at $S$ and unramified outside $S$
-being trivial when $J_K=K^\times J_{K,S}$. So $[C_K:N_{L/K}C_L]\le p$ follows from
-\begin{enumerate}
-  \item[(B)] $R=V$: a family of local Artin--Schreier classes at $S$ orthogonal to the $S$-units is
-    global,
-\end{enumerate}
-a global duality statement (Riemann's inequality for the global classes of bounded conductor, the local
-images being full away from one place by strong approximation; or Weil's adelic duality
-$(\Ad_K/K)^\wedge\cong\Omega_K$). Classically (A) is Schmid's formula
-$[x,b)_v=\Tr_{\kappa(v)/\F_p}\Res_v(b\,dx/x)$ with the residue theorem. Neither
-(A) nor (B), nor differentials, residues or the Riemann--Roch theorem of function fields, exist in Mathlib,
-CFT\_clean, local-cft or this repository; (A) cannot be taken from
-Theorem~\ref{thm:sum-inv-zero-cyclic}, which depends on the second inequality. The analytic route
-(function-field zeta functions) and the Hasse principle for cyclic algebras need the same Riemann--Roch
-layer.
+\emph{Step 1 (local, proved).} An Artin--Schreier extension $K_v(\alpha)$, $\wp(\alpha)=b\in\OO_v$,
+is unramified: the residue of $\alpha$ is a root of $X^p-X-\bar b$, irreducible over $\kappa_v$
+unless $b\in\wp(K_v)$, by Hensel's lemma for $\wp$. Local duality: the pairing
+$\mm_v^{-k}/(\mm_v^{-k}\cap\wp(K_v))\times K_v^\times/U_v^{(k+1)}K_v^{\times p}\to\F_p$ is perfect,
+and $U_v^{(k+1)}K_v^{\times p}$ is the orthogonal of $\mm_v^{-k}$ (the counting of local-cft's
+local existence theorem, made a lemma).
+
+\emph{Step 2 (global injectivity, proved).} If $J_K=K^\times J_{K,S}$, a class $b\in K$ which lies
+in $\wp(K_v)$ for $v\in S$ and in $\OO_v$ for $v\notin S$ is in $\wp(K)$: otherwise
+$M=K(\wp^{-1}b)$ is cyclic of degree $p$, split at $S$ and unramified outside $S$ (Step~1; both
+read $M_w=K_v(\alpha)$ off Theorem~\ref{thm:chevalley-units-intersection}), so every $S$-id\`ele
+is a norm (Theorem~\ref{thm:idele-norm-image}) and $N_{M/K}C_M=C_K$, against
+Theorem~\ref{thm:first-inequality-corollaries}.
+
+\emph{Step 3 (the reciprocity law (A), not formalised).} $\sum_v[b,x)_v=0$ for $b\in K$,
+$x\in K^\times$. Local input (U), missing: $[c,x)_v=v(x)\Tr_{\kappa_v/\F_p}(\bar c)$ for
+$c\in\OO_v$; it is the unramified normalisation of local-cft's finite norm residue isomorphism
+once $\rec_{K_v}$ is identified on the finite layers with it (a local-cft dependency-change
+candidate; it does not follow from the kernels, which are unchanged when $\rec$ is twisted by an
+automorphism of $G^\ab$). From (U): (i) norm
+functoriality $[b,y)_E=[b,N_{E/F}y)_F$ for $E/F$ finite separable and $b\in F$: the composite
+kills $\ker[b,\cdot)_E$ (norms in towers), so it is $\lambda_b[b,\cdot)_E$, $\lambda_b$ is
+independent of $b$ by additivity, and $\lambda=1$ by evaluating at $b=c\in\OO_F$, $y=\pi_E$ if
+$p\nmid f(E/F)$, at $b=\pi_F^{-1}$, $y=1+c\pi_F$ if $p\nmid e(E/F)$ (with $[z,z)=0$ for
+$z=\pi_F^{-1}+c$, $N(1+c\pi_F)\in(1+\Tr_{E/F}(c)\pi_F)(1+\pi_F^2\OO_F)$ and
+$\Tr_{E/F}(c)\equiv e\Tr_{\kappa_E/\kappa_F}(\bar c)$), and in general through the maximal
+unramified subextension; (ii) $\sum_v[b,b-\alpha)_v=\deg(\operatorname{div}(b-\alpha))
+\Tr_{\F_p(\alpha)/\F_p}(\alpha)=0$ for a constant $\alpha$ ($[b-\alpha,b-\alpha)_v=0$ at every place,
+(U), product formula); (iii) $\sum_w[b,x)_w=\sum_v[b,N_{K/k}x)_v$ for $K/k$ finite separable and
+$b\in k$, by (i); (iv) hence $\sum_v[b,P(b))_v=0$ for $P\in\F_p[X]$ irreducible ($P(b)$ is a product
+of norms of $b-\alpha_j$ from constant-field extensions), so $\sum_v[b,y)_v=0$ for $y\in\F_p(b)$;
+(v) in general replace $b$ by $b^{1/p}$ while $b\in K^p$, treat constants by the product formula,
+and use (iii) for the finite separable $K/\F_p(b)$.
+
+\emph{Step 4 (the count; (a), (b) proved).} For a finitely supported divisor $D$ put
+$\Ad(D)=\{a\in\Ad_K:v(a_v)\ge-D(v)\}$ (open) and $L(D)=K\cap\Ad(D)$ (finite). (a) As $\Ad_K/K$ is
+compact (Theorem~\ref{thm:adele-discrete-cocompact}), $\Ad_K/(K+\Ad(0))$ is finite, so $\Ad_K=K+\Ad(D)$
+for all $D\ge D_0$; (b) then $[L(D):L(D')]=[\Ad(D):\Ad(D')]$ for $D_0\le D'\le D$ (the modular law).
+For $S\supseteq\operatorname{supp}
+D_0$ and $m:S\to\N_{\ge1}$ with $\lfloor(m_v-1)/p\rfloor\ge D_0(v)$, the group $V_{S,m}$ of global
+classes in $K/\wp(K)$ unramified outside $S$ and of conductor $\le m_v$ at $v\in S$ is
+$L(D_m)/\wp(L(D'_m))$ ($D_m=\sum(m_v-1)v$, $D'_m=\sum\lfloor(m_v-1)/p\rfloor v$; the local
+$\wp$-corrections form an ad\`ele, split by $\Ad_K=K+\Ad(D'_m)$), so
+$\#V_{S,m}\cdot p^{\#S-1}=\prod_{v\in S}\#\bigl((\mm_v^{-(m_v-1)}+\wp(K_v))/\wp(K_v)\bigr)$ (Hensel:
+$\wp(\mm_v)=\mm_v$). No Riemann--Roch theorem is used.
+
+\emph{Step 5 (assembly).} Choose $S$ with $J_K=K^\times J_{K,S}$
+(Theorem~\ref{thm:idele-class-finite-index-S}), $a\in\OO_v$ for $v\notin S$, and $m$ as in Step~4
+and above the conductors of $L$; $V=V_{S,m}\ni a$, $W_m=\prod_{v\in S}$ (local classes of conductor
+$\le m_v$), dual to $Q_m=\prod_{v\in S}K_v^\times/U_v^{(m_v)}K_v^{\times p}$ (Step~1). $V\to W_m$ is
+injective (Step~2). For $v\notin S$ put $\tau_v(b)=[b,\pi_v)_v=\Tr_{\kappa_v/\F_p}(\bar b)$; the
+$\tau_v$ with $\tau_v(a)=0$ span the annihilator of $a$ in $V^\vee$ (else, for some $b\notin\F_p a$,
+every Frobenius of $L(\wp^{-1}b)/L$ outside $S$ is trivial, so $b\in\F_pa+\wp(K)$ by
+Theorem~\ref{thm:frobenius-generate}); take $S'$, $\#S'=\dim V-1$, with the $\tau_v$ ($v\in S'$) a
+basis. Then $D'=\prod_{v\in S}U_v^{(m_v)}K_v^{\times p}\times\prod_{v\in S'}K_v^\times\times
+\prod\OO_v^\times\subseteq N_{L/K}J_L$ and $[J_K:K^\times D']=\#\operatorname{Ann}_{W_m}(K_{S\cup S'}^\times)$.
+(A) and the count give: an $S$-unit lying in $U_v^{(m_v)}K_v^{\times p}$ for all $v\in S$ is a
+$p$-th power (for $m'\ge m$ the orthogonal of $W_m$ and of the diagonal of $V_{S,m'}$ in
+$W_{m'}$ is $0$, by counting; then it is a $p$-th power at every place, hence in $K^{\times p}$);
+hence $\operatorname{Ann}_{W_m}(K_S^\times)$ is the diagonal of $V$ (both have $\#W_m/p^{\#S-1}$
+elements, by the $S$-unit theorem, Theorem~\ref{thm:ff-units}); and an element of
+$\operatorname{Ann}_{W_m}(K_{S\cup S'}^\times)$ is the diagonal of some $b\in V$ with
+$\tau_v(b)=0$ for $v\in S'$ (by (A) applied to $S\cup S'$-units with prescribed valuations on
+$S'$), i.e.\ $b\in\F_pa$. So $[C_K:N_{L/K}C_L]\le[J_K:K^\times D']\le p$.
 \end{proof}
 
 \begin{theorem}[Base change for id\`ele classes]
