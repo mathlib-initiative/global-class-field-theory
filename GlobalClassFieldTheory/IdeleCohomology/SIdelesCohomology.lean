@@ -2136,7 +2136,7 @@ theorem localComponent_cor {K' : Type} [Field K'] [Algebra K K'] [Algebra K' L]
     (fun q ↦ ((TateCohomology.dcRep D f.range q)⁻¹ • w).comap K')
     ⟨fun q _ ↦ ?_, fun q₁ _ q₂ _ hq ↦ ?_, fun v' hv' ↦ ?_⟩ fun _ _ ↦ rfl
   · -- maps to the places over `v`
-    rw [Set.mem_setOf_eq, Place.comap_comap, Place.comap_smul, ‹w.LiesOver v›.comap_eq]
+    rw [Set.mem_ofPred_eq, Place.comap_comap, Place.comap_smul, ‹w.LiesOver v›.comap_eq]
   · -- injective: two representatives whose places over `w` lie over the same place of `K'`
     -- differ by `D` on the left and `H` on the right
     obtain ⟨h, hh⟩ := Place.exists_smul_eq_of_comap_eq _ _ hq
@@ -2149,7 +2149,7 @@ theorem localComponent_cor {K' : Type} [Field K'] [Algebra K K'] [Algebra K' L]
     simp only [TateCohomology.dcRep]
     group
   · -- surjective: a place `u ∣ v'` is `g⁻¹ w` for some `g ∈ G`
-    rw [Set.mem_setOf_eq] at hv'
+    rw [Set.mem_ofPred_eq] at hv'
     obtain ⟨u, hu⟩ := Place.exists_comap_eq (L := L) v'
     obtain ⟨g, hg⟩ := Place.exists_smul_eq_of_comap_eq u w (by
       rw [← Place.comap_comap (K := K) (L := K') u, hu, hv', ‹w.LiesOver v›.comap_eq])

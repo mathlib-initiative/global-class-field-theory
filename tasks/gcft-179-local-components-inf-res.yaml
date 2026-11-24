@@ -179,4 +179,19 @@ notes: |
   (dashboard/SUMMARY.md regenerated and scripts/.sorry-baseline re-set on the merged tree after
   `lake build`: 98 = main's 104 - 6; the SUMMARY diff against main is this task's: total 104 -> 98,
   SIdelesCohomology 6 -> 0, now sorry-free). content.tex, TechDebt.md, SumLocal.lean and the two task
-  files auto-merged; no Lean conflict.
+  files auto-merged; no Lean conflict. Second merge, same session: `main` @ 8ba5ccd
+  (gcft-269-idele-norm-residue-cup + its ledger commit): conflicts in the generated files only
+  (regenerated / re-set on the merged tree after `lake build`: 97 = main's 103 - 6; the SUMMARY diff
+  against main is exactly this task's: total 103 -> 97, SIdelesCohomology 6 -> 0, soft 4 -> 5, the one
+  commented `change`); InvariantMap/Reciprocity.lean, content.tex (gcft-269's def:abstract-rec /
+  def:local-inv additions next to this task's def:tate-toolkit ones), TechDebt.md and the gcft-269 task
+  file auto-merged. `Set.mem_setOf_eq` (deprecated at the pinned Mathlib) replaced by
+  `Set.mem_ofPred_eq` in the two reindexing steps.
+  Validation on the final merged tree (main @ 8ba5ccd + gcft-179): GLOBAL-CFT GATE PASS (census
+  97 <= 97, AXIOM SWEEP 2716 decls / 108 sorryAx, 0 own-module warnings, 0 strict, pins OK);
+  `blueprint_dag_check.py --lean` OK (1364 `\leanok` names = 303 reused + 1061 in-repo, all
+  axiom-clean); `blueprint_uses_walk.py`: 0 real unreachable pairs (6 aux-cache artifacts; its FAIL
+  line is the pre-existing three non-constant names IsDecompositionField, Set.unit,
+  Set.unitEquivUnitsInteger, not this task's); blueprint PDF 81 pages, 0 undefined references, 176
+  overfull boxes (= main's).
+
