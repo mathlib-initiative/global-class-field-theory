@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-236-chevalley-core-surjective
 title: "Ch5 Second inequality: Kummer duality with the Frobenius basis: K_Sˣ ↠ ∏_{v∈S'} 𝒪_vˣ/𝒪_vˣᵖ (hard node 5 (c)(b))"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-230-second-inequality-setup
@@ -14,6 +14,12 @@ depends_on:
   - gcft-226-kummer-unramified-criterion-upstream
   - gcft-150-frobenius-compare
   - gcft-131-s-unit-theorem
+  - gcft-221-kummer-pairing
+  - gcft-228-place-pow-index
+  - gcft-233-chevalley-units-intersection
+  - gcft-169-local-factor-induced
+  - gcft-141-place-action
+  - gcft-145-local-degree
 summary: >
   Prove `IsGlobalField.exists_mem_sUnits_forall_exists_pow_eq_mul` (pre-split part (b) of
   `thm:chevalley-intersection`).
@@ -128,3 +134,86 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-236 worker (2026-11-24, on main @ 49f7eba; synced to main @ f97849e). Complete.
+  - PROVED. `IsGlobalField.exists_mem_sUnits_forall_exists_pow_eq_mul` (Chevalley (b): for every
+    family of units `u_v ∈ 𝒪_vˣ`, `v ∈ S'`, some `c ∈ K_Sˣ` has `c u_v ∈ 𝒪_vˣᵖ` for all `v ∈ S'`) has
+    no textual sorry any more; statement unchanged. Census 92 -> 91 on the task base (-1, the
+    target; 88 on the final merged tree = main @ f97849e's 89 - 1). `#print axioms` = [propext,
+    Classical.choice, Quot.sound] for the theorem and its two new helpers (scratch importing the
+    built module). No sorryAx in the closure: every "pending upstream" declaration of the task text
+    is a proved theorem since the 2026-11-23 pin bumps, so the convention does not apply.
+  - ROUTE (the blueprint sketch's count, with one half of its Kummer duality; proof of NSW (8.1.1),
+    not in NSW). `φ : K_Sˣ → ∏_{v ∈ S'} 𝒪_vˣ/𝒪_vˣᵖ` (`MonoidHom.pi` of `QuotientGroup.mk'` after
+    `codRestrict` of `Units.map (algebraMap K K_v)`; `S`-units are units at `v ∉ S`,
+    `FinitePlace.unitsMap_algebraMap_mem_units_iff`). Target: `Nat.card_pi`, each factor
+    `[𝒪_vˣ : 𝒪_vˣᵖ] = #μ_p(K_v) = p` (new `FinitePlace.index_range_powMonoidHom_integerUnits`, with
+    `v(p) = 1` from `hS.mem_of_valuation_lt_one` + `hS'.notMem`, and `HasEnoughRootsOfUnity K_v p`
+    from `K`'s), so `p ^ #S' = p ^ (s - 1)` (`hS'.card_eq`). Kernel: `K_Sˣᵖ ≤ ker φ`; for
+    `Δ = (ker φ) Kˣᵖ`, `relIndex_sup_right` + `relIndex_comap` + `pow_mem_sUnits_iff` give
+    `[Δ : Kˣᵖ] = [ker φ : K_Sˣᵖ]` (finite: it divides `[K_Sˣ : K_Sˣᵖ] = p^s`), which is
+    `[K(Δ^{1/p}) : K]` (`Field.finrank_kummerExtension`) `≤ [L : K] = p`, as `K(Δ^{1/p}) ≤ lift L`
+    (new `IsChevalleyPlaces.kummerExtension_le_lift`; `IntermediateField.finrank_le_of_le_right`,
+    `liftAlgEquiv`). So `[K_Sˣ : ker φ] ≥ p^{s-1}` (`relIndex_mul_index`,
+    `index_range_powMonoidHom_sUnits`) `= #target`, and `φ` is onto (`Subgroup.eq_top_of_le_card`,
+    `Subgroup.index_ker`); for `c` with `φ c = (u_v mod 𝒪_vˣᵖ)_v`, `c⁻¹` is the element.
+  - HELPERS (sorry-free, axiom-clean, directly above their user in `Chevalley.lean`, each
+    `-- blueprint: thm:chevalley-intersection` and added to the node's \lean{}):
+    `IsGlobalField.FinitePlace.index_range_powMonoidHom_integerUnits` (`[𝒪_vˣ : 𝒪_vˣⁿ] = #μ_n(K_v)`
+    at a finite place with `v(n) = 1`: local-cft's `LocalField.index_range_powMonoidHom_integerUnits`
+    and `LocalField.natCard_rootsOfUnity_integer` at `K_v`, `𝒪/n𝒪 = 0` by `Nat.card_unique`,
+    transported along the explicit `𝒪_vˣ ≃* 𝒪[K_v]ˣ` built from gcft-169's `integerUnitOfMemUnits` /
+    `mem_integer_adicCompletion_iff` with `MulEquiv.index_range_powMonoidHom`);
+    `IsGlobalField.IsChevalleyPlaces.kummerExtension_le_lift` (a subgroup `Δ ≤ K_Sˣ Kˣᵖ` of `p`-th
+    powers at every `v ∈ S'` has `K(Δ^{1/p}) ≤ lift L`: per generator `α`, `αᵖ = a ∈ Δ`, `α ∈ T`;
+    `E = K(α) ⊆ T` has local degree 1 at `w_v|_E` (gcft-233's
+    `Place.finrank_completion_eq_one_of_pow_eq`, `Place.comap_comap`, `Place.localDegree_eq_finrank`),
+    so gcft-231's `FinitePlace.decompositionGroup_le_fixingSubgroup` +
+    `frobenius_mem_decompositionGroup` put every `Frob_{w_v}(T/K)` in `E.fixingSubgroup`; they
+    generate `L.fixingSubgroup` (`hS'.closure_frobenius`), so `α ∈ L` by
+    `IsGalois.fixedField_fixingSubgroup`).
+  - DEVIATION (recorded in the docstring and the blueprint's In-Lean paragraph): the sketch identifies
+    `ker φ` with the annihilator of `Gal(T/L)` under the perfect Kummer pairing; only the inclusion
+    `K(((ker φ) Kˣᵖ)^{1/p}) ⊆ L` ("`c ∈ K_vˣᵖ` for all `v ∈ S'` ⟹ `Frob_v` fixes `c^{1/p}`") and the
+    Kummer degree formula are used; neither perfectness nor the converse is needed. The pinned
+    `[IsGalois K L] [IsCyclic Gal(L/K)]` are unused, as in gcft-231's `exists_chevalley_places`
+    (`#lint` unusedArguments reports both; the docstring says so; signature untouched, shared by
+    the three parts of the node).
+  - ELABORATION NOTES (no option, no marker): `Units.map (algebraMap K K_v : K →* _)` with the codomain
+    left to unification inside `codRestrict` hit the 200k-heartbeat `whnf` limit, so it is written
+    out; `φ.range` / `Subgroup.index_ker φ` need the named arguments `(N := ...)` / `(G' := ...)`:
+    the `Pi.mulOneClass` codomain of `MonoidHom.pi` does not unify with `Group.toMulOneClass` of a
+    not-yet-synthesized instance. The module builds in ~16 s.
+  - BLUEPRINT. thm:chevalley-intersection: \lean{} += the two helpers (an "On the way to (b)" itemize
+    in the statement); statement \uses += def:kummer-pairing (a carrier: `Field.kummerExtension` in
+    the second helper's type); proof \uses += def:local-kummer, thm:local-pow-index,
+    thm:chevalley-units-intersection, thm:local-factor-induced, def:place-action, thm:local-degree
+    (the direct inputs of the three proofs); an "In Lean" paragraph for (b). NO `\leanok`: the node
+    is pre-split and (a) `chevalleyCoreSubgroup_le_range_norm` (gcft-235) and (c)
+    `inf_chevalleyCoreSubgroup_eq_pow` (gcft-237) are still sorried — the last of the three tasks
+    adds it. def:local-kummer: \lean{} += `LocalField.index_range_powMonoidHom_integerUnits`,
+    `LocalField.natCard_rootsOfUnity_integer` (local-cft notions now used) + one clause of text.
+    depends_on += the owners of the new edges: gcft-221, gcft-228, gcft-233, gcft-169, gcft-141,
+    gcft-145, all complete; def:local-kummer owns no task.
+  - MODULE DOCSTRING (Chevalley.lean): Main statements += the helpers; Implementation notes += the
+    route above. No new import, no debt marker, no change/convert, no dependency (cft / local-cft)
+    change, no upstream suggestion (no Mathlib-shaped statement among the helpers: both are about
+    global-field places / Chevalley's setup).
+  - SYNC. One merge of `main` @ f97849e (gcft-262 + its reviewer sync merge and ledger commit):
+    conflicts in the two generated files only, regenerated on the merged tree after `lake build`
+    (census 88 = main's 89 - 1; the SUMMARY diff against main is exactly this task's: 89 -> 88,
+    Chevalley 4 -> 3); content.tex auto-merged (disjoint nodes); no .lean conflict.
+  - VALIDATION (final merged tree, main @ f97849e + gcft-236): `lake build` green (11108 jobs), 0
+    own-module warnings (Chevalley: only the 3 remaining `declaration uses sorry` notices, the other
+    parts (a), (c) and thm:second-inequality-kummer); `bash scripts/global-cft-gate.sh` ->
+    GLOBAL-CFT GATE PASS (census 88 <= 88, dashboard fresh, aggregator OK, AXIOM SWEEP 2782 decls /
+    99 sorryAx, anchoring OK, naming lint OK, 0 own-module warnings (83 `declaration uses sorry`
+    notices), 0 strict sites, pins cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0);
+    `blueprint_dag_check.py --lean` OK (1410 \leanok names = 307 reused + 1103 in-repo; the same 4
+    "ready for \leanok" nodes as on main, none of them this task's); `blueprint_uses_walk.py`: 0 real
+    unreachable pairs (6 aux-cache artifacts and the 3 non-constant \lean{} names of other nodes,
+    both as on main); for this task's 3 names 33 direct, 30 reachable-only, 5 same-node, 0
+    unreachable; `#lint in GlobalClassFieldTheory` over Chevalley's import closure: 12 errors, all
+    unusedArguments = 11 pre-existing + the pinned `[IsGalois K L] [IsCyclic Gal(L/K)]` of this
+    theorem (see DEVIATION); blueprint PDF: 84 pages, 0 undefined references, 177 overfull boxes = main @
+    f97849e's 84 / 177.
