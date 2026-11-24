@@ -171,3 +171,19 @@ notes: |
     so. Pure generalisation (no Lean consumer; `IsGlobalField.Place.inv_inf`/`inv_res` rerun the argument
     rather than call them); `#lint only unusedArguments in GlobalClassFieldTheory.Archimedean.InvariantMap`:
     0 errors (68 declarations).
+
+  Merge (2026-11-24, same session): `main` @ 6c7ff7e (gcft-234-kummer-norm-group + its reviewer sync
+  merge and ledger commit) merged into the branch. Conflicts in the two generated files only
+  (dashboard/SUMMARY.md regenerated and scripts/.sorry-baseline re-set on the merged tree after
+  `lake build`: 90 = main's 93 - this task's 3; the SUMMARY diff against main is exactly this task's:
+  total 93 -> 90, InvariantMap.SumLocal 4 -> 1, change (soft) 5 -> 4 with the
+  IdeleCohomology.SIdelesCohomology row gone); Chevalley.lean, content.tex, TechDebt.md and the
+  gcft-234 task file auto-merged; no Lean conflict.
+  Validation on the merged tree (main @ 6c7ff7e + gcft-262): `lake build` green, 0 own-module
+  warnings; GLOBAL-CFT GATE PASS (census 90 <= 90, AXIOM SWEEP 2766 decls / 101 sorryAx, 0 own-module
+  warnings, 0 strict, pins OK); `blueprint_dag_check.py --lean` OK (1398 `\leanok` names = 305 reused +
+  1093 in-repo, all axiom-clean); `blueprint_uses_walk.py`: 0 real unreachable pairs (6 aux-cache
+  artifacts; its FAIL line is main's three non-constant `\lean{}` names `IsDecompositionField`,
+  `Set.unit`, `Set.unitEquivUnitsInteger`, untouched here); blueprint PDF 83 pages / 0 undefined
+  references / 177 overfull = main's. Before the merge (on main @ df6d01a): GLOBAL-CFT GATE PASS
+  (census 91 <= 91, AXIOM SWEEP 2753 decls / 102 sorryAx, 0 own-module warnings, 0 strict, pins OK).
