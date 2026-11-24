@@ -3105,14 +3105,54 @@ follows on representatives.
 
 \begin{theorem}[Id\`elic norms are local norms]
 \label{thm:idele-norm-image}
-\lean{IsGlobalField.IdeleGroup.mem_range_norm_iff_forall}
-\uses{def:idele-norm-map, thm:idele-cohomology}
-For $L/K$ Galois, $\alpha\in J_K$ is a norm from $J_L$ iff every $\alpha_v$ is a norm from $L_w^\times$;
-$J_K/N_{L/K}J_L\cong\bigoplus_vK_v^\times/N_{L_w/K_v}L_w^\times$. (NSW (8.1.2) in degree $0$.)
+\lean{IsGlobalField.IdeleGroup.mem_range_norm_iff_forall,
+  IsGlobalField.IdeleGroup.component_norm_mem_range_unitsMap_norm,
+  IsGlobalField.IdeleGroup.mem_range_norm_of_forall, IsGlobalField.IdeleGroup.component_norm,
+  IsGlobalField.Place.norm_completionEquivOfSMulEq, IsGlobalField.Place.range_unitsMap_norm_eq,
+  IsGlobalField.Place.exists_mem_units_norm_eq_of_notMem_infiniteOrRamifiedPlaces}
+\uses{def:idele-norm-map, thm:idele-cohomology, thm:place-action-transitive, def:idele-galois-action}
+\leanok
+For $L/K$ Galois, $\alpha\in J_K$ is a norm from $J_L$ iff every $\alpha_v$ is a norm from $L_w^\times$,
+$w$ the chosen place over $v$ (the local norm groups $N_{L_w/K_v}L_w^\times$ of the places $w\mid v$
+coincide, \texttt{Place.range\_unitsMap\_norm\_eq}); for $v\notin\Sinf\cup\mathrm{Ram}(L/K)$ every
+unit of $\OO_v$ is the norm of a unit of $\OO_w$. (NSW (8.1.2) in degree $0$:
+$J_K/N_{L/K}J_L\cong\bigoplus_vK_v^\times/N_{L_w/K_v}L_w^\times$.) Deviation: the Lean statement is the
+norm criterion, i.e.\ the injectivity of the componentwise map
+$J_K/N_{L/K}J_L\to\bigoplus_vK_v^\times/N_{L_w/K_v}L_w^\times$ (well defined by the statement on
+units); its surjectivity, an id\`ele with prescribed components at finitely many places, is not
+stated.
 \end{theorem}
 \begin{proof}
-$\Hhat^0$ of Theorem~\ref{thm:idele-cohomology}, using $J_L^G=J_K$ and that the $G$-norm on $J_L(v)$
-is the local norm on the $w$-component; at almost all $v$ units are norms.
+\leanok
+\uses{thm:idele-invariants, thm:isUnramified-compare, def:tate-toolkit, thm:local-factor-induced,
+  thm:s-idele-cohomology}
+The $v$-component of $N_{L/K}\beta$ is $\prod_{w\mid v}N_{L_w/K_v}(\beta_w)$
+(Definition~\ref{def:idele-norm-map}). For places $w$, $w'=\sigma w$ over $v$
+(Theorem~\ref{thm:place-action-transitive}: $\Gal(L/K)$ is transitive on them), the extension
+$\sigma_w\colon L_w\to L_{w'}$ of $\sigma$ (Definition~\ref{def:idele-galois-action}) is an isomorphism
+of $K_v$-algebras (Theorem~\ref{thm:idele-invariants}), so $N_{L_{w'}/K_v}\circ\sigma_w=N_{L_w/K_v}$ and
+the two local norm groups coincide. Hence every component of an id\`elic norm is a local norm at the
+chosen place over $v$.
+
+Conversely, let every $\alpha_v$ be a local norm. Let $S$ be the finite set of the places $v$ where
+$\alpha_v$ is not a unit, the infinite places and the places ramified in $L$
+($\Sinf\cup\mathrm{Ram}(L/K)$, Theorem~\ref{thm:idele-cohomology}). For $v\notin S$, $v$ is finite
+and $L_w/K_v$ is unramified (Theorem~\ref{thm:isUnramified-compare}), so every unit of $\OO_v$ is
+the norm of a unit of $\OO_w$ (\texttt{LocalField.IsUnramified.norm\_units\_surjective},
+Definition~\ref{def:tate-toolkit}; the integers of the valuative relation of a completion are its
+valuation ring, Theorem~\ref{thm:local-factor-induced}). Choose $\gamma_v\in L_w^\times$ at the chosen
+place $w\mid v$ with $N_{L_w/K_v}(\gamma_v)=\alpha_v$, a unit for $v\notin S$. The family with
+component $\gamma_v$ at the chosen place over $v$ and $1$ at the other places over $v$ is an id\`ele
+$\beta$ of $L$: it is a unit outside the finitely many places over $S$. Its norm has $v$-component
+$N_{L_w/K_v}(\gamma_v)=\alpha_v$, so $N_{L/K}\beta=\alpha$ (an id\`ele is determined by its components,
+Theorem~\ref{thm:s-idele-cohomology}).
+
+Deviation from the original sketch ($\Hhat^0$ of Theorem~\ref{thm:idele-cohomology}, using
+$J_L^G=J_K$ and that the norm of $G$ on $J_L(v)$ is the local norm on the $w$-component): the proof
+does not pass through $\Hhat^0(G,J_L)$, which would need Shapiro's isomorphism made explicit in
+degree $0$ and the comparison of the norm of $G$ on $J_L$ with the id\`elic norm. It uses only the
+definition of the id\`elic norm, the conjugacy of the places over $v$, and that units are norms at
+the unramified places, which is the arithmetic input of NSW's degree-$0$ computation.
 \end{proof}
 
 % =====================================================================================
