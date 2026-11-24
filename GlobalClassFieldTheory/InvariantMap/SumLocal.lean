@@ -273,12 +273,9 @@ variable {K L} in
 Galois, a subextension `E` and a place `w` of `L` whose decomposition group `G_w` fixes `E`, the
 local degree `[E_{w|_E} : K_v]` is `1` (`v = w|_K`). Every `τ ∈ Gal(L_w/K_v)` restricts to an
 element of `G_w` (`Place.range_restrictGal`) and acts on `L ⊆ L_w` through it
-(`Place.restrictGal_commutes`), so it fixes `E`; by continuity
-(`Place.continuous_algEquiv_completion`) and density of `E` in `E_{w|_E}`
-(`Place.denseRange_algebraMap`) it fixes the image of `E_{w|_E}` in `L_w`, which therefore lies in
-`K_v` (`L_w / K_v` is Galois, `Place.isGalois_completion`); so `K_v → E_{w|_E}` is onto
-(`Place.isScalarTower_completion`). (Used in the proof of NSW (8.1.15): a prime `𝔭` with
-`G_𝔭 ⊆ G(K|K')` splits in `K'`. The form at every place of
+(`Place.restrictGal_commutes`), so it fixes the image of `E`, and
+`Place.localDegree_comap_eq_one_of_forall_algEquiv_apply_eq` applies. (Used in the proof of NSW
+(8.1.15): a prime `𝔭` with `G_𝔭 ⊆ G(K|K')` splits in `K'`. The form at every place of
 `FinitePlace.localDegree_comap_eq_one_of_frobenius_mem_fixingSubgroup`, and the converse of
 `FinitePlace.decompositionGroup_le_fixingSubgroup`.) -/
 -- blueprint: thm:sum-local-inv-surjective
@@ -286,35 +283,12 @@ theorem _root_.IsGlobalField.Place.localDegree_comap_eq_one_of_decompositionGrou
     [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] (E : IntermediateField K L)
     (w : Place L) (h : Place.decompositionGroup K w ≤ E.fixingSubgroup) :
     (w.comap E).localDegree K = 1 := by
-  rw [Place.localDegree_eq_finrank (w.comap E) (w.comap K)]
   -- `Gal(L_w/K_v)` restricts into `G_w`, which fixes `E`
-  have hfix (τ : Gal(w.completion/(w.comap K).completion)) (z : L) (hz : z ∈ E) :
-      τ (algebraMap L w.completion z) = algebraMap L w.completion z := by
-    have hτ : Place.restrictGal (w.comap K) w τ ∈ E.fixingSubgroup :=
-      h (Place.range_restrictGal (w.comap K) w ▸ ⟨τ, rfl⟩)
-    rw [← Place.restrictGal_commutes (w.comap K) w τ z,
-      (IntermediateField.mem_fixingSubgroup_iff _ _).1 hτ z hz]
-  -- so `Gal(L_w/K_v)` fixes the image of `E_{w|_E}`, in which `E` is dense
-  have hfix' (τ : Gal(w.completion/(w.comap K).completion)) (y : (w.comap E).completion) :
-      τ (algebraMap (w.comap E).completion w.completion y) =
-        algebraMap (w.comap E).completion w.completion y := by
-    have hτ : Continuous τ := Place.continuous_algEquiv_completion (w.comap K) w τ
-    refine congrFun ((Place.denseRange_algebraMap (w.comap E)).equalizer
-      (hτ.comp (continuous_algebraMap _ _)) (continuous_algebraMap _ _) (funext fun z ↦ ?_)) y
-    simp only [Function.comp_apply]
-    rw [Place.algebraMap_completion_algebraMap (w.comap E) w z]
-    exact hfix τ _ z.property
-  -- hence lies in `K_v` (`L_w / K_v` is Galois), and `K_v → E_{w|_E}` is onto
-  have hsurj : Function.Surjective
-      (algebraMap (w.comap K).completion (w.comap E).completion) := by
-    intro y
-    obtain ⟨c, hc⟩ := (IsGalois.mem_range_algebraMap_iff_fixed
-      (F := (w.comap K).completion) (E := w.completion) _).2 (hfix' · y)
-    refine ⟨c, (algebraMap (w.comap E).completion w.completion).injective ?_⟩
-    have := Place.isScalarTower_completion (w.comap K) (w.comap E) w
-    rw [← IsScalarTower.algebraMap_apply, hc]
-  exact Subalgebra.bot_eq_top_iff_finrank_eq_one.1
-    (eq_top_iff.2 fun y _ ↦ Algebra.mem_bot.2 (hsurj y))
+  refine Place.localDegree_comap_eq_one_of_forall_algEquiv_apply_eq E w fun τ z hz ↦ ?_
+  have hτ : Place.restrictGal (w.comap K) w τ ∈ E.fixingSubgroup :=
+    h (Place.range_restrictGal (w.comap K) w ▸ ⟨τ, rfl⟩)
+  rw [← Place.restrictGal_commutes (w.comap K) w τ z,
+    (IntermediateField.mem_fixingSubgroup_iff _ _).1 hτ z hz]
 
 variable {K L} in
 /-- **Places of large local degree in a cyclic extension**: for `L / K` cyclic and a prime power
