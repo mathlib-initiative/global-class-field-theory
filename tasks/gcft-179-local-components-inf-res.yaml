@@ -145,7 +145,9 @@ notes: |
     `groupCohomology.isIso_map_subtype_of_eq_top`, `groupCohomology.map_conj_eq_id`,
     `TateCohomology.dcTerm_eq_map_comp_cor`, `Place.inv_galoisUnitsIso_inl`, `Place.inv_galoisUnitsIso`,
     `Place.galoisUnitsMap_surjective`, `Place.restrictScalars_smul`, `IdeleGroup.localComponent_smul`,
-    `IdeleGroup.inv_localComponent_eq`. The three generic ones are filed as upstream suggestion S70
+    `IdeleGroup.inv_localComponent_eq`. The three generic ones are filed as upstream suggestion
+    S71 (filed as S70; renumbered at the merge of `main` @ f515167, where gcft-239 had taken S70 —
+    commit e4f988e says "S70")
     (CFT_clean, next to `conj_top_eq_id` / `res_cor_eq_sum_dcTerm`; import-minimal module probe over
     `CFT...TateCohomology.ChangeCompat` alone: 0 warnings, axiom-clean).
   - Blueprint: node statement text rewritten to the Lean statements (galoisMap/cor described; (iii)
@@ -187,11 +189,20 @@ notes: |
   def:local-inv additions next to this task's def:tate-toolkit ones), TechDebt.md and the gcft-269 task
   file auto-merged. `Set.mem_setOf_eq` (deprecated at the pinned Mathlib) replaced by
   `Set.mem_ofPred_eq` in the two reindexing steps.
-  Validation on the final merged tree (main @ 8ba5ccd + gcft-179): GLOBAL-CFT GATE PASS (census
+  Third merge, same session: `main` @ f515167 (gcft-233-chevalley-units-intersection,
+  gcft-239-second-inequality-artin-schreier session 1 + their ledger commits): conflicts in the
+  generated files and in dashboard/upstream-suggestions.md (gcft-239 had filed S70: kept as S70, this
+  task's entry after it renumbered S71, with the renumbering recorded in its heading); Chevalley.lean,
+  ArtinSchreier.lean, content.tex, TechDebt.md and the two task files auto-merged; no Lean conflict.
+  Validation on the final merged tree (main @ f515167 + gcft-179, see below; the figures of the
+  previous merge, main @ 8ba5ccd + gcft-179, were): GLOBAL-CFT GATE PASS (census
   97 <= 97, AXIOM SWEEP 2716 decls / 108 sorryAx, 0 own-module warnings, 0 strict, pins OK);
   `blueprint_dag_check.py --lean` OK (1364 `\leanok` names = 303 reused + 1061 in-repo, all
   axiom-clean); `blueprint_uses_walk.py`: 0 real unreachable pairs (6 aux-cache artifacts; its FAIL
   line is the pre-existing three non-constant names IsDecompositionField, Set.unit,
   Set.unitEquivUnitsInteger, not this task's); blueprint PDF 81 pages, 0 undefined references, 176
   overfull boxes (= main's).
+  Final validation (main @ f515167 + gcft-179): GLOBAL-CFT GATE PASS (census 96 <= 96 = main's
+  102 - 6, AXIOM SWEEP 2722 decls / 107 sorryAx, 0 own-module warnings, 0 strict, pins OK);
+  `blueprint_dag_check.py --lean` OK (1369 `\leanok` names = 303 reused + 1066 in-repo).
 
