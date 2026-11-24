@@ -1,12 +1,23 @@
 schema_version: "1"
 id: gcft-231-chevalley-places
 title: "Ch5 Second inequality: Chevalley's auxiliary places S' (#S' = s − 1, Frobenii a basis)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-230-second-inequality-setup
   - gcft-229-frobenius-generate
   - gcft-150-frobenius-compare
+  - gcft-141-place-action
+  - gcft-143-local-extension-dedekind
+  - gcft-144-local-extension-places
+  - gcft-222-kummer-galois-abelian
+  - gcft-148-decomposition-equiv-local-galois
+  - gcft-147-decomposition-card
+  - gcft-149-isunramified-compare
+  - gcft-145-local-degree
+  - gcft-142-place-action-transitive
+  - gcft-151-almost-all-unramified
+  - gcft-105-finite-ext-global
 summary: >
   Prove `IsGlobalField.exists_chevalley_places`.
 description: |
@@ -111,4 +122,78 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session 1 (2026-11-24, on main @ e44a4ef): DONE. `IsGlobalField.exists_chevalley_places` is proved,
+  statement untouched, axiom-clean: `#print axioms` = [propext, Classical.choice, Quot.sound] — no `sorryAx` at
+  all (none of the pending-upstream declarations of the closure is reached). Census 100 -> 99; 0 strict, 0 soft
+  (`change`/`convert`) added; 0 own-module warnings.
+
+  Route (blueprint sketch, one deviation). `T / K` is abelian of exponent `p` by Kummer theory
+  (`Field.isAbelianGalois_kummerExtension`; its finiteness hypothesis `[K_Sˣ Kˣᵖ : Kˣᵖ] = p^s` is the new
+  `index_range_powMonoidHom_subgroupOf_sUnits_sup`), of degree `p^s` (`finrank_chevalleyField`); the rest is the
+  general `exists_finset_closure_frobenius_eq_fixingSubgroup` (any `T / K` finite abelian of exponent `p` and degree
+  `p^(n+1)`, `L ⊆ T` of degree `p`, `S` finite). There: the places `A` of `L` over `S` or over a place ramified in
+  `T` are finitely many; `closure_frobenius_eq_top` (thm:frobenius-generate) for `T / L` outside `A`. For `w` with
+  `w|_L ∉ A`, `v = w|_K ∉ S` is unramified in `T`, so `G_w(T/K) = ⟨Frob_w(T/K)⟩` (`FinitePlace.zpowers_frobenius`:
+  under `decompositionGroupMulEquivGal` it is local-cft's `LocalField.IsUnramified.zpowers_frobenius`) has order
+  `[T_w : K_v] ∣ p`, and `[L_{w|_L} : K_v] = #G_{w|_L}(L/K) ∣ p`. DEVIATION from the sketch: `Frob_w(T/L)` is never
+  compared with `Frob_v(T/K)^f` (no tower lemma for the Frobenius exists in the repo); instead: if
+  `[L_{w|_L} : K_v] = p` then `[T_w : L_{w|_L}] = 1` and the decomposition group of `w` in `Gal(T/L)` is trivial,
+  so `Frob_w(T/L) = 1` (`FinitePlace.decompositionGroup_eq_bot_of_localDegree_eq`); if it is `1`, then `v` splits
+  completely in `L` (`finrank_completion_eq_of_isGalois` + `e f = [L_w' : K_v]`,
+  `FinitePlace.ramificationIdx_mul_inertiaDeg`) and `Frob_w(T/L) ∈ G_w(T/K) = G_{w'}(T/K) = ⟨Frob_{w'}(T/K)⟩` for
+  the CHOSEN place `w' ∣ v` (`FinitePlace.exists_comap_eq` + `choose`; the decomposition groups of the conjugate
+  `w`, `w'` coincide as `Gal(T/K)` is abelian: `MulAction.stabilizer_smul_eq_stabilizer_map_conj`), and
+  `Frob_{w'}(T/K) ∈ Gal(T/L)` (`FinitePlace.decompositionGroup_le_fixingSubgroup`: `G_{w'}` acts on `T ⊆ T_{w'}` by
+  `K_v`-automorphisms and `L` lands in `L_{w'|_L} = K_v`). So the `Frob_{w'}(T/K)`, `v ∉ S` unramified in `T` and
+  split in `L`, generate `Gal(T/L)` (order `p^n`, exponent `p`), and `Subgroup.exists_finset_card_eq_closure_image_eq`
+  (Mathlib-shaped: a generating family of an elementary abelian group of order `p^n` contains `n` generators, via
+  `AddCommGroup.zmodModule` + `exists_linearIndependent`) picks `n = s - 1` places; distinct basis vectors come from
+  distinct places by construction.
+
+  New declarations (all proved, axiom-clean, each with `-- blueprint:` and in its node's `\lean{}`):
+  thm:chevalley-places += `IsGlobalField.IsChevalleyPlaces` (reviewer follow-up (i): the comment and the `\lean{}`
+  entry added), `IsGlobalField.exists_finset_closure_frobenius_eq_fixingSubgroup`,
+  `Subgroup.exists_finset_card_eq_closure_image_eq` (upstream suggestion S72, filed: import-minimal `module` probe
+  over FieldTheory.Finiteness + Algebra.Module.ZMod + Algebra.Field.ZMod, 0 warnings, axiom-clean; `exact?` fails
+  under `import Mathlib`), `IsGlobalField.FinitePlace.ramificationIdx_mul_inertiaDeg`,
+  `IsGlobalField.FinitePlace.frobenius_mem_decompositionGroup`, `IsGlobalField.FinitePlace.zpowers_frobenius`,
+  `IsGlobalField.FinitePlace.decompositionGroup_le_fixingSubgroup`,
+  `IsGlobalField.FinitePlace.decompositionGroup_eq_bot_of_localDegree_eq`; def:second-inequality-setup +=
+  `IsGlobalField.index_range_powMonoidHom_subgroupOf_sUnits_sup` — EXTRACTED verbatim from the proof of
+  `finrank_chevalleyField` (its former `hidx`, needed again here; `finrank_chevalleyField`'s statement unchanged,
+  its proof now cites the helper; placed immediately above it). Helpers sit immediately above
+  `IsChevalleyPlaces` / `exists_chevalley_places`; no unrelated declaration moved.
+
+  `#lint in GlobalClassFieldTheory.SecondInequality.Chevalley` (scratch): 1 finding, `unusedArguments` on the
+  PINNED `exists_chevalley_places`: `[IsGalois K L]` and `[IsCyclic Gal(L/K)]` are not used (they follow from `T / K`
+  abelian and `[L : K] = p`). Kept per the TechDebt.md rule "An unused instance binder in a pinned statement is a
+  `#lint` finding, not a build warning" (gcft-201/222/150/316 precedent): the theorem docstring and the node's proof
+  text say so; dropping them is a strengthening for the reviewer / PR cut (the three downstream sorried statements of
+  this file carry the same binders; `IsChevalleyPlaces` does not need them). Every hypothesis of every NEW helper is
+  used (two unused `[IsGlobalField L]` found by `#lint` were removed before commit).
+
+  Implementation finding (recorded in S72): with a variable `p`, a transparent `let` instance
+  `Module (ZMod p) _ := AddCommGroup.zmodModule _` makes `Top (Submodule (ZMod p) _)` "stuck"; `have` (opaque) works
+  and only generic module facts are used. Also: `(powMonoidHom p).range` inside an explicit `Δ` argument is
+  postponed and turns `le_sup_right` into a whnf timeout — it is written `(powMonoidHom p : Kˣ →* Kˣ).range`.
+
+  Blueprint: thm:chevalley-places `\leanok` (statement + proof); statement text += the general form and the
+  on-the-way facts (no long `\texttt` identifiers, to keep the PDF's overfull count at main's); proof += a Lean-route
+  paragraph. `\uses` audit (reviewer walk `scripts/blueprint_uses_walk.py --decl` on all 9 names: every hit
+  same-node / direct / reachable-only): statement = carriers {def:second-inequality-setup, thm:frobenius-compare,
+  def:global-ramification, def:place-action, def:decomposition-group, def:local-extension, def:cyclotomic-mathlib
+  (Mathlib's `IsAbelianGalois`, flagged by the deep walk; the former statement edge thm:frobenius-generate moved to
+  the proof)}; proof = {thm:frobenius-generate, thm:kummer-galois-abelian, thm:decomposition-equiv-local-galois,
+  thm:decomposition-card, thm:isUnramified-compare, thm:local-degree, thm:place-action-transitive,
+  thm:almost-all-unramified, thm:finite-ext-global, def:local-ramification}. depends_on += the owners of the new
+  edges (gcft-141, 143, 144, 222, 148, 147, 149, 145, 142, 151, 105; def:global-ramification, def:decomposition-group
+  are task-free sorry-free nodes traced to gcft-141; def:cyclotomic-mathlib, def:local-ramification are upstream),
+  all complete.
+
+  Validation (worktree, pre-sync): lake build green, 0 own-module warnings; census 99 <= 99 (baseline 100 -> 99);
+  `python3 scripts/blueprint_dag_check.py --lean` OK (1370 \leanok names = 295 + 1075); uses walk: 0 real
+  unreachable pairs (the walk's FAIL is the pre-existing "not constants of the environment: IsDecompositionField,
+  Set.unit, Set.unitEquivUnitsInteger"); deep walk: thm:chevalley-places clean; PDF (latexmk print.tex): 82 pages,
+  0 undefined, 177 overfull = main's.
