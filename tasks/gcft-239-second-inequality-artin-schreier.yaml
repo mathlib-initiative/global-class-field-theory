@@ -8,6 +8,8 @@ depends_on:
   - gcft-181-idele-norm-image
   - gcft-130-ff-units
   - gcft-132-idele-class-finite-index-s
+  - gcft-211-first-inequality-corollaries
+  - gcft-229-frobenius-generate
 summary: >
   Prove `IdeleClassGroup.index_norm_le_of_isCyclic_charP`.
 description: |
@@ -194,5 +196,43 @@ notes: |
      substantial formalisation (Riemann-Roch-level function-field theory), the kind of
      infrastructure the brief routes through new nodes (and, for the local identification in
      (A), possibly a local-cft dependency change).
-  Q5 What can be landed now without faking progress? status: open
-  Q6 Route recommendation and decomposition for follow-up work. status: open
+  Q5 What can be landed now without faking progress? status: SETTLED (see Q5 outcome below).
+     Finding: (1) the blueprint proof of thm:second-inequality-artin-schreier is rewritten
+     (statement unchanged): the false finiteness sketch is replaced by the analysis of Q2-Q4 —
+     the Artin-Schreier presentation L = K(wp^{-1}(a)), why Chevalley's Kummer argument does not
+     transfer, the AS form of Chevalley's count reducing the bound to (A) the reciprocity law and
+     (B) the duality R = V, and what (A), (B) classically need; the node is marked \notready (the
+     cosmetic leanblueprint flag the analytic chapter uses for research-level nodes); proof
+     \uses{thm:first-inequality-corollaries, thm:frobenius-generate} (the two DAG nodes the
+     count uses), so depends_on += gcft-211-first-inequality-corollaries (complete),
+     gcft-229-frobenius-generate (open); `blueprint_dag_check.py` OK, `tend-task verify tasks`
+     valid. (2) No Lean decl of this node can lose its sorry: the only listed sorry is the
+     theorem itself, whose proof needs (A) and (B). A sorried reduction "theorem from (A) + (B)"
+     would RAISE the census (+2 anchored helpers, -1), which this task's protocol forbids (net
+     effect must be a fall); filling the theorem with anything else would be fake progress.
+  Q6 Route recommendation and decomposition for follow-up work. status: SETTLED.
+     Recommendation (for the operator/reviewer; no task filed by this session, as the choice
+     between (i) and (ii) below is a design decision for the blueprint owner):
+     (i) the residue route, closest to the classical literature and to local-cft:
+       N1 FunctionField differentials: Omega[K/F_p] is 1-dimensional over K, dt != 0 for a
+          separating t (Mathlib has KaehlerDifferential and separability; the dimension count is
+          new). N2 residues at a place: Res_v : K x Omega -> kappa(v) (via the completion; needs
+          K_v = kappa(v)((pi)) (Cohen structure, equal characteristic) or Tate's finite-potent
+          trace on K_v / O_v). N3 the residue theorem sum_v Res_v(omega) = 0 (Tate 1968: from
+          dim H^0, dim H^1 < infinity, which this repo has: finite_setOf_forall_mem,
+          finite_quotient_ringOfIntegers_sup_ringOfIntegersAtInfinity). N4 Schmid's formula,
+          local: LocalField.artinSchreierSymbol (localReciprocityMap) [a, x) =
+          Tr Res(a dx/x) on a local field of characteristic p (kernel comparison: the residue
+          symbol kills N(L_w^x) by Tr(dlog y) = dlog N(y) and Res(f^p dlog y) = Res(f dlog y)^p,
+          then local-cft's index p) — a local-cft dependency-change candidate. N5 = (A). N6 = (B)
+          via Riemann's inequality (from N3-style adelic finiteness) or Weil duality. N7 the AS
+          Chevalley count (this node) from N5, N6, thm:frobenius-generate (gcft-229),
+          thm:idele-norm-image, thm:idele-class-finite-index-S, the S-unit theorem and the local
+          AS duality (local-cft's index_higherUnitGroup_sup_le + artinSchreierSymbol_eq_one_iff).
+     (ii) the Riemann-Roch route: a function-field Riemann-Roch layer (divisors, L(D),
+       Riemann's inequality, then duality), which also serves def:ff-constant-extension-type
+       nodes and the degree-surjectivity node (gcft-343).
+     Either route is several thousand lines of new function-field infrastructure (Mathlib-bound,
+     to be recorded in dashboard/upstream-suggestions.md when built); it is the honest
+     prerequisite of this node and, through thm:second-inequality-reduction, of the whole
+     function-field half of the class field axiom (8.1.1) and everything downstream of it.
