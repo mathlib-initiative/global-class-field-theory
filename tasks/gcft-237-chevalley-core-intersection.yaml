@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-237-chevalley-core-intersection
 title: "Ch5 Second inequality: Kˣ ∩ D = (K_{S∪S'}ˣ)^p (hard node 5 (c)(c))"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-230-second-inequality-setup
@@ -20,6 +20,16 @@ depends_on:
   - gcft-132-idele-class-finite-index-s
   - gcft-131-s-unit-theorem
   - gcft-236-chevalley-core-surjective
+  - gcft-221-kummer-pairing
+  - gcft-227-local-pow-index-upstream
+  - gcft-228-place-pow-index
+  - gcft-229-frobenius-generate
+  - gcft-232-s-ideles-pow-index
+  - gcft-233-chevalley-units-intersection
+  - gcft-234-kummer-norm-group
+  - gcft-141-place-action
+  - gcft-145-local-degree
+  - gcft-169-local-factor-induced
 summary: >
   Prove `IsGlobalField.inf_chevalleyCoreSubgroup_eq_pow` (pre-split part (c) of
   `thm:chevalley-intersection`).
@@ -150,3 +160,84 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session 1 (2026-11-24; base main @ 7fa73e8; commits 0d82138 (the proof), 6c13064 (the
+  routed gcft-266 duplication exit) and this notes commit). Status complete.
+
+  DONE. `IsGlobalField.inf_chevalleyCoreSubgroup_eq_pow` is proved: statement untouched (header
+  byte-identical to the scaffold's, `open Classical in` kept; the elaborated type is syntactically
+  equal to the scaffold's, checked by an `Expr` comparison in a scratch), axiom-clean
+  `[propext, Classical.choice, Quot.sound]`, no `sorryAx` (the pending-upstream items of the task text
+  have all landed at the current pins). It was the node's last sorry, so `thm:chevalley-intersection`
+  now carries `\leanok` on statement and proof (its six `\lean{}` names all axiom-clean by
+  `#print axioms`). Census 86 -> 85 (`SecondInequality.Chevalley` 2 -> 1: left
+  `thm:second-inequality-kummer`, gcft-238).
+
+  Route (the blueprint's (c) sketch). `b ∈ Kˣ ∩ D` is an `S ∪ S'`-unit
+  (`IdeleGroup.unitEmbedding_mem_sIdeles_iff`) and a `p`-th power at the places of `S`. If
+  `b ∉ Kˣᵖ`, the Kummer extension `M = K(b^{1/p})` is Galois, cyclic of degree `p`, and
+  `N_{M/K} C_M = C_K`: write `α = x β` with `β ∈ J_{K,S}`; (b) gives `c ∈ K_Sˣ` with
+  `c β_v ∈ 𝒪_vˣᵖ` at the places of `S'`; the components of `c β` are local norms (`M_w = K_v` at
+  `S`; at `v ∈ S'`, `c β_v = yᵖ` and `d = [M_w : K_v]` divides `[M : K] = p` by
+  `Place.restrictGal_injective`, so `yᵖ = N_{M_w/K_v}(y^{p/d})` -- the sketch's "local degree dividing
+  p", no local reciprocity; unramified units outside `S ∪ S'`) -- against
+  `IdeleClassGroup.range_norm_ne_top_of_isCyclic`; finally `pow_mem_sUnits_iff`. Deviation (docstring
+  and blueprint): a contradiction from `b ∉ Kˣᵖ` (so that `[M : K] = p` and `M / K` is cyclic) instead
+  of "M of degree 1 or p, hence M = K".
+
+  De-duplication 1 (my own, flagged for the reviewer). The Kummer + first-inequality core above is
+  ~50 lines that (c) would otherwise repeat near-verbatim from gcft-233's
+  `sUnits_inf_chevalleySubgroup` (difflib on a first inline version: 53 matching lines). It is stated
+  once as the new anchored helper `IsGlobalField.IsChevalleySet.mem_range_powMonoidHom` (Chevalley's
+  criterion: `b ∈ K_{S₁}ˣ`, a `p`-th power at the places of `S`, such that every `S`-idèle can be made
+  a `p`-th power at `S₁ ∖ S` by an `S`-unit, is a `p`-th power in `Kˣ`), placed directly above its
+  first user `sUnits_inf_chevalleySubgroup`, `-- blueprint: thm:chevalley-units-intersection` (added to
+  that node's `\lean{}`, its "On the way" itemize and its In-Lean paragraph; its proof `\uses` +=
+  `thm:decomposition-equiv-local-galois`, already reachable). `sUnits_inf_chevalleySubgroup` is the
+  case `S₁ = S`, `c = 1` (statement untouched, `Expr`-identical; axioms unchanged; docstring
+  re-pointed at the criterion; its now unneeded `open IntermediateField in` dropped), and (c) the case
+  `S₁ = S ∪ S'`. This edits gcft-233's proof body (not its statement) inside this task's file, to
+  avoid creating a measured duplication item.
+
+  De-duplication 2 (the routed gcft-266 item,
+  `InvariantMap.SumLocal::duplication::IsGlobalField.Place.localDegree_comap_eq_one_of_decompositionGroup_le_fixingSubgroup`,
+  routed by the gcft-266 and gcft-236 reviews to gcft-236/237/238): RETIRED, but not by the reviews'
+  recipe. That recipe (move the general lemma into Chevalley.lean keeping its anchor, derive the
+  Frobenius lemma from it through `FinitePlace.zpowers_frobenius`) makes the Frobenius lemma
+  (`thm:frobenius-generate`) depend on a `thm:sum-local-inv-surjective` declaration and on
+  `zpowers_frobenius` (`thm:chevalley-places`), two nodes whose proofs `\uses` `thm:frobenius-generate`:
+  two inverted anchors (`blueprint_uses_walk.py`'s cycle test). Instead the common step
+  ("`Gal(L_w/K_v)` fixes the image of `E` ⇒ `[E_{w|E} : K_v] = 1`"; gcft-266's `hfix'`/`hsurj`/final
+  block verbatim with `hfix ↦ h`) is the new anchored helper
+  `IsGlobalField.Place.localDegree_comap_eq_one_of_forall_algEquiv_apply_eq` (no `IsGlobalField`
+  hypothesis), directly above its first user, the Frobenius lemma, `-- blueprint:
+  thm:frobenius-generate` (added to that node's `\lean{}` and text; `thm:sum-local-inv-surjective`'s
+  prose points at it). Both lemmas keep statement (`Expr`-identical), anchor, `\lean{}` entry and file;
+  each body is its own first step (the local Frobenius, resp. restriction into `G_w`) + the helper;
+  ~22 duplicated lines retired; no `\lean{}` entry moved between nodes.
+
+  Binder decision (asked of "the closing task of the node" by the gcft-236 review): the node's shared
+  hypothesis list `[IsGalois K L] [IsCyclic Gal(L/K)] (hLp : [L : K] = p)` is KEPT for (a)-(c) -- the
+  blueprint's "L ⊆ T cyclic of degree p", the list of `exists_chevalley_places` (thm:chevalley-places),
+  whose `S'` the three parts consume, and the setting of the consumer gcft-238. `#lint only
+  unusedArguments docBlame unusedHavesSuffices in GlobalClassFieldTheory.SecondInequality.Chevalley`:
+  3 findings in 62 declarations, all pre-existing and all this list -- `exists_chevalley_places`
+  ([IsGalois], [IsCyclic]), (a) ([IsCyclic]), (b) ([IsGalois], [IsCyclic]); (c) and the two new
+  helpers have none ((c) hands the list to (b), whose count needs `hLp`). Mathlib-PR shape: drop these
+  instance binders (caller-transparent) and (a)'s `_hLp`. `SumLocal`'s one finding
+  (`inv_surjective_of_isCyclic`'s `[IsGlobalField L]`) is pre-existing, routed to gcft-275.
+
+  Validation on the final tree (= main @ 7fa73e8 + this branch; main has not moved): `lake build` OK
+  (11108 jobs), 0 own-module warnings (80 sorry notices); GLOBAL-CFT GATE PASS (census 85 <= 85, AXIOM
+  SWEEP 2811 decls / 96 sorryAx, 0 strict, pins cft=79ff368 localClassFieldTheory=06df598
+  mathlib=6c9a0a0); `blueprint_dag_check.py --lean` OK (160 `\leanok` nodes, 1422 names = 307 + 1115;
+  the same 4 ready-for-`\leanok` nodes as main, none this task's); `blueprint_uses_walk.py --decl` on the
+  6 touched names (the 2 helpers, (c), `sUnits_inf_chevalleySubgroup`, the 2 de-duplicated lemmas):
+  0 unreachable (repo-wide 6 aux-cache artifacts, 0 real; the FAIL line is the 3 pre-existing
+  non-constant `\lean{}` names); `#print axioms` `[propext, Classical.choice, Quot.sound]` for the
+  node's 6 names, the 2 helpers, `sUnits_inf_chevalleySubgroup`, `index_le_of_kummer`, the 2
+  de-duplicated lemmas, `closure_frobenius_eq_top`, `inv_surjective_of_isCyclic`,
+  `exists_chevalley_places`; PDF 86 pages, 0 undefined references, 177 overfull (= main's).
+  depends_on += the owners of the node's `\uses` edges added by gcft-235/236 (gcft-221, 227, 228,
+  229, 232, 233, 234, 141, 145, 169; all complete). 0 strict, 0 soft added; no dependency proposal;
+  `TechDebt.md` left to the reviewer.

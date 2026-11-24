@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-238-second-inequality-kummer
 title: "Ch5 Second inequality: The second inequality, Kummer case (hard node 5 (d))"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-180-idele-norm-map
@@ -13,6 +13,14 @@ depends_on:
   - gcft-237-chevalley-core-intersection
   - gcft-232-s-ideles-pow-index
   - gcft-131-s-unit-theorem
+  - gcft-222-kummer-galois-abelian
+  - gcft-221-kummer-pairing
+  - gcft-105-finite-ext-global
+  - gcft-114-global-valuation-subring-dvr
+  - gcft-127-s-ideles
+  - gcft-128-ideles-union-s-ideles
+  - gcft-129-s-units
+  - gcft-234-kummer-norm-group
 summary: >
   Prove `index_norm_le_of_isCyclic_prime_of_hasEnoughRootsOfUnity`: [C_K : N C_L] ≤ p.
 description: |
@@ -131,3 +139,100 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session 1 (2026-11-24; base main @ 8f6aacc; commits 5bcab8c (the proof, blueprint,
+  generated files), 66965d8 (de-duplication of the index count with gcft-234's
+  `index_le_of_kummer`) and this notes commit). Status complete.
+
+  DONE. `IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_prime_of_hasEnoughRootsOfUnity` is
+  proved: statement untouched (header byte-identical to the scaffold's, checked by a string
+  comparison; no `open`/`variable` change in its context: the helpers' `variable {K} in` /
+  `open Classical in` are scoped to them), axiom-clean `[propext, Classical.choice, Quot.sound]`, no
+  `sorryAx` (the pending-upstream items of the task text have all landed at the current pins, so
+  no reachability trace is needed). It was the node's (and `SecondInequality/Chevalley.lean`'s) last
+  sorry: `thm:second-inequality-kummer` now carries `\leanok` on statement and proof (its four
+  `\lean{}` names all axiom-clean by `#print axioms`). Census 85 -> 84 (`SecondInequality.Chevalley`
+  1 -> 0, the module leaves the frontier table; 23 files).
+
+  Route (the blueprint's sketch). (1) `L = K(α)`, `αᵖ = a ∈ Kˣ` (Mathlib's
+  `exists_root_adjoin_eq_top_of_isCyclic`; `a ≠ 0` as `K⟮0⟯ = ⊥ ≠ ⊤`). (2) `S` with
+  `IsChevalleySet K S p` and `a ∈ K_Sˣ`: new helper `IsGlobalField.exists_isChevalleySet`,
+  `S = S₀ ∪ S₁`, `S₀` from `IdeleGroup.exists_finset_mul_sIdeles_eq_top` (gcft-132; nonempty, so the
+  function-field case, where `S_∞ = ∅` and no place lies above `p`, is covered), `S₁` the finite
+  places where `p⁻¹`, `a` or `a⁻¹` is not integral (`FinitePlace.finite_setOf_notMem`; contains the
+  places above `p` by `Valuation.one_le_val_iff`). (3) `T = chevalleyField K S p` finite Galois
+  (`Field.isGalois_kummerExtension`, finite index from
+  `index_range_powMonoidHom_subgroupOf_sUnits_sup`), `IsGlobalField T`. (4) Deviation (docstring and
+  blueprint): `L` is an abstract field, so a `K`-embedding `ι : L → Kˢᵉᵖ` (Mathlib's
+  `IsSepClosed.lift`) moves it into `T`: `ι.fieldRange = K⟮ι α⟯ ≤ T` (`IntermediateField.map_top`,
+  `adjoin_map`, `Field.mem_kummerExtension_of_pow_eq` as `(ι α)ᵖ = a ∈ K_Sˣ`); `L' :=
+  IntermediateField.restrict` of it, `e : L ≃ₐ[K] L'` (`AlgEquiv.ofInjectiveField` +
+  `restrictAlgEquiv`), so `L'` is Galois (`IsGalois.of_algEquiv`), cyclic (prime order) of degree
+  `p`. (5) `S'` from `exists_chevalley_places`. (6) New helper
+  `IsGlobalField.IdeleClassGroup.index_norm_le_of_isChevalleyPlaces` (the blueprint's count for
+  `L' ⊆ T`): `[C_K : N_{L'/K} C_{L'}] · p^{#(S∪S')}` divides `[J_{K,S∪S'} : D] = p^{2s}` and
+  `#(S∪S') + 1 = 2s` (the `s - 1` places of `S'` lie outside `S`), so the index divides `p`;
+  `[J_{K,S∪S'} : D] = ∏_{v∈S} [K_vˣ : K_vˣᵖ]` by `relIndex_iInf_comap_component_sIdeles` for
+  `S ⊆ S ∪ S'`, the product read off `index_chevalleySubgroup` (same lemma for `S ⊆ S`). (7) New
+  helper `IsGlobalField.IdeleClassGroup.range_norm_le_of_algHom` (`N_{M/K} C_M ⊆ N_{L/K} C_L` for a
+  `K`-embedding `L → M`, via `IdeleClassGroup.norm_norm` with `M` an `L`-algebra through it), used
+  in both directions along `e`: `N_{L/K} C_L = N_{L'/K} C_{L'}`.
+
+  De-duplication (my own, flagged for the reviewer; the gcft-237 precedent). The count in (6) is
+  gcft-234's index computation in `index_le_of_kummer` with `D`, `S ∪ S'` for `E_S`, `S`; a first
+  version repeated its ~45 lines (`hAJ`, `hpow`, `hPS`, `h1`-`h4`, the final divisibility)
+  near-verbatim. It is stated once as the new anchored helper
+  `IsGlobalField.IdeleClassGroup.index_range_norm_mul_pow_dvd_relIndex` (`[C_K : N_{L/K} C_L] ·
+  n^{#S}` divides `[J_{K,S} : E]` for `S ⊇ S_∞` finite nonempty with `J_K = Kˣ J_{K,S}`, `μ_n ⊆ K`,
+  `E ≤ J_{K,S}` a subgroup of idèlic norms with `K_Sˣ ∩ E = K_Sˣⁿ`), placed directly above its
+  first user `index_le_of_kummer`, `-- blueprint: thm:kummer-norm-group` (added to that node's
+  `\lean{}`, its "On the way" itemize and its Index paragraph; its `\uses` unchanged — the helper's
+  hits are the node's existing ones). `index_le_of_kummer`: statement untouched (byte-identical),
+  axioms unchanged; its proof body = its local-norm half + the helper for `E = E_S` (its count and its
+  `hPS` block retired; `hexp`'s finite index now from `index_range_powMonoidHom_subgroupOf_sUnits_sup`,
+  as in `exists_chevalley_places`). This edits gcft-234's proof body (not its statement) inside this
+  task's file. `index_norm_le_of_isChevalleyPlaces` = the helper for `E = D` on `S ∪ S'` (Chevalley
+  (a) for the norms, (c) for `K_{S∪S'}ˣ ∩ D`) + the two counts above.
+
+  The four helpers are sorry-free, axiom-clean, `#lint`-clean (`#lint only unusedArguments
+  docBlame unusedHavesSuffices in GlobalClassFieldTheory.SecondInequality.Chevalley`: 3 findings in
+  67 declarations, the 3 pre-existing ones recorded by gcft-237 — `exists_chevalley_places`, (a),
+  (b) — none new), each directly above its (first) user. Elaboration note: `Place K` is a `def`, so a
+  `Finset (Place K)` union and a `Finset.mem_union_right` elaborated at the syntactic type
+  `FinitePlace K ⊕ InfinitePlace K` get different `DecidableEq` instances (`Classical.propDecidable`
+  vs `instDecidableEqSum`); `exists_isChevalleySet` types its embedding and membership at `Place K`
+  explicitly, and `index_norm_le_of_isChevalleyPlaces` writes `S ∪ S'.map ⟨Sum.inl,
+  Sum.inl_injective⟩` under `open Classical in` exactly as `chevalleyCoreSubgroup` /
+  `inf_chevalleyCoreSubgroup_eq_pow` do, so their rewrites match; the shared helper takes `E`
+  implicitly, so its callers pass `(E := …)` (else `hEJ := inf_le_right` fixes `E` in unfolded
+  form). No upstream suggestion: the helpers are about the in-repo idèle class groups and Chevalley
+  sets.
+
+  Blueprint (`thm:second-inequality-kummer`): `\leanok` on statement and proof; `\lean{}` += the 3
+  helpers of this node; proof text += an "In Lean" paragraph (route + the deviation + the shared
+  count of `thm:kummer-norm-group`). `\uses` audit (`blueprint_uses_walk.py --decl` on the 6 touched
+  names: the main theorem, the 4 helpers, `index_le_of_kummer`): statement `\uses` =
+  {def:idele-norm-map, def:kummer-cyclic} + def:second-inequality-setup, thm:chevalley-places (both
+  moved from the proof: carriers of the helpers' types), def:s-units, def:idele-class-group; proof
+  `\uses` = {thm:idele-class-finite-index-S, thm:chevalley-intersection, thm:s-ideles-pow-index,
+  thm:s-unit-theorem} + thm:kummer-norm-group, thm:kummer-galois-abelian, def:kummer-pairing,
+  thm:finite-ext-global, thm:global-valuation-subring-dvr, def:s-ideles, thm:ideles-union-s-ideles,
+  def:approximation-mathlib (`IsSepClosed.lift`). Result: 0 unreachable; every project hit direct
+  except def:global-field / def:place / def:finite-place-intrinsic (reachable-only, as in the
+  sibling nodes), def:s-ideles for the shared helper (reachable-only, as already for
+  `index_le_of_kummer`) and one aux-cache carrier (`IdeleClassGroup.instMulDistribMulAction._proof_2`
+  -> def:idele-galois-action, reachable). depends_on += the owners of the new edges: gcft-222, 221,
+  105, 114, 127, 128, 129, 234 (all complete; def:idele-class-group and def:approximation-mathlib own
+  no task).
+
+  Validation on the final tree (= main @ 8f6aacc + this branch; main has not moved): `lake build`
+  OK (11108 jobs), 0 own-module warnings (79 sorry notices, was 80); GLOBAL-CFT GATE PASS (census
+  84 <= 84, AXIOM SWEEP 2817 decls / 95 sorryAx (was 2811 / 96), 0 strict, pins cft=79ff368
+  localClassFieldTheory=06df598 mathlib=6c9a0a0); `#print axioms` `[propext, Classical.choice,
+  Quot.sound]` for the main theorem, the 4 helpers, `index_le_of_kummer` and
+  `chevalleyCoreSubgroup_le_range_norm`; `blueprint_dag_check.py --lean` OK (161 `\leanok` nodes,
+  1427 names = 307 + 1120; the same 4 ready-for-`\leanok` nodes as main, none this task's; the
+  to-prove critical path now ends at thm:second-inequality-artin-schreier); uses walk as above
+  (repo-wide 6 aux-cache artifacts, 0 real; the FAIL line is the 3 pre-existing non-constant
+  `\lean{}` names); PDF 87 pages, 0 undefined references, 177 overfull (= main's). 0 strict, 0 soft
+  added; no dependency proposal; `TechDebt.md` left to the reviewer.

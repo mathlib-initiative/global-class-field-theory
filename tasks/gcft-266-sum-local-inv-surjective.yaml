@@ -1,13 +1,31 @@
 schema_version: "1"
 id: gcft-266-sum-local-inv-surjective
 title: "Ch7 Invariant map: Surjectivity of the idèlic invariant map for cyclic extensions (NSW (8.1.15))"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-261-sum-local-inv
   - gcft-211-first-inequality-corollaries
   - gcft-181-idele-norm-image
   - gcft-262-sum-local-inv-inf-res
+  - gcft-162-idele-galois-action-adeles
+  - gcft-163-idele-galois-action-classes
+  - gcft-178-idele-h2-local-brauer
+  - gcft-142-place-action-transitive
+  - gcft-141-place-action
+  - gcft-143-local-extension-dedekind
+  - gcft-144-local-extension-places
+  - gcft-229-frobenius-generate
+  - gcft-193-arch-inv
+  - gcft-208-herbrand-s-units
+  - gcft-148-decomposition-equiv-local-galois
+  - gcft-169-local-factor-induced
+  - gcft-126-weak-approximation
+  - gcft-119-idele-topology-homeomorph
+  - gcft-121-idele-topology-discrete
+  - gcft-145-local-degree
+  - gcft-180-idele-norm-map
+  - gcft-105-finite-ext-global
 summary: >
   Prove `IsGlobalField.IdeleGroup.inv_surjective_of_isCyclic`.
 description: |
@@ -90,3 +108,86 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session (2026-11-24, on main @ f97849e): DONE — the listed sorry filled, statement untouched
+  (the only lines of the pinned declaration that changed are `:= sorry` -> the proof and the
+  docstring); census 89 -> 88 (-1; SumLocal 1 -> 0, the module leaves the frontier);
+  `thm:sum-local-inv-surjective` gets `\leanok` on statement and proof. `#print axioms` of the theorem
+  and of the three new helpers: `[propext, Classical.choice, Quot.sound]` — no `sorryAx` at all (the
+  "pending upstream" declarations of the task description were adopted at the 2026-11-23 pin bump and
+  are not in the closure).
+  - Route: NSW (8.1.15)'s first-inequality argument, run in `L` itself one prime power at a time, the
+    prime powers assembled by Bezout instead of by inflation (deviation from NSW, recorded in the
+    docstrings and the blueprint proof; the Lean proof does not use `thm:sum-local-inv-inf-res`).
+    (1) Local classes: under `groupCohomologyTwoIso` the class of `y ∈ H²(Gal(L_w/K_v), L_wˣ)` in the
+    summand of `v` has local component `y` at `v` and `0` elsewhere (new helper
+    `IdeleGroup.exists_localComponent_eq_and_eq_zero`, from `groupCohomologyTwoIso_hom_comp_π`,
+    `Sigma.ι_π_eq_id`, `Sigma.ι_π_of_ne`), so `coe_inv_apply` + `finsum_eq_single` give
+    `inv_{L/K}(c) = inv_v(y)`; `Place.inv v w` is an `AddEquiv`, so all of `(1/[L_w:K_v])ℤ/ℤ` is in the
+    image. (2) Prime powers: for `p ^ k ∣ n`, `k ≠ 0`, some place has `p ^ k ∣ [L_w : K_v]` (new helper
+    `Place.exists_pow_dvd_finrank_completion_of_isCyclic`): `H = ⟨g ^ p⟩` has index `p`
+    (`Subgroup.index_zpowers_zpow`); if `p ^ k ∤ #G_w` (`Place.natCard_decompositionGroup`) then `p`
+    divides `[G : G_w]` (`Subgroup.card_mul_index`, coprimality), so `G_w ≤ H`
+    (Mathlib's `IsCyclic.subgroup_le_iff_index_dvd`); `E = L^H` is Galois, cyclic
+    (`normalAutEquivQuotient` of a quotient of a cyclic group), a global field, `E ≠ K`; at every
+    place `v` the place `(over L v)|_E` has local degree `1` (new helper
+    `Place.localDegree_comap_eq_one_of_decompositionGroup_le_fixingSubgroup`, the every-place form of
+    gcft-229's `FinitePlace.localDegree_comap_eq_one_of_frobenius_mem_fixingSubgroup`: every
+    `τ ∈ Gal(L_w/K_v)` restricts into `G_w ≤ Gal(L/E)` — `Place.range_restrictGal`,
+    `Place.restrictGal_commutes` — hence fixes `E`, hence by continuity and density the image of
+    `E_{w|_E}`, which lies in `K_v` by Galois theory), so every unit of `K_v` is a norm
+    (`Algebra.range_unitsMap_norm_eq_top_of_finrank_eq_one`, `Place.range_unitsMap_norm_eq` to move to
+    `over E v`), every idele is a norm (`IdeleGroup.mem_range_norm_iff_forall`) and
+    `N_{E/K} C_E = C_K`, against `IdeleClassGroup.range_norm_ne_top_of_isCyclic`. (3) Assembly: the
+    values in `ℚ/ℤ` form a subgroup `R`; `cyclicGen m ∈ R` for `m ∣ n` by `Nat.recOnPosPrimePosCoprime`
+    (prime powers by (2) + `cyclicGen_mem_of_dvd`; `m = 1` by `cyclicGen_eq_zero_of_le_one`; coprime
+    `a, b`: `1/(ab) = gcdA/b + gcdB/a` from `Nat.gcd_eq_gcd_ab`, `field_simp` + `linear_combination`);
+    every `x ∈ cyclicTarget n` is `z • cyclicGen n`.
+  - Three new anchored helpers, all sorry-free and axiom-clean, immediately above their user, each with
+    `-- blueprint: thm:sum-local-inv-surjective` and listed in the node's `\lean{}`: the two
+    `_root_.IsGlobalField.Place.*` lemmas above and
+    `IsGlobalField.IdeleGroup.exists_localComponent_eq_and_eq_zero`.
+    In-repo vocabulary only (no Mathlib-namespace declaration, no upstream suggestion filed); the
+    coprime-step identity on CFT_clean's `cyclicGen` stays an inline `have` (no new declaration in a
+    dependency's namespace). No unused instance binder in the helpers (the pinned theorem keeps its
+    `[IsGlobalField L]`, which the proof does not need).
+  - Blueprint: `\lean{}` += the three helpers; statement text += "on the way" (the three helper
+    statements); proof text = NSW's sketch kept + the Lean route. `\uses` audit (statement -> carriers;
+    proof -> inputs, per the kernel walk `scripts/blueprint_uses_walk.py --decl` on each of the four
+    names): statement `\uses` = def:sum-local-inv (inv), def:idele-galois-action (galRep),
+    thm:idele-h2-local-brauer (localComponent), def:galois-units-rep (Rep.ofAlgebraAutOnUnits),
+    thm:place-action-transitive (over), def:place-action (comap), def:decomposition-group,
+    def:local-extension (localDegree); proof `\uses` = thm:first-inequality-corollaries,
+    thm:idele-norm-image (moved from the statement), def:local-inv (moved from the statement: the
+    bijectivity of `inv_v` at finite places, through `Place.inv`), thm:frobenius-generate
+    (`Algebra.range_unitsMap_norm_eq_top_of_finrank_eq_one`; the walk's one real unreachable pair
+    before the audit), def:place-inv, def:arch-inv (`cyclicGen_eq_zero_of_le_one`),
+    thm:herbrand-s-units (`Place.natCard_decompositionGroup`), thm:decomposition-equiv-local-galois,
+    thm:local-factor-induced, thm:weak-approximation (`Place.denseRange_algebraMap`),
+    thm:idele-topology (`instT2SpaceCompletion`), thm:local-degree, def:idele-norm-map,
+    def:idele-class-group, thm:finite-ext-global; thm:sum-local-inv-inf-res dropped (NSW's route,
+    not used by the Lean proof; still cited in the proof text). After the audit every project hit of
+    the node's four declarations is `direct` except def:global-field and def:place; reviewer walk:
+    0 real unreachable pairs (the 6 aux-cache artifacts and the 3 non-constant `\lean{}` names
+    `IsDecompositionField`, `Set.unit`, `Set.unitEquivUnitsInteger` are main's). `depends_on` += the
+    owners of the new direct edges (all complete); gcft-262 kept although its edge was dropped.
+  - Validation: `lake build` green (0 own-module warnings; 83 sorry notices, main 84);
+    `python3 scripts/blueprint_dag_check.py --lean` OK (159 `\leanok` nodes, 1412 names, all
+    axiom-clean); PDF (`latexmk -pdf print.tex` from a /tmp copy): 85 pages, 0 undefined references,
+    177 overfull boxes = main's 177; `python3 dashboard/generate.py`; census baseline 88;
+    GLOBAL-CFT GATE PASS on the branch (census 88 <= 88, AXIOM SWEEP 2779 decls / 99 sorryAx,
+    0 own-module warnings, 0 strict, pins OK).
+  - Sync: merged main @ b0c6a73 (gcft-239-second-inequality-artin-schreier + its reviewer sync merge
+    and ledger commit): clean auto-merge (gcft-239 edits SecondInequality/ArtinSchreier.lean,
+    content.tex in other nodes, TechDebt.md, upstream-suggestions.md, its task file); main's census
+    is 89, so the generated files were already right: after `lake build` on the merged tree,
+    `python3 dashboard/generate.py` and `--set-baseline` leave dashboard/SUMMARY.md and
+    scripts/.sorry-baseline unchanged (88 = main's 89 - 1). Final merged-tree validation:
+    GLOBAL-CFT GATE PASS (census 88 <= 88, AXIOM SWEEP 2803 decls / 99 sorryAx, 0 own-module
+    warnings with 83 notices, 0 strict, pins OK); `blueprint_dag_check.py --lean` OK; reviewer uses
+    walk 0 real unreachable pairs; `#print axioms` of the four names `[propext, Classical.choice,
+    Quot.sound]`.
+  - Reviewer follow-up (not done: statements are pinned): `#lint only unusedArguments` flags the
+    pinned `[IsGlobalField L]` of `inv_surjective_of_isCyclic` (the proof needs only
+    `IsGlobalField K`; no Lean consumer yet), as for gcft-262's archimedean `inv_inf`/`inv_res`
+    binders; the three helpers have no unused argument.
