@@ -92,3 +92,14 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  WORKER SESSION 1 (2026-11-23) — assessment, built incrementally (sub-questions Q1..Q6; each is
+  appended as it is settled).
+  Q1 Is the Lean statement correct (NSW-faithful, not vacuous)? status: open
+  Q2 Is the blueprint proof sketch of thm:second-inequality-artin-schreier correct? status: open
+  Q3 Does Chevalley's Kummer-case argument (Chevalley.lean, hard node 5) transfer to p = char K?
+     status: open
+  Q4 What would an honest algebraic proof need, and is it available (Mathlib / CFT_clean /
+     local-cft / this repo)? status: open
+  Q5 What can be landed now without faking progress? status: open
+  Q6 Route recommendation and decomposition for follow-up work. status: open
