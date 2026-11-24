@@ -79,6 +79,10 @@ and the subgroup `D = ∏_S K_vˣᵖ × ∏_{S'} K_vˣ × ∏ 𝒪_vˣ` give
 * `IsGlobalField.IdeleGroup.chevalleyCoreSubgroup_le_range_norm`,
   `IsGlobalField.exists_mem_sUnits_forall_exists_pow_eq_mul`,
   `IsGlobalField.inf_chevalleyCoreSubgroup_eq_pow`.
+* `IsGlobalField.FinitePlace.index_range_powMonoidHom_integerUnits`: `[𝒪_vˣ : 𝒪_vˣⁿ] = #μ_n(K_v)`
+  at a finite place `v` not above `n`;
+  `IsGlobalField.IsChevalleyPlaces.kummerExtension_le_lift`: the Kummer extension `K(Δ^{1/p})` of a
+  group `Δ ≤ K_Sˣ Kˣᵖ` of `p`-th powers at the places of `S'` lies in `L`.
 * `IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_prime_of_hasEnoughRootsOfUnity`: the
   second inequality in the Kummer case.
 
@@ -155,6 +159,19 @@ several-generator form of local-cft's `LocalField.isUnramified_of_pow_eq_of_adjo
 `LocalField.isUnramified_of_galResidueHom_injective` are local-cft dependency-change candidates).
 The index: `[J_K : E_S Kˣ] = [J_{K,S} : J_{K,S} ∩ E_S Kˣ]`, as `J_K = Kˣ J_{K,S}`, which divides
 `[J_{K,S} : E_S K_Sˣ] = [J_{K,S} : E_S] / [K_Sˣ : K_Sˣ ∩ E_S] = p^{2s} / p^s`.
+
+Chevalley's surjectivity `K_Sˣ ↠ ∏_{v ∈ S'} 𝒪_vˣ/𝒪_vˣᵖ`
+(`exists_mem_sUnits_forall_exists_pow_eq_mul`) is a count. The target has order `p^{s-1}`:
+`[𝒪_vˣ : 𝒪_vˣᵖ] = #μ_p(K_v) = p` at `v ∈ S'`, which is not above `p`
+(`FinitePlace.index_range_powMonoidHom_integerUnits`, local-cft's
+`LocalField.index_range_powMonoidHom_integerUnits` at `K_v`). The kernel `B` contains `K_Sˣᵖ`, and
+`[B : K_Sˣᵖ] = [B Kˣᵖ : Kˣᵖ] = [K((B Kˣᵖ)^{1/p}) : K] ≤ [L : K] = p`
+(`Field.finrank_kummerExtension`), because `K((B Kˣᵖ)^{1/p}) ⊆ L`
+(`IsChevalleyPlaces.kummerExtension_le_lift`): the `p`-th roots of local `p`-th powers at
+`v ∈ S'` generate extensions split at `v` (`Place.finrank_completion_eq_one_of_pow_eq`), which are
+fixed by the decomposition groups, hence by the Frobenius elements generating `Gal(T/L)`. So the
+image has order `[K_Sˣ : B] ≥ p^s / p`. Of the Kummer duality of the blueprint's sketch only this
+half is used, through the Kummer degree formula rather than the perfect pairing.
 
 ## References
 
@@ -1855,9 +1872,113 @@ theorem IdeleGroup.chevalleyCoreSubgroup_le_range_norm [IsGlobalField K] (p : �
     IdeleGroup.chevalleyCoreSubgroup K S S' p ≤ (IdeleGroup.norm K L).range :=
   sorry
 
+variable {K} in
+open ValuativeRel IsDedekindDomain in
+/-- **Index of the `n`-th powers of units at a finite place not above `n`**: for a finite place
+`v` with `v(n) = 1`, `[𝒪_vˣ : 𝒪_vˣⁿ] = #μ_n(K_v)`. This is local-cft's
+`LocalField.index_range_powMonoidHom_integerUnits`, `[𝒪ˣ : 𝒪ˣⁿ] = #(𝒪 / n𝒪) · #μ_n(𝒪)`, at the
+local field `K_v`: `𝒪 / n𝒪 = 0`, `n` being a unit of `𝒪_v`, and `#μ_n(𝒪) = #μ_n(K_v)`
+(`LocalField.natCard_rootsOfUnity_integer`); the units of `𝒪_v` are those of local-cft's
+integers `𝒪[K_v]` (`HeightOneSpectrum.mem_integer_adicCompletion_iff`). (Not in NSW; standard:
+`𝒪_vˣ / 𝒪_vˣⁿ ≅ κ(v)ˣ / κ(v)ˣⁿ` by Hensel's lemma.) -/
+-- blueprint: thm:chevalley-intersection
+theorem FinitePlace.index_range_powMonoidHom_integerUnits [IsGlobalField K] (v : FinitePlace K)
+    (n : ℕ) (hn : v.val.valuation (n : K) = 1) :
+    (powMonoidHom n : v.integers.toSubring.toSubmonoid.units →*
+      v.integers.toSubring.toSubmonoid.units).range.index =
+      Nat.card (rootsOfUnity n v.completion) := by
+  have hn0 : (n : K) ≠ 0 := fun h ↦ by simp [h] at hn
+  have hnv : (n : v.completion) ≠ 0 := by
+    rw [← map_natCast (algebraMap K v.completion)]
+    exact (map_ne_zero _).2 hn0
+  -- `n` is a unit of `𝒪[K_v]`
+  have hnu : IsUnit (n : 𝒪[v.completion]) := by
+    refine ⟨integerUnitOfMemUnits v ((unitsMap_algebraMap_mem_units_iff v
+      (Units.mk0 (n : K) hn0)).2 ((ValuationSubring.mem_unitGroup_iff _ _).2 hn)), Subtype.ext ?_⟩
+    simp
+  -- the units of `𝒪_v` are those of `𝒪[K_v]`
+  let e : v.integers.toSubring.toSubmonoid.units ≃* 𝒪[v.completion]ˣ :=
+    { toFun := fun x ↦ integerUnitOfMemUnits v x.property
+      invFun := fun y ↦ ⟨Units.map (𝒪[v.completion].subtype : 𝒪[v.completion] →* v.completion) y,
+        (Submonoid.mem_units_iff _ _).2
+          ⟨HeightOneSpectrum.mem_integer_adicCompletion_iff.1 (y : 𝒪[v.completion]).property,
+            HeightOneSpectrum.mem_integer_adicCompletion_iff.1
+              (y⁻¹ : 𝒪[v.completion]ˣ).val.property⟩⟩
+      left_inv := fun _ ↦ Subtype.ext (Units.ext rfl)
+      right_inv := fun _ ↦ Units.ext (Subtype.ext rfl)
+      map_mul' := fun _ _ ↦ Units.ext (Subtype.ext rfl) }
+  have : Subsingleton (𝒪[v.completion] ⧸ Ideal.span {(n : 𝒪[v.completion])}) :=
+    Ideal.Quotient.subsingleton_iff.2 (Ideal.span_singleton_eq_top.2 hnu)
+  rw [MulEquiv.index_range_powMonoidHom e n,
+    LocalField.index_range_powMonoidHom_integerUnits v.completion n hnv, Nat.card_unique, one_mul,
+    LocalField.natCard_rootsOfUnity_integer v.completion n fun h ↦ hn0 (by rw [h, Nat.cast_zero])]
+
+variable {K} in
+open IntermediateField in
+/-- **The Kummer extension of a group of local `p`-th powers at Chevalley's places lies in `L`**:
+for `L ⊆ T` and places `S'` as in `IsChevalleyPlaces`, if every element of a subgroup
+`Δ ≤ K_Sˣ Kˣᵖ` is a `p`-th power in `K_v` for all `v ∈ S'`, then `K(Δ^{1/p}) ⊆ L` (inside
+`Kˢᵉᵖ`). A generator `α` of `K(Δ^{1/p})`, `αᵖ = a ∈ Δ`, lies in `T`. At `v ∈ S'`, `a ∈ K_vˣᵖ`, so
+`K(α)` has local degree `1` at the places over `v` (`Place.finrank_completion_eq_one_of_pow_eq`),
+and the decomposition group of the chosen place `w ∣ v` of `T`, which contains `Frob_w(T/K)`,
+fixes `K(α)` (`FinitePlace.decompositionGroup_le_fixingSubgroup`). These Frobenius elements
+generate `Gal(T/L)`, so `α ∈ L` by the Galois correspondence for `T / K`. (Proof of NSW (8.1.1), not
+in NSW; hard node 5 (c): the half "`c ∈ K_vˣᵖ` for all `v ∈ S'` ⟹ `⟨Gal(T/L), c⟩ = 1`" of the Kummer
+duality in the proof of `thm:chevalley-intersection` (b).) -/
+-- blueprint: thm:chevalley-intersection
+theorem IsChevalleyPlaces.kummerExtension_le_lift [IsGlobalField K] {p : ℕ} [Fact p.Prime]
+    [HasEnoughRootsOfUnity K p] {S : Finset (Place K)} [FiniteDimensional K (chevalleyField K S p)]
+    [IsGalois K (chevalleyField K S p)] [IsGlobalField (chevalleyField K S p)]
+    {L : IntermediateField K (chevalleyField K S p)} {S' : Finset (FinitePlace K)}
+    (hS' : IsChevalleyPlaces K S p L S') {Δ : Subgroup Kˣ}
+    (hΔ : Δ ≤ sUnits K S ⊔ (powMonoidHom p).range)
+    (hΔv : ∀ v ∈ S', ∀ a ∈ Δ, Units.map (algebraMap K v.completion : K →* v.completion) a ∈
+      (powMonoidHom p : (v.completion)ˣ →* (v.completion)ˣ).range) :
+    Field.kummerExtension K (SeparableClosure K) Δ p ≤ lift L := by
+  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
+  obtain ⟨w, hw, hcl⟩ := hS'.closure_frobenius
+  refine adjoin_le_iff.2 ?_
+  rintro α ⟨a, ha, hα⟩
+  -- `α ∈ T`
+  have hαT : α ∈ chevalleyField K S p := Field.mem_kummerExtension_of_pow_eq (hΔ ha) hα
+  set β : chevalleyField K S p := ⟨α, hαT⟩
+  set E : IntermediateField K (chevalleyField K S p) := K⟮β⟯
+  -- the Frobenius elements of the places of `S'` fix `E = K(β)`: `E` is split at `v ∈ S'`
+  have hfix : L.fixingSubgroup ≤ E.fixingSubgroup := by
+    rw [← hcl, Subgroup.closure_le]
+    rintro _ ⟨v, rfl⟩
+    refine FinitePlace.decompositionGroup_le_fixingSubgroup K E (w v) ?_
+      (FinitePlace.frobenius_mem_decompositionGroup K (w v))
+    have : (Place.comap E (Sum.inl (w v) : Place (chevalleyField K S p))).LiesOver
+        (Sum.inl (v : FinitePlace K)) :=
+      ⟨(Place.comap_comap (K := K) (L := E) (Sum.inl (w v) : Place (chevalleyField K S p))).trans
+        (congrArg Sum.inl (hw v))⟩
+    rw [Place.localDegree_eq_finrank _ (Sum.inl (v : FinitePlace K))]
+    exact Place.finrank_completion_eq_one_of_pow_eq (Sum.inl (v : FinitePlace K)) _ p
+      (α := ⟨β, mem_adjoin_simple_self K β⟩) (Subtype.ext (Subtype.ext (by simpa using hα)))
+      (lift_injective E (by rw [lift_adjoin_simple, lift_top])) (hΔv v v.property a ha)
+  -- so `β ∈ L`, by the Galois correspondence for `T / K`
+  have hβ : β ∈ L := by
+    rw [← IsGalois.fixedField_fixingSubgroup L, mem_fixedField_iff]
+    exact fun σ hσ ↦ (mem_fixingSubgroup_iff _ _).1 (hfix hσ) β (mem_adjoin_simple_self K β)
+  exact (mem_lift β).2 hβ
+
 /-- Chevalley (b), **Kummer duality with the Frobenius basis**: `K_Sˣ → ∏_{v ∈ S'} 𝒪_vˣ/𝒪_vˣᵖ` is
 onto: for every family of units `u_v ∈ 𝒪_vˣ` there is `c ∈ K_Sˣ` with `c u_v ∈ 𝒪_vˣᵖ` for all
-`v ∈ S'`. -/
+`v ∈ S'`. (Proof of NSW (8.1.1), not in NSW; hard node 5 (c).)
+
+The map `φ : K_Sˣ → ∏_{v ∈ S'} 𝒪_vˣ/𝒪_vˣᵖ` is defined as the places of `S'` lie outside `S`. Its
+target has order `p ^ (s - 1)`: at `v ∈ S'`, which does not lie above `p`,
+`[𝒪_vˣ : 𝒪_vˣᵖ] = #μ_p(K_v) = p` (`FinitePlace.index_range_powMonoidHom_integerUnits`). Its kernel
+`B` contains `K_Sˣᵖ`, and `[B : K_Sˣᵖ] = [B Kˣᵖ : Kˣᵖ]` (`K_Sˣ ∩ Kˣᵖ = K_Sˣᵖ`,
+`pow_mem_sUnits_iff`) is the degree of `K((B Kˣᵖ)^{1/p})` (`Field.finrank_kummerExtension`), which
+lies in `L` (`IsChevalleyPlaces.kummerExtension_le_lift`), so `[B : K_Sˣᵖ] ≤ [L : K] = p`. As
+`[K_Sˣ : K_Sˣᵖ] = p ^ s` (`index_range_powMonoidHom_sUnits`), the image of `φ` has order
+`[K_Sˣ : B] ≥ p ^ (s - 1)`, and `φ` is onto. Deviation from the blueprint's sketch: instead of
+identifying the kernel with the annihilator of `Gal(T/L)` under the perfect Kummer pairing, only
+the inclusion `K((B Kˣᵖ)^{1/p}) ⊆ L` and the Kummer degree formula are used. The hypotheses that
+`L / K` is Galois and cyclic are not used (they follow from `T / K` abelian and `[L : K] = p`); they
+are kept so that the three parts of the node share one hypothesis list. -/
 -- blueprint: thm:chevalley-intersection
 theorem exists_mem_sUnits_forall_exists_pow_eq_mul [IsGlobalField K] (p : ℕ) [Fact p.Prime]
     [HasEnoughRootsOfUnity K p] (hp : (p : K) ≠ 0) (S : Finset (Place K))
@@ -1868,8 +1989,116 @@ theorem exists_mem_sUnits_forall_exists_pow_eq_mul [IsGlobalField K] (p : ℕ) [
     (hS' : IsChevalleyPlaces K S p L S') (u : (v : S') → ((v : FinitePlace K).completion)ˣ)
     (hu : ∀ v : S', u v ∈ (v : FinitePlace K).integers.toSubring.toSubmonoid.units) :
     ∃ c ∈ sUnits K S, ∀ v : S', ∃ y ∈ (v : FinitePlace K).integers.toSubring.toSubmonoid.units,
-      Units.map (algebraMap K (v : FinitePlace K).completion : K →* _) c * u v = y ^ p :=
-  sorry
+      Units.map (algebraMap K (v : FinitePlace K).completion : K →* _) c * u v = y ^ p := by
+  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
+  set A := sUnits K S
+  set P := (powMonoidHom p : Kˣ →* Kˣ).range
+  -- `𝒪_vˣ` and its `p`-th powers at the places `v ∈ S'`
+  set U : (v : S') → Subgroup ((v : FinitePlace K).completion)ˣ :=
+    fun v ↦ (v : FinitePlace K).integers.toSubring.toSubmonoid.units
+  set Q : (v : S') → Subgroup (U v) := fun v ↦ (powMonoidHom p : U v →* U v).range
+  -- the `S`-units are units at the places of `S'`, which lie outside `S`
+  have hAU (v : S') (c : A) : Units.map (algebraMap K (v : FinitePlace K).completion :
+      K →* (v : FinitePlace K).completion) c ∈ U v :=
+    (FinitePlace.unitsMap_algebraMap_mem_units_iff _ _).2
+      (Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 c.property v) (hS'.notMem v v.property))
+  -- `φ : K_Sˣ → ∏_{v ∈ S'} 𝒪_vˣ / 𝒪_vˣᵖ`
+  let φ : A →* ((v : S') → U v ⧸ Q v) := MonoidHom.pi fun v ↦ (QuotientGroup.mk' (Q v)).comp
+    (((Units.map (algebraMap K (v : FinitePlace K).completion :
+      K →* (v : FinitePlace K).completion)).comp A.subtype).codRestrict (U v) (hAU v))
+  have hφ (c : A) (v : S') : φ c v = QuotientGroup.mk ⟨_, hAU v c⟩ := rfl
+  -- the target has `p ^ (s - 1)` elements: `[𝒪_vˣ : 𝒪_vˣᵖ] = #μ_p(K_v) = p` for `v ∈ S'`
+  have hcard : Nat.card ((v : S') → U v ⧸ Q v) = p ^ (S.card - 1) := by
+    have hQ (v : S') : Nat.card (U v ⧸ Q v) = p := by
+      have hpv : (v : FinitePlace K).val.valuation (p : K) = 1 :=
+        le_antisymm (((v : FinitePlace K).val.valuation_le_one_iff _).2 (natCast_mem _ p))
+          (not_lt.1 fun h ↦ hS'.notMem v v.property (hS.mem_of_valuation_lt_one v h))
+      obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot K p
+      have : HasEnoughRootsOfUnity (v : FinitePlace K).completion p :=
+        ⟨⟨_, hζ.map_of_injective (algebraMap K (v : FinitePlace K).completion).injective⟩,
+          rootsOfUnity.isCyclic _ _⟩
+      rw [← Subgroup.index_eq_card, FinitePlace.index_range_powMonoidHom_integerUnits _ p hpv,
+        HasEnoughRootsOfUnity.natCard_rootsOfUnity]
+    rw [Nat.card_pi, Finset.prod_congr rfl fun v _ ↦ hQ v, Finset.prod_const, Finset.card_univ,
+      Fintype.card_coe, hS'.card_eq]
+  have : Finite ((v : S') → U v ⧸ Q v) :=
+    Nat.finite_of_card_ne_zero (hcard ▸ pow_ne_zero _ (NeZero.ne p))
+  -- `K_Sˣᵖ ≤ ker φ`, of index `[K_Sˣ : K_Sˣᵖ] = p ^ s`
+  set PA := (powMonoidHom p : A →* A).range
+  have hPA : PA ≤ φ.ker := by
+    rintro _ ⟨c, rfl⟩
+    refine MonoidHom.mem_ker.2 (funext fun v ↦ ?_)
+    obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (φ c v)
+    rw [powMonoidHom_apply, map_pow, Pi.pow_apply, ← hx, ← QuotientGroup.mk_pow, Pi.one_apply,
+      QuotientGroup.eq_one_iff]
+    exact ⟨x, rfl⟩
+  have hidxA : PA.index = p ^ S.card :=
+    index_range_powMonoidHom_sUnits K p S hS.infinitePlaces_subset hS.nonempty
+  -- the key step: `[ker φ : K_Sˣᵖ] ≤ p`, by Kummer theory
+  have hkey : PA.relIndex φ.ker ≤ p := by
+    set Δ := φ.ker.map A.subtype ⊔ P
+    have hcomap : P.comap A.subtype = PA := by
+      ext ⟨x, hx⟩
+      simp only [Subgroup.mem_comap, Subgroup.coe_subtype]
+      refine ⟨fun ⟨y, hy⟩ ↦ ⟨⟨y, (pow_mem_sUnits_iff (NeZero.ne p)).1 ?_⟩, Subtype.ext hy⟩,
+        fun ⟨y, hy⟩ ↦ ⟨y, congrArg Subtype.val hy⟩⟩
+      rw [← powMonoidHom_apply, hy]
+      exact hx
+    -- `[Δ : Kˣᵖ] = [ker φ : K_Sˣᵖ]`, which is finite
+    have hrel : P.relIndex Δ = PA.relIndex φ.ker := by
+      rw [Subgroup.relIndex_sup_right, ← Subgroup.relIndex_comap, hcomap]
+    have hfin : (P.subgroupOf Δ).FiniteIndex := ⟨by
+      rw [← Subgroup.relIndex, hrel]
+      intro h
+      have := Subgroup.relIndex_dvd_index_of_le hPA
+      rw [h, zero_dvd_iff, hidxA] at this
+      exact pow_ne_zero _ (NeZero.ne p) this⟩
+    -- every element of `Δ` is a `p`-th power at the places of `S'`
+    have hΔv : ∀ v ∈ S', ∀ a ∈ Δ, Units.map (algebraMap K v.completion : K →* v.completion) a ∈
+        (powMonoidHom p : (v.completion)ˣ →* (v.completion)ˣ).range := by
+      intro v hv a ha
+      have hle : Δ ≤ (powMonoidHom p : (v.completion)ˣ →* (v.completion)ˣ).range.comap
+          (Units.map (algebraMap K v.completion : K →* v.completion)) := by
+        refine sup_le (fun _ hb ↦ ?_) (fun _ hb ↦ ?_)
+        · obtain ⟨c, hc, rfl⟩ := hb
+          have h := congrFun (MonoidHom.mem_ker.1 hc) ⟨v, hv⟩
+          rw [hφ, Pi.one_apply, QuotientGroup.eq_one_iff] at h
+          obtain ⟨y, hy⟩ := h
+          exact ⟨y, congrArg Subtype.val hy⟩
+        · obtain ⟨y, rfl⟩ := hb
+          exact ⟨Units.map (algebraMap K v.completion : K →* v.completion) y, by simp⟩
+      exact hle ha
+    -- `K(Δ^{1/p}) ⊆ L`, so `[Δ : Kˣᵖ] = [K(Δ^{1/p}) : K] ≤ [L : K] = p`
+    have hle := hS'.kummerExtension_le_lift
+      (sup_le (Subgroup.map_le_iff_le_comap.2 fun c _ ↦ Subgroup.mem_sup_left c.property)
+        le_sup_right) hΔv
+    have : FiniteDimensional K (IntermediateField.lift L) :=
+      (IntermediateField.liftAlgEquiv L).toLinearEquiv.finiteDimensional
+    rw [← hrel, Subgroup.relIndex, ← Field.finrank_kummerExtension K (SeparableClosure K) Δ p hp
+      le_sup_right hfin]
+    calc Module.finrank K (Field.kummerExtension K (SeparableClosure K) Δ p)
+        ≤ Module.finrank K (IntermediateField.lift L) :=
+          IntermediateField.finrank_le_of_le_right hle
+      _ = p := (IntermediateField.liftAlgEquiv L).toLinearEquiv.finrank_eq.symm.trans hLp
+  -- so `[K_Sˣ : ker φ] ≥ p ^ (s - 1)`, and `φ` is onto
+  have hker : p ^ (S.card - 1) ≤ φ.ker.index := by
+    have h := Subgroup.relIndex_mul_index hPA
+    rw [hidxA, ← Nat.succ_pred_eq_of_pos (Finset.card_pos.2 hS.nonempty), pow_succ'] at h
+    exact Nat.le_of_mul_le_mul_left (h ▸ Nat.mul_le_mul_right _ hkey) (NeZero.pos p)
+  have hsurj : Function.Surjective φ := by
+    refine MonoidHom.range_eq_top.1
+      (Subgroup.eq_top_of_le_card (MonoidHom.range (N := (v : S') → U v ⧸ Q v) φ) ?_)
+    rw [hcard, ← Subgroup.index_ker (G' := (v : S') → U v ⧸ Q v) φ]
+    exact hker
+  -- `c ∈ K_Sˣ` with `c ≡ u_v` modulo `𝒪_vˣᵖ` at all `v ∈ S'`; then `c⁻¹` does it
+  obtain ⟨c, hc⟩ := hsurj fun v ↦ QuotientGroup.mk ⟨u v, hu v⟩
+  refine ⟨(c : Kˣ)⁻¹, inv_mem c.property, fun v ↦ ?_⟩
+  have h := congrFun hc v
+  rw [hφ, QuotientGroup.eq] at h
+  obtain ⟨y, hy⟩ := h
+  refine ⟨y, y.property, ?_⟩
+  rw [map_inv]
+  exact (congrArg Subtype.val hy).symm
 
 open Classical in
 /-- Chevalley (c), **global elements of `D`**: `Kˣ ∩ D = (K_{S ∪ S'}ˣ)ᵖ`. -/

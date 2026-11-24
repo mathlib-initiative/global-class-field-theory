@@ -3938,14 +3938,17 @@ $\mu_n$, and every cyclic extension of degree $n$ has this form. (Mathlib; NSW (
 \begin{definition}[Local Kummer and Artin--Schreier tools (local-cft)]
 \label{def:local-kummer}
 \lean{LocalField.exists_forall_exists_pow_eq, LocalField.finiteIndex_range_powMonoidHom,
-  LocalField.index_range_powMonoidHom,
+  LocalField.index_range_powMonoidHom, LocalField.index_range_powMonoidHom_integerUnits,
+  LocalField.natCard_rootsOfUnity_integer,
   LocalField.artinSchreierSymbol, LocalField.artinSchreierRange,
   LocalField.isUnramified_iff_of_pow_eq_of_adjoin_eq_top,
   IntermediateField.adjoin_simple_eq_bot_iff_mem_range_powMonoidHom}
 \leanok
 Units close to $1$ are $n$-th powers ($n$ invertible), $K^{\times n}$ has finite index, in fact
 $[K^\times:K^{\times n}]=n\cdot\#\mu_n(K)\cdot q^{v_K(n)}=n\cdot\#\mu_n(K)/\lvert n\rvert_K$
-(\texttt{LocalField.index\_range\_powMonoidHom}), and the
+(\texttt{LocalField.index\_range\_powMonoidHom}), with
+$[\OO_K^\times:\OO_K^{\times n}]=\#(\OO_K/n\OO_K)\cdot\#\mu_n(\OO_K)$ and $\#\mu_n(\OO_K)=\#\mu_n(K)$
+(\texttt{LocalField.index\_range\_powMonoidHom\_integerUnits}, \texttt{LocalField.natCard\_rootsOfUnity\_integer}), and the
 Artin--Schreier symbol and range of a local field of characteristic $p$; the unramified Kummer
 criterion: for $n$ invertible in the residue field, $\mu_n\subseteq K$ and $L=K(\alpha)$ with
 $\alpha^n=a$, $L/K$ is unramified iff $a\in\OO_K^\times K^{\times n}$, and $K(\alpha)=K$ iff
@@ -4458,8 +4461,11 @@ they are dependency-change candidates for local-cft (next to its one-generator c
 \label{thm:chevalley-intersection}
 \lean{IsGlobalField.IdeleGroup.chevalleyCoreSubgroup,
   IsGlobalField.IdeleGroup.chevalleyCoreSubgroup_le_range_norm,
-  IsGlobalField.exists_mem_sUnits_forall_exists_pow_eq_mul, IsGlobalField.inf_chevalleyCoreSubgroup_eq_pow}
-\uses{def:second-inequality-setup, thm:chevalley-places, def:s-ideles, def:s-units, def:idele-norm-map}
+  IsGlobalField.exists_mem_sUnits_forall_exists_pow_eq_mul, IsGlobalField.inf_chevalleyCoreSubgroup_eq_pow,
+  IsGlobalField.FinitePlace.index_range_powMonoidHom_integerUnits,
+  IsGlobalField.IsChevalleyPlaces.kummerExtension_le_lift}
+\uses{def:second-inequality-setup, thm:chevalley-places, def:s-ideles, def:s-units, def:idele-norm-map,
+  def:kummer-pairing}
 In the setting of Definition~\ref{def:second-inequality-setup}, let $L\subseteq T$ be cyclic of degree $p$ over
 $K$, let $S'$ be a set of $s-1$ places as in Theorem~\ref{thm:chevalley-places}, and let
 \[D=\prod_{v\in S}K_v^{\times p}\times\prod_{v\in S'}K_v^\times\times\prod_{v\notin S\cup S'}\OO_v^\times\ \le\ J_{K,S\cup S'}\]
@@ -4473,11 +4479,21 @@ $K$, let $S'$ be a set of $s-1$ places as in Theorem~\ref{thm:chevalley-places},
 \end{enumerate}
 (Proof of NSW (8.1.1), not in NSW; hard node 5 (c), the core of Chevalley's argument. The classical
 argument below uses Kummer theory and the first inequality, but no reciprocity law.)
+
+On the way to (b), not in NSW (standard):
+\begin{itemize}
+  \item \texttt{FinitePlace.index\_range\_powMonoidHom\_integerUnits}: at a finite place $v$ with $v(n)=1$,
+    $[\OO_v^\times:\OO_v^{\times n}]=\#\mu_n(K_v)$;
+  \item \texttt{IsChevalleyPlaces.kummerExtension\_le\_lift}: for $L$ and $S'$ as above and a subgroup
+    $\Delta\le K_S^\times K^{\times p}$ of elements which are $p$-th powers in $K_v$ for all $v\in S'$,
+    $K(\Delta^{1/p})\subseteq L$.
+\end{itemize}
 \end{theorem}
 \begin{proof}
 \uses{def:kummer-cyclic, thm:kummer-correspondence, thm:kummer-unramified-criterion, thm:frobenius-compare,
   thm:isUnramified-compare, thm:first-inequality-corollaries, thm:idele-norm-image, def:tate-toolkit,
-  thm:idele-class-finite-index-S, thm:s-unit-theorem}
+  thm:idele-class-finite-index-S, thm:s-unit-theorem, def:local-kummer, thm:local-pow-index,
+  thm:chevalley-units-intersection, thm:local-factor-induced, def:place-action, thm:local-degree}
 (a) \emph{Local norms.} $L=K(a^{1/p})$ with $a\in K_S^\times$ (Theorem~\ref{thm:kummer-correspondence}: $L\subseteq T$
 is cut out by a subgroup of $K_S^\times K^{\times p}/K^{\times p}$), so $L/K$ is unramified outside $S$
 (Theorem~\ref{thm:kummer-unramified-criterion}; $S$ contains the places above $p$). At $v\in S$: for $x\in K_v^\times$,
@@ -4496,6 +4512,26 @@ in $T$, and the restriction of $\Frob_v(T/K)$ to $K(c^{1/p})$ is its Frobenius, 
 iff $\langle\Frob_v(T/K),c\rangle=1$. So the kernel of the map is the annihilator of
 $\langle\Frob_v(T/K):v\in S'\rangle=\Gal(T/L)$ (Theorem~\ref{thm:chevalley-places}); modulo $K_S^{\times p}$ it has order
 $[T:K]/[T:L]=p$, so the image has order $p^s/p=p^{s-1}$ and the map is onto.
+
+In Lean, (b) is a count which uses only one half of this duality. The map
+$\varphi\colon K_S^\times\to\prod_{v\in S'}\OO_v^\times/\OO_v^{\times p}$ is defined since the places of $S'$ lie
+outside $S$. Its target has order $p^{s-1}$: at $v\in S'$, which is not above $p$,
+$[\OO_v^\times:\OO_v^{\times p}]=\#\mu_p(K_v)=p$, by local-cft's
+$[\OO^\times:\OO^{\times n}]=\#(\OO/n\OO)\cdot\#\mu_n(\OO)$ at the local field $K_v$
+(Definition~\ref{def:local-kummer}), transported to the units of $\OO_v$
+(Theorems~\ref{thm:local-factor-induced} and~\ref{thm:local-pow-index}; the first lemma on the way). Its
+kernel $B$ contains $K_S^{\times p}$, and, as $K_S^\times\cap K^{\times p}=K_S^{\times p}$
+(\texttt{pow\_mem\_sUnits\_iff}), $[B:K_S^{\times p}]=[BK^{\times p}:K^{\times p}]$ is the degree of
+$K\bigl((BK^{\times p})^{1/p}\bigr)$ (Theorem~\ref{thm:kummer-correspondence}). That field lies in $L$ (the
+second lemma on the way): a generator $\alpha$, $\alpha^p=a$, lies in $T$; for
+$v\in S'$, $a\in K_v^{\times p}$, so $K(\alpha)$ is split at the places over $v$
+(Theorem~\ref{thm:chevalley-units-intersection}) and is fixed
+by the decomposition group of the chosen place $w\mid v$ of $T$, which contains $\Frob_w(T/K)$
+(Theorem~\ref{thm:chevalley-places}); these Frobenius elements generate $\Gal(T/L)$, so $\alpha\in L$ by the Galois
+correspondence. Hence $[B:K_S^{\times p}]\le[L:K]=p$, and the image of $\varphi$ has order
+$[K_S^\times:B]\ge p^s/p=p^{s-1}$ ($[K_S^\times:K_S^{\times p}]=p^s$, Definition~\ref{def:second-inequality-setup}), so
+$\varphi$ is onto. Neither the perfectness of the Kummer pairing nor the converse ``$\Frob_v(T/K)$ fixes $c^{1/p}$ only
+if $c\in K_v^{\times p}$'' is needed.
 
 (c) ``$\supseteq$'' is clear. Let $b\in K^\times\cap D$; then $b\in K^\times_{S\cup S'}$. Put $M=K(b^{1/p})$, cyclic of
 degree $1$ or $p$ (Definition~\ref{def:kummer-cyclic}). Its local norm groups contain: all of $K_v^\times$ at
