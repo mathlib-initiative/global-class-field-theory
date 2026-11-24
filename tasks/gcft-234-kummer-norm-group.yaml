@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-234-kummer-norm-group
 title: "Ch5 Second inequality: The norm index of the full Kummer extension: [C_K : N C_T] ≤ [T : K]"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-233-chevalley-units-intersection
@@ -9,6 +9,22 @@ depends_on:
   - gcft-181-idele-norm-image
   - gcft-226-kummer-unramified-criterion-upstream
   - gcft-180-idele-norm-map
+  - gcft-230-second-inequality-setup
+  - gcft-221-kummer-pairing
+  - gcft-196-arch-norm-index
+  - gcft-222-kummer-galois-abelian
+  - gcft-148-decomposition-equiv-local-galois
+  - gcft-146-decomposition-restrict
+  - gcft-152-arch-galois
+  - gcft-149-isunramified-compare
+  - gcft-126-weak-approximation
+  - gcft-176-idele-cohomology
+  - gcft-169-local-factor-induced
+  - gcft-129-s-units
+  - gcft-142-place-action-transitive
+  - gcft-143-local-extension-dedekind
+  - gcft-144-local-extension-places
+  - gcft-105-finite-ext-global
 summary: >
   Prove `IsGlobalField.IdeleClassGroup.index_le_of_kummer`.
 description: |
@@ -118,3 +134,103 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-234 worker (2026-11-24, on main @ f515167; synced to main @ 68f9311). Complete.
+  - PROVED. `IsGlobalField.IdeleClassGroup.index_le_of_kummer` (`E_S ⊆ N_{T/K} J_T` and
+    `[C_K : N_{T/K} C_T] ≤ p^s`) has no textual sorry any more; statement unchanged (the optional
+    `FiniteIndex` conjunct of the gcft-01 review was not added: the ℕ-valued bound is honest, the
+    proof gives `index ∣ p^s`). Census 102 -> 101 on the task base (-1, the target; 100 on the merged
+    tree = main's 101 - 1). `#print axioms` = [propext, Classical.choice, Quot.sound] for the theorem
+    and its six new helpers (scratch importing the built module, on the merged tree). No sorryAx in the
+    closure: every "pending upstream" declaration of the task text is a proved theorem since the
+    2026-11-23 pin bumps, so the convention does not apply and the node gets `\leanok` now.
+  - ROUTE (the blueprint sketch; proof of NSW (8.1.1), not in NSW). (a) Local norms, by
+    `IdeleGroup.mem_range_norm_iff_forall`: `Gal(T/K)` has exponent dividing `p`
+    (`Field.isAbelianGalois_kummerExtension`; its finite-index hypothesis from
+    `[K_Sˣ : K_Sˣ ∩ Kˣᵖ] = [K_Sˣ : K_Sˣᵖ] = p^s`, `pow_mem_sUnits_iff` +
+    `index_range_powMonoidHom_sUnits`). At `v ∈ S`, `β_v ∈ K_vˣᵖ` is a norm by the new
+    `Place.range_powMonoidHom_le_range_unitsMap_norm`. At `v ∉ S`, `v` is finite (`S ⊇ S_∞`),
+    `v(p) = 1` (`IsChevalleySet.mem_of_valuation_lt_one`) and `K_Sˣ Kˣᵖ ⊆ v.unitGroup · Kˣᵖ`, so `v` is
+    unramified in `T` (the new `FinitePlace.isUnramifiedIn_kummerExtension`), `v ∉
+    infiniteOrRamifiedPlaces K T`, and gcft-181's
+    `Place.exists_mem_units_norm_eq_of_notMem_infiniteOrRamifiedPlaces` applies to the unit `β_v`.
+    (b) Index: with `A = Kˣ`, `J = J_{K,S}`, `E = E_S ≤ J`: `E ⊔ A` maps onto a subgroup of `C_K`
+    inside `N_{T/K} C_T` (`QuotientGroup.mk_mul_of_mem`), of index `(E ⊔ A).index` (`index_map_eq`,
+    kernel `A`) `= (E ⊔ A).relIndex J` (`relIndex_sup_right`, `J ⊔ (E ⊔ A) = ⊤` from
+    `hS.sup_sIdeles_eq_top`), which divides `(E ⊔ (A ⊓ J)).relIndex J` (`relIndex_dvd_of_le_left`);
+    and `E.relIndex J = E.relIndex (E ⊔ (A ⊓ J)) · (E ⊔ (A ⊓ J)).relIndex J`
+    (`relIndex_mul_relIndex`) with `E.relIndex J = p^{2s}` (gcft-232's `index_chevalleySubgroup`) and
+    `E.relIndex (E ⊔ (A ⊓ J)) = E.relIndex (A ⊓ J) = p^s` (`relIndex_sup_left`; `A ⊓ J = K_Sˣ` by
+    `unitEmbedding_mem_sIdeles_iff`, `relIndex_comap`, gcft-233's `sUnits_inf_chevalleySubgroup`).
+    So `[C_K : N C_T] ∣ p^s`.
+  - HELPERS (sorry-free, axiom-clean, directly above their user in `Chevalley.lean`, each
+    `-- blueprint: thm:kummer-norm-group` and added to the node's \lean{}):
+    `LocalField.isUnramified_of_galResidueHom_injective` (finite Galois `E / F` of local fields with
+    `LocalField.galResidueHom` injective is unramified: `[E:F] = #Gal ≤ #Gal(ℓ/k) = f`, local-cft's
+    `natCard_residueGal_eq_inertiaDeg`, `ramificationIdx_mul_inertiaDeg`,
+    `isUnramified_iff_inertiaDeg_eq_finrank`); `LocalField.isUnramified_of_forall_pow_eq_of_adjoin_eq_top`
+    (finite Galois `E = F(s)` with every `β ∈ s` an `n`-th root of an element of `𝒪_Fˣ Fˣⁿ`,
+    `v(n) = 1`, is unramified: the geometric-sum argument of local-cft's one-generator
+    `isUnramified_of_pow_eq_of_adjoin_eq_top`, per generator `β₀ = β / b`; `μ_n ⊆ F` not needed);
+    `IsGlobalField.Place.adjoin_image_algebraMap_eq_top` (`L = K(s)` finite ⇒ `L_w = K_v(s)`, the
+    set form of gcft-233's `Place.adjoin_algebraMap_eq_top`, same proof: preimage, closedness,
+    density); `IsGlobalField.FinitePlace.unitsMap_algebraMap_mem_sup_range_powMonoidHom` (bookkeeping:
+    `v.unitGroup · Kˣⁿ` maps into `𝒪[K_v]ˣ K_vˣⁿ`; stated by `sup_le` into a `comap`, which avoids a
+    `map_mul` rewrite on units of the completion that cost >100k heartbeats inside the user);
+    `IsGlobalField.FinitePlace.isUnramifiedIn_kummerExtension` (for `M = K(Δ^{1/n}) ⊆ Kˢᵉᵖ` finite
+    Galois, `v(n) = 1` and `Δ ≤ v.unitGroup ⊔ Kˣⁿ` ⇒ `v.IsUnramifiedIn M`: the `n`-th roots of `Δ`
+    generate `M` (`lift_adjoin`), so `M_w = K_v(their images)`, and the local lemma applies;
+    `isUnramified_completion_iff`; ~107k heartbeats, under the default 200k without any option) — the
+    several-radicand form of gcft-233's `isUnramifiedIn_of_pow_eq`, stated generally for gcft-235/236
+    (`T`, and `L ⊆ T`, are unramified outside `S`); `IsGlobalField.Place.range_powMonoidHom_le_range_unitsMap_norm`
+    (`L / K` finite Galois of exponent dividing `n` ⇒ `K_vˣⁿ ⊆ N(L_wˣ)` at every place: `Gal(L_w/K_v)`
+    embeds into `Gal(L/K)` (`FinitePlace.restrictDecompositionGroup_injective`, resp.
+    `InfinitePlace.decompositionGroupMulEquivGal`), and the class of `xⁿ` under local-cft's
+    `LocalField.normResidueMulEquiv` (resp. `InfinitePlace.normResidueMulEquiv`) is an `n`-th power in
+    a group of exponent dividing `n`; each case stated at the `FinitePlace` / `InfinitePlace` level
+    and closed by `exact`, since rewriting through the `Place.completion` match fails).
+  - DEPENDENCY-CHANGE CANDIDATES (recorded, NOT filed, nothing sorried on them): the two `LocalField`
+    lemmas belong in local-cft's `Unramified/Basic.lean` / `Unramified/Kummer.lean` (where the
+    one-generator criterion would become their corollary and the inlined `[L:K] ≤ f` count of
+    `IsUnramified.sup` / `isUnramified_of_pow_eq_of_adjoin_eq_top` could use the first one). No Mathlib
+    upstream suggestion (no Mathlib-shaped statement among the helpers).
+  - DEVIATION (recorded in the docstrings and the blueprint proof): "T/K is unramified outside S" is
+    proved for `T_w / K_v` from its generators, not through the one-generator forms of
+    thm:kummer-unramified-criterion / def:local-kummer (`T` has `s` generators; the forms inside
+    `K_vˢᵉᵖ` would also need an identification with `T_w`).
+  - BLUEPRINT. thm:kummer-norm-group: `\leanok` on statement and proof; \lean{} += the six helpers
+    (an itemize in the statement; PDF overfull count kept at main's); statement \uses = the carriers
+    {def:second-inequality-setup, thm:s-ideles-pow-index, def:idele-norm-map, def:idele-class-group,
+    def:kummer-pairing, def:global-ramification, def:local-ramification, def:local-field, def:place};
+    proof \uses = the tools {thm:chevalley-units-intersection, thm:idele-norm-image,
+    def:local-reciprocity, thm:arch-norm-index, thm:kummer-unramified-criterion,
+    thm:kummer-galois-abelian, thm:decomposition-equiv-local-galois, thm:decomposition-restrict,
+    thm:arch-galois, thm:isUnramified-compare, thm:weak-approximation, thm:idele-cohomology,
+    thm:local-factor-induced, def:s-units, thm:place-action-transitive, def:local-extension,
+    thm:finite-ext-global} (the four former statement tools thm:chevalley-units-intersection,
+    thm:idele-norm-image, thm:kummer-unramified-criterion, def:local-reciprocity moved to the proof;
+    thm:kummer-unramified-criterion is kept as the mathematical input, the Lean proof using the
+    several-generator form proved here); NSW citation "proof of NSW (8.1.1), not in NSW"; "In Lean"
+    proof paragraphs. def:local-ramification: \lean{} += `LocalField.galResidueHom` (local-cft notion
+    in a new statement) + one clause of text. depends_on += the owners of the new edges: gcft-230,
+    gcft-221, gcft-196, gcft-222, gcft-148, gcft-146, gcft-152, gcft-149, gcft-126, gcft-176,
+    gcft-169, gcft-129, gcft-142, gcft-143 + gcft-144, gcft-105, all complete; def:idele-class-group,
+    def:global-ramification, def:local-ramification, def:local-field, def:place and
+    def:local-reciprocity own no task.
+  - MODULE DOCSTRING (Chevalley.lean): Main statements += the helpers; Implementation notes += the
+    route above.
+  - NO other node freed: the only user of `index_le_of_kummer` is the sorried thm:existence-kummer;
+    `blueprint_dag_check.py --lean` reports the same 4 "ready for \leanok" nodes as on main
+    (thm:finite-place-local-field, thm:isUnramified-compare, thm:idele-class-ray-class,
+    def:global-dirichlet-density) — not this task's. No new import, no debt marker, no
+    change/convert, no dependency (cft / local-cft) change.
+  - VALIDATION (merged tree, main @ 68f9311 + gcft-234): `lake build` green (11108 jobs), 0
+    own-module warnings (Chevalley: only the 6 remaining `declaration uses sorry` notices); census 100
+    (dashboard regenerated, baseline re-set; the SUMMARY diff against main is exactly this task's:
+    101 -> 100, Chevalley 7 -> 6); GATE_LINE; `blueprint_dag_check.py --lean` OK (153 \leanok nodes;
+    1359 \leanok names = 296 reused + 1063 in-repo); `blueprint_uses_walk.py`: 0 real unreachable
+    pairs (6 aux-cache artifacts and the 3 non-constant \lean{} names of other nodes, both as on
+    main); for the node's 7 names 84 direct, 33 reachable-only, 13 same-node, 0 unreachable;
+    `#lint in GlobalClassFieldTheory` over Chevalley's import closure: 0 errors in Chevalley (the 12
+    reported are pre-existing elsewhere); blueprint PDF: 82 pages, 0 undefined references, 177
+    overfull boxes = main's 177.
