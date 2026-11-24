@@ -16,8 +16,8 @@ For a finite extension `E / F` of nonarchimedean local fields of characteristic 
 
 ## Main statements
 
-* `LocalField.artinSchreierSymbol_inv_one_add_mul`: `[π⁻¹, 1 + c π) = Tr_{𝓀/𝔽_p}(c̄)` for a
-  uniformiser `π` and `c ∈ 𝒪`.
+* `LocalField.artinSchreierSymbol_inv_one_add_mul`: `[π⁻¹, 1 + c π) = v(π) · Tr_{𝓀/𝔽_p}(c̄)` for
+  `v(π) > 0` and `c ∈ 𝒪`.
 * `LocalField.artinSchreierSymbol_norm`: `[b, N_{E/F}(y))_F = [b, y)_E`.
 
 ## Implementation notes
@@ -74,39 +74,40 @@ section ArtinSchreierNorm
 variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
   (p : ℕ) [Fact p.Prime] [CharP K p]
 
-/-- An element of valuation one is in the maximal ideal: `v(π) < 1` if `v_K(π) = 1`. (Not in NSW;
-bookkeeping.) -/
+/-- An element of positive valuation is in the maximal ideal: `v(π) < 1` if `v_K(π) > 0`. (Not in
+NSW; bookkeeping.) -/
 -- blueprint: thm:second-inequality-artin-schreier
-theorem valuation_lt_one_of_addVal_eq_one {π : Kˣ} (hπ : addVal K (Additive.ofMul π) = 1) :
+theorem valuation_lt_one_of_addVal_pos {π : Kˣ} (hπ : 0 < addVal K (Additive.ofMul π)) :
     valuation K (π : K) < 1 := by
-  rw [valuation_eq_zpow_addVal, hπ, zpow_one]
-  exact valuation_uniformizerUnit_lt_one K
+  rw [valuation_eq_zpow_addVal]
+  exact zpow_lt_one₀ (valuation_uniformizerUnit_pos K) (valuation_uniformizerUnit_lt_one K) hπ
 
 open IsLocalRing in
 /-- **The symbol of `π⁻¹` at a principal unit**: for a nonarchimedean local field `K` of
-characteristic `p`, `π ∈ Kˣ` with `v_K(π) = 1` and `c ∈ 𝒪_K`,
-`[π⁻¹, 1 + c π) = Tr_{𝓀_K/𝔽_p}(c̄)`. With `z = π⁻¹ + c`, `1 + c π = π z`;
-`[π⁻¹, π) = -[π⁻¹, π⁻¹) = 0` and `[π⁻¹, z) = [z, z) - [c, z) = -v_K(z) Tr(c̄) = Tr(c̄)` (local-cft's
-`LocalField.artinSchreierSymbol_apply_self` and the unramified normalisation
+characteristic `p`, `π ∈ Kˣ` with `m = v_K(π) > 0` and `c ∈ 𝒪_K`,
+`[π⁻¹, 1 + c π) = m · Tr_{𝓀_K/𝔽_p}(c̄)`. With `z = π⁻¹ + c`, `1 + c π = π z`;
+`[π⁻¹, π) = -[π⁻¹, π⁻¹) = 0` and `[π⁻¹, z) = [z, z) - [c, z) = -v_K(z) Tr(c̄) = m Tr(c̄)`
+(local-cft's `LocalField.artinSchreierSymbol_apply_self` and the unramified normalisation
 `LocalField.artinSchreierSymbol_localReciprocityMap_of_valuation_le_one`). (Not in NSW; the
-evaluation in the unramified case of the norm functoriality of the Artin–Schreier symbol.) -/
+evaluation in the unramified case of the norm functoriality of the Artin–Schreier symbol, and the
+symbols at the poles in the Artin–Schreier reciprocity law.) -/
 -- blueprint: thm:second-inequality-artin-schreier
-theorem artinSchreierSymbol_inv_one_add_mul {π : Kˣ} (hπ : addVal K (Additive.ofMul π) = 1)
+theorem artinSchreierSymbol_inv_one_add_mul {π : Kˣ} (hπ : 0 < addVal K (Additive.ofMul π))
     {c : K} (hc : valuation K c ≤ 1) :
     haveI : CharP 𝓀[K] p := charP_residueField K p
     letI : Algebra (ZMod p) 𝓀[K] := ZMod.algebra _ _
     artinSchreierSymbol p (localReciprocityMap K) (π : K)⁻¹
         (Units.mk0 (1 + c * π) (one_add_ne_zero_of_valuation_lt_one K (by
           rw [map_mul]
-          exact (mul_le_of_le_one_left' hc).trans_lt (valuation_lt_one_of_addVal_eq_one K hπ)))) =
-      Multiplicative.ofAdd
-        (Algebra.trace (ZMod p) 𝓀[K] (residue 𝒪[K] ⟨c, (Valuation.mem_integer_iff _ _).2 hc⟩)) := by
+          exact (mul_le_of_le_one_left' hc).trans_lt (valuation_lt_one_of_addVal_pos K hπ)))) =
+      Multiplicative.ofAdd (addVal K (Additive.ofMul π) •
+        Algebra.trace (ZMod p) 𝓀[K] (residue 𝒪[K] ⟨c, (Valuation.mem_integer_iff _ _).2 hc⟩)) := by
   have : CharP 𝓀[K] p := charP_residueField K p
   let : Algebra (ZMod p) 𝓀[K] := ZMod.algebra _ _
   have hr := killsLayerNorms_localReciprocityMap K
-  have hπ1 := valuation_lt_one_of_addVal_eq_one K hπ
+  have hπ1 := valuation_lt_one_of_addVal_pos K hπ
   have hπ0 : (π : K) ≠ 0 := π.ne_zero
-  -- `z = π⁻¹ + c ≠ 0`, with `v_K(z) = -1`
+  -- `z = π⁻¹ + c ≠ 0`, with `v_K(z) = -v_K(π)`
   have hvz : valuation K ((π : K)⁻¹ + c) = valuation K ((π : K)⁻¹) := by
     refine Valuation.map_add_eq_of_lt_left _ (lt_of_le_of_lt hc ?_)
     rw [map_inv₀]
@@ -116,13 +117,13 @@ theorem artinSchreierSymbol_inv_one_add_mul {π : Kˣ} (hπ : addVal K (Additive
     rw [h, map_zero, eq_comm, map_inv₀, inv_eq_zero, Valuation.zero_iff] at hvz
     exact hπ0 hvz
   set z : Kˣ := Units.mk0 _ hz0
-  have hzval : addVal K (Additive.ofMul z) = -1 := by
+  have hzval : addVal K (Additive.ofMul z) = -addVal K (Additive.ofMul π) := by
     -- `z = π⁻¹ (1 + c π)` and `1 + c π` is a unit of `𝒪_K`
     have h1 : valuation K ((z : K) * π) = 1 := by
       rw [map_mul, Units.val_mk0, hvz, map_inv₀, inv_mul_cancel₀ ((Valuation.ne_zero_iff _).2 hπ0)]
     have h2 := valuation_eq_zpow_addVal K (z * π)
-    rw [Units.val_mul, h1, ofMul_mul, map_add, hπ] at h2
-    have h3 : addVal K (Additive.ofMul z) + 1 = 0 :=
+    rw [Units.val_mul, h1, ofMul_mul, map_add] at h2
+    have h3 : addVal K (Additive.ofMul z) + addVal K (Additive.ofMul π) = 0 :=
       (zpow_eq_one_iff_right₀ (valuation_uniformizerUnit_pos K).le
         (valuation_uniformizerUnit_lt_one K).ne).1 h2.symm
     linarith
@@ -138,10 +139,10 @@ theorem artinSchreierSymbol_inv_one_add_mul {π : Kˣ} (hπ : addVal K (Additive
     have hinv : Units.mk0 ((π : K)⁻¹) (inv_ne_zero hπ0) = π⁻¹ := Units.ext (by simp)
     rw [hinv, map_inv, inv_eq_one] at h
     exact h
-  -- `[π⁻¹, z) = [z, z) - [c, z) = Tr(c̄)`
+  -- `[π⁻¹, z) = [z, z) - [c, z) = v_K(π) Tr(c̄)`
   have hπz : artinSchreierSymbol p (localReciprocityMap K) (π : K)⁻¹ z =
-      Multiplicative.ofAdd
-        (Algebra.trace (ZMod p) 𝓀[K] (residue 𝒪[K] ⟨c, (Valuation.mem_integer_iff _ _).2 hc⟩)) := by
+      Multiplicative.ofAdd (addVal K (Additive.ofMul π) •
+        Algebra.trace (ZMod p) 𝓀[K] (residue 𝒪[K] ⟨c, (Valuation.mem_integer_iff _ _).2 hc⟩)) := by
     have hsplit : (π : K)⁻¹ = (z : K) + -c := by rw [Units.val_mk0]; ring
     have hzz := artinSchreierSymbol_apply_self p (localReciprocityMap K) hr z.ne_zero
     rw [Units.mk0_val] at hzz
@@ -153,7 +154,7 @@ theorem artinSchreierSymbol_inv_one_add_mul {π : Kˣ} (hπ : addVal K (Additive
         -residue 𝒪[K] ⟨c, (Valuation.mem_integer_iff _ _).2 hc⟩ := by
       rw [← map_neg]
       rfl
-    rw [hres, map_neg, neg_smul, one_smul, neg_neg]
+    rw [hres, map_neg, neg_smul, smul_neg, neg_neg]
   rw [hfac, map_mul, hππ, one_mul, hπz]
 
 section Galois
@@ -283,19 +284,20 @@ theorem artinSchreierSymbol_norm_of_isUnramified (L : Type) [Field L] [Valuative
   have hπK : addVal K (Additive.ofMul π) = 1 := addVal_uniformizerUnit K
   have hπL := IsUnramified.addVal_uniformizerUnit K L h
   set πL := Units.map (algebraMap K L : K →* L) π
-  have hπ1 := valuation_lt_one_of_addVal_eq_one K hπK
+  have hπ1 := valuation_lt_one_of_addVal_pos K (hπK.symm ▸ one_pos)
   have hπ0 : (π : K) ≠ 0 := π.ne_zero
   -- `y₀ = 1 + c π`
   have hy₀ : valuation L ((c : L) * (πL : L)) < 1 := by
     rw [map_mul]
-    exact (mul_le_of_le_one_left' hc).trans_lt (valuation_lt_one_of_addVal_eq_one L hπL)
+    exact (mul_le_of_le_one_left' hc).trans_lt
+      (valuation_lt_one_of_addVal_pos L (hπL.symm ▸ one_pos))
   set y₀ : Lˣ := Units.mk0 (1 + (c : L) * πL) (one_add_ne_zero_of_valuation_lt_one L hy₀)
   have hbinv : algebraMap K L (π : K)⁻¹ = (πL : L)⁻¹ := by rw [map_inv₀]; rfl
   -- the right side: `[π⁻¹, y₀)_L = Tr(c̄) = 1`
   have hR : artinSchreierSymbol p (localReciprocityMap L) (algebraMap K L (π : K)⁻¹) y₀ =
       Multiplicative.ofAdd 1 := by
-    rw [hbinv, ← ht]
-    exact artinSchreierSymbol_inv_one_add_mul L p hπL hc
+    rw [hbinv, ← ht, ← one_smul ℤ (Algebra.trace (ZMod p) 𝓀[L] _), ← hπL]
+    exact artinSchreierSymbol_inv_one_add_mul L p (hπL.symm ▸ one_pos) hc
   -- the left side: `N(y₀) = (1 + Tr(c) π) u`, `u ∈ U^{(2)}`
   obtain ⟨r, hr1, hrN⟩ := exists_norm_one_add_mul_eq_add_trace_mul K L hπ1.le hc
   have hT := valuation_trace_le_one K L hc
@@ -328,8 +330,8 @@ theorem artinSchreierSymbol_norm_of_isUnramified (L : Type) [Field L] [Valuative
       _ < 1 := hπ1
   have hL : artinSchreierSymbol p (localReciprocityMap K) (π : K)⁻¹
       (Units.map (Algebra.norm K : L →* K) y₀) = Multiplicative.ofAdd 1 := by
-    rw [hNu, map_mul, hu, mul_one, artinSchreierSymbol_inv_one_add_mul K p hπK hT,
-      residue_trace_of_isUnramified K L h hc, Algebra.trace_trace, ht]
+    rw [hNu, map_mul, hu, mul_one, artinSchreierSymbol_inv_one_add_mul K p (hπK.symm ▸ one_pos) hT,
+      hπK, one_smul, residue_trace_of_isUnramified K L h hc, Algebra.trace_trace, ht]
   refine artinSchreierSymbol_norm_eq_of_apply_eq K p L (b₀ := (π : K)⁻¹) (y₀ := y₀) ?_
     (hL.trans hR.symm) b y
   rw [hR, Ne, ← ofAdd_zero, Multiplicative.ofAdd.injective.eq_iff]

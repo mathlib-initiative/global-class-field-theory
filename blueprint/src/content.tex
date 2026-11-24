@@ -4573,11 +4573,41 @@ which refers to other texts for (8.1.1).)
   LocalField.artinSchreierSymbol_apply_norm_eq_one_of_apply_eq_one, LocalField.addVal_norm,
   LocalField.trace_algebraMap_residueField, LocalField.artinSchreierSymbol_norm_eq_of_apply_eq,
   LocalField.artinSchreierSymbol_norm_of_not_dvd_inertiaDeg,
-  Finset.exists_mem_prod_one_add_mul_eq, LocalField.valuation_lt_one_of_addVal_eq_one,
+  Finset.exists_mem_prod_one_add_mul_eq, LocalField.valuation_lt_one_of_addVal_pos,
   LocalField.artinSchreierSymbol_inv_one_add_mul, LocalField.valuation_trace_le_one,
   LocalField.exists_norm_one_add_mul_eq_add_trace_mul, LocalField.residue_trace_of_isUnramified,
   LocalField.artinSchreierSymbol_norm_of_isUnramified, LocalField.valuativeExtension_of_isScalarTower,
-  LocalField.splits_X_pow_card_pow_inertiaDeg_sub_X, LocalField.artinSchreierSymbol_norm}
+  LocalField.splits_X_pow_card_pow_inertiaDeg_sub_X, LocalField.artinSchreierSymbol_norm,
+  LocalField.exists_eval_eq_pow_mul_one_add, LocalField.addVal_eval_of_one_lt_valuation,
+  LocalField.artinSchreierSymbol_eval_of_one_lt_valuation,
+  IsGlobalField.FinitePlace.valuation_algebraMap_le_one,
+  IsGlobalField.FinitePlace.valuation_algebraMap_le_one_iff,
+  IsGlobalField.FinitePlace.addVal_eq_zero_of_mem, IsGlobalField.FinitePlace.charP_completion,
+  IsGlobalField.FinitePlace.artinSchreierSymbol, IsGlobalField.FinitePlace.artinSchreierSymbol_mul,
+  IsGlobalField.FinitePlace.artinSchreierSymbol_add,
+  IsGlobalField.FinitePlace.artinSchreierSymbol_self,
+  IsGlobalField.FinitePlace.artinSchreierSymbol_of_mem,
+  IsGlobalField.FinitePlace.hasFiniteSupport_addVal,
+  IsGlobalField.FinitePlace.finsum_addVal_mul_finrank_eq_zero,
+  IsGlobalField.finsum_eq_zero_of_forall_eq_neg_mul,
+  IsGlobalField.FinitePlace.hasFiniteSupport_artinSchreierSymbol,
+  IsGlobalField.FinitePlace.algebraMap_norm_eq_finprod,
+  IsGlobalField.FinitePlace.finsum_artinSchreierSymbol_comap_eq,
+  IsGlobalField.finsum_artinSchreierSymbol_algebraMap_eq,
+  IsGlobalField.FinitePlace.exists_residue_eq_aeval,
+  IsGlobalField.FinitePlace.aeval_residue_eq_zero_of_addVal_ne_zero,
+  Algebra.trace_eq_neg_finrank_mul_nextCoeff_of_aeval_eq_zero,
+  IsGlobalField.FinitePlace.exists_artinSchreierSymbol_eq_neg_mul_of_mem,
+  IsGlobalField.FinitePlace.exists_artinSchreierSymbol_eq_neg_mul_of_notMem,
+  IsGlobalField.FinitePlace.exists_artinSchreierSymbol_aeval_eq_neg_mul,
+  IsGlobalField.finsum_artinSchreierSymbol_aeval_eq_zero_of_irreducible,
+  IsGlobalField.FinitePlace.artinSchreierSymbol_pow,
+  IsGlobalField.FinitePlace.artinSchreierSymbol_algebraMap_zmod,
+  IsGlobalField.finsum_artinSchreierSymbol_mul, IsGlobalField.finsum_artinSchreierSymbol_aeval_eq_zero,
+  IsGlobalField.finsum_artinSchreierSymbol_eq_zero_of_eq_div,
+  IsGlobalField.finsum_artinSchreierSymbol_eq_zero_of_isIntegral,
+  IsGlobalField.finsum_artinSchreierSymbol_eq_zero_of_transcendental,
+  IsGlobalField.finsum_artinSchreierSymbol_eq_zero}
 \uses{thm:first-inequality, def:local-kummer, thm:idele-norm-image, thm:ff-units,
   thm:idele-class-finite-index-S}
 If $K$ has characteristic $p$ and $L/K$ is cyclic of degree $p$, then $[C_K:N_{L/K}C_L]\le p$. (NSW
@@ -4591,7 +4621,7 @@ stack, partly formalised (the steps marked ``proved'').
 \uses{thm:first-inequality-corollaries, thm:frobenius-generate, thm:adele-discrete-cocompact,
   thm:chevalley-units-intersection, def:local-reciprocity, def:local-inv, def:abstract-rec,
   def:formation-module, def:absolute-galois, def:units-layer-bridge, def:local-ramification,
-  def:local-field}
+  def:local-field, thm:product-formula}
 Notation: $\wp(x)=x^p-x$; for a place $v$, $b\in K_v$ and $x\in K_v^\times$, $[b,x)_v\in\F_p$ is
 local-cft's Artin--Schreier symbol $\chi_b(\rec_{K_v}(x))$ of the local reciprocity map
 (\texttt{LocalField.artinSchreierSymbol}); it is additive in $b$, multiplicative in $x$, vanishes
@@ -4624,7 +4654,7 @@ read $M_w=K_v(\alpha)$ off Theorem~\ref{thm:chevalley-units-intersection}), so e
 is a norm (Theorem~\ref{thm:idele-norm-image}) and $N_{M/K}C_M=C_K$, against
 Theorem~\ref{thm:first-inequality-corollaries}.
 
-\emph{Step 3 (the reciprocity law (A); (U) proved).} $\sum_v[b,x)_v=0$ for $b\in K$,
+\emph{Step 3 (the reciprocity law (A), proved).} $\sum_v[b,x)_v=0$ for $b\in K$,
 $x\in K^\times$. Local input (U), proved: $[c,x)_v=v(x)\Tr_{\kappa_v/\F_p}(\bar c)$ for
 $c\in\OO_v$ (\texttt{LocalField.artinSchreierSymbol\_localReciprocityMap\_of\_valuation\_le\_one}).
 It does not follow from the kernels, which are unchanged when $\rec$ is twisted by an automorphism
@@ -4650,13 +4680,24 @@ $[z,z)=0$ for $z=\pi^{-1}+c$, $N(1+c\pi_F)\in(1+\Tr_{E/F}(c)\pi_F)(1+\pi_F^2\OO_
 $\prod_\sigma(1+\sigma(c)\pi_F)$, and $\Tr_{E/F}(c)\equiv\Tr_{\kappa_E/\kappa_F}(\bar c)$ as
 $\Gal(E/F)\cong\Gal(\kappa_E/\kappa_F)$), and in general through the unramified extension of
 degree $f(E/F)$, the splitting field of $X^{q^f}-X$, which embeds into $E$ (proved,
-\texttt{LocalField.artinSchreierSymbol\_norm}); (ii) $\sum_v[b,b-\alpha)_v=\deg(\operatorname{div}(b-\alpha))
-\Tr_{\F_p(\alpha)/\F_p}(\alpha)=0$ for a constant $\alpha$ ($[b-\alpha,b-\alpha)_v=0$ at every place,
-(U), product formula); (iii) $\sum_w[b,x)_w=\sum_v[b,N_{K/k}x)_v$ for $K/k$ finite separable and
-$b\in k$, by (i); (iv) hence $\sum_v[b,P(b))_v=0$ for $P\in\F_p[X]$ irreducible ($P(b)$ is a product
-of norms of $b-\alpha_j$ from constant-field extensions), so $\sum_v[b,y)_v=0$ for $y\in\F_p(b)$;
-(v) in general replace $b$ by $b^{1/p}$ while $b\in K^p$, treat constants by the product formula,
-and use (iii) for the finite separable $K/\F_p(b)$.
+\texttt{LocalField.artinSchreierSymbol\_norm}); (ii) for $Q\in\F_p[X]$ monic irreducible of
+degree $d$ with next-to-leading coefficient $a$ and $Q(b)\ne0$, $[b,Q(b))_v=-n_va$ at every place
+with $d\,n_v=v(Q(b))[\kappa_v:\F_p]$: where $b$ is integral, $[b,Q(b))_v=v(Q(b))\Tr(\bar b)$ by (U)
+and $\bar b$ is a root of $Q$ wherever $v(Q(b))\ne0$, so
+$\Tr_{\kappa_v/\F_p}(\bar b)=-[\kappa_v:\F_p(\bar b)]\,a$; at a pole of $b$,
+$Q(b)=b^d(1+ab^{-1})w$ with $w\in1+b^{-2}\OO_v$, so $[b,b^d)=0$, $[b,w)=0$ by the conductor
+bound, and $[b,1+ab^{-1})=-v(b)\Tr(\bar a)$ ($[\pi^{-1},1+c\pi)=v(\pi)\Tr(\bar c)$ by $[z,z)=0$),
+while $v(Q(b))=d\,v(b)$; hence $\sum_v[b,Q(b))_v=-a\sum_vn_v=0$ by the product formula
+$\sum_vv(y)[\kappa_v:\F_p]=0$ (Theorem~\ref{thm:product-formula}); (iii) so $\sum_v[b,y)_v=0$ for
+$y\in\F_p(b)^\times$, by factorisation (constants $c\in\F_p^\times$ have $[b,c)_v=0$, as
+$c^{p-1}=1$); (iv) $\sum_w[b,x)_w=\sum_v[b,N_{K/k}x)_v$ for $K/k$ finite and $b\in k$, by (i) and
+$N_{K/k}=\prod_{w\mid v}N_{K_w/k_v}$; (v) in general: for $b$ algebraic over $\F_p$ with minimal
+polynomial $Q$, $b$ is integral at every place and $\bar b$ is a root of $Q$, so
+$[b,x)_v=v(x)\Tr(\bar b)=-n_va$ with $d\,n_v=v(x)[\kappa_v:\F_p]$ and the product formula applies;
+for $b$ transcendental, $K/\F_p(b)$ is finite (Theorem~\ref{thm:ff-units}) and (iv), (iii) give
+$\sum_v[b,x)_v=\sum_u[b,N_{K/\F_p(b)}x)_u=0$ (proved,
+\texttt{IsGlobalField.finsum\_artinSchreierSymbol\_eq\_zero}). No residues, no differentials and no
+Riemann--Roch theorem are used, nor any separability of $K/\F_p(b)$.
 
 \emph{Step 4 (the count; (a), (b) proved).} For a finitely supported divisor $D$ put
 $\Ad(D)=\{a\in\Ad_K:v(a_v)\ge-D(v)\}$ (open) and $L(D)=K\cap\Ad(D)$ (finite). (a) As $\Ad_K/K$ is
