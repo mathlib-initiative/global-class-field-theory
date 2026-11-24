@@ -95,10 +95,63 @@ notes: |
 
   WORKER SESSION 1 (2026-11-23) — assessment, built incrementally (sub-questions Q1..Q6; each is
   appended as it is settled).
-  Q1 Is the Lean statement correct (NSW-faithful, not vacuous)? status: open
-  Q2 Is the blueprint proof sketch of thm:second-inequality-artin-schreier correct? status: open
+  Q1 Is the Lean statement correct (NSW-faithful, not vacuous)? status: SETTLED.
+     Finding: yes. `index_norm_le_of_isCyclic_charP` (K, L global, L/K finite Galois cyclic,
+     [CharP K p], finrank K L = p) asserts [C_K : N_{L/K} C_L] <= p, the class-field-axiom bound
+     of NSW (8.1.1) for degree p = char K. Not vacuous (IdeleClassGroup.norm is the genuine norm
+     map; Subgroup.index = 0 for infinite index would make `<= p` true for the wrong reason only
+     if the index were infinite, and it is finite: >= p by gcft-210's finrank_le_index_norm, and
+     finite by any proof of the bound). No signature change is needed or made.
+  Q2 Is the blueprint proof sketch of thm:second-inequality-artin-schreier correct? status: SETTLED.
+     Finding: NO — its finiteness claim is false. The sketch says: "for S large, the group
+     {b in K : b in O_v + wp(K_v) for all v notin S}/wp(K) is finite and Chevalley's count goes
+     through with the additive local indices [K_v : wp(K_v) + O_v]". Counterexample: K = F_p(t),
+     S = {infinity}. Every polynomial lies in O_v for all finite v, and the classes of t^n
+     (n >= 1, p not dividing n) are F_p-independent in K/wp(K): if sum c_n t^n = f^p - f with
+     f in K, then f is integral over F_p[t], so f in F_p[t]; if deg f = d >= 1 the right side has
+     degree p d (divisible by p) whereas a nonzero left side has degree prime to p, so f is a
+     constant of K, i.e. f in F_p, f^p - f = 0, and all c_n = 0. So the group is infinite for this S, and for every
+     finite S in every K (a function with a pole of order n, p not dividing n, at one place of S
+     and no other pole exists for all large n; such classes are independent already in
+     K_v/wp(K_v)). Likewise [K_v : wp(K_v) + O_v] is infinite at every place: K_v/(wp(K_v)+O_v)
+     contains the independent classes of pi^-n, p not dividing n (local-cft's own count
+     LocalField.index_higherUnitGroup_sup_le / relIndex_poleSubgroup_succ_ne_zero shows
+     [m^-k : m^-k cap wp(K_v)] grows without bound in k). Correspondingly the multiplicative
+     local index [K_v^x : K_v^xp] is infinite in characteristic p (K_v^xp is not open), so the
+     Kummer-case subgroup E_S = prod_S K_v^xp x prod U_v has infinite index in J_{K,S}. The
+     sketch ("the proof is not in NSW") is a pointer, not a proof; it has to be replaced.
   Q3 Does Chevalley's Kummer-case argument (Chevalley.lean, hard node 5) transfer to p = char K?
-     status: open
+     status: SETTLED.
+     Finding: not as is. The upper bound [J_K : K^x D] = p rests on step (c)
+     (inf_chevalleyCoreSubgroup_eq_pow): a GLOBAL element b of D is shown to be a p-th power by
+     applying the first inequality to the Kummer extension K(b^{1/p}) that b itself generates.
+     This uses the self-duality of Kummer theory (mu_p = Z/p): the same multiplicative group K^x
+     parametrises the idele side and the extensions. In characteristic p the two sides of the
+     duality are different: extensions of exponent p are parametrised by the ADDITIVE group
+     K/wp(K) (Artin-Schreier), the idele side stays multiplicative, and x in K^x generates only
+     the purely inseparable K(x^{1/p}) (norm = p-th power, every element a norm). So nothing
+     controls the multiplicative global elements K^x cap D, and the first inequality (which kills
+     global ADDITIVE classes whose norm group is everything) only yields lower bounds for
+     [J_K : K^x D]. What links the two sides is the local Artin-Schreier symbol
+     [x, b)_v (multiplicative x, additive b) and the GLOBAL reciprocity law
+     sum_v [x, b)_v = 0 for x in K^x, b in K — classically Schmid's formula
+     [x, b)_v = Tr_{k_v/F_p} Res_v(b dx/x) plus the residue theorem. Worked out in detail (all
+     steps checked on paper): with the reciprocity law, the AS analogue of Chevalley's count
+     goes through for T = K(wp^{-1} V) (V a finite group of AS classes unramified outside S,
+     containing the class of L), auxiliary places S' (split in L, Frobenius basis of Gal(T/L),
+     from thm:frobenius-generate) and D = prod_S N_v(T) x prod_{S'} K_v^x x prod U_v: the
+     reciprocity law gives K^x cap D = (K_S^x cap D)(K^x_{S u S'})^p, hence exactly
+     [J_K : K^x D] = p |R| / |V|, where R is the group of local families
+     (c_v) in prod_{v in S} V_v orthogonal to K_S^x under sum_v [.,.)_v, and V embeds in R
+     (reciprocity + first inequality with J_K = K^x J_{K,S}). So the bound p needs R = V: every
+     local family at S orthogonal to the S-units is global — a global DUALITY statement
+     (Poitou-Tate / Serre duality on the curve, equivalently a Riemann-Roch lower bound for the
+     number of global AS classes of bounded conductor). Strong approximation (O_S dense in
+     prod_{v in S, v != v0} K_v) gives it away from one place v0 only; the obstruction at v0
+     is an H^1(X, O_X)-type group whose vanishing on the S-unit-orthogonal part IS the duality.
+     Every variant tried (D_v = K_v^xp U_v^(m) with the S-units in D controlled by
+     dlog x = dx/x and the degree of a canonical divisor; S' absorbing the defect; a single
+     dump place) fails at the same point: either the reciprocity law or the duality is needed.
   Q4 What would an honest algebraic proof need, and is it available (Mathlib / CFT_clean /
      local-cft / this repo)? status: open
   Q5 What can be landed now without faking progress? status: open
