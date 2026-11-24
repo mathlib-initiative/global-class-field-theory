@@ -4590,15 +4590,32 @@ Theorem~\ref{thm:chevalley-places} and the setting of Theorem~\ref{thm:second-in
 
 \begin{theorem}[The second inequality, Kummer case]
 \label{thm:second-inequality-kummer}
-\lean{IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_prime_of_hasEnoughRootsOfUnity}
-\uses{def:idele-norm-map, def:kummer-cyclic}
+\lean{IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_prime_of_hasEnoughRootsOfUnity,
+  IsGlobalField.IdeleClassGroup.range_norm_le_of_algHom, IsGlobalField.exists_isChevalleySet,
+  IsGlobalField.IdeleClassGroup.index_norm_le_of_isChevalleyPlaces}
+\uses{def:idele-norm-map, def:kummer-cyclic, def:second-inequality-setup, thm:chevalley-places, def:s-units,
+  def:idele-class-group}
+\leanok
 If $L/K$ is cyclic of prime degree $p\ne\mathrm{char}K$ and $\mu_p\subseteq K$, then
 $[C_K:N_{L/K}C_L]\le p$. (NSW (8.1.1); proof not in NSW. Hard node 5 (d), assembling
 Theorems~\ref{thm:s-ideles-pow-index}, \ref{thm:chevalley-places} and~\ref{thm:chevalley-intersection}.)
+
+On the way, not in NSW:
+\begin{itemize}
+  \item \texttt{IdeleClassGroup.range\_norm\_le\_of\_algHom} (standard): for finite extensions $L$, $M$ of $K$ and
+    a $K$-embedding $L\to M$, $N_{M/K}C_M\subseteq N_{L/K}C_L$; so the norm group of $L$ depends on $L$ only up to
+    $K$-isomorphism;
+  \item \texttt{exists\_isChevalleySet}: for $a\in K^\times$ there is a set $S$ of places as in
+    Definition~\ref{def:second-inequality-setup} with $a\in K_S^\times$;
+  \item \texttt{IdeleClassGroup.index\_norm\_le\_of\_isChevalleyPlaces}: the inequality for a subextension
+    $L\subseteq T$ cyclic of degree $p$ over $K$ and a set $S'$ of places as in Theorem~\ref{thm:chevalley-places}.
+\end{itemize}
 \end{theorem}
 \begin{proof}
-\uses{def:second-inequality-setup, thm:idele-class-finite-index-S, thm:chevalley-places,
-  thm:chevalley-intersection, thm:s-ideles-pow-index, thm:s-unit-theorem}
+\leanok
+\uses{thm:idele-class-finite-index-S, thm:chevalley-intersection, thm:s-ideles-pow-index, thm:s-unit-theorem,
+  thm:kummer-galois-abelian, def:kummer-pairing, thm:finite-ext-global, thm:global-valuation-subring-dvr,
+  def:s-ideles, thm:ideles-union-s-ideles, def:approximation-mathlib}
 $L=K(a^{1/p})$ (Definition~\ref{def:kummer-cyclic}). Choose $S$ as in Definition~\ref{def:second-inequality-setup}
 and containing the finitely many places with $v(a)\ne0$ (enlarging $S$ keeps $J_K=K^\times J_{K,S}$,
 Theorem~\ref{thm:idele-class-finite-index-S}), so that $a\in K_S^\times$ and $L\subseteq T$; $s=\#S$. Take $S'$
@@ -4612,6 +4629,29 @@ $S$-unit theorem (rank $2s-2$, torsion the cyclic group $\mu(K)\ni\zeta_p$). As 
 (Theorem~\ref{thm:chevalley-intersection}(a)),
 $[C_K:N_{L/K}C_L]=[J_K:K^\times N_{L/K}J_L]\le[J_K:K^\times D]=p$. (This index computation is not in NSW,
 which refers to other texts for (8.1.1).)
+
+In Lean. Cyclic Kummer theory (Mathlib's \texttt{exists\_root\_adjoin\_eq\_top\_of\_isCyclic},
+Definition~\ref{def:kummer-cyclic}) gives $L=K(\alpha)$ with $\alpha^p=a\in K^\times$. The set $S$ is $S_0\cup S_1$
+(the second lemma on the way): $S_0\supseteq\Sinf$ is finite and nonempty with $J_K=K^\times J_{K,S}$ for every
+$S\supseteq S_0$ (Theorem~\ref{thm:idele-class-finite-index-S}), and $S_1$ is the finite set
+(Theorem~\ref{thm:global-valuation-subring-dvr}) of the finite places at which $p^{-1}$, $a$ or $a^{-1}$ is not
+integral, which contains the places above $p$. $T$ is finite Galois over $K$
+(Theorem~\ref{thm:kummer-galois-abelian}), and a $K$-embedding $\iota$ of $L$ into $K^{\mathrm{sep}}$ (Mathlib's
+\texttt{IsSepClosed.lift}, Definition~\ref{def:approximation-mathlib}) maps $L=K(\alpha)$ onto
+$K(\iota\alpha)\subseteq T$, as $(\iota\alpha)^p=a\in K_S^\times$ (Definition~\ref{def:kummer-pairing}). Its image
+$L'$, an intermediate field of $T/K$, is $K$-isomorphic to $L$, hence Galois and cyclic of degree $p$ over $K$
+(Theorem~\ref{thm:finite-ext-global} makes it a global field), and $N_{L/K}C_L=N_{L'/K}C_{L'}$ by the first lemma
+on the way in both directions: for $M$ an $L$-algebra through the embedding, $N_{M/K}=N_{L/K}\circ N_{M/L}$
+(Definition~\ref{def:idele-norm-map}). For $L'$ and the places $S'$ of Theorem~\ref{thm:chevalley-places} the
+index computation above is the third lemma on the way, in the form: the image of $DK^\times$ in $C_K$ lies in
+$N_{L'/K}C_{L'}$, and its index $[J_K:DK^\times]=[J_{K,S\cup S'}:J_{K,S\cup S'}\cap DK^\times]$ divides
+$[J_{K,S\cup S'}:DK^\times_{S\cup S'}]=[J_{K,S\cup S'}:D]/[K^\times_{S\cup S'}:K^\times_{S\cup S'}\cap D]=p^{2s}/p^{2s-1}$
+(Definitions~\ref{def:s-ideles} and~\ref{def:s-units}, Theorem~\ref{thm:ideles-union-s-ideles}); here
+$[J_{K,S\cup S'}:D]=\prod_{v\in S}[K_v^\times:K_v^{\times p}]$ by the first lemma of
+Theorem~\ref{thm:s-ideles-pow-index} for the places $S\subseteq S\cup S'$, the product being $p^{2s}$ as computed
+there, and $[K^\times_{S\cup S'}:(K^\times_{S\cup S'})^p]=p^{\#(S\cup S')}$
+(Definition~\ref{def:second-inequality-setup}). Deviation from the sketch: $L$ is an abstract extension of $K$, so
+it is first moved into $T$ by a $K$-embedding.
 \end{proof}
 
 \begin{theorem}[The second inequality, Artin--Schreier case]
