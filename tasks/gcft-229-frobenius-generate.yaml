@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-229-frobenius-generate
 title: "Ch5 Second inequality: Frobenius elements generate abelian Galois groups (no Čebotarev)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-211-first-inequality-corollaries
@@ -9,6 +9,18 @@ depends_on:
   - gcft-150-frobenius-compare
   - gcft-181-idele-norm-image
   - gcft-151-almost-all-unramified
+  - gcft-141-place-action
+  - gcft-142-place-action-transitive
+  - gcft-143-local-extension-dedekind
+  - gcft-144-local-extension-places
+  - gcft-145-local-degree
+  - gcft-148-decomposition-equiv-local-galois
+  - gcft-149-isunramified-compare
+  - gcft-115-finite-place-local-field
+  - gcft-180-idele-norm-map
+  - gcft-196-arch-norm-index
+  - gcft-105-finite-ext-global
+  - gcft-107-infinite-place-global
 summary: >
   Prove `IsGlobalField.closure_frobenius_eq_top`.
 description: |
@@ -112,3 +124,87 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-229 worker (2026-11-24, on main @c9e60e0; synced with main @71bffc3 and then @f515167 at the end): DONE — the
+  listed sorry is gone, axiom-clean; census 104 -> 103 on the branch, 101 on the final merged tree (= main's 102 - 1,
+  the target -1).
+  Signature of `IsGlobalField.closure_frobenius_eq_top` byte-identical to the scaffold's (only the body `sorry`
+  replaced). Proof = the blueprint route, with the cyclic subextension taken directly:
+  - group theory: if the Frobenii outside `T` generated `H ≠ ⊤`, a coatom `H' ≥ H` (finite subgroup lattice,
+    `eq_top_or_exists_le_coatom`) has cyclic quotient — for any `g ∉ H'`, `H' ⊔ ⟨g⟩ = ⊤`, so `⟨mk g⟩` is the image of
+    `⊤` (`Subgroup.map_sup`, `QuotientGroup.map_mk'_self`, `MonoidHom.map_zpowers`); `E = fixedField H'` is Galois
+    and cyclic over `L` (`IsGalois.of_fixedField_normal_subgroup`, `IsGalois.normalAutEquivQuotient`), `E ≠ L`
+    (`fixingSubgroup_fixedField`, `finrank_eq_one_iff`, `fixingSubgroup_bot`), so `N C_E ≠ C_L` by gcft-211's
+    `range_norm_ne_top_of_isCyclic`;
+  - `S` := `T ∪ S_∞ ∪ inl '' Ram(M/L)` (finite: `hT`, `finite_infinitePlace`, gcft-151's
+    `FinitePlace.finite_setOf_not_isUnramifiedIn`); at `v ∉ S` (finite, unramified, not in `T`) choose `x ∣ over E v`
+    in `M` (`Place.exists_comap_eq`), substitute `v := x|_L`, switch to the place `x|_E` (gcft-181's
+    `Place.range_unitsMap_norm_eq`); `Frob_w ∈ H ≤ H' = E.fixingSubgroup`, and the NEW
+    `FinitePlace.localDegree_comap_eq_one_of_frobenius_mem_fixingSubgroup` gives `[E_{w|E} : L_v] = 1`: the
+    Galois group of the unramified `M_w/L_v` is `zpowers` of local-cft's Frobenius
+    (`LocalField.IsUnramified.zpowers_frobenius`, unramifiedness by `isUnramified_completion_iff`), which is `Frob_w`
+    on `M` (`decompositionGroupMulEquivGal_apply`), hence fixes `E`; by continuity (`continuous_algEquiv_completion`)
+    and density (`Place.denseRange_algebraMap`) `Gal(M_w/L_v)` fixes the image of `E_{w|E}`, which lies in `L_v`
+    (`IsGalois.mem_range_algebraMap_iff_fixed`, `Place.isGalois_completion`), so `L_v → E_{w|E}` is onto
+    (`Place.isScalarTower_completion`) and `Subalgebra.bot_eq_top_iff_finrank_eq_one`; degree one makes every unit a
+    norm (NEW `Algebra.range_unitsMap_norm_eq_top_of_finrank_eq_one`);
+  - the NEW `IdeleClassGroup.range_norm_eq_top_of_forall_notMem` (`E/L` Galois, local norms onto outside a finite
+    `S` ⇒ `N C_E = C_L`): weak approximation (`denseRange_algebraMap_pi_completion.exists_mem_open`) into the open
+    set `∏_{v∈S} {y | y α_v ∈ N_v}`, open by the NEW `Place.isOpen_range_unitsMap_norm` (local norm groups are open;
+    finite places by the NEW `LocalField.isOpen_range_units_map_norm`, infinite places by the NEW
+    `NumberField.InfinitePlace.isOpen_range_unitsMap_norm` — `K_vˣ` if unramified, `{x > 0}` along the isometry
+    `extensionEmbeddingOfIsReal` if ramified, gcft-196's `IsRamified.mem_range_norm_iff`) and the NEW
+    `Place.isOpenEmbedding_unitsVal`; `a ≠ 0` unless `S = ∅`; then `a α` is a local norm everywhere, an idèlic
+    norm by gcft-181's `mem_range_norm_iff_forall`, and `[α] = [a α] = N[β]`;
+  - `LocalField.isOpen_range_units_map_norm` (`L/K` finite Galois, nonarchimedean local fields): finite index from
+    local-cft's `normResidueMulEquiv`; `N(Lˣ) ∩ 𝒪_Kˣ = N(𝒪_Lˣ)` by the NEW `LocalField.norm_mem_integer_iff`
+    (`valuativeRel_eq_valuativeRelOfFinite` + `vle_valuativeRelOfFinite_iff`: `y ≤ᵥ 1 ↔ N(y) ≤ᵥ 1`), compact
+    (`Submonoid.units_isCompact`, local-cft's `continuous_units_map_norm`), hence a closed finite-index subgroup of
+    `𝒪_Kˣ`, open there (`Subgroup.isOpen_of_isClosed_of_finiteIndex`) and in `Kˣ` (`Submonoid.isOpen_units`,
+    `Valuation.isOpen_integer`), so `N(Lˣ) ∈ 𝓝 1`.
+  New declarations (8, all proved, axiom-clean, 0 warnings, each with `-- blueprint: thm:frobenius-generate` and in
+  the node's `\lean{}` list): the seven named above + `LocalField.norm_mem_integer_iff`. The two `LocalField`
+  lemmas are local-cft dependency-change candidates (docstrings + upstream-suggestions S71; no proposal filed,
+  nothing is sorried on them — the precedent of gcft-342's S60 `LocalField` lemmas); they USE local-cft's API
+  (`normResidueMulEquiv`, `continuous_units_map_norm`, `valuativeRel_eq_valuativeRelOfFinite`), nothing is
+  redefined. Mathlib-shaped: `Algebra.range_unitsMap_norm_eq_top_of_finrank_eq_one` (S71; import-minimal `module`
+  probe over `Mathlib.RingTheory.Norm.Defs` alone: 0 warnings, axiom-clean; `exact?` under `import Mathlib` fails on
+  it and on its `Function.Surjective` form). S71 was S70 on the branch commit `481f3f4` (main's gcft-239 took S70
+  meanwhile; renumbered at the sync merge `7378378`).
+  - NSW check: the statement and the citation "(Proof of NSW (8.1.1), not in NSW; this replaces Čebotarev in
+    Chevalley's argument)" are the blueprint's pin, unchanged; the helpers cite NSW (7.2.11) (finite index of local
+    norm groups, local-cft's citation), (7.2.17) (`N(ℂˣ) = ℝ_{>0}`, gcft-196's) and (8.1.24) (where openness of
+    norm groups is used, as in `thm:norm-group-open`), or "not in NSW; standard".
+  - Blueprint `thm:frobenius-generate`: `\leanok` on the statement and the proof; `\lean{}` += the 8 helpers;
+    statement text gains one sentence on the helpers; proof gains a "In Lean" paragraph (the route above).
+    `\uses` audited against the kernel (`blueprint_uses_walk.py --decl`, every new name): statement
+    `\uses` -> the carriers `{def:place-action, def:global-ramification, thm:frobenius-compare, def:local-field,
+    def:infinite-place, def:local-extension, thm:place-action-transitive, def:idele-norm-map}`; proof `\uses` ->
+    `{thm:first-inequality-corollaries, thm:weak-approximation, thm:idele-norm-image, thm:almost-all-unramified}`
+    (moved from the statement, gcft-209/210/211's convention) + `{def:local-reciprocity, def:local-ramification,
+    def:local-existence, thm:decomposition-equiv-local-galois, thm:isUnramified-compare, thm:local-degree,
+    thm:finite-place-local-field, thm:arch-norm-index, thm:finite-ext-global, thm:infinite-place-global}`; the walk
+    reports only same-node / direct / reachable-only hits for the 9 names (0 unreachable, 0 unanchored). The union of
+    the edges only grows; `depends_on` += the owners of the new edges: gcft-141, 142, 143, 144, 145, 148, 149, 115,
+    180, 196, 105, 107 (all complete); def:global-ramification, def:place, def:finite-place-intrinsic and the
+    upstream `\leanok` nodes (def:local-field, def:infinite-place, def:local-reciprocity, def:local-ramification,
+    def:local-existence) own no task. No other node's `\lean{}` list touched (local-cft's
+    `zpowers_frobenius`, `continuous_units_map_norm`, `valuativeRel_eq_valuativeRelOfFinite` are cited in the
+    proof text only).
+  - Pending upstream: none reached — `#print axioms` of all 9 names = `[propext, Classical.choice, Quot.sound]`
+    (gcft-113/173/175/201/205's declarations are no longer sorried after the pin bump), hence `\leanok` now.
+  - Debt: 0 strict added; 0 soft added (the three `convert`s of the first proof were retired in `47230a5`, the
+    dashboard's `change (soft)` row = main's 4); no marker touched, no `set_option`.
+  Validation (final merged tree, HEAD = main @f515167 + this task; second sync merge `d2424d8`, no conflict, the
+  two generated files regenerated there: both sides had moved the census 103 -> 102): `lake build` green (11108 jobs,
+  0 own-module warnings); `#print axioms` (scratch) clean for all 9; `#lint in GlobalClassFieldTheory` 14 findings,
+  all pre-existing in other modules (none in Chevalley); `blueprint_dag_check.py` OK and `--lean` OK (1355 `\leanok`
+  names = 295 reused + 1060 in-repo; the info line's 4 ready-for-`\leanok` nodes = main's, none this task's);
+  `blueprint_uses_walk.py`: 6 unreachable pairs, all aux-cache artifacts (0 real) = main's (the FAIL line is main's:
+  3 upstream `\lean{}` names unknown to the probe), and 0 unreachable / unanchored hits for the 9 names; blueprint
+  PDF (`latexmk -pdf print.tex` on a copy of `blueprint/src`) 82 pages, 0 undefined references, 177 overfull boxes =
+  main's (main @f515167: 81 pages, 177; the branch before the syncs: 79 pages, 176 = main @c9e60e0's); `bash
+  scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 101 <= 101, dashboard fresh, aggregator OK, AXIOM SWEEP
+  2717 project decls / 111 sorryAx, anchoring OK, naming lint OK, 0 own-module warnings (95 sorry notices), 0
+  strict, pins OK); earlier also PASS on the first merged tree (main @71bffc3: census 102 <= 102, AXIOM SWEEP 2712 /
+  112) and on the branch before the syncs (@481f3f4 on main @c9e60e0: census 103 <= 103, AXIOM SWEEP 2707 / 113).
