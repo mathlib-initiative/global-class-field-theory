@@ -39,6 +39,12 @@ duality between `𝓂_K^{-k} / (𝓂_K^{-k} ∩ ℘(K))` and `Kˣ / U_K^{(k+1)} 
   `β` (`β ^ p - β = c ∈ 𝒪_K`) by `Tr_{𝓀_K/𝔽_p}(c̄)`.
 * `LocalField.artinSchreierSymbol_localReciprocityMap_of_valuation_le_one`: the unramified
   normalisation `[c, x) = v_K(x) · Tr_{𝓀_K/𝔽_p}(c̄)` of the Artin–Schreier symbol.
+* `LocalField.artinSchreierSymbol_apply_norm_eq_one_of_apply_eq_one`,
+  `LocalField.artinSchreierSymbol_norm_eq_of_apply_eq`,
+  `LocalField.artinSchreierSymbol_norm_of_not_dvd_inertiaDeg`: norm functoriality
+  `[b, N_{E/K}(y))_K = [b, y)_E` of the symbol — the kernel comparison, its propagation from one
+  evaluation, and the case `p ∤ f(E/K)`.
+* `LocalField.addVal_norm`: `v_K(N_{L/K}(z)) = f(L/K) · v_L(z)`.
 * `LocalField.isUnramified_of_pow_sub_eq`: an Artin–Schreier extension of a local field with an
   integral parameter is unramified.
 * `LocalField.index_higherUnitGroup_sup_eq_relIndex_and_exists_eq`,
@@ -549,6 +555,92 @@ theorem map_abelianizedProj_localReciprocityMap (U : OpenNormalSubgroup G_K) (x 
     (isClassModule_units K _) hγ₂ hc _ _ rfl
 
 end LocalField
+
+/-- Two characters `f, g : G → ℤ/p` with `ker f ≤ ker g` are proportional: `g = c · f` for some
+`c ∈ ℤ/p` (`G/ker f` is cyclic of order `1` or `p`). (Not in NSW; standard.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem MonoidHom.exists_toAdd_apply_eq_mul_of_ker_le {G : Type*} [Group G] {p : ℕ}
+    [Fact p.Prime] (f g : G →* Multiplicative (ZMod p)) (h : f.ker ≤ g.ker) :
+    ∃ c : ZMod p, ∀ x, Multiplicative.toAdd (g x) = c * Multiplicative.toAdd (f x) := by
+  by_cases hf : ∀ x, f x = 1
+  · refine ⟨0, fun x => ?_⟩
+    rw [h (hf x), toAdd_one, zero_mul]
+  push Not at hf
+  obtain ⟨x₀, hx₀⟩ := hf
+  have ha₀ : Multiplicative.toAdd (f x₀) ≠ 0 := fun h0 => hx₀ (toAdd_eq_zero.1 h0)
+  refine ⟨Multiplicative.toAdd (g x₀) / Multiplicative.toAdd (f x₀), fun x => ?_⟩
+  set k := (Multiplicative.toAdd (f x) / Multiplicative.toAdd (f x₀)).val
+  have hk : ((k : ℕ) : ZMod p) = Multiplicative.toAdd (f x) / Multiplicative.toAdd (f x₀) :=
+    ZMod.natCast_zmod_val _
+  have hmem : x * (x₀ ^ k)⁻¹ ∈ f.ker := by
+    rw [MonoidHom.mem_ker, map_mul, map_inv, map_pow, ← toAdd_eq_zero, toAdd_mul, toAdd_inv,
+      toAdd_pow, nsmul_eq_mul, hk, div_mul_cancel₀ _ ha₀, add_neg_cancel]
+  have hg := h hmem
+  rw [MonoidHom.mem_ker, map_mul, map_inv, map_pow, mul_inv_eq_one] at hg
+  rw [hg, toAdd_pow, nsmul_eq_mul, hk]
+  field_simp
+
+/-- **Comparison of two additive families of characters**: let `χ, ψ : A → Hom(G, ℤ/p)` be additive
+in `a ∈ A`, with `ker χ_a ≤ ker ψ_a` for every `a`. If `ψ_{a₀}(x₀) = χ_{a₀}(x₀) ≠ 0` at one point,
+then `ψ = χ`. By proportionality `ψ_a = λ_a χ_a`, with `λ_{a₀} = 1`; if `ker χ_{a₀} ≤ ker χ_a`, then
+`χ_a = c χ_{a₀}` and `χ_{a - c a₀} = 0` forces `ψ_{a - c a₀} = 0`; otherwise comparing `ψ_{a + a₀}`
+at a point of `ker χ_{a₀}` outside `ker χ_a` and at `x₀` gives `λ_a = λ_{a + a₀} = 1`. (Not in NSW;
+the propagation step of the norm functoriality of the Artin–Schreier symbol.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem MonoidHom.eq_of_ker_le_of_apply_eq {A G : Type*} [AddGroup A] [Group G] {p : ℕ}
+    [Fact p.Prime] (χ ψ : A → G →* Multiplicative (ZMod p))
+    (hχ : ∀ a a', χ (a + a') = χ a * χ a') (hψ : ∀ a a', ψ (a + a') = ψ a * ψ a')
+    (hker : ∀ a, (χ a).ker ≤ (ψ a).ker) {a₀ : A} {x₀ : G} (hx₀ : χ a₀ x₀ ≠ 1)
+    (h₀ : ψ a₀ x₀ = χ a₀ x₀) (a : A) : ψ a = χ a := by
+  -- `ψ a = λ_a χ a`, and `λ_{a₀} = 1`
+  choose c hc using fun a => MonoidHom.exists_toAdd_apply_eq_mul_of_ker_le (χ a) (ψ a) (hker a)
+  have hne : Multiplicative.toAdd (χ a₀ x₀) ≠ 0 := fun h => hx₀ (toAdd_eq_zero.1 h)
+  have hc₀ : c a₀ = 1 := by
+    have := hc a₀ x₀
+    rw [h₀] at this
+    exact (mul_eq_right₀ hne).1 this.symm
+  refine MonoidHom.ext fun x => Multiplicative.toAdd.injective ?_
+  by_cases hk : (χ a₀).ker ≤ (χ a).ker
+  · -- `χ a = c χ a₀`, so `χ (a - c • a₀) = 0`, hence `ψ (a - c • a₀) = 0`
+    obtain ⟨d, hd⟩ := MonoidHom.exists_toAdd_apply_eq_mul_of_ker_le (χ a₀) (χ a) hk
+    have hsub (f : A → G →* Multiplicative (ZMod p)) (hf : ∀ a a', f (a + a') = f a * f a')
+        (y : G) : Multiplicative.toAdd (f (a - d.val • a₀) y) =
+          Multiplicative.toAdd (f a y) - d * Multiplicative.toAdd (f a₀ y) := by
+      have hsmul : ∀ n : ℕ, f (n • a₀) = f a₀ ^ n := fun n => by
+        induction n with
+        | zero =>
+          have := hf 0 0
+          rw [add_zero] at this
+          rw [zero_smul, pow_zero]
+          exact (mul_eq_left.1 this.symm)
+        | succ n ih => rw [succ_nsmul, hf, ih, pow_succ]
+      have h1 := hf (a - d.val • a₀) (d.val • a₀)
+      rw [sub_add_cancel, hsmul] at h1
+      rw [h1, MonoidHom.mul_apply, MonoidHom.pow_apply, toAdd_mul, toAdd_pow, nsmul_eq_mul,
+        ZMod.natCast_zmod_val]
+      ring
+    have hχ0 : ∀ y, χ (a - d.val • a₀) y = 1 := fun y => by
+      rw [← toAdd_eq_zero, hsub χ hχ, hd, sub_self]
+    have hψ0 := hker (a - d.val • a₀) (show x ∈ (χ (a - d.val • a₀)).ker from hχ0 x)
+    rw [MonoidHom.mem_ker, ← toAdd_eq_zero, hsub ψ hψ, sub_eq_zero] at hψ0
+    rw [hψ0, hc a₀, hc₀, one_mul, hd]
+  · -- otherwise compare with `a + a₀`
+    obtain ⟨x₁, hx₁, hx₁'⟩ := IsConcreteLE.not_le_iff_exists.1 hk
+    rw [MonoidHom.mem_ker] at hx₁ hx₁'
+    have hne₁ : Multiplicative.toAdd (χ a x₁) ≠ 0 := fun h => hx₁' (toAdd_eq_zero.1 h)
+    have hsum (y : G) := hc (a + a₀) y
+    simp only [hψ, hχ, MonoidHom.mul_apply, toAdd_mul] at hsum
+    have h1 := hsum x₁
+    rw [hc a x₁, hc a₀ x₁, hx₁, toAdd_one, mul_zero, add_zero, add_zero] at h1
+    have hca : c a = c (a + a₀) := mul_right_cancel₀ hne₁ h1
+    have h2 := hsum x₀
+    rw [hc a x₀, hc a₀ x₀, hc₀, ← hca] at h2
+    have hca1 : c a = 1 := by
+      have : (c a - 1) * Multiplicative.toAdd (χ a₀ x₀) = 0 := by linear_combination -h2
+      rcases mul_eq_zero.1 this with h | h
+      · exact sub_eq_zero.1 h
+      · exact absurd h hne
+    rw [hc a x, hca1, one_mul]
 
 /-- In a commutative ring of characteristic `p`, a root `β` of `X ^ p - X - c` satisfies
 `β ^ (p ^ i) = β + ∑_{j < i} c ^ (p ^ j)`. (Not in NSW; standard.) -/
@@ -1070,6 +1162,297 @@ theorem artinSchreierSymbol_localReciprocityMap_of_valuation_le_one {c : K}
   apply ZMod.castHom_injective (SeparableClosure K)
   rw [castHom_artinSchreierChar, hgβ, ← castHom_artinSchreierChar, map_zpow, toAdd_zpow,
     toAdd_ofAdd, map_zsmul, map_zsmul, castHom_artinSchreierChar, hĝβ]
+
+open SeparableClosure in
+/-- **Norms from a field containing an Artin–Schreier root are killed by the symbol**: if a finite
+extension `M / K` contains a root `e` of `X ^ p - X - b`, then `[b, N_{M/K}(z)) = 0` for every
+`z ∈ Mˣ`. If `b ∉ ℘(K)`, `K⟮e⟯ ≅ K⟮β⟯` for the Artin–Schreier root `β ∈ Kˢᵉᵖ` (same minimal
+polynomial), so `N_{M/K}(z) = N_{K⟮e⟯/K}(N_{M/K⟮e⟯}(z))` is a norm from `K⟮β⟯`, killed by the symbol
+(local-cft's `LocalField.artinSchreierSymbol_apply_eq_one_of_mem_range_norm`). (Not in NSW; the
+kernel step of the norm functoriality of the Artin–Schreier symbol.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem artinSchreierSymbol_apply_norm_eq_one_of_pow_sub_eq (M : Type) [Field M] [Algebra K M]
+    [FiniteDimensional K M] {b : K} {e : M} (he : e ^ p - e = algebraMap K M b) (z : Mˣ) :
+    artinSchreierSymbol p (localReciprocityMap K) b
+      (Units.map (Algebra.norm K : M →* K) z) = 1 := by
+  by_cases hb : ∃ e' : K, e' ^ p - e' = b
+  · obtain ⟨e', he'⟩ := hb
+    rw [artinSchreierSymbol_eq_one_of_pow_sub_eq p _ he', MonoidHom.one_apply]
+  push Not at hb
+  -- `K⟮e⟯ ≅ K⟮β⟯` for the Artin–Schreier root `β ∈ Kˢᵉᵖ`: both have minimal polynomial
+  -- `X ^ p - X - b`
+  set β := artinSchreierRoot K p b
+  have hβ := artinSchreierRoot_pow_sub K p b
+  have := finiteDimensional_adjoin_simple_of_pow_sub_eq p hβ
+  have := isGalois_adjoin_simple_of_pow_sub_eq p hβ
+  have hirr := irreducible_X_pow_sub_X_sub_C p hb
+  have hmin (E : Type) [Field E] [Algebra K E] (x : E) (hx : x ^ p - x = algebraMap K E b) :
+      minpoly K x = X ^ p - X - C b := by
+    refine (minpoly.eq_of_irreducible_of_monic hirr ?_ (monic_X_pow_sub_X_sub_C p b)).symm
+    simp only [map_sub, map_pow, aeval_X, aeval_C]
+    rw [hx, sub_self]
+  have hie : IsIntegral K e := Algebra.IsIntegral.isIntegral e
+  have hiβ : IsIntegral K β := Algebra.IsIntegral.isIntegral β
+  let iso : K⟮e⟯ ≃ₐ[K] K⟮β⟯ := (adjoinRootEquivAdjoin K hie).symm.trans <|
+    (AdjoinRoot.algEquivOfEq _ _ _ ((hmin M e he).trans (hmin _ β hβ).symm)).trans
+      (adjoinRootEquivAdjoin K hiβ)
+  -- `N_{M/K}(z) = N_{K⟮e⟯/K}(N_{M/K⟮e⟯} z)` is a norm from `K⟮β⟯`
+  refine artinSchreierSymbol_apply_eq_one_of_mem_range_norm p _
+    (killsLayerNorms_localReciprocityMap K) K⟮β⟯ (mem_adjoin_simple_self K β) ?_
+  refine ⟨Units.map (iso : K⟮e⟯ →* K⟮β⟯) (Units.map (Algebra.norm K⟮e⟯ : M →* K⟮e⟯) z),
+    Units.ext ?_⟩
+  simp only [Units.coe_map, MonoidHom.coe_ofClass]
+  rw [Algebra.norm_eq_of_algEquiv, Algebra.norm_norm]
+
+open SeparableClosure in
+/-- **The kernel comparison**: for a finite extension `E / K` of nonarchimedean local fields of
+characteristic `p`, `b ∈ K` and `y ∈ Eˣ`, if `[b, y)_E = 0` then `[b, N_{E/K}(y))_K = 0`. If
+`b ∈ ℘(E)` this is `LocalField.artinSchreierSymbol_apply_norm_eq_one_of_pow_sub_eq` for `E`;
+otherwise `y` is a norm from `E(β) = F_U` (`β ^ p - β = b`; local-cft's kernel of `rec_E` on the
+layer `U`), and `N_{E/K}(N_{F_U/E}(w)) = N_{F_U/K}(w)` with `β ∈ F_U`. (Not in NSW; the kernel step
+of the norm functoriality of the Artin–Schreier symbol.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem artinSchreierSymbol_apply_norm_eq_one_of_apply_eq_one (E : Type) [Field E]
+    [ValuativeRel E] [TopologicalSpace E] [IsNonarchimedeanLocalField E] [Algebra K E]
+    [FiniteDimensional K E] {b : K} {y : Eˣ}
+    (hy : haveI : CharP E p := charP_of_injective_algebraMap (algebraMap K E).injective p
+      artinSchreierSymbol p (localReciprocityMap E) (algebraMap K E b) y = 1) :
+    artinSchreierSymbol p (localReciprocityMap K) b
+      (Units.map (Algebra.norm K : E →* K) y) = 1 := by
+  have : CharP E p := charP_of_injective_algebraMap (algebraMap K E).injective p
+  by_cases hb : ∃ e : E, e ^ p - e = algebraMap K E b
+  · obtain ⟨e, he⟩ := hb
+    exact artinSchreierSymbol_apply_norm_eq_one_of_pow_sub_eq K p E he y
+  push Not at hb
+  -- `y` is a norm from `E(β)`, `β ^ p - β = b`
+  set β := artinSchreierRoot E p (algebraMap K E b)
+  have hβ := artinSchreierRoot_pow_sub E p (algebraMap K E b)
+  have := finiteDimensional_adjoin_simple_of_pow_sub_eq p hβ
+  have := isGalois_adjoin_simple_of_pow_sub_eq p hβ
+  obtain ⟨U, hU⟩ := exists_openNormalSubgroup_coe_eq E E⟮β⟯
+  have hFM : fixedField (U : Subgroup Gal(SeparableClosure E/E)) = E⟮β⟯ := by
+    rw [hU]; exact InfiniteGalois.fixedField_fixingSubgroup _
+  have hβF : β ∈ fixedField (U : Subgroup Gal(SeparableClosure E/E)) :=
+    hFM ▸ mem_adjoin_simple_self E β
+  obtain ⟨g, hg⟩ := QuotientGroup.mk_surjective (localReciprocityMap E y)
+  have hgβ : g β = β := by
+    rw [artinSchreierSymbol_apply, ← hg, artinSchreierCharAb_mk,
+      artinSchreierChar_apply_eq_one_iff] at hy
+    exact hy
+  have hgU : g ∈ (U : Subgroup Gal(SeparableClosure E/E)) := by
+    rw [hU]
+    have hst : Subgroup.zpowers g ≤ MulAction.stabilizer Gal(SeparableClosure E/E) β :=
+      Subgroup.zpowers_le.2 (MulAction.mem_stabilizer_iff.2 hgβ)
+    have hle : E⟮β⟯ ≤ fixedField (Subgroup.zpowers g) := by
+      rw [adjoin_simple_le_iff, mem_fixedField_iff]
+      exact fun h hh => MulAction.mem_stabilizer_iff.1 (hst hh)
+    exact (le_fixedField_iff_le_fixingSubgroup _ _).1 hle (Subgroup.mem_zpowers g)
+  have hproj : ContinuousCohomology.profiniteAbelianization.abelianizedProj _ U
+      (localReciprocityMap E y) = 1 := by
+    have h1 : ContinuousCohomology.profiniteAbelianization.abelianizedProj _ U
+        (QuotientGroup.mk g) =
+          Group.Abelianization.of (QuotientGroup.mk' (U : Subgroup Gal(SeparableClosure E/E)) g) :=
+      rfl
+    rw [← hg, h1, show QuotientGroup.mk' (U : Subgroup Gal(SeparableClosure E/E)) g = 1 from
+      (QuotientGroup.eq_one_iff g).2 hgU, map_one]
+  obtain ⟨w, hw⟩ := (abelianizedProj_localReciprocityMap_eq_one_iff E U y).1 hproj
+  -- `N_{E/K}(y) = N_{F_U/K}(w)` with `β ∈ F_U`
+  have := finiteDimensional_fixedField E U.toOpenSubgroup
+  have : FiniteDimensional K (fixedField (U : Subgroup Gal(SeparableClosure E/E))) :=
+    FiniteDimensional.trans K E (fixedField (U : Subgroup Gal(SeparableClosure E/E)))
+  have h := artinSchreierSymbol_apply_norm_eq_one_of_pow_sub_eq K p
+    (fixedField (U : Subgroup Gal(SeparableClosure E/E))) (e := ⟨β, hβF⟩) (b := b)
+    (Subtype.ext (hβ.trans (IsScalarTower.algebraMap_apply K E (SeparableClosure E) b).symm)) w
+  rw [← hw]
+  convert h using 2
+  ext
+  simp only [Units.coe_map]
+  exact Algebra.norm_norm
+
+/-- **The valuation of a norm**: `v_K(N_{L/K}(z)) = f(L/K) · v_L(z)` for a finite extension
+`L / K` of nonarchimedean local fields. `z ∈ 𝒪_L` iff `N(z) ∈ 𝒪_K` (the valuative relation of `L`
+is that of the norm), so `v_K ∘ N` and `v_L` have the same kernel and `v_K ∘ N = c · v_L`; at
+`z = π_K`, `c · e = [L : K] = e f`. (Not in NSW; standard. Dependency-change candidate for
+local-cft.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem addVal_norm (L : Type) [Field L] [ValuativeRel L] [TopologicalSpace L]
+    [IsNonarchimedeanLocalField L] [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L]
+    (z : Lˣ) :
+    addVal K (Additive.ofMul (Units.map (Algebra.norm K : L →* K) z)) =
+      inertiaDeg K L * addVal L (Additive.ofMul z) := by
+  -- `z ∈ 𝒪[L] ↔ N(z) ∈ 𝒪[K]` (the valuative relation of `L` is that of the norm)
+  have hint : ∀ y : L, Algebra.norm K y ∈ 𝒪[K] ↔ y ∈ 𝒪[L] := by
+    intro y
+    have h := valuativeRel_eq_valuativeRelOfFinite K L ‹ValuativeRel L› ‹ValuativeExtension K L›
+    subst h
+    let := valuativeRelOfFinite K L
+    rw [Valuation.mem_integer_iff, ← Valuation.vle_one_iff, Valuation.mem_integer_iff,
+      ← Valuation.vle_one_iff, vle_valuativeRelOfFinite_iff, map_one]
+  -- the homomorphism `φ = v_K ∘ N` has the kernel of `v_L` (the units)
+  let φ : Additive Lˣ →+ ℤ := (addVal K).comp
+    (Units.map (Algebra.norm K : L →* K)).toAdditive
+  have hunit (F : Type) [Field F] [ValuativeRel F] (x : Fˣ) :
+      (∃ u : 𝒪[F]ˣ, Units.map (𝒪[F].subtype : 𝒪[F] →* F) u = x) ↔
+        (x : F) ∈ 𝒪[F] ∧ ((x⁻¹ : Fˣ) : F) ∈ 𝒪[F] := by
+    refine ⟨fun ⟨u, hu⟩ => ?_, fun ⟨h1, h2⟩ => ?_⟩
+    · rw [← hu]
+      exact ⟨(u : 𝒪[F]).property, (u⁻¹ : 𝒪[F]ˣ).val.property⟩
+    · refine ⟨⟨⟨x, h1⟩, ⟨_, h2⟩, Subtype.ext (by simp), Subtype.ext (by simp)⟩, Units.ext rfl⟩
+  have hval (F : Type) [Field F] [ValuativeRel F] [TopologicalSpace F]
+      [IsNonarchimedeanLocalField F] (x : Fˣ) :
+      addVal F (Additive.ofMul x) = 0 ↔ (x : F) ∈ 𝒪[F] ∧ ((x⁻¹ : Fˣ) : F) ∈ 𝒪[F] := by
+    rw [← AddMonoidHom.mem_ker, ker_addVal, Additive.mem_toAddSubgroup, MonoidHom.mem_range,
+      hunit]
+    exact Iff.rfl
+  have hφ (y : Lˣ) : φ (Additive.ofMul y) = 0 ↔ addVal L (Additive.ofMul y) = 0 := by
+    rw [hval L]
+    refine (hval K _).trans ?_
+    simp only [Units.coe_map, Units.val_inv_eq_inv_val, ← Algebra.norm_inv, hint]
+    exact Iff.rfl
+  -- so `φ = c · v_L` with `c = φ(π_L)`, and `c · e = φ(π_K) = [L : K] = e f`
+  have hlin (y : Lˣ) : φ (Additive.ofMul y) =
+      addVal L (Additive.ofMul y) * φ (Additive.ofMul (uniformizerUnit L)) := by
+    set k := addVal L (Additive.ofMul y)
+    have h0 : addVal L (Additive.ofMul (y * uniformizerUnit L ^ (-k))) = 0 := by
+      rw [ofMul_mul, map_add, ofMul_zpow, map_zsmul, addVal_uniformizerUnit, smul_eq_mul,
+        mul_one, add_neg_cancel]
+    have h1 := (hφ _).2 h0
+    rw [ofMul_mul, map_add, ofMul_zpow, map_zsmul, smul_eq_mul, add_eq_zero_iff_eq_neg] at h1
+    rw [h1]
+    ring
+  have hπK := hlin (Units.map (algebraMap K L : K →* L) (uniformizerUnit K))
+  rw [addVal_algebraMap, addVal_uniformizerUnit, mul_one] at hπK
+  have hnorm : φ (Additive.ofMul (Units.map (algebraMap K L : K →* L) (uniformizerUnit K))) =
+      Module.finrank K L := by
+    have : Units.map (Algebra.norm K : L →* K) (Units.map (algebraMap K L : K →* L)
+        (uniformizerUnit K)) = uniformizerUnit K ^ Module.finrank K L :=
+      Units.ext (by simp [Algebra.norm_algebraMap])
+    simp only [φ, AddMonoidHom.comp_apply, MonoidHom.toAdditive_apply_apply, toMul_ofMul, this,
+      ofMul_pow, map_nsmul, addVal_uniformizerUnit, nsmul_eq_mul, mul_one]
+  rw [hnorm, ← ramificationIdx_mul_inertiaDeg K L] at hπK
+  have he : (ramificationIdx K L : ℤ) ≠ 0 := by
+    have := ramificationIdx_mul_inertiaDeg K L
+    have hpos : 0 < Module.finrank K L := Module.finrank_pos
+    intro h0
+    rw [Nat.cast_eq_zero.1 h0, zero_mul] at this
+    omega
+  have hc : φ (Additive.ofMul (uniformizerUnit L)) = inertiaDeg K L := by
+    push_cast at hπK
+    exact (mul_left_cancel₀ he hπK).symm
+  rw [show addVal K (Additive.ofMul (Units.map (Algebra.norm K : L →* K) z)) =
+    φ (Additive.ofMul z) from rfl, hlin, hc, mul_comm]
+
+open IsLocalRing in
+/-- `Tr_{𝓀_L/𝔽_p}(x̄) = f(L/K) · Tr_{𝓀_K/𝔽_p}(x̄)` for `x̄ ∈ 𝓀_K` (transitivity of traces,
+`[𝓀_L : 𝓀_K] = f(L/K)`). (Not in NSW; standard.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem trace_algebraMap_residueField (L : Type) [Field L] [ValuativeRel L] [TopologicalSpace L]
+    [IsNonarchimedeanLocalField L] [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L]
+    (x : 𝓀[K]) :
+    haveI : CharP 𝓀[K] p := charP_residueField K p
+    letI : Algebra (ZMod p) 𝓀[K] := ZMod.algebra _ _
+    haveI : CharP L p := charP_of_injective_algebraMap (algebraMap K L).injective p
+    haveI : CharP 𝓀[L] p := charP_residueField L p
+    letI : Algebra (ZMod p) 𝓀[L] := ZMod.algebra _ _
+    Algebra.trace (ZMod p) 𝓀[L] (algebraMap 𝓀[K] 𝓀[L] x) =
+      inertiaDeg K L • Algebra.trace (ZMod p) 𝓀[K] x := by
+  have : CharP 𝓀[K] p := charP_residueField K p
+  let : Algebra (ZMod p) 𝓀[K] := ZMod.algebra _ _
+  have : CharP L p := charP_of_injective_algebraMap (algebraMap K L).injective p
+  have : CharP 𝓀[L] p := charP_residueField L p
+  let : Algebra (ZMod p) 𝓀[L] := ZMod.algebra _ _
+  have : IsScalarTower (ZMod p) 𝓀[K] 𝓀[L] :=
+    IsScalarTower.of_algebraMap_eq fun y => RingHom.congr_fun (RingHom.ext_zmod
+      (algebraMap (ZMod p) 𝓀[L]) ((algebraMap 𝓀[K] 𝓀[L]).comp (algebraMap (ZMod p) 𝓀[K]))) y
+  have : Finite 𝓀[L] := inferInstance
+  have : Module.Finite 𝓀[K] 𝓀[L] := Module.Finite.of_finite
+  have hq : 2 ≤ Nat.card 𝓀[K] := Finite.one_lt_card
+  have hfeq : inertiaDeg K L = Module.finrank 𝓀[K] 𝓀[L] :=
+    Nat.pow_right_injective hq (by
+      simp only
+      rw [← natCard_residueField_eq_pow_inertiaDeg K L]
+      exact Module.natCard_eq_pow_finrank)
+  rw [← Algebra.trace_trace (S := 𝓀[K]), Algebra.trace_algebraMap, map_nsmul, hfeq]
+
+/-- **Norm functoriality of the symbol from one evaluation**: for a finite extension `E / K` of
+nonarchimedean local fields of characteristic `p`, if `[b₀, N_{E/K}(y₀))_K = [b₀, y₀)_E ≠ 0` for
+one pair, then `[b, N_{E/K}(y))_K = [b, y)_E` for all `b ∈ K`, `y ∈ Eˣ`
+(`MonoidHom.eq_of_ker_le_of_apply_eq`, the kernels being nested by
+`LocalField.artinSchreierSymbol_apply_norm_eq_one_of_apply_eq_one`). (Not in NSW; the propagation
+step of the norm functoriality of the Artin–Schreier symbol.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem artinSchreierSymbol_norm_eq_of_apply_eq (E : Type) [Field E] [ValuativeRel E]
+    [TopologicalSpace E] [IsNonarchimedeanLocalField E] [Algebra K E] [FiniteDimensional K E]
+    {b₀ : K} {y₀ : Eˣ}
+    (hy₀ : haveI : CharP E p := charP_of_injective_algebraMap (algebraMap K E).injective p
+      artinSchreierSymbol p (localReciprocityMap E) (algebraMap K E b₀) y₀ ≠ 1)
+    (h₀ : haveI : CharP E p := charP_of_injective_algebraMap (algebraMap K E).injective p
+      artinSchreierSymbol p (localReciprocityMap K) b₀
+        (Units.map (Algebra.norm K : E →* K) y₀) =
+      artinSchreierSymbol p (localReciprocityMap E) (algebraMap K E b₀) y₀)
+    (b : K) (y : Eˣ) :
+    haveI : CharP E p := charP_of_injective_algebraMap (algebraMap K E).injective p
+    artinSchreierSymbol p (localReciprocityMap K) b (Units.map (Algebra.norm K : E →* K) y) =
+      artinSchreierSymbol p (localReciprocityMap E) (algebraMap K E b) y := by
+  have : CharP E p := charP_of_injective_algebraMap (algebraMap K E).injective p
+  have h := MonoidHom.eq_of_ker_le_of_apply_eq
+    (fun b : K => artinSchreierSymbol p (localReciprocityMap E) (algebraMap K E b))
+    (fun b : K => (artinSchreierSymbol p (localReciprocityMap K) b).comp
+      (Units.map (Algebra.norm K : E →* K)))
+    (fun a a' => by simp only [map_add, artinSchreierSymbol_add])
+    (fun a a' => by simp only [artinSchreierSymbol_add, MonoidHom.mul_comp])
+    (fun b y hy => artinSchreierSymbol_apply_norm_eq_one_of_apply_eq_one K p E hy) hy₀ h₀ b
+  exact DFunLike.congr_fun h y
+
+open IsLocalRing in
+/-- **Norm functoriality of the Artin–Schreier symbol when `p ∤ f(L/K)`**: for a finite extension
+`L / K` of nonarchimedean local fields of characteristic `p` whose inertia degree is prime to `p`
+(e.g. totally ramified), `[b, N_{L/K}(y))_K = [b, y)_L`. Both sides at `b = c ∈ 𝒪_K` with
+`Tr_{𝓀_K/𝔽_p}(c̄) = 1` and `y = π_L` are `f(L/K) ≠ 0` by the unramified normalisation
+(`LocalField.artinSchreierSymbol_localReciprocityMap_of_valuation_le_one`,
+`LocalField.addVal_norm`, `LocalField.trace_algebraMap_residueField`); this one evaluation
+propagates (`LocalField.artinSchreierSymbol_norm_eq_of_apply_eq`). (Not in NSW; step (i) of the
+Artin–Schreier reciprocity law in the Artin–Schreier case of NSW (8.1.1).) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem artinSchreierSymbol_norm_of_not_dvd_inertiaDeg (L : Type) [Field L] [ValuativeRel L]
+    [TopologicalSpace L] [IsNonarchimedeanLocalField L] [Algebra K L] [ValuativeExtension K L]
+    [FiniteDimensional K L] (hf : ¬ p ∣ inertiaDeg K L) (b : K) (y : Lˣ) :
+    haveI : CharP L p := charP_of_injective_algebraMap (algebraMap K L).injective p
+    artinSchreierSymbol p (localReciprocityMap K) b (Units.map (Algebra.norm K : L →* K) y) =
+      artinSchreierSymbol p (localReciprocityMap L) (algebraMap K L b) y := by
+  have : CharP L p := charP_of_injective_algebraMap (algebraMap K L).injective p
+  have : CharP 𝓀[K] p := charP_residueField K p
+  let : Algebra (ZMod p) 𝓀[K] := ZMod.algebra _ _
+  have : CharP 𝓀[L] p := charP_residueField L p
+  let : Algebra (ZMod p) 𝓀[L] := ZMod.algebra _ _
+  -- `c ∈ 𝒪_K` with `Tr_{𝓀_K/𝔽_p}(c̄) ≠ 0`
+  obtain ⟨t, ht⟩ := Algebra.trace_surjective (ZMod p) 𝓀[K] 1
+  obtain ⟨c, rfl⟩ := residue_surjective t
+  have hcK : valuation K (c : K) ≤ 1 := (Valuation.mem_integer_iff _ _).1 c.property
+  have hcL : valuation L (algebraMap K L c) ≤ 1 := by
+    rw [← (valuation L).vle_one_iff, ← map_one (algebraMap K L), ValuativeExtension.vle_iff_vle,
+      (valuation K).vle_one_iff]
+    exact hcK
+  -- both sides at `(c, π_L)` are `f(L/K) · Tr(c̄)` (the unramified normalisation)
+  have hres : residue 𝒪[L] ⟨algebraMap K L c, (Valuation.mem_integer_iff _ _).2 hcL⟩ =
+      algebraMap 𝓀[K] 𝓀[L] (residue 𝒪[K] c) := by
+    rw [IsLocalRing.ResidueField.algebraMap_residue]
+    rfl
+  have hL : artinSchreierSymbol p (localReciprocityMap L) (algebraMap K L c)
+      (uniformizerUnit L) = Multiplicative.ofAdd ((inertiaDeg K L : ZMod p)) := by
+    rw [artinSchreierSymbol_localReciprocityMap_of_valuation_le_one L p hcL, hres,
+      trace_algebraMap_residueField K p L, ht, addVal_uniformizerUnit, one_smul, nsmul_eq_mul,
+      mul_one]
+  have hK : artinSchreierSymbol p (localReciprocityMap K) c
+      (Units.map (Algebra.norm K : L →* K) (uniformizerUnit L)) =
+        Multiplicative.ofAdd ((inertiaDeg K L : ZMod p)) := by
+    rw [artinSchreierSymbol_localReciprocityMap_of_valuation_le_one K p hcK, ht,
+      addVal_norm K L, addVal_uniformizerUnit, mul_one, zsmul_eq_mul, mul_one, Int.cast_natCast]
+  refine artinSchreierSymbol_norm_eq_of_apply_eq K p L (b₀ := c) (y₀ := uniformizerUnit L)
+    ?_ (hK.trans hL.symm) b y
+  rw [hL, Ne, ← ofAdd_zero, Multiplicative.ofAdd.injective.eq_iff,
+    ZMod.natCast_eq_zero_iff]
+  exact hf
 
 end ArtinSchreier
 

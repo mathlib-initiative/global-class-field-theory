@@ -4567,7 +4567,12 @@ which refers to other texts for (8.1.1).)
   LocalField.abelianizedProj_localReciprocityMap_eq_recLayerHom,
   LocalField.map_abelianizedProj_localReciprocityMap, pow_char_pow_eq_add_sum_of_pow_sub_eq,
   LocalField.frobenius_apply_of_pow_sub_eq, LocalField.normalAutEquivQuotient_mk_eq_frobenius_zpow,
-  LocalField.artinSchreierSymbol_localReciprocityMap_of_valuation_le_one}
+  LocalField.artinSchreierSymbol_localReciprocityMap_of_valuation_le_one,
+  MonoidHom.exists_toAdd_apply_eq_mul_of_ker_le, MonoidHom.eq_of_ker_le_of_apply_eq,
+  LocalField.artinSchreierSymbol_apply_norm_eq_one_of_pow_sub_eq,
+  LocalField.artinSchreierSymbol_apply_norm_eq_one_of_apply_eq_one, LocalField.addVal_norm,
+  LocalField.trace_algebraMap_residueField, LocalField.artinSchreierSymbol_norm_eq_of_apply_eq,
+  LocalField.artinSchreierSymbol_norm_of_not_dvd_inertiaDeg}
 \uses{thm:first-inequality, def:local-kummer, thm:idele-norm-image, thm:ff-units,
   thm:idele-class-finite-index-S}
 If $K$ has characteristic $p$ and $L/K$ is cyclic of degree $p$, then $[C_K:N_{L/K}C_L]\le p$. (NSW
@@ -4629,9 +4634,12 @@ $\inv_{F_U/F_\top}(\mathrm{res}\,u_{F_U/K})=\inv_{F_U/K}(u_{F_U/K})$, $F_\top\co
 cocycle being all that matters); finally Frobenius moves the root $\beta$ of
 $X^p-X-c$ by $\Tr(\bar c)$ ($\beta^q-\beta=\sum_{i<f}c^{p^i}$). From (U): (i) norm
 functoriality $[b,y)_E=[b,N_{E/F}y)_F$ for $E/F$ finite separable and $b\in F$: the composite
-kills $\ker[b,\cdot)_E$ (norms in towers), so it is $\lambda_b[b,\cdot)_E$, $\lambda_b$ is
-independent of $b$ by additivity, and $\lambda=1$ by evaluating at $b=c\in\OO_F$, $y=\pi_E$ if
-$p\nmid f(E/F)$, at $b=\pi_F^{-1}$, $y=1+c\pi_F$ if $p\nmid e(E/F)$ (with $[z,z)=0$ for
+kills $\ker[b,\cdot)_E$ (norms in towers; proved,
+\texttt{LocalField.artinSchreierSymbol\_apply\_norm\_eq\_one\_of\_apply\_eq\_one}), so it is
+$\lambda_b[b,\cdot)_E$, $\lambda_b$ is independent of $b$ by additivity (proved,
+\texttt{MonoidHom.eq\_of\_ker\_le\_of\_apply\_eq}), and $\lambda=1$ by evaluating at $b=c\in\OO_F$,
+$y=\pi_E$ if $p\nmid f(E/F)$ (proved, \texttt{LocalField.artinSchreierSymbol\_norm\_of\_not\_dvd\_inertiaDeg},
+with $v_F(N_{E/F}y)=f\,v_E(y)$), at $b=\pi_F^{-1}$, $y=1+c\pi_F$ if $p\nmid e(E/F)$ (with $[z,z)=0$ for
 $z=\pi_F^{-1}+c$, $N(1+c\pi_F)\in(1+\Tr_{E/F}(c)\pi_F)(1+\pi_F^2\OO_F)$ and
 $\Tr_{E/F}(c)\equiv e\Tr_{\kappa_E/\kappa_F}(\bar c)$), and in general through the maximal
 unramified subextension; (ii) $\sum_v[b,b-\alpha)_v=\deg(\operatorname{div}(b-\alpha))
