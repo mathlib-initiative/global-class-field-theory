@@ -155,6 +155,13 @@ out of the colimit determined by the `tateCohomologySIdelesToSigma`; it is pinne
 components (`tateCohomologyIso_hom_comp_π`) and summands (`ι_comp_tateCohomologyIso_inv`), and
 the consumers never unfold it.
 
+`H¹(G, J_L) = 0` (`isZero_groupCohomology_one`) is `tateCohomologyIso` in degree `1`, read through
+Mathlib's `TateCohomology.isoGroupCohomology` (`Ĥⁿ = Hⁿ` for `n ≥ 1`, natural in the module and
+generic in the `Fintype` instance of the group, so no `Fintype.ofFinite` bridge is needed): every
+summand `H¹(Gal(L_w/K_v), L_wˣ)` is a subsingleton by Hilbert's Satz 90 (Mathlib's instance
+`groupCohomology.H1ofAutOnUnitsUnique`, for the finite extension `L_w / K_v`), and a coproduct of
+zero objects is zero (`Sigma.hom_ext` on its identity).
+
 `mem_range_norm_iff_forall` (NSW (8.1.2) in degree `0`) is proved from the definition of the idèlic
 norm, not as `Ĥ⁰` of `tateCohomologyIso`, which would need Shapiro's isomorphism made explicit in
 degree `0` and the comparison of the norm of `G` on `J_L` with the idèlic norm. The `v`-component
@@ -1177,11 +1184,24 @@ theorem tateCohomologyIso_hom_comp_π [IsGlobalField K] [FiniteDimensional K L] 
   · rw [tateCohomologySIdelesToSigma_comp_π_of_notMem hv,
       tateCohomologyFunctor_map_sIdelesToLocalFactor_eq_zero K L hS₁ hS₂ hv, zero_comp]
 
-/-- `H¹(G, J_L) = 0` (Hilbert 90 for each `L_w / K_v`). (NSW (8.1.3), first half.) -/
+/-- `H¹(G, J_L) = 0` (Hilbert 90 for each `L_w / K_v`). (NSW (8.1.3), first half.) In degree `1`,
+`H¹(G, J_L) ≅ Ĥ¹(G, J_L) ≅ ⊕_v Ĥ¹(Gal(L_w/K_v), L_wˣ)` (Mathlib's
+`TateCohomology.isoGroupCohomology`, `Ĥⁿ = Hⁿ` for `n ≥ 1`, and `tateCohomologyIso`), and every
+summand `Ĥ¹(Gal(L_w/K_v), L_wˣ) ≅ H¹(Gal(L_w/K_v), L_wˣ)` vanishes by Hilbert's Satz 90 for the
+finite extension `L_w / K_v` (`groupCohomology.H1ofAutOnUnitsUnique`); a coproduct of zero objects
+is zero, its identity vanishing on every summand. -/
 -- blueprint: thm:idele-h1
 theorem isZero_groupCohomology_one [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] :
-    IsZero (groupCohomology (galRep K L) 1) :=
-  sorry
+    IsZero (groupCohomology (galRep K L) 1) := by
+  refine IsZero.of_iso ?_ (((TateCohomology.isoGroupCohomology 1).app (galRep K L)).symm ≪≫
+    tateCohomologyIso K L 1)
+  rw [IsZero.iff_id_eq_zero]
+  refine Sigma.hom_ext _ _ fun v ↦ ?_
+  -- `H¹(Gal(L_w/K_v), L_wˣ)` is a subsingleton by Hilbert's Satz 90 for `L_w / K_v`, `w` the
+  -- chosen place over `v` (the instance `groupCohomology.H1ofAutOnUnitsUnique`)
+  exact (IsZero.of_iso (ModuleCat.isZero_of_subsingleton (groupCohomology
+      (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) 1))
+    ((TateCohomology.isoGroupCohomology 1).app _)).eq_of_src _ _
 
 /-- `H²(G, J_L) ≅ ⊕_v H²(Gal(L_w/K_v), L_wˣ)`. (NSW (8.1.2), (8.1.4) preamble.) -/
 -- blueprint: thm:idele-h2-local-brauer

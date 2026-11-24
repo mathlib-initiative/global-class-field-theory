@@ -2297,12 +2297,12 @@ $K$ we fix $w\mid v$ and write $G_w$ for its decomposition group, $n_v=[L_w:K_v]
   Rep.quotientToInvariants, groupCohomology, groupCohomology.map, groupCohomology.coindIso,
   groupCohomology.H1ofAutOnUnitsUnique, groupCohomology.exists_div_of_norm_eq_one,
   groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units,
-  groupCohomology.H1InfRes, tateCohomology}
+  groupCohomology.H1InfRes, tateCohomology, TateCohomology.isoGroupCohomology}
 \leanok
 Galois representations on $L$ and $L^\times$, representations from multiplicative actions,
 coinduction and restriction, $G/N$-representations on $N$-invariants, functoriality of group
 cohomology, Shapiro's lemma, Hilbert's Satz~90 (NSW (6.2.1)), inflation--restriction in degree one
-(NSW (1.6.7)) and Tate cohomology of finite groups. (Mathlib.)
+(NSW (1.6.7)) and Tate cohomology of finite groups, with $\Hhat^n=H^n$ for $n\ge1$. (Mathlib.)
 \end{definition}
 
 \begin{definition}[Tate cohomology toolkit (CFT\_clean, local-cft)]
@@ -3010,12 +3010,22 @@ and $\Br(K)\cong\QZ$. (local-cft; NSW (7.1.4)--(7.1.8).)
 \begin{theorem}[$H^1$ of the id\`eles vanishes]
 \label{thm:idele-h1}
 \lean{IsGlobalField.IdeleGroup.isZero_groupCohomology_one}
-\uses{thm:idele-cohomology, def:galois-units-rep}
+\leanok
+\uses{def:idele-galois-action, def:galois-units-rep}
 $H^1(G,J_L)=0$. (NSW (8.1.3), first half; the vanishing of $H^3(G,J_L)$, which needs local duality
 (NSW (7.2.2)), is not used by this blueprint.)
 \end{theorem}
 \begin{proof}
-By Theorem~\ref{thm:idele-cohomology} and Hilbert's Satz~90 for each $L_w/K_v$.
+\leanok
+\uses{thm:idele-cohomology, def:local-extension, thm:place-action-transitive}
+By Theorem~\ref{thm:idele-cohomology} and Hilbert's Satz~90 for each $L_w/K_v$. In degree $1$ Tate
+cohomology is group cohomology (Definition~\ref{def:galois-units-rep}), so
+$H^1(G,J_L)=\Hhat^1(G,J_L)\cong\bigoplus_v\Hhat^1(\Gal(L_w/K_v),L_w^\times)$ by
+Theorem~\ref{thm:idele-cohomology}, the sum over all places $v$ of $K$, for the chosen places $w\mid v$
+(Theorem~\ref{thm:place-action-transitive}). Each summand is
+$\Hhat^1(\Gal(L_w/K_v),L_w^\times)=H^1(\Gal(L_w/K_v),L_w^\times)$, which vanishes by Hilbert's Satz~90
+(Definition~\ref{def:galois-units-rep}) for the finite extension $L_w/K_v$
+(Definition~\ref{def:local-extension}). A direct sum of zero modules is zero.
 \end{proof}
 
 \begin{theorem}[$H^2$ of the id\`eles and local components]
@@ -3769,21 +3779,54 @@ cancelling it gives $h(G,C_L)=n$.
 \begin{theorem}[The first inequality]
 \label{thm:first-inequality}
 \lean{IsGlobalField.IdeleClassGroup.finrank_dvd_natCard_tateCohomology_zero,
-  IsGlobalField.IdeleClassGroup.finrank_le_index_norm}
-\uses{thm:herbrand-idele-class, def:idele-norm-map, thm:idele-class-invariants}
+  IsGlobalField.IdeleClassGroup.finrank_le_index_norm,
+  IsGlobalField.IdeleClassGroup.map_norm_eq_prod_automorphisms,
+  IsGlobalField.IdeleClassGroup.natCard_tateCohomology_zero}
+\leanok
+\uses{def:idele-galois-action, def:idele-norm-map, def:adele-map}
 $n\mid\#\Hhat^0(G,C_L)$; in particular $[C_K:N_{L/K}C_L]\ge n$. (NSW (8.1.1), $i=0$, one inequality;
-proof not in NSW.)
+proof not in NSW.) On the way, for every finite Galois extension $L/K$ of global fields with group
+$G$: the norm $N_{L/K}:C_L\to C_K$ followed by $C_K\to C_L$ is the norm $x\mapsto\prod_{\sigma\in G}\sigma x$
+of the $G$-module $C_L$, and $\#\Hhat^0(G,C_L)=[C_K:N_{L/K}C_L]$ (NSW I~\S2: $\Hhat^0(G,A)=A^G/N_GA$;
+NSW VIII~\S1: $C_L^G=C_K$).
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:herbrand-idele-class, thm:herbrand-s-ideles, thm:idele-class-invariants,
+  thm:idele-class-base-change, def:idele-class-transition, def:tate-toolkit}
 $\#\Hhat^0=n\cdot\#\Hhat^{-1}$, and $\Hhat^0(G,C_L)=C_L^G/N_GC_L=C_K/N_{L/K}C_L$.
+
+In detail. By Theorem~\ref{thm:herbrand-idele-class}, $\#\Hhat^0(G,C_L)/\#\Hhat^{-1}(G,C_L)=h(G,C_L)=n$
+in $\Q$, with the convention that an infinite group has order $0$ (the quotient may be computed with
+any \texttt{Fintype} instance on $G$, Theorem~\ref{thm:herbrand-s-ideles}). As $n\neq0$, both orders
+are nonzero, and $\#\Hhat^0(G,C_L)=n\,\#\Hhat^{-1}(G,C_L)$ is a multiple of $n$.
+
+For the norm-index form, let $L/K$ be finite Galois. The corestriction formula of
+Theorem~\ref{thm:idele-class-base-change} for $K'=L$ (the group $\Gal(L/L)$ is trivial, so that the
+whole of $G$ is a left transversal of it, and the transition map $C_L\to C_L$ is the identity, being
+idempotent and injective, Definition~\ref{def:idele-class-transition}) says that $N_{L/K}$ followed by
+$C_K\to C_L$ is $x\mapsto\prod_{\sigma\in G}\sigma x$, the norm $N_G$ of the $G$-module $C_L$. By the
+low-degree identification $\Hhat^0(G,A)\cong A^G/N_GA$ (Definition~\ref{def:tate-toolkit}),
+$\#\Hhat^0(G,C_L)$ is the index of $N_GC_L$ in $C_L^G$. The isomorphism $C_L^G\cong C_K$ of
+Theorem~\ref{thm:idele-class-invariants}, inverse to $C_K\to C_L$, maps $N_Gx$ to $N_{L/K}x$, hence
+$N_GC_L$ onto $N_{L/K}C_L$, so that $\#\Hhat^0(G,C_L)=[C_K:N_{L/K}C_L]$. For $L/K$ cyclic this index is a
+nonzero multiple of $n$, hence at least $n$.
 \end{proof}
 
 \begin{theorem}[Norm groups of cyclic extensions are proper]
 \label{thm:first-inequality-corollaries}
 \lean{IsGlobalField.IdeleClassGroup.range_norm_ne_top_of_isCyclic}
-\uses{thm:first-inequality}
-If $L\ne K$ is cyclic over $K$, then $N_{L/K}C_L\ne C_K$. (Used in NSW (8.1.15).)
+\leanok
+\uses{def:idele-norm-map}
+If $L\ne K$ is cyclic over $K$, then $N_{L/K}C_L\ne C_K$. (Used in NSW (8.1.15), whose proof needs only
+the first inequality.)
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:first-inequality}
+If $N_{L/K}C_L=C_K$, its index in $C_K$ is $1$, and the first inequality
+(Theorem~\ref{thm:first-inequality}) gives $1\le[L:K]\le[C_K:N_{L/K}C_L]=1$, so $[L:K]=1$, i.e.\ $L=K$.
+\end{proof}
 
 % =====================================================================================
 \chapter{Kummer theory and the algebraic second inequality}

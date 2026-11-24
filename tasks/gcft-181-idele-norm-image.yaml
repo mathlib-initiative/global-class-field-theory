@@ -165,3 +165,30 @@ notes: |
   `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 114 <= 114, dashboard fresh (114), aggregator
   OK, AXIOM SWEEP PASS 2647 project decls / 122 use sorryAx (main 2640 / 123), anchoring OK, naming lint OK, 0
   own-module warnings (106 sorry notices), 0 strict, pins cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0).
+
+  gcft-181 worker, merge-race revision (2026-11-24, after the review's request_changes for the merge race only; no Lean
+  content change): ONE merge commit of `main` @ 4d6f8dc into the reviewed branch (097fe44 = b7501ba + the review's ledger
+  commit). The review's recipe named `main` @ be716bf (gcft-177-idele-h1); `main` moved during this session to c7b84ad
+  (gcft-210-first-inequality) and then to 4d6f8dc (gcft-211-first-inequality-corollaries), so the in-progress merges against
+  be716bf and c7b84ad (the latter fully validated: gate PASS, census 111) were aborted unpublished and the merge redone against
+  the latest `main` with the same scripted resolution. Conflicts: `IdeleCohomology/SIdelesCohomology.lean` (ONE hunk, the module
+  docstring's *Implementation notes*: gcft-177's `H¹(G, J_L) = 0` paragraph vs this task's paragraph at the same anchor -- both
+  kept, `main`'s first; no declaration touched; the branch's Lean patch against `main` = its patch against 32d5bf2, +202/-3);
+  `TechDebt.md` (union rule + the review's recipe: `main`'s gcft-211 *Last synced* paragraph, tables and proposals paragraph kept
+  verbatim + a labelled worker *Sync addendum*; `main`'s Part II notes (gcft-177, gcft-210) and Part III entries (gcft-177,
+  gcft-210, gcft-211), then the gcft-181 review's note and entry; M62 kept; a labelled worker merge entry at the end of Part III
+  keeps the superseded gcft-181 mirror paragraph and row clauses verbatim; union check PASS -- all of `main`'s blocks, all of the
+  branch's but the 3 superseded mirror blocks); `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` (`main` 111 vs branch 114)
+  regenerated / re-set on the merged tree after `lake build`: 110 = 111 - 1, 27 files, `IdeleCohomology.SIdelesCohomology` 9
+  (the review's 113 was the be716bf figure; against be716bf alone the two files had auto-merged silently to 114, the same-delta
+  trap). Auto-merged and checked (+/- lines of `git diff main` = the branch's against 32d5bf2, of `git diff HEAD` = `main`'s):
+  blueprint/src/content.tex (`\leanok` on statement and proof of thm:idele-h1, thm:first-inequality,
+  thm:first-inequality-corollaries, thm:idele-norm-image), dashboard/upstream-suggestions.md, `main`'s five Lean files, the
+  gcft-177 / gcft-210 / gcft-211 task files; none of this task's six new names occurs on `main`. Merged tree: `lake build` green
+  (11108 jobs, 0 own-module warnings, 102 sorry notices); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census
+  110 <= 110, dashboard fresh (110), aggregator OK, AXIOM SWEEP PASS 2651 project decls / 118 use sorryAx (`main` @ 4d6f8dc
+  2644 / 119), anchoring OK, naming lint OK, 0 own-module warnings (102 sorry notices), 0 strict, pins cft=79ff368
+  localClassFieldTheory=06df598 mathlib=6c9a0a0); `#print axioms` on the 7 `\lean{}` names -> `[propext, Classical.choice,
+  Quot.sound]` (control `localComponent_cor` -> sorryAx); `blueprint_dag_check.py --lean` OK (148 `\leanok` nodes = `main`'s 147
+  + this node; 1312 names = 286 + 1026; critical-path depth 25 = `main`'s 26 - 1: since gcft-211 this node is the deepest node of
+  `main`'s longest to-prove chain, ... <- thm:frobenius-generate <- thm:idele-norm-image).
