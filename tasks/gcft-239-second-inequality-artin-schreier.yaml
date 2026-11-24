@@ -275,7 +275,63 @@ notes: |
   session re-examines Q4/Q6 (whether residues / Riemann-Roch are really needed) and lands what is
   provable; built incrementally (Q7..Q11, each appended when settled).
   Q7 Can the Artin-Schreier reciprocity law (A) be proved WITHOUT residues / Schmid's formula,
-     from local-cft's own symbol API? status: open.
+     from local-cft's own symbol API? status: SETTLED.
+     Finding: YES, modulo ONE local CFT normalisation (U) that is a local-cft dependency-change
+     candidate; Q4's claim that (A) needs Kaehler differentials, residues, the residue theorem
+     and Schmid's formula is withdrawn. Notation: [b, x)_v := local-cft's
+     artinSchreierSymbol p (localReciprocityMap K_v) b x (b in K_v additive, x in K_v^x).
+     Local inputs already in local-cft: additive in b, multiplicative in x, [wp(e), .) = 0,
+     [b, b) = 0 for b != 0 (artinSchreierSymbol_apply_self), the conductor bound
+     (artinSchreierSymbol_apply_eq_one_of_valuation_lt_one), nondegeneracy
+     (artinSchreierSymbol_eq_one_iff), and the kernel on a layer
+     (abelianizedProj_localReciprocityMap_eq_one_iff), whence ker[b, .)_v = N(K_v(wp^-1 b)^x)
+     for b notin wp(K_v) (chi_b is injective on the order-p group Gal(K_v(wp^-1 b)/K_v)).
+     (U) MISSING: the unramified normalisation [c, x)_v = ord_v(x) Tr_{k_v/F_p}(c mod m_v) for
+         c in O_v. It is local-cft's normResidueMulEquiv_unramified once the profinite
+         localReciprocityMap is identified on a finite layer with normResidueMulEquiv (two
+         finiteRec's: the layer's at the formation module's fundamental cocycle, and
+         normResidueMulEquiv at a cocycle of fundamentalClass; CFT_clean's
+         rec_naturality_square along local-cft's layer bridge, or the cup-product
+         characterisation chi(rec a) = inv(a cup delta chi) on both sides with local-cft's
+         layerInv = inv, cf. this repo's LocalField.char_normResidueMulEquiv_eq_inv_cup). It is
+         NOT derivable from kernel information: composing rec with an automorphism of G^ab
+         changes no kernel and rescales every symbol. local-cft has no statement linking
+         localReciprocityMap with Frobenius (grep: localReciprocityMap is used only in
+         Reciprocity.lean and the AS-symbol docstring).
+     (N) Norm functoriality, from (U), no residues: for E/F finite separable local fields of
+         characteristic p, b in F, y in E^x: [b, y)_E = [b, N_{E/F} y)_F. (i) ker[b, .)_E is
+         contained in ker[b, N( . ))_F (norms in the tower E(beta) / F(beta) / F, the kernel
+         statement above); (ii) so [b, N y)_F = lambda_b [b, y)_E, and lambda_b is the same
+         for all b with [b, .)_E != 0 (additivity in b: if the characters [b, .)_E,
+         [b', .)_E are dependent, b' - c b has trivial E-symbol, hence trivial composite;
+         if independent, compare b, b', b + b'); (iii) lambda = 1 by ONE evaluation: if
+         p does not divide f(E/F), take b = c in O_F with Tr_{k_F/F_p}(c) != 0 and y = pi_E:
+         both sides are f Tr(c) by (U) (v_F(N pi_E) = f); if p does not divide e(E/F), take
+         b = pi_F^-1 and y = 1 + c pi_F, c in O_E with Tr_{k_E/F_p}(c) != 0: [z, z) = 0 for
+         z = pi_F^-1 + c and (U) give [pi_F^-1, 1 + c pi_F)_E = e Tr_{k_E/F_p}(c), while
+         N(1 + c pi_F) lies in (1 + Tr_{E/F}(c) pi_F)(1 + pi_F^2 O_F) (determinant
+         expansion), Tr_{E/F}(c) = e Tr_{k_E/k_F}(c) mod pi_F, and the conductor bound and the
+         same Steinberg evaluation in F give e Tr_{k_F/F_p}(Tr_{k_E/k_F} c) = e Tr_{k_E/F_p}(c);
+         (iv) in general through the maximal unramified subextension E_0 =
+         F(mu_{q_E - 1}(E)) (e(E_0/F) = 1, f(E/E_0) = 1; local-cft's
+         isUnramified_of_isSplittingField and Hensel tools).
+     (A) Global, from (U) and (N): Phi_K(x, b) := sum_v [b, x)_v (finite support by (U)).
+         (a) Linear case: Phi_K(b - alpha, b) = 0 for alpha in K algebraic over F_p,
+         b != alpha: at EVERY place [b - alpha, b - alpha)_v = 0 gives
+         [b, b - alpha)_v = [alpha, b - alpha)_v = ord_v(b - alpha) Tr_{k_v/F_p}(alpha) by (U),
+         and the sum is deg(div(b - alpha)) Tr_{F_p(alpha)/F_p}(alpha) = 0 (product formula).
+         (b) Global norm reduction: for K/k finite separable and b in k,
+         Phi_K(x, b) = Phi_k(N_{K/k} x, b) (N_{K/k} = prod_{w|v} N_{K_w/k_v} at each v, (N)).
+         (c) Phi_K(P(b), b) = 0 for P in F_p[X] irreducible: P = prod_j P_j over K, and
+         P_j(b) = N_{K(alpha_j)/K}(b - alpha_j) for a root alpha_j (a constant-field
+         extension), so (b) and (a) in K(alpha_j). (d) Phi_K(y, b) = 0 for y in F_p(b)^x
+         (factorisation; constants are p-th powers). (e) General b: b in K^p is replaced by
+         b^(1/p) (same class mod wp(K); terminates, as v(b) is divided by p at a place with
+         v(b) != 0); a constant b is unramified everywhere and the product formula applies;
+         for b notin K^p transcendental, K/F_p(b) is finite separable, so
+         Phi_K(x, b) = Phi_{F_p(b)}(N x, b) = 0 by (b), (d).
+     So (A) needs no differentials, residues, residue theorem, Schmid formula or
+     Riemann-Roch; its only input outside the stack is (U).
   Q8 Can the global duality (B) be replaced by an exact count of global AS classes of bounded
      conductor obtained from the adelic compactness this repo already has (no Riemann-Roch)?
      status: open.
