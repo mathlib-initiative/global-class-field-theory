@@ -4553,20 +4553,35 @@ which refers to other texts for (8.1.1).)
   IsGlobalField.AdeleRing.poleSubgroup_mono, IsGlobalField.AdeleRing.coe_poleSubgroup_zero,
   IsGlobalField.AdeleRing.isOpen_poleSubgroup, IsGlobalField.AdeleRing.exists_mem_poleSubgroup,
   IsGlobalField.AdeleRing.exists_sup_poleSubgroup_eq_top,
-  IsGlobalField.AdeleRing.relIndex_comap_poleSubgroup}
+  IsGlobalField.AdeleRing.relIndex_comap_poleSubgroup,
+  ClassFieldTheory.finiteRec_eq_of_H2π_eq,
+  TateCohomology.groupCohomologyIsoOfCompatiblePair_asIso_hom_H0Iso_inv,
+  ClassFieldTheory.map_finiteRec_H0Iso_inv_of_compatiblePair, ClassFieldTheory.recLayerHom_apply,
+  ClassFieldTheory.map_recLayerHom_of_compatiblePair,
+  SeparableClosure.galoisRestrictHom_comp_layerMulEquiv_top,
+  SeparableClosure.galoisUnitsMap_comp_map_layerCoeffUnitsHom_top,
+  SeparableClosure.layerCohH2UnitsIso_inv, SeparableClosure.layerCohH2UnitsIso_wholeGroupLayerIso_map,
+  LocalField.coe_inv_galoisUnitsMap_of_finrank_eq_one, LocalField.coe_inv_galoisUnitsMap_top,
+  LocalField.coe_inv_fundamentalClass, LocalField.map_fundamentalClass_eq_fundamentalClassLayer,
+  LocalField.normResidueMulEquiv_mk_eq_finiteRec,
+  LocalField.abelianizedProj_localReciprocityMap_eq_recLayerHom,
+  LocalField.map_abelianizedProj_localReciprocityMap, pow_char_pow_eq_add_sum_of_pow_sub_eq,
+  LocalField.frobenius_apply_of_pow_sub_eq, LocalField.normalAutEquivQuotient_mk_eq_frobenius_zpow,
+  LocalField.artinSchreierSymbol_localReciprocityMap_of_valuation_le_one}
 \uses{thm:first-inequality, def:local-kummer, thm:idele-norm-image, thm:ff-units,
   thm:idele-class-finite-index-S}
-\notready
 If $K$ has characteristic $p$ and $L/K$ is cyclic of degree $p$, then $[C_K:N_{L/K}C_L]\le p$. (NSW
-(8.1.1); proof not in NSW.) \textbf{Not ready} (assessments of gcft-239): the proof below is an
-algebraic Artin--Schreier form of Chevalley's count; it needs neither residues nor the
-Riemann--Roch theorem, but it needs the Artin--Schreier reciprocity law, whose local input is the
-unramified normalisation of local-cft's reciprocity map (a dependency-change candidate), and an
-exact count of global Artin--Schreier classes; neither is formalised yet.
+(8.1.1); proof not in NSW.) The proof below (assessments of gcft-239) is an algebraic
+Artin--Schreier form of Chevalley's count; it needs neither residues nor the Riemann--Roch theorem.
+Its only input outside the dependency stack, the unramified normalisation of local-cft's
+reciprocity map, is proved here (Step~3, (U)); the remaining steps are algebra over the existing
+stack, partly formalised (the steps marked ``proved'').
 \end{theorem}
 \begin{proof}
 \uses{thm:first-inequality-corollaries, thm:frobenius-generate, thm:adele-discrete-cocompact,
-  thm:chevalley-units-intersection}
+  thm:chevalley-units-intersection, def:local-reciprocity, def:local-inv, def:abstract-rec,
+  def:formation-module, def:absolute-galois, def:units-layer-bridge, def:local-ramification,
+  def:local-field}
 Notation: $\wp(x)=x^p-x$; for a place $v$, $b\in K_v$ and $x\in K_v^\times$, $[b,x)_v\in\F_p$ is
 local-cft's Artin--Schreier symbol $\chi_b(\rec_{K_v}(x))$ of the local reciprocity map
 (\texttt{LocalField.artinSchreierSymbol}); it is additive in $b$, multiplicative in $x$, vanishes
@@ -4599,12 +4614,20 @@ read $M_w=K_v(\alpha)$ off Theorem~\ref{thm:chevalley-units-intersection}), so e
 is a norm (Theorem~\ref{thm:idele-norm-image}) and $N_{M/K}C_M=C_K$, against
 Theorem~\ref{thm:first-inequality-corollaries}.
 
-\emph{Step 3 (the reciprocity law (A), not formalised).} $\sum_v[b,x)_v=0$ for $b\in K$,
-$x\in K^\times$. Local input (U), missing: $[c,x)_v=v(x)\Tr_{\kappa_v/\F_p}(\bar c)$ for
-$c\in\OO_v$; it is the unramified normalisation of local-cft's finite norm residue isomorphism
-once $\rec_{K_v}$ is identified on the finite layers with it (a local-cft dependency-change
-candidate; it does not follow from the kernels, which are unchanged when $\rec$ is twisted by an
-automorphism of $G^\ab$). From (U): (i) norm
+\emph{Step 3 (the reciprocity law (A); (U) proved).} $\sum_v[b,x)_v=0$ for $b\in K$,
+$x\in K^\times$. Local input (U), proved: $[c,x)_v=v(x)\Tr_{\kappa_v/\F_p}(\bar c)$ for
+$c\in\OO_v$ (\texttt{LocalField.artinSchreierSymbol\_localReciprocityMap\_of\_valuation\_le\_one}).
+It does not follow from the kernels, which are unchanged when $\rec$ is twisted by an automorphism
+of $G^\ab$; it is the unramified normalisation of local-cft's norm residue isomorphism
+(\texttt{normResidueMulEquiv\_unramified}) once $\rec_{K_v}$ is identified on the finite layers with
+it (\texttt{LocalField.map\_abelianizedProj\_localReciprocityMap}): both are CFT\_clean's
+\texttt{finiteRec}, of the layer class module $C^U$ at the layer fundamental class and of
+$F_U^\times$ at $u_{F_U/K}$, and the layer bridge $G_K/U\cong\Gal(F_U/K)$, $F_U^\times=C^U$ is a
+compatible pair carrying $u_{F_U/K}$ to the layer fundamental class (its layer invariant is
+$\inv_{F_U/F_\top}(\mathrm{res}\,u_{F_U/K})=\inv_{F_U/K}(u_{F_U/K})$, $F_\top\cong K$), along which
+\texttt{finiteRec} is transported (CFT\_clean's \texttt{rec\_naturality\_square}, the class of the
+cocycle being all that matters); finally Frobenius moves the root $\beta$ of
+$X^p-X-c$ by $\Tr(\bar c)$ ($\beta^q-\beta=\sum_{i<f}c^{p^i}$). From (U): (i) norm
 functoriality $[b,y)_E=[b,N_{E/F}y)_F$ for $E/F$ finite separable and $b\in F$: the composite
 kills $\ker[b,\cdot)_E$ (norms in towers), so it is $\lambda_b[b,\cdot)_E$, $\lambda_b$ is
 independent of $b$ by additivity, and $\lambda=1$ by evaluating at $b=c\in\OO_F$, $y=\pi_E$ if

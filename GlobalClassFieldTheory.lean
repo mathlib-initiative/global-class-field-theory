@@ -61,6 +61,7 @@ public import GlobalClassFieldTheory.Reciprocity.ArtinMap
 public import GlobalClassFieldTheory.Reciprocity.Existence
 public import GlobalClassFieldTheory.Reciprocity.NormGroups
 public import GlobalClassFieldTheory.SecondInequality.ArtinSchreier
+public import GlobalClassFieldTheory.SecondInequality.ArtinSchreierSymbol
 public import GlobalClassFieldTheory.SecondInequality.Basic
 public import GlobalClassFieldTheory.SecondInequality.Chevalley
 public import GlobalClassFieldTheory.SecondInequality.KummerTheory

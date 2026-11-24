@@ -107,4 +107,4 @@ Pinned revisions from `lake-manifest.json` (pins are operator-owned; the gate's 
 
 Open dependency-change proposals: 0
 
-_Scanned 57 module(s)._
+_Scanned 58 module(s)._
