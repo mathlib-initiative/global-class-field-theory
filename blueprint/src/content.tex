@@ -6210,28 +6210,53 @@ inequalities.)
 
 \begin{theorem}[The degree is surjective (F.~K.~Schmidt)]
 \label{thm:ff-degree-surjective}
-\lean{IsGlobalField.IdeleClassGroup.degree_surjective}
-\uses{def:idele-norm, thm:product-formula}
+\lean{IsGlobalField.IdeleClassGroup.degree_surjective,
+  IsGlobalField.FinitePlace.eq_one_of_forall_dvd_degree, IsGlobalField.FinitePlace.exists_ord_eq_one,
+  IsGlobalField.IdeleGroup.toAdd_degree_ofCompletion, IsGlobalField.IdeleGroup.ofAdd_degree_mem_range}
+\leanok
+\uses{def:idele-norm, thm:product-formula, def:idele-class-group}
 For a global function field $K$ with constant field $\kappa$ of order $q$, the degree
 $\deg:J_K\to\Z$ of Definition~\ref{def:idele-norm}, which factors through $C_K$ by the product formula,
-is surjective: the degrees $[\kappa(v):\kappa]$ of the places of $K$ have greatest common divisor $1$.
-Hence $0\to C_K^0\to C_K\xrightarrow{\deg}\Z\to0$ is exact. (NSW (8.1.26) and its footnote.) Although
+is surjective: the degrees $[\kappa(v):\kappa]$ of the places of $K$ have greatest common divisor $1$
+(\texttt{FinitePlace.eq\_one\_of\_forall\_dvd\_degree}: a common divisor $d\ge1$ of all the $\deg v$
+is $1$). Hence $0\to C_K^0\to C_K\xrightarrow{\deg}\Z\to0$ is exact. (NSW VIII~\S1, before (8.1.26),
+and its footnote.) Although
 stated with the degree map of Chapter~\ref{chap:foundations}, it is proved with the first inequality
 (Chapter~\ref{chap:first-inequality}), so its Lean declaration lives in a module importing
 \texttt{FirstInequality/Basic.lean} and the constant-field extensions, not in
 \texttt{Foundations/IdeleNorm.lean}. (Split out of Theorem~\ref{thm:idele-class-one-split}, whose
-function-field half it was; the \texttt{\textbackslash lean} name is unchanged.)
+function-field half it was; the \texttt{\textbackslash lean} name is unchanged.) On the way: at a
+finite place $v$, $K_v^\times$ has an element of order $v(x)=1$ (\texttt{FinitePlace.exists\_ord\_eq\_one}),
+the id\`ele $\iota_v x$ ($x$ at $v$, $1$ elsewhere) has degree $\deg(\iota_v x)=v(x)\deg v$
+(\texttt{IdeleGroup.toAdd\_degree\_ofCompletion}), so every place degree is the degree of an id\`ele
+(\texttt{IdeleGroup.ofAdd\_degree\_mem\_range}). Deviation from NSW, which reads the surjectivity off the
+reciprocity law ($\pi((\alpha,k))=\Frob^{\deg\alpha}$ and the density of the image of the reciprocity map)
+and notes in its footnote that it can be seen directly: the proof below is such a direct argument.
 \end{theorem}
 \begin{proof}
-\uses{def:ff-constant-extension, thm:first-inequality-corollaries, thm:idele-norm-image}
-Let $d\ge1$ be the index of $\deg(C_K)=\deg(J_K)$ in $\Z$, i.e.\ the gcd of the degrees of the places
-($\deg(\iota_v\pi_v)=\deg v$). In the constant-field extension $K_d=$ \texttt{constantFieldExtension K d}
-(Definition~\ref{def:ff-constant-extension}: cyclic of degree $d$, unramified, with local degree
-$d/\gcd(d,\deg v)=1$ at every $v$, since $d\mid\deg v$) every place splits completely, so every
-id\`ele of $K$ is a norm from $J_{K_d}$ (Theorem~\ref{thm:idele-norm-image}) and
-$N_{K_d/K}C_{K_d}=C_K$. By Theorem~\ref{thm:first-inequality-corollaries}, $K_d=K$, i.e.\ $d=1$.
-(NSW's footnote to (8.1.26), $\mathrm{coker}(\deg)\hookrightarrow\Br(\kappa)=0$, is the same
-argument in cohomological form.)
+\leanok
+\uses{def:ff-constant-extension, thm:first-inequality-corollaries, thm:idele-norm-image,
+  def:idele-norm-map, thm:finite-ext-global, thm:place-action-transitive, thm:local-degree,
+  thm:infinite-place-global}
+The gcd form. Let $d\ge1$ divide every $\deg v$. In the constant-field extension
+$K_d=$ \texttt{constantFieldExtension K d} (Definition~\ref{def:ff-constant-extension}: cyclic of degree
+$d$, unramified, with local degree $d/\gcd(d,\deg v)=1$ at every $v$, since $d\mid\deg v$; a global field
+$K_d$ of characteristic $p$, Theorem~\ref{thm:finite-ext-global}, with no infinite place,
+Theorem~\ref{thm:infinite-place-global}) every place splits completely: at the chosen place $w\mid v$
+(Theorem~\ref{thm:place-action-transitive}) $[K_{d,w}:K_v]=1$ (Theorem~\ref{thm:local-degree}), so every
+$x\in K_v^\times$ is the local norm $N_{K_{d,w}/K_v}(x)=x^1$. Hence every id\`ele of $K$ is a norm from
+$J_{K_d}$ (Theorem~\ref{thm:idele-norm-image}) and $N_{K_d/K}C_{K_d}=C_K$
+(Definition~\ref{def:idele-norm-map}). By Theorem~\ref{thm:first-inequality-corollaries}, $K_d=K$,
+i.e.\ $d=[K_d:K]=1$.
+
+The surjectivity. $\deg(J_K)$ is a subgroup of $\Z$ containing every place degree:
+$\deg(\iota_v\pi_v)=\deg v$ for a uniformiser $\pi_v$ of $K_v$ (Theorem~\ref{thm:local-degree}), and
+$\deg v\ge1$ (Definition~\ref{def:ff-constant-extension}; a function field has a finite place). Let $d$ be
+the least positive degree of an id\`ele; by division with remainder $d$ divides every degree of an
+id\`ele (the remainder is one, and lies in $[0,d)$), in particular every $\deg v$, so $d=1$ by the gcd
+form, and an id\`ele of degree $1$ generates $\Z$. ($d$ is the index of $\deg(C_K)=\deg(J_K)$ in $\Z$,
+i.e.\ the gcd of the degrees of the places; NSW's footnote (VIII~\S1, before (8.1.26)),
+$\mathrm{coker}(\deg)\hookrightarrow\Br(\kappa)=0$, is the same argument in cohomological form.)
 \end{proof}
 
 \begin{theorem}[The Artin map of a function field and the degree]
