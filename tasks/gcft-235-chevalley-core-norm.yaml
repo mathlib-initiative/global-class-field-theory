@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-235-chevalley-core-norm
 title: "Ch5 Second inequality: Chevalley's core subgroup D lies in N_{L/K} J_L (hard node 5 (c)(a))"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-230-second-inequality-setup
@@ -14,6 +14,10 @@ depends_on:
   - gcft-225-kummer-exists
   - gcft-226-kummer-unramified-criterion-upstream
   - gcft-181-idele-norm-image
+  - gcft-234-kummer-norm-group
+  - gcft-232-s-ideles-pow-index
+  - gcft-145-local-degree
+  - gcft-229-frobenius-generate
 summary: >
   Prove `IsGlobalField.IdeleGroup.chevalleyCoreSubgroup_le_range_norm` (pre-split part (a) of
   `thm:chevalley-intersection`).
@@ -130,3 +134,96 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-235 worker (2026-11-24, on main @ 49f7eba). Complete.
+  - PROVED. `IsGlobalField.IdeleGroup.chevalleyCoreSubgroup_le_range_norm` (`D ⊆ N_{L/K} J_L`,
+    part (a) of the pre-split node thm:chevalley-intersection) has no textual sorry any more.
+    Census 92 -> 91 (-1, the target). `#print axioms` = [propext, Classical.choice, Quot.sound]
+    (scratch importing the built module): no sorryAx at all, so the pending-upstream convention of
+    the task text does not apply (every declaration it lists is a proved theorem since the
+    2026-11-23 pin bumps).
+  - STATEMENT. Type unchanged (`#check` identical; the hypothesis is a non-dependent arrow, so the
+    pinned type is alpha-equivalent and positional callers are unaffected — there are none yet).
+    The one textual change is the binder rename `hLp` -> `_hLp`: the proof does not use
+    `[L : K] = p`, and core `linter.unusedVariables` reports an unused EXPLICIT binder as a build
+    warning, so under the zero-own-module-warning rule the rename is the honest fix (TechDebt.md
+    Part II, "An unused EXPLICIT hypothesis of a pinned statement IS a build warning — the `_h`
+    rename …", gcft-222 review; previous instances `_hΔ`, `_hfin`, `_h`). Explained in the
+    docstring ("Neither `[L : K] = p` nor the cyclicity of `L / K` is used, hence the binder name
+    `_hLp`") and in the blueprint's In-Lean paragraph. Likewise unused: the INSTANCE binder
+    `[IsCyclic Gal(L/K)]` — not a build warning; `#lint in
+    GlobalClassFieldTheory.SecondInequality.Chevalley` reports it (`unusedArguments`, argument 15)
+    besides the pre-existing finding on the pinned `exists_chevalley_places` (2 errors in 59
+    declarations, 15 linters; the gcft-201 rule: a `#lint` finding, named here). Mathematically (a)
+    holds for every Galois subextension `L ⊆ T` in which the places of `S'` split completely;
+    dropping the two binders would be a strengthening (statement edit) for the reviewer to decide —
+    the siblings (b), (c) (gcft-236/237) and the consumer thm:second-inequality-kummer (gcft-238)
+    share the hypothesis list, so I kept the pinned shape. No Mathlib upstream suggestion (project-
+    level statement, no general helper).
+  - ROUTE (proof of NSW (8.1.1), not in NSW). Componentwise, by gcft-181's
+    `IdeleGroup.mem_range_norm_iff_forall` (every `β_v` a norm from `L_w`, `w = Place.over L v`).
+    At `v ∈ S'`: `hS'.splits` gives `e = f = 1` at every finite place of `L` over `v`, so
+    `Place.localDegree K w = e f = 1` (`FinitePlace.ramificationIdx_mul_inertiaDeg`; an infinite `w`
+    cannot lie over a finite `v`), i.e. `[L_w : K_v] = 1` (`Place.localDegree_eq_finrank`), and every
+    element of `K_vˣ` is a norm (`Algebra.range_unitsMap_norm_eq_top_of_finrank_eq_one`). At every
+    other `v`: the idèle `IdeleGroup.ofCompletion K v β_v` lies in `E_S = chevalleySubgroup K S p`
+    (its components are `β_v` at `v` and `1` elsewhere — `component_ofCompletion_self` / `_of_ne`;
+    `β_v ∈ K_vˣᵖ` if `v ∈ S` from `β ∈ D`, and `β_v ∈ 𝒪_vˣ` if `v ∉ S` since then `v ∉ S ∪ S'` and
+    `β ∈ J_{K,S ∪ S'}`), hence equals `N_{T/K} γ` by gcft-234's `IdeleClassGroup.index_le_of_kummer`
+    (`E_S ⊆ N_{T/K} J_T`), and `N_{T/K} γ = N_{L/K} (N_{T/L} γ)` (gcft-180's `IdeleGroup.norm_norm`),
+    whose `v`-component is a local norm from `L_w` (`IdeleGroup.component_norm_mem_range_unitsMap_norm`).
+  - DEVIATION (recorded in the docstring, the module docstring's Implementation notes and the
+    blueprint's In-Lean paragraph): the blueprint sketch reads the local norms at `v ∈ S` and
+    `v ∉ S ∪ S'` off a Kummer generator `L = K(a^{1/p})`, `a ∈ K_Sˣ` (Kummer correspondence for the
+    subfield `L ⊆ T` + the unramified criterion for `L`); the Lean proof instead pulls them down
+    from the full Kummer extension `T ⊇ L`, where gcft-234 already proved them (local reciprocity at
+    `S`, `T / K` unramified outside `S`), by the transitivity of the idèlic norm. No identification
+    of `L` as a Kummer extension is needed. The `classical` is needed for `Finset.mem_union` on
+    `S ∪ S'.map inl` (`Place K` has no `DecidableEq` instance; `chevalleyCoreSubgroup` is defined
+    under `open Classical`).
+  - BLUEPRINT. thm:chevalley-intersection: proof \uses += thm:kummer-norm-group,
+    thm:s-ideles-pow-index (the two REAL edges `blueprint_uses_walk.py` asked for:
+    `index_le_of_kummer`, `chevalleySubgroup`), thm:local-degree (`Place.localDegree_eq_finrank`),
+    thm:frobenius-generate (`Algebra.range_unitsMap_norm_eq_top_of_finrank_eq_one`),
+    def:idele-class-group (`ofCompletion`, `component_ofCompletion_*`) — the last three were
+    reachable already, added as direct tools; statement \uses unchanged; an In-Lean paragraph for
+    (a) after the classical (a). NO `\leanok`: the node is pre-split and (b) gcft-236 / (c)
+    gcft-237 are open (their two declarations stay sorried); the last of the three to finish adds
+    it. depends_on += the owners of the new edges: gcft-234, gcft-232, gcft-145, gcft-229 (all
+    complete); def:idele-class-group owns no task.
+  - MODULE DOCSTRING (Chevalley.lean): Implementation notes += the route of (a). No new
+    declaration, no new import, no debt marker (0 strict, 0 soft added), no change/convert, no
+    dependency (cft / local-cft) change, no upstream proposal.
+  - VALIDATION (main @ 49f7eba + gcft-235): `lake build` green (11108 jobs), 0 own-module warnings
+    (Chevalley: the 3 remaining `declaration uses sorry` notices, (b), (c) and
+    thm:second-inequality-kummer); census 91 (dashboard regenerated, baseline re-set; the SUMMARY
+    diff is exactly this task's: 92 -> 91, SecondInequality.Chevalley 4 -> 3);
+    `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 91 <= 91, dashboard fresh,
+    aggregator OK, AXIOM SWEEP 2772 decls / 102 sorryAx, anchoring OK, naming lint OK, 0 own-module
+    warnings (86 `declaration uses sorry` notices), 0 strict sites, pins cft=79ff368
+    localClassFieldTheory=06df598 mathlib=6c9a0a0); `blueprint_dag_check.py --lean` OK (1402
+    \leanok names = 305 reused + 1097 in-repo; the same 4 "ready for \leanok" nodes as on main,
+    none of them this task's); `blueprint_uses_walk.py`: 0 real unreachable pairs (the 6 aux-cache
+    artifacts and the 3 non-constant \lean{} names of other nodes, as on main); for
+    `chevalleyCoreSubgroup_le_range_norm` 24 direct, 21 reachable-only, 2 same-node, 0
+    unreachable; blueprint PDF: 84 pages, 0 undefined references, 177 overfull boxes = main @
+    49f7eba's 84 pages / 177.
+  - SYNC. One merge of `main` @ f97849e (gcft-262-sum-local-inv-inf-res + its reviewer sync merge
+    and ledger commit), commit 0731444: conflicts in the two generated files only
+    (dashboard/SUMMARY.md regenerated and scripts/.sorry-baseline re-set on the merged tree after
+    `lake build`: 88 = main's 89 - this task's 1; the SUMMARY diff against main is exactly this
+    task's, total 89 -> 88, SecondInequality.Chevalley 4 -> 3); content.tex, TechDebt.md,
+    annotations.json, upstream-suggestions.md and the gcft-262 files auto-merged; no .lean conflict
+    (gcft-262 edits InvariantMap/SumLocal, Archimedean/InvariantMap, IdeleCohomology/SIdelesCohomology).
+  - VALIDATION ON THE MERGED TREE (main @ f97849e + gcft-235): `lake build` green (11108 jobs), 0
+    own-module warnings; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 88 <= 88,
+    dashboard fresh, aggregator OK, AXIOM SWEEP 2776 decls / 99 sorryAx, anchoring OK, naming lint
+    OK, 0 own-module warnings (83 `declaration uses sorry` notices), 0 strict sites, pins
+    cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0); `#print axioms` of the theorem
+    re-run: [propext, Classical.choice, Quot.sound]; `#lint in
+    GlobalClassFieldTheory.SecondInequality.Chevalley`: the same 2 `unusedArguments` findings
+    (above); `blueprint_dag_check.py --lean` OK (1408 \leanok names = 305 reused + 1103 in-repo;
+    the same 4 "ready for \leanok" nodes, none of them this task's); `blueprint_uses_walk.py`: 0
+    real unreachable pairs (6 aux-cache artifacts + the 3 non-constant \lean{} names, as on main;
+    the theorem 24 direct / 21 reachable-only / 2 same-node / 0 unreachable); blueprint PDF: 84
+    pages, 0 undefined references, 177 overfull boxes.

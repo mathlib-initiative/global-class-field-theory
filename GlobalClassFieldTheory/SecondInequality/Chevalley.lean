@@ -160,6 +160,13 @@ several-generator form of local-cft's `LocalField.isUnramified_of_pow_eq_of_adjo
 The index: `[J_K : E_S Kˣ] = [J_{K,S} : J_{K,S} ∩ E_S Kˣ]`, as `J_K = Kˣ J_{K,S}`, which divides
 `[J_{K,S} : E_S K_Sˣ] = [J_{K,S} : E_S] / [K_Sˣ : K_Sˣ ∩ E_S] = p^{2s} / p^s`.
 
+`D ⊆ N_{L/K} J_L` (`IdeleGroup.chevalleyCoreSubgroup_le_range_norm`) is checked componentwise
+(`IsGlobalField.IdeleGroup.mem_range_norm_iff_forall`). At the places of `S'`, split completely in
+`L`, the local degree is one. At the other places the local norms are read off the full Kummer
+extension `T ⊇ L` rather than off a Kummer generator of `L`: the idèle with component `β_v` at `v`
+and `1` elsewhere lies in `E_S ⊆ N_{T/K} J_T` (`IdeleClassGroup.index_le_of_kummer`), and
+`N_{T/K} = N_{L/K} ∘ N_{T/L}` (`IsGlobalField.IdeleGroup.norm_norm`).
+
 Chevalley's surjectivity `K_Sˣ ↠ ∏_{v ∈ S'} 𝒪_vˣ/𝒪_vˣᵖ`
 (`exists_mem_sUnits_forall_exists_pow_eq_mul`) is a count. The target has order `p^{s-1}`:
 `[𝒪_vˣ : 𝒪_vˣᵖ] = #μ_p(K_v) = p` at `v ∈ S'`, which is not above `p`
@@ -1860,17 +1867,81 @@ def IdeleGroup.chevalleyCoreSubgroup (S : Finset (Place K)) (S' : Finset (Finite
         (IdeleGroup.component K v)) ⊓
     IdeleGroup.sIdeles K (S ∪ S'.map ⟨Sum.inl, Sum.inl_injective⟩)
 
-/-- Chevalley (a), **local norms**: `D ⊆ N_{L/K} J_L`. -/
+/-- Chevalley (a), **local norms**: `D ⊆ N_{L/K} J_L`. (Proof of NSW (8.1.1), not in NSW; hard
+node 5 (c).)
+
+By `IdeleGroup.mem_range_norm_iff_forall` it suffices that every component `β_v` of `β ∈ D` is a
+local norm from `L_w`, `w = Place.over L v`. At `v ∈ S'`, `v` splits completely in `L`
+(`IsChevalleyPlaces.splits`), so `[L_w : K_v] = e f = 1`
+(`FinitePlace.ramificationIdx_mul_inertiaDeg`) and every element of `K_vˣ` is a norm
+(`Algebra.range_unitsMap_norm_eq_top_of_finrank_eq_one`). At the other places the local argument
+is read off the full Kummer extension `T ⊇ L` instead of a Kummer generator of `L`: the idèle with
+component `β_v` at `v` and `1` elsewhere lies in `E_S` (`β_v ∈ K_vˣᵖ` if `v ∈ S`, `β_v ∈ 𝒪_vˣ` if
+`v ∉ S ∪ S'`), hence in `N_{T/K} J_T` (`IdeleClassGroup.index_le_of_kummer`: local reciprocity at
+`S`, `T / K` unramified outside `S`), and `N_{T/K} = N_{L/K} ∘ N_{T/L}` (`IdeleGroup.norm_norm`),
+so `β_v` is the `v`-component of an idèlic norm from `L`, a local norm
+(`IdeleGroup.component_norm_mem_range_unitsMap_norm`). Neither `[L : K] = p` nor the cyclicity of
+`L / K` is used, hence the binder name `_hLp`: the inclusion holds for every Galois subextension
+`L ⊆ T` in which the places of `S'` split completely. -/
 -- blueprint: thm:chevalley-intersection
 theorem IdeleGroup.chevalleyCoreSubgroup_le_range_norm [IsGlobalField K] (p : ℕ) [Fact p.Prime]
     [HasEnoughRootsOfUnity K p] (hp : (p : K) ≠ 0) (S : Finset (Place K))
     (hS : IsChevalleySet K S p) [FiniteDimensional K (chevalleyField K S p)]
     [IsGalois K (chevalleyField K S p)] [IsGlobalField (chevalleyField K S p)]
     (L : IntermediateField K (chevalleyField K S p)) [IsGalois K L] [IsCyclic Gal(L/K)]
-    (hLp : Module.finrank K L = p) (S' : Finset (FinitePlace K))
+    (_hLp : Module.finrank K L = p) (S' : Finset (FinitePlace K))
     (hS' : IsChevalleyPlaces K S p L S') :
-    IdeleGroup.chevalleyCoreSubgroup K S S' p ≤ (IdeleGroup.norm K L).range :=
-  sorry
+    IdeleGroup.chevalleyCoreSubgroup K S S' p ≤ (IdeleGroup.norm K L).range := by
+  classical
+  -- `E_S ⊆ N_{T/K} J_T`
+  have hE := (IdeleClassGroup.index_le_of_kummer K p hp S hS).1
+  intro β hβ
+  obtain ⟨hβp, hβS⟩ := Subgroup.mem_inf.1 hβ
+  refine (IdeleGroup.mem_range_norm_iff_forall K L β).2 fun v ↦ ?_
+  by_cases hv : ∃ v' ∈ S', Sum.inl v' = v
+  · -- `v ∈ S'`: `v` splits completely in `L`, so `L_w = K_v` and every element is a norm
+    obtain ⟨v', hv', hvv⟩ := hv
+    have hdeg : ∀ w : Place L, w.comap K = v → w.localDegree K = 1 := by
+      rintro (w | w) hw
+      · obtain ⟨he, hf⟩ := hS'.splits v' hv' w (Sum.inl_injective (hw.trans hvv.symm))
+        have h := FinitePlace.ramificationIdx_mul_inertiaDeg K w
+        rw [he, hf] at h
+        exact h.symm
+      · exact (Sum.inr_ne_inl (hw.trans hvv.symm)).elim
+    rw [Algebra.range_unitsMap_norm_eq_top_of_finrank_eq_one
+      ((Place.localDegree_eq_finrank _ v).symm.trans (hdeg _ Place.LiesOver.comap_eq))]
+    exact Subgroup.mem_top _
+  · -- otherwise the idèle with component `β_v` at `v` and `1` elsewhere lies in `E_S`
+    have hmem : IdeleGroup.ofCompletion K v (IdeleGroup.component K v β) ∈
+        IdeleGroup.chevalleySubgroup K S p := by
+      refine Subgroup.mem_inf.2 ⟨Subgroup.mem_iInf.2 fun u ↦ Subgroup.mem_iInf.2 fun hu ↦ ?_,
+        Subgroup.mem_iInf.2 fun u ↦ Subgroup.mem_iInf.2 fun hu ↦ ?_⟩
+      · -- at `u ∈ S` the component is `β_v ∈ K_vˣᵖ` (if `u = v`) or `1`
+        rw [Subgroup.mem_comap]
+        by_cases huv : u = v
+        · subst huv
+          rw [IdeleGroup.component_ofCompletion_self]
+          exact Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hβp u) hu
+        · rw [IdeleGroup.component_ofCompletion_of_ne huv]
+          exact one_mem _
+      · -- at `u ∉ S` the component is the unit `β_v` (if `u = v ∉ S ∪ S'`) or `1`
+        rw [Subgroup.mem_comap]
+        by_cases huv : u = v
+        · subst huv
+          rw [IdeleGroup.component_ofCompletion_self]
+          refine Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hβS u) ?_
+          rw [Finset.mem_union, Finset.mem_map]
+          rintro (h | ⟨v', hv', h⟩)
+          · exact hu h
+          · exact hv ⟨v', hv', h⟩
+        · rw [IdeleGroup.component_ofCompletion_of_ne huv]
+          exact one_mem _
+    -- so it is `N_{T/K} γ = N_{L/K} (N_{T/L} γ)`, whose `v`-component is a local norm from `L`
+    obtain ⟨γ, hγ⟩ := hE hmem
+    have h := IdeleGroup.component_norm_mem_range_unitsMap_norm (L := L)
+      (IdeleGroup.norm L (chevalleyField K S p) γ) v
+    rwa [IdeleGroup.norm_norm K (chevalleyField K S p) L, hγ,
+      IdeleGroup.component_ofCompletion_self] at h
 
 variable {K} in
 open ValuativeRel IsDedekindDomain in
