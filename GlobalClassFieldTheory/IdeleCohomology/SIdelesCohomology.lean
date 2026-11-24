@@ -56,7 +56,9 @@ explicit local components, and an idèle is a norm iff all its components are lo
   the `Ĥ^q(G, J_{L,S})`.
 * `IsGlobalField.infiniteOrRamifiedPlaces`: the finite set `S_∞ ∪ Ram(L/K)`.
 * `IsGlobalField.IdeleGroup.tateCohomologyIso`: `Ĥ^q(G, J_L) ≅ ⊕_v Ĥ^q(G_w, L_wˣ)`.
-* `IsGlobalField.IdeleGroup.groupCohomologyTwoIso`, `IsGlobalField.IdeleGroup.localComponent`.
+* `IsGlobalField.IdeleGroup.groupCohomologyTwoIso`: `H²(G, J_L) ≅ ⊕_v H²(Gal(L_w/K_v), L_wˣ)`;
+  `IsGlobalField.IdeleGroup.localComponent`: the local component `c ↦ c_v = π_w(res c)` at a place
+  `w ∣ v`.
 * `IsGlobalField.IdeleGroup.galoisMap`, `IsGlobalField.IdeleGroup.cor`: change of layer
   (inflation, restriction) and corestriction on idèle cohomology.
 
@@ -82,6 +84,13 @@ explicit local components, and an idèle is a norm iff all its components are lo
   `IsGlobalField.IdeleGroup.tateCohomologyFunctor_map_sIdelesToIdeles_comp_tateCohomologyIso_hom`:
   on `Ĥ^q(G, J_{L,S})` it is `tateCohomologySIdelesToSigma`.
 * `IsGlobalField.IdeleGroup.isZero_groupCohomology_one`: `H¹(G, J_L) = 0`.
+* `IsGlobalField.IdeleGroup.groupCohomologyTwoIso_hom_apply`: `H²(G, J_L) ≅ ⊕_v H²(G_w, L_wˣ)` is
+  `c ↦ ∑_v ι_v(c_v)` (a finite sum); `IsGlobalField.IdeleGroup.groupCohomologyTwoIso_hom_comp_π`:
+  its `v`-component is the local component at the chosen place over `v`. On the way:
+  `TateCohomology.tateCohomologyCoindIsoOfInjective_hom_comp_isoGroupCohomology` and
+  `IsGlobalField.IdeleGroup.tateCohomologyLocalFactorIso_hom_comp_isoGroupCohomology` (Tate–Shapiro
+  is Shapiro under `Ĥⁿ ≅ Hⁿ`, `n ≥ 1`), `ModuleCat.finsum_ι_π_apply` (an element of a direct sum of
+  modules is the finite sum of its components).
 * `IsGlobalField.IdeleGroup.localComponent_inf`, `IsGlobalField.IdeleGroup.localComponent_res`,
   `IsGlobalField.IdeleGroup.localComponent_cor`: NSW (8.1.4).
 * `IsGlobalField.IdeleGroup.mem_range_norm_iff_forall`: idèlic norms are local norms
@@ -161,6 +170,22 @@ generic in the `Fintype` instance of the group, so no `Fintype.ofFinite` bridge 
 summand `H¹(Gal(L_w/K_v), L_wˣ)` is a subsingleton by Hilbert's Satz 90 (Mathlib's instance
 `groupCohomology.H1ofAutOnUnitsUnique`, for the finite extension `L_w / K_v`), and a coproduct of
 zero objects is zero (`Sigma.hom_ext` on its identity).
+
+`H²(G, J_L) ≅ ⊕_v H²(Gal(L_w/K_v), L_wˣ)` (`groupCohomologyTwoIso`) is `tateCohomologyIso` in
+degree two, transported along Mathlib's natural isomorphisms `Ĥ² ≅ H²`
+(`TateCohomology.isoGroupCohomology 2`) at `J_L` and at every summand (`Sigma.mapIso`). Its pin
+`groupCohomologyTwoIso_hom_apply`, `c ↦ ∑_v ι_v(c_v)` with the local components
+`c_v = π_w(res c)` (`localComponent`, NSW (8.1.4) preamble), is read off the components
+(`groupCohomologyTwoIso_hom_comp_π`): the `v`-component of `tateCohomologyIso` is the projection
+`x ↦ x_v` followed by Tate–Shapiro; under `Ĥⁿ ≅ Hⁿ` (`n ≥ 1`) Tate–Shapiro along the injective
+`Place.restrictGal` is Mathlib's Shapiro
+(`TateCohomology.tateCohomologyCoindIsoOfInjective_hom_comp_isoGroupCohomology`: naturality,
+CFT_clean's `TateCohomology.tateSh_hom_comp_iso` and
+`TateCohomology.tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology`, and the
+`Fintype`-instance bridge `tateCohomologyFintypeIso_hom_comp_isoGroupCohomology`), which is
+restriction followed by the projection onto the `w`-component (`groupCohomologyLocalFactorIso_hom`).
+An element of a coproduct in `ModuleCat` is the finite sum of its components
+(`ModuleCat.finsum_ι_π_apply`, through `ModuleCat.coprodIsoDirectSum`), whence the finite sum.
 
 `mem_range_norm_iff_forall` (NSW (8.1.2) in degree `0`) is proved from the definition of the idèlic
 norm, not as `Ĥ⁰` of `tateCohomologyIso`, which would need Shapiro's isomorphism made explicit in
@@ -1203,16 +1228,24 @@ theorem isZero_groupCohomology_one [IsGlobalField K] [FiniteDimensional K L] [Is
       (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) 1))
     ((TateCohomology.isoGroupCohomology 1).app _)).eq_of_src _ _
 
-/-- `H²(G, J_L) ≅ ⊕_v H²(Gal(L_w/K_v), L_wˣ)`. (NSW (8.1.2), (8.1.4) preamble.) -/
+/-- `H²(G, J_L) ≅ ⊕_v H²(Gal(L_w/K_v), L_wˣ)`. (NSW (8.1.2), (8.1.4) preamble.) Degree two of
+`tateCohomologyIso`, transported along Mathlib's natural isomorphisms `Ĥ² ≅ H²`
+(`TateCohomology.isoGroupCohomology 2`) at `J_L` and at every summand. Pinned by
+`groupCohomologyTwoIso_hom_apply` (`c ↦ ∑_v ι_v(c_v)` with the local components
+`localComponent`), through its components `groupCohomologyTwoIso_hom_comp_π`. -/
 -- blueprint: thm:idele-h2-local-brauer
 def groupCohomologyTwoIso [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] :
     groupCohomology (galRep K L) 2 ≅
       ∐ fun v : Place K =>
         groupCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) 2 :=
-  sorry
+  ((TateCohomology.isoGroupCohomology 2).app (galRep K L)).symm ≪≫
+    tateCohomologyIso K L (2 : ℕ) ≪≫
+      Sigma.mapIso fun v ↦ (TateCohomology.isoGroupCohomology 2).app
+        (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion)
 
 /-- The **local component** `c ↦ c_v = π_w(res^G_{G_w} c) ∈ H²(Gal(L_w/K_v), L_wˣ)` at a place
-`w ∣ v`: restriction along `Gal(L_w/K_v) → G` followed by the projection `J_L → L_wˣ`. (NSW (8.1.4)
+`w ∣ v`: restriction along `Gal(L_w/K_v) → G` followed by the projection `J_L → L_wˣ`, which is
+`Gal(L_w/K_v)`-equivariant: `(τ|_L • x)_w = τ(x_w)` (`component_restrictGal_smul`). (NSW (8.1.4)
 preamble.) -/
 -- blueprint: thm:idele-h2-local-brauer
 def localComponent [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] (v : Place K)
@@ -1222,18 +1255,206 @@ def localComponent [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] (v :
   groupCohomology.map (Place.restrictGal v w)
     (Rep.ofHom
       { toLinearMap := (component L w).toAdditive.toIntLinearMap
-        isIntertwining' := sorry }) 2
+        isIntertwining' := fun τ ↦ LinearMap.ext fun _ ↦
+          congrArg Additive.ofMul (component_restrictGal_smul v w τ _) }) 2
+
+/-! ### The components of `groupCohomologyTwoIso`
+
+The `v`-component of `tateCohomologyIso` in degree two is the projection `x ↦ x_v` followed by
+Tate–Shapiro (`tateCohomologyIso_hom_comp_π`). Under Mathlib's comparison isomorphisms `Ĥⁿ ≅ Hⁿ`
+(`n ≥ 1`, natural in the module) Tate–Shapiro is ordinary Shapiro, by CFT_clean's comparisons of
+`TateCohomology.tateSh` with `groupCohomology.coindIso` and of the relabellings of the group, and
+ordinary Shapiro for `J_L(v)` is restriction followed by the projection onto the `w`-component
+(`groupCohomologyLocalFactorIso_hom`). So the `v`-component of `groupCohomologyTwoIso` is the local
+component at `w = over L v` (`groupCohomologyTwoIso_hom_comp_π`), and an element of a direct sum is
+the finite sum of its components (`ModuleCat.finsum_ι_π_apply`). -/
+
+/-- `tateCohomologyFintypeIso` is compatible with Mathlib's comparison isomorphisms `Ĥⁿ ≅ Hⁿ`
+(`TateCohomology.isoGroupCohomology`, `n ≥ 1`) for the two `Fintype` instances: `Hⁿ(G, M)` does not
+depend on the instance. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:idele-h2-local-brauer
+@[reassoc]
+theorem _root_.TateCohomology.tateCohomologyFintypeIso_hom_comp_isoGroupCohomology.{u}
+    {k G : Type u} [CommRing k] [Group G] (i₁ i₂ : Fintype G) (M : Rep k G) (n : ℕ)
+    [NeZero n] :
+    (TateCohomology.tateCohomologyFintypeIso i₁ i₂ M n).hom ≫
+        (@TateCohomology.isoGroupCohomology k G _ _ i₂ n _).hom.app M =
+      (@TateCohomology.isoGroupCohomology k G _ _ i₁ n _).hom.app M := by
+  obtain rfl := Subsingleton.elim i₁ i₂
+  simp [TateCohomology.tateCohomologyFintypeIso]
+
+/-- **Tate–Shapiro and Shapiro along an injective homomorphism agree in positive degrees**: under
+Mathlib's comparison isomorphisms `Ĥⁿ ≅ Hⁿ` (`TateCohomology.isoGroupCohomology`, `n ≥ 1`),
+`tateCohomologyCoindIsoOfInjective` is `groupCohomology.coindIsoOfInjective`. Factor by factor:
+naturality of `Ĥⁿ ≅ Hⁿ` for `Rep.coindIsoCoindRange`, CFT_clean's comparisons of Tate–Shapiro with
+Shapiro (`TateCohomology.tateSh_hom_comp_iso`) and of the relabellings of the group
+(`TateCohomology.tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology`), and
+`tateCohomologyFintypeIso_hom_comp_isoGroupCohomology` for the `Fintype` instances. (NSW (1.6.4)
+and the remark after it.) -/
+-- blueprint: thm:idele-h2-local-brauer
+@[reassoc]
+theorem _root_.TateCohomology.tateCohomologyCoindIsoOfInjective_hom_comp_isoGroupCohomology.{u}
+    {k G S : Type u} [CommRing k] [Group G] [Group S] [Fintype G] [Fintype S] (φ : S →* G)
+    (hφ : Function.Injective φ) (A : Rep k S) (n : ℕ) [NeZero n] :
+    (TateCohomology.tateCohomologyCoindIsoOfInjective φ hφ A n).hom ≫
+        (TateCohomology.isoGroupCohomology n).hom.app A =
+      (TateCohomology.isoGroupCohomology n).hom.app (Rep.coind φ A) ≫
+        (groupCohomology.coindIsoOfInjective φ hφ A n).hom := by
+  simp only [TateCohomology.tateCohomologyCoindIsoOfInjective,
+    groupCohomology.coindIsoOfInjective, Iso.trans_hom, Functor.mapIso_hom, Category.assoc]
+  rw [TateCohomology.tateCohomologyFintypeIso_hom_comp_isoGroupCohomology]
+  have h₁ := TateCohomology.tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology
+    (MonoidHom.ofInjective hφ) (A := Rep.of A.ρ)
+    (B := Rep.res (MonoidHom.ofInjective hφ).symm.toMonoidHom A)
+    (Rep.mkIso <| .mk (LinearEquiv.refl k A) fun _ ↦ by simp) n
+  simp only [TateCohomology.tateCohomologyIsoGroupCohomology, Iso.app_hom] at h₁
+  have h₂ := TateCohomology.tateSh_hom_comp_iso φ.range
+    (Rep.res (MonoidHom.ofInjective hφ).symm.toMonoidHom A) n
+  simp only [TateCohomology.tateCohomologyIsoGroupCohomology, Iso.app_hom] at h₂
+  rw [h₁, reassoc_of% h₂,
+    TateCohomology.tateCohomologyFintypeIso_hom_comp_isoGroupCohomology_assoc,
+    ← (TateCohomology.isoGroupCohomology n).hom.naturality_assoc]
+  -- `sh = groupCohomology.coindIso`, and `(groupCohomology.mapIso e.symm 1 _ n).hom` is
+  -- `groupCohomology.map e` with the identity on `A`: both by definition
+  rfl
+
+variable {K L} in
+/-- **Shapiro for local factors, Tate and ordinary, agree in positive degrees** under Mathlib's
+comparison isomorphisms `Ĥⁿ ≅ Hⁿ` (`TateCohomology.isoGroupCohomology`, `n ≥ 1`): naturality for
+the coefficient isomorphism `localFactorRepIsoCoind`, and
+`TateCohomology.tateCohomologyCoindIsoOfInjective_hom_comp_isoGroupCohomology` along
+`Place.restrictGal`. (NSW VIII §1 before (8.1.2), by (1.6.4) and the remark after it.) -/
+-- blueprint: thm:idele-h2-local-brauer
+@[reassoc]
+theorem tateCohomologyLocalFactorIso_hom_comp_isoGroupCohomology [IsGlobalField K]
+    [FiniteDimensional K L] [IsGalois K L] (v : Place K) (n : ℕ) [NeZero n] :
+    (tateCohomologyLocalFactorIso K L v n).hom ≫
+        (TateCohomology.isoGroupCohomology n).hom.app
+          (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) =
+      (TateCohomology.isoGroupCohomology n).hom.app (localFactorRep K L v) ≫
+        (groupCohomologyLocalFactorIso K L v n).hom := by
+  rw [tateCohomologyLocalFactorIso, groupCohomologyLocalFactorIso, Iso.trans_hom, Iso.trans_hom,
+    Functor.mapIso_hom, Functor.mapIso_hom, Category.assoc,
+    TateCohomology.tateCohomologyCoindIsoOfInjective_hom_comp_isoGroupCohomology,
+    (TateCohomology.isoGroupCohomology n).hom.naturality_assoc]
+
+variable {K L} in
+/-- The local component at the chosen place `w = over L v` is the map induced by the projection
+`J_L → J_L(v)`, `x ↦ x_v` (`idelesToLocalFactor`), followed by Shapiro's isomorphism
+`H²(G, J_L(v)) ≅ H²(Gal(L_w/K_v), L_wˣ)`: the latter is restriction followed by the projection
+`J_L(v) → L_wˣ` (`groupCohomologyLocalFactorIso_hom`), and `(x_v)_w = x_w`
+(`component_localFactorProj_of_eq`). (NSW (8.1.4) preamble.) -/
+-- blueprint: thm:idele-h2-local-brauer
+theorem groupCohomologyFunctor_map_idelesToLocalFactor_comp_groupCohomologyLocalFactorIso_hom
+    [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] (v : Place K) :
+    (groupCohomology.functor ℤ Gal(L/K) 2).map (idelesToLocalFactor K L v) ≫
+        (groupCohomologyLocalFactorIso K L v 2).hom =
+      localComponent K L v (Place.over L v) := by
+  rw [groupCohomologyLocalFactorIso_hom, groupCohomology.functor_map, localComponent,
+    ← groupCohomology.map_comp]
+  refine groupCohomology.map_congr (MonoidHom.id_comp _) ?_ 2
+  exact LinearMap.ext fun x ↦ congrArg Additive.ofMul
+    (component_localFactorProj_of_eq (Additive.toMul x) Place.LiesOver.comap_eq)
+
+/-- The components of a map between coproducts built by `Sigma.mapIso`: `(Sigma.mapIso p).hom`
+followed by the projection `Sigma.π` onto the `b`-th summand is the projection followed by `p b`.
+(Not in NSW; the analogue, for the projections `Sigma.π` of a coproduct in a category with zero
+morphisms, of Mathlib's `Pi.mapIso_hom_π`.) -/
+-- blueprint: thm:idele-h2-local-brauer
+@[reassoc]
+theorem _root_.CategoryTheory.Limits.Sigma.mapIso_hom_comp_π {C : Type*} [Category C]
+    [HasZeroMorphisms C] {β : Type*} [DecidableEq β] {f g : β → C} [HasCoproductsOfShape β C]
+    (p : ∀ b, f b ≅ g b) (b : β) :
+    (Sigma.mapIso p).hom ≫ Sigma.π g b = Sigma.π f b ≫ (p b).hom := by
+  refine Sigma.hom_ext _ _ fun c ↦ ?_
+  rw [Sigma.ι_mapIso_hom_assoc]
+  by_cases h : c = b
+  · subst h
+    rw [Sigma.ι_π_eq_id, Sigma.ι_π_eq_id_assoc, Category.comp_id]
+  · rw [Sigma.ι_π_of_ne _ h, Sigma.ι_π_of_ne_assoc _ h, comp_zero, zero_comp]
+
+variable {K L} in
+/-- **The components of `groupCohomologyTwoIso`**: the `v`-component of
+`H²(G, J_L) ≅ ⊕_v H²(Gal(L_w/K_v), L_wˣ)` is the local component at the chosen place
+`w = over L v`. On the Tate side it is the projection `x ↦ x_v` followed by Tate–Shapiro
+(`tateCohomologyIso_hom_comp_π`); `Ĥ² ≅ H²` is natural in the module, the two Shapiro isomorphisms
+agree under it (`tateCohomologyLocalFactorIso_hom_comp_isoGroupCohomology`), and ordinary Shapiro
+after the projection `x ↦ x_v` is the local component
+(`groupCohomologyFunctor_map_idelesToLocalFactor_comp_groupCohomologyLocalFactorIso_hom`). (NSW
+(8.1.2), (8.1.4) preamble.) -/
+-- blueprint: thm:idele-h2-local-brauer
+theorem groupCohomologyTwoIso_hom_comp_π [IsGlobalField K] [FiniteDimensional K L]
+    [IsGalois K L] [DecidableEq (Place K)] (v : Place K) :
+    (groupCohomologyTwoIso K L).hom ≫ Sigma.π (fun v : Place K ↦
+        groupCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) 2) v =
+      localComponent K L v (Place.over L v) := by
+  rw [← groupCohomologyFunctor_map_idelesToLocalFactor_comp_groupCohomologyLocalFactorIso_hom,
+    groupCohomologyTwoIso, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom, Iso.app_inv,
+    Category.assoc, Category.assoc, Sigma.mapIso_hom_comp_π,
+    reassoc_of% (tateCohomologyIso_hom_comp_π (K := K) (L := L) (2 : ℕ) v), Iso.app_hom,
+    tateCohomologyLocalFactorIso_hom_comp_isoGroupCohomology,
+    (TateCohomology.isoGroupCohomology 2).hom.naturality_assoc, Iso.inv_hom_id_app_assoc]
+
+/-- The projection `Sigma.π Z i : ⊕_i Z_i → Z_i` of a coproduct of `R`-modules, read on the direct
+sum (`ModuleCat.coprodIsoDirectSum`), is `DirectSum.component`. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:idele-h2-local-brauer
+theorem _root_.ModuleCat.coprodIsoDirectSum_inv_comp_π.{u, v, w} {R : Type u} [Ring R]
+    {ι : Type v} [DecidableEq ι] (Z : ι → ModuleCat.{max v w} R) [HasCoproduct Z] (i : ι) :
+    (ModuleCat.coprodIsoDirectSum Z).inv ≫ Sigma.π Z i =
+      ModuleCat.ofHom (DirectSum.component R ι (fun i ↦ Z i) i) := by
+  ext1
+  refine DirectSum.linearMap_ext R fun j ↦ LinearMap.ext fun m ↦ ?_
+  have h := congrArg (fun f ↦ f.hom m) (ModuleCat.lof_coprodIsoDirectSum_inv Z j)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom] at h ⊢
+  rw [h, ← ModuleCat.comp_apply, Sigma.ι_π]
+  by_cases hji : j = i
+  · subst hji
+    simp
+  · simp [hji, DirectSum.component.of]
+
+/-- **An element of a coproduct of modules is the finite sum of its components**:
+`x = ∑ᶠ i, ι_i(π_i x)` in `⊕_i Z_i` (`Sigma.ι`, `Sigma.π`). On the direct sum
+(`ModuleCat.coprodIsoDirectSum`) the components are `DirectSum.component`
+(`ModuleCat.coprodIsoDirectSum_inv_comp_π`), finitely many of them nonzero, and an element of a
+direct sum is the sum of its components over its support (`DirectSum.sum_support_of`). (Not in
+NSW; bookkeeping.) -/
+-- blueprint: thm:idele-h2-local-brauer
+theorem _root_.ModuleCat.finsum_ι_π_apply.{u, v, w} {R : Type u} [Ring R] {ι : Type v}
+    [DecidableEq ι] (Z : ι → ModuleCat.{max v w} R) [HasCoproduct Z] (x : ↑(∐ Z)) :
+    ∑ᶠ i, (Sigma.ι Z i).hom ((Sigma.π Z i).hom x) = x := by
+  classical
+  obtain ⟨d, rfl⟩ : ∃ d, (ModuleCat.coprodIsoDirectSum Z).inv d = x :=
+    ⟨(ModuleCat.coprodIsoDirectSum Z).hom x, Iso.hom_inv_id_apply _ x⟩
+  have hπ (i : ι) : (Sigma.π Z i).hom ((ModuleCat.coprodIsoDirectSum Z).inv d) = d i := by
+    rw [← ModuleCat.comp_apply, ModuleCat.coprodIsoDirectSum_inv_comp_π]
+    rfl
+  have hι (i : ι) (m : Z i) : (Sigma.ι Z i).hom m =
+      (ModuleCat.coprodIsoDirectSum Z).inv (DirectSum.lof R ι (fun i ↦ Z i) i m) := by
+    rw [← ModuleCat.lof_coprodIsoDirectSum_inv Z i]
+    rfl
+  simp_rw [hπ]
+  rw [finsum_eq_sum_of_support_subset (s := d.support) _ fun i hi ↦ ?_]
+  · simp_rw [hι, ← map_sum]
+    exact congrArg _ (DirectSum.sum_support_of d)
+  · rw [Function.mem_support] at hi
+    rw [Finset.mem_coe, DFinsupp.mem_support_iff]
+    rintro h
+    exact hi (by rw [h, map_zero])
 
 /-- The isomorphism `H²(G, J_L) ≅ ⊕_v H²(Gal(L_w/K_v), L_wˣ)` is `c ↦ ∑_v ι_v(c_v)` (a finite sum),
-with the local components `c_v` at the chosen places `w = over L v`. -/
+with the local components `c_v` at the chosen places `w = over L v`: the components of
+`groupCohomologyTwoIso` are the local components (`groupCohomologyTwoIso_hom_comp_π`), and an
+element of a direct sum is the finite sum of its components (`ModuleCat.finsum_ι_π_apply`). -/
 -- blueprint: thm:idele-h2-local-brauer
 theorem groupCohomologyTwoIso_hom_apply [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
     (c : groupCohomology (galRep K L) 2) :
     (groupCohomologyTwoIso K L).hom.hom c =
       ∑ᶠ v : Place K, (Sigma.ι (fun v : Place K =>
           groupCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) 2)
-        v).hom ((localComponent K L v (Place.over L v)).hom c) :=
-  sorry
+        v).hom ((localComponent K L v (Place.over L v)).hom c) := by
+  classical
+  simp_rw [← groupCohomologyTwoIso_hom_comp_π, ModuleCat.comp_apply]
+  exact (ModuleCat.finsum_ι_π_apply _ _).symm
 
 /-- The change-of-layer map `Hⁿ(Gal(M/K), J_M) → Hⁿ(Gal(N/L), J_N)` for compatible towers (the
 analogue of local-cft's `groupCohomology.galoisUnitsMap`): inflation for `K = L`, restriction for

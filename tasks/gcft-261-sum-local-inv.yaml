@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-261-sum-local-inv
 title: "Ch7 Invariant map: The idèlic invariant map inv_{L/K} = ∑_v inv_v"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-178-idele-h2-local-brauer
@@ -9,6 +9,8 @@ depends_on:
   - gcft-143-local-extension-dedekind
   - gcft-144-local-extension-places
   - gcft-148-decomposition-equiv-local-galois
+  - gcft-162-idele-galois-action-adeles
+  - gcft-142-place-action-transitive
 summary: >
   Fill the 3 obligations of `IsGlobalField.IdeleGroup.inv`.
 description: |
@@ -89,3 +91,56 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 3 in 1 declaration(s). No worker session yet.
+
+  gcft-261 worker (2026-11-24, on main @090a8f1; main unmoved at the end of the session): DONE — the 3 listed
+  sorries of `IsGlobalField.IdeleGroup.inv` are gone, axiom-clean; census 108 -> 105 (-3, the target). The
+  signature of `inv` is byte-identical to the scaffold's and the data is the scaffold's own construction
+  `c ↦ ∑ᶠ v, cyclicIncl _ _ (Place.inv v (Place.over L v) (c_v))` (the blueprint's, NSW VIII §1 before (8.1.10));
+  only the three proof holes were filled:
+  - the divisibility hole `[L_w : K_v] ∣ [L : K]` -> the new `IsGlobalField.Place.finrank_completion_dvd_finrank`
+    (any field `K`, `L / K` finite Galois, any `w ∣ v`): `L_w / K_v` is Galois (instance `Place.isGalois_completion`),
+    so `[L_w : K_v] = #Gal(L_w/K_v)` (`IsGalois.card_aut_eq_finrank`), and restriction is injective
+    (`Place.restrictGal_injective`), so `#Gal(L_w/K_v) ∣ #Gal(L/K) = [L : K]` (Mathlib's
+    `Subgroup.card_dvd_of_injective`). NSW: "decomposition groups G_𝔭 = G(K_𝔭|k_𝔭)" are subgroups of G.
+  - `map_zero'` -> `simp only [map_zero, finsum_zero]`.
+  - `map_add'` -> `finsum_add_distrib` on the finite support given by the new
+    `IsGlobalField.IdeleGroup.finite_setOf_localComponent_ne_zero` (`{v | c_v ≠ 0}` is finite): the `c_v` are the
+    components of `groupCohomologyTwoIso K L c` (gcft-178's `groupCohomologyTwoIso_hom_comp_π`), read on the
+    direct sum through gcft-178's `ModuleCat.coprodIsoDirectSum_inv_comp_π`, so `{v | c_v ≠ 0} ⊆ d.support`.
+    (`Function.HasFiniteSupport` does not apply to the dependent family `v ↦ c_v`, hence the `Set.Finite` form.)
+  - New pin `IsGlobalField.IdeleGroup.coe_inv_apply`: `(inv K L c : ℚ/ℤ) = ∑ᶠ v, (inv_v(c_v) : ℚ/ℤ)`, by
+    `AddMonoidHom.map_finsum_of_injective` for the injective `(cyclicTarget n).subtype` (no finite-support
+    hypothesis needed; `cyclicIncl` is the identity on values) — the form in which gcft-262/266/269/273/283
+    consume `inv` (all their statements are in `ℚ/ℤ`); name after local-cft's `coe_invUnramified_apply`,
+    `coe_layerInv_apply`.
+  All 4 names: `#print axioms` = `[propext, Classical.choice, Quot.sound]` (no pending-upstream `sorryAx`: the
+  three pending declarations of the description are CFT_clean / local-cft's since the 2026-11-23 pin bump).
+  - Blueprint `def:sum-local-inv`: `\leanok` on the statement and on a NEW proof environment (the node had none);
+    `\lean{}` += `coe_inv_apply`, `finite_setOf_localComponent_ne_zero`, `Place.finrank_completion_dvd_finrank`;
+    NSW citation sharpened to "VIII §1, the definition before (8.1.10)" (checked in the NSW text: the
+    definition `inv_{K|k}(c) = ∑_𝔭 inv_{K_𝔭|k_𝔭}(c_𝔭)` from `H²(G, I_K) ≅ ⊕_𝔭 H²(G_𝔭, K_𝔭ˣ)` precedes the
+    Proposition (8.1.10), which is the inf/res/cor statement of `thm:sum-local-inv-inf-res`). `\uses` audited
+    against the kernel (`blueprint_uses_walk.py --decl` on the 4 names): statement `\uses` +=
+    `def:idele-galois-action` (carrier `IdeleGroup.galRep` of the type) and `thm:place-action-transitive` (carrier
+    `Place.over` / `liesOver_over` of the body), both reachable-only before, `direct` now; proof
+    `\uses{thm:decomposition-equiv-local-galois, def:local-extension}` (`Place.restrictGal(_injective)`,
+    `Place.isGalois_completion`; `Place.finiteDimensional_completion`). The remaining hits (`IsGlobalField`,
+    `Place`, `Place.completion`, `Place.algebraOfLiesOver`, `Place.instFieldCompletion`, `Place.LiesOver`) are
+    definitional carriers, reachable-only, as at gcft-209/210/211. `depends_on` += the owners of the two new
+    statement edges, gcft-162-idele-galois-action-adeles (owner of `IdeleGroup.galRep`) and
+    gcft-142-place-action-transitive (both complete); the proof edges' owners (gcft-148, gcft-143, gcft-144) were
+    already listed.
+  - Debt: 0 strict, 0 soft added (no `change` / `convert` / `erw` / `set_option` / seam); no marker touched.
+  - upstream-suggestions: nothing new to file (in-repo vocabulary; `finite_setOf_localComponent_ne_zero` is one
+    more consumer of S69's `ModuleCat.coprodIsoDirectSum_inv_comp_π`).
+  Validation (branch @4573b16 = main @090a8f1 + this task): `lake build` green (11108 jobs, 0 own-module warnings,
+  99 sorry notices; SumLocal's 4 remaining notices = inv_inf/res/cor (gcft-262) and inv_surjective_of_isCyclic
+  (gcft-266)); `#lint in GlobalClassFieldTheory.InvariantMap.SumLocal` 0 errors (8 declarations, 15 linters);
+  `blueprint_dag_check.py --lean` OK (149 `\leanok` nodes = 44 + 105, main 148 = 44 + 104; 1323 `\leanok` names =
+  289 reused + 1034 in-repo, main 1030 + this node's 4; 174 NEW to-prove names, all realised; depth 26 unchanged;
+  the info line's 4 ready-for-`\leanok` nodes = main's, none this task's); `blueprint_uses_walk.py`: reviewer walk
+  6 unreachable pairs, all aux-cache artifacts (0 real) = main's (the FAIL line is main's: the 3 upstream `\lean{}`
+  names unknown to the probe); blueprint PDF (`latexmk -pdf print.tex` on a copy of `blueprint/src`) 79 pages, 0
+  undefined references, 176 overfull boxes = main's; `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 105 <= 105, dashboard fresh, aggregator OK, AXIOM SWEEP 2681 project decls / 115
+  sorryAx, anchoring OK, naming lint OK, 0 own-module warnings (99 sorry notices), 0 strict, pins OK).

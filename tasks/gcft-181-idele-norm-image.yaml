@@ -192,3 +192,32 @@ notes: |
   Quot.sound]` (control `localComponent_cor` -> sorryAx); `blueprint_dag_check.py --lean` OK (148 `\leanok` nodes = `main`'s 147
   + this node; 1312 names = 286 + 1026; critical-path depth 25 = `main`'s 26 - 1: since gcft-211 this node is the deepest node of
   `main`'s longest to-prove chain, ... <- thm:frobenius-generate <- thm:idele-norm-image).
+
+  gcft-181 worker, second merge-race revision (2026-11-24, after the SECOND review's request_changes for the merge race only; no
+  Lean content change): ONE merge commit of `main` @ 050dfbd into the reviewed branch (8fe11c7 = d016ef7 + the second review's
+  ledger commit). The review's recipe named `main` @ 090a8f1 (gcft-178-idele-h2-local-brauer + its worker merge, re-review sync
+  merge and ledger commits; the SAME module, census -3); `main` moved during this session to 050dfbd (gcft-261-sum-local-inv:
+  InvariantMap/SumLocal.lean only, census -3), so the in-progress merge against 090a8f1 (fully validated: gate PASS, census 107) was
+  aborted unpublished and the merge redone against the latest `main` with the same scripted resolution; `git rev-parse main`
+  re-checked immediately before the merge commit. Conflicts: `IdeleCohomology/SIdelesCohomology.lean` (ONE hunk, the module
+  docstring's *Implementation notes*: gcft-178's `H²(G, J_L) ≅ ⊕_v H²(G_w, L_wˣ)` paragraph vs this task's paragraph at the same
+  anchor -- both kept, `main`'s first; no declaration touched; the branch's Lean +/- lines against `main` byte-identical, in order,
+  to the proof commit's patch against 32d5bf2, +202/-3; none of the six new names occurs on `main`); `TechDebt.md` (union rule + the
+  review's recipe: `main`'s gcft-261 *Last synced* paragraph, tables and proposals paragraph kept verbatim + a labelled worker *Sync
+  addendum* with the merged-tree figures; Part II `main`'s gcft-178 / gcft-261 notes, then the two gcft-181 notes; Part III `main`'s
+  entries in `main`'s order, then the two gcft-181 review entries and the first merge entry, then a labelled worker merge entry
+  keeping the superseded gcft-181 mirror paragraph and row clauses verbatim; the Part III/IV separator `---`, which `main`'s
+  gcft-261 ledger commit had left ABOVE its own entry, moved back to directly before `# Part IV` -- the only change to `main`'s
+  lines; M62 / M63 kept; union check PASS -- every line and block of `main` kept, every block of the branch but its 3 superseded
+  mirror blocks); `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` (`main` 105 vs branch 110) regenerated / re-set on the merged
+  tree after `lake build`: 104 = 105 - 1, 27 files, `IdeleCohomology.SIdelesCohomology` 6. Auto-merged and checked (+/- lines of
+  `git diff main` = the branch's against 4d6f8dc, of `git diff HEAD` = `main`'s): blueprint/src/content.tex (`\leanok` on statement
+  and proof of thm:idele-h2-local-brauer, def:sum-local-inv and thm:idele-norm-image), dashboard/upstream-suggestions.md (gcft-178's
+  S69), InvariantMap/SumLocal.lean (gcft-261), the gcft-178 / gcft-261 task files. Merged tree: `lake build` green (11108 jobs, 0
+  own-module warnings, 98 sorry notices); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 104 <= 104, dashboard
+  fresh (104), aggregator OK, AXIOM SWEEP PASS 2688 project decls / 114 use sorryAx (`main` @ 050dfbd 2681 / 115: +7 names, -1
+  sorryAx user), anchoring OK, naming lint OK, 0 own-module warnings, 0 strict, pins cft=79ff368 localClassFieldTheory=06df598
+  mathlib=6c9a0a0); `#print axioms` on the 7 `\lean{}` names, gcft-178's three formerly sorried names and gcft-261's four ->
+  `[propext, Classical.choice, Quot.sound]` (control `localComponent_cor` -> sorryAx); `blueprint_dag_check.py --lean` OK (150
+  `\leanok` nodes = `main`'s 149 + this node; 1330 names = 289 + 1041; critical-path depth 25 = `main`'s 26 - 1, the chain on `main`
+  still ending ... <- thm:frobenius-generate <- thm:idele-norm-image).
