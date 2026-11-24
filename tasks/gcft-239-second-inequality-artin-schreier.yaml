@@ -8,6 +8,8 @@ depends_on:
   - gcft-181-idele-norm-image
   - gcft-130-ff-units
   - gcft-132-idele-class-finite-index-s
+  - gcft-211-first-inequality-corollaries
+  - gcft-229-frobenius-generate
 summary: >
   Prove `IdeleClassGroup.index_norm_le_of_isCyclic_charP`.
 description: |
@@ -92,3 +94,179 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  WORKER SESSION 1 (2026-11-23) — assessment, built incrementally (sub-questions Q1..Q6; each is
+  appended as it is settled).
+  Q1 Is the Lean statement correct (NSW-faithful, not vacuous)? status: SETTLED.
+     Finding: yes. `index_norm_le_of_isCyclic_charP` (K, L global, L/K finite Galois cyclic,
+     [CharP K p], finrank K L = p) asserts [C_K : N_{L/K} C_L] <= p, the class-field-axiom bound
+     of NSW (8.1.1) for degree p = char K. Not vacuous (IdeleClassGroup.norm is the genuine norm
+     map; Subgroup.index = 0 for infinite index would make `<= p` true for the wrong reason only
+     if the index were infinite, and it is finite: >= p by gcft-210's finrank_le_index_norm, and
+     finite by any proof of the bound). No signature change is needed or made.
+  Q2 Is the blueprint proof sketch of thm:second-inequality-artin-schreier correct? status: SETTLED.
+     Finding: NO — its finiteness claim is false. The sketch says: "for S large, the group
+     {b in K : b in O_v + wp(K_v) for all v notin S}/wp(K) is finite and Chevalley's count goes
+     through with the additive local indices [K_v : wp(K_v) + O_v]". Counterexample: K = F_p(t),
+     S = {infinity}. Every polynomial lies in O_v for all finite v, and the classes of t^n
+     (n >= 1, p not dividing n) are F_p-independent in K/wp(K): if sum c_n t^n = f^p - f with
+     f in K, then f is integral over F_p[t], so f in F_p[t]; if deg f = d >= 1 the right side has
+     degree p d (divisible by p) whereas a nonzero left side has degree prime to p, so f is a
+     constant of K, i.e. f in F_p, f^p - f = 0, and all c_n = 0. So the group is infinite for this S, and for every
+     finite S in every K (a function with a pole of order n, p not dividing n, at one place of S
+     and no other pole exists for all large n; such classes are independent already in
+     K_v/wp(K_v)). Likewise [K_v : wp(K_v) + O_v] is infinite at every place: K_v/(wp(K_v)+O_v)
+     contains the independent classes of pi^-n, p not dividing n (local-cft's own count
+     LocalField.index_higherUnitGroup_sup_le / relIndex_poleSubgroup_succ_ne_zero shows
+     [m^-k : m^-k cap wp(K_v)] grows without bound in k). Correspondingly the multiplicative
+     local index [K_v^x : K_v^xp] is infinite in characteristic p (K_v^xp is not open), so the
+     Kummer-case subgroup E_S = prod_S K_v^xp x prod U_v has infinite index in J_{K,S}. The
+     sketch ("the proof is not in NSW") is a pointer, not a proof; it has to be replaced.
+  Q3 Does Chevalley's Kummer-case argument (Chevalley.lean, hard node 5) transfer to p = char K?
+     status: SETTLED.
+     Finding: not as is. The upper bound [J_K : K^x D] = p rests on step (c)
+     (inf_chevalleyCoreSubgroup_eq_pow): a GLOBAL element b of D is shown to be a p-th power by
+     applying the first inequality to the Kummer extension K(b^{1/p}) that b itself generates.
+     This uses the self-duality of Kummer theory (mu_p = Z/p): the same multiplicative group K^x
+     parametrises the idele side and the extensions. In characteristic p the two sides of the
+     duality are different: extensions of exponent p are parametrised by the ADDITIVE group
+     K/wp(K) (Artin-Schreier), the idele side stays multiplicative, and x in K^x generates only
+     the purely inseparable K(x^{1/p}) (norm = p-th power, every element a norm). So nothing
+     controls the multiplicative global elements K^x cap D, and the first inequality (which kills
+     global ADDITIVE classes whose norm group is everything) only yields lower bounds for
+     [J_K : K^x D]. What links the two sides is the local Artin-Schreier symbol
+     [x, b)_v (multiplicative x, additive b) and the GLOBAL reciprocity law
+     sum_v [x, b)_v = 0 for x in K^x, b in K — classically Schmid's formula
+     [x, b)_v = Tr_{k_v/F_p} Res_v(b dx/x) plus the residue theorem. Worked out in detail (all
+     steps checked on paper): with the reciprocity law, the AS analogue of Chevalley's count
+     goes through for T = K(wp^{-1} V) (V a finite group of AS classes unramified outside S,
+     containing the class of L), auxiliary places S' (split in L, Frobenius basis of Gal(T/L),
+     from thm:frobenius-generate) and D = prod_S N_v(T) x prod_{S'} K_v^x x prod U_v: the
+     reciprocity law gives K^x cap D = (K_S^x cap D)(K^x_{S u S'})^p, hence exactly
+     [J_K : K^x D] = p |R| / |V|, where R is the group of local families
+     (c_v) in prod_{v in S} V_v orthogonal to K_S^x under sum_v [.,.)_v, and V embeds in R
+     (reciprocity + first inequality with J_K = K^x J_{K,S}). So the bound p needs R = V: every
+     local family at S orthogonal to the S-units is global — a global DUALITY statement
+     (Poitou-Tate / Serre duality on the curve, equivalently a Riemann-Roch lower bound for the
+     number of global AS classes of bounded conductor). Strong approximation (O_S dense in
+     prod_{v in S, v != v0} K_v) gives it away from one place v0 only; the obstruction at v0
+     is an H^1(X, O_X)-type group whose vanishing on the S-unit-orthogonal part IS the duality.
+     Every variant tried (D_v = K_v^xp U_v^(m) with the S-units in D controlled by
+     dlog x = dx/x and the degree of a canonical divisor; S' absorbing the defect; a single
+     dump place) fails at the same point: either the reciprocity law or the duality is needed.
+  Q4 What would an honest algebraic proof need, and is it available (Mathlib / CFT_clean /
+     local-cft / this repo)? status: SETTLED.
+     Finding: two pieces of function-field arithmetic that exist nowhere in the dependency stack.
+     (A) The Artin-Schreier reciprocity law sum_v [x, b)_v = 0 (x in K^x, b in K), with
+         [x, b)_v = local-cft's LocalField.artinSchreierSymbol for r = localReciprocityMap at K_v.
+         It cannot be taken from this repo: gcft-269's IdeleGroup.normResidueSymbol is the product
+         of the local symbols, but its triviality on K^x is thm:sum-inv-zero(-cyclic), which
+         depends on thm:second-inequality (circular). Classical source: Schmid (1936),
+         [x, b)_v = Tr_{k_v/F_p} Res_v(b dx/x), plus the residue theorem sum_v Res_v(omega) = 0.
+         Needs: Kaehler differentials of K over F_p (1-dimensional, K/F_p(t) separable), their
+         expansion at a place (residues at K_v; Mathlib has no Cohen structure theorem
+         K_v = k_v((pi)) and no residues), the residue theorem (Tate's abstract proof needs only
+         dim H^0, dim H^1 finite — this repo has FunctionField.finite_setOf_forall_mem and
+         finite_quotient_ringOfIntegers_sup_ringOfIntegersAtInfinity — plus finite-potent traces),
+         trace compatibility Res_v(Tr omega) = sum_w Res_w(omega), and Schmid's identification of
+         the residue symbol with local-cft's symbol (via: residue symbol kills N(L_w^x) by
+         Tr(dlog y) = dlog N(y), Res(f^p dlog y) = Res(f dlog y)^p; then equality of kernels
+         by local-cft's index [K_v^x : N L_w^x] = p).
+     (B) The global duality R = V of Q3: local AS families at S orthogonal to K_S^x come from
+         global AS classes unramified outside S (equivalently the AS-part of the existence of
+         enough global classes of bounded conductor). Classical sources: Witt / Schmid / Hasse
+         via Riemann-Roch; or Weil's adelic duality (A_K/K)^ = Omega_K (residue pairing), which
+         also yields (A) once the local symbol is identified. Riemann's inequality
+         dim L(D) >= deg D + 1 - g would suffice for the count |V| >= |R| (the local images
+         are full by strong approximation away from one place).
+     Availability (checked): Mathlib @6c9a0a07 has no Riemann-Roch, no residue theorem, no
+     Artin-Schreier theory (grep of Mathlib/ for ArtinSchreier / RiemannRoch / residue theorem:
+     nothing); CFT_clean is field-free; local-cft has the local AS toolkit only
+     (artinSchreierSymbol defined through the reciprocity map, conductor bound
+     artinSchreierSymbol_apply_eq_one_of_valuation_lt_one, the counting
+     index_higherUnitGroup_sup_le, Hensel for wp, AS polynomials), no residue formula; this repo
+     has the S-unit theorem, genus finiteness, J = K^x J_S, the idele norm criterion, the first
+     inequality, and (sorried, gcft-229) Frobenius generation. The alternative routes — the
+     analytic one (function-field zeta functions, rational by Riemann-Roch) and the Hasse
+     principle for cyclic algebras (Witt's 1935 proof via Riemann-Roch for division algebras) —
+     need the same missing Riemann-Roch layer. No reduction to the Kummer case exists (no mu_p in
+     characteristic p; a base change of degree prime to p, the only one cor o res controls, does
+     not remove wild ramification).
+     Conclusion: the theorem is TRUE but out of reach of one session: (A) and (B) are each a
+     substantial formalisation (Riemann-Roch-level function-field theory), the kind of
+     infrastructure the brief routes through new nodes (and, for the local identification in
+     (A), possibly a local-cft dependency change).
+  Q5 What can be landed now without faking progress? status: SETTLED (see Q5 outcome below).
+     Finding: (1) the blueprint proof of thm:second-inequality-artin-schreier is rewritten
+     (statement unchanged): the false finiteness sketch is replaced by the analysis of Q2-Q4 —
+     the Artin-Schreier presentation L = K(wp^{-1}(a)), why Chevalley's Kummer argument does not
+     transfer, the AS form of Chevalley's count reducing the bound to (A) the reciprocity law and
+     (B) the duality R = V, and what (A), (B) classically need; the node is marked \notready (the
+     cosmetic leanblueprint flag the analytic chapter uses for research-level nodes); proof
+     \uses{thm:first-inequality-corollaries, thm:frobenius-generate} (the two DAG nodes the
+     count uses), so depends_on += gcft-211-first-inequality-corollaries (complete),
+     gcft-229-frobenius-generate (open); `blueprint_dag_check.py` OK, `tend-task verify tasks`
+     valid. (2) No Lean decl of this node can lose its sorry: the only listed sorry is the
+     theorem itself, whose proof needs (A) and (B). A sorried reduction "theorem from (A) + (B)"
+     would RAISE the census (+2 anchored helpers, -1), which this task's protocol forbids (net
+     effect must be a fall); filling the theorem with anything else would be fake progress.
+     Q5 outcome. (3) The one step of the node that IS provable now landed, fully proved:
+     `exists_pow_sub_self_mem_range_adjoin_eq_top_of_isCyclic` (root namespace, next to the
+     theorem in SecondInequality/ArtinSchreier.lean): a cyclic L/K of degree p = char K is K⟮γ⟯
+     with γ^p - γ in K (N = σ - 1 has N^p = σ^p - 1 = 0 via sub_pow_char in K[X] pushed through
+     aeval σ; kernel K by IsGalois.mem_bot_iff_fixed; γ with Nγ != 0 = N(Nγ), δ = γ/Nγ has
+     σδ = δ + 1; degree of K⟮δ⟯ divides p). Axiom-clean ([propext, Classical.choice,
+     Quot.sound]), 0 warnings; anchored in the node's \lean{} list (the node stays not \leanok:
+     the theorem is still sorried) and cited in its proof; Mathlib has no Artin-Schreier theory
+     (its KummerExtension.lean lists it as a TODO), so it is filed as upstream suggestion S70
+     (import-minimal module probe over Mathlib.FieldTheory.Galois.Basic alone: 0 warnings,
+     axiom-clean). The module docstring, which repeated the false sketch, is corrected.
+     Census unchanged (104 = baseline): the listed sorry stays, no sorried helper added.
+     Validation (this tree, before the sync with main): lake build OK (11108 jobs);
+     GLOBAL-CFT GATE PASS (census 104 <= 104, AXIOM SWEEP 2689 decls / 114 sorryAx, 0 own-module
+     warnings, 0 strict, pins OK); blueprint_dag_check --lean OK (174 NEW names of to-prove nodes
+     realised in-repo, none upstream); tend-task verify tasks valid.
+     Synced with main @ 8ba5ccd (gcft-269 + ledger; clean merge, no conflict): merged tree lake
+     build OK, dashboard regenerated / baseline re-set (103 = main's; this task moves neither),
+     GLOBAL-CFT GATE PASS (census 103 <= 103, AXIOM SWEEP 2693 decls / 113 sorryAx, 0 own-module
+     warnings, 0 strict, pins OK).
+
+  STATUS AFTER SESSION 1: open (blocked). What remains: the one listed sorry,
+  `IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_charP`, unchanged (statement correct,
+  Q1). It is out of reach without new function-field infrastructure: (A) the Artin-Schreier
+  reciprocity law sum_v [x, b)_v = 0 (Schmid's residue formula + the residue theorem; not
+  obtainable from thm:sum-inv-zero-cyclic, which is downstream of the second inequality) and
+  (B) the global duality R = V for Artin-Schreier classes (Riemann's inequality or Weil's adelic
+  duality) — Q3, Q4. Neither, nor differentials/residues/Riemann-Roch for function fields, exists
+  in Mathlib, CFT_clean, local-cft or this repo. Landed: the corrected blueprint route
+  (\notready, statement unchanged), the proved first step
+  exists_pow_sub_self_mem_range_adjoin_eq_top_of_isCyclic (+ S70), depends_on += gcft-211,
+  gcft-229. Next step for the operator: decide the route of Q6 ((i) residues or (ii) a
+  Riemann-Roch layer) and file the infrastructure nodes/tasks; this task then becomes the
+  assembly N7 (the Artin-Schreier form of Chevalley's count, worked out in the node's proof).
+  Q6 Route recommendation and decomposition for follow-up work. status: SETTLED.
+     Recommendation (for the operator/reviewer; no task filed by this session, as the choice
+     between (i) and (ii) below is a design decision for the blueprint owner):
+     (i) the residue route, closest to the classical literature and to local-cft:
+       N1 FunctionField differentials: Omega[K/F_p] is 1-dimensional over K, dt != 0 for a
+          separating t (Mathlib has KaehlerDifferential and separability; the dimension count is
+          new). N2 residues at a place: Res_v : K x Omega -> kappa(v) (via the completion; needs
+          K_v = kappa(v)((pi)) (Cohen structure, equal characteristic) or Tate's finite-potent
+          trace on K_v / O_v). N3 the residue theorem sum_v Res_v(omega) = 0 (Tate 1968: from
+          dim H^0, dim H^1 < infinity, which this repo has: finite_setOf_forall_mem,
+          finite_quotient_ringOfIntegers_sup_ringOfIntegersAtInfinity). N4 Schmid's formula,
+          local: LocalField.artinSchreierSymbol (localReciprocityMap) [a, x) =
+          Tr Res(a dx/x) on a local field of characteristic p (kernel comparison: the residue
+          symbol kills N(L_w^x) by Tr(dlog y) = dlog N(y) and Res(f^p dlog y) = Res(f dlog y)^p,
+          then local-cft's index p) — a local-cft dependency-change candidate. N5 = (A). N6 = (B)
+          via Riemann's inequality (from N3-style adelic finiteness) or Weil duality. N7 the AS
+          Chevalley count (this node) from N5, N6, thm:frobenius-generate (gcft-229),
+          thm:idele-norm-image, thm:idele-class-finite-index-S, the S-unit theorem and the local
+          AS duality (local-cft's index_higherUnitGroup_sup_le + artinSchreierSymbol_eq_one_iff).
+     (ii) the Riemann-Roch route: a function-field Riemann-Roch layer (divisors, L(D),
+       Riemann's inequality, then duality), which also serves def:ff-constant-extension-type
+       nodes and the degree-surjectivity node (gcft-343).
+     Either route is several thousand lines of new function-field infrastructure (Mathlib-bound,
+     to be recorded in dashboard/upstream-suggestions.md when built); it is the honest
+     prerequisite of this node and, through thm:second-inequality-reduction, of the whole
+     function-field half of the class field axiom (8.1.1) and everything downstream of it.

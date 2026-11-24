@@ -4344,17 +4344,67 @@ which refers to other texts for (8.1.1).)
 
 \begin{theorem}[The second inequality, Artin--Schreier case]
 \label{thm:second-inequality-artin-schreier}
-\lean{IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_charP}
+\lean{IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_charP,
+  exists_pow_sub_self_mem_range_adjoin_eq_top_of_isCyclic}
 \uses{thm:first-inequality, def:local-kummer, thm:idele-norm-image, thm:ff-units,
   thm:idele-class-finite-index-S}
+\notready
 If $K$ has characteristic $p$ and $L/K$ is cyclic of degree $p$, then $[C_K:N_{L/K}C_L]\le p$. (NSW
-(8.1.1); proof not in NSW.)
+(8.1.1); proof not in NSW.) \textbf{Not ready} (assessment of gcft-239): every known algebraic proof
+needs function-field arithmetic that is not in the DAG --- the Artin--Schreier reciprocity law and a
+global duality for Artin--Schreier classes, both of Riemann--Roch level; see the proof.
 \end{theorem}
 \begin{proof}
-$L=K(\wp^{-1}(a))$ with $\wp(x)=x^p-x$. Replace Kummer theory by Artin--Schreier theory: for $S$ large,
-the group $\{b\in K: b\in\OO_v+\wp(K_v)\ \forall v\notin S\}/\wp(K)$ is finite and Chevalley's count
-goes through with the additive local indices $[K_v:\wp(K_v)+\OO_v]$ (local-cft's Artin--Schreier
-counting).
+\uses{thm:first-inequality-corollaries, thm:frobenius-generate}
+$L=K(\wp^{-1}(a))$ with $\wp(x)=x^p-x$ and $a\in K\setminus\wp(K)$: for a generator $\sigma$ of
+$\Gal(L/K)$, $N=\sigma-1$ is $K$-linear with $N^p=\sigma^p-1=0$ and kernel $K$, so some $\gamma$ has
+$N\gamma\in K^\times$; scaled, $\sigma\gamma=\gamma+1$, so $a=\wp(\gamma)$ is $\sigma$-invariant, and
+$K(\gamma)\ne K$ has degree dividing $p$ (\texttt{exists\_pow\_sub\_self\_mem\_range\_adjoin\_eq\_top\_of\_isCyclic},
+proved; not in NSW, standard Artin--Schreier theory, a Mathlib TODO; the characteristic-$p$ analogue of
+Mathlib's \texttt{exists\_root\_adjoin\_eq\_top\_of\_isCyclic}). This is the only proved step.
+
+Chevalley's Kummer-case argument (Theorem~\ref{thm:second-inequality-kummer}) does not transfer. Its
+upper bound rests on Theorem~\ref{thm:chevalley-intersection}(c), which shows that the global elements of
+Chevalley's subgroup are $p$-th powers by applying the first inequality to the Kummer extensions that
+they generate: it uses the self-duality of Kummer theory ($\mu_p\cong\Z/p$). In characteristic $p$ the
+extensions of exponent $p$ are parametrised by the additive group $K/\wp(K)$, the id\`ele side stays
+multiplicative, and $x\in K^\times$ only generates the purely inseparable $K(x^{1/p})$. Moreover the
+additive groups $\{b\in K:b\in\OO_v+\wp(K_v)\ \forall v\notin S\}/\wp(K)$ and $K_v/(\OO_v+\wp(K_v))$ are
+infinite (for $K=\F_p(t)$ and $S=\{\infty\}$ the classes of the $t^n$, $p\nmid n$, are independent), and
+$K_v^{\times p}$ has infinite index in $K_v^\times$.
+
+\emph{The Artin--Schreier form of Chevalley's count.} Let $S\ne\emptyset$ be finite with
+$J_K=K^\times J_{K,S}$ (Theorem~\ref{thm:idele-class-finite-index-S}) and $a\in\OO_v$ for $v\notin S$, let
+$V\ni a$ be a finite group of classes in $(\OO_S+\wp(K))/\wp(K)$, $T=K(\wp^{-1}V)$ (so
+$\Gal(T/K)\cong\Hom(V,\F_p)$, and $T/K$ is unramified outside $S$), and $S'$ a set of $\dim V-1$ places
+outside $S$, split in $L$, whose Frobenius elements form a basis of $\Gal(T/L)$
+(Theorem~\ref{thm:frobenius-generate}). Put
+$D=\prod_{v\in S}N(T_w^\times)\times\prod_{v\in S'}K_v^\times\times\prod_{v\notin S\cup S'}\OO_v^\times$, a
+subgroup of $N_{L/K}J_L$ (Theorem~\ref{thm:idele-norm-image}). Granted
+\begin{enumerate}
+  \item[(A)] the reciprocity law $\sum_v[x,b)_v=0$ for $x\in K^\times$, $b\in K$, where $[x,b)_v$ is the
+    local Artin--Schreier symbol (\texttt{LocalField.artinSchreierSymbol} of the local reciprocity map),
+\end{enumerate}
+every $x\in K^\times\cap D$ has $v(x)\equiv0\bmod p$ at the places of $S'$ (at $v\in S'$ the symbol is
+$v(x)$ times the pairing with $\Frob_v$, and these are independent), so
+$K^\times\cap D=(K_S^\times\cap D)\,(K_{S\cup S'}^\times)^p$ and $[J_K:K^\times D]=p\,\#R/\#V$, where $R$ is
+the group of families $(c_v)\in\prod_{v\in S}V_v$ ($V_v$ the image of $V$ in $K_v/\wp(K_v)$) with
+$\sum_v[x,c_v)_v=0$ for all $x\in K_S^\times$. The diagonal embeds $V$ into $R$: by (A), and by the first
+inequality (Theorem~\ref{thm:first-inequality-corollaries}), a class split at $S$ and unramified outside $S$
+being trivial when $J_K=K^\times J_{K,S}$. So $[C_K:N_{L/K}C_L]\le p$ follows from
+\begin{enumerate}
+  \item[(B)] $R=V$: a family of local Artin--Schreier classes at $S$ orthogonal to the $S$-units is
+    global,
+\end{enumerate}
+a global duality statement (Riemann's inequality for the global classes of bounded conductor, the local
+images being full away from one place by strong approximation; or Weil's adelic duality
+$(\Ad_K/K)^\wedge\cong\Omega_K$). Classically (A) is Schmid's formula
+$[x,b)_v=\Tr_{\kappa(v)/\F_p}\Res_v(b\,dx/x)$ with the residue theorem. Neither
+(A) nor (B), nor differentials, residues or the Riemann--Roch theorem of function fields, exist in Mathlib,
+CFT\_clean, local-cft or this repository; (A) cannot be taken from
+Theorem~\ref{thm:sum-inv-zero-cyclic}, which depends on the second inequality. The analytic route
+(function-field zeta functions) and the Hasse principle for cyclic algebras need the same Riemann--Roch
+layer.
 \end{proof}
 
 \begin{theorem}[Base change for id\`ele classes]
