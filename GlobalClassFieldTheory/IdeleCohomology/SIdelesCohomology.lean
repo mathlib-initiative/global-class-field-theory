@@ -95,7 +95,8 @@ explicit local components, and an idèle is a norm iff all its components are lo
 * `IsGlobalField.IdeleGroup.localComponent_inf`, `IsGlobalField.IdeleGroup.localComponent_res`,
   `IsGlobalField.IdeleGroup.localComponent_cor`: NSW (8.1.4). On the way:
   `IsGlobalField.IdeleGroup.inv_localComponent_eq` (the invariant of a local component does not
-  depend on the place over `v`, through `IsGlobalField.IdeleGroup.localComponent_smul` and
+  depend on the place over `v`, through `IsGlobalField.IdeleGroup.localComponent_smul`, with
+  `IsGlobalField.Place.completionEquivOfSMulEq_algebraMap_of_liesOver_refl`, and
   `IsGlobalField.Place.inv_galoisUnitsIso`), `IsGlobalField.Place.galoisUnitsMap_surjective`
   (local restriction is onto in degree two), `groupCohomology.map_conj_eq_id` (inner
   automorphisms act trivially) and `TateCohomology.dcTerm_eq_map_comp_cor` (the terms of
@@ -1809,6 +1810,23 @@ theorem _root_.IsGlobalField.Place.restrictScalars_smul {K' : Type} [Field K'] [
   rcases w with w | w <;> rfl
 
 variable {K L} in
+/-- `Place.completionEquivOfSMulEq_algebraMap_of_liesOver` in the shape of the compatibility
+hypothesis of `groupCohomology.galoisUnitsIso` along `RingEquiv.refl K_v`: for places `u` and
+`w = σ u` over `v`, `σ_u : L_u ≃ L_w` is the identity on `K_v`. The two statements are
+definitionally equal; given as the `hf` argument of the transport
+`galoisUnitsIso (RingEquiv.refl K_v) σ_u hf` (`localComponent_smul`), this one keeps the motive of a
+rewrite through the transport type-correct, so its `simp` lemmas
+(`AlgEquiv.autCongrOfRingEquiv_symm_apply`) apply; a type ascription would be erased by the
+elaborator. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:local-components-inf-res
+theorem _root_.IsGlobalField.Place.completionEquivOfSMulEq_algebraMap_of_liesOver_refl
+    [Algebra.IsAlgebraic K L] (σ : Gal(L/K)) {u w : Place L} (h : σ • u = w) (v : Place K)
+    [u.LiesOver v] [w.LiesOver v] (x : v.completion) :
+    Place.completionEquivOfSMulEq σ h (algebraMap v.completion u.completion x) =
+      algebraMap v.completion w.completion (RingEquiv.refl v.completion x) :=
+  Place.completionEquivOfSMulEq_algebraMap_of_liesOver σ h v x
+
+variable {K L} in
 /-- **Local components at conjugate places**: for `τ ∈ Gal(L/K)` and a place `u ∣ v`, the local
 component at `τ u` is the transport of the local component at `u` along the conjugation
 isomorphism `τ_u : L_u ≃ L_{τu}` over `K_v` (`groupCohomology.galoisUnitsIso`). Both are change of
@@ -1823,7 +1841,7 @@ theorem localComponent_smul [IsGlobalField K] [FiniteDimensional K L] [IsGalois 
     localComponent K L v (τ • u) d =
       (groupCohomology.galoisUnitsIso (RingEquiv.refl v.completion)
         (Place.completionEquivOfSMulEq τ rfl)
-        (Place.completionEquivOfSMulEq_algebraMap_of_liesOver τ rfl v) 2).hom
+        (Place.completionEquivOfSMulEq_algebraMap_of_liesOver_refl τ rfl v) 2).hom
         (localComponent K L v u d) := by
   -- the inner automorphism `g ↦ τ⁻¹ g τ`, with coefficients `x ↦ τ x` (CFT_clean's
   -- `TateCohomology.conjWholeCoeff`), acts trivially
@@ -1833,7 +1851,7 @@ theorem localComponent_smul [IsGlobalField K] [FiniteDimensional K L] [IsGalois 
   have key : localComponent K L v (τ • u) = localComponent K L v u ≫
       (groupCohomology.galoisUnitsIso (RingEquiv.refl v.completion)
         (Place.completionEquivOfSMulEq τ rfl)
-        (Place.completionEquivOfSMulEq_algebraMap_of_liesOver τ rfl v) 2).hom := by
+        (Place.completionEquivOfSMulEq_algebraMap_of_liesOver_refl τ rfl v) 2).hom := by
     rw [← Category.id_comp (localComponent K L v (τ • u)), ← hd]
     refine ((groupCohomology.map_comp _ _ _ _ 2).symm.trans ?_).trans
       (groupCohomology.map_comp _ _ _ _ 2)
@@ -1842,10 +1860,9 @@ theorem localComponent_smul [IsGlobalField K] [FiniteDimensional K L] [IsGalois 
       refine MonoidHom.ext fun ρ ↦ AlgEquiv.ext fun a ↦ ?_
       apply (algebraMap L u.completion).injective
       rw [MonoidHom.comp_apply, MonoidHom.comp_apply, Place.restrictGal_commutes v u]
-      -- unfold `(τ_u⁻¹ ∘ ρ ∘ τ_u)` (`AlgEquiv.autCongrOfRingEquiv_symm_apply`, by `rfl`, does not
-      -- match the coercion produced by `groupCohomology.mapIso`)
-      change _ = (Place.completionEquivOfSMulEq τ rfl).symm
-        (ρ (Place.completionEquivOfSMulEq τ rfl (algebraMap L u.completion a)))
+      -- unfold `(τ_u⁻¹ ∘ ρ ∘ τ_u)`
+      simp only [MonoidHom.coe_ofClass, MulEquiv.coe_toMonoidHom,
+        AlgEquiv.autCongrOfRingEquiv_symm_apply]
       rw [Place.completionEquivOfSMulEq_algebraMap, ← Place.restrictGal_commutes v (τ • u),
         eq_comm, RingEquiv.symm_apply_eq, Place.completionEquivOfSMulEq_algebraMap]
       simp [AlgEquiv.mul_apply]
