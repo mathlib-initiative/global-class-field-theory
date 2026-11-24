@@ -3091,8 +3091,9 @@ components, so the isomorphism is $c\mapsto\sum_v\iota_v(c_v)$, a finite sum.
   groupCohomology.isIso_map_subtype_of_eq_top, groupCohomology.map_conj_eq_id,
   TateCohomology.dcTerm_eq_map_comp_cor, IsGlobalField.Place.inv_galoisUnitsIso_inl,
   IsGlobalField.Place.inv_galoisUnitsIso, IsGlobalField.Place.galoisUnitsMap_surjective,
-  IsGlobalField.Place.restrictScalars_smul, IsGlobalField.IdeleGroup.localComponent_smul,
-  IsGlobalField.IdeleGroup.inv_localComponent_eq}
+  IsGlobalField.Place.restrictScalars_smul,
+  IsGlobalField.Place.completionEquivOfSMulEq_algebraMap_of_liesOver_refl,
+  IsGlobalField.IdeleGroup.localComponent_smul, IsGlobalField.IdeleGroup.inv_localComponent_eq}
 \leanok
 \uses{thm:idele-h2-local-brauer, def:adele-map, def:place-inv, def:idele-class-transition,
   thm:idele-class-base-change, def:tate-toolkit}
@@ -4860,15 +4861,41 @@ commutes with the finite sum, and \texttt{cyclicIncl} does not change values in 
 
 \begin{theorem}[The id\`elic invariant map and inflation, restriction, corestriction]
 \label{thm:sum-local-inv-inf-res}
-\lean{IsGlobalField.IdeleGroup.inv_inf, IsGlobalField.IdeleGroup.inv_res, IsGlobalField.IdeleGroup.inv_cor}
-\uses{def:sum-local-inv, thm:local-components-inf-res, thm:place-inv-inf-res, thm:local-degree}
+\lean{IsGlobalField.IdeleGroup.inv_inf, IsGlobalField.IdeleGroup.inv_res, IsGlobalField.IdeleGroup.inv_cor,
+  finprod_fiberwise, finsum_fiberwise}
+\leanok
+\uses{def:sum-local-inv, thm:local-components-inf-res, def:idele-galois-action}
 For $L\supseteq K'\supseteq K$: $\inv_{L/K}\circ\infl=\inv_{K'/K}$ ($K'/K$ Galois),
 $\inv_{L/K'}\circ\res=[K':K]\cdot\inv_{L/K}$ and $\inv_{L/K}\circ\cor=\inv_{L/K'}$. (NSW (8.1.10).)
+The three identities are stated in $\QZ$. On the way, in Mathlib form: for a map $g:\alpha\to\beta$
+and a finitely supported $f$ on $\alpha$ with values in a commutative monoid,
+$\prod_{b\in\beta}\prod_{g(a)=b}f(a)=\prod_{a\in\alpha}f(a)$ (\texttt{finprod\_fiberwise}, and its
+additive form \texttt{finsum\_fiberwise}; not in NSW).
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:place-inv-inf-res, thm:local-degree, thm:place-action-transitive, def:place-action,
+  def:place-inv, thm:idele-h2-local-brauer, def:local-extension, thm:decomposition-equiv-local-galois}
 NSW's computation: local components commute with the three maps
 (Theorem~\ref{thm:local-components-inf-res}), local $\inv$ satisfies the local identities, and
-$\sum_{w'\mid v}[K'_{w'}:K_v]=[K':K]$.
+$\sum_{w'\mid v}[K'_{w'}:K_v]=[K':K]$. In detail, each identity is checked term by term on
+$\inv_{L/K}(c)=\sum_v\inv_v(c_v)$, the local component $c_v$ being taken at the chosen place
+$w\mid v$ (Definition~\ref{def:sum-local-inv}). \emph{Inflation} ($K'/K$ Galois): at a place $v$ of
+$K$, with the chosen place $w\mid v$ of $L$ and $u=w|_{K'}$, $(\infl c)_w=\infl(c_u)$
+(Theorem~\ref{thm:local-components-inf-res}), whose invariant is $\inv_v(c_u)$
+(Theorem~\ref{thm:place-inv-inf-res}), and $\inv_v(c_u)$ does not depend on the place $u\mid v$
+(Theorem~\ref{thm:local-components-inf-res}). \emph{Restriction}: at a place $v'$ of $K'$ over $v$,
+the chosen place $w\mid v'$ lies over $v$, $(\res c)_w=\res(c_w)$, whose invariant is
+$[K'_{v'}:K_v]\inv_v(c_w)$ (Theorem~\ref{thm:place-inv-inf-res}), again independent of the place
+$w\mid v$; grouping the places $v'$ by $v=v'|_K$ (finitely many over each $v$,
+Theorem~\ref{thm:place-action-transitive}; the fibrewise formula above) and
+$\sum_{v'\mid v}[K'_{v'}:K_v]=[K':K]$ (Theorem~\ref{thm:local-degree}) give
+$[K':K]\sum_v\inv_v(c_v)$. \emph{Corestriction}: $\inv_v((\cor c)_v)=\sum_{v'\mid v}\inv_{v'}(c_{v'})$
+(Theorem~\ref{thm:local-components-inf-res}), and grouping the places of $K'$ by their restriction to
+$K$ gives $\sum_{v'}\inv_{v'}(c_{v'})$, a finite sum ($c_{v'}=0$ for almost all $v'$,
+Definition~\ref{def:sum-local-inv}). The fibrewise formula: on the finite support of $f$ both sides
+are finite products, only the fibres over its image being nontrivial, and Mathlib's
+\texttt{Finset.prod\_fiberwise\_of\_maps\_to} applies.
 \end{proof}
 
 \begin{theorem}[Cyclic extensions of every degree]

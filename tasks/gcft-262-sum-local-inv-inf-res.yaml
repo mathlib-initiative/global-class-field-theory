@@ -1,13 +1,22 @@
 schema_version: "1"
 id: gcft-262-sum-local-inv-inf-res
 title: "Ch7 Invariant map: The idèlic invariant map and inflation, restriction, corestriction"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-261-sum-local-inv
   - gcft-179-local-components-inf-res
   - gcft-197-place-inv-inf-res
   - gcft-145-local-degree
+  - gcft-162-idele-galois-action-adeles
+  - gcft-163-idele-galois-action-classes
+  - gcft-142-place-action-transitive
+  - gcft-141-place-action
+  - gcft-178-idele-h2-local-brauer
+  - gcft-143-local-extension-dedekind
+  - gcft-144-local-extension-places
+  - gcft-148-decomposition-equiv-local-galois
+  - gcft-193-arch-inv
 summary: >
   Prove `IdeleGroup.inv_inf`, `IdeleGroup.inv_res` and `IdeleGroup.inv_cor`.
 description: |
@@ -86,3 +95,95 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 3 in 3 declaration(s). No worker session yet.
+
+  Worker session (2026-11-24, on main @ df6d01a): DONE — the 3 listed sorries filled, statements
+  untouched (the only lines of the pinned declarations that changed are `:= sorry` -> the proofs and
+  the docstrings); census 94 -> 91 (-3; SumLocal 4 -> 1, the remaining one being
+  `inv_surjective_of_isCyclic` of `thm:sum-local-inv-surjective`, not this task's);
+  `thm:sum-local-inv-inf-res` gets `\leanok` on statement and proof.
+  - Route (the blueprint sketch, NSW (8.1.10)): all three identities are read in ℚ/ℤ term by term
+    through the pin `coe_inv_apply` (`inv_{L/K}(c) = ∑ᶠ v, inv_v(c_v)`, local components at the chosen
+    places `Place.over L v`).
+  - `inv_inf`: at `v`, with `w' = over L' v` and `w = w'|_L` (`w.LiesOver v` by `Place.comap_comap`),
+    `localComponent_inf` + `Place.inv_inf` give `inv_v(c_w)`, which is `inv_v(c_{over L v})` by
+    gcft-179's `inv_localComponent_eq` (independence of the place over `v`). `finsum_congr`.
+  - `inv_res`: at `v'`, with `w = over L v'` (which lies over `v'|_K`), `localComponent_res` +
+    `Place.inv_res` + `inv_localComponent_eq` + `Place.localDegree_eq_finrank` turn the term into
+    `[K'_{v'} : K_v] • F(v'|_K)` (`F v = inv_v(c_v)`, finitely supported by
+    `finite_setOf_localComponent_ne_zero`); then group the `v'` by `v = v'|_K` (the new
+    `finsum_fiberwise`; the support is finite as the preimage of supp F under `Place.comap K`, whose
+    fibres are finite, `Place.finite_comap_eq` + `Set.Finite.preimage'`), each fibre sum being
+    `(∑_{v' ∣ v} [K'_{v'} : K_v]) • F v = [K' : K] • F v` (Finset form via
+    `finsum_cond_eq_sum_of_cond_iff`, `Finset.sum_smul`, gcft-145's `Place.sum_localDegree_eq`), and
+    pull `[K' : K]` out (`smul_finsum'`).
+  - `inv_cor`: gcft-179's `localComponent_cor` (the invariant form of NSW (8.1.4)(iii)) term by term,
+    then `finsum_fiberwise` along `Place.comap K` (support finite by
+    `finite_setOf_localComponent_ne_zero` for `L / K'`).
+  - New anchored helper (sorry-free, `-- blueprint: thm:sum-local-inv-inf-res`, immediately above its
+    first user `inv_res`, listed in the node's `\lean{}`): `finprod_fiberwise` with its
+    `@[to_additive]` form `finsum_fiberwise` (`∏ᶠ b, ∏ᶠ (a) (_ : g a = b), f a = ∏ᶠ a, f a` for
+    finitely supported `f`; the `finprod` form of Mathlib's `Finset.prod_fiberwise_of_maps_to`), declared
+    `_root_` (Mathlib namespace). Filed as upstream suggestion S73 (`Algebra/BigOperators/Finprod`, next
+    to `finprod_mem_finset_product'`; import-minimal module probe over
+    `Mathlib.Algebra.BigOperators.Finprod` alone: 0 warnings, axiom-clean; `exact?` under
+    `import Mathlib` fails on both forms; no `finprod_fiberwise`/`finsum_fiberwise` in Mathlib,
+    CFT_clean or local-cft).
+  - Blueprint: `\lean{}` += finprod_fiberwise, finsum_fiberwise; statement text += the fibrewise
+    formula ("on the way", Mathlib form) and "stated in ℚ/ℤ"; proof text = the route above. `\uses`
+    audit (statement -> carriers; proof -> inputs, per the kernel walk): statement `\uses` =
+    def:sum-local-inv (inv), thm:local-components-inf-res (galoisMap, cor), def:idele-galois-action
+    (galRep, new); thm:place-inv-inf-res and thm:local-degree moved from the statement to the proof;
+    proof `\uses` = thm:place-inv-inf-res, thm:local-degree, thm:place-action-transitive (over,
+    finite_comap_eq), def:place-action (comap, comap_comap), def:place-inv (Place.inv),
+    thm:idele-h2-local-brauer (localComponent), def:local-extension (localDegree,
+    isScalarTower_completion), thm:decomposition-equiv-local-galois (isGalois_completion). After the
+    audit every project hit of the node's decls is `direct` except def:global-field and def:place
+    (`IsGlobalField`, `Place`, `Place.LiesOver`, `Place.completion`: reachable-only, as for
+    def:sum-local-inv). depends_on += the (complete) owners of the new edges: gcft-162, gcft-163
+    (def:idele-galois-action), gcft-142, gcft-141, gcft-178, gcft-143, gcft-144, gcft-148, and gcft-193
+    (def:arch-inv, via sorry-free def:place-inv).
+  - Axioms: `#print axioms` of the five `\lean{}` names of the node = `[propext, Classical.choice,
+    Quot.sound]` — no `sorryAx` at all (the pending-upstream declarations of the brief landed at the
+    2026-11-23 bump), so no reachability trace is needed.
+  - Debt: no strict marker, no `set_option`, no `erw`, no `change`/`convert`, no `attribute [local
+    instance]`; 0 own-module warnings; `#lint in GlobalClassFieldTheory.InvariantMap.SumLocal`: all 15
+    linters pass (10 declarations).
+  - Routed clean-ups taken (TechDebt.md routes them to gcft-262):
+    (a) soft debt RETIRED — the one `change` in `IsGlobalField.IdeleGroup.localComponent_smul`
+    (SIdelesCohomology, gcft-179's; annotation key
+    `GlobalClassFieldTheory.IdeleCohomology.SIdelesCohomology::change::localComponent_smul`, "routed to
+    gcft-262 ... failing which its reviewer asks for it"), on exactly the gcft-179 reviewer's compiled
+    route: the new one-line restatement `IsGlobalField.Place.completionEquivOfSMulEq_algebraMap_of_liesOver_refl`
+    (the compatibility of `σ_u` with `K_v` in `galoisUnitsIso`'s `RingEquiv.refl` shape; anchored
+    `thm:local-components-inf-res`, immediately above its user, added to that node's `\lean{}`) is the
+    iso's `hf` in the helper's statement (and its `key`), and `simp only [MonoidHom.coe_ofClass,
+    MulEquiv.coe_toMonoidHom, AlgEquiv.autCongrOfRingEquiv_symm_apply]` replaces the `change`
+    (`MonoidHom.coe_coe`, named in the reviewer's route, is deprecated at the pin in favour of
+    `MonoidHom.coe_ofClass` — the build's deprecation warning, fixed at source). Nothing relocated onto
+    `show`/`rfl`; the statement of `localComponent_smul` changes only in that proof argument (its one
+    consumer `inv_localComponent_eq` passes `_ _ _`); the annotation entry is deleted (no `change` left in
+    the module); dashboard `change (soft)` 5 -> 4.
+    (b) the two `#lint` `unusedArguments` hits of the gcft-196 reviews ("a one-word follow-up for
+    gcft-262 / the next task touching those statements"): `[IsScalarTower K L L']` of
+    `NumberField.InfinitePlace.inv_inf` and `[IsScalarTower K K' L]` of `NumberField.InfinitePlace.inv_res`
+    (`thm:arch-brauer`, gcft-194's) dropped — the tower of completions is an explicit hypothesis of both
+    statements and neither the statement nor the proof uses the field tower; a docstring sentence says
+    so. Pure generalisation (no Lean consumer; `IsGlobalField.Place.inv_inf`/`inv_res` rerun the argument
+    rather than call them); `#lint only unusedArguments in GlobalClassFieldTheory.Archimedean.InvariantMap`:
+    0 errors (68 declarations).
+
+  Merge (2026-11-24, same session): `main` @ 6c7ff7e (gcft-234-kummer-norm-group + its reviewer sync
+  merge and ledger commit) merged into the branch. Conflicts in the two generated files only
+  (dashboard/SUMMARY.md regenerated and scripts/.sorry-baseline re-set on the merged tree after
+  `lake build`: 90 = main's 93 - this task's 3; the SUMMARY diff against main is exactly this task's:
+  total 93 -> 90, InvariantMap.SumLocal 4 -> 1, change (soft) 5 -> 4 with the
+  IdeleCohomology.SIdelesCohomology row gone); Chevalley.lean, content.tex, TechDebt.md and the
+  gcft-234 task file auto-merged; no Lean conflict.
+  Validation on the merged tree (main @ 6c7ff7e + gcft-262): `lake build` green, 0 own-module
+  warnings; GLOBAL-CFT GATE PASS (census 90 <= 90, AXIOM SWEEP 2766 decls / 101 sorryAx, 0 own-module
+  warnings, 0 strict, pins OK); `blueprint_dag_check.py --lean` OK (1398 `\leanok` names = 305 reused +
+  1093 in-repo, all axiom-clean); `blueprint_uses_walk.py`: 0 real unreachable pairs (6 aux-cache
+  artifacts; its FAIL line is main's three non-constant `\lean{}` names `IsDecompositionField`,
+  `Set.unit`, `Set.unitEquivUnitsInteger`, untouched here); blueprint PDF 83 pages / 0 undefined
+  references / 177 overfull = main's. Before the merge (on main @ df6d01a): GLOBAL-CFT GATE PASS
+  (census 91 <= 91, AXIOM SWEEP 2753 decls / 102 sorryAx, 0 own-module warnings, 0 strict, pins OK).
