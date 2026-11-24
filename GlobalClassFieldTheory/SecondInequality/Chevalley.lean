@@ -178,9 +178,11 @@ theorem isOpen_range_units_map_norm [IsGalois K L] :
   have hUKo : IsOpen (UK : Set Kˣ) := Submonoid.isOpen_units Valuation.isOpen_integer
   -- a closed subgroup of finite index of `𝒪_Kˣ`, hence open in `𝒪_Kˣ`, hence in `Kˣ`
   have hHc : IsClosed (N.range.subgroupOf UK : Set UK) := by
-    convert hcpt.isClosed.preimage (continuous_subtypeVal (p := (· ∈ UK))) using 1
-    ext x
-    simp [Subgroup.coe_subgroupOf]
+    have h : (N.range.subgroupOf UK : Set UK) = Subtype.val ⁻¹' ((N.range : Set Kˣ) ∩ UK) := by
+      ext x
+      simp [Subgroup.coe_subgroupOf]
+    rw [h]
+    exact hcpt.isClosed.preimage continuous_subtypeVal
   have hHo := hUKo.isOpenMap_subtypeVal _
     (Subgroup.isOpen_of_isClosed_of_finiteIndex (N.range.subgroupOf UK) hHc)
   refine Subgroup.isOpen_of_mem_nhds _ (g := 1)
@@ -243,11 +245,11 @@ theorem Place.isOpenEmbedding_unitsVal (v : Place K) :
     rcases v with v | w
     · exact inferInstanceAs (ContinuousInv₀ v.completion)
     · exact inferInstanceAs (ContinuousInv₀ w.Completion)
-  refine ⟨Units.isEmbedding_val₀, ?_⟩
-  convert (isClosed_singleton (X := v.completion) (x := 0)).isOpen_compl
-  ext x
-  simp only [Set.mem_range, Set.mem_compl_iff, Set.mem_singleton_iff]
-  exact ⟨fun ⟨u, hu⟩ ↦ hu ▸ u.ne_zero, fun hx ↦ ⟨Units.mk0 x hx, rfl⟩⟩
+  have h : Set.range (Units.val : (v.completion)ˣ → v.completion) = {0}ᶜ := by
+    ext x
+    simp only [Set.mem_range, Set.mem_compl_iff, Set.mem_singleton_iff]
+    exact ⟨fun ⟨u, hu⟩ ↦ hu ▸ u.ne_zero, fun hx ↦ ⟨Units.mk0 x hx, rfl⟩⟩
+  exact ⟨Units.isEmbedding_val₀, h ▸ isClosed_singleton.isOpen_compl⟩
 
 variable {K} in
 /-- **Local norm groups are open**: for `L / K` finite Galois and places `w ∣ v`, the norm group
@@ -318,10 +320,11 @@ theorem IdeleClassGroup.range_norm_eq_top_of_forall_notMem {L E : Type} [Field L
     refine (IdeleGroup.mem_range_norm_iff_forall L E _).2 fun v ↦ ?_
     by_cases hv : v ∈ S
     · obtain ⟨u, hu, hu'⟩ := ha' v hv
-      convert hu using 1
-      refine Units.ext ?_
-      rw [map_mul, Units.val_mul, hu']
-      exact congrArg (· * _) (congrArg (algebraMap L v.completion) (hx v hv))
+      have h : IdeleGroup.component L v (IdeleGroup.unitEmbedding L x * α) = u := by
+        refine Units.ext ?_
+        rw [map_mul, Units.val_mul, hu']
+        exact congrArg (· * _) (congrArg (algebraMap L v.completion) (hx v hv))
+      exact h ▸ hu
     · rw [hS v hv]
       exact Subgroup.mem_top _
   obtain ⟨β, hβ⟩ := hmem
