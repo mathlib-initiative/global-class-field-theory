@@ -9,7 +9,7 @@ public import GlobalClassFieldTheory.Galois.AbsoluteGalois
 public import GlobalClassFieldTheory.IdeleCohomology.GaloisAction
 public import LocalClassFieldTheory.Foundations.Layers
 
-import GlobalClassFieldTheory.SecondInequality.Basic
+import GlobalClassFieldTheory.IdeleCohomology.BaseChange
 import Mathlib.RepresentationTheory.Stabilizer
 
 /-!
@@ -73,7 +73,7 @@ where it is fixed by the restrictions to `F_V` of the elements of `G_K` (resp. `
 of `Gal(F_V/K)` is such a restriction (Mathlib's `AlgEquiv.restrictNormalHom_surjective`), the lift
 of one fixing `F_U` lying in `U` by the Galois correspondence for closed subgroups, so Galois
 descent for `F_V / K` (resp. `F_V / F_U`, through the base change
-`IdeleClassGroup.restrictScalars_smul` of `GlobalClassFieldTheory.SecondInequality.Basic`, a
+`IdeleClassGroup.restrictScalars_smul` of `GlobalClassFieldTheory.IdeleCohomology.BaseChange`, a
 proof-only import) applies. The helper statements carry their instances
 (`SeparableClosure.isScalarTower_fixedField`,
 `SeparableClosure.isScalarTower_fixedField_fixedField`,
