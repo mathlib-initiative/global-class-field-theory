@@ -155,7 +155,8 @@ notes: |
   New declarations (all proved, axiom-clean, each with `-- blueprint:` and in its node's `\lean{}`):
   thm:chevalley-places += `IsGlobalField.IsChevalleyPlaces` (reviewer follow-up (i): the comment and the `\lean{}`
   entry added), `IsGlobalField.exists_finset_closure_frobenius_eq_fixingSubgroup`,
-  `Subgroup.exists_finset_card_eq_closure_image_eq` (upstream suggestion S72, filed: import-minimal `module` probe
+  `Subgroup.exists_finset_card_eq_closure_image_eq` (upstream suggestion S73 — filed as S72, renumbered at the
+  merge with main @ 6c7ff7e where gcft-179 had taken S72; commit 9caa194 says "S72" and means S73 — import-minimal `module` probe
   over FieldTheory.Finiteness + Algebra.Module.ZMod + Algebra.Field.ZMod, 0 warnings, axiom-clean; `exact?` fails
   under `import Mathlib`), `IsGlobalField.FinitePlace.ramificationIdx_mul_inertiaDeg`,
   `IsGlobalField.FinitePlace.frobenius_mem_decompositionGroup`, `IsGlobalField.FinitePlace.zpowers_frobenius`,
@@ -174,7 +175,7 @@ notes: |
   this file carry the same binders; `IsChevalleyPlaces` does not need them). Every hypothesis of every NEW helper is
   used (two unused `[IsGlobalField L]` found by `#lint` were removed before commit).
 
-  Implementation finding (recorded in S72): with a variable `p`, a transparent `let` instance
+  Implementation finding (recorded in S73): with a variable `p`, a transparent `let` instance
   `Module (ZMod p) _ := AddCommGroup.zmodModule _` makes `Top (Submodule (ZMod p) _)` "stuck"; `have` (opaque) works
   and only generic module facts are used. Also: `(powMonoidHom p).range` inside an explicit `Δ` argument is
   postponed and turns `le_sup_right` into a whnf timeout — it is written `(powMonoidHom p : Kˣ →* Kˣ).range`.
@@ -197,3 +198,15 @@ notes: |
   unreachable pairs (the walk's FAIL is the pre-existing "not constants of the environment: IsDecompositionField,
   Set.unit, Set.unitEquivUnitsInteger"); deep walk: thm:chevalley-places clean; PDF (latexmk print.tex): 82 pages,
   0 undefined, 177 overfull = main's.
+
+  Sync with main @ 6c7ff7e (gcft-234-kummer-norm-group, gcft-179-local-components-inf-res + their reviewer merges and
+  ledger commits): Chevalley.lean (gcft-234's index_le_of_kummer section vs this task's helpers above
+  IsChevalleyPlaces), blueprint/src/content.tex, TechDebt.md, dashboard/annotations.json and the two task files
+  auto-merged; conflicts in dashboard/upstream-suggestions.md (main's S72 = gcft-179 kept verbatim; this task's entry
+  renumbered S73, row and section, the renumbering recorded in both) and the two generated files (regenerated on
+  the merged tree after lake build: census 92 = main's 93 - 1; the SUMMARY diff against main is exactly this task's,
+  SecondInequality.Chevalley 5 -> 4). Merged-tree validation: lake build green, 0 own-module warnings; all 11 new /
+  touched declarations `#print axioms` = [propext, Classical.choice, Quot.sound]; `#lint` in Chevalley: the one
+  pinned-binder finding above; blueprint_dag_check --lean OK (1402 \leanok names = 305 + 1097); uses walk 0 real
+  unreachable pairs (deep walk: none for thm:chevalley-places); PDF 84 pages / 0 undefined / 177 overfull = main's
+  (83 pages / 0 / 177).
