@@ -1,10 +1,11 @@
 schema_version: "1"
 id: gcft-211-first-inequality-corollaries
 title: "Ch4 First inequality: Norm groups of nontrivial cyclic extensions are proper"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-210-first-inequality
+  - gcft-180-idele-norm-map
 summary: >
   Prove `IdeleClassGroup.range_norm_ne_top_of_isCyclic`.
 description: |
@@ -76,3 +77,39 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-211 worker (2026-11-24, on main @c7b84ad; main unmoved at the end of the session): DONE — the listed sorry is
+  gone, axiom-clean; census 112 -> 111 (-1, the target). Signature of
+  `IsGlobalField.IdeleClassGroup.range_norm_ne_top_of_isCyclic` byte-identical to the scaffold's (only the body
+  `sorry` replaced); proof = the blueprint route "immediate from the first inequality (n > 1)", in term mode:
+  `fun htop ↦ h (le_antisymm ((finrank_le_index_norm K L).trans_eq (Subgroup.index_eq_one.2 htop))
+  Module.finrank_pos)` — if `N_{L/K} C_L = C_K` its index is `1` (Mathlib's `Subgroup.index_eq_one`), gcft-210's
+  first inequality `finrank_le_index_norm` gives `[L : K] ≤ 1`, `Module.finrank_pos` gives `1 ≤ [L : K]` (the
+  defeq `0 < n ≡ 1 ≤ n` on `ℕ`), so `[L : K] = 1`, contradicting `h`. No new helper; docstring states the route;
+  module docstring: the Main statements entry gains its description, Implementation notes one sentence.
+  - NSW check: (8.1.15)'s proof (2nd ed., p. 435-436) is the consumer — "If all primes of k would split in K', then
+    the norm map N_{K'|k} : C_{K'} → C_k would be surjective ... Since this contradicts #Ĥ⁰(G(K'|k), C_{K'}) = p" —
+    and only the first inequality (`#Ĥ⁰ ≥ p > 1`) is needed there; the citation "(Used in NSW (8.1.15).)" is kept,
+    with that remark added in the docstring and the blueprint statement.
+  - Blueprint `thm:first-inequality-corollaries`: `\leanok` on the statement and on a NEW proof environment (the
+    node had none) with the two-line argument. `\uses` audited against the kernel (`blueprint_uses_walk.py --decl`):
+    statement `\uses{thm:first-inequality}` -> `\uses{def:idele-norm-map}` = the statement's carrier
+    (`IdeleClassGroup.norm`, reachable-only before, `direct` now); proof `\uses{thm:first-inequality}` (moved from
+    the statement, gcft-209/210's convention; `finrank_le_index_norm` `direct`). The remaining hits (`IsGlobalField`,
+    `AdeleRing`(+ `instCommRing`), `IdeleClassGroup`, `IdeleGroup`, `principalSubgroup`) are definitional carriers,
+    reachable-only, as at gcft-209/210. The union of the edges only grows; `depends_on` += the owner of the new edge,
+    gcft-180-idele-norm-map (complete).
+  - Pending upstream: none reached — `#print axioms range_norm_ne_top_of_isCyclic` =
+    `[propext, Classical.choice, Quot.sound]`, hence `\leanok` now.
+  - Debt: 0 strict, 0 soft added (no `change` / `convert` / `erw` / `set_option` / seam); no marker touched.
+  - upstream-suggestions: nothing to file (in-repo vocabulary only, no Mathlib-shaped helper).
+  Validation (branch @762a40a = main @c7b84ad + this task): `lake build` green (11108 jobs; FirstInequality.Basic
+  built with no message at all, 0 own-module warnings); `#print axioms` (scratch) clean as above; `#lint in
+  GlobalClassFieldTheory.FirstInequality.Basic` 0 errors (13 declarations, 15 linters); `blueprint_dag_check.py` OK
+  and `--lean` OK (1305 `\leanok` names = 286 reused + 1019 in-repo, +1 = this node's; 147 `\leanok` nodes = 44 +
+  103; critical-path depth 26 unchanged; the info line's 4 ready-for-`\leanok` nodes = main's, none this task's);
+  `blueprint_uses_walk.py`: reviewer walk 6 unreachable pairs, all aux-cache artifacts (0 real) = main's (the FAIL
+  line is main's: the 3 upstream `\lean{}` names unknown to the probe); `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 111 <= 111, dashboard fresh, aggregator OK, AXIOM SWEEP 2644 project decls / 119
+  sorryAx (main 2644 / 120), anchoring OK, naming lint OK, 0 own-module warnings (103 sorry notices), 0 strict, pins
+  OK).
