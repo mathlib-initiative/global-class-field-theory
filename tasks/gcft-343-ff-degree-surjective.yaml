@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-343-ff-degree-surjective
 title: "Ch10 Ideal-theoretic: The degree C_K → ℤ is surjective (F. K. Schmidt)"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-122-idele-norm
@@ -9,6 +9,11 @@ depends_on:
   - gcft-342-ff-constant-extension
   - gcft-211-first-inequality-corollaries
   - gcft-181-idele-norm-image
+  - gcft-180-idele-norm-map
+  - gcft-105-finite-ext-global
+  - gcft-142-place-action-transitive
+  - gcft-145-local-degree
+  - gcft-107-infinite-place-global
 summary: >
   Prove `IsGlobalField.IdeleClassGroup.degree_surjective`.
 description: |
@@ -91,3 +96,74 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-343 worker (2026-11-24, on main @c9e60e0, synced with main @71bffc3 at the end): DONE — the listed sorry of
+  `IsGlobalField.IdeleClassGroup.degree_surjective` is gone, axiom-clean; census 104 -> 103 on the branch (-1, the
+  target), 102 on the merged tree (= main's 103 - 1). The signature of `degree_surjective` is byte-identical to the
+  scaffold's. The proof is the blueprint's route, split into a gcd form and the subgroup step:
+  - NEW `IsGlobalField.FinitePlace.eq_one_of_forall_dvd_degree` (K) (p) {d} (hd : 0 < d)
+    (h : ∀ v, d ∣ v.degree) : d = 1 — F. K. Schmidt's theorem in the blueprint's own words ("the degrees of the
+    places have greatest common divisor 1"): L = constantFieldExtension K d is cyclic of degree d
+    (`FunctionField.isCyclic_constantFieldExtension`, gcft-342), a global field (`IsGlobalField.of_finiteDimensional`);
+    at every place v of K the chosen w = `Place.over L v` has local degree d / gcd(d, deg v) = 1
+    (`FunctionField.localDegree_constantFieldExtension` + `Place.localDegree_eq_finrank`; infinite places are empty,
+    `NumberField.InfinitePlace.isEmpty_of_charP`; `Place.over L (inl v)` is an `inl` by its `LiesOver`), so every
+    x ∈ K_vˣ is the local norm of its image in L_wˣ (`Algebra.norm_algebraMap`: N(x) = x ^ [L_w : K_v] = x, inline,
+    no new API); hence every idèle of K is a norm from J_L (gcft-181's `IdeleGroup.mem_range_norm_of_forall`),
+    `IdeleClassGroup.norm K L` is onto (`QuotientGroup.mk_surjective`), and gcft-211's
+    `IdeleClassGroup.range_norm_ne_top_of_isCyclic` forces d = [L : K] = 1.
+  - NEW `IsGlobalField.FinitePlace.exists_ord_eq_one` (a uniformiser: `HeightOneSpectrum.adicCompletionIntegers.
+    exists_uniformizer`, valuation exp (-1), so `ord = -log (exp (-1)) = 1`), NEW
+    `IsGlobalField.IdeleGroup.toAdd_degree_ofCompletion` (deg(ι_v x) = v(x) deg v: `finsum_eq_single` over the
+    components `component_ofCompletion_self/_of_ne`; the rewrites go through `congrArg u.ord …` because
+    `Sum.inl u : Place K` sits under the `def` `Place`, so a `rw` inside the argument of `FinitePlace.ord` has an
+    ill-typed motive at reducible transparency — the `ord` application is rewritten as a whole, no `erw`/`change`),
+    NEW `IsGlobalField.IdeleGroup.ofAdd_degree_mem_range` (every place degree is the degree of an idèle).
+  - `degree_surjective`: d := `Nat.find` of "least positive degree of an idèle" (exists: `FinitePlace.nonempty_of_charP`,
+    `FinitePlace.degree_pos`, gcft-342); d divides every degree n of an idèle because the remainder n % d
+    (`Int.emod_def`, `ofAdd_sub`, `Int.ofAdd_mul`: ofAdd (n % d) = ofAdd n / ofAdd d ^ (n / d)) is again a degree in
+    [0, d) (`Nat.find_min`); so d ∣ deg v for all v, d = 1 by the gcd form, and an idèle α of degree 1 gives
+    deg(α ^ n) = n (`map_zpow`, `Int.ofAdd_mul`). Deviation (recorded in the module docstring and the node): d is
+    the least positive degree rather than "the index of deg(C_K)" / an infinite gcd — the same number, no subgroup
+    classification of ℤ needed (Mathlib's `Int.subgroup_cyclic` is deprecated to `AddSubgroup.isAddCyclic`).
+  NSW check (NSW 2nd ed. v2.3, VIII §1, p. 442, read in the PDF): the surjectivity of deg : C_k → ℤ is stated BEFORE
+  (8.1.26) ("Therefore deg is surjective*)"), deduced from π((α,k)) = Frob^{deg α} and the density of the reciprocity
+  map, with the footnote "*) This can also be seen directly: one can construct an injection coker(deg) ↪ Br(κ) = 0";
+  (8.1.26) itself is the sequence 0 → C_k → G_k^ab → Ẑ/ℤ → 0. Citation sharpened to "NSW VIII §1, before (8.1.26),
+  and its footnote" in the node and all docstrings; the deviation (a direct argument via the first inequality, not
+  the reciprocity law) is stated in the node and the module docstring. NSW's deg(α) = ∑_𝔭 v_𝔭(α_𝔭)[κ(𝔭) : κ] is
+  the repo's `IdeleGroup.degree` (on J_K; NSW's on C_k — the blueprint's standing deviation).
+  All 5 names: `#print axioms` = `[propext, Classical.choice, Quot.sound]` — no `sorryAx` at all (the five pending
+  upstream declarations of the description landed at the 2026-11-23 pin bump), so `\leanok` is honest now.
+  - Blueprint `thm:ff-degree-surjective`: `\leanok` on the statement and the proof; `\lean{}` += the 4 helpers;
+    statement text names the gcd form and the helpers, plus the NSW deviation; proof text rewritten to the Lean
+    route (gcd form, then the least positive degree). `\uses` audited against the kernel
+    (`blueprint_uses_walk.py --decl` on the 5 names): statement `\uses` += `def:idele-class-group` (carriers
+    `IdeleGroup.ofCompletion`/`component` of the helper statements; reachable-only before, `direct` now;
+    `thm:product-formula` kept — the statement's prose "factors through C_K by the product formula"); proof
+    `\uses` += `def:idele-norm-map` (`IdeleClassGroup.norm`, `IdeleGroup.norm`), `thm:finite-ext-global`
+    (`of_finiteDimensional`), `thm:place-action-transitive` (`Place.over`, `liesOver_over`), `thm:local-degree`
+    (`Place.localDegree_eq_finrank`, `adicCompletionIntegers.exists_uniformizer`), `thm:infinite-place-global`
+    (`isEmpty_of_charP`) — all `direct` hits now. The remaining hits (`IsGlobalField`, `FinitePlace`, `Place`,
+    `Place.completion`, `Place.comap`, `Place.localDegree`, `Place.algebraOfLiesOver`, `Place.LiesOver.comap_eq`,
+    `Place.finiteDimensional_completion`, `Place.isGalois_completion`, `FinitePlace.comap`,
+    `FinitePlace.toHeightOneSpectrum`) are definitional carriers, reachable-only, as at gcft-209/210/211/261; 0
+    unreachable. `depends_on` += the owners of the five new proof edges: gcft-180-idele-norm-map,
+    gcft-105-finite-ext-global, gcft-142-place-action-transitive, gcft-145-local-degree,
+    gcft-107-infinite-place-global (all complete); `def:idele-class-group` is sorry-free from the scaffold and owns
+    no task.
+  - Debt: 0 strict, 0 soft added (no `change` / `convert` / `erw` / `set_option` / seam / `simp` non-terminal);
+    no marker touched. No dependency change, no upstream proposal (nothing of CFT_clean or local-cft touched);
+    upstream-suggestions: nothing new to file (the local-norm step is Mathlib's `Algebra.norm_algebraMap` inline; the
+    four helpers are in-repo place/idèle vocabulary).
+  Validation (merged tree = branch @87af129 + merge of main @71bffc3, commit 31514f9): `lake build` green (11108
+  jobs, 0 own-module warnings, 96 sorry notices); `#lint in GlobalClassFieldTheory.FunctionField.DegreeSurjective`
+  0 errors (5 declarations, 15 linters); `blueprint_dag_check.py --lean` OK (152 `\leanok` nodes = 44 + 108; 1346
+  `\leanok` names = 295 reused + 1051 in-repo; 172 NEW to-prove names, all realised; depth 25; the info line's 4
+  ready-for-`\leanok` nodes = main's, none this task's); `blueprint_uses_walk.py`: reviewer walk 6 unreachable
+  pairs, all aux-cache artifacts (0 real) = main's (the FAIL line is main's: the 3 upstream `\lean{}` names unknown
+  to the probe), this node in no unreachable pair of the deep walk either; blueprint PDF (`latexmk -pdf print.tex`
+  on a copy of `blueprint/src`) 81 pages, 0 undefined references, 177 overfull boxes = main @71bffc3's (same
+  figures measured on main's tree); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 102 <= 102,
+  dashboard fresh, aggregator OK, AXIOM SWEEP 2701 project decls / 112 sorryAx, anchoring OK, naming lint OK, 0
+  own-module warnings (96 sorry notices), 0 strict, pins OK).
