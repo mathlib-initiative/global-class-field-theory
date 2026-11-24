@@ -227,7 +227,10 @@ notes: |
   - VALIDATION (merged tree, main @ 68f9311 + gcft-234): `lake build` green (11108 jobs), 0
     own-module warnings (Chevalley: only the 6 remaining `declaration uses sorry` notices); census 100
     (dashboard regenerated, baseline re-set; the SUMMARY diff against main is exactly this task's:
-    101 -> 100, Chevalley 7 -> 6); GATE_LINE; `blueprint_dag_check.py --lean` OK (153 \leanok nodes;
+    101 -> 100, Chevalley 7 -> 6); `bash scripts/global-cft-gate.sh` ->
+    GLOBAL-CFT GATE PASS (census 100 <= 100, dashboard fresh, aggregator OK, AXIOM SWEEP 2719 decls /
+    110 sorryAx, anchoring OK, naming lint OK, 0 own-module warnings (94 `declaration uses sorry`
+    notices), 0 strict sites, pins cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0); `blueprint_dag_check.py --lean` OK (153 \leanok nodes;
     1359 \leanok names = 296 reused + 1063 in-repo); `blueprint_uses_walk.py`: 0 real unreachable
     pairs (6 aux-cache artifacts and the 3 non-constant \lean{} names of other nodes, both as on
     main); for the node's 7 names 84 direct, 33 reachable-only, 13 same-node, 0 unreachable;
