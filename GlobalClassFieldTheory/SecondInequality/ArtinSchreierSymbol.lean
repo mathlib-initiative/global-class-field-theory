@@ -1264,8 +1264,7 @@ theorem artinSchreierSymbol_apply_norm_eq_one_of_apply_eq_one (E : Type) [Field 
     (fixedField (U : Subgroup Gal(SeparableClosure E/E))) (e := ⟨β, hβF⟩) (b := b)
     (Subtype.ext (hβ.trans (IsScalarTower.algebraMap_apply K E (SeparableClosure E) b).symm)) w
   rw [← hw]
-  convert h using 2
-  ext
+  refine (congrArg (artinSchreierSymbol p (localReciprocityMap K) b) (Units.ext ?_)).trans h
   simp only [Units.coe_map]
   exact Algebra.norm_norm
 

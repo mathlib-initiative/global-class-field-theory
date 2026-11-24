@@ -404,7 +404,6 @@ theorem FinitePlace.finsum_addVal_mul_finrank_eq_zero (y : Kˣ) :
     dsimp only [n]
     rw [Units.coe_map, MonoidHom.coe_ofClass] at hval
     rw [hval]
-    change _ = -(-WithZero.log (Valued.v (algebraMap K v.completion (y : K))) * _)
     ring
   have hv (v : FinitePlace K) :
       Place.normalizedAbs (Sum.inl v) ((IdeleGroup.unitEmbedding K y : AdeleRing K) (Sum.inl v)) =

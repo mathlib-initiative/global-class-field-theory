@@ -499,3 +499,89 @@ notes: |
   dependency-change task and split N2-N6 into helper nodes/tasks (this task stays the assembly);
   then drop \notready.
 
+
+  WORKER SESSIONS 3-4 (2026-11-24; recorded here by session 5 from their commits 585c95b,
+  429def5, 9586c23, which added no task note): (U) — N1 of Q10 — PROVED in-repo with NO
+  dependency change (module SecondInequality/ArtinSchreierSymbol: the profinite
+  localReciprocityMap read on a finite layer is normResidueMulEquiv, both being CFT_clean's
+  finiteRec along local-cft's layer bridge; LocalField.artinSchreierSymbol_localReciprocityMap_of_
+  valuation_le_one: [c, x) = v(x) Tr(c bar) for c in O_K); \notready dropped. (N) — N2 of Q10 —
+  PROVED in general (module SecondInequality/ArtinSchreierNorm, LocalField.artinSchreierSymbol_norm:
+  [b, N_{E/F} y)_F = [b, y)_E for every finite extension of local fields of characteristic p).
+  A following session left uncommitted work in this worktree (the Poles section, the generalised
+  LocalField.artinSchreierSymbol_inv_one_add_mul and the first half of
+  SecondInequality/ArtinSchreierReciprocity.lean); session 5 found it building clean and committed
+  it with its own work in c2beea4.
+
+  WORKER SESSION 5 (2026-11-24) — built incrementally (Q12..Q15).
+  Q12 Is the reciprocity law (A) — N3 of Q10 — provable now? status: SETTLED, PROVED.
+     IsGlobalField.finsum_artinSchreierSymbol_eq_zero: for K global of characteristic p, b in K,
+     x in K^x, sum_v [b, x)_v = 0 (axiom-clean). Route (simpler than Q7's: no constant-field
+     extensions, no separability): for Q in F_p[X] monic irreducible of degree d with
+     next-to-leading coefficient a and Q(b) != 0, [b, Q(b))_v = -n_v a at EVERY place with
+     d n_v = v(Q(b)) [kappa_v : F_p] — where b is integral by (U) and the trace of a root
+     (b bar is a root of Q wherever v(Q(b)) != 0), at a pole of b by
+     Q(b) = b^d (1 + a/b) w, w in 1 + b^-2 O_v ([b, b^d) = 0, conductor bound,
+     [pi^-1, 1 + c pi) = v(pi) Tr(c bar), generalised from v(pi) = 1) and v(Q(b)) = d v(b); the
+     sum vanishes by the product formula sum_v v(y)[kappa_v : F_p] = 0
+     (FinitePlace.finsum_addVal_mul_finrank_eq_zero, from IdeleGroup.absValue_unitEmbedding).
+     Then P(b) by factorisation (constants c in F_p^x have [b, c) = 0), F_p(b)^x, constants b
+     directly (integral everywhere, b bar a root of minpoly), transcendental b by the norm
+     reduction to F_p(t) = F_p(b) (finiteDimensional_adjoin_of_transcendental,
+     finsum_artinSchreierSymbol_algebraMap_eq from local norm functoriality and
+     N = prod of local norms).
+  Q13 Can the count and the assembly (N4-N7) be simplified? status: SETTLED: YES (blueprint
+     Steps 4-5 rewritten; statement unchanged).
+     (i) No auxiliary places S' and no Frobenius generation: with S, n as in Step 5,
+     B_v = U_v^(n(v)+1) K_v^xp, E = {x in J_{K,S} : x_v in B_v, v in S} (inside N J_L),
+     A = J_K / K^x E and V_n = L(n) / (L(n) cap wp(K)), the pairing
+     <x, b> = sum_v [b, x_v)_v is well defined by (A), V_n -> A^dual is injective (Step 2), and
+     #A = #V_n (the count and (Delta)), so V_n = A^dual; an element of L(n) orthogonal to
+     N J_L is in wp(L_w) at every place w of L (local norm functoriality), hence in wp(L)
+     (Step 2 over L), hence in F_p a + wp(K) (proved, Q14); so every character of A killing
+     N J_L is a multiple of <., a>, and [C_K : N C_L] <= p.
+     (ii) (Delta) K_S^x cap prod_{v in S} B_v = (K_S^x)^p needs only: K_S^x/(K_S^x)^p finite
+     (S-unit theorem) and "z in K lying in U^(k)_{v1} K_{v1}^xp for all k is in K^p" at ONE
+     place v1 (K = K^p(t), t a uniformiser at v1, z = sum_{i<p} c_i^p t^i, approximate the local
+     p-th roots by y in K: v1(z - y^p) -> infinity while (c_0 - y)^p and c_i^p t^i (i >= 1)
+     have valuations distinct mod p) — then take n(v1) large.
+     (iii) The count: (c) L(n) finite, [A(n') : A(n)] = prod_v [m_v^-n'(v) : m_v^-n(v)];
+     (d) L(n) cap wp(K) = wp(L(n/p)), #V_n = p [L(n) : L(n/p)]; (e) locally
+     [m^-k : m^-k cap wp(K_v)] = p [m^-k : m^-(k/p)] (proved, Q14).
+  Q14 What landed (all PROVED, axiom-clean [propext, Classical.choice, Quot.sound], 0 warnings,
+     each anchored in the node's \lean{} with -- blueprint: thm:second-inequality-artin-schreier):
+     - module SecondInequality/ArtinSchreierReciprocity (new, wired into the root): the 36
+       declarations of (A), incl. the previous session's uncommitted ones; the `change` of
+       FinitePlace.finsum_addVal_mul_finrank_eq_zero removed (soft debt, unnecessary: `ring`);
+     - module SecondInequality/ArtinSchreierCount (new, wired into the root): LocalField.
+       artinSchreierHom (+ _apply, range_), valuation_pow_sub_self_of_one_lt,
+       artinSchreierRange_inf_poleSubgroup_eq_map, relIndex_artinSchreierRange_poleSubgroup_zero
+       ([O : O cap wp(K)] = p), relIndex_poleSubgroup_zero_ne_zero,
+       relIndex_artinSchreierRange_poleSubgroup (the local count); the seven AdeleRing.pole*
+       declarations of session 2 MOVED here from ArtinSchreier.lean (statements unchanged) so
+       that the global count can live next to them;
+     - exists_eq_mul_add_pow_sub_of_pow_sub_eq (wp(L) cap K = F_p a + wp(K)) in
+       ArtinSchreier.lean after Step 0;
+     - the `convert` in LocalField.artinSchreierSymbol_apply_norm_eq_one_of_apply_eq_one
+       (session 4's) replaced by congrArg + Units.ext (soft debt -1).
+     Upstream suggestion S76 (the trace of a root, wp(L) cap K; the local-cft candidates ride
+     along). Census unchanged by this task: the listed sorry stays, no sorried helper added.
+  Q15 Validation: see the final entry below.
+
+  STATUS AFTER SESSION 5: open. The one listed sorry,
+  IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_charP, is unchanged (statement
+  correct, Q1). Done: Steps 0, 1, 2, 3 (U, N, A), 4 (a), (b), (e), and the lemma
+  wp(L) cap K = F_p a + wp(K). Remaining, in dependency order (estimates in lines):
+   R1 L(n) finite (RestrictedProduct.isCompact_forall_mem for A(n) + discreteness of K) and the
+      product formula [A(n') : A(n)] = prod_v [m_v^-n'(v) : m_v^-n(v)] (~200);
+   R2 the global count: L(n) cap wp(K) = wp(L(n/p)), #V_n = p [L(n) : L(n/p)] via the common
+      subgroup wp(L(0)) as in the local count, hence #V_n p^{#S-1} = prod_{v in S} #W (~250);
+   R3 (Delta): the p-basis lemma at one place (~250), [K_S^x : (K_S^x)^p] = p^{#S-1} (check
+      Chevalley.lean's index lemmas for reuse; torsion = constants, order prime to p) (~100);
+   R4 #A = prod #W / p^{#S-1}: J_K / K^x E = Q / im K_S^x (reuse Chevalley.lean's S-idele index
+      lemmas) (~200);
+   R5 the pairing, V_n = A^dual, Step 2 over L, the annihilator, the theorem (~400).
+  thm:frobenius-generate (proof \uses, depends_on gcft-229) is no longer used by the planned
+  route; kept until the assembly lands, to be audited then. Next step for the operator: R1-R5
+  can be split into helper tasks (R1+R2, R3, R4, R5 assembly = this task), all algebra over the
+  existing stack; no dependency change is needed.
