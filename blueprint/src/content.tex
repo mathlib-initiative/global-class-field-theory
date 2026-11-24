@@ -4500,7 +4500,13 @@ which refers to other texts for (8.1.1).)
   LocalField.mem_higherUnitGroup_sup_iff,
   IsGlobalField.Place.finrank_completion_eq_one_of_pow_sub_eq,
   IsGlobalField.FinitePlace.isUnramifiedIn_of_pow_sub_eq,
-  IsGlobalField.exists_pow_sub_eq_of_sup_sIdeles_eq_top}
+  IsGlobalField.exists_pow_sub_eq_of_sup_sIdeles_eq_top, LocalField.poleSubgroup_mono,
+  LocalField.mem_poleSubgroup_zero_iff, LocalField.exists_mem_poleSubgroup,
+  IsGlobalField.AdeleRing.poleSubgroup, IsGlobalField.AdeleRing.mem_poleSubgroup,
+  IsGlobalField.AdeleRing.poleSubgroup_mono, IsGlobalField.AdeleRing.coe_poleSubgroup_zero,
+  IsGlobalField.AdeleRing.isOpen_poleSubgroup, IsGlobalField.AdeleRing.exists_mem_poleSubgroup,
+  IsGlobalField.AdeleRing.exists_sup_poleSubgroup_eq_top,
+  IsGlobalField.AdeleRing.relIndex_comap_poleSubgroup}
 \uses{thm:first-inequality, def:local-kummer, thm:idele-norm-image, thm:ff-units,
   thm:idele-class-finite-index-S}
 \notready
@@ -4566,10 +4572,11 @@ of norms of $b-\alpha_j$ from constant-field extensions), so $\sum_v[b,y)_v=0$ f
 (v) in general replace $b$ by $b^{1/p}$ while $b\in K^p$, treat constants by the product formula,
 and use (iii) for the finite separable $K/\F_p(b)$.
 
-\emph{Step 4 (the count, not formalised).} For a finitely supported divisor $D$ put
-$\Ad(D)=\{a\in\Ad_K:v(a_v)\ge-D(v)\}$ (open) and $L(D)=K\cap\Ad(D)$ (finite). As $\Ad_K/K$ is compact
-(Theorem~\ref{thm:adele-discrete-cocompact}), $\Ad_K/(K+\Ad(0))$ is finite, so $\Ad_K=K+\Ad(D)$ for all
-$D\ge D_0$, and then $[L(D):L(D')]=[\Ad(D):\Ad(D')]$ for $D_0\le D'\le D$. For $S\supseteq\operatorname{supp}
+\emph{Step 4 (the count; (a), (b) proved).} For a finitely supported divisor $D$ put
+$\Ad(D)=\{a\in\Ad_K:v(a_v)\ge-D(v)\}$ (open) and $L(D)=K\cap\Ad(D)$ (finite). (a) As $\Ad_K/K$ is
+compact (Theorem~\ref{thm:adele-discrete-cocompact}), $\Ad_K/(K+\Ad(0))$ is finite, so $\Ad_K=K+\Ad(D)$
+for all $D\ge D_0$; (b) then $[L(D):L(D')]=[\Ad(D):\Ad(D')]$ for $D_0\le D'\le D$ (the modular law).
+For $S\supseteq\operatorname{supp}
 D_0$ and $m:S\to\N_{\ge1}$ with $\lfloor(m_v-1)/p\rfloor\ge D_0(v)$, the group $V_{S,m}$ of global
 classes in $K/\wp(K)$ unramified outside $S$ and of conductor $\le m_v$ at $v\in S$ is
 $L(D_m)/\wp(L(D'_m))$ ($D_m=\sum(m_v-1)v$, $D'_m=\sum\lfloor(m_v-1)/p\rfloor v$; the local
