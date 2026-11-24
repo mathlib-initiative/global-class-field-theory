@@ -4466,12 +4466,33 @@ Throughout, $L/K$ is a finite Galois extension of global fields with group $G$, 
 
 \begin{definition}[The id\`elic invariant map]
 \label{def:sum-local-inv}
-\lean{IsGlobalField.IdeleGroup.inv}
-\uses{thm:idele-h2-local-brauer, def:place-inv, def:formation-module}
+\lean{IsGlobalField.IdeleGroup.inv, IsGlobalField.IdeleGroup.coe_inv_apply,
+  IsGlobalField.IdeleGroup.finite_setOf_localComponent_ne_zero,
+  IsGlobalField.Place.finrank_completion_dvd_finrank}
+\leanok
+\uses{def:idele-galois-action, thm:idele-h2-local-brauer, def:place-inv, thm:place-action-transitive,
+  def:formation-module}
 \texttt{IsGlobalField.IdeleGroup.inv K L : groupCohomology (IdeleGroup.galRep K L) 2 →+ cyclicTarget
 (finrank K L)}, $c\mapsto\sum_v\inv_v(c_v)$ (finite sum), each $\inv_v(c_v)\in\cyc{n_v}$ included into
-$\cyc n$ by \texttt{ClassFieldTheory.cyclicIncl}. (NSW (8.1.10).)
+$\cyc n$ by \texttt{ClassFieldTheory.cyclicIncl}, the local components $c_v$ taken at the chosen places
+$w\mid v$. (NSW VIII~\S1, the definition before (8.1.10).) On the way: $c_v=0$ for almost all $v$;
+the local degree $n_v=[L_w:K_v]$ divides $n$ at every place $w\mid v$; and the value of
+$\inv_{L/K}(c)$ in $\QZ$ is $\sum_v\inv_v(c_v)$ (\texttt{coe\_inv\_apply}, the pin of the definition).
 \end{definition}
+\begin{proof}
+\leanok
+\uses{thm:decomposition-equiv-local-galois, def:local-extension}
+NSW: the sum is finite because $H^2(G,J_L)\cong\bigoplus_vH^2(G_w,L_w^\times)$. In Lean, the local
+components $c_v$ are the components of the image of $c$ in $\bigoplus_vH^2(\Gal(L_w/K_v),L_w^\times)$
+(Theorem~\ref{thm:idele-h2-local-brauer}), and an element of a direct sum has only finitely many
+nonzero components. The inclusion $\cyc{n_v}\subseteq\cyc n$ exists because $n_v\mid n$: $L_w/K_v$ is
+a finite Galois extension (Definition~\ref{def:local-extension},
+Theorem~\ref{thm:decomposition-equiv-local-galois}), so $n_v=\#\Gal(L_w/K_v)$, and restriction
+$\Gal(L_w/K_v)\to\Gal(L/K)$ is injective (Theorem~\ref{thm:decomposition-equiv-local-galois}), so
+$n_v$ divides $\#\Gal(L/K)=n$ (Lagrange; NSW: $G_w=G(L_w|K_v)$ is a subgroup of $G$). A finitely
+supported sum of additive maps is additive. The inclusion $\cyc n\subseteq\QZ$ is injective, so it
+commutes with the finite sum, and \texttt{cyclicIncl} does not change values in $\QZ$.
+\end{proof}
 
 \begin{theorem}[The id\`elic invariant map and inflation, restriction, corestriction]
 \label{thm:sum-local-inv-inf-res}
