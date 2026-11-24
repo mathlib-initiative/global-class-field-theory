@@ -174,4 +174,20 @@ notes: |
   - Validation: `lake build` green (0 own-module warnings; 83 sorry notices, main 84);
     `python3 scripts/blueprint_dag_check.py --lean` OK (159 `\leanok` nodes, 1412 names, all
     axiom-clean); PDF (`latexmk -pdf print.tex` from a /tmp copy): 85 pages, 0 undefined references,
-    177 overfull boxes = main's 177; `python3 dashboard/generate.py`; census baseline 88; gate below.
+    177 overfull boxes = main's 177; `python3 dashboard/generate.py`; census baseline 88;
+    GLOBAL-CFT GATE PASS on the branch (census 88 <= 88, AXIOM SWEEP 2779 decls / 99 sorryAx,
+    0 own-module warnings, 0 strict, pins OK).
+  - Sync: merged main @ b0c6a73 (gcft-239-second-inequality-artin-schreier + its reviewer sync merge
+    and ledger commit): clean auto-merge (gcft-239 edits SecondInequality/ArtinSchreier.lean,
+    content.tex in other nodes, TechDebt.md, upstream-suggestions.md, its task file); main's census
+    is 89, so the generated files were already right: after `lake build` on the merged tree,
+    `python3 dashboard/generate.py` and `--set-baseline` leave dashboard/SUMMARY.md and
+    scripts/.sorry-baseline unchanged (88 = main's 89 - 1). Final merged-tree validation:
+    GLOBAL-CFT GATE PASS (census 88 <= 88, AXIOM SWEEP 2803 decls / 99 sorryAx, 0 own-module
+    warnings with 83 notices, 0 strict, pins OK); `blueprint_dag_check.py --lean` OK; reviewer uses
+    walk 0 real unreachable pairs; `#print axioms` of the four names `[propext, Classical.choice,
+    Quot.sound]`.
+  - Reviewer follow-up (not done: statements are pinned): `#lint only unusedArguments` flags the
+    pinned `[IsGlobalField L]` of `inv_surjective_of_isCyclic` (the proof needs only
+    `IsGlobalField K`; no Lean consumer yet), as for gcft-262's archimedean `inv_inf`/`inv_res`
+    binders; the three helpers have no unused argument.
