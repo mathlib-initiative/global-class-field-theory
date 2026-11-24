@@ -28,7 +28,13 @@ This mirrors local-cft's units bridge `SeparableClosure.layerCohH2UnitsIso` line
 * `SeparableClosure.bijective_layerCoeffIdeleClassHom`,
   `SeparableClosure.bijective_quotientIdeleClassHom`: the coefficient inclusions are bijective
   (`C^V = C_{F_V}`).
-* `SeparableClosure.layerCohH2IdeleClassIso_inf`, `SeparableClosure.layerCohH2IdeleClassIso_res`.
+* `SeparableClosure.layerCohH2IdeleClassIso_inf`, `SeparableClosure.layerCohH2IdeleClassIso_res`:
+  the bridge carries `ClassFieldTheory.layerInf`, `ClassFieldTheory.layerRes` to the inflation and
+  restriction maps `IsGlobalField.IdeleClassGroup.galoisMap`; the squares of morphisms behind them,
+  `SeparableClosure.layerCohH2IdeleClassIso_inv_comp_layerInf`,
+  `SeparableClosure.layerCohH2IdeleClassIso_inv_comp_layerRes`, with their coefficient halves
+  `SeparableClosure.of_openNormalCore_map_map`, `SeparableClosure.of_openNormalCore_map_self` and
+  `IsGlobalField.IdeleClassGroup.map_self_apply` (`C_F → C_F` along the identity is the identity).
 * `SeparableClosure.isZero_layerCohH1_ideleClassRep`: axiom (I).
 
 ## Implementation notes
@@ -53,11 +59,23 @@ coefficient map is the inclusion of the `U`-layer: `U` acts trivially on it
 `G_K/U ≃* Gal(F_U/K)` is `σ|_{F_U}`, through which `σ` acts on the layer
 (`SeparableClosure.ideleClassRep_ρ_apply_of`), and `C_{F_U} → C_{F_W} → C` is the inclusion of the
 `U`-layer (`Module.DirectLimit.of_f`).
+Inflation and restriction, as for the units: each side of the squares
+`inf ∘ bridge⁻¹ = bridge⁻¹ ∘ inf` and `res ∘ bridge⁻¹ = bridge⁻¹ ∘ res` is the map induced by a
+composite pair (`groupCohomology.map_comp`), and the two pairs agree (`groupCohomology.map_congr`):
+the group maps by local-cft's `SeparableClosure.layerMulEquiv_mk_apply`, the coefficient maps
+because the open normal core of `W ≤ V` lies in that of `V` (inflation) and because the transition
+map `C_{F_W} → C_{F_W}` along the identity is the identity (restriction). The pointwise statements
+follow by local-cft's `ModuleCat.hom_apply_eq_of_inv_comp_eq`. The squares are separate lemmas whose
+statements take the instances of the tower `F_U ⊆ F_V ⊆ F_W` from proof terms
+(`SeparableClosure.isScalarTower_fixedField_fixedField`, ...): the pinned pointwise statements,
+whose `haveI`s and `galoisMap` instances are found by instance search, already cost about 108k
+(inflation) and 60k (restriction) of the default 200k heartbeats, which a theorem's statement and
+proof share; proved inline, the inflation square takes its theorem to the limit (196k measured).
 
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., Chapter VIII §1,
-  (8.1.12), (8.1.13)
+  (8.1.12), (8.1.13), (8.1.22)
 
 ## Tags
 
@@ -227,9 +245,113 @@ def quotientCohH2IdeleClassIso (U : OpenNormalSubgroup G_K) :
     (quotientIdeleClassHom K U) 2)
     (groupCohomology.isIso_map_of_mulEquiv _ _ (bijective_quotientIdeleClassHom K U) 2)).symm
 
+open Classical in
+/-- The layer coefficient inclusions are compatible with the transition maps: for open `W ≤ V`, the
+image in `C` of `x ∈ C_{F_V}` (through the layer of the open normal core of `V`) is the image of its
+image in `C_{F_W}` (through the layer of the open normal core of `W`). The core of `W` lies in that
+of `V` (Mathlib's `Subgroup.normalCore_mono`) and both elements are the image of `x` in the layer of
+the core of `W` (`IsGlobalField.IdeleClassGroup.map_comp`, `Module.DirectLimit.of_f`). (NSW VIII §1:
+`C^V ⊆ C^W` is `C_{F_V} ⊆ C_{F_W}`; the coefficient half of
+`SeparableClosure.layerCohH2IdeleClassIso_inv_comp_layerInf`.) -/
+-- blueprint: thm:layer-coeff-iso-inf-res
+theorem of_openNormalCore_map_map (V W : OpenSubgroup G_K) (hWV : W ≤ V)
+    (x : IsGlobalField.IdeleClassGroup (fixedField (V : Subgroup G_K))) :
+    letI := fixedFieldAlgebra K (show (W : Subgroup G_K) ≤ V from hWV)
+    letI := fixedFieldAlgebra K (openNormalCore_le K V)
+    letI := fixedFieldAlgebra K (openNormalCore_le K W)
+    haveI := finiteDimensional_fixedField_of_le K W hWV
+    haveI := finiteDimensional_fixedField_of_le K (openNormalCore K V).toOpenSubgroup
+      (openNormalCore_le K V)
+    haveI := finiteDimensional_fixedField_of_le K (openNormalCore K W).toOpenSubgroup
+      (openNormalCore_le K W)
+    Module.DirectLimit.of ℤ _ (ideleClassLayer K) (ideleClassTransition K)
+        (OrderDual.toDual (openNormalCore K W))
+        (Additive.ofMul (IsGlobalField.IdeleClassGroup.map (fixedField (W : Subgroup G_K))
+          (fixedField ((openNormalCore K W : OpenNormalSubgroup G_K) : Subgroup G_K))
+          (IsGlobalField.IdeleClassGroup.map (fixedField (V : Subgroup G_K))
+            (fixedField (W : Subgroup G_K)) x))) =
+      Module.DirectLimit.of ℤ _ (ideleClassLayer K) (ideleClassTransition K)
+        (OrderDual.toDual (openNormalCore K V))
+        (Additive.ofMul (IsGlobalField.IdeleClassGroup.map (fixedField (V : Subgroup G_K))
+          (fixedField ((openNormalCore K V : OpenNormalSubgroup G_K) : Subgroup G_K)) x)) := by
+  -- the open normal core of `W` lies in that of `V`
+  have h₁ : ((openNormalCore K W : OpenNormalSubgroup G_K) : Subgroup G_K) ≤
+      (openNormalCore K V : OpenNormalSubgroup G_K) :=
+    Subgroup.normalCore_mono hWV
+  have h₂ : ((openNormalCore K V : OpenNormalSubgroup G_K) : Subgroup G_K) ≤ V :=
+    openNormalCore_le K V
+  have h₃ : ((openNormalCore K W : OpenNormalSubgroup G_K) : Subgroup G_K) ≤ W :=
+    openNormalCore_le K W
+  let := fixedFieldAlgebra K (show (W : Subgroup G_K) ≤ V from hWV)
+  let := fixedFieldAlgebra K h₁
+  let := fixedFieldAlgebra K h₂
+  let := fixedFieldAlgebra K h₃
+  let := fixedFieldAlgebra K (h₁.trans h₂)
+  have := isScalarTower_fixedField_fixedField K hWV h₃
+  have := isScalarTower_fixedField_fixedField K h₂ h₁
+  have := finiteDimensional_fixedField_of_le K W hWV
+  have := finiteDimensional_fixedField_of_le K (openNormalCore K V).toOpenSubgroup h₂
+  have := finiteDimensional_fixedField_of_le K (openNormalCore K W).toOpenSubgroup h₃
+  have := finiteDimensional_fixedField_of_le K (openNormalCore K W).toOpenSubgroup h₁
+  have := finiteDimensional_fixedField_of_le K (openNormalCore K W).toOpenSubgroup (h₁.trans h₂)
+  -- both sides are the image of `x` in the layer of the open normal core of `W`
+  exact (congrArg _ (congrArg Additive.ofMul ((DFunLike.congr_fun
+    (IsGlobalField.IdeleClassGroup.map_comp (fixedField (V : Subgroup G_K))
+      (fixedField (W : Subgroup G_K))
+      (M := fixedField ((openNormalCore K W : OpenNormalSubgroup G_K) : Subgroup G_K))) x).trans
+    (DFunLike.congr_fun (IsGlobalField.IdeleClassGroup.map_comp (fixedField (V : Subgroup G_K))
+      (fixedField ((openNormalCore K V : OpenNormalSubgroup G_K) : Subgroup G_K))
+      (M := fixedField ((openNormalCore K W : OpenNormalSubgroup G_K) : Subgroup G_K)))
+        x).symm))).trans
+    (Module.DirectLimit.of_f (hij := OrderDual.toDual_le_toDual.2 fun _ hg => h₁ hg))
+
+/-- **The bridge and inflation, as a square of morphisms**: for open `W ≤ V ≤ U` normal in `U`,
+`inf ∘ bridge_V⁻¹ = bridge_W⁻¹ ∘ inf_{F_V/F_U → F_W/F_U}` on `H²(Gal(F_V/F_U), C_{F_V})`. Both
+composites are induced by compatible pairs over `U/W` (`groupCohomology.map_comp`): the group maps
+`U/W → Gal(F_V/F_U)` agree, both sending the class of `σ ∈ U` to `σ|_{F_V}` (local-cft's
+`SeparableClosure.layerMulEquiv_mk_apply`, Mathlib's `AlgEquiv.restrictNormal_commutes`), and the
+coefficient maps `C_{F_V} → C^W` agree (`SeparableClosure.of_openNormalCore_map_map`). (NSW VIII §1,
+implicit in (8.1.22). Mirrors the proof of local-cft's `SeparableClosure.layerCohH2UnitsIso_inf`.
+Stated with the instances of the tower `F_U ⊆ F_V ⊆ F_W` as `haveI`s whose types come from their
+proof terms, which keeps the statement cheap to elaborate.) -/
+-- blueprint: thm:layer-coeff-iso-inf-res
+theorem layerCohH2IdeleClassIso_inv_comp_layerInf (U V W : OpenSubgroup G_K) (hWV : W ≤ V)
+    (hVU : V ≤ U) [((V : Subgroup G_K).subgroupOf (U : Subgroup G_K)).Normal]
+    [((W : Subgroup G_K).subgroupOf (U : Subgroup G_K)).Normal] :
+    letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
+    letI := fixedFieldAlgebra K (show (W : Subgroup G_K) ≤ U from hWV.trans hVU)
+    letI := fixedFieldAlgebra K (show (W : Subgroup G_K) ≤ V from hWV)
+    haveI := isScalarTower_fixedField_fixedField K hVU hWV
+    haveI := (isGalois_fixedField_of_normal K U V hVU).2.to_normal
+    haveI := finiteDimensional_fixedField_of_le K W hWV
+    (layerCohH2IdeleClassIso K U V hVU).inv ≫ layerInf (ideleClassRep K) U V W hWV hVU =
+      IsGlobalField.IdeleClassGroup.galoisMap (fixedField (U : Subgroup G_K))
+        (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K))
+        (fixedField (W : Subgroup G_K)) 2 ≫
+        (layerCohH2IdeleClassIso K U W (hWV.trans hVU)).inv := by
+  refine ((groupCohomology.map_comp _ _ _ _ 2).symm.trans
+    (groupCohomology.map_congr ?_ ?_ 2)).trans (groupCohomology.map_comp _ _ _ _ 2)
+  · let := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
+    let := fixedFieldAlgebra K (show (W : Subgroup G_K) ≤ U from hWV.trans hVU)
+    let := fixedFieldAlgebra K (show (W : Subgroup G_K) ≤ V from hWV)
+    have := isScalarTower_fixedField_fixedField K hVU hWV
+    have := (isGalois_fixedField_of_normal K U V hVU).2.to_normal
+    -- the class of `σ ∈ U` goes to `σ|_{F_V}` both ways
+    refine QuotientGroup.monoidHom_ext _ (MonoidHom.ext fun σ => AlgEquiv.ext fun y =>
+      Subtype.ext ?_)
+    have h₁ := layerMulEquiv_mk_apply K U V hVU σ y
+    have h₂ := layerMulEquiv_mk_apply K U W (hWV.trans hVU) σ
+      (algebraMap (fixedField (V : Subgroup G_K)) (fixedField (W : Subgroup G_K)) y)
+    exact h₁.trans (h₂.symm.trans (congrArg Subtype.val
+      (AlgEquiv.restrictNormal_commutes _ (fixedField (V : Subgroup G_K)) y)).symm)
+  · exact LinearMap.ext fun y => Subtype.ext (of_openNormalCore_map_map K V W hWV y.toMul).symm
+
 /-- The layer bridge carries the inflation `ClassFieldTheory.layerInf` to the inflation
 `IsGlobalField.IdeleClassGroup.galoisMap` for `F_U ⊆ F_V ⊆ F_W`, for open `W ≤ V ≤ U` normal in
-`U`. (Mirrors local-cft's `SeparableClosure.layerCohH2UnitsIso_inf`.) -/
+`U` (`SeparableClosure.layerCohH2IdeleClassIso_inv_comp_layerInf` at a point, local-cft's
+`ModuleCat.hom_apply_eq_of_inv_comp_eq`). (NSW VIII §1, implicit in (8.1.22): with `C^V = C_{F_V}`
+the inflation maps of the class formation `C` are those of the `H²(Gal(F_V/F_U), C_{F_V})`. Mirrors
+local-cft's `SeparableClosure.layerCohH2UnitsIso_inf`.) -/
 -- blueprint: thm:layer-coeff-iso-inf-res
 theorem layerCohH2IdeleClassIso_inf (U V W : OpenSubgroup G_K) (hWV : W ≤ V) (hVU : V ≤ U)
     [((V : Subgroup G_K).subgroupOf (U : Subgroup G_K)).Normal]
@@ -250,12 +372,97 @@ theorem layerCohH2IdeleClassIso_inf (U V W : OpenSubgroup G_K) (hWV : W ≤ V) (
         (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K))
         (fixedField (W : Subgroup G_K)) 2).hom
         ((layerCohH2IdeleClassIso K U V hVU).hom.hom x) :=
-  sorry
+  ModuleCat.hom_apply_eq_of_inv_comp_eq _ _
+    (layerCohH2IdeleClassIso_inv_comp_layerInf K U V W hWV hVU) x
+
+/-- The transition map `C_F → C_F` along the identity of `F` is the identity: it is idempotent
+(`IsGlobalField.IdeleClassGroup.map_comp` for `F ⊆ F ⊆ F`) and injective
+(`IsGlobalField.IdeleClassGroup.map_injective`). (NSW VIII §1, implicit in `C = lim→ C_K`.) -/
+-- blueprint: thm:layer-coeff-iso-inf-res
+theorem _root_.IsGlobalField.IdeleClassGroup.map_self_apply {F : Type} [Field F]
+    [IsGlobalField F] (x : IsGlobalField.IdeleClassGroup F) :
+    IsGlobalField.IdeleClassGroup.map F F x = x :=
+  IsGlobalField.IdeleClassGroup.map_injective F F
+    (DFunLike.congr_fun (IsGlobalField.IdeleClassGroup.map_comp F F) x)
+
+open Classical in
+/-- The image in `C` of `x ∈ C_{F_W}`, through the layer of the open normal core of `W`, is that
+of its image under the transition map `C_{F_W} → C_{F_W}` along the identity
+(`IsGlobalField.IdeleClassGroup.map_self_apply`). (NSW VIII §1, implicit in `C = lim→ C_K`; the
+coefficient half of `SeparableClosure.layerCohH2IdeleClassIso_inv_comp_layerRes`.) -/
+-- blueprint: thm:layer-coeff-iso-inf-res
+theorem of_openNormalCore_map_self (W : OpenSubgroup G_K)
+    (x : IsGlobalField.IdeleClassGroup (fixedField (W : Subgroup G_K))) :
+    letI := fixedFieldAlgebra K (openNormalCore_le K W)
+    haveI := finiteDimensional_fixedField_of_le K (openNormalCore K W).toOpenSubgroup
+      (openNormalCore_le K W)
+    Module.DirectLimit.of ℤ _ (ideleClassLayer K) (ideleClassTransition K)
+        (OrderDual.toDual (openNormalCore K W))
+        (Additive.ofMul (IsGlobalField.IdeleClassGroup.map (fixedField (W : Subgroup G_K))
+          (fixedField ((openNormalCore K W : OpenNormalSubgroup G_K) : Subgroup G_K))
+          (IsGlobalField.IdeleClassGroup.map (fixedField (W : Subgroup G_K))
+            (fixedField (W : Subgroup G_K)) x))) =
+      Module.DirectLimit.of ℤ _ (ideleClassLayer K) (ideleClassTransition K)
+        (OrderDual.toDual (openNormalCore K W))
+        (Additive.ofMul (IsGlobalField.IdeleClassGroup.map (fixedField (W : Subgroup G_K))
+          (fixedField ((openNormalCore K W : OpenNormalSubgroup G_K) : Subgroup G_K)) x)) := by
+  let := fixedFieldAlgebra K (openNormalCore_le K W)
+  have := finiteDimensional_fixedField_of_le K (openNormalCore K W).toOpenSubgroup
+    (openNormalCore_le K W)
+  exact congrArg (fun z => Module.DirectLimit.of ℤ _ (ideleClassLayer K) (ideleClassTransition K)
+    (OrderDual.toDual (openNormalCore K W))
+    (Additive.ofMul (IsGlobalField.IdeleClassGroup.map (fixedField (W : Subgroup G_K))
+      (fixedField ((openNormalCore K W : OpenNormalSubgroup G_K) : Subgroup G_K)) z)))
+    (IsGlobalField.IdeleClassGroup.map_self_apply x)
+
+/-- **The bridge and restriction, as a square of morphisms**: for open `W ≤ V ≤ U` with `V, W`
+normal in `U` and `W` normal in `V`,
+`res ∘ bridge_{U/W}⁻¹ = bridge_{V/W}⁻¹ ∘ res_{F_W/F_U → F_W/F_V}` on `H²(Gal(F_W/F_U), C_{F_W})`.
+Both composites are induced by compatible pairs over `V/W` (`groupCohomology.map_comp`): the group
+maps `V/W → Gal(F_W/F_U)` agree, both sending the class of `σ ∈ V` to `σ|_{F_W}` (local-cft's
+`SeparableClosure.layerMulEquiv_mk_apply`, Mathlib's `AlgEquiv.restrictNormal_commutes`), and the
+coefficient maps `C_{F_W} → C^W` agree (`SeparableClosure.of_openNormalCore_map_self`). (NSW VIII
+§1, implicit in (8.1.22). Mirrors the proof of local-cft's
+`SeparableClosure.layerCohH2UnitsIso_res`; instances as in
+`SeparableClosure.layerCohH2IdeleClassIso_inv_comp_layerInf`.) -/
+-- blueprint: thm:layer-coeff-iso-inf-res
+theorem layerCohH2IdeleClassIso_inv_comp_layerRes (U V W : OpenSubgroup G_K) (hWV : W ≤ V)
+    (hVU : V ≤ U) [((V : Subgroup G_K).subgroupOf (U : Subgroup G_K)).Normal]
+    [((W : Subgroup G_K).subgroupOf (U : Subgroup G_K)).Normal]
+    [((W : Subgroup G_K).subgroupOf (V : Subgroup G_K)).Normal] :
+    letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
+    letI := fixedFieldAlgebra K (show (W : Subgroup G_K) ≤ U from hWV.trans hVU)
+    letI := fixedFieldAlgebra K (show (W : Subgroup G_K) ≤ V from hWV)
+    haveI := isScalarTower_fixedField_fixedField K hVU hWV
+    haveI := (isGalois_fixedField_of_normal K U W (hWV.trans hVU)).2.to_normal
+    (layerCohH2IdeleClassIso K U W (hWV.trans hVU)).inv ≫
+        layerRes (ideleClassRep K) U V W hWV hVU =
+      IsGlobalField.IdeleClassGroup.galoisMap (fixedField (U : Subgroup G_K))
+        (fixedField (V : Subgroup G_K)) (fixedField (W : Subgroup G_K))
+        (fixedField (W : Subgroup G_K)) 2 ≫ (layerCohH2IdeleClassIso K V W hWV).inv := by
+  refine ((groupCohomology.map_comp _ _ _ _ 2).symm.trans
+    (groupCohomology.map_congr ?_ ?_ 2)).trans (groupCohomology.map_comp _ _ _ _ 2)
+  · let := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
+    let := fixedFieldAlgebra K (show (W : Subgroup G_K) ≤ U from hWV.trans hVU)
+    let := fixedFieldAlgebra K (show (W : Subgroup G_K) ≤ V from hWV)
+    have := isScalarTower_fixedField_fixedField K hVU hWV
+    have := (isGalois_fixedField_of_normal K U W (hWV.trans hVU)).2.to_normal
+    -- the class of `σ ∈ V` goes to `σ|_{F_W}` both ways
+    refine QuotientGroup.monoidHom_ext _ (MonoidHom.ext fun σ => AlgEquiv.ext fun y =>
+      Subtype.ext ?_)
+    have h₁ := layerMulEquiv_mk_apply K U W (hWV.trans hVU) ⟨σ.val, hVU σ.property⟩ y
+    have h₂ := layerMulEquiv_mk_apply K V W hWV σ y
+    exact h₁.trans (h₂.symm.trans (congrArg Subtype.val (AlgEquiv.restrictNormal_commutes
+      (AlgEquiv.restrictScalars (fixedField (U : Subgroup G_K))
+        (layerMulEquiv K V W hWV (QuotientGroup.mk σ))) (fixedField (W : Subgroup G_K)) y)).symm)
+  · exact LinearMap.ext fun y => Subtype.ext (of_openNormalCore_map_self K W y.toMul).symm
 
 /-- The layer bridge carries the restriction `ClassFieldTheory.layerRes` to the restriction
 `IsGlobalField.IdeleClassGroup.galoisMap` for `F_U ⊆ F_V ⊆ F_W`, for open `W ≤ V ≤ U` with `V, W`
-normal in `U` and `W` normal in `V`. (Mirrors local-cft's
-`SeparableClosure.layerCohH2UnitsIso_res`.) -/
+normal in `U` and `W` normal in `V` (`SeparableClosure.layerCohH2IdeleClassIso_inv_comp_layerRes`
+at a point, local-cft's `ModuleCat.hom_apply_eq_of_inv_comp_eq`). (NSW VIII §1, implicit in
+(8.1.22): with `C^W = C_{F_W}` the restriction maps of the class formation `C` are those of the
+`H²(Gal(F_W/F_U), C_{F_W})`. Mirrors local-cft's `SeparableClosure.layerCohH2UnitsIso_res`.) -/
 -- blueprint: thm:layer-coeff-iso-inf-res
 theorem layerCohH2IdeleClassIso_res (U V W : OpenSubgroup G_K) (hWV : W ≤ V) (hVU : V ≤ U)
     [((V : Subgroup G_K).subgroupOf (U : Subgroup G_K)).Normal]
@@ -274,7 +481,8 @@ theorem layerCohH2IdeleClassIso_res (U V W : OpenSubgroup G_K) (hWV : W ≤ V) (
         (fixedField (V : Subgroup G_K)) (fixedField (W : Subgroup G_K))
         (fixedField (W : Subgroup G_K)) 2).hom
         ((layerCohH2IdeleClassIso K U W (hWV.trans hVU)).hom.hom x) :=
-  sorry
+  ModuleCat.hom_apply_eq_of_inv_comp_eq _ _
+    (layerCohH2IdeleClassIso_inv_comp_layerRes K U V W hWV hVU) x
 
 /-- **Axiom (I)**: `Ĥ¹(U/V, C^V) = 0` for open `V ⊴ U` (`H¹(Gal(F_V/F_U), C_{F_V}) = 0` and the
 degree-one bridge). (NSW (8.1.12), (8.1.13).) -/
