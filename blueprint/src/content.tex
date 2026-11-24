@@ -4406,6 +4406,7 @@ primality of $p$ gives $[M:K]=p$ and the cyclicity of $M/K$.
 \begin{theorem}[The norm index of the full Kummer extension]
 \label{thm:kummer-norm-group}
 \lean{IsGlobalField.IdeleClassGroup.index_le_of_kummer,
+  IsGlobalField.IdeleClassGroup.index_range_norm_mul_pow_dvd_relIndex,
   LocalField.isUnramified_of_galResidueHom_injective,
   LocalField.isUnramified_of_forall_pow_eq_of_adjoin_eq_top,
   IsGlobalField.Place.adjoin_image_algebraMap_eq_top,
@@ -4432,7 +4433,12 @@ On the way:
     place $v$ with $v(n)=1$ and $\Delta\subseteq\OO_v^\times K^{\times n}$ is unramified in $M$; with the
     bookkeeping lemma \texttt{FinitePlace.unitsMap\_algebraMap\_mem\_sup\_range\_powMonoidHom};
   \item \texttt{Place.range\_powMonoidHom\_le\_range\_unitsMap\_norm}: if $L/K$ is finite Galois of
-    exponent dividing $n$, then $K_v^{\times n}\subseteq N_{L_w/K_v}L_w^\times$ at every place.
+    exponent dividing $n$, then $K_v^{\times n}\subseteq N_{L_w/K_v}L_w^\times$ at every place;
+  \item \texttt{IdeleClassGroup.index\_range\_norm\_mul\_pow\_dvd\_relIndex} (the index computation): for
+    $L/K$ finite, $\mu_n\subseteq K$, a finite nonempty set $S\supseteq\Sinf$ of places with
+    $J_K=K^\times J_{K,S}$ and a subgroup $E\le J_{K,S}$ of norms from $J_L$ with
+    $K_S^\times\cap E=K_S^{\times n}$, $[C_K:N_{L/K}C_L]\cdot n^{\#S}$ divides $[J_{K,S}:E]$; it is shared with
+    Theorem~\ref{thm:second-inequality-kummer}.
 \end{itemize}
 \end{theorem}
 \begin{proof}
@@ -4472,7 +4478,9 @@ $[J_{K,S}:E_SK_S^\times]$ ($K^\times\cap J_{K,S}=K_S^\times$, Definition~\ref{de
 $[J_{K,S}:E_S]=[J_{K,S}:E_SK_S^\times]\,[K_S^\times:K_S^\times\cap E_S]$ with $[J_{K,S}:E_S]=p^{2s}$
 (Theorem~\ref{thm:s-ideles-pow-index}) and $K_S^\times\cap E_S=K_S^{\times p}$
 (Theorem~\ref{thm:chevalley-units-intersection}) of index $p^s$ in $K_S^\times$
-(Definition~\ref{def:second-inequality-setup}). The two local lemmas on unramified extensions are not in NSW;
+(Definition~\ref{def:second-inequality-setup}). This count, for any subgroup $E\le J_{K,S}$ of norms with
+$K_S^\times\cap E=K_S^{\times n}$, is the last lemma on the way: $[C_K:N_{L/K}C_L]$ divides
+$[J_{K,S}:EK_S^\times]=[J_{K,S}:E]/n^{\#S}$. The two local lemmas on unramified extensions are not in NSW;
 they are dependency-change candidates for local-cft (next to its one-generator criterion).
 \end{proof}
 
@@ -4614,8 +4622,8 @@ On the way, not in NSW:
 \begin{proof}
 \leanok
 \uses{thm:idele-class-finite-index-S, thm:chevalley-intersection, thm:s-ideles-pow-index, thm:s-unit-theorem,
-  thm:kummer-galois-abelian, def:kummer-pairing, thm:finite-ext-global, thm:global-valuation-subring-dvr,
-  def:s-ideles, thm:ideles-union-s-ideles, def:approximation-mathlib}
+  thm:kummer-norm-group, thm:kummer-galois-abelian, def:kummer-pairing, thm:finite-ext-global,
+  thm:global-valuation-subring-dvr, def:s-ideles, thm:ideles-union-s-ideles, def:approximation-mathlib}
 $L=K(a^{1/p})$ (Definition~\ref{def:kummer-cyclic}). Choose $S$ as in Definition~\ref{def:second-inequality-setup}
 and containing the finitely many places with $v(a)\ne0$ (enlarging $S$ keeps $J_K=K^\times J_{K,S}$,
 Theorem~\ref{thm:idele-class-finite-index-S}), so that $a\in K_S^\times$ and $L\subseteq T$; $s=\#S$. Take $S'$
@@ -4643,15 +4651,16 @@ $L'$, an intermediate field of $T/K$, is $K$-isomorphic to $L$, hence Galois and
 (Theorem~\ref{thm:finite-ext-global} makes it a global field), and $N_{L/K}C_L=N_{L'/K}C_{L'}$ by the first lemma
 on the way in both directions: for $M$ an $L$-algebra through the embedding, $N_{M/K}=N_{L/K}\circ N_{M/L}$
 (Definition~\ref{def:idele-norm-map}). For $L'$ and the places $S'$ of Theorem~\ref{thm:chevalley-places} the
-index computation above is the third lemma on the way, in the form: the image of $DK^\times$ in $C_K$ lies in
-$N_{L'/K}C_{L'}$, and its index $[J_K:DK^\times]=[J_{K,S\cup S'}:J_{K,S\cup S'}\cap DK^\times]$ divides
-$[J_{K,S\cup S'}:DK^\times_{S\cup S'}]=[J_{K,S\cup S'}:D]/[K^\times_{S\cup S'}:K^\times_{S\cup S'}\cap D]=p^{2s}/p^{2s-1}$
-(Definitions~\ref{def:s-ideles} and~\ref{def:s-units}, Theorem~\ref{thm:ideles-union-s-ideles}); here
+index computation above is the third lemma on the way, an instance of the last lemma on the way of
+Theorem~\ref{thm:kummer-norm-group} for $E=D$ and the places $S\cup S'$: $D$ consists
+of norms from $J_{L'}$ (Theorem~\ref{thm:chevalley-intersection}(a)) and $K^\times_{S\cup S'}\cap D=
+(K^\times_{S\cup S'})^p$ (Theorem~\ref{thm:chevalley-intersection}(c)), so $[C_K:N_{L'/K}C_{L'}]\cdot p^{\#(S\cup S')}$
+divides $[J_{K,S\cup S'}:D]$, with $J_K=K^\times J_{K,S\cup S'}$ (Theorem~\ref{thm:idele-class-finite-index-S},
+Definition~\ref{def:s-ideles}, Theorem~\ref{thm:ideles-union-s-ideles}) and $\#(S\cup S')=2s-1$; here
 $[J_{K,S\cup S'}:D]=\prod_{v\in S}[K_v^\times:K_v^{\times p}]$ by the first lemma of
 Theorem~\ref{thm:s-ideles-pow-index} for the places $S\subseteq S\cup S'$, the product being $p^{2s}$ as computed
-there, and $[K^\times_{S\cup S'}:(K^\times_{S\cup S'})^p]=p^{\#(S\cup S')}$
-(Definition~\ref{def:second-inequality-setup}). Deviation from the sketch: $L$ is an abstract extension of $K$, so
-it is first moved into $T$ by a $K$-embedding.
+there. Deviation from the sketch: $L$ is an abstract extension of $K$, so it is first moved into $T$ by a
+$K$-embedding.
 \end{proof}
 
 \begin{theorem}[The second inequality, Artin--Schreier case]
