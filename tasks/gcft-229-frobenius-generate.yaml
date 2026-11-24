@@ -125,8 +125,9 @@ notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
 
-  gcft-229 worker (2026-11-24, on main @c9e60e0; synced with main @71bffc3 at the end): DONE — the listed sorry is
-  gone, axiom-clean; census 104 -> 103 on the branch, 102 on the merged tree (= main's 103 - 1, the target -1).
+  gcft-229 worker (2026-11-24, on main @c9e60e0; synced with main @71bffc3 and then @f515167 at the end): DONE — the
+  listed sorry is gone, axiom-clean; census 104 -> 103 on the branch, 101 on the final merged tree (= main's 102 - 1,
+  the target -1).
   Signature of `IsGlobalField.closure_frobenius_eq_top` byte-identical to the scaffold's (only the body `sorry`
   replaced). Proof = the blueprint route, with the cyclic subextension taken directly:
   - group theory: if the Frobenii outside `T` generated `H ≠ ⊤`, a coatom `H' ≥ H` (finite subgroup lattice,
@@ -194,14 +195,16 @@ notes: |
     (gcft-113/173/175/201/205's declarations are no longer sorried after the pin bump), hence `\leanok` now.
   - Debt: 0 strict added; 0 soft added (the three `convert`s of the first proof were retired in `47230a5`, the
     dashboard's `change (soft)` row = main's 4); no marker touched, no `set_option`.
-  Validation (final merged tree, HEAD = main @71bffc3 + this task): `lake build` green (11108 jobs, 0 own-module
-  warnings); `#print axioms` (scratch) clean for all 9; `#lint in GlobalClassFieldTheory` 14 findings, all
-  pre-existing in other modules (none in Chevalley); `blueprint_dag_check.py` OK and `--lean` OK (1350 `\leanok`
-  names = 295 reused + 1055 in-repo; the info line's 4 ready-for-`\leanok` nodes = main's, none this task's);
+  Validation (final merged tree, HEAD = main @f515167 + this task; second sync merge `d2424d8`, no conflict, the
+  two generated files regenerated there: both sides had moved the census 103 -> 102): `lake build` green (11108 jobs,
+  0 own-module warnings); `#print axioms` (scratch) clean for all 9; `#lint in GlobalClassFieldTheory` 14 findings,
+  all pre-existing in other modules (none in Chevalley); `blueprint_dag_check.py` OK and `--lean` OK (1355 `\leanok`
+  names = 295 reused + 1060 in-repo; the info line's 4 ready-for-`\leanok` nodes = main's, none this task's);
   `blueprint_uses_walk.py`: 6 unreachable pairs, all aux-cache artifacts (0 real) = main's (the FAIL line is main's:
-  3 upstream `\lean{}` names unknown to the probe); blueprint PDF (`latexmk -pdf print.tex` on a copy of
-  `blueprint/src`) 81 pages, 0 undefined references, 177 overfull boxes = main's (branch before the sync: 79 pages,
-  176 = main@c9e60e0's); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 102 <= 102, dashboard
-  fresh, aggregator OK, AXIOM SWEEP 2712 project decls / 112 sorryAx, anchoring OK, naming lint OK, 0 own-module
-  warnings (96 sorry notices), 0 strict, pins OK); before the sync (branch @481f3f4 on main @c9e60e0) also PASS
-  (census 103 <= 103, AXIOM SWEEP 2707 / 113).
+  3 upstream `\lean{}` names unknown to the probe), and 0 unreachable / unanchored hits for the 9 names; blueprint
+  PDF (`latexmk -pdf print.tex` on a copy of `blueprint/src`) 82 pages, 0 undefined references, 177 overfull boxes =
+  main's (main @f515167: 81 pages, 177; the branch before the syncs: 79 pages, 176 = main @c9e60e0's); `bash
+  scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 101 <= 101, dashboard fresh, aggregator OK, AXIOM SWEEP
+  2717 project decls / 111 sorryAx, anchoring OK, naming lint OK, 0 own-module warnings (95 sorry notices), 0
+  strict, pins OK); earlier also PASS on the first merged tree (main @71bffc3: census 102 <= 102, AXIOM SWEEP 2712 /
+  112) and on the branch before the syncs (@481f3f4 on main @c9e60e0: census 103 <= 103, AXIOM SWEEP 2707 / 113).
