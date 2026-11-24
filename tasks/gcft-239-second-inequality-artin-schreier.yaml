@@ -334,9 +334,79 @@ notes: |
      Riemann-Roch; its only input outside the stack is (U).
   Q8 Can the global duality (B) be replaced by an exact count of global AS classes of bounded
      conductor obtained from the adelic compactness this repo already has (no Riemann-Roch)?
-     status: open.
+     status: SETTLED.
+     Finding: YES; Q4's claim that (B) needs Riemann's inequality / Weil duality is withdrawn.
+     Only "H^1(D) = 0 for D large" is needed, and the compactness of A_K/K
+     (IsGlobalField.AdeleRing.compactSpace_quotient, proved) gives it. For a finitely supported
+     divisor D put A(D) = {a in A_K : ord_v(a_v) >= -D(v) for all v} (open: a translate of the
+     open integral adeles) and L(D) = K cap A(D) (finite: K discrete, A(D) compact).
+     (a) H^1 vanishing: A_K/(K + A(0)) is finite (an open subgroup of the compact A_K/K has
+         finite index); its finitely many classes have representatives in some A(D_0),
+         D_0 >= 0, so A_K = K + A(D) for every D >= D_0.
+     (b) Index formula: for D_0 <= D' <= D, [L(D) : L(D')] = [A(D) : A(D')] =
+         prod_v [pi_v^-D(v) O_v : pi_v^-D'(v) O_v] (the sequence
+         0 -> L(D') -> L(D) -> A(D)/A(D') -> A_K/(K + A(D')) = 0).
+     (c) AS classes of bounded conductor: for S containing supp D_0 and m : S -> N_{>=1} with
+         floor((m_v - 1)/p) >= D_0(v), let V_{S,m} = {b in K : b in pi_v^-(m_v-1) O_v +
+         wp(K_v) for v in S, b in O_v + wp(K_v) for v notin S} / wp(K) (global AS classes
+         unramified outside S, of conductor <= m_v at v in S), D_m = sum (m_v - 1) v,
+         D'_m = sum floor((m_v - 1)/p) v. Then V_{S,m} = L(D_m) / wp(L(D'_m)): every class has
+         a representative in L(D_m) (the local wp-corrections form an adele
+         e = e_0 + e_1, e_0 in K, e_1 in A(D'_m) by (a), and wp(A(D'_m)) is inside A(D_m)),
+         and L(D_m) cap wp(K) = wp(L(D'_m)) (ord_v(wp e) = p ord_v(e) when ord_v(e) < 0).
+         As ker(wp) = F_p, #V_{S,m} = p prod_{v in S} [pi_v^-(m_v-1) O_v :
+         pi_v^-floor((m_v-1)/p) O_v].
+     (d) Locally, Loc_{<=m}(v) = (pi_v^-(m-1) O_v + wp(K_v)) / wp(K_v) has order
+         p [pi_v^-(m-1) O_v : pi_v^-floor((m-1)/p) O_v] (Hensel: wp(m_v) = m_v, local-cft's
+         exists_pow_sub_eq_of_valuation_lt_one, and wp^-1(m_v) = F_p + m_v). Hence the exact
+         relation #V_{S,m} * p^(#S - 1) = prod_{v in S} #Loc_{<=m_v}(v).
+     (e) Local duality: the pairing K_v^x / U_v^(m) K_v^(x p) x Loc_{<=m}(v) -> F_p,
+         (x, b) -> [b, x)_v, is perfect: this is the counting inside local-cft's
+         containsNormSubgroup_of_index_eq_charP_of_denseRange
+         (index_higherUnitGroup_sup_le plus the injectivity of b -> [b, .)), to be stated as a
+         lemma.
   Q9 The assembly with (A) and the count: does the AS form of Chevalley's count close?
-     status: open.
+     status: SETTLED.
+     Finding: YES (checked on paper step by step). L = K(gamma), wp(gamma) = a (proved in
+     session 1). Choose S finite with J_K = K^x J_{K,S} (thm:idele-class-finite-index-S),
+     a in O_v for v notin S, supp D_0 inside S, and m with m_v - 1 >= -ord_v(a) and
+     floor((m_v - 1)/p) >= D_0(v). V = V_{S,m} contains [a]; r = dim V;
+     W_m = prod_{v in S} Loc_{<=m_v}(v); Q_m = prod_{v in S} K_v^x / U_v^(m_v) K_v^(x p),
+     the dual of W_m by Q8 (e).
+     (G-inj) V -> W_m is injective: a class split at S and unramified outside S gives an
+       extension M with N C_M = C_K (idele norm criterion thm:idele-norm-image and
+       J_K = K^x J_{K,S}), so M = K (thm:first-inequality-corollaries).
+     (S') tau_v([b]) := [b, pi_v)_v = Tr_{k_v/F_p}(b mod v) for v notin S. The tau_v with
+       tau_v([a]) = 0 (v split in L) span Ann([a]) in V^dual: otherwise some [b] notin F_p[a]
+       has tau_v(b) = 0 at every split v; then every Frobenius of M = L(wp^-1 b)/L at a place
+       outside S is trivial (tau_v(b) over a split v; over an inert v the residue extension
+       has degree p and Tr_{k_w/F_p} vanishes on k_v), so M = L (thm:frobenius-generate,
+       gcft-229) and b in wp(L) cap K = F_p a + wp(K). Take S' = {v_1, ..., v_(r-1)} with the
+       tau_(v_i) a basis of Ann([a]).
+     D' := prod_{v in S} U_v^(m_v) K_v^(x p) x prod_{v in S'} K_v^x x prod_rest O_v^x lies in
+       N_{L/K} J_L (conductor bound and kernel = norm group at S; split at S'; unramified
+       elsewhere), and [J_K : K^x D'] = [Q_m : image of K^x_{S u S'}] =
+       #Ann_{W_m}(K^x_{S u S'}) (J_K = K^x J_{K,S u S'}; duality).
+     (Delta) An S-unit z lying in U_v^(m_v) K_v^(x p) for all v in S is in (K_S^x)^p: for every
+       m' >= m the functional (c_v) -> sum_{v in S} [c_v, z)_v on W_{m'} kills W_m (conductor
+       bound) and diag V_{S,m'} ((A)), and these span W_{m'} by the count
+       (#V_{S,m'} #W_m / #V_{S,m} = #W_{m'}, as diag V_{S,m'} cap W_m = diag V_{S,m}); so
+       z is in the intersection of the U_v^(m') K_v^(x p), which is K_v^(x p), for v in S; the
+       same with S u {v_0} and m_(v_0) = 1 (units lie in U^(1) K^(x p)) gives z in
+       K_(v_0)^(x p) for every v_0; and an element which is a p-th power at every place is a
+       global p-th power ([K : K^p] = p: if z notin K^p then K = K^p(z), and a uniformiser t
+       at one place would be a p-th power there).
+     (R = V) R := Ann_{W_m}(K_S^x) equals diag V: diag V is inside R by (A), and
+       #R = #W_m / [K_S^x : K_S^x cap prod U^(m_v) K_v^(x p)] = #W_m / p^(#S - 1) by (Delta)
+       and the S-unit theorem (thm:ff-units; torsion of order prime to p) = #V by Q8 (d).
+     (Ann) Ann_{W_m}(K^x_{S u S'}) is inside diag(F_p [a]): an element is diag [b], [b] in V,
+       by (R = V); for y in K^x with ord_(v_j)(y) = delta_ij on S' and ord_v(y) = 0 outside
+       S u S' (J_K = K^x J_{K,S}), (A) gives tau_(v_i)(b) = -sum_{v in S} [b, y)_v = 0, so
+       [b] in F_p [a].
+     Hence [C_K : N_{L/K} C_L] <= [J_K : K^x D'] <= p. Inputs: (A) (Q7), the count (Q8), the
+     S-unit theorem, J_K = K^x J_{K,S}, the idele norm criterion, the first inequality,
+     Frobenius generation (gcft-229, complete), local-cft's local AS toolkit. No residues, no
+     Riemann-Roch.
   Q10 What remains, which local CFT compatibility is a dependency-change candidate, and the
      decomposition into follow-up work. status: open.
   Q11 What landed in Lean this session. status: open.
