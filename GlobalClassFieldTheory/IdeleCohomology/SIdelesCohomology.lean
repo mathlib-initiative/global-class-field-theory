@@ -1275,7 +1275,8 @@ theorem _root_.TateCohomology.tateCohomologyCoindIsoOfInjective_hom_comp_isoGrou
   rw [h₁, reassoc_of% h₂,
     TateCohomology.tateCohomologyFintypeIso_hom_comp_isoGroupCohomology_assoc,
     ← (TateCohomology.isoGroupCohomology n).hom.naturality_assoc]
-  -- `sh = groupCohomology.coindIso` and `groupCohomology.mapIso e.symm` is `map e`, by definition
+  -- `sh = groupCohomology.coindIso`, and `(groupCohomology.mapIso e.symm 1 _ n).hom` is
+  -- `groupCohomology.map e` with the identity on `A`: both by definition
   rfl
 
 variable {K L} in
