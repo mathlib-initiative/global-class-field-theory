@@ -1,12 +1,17 @@
 schema_version: "1"
 id: gcft-210-first-inequality
 title: "Ch4 First inequality: The first inequality: n ∣ #Ĥ⁰(G, C_L), [C_K : N C_L] ≥ n"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-209-herbrand-idele-class
   - gcft-180-idele-norm-map
   - gcft-167-idele-class-invariants
+  - gcft-163-idele-galois-action-classes
+  - gcft-161-adele-map
+  - gcft-202-herbrand-s-ideles
+  - gcft-240-idele-class-base-change
+  - gcft-291-idele-class-transition
 summary: >
   Prove `finrank_dvd_natCard_tateCohomology_zero` and `finrank_le_index_norm`.
 description: |
@@ -83,3 +88,78 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  gcft-210 worker (2026-11-24, on main @1fcecb5; synced with main @32d5bf2): DONE — both listed sorries are gone,
+  axiom-clean; census 116 -> 114 on the branch (-2, the target), 115 -> 113 on the merged tree. Signatures of
+  `IsGlobalField.IdeleClassGroup.finrank_dvd_natCard_tateCohomology_zero` and `finrank_le_index_norm` byte-identical to
+  the scaffold's; proof along the blueprint sketch (`#Ĥ⁰ = n · #Ĥ⁻¹`,
+  `Ĥ⁰(G, C_L) = C_L^G / N_G C_L = C_K / N_{L/K} C_L`):
+  - `finrank_dvd_natCard_tateCohomology_zero`: gcft-209's `herbrandG_eq_finrank` read through gcft-202's
+    `groupCohomology.herbrandG_eq_natCard_div_natCard` (it bridges CFT_clean's `Fintype.ofFinite` and Mathlib's
+    `AlgEquiv.fintype`): `#Ĥ⁰ / #Ĥ⁻¹ = n` in `ℚ` (under `let := IsCyclic.commGroup`, rem:lean-conventions 12,
+    restated by a `have … := …` type ascription); the quotient is nonzero, so `#Ĥ⁻¹ ≠ 0` (`div_ne_zero_iff`) and
+    `#Ĥ⁰ = n · #Ĥ⁻¹` (`div_eq_iff`, `exact_mod_cast`).
+  - `finrank_le_index_norm`: `[C_K : N_{L/K} C_L] = #Ĥ⁰(G, C_L)` (new helper below), `n ∣ #Ĥ⁰` and `#Ĥ⁰ ≠ 0` (the
+    numerator of the nonzero `#Ĥ⁰ / #Ĥ⁻¹ = n`), `Nat.le_of_dvd`.
+  - New sorry-free helper `IsGlobalField.IdeleClassGroup.natCard_tateCohomology_zero` (every finite Galois `L / K`, not
+    only cyclic): `#Ĥ⁰(G, C_L) = (IdeleClassGroup.norm K L).range.index`. CFT_clean's `Ĥ⁰(G, A) ≅ A^G / N_G A`
+    (`TateCohomology.tateCohomologyIsoNormQuotient ≪≫ cokernelTateToNorm0 ≪≫ ModuleCat.cokernelIsoRangeQuotient`, the
+    chain of `Archimedean/Basic.lean`), after a `Subsingleton.elim` rewrite of the `Fintype` instance; then gcft-167's
+    `galRepInvariantsEquiv` carries the norm image onto `N_{L/K} C_L` (`he`: it maps `N_G (mk a)` to `N_{L/K} a`, via
+    CFT_clean's `normCoinvariantsToInvariants_coinvariantsMk`, Mathlib's `Representation.norm_ofMulDistribMulAction_eq`,
+    `galRepInvariantsEquiv_symm_apply` by defeq), `AddSubgroup.index_map_equiv`, `Subgroup.index_toAddSubgroup`.
+    Reusable by gcft-243's `index_norm_eq_finrank_of_isCyclic` (`[C_K : N C_L] = #Ĥ⁰ = n`).
+  - New sorry-free helper `IsGlobalField.IdeleClassGroup.map_norm_eq_prod_automorphisms` (finite Galois, any `Fintype`
+    instance): `map K L (norm K L x) = ∏ σ, σ • x`, the idèle-class analogue of Mathlib's
+    `Algebra.norm_eq_prod_automorphisms`: gcft-240's corestriction formula `IdeleClassGroup.norm_map_eq_prod_smul` for
+    `K' = L` (`T = univ`, a left transversal of the trivial `Gal(L/L)` by `Subgroup.isComplement_univ_left`) and
+    `map L L = id` (gcft-291's `map_comp` + `map_injective`, gcft-296's argument for `map_self_apply`, which lives
+    downstream in `FormationModule/Layers.lean`).
+  - MOVE (the one structural change): `norm_map_eq_prod_smul` lived in `SecondInequality/Basic.lean`, which sits
+    DOWNSTREAM of `FirstInequality/Basic.lean` (`Chevalley` and `ArtinSchreier` import it), so it could not be
+    imported without a cycle, and re-proving it here would have duplicated its density argument and continuity lemmas.
+    The whole node `thm:idele-class-base-change` (10 declarations, sorry-free, 0 debt markers, `\leanok` since
+    gcft-240) moves VERBATIM (the 265-line block is byte-identical, `diff` checked) to the new module
+    `GlobalClassFieldTheory/IdeleCohomology/BaseChange.lean` (imports `IdeleCohomology.GaloisAction` only; module
+    docstring = the base-change parts of the old one + the provenance), publicly imported by
+    `FirstInequality/Basic.lean` and so reaching `SecondInequality/Basic.lean` (whose docstring now says so; Main
+    definitions: none). Precedent: gcft-291 moved `thm:idele-class-quotient-invariants`' five equivariance lemmas from
+    `Cohomology/H1Trivial.lean` to `GaloisAction.lean` the same way. Aggregator += the module.
+    `FormationModule/IdeleClassRep.lean`'s proof-only import narrowed from `SecondInequality.Basic` to
+    `IdeleCohomology.BaseChange` (its docstring named the former as the home of `restrictScalars_smul`; builds green).
+    No statement or proof of the moved node changed; no blueprint change for it. Open tasks on
+    `SecondInequality/Basic.lean` (gcft-241/242/243) see only their sorried theorems there now; the removed block is
+    above them (no shared hunk).
+  - Blueprint `thm:first-inequality`: `\leanok` (statement + proof); `\lean{}` += the 2 helpers (4 names); statement
+    text += the two helper facts (NSW I §2, VIII §1); proof text expanded (the Herbrand step, the corestriction for
+    `K' = L`, `Ĥ⁰ = A^G/N_G A`, the invariants iso). `\uses` audited against the kernel (`blueprint_uses_walk.py
+    --decl` on the 4 names): statement `\uses{thm:herbrand-idele-class, def:idele-norm-map, thm:idele-class-invariants}`
+    -> `\uses{def:idele-galois-action, def:idele-norm-map, def:adele-map}` = the statements' carriers (`galRep`,
+    `instMulDistribMulAction`, `norm`, `IdeleClassGroup.map`; the first and last reachable-only before, `direct` now);
+    proof `\uses{thm:herbrand-idele-class, thm:idele-class-invariants}` (moved from the statement, gcft-209's
+    convention) `+ {thm:herbrand-s-ideles, thm:idele-class-base-change, def:idele-class-transition, def:tate-toolkit}`
+    (`herbrandG_eq_natCard_div_natCard` reachable-only before; `norm_map_eq_prod_smul`, `map_comp`, `map_injective`
+    UNREACHABLE before — the walk's 2 real pairs, now 0; CFT_clean's Tate iso, upstream). The remaining hits
+    (`IsGlobalField`, `IdeleClassGroup`, `IdeleGroup`, `AdeleRing`, `principalSubgroup`) are definitional carriers,
+    reachable-only, as at gcft-209. Deep walk: the one remaining pair of this node is `def:units-layer-bridge` via
+    CFT_clean's `classInv` (the domain type of `galRepInvariantsEquiv`), the pattern main's own
+    `thm:idele-class-invariants` / `thm:idele-invariants` pairs show — not added (it is an anchor artifact of
+    `classInv`, not a mathematical dependency). The union of the edges only grows; `depends_on` += the owners of the new
+    edges: gcft-163 (`galRep`), gcft-161 (`IdeleClassGroup.map`), gcft-202, gcft-240, gcft-291 (all complete).
+  - Pending upstream: none reached — `#print axioms` of the 4 names (and of the moved `norm_map_eq_prod_smul`,
+    `galRepResIso`) = `[propext, Classical.choice, Quot.sound]`, hence `\leanok` now.
+  - upstream-suggestions: S12 bullet (the two in-repo lemmas; the base-change node's new location) and S12 row status;
+    S58's "Verbatim from" path -> `IdeleCohomology/BaseChange.lean`.
+  - Debt: 0 strict, 0 soft added (no `change` / `convert` / `erw` / `set_option` / seam); one terminal `rfl`
+    (`Nat.card (M ⧸ R) = R.toAddSubgroup.index`, the definition of `AddSubgroup.index`), no marker.
+  - Downstream: gcft-211 (`range_norm_ne_top_of_isCyclic`) follows in a few lines from `finrank_le_index_norm`
+    (`Subgroup.index_top`, `Module.finrank_pos`).
+  Validation (branch @ee1b36b and merged tree @528d99c = main @32d5bf2 + gcft-210): `lake build` green (11108 jobs,
+  0 own-module warnings, 105 sorry notices); `#lint in` FirstInequality.Basic 0 errors (13 declarations) and
+  IdeleCohomology.BaseChange 0 errors (10 declarations), 15 linters; `blueprint_dag_check.py` OK and `--lean` OK
+  (1269 `\leanok` names = 285 reused + 984 in-repo, +4 = this node's; 144 `\leanok` nodes; critical-path depth 27);
+  `blueprint_uses_walk.py`: reviewer walk 6 unreachable pairs, all aux-cache artifacts (0 real) = main's (the FAIL
+  line is main's: the 3 upstream `\lean{}` names unknown to the probe); blueprint PDF 79 pages, 0 undefined
+  references, 176 overfull boxes = main's (identical widths); `bash scripts/global-cft-gate.sh` on the merged tree ->
+  GLOBAL-CFT GATE PASS (census 113 <= 113, dashboard fresh, aggregator OK, AXIOM SWEEP 2644 project decls / 121
+  sorryAx (main 2640 / 123), anchoring OK, naming lint OK, 0 own-module warnings, 0 strict, pins OK).
