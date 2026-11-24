@@ -3871,3 +3871,51 @@ S38's and this entry does not repeat it.)*
   (`.lake/scratch/probe/S68b.lean`), and `Sigma.mapIso_hom_comp_π` over
   `Mathlib.CategoryTheory.Limits.Shapes.ZeroMorphisms` alone (`.lake/scratch/probe/S68c.lean`), not committed — 0
   warnings, `#print axioms` `[propext, Classical.choice, Quot.sound]` for each.
+
+### S70 — inner automorphisms act trivially on `Hⁿ(G, A)`; the terms of the double coset formula as change of group maps followed by corestriction *(filed by the gcft-179 worker, 2026-11-24, on `main` @ `090a8f1` + gcft-179, whose list ended at S69; the Lean docstrings cite these lemmas by name only)*
+- **Target.** CFT_clean, not Mathlib: (a) `CFT/RepresentationTheory/Homological/TateCohomology/ChangeCompat.lean`, after
+  `TateCohomology.conj_top_eq_id` (no new import): `groupCohomology.isIso_map_subtype_of_eq_top` and
+  `groupCohomology.map_conj_eq_id` — in CFT_clean's own vocabulary the latter is `TateCohomology.conjWhole A σ n = 𝟙 _`
+  (`conjWhole` is `groupCohomology.map (MulAut.conj σ⁻¹) (conjWholeCoeff A σ) n`, in the same file; no lemma there says it
+  is the identity); (b) the same file, after `TateCohomology.res_cor_eq_sum_dcTerm`: `TateCohomology.dcTerm_eq_map_comp_cor`.
+- **Statement.** Verbatim from `GlobalClassFieldTheory/IdeleCohomology/SIdelesCohomology.lean` (proved, axiom-clean,
+  0 warnings; there declared with `_root_.` inside `namespace IsGlobalField.IdeleGroup`):
+  ```lean
+  theorem groupCohomology.isIso_map_subtype_of_eq_top.{u} {k G : Type u} [CommRing k]
+      [Group G] (A : Rep k G) {S : Subgroup G} (hS : S = ⊤) (n : ℕ) :
+      IsIso (groupCohomology.map S.subtype (𝟙 (Rep.res S.subtype A)) n)
+  theorem groupCohomology.map_conj_eq_id.{u} {k G : Type u} [CommRing k] [Group G]
+      (A : Rep k G) (σ : G) (φ : Rep.res (MulAut.conj σ).toMonoidHom A ⟶ A)
+      (hφ : ∀ x, φ.hom x = A.ρ σ⁻¹ x) (n : ℕ) :
+      groupCohomology.map (MulAut.conj σ).toMonoidHom φ n = 𝟙 _
+  theorem TateCohomology.dcTerm_eq_map_comp_cor.{u} {k G : Type u} [CommRing k] [Group G]
+      (U V : Subgroup G) (A : Rep k G) [Fintype (G ⧸ V)] (σ : G) (n : ℕ)
+      (φ : (TateCohomology.Lsub U V σ).subgroupOf U →* V)
+      (ψ : Rep.res φ (Rep.res V.subtype A) ⟶
+        Rep.res ((TateCohomology.Lsub U V σ).subgroupOf U).subtype (Rep.res U.subtype A))
+      (hφ : ∀ ℓ, (φ ℓ : G) = σ⁻¹ * ((ℓ : U) : G) * σ) (hψ : ∀ x, ψ.hom x = A.ρ σ x) :
+      TateCohomology.dcTerm U V A σ n = groupCohomology.map φ ψ n ≫
+        TateCohomology.cor (Rep.res U.subtype A) ((TateCohomology.Lsub U V σ).subgroupOf U) n
+  ```
+  Proofs: the first is Mathlib's `groupCohomology.mapIso` along `Subgroup.topEquiv.symm` after `subst`; the second is
+  `TateCohomology.conj_top_eq_id A σ⁻¹ n` composed with the restriction to `⊤` (two `groupCohomology.map_comp`, a
+  `map_congr` on `τ ↦ σ τ σ⁻¹`, and cancelling the isomorphism given by the first); the third unfolds `dcTerm` and
+  `dcTransport`, turns the transport `eqToHom` into a change of group map (`TateCohomology.map_inclusion_eqToHom`),
+  composes the three change of group maps (`groupCohomology.map_comp`) and compares with `map φ ψ` by `map_congr` (the
+  coefficient maps are `a ↦ σ a`, the transports being identities).
+- **Not already in CFT_clean / Mathlib.** At CFT_clean `79ff368`: `grep -rn "conjWhole" CFT` finds the definitions, their
+  use in `conj_inf` and no statement that `conjWhole` is the identity; `grep -rn "dcTerm" CFT` finds the definition, its
+  degree-0 base case, its δ-naturality lemmas, `res_cor_eq_sum_dcTerm` and the homology dual `dcTermHomology`
+  (`ContCohomology/HomologyDoubleCoset*.lean`), but no description of a term as one change of group map; `grep -rn "map_conj_eq_id\|isIso_map_subtype_of_eq_top\|dcTerm_eq_map_comp_cor" CFT` finds nothing. Mathlib
+  (`6c9a0a07`) has no conjugation on group cohomology (`grep -rn "MulAut.conj" Mathlib/RepresentationTheory/Homological/
+  GroupCohomology` is empty).
+- **Retires here.** Nothing sorried: the inner-automorphism step of `IsGlobalField.IdeleGroup.localComponent_smul` and the
+  double-coset terms of `IsGlobalField.IdeleGroup.localComponent_cor` (`thm:local-components-inf-res`, proved at gcft-179).
+  Prospective reuse: every "the local data do not depend on the chosen place over `v`" step (the global invariant map, the
+  idèlic norm residue symbol), and any further use of `res_cor_eq_sum_dcTerm` (the `inv_cor` square of NSW (8.1.10),
+  gcft-262).
+- **Status.** proposed. Import-minimal `module` probe (worker, 2026-11-24, `lake env lean -DmaxSynthPendingDepth=3
+  -Dweak.linter.mathlibStandardSet=true -DrelaxedAutoImplicit=false`, the three theorems verbatim in
+  `@[expose] public section` over `CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat` alone;
+  `/tmp/s179/probe/S70probe.lean`, not committed): 0 warnings, `#print axioms` `[propext, Classical.choice, Quot.sound]`
+  for each.

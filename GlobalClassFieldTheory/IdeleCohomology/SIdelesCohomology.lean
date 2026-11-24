@@ -93,7 +93,13 @@ explicit local components, and an idèle is a norm iff all its components are lo
   is Shapiro under `Ĥⁿ ≅ Hⁿ`, `n ≥ 1`), `ModuleCat.finsum_ι_π_apply` (an element of a direct sum of
   modules is the finite sum of its components).
 * `IsGlobalField.IdeleGroup.localComponent_inf`, `IsGlobalField.IdeleGroup.localComponent_res`,
-  `IsGlobalField.IdeleGroup.localComponent_cor`: NSW (8.1.4).
+  `IsGlobalField.IdeleGroup.localComponent_cor`: NSW (8.1.4). On the way:
+  `IsGlobalField.IdeleGroup.inv_localComponent_eq` (the invariant of a local component does not
+  depend on the place over `v`, through `IsGlobalField.IdeleGroup.localComponent_smul` and
+  `IsGlobalField.Place.inv_galoisUnitsIso`), `IsGlobalField.Place.galoisUnitsMap_surjective`
+  (local restriction is onto in degree two), `groupCohomology.map_conj_eq_id` (inner
+  automorphisms act trivially) and `TateCohomology.dcTerm_eq_map_comp_cor` (the terms of
+  CFT_clean's double coset formula as change of group maps followed by corestriction).
 * `IsGlobalField.IdeleGroup.mem_range_norm_iff_forall`: idèlic norms are local norms.
 
 ## Implementation notes
@@ -112,7 +118,16 @@ the chosen place `IsGlobalField.Place.over L v`; local components are defined fo
 The corestriction formula of NSW (8.1.4)(iii) is stated after the local invariant maps,
 `inv_v((cor c)_v) = ∑_{v' ∣ v} inv_{v'}(c_{v'})` (the form in which it is used for (8.1.10)); its
 component-level form needs local corestriction and the conjugation isomorphisms between
-completions, which are not set up here.
+completions, which are not set up here. `galoisMap` and `cor` are change of group maps (and
+CFT_clean's `TateCohomology.cor`), so `localComponent_inf` and `localComponent_res` are
+`groupCohomology.map_comp` and `groupCohomology.map_congr`. `localComponent_cor` is proved without
+local corestriction: CFT_clean's double coset formula `TateCohomology.res_cor_eq_sum_dcTerm` splits
+`res^G_{G_w} ∘ cor^H_G` over `G_w \ G / H` (the places of `K'` over `v`); each term is a
+corestriction of a restriction because local restriction is onto in degree two
+(`Place.galoisUnitsMap_surjective`), so CFT_clean's `TateCohomology.cor_comp_res` evaluates it, and
+the local invariants are compared across conjugate places by the conjugation isomorphisms of the
+completions (`inv_localComponent_eq`), along which `inv` is invariant by local-cft's
+`LocalField.inv_inf` (`Place.inv_galoisUnitsIso`).
 
 `Ĥ^q(G, J_{L,S}) ≅ ∏_{v ∈ S} Ĥ^q(Gal(L_w/K_v), L_wˣ)` (`tateCohomologySIdelesIso`) is a composite
 of explicit isomorphisms. First, `J_{L,S}` is the product in `Rep ℤ Gal(L/K)` of the subgroups
@@ -1559,9 +1574,314 @@ theorem localComponent_res {K' : Type} [Field K'] [Algebra K K'] [Algebra K' L]
         (map_self_apply (Additive.toMul (show Additive (IdeleGroup L) from x)))
   exact congrArg (fun f ↦ f.hom c) key
 
+/-! ### Corestriction and local components
+
+The proof of NSW (8.1.4)(iii) in its invariant form (`localComponent_cor`) runs through CFT_clean's
+double coset formula `TateCohomology.res_cor_eq_sum_dcTerm` for `res^G_{G_w} ∘ cor^H_G`
+(`H = Gal(L/K')`, `G_w` the decomposition group of `w`), whose terms are read as a change of group
+map followed by corestriction (`TateCohomology.dcTerm_eq_map_comp_cor`). The double cosets
+`G_w \ G / H` are the places `v'` of `K'` over `v` (`σ ↦ (σ⁻¹ w)|_{K'}`); the term of `σ`,
+projected to `L_wˣ`, is the corestriction of a restriction, by the surjectivity of local restriction
+(`Place.galoisUnitsMap_surjective`), so `cor ∘ res = [G_w : G_w ∩ σHσ⁻¹]` (CFT_clean's
+`TateCohomology.cor_comp_res`) computes it. Its invariant is that of `c` at `σ⁻¹ w`
+(`Place.inv_res`, the index being the local degree `[K'_{v'} : K_v]`), which does not depend on the
+place over `v'` (`inv_localComponent_eq`: the local components at conjugate places correspond under
+the conjugation isomorphisms of the completions, `localComponent_smul`, because inner automorphisms
+act trivially on cohomology, `groupCohomology.map_conj_eq_id`, and the local invariant maps are
+invariant under these isomorphisms, `Place.inv_galoisUnitsIso`). -/
+
+/-- Restriction to a subgroup `S = ⊤` is an isomorphism `Hⁿ(G, A) ≅ Hⁿ(S, A)`: for `S = ⊤` it is
+Mathlib's `groupCohomology.mapIso` along `G ≃* ⊤`. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:local-components-inf-res
+theorem _root_.groupCohomology.isIso_map_subtype_of_eq_top.{u} {k G : Type u} [CommRing k]
+    [Group G] (A : Rep k G) {S : Subgroup G} (hS : S = ⊤) (n : ℕ) :
+    IsIso (groupCohomology.map S.subtype (𝟙 (Rep.res S.subtype A)) n) := by
+  subst hS
+  have h : groupCohomology.map (⊤ : Subgroup G).subtype (𝟙 _) n =
+      (groupCohomology.mapIso (Subgroup.topEquiv (G := G)).symm (B := A)
+        (A := Rep.res (⊤ : Subgroup G).subtype A) (LinearEquiv.refl k A) (fun _ ↦ rfl) n).hom :=
+    groupCohomology.map_congr rfl rfl n
+  rw [h]
+  infer_instance
+
+/-- **Inner automorphisms act trivially on cohomology**: conjugation `g ↦ σ g σ⁻¹` of `G`, paired
+with `a ↦ σ⁻¹ a` on the coefficients, induces the identity of `Hⁿ(G, A)`. This is CFT_clean's
+`TateCohomology.conj_top_eq_id` (`σ_* = id` on `Hⁿ(⊤, A)`), carried to `Hⁿ(G, A)` along the
+restriction to `⊤`, an isomorphism (`groupCohomology.isIso_map_subtype_of_eq_top`). (NSW
+Chapter I §5, conjugation; not stated separately.) -/
+-- blueprint: thm:local-components-inf-res
+theorem _root_.groupCohomology.map_conj_eq_id.{u} {k G : Type u} [CommRing k] [Group G]
+    (A : Rep k G) (σ : G) (φ : Rep.res (MulAut.conj σ).toMonoidHom A ⟶ A)
+    (hφ : ∀ x, φ.hom x = A.ρ σ⁻¹ x) (n : ℕ) :
+    groupCohomology.map (MulAut.conj σ).toMonoidHom φ n = 𝟙 _ := by
+  have hS : TateCohomology.conjSubgroup (⊤ : Subgroup G) σ⁻¹ = ⊤ :=
+    TateCohomology.conjSubgroup_eq_self ⊤ σ⁻¹
+  have := groupCohomology.isIso_map_subtype_of_eq_top A hS n
+  -- restriction to equal subgroups commutes with the transport `eqToHom`
+  have hR : ∀ (S₁ S₂ : Subgroup G) (_ : S₁ = S₂)
+      (h : groupCohomology (Rep.res S₁.subtype A) n = groupCohomology (Rep.res S₂.subtype A) n),
+      groupCohomology.map S₁.subtype (𝟙 _) n ≫ eqToHom h =
+        groupCohomology.map S₂.subtype (𝟙 _) n := by
+    rintro S₁ S₂ rfl h
+    simp
+  have h₁ := groupCohomology.map_comp (⊤ : Subgroup G).subtype (TateCohomology.conjHom ⊤ σ⁻¹)
+    (𝟙 (Rep.res (⊤ : Subgroup G).subtype A)) (TateCohomology.conjCoeff A ⊤ σ⁻¹) n
+  have h₂ := groupCohomology.map_comp (MulAut.conj σ).toMonoidHom
+    (TateCohomology.conjSubgroup (⊤ : Subgroup G) σ⁻¹).subtype φ
+    (𝟙 (Rep.res (TateCohomology.conjSubgroup (⊤ : Subgroup G) σ⁻¹).subtype A)) n
+  have h₃ : groupCohomology.map (TateCohomology.conjHom ⊤ σ⁻¹)
+      (TateCohomology.conjCoeff A ⊤ σ⁻¹) n = eqToHom (by rw [hS]) :=
+    TateCohomology.conj_top_eq_id A σ⁻¹ n
+  rw [← cancel_mono (groupCohomology.map
+    (TateCohomology.conjSubgroup (⊤ : Subgroup G) σ⁻¹).subtype (𝟙 _) n), Category.id_comp, ← h₂,
+    ← hR ⊤ _ hS.symm (by rw [hS]), ← h₃, ← h₁]
+  refine groupCohomology.map_congr ?_ ?_ n
+  · ext τ
+    simp [MulEquiv.subgroupMap_symm_apply, MulAut.conj_apply]
+  · exact LinearMap.ext fun x ↦ hφ x
+
+/-- **The terms of the double coset formula** as change of group maps: CFT_clean's
+`TateCohomology.dcTerm U V A σ n = cor ∘ σ_* ∘ res` (a term of `res^G_U ∘ cor^V_G`,
+`TateCohomology.res_cor_eq_sum_dcTerm`) is the change of group map along any
+`φ : U ∩ σVσ⁻¹ → V`, `ℓ ↦ σ⁻¹ ℓ σ`, with coefficients `a ↦ σ a`, followed by the corestriction from
+`U ∩ σVσ⁻¹` to `U`: its three change of group maps compose (`groupCohomology.map_comp`, the
+transport along `σ (V ∩ σ⁻¹Uσ) σ⁻¹ = U ∩ σVσ⁻¹` being CFT_clean's
+`TateCohomology.map_inclusion_eqToHom`). (Not in NSW; bookkeeping for the double coset formula.) -/
+-- blueprint: thm:local-components-inf-res
+theorem _root_.TateCohomology.dcTerm_eq_map_comp_cor.{u} {k G : Type u} [CommRing k] [Group G]
+    (U V : Subgroup G) (A : Rep k G) [Fintype (G ⧸ V)] (σ : G) (n : ℕ)
+    (φ : (TateCohomology.Lsub U V σ).subgroupOf U →* V)
+    (ψ : Rep.res φ (Rep.res V.subtype A) ⟶
+      Rep.res ((TateCohomology.Lsub U V σ).subgroupOf U).subtype (Rep.res U.subtype A))
+    (hφ : ∀ ℓ, (φ ℓ : G) = σ⁻¹ * ((ℓ : U) : G) * σ) (hψ : ∀ x, ψ.hom x = A.ρ σ x) :
+    TateCohomology.dcTerm U V A σ n = groupCohomology.map φ ψ n ≫
+      TateCohomology.cor (Rep.res U.subtype A) ((TateCohomology.Lsub U V σ).subgroupOf U) n := by
+  have h₁ := TateCohomology.map_inclusion_eqToHom (TateCohomology.conjSubgroup_Ksub U V σ).symm A n
+  rw [TateCohomology.dcTerm, TateCohomology.dcTransport, ← h₁, ← groupCohomology.map_comp_assoc,
+    ← groupCohomology.map_comp_assoc, ← Category.assoc]
+  refine congrArg (· ≫ _) ((groupCohomology.map_comp _ _ _ _ n).symm.trans
+    (groupCohomology.map_congr ?_ ?_ n))
+  · ext ℓ
+    rw [hφ]
+    simp
+  · -- the coefficient maps are `a ↦ σ a` (the transports are identities)
+    refine LinearMap.ext fun x ↦ (Eq.trans ?_ (hψ x).symm)
+    rfl
+
+variable {K L} in
+/-- **The local invariant maps are invariant under isomorphisms of completions**: for places
+`u, u'` of `L` over `v` and a ring isomorphism `f : L_u ≃ L_{u'}` over `K_v`, the transport
+`H²(Gal(L_u/K_v), L_uˣ) ≅ H²(Gal(L_{u'}/K_v), L_{u'}ˣ)` along `f` (`groupCohomology.galoisUnitsIso`)
+preserves `inv_v`, at finite places. The transport is the inflation along `f` for the algebra
+`L_u → L_{u'}` that `f` defines, so local-cft's `LocalField.inv_inf` applies. (NSW VIII §1,
+implicit: `inv_{K_𝔓|k_𝔭}` does not depend on the choice of `𝔓 ∣ 𝔭`.) -/
+-- blueprint: thm:local-components-inf-res
+theorem _root_.IsGlobalField.Place.inv_galoisUnitsIso_inl [IsGlobalField K] [FiniteDimensional K L]
+    [IsGalois K L] (v : FinitePlace K) (u u' : FinitePlace L) [Place.LiesOver (.inl u) (.inl v)]
+    [Place.LiesOver (.inl u') (.inl v)] (f : u.completion ≃+* u'.completion) :
+    letI : Algebra v.completion u.completion := Place.algebraOfLiesOver (.inl v) (.inl u)
+    letI : Algebra v.completion u'.completion := Place.algebraOfLiesOver (.inl v) (.inl u')
+    ∀ (hf : ∀ r, f (algebraMap v.completion u.completion r) =
+      algebraMap v.completion u'.completion (RingEquiv.refl v.completion r))
+      (x : groupCohomology (Rep.ofAlgebraAutOnUnits v.completion u.completion) 2),
+      (Place.inv (.inl v) (.inl u')
+        ((groupCohomology.galoisUnitsIso (RingEquiv.refl v.completion) f hf 2).hom x) : QModZ) =
+        Place.inv (.inl v) (.inl u) x := by
+  intro hf x
+  let : Algebra v.completion u.completion := Place.algebraOfLiesOver (.inl v) (.inl u)
+  let : Algebra v.completion u'.completion := Place.algebraOfLiesOver (.inl v) (.inl u')
+  let : Algebra u.completion u'.completion := f.toRingHom.toAlgebra
+  have : FiniteDimensional v.completion u.completion :=
+    Place.finiteDimensional_completion (.inl v) (.inl u)
+  have : FiniteDimensional v.completion u'.completion :=
+    Place.finiteDimensional_completion (.inl v) (.inl u')
+  have : IsGalois v.completion u.completion := Place.isGalois_completion K (.inl v) (.inl u)
+  have : IsGalois v.completion u'.completion := Place.isGalois_completion K (.inl v) (.inl u')
+  have : IsScalarTower v.completion u.completion u'.completion :=
+    .of_algebraMap_eq fun r ↦ (hf r).symm
+  -- the transport along `f` is the inflation along `f`
+  have hT : (groupCohomology.galoisUnitsIso (RingEquiv.refl v.completion) f hf 2).hom =
+      groupCohomology.galoisUnitsMap v.completion v.completion u.completion u'.completion 2 := by
+    change groupCohomology.map
+      (AlgEquiv.autCongrOfRingEquiv (RingEquiv.refl _) f hf).symm.toMonoidHom _ 2 = _
+    rw [groupCohomology.galoisUnitsMap]
+    refine groupCohomology.map_congr ?_ ?_ 2
+    swap
+    · rfl
+    refine MonoidHom.ext fun ρ ↦ AlgEquiv.ext fun y ↦ ?_
+    apply f.injective
+    exact (f.apply_symm_apply (ρ (f y))).trans
+      (AlgEquiv.restrictNormal_commutes (ρ.restrictScalars v.completion) u.completion y).symm
+  rw [hT, Place.inv_inl v u', Place.inv_inl v u]
+  exact (LocalField.inv_inf v.completion u.completion u'.completion :) x
+
+variable {K L} in
+/-- **The local invariant maps are invariant under isomorphisms of completions**: for places
+`u, u'` of `L` over `v` and a ring isomorphism `f : L_u ≃ L_{u'}` over `K_v`,
+`inv_v(f_* x) = inv_v(x)` for the transport `f_*` along `f` (`groupCohomology.galoisUnitsIso`).
+At finite places this is `Place.inv_galoisUnitsIso_inl`; at infinite places a nonzero class forces
+`[L_u : K_v] = 2`, its transport is nonzero, and both invariants are `1/2`
+(`ClassFieldTheory.coe_cyclicTarget_eq_qmod_half_of_ne_zero`). (NSW VIII §1, implicit:
+`inv_{K_𝔓|k_𝔭}` does not depend on the choice of `𝔓 ∣ 𝔭`; (7.2.17) at infinite places.) -/
+-- blueprint: thm:local-components-inf-res
+theorem _root_.IsGlobalField.Place.inv_galoisUnitsIso [IsGlobalField K] [FiniteDimensional K L]
+    [IsGalois K L] (v : Place K) (u u' : Place L) [u.LiesOver v] [u'.LiesOver v]
+    (f : u.completion ≃+* u'.completion)
+    (hf : ∀ r, f (algebraMap v.completion u.completion r) =
+      algebraMap v.completion u'.completion (RingEquiv.refl v.completion r))
+    (x : groupCohomology (Rep.ofAlgebraAutOnUnits v.completion u.completion) 2) :
+    (Place.inv v u' ((groupCohomology.galoisUnitsIso (RingEquiv.refl v.completion) f hf 2).hom x) :
+      QModZ) = Place.inv v u x := by
+  by_cases hu : u ∈ infinitePlaces L
+  · -- infinite places: a nonzero class and its (nonzero) transport both have invariant `1/2`
+    have hu' : u' ∈ infinitePlaces L := by
+      obtain ⟨v₀, rfl⟩ := Place.mem_infinitePlaces_of_liesOver v u hu
+      rcases u' with u' | u'
+      · exact (Sum.inl_ne_inr ‹Place.LiesOver (Sum.inl u') (Sum.inr v₀)›.comap_eq).elim
+      · exact ⟨u', rfl⟩
+    by_cases hx : x = 0
+    · rw [hx, map_zero, map_zero, map_zero, ZeroMemClass.coe_zero, ZeroMemClass.coe_zero]
+    rw [coe_cyclicTarget_eq_qmod_half_of_ne_zero
+      (Place.finrank_completion_le_two_of_mem_infinitePlaces v u hu)
+      ((Place.inv _ _).map_ne_zero_iff.2 hx)]
+    exact coe_cyclicTarget_eq_qmod_half_of_ne_zero
+      (Place.finrank_completion_le_two_of_mem_infinitePlaces v u' hu')
+      ((Place.inv _ _).map_ne_zero_iff.2
+        ((groupCohomology.galoisUnitsIso (RingEquiv.refl _) f hf 2).toLinearEquiv.map_ne_zero_iff.2
+          hx))
+  · -- finite places: `Place.inv_galoisUnitsIso_inl`
+    rcases v with v | v <;> rcases u with u | u <;> rcases u' with u' | u'
+    · exact Place.inv_galoisUnitsIso_inl v u u' f hf x
+    all_goals first
+      | exact (hu ⟨_, rfl⟩).elim
+      | exact (Sum.inl_ne_inr ‹Place.LiesOver (Sum.inl _) (Sum.inr _)›.comap_eq).elim
+      | exact (Sum.inr_ne_inl ‹Place.LiesOver (Sum.inr _) (Sum.inl _)›.comap_eq).elim
+
+variable {K L} in
+/-- **Local restriction is surjective in degree two**: for places `w ∣ v' ∣ v` of `K ⊆ K' ⊆ L`,
+`res : H²(Gal(L_w/K_v), L_wˣ) → H²(Gal(L_w/K'_{v'}), L_wˣ)` is onto. On invariants it is
+multiplication by `m = [K'_{v'} : K_v]` (`Place.inv_res`), which maps
+`(1/[L_w:K_v])ℤ/ℤ = (1/(m·[L_w:K'_{v'}]))ℤ/ℤ` onto `(1/[L_w:K'_{v'}])ℤ/ℤ`
+(`ClassFieldTheory.nsmul_cyclicGen_mul`), and the invariant maps are isomorphisms. (NSW (7.1.4),
+implicit.) -/
+-- blueprint: thm:local-components-inf-res
+theorem _root_.IsGlobalField.Place.galoisUnitsMap_surjective {K' : Type} [Field K'] [Algebra K K']
+    [Algebra K' L] [IsScalarTower K K' L] [IsGlobalField K] [IsGlobalField K']
+    [FiniteDimensional K K'] [FiniteDimensional K L] [IsGalois K L] [FiniteDimensional K' L]
+    [IsGalois K' L] (v : Place K) (v' : Place K') (w : Place L) [v'.LiesOver v] [w.LiesOver v']
+    [w.LiesOver v] :
+    Function.Surjective (groupCohomology.galoisUnitsMap v.completion v'.completion w.completion
+      w.completion 2).hom := by
+  intro y
+  have hmul := Module.finrank_mul_finrank v.completion v'.completion w.completion
+  have ha : Module.finrank v.completion v'.completion ≠ 0 := Module.finrank_pos.ne'
+  have hq : Module.finrank v'.completion w.completion ≠ 0 := Module.finrank_pos.ne'
+  obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.1 (Place.inv v' w y).property
+  refine ⟨(Place.inv v w).symm ⟨k • cyclicGen (Module.finrank v.completion w.completion),
+    zsmul_mem (AddSubgroup.mem_zmultiples _) k⟩, (Place.inv v' w).injective (Subtype.ext ?_)⟩
+  rw [Place.inv_res v v' w, AddEquiv.apply_symm_apply, ← hk]
+  change Module.finrank v.completion v'.completion •
+    (k • cyclicGen (Module.finrank v.completion w.completion)) = _
+  rw [smul_comm, ← hmul, nsmul_cyclicGen_mul ha hq]
+
+variable {L} in
+/-- For `K ⊆ K' ⊆ L` and `σ ∈ Gal(L/K')`, `σ` acts on the places of `L` as its image in
+`Gal(L/K)` (both act through the same automorphism of `L`). (Not in NSW; the base-independence of
+`σ𝔓`.) -/
+-- blueprint: thm:local-components-inf-res
+theorem _root_.IsGlobalField.Place.restrictScalars_smul {K' : Type} [Field K'] [Algebra K K']
+    [Algebra K' L] [IsScalarTower K K' L] (σ : Gal(L/K')) (w : Place L) :
+    AlgEquiv.restrictScalars K σ • w = σ • w := by
+  rcases w with w | w <;> rfl
+
+variable {K L} in
+/-- **Local components at conjugate places**: for `τ ∈ Gal(L/K)` and a place `u ∣ v`, the local
+component at `τ u` is the transport of the local component at `u` along the conjugation
+isomorphism `τ_u : L_u ≃ L_{τu}` over `K_v` (`groupCohomology.galoisUnitsIso`). Both are change of
+group maps (`groupCohomology.map_comp`): `(τ_u⁻¹ ρ τ_u)|_L = τ⁻¹ ρ|_L τ`
+(`Place.restrictGal_commutes`) and `(τ x)_{τu} = τ_u(x_u)` (`component_smul`), after inserting the
+action of the inner automorphism `g ↦ τ⁻¹ g τ`, trivial on cohomology
+(`groupCohomology.map_conj_eq_id`). (NSW VIII §1, implicit.) -/
+-- blueprint: thm:local-components-inf-res
+theorem localComponent_smul [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (v : Place K) (u : Place L) [u.LiesOver v] (τ : Gal(L/K)) [(τ • u).LiesOver v]
+    (d : groupCohomology (galRep K L) 2) :
+    localComponent K L v (τ • u) d =
+      (groupCohomology.galoisUnitsIso (RingEquiv.refl v.completion)
+        (Place.completionEquivOfSMulEq τ rfl)
+        (Place.completionEquivOfSMulEq_algebraMap_of_liesOver τ rfl v) 2).hom
+        (localComponent K L v u d) := by
+  -- the coefficient map `x ↦ τ x`, compatible with `g ↦ τ⁻¹ g τ`
+  let φ : Rep.res (MulAut.conj τ⁻¹).toMonoidHom (galRep K L) ⟶ galRep K L :=
+    Rep.ofHom ⟨(galRep K L).ρ τ, fun g ↦ by
+      change (galRep K L).ρ τ ∘ₗ (galRep K L).ρ (τ⁻¹ * g * τ⁻¹⁻¹) =
+        (galRep K L).ρ g ∘ₗ (galRep K L).ρ τ
+      rw [← Module.End.mul_eq_comp, ← Module.End.mul_eq_comp, ← map_mul, ← map_mul, inv_inv]
+      congr 1
+      group⟩
+  have hd : groupCohomology.map (MulAut.conj τ⁻¹).toMonoidHom φ 2 = 𝟙 _ :=
+    groupCohomology.map_conj_eq_id _ τ⁻¹ φ (fun x ↦ by rw [inv_inv]; rfl) 2
+  have key : localComponent K L v (τ • u) = localComponent K L v u ≫
+      (groupCohomology.galoisUnitsIso (RingEquiv.refl v.completion)
+        (Place.completionEquivOfSMulEq τ rfl)
+        (Place.completionEquivOfSMulEq_algebraMap_of_liesOver τ rfl v) 2).hom := by
+    rw [← Category.id_comp (localComponent K L v (τ • u)), ← hd]
+    refine ((groupCohomology.map_comp _ _ _ _ 2).symm.trans ?_).trans
+      (groupCohomology.map_comp _ _ _ _ 2)
+    refine groupCohomology.map_congr ?_ ?_ 2
+    · -- `(τ_u⁻¹ ∘ ρ ∘ τ_u)|_L = τ⁻¹ ∘ ρ|_L ∘ τ`, read in `L_u`
+      refine MonoidHom.ext fun ρ ↦ AlgEquiv.ext fun a ↦ ?_
+      apply (algebraMap L u.completion).injective
+      rw [MonoidHom.comp_apply, MonoidHom.comp_apply, Place.restrictGal_commutes v u]
+      change _ = (Place.completionEquivOfSMulEq τ rfl).symm
+        (ρ (Place.completionEquivOfSMulEq τ rfl (algebraMap L u.completion a)))
+      rw [Place.completionEquivOfSMulEq_algebraMap, ← Place.restrictGal_commutes v (τ • u),
+        eq_comm, RingEquiv.symm_apply_eq, Place.completionEquivOfSMulEq_algebraMap]
+      simp [AlgEquiv.mul_apply]
+    · -- `(τ x)_{τu} = τ_u(x_u)` (`component_smul`)
+      refine LinearMap.ext fun x ↦ congrArg Additive.ofMul (Units.ext ?_)
+      change (component L (τ • u) (τ • Additive.toMul (show Additive (IdeleGroup L) from x)) :
+          (τ • u).completion) = Place.completionEquivOfSMulEq τ rfl
+        (component L u (Additive.toMul (show Additive (IdeleGroup L) from x)))
+      rw [component_smul]
+      exact Place.completionEquivOfSMulEq_apply_congr
+        (fun w ↦ (component L w (Additive.toMul (show Additive (IdeleGroup L) from x)) :
+          w.completion)) τ (inv_smul_smul τ u) _ rfl
+  exact congrArg (fun f ↦ f.hom d) key
+
+variable {K L} in
+/-- **The invariant of a local component does not depend on the place**: for `d ∈ H²(G, J_L)` and
+places `u, u'` of `L` over `v`, `inv_v(d_u) = inv_v(d_{u'})`. The place `u'` is `τ u` for some
+`τ ∈ G` (`Place.exists_smul_eq_of_comap_eq`), `d_{τu}` is the transport of `d_u` along
+`τ_u : L_u ≃ L_{τu}` (`localComponent_smul`), and `inv_v` is invariant under the transport
+(`Place.inv_galoisUnitsIso`). (NSW VIII §1, before (8.1.10): `inv_{K_𝔓|k_𝔭}(c_𝔓)` does not depend on
+the choice of `𝔓 ∣ 𝔭`.) -/
+-- blueprint: thm:local-components-inf-res
+theorem inv_localComponent_eq [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (v : Place K) (u u' : Place L) [u.LiesOver v] [u'.LiesOver v]
+    (d : groupCohomology (galRep K L) 2) :
+    (Place.inv v u' (localComponent K L v u' d) : QModZ) =
+      Place.inv v u (localComponent K L v u d) := by
+  obtain ⟨τ, rfl⟩ := Place.exists_smul_eq_of_comap_eq u u'
+    (‹u.LiesOver v›.comap_eq.trans ‹u'.LiesOver v›.comap_eq.symm)
+  rw [localComponent_smul]
+  exact Place.inv_galoisUnitsIso v u (τ • u) _ _ _
+
 /-- **Local components and corestriction**, after the local invariant maps: for `K ⊆ K' ⊆ L` and a
 place `w ∣ v`, `inv_v((cor c)_v) = ∑_{v' ∣ v} inv_{v'}(c_{v'})`, the sum over the places `v'` of
-`K'` above `v`. (NSW (8.1.4)(iii) combined with `inv ∘ cor = inv` locally, (7.1.4).) -/
+`K'` above `v`. (NSW (8.1.4)(iii) combined with `inv ∘ cor = inv` locally, (7.1.4).)
+
+The local component is restriction to the decomposition group `D = G_w` followed by the projection
+to `L_wˣ`, and CFT_clean's double coset formula (`TateCohomology.res_cor_eq_sum_dcTerm`) writes
+`res^G_D ∘ cor^H_G` (`H = Gal(L/K')`) as a sum over `D \ G / H`, whose classes are the places
+`v' = (σ⁻¹ w)|_{K'}` of `K'` over `v`. The term of `σ` is `cor^{D ∩ σHσ⁻¹}_D` of the class `z` read
+off `c` at `u = σ⁻¹ w` and moved to `L_w` by `σ_u` (`TateCohomology.dcTerm_eq_map_comp_cor`,
+CFT_clean's `TateCohomology.cor_naturality`); `c_u` is the restriction of a local class `x`
+(`Place.galoisUnitsMap_surjective`), so `z` is the restriction to `D ∩ σHσ⁻¹` of the transport of
+`x`, and `cor ∘ res` is multiplication by the index (CFT_clean's `TateCohomology.cor_comp_res`),
+the local degree `[K'_{v'} : K_v]`. So the term has invariant `[K'_{v'} : K_v] • inv_v(x)`
+(`Place.inv_galoisUnitsIso`), which is `inv_{v'}(c_u)` (`Place.inv_res`), and `inv_{v'}(c_u)` does
+not depend on the place `u ∣ v'` (`inv_localComponent_eq`). -/
 -- blueprint: thm:local-components-inf-res
 theorem localComponent_cor {K' : Type} [Field K'] [Algebra K K'] [Algebra K' L]
     [IsScalarTower K K' L] [IsGlobalField K] [IsGlobalField K'] [FiniteDimensional K K']
@@ -1569,8 +1889,273 @@ theorem localComponent_cor {K' : Type} [Field K'] [Algebra K K'] [Algebra K' L]
     (v : Place K) (w : Place L) [w.LiesOver v] (c : groupCohomology (galRep K' L) 2) :
     (Place.inv v w (localComponent K L v w ((cor K L K').hom c)) : QModZ) =
       ∑ᶠ (v' : Place K') (_ : v'.comap K = v),
-        (Place.inv v' (Place.over L v') (localComponent K' L v' (Place.over L v') c) : QModZ) :=
-  sorry
+        (Place.inv v' (Place.over L v') (localComponent K' L v' (Place.over L v') c) : QModZ) := by
+  classical
+  -- the subgroup `H = Gal(L/K') ≤ G = Gal(L/K)` and the decomposition group `D = G_w`
+  let f : Gal(L/K') →* Gal(L/K) := AlgEquiv.restrictScalarsHom K
+  let e : Gal(L/K') ≃* f.range :=
+    MonoidHom.ofInjective (f := f) (AlgEquiv.restrictScalarsHom_injective K)
+  let : Fintype (Gal(L/K) ⧸ f.range) := Fintype.ofFinite _
+  let ι : Rep.res e.symm.toMonoidHom (galRep K' L) ⟶ Rep.res f.range.subtype (galRep K L) :=
+    Rep.ofHom
+      { toLinearMap := LinearMap.id
+        isIntertwining' := fun g ↦ LinearMap.ext fun (x : Additive (IdeleGroup L)) ↦
+          congrArg Additive.ofMul
+            ((IdeleGroup.restrictScalars_smul K (e.symm g) x.toMul).symm.trans
+              (congrArg (· • x.toMul) (congrArg Subtype.val (e.apply_symm_apply g)))) }
+  have hcor : cor K L K' = groupCohomology.map e.symm.toMonoidHom ι 2 ≫
+      TateCohomology.cor (galRep K L) f.range 2 := rfl
+  let D := (Place.restrictGal v w).range
+  let r : Gal(w.completion/v.completion) ≃* D :=
+    MonoidHom.ofInjective (Place.restrictGal_injective v w)
+  -- the projection `J_L → L_wˣ`, `D`-equivariant through `r`
+  let π' : Rep.res r.toMonoidHom (Rep.res D.subtype (galRep K L)) ⟶
+      Rep.ofAlgebraAutOnUnits v.completion w.completion :=
+    Rep.ofHom
+      { toLinearMap := (component L w).toAdditive.toIntLinearMap
+        isIntertwining' := fun τ ↦ LinearMap.ext fun _ ↦
+          congrArg Additive.ofMul (component_restrictGal_smul v w τ _) }
+  have hfac : localComponent K L v w =
+      TateCohomology.res (galRep K L) D 2 ≫ groupCohomology.map r.toMonoidHom π' 2 := by
+    rw [← groupCohomology.map_comp]
+    exact groupCohomology.map_congr (MonoidHom.ext fun _ ↦ rfl) (LinearMap.ext fun _ ↦ rfl) 2
+  -- `D` is the stabilizer of `w`; `Gal(L/K')` acts on places through `Gal(L/K)`
+  have hD (g : Gal(L/K)) : g ∈ D ↔ g • w = w := by
+    rw [show D = Place.decompositionGroup K w from Place.range_restrictGal v w]
+    exact MulAction.mem_stabilizer_iff
+  have hfs (h : Gal(L/K')) (u : Place L) : f h • u = h • u := Place.restrictScalars_smul K h u
+  -- the double coset formula: the left side is a sum over `D \ G / H`
+  let F : Place K' → QModZ := fun v' ↦
+    (Place.inv v' (Place.over L v') (localComponent K' L v' (Place.over L v') c) : QModZ)
+  have hterm : ∀ σ : Gal(L/K),
+      (Place.inv v w ((groupCohomology.map r.toMonoidHom π' 2).hom
+        ((TateCohomology.dcTerm D f.range (galRep K L) σ 2).hom
+          ((groupCohomology.map e.symm.toMonoidHom ι 2).hom c))) : QModZ) =
+        F ((σ⁻¹ • w).comap K') := by
+    intro σ
+    -- the place `u = σ⁻¹ w` of `L`, over `v' = u|_{K'}`, over `v`
+    set u := σ⁻¹ • w with hu
+    set v' := u.comap K' with hv'
+    have : u.LiesOver v := ⟨by rw [hu, Place.comap_smul, ‹w.LiesOver v›.comap_eq]⟩
+    have : v'.LiesOver v := ⟨by rw [hv', Place.comap_comap, ‹u.LiesOver v›.comap_eq]⟩
+    -- `σ_u : L_u ≃ L_w` over `K_v`
+    let σu : u.completion ≃+* w.completion := Place.completionEquivOfSMulEq σ (smul_inv_smul σ w)
+    have hσu : ∀ r', σu (algebraMap v.completion u.completion r') =
+        algebraMap v.completion w.completion (RingEquiv.refl v.completion r') :=
+      Place.completionEquivOfSMulEq_algebraMap_of_liesOver σ _ v
+    -- `F v' = inv_{v'}(c_u)`, and `c_u` is the restriction of a local class `x`
+    have hF : F v' = Place.inv v' u (localComponent K' L v' u c) :=
+      inv_localComponent_eq v' u (Place.over L v') c
+    obtain ⟨x, hx⟩ := Place.galoisUnitsMap_surjective v v' u (localComponent K' L v' u c)
+    -- the double coset term as a change of group map followed by corestriction
+    let Lsub' := (TateCohomology.Lsub D f.range σ).subgroupOf D
+    have hmemφ (ℓ : Lsub') : σ⁻¹ * ((ℓ : D) : Gal(L/K)) * σ ∈ f.range := by
+      obtain ⟨h, hh, he⟩ := (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 ℓ.property)).2
+      rw [← he]
+      simpa [MulAut.conj_apply, mul_assoc] using hh
+    let φ : Lsub' →* f.range :=
+      ((MulAut.conj σ⁻¹).toMonoidHom.comp (D.subtype.comp Lsub'.subtype)).codRestrict f.range
+        fun ℓ ↦ by simpa [MulAut.conj_apply] using hmemφ ℓ
+    have hφ (ℓ : Lsub') : ((φ ℓ : f.range) : Gal(L/K)) = σ⁻¹ * ((ℓ : D) : Gal(L/K)) * σ := by
+      simp [φ]
+    let ψ : Rep.res φ (Rep.res f.range.subtype (galRep K L)) ⟶
+        Rep.res Lsub'.subtype (Rep.res D.subtype (galRep K L)) :=
+      Rep.ofHom ⟨(galRep K L).ρ σ, fun ℓ ↦ by
+        change (galRep K L).ρ σ ∘ₗ (galRep K L).ρ ((φ ℓ : f.range) : Gal(L/K)) =
+          (galRep K L).ρ ((ℓ : D) : Gal(L/K)) ∘ₗ (galRep K L).ρ σ
+        rw [hφ, ← Module.End.mul_eq_comp, ← Module.End.mul_eq_comp, ← map_mul, ← map_mul]
+        congr 1
+        group⟩
+    have hdc := TateCohomology.dcTerm_eq_map_comp_cor D f.range (galRep K L) σ 2 φ ψ hφ
+      fun _ ↦ rfl
+    -- `L_wˣ` as a `D`-module, and the projection `J_L → L_wˣ`
+    let M : Rep ℤ D :=
+      Rep.res r.symm.toMonoidHom (Rep.ofAlgebraAutOnUnits v.completion w.completion)
+    let πD : Rep.res D.subtype (galRep K L) ⟶ M :=
+      Rep.ofHom
+        { toLinearMap := (component L w).toAdditive.toIntLinearMap
+          isIntertwining' := fun d ↦ LinearMap.ext fun x ↦ congrArg Additive.ofMul
+            ((congrArg (fun g : Gal(L/K) ↦
+                component L w (g • Additive.toMul (show Additive (IdeleGroup L) from x)))
+              (MonoidHom.apply_ofInjective_symm (Place.restrictGal_injective v w) d).symm).trans
+              (component_restrictGal_smul v w (r.symm d) _)) }
+    let j : Rep.res r.toMonoidHom M ⟶ Rep.ofAlgebraAutOnUnits v.completion w.completion :=
+      Rep.ofHom ⟨LinearMap.id, fun τ ↦ by
+        change LinearMap.id ∘ₗ (Rep.ofAlgebraAutOnUnits v.completion w.completion).ρ
+          (r.symm (r τ)) = _
+        rw [MulEquiv.symm_apply_apply]
+        rfl⟩
+    have hπ : groupCohomology.map r.toMonoidHom π' 2 =
+        groupCohomology.map (MonoidHom.id D) πD 2 ≫ groupCohomology.map r.toMonoidHom j 2 := by
+      rw [← groupCohomology.map_comp]
+      exact groupCohomology.map_congr (MonoidHom.id_comp _).symm (LinearMap.ext fun _ ↦ rfl) 2
+    -- `θ : Lsub' → Gal(L_u/K'_{v'})`, `ℓ ↦ (σ⁻¹ ℓ σ)_u`
+    have hφu (ℓ : Lsub') : f (e.symm (φ ℓ)) • u = u := by
+      rw [show f (e.symm (φ ℓ)) = (φ ℓ : Gal(L/K)) from
+        congrArg Subtype.val (e.apply_symm_apply (φ ℓ)), hφ, hu, mul_smul, mul_smul,
+        smul_inv_smul, (hD _).1 (ℓ : D).property]
+    have hmemθ (ℓ : Lsub') : e.symm (φ ℓ) ∈ (Place.restrictGal v' u).range := by
+      rw [Place.range_restrictGal v' u]
+      exact MulAction.mem_stabilizer_iff.2 ((hfs _ _).symm.trans (hφu ℓ))
+    let θ : Lsub' →* Gal(u.completion/v'.completion) :=
+      (MonoidHom.ofInjective (Place.restrictGal_injective v' u)).symm.toMonoidHom.comp
+        ((e.symm.toMonoidHom.comp φ).codRestrict _ hmemθ)
+    have hθ (ℓ : Lsub') : Place.restrictGal v' u (θ ℓ) = e.symm (φ ℓ) :=
+      MonoidHom.apply_ofInjective_symm (Place.restrictGal_injective v' u) _
+    -- `σ_u ∘ θ(ℓ) = ℓ_w ∘ σ_u`: both continuous, equal on the dense subfield `L`
+    have hstar (ℓ : Lsub') (y : u.completion) : σu (θ ℓ y) = r.symm ℓ (σu y) := by
+      refine congrFun ((Place.denseRange_algebraMap u).equalizer
+        ((Place.continuous_completionEquivOfSMulEq σ _).comp
+          (Place.continuous_algEquiv_completion v' u (θ ℓ)))
+        ((Place.continuous_algEquiv_completion v w (r.symm ℓ)).comp
+          (Place.continuous_completionEquivOfSMulEq σ _)) (funext fun a ↦ ?_)) y
+      simp only [Function.comp_apply]
+      rw [← Place.restrictGal_commutes v' u, hθ, Place.completionEquivOfSMulEq_algebraMap,
+        Place.completionEquivOfSMulEq_algebraMap, ← Place.restrictGal_commutes v w,
+        MonoidHom.apply_ofInjective_symm]
+      congr 1
+      have h1 : (e.symm (φ ℓ)) a = (σ⁻¹ * ((ℓ : D) : Gal(L/K)) * σ) a := by
+        rw [← hφ ℓ, ← congrArg Subtype.val (e.apply_symm_apply (φ ℓ))]
+        rfl
+      rw [h1]
+      simp [AlgEquiv.mul_apply]
+    -- `σ_u : L_uˣ → L_wˣ` is a map of `Lsub'`-modules along `θ`
+    let ρ : Rep.res θ (Rep.ofAlgebraAutOnUnits v'.completion u.completion) ⟶
+        Rep.res Lsub'.subtype M :=
+      Rep.ofHom
+        { toLinearMap := (Units.map (σu : u.completion →* w.completion)).toAdditive.toIntLinearMap
+          isIntertwining' := fun ℓ ↦ LinearMap.ext fun y ↦
+            congrArg Additive.ofMul (Units.ext (hstar ℓ _)) }
+    -- (I): the global side, read at `u`
+    have hI : groupCohomology.map e.symm.toMonoidHom ι 2 ≫ groupCohomology.map φ ψ 2 ≫
+        groupCohomology.map (MonoidHom.id Lsub') ((Rep.resFunctor Lsub'.subtype).map πD) 2 =
+          localComponent K' L v' u ≫ groupCohomology.map θ ρ 2 := by
+      rw [← groupCohomology.map_comp, ← groupCohomology.map_comp]
+      refine (groupCohomology.map_congr ?_ ?_ 2).trans (groupCohomology.map_comp _ _ _ _ 2)
+      · exact MonoidHom.ext fun ℓ ↦ (hθ ℓ).symm
+      · exact LinearMap.ext fun _ ↦ rfl
+    -- (II): the local side
+    have hII : groupCohomology.galoisUnitsMap v.completion v'.completion u.completion
+        u.completion 2 ≫ groupCohomology.map θ ρ 2 =
+          (groupCohomology.galoisUnitsIso (RingEquiv.refl v.completion) σu hσu 2).hom ≫
+            groupCohomology.map r.symm.toMonoidHom (𝟙 M) 2 ≫ TateCohomology.res M Lsub' 2 := by
+      refine ((groupCohomology.map_comp _ _ _ _ 2).symm.trans ?_).trans
+        ((groupCohomology.map_comp _ _ _ _ 2).trans
+          (congrArg (_ ≫ ·) (groupCohomology.map_comp _ _ _ _ 2)))
+      refine groupCohomology.map_congr ?_ ?_ 2
+      · refine MonoidHom.ext fun ℓ ↦ AlgEquiv.ext fun y ↦ ?_
+        have h := AlgEquiv.restrictNormal_commutes
+          ((θ ℓ).restrictScalars v.completion) u.completion y
+        rw [Algebra.algebraMap_self, RingHom.id_apply, RingHom.id_apply] at h
+        refine h.trans ((RingEquiv.eq_symm_apply σu).2 (hstar ℓ y))
+      · exact LinearMap.ext fun _ ↦ rfl
+    -- the class `z'` of the double coset term is the restriction of `y' = T x` to `Lsub'`
+    have hkey : (groupCohomology.map (MonoidHom.id Lsub')
+        ((Rep.resFunctor Lsub'.subtype).map πD) 2).hom ((groupCohomology.map φ ψ 2).hom
+          ((groupCohomology.map e.symm.toMonoidHom ι 2).hom c)) =
+        (TateCohomology.res M Lsub' 2).hom ((groupCohomology.map r.symm.toMonoidHom (𝟙 M) 2).hom
+          ((groupCohomology.galoisUnitsIso (RingEquiv.refl v.completion) σu hσu 2).hom x)) := by
+      have h1 := congrArg (fun g ↦ g.hom c) hI
+      have h2 := congrArg (fun g ↦ g.hom x) hII
+      simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h1 h2
+      rw [h1, ← hx, h2]
+    -- `map r j ∘ map r⁻¹ 𝟙 = 𝟙`
+    have hrj : groupCohomology.map r.symm.toMonoidHom (𝟙 M) 2 ≫
+        groupCohomology.map r.toMonoidHom j 2 = 𝟙 _ := by
+      rw [← groupCohomology.map_comp, ← groupCohomology.map_id]
+      refine groupCohomology.map_congr ?_ ?_ 2
+      · exact MonoidHom.ext fun τ ↦ r.symm_apply_apply τ
+      · exact LinearMap.ext fun _ ↦ rfl
+    -- the index of `Lsub'` in `D` is the local degree `[K'_{v'} : K_v]`
+    have hindex : Lsub'.index = Module.finrank v.completion v'.completion := by
+      -- `θ : Lsub' → Gal(L_u/K'_{v'})` is bijective
+      have hinj : Function.Injective θ := fun ℓ₁ ℓ₂ h ↦ by
+        have h' : φ ℓ₁ = φ ℓ₂ := e.symm.injective
+          ((hθ ℓ₁).symm.trans ((congrArg (Place.restrictGal v' u) h).trans (hθ ℓ₂)))
+        have h'' := congrArg (fun g : f.range ↦ (g : Gal(L/K))) h'
+        simp only [hφ, mul_left_inj, mul_right_inj] at h''
+        exact Subtype.ext (Subtype.ext h'')
+      have hsurj : Function.Surjective θ := by
+        intro ρ'
+        have hhu : Place.restrictGal v' u ρ' • u = u := Place.restrictGal_smul v' u ρ'
+        have hgD : σ * f (Place.restrictGal v' u ρ') * σ⁻¹ ∈ D := by
+          rw [hD, mul_smul, mul_smul, ← hu, hfs, hhu, hu, smul_inv_smul]
+        have hgc : σ * f (Place.restrictGal v' u ρ') * σ⁻¹ ∈
+            TateCohomology.conjSubgroup f.range σ :=
+          ⟨f (Place.restrictGal v' u ρ'), ⟨_, rfl⟩, by simp [MulAut.conj_apply]⟩
+        refine ⟨⟨⟨_, hgD⟩, Subgroup.mem_subgroupOf.2 (Subgroup.mem_inf.2 ⟨hgD, hgc⟩)⟩,
+          Place.restrictGal_injective v' u ?_⟩
+        rw [hθ, show φ _ = e (Place.restrictGal v' u ρ') from
+          Subtype.ext (by rw [hφ, MonoidHom.ofInjective_apply]; group), e.symm_apply_apply]
+      have h₁ : Nat.card Lsub' = Module.finrank v'.completion u.completion :=
+        (Nat.card_congr (Equiv.ofBijective θ ⟨hinj, hsurj⟩)).trans
+          (IsGalois.card_aut_eq_finrank _ _)
+      have h₂ : Nat.card D = Module.finrank v.completion w.completion :=
+        (Nat.card_congr r.toEquiv.symm).trans (IsGalois.card_aut_eq_finrank _ _)
+      have h₃ : Module.finrank v.completion u.completion =
+          Module.finrank v.completion w.completion :=
+        (AlgEquiv.ofRingEquiv (f := σu) hσu).toLinearEquiv.finrank_eq
+      have h₄ := Lsub'.index_mul_card
+      rw [h₁, h₂, ← h₃, ← Module.finrank_mul_finrank v.completion v'.completion u.completion]
+        at h₄
+      exact Nat.eq_of_mul_eq_mul_right Module.finrank_pos h₄
+    -- assemble
+    have hcorD := congrArg (fun g ↦ g.hom ((groupCohomology.map φ ψ 2).hom
+      ((groupCohomology.map e.symm.toMonoidHom ι 2).hom c)))
+      (TateCohomology.cor_naturality πD Lsub' 2)
+    have hcr := congrArg (fun g ↦ g.hom ((groupCohomology.map r.symm.toMonoidHom (𝟙 M) 2).hom
+      ((groupCohomology.galoisUnitsIso (RingEquiv.refl v.completion) σu hσu 2).hom x)))
+      (TateCohomology.cor_comp_res M Lsub' 2)
+    have hrj' := congrArg (fun g ↦ g.hom
+      ((groupCohomology.galoisUnitsIso (RingEquiv.refl v.completion) σu hσu 2).hom x)) hrj
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hcorD hcr
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id, LinearMap.id_apply]
+      at hrj'
+    rw [hdc, hπ, hF, ← hx, Place.inv_res v v' u x, ← hindex]
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
+    rw [hcorD, hkey, hcr, ModuleCat.hom_nsmul, LinearMap.smul_apply, ModuleCat.hom_id,
+      LinearMap.id_apply, map_nsmul, hrj', map_nsmul, AddSubgroup.coe_nsmul,
+      Place.inv_galoisUnitsIso v u w σu hσu x]
+  have hsum : (Place.inv v w (localComponent K L v w ((cor K L K').hom c)) : QModZ) =
+      ∑ q : DoubleCoset.Quotient (D : Set Gal(L/K)) f.range,
+        F (((TateCohomology.dcRep D f.range q)⁻¹ • w).comap K') := by
+    rw [← ModuleCat.comp_apply, hcor, hfac, Category.assoc,
+      ← Category.assoc _ (TateCohomology.res _ _ 2), TateCohomology.res_cor_eq_sum_dcTerm,
+      Preadditive.sum_comp, Preadditive.comp_sum]
+    change (Place.inv v w (ModuleCat.Hom.hom _ c) : QModZ) = _
+    rw [ModuleCat.hom_sum, LinearMap.sum_apply, map_sum, AddSubmonoidClass.coe_finsetSum]
+    refine Finset.sum_congr rfl fun q _ ↦ ?_
+    exact hterm _
+  rw [hsum, ← finsum_eq_sum_of_fintype, ← finsum_mem_univ]
+  -- `q ↦ ((dcRep q)⁻¹ w)|_{K'}` is a bijection of `D \ G / H` onto the places of `K'` over `v`
+  refine finsum_mem_eq_of_bijOn (t := {v' : Place K' | v'.comap K = v}) (g := F)
+    (fun q ↦ ((TateCohomology.dcRep D f.range q)⁻¹ • w).comap K')
+    ⟨fun q _ ↦ ?_, fun q₁ _ q₂ _ hq ↦ ?_, fun v' hv' ↦ ?_⟩ fun _ _ ↦ rfl
+  · -- maps to the places over `v`
+    change (((TateCohomology.dcRep D f.range q)⁻¹ • w).comap K').comap K = v
+    rw [Place.comap_comap, Place.comap_smul, ‹w.LiesOver v›.comap_eq]
+  · -- injective: two representatives whose places over `w` lie over the same place of `K'`
+    -- differ by `D` on the left and `H` on the right
+    obtain ⟨h, hh⟩ := Place.exists_smul_eq_of_comap_eq _ _ hq
+    rw [← hfs] at hh
+    have hd : TateCohomology.dcRep D f.range q₂ * f h * (TateCohomology.dcRep D f.range q₁)⁻¹ ∈
+        D := by
+      rw [hD, mul_smul, mul_smul, hh, smul_inv_smul]
+    rw [← DoubleCoset.out_eq' q₁, ← DoubleCoset.out_eq' q₂]
+    refine DoubleCoset.eq.2 ⟨_, hd, (f h)⁻¹, f.range.inv_mem ⟨h, rfl⟩, ?_⟩
+    simp only [TateCohomology.dcRep]
+    group
+  · -- surjective: a place `u ∣ v'` is `g⁻¹ w` for some `g ∈ G`
+    have hv' : v'.comap K = v := hv'
+    obtain ⟨u, hu⟩ := Place.exists_comap_eq (L := L) v'
+    obtain ⟨g, hg⟩ := Place.exists_smul_eq_of_comap_eq u w (by
+      rw [← Place.comap_comap (K := K) (L := K') u, hu, hv', ‹w.LiesOver v›.comap_eq])
+    obtain ⟨d, hd, k, ⟨k', rfl⟩, hk⟩ := DoubleCoset.mk_out_eq_mul D f.range g
+    refine ⟨DoubleCoset.mk D f.range g, Set.mem_univ _, ?_⟩
+    change ((TateCohomology.dcRep D f.range (DoubleCoset.mk D f.range g))⁻¹ • w).comap K' = v'
+    rw [TateCohomology.dcRep, hk, mul_inv_rev, mul_inv_rev, mul_smul, mul_smul,
+      inv_smul_eq_iff.2 ((hD d).1 hd).symm, ← hg, inv_smul_smul, ← map_inv, hfs, Place.comap_smul,
+      hu]
 
 /-- **Idèlic norms are local norms**: for `L / K` Galois, `α ∈ J_K` is a norm from `J_L` iff every
 component `α_v` is a norm from `L_wˣ` (`J_K / N J_L ≅ ⊕_v K_vˣ / N L_wˣ`). (NSW (8.1.2) in degree

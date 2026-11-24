@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-179-local-components-inf-res
 title: "Ch2 Idèle cohomology: Local components and inflation, restriction, corestriction (NSW (8.1.4))"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-178-idele-h2-local-brauer
@@ -10,6 +10,13 @@ depends_on:
   - gcft-143-local-extension-dedekind
   - gcft-144-local-extension-places
   - gcft-148-decomposition-equiv-local-galois
+  - gcft-291-idele-class-transition
+  - gcft-240-idele-class-base-change
+  - gcft-165-idele-invariants
+  - gcft-197-place-inv-inf-res
+  - gcft-142-place-action-transitive
+  - gcft-169-local-factor-induced
+  - gcft-168-local-factor-rep
 summary: >
   Prove `localComponent_inf`, `localComponent_res`, `localComponent_cor`; fill `IdeleGroup.cor` and
   `IdeleGroup.galoisMap`.
@@ -98,3 +105,61 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 6 in 5 declaration(s). No worker session yet.
+
+  Worker session (2026-11-24, on main @ 090a8f1): DONE — all 6 listed sorries filled, statements
+  untouched (the only lines of the pinned declarations that changed are `:= sorry` -> the proofs and
+  the docstrings); census 108 -> 102 (-6; SIdelesCohomology 7 -> 1, the remaining one being
+  `mem_range_norm_iff_forall` of `thm:idele-norm-image`, gcft-181's, not this task's);
+  `thm:local-components-inf-res` gets `\leanok` on statement and proof.
+  - `galoisMap` (pin taxonomy (i)): `isIntertwining'` is `IdeleGroup.smul_map_eq_map_smul` along
+    `σ ∘ ι = ι ∘ σ|_M` (`AlgEquiv.restrictNormal_commutes`), exactly as `IdeleClassGroup.galoisMap`.
+  - `cor` (pin taxonomy (i), 2 obligations): injectivity by Mathlib's
+    `AlgEquiv.restrictScalarsHom_injective`; the identity of `J_L` intertwines because `σ ∈ Gal(L/K')`
+    acts as its image in `Gal(L/K)` (gcft-240's `IdeleGroup.restrictScalars_smul`, BaseChange.lean).
+    `IdeleCohomology.BaseChange` is now a PUBLIC import of SIdelesCohomology (a private import is
+    rejected in an exposed def body; no cycle: BaseChange imports only GaloisAction).
+  - `localComponent_inf`, `localComponent_res`: both sides are `groupCohomology.map`s of composites
+    (`map_comp`, `map_congr`): the group homs agree on `L` inside the completions
+    (`Place.restrictGal_commutes`, `restrictNormal_commutes`), the coefficient maps by
+    `Place.algebraMap_completion_apply_congr` (inf) and the new `IdeleGroup.map_self_apply`
+    (`J_L -> J_L` along the identity is the identity: idempotent + injective) (res).
+  - `localComponent_cor` (the hard one, NSW (8.1.4)(iii) in the pinned invariant form), proved
+    WITHOUT local corestriction: CFT_clean's double coset formula `res_cor_eq_sum_dcTerm` splits
+    `res^G_D cor^H_G` (D = G_w via `Place.restrictGal`, H = Gal(L/K')) over D\G/H, which is in bijection
+    with the places v' | v of K' (`q -> ((dcRep q)^-1 w)|_K'`, finsum_mem_eq_of_bijOn; transitivity
+    `Place.exists_smul_eq_of_comap_eq` for K and K'). Per term (u = σ^-1 w): the new generic
+    `TateCohomology.dcTerm_eq_map_comp_cor` reads `dcTerm` as `map (ℓ -> σ^-1 ℓ σ) (a -> σ a) ≫ cor`;
+    after CFT_clean's `cor_naturality` the class is cor of z = (c_u moved to L_w by σ_u); local
+    restriction is onto (new `Place.galoisUnitsMap_surjective`, from `Place.inv_res` +
+    `nsmul_cyclicGen_mul`), so c_u = res x and z = res(transport of x) (two map identities through an
+    explicit θ : D ∩ σHσ^-1 -> Gal(L_u/K'_v'), checked by density); `cor_comp_res` gives
+    index • (transport of x); index = [K'_v' : K_v] (θ bijective, `IsGalois.card_aut_eq_finrank`,
+    `Subgroup.index_mul_card`, tower law); the invariant is unchanged by transport (new
+    `Place.inv_galoisUnitsIso`: at finite places local-cft's `LocalField.inv_inf` for the algebra the
+    isomorphism defines, `inv_galoisUnitsIso_inl`; at infinite places both are 1/2 or both vanish), and
+    inv_v'(c_u) does not depend on u | v' (new `inv_localComponent_eq`, from `localComponent_smul`:
+    c_{τu} = transport of c_u, using the new `groupCohomology.map_conj_eq_id` — inner automorphisms act
+    trivially, derived from CFT_clean's `conj_top_eq_id` via `isIso_map_subtype_of_eq_top`).
+  - 10 sorry-free helpers, each `-- blueprint: thm:local-components-inf-res`, immediately above their
+    user and listed in the node's `\lean{}`: `IdeleGroup.map_self_apply`,
+    `groupCohomology.isIso_map_subtype_of_eq_top`, `groupCohomology.map_conj_eq_id`,
+    `TateCohomology.dcTerm_eq_map_comp_cor`, `Place.inv_galoisUnitsIso_inl`, `Place.inv_galoisUnitsIso`,
+    `Place.galoisUnitsMap_surjective`, `Place.restrictScalars_smul`, `IdeleGroup.localComponent_smul`,
+    `IdeleGroup.inv_localComponent_eq`. The three generic ones are filed as upstream suggestion S70
+    (CFT_clean, next to `conj_top_eq_id` / `res_cor_eq_sum_dcTerm`; import-minimal module probe over
+    `CFT...TateCohomology.ChangeCompat` alone: 0 warnings, axiom-clean).
+  - Blueprint: node statement text rewritten to the Lean statements (galoisMap/cor described; (iii)
+    in invariant form, deviation from NSW's component form stated), proof text = the route above;
+    statement `\uses` += def:idele-class-transition (galoisMap body), thm:idele-class-base-change
+    (cor body), def:tate-toolkit (cor body: `TateCohomology.cor`); proof `\uses` = thm:idele-invariants,
+    thm:place-inv-inf-res, thm:place-action-transitive, thm:decomposition-equiv-local-galois,
+    thm:local-factor-induced, def:local-factor-rep, def:arch-inv, def:local-extension. def:tate-toolkit
+    `\lean{}` += the CFT_clean names used (`TateCohomology.res`, `cor`, `conj`, `dcTerm`,
+    `res_cor_eq_sum_dcTerm`, `cor_naturality`, `cor_comp_res`, `conj_top_eq_id`), prose extended.
+    depends_on += the (complete) owners of the new edges: gcft-291, gcft-240, gcft-165, gcft-197,
+    gcft-142, gcft-169, gcft-168.
+  - Axioms: `#print axioms` of all 15 `\lean{}` names of the node = `[propext, Classical.choice,
+    Quot.sound]` — no `sorryAx` at all (the pending-upstream declarations of the brief landed at the
+    2026-11-23 bump), so no reachability trace is needed.
+  - Debt: no strict marker, no `set_option`, no `erw`, no `attribute [local instance]`; 0 own-module
+    warnings (two numeric projections `.2` on subtypes fixed to `.property` at source).
