@@ -162,4 +162,21 @@ notes: |
     Quot.sound]` — no `sorryAx` at all (the pending-upstream declarations of the brief landed at the
     2026-11-23 bump), so no reachability trace is needed.
   - Debt: no strict marker, no `set_option`, no `erw`, no `attribute [local instance]`; 0 own-module
-    warnings (two numeric projections `.2` on subtypes fixed to `.property` at source).
+    warnings (two numeric projections `.2` on subtypes fixed to `.property` at source). Soft: +1
+    `change` (dashboard soft count 4 -> 5 on the merged tree... see the merge note below), the unfolding
+    of `(τ_u⁻¹ ∘ ρ ∘ τ_u)` in `localComponent_smul`, where Mathlib/in-repo's
+    `AlgEquiv.autCongrOfRingEquiv_symm_apply` (by `rfl`) matches neither by `rw` nor by `simp` (the
+    coercion produced by `groupCohomology.mapIso` differs); commented at the site. The commit e4f988e
+    message says "0 soft added": wrong for that commit (10 `change`s); the merge commit replaces nine of
+    them by lemma rewriting (`MonoidHom.comp_apply`, `AddSubgroup.coe_mk`, `Set.mem_setOf_eq`,
+    `ModuleCat.hom_sum` under `simp only`, `dsimp only`), by reusing CFT_clean's
+    `TateCohomology.conjWholeCoeff` for the conjugation coefficient, or by term-mode `congrArg`/`exact`.
+
+  Merge (2026-11-24, same session): `main` @ c9e60e0 (gcft-261-sum-local-inv, gcft-181-idele-norm-image
+  + their ledger commits) merged into the branch. Conflicts: the module docstring of
+  SIdelesCohomology.lean (*Main statements*: both bullets kept, this task's localComponent_cor bullet,
+  then gcft-181's mem_range_norm_iff_forall bullet) and the two generated files
+  (dashboard/SUMMARY.md regenerated and scripts/.sorry-baseline re-set on the merged tree after
+  `lake build`: 98 = main's 104 - 6; the SUMMARY diff against main is this task's: total 104 -> 98,
+  SIdelesCohomology 6 -> 0, now sorry-free). content.tex, TechDebt.md, SumLocal.lean and the two task
+  files auto-merged; no Lean conflict.

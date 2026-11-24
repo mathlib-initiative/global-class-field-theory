@@ -1,11 +1,17 @@
 schema_version: "1"
 id: gcft-181-idele-norm-image
 title: "Ch2 Idèle cohomology: Idèlic norms are local norms"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-180-idele-norm-map
   - gcft-176-idele-cohomology
+  - gcft-142-place-action-transitive
+  - gcft-162-idele-galois-action-adeles
+  - gcft-165-idele-invariants
+  - gcft-149-isunramified-compare
+  - gcft-169-local-factor-induced
+  - gcft-174-s-idele-cohomology
 summary: >
   Prove `IdeleGroup.mem_range_norm_iff_forall`.
 description: |
@@ -77,3 +83,141 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-181 worker (2026-11-24, on main @32d5bf2): DONE — the listed sorry is gone, axiom-clean; census
+  115 -> 114 (-1, the target). `IsGlobalField.IdeleGroup.mem_range_norm_iff_forall`, header byte-identical
+  to the scaffold's (diffed), proved from the DEFINITION of the idèlic norm — a documented deviation from
+  the sketch's `Ĥ⁰` route (recorded in the node's proof text and the module docstring): `Ĥ⁰` of
+  `tateCohomologyIso` would need Shapiro's isomorphism made explicit in degree 0 (`tateCohomologyLocalFactorIso`
+  is only pinned by components, never in degree 0) and the comparison of the norm of `G` on `J_L` with the
+  idèlic norm (Galois norm formula on each `L_w/K_v` + decomposition-group bookkeeping), neither of which exists;
+  the direct proof needs only the inputs NSW's degree-0 computation rests on. The pinned theorem is the term
+  `⟨fun ⟨β, hβ⟩ v ↦ hβ ▸ component_norm_mem_range_unitsMap_norm β v, mem_range_norm_of_forall⟩` (its header ends
+  at column 100 with `:=`, so `:= by` would break the line limit; the two directions are named lemmas instead).
+  Six sorry-free helpers, directly above it, `-- blueprint: thm:idele-norm-image`, all in the node's `\lean{}`:
+  - `IdeleGroup.component_norm`: `(Nα)_v = ∏ᶠ_{w ∣ v} N_{L_w/K_v}(α_w)` in `K_vˣ` (`Units.ext rfl`, the units
+    form of gcft-180's `norm_apply`).
+  - `Place.norm_completionEquivOfSMulEq`: `N_{L_w/K_v}(σ_u x) = N_{L_u/K_v}(x)` for `σ • u = w` over `v`
+    (`Algebra.norm_eq_of_algEquiv` along `AlgEquiv.ofRingEquiv` of gcft-162's `completionEquivOfSMulEq`, made
+    `K_v`-linear by gcft-165's `completionEquivOfSMulEq_algebraMap_of_liesOver`).
+  - `Place.range_unitsMap_norm_eq`: the local norm groups of any two places over `v` are equal (gcft-142's
+    `Place.exists_smul_eq_of_comap_eq`; `≤` both ways by `suffices`).
+  - `Place.exists_mem_units_norm_eq_of_notMem_infiniteOrRamifiedPlaces`: for `v ∉ S_∞ ∪ Ram(L/K)`
+    (gcft-176's `infiniteOrRamifiedPlaces`) and any `w ∣ v`, every `x ∈ 𝒪_vˣ` is `N(y)`, `y ∈ 𝒪_wˣ`:
+    `obtain ⟨rfl⟩` on the `LiesOver`, `rcases w`; finite case = local-cft's
+    `LocalField.IsUnramified.norm_units_surjective` through gcft-149's `FinitePlace.isUnramified_completion_iff`,
+    with gcft-169's `integerUnitOfMemUnits` / `mem_integer_adicCompletion_iff` between `𝒪[L_w]` and `𝒪_w`
+    (`Submonoid.mem_units_iff (M := w.completion)` — the `Place`-is-a-def-over-`Sum` synthesis trap, Part II);
+    infinite case absurd. Reusable by gcft-234/235 ("units are norms outside S").
+  - `IdeleGroup.component_norm_mem_range_unitsMap_norm` (⇒): `component_norm` + `finprod_induction` +
+    `range_unitsMap_norm_eq`.
+  - `IdeleGroup.mem_range_norm_of_forall` (⇐): `S = {v : α_v ∉ 𝒪_vˣ} ∪ infiniteOrRamifiedPlaces K L` (the first
+    set finite from the restricted-product membership of `α`, `α⁻¹`, as in gcft-128); `choose γ` with
+    `N(γ_v) = α_v` and `γ_v ∈ 𝒪_wˣ` for `v ∉ S`; `β := RestrictedProduct.mkUnit (u ↦ component L u
+    (ofCompletion L (over L (u.comap K)) (γ (u.comap K))))` — no dependent cast: the family reads the component
+    of the idèle `ofCompletion (over L v) γ_v`, a unit at every `u` over `v ∉ S` (`subst` on `u = over L v`),
+    and the places over `S` are finite (`Place.finite_comap_eq` preimages); then `(Nβ)_v = N(γ_v) = α_v` by
+    `component_norm`, `finprod_eq_single` at `⟨over L v, _⟩`, `component_ofCompletion_self` / `_of_ne`, and
+    gcft-174's `eq_of_forall_component_eq`.
+  Blueprint: `thm:idele-norm-image` `\leanok` on statement and proof; `\lean{}` 1 -> 7 names; statement text
+  now says what the Lean states (the norm criterion = injectivity of `J_K/NJ_L → ⊕_v K_vˣ/N L_wˣ`, well defined
+  by the units statement; surjectivity not stated — a recorded deviation; NSW's isomorphism kept as the
+  citation) and the two helper facts; proof text = the direct route + the deviation paragraph. `\uses` audited
+  against the kernel (`blueprint_uses_walk.py --decl` on all 7 names): statement `\uses{def:idele-norm-map,
+  thm:idele-cohomology}` += `thm:place-action-transitive` (`Place.over` in the pinned type, reachable-only
+  before), `def:idele-galois-action` (`completionEquivOfSMulEq` in a helper's type); proof `\uses{thm:idele-invariants,
+  thm:isUnramified-compare, def:tate-toolkit, thm:local-factor-induced, thm:s-idele-cohomology}` (the proof-only
+  kernel hits; `def:tate-toolkit` is the `\leanok` node of `LocalField.IsUnramified.norm_units_surjective`);
+  every hit is now same-node / direct / reachable-only, 0 unreachable. `depends_on` += the owners of the new
+  edges: gcft-142, gcft-162, gcft-165, gcft-149, gcft-169, gcft-174 (all complete).
+  Pending upstream: none reached — the three dependency changes the task text lists landed at the 2026-11-23 pin
+  bump; `#print axioms` of all 7 names = `[propext, Classical.choice, Quot.sound]` (positive control in the same
+  scratch: `isZero_groupCohomology_one` -> `sorryAx`), hence `\leanok` now. Kernel closure of the pinned theorem
+  (types + values, `allowOpaque`): 87 147 constants, `sorryAx` NOT reached (control: `isZero_groupCohomology_one`
+  reaches it); own 463, `LocalClassFieldTheory` 179, `CFT` 1014 — all 1014 CFT_clean constants come through
+  local-cft's `LocalField.IsUnramified.norm_units_surjective` (identical CFT set in its own closure). Inherited
+  debt (heuristic cross-reference of those constants with CFT_clean's `dashboard/annotations.json` by module +
+  short name, for the reviewer to re-measure): 14 CFT_clean declarations carrying ledger markers — 13
+  `respectTransparency=false` (one of them also `erw`) and 1 `change` — in its Tate-cohomology stack
+  (`TateCohomology.Tate`, `CompleteResolutionTateBridge`, `CompleteStandardComplexContractible`,
+  `DiagonalHomEquivComp`, `StandardResolution`, `CompleteResolutionSeamNorm`, `Triviality.PElementary`), the
+  exposure of local-cft's unramified-units lemma (local-cft itself: strict 0). It is NOT new: the same
+  cross-reference on gcft-171's `tateTrivial_localUnitsRep_of_isUnramifiedIn` (already in the tree) gives the
+  identical 14-declaration set (its CFT closure: 971 constants, 970 shared with this theorem's 1014; the 44 extra
+  ones — CFT_clean's `ContinuousCohomology.tateCohomologyZeroIso` (`Ĥ⁰ = invariants / norms`) and
+  `TateCohomology.tateCohomologyResTopIso`, which that lemma uses — carry no marker). Own debt: 0 strict, 0 soft
+  added (no `change` / `convert` / `erw` / `set_option` / seam).
+  Downstream: nothing consumes `mem_range_norm_iff_forall` yet (grep), so no other node changes status; the
+  `--lean` info line lists 4 to-prove nodes already axiom-clean (thm:finite-place-local-field,
+  thm:isUnramified-compare, thm:idele-class-ray-class, def:global-dirichlet-density) — none touched or freed by
+  this task (pre-existing; their owners' / the adoption sweep's `\leanok`). Consumers: gcft-234/235 (Chevalley:
+  `exists_mem_units_norm_eq_of_notMem_infiniteOrRamifiedPlaces` + `mem_range_norm_of_forall`), gcft-281 (Hasse norm).
+  `#lint`: `#lint in GlobalClassFieldTheory.IdeleCohomology.SIdelesCohomology` -> 0 errors (88 declarations, 15
+  linters); `#lint only unusedArguments docBlame simpNF explicitVarsOfIff unusedHavesSuffices simpComm` -> 1 error,
+  the known `explicitVarsOfIff` on the PINNED header of `mem_range_norm_iff_forall` (K, L, α explicit; recorded by
+  gcft-172; left untouched — a signature edit is the scaffold owner's call, not a proof task's).
+  Validation (main @32d5bf2 + gcft-181): `lake build` green (11106 jobs, 0 own-module warnings);
+  `blueprint_dag_check.py` OK and `--lean` OK (145 `\leanok` nodes = main's 144 + this one; 1305 `\leanok` names
+  = 285 reused + 1020 in-repo = main's 1298 + these 7; depth 27, unchanged); `blueprint_uses_walk.py`: reviewer walk
+  6 unreachable pairs, all aux-cache artifacts (0 real) = main's, the FAIL line = main's (3 upstream `\lean{}` names
+  unknown to the probe); `--deep`: 57 pairs (50 real, 7 artifacts) = main's counts (282 / 49 unreachable edges),
+  none involving this node; blueprint PDF: 0 undefined references, 176 overfull boxes = main's 176;
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 114 <= 114, dashboard fresh (114), aggregator
+  OK, AXIOM SWEEP PASS 2647 project decls / 122 use sorryAx (main 2640 / 123), anchoring OK, naming lint OK, 0
+  own-module warnings (106 sorry notices), 0 strict, pins cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0).
+
+  gcft-181 worker, merge-race revision (2026-11-24, after the review's request_changes for the merge race only; no Lean
+  content change): ONE merge commit of `main` @ 4d6f8dc into the reviewed branch (097fe44 = b7501ba + the review's ledger
+  commit). The review's recipe named `main` @ be716bf (gcft-177-idele-h1); `main` moved during this session to c7b84ad
+  (gcft-210-first-inequality) and then to 4d6f8dc (gcft-211-first-inequality-corollaries), so the in-progress merges against
+  be716bf and c7b84ad (the latter fully validated: gate PASS, census 111) were aborted unpublished and the merge redone against
+  the latest `main` with the same scripted resolution. Conflicts: `IdeleCohomology/SIdelesCohomology.lean` (ONE hunk, the module
+  docstring's *Implementation notes*: gcft-177's `H¹(G, J_L) = 0` paragraph vs this task's paragraph at the same anchor -- both
+  kept, `main`'s first; no declaration touched; the branch's Lean patch against `main` = its patch against 32d5bf2, +202/-3);
+  `TechDebt.md` (union rule + the review's recipe: `main`'s gcft-211 *Last synced* paragraph, tables and proposals paragraph kept
+  verbatim + a labelled worker *Sync addendum*; `main`'s Part II notes (gcft-177, gcft-210) and Part III entries (gcft-177,
+  gcft-210, gcft-211), then the gcft-181 review's note and entry; M62 kept; a labelled worker merge entry at the end of Part III
+  keeps the superseded gcft-181 mirror paragraph and row clauses verbatim; union check PASS -- all of `main`'s blocks, all of the
+  branch's but the 3 superseded mirror blocks); `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` (`main` 111 vs branch 114)
+  regenerated / re-set on the merged tree after `lake build`: 110 = 111 - 1, 27 files, `IdeleCohomology.SIdelesCohomology` 9
+  (the review's 113 was the be716bf figure; against be716bf alone the two files had auto-merged silently to 114, the same-delta
+  trap). Auto-merged and checked (+/- lines of `git diff main` = the branch's against 32d5bf2, of `git diff HEAD` = `main`'s):
+  blueprint/src/content.tex (`\leanok` on statement and proof of thm:idele-h1, thm:first-inequality,
+  thm:first-inequality-corollaries, thm:idele-norm-image), dashboard/upstream-suggestions.md, `main`'s five Lean files, the
+  gcft-177 / gcft-210 / gcft-211 task files; none of this task's six new names occurs on `main`. Merged tree: `lake build` green
+  (11108 jobs, 0 own-module warnings, 102 sorry notices); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census
+  110 <= 110, dashboard fresh (110), aggregator OK, AXIOM SWEEP PASS 2651 project decls / 118 use sorryAx (`main` @ 4d6f8dc
+  2644 / 119), anchoring OK, naming lint OK, 0 own-module warnings (102 sorry notices), 0 strict, pins cft=79ff368
+  localClassFieldTheory=06df598 mathlib=6c9a0a0); `#print axioms` on the 7 `\lean{}` names -> `[propext, Classical.choice,
+  Quot.sound]` (control `localComponent_cor` -> sorryAx); `blueprint_dag_check.py --lean` OK (148 `\leanok` nodes = `main`'s 147
+  + this node; 1312 names = 286 + 1026; critical-path depth 25 = `main`'s 26 - 1: since gcft-211 this node is the deepest node of
+  `main`'s longest to-prove chain, ... <- thm:frobenius-generate <- thm:idele-norm-image).
+
+  gcft-181 worker, second merge-race revision (2026-11-24, after the SECOND review's request_changes for the merge race only; no
+  Lean content change): ONE merge commit of `main` @ 050dfbd into the reviewed branch (8fe11c7 = d016ef7 + the second review's
+  ledger commit). The review's recipe named `main` @ 090a8f1 (gcft-178-idele-h2-local-brauer + its worker merge, re-review sync
+  merge and ledger commits; the SAME module, census -3); `main` moved during this session to 050dfbd (gcft-261-sum-local-inv:
+  InvariantMap/SumLocal.lean only, census -3), so the in-progress merge against 090a8f1 (fully validated: gate PASS, census 107) was
+  aborted unpublished and the merge redone against the latest `main` with the same scripted resolution; `git rev-parse main`
+  re-checked immediately before the merge commit. Conflicts: `IdeleCohomology/SIdelesCohomology.lean` (ONE hunk, the module
+  docstring's *Implementation notes*: gcft-178's `H²(G, J_L) ≅ ⊕_v H²(G_w, L_wˣ)` paragraph vs this task's paragraph at the same
+  anchor -- both kept, `main`'s first; no declaration touched; the branch's Lean +/- lines against `main` byte-identical, in order,
+  to the proof commit's patch against 32d5bf2, +202/-3; none of the six new names occurs on `main`); `TechDebt.md` (union rule + the
+  review's recipe: `main`'s gcft-261 *Last synced* paragraph, tables and proposals paragraph kept verbatim + a labelled worker *Sync
+  addendum* with the merged-tree figures; Part II `main`'s gcft-178 / gcft-261 notes, then the two gcft-181 notes; Part III `main`'s
+  entries in `main`'s order, then the two gcft-181 review entries and the first merge entry, then a labelled worker merge entry
+  keeping the superseded gcft-181 mirror paragraph and row clauses verbatim; the Part III/IV separator `---`, which `main`'s
+  gcft-261 ledger commit had left ABOVE its own entry, moved back to directly before `# Part IV` -- the only change to `main`'s
+  lines; M62 / M63 kept; union check PASS -- every line and block of `main` kept, every block of the branch but its 3 superseded
+  mirror blocks); `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` (`main` 105 vs branch 110) regenerated / re-set on the merged
+  tree after `lake build`: 104 = 105 - 1, 27 files, `IdeleCohomology.SIdelesCohomology` 6. Auto-merged and checked (+/- lines of
+  `git diff main` = the branch's against 4d6f8dc, of `git diff HEAD` = `main`'s): blueprint/src/content.tex (`\leanok` on statement
+  and proof of thm:idele-h2-local-brauer, def:sum-local-inv and thm:idele-norm-image), dashboard/upstream-suggestions.md (gcft-178's
+  S69), InvariantMap/SumLocal.lean (gcft-261), the gcft-178 / gcft-261 task files. Merged tree: `lake build` green (11108 jobs, 0
+  own-module warnings, 98 sorry notices); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 104 <= 104, dashboard
+  fresh (104), aggregator OK, AXIOM SWEEP PASS 2688 project decls / 114 use sorryAx (`main` @ 050dfbd 2681 / 115: +7 names, -1
+  sorryAx user), anchoring OK, naming lint OK, 0 own-module warnings, 0 strict, pins cft=79ff368 localClassFieldTheory=06df598
+  mathlib=6c9a0a0); `#print axioms` on the 7 `\lean{}` names, gcft-178's three formerly sorried names and gcft-261's four ->
+  `[propext, Classical.choice, Quot.sound]` (control `localComponent_cor` -> sorryAx); `blueprint_dag_check.py --lean` OK (150
+  `\leanok` nodes = `main`'s 149 + this node; 1330 names = 289 + 1041; critical-path depth 25 = `main`'s 26 - 1, the chain on `main`
+  still ending ... <- thm:frobenius-generate <- thm:idele-norm-image).

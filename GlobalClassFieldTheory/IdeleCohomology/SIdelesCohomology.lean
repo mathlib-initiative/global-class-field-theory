@@ -100,7 +100,14 @@ explicit local components, and an idèle is a norm iff all its components are lo
   (local restriction is onto in degree two), `groupCohomology.map_conj_eq_id` (inner
   automorphisms act trivially) and `TateCohomology.dcTerm_eq_map_comp_cor` (the terms of
   CFT_clean's double coset formula as change of group maps followed by corestriction).
-* `IsGlobalField.IdeleGroup.mem_range_norm_iff_forall`: idèlic norms are local norms.
+* `IsGlobalField.IdeleGroup.mem_range_norm_iff_forall`: idèlic norms are local norms
+  (`IsGlobalField.IdeleGroup.component_norm_mem_range_unitsMap_norm`,
+  `IsGlobalField.IdeleGroup.mem_range_norm_of_forall`); on the way
+  `IsGlobalField.IdeleGroup.component_norm` (`(Nα)_v = ∏_{w ∣ v} N_{L_w/K_v}(α_w)` in `K_vˣ`),
+  `IsGlobalField.Place.norm_completionEquivOfSMulEq` and
+  `IsGlobalField.Place.range_unitsMap_norm_eq` (the local norm groups of the places over `v`
+  coincide), and `IsGlobalField.Place.exists_mem_units_norm_eq_of_notMem_infiniteOrRamifiedPlaces`
+  (for `v ∉ S_∞ ∪ Ram(L/K)`, every unit of `𝒪_v` is the norm of a unit of `𝒪_w`).
 
 ## Implementation notes
 
@@ -195,6 +202,18 @@ CFT_clean's `TateCohomology.tateSh_hom_comp_iso` and
 restriction followed by the projection onto the `w`-component (`groupCohomologyLocalFactorIso_hom`).
 An element of a coproduct in `ModuleCat` is the finite sum of its components
 (`ModuleCat.finsum_ι_π_apply`, through `ModuleCat.coprodIsoDirectSum`), whence the finite sum.
+
+`mem_range_norm_iff_forall` (NSW (8.1.2) in degree `0`) is proved from the definition of the idèlic
+norm, not as `Ĥ⁰` of `tateCohomologyIso`, which would need Shapiro's isomorphism made explicit in
+degree `0` and the comparison of the norm of `G` on `J_L` with the idèlic norm. The `v`-component
+of `N β` is a product of local norms from the places `w ∣ v` (`component_norm`), and these all
+have the norm group of the chosen place `over L v` (`Place.range_unitsMap_norm_eq`: `Gal(L/K)` is
+transitive on the places over `v`, and `σ_w : L_w ≃ L_{σ w}` is `K_v`-linear). Conversely, local
+preimages `γ_v` of the components `α_v` at the places `over L v` glue to an idèle of `L` (Mathlib's
+`RestrictedProduct.mkUnit`, with `1` at the other places over `v`), because they can be taken in
+`𝒪_wˣ` at the almost all places where `α_v` is a unit and `v ∉ S_∞ ∪ Ram(L/K)`: there `L_w / K_v`
+is unramified and local-cft's `LocalField.IsUnramified.norm_units_surjective` applies
+(`Place.exists_mem_units_norm_eq_of_notMem_infiniteOrRamifiedPlaces`).
 
 ## References
 
@@ -1702,9 +1721,6 @@ theorem _root_.IsGlobalField.Place.inv_galoisUnitsIso_inl [IsGlobalField K] [Fin
   -- the transport along `f` is the inflation along `f`
   have hT : (groupCohomology.galoisUnitsIso (RingEquiv.refl v.completion) f hf 2).hom =
       groupCohomology.galoisUnitsMap v.completion v.completion u.completion u'.completion 2 := by
-    change groupCohomology.map
-      (AlgEquiv.autCongrOfRingEquiv (RingEquiv.refl _) f hf).symm.toMonoidHom _ 2 = _
-    rw [groupCohomology.galoisUnitsMap]
     refine groupCohomology.map_congr ?_ ?_ 2
     swap
     · rfl
@@ -1779,10 +1795,8 @@ theorem _root_.IsGlobalField.Place.galoisUnitsMap_surjective {K' : Type} [Field 
   obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.1 (Place.inv v' w y).property
   refine ⟨(Place.inv v w).symm ⟨k • cyclicGen (Module.finrank v.completion w.completion),
     zsmul_mem (AddSubgroup.mem_zmultiples _) k⟩, (Place.inv v' w).injective (Subtype.ext ?_)⟩
-  rw [Place.inv_res v v' w, AddEquiv.apply_symm_apply, ← hk]
-  change Module.finrank v.completion v'.completion •
-    (k • cyclicGen (Module.finrank v.completion w.completion)) = _
-  rw [smul_comm, ← hmul, nsmul_cyclicGen_mul ha hq]
+  rw [Place.inv_res v v' w, AddEquiv.apply_symm_apply, ← hk, AddSubgroup.coe_mk, smul_comm, ← hmul,
+    nsmul_cyclicGen_mul ha hq]
 
 variable {L} in
 /-- For `K ⊆ K' ⊆ L` and `σ ∈ Gal(L/K')`, `σ` acts on the places of `L` as its image in
@@ -1811,16 +1825,11 @@ theorem localComponent_smul [IsGlobalField K] [FiniteDimensional K L] [IsGalois 
         (Place.completionEquivOfSMulEq τ rfl)
         (Place.completionEquivOfSMulEq_algebraMap_of_liesOver τ rfl v) 2).hom
         (localComponent K L v u d) := by
-  -- the coefficient map `x ↦ τ x`, compatible with `g ↦ τ⁻¹ g τ`
-  let φ : Rep.res (MulAut.conj τ⁻¹).toMonoidHom (galRep K L) ⟶ galRep K L :=
-    Rep.ofHom ⟨(galRep K L).ρ τ, fun g ↦ by
-      change (galRep K L).ρ τ ∘ₗ (galRep K L).ρ (τ⁻¹ * g * τ⁻¹⁻¹) =
-        (galRep K L).ρ g ∘ₗ (galRep K L).ρ τ
-      rw [← Module.End.mul_eq_comp, ← Module.End.mul_eq_comp, ← map_mul, ← map_mul, inv_inv]
-      congr 1
-      group⟩
-  have hd : groupCohomology.map (MulAut.conj τ⁻¹).toMonoidHom φ 2 = 𝟙 _ :=
-    groupCohomology.map_conj_eq_id _ τ⁻¹ φ (fun x ↦ by rw [inv_inv]; rfl) 2
+  -- the inner automorphism `g ↦ τ⁻¹ g τ`, with coefficients `x ↦ τ x` (CFT_clean's
+  -- `TateCohomology.conjWholeCoeff`), acts trivially
+  have hd : groupCohomology.map (MulAut.conj τ⁻¹).toMonoidHom
+      (TateCohomology.conjWholeCoeff (galRep K L) τ) 2 = 𝟙 _ :=
+    groupCohomology.map_conj_eq_id _ τ⁻¹ _ (fun x ↦ by rw [inv_inv]; rfl) 2
   have key : localComponent K L v (τ • u) = localComponent K L v u ≫
       (groupCohomology.galoisUnitsIso (RingEquiv.refl v.completion)
         (Place.completionEquivOfSMulEq τ rfl)
@@ -1833,20 +1842,19 @@ theorem localComponent_smul [IsGlobalField K] [FiniteDimensional K L] [IsGalois 
       refine MonoidHom.ext fun ρ ↦ AlgEquiv.ext fun a ↦ ?_
       apply (algebraMap L u.completion).injective
       rw [MonoidHom.comp_apply, MonoidHom.comp_apply, Place.restrictGal_commutes v u]
+      -- unfold `(τ_u⁻¹ ∘ ρ ∘ τ_u)` (`AlgEquiv.autCongrOfRingEquiv_symm_apply`, by `rfl`, does not
+      -- match the coercion produced by `groupCohomology.mapIso`)
       change _ = (Place.completionEquivOfSMulEq τ rfl).symm
         (ρ (Place.completionEquivOfSMulEq τ rfl (algebraMap L u.completion a)))
       rw [Place.completionEquivOfSMulEq_algebraMap, ← Place.restrictGal_commutes v (τ • u),
         eq_comm, RingEquiv.symm_apply_eq, Place.completionEquivOfSMulEq_algebraMap]
       simp [AlgEquiv.mul_apply]
     · -- `(τ x)_{τu} = τ_u(x_u)` (`component_smul`)
-      refine LinearMap.ext fun x ↦ congrArg Additive.ofMul (Units.ext ?_)
-      change (component L (τ • u) (τ • Additive.toMul (show Additive (IdeleGroup L) from x)) :
-          (τ • u).completion) = Place.completionEquivOfSMulEq τ rfl
-        (component L u (Additive.toMul (show Additive (IdeleGroup L) from x)))
-      rw [component_smul]
-      exact Place.completionEquivOfSMulEq_apply_congr
-        (fun w ↦ (component L w (Additive.toMul (show Additive (IdeleGroup L) from x)) :
-          w.completion)) τ (inv_smul_smul τ u) _ rfl
+      have h (y : IdeleGroup L) : (component L (τ • u) (τ • y) : (τ • u).completion) =
+          Place.completionEquivOfSMulEq τ rfl (component L u y) :=
+        (component_smul τ y (τ • u)).trans (Place.completionEquivOfSMulEq_apply_congr
+          (fun w ↦ (component L w y : w.completion)) τ (inv_smul_smul τ u) _ rfl)
+      exact LinearMap.ext fun x ↦ congrArg Additive.ofMul (Units.ext (h _))
   exact congrArg (fun f ↦ f.hom d) key
 
 variable {K L} in
@@ -1961,8 +1969,7 @@ theorem localComponent_cor {K' : Type} [Field K'] [Algebra K K'] [Algebra K' L]
     let ψ : Rep.res φ (Rep.res f.range.subtype (galRep K L)) ⟶
         Rep.res Lsub'.subtype (Rep.res D.subtype (galRep K L)) :=
       Rep.ofHom ⟨(galRep K L).ρ σ, fun ℓ ↦ by
-        change (galRep K L).ρ σ ∘ₗ (galRep K L).ρ ((φ ℓ : f.range) : Gal(L/K)) =
-          (galRep K L).ρ ((ℓ : D) : Gal(L/K)) ∘ₗ (galRep K L).ρ σ
+        simp only [MonoidHom.comp_apply, Subgroup.coe_subtype]
         rw [hφ, ← Module.End.mul_eq_comp, ← Module.End.mul_eq_comp, ← map_mul, ← map_mul]
         congr 1
         group⟩
@@ -1980,11 +1987,8 @@ theorem localComponent_cor {K' : Type} [Field K'] [Algebra K K'] [Algebra K' L]
               (MonoidHom.apply_ofInjective_symm (Place.restrictGal_injective v w) d).symm).trans
               (component_restrictGal_smul v w (r.symm d) _)) }
     let j : Rep.res r.toMonoidHom M ⟶ Rep.ofAlgebraAutOnUnits v.completion w.completion :=
-      Rep.ofHom ⟨LinearMap.id, fun τ ↦ by
-        change LinearMap.id ∘ₗ (Rep.ofAlgebraAutOnUnits v.completion w.completion).ρ
-          (r.symm (r τ)) = _
-        rw [MulEquiv.symm_apply_apply]
-        rfl⟩
+      Rep.ofHom ⟨LinearMap.id, fun τ ↦ congrArg (fun g ↦ LinearMap.id ∘ₗ
+        (Rep.ofAlgebraAutOnUnits v.completion w.completion).ρ g) (r.symm_apply_apply τ)⟩
     have hπ : groupCohomology.map r.toMonoidHom π' 2 =
         groupCohomology.map (MonoidHom.id D) πD 2 ≫ groupCohomology.map r.toMonoidHom j 2 := by
       rw [← groupCohomology.map_comp]
@@ -2122,8 +2126,8 @@ theorem localComponent_cor {K' : Type} [Field K'] [Algebra K K'] [Algebra K' L]
     rw [← ModuleCat.comp_apply, hcor, hfac, Category.assoc,
       ← Category.assoc _ (TateCohomology.res _ _ 2), TateCohomology.res_cor_eq_sum_dcTerm,
       Preadditive.sum_comp, Preadditive.comp_sum]
-    change (Place.inv v w (ModuleCat.Hom.hom _ c) : QModZ) = _
-    rw [ModuleCat.hom_sum, LinearMap.sum_apply, map_sum, AddSubmonoidClass.coe_finsetSum]
+    simp only [ModuleCat.hom_sum, LinearMap.sum_apply, map_sum,
+      AddSubmonoidClass.coe_finsetSum]
     refine Finset.sum_congr rfl fun q _ ↦ ?_
     exact hterm _
   rw [hsum, ← finsum_eq_sum_of_fintype, ← finsum_mem_univ]
@@ -2132,8 +2136,7 @@ theorem localComponent_cor {K' : Type} [Field K'] [Algebra K K'] [Algebra K' L]
     (fun q ↦ ((TateCohomology.dcRep D f.range q)⁻¹ • w).comap K')
     ⟨fun q _ ↦ ?_, fun q₁ _ q₂ _ hq ↦ ?_, fun v' hv' ↦ ?_⟩ fun _ _ ↦ rfl
   · -- maps to the places over `v`
-    change (((TateCohomology.dcRep D f.range q)⁻¹ • w).comap K').comap K = v
-    rw [Place.comap_comap, Place.comap_smul, ‹w.LiesOver v›.comap_eq]
+    rw [Set.mem_setOf_eq, Place.comap_comap, Place.comap_smul, ‹w.LiesOver v›.comap_eq]
   · -- injective: two representatives whose places over `w` lie over the same place of `K'`
     -- differ by `D` on the left and `H` on the right
     obtain ⟨h, hh⟩ := Place.exists_smul_eq_of_comap_eq _ _ hq
@@ -2146,25 +2149,205 @@ theorem localComponent_cor {K' : Type} [Field K'] [Algebra K K'] [Algebra K' L]
     simp only [TateCohomology.dcRep]
     group
   · -- surjective: a place `u ∣ v'` is `g⁻¹ w` for some `g ∈ G`
-    have hv' : v'.comap K = v := hv'
+    rw [Set.mem_setOf_eq] at hv'
     obtain ⟨u, hu⟩ := Place.exists_comap_eq (L := L) v'
     obtain ⟨g, hg⟩ := Place.exists_smul_eq_of_comap_eq u w (by
       rw [← Place.comap_comap (K := K) (L := K') u, hu, hv', ‹w.LiesOver v›.comap_eq])
     obtain ⟨d, hd, k, ⟨k', rfl⟩, hk⟩ := DoubleCoset.mk_out_eq_mul D f.range g
     refine ⟨DoubleCoset.mk D f.range g, Set.mem_univ _, ?_⟩
-    change ((TateCohomology.dcRep D f.range (DoubleCoset.mk D f.range g))⁻¹ • w).comap K' = v'
+    dsimp only
     rw [TateCohomology.dcRep, hk, mul_inv_rev, mul_inv_rev, mul_smul, mul_smul,
       inv_smul_eq_iff.2 ((hD d).1 hd).symm, ← hg, inv_smul_smul, ← map_inv, hfs, Place.comap_smul,
       hu]
 
+/-! ### Idèlic norms are local norms
+
+`α ∈ J_K` is a norm from `J_L` iff every component `α_v` is a local norm (NSW (8.1.2) in degree
+`0`), proved from the definition of the idèlic norm. The `v`-component of `N β` is
+`∏_{w ∣ v} N_{L_w/K_v}(β_w)` (`component_norm`), and the local norm groups of the places `w ∣ v`
+coincide, `Gal(L/K)` being transitive on them (`Place.range_unitsMap_norm_eq`). Conversely, local
+preimages `γ_v ∈ L_wˣ` of the `α_v` at the chosen places `w = over L v`, taken in `𝒪_wˣ` at the
+almost all places `v` where `α_v` is a unit and `v` is finite and unramified in `L`
+(`Place.exists_mem_units_norm_eq_of_notMem_infiniteOrRamifiedPlaces`), glue to an idèle `β` of `L`
+(`1` at the other places) with `N β = α`. -/
+
+variable {K L} in
+/-- The `v`-component of the idèlic norm in `K_vˣ`: `(Nα)_v = ∏_{w ∣ v} N_{L_w/K_v}(α_w)` (the form
+of `IdeleGroup.norm_apply` in the unit groups). (NSW VIII §1: the norm map
+`N_{K|k} : I_K → I_k`.) -/
+-- blueprint: thm:idele-norm-image
+theorem component_norm [FiniteDimensional K L] (α : IdeleGroup L) (v : Place K) :
+    component K v (IdeleGroup.norm K L α) =
+      ∏ᶠ w : {w : Place L // w.comap K = v},
+        haveI : w.val.LiesOver v := ⟨w.property⟩
+        Units.map (Algebra.norm v.completion : w.val.completion →* v.completion)
+          (component L w.val α) :=
+  Units.ext rfl
+
+variable {K L} in
+/-- For places `u` and `w = σ u` of `L` over a place `v` of `K`, the extension `σ_u : L_u → L_w` of
+`σ ∈ Gal(L/K)` preserves the local norms, `N_{L_w/K_v}(σ_u x) = N_{L_u/K_v}(x)`: `σ_u` is an
+isomorphism of `K_v`-algebras (`Place.completionEquivOfSMulEq_algebraMap_of_liesOver`), and norms
+are invariant under algebra isomorphisms (Mathlib's `Algebra.norm_eq_of_algEquiv`). (NSW VIII §1,
+implicit: `σ : K_𝔓 → K_{σ𝔓}` is an isomorphism over `k_𝔭`.) -/
+-- blueprint: thm:idele-norm-image
+theorem _root_.IsGlobalField.Place.norm_completionEquivOfSMulEq [Algebra.IsAlgebraic K L]
+    (σ : Gal(L/K)) {u w : Place L} (h : σ • u = w) (v : Place K) [u.LiesOver v] [w.LiesOver v]
+    (x : u.completion) :
+    Algebra.norm v.completion (Place.completionEquivOfSMulEq σ h x) =
+      Algebra.norm v.completion x :=
+  Algebra.norm_eq_of_algEquiv (AlgEquiv.ofRingEquiv (f := Place.completionEquivOfSMulEq σ h)
+    (Place.completionEquivOfSMulEq_algebraMap_of_liesOver σ h v)) x
+
+variable {K L} in
+/-- **The local norm groups at the places over `v` coincide**: for `L / K` finite Galois and places
+`w`, `w'` of `L` over a place `v` of `K`, `N_{L_w/K_v}(L_wˣ) = N_{L_{w'}/K_v}(L_{w'}ˣ)`. `Gal(L/K)`
+is transitive on the places over `v` (`Place.exists_smul_eq_of_comap_eq`), and for `σ u = u'` the
+two local norms are intertwined by `σ_u : L_u ≃ L_{u'}` (`Place.norm_completionEquivOfSMulEq`).
+(NSW VIII §1, implicit in (8.1.2): `K_𝔭ˣ / N K_𝔓ˣ` does not depend on the choice of `𝔓 ∣ 𝔭`.) -/
+-- blueprint: thm:idele-norm-image
+theorem _root_.IsGlobalField.Place.range_unitsMap_norm_eq [FiniteDimensional K L] [IsGalois K L]
+    (v : Place K) (w w' : Place L) [w.LiesOver v] [w'.LiesOver v] :
+    (Units.map (Algebra.norm v.completion : w.completion →* v.completion)).range =
+      (Units.map (Algebra.norm v.completion : w'.completion →* v.completion)).range := by
+  suffices h : ∀ (u u' : Place L) [u.LiesOver v] [u'.LiesOver v],
+      (Units.map (Algebra.norm v.completion : u.completion →* v.completion)).range ≤
+        (Units.map (Algebra.norm v.completion : u'.completion →* v.completion)).range from
+    le_antisymm (h w w') (h w' w)
+  intro u u' _ _
+  obtain ⟨σ, hσ⟩ := Place.exists_smul_eq_of_comap_eq u u'
+    ((Place.LiesOver.comap_eq (v := v)).trans (Place.LiesOver.comap_eq (v := v)).symm)
+  rintro _ ⟨y, rfl⟩
+  exact ⟨Units.map (Place.completionEquivOfSMulEq σ hσ : u.completion →* u'.completion) y,
+    Units.ext (Place.norm_completionEquivOfSMulEq σ hσ v _)⟩
+
+variable {K L} in
+open scoped ValuativeRel in
+/-- **Unramified local units are norms**: for a place `v ∉ S_∞ ∪ Ram(L/K)` of `K` and a place
+`w ∣ v` of `L`, every unit of `𝒪_v` is the norm of a unit of `𝒪_w`. Such a `v` is finite and
+`L_w / K_v` is unramified (`FinitePlace.isUnramified_completion_iff`), so this is local-cft's
+`LocalField.IsUnramified.norm_units_surjective`, read through the identification of the integers
+`𝒪[K_v]`, `𝒪[L_w]` of the valuative relations with the valuation rings `𝒪_v`, `𝒪_w`
+(`HeightOneSpectrum.mem_integer_adicCompletion_iff`, `FinitePlace.integerUnitOfMemUnits`). (NSW
+VIII §1, the primes unramified in the extension: `N_{K_𝔓|k_𝔭} U_𝔓 = U_𝔭`, the units of an unramified
+extension being cohomologically trivial, (7.1.2)(i).) -/
+-- blueprint: thm:idele-norm-image
+theorem _root_.IsGlobalField.Place.exists_mem_units_norm_eq_of_notMem_infiniteOrRamifiedPlaces
+    [IsGlobalField K] [FiniteDimensional K L] [Algebra.IsSeparable K L] {v : Place K}
+    (hv : v ∉ infiniteOrRamifiedPlaces K L) (w : Place L) [w.LiesOver v] {x : (v.completion)ˣ}
+    (hx : x ∈ v.integers.toSubmonoid.units) :
+    ∃ y ∈ w.integers.toSubmonoid.units,
+      Units.map (Algebra.norm v.completion : w.completion →* v.completion) y = x := by
+  obtain ⟨hS₁, hS₂⟩ := infiniteOrRamifiedPlaces_subset_iff.1
+    (subset_refl (infiniteOrRamifiedPlaces K L))
+  obtain ⟨rfl⟩ := ‹w.LiesOver v›
+  rcases w with w | w
+  · -- `L_w / K_v` is unramified, so local-cft gives a unit `y` of `𝒪[L_w]` of norm `x`
+    have hw : w.ramificationIdx K = 1 := not_not.1 (mt (hS₂ (w.comap K)) hv) w rfl
+    have hunr : LocalField.IsUnramified (w.comap K).completion w.completion :=
+      (FinitePlace.isUnramified_completion_iff K w).1 hw
+    have := IsGlobalField.of_finiteDimensional K L
+    obtain ⟨y, hy⟩ := LocalField.IsUnramified.norm_units_surjective (w.comap K).completion
+      w.completion hunr (FinitePlace.integerUnitOfMemUnits (w.comap K) hx)
+    let y' : (w.completion)ˣ :=
+      Units.map (𝒪[w.completion].subtype : 𝒪[w.completion] →* w.completion) y
+    have h₁ : (y' : w.completion) ∈ w.integers :=
+      IsDedekindDomain.HeightOneSpectrum.mem_integer_adicCompletion_iff.1
+        (y : 𝒪[w.completion]).property
+    have h₂ : ((y'⁻¹ : (w.completion)ˣ) : w.completion) ∈ w.integers :=
+      IsDedekindDomain.HeightOneSpectrum.mem_integer_adicCompletion_iff.1
+        ((y⁻¹ : 𝒪[w.completion]ˣ) : 𝒪[w.completion]).property
+    exact ⟨y', (Submonoid.mem_units_iff (M := w.completion) _ _).2 ⟨h₁, h₂⟩, Units.ext hy⟩
+  · -- the infinite places lie in `S_∞ ∪ Ram(L/K)`
+    exact absurd (hS₁ ⟨w.comap (algebraMap K L), rfl⟩) hv
+
+variable {K L} in
+/-- **The components of an idèlic norm are local norms**: for `L / K` finite Galois and `β ∈ J_L`,
+`(N β)_v = ∏_{w ∣ v} N_{L_w/K_v}(β_w)` (`component_norm`) lies in the norm group
+`N_{L_{w₀}/K_v}(L_{w₀}ˣ)` of the chosen place `w₀ = over L v`, which contains every factor
+(`Place.range_unitsMap_norm_eq`). (NSW (8.1.2) in degree `0`, the easy inclusion.) -/
+-- blueprint: thm:idele-norm-image
+theorem component_norm_mem_range_unitsMap_norm [FiniteDimensional K L] [IsGalois K L]
+    (β : IdeleGroup L) (v : Place K) :
+    component K v (IdeleGroup.norm K L β) ∈ (Units.map
+      (Algebra.norm v.completion : (Place.over L v).completion →* v.completion)).range := by
+  rw [component_norm]
+  refine finprod_induction (· ∈ _) (one_mem _) (fun _ _ ↦ mul_mem) fun w ↦ ?_
+  have : w.val.LiesOver v := ⟨w.property⟩
+  exact (Place.range_unitsMap_norm_eq v w.val (Place.over L v)).le ⟨_, rfl⟩
+
+variable {K L} in
+/-- **Local norms everywhere make an idèlic norm**: for `L / K` finite Galois, if every component
+`α_v` of `α ∈ J_K` is a norm from `L_wˣ`, `w = over L v`, then `α` is the norm of an idèle of `L`.
+Choose `γ_v ∈ L_wˣ` with `N_{L_w/K_v}(γ_v) = α_v`, in `𝒪_wˣ` when `v` lies outside the finite set
+`S` of the places where `α_v` is not a unit, the infinite places and the places ramified in `L`
+(`Place.exists_mem_units_norm_eq_of_notMem_infiniteOrRamifiedPlaces`). The idèle `β` with
+component `γ_v` at `over L v` and `1` at the other places over `v` is a unit outside the finitely
+many places over `S` (`Place.finite_comap_eq`; glued by Mathlib's `RestrictedProduct.mkUnit`), and
+`(N β)_v = N_{L_w/K_v}(γ_v) = α_v` (`component_norm`). (NSW (8.1.2) in degree `0`, the inclusion
+that needs "at almost all `v`, units are norms".) -/
+-- blueprint: thm:idele-norm-image
+theorem mem_range_norm_of_forall [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    {α : IdeleGroup K} (h : ∀ v : Place K, component K v α ∈
+      (Units.map (Algebra.norm v.completion : (Place.over L v).completion →* v.completion)).range) :
+    α ∈ (IdeleGroup.norm K L).range := by
+  classical
+  -- the places where `α` is not a unit: finitely many (restricted product)
+  have hfin : {v : Place K | ¬((α : AdeleRing K) v ∈ v.integers ∧
+      ((α⁻¹ : IdeleGroup K) : AdeleRing K) v ∈ v.integers)}.Finite :=
+    Filter.eventually_cofinite.1 <|
+      (α : AdeleRing K).property.and ((α⁻¹ : IdeleGroup K) : AdeleRing K).property
+  let S : Finset (Place K) := hfin.toFinset ∪ infiniteOrRamifiedPlaces K L
+  -- local preimages `γ_v` of the `α_v`, units outside `S`
+  have hγ (v : Place K) : ∃ γ : ((Place.over L v).completion)ˣ,
+      Units.map (Algebra.norm v.completion) γ = component K v α ∧
+        (v ∉ S → γ ∈ (Place.over L v).integers.toSubmonoid.units) := by
+    by_cases hv : v ∈ S
+    · obtain ⟨γ, hγ⟩ := h v
+      exact ⟨γ, hγ, fun h' ↦ (h' hv).elim⟩
+    · have hαv : component K v α ∈ v.integers.toSubmonoid.units :=
+        (Submonoid.mem_units_iff _ _).2
+          (not_not.1 fun h' ↦ hv (Finset.mem_union_left _ (hfin.mem_toFinset.2 h')))
+      obtain ⟨γ, hγ, hγ'⟩ := Place.exists_mem_units_norm_eq_of_notMem_infiniteOrRamifiedPlaces
+        (fun h' ↦ hv (Finset.mem_union_right _ h')) (Place.over L v) hαv
+      exact ⟨γ, hγ', fun _ ↦ hγ⟩
+  choose γ hγ hγS using hγ
+  -- the idèle `β` with component `γ_v` at `over L v` and `1` at the other places over `v`
+  have hz (v : Place K) (u : Place L) (hu : u.comap K = v) (hv : v ∉ S) :
+      component L u (ofCompletion L (Place.over L v) (γ v)) ∈ u.integers.toSubmonoid.units := by
+    by_cases hu' : u = Place.over L v
+    · subst hu'
+      rw [component_ofCompletion_self]
+      exact hγS v hv
+    · rw [component_ofCompletion_of_ne hu']
+      exact one_mem _
+  have hfinS : {u : Place L | u.comap K ∈ S}.Finite :=
+    S.finite_toSet.preimage' fun v _ ↦ Place.finite_comap_eq (L := L) v
+  let β : IdeleGroup L := RestrictedProduct.mkUnit
+    (fun u ↦ component L u (ofCompletion L (Place.over L (u.comap K)) (γ (u.comap K)))) <| by
+      filter_upwards [hfinS.compl_mem_cofinite] with u hu
+      exact hz _ u rfl hu
+  have hβ (v : Place K) (u : Place L) (hu : u.comap K = v) :
+      component L u β = component L u (ofCompletion L (Place.over L v) (γ v)) := by
+    subst hu
+    exact Units.ext rfl
+  -- `(N β)_v = N(γ_v) · ∏_{w ≠ over L v} N(1) = α_v`
+  refine ⟨β, eq_of_forall_component_eq fun v ↦ ?_⟩
+  rw [component_norm, finprod_eq_single _ ⟨Place.over L v, Place.LiesOver.comap_eq⟩]
+  · rw [hβ v _ Place.LiesOver.comap_eq, component_ofCompletion_self]
+    exact hγ v
+  · rintro ⟨w, hw⟩ hne
+    rw [hβ v w hw, component_ofCompletion_of_ne (fun hw' ↦ hne (Subtype.ext hw')), map_one]
+
 /-- **Idèlic norms are local norms**: for `L / K` Galois, `α ∈ J_K` is a norm from `J_L` iff every
 component `α_v` is a norm from `L_wˣ` (`J_K / N J_L ≅ ⊕_v K_vˣ / N L_wˣ`). (NSW (8.1.2) in degree
-`0`.) -/
+`0`.) Proved from the definition of the idèlic norm: `component_norm_mem_range_unitsMap_norm` and
+`mem_range_norm_of_forall`. -/
 -- blueprint: thm:idele-norm-image
 theorem mem_range_norm_iff_forall [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
     (α : IdeleGroup K) :
     α ∈ (IdeleGroup.norm K L).range ↔ ∀ v : Place K, component K v α ∈
       (Units.map (Algebra.norm v.completion : (Place.over L v).completion →* v.completion)).range :=
-  sorry
+  ⟨fun ⟨β, hβ⟩ v ↦ hβ ▸ component_norm_mem_range_unitsMap_norm β v, mem_range_norm_of_forall⟩
 
 end IsGlobalField.IdeleGroup
