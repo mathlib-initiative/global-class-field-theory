@@ -5,6 +5,7 @@ Authors: Global Class Field Theory contributors
 -/
 module
 
+public import GlobalClassFieldTheory.IdeleCohomology.BaseChange
 public import GlobalClassFieldTheory.IdeleCohomology.LocalFactors
 public import GlobalClassFieldTheory.IdeleCohomology.TateCohomology
 public import GlobalClassFieldTheory.Archimedean.InvariantMap
@@ -1439,7 +1440,10 @@ theorem groupCohomologyTwoIso_hom_apply [IsGlobalField K] [FiniteDimensional K L
 
 /-- The change-of-layer map `Hⁿ(Gal(M/K), J_M) → Hⁿ(Gal(N/L), J_N)` for compatible towers (the
 analogue of local-cft's `groupCohomology.galoisUnitsMap`): inflation for `K = L`, restriction for
-`M = N`. -/
+`M = N`. The pair (restriction `Gal(N/L) → Gal(M/K)`, `J_M → J_N`) is compatible because
+`σ ∘ ι = ι ∘ σ|_M` on `M` (Mathlib's `AlgEquiv.restrictNormal_commutes`;
+`IdeleGroup.smul_map_eq_map_smul`), exactly as for `IdeleClassGroup.galoisMap`. (NSW (8.1.4)
+preamble: the inflation and restriction maps of the `G`-modules `I_K`.) -/
 -- blueprint: thm:local-components-inf-res
 def galoisMap (K L M N : Type) [Field K] [Field L] [Field M] [Field N] [Algebra K L]
     [Algebra K M] [Algebra K N] [Algebra L N] [Algebra M N] [IsScalarTower K L N]
@@ -1448,19 +1452,34 @@ def galoisMap (K L M N : Type) [Field K] [Field L] [Field M] [Field N] [Algebra 
   groupCohomology.map (groupCohomology.galoisRestrictHom K L M N)
     (Rep.ofHom
       { toLinearMap := (IdeleGroup.map M N).toAdditive.toIntLinearMap
-        isIntertwining' := sorry }) n
+        isIntertwining' := fun σ => LinearMap.ext fun (x : Additive (IdeleGroup M)) =>
+          congrArg Additive.ofMul (IdeleGroup.smul_map_eq_map_smul (σ := σ)
+            (τ := groupCohomology.galoisRestrictHom K L M N σ)
+            (fun a => (AlgEquiv.restrictNormal_commutes (AlgEquiv.restrictScalars K σ) M a).symm)
+            x.toMul).symm }) n
 
 /-- The corestriction `H²(Gal(L/K'), J_L) → H²(Gal(L/K), J_L)` for `K ⊆ K' ⊆ L`: CFT_clean's
-`TateCohomology.cor` for the subgroup `Gal(L/K') ≤ Gal(L/K)`. -/
+`TateCohomology.cor` for the subgroup `Gal(L/K') ≤ Gal(L/K)`, the image of the injective
+`AlgEquiv.restrictScalarsHom` (Mathlib's `AlgEquiv.restrictScalarsHom_injective`), after
+relabelling the group along `Gal(L/K') ≃* Gal(L/K')|_{Gal(L/K)}`; the coefficient map is the
+identity of `J_L`, as `σ ∈ Gal(L/K')` acts on `J_L` as its image in `Gal(L/K)`
+(`IdeleGroup.restrictScalars_smul`). (NSW (8.1.4) preamble: the corestriction of the `G`-module
+`I_K`.) -/
 -- blueprint: thm:local-components-inf-res
 def cor (K' : Type) [Field K'] [Algebra K K'] [Algebra K' L] [IsScalarTower K K' L]
     [FiniteDimensional K L] :
     groupCohomology (galRep K' L) 2 ⟶ groupCohomology (galRep K L) 2 :=
   let f : Gal(L/K') →* Gal(L/K) := AlgEquiv.restrictScalarsHom K
-  let e : Gal(L/K') ≃* f.range := MonoidHom.ofInjective (f := f) sorry
+  let e : Gal(L/K') ≃* f.range :=
+    MonoidHom.ofInjective (f := f) (AlgEquiv.restrictScalarsHom_injective K)
   letI : Fintype (Gal(L/K) ⧸ f.range) := Fintype.ofFinite _
   groupCohomology.map e.symm.toMonoidHom
-      (Rep.ofHom { toLinearMap := LinearMap.id, isIntertwining' := sorry }) 2 ≫
+      (Rep.ofHom
+        { toLinearMap := LinearMap.id
+          isIntertwining' := fun g ↦ LinearMap.ext fun (x : Additive (IdeleGroup L)) ↦
+            congrArg Additive.ofMul
+              ((IdeleGroup.restrictScalars_smul K (e.symm g) x.toMul).symm.trans
+                (congrArg (· • x.toMul) (congrArg Subtype.val (e.apply_symm_apply g)))) }) 2 ≫
     TateCohomology.cor (galRep K L) f.range 2
 
 /-- **Local components and inflation**: for places `w' ∣ w ∣ v` of `K ⊆ L ⊆ L'`,
@@ -1473,8 +1492,37 @@ theorem localComponent_inf {L' : Type} [Field L'] [Algebra L L'] [Algebra K L']
     (c : groupCohomology (galRep K L) 2) :
     localComponent K L' v w' ((galoisMap K K L L' 2).hom c) =
       (groupCohomology.galoisUnitsMap v.completion v.completion w.completion w'.completion 2).hom
-        (localComponent K L v w c) :=
-  sorry
+        (localComponent K L v w c) := by
+  -- both sides are `groupCohomology.map`s along composites (`groupCohomology.map_comp`)
+  have key : galoisMap K K L L' 2 ≫ localComponent K L' v w' = localComponent K L v w ≫
+      groupCohomology.galoisUnitsMap v.completion v.completion w.completion w'.completion 2 := by
+    refine ((groupCohomology.map_comp _ _ _ _ 2).symm.trans ?_).trans
+      (groupCohomology.map_comp _ _ _ _ 2)
+    refine groupCohomology.map_congr ?_ ?_ 2
+    · -- `(τ|_{L'})|_L = (τ|_{L_w})|_L` for `τ ∈ Gal(L'_{w'}/K_v)`, read in `L_w ⊆ L'_{w'}`
+      ext τ a
+      apply (algebraMap L w.completion).injective
+      apply (algebraMap w.completion w'.completion).injective
+      simp only [MonoidHom.comp_apply, groupCohomology.galoisRestrictHom,
+        AlgEquiv.restrictScalarsHom_apply, AlgEquiv.restrictNormalHom, MonoidHom.mk'_apply]
+      rw [Place.restrictGal_commutes v w, Place.algebraMap_completion_algebraMap w w',
+        AlgEquiv.restrictNormal_commutes, AlgEquiv.restrictNormal_commutes,
+        AlgEquiv.restrictScalars_apply, AlgEquiv.restrictScalars_apply,
+        Place.restrictGal_commutes v w', Place.algebraMap_completion_algebraMap w w']
+    · -- `(ι x)_{w'} = x_w` embedded in `L'_{w'}`, as `w'|_L = w`
+      refine LinearMap.ext fun x ↦ congrArg Additive.ofMul (Units.ext ?_)
+      exact Place.algebraMap_completion_apply_congr
+        ⇑((Additive.toMul (show Additive (IdeleGroup L) from x)).val)
+        Place.LiesOver.comap_eq w'
+  exact congrArg (fun f ↦ f.hom c) key
+
+variable {L} in
+/-- The transition map `J_L → J_L` along the identity of `L` is the identity: it is idempotent
+(`IdeleGroup.map_map` for `L ⊆ L ⊆ L`) and injective (`IdeleGroup.map_injective`). (Not in NSW;
+bookkeeping.) -/
+-- blueprint: thm:local-components-inf-res
+theorem map_self_apply (x : IdeleGroup L) : IdeleGroup.map L L x = x :=
+  IdeleGroup.map_injective L L (IdeleGroup.map_map L L (M := L) x)
 
 /-- **Local components and restriction**: for places `w ∣ v' ∣ v` of `K ⊆ K' ⊆ L`,
 `(res c)_{v'} = res (c_v)`. (NSW (8.1.4)(ii).) -/
@@ -1486,8 +1534,30 @@ theorem localComponent_res {K' : Type} [Field K'] [Algebra K K'] [Algebra K' L]
     (c : groupCohomology (galRep K L) 2) :
     localComponent K' L v' w ((galoisMap K K' L L 2).hom c) =
       (groupCohomology.galoisUnitsMap v.completion v'.completion w.completion w.completion 2).hom
-        (localComponent K L v w c) :=
-  sorry
+        (localComponent K L v w c) := by
+  -- both sides are `groupCohomology.map`s along composites (`groupCohomology.map_comp`)
+  have key : galoisMap K K' L L 2 ≫ localComponent K' L v' w = localComponent K L v w ≫
+      groupCohomology.galoisUnitsMap v.completion v'.completion w.completion w.completion 2 := by
+    refine ((groupCohomology.map_comp _ _ _ _ 2).symm.trans ?_).trans
+      (groupCohomology.map_comp _ _ _ _ 2)
+    refine groupCohomology.map_congr ?_ ?_ 2
+    · -- `τ|_L ∈ Gal(L/K')` and `τ ∈ Gal(L_w/K'_{v'})` viewed over `K`, resp. `K_v`, agree on `L`
+      ext τ a
+      apply (algebraMap L w.completion).injective
+      simp only [MonoidHom.comp_apply, groupCohomology.galoisRestrictHom,
+        AlgEquiv.restrictScalarsHom_apply, AlgEquiv.restrictNormalHom, MonoidHom.mk'_apply]
+      have h₁ := AlgEquiv.restrictNormal_commutes
+        (AlgEquiv.restrictScalars K (Place.restrictGal v' w τ)) L a
+      have h₂ := AlgEquiv.restrictNormal_commutes (AlgEquiv.restrictScalars v.completion τ)
+        w.completion (algebraMap L w.completion a)
+      rw [Algebra.algebraMap_self, RingHom.id_apply, RingHom.id_apply] at h₁ h₂
+      rw [Place.restrictGal_commutes v w, h₁, h₂, AlgEquiv.restrictScalars_apply,
+        AlgEquiv.restrictScalars_apply, Place.restrictGal_commutes v' w]
+    · -- `J_L → J_L` along the identity of `L` is the identity (`map_self_apply`)
+      refine LinearMap.ext fun x ↦ congrArg Additive.ofMul (Units.ext ?_)
+      exact congrArg (fun y : IdeleGroup L ↦ (component L w y : w.completion))
+        (map_self_apply (Additive.toMul (show Additive (IdeleGroup L) from x)))
+  exact congrArg (fun f ↦ f.hom c) key
 
 /-- **Local components and corestriction**, after the local invariant maps: for `K ⊆ K' ⊆ L` and a
 place `w ∣ v`, `inv_v((cor c)_v) = ∑_{v' ∣ v} inv_{v'}(c_{v'})`, the sum over the places `v'` of
