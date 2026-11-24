@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-233-chevalley-units-intersection
 title: "Ch5 Second inequality: Global elements of Chevalley's subgroup: K_Sˣ ∩ E_S = K_Sˣᵖ"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-232-s-ideles-pow-index
@@ -11,6 +11,16 @@ depends_on:
   - gcft-225-kummer-exists
   - gcft-211-first-inequality-corollaries
   - gcft-181-idele-norm-image
+  - gcft-230-second-inequality-setup
+  - gcft-129-s-units
+  - gcft-143-local-extension-dedekind
+  - gcft-144-local-extension-places
+  - gcft-222-kummer-galois-abelian
+  - gcft-176-idele-cohomology
+  - gcft-149-isunramified-compare
+  - gcft-126-weak-approximation
+  - gcft-180-idele-norm-map
+  - gcft-142-place-action-transitive
 summary: >
   Prove `IsGlobalField.sUnits_inf_chevalleySubgroup`.
 description: |
@@ -123,3 +133,92 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-233 worker (2026-11-24, on main @ c9e60e0; synced to main @ 8ba5ccd). Complete.
+  - PROVED. `IsGlobalField.sUnits_inf_chevalleySubgroup` (`K_Sˣ ∩ E_S = K_Sˣᵖ`) has no textual sorry
+    any more; statement unchanged (the pinned header is context in the diff). Census 104 -> 103 on the
+    task base (-1, the target; 102 on the merged tree = main's 103 - 1). `#print axioms` =
+    [propext, Classical.choice, Quot.sound] for the theorem and its four new helpers (checked in a
+    scratch importing the root, on the merged tree). No sorryAx anywhere in the closure: every
+    "pending upstream" declaration of the task text is a proved theorem since the pin bumps
+    (local-cft 06df5981: the gateway instance, `LocalField.isUnramified_kummer_iff`,
+    `finrank_kummer_eq_one_iff`, `LocalField.index_range_powMonoidHom`; CFT_clean 79ff3682: the Tate
+    and Herbrand lemmas behind the first inequality — `range_norm_ne_top_of_isCyclic` and
+    `mem_range_norm_iff_forall` are themselves axiom-clean), so the "pending upstream" convention does
+    not apply and the node gets `\leanok` now.
+  - ROUTE (the blueprint sketch; proof of NSW (8.1.1), not in NSW). `⊇`: `pow_mem` and
+    `unitEmbedding_mem_sIdeles_iff`. `⊆`: by `pow_mem_sUnits_iff` it suffices that `x ∈ Kˣᵖ`; if
+    not, `M = Field.kummerExtension K Kˢᵉᵖ (⟨x⟩ ⊔ Kˣᵖ) p` (= `K(x^{1/p})`) is finite Galois
+    (`Field.isGalois_kummerExtension`) of degree `[⟨x⟩Kˣᵖ : Kˣᵖ] = p` (`Field.finrank_kummerExtension`;
+    the index is `[⟨x⟩ : ⟨x⟩ ∩ Kˣᵖ]` by `Subgroup.relIndex_sup_right`, the order of the class of `x`,
+    which generates the quotient, by `orderOf_eq_card_of_forall_mem_zpowers`, and that order is `p` by
+    `orderOf_eq_prime`), hence cyclic (`isCyclic_of_prime_card`), global
+    (`IsGlobalField.of_finiteDimensional`), and `M = K(α)`, `αᵖ = x`
+    (`Field.kummerExtension_closure_singleton_sup_eq_adjoin`). Every S-idèle `β` is a norm from `J_M`
+    (`IdeleGroup.mem_range_norm_iff_forall`): at `v ∈ S`, `x_v ∈ K_vˣᵖ` (the definition of `E_S`), so
+    `[M_w : K_v] = 1` and `Units.map (algebraMap K_v M_w) β_v` has norm `β_v` (`Algebra.norm_algebraMap`);
+    at `v ∉ S`, `v` is finite (`S ⊇ S_∞`), `v(p) = 1` (`IsChevalleySet.mem_of_valuation_lt_one`) and
+    `x ∈ v.unitGroup` (`x ∈ K_Sˣ`), so `v ∉ infiniteOrRamifiedPlaces K M` and gcft-181's
+    `Place.exists_mem_units_norm_eq_of_notMem_infiniteOrRamifiedPlaces` applies to the unit `β_v`. With
+    `J_K = Kˣ J_{K,S}` (`hS.sup_sIdeles_eq_top`) every class of `C_K` is `N_{M/K}` of a class
+    (`QuotientGroup.map_mk`), against gcft-211's `IdeleClassGroup.range_norm_ne_top_of_isCyclic`.
+  - HELPERS (sorry-free, axiom-clean, directly above their user, each `-- blueprint:
+    thm:chevalley-units-intersection` and added to the node's \lean{}):
+    `IsGlobalField.Place.adjoin_algebraMap_eq_top` (for `L = K(α)` finite and `w ∣ v` any places,
+    `K_v(α) = L_w`: the preimage of `K_v(α)` in `L` is an intermediate field containing `α`
+    (`Subfield.toIntermediateField` of a `comap`), `K_v(α)` is closed
+    (`Place.isClosed_of_finiteDimensional`) and `L` is dense (`Place.denseRange_algebraMap`));
+    `IsGlobalField.Place.finrank_completion_eq_one_of_pow_eq` (`a ∈ K_vˣⁿ` ⇒ `[L_w : K_v] = 1`, by
+    local-cft's `IntermediateField.adjoin_simple_eq_bot_iff_mem_range_powMonoidHom` +
+    `bot_eq_top_iff_finrank_eq_one`, with `HasEnoughRootsOfUnity K_v n` built from a primitive root of
+    `K` and `rootsOfUnity.isCyclic`); `IsGlobalField.FinitePlace.unitsMap_algebraMap_mem_units_iff`
+    (bookkeeping: `a ∈ 𝒪_vˣ ↔ a ∈ v.unitGroup`); `IsGlobalField.FinitePlace.isUnramifiedIn_of_pow_eq`
+    (`v(n) = 1`, `a ∈ v.unitGroup`, `L = K(α)`, `αⁿ = a`, `μ_n ⊆ K` ⇒ `v.IsUnramifiedIn L`: for each
+    `w ∣ v`, `FinitePlace.isUnramified_completion_iff` + local-cft's
+    `LocalField.isUnramified_iff_of_pow_eq_of_adjoin_eq_top` on `L_w = K_v(α)`, the unit given by
+    `integerUnitOfMemUnits`; the place-level `adjoin_algebraMap_eq_top` is applied at
+    `Sum.inl (w.comap K)`, `Sum.inl w` with the canonical `Place.liesOver_comap`, whose transported
+    algebra is the finite-place one by `rfl`). The last two are stated generally for gcft-235
+    (`L ⊆ T` is `K(a^{1/p})` with `a ∈ K_Sˣ`, so unramified outside `S`).
+  - DEVIATION (recorded in the docstrings and the blueprint proof): the local Kummer facts are taken in
+    local-cft's generator form (node `def:local-kummer`), which applies to `M_w / K_v` as it stands;
+    the forms `LocalField.isUnramified_kummer_iff` / `finrank_kummer_eq_one_iff` of
+    `thm:kummer-unramified-criterion` concern the Kummer extension inside `K_vˢᵉᵖ` and would first need
+    an identification of it with `M_w`. From that node only `kummerExtension_closure_singleton_sup_eq_adjoin`
+    is used.
+  - BLUEPRINT. thm:chevalley-units-intersection: `\leanok` on statement and proof; \lean{} += the four
+    helpers; statement \uses = the statements' carriers {thm:s-ideles-pow-index,
+    def:second-inequality-setup, def:s-units, def:idele-class-group, def:local-extension,
+    def:global-ramification}; proof \uses = the tools {thm:kummer-correspondence,
+    thm:kummer-galois-abelian, thm:kummer-unramified-criterion, def:local-kummer,
+    thm:first-inequality-corollaries, thm:idele-norm-image, thm:idele-cohomology,
+    thm:isUnramified-compare, thm:weak-approximation, def:idele-norm-map, thm:place-action-transitive}
+    (the four former statement edges thm:kummer-unramified-criterion, thm:kummer-correspondence,
+    thm:first-inequality-corollaries, thm:idele-norm-image moved to the proof); statement text lists
+    the helpers (an itemize, which keeps the PDF's overfull count at main's), NSW citation sharpened to
+    "proof of NSW (8.1.1), not in NSW", "In Lean" proof paragraphs. depends_on += the owners of the new
+    edges: gcft-230 (def:second-inequality-setup), gcft-129 (def:s-units), gcft-143 + gcft-144
+    (def:local-extension), gcft-222 (thm:kummer-galois-abelian), gcft-176 (thm:idele-cohomology),
+    gcft-149 (thm:isUnramified-compare), gcft-126 (thm:weak-approximation), gcft-180
+    (def:idele-norm-map), gcft-142 (thm:place-action-transitive), all complete; def:idele-class-group,
+    def:global-ramification and def:local-kummer own no task.
+  - MODULE DOCSTRING (Chevalley.lean): Main statements += the four helpers; Implementation notes += the
+    route and the deviation above.
+  - NO other node freed: no project constant uses `sUnits_inf_chevalleySubgroup` (probe dump), so the
+    downstream `\leanok` sweep is empty; `blueprint_dag_check.py --lean` reports the same 4 "ready for
+    \leanok" nodes (thm:finite-place-local-field, thm:isUnramified-compare, thm:idele-class-ray-class,
+    def:global-dirichlet-density) with and without this change — not this task's. No new import, no
+    debt marker, no change/convert/show, no dependency (cft / local-cft) change, no upstream
+    suggestion (the helpers are about this repo's `IsGlobalField.Place` API).
+  - VALIDATION (merged tree, main @ 8ba5ccd + gcft-233): `lake build` green (11108 jobs), 0
+    own-module warnings; census 102 (baseline re-set; the generated files had merged silently to 103,
+    both sides having moved 104 -> 103, and were regenerated); `bash scripts/global-cft-gate.sh` ->
+    GLOBAL-CFT GATE PASS (census 102 <= 102, dashboard fresh, aggregator OK, AXIOM SWEEP 2697 decls /
+    112 sorryAx, anchoring OK, naming lint OK, 0 own-module warnings (96 `declaration uses sorry`
+    notices), 0 strict sites, pins cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0);
+    `blueprint_dag_check.py --lean` OK (152 \leanok nodes = 44 + 108; 1346 \leanok names = 295 +
+    1051, main 1341); `blueprint_uses_walk.py`: 0 real unreachable pairs (6 aux-cache artifacts and the
+    3 non-constant \lean{} names of other nodes, both as on main; for the node's 5 names 46 direct, 50
+    reachable-only, 5 same-node); `#lint in GlobalClassFieldTheory` over Chevalley's import closure:
+    0 errors in Chevalley (the 12 reported are pre-existing pinned headers elsewhere); blueprint PDF:
+    80 pages, 0 undefined references, 176 overfull boxes = main's.
