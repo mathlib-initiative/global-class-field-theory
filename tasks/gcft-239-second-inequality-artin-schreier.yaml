@@ -486,9 +486,10 @@ notes: |
   N1). Landed and proved this session: Step 1 (local: AS extensions with integral parameter are
   unramified; local AS duality), Step 2 (global AS classes split at S and unramified outside S
   are trivial when J_K = K^x J_{K,S}), and Step 4 (a), (b) (adelic H^1 vanishing, index formula):
-  19 axiom-clean declarations, census unchanged by this task (100 before the sync with main,
-  93 = main's after it). Validation on the merged tree (main @ 6c7ff7e + this branch): lake build
-  OK; GLOBAL-CFT GATE PASS (census 93 <= 93, AXIOM SWEEP 2786 decls / 104 sorryAx, 0 own-module
+  19 axiom-clean declarations, census unchanged by this task (100 before the syncs with main,
+  92 = main's after them). Validation on the final merged tree (main @ 49f7eba + this branch;
+  syncs 50519d0 with main @ 6c7ff7e and b1216fa with main @ 49f7eba, both clean): lake build OK;
+  GLOBAL-CFT GATE PASS (census 92 <= 92, AXIOM SWEEP 2796 decls / 103 sorryAx, 0 own-module
   warnings, 0 strict, pins OK); #print axioms of the 19 new names [propext, Classical.choice,
   Quot.sound]; blueprint_dag_check OK; blueprint_uses_walk 0 real unreachable pairs (its FAIL line
   is main's: three non-constant \lean{} names elsewhere); tend-task verify valid; PDF 84 pages,
