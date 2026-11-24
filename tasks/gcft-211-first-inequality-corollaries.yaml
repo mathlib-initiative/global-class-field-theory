@@ -109,7 +109,9 @@ notes: |
   and `--lean` OK (1305 `\leanok` names = 286 reused + 1019 in-repo, +1 = this node's; 147 `\leanok` nodes = 44 +
   103; critical-path depth 26 unchanged; the info line's 4 ready-for-`\leanok` nodes = main's, none this task's);
   `blueprint_uses_walk.py`: reviewer walk 6 unreachable pairs, all aux-cache artifacts (0 real) = main's (the FAIL
-  line is main's: the 3 upstream `\lean{}` names unknown to the probe); `bash scripts/global-cft-gate.sh` ->
+  line is main's: the 3 upstream `\lean{}` names unknown to the probe); blueprint PDF (`latexmk -pdf print.tex` on a
+  copy of `blueprint/src`) 79 pages, 0 undefined references, 176 overfull boxes = main's; `bash
+  scripts/global-cft-gate.sh` ->
   GLOBAL-CFT GATE PASS (census 111 <= 111, dashboard fresh, aggregator OK, AXIOM SWEEP 2644 project decls / 119
   sorryAx (main 2644 / 120), anchoring OK, naming lint OK, 0 own-module warnings (103 sorry notices), 0 strict, pins
   OK).
