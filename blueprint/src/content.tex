@@ -3776,9 +3776,17 @@ nonzero multiple of $n$, hence at least $n$.
 \begin{theorem}[Norm groups of cyclic extensions are proper]
 \label{thm:first-inequality-corollaries}
 \lean{IsGlobalField.IdeleClassGroup.range_norm_ne_top_of_isCyclic}
-\uses{thm:first-inequality}
-If $L\ne K$ is cyclic over $K$, then $N_{L/K}C_L\ne C_K$. (Used in NSW (8.1.15).)
+\leanok
+\uses{def:idele-norm-map}
+If $L\ne K$ is cyclic over $K$, then $N_{L/K}C_L\ne C_K$. (Used in NSW (8.1.15), whose proof needs only
+the first inequality.)
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:first-inequality}
+If $N_{L/K}C_L=C_K$, its index in $C_K$ is $1$, and the first inequality
+(Theorem~\ref{thm:first-inequality}) gives $1\le[L:K]\le[C_K:N_{L/K}C_L]=1$, so $[L:K]=1$, i.e.\ $L=K$.
+\end{proof}
 
 % =====================================================================================
 \chapter{Kummer theory and the algebraic second inequality}
