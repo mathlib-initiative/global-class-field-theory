@@ -217,3 +217,40 @@ notes: |
     unusedArguments = 11 pre-existing + the pinned `[IsGalois K L] [IsCyclic Gal(L/K)]` of this
     theorem (see DEVIATION); blueprint PDF: 84 pages, 0 undefined references, 177 overfull boxes = main @
     f97849e's 84 / 177.
+
+  gcft-236 worker, revision after the review's merge-race bounce (2026-11-24). Complete.
+  - MERGE. The review (verdict request_changes, a merge-race bounce only: every content check
+    passed) left the branch at `b42ccae` (its sync merge `19dddf4` of main @ b0c6a73 + its ledger
+    commit). Merged `main` @ `d6e32f8` as `6f12a12`: gcft-235-chevalley-core-norm (part (a) of this
+    node, main @ `11668c0`, the verdict's target) and gcft-266-sum-local-inv-surjective (landed
+    after the verdict), each with its reviewer sync merge and ledger commit. Conflicts resolved by
+    the verdict's recipe: Chevalley.lean module docstring only (gcft-235's Implementation-notes
+    paragraph first, then this task's; no declaration touched — the merged file's diff against main
+    is, as a line set, exactly the proof commit f0f7f32's +232/-3); content.tex, the proof \uses{}
+    of thm:chevalley-intersection (the union of both tails, thm:local-degree once; still no
+    \leanok: (c) is sorried); TechDebt.md by the Part II union rule (both Part III entries in main
+    order + a dated merge paragraph in this task's entry, both sides' row clauses, main's
+    Last-synced paragraph + a labelled worker sync addendum, this review's superseded paragraph
+    quoted verbatim; Part II auto-merged, left as is); the two generated files regenerated on the
+    merged tree after lake build: census 86 = main's 87 - 1 (the verdict's expected 87 predates
+    gcft-266's -1), SecondInequality.Chevalley 3 -> 2, files 24.
+  - VALIDATION (merged tree `6f12a12`): `lake build` green (11108 jobs; Chevalley only the 2
+    remaining `declaration uses sorry` notices, (c) and thm:second-inequality-kummer);
+    `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 86 <= 86, AXIOM SWEEP 2809
+    decls / 97 sorryAx = main's 2803 / 98 + this task's 6 - 1, 0 own-module warnings with 81
+    notices, 0 strict sites, pins cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0);
+    `#print axioms`: the 3 names of (b) and gcft-235's chevalleyCoreSubgroup_le_range_norm =
+    [propext, Classical.choice, Quot.sound], (c) inf_chevalleyCoreSubgroup_eq_pow still sorryAx;
+    `blueprint_dag_check.py` OK and `--lean` OK (159 \leanok nodes, 1414 names = 307 + 1107, all
+    180 NEW names realised, the same 4 ready-for-\leanok nodes as main); `blueprint_uses_walk.py`:
+    the 3 names 33 direct / 30 reachable-only / 5 same-node / 0 unreachable, repo-wide 0 real
+    unreachable pairs.
+  - NOT DONE HERE: the duplication item the gcft-266 review opened after this task's review and
+    routed to "the next task that owns Chevalley.lean (gcft-236 / 237 / 238)",
+    `InvariantMap.SumLocal::duplication::IsGlobalField.Place.localDegree_comap_eq_one_of_decompositionGroup_le_fixingSubgroup`
+    (move that general lemma next to `FinitePlace.decompositionGroup_le_fixingSubgroup` and derive
+    gcft-229's `FinitePlace.localDegree_comap_eq_one_of_frobenius_mem_fixingSubgroup` from it
+    through `FinitePlace.zpowers_frobenius`, which must then precede it). This revision is the merge
+    the verdict asked for ("nothing in the contribution itself needs to change"); that exit moves
+    gcft-266's lemma and reorders gcft-229 / gcft-231's declarations, none of them this task's, and
+    would re-shuffle Chevalley.lean under the open gcft-237 / gcft-238. Left for gcft-237 / gcft-238.
