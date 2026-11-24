@@ -4300,7 +4300,8 @@ which refers to other texts for (8.1.1).)
 
 \begin{theorem}[The second inequality, Artin--Schreier case]
 \label{thm:second-inequality-artin-schreier}
-\lean{IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_charP}
+\lean{IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_charP,
+  exists_pow_sub_self_mem_range_adjoin_eq_top_of_isCyclic}
 \uses{thm:first-inequality, def:local-kummer, thm:idele-norm-image, thm:ff-units,
   thm:idele-class-finite-index-S}
 \notready
@@ -4313,7 +4314,10 @@ global duality for Artin--Schreier classes, both of Riemann--Roch level; see the
 \uses{thm:first-inequality-corollaries, thm:frobenius-generate}
 $L=K(\wp^{-1}(a))$ with $\wp(x)=x^p-x$ and $a\in K\setminus\wp(K)$: for a generator $\sigma$ of
 $\Gal(L/K)$, $N=\sigma-1$ is $K$-linear with $N^p=\sigma^p-1=0$ and kernel $K$, so some $\gamma$ has
-$N\gamma\in K^\times$; scaled, $\sigma\gamma=\gamma+1$, and $a=\wp(\gamma)$ is $\sigma$-invariant.
+$N\gamma\in K^\times$; scaled, $\sigma\gamma=\gamma+1$, so $a=\wp(\gamma)$ is $\sigma$-invariant, and
+$K(\gamma)\ne K$ has degree dividing $p$ (\texttt{exists\_pow\_sub\_self\_mem\_range\_adjoin\_eq\_top\_of\_isCyclic},
+proved; not in NSW, standard Artin--Schreier theory, a Mathlib TODO; the characteristic-$p$ analogue of
+Mathlib's \texttt{exists\_root\_adjoin\_eq\_top\_of\_isCyclic}). This is the only proved step.
 
 Chevalley's Kummer-case argument (Theorem~\ref{thm:second-inequality-kummer}) does not transfer. Its
 upper bound rests on Theorem~\ref{thm:chevalley-intersection}(c), which shows that the global elements of

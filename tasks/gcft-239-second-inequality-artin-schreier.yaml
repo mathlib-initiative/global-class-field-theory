@@ -210,6 +210,22 @@ notes: |
      theorem itself, whose proof needs (A) and (B). A sorried reduction "theorem from (A) + (B)"
      would RAISE the census (+2 anchored helpers, -1), which this task's protocol forbids (net
      effect must be a fall); filling the theorem with anything else would be fake progress.
+     Q5 outcome. (3) The one step of the node that IS provable now landed, fully proved:
+     `exists_pow_sub_self_mem_range_adjoin_eq_top_of_isCyclic` (root namespace, next to the
+     theorem in SecondInequality/ArtinSchreier.lean): a cyclic L/K of degree p = char K is K⟮γ⟯
+     with γ^p - γ in K (N = σ - 1 has N^p = σ^p - 1 = 0 via sub_pow_char in K[X] pushed through
+     aeval σ; kernel K by IsGalois.mem_bot_iff_fixed; γ with Nγ != 0 = N(Nγ), δ = γ/Nγ has
+     σδ = δ + 1; degree of K⟮δ⟯ divides p). Axiom-clean ([propext, Classical.choice,
+     Quot.sound]), 0 warnings; anchored in the node's \lean{} list (the node stays not \leanok:
+     the theorem is still sorried) and cited in its proof; Mathlib has no Artin-Schreier theory
+     (its KummerExtension.lean lists it as a TODO), so it is filed as upstream suggestion S70
+     (import-minimal module probe over Mathlib.FieldTheory.Galois.Basic alone: 0 warnings,
+     axiom-clean). The module docstring, which repeated the false sketch, is corrected.
+     Census unchanged (104 = baseline): the listed sorry stays, no sorried helper added.
+     Validation (this tree, before the sync with main): lake build OK (11108 jobs);
+     GLOBAL-CFT GATE PASS (census 104 <= 104, AXIOM SWEEP 2689 decls / 114 sorryAx, 0 own-module
+     warnings, 0 strict, pins OK); blueprint_dag_check --lean OK (174 NEW names of to-prove nodes
+     realised in-repo, none upstream); tend-task verify tasks valid.
   Q6 Route recommendation and decomposition for follow-up work. status: SETTLED.
      Recommendation (for the operator/reviewer; no task filed by this session, as the choice
      between (i) and (ii) below is a design decision for the blueprint owner):
