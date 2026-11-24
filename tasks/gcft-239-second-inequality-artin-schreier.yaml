@@ -270,3 +270,17 @@ notes: |
      to be recorded in dashboard/upstream-suggestions.md when built); it is the honest
      prerequisite of this node and, through thm:second-inequality-reduction, of the whole
      function-field half of the class field axiom (8.1.1) and everything downstream of it.
+
+  WORKER SESSION 2 (2026-11-24) — re-dispatched with no operator route decision recorded. The
+  session re-examines Q4/Q6 (whether residues / Riemann-Roch are really needed) and lands what is
+  provable; built incrementally (Q7..Q11, each appended when settled).
+  Q7 Can the Artin-Schreier reciprocity law (A) be proved WITHOUT residues / Schmid's formula,
+     from local-cft's own symbol API? status: open.
+  Q8 Can the global duality (B) be replaced by an exact count of global AS classes of bounded
+     conductor obtained from the adelic compactness this repo already has (no Riemann-Roch)?
+     status: open.
+  Q9 The assembly with (A) and the count: does the AS form of Chevalley's count close?
+     status: open.
+  Q10 What remains, which local CFT compatibility is a dependency-change candidate, and the
+     decomposition into follow-up work. status: open.
+  Q11 What landed in Lean this session. status: open.
