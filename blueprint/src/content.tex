@@ -4607,7 +4607,13 @@ which refers to other texts for (8.1.1).)
   IsGlobalField.finsum_artinSchreierSymbol_eq_zero_of_eq_div,
   IsGlobalField.finsum_artinSchreierSymbol_eq_zero_of_isIntegral,
   IsGlobalField.finsum_artinSchreierSymbol_eq_zero_of_transcendental,
-  IsGlobalField.finsum_artinSchreierSymbol_eq_zero}
+  IsGlobalField.finsum_artinSchreierSymbol_eq_zero, exists_eq_mul_add_pow_sub_of_pow_sub_eq,
+  LocalField.artinSchreierHom, LocalField.artinSchreierHom_apply,
+  LocalField.range_artinSchreierHom, LocalField.valuation_pow_sub_self_of_one_lt,
+  LocalField.artinSchreierRange_inf_poleSubgroup_eq_map,
+  LocalField.relIndex_artinSchreierRange_poleSubgroup_zero,
+  LocalField.relIndex_poleSubgroup_zero_ne_zero,
+  LocalField.relIndex_artinSchreierRange_poleSubgroup}
 \uses{thm:first-inequality, def:local-kummer, thm:idele-norm-image, thm:ff-units,
   thm:idele-class-finite-index-S}
 If $K$ has characteristic $p$ and $L/K$ is cyclic of degree $p$, then $[C_K:N_{L/K}C_L]\le p$. (NSW
@@ -4699,36 +4705,49 @@ $\sum_v[b,x)_v=\sum_u[b,N_{K/\F_p(b)}x)_u=0$ (proved,
 \texttt{IsGlobalField.finsum\_artinSchreierSymbol\_eq\_zero}). No residues, no differentials and no
 Riemann--Roch theorem are used, nor any separability of $K/\F_p(b)$.
 
-\emph{Step 4 (the count; (a), (b) proved).} For a finitely supported divisor $D$ put
-$\Ad(D)=\{a\in\Ad_K:v(a_v)\ge-D(v)\}$ (open) and $L(D)=K\cap\Ad(D)$ (finite). (a) As $\Ad_K/K$ is
-compact (Theorem~\ref{thm:adele-discrete-cocompact}), $\Ad_K/(K+\Ad(0))$ is finite, so $\Ad_K=K+\Ad(D)$
-for all $D\ge D_0$; (b) then $[L(D):L(D')]=[\Ad(D):\Ad(D')]$ for $D_0\le D'\le D$ (the modular law).
-For $S\supseteq\operatorname{supp}
-D_0$ and $m:S\to\N_{\ge1}$ with $\lfloor(m_v-1)/p\rfloor\ge D_0(v)$, the group $V_{S,m}$ of global
-classes in $K/\wp(K)$ unramified outside $S$ and of conductor $\le m_v$ at $v\in S$ is
-$L(D_m)/\wp(L(D'_m))$ ($D_m=\sum(m_v-1)v$, $D'_m=\sum\lfloor(m_v-1)/p\rfloor v$; the local
-$\wp$-corrections form an ad\`ele, split by $\Ad_K=K+\Ad(D'_m)$), so
-$\#V_{S,m}\cdot p^{\#S-1}=\prod_{v\in S}\#\bigl((\mm_v^{-(m_v-1)}+\wp(K_v))/\wp(K_v)\bigr)$ (Hensel:
-$\wp(\mm_v)=\mm_v$). No Riemann--Roch theorem is used.
+\emph{Step 4 (the count; (a), (b), (e) proved).} For finitely supported
+$n:\{\text{finite places}\}\to\N$ put $\Ad(n)=\{a\in\Ad_K:v(a_v)\ge-n(v)\}$ (open) and
+$L(n)=K\cap\Ad(n)$. (a) As $\Ad_K/K$ is compact (Theorem~\ref{thm:adele-discrete-cocompact}),
+$\Ad_K/(K+\Ad(0))$ is finite, so $\Ad_K=K+\Ad(n)$ for all $n\ge n_0$; (b) then
+$[L(n'):L(n)]=[\Ad(n'):\Ad(n)]$ for $n_0\le n\le n'$ (the modular law). (c) $L(n)$ is finite ($K$
+is discrete and $\Ad(n)$ compact) and $[\Ad(n'):\Ad(n)]=\prod_v[\mm_v^{-n'(v)}:\mm_v^{-n(v)}]$.
+(d) $L(n)\cap\wp(K)=\wp(L(\lfloor n/p\rfloor))$ (as $v(\wp(e))=p\,v(e)$ when $v(e)<0$) and
+$\ker\wp=\F_p\subseteq L(\lfloor n/p\rfloor)$, so for $\lfloor n/p\rfloor\ge n_0$ the group
+$V_n=L(n)/(L(n)\cap\wp(K))$ has $\#V_n=p\,[L(n):L(\lfloor n/p\rfloor)]=
+p\prod_v[\mm_v^{-n(v)}:\mm_v^{-\lfloor n(v)/p\rfloor}]$. (e) Locally (proved,
+\texttt{LocalField.relIndex\_artinSchreierRange\_poleSubgroup}):
+$\#W_k(v)=[\mm_v^{-k}:\mm_v^{-k}\cap\wp(K_v)]=p\,[\mm_v^{-k}:\mm_v^{-\lfloor k/p\rfloor}]$, as
+$\mm_v^{-k}\cap\wp(K_v)=\wp(\mm_v^{-\lfloor k/p\rfloor})$, the fibres of $\wp$ over $\wp(\OO_v)$ are
+the cosets of $\OO_v$, and $[\OO_v:\wp(\OO_v)]=p$ (Step~1 at level $0$). Hence
+$\#V_n\cdot p^{\#S-1}=\prod_{v\in S}\#W_{n(v)}(v)$ for $S\supseteq\operatorname{supp}n$. No
+Riemann--Roch theorem is used.
 
 \emph{Step 5 (assembly).} Choose $S$ with $J_K=K^\times J_{K,S}$
-(Theorem~\ref{thm:idele-class-finite-index-S}), $a\in\OO_v$ for $v\notin S$, and $m$ as in Step~4
-and above the conductors of $L$; $V=V_{S,m}\ni a$, $W_m=\prod_{v\in S}$ (local classes of conductor
-$\le m_v$), dual to $Q_m=\prod_{v\in S}K_v^\times/U_v^{(m_v)}K_v^{\times p}$ (Step~1). $V\to W_m$ is
-injective (Step~2). For $v\notin S$ put $\tau_v(b)=[b,\pi_v)_v=\Tr_{\kappa_v/\F_p}(\bar b)$; the
-$\tau_v$ with $\tau_v(a)=0$ span the annihilator of $a$ in $V^\vee$ (else, for some $b\notin\F_p a$,
-every Frobenius of $L(\wp^{-1}b)/L$ outside $S$ is trivial, so $b\in\F_pa+\wp(K)$ by
-Theorem~\ref{thm:frobenius-generate}); take $S'$, $\#S'=\dim V-1$, with the $\tau_v$ ($v\in S'$) a
-basis. Then $D'=\prod_{v\in S}U_v^{(m_v)}K_v^{\times p}\times\prod_{v\in S'}K_v^\times\times
-\prod\OO_v^\times\subseteq N_{L/K}J_L$ and $[J_K:K^\times D']=\#\operatorname{Ann}_{W_m}(K_{S\cup S'}^\times)$.
-(A) and the count give: an $S$-unit lying in $U_v^{(m_v)}K_v^{\times p}$ for all $v\in S$ is a
-$p$-th power (for $m'\ge m$ the orthogonal of $W_m$ and of the diagonal of $V_{S,m'}$ in
-$W_{m'}$ is $0$, by counting; then it is a $p$-th power at every place, hence in $K^{\times p}$);
-hence $\operatorname{Ann}_{W_m}(K_S^\times)$ is the diagonal of $V$ (both have $\#W_m/p^{\#S-1}$
-elements, by the $S$-unit theorem, Theorem~\ref{thm:ff-units}); and an element of
-$\operatorname{Ann}_{W_m}(K_{S\cup S'}^\times)$ is the diagonal of some $b\in V$ with
-$\tau_v(b)=0$ for $v\in S'$ (by (A) applied to $S\cup S'$-units with prescribed valuations on
-$S'$), i.e.\ $b\in\F_pa$. So $[C_K:N_{L/K}C_L]\le[J_K:K^\times D']\le p$.
+(Theorem~\ref{thm:idele-class-finite-index-S}), $S\supseteq\operatorname{supp}n_0$, $a$ integral
+outside $S$, and $n$ supported on $S$ with $\lfloor n(v)/p\rfloor\ge n_0(v)$ and
+$a\in\mm_v^{-n(v)}$ for $v\in S$, and with $n(v_1)$ large at one $v_1\in S$ such that ($\Delta$)
+$K_S^\times\cap\prod_{v\in S}B_v=(K_S^\times)^p$, $B_v=U_v^{(n(v)+1)}K_v^{\times p}$: the group
+$K_S^\times/(K_S^\times)^p$ is finite (Theorem~\ref{thm:ff-units}), and $z\in K$ lying in
+$U_{v_1}^{(k)}K_{v_1}^{\times p}$ for every $k$ is a $p$-th power (with $t\in K$ a uniformiser at
+$v_1$, $K=K^p(t)$ and $z=\sum_{i<p}c_i^pt^i$; approximating the local $p$-th roots by elements
+$y\in K$, $v_1(z-y^p)\to\infty$, and the terms $(c_0-y)^p$ and $c_i^pt^i$, $i\ge1$, have valuations
+distinct mod $p$, so $c_i=0$ for $i\ge1$). Put $E=\{x\in J_{K,S}:x_v\in B_v\ (v\in S)\}$;
+$E\subseteq N_{L/K}J_L$ (at $v\in S$ by the conductor bound and the kernel of $[a,\cdot)_v$; outside
+$S$ the extension is unramified, Step~1; Theorem~\ref{thm:idele-norm-image}). Then
+$A=J_K/K^\times E\cong\prod_{v\in S}(K_v^\times/B_v)/\operatorname{im}K_S^\times$, so
+$\#A=\prod_{v\in S}\#W_{n(v)}(v)/p^{\#S-1}=\#V_n$ (local duality, Step~1; ($\Delta$);
+$[K_S^\times:(K_S^\times)^p]=p^{\#S-1}$; Step~4). The pairing $A\times V_n\to\F_p$,
+$\langle x,b\rangle=\sum_v[b,x_v)_v$, is well defined (by (A) on $K^\times$, by local duality and
+(U) on $E$), and $V_n\to A^\vee$ is injective (an element of $L(n)$ which is a local $\wp$ at every
+place lies in $\wp(K)$, Step~2), hence bijective. If $b\in L(n)$ is orthogonal to the image of
+$N_{L/K}J_L$, then $[b,y)_w=[b,N_{L_w/K_v}y)_v=0$ for every place $w$ of $L$ and $y\in L_w^\times$
+(Step~3 (i)), so $b\in\wp(L)$ (Step~2 over $L$) and $b\in\F_pa+\wp(K)$ (proved,
+\texttt{exists\_eq\_mul\_add\_pow\_sub\_of\_pow\_sub\_eq}). So every character of $A$ trivial on the
+image of $N_{L/K}J_L$ is a multiple of $\langle\cdot,a\rangle$, i.e.\ the kernel of
+$x\mapsto\langle x,a\rangle$ lies in $K^\times N_{L/K}J_L$, and
+$[C_K:N_{L/K}C_L]=[J_K:K^\times N_{L/K}J_L]\le p$. (This supersedes the earlier assembly through
+auxiliary places $S'$ and Theorem~\ref{thm:frobenius-generate}: the duality $V_n\cong A^\vee$
+replaces it.)
 \end{proof}
 
 \begin{theorem}[Base change for id\`ele classes]
