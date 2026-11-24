@@ -153,6 +153,46 @@ notes: |
      dlog x = dx/x and the degree of a canonical divisor; S' absorbing the defect; a single
      dump place) fails at the same point: either the reciprocity law or the duality is needed.
   Q4 What would an honest algebraic proof need, and is it available (Mathlib / CFT_clean /
-     local-cft / this repo)? status: open
+     local-cft / this repo)? status: SETTLED.
+     Finding: two pieces of function-field arithmetic that exist nowhere in the dependency stack.
+     (A) The Artin-Schreier reciprocity law sum_v [x, b)_v = 0 (x in K^x, b in K), with
+         [x, b)_v = local-cft's LocalField.artinSchreierSymbol for r = localReciprocityMap at K_v.
+         It cannot be taken from this repo: gcft-269's IdeleGroup.normResidueSymbol is the product
+         of the local symbols, but its triviality on K^x is thm:sum-inv-zero(-cyclic), which
+         depends on thm:second-inequality (circular). Classical source: Schmid (1936),
+         [x, b)_v = Tr_{k_v/F_p} Res_v(b dx/x), plus the residue theorem sum_v Res_v(omega) = 0.
+         Needs: Kaehler differentials of K over F_p (1-dimensional, K/F_p(t) separable), their
+         expansion at a place (residues at K_v; Mathlib has no Cohen structure theorem
+         K_v = k_v((pi)) and no residues), the residue theorem (Tate's abstract proof needs only
+         dim H^0, dim H^1 finite — this repo has FunctionField.finite_setOf_forall_mem and
+         finite_quotient_ringOfIntegers_sup_ringOfIntegersAtInfinity — plus finite-potent traces),
+         trace compatibility Res_v(Tr omega) = sum_w Res_w(omega), and Schmid's identification of
+         the residue symbol with local-cft's symbol (via: residue symbol kills N(L_w^x) by
+         Tr(dlog y) = dlog N(y), Res(f^p dlog y) = Res(f dlog y)^p; then equality of kernels
+         by local-cft's index [K_v^x : N L_w^x] = p).
+     (B) The global duality R = V of Q3: local AS families at S orthogonal to K_S^x come from
+         global AS classes unramified outside S (equivalently the AS-part of the existence of
+         enough global classes of bounded conductor). Classical sources: Witt / Schmid / Hasse
+         via Riemann-Roch; or Weil's adelic duality (A_K/K)^ = Omega_K (residue pairing), which
+         also yields (A) once the local symbol is identified. Riemann's inequality
+         dim L(D) >= deg D + 1 - g would suffice for the count |V| >= |R| (the local images
+         are full by strong approximation away from one place).
+     Availability (checked): Mathlib @6c9a0a07 has no Riemann-Roch, no residue theorem, no
+     Artin-Schreier theory (grep of Mathlib/ for ArtinSchreier / RiemannRoch / residue theorem:
+     nothing); CFT_clean is field-free; local-cft has the local AS toolkit only
+     (artinSchreierSymbol defined through the reciprocity map, conductor bound
+     artinSchreierSymbol_apply_eq_one_of_valuation_lt_one, the counting
+     index_higherUnitGroup_sup_le, Hensel for wp, AS polynomials), no residue formula; this repo
+     has the S-unit theorem, genus finiteness, J = K^x J_S, the idele norm criterion, the first
+     inequality, and (sorried, gcft-229) Frobenius generation. The alternative routes — the
+     analytic one (function-field zeta functions, rational by Riemann-Roch) and the Hasse
+     principle for cyclic algebras (Witt's 1935 proof via Riemann-Roch for division algebras) —
+     need the same missing Riemann-Roch layer. No reduction to the Kummer case exists (no mu_p in
+     characteristic p; a base change of degree prime to p, the only one cor o res controls, does
+     not remove wild ramification).
+     Conclusion: the theorem is TRUE but out of reach of one session: (A) and (B) are each a
+     substantial formalisation (Riemann-Roch-level function-field theory), the kind of
+     infrastructure the brief routes through new nodes (and, for the local identification in
+     (A), possibly a local-cft dependency change).
   Q5 What can be landed now without faking progress? status: open
   Q6 Route recommendation and decomposition for follow-up work. status: open
