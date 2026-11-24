@@ -148,3 +148,26 @@ notes: |
   - Debt: no strict marker, no `set_option`, no `erw`, no `change`/`convert`, no `attribute [local
     instance]`; 0 own-module warnings; `#lint in GlobalClassFieldTheory.InvariantMap.SumLocal`: all 15
     linters pass (10 declarations).
+  - Routed clean-ups taken (TechDebt.md routes them to gcft-262):
+    (a) soft debt RETIRED — the one `change` in `IsGlobalField.IdeleGroup.localComponent_smul`
+    (SIdelesCohomology, gcft-179's; annotation key
+    `GlobalClassFieldTheory.IdeleCohomology.SIdelesCohomology::change::localComponent_smul`, "routed to
+    gcft-262 ... failing which its reviewer asks for it"), on exactly the gcft-179 reviewer's compiled
+    route: the new one-line restatement `IsGlobalField.Place.completionEquivOfSMulEq_algebraMap_of_liesOver_refl`
+    (the compatibility of `σ_u` with `K_v` in `galoisUnitsIso`'s `RingEquiv.refl` shape; anchored
+    `thm:local-components-inf-res`, immediately above its user, added to that node's `\lean{}`) is the
+    iso's `hf` in the helper's statement (and its `key`), and `simp only [MonoidHom.coe_ofClass,
+    MulEquiv.coe_toMonoidHom, AlgEquiv.autCongrOfRingEquiv_symm_apply]` replaces the `change`
+    (`MonoidHom.coe_coe`, named in the reviewer's route, is deprecated at the pin in favour of
+    `MonoidHom.coe_ofClass` — the build's deprecation warning, fixed at source). Nothing relocated onto
+    `show`/`rfl`; the statement of `localComponent_smul` changes only in that proof argument (its one
+    consumer `inv_localComponent_eq` passes `_ _ _`); the annotation entry is deleted (no `change` left in
+    the module); dashboard `change (soft)` 5 -> 4.
+    (b) the two `#lint` `unusedArguments` hits of the gcft-196 reviews ("a one-word follow-up for
+    gcft-262 / the next task touching those statements"): `[IsScalarTower K L L']` of
+    `NumberField.InfinitePlace.inv_inf` and `[IsScalarTower K K' L]` of `NumberField.InfinitePlace.inv_res`
+    (`thm:arch-brauer`, gcft-194's) dropped — the tower of completions is an explicit hypothesis of both
+    statements and neither the statement nor the proof uses the field tower; a docstring sentence says
+    so. Pure generalisation (no Lean consumer; `IsGlobalField.Place.inv_inf`/`inv_res` rerun the argument
+    rather than call them); `#lint only unusedArguments in GlobalClassFieldTheory.Archimedean.InvariantMap`:
+    0 errors (68 declarations).
