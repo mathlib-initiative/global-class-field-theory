@@ -2067,12 +2067,14 @@ $w\mid v$ (residue fields are finite, so separability is automatic). (NSW VIII~\
 \begin{definition}[Local-cft's ramification and Frobenius]
 \label{def:local-ramification}
 \lean{LocalField.IsUnramified, LocalField.ramificationIdx, LocalField.inertiaDeg, LocalField.frobenius,
-  LocalField.isArithFrobAt_frobenius, Algebra.IsUnramifiedAt, Ideal.ramificationIdx, Ideal.inertiaDeg,
+  LocalField.isArithFrobAt_frobenius, LocalField.galResidueHom, Algebra.IsUnramifiedAt,
+  Ideal.ramificationIdx, Ideal.inertiaDeg,
   Ideal.sum_ramification_inertia_eq_finrank, arithFrobAt, AlgHom.IsArithFrobAt, isConj_arithFrobAt,
   IsDecompositionField}
 \leanok
 local-cft's $e$, $f$, \texttt{IsUnramified} for an extension of local fields (thin wrappers of
-Mathlib's notions) and the Frobenius of an unramified Galois extension; Mathlib's ideal-theoretic
+Mathlib's notions), the reduction $\Gal(L/K)\to\Gal(\ell/k)$ to the residue field extension and the
+Frobenius of an unramified Galois extension; Mathlib's ideal-theoretic
 $e$, $f$, $\sum ef=[L:K]$, unramified locus, arithmetic Frobenius and decomposition fields. (Mathlib,
 local-cft.)
 \end{definition}
@@ -2316,12 +2318,17 @@ $n\ge1$, and coproducts of modules as direct sums. (Mathlib.)
   TateCohomology.normCoinvariantsToInvariants, TateCohomology.tateCohomologyIsoNormQuotient,
   TateCohomology.tateCohomologyIsoGroupCohomology,
   TateCohomology.isZero_tateCohomology_of_tateTrivial, TateCohomology.tateSh_hom_comp_iso,
-  TateCohomology.tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology}
+  TateCohomology.tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology,
+  TateCohomology.res, TateCohomology.cor, TateCohomology.conj, TateCohomology.dcTerm,
+  TateCohomology.res_cor_eq_sum_dcTerm, TateCohomology.cor_naturality, TateCohomology.cor_comp_res,
+  TateCohomology.conj_top_eq_id, TateCohomology.conjWholeCoeff}
 \leanok
 The low-degree identifications $\Hhat^0(G,A)\cong A^G/N_GA$ and $\Hhat^n=H^n$ ($n\ge1$);
 Shapiro for Tate cohomology, which agrees with the ordinary Shapiro isomorphism under $\Hhat^n=H^n$
 ($n\ge1$), as do the relabellings of the group, induced modules, cohomological triviality and its
-criteria; local
+criteria; restriction, corestriction and conjugation on $H^n$, the naturality of corestriction,
+$\cor\circ\res=[G:H]$, the double coset formula for $\res\circ\cor$, and the triviality of
+conjugation on $H^n(G,A)$; local
 units $\OO_L^\times$ as a $\Gal(L/K)$-module, cohomologically trivial for $L/K$ unramified (NSW
 (7.1.2)(i)), with surjective norm on units. (CFT\_clean, local-cft.)
 \end{definition}
@@ -3080,14 +3087,62 @@ components, so the isomorphism is $c\mapsto\sum_v\iota_v(c_v)$, a finite sum.
 \label{thm:local-components-inf-res}
 \lean{IsGlobalField.IdeleGroup.localComponent_inf, IsGlobalField.IdeleGroup.localComponent_res,
   IsGlobalField.IdeleGroup.localComponent_cor, IsGlobalField.IdeleGroup.cor,
-  IsGlobalField.IdeleGroup.galoisMap}
-\uses{thm:idele-h2-local-brauer, def:adele-map, def:place-inv}
-For $L\supseteq K'\supseteq K$: $(\infl c)_v=\infl(c_v)$, $(\res c)_{w'}=\res(c_v)$ and
-$(\cor c)_v=\sum_{\sigma}\sigma^{-1}_*\cor(c_{\sigma w'})$ as in NSW. (NSW (8.1.4).)
+  IsGlobalField.IdeleGroup.galoisMap, IsGlobalField.IdeleGroup.map_self_apply,
+  groupCohomology.isIso_map_subtype_of_eq_top, groupCohomology.map_conj_eq_id,
+  TateCohomology.dcTerm_eq_map_comp_cor, IsGlobalField.Place.inv_galoisUnitsIso_inl,
+  IsGlobalField.Place.inv_galoisUnitsIso, IsGlobalField.Place.galoisUnitsMap_surjective,
+  IsGlobalField.Place.restrictScalars_smul, IsGlobalField.IdeleGroup.localComponent_smul,
+  IsGlobalField.IdeleGroup.inv_localComponent_eq}
+\leanok
+\uses{thm:idele-h2-local-brauer, def:adele-map, def:place-inv, def:idele-class-transition,
+  thm:idele-class-base-change, def:tate-toolkit}
+Let $L\supseteq K'\supseteq K$. The change-of-layer maps
+\[H^n(\Gal(M/K),J_M)\to H^n(\Gal(N/L),J_N)\]
+along $J_M\to J_N$ are \texttt{galoisMap} (inflation for $K=L$, restriction for $M=N$), and the
+corestriction $H^2(\Gal(L/K'),J_L)\to H^2(\Gal(L/K),J_L)$ is \texttt{cor} (CFT\_clean's corestriction
+for the subgroup $\Gal(L/K')\le\Gal(L/K)$). Then $(\infl c)_v=\infl(c_v)$, $(\res c)_{v'}=\res(c_v)$
+for places $w\mid v'\mid v$, and
+\[\inv_v((\cor c)_v)=\sum_{v'\mid v}\inv_{v'}(c_{v'}),\]
+the sum over the places $v'$ of $K'$ over $v$. (NSW (8.1.4).) Deviation: (iii) is stated after the
+local invariant maps, the form in which it is used for (8.1.10); NSW's component form
+$(\cor c)_v=\sum_{v'}\cor(c_{v'})$ is read through the conjugation isomorphisms of the completions,
+and combined with $\inv\circ\cor=\inv$ locally, (7.1.4).
 \end{theorem}
 \begin{proof}
-The maps commute with restriction to decomposition groups and with the projections (functoriality of
-\texttt{groupCohomology.map}); the corestriction formula is the double coset formula.
+\leanok
+\uses{thm:idele-invariants, thm:place-inv-inf-res, thm:place-action-transitive,
+  thm:decomposition-equiv-local-galois, thm:local-factor-induced, def:local-factor-rep,
+  def:arch-inv, def:local-extension}
+Inflation and restriction: both sides are change of group maps along the same homomorphism to
+$\Gal(L/K)$ from $\Gal(L'_{w'}/K_v)$, resp.\ from $\Gal(L_w/K'_{v'})$ (compare the actions on $L$
+inside the completions), and with the same coefficient map: $(\iota x)_{w'}=x_w$ in $L'_{w'}$,
+resp.\ $J_L\to J_L$ along the identity of $L$ is the identity. They agree by the functoriality of
+\texttt{groupCohomology.map}.
+
+Corestriction. Let $G=\Gal(L/K)$, $H=\Gal(L/K')\le G$ and $D=G_w$, so that $(\cdot)_w$ is restriction
+to $D\cong\Gal(L_w/K_v)$ followed by the projection to $L_w^\times$. CFT\_clean's double coset formula
+(\texttt{TateCohomology.res\_cor\_eq\_sum\_dcTerm}) writes $\res^G_D\circ\cor^H_G$ as a sum over
+$D\backslash G/H$; the class of $\sigma$ corresponds to the place $v'=(\sigma^{-1}w)|_{K'}$ of $K'$
+over $v$, a bijection (Theorem~\ref{thm:place-action-transitive} for $K$ and for $K'$). Its term
+is the change of group map along $\ell\mapsto\sigma^{-1}\ell\sigma$, with coefficients
+$a\mapsto\sigma a$, followed by $\cor^{D\cap\sigma H\sigma^{-1}}_D$
+(\texttt{TateCohomology.dcTerm\_eq\_map\_comp\_cor}); after the projection to $L_w^\times$
+(\texttt{TateCohomology.cor\_naturality}) it is $\cor^{D\cap\sigma H\sigma^{-1}}_D(z)$, where $z$ is
+the local component $c_u$ of $c$ at $u=\sigma^{-1}w$, moved to $L_w$ by
+$\sigma_u:L_u\cong L_w$. Local restriction $H^2(\Gal(L_u/K_v),L_u^\times)\to
+H^2(\Gal(L_u/K'_{v'}),L_u^\times)$ is onto (on invariants it is multiplication by
+$[K'_{v'}:K_v]$, Theorem~\ref{thm:place-inv-inf-res}), so $c_u=\res(x)$, and $z$ is the restriction
+to $D\cap\sigma H\sigma^{-1}$ of the transport of $x$ along $\sigma_u$; hence the term is
+$[D:D\cap\sigma H\sigma^{-1}]$ times that transport (\texttt{TateCohomology.cor\_comp\_res}), the
+index being $[K'_{v'}:K_v]$ (conjugation by $\sigma$ identifies $D\cap\sigma H\sigma^{-1}$ with the
+decomposition group of $u$ in $H$, Theorem~\ref{thm:decomposition-equiv-local-galois}). The local
+invariant maps are invariant under the transport along isomorphisms of completions over $K_v$
+(local-cft's \texttt{LocalField.inv\_inf} for the algebra the isomorphism defines; at infinite places
+both invariants are $\tfrac12$ or both vanish), so the term has invariant
+$[K'_{v'}:K_v]\inv_v(x)=\inv_{v'}(\res x)=\inv_{v'}(c_u)$. Finally $\inv_{v'}(c_u)$ does not depend
+on the place $u\mid v'$: for $\tau\in H$, $c_{\tau u}$ is the transport of $c_u$ along
+$\tau_u:L_u\cong L_{\tau u}$, because inner automorphisms act trivially on $H^2(H,J_L)$ (CFT\_clean's
+\texttt{TateCohomology.conj\_top\_eq\_id}) and $(\tau x)_{\tau u}=\tau_u(x_u)$.
 \end{proof}
 
 \begin{definition}[Norms of id\`eles and id\`ele classes]
@@ -4282,17 +4337,75 @@ primality of $p$ gives $[M:K]=p$ and the cyclicity of $M/K$.
 
 \begin{theorem}[The norm index of the full Kummer extension]
 \label{thm:kummer-norm-group}
-\lean{IsGlobalField.IdeleClassGroup.index_le_of_kummer}
-\uses{thm:chevalley-units-intersection, thm:s-ideles-pow-index, thm:idele-norm-image,
-  thm:kummer-unramified-criterion, def:idele-norm-map, def:local-reciprocity}
+\lean{IsGlobalField.IdeleClassGroup.index_le_of_kummer,
+  LocalField.isUnramified_of_galResidueHom_injective,
+  LocalField.isUnramified_of_forall_pow_eq_of_adjoin_eq_top,
+  IsGlobalField.Place.adjoin_image_algebraMap_eq_top,
+  IsGlobalField.FinitePlace.unitsMap_algebraMap_mem_sup_range_powMonoidHom,
+  IsGlobalField.FinitePlace.isUnramifiedIn_kummerExtension,
+  IsGlobalField.Place.range_powMonoidHom_le_range_unitsMap_norm}
+\uses{def:second-inequality-setup, thm:s-ideles-pow-index, def:idele-norm-map, def:idele-class-group,
+  def:kummer-pairing, def:global-ramification, def:local-ramification, def:local-field, def:place}
+\leanok
 For $T=K((K_S^\times)^{1/p})$: $E_S\subseteq N_{T/K}J_T$ and
-$[C_K:N_{T/K}C_T]\le[J_K:K^\times E_S]=p^s=[T:K]$. (Hard node 5 (a)--(c) assembled.)
+$[C_K:N_{T/K}C_T]\le[J_K:K^\times E_S]=p^s=[T:K]$. (Proof of NSW (8.1.1), not in NSW; hard node 5
+(a)--(c) assembled.)
+
+On the way:
+\begin{itemize}
+  \item \texttt{LocalField.isUnramified\_of\_galResidueHom\_injective}: a finite Galois extension of
+    local fields whose Galois group acts faithfully on the residue field extension is unramified;
+  \item \texttt{LocalField.isUnramified\_of\_forall\_pow\_eq\_of\_adjoin\_eq\_top}: a finite Galois
+    extension of local fields generated by $n$-th roots of elements of $\OO^\times K_v^{\times n}$, $n$ a
+    unit, is unramified (the several-generator form of the unramified Kummer criterion);
+  \item \texttt{Place.adjoin\_image\_algebraMap\_eq\_top}: $L_w=K_v(s)$ for $L=K(s)$ finite over $K$ and
+    places $w\mid v$;
+  \item \texttt{FinitePlace.isUnramifiedIn\_kummerExtension}: for $M=K(\Delta^{1/n})$ finite Galois, a finite
+    place $v$ with $v(n)=1$ and $\Delta\subseteq\OO_v^\times K^{\times n}$ is unramified in $M$; with the
+    bookkeeping lemma \texttt{FinitePlace.unitsMap\_algebraMap\_mem\_sup\_range\_powMonoidHom};
+  \item \texttt{Place.range\_powMonoidHom\_le\_range\_unitsMap\_norm}: if $L/K$ is finite Galois of
+    exponent dividing $n$, then $K_v^{\times n}\subseteq N_{L_w/K_v}L_w^\times$ at every place.
+\end{itemize}
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:chevalley-units-intersection, thm:idele-norm-image, def:local-reciprocity, thm:arch-norm-index,
+  thm:kummer-unramified-criterion, thm:kummer-galois-abelian, thm:decomposition-equiv-local-galois,
+  thm:decomposition-restrict, thm:arch-galois, thm:isUnramified-compare, thm:weak-approximation,
+  thm:idele-cohomology, thm:local-factor-induced, def:s-units, thm:place-action-transitive,
+  def:local-extension, thm:finite-ext-global}
 Local norms: $T_w/K_v$ is abelian of exponent $p$, so $K_v^{\times p}\subseteq N(T_w^\times)$ by local class field
 theory at $v\in S$; $T/K$ is unramified outside $S$, so units are norms there
 (Theorem~\ref{thm:idele-norm-image}). Index: $J_K=K^\times J_{K,S}$ gives
 $[J_K:K^\times E_S]=[J_{K,S}:E_S]/[K_S^\times:K_S^\times\cap E_S]=p^{2s}/p^s$.
+
+In Lean. By Theorem~\ref{thm:idele-norm-image} it suffices that every component $\beta_v$ of
+$\beta\in E_S$ is a local norm from $T_w$. $\Gal(T/K)$ has exponent dividing $p$
+(Theorem~\ref{thm:kummer-galois-abelian}), and $\Gal(T_w/K_v)$ embeds into it by restriction to the
+decomposition group (Theorems~\ref{thm:decomposition-restrict} and~\ref{thm:arch-galois}); so the class of
+$x^p$ in $K_v^\times/N(T_w^\times)\cong\Gal(T_w/K_v)^{\ab}$ (local-cft's norm residue isomorphism,
+Definition~\ref{def:local-reciprocity}, at finite places; Theorem~\ref{thm:arch-norm-index} at infinite
+places) is a $p$-th power in a group of exponent dividing $p$, hence trivial: at $v\in S$,
+$\beta_v\in K_v^{\times p}$ is a norm. At $v\notin S$, $v$ is finite with $v(p)=1$, and $K_S^\times K^{\times p}
+\subseteq\OO_v^\times K^{\times p}$, so $v$ is unramified in $T$; then $v\notin\Sinf\cup\Ram(T/K)$
+(Theorem~\ref{thm:idele-cohomology}) and the unit $\beta_v$ is a local norm. The unramifiedness is proved for
+$T_w/K_v$ directly, rather than through the one-generator criterion of
+Theorem~\ref{thm:kummer-unramified-criterion}: $T_w=K_v(s)$ for the images $s$ of the $p$-th roots in $T$ of
+the elements of $K_S^\times K^{\times p}$, which generate $T$ (density, Theorem~\ref{thm:weak-approximation});
+for $\beta^p=ub^p$ with $u\in\OO_v^\times$, an automorphism $\sigma$ of $T_w/K_v$ (Galois,
+Theorem~\ref{thm:decomposition-equiv-local-galois}) acting trivially on the residue field fixes the unit
+$\beta_0=\beta/b$, since $(\sigma\beta_0-\beta_0)\sum_i(\sigma\beta_0)^i\beta_0^{p-1-i}=0$ with the sum
+$\equiv p\beta_0^{p-1}$ a unit; so $\Gal(T_w/K_v)$ acts faithfully on the residue field extension, and
+$[T_w:K_v]=\#\Gal(T_w/K_v)\le f(T_w/K_v)$, i.e.\ $e(w|v)=1$ (Theorem~\ref{thm:isUnramified-compare}).
+
+Index. As $E_S\le J_{K,S}$ and $J_K=K^\times J_{K,S}$, the image of $E_SK^\times$ in $C_K$, which lies in
+$N_{T/K}C_T$, has index $[J_K:E_SK^\times]=[J_{K,S}:J_{K,S}\cap E_SK^\times]$, a divisor of
+$[J_{K,S}:E_SK_S^\times]$ ($K^\times\cap J_{K,S}=K_S^\times$, Definition~\ref{def:s-units}). And
+$[J_{K,S}:E_S]=[J_{K,S}:E_SK_S^\times]\,[K_S^\times:K_S^\times\cap E_S]$ with $[J_{K,S}:E_S]=p^{2s}$
+(Theorem~\ref{thm:s-ideles-pow-index}) and $K_S^\times\cap E_S=K_S^{\times p}$
+(Theorem~\ref{thm:chevalley-units-intersection}) of index $p^s$ in $K_S^\times$
+(Definition~\ref{def:second-inequality-setup}). The two local lemmas on unramified extensions are not in NSW;
+they are dependency-change candidates for local-cft (next to its one-generator criterion).
 \end{proof}
 
 \begin{theorem}[Chevalley's core subgroup and its global elements]
