@@ -1,13 +1,22 @@
 schema_version: "1"
 id: gcft-269-idele-norm-residue-cup
 title: "Ch7 Invariant map: The cup-product formula χ((α, L/K)) = inv_{L/K}(α ∪ δχ) (NSW (8.1.11))"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-268-idele-norm-residue
   - gcft-261-sum-local-inv
   - gcft-178-idele-h2-local-brauer
   - gcft-161-adele-map
+  - gcft-162-idele-galois-action-adeles
+  - gcft-148-decomposition-equiv-local-galois
+  - gcft-193-arch-inv
+  - gcft-143-local-extension-dedekind
+  - gcft-144-local-extension-places
+  - gcft-196-arch-norm-index
+  - gcft-142-place-action-transitive
+  - gcft-115-finite-place-local-field
+  - gcft-141-place-action
 summary: >
   Prove `IsGlobalField.IdeleGroup.char_normResidueSymbol_eq_inv_cup`.
 description: |
@@ -100,3 +109,92 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-269 worker (2026-11-24, on main @050dfbd; main unmoved at the end of the session): DONE — the 1 listed
+  sorry of `IsGlobalField.IdeleGroup.char_normResidueSymbol_eq_inv_cup` is gone, axiom-clean; census 105 -> 104
+  (-1, the target; `InvariantMap.Reciprocity` 6 -> 5). The signature is byte-identical to the scaffold's (only
+  `:=` -> `:= by` + the proof; the docstring gained the proof route). No statement was found wrong: NSW (8.1.11)
+  is exactly `χ((α, L/K)) = inv_{L/K}(α ∪ δχ)` with `α ∪ δχ` the image of `δχ ∈ H²(G, ℤ)` under `m ↦ αᵐ`, and the
+  local normalisations (local-cft's Nakayama map `χ(σ) = inv(ρ(σ) ∪ δχ)`, the archimedean one of
+  `thm:arch-norm-index`) are the ones the global statement needs, so the sign is consistent at every place.
+  Route = the blueprint sketch (NSW's proof), term by term over the places:
+  - Both sides are finite sums over `v`: the idèlic symbol is a finite product (`hasFiniteMulSupport_localSymbol`,
+    turned into a `Finset` product by `finprod_eq_prod_of_mulSupport_subset`, then `ofMul_prod` + `map_sum` and back
+    by `finsum_eq_sum_of_support_subset`), `inv_{L/K}` is the sum of the local invariants (gcft-261's pin
+    `coe_inv_apply`, pushed through `E.symm` by `AddEquiv.map_finsum`; the two `ℚ/ℤ` quotient instances
+    (`Submodule` vs `QuotientAddGroup`) agree by `rfl`).
+  - At `w = Place.over L v`, `φ = Place.restrictGal v w`: `χ` on `Group.Abelianization.map φ (α_v, L_w/K_v)` is
+    `χ_v := hOneQZInduced φ χ` on `(α_v, L_w/K_v)` — CFT_clean's `TateCohomology.hOneQModZIsoHom_naturality`
+    (`homQZInduced` is precomposition with `abMapLin φ`, by `rfl`).
+  - The local component of `α ∪ δχ` is `α_v ∪ res(δχ)`: new helper
+    `IsGlobalField.IdeleGroup.localComponent_map_intHomOfInvariant_apply` (`localComponent ∘ (a ∪ -) =
+    (a_w ∪ -) ∘ hTwoZInduced φ` at the morphism level by `groupCohomology.map_comp` on both sides and
+    `groupCohomology.map_congr` — both coefficient maps `ℤ → L_wˣ` send `1` to `a_w`, `LinearMap.ext_ring`), with
+    `a_w = α_v` by the new helper `IsGlobalField.IdeleGroup.component_map` (`(map K L α)_w = α_v` embedded in `L_wˣ`
+    for `w ∣ v`: `obtain ⟨rfl⟩`, then `rfl`); and `res(δχ) = δ(χ_v)` by CFT_clean's
+    `TateCohomology.hTwoZIsoHOneQModZ_naturality` (inverted with `Iso.inv_comp_eq` / `Iso.eq_comp_inv`).
+  - The local formula `χ_v((x, L_w/K_v)) = inv_v(a ∪ δχ_v)`: new helper
+    `IsGlobalField.Place.char_localSymbol_eq_inv_cup` (NSW (7.2.12) at every place; after `v := w|_K`,
+    `Place.localSymbol_comap` / `Place.inv_comap`, a case split): at finite places the new helper
+    `LocalField.char_normResidueMulEquiv_eq_inv_cup` (local-cft's `normResidueMulEquiv F E` is BY DEFINITION
+    `ClassFieldTheory.unitsNormResidueMulEquiv F E` at `LocalField.fundamentalClass F E = inv⁻¹(1/[E:F])` — an
+    `rfl`, so `hOneQModZIsoHom_unitsNormResidueMulEquiv_mk` applies with `I = inv_{E/F}`, normalised by
+    `inv(u) = 1/#Gal(E/F)` exactly as in local-cft's own `normResidueMulEquiv_unramified`); at infinite places
+    `NumberField.InfinitePlace.char_normResidueMulEquiv_eq_inv_cup` (`thm:arch-norm-index`) verbatim.
+    Implementation details (comments in the code): the finite case follows the module's documented pattern —
+    term-mode `haveI := FinitePlace.isGalois_completion K w` (a tactic `have` makes the kernel unfold
+    `LocalField.normResidueMulEquiv`: type checking 6.24 s instead of 0.22 s, measured), and
+    `(LocalField.char_normResidueMulEquiv_eq_inv_cup (w.comap K).completion w.completion :)` elaborated before
+    `x a ha χ` (over `Place.completion`) are passed, so local-cft's instances are synthesized over `FinitePlace`
+    (otherwise the instance check against `Place.algebraOfLiesOver` at instance transparency fails, the
+    `Place.inv_res` precedent). `LocalField.char_normResidueMulEquiv_eq_inv_cup` is flagged in its docstring as a
+    dependency-change candidate for local-cft (next to `normResidueMulEquiv_unramified`, whose proof contains it;
+    not filed — nothing is blocked, no sorry depends on it; the gcft-342 `LocalField.*` precedent).
+  All 5 names: `#print axioms` = `[propext, Classical.choice, Quot.sound]` (no pending-upstream `sorryAx`: the three
+  pending declarations of the description are CFT_clean / local-cft's since the 2026-11-23 pin bump). Heartbeats
+  (`#count_heartbeats in` re-elaboration): LocalField.char_normResidueMulEquiv_eq_inv_cup 98 240 (the `rfl`
+  between `normResidueMulEquiv` and `unitsNormResidueMulEquiv`: a standalone `rfl` lemma costs 94 563, the
+  local-cft-style `rw [normResidueMulEquiv]` + `key` route 99 322 — the same level as the existing
+  `hOneQModZIsoHom_unitsNormResidueMulEquiv_mk`, 95 972, which unfolds `unitsNormResidueMulEquiv` the same way),
+  Place.char_localSymbol_eq_inv_cup 29 139, component_map 1 065, localComponent_map_intHomOfInvariant_apply 2 779,
+  char_normResidueSymbol_eq_inv_cup 11 227 (all under the default 200 000; no `set_option`).
+  - Blueprint `thm:idele-norm-residue-cup`: `\leanok` on the statement and the proof; `\lean{}` += the 4 helpers;
+    statement text += the three on-the-way facts; proof text = NSW's sketch + the Lean route. `\uses` audited
+    against the kernel (`blueprint_uses_walk.py --decl` on the 5 names): statement `\uses` += `def:idele-galois-action`
+    (carrier `IdeleGroup.galRep` of the main and helper types), `def:place-inv` (`Place.inv` in the type of
+    `Place.char_localSymbol_eq_inv_cup`), `def:local-inv` (`LocalField.inv` in the type of the local-cft helper),
+    `thm:decomposition-equiv-local-galois` (`Place.restrictGal` in the type of
+    `localComponent_map_intHomOfInvariant_apply`), `def:abstract-rec` (CFT_clean's `hOneQModZIsoHom`,
+    `hTwoZIsoHOneQModZ`, `QZMod`, `hTwoZInduced` in the types); proof `\uses{thm:arch-norm-index,
+    thm:place-action-transitive, def:local-extension, thm:finite-place-local-field, def:place-action}`
+    (`hOneQModZIsoHom_unitsNormResidueMulEquiv_mk`, `InfinitePlace.char_normResidueMulEquiv_eq_inv_cup`,
+    `finiteDimensional_completion_of_liesOver`; `Place.over` / `liesOver_over`; `Place.finiteDimensional_completion`,
+    `FinitePlace.instAlgebraCompletion` / `instFiniteDimensionalCompletion`;
+    `FinitePlace.instIsNonarchimedeanLocalFieldCompletion`; `Place.comap` / `FinitePlace.comap`) — all `direct` now.
+    The remaining reachable-only hits are the definitional carriers (`IsGlobalField`, `Place`, `Place.completion`,
+    `Place.algebraOfLiesOver`, `Place.instFieldCompletion`, `Place.LiesOver`, `IdeleGroup`, `IdeleGroup.component`,
+    `AdeleRing`, `FinitePlace.completion`, `NumberField.InfinitePlace.liesOver_comap`), as at gcft-209/210/211/261,
+    plus the shared auxiliary `tateCohomologySIdelesIso._proof_1` (aux cache). Reused upstream names now anchored:
+    `def:abstract-rec` `\lean{}` += CFT_clean's `TateCohomology.hTwoZIsoHOneQModZ_naturality`,
+    `hOneQModZIsoHom_naturality`, `hTwoZInduced`, `hOneQZInduced`, `trivialResHom` (text += "natural in the
+    group"); `def:local-inv` `\lean{}` += local-cft's `LocalField.isFundamentalClass_fundamentalClass` (text += the
+    fundamental class `inv⁻¹(1/[L:K])`). `depends_on` += the owners of the new edges: gcft-162 (`IdeleGroup.galRep`),
+    gcft-148, gcft-196, gcft-142, gcft-143, gcft-144, gcft-115, gcft-141, and gcft-193 (via the sorry-free
+    `def:place-inv`) — all complete; `def:abstract-rec`, `def:local-inv` are `\leanok` upstream nodes (no task).
+  - Debt: 0 strict, 0 soft added (no `change` / `convert` / `erw` / `set_option` / `unfold` / seam; `git diff
+    --check` clean); no marker touched (the module has none).
+  - upstream-suggestions: nothing new for Mathlib (in-repo vocabulary; the one local-cft candidate is noted above).
+  Validation (branch @a6732a3 = main @050dfbd + this task): `lake build` green (11108 jobs, 0 own-module warnings,
+  98 sorry notices; main 99); `#lint in GlobalClassFieldTheory.InvariantMap.Reciprocity`: 1 error in 32 declarations
+  (+19 automatically generated), 15 linters — the pre-existing `unusedArguments` on the sorried
+  `Padic.mem_range_norm_cyclotomic_iff` (gcft-282's), identical on main's module (1 error in 28 declarations); the
+  5 new / proved declarations lint-clean; `blueprint_dag_check.py --lean` OK (150 `\leanok` nodes = 44 + 106, main
+  149 = 44 + 105; 1334 `\leanok` names = 295 reused + 1039 in-repo, main 1323 = 289 + 1034: + the 6 newly anchored
+  upstream names and this node's 5; 173 NEW to-prove names, all realised, main 174 - 1; critical-path depth 26
+  unchanged — the node is not on the chain; the info line's 4 ready-for-`\leanok` nodes = main's, none this task's);
+  `blueprint_uses_walk.py`: reviewer walk 6 unreachable pairs, all aux-cache artifacts (0 real) = main's (the FAIL
+  line is main's: the 3 upstream `\lean{}` names unknown to the probe); blueprint PDF (`latexmk -pdf print.tex` on
+  a copy of `blueprint/src`) 80 pages (main 79), 0 undefined references, 176 overfull boxes = main's (the same set);
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 104 <= 104, dashboard fresh, aggregator OK,
+  AXIOM SWEEP 2685 project decls / 114 sorryAx (main 2681 / 115), anchoring OK, naming lint OK, 0 own-module
+  warnings (98 sorry notices), 0 strict, pins OK).

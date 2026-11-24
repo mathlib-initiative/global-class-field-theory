@@ -3005,11 +3005,13 @@ through $\Hhat^q(G,J_L(v))\to\Hhat^q(G,J_{L,S_0\cup\{v\}})\to\Hhat^q(G,J_L)$.
 \label{def:local-inv}
 \lean{LocalField.inv, LocalField.invUnramified, LocalField.inv_inf, LocalField.inv_res,
   LocalField.natCard_H2_units, LocalField.isClassModule_units, LocalField.brauerAddEquiv,
-  LocalField.brauerAddEquiv_apply_layer, LocalField.brauer_split_unramified, LocalField.fundamentalClass}
+  LocalField.brauerAddEquiv_apply_layer, LocalField.brauer_split_unramified, LocalField.fundamentalClass,
+  LocalField.isFundamentalClass_fundamentalClass}
 \leanok
 For a finite Galois extension of nonarchimedean local fields, $\inv:H^2(\Gal(L/K),L^\times)\cong
-\cyc{[L:K]}$ compatible with inflation and restriction, $\#H^2=[L:K]$, $L^\times$ is a class module,
-and $\Br(K)\cong\QZ$. (local-cft; NSW (7.1.4)--(7.1.8).)
+\cyc{[L:K]}$ compatible with inflation and restriction, $\#H^2=[L:K]$, $L^\times$ is a class module
+with fundamental class $u_{L/K}=\inv^{-1}(1/[L:K])$, and $\Br(K)\cong\QZ$. (local-cft; NSW
+(7.1.4)--(7.1.8).)
 \end{definition}
 
 \begin{theorem}[$H^1$ of the id\`eles vanishes]
@@ -4743,16 +4745,43 @@ for a unit). A product of homomorphisms with finite support is a homomorphism.
 
 \begin{theorem}[The cup-product formula for the id\`elic symbol]
 \label{thm:idele-norm-residue-cup}
-\lean{IsGlobalField.IdeleGroup.char_normResidueSymbol_eq_inv_cup}
+\lean{IsGlobalField.IdeleGroup.char_normResidueSymbol_eq_inv_cup,
+  LocalField.char_normResidueMulEquiv_eq_inv_cup, IsGlobalField.Place.char_localSymbol_eq_inv_cup,
+  IsGlobalField.IdeleGroup.component_map,
+  IsGlobalField.IdeleGroup.localComponent_map_intHomOfInvariant_apply}
+\leanok
 \uses{def:idele-norm-residue, def:sum-local-inv, thm:idele-h2-local-brauer, def:local-reciprocity,
-  def:adele-map}
+  def:adele-map, def:idele-galois-action, def:abstract-rec, def:local-inv, def:place-inv,
+  thm:decomposition-equiv-local-galois}
 For $\chi\in H^1(G,\QZ)$ and $\alpha\in J_K=H^0(G,J_L)$: $\chi((\alpha,L/K))=\inv_{L/K}(\alpha\cup\delta\chi)$.
-(NSW (8.1.11).)
+(NSW (8.1.11).) On the way: NSW (7.2.12) at every place $w\mid v$, $\chi((x,L_w/K_v))=\inv_v(a\cup\delta\chi)$
+for $x\in K_v^\times$ read as $a\in(L_w^\times)^{\Gal(L_w/K_v)}$ and $\chi\in H^1(\Gal(L_w/K_v),\QZ)$ (for
+local-cft's norm residue symbol at finite places, and the archimedean one at infinite places); the
+component at $w\mid v$ of the image of $\alpha\in J_K$ in $J_L$ is $\alpha_v$; and for $a\in J_L^G$ and
+$y\in H^2(G,\Z)$ the local component of $a\cup y$ (the image of $y$ under $\Z\to J_L$, $m\mapsto a^m$) is
+$a_w\cup\operatorname{res}^G_{G_w}y$.
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:arch-norm-index, thm:place-action-transitive, def:local-extension, thm:finite-place-local-field,
+  def:place-action}
 NSW: the local component of $\alpha\cup\delta\chi$ is $\alpha_v\cup\delta\chi_v$, and locally
 $\chi_v((\alpha_v,L_w/K_v))=\inv_v(\alpha_v\cup\delta\chi_v)$ (NSW (7.2.12); local-cft's
-\texttt{hOneQModZIsoHom\_finiteRec\_H0Iso\_inv}).
+\texttt{hOneQModZIsoHom\_finiteRec\_H0Iso\_inv}). In detail: both sides are finite sums over $v$ (the
+id\`elic symbol is a finite product, Definition~\ref{def:idele-norm-residue}; $\inv_{L/K}$ is the sum of the
+local invariants, Definition~\ref{def:sum-local-inv}), compared term by term at the chosen $w\mid v$
+(Theorem~\ref{thm:place-action-transitive}). $\chi$ evaluated on the image of $(\alpha_v,L_w/K_v)$ under
+$\Gal(L_w/K_v)^{\ab}\to G^{\ab}$ is the restriction $\chi_v$ of $\chi$ to $\Gal(L_w/K_v)$ evaluated on
+$(\alpha_v,L_w/K_v)$ (CFT\_clean's \texttt{hOneQModZIsoHom\_naturality}). The local component of
+$\alpha\cup\delta\chi$ (Theorem~\ref{thm:idele-h2-local-brauer}: restriction to $\Gal(L_w/K_v)$, then the
+projection $J_L\to L_w^\times$) is the image of $\operatorname{res}(\delta\chi)$ under $m\mapsto(\alpha^m)_w=
+\alpha_v^m$, both being \texttt{groupCohomology.map} along $\Gal(L_w/K_v)\to G$ of that coefficient map, and
+$\operatorname{res}(\delta\chi)=\delta\chi_v$, the connecting map being natural in the group (CFT\_clean's
+\texttt{hTwoZIsoHOneQModZ\_naturality}). At a finite place local-cft's norm residue isomorphism is, by
+definition, the reciprocity homomorphism of the class module $L_w^\times$ at the fundamental class
+$\inv_v^{-1}(1/[L_w:K_v])$ (\texttt{ClassFieldTheory.unitsNormResidueMulEquiv},
+Theorem~\ref{thm:arch-norm-index}), so NSW (7.2.12) is the character formula of that theorem for $I=\inv_v$;
+at an infinite place it is the archimedean formula of Theorem~\ref{thm:arch-norm-index}.
 \end{proof}
 
 \begin{theorem}[Reciprocity for constant-field extensions]
@@ -5481,13 +5510,16 @@ $(\GK,C)$ is a class formation. (NSW (8.1.22).)
   ClassFieldTheory.finiteRec_ker, ClassFieldTheory.normResidueSymbol_eq_zero_iff, ClassFieldTheory.reciprocityIso,
   ClassFieldTheory.nakayamaTateProfinite, ContinuousCohomology.profiniteAbelianization,
   TateCohomology.IsClassModule, TateCohomology.IsFundamentalClass, TateCohomology.hOneQModZIsoHom,
-  TateCohomology.hTwoZIsoHOneQModZ, TateCohomology.QZMod, TateCohomology.tateCohomologyResTopIso}
+  TateCohomology.hTwoZIsoHOneQModZ, TateCohomology.QZMod, TateCohomology.tateCohomologyResTopIso,
+  TateCohomology.hTwoZIsoHOneQModZ_naturality, TateCohomology.hOneQModZIsoHom_naturality,
+  TateCohomology.hTwoZInduced, TateCohomology.hOneQZInduced, TateCohomology.trivialResHom}
 \leanok
 For a formation module $C$ over profinite $G$: $\rec_G:C^G\to G^{\ab}$ with dense image and kernel the
 universal norms; for a class module of a finite group, the reciprocity isomorphism $C^G/N_GC\cong G^{\ab}$;
 profinite Tate--Nakayama duality; the identifications $H^2(G,\Z)\cong H^1(G,\QZ)\cong\Hom(G^{\ab},\QZ)$ of a
-finite group and $\Hhat^n(G,\mathrm{Res}^G_G A)\cong\Hhat^n(G,A)$. (CFT\_clean; NSW (3.1.6), (3.1.8) Remark 5,
-(3.1.9).)
+finite group, natural in the group (along any homomorphism $\varphi:H\to G$ of finite groups, the maps
+$\varphi^*$ on $H^2(-,\Z)$ and $H^1(-,\QZ)$ and precomposition with $\varphi^{\ab}$), and
+$\Hhat^n(G,\mathrm{Res}^G_G A)\cong\Hhat^n(G,A)$. (CFT\_clean; NSW (3.1.6), (3.1.8) Remark 5, (3.1.9).)
 \end{definition}
 
 \begin{definition}[Local reciprocity (local-cft)]
