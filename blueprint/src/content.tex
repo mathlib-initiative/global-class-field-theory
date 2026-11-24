@@ -4334,7 +4334,8 @@ primality of $p$ only $p\ne0$.
 \lean{IsGlobalField.sUnits_inf_chevalleySubgroup, IsGlobalField.Place.adjoin_algebraMap_eq_top,
   IsGlobalField.Place.finrank_completion_eq_one_of_pow_eq,
   IsGlobalField.FinitePlace.isUnramifiedIn_of_pow_eq,
-  IsGlobalField.FinitePlace.unitsMap_algebraMap_mem_units_iff}
+  IsGlobalField.FinitePlace.unitsMap_algebraMap_mem_units_iff,
+  IsGlobalField.IsChevalleySet.mem_range_powMonoidHom}
 \uses{thm:s-ideles-pow-index, def:second-inequality-setup, def:s-units, def:idele-class-group,
   def:local-extension, def:global-ramification}
 \leanok
@@ -4350,14 +4351,20 @@ $w\mid v$ be places.
   \item \texttt{FinitePlace.isUnramifiedIn\_of\_pow\_eq}: $v$ is unramified in $L$ if $v$ is finite, $v(n)=1$ and
     $a\in\OO_v^\times$;
   \item \texttt{FinitePlace.unitsMap\_algebraMap\_mem\_units\_iff} (bookkeeping): $a\in K^\times$ is a unit of $\OO_v$
-    iff it is a unit of the valuation ring $v$ of $K$.
+    iff it is a unit of the valuation ring $v$ of $K$;
+  \item \texttt{IsChevalleySet.mem\_range\_powMonoidHom} (Chevalley's criterion for global $p$-th powers): for a
+    finite set $S_1$ of places, $b\in K_{S_1}^\times$ with $b\in K_v^{\times p}$ for all $v\in S$ lies in $K^{\times p}$
+    as soon as every $\beta\in J_{K,S}$ has some $c\in K_S^\times$ with $c\beta_v\in K_v^{\times p}$ for all
+    $v\in S_1\setminus S$. The theorem is the case $S_1=S$, $c=1$; Theorem~\ref{thm:chevalley-intersection}(c) is the
+    case $S_1=S\cup S'$.
 \end{itemize}
 \end{theorem}
 \begin{proof}
 \leanok
 \uses{thm:kummer-correspondence, thm:kummer-galois-abelian, thm:kummer-unramified-criterion,
   def:local-kummer, thm:first-inequality-corollaries, thm:idele-norm-image, thm:idele-cohomology,
-  thm:isUnramified-compare, thm:weak-approximation, def:idele-norm-map, thm:place-action-transitive}
+  thm:isUnramified-compare, thm:weak-approximation, def:idele-norm-map, thm:place-action-transitive,
+  thm:decomposition-equiv-local-galois}
 For $x\in K_S^\times\cap E_S$, $M=K(x^{1/p})$ is split at $S$ and unramified outside $S$
 (Theorem~\ref{thm:kummer-unramified-criterion}), so its id\`elic norm group contains $K^\times J_{K,S}=J_K$; by
 the first inequality (Theorem~\ref{thm:first-inequality-corollaries}) $M=K$.
@@ -4379,6 +4386,13 @@ contains the places above $p$) and $x\in\OO_v^\times$, so $M_w/K_v$ is unramifie
 the units of $\OO_v$ are local norms. By Theorem~\ref{thm:idele-norm-image} every $S$-id\`ele is a norm from
 $J_M$, so, as $J_K=K^\times J_{K,S}$, the norm group $N_{M/K}C_M$ (Definition~\ref{def:idele-norm-map}) is all of
 $C_K$, against Theorem~\ref{thm:first-inequality-corollaries}.
+
+The argument is formalised once, as Chevalley's criterion (the last lemma on the way), for $b\in K_{S_1}^\times$ a
+$p$-th power at the places of $S$: every $\alpha\in J_K$ is $x\beta$ with $x\in K^\times$, $\beta\in J_{K,S}$, and the
+components of the corrected id\`ele $c\beta$ are local norms from $M=K(b^{1/p})$ at $v\in S$ and at $v\notin S\cup S_1$
+as above, and at $v\in S_1\setminus S$ because $c\beta_v=y^p$ and $d=[M_w:K_v]$ divides $[M:K]=p$ (restriction
+$\Gal(M_w/K_v)\to\Gal(M/K)$ is injective, Theorem~\ref{thm:decomposition-equiv-local-galois}), so
+$y^p=N_{M_w/K_v}(y^{p/d})$.
 
 The forms of Theorem~\ref{thm:kummer-unramified-criterion} for the local Kummer extension inside
 $K_v^{\mathrm{sep}}$ are not used: they would first need an identification of that extension with $M_w$. The
@@ -4467,6 +4481,7 @@ they are dependency-change candidates for local-cft (next to its one-generator c
   IsGlobalField.IsChevalleyPlaces.kummerExtension_le_lift}
 \uses{def:second-inequality-setup, thm:chevalley-places, def:s-ideles, def:s-units, def:idele-norm-map,
   def:kummer-pairing}
+\leanok
 In the setting of Definition~\ref{def:second-inequality-setup}, let $L\subseteq T$ be cyclic of degree $p$ over
 $K$, let $S'$ be a set of $s-1$ places as in Theorem~\ref{thm:chevalley-places}, and let
 \[D=\prod_{v\in S}K_v^{\times p}\times\prod_{v\in S'}K_v^\times\times\prod_{v\notin S\cup S'}\OO_v^\times\ \le\ J_{K,S\cup S'}\]
@@ -4491,6 +4506,7 @@ On the way to (b), not in NSW (standard):
 \end{itemize}
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{def:kummer-cyclic, thm:kummer-correspondence, thm:kummer-unramified-criterion, thm:frobenius-compare,
   thm:isUnramified-compare, thm:first-inequality-corollaries, thm:idele-norm-image, def:tate-toolkit,
   thm:idele-class-finite-index-S, thm:s-unit-theorem, def:local-kummer, thm:local-pow-index,
@@ -4557,6 +4573,15 @@ for all $v\in S'$. Every component of $c\beta$ is then a local norm from $M$, so
 (Theorem~\ref{thm:idele-norm-image}) and $\alpha\in K^\times N_{M/K}J_M$. Thus $N_{M/K}C_M=C_K$, and $M=K$ by
 Theorem~\ref{thm:first-inequality-corollaries}: $b=y^p$ with $y\in K^\times$, and $y\in K^\times_{S\cup S'}$ because
 $v(y)=v(b)/p=0$ for $v\notin S\cup S'$.
+
+In Lean, (c) is the case $S_1=S\cup S'$ of Chevalley's criterion
+(\texttt{IsChevalleySet.mem\_range\_powMonoidHom}, Theorem~\ref{thm:chevalley-units-intersection}): $b$ is an
+$S\cup S'$-unit and a $p$-th power at the places of $S$, and (b) is the correction at $S'$; the criterion argues by
+contradiction with $b\notin K^{\times p}$, so that $[M:K]=p$ and $M/K$ is cyclic, and at $v\in S'$ it uses the local
+degree dividing $p$ (no local reciprocity). The hypotheses on $L$ enter (c) only through (b), which uses $[L:K]=p$.
+That $L/K$ is Galois is used by (a) (Theorem~\ref{thm:idele-norm-image}), that it is cyclic by none of (a)--(c), and
+$[L:K]=p$ not by (a); they are kept as the node's shared hypothesis list, which is that of
+Theorem~\ref{thm:chevalley-places} and the setting of Theorem~\ref{thm:second-inequality-kummer}.
 \end{proof}
 
 \begin{theorem}[The second inequality, Kummer case]
