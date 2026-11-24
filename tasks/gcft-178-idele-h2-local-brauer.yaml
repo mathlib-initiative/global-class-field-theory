@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-178-idele-h2-local-brauer
 title: "Ch2 Idèle cohomology: H²(G, J_L) = ⊕_v H²(G_w, L_wˣ) with explicit local components"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-176-idele-cohomology
@@ -82,4 +82,42 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 3 in 3 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 3 in 3 declaration(s).
+
+  Worker session (2026-11-24, on main @ 32d5bf2): DONE — all 3 listed sorries filled, signatures
+  untouched; census 115 -> 112 (-3; SIdelesCohomology 11 -> 8); `thm:idele-h2-local-brauer` gets
+  `\leanok` on statement and proof.
+  - `groupCohomologyTwoIso` (was sorry-VALUED data, pin taxonomy (ii)) is now the explicit composite
+    `((TateCohomology.isoGroupCohomology 2).app (galRep K L)).symm ≪≫ tateCohomologyIso K L (2 : ℕ) ≪≫
+    Sigma.mapIso fun v ↦ (TateCohomology.isoGroupCohomology 2).app _` — degree two of gcft-176's
+    `tateCohomologyIso`, transported along Mathlib's natural `Ĥ² ≅ H²` at `J_L` and at every summand
+    (no `Classical.choice` over the pin). The pin `groupCohomologyTwoIso_hom_apply` is PROVED from
+    the construction: its components are the local components (`groupCohomologyTwoIso_hom_comp_π`)
+    and an element of a coproduct in `ModuleCat` is the finite sum of its components
+    (`ModuleCat.finsum_ι_π_apply`).
+  - `localComponent`: the `isIntertwining'` field is gcft-169's `component_restrictGal_smul`
+    (`(τ|_L • x)_w = τ(x_w)`), exactly as in `localFactorComponent`; data unchanged.
+  - Components: on the Tate side the `v`-component is projection + Tate–Shapiro (gcft-176's
+    `tateCohomologyIso_hom_comp_π`); NEW `TateCohomology.tateCohomologyCoindIsoOfInjective_hom_comp_isoGroupCohomology`
+    (Tate–Shapiro along an injective hom = Mathlib's Shapiro under `Ĥⁿ ≅ Hⁿ`, n ≥ 1, from CFT_clean's
+    `TateCohomology.tateSh_hom_comp_iso` + `tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology`
+    + naturality + the Fintype bridge `TateCohomology.tateCohomologyFintypeIso_hom_comp_isoGroupCohomology`),
+    hence `tateCohomologyLocalFactorIso_hom_comp_isoGroupCohomology`; ordinary Shapiro after
+    `x ↦ x_v` is `localComponent` (`groupCohomologyFunctor_map_idelesToLocalFactor_comp_groupCohomologyLocalFactorIso_hom`,
+    via gcft-170's `groupCohomologyLocalFactorIso_hom` and `component_localFactorProj_of_eq`).
+  - 8 sorry-free helpers, each `-- blueprint: thm:idele-h2-local-brauer`, immediately above their
+    user and added to the node's `\lean{}`; the Mathlib-shaped `ModuleCat.coprodIsoDirectSum_inv_comp_π`,
+    `ModuleCat.finsum_ι_π_apply`, `CategoryTheory.Limits.Sigma.mapIso_hom_comp_π` filed as upstream
+    suggestion S68 (import-minimal probes: no new import), the two `TateCohomology.*` comparisons
+    noted there to travel with S64 (d) to CFT_clean. Upstream names now used are listed in the reused
+    toolkit nodes: `TateCohomology.isoGroupCohomology`, `ModuleCat.coprodIsoDirectSum`
+    (`def:galois-units-rep`), `TateCohomology.tateSh_hom_comp_iso`,
+    `TateCohomology.tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology` (`def:tate-toolkit`);
+    the node's proof `\uses` now names `thm:local-factor-induced`, `thm:local-factor-shapiro` and the
+    two toolkit nodes.
+  - Axioms: `#print axioms` of `groupCohomologyTwoIso`, `localComponent`, `groupCohomologyTwoIso_hom_apply`
+    (and every helper) = `[propext, Classical.choice, Quot.sound]` — NO `sorryAx` at all, so no
+    pending-upstream trace is needed (the three dependency-change declarations of the task brief
+    landed at the 2026-11-23 pin bump); `python3 scripts/blueprint_dag_check.py --lean`: all 1313
+    `\leanok` names resolve, in-repo ones axiom-clean.
+  - Debt: no strict marker, no `set_option`, no `erw`; 0 own-module warnings.
