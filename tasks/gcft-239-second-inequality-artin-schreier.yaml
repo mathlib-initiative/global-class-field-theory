@@ -10,6 +10,8 @@ depends_on:
   - gcft-132-idele-class-finite-index-s
   - gcft-211-first-inequality-corollaries
   - gcft-229-frobenius-generate
+  - gcft-233-chevalley-units-intersection
+  - gcft-120-adele-discrete-cocompact
 summary: >
   Prove `IdeleClassGroup.index_norm_le_of_isCyclic_charP`.
 description: |
@@ -408,5 +410,54 @@ notes: |
      Frobenius generation (gcft-229, complete), local-cft's local AS toolkit. No residues, no
      Riemann-Roch.
   Q10 What remains, which local CFT compatibility is a dependency-change candidate, and the
-     decomposition into follow-up work. status: open.
-  Q11 What landed in Lean this session. status: open.
+     decomposition into follow-up work. status: SETTLED.
+     Finding: the theorem is reachable by the route of Q7-Q9 (now the node's blueprint proof,
+     Steps 0-5); Q6's recommendation (residues or a Riemann-Roch layer) is superseded. Remaining
+     work, in dependency order (estimates in lines of Lean):
+     N1 (U), local-cft dependency change (~300-600): the profinite localReciprocityMap read on a
+        finite layer is normResidueMulEquiv (CFT_clean's rec_naturality_square along local-cft's
+        layer bridge, or the cup-product characterisation on both sides), hence the unramified
+        formula [c, x) = ord(x) Tr(c bar) for the AS symbol (Frobenius acts on an unramified AS
+        root by + Tr(c bar)). To be filed as upstream/local-cft/NNNN with its own gate run; until
+        the pin bump the global users stay sorried with a pointer.
+     N2 local norm functoriality (N) (~800): kernel comparison, constancy of lambda, the two
+        evaluations (determinant expansion of N(1 + c pi), trace reduction mod pi_F, v(N pi_E) =
+        f), the maximal unramified subextension.
+     N3 the reciprocity law (A) (~1000): finite support of b -> sum_v [b, x)_v, the global norm
+        reduction (N_{K/k} = prod of local norms at w | v), the linear case (product formula),
+        constant-field extensions, F_p(b) and the separability of K/F_p(b) for b notin K^p.
+     N4 adelic H^1 vanishing and the index formula [L(D) : L(D')] = [A(D) : A(D')] (~500).
+     N5 the count of V_{S,m} and of the local Loc_{<=m} (~400; the local duality is landed).
+     N6 the auxiliary places S' (Frobenius action on AS roots + gcft-229) (~400).
+     N7 (Delta), R = V, (Ann) and the index computation, then the theorem (~800).
+     Every step is algebra over the existing stack (Mathlib, CFT_clean's layer stack, local-cft's
+     LocalField API, this repo's ideles); only N1 touches a dependency. Recommendation for the
+     operator: split the node into helper nodes along N1-N7 (N1 as a dependency-change task),
+     drop \notready once N1 is filed, and keep this task as the assembly N7.
+  Q11 What landed in Lean this session. status: SETTLED.
+     Landed, all PROVED (axiom-clean: [propext, Classical.choice, Quot.sound], probe on the
+     built root), 0 warnings, each with `-- blueprint: thm:second-inequality-artin-schreier`, in
+     the node's \lean{} list and immediately above the main theorem in
+     SecondInequality/ArtinSchreier.lean (which now imports SecondInequality.Chevalley and
+     local-cft's Existence.ArtinSchreierSymbol):
+     - LocalField.isUnramified_of_pow_sub_eq (Step 1: AS extensions with integral parameter are
+       unramified; residue of the root, Hensel for wp, f = [L : K]);
+     - LocalField.killsLayerNorms_localReciprocityMap (bookkeeping);
+     - LocalField.higherUnitGroup_sup_le_ker_artinSchreierSymbol,
+       LocalField.index_higherUnitGroup_sup_eq_relIndex_and_exists_eq,
+       LocalField.mem_higherUnitGroup_sup_iff (Step 1: local AS duality at conductor level k + 1,
+       the counting of local-cft's local existence theorem made a lemma; Q8 (e));
+     - IsGlobalField.Place.finrank_completion_eq_one_of_pow_sub_eq,
+       IsGlobalField.FinitePlace.isUnramifiedIn_of_pow_sub_eq,
+       IsGlobalField.exists_pow_sub_eq_of_sup_sIdeles_eq_top (Step 2 = (G-inj) of Q9: a global AS
+       class split at S and unramified outside S is trivial when J_K = K^x J_{K,S}; the AS
+       analogue of the core of gcft-233's sUnits_inf_chevalleySubgroup).
+     The local lemmas USE local-cft's API (artinSchreierSymbol, localReciprocityMap,
+     index_higherUnitGroup_sup_le, isUnramified_iff_inertiaDeg_eq_finrank, ...) and redefine
+     nothing; they are local-cft dependency-change CANDIDATES (the gcft-229 / gcft-342
+     precedent), not filed, nothing sorried on them. Blueprint: the node's proof is rewritten to
+     the route of Q7-Q9 (Steps 0-5; statement unchanged; \notready kept, with the reason
+     updated); proof \uses += thm:adele-discrete-cocompact (Step 4) and
+     thm:chevalley-units-intersection (Place.adjoin_algebraMap_eq_top, found by the uses walk);
+     depends_on += gcft-233, gcft-120 (their owners, both complete). Census unchanged (100):
+     the listed sorry stays, no sorried helper added.
