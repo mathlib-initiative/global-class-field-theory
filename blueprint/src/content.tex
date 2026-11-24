@@ -226,9 +226,11 @@ Resolutions of the brief's \S6 ambiguities and further corrections:
     \texttt{RatFunc.inftyValuation} instead; its height-one primes are exactly the places over
     $\infty$ (Definition~\ref{def:ff-infinite-places}).
   \item[C.] \emph{Cyclotomic API:} Theorem~\ref{thm:cyclotomic-local-degrees} is proved from
-    \texttt{IsCyclotomicExtension.autEquivPow}, \texttt{IsCyclotomicExtension.Rat.inertiaDeg\_eq} and
-    \texttt{ramificationIdxIn\_eq}; \texttt{cyclotomicCharacter} (algebraically closed target) is
-    avoided. NSW's version is the cyclotomic $\Zhat$-extension of (8.1.9).
+    \texttt{IsPrimitiveRoot.autToPow} (the Galois group of $K(\zeta_n)/K$ embeds into
+    $(\Z/n)^\times$) and Mathlib's ramification index of $\Q(\zeta_{\ell^r})$ at $\ell$, the residue
+    degrees at $p\ne\ell$ being read off the residue fields of the completions;
+    \texttt{cyclotomicCharacter} (algebraically closed target) is avoided. NSW's version is the
+    cyclotomic $\Zhat$-extension of (8.1.9).
   \item[D.] \emph{The bridge $A^N\leftrightarrow C_{L^N}$} needed by
     \texttt{groupCohomology.natCard\_H2\_dvd\_of\_cyclic\_layers} is its own node
     (Theorem~\ref{thm:idele-class-quotient-invariants}), the analogue of local-cft's
@@ -4380,20 +4382,57 @@ n[K:\Q]$ suffices, and the tower law replaces the intersection $M_0\cap K$.)
 
 \begin{theorem}[Cyclic extensions with prescribed local degrees]
 \label{thm:cyclotomic-local-degrees}
-\lean{IsGlobalField.exists_isCyclic_forall_dvd_localDegree}
+\lean{IsGlobalField.exists_isCyclic_forall_dvd_localDegree,
+  NumberField.exists_isCyclic_forall_dvd_localDegree,
+  FunctionField.exists_isCyclic_forall_dvd_localDegree,
+  NumberField.exists_isCyclic_forall_pow_dvd_localDegree,
+  NumberField.exists_isCyclic_pow_dvd_localDegree, IsPrimitiveRoot.exists_le_isCyclic_prime_pow,
+  NumberField.exists_le_isCyclic_two_pow, NumberField.pow_dvd_localDegree_of_isPrimitiveRoot,
+  NumberField.InfinitePlace.isComplex_of_algebraMap_eq_sub_inv,
+  NumberField.InfinitePlace.isComplex_of_le, IsGlobalField.Place.exists_comap_eq_localDegree_dvd,
+  IsGlobalField.Place.localDegree_pos, IsGlobalField.FinitePlace.localDegree_le_finrank,
+  IsGlobalField.FinitePlace.localDegree_dvd_finrank,
+  IsGlobalField.FinitePlace.exists_localDegree_mul_finrank_dvd,
+  IsGlobalField.FinitePlace.natCast_card_residueField_pow_localDegree_eq_one,
+  IsGlobalField.FinitePlace.pow_mul_sub_one_dvd_localDegree_mul_localDegree,
+  IntermediateField.exists_le_isCyclic_of_monoidHom, ZMod.isCyclic_units_two_pow_quotient_zpowers,
+  ZMod.exists_isCyclic_units_two_pow_quotient_zpowers, ZMod.pow_dvd_of_natCast_pow_eq_one,
+  Nat.Prime.pow_dvd_of_pow_dvd_mul_of_le, IsPrimitiveRoot.pow_two_pow_sub_one_eq_neg_inv}
+\leanok
 \uses{def:local-extension, thm:exists-cyclic-of-degree, def:global-ramification}
 For a finite set $S$ of places of $K$ and $m\ge1$ there is a finite cyclic $M/K$ with $m\mid[M_w:K_v]$
 for every finite $v\in S$ and $w\mid v$, and in which every real place of $S$ becomes complex. (NSW
 (8.1.9) and its proof: decomposition groups of finite primes in $\tilde k$ are open; the real places are
-handled by NSW's auxiliary totally imaginary quadratic $k_1$.)
+handled by NSW's auxiliary totally imaginary quadratic $k_1$.) In Lean the number-field and the
+function-field case are separate statements, and so are the steps of the proof below.
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{def:ff-constant-extension, def:cyclotomic-mathlib, def:local-ramification, thm:local-degree,
+  thm:isUnramified-compare, def:decomposition-group, thm:decomposition-card,
+  thm:almost-all-unramified, thm:place-action-transitive, thm:height-one-to-finite-place,
+  thm:finite-place-local-field}
 Function fields: constant-field extensions, $[M_w:K_v]=r/\gcd(r,\deg v)$ for the extension of degree $r$;
-take $r=m\prod_{v\in S}\deg v$. Number fields: for each finite $v\in S$ above $p$ the cyclotomic
-$\Q(\zeta_{\ell^r})$ ($\ell$ odd, $\ell\ne p$) has residue degree at $p$ equal to the order of $p$ mod
-$\ell^r$, unbounded in $r$ (\texttt{IsCyclotomicExtension.Rat.inertiaDeg\_eq},
-\texttt{IsCyclotomicExtension.autEquivPow}); combine as in NSW's proof of (8.1.9) with a quadratic
-twist for the real places.
+take $r=m\prod_{v\in S}\deg v$. Number fields: for each prime $\ell\mid2m$ we construct a cyclic
+$M_\ell/K$ of $\ell$-power degree with $\ell^{v_\ell(m)}\mid[M_{\ell,w}:K_v]$ for the finite $v\in S$
+and $w\mid v$; the compositum $M$ of the $M_\ell$ is cyclic, as $\Gal(M/K)$ embeds into
+$\prod_\ell\Gal(M_\ell/K)$ and the degrees are coprime, and local degrees are multiplicative in
+towers. Let $\zeta$ be a primitive $\ell^{k+1}$-th root of unity, $k$ large, $L=K(\zeta)$, $w\mid v$
+finite and $d=[L_w:K_v]$. If $v\nmid\ell$, the reduction of $\zeta$ is a primitive $\ell^{k+1}$-th root
+of unity in the residue field of $L_w$, which has $q_v^f$ elements with $f\mid d$; so
+$q_v^d\equiv1\bmod\ell^{k+1}$, and since the order $o$ of $q_v$ modulo $\ell^{k+1}$ divides
+$\ell^k(\ell-1)$ and $q_v^o>\ell^{k+1}$, we get $\ell^a\mid o\mid d$ once $\ell^{k+1}\ge q_v^{\ell^a}$.
+If $v\mid\ell$, the field $\Q(\zeta)\subseteq L$ has ramification index $\ell^k(\ell-1)$ at $\ell$, which
+divides $[L_w:\Q_\ell]=d\,[K_v:\Q_\ell]$, and $[K_v:\Q_\ell]\le[K:\Q]$; so $\ell^a\mid d$ once
+$k\ge a+[K:\Q]$. For $\ell$ odd, $\Gal(L/K)$ embeds into the cyclic group $(\Z/\ell^{k+1})^\times$, and
+$M_\ell\subseteq L$ is the subextension whose degree is the $\ell$-part of $[L:K]$, so $[L:M_\ell]$ is
+prime to $\ell$. For $\ell=2$ and $k\ge2$, $M_2$ is the fixed field of the preimage of
+$\langle2^k-1\rangle$ under $\Gal(L/K)\hookrightarrow(\Z/2^{k+1})^\times$, a subgroup with cyclic quotient
+(generated by the class of $5$); then $[L:M_2]\mid2$, and $M_2$ contains $\zeta-\zeta^{-1}$ (fixed by
+$\zeta\mapsto\zeta^{2^k-1}=-\zeta^{-1}$), which no embedding into $\C$ maps to a real number, so every
+real place becomes complex in $M_2$, hence in $M$. Deviation from NSW: the finite layers
+$K(\zeta_{\ell^{k+1}})$ with explicit bounds replace the cyclotomic $\Zhat$-extension, and the $2$-part
+replaces the auxiliary quadratic field $k_1$.
 \end{proof}
 
 \begin{theorem}[Brauer classes are split by cyclic extensions]
@@ -5850,7 +5889,8 @@ theorem is inclusion reversing.
 \begin{definition}[Cyclotomic extensions (Mathlib)]
 \label{def:cyclotomic-mathlib}
 \lean{IsCyclotomicExtension, IsCyclotomicExtension.autEquivPow, IsCyclotomicExtension.Rat.inertiaDeg_eq,
-  IsCyclotomicExtension.Rat.ramificationIdxIn_eq, IsAbelianGalois}
+  IsCyclotomicExtension.Rat.ramificationIdxIn_eq, IsAbelianGalois, IsPrimitiveRoot.autToPow,
+  IsCyclotomicExtension.Rat.ramificationIdx_eq_of_prime_pow}
 \leanok
 (Mathlib.)
 \end{definition}
