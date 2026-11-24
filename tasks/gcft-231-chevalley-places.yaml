@@ -210,3 +210,6 @@ notes: |
   pinned-binder finding above; blueprint_dag_check --lean OK (1402 \leanok names = 305 + 1097); uses walk 0 real
   unreachable pairs (deep walk: none for thm:chevalley-places); PDF 84 pages / 0 undefined / 177 overfull = main's
   (83 pages / 0 / 177).
+  Final gate on the merged, committed tree (HEAD 38244b6 ⊇ main @ 6c7ff7e): `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 92 <= 92, AXIOM SWEEP 2772 decls / 103 sorryAx, 0 own-module warnings, 0 strict,
+  pins OK).
