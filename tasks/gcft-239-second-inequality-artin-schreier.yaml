@@ -10,6 +10,8 @@ depends_on:
   - gcft-132-idele-class-finite-index-s
   - gcft-211-first-inequality-corollaries
   - gcft-229-frobenius-generate
+  - gcft-233-chevalley-units-intersection
+  - gcft-120-adele-discrete-cocompact
 summary: >
   Prove `IdeleClassGroup.index_norm_le_of_isCyclic_charP`.
 description: |
@@ -270,3 +272,230 @@ notes: |
      to be recorded in dashboard/upstream-suggestions.md when built); it is the honest
      prerequisite of this node and, through thm:second-inequality-reduction, of the whole
      function-field half of the class field axiom (8.1.1) and everything downstream of it.
+
+  WORKER SESSION 2 (2026-11-24) — re-dispatched with no operator route decision recorded. The
+  session re-examines Q4/Q6 (whether residues / Riemann-Roch are really needed) and lands what is
+  provable; built incrementally (Q7..Q11, each appended when settled).
+  Q7 Can the Artin-Schreier reciprocity law (A) be proved WITHOUT residues / Schmid's formula,
+     from local-cft's own symbol API? status: SETTLED.
+     Finding: YES, modulo ONE local CFT normalisation (U) that is a local-cft dependency-change
+     candidate; Q4's claim that (A) needs Kaehler differentials, residues, the residue theorem
+     and Schmid's formula is withdrawn. Notation: [b, x)_v := local-cft's
+     artinSchreierSymbol p (localReciprocityMap K_v) b x (b in K_v additive, x in K_v^x).
+     Local inputs already in local-cft: additive in b, multiplicative in x, [wp(e), .) = 0,
+     [b, b) = 0 for b != 0 (artinSchreierSymbol_apply_self), the conductor bound
+     (artinSchreierSymbol_apply_eq_one_of_valuation_lt_one), nondegeneracy
+     (artinSchreierSymbol_eq_one_iff), and the kernel on a layer
+     (abelianizedProj_localReciprocityMap_eq_one_iff), whence ker[b, .)_v = N(K_v(wp^-1 b)^x)
+     for b notin wp(K_v) (chi_b is injective on the order-p group Gal(K_v(wp^-1 b)/K_v)).
+     (U) MISSING: the unramified normalisation [c, x)_v = ord_v(x) Tr_{k_v/F_p}(c mod m_v) for
+         c in O_v. It is local-cft's normResidueMulEquiv_unramified once the profinite
+         localReciprocityMap is identified on a finite layer with normResidueMulEquiv (two
+         finiteRec's: the layer's at the formation module's fundamental cocycle, and
+         normResidueMulEquiv at a cocycle of fundamentalClass; CFT_clean's
+         rec_naturality_square along local-cft's layer bridge, or the cup-product
+         characterisation chi(rec a) = inv(a cup delta chi) on both sides with local-cft's
+         layerInv = inv, cf. this repo's LocalField.char_normResidueMulEquiv_eq_inv_cup). It is
+         NOT derivable from kernel information: composing rec with an automorphism of G^ab
+         changes no kernel and rescales every symbol. local-cft has no statement linking
+         localReciprocityMap with Frobenius (grep: localReciprocityMap is used only in
+         Reciprocity.lean and the AS-symbol docstring).
+     (N) Norm functoriality, from (U), no residues: for E/F finite separable local fields of
+         characteristic p, b in F, y in E^x: [b, y)_E = [b, N_{E/F} y)_F. (i) ker[b, .)_E is
+         contained in ker[b, N( . ))_F (norms in the tower E(beta) / F(beta) / F, the kernel
+         statement above); (ii) so [b, N y)_F = lambda_b [b, y)_E, and lambda_b is the same
+         for all b with [b, .)_E != 0 (additivity in b: if the characters [b, .)_E,
+         [b', .)_E are dependent, b' - c b has trivial E-symbol, hence trivial composite;
+         if independent, compare b, b', b + b'); (iii) lambda = 1 by ONE evaluation: if
+         p does not divide f(E/F), take b = c in O_F with Tr_{k_F/F_p}(c) != 0 and y = pi_E:
+         both sides are f Tr(c) by (U) (v_F(N pi_E) = f); if p does not divide e(E/F), take
+         b = pi_F^-1 and y = 1 + c pi_F, c in O_E with Tr_{k_E/F_p}(c) != 0: [z, z) = 0 for
+         z = pi_F^-1 + c and (U) give [pi_F^-1, 1 + c pi_F)_E = e Tr_{k_E/F_p}(c), while
+         N(1 + c pi_F) lies in (1 + Tr_{E/F}(c) pi_F)(1 + pi_F^2 O_F) (determinant
+         expansion), Tr_{E/F}(c) = e Tr_{k_E/k_F}(c) mod pi_F, and the conductor bound and the
+         same Steinberg evaluation in F give e Tr_{k_F/F_p}(Tr_{k_E/k_F} c) = e Tr_{k_E/F_p}(c);
+         (iv) in general through the maximal unramified subextension E_0 =
+         F(mu_{q_E - 1}(E)) (e(E_0/F) = 1, f(E/E_0) = 1; local-cft's
+         isUnramified_of_isSplittingField and Hensel tools).
+     (A) Global, from (U) and (N): Phi_K(x, b) := sum_v [b, x)_v (finite support by (U)).
+         (a) Linear case: Phi_K(b - alpha, b) = 0 for alpha in K algebraic over F_p,
+         b != alpha: at EVERY place [b - alpha, b - alpha)_v = 0 gives
+         [b, b - alpha)_v = [alpha, b - alpha)_v = ord_v(b - alpha) Tr_{k_v/F_p}(alpha) by (U),
+         and the sum is deg(div(b - alpha)) Tr_{F_p(alpha)/F_p}(alpha) = 0 (product formula).
+         (b) Global norm reduction: for K/k finite separable and b in k,
+         Phi_K(x, b) = Phi_k(N_{K/k} x, b) (N_{K/k} = prod_{w|v} N_{K_w/k_v} at each v, (N)).
+         (c) Phi_K(P(b), b) = 0 for P in F_p[X] irreducible: P = prod_j P_j over K, and
+         P_j(b) = N_{K(alpha_j)/K}(b - alpha_j) for a root alpha_j (a constant-field
+         extension), so (b) and (a) in K(alpha_j). (d) Phi_K(y, b) = 0 for y in F_p(b)^x
+         (factorisation; constants are p-th powers). (e) General b: b in K^p is replaced by
+         b^(1/p) (same class mod wp(K); terminates, as v(b) is divided by p at a place with
+         v(b) != 0); a constant b is unramified everywhere and the product formula applies;
+         for b notin K^p transcendental, K/F_p(b) is finite separable, so
+         Phi_K(x, b) = Phi_{F_p(b)}(N x, b) = 0 by (b), (d).
+     So (A) needs no differentials, residues, residue theorem, Schmid formula or
+     Riemann-Roch; its only input outside the stack is (U).
+  Q8 Can the global duality (B) be replaced by an exact count of global AS classes of bounded
+     conductor obtained from the adelic compactness this repo already has (no Riemann-Roch)?
+     status: SETTLED.
+     Finding: YES; Q4's claim that (B) needs Riemann's inequality / Weil duality is withdrawn.
+     Only "H^1(D) = 0 for D large" is needed, and the compactness of A_K/K
+     (IsGlobalField.AdeleRing.compactSpace_quotient, proved) gives it. For a finitely supported
+     divisor D put A(D) = {a in A_K : ord_v(a_v) >= -D(v) for all v} (open: a translate of the
+     open integral adeles) and L(D) = K cap A(D) (finite: K discrete, A(D) compact).
+     (a) H^1 vanishing: A_K/(K + A(0)) is finite (an open subgroup of the compact A_K/K has
+         finite index); its finitely many classes have representatives in some A(D_0),
+         D_0 >= 0, so A_K = K + A(D) for every D >= D_0.
+     (b) Index formula: for D_0 <= D' <= D, [L(D) : L(D')] = [A(D) : A(D')] =
+         prod_v [pi_v^-D(v) O_v : pi_v^-D'(v) O_v] (the sequence
+         0 -> L(D') -> L(D) -> A(D)/A(D') -> A_K/(K + A(D')) = 0).
+     (c) AS classes of bounded conductor: for S containing supp D_0 and m : S -> N_{>=1} with
+         floor((m_v - 1)/p) >= D_0(v), let V_{S,m} = {b in K : b in pi_v^-(m_v-1) O_v +
+         wp(K_v) for v in S, b in O_v + wp(K_v) for v notin S} / wp(K) (global AS classes
+         unramified outside S, of conductor <= m_v at v in S), D_m = sum (m_v - 1) v,
+         D'_m = sum floor((m_v - 1)/p) v. Then V_{S,m} = L(D_m) / wp(L(D'_m)): every class has
+         a representative in L(D_m) (the local wp-corrections form an adele
+         e = e_0 + e_1, e_0 in K, e_1 in A(D'_m) by (a), and wp(A(D'_m)) is inside A(D_m)),
+         and L(D_m) cap wp(K) = wp(L(D'_m)) (ord_v(wp e) = p ord_v(e) when ord_v(e) < 0).
+         As ker(wp) = F_p, #V_{S,m} = p prod_{v in S} [pi_v^-(m_v-1) O_v :
+         pi_v^-floor((m_v-1)/p) O_v].
+     (d) Locally, Loc_{<=m}(v) = (pi_v^-(m-1) O_v + wp(K_v)) / wp(K_v) has order
+         p [pi_v^-(m-1) O_v : pi_v^-floor((m-1)/p) O_v] (Hensel: wp(m_v) = m_v, local-cft's
+         exists_pow_sub_eq_of_valuation_lt_one, and wp^-1(m_v) = F_p + m_v). Hence the exact
+         relation #V_{S,m} * p^(#S - 1) = prod_{v in S} #Loc_{<=m_v}(v).
+     (e) Local duality: the pairing K_v^x / U_v^(m) K_v^(x p) x Loc_{<=m}(v) -> F_p,
+         (x, b) -> [b, x)_v, is perfect: this is the counting inside local-cft's
+         containsNormSubgroup_of_index_eq_charP_of_denseRange
+         (index_higherUnitGroup_sup_le plus the injectivity of b -> [b, .)), to be stated as a
+         lemma.
+  Q9 The assembly with (A) and the count: does the AS form of Chevalley's count close?
+     status: SETTLED.
+     Finding: YES (checked on paper step by step). L = K(gamma), wp(gamma) = a (proved in
+     session 1). Choose S finite with J_K = K^x J_{K,S} (thm:idele-class-finite-index-S),
+     a in O_v for v notin S, supp D_0 inside S, and m with m_v - 1 >= -ord_v(a) and
+     floor((m_v - 1)/p) >= D_0(v). V = V_{S,m} contains [a]; r = dim V;
+     W_m = prod_{v in S} Loc_{<=m_v}(v); Q_m = prod_{v in S} K_v^x / U_v^(m_v) K_v^(x p),
+     the dual of W_m by Q8 (e).
+     (G-inj) V -> W_m is injective: a class split at S and unramified outside S gives an
+       extension M with N C_M = C_K (idele norm criterion thm:idele-norm-image and
+       J_K = K^x J_{K,S}), so M = K (thm:first-inequality-corollaries).
+     (S') tau_v([b]) := [b, pi_v)_v = Tr_{k_v/F_p}(b mod v) for v notin S. The tau_v with
+       tau_v([a]) = 0 (v split in L) span Ann([a]) in V^dual: otherwise some [b] notin F_p[a]
+       has tau_v(b) = 0 at every split v; then every Frobenius of M = L(wp^-1 b)/L at a place
+       outside S is trivial (tau_v(b) over a split v; over an inert v the residue extension
+       has degree p and Tr_{k_w/F_p} vanishes on k_v), so M = L (thm:frobenius-generate,
+       gcft-229) and b in wp(L) cap K = F_p a + wp(K). Take S' = {v_1, ..., v_(r-1)} with the
+       tau_(v_i) a basis of Ann([a]).
+     D' := prod_{v in S} U_v^(m_v) K_v^(x p) x prod_{v in S'} K_v^x x prod_rest O_v^x lies in
+       N_{L/K} J_L (conductor bound and kernel = norm group at S; split at S'; unramified
+       elsewhere), and [J_K : K^x D'] = [Q_m : image of K^x_{S u S'}] =
+       #Ann_{W_m}(K^x_{S u S'}) (J_K = K^x J_{K,S u S'}; duality).
+     (Delta) An S-unit z lying in U_v^(m_v) K_v^(x p) for all v in S is in (K_S^x)^p: for every
+       m' >= m the functional (c_v) -> sum_{v in S} [c_v, z)_v on W_{m'} kills W_m (conductor
+       bound) and diag V_{S,m'} ((A)), and these span W_{m'} by the count
+       (#V_{S,m'} #W_m / #V_{S,m} = #W_{m'}, as diag V_{S,m'} cap W_m = diag V_{S,m}); so
+       z is in the intersection of the U_v^(m') K_v^(x p), which is K_v^(x p), for v in S; the
+       same with S u {v_0} and m_(v_0) = 1 (units lie in U^(1) K^(x p)) gives z in
+       K_(v_0)^(x p) for every v_0; and an element which is a p-th power at every place is a
+       global p-th power ([K : K^p] = p: if z notin K^p then K = K^p(z), and a uniformiser t
+       at one place would be a p-th power there).
+     (R = V) R := Ann_{W_m}(K_S^x) equals diag V: diag V is inside R by (A), and
+       #R = #W_m / [K_S^x : K_S^x cap prod U^(m_v) K_v^(x p)] = #W_m / p^(#S - 1) by (Delta)
+       and the S-unit theorem (thm:ff-units; torsion of order prime to p) = #V by Q8 (d).
+     (Ann) Ann_{W_m}(K^x_{S u S'}) is inside diag(F_p [a]): an element is diag [b], [b] in V,
+       by (R = V); for y in K^x with ord_(v_j)(y) = delta_ij on S' and ord_v(y) = 0 outside
+       S u S' (J_K = K^x J_{K,S}), (A) gives tau_(v_i)(b) = -sum_{v in S} [b, y)_v = 0, so
+       [b] in F_p [a].
+     Hence [C_K : N_{L/K} C_L] <= [J_K : K^x D'] <= p. Inputs: (A) (Q7), the count (Q8), the
+     S-unit theorem, J_K = K^x J_{K,S}, the idele norm criterion, the first inequality,
+     Frobenius generation (gcft-229, complete), local-cft's local AS toolkit. No residues, no
+     Riemann-Roch.
+  Q10 What remains, which local CFT compatibility is a dependency-change candidate, and the
+     decomposition into follow-up work. status: SETTLED.
+     Finding: the theorem is reachable by the route of Q7-Q9 (now the node's blueprint proof,
+     Steps 0-5); Q6's recommendation (residues or a Riemann-Roch layer) is superseded. Remaining
+     work, in dependency order (estimates in lines of Lean):
+     N1 (U), local-cft dependency change (~300-600): the profinite localReciprocityMap read on a
+        finite layer is normResidueMulEquiv (CFT_clean's rec_naturality_square along local-cft's
+        layer bridge, or the cup-product characterisation on both sides), hence the unramified
+        formula [c, x) = ord(x) Tr(c bar) for the AS symbol (Frobenius acts on an unramified AS
+        root by + Tr(c bar)). To be filed as upstream/local-cft/NNNN with its own gate run; until
+        the pin bump the global users stay sorried with a pointer.
+     N2 local norm functoriality (N) (~800): kernel comparison, constancy of lambda, the two
+        evaluations (determinant expansion of N(1 + c pi), trace reduction mod pi_F, v(N pi_E) =
+        f), the maximal unramified subextension.
+     N3 the reciprocity law (A) (~1000): finite support of b -> sum_v [b, x)_v, the global norm
+        reduction (N_{K/k} = prod of local norms at w | v), the linear case (product formula),
+        constant-field extensions, F_p(b) and the separability of K/F_p(b) for b notin K^p.
+     N4 adelic H^1 vanishing and the index formula [L(D) : L(D')] = [A(D) : A(D')] (~500;
+        LANDED in session 2, see Q11), plus the product formula
+        [A(D) : A(D')] = prod_v [pi_v^-D(v) O_v : pi_v^-D'(v) O_v] (still to do, ~150).
+     N5 the count of V_{S,m} and of the local Loc_{<=m} (~400; the local duality is landed).
+     N6 the auxiliary places S' (Frobenius action on AS roots + gcft-229) (~400).
+     N7 (Delta), R = V, (Ann) and the index computation, then the theorem (~800).
+     Every step is algebra over the existing stack (Mathlib, CFT_clean's layer stack, local-cft's
+     LocalField API, this repo's ideles); only N1 touches a dependency. Recommendation for the
+     operator: split the node into helper nodes along N1-N7 (N1 as a dependency-change task),
+     drop \notready once N1 is filed, and keep this task as the assembly N7.
+  Q11 What landed in Lean this session. status: SETTLED.
+     Landed, all PROVED (axiom-clean: [propext, Classical.choice, Quot.sound], probe on the
+     built root), 0 warnings, each with `-- blueprint: thm:second-inequality-artin-schreier`, in
+     the node's \lean{} list and immediately above the main theorem in
+     SecondInequality/ArtinSchreier.lean (which now imports SecondInequality.Chevalley and
+     local-cft's Existence.ArtinSchreierSymbol):
+     - LocalField.isUnramified_of_pow_sub_eq (Step 1: AS extensions with integral parameter are
+       unramified; residue of the root, Hensel for wp, f = [L : K]);
+     - LocalField.killsLayerNorms_localReciprocityMap (bookkeeping);
+     - LocalField.higherUnitGroup_sup_le_ker_artinSchreierSymbol,
+       LocalField.index_higherUnitGroup_sup_eq_relIndex_and_exists_eq,
+       LocalField.mem_higherUnitGroup_sup_iff (Step 1: local AS duality at conductor level k + 1,
+       the counting of local-cft's local existence theorem made a lemma; Q8 (e));
+     - IsGlobalField.Place.finrank_completion_eq_one_of_pow_sub_eq,
+       IsGlobalField.FinitePlace.isUnramifiedIn_of_pow_sub_eq,
+       IsGlobalField.exists_pow_sub_eq_of_sup_sIdeles_eq_top (Step 2 = (G-inj) of Q9: a global AS
+       class split at S and unramified outside S is trivial when J_K = K^x J_{K,S}; the AS
+       analogue of the core of gcft-233's sUnits_inf_chevalleySubgroup).
+     The local lemmas USE local-cft's API (artinSchreierSymbol, localReciprocityMap,
+     index_higherUnitGroup_sup_le, isUnramified_iff_inertiaDeg_eq_finrank, ...) and redefine
+     nothing; they are local-cft dependency-change CANDIDATES (the gcft-229 / gcft-342
+     precedent), not filed, nothing sorried on them. Blueprint: the node's proof is rewritten to
+     the route of Q7-Q9 (Steps 0-5; statement unchanged; \notready kept, with the reason
+     updated); proof \uses += thm:adele-discrete-cocompact (Step 4) and
+     thm:chevalley-units-intersection (Place.adjoin_algebraMap_eq_top, found by the uses walk);
+     depends_on += gcft-233, gcft-120 (their owners, both complete). Census unchanged (100):
+     the listed sorry stays, no sorried helper added.
+     Second batch (N4 of Q10, the part of the count that replaces Riemann-Roch), also PROVED and
+     axiom-clean, anchored the same way: LocalField.poleSubgroup_mono,
+     LocalField.mem_poleSubgroup_zero_iff, LocalField.exists_mem_poleSubgroup (bookkeeping for
+     local-cft's poleSubgroup); the adeles with bounded poles IsGlobalField.AdeleRing.poleSubgroup
+     (A(n) = {a : a_v in m_v^-n(v) at every finite v}; a def, no data choice) with mem_poleSubgroup,
+     poleSubgroup_mono, coe_poleSubgroup_zero, isOpen_poleSubgroup (A(n) contains the open integral
+     adeles, RestrictedProduct.isOpen_forall_mem), exists_mem_poleSubgroup (every adele lies in a
+     finitely supported A(n)); IsGlobalField.AdeleRing.exists_sup_poleSubgroup_eq_top (H^1(D) = 0
+     for D large: a finitely supported n_0 with K + A(n) = A_K for all n >= n_0, from the
+     compactness of A_K/K, AddSubgroup.quotient_finite_of_isOpen and finitely many
+     representatives); IsGlobalField.AdeleRing.relIndex_comap_poleSubgroup (the index formula
+     [K cap A(n') : K cap A(n)] = [A(n') : A(n)] when K + A(n) = A_K, by the modular law). The
+     blueprint's Step 4 marks (a), (b) as proved.
+
+  STATUS AFTER SESSION 2: open. The one listed sorry,
+  `IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_charP`, is unchanged (statement correct,
+  Q1). The assessment of session 1 is revised (Q7-Q9): the theorem does NOT need residues,
+  differentials, Schmid's formula or the Riemann-Roch theorem; the node's blueprint proof now gives
+  an algebraic route (Steps 0-5) whose only input outside the stack is the unramified
+  normalisation (U) of local-cft's localReciprocityMap (a local-cft dependency-change candidate,
+  N1). Landed and proved this session: Step 1 (local: AS extensions with integral parameter are
+  unramified; local AS duality), Step 2 (global AS classes split at S and unramified outside S
+  are trivial when J_K = K^x J_{K,S}), and Step 4 (a), (b) (adelic H^1 vanishing, index formula):
+  19 axiom-clean declarations, census unchanged by this task (100 before the syncs with main,
+  92 = main's after them). Validation on the final merged tree (main @ 49f7eba + this branch;
+  syncs 50519d0 with main @ 6c7ff7e and b1216fa with main @ 49f7eba, both clean): lake build OK;
+  GLOBAL-CFT GATE PASS (census 92 <= 92, AXIOM SWEEP 2796 decls / 103 sorryAx, 0 own-module
+  warnings, 0 strict, pins OK); #print axioms of the 19 new names [propext, Classical.choice,
+  Quot.sound]; blueprint_dag_check OK; blueprint_uses_walk 0 real unreachable pairs (its FAIL line
+  is main's: three non-constant \lean{} names elsewhere); tend-task verify valid; PDF 84 pages,
+  0 undefined references, 176 overfull boxes (main 177). Remaining: N1 (dependency change), N2 (local norm
+  functoriality), N3 (the reciprocity law), the product formula and the count of N4/N5, N6 (the
+  places S'), N7 (assembly) — Q10. Next step for the operator: file N1 as a local-cft
+  dependency-change task and split N2-N6 into helper nodes/tasks (this task stays the assembly);
+  then drop \notready.
+
