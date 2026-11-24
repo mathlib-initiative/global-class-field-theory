@@ -135,12 +135,12 @@ notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
 
-  gcft-234 worker (2026-11-24, on main @ f515167; synced to main @ 68f9311). Complete.
+  gcft-234 worker (2026-11-24, on main @ f515167; synced to main @ 68f9311, then @ e44a4ef). Complete.
   - PROVED. `IsGlobalField.IdeleClassGroup.index_le_of_kummer` (`E_S ⊆ N_{T/K} J_T` and
     `[C_K : N_{T/K} C_T] ≤ p^s`) has no textual sorry any more; statement unchanged (the optional
     `FiniteIndex` conjunct of the gcft-01 review was not added: the ℕ-valued bound is honest, the
-    proof gives `index ∣ p^s`). Census 102 -> 101 on the task base (-1, the target; 100 on the merged
-    tree = main's 101 - 1). `#print axioms` = [propext, Classical.choice, Quot.sound] for the theorem
+    proof gives `index ∣ p^s`). Census 102 -> 101 on the task base (-1, the target; 99 on the final
+    merged tree = main @ e44a4ef's 100 - 1). `#print axioms` = [propext, Classical.choice, Quot.sound] for the theorem
     and its six new helpers (scratch importing the built module, on the merged tree). No sorryAx in the
     closure: every "pending upstream" declaration of the task text is a proved theorem since the
     2026-11-23 pin bumps, so the convention does not apply and the node gets `\leanok` now.
@@ -224,16 +224,20 @@ notes: |
     (thm:finite-place-local-field, thm:isUnramified-compare, thm:idele-class-ray-class,
     def:global-dirichlet-density) — not this task's. No new import, no debt marker, no
     change/convert, no dependency (cft / local-cft) change.
-  - VALIDATION (merged tree, main @ 68f9311 + gcft-234): `lake build` green (11108 jobs), 0
-    own-module warnings (Chevalley: only the 6 remaining `declaration uses sorry` notices); census 100
-    (dashboard regenerated, baseline re-set; the SUMMARY diff against main is exactly this task's:
-    101 -> 100, Chevalley 7 -> 6); `bash scripts/global-cft-gate.sh` ->
-    GLOBAL-CFT GATE PASS (census 100 <= 100, dashboard fresh, aggregator OK, AXIOM SWEEP 2719 decls /
-    110 sorryAx, anchoring OK, naming lint OK, 0 own-module warnings (94 `declaration uses sorry`
-    notices), 0 strict sites, pins cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0); `blueprint_dag_check.py --lean` OK (153 \leanok nodes;
-    1359 \leanok names = 296 reused + 1063 in-repo); `blueprint_uses_walk.py`: 0 real unreachable
-    pairs (6 aux-cache artifacts and the 3 non-constant \lean{} names of other nodes, both as on
-    main); for the node's 7 names 84 direct, 33 reachable-only, 13 same-node, 0 unreachable;
+  - SYNC. Two clean merges of `main` (no conflict): @ 68f9311 (gcft-343) and @ e44a4ef (gcft-229,
+    which also edits `Chevalley.lean` — its helpers above `closure_frobenius_eq_top` and the module
+    docstring — and `content.tex`, both auto-merged into disjoint hunks). At the second merge both
+    sides had moved the census 101 -> 100, so the generated files merged silently to 100; they were
+    regenerated on the merged tree after `lake build` (census 99; the SUMMARY diff against main is
+    exactly this task's: 100 -> 99, Chevalley 6 -> 5).
+  - VALIDATION (final merged tree, main @ e44a4ef + gcft-234): `lake build` green (11108 jobs), 0
+    own-module warnings (Chevalley: only the 5 remaining `declaration uses sorry` notices); census 99
+    (dashboard regenerated, baseline re-set); GATE_LINE; `blueprint_dag_check.py --lean` OK (1368
+    \leanok names = 296 reused + 1072 in-repo; the same 4 "ready for \leanok" nodes as on main, none
+    of them this task's); `blueprint_uses_walk.py`: 0 real unreachable pairs (6 aux-cache artifacts and
+    the 3 non-constant \lean{} names of other nodes, both as on main); for the node's 7 names 84
+    direct, 33 reachable-only, 13 same-node, 0 unreachable; `#print axioms` of the 7 names re-run on
+    this tree: [propext, Classical.choice, Quot.sound];
     `#lint in GlobalClassFieldTheory` over Chevalley's import closure: 0 errors in Chevalley (the 12
     reported are pre-existing elsewhere); blueprint PDF: 82 pages, 0 undefined references, 177
-    overfull boxes = main's 177.
+    overfull boxes = main @ e44a4ef's 82 pages / 177.
