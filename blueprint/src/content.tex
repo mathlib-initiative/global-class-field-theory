@@ -3700,12 +3700,30 @@ coinduced modules, which gives its Herbrand quotient by Shapiro.)
 \begin{theorem}[Herbrand quotient of the id\`ele class group]
 \label{thm:herbrand-idele-class}
 \lean{IsGlobalField.IdeleClassGroup.herbrandG_eq_finrank}
-\uses{thm:herbrand-s-ideles, thm:herbrand-s-units, thm:idele-class-S-ses, def:herbrand}
-$h(G,C_L)=n$. (Proof of NSW (8.1.1), not in NSW.)
+\leanok
+\uses{def:idele-galois-action, def:herbrand}
+$h(G,C_L)=n$; in particular $h(G,C_L)$ is defined. (Proof of NSW (8.1.1), not in NSW.)
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:herbrand-s-ideles, thm:herbrand-s-units, thm:idele-class-S-ses, thm:almost-all-unramified,
+  thm:infinite-place-global, def:idele-class-ses, def:local-extension, thm:place-action-transitive}
 Multiplicativity on $0\to L_S^\times\to J_{L,S}\to C_L\to0$ for $S$ large:
 $h(C_L)=\prod_vn_v\big/\big(\frac1n\prod_vn_v\big)=n$.
+
+In detail. Let $S$ be the finite set of places of $K$ consisting of a place $v_0$ (a global field
+has one, Definition~\ref{def:idele-class-ses}), a finite set $S_0$ with $J_L=L^\times J_{L,S}$ for every
+$S\supseteq S_0$ (Theorem~\ref{thm:idele-class-S-ses}), the archimedean places (finitely many,
+Theorem~\ref{thm:infinite-place-global}) and the places ramified in $L$ (finitely many,
+Theorem~\ref{thm:almost-all-unramified}). Then $0\to L_S^\times\to J_{L,S}\to C_L\to0$ is short exact
+(Theorem~\ref{thm:idele-class-S-ses}); $h(G,J_{L,S})=\prod_{v\in S}n_v$, as $S\supseteq\Sinf$ contains the
+ramified places (Theorem~\ref{thm:herbrand-s-ideles}), and $h(G,L_S^\times)=\frac1n\prod_{v\in S}n_v$, as
+$S\supseteq\Sinf$ is nonempty (Theorem~\ref{thm:herbrand-s-units}), both defined, with $n_v=[L_w:K_v]$ for the
+chosen place $w\mid v$ (Theorem~\ref{thm:place-action-transitive}). Two of the three Herbrand quotients
+being defined, so is the third, and $h(G,J_{L,S})=h(G,L_S^\times)\,h(G,C_L)$ (Definition~\ref{def:herbrand},
+\texttt{herbrandG\_mul}, with a generator of $\Hhat^2(G,\Z)$ built from a generator of $G$). The
+product $\prod_{v\in S}n_v$ is nonzero, $L_w/K_v$ being finite (Definition~\ref{def:local-extension}), and
+cancelling it gives $h(G,C_L)=n$.
 \end{proof}
 
 \begin{theorem}[The first inequality]

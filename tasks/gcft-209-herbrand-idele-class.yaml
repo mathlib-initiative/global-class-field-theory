@@ -1,12 +1,18 @@
 schema_version: "1"
 id: gcft-209-herbrand-idele-class
 title: "Ch4 First inequality: Herbrand quotient of the idèle class group: h(G, C_L) = n"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-202-herbrand-s-ideles
   - gcft-208-herbrand-s-units
   - gcft-204-idele-class-s-ses
+  - gcft-163-idele-galois-action-classes
+  - gcft-151-almost-all-unramified
+  - gcft-107-infinite-place-global
+  - gcft-166-idele-class-ses
+  - gcft-144-local-extension-places
+  - gcft-142-place-action-transitive
 summary: >
   Prove `IsGlobalField.IdeleClassGroup.herbrandG_eq_finrank`.
 description: |
@@ -84,3 +90,65 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-209 worker (2026-11-24, on main @76e5797): DONE — the listed sorry is gone, axiom-clean; census 120 -> 119
+  (-1, the target). `IsGlobalField.IdeleClassGroup.herbrandG_eq_finrank`, signature byte-identical to the
+  scaffold's, proved along the blueprint sketch (multiplicativity on the S-unit sequence; proof of NSW (8.1.1), not
+  in NSW):
+  - The finite set `S = {v₀} ∪ S₀ ∪ S_∞ ∪ Ram(L/K)` as `Set.Finite.toFinset` of a union of sets (no `DecidableEq
+    (Place K)` needed — a first attempt with `Finset` `insert`/`∪` hit the `instDecidableEqSum` vs
+    `Classical.propDecidable` instance mismatch, since `Place K` is a `def` over a `Sum`): `v₀` from gcft-166's
+    `Place.instNonempty` (makes `S` nonempty, the hypothesis of the S-unit lattice — for a function field
+    `S_∞ = ∅` and `exists_finset_mul_sIdelesOver_eq_top` does not promise a nonempty `S₀`), `S₀` from gcft-204's
+    `IdeleGroup.exists_finset_mul_sIdelesOver_eq_top` (J_L = Lˣ J_{L,S} for S ⊇ S₀), `S_∞` finite by gcft-107's
+    `finite_infinitePlace`, the ramified places finite by gcft-151's `FinitePlace.finite_setOf_not_isUnramifiedIn`.
+  - gcft-204's `IdeleClassGroup.sUnitsShortComplex_shortExact` (0 → L_Sˣ → J_{L,S} → C_L → 0 short exact),
+    gcft-202's `IdeleGroup.herbrandG_sIdelesRep` (h(J_{L,S}) = ∏_{v ∈ S} n_v, defined) and gcft-208's
+    `herbrandG_sUnitsRep` (h(L_Sˣ) = (∏_{v ∈ S} n_v) / n, defined); CFT_clean's `groupCohomology.herbrandG_mul`
+    (with `chi0 σ hσ` / `span_chi0 σ hσ` for a generator σ of the cyclic `Gal(L/K)`, `IsCyclic.exists_generator`,
+    the pattern of gcft-208's `herbrandG_quotient_of_finite`) with the two-of-three case `Or.inl ⟨hU, hJ⟩` gives
+    `HerbrandGDefined C_L` and h(J_{L,S}) = h(L_Sˣ) · h(C_L); the projections `(sUnitsShortComplex K L S).Xᵢ` are
+    restated as `sUnitsRep` / `sIdelesRep` / `galRep` by a `have … := hmul` type ascription (structure-projection
+    reduction; no `change`/`convert`/`show`). Then `∏ n_v = (∏ n_v) · h / n` (`div_mul_eq_mul_div`, `eq_div_iff`,
+    n ≠ 0) and `mul_left_cancel₀` with `∏ n_v ≠ 0` (`Module.finrank_pos`, `L_w/K_v` finite by gcft-144's
+    `Place.finiteDimensional_completion`).
+  - No helper added (1 name in `\lean{}`, unchanged). Docstring: the proof route; module docstring: one
+    Implementation-notes paragraph on the choice of `S`.
+  - Blueprint: `thm:herbrand-idele-class` `\leanok` on statement and proof; statement text += "in particular
+    h(G, C_L) is defined" (the Lean statement's `HerbrandGDefined` conjunct); proof text expanded (the choice of S,
+    the three inputs, two-of-three, the cancellation). `\uses` audited against the kernel (`blueprint_uses_walk.py
+    --decl`): statement `\uses{thm:herbrand-s-ideles, thm:herbrand-s-units, thm:idele-class-S-ses, def:herbrand}`
+    -> `\uses{def:idele-galois-action, def:herbrand}` = the statement's carriers (`IdeleClassGroup.galRep`, a
+    reachable-only hit before, `direct` now; `herbrandG` / `HerbrandGDefined`); proof `\uses{thm:herbrand-s-ideles,
+    thm:herbrand-s-units, thm:idele-class-S-ses}` (moved from the statement: proof ingredients, per the node
+    convention of blueprint/README.md) `+ {thm:almost-all-unramified, thm:infinite-place-global, def:idele-class-ses,
+    def:local-extension, thm:place-action-transitive}` = the proof-only kernel hits (`finite_setOf_not_isUnramifiedIn`,
+    `finite_infinitePlace`, `Place.instNonempty`, `Place.finiteDimensional_completion`, `Place.over` /
+    `Place.liesOver_over`), reachable-only before, `direct` now; the remaining hits (`Place`, `completion`,
+    `sIdelesRep`, `sUnitsRep`, `FinitePlace`, `IsUnramifiedIn`, `IdeleGroup`, `IsGlobalField`) are definitional
+    carriers, reachable-only, as at gcft-202. The union of the edges only grows; `depends_on` += the owners of the
+    new edges: gcft-163 (`IdeleClassGroup.galRep`), gcft-151, gcft-107, gcft-166, gcft-144, gcft-142 (all complete).
+  - Pending upstream: none reached — `#print axioms IsGlobalField.IdeleClassGroup.herbrandG_eq_finrank` =
+    `[propext, Classical.choice, Quot.sound]` (the four dependency changes the task text lists — the gateway
+    instance, `tateCohomologyPiIso`, `herbrandG_coind`, `herbrandG_eq_of_isZLattice` — landed at the 2026-11-23 pin
+    bump; the three inputs were already axiom-clean), hence `\leanok` now.
+  - Debt: 0 strict, 0 soft added (no `change` / `convert` / `erw` / `set_option` / seam). Inherited (CFT_clean):
+    `herbrandG_mul` / `chi0` (FiniteCyclic/HerbrandG, Periodicity), same exposure as gcft-208.
+  - Downstream: gcft-210 (`thm:first-inequality`) can now use `herbrandG_eq_finrank` axiom-clean.
+  Validation (main @76e5797 + gcft-209): `lake build` green (11032 jobs, 0 own-module warnings, 111 sorry notices,
+  was 112); `#lint in GlobalClassFieldTheory.FirstInequality.Basic` 0 errors (11 declarations, 15 linters);
+  `blueprint_dag_check.py` OK and `--lean` OK (1233 `\leanok` names = 283 reused + 950 in-repo, +1 = this node's;
+  141 `\leanok` nodes; critical-path depth 28 -> 27, the node was on it); `blueprint_uses_walk.py --decl` on the
+  node's name: every hit direct or reachable-only, 0 unreachable; reviewer walk 6 unreachable pairs, all aux-cache
+  artifacts (0 real) = main's; the walk's FAIL line is main's (the 5 upstream `\lean{}` names unknown to the
+  probe); `--deep`: 57 pairs (50 real, 7 artifacts), the identical pair list with main's content.tex, none
+  involving this node; blueprint PDF 76 pages, 0 undefined references, 178 overfull boxes = main's (identical
+  widths); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 119 <= 119, dashboard fresh,
+  aggregator OK, AXIOM SWEEP 2525 project decls / 127 sorryAx (main 2525 / 128), anchoring OK, naming lint OK,
+  0 own-module warnings, 0 strict, pins OK).
+  Merged tree (main @84da5d4, gcft-296, + gcft-209; merge commit with conflicts in the generated
+  dashboard/SUMMARY.md and scripts/.sorry-baseline only, both regenerated after lake build): `lake build` green (11032
+  jobs, 0 own-module warnings, 109 sorry notices); `blueprint_dag_check.py --lean` OK (1240 `\leanok` names = 283 +
+  957; 142 `\leanok` nodes; depth 27); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 117 <= 117
+  = main's 118 - 1, dashboard fresh, aggregator OK, AXIOM SWEEP 2530 project decls / 125 sorryAx, anchoring OK,
+  naming lint OK, 0 own-module warnings, 0 strict, pins OK).
