@@ -420,9 +420,10 @@ infinite places `w' ∣ w ∣ v` of `K ⊆ L ⊆ L'`, `inv_{L'_{w'}/K_v} ∘ inf
 A nonzero class forces `L_w / K_v = ℂ / ℝ` (`IsUnramified.subsingleton_groupCohomology`); then
 `w'` is complex, so `L_w → L'_{w'}` and hence the inflation are isomorphisms
 (`groupCohomology.galoisUnitsMap_eq_galoisUnitsIso_hom`), and both sides are `1/2`
-(`coe_inv_of_ne_zero`). -/
+(`coe_inv_of_ne_zero`). The tower of completions is a hypothesis, so no compatibility of the
+algebras `K → L → L'` is assumed. -/
 -- blueprint: thm:arch-brauer
-theorem inv_inf {L' : Type} [Field L'] [Algebra L L'] [Algebra K L'] [IsScalarTower K L L']
+theorem inv_inf {L' : Type} [Field L'] [Algebra L L'] [Algebra K L']
     (v : InfinitePlace K) (w : InfinitePlace L) (w' : InfinitePlace L') [w.LiesOver v]
     [w'.LiesOver w] [w'.LiesOver v] :
     letI := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
@@ -459,9 +460,10 @@ multiplication by `2`, i.e. zero). (NSW (7.2.17).)
 For a nonzero class (`L_w / K_v = ℂ / ℝ`): if `[K'_{v'} : K_v] = 1` the restriction is an
 isomorphism (`groupCohomology.galoisUnitsMap_eq_galoisUnitsIso_hom`) and both sides are `1/2`; if
 `[K'_{v'} : K_v] = 2` then `L_w / K'_{v'}` is trivial, the left side is `0`
-(`IsUnramified.subsingleton_groupCohomology`) and so is `2 • 1/2`. -/
+(`IsUnramified.subsingleton_groupCohomology`) and so is `2 • 1/2`. The tower of completions is a
+hypothesis, so no compatibility of the algebras `K → K' → L` is assumed. -/
 -- blueprint: thm:arch-brauer
-theorem inv_res {K' : Type} [Field K'] [Algebra K K'] [Algebra K' L] [IsScalarTower K K' L]
+theorem inv_res {K' : Type} [Field K'] [Algebra K K'] [Algebra K' L]
     (v : InfinitePlace K) (v' : InfinitePlace K') (w : InfinitePlace L) [v'.LiesOver v]
     [w.LiesOver v'] [w.LiesOver v] :
     letI := AbsoluteValue.Completion.algebraOfLiesOver v.val v'.val
