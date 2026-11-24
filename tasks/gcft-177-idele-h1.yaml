@@ -1,10 +1,13 @@
 schema_version: "1"
 id: gcft-177-idele-h1
 title: "Ch2 Idèle cohomology: H¹(G, J_L) = 0"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-176-idele-cohomology
+  - gcft-162-idele-galois-action-adeles
+  - gcft-144-local-extension-places
+  - gcft-142-place-action-transitive
 summary: >
   Prove `IdeleGroup.isZero_groupCohomology_one`.
 description: |
@@ -74,3 +77,50 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-177 worker (2026-11-24, on main @32d5bf2 = HEAD at start; main did not move): DONE — the listed sorry is
+  gone, axiom-clean; census 115 -> 114 (-1, the target). The signature of
+  `IsGlobalField.IdeleGroup.isZero_groupCohomology_one` is byte-identical to the scaffold's; the proof is the
+  blueprint's route (NSW (8.1.3), first half: (8.1.2) in degree 1 + Hilbert 90 for each L_w/K_v):
+    IsZero.of_iso _ (((TateCohomology.isoGroupCohomology 1).app (galRep K L)).symm ≪≫ tateCohomologyIso K L 1)
+  i.e. H¹(G, J_L) ≅ Ĥ¹(G, J_L) ≅ ∐_v Ĥ¹(Gal(L_w/K_v), L_wˣ), then the coproduct is zero: `IsZero.iff_id_eq_zero`
+  + `Sigma.hom_ext`, each summand Ĥ¹ ≅ H¹(Gal(L_w/K_v), L_wˣ) (`TateCohomology.isoGroupCohomology 1` again) being
+  a subsingleton by Mathlib's Hilbert 90 instance `groupCohomology.H1ofAutOnUnitsUnique` (Noether's form, needs
+  only `[FiniteDimensional K_v L_w]` = `Place.finiteDimensional_completion`; found by instance search on the
+  explicitly typed `groupCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) 1`, which
+  `ModuleCat.isZero_of_subsingleton` needs — on `(groupCohomology.functor ℤ _ 1).obj _` instance search fails).
+  - `tateCohomologyIso` (gcft-176) is consumed without unfolding, as its review intended.
+  - Mathlib's `TateCohomology.isoGroupCohomology` (not CFT_clean's wrapper `tateCohomologyIsoGroupCohomology`):
+    it is generic in the `Fintype` instance, so it matches the `AlgEquiv.fintype` instances of
+    `tateCohomologyIso`'s statement directly; CFT_clean's wrapper is stated with `Fintype.ofFinite` and would
+    need the `tateCohomologyFintypeIso` bridge twice.
+  - Blueprint: `thm:idele-h1` `\leanok` on statement and proof; statement `\uses{def:idele-galois-action,
+    def:galois-units-rep}` = the statement's carriers (`galRep`, `groupCohomology`); proof
+    `\uses{thm:idele-cohomology, def:local-extension, thm:place-action-transitive}` = the proof's direct kernel hits
+    beyond the statement (`tateCohomologyIso`, moved from the statement; `Place.finiteDimensional_completion`;
+    `Place.over`/`liesOver_over`) — `blueprint_uses_walk.py --decl` classifies every hit `direct` or
+    `reachable-only` (def:global-field, def:place); proof text expanded (degree 1 of (8.1.2), Satz 90 per summand,
+    direct sum of zeros). `def:galois-units-rep` `\lean{}` += Mathlib's `TateCohomology.isoGroupCohomology`
+    (Ĥⁿ = Hⁿ for n ≥ 1; used here and already by `Complex.natCard_groupCohomology_two_units`, previously
+    unanchored) and its text += "with Ĥⁿ = Hⁿ for n ≥ 1"; the deep walk shows no unreachable pair carried by it.
+  - `depends_on` += the owners of the new edges: gcft-162 (def:idele-galois-action, owner of `IdeleGroup.galRep`),
+    gcft-144 (def:local-extension, owner of `Place.finiteDimensional_completion`), gcft-142
+    (thm:place-action-transitive, owner of `Place.over`) — all `complete`.
+  - Pending upstream: none reached — `#print axioms IsGlobalField.IdeleGroup.isZero_groupCohomology_one` is
+    `[propext, Classical.choice, Quot.sound]` (the three proposals named above landed at the 2026-11-23 pin bump,
+    as gcft-176 recorded), hence `\leanok` now. Downstream sweep: no declaration uses this theorem (grep; the
+    `IdeleClassGroup.isZero_groupCohomology_one*` of Cohomology/H1Trivial and SecondInequality/Basic are other
+    declarations), so no other node changes status.
+  - Debt: 0 strict, 0 soft added (no `change` / `convert` / `erw` / `simp` / `set_option`); the touched module
+    carries no marker; `annotations.json` untouched. Inherited: nothing new (Mathlib's Tate/group-cohomology
+    comparison and Hilbert 90; CFT_clean only through gcft-176's `tateCohomologyIso` closure). No dependency
+    proposal, no upstream suggestion (the one Mathlib gap met — no lemma "a coproduct of zero objects is zero" —
+    is a two-line `Sigma.hom_ext` argument, not worth an entry).
+  Validation (main @32d5bf2 + gcft-177, commit fb62b0a): `lake build` green (11106 jobs, 0 own-module warnings,
+  106 `declaration uses sorry` notices, main 107); `#lint in GlobalClassFieldTheory.IdeleCohomology.SIdelesCohomology`
+  0 errors (82 declarations, 15 linters); `blueprint_dag_check.py --lean` OK (145 `\leanok` nodes; 1300 `\leanok`
+  names = 286 reused + 1014 in-repo, main 1298 = 285 + 1013; depth 27); `blueprint_uses_walk.py` 0 real
+  unreachable pairs (6 aux-cache artifacts and the 3 upstream names unknown to the probe, all main's); blueprint
+  PDF 78 pages, 0 undefined references, 176 overfull boxes = main @32d5bf2's; `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 114 <= 114, dashboard fresh, aggregator OK, AXIOM SWEEP 2640 project decls / 122
+  sorryAx (main 2640 / 123), anchoring OK, naming lint OK, 0 own-module warnings, 0 strict, pins OK).
