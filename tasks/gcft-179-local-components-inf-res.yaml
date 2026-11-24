@@ -157,7 +157,8 @@ notes: |
     thm:place-inv-inf-res, thm:place-action-transitive, thm:decomposition-equiv-local-galois,
     thm:local-factor-induced, def:local-factor-rep, def:arch-inv, def:local-extension. def:tate-toolkit
     `\lean{}` += the CFT_clean names used (`TateCohomology.res`, `cor`, `conj`, `dcTerm`,
-    `res_cor_eq_sum_dcTerm`, `cor_naturality`, `cor_comp_res`, `conj_top_eq_id`), prose extended.
+    `res_cor_eq_sum_dcTerm`, `cor_naturality`, `cor_comp_res`, `conj_top_eq_id`, and, with the
+    soft-debt cleanup, `conjWholeCoeff`), prose extended.
     depends_on += the (complete) owners of the new edges: gcft-291, gcft-240, gcft-165, gcft-197,
     gcft-142, gcft-169, gcft-168.
   - Axioms: `#print axioms` of all 15 `\lean{}` names of the node = `[propext, Classical.choice,
@@ -204,5 +205,6 @@ notes: |
   overfull boxes (= main's).
   Final validation (main @ f515167 + gcft-179): GLOBAL-CFT GATE PASS (census 96 <= 96 = main's
   102 - 6, AXIOM SWEEP 2722 decls / 107 sorryAx, 0 own-module warnings, 0 strict, pins OK);
-  `blueprint_dag_check.py --lean` OK (1369 `\leanok` names = 303 reused + 1066 in-repo).
+  `blueprint_dag_check.py --lean` OK (1370 `\leanok` names = 304 reused + 1066 in-repo, after
+  `TateCohomology.conjWholeCoeff` joined def:tate-toolkit).
 
