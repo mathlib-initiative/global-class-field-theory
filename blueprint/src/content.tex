@@ -2923,14 +2923,77 @@ filtered colimits are exact.
 
 \begin{theorem}[Cohomology of the id\`ele group]
 \label{thm:idele-cohomology}
-\lean{IsGlobalField.IdeleGroup.tateCohomologyIso}
+\lean{IsGlobalField.IdeleGroup.tateCohomologyIso,
+  IsGlobalField.IdeleGroup.tateCohomologyIso_hom_comp_π,
+  IsGlobalField.IdeleGroup.ι_comp_tateCohomologyIso_inv,
+  IsGlobalField.IdeleGroup.tateCohomologyFunctor_map_sIdelesToIdeles_comp_tateCohomologyIso_hom,
+  IsGlobalField.IdeleGroup.tateCohomologySIdelesToSigma_comp_tateCohomologyIso_inv,
+  IsGlobalField.IdeleGroup.tateCohomology_hom_ext,
+  IsGlobalField.IdeleGroup.sIdelesOver_mono, IsGlobalField.IdeleGroup.exists_mem_sIdelesOver,
+  IsGlobalField.IdeleGroup.sIdelesInclusion, IsGlobalField.IdeleGroup.sIdelesToIdeles,
+  IsGlobalField.IdeleGroup.sIdelesFunctor, IsGlobalField.IdeleGroup.sIdelesCocone,
+  IsGlobalField.IdeleGroup.isColimitSIdelesCocone,
+  IsGlobalField.IdeleGroup.isColimitTateCohomologySIdelesCocone,
+  IsGlobalField.IdeleGroup.localFactor_le_sIdelesOver,
+  IsGlobalField.IdeleGroup.localFactorProj_eq_self, IsGlobalField.IdeleGroup.localFactorProj_eq_one,
+  IsGlobalField.IdeleGroup.localFactorToSIdeles, IsGlobalField.IdeleGroup.localFactorToIdeles,
+  IsGlobalField.IdeleGroup.idelesToLocalFactor,
+  IsGlobalField.IdeleGroup.localFactorToSIdeles_comp_sIdelesToLocalFactor_self,
+  IsGlobalField.IdeleGroup.localFactorToSIdeles_comp_sIdelesToLocalFactor_of_ne,
+  IsGlobalField.IdeleGroup.tateCohomologySIdelesToSigma,
+  IsGlobalField.IdeleGroup.tateCohomologyFunctor_map_sIdelesInclusion_comp_tateCohomologySIdelesToSigma,
+  IsGlobalField.IdeleGroup.tateCohomologySIdelesToSigma_comp_π,
+  IsGlobalField.IdeleGroup.tateCohomologySIdelesToSigma_comp_π_of_notMem,
+  IsGlobalField.IdeleGroup.tateCohomologyLocalFactorIso_inv_comp_tateCohomologySIdelesToSigma,
+  IsGlobalField.IdeleGroup.tateCohomologySIdelesToSigma_injective,
+  IsGlobalField.IdeleGroup.exists_tateCohomologySIdelesToSigma_eq,
+  IsGlobalField.IdeleGroup.tateCohomologySigmaCocone,
+  IsGlobalField.IdeleGroup.isColimitTateCohomologySigmaCocone,
+  IsGlobalField.infiniteOrRamifiedPlaces, IsGlobalField.infiniteOrRamifiedPlaces_subset_iff}
+\leanok
 \uses{thm:s-idele-cohomology, thm:ideles-union-s-ideles, thm:tate-cohomology-colimit}
 $\Hhat^q(G,J_L)\cong\bigoplus_v\Hhat^q(\Gal(L_w/K_v),L_w^\times)$ for all $q\in\Z$, the sum over all
-places $v$ of $K$. (NSW (8.1.2); hard node 2.)
+places $v$ of $K$. (NSW (8.1.2); hard node 2.) The $v$-component of the isomorphism is the map
+induced by the projection $J_L\to J_L(v)$, $x\mapsto x_v$, followed by Shapiro's isomorphism of
+Theorem~\ref{thm:local-factor-shapiro}; on the $v$-th summand its inverse is Shapiro's isomorphism
+backwards followed by the map induced by the inclusion $J_L(v)\subseteq J_L$; restricted to
+$\Hhat^q(G,J_{L,S})$, for $S\supseteq\Sinf$ containing the places ramified in $L$, it is the
+isomorphism of Theorem~\ref{thm:s-idele-cohomology} followed by the inclusion
+$\bigoplus_{v\in S}\subseteq\bigoplus_v$.
 \end{theorem}
 \begin{proof}
-$J_L=\bigcup_SJ_{L,S}$ over $S$ as in Theorem~\ref{thm:s-idele-cohomology}, compatibly with the
-inclusions $\bigoplus_{v\in S}\subseteq\bigoplus_{v\in S'}$.
+\leanok
+\uses{def:s-idele-rep, def:local-factor-rep, thm:local-factor-shapiro, thm:almost-all-unramified,
+  thm:infinite-place-global}
+Let $S_0=\Sinf\cup\mathrm{Ram}(L/K)$ be the set of the infinite places of $K$ and of the places
+ramified in $L$, finite by Theorems~\ref{thm:infinite-place-global}
+and~\ref{thm:almost-all-unramified}. $J_L$ is the directed union
+of the $G$-submodules $J_{L,S}$ over the finite sets $S\supseteq S_0$: an id\`ele of $L$ lies in
+$J_{L,T}$ for a finite set $T$ of places of $L$ (Theorem~\ref{thm:ideles-union-s-ideles} for $L$),
+hence in $J_{L,S}$ for $S=S_0\cup T|_K$. So the inclusions $J_{L,S}\subseteq J_L$ form a colimit
+cocone in $\mathrm{Rep}_\Z(G)$: the forgetful functors to $\Z$-modules and to sets reflect filtered
+colimits, and a cocone of sets over a filtered diagram is a colimit as soon as it is jointly
+surjective and its legs are injective. By Theorem~\ref{thm:tate-cohomology-colimit},
+$\Hhat^q(G,J_L)=\varinjlim_S\Hhat^q(G,J_{L,S})$.
+
+For $S\supseteq S_0$ let $d_S\colon\Hhat^q(G,J_{L,S})\to\bigoplus_v\Hhat^q(G_w,L_w^\times)$,
+$c\mapsto\sum_{v\in S}\iota_v(\mathrm{Sh}_v(c_v))$, where $c_v$ is the image of $c$ under the
+projection $J_{L,S}\to J_L(v)$, $x\mapsto x_v$, and $\mathrm{Sh}_v$ is Shapiro's isomorphism
+(Theorem~\ref{thm:local-factor-shapiro}). The components of $d_S$ are those of the isomorphism
+$\Hhat^q(G,J_{L,S})\cong\prod_{v\in S}\Hhat^q(G_w,L_w^\times)$ of
+Theorem~\ref{thm:s-idele-cohomology}, so $d_S$ is injective. For $S\subseteq T$, $d_T$ restricted
+to $\Hhat^q(G,J_{L,S})$ is $d_S$: for $v\in T\smallsetminus S$ the projection $J_{L,S}\to J_L(v)$
+induces $0$ (Theorem~\ref{thm:s-idele-cohomology}). Every element of the direct sum is in the
+image of some $d_S$: it is a finite sum of elements of summands, a sum of images lies in the image
+of $d_S$ for the union $S$ of the sets involved, and the $v$-th summand is the image of
+$\Hhat^q(G,J_L(v))$ under $d_{S_0\cup\{v\}}$ composed with $\mathrm{Sh}_v^{-1}$, because
+$J_L(v)\subseteq J_{L,S}\to J_L(u)$, $x\mapsto x_u$, is the identity for $u=v$ and trivial for
+$u\ne v$. Hence the $d_S$ also exhibit $\bigoplus_v\Hhat^q(G_w,L_w^\times)$ as
+$\varinjlim_S\Hhat^q(G,J_{L,S})$, and the isomorphism is the comparison of the two colimits, which
+is compatible with the inclusions $\bigoplus_{v\in S}\subseteq\bigoplus_{v\in S'}$ by construction.
+Its $v$-component is checked on every $\Hhat^q(G,J_{L,S})$: it is the $v$-component of $d_S$ for
+$v\in S$, and both sides vanish for $v\notin S$. On the $v$-th summand the inverse is computed
+through $\Hhat^q(G,J_L(v))\to\Hhat^q(G,J_{L,S_0\cup\{v\}})\to\Hhat^q(G,J_L)$.
 \end{proof}
 
 \begin{definition}[Local cohomology of local fields (local-cft)]

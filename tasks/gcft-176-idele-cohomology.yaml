@@ -1,12 +1,17 @@
 schema_version: "1"
 id: gcft-176-idele-cohomology
 title: "Ch2 Idèle cohomology: Cohomology of the idèle group: Ĥ^q(G, J_L) ≅ ⊕_v Ĥ^q(G_w, L_wˣ) (NSW (8.1.2))"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-174-s-idele-cohomology
   - gcft-128-ideles-union-s-ideles
   - gcft-175-tate-cohomology-colimit-upstream
+  - gcft-172-s-idele-rep
+  - gcft-168-local-factor-rep
+  - gcft-170-local-factor-shapiro
+  - gcft-151-almost-all-unramified
+  - gcft-107-infinite-place-global
 summary: >
   Construct `IdeleGroup.tateCohomologyIso`.
 description: |
@@ -96,3 +101,76 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-176 worker (2026-11-23, on main @91f45ed, merged with main @76e5797): DONE — the listed sorry is gone,
+  axiom-clean; census 121 -> 120 on the branch (-1, the target), 120 -> 119 on the merged tree.
+  `IsGlobalField.IdeleGroup.tateCohomologyIso` was sorry-VALUED data (pin taxonomy (iv), *existence is the
+  content*); it is now NSW's colimit construction, the signature byte-identical to the scaffold's:
+    IsColimit.coconePointUniqueUpToIso (isColimitTateCohomologySIdelesCocone K L S₀ n)
+      (isColimitTateCohomologySigmaCocone K L S₀ _ _ n),   S₀ := infiniteOrRamifiedPlaces K L = S_∞ ∪ Ram(L/K)
+  (the canonical comparison of two colimit cocones on S ↦ Ĥⁿ(G, J_{L,S}), S ∈ Set.Ici S₀; its hom is the map out of
+  the colimit determined by the explicit legs, its inverse the map out of the second colimit — no choice over a spec).
+  - `J_L = ⋃_S J_{L,S}` as a colimit in `Rep ℤ Gal(L/K)` (`isColimitSIdelesCocone`): `exists_mem_sIdelesOver`
+    (every idèle of L lies in some J_{L,S}, S ⊇ S₀: from the in-repo `iSup_sIdeles_eq_top` for L + `sIdeles_mono`,
+    S = S₀ ∪ T|_K) and `sIdelesOver_mono`; the diagram `sIdelesFunctor` (objects `sIdelesRep`, maps the inclusions
+    `sIdelesInclusion`, map_id/map_comp by `rfl`) and the cocone `sIdelesCocone` (legs `sIdelesToIdeles`);
+    IsColimit by `isColimitOfReflects` through `forget₂ (Rep ℤ G) (ModuleCat ℤ)` (Mathlib: reflects all colimits)
+    and `forget (ModuleCat ℤ)` (reflects filtered colimits), then Mathlib's `Types.FilteredColimit.isColimitOf'`
+    (jointly surjective + injective legs). `isColimitTateCohomologySIdelesCocone` = CFT_clean's
+    `TateCohomology.isColimitTateCohomologyOfIsFiltered` applied to it (`open Classical in` for the `IsFiltered`
+    Prop instance of `Set.Ici S₀ ⊆ Finset (Place K)`, no data depends on it).
+  - The direct sum side: `tateCohomologySIdelesToSigma S n := ∑ v ∈ S, Ĥ(sIdelesToLocalFactor S v) ≫
+    (tateCohomologyLocalFactorIso K L v n).hom ≫ Sigma.ι _ v` (a finite sum of ModuleCat morphisms); compatible with
+    S ⊆ T (`tateCohomologyFunctor_map_sIdelesInclusion_comp_tateCohomologySIdelesToSigma`: `Finset.sum_subset`, the
+    terms v ∈ T \ S vanish by gcft-174's `tateCohomologyFunctor_map_sIdelesToLocalFactor_eq_zero`); its components
+    (Mathlib's `Sigma.π`, `Sigma.ι_π_eq_id`/`_of_ne`) are those of gcft-174's `tateCohomologySIdelesIso`
+    (`tateCohomologySIdelesToSigma_comp_π`, `_of_notMem`), hence injective (`tateCohomologySIdelesToSigma_injective`:
+    `Concrete.limit_ext` on the product + `tateCohomologySIdelesIso_hom_comp_π`); jointly surjective
+    (`exists_tateCohomologySIdelesToSigma_eq`: `ModuleCat.coprodIsoDirectSum` + `DirectSum.induction_on`, the summand
+    v from J_L(v) ⊆ J_{L, S₀ ∪ {v}} — `tateCohomologyLocalFactorIso_inv_comp_tateCohomologySIdelesToSigma`, from
+    `localFactorToSIdeles_comp_sIdelesToLocalFactor_self/_of_ne`, i.e. `localFactorProj_eq_self/_eq_one`); the
+    cocone `tateCohomologySigmaCocone` and `isColimitTateCohomologySigmaCocone` (same Types criterion).
+  - Pins proved against the construction: `tateCohomologyIso_hom_comp_π` ([DecidableEq (Place K)]; the v-component is
+    `Ĥ(idelesToLocalFactor v) ≫ (tateCohomologyLocalFactorIso K L v n).hom`, the projection x ↦ x_v then Shapiro),
+    `ι_comp_tateCohomologyIso_inv` (on the v-th summand the inverse is Shapiro backwards then
+    `Ĥ(localFactorToIdeles v)`, the inclusion J_L(v) ⊆ J_L), the restrictions to Ĥⁿ(G, J_{L,S}) for every
+    S ⊇ S_∞ ∪ Ram(L/K) (`tateCohomologyFunctor_map_sIdelesToIdeles_comp_tateCohomologyIso_hom`,
+    `tateCohomologySIdelesToSigma_comp_tateCohomologyIso_inv`) and the ext lemma `tateCohomology_hom_ext` (maps out of
+    Ĥⁿ(G, J_L) agreeing on every Ĥⁿ(G, J_{L,S}) are equal) — what gcft-177 (H¹ = 0), gcft-178 (H² and the local
+    components) and gcft-181 (norm image) need; consumers never unfold the iso.
+  - Blueprint: `thm:idele-cohomology` `\leanok` on statement and proof; `\lean{}` = the node's 33 names (the def, the
+    pins, the helpers, each `-- blueprint: thm:idele-cohomology`, placed immediately above `tateCohomologyIso` or
+    after it for its pins); statement text += the description of the components/summands; proof text expanded (NSW
+    (8.1.2) proof); proof `\uses{def:s-idele-rep, def:local-factor-rep, thm:local-factor-shapiro,
+    thm:almost-all-unramified, thm:infinite-place-global}` = the direct kernel hits not already in the statement
+    `\uses`; `depends_on` += their owners gcft-172, gcft-168, gcft-170, gcft-151, gcft-107 (all complete).
+  - Pending upstream: none reached — `#print axioms` of all 33 names is `[propext, Classical.choice, Quot.sound]` (the
+    gcft-175 proposal landed at the 2026-11-23 pin bump: `isColimitTateCohomologyOfIsFiltered` and
+    `tateCohomologyPiIso` are CFT_clean's, the gateway instance local-cft's), hence `\leanok` now.
+  - New import: `import GlobalClassFieldTheory.Foundations.SIdeles` (proof-only, for `sIdeles`, `sIdeles_mono`,
+    `iSup_sIdeles_eq_top` in `exists_mem_sIdelesOver`; SIdeles imports only AdeleRing + Mathlib, no cycle).
+  - Upstream suggestion **S66** (`dashboard/upstream-suggestions.md`): Mathlib lacks the instance
+    `(tateCohomologyFunctor n).Additive` (it has `(tateComplexFunctor R G).Additive`; `tateCohomologyFunctor` is a
+    plain def, instance search fails over `Mathlib.RepresentationTheory.Homological.TateCohomology.Basic`), so the
+    proof of `tateCohomologyLocalFactorIso_inv_comp_tateCohomologySIdelesToSigma` has the local
+    `have : (tateCohomologyFunctor n).Additive := by unfold tateCohomologyFunctor; infer_instance` (as CFT_clean does
+    three times); one-line instance, import-minimal module probe 0 warnings, axiom-clean (/tmp/gcft176, not committed).
+  - Debt: 0 strict, 0 soft added (no `change` / `convert` / `erw` / `set_option`; an intermediate draft's `change` in
+    `tateCohomologyIso_hom_comp_π` was removed by the ext lemma `tateCohomology_hom_ext`, whose hypothesis is stated
+    on `Ĥ(sIdelesToIdeles S)` and fed to `IsColimit.hom_ext` by defeq). Inherited (CFT_clean, through the reused Tate
+    stack): `isColimitTateCohomologyOfIsFiltered` (FilteredColimit.lean, no marker) on top of gcft-174's
+    `tateCohomologyPiIso` / `isZero_tateCohomology_of_tateTrivial` / `tateSh` closures.
+  Validation (branch, main @91f45ed + gcft-176, bee045a): `lake build` green (11032 jobs, 0 own-module warnings);
+  `#lint in GlobalClassFieldTheory.IdeleCohomology.SIdelesCohomology` 0 errors (82 declarations, 15 linters);
+  `blueprint_dag_check.py --lean` OK; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 120 <= 120,
+  AXIOM SWEEP 2583 project decls / 128 sorryAx, 0 own-module warnings, 0 strict, pins OK).
+  Merged with main @76e5797 (gcft-202-herbrand-s-ideles), merge commit efe36d9: no conflict reported, but
+  scripts/.sorry-baseline and dashboard/SUMMARY.md had moved by the same -1 on both sides and git merged them silently
+  to the wrong 120 — re-set / regenerated on the merged tree after lake build (119 = main's 120 - 1; the SUMMARY diff
+  against main is exactly this task's: total 120 -> 119, IdeleCohomology.SIdelesCohomology 12 -> 11). Merged-tree
+  validation: `lake build` green (11032 jobs, 0 own-module warnings); `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 119 <= 119, dashboard fresh, aggregator OK, AXIOM SWEEP 2585 project decls / 127
+  sorryAx, anchoring OK, naming lint OK, 0 own-module warnings, 0 strict, pins OK); `blueprint_dag_check.py --lean` OK
+  (1265 `\leanok` names = 283 reused + 982 in-repo, the node's 33 among them); `blueprint_uses_walk.py` 0 real
+  unreachable pairs (6 aux-cache artifacts and the 5 upstream names unknown to the probe, all main's); blueprint PDF
+  77 pages, 0 undefined references, 178 overfull boxes = main @76e5797's (identical set).

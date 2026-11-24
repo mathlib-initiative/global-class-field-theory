@@ -9,6 +9,8 @@ public import GlobalClassFieldTheory.IdeleCohomology.LocalFactors
 public import GlobalClassFieldTheory.IdeleCohomology.TateCohomology
 public import GlobalClassFieldTheory.Archimedean.InvariantMap
 
+import GlobalClassFieldTheory.Foundations.SIdeles
+
 /-!
 # Cohomology of the idèle group
 
@@ -37,7 +39,23 @@ explicit local components, and an idèle is a norm iff all its components are lo
   `J_{L,S} ≅ ∏_v (J_{L,S} ∩ J_L(v))` in `Rep ℤ Gal(L/K)`.
 * `CategoryTheory.Limits.Pi.isoSubtypeOfIsZero`: a product of objects which are zero outside `p`
   is the product over `p`.
-* `IsGlobalField.IdeleGroup.tateCohomologySIdelesIso`, `IsGlobalField.IdeleGroup.tateCohomologyIso`.
+* `IsGlobalField.IdeleGroup.tateCohomologySIdelesIso`: `Ĥ^q(G, J_{L,S}) ≅ ∏_{v ∈ S} Ĥ^q(G_w, L_wˣ)`.
+* `IsGlobalField.IdeleGroup.sIdelesInclusion`, `IsGlobalField.IdeleGroup.sIdelesToIdeles`: the
+  inclusions `J_{L,S} ⊆ J_{L,T}` and `J_{L,S} ⊆ J_L` as maps of representations;
+  `IsGlobalField.IdeleGroup.sIdelesFunctor`, `IsGlobalField.IdeleGroup.sIdelesCocone`: the
+  diagram `S ↦ J_{L,S}` over the finite sets `S ⊇ S₀` and its cocone with vertex `J_L`.
+* `IsGlobalField.IdeleGroup.isColimitSIdelesCocone`,
+  `IsGlobalField.IdeleGroup.isColimitTateCohomologySIdelesCocone`: `J_L = lim_S J_{L,S}` and
+  `Ĥ^q(G, J_L) = lim_S Ĥ^q(G, J_{L,S})`.
+* `IsGlobalField.IdeleGroup.localFactorToSIdeles`, `IsGlobalField.IdeleGroup.localFactorToIdeles`,
+  `IsGlobalField.IdeleGroup.idelesToLocalFactor`: the inclusions `J_L(v) ⊆ J_{L,S}` (`v ∈ S`),
+  `J_L(v) ⊆ J_L` and the projection `J_L → J_L(v)` as maps of representations.
+* `IsGlobalField.IdeleGroup.tateCohomologySIdelesToSigma`: `Ĥ^q(G, J_{L,S}) → ⊕_v Ĥ^q(G_w, L_wˣ)`,
+  `c ↦ ∑_{v ∈ S} ι_v(Sh_v(c_v))`; `IsGlobalField.IdeleGroup.tateCohomologySigmaCocone`,
+  `IsGlobalField.IdeleGroup.isColimitTateCohomologySigmaCocone`: the direct sum as the colimit of
+  the `Ĥ^q(G, J_{L,S})`.
+* `IsGlobalField.infiniteOrRamifiedPlaces`: the finite set `S_∞ ∪ Ram(L/K)`.
+* `IsGlobalField.IdeleGroup.tateCohomologyIso`: `Ĥ^q(G, J_L) ≅ ⊕_v Ĥ^q(G_w, L_wˣ)`.
 * `IsGlobalField.IdeleGroup.groupCohomologyTwoIso`, `IsGlobalField.IdeleGroup.localComponent`.
 * `IsGlobalField.IdeleGroup.galoisMap`, `IsGlobalField.IdeleGroup.cor`: change of layer
   (inflation, restriction) and corestriction on idèle cohomology.
@@ -57,6 +75,12 @@ explicit local components, and an idèle is a norm iff all its components are lo
   `Ĥ^q(G, J_{L,S}) ≅ ∏_{v ∈ S} Ĥ^q(Gal(L_w/K_v), L_wˣ)` is the projection `x ↦ x_v` followed by
   Shapiro; `IsGlobalField.IdeleGroup.tateCohomologyFunctor_map_sIdelesToLocalFactor_eq_zero`: for
   `v ∉ S` the projection induces `0`.
+* `IsGlobalField.IdeleGroup.tateCohomologyIso_hom_comp_π`: the `v`-component of
+  `Ĥ^q(G, J_L) ≅ ⊕_v Ĥ^q(G_w, L_wˣ)` is the projection `x ↦ x_v` followed by Shapiro;
+  `IsGlobalField.IdeleGroup.ι_comp_tateCohomologyIso_inv`: on the `v`-th summand the inverse is
+  Shapiro backwards followed by the inclusion `J_L(v) ⊆ J_L`;
+  `IsGlobalField.IdeleGroup.tateCohomologyFunctor_map_sIdelesToIdeles_comp_tateCohomologyIso_hom`:
+  on `Ĥ^q(G, J_{L,S})` it is `tateCohomologySIdelesToSigma`.
 * `IsGlobalField.IdeleGroup.isZero_groupCohomology_one`: `H¹(G, J_L) = 0`.
 * `IsGlobalField.IdeleGroup.localComponent_inf`, `IsGlobalField.IdeleGroup.localComponent_res`,
   `IsGlobalField.IdeleGroup.localComponent_cor`: NSW (8.1.4).
@@ -101,6 +125,28 @@ unramified, `tateTrivial_localUnitsRep_of_isUnramifiedIn`, and CFT_clean's
 `tateCohomologyFintypeIso`) and are dropped by the general `Pi.isoSubtypeOfIsZero`; on the factors
 `v ∈ S` Shapiro's lemma is `tateCohomologyLocalFactorIso`. The components of the composite are
 pinned by `tateCohomologySIdelesIso_hom_comp_π`, so that consumers never unfold it.
+
+`Ĥ^q(G, J_L) ≅ ⊕_v Ĥ^q(Gal(L_w/K_v), L_wˣ)` (`tateCohomologyIso`) is NSW's colimit argument, with
+`S` running through the finite sets of places containing `S₀ = S_∞ ∪ Ram(L/K)`
+(`infiniteOrRamifiedPlaces`, an interval `Set.Ici S₀` of finite sets, a filtered category). Every
+idèle of `L` lies in some `J_{L,S}` (`exists_mem_sIdelesOver`, from `iSup_sIdeles_eq_top` for
+`L`), so the inclusions `J_{L,S} ⊆ J_L` form a colimit cocone in `Rep ℤ Gal(L/K)`
+(`isColimitSIdelesCocone`: the forgetful functors to `ModuleCat ℤ` and to types reflect filtered
+colimits, and Mathlib's `Types.FilteredColimit.isColimitOf'` recognises a jointly surjective cocone
+with injective legs), and Tate cohomology preserves it (CFT_clean's
+`TateCohomology.isColimitTateCohomologyOfIsFiltered`). The coproduct `∐_v Ĥ^q(G_w, L_wˣ)` in
+`ModuleCat ℤ` is the same colimit (`isColimitTateCohomologySigmaCocone`) through the maps
+`tateCohomologySIdelesToSigma`, `c ↦ ∑_{v ∈ S} ι_v(Sh_v(c_v))`, a finite sum of morphisms of
+`ModuleCat ℤ`: their components (Mathlib's `Sigma.π`) are those of `tateCohomologySIdelesIso`, so
+they are injective (`Concrete.limit_ext`); they are compatible with the inclusions because the
+components `v ∉ S` vanish (`tateCohomologyFunctor_map_sIdelesToLocalFactor_eq_zero`); and they are
+jointly surjective, the elements of the coproduct being finite sums of elements of summands
+(`ModuleCat.coprodIsoDirectSum`, `DirectSum.induction_on`), the `v`-th summand coming from
+`J_L(v) ⊆ J_{L,S₀ ∪ {v}}` (`J_L(v) → J_L(u)`, `x ↦ x_u`, is `1` or `0`). `tateCohomologyIso` is
+the comparison of the two colimits (`IsColimit.coconePointUniqueUpToIso`), so its hom is the map
+out of the colimit determined by the `tateCohomologySIdelesToSigma`; it is pinned by its
+components (`tateCohomologyIso_hom_comp_π`) and summands (`ι_comp_tateCohomologyIso_inv`), and
+the consumers never unfold it.
 
 ## References
 
@@ -585,14 +631,532 @@ theorem tateCohomologyFunctor_map_sIdelesToLocalFactor_eq_zero [IsGlobalField K]
     (isZero_tateCohomology_sIdelesLocalFactorRep K L hS₁ hS₂ hv n).eq_zero_of_tgt
       ((tateCohomologyFunctor n).map (sIdelesProj K L S v)), zero_comp]
 
+/-! ### The idèle group as the directed union of the `S`-idèles
+
+`J_L = ⋃_S J_{L,S}` is a directed union of `Gal(L/K)`-submodules (`exists_mem_sIdelesOver`, from
+`iSup_sIdeles_eq_top` for `L`), so `J_L` is the colimit in `Rep ℤ Gal(L/K)` of the diagram
+`S ↦ J_{L,S}` over the finite sets `S` containing a fixed finite set `S₀`
+(`isColimitSIdelesCocone`), and the Tate cohomology of the finite group `Gal(L/K)` commutes with
+this filtered colimit (`isColimitTateCohomologySIdelesCocone`, CFT_clean's
+`TateCohomology.isColimitTateCohomologyOfIsFiltered`). -/
+
+variable {K L} in
+/-- The `S`-idèles grow with `S`: `J_{L,S} ≤ J_{L,T}` for `S ⊆ T`. (NSW (8.1.2) proof: the
+transition maps of `I_K = lim_S I_K^S` are the inclusions.) -/
+-- blueprint: thm:idele-cohomology
+theorem sIdelesOver_mono [FiniteDimensional K L] {S T : Finset (Place K)} (h : S ⊆ T) :
+    sIdelesOver K L S ≤ sIdelesOver K L T :=
+  fun _ hx ↦ mem_sIdelesOver_iff.2 fun w hw ↦ mem_sIdelesOver_iff.1 hx w fun hS ↦ hw (h hS)
+
+variable {K L} in
+/-- Every idèle of `L` is an `S`-idèle for a finite set `S` of places of `K` containing a given
+finite set `S₀`: it lies in `J_{L,T}` for a finite set `T` of places of `L` (`iSup_sIdeles_eq_top`
+for `L`, a directed union by `sIdeles_mono`), hence in `J_{L,S}` for `S = S₀ ∪ T|_K`. (NSW (8.1.2)
+proof: `I_K = ⋃_S I_K^S`.) -/
+-- blueprint: thm:idele-cohomology
+theorem exists_mem_sIdelesOver [FiniteDimensional K L] (S₀ : Finset (Place K))
+    (x : IdeleGroup L) : ∃ S : Finset (Place K), S₀ ⊆ S ∧ x ∈ sIdelesOver K L S := by
+  obtain ⟨T, hT⟩ := (Subgroup.mem_iSup_of_directed (sIdeles_mono L).directed_le).1
+    ((iSup_sIdeles_eq_top L).symm ▸ Subgroup.mem_top x : x ∈ ⨆ T, sIdeles L T)
+  classical
+  refine ⟨S₀ ∪ T.image (Place.comap K), Finset.subset_union_left,
+    mem_sIdelesOver_iff.2 fun w hw ↦ ?_⟩
+  exact Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hT w)
+    fun h ↦ hw (Finset.mem_union_right _ (Finset.mem_image_of_mem _ h))
+
+/-- The inclusion `J_{L,S} ⊆ J_{L,T}` for `S ⊆ T` (`sIdelesOver_mono`), as a map of
+`Gal(L/K)`-modules. -/
+-- blueprint: thm:idele-cohomology
+def sIdelesInclusion [FiniteDimensional K L] {S T : Finset (Place K)} (h : S ⊆ T) :
+    sIdelesRep K L S ⟶ sIdelesRep K L T :=
+  Rep.ofHom
+    { toLinearMap := (Subgroup.inclusion (sIdelesOver_mono h)).toAdditive.toIntLinearMap
+      isIntertwining' := fun _ ↦ LinearMap.ext fun _ ↦ rfl }
+
+/-- The inclusion `J_{L,S} ⊆ J_L` as a map of `Gal(L/K)`-modules. -/
+-- blueprint: thm:idele-cohomology
+def sIdelesToIdeles [FiniteDimensional K L] (S : Finset (Place K)) :
+    sIdelesRep K L S ⟶ galRep K L :=
+  Rep.ofHom
+    { toLinearMap := (sIdelesOver K L S).subtype.toAdditive.toIntLinearMap
+      isIntertwining' := fun _ ↦ LinearMap.ext fun _ ↦ rfl }
+
+/-- The diagram `S ↦ J_{L,S}` in `Rep ℤ Gal(L/K)` over the finite sets `S ⊇ S₀` of places of `K`
+(ordered by inclusion, a directed set), with the inclusions `sIdelesInclusion` as transition
+maps. (NSW (8.1.2) proof: `I_K = lim_S I_K^S`.) -/
+-- blueprint: thm:idele-cohomology
+def sIdelesFunctor [FiniteDimensional K L] (S₀ : Finset (Place K)) :
+    Set.Ici S₀ ⥤ Rep ℤ Gal(L/K) where
+  obj S := sIdelesRep K L S
+  map f := sIdelesInclusion K L (leOfHom f)
+  map_id _ := rfl
+  map_comp _ _ := rfl
+
+/-- The cocone of the inclusions `J_{L,S} ⊆ J_L` (`sIdelesToIdeles`) on `sIdelesFunctor`. -/
+-- blueprint: thm:idele-cohomology
+def sIdelesCocone [FiniteDimensional K L] (S₀ : Finset (Place K)) :
+    Cocone (sIdelesFunctor K L S₀) where
+  pt := galRep K L
+  ι := { app S := sIdelesToIdeles K L S, naturality _ _ _ := rfl }
+
+/-- **`J_L` is the directed union of the `J_{L,S}`**, `S ⊇ S₀`: the inclusions `J_{L,S} ⊆ J_L`
+form a colimit cocone in `Rep ℤ Gal(L/K)`. The forgetful functors `Rep ℤ G ⥤ ModuleCat ℤ` and
+`ModuleCat ℤ ⥤ Type` reflect (filtered) colimits, and a cocone of types over a filtered diagram
+is a colimit as soon as it is jointly surjective (`exists_mem_sIdelesOver`) and its legs are
+injective (Mathlib's `Types.FilteredColimit.isColimitOf'`). (NSW (8.1.2) proof:
+`I_K = lim_S I_K^S`.) -/
+-- blueprint: thm:idele-cohomology
+def isColimitSIdelesCocone [FiniteDimensional K L] (S₀ : Finset (Place K)) :
+    IsColimit (sIdelesCocone K L S₀) := by
+  classical
+  refine isColimitOfReflects (forget₂ (Rep ℤ Gal(L/K)) (ModuleCat ℤ)) <|
+    isColimitOfReflects (forget (ModuleCat ℤ)) <| Types.FilteredColimit.isColimitOf' _ _ ?_ ?_
+  · intro x
+    obtain ⟨S, hS, hx⟩ := exists_mem_sIdelesOver S₀ (Additive.toMul x : IdeleGroup L)
+    exact ⟨⟨S, hS⟩, Additive.ofMul ⟨_, hx⟩, rfl⟩
+  · intro S x y h
+    exact ⟨S, 𝟙 S, congrArg _ (congrArg Additive.ofMul
+      (Subtype.ext (congrArg Additive.toMul h)))⟩
+
+/-- **Tate cohomology commutes with the directed union `J_L = ⋃_S J_{L,S}`**:
+`Ĥⁿ(G, J_L) = lim_S Ĥⁿ(G, J_{L,S})`, i.e. the maps induced by the inclusions `J_{L,S} ⊆ J_L` form
+a colimit cocone in `ModuleCat ℤ` (CFT_clean's
+`TateCohomology.isColimitTateCohomologyOfIsFiltered` applied to `isColimitSIdelesCocone`). (NSW
+(8.1.2) proof: `Ĥ^q(G, I_K) = lim_S Ĥ^q(G, I_K^S)`.) -/
+-- blueprint: thm:idele-cohomology
+def isColimitTateCohomologySIdelesCocone [FiniteDimensional K L] (S₀ : Finset (Place K))
+    (n : ℤ) : IsColimit ((tateCohomologyFunctor n).mapCocone (sIdelesCocone K L S₀)) :=
+  open Classical in
+  TateCohomology.isColimitTateCohomologyOfIsFiltered _ _ (isColimitSIdelesCocone K L S₀) n
+
+/-! ### Local factors inside the `S`-idèles -/
+
+variable {K L} in
+/-- For `v ∈ S`, `J_L(v) ≤ J_{L,S}` (`sIdelesLocalFactor_eq_localFactor`). -/
+-- blueprint: thm:idele-cohomology
+theorem localFactor_le_sIdelesOver [FiniteDimensional K L] {S : Finset (Place K)} {v : Place K}
+    (hv : v ∈ S) : localFactor K L v ≤ sIdelesOver K L S :=
+  inf_eq_left.1 (sIdelesLocalFactor_eq_localFactor hv)
+
+variable {K L} in
+/-- The projection `x ↦ x_v` is the identity on `J_L(v)`. -/
+-- blueprint: thm:idele-cohomology
+theorem localFactorProj_eq_self [FiniteDimensional K L] {v : Place K} {x : IdeleGroup L}
+    (hx : x ∈ localFactor K L v) : localFactorProj K L v x = x := by
+  refine eq_of_forall_component_eq fun u ↦ ?_
+  by_cases hu : u.comap K = v
+  · rw [component_localFactorProj_of_eq x hu]
+  · rw [component_localFactorProj_of_ne x hu, mem_localFactor_iff.1 hx u hu]
+
+variable {K L} in
+/-- The projection `x ↦ x_u` is trivial on `J_L(v)` for `u ≠ v`. -/
+-- blueprint: thm:idele-cohomology
+theorem localFactorProj_eq_one [FiniteDimensional K L] {u v : Place K} (huv : u ≠ v)
+    {x : IdeleGroup L} (hx : x ∈ localFactor K L v) : localFactorProj K L u x = 1 := by
+  refine eq_of_forall_component_eq fun w ↦ ?_
+  by_cases hw : w.comap K = u
+  · rw [component_localFactorProj_of_eq x hw, mem_localFactor_iff.1 hx w (hw ▸ huv), map_one]
+  · rw [component_localFactorProj_of_ne x hw, map_one]
+
+/-- The inclusion `J_L(v) ⊆ J_{L,S}` for `v ∈ S` (`localFactor_le_sIdelesOver`), as a map of
+`Gal(L/K)`-modules. -/
+-- blueprint: thm:idele-cohomology
+def localFactorToSIdeles [FiniteDimensional K L] {S : Finset (Place K)} {v : Place K}
+    (hv : v ∈ S) : localFactorRep K L v ⟶ sIdelesRep K L S :=
+  Rep.ofHom
+    { toLinearMap := (Subgroup.inclusion (localFactor_le_sIdelesOver hv)).toAdditive.toIntLinearMap
+      isIntertwining' := fun _ ↦ LinearMap.ext fun _ ↦ rfl }
+
+/-- The inclusion `J_L(v) ⊆ J_L` as a map of `Gal(L/K)`-modules. -/
+-- blueprint: thm:idele-cohomology
+def localFactorToIdeles [FiniteDimensional K L] (v : Place K) :
+    localFactorRep K L v ⟶ galRep K L :=
+  Rep.ofHom
+    { toLinearMap := (localFactor K L v).subtype.toAdditive.toIntLinearMap
+      isIntertwining' := fun _ ↦ LinearMap.ext fun _ ↦ rfl }
+
+/-- The projection `J_L → J_L(v)`, `x ↦ x_v` (`localFactorProj`), as a map of `Gal(L/K)`-modules
+(`localFactorProj_smul`). (NSW (8.1.2) proof: the projection of `I_K` onto `I_K(𝔭)`.) -/
+-- blueprint: thm:idele-cohomology
+def idelesToLocalFactor [FiniteDimensional K L] (v : Place K) :
+    galRep K L ⟶ localFactorRep K L v :=
+  Rep.ofHom
+    { toLinearMap := ((localFactorProj K L v).codRestrict _
+        fun x ↦ localFactorProj_mem_localFactor v x).toAdditive.toIntLinearMap
+      isIntertwining' := fun σ ↦ LinearMap.ext fun _ ↦ congrArg Additive.ofMul <|
+        Subtype.ext (localFactorProj_smul v σ _) }
+
+variable {K L} in
+/-- `J_L(v) ⊆ J_{L,S} → J_L(v)`, `x ↦ x_v`, is the identity (`localFactorProj_eq_self`). -/
+-- blueprint: thm:idele-cohomology
+theorem localFactorToSIdeles_comp_sIdelesToLocalFactor_self [FiniteDimensional K L]
+    {S : Finset (Place K)} {v : Place K} (hv : v ∈ S) :
+    localFactorToSIdeles K L hv ≫ sIdelesToLocalFactor K L S v = 𝟙 _ :=
+  Rep.hom_ext <| Representation.IntertwiningMap.ext <| LinearMap.ext
+    fun x : Additive (localFactor K L v) ↦ congrArg Additive.ofMul <|
+      Subtype.ext (localFactorProj_eq_self (Additive.toMul x).property)
+
+variable {K L} in
+/-- `J_L(v) ⊆ J_{L,S} → J_L(u)`, `x ↦ x_u`, is zero for `u ≠ v` (`localFactorProj_eq_one`). -/
+-- blueprint: thm:idele-cohomology
+theorem localFactorToSIdeles_comp_sIdelesToLocalFactor_of_ne [FiniteDimensional K L]
+    {S : Finset (Place K)} {u v : Place K} (hv : v ∈ S) (huv : u ≠ v) :
+    localFactorToSIdeles K L hv ≫ sIdelesToLocalFactor K L S u = 0 :=
+  Rep.hom_ext <| Representation.IntertwiningMap.ext <| LinearMap.ext
+    fun x : Additive (localFactor K L v) ↦ congrArg Additive.ofMul <|
+      Subtype.ext (localFactorProj_eq_one huv (Additive.toMul x).property)
+
+/-! ### The cohomology of the idèle group as a direct sum
+
+For `S ⊇ S_∞ ∪ Ram(L/K)`, `tateCohomologySIdelesToSigma` sends `Ĥⁿ(G, J_{L,S})` into
+`⊕_v Ĥⁿ(Gal(L_w/K_v), L_wˣ)`, `c ↦ ∑_{v ∈ S} ι_v(Sh_v(c_v))`; its components are those of
+`tateCohomologySIdelesIso` (`tateCohomologySIdelesToSigma_comp_π`), so it is injective, the maps
+are compatible with the inclusions `J_{L,S} ⊆ J_{L,T}` (the components `v ∉ S` vanish), and every
+element of the direct sum comes from some `S` (a finite sum of elements of summands). So the
+direct sum is the colimit of the `Ĥⁿ(G, J_{L,S})` (`isColimitTateCohomologySigmaCocone`), as is
+`Ĥⁿ(G, J_L)` (`isColimitTateCohomologySIdelesCocone`), and `tateCohomologyIso` compares the two
+colimits. -/
+
+/-- `Ĥⁿ(G, J_{L,S}) → ⊕_v Ĥⁿ(Gal(L_w/K_v), L_wˣ)`, `c ↦ ∑_{v ∈ S} ι_v(Sh_v(c_v))`: the sum over
+`v ∈ S` of the map induced by the projection `x ↦ x_v` (`sIdelesToLocalFactor`), followed by
+Shapiro's isomorphism (`tateCohomologyLocalFactorIso`) and the inclusion of the `v`-th summand.
+For `S ⊇ S_∞ ∪ Ram(L/K)` its components are those of `tateCohomologySIdelesIso`
+(`tateCohomologySIdelesToSigma_comp_π`, `tateCohomologySIdelesIso_hom_comp_π`). (NSW (8.1.2)
+proof: `Ĥ^q(G, I_K^S) = ⊕_{𝔭 ∈ S} Ĥ^q(G_𝔓, K_𝔓ˣ)`, followed by the inclusion into the sum over
+all places.) -/
+-- blueprint: thm:idele-cohomology
+def tateCohomologySIdelesToSigma [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (S : Finset (Place K)) (n : ℤ) :
+    tateCohomology (sIdelesRep K L S) n ⟶
+      ∐ fun v : Place K ↦
+        tateCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) n :=
+  ∑ v ∈ S, (tateCohomologyFunctor n).map (sIdelesToLocalFactor K L S v) ≫
+    (tateCohomologyLocalFactorIso K L v n).hom ≫ Sigma.ι (fun v : Place K ↦
+      tateCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) n) v
+
+variable {K L} in
+/-- The maps `tateCohomologySIdelesToSigma` are compatible with the inclusions
+`J_{L,S} ⊆ J_{L,T}` for `S ⊆ T` and `S ⊇ S_∞ ∪ Ram(L/K)`: the terms `v ∈ T \ S` vanish, the
+projection `J_{L,S} → J_L(v)` inducing `0` on Tate cohomology
+(`tateCohomologyFunctor_map_sIdelesToLocalFactor_eq_zero`). (NSW (8.1.2) proof: compatibly with
+the inclusions `⊕_{v ∈ S} ⊆ ⊕_{v ∈ T}`.) -/
+-- blueprint: thm:idele-cohomology
+theorem tateCohomologyFunctor_map_sIdelesInclusion_comp_tateCohomologySIdelesToSigma
+    [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] {S T : Finset (Place K)}
+    (hS₁ : infinitePlaces K ⊆ S)
+    (hS₂ : ∀ v : FinitePlace K, ¬ v.IsUnramifiedIn L → Sum.inl v ∈ S) (h : S ⊆ T) (n : ℤ) :
+    (tateCohomologyFunctor n).map (sIdelesInclusion K L h) ≫
+        tateCohomologySIdelesToSigma K L T n =
+      tateCohomologySIdelesToSigma K L S n := by
+  rw [tateCohomologySIdelesToSigma, tateCohomologySIdelesToSigma, Preadditive.comp_sum]
+  refine (Finset.sum_subset h fun v _ hv ↦ ?_).symm.trans (Finset.sum_congr rfl fun v _ ↦ ?_)
+  · rw [← Functor.map_comp_assoc,
+      show sIdelesInclusion K L h ≫ sIdelesToLocalFactor K L T v = sIdelesToLocalFactor K L S v
+        from rfl, tateCohomologyFunctor_map_sIdelesToLocalFactor_eq_zero K L hS₁ hS₂ hv,
+      zero_comp]
+  · rw [← Functor.map_comp_assoc,
+      show sIdelesInclusion K L h ≫ sIdelesToLocalFactor K L T v = sIdelesToLocalFactor K L S v
+        from rfl]
+
+variable {K L} in
+/-- The `v`-component of `tateCohomologySIdelesToSigma`, `v ∈ S`, is the map induced by the
+projection `x ↦ x_v` followed by Shapiro's isomorphism (`Sigma.π` is the projection of the direct
+sum onto the `v`-th summand). -/
+-- blueprint: thm:idele-cohomology
+theorem tateCohomologySIdelesToSigma_comp_π [IsGlobalField K] [FiniteDimensional K L]
+    [IsGalois K L] [DecidableEq (Place K)] {S : Finset (Place K)} {v : Place K} (hv : v ∈ S)
+    (n : ℤ) :
+    tateCohomologySIdelesToSigma K L S n ≫ Sigma.π (fun v : Place K ↦
+        tateCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) n) v =
+      (tateCohomologyFunctor n).map (sIdelesToLocalFactor K L S v) ≫
+        (tateCohomologyLocalFactorIso K L v n).hom := by
+  rw [tateCohomologySIdelesToSigma, Preadditive.sum_comp, Finset.sum_eq_single v
+    (fun u _ huv ↦ by
+      rw [Category.assoc, Category.assoc, Sigma.ι_π_of_ne _ huv, comp_zero, comp_zero])
+    (fun h ↦ (h hv).elim), Category.assoc, Category.assoc, Sigma.ι_π_eq_id, Category.comp_id]
+
+variable {K L} in
+/-- The `v`-component of `tateCohomologySIdelesToSigma` vanishes for `v ∉ S`. -/
+-- blueprint: thm:idele-cohomology
+theorem tateCohomologySIdelesToSigma_comp_π_of_notMem [IsGlobalField K] [FiniteDimensional K L]
+    [IsGalois K L] [DecidableEq (Place K)] {S : Finset (Place K)} {v : Place K} (hv : v ∉ S)
+    (n : ℤ) :
+    tateCohomologySIdelesToSigma K L S n ≫ Sigma.π (fun v : Place K ↦
+        tateCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) n) v =
+      0 := by
+  rw [tateCohomologySIdelesToSigma, Preadditive.sum_comp]
+  exact Finset.sum_eq_zero fun u hu ↦ by
+    rw [Category.assoc, Category.assoc, Sigma.ι_π_of_ne _ (show u ≠ v from fun h ↦ hv (h ▸ hu)),
+      comp_zero, comp_zero]
+
+variable {K L} in
+/-- On the `v`-th summand, `v ∈ S`: Shapiro's isomorphism backwards, the map induced by
+`J_L(v) ⊆ J_{L,S}` and `tateCohomologySIdelesToSigma` compose to the inclusion of the summand, as
+`J_L(v) ⊆ J_{L,S} → J_L(u)` is the identity for `u = v` and `0` for `u ≠ v`
+(`localFactorToSIdeles_comp_sIdelesToLocalFactor_self`, `_of_ne`). -/
+-- blueprint: thm:idele-cohomology
+theorem tateCohomologyLocalFactorIso_inv_comp_tateCohomologySIdelesToSigma [IsGlobalField K]
+    [FiniteDimensional K L] [IsGalois K L] {S : Finset (Place K)} {v : Place K} (hv : v ∈ S)
+    (n : ℤ) :
+    (tateCohomologyLocalFactorIso K L v n).inv ≫
+        (tateCohomologyFunctor n).map (localFactorToSIdeles K L hv) ≫
+          tateCohomologySIdelesToSigma K L S n =
+      Sigma.ι (fun v : Place K ↦
+        tateCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) n) v := by
+  have : (tateCohomologyFunctor (R := ℤ) (G := Gal(L/K)) n).Additive := by
+    unfold tateCohomologyFunctor
+    infer_instance
+  rw [tateCohomologySIdelesToSigma, Preadditive.comp_sum, Preadditive.comp_sum,
+    Finset.sum_eq_single v (fun u _ huv ↦ by
+      rw [← Functor.map_comp_assoc, localFactorToSIdeles_comp_sIdelesToLocalFactor_of_ne hv huv,
+        Functor.map_zero, zero_comp, comp_zero]) (fun h ↦ (h hv).elim),
+    ← Functor.map_comp_assoc, localFactorToSIdeles_comp_sIdelesToLocalFactor_self,
+    CategoryTheory.Functor.map_id, Category.id_comp, Iso.inv_hom_id_assoc]
+
+variable {K L} in
+/-- For `S ⊇ S_∞ ∪ Ram(L/K)`, `tateCohomologySIdelesToSigma` is injective: its components `v ∈ S`
+are those of the isomorphism `tateCohomologySIdelesIso` (`tateCohomologySIdelesToSigma_comp_π`,
+`tateCohomologySIdelesIso_hom_comp_π`), and an element of a product is determined by its
+components (Mathlib's `Concrete.limit_ext`). -/
+-- blueprint: thm:idele-cohomology
+theorem tateCohomologySIdelesToSigma_injective [IsGlobalField K] [FiniteDimensional K L]
+    [IsGalois K L] {S : Finset (Place K)} (hS₁ : infinitePlaces K ⊆ S)
+    (hS₂ : ∀ v : FinitePlace K, ¬ v.IsUnramifiedIn L → Sum.inl v ∈ S) (n : ℤ) :
+    Function.Injective (tateCohomologySIdelesToSigma K L S n) := by
+  classical
+  refine (injective_iff_map_eq_zero (tateCohomologySIdelesToSigma K L S n).hom).2 fun x hx ↦ ?_
+  have h0 : (tateCohomologySIdelesIso K L S hS₁ hS₂ n).hom x = 0 := by
+    refine Concrete.limit_ext _ _ _ fun ⟨v⟩ ↦ ?_
+    have h := congrArg (Sigma.π (fun v : Place K ↦
+      tateCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) n) v.val)
+      hx
+    rw [← ModuleCat.comp_apply, tateCohomologySIdelesToSigma_comp_π v.property, map_zero] at h
+    rw [map_zero, ← Pi.π, ← ModuleCat.comp_apply, tateCohomologySIdelesIso_hom_comp_π]
+    exact h
+  rw [← Iso.hom_inv_id_apply (tateCohomologySIdelesIso K L S hS₁ hS₂ n) x, h0, map_zero]
+
+variable {K L} in
+/-- Every element of `⊕_v Ĥⁿ(Gal(L_w/K_v), L_wˣ)` comes from `Ĥⁿ(G, J_{L,S})` for a finite set
+`S ⊇ S₀ ⊇ S_∞ ∪ Ram(L/K)`: it is a finite sum of elements of summands (Mathlib's
+`ModuleCat.coprodIsoDirectSum`, `DirectSum.induction_on`); the `v`-th summand comes from
+`S₀ ∪ {v}` (`tateCohomologyLocalFactorIso_inv_comp_tateCohomologySIdelesToSigma`), and a sum
+from the union of the sets of its terms
+(`tateCohomologyFunctor_map_sIdelesInclusion_comp_tateCohomologySIdelesToSigma`). -/
+-- blueprint: thm:idele-cohomology
+theorem exists_tateCohomologySIdelesToSigma_eq [IsGlobalField K] [FiniteDimensional K L]
+    [IsGalois K L] {S₀ : Finset (Place K)} (hS₁ : infinitePlaces K ⊆ S₀)
+    (hS₂ : ∀ v : FinitePlace K, ¬ v.IsUnramifiedIn L → Sum.inl v ∈ S₀) (n : ℤ)
+    (z : ((∐ fun v : Place K ↦
+      tateCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) n :) :
+        ModuleCat ℤ)) :
+    ∃ S : Finset (Place K), S₀ ⊆ S ∧ ∃ y, tateCohomologySIdelesToSigma K L S n y = z := by
+  classical
+  let M := fun v : Place K ↦
+    tateCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) n
+  let e := ModuleCat.coprodIsoDirectSum M
+  rw [← Iso.hom_inv_id_apply e z]
+  generalize e.hom z = z'
+  induction z' using DirectSum.induction_on with
+  | zero => exact ⟨S₀, subset_rfl, 0, by rw [map_zero, map_zero]⟩
+  | of v m =>
+    have hv : v ∈ insert v S₀ := Finset.mem_insert_self v S₀
+    refine ⟨insert v S₀, Finset.subset_insert v S₀, (tateCohomologyFunctor n).map
+      (localFactorToSIdeles K L hv) ((tateCohomologyLocalFactorIso K L v n).inv m), ?_⟩
+    have key : e.inv (DirectSum.of (fun i ↦ M i) v m) = Sigma.ι M v m := by
+      rw [← ModuleCat.lof_coprodIsoDirectSum_inv M v, ModuleCat.comp_apply]
+      rfl
+    rw [key, ← ModuleCat.comp_apply, ← ModuleCat.comp_apply,
+      tateCohomologyLocalFactorIso_inv_comp_tateCohomologySIdelesToSigma]
+  | add x y hx hy =>
+    obtain ⟨S₁, h₁, y₁, hy₁⟩ := hx
+    obtain ⟨S₂, h₂, y₂, hy₂⟩ := hy
+    refine ⟨S₁ ∪ S₂, h₁.trans Finset.subset_union_left, (tateCohomologyFunctor n).map
+      (sIdelesInclusion K L Finset.subset_union_left) y₁ + (tateCohomologyFunctor n).map
+        (sIdelesInclusion K L Finset.subset_union_right) y₂, ?_⟩
+    rw [map_add, map_add, ← hy₁, ← hy₂, ← ModuleCat.comp_apply, ← ModuleCat.comp_apply,
+      tateCohomologyFunctor_map_sIdelesInclusion_comp_tateCohomologySIdelesToSigma
+        (hS₁.trans (Finset.coe_subset.2 h₁)) (fun v hv ↦ h₁ (hS₂ v hv)),
+      tateCohomologyFunctor_map_sIdelesInclusion_comp_tateCohomologySIdelesToSigma
+        (hS₁.trans (Finset.coe_subset.2 h₂)) (fun v hv ↦ h₂ (hS₂ v hv))]
+
+/-- The cocone on `S ↦ Ĥⁿ(G, J_{L,S})`, `S ⊇ S₀ ⊇ S_∞ ∪ Ram(L/K)`, with vertex
+`⊕_v Ĥⁿ(Gal(L_w/K_v), L_wˣ)` and legs `tateCohomologySIdelesToSigma`
+(`tateCohomologyFunctor_map_sIdelesInclusion_comp_tateCohomologySIdelesToSigma`). -/
+-- blueprint: thm:idele-cohomology
+def tateCohomologySigmaCocone [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (S₀ : Finset (Place K)) (hS₁ : infinitePlaces K ⊆ S₀)
+    (hS₂ : ∀ v : FinitePlace K, ¬ v.IsUnramifiedIn L → Sum.inl v ∈ S₀) (n : ℤ) :
+    Cocone (sIdelesFunctor K L S₀ ⋙ tateCohomologyFunctor n) where
+  pt := ∐ fun v : Place K ↦
+    tateCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) n
+  ι :=
+    { app S := tateCohomologySIdelesToSigma K L S n
+      naturality S _ f :=
+        (tateCohomologyFunctor_map_sIdelesInclusion_comp_tateCohomologySIdelesToSigma
+          (hS₁.trans (Finset.coe_subset.2 S.property)) (fun v hv ↦ S.property (hS₂ v hv))
+          (leOfHom f) n).trans (Category.comp_id _).symm }
+
+/-- **`⊕_v Ĥⁿ(Gal(L_w/K_v), L_wˣ)` is the colimit of the `Ĥⁿ(G, J_{L,S})`**, `S ⊇ S₀ ⊇ S_∞ ∪
+Ram(L/K)`: the legs of `tateCohomologySigmaCocone` are injective
+(`tateCohomologySIdelesToSigma_injective`) and jointly surjective
+(`exists_tateCohomologySIdelesToSigma_eq`), which characterises filtered colimits of types
+(Mathlib's `Types.FilteredColimit.isColimitOf'`), and the forgetful functor of `ModuleCat ℤ`
+reflects filtered colimits. (NSW (8.1.2) proof.) -/
+-- blueprint: thm:idele-cohomology
+def isColimitTateCohomologySigmaCocone [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (S₀ : Finset (Place K)) (hS₁ : infinitePlaces K ⊆ S₀)
+    (hS₂ : ∀ v : FinitePlace K, ¬ v.IsUnramifiedIn L → Sum.inl v ∈ S₀) (n : ℤ) :
+    IsColimit (tateCohomologySigmaCocone K L S₀ hS₁ hS₂ n) := by
+  classical
+  refine isColimitOfReflects (forget (ModuleCat ℤ)) <|
+    Types.FilteredColimit.isColimitOf' _ _ ?_ ?_
+  · intro z
+    obtain ⟨S, hS, y, hy⟩ := exists_tateCohomologySIdelesToSigma_eq hS₁ hS₂ n z
+    exact ⟨⟨S, hS⟩, y, hy.symm⟩
+  · intro S x y hxy
+    exact ⟨S, 𝟙 S, congrArg _ (tateCohomologySIdelesToSigma_injective
+      (hS₁.trans (Finset.coe_subset.2 S.property)) (fun v hv ↦ S.property (hS₂ v hv)) n hxy)⟩
+
+/-- The finite set `S_∞ ∪ Ram(L/K)` of the infinite places of `K` (finitely many:
+`finite_infinitePlace`) and the finite places of `K` ramified in `L` (finitely many:
+`FinitePlace.finite_setOf_not_isUnramifiedIn`). (NSW (8.1.2): the sets `S ⊇ S_∞ ∪ Ram(L|K)`.) -/
+-- blueprint: thm:idele-cohomology
+def _root_.IsGlobalField.infiniteOrRamifiedPlaces [IsGlobalField K] [FiniteDimensional K L]
+    [Algebra.IsSeparable K L] : Finset (Place K) :=
+  haveI := finite_infinitePlace K
+  Set.Finite.toFinset
+    (s := infinitePlaces K ∪ Sum.inl '' {v : FinitePlace K | ¬ v.IsUnramifiedIn L})
+    ((Set.finite_range _).union ((FinitePlace.finite_setOf_not_isUnramifiedIn K (L := L)).image _))
+
+variable {K L} in
+/-- `S ⊇ S_∞ ∪ Ram(L/K)` iff `S` contains the infinite places and the finite places ramified in
+`L`. -/
+-- blueprint: thm:idele-cohomology
+theorem _root_.IsGlobalField.infiniteOrRamifiedPlaces_subset_iff [IsGlobalField K]
+    [FiniteDimensional K L] [Algebra.IsSeparable K L] {S : Finset (Place K)} :
+    infiniteOrRamifiedPlaces K L ⊆ S ↔
+      infinitePlaces K ⊆ S ∧ ∀ v : FinitePlace K, ¬ v.IsUnramifiedIn L → Sum.inl v ∈ S := by
+  refine ⟨fun h ↦ ⟨fun v hv ↦ h ((Set.Finite.mem_toFinset _).2 (.inl hv)),
+    fun v hv ↦ h ((Set.Finite.mem_toFinset _).2 (.inr ⟨v, hv, rfl⟩))⟩, fun ⟨h₁, h₂⟩ v hv ↦ ?_⟩
+  rcases (Set.Finite.mem_toFinset _).1 hv with hv | ⟨w, hw, rfl⟩
+  · exact h₁ hv
+  · exact h₂ w hw
+
 /-- **Cohomology of the idèle group**: `Ĥ^q(G, J_L) ≅ ⊕_v Ĥ^q(Gal(L_w/K_v), L_wˣ)` for all `q ∈ ℤ`,
-the sum over all places `v` of `K`. (NSW (8.1.2); hard node 2.) -/
+the sum over all places `v` of `K`. (NSW (8.1.2); hard node 2.) NSW's construction: `J_L` is the
+directed union of the `J_{L,S}`, `S ⊇ S_∞ ∪ Ram(L/K)` (`infiniteOrRamifiedPlaces`), so
+`Ĥ^q(G, J_L) = lim_S Ĥ^q(G, J_{L,S})` (`isColimitTateCohomologySIdelesCocone`, Tate cohomology of
+a finite group commutes with filtered colimits), and `Ĥ^q(G, J_{L,S}) ≅ ⊕_{v ∈ S} Ĥ^q(G_w, L_wˣ)`
+(`thm:s-idele-cohomology`) compatibly with the inclusions `⊕_{v ∈ S} ⊆ ⊕_{v ∈ T}`, which makes
+`⊕_v Ĥ^q(G_w, L_wˣ)` the same colimit (`isColimitTateCohomologySigmaCocone`); the isomorphism is
+the comparison of the two colimits (`IsColimit.coconePointUniqueUpToIso`). Pinned by
+`tateCohomologyIso_hom_comp_π` (the `v`-component is the projection `x ↦ x_v` followed by Shapiro)
+and `ι_comp_tateCohomologyIso_inv` (on the `v`-th summand the inverse is Shapiro backwards
+followed by the inclusion `J_L(v) ⊆ J_L`). -/
 -- blueprint: thm:idele-cohomology
 def tateCohomologyIso [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] (n : ℤ) :
     tateCohomology (galRep K L) n ≅
       ∐ fun v : Place K =>
         tateCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) n :=
-  sorry
+  IsColimit.coconePointUniqueUpToIso
+    (isColimitTateCohomologySIdelesCocone K L (infiniteOrRamifiedPlaces K L) n)
+    (isColimitTateCohomologySigmaCocone K L (infiniteOrRamifiedPlaces K L)
+      (infiniteOrRamifiedPlaces_subset_iff.1 subset_rfl).1
+      (infiniteOrRamifiedPlaces_subset_iff.1 subset_rfl).2 n)
+
+variable {K L} in
+/-- **`tateCohomologyIso` on the `S`-idèles**: for `S ⊇ S_∞ ∪ Ram(L/K)`, `tateCohomologyIso`
+restricted along `Ĥⁿ(G, J_{L,S}) → Ĥⁿ(G, J_L)` is `tateCohomologySIdelesToSigma`, i.e.
+`tateCohomologySIdelesIso` followed by the inclusion `⊕_{v ∈ S} ⊆ ⊕_v`. (NSW (8.1.2) proof.) -/
+-- blueprint: thm:idele-cohomology
+theorem tateCohomologyFunctor_map_sIdelesToIdeles_comp_tateCohomologyIso_hom
+    [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] {S : Finset (Place K)}
+    (hS₁ : infinitePlaces K ⊆ S)
+    (hS₂ : ∀ v : FinitePlace K, ¬ v.IsUnramifiedIn L → Sum.inl v ∈ S) (n : ℤ) :
+    (tateCohomologyFunctor n).map (sIdelesToIdeles K L S) ≫ (tateCohomologyIso K L n).hom =
+      tateCohomologySIdelesToSigma K L S n :=
+  IsColimit.comp_coconePointUniqueUpToIso_hom
+    (isColimitTateCohomologySIdelesCocone K L (infiniteOrRamifiedPlaces K L) n)
+    (isColimitTateCohomologySigmaCocone K L (infiniteOrRamifiedPlaces K L) _ _ n)
+    ⟨S, infiniteOrRamifiedPlaces_subset_iff.2 ⟨hS₁, hS₂⟩⟩
+
+variable {K L} in
+/-- The inverse of `tateCohomologyIso` after `tateCohomologySIdelesToSigma` is the map induced by
+the inclusion `J_{L,S} ⊆ J_L`, for `S ⊇ S_∞ ∪ Ram(L/K)`. -/
+-- blueprint: thm:idele-cohomology
+theorem tateCohomologySIdelesToSigma_comp_tateCohomologyIso_inv
+    [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] {S : Finset (Place K)}
+    (hS₁ : infinitePlaces K ⊆ S)
+    (hS₂ : ∀ v : FinitePlace K, ¬ v.IsUnramifiedIn L → Sum.inl v ∈ S) (n : ℤ) :
+    tateCohomologySIdelesToSigma K L S n ≫ (tateCohomologyIso K L n).inv =
+      (tateCohomologyFunctor n).map (sIdelesToIdeles K L S) :=
+  IsColimit.comp_coconePointUniqueUpToIso_inv
+    (isColimitTateCohomologySIdelesCocone K L (infiniteOrRamifiedPlaces K L) n)
+    (isColimitTateCohomologySigmaCocone K L (infiniteOrRamifiedPlaces K L) _ _ n)
+    ⟨S, infiniteOrRamifiedPlaces_subset_iff.2 ⟨hS₁, hS₂⟩⟩
+
+variable {K L} in
+/-- **The summands of `tateCohomologyIso`**: on the `v`-th summand `Ĥⁿ(Gal(L_w/K_v), L_wˣ)`, the
+inverse of `tateCohomologyIso` is Shapiro's isomorphism backwards (`tateCohomologyLocalFactorIso`)
+followed by the map induced by the inclusion `J_L(v) ⊆ J_L`. (NSW (8.1.2) proof.) -/
+-- blueprint: thm:idele-cohomology
+theorem ι_comp_tateCohomologyIso_inv [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (n : ℤ) (v : Place K) :
+    Sigma.ι (fun v : Place K ↦
+        tateCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) n) v ≫
+        (tateCohomologyIso K L n).inv =
+      (tateCohomologyLocalFactorIso K L v n).inv ≫
+        (tateCohomologyFunctor n).map (localFactorToIdeles K L v) := by
+  classical
+  have hv : v ∈ insert v (infiniteOrRamifiedPlaces K L) := Finset.mem_insert_self _ _
+  have hS := infiniteOrRamifiedPlaces_subset_iff.1
+    (Finset.subset_insert v (infiniteOrRamifiedPlaces K L))
+  rw [← tateCohomologyLocalFactorIso_inv_comp_tateCohomologySIdelesToSigma hv, Category.assoc,
+    Category.assoc, tateCohomologySIdelesToSigma_comp_tateCohomologyIso_inv hS.1 hS.2,
+    ← Functor.map_comp, show localFactorToSIdeles K L hv ≫
+      sIdelesToIdeles K L (insert v (infiniteOrRamifiedPlaces K L)) = localFactorToIdeles K L v
+      from rfl]
+
+variable {K L} in
+/-- **Maps out of `Ĥⁿ(G, J_L)` are determined on the `S`-idèles**: two morphisms out of
+`Ĥⁿ(G, J_L)` that agree after `Ĥⁿ(G, J_{L,S}) → Ĥⁿ(G, J_L)` for every `S ⊇ S_∞ ∪ Ram(L/K)` are
+equal, `Ĥⁿ(G, J_L)` being the colimit of the `Ĥⁿ(G, J_{L,S})`
+(`isColimitTateCohomologySIdelesCocone`). (NSW (8.1.2) proof.) -/
+-- blueprint: thm:idele-cohomology
+theorem tateCohomology_hom_ext [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] {n : ℤ}
+    {X : ModuleCat ℤ} {f g : tateCohomology (galRep K L) n ⟶ X}
+    (h : ∀ S : Finset (Place K), infinitePlaces K ⊆ S →
+      (∀ v : FinitePlace K, ¬ v.IsUnramifiedIn L → Sum.inl v ∈ S) →
+        (tateCohomologyFunctor n).map (sIdelesToIdeles K L S) ≫ f =
+          (tateCohomologyFunctor n).map (sIdelesToIdeles K L S) ≫ g) :
+    f = g :=
+  (isColimitTateCohomologySIdelesCocone K L (infiniteOrRamifiedPlaces K L) n).hom_ext fun S ↦
+    h S (infiniteOrRamifiedPlaces_subset_iff.1 S.property).1
+      (infiniteOrRamifiedPlaces_subset_iff.1 S.property).2
+
+variable {K L} in
+/-- **The components of `tateCohomologyIso`**: the `v`-component is the map induced by the
+projection `J_L → J_L(v)`, `x ↦ x_v` (`idelesToLocalFactor`), followed by Shapiro's isomorphism
+`Ĥⁿ(G, J_L(v)) ≅ Ĥⁿ(Gal(L_w/K_v), L_wˣ)` (`tateCohomologyLocalFactorIso`). It suffices to check this
+on every `Ĥⁿ(G, J_{L,S})` (`tateCohomology_hom_ext`), where it is
+`tateCohomologySIdelesToSigma_comp_π` for `v ∈ S`, and both sides vanish for `v ∉ S`
+(`tateCohomologyFunctor_map_sIdelesToLocalFactor_eq_zero`). (NSW (8.1.2) proof.) -/
+-- blueprint: thm:idele-cohomology
+theorem tateCohomologyIso_hom_comp_π [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    [DecidableEq (Place K)] (n : ℤ) (v : Place K) :
+    (tateCohomologyIso K L n).hom ≫ Sigma.π (fun v : Place K ↦
+        tateCohomology (Rep.ofAlgebraAutOnUnits v.completion (Place.over L v).completion) n) v =
+      (tateCohomologyFunctor n).map (idelesToLocalFactor K L v) ≫
+        (tateCohomologyLocalFactorIso K L v n).hom := by
+  refine tateCohomology_hom_ext fun S hS₁ hS₂ ↦ ?_
+  rw [← Category.assoc,
+    tateCohomologyFunctor_map_sIdelesToIdeles_comp_tateCohomologyIso_hom hS₁ hS₂,
+    ← Functor.map_comp_assoc,
+    show sIdelesToIdeles K L S ≫ idelesToLocalFactor K L v = sIdelesToLocalFactor K L S v from rfl]
+  by_cases hv : v ∈ S
+  · exact tateCohomologySIdelesToSigma_comp_π hv n
+  · rw [tateCohomologySIdelesToSigma_comp_π_of_notMem hv,
+      tateCohomologyFunctor_map_sIdelesToLocalFactor_eq_zero K L hS₁ hS₂ hv, zero_comp]
 
 /-- `H¹(G, J_L) = 0` (Hilbert 90 for each `L_w / K_v`). (NSW (8.1.3), first half.) -/
 -- blueprint: thm:idele-h1
