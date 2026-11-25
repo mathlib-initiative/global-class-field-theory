@@ -4406,6 +4406,7 @@ primality of $p$ gives $[M:K]=p$ and the cyclicity of $M/K$.
 \begin{theorem}[The norm index of the full Kummer extension]
 \label{thm:kummer-norm-group}
 \lean{IsGlobalField.IdeleClassGroup.index_le_of_kummer,
+  IsGlobalField.IdeleGroup.index_sup_mul_index_range_powMonoidHom_dvd_relIndex,
   IsGlobalField.IdeleClassGroup.index_range_norm_mul_pow_dvd_relIndex,
   LocalField.isUnramified_of_galResidueHom_injective,
   LocalField.isUnramified_of_forall_pow_eq_of_adjoin_eq_top,
@@ -4434,7 +4435,13 @@ On the way:
     bookkeeping lemma \texttt{FinitePlace.unitsMap\_algebraMap\_mem\_sup\_range\_powMonoidHom};
   \item \texttt{Place.range\_powMonoidHom\_le\_range\_unitsMap\_norm}: if $L/K$ is finite Galois of
     exponent dividing $n$, then $K_v^{\times n}\subseteq N_{L_w/K_v}L_w^\times$ at every place;
-  \item \texttt{IdeleClassGroup.index\_range\_norm\_mul\_pow\_dvd\_relIndex} (the index computation): for
+  \item \texttt{IdeleGroup.index\_sup\_mul\_index\_range\_powMonoidHom\_dvd\_relIndex} (the index computation
+    without the norms): for $n\ne0$, a finite set $S$ of places with $J_K=K^\times J_{K,S}$ and a subgroup
+    $E\le J_{K,S}$ with $K_S^\times\cap E=K_S^{\times n}$, $[J_K:K^\times E]\cdot[K_S^\times:K_S^{\times n}]$ divides
+    $[J_{K,S}:E]$; it is shared with Theorem~\ref{thm:second-inequality-artin-schreier}, where
+    $[K_S^\times:K_S^{\times p}]=p^{\#S-1}$ in characteristic $p$;
+  \item \texttt{IdeleClassGroup.index\_range\_norm\_mul\_pow\_dvd\_relIndex} (the index computation, from the
+    previous one with $[K_S^\times:K_S^{\times n}]=n^{\#S}$): for
     $L/K$ finite, $\mu_n\subseteq K$, a finite nonempty set $S\supseteq\Sinf$ of places with
     $J_K=K^\times J_{K,S}$ and a subgroup $E\le J_{K,S}$ of norms from $J_L$ with
     $K_S^\times\cap E=K_S^{\times n}$, $[C_K:N_{L/K}C_L]\cdot n^{\#S}$ divides $[J_{K,S}:E]$; it is shared with
@@ -4480,7 +4487,8 @@ $[J_{K,S}:E_S]=[J_{K,S}:E_SK_S^\times]\,[K_S^\times:K_S^\times\cap E_S]$ with $[
 (Theorem~\ref{thm:chevalley-units-intersection}) of index $p^s$ in $K_S^\times$
 (Definition~\ref{def:second-inequality-setup}). This count, for any subgroup $E\le J_{K,S}$ of norms with
 $K_S^\times\cap E=K_S^{\times n}$, is the last lemma on the way: $[C_K:N_{L/K}C_L]$ divides
-$[J_{K,S}:EK_S^\times]=[J_{K,S}:E]/n^{\#S}$. The two local lemmas on unramified extensions are not in NSW;
+$[J_{K,S}:EK_S^\times]=[J_{K,S}:E]/n^{\#S}$; without the norms (the lemma before it) it reads
+$[J_K:K^\times E]\cdot[K_S^\times:K_S^{\times n}]\mid[J_{K,S}:E]$. The two local lemmas on unramified extensions are not in NSW;
 they are dependency-change candidates for local-cft (next to its one-generator criterion).
 \end{proof}
 
@@ -4739,21 +4747,62 @@ $K$-embedding.
   LocalField.artinSchreierRange_inf_poleSubgroup_eq_map,
   LocalField.relIndex_artinSchreierRange_poleSubgroup_zero,
   LocalField.relIndex_poleSubgroup_zero_ne_zero,
-  LocalField.relIndex_artinSchreierRange_poleSubgroup}
+  LocalField.relIndex_artinSchreierRange_poleSubgroup,
+  LocalField.natCard_ker_artinSchreierHom_comp_subtype,
+  LocalField.relIndex_artinSchreierRange_eq_mul_relIndex, LocalField.isCompact_poleSubgroup,
+  LocalField.mem_poleSubgroup_of_pow_sub_mem, IsGlobalField.AdeleRing.isCompact_poleSubgroup,
+  IsGlobalField.AdeleRing.finite_comap_poleSubgroup, IsGlobalField.AdeleRing.mem_comap_poleSubgroup,
+  IsGlobalField.AdeleRing.artinSchreierRange_inf_comap_poleSubgroup,
+  IsGlobalField.AdeleRing.exists_apply_inl_eq_ite, IsGlobalField.AdeleRing.relIndex_poleSubgroup_eq_prod,
+  IsGlobalField.AdeleRing.relIndex_artinSchreierRange_comap_poleSubgroup,
+  AddMonoidHom.surjective_of_ker_le_of_card_le, Subgroup.exists_monoidHom_zmod_ne_one_of_notMem,
+  LocalField.higherUnitGroup_antitone, LocalField.eq_of_valuation_pow_mul_pow_eq,
+  LocalField.valuation_pow_mul_pow_le_valuation_sum, IsGlobalField.exists_eq_sum_pow_mul_pow,
+  IsGlobalField.FinitePlace.exists_addVal_eq_one,
+  IsGlobalField.FinitePlace.exists_pow_eq_of_forall_mem_higherUnitGroup_sup,
+  IsGlobalField.index_range_powMonoidHom_sUnits_of_charP,
+  IsGlobalField.exists_mem_map_powMonoidHom_of_mem_higherUnitGroup_sup,
+  LocalField.mem_range_norm_of_artinSchreierSymbol_eq_one, IsGlobalField.Place.higherUnitGroupSupPow,
+  IsGlobalField.IdeleGroup.artinSchreierSubgroup,
+  IsGlobalField.IdeleGroup.component_mem_of_mem_artinSchreierSubgroup,
+  IsGlobalField.IdeleGroup.component_unitEmbedding, IsGlobalField.FinitePlace.unitsArtinSchreierSymbol,
+  IsGlobalField.FinitePlace.unitsArtinSchreierSymbol_units_map,
+  IsGlobalField.FinitePlace.unitsArtinSchreierSymbol_mul,
+  IsGlobalField.FinitePlace.unitsArtinSchreierSymbol_one,
+  IsGlobalField.FinitePlace.unitsArtinSchreierSymbol_add,
+  IsGlobalField.FinitePlace.unitsArtinSchreierSymbol_pow_sub,
+  IsGlobalField.FinitePlace.unitsArtinSchreierSymbol_eq_zero_of_mem,
+  IsGlobalField.FinitePlace.unitsArtinSchreierSymbol_eq_zero_of_mem_poleSubgroup,
+  IsGlobalField.FinitePlace.forall_unitsArtinSchreierSymbol_eq_zero_iff,
+  IsGlobalField.IdeleGroup.hasFiniteSupport_unitsArtinSchreierSymbol,
+  IsGlobalField.IdeleGroup.artinSchreierSymbol, IsGlobalField.IdeleGroup.artinSchreierSymbol_apply,
+  IsGlobalField.IdeleGroup.artinSchreierSymbol_unitEmbedding,
+  IsGlobalField.IdeleGroup.artinSchreierSymbol_ofCompletion,
+  IsGlobalField.IdeleGroup.artinSchreierSymbol_add, IsGlobalField.IdeleGroup.artinSchreierSymbol_pow_sub,
+  IsGlobalField.FinitePlace.unitsArtinSchreierSymbol_norm,
+  IsGlobalField.IdeleGroup.exists_pow_sub_eq_of_range_norm_le_ker,
+  IsGlobalField.IdeleGroup.exists_eq_mul_add_pow_sub_of_range_norm_le_ker,
+  IsGlobalField.FinitePlace.mem_range_norm_of_unitsArtinSchreierSymbol_eq_zero,
+  IsGlobalField.IdeleGroup.artinSchreierSubgroup_le_range_norm,
+  IsGlobalField.IdeleGroup.exists_sUnits_inf_comap_artinSchreierSubgroup_eq,
+  IsGlobalField.IdeleGroup.exists_artinSchreierSymbol_eq}
 \uses{thm:first-inequality, def:local-kummer, thm:idele-norm-image, thm:ff-units,
   thm:idele-class-finite-index-S}
+\leanok
 If $K$ has characteristic $p$ and $L/K$ is cyclic of degree $p$, then $[C_K:N_{L/K}C_L]\le p$. (NSW
 (8.1.1); proof not in NSW.) The proof below (assessments of gcft-239) is an algebraic
 Artin--Schreier form of Chevalley's count; it needs neither residues nor the Riemann--Roch theorem.
 Its only input outside the dependency stack, the unramified normalisation of local-cft's
 reciprocity map, is proved here (Step~3, (U)); the remaining steps are algebra over the existing
-stack, partly formalised (the steps marked ``proved'').
+stack. All steps are formalised (sorry-free, axiom-clean); the names on the way are listed in the
+steps of the proof.
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:first-inequality-corollaries, thm:frobenius-generate, thm:adele-discrete-cocompact,
   thm:chevalley-units-intersection, def:local-reciprocity, def:local-inv, def:abstract-rec,
   def:formation-module, def:absolute-galois, def:units-layer-bridge, def:local-ramification,
-  def:local-field, thm:product-formula}
+  def:local-field, thm:product-formula, thm:kummer-norm-group}
 Notation: $\wp(x)=x^p-x$; for a place $v$, $b\in K_v$ and $x\in K_v^\times$, $[b,x)_v\in\F_p$ is
 local-cft's Artin--Schreier symbol $\chi_b(\rec_{K_v}(x))$ of the local reciprocity map
 (\texttt{LocalField.artinSchreierSymbol}); it is additive in $b$, multiplicative in $x$, vanishes
@@ -4831,16 +4880,19 @@ $\sum_v[b,x)_v=\sum_u[b,N_{K/\F_p(b)}x)_u=0$ (proved,
 \texttt{IsGlobalField.finsum\_artinSchreierSymbol\_eq\_zero}). No residues, no differentials and no
 Riemann--Roch theorem are used, nor any separability of $K/\F_p(b)$.
 
-\emph{Step 4 (the count; (a), (b), (e) proved).} For finitely supported
+\emph{Step 4 (the count, proved).} For finitely supported
 $n:\{\text{finite places}\}\to\N$ put $\Ad(n)=\{a\in\Ad_K:v(a_v)\ge-n(v)\}$ (open) and
 $L(n)=K\cap\Ad(n)$. (a) As $\Ad_K/K$ is compact (Theorem~\ref{thm:adele-discrete-cocompact}),
 $\Ad_K/(K+\Ad(0))$ is finite, so $\Ad_K=K+\Ad(n)$ for all $n\ge n_0$; (b) then
 $[L(n'):L(n)]=[\Ad(n'):\Ad(n)]$ for $n_0\le n\le n'$ (the modular law). (c) $L(n)$ is finite ($K$
-is discrete and $\Ad(n)$ compact) and $[\Ad(n'):\Ad(n)]=\prod_v[\mm_v^{-n'(v)}:\mm_v^{-n(v)}]$.
+is discrete and $\Ad(n)$ compact; \texttt{IsGlobalField.AdeleRing.finite\_comap\_poleSubgroup}) and
+$[\Ad(n'):\Ad(n)]=\prod_v[\mm_v^{-n'(v)}:\mm_v^{-n(v)}]$
+(\texttt{IsGlobalField.AdeleRing.relIndex\_poleSubgroup\_eq\_prod}).
 (d) $L(n)\cap\wp(K)=\wp(L(\lfloor n/p\rfloor))$ (as $v(\wp(e))=p\,v(e)$ when $v(e)<0$) and
 $\ker\wp=\F_p\subseteq L(\lfloor n/p\rfloor)$, so for $\lfloor n/p\rfloor\ge n_0$ the group
 $V_n=L(n)/(L(n)\cap\wp(K))$ has $\#V_n=p\,[L(n):L(\lfloor n/p\rfloor)]=
-p\prod_v[\mm_v^{-n(v)}:\mm_v^{-\lfloor n(v)/p\rfloor}]$. (e) Locally (proved,
+p\prod_v[\mm_v^{-n(v)}:\mm_v^{-\lfloor n(v)/p\rfloor}]$
+(\texttt{IsGlobalField.AdeleRing.relIndex\_artinSchreierRange\_comap\_poleSubgroup}). (e) Locally (proved,
 \texttt{LocalField.relIndex\_artinSchreierRange\_poleSubgroup}):
 $\#W_k(v)=[\mm_v^{-k}:\mm_v^{-k}\cap\wp(K_v)]=p\,[\mm_v^{-k}:\mm_v^{-\lfloor k/p\rfloor}]$, as
 $\mm_v^{-k}\cap\wp(K_v)=\wp(\mm_v^{-\lfloor k/p\rfloor})$, the fibres of $\wp$ over $\wp(\OO_v)$ are
@@ -4848,7 +4900,7 @@ the cosets of $\OO_v$, and $[\OO_v:\wp(\OO_v)]=p$ (Step~1 at level $0$). Hence
 $\#V_n\cdot p^{\#S-1}=\prod_{v\in S}\#W_{n(v)}(v)$ for $S\supseteq\operatorname{supp}n$. No
 Riemann--Roch theorem is used.
 
-\emph{Step 5 (assembly).} Choose $S$ with $J_K=K^\times J_{K,S}$
+\emph{Step 5 (assembly, proved).} Choose $S$ with $J_K=K^\times J_{K,S}$
 (Theorem~\ref{thm:idele-class-finite-index-S}), $S\supseteq\operatorname{supp}n_0$, $a$ integral
 outside $S$, and $n$ supported on $S$ with $\lfloor n(v)/p\rfloor\ge n_0(v)$ and
 $a\in\mm_v^{-n(v)}$ for $v\in S$, and with $n(v_1)$ large at one $v_1\in S$ such that ($\Delta$)
@@ -4874,6 +4926,50 @@ $x\mapsto\langle x,a\rangle$ lies in $K^\times N_{L/K}J_L$, and
 $[C_K:N_{L/K}C_L]=[J_K:K^\times N_{L/K}J_L]\le p$. (This supersedes the earlier assembly through
 auxiliary places $S'$ and Theorem~\ref{thm:frobenius-generate}: the duality $V_n\cong A^\vee$
 replaces it.)
+
+In Lean (\texttt{IsGlobalField.IdeleClassGroup.index\_norm\_le\_of\_isCyclic\_charP}). There are no
+infinite places in characteristic $p$, so $S$ is the image of a finite set $T$ of finite places:
+those of a set $S_0$ with $J_K=K^\times J_{K,S}$ for every $S\supseteq S_0$
+(Theorem~\ref{thm:idele-class-finite-index-S}), the support of $n_0$ and the poles of $a$; $v_1$ is
+any place of $T$, and $n=p\,(n_0+k+N)$ on $T$ and $0$ elsewhere, with $k(v)$ a pole order of $a$ at
+$v$ and $N$ the precision of ($\Delta$) at $v_1$
+(\texttt{IdeleGroup.exists\_sUnits\_inf\_comap\_artinSchreierSubgroup\_eq}). ($\Delta$) itself is
+\texttt{exists\_mem\_map\_powMonoidHom\_of\_mem\_higherUnitGroup\_sup}: $[K_S^\times:(K_S^\times)^p]=p^{\#S-1}$
+(\texttt{index\_range\_powMonoidHom\_sUnits\_of\_charP}: rank $\#S-1$ by Theorem~\ref{thm:ff-units}, no
+$p$-torsion), and an element of $K^\times$ lying in $U_{v_1}^{(k)}K_{v_1}^{\times p}$ for every $k$ is a
+$p$-th power (\texttt{FinitePlace.exists\_pow\_eq\_of\_forall\_mem\_higherUnitGroup\_sup}), through the
+$p$-basis $K=K^p(t)$ for any $t\notin K^p$ (\texttt{exists\_eq\_sum\_pow\_mul\_pow}, from a separating
+transcendental) and the valuations of the terms $c_i^pt^i$, distinct mod $p$
+(\texttt{LocalField.valuation\_pow\_mul\_pow\_le\_valuation\_sum}). The pairing is the id\`elic symbol
+$x\mapsto\sum_v[b,x_v)_v$ (\texttt{IdeleGroup.artinSchreierSymbol}), trivial on $K^\times$ by Step~3
+(\texttt{IdeleGroup.artinSchreierSymbol\_unitEmbedding}); $E$ is
+\texttt{IdeleGroup.artinSchreierSubgroup}, and $E\subseteq N_{L/K}J_L$
+(\texttt{IdeleGroup.artinSchreierSubgroup\_le\_range\_norm}) by the conductor bound and the local norm
+criterion \texttt{LocalField.mem\_range\_norm\_of\_artinSchreierSymbol\_eq\_one} ($[a,x)_v=0$ makes $x$ a
+norm from $K_v(\wp^{-1}a)$: the kernel of the nontrivial symbol has index $p$ and contains the norm
+group, of index at most $p$ by local-cft's norm residue isomorphism) at $v\in S$, and by Step~1
+outside $S$. Of the duality $V_n\cong A^\vee$ the Lean proof states the half the bound uses, that
+every character of $A$ is a symbol $[b,\cdot)$ with $b\in L(n)$
+(\texttt{IdeleGroup.exists\_artinSchreierSymbol\_eq}): $b\mapsto[b,\cdot)$ is well defined on $L(n)$
+(the reciprocity law on $K^\times$, the conductor bound at $S$, (U) outside $S$), its kernel lies in
+$L(n)\cap\wp(K)$ (Step~2), and $\#A\cdot p^{\#S-1}$ divides
+$[J_{K,S}:E]=\prod_{v\in S}\#W_{n(v)}(v)=p^{\#S-1}\,\#V_n$ (the count of
+Theorem~\ref{thm:kummer-norm-group} without the norms,
+\texttt{IdeleGroup.index\_sup\_mul\_index\_range\_powMonoidHom\_dvd\_relIndex}, with ($\Delta$); local duality,
+the local count and Step~4), so $\#A\le\#V_n$ and the map onto the characters of $A$ is onto
+(\texttt{AddMonoidHom.surjective\_of\_ker\_le\_of\_card\_le}). Finally $J_K/K^\times N_{L/K}J_L$ has exponent
+$p$ ($K_v^{\times p}\subseteq N_{L_w/K_v}L_w^\times$, Theorem~\ref{thm:kummer-norm-group}), so a character
+trivial on $K^\times N_{L/K}J_L$ separates each $x\notin K^\times N_{L/K}J_L$
+(\texttt{Subgroup.exists\_monoidHom\_zmod\_ne\_one\_of\_notMem}); it is a symbol $[b,\cdot)$ with
+$b\in\F_pa+\wp(K)$ (\texttt{IdeleGroup.exists\_eq\_mul\_add\_pow\_sub\_of\_range\_norm\_le\_ker}: Step~3 (i)
+at the completions, \texttt{FinitePlace.unitsArtinSchreierSymbol\_norm}, then Step~2 over $L$), so
+$x$ is not in the kernel of the id\`elic symbol $[a,\cdot)$: that kernel, of index at most $p$, lies in
+$K^\times N_{L/K}J_L$.
+Deviations from the sketch: $\#A\le\#V_n$ (a divisibility) replaces the equality $\#A=\#V_n$, and the
+bijectivity of $V_n\to A^\vee$ is not stated, only the surjectivity the bound needs.
+Theorem~\ref{thm:frobenius-generate} stays among the proof's dependencies only through its helper
+\texttt{Algebra.range\_unitsMap\_norm\_eq\_top\_of\_finrank\_eq\_one} (in degree one every unit is a norm),
+which the local norm criterion uses in its case $a\in\wp(K_v)$, where $K_v(\wp^{-1}a)=K_v$.
 \end{proof}
 
 \begin{theorem}[Base change for id\`ele classes]

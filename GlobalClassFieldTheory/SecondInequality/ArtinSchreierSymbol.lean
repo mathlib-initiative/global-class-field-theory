@@ -49,7 +49,11 @@ duality between `𝓂_K^{-k} / (𝓂_K^{-k} ∩ ℘(K))` and `Kˣ / U_K^{(k+1)} 
   integral parameter is unramified.
 * `LocalField.index_higherUnitGroup_sup_eq_relIndex_and_exists_eq`,
   `LocalField.mem_higherUnitGroup_sup_iff`: local Artin–Schreier duality between
-  `𝓂_K^{-k} / (𝓂_K^{-k} ∩ ℘(K))` and `Kˣ / U_K^{(k+1)} Kˣᵖ`.
+  `𝓂_K^{-k} / (𝓂_K^{-k} ∩ ℘(K))` and `Kˣ / U_K^{(k+1)} Kˣᵖ`; with the two counting lemmas shared
+  with the global duality, `AddMonoidHom.surjective_of_ker_le_of_card_le` (a map to the characters
+  of a finite group `Q` with `#Q` bounded by the index of a subgroup containing its kernel is onto)
+  and `Subgroup.exists_monoidHom_zmod_ne_one_of_notMem` (characters to `𝔽_p` separate the points
+  of a quotient of exponent `p`).
 
 ## Implementation notes
 

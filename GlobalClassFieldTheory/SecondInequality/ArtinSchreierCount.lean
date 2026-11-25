@@ -17,7 +17,9 @@ import GlobalClassFieldTheory.IdeleCohomology.LocalFactors
 For a nonarchimedean local field `K` of characteristic `p`, the number of Artin–Schreier classes
 with a pole of order at most `k`, `[𝓂_K^{-k} : 𝓂_K^{-k} ∩ ℘(K)]`, is
 `p · [𝓂_K^{-k} : 𝓂_K^{-⌊k/p⌋}]`; for a global field, the adèles with bounded poles `𝔸(n)`
-satisfy `𝔸_K = K + 𝔸(n)` for `n` large, and then `[K ∩ 𝔸(n') : K ∩ 𝔸(n)] = [𝔸(n') : 𝔸(n)]`.
+satisfy `𝔸_K = K + 𝔸(n)` for `n` large, and then `[K ∩ 𝔸(n') : K ∩ 𝔸(n)] = [𝔸(n') : 𝔸(n)]`. In
+characteristic `p` the global classes of bounded pole order are counted the same way:
+`[L(n) : L(n) ∩ ℘(K)] = p · ∏_v [𝓂_v^{-n(v)} : 𝓂_v^{-⌊n(v)/p⌋}]` for `L(n) = K ∩ 𝔸(n)`.
 
 ## Main definitions
 
@@ -33,6 +35,13 @@ satisfy `𝔸_K = K + 𝔸(n)` for `n` large, and then `[K ∩ 𝔸(n') : K ∩ 
 * `IsGlobalField.AdeleRing.exists_sup_poleSubgroup_eq_top`,
   `IsGlobalField.AdeleRing.relIndex_comap_poleSubgroup`: `H¹(D) = 0` for `D` large (from the
   compactness of `𝔸_K / K`) and the index formula `[L(D') : L(D)] = [𝔸(D') : 𝔸(D)]` there.
+* `IsGlobalField.AdeleRing.finite_comap_poleSubgroup`: `L(n) = K ∩ 𝔸(n)` is finite in
+  characteristic `p`; `IsGlobalField.AdeleRing.relIndex_poleSubgroup_eq_prod`: `[𝔸(n) : 𝔸(m)]` is a
+  product of local indices.
+* `IsGlobalField.AdeleRing.artinSchreierRange_inf_comap_poleSubgroup`:
+  `L(n) ∩ ℘(K) = ℘(L(⌊n/p⌋))`;
+  `IsGlobalField.AdeleRing.relIndex_artinSchreierRange_comap_poleSubgroup`: the global count
+  `[L(n) : L(n) ∩ ℘(K)] = p · ∏_v [𝓂_v^{-n(v)} : 𝓂_v^{-⌊n(v)/p⌋}]`.
 
 ## Implementation notes
 

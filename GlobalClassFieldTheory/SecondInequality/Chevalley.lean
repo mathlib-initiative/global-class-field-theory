@@ -67,7 +67,10 @@ and the subgroup `D = ∏_S K_vˣᵖ × ∏_{S'} K_vˣ × ∏ 𝒪_vˣ` give
   `IsGlobalField.IdeleClassGroup.index_le_of_kummer`, through the index computation
   `IsGlobalField.IdeleClassGroup.index_range_norm_mul_pow_dvd_relIndex`:
   `[C_K : N_{L/K} C_L] · n^{#S}` divides `[J_{K,S} : E]` for a subgroup `E ≤ J_{K,S}` of norms from
-  `L` with `K_Sˣ ∩ E = K_Sˣⁿ`.
+  `L` with `K_Sˣ ∩ E = K_Sˣⁿ`; its form without the norms,
+  `IsGlobalField.IdeleGroup.index_sup_mul_index_range_powMonoidHom_dvd_relIndex`
+  (`[J_K : Kˣ E] · [K_Sˣ : K_Sˣⁿ]` divides `[J_{K,S} : E]`), is shared with the Artin–Schreier case
+  (`thm:second-inequality-artin-schreier`).
 * `IsGlobalField.IsChevalleySet.mem_range_powMonoidHom`: Chevalley's criterion for global `p`-th
   powers (an `S₁`-unit which is a `p`-th power at `S`, such that every `S`-idèle can be made a
   `p`-th power at `S₁ ∖ S` by an `S`-unit, is a `p`-th power).

@@ -93,6 +93,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S74 | Fibrewise products / sums of a finitely supported function: `∏ᶠ b, ∏ᶠ (a) (_ : g a = b), f a = ∏ᶠ a, f a` for `g : α → β` and `f` with finite (multiplicative) support (`finprod_fiberwise`, `@[to_additive] finsum_fiberwise`; proof ready) — the `finprod` form of `Finset.prod_fiberwise_of_maps_to` | `Algebra/BigOperators/Finprod` (next to `finprod_mem_finset_product'`, which already uses `Finset.prod_fiberwise_of_maps_to` and `Finset.mulSupport_of_fiberwise_prod_subset_image`; no new import) | nothing sorried; the regrouping of the places `v'` of `K'` by `v = v'|_K` in `IsGlobalField.IdeleGroup.inv_res` and `IsGlobalField.IdeleGroup.inv_cor` (`thm:sum-local-inv-inf-res`, proved at gcft-262; PR = move) | proposed (→ `TechDebt.md` **M67** (M66 on the branch, **M67** since the same merge), numbered at the gcft-262 review, 2026-11-24, on the reviewed HEAD `2ca70d7` ⊇ `main` @ `6c7ff7e`, whose Part IV ended at M65 and whose list here ended at S71 in the table / S72 in the sections; `main` @ `49f7eba` (gcft-231) took S73 / M66 during the review, hence the renumbering; filed by the gcft-262 worker, 2026-11-24, on `main` @ `df6d01a` + gcft-262 as S73, **S74** since the reviewer's sync merge of `main` @ `49f7eba` at the gcft-262 review, where gcft-231's review had meanwhile taken S73 / M66 — the gcft-262 commits `e11f61c` / `2ca70d7`, the task file's `notes:` and the module docstring of `InvariantMap/SumLocal.lean` say "S73" and mean this row; import-minimal `module` probe and the `exact?` gap under `import Mathlib` run by the worker and RE-RUN by the reviewer from the committed text (`/tmp/review-262/S73probe.lean`: 0 warnings, 2/2 axiom-clean; `/tmp/review-262/gap.lean`: `exact?` fails on both forms), the not-in-Mathlib greps re-run at `6c9a0a07`, see the S74 section; the module docstring of `InvariantMap/SumLocal.lean` cites it as "S73" (meaning this row; a one-word follow-up for the next task touching that module, gcft-266), the declaration docstrings by lemma name only) |
 | S75 | Adèles with bounded poles `IsGlobalField.AdeleRing.poleSubgroup (n : FinitePlace K → ℕ)` (`𝔸(D)`, open, exhausting `𝔸_K`), the adelic vanishing of `H¹` — `K + 𝔸(n) = 𝔸_K` for all `n ≥ n₀` with `n₀` finitely supported (`exists_sup_poleSubgroup_eq_top`, from the compactness of `𝔸_K/K`) — and the index formula `[K ∩ 𝔸(n') : K ∩ 𝔸(n)] = [𝔸(n') : 𝔸(n)]` there (`relIndex_comap_poleSubgroup`; all proved). Riding along, not Mathlib asks: the eight `LocalField.*` Artin–Schreier lemmas of gcft-239 session 2 (local-cft dependency-change candidates, no proposal filed, nothing sorried on them) and (U), the unramified normalisation of `LocalField.localReciprocityMap` — the local-cft dependency CHANGE the node needs (N1) | `NumberTheory/NumberField/AdeleRing` (after S6's cocompactness of `K`), or the future uniform `IsGlobalField` adèle ring; local-cft `Existence/ArtinSchreier{,Counting,Symbol}.lean` and `Reciprocity.lean` for the candidates | nothing sorried; Step 4 (a), (b) of `thm:second-inequality-artin-schreier` (gcft-239 session 2) — the replacement of the Riemann–Roch theorem in the count of global Artin–Schreier classes of bounded conductor; prospective: the FF genus / constant-field nodes | proposed (→ `TechDebt.md` **M68**, numbered at the gcft-239 second review, 2026-11-24, on the merged tree `57fdfb6` ⊇ `main` @ `f97849e`, whose Part IV ends at M67 and whose list here ends at S74 — no S/M collision; filed by the REVIEWER at that review (the gcft-239 session-2 commits `c069f51` / `e43fd30` record the local-cft candidates in the declaration docstrings and the task `notes:` Q10–Q11 but add no row here); the declarations proved axiom-clean in-repo, `#lint` clean, 0 warnings — my probes `/tmp/gcft239-review2/{axioms,lint}.out`; the not-in-Mathlib greps at `6c9a0a07`, see the S75 section) |
 | S76 | The trace of a root of a monic irreducible polynomial (`Algebra.trace_eq_neg_finrank_mul_nextCoeff_of_aeval_eq_zero`: `Tr_{L/F}(β) = -[L : F(β)] · nextCoeff Q` and `deg Q · [L : F(β)] = [L : F]`) and Artin–Schreier theory's `℘(L) ∩ K = 𝔽_p a + ℘(K)` (`exists_eq_mul_add_pow_sub_of_pow_sub_eq`, the companion of S70); both proved. Riding along, not Mathlib asks: the local-cft dependency-change candidates of gcft-239 sessions 3–5 (`LocalField.artinSchreierHom`, `artinSchreierRange_inf_poleSubgroup_eq_map`, `relIndex_artinSchreierRange_poleSubgroup(_zero)`, `exists_eval_eq_pow_mul_one_add`, `addVal_eval_of_one_lt_valuation`, `artinSchreierSymbol_eval_of_one_lt_valuation`, `artinSchreierSymbol_inv_one_add_mul`, `artinSchreierSymbol_norm`) | `RingTheory/Trace/Basic` (next to `trace_eq_finrank_mul_minpoly_nextCoeff`); `FieldTheory/KummerExtension` or a new `FieldTheory/ArtinSchreier` (with S70); local-cft `Existence/ArtinSchreier{,Counting}.lean` for the candidates | nothing sorried; Steps 3 and 4 (e) of `thm:second-inequality-artin-schreier` (the reciprocity law, the local count) and the planned Step 5 | proposed (filed by the gcft-239 worker, session 5, 2026-11-24, on the branch merged with `main` @ `a66c944`; proved axiom-clean in-repo, 0 warnings; the not-in-Mathlib greps at `6c9a0a07`, see the S76 section) |
+| S77 | Characters to `𝔽_p` separate the points of a commutative group modulo a subgroup containing the `p`-th powers (`Subgroup.exists_monoidHom_zmod_ne_one_of_notMem`, no finiteness), a counting criterion for a map onto the `𝔽_p`-characters of a finite group (`AddMonoidHom.surjective_of_ker_le_of_card_le`), and the `p`-basis `K = Kᵖ(t)` of a global function field of characteristic `p` for any `t ∉ Kᵖ` (`IsGlobalField.exists_eq_sum_pow_mul_pow`); all proved. Riding along, not Mathlib asks: the adelic count of gcft-239 session 6 (with S75) and the local-cft dependency-change candidates of sessions 6–8 (`LocalField.mem_range_norm_of_artinSchreierSymbol_eq_one`, the local norm criterion, and the bookkeeping listed in the S77 section) | `GroupTheory/FiniteAbelian/Duality` (next to `CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity`); `NumberTheory/FunctionField` for the `p`-basis; with S75 for the adelic part; local-cft `Existence/ArtinSchreier{,Counting}.lean` for the candidates | nothing sorried; Step 5 of `thm:second-inequality-artin-schreier` (the assembly, the local and the global duality, (Δ)) | proposed (filed by the gcft-239 worker, session 8, 2026-11-25, on the branch ⊇ `main` @ `a66c944`; proved axiom-clean in-repo, 0 warnings, `#lint` clean in the six `SecondInequality/ArtinSchreier*` modules; the not-in-Mathlib greps at `6c9a0a07`, see the S77 section) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -4174,6 +4175,11 @@ S38's and this entry does not repeat it.)*
   `lint.out`): all 19 declarations `[propext, Classical.choice, Quot.sound]`; `#lint in GlobalClassFieldTheory.SecondInequality.ArtinSchreier`
   "Found 0 errors in 21 declarations … 15 linters"; 0 own-module warnings (gate). No import-minimal probe for the adelic part (it needs the
   repo's `IsGlobalField` adèle ring and S6; a Mathlib PR waits for those).
+  *Addendum (gcft-239 worker, session 8, 2026-11-25):* (U) needed no dependency change after all — it was proved in-repo at
+  sessions 3–4 (`LocalField.artinSchreierSymbol_localReciprocityMap_of_valuation_le_one`, module
+  `SecondInequality/ArtinSchreierSymbol.lean`; a local-cft / CFT_clean dependency-change CANDIDATE like the rest, not a blocker),
+  and the main theorem `IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_charP` is proved (session 6), so the "until it
+  lands" clause of **Retires here** is moot; the adelic part grew by the count of Step 4 (c), (d), recorded with S77.
 
 ### S76 — the trace of a root; `℘(L) ∩ K` for Artin–Schreier extensions *(filed by the gcft-239 worker, session 5, 2026-11-24, on the branch merged with `main` @ `a66c944`)*
 
@@ -4192,3 +4198,55 @@ S38's and this entry does not repeat it.)*
   (`IsGlobalField.FinitePlace.exists_artinSchreierSymbol_eq_neg_mul_of_mem`) and Step 5 of `thm:second-inequality-artin-schreier` (the
   annihilator of the norms). The local-cft candidates (listed in the index row) would go with S75's into one `upstream/local-cft/` series.
 - **Status.** proposed.
+
+### S77 — characters to `𝔽_p` modulo `p`-th powers, a counting criterion for surjectivity onto a character group, the `p`-basis of a global function field *(filed by the gcft-239 worker, session 8, 2026-11-25, on the branch ⊇ `main` @ `a66c944`; the Lean docstrings cite the lemmas by name only)*
+
+- **Target.** `Mathlib/GroupTheory/FiniteAbelian/Duality.lean` for the two group lemmas (next to
+  `CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity`, which separates points for FINITE groups only;
+  `AddMonoidHom.surjective_of_ker_le_of_card_le` would travel with local-cft's
+  `CommGroup.card_monoidHom_multiplicative_zmod_le`, its one input); `Mathlib/NumberTheory/FunctionField.lean` for the
+  `p`-basis (as `FunctionField.exists_eq_sum_pow_mul_pow` for `FunctionField Fq K`, or for any field finitely generated of
+  transcendence degree one over a perfect field of characteristic `p`). Riding along, not Mathlib asks: the adelic count
+  of Step 4 (c), (d) — `IsGlobalField.AdeleRing.isCompact_poleSubgroup`, `finite_comap_poleSubgroup`,
+  `relIndex_poleSubgroup_eq_prod` (with `exists_apply_inl_eq_ite`), `artinSchreierRange_inf_comap_poleSubgroup`,
+  `relIndex_artinSchreierRange_comap_poleSubgroup` — travels with S75 (after S6); local-cft dependency-change candidates
+  (into the one `upstream/local-cft/` series of S75/S76): `LocalField.mem_range_norm_of_artinSchreierSymbol_eq_one` (the
+  kernel of a nontrivial Artin–Schreier symbol `[a, ·)` is the norm group of `F(℘⁻¹ a)`, the Artin–Schreier twin of the
+  Kummer criterion), `LocalField.higherUnitGroup_antitone`, `LocalField.isCompact_poleSubgroup`,
+  `LocalField.mem_poleSubgroup_of_pow_sub_mem`, `LocalField.relIndex_artinSchreierRange_eq_mul_relIndex`,
+  `LocalField.natCard_ker_artinSchreierHom_comp_subtype`, `LocalField.eq_of_valuation_pow_mul_pow_eq`,
+  `LocalField.valuation_pow_mul_pow_le_valuation_sum`.
+- **Statement.** Verbatim from `GlobalClassFieldTheory/SecondInequality/ArtinSchreierSymbol.lean` and
+  `ArtinSchreierUnits.lean` (proved, axiom-clean):
+  ```lean
+  theorem Subgroup.exists_monoidHom_zmod_ne_one_of_notMem {G : Type*} [CommGroup G] {p : ℕ}
+      [Fact p.Prime] {H : Subgroup G} (hH : ∀ g : G, g ^ p ∈ H) {x : G} (hx : x ∉ H) :
+      ∃ χ : G →* Multiplicative (ZMod p), H ≤ χ.ker ∧ χ x ≠ 1
+  theorem AddMonoidHom.surjective_of_ker_le_of_card_le {V Q : Type*} [AddCommGroup V]
+      [Group Q] [Finite Q] (hQ : ∀ a b : Q, a * b = b * a) {p : ℕ} [NeZero p]
+      (Ψ : V →+ Additive (Q →* Multiplicative (ZMod p))) {A : AddSubgroup V} (hker : Ψ.ker ≤ A)
+      (hcard : Nat.card Q ≤ A.index) : Function.Surjective Ψ
+  theorem IsGlobalField.exists_eq_sum_pow_mul_pow [IsGlobalField K] (p : ℕ) [Fact p.Prime]
+      [CharP K p] {t : K} (ht : ∀ y : K, y ^ p ≠ t) (z : K) :
+      ∃ c : ℕ → K, z = ∑ i ∈ Finset.range p, c i ^ p * t ^ i
+  ```
+  (`Q` is a `Group` with a commutativity hypothesis so that the lemma applies to quotient groups without unifying
+  instances through their `CommGroup` structure; a Mathlib version would take `[CommGroup Q]`.) Proofs: `G ⧸ H` is an
+  `𝔽_p`-vector space (`AddCommGroup.zmodModule`) whose dual separates points (`Module.forall_dual_apply_eq_zero_iff`);
+  `#Hom(Q, 𝔽_p) ≤ #Q ≤ [V : A] ≤ [V : ker Ψ] = #range Ψ`; for the `p`-basis, with `x` a separating transcendental
+  (`K / 𝔽_p(x)` finite separable), `K / Kᵖ(x)` is separable and purely inseparable, so `K = Kᵖ(x)` has degree at most `p`
+  over `Kᵖ`, and `Xᵖ - tᵖ` is irreducible over `Kᵖ`, so `K = Kᵖ(t)` with the power basis `1, t, …, tᵖ⁻¹`.
+- **Not already in Mathlib.** At `6c9a0a07`: `CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity`
+  (`GroupTheory/FiniteAbelian/Duality.lean`) and `ZMod.exists_monoidHom_apply_ne_one`
+  (`RingTheory/RootsOfUnity/PrimitiveRoots.lean`) separate points by characters of FINITE groups only — in the use here
+  `G ⧸ H = J_K ⧸ Kˣ N_{L/K} J_L`, whose finiteness is what is being bounded; `grep -rn "surjective_of_ker_le\|card_monoidHom"
+  Mathlib/` gives only the ring-theoretic `map_of_surjective_of_ker_le` and `card_monoidHom_of_hasEnoughRootsOfUnity` (an
+  equality into `Mˣ` under `HasEnoughRootsOfUnity`); `grep -rn "pBasis\|p-basis" Mathlib/` — nothing, and
+  `FieldTheory/SeparablyGenerated.lean` treats separably generated extensions, not `[K : Kᵖ]`.
+- **Retires here.** Nothing sorried: Step 5 of `thm:second-inequality-artin-schreier` — the separation of points in the
+  assembly `IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_charP` and in the local duality
+  `LocalField.mem_higherUnitGroup_sup_iff`, the counting in `LocalField.index_higherUnitGroup_sup_eq_relIndex_and_exists_eq`
+  and in the global duality `IsGlobalField.IdeleGroup.exists_artinSchreierSymbol_eq` (each formerly carried its own copy),
+  the `p`-basis in (Δ), `IsGlobalField.FinitePlace.exists_pow_eq_of_forall_mem_higherUnitGroup_sup`.
+- **Status.** proposed (proved axiom-clean in-repo, 0 warnings; no import-minimal probe yet — the `p`-basis needs the
+  repo's `IsGlobalField` and the separating transcendental of S21/S39).

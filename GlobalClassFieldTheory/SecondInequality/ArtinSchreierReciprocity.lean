@@ -657,8 +657,8 @@ is a root of `Q` whenever `v(x) ≠ 0`, then `[b, x)_v = -n a` with
 (`Algebra.trace_eq_neg_finrank_mul_nextCoeff_of_aeval_eq_zero`). (Not in NSW; a step of the
 Artin–Schreier reciprocity law.) -/
 -- blueprint: thm:second-inequality-artin-schreier
-theorem FinitePlace.exists_artinSchreierSymbol_eq_neg_mul_of_mem [Algebra (ZMod p) K]
-    (v : FinitePlace K) {b : K} (hb : b ∈ v.val) {Q : (ZMod p)[X]} (hQ : Q.Monic)
+theorem FinitePlace.exists_artinSchreierSymbol_eq_neg_mul_of_mem (v : FinitePlace K) {b : K}
+    (hb : b ∈ v.val) {Q : (ZMod p)[X]} (hQ : Q.Monic)
     (hirr : Irreducible Q) (x : Kˣ)
     (hx : LocalField.addVal v.completion (Additive.ofMul
       (Units.map (algebraMap K v.completion : K →* v.completion) x)) ≠ 0 →
