@@ -175,3 +175,11 @@ notes: |
 
   Debt: 0 strict, 0 soft added; no marker touched. `#lint in
   GlobalClassFieldTheory.Cohomology.H1Trivial`: 0 errors in 11 declarations (15 linters).
+
+  Validation (on the committed tree 0b56e52 = main @ ea21adf + this task): `lake build` OK (11118
+  jobs, 0 own-module warnings); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census
+  77 <= 77, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 3038 decls / 88 sorryAx, anchoring OK,
+  naming OK, 0 own-module warnings with 72 sorry notices, 0 strict sites, pins OK);
+  `blueprint_dag_check.py --lean` OK (165 `\leanok` nodes, 1597 `\leanok` names resolve);
+  `#lint in GlobalClassFieldTheory.Cohomology.H1Trivial` 0 errors in 11 declarations; `tend-task
+  verify tasks` valid; main @ ea21adf is an ancestor of HEAD (no sync merge needed).
