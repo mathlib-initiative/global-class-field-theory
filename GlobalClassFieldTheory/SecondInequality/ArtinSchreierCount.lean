@@ -90,9 +90,7 @@ theorem natCard_ker_artinSchreierHom_comp_subtype {M : AddSubgroup K}
       artinSchreierHom_apply] at hxk
     obtain ⟨i, hi⟩ := CharP.exists_castHom_eq_sub_of_pow_sub_eq p (x := x) (y := 0)
       (by rw [hxk, zero_pow (Fact.out : p.Prime).ne_zero, sub_self])
-    refine ⟨i, Subtype.ext (Subtype.ext ?_)⟩
-    change ZMod.castHom dvd_rfl K i = x
-    rw [hi, sub_zero]
+    exact ⟨i, Subtype.ext (Subtype.ext (hi.trans (sub_zero x)))⟩
   rw [← Nat.card_congr (Equiv.ofBijective e he), Nat.card_zmod]
 
 /-- **Counting `℘` on a finite group**: for additive subgroups `M ≤ N` of `K`, `N` finite, with
@@ -507,6 +505,16 @@ theorem AdeleRing.finite_comap_poleSubgroup (p : ℕ) [Fact p.Prime] [CharP K p]
   have : Nonempty (Place K) := ⟨v⟩
   exact (finite_setOf_algebraMap_mem (isCompact_poleSubgroup K p hn)).to_subtype
 
+variable {K} in
+/-- Membership in `L(n) = K ∩ 𝔸(n)`: `y ∈ K` lies in `L(n)` iff `y ∈ 𝓂_v^{-n(v)}` in `K_v` at every
+finite place `v`. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem AdeleRing.mem_comap_poleSubgroup {n : FinitePlace K → ℕ} {y : K} :
+    y ∈ (poleSubgroup K n).comap (algebraMap K (AdeleRing K)).toAddMonoidHom ↔
+      ∀ v : FinitePlace K,
+        algebraMap K v.completion y ∈ LocalField.poleSubgroup v.completion (n v) :=
+  Iff.rfl
+
 /-- **`L(n) ∩ ℘(K) = ℘(L(⌊n/p⌋))`**: placewise, `℘(e) ∈ 𝓂_v^{-n(v)}` forces `e ∈ 𝓂_v^{-⌊n(v)/p⌋}`
 (`LocalField.mem_poleSubgroup_of_pow_sub_mem`) and conversely
 (`LocalField.artinSchreierRange_inf_poleSubgroup_eq_map`). (Not in NSW; standard.) -/
@@ -517,14 +525,9 @@ theorem AdeleRing.artinSchreierRange_inf_comap_poleSubgroup (p : ℕ) [Fact p.Pr
         (algebraMap K (AdeleRing K)).toAddMonoidHom =
       ((poleSubgroup K fun v ↦ n v / p).comap
         (algebraMap K (AdeleRing K)).toAddMonoidHom).map (LocalField.artinSchreierHom K p) := by
-  have hφ (y : K) (m : FinitePlace K → ℕ) :
-      (algebraMap K (AdeleRing K)).toAddMonoidHom y ∈ poleSubgroup K m ↔
-        ∀ v : FinitePlace K,
-          algebraMap K v.completion y ∈ LocalField.poleSubgroup v.completion (m v) :=
-    Iff.rfl
   ext b
-  simp only [AddSubgroup.mem_inf, AddSubgroup.mem_comap, AddSubgroup.mem_map,
-    LocalField.mem_artinSchreierRange, LocalField.artinSchreierHom_apply, hφ]
+  simp only [AddSubgroup.mem_inf, AddSubgroup.mem_map, LocalField.mem_artinSchreierRange,
+    LocalField.artinSchreierHom_apply, mem_comap_poleSubgroup]
   constructor
   · rintro ⟨⟨e, rfl⟩, hb⟩
     refine ⟨e, fun v ↦ ?_, rfl⟩
@@ -594,16 +597,13 @@ theorem AdeleRing.relIndex_poleSubgroup_eq_prod {m n : FinitePlace K → ℕ}
     AddMonoidHom.pi fun v ↦ (QuotientAddGroup.mk' (Q v)).comp (g v)
   have hker : f.ker = (poleSubgroup K m).addSubgroupOf (poleSubgroup K n) := by
     ext a
-    rw [AddMonoidHom.mem_ker, AddSubgroup.mem_addSubgroupOf]
+    rw [AddMonoidHom.mem_ker, AddSubgroup.mem_addSubgroupOf, mem_poleSubgroup]
     constructor
     · intro ha v
-      change ((a : AdeleRing K).val (Sum.inl v) : v.completion) ∈
-        LocalField.poleSubgroup v.completion (m v)
       by_cases hv : v ∈ T
       · have h1 : (QuotientAddGroup.mk (g v a) : P v ⧸ Q v) = 0 := congrFun ha ⟨v, hv⟩
         exact AddSubgroup.mem_addSubgroupOf.1 ((QuotientAddGroup.eq_zero_iff _).1 h1)
-      · have : ((a : AdeleRing K).val (Sum.inl v) : v.completion) ∈
-            LocalField.poleSubgroup v.completion (n v) := a.property v
+      · have h := mem_poleSubgroup.1 a.property v
         rwa [hT v hv]
     · intro ha
       funext v
@@ -623,12 +623,8 @@ theorem AdeleRing.relIndex_poleSubgroup_eq_prod {m n : FinitePlace K → ℕ}
       · exact zero_mem _
     refine ⟨⟨a, ha'⟩, funext fun v ↦ ?_⟩
     rw [← hx v]
-    change (QuotientAddGroup.mk (g v ⟨a, ha'⟩) : P v ⧸ Q v) = QuotientAddGroup.mk (x v)
-    congr 1
-    refine Subtype.ext ?_
-    change a (Sum.inl (v : FinitePlace K)) = _
-    simp only [ha v, v.property, ↓reduceIte, ↓reduceDIte]
-    rfl
+    refine congrArg QuotientAddGroup.mk (Subtype.ext ((ha v).trans ?_))
+    simp only [v.property, ↓reduceIte, ↓reduceDIte]
   rw [AddSubgroup.relIndex, ← hker, AddSubgroup.index_ker, AddMonoidHom.range_eq_top.2 hsurj,
     AddSubgroup.card_top, Nat.card_pi, ← Finset.prod_coe_sort T]
   simp only [AddSubgroup.index_eq_card, Q, P, AddSubgroup.relIndex]
@@ -657,10 +653,8 @@ theorem AdeleRing.relIndex_artinSchreierRange_comap_poleSubgroup (p : ℕ) [Fact
   have := finite_comap_poleSubgroup K p hfin
   have hM (c : ZMod p) : ZMod.castHom dvd_rfl K c ∈
       (poleSubgroup K fun v ↦ n v / p).comap (algebraMap K (AdeleRing K)).toAddMonoidHom := by
-    intro v
-    refine LocalField.poleSubgroup_mono v.completion (Nat.zero_le _)
-      ((LocalField.mem_poleSubgroup_zero_iff v.completion).2 ?_)
-    change algebraMap K v.completion (ZMod.castHom dvd_rfl K c) ∈ _
+    refine mem_comap_poleSubgroup.2 fun v ↦ LocalField.poleSubgroup_mono v.completion
+      (Nat.zero_le _) ((LocalField.mem_poleSubgroup_zero_iff v.completion).2 ?_)
     rw [ZMod.castHom_apply, ZMod.cast_eq_val, map_natCast]
     exact natCast_mem _ _
   rw [LocalField.relIndex_artinSchreierRange_eq_mul_relIndex K p

@@ -857,34 +857,6 @@ theorem IdeleGroup.exists_sUnits_inf_comap_artinSchreierSubgroup_eq (S : Finset 
       exact Subgroup.mem_sup_right ⟨_, rfl⟩
     · exact isEmptyElim w
 
-/-- **A character group bounded by a quotient is reached**: a homomorphism
-`Ψ : V → Hom(Q, 𝔽_p)` to the characters of a finite commutative group `Q`, whose kernel lies in a
-subgroup `A` with `#Q ≤ [V : A]`, is onto: `#Hom(Q, 𝔽_p) ≤ #Q ≤ [V : A] ≤ [V : ker Ψ] = #range Ψ`
-(local-cft's `CommGroup.card_monoidHom_multiplicative_zmod_le`). (`Q` is a `Group` with a
-commutativity hypothesis, so that the lemma applies to quotients without unifying instances
-through their `CommGroup` structure.) (Not in NSW; standard. The counting of the duality of
-Step 5 of the Artin–Schreier case of NSW (8.1.1).) -/
--- blueprint: thm:second-inequality-artin-schreier
-theorem _root_.AddMonoidHom.surjective_of_ker_le_of_card_le {V Q : Type*} [AddCommGroup V]
-    [Group Q] [Finite Q] (hQ : ∀ a b : Q, a * b = b * a) {p : ℕ} [NeZero p]
-    (Ψ : V →+ Additive (Q →* Multiplicative (ZMod p))) {A : AddSubgroup V} (hker : Ψ.ker ≤ A)
-    (hcard : Nat.card Q ≤ A.index) : Function.Surjective Ψ := by
-  let : CommGroup Q := { ‹Group Q› with mul_comm := hQ }
-  have : Finite (Q →* Multiplicative (ZMod p)) := Finite.of_injective _ DFunLike.coe_injective
-  have hΨfin : Ψ.ker.index ≠ 0 := by
-    rw [AddSubgroup.index_ker]
-    exact Nat.card_pos.ne'
-  have hrange : Nat.card Ψ.range = Nat.card (Additive (Q →* Multiplicative (ZMod p))) := by
-    refine le_antisymm (AddSubgroup.card_le_card_addGroup _) ?_
-    calc Nat.card (Additive (Q →* Multiplicative (ZMod p)))
-        = Nat.card (Q →* Multiplicative (ZMod p)) := Nat.card_congr Additive.toMul
-      _ ≤ Nat.card Q := CommGroup.card_monoidHom_multiplicative_zmod_le Q p
-      _ ≤ A.index := hcard
-      _ ≤ Ψ.ker.index :=
-        Nat.le_of_dvd (Nat.pos_of_ne_zero hΨfin) (AddSubgroup.index_dvd_of_le hker)
-      _ = Nat.card Ψ.range := AddSubgroup.index_ker Ψ
-  exact AddMonoidHom.range_eq_top.1 (AddSubgroup.eq_top_of_card_eq _ hrange)
-
 /-- **The duality `V_n ≅ (J_K / Kˣ E)^∨`**: let `T` be a finite nonempty set of finite places with
 `J_K = Kˣ J_{K,S}` for `S = T`, `n` supported on `T` with `K + 𝔸(⌊n/p⌋) = 𝔸_K`, and (Δ)
 `K_Sˣ ∩ E = K_Sˣᵖ` for `E = IsGlobalField.IdeleGroup.artinSchreierSubgroup S n p`. Then every
@@ -1020,11 +992,8 @@ theorem IdeleGroup.exists_artinSchreierSymbol_eq (T : Finset (FinitePlace K)) (h
       ((LocalField.artinSchreierRange K p).addSubgroupOf V).index :=
     Nat.le_of_dvd (Nat.pos_of_ne_zero hV0) hdvd
   -- `Ψ` is onto
-  have hQ (c d : IdeleGroup K ⧸ (A ⊔ E)) : c * d = d * c := by
-    induction c using QuotientGroup.induction_on with | H c =>
-    induction d using QuotientGroup.induction_on with | H d =>
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, mul_comm c d]
-  obtain ⟨b, hb⟩ := AddMonoidHom.surjective_of_ker_le_of_card_le hQ Ψ hΨker hcard
+  obtain ⟨b, hb⟩ := AddMonoidHom.surjective_of_ker_le_of_card_le (fun c d ↦ mul_comm c d) Ψ
+    hΨker hcard
     (Additive.ofMul (QuotientGroup.lift (A ⊔ E) χ hχ))
   refine ⟨b, b.property, MonoidHom.ext fun x ↦ ?_⟩
   rw [← hΨ, hb, toMul_ofMul, QuotientGroup.lift_mk]
@@ -1126,38 +1095,17 @@ theorem IdeleClassGroup.index_norm_le_of_isCyclic_charP {K L : Type} [Field K] [
   have hker : (IdeleGroup.artinSchreierSymbol p a).ker ≤ H := by
     intro x hx
     by_contra hxH
-    -- `J_K / H` has exponent `p`: a character separates `x` from `H`
-    have hexpG (g : Additive (IdeleGroup K ⧸ H)) : p • g = 0 := by
-      induction g using Additive.rec with
-      | ofMul g =>
-        induction g using QuotientGroup.induction_on with
-        | H y =>
-          rw [← ofMul_pow, ← QuotientGroup.mk_pow, (QuotientGroup.eq_one_iff (y ^ p)).2 (hpowH y),
-            ofMul_one]
-    let _ : Module (ZMod p) (Additive (IdeleGroup K ⧸ H)) :=
-      AddCommGroup.zmodModule (n := p) (G := Additive (IdeleGroup K ⧸ H)) hexpG
-    have hx0 : Additive.ofMul (QuotientGroup.mk x : IdeleGroup K ⧸ H) ≠ 0 := by
-      rw [Ne, ← ofMul_one, Additive.ofMul.injective.eq_iff, QuotientGroup.eq_one_iff]
-      exact hxH
-    obtain ⟨φ, hφ⟩ : ∃ φ : Module.Dual (ZMod p) (Additive (IdeleGroup K ⧸ H)),
-        φ (Additive.ofMul (QuotientGroup.mk x)) ≠ 0 := by
-      by_contra! h0
-      exact hx0 ((Module.forall_dual_apply_eq_zero_iff (ZMod p) _).1 h0)
-    let χ : IdeleGroup K →* Multiplicative (ZMod p) :=
-      (AddMonoidHom.toMultiplicativeRight φ.toAddMonoidHom).comp (QuotientGroup.mk' H)
-    have hχH : H ≤ χ.ker := fun y hy ↦ by
-      rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-        (QuotientGroup.eq_one_iff y).2 hy, map_one]
+    -- `J_K / H` has exponent `p`: a character `χ` trivial on `H` separates `x` from `H`
+    obtain ⟨χ, hχH, hχx⟩ := Subgroup.exists_monoidHom_zmod_ne_one_of_notMem hpowH hxH
     have hχ : A ⊔ E ≤ χ.ker := (sup_le le_sup_right (hEN.trans le_sup_left)).trans hχH
     obtain ⟨b, -, hb⟩ := IdeleGroup.exists_artinSchreierSymbol_eq p T ⟨v₁, hv₁⟩ hnT hS hn hΔ χ hχ
     -- `b ∈ 𝔽_p a + ℘(K)`, so `χ(x) = [b, x) = c [a, x) = 0`
     obtain ⟨c, f, rfl⟩ := IdeleGroup.exists_eq_mul_add_pow_sub_of_range_norm_le_ker p hγ hgen
       (b := b) (by rw [hb]; exact le_sup_left.trans hχH)
-    have h1 : χ x = 1 := by
-      rw [← hb, IdeleGroup.artinSchreierSymbol_add, IdeleGroup.artinSchreierSymbol_pow_sub,
-        mul_one, ZMod.castHom_apply, ZMod.cast_eq_val, hnat, MonoidHom.pow_apply,
-        MonoidHom.mem_ker.1 hx, one_pow]
-    exact hφ (Multiplicative.ofAdd.injective h1)
+    refine hχx ?_
+    rw [← hb, IdeleGroup.artinSchreierSymbol_add, IdeleGroup.artinSchreierSymbol_pow_sub,
+      mul_one, ZMod.castHom_apply, ZMod.cast_eq_val, hnat, MonoidHom.pow_apply,
+      MonoidHom.mem_ker.1 hx, one_pow]
   -- `[C_K : N_{L/K} C_L] = [J_K : H] ≤ [J_K : ker [a, ·)] ≤ p`
   have hrange : H.map (QuotientGroup.mk' A) ≤ (IdeleClassGroup.norm K L).range := by
     rintro _ ⟨x, hx, rfl⟩

@@ -810,6 +810,34 @@ theorem higherUnitGroup_sup_le_ker_artinSchreierSymbol (k : ℕ) {a : K}
       simpa [Nat.card_eq_fintype_card, ZMod.card] using pow_card_eq_one' (x := z)
     rw [MonoidHom.mem_ker, powMonoidHom_apply, map_pow, hpow]
 
+/-- **A character group bounded by a quotient is reached**: a homomorphism
+`Ψ : V → Hom(Q, 𝔽_p)` to the characters of a finite commutative group `Q`, whose kernel lies in a
+subgroup `A` with `#Q ≤ [V : A]`, is onto: `#Hom(Q, 𝔽_p) ≤ #Q ≤ [V : A] ≤ [V : ker Ψ] = #range Ψ`
+(local-cft's `CommGroup.card_monoidHom_multiplicative_zmod_le`). (`Q` is a `Group` with a
+commutativity hypothesis, so that the lemma applies to quotients without unifying instances
+through their `CommGroup` structure.) (Not in NSW; standard. The counting of the local and the
+global Artin–Schreier dualities in the Artin–Schreier case of NSW (8.1.1).) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem _root_.AddMonoidHom.surjective_of_ker_le_of_card_le {V Q : Type*} [AddCommGroup V]
+    [Group Q] [Finite Q] (hQ : ∀ a b : Q, a * b = b * a) {p : ℕ} [NeZero p]
+    (Ψ : V →+ Additive (Q →* Multiplicative (ZMod p))) {A : AddSubgroup V} (hker : Ψ.ker ≤ A)
+    (hcard : Nat.card Q ≤ A.index) : Function.Surjective Ψ := by
+  let : CommGroup Q := { ‹Group Q› with mul_comm := hQ }
+  have : Finite (Q →* Multiplicative (ZMod p)) := Finite.of_injective _ DFunLike.coe_injective
+  have hΨfin : Ψ.ker.index ≠ 0 := by
+    rw [AddSubgroup.index_ker]
+    exact Nat.card_pos.ne'
+  have hrange : Nat.card Ψ.range = Nat.card (Additive (Q →* Multiplicative (ZMod p))) := by
+    refine le_antisymm (AddSubgroup.card_le_card_addGroup _) ?_
+    calc Nat.card (Additive (Q →* Multiplicative (ZMod p)))
+        = Nat.card (Q →* Multiplicative (ZMod p)) := Nat.card_congr Additive.toMul
+      _ ≤ Nat.card Q := CommGroup.card_monoidHom_multiplicative_zmod_le Q p
+      _ ≤ A.index := hcard
+      _ ≤ Ψ.ker.index :=
+        Nat.le_of_dvd (Nat.pos_of_ne_zero hΨfin) (AddSubgroup.index_dvd_of_le hker)
+      _ = Nat.card Ψ.range := AddSubgroup.index_ker Ψ
+  exact AddMonoidHom.range_eq_top.1 (AddSubgroup.eq_top_of_card_eq _ hrange)
+
 /-- **Local Artin–Schreier duality, level `k`**: for a nonarchimedean local field `K` of
 characteristic `p`, the pairing `𝓂_K^{-k} / (𝓂_K^{-k} ∩ ℘(K)) × Kˣ / U_K^{(k+1)} Kˣᵖ → 𝔽_p`,
 `(a, x) ↦ [a, x)`, of the local reciprocity map is perfect: the two groups have the same order,
@@ -817,7 +845,8 @@ and every character of `Kˣ / U_K^{(k+1)} Kˣᵖ` is a symbol `[a, ·)` with `a 
 `a ↦ [a, ·)` is injective modulo `℘(K)` (`LocalField.artinSchreierSymbol_eq_one_iff`, the local
 reciprocity map having dense image), so `[𝓂_K^{-k} : 𝓂_K^{-k} ∩ ℘(K)]` is at most the number of
 characters, which is at most `[Kˣ : U_K^{(k+1)} Kˣᵖ]`, which is at most
-`[𝓂_K^{-k} : 𝓂_K^{-k} ∩ ℘(K)]` (local-cft's `LocalField.index_higherUnitGroup_sup_le`). (Not in
+`[𝓂_K^{-k} : 𝓂_K^{-k} ∩ ℘(K)]` (local-cft's `LocalField.index_higherUnitGroup_sup_le`); so the map
+is onto (`AddMonoidHom.surjective_of_ker_le_of_card_le`). (Not in
 NSW; the counting inside local-cft's
 `LocalField.containsNormSubgroup_of_index_eq_charP_of_denseRange`, stated as a lemma: the local
 input of the Artin–Schreier case of NSW (8.1.1). Dependency-change candidate for local-cft.) -/
@@ -882,24 +911,48 @@ theorem index_higherUnitGroup_sup_eq_relIndex_and_exists_eq (k : ℕ) :
   have hBidx : B.index = Nat.card (Kˣ ⧸ B) := (Subgroup.index_eq_card B)
   refine ⟨le_antisymm hBle (hlow.trans (hchain.trans hBidx.ge)), fun χ ↦ ?_⟩
   -- `Ψ` is onto
-  have hrange : Nat.card Ψ.range = Nat.card (Additive (Kˣ ⧸ B →* Multiplicative (ZMod p))) := by
-    refine le_antisymm (AddSubgroup.card_le_card_addGroup _) ?_
-    calc Nat.card (Additive (Kˣ ⧸ B →* Multiplicative (ZMod p)))
-        = Nat.card (Kˣ ⧸ B →* Multiplicative (ZMod p)) := Nat.card_congr Additive.toMul
-      _ ≤ Nat.card (Kˣ ⧸ B) := CommGroup.card_monoidHom_multiplicative_zmod_le (Kˣ ⧸ B) p
-      _ = B.index := hBidx.symm
-      _ ≤ A.relIndex V := hBle
-      _ ≤ Nat.card Ψ.range := hlow
-  have hsurj : Function.Surjective Ψ :=
-    AddMonoidHom.range_eq_top.1 (AddSubgroup.eq_top_of_card_eq _ hrange)
-  obtain ⟨a, ha⟩ := hsurj (Additive.ofMul χ)
+  obtain ⟨a, ha⟩ := AddMonoidHom.surjective_of_ker_le_of_card_le (fun c d ↦ mul_comm c d) Ψ
+    hΨker (hBidx.symm.trans_le hBle) (Additive.ofMul χ)
   refine ⟨a, a.property, fun x ↦ ?_⟩
   rw [← hΨ, ha, toMul_ofMul]
+
+/-- **Characters to `𝔽_p` separate the points of an elementary abelian quotient**: in a
+commutative group `G`, if a subgroup `H` contains every `p`-th power (`p` prime), every `x ∉ H`
+has a character `χ : G → 𝔽_p` trivial on `H` with `χ x ≠ 0`: `G / H` is an `𝔽_p`-vector space
+(`AddCommGroup.zmodModule`) whose dual separates points (`Module.forall_dual_apply_eq_zero_iff`).
+(Not in NSW; standard. Used by the local and the global Artin–Schreier dualities in the
+Artin–Schreier case of NSW (8.1.1).) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem _root_.Subgroup.exists_monoidHom_zmod_ne_one_of_notMem {G : Type*} [CommGroup G] {p : ℕ}
+    [Fact p.Prime] {H : Subgroup G} (hH : ∀ g : G, g ^ p ∈ H) {x : G} (hx : x ∉ H) :
+    ∃ χ : G →* Multiplicative (ZMod p), H ≤ χ.ker ∧ χ x ≠ 1 := by
+  -- `G / H` has exponent `p`, so it is an `𝔽_p`-vector space whose dual separates points
+  have hexp (g : Additive (G ⧸ H)) : p • g = 0 := by
+    induction g using Additive.rec with
+    | ofMul g =>
+      induction g using QuotientGroup.induction_on with
+      | H y =>
+        rw [← ofMul_pow, ← QuotientGroup.mk_pow, (QuotientGroup.eq_one_iff (y ^ p)).2 (hH y),
+          ofMul_one]
+  let _ : Module (ZMod p) (Additive (G ⧸ H)) :=
+    AddCommGroup.zmodModule (n := p) (G := Additive (G ⧸ H)) hexp
+  have hx0 : Additive.ofMul (QuotientGroup.mk x : G ⧸ H) ≠ 0 := by
+    rw [Ne, ← ofMul_one, Additive.ofMul.injective.eq_iff, QuotientGroup.eq_one_iff]
+    exact hx
+  obtain ⟨φ, hφ⟩ : ∃ φ : Module.Dual (ZMod p) (Additive (G ⧸ H)),
+      φ (Additive.ofMul (QuotientGroup.mk x)) ≠ 0 := by
+    by_contra! h0
+    exact hx0 ((Module.forall_dual_apply_eq_zero_iff (ZMod p) _).1 h0)
+  refine ⟨(AddMonoidHom.toMultiplicativeRight φ.toAddMonoidHom).comp (QuotientGroup.mk' H),
+    fun y hy ↦ ?_, fun h ↦ hφ (Multiplicative.ofAdd.injective h)⟩
+  rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
+    (QuotientGroup.eq_one_iff y).2 hy, map_one]
 
 /-- **The orthogonal of the classes of conductor at most `k + 1`**: `x ∈ U_K^{(k+1)} Kˣᵖ` iff
 `[a, x) = 0` for every `a ∈ 𝓂_K^{-k}`. One direction is
 `LocalField.higherUnitGroup_sup_le_ker_artinSchreierSymbol`; conversely, `Kˣ / U_K^{(k+1)} Kˣᵖ` has
-exponent `p`, so its characters to `𝔽_p` separate points, and each of them is a symbol
+exponent `p`, so its characters to `𝔽_p` separate points
+(`Subgroup.exists_monoidHom_zmod_ne_one_of_notMem`), and each of them is a symbol
 (`LocalField.index_higherUnitGroup_sup_eq_relIndex_and_exists_eq`). (Not in NSW; local
 Artin–Schreier duality, the form used in the Artin–Schreier case of NSW (8.1.1).) -/
 -- blueprint: thm:second-inequality-artin-schreier
@@ -909,29 +962,12 @@ theorem mem_higherUnitGroup_sup_iff (k : ℕ) (x : Kˣ) :
   set B := higherUnitGroup K (k + 1) ⊔ (powMonoidHom p : Kˣ →* Kˣ).range
   refine ⟨fun hx a ha ↦ higherUnitGroup_sup_le_ker_artinSchreierSymbol K p k ha hx, fun h ↦ ?_⟩
   by_contra hx
-  -- `Kˣ / B` has exponent `p`, so it is an `𝔽_p`-vector space whose dual separates points
-  have hexp (g : Additive (Kˣ ⧸ B)) : p • g = 0 := by
-    induction g using Additive.rec with
-    | ofMul g =>
-      induction g using QuotientGroup.induction_on with
-      | H y =>
-        have hy : y ^ p ∈ B := Subgroup.mem_sup_right (MonoidHom.mem_range.2 ⟨y, rfl⟩)
-        rw [← ofMul_pow, ← QuotientGroup.mk_pow, (QuotientGroup.eq_one_iff (y ^ p)).2 hy,
-          ofMul_one]
-  let _ : Module (ZMod p) (Additive (Kˣ ⧸ B)) :=
-    AddCommGroup.zmodModule (n := p) (G := Additive (Kˣ ⧸ B)) hexp
-  have hx0 : Additive.ofMul (QuotientGroup.mk x : Kˣ ⧸ B) ≠ 0 := by
-    rw [Ne, ← ofMul_one, Additive.ofMul.injective.eq_iff, QuotientGroup.eq_one_iff]
-    exact hx
-  obtain ⟨φ, hφ⟩ : ∃ φ : Module.Dual (ZMod p) (Additive (Kˣ ⧸ B)),
-      φ (Additive.ofMul (QuotientGroup.mk x)) ≠ 0 := by
-    by_contra! h0
-    exact hx0 ((Module.forall_dual_apply_eq_zero_iff (ZMod p) _).1 h0)
+  -- a character of `Kˣ / B` separates `x` from `B`; it is a symbol `[a, ·)`, `a ∈ 𝓂_K^{-k}`
+  obtain ⟨χ, hχB, hχx⟩ := Subgroup.exists_monoidHom_zmod_ne_one_of_notMem
+    (fun y ↦ Subgroup.mem_sup_right (MonoidHom.mem_range.2 ⟨y, rfl⟩)) hx
   obtain ⟨a, ha, hax⟩ := (index_higherUnitGroup_sup_eq_relIndex_and_exists_eq K p k).2
-    (AddMonoidHom.toMultiplicativeRight φ.toAddMonoidHom)
-  refine hφ ?_
-  have := (h a ha).symm.trans (hax x)
-  exact Multiplicative.ofAdd.injective (by simpa using this.symm)
+    (QuotientGroup.lift B χ hχB)
+  exact hχx ((hax x).symm.trans (h a ha))
 
 
 /-- The pole subgroups increase: `𝓂_K^{-j} ≤ 𝓂_K^{-k}` for `j ≤ k`. (Not in NSW; bookkeeping for
