@@ -1846,6 +1846,72 @@ theorem Place.range_powMonoidHom_le_range_unitsMap_norm [IsGlobalField K] {L : T
     rintro _ ⟨y, rfl⟩
     exact key y
 
+/-- **The index of `Kˣ E` through a subgroup of `S`-idèles**: let `S` be a finite set of places
+with `J_K = Kˣ J_{K,S}`, let `n ≠ 0`, and let `E ≤ J_{K,S}` be a subgroup whose global elements
+are the `n`-th powers of the `S`-units, `K_Sˣ ∩ E = K_Sˣⁿ`. Then `[J_K : Kˣ E] · [K_Sˣ : K_Sˣⁿ]`
+divides `[J_{K,S} : E]`. As `J_K = Kˣ J_{K,S}`, `[J_K : Kˣ E] = [J_{K,S} : J_{K,S} ∩ Kˣ E]`, which
+divides `[J_{K,S} : E K_Sˣ]` (`Kˣ ∩ J_{K,S} = K_Sˣ`, `IdeleGroup.unitEmbedding_mem_sIdeles_iff`);
+and `[J_{K,S} : E] = [J_{K,S} : E K_Sˣ] · [K_Sˣ : K_Sˣ ∩ E]`, with `K_Sˣ ∩ E = K_Sˣⁿ` of index
+`[K_Sˣ : K_Sˣⁿ]` (an `S`-unit which is an `n`-th power in `Kˣ` is the `n`-th power of an `S`-unit,
+`pow_mem_sUnits_iff`). (Proof of NSW (8.1.1), not in NSW: the index computation of Chevalley's
+argument, shared by the Kummer case (`IdeleClassGroup.index_range_norm_mul_pow_dvd_relIndex`,
+with `[K_Sˣ : K_Sˣⁿ] = n^{#S}`) and the Artin–Schreier case of
+`thm:second-inequality-artin-schreier` (with `[K_Sˣ : K_Sˣᵖ] = p^{#S - 1}` in characteristic `p`).)
+-/
+-- blueprint: thm:kummer-norm-group
+theorem IdeleGroup.index_sup_mul_index_range_powMonoidHom_dvd_relIndex [IsGlobalField K] (n : ℕ)
+    [NeZero n] (S : Finset (Place K))
+    (hS : IdeleGroup.principalSubgroup K ⊔ IdeleGroup.sIdeles K S = ⊤)
+    {E : Subgroup (IdeleGroup K)} (hEJ : E ≤ IdeleGroup.sIdeles K S)
+    (hEU : sUnits K S ⊓ E.comap (IdeleGroup.unitEmbedding K) = (sUnits K S).map (powMonoidHom n)) :
+    (IdeleGroup.principalSubgroup K ⊔ E).index *
+        (powMonoidHom n : sUnits K S →* sUnits K S).range.index ∣
+      E.relIndex (IdeleGroup.sIdeles K S) := by
+  set P := (powMonoidHom n : Kˣ →* Kˣ).range
+  set A := IdeleGroup.principalSubgroup K
+  set J := IdeleGroup.sIdeles K S
+  set Q := (powMonoidHom n : sUnits K S →* sUnits K S).range
+  -- `Kˣ ∩ J_{K,S} = K_Sˣ`
+  have hAJ : A ⊓ J = (sUnits K S).map (IdeleGroup.unitEmbedding K) := by
+    ext x
+    constructor
+    · rintro ⟨⟨y, rfl⟩, hy⟩
+      exact ⟨y, (IdeleGroup.unitEmbedding_mem_sIdeles_iff K S y).1 hy, rfl⟩
+    · rintro ⟨y, hy, rfl⟩
+      exact ⟨⟨y, rfl⟩, (IdeleGroup.unitEmbedding_mem_sIdeles_iff K S y).2 hy⟩
+  -- `[K_Sˣ : K_Sˣ ∩ E] = [K_Sˣ : K_Sˣⁿ]`
+  have hpow : (sUnits K S).map (powMonoidHom n) = sUnits K S ⊓ P := by
+    ext x
+    constructor
+    · rintro ⟨y, hy, rfl⟩
+      exact ⟨pow_mem hy n, y, rfl⟩
+    · rintro ⟨hx, y, rfl⟩
+      exact ⟨y, (pow_mem_sUnits_iff (NeZero.ne n)).1 hx, rfl⟩
+  have hPS : P.relIndex (sUnits K S) = Q.index := by
+    have h : P.subgroupOf (sUnits K S) = Q := by
+      ext ⟨u, hu⟩
+      simp only [Subgroup.mem_subgroupOf, MonoidHom.mem_range, powMonoidHom_apply, P, Q]
+      exact ⟨fun ⟨y, hy⟩ ↦ ⟨⟨y, (pow_mem_sUnits_iff (NeZero.ne n)).1 (hy ▸ hu)⟩, Subtype.ext hy⟩,
+        fun ⟨y, hy⟩ ↦ ⟨y, congrArg Subtype.val hy⟩⟩
+    rw [Subgroup.relIndex, h]
+  have h1 : E.relIndex (A ⊓ J) = Q.index := by
+    rw [hAJ, ← Subgroup.relIndex_comap, ← Subgroup.inf_relIndex_left, hEU, hpow,
+      Subgroup.inf_relIndex_left, hPS]
+  -- `[J_{K,S} : E] = [J_{K,S} : E K_Sˣ] · [K_Sˣ : K_Sˣⁿ]`
+  have h2 : E.relIndex J = (E ⊔ (A ⊓ J)).relIndex J * Q.index := by
+    have h := Subgroup.relIndex_mul_relIndex E (E ⊔ (A ⊓ J)) J le_sup_left
+      (sup_le hEJ inf_le_right)
+    rw [Subgroup.relIndex_sup_left, h1] at h
+    rw [← h, mul_comm]
+  -- `[J_K : Kˣ E] = [J_{K,S} : J_{K,S} ∩ Kˣ E]`, as `J_K = Kˣ J_{K,S}`
+  have h3 : (A ⊔ E).index = (A ⊔ E).relIndex J := by
+    have hJ : J ⊔ (A ⊔ E) = ⊤ := eq_top_iff.2 (hS ▸ sup_le (le_sup_left.trans le_sup_right)
+      le_sup_left)
+    rw [← Subgroup.relIndex_top_right, ← hJ, Subgroup.relIndex_sup_right]
+  rw [h2, h3]
+  exact mul_dvd_mul_right (Subgroup.relIndex_dvd_of_le_left J
+    (sup_le le_sup_right (inf_le_left.trans le_sup_left))) _
+
 /-- **The norm index through a subgroup of `S`-idèles**: let `S ⊇ S_∞` be a finite nonempty set of
 places with `J_K = Kˣ J_{K,S}`, let `μ_n ⊆ K`, and let `E ≤ J_{K,S}` be a subgroup of idèlic norms
 from `L` whose global elements are the `n`-th powers of the `S`-units, `K_Sˣ ∩ E = K_Sˣⁿ`. Then
@@ -1853,8 +1919,9 @@ from `L` whose global elements are the `n`-th powers of the `S`-units, `K_Sˣ �
 in `N_{L/K} C_L`, and its index `[J_K : E Kˣ] = [J_{K,S} : J_{K,S} ∩ E Kˣ]` (`J_K = Kˣ J_{K,S}`)
 divides `[J_{K,S} : E K_Sˣ]` (`Kˣ ∩ J_{K,S} = K_Sˣ`, `IdeleGroup.unitEmbedding_mem_sIdeles_iff`);
 and `[J_{K,S} : E] = [J_{K,S} : E K_Sˣ] · [K_Sˣ : K_Sˣ ∩ E]` with
-`[K_Sˣ : K_Sˣⁿ] = n^{#S}` (`index_range_powMonoidHom_sUnits`). (Proof of NSW (8.1.1), not in NSW:
-the index computation of Chevalley's argument, shared by `index_le_of_kummer` (`E = E_S`) and
+`[K_Sˣ : K_Sˣⁿ] = n^{#S}` (`index_range_powMonoidHom_sUnits`); the count without the norms is
+`IdeleGroup.index_sup_mul_index_range_powMonoidHom_dvd_relIndex`. (Proof of NSW (8.1.1), not in
+NSW: the index computation of Chevalley's argument, shared by `index_le_of_kummer` (`E = E_S`) and
 `index_norm_le_of_isChevalleyPlaces` (Chevalley's core subgroup `D`, with `S ∪ S'` for `S`).) -/
 -- blueprint: thm:kummer-norm-group
 theorem IdeleClassGroup.index_range_norm_mul_pow_dvd_relIndex [IsGlobalField K] {L : Type}
@@ -1866,59 +1933,23 @@ theorem IdeleClassGroup.index_range_norm_mul_pow_dvd_relIndex [IsGlobalField K] 
     (hEU : sUnits K S ⊓ E.comap (IdeleGroup.unitEmbedding K) = (sUnits K S).map (powMonoidHom n)) :
     (IdeleClassGroup.norm K L).range.index * n ^ S.card ∣
       E.relIndex (IdeleGroup.sIdeles K S) := by
-  set P := (powMonoidHom n : Kˣ →* Kˣ).range
   set A := IdeleGroup.principalSubgroup K
-  set J := IdeleGroup.sIdeles K S
-  -- `Kˣ ∩ J_{K,S} = K_Sˣ`
-  have hAJ : A ⊓ J = (sUnits K S).map (IdeleGroup.unitEmbedding K) := by
-    ext x
-    constructor
-    · rintro ⟨⟨y, rfl⟩, hy⟩
-      exact ⟨y, (IdeleGroup.unitEmbedding_mem_sIdeles_iff K S y).1 hy, rfl⟩
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨⟨y, rfl⟩, (IdeleGroup.unitEmbedding_mem_sIdeles_iff K S y).2 hy⟩
-  -- `[K_Sˣ : K_Sˣ ∩ E] = [K_Sˣ : K_Sˣⁿ] = n^{#S}`
-  have hpow : (sUnits K S).map (powMonoidHom n) = sUnits K S ⊓ P := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨pow_mem hy n, y, rfl⟩
-    · rintro ⟨hx, y, rfl⟩
-      exact ⟨y, (pow_mem_sUnits_iff (NeZero.ne n)).1 hx, rfl⟩
-  have hPS : P.relIndex (sUnits K S) = n ^ S.card := by
-    have h : P.subgroupOf (sUnits K S) = (powMonoidHom n : sUnits K S →* sUnits K S).range := by
-      ext ⟨u, hu⟩
-      simp only [Subgroup.mem_subgroupOf, MonoidHom.mem_range, powMonoidHom_apply, P]
-      exact ⟨fun ⟨y, hy⟩ ↦ ⟨⟨y, (pow_mem_sUnits_iff (NeZero.ne n)).1 (hy ▸ hu)⟩, Subtype.ext hy⟩,
-        fun ⟨y, hy⟩ ↦ ⟨y, congrArg Subtype.val hy⟩⟩
-    rw [Subgroup.relIndex, h, index_range_powMonoidHom_sUnits K n S hS₁ hS₂]
-  have h1 : E.relIndex (A ⊓ J) = n ^ S.card := by
-    rw [hAJ, ← Subgroup.relIndex_comap, ← Subgroup.inf_relIndex_left, hEU, hpow,
-      Subgroup.inf_relIndex_left, hPS]
-  -- `[J_{K,S} : E] = [J_{K,S} : E K_Sˣ] · n^{#S}`
-  have h2 : E.relIndex J = (E ⊔ (A ⊓ J)).relIndex J * n ^ S.card := by
-    have h := Subgroup.relIndex_mul_relIndex E (E ⊔ (A ⊓ J)) J le_sup_left
-      (sup_le hEJ inf_le_right)
-    rw [Subgroup.relIndex_sup_left, h1] at h
-    rw [← h, mul_comm]
-  -- `[C_K : E Kˣ / Kˣ] = [J_K : E Kˣ] = [J_{K,S} : J_{K,S} ∩ E Kˣ]`, as `J_K = Kˣ J_{K,S}`
-  have h3 : ((E ⊔ A).map (QuotientGroup.mk' A)).index = (E ⊔ A).relIndex J := by
-    have hJ : J ⊔ (E ⊔ A) = ⊤ := eq_top_iff.2 (hS ▸
-      sup_le (le_sup_right.trans le_sup_right) le_sup_left)
-    rw [Subgroup.index_map_eq _ (QuotientGroup.mk'_surjective A)
-      (by rw [QuotientGroup.ker_mk']; exact le_sup_right), ← Subgroup.relIndex_top_right, ← hJ,
-      Subgroup.relIndex_sup_right]
+  -- `[J_K : Kˣ E] · n^{#S}` divides `[J_{K,S} : E]`
+  have h := IdeleGroup.index_sup_mul_index_range_powMonoidHom_dvd_relIndex K n S hS hEJ hEU
+  rw [index_range_powMonoidHom_sUnits K n S hS₁ hS₂] at h
+  -- `[C_K : E Kˣ / Kˣ] = [J_K : Kˣ E]`
+  have h3 : ((A ⊔ E).map (QuotientGroup.mk' A)).index = (A ⊔ E).index :=
+    Subgroup.index_map_eq _ (QuotientGroup.mk'_surjective A)
+      (by rw [QuotientGroup.ker_mk']; exact le_sup_left)
   -- `E Kˣ / Kˣ ≤ N_{L/K} C_L`
-  have h4 : (E ⊔ A).map (QuotientGroup.mk' A) ≤ (IdeleClassGroup.norm K L).range := by
+  have h4 : (A ⊔ E).map (QuotientGroup.mk' A) ≤ (IdeleClassGroup.norm K L).range := by
     rintro _ ⟨x, hx, rfl⟩
-    obtain ⟨e, he, a, ha, rfl⟩ := Subgroup.mem_sup.1 hx
+    obtain ⟨a, ha, e, he, rfl⟩ := Subgroup.mem_sup.1 hx
     obtain ⟨γ, hγ⟩ := hEN he
     refine ⟨QuotientGroup.mk γ, ?_⟩
-    rw [IdeleClassGroup.norm, QuotientGroup.map_mk, hγ, QuotientGroup.mk'_apply,
+    rw [IdeleClassGroup.norm, QuotientGroup.map_mk, hγ, QuotientGroup.mk'_apply, mul_comm,
       QuotientGroup.mk_mul_of_mem e ha]
-  rw [h2]
-  exact mul_dvd_mul_right ((Subgroup.index_dvd_of_le h4).trans
-    (h3 ▸ Subgroup.relIndex_dvd_of_le_left J (sup_le_sup_left inf_le_left E))) _
+  exact (mul_dvd_mul_right ((Subgroup.index_dvd_of_le h4).trans h3.dvd) _).trans h
 
 /-- **The norm index of the full Kummer extension**: `E_S ⊆ N_{T/K} J_T` and
 `[C_K : N_{T/K} C_T] ≤ [J_K : Kˣ E_S] = p^s = [T : K]`. (Proof of NSW (8.1.1), not in NSW; hard node

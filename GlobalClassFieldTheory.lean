@@ -65,6 +65,7 @@ public import GlobalClassFieldTheory.SecondInequality.ArtinSchreierCount
 public import GlobalClassFieldTheory.SecondInequality.ArtinSchreierNorm
 public import GlobalClassFieldTheory.SecondInequality.ArtinSchreierReciprocity
 public import GlobalClassFieldTheory.SecondInequality.ArtinSchreierSymbol
+public import GlobalClassFieldTheory.SecondInequality.ArtinSchreierUnits
 public import GlobalClassFieldTheory.SecondInequality.Basic
 public import GlobalClassFieldTheory.SecondInequality.Chevalley
 public import GlobalClassFieldTheory.SecondInequality.KummerTheory

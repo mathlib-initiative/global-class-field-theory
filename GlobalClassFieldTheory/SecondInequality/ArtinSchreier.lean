@@ -8,6 +8,8 @@ module
 public import GlobalClassFieldTheory.SecondInequality.Chevalley
 public import GlobalClassFieldTheory.SecondInequality.ArtinSchreierSymbol
 public import GlobalClassFieldTheory.SecondInequality.ArtinSchreierCount
+public import GlobalClassFieldTheory.SecondInequality.ArtinSchreierReciprocity
+public import GlobalClassFieldTheory.SecondInequality.ArtinSchreierUnits
 
 /-!
 # The second inequality, Artin–Schreier case
@@ -202,6 +204,88 @@ theorem exists_eq_mul_add_pow_sub_of_pow_sub_eq (K L : Type*) [Field K] [Field L
   have h1 : (e - c' * γ) ^ p = e ^ p - c' ^ p * γ ^ p := by rw [sub_pow_char, mul_pow]
   linear_combination -h1 + γ ^ p * hcp
 
+namespace LocalField
+
+open Polynomial IntermediateField
+
+/-- **The kernel of an Artin–Schreier symbol is the norm group**: for a finite Galois extension
+`E = F⟮γ⟯` of a nonarchimedean local field `F` of characteristic `p` with `γ ^ p - γ = a ∈ F`, every
+`x ∈ Fˣ` with `[a, x) = 0` is a norm from `E`. If `a ∈ ℘(F)`, then `γ ∈ F` and `E = F`. Otherwise
+`[E : F] = p` (`X ^ p - X - a` is irreducible, local-cft's `irreducible_X_pow_sub_X_sub_C`), so
+`[Fˣ : N(Eˣ)] ≤ #Gal(E/F)ᵃᵇ ≤ p` (local-cft's `normResidueMulEquiv`); the symbol `[a, ·)` is
+nontrivial (`LocalField.artinSchreierSymbol_eq_one_iff`), so its kernel has index `p`, and it kills
+the norms (`LocalField.artinSchreierSymbol_apply_norm_eq_one_of_pow_sub_eq`), so the two subgroups
+agree. (Not in NSW; the local norm criterion of the Artin–Schreier case of NSW (8.1.1), the
+Artin–Schreier analogue of the Kummer criterion. Dependency-change candidate for local-cft.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem mem_range_norm_of_artinSchreierSymbol_eq_one (F : Type) [Field F] [ValuativeRel F]
+    [TopologicalSpace F] [IsNonarchimedeanLocalField F] (p : ℕ) [Fact p.Prime] [CharP F p]
+    (E : Type) [Field E] [Algebra F E] [FiniteDimensional F E] [IsGalois F E] {a : F} {γ : E}
+    (hγ : γ ^ p - γ = algebraMap F E a) (hgen : F⟮γ⟯ = ⊤) {x : Fˣ}
+    (hx : artinSchreierSymbol p (localReciprocityMap F) a x = 1) :
+    x ∈ (Units.map (Algebra.norm F : E →* F)).range := by
+  have hp := (Fact.out : p.Prime)
+  have : CharP E p := charP_of_injective_algebraMap (algebraMap F E).injective p
+  set N := (Units.map (Algebra.norm F : E →* F)).range
+  by_cases ha : ∃ e : F, e ^ p - e = a
+  · -- `a ∈ ℘(F)`: `γ ∈ F`, so `E = F`
+    obtain ⟨e, he⟩ := ha
+    have hγe : γ ^ p - γ = algebraMap F E e ^ p - algebraMap F E e := by
+      rw [hγ, ← he, map_sub, map_pow]
+    obtain ⟨i, hi⟩ := CharP.exists_castHom_eq_sub_of_pow_sub_eq p hγe
+    have hmem : γ ∈ (⊥ : IntermediateField F E) := by
+      rw [← sub_add_cancel γ (algebraMap F E e), ← hi, ← map_zmodCastHom p (algebraMap F E)]
+      exact add_mem (IntermediateField.algebraMap_mem _ _) (IntermediateField.algebraMap_mem _ _)
+    have h1 : Module.finrank F E = 1 := by
+      rw [← IntermediateField.finrank_top', ← hgen, (adjoin_simple_eq_bot_iff).2 hmem,
+        IntermediateField.finrank_bot]
+    rw [show N = ⊤ from Algebra.range_unitsMap_norm_eq_top_of_finrank_eq_one h1]
+    exact Subgroup.mem_top x
+  push Not at ha
+  -- `[E : F] = p`
+  have hf0 : aeval γ (X ^ p - X - C a : F[X]) = 0 := by
+    simp only [map_sub, map_pow, aeval_X, aeval_C]
+    rw [hγ, sub_self]
+  have hint : IsIntegral F γ := ⟨_, monic_X_pow_sub_X_sub_C p a, by rwa [← aeval_def]⟩
+  have hmin : minpoly F γ = X ^ p - X - C a := (minpoly.eq_of_irreducible_of_monic
+    (irreducible_X_pow_sub_X_sub_C p ha) hf0 (monic_X_pow_sub_X_sub_C p a)).symm
+  have hdeg : Module.finrank F E = p := by
+    rw [← IntermediateField.finrank_top', ← hgen, IntermediateField.adjoin.finrank hint, hmin,
+      natDegree_X_pow_sub_X_sub_C]
+  -- `[Fˣ : N] ≤ #Gal(E/F)ᵃᵇ ≤ p`
+  have hN : N.index ≤ p := by
+    rw [Subgroup.index, Nat.card_congr (normResidueMulEquiv F E).toEquiv,
+      ← hdeg, ← IsGalois.card_aut_eq_finrank]
+    exact Nat.card_le_card_of_surjective _ (Group.Abelianization.surjective_of _)
+  -- the kernel of the symbol has index `p`
+  set χ := artinSchreierSymbol p (localReciprocityMap F) a
+  have hχ : χ ≠ 1 := fun h ↦ by
+    obtain ⟨b, hb⟩ :=
+      (artinSchreierSymbol_eq_one_iff p _ (denseRange_localReciprocityMap F) a).1 h
+    exact ha b hb
+  have hcardZ : Nat.card (Multiplicative (ZMod p)) = p := by
+    rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
+  have : Fact (Nat.card (Multiplicative (ZMod p))).Prime := ⟨by rw [hcardZ]; exact hp⟩
+  have hker : χ.ker.index = p := by
+    rw [Subgroup.index_ker]
+    rcases Subgroup.eq_bot_or_eq_top_of_prime_card χ.range with h | h
+    · exact absurd (MonoidHom.range_eq_bot_iff.1 h) hχ
+    · rw [h, Subgroup.card_top, hcardZ]
+  -- `N ≤ ker χ` (norms are killed), and both have index `p`
+  have hNle : N ≤ χ.ker := by
+    rintro _ ⟨z, rfl⟩
+    exact artinSchreierSymbol_apply_norm_eq_one_of_pow_sub_eq F p E hγ z
+  have hNidx : N.index = p := le_antisymm hN (hker ▸ Nat.le_of_dvd
+    (Nat.pos_of_ne_zero (by
+      rw [Subgroup.index, Nat.card_congr (normResidueMulEquiv F E).toEquiv]
+      exact Nat.card_pos.ne')) (Subgroup.index_dvd_of_le hNle))
+  have h1 := Subgroup.relIndex_mul_index hNle
+  rw [hker, hNidx] at h1
+  have h2 : N.relIndex χ.ker = 1 := Nat.eq_of_mul_eq_mul_right hp.pos (h1.trans (one_mul p).symm)
+  exact Subgroup.relIndex_eq_one.1 h2 hx
+
+end LocalField
+
 namespace IsGlobalField
 
 open Polynomial IntermediateField ValuativeRel
@@ -344,13 +428,757 @@ theorem exists_pow_sub_eq_of_sup_sIdeles_eq_top [IsGlobalField K] (p : ℕ) [Fac
 
 end ArtinSchreier
 
+section IdelicSymbol
+
+/-! ### The idèlic Artin–Schreier symbol and the duality of Step 5 -/
+
+variable {K : Type} [Field K] [IsGlobalField K]
+
+/-- The local conditions `B_v = U_v^{(n(v)+1)} K_vˣᵖ ≤ K_vˣ` at the finite places `v`, and no
+condition (`⊤`) at the infinite places. (Not in NSW; the local factors of the subgroup `E` of
+Step 5 of the Artin–Schreier case of NSW (8.1.1).) -/
+-- blueprint: thm:second-inequality-artin-schreier
+noncomputable def Place.higherUnitGroupSupPow (n : FinitePlace K → ℕ) (p : ℕ) :
+    (v : Place K) → Subgroup (v.completion)ˣ
+  | .inl v => LocalField.higherUnitGroup v.completion (n v + 1) ⊔
+      (powMonoidHom p : (v.completion)ˣ →* (v.completion)ˣ).range
+  | .inr _ => ⊤
+
+/-- The subgroup `E = {x ∈ J_{K,S} : x_v ∈ U_v^{(n(v)+1)} K_vˣᵖ for v ∈ S}` of `J_K`: the
+`S`-idèles whose components at the finite places of `S` lie in
+`IsGlobalField.Place.higherUnitGroupSupPow`. (Not in NSW; the subgroup of norms of Step 5 of the
+Artin–Schreier case of NSW (8.1.1), the analogue of Chevalley's `E_S`.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+noncomputable def IdeleGroup.artinSchreierSubgroup (S : Finset (Place K)) (n : FinitePlace K → ℕ)
+    (p : ℕ) : Subgroup (IdeleGroup K) :=
+  (⨅ (v : Place K) (_ : v ∈ S),
+      (Place.higherUnitGroupSupPow n p v).comap (IdeleGroup.component K v)) ⊓
+    IdeleGroup.sIdeles K S
+
+/-- The component at a finite place `v ∈ S` of an element of
+`IsGlobalField.IdeleGroup.artinSchreierSubgroup S n p` lies in `U_v^{(n(v)+1)} K_vˣᵖ`. (Not in NSW;
+bookkeeping.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem IdeleGroup.component_mem_of_mem_artinSchreierSubgroup {S : Finset (Place K)}
+    {n : FinitePlace K → ℕ} {p : ℕ} {x : IdeleGroup K}
+    (hx : x ∈ IdeleGroup.artinSchreierSubgroup S n p) {v : FinitePlace K} (hv : Sum.inl v ∈ S) :
+    IdeleGroup.component K (Sum.inl v) x ∈ LocalField.higherUnitGroup v.completion (n v + 1) ⊔
+      (powMonoidHom p : (v.completion)ˣ →* (v.completion)ˣ).range :=
+  Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 (Subgroup.mem_inf.1 hx).1 (Sum.inl v)) hv
+
+/-- The component at a place `v` of the principal idèle of `x ∈ Kˣ` is the image of `x` in
+`K_vˣ`. (Not in NSW; bookkeeping, true by definition.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem IdeleGroup.component_unitEmbedding (v : Place K) (x : Kˣ) :
+    IdeleGroup.component K v (IdeleGroup.unitEmbedding K x) =
+      Units.map (algebraMap K v.completion : K →* v.completion) x :=
+  rfl
+
+variable (p : ℕ) [Fact p.Prime] [CharP K p]
+
+/-- The **local Artin–Schreier symbol on `K_vˣ`**: `[b, y)_v ∈ 𝔽_p` at a finite place `v` of a
+global field of characteristic `p`, for `b ∈ K` and `y ∈ K_vˣ` — local-cft's symbol
+`χ_b(rec_{K_v}(y))` of the local reciprocity map of the completion. Its restriction to `Kˣ` is
+`IsGlobalField.FinitePlace.artinSchreierSymbol`
+(`IsGlobalField.FinitePlace.unitsArtinSchreierSymbol_units_map`). (Not in NSW; the local factors
+of the idèlic symbol of Step 5 of the Artin–Schreier case of NSW (8.1.1).) -/
+-- blueprint: thm:second-inequality-artin-schreier
+noncomputable def FinitePlace.unitsArtinSchreierSymbol (v : FinitePlace K) (b : K)
+    (y : (v.completion)ˣ) : ZMod p :=
+  haveI := v.charP_completion p
+  Multiplicative.toAdd (LocalField.artinSchreierSymbol p
+    (LocalField.localReciprocityMap v.completion) (algebraMap K v.completion b) y)
+
+/-- The symbol on `K_vˣ` restricts to `IsGlobalField.FinitePlace.artinSchreierSymbol` on `Kˣ`.
+(Not in NSW; bookkeeping, true by definition.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem FinitePlace.unitsArtinSchreierSymbol_units_map (v : FinitePlace K) (b : K) (x : Kˣ) :
+    v.unitsArtinSchreierSymbol p b (Units.map (algebraMap K v.completion : K →* v.completion) x) =
+      v.artinSchreierSymbol p b x :=
+  rfl
+
+/-- `[b, y y')_v = [b, y)_v + [b, y')_v`. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem FinitePlace.unitsArtinSchreierSymbol_mul (v : FinitePlace K) (b : K)
+    (y y' : (v.completion)ˣ) :
+    v.unitsArtinSchreierSymbol p b (y * y') =
+      v.unitsArtinSchreierSymbol p b y + v.unitsArtinSchreierSymbol p b y' := by
+  rw [unitsArtinSchreierSymbol, unitsArtinSchreierSymbol, unitsArtinSchreierSymbol, map_mul,
+    toAdd_mul]
+
+/-- `[b, 1)_v = 0`. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem FinitePlace.unitsArtinSchreierSymbol_one (v : FinitePlace K) (b : K) :
+    v.unitsArtinSchreierSymbol p b 1 = 0 := by
+  rw [unitsArtinSchreierSymbol, map_one, toAdd_one]
+
+/-- `[b + b', y)_v = [b, y)_v + [b', y)_v`. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem FinitePlace.unitsArtinSchreierSymbol_add (v : FinitePlace K) (b b' : K)
+    (y : (v.completion)ˣ) :
+    v.unitsArtinSchreierSymbol p (b + b') y =
+      v.unitsArtinSchreierSymbol p b y + v.unitsArtinSchreierSymbol p b' y := by
+  rw [unitsArtinSchreierSymbol, unitsArtinSchreierSymbol, unitsArtinSchreierSymbol, map_add,
+    LocalField.artinSchreierSymbol_add, MonoidHom.mul_apply, toAdd_mul]
+
+/-- `[fᵖ - f, y)_v = 0` (local-cft's `LocalField.artinSchreierSymbol_eq_one_of_pow_sub_eq`). (Not
+in NSW; bookkeeping.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem FinitePlace.unitsArtinSchreierSymbol_pow_sub (v : FinitePlace K) (f : K)
+    (y : (v.completion)ˣ) : v.unitsArtinSchreierSymbol p (f ^ p - f) y = 0 := by
+  have := v.charP_completion p
+  rw [unitsArtinSchreierSymbol, LocalField.artinSchreierSymbol_eq_one_of_pow_sub_eq p _
+    (b := algebraMap K v.completion f) (by rw [map_sub, map_pow]), MonoidHom.one_apply, toAdd_one]
+
+/-- **The symbol of an integral class vanishes on the units**: `[b, y)_v = 0` for `b` integral at
+`v` and `y ∈ 𝒪_vˣ`, by the unramified normalisation
+(`LocalField.artinSchreierSymbol_localReciprocityMap_of_valuation_le_one`: the symbol is
+`v(y) · Tr(b̄)`). (Not in NSW; the input "unramified outside `S`" of Step 5 of the Artin–Schreier
+case of NSW (8.1.1).) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem FinitePlace.unitsArtinSchreierSymbol_eq_zero_of_mem (v : FinitePlace K) {b : K}
+    (hb : b ∈ v.val) {y : (v.completion)ˣ} (hy : y ∈ v.integers.toSubmonoid.units) :
+    v.unitsArtinSchreierSymbol p b y = 0 := by
+  have := v.charP_completion p
+  have hy' : y = Units.map (𝒪[v.completion].subtype : 𝒪[v.completion] →* v.completion)
+      (FinitePlace.integerUnitOfMemUnits v hy) := Units.ext rfl
+  rw [unitsArtinSchreierSymbol,
+    LocalField.artinSchreierSymbol_localReciprocityMap_of_valuation_le_one v.completion p
+      (v.valuation_algebraMap_le_one hb), toAdd_ofAdd, hy']
+  rw [show Additive.ofMul (Units.map (𝒪[v.completion].subtype : 𝒪[v.completion] →* v.completion)
+      (FinitePlace.integerUnitOfMemUnits v hy)) = (Units.map (𝒪[v.completion].subtype :
+        𝒪[v.completion] →* v.completion)).toAdditive
+        (Additive.ofMul (FinitePlace.integerUnitOfMemUnits v hy)) from rfl,
+    LocalField.addVal_units_map_integer_subtype, zero_smul]
+
+/-- **The conductor bound at a place**: `[b, y)_v = 0` for `b ∈ 𝓂_v^{-k}` and
+`y ∈ U_v^{(k+1)} K_vˣᵖ` (`LocalField.higherUnitGroup_sup_le_ker_artinSchreierSymbol`). (Not in
+NSW; bookkeeping.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem FinitePlace.unitsArtinSchreierSymbol_eq_zero_of_mem_poleSubgroup (v : FinitePlace K)
+    {b : K} {k : ℕ} (hb : algebraMap K v.completion b ∈ LocalField.poleSubgroup v.completion k)
+    {y : (v.completion)ˣ} (hy : y ∈ LocalField.higherUnitGroup v.completion (k + 1) ⊔
+      (powMonoidHom p : (v.completion)ˣ →* (v.completion)ˣ).range) :
+    v.unitsArtinSchreierSymbol p b y = 0 := by
+  have := v.charP_completion p
+  rw [unitsArtinSchreierSymbol,
+    LocalField.higherUnitGroup_sup_le_ker_artinSchreierSymbol v.completion p k hb hy, toAdd_one]
+
+/-- **Local nondegeneracy**: `[b, ·)_v = 0` on `K_vˣ` iff `b ∈ ℘(K_v)`
+(`LocalField.artinSchreierSymbol_eq_one_iff`, the local reciprocity map having dense image). (Not
+in NSW; bookkeeping.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem FinitePlace.forall_unitsArtinSchreierSymbol_eq_zero_iff (v : FinitePlace K) (b : K) :
+    (∀ y, v.unitsArtinSchreierSymbol p b y = 0) ↔
+      ∃ e : v.completion, e ^ p - e = algebraMap K v.completion b := by
+  have := v.charP_completion p
+  rw [← LocalField.artinSchreierSymbol_eq_one_iff p _
+    (LocalField.denseRange_localReciprocityMap v.completion)]
+  refine ⟨fun h ↦ MonoidHom.ext fun y ↦ ?_, fun h y ↦ ?_⟩
+  · have := h y
+    rw [unitsArtinSchreierSymbol] at this
+    rw [MonoidHom.one_apply, ← ofAdd_toAdd (LocalField.artinSchreierSymbol _ _ _ y), this,
+      ofAdd_zero]
+  · rw [unitsArtinSchreierSymbol, h, MonoidHom.one_apply, toAdd_one]
+
+/-- Finitely many local symbols `[b, x_v)_v` of an idèle `x` are nonzero: `x` is an `S`-idèle for
+a finite `S` (`IdeleGroup.exists_mem_sIdeles`), `b` is integral at almost all places, and the
+symbol of an integral class vanishes on the units
+(`IsGlobalField.FinitePlace.unitsArtinSchreierSymbol_eq_zero_of_mem`). (Not in NSW;
+bookkeeping.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem IdeleGroup.hasFiniteSupport_unitsArtinSchreierSymbol (b : K) (x : IdeleGroup K) :
+    (fun v : FinitePlace K ↦
+      v.unitsArtinSchreierSymbol p b (IdeleGroup.component K (Sum.inl v) x)).HasFiniteSupport := by
+  obtain ⟨S, -, hS⟩ := IdeleGroup.exists_mem_sIdeles K x
+  refine ((FinitePlace.finite_setOf_notMem b).union
+    (S.finite_toSet.preimage Sum.inl_injective.injOn)).subset fun v hv ↦ ?_
+  by_contra h
+  simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_not] at h
+  exact hv (v.unitsArtinSchreierSymbol_eq_zero_of_mem p h.1
+    (Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hS (Sum.inl v)) h.2))
+
+/-- The **idèlic Artin–Schreier symbol** of `b ∈ K`: the character `x ↦ ∑_v [b, x_v)_v` of `J_K`
+with values in `𝔽_p` (a finite sum, `IdeleGroup.hasFiniteSupport_unitsArtinSchreierSymbol`). By
+the reciprocity law it is trivial on `Kˣ` (`IdeleGroup.artinSchreierSymbol_unitEmbedding`). (Not in
+NSW; the pairing of Step 5 of the Artin–Schreier case of NSW (8.1.1).) -/
+-- blueprint: thm:second-inequality-artin-schreier
+noncomputable def IdeleGroup.artinSchreierSymbol (b : K) :
+    IdeleGroup K →* Multiplicative (ZMod p) where
+  toFun x := Multiplicative.ofAdd (∑ᶠ v : FinitePlace K,
+    v.unitsArtinSchreierSymbol p b (IdeleGroup.component K (Sum.inl v) x))
+  map_one' := by
+    rw [← ofAdd_zero]
+    congr 1
+    exact finsum_eq_zero_of_forall_eq_zero fun v ↦ by
+      rw [map_one]
+      exact v.unitsArtinSchreierSymbol_one p b
+  map_mul' x y := by
+    rw [← ofAdd_add, ← finsum_add_distrib
+      (IdeleGroup.hasFiniteSupport_unitsArtinSchreierSymbol p b x)
+      (IdeleGroup.hasFiniteSupport_unitsArtinSchreierSymbol p b y)]
+    congr 1
+    refine finsum_congr fun v ↦ ?_
+    rw [map_mul]
+    exact v.unitsArtinSchreierSymbol_mul p b _ _
+
+/-- The value of the idèlic symbol: `∑_v [b, x_v)_v`. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem IdeleGroup.artinSchreierSymbol_apply (b : K) (x : IdeleGroup K) :
+    IdeleGroup.artinSchreierSymbol p b x = Multiplicative.ofAdd (∑ᶠ v : FinitePlace K,
+      v.unitsArtinSchreierSymbol p b (IdeleGroup.component K (Sum.inl v) x)) :=
+  rfl
+
+/-- **The reciprocity law on idèles**: the idèlic symbol of `b ∈ K` is trivial on `Kˣ`; this is
+`IsGlobalField.finsum_artinSchreierSymbol_eq_zero`. (Not in NSW; Step 3 of the Artin–Schreier
+case of NSW (8.1.1).) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem IdeleGroup.artinSchreierSymbol_unitEmbedding (b : K) (k : Kˣ) :
+    IdeleGroup.artinSchreierSymbol p b (IdeleGroup.unitEmbedding K k) = 1 := by
+  rw [IdeleGroup.artinSchreierSymbol_apply, ← ofAdd_zero,
+    ← finsum_artinSchreierSymbol_eq_zero p b k]
+  exact congrArg _ (finsum_congr fun v ↦ (congrArg (v.unitsArtinSchreierSymbol p b)
+    (IdeleGroup.component_unitEmbedding _ k)).trans (v.unitsArtinSchreierSymbol_units_map p b k))
+
+/-- The idèlic symbol on `K_vˣ ≤ J_K` is the local symbol `[b, ·)_v`. (Not in NSW;
+bookkeeping.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem IdeleGroup.artinSchreierSymbol_ofCompletion (b : K) (v : FinitePlace K)
+    (y : (v.completion)ˣ) :
+    IdeleGroup.artinSchreierSymbol p b (IdeleGroup.ofCompletion K (Sum.inl v) y) =
+      Multiplicative.ofAdd (v.unitsArtinSchreierSymbol p b y) := by
+  rw [IdeleGroup.artinSchreierSymbol_apply]
+  congr 1
+  rw [finsum_eq_single _ v fun u hu ↦ ?_]
+  · exact congrArg (v.unitsArtinSchreierSymbol p b)
+      (IdeleGroup.component_ofCompletion_self (Sum.inl v) y)
+  · exact (congrArg (u.unitsArtinSchreierSymbol p b) (IdeleGroup.component_ofCompletion_of_ne
+      (fun h ↦ hu (Sum.inl_injective h)) _)).trans (u.unitsArtinSchreierSymbol_one p b)
+
+/-- The idèlic symbol is additive in `b`: `[b + b', ·) = [b, ·) [b', ·)`. (Not in NSW;
+bookkeeping.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem IdeleGroup.artinSchreierSymbol_add (b b' : K) :
+    IdeleGroup.artinSchreierSymbol p (b + b') =
+      IdeleGroup.artinSchreierSymbol p b * IdeleGroup.artinSchreierSymbol p b' := by
+  refine MonoidHom.ext fun x ↦ ?_
+  rw [MonoidHom.mul_apply, IdeleGroup.artinSchreierSymbol_apply,
+    IdeleGroup.artinSchreierSymbol_apply, IdeleGroup.artinSchreierSymbol_apply, ← ofAdd_add,
+    ← finsum_add_distrib (IdeleGroup.hasFiniteSupport_unitsArtinSchreierSymbol p b x)
+      (IdeleGroup.hasFiniteSupport_unitsArtinSchreierSymbol p b' x)]
+  exact congrArg _ (finsum_congr fun v ↦ v.unitsArtinSchreierSymbol_add p b b' _)
+
+/-- The idèlic symbol of `fᵖ - f` is trivial. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem IdeleGroup.artinSchreierSymbol_pow_sub (f : K) :
+    IdeleGroup.artinSchreierSymbol p (f ^ p - f) = 1 := by
+  refine MonoidHom.ext fun x ↦ ?_
+  rw [IdeleGroup.artinSchreierSymbol_apply, MonoidHom.one_apply, ← ofAdd_zero]
+  exact congrArg _ (finsum_eq_zero_of_forall_eq_zero fun v ↦
+    v.unitsArtinSchreierSymbol_pow_sub p f _)
+
+/-- **Norm functoriality at a place**: `[b, N_{L_w/K_v}(y))_v = [b, y)_w` for a place `w` of a
+finite extension `L` over `v` (`LocalField.artinSchreierSymbol_norm`). (Not in NSW; Step 3 (i) of
+the Artin–Schreier case of NSW (8.1.1), at the completions.) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem FinitePlace.unitsArtinSchreierSymbol_norm {L : Type} [Field L] [Algebra K L]
+    [IsGlobalField L] [FiniteDimensional K L] [CharP L p] (w : FinitePlace L) (b : K)
+    (y : (w.completion)ˣ) :
+    (w.comap K).unitsArtinSchreierSymbol p b
+        (Units.map (Algebra.norm (w.comap K).completion : w.completion →* (w.comap K).completion)
+          y) = w.unitsArtinSchreierSymbol p (algebraMap K L b) y := by
+  have := (w.comap K).charP_completion p
+  have := w.charP_completion p
+  rw [unitsArtinSchreierSymbol, LocalField.artinSchreierSymbol_norm (w.comap K).completion p
+    w.completion, unitsArtinSchreierSymbol,
+    ← IsScalarTower.algebraMap_apply K (w.comap K).completion w.completion,
+    ← IsScalarTower.algebraMap_apply K L w.completion]
+
+/-- **A class orthogonal to the idèlic norms is a local `℘` everywhere**: if the idèlic symbol of
+`b ∈ K` kills `N_{L/K} J_L` for a finite Galois extension `L / K`, then `b ∈ ℘(L_w)` at every
+finite place `w` of `L`. For `y ∈ L_wˣ`, the idèle `N_{L_w/K_v}(y) ∈ K_vˣ` is a norm from `J_L`
+(`IdeleGroup.mem_range_norm_iff_forall`; the local norm groups at the places over `v` agree,
+`Place.range_unitsMap_norm_eq`), so `[b, y)_w = [b, N y)_v = 0`
+(`IsGlobalField.FinitePlace.unitsArtinSchreierSymbol_norm`), and local nondegeneracy applies.
+(Not in NSW; Step 5 of the Artin–Schreier case of NSW (8.1.1).) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem IdeleGroup.exists_pow_sub_eq_of_range_norm_le_ker {L : Type} [Field L] [Algebra K L]
+    [IsGlobalField L] [FiniteDimensional K L] [IsGalois K L] [CharP L p] {b : K}
+    (hb : (IdeleGroup.norm K L).range ≤ (IdeleGroup.artinSchreierSymbol p b).ker)
+    (w : FinitePlace L) :
+    ∃ e : w.completion, e ^ p - e = algebraMap L w.completion (algebraMap K L b) := by
+  refine (w.forall_unitsArtinSchreierSymbol_eq_zero_iff p (algebraMap K L b)).1 fun y ↦ ?_
+  rw [← FinitePlace.unitsArtinSchreierSymbol_norm p w b y]
+  set t := Units.map (Algebra.norm (w.comap K).completion :
+    w.completion →* (w.comap K).completion) y
+  have : Place.LiesOver (Sum.inl w : Place L) (Sum.inl (w.comap K) : Place K) := ⟨rfl⟩
+  have := Place.liesOver_over (L := L) (Sum.inl (w.comap K) : Place K)
+  have hz : IdeleGroup.ofCompletion K (Sum.inl (w.comap K)) t ∈ (IdeleGroup.norm K L).range := by
+    refine (IdeleGroup.mem_range_norm_iff_forall K L _).2 fun u ↦ ?_
+    by_cases hu : u = Sum.inl (w.comap K)
+    · subst hu
+      have h1 : IdeleGroup.component K (Sum.inl (w.comap K))
+          (IdeleGroup.ofCompletion K (Sum.inl (w.comap K)) t) = t :=
+        IdeleGroup.component_ofCompletion_self (Sum.inl (w.comap K) : Place K) t
+      rw [h1]
+      exact (Place.range_unitsMap_norm_eq (Sum.inl (w.comap K)) (Sum.inl w)
+        (Place.over L (Sum.inl (w.comap K)))).le ⟨y, rfl⟩
+    · have h1 : IdeleGroup.component K u
+          (IdeleGroup.ofCompletion K (Sum.inl (w.comap K)) t) = 1 :=
+        IdeleGroup.component_ofCompletion_of_ne hu t
+      rw [h1]
+      exact one_mem _
+  have h := hb hz
+  rw [MonoidHom.mem_ker, IdeleGroup.artinSchreierSymbol_ofCompletion] at h
+  exact Multiplicative.ofAdd.injective h
+
+open IntermediateField in
+/-- **A class orthogonal to the idèlic norms of `L = K(℘⁻¹ a)` is in `𝔽_p a + ℘(K)`**: if
+`L = K⟮γ⟯` is cyclic of degree `p` (or trivial) with `γ ^ p - γ = a`, and the idèlic symbol of
+`b ∈ K` kills `N_{L/K} J_L`, then `b = c a + (fᵖ - f)` with `c ∈ 𝔽_p`, `f ∈ K`: `b ∈ ℘(L_w)` at
+every place `w` of `L` (`IsGlobalField.IdeleGroup.exists_pow_sub_eq_of_range_norm_le_ker`), so
+`b ∈ ℘(L)` (Step 2 over `L`, `IsGlobalField.exists_pow_sub_eq_of_sup_sIdeles_eq_top`, with `S` the
+places of a set `S₀` with `J_L = Lˣ J_{L,S₀}` and those where `b` is not integral), and
+`℘(L) ∩ K = 𝔽_p a + ℘(K)` (`exists_eq_mul_add_pow_sub_of_pow_sub_eq`). (Not in NSW; Step 5 of
+the Artin–Schreier case of NSW (8.1.1).) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem IdeleGroup.exists_eq_mul_add_pow_sub_of_range_norm_le_ker {L : Type} [Field L]
+    [Algebra K L] [IsGlobalField L] [FiniteDimensional K L] [IsGalois K L] [IsCyclic Gal(L/K)]
+    {γ : L} {a : K} (hγ : γ ^ p - γ = algebraMap K L a) (hgen : K⟮γ⟯ = ⊤) {b : K}
+    (hb : (IdeleGroup.norm K L).range ≤ (IdeleGroup.artinSchreierSymbol p b).ker) :
+    ∃ (c : ZMod p) (f : K), b = ZMod.castHom dvd_rfl K c * a + (f ^ p - f) := by
+  classical
+  have : CharP L p := charP_of_injective_algebraMap (algebraMap K L).injective p
+  have := NumberField.InfinitePlace.isEmpty_of_charP L p
+  obtain ⟨S₀, -, -, hS₀⟩ := IdeleGroup.exists_finset_mul_sIdeles_eq_top L
+  set T := (FinitePlace.finite_setOf_notMem (algebraMap K L b)).toFinset
+  obtain ⟨e, he⟩ := exists_pow_sub_eq_of_sup_sIdeles_eq_top (K := L) p
+    (S₀ ∪ T.map (⟨Sum.inl, Sum.inl_injective⟩ : FinitePlace L ↪ Place L))
+    (hS₀ _ Finset.subset_union_left) (b := algebraMap K L b)
+    (fun w _ ↦ by
+      rcases w with w | w
+      · exact IdeleGroup.exists_pow_sub_eq_of_range_norm_le_ker p hb w
+      · exact isEmptyElim w)
+    (fun w hw ↦ by
+      by_contra h
+      exact hw (Finset.mem_union_right (α := Place L) _
+        (Finset.mem_map_of_mem _ ((Set.Finite.mem_toFinset _).2 h))))
+  exact exists_eq_mul_add_pow_sub_of_pow_sub_eq K L p hγ hgen he
+
+open IntermediateField in
+/-- **The local norm criterion at a place**: for `L = K⟮γ⟯` finite Galois with `γ ^ p - γ = a`
+and a place `w` of `L`, every `x ∈ K_vˣ` (`v = w|_K`) with `[a, x)_v = 0` is a norm from `L_w`:
+`L_w = K_v(γ)` (`Place.adjoin_algebraMap_eq_top`) and
+`LocalField.mem_range_norm_of_artinSchreierSymbol_eq_one`. (Not in NSW; Step 5 of the
+Artin–Schreier case of NSW (8.1.1).) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem FinitePlace.mem_range_norm_of_unitsArtinSchreierSymbol_eq_zero {L : Type} [Field L]
+    [Algebra K L] [IsGlobalField L] [FiniteDimensional K L] [IsGalois K L] {γ : L} {a : K}
+    (hγ : γ ^ p - γ = algebraMap K L a) (hgen : K⟮γ⟯ = ⊤) (w : FinitePlace L)
+    {x : ((w.comap K).completion)ˣ} (hx : (w.comap K).unitsArtinSchreierSymbol p a x = 0) :
+    x ∈ (Units.map (Algebra.norm (w.comap K).completion :
+      w.completion →* (w.comap K).completion)).range := by
+  have := (w.comap K).charP_completion p
+  have := FinitePlace.isGalois_completion K w
+  have hβ : (w.comap K).completion⟮algebraMap L w.completion γ⟯ = ⊤ :=
+    @Place.adjoin_algebraMap_eq_top K _ L _ _ _ (Sum.inl (w.comap K)) (Sum.inl w)
+      (Place.liesOver_comap _) γ hgen
+  have hpow : algebraMap L w.completion γ ^ p - algebraMap L w.completion γ =
+      algebraMap (w.comap K).completion w.completion (algebraMap K (w.comap K).completion a) := by
+    rw [← map_pow, ← map_sub, hγ, ← IsScalarTower.algebraMap_apply,
+      ← IsScalarTower.algebraMap_apply]
+  exact LocalField.mem_range_norm_of_artinSchreierSymbol_eq_one (w.comap K).completion p
+    w.completion hpow hβ (toAdd_eq_zero.1 hx)
+
+open IntermediateField in
+/-- **`E` consists of norms**: for `L = K⟮γ⟯` finite Galois with `γ ^ p - γ = a`, if `a` has poles
+of order at most `n(v)` at the finite places `v ∈ S` and is integral outside `S`, then
+`E = IsGlobalField.IdeleGroup.artinSchreierSubgroup S n p ≤ N_{L/K} J_L`: componentwise
+(`IdeleGroup.mem_range_norm_iff_forall`), at `v ∈ S` by the conductor bound and the local norm
+criterion, outside `S` because `v` is unramified in `L`
+(`IsGlobalField.FinitePlace.isUnramifiedIn_of_pow_sub_eq`) and units are norms
+(`Place.exists_mem_units_norm_eq_of_notMem_infiniteOrRamifiedPlaces`); there are no infinite places
+in characteristic `p`. (Not in NSW; Step 5 of the Artin–Schreier case of NSW (8.1.1).) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem IdeleGroup.artinSchreierSubgroup_le_range_norm {L : Type} [Field L] [Algebra K L]
+    [IsGlobalField L] [FiniteDimensional K L] [IsGalois K L] {γ : L} {a : K}
+    (hγ : γ ^ p - γ = algebraMap K L a) (hgen : K⟮γ⟯ = ⊤) {S : Finset (Place K)}
+    {n : FinitePlace K → ℕ} (ha : ∀ v : FinitePlace K, Sum.inl v ∈ S →
+      algebraMap K v.completion a ∈ LocalField.poleSubgroup v.completion (n v))
+    (ha' : ∀ v : FinitePlace K, Sum.inl v ∉ S → a ∈ v.val) :
+    IdeleGroup.artinSchreierSubgroup S n p ≤ (IdeleGroup.norm K L).range := by
+  have := NumberField.InfinitePlace.isEmpty_of_charP K p
+  intro x hx
+  refine (IdeleGroup.mem_range_norm_iff_forall K L x).2 fun u ↦ ?_
+  by_cases hu : u ∈ S
+  · rcases u with v | w
+    swap
+    · exact isEmptyElim w
+    obtain ⟨w, rfl⟩ := FinitePlace.exists_comap_eq (L := L) v
+    have hloc := FinitePlace.mem_range_norm_of_unitsArtinSchreierSymbol_eq_zero p hγ hgen w
+      ((w.comap K).unitsArtinSchreierSymbol_eq_zero_of_mem_poleSubgroup p (ha _ hu)
+        (IdeleGroup.component_mem_of_mem_artinSchreierSubgroup hx hu))
+    have : Place.LiesOver (Sum.inl w : Place L) (Sum.inl (w.comap K) : Place K) := ⟨rfl⟩
+    have := Place.liesOver_over (L := L) (Sum.inl (w.comap K) : Place K)
+    exact (Place.range_unitsMap_norm_eq (Sum.inl (w.comap K)) (Sum.inl w)
+      (Place.over L (Sum.inl (w.comap K)))).le hloc
+  · -- `u ∉ S`: `u` is finite and unramified in `L`, and `x_u` is a unit
+    have hu' : u ∉ infiniteOrRamifiedPlaces K L := fun h ↦ by
+      rcases (Set.Finite.mem_toFinset _).1 h with ⟨w, -⟩ | ⟨v', hv', rfl⟩
+      · exact isEmptyElim w
+      · exact hv' (FinitePlace.isUnramifiedIn_of_pow_sub_eq v' p (ha' v' hu) hγ hgen)
+    obtain ⟨y, -, hy⟩ := Place.exists_mem_units_norm_eq_of_notMem_infiniteOrRamifiedPlaces
+      hu' (Place.over L u)
+      (Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 (Subgroup.mem_inf.1 hx).2 u) hu)
+    exact ⟨y, hy⟩
+
+/-- **(Δ) for `E`**: for `S ⊇ S_∞` finite nonempty and a finite place `v₁ ∈ S` there is `N` with
+`K_Sˣ ∩ E = K_Sˣᵖ` for `E = IsGlobalField.IdeleGroup.artinSchreierSubgroup S n p` as soon as
+`n(v₁) ≥ N` (`IsGlobalField.exists_mem_map_powMonoidHom_of_mem_higherUnitGroup_sup` at `v₁`; the
+higher unit groups decrease). (Not in NSW; Step 5 (Δ) of the Artin–Schreier case of NSW
+(8.1.1).) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem IdeleGroup.exists_sUnits_inf_comap_artinSchreierSubgroup_eq (S : Finset (Place K))
+    (hS₁ : infinitePlaces K ⊆ S) (hS₂ : S.Nonempty) {v₁ : FinitePlace K} (hv₁ : Sum.inl v₁ ∈ S) :
+    ∃ N : ℕ, ∀ n : FinitePlace K → ℕ, N ≤ n v₁ →
+      sUnits K S ⊓ (IdeleGroup.artinSchreierSubgroup S n p).comap (IdeleGroup.unitEmbedding K) =
+        (sUnits K S).map (powMonoidHom p) := by
+  have := NumberField.InfinitePlace.isEmpty_of_charP K p
+  obtain ⟨N, hN⟩ := exists_mem_map_powMonoidHom_of_mem_higherUnitGroup_sup p S hS₁ hS₂ v₁
+  refine ⟨N, fun n hn ↦ le_antisymm (fun z hz ↦ hN z hz.1 ?_) ?_⟩
+  · have h := IdeleGroup.component_mem_of_mem_artinSchreierSubgroup hz.2 hv₁
+    exact sup_le_sup_right (LocalField.higherUnitGroup_antitone v₁.completion
+      (hn.trans (Nat.le_succ _))) _ h
+  · rintro _ ⟨y, hy, rfl⟩
+    refine ⟨pow_mem hy p, Subgroup.mem_inf.2 ⟨Subgroup.mem_iInf.2 fun v ↦ Subgroup.mem_iInf.2
+      fun _ ↦ ?_, (IdeleGroup.unitEmbedding_mem_sIdeles_iff K S _).2 (pow_mem hy p)⟩⟩
+    rcases v with v | w
+    · rw [Subgroup.mem_comap, powMonoidHom_apply, map_pow, map_pow]
+      exact Subgroup.mem_sup_right ⟨_, rfl⟩
+    · exact isEmptyElim w
+
+/-- **A character group bounded by a quotient is reached**: a homomorphism
+`Ψ : V → Hom(Q, 𝔽_p)` to the characters of a finite commutative group `Q`, whose kernel lies in a
+subgroup `A` with `#Q ≤ [V : A]`, is onto: `#Hom(Q, 𝔽_p) ≤ #Q ≤ [V : A] ≤ [V : ker Ψ] = #range Ψ`
+(local-cft's `CommGroup.card_monoidHom_multiplicative_zmod_le`). (`Q` is a `Group` with a
+commutativity hypothesis, so that the lemma applies to quotients without unifying instances
+through their `CommGroup` structure.) (Not in NSW; standard. The counting of the duality of
+Step 5 of the Artin–Schreier case of NSW (8.1.1).) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem _root_.AddMonoidHom.surjective_of_ker_le_of_card_le {V Q : Type*} [AddCommGroup V]
+    [Group Q] [Finite Q] (hQ : ∀ a b : Q, a * b = b * a) {p : ℕ} [NeZero p]
+    (Ψ : V →+ Additive (Q →* Multiplicative (ZMod p))) {A : AddSubgroup V} (hker : Ψ.ker ≤ A)
+    (hcard : Nat.card Q ≤ A.index) : Function.Surjective Ψ := by
+  let : CommGroup Q := { ‹Group Q› with mul_comm := hQ }
+  have : Finite (Q →* Multiplicative (ZMod p)) := Finite.of_injective _ DFunLike.coe_injective
+  have hΨfin : Ψ.ker.index ≠ 0 := by
+    rw [AddSubgroup.index_ker]
+    exact Nat.card_pos.ne'
+  have hrange : Nat.card Ψ.range = Nat.card (Additive (Q →* Multiplicative (ZMod p))) := by
+    refine le_antisymm (AddSubgroup.card_le_card_addGroup _) ?_
+    calc Nat.card (Additive (Q →* Multiplicative (ZMod p)))
+        = Nat.card (Q →* Multiplicative (ZMod p)) := Nat.card_congr Additive.toMul
+      _ ≤ Nat.card Q := CommGroup.card_monoidHom_multiplicative_zmod_le Q p
+      _ ≤ A.index := hcard
+      _ ≤ Ψ.ker.index :=
+        Nat.le_of_dvd (Nat.pos_of_ne_zero hΨfin) (AddSubgroup.index_dvd_of_le hker)
+      _ = Nat.card Ψ.range := AddSubgroup.index_ker Ψ
+  exact AddMonoidHom.range_eq_top.1 (AddSubgroup.eq_top_of_card_eq _ hrange)
+
+/-- **The duality `V_n ≅ (J_K / Kˣ E)^∨`**: let `T` be a finite nonempty set of finite places with
+`J_K = Kˣ J_{K,S}` for `S = T`, `n` supported on `T` with `K + 𝔸(⌊n/p⌋) = 𝔸_K`, and (Δ)
+`K_Sˣ ∩ E = K_Sˣᵖ` for `E = IsGlobalField.IdeleGroup.artinSchreierSubgroup S n p`. Then every
+character `χ : J_K → 𝔽_p` trivial on `Kˣ E` is the idèlic symbol of some `b ∈ L(n) = K ∩ 𝔸(n)`.
+The map `Ψ : L(n) → Hom(J_K / Kˣ E, 𝔽_p)`, `b ↦ [b, ·)`, is well defined (the reciprocity law on
+`Kˣ`, the conductor bound at `S` and the unramified normalisation outside `S` on `E`), its kernel
+is `L(n) ∩ ℘(K)` (Step 2, `IsGlobalField.exists_pow_sub_eq_of_sup_sIdeles_eq_top`), and the
+count `[J_K : Kˣ E] · p^{#S - 1}` divides
+`[J_{K,S} : E] = p^{#S} ∏_{v ∈ S} [𝓂_v^{-⌊n(v)/p⌋} : 𝓂_v^{-n(v)}]`
+(`IdeleGroup.index_sup_mul_index_range_powMonoidHom_dvd_relIndex` with (Δ) and
+`IsGlobalField.index_range_powMonoidHom_sUnits_of_charP`; the local duality
+`LocalField.index_higherUnitGroup_sup_eq_relIndex_and_exists_eq` and the local count
+`LocalField.relIndex_artinSchreierRange_poleSubgroup`), which is
+`[L(n) : L(n) ∩ ℘(K)] · p^{#S - 1}` (the global count
+`IsGlobalField.AdeleRing.relIndex_artinSchreierRange_comap_poleSubgroup`); so `Ψ` is onto
+(`AddMonoidHom.surjective_of_ker_le_of_card_le`). (Not in NSW; Step 5 of the Artin–Schreier case
+of NSW (8.1.1).) -/
+-- blueprint: thm:second-inequality-artin-schreier
+theorem IdeleGroup.exists_artinSchreierSymbol_eq (T : Finset (FinitePlace K)) (hT : T.Nonempty)
+    {n : FinitePlace K → ℕ} (hnT : ∀ v ∉ T, n v = 0)
+    (hS : IdeleGroup.principalSubgroup K ⊔
+      IdeleGroup.sIdeles K (T.map ⟨Sum.inl, Sum.inl_injective⟩) = ⊤)
+    (hn : (algebraMap K (AdeleRing K)).range.toAddSubgroup ⊔
+      AdeleRing.poleSubgroup K (fun v ↦ n v / p) = ⊤)
+    (hΔ : sUnits K (T.map ⟨Sum.inl, Sum.inl_injective⟩ : Finset (Place K)) ⊓
+        (IdeleGroup.artinSchreierSubgroup (T.map ⟨Sum.inl, Sum.inl_injective⟩) n p).comap
+          (IdeleGroup.unitEmbedding K) =
+      (sUnits K (T.map ⟨Sum.inl, Sum.inl_injective⟩ : Finset (Place K))).map (powMonoidHom p))
+    (χ : IdeleGroup K →* Multiplicative (ZMod p))
+    (hχ : IdeleGroup.principalSubgroup K ⊔
+      IdeleGroup.artinSchreierSubgroup (T.map ⟨Sum.inl, Sum.inl_injective⟩) n p ≤ χ.ker) :
+    ∃ b : K, b ∈ (AdeleRing.poleSubgroup K n).comap (algebraMap K (AdeleRing K)).toAddMonoidHom ∧
+      IdeleGroup.artinSchreierSymbol p b = χ := by
+  classical
+  have hp := (Fact.out : p.Prime)
+  have : NeZero p := ⟨hp.ne_zero⟩
+  have hinf := NumberField.InfinitePlace.isEmpty_of_charP K p
+  set ι : FinitePlace K ↪ Place K := ⟨Sum.inl, Sum.inl_injective⟩
+  set S := T.map ι
+  set E := IdeleGroup.artinSchreierSubgroup S n p
+  set A := IdeleGroup.principalSubgroup K
+  set V := (AdeleRing.poleSubgroup K n).comap (algebraMap K (AdeleRing K)).toAddMonoidHom
+  have hS₁ : infinitePlaces K ⊆ S := by
+    rintro _ ⟨w, rfl⟩
+    exact isEmptyElim w
+  have hS₂ : S.Nonempty := hT.map
+  -- `b ∈ L(n)` is integral outside `S`
+  have hVint (b : K) (hb : b ∈ V) (v : FinitePlace K) (hv : Sum.inl v ∉ S) : b ∈ v.val := by
+    have h0 : n v = 0 := hnT v fun h ↦ hv (Finset.mem_map_of_mem ι h)
+    have h := hb v
+    rw [h0] at h
+    exact (v.valuation_algebraMap_le_one_iff b).1 ((Valuation.mem_integer_iff _ _).1
+      ((LocalField.mem_poleSubgroup_zero_iff _).1 h))
+  -- the symbols of `b ∈ L(n)` kill `Kˣ E`
+  have hkill (b : V) : A ⊔ E ≤ (IdeleGroup.artinSchreierSymbol p (b : K)).ker := by
+    refine sup_le ?_ fun x hx ↦ ?_
+    · rintro _ ⟨k, rfl⟩
+      exact IdeleGroup.artinSchreierSymbol_unitEmbedding p _ k
+    · rw [MonoidHom.mem_ker, IdeleGroup.artinSchreierSymbol_apply, ← ofAdd_zero]
+      refine congrArg _ (finsum_eq_zero_of_forall_eq_zero fun v ↦ ?_)
+      by_cases hv : Sum.inl v ∈ S
+      · exact v.unitsArtinSchreierSymbol_eq_zero_of_mem_poleSubgroup p (b.property v)
+          (IdeleGroup.component_mem_of_mem_artinSchreierSubgroup hx hv)
+      · exact v.unitsArtinSchreierSymbol_eq_zero_of_mem p (hVint _ b.property v hv)
+          (Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 (Subgroup.mem_inf.1 hx).2 (Sum.inl v)) hv)
+  have h0 : IdeleGroup.artinSchreierSymbol p (0 : K) = 1 := by
+    have h := IdeleGroup.artinSchreierSymbol_pow_sub p (K := K) 0
+    rwa [zero_pow hp.ne_zero, sub_zero] at h
+  -- `Ψ : L(n) → Hom(J_K / Kˣ E, 𝔽_p)`, `b ↦ [b, ·)`
+  let Ψ : V →+ Additive (IdeleGroup K ⧸ (A ⊔ E) →* Multiplicative (ZMod p)) :=
+    { toFun b := Additive.ofMul (QuotientGroup.lift (A ⊔ E)
+        (IdeleGroup.artinSchreierSymbol p (b : K)) (hkill b))
+      map_zero' := by
+        apply Additive.toMul.injective
+        refine QuotientGroup.monoidHom_ext (A ⊔ E) (MonoidHom.ext fun x ↦ ?_)
+        rw [toMul_ofMul, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.lift_mk,
+          ZeroMemClass.coe_zero, h0, MonoidHom.one_apply, toMul_zero, MonoidHom.comp_apply,
+          MonoidHom.one_apply]
+      map_add' b b' := by
+        apply Additive.toMul.injective
+        refine QuotientGroup.monoidHom_ext (A ⊔ E) (MonoidHom.ext fun x ↦ ?_)
+        simp only [toMul_ofMul, toMul_add, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
+          MonoidHom.mul_apply, QuotientGroup.lift_mk, AddMemClass.coe_add,
+          IdeleGroup.artinSchreierSymbol_add] }
+  have hΨ (b : V) (x : IdeleGroup K) :
+      Additive.toMul (Ψ b) (QuotientGroup.mk x) = IdeleGroup.artinSchreierSymbol p (b : K) x :=
+    rfl
+  -- the kernel of `Ψ`: a class split at `S` and integral outside `S` is trivial
+  have hΨker : Ψ.ker ≤ (LocalField.artinSchreierRange K p).addSubgroupOf V := by
+    intro b hb
+    rw [AddMonoidHom.mem_ker] at hb
+    have h1 (x : IdeleGroup K) : IdeleGroup.artinSchreierSymbol p (b : K) x = 1 := by
+      rw [← hΨ, hb, toMul_zero, MonoidHom.one_apply]
+    rw [AddSubgroup.mem_addSubgroupOf, LocalField.mem_artinSchreierRange]
+    refine exists_pow_sub_eq_of_sup_sIdeles_eq_top p S hS (fun v hv ↦ ?_)
+      (fun v hv ↦ hVint _ b.property v hv)
+    obtain ⟨u, -, rfl⟩ := Finset.mem_map.1 hv
+    refine (u.forall_unitsArtinSchreierSymbol_eq_zero_iff p (b : K)).1 fun y ↦ ?_
+    have h := h1 (IdeleGroup.ofCompletion K (Sum.inl u) y)
+    rw [IdeleGroup.artinSchreierSymbol_ofCompletion] at h
+    exact Multiplicative.ofAdd.injective h
+  -- the count: `[J_K : Kˣ E] ≤ [L(n) : L(n) ∩ ℘(K)]`
+  have hV := AdeleRing.relIndex_artinSchreierRange_comap_poleSubgroup K p T hnT hn
+  set R := ∏ v ∈ T, (LocalField.poleSubgroup v.completion (n v / p)).relIndex
+    (LocalField.poleSubgroup v.completion (n v))
+  have hE : E = (⨅ (v : Place K) (_ : v ∈ S),
+      (Place.higherUnitGroupSupPow n p v).comap (IdeleGroup.component K v)) ⊓
+        IdeleGroup.sIdeles K S := rfl
+  have hJE : E.relIndex (IdeleGroup.sIdeles K S) = p ^ T.card * R := by
+    rw [hE, Subgroup.inf_relIndex_right,
+      IdeleGroup.relIndex_iInf_comap_component_sIdeles K (le_refl S)
+        (Place.higherUnitGroupSupPow n p), Finset.prod_map, ← Finset.prod_const,
+      ← Finset.prod_mul_distrib]
+    refine Finset.prod_congr rfl fun v _ ↦ ?_
+    have := v.charP_completion p
+    -- `B_v = U_v^{(n(v)+1)} K_vˣᵖ` has index `[𝓂_v^{-n(v)} : 𝓂_v^{-n(v)} ∩ ℘(K_v)]`
+    exact (LocalField.index_higherUnitGroup_sup_eq_relIndex_and_exists_eq v.completion p
+      (n v)).1.trans (LocalField.relIndex_artinSchreierRange_poleSubgroup v.completion p (n v))
+  have hdiv := IdeleGroup.index_sup_mul_index_range_powMonoidHom_dvd_relIndex K p S hS
+    (E := E) inf_le_right hΔ
+  rw [index_range_powMonoidHom_sUnits_of_charP p S hS₁ hS₂] at hdiv
+  have hfinV : Finite V := AdeleRing.finite_comap_poleSubgroup K p
+    ((T.finite_toSet).subset fun v hv ↦ by_contra fun h ↦ hv (hnT v h))
+  have hV0 : (LocalField.artinSchreierRange K p).relIndex V ≠ 0 :=
+    AddSubgroup.index_ne_zero_of_finite
+  have hT1 : 1 ≤ T.card := Finset.card_pos.2 hT
+  rw [Finset.card_map, hJE, show p ^ T.card * R = p * R * p ^ (T.card - 1) by
+    rw [mul_comm p R, mul_assoc, ← pow_succ', Nat.sub_add_cancel hT1, mul_comm], ← hV] at hdiv
+  have hdvd := Nat.dvd_of_mul_dvd_mul_right (pow_pos hp.pos _) hdiv
+  have hfin : (A ⊔ E).index ≠ 0 := fun h ↦ hV0 (Nat.eq_zero_of_zero_dvd (h ▸ hdvd))
+  have : Finite (IdeleGroup K ⧸ (A ⊔ E)) := Nat.finite_of_card_ne_zero hfin
+  have hcard : Nat.card (IdeleGroup K ⧸ (A ⊔ E)) ≤
+      ((LocalField.artinSchreierRange K p).addSubgroupOf V).index :=
+    Nat.le_of_dvd (Nat.pos_of_ne_zero hV0) hdvd
+  -- `Ψ` is onto
+  have hQ (c d : IdeleGroup K ⧸ (A ⊔ E)) : c * d = d * c := by
+    induction c using QuotientGroup.induction_on with | H c =>
+    induction d using QuotientGroup.induction_on with | H d =>
+    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, mul_comm c d]
+  obtain ⟨b, hb⟩ := AddMonoidHom.surjective_of_ker_le_of_card_le hQ Ψ hΨker hcard
+    (Additive.ofMul (QuotientGroup.lift (A ⊔ E) χ hχ))
+  refine ⟨b, b.property, MonoidHom.ext fun x ↦ ?_⟩
+  rw [← hΨ, hb, toMul_ofMul, QuotientGroup.lift_mk]
+
+end IdelicSymbol
+
 /-- **The second inequality, Artin–Schreier case**: if `K` has characteristic `p` and `L / K` is
 cyclic of degree `p`, then `[C_K : N_{L/K} C_L] ≤ p`. (NSW (8.1.1); proof not in NSW.) -/
 -- blueprint: thm:second-inequality-artin-schreier
 theorem IdeleClassGroup.index_norm_le_of_isCyclic_charP {K L : Type} [Field K] [Field L]
     [Algebra K L] [IsGlobalField K] [IsGlobalField L] [FiniteDimensional K L] [IsGalois K L]
     [IsCyclic Gal(L/K)] (p : ℕ) [Fact p.Prime] [CharP K p] (hL : Module.finrank K L = p) :
-    (IdeleClassGroup.norm K L).range.index ≤ p :=
-  sorry
+    (IdeleClassGroup.norm K L).range.index ≤ p := by
+  classical
+  have hp := (Fact.out : p.Prime)
+  have : NeZero p := ⟨hp.ne_zero⟩
+  have hinf := NumberField.InfinitePlace.isEmpty_of_charP K p
+  -- Step 0: `L = K⟮γ⟯` with `γ ^ p - γ = a ∈ K`
+  obtain ⟨γ, ⟨a, ha⟩, hgen⟩ := exists_pow_sub_self_mem_range_adjoin_eq_top_of_isCyclic K L p hL
+  have hγ : γ ^ p - γ = algebraMap K L a := ha.symm
+  -- the places: `J_K = Kˣ J_{K,S}`, the support of `n₀`, the poles of `a`
+  obtain ⟨S₀, -, hS₀ne, hS₀⟩ := IdeleGroup.exists_finset_mul_sIdeles_eq_top K
+  obtain ⟨n₀, hn₀fin, hn₀⟩ := AdeleRing.exists_sup_poleSubgroup_eq_top K
+  set ι : FinitePlace K ↪ Place K := ⟨Sum.inl, Sum.inl_injective⟩
+  set T : Finset (FinitePlace K) := S₀.preimage Sum.inl Sum.inl_injective.injOn ∪
+    hn₀fin.toFinset ∪ (FinitePlace.finite_setOf_notMem a).toFinset
+  set S := T.map ι
+  have hS₀S : S₀ ⊆ S := by
+    intro v hv
+    rcases v with v | w
+    · exact Finset.mem_map_of_mem ι (Finset.mem_union_left _ (Finset.mem_union_left _
+        (Finset.mem_preimage.2 hv)))
+    · exact isEmptyElim w
+  have hS : IdeleGroup.principalSubgroup K ⊔ IdeleGroup.sIdeles K S = ⊤ := hS₀ S hS₀S
+  have hS₁ : infinitePlaces K ⊆ S := by
+    rintro _ ⟨w, rfl⟩
+    exact isEmptyElim w
+  have hT : T.Nonempty := by
+    obtain ⟨v, hv⟩ := hS₀ne
+    obtain ⟨u, hu, -⟩ := Finset.mem_map.1 (hS₀S hv)
+    exact ⟨u, hu⟩
+  have hS₂ : S.Nonempty := hT.map
+  obtain ⟨v₁, hv₁⟩ := hT
+  -- the precision `N` of (Δ) at `v₁`, and the pole orders `k v` of `a`
+  obtain ⟨N, hN⟩ := IdeleGroup.exists_sUnits_inf_comap_artinSchreierSubgroup_eq p S hS₁ hS₂
+    (Finset.mem_map_of_mem ι hv₁)
+  choose k hk using fun v : FinitePlace K ↦
+    LocalField.exists_mem_poleSubgroup v.completion (algebraMap K v.completion a)
+  set n : FinitePlace K → ℕ := fun v ↦ if v ∈ T then p * (n₀ v + k v + N) else 0
+  have hnT : ∀ v ∉ T, n v = 0 := fun v hv ↦ by simp only [n, hv, ↓reduceIte]
+  have hnp : n₀ ≤ fun v ↦ n v / p := by
+    intro v
+    by_cases hv : v ∈ T
+    · simp only [n, hv, ↓reduceIte, Nat.mul_div_cancel_left _ hp.pos]
+      omega
+    · have : n₀ v = 0 := by
+        by_contra h
+        exact hv (Finset.mem_union_left _ (Finset.mem_union_right _ (hn₀fin.mem_toFinset.2 h)))
+      rw [this]
+      exact Nat.zero_le _
+  have hn := hn₀ _ hnp
+  have hmemT {v : FinitePlace K} (hv : Sum.inl v ∈ S) : v ∈ T := by
+    obtain ⟨u, hu, huv⟩ := Finset.mem_map.1 hv
+    rwa [← Sum.inl_injective huv]
+  have hna (v : FinitePlace K) (hv : Sum.inl v ∈ S) :
+      algebraMap K v.completion a ∈ LocalField.poleSubgroup v.completion (n v) := by
+    refine LocalField.poleSubgroup_mono v.completion ?_ (hk v)
+    simp only [n, hmemT hv, ↓reduceIte]
+    nlinarith [hp.one_lt]
+  have ha' (v : FinitePlace K) (hv : Sum.inl v ∉ S) : a ∈ v.val := by
+    by_contra h
+    exact hv (Finset.mem_map_of_mem ι (Finset.mem_union_right _ ((Set.Finite.mem_toFinset _).2 h)))
+  have hnN : N ≤ n v₁ := by
+    simp only [n, hv₁, ↓reduceIte]
+    nlinarith [hp.one_lt]
+  set E := IdeleGroup.artinSchreierSubgroup S n p
+  have hEN : E ≤ (IdeleGroup.norm K L).range :=
+    IdeleGroup.artinSchreierSubgroup_le_range_norm p hγ hgen hna ha'
+  have hΔ := hN n hnN
+  -- `H = N_{L/K} J_L Kˣ` contains the kernel of `[a, ·)`
+  set A := IdeleGroup.principalSubgroup K
+  set H := (IdeleGroup.norm K L).range ⊔ A
+  have hexp : Monoid.exponent Gal(L/K) ∣ p := Monoid.exponent_dvd_of_forall_pow_eq_one fun σ ↦ by
+    rw [← hL, ← IsGalois.card_aut_eq_finrank]
+    exact pow_card_eq_one'
+  have hpowH (y : IdeleGroup K) : y ^ p ∈ H := by
+    refine Subgroup.mem_sup_left ((IdeleGroup.mem_range_norm_iff_forall K L _).2 fun v ↦ ?_)
+    rw [map_pow]
+    exact Place.range_powMonoidHom_le_range_unitsMap_norm hexp v (Place.over L v) ⟨_, rfl⟩
+  have h0 : IdeleGroup.artinSchreierSymbol p (0 : K) = 1 := by
+    have h := IdeleGroup.artinSchreierSymbol_pow_sub p (K := K) 0
+    rwa [zero_pow hp.ne_zero, sub_zero] at h
+  have hnat (m : ℕ) (b : K) :
+      IdeleGroup.artinSchreierSymbol p ((m : K) * b) = IdeleGroup.artinSchreierSymbol p b ^ m := by
+    induction m with
+    | zero => rw [Nat.cast_zero, zero_mul, h0, pow_zero]
+    | succ m ih => rw [Nat.cast_succ, add_mul, one_mul, IdeleGroup.artinSchreierSymbol_add, ih,
+        pow_succ]
+  have hker : (IdeleGroup.artinSchreierSymbol p a).ker ≤ H := by
+    intro x hx
+    by_contra hxH
+    -- `J_K / H` has exponent `p`: a character separates `x` from `H`
+    have hexpG (g : Additive (IdeleGroup K ⧸ H)) : p • g = 0 := by
+      induction g using Additive.rec with
+      | ofMul g =>
+        induction g using QuotientGroup.induction_on with
+        | H y =>
+          rw [← ofMul_pow, ← QuotientGroup.mk_pow, (QuotientGroup.eq_one_iff (y ^ p)).2 (hpowH y),
+            ofMul_one]
+    let _ : Module (ZMod p) (Additive (IdeleGroup K ⧸ H)) :=
+      AddCommGroup.zmodModule (n := p) (G := Additive (IdeleGroup K ⧸ H)) hexpG
+    have hx0 : Additive.ofMul (QuotientGroup.mk x : IdeleGroup K ⧸ H) ≠ 0 := by
+      rw [Ne, ← ofMul_one, Additive.ofMul.injective.eq_iff, QuotientGroup.eq_one_iff]
+      exact hxH
+    obtain ⟨φ, hφ⟩ : ∃ φ : Module.Dual (ZMod p) (Additive (IdeleGroup K ⧸ H)),
+        φ (Additive.ofMul (QuotientGroup.mk x)) ≠ 0 := by
+      by_contra! h0
+      exact hx0 ((Module.forall_dual_apply_eq_zero_iff (ZMod p) _).1 h0)
+    let χ : IdeleGroup K →* Multiplicative (ZMod p) :=
+      (AddMonoidHom.toMultiplicativeRight φ.toAddMonoidHom).comp (QuotientGroup.mk' H)
+    have hχH : H ≤ χ.ker := fun y hy ↦ by
+      rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
+        (QuotientGroup.eq_one_iff y).2 hy, map_one]
+    have hχ : A ⊔ E ≤ χ.ker := (sup_le le_sup_right (hEN.trans le_sup_left)).trans hχH
+    obtain ⟨b, -, hb⟩ := IdeleGroup.exists_artinSchreierSymbol_eq p T ⟨v₁, hv₁⟩ hnT hS hn hΔ χ hχ
+    -- `b ∈ 𝔽_p a + ℘(K)`, so `χ(x) = [b, x) = c [a, x) = 0`
+    obtain ⟨c, f, rfl⟩ := IdeleGroup.exists_eq_mul_add_pow_sub_of_range_norm_le_ker p hγ hgen
+      (b := b) (by rw [hb]; exact le_sup_left.trans hχH)
+    have h1 : χ x = 1 := by
+      rw [← hb, IdeleGroup.artinSchreierSymbol_add, IdeleGroup.artinSchreierSymbol_pow_sub,
+        mul_one, ZMod.castHom_apply, ZMod.cast_eq_val, hnat, MonoidHom.pow_apply,
+        MonoidHom.mem_ker.1 hx, one_pow]
+    exact hφ (Multiplicative.ofAdd.injective h1)
+  -- `[C_K : N_{L/K} C_L] = [J_K : H] ≤ [J_K : ker [a, ·)] ≤ p`
+  have hrange : H.map (QuotientGroup.mk' A) ≤ (IdeleClassGroup.norm K L).range := by
+    rintro _ ⟨x, hx, rfl⟩
+    obtain ⟨_, ⟨β, rfl⟩, z, hz, rfl⟩ := Subgroup.mem_sup.1 hx
+    refine ⟨QuotientGroup.mk β, ?_⟩
+    rw [IdeleClassGroup.norm, QuotientGroup.map_mk, QuotientGroup.mk'_apply,
+      QuotientGroup.mk_mul_of_mem _ hz]
+  have hHidx : (H.map (QuotientGroup.mk' A)).index = H.index :=
+    Subgroup.index_map_eq _ (QuotientGroup.mk'_surjective A)
+      (by rw [QuotientGroup.ker_mk']; exact le_sup_right)
+  have hk0 : (IdeleGroup.artinSchreierSymbol p a).ker.index ≠ 0 := by
+    rw [Subgroup.index_ker]
+    exact Nat.card_pos.ne'
+  have hkidx : (IdeleGroup.artinSchreierSymbol p a).ker.index ≤ p := by
+    rw [Subgroup.index_ker]
+    calc Nat.card (IdeleGroup.artinSchreierSymbol p a).range
+        ≤ Nat.card (Multiplicative (ZMod p)) := Subgroup.card_le_card_group _
+      _ = p := by rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
+  have h1 := Subgroup.index_dvd_of_le hrange
+  rw [hHidx] at h1
+  exact (Nat.le_of_dvd (Nat.pos_of_ne_zero hk0) (h1.trans (Subgroup.index_dvd_of_le hker))).trans
+    hkidx
 
 end IsGlobalField
