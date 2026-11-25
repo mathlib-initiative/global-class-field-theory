@@ -184,3 +184,12 @@ notes: |
   dropped before committing.
 
   Debt: 0 strict, 0 soft added; no marker touched.
+
+  Validation (on the committed tree 0dd3694, main @ ed04308 its parent, so no sync merge needed):
+  `lake build` OK (11118 jobs, 0 own-module warnings); `#print axioms` of the 4 names
+  `[propext, Classical.choice, Quot.sound]`; `#lint in GlobalClassFieldTheory.SecondInequality.Basic`
+  0 errors in 8 declarations; `bash scripts/global-cft-gate.sh`: GLOBAL-CFT GATE PASS (census
+  82 <= 82, AXIOM SWEEP 3030 decls / 93 sorryAx (94 before), 0 own-module warnings with 77 sorry
+  notices, 0 strict sites, pins OK); `blueprint_dag_check.py --lean` OK (162 `\leanok` nodes, 1579
+  names); PDF 89 pages / 0 undefined references / 195 overfull boxes (= main's 195);
+  `tend-task verify tasks` valid.
