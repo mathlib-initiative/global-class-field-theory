@@ -169,3 +169,13 @@ notes: |
   `finrank_le_index_norm`; all complete; def:idele-class-group owns no task).
 
   Debt: 0 strict, 0 soft added; no marker touched (the module has none).
+
+  Validation (on the committed tree c6c5296, main @ 34edea4 its parent, so no sync merge needed):
+  `lake build` OK (11118 jobs, 0 own-module warnings; 76 sorry notices, 77 before); `#print axioms`
+  of the 6 names of the node `[propext, Classical.choice, Quot.sound]`; `#lint in
+  GlobalClassFieldTheory.SecondInequality.Basic` 0 errors in 9 declarations; `bash
+  scripts/global-cft-gate.sh`: GLOBAL-CFT GATE PASS (census 81 <= 81, AXIOM SWEEP 3031 decls / 92
+  sorryAx (93 before), 0 own-module warnings, 0 strict sites, pins OK); `blueprint_dag_check.py
+  --lean` OK (163 `\leanok` nodes, 1585 `\leanok` names); PDF 89 pages / 0 undefined references /
+  195 overfull boxes (= main's 195); `tend-task verify tasks` valid. Scratch probes lived in /tmp
+  only (nothing untracked in the worktree).
