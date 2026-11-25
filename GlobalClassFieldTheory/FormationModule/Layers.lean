@@ -71,6 +71,11 @@ statements take the instances of the tower `F_U ⊆ F_V ⊆ F_W` from proof term
 whose `haveI`s and `galoisMap` instances are found by instance search, already cost about 108k
 (inflation) and 60k (restriction) of the default 200k heartbeats, which a theorem's statement and
 proof share; proved inline, the inflation square takes its theorem to the limit (196k measured).
+Axiom (I) is `thm:h1-idele-class-trivial`
+(`IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one`) for the finite Galois extension
+`F_V / F_U` of global fields (local-cft's `SeparableClosure.isGalois_fixedField_of_normal`,
+`SeparableClosure.isGlobalField_fixedField`), transported along the degree-one bridge, as
+local-cft's `SeparableClosure.isZero_layerCohH1_unitsRep` transports Hilbert 90.
 
 ## References
 
@@ -485,11 +490,21 @@ theorem layerCohH2IdeleClassIso_res (U V W : OpenSubgroup G_K) (hWV : W ≤ V) (
     (layerCohH2IdeleClassIso_inv_comp_layerRes K U V W hWV hVU) x
 
 /-- **Axiom (I)**: `Ĥ¹(U/V, C^V) = 0` for open `V ⊴ U` (`H¹(Gal(F_V/F_U), C_{F_V}) = 0` and the
-degree-one bridge). (NSW (8.1.12), (8.1.13).) -/
+degree-one bridge). `F_V / F_U` is a finite Galois extension of global fields (local-cft's
+`SeparableClosure.isGalois_fixedField_of_normal`, `SeparableClosure.isGlobalField_fixedField`), so
+`H¹(Gal(F_V/F_U), C_{F_V}) = 0` (`IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one`), and
+`SeparableClosure.layerCohH1IdeleClassIso` transports the vanishing. (NSW (8.1.12), (8.1.13).
+Mirrors local-cft's `SeparableClosure.isZero_layerCohH1_unitsRep`.) -/
 -- blueprint: thm:h1-layer-trivial
 theorem isZero_layerCohH1_ideleClassRep (U V : OpenSubgroup G_K) (hVU : V ≤ U)
     [((V : Subgroup G_K).subgroupOf (U : Subgroup G_K)).Normal] :
-    Limits.IsZero (layerCohH1 (ideleClassRep K) U V hVU) :=
-  sorry
+    Limits.IsZero (layerCohH1 (ideleClassRep K) U V hVU) := by
+  let := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
+  -- `F_V / F_U` is finite Galois, `F_U` and `F_V` are global fields (`isGlobalField_fixedField`)
+  have := (isGalois_fixedField_of_normal K U V hVU).1
+  have := (isGalois_fixedField_of_normal K U V hVU).2
+  -- transport `H¹(Gal(F_V/F_U), C_{F_V}) = 0` along the degree-one layer bridge
+  exact (IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one _ _).of_iso
+    (layerCohH1IdeleClassIso K U V hVU)
 
 end SeparableClosure
