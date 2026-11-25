@@ -1,12 +1,15 @@
 schema_version: "1"
 id: gcft-242-second-inequality-cyclic
 title: "Ch5 Second inequality: Second inequality for all cyclic extensions (towers)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-240-idele-class-base-change
   - gcft-105-finite-ext-global
   - gcft-241-second-inequality-prime
+  - gcft-180-idele-norm-map
+  - gcft-161-adele-map
+  - gcft-210-first-inequality
 summary: >
   Prove `IdeleClassGroup.index_norm_le_of_isCyclic` (pre-split half of
   `thm:second-inequality-reduction`).
@@ -94,3 +97,75 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session 1 (2026-11-25; base main @ 34edea4). Status complete.
+
+  DONE. `IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic` is proved: statement untouched
+  (the header lines are byte-identical to the scaffold's, only `:=` -> `:= by`; the docstring is
+  extended by the route), axiom-clean `[propext, Classical.choice, Quot.sound]` by `#print axioms`,
+  no `sorryAx` at all: the pending-upstream items of the task text have all landed at the current
+  pins, and every declaration the proof uses is itself axiom-clean (`index_norm_le_of_isCyclic_prime`
+  gcft-241, `finrank_le_index_norm` gcft-210, `IdeleClassGroup.norm_norm` gcft-320,
+  `IdeleClassGroup.norm_map` gcft-241, `IsGlobalField.of_finiteDimensional` gcft-105), so no
+  reachability trace is needed. Census 82 -> 81 (`SecondInequality.Basic` 4 -> 3; the 3 left are
+  `thm:second-inequality`, gcft-243). This task is the last half of the pre-split node, so
+  `thm:second-inequality-reduction` gets `\leanok` on its statement and its proof: all 6 of its
+  `\lean{}` names are sorry-free and axiom-clean (`#print axioms` on each; `blueprint_dag_check.py
+  --lean` OK).
+
+  Route (the blueprint sketch's: induction along a composition series of the cyclic group, with the
+  norm index of a tower bounded by the product of the norm indices, by the transitivity of the norm).
+  Strong induction on `n = [L : K]` over all cyclic `L / K` with `K` fixed (`induction hn :
+  Module.finrank K L using Nat.strong_induction_on generalizing L`, the pattern of
+  `Place.sum_localDegree_eq` in Galois/PlacesOver.lean). `n = 1`: `N_{L/K}` is onto, since
+  `N_{L/K}(map x) = x ^ 1` (`IdeleClassGroup.norm_map`), so the index is 1. `n > 1`: a prime `p | n`
+  (`Nat.exists_prime_and_dvd`), `σ ∈ Gal(L/K)` of order `p` (Cauchy, Mathlib's
+  `exists_prime_orderOf_dvd_card'`, with `IsGalois.card_aut_eq_finrank`), `M := fixedField
+  (zpowers σ)`: `[L : M] = #⟨σ⟩ = p` (`IntermediateField.finrank_fixedField_eq_card`,
+  `Nat.card_zpowers`), `[M : K] = n / p` (tower law); `Gal(L/M)` cyclic of prime order
+  (`isCyclic_of_prime_card`); `M / K` Galois by Mathlib's instance
+  `IsGalois.of_fixedField_normal_subgroup` (`⟨σ⟩` normal via the instances
+  `IsCyclic.isMulCommutative` + `Subgroup.normal_of_isMulCommutative`), `Gal(M/K)` cyclic as the
+  image of the surjective restriction (`isCyclic_of_surjective`, `AlgEquiv.restrictNormalHom_surjective`);
+  `M` global (`of_finiteDimensional`, gcft-105). Then `[C_K : N_{L/K} C_L] ∣ [C_K : N_{M/K} C_M] ·
+  [C_M : N_{L/M} C_L]` (the new helper below), both factors are nonzero by the first inequality
+  (`finrank_le_index_norm` for `M / K` and for `L / M`, with `Module.finrank_pos`), so the index is
+  `≤ (n / p) · p = n` by the induction hypothesis for `M / K` and the prime case
+  (`index_norm_le_of_isCyclic_prime`, gcft-241) for `L / M`. The composition series is peeled from the
+  top (a subgroup of prime order, i.e. `L / M` of prime degree), which needs Cauchy's theorem only.
+
+  Deviation from the sketch (docstring, module docstring, blueprint "In Lean (general degree)"
+  paragraph): the sketch's `[C_K : N_{L/K} C_L] ≤ [C_K : N_{M/K} C_M][C_M : N_{L/M} C_L]` is false as
+  stated under Mathlib's convention that an infinite index is `0` (the right side is `0` if
+  `[C_M : N_{L/M} C_L]` is infinite), so the helper states the divisibility, which holds
+  unconditionally, and the proof gets the finiteness of both factors from the first inequality.
+
+  New helper (anchored `-- blueprint: thm:second-inequality-reduction`, in the node's `\lean{}` and
+  in its "On the way, not in NSW" itemize; directly above its user; sorry-free, axiom-clean):
+  `IsGlobalField.IdeleClassGroup.index_norm_dvd_index_norm_mul_index_norm` (finite `K ⊆ M ⊆ L`,
+  scalar tower, no Galois hypothesis: `N_{L/K} C_L = (N_{L/M} C_L).map N_{M/K}` by
+  `MonoidHom.range_comp` + `IdeleClassGroup.norm_norm`, then Mathlib's `Subgroup.index_map`
+  (`(B.map f).index = (B ⊔ f.ker).index * f.range.index`) and `Subgroup.index_dvd_of_le`). Naming:
+  the file's `index_norm_*` vocabulary for `(IdeleClassGroup.norm K L).range.index`
+  (`index_norm_dvd_of_coprime`, `finrank_le_index_norm`). Upstream suggestion: none — like gcft-241's
+  `index_norm_dvd_of_coprime` it is about the in-repo idèle class groups; its group-theoretic step
+  `(H.map f).index ∣ H.index * f.range.index` (Mathlib has only the surjective case
+  `Subgroup.index_map_dvd`) is a two-line consequence of `Subgroup.index_map`, inlined, not filed.
+
+  Blueprint (`thm:second-inequality-reduction`): `\lean{}` += the helper; `\leanok` on the statement
+  and on the proof; "On the way" itemize += the helper; proof += an "In Lean (general degree)"
+  paragraph (route + deviation). `\uses` unchanged. `\uses` audit (`blueprint_uses_walk.py --decl`
+  on the 2 new names): every hit same-node / direct / reachable-only (direct: thm:first-inequality,
+  def:idele-norm-map, def:adele-map, def:idele-class-group, thm:finite-ext-global; reachable-only:
+  def:global-field), 0 unreachable; whole-blueprint reviewer walk: 0 real unreachable pairs (6
+  aux-cache artifacts; its FAIL line is main's: `IsDecompositionField`, `Set.unit`,
+  `Set.unitEquivUnitsInteger` are not constants); `--deep`: no pair involves this node. The statement
+  edge `thm:idele-class-base-change` is used by none of the node's 6 names (no walk hit; gcft-241's
+  prime case replaced the sketch's `cor ∘ res` by the transitivity of the norm); kept, as gcft-241
+  left it, as the reference of the NSW sketch's `cor ∘ res`, and it stays reachable through the proof
+  edge thm:first-inequality (whose proof uses it); a reviewer may move it to the proof `\uses` or
+  drop it. `depends_on` += gcft-180-idele-norm-map, gcft-161-adele-map, gcft-210-first-inequality
+  (owners of the node's direct edges that the new proof hits: `norm_norm`, `IdeleClassGroup.map`,
+  `finrank_le_index_norm`; all complete; def:idele-class-group owns no task).
+
+  Debt: 0 strict, 0 soft added; no marker touched (the module has none).

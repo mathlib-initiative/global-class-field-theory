@@ -5022,7 +5022,9 @@ representatives.
 \label{thm:second-inequality-reduction}
 \lean{IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_prime,
   IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic, IsGlobalField.IdeleGroup.norm_map,
-  IsGlobalField.IdeleClassGroup.norm_map, IsGlobalField.IdeleClassGroup.index_norm_dvd_of_coprime}
+  IsGlobalField.IdeleClassGroup.norm_map, IsGlobalField.IdeleClassGroup.index_norm_dvd_of_coprime,
+  IsGlobalField.IdeleClassGroup.index_norm_dvd_index_norm_mul_index_norm}
+\leanok
 \uses{thm:second-inequality-kummer, thm:second-inequality-artin-schreier, thm:idele-class-base-change,
   thm:finite-ext-global, def:idele-norm-map, def:adele-map, def:idele-class-group}
 For every cyclic $L/K$ of degree $n$, $[C_K:N_{L/K}C_L]\le n$. (NSW (8.1.1); proof not in NSW.)
@@ -5034,10 +5036,14 @@ On the way, not in NSW:
     degree-$0$ form of $\cor\circ\res=[L:K]$);
   \item \texttt{IdeleClassGroup.index\_norm\_dvd\_of\_coprime}: for finite extensions $L$ and $K'$ of $K$ inside
     a finite extension $L'$ of $K'$, with $[L:K]$ prime to $[K':K]$, $[C_K:N_{L/K}C_L]$ divides
-    $[C_{K'}:N_{L'/K'}C_{L'}]$.
+    $[C_{K'}:N_{L'/K'}C_{L'}]$;
+  \item \texttt{IdeleClassGroup.index\_norm\_dvd\_index\_norm\_mul\_index\_norm}: for finite extensions
+    $K\subseteq M\subseteq L$, $[C_K:N_{L/K}C_L]$ divides $[C_K:N_{M/K}C_M]\,[C_M:N_{L/M}C_L]$ (an infinite
+    index counting as $0$).
 \end{itemize}
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:first-inequality, def:cyclotomic-mathlib, thm:idele-invariants, thm:place-action-transitive,
   def:local-extension}
 Prime degree $p\ne\mathrm{char}K$: put $K'=K(\mu_p)$, $[K':K]\mid p-1$ prime to $p$; $LK'/K'$ is cyclic of
@@ -5065,6 +5071,19 @@ $\Hhat^0$, which needs the compatibility of $C_K\to C_{K'}$ with the norms, the 
 $\cor=N_{K'/K}$ from $C_{K'}/N_{L'/K'}C_{L'}$ onto $C_K/N_{L/K}C_L$; both come from $\cor\circ\res=[K':K]$, but
 the second needs only the transitivity of the norm, and not the corestriction formula of
 Theorem~\ref{thm:idele-class-base-change}.
+
+In Lean (general degree). Strong induction on $n=[L:K]$, over all cyclic extensions of $K$. If $n=1$, the norm
+$N_{L/K}$ is onto, being the identity on the image of $C_K$ (the first lemma on the way). If $n>1$, let
+$\sigma\in\Gal(L/K)$ have prime order $p\mid n$ (Cauchy's theorem, Mathlib) and let $M=L^{\langle\sigma\rangle}$.
+Then $[L:M]=p$, so $L/M$ is cyclic, and $[M:K]=n/p$; $M/K$ is Galois because $\langle\sigma\rangle$ is normal in
+the commutative group $\Gal(L/K)$, and cyclic as a quotient of $\Gal(L/K)$ (restriction is onto); $M$ is a
+global field (Theorem~\ref{thm:finite-ext-global}). The step of the sketch is the third lemma on the way:
+$N_{L/K}C_L=N_{M/K}(N_{L/M}C_L)$ by the transitivity of the norm (Definition~\ref{def:idele-norm-map}), and the
+index of the image of a subgroup $B\le C_M$ under $N_{M/K}$ is $[C_M:B\ker N_{M/K}]\,[C_K:N_{M/K}C_M]$, whose
+first factor divides $[C_M:B]$. Deviation from the sketch: the inequality is stated as a divisibility, which
+holds without finiteness under Mathlib's convention that an infinite index is $0$; the first inequality
+(Theorem~\ref{thm:first-inequality}) makes $[C_K:N_{M/K}C_M]$ and $[C_M:N_{L/M}C_L]$ nonzero, so
+$[C_K:N_{L/K}C_L]\le[C_K:N_{M/K}C_M]\,[C_M:N_{L/M}C_L]\le(n/p)\,p=n$ by induction and the prime-degree case.
 \end{proof}
 
 \begin{theorem}[The class field axiom]
