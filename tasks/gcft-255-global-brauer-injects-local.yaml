@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-255-global-brauer-injects-local
 title: "Ch6 H¹/H² of C_L: Hasse principle for H²(G, Lˣ)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-254-brauer-ses
@@ -86,3 +86,59 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session 1 (2026-11-25; base main @ 2cdf621). Status complete.
+
+  DONE. The one listed sorry is proved, statement untouched (the header lines of
+  `IsGlobalField.groupCohomologyTwo_units_injective_localization` through `:=` are byte-identical
+  to the scaffold's; docstring extended by the route): a term proof, no new declaration, no helper.
+  `#print axioms` = `[propext, Classical.choice, Quot.sound]`, no `sorryAx` at all: every
+  declaration the proof uses is axiom-clean (`IdeleClassGroup.groupCohomologyTwo_exact` gcft-254,
+  `IdeleGroup.groupCohomologyTwoIso` and `IdeleGroup.groupCohomologyTwoIso_hom_apply` gcft-178,
+  Mathlib), so no reachability trace is needed; the seven pending-upstream declarations of the task
+  text are all axiom-clean at the current pins anyway (checked by `#print axioms`; 0 open
+  dependency-change proposals). Census 73 -> 72 (`Cohomology.H2Order` 1 -> 0; 18 files). 0 strict,
+  0 soft added; no marker in the module.
+
+  Route (the blueprint sketch's: compose the injection of def:brauer-ses with
+  thm:idele-h2-local-brauer). For `x, y` with the same local components: (a) `H²(G, Lˣ) → H²(G, J_L)`
+  is injective, `ModuleCat.mono_iff_injective` on the `Mono` conjunct of
+  `IdeleClassGroup.groupCohomologyTwo_exact K L`; (b) so it suffices that the images agree after the
+  isomorphism `IdeleGroup.groupCohomologyTwoIso K L` (`Iso.toLinearEquiv.injective`), and
+  `IdeleGroup.groupCohomologyTwoIso_hom_apply` writes both sides as `∑ᶠ v, ι_v(c_v)`, equal termwise
+  by the hypothesis (`finsum_congr`). Term mode on purpose: a tactic `rw
+  [groupCohomologyTwoIso_hom_apply]` after `ModuleCat.mono_iff_injective` finds no occurrence of its
+  pattern (the goal is phrased with `ConcreteCategory.hom`, and Lean reports it as not type-correct
+  at `implicit` transparency: `x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2` where
+  `(groupCohomology.functor ℤ G 2).obj (shortComplex K L).X₁` is expected); `Eq.trans` unifies at
+  default transparency, with no `change`, `erw` or option. NSW: the bottom row `0 → H²(G(K|k), K×) → H²(G(K|k), I_K)` of the
+  diagram in the proof of (8.1.14) (for every finite Galois `K|k`), read through (8.1.2) and the
+  local components `c_p` defined after (8.1.3); the limit form is the injectivity
+  `Br(k) → ⊕_p Br(k_p)` of (8.1.17). Checked against the NSW text extraction. No statement is
+  weaker or vacuous.
+
+  Blueprint (thm:global-brauer-injects-local): `\leanok` on the statement; new `proof` environment
+  (`\leanok`, the two-injection argument). No proof `\uses`: the two nodes the proof hits,
+  def:brauer-ses and thm:idele-h2-local-brauer, are already statement `\uses`, and the Mathlib names
+  it uses (`ModuleCat.mono_iff_injective`, `Iso.toLinearEquiv`, `finsum_congr`) are anchored by no
+  node. Uses walk on the declaration (`blueprint_uses_walk.py --decl`): `groupCohomologyTwo_exact`
+  -> def:brauer-ses [direct]; `groupCohomologyTwoIso`, `groupCohomologyTwoIso_hom_apply`,
+  `localComponent` -> thm:idele-h2-local-brauer [direct]; `shortComplex`, `galRep`, `Place`,
+  `Place.over`, `Place.completion`, ... [reachable-only]; 0 unreachable (the walk's FAIL line is
+  main's: the three non-constant `\lean{}` names `IsDecompositionField`, `Set.unit`,
+  `Set.unitEquivUnitsInteger` and 6 aux-cache artifact pairs of other nodes). `depends_on`
+  unchanged (the owners of the direct edges are gcft-254 and gcft-178, both complete).
+
+  Module docstring: one Implementation-notes paragraph (the route); References += (8.1.2).
+
+  Validation (on the committed tree, base main @ 2cdf621, HEAD = main + this task's commits):
+  `lake build` OK (11118 jobs; 0 own-module warnings, 67 `declaration uses sorry` notices);
+  `#print axioms IsGlobalField.groupCohomologyTwo_units_injective_localization` = [propext,
+  Classical.choice, Quot.sound]; `#lint in GlobalClassFieldTheory.Cohomology.H2Order` 0 errors in 5
+  declarations (15 linters); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 72 <=
+  72, dashboard fresh (72), aggregator OK, AXIOM SWEEP PASS 3043 decls / 83 sorryAx, anchoring OK,
+  naming lint OK, 0 own-module warnings, 0 strict sites, pins OK); `python3
+  scripts/blueprint_dag_check.py --lean` OK (170 `\leanok` nodes; 1613 names resolve, 316 upstream +
+  1297 in-repo, axiom-clean); blueprint PDF (latexmk, print.tex) 91 pages, 0 undefined references,
+  198 overfull boxes (= main's 198); `tend-task verify tasks` valid. `main` @ 2cdf621 is an ancestor
+  of HEAD (no sync needed at commit time).
