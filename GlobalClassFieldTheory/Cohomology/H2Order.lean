@@ -138,12 +138,11 @@ and the cyclic layers have `#H²(H/N, C_L^N) = [H : N]`
 -- blueprint: thm:h2-idele-class-dvd
 theorem IdeleClassGroup.natCard_groupCohomology_two_dvd [IsGlobalField K] [IsGlobalField L]
     [FiniteDimensional K L] [IsGalois K L] :
-    Nat.card (groupCohomology (IdeleClassGroup.galRep K L) 2) ∣ Module.finrank K L := by
-  rw [← IsGalois.card_aut_eq_finrank]
-  exact groupCohomology.natCard_H2_dvd_of_cyclic_layers _
+    Nat.card (groupCohomology (IdeleClassGroup.galRep K L) 2) ∣ Module.finrank K L :=
+  (groupCohomology.natCard_H2_dvd_of_cyclic_layers _
     (IdeleClassGroup.isZero_groupCohomology_one_res K L) fun H N hNH _ hcyc =>
       (IdeleClassGroup.natCard_groupCohomology_two_quotientToInvariants_of_isCyclic K L H N hNH
-        hcyc).dvd
+        hcyc).dvd).trans (IsGalois.card_aut_eq_finrank K L).dvd
 
 /-- **The Brauer sequence of a finite layer**: `0 → H²(G, Lˣ) → H²(G, J_L) → H²(G, C_L)` is exact
 (long exact sequence of `0 → Lˣ → J_L → C_L → 0` and `H¹(G, C_L) = 0`). (NSW (8.1.15) proof,

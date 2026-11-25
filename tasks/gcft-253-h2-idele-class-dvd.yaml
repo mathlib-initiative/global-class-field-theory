@@ -1,12 +1,14 @@
 schema_version: "1"
 id: gcft-253-h2-idele-class-dvd
 title: "Ch6 H¹/H² of C_L: #H²(G, C_L) divides [L:K] (NSW (8.1.19))"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-243-second-inequality
   - gcft-252-h1-idele-class-trivial
   - gcft-251-idele-class-quotient-invariants
+  - gcft-105-finite-ext-global
+  - gcft-240-idele-class-base-change
 summary: >
   Prove `IsGlobalField.IdeleClassGroup.natCard_groupCohomology_two_dvd`.
 description: |
@@ -92,3 +94,84 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session 1 (2026-11-25; base main @ 1e3c1b3). Status complete.
+
+  DONE. The one listed sorry is proved, statement untouched (the three signature lines of
+  `IsGlobalField.IdeleClassGroup.natCard_groupCohomology_two_dvd`, through its `:=`, are
+  byte-identical to the scaffold's; docstring extended by the route): a term proof from two new
+  sorry-free helpers placed directly above it, both anchored `-- blueprint: thm:h2-idele-class-dvd`
+  and in the node's `\lean{}`. All 3 names `[propext, Classical.choice, Quot.sound]` by
+  `#print axioms`, no `sorryAx` at all: the pending-upstream items of the task text have all
+  landed at the current pins (dashboard: 0 open dependency-change proposals) and every declaration
+  the proofs use is axiom-clean, so no reachability trace is needed. Census 76 -> 75
+  (`Cohomology.H2Order` 3 -> 2; the two remaining sorries are `def:brauer-ses` and
+  `thm:global-brauer-injects-local`, other tasks). The node gets `\leanok` on its statement and its
+  proof (`blueprint_dag_check.py --lean` OK, 167 `\leanok` nodes).
+
+  Route (the blueprint sketch's, verbatim): local-cft's order bound
+  `groupCohomology.natCard_H2_dvd_of_cyclic_layers` applied to `IdeleClassGroup.galRep K L`, then
+  `#Gal(L/K) = [L:K]` (`IsGalois.card_aut_eq_finrank`, by `Dvd.dvd.trans`). Its two hypotheses
+  are the helpers. (1) `IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one_res` (N :
+  Subgroup Gal(L/K)): `H¹(N, C_L) = 0` — `groupCohomology.mapIso` along Mathlib's
+  `IntermediateField.subgroupEquivAlgEquiv N : N ≃* Gal(L/L^N)` with `LinearEquiv.refl` (the
+  identity of `C_L`), compatible by `IdeleClassGroup.restrictScalars_smul` (`thm:idele-class-base-change`:
+  `restrictScalars K σ` acts on `C_L` as `σ`; `restrictScalars K (subgroupEquivAlgEquiv N σ)` is `σ`
+  by unification), then `IdeleClassGroup.isZero_groupCohomology_one` (gcft-252) for `L / L^N`,
+  `L^N` a global field by `IsGlobalField.of_finiteDimensional` (`IsGalois (L^N) L` by instance).
+  The same content as `IdeleClassGroup.galRepResIso` (built from the same lemma), without
+  composing `Rep.res` along `restrictScalarsHom K ∘ subgroupEquivAlgEquiv N = N.subtype`.
+  (2) `IsGlobalField.IdeleClassGroup.natCard_groupCohomology_two_quotientToInvariants_of_isCyclic`
+  (H N, hNH : N ≤ H, [(N.subgroupOf H).Normal], hcyc : IsCyclic (H ⧸ N.subgroupOf H)):
+  `#H²(H/N, C_L^N) = N.relIndex H` — exactly the set-up of gcft-252's degree-1 layers
+  (`isZero_groupCohomology_one_quotientToInvariants_of_isCyclic`, signature shape mirrored): the
+  inclusion algebra `L^H → L^N`, both fixed fields global, `IsScalarTower`, `FiniteDimensional.left`,
+  `IsGalois.exists_mulEquiv_quotient_subgroupOf` for `e : H/N ≃* Gal(L^N/L^H)`, cyclic by
+  `e.isCyclic`; `Nat.card_congr` of `(functor ℤ _ 2).mapIso (quotientToInvariantsIso K L H N hNH e he)
+  ≪≫ groupCohomology.mapIso e (LinearEquiv.refl ℤ _) (fun _ => rfl) 2`, then the class field axiom
+  `natCard_groupCohomology_two_of_isCyclic` (gcft-243) and `[L^N:L^H] = #Gal(L^N/L^H) = #(H/N) =
+  [H:N]` (`IsGalois.card_aut_eq_finrank`, `Subgroup.relIndex`, `Subgroup.index`,
+  `Nat.card_congr e.toEquiv`). The equality is the global analogue of local-cft's
+  `LocalField.natCard_H2_quotientToInvariants_units_of_isCyclic` (stated there for `H = ⊤`; here for
+  arbitrary `N ⊴ H ≤ G`, so no rebasing over `L^H` is needed, unlike local-cft's
+  `natCard_H2_units_dvd`). No deviation from the sketch; no statement weaker or vacuous (`Nat.card`
+  of an infinite type is 0 and `[L:K] ≠ 0`, so the divisibility also gives finiteness, as the
+  docstring and the blueprint statement now say).
+
+  Blueprint (`thm:h2-idele-class-dvd`): `\lean{}` += the 2 helpers; `\leanok` on the statement and
+  the proof; statement += "in particular H²(G, C_L) is finite" and an "On the way, in Lean" itemize
+  (the two hypotheses of `thm:card-h2-dvd-abstract` for `C_L`); proof += `\uses{thm:finite-ext-global,
+  thm:idele-class-base-change}` and an "In Lean" paragraph (H¹ on subgroups; cyclic layers).
+  Statement `\uses` unchanged. `\uses` audit (`blueprint_uses_walk.py --decl` on the 3 names):
+  direct thm:h1-idele-class-trivial (`isZero_groupCohomology_one`,
+  `IsGalois.exists_mulEquiv_quotient_subgroupOf`), thm:second-inequality,
+  thm:idele-class-quotient-invariants, thm:finite-ext-global, thm:idele-class-base-change;
+  reachable-only def:global-field, def:idele-galois-action, def:idele-class-group; the rest
+  same-node; 0 unreachable, 0 unanchored (thm:card-h2-dvd-abstract is upstream, local-cft, in the
+  statement `\uses`). Whole-blueprint reviewer walk: 0 real unreachable pairs (6 aux-cache
+  artifacts; its FAIL line is main's: `IsDecompositionField`, `Set.unit`,
+  `Set.unitEquivUnitsInteger` are not constants); `--deep`: no pair involves this node.
+  `depends_on` += gcft-105-finite-ext-global, gcft-240-idele-class-base-change (owners of the two
+  new proof edges, both complete). PDF (`latexmk -pdf print.tex`): 91 pages, 0 undefined
+  references, 198 overfull boxes (main 197; the new one is the long `\texttt` identifier at the
+  start of the second itemize item, as in thm:h1-idele-class-trivial's itemize; two further
+  overfull boxes of a first draft were removed by rewording).
+
+  Module docstring (`GlobalClassFieldTheory/Cohomology/H2Order.lean`): Main statements += the 2
+  helpers; Implementation notes += the route; References += (8.1.1), (8.1.12).
+
+  Upstream: no dependency change needed or filed (`upstream/` untouched); no new Mathlib-shaped
+  lemma (the helpers are about `C_L`). `dashboard/upstream-suggestions.md`: S79 addendum + index
+  row — its prospective user (the cyclic layers of thm:h2-idele-class-dvd) is realised through
+  `IsGalois.exists_mulEquiv_quotient_subgroupOf`; S79's wanted statement unchanged.
+
+  Debt: 0 strict, 0 soft added; no marker touched. `#lint in
+  GlobalClassFieldTheory.Cohomology.H2Order`: 0 errors in 5 declarations (15 linters).
+
+  Validation (on the committed tree): `lake build` OK (11118 jobs, 0 own-module warnings);
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 75 <= 75, dashboard fresh,
+  aggregator OK, AXIOM SWEEP PASS 3043 decls / 86 sorryAx, anchoring OK, naming OK, 0 own-module
+  warnings with 70 sorry notices, 0 strict sites, pins OK); `blueprint_dag_check.py --lean` OK
+  (167 `\leanok` nodes, 1608 `\leanok` names resolve); `#print axioms` 3/3
+  `[propext, Classical.choice, Quot.sound]`; `tend-task verify tasks` valid; main @ 1e3c1b3 is an
+  ancestor of HEAD (no sync merge needed).
