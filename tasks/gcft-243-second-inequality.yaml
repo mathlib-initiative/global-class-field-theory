@@ -1,12 +1,14 @@
 schema_version: "1"
 id: gcft-243-second-inequality
 title: "Ch5 Second inequality: The class field axiom (NSW (8.1.1)) for cyclic extensions"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-241-second-inequality-prime
   - gcft-242-second-inequality-cyclic
   - gcft-209-herbrand-idele-class
+  - gcft-210-first-inequality
+  - gcft-202-herbrand-s-ideles
 summary: >
   Prove `index_norm_eq_finrank_of_isCyclic`, `isZero_groupCohomology_one_of_isCyclic`,
   `natCard_groupCohomology_two_of_isCyclic`.
@@ -95,3 +97,102 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 3 in 3 declaration(s). No worker session yet.
+
+  Worker session 1 (2026-11-25; base main @ 0cd6dd2). Status complete.
+
+  DONE. The three listed sorries are proved, statements untouched (the header lines are
+  byte-identical to the scaffold's; only `:=` -> `:= by` for the two tactic proofs; docstrings
+  extended by the route): `IsGlobalField.IdeleClassGroup.index_norm_eq_finrank_of_isCyclic`,
+  `isZero_groupCohomology_one_of_isCyclic`, `natCard_groupCohomology_two_of_isCyclic`, together
+  with two new sorry-free helpers: all 5 names `[propext, Classical.choice, Quot.sound]` by
+  `#print axioms`, no `sorryAx` at all. The pending-upstream items of the task text have all landed
+  at the current pins (the 2026-11-23 bump) and every declaration the proofs use is itself
+  axiom-clean (`index_norm_le_of_isCyclic` gcft-242, `finrank_le_index_norm` and
+  `natCard_tateCohomology_zero` gcft-210, `herbrandG_eq_finrank` gcft-209,
+  `groupCohomology.herbrandG_eq_natCard_div_natCard` gcft-202, CFT_clean's
+  `groupCohomology.tateCohomology_periodic_iso` / `span_chi0`, Mathlib's
+  `TateCohomology.isoGroupCohomology`), so no reachability trace is needed. Census 81 -> 78
+  (`SecondInequality.Basic` 3 -> 0, the module is sorry-free; files 22 -> 21). All 5 `\lean{}` names
+  of `thm:second-inequality` are sorry-free and axiom-clean, so the node gets `\leanok` on its
+  statement and its proof (`blueprint_dag_check.py --lean` OK).
+
+  Route (the blueprint sketch's). (1) `[C_K : N_{L/K} C_L] = n`: `le_antisymm` of the second
+  inequality (`index_norm_le_of_isCyclic`, gcft-242) and the first (`finrank_le_index_norm`,
+  gcft-210) — a term proof. (2) `#Ĥ⁰(G, C_L) = n`: `#Ĥ⁰(G, C_L) = [C_K : N_{L/K} C_L]`
+  (`natCard_tateCohomology_zero`, gcft-210, for every finite Galois `L / K`) and (1). (3)
+  `Ĥ⁻¹(G, C_L) = 0`: `#Ĥ⁰ / #Ĥ⁻¹ = h(G, C_L) = n` in `ℚ` (`herbrandG_eq_finrank` read with the given
+  `Fintype` instance by `herbrandG_eq_natCard_div_natCard`), `#Ĥ⁰ = n ≠ 0` by (2), so `#Ĥ⁻¹ ≠ 0`
+  (else the quotient is `0`), `n = n · #Ĥ⁻¹`, `#Ĥ⁻¹ = 1` (`div_eq_iff`, `mul_eq_left₀`,
+  `Nat.card_eq_one_iff_unique`), and a subsingleton module is zero (`ModuleCat.isZero_of_subsingleton`).
+  (4) `H¹(G, C_L) = 0`: `let := IsCyclic.commGroup`, a generator `σ`, `let : Fintype Gal(L/K) :=
+  Fintype.ofFinite _` (CFT_clean's Tate API binds `Fintype` this way), CFT_clean's
+  `tateCohomology_periodic_iso _ σ hσ (span_chi0 σ hσ) (galRep K L) (-1) 1 : Ĥ^{-1+2} ≅ Ĥ^{-1}`,
+  Mathlib's `(TateCohomology.isoGroupCohomology 1).app (galRep K L) : Ĥ¹ ≅ H¹` (generic in the
+  `Fintype` instance — the gcft-177 review's rule: a consumer that needs only the existence of
+  `Ĥⁿ ≅ Hⁿ` takes Mathlib's natural iso), and `IsZero.of_iso` with (3) at `Fintype.ofFinite`. The
+  degree arithmetic `-1 + 2 * 1 = 1` unifies by `Int` literal reduction (no `eqToIso`). (5)
+  `#H²(G, C_L) = n`: the same with `(0, 1)`: `H² ≅ Ĥ² ≅ Ĥ⁰` under `Nat.card_congr`, then (2) at
+  `Fintype.ofFinite`.
+
+  The two new helpers (anchored `-- blueprint: thm:second-inequality`, in the node's `\lean{}`,
+  directly above their users; sorry-free, axiom-clean) are the two Tate-cohomology parts of the
+  node's own statement ("#Ĥ⁰(G,C_L) = n, Ĥ^{-1}(G,C_L) = 0"), which had no Lean name:
+  `IsGlobalField.IdeleClassGroup.natCard_tateCohomology_zero_of_isCyclic` (used twice: by the
+  `Ĥ⁻¹` helper and by the `H²` proof — the de-duplication of the `#Ĥ⁰ = n` step) and
+  `IsGlobalField.IdeleClassGroup.isZero_tateCohomology_neg_one_of_isCyclic` (used by the `H¹`
+  proof; also the input that `thm:hasse-norm`'s sketch names: "Ĥ^{-1}(G,C_L) = 0"). Both are stated
+  for every `[Fintype Gal(L/K)]` instance (the in-repo precedent `map_norm_eq_prod_automorphisms`):
+  Mathlib's `tateCohomology` depends on one, instance search finds `AlgEquiv.fintype`, CFT_clean's
+  periodicity binds `Fintype.ofFinite`; inside, the binder is replaced by `AlgEquiv.fintype` with
+  `obtain rfl : ‹Fintype Gal(L/K)› = AlgEquiv.fintype K L := Subsingleton.elim _ _` (a `subst`, no
+  `convert`, no marker). No new statement is weaker or vacuous: each is the corresponding clause of
+  NSW (8.1.1) as the blueprint states it.
+
+  Upstream / dependency changes: none filed, none needed (`upstream/` untouched). Mathlib asks: none
+  (the helpers are about the in-repo idèle class groups). Observation for the CFT_clean ledger (no
+  action, nothing sorried on it): this is the fourth in-repo / local-cft consumer of the pattern
+  "`tateCohomology_periodic_iso` + `Ĥⁿ = Hⁿ` in degrees 1 and 2" (after local-cft's
+  `InvariantMap/Order.lean`, `Archimedean/Basic.lean`, `Archimedean/InvariantMap.lean`), i.e. one
+  more user of the data-level `tateCohomologyPeriodicIso` CFT_clean ask recorded at the gcft-192
+  review; the `Nonempty` lemma suffices for these Prop-valued goals.
+
+  Blueprint (`thm:second-inequality`): `\lean{}` += the 2 helpers; `\leanok` on the statement and
+  on the proof; statement += an "In Lean" itemize naming the two Tate-cohomology lemmas; proof +=
+  `\uses{thm:first-inequality, thm:herbrand-s-ideles, def:galois-units-rep}` and an "In Lean"
+  paragraph (route, the `Fintype` seam). Statement `\uses` unchanged (all three edges hit:
+  `index_norm_le_of_isCyclic`, `herbrandG_eq_finrank`, `span_chi0` / `tateCohomology_periodic_iso`).
+  `def:herbrand` `\lean{}` += `groupCohomology.tateCohomology_periodic_iso` (the CFT_clean name the
+  `H¹` / `H²` proofs — and the archimedean nodes — use; the node already lists `cyclic_periodicity`,
+  of which it is the iterate; it exists at the pin and is listed nowhere else). `\uses` audit
+  (`blueprint_uses_walk.py --decl` on the 5 names): every hit same-node / direct / reachable-only —
+  direct: thm:second-inequality-reduction (`index_norm_le_of_isCyclic`), thm:first-inequality
+  (`finrank_le_index_norm`, `natCard_tateCohomology_zero`), thm:herbrand-idele-class
+  (`herbrandG_eq_finrank`), thm:herbrand-s-ideles (`herbrandG_eq_natCard_div_natCard`);
+  reachable-only: def:global-field, def:idele-class-group, def:idele-norm-map,
+  def:idele-galois-action (the statement carriers, as for gcft-242); 0 unreachable, 0 unanchored;
+  whole-blueprint reviewer walk: 0 real unreachable pairs (6 aux-cache artifacts; its FAIL line is
+  main's: `IsDecompositionField`, `Set.unit`, `Set.unitEquivUnitsInteger` are not constants);
+  `--deep`: no pair involves this node, and adding `tateCohomology_periodic_iso` to `def:herbrand`
+  changes no deep-walk pair (output identical up to the name count). `depends_on` +=
+  gcft-210-first-inequality, gcft-202-herbrand-s-ideles (owners of the new proof edges
+  thm:first-inequality and thm:herbrand-s-ideles; both complete; def:galois-units-rep owns no
+  task).
+
+  Module docstring: Main statements (+ the two helpers), Implementation notes (a class-field-axiom
+  paragraph: route, `letI := IsCyclic.commGroup`, the `Fintype` seam), References (+ NSW (1.7.1),
+  periodicity).
+
+  Debt: 0 strict, 0 soft added (no `change` / `convert` / `erw` / `set_option` / `simp` in the new
+  code; the module carries no marker). Nothing tried and dropped.
+
+  Validation (on the committed tree b6fe879, whose parent is main @ 0cd6dd2, so no sync merge
+  needed): `lake build` OK (11118 jobs, 0 own-module warnings; 73 sorry notices, 76 before);
+  `#print axioms` of the 5 names `[propext, Classical.choice, Quot.sound]`; `#lint in
+  GlobalClassFieldTheory.SecondInequality.Basic` (all 15 linters) 0 errors in 11 declarations; `bash
+  scripts/global-cft-gate.sh`: GLOBAL-CFT GATE PASS (census 78 <= 78, AXIOM SWEEP 3033 decls / 89
+  sorryAx (3031 / 92 before: +2 helpers, -3 holes), 0 own-module warnings, 0 strict sites, pins OK);
+  `blueprint_dag_check.py --lean` OK (164 `\leanok` nodes, 1591 `\leanok` names = 308 upstream +
+  1283 in-repo; 147 NEW to-prove names; critical-path depth 20 -> 19, now starting at
+  thm:h1-idele-class-trivial); PDF 90 pages / 0 undefined references / 195 overfull boxes (= main's
+  195; main 89 pages); `tend-task verify tasks` valid. Scratch probes lived in /tmp only (nothing
+  untracked in the worktree).
