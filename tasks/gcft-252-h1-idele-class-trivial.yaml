@@ -1,12 +1,13 @@
 schema_version: "1"
 id: gcft-252-h1-idele-class-trivial
 title: "Ch6 H¹/H² of C_L: H¹(G, C_L) = 0 for all finite Galois L/K (NSW (8.1.12))"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-243-second-inequality
   - gcft-251-idele-class-quotient-invariants
   - gcft-240-idele-class-base-change
+  - gcft-105-finite-ext-global
 summary: >
   Prove `IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one`.
 description: |
@@ -94,3 +95,83 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session 1 (2026-11-25; base main @ ea21adf). Status complete.
+
+  DONE. The one listed sorry is proved, statement untouched (the header lines of
+  `IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one` are byte-identical to the scaffold's;
+  docstring extended by the route): a term proof from four new sorry-free helpers, all anchored
+  `-- blueprint: thm:h1-idele-class-trivial` and in the node's `\lean{}`. All 5 names
+  `[propext, Classical.choice, Quot.sound]` by `#print axioms`, no `sorryAx` at all: the
+  pending-upstream items of the task text have all landed at the current pins and every
+  declaration the proofs use is axiom-clean (`isZero_groupCohomology_one_of_isCyclic` gcft-243,
+  `quotientToInvariantsIso` gcft-251, `IsGlobalField.of_finiteDimensional` gcft-105, CFT_clean's
+  `TateCohomology.isZero_tateCohomology_of_sylow_vanish`, Mathlib's `H1InfRes_exact`,
+  `TateCohomology.isoGroupCohomology`, `IsGalois.normalAutEquivQuotient`), so no reachability
+  trace is needed. Census 78 -> 77 (`Cohomology.H1Trivial` 1 -> 0, the module is sorry-free; files
+  21 -> 20). The node gets `\leanok` on its statement and its proof (`blueprint_dag_check.py
+  --lean` OK, 165 `\leanok` nodes).
+
+  Route (the blueprint sketch's, reorganised; deviation recorded in the node and the module
+  docstring). (1) Abstract, `groupCohomology.isZero_H1_of_cyclic_layers {k G : Type u}`: for a
+  finite group `G` and `A : Rep k G` with `H¹(H/N, A^N) = 0` on all cyclic layers `N ⊴ H ≤ G`
+  (hypothesis verbatim in the shape of local-cft's `groupCohomology.natCard_H2_dvd_of_cyclic_layers`,
+  of which this is the degree-1 twin), `H¹(G, A) = 0`: `Ĥ¹ = H¹` (Mathlib's
+  `TateCohomology.isoGroupCohomology`) and CFT_clean's Sylow criterion
+  `TateCohomology.isZero_tateCohomology_of_sylow_vanish` in degree 1 (from `cor ∘ res = [G:G_p]`,
+  NSW (1.6.10)), with `Fintype G` and `Fintype ↥G_p` bound through `Fintype.ofFinite` by explicit
+  `let`s, as CFT_clean's statement binds them (the first draft found `Fintype ↥G_p` through
+  CFT_clean's global instance `ContinuousCohomology.instFintypeSubtypeMemSubgroup_cFT_4`; the
+  import-minimal probe failed without it, so the proof no longer depends on it). (2) Its `p`-group
+  case `groupCohomology.isZero_H1_of_isPGroup_of_cyclic_layers`: strong induction on `#P` over the
+  `p`-subgroups `P` of the one group `G` (local-cft's `p`-group step, in degree 1): a subgroup of
+  index `p` of `P` is normal (`Sylow.prime_pow_dvd_card_normalizer`), `H¹(N, A) = 0` by induction
+  (through `mapIso (Subgroup.subgroupOfEquivOfLe hNP)`), `H¹(P/N, A^N) = 0` by the hypothesis
+  (`P/N` cyclic of order `p`), and `ShortComplex.Exact.isZero_X₂` on Mathlib's `H1InfRes_exact`.
+  (3) Galois theory, `IsGalois.exists_mulEquiv_quotient_subgroupOf {K L : Type*}`: for
+  `N ⊴ H ≤ Gal(L/K)` (normal in `H` only), `L^N / L^H` (inclusion algebra, the `letI` of
+  `quotientToInvariantsIso`'s statement) is Galois and some `e : H ⧸ N.subgroupOf H ≃*
+  Gal(L^N/L^H)` is compatible with restriction — the relative form of
+  `IsGalois.normalAutEquivQuotient`, through `H ≃* Gal(L/L^H)` (`subgroupEquivAlgEquiv`), the image
+  `N'` of `N` (normal), and the `L^H`-algebra isomorphism `L^{N'} ≃ L^N` that is the identity on
+  `L` (all fields `rfl`); `IsGalois.of_algEquiv`, `QuotientGroup.congr`, `AlgEquiv.autCongr`,
+  compatibility by `AlgEquiv.restrictNormalHom_apply`. Stated as an existence (a Prop) because the
+  bridge takes any compatible `e`. (4) The cyclic layers of `C_L`,
+  `IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one_quotientToInvariants_of_isCyclic`:
+  `H¹(H/N, C_L^N) ≅ H¹(H/N, Rep.res e C_{L^N}) ≅ H¹(Gal(L^N/L^H), C_{L^N}) = 0` by
+  `(functor ℤ _ 1).mapIso (quotientToInvariantsIso K L H N hNH e he)`, `groupCohomology.mapIso e
+  (LinearEquiv.refl ℤ _)` and the class field axiom `isZero_groupCohomology_one_of_isCyclic` for
+  `L^N / L^H` (global fields by `IsGlobalField.of_finiteDimensional`, `FiniteDimensional` by
+  `FiniteDimensional.left`, cyclic by `e.isCyclic`). (5) The theorem: (1) with (4). The deviation
+  from the sketch: the induction runs over subgroups of `Gal(L/K)` (not subextensions with a
+  changing base field), which the bridge for arbitrary `N ⊴ H` allows; the result is the same.
+  No statement is weaker or vacuous.
+
+  Blueprint (`thm:h1-idele-class-trivial`): `\lean{}` += the 4 helpers; `\leanok` on the statement
+  and the proof; statement += an "On the way, in Lean" itemize; proof += `\uses{thm:finite-ext-global,
+  def:tate-toolkit}` and an "In Lean" paragraph (abstract and arithmetic step, the deviation).
+  `def:tate-toolkit` `\lean{}` += `TateCohomology.isZero_tateCohomology_of_sylow_vanish` (the
+  CFT_clean name the proof uses; it exists at the pin and was listed nowhere) and one clause of
+  text. Statement `\uses` unchanged. `\uses` audit (`blueprint_uses_walk.py --decl` on the 5
+  names): direct thm:second-inequality, thm:idele-class-quotient-invariants,
+  thm:finite-ext-global; reachable-only def:global-field, def:idele-galois-action; the rest
+  same-node; 0 unreachable, 0 unanchored; whole-blueprint reviewer walk 0 real unreachable pairs
+  (6 aux-cache artifacts; its FAIL line is main's: `IsDecompositionField`, `Set.unit`,
+  `Set.unitEquivUnitsInteger` are not constants); `--deep`: no pair involves this node.
+  `depends_on` += gcft-105-finite-ext-global (owner of the new proof edge, complete). The statement
+  edge thm:idele-class-base-change is kept (used through the bridge, not directly by the new
+  names). PDF: 90 pages, 0 undefined references, 197 overfull boxes (main 195; the two new ones are
+  long `\texttt` identifiers at the start of itemize items).
+
+  Upstream: no dependency change needed or filed (`upstream/` untouched). Mathlib asks: S78 in
+  `dashboard/upstream-suggestions.md` (the Galois lemma and the `p`-group case, Mathlib-shaped;
+  the Sylow half a CFT_clean CANDIDATE next to the Sylow criterion / local-cft's
+  `natCard_H2_dvd_of_cyclic_layers`, no series filed since nothing is sorried on it): import-minimal
+  `module` probes of all three, 0 warnings, axiom-clean; `exact?` fails on the three statements
+  under `import Mathlib`. For the H² task (`thm:h2-idele-class-dvd`): its cyclic layers need exactly
+  the same bridge input — `IsGalois.exists_mulEquiv_quotient_subgroupOf` + `quotientToInvariantsIso`
+  + `natCard_groupCohomology_two_of_isCyclic`, as in (4) — and its `h1` hypothesis is this theorem
+  for `L / L^N` along `subgroupEquivAlgEquiv N` and `galRepResIso`.
+
+  Debt: 0 strict, 0 soft added; no marker touched. `#lint in
+  GlobalClassFieldTheory.Cohomology.H1Trivial`: 0 errors in 11 declarations (15 linters).

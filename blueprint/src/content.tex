@@ -2321,14 +2321,16 @@ $n\ge1$, and coproducts of modules as direct sums. (Mathlib.)
   TateCohomology.tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology,
   TateCohomology.res, TateCohomology.cor, TateCohomology.conj, TateCohomology.dcTerm,
   TateCohomology.res_cor_eq_sum_dcTerm, TateCohomology.cor_naturality, TateCohomology.cor_comp_res,
-  TateCohomology.conj_top_eq_id, TateCohomology.conjWholeCoeff}
+  TateCohomology.conj_top_eq_id, TateCohomology.conjWholeCoeff,
+  TateCohomology.isZero_tateCohomology_of_sylow_vanish}
 \leanok
 The low-degree identifications $\Hhat^0(G,A)\cong A^G/N_GA$ and $\Hhat^n=H^n$ ($n\ge1$);
 Shapiro for Tate cohomology, which agrees with the ordinary Shapiro isomorphism under $\Hhat^n=H^n$
 ($n\ge1$), as do the relabellings of the group, induced modules, cohomological triviality and its
 criteria; restriction, corestriction and conjugation on $H^n$, the naturality of corestriction,
 $\cor\circ\res=[G:H]$, the double coset formula for $\res\circ\cor$, and the triviality of
-conjugation on $H^n(G,A)$; local
+conjugation on $H^n(G,A)$; the Sylow criterion: $\Hhat^n(G,A)=0$ for a finite group $G$ if
+$\Hhat^n(G_p,A)=0$ for every Sylow subgroup $G_p$ (NSW (1.6.10)); local
 units $\OO_L^\times$ as a $\Gal(L/K)$-module, cohomologically trivial for $L/K$ unramified (NSW
 (7.1.2)(i)), with surjective norm on units. (CFT\_clean, local-cft.)
 \end{definition}
@@ -5183,16 +5185,55 @@ representations is \texttt{Rep.mkIso} of the resulting equivalence.
 
 \begin{theorem}[$H^1$ of the id\`ele class group vanishes]
 \label{thm:h1-idele-class-trivial}
-\lean{IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one}
+\lean{IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one,
+  IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one_quotientToInvariants_of_isCyclic,
+  IsGalois.exists_mulEquiv_quotient_subgroupOf, groupCohomology.isZero_H1_of_cyclic_layers,
+  groupCohomology.isZero_H1_of_isPGroup_of_cyclic_layers}
+\leanok
 \uses{thm:second-inequality, thm:idele-class-quotient-invariants, thm:idele-class-base-change,
   def:galois-units-rep}
 $H^1(G,C_L)=0$. (NSW (8.1.12).)
+
+On the way, in Lean:
+\begin{itemize}
+  \item \texttt{groupCohomology.isZero\_H1\_of\_cyclic\_layers}: for a finite group $G$ and a
+    $G$-module $A$ with $H^1(H/N,A^N)=0$ for all subgroups $N\trianglelefteq H\le G$ with $H/N$
+    cyclic, $H^1(G,A)=0$ (the degree-one analogue of Theorem~\ref{thm:card-h2-dvd-abstract} of
+    local-cft, with the same hypothesis on the cyclic layers);
+  \item \texttt{groupCohomology.isZero\_H1\_of\_isPGroup\_of\_cyclic\_layers}: its $p$-group case,
+    $H^1(P,A)=0$ for every $p$-subgroup $P\le G$;
+  \item \texttt{IsGalois.exists\_mulEquiv\_quotient\_subgroupOf}: for subgroups
+    $N\trianglelefteq H\le G$, the extension $L^N/L^H$ is Galois and restriction is an isomorphism
+    $H/N\cong\Gal(L^N/L^H)$ (the relative form of Mathlib's
+    \texttt{IsGalois.normalAutEquivQuotient}; the Galois correspondence, not in NSW);
+  \item \texttt{IdeleClassGroup.isZero\_groupCohomology\_one\_quotientToInvariants\_of\_isCyclic}: the
+    cyclic layers of $C_L$ have $H^1(H/N,C_L^N)=0$.
+\end{itemize}
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:finite-ext-global, def:tate-toolkit}
 Cyclic: Theorem~\ref{thm:second-inequality}. $p$-groups: induction on $[L:K]$ through a cyclic
 subextension $M/K$ of degree $p$, using $0\to H^1(G/N,C_L^N)\to H^1(G,C_L)\to H^1(N,C_L)$
 (\texttt{groupCohomology.H1InfRes}) and $C_L^N=C_M$. General: restriction to the Sylow subgroups is
 injective on $H^1$ (NSW (1.6.10)).
+
+In Lean the argument is split into an abstract and an arithmetic step, and the induction runs over
+the subgroups of the one group $G$ instead of over subextensions with a changing base field.
+\emph{Abstract step.} Let $A$ be a $G$-module whose cyclic layers have $H^1(H/N,A^N)=0$. For a
+$p$-subgroup $P\ne1$ of $G$, a subgroup $N$ of index $p$ in $P$ is normal (its normaliser has order
+divisible by $\#P$), $H^1(N,A)=0$ by induction on $\#P$ and $H^1(P/N,A^N)=0$ as $P/N$ is cyclic, so
+$H^1(P,A)=0$ by inflation--restriction (Definition~\ref{def:galois-units-rep}: Mathlib's
+\texttt{groupCohomology.H1InfRes\_exact}; NSW (1.6.7)). For $G$ itself, $H^1(G,A)=0$ reduces to the
+Sylow subgroups $G_p$, which are $p$-groups, by $\Hhat^1=H^1$ and CFT\_clean's Sylow criterion in
+degree $1$ (Definition~\ref{def:tate-toolkit}), which comes from $\cor\circ\res=[G:G_p]$ (NSW
+(1.6.10)). \emph{Arithmetic step.} For $N\trianglelefteq H\le G$ with $H/N$ cyclic, the bridge
+of Theorem~\ref{thm:idele-class-quotient-invariants}, along the restriction isomorphism
+$H/N\cong\Gal(L^N/L^H)$, identifies $H^1(H/N,C_L^N)$ with $H^1(\Gal(L^N/L^H),C_{L^N})$, which
+vanishes by the class field axiom (Theorem~\ref{thm:second-inequality}) for the cyclic extension
+$L^N/L^H$ of global fields (Theorem~\ref{thm:finite-ext-global}). The restriction isomorphism is
+the case $H=G$ (Mathlib's \texttt{IsGalois.normalAutEquivQuotient}) for the image $N'$ of $N$ in
+$\Gal(L/L^H)\cong H$, whose fixed field in $L/L^H$ is $L^N$.
 \end{proof}
 
 \begin{theorem}[Order of $H^2$ through cyclic layers (local-cft)]

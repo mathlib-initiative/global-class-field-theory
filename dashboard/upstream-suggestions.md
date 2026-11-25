@@ -94,6 +94,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S75 | Adèles with bounded poles `IsGlobalField.AdeleRing.poleSubgroup (n : FinitePlace K → ℕ)` (`𝔸(D)`, open, exhausting `𝔸_K`), the adelic vanishing of `H¹` — `K + 𝔸(n) = 𝔸_K` for all `n ≥ n₀` with `n₀` finitely supported (`exists_sup_poleSubgroup_eq_top`, from the compactness of `𝔸_K/K`) — and the index formula `[K ∩ 𝔸(n') : K ∩ 𝔸(n)] = [𝔸(n') : 𝔸(n)]` there (`relIndex_comap_poleSubgroup`; all proved). Riding along, not Mathlib asks: the eight `LocalField.*` Artin–Schreier lemmas of gcft-239 session 2 (local-cft dependency-change candidates, no proposal filed, nothing sorried on them) and (U), the unramified normalisation of `LocalField.localReciprocityMap` — the local-cft dependency CHANGE the node needs (N1) | `NumberTheory/NumberField/AdeleRing` (after S6's cocompactness of `K`), or the future uniform `IsGlobalField` adèle ring; local-cft `Existence/ArtinSchreier{,Counting,Symbol}.lean` and `Reciprocity.lean` for the candidates | nothing sorried; Step 4 (a), (b) of `thm:second-inequality-artin-schreier` (gcft-239 session 2) — the replacement of the Riemann–Roch theorem in the count of global Artin–Schreier classes of bounded conductor; prospective: the FF genus / constant-field nodes | proposed (→ `TechDebt.md` **M68**, numbered at the gcft-239 second review, 2026-11-24, on the merged tree `57fdfb6` ⊇ `main` @ `f97849e`, whose Part IV ends at M67 and whose list here ends at S74 — no S/M collision; filed by the REVIEWER at that review (the gcft-239 session-2 commits `c069f51` / `e43fd30` record the local-cft candidates in the declaration docstrings and the task `notes:` Q10–Q11 but add no row here); the declarations proved axiom-clean in-repo, `#lint` clean, 0 warnings — my probes `/tmp/gcft239-review2/{axioms,lint}.out`; the not-in-Mathlib greps at `6c9a0a07`, see the S75 section) |
 | S76 | The trace of a root of a monic irreducible polynomial (`Algebra.trace_eq_neg_finrank_mul_nextCoeff_of_aeval_eq_zero`: `Tr_{L/F}(β) = -[L : F(β)] · nextCoeff Q` and `deg Q · [L : F(β)] = [L : F]`) and Artin–Schreier theory's `℘(L) ∩ K = 𝔽_p a + ℘(K)` (`exists_eq_mul_add_pow_sub_of_pow_sub_eq`, the companion of S70); both proved. Riding along, not Mathlib asks: the local-cft dependency-change candidates of gcft-239 sessions 3–5 (`LocalField.artinSchreierHom`, `artinSchreierRange_inf_poleSubgroup_eq_map`, `relIndex_artinSchreierRange_poleSubgroup(_zero)`, `exists_eval_eq_pow_mul_one_add`, `addVal_eval_of_one_lt_valuation`, `artinSchreierSymbol_eval_of_one_lt_valuation`, `artinSchreierSymbol_inv_one_add_mul`, `artinSchreierSymbol_norm`) | `RingTheory/Trace/Basic` (next to `trace_eq_finrank_mul_minpoly_nextCoeff`); `FieldTheory/KummerExtension` or a new `FieldTheory/ArtinSchreier` (with S70); local-cft `Existence/ArtinSchreier{,Counting}.lean` for the candidates | nothing sorried; Steps 3 and 4 (e) of `thm:second-inequality-artin-schreier` (the reciprocity law, the local count) and the planned Step 5 | proposed (filed by the gcft-239 worker, session 5, 2026-11-24, on the branch merged with `main` @ `a66c944`; proved axiom-clean in-repo, 0 warnings; the not-in-Mathlib greps at `6c9a0a07`, see the S76 section; → `TechDebt.md` **M69**, numbered at the gcft-239 THIRD review, 2026-11-25, on the reviewed HEAD `1e4d118` ⊇ `main` @ `a66c944`, whose Part IV ends at M68 and whose list here ends at S75 — no S/M collision; `#print axioms` of both lemmas and the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07`) |
 | S77 | Characters to `𝔽_p` separate the points of a commutative group modulo a subgroup containing the `p`-th powers (`Subgroup.exists_monoidHom_zmod_ne_one_of_notMem`, no finiteness), a counting criterion for a map onto the `𝔽_p`-characters of a finite group (`AddMonoidHom.surjective_of_ker_le_of_card_le`), and the `p`-basis `K = Kᵖ(t)` of a global function field of characteristic `p` for any `t ∉ Kᵖ` (`IsGlobalField.exists_eq_sum_pow_mul_pow`); all proved. Riding along, not Mathlib asks: the adelic count of gcft-239 session 6 (with S75) and the local-cft dependency-change candidates of sessions 6–8 (`LocalField.mem_range_norm_of_artinSchreierSymbol_eq_one`, the local norm criterion, and the bookkeeping listed in the S77 section) | `GroupTheory/FiniteAbelian/Duality` (next to `CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity`); `NumberTheory/FunctionField` for the `p`-basis; with S75 for the adelic part; local-cft `Existence/ArtinSchreier{,Counting}.lean` for the candidates | nothing sorried; Step 5 of `thm:second-inequality-artin-schreier` (the assembly, the local and the global duality, (Δ)) | proposed (filed by the gcft-239 worker, session 8, 2026-11-25, on the branch ⊇ `main` @ `a66c944`; proved axiom-clean in-repo, 0 warnings, `#lint` clean in the six `SecondInequality/ArtinSchreier*` modules; the not-in-Mathlib greps at `6c9a0a07`, see the S77 section; → `TechDebt.md` **M70**, numbered at the gcft-239 THIRD review, 2026-11-25, on the reviewed HEAD `1e4d118` ⊇ `main` @ `a66c944` — no S/M collision; `#print axioms` of the three lemmas, `#lint` in the six modules (0 findings) and the not-in-Mathlib greps re-run by the reviewer at `6c9a0a07` — the `pBasis|p-basis` hits are substring false positives, `expMapBasis` / `GroupBasis`) |
+| S78 | The relative Galois correspondence: for subgroups `N ⊴ H ≤ Gal(L/K)` of a finite Galois extension, `L^N / L^H` is Galois and restriction is an isomorphism `H/N ≃* Gal(L^N/L^H)` (`IsGalois.exists_mulEquiv_quotient_subgroupOf`, the relative form of `IsGalois.normalAutEquivQuotient`); the cyclic-layers criterion for the vanishing of `H¹` of a finite group: `H¹(H/N, A^N) = 0` on all cyclic layers `N ⊴ H ≤ G` gives `H¹(G, A) = 0` (`groupCohomology.isZero_H1_of_cyclic_layers`), with its `p`-group case by inflation–restriction (`groupCohomology.isZero_H1_of_isPGroup_of_cyclic_layers`); all proved | `FieldTheory/Galois/Basic` (after `IsGalois.normalAutEquivQuotient`); `RepresentationTheory/Homological/GroupCohomology/Functoriality` (after `groupCohomology.H1InfRes_exact`) for the `p`-group case; the general case needs CFT_clean's Sylow criterion `TateCohomology.isZero_tateCohomology_of_sylow_vanish` and is a CFT_clean CANDIDATE (with local-cft's `groupCohomology.natCard_H2_dvd_of_cyclic_layers` when that migrates) | nothing sorried; the three steps of `IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one` (`thm:h1-idele-class-trivial`, proved at gcft-252: the cyclic layers of `C_L`, the `p`-group induction, the Sylow reduction); prospective: the cyclic layers of `thm:h2-idele-class-dvd` | proposed (filed by the gcft-252 worker, 2026-11-25, on `main` @ `ea21adf` + gcft-252; import-minimal `module` probes of the three lemmas 0 warnings, axiom-clean; `exact?` fails on all three statements under `import Mathlib`; see the S78 section; the Lean docstrings cite the lemmas by name only) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -4281,3 +4282,81 @@ S38's and this entry does not repeat it.)*
   the `p`-basis in (Δ), `IsGlobalField.FinitePlace.exists_pow_eq_of_forall_mem_higherUnitGroup_sup`.
 - **Status.** proposed (proved axiom-clean in-repo, 0 warnings; no import-minimal probe yet — the `p`-basis needs the
   repo's `IsGlobalField` and the separating transcendental of S21/S39); → `TechDebt.md` **M70**, numbered at the gcft-239 THIRD review, 2026-11-25). *Reviewer (gcft-239 third review):* the three statements re-read against the committed text, `#lint only unusedArguments docBlame unusedHavesSuffices` 0 findings in all six modules (`/tmp/gcft239-probe/Lint.lean`), the greps re-run at `6c9a0a07` (`exists_apply_ne_one_of_hasEnoughRootsOfUnity` is `MulChar.`/`CommGroup.`-for-finite-groups only; `surjective_of_ker_le` only the ring-theoretic `map_of_surjective_of_ker_le`; `pBasis|p-basis` only substring false positives).
+
+### S78 — the relative Galois correspondence `H/N ≃* Gal(L^N/L^H)`; the cyclic-layers criterion for `H¹ = 0` *(filed by the gcft-252 worker, 2026-11-25, on `main` @ `ea21adf` + gcft-252; the Lean docstrings cite the lemmas by name only)*
+- **Target.** Mathlib `Mathlib/FieldTheory/Galois/Basic.lean`, after `IsGalois.normalAutEquivQuotient` (the case
+  `H = ⊤`), for `IsGalois.exists_mulEquiv_quotient_subgroupOf` — a Mathlib version would split the conjunction into an
+  `IsGalois` theorem and a `def` of the isomorphism with its `_apply` lemma, the existence form being the one the
+  in-repo consumer `IsGlobalField.IdeleClassGroup.quotientToInvariantsIso` needs; Mathlib
+  `Mathlib/RepresentationTheory/Homological/GroupCohomology/Functoriality.lean`, after `groupCohomology.H1InfRes_exact`,
+  for the `p`-group case `groupCohomology.isZero_H1_of_isPGroup_of_cyclic_layers` (it needs
+  `Mathlib.GroupTheory.Sylow` and `Mathlib.GroupTheory.SpecificGroups.Cyclic` besides). The general case
+  `groupCohomology.isZero_H1_of_cyclic_layers` rests on CFT_clean's Sylow criterion
+  `TateCohomology.isZero_tateCohomology_of_sylow_vanish` (Mathlib has no corestriction), so it is a CFT_clean
+  dependency-change CANDIDATE, not a Mathlib ask (no Part IV M-number for that half): next to the Sylow criterion in
+  `CFT/RepresentationTheory/Homological/TateCohomology/Sylow.lean`, or next to local-cft's
+  `groupCohomology.natCard_H2_dvd_of_cyclic_layers` (its degree-`2` sibling, with the same cyclic-layer hypothesis) when
+  that migrates to CFT_clean (`docs/spine-brief.md` §4). No `upstream/cft/` series is filed: nothing here is sorried on
+  it.
+- **Statement.** Verbatim from `GlobalClassFieldTheory/Cohomology/H1Trivial.lean` (proved, axiom-clean, 0 warnings):
+  ```lean
+  theorem IsGalois.exists_mulEquiv_quotient_subgroupOf {K L : Type*} [Field K] [Field L]
+      [Algebra K L] [FiniteDimensional K L] [IsGalois K L] (H N : Subgroup Gal(L/K)) (hNH : N ≤ H)
+      [(N.subgroupOf H).Normal] :
+      letI := (IntermediateField.inclusion
+        (IntermediateField.fixedField_antitone hNH)).toRingHom.toAlgebra
+      IsGalois (IntermediateField.fixedField H) (IntermediateField.fixedField N) ∧
+        ∃ e : H ⧸ N.subgroupOf H ≃*
+            Gal(IntermediateField.fixedField N/IntermediateField.fixedField H),
+          ∀ (σ : H) (x : IntermediateField.fixedField N),
+            ((e (QuotientGroup.mk σ) x : IntermediateField.fixedField N) : L) = (σ : Gal(L/K)) x
+  theorem groupCohomology.isZero_H1_of_isPGroup_of_cyclic_layers {k G : Type u} [CommRing k]
+      [Group G] [Finite G] (A : Rep k G)
+      (h : ∀ (H N : Subgroup G) (_ : N ≤ H) [(N.subgroupOf H).Normal],
+        IsCyclic (H ⧸ N.subgroupOf H) →
+          Limits.IsZero (groupCohomology
+            (Rep.quotientToInvariants (Rep.res H.subtype A) (N.subgroupOf H)) 1))
+      (p : ℕ) [hp : Fact p.Prime] (P : Subgroup G) (hP : IsPGroup p P) :
+      Limits.IsZero (groupCohomology (Rep.res P.subtype A) 1)
+  theorem groupCohomology.isZero_H1_of_cyclic_layers {k G : Type u} [CommRing k] [Group G]
+      [Finite G] (A : Rep k G)
+      (h : ∀ (H N : Subgroup G) (_ : N ≤ H) [(N.subgroupOf H).Normal],
+        IsCyclic (H ⧸ N.subgroupOf H) →
+          Limits.IsZero (groupCohomology
+            (Rep.quotientToInvariants (Rep.res H.subtype A) (N.subgroupOf H)) 1)) :
+      Limits.IsZero (groupCohomology A 1)
+  ```
+  Proofs: for the Galois lemma, transport along `H ≃* Gal(L/L^H)` (`IntermediateField.subgroupEquivAlgEquiv`): the
+  image `N'` of `N` is normal in `Gal(L/L^H)`, its fixed field in `L / L^H` is `L^N` by an `L^H`-algebra isomorphism
+  `φ` that is the identity on elements of `L` (all fields `rfl`), so `IsGalois.of_algEquiv φ` and
+  `QuotientGroup.congr … ≫ IsGalois.normalAutEquivQuotient N' ≫ φ.autCongr`, compatible by
+  `AlgEquiv.restrictNormalHom_apply` (~35 lines). For the `p`-group case, induction on `#P` through a normal subgroup
+  of index `p` (`Sylow.exists_subgroup_card_pow_prime`, `Sylow.prime_pow_dvd_card_normalizer`) and
+  `ShortComplex.Exact.isZero_X₂` on `groupCohomology.H1InfRes_exact` (~45 lines, the degree-`1` twin of the `p`-group
+  step of local-cft's `natCard_H2_dvd_of_cyclic_layers`). For the general case, `Ĥ¹ = H¹`
+  (`TateCohomology.isoGroupCohomology`) and the Sylow criterion in degree `1` (8 lines; the `Fintype` instances of
+  `G` and of the Sylow subgroups are bound through `Fintype.ofFinite`, as CFT_clean's statement binds them, so the
+  proof does not depend on CFT_clean's global `Fintype ↥H` instances).
+- **Not already in Mathlib.** At `6c9a0a07`, under `import Mathlib`, `exact?` fails on each of the three statements
+  (worker probe `/tmp/gcft252/probe/gap.lean`, not committed: the `IsGalois` half, the existence of the isomorphism as
+  a `Nonempty`, and the conclusion `IsZero (groupCohomology A 1)` from the cyclic-layer hypothesis). `grep -rn
+  "subgroupOf" Mathlib/FieldTheory/Galois/` has no hit; the Galois correspondence for normal subgroups is stated for
+  `H = ⊤` only (`IsGalois.of_fixedField_normal_subgroup`, `IsGalois.normalAutEquivQuotient`). The nearest Mathlib facts
+  are in the `IsGaloisGroup` language (`Mathlib/FieldTheory/Galois/IsGaloisGroup.lean`: `IsGaloisGroup.quotient`,
+  `quotientMulEquiv`, `map_quotientMk'`), where `G ⧸ N` acts on `L^N` through the actions built by
+  `IsGaloisGroup.mulSemiringActionQuotient`; they do not give `Gal(L^N/L^H)` for the inclusion algebra of fixed fields.
+  `grep -rln "IsPGroup\|Sylow" Mathlib/RepresentationTheory/` has no hit: Mathlib has no Sylow or `p`-group statements
+  about group cohomology.
+- **Retires here.** Nothing sorried: the three steps of `IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one`
+  (`thm:h1-idele-class-trivial`, proved at gcft-252) — the cyclic layers
+  `IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one_quotientToInvariants_of_isCyclic` (through the Galois
+  lemma), the `p`-group induction and the Sylow reduction. Prospective: the cyclic layers of
+  `IsGlobalField.IdeleClassGroup.natCard_groupCohomology_two_dvd` (`thm:h2-idele-class-dvd`), which need the same
+  isomorphism `H/N ≃* Gal(L^N/L^H)` for the bridge `IdeleClassGroup.quotientToInvariantsIso`.
+- **Status.** proposed. Import-minimal `module` probes (worker, 2026-11-25, `lake env lean -DmaxSynthPendingDepth=3
+  -Dweak.linter.mathlibStandardSet=true -DrelaxedAutoImplicit=false`, each declaration extracted verbatim from the
+  committed file into an `@[expose] public section`, not committed): `/tmp/gcft252/probe/S78a.lean` over
+  `Mathlib.FieldTheory.Galois.Basic` alone; `S78b.lean` over `Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality`,
+  `Mathlib.GroupTheory.Sylow` and `Mathlib.GroupTheory.SpecificGroups.Cyclic`; `S78c.lean` over these and
+  `CFT.RepresentationTheory.Homological.TateCohomology.Sylow`: 0 warnings, `#print axioms` `[propext, Classical.choice,
+  Quot.sound]` each. `#lint in GlobalClassFieldTheory.Cohomology.H1Trivial`: 0 errors in 11 declarations (15 linters).
