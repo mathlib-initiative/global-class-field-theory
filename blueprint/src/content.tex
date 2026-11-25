@@ -3549,7 +3549,7 @@ the next prove NSW's class field axiom (8.1.1), which NSW assumes; the proofs ar
 \label{def:herbrand}
 \lean{groupCohomology.herbrandG, groupCohomology.HerbrandGDefined, groupCohomology.herbrandG_mul,
   groupCohomology.herbrandG_eq_one_of_finite, groupCohomology.chi0, groupCohomology.span_chi0,
-  groupCohomology.cyclic_periodicity}
+  groupCohomology.cyclic_periodicity, groupCohomology.tateCohomology_periodic_iso}
 \leanok
 For a finite cyclic $G$, $h(G,A)=\#\Hhat^0(G,A)/\#\Hhat^{-1}(G,A)$ when both are finite;
 multiplicativity in short exact sequences, $h=1$ for finite modules, and periodicity of Tate
@@ -5090,14 +5090,40 @@ $[C_K:N_{L/K}C_L]\le[C_K:N_{M/K}C_M]\,[C_M:N_{L/M}C_L]\le(n/p)\,p=n$ by inductio
 \label{thm:second-inequality}
 \lean{IsGlobalField.IdeleClassGroup.index_norm_eq_finrank_of_isCyclic,
   IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one_of_isCyclic,
-  IsGlobalField.IdeleClassGroup.natCard_groupCohomology_two_of_isCyclic}
+  IsGlobalField.IdeleClassGroup.natCard_groupCohomology_two_of_isCyclic,
+  IsGlobalField.IdeleClassGroup.natCard_tateCohomology_zero_of_isCyclic,
+  IsGlobalField.IdeleClassGroup.isZero_tateCohomology_neg_one_of_isCyclic}
+\leanok
 \uses{thm:second-inequality-reduction, thm:herbrand-idele-class, def:herbrand}
 For $L/K$ cyclic of degree $n$: $[C_K:N_{L/K}C_L]=\#\Hhat^0(G,C_L)=n$, $\Hhat^{-1}(G,C_L)=0$, hence
 $H^1(G,C_L)=0$ and $\#H^2(G,C_L)=n$. (NSW (8.1.1), the class field axiom; proof not in NSW.)
+
+In Lean the two statements in Tate cohomology are separate lemmas, stated for every \texttt{Fintype}
+instance on $G$ (on which Mathlib's Tate cohomology depends):
+\begin{itemize}
+  \item \texttt{IdeleClassGroup.natCard\_tateCohomology\_zero\_of\_isCyclic}: $\#\Hhat^0(G,C_L)=n$;
+  \item \texttt{IdeleClassGroup.isZero\_tateCohomology\_neg\_one\_of\_isCyclic}: $\Hhat^{-1}(G,C_L)=0$.
+\end{itemize}
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:first-inequality, thm:herbrand-s-ideles, def:galois-units-rep}
 $\#\Hhat^0\le n$ (second inequality) and $\#\Hhat^0=n\#\Hhat^{-1}$ (Herbrand); periodicity
 $H^1\cong\Hhat^{-1}$, $H^2\cong\Hhat^0$.
+
+In Lean. The index $[C_K:N_{L/K}C_L]$ is at most $n$ by Theorem~\ref{thm:second-inequality-reduction} and at
+least $n$ by the first inequality (Theorem~\ref{thm:first-inequality}), which also identifies it with
+$\#\Hhat^0(G,C_L)$ for every finite Galois $L/K$; so $\#\Hhat^0(G,C_L)=n$. The Herbrand quotient
+$h(G,C_L)=\#\Hhat^0(G,C_L)/\#\Hhat^{-1}(G,C_L)$ is $n$ (Theorem~\ref{thm:herbrand-idele-class}, computed with any
+\texttt{Fintype} instance on $G$ by Theorem~\ref{thm:herbrand-s-ideles}), so $\#\Hhat^{-1}(G,C_L)=1$, as
+$n\neq0$. The periodicity of the Tate cohomology of the cyclic group $G$ (Definition~\ref{def:herbrand}: the
+lemma \texttt{tateCohomology\_periodic\_iso}, iterated cup product with the generator \texttt{chi0} of
+$\Hhat^2(G,\Z)$) gives $\Hhat^1(G,C_L)\cong\Hhat^{-1}(G,C_L)$ and $\Hhat^2(G,C_L)\cong\Hhat^0(G,C_L)$, and
+$\Hhat^q=H^q$ for $q\ge1$ (Definition~\ref{def:galois-units-rep}: Mathlib's natural isomorphism
+\texttt{TateCohomology.isoGroupCohomology}); hence $H^1(G,C_L)=0$ and $\#H^2(G,C_L)=n$. CFT\_clean's Tate API
+binds the \texttt{Fintype} instance of $G$ through \texttt{Fintype.ofFinite}, while instance search finds
+Mathlib's \texttt{AlgEquiv.fintype}; the two are equal, \texttt{Fintype} being a subsingleton, which is why the
+two statements in Tate cohomology are stated for every instance.
 \end{proof}
 
 % =====================================================================================

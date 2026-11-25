@@ -34,7 +34,10 @@ None: this file only states theorems.
   `K ⊆ M ⊆ L`, `[C_K : N_{L/K} C_L]` divides `[C_K : N_{M/K} C_M] [C_M : N_{L/M} C_L]`.
 * `IsGlobalField.IdeleClassGroup.index_norm_eq_finrank_of_isCyclic`,
   `IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one_of_isCyclic`,
-  `IsGlobalField.IdeleClassGroup.natCard_groupCohomology_two_of_isCyclic`: the class field axiom.
+  `IsGlobalField.IdeleClassGroup.natCard_groupCohomology_two_of_isCyclic`: the class field axiom;
+  on the way `IsGlobalField.IdeleClassGroup.natCard_tateCohomology_zero_of_isCyclic` and
+  `IsGlobalField.IdeleClassGroup.isZero_tateCohomology_neg_one_of_isCyclic`: `#Ĥ⁰(G, C_L) = n` and
+  `Ĥ⁻¹(G, C_L) = 0`.
 
 ## Implementation notes
 
@@ -66,10 +69,26 @@ product of the two norm indices (`IdeleClassGroup.index_norm_dvd_index_norm_mul_
 transitivity of the norm). The divisibility is the form of the sketch's inequality that survives
 Mathlib's convention that an infinite index is `0`; the first inequality makes both factors finite.
 
+The class field axiom follows from the two inequalities. The second inequality and the first
+(`IdeleClassGroup.finrank_le_index_norm`) give `[C_K : N_{L/K} C_L] = n`, which is `#Ĥ⁰(G, C_L)`
+(`IdeleClassGroup.natCard_tateCohomology_zero`). The Herbrand quotient
+`h(G, C_L) = #Ĥ⁰(G, C_L) / #Ĥ⁻¹(G, C_L)` is `n` as well (`IdeleClassGroup.herbrandG_eq_finrank`),
+so `#Ĥ⁻¹(G, C_L) = 1`. CFT_clean's periodicity of the Tate cohomology of a cyclic group
+(`groupCohomology.tateCohomology_periodic_iso`, with the generator `groupCohomology.chi0 σ hσ` of
+`Ĥ²(G, ℤ)` for a generator `σ` of `G` and `letI := IsCyclic.commGroup`, `rem:lean-conventions`
+item 12) and Mathlib's `Ĥⁿ = Hⁿ` for `n ≥ 1` (`TateCohomology.isoGroupCohomology`) then give
+`H¹(G, C_L) ≅ Ĥ⁻¹(G, C_L) = 0` and `H²(G, C_L) ≅ Ĥ⁰(G, C_L)`. CFT_clean's Tate API binds the
+`Fintype` instance of `Gal(L/K)` through `Fintype.ofFinite`, while the statements of
+`GlobalClassFieldTheory.FirstInequality.Basic` carry Mathlib's `AlgEquiv.fintype`: the two
+statements in Tate cohomology are stated for every `Fintype` instance (`Fintype` is a
+subsingleton), and the proofs in degrees `1` and `2` work at `Fintype.ofFinite`, as CFT_clean's own
+proofs do.
+
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., Chapter VIII §1,
-  (8.1.1); the proof of (8.1.1) is not in NSW
+  (8.1.1); the proof of (8.1.1) is not in NSW; Chapter I §7, (1.7.1) (the periodicity of the Tate
+  cohomology of a cyclic group)
 
 ## Tags
 
@@ -340,26 +359,108 @@ theorem IdeleClassGroup.index_norm_le_of_isCyclic [IsGlobalField K] [IsGlobalFie
     _ = n := Nat.div_mul_cancel hpn
 
 /-- **The class field axiom**, degree `0`: for `L / K` cyclic of degree `n`,
-`[C_K : N_{L/K} C_L] = #Ĥ⁰(G, C_L) = n`. (NSW (8.1.1); proof not in NSW.) -/
+`[C_K : N_{L/K} C_L] = #Ĥ⁰(G, C_L) = n`. (NSW (8.1.1); proof not in NSW.)
+
+The second inequality `[C_K : N_{L/K} C_L] ≤ n` (`IdeleClassGroup.index_norm_le_of_isCyclic`) and
+the first inequality `n ≤ [C_K : N_{L/K} C_L]` (`IdeleClassGroup.finrank_le_index_norm`). The
+index is `#Ĥ⁰(G, C_L)` for every finite Galois `L / K`
+(`IdeleClassGroup.natCard_tateCohomology_zero`), whence `#Ĥ⁰(G, C_L) = n`
+(`IdeleClassGroup.natCard_tateCohomology_zero_of_isCyclic`). -/
 -- blueprint: thm:second-inequality
 theorem IdeleClassGroup.index_norm_eq_finrank_of_isCyclic [IsGlobalField K] [IsGlobalField L]
     [FiniteDimensional K L] [IsGalois K L] [IsCyclic Gal(L/K)] :
     (IdeleClassGroup.norm K L).range.index = Module.finrank K L :=
-  sorry
+  le_antisymm (IdeleClassGroup.index_norm_le_of_isCyclic K L)
+    (IdeleClassGroup.finrank_le_index_norm K L)
+
+/-- **The class field axiom**, Tate cohomology in degree `0`: for `L / K` cyclic of degree `n`,
+`#Ĥ⁰(G, C_L) = n`. (NSW (8.1.1); proof not in NSW.)
+
+`#Ĥ⁰(G, C_L) = [C_K : N_{L/K} C_L]` (`IdeleClassGroup.natCard_tateCohomology_zero`), which is `n`
+(`IdeleClassGroup.index_norm_eq_finrank_of_isCyclic`). Stated for every `Fintype` instance on
+`Gal(L/K)` (Mathlib's `tateCohomology` depends on one): instance search finds Mathlib's
+`AlgEquiv.fintype`, while CFT_clean's Tate API, whose periodicity the degree-`1` and degree-`2`
+statements below use, binds `Fintype.ofFinite`; the two agree, `Fintype` being a subsingleton. -/
+-- blueprint: thm:second-inequality
+theorem IdeleClassGroup.natCard_tateCohomology_zero_of_isCyclic [IsGlobalField K]
+    [IsGlobalField L] [FiniteDimensional K L] [IsGalois K L] [IsCyclic Gal(L/K)]
+    [Fintype Gal(L/K)] :
+    Nat.card (tateCohomology (IdeleClassGroup.galRep K L) 0) = Module.finrank K L := by
+  obtain rfl : ‹Fintype Gal(L/K)› = AlgEquiv.fintype K L := Subsingleton.elim _ _
+  exact (IdeleClassGroup.natCard_tateCohomology_zero K L).trans
+    (IdeleClassGroup.index_norm_eq_finrank_of_isCyclic K L)
+
+/-- **The class field axiom**, Tate cohomology in degree `-1`: for `L / K` cyclic,
+`Ĥ⁻¹(G, C_L) = 0`. (NSW (8.1.1); proof not in NSW.)
+
+The Herbrand quotient `h(G, C_L) = #Ĥ⁰(G, C_L) / #Ĥ⁻¹(G, C_L)` is `n = [L : K]`
+(`IdeleClassGroup.herbrandG_eq_finrank`, read with the given `Fintype` instance by
+`groupCohomology.herbrandG_eq_natCard_div_natCard`), and so is `#Ĥ⁰(G, C_L)`
+(`IdeleClassGroup.natCard_tateCohomology_zero_of_isCyclic`); as `n ≠ 0`, `#Ĥ⁻¹(G, C_L) = 1`.
+Stated for every `Fintype` instance on `Gal(L/K)`, as
+`IdeleClassGroup.natCard_tateCohomology_zero_of_isCyclic`. -/
+-- blueprint: thm:second-inequality
+theorem IdeleClassGroup.isZero_tateCohomology_neg_one_of_isCyclic [IsGlobalField K]
+    [IsGlobalField L] [FiniteDimensional K L] [IsGalois K L] [IsCyclic Gal(L/K)]
+    [Fintype Gal(L/K)] :
+    Limits.IsZero (tateCohomology (IdeleClassGroup.galRep K L) (-1)) := by
+  let := IsCyclic.commGroup (α := Gal(L/K))
+  -- `#Ĥ⁰(G, C_L) / #Ĥ⁻¹(G, C_L) = h(G, C_L) = n`, with `#Ĥ⁰(G, C_L) = n ≠ 0`
+  have h : (Nat.card (tateCohomology (IdeleClassGroup.galRep K L) 0) : ℚ) /
+      Nat.card (tateCohomology (IdeleClassGroup.galRep K L) (-1)) = Module.finrank K L :=
+    (groupCohomology.herbrandG_eq_natCard_div_natCard _).symm.trans
+      (IdeleClassGroup.herbrandG_eq_finrank K L).2
+  have hn : (Module.finrank K L : ℚ) ≠ 0 := Nat.cast_ne_zero.2 Module.finrank_pos.ne'
+  -- so `#Ĥ⁻¹(G, C_L) = 1`: `Ĥ⁻¹(G, C_L)` is a subsingleton
+  rw [IdeleClassGroup.natCard_tateCohomology_zero_of_isCyclic,
+    div_eq_iff fun h0 ↦ hn (by rw [h0, div_zero] at h; exact h.symm), eq_comm, mul_eq_left₀ hn,
+    Nat.cast_eq_one, Nat.card_eq_one_iff_unique] at h
+  have := h.1
+  exact ModuleCat.isZero_of_subsingleton _
 
 /-- **The class field axiom**, degree `1`: for `L / K` cyclic, `H¹(G, C_L) = 0`
-(`Ĥ^{-1}(G, C_L) = 0` by the Herbrand quotient, and periodicity). -/
+(`Ĥ^{-1}(G, C_L) = 0` by the Herbrand quotient, and periodicity). (NSW (8.1.1); proof not in
+NSW.)
+
+By the periodicity of the Tate cohomology of the cyclic group `G` (CFT_clean's
+`groupCohomology.tateCohomology_periodic_iso`: cup product with the generator
+`groupCohomology.chi0 σ hσ` of `Ĥ²(G, ℤ)`; NSW (1.7.1)), `H¹(G, C_L) = Ĥ¹(G, C_L) ≅ Ĥ⁻¹(G, C_L)`
+(`Ĥⁿ = Hⁿ` for `n ≥ 1` is Mathlib's `TateCohomology.isoGroupCohomology`), and `Ĥ⁻¹(G, C_L) = 0`
+(`IdeleClassGroup.isZero_tateCohomology_neg_one_of_isCyclic`). -/
 -- blueprint: thm:second-inequality
 theorem IdeleClassGroup.isZero_groupCohomology_one_of_isCyclic [IsGlobalField K]
     [IsGlobalField L] [FiniteDimensional K L] [IsGalois K L] [IsCyclic Gal(L/K)] :
-    Limits.IsZero (groupCohomology (IdeleClassGroup.galRep K L) 1) :=
-  sorry
+    Limits.IsZero (groupCohomology (IdeleClassGroup.galRep K L) 1) := by
+  let := IsCyclic.commGroup (α := Gal(L/K))
+  obtain ⟨σ, hσ⟩ := IsCyclic.exists_generator (α := Gal(L/K))
+  -- CFT_clean's Tate API binds `Fintype` through `Fintype.ofFinite`
+  let : Fintype Gal(L/K) := Fintype.ofFinite _
+  -- periodicity: `Ĥ¹(G, C_L) ≅ Ĥ⁻¹(G, C_L)`, and `H¹ = Ĥ¹`
+  obtain ⟨e⟩ := groupCohomology.tateCohomology_periodic_iso _ σ hσ
+    (groupCohomology.span_chi0 σ hσ) (IdeleClassGroup.galRep K L) (-1) 1
+  exact (IdeleClassGroup.isZero_tateCohomology_neg_one_of_isCyclic K L).of_iso
+    (((TateCohomology.isoGroupCohomology 1).app (IdeleClassGroup.galRep K L)).symm ≪≫ e)
 
-/-- **The class field axiom**, degree `2`: for `L / K` cyclic of degree `n`, `#H²(G, C_L) = n`. -/
+/-- **The class field axiom**, degree `2`: for `L / K` cyclic of degree `n`, `#H²(G, C_L) = n`.
+(NSW (8.1.1); proof not in NSW.)
+
+By the periodicity of the Tate cohomology of the cyclic group `G` (CFT_clean's
+`groupCohomology.tateCohomology_periodic_iso`; NSW (1.7.1)), `H²(G, C_L) = Ĥ²(G, C_L) ≅ Ĥ⁰(G, C_L)`
+(`Ĥⁿ = Hⁿ` for `n ≥ 1` is Mathlib's `TateCohomology.isoGroupCohomology`), of order
+`[C_K : N_{L/K} C_L] = n` (`IdeleClassGroup.natCard_tateCohomology_zero_of_isCyclic`). -/
 -- blueprint: thm:second-inequality
 theorem IdeleClassGroup.natCard_groupCohomology_two_of_isCyclic [IsGlobalField K]
     [IsGlobalField L] [FiniteDimensional K L] [IsGalois K L] [IsCyclic Gal(L/K)] :
-    Nat.card (groupCohomology (IdeleClassGroup.galRep K L) 2) = Module.finrank K L :=
-  sorry
+    Nat.card (groupCohomology (IdeleClassGroup.galRep K L) 2) = Module.finrank K L := by
+  let := IsCyclic.commGroup (α := Gal(L/K))
+  obtain ⟨σ, hσ⟩ := IsCyclic.exists_generator (α := Gal(L/K))
+  -- CFT_clean's Tate API binds `Fintype` through `Fintype.ofFinite`
+  let : Fintype Gal(L/K) := Fintype.ofFinite _
+  -- periodicity: `Ĥ²(G, C_L) ≅ Ĥ⁰(G, C_L)`, and `H² = Ĥ²`
+  obtain ⟨e⟩ := groupCohomology.tateCohomology_periodic_iso _ σ hσ
+    (groupCohomology.span_chi0 σ hσ) (IdeleClassGroup.galRep K L) 0 1
+  exact (Nat.card_congr (((TateCohomology.isoGroupCohomology 2).app
+    (IdeleClassGroup.galRep K L)).symm ≪≫ e).toLinearEquiv.toEquiv).trans
+      (IdeleClassGroup.natCard_tateCohomology_zero_of_isCyclic K L)
 
 end IsGlobalField
