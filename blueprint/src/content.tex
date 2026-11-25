@@ -6290,9 +6290,20 @@ heartbeat budget.
 \begin{theorem}[Axiom (I)]
 \label{thm:h1-layer-trivial}
 \lean{SeparableClosure.isZero_layerCohH1_ideleClassRep}
+\leanok
 \uses{thm:h1-idele-class-trivial, thm:layer-coeff-iso, thm:fixed-field-global}
 $\Hhat^1(U/V,C^V)=0$ for open $V\trianglelefteq U$. (NSW (8.1.12), (8.1.13).)
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{def:absolute-galois}
+The extension $F_V/F_U$ is finite Galois (Definition~\ref{def:absolute-galois}) and $F_U$, $F_V$ are
+global fields (Theorem~\ref{thm:fixed-field-global}), so $H^1(\Gal(F_V/F_U),C_{F_V})=0$
+(Theorem~\ref{thm:h1-idele-class-trivial}), and the degree-one layer bridge
+$\Hhat^1(U/V,C^V)\cong H^1(\Gal(F_V/F_U),C_{F_V})$ (Theorem~\ref{thm:layer-coeff-iso}) transports the
+vanishing, as local-cft's axiom (I) for the units transports Hilbert~90
+(Definition~\ref{def:units-layer-bridge}).
+\end{proof}
 
 \begin{theorem}[The global invariant map and inflation, restriction]
 \label{thm:global-inv-inf-res}
