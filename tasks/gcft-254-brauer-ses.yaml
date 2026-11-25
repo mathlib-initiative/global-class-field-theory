@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-254-brauer-ses
 title: "Ch6 H¹/H² of C_L: The Brauer sequence 0 → H²(Lˣ) → H²(J_L) → H²(C_L)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-166-idele-class-ses
@@ -86,3 +86,60 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session 1 (2026-11-25; base main @ 1e3c1b3). Status complete.
+
+  DONE. The one listed sorry is proved, statement untouched (the header lines of
+  `IsGlobalField.IdeleClassGroup.groupCohomologyTwo_exact` are byte-identical to the scaffold's;
+  docstring extended by the route): a short term proof, no new declaration, no helper.
+  `#print axioms` = `[propext, Classical.choice, Quot.sound]`, no `sorryAx` at all: every
+  declaration the proof uses is axiom-clean (`IdeleClassGroup.shortComplex_shortExact` gcft-166,
+  `IdeleClassGroup.isZero_groupCohomology_one` gcft-252, Mathlib's long exact sequence), so none of
+  the pending-upstream items of the task text is reached and no reachability trace is needed.
+  Census 76 -> 75 (`Cohomology.H2Order` 3 -> 2; the two remaining sorries are gcft-253's
+  `natCard_groupCohomology_two_dvd` and gcft-255's `groupCohomologyTwo_units_injective_localization`,
+  untouched). 0 strict, 0 soft added; no marker in the module.
+
+  Route (the blueprint sketch's, verbatim). Mathlib's long exact cohomology sequence of the short
+  exact idele class sequence `hX := IdeleClassGroup.shortComplex_shortExact K L`
+  (`Mathlib/RepresentationTheory/Homological/GroupCohomology/LongExactSequence.lean`):
+  (a) exactness at `H²(G, J_L)` is `groupCohomology.mapShortComplex₂_exact hX 2`, whose
+  `mapShortComplex₂ X 2` is by definition (`abbrev`) `X.map (groupCohomology.functor ℤ G 2)`, the
+  pinned second conjunct; (b) `Mono (H²(f))`: `groupCohomology.mapShortComplex₁_exact hX (i := 1)
+  (j := 2) rfl` is the exactness of `H¹(G, C_L) → H²(G, Lˣ) → H²(G, J_L)` (its `g` is
+  `homologyMap (cochainsMap (MonoidHom.id G) X.f) 2 = (functor ℤ G 2).map X.f` by unfolding, no
+  `change` needed), and `ShortComplex.Exact.mono_g` with `f = 0` from
+  `(isZero_groupCohomology_one K L).eq_of_src`. NSW: the diagram in the proof of (8.1.14) (for every
+  finite Galois `K|k`, from (8.1.13) `H¹ = 0`), used for cyclic `K|k` in the proof of (8.1.15);
+  checked against the NSW text extraction. No statement is weaker or vacuous.
+
+  Blueprint (`def:brauer-ses`): `\leanok` on the statement and the proof; proof += `\uses{def:galois-units-rep}`
+  (direct hit: the two Mathlib names below) and an "In Lean" itemize (the two Mathlib lemmas, the
+  NSW scope remark). `def:galois-units-rep` (Mathlib group cohomology toolkit, `\leanok`) `\lean{}`
+  += `groupCohomology.mapShortComplex₁_exact`, `groupCohomology.mapShortComplex₂_exact` (the Mathlib
+  names the proof uses; they exist at the pin and were listed nowhere; no other project
+  declaration uses them) and one clause of prose (the long exact sequence). `print.tex` declares
+  U+2082 (subscript two, for the `\texttt` name in the proof), as gcft-225 did for U+2081. The
+  statement `\uses` is unchanged; uses walk on the declaration: `shortComplex`,
+  `shortComplex_shortExact` -> def:idele-class-ses [direct], `isZero_groupCohomology_one` ->
+  thm:h1-idele-class-trivial [direct], `galRep`, `IsGlobalField` [reachable-only]; 0 unreachable
+  (reviewer and deep walk: no pair from def:brauer-ses; the walk's FAIL line is main's — the three
+  non-constant `\lean{}` names `IsDecompositionField`, `Set.unit`, `Set.unitEquivUnitsInteger` and
+  pre-existing deep-walk pairs of other nodes). `depends_on` unchanged (the owners of the direct
+  edges hit are gcft-166 and gcft-252, both complete; def:galois-units-rep is a `\leanok` Mathlib
+  node with no task).
+
+  Module docstring: one Implementation-notes paragraph (the long exact sequence route).
+
+  Validation (on the committed tree, base main @ 1e3c1b3, HEAD = main + this commit): `lake build`
+  OK (11118 jobs; 0 own-module warnings, 70 `declaration uses sorry` notices); `#print axioms
+  IsGlobalField.IdeleClassGroup.groupCohomologyTwo_exact` = [propext, Classical.choice, Quot.sound];
+  `#lint in GlobalClassFieldTheory.Cohomology.H2Order` 0 errors in 3 declarations (15 linters);
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 75 <= 75, dashboard fresh,
+  aggregator OK, AXIOM SWEEP PASS 3041 decls / 86 sorryAx, anchoring OK, naming lint OK, 0
+  own-module warnings, 0 strict sites, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK
+  (167 `\leanok` nodes; 1608 `\leanok` names resolve, 316 upstream + 1292 in-repo, axiom-clean);
+  blueprint PDF (latexmk, print.tex) 91 pages, 0 undefined references, 197 overfull boxes (= main's
+  197; the In-Lean itemize is laid out so that the long `\texttt` names start their lines);
+  `tend-task verify tasks` valid. `main` @ 1e3c1b3 is an ancestor of HEAD (no sync needed at commit
+  time).

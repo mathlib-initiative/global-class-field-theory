@@ -2297,6 +2297,7 @@ $K$ we fix $w\mid v$ and write $G_w$ for its decomposition group, $n_v=[L_w:K_v]
 \label{def:galois-units-rep}
 \lean{Rep.ofAlgebraAutOnUnits, Rep.ofAlgebraAut, Rep.ofMulDistribMulAction, Rep.coind, Rep.res,
   Rep.quotientToInvariants, groupCohomology, groupCohomology.map, groupCohomology.coindIso,
+  groupCohomology.mapShortComplex₁_exact, groupCohomology.mapShortComplex₂_exact,
   groupCohomology.H1ofAutOnUnitsUnique, groupCohomology.exists_div_of_norm_eq_one,
   groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units,
   groupCohomology.H1InfRes, tateCohomology, TateCohomology.isoGroupCohomology,
@@ -2305,7 +2306,10 @@ $K$ we fix $w\mid v$ and write $G_w$ for its decomposition group, $n_v=[L_w:K_v]
 Galois representations on $L$ and $L^\times$, representations from multiplicative actions, the norm
 $N_G=\sum_{\sigma\in G}\sigma$ and the coinvariants $A_G=A/I_GA$ of a representation of a finite group,
 coinduction and restriction, $G/N$-representations on $N$-invariants, functoriality of group
-cohomology, Shapiro's lemma, Hilbert's Satz~90 (NSW (6.2.1)), inflation--restriction in degree one
+cohomology and its long exact sequence for a short exact sequence $0\to A_1\to A_2\to A_3\to0$ of
+representations (exactness of $H^i(G,A_3)\to H^{i+1}(G,A_1)\to H^{i+1}(G,A_2)$ and of
+$H^i(G,A_1)\to H^i(G,A_2)\to H^i(G,A_3)$),
+Shapiro's lemma, Hilbert's Satz~90 (NSW (6.2.1)), inflation--restriction in degree one
 (NSW (1.6.7)), Tate cohomology of finite groups and its natural identification $\Hhat^n=H^n$ for
 $n\ge1$, and coproducts of modules as direct sums. (Mathlib.)
 \end{definition}
@@ -5268,11 +5272,26 @@ bridge.
 \begin{definition}[The Brauer sequence of a finite layer]
 \label{def:brauer-ses}
 \lean{IsGlobalField.IdeleClassGroup.groupCohomologyTwo_exact}
+\leanok
 \uses{def:idele-class-ses, thm:h1-idele-class-trivial}
 $0\to H^2(G,L^\times)\to H^2(G,J_L)\to H^2(G,C_L)$ is exact. (NSW (8.1.15) proof, (8.1.14) diagram.)
 \end{definition}
 \begin{proof}
+\leanok
+\uses{def:galois-units-rep}
 Long exact sequence of $0\to L^\times\to J_L\to C_L\to0$ and $H^1(G,C_L)=0$.
+
+In Lean both halves are read off Mathlib's long exact cohomology sequence
+(Definition~\ref{def:galois-units-rep}) of the short exact id\`ele class sequence
+(Definition~\ref{def:idele-class-ses}):
+\begin{itemize}
+  \item \texttt{groupCohomology.mapShortComplex₂\_exact}: the sequence is exact at $H^2(G,J_L)$;
+  \item \texttt{groupCohomology.mapShortComplex₁\_exact}: the sequence
+    $H^1(G,C_L)\to H^2(G,L^\times)\to H^2(G,J_L)$ is exact, so $H^2(G,L^\times)\to H^2(G,J_L)$ is a
+    monomorphism, as $H^1(G,C_L)=0$ (Theorem~\ref{thm:h1-idele-class-trivial}).
+\end{itemize}
+As in NSW's diagram in the proof of (8.1.14), the sequence is stated for every finite Galois
+$L/K$; the proof of (8.1.15) uses it for cyclic $L/K$.
 \end{proof}
 
 \begin{theorem}[Hasse principle for $H^2(G,L^\times)$]
