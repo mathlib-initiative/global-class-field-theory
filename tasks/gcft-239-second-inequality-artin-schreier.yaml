@@ -698,3 +698,17 @@ notes: |
   CANDIDATES (docstrings; upstream suggestions S70, S75, S76, S77). Downstream (not in this task's
   scope): thm:second-inequality-reduction (gcft-241-second-inequality-prime,
   gcft-242-second-inequality-cyclic, both open) consumes this theorem.
+
+  SESSION 10 (revision; orchestrator feedback, discussion turn 2: `?? scratch/` untracked in the
+  worktree). The untracked scratch/ directory (37 *.lean experiment files of earlier sessions:
+  bisection copies B0-B9, drafts Count*, CountCheck, Delta, DeltaCheck, M0-M2, C1, probes F1-F3,
+  T0-T7; each one imports the committed modules, several still contain sorry; never tracked, outside
+  the lakefile globs, referenced by no tracked file) is DELETED, not committed: what it explored is
+  already in the six committed SecondInequality/ArtinSchreier* modules. .gitignore is left as is.
+  No tracked file changed except these notes. Re-validation on the unchanged committed tree: lake
+  build OK (11118 jobs, 0 warnings in the six modules); #print axioms
+  IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_charP = [propext, Classical.choice,
+  Quot.sound]; GLOBAL-CFT GATE PASS (census 83 <= 83, dashboard fresh, AXIOM SWEEP 3023 decls / 94
+  sorryAx, 0 own-module warnings with 78 sorry notices, pins cft=79ff368
+  localClassFieldTheory=06df598 mathlib=6c9a0a0); main @ a66c944 is still an ancestor of HEAD (no
+  sync needed). Status stays complete.
