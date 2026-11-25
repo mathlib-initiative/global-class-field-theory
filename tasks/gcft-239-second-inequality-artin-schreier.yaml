@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-239-second-inequality-artin-schreier
 title: "Ch5 Second inequality: The second inequality, Artin–Schreier case (char p = degree)"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-210-first-inequality
@@ -12,6 +12,8 @@ depends_on:
   - gcft-229-frobenius-generate
   - gcft-233-chevalley-units-intersection
   - gcft-120-adele-discrete-cocompact
+  - gcft-123-product-formula
+  - gcft-234-kummer-norm-group
 summary: >
   Prove `IdeleClassGroup.index_norm_le_of_isCyclic_charP`.
 description: |
@@ -585,3 +587,114 @@ notes: |
   route; kept until the assembly lands, to be audited then. Next step for the operator: R1-R5
   can be split into helper tasks (R1+R2, R3, R4, R5 assembly = this task), all algebra over the
   existing stack; no dependency change is needed.
+
+
+  WORKER SESSIONS 6-8 (2026-11-24/25; recorded here by session 9 from their commits 94a538d,
+  69186bb, 7f42847 and session 8's uncommitted tail, which session 9 found building clean and
+  committed; sessions 6-8 added no task note). R1-R5 of session 5 are DONE and the listed sorry
+  is PROVED.
+  - R1 + R2 (Step 4 (c), (d); module SecondInequality/ArtinSchreierCount): L(n) = K cap A(n) is
+    finite (AdeleRing.finite_comap_poleSubgroup: A(n) compact by LocalField.isCompact_poleSubgroup
+    and RestrictedProduct.isCompact_forall_mem, AdeleRing.isCompact_poleSubgroup; K discrete);
+    [A(m) : A(n)] = prod_v [m_v^-m(v) : m_v^-n(v)] (AdeleRing.relIndex_poleSubgroup_eq_prod);
+    L(n) cap wp(K) = wp(L(n/p)) (AdeleRing.artinSchreierRange_inf_comap_poleSubgroup); the global
+    count [L(n) : L(n) cap wp(K)] = p prod_v [m_v^-n(v) : m_v^-(n(v)/p)] when
+    K + A(n/p) = A_K (AdeleRing.relIndex_artinSchreierRange_comap_poleSubgroup).
+  - R3 (Delta; new module SecondInequality/ArtinSchreierUnits, wired into the root): the p-basis
+    K = K^p(t) for every t notin K^p (exists_eq_sum_pow_mul_pow, from a separating
+    transcendental); an element of K^x lying in U^(k)_{v1} K_{v1}^xp for every k is a p-th power
+    (FinitePlace.exists_pow_eq_of_forall_mem_higherUnitGroup_sup: the terms c_i^p t^i have
+    valuations distinct mod p, LocalField.valuation_pow_mul_pow_le_valuation_sum);
+    [K_S^x : K_S^xp] = p^{#S-1} (index_range_powMonoidHom_sUnits_of_charP: rank #S - 1 by
+    thm:ff-units, no p-torsion); the precision N
+    (exists_mem_map_powMonoidHom_of_mem_higherUnitGroup_sup).
+  - R4 + R5 (Step 5, ArtinSchreier.lean): the local norm criterion
+    LocalField.mem_range_norm_of_artinSchreierSymbol_eq_one ([a, x) = 0 makes x a norm from
+    F(wp^-1 a)); the idelic symbol IdeleGroup.artinSchreierSymbol (x -> sum_v [b, x_v)_v, trivial
+    on K^x by (A)) and its API; E = IdeleGroup.artinSchreierSubgroup <= N_{L/K} J_L
+    (IdeleGroup.artinSchreierSubgroup_le_range_norm); (Delta) for E
+    (IdeleGroup.exists_sUnits_inf_comap_artinSchreierSubgroup_eq); the half of the duality
+    V_n = (J_K / K^x E)^dual the bound uses (IdeleGroup.exists_artinSchreierSymbol_eq: every
+    character of J_K / K^x E is a symbol [b, .) with b in L(n)); the annihilator of the norms
+    (IdeleGroup.exists_eq_mul_add_pow_sub_of_range_norm_le_ker: b in F_p a + wp(K)); and the
+    theorem IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_charP (statement byte-identical
+    to the scaffold's @487df02): J_K / K^x N_{L/K} J_L has exponent p, a character trivial on it is
+    a symbol [b, .) with b in F_p a + wp(K), so the kernel of [a, .), of index <= p, lies in
+    K^x N_{L/K} J_L. Deviation from the blueprint sketch (recorded in the node's In-Lean
+    paragraph): #A <= #V_n (a divisibility) replaces #A = #V_n, and only the surjectivity of
+    V_n -> A^dual is stated.
+  - De-duplication: the index count of Chevalley's argument is stated once, without the norms, as
+    IsGlobalField.IdeleGroup.index_sup_mul_index_range_powMonoidHom_dvd_relIndex
+    ([J_K : K^x E] [K_S^x : K_S^xn] divides [J_{K,S} : E]; anchored at thm:kummer-norm-group,
+    directly above its first user, gcft-238's IdeleClassGroup.index_range_norm_mul_pow_dvd_relIndex,
+    whose statement is byte-identical to main's and whose proof body now calls it; axioms
+    unchanged); the character separation Subgroup.exists_monoidHom_zmod_ne_one_of_notMem and the
+    counting criterion AddMonoidHom.surjective_of_ker_le_of_card_le are each stated once
+    (ArtinSchreierSymbol.lean, above their first users; shared by the local duality and the
+    assembly / the global duality).
+  - Soft debt -5 (session 7: the five `change` of ArtinSchreierCount replaced by the Iff.rfl lemma
+    AdeleRing.mem_comap_poleSubgroup, AdeleRing.mem_poleSubgroup and Subtype.ext / congrArg): the
+    six SecondInequality/ArtinSchreier* modules carry no strict and no soft marker.
+  - Session 8's uncommitted tail: the module docstrings of ArtinSchreier, ArtinSchreierCount,
+    ArtinSchreierSymbol and Chevalley updated to the proved state; three unused instance
+    arguments dropped from this task's own helpers, all branch-only, never on main
+    (`[IsGlobalField L]` from FinitePlace.mem_range_norm_of_unitsArtinSchreierSymbol_eq_zero and
+    IdeleGroup.artinSchreierSubgroup_le_range_norm, `[Algebra (ZMod p) K]` from
+    FinitePlace.exists_artinSchreierSymbol_eq_neg_mul_of_mem, whose statement only uses the
+    residue-field instance it builds itself: pure generalisations); blueprint: \leanok on the
+    node's statement and proof, \lean{} += the 49 names of sessions 6-7 (151 names, all in the six
+    modules, each with its `-- blueprint: thm:second-inequality-artin-schreier` anchor), Steps 4
+    and 5 marked proved, the In-Lean paragraph of Step 5, proof \uses += thm:kummer-norm-group; the
+    shared count helper added to thm:kummer-norm-group's \lean{}, its 'On the way' itemize and its
+    proof; upstream suggestion S77 (characters to F_p modulo p-th powers, the counting criterion,
+    the p-basis; the adelic count and the local-cft candidates ride along) and an addendum to S75
+    ((U) needed no dependency change; the main theorem is proved).
+
+  WORKER SESSION 9 (2026-11-25) — verification, bookkeeping, completion.
+  Q16 Is the node done (every listed sorry gone, axiom-clean, gate green)? status: SETTLED: YES.
+     Census 84 (main @ a66c944) -> 83: SecondInequality/ArtinSchreier.lean has no sorry (no
+     `sorry` in any of the six ArtinSchreier* modules). #print axioms (plain probe importing the
+     root) of the node's 151 \lean{} names and of the two Chevalley count helpers
+     (IdeleGroup.index_sup_mul_index_range_powMonoidHom_dvd_relIndex,
+     IdeleClassGroup.index_range_norm_mul_pow_dvd_relIndex): all 153 within [propext,
+     Classical.choice, Quot.sound] — no sorryAx at all, so the pending-upstream clause of the
+     description (sorryAx only through the five pending proposals) is not needed. #lint in each
+     of the six modules: 0 errors (34 + 27 + 10 + 34 + 41 + 8 declarations, 15 linters).
+  Q17 Is every \uses edge of the node a real use, and is any missing? status: SETTLED.
+     blueprint_uses_walk.py --decl on the 151 names: every hit same-node / direct /
+     reachable-only, 0 unreachable. thm:frobenius-generate (session 5: "to be audited when the
+     assembly lands") STAYS in the proof \uses: it is a direct hit, through its helper
+     Algebra.range_unitsMap_norm_eq_top_of_finrank_eq_one (in degree one every unit is a norm),
+     which LocalField.mem_range_norm_of_artinSchreierSymbol_eq_one uses in its case a in wp(K_v)
+     (where K_v(wp^-1 a) = K_v); one sentence saying so is added to the node's In-Lean paragraph.
+     depends_on += gcft-123-product-formula (thm:product-formula, proof \uses since session 5) and
+     gcft-234-kummer-norm-group (thm:kummer-norm-group, proof \uses since session 8), the owners
+     of the proof \uses edges added after filing (both complete); every other edge maps to a task
+     already listed or to a task-less upstream \leanok node (def:local-kummer,
+     def:local-reciprocity, def:local-inv, def:abstract-rec, def:formation-module,
+     def:absolute-galois, def:units-layer-bridge, def:local-ramification, def:local-field).
+  Q18 Validation (session 9, this tree = main @ a66c944 + this branch; main has not moved since
+     the last sync 63522b2, `git merge-base --is-ancestor main HEAD` holds). status: SETTLED.
+     lake build OK (11118 jobs; only dependency warnings, all in CFT/); GLOBAL-CFT GATE PASS
+     (census 83 <= 83, dashboard fresh, aggregator OK, AXIOM SWEEP 3023 decls / 94 sorryAx — 95 at
+     gcft-238 —, anchoring OK, naming OK, 0 own-module warnings with 78 sorry notices, 0 strict
+     sites, pins cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0); blueprint_dag_check
+     OK and --lean OK (162 \leanok nodes — 161 at gcft-238 —, 1579 \leanok names axiom-clean,
+     152 NEW names of to-prove nodes realised in-repo); blueprint_uses_walk: 0 real unreachable
+     node pairs (6 aux-cache artifacts); its FAIL line is main's (three \lean{} names elsewhere
+     that are not constants: IsDecompositionField, Set.unit, Set.unitEquivUnitsInteger); PDF
+     (latexmk in a scratch copy) 89 pages, 0 undefined references, 195 overfull boxes (main 177:
+     +18 from long \texttt identifiers in this node's Step 3 (7) and Step 5 In-Lean paragraph (9)
+     and in thm:kummer-norm-group's itemize (2); cosmetic, no project macro breaks identifiers).
+     Dashboard regenerated byte-identical (census 83, strict 0, soft 4 — all in
+     Foundations/IdeleNorm, untouched here); baseline 83 unchanged.
+
+  STATUS AFTER SESSION 9: complete. The one listed sorry,
+  IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_charP, is PROVED, statement unchanged,
+  axiom-clean [propext, Classical.choice, Quot.sound]; the node thm:second-inequality-artin-schreier
+  is \leanok (statement and proof), its 151 names sorry-free and axiom-clean. Census 84 -> 83 (net
+  -1, no sorried helper added at any session). No dependency change filed or needed: (U) and the
+  other local facts are proved in-repo and recorded as local-cft / CFT_clean dependency-change
+  CANDIDATES (docstrings; upstream suggestions S70, S75, S76, S77). Downstream (not in this task's
+  scope): thm:second-inequality-reduction (gcft-241-second-inequality-prime,
+  gcft-242-second-inequality-cyclic, both open) consumes this theorem.
