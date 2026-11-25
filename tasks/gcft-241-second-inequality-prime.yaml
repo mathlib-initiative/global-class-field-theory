@@ -1,13 +1,20 @@
 schema_version: "1"
 id: gcft-241-second-inequality-prime
 title: "Ch5 Second inequality: Second inequality for cyclic extensions of prime degree"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-238-second-inequality-kummer
   - gcft-239-second-inequality-artin-schreier
   - gcft-240-idele-class-base-change
   - gcft-105-finite-ext-global
+  - gcft-180-idele-norm-map
+  - gcft-161-adele-map
+  - gcft-210-first-inequality
+  - gcft-165-idele-invariants
+  - gcft-142-place-action-transitive
+  - gcft-143-local-extension-dedekind
+  - gcft-144-local-extension-places
 summary: >
   Prove `IdeleClassGroup.index_norm_le_of_isCyclic_prime` (pre-split half of
   `thm:second-inequality-reduction`).
@@ -98,3 +105,82 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session 1 (2026-11-25; base main @ ed04308). Status complete.
+
+  DONE. `IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_prime` is proved: statement
+  untouched (the header lines are byte-identical to the scaffold's, only `:=` -> `:= by`; the
+  docstring is extended by the route), axiom-clean `[propext, Classical.choice, Quot.sound]` by
+  `#print axioms`, no `sorryAx` at all: the pending-upstream items of the task text have all landed
+  at the current pins (every dependency used, `index_norm_le_of_isCyclic_charP`,
+  `index_norm_le_of_isCyclic_prime_of_hasEnoughRootsOfUnity`, `finrank_le_index_norm`,
+  `IdeleClassGroup.norm_norm`, `IsGlobalField.of_finiteDimensional`, is itself axiom-clean), so no
+  reachability trace is needed. Census 83 -> 82 (`SecondInequality.Basic` 5 -> 4). No `\leanok` on
+  `thm:second-inequality-reduction`: the node is pre-split with gcft-242, whose
+  `index_norm_le_of_isCyclic` is still sorried (the last of the two tasks adds it).
+
+  Route. (1) `p = char K` (`(p : K) = 0`, so `CharP K p` by `CharP.charP_iff_prime_eq_zero`): the
+  Artin-Schreier case `index_norm_le_of_isCyclic_charP` (gcft-239). (2) `p ≠ char K`: `L' :=
+  CyclotomicField p L` (Mathlib; `NeZero (p : L)` from `(p : K) ≠ 0`), `ζ :=
+  IsCyclotomicExtension.zeta p L L'`, `K' := IntermediateField.adjoin K {ζ}` (an intermediate field
+  of `L' / K`, so both towers `K ⊆ K' ⊆ L'` and `K ⊆ L ⊆ L'` are scalar towers by instances). Field
+  theory, all Mathlib: `[K' : K] = deg minpoly ≤ deg Φ_p = p - 1` (`minpoly.dvd`,
+  `IsPrimitiveRoot.isRoot_cyclotomic`, `natDegree_cyclotomic`, `Nat.totient_prime`); `[L' : L] =
+  deg_L ζ ≤ deg_K ζ = [K' : K]` (`IsPrimitiveRoot.powerBasis` + `powerBasis_dim`,
+  `minpoly.dvd_map_of_isScalarTower`); `L' / K` Galois: `L` is the splitting field of a separable
+  `f` (`IsGalois.tfae`), `L'` that of `Φ_p` over `L` (`splitting_field_cyclotomic`,
+  `map_cyclotomic`), so `L'` is the splitting field of `f · Φ_p` over `K`
+  (`IsSplittingField.mul`, normal) and separable over `K` (`Algebra.IsSeparable.trans` with
+  `IsCyclotomicExtension.isGalois`); hence `L' / K'` Galois (`IsGalois.tower_top_of_isGalois`); the
+  tower law `[K' : K][L' : K'] = p[L' : L]` with `p` coprime to `[K' : K] < p` gives `p ∣ [L' : K']`
+  and `[L' : K'] ≤ p`, so `= p`; cyclic (`isCyclic_of_prime_card`), `HasEnoughRootsOfUnity K' p` (`ζ`
+  in `K'`, `rootsOfUnity.isCyclic`), `(p : K') ≠ 0`, `K'`, `L'` global (`of_finiteDimensional`,
+  gcft-105). Then `[C_{K'} : N_{L'/K'} C_{L'}] ≤ p` (Kummer case, gcft-238) and `≥ p` (first
+  inequality `finrank_le_index_norm`, gcft-210; this is what makes the index over `K'` finite:
+  `Subgroup.index` is `0` for an infinite index, so the Kummer bound alone would not do), and
+  `[C_K : N_{L/K} C_L]` divides it (helper (c) below), hence is `≤ p`.
+
+  Deviation from the blueprint sketch (docstring, module docstring and blueprint "In Lean"
+  paragraph): the sketch's injectivity of `res` on the `p`-primary part of `Ĥ⁰` needs `C_K -> C_{K'}`
+  to be compatible with the norms (`L ⊗_K K' = L'`); instead the surjectivity of `cor = N_{K'/K}`
+  from `C_{K'} / N_{L'/K'} C_{L'}` onto `C_K / N_{L/K} C_L`, which needs only the transitivity of
+  the norm. Both come from `cor ∘ res = [K' : K]`, which in degree 0 is helper (b). The corestriction
+  formula of `thm:idele-class-base-change` is therefore not used by this proof; that node stays in
+  the statement `\uses` as the blueprint author put it (the sketch's `cor ∘ res`; gcft-242 shares
+  the node).
+
+  New helpers (anchored `-- blueprint: thm:second-inequality-reduction`, in the node's `\lean{}`
+  and in a new "On the way, not in NSW" itemize; directly above their user, in this order; all
+  sorry-free and axiom-clean): (a) `IsGlobalField.IdeleGroup.norm_map` (`N_{L/K}` of the image of
+  `α ∈ J_K` in `J_L` is `α ^ [L : K]`, any finite `L / K`: componentwise Mathlib's
+  `Algebra.norm_algebraMap`, the transport `Place.algebraMap_completion_apply_congr` along `w|_K = v`
+  and `Place.finsum_finrank_completion_eq`); (b) `IsGlobalField.IdeleClassGroup.norm_map` (the same
+  on `C_K`); (c) `IsGlobalField.IdeleClassGroup.index_norm_dvd_of_coprime` (for `L, K' ⊆ L'` finite
+  over `K` with `[L : K]` coprime to `[K' : K]`, `[C_K : N_{L/K} C_L] ∣ [C_{K'} : N_{L'/K'} C_{L'}]`:
+  `N_{K'/K}` maps `N_{L'/K'} C_{L'}` into `N_{L/K} C_L` (`norm_norm` twice), and `C_K = N_{L/K} C_L ·
+  N_{K'/K} C_{K'}` by Bezout on `x ^ [L : K]`, `x ^ [K' : K]` (b); then `Subgroup.relIndex_sup_left`,
+  `Subgroup.index_comap`, `Subgroup.index_dvd_of_le`). Naming: (a)/(b) follow Mathlib's
+  `Algebra.norm_algebraMap` (`norm (map x)`); note the older `IdeleGroup.norm_map_eq_prod_smul`
+  (gcft-240) is about `map (norm x)`. Upstream suggestion: (a)/(b) added to S53's in-repo vocabulary
+  (the idèlic norm) in `dashboard/upstream-suggestions.md`; (c) and the inline field theory are about
+  the in-repo idèle class groups / a one-off cyclotomic base change, no entry.
+
+  Blueprint (`thm:second-inequality-reduction`): `\lean{}` += the 3 helpers; statement += the "On
+  the way" itemize; statement `\uses` += def:idele-norm-map, def:adele-map, def:idele-class-group
+  (carriers of the helpers' types); proof `\uses` += thm:first-inequality, def:cyclotomic-mathlib,
+  thm:idele-invariants, thm:place-action-transitive, def:local-extension; proof += an "In Lean (prime
+  degree)" paragraph (route + deviation). `depends_on` += the owners of the new edges (gcft-180,
+  gcft-161, gcft-210, gcft-165, gcft-142, gcft-143, gcft-144; all complete; def:idele-class-group and
+  def:cyclotomic-mathlib own no task). `\uses` audit (`blueprint_uses_walk.py --decl` on the 4
+  names): every hit same-node / direct / reachable-only, 0 unreachable; whole-blueprint reviewer walk:
+  0 real unreachable pairs (6 aux-cache artifacts; its FAIL line is main's: `IsDecompositionField`,
+  `Set.unit`, `Set.unitEquivUnitsInteger` are not constants); `--deep`: nothing for this node.
+
+  Elaboration note (for scratch probes): run `lake env lean` with the lakefile's
+  `-DmaxSynthPendingDepth=3`. Without it, on `IdeleClassGroup K` `rw [zpow_mul]` finds no instance of
+  the pattern and `H.Normal` (Mathlib's `Subgroup.normal_of_isMulCommutative`) is not synthesised,
+  which first led to workarounds (a hand-made `Normal` instance as in `Reciprocity/NormGroups.lean`,
+  `congrArg₂` with `zpow_mul`); with the project's options both work and the workarounds were
+  dropped before committing.
+
+  Debt: 0 strict, 0 soft added; no marker touched.

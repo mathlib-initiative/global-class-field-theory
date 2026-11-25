@@ -5021,16 +5021,50 @@ representatives.
 \begin{theorem}[Reduction to the Kummer and Artin--Schreier cases]
 \label{thm:second-inequality-reduction}
 \lean{IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic_prime,
-  IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic}
+  IsGlobalField.IdeleClassGroup.index_norm_le_of_isCyclic, IsGlobalField.IdeleGroup.norm_map,
+  IsGlobalField.IdeleClassGroup.norm_map, IsGlobalField.IdeleClassGroup.index_norm_dvd_of_coprime}
 \uses{thm:second-inequality-kummer, thm:second-inequality-artin-schreier, thm:idele-class-base-change,
-  thm:finite-ext-global}
+  thm:finite-ext-global, def:idele-norm-map, def:adele-map, def:idele-class-group}
 For every cyclic $L/K$ of degree $n$, $[C_K:N_{L/K}C_L]\le n$. (NSW (8.1.1); proof not in NSW.)
+
+On the way, not in NSW:
+\begin{itemize}
+  \item \texttt{IdeleGroup.norm\_map}, \texttt{IdeleClassGroup.norm\_map} (standard): for $L/K$ finite, the norm
+    $N_{L/K}$ is $x\mapsto x^{[L:K]}$ on the image of $J_K$ in $J_L$ and on the image of $C_K$ in $C_L$ (the
+    degree-$0$ form of $\cor\circ\res=[L:K]$);
+  \item \texttt{IdeleClassGroup.index\_norm\_dvd\_of\_coprime}: for finite extensions $L$ and $K'$ of $K$ inside
+    a finite extension $L'$ of $K'$, with $[L:K]$ prime to $[K':K]$, $[C_K:N_{L/K}C_L]$ divides
+    $[C_{K'}:N_{L'/K'}C_{L'}]$.
+\end{itemize}
 \end{theorem}
 \begin{proof}
+\uses{thm:first-inequality, def:cyclotomic-mathlib, thm:idele-invariants, thm:place-action-transitive,
+  def:local-extension}
 Prime degree $p\ne\mathrm{char}K$: put $K'=K(\mu_p)$, $[K':K]\mid p-1$ prime to $p$; $LK'/K'$ is cyclic of
 degree $p$ with $\mu_p\subseteq K'$, and $\Hhat^0(\Gal(L/K),C_L)\to\Hhat^0(\Gal(LK'/K'),C_{LK'})$ is
 injective on $p$-primary parts since $\cor\circ\res=[K':K]$. General $n$: induct along a composition series
 of the cyclic group, using $[C_K:N_{L/K}C_L]\le[C_K:N_{M/K}C_M][C_M:N_{L/M}C_L]$ (transitivity of norms).
+
+In Lean (prime degree). If $p=\mathrm{char}K$ this is Theorem~\ref{thm:second-inequality-artin-schreier}.
+Otherwise let $L'=L(\mu_p)$ (Mathlib's \texttt{CyclotomicField p L}, Definition~\ref{def:cyclotomic-mathlib})
+and $K'=K(\zeta)\subseteq L'$ for a primitive $p$-th root of unity $\zeta$. Then $[K':K]\le p-1$ ($\zeta$ is a
+root of $\Phi_p$), $[L':L]\le[K':K]$ ($L'=L(\zeta)$), and $L'/K$ is Galois (the splitting field of $f\Phi_p$ if
+$L$ is that of $f$), hence so is $L'/K'$, of degree $p$ because $[K':K][L':K']=p[L':L]$ and
+$p\nmid[K':K]$; so $L'/K'$ is cyclic of degree $p$, $\mu_p\subseteq K'$, and $K'$, $L'$ are global fields
+(Theorem~\ref{thm:finite-ext-global}). By Theorem~\ref{thm:second-inequality-kummer} and the first inequality
+(Theorem~\ref{thm:first-inequality}), $[C_{K'}:N_{L'/K'}C_{L'}]=p$; the first inequality is what makes this
+index finite. It is divisible by $[C_K:N_{L/K}C_L]$ (the second lemma on the way): $N_{K'/K}$ maps
+$N_{L'/K'}C_{L'}$ into $N_{L/K}C_L$, as $N_{K'/K}\circ N_{L'/K'}=N_{L'/K}=N_{L/K}\circ N_{L'/L}$
+(Definition~\ref{def:idele-norm-map}), and $C_K=N_{L/K}C_L\cdot N_{K'/K}C_{K'}$, because $x^{[L:K]}=N_{L/K}(x)$
+and $x^{[K':K]}=N_{K'/K}(x)$ for $x\in C_K$ (the first lemma on the way: at a place $v$ of $K$ the components of
+the image of $\alpha\in J_K$ at the places $w\mid v$, finitely many (Theorem~\ref{thm:place-action-transitive}),
+are $\alpha_v\in K_v\subseteq L_w$ (Definitions~\ref{def:adele-map} and~\ref{def:local-extension}, the
+transport along $w|_K=v$ of Theorem~\ref{thm:idele-invariants}), and $\sum_{w\mid v}[L_w:K_v]=[L:K]$) with
+coprime exponents. Deviation from the sketch: instead of the injectivity of $\res$ on the $p$-primary part of
+$\Hhat^0$, which needs the compatibility of $C_K\to C_{K'}$ with the norms, the surjectivity of
+$\cor=N_{K'/K}$ from $C_{K'}/N_{L'/K'}C_{L'}$ onto $C_K/N_{L/K}C_L$; both come from $\cor\circ\res=[K':K]$, but
+the second needs only the transitivity of the norm, and not the corestriction formula of
+Theorem~\ref{thm:idele-class-base-change}.
 \end{proof}
 
 \begin{theorem}[The class field axiom]

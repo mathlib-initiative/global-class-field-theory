@@ -3011,7 +3011,12 @@ S38's and this entry does not repeat it.)*
   completions `K_v ⊆ K'_u ⊆ L_w`, `Place.isScalarTower_completion`). The Mathlib form of the
   idèlic norm is the same construction on `NumberField.IdeleGroup (𝓞 L) L`: a finite product of the local norms at the
   primes over `𝔭` (Mathlib's `IsDedekindDomain.primesOver_finite`) and at the infinite places over `v`, with (d) for the
-  integrality; `norm_unitEmbedding` then needs the decomposition above.
+  integrality; `norm_unitEmbedding` then needs the decomposition above. On the image of the base, the norm is
+  the `[L : K]`-th power: `IdeleGroup.norm_map` (`N_{L/K}` of the image of `α ∈ J_K` in `J_L` is `α ^ [L : K]`,
+  componentwise Mathlib's `Algebra.norm_algebraMap` and `Place.finsum_finrank_completion_eq`) and
+  `IdeleClassGroup.norm_map` (the same on `C_K`, on representatives), added by gcft-241 for
+  `thm:second-inequality-reduction`; the Mathlib form is the same componentwise argument on
+  `NumberField.IdeleGroup (𝓞 L) L`, with `∑_{w ∣ v} [L_w : K_v] = [L : K]` from S10.
 - **Not already in Mathlib.** At `6c9a0a07`: no `det_blockDiagonal'` (only the non-dependent
   `Matrix.det_blockDiagonal`), no dependent `LinearMap.det_pi` (Mathlib's `det_pi` is for `ι → M →ₗ[R] M`), no norm
   of a product algebra (`grep -rn "norm_pi\b\|norm_prod" Mathlib/RingTheory` finds nothing), no base-change formula for
