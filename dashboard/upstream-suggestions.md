@@ -4325,3 +4325,14 @@ S38's and this entry does not repeat it.)*
   over `CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg` and
   `CFT.RepresentationTheory.Homological.TateCohomology.LongExactSequence` alone; not committed): compiles, its only
   warning the probe's own missing module docstring, `#print axioms` `[propext, Classical.choice, Quot.sound]`.
+  *Reviewer (gcft-281 review, 2026-11-25, on the reviewed HEAD `14a1287` ⊇ `main` @ `ea21adf`):* the probe RE-RUN verbatim from the
+  committed text (`/tmp/gcft281-review/S78probe.{lean,out}`, a `module` file over `TateConnectingReprNeg` + `LongExactSequence` alone,
+  same `-D` options): compiles, `#print axioms` `[propext, Classical.choice, Quot.sound]`; the not-in-dependency greps re-run at the pins
+  (`mem_range_norm`: CFT_clean `79ff368` 0 hits, local-cft `06df598` 3 hits all `artinSchreierSymbol_apply_eq_one_of_mem_range_norm`,
+  unrelated; Mathlib `6c9a0a07`'s `RepresentationTheory/Homological/TateCohomology/` has no `Coinvariants`); the in-repo statement's
+  `[Fintype G]` is the right generality (every instance, transported to CFT_clean's `Fintype.ofFinite` by a `subst`), and its five
+  CFT_clean inputs (`normCoinvariantsToInvariants_coinvariantsMk`, `repHom_norm_apply`, `shortExact_function_exact`,
+  `tateCohomologyNegOneIsoKerNorm`, `negSeam_pullback_diff_mem_norm_range`) were already in `main`'s kernel closure of
+  `thm:second-inequality` — the kernel closure of `thm:hasse-norm`'s three names reaches EXACTLY gcft-243's 6116 dependency constants
+  (`TechDebt.md` Part III, gcft-281). No M-number (CFT_clean target, the S72 precedent); the filing trigger for an `upstream/cft/` series
+  is a second consumer (`thm:abhn`'s cyclic `Epi g`, or any further `Ĥ⁰` injectivity on `Lˣ → J_L`).
