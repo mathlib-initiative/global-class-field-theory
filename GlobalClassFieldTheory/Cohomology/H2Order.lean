@@ -53,10 +53,15 @@ sequence `0 → Lˣ → J_L → C_L → 0` (`groupCohomology.mapShortComplex₁_
 `groupCohomology.mapShortComplex₂_exact`), with `H¹(G, C_L) = 0` from
 `IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one`.
 
+The Hasse principle composes two injections: `H²(G, Lˣ) → H²(G, J_L)`, by the Brauer sequence, and
+the local components `c ↦ (c_v)_v` on `H²(G, J_L)`, as the isomorphism
+`IsGlobalField.IdeleGroup.groupCohomologyTwoIso` onto the direct sum is `c ↦ ∑_v ι_v(c_v)`
+(`IsGlobalField.IdeleGroup.groupCohomologyTwoIso_hom_apply`).
+
 ## References
 
-* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (8.1.1), (8.1.12),
-  (8.1.14), (8.1.15) proof, (8.1.17), (8.1.19)
+* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (8.1.1), (8.1.2),
+  (8.1.12), (8.1.14), (8.1.15) proof, (8.1.17), (8.1.19)
 
 ## Tags
 
@@ -172,13 +177,27 @@ theorem IdeleClassGroup.groupCohomologyTwo_exact [IsGlobalField K] [IsGlobalFiel
 
 /-- **Hasse principle for `H²(G, Lˣ)`**: the localisation map
 `H²(Gal(L/K), Lˣ) → ⊕_v H²(Gal(L_w/K_v), L_wˣ)`, `x ↦ (x_v)_v`, is injective: a global Brauer class
-split everywhere locally is trivial. (NSW (8.1.17), injectivity.) -/
+split everywhere locally is trivial. (NSW (8.1.17), injectivity.)
+
+The localisation map is the composite of `H²(G, Lˣ) → H²(G, J_L)`, which is injective by the
+Brauer sequence (`IdeleClassGroup.groupCohomologyTwo_exact`: `H¹(G, C_L) = 0`; the bottom row of
+NSW's diagram in the proof of (8.1.14)), with the local components `c ↦ (c_v)_v` on `H²(G, J_L)`,
+which are jointly injective: the isomorphism `H²(G, J_L) ≅ ⊕_v H²(Gal(L_w/K_v), L_wˣ)` of NSW
+(8.1.2) is `c ↦ ∑_v ι_v(c_v)` (`IdeleGroup.groupCohomologyTwoIso_hom_apply`), so two classes with
+the same local components have the same image under it. -/
 -- blueprint: thm:global-brauer-injects-local
 theorem groupCohomologyTwo_units_injective_localization [IsGlobalField K] [IsGlobalField L]
     [FiniteDimensional K L] [IsGalois K L] :
     Function.Injective fun (x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) (v : Place K) =>
       (IdeleGroup.localComponent K L v (Place.over L v)).hom
         (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom x) :=
-  sorry
+  fun _ _ hxy =>
+    -- `H²(G, Lˣ) → H²(G, J_L)` is injective: the Brauer sequence, as `H¹(G, C_L) = 0`
+    (ModuleCat.mono_iff_injective _).1 (IdeleClassGroup.groupCohomologyTwo_exact K L).1 <|
+      -- a class of `H²(G, J_L) ≅ ⊕_v H²(Gal(L_w/K_v), L_wˣ)` is determined by its local components
+      (IdeleGroup.groupCohomologyTwoIso K L).toLinearEquiv.injective <|
+        (IdeleGroup.groupCohomologyTwoIso_hom_apply K L _).trans <|
+          (finsum_congr fun v => congrArg _ (congrFun hxy v)).trans
+            (IdeleGroup.groupCohomologyTwoIso_hom_apply K L _).symm
 
 end IsGlobalField

@@ -5328,10 +5328,20 @@ $L/K$; the proof of (8.1.15) uses it for cyclic $L/K$.
 \begin{theorem}[Hasse principle for $H^2(G,L^\times)$]
 \label{thm:global-brauer-injects-local}
 \lean{IsGlobalField.groupCohomologyTwo_units_injective_localization}
+\leanok
 \uses{def:brauer-ses, thm:idele-h2-local-brauer}
 $H^2(G,L^\times)\to\bigoplus_vH^2(\Gal(L_w/K_v),L_w^\times)$, $x\mapsto(x_v)_v$, is injective: a global
 Brauer class split everywhere locally is trivial. (NSW (8.1.17), injectivity.)
 \end{theorem}
+\begin{proof}
+\leanok
+The map $x\mapsto(x_v)_v$ is the composite of $H^2(G,L^\times)\to H^2(G,J_L)$, which is injective
+(Definition~\ref{def:brauer-ses}: the bottom row of NSW's diagram in the proof of (8.1.14)), with
+$c\mapsto(c_v)_v$ on $H^2(G,J_L)$, the local components of Theorem~\ref{thm:idele-h2-local-brauer}.
+The latter is injective: the isomorphism $H^2(G,J_L)\cong\bigoplus_vH^2(\Gal(L_w/K_v),L_w^\times)$
+of Theorem~\ref{thm:idele-h2-local-brauer} (NSW (8.1.2)) is $c\mapsto\sum_v\iota_v(c_v)$, so two
+classes with the same local components have the same image under it.
+\end{proof}
 
 % =====================================================================================
 \chapter{The invariant map and the Brauer group}
