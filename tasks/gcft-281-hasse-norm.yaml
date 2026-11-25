@@ -1,12 +1,17 @@
 schema_version: "1"
 id: gcft-281-hasse-norm
 title: "Ch7 Invariant map: Hasse's norm theorem for cyclic extensions"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-243-second-inequality
   - gcft-181-idele-norm-image
   - gcft-166-idele-class-ses
+  - gcft-240-idele-class-base-change
+  - gcft-291-idele-class-transition
+  - gcft-162-idele-galois-action-adeles
+  - gcft-180-idele-norm-map
+  - gcft-161-adele-map
 summary: >
   Prove `IsGlobalField.exists_norm_eq_of_forall_isLocalNorm`.
 description: |
@@ -87,3 +92,95 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session 1 (2026-11-25; base main @ ea21adf). Status complete.
+
+  DONE. The listed sorry is proved, statement untouched (the header lines are byte-identical to the
+  scaffold's; only `:=` -> `:= by`; the docstring extended by the route):
+  `IsGlobalField.exists_norm_eq_of_forall_isLocalNorm`, together with two new sorry-free helpers
+  directly above it (anchored `-- blueprint: thm:hasse-norm`, in the node's `\lean{}`): all 3 names
+  `[propext, Classical.choice, Quot.sound]` by `#print axioms`, no `sorryAx` at all. The
+  pending-upstream items of the task text have all landed at the current pins (the 2026-11-23 bump,
+  as gcft-243 recorded) and every declaration the proofs use is axiom-clean
+  (`IdeleGroup.mem_range_norm_iff_forall` gcft-181, `IdeleClassGroup.isZero_tateCohomology_neg_one_of_isCyclic`
+  gcft-243, `IdeleClassGroup.shortComplex(_shortExact)` gcft-166, `IdeleGroup.norm_map_eq_prod_smul`
+  gcft-240, `IdeleGroup.map_map` gcft-291, `IdeleGroup.map_injective` / `map_unitEmbedding` gcft-161,
+  CFT_clean's `TateCohomology.tateCohomologyNegOneIsoKerNorm`,
+  `normCoinvariantsToInvariants_coinvariantsMk`, `repHom_norm_apply`, `shortExact_function_exact`,
+  `negSeam_pullback_diff_mem_norm_range`, Mathlib's `Algebra.norm_eq_prod_automorphisms`,
+  `Representation.norm_ofMulDistribMulAction_eq`), so no reachability trace is needed. Census
+  78 -> 77 (`InvariantMap.BrauerHasseNoether` 7 -> 6: what remains there is `thm:abhn`'s, not this
+  task's). All 3 `\lean{}` names of `thm:hasse-norm` are sorry-free and axiom-clean, so the node gets
+  `\leanok` on its statement and its proof.
+
+  Route (the blueprint sketch's, with its one exact sequence used on elements). (1) The principal
+  idèle `unitEmbedding K a` has components `Units.map (algebraMap K K_v) a` (`rfl`), local norms at
+  the chosen places by hypothesis, so it is `IdeleGroup.norm K L β` for some `β : J_L`
+  (`IdeleGroup.mem_range_norm_iff_forall`, NSW (8.1.2) in degree 0). (2) In `J_L`,
+  `N_G β = ∏_σ σ β` (Mathlib's `Representation.norm_ofMulDistribMulAction_eq`) is
+  `IdeleGroup.map K L (N_{L/K} β)` (new helper `IdeleGroup.map_norm_eq_prod_automorphisms`), i.e.
+  the principal idèle of `algebraMap a ∈ Lˣ` (`IdeleGroup.map_unitEmbedding`): `f(a) = N_G β` for the
+  first map `f` of the idèle class sequence `IdeleClassGroup.shortComplex K L`. (3) New helper
+  `TateCohomology.mem_range_norm_of_isZero_tateCohomology_neg_one` (for `0 → A → B → C → 0` short
+  exact in `Rep k G`, `G` finite, `Ĥ⁻¹(G, C) = 0`: `f a ∈ N_G B ⇒ a ∈ N_G A`, the exactness of
+  `Ĥ⁻¹(G, C) → Ĥ⁰(G, A) → Ĥ⁰(G, B)` at `Ĥ⁰(G, A)` on elements) applied with
+  `IdeleClassGroup.shortComplex_shortExact` and `Ĥ⁻¹(G, C_L) = 0`
+  (`isZero_tateCohomology_neg_one_of_isCyclic`, at the instance-search `Fintype`): `algebraMap a =
+  ∏_σ σ c` for some `c : Lˣ`. (4) `algebraMap (N_{L/K} c) = ∏_σ σ c` (Mathlib's
+  `Algebra.norm_eq_prod_automorphisms`) and injectivity of `algebraMap K L`.
+
+  The two helpers. `TateCohomology.mem_range_norm_of_isZero_tateCohomology_neg_one` (namespace of
+  Mathlib's / CFT_clean's Tate cohomology, `_root_.` inside `namespace IsGlobalField`, universe
+  polymorphic `.{u}` as the in-repo precedents `TateCohomology.dcTerm_eq_map_comp_cor` etc.): the
+  instance is transported to CFT_clean's `Fintype.ofFinite` by `have : Finite G` +
+  `obtain rfl : ‹Fintype G› = Fintype.ofFinite G := Subsingleton.elim _ _` (a `subst`; the `Finite`
+  hypothesis is introduced first so that the right side does not mention the substituted
+  variable); then `N_G (g b) = g (f a) = 0` (CFT_clean's `repHom_norm_apply`,
+  `shortExact_function_exact`), so the class of `g b` lies in `ker (N_G : C_G → C^G)`
+  (`normCoinvariantsToInvariants_coinvariantsMk`), a subsingleton as it is `≅ Ĥ⁻¹(G, C) = 0`
+  (`tateCohomologyNegOneIsoKerNorm`, `ModuleCat.subsingleton_of_isZero`); and CFT_clean's chase
+  `TateCohomology.negSeam_pullback_diff_mem_norm_range` (the well-definedness step of its explicit
+  connecting map in degree -1) concludes. A first draft re-derived that chase (lift `I_G C` to
+  `I_G B`, exactness at `B`, `N_G` kills `I_G B`); replaced by the CFT_clean lemma (rule 3: use the
+  dependency's stack). `IsGlobalField.IdeleGroup.map_norm_eq_prod_automorphisms` (`N_{L/K}`
+  followed by `J_K → J_L` is `α ↦ ∏_σ σ α`): the corestriction formula
+  `IdeleGroup.norm_map_eq_prod_smul` for `K' = L` with `Finset.univ` as the transversal of the
+  trivial `Gal(L/L)`, and `IdeleGroup.map L L = id` from `map_map` + `map_injective` — the
+  idèle-level twin of gcft-210's `IdeleClassGroup.map_norm_eq_prod_automorphisms` (whose 6-line
+  transversal construction it repeats; the C_L lemma could be derived from it on representatives,
+  left untouched here: shared file, not this task's declaration). Neither statement is weaker or
+  vacuous; both are standard (NSW I §2-§3; NSW VIII §1).
+
+  Blueprint. `thm:hasse-norm`: `\lean{}` += the 2 helpers; `\leanok` on statement and proof; an
+  On-the-way itemize; statement `\uses` += `def:galois-units-rep, def:idele-galois-action,
+  def:idele-norm-map, def:adele-map` (carriers in the helpers' types); proof
+  `\uses{thm:idele-class-base-change, def:idele-class-transition, def:tate-toolkit}`; an In-Lean
+  paragraph (deviation from the sketch: the long exact sequence of Tate cohomology groups is not
+  formed, its exactness at `Ĥ⁰(G, Lˣ)` is proved on elements). `def:tate-toolkit` `\lean{}` +=
+  `TateCohomology.tateCohomologyNegOneIsoKerNorm, TateCohomology.shortExact_function_exact,
+  TateCohomology.negSeam_pullback_diff_mem_norm_range` (the CFT_clean names the proof uses) and its
+  text (`Ĥ⁻¹ ≅ ker N_G`, the chase); `def:galois-units-rep` `\lean{}` += `Representation.norm,
+  Representation.Coinvariants` (Mathlib notions in the helper's statement) and its text. `depends_on`
+  += gcft-240, gcft-291, gcft-162, gcft-180, gcft-161 (owners of the direct edges hit by the uses
+  walk, all complete).
+
+  Upstream / dependency changes: none filed, none needed (`upstream/` untouched). New upstream
+  suggestion S78 in `dashboard/upstream-suggestions.md`: the Tate lemma, target CFT_clean
+  (`TateConnectingReprNeg.lean`, after `negSeam_pullback_diff_mem_norm_range`) — a dependency-change
+  CANDIDATE (no Part IV M-number), not needed by any sorried node; import-minimal `module` probe over
+  CFT_clean's `TateConnectingReprNeg` + `LongExactSequence` alone compiles, axiom-clean. The idèlic
+  helper rides along (in-repo vocabulary, with S12 / S58). Debt: 0 strict, 0 soft added (no
+  `change`/`convert`/`erw`/`set_option`/local instance).
+
+  Validation (worker, on the committed tree b53890f): `lake build` OK (11118 jobs), 0 own-module
+  warnings; `#print axioms` of the 3 names `[propext, Classical.choice, Quot.sound]`; `#lint in
+  GlobalClassFieldTheory.InvariantMap.BrauerHasseNoether` 0 errors in 6 declarations (15 linters);
+  `python3 scripts/blueprint_dag_check.py --lean` OK (165 `\leanok` nodes, 1599 names: 313 upstream,
+  1286 in-repo); uses walk: the 3 names hit only same-node / direct / reachable-only (0 unreachable;
+  the walk's FAIL line is main's: the 3 non-constant `\lean{}` names IsDecompositionField, Set.unit,
+  Set.unitEquivUnitsInteger, and 6 aux-cache artifacts; deep walk: no pair involves thm:hasse-norm,
+  and against main's content.tex no new pair appears); blueprint PDF 90 pages / 0 undefined / 195
+  overfull (= main); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 77 <= 77,
+  AXIOM SWEEP PASS 3036 decls / 88 sorryAx, anchoring OK, naming lint OK, 0 own-module warnings
+  with 72 sorry notices, 0 strict sites, pins cft=79ff368 localClassFieldTheory=06df598
+  mathlib=6c9a0a0).
