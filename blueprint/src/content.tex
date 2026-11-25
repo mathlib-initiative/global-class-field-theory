@@ -5257,16 +5257,47 @@ CFT\_clean.)
 
 \begin{theorem}[$\#H^2(G,C_L)$ divides the degree]
 \label{thm:h2-idele-class-dvd}
-\lean{IsGlobalField.IdeleClassGroup.natCard_groupCohomology_two_dvd}
+\lean{IsGlobalField.IdeleClassGroup.natCard_groupCohomology_two_dvd,
+  IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one_res,
+  IsGlobalField.IdeleClassGroup.natCard_groupCohomology_two_quotientToInvariants_of_isCyclic}
+\leanok
 \uses{thm:card-h2-dvd-abstract, thm:second-inequality, thm:h1-idele-class-trivial,
   thm:idele-class-quotient-invariants}
-$\#H^2(G,C_L)\mid[L:K]$. (NSW (8.1.19).)
+$\#H^2(G,C_L)\mid[L:K]$; in particular $H^2(G,C_L)$ is finite. (NSW (8.1.19).)
+
+On the way, in Lean (the two hypotheses of Theorem~\ref{thm:card-h2-dvd-abstract} for $C_L$):
+\begin{itemize}
+  \item \texttt{IdeleClassGroup.isZero\_groupCohomology\_one\_res}: $H^1(N,C_L)=0$ for every
+    subgroup $N\le G$;
+  \item \texttt{IdeleClassGroup.natCard\_groupCohomology\_two\_quotientToInvariants\_of\_isCyclic}:
+    the cyclic layers of $C_L$ in degree two, $\#H^2(H/N,C_L^N)=[H:N]$ for subgroups
+    $N\trianglelefteq H\le G$ with $H/N$ cyclic (the global analogue of the local instance in
+    Theorem~\ref{thm:card-h2-dvd-abstract}, and the degree-two sibling of the cyclic layers of
+    Theorem~\ref{thm:h1-idele-class-trivial}).
+\end{itemize}
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:finite-ext-global, thm:idele-class-base-change}
 Apply \texttt{natCard\_H2\_dvd\_of\_cyclic\_layers}: $H^1$ vanishes on all subgroups
 (Theorem~\ref{thm:h1-idele-class-trivial} for $L/L^N$), and on cyclic layers
 $\#H^2(H/N,C_L^N)=\#H^2(\Gal(L^N/L^H),C_{L^N})=[H:N]$ by Theorem~\ref{thm:second-inequality} and the
 bridge.
+
+In Lean. \emph{$H^1$ on subgroups.} For $N\le G$, restriction is an isomorphism
+$N\cong\Gal(L/L^N)$ (Mathlib's \texttt{IntermediateField.subgroupEquivAlgEquiv}), under which the
+$N$-module $C_L$ is the $\Gal(L/L^N)$-module $C_L$, by the identity of $C_L$: the Galois action on
+$C_L$ does not depend on the base (Theorem~\ref{thm:idele-class-base-change}). So
+$H^1(N,C_L)\cong H^1(\Gal(L/L^N),C_L)$, which vanishes by Theorem~\ref{thm:h1-idele-class-trivial}
+for the Galois extension $L/L^N$ of global fields (Theorem~\ref{thm:finite-ext-global}).
+\emph{Cyclic layers.} For $N\trianglelefteq H\le G$ with $H/N$ cyclic, the restriction isomorphism
+$e:H/N\cong\Gal(L^N/L^H)$ (\texttt{IsGalois.exists\_mulEquiv\_quotient\_subgroupOf}, of
+Theorem~\ref{thm:h1-idele-class-trivial}) makes $L^N/L^H$ a cyclic extension of global fields, and the
+bridge of Theorem~\ref{thm:idele-class-quotient-invariants} along $e$ identifies $H^2(H/N,C_L^N)$
+with $H^2(\Gal(L^N/L^H),C_{L^N})$, of order $[L^N:L^H]$ by the class field axiom
+(Theorem~\ref{thm:second-inequality}); and $[L^N:L^H]=\#\Gal(L^N/L^H)=\#(H/N)=[H:N]$. This is the
+argument of the cyclic layers in degree one (Theorem~\ref{thm:h1-idele-class-trivial}), with the
+order of $H^2$ in place of the vanishing of $H^1$. Finally $\#G=[L:K]$.
 \end{proof}
 
 \begin{definition}[The Brauer sequence of a finite layer]
@@ -6309,9 +6340,20 @@ heartbeat budget.
 \begin{theorem}[Axiom (I)]
 \label{thm:h1-layer-trivial}
 \lean{SeparableClosure.isZero_layerCohH1_ideleClassRep}
+\leanok
 \uses{thm:h1-idele-class-trivial, thm:layer-coeff-iso, thm:fixed-field-global}
 $\Hhat^1(U/V,C^V)=0$ for open $V\trianglelefteq U$. (NSW (8.1.12), (8.1.13).)
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{def:absolute-galois}
+The extension $F_V/F_U$ is finite Galois (Definition~\ref{def:absolute-galois}) and $F_U$, $F_V$ are
+global fields (Theorem~\ref{thm:fixed-field-global}), so $H^1(\Gal(F_V/F_U),C_{F_V})=0$
+(Theorem~\ref{thm:h1-idele-class-trivial}), and the degree-one layer bridge
+$\Hhat^1(U/V,C^V)\cong H^1(\Gal(F_V/F_U),C_{F_V})$ (Theorem~\ref{thm:layer-coeff-iso}) transports the
+vanishing, as local-cft's axiom (I) for the units transports Hilbert~90
+(Definition~\ref{def:units-layer-bridge}).
+\end{proof}
 
 \begin{theorem}[The global invariant map and inflation, restriction]
 \label{thm:global-inv-inf-res}

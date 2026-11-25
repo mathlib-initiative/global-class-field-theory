@@ -143,3 +143,36 @@ notes: |
   197; the In-Lean itemize is laid out so that the long `\texttt` names start their lines);
   `tend-task verify tasks` valid. `main` @ 1e3c1b3 is an ancestor of HEAD (no sync needed at commit
   time).
+
+  Worker session 2 (2026-11-25; merge race, at the orchestrator's revision feedback). Status stays
+  complete; no Lean content change. The orchestrator's merge of `af791d0` (= the reviewed HEAD
+  `393c28b` + the gcft-254 review's ledger commit) into `main` failed: `main` had moved to `ca99550`
+  (gcft-297-h1-layer-trivial). While this session merged, `main` moved again, to `646b50d`
+  (gcft-253-h2-idele-class-dvd, in the SAME module `Cohomology/H2Order.lean`, + its reviewer's sync
+  merge of `ca99550`), so the unpublished in-progress merge against `ca99550` was aborted and ONE
+  merge commit takes `main` @ `646b50d`. Resolution: `Cohomology/H2Order.lean` — one conflict hunk,
+  the module docstring's Implementation notes (gcft-253's paragraph and this task's at the same
+  anchor): both kept, `main`'s first; no declaration touched (`git diff main` on the file is this
+  task's patch against `1e3c1b3`, +18/-2, line for line; `git diff HEAD` is gcft-253's, +90/-4).
+  `dashboard/SUMMARY.md`, `scripts/.sorry-baseline` — regenerated / re-set on the merged tree, never
+  hand-merged: 73 = 76 - 1 (gcft-297) - 1 (gcft-253) - 1 (gcft-254); `Cohomology.H2Order` 1 (gcft-255's
+  `groupCohomologyTwo_units_injective_localization`), 19 files. `TechDebt.md` — the union rule of its
+  Part II note "A merge race between two approved proof tasks ...": `main`'s mirror paragraph,
+  tables and proposals paragraph verbatim + a labelled worker Sync addendum; both sides' Part II
+  notes and Part III entries whole, in landing order; a labelled worker merge entry at the end of
+  Part III quoting the displaced gcft-254 mirror text verbatim; union check PASS (insertions only
+  against `main`'s file; every block of both parents present except the branch's four superseded
+  mirror blocks and the M71 block `main` extended). Everything else auto-merged; each side's patch
+  preserved exactly, checked file by file.
+
+  Validation on the merged tree: `lake build` green (11118 jobs, 0 errors, 0 own-module warnings,
+  68 `declaration uses sorry` notices); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
+  (census 73 <= 73, dashboard fresh (73), aggregator OK, AXIOM SWEEP PASS 3043 decls / 84 sorryAx,
+  anchoring OK, naming lint OK, 0 own-module warnings, 0 strict sites, pins OK); `#print axioms
+  IsGlobalField.IdeleClassGroup.groupCohomologyTwo_exact` = [propext, Classical.choice, Quot.sound],
+  likewise gcft-253's three names and gcft-297's `SeparableClosure.isZero_layerCohH1_ideleClassRep`
+  (positive control `groupCohomologyTwo_units_injective_localization` -> sorryAx); `#lint in
+  GlobalClassFieldTheory.Cohomology.H2Order` 0 errors in 5 declarations; `python3
+  scripts/blueprint_dag_check.py --lean` OK (169 `\leanok` nodes; 1612 names resolve, 316 upstream +
+  1296 in-repo); blueprint PDF 91 pages, 0 undefined references, 198 overfull boxes (= `main` @
+  `646b50d`'s 198).
