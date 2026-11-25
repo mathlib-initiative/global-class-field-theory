@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-297-h1-layer-trivial
 title: "Ch8 Formation module: Axiom (I): Ĥ¹(U/V, C^V) = 0"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-252-h1-idele-class-trivial
@@ -89,4 +89,52 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Session 1 (2026-11-25, worker on main @ 1e3c1b3): DONE. `SeparableClosure.isZero_layerCohH1_ideleClassRep`
+  PROVED, statement untouched (binders and type byte-identical; only `:= sorry` replaced by the
+  proof). Axioms: [propext, Classical.choice, Quot.sound] — no `sorryAx` at all (so no reachability
+  trace through the pending-upstream declarations of the description is needed: none is reached).
+
+  Route = the blueprint sketch, verbatim: with the algebra `F_U → F_V` of local-cft's
+  `SeparableClosure.fixedFieldAlgebra`, `F_V / F_U` is finite Galois (local-cft's
+  `SeparableClosure.isGalois_fixedField_of_normal`, both halves as local instances), `F_U` and `F_V`
+  are global fields by the instance `SeparableClosure.isGlobalField_fixedField`
+  (`thm:fixed-field-global`), so `H¹(Gal(F_V/F_U), C_{F_V}) = 0` by
+  `IsGlobalField.IdeleClassGroup.isZero_groupCohomology_one` (`thm:h1-idele-class-trivial`,
+  gcft-252), and `Limits.IsZero.of_iso` along the degree-one bridge
+  `SeparableClosure.layerCohH1IdeleClassIso` (`thm:layer-coeff-iso`, gcft-295) transports it. Five
+  lines, the exact mirror of local-cft's `SeparableClosure.isZero_layerCohH1_unitsRep` (Hilbert 90
+  on the layers). No new helper, no new declaration.
+
+  Blueprint: `thm:h1-layer-trivial` gets `\leanok` on its statement and a new `proof` environment
+  (`\leanok`, `\uses{def:absolute-galois}` — the direct hit of `fixedFieldAlgebra` /
+  `isGalois_fixedField_of_normal`, previously only reachable through `thm:fixed-field-global`; NSW
+  sketch + the comparison with local-cft's units axiom (I)). Statement `\uses` unchanged; uses walk
+  `--decl SeparableClosure.isZero_layerCohH1_ideleClassRep`: direct thm:h1-idele-class-trivial,
+  thm:fixed-field-global, thm:layer-coeff-iso; reachable-only def:global-field,
+  def:idele-galois-action, def:idele-class-rep; 0 unreachable, 0 unanchored; whole-blueprint
+  reviewer walk 0 real unreachable pairs (6 aux-cache artifacts; its FAIL line is main's:
+  `IsDecompositionField`, `Set.unit`, `Set.unitEquivUnitsInteger` are not constants). Lean: the
+  theorem docstring names the route; the module docstring's Implementation notes get one paragraph
+  on axiom (I). `depends_on` unchanged (gcft-252, gcft-295, gcft-105 are exactly the owners of the
+  edges hit, all complete).
+
+  Downstream: `IsGlobalField.formationModule` (`def:global-formation-module`) now reaches `sorryAx`
+  only through axiom (II) (`IsGlobalField.layerInv_inf`, `IsGlobalField.layerInv_res`) and the
+  global invariant map `IsGlobalField.IdeleClassGroup.inv` behind `layerInv` — a plain-import probe
+  collecting every reachable constant whose own type or value mentions `sorryAx` returns exactly
+  these three — no longer through its `h1_trivial` field.
+
+  Upstream: no dependency change needed or filed (`upstream/` untouched); no Mathlib suggestion
+  (nothing new built). Debt: 0 strict, 0 soft added; no marker touched (the module has none).
+
+  Validation (on the committed tree 6338851 = main @ 1e3c1b3 + this task): `lake build` OK (11118
+  jobs, 0 own-module warnings; `FormationModule.Layers` builds with no notice at all);
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 75 <= 75, dashboard fresh,
+  aggregator OK, AXIOM SWEEP PASS 3041 decls / 86 sorryAx, anchoring OK, naming OK, 0 own-module
+  warnings with 70 sorry notices, 0 strict sites, pins OK); `blueprint_dag_check.py --lean` OK
+  (167 `\leanok` nodes, 1606 `\leanok` names resolve, axiom-clean); `#lint in
+  GlobalClassFieldTheory.FormationModule.Layers` 0 errors in 16 declarations (15 linters); PDF
+  (`latexmk -pdf print.tex`) 90 pages, 0 undefined references, no overfull box in the node;
+  `tend-task verify tasks` valid; census 76 -> 75 (baseline re-set).
