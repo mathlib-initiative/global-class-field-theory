@@ -1133,6 +1133,7 @@ theorem galoisUnitsMap_mem_range_of_localDegree_dvd (L M N : Type) [Field L] [Fi
   rw [LinearMap.mem_ker]
   -- by the Hasse principle for `N / M`, it suffices that its local components vanish
   refine groupCohomologyTwo_units_injective_localization M N (funext fun u ↦ ?_)
+  -- the local components of `0` vanish
   have hz : ((groupCohomology.functor ℤ Gal(N/M) 2).map
       (IdeleClassGroup.shortComplex M N).f).hom 0 = 0 := LinearMap.map_zero _
   refine Eq.trans ?_ ((congrArg (IdeleGroup.localComponent M N u (Place.over N u)).hom hz).trans
@@ -1233,11 +1234,11 @@ theorem exists_isCyclic_mem_range_inflation (L : Type) [Field L] [Algebra K L] [
         rw [hw] at h
         exact Sum.inr_injective h
       rw [hw] at h2 ⊢
-      have hw : w.IsRamified K := (w.isUnramified_or_isRamified K).resolve_left fun h ↦ by
+      have hram : w.IsRamified K := (w.isUnramified_or_isRamified K).resolve_left fun h ↦ by
         rw [Place.localDegree_inr_eq_one_of_isUnramified h] at h2
         omega
-      have hreal : (u.comap (algebraMap K M)).IsReal := hwv ▸ hw.isReal
-      rw [Place.localDegree_inr_eq_two_of_isRamified hw,
+      have hreal : (u.comap (algebraMap K M)).IsReal := hwv ▸ hram.isReal
+      rw [Place.localDegree_inr_eq_two_of_isRamified hram,
         Place.localDegree_inr_eq_two_of_isRamified
           (InfinitePlace.isRamified_iff.2 ⟨hinf _ hu hreal u rfl, hreal⟩)]
   -- `L` inside `Kˢᵉᵖ` (`IsSepClosed.lift`) and the compositum `N = LM`
