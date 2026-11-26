@@ -5507,16 +5507,52 @@ replaces the auxiliary quadratic field $k_1$.
 
 \begin{theorem}[Brauer classes are split by cyclic extensions]
 \label{thm:brauer-split-cyclic}
-\lean{IsGlobalField.exists_isCyclic_mem_range_inflation}
-\uses{thm:cyclotomic-local-degrees, thm:global-brauer-injects-local, thm:sum-local-inv-inf-res}
+\lean{IsGlobalField.exists_isCyclic_mem_range_inflation,
+  IsGlobalField.galoisUnitsMap_mem_range_of_localDegree_dvd,
+  IsGlobalField.IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_galoisMap,
+  IsGlobalField.IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_galoisMap_apply,
+  IsGlobalField.Place.localDegree_inr_eq_one_of_isUnramified,
+  IsGlobalField.Place.localDegree_inr_eq_two_of_isRamified}
+\leanok
+\uses{thm:cyclotomic-local-degrees, thm:global-brauer-injects-local, thm:sum-local-inv-inf-res,
+  def:idele-class-ses, thm:idele-h2-local-brauer, thm:local-components-inf-res,
+  thm:place-action-transitive, def:local-extension, def:units-layer-bridge}
 Every $x\in H^2(G,L^\times)$ becomes, after inflation to a common finite Galois extension, the inflation
 of a class of $H^2(\Gal(M/K),M^\times)$ for some finite cyclic $M/K$. (NSW (8.1.14)(i).)
+On the way: for finite extensions $L,M\subseteq N$ of $K$ ($L/K$, $N/K$ Galois, $M/K$ normal), if
+$[L_w:K_v]\mid[M_u:K_v]$ at every place $u$ of $M$ over a place $v$ with $x_v\ne0$ ($w\mid v$ the chosen
+place of $L$), the inflation of $x$ to $N$ is the inflation of a class of $H^2(\Gal(M/K),M^\times)$;
+$H^n(\Gal(M/K),M^\times)\to H^n(\Gal(M/K),J_M)$ commutes with the change-of-layer maps (in particular
+with inflation and restriction); and at an infinite place $w$ of $L$, $[L_w:K_v]$ is $1$ if $w$ is
+unramified over $K$ and $2$ if $w$ is ramified.
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{def:sum-local-inv, def:place-inv, thm:place-inv-inf-res, def:adele-map, thm:local-degree,
+  def:place-action, def:arch-local-field, def:approximation-mathlib, thm:finite-ext-global,
+  def:galois-units-rep, def:formation-module}
 Take $S=\{v:x_v\ne0\}$ and $m=n$, and $M$ from Theorem~\ref{thm:cyclotomic-local-degrees}. Over $M$ the
 restriction of $x$ (to $LM/M$) has local invariants $[M_w:K_v]\inv_v(x)=0$, so it vanishes by the
 Hasse principle (Theorem~\ref{thm:global-brauer-injects-local}); inflation--restriction for
 $\Gal(LM/K)\supseteq\Gal(LM/M)$ ($H^1(\Gal(LM/M),(LM)^\times)=0$).
+
+In Lean: $S$ is finite (Definition~\ref{def:sum-local-inv}), and at a place $u$ of $M$ over $v\in S$,
+$[L_w:K_v]\mid[M_u:K_v]$ for the chosen place $w\mid v$ of $L$: at a finite $v$,
+$[L_w:K_v]\mid n\mid[M_u:K_v]$; at an infinite $v$, $x_v\ne0$ forces $[L_w:K_v]=2$
+(Theorem~\ref{thm:place-inv-inf-res}), so $w$ is ramified over $K$, $v$ is real, $u$ is complex by the
+choice of $M$ and $[M_u:K_v]=2$ (Definition~\ref{def:arch-local-field}). The compositum $N=LM$ is taken
+inside $\Ksep$, $L$ being embedded by \texttt{IsSepClosed.lift}
+(Definition~\ref{def:approximation-mathlib}). The cohomological step is the first statement on the way,
+for arbitrary fields $M$, $N$: the image of the restriction $z$ of the inflation of $x$ in
+$H^2(\Gal(N/M),J_N)$ is the restriction of the inflation of the image $c$ of $x$ in $H^2(G,J_L)$, as
+$L^\times\to J_L$ commutes with the change-of-layer maps (both composites are \texttt{groupCohomology.map}s
+along the restriction of Galois groups, and $J_M\to J_N$ extends $M^\times\to N^\times$,
+Definition~\ref{def:adele-map}); so the local component of $z$ at $u$ is the local restriction of the
+local inflation of $c_v$ (Theorem~\ref{thm:local-components-inf-res}), whose invariant is
+$[M_u:K_v]\inv_v(x_v)$ (Theorem~\ref{thm:place-inv-inf-res}, the local invariant not depending on the
+place over $v$), and $[M_u:K_v]$ kills $\inv_v(x_v)\in\cyc{[L_w:K_v]}$. Hence $z=0$
+(Theorem~\ref{thm:global-brauer-injects-local} for $N/M$), and degree-two inflation--restriction for units
+(local-cft, Definition~\ref{def:units-layer-bridge}) concludes.
 \end{proof}
 
 \begin{theorem}[Surjectivity of the id\`elic invariant map for cyclic extensions]
@@ -5763,7 +5799,6 @@ instance of $K_v$ (Theorem~\ref{thm:finite-place-local-field}).
   groupCohomology.exists_forall_eq_map_intHomOfInvariant_of_isCyclic,
   IsGlobalField.IdeleClassGroup.map_shortComplex_f_map_intHomOfInvariant,
   IsGlobalField.IdeleGroup.char_localSymbol_eq_inv_localComponent,
-  IsGlobalField.IdeleClassGroup.map_shortComplex_f_galoisUnitsMap,
   IsGlobalField.IdeleGroup.inv_localComponent_inf, IsGlobalField.IdeleGroup.inv_localComponent_res,
   IsGlobalField.eq_zero_of_forall_inv_localComponent_eq_zero,
   IsDedekindDomain.HeightOneSpectrum.Rat.asIdeal_eq_span_of_mem,
@@ -6089,12 +6124,13 @@ For an open subgroup $U\le\GK$ write $F_U=(\Ksep)^U$ (\texttt{IntermediateField.
 \lean{ClassFieldTheory.FormationModule, ClassFieldTheory.IsClassFormation, ClassFieldTheory.layerCohH2,
   ClassFieldTheory.layerCohH1, ClassFieldTheory.layerInf, ClassFieldTheory.layerRes, ClassFieldTheory.layerCor,
   ClassFieldTheory.layerIndex, ClassFieldTheory.cyclicTarget, ClassFieldTheory.cyclicIncl,
-  ClassFieldTheory.cyclicMul, ClassFieldTheory.QModZ, ClassFieldTheory.invMap_cor_square}
+  ClassFieldTheory.cyclicMul, ClassFieldTheory.QModZ, ClassFieldTheory.invMap_cor_square,
+  ClassFieldTheory.addOrderOf_cyclicGen}
 \leanok
 A formation module for a profinite $G$ on a discrete $G$-module $C$: isomorphisms
 $\inv_{U/V}:\Hhat^2(U/V,C^V)\cong\cyc{[U:V]}$ for open $V\trianglelefteq U$, $[U:V]\ne0$, axiom (I)
-$\Hhat^1(U/V,C^V)=0$ and axiom (II) the inflation and restriction squares; $\QZ$, $\cyc n$ and the maps
-between them. (CFT\_clean; NSW (3.1.8).)
+$\Hhat^1(U/V,C^V)=0$ and axiom (II) the inflation and restriction squares; $\QZ$, $\cyc n$ (generated
+by $1/n$, of order $n$) and the maps between them. (CFT\_clean; NSW (3.1.8).)
 \end{definition}
 
 \begin{definition}[Open subgroups of $\GK$ and their fixed fields (local-cft)]
@@ -6124,7 +6160,10 @@ subextensions; $\GK/U\cong\Gal(F_U/K)$; directed colimits of modules. (local-cft
 \leanok
 $(\Ksep)^\times$ as a discrete $\GK$-module, its invariants, and the isomorphisms
 $\Hhat^n(U/V,(\Ksep)^{\times V})\cong H^n(\Gal(F_V/F_U),F_V^\times)$ intertwining the layer inflation and
-restriction with the Galois-cohomology change-of-layer maps; profinite Tate cohomology. (local-cft,
+restriction with the Galois-cohomology change-of-layer maps; degree-two inflation--restriction for units:
+for $K\subseteq F\subseteq E$ with $E/K$ finite Galois and $F/K$ normal, the image of the inflation
+$H^2(\Gal(F/K),F^\times)\to H^2(\Gal(E/K),E^\times)$ is the kernel of the restriction to
+$H^2(\Gal(E/F),E^\times)$ (Hilbert's Satz~90 for $E/F$); profinite Tate cohomology. (local-cft,
 CFT\_clean.)
 \end{definition}
 

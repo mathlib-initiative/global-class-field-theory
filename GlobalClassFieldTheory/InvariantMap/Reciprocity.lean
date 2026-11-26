@@ -1112,35 +1112,6 @@ theorem IdeleGroup.char_localSymbol_eq_inv_localComponent [IsGlobalField K]
 end IsGlobalField
 
 
-namespace IsGlobalField
-/-- The localisation `H²(-, Lˣ) → H²(-, J_L)` commutes with the change-of-layer maps (inflation and
-restriction): `J_M → J_N` maps principal idèles to principal idèles
-(`IdeleGroup.map_unitEmbedding`). (NSW (8.1.4) preamble.) -/
--- blueprint: thm:sum-inv-zero-rat
-theorem IdeleClassGroup.map_shortComplex_f_galoisUnitsMap (K L M N : Type) [Field K] [Field L]
-    [Field M] [Field N] [Algebra K L] [Algebra K M] [Algebra K N] [Algebra L N] [Algebra M N]
-    [IsScalarTower K L N] [IsScalarTower K M N] [Normal K M] [FiniteDimensional M N]
-    [IsGlobalField M] [IsGlobalField N] (x : groupCohomology (Rep.ofAlgebraAutOnUnits K M) 2) :
-    ((groupCohomology.functor ℤ Gal(N/L) 2).map (IdeleClassGroup.shortComplex L N).f).hom
-        ((groupCohomology.galoisUnitsMap K L M N 2).hom x) =
-      (IdeleGroup.galoisMap K L M N 2).hom
-        (((groupCohomology.functor ℤ Gal(M/K) 2).map (IdeleClassGroup.shortComplex K M).f).hom
-          x) := by
-  have key : (groupCohomology.galoisUnitsMap K L M N 2 ≫
-      groupCohomology.map (MonoidHom.id _) (IdeleClassGroup.shortComplex L N).f 2 :
-        groupCohomology (Rep.ofAlgebraAutOnUnits K M) 2 ⟶
-          groupCohomology (IdeleGroup.galRep L N) 2) =
-      groupCohomology.map (MonoidHom.id _) (IdeleClassGroup.shortComplex K M).f 2 ≫
-        IdeleGroup.galoisMap K L M N 2 := by
-    refine ((groupCohomology.map_comp _ _ _ _ 2).symm.trans ?_).trans
-      (groupCohomology.map_comp _ _ _ _ 2)
-    refine groupCohomology.map_congr (MonoidHom.ext fun _ ↦ rfl) ?_ 2
-    refine LinearMap.ext fun x ↦ congrArg Additive.ofMul ?_
-    exact (IdeleGroup.map_unitEmbedding M N _).symm
-  exact congrArg (fun f ↦ f.hom x) key
-
-end IsGlobalField
-
 namespace IsGlobalField.IdeleGroup
 
 variable (K L : Type) [Field K] [Field L] [Algebra K L]
@@ -2136,7 +2107,8 @@ theorem inv_localComponent_galoisUnitsMap_inf (K L L' : Type) [Field K] [Field L
       Place.inv v (Place.over L v) ((IdeleGroup.localComponent K L v (Place.over L v)).hom
         (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom
           x)) := by
-  rw [IdeleClassGroup.map_shortComplex_f_galoisUnitsMap K K L L' x]
+  rw [← IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_galoisMap_apply K K L L' 2
+    x]
   exact IdeleGroup.inv_localComponent_inf K L v _
 
 /-- Inflation preserves the idèlic invariant of a global class. (NSW (8.1.10).) -/
@@ -2151,7 +2123,8 @@ theorem inv_galoisUnitsMap_inf (K L L' : Type) [Field K] [Field L] [Field L']
           ((groupCohomology.galoisUnitsMap K K L L' 2).hom x)) : QModZ) =
       IdeleGroup.inv K L (((groupCohomology.functor ℤ Gal(L/K) 2).map
         (IdeleClassGroup.shortComplex K L).f).hom x) := by
-  rw [IdeleClassGroup.map_shortComplex_f_galoisUnitsMap K K L L' x]
+  rw [← IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_galoisMap_apply K K L L' 2
+    x]
   exact IdeleGroup.inv_inf K L _
 
 /-- Restriction multiplies the local invariants of a global class by the local degrees. (NSW
@@ -2169,7 +2142,8 @@ theorem inv_localComponent_galoisUnitsMap_res (K K' L : Type) [Field K] [Field K
         ((IdeleGroup.localComponent K L (v'.comap K) (Place.over L (v'.comap K))).hom
           (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom
             x)) : QModZ) := by
-  rw [IdeleClassGroup.map_shortComplex_f_galoisUnitsMap K K' L L x]
+  rw [← IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_galoisMap_apply K K' L L 2
+    x]
   exact IdeleGroup.inv_localComponent_res K L v' _
 
 end IsGlobalField

@@ -1,12 +1,24 @@
 schema_version: "1"
 id: gcft-265-brauer-split-cyclic
 title: "Ch7 Invariant map: Brauer classes are split by cyclic extensions (NSW (8.1.14)(i))"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-264-cyclotomic-local-degrees
   - gcft-255-global-brauer-injects-local
   - gcft-262-sum-local-inv-inf-res
+  - gcft-166-idele-class-ses
+  - gcft-178-idele-h2-local-brauer
+  - gcft-179-local-components-inf-res
+  - gcft-142-place-action-transitive
+  - gcft-143-local-extension-dedekind
+  - gcft-144-local-extension-places
+  - gcft-261-sum-local-inv
+  - gcft-197-place-inv-inf-res
+  - gcft-161-adele-map
+  - gcft-145-local-degree
+  - gcft-141-place-action
+  - gcft-105-finite-ext-global
 summary: >
   Prove `IsGlobalField.exists_isCyclic_mem_range_inflation`.
 description: |
@@ -108,3 +120,84 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session 1 (2026-11-26; base main @ 9803fb6). Status complete.
+
+  DONE. The one listed sorry is proved, statement untouched (the header lines of
+  `IsGlobalField.exists_isCyclic_mem_range_inflation` through `:=` are byte-identical to the
+  scaffold's; `:= by`, docstring extended by the route). `#print axioms` = `[propext,
+  Classical.choice, Quot.sound]`, no `sorryAx` at all (the seven pending-upstream declarations of the
+  task text are axiom-clean at the current pins: 0 open dependency-change proposals, so no
+  reachability trace is needed). Census 72 -> 71 (`InvariantMap.CyclotomicSplitting` 1 -> 0; 17
+  files). 0 strict, 0 soft added (no `change`/`erw`/option; no marker in the module).
+
+  Route (the blueprint sketch, NSW (8.1.14)(i)). `S = {v : x_v ≠ 0}` (finite:
+  `IdeleGroup.finite_setOf_localComponent_ne_zero`; `x_v` the local component of the image of `x` in
+  `H²(G, J_L)` at the chosen `w = Place.over L v`), `m = [L : K]`, `M` from gcft-264's
+  `exists_isCyclic_forall_dvd_localDegree`. At a place `u` of `M` over `v ∈ S`,
+  `[L_w : K_v] ∣ [M_u : K_v]`: finite `v`, `[L_w : K_v] ∣ [L : K] ∣ [M_u : K_v]`
+  (`Place.finrank_completion_dvd_finrank` + the cyclotomic lemma); infinite `v`, `x_v ≠ 0` forces
+  `[L_w : K_v] ≥ 2` (`Place.two_le_finrank_completion_of_ne_zero`), so `w` is ramified over `K`,
+  `v` is real (`IsRamified.isReal`), `u` is complex (the lemma's real-places clause) and
+  `[M_u : K_v] = 2 = [L_w : K_v]`. `N = LM` is `ι(L) ⊔ M` in `Kˢᵉᵖ`, `ι = IsSepClosed.lift`, made
+  opaque by an `obtain` (with `L →ₐ[K] N`, `M ≤ N`, finite, Galois). The cohomological step is a
+  separate lemma over ARBITRARY fields `M`, `N` (`galoisUnitsMap_mem_range_of_localDegree_dvd`): by
+  local-cft's degree-two inflation–restriction `groupCohomology.range_galoisUnitsMap_two_eq_ker K M N`
+  it suffices that `z = res_{N/M}(inf_{L→N} x)` vanishes; by the Hasse principle for `N / M`
+  (gcft-255's `groupCohomologyTwo_units_injective_localization`) that its local components do; the
+  image of `z` in `H²(Gal(N/M), J_N)` is `res(inf(c))` (`c` the image of `x` in `H²(G, J_L)`) by the
+  new compatibility `IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_galoisMap(_apply)`
+  (both composites are `groupCohomology.map`s along the restriction of Galois groups,
+  `groupCohomology.map_comp`; `IdeleGroup.map_unitEmbedding`); so the local component at `u` is
+  `res_loc(inf_loc(c_v))` (gcft-179's `localComponent_res`, `localComponent_inf` at `w' = over N u`
+  and `w'|_L`), whose invariant is `[M_u : K_v] • inv_v(x_v)` (gcft-197's `Place.inv_res`,
+  `Place.inv_inf`; gcft-179's `inv_localComponent_eq` for the change of place over `v`), zero since
+  `inv_v(x_v) ∈ (1/[L_w : K_v])ℤ/ℤ` and `addOrderOf (cyclicGen d) = d` (CFT_clean's
+  `addOrderOf_cyclicGen`). Why the split into an abstract lemma: stated directly over the
+  intermediate fields `↥M`, `↥(ι(L) ⊔ M)` the proof hit `whnf` heartbeat timeouts in instance
+  synthesis (≈ 7 s of typeclass inference for the `Module`/`SMul`/`Algebra.IsAlgebraic` problems
+  over `↥N`); over opaque fields the lemma takes 13 280 heartbeats and the main theorem 72 876
+  (`#count_heartbeats`), no `maxHeartbeats` option. Also avoided: `rw [map_zero]` and friends on
+  goals containing the big cohomology terms (`kabstract` tries `res(inf x) =?= 0` and whnf's the
+  homology maps) — the zero sides are handled by `LinearMap.map_zero`/`congrArg` terms and
+  `ZeroMemClass.coe_eq_zero`. No statement is weaker or vacuous.
+
+  New declarations (5, all sorry-free, axiom-clean, `-- blueprint: thm:brauer-split-cyclic`, directly
+  above the user, in the node's `\lean{}`): `IsGlobalField.galoisUnitsMap_mem_range_of_localDegree_dvd`,
+  `IsGlobalField.IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_galoisMap` and its
+  `_apply` form (`Lˣ → J_L` commutes with the change-of-layer maps; reusable by thm:sum-inv-zero,
+  which needs `inv` ∘ inflation on the units), `IsGlobalField.Place.localDegree_inr_eq_one_of_isUnramified`,
+  `IsGlobalField.Place.localDegree_inr_eq_two_of_isRamified` (Mathlib's
+  `IsUnramified.finrank_eq_one` / `IsRamified.finrank_eq_two` for the algebra of the intrinsic
+  places). Not Mathlib-shaped (all about this repo's places / idèles), so no upstream suggestion.
+
+  Blueprint: thm:brauer-split-cyclic `\lean{}` += the 5 helpers, `\leanok` on the statement, the
+  statement gains an "On the way" sentence and `\uses` += def:idele-class-ses,
+  thm:idele-h2-local-brauer, thm:local-components-inf-res, thm:place-action-transitive,
+  def:local-extension, def:units-layer-bridge (carriers of the helpers' statements); proof `\leanok`,
+  `\uses{def:sum-local-inv, def:place-inv, thm:place-inv-inf-res, def:adele-map, thm:local-degree,
+  def:place-action, def:arch-local-field, def:approximation-mathlib, thm:finite-ext-global,
+  def:galois-units-rep, def:formation-module}` and an In-Lean paragraph. Upstream anchors (rule 3):
+  def:units-layer-bridge `\lean{}` += local-cft's `groupCohomology.range_galoisUnitsMap_two_eq_ker`
+  (+ one prose clause), def:formation-module `\lean{}` += CFT_clean's
+  `ClassFieldTheory.addOrderOf_cyclicGen` (+ "generated by 1/n, of order n"). Uses walk
+  (`blueprint_uses_walk.py --decl`, all 6 names): every hit same-node / direct / reachable-only,
+  0 unreachable; the deep walk lists no pair from thm:brauer-split-cyclic (the walk's FAIL line is
+  main's: the three non-constant `\lean{}` names `IsDecompositionField`, `Set.unit`,
+  `Set.unitEquivUnitsInteger` and other nodes' pairs). `depends_on` += the owners of the new
+  in-repo edges (gcft-166, 178, 179, 142, 143, 144, 261, 197, 161, 145, 141, 105; all complete; the
+  upstream `\leanok` nodes own no task).
+
+  Module docstring: Main statements (+ the helpers), Implementation notes (+ the splitting route
+  and why the cohomological step is abstract), References (+ (8.1.4), (8.1.17)).
+
+  Validation (on the committed tree, base main @ 9803fb6, HEAD = main + this task's commits):
+  `lake build` OK (11118 jobs; 0 own-module warnings, 66 `declaration uses sorry` notices);
+  `#print axioms` of the 6 names = [propext, Classical.choice, Quot.sound];
+  `#lint in GlobalClassFieldTheory.InvariantMap.CyclotomicSplitting` 0 errors in 32 declarations
+  (15 linters); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 71 <= 71,
+  dashboard fresh (71), aggregator OK, AXIOM SWEEP PASS 3049 decls / 82 sorryAx, anchoring OK,
+  naming lint OK, 0 own-module warnings, 0 strict sites, pins OK); `python3
+  scripts/blueprint_dag_check.py --lean` OK (171 `\leanok` nodes; 1621 names resolve, 318 upstream +
+  1303 in-repo, axiom-clean); blueprint PDF (latexmk, print.tex) 92 pages, 0 undefined references,
+  198 overfull boxes (= main's 198).

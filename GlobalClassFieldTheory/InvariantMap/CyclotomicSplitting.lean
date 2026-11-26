@@ -46,7 +46,13 @@ None: this file only states theorems.
   `ZMod.isCyclic_units_two_pow_quotient_zpowers`, `ZMod.pow_dvd_of_natCast_pow_eq_one` and
   `NumberField.InfinitePlace.isComplex_of_algebraMap_eq_sub_inv`.
 * `IsGlobalField.exists_isCyclic_mem_range_inflation`: Brauer classes are split by cyclic
-  extensions.
+  extensions. On the way: `IsGlobalField.galoisUnitsMap_mem_range_of_localDegree_dvd` (a class is
+  split by any `M` whose local degrees are multiples of those of `L` at the places where the
+  class is locally nonzero),
+  `IsGlobalField.IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_galoisMap` and
+  its `_apply` form (`Lˣ → J_L` commutes with inflation and restriction), and the archimedean
+  local degrees `IsGlobalField.Place.localDegree_inr_eq_one_of_isUnramified`,
+  `IsGlobalField.Place.localDegree_inr_eq_two_of_isRamified`.
 
 ## Implementation notes
 
@@ -90,10 +96,25 @@ real places: the finite layers `K(ζ_{ℓ^{k+1}})` are used with explicit bounds
 are made complex by the `2`-part itself. The number-theoretic, Galois-theoretic and archimedean
 helpers are Mathlib-shaped (`dashboard/upstream-suggestions.md`).
 
+Cyclic splitting, NSW's argument. For `M` as above with `S` the places where `x_v ≠ 0` and
+`m = [L : K]`, every local degree `[L_w : K_v]`, `v ∈ S`, divides `[M_u : K_v]` for `u ∣ v`
+(at a real `v ∈ S`, `[L_w : K_v] = 2 = [M_u : K_v]`). Inside `N = LM` (the compositum in `Kˢᵉᵖ`,
+`L` embedded by `IsSepClosed.lift`), the restriction `z` to `Gal(N/M)` of the inflation of `x` has
+local components the local restrictions of the local inflations of the `x_v`
+(`IdeleGroup.localComponent_res`, `IdeleGroup.localComponent_inf`, after commuting `Lˣ → J_L`
+with inflation and restriction), with invariants `[M_u : K_v] inv_v(x_v) = 0` (`Place.inv_res`,
+`Place.inv_inf`). So `z = 0` by the Hasse principle for `N / M`
+(`groupCohomologyTwo_units_injective_localization`), and the inflation of `x` comes from
+`H²(Gal(M/K), Mˣ)` by local-cft's degree-two inflation–restriction for units
+(`groupCohomology.range_galoisUnitsMap_two_eq_ker`, Hilbert 90 for `N / M`). The cohomological
+part (`galoisUnitsMap_mem_range_of_localDegree_dvd`) is stated for arbitrary fields `M`, `N` with
+their algebra structures, so that its instance problems never unfold the intermediate fields of
+`Kˢᵉᵖ`.
+
 ## References
 
-* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (8.1.9),
-  (8.1.14)(i)
+* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (8.1.4), (8.1.9),
+  (8.1.14)(i), (8.1.17)
 
 ## Tags
 
@@ -1005,9 +1026,170 @@ theorem exists_isCyclic_forall_dvd_localDegree [IsGlobalField K] (S : Finset (Pl
   have : CharP K p := charP_of_injective_algebraMap' (RatFunc (ZMod p)) p
   exact FunctionField.exists_isCyclic_forall_dvd_localDegree K p S m hm
 
+variable {K} in
+/-- At an infinite place `w` of `L` unramified over `K`, the local degree `[L_w : K_v]` is `1`:
+Mathlib's `NumberField.InfinitePlace.IsUnramified.finrank_eq_one`, for the algebra
+`K_v → L_w` of the places (`v = w|_K`). (NSW VIII §1: `[K_𝔓 : k_𝔭] = 1` at an archimedean `𝔓`
+unless `𝔭` is real and `𝔓` complex.) -/
+-- blueprint: thm:brauer-split-cyclic
+theorem Place.localDegree_inr_eq_one_of_isUnramified {L : Type} [Field L] [Algebra K L]
+    [Algebra.IsAlgebraic K L] {w : InfinitePlace L} (h : w.IsUnramified K) :
+    Place.localDegree K (.inr w : Place L) = 1 := by
+  have : w.val.LiesOver (w.comap (algebraMap K L)).val := ⟨rfl⟩
+  let := AbsoluteValue.Completion.algebraOfLiesOver (w.comap (algebraMap K L)).val w.val
+  exact h.finrank_eq_one (w.comap (algebraMap K L))
+
+variable {K} in
+/-- At an infinite place `w` of `L` ramified over `K` (`w` complex over a real place), the local
+degree `[L_w : K_v]` is `2`: Mathlib's `NumberField.InfinitePlace.IsRamified.finrank_eq_two`, for
+the algebra `K_v → L_w` of the places (`v = w|_K`). (NSW VIII §1: `[K_𝔓 : k_𝔭] = 2` for `𝔭`
+real and `𝔓` complex.) -/
+-- blueprint: thm:brauer-split-cyclic
+theorem Place.localDegree_inr_eq_two_of_isRamified {L : Type} [Field L] [Algebra K L]
+    [Algebra.IsAlgebraic K L] {w : InfinitePlace L} (h : w.IsRamified K) :
+    Place.localDegree K (.inr w : Place L) = 2 := by
+  have : w.val.LiesOver (w.comap (algebraMap K L)).val := ⟨rfl⟩
+  let := AbsoluteValue.Completion.algebraOfLiesOver (w.comap (algebraMap K L)).val w.val
+  exact h.finrank_eq_two (w.comap (algebraMap K L))
+
+/-- **The diagonal embedding commutes with the change-of-layer maps**: for compatible towers
+`K ⊆ M ⊆ N` and `K ⊆ L ⊆ N` with `M / K` normal, the map
+`Hⁿ(Gal(M/K), Mˣ) → Hⁿ(Gal(M/K), J_M)` of the diagonal embedding `Mˣ → J_M`
+(`IdeleClassGroup.shortComplex`) followed by `Hⁿ(Gal(M/K), J_M) → Hⁿ(Gal(N/L), J_N)`
+(`IdeleGroup.galoisMap`) is local-cft's `Hⁿ(Gal(M/K), Mˣ) → Hⁿ(Gal(N/L), Nˣ)`
+(`groupCohomology.galoisUnitsMap`) followed by the map of `Nˣ → J_N`. Both composites are
+`groupCohomology.map`s along the restriction `Gal(N/L) → Gal(M/K)` (`groupCohomology.map_comp`),
+and `ι_N(x) = ι_M(x)` in `J_N` for `x ∈ Mˣ` (`IdeleGroup.map_unitEmbedding`). For `L = K` and
+`M = N` these are inflation and restriction. (NSW VIII §1: inflation and restriction are
+compatible with `Kˣ ⊆ I_K`; used in the proof of (8.1.14).) -/
+-- blueprint: thm:brauer-split-cyclic
+theorem IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_galoisMap
+    (L M N : Type) [Field L] [Field M] [Field N] [Algebra K L] [Algebra K M] [Algebra K N]
+    [Algebra L N] [Algebra M N] [IsScalarTower K L N] [IsScalarTower K M N] [Normal K M]
+    [IsGlobalField M] [IsGlobalField N] [FiniteDimensional M N] (n : ℕ) :
+    (groupCohomology.functor ℤ Gal(M/K) n).map (IdeleClassGroup.shortComplex K M).f ≫
+        IdeleGroup.galoisMap K L M N n =
+      groupCohomology.galoisUnitsMap K L M N n ≫
+        (groupCohomology.functor ℤ Gal(N/L) n).map (IdeleClassGroup.shortComplex L N).f := by
+  refine ((groupCohomology.map_comp _ _ _ _ n).symm.trans ?_).trans
+    (groupCohomology.map_comp _ _ _ _ n)
+  refine groupCohomology.map_congr (MonoidHom.ext fun _ ↦ rfl) ?_ n
+  -- `ι_N(x) = ι_M(x)` in `J_N` for `x ∈ Mˣ`
+  exact LinearMap.ext fun x ↦ congrArg Additive.ofMul
+    (IdeleGroup.map_unitEmbedding M N (Additive.toMul x))
+
+/-- The diagonal embedding commutes with the change-of-layer maps, on elements: the elementwise
+form of `IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_galoisMap`. (NSW VIII §1;
+used in the proof of (8.1.14).) -/
+-- blueprint: thm:brauer-split-cyclic
+theorem IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_galoisMap_apply
+    (L M N : Type) [Field L] [Field M] [Field N] [Algebra K L] [Algebra K M] [Algebra K N]
+    [Algebra L N] [Algebra M N] [IsScalarTower K L N] [IsScalarTower K M N] [Normal K M]
+    [IsGlobalField M] [IsGlobalField N] [FiniteDimensional M N] (n : ℕ)
+    (x : groupCohomology (Rep.ofAlgebraAutOnUnits K M) n) :
+    (IdeleGroup.galoisMap K L M N n).hom
+        (((groupCohomology.functor ℤ Gal(M/K) n).map (IdeleClassGroup.shortComplex K M).f).hom x) =
+      ((groupCohomology.functor ℤ Gal(N/L) n).map (IdeleClassGroup.shortComplex L N).f).hom
+        ((groupCohomology.galoisUnitsMap K L M N n).hom x) :=
+  congrArg (fun f ↦ f.hom x)
+    (IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_galoisMap K L M N n)
+
+/-- **Splitting by an extension with large local degrees**: let `L / K`, `M / K` and `N / K` be
+finite extensions of global fields with `L, M ⊆ N`, `L / K` and `N / K` Galois and `M / K`
+normal, and `x ∈ H²(Gal(L/K), Lˣ)`. If `[L_w : K_v] ∣ [M_u : K_v]` at every place `u` of `M` over
+a place `v` of `K` with `x_v ≠ 0` (`w ∣ v` the chosen place of `L`), then the inflation of `x` to
+`N` is the inflation of a class of `H²(Gal(M/K), Mˣ)`.
+
+By inflation–restriction (local-cft's `groupCohomology.range_galoisUnitsMap_two_eq_ker`, from
+`H¹(Gal(N/M), Nˣ) = 0`) it suffices that the restriction `z` of the inflation of `x` to `Gal(N/M)`
+vanishes, and by the Hasse principle for `N / M` (`groupCohomologyTwo_units_injective_localization`)
+that the local components of `z` do. The image of `z` in `H²(Gal(N/M), J_N)` is the restriction of
+the inflation of the image `c` of `x` in `H²(G, J_L)`
+(`IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_galoisMap_apply`), so its local
+component at `u` is the local restriction of the local inflation of `c_v`
+(`IdeleGroup.localComponent_res`, `IdeleGroup.localComponent_inf`, at `w' ∣ u` and `w'|_L`). Its
+invariant is `[M_u : K_v] • inv_v(x_v)` (`Place.inv_res`, `Place.inv_inf`, and the independence of
+the place over `v`, `IdeleGroup.inv_localComponent_eq`), which vanishes: `inv_v(x_v)` lies in
+`(1/[L_w : K_v])ℤ/ℤ`. (NSW (8.1.14)(i), proof: the local invariants of the restriction are
+`[M_u : K_v] inv_v(x)`.) -/
+-- blueprint: thm:brauer-split-cyclic
+theorem galoisUnitsMap_mem_range_of_localDegree_dvd (L M N : Type) [Field L] [Field M] [Field N]
+    [Algebra K L] [Algebra K M] [Algebra K N] [Algebra L N] [Algebra M N] [IsScalarTower K L N]
+    [IsScalarTower K M N] [IsGlobalField K] [IsGlobalField L] [FiniteDimensional K L]
+    [IsGalois K L] [FiniteDimensional K M] [Normal K M] [FiniteDimensional K N] [IsGalois K N]
+    (x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2)
+    (h : ∀ u : Place M, (IdeleGroup.localComponent K L (u.comap K) (Place.over L (u.comap K))).hom
+        (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom x) ≠
+          0 → (Place.over L (u.comap K)).localDegree K ∣ u.localDegree K) :
+    (groupCohomology.galoisUnitsMap K K L N 2).hom x ∈
+      LinearMap.range (groupCohomology.galoisUnitsMap K K M N 2).hom := by
+  have : IsGlobalField M := IsGlobalField.of_finiteDimensional K M
+  have : IsGlobalField N := IsGlobalField.of_finiteDimensional K N
+  have : FiniteDimensional M N := FiniteDimensional.right K M N
+  have : IsGalois M N := IsGalois.tower_top_of_isGalois K M N
+  have : FiniteDimensional L N := FiniteDimensional.right K L N
+  -- by inflation–restriction, it suffices that the restriction to `Gal(N/M)` vanishes
+  refine (groupCohomology.range_galoisUnitsMap_two_eq_ker K M N).ge ?_
+  rw [LinearMap.mem_ker]
+  -- by the Hasse principle for `N / M`, it suffices that its local components vanish
+  refine groupCohomologyTwo_units_injective_localization M N (funext fun u ↦ ?_)
+  -- the local components of `0` vanish
+  have hz : ((groupCohomology.functor ℤ Gal(N/M) 2).map
+      (IdeleClassGroup.shortComplex M N).f).hom 0 = 0 := LinearMap.map_zero _
+  refine Eq.trans ?_ ((congrArg (IdeleGroup.localComponent M N u (Place.over N u)).hom hz).trans
+    (LinearMap.map_zero _)).symm
+  -- the image in `H²(Gal(N/M), J_N)` is the restriction of the inflation of `c`
+  have h₁ := (IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_galoisMap_apply
+    K M N N 2 ((groupCohomology.galoisUnitsMap K K L N 2).hom x)).symm.trans
+    (congrArg (IdeleGroup.galoisMap K M N N 2).hom
+      (IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_galoisMap_apply
+        K K L N 2 x)).symm
+  -- the places `w' = over N u` and `w'|_L` lie over `v = u|_K`
+  have : (Place.over N u).LiesOver (u.comap K) :=
+    ⟨(Place.comap_comap (Place.over N u)).symm.trans
+      (congrArg (Place.comap K) Place.LiesOver.comap_eq)⟩
+  have : ((Place.over N u).comap L).LiesOver (u.comap K) :=
+    ⟨(Place.comap_comap (Place.over N u)).trans Place.LiesOver.comap_eq⟩
+  -- the local component at `u` is the local restriction of the local inflation of `c_v`
+  have h₂ := (congrArg (IdeleGroup.localComponent M N u (Place.over N u)).hom h₁).trans
+    ((IdeleGroup.localComponent_res K N (u.comap K) u (Place.over N u) _).trans
+      (congrArg _ (IdeleGroup.localComponent_inf K L (u.comap K) ((Place.over N u).comap L)
+        (Place.over N u) _)))
+  refine h₂.trans ((Place.inv u (Place.over N u)).map_eq_zero_iff.1 (ZeroMemClass.coe_eq_zero.1 ?_))
+  -- its invariant is `[M_u : K_v] • inv_v(x_v)`
+  refine (Place.inv_res (u.comap K) u (Place.over N u) _).trans ?_
+  refine (congrArg (Module.finrank (u.comap K).completion u.completion • ·)
+    ((Place.inv_inf (u.comap K) ((Place.over N u).comap L) (Place.over N u) _).trans
+      (IdeleGroup.inv_localComponent_eq (u.comap K) (Place.over L (u.comap K))
+        ((Place.over N u).comap L) _))).trans ?_
+  by_cases hx : (IdeleGroup.localComponent K L (u.comap K) (Place.over L (u.comap K))).hom
+      (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom x) =
+        0
+  · rw [hx, map_zero, ZeroMemClass.coe_zero, smul_zero]
+  -- `inv_v(x_v) ∈ (1/[L_w : K_v])ℤ/ℤ` is killed by `[M_u : K_v]`, a multiple of `[L_w : K_v]`
+  have hd := h u hx
+  rw [Place.localDegree_eq_finrank _ (u.comap K), Place.localDegree_eq_finrank u (u.comap K),
+    ← ClassFieldTheory.addOrderOf_cyclicGen Module.finrank_pos.ne'] at hd
+  obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.1 (Place.inv (u.comap K)
+    (Place.over L (u.comap K)) ((IdeleGroup.localComponent K L (u.comap K)
+      (Place.over L (u.comap K))).hom (((groupCohomology.functor ℤ Gal(L/K) 2).map
+        (IdeleClassGroup.shortComplex K L).f).hom x))).property
+  rw [← hk, smul_comm, addOrderOf_dvd_iff_nsmul_eq_zero.1 hd, zsmul_zero]
+
 /-- **Brauer classes are split by cyclic extensions**: every `x ∈ H²(Gal(L/K), Lˣ)` becomes, after
 inflation to a common finite Galois extension `N`, the inflation of a class of
-`H²(Gal(M/K), Mˣ)` for some finite cyclic `M / K`. (NSW (8.1.14)(i).) -/
+`H²(Gal(M/K), Mˣ)` for some finite cyclic `M / K`. (NSW (8.1.14)(i).)
+
+NSW's proof: the local components `x_v` vanish outside a finite set `S` of places
+(`IdeleGroup.finite_setOf_localComponent_ne_zero`), and `M` is the cyclic extension of
+`exists_isCyclic_forall_dvd_localDegree` for `S` and `m = [L : K]`. At a place `u` of `M` over
+`v ∈ S` (`w ∣ v` the chosen place of `L`), `[L_w : K_v] ∣ [M_u : K_v]`: at finite `v`,
+`[L_w : K_v] ∣ [L : K] ∣ [M_u : K_v]` (`Place.finrank_completion_dvd_finrank`); at infinite `v`,
+`x_v ≠ 0` forces `[L_w : K_v] = 2` (`Place.two_le_finrank_completion_of_ne_zero`), so `w` is
+ramified, `v` is real, `u` is complex and `[M_u : K_v] = 2`
+(`Place.localDegree_inr_eq_two_of_isRamified`). `N = LM` is the compositum inside `Kˢᵉᵖ`, `L`
+embedded by `IsSepClosed.lift`, and `galoisUnitsMap_mem_range_of_localDegree_dvd` (the Hasse
+principle for `N / M` and inflation–restriction) concludes. -/
 -- blueprint: thm:brauer-split-cyclic
 theorem exists_isCyclic_mem_range_inflation (L : Type) [Field L] [Algebra K L] [IsGlobalField K]
     [IsGlobalField L] [FiniteDimensional K L] [IsGalois K L]
@@ -1018,7 +1200,63 @@ theorem exists_isCyclic_mem_range_inflation (L : Type) [Field L] [Algebra K L] [
       (_ : FiniteDimensional K N) (_ : IsGalois K N),
       ∃ y : groupCohomology (Rep.ofAlgebraAutOnUnits K M) 2,
         (groupCohomology.galoisUnitsMap K K L N 2).hom x =
-          (groupCohomology.galoisUnitsMap K K M N 2).hom y :=
-  sorry
+          (groupCohomology.galoisUnitsMap K K M N 2).hom y := by
+  -- the finite set `S` of places `v` with `x_v ≠ 0`
+  obtain ⟨S, hS⟩ : ∃ S : Finset (Place K), ∀ v, v ∈ S ↔
+      (IdeleGroup.localComponent K L v (Place.over L v)).hom
+        (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom x) ≠
+        0 :=
+    ⟨_, fun v ↦ (IdeleGroup.finite_setOf_localComponent_ne_zero K L _).mem_toFinset⟩
+  -- a cyclic `M / K` with `[L : K] ∣ [M_u : K_v]` at the finite `v ∈ S`, in which the real
+  -- places of `S` become complex
+  obtain ⟨M, hMfd, hMgal, hMcyc, hfin, hinf⟩ :=
+    exists_isCyclic_forall_dvd_localDegree K S (Module.finrank K L) Module.finrank_pos
+  -- at every place `u` of `M` over some `v ∈ S`, `[L_w : K_v] ∣ [M_u : K_v]`
+  have hdiv (u : Place M) (hu : u.comap K ∈ S) :
+      (Place.over L (u.comap K)).localDegree K ∣ u.localDegree K := by
+    rcases u with u | u
+    · -- finite places: `[L_w : K_v] ∣ [L : K] ∣ [M_u : K_v]`
+      rw [Place.localDegree_eq_finrank (Place.over L _) (Place.comap K (.inl u : Place M))]
+      exact (Place.finrank_completion_dvd_finrank _ _).trans (hfin _ hu (.inl u) rfl)
+    · -- infinite places: `x_v ≠ 0` forces `[L_w : K_v] = 2`, so `v` is real and `u` complex
+      have h2 : 2 ≤ (Place.over L (Place.comap K (.inr u : Place M))).localDegree K := by
+        rw [Place.localDegree_eq_finrank _ (Place.comap K (.inr u : Place M))]
+        exact Place.two_le_finrank_completion_of_ne_zero _ _ ((hS _).1 hu)
+      obtain ⟨w, hw⟩ : ∃ w : InfinitePlace L,
+          Place.over L (Place.comap K (.inr u : Place M)) = .inr w := by
+        rcases hw : Place.over L (Place.comap K (.inr u : Place M)) with w | w
+        · have h := (Place.liesOver_over (L := L) (Place.comap K (.inr u : Place M))).comap_eq
+          rw [hw] at h
+          exact (Sum.inl_ne_inr h).elim
+        · exact ⟨w, rfl⟩
+      have hwv : w.comap (algebraMap K L) = u.comap (algebraMap K M) := by
+        have h := (Place.liesOver_over (L := L) (Place.comap K (.inr u : Place M))).comap_eq
+        rw [hw] at h
+        exact Sum.inr_injective h
+      rw [hw] at h2 ⊢
+      have hram : w.IsRamified K := (w.isUnramified_or_isRamified K).resolve_left fun h ↦ by
+        rw [Place.localDegree_inr_eq_one_of_isUnramified h] at h2
+        omega
+      have hreal : (u.comap (algebraMap K M)).IsReal := hwv ▸ hram.isReal
+      rw [Place.localDegree_inr_eq_two_of_isRamified hram,
+        Place.localDegree_inr_eq_two_of_isRamified
+          (InfinitePlace.isRamified_iff.2 ⟨hinf _ hu hreal u rfl, hreal⟩)]
+  -- `L` inside `Kˢᵉᵖ` (`IsSepClosed.lift`) and the compositum `N = LM`
+  obtain ⟨N, φ, hMN, hNfd, hNgal⟩ : ∃ (N : IntermediateField K (SeparableClosure K))
+      (_ : L →ₐ[K] N), M ≤ N ∧ FiniteDimensional K N ∧ IsGalois K N := by
+    let ι : L →ₐ[K] SeparableClosure K := IsSepClosed.lift
+    let e : L ≃ₐ[K] ι.fieldRange := AlgEquiv.ofInjectiveField ι
+    have : FiniteDimensional K ι.fieldRange := e.toLinearEquiv.finiteDimensional
+    have : IsGalois K ι.fieldRange := IsGalois.of_algEquiv e
+    exact ⟨ι.fieldRange ⊔ M, (IntermediateField.inclusion le_sup_left).comp e.toAlgHom,
+      le_sup_right, inferInstance, inferInstance⟩
+  let : Algebra L N := φ.toAlgebra
+  have : IsScalarTower K L N := .of_algebraMap_eq fun a ↦ (φ.commutes a).symm
+  let : Algebra M N := (IntermediateField.inclusion hMN).toAlgebra
+  have : IsScalarTower K M N := .of_algebraMap_eq fun _ ↦ rfl
+  obtain ⟨y, hy⟩ := galoisUnitsMap_mem_range_of_localDegree_dvd K L M N x fun u hu ↦
+    hdiv u ((hS _).2 hu)
+  exact ⟨M, N, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, hMfd, hMgal, hMcyc, hNfd, hNgal, y, hy.symm⟩
 
 end IsGlobalField
