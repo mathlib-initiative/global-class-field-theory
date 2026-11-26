@@ -5759,7 +5759,58 @@ instance of $K_v$ (Theorem~\ref{thm:finite-place-local-field}).
 
 \begin{theorem}[The reciprocity law over $\Q$]
 \label{thm:sum-inv-zero-rat}
-\lean{Rat.inv_map_units_eq_zero}
+\lean{Rat.inv_map_units_eq_zero,
+  groupCohomology.exists_forall_eq_map_intHomOfInvariant_of_isCyclic,
+  IsGlobalField.IdeleClassGroup.map_shortComplex_f_map_intHomOfInvariant,
+  IsGlobalField.IdeleGroup.char_localSymbol_eq_inv_localComponent,
+  IsGlobalField.IdeleClassGroup.map_shortComplex_f_galoisUnitsMap,
+  IsGlobalField.IdeleGroup.inv_localComponent_inf, IsGlobalField.IdeleGroup.inv_localComponent_res,
+  IsGlobalField.eq_zero_of_forall_inv_localComponent_eq_zero,
+  IsDedekindDomain.HeightOneSpectrum.Rat.asIdeal_eq_span_of_mem,
+  IsDedekindDomain.HeightOneSpectrum.Rat.valued_algebraMap_toFinitePlace,
+  IsDedekindDomain.HeightOneSpectrum.Rat.natCard_residueField_toFinitePlace,
+  IsDedekindDomain.HeightOneSpectrum.Rat.eq_of_mem,
+  IsDedekindDomain.HeightOneSpectrum.Rat.exists_prime_mem,
+  IsDedekindDomain.HeightOneSpectrum.Rat.exists_mem_of_prime,
+  IsCyclotomicExtension.Rat.isUnramifiedIn_toFinitePlace,
+  IsCyclotomicExtension.Rat.galEquivZMod_frobenius, IsGlobalField.Place.localSymbolComap_inr_apply,
+  IsGlobalField.Place.localSymbol_eq_one_of_pos, IsGlobalField.Place.localSymbol_eq_one_of_mem,
+  IsGlobalField.Place.localSymbol_eq_one_iff_mem_range_norm,
+  IsGlobalField.Place.map_restrictGal_localSymbol_cyclotomic,
+  IsDedekindDomain.HeightOneSpectrum.Rat.mem_toFinitePlace_of_not_mem,
+  IsDedekindDomain.HeightOneSpectrum.Rat.ord_toFinitePlace,
+  IsDedekindDomain.HeightOneSpectrum.Rat.ord_toFinitePlace_prime,
+  IsCyclotomicExtension.Rat.map_restrictGal_localSymbol_prime_eq_one,
+  IsCyclotomicExtension.Rat.normResidueSymbol_prime,
+  IsCyclotomicExtension.Rat.normResidueSymbol_eq_localSymbol,
+  IsCyclotomicExtension.Rat.normResidueSymbol_natCast, IsCyclotomicExtension.completion,
+  IsCyclotomicExtension.Rat.normResidueSymbol_zpow_mul_div,
+  IsCyclotomicExtension.Rat.dvd_sub_of_mem_range_norm,
+  IsGlobalField.char_localSymbol_eq_inv_localComponent_units,
+  IsGlobalField.char_normResidueSymbol_eq_inv_units,
+  Group.Abelianization.map_injective_of_injective,
+  ClassFieldTheory.nsmul_eq_zero_of_mem_cyclicTarget,
+  ClassFieldTheory.eq_zero_of_nsmul_eq_zero_of_coprime, Rat.exists_eq_zpow_mul_div,
+  IsGlobalField.localSymbol_eq_one_of_inv_eq_zero, IsGlobalField.Place.pos_of_localSymbol_eq_one,
+  Rat.inv_eq_zero_of_isCyclotomicExtension, IsGlobalField.inv_localComponent_galoisUnitsMap_inf,
+  IsGlobalField.inv_galoisUnitsMap_inf, IsGlobalField.inv_localComponent_galoisUnitsMap_res,
+  IsGlobalField.exists_galoisUnitsMap_eq_of_smul_inv_eq_zero,
+  IsGlobalField.inv_localComponent_eq_zero_of_not_isFinite,
+  IsGlobalField.exists_inv_eq_of_smul_inv_eq_zero, Rat.exists_isCyclotomicExtension_compositum,
+  Rat.exists_card_pow_le, Rat.localDegree_smul_inv_eq_zero, Rat.inv_eq_zero_of_odd,
+  Nat.exists_prime_orderOf_eq_pow, Nat.exists_mul_modEq_one,
+  IsCyclotomicExtension.Rat.mem_range_norm_of_dvd_sub_one,
+  IsGlobalField.map_restrictGal_localSymbol_eq,
+  IsCyclotomicExtension.Rat.normResidueSymbol_eq_one_of_dvd_sub_one,
+  ClassFieldTheory.mem_cyclicTarget_of_nsmul_eq_zero,
+  ClassFieldTheory.exists_zsmul_eq_of_addOrderOf_eq,
+  IsDedekindDomain.HeightOneSpectrum.Rat.valuation_natCast_prime,
+  IsDedekindDomain.HeightOneSpectrum.Rat.valuation_natCast_of_coprime,
+  Rat.exists_inv_eq_zero_addOrderOf_eq, IsGlobalField.inv_localComponent_zsmul,
+  IsGlobalField.inv_zsmul, IsGlobalField.inv_localComponent_add, IsGlobalField.inv_add,
+  IsGlobalField.finrank_nsmul_inv_localComponent, ClassFieldTheory.exists_zsmul_natCast_zsmul_eq,
+  Rat.exists_correction, Rat.inv_eq_zero_of_two, Rat.inv_eq_zero_of_pow_smul,
+  Rat.inv_eq_zero_of_nsmul}
 \uses{def:sum-local-inv, def:brauer-ses}
 For every finite Galois $L/\Q$ with group $G$, the composite $H^2(G,L^\times)\to H^2(G,J_L)
 \xrightarrow{\inv_{L/\Q}}\cyc{[L:\Q]}$ is zero. (NSW (8.1.15) proof, after its reduction to $k=\Q$.
@@ -5769,7 +5820,11 @@ ramified local symbol is evaluated.)
 \begin{proof}
 \uses{thm:cyclotomic-norm-group, thm:idele-norm-residue-cup, thm:frobenius-compare, thm:arch-norm-index,
   thm:global-brauer-injects-local, thm:sum-local-inv-inf-res, def:local-reciprocity,
-  def:cyclotomic-mathlib}
+  def:cyclotomic-mathlib, def:herbrand, thm:cyclotomic-local-degrees, thm:local-components-inf-res,
+  def:local-extension, thm:isUnramified-compare, thm:idele-invariants, thm:place-action-transitive,
+  thm:place-inv-inf-res, def:idele-norm-residue, def:adele-map, thm:decomposition-equiv-local-galois,
+  thm:height-one-to-finite-place, thm:reciprocity-constant-field, def:units-layer-bridge,
+  def:galois-units-rep}
 Inflating, it suffices that $\sum_v\inv_v(\alpha)=0$ for $\alpha\in\Br(\Q)$, and by additivity for
 $\alpha$ of order $\ell^k$, $\ell$ prime; let $S(\alpha)=\{v:\inv_v(\alpha)\ne0\}$. For a cyclic $M/\Q$, a
 generator $\chi$ of $H^1(\Gal(M/\Q),\QZ)$ and $a\in\Q^\times$ put $\beta_{M,\chi,a}=\bar a\cup\delta\chi$. By
@@ -5807,6 +5862,23 @@ $\langle2\rangle\times\{\pm1\}(1+2^r\Z_2)$, which has the right index and lies i
 $N(\Q_2(\zeta_{2^r})^\times)$, $2=N(2+\eta_r)$ and $-1=N(1+\eta_r)$, where $\eta_r=\zeta_{2^r}+\zeta_{2^r}^{-1}$
 has minimal polynomial $\psi_r(x)=\psi_{r-1}(x^2-2)$, $\psi_3=x^2-2$, so $\psi_r(-1)=-1$. Conclude as for $\ell$
 odd.
+\emph{In Lean} (task gcft-283). \texttt{Rat.inv\_eq\_zero\_of\_nsmul} reduces to classes whose local
+invariants are $\ell$-primary (Bézout on the factorisation of $[L:\Q]$, which kills every local
+invariant); \texttt{Rat.inv\_eq\_zero\_of\_pow\_smul} is Steps~1 and~2. Step~1 is
+\texttt{Rat.exists\_correction}: $q\mid\Phi_{\ell^k}(\ell)$ with $\ell$ of order $\ell^k$ modulo $q$
+(\texttt{Nat.exists\_prime\_orderOf\_eq\_pow}), $b>0$ prime to $\ell$ with $\ell b\equiv1\bmod q$, the
+class $\beta=(\ell b)^-\cup\delta\chi$ of $F=\Q(\zeta_q)$ itself (not of its $\ell$-power subfield)
+multiplied by the prime-to-$\ell$ part of $[F:\Q]$, with a faithful $\chi$ from the explicit
+periodicity statement \texttt{groupCohomology.exists\_forall\_eq\_map\_intHomOfInvariant\_of\_isCyclic}.
+Its sum of invariants vanishes because $(\ell b,F/\Q)=\sigma_{\ell b}=1$: away from $q$ the local
+symbols are Frobenius values (\texttt{IsCyclotomicExtension.Rat.galEquivZMod\_frobenius},
+\texttt{IsCyclotomicExtension.Rat.normResidueSymbol\_natCast}, by induction on the factorisation), and
+at $q$ the symbol is trivial as $\ell b\in1+q\Z_q$ is a local norm. Step~2 for $\ell$ odd is
+\texttt{Rat.inv\_eq\_zero\_of\_odd}: descent to $M=\Q(\zeta_{\ell^{k+1}})$ through a common extension
+(\texttt{IsGlobalField.exists\_inv\_eq\_of\_smul\_inv\_eq\_zero}: Hasse principle and degree-two
+inflation--restriction for units), then \texttt{Rat.inv\_eq\_zero\_of\_isCyclotomicExtension}.
+Step~2 for $\ell=2$ (\texttt{Rat.inv\_eq\_zero\_of\_two}, the quaternion and $\Q(\zeta_{2^r})^+$
+argument above) is still open.
 \end{proof}
 
 \begin{theorem}[Reciprocity for cyclotomic extensions of $\Q$]
@@ -6046,7 +6118,8 @@ subextensions; $\GK/U\cong\Gal(F_U/K)$; directed colimits of modules. (local-cft
   SeparableClosure.unitsRepInvariantsEquiv, SeparableClosure.unitsRepInvariantsEquivFixedField,
   SeparableClosure.isDiscrete_unitsRep, SeparableClosure.isZero_layerCohH1_unitsRep,
   groupCohomology.isIso_map_of_mulEquiv, groupCohomology.galoisUnitsMap, groupCohomology.galoisRestrictHom,
-  groupCohomology.galoisUnitsMap_comp, ModuleCat.hom_apply_eq_of_inv_comp_eq, ContinuousCohomology.tateProfinite,
+  groupCohomology.galoisUnitsMap_comp, groupCohomology.range_galoisUnitsMap_two_eq_ker,
+  ModuleCat.hom_apply_eq_of_inv_comp_eq, ContinuousCohomology.tateProfinite,
   ContinuousCohomology.IsDiscrete, ClassFieldTheory.classInv}
 \leanok
 $(\Ksep)^\times$ as a discrete $\GK$-module, its invariants, and the isomorphisms
@@ -6439,7 +6512,8 @@ $\Hhat^n(G,\mathrm{Res}^G_G A)\cong\Hhat^n(G,A)$. (CFT\_clean; NSW (3.1.6), (3.1
   LocalField.normResidueMulEquiv, LocalField.normResidueMulEquiv_unramified, LocalField.universalNormSubgroup,
   LocalField.localReciprocityMap_eq_one_iff, LocalField.localReciprocityMap_injective, LocalField.formationModule,
   LocalField.layerInv, ClassFieldTheory.hOneQModZIsoHom_finiteRec_H0Iso_inv, Rep.intHomOfInvariant,
-  ClassFieldTheory.finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff}
+  ClassFieldTheory.finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff,
+  TateCohomology.eq_of_hOneQModZIsoHom_apply_eq}
 \leanok
 The local reciprocity map $K_v^\times\to G_{K_v}^{\ab}$ (injective, dense image), the norm residue
 isomorphism $K_v^\times/N L_w^\times\cong\Gal(L_w/K_v)^{\ab}$, its unramified normalisation

@@ -10,6 +10,12 @@ public import GlobalClassFieldTheory.InvariantMap.CyclotomicSplitting
 public import GlobalClassFieldTheory.FunctionField.ConstantFieldExtension
 public import LocalClassFieldTheory.Reciprocity
 public import Mathlib.NumberTheory.Cyclotomic.Basic
+public import Mathlib.FieldTheory.Galois.GaloisClosure
+public import Mathlib.NumberTheory.NumberField.Cyclotomic.Embeddings
+public import Mathlib.NumberTheory.NumberField.Cyclotomic.Galois
+public import Mathlib.NumberTheory.NumberField.Cyclotomic.Ideal
+public import Mathlib.RingTheory.RootsOfUnity.CyclotomicUnits
+public import Mathlib.RingTheory.ZMod.UnitsCyclic
 
 /-!
 # The reciprocity law `∑_v inv_v = 0`
@@ -52,7 +58,15 @@ corollaries.
   `FunctionField.exists_algEquiv_apply_eq_pow_constantFieldCard`) and
   `finprod_zpow_eq_zpow_finsum`.
 * `Padic.mem_range_norm_cyclotomic_iff`: `N(ℚ_p(ζ_{p^r})ˣ) = ⟨p⟩ × (1 + p^rℤ_p)`.
-* `Rat.inv_map_units_eq_zero`: the reciprocity law over `ℚ`.
+* `Rat.inv_map_units_eq_zero`: the reciprocity law over `ℚ`. On the way:
+  `groupCohomology.exists_forall_eq_map_intHomOfInvariant_of_isCyclic` (explicit periodicity:
+  every class is `a ∪ δχ` for a faithful `χ`), `IsCyclotomicExtension.Rat.galEquivZMod_frobenius`
+  (the Frobenius of `ℚ(ζ_m)` at `p ∤ m` is `σ_p`), `IsCyclotomicExtension.completion`,
+  `IsCyclotomicExtension.Rat.normResidueSymbol_natCast` (`(n, ℚ(ζ_{ℓ^r})/ℚ) = σ_n` up to the symbol
+  at `ℓ`), `Rat.exists_correction` (Step 1), `Rat.inv_eq_zero_of_odd` and
+  `Rat.inv_eq_zero_of_isCyclotomicExtension` (Step 2 for `ℓ` odd), `Rat.inv_eq_zero_of_two`
+  (Step 2 for `ℓ = 2`, still open) and `Rat.inv_eq_zero_of_nsmul` (the reduction to `ℓ`-primary
+  local invariants).
 * `IsGlobalField.inv_map_units_eq_zero_of_isCyclic`, `IsGlobalField.inv_map_units_eq_zero`: the
   reciprocity law.
 * `Rat.normResidueSymbol_eq_one_cyclotomic`, `Padic.normResidueMulEquiv_cyclotomic`: corollaries.
@@ -71,6 +85,17 @@ at the finite place above `p`, with `σ_{u⁻¹}` characterised by its action on
 groups (`Padic.mem_range_norm_cyclotomic_iff`) are proved over Mathlib's `ℚ_[p]`, which is a
 nonarchimedean local field in Mathlib, and transported to that completion
 (`InvariantMap/CyclotomicNormGroup.lean`).
+
+The reciprocity law over `ℚ` follows the route of task gcft-267 (blueprint `thm:sum-inv-zero-rat`):
+a class with `ℓ`-primary local invariants is corrected by a class of `ℚ(ζ_q)` whose sum of
+invariants is computed by Frobenius values only (`q ∣ Φ_{ℓ^k}(ℓ)`, the correction `(ℓb)‾ ∪ δχ`,
+`ℓb ≡ 1 mod q`); the corrected class (no invariant at `ℓ`) descends to `ℚ(ζ_{ℓ^{k+1}})` through a
+common extension, and there `ā ∪ δχ` with `a > 0`, `a ∈ N(ℚ_ℓ(ζ)ˣ)` has
+`(a, ℚ(ζ)/ℚ) = σ_n σ_d⁻¹ = 1` for `a = ℓ^j n/d`, `n ≡ d mod ℓ^{k+1}`
+(`Padic.mem_range_norm_cyclotomic_iff`). The fields are abstract types
+(`Rat.exists_isCyclotomicExtension_compositum` packages intermediate fields of `ℚˢᵉᵖ`): instance
+search on coerced intermediate fields exhausts the heartbeat budget of these proofs. The case
+`ℓ = 2` of Step 2 (`Rat.inv_eq_zero_of_two`) is still a hole.
 
 At a finite place the local symbol is evaluated through the unfolding lemmas
 `IsGlobalField.Place.localSymbol_comap` (the `LiesOver` transport, at a variable place `w`) and
@@ -910,6 +935,2101 @@ theorem Padic.mem_range_norm_cyclotomic_iff (p : ℕ) [Fact p.Prime] (r : ℕ)
       simpa using hu
     · simp [hx]
 
+/-! ### The reciprocity law over `ℚ` -/
+
+open IsDedekindDomain
+
+/-- **Periodicity for cyclic groups, explicitly.** For a finite cyclic group `G` there is a faithful
+character `χ ∈ H¹(G, ℚ/ℤ)` such that, for every `A : Rep ℤ G`, every class of `H²(G, A)` is `a ∪ δχ
+= f_a*(δχ)` for an invariant `a ∈ Aᴳ`, `f_a : ℤ → A`, `m ↦ m • a`: cup product with the generator
+`χ₀ = c₀ ∪ 1` of `Ĥ²(G, ℤ)` is an isomorphism `Ĥ⁰(G, A) ≅ Ĥ²(G, A)` (CFT_clean's
+`groupCohomology.cyclic_periodicity`, natural in `A` by `cupWithChi_naturality`), the class of `a`
+in `Ĥ⁰` is the image of `1` under `f_a`, and `χ = δ⁻¹χ₀` generates `H¹(G, ℚ/ℤ) = Hom(Gᵃᵇ, ℚ/ℤ)`, so
+it is injective (characters separate points). (NSW (1.7.1) for cyclic groups, used in NSW (8.1.15)
+to write a class of `Br(K|k)` as `ā ∪ δχ`.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem groupCohomology.exists_forall_eq_map_intHomOfInvariant_of_isCyclic
+    (G : Type) [Group G] [Finite G] [IsCyclic G] :
+    ∃ χ : groupCohomology (TateCohomology.QZMod (G := G)) 1,
+      Function.Injective ((TateCohomology.hOneQModZIsoHom G).hom.hom χ) ∧
+      ∀ (A : Rep ℤ G) (z : groupCohomology A 2), ∃ a : A.ρ.invariants,
+        z = (groupCohomology.map (MonoidHom.id G) (Rep.intHomOfInvariant A a) 2).hom
+          ((TateCohomology.hTwoZIsoHOneQModZ G).inv.hom χ) := by
+  let : CommGroup G := IsCyclic.commGroup
+  let : Fintype G := Fintype.ofFinite G
+  obtain ⟨σ, hσ⟩ := IsCyclic.exists_generator (α := G)
+  set c₀ := groupCohomology.chi0 σ hσ
+  have hc₀ := groupCohomology.span_chi0 σ hσ
+  have hper (A : Rep ℤ G) := groupCohomology.cyclic_periodicity c₀ σ hσ hc₀ A 0
+  -- `χ₀ = c₀ ∪ 1 ∈ Ĥ²(G, ℤ)`, a generator
+  set χ₀ := (groupCohomology.cupWithChi c₀ (Rep.trivial ℤ G ℤ) 0).hom groupCohomology.tateOne
+  -- the class of an invariant `a` in `Ĥ⁰(G, A)` is the image of `1` under `f_a : ℤ → A`
+  have hcls (A : Rep ℤ G) (a : A.ρ.invariants) :
+      (tateH0ToTateZero A).hom ((groupCohomology.H0Iso A).inv.hom a) =
+        ((tateCohomologyFunctor 0).map (Rep.intHomOfInvariant A a)).hom
+          groupCohomology.tateOne := by
+    set f := Rep.intHomOfInvariant A a
+    let one1 : (Rep.trivial ℤ G ℤ).ρ.invariants :=
+      ⟨(1 : ℤ), by rw [Representation.mem_invariants]; intro g; simp⟩
+    have hnat := congrArg
+      (fun φ => φ.hom ((groupCohomology.H0Iso (Rep.trivial ℤ G ℤ)).inv.hom one1))
+      (tateH0ToTateZero_naturality f)
+    have h0 : (groupCohomology.map (MonoidHom.id G) f 0).hom
+        ((groupCohomology.H0Iso (Rep.trivial ℤ G ℤ)).inv.hom one1) =
+        (groupCohomology.H0Iso A).inv.hom a := by
+      apply (ModuleCat.mono_iff_injective (groupCohomology.H0Iso A).hom).1 inferInstance
+      rw [← ModuleCat.comp_apply, groupCohomology.map_id_comp_H0Iso_hom, ModuleCat.comp_apply,
+        Iso.inv_hom_id_apply, Iso.inv_hom_id_apply]
+      apply Subtype.ext
+      simp only [Rep.invariantsFunctor, f, Rep.intHomOfInvariant, one1]
+      exact @one_smul _ _ _ A.hV2.toMulAction _
+    rw [← h0]
+    exact hnat
+  -- every class of `Ĥ²(G, A)` is `f_a*(χ₀)`
+  have htate (A : Rep ℤ G) (z : tateCohomology A (0 + 2)) : ∃ a : A.ρ.invariants,
+      z = ((tateCohomologyFunctor (0 + 2)).map (Rep.intHomOfInvariant A a)).hom χ₀ := by
+    obtain ⟨y, rfl⟩ : ∃ y, (groupCohomology.cupWithChi c₀ A 0).hom y = z :=
+      ⟨(inv (groupCohomology.cupWithChi c₀ A 0)).hom z, by
+        rw [← ModuleCat.comp_apply, IsIso.inv_hom_id, ModuleCat.id_apply]⟩
+    obtain ⟨h, rfl⟩ := (ModuleCat.epi_iff_surjective _).1 (TateCohomology.tateTyingExactRight A).2 y
+    refine ⟨(groupCohomology.H0Iso A).hom.hom h, ?_⟩
+    have hnat := congrArg (fun φ => φ.hom groupCohomology.tateOne)
+      (groupCohomology.cupWithChi_naturality c₀ (Rep.intHomOfInvariant A
+        ((groupCohomology.H0Iso A).hom.hom h)) 0)
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hnat
+    rw [hnat, ← hcls, Iso.hom_inv_id_apply]
+  -- transport to `H²`
+  let e (A : Rep ℤ G) := (TateCohomology.isoGroupCohomology (R := ℤ) (G := G) 2).app A
+  set χ₀' := (e (Rep.trivial ℤ G ℤ)).hom.hom χ₀
+  refine ⟨(TateCohomology.hTwoZIsoHOneQModZ G).hom.hom χ₀', ?_, fun A z ↦ ?_⟩
+  · -- `χ₀` generates `Ĥ²(G, ℤ)`, so the character `χ` generates `Hom(Gᵃᵇ, ℚ/ℤ)`
+    have hspan₀ : Submodule.span ℤ {χ₀} = ⊤ := by
+      have hsurj : Function.Surjective (groupCohomology.cupWithChi c₀ (Rep.trivial ℤ G ℤ) 0).hom :=
+        (ModuleCat.epi_iff_surjective _).1 inferInstance
+      rw [← Set.image_singleton, ← Submodule.map_span, groupCohomology.span_tateOne,
+        Submodule.map_top, LinearMap.range_eq_top.2 hsurj]
+    have hspan : Submodule.span ℤ {(TateCohomology.hTwoZIsoHOneQModZ G).hom.hom χ₀'} = ⊤ := by
+      have hsurj : Function.Surjective ((e (Rep.trivial ℤ G ℤ)).hom ≫
+          (TateCohomology.hTwoZIsoHOneQModZ G).hom).hom :=
+        (ModuleCat.epi_iff_surjective _).1 inferInstance
+      rw [show (TateCohomology.hTwoZIsoHOneQModZ G).hom.hom χ₀' =
+          ((e (Rep.trivial ℤ G ℤ)).hom ≫ (TateCohomology.hTwoZIsoHOneQModZ G).hom).hom χ₀ from rfl,
+        ← Set.image_singleton, ← Submodule.map_span, hspan₀, Submodule.map_top,
+        LinearMap.range_eq_top.2 hsurj]
+    refine (injective_iff_map_eq_zero _).2 fun g hg ↦ ?_
+    refine TateCohomology.eq_of_hOneQModZIsoHom_apply_eq fun χ' ↦ ?_
+    obtain ⟨m, rfl⟩ := Submodule.mem_span_singleton.1 (hspan ▸ Submodule.mem_top (x := χ'))
+    rw [LinearMap.map_smul, LinearMap.smul_apply, hg, smul_zero, map_zero]
+  · obtain ⟨a, ha⟩ := htate A ((e A).inv.hom z)
+    refine ⟨a, ?_⟩
+    rw [Iso.hom_inv_id_apply]
+    have hnat := congrArg (fun φ => φ.hom χ₀)
+      ((TateCohomology.isoGroupCohomology (R := ℤ) (G := G) 2).hom.naturality
+        (Rep.intHomOfInvariant A a))
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hnat
+    have hz : z = (e A).hom.hom ((e A).inv.hom z) := (Iso.inv_hom_id_apply _ _).symm
+    rw [hz, ha]
+    exact hnat
+
+
+namespace IsGlobalField
+
+variable {K L : Type} [Field K] [Field L] [Algebra K L]
+
+/-- The image in `H²(G, J_L)` of the cup class `a ∪ y ∈ H²(G, Lˣ)` of an invariant `a ∈ (Lˣ)ᴳ` is
+the cup class `b ∪ y` of the principal idèle `b` of `a`: functoriality of `groupCohomology.map`.
+(NSW (8.1.15) proof: `ā ∪ δχ ↦ ā ∪ δχ` under `H²(G, Lˣ) → H²(G, J_L)`.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem IdeleClassGroup.map_shortComplex_f_map_intHomOfInvariant [IsGlobalField L]
+    (a : (Rep.ofAlgebraAutOnUnits K L).ρ.invariants) (b : (IdeleGroup.galRep K L).ρ.invariants)
+    (hab : (b : IdeleGroup.galRep K L) =
+      Additive.ofMul (IdeleGroup.unitEmbedding L
+        (Additive.toMul (a : Rep.ofAlgebraAutOnUnits K L))))
+    (y : groupCohomology (Rep.trivial ℤ Gal(L/K) ℤ) 2) :
+    ((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom
+        ((groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ a) 2).hom y) =
+      (groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ b) 2).hom y := by
+  have key : (Rep.intHomOfInvariant _ b : Rep.trivial ℤ Gal(L/K) ℤ ⟶
+      (IdeleClassGroup.shortComplex K L).X₂) =
+      Rep.intHomOfInvariant (IdeleClassGroup.shortComplex K L).X₁ a ≫
+        (IdeleClassGroup.shortComplex K L).f := by
+    refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext_ring ?_))
+    change (1 : ℤ) • (b : IdeleGroup.galRep K L) = Additive.ofMul (IdeleGroup.unitEmbedding L
+      (Additive.toMul ((1 : ℤ) • (a : Rep.ofAlgebraAutOnUnits K L))))
+    rw [one_smul, one_smul, hab]
+  have := congrArg (fun f ↦ ((groupCohomology.functor ℤ Gal(L/K) 2).map f).hom y) key
+  simp only [Functor.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply] at this
+  exact this.symm
+
+end IsGlobalField
+
+namespace IsGlobalField
+
+variable {K L : Type} [Field K] [Field L] [Algebra K L]
+
+/-- **The cup-product formula, place by place**: for an idèle `α ∈ J_K = J_Lᴳ`, a character `χ` and
+a place `w ∣ v`, `χ((α_v, L_w/K_v)) = inv_v((α ∪ δχ)_v)`, the term at `v` of NSW (8.1.11)
+(`IdeleGroup.char_normResidueSymbol_eq_inv_cup`, whose proof it repeats at an arbitrary `w ∣ v`). -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem IdeleGroup.char_localSymbol_eq_inv_localComponent [IsGlobalField K]
+    [FiniteDimensional K L] [IsGalois K L] (α : IdeleGroup K)
+    (a : (IdeleGroup.galRep K L).ρ.invariants)
+    (ha : (a : IdeleGroup.galRep K L) = Additive.ofMul (IdeleGroup.map K L α))
+    (χ : groupCohomology (QZMod (G := Gal(L/K))) 1) (v : Place K) (w : Place L) [w.LiesOver v] :
+    (hOneQModZIsoHom Gal(L/K)).hom.hom χ (Additive.ofMul (Group.Abelianization.map
+        (Place.restrictGal v w)
+        (Place.localSymbol v w (IdeleGroup.component K v α)))) =
+      (QuotientAddGroup.quotientAddEquivOfEq
+          (Submodule.span_singleton_toAddSubgroup_eq_zmultiples (1 : ℚ))).symm
+        (Place.inv v w ((IdeleGroup.localComponent K L v w).hom
+          ((groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant (IdeleGroup.galRep K L) a)
+            2).hom ((hTwoZIsoHOneQModZ Gal(L/K)).inv.hom χ))) : QModZ) := by
+  set φ := Place.restrictGal v w
+  -- `α_v ∈ K_vˣ`, read in `(L_wˣ)^{Gal(L_w/K_v)}`
+  let b : (Rep.ofAlgebraAutOnUnits v.completion w.completion).ρ.invariants :=
+    ⟨Additive.ofMul (Units.map (algebraMap v.completion w.completion :
+        v.completion →* w.completion) (IdeleGroup.component K v α)),
+      fun σ ↦ Additive.toMul.injective <| Units.ext <| σ.commutes _⟩
+  have hab : (b : Rep.ofAlgebraAutOnUnits v.completion w.completion) =
+      Additive.ofMul (IdeleGroup.component L w (Additive.toMul (a : IdeleGroup.galRep K L))) := by
+    rw [ha, toMul_ofMul, IdeleGroup.component_map v w]
+    rfl
+  -- `χ` on the image of `Gal(L_w/K_v)ᵃᵇ` is its restriction `χ_v`
+  have hres := congrArg (fun f ↦ f.hom χ (Additive.ofMul (Place.localSymbol v w
+    (IdeleGroup.component K v α)))) (hOneQModZIsoHom_naturality φ)
+  -- `res(δχ) = δ(χ_v)`
+  have hδ : (hTwoZIsoHOneQModZ Gal(L/K)).inv ≫ hTwoZInduced φ =
+      hOneQZInduced φ ≫ (hTwoZIsoHOneQModZ _).inv := by
+    rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
+    exact (hTwoZIsoHOneQModZ_naturality φ).symm
+  have hδχ : (hTwoZInduced φ).hom ((hTwoZIsoHOneQModZ Gal(L/K)).inv.hom χ) =
+      (hTwoZIsoHOneQModZ _).inv.hom ((hOneQZInduced φ).hom χ) :=
+    congrArg (fun f ↦ f.hom χ) hδ
+  refine hres.trans ((Place.char_localSymbol_eq_inv_cup v w _ b rfl _).trans ?_)
+  rw [IdeleGroup.localComponent_map_intHomOfInvariant_apply v w a b hab, hδχ]
+  rfl
+
+end IsGlobalField
+
+
+namespace IsGlobalField
+/-- The localisation `H²(-, Lˣ) → H²(-, J_L)` commutes with the change-of-layer maps (inflation and
+restriction): `J_M → J_N` maps principal idèles to principal idèles
+(`IdeleGroup.map_unitEmbedding`). (NSW (8.1.4) preamble.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem IdeleClassGroup.map_shortComplex_f_galoisUnitsMap (K L M N : Type) [Field K] [Field L]
+    [Field M] [Field N] [Algebra K L] [Algebra K M] [Algebra K N] [Algebra L N] [Algebra M N]
+    [IsScalarTower K L N] [IsScalarTower K M N] [Normal K M] [FiniteDimensional M N]
+    [IsGlobalField M] [IsGlobalField N] (x : groupCohomology (Rep.ofAlgebraAutOnUnits K M) 2) :
+    ((groupCohomology.functor ℤ Gal(N/L) 2).map (IdeleClassGroup.shortComplex L N).f).hom
+        ((groupCohomology.galoisUnitsMap K L M N 2).hom x) =
+      (IdeleGroup.galoisMap K L M N 2).hom
+        (((groupCohomology.functor ℤ Gal(M/K) 2).map (IdeleClassGroup.shortComplex K M).f).hom
+          x) := by
+  have key : (groupCohomology.galoisUnitsMap K L M N 2 ≫
+      groupCohomology.map (MonoidHom.id _) (IdeleClassGroup.shortComplex L N).f 2 :
+        groupCohomology (Rep.ofAlgebraAutOnUnits K M) 2 ⟶
+          groupCohomology (IdeleGroup.galRep L N) 2) =
+      groupCohomology.map (MonoidHom.id _) (IdeleClassGroup.shortComplex K M).f 2 ≫
+        IdeleGroup.galoisMap K L M N 2 := by
+    refine ((groupCohomology.map_comp _ _ _ _ 2).symm.trans ?_).trans
+      (groupCohomology.map_comp _ _ _ _ 2)
+    refine groupCohomology.map_congr (MonoidHom.ext fun _ ↦ rfl) ?_ 2
+    refine LinearMap.ext fun x ↦ congrArg Additive.ofMul ?_
+    exact (IdeleGroup.map_unitEmbedding M N _).symm
+  exact congrArg (fun f ↦ f.hom x) key
+
+end IsGlobalField
+
+namespace IsGlobalField.IdeleGroup
+
+variable (K L : Type) [Field K] [Field L] [Algebra K L]
+
+/-- Inflation preserves the local invariant at every place: the termwise form of `inv_inf`
+(`localComponent_inf`, `Place.inv_inf`, `inv_localComponent_eq`). (NSW (8.1.10).) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem inv_localComponent_inf {L' : Type} [Field L'] [Algebra L L'] [Algebra K L']
+    [IsScalarTower K L L'] [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    [FiniteDimensional K L'] [IsGalois K L'] [FiniteDimensional L L'] (v : Place K)
+    (c : groupCohomology (galRep K L) 2) :
+    (Place.inv v (Place.over L' v) ((localComponent K L' v (Place.over L' v)).hom
+        ((galoisMap K K L L' 2).hom c)) : QModZ) =
+      Place.inv v (Place.over L v) ((localComponent K L v (Place.over L v)).hom c) := by
+  let w := (Place.over L' v).comap L
+  have : w.LiesOver v := ⟨(Place.comap_comap _).trans Place.LiesOver.comap_eq⟩
+  rw [localComponent_inf K L v w (Place.over L' v) c, Place.inv_inf v w (Place.over L' v)]
+  exact inv_localComponent_eq v (Place.over L v) w c
+
+/-- Restriction to `K'` multiplies the local invariant by the local degree `[K'_{v'} : K_v]`: the
+termwise form of `inv_res`. (NSW (8.1.10).) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem inv_localComponent_res {K' : Type} [Field K'] [Algebra K K'] [Algebra K' L]
+    [IsScalarTower K K' L] [IsGlobalField K] [IsGlobalField K'] [FiniteDimensional K K']
+    [FiniteDimensional K L] [IsGalois K L] [FiniteDimensional K' L] [IsGalois K' L]
+    (v' : Place K') (c : groupCohomology (galRep K L) 2) :
+    (Place.inv v' (Place.over L v') ((localComponent K' L v' (Place.over L v')).hom
+        ((galoisMap K K' L L 2).hom c)) : QModZ) =
+      v'.localDegree K • (Place.inv (v'.comap K) (Place.over L (v'.comap K))
+        ((localComponent K L (v'.comap K) (Place.over L (v'.comap K))).hom c) : QModZ) := by
+  have : (Place.over L v').LiesOver (v'.comap K) :=
+    ⟨(Place.comap_comap (L := K') _).symm.trans (congrArg _ Place.LiesOver.comap_eq)⟩
+  rw [localComponent_res K L (v'.comap K) v' (Place.over L v') c,
+    Place.inv_res (v'.comap K) v' (Place.over L v'),
+    inv_localComponent_eq (v'.comap K) (Place.over L (v'.comap K)) (Place.over L v') c,
+    Place.localDegree_eq_finrank v' (v'.comap K)]
+
+end IsGlobalField.IdeleGroup
+
+namespace IsGlobalField
+
+/-- **The Hasse principle via the local invariants**: a class of `H²(G, Lˣ)` all of whose local
+invariants vanish is zero (`groupCohomologyTwo_units_injective_localization`, the local invariant
+maps being isomorphisms). (NSW (8.1.17).) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem eq_zero_of_forall_inv_localComponent_eq_zero (K L : Type) [Field K] [Field L]
+    [Algebra K L] [IsGlobalField K] [IsGlobalField L]
+    [FiniteDimensional K L] [IsGalois K L] (x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2)
+    (h : ∀ v : Place K, (Place.inv v (Place.over L v)
+      ((IdeleGroup.localComponent K L v (Place.over L v)).hom
+        (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom x)) :
+          QModZ) = 0) : x = 0 := by
+  refine groupCohomologyTwo_units_injective_localization K L (funext fun v ↦ ?_)
+  have h1 := h v
+  rw [ZeroMemClass.coe_eq_zero, AddEquivClass.map_eq_zero_iff] at h1
+  exact h1.trans (map_zero _).symm |>.trans (congrArg _ (map_zero _).symm)
+
+end IsGlobalField
+
+
+namespace IsDedekindDomain.HeightOneSpectrum
+
+/-- A height-one prime of `ℤ` containing the prime `p` is `(p)`. (Not in NSW; bookkeeping for the
+places of `ℚ`.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.asIdeal_eq_span_of_mem (𝔭 : HeightOneSpectrum ℤ) {p : ℕ} (hp : p.Prime)
+    (h : (p : ℤ) ∈ 𝔭.asIdeal) : 𝔭.asIdeal = Ideal.span {(p : ℤ)} := by
+  have hp' : Prime (p : ℤ) := Nat.prime_iff_prime_int.1 hp
+  have hmax : (Ideal.span {(p : ℤ)}).IsMaximal :=
+    ((Ideal.span_singleton_prime hp'.ne_zero).2 hp').isMaximal
+      (by rw [Ne, Ideal.span_singleton_eq_bot]; exact hp'.ne_zero)
+  exact (hmax.eq_of_le 𝔭.isPrime.ne_top ((Ideal.span_singleton_le_iff_mem _).2 h)).symm
+
+/-- The valuation of the completion of `ℚ` at `𝔭` restricts to the `𝔭`-adic valuation of `ℚ`.
+(Not in NSW; bookkeeping.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.valued_algebraMap_toFinitePlace (𝔭 : HeightOneSpectrum ℤ) (x : ℚ) :
+    Valued.v (algebraMap ℚ (𝔭.toFinitePlace ℚ).completion x) = 𝔭.valuation ℚ x := by
+  rw [← HeightOneSpectrum.valuation_toHeightOneSpectrum_toFinitePlace ℚ 𝔭]
+  exact HeightOneSpectrum.valuedAdicCompletion_eq_valuation' _ x
+
+/-- The residue field of `ℚ` at the place of `𝔭 ∋ p` has `p` elements. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.natCard_residueField_toFinitePlace (𝔭 : HeightOneSpectrum ℤ) {p : ℕ}
+    (hp : p.Prime) (h : (p : ℤ) ∈ 𝔭.asIdeal) :
+    Nat.card (IsLocalRing.ResidueField (𝔭.toFinitePlace ℚ).val) = p := by
+  have e := HeightOneSpectrum.natCard_residueField_valuationSubringAtPrime ℚ 𝔭
+  rw [Rat.asIdeal_eq_span_of_mem 𝔭 hp h,
+    @Ideal.absNorm_span_singleton ℤ _ _ (Module.Finite.self ℤ) (Module.Free.self ℤ),
+    Algebra.norm_self,
+    MonoidHom.id_apply, Int.natAbs_natCast] at e
+  rw [← e, HeightOneSpectrum.coe_toFinitePlace]
+
+/-- Two height-one primes of `ℤ` containing the same prime are equal. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.eq_of_mem (𝔭 𝔮 : HeightOneSpectrum ℤ) {p : ℕ} (hp : p.Prime)
+    (h𝔭 : (p : ℤ) ∈ 𝔭.asIdeal) (h𝔮 : (p : ℤ) ∈ 𝔮.asIdeal) : 𝔭 = 𝔮 :=
+  HeightOneSpectrum.ext ((Rat.asIdeal_eq_span_of_mem 𝔭 hp h𝔭).trans
+    (Rat.asIdeal_eq_span_of_mem 𝔮 hp h𝔮).symm)
+
+/-- A height-one prime of `ℤ` contains a prime number (its natural generator). (Not in NSW.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.exists_prime_mem (𝔭 : HeightOneSpectrum ℤ) :
+    ∃ p : ℕ, p.Prime ∧ (p : ℤ) ∈ 𝔭.asIdeal := by
+  refine ⟨Rat.HeightOneSpectrum.natGenerator 𝔭, Rat.HeightOneSpectrum.prime_natGenerator 𝔭, ?_⟩
+  have h := (Rat.HeightOneSpectrum.natGenerator_dvd_iff 𝔭
+    (n := Rat.HeightOneSpectrum.natGenerator 𝔭)).1 dvd_rfl
+  obtain ⟨y, hy, hye⟩ := (Ideal.mem_map_of_equiv _ _).1 h
+  have he : (Rat.IsIntegralClosure.intEquiv ℤ : ℤ →+* ℤ) y = y := by
+    rw [Subsingleton.elim (Rat.IsIntegralClosure.intEquiv ℤ : ℤ →+* ℤ) (RingHom.id ℤ)]; rfl
+  rw [← hye]
+  exact (he.symm ▸ hy : _)
+
+/-- Every prime number lies in a height-one prime of `ℤ`. (Not in NSW.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.exists_mem_of_prime {p : ℕ} (hp : p.Prime) :
+    ∃ 𝔭 : HeightOneSpectrum ℤ, (p : ℤ) ∈ 𝔭.asIdeal := by
+  have hp' : Prime (p : ℤ) := Nat.prime_iff_prime_int.1 hp
+  exact ⟨⟨Ideal.span {(p : ℤ)}, (Ideal.span_singleton_prime hp'.ne_zero).2 hp',
+    by rw [Ne, Ideal.span_singleton_eq_bot]; exact hp'.ne_zero⟩, Ideal.mem_span_singleton_self _⟩
+
+end IsDedekindDomain.HeightOneSpectrum
+
+namespace IsCyclotomicExtension.Rat
+
+variable {m : ℕ} [NeZero m] (F : Type) [Field F] [NumberField F] [IsCyclotomicExtension {m} ℚ F]
+
+/-- The places of `ℚ(ζ_m)` over a prime `p ∤ m` are unramified (Mathlib's
+`IsCyclotomicExtension.Rat.ramificationIdx_eq_of_not_dvd`, compared with the intrinsic ramification
+index by `HeightOneSpectrum.ramificationIdx_toFinitePlace`). (NSW VIII §1, used in (8.1.15).) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem isUnramifiedIn_toFinitePlace (𝔭 : HeightOneSpectrum ℤ) (p : ℕ) [hp : Fact p.Prime]
+    (h : (p : ℤ) ∈ 𝔭.asIdeal) (hpm : ¬ p ∣ m) : (𝔭.toFinitePlace ℚ).IsUnramifiedIn F := by
+  intro w hw
+  obtain ⟨Q, hQ⟩ := HeightOneSpectrum.exists_toFinitePlace_eq (R := 𝓞 F) w
+    (RingOfIntegers.algebraMap_mem_valuationSubring w.val)
+  have hQ𝔭 : Q.under ℤ = 𝔭 := by
+    refine HeightOneSpectrum.toFinitePlace_injective ℚ ?_
+    rw [← HeightOneSpectrum.comap_toFinitePlace ℚ F Q, hQ, hw]
+  have : Q.asIdeal.LiesOver (Ideal.span {(p : ℤ)}) :=
+    ⟨by rw [← HeightOneSpectrum.Rat.asIdeal_eq_span_of_mem 𝔭 hp.out h, ← hQ𝔭]; rfl⟩
+  rw [← hQ, ← HeightOneSpectrum.ramificationIdx_toFinitePlace (A := ℤ) ℚ F Q]
+  exact IsCyclotomicExtension.Rat.ramificationIdx_eq_of_not_dvd p F Q.asIdeal hpm
+
+open ValuativeRel in
+/-- **The Frobenius of `ℚ(ζ_m)` at `p ∤ m` is `σ_p : ζ ↦ ζ ^ p`**: `Frob_w ζ ≡ ζ ^ p (mod 𝔪_w)`
+(`FinitePlace.isArithFrobAt_frobenius`, `#κ(p) = p`) and distinct `m`-th roots of unity stay
+distinct modulo `𝔪_w`, `ζ ^ a - ζ ^ p = ζ ^ p (η - 1)` with `η - 1 ∣ m` a unit at `w`. (NSW (8.1.15)
+proof: `(a, k_𝔭) ζ = ζ^{N𝔭^{v_𝔭(a)}}` at unramified `𝔭`.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem galEquivZMod_frobenius [IsGalois ℚ F] (w : IsGlobalField.FinitePlace F)
+    (𝔭 : HeightOneSpectrum ℤ) (hw : w.comap ℚ = 𝔭.toFinitePlace ℚ) (p : ℕ) [hp : Fact p.Prime]
+    (h : (p : ℤ) ∈ 𝔭.asIdeal) (hpm : p.Coprime m) :
+    galEquivZMod m F (IsGlobalField.FinitePlace.frobenius ℚ w) = ZMod.unitOfCoprime p hpm := by
+  set ζ := IsCyclotomicExtension.zeta m ℚ F
+  have hζ : IsPrimitiveRoot ζ m := IsCyclotomicExtension.zeta_spec m ℚ F
+  have hunr : (w.comap ℚ).IsUnramifiedIn F := by
+    rw [hw]
+    exact isUnramifiedIn_toFinitePlace F 𝔭 p h ((Nat.Prime.coprime_iff_not_dvd hp.out).1 hpm)
+  -- `ζ` lies in `w`
+  have hζw : ζ ∈ w.val := w.val.mem_of_isIntegral (S := ℤ) (fun n ↦ by simp)
+    (hζ.isIntegral (NeZero.pos m))
+  -- the Frobenius congruence `Frob_w ζ ≡ ζ ^ p`
+  have hcong := IsGlobalField.FinitePlace.isArithFrobAt_frobenius ℚ w hunr ζ hζw
+  rw [hw, HeightOneSpectrum.Rat.natCard_residueField_toFinitePlace 𝔭 hp.out h] at hcong
+  -- `Frob_w ζ = ζ ^ a`
+  set σ := IsGlobalField.FinitePlace.frobenius ℚ w
+  set a := (galEquivZMod m F σ).val.val
+  have hσ : σ ζ = ζ ^ a := galEquivZMod_apply_of_pow_eq m F σ hζ.pow_eq_one
+  rw [hσ] at hcong
+  -- `m` is a unit at `w`
+  have hm : ((m : F))⁻¹ ∈ w.val := by
+    have hm𝔭 : (m : ℤ) ∉ 𝔭.asIdeal := by
+      rw [HeightOneSpectrum.Rat.asIdeal_eq_span_of_mem 𝔭 hp.out h, Ideal.mem_span_singleton,
+        Int.natCast_dvd_natCast]
+      exact (Nat.Prime.coprime_iff_not_dvd hp.out).1 hpm
+    have h1 := HeightOneSpectrum.inv_algebraMap_mem_valuationSubringAtPrime (K := ℚ) 𝔭 hm𝔭
+    rw [← HeightOneSpectrum.coe_toFinitePlace, ← hw] at h1
+    have h2 : algebraMap ℚ F ((algebraMap ℤ ℚ m)⁻¹) ∈ w.val := h1
+    rwa [map_inv₀, eq_intCast, map_intCast, Int.cast_natCast] at h2
+  -- the valuation of `w` is `1` on the units of `w`
+  have hunit (x : F) (hx0 : x ≠ 0) (hx : x ∈ w.val) (hx' : x⁻¹ ∈ w.val) :
+      w.val.valuation x = 1 := by
+    have h1 := w.val.valuation_le_one ⟨x, hx⟩
+    have h2 := w.val.valuation_le_one ⟨x⁻¹, hx'⟩
+    have h3 : w.val.valuation x * w.val.valuation x⁻¹ = 1 := by
+      rw [← map_mul, mul_inv_cancel₀ hx0, map_one]
+    refine le_antisymm h1 (le_of_not_gt fun hlt ↦ ?_)
+    have := mul_lt_one_of_lt_of_le hlt h2
+    rw [h3] at this
+    exact lt_irrefl _ this
+  have hζ0 : ζ ≠ 0 := hζ.ne_zero (NeZero.ne m)
+  have hζinv : ζ⁻¹ ∈ w.val := by
+    have : ζ⁻¹ = ζ ^ (m - 1) := by
+      refine inv_eq_of_mul_eq_one_right ?_
+      rw [← pow_succ', Nat.sub_add_cancel NeZero.one_le, hζ.pow_eq_one]
+    rw [this]
+    exact pow_mem hζw _
+  -- `ζ ^ a = ζ ^ p`
+  have heq : ζ ^ a = ζ ^ p := by
+    by_contra hne
+    set η := ζ ^ (a + (m - 1) * p)
+    have hηw : η ∈ w.val := pow_mem hζw _
+    have hmp : ζ ^ p * η = ζ ^ a := by
+      have hm1 : 1 ≤ m := NeZero.one_le
+      rw [← pow_add, show p + (a + (m - 1) * p) = a + m * p by
+        rw [Nat.sub_mul, one_mul]
+        have : p ≤ m * p := Nat.le_mul_of_pos_left p (NeZero.pos m)
+        omega, pow_add, pow_mul, hζ.pow_eq_one, one_pow, mul_one]
+    have hη1 : η ≠ 1 := fun h1 ↦ hne (by rw [← hmp, h1, mul_one])
+    have hηm : η ^ m = 1 := by
+      rw [← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow]
+    -- `η - 1 ∣ m` in the valuation ring `w`
+    obtain ⟨c, hc⟩ := sub_one_dvd_natCast_of_pow_eq_one (A := w.val) (ζ := ⟨η, hηw⟩)
+      (Subtype.ext (by simpa using hηm)) (fun h1 ↦ hη1 (congrArg Subtype.val h1))
+    have hc' : (m : F) = (η - 1) * c := by simpa using congrArg Subtype.val hc
+    have hmv : w.val.valuation (m : F) = 1 := hunit _ (Nat.cast_ne_zero.2 (NeZero.ne m))
+      (by simp) hm
+    have hcv := w.val.valuation_le_one c
+    have hηv1 : w.val.valuation (η - 1) ≤ 1 :=
+      w.val.valuation_le_one ⟨η - 1, sub_mem hηw (one_mem _)⟩
+    have hηv : w.val.valuation (η - 1) = 1 := by
+      refine le_antisymm hηv1 ?_
+      have : w.val.valuation (m : F) = w.val.valuation (η - 1) * w.val.valuation (c : F) := by
+        rw [hc', map_mul]
+      rw [hmv] at this
+      calc (1 : _) = w.val.valuation (η - 1) * w.val.valuation (c : F) := this
+        _ ≤ w.val.valuation (η - 1) := mul_le_of_le_one_right' hcv
+    have hζv : w.val.valuation ζ = 1 := hunit ζ hζ0 hζw hζinv
+    have : w.val.valuation (ζ ^ a - ζ ^ p) = 1 := by
+      rw [← hmp, ← mul_sub_one, map_mul, map_pow, hζv, one_pow, one_mul, hηv]
+    exact (lt_irrefl _ (this ▸ hcong))
+  -- so `a ≡ p mod m`
+  rw [(hζ.isOfFinOrder (NeZero.ne _)).pow_inj_mod, ← hζ.eq_orderOf,
+    ← ZMod.natCast_eq_natCast_iff', ZMod.natCast_val, ZMod.cast_id] at heq
+  exact Units.ext (heq.trans (ZMod.coe_unitOfCoprime p hpm).symm)
+
+end IsCyclotomicExtension.Rat
+
+
+namespace IsGlobalField.Place
+
+/-- At an infinite place `w`, `localSymbolComap K w` is the archimedean norm residue isomorphism
+(the unfolding lemma of the definition, by `rfl`). (NSW (7.2.17).) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem localSymbolComap_inr_apply (K : Type) {L : Type} [Field K] [Field L] [Algebra K L]
+    [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (w : InfinitePlace L) (x : ((Place.comap K (.inr w : Place L)).completion)ˣ) :
+    letI := AbsoluteValue.Completion.algebraOfLiesOver (w.comap (algebraMap K L)).val w.val
+    localSymbolComap K (.inr w) x = Group.Abelianization.of
+      (InfinitePlace.normResidueMulEquiv (w.comap (algebraMap K L)) w (QuotientGroup.mk x)) :=
+  rfl
+
+variable {L : Type} [Field L] [Algebra ℚ L] [FiniteDimensional ℚ L] [IsGalois ℚ L]
+
+/-- At an infinite place, the local symbol of a positive rational is trivial: it is a norm from
+`ℝ` or `ℂ` (`IsRamified.normResidueMulEquiv_mk_eq_one_iff`; at an unramified place the local Galois
+group is trivial). (NSW (7.2.17).) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem localSymbol_eq_one_of_pos (v : Place ℚ) (hv : ¬ v.IsFinite) (w : Place L)
+    [h : w.LiesOver v] (x : ℚˣ) (hx : 0 < (x : ℚ)) :
+    localSymbol v w (IdeleGroup.component ℚ v (IdeleGroup.unitEmbedding ℚ x)) = 1 := by
+  obtain ⟨rfl⟩ := h
+  rw [localSymbol_comap]
+  rcases w with w | w
+  · exact (hv rfl).elim
+  · rw [localSymbolComap_inr_apply]
+    let := AbsoluteValue.Completion.algebraOfLiesOver (w.comap (algebraMap ℚ L)).val w.val
+    set y : ((w.comap (algebraMap ℚ L)).Completion)ˣ :=
+      IdeleGroup.component ℚ (Place.comap ℚ (.inr w)) (IdeleGroup.unitEmbedding ℚ x)
+    have key : InfinitePlace.normResidueMulEquiv (w.comap (algebraMap ℚ L)) w
+        (QuotientGroup.mk y) = 1 := by
+      by_cases hram : w.IsRamified ℚ
+      · refine (InfinitePlace.IsRamified.normResidueMulEquiv_mk_eq_one_iff hram y).2 ?_
+        have hy : (y : (w.comap (algebraMap ℚ L)).Completion) = ((x : ℚ) : _) :=
+          (congrArg Units.val (IdeleGroup.component_unitEmbedding (Place.comap ℚ (.inr w)) x)).trans
+            ((Units.coe_map _ x).trans (eq_ratCast (algebraMap ℚ _) _))
+        rw [hy, map_ratCast]
+        exact_mod_cast hx
+      · have := InfinitePlace.IsUnramified.subsingleton_algEquiv (w.comap (algebraMap ℚ L))
+          (not_not.1 hram)
+        exact Subsingleton.elim _ _
+    exact (congrArg Group.Abelianization.of key).trans (map_one _)
+end IsGlobalField.Place
+
+
+namespace IsGlobalField.Place
+
+variable {L : Type} [Field L] [Algebra ℚ L] [FiniteDimensional ℚ L] [IsGalois ℚ L]
+
+/-- At a finite place unramified in `L`, the local symbol of a unit of `ℚ` is trivial
+(`localSymbol_eq_one_of_isUnramifiedIn`). (NSW VIII §1 before (8.1.11).) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem localSymbol_eq_one_of_mem (v' : FinitePlace ℚ) (hunr : v'.IsUnramifiedIn L)
+    (w : Place L) [h : w.LiesOver (.inl v')] (x : ℚˣ) (hx : (x : ℚ) ∈ v'.val)
+    (hx' : ((x⁻¹ : ℚˣ) : ℚ) ∈ v'.val) :
+    localSymbol (.inl v') w (IdeleGroup.component ℚ (.inl v') (IdeleGroup.unitEmbedding ℚ x)) =
+      1 := by
+  refine localSymbol_eq_one_of_isUnramifiedIn (.inl v') w rfl hunr _ ?_ ?_
+  · exact (FinitePlace.algebraMap_mem_integers_iff v' _).2 hx
+  · rw [← map_inv, ← map_inv]
+    exact (FinitePlace.algebraMap_mem_integers_iff v' _).2 hx'
+
+/-- At a finite place the local symbol of `y` is trivial iff `y` is a local norm: local-cft's
+`LocalField.normResidueMulEquiv` is an isomorphism out of `K_vˣ / N(L_wˣ)`. (NSW (7.2.11).) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem localSymbol_eq_one_iff_mem_range_norm (v : Place ℚ) (hv : v.IsFinite) (w : Place L)
+    [h : w.LiesOver v] (y : (v.completion)ˣ) :
+    localSymbol v w y = 1 ↔
+      y ∈ (Units.map (Algebra.norm v.completion : w.completion →* v.completion)).range := by
+  obtain ⟨rfl⟩ := h
+  rw [localSymbol_comap]
+  rcases w with w | w
+  · exact haveI := FinitePlace.isGalois_completion ℚ w
+      (Iff.of_eq (congrArg (· = 1) (localSymbolComap_inl_apply ℚ w y))).trans
+        ((MulEquiv.map_eq_one_iff _).trans (QuotientGroup.eq_one_iff _))
+  · exact absurd hv (by simp [IsFinite, comap])
+
+end IsGlobalField.Place
+
+namespace IsGlobalField.Place
+
+/-- At a place over `p ∤ m` of `ℚ(ζ_m)`, the local symbol of `x ∈ ℚˣ` is `σ_p ^ v_p(x)`
+(`Place.map_restrictGalComap_localSymbolComap_inl` and `galEquivZMod_frobenius`). (NSW (8.1.15)
+proof.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem map_restrictGal_localSymbol_cyclotomic {m : ℕ} [NeZero m] {F : Type} [Field F]
+    [NumberField F] [IsCyclotomicExtension {m} ℚ F] [IsGalois ℚ F] (𝔭 : HeightOneSpectrum ℤ)
+    (p : ℕ) [Fact p.Prime] (hp : (p : ℤ) ∈ 𝔭.asIdeal) (hpm : p.Coprime m) (v' : FinitePlace ℚ)
+    (hv' : v' = 𝔭.toFinitePlace ℚ) (w : Place F) [h : w.LiesOver (.inl v')] (x : ℚˣ) :
+    Group.Abelianization.map (restrictGal (.inl v') w)
+        (localSymbol (.inl v') w
+          (IdeleGroup.component ℚ (.inl v') (IdeleGroup.unitEmbedding ℚ x))) =
+      Group.Abelianization.of (((IsCyclotomicExtension.Rat.galEquivZMod m F).symm
+        (ZMod.unitOfCoprime p hpm)) ^ v'.ord
+          (IdeleGroup.component ℚ (.inl v') (IdeleGroup.unitEmbedding ℚ x))) := by
+  have hw := h.comap_eq
+  rcases w with w | w
+  · obtain rfl : w.comap ℚ = v' := Sum.inl_injective hw
+    have hunr : (w.comap ℚ).IsUnramifiedIn F := by
+      rw [hv']
+      exact IsCyclotomicExtension.Rat.isUnramifiedIn_toFinitePlace F 𝔭 p hp
+        ((Nat.Prime.coprime_iff_not_dvd Fact.out).1 hpm)
+    refine (map_restrictGalComap_localSymbolComap_inl ℚ w (hunr w rfl) _).trans ?_
+    rw [← IsCyclotomicExtension.Rat.galEquivZMod_frobenius F w 𝔭 hv' p hp hpm,
+      MulEquiv.symm_apply_apply]
+  · exact (Sum.inr_ne_inl hw).elim
+
+end IsGlobalField.Place
+
+namespace IsDedekindDomain.HeightOneSpectrum
+
+/-- An integer outside `𝔭` is a unit of the valuation ring of `ℚ` at `𝔭`. (Not in NSW.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.mem_toFinitePlace_of_not_mem (𝔭 : HeightOneSpectrum ℤ) {n : ℤ}
+    (hn : n ∉ 𝔭.asIdeal) :
+    (n : ℚ) ∈ (𝔭.toFinitePlace ℚ).val ∧ (n : ℚ)⁻¹ ∈ (𝔭.toFinitePlace ℚ).val := by
+  rw [HeightOneSpectrum.coe_toFinitePlace]
+  refine ⟨?_, ?_⟩
+  · exact intCast_mem _ n
+  · have := HeightOneSpectrum.inv_algebraMap_mem_valuationSubringAtPrime (K := ℚ) 𝔭 hn
+    simpa using this
+
+/-- The normalised order at `𝔭` of `x ∈ ℚˣ` is `-log v_𝔭(x)`. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.ord_toFinitePlace (𝔭 : HeightOneSpectrum ℤ) (x : ℚˣ) :
+    (𝔭.toFinitePlace ℚ).ord (Units.map (algebraMap ℚ (𝔭.toFinitePlace ℚ).completion : ℚ →* _) x) =
+      -WithZero.log (𝔭.valuation ℚ x) := by
+  rw [IsGlobalField.FinitePlace.ord_eq_neg_log, Units.coe_map, MonoidHom.coe_ofClass,
+    Rat.valued_algebraMap_toFinitePlace]
+
+/-- A prime `p ∈ 𝔭` has order one at `𝔭`: `𝔭 = (p)`. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.ord_toFinitePlace_prime (𝔭 : HeightOneSpectrum ℤ) {p : ℕ} (hp : p.Prime)
+    (h : (p : ℤ) ∈ 𝔭.asIdeal) (hp0 : (p : ℚ) ≠ 0) :
+    (𝔭.toFinitePlace ℚ).ord (Units.map (algebraMap ℚ (𝔭.toFinitePlace ℚ).completion : ℚ →* _)
+      (Units.mk0 (p : ℚ) hp0)) = 1 := by
+  have hv : 𝔭.valuation ℚ (p : ℚ) = WithZero.exp (-1) := by
+    have := HeightOneSpectrum.valuation_of_algebraMap (K := ℚ) 𝔭 (p : ℤ)
+    rw [HeightOneSpectrum.intValuation_singleton 𝔭 (by exact_mod_cast hp.ne_zero)
+      (Rat.asIdeal_eq_span_of_mem 𝔭 hp h)] at this
+    exact_mod_cast this
+  rw [Rat.ord_toFinitePlace, Units.val_mk0, hv, WithZero.log_exp, neg_neg]
+
+end IsDedekindDomain.HeightOneSpectrum
+
+namespace IsCyclotomicExtension.Rat
+
+open IsGlobalField
+
+variable {ℓ₀ r : ℕ} [hℓ₀ : Fact ℓ₀.Prime] (F : Type) [Field F] [NumberField F]
+  [hF : IsCyclotomicExtension {ℓ₀ ^ r} ℚ F] [IsGalois ℚ F]
+
+include hF
+
+/-- For `F = ℚ(ζ_{ℓ₀^r})` and a prime `p`, the local symbols of `p` at the places other than `p`
+and `ℓ₀` are trivial: `p` is a positive unit there and those places are unramified. (NSW (8.1.15)
+proof.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem map_restrictGal_localSymbol_prime_eq_one (𝔭₀ : HeightOneSpectrum ℤ)
+    (h𝔭₀ : (ℓ₀ : ℤ) ∈ 𝔭₀.asIdeal) {p : ℕ} (hp : p.Prime) (𝔭 : HeightOneSpectrum ℤ)
+    (h𝔭 : (p : ℤ) ∈ 𝔭.asIdeal) (hp0 : (p : ℚ) ≠ 0) (v : Place ℚ)
+    (hv : v ≠ .inl (𝔭.toFinitePlace ℚ)) (hv₀ : v ≠ .inl (𝔭₀.toFinitePlace ℚ)) :
+    Group.Abelianization.map (Place.restrictGal v (Place.over F v))
+      (Place.localSymbol v (Place.over F v) (IdeleGroup.component ℚ v
+        (IdeleGroup.unitEmbedding ℚ (Units.mk0 (p : ℚ) hp0)))) = 1 := by
+  rcases v with v | v
+  · obtain ⟨𝔮, rfl⟩ := HeightOneSpectrum.exists_toFinitePlace_eq (R := ℤ) v (fun r ↦ by simp)
+    obtain ⟨p', hp', h𝔮⟩ := HeightOneSpectrum.Rat.exists_prime_mem 𝔮
+    have hp'ℓ : ¬ p' ∣ ℓ₀ ^ r := by
+      intro hd
+      obtain rfl := (Nat.prime_dvd_prime_iff_eq hp' hℓ₀.out).1 (hp'.dvd_of_dvd_pow hd)
+      exact hv₀ (congrArg _ (congrArg _ (HeightOneSpectrum.Rat.eq_of_mem 𝔮 𝔭₀ hp' h𝔮 h𝔭₀)))
+    have hp𝔮 : ((p : ℕ) : ℤ) ∉ 𝔮.asIdeal := fun hm ↦
+      hv (congrArg _ (congrArg _ (HeightOneSpectrum.Rat.eq_of_mem 𝔮 𝔭 hp hm h𝔭)))
+    have := Fact.mk hp'
+    have hunr := isUnramifiedIn_toFinitePlace F 𝔮 p' h𝔮 hp'ℓ
+    obtain ⟨-, h2⟩ := HeightOneSpectrum.Rat.mem_toFinitePlace_of_not_mem 𝔮 hp𝔮
+    rw [Place.localSymbol_eq_one_of_mem _ hunr _ (h := Place.liesOver_over _) _ (by simp)
+      (by simpa using h2), map_one]
+  · rw [Place.localSymbol_eq_one_of_pos (.inr v) (fun h ↦ by simp [Place.IsFinite] at h) _
+      (h := Place.liesOver_over _) _ (by rw [Units.val_mk0]; positivity), map_one]
+
+
+/-- For `F = ℚ(ζ_{ℓ₀^r})` and a prime `p ≠ ℓ₀`, the idèlic symbol of `p` is `σ_p` times its local
+symbol at `ℓ₀`. (NSW (8.1.15) proof; the ramified symbol at `ℓ₀` is not evaluated.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem normResidueSymbol_prime (𝔭₀ : HeightOneSpectrum ℤ) (h𝔭₀ : (ℓ₀ : ℤ) ∈ 𝔭₀.asIdeal)
+    (v₀ : Place ℚ) (hv₀ : v₀ = .inl (𝔭₀.toFinitePlace ℚ)) (p : ℕ) [hp : Fact p.Prime]
+    (hpℓ₀ : p ≠ ℓ₀) (hpℓ : p.Coprime (ℓ₀ ^ r)) (hp0 : (p : ℚ) ≠ 0) :
+    IdeleGroup.normResidueSymbol ℚ F (IdeleGroup.unitEmbedding ℚ (Units.mk0 (p : ℚ) hp0)) =
+      Group.Abelianization.of ((galEquivZMod (ℓ₀ ^ r) F).symm (ZMod.unitOfCoprime p hpℓ)) *
+        Group.Abelianization.map (Place.restrictGal v₀ (Place.over F v₀))
+          (Place.localSymbol v₀ (Place.over F v₀) (IdeleGroup.component ℚ v₀
+            (IdeleGroup.unitEmbedding ℚ (Units.mk0 (p : ℚ) hp0)))) := by
+  classical
+  obtain ⟨𝔭, h𝔭⟩ := HeightOneSpectrum.Rat.exists_mem_of_prime hp.out
+  have hne : v₀ ≠ Sum.inl (𝔭.toFinitePlace ℚ) := by
+    rw [hv₀]
+    intro h
+    replace h := h.symm
+    obtain rfl := HeightOneSpectrum.toFinitePlace_injective ℚ (Sum.inl_injective h)
+    have h1 : p ∣ ℓ₀ := by
+      have := (HeightOneSpectrum.Rat.asIdeal_eq_span_of_mem 𝔭 hp.out h𝔭) ▸ h𝔭₀
+      rw [Ideal.mem_span_singleton] at this
+      exact_mod_cast this
+    exact hpℓ₀ ((Nat.prime_dvd_prime_iff_eq hp.out hℓ₀.out).1 h1)
+  rw [show IdeleGroup.normResidueSymbol ℚ F (IdeleGroup.unitEmbedding ℚ (Units.mk0 (p : ℚ) hp0)) =
+      ∏ᶠ v : Place ℚ, Group.Abelianization.map (Place.restrictGal v (Place.over F v))
+        (Place.localSymbol v (Place.over F v) (IdeleGroup.component ℚ v
+          (IdeleGroup.unitEmbedding ℚ (Units.mk0 (p : ℚ) hp0)))) from rfl,
+    finprod_eq_prod_of_mulSupport_subset (s := ({v₀, Sum.inl (𝔭.toFinitePlace ℚ)} :
+      Finset (Place ℚ))) _ ?_]
+  · refine (Finset.prod_pair hne).trans ?_
+    rw [mul_comm]
+    congr 1
+    refine (Place.map_restrictGal_localSymbol_cyclotomic 𝔭 p h𝔭 hpℓ (𝔭.toFinitePlace ℚ) rfl
+      (Place.over F (.inl (𝔭.toFinitePlace ℚ))) (h := Place.liesOver_over _) _).trans ?_
+    rw [show (𝔭.toFinitePlace ℚ).ord (IdeleGroup.component ℚ (.inl (𝔭.toFinitePlace ℚ))
+        (IdeleGroup.unitEmbedding ℚ (Units.mk0 (p : ℚ) hp0))) = 1 from
+      HeightOneSpectrum.Rat.ord_toFinitePlace_prime 𝔭 hp.out h𝔭 hp0, zpow_one]
+  · refine Function.mulSupport_subset_iff'.2 fun v hv ↦ ?_
+    have hv₁ : v ≠ v₀ := fun h ↦ hv (h ▸ Finset.mem_insert_self _ _)
+    have hv₂ : v ≠ Sum.inl (𝔭.toFinitePlace ℚ) := fun h ↦
+      hv (h ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self _))
+    exact map_restrictGal_localSymbol_prime_eq_one (r := r) F 𝔭₀ h𝔭₀ hp.out 𝔭 h𝔭 hp0 v hv₂
+      (hv₀ ▸ hv₁)
+
+/-- For `F = ℚ(ζ_{ℓ₀^r})`, the idèlic symbol of `ℓ₀` is its local symbol at `ℓ₀`. (NSW (8.1.15)
+proof.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem normResidueSymbol_eq_localSymbol (𝔭₀ : HeightOneSpectrum ℤ)
+    (h𝔭₀ : (ℓ₀ : ℤ) ∈ 𝔭₀.asIdeal) (v₀ : Place ℚ) (hv₀ : v₀ = .inl (𝔭₀.toFinitePlace ℚ))
+    (hℓ0 : (ℓ₀ : ℚ) ≠ 0) :
+    IdeleGroup.normResidueSymbol ℚ F (IdeleGroup.unitEmbedding ℚ (Units.mk0 (ℓ₀ : ℚ) hℓ0)) =
+      Group.Abelianization.map (Place.restrictGal v₀ (Place.over F v₀))
+        (Place.localSymbol v₀ (Place.over F v₀) (IdeleGroup.component ℚ v₀
+          (IdeleGroup.unitEmbedding ℚ (Units.mk0 (ℓ₀ : ℚ) hℓ0)))) :=
+  finprod_eq_single _ v₀ fun v hv ↦ map_restrictGal_localSymbol_prime_eq_one (r := r) F 𝔭₀ h𝔭₀
+    hℓ₀.out 𝔭₀ h𝔭₀ hℓ0 v (hv₀ ▸ hv) (hv₀ ▸ hv)
+
+/-- For `F = ℚ(ζ_{ℓ₀^r})` and a positive integer `n` prime to `ℓ₀`, `(n, F/ℚ) = σ_n (n,
+F_w/ℚ_{ℓ₀})`: induction on the prime factorisation of `n` (`normResidueSymbol_prime`). (NSW (8.1.15)
+proof.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem normResidueSymbol_natCast (𝔭₀ : HeightOneSpectrum ℤ) (h𝔭₀ : (ℓ₀ : ℤ) ∈ 𝔭₀.asIdeal)
+    (v₀ : Place ℚ) (hv₀ : v₀ = .inl (𝔭₀.toFinitePlace ℚ)) (n : ℕ) (hn : n.Coprime ℓ₀)
+    (hn0 : (n : ℚ) ≠ 0) :
+    IdeleGroup.normResidueSymbol ℚ F (IdeleGroup.unitEmbedding ℚ (Units.mk0 (n : ℚ) hn0)) =
+      Group.Abelianization.of ((galEquivZMod (ℓ₀ ^ r) F).symm
+        (ZMod.unitOfCoprime n (Nat.Coprime.pow_right r hn))) *
+        Group.Abelianization.map (Place.restrictGal v₀ (Place.over F v₀))
+          (Place.localSymbol v₀ (Place.over F v₀) (IdeleGroup.component ℚ v₀
+            (IdeleGroup.unitEmbedding ℚ (Units.mk0 (n : ℚ) hn0)))) := by
+  induction n using Nat.recOnMul with
+  | zero => exact absurd Nat.cast_zero hn0
+  | one =>
+    have h1 : Units.mk0 ((1 : ℕ) : ℚ) hn0 = 1 := Units.ext (by simp)
+    have h2 : ZMod.unitOfCoprime 1 (Nat.Coprime.pow_right r hn) = (1 : (ZMod (ℓ₀ ^ r))ˣ) :=
+      Units.ext (by simp)
+    rw [h1, h2]
+    simp only [map_one, mul_one]
+  | prime p hp =>
+    have := Fact.mk hp
+    have hpℓ : p ≠ ℓ₀ := fun h ↦ by
+      rw [h, Nat.coprime_self] at hn
+      exact hℓ₀.out.one_lt.ne' hn
+    exact normResidueSymbol_prime F 𝔭₀ h𝔭₀ v₀ hv₀ p hpℓ _ hn0
+  | mul a b iha ihb =>
+    have ha0 : (a : ℚ) ≠ 0 := fun h ↦ hn0 (by rw [Nat.cast_mul, h, zero_mul])
+    have hb0 : (b : ℚ) ≠ 0 := fun h ↦ hn0 (by rw [Nat.cast_mul, h, mul_zero])
+    have hab : Units.mk0 ((a * b : ℕ) : ℚ) hn0 = Units.mk0 (a : ℚ) ha0 * Units.mk0 (b : ℚ) hb0 :=
+      Units.ext (by simp)
+    have hσ : ZMod.unitOfCoprime (a * b) (Nat.Coprime.pow_right r hn) =
+        ZMod.unitOfCoprime a (Nat.Coprime.pow_right r (Nat.Coprime.coprime_mul_right hn)) *
+          ZMod.unitOfCoprime b (Nat.Coprime.pow_right r (Nat.Coprime.coprime_mul_left hn)) :=
+      Units.ext (by simp)
+    rw [hab, hσ, map_mul, map_mul, iha (Nat.Coprime.coprime_mul_right hn) ha0,
+      ihb (Nat.Coprime.coprime_mul_left hn) hb0]
+    simp only [map_mul]
+    ac_rfl
+
+end IsCyclotomicExtension.Rat
+
+namespace IsCyclotomicExtension
+
+open IsGlobalField
+
+/-- The completion of `ℚ(ζ_n)` at a finite place is the cyclotomic extension `ℚ_v(ζ_n)` of `ℚ_v`:
+it is spanned by the image of a `ℚ`-basis of `ℚ(ζ_n)`
+(`HeightOneSpectrum.adicCompletion.span_range_algebraMap_eq_top`). (NSW VIII §1.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem completion {n : ℕ} [NeZero n] {M : Type} [Field M] [NumberField M]
+    [IsCyclotomicExtension {n} ℚ M] (v : IsGlobalField.FinitePlace ℚ)
+    (w : IsGlobalField.FinitePlace M) [w.LiesOver v] :
+    IsCyclotomicExtension {n} v.completion w.completion := by
+  let := IsGlobalField.FinitePlace.algebraOfLiesOver v w
+  set ζ := IsCyclotomicExtension.zeta n ℚ M
+  have hζ : IsPrimitiveRoot ζ n := IsCyclotomicExtension.zeta_spec n ℚ M
+  have hζ' : IsPrimitiveRoot (algebraMap M w.completion ζ) n :=
+    hζ.map_of_injective (algebraMap M w.completion).injective
+  rw [IsCyclotomicExtension.iff_adjoin_eq_top]
+  refine ⟨fun m hm _ ↦ ⟨_, (Set.mem_singleton_iff.1 hm) ▸ hζ'⟩, ?_⟩
+  set pb := hζ.powerBasis ℚ
+  have hspan : Submodule.span v.completion
+      (Set.range fun i ↦ algebraMap M w.completion (pb.basis i)) = ⊤ :=
+    HeightOneSpectrum.adicCompletion.span_range_algebraMap_eq_top ℚ M v.toHeightOneSpectrum
+      w.toHeightOneSpectrum pb.basis
+  refine eq_top_iff.2 fun x _ ↦ ?_
+  have hx : x ∈ Submodule.span v.completion
+      (Set.range fun i ↦ algebraMap M w.completion (pb.basis i)) := hspan ▸ Submodule.mem_top
+  refine (Submodule.span_le (p := Subalgebra.toSubmodule (Algebra.adjoin v.completion
+    {b : w.completion | ∃ m ∈ ({n} : Set ℕ), m ≠ 0 ∧ b ^ m = 1}))).2 ?_ hx
+  rintro _ ⟨i, rfl⟩
+  have h1 : algebraMap M w.completion (pb.basis i) = (algebraMap M w.completion ζ) ^ (i : ℕ) := by
+    rw [pb.basis_eq_pow, IsPrimitiveRoot.powerBasis_gen, map_pow]
+  change algebraMap M w.completion (pb.basis i) ∈ Algebra.adjoin v.completion
+    {b : w.completion | ∃ m ∈ ({n} : Set ℕ), m ≠ 0 ∧ b ^ m = 1}
+  rw [h1]
+  refine pow_mem (Algebra.subset_adjoin ?_) _
+  exact ⟨n, rfl, NeZero.ne n, hζ'.pow_eq_one⟩
+
+end IsCyclotomicExtension
+
+namespace IsCyclotomicExtension.Rat
+
+open IsGlobalField
+
+variable {ℓ₀ r : ℕ} [hℓ₀ : Fact ℓ₀.Prime] (F : Type) [Field F] [NumberField F]
+  [hF : IsCyclotomicExtension {ℓ₀ ^ r} ℚ F] [IsGalois ℚ F]
+
+include hF in
+/-- For `F = ℚ(ζ_{ℓ₀^r})` and `a = ℓ₀^j n / d`, `n, d` positive and prime to `ℓ₀`,
+`(a, F/ℚ) = σ_n σ_d⁻¹ (a, F_w/ℚ_{ℓ₀})`. (NSW (8.1.15) proof.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem normResidueSymbol_zpow_mul_div (𝔭₀ : HeightOneSpectrum ℤ)
+    (h𝔭₀ : (ℓ₀ : ℤ) ∈ 𝔭₀.asIdeal) (v₀ : Place ℚ) (hv₀ : v₀ = .inl (𝔭₀.toFinitePlace ℚ))
+    (j : ℤ) (n d : ℕ) (hn : n.Coprime ℓ₀) (hd : d.Coprime ℓ₀) (hℓ0 : (ℓ₀ : ℚ) ≠ 0)
+    (hn0 : (n : ℚ) ≠ 0) (hd0 : (d : ℚ) ≠ 0) (a : ℚˣ)
+    (ha : a = Units.mk0 (ℓ₀ : ℚ) hℓ0 ^ j * Units.mk0 (n : ℚ) hn0 * (Units.mk0 (d : ℚ) hd0)⁻¹) :
+    IdeleGroup.normResidueSymbol ℚ F (IdeleGroup.unitEmbedding ℚ a) =
+      Group.Abelianization.of ((galEquivZMod (ℓ₀ ^ r) F).symm
+        (ZMod.unitOfCoprime n (Nat.Coprime.pow_right r hn))) *
+      (Group.Abelianization.of ((galEquivZMod (ℓ₀ ^ r) F).symm
+        (ZMod.unitOfCoprime d (Nat.Coprime.pow_right r hd))))⁻¹ *
+        Group.Abelianization.map (Place.restrictGal v₀ (Place.over F v₀))
+          (Place.localSymbol v₀ (Place.over F v₀) (IdeleGroup.component ℚ v₀
+            (IdeleGroup.unitEmbedding ℚ a))) := by
+  subst ha
+  simp only [map_mul, map_zpow, map_inv]
+  rw [normResidueSymbol_eq_localSymbol (r := r) F 𝔭₀ h𝔭₀ v₀ hv₀ hℓ0,
+    normResidueSymbol_natCast (r := r) F 𝔭₀ h𝔭₀ v₀ hv₀ n hn hn0,
+    normResidueSymbol_natCast (r := r) F 𝔭₀ h𝔭₀ v₀ hv₀ d hd hd0]
+  have key {G : Type} [CommGroup G] (A B X Y Z : G) (j : ℤ) :
+      X ^ j * (A * Y) * (B * Z)⁻¹ = A * B⁻¹ * (X ^ j * Y * Z⁻¹) := by
+    rw [mul_inv]
+    simp only [mul_comm, mul_left_comm, mul_assoc]
+  exact key _ _ _ _ _ _
+
+end IsCyclotomicExtension.Rat
+
+namespace IsCyclotomicExtension.Rat
+
+open IsGlobalField
+
+/-- A local norm `ℓ^j n / d` from `ℚ_ℓ(ζ_{ℓ^s})` has `n ≡ d mod ℓ^s`
+(`Padic.mem_range_norm_cyclotomic_iff`, comparing valuations). (`thm:cyclotomic-norm-group`; the
+only ramified input of the route of gcft-267.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem dvd_sub_of_mem_range_norm {ℓ s : ℕ} [hℓ : Fact ℓ.Prime] {M : Type} [Field M]
+    [NumberField M] [IsCyclotomicExtension {ℓ ^ s} ℚ M] (𝔭 : HeightOneSpectrum ℤ)
+    (h𝔭 : (ℓ : ℤ) ∈ 𝔭.asIdeal) (v : IsGlobalField.FinitePlace ℚ) (hv : v = 𝔭.toFinitePlace ℚ)
+    (w : IsGlobalField.FinitePlace M) [w.LiesOver v] (j : ℤ) (n d : ℕ) (hn : n.Coprime ℓ)
+    (hd : d.Coprime ℓ) (hℓ0 : (ℓ : ℚ) ≠ 0) (hn0 : (n : ℚ) ≠ 0) (hd0 : (d : ℚ) ≠ 0)
+    (h : Units.map (algebraMap ℚ v.completion : ℚ →* v.completion)
+        (Units.mk0 (ℓ : ℚ) hℓ0 ^ j * Units.mk0 (n : ℚ) hn0 * (Units.mk0 (d : ℚ) hd0)⁻¹) ∈
+      (Units.map (Algebra.norm v.completion : w.completion →* v.completion)).range) :
+    (ℓ : ℤ) ^ s ∣ (n : ℤ) - d := by
+  subst hv
+  have := IsCyclotomicExtension.completion (n := ℓ ^ s) (𝔭.toFinitePlace ℚ) w
+  set V := 𝔭.valuation ℚ
+  have hval (q : ℚ) : Valued.v (algebraMap ℚ (𝔭.toFinitePlace ℚ).completion q) = V q :=
+    HeightOneSpectrum.Rat.valued_algebraMap_toFinitePlace 𝔭 q
+  -- the valuations of `ℓ`, `n`, `d`
+  have hVℓ : V (ℓ : ℚ) = WithZero.exp (-1) := by
+    have := HeightOneSpectrum.valuation_of_algebraMap (K := ℚ) 𝔭 (ℓ : ℤ)
+    rw [HeightOneSpectrum.intValuation_singleton 𝔭 (by exact_mod_cast hℓ.out.ne_zero)
+      (HeightOneSpectrum.Rat.asIdeal_eq_span_of_mem 𝔭 hℓ.out h𝔭)] at this
+    exact_mod_cast this
+  have hVnat (m : ℕ) (hm : m.Coprime ℓ) : V (m : ℚ) = 1 := by
+    have h1 := HeightOneSpectrum.valuation_of_algebraMap (K := ℚ) 𝔭 (m : ℤ)
+    have h2 : (m : ℤ) ∉ 𝔭.asIdeal := by
+      rw [HeightOneSpectrum.Rat.asIdeal_eq_span_of_mem 𝔭 hℓ.out h𝔭, Ideal.mem_span_singleton,
+        Int.natCast_dvd_natCast]
+      exact fun h ↦ (Nat.Prime.coprime_iff_not_dvd hℓ.out).1 hm.symm h
+    rw [HeightOneSpectrum.intValuation_eq_one_iff.2 h2] at h1
+    exact_mod_cast h1
+  have hvℓ : (𝔭.toFinitePlace ℚ).val.valuation (ℓ : ℚ) < 1 := by
+    rw [HeightOneSpectrum.coe_toFinitePlace,
+      HeightOneSpectrum.valuationSubringAtPrime_eq_valuationSubring]
+    refine ((Valuation.isEquiv_valuation_valuationSubring _).lt_one_iff_lt_one).1 ?_
+    rw [hVℓ]
+    exact WithZero.exp_lt_exp.2 (by norm_num)
+  obtain ⟨k, u, hu, hu1, hx⟩ :=
+    (Padic.mem_range_norm_cyclotomic_iff ℓ s _ hvℓ w.completion _).1 h
+  -- `x = ℓ^j (n/d)` in `K_v`
+  have hx' : algebraMap ℚ (𝔭.toFinitePlace ℚ).completion ((ℓ : ℚ) ^ j * n * (d : ℚ)⁻¹) =
+      (algebraMap ℚ (𝔭.toFinitePlace ℚ).completion ℓ) ^ k * u := by
+    have e : ((Units.map (algebraMap ℚ (𝔭.toFinitePlace ℚ).completion : ℚ →* _)
+        (Units.mk0 (ℓ : ℚ) hℓ0 ^ j * Units.mk0 (n : ℚ) hn0 * (Units.mk0 (d : ℚ) hd0)⁻¹) :
+          (𝔭.toFinitePlace ℚ).completionˣ) : (𝔭.toFinitePlace ℚ).completion) =
+        algebraMap ℚ (𝔭.toFinitePlace ℚ).completion ((ℓ : ℚ) ^ j * n * (d : ℚ)⁻¹) := by
+      simp only [Units.coe_map, MonoidHom.coe_ofClass, Units.val_mul, Units.val_zpow_eq_zpow_val,
+        Units.val_mk0, Units.val_inv_eq_inv_val]
+    rw [← e, hx, map_natCast]
+  have hu0 : Valued.v (u : (𝔭.toFinitePlace ℚ).completion) = 1 :=
+    (𝔭.toFinitePlace ℚ).valued_eq_one_of_mem_integers u
+      ((Submonoid.mem_units_iff _ _).1 hu).1 ((Submonoid.mem_units_iff _ _).1 hu).2
+  -- `k = j`, comparing valuations
+  have hkj : k = j := by
+    have e1 : Valued.v (algebraMap ℚ (𝔭.toFinitePlace ℚ).completion
+        ((ℓ : ℚ) ^ j * n * (d : ℚ)⁻¹)) = WithZero.exp (j • (-1 : ℤ)) := by
+      rw [hval, map_mul, map_mul, map_zpow₀, map_inv₀, hVℓ, hVnat n hn, hVnat d hd, inv_one,
+        mul_one, mul_one, WithZero.exp_zsmul]
+    have e2 : Valued.v ((algebraMap ℚ (𝔭.toFinitePlace ℚ).completion ℓ) ^ k *
+        (u : (𝔭.toFinitePlace ℚ).completion)) = WithZero.exp (k • (-1 : ℤ)) := by
+      rw [map_mul, map_zpow₀, hu0, mul_one, hval, hVℓ, WithZero.exp_zsmul]
+    have := WithZero.exp_injective (e1.symm.trans ((congrArg Valued.v hx').trans e2))
+    simp only [smul_neg, zsmul_eq_mul, mul_one, neg_inj] at this
+    exact this.symm
+  subst hkj
+  -- `u = n/d`
+  have hu' : (u : (𝔭.toFinitePlace ℚ).completion) =
+      algebraMap ℚ (𝔭.toFinitePlace ℚ).completion ((n : ℚ) * (d : ℚ)⁻¹) := by
+    have hℓk : (algebraMap ℚ (𝔭.toFinitePlace ℚ).completion ℓ) ^ k ≠ 0 :=
+      zpow_ne_zero _ ((map_ne_zero _).2 hℓ0)
+    refine mul_left_cancel₀ hℓk (hx'.symm.trans ?_)
+    simp only [map_mul, map_zpow₀, mul_assoc]
+  -- `v(n/d - 1) ≤ v(ℓ^s)`, i.e. `ℓ^s ∣ n - d`
+  rw [hu', ← map_one (algebraMap ℚ _), ← map_sub, ← map_natCast (algebraMap ℚ _) ℓ, ← map_pow,
+    hval, hval] at hu1
+  have hnd : (n : ℚ) * (d : ℚ)⁻¹ - 1 = (((n : ℤ) - d : ℤ) : ℚ) * (d : ℚ)⁻¹ := by
+    push_cast
+    field_simp
+  rw [hnd, map_mul, map_inv₀, hVnat d hd, inv_one, mul_one, map_pow, hVℓ] at hu1
+  have h3 : 𝔭.intValuation ((n : ℤ) - d) ≤ WithZero.exp (-(s : ℤ)) := by
+    rw [← HeightOneSpectrum.valuation_of_algebraMap (K := ℚ) 𝔭 ((n : ℤ) - d)]
+    convert hu1 using 1
+    rw [← WithZero.exp_nsmul]
+    congr 1
+    simp
+  have h2 := (HeightOneSpectrum.intValuation_le_pow_iff_dvd 𝔭 _ s).1 h3
+  rwa [HeightOneSpectrum.Rat.asIdeal_eq_span_of_mem 𝔭 hℓ.out h𝔭, Ideal.span_singleton_pow,
+    Ideal.span_singleton_dvd_span_singleton_iff_dvd] at h2
+
+end IsCyclotomicExtension.Rat
+
+namespace IsGlobalField
+
+variable {K L : Type} [Field K] [Field L] [Algebra K L]
+
+/-- **The local invariants of `ā ∪ δχ`** for `a ∈ Kˣ`: `χ((a, L_w/K_v)) = inv_v(ā ∪ δχ)` at every
+place `w ∣ v` (NSW (7.2.12), (8.1.11)). -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem char_localSymbol_eq_inv_localComponent_units [IsGlobalField K] [IsGlobalField L]
+    [FiniteDimensional K L] [IsGalois K L] (a₀ : Kˣ)
+    (a : (Rep.ofAlgebraAutOnUnits K L).ρ.invariants)
+    (ha : (a : Rep.ofAlgebraAutOnUnits K L) =
+      Additive.ofMul (Units.map (algebraMap K L : K →* L) a₀))
+    (χ : groupCohomology (QZMod (G := Gal(L/K))) 1) (v : Place K) (w : Place L)
+    [hw : w.LiesOver v] :
+    (hOneQModZIsoHom Gal(L/K)).hom.hom χ (Additive.ofMul (Group.Abelianization.map
+        (Place.restrictGal v w)
+        (Place.localSymbol v w (IdeleGroup.component K v (IdeleGroup.unitEmbedding K a₀))))) =
+      (QuotientAddGroup.quotientAddEquivOfEq
+          (Submodule.span_singleton_toAddSubgroup_eq_zmultiples (1 : ℚ))).symm
+        (Place.inv v w ((IdeleGroup.localComponent K L v w).hom
+          (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom
+            ((groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ a) 2).hom
+              ((hTwoZIsoHOneQModZ Gal(L/K)).inv.hom χ)))) : QModZ) := by
+  set b := (IdeleGroup.galRepInvariantsEquiv K L).symm
+    (Additive.ofMul (IdeleGroup.unitEmbedding K a₀))
+  have hb : (b : IdeleGroup.galRep K L) =
+      Additive.ofMul (IdeleGroup.map K L (IdeleGroup.unitEmbedding K a₀)) :=
+    IdeleGroup.galRepInvariantsEquiv_symm_apply K L _
+  have hab : (b : IdeleGroup.galRep K L) = Additive.ofMul
+      (IdeleGroup.unitEmbedding L (Additive.toMul (a : Rep.ofAlgebraAutOnUnits K L))) := by
+    rw [hb, ha, toMul_ofMul, IdeleGroup.map_unitEmbedding]
+  rw [IdeleClassGroup.map_shortComplex_f_map_intHomOfInvariant a b hab]
+  exact IdeleGroup.char_localSymbol_eq_inv_localComponent _ b hb χ v w
+
+/-- **The global invariant of `ā ∪ δχ`** for `a ∈ Kˣ`: `χ((a, L/K)) = inv_{L/K}(ā ∪ δχ)`.
+(NSW (8.1.11), used in (8.1.15).) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem char_normResidueSymbol_eq_inv_units [IsGlobalField K] [IsGlobalField L]
+    [FiniteDimensional K L] [IsGalois K L] (a₀ : Kˣ)
+    (a : (Rep.ofAlgebraAutOnUnits K L).ρ.invariants)
+    (ha : (a : Rep.ofAlgebraAutOnUnits K L) =
+      Additive.ofMul (Units.map (algebraMap K L : K →* L) a₀))
+    (χ : groupCohomology (QZMod (G := Gal(L/K))) 1) :
+    (hOneQModZIsoHom Gal(L/K)).hom.hom χ (Additive.ofMul
+        (IdeleGroup.normResidueSymbol K L (IdeleGroup.unitEmbedding K a₀))) =
+      (QuotientAddGroup.quotientAddEquivOfEq
+          (Submodule.span_singleton_toAddSubgroup_eq_zmultiples (1 : ℚ))).symm
+        (IdeleGroup.inv K L
+          (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom
+            ((groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ a) 2).hom
+              ((hTwoZIsoHOneQModZ Gal(L/K)).inv.hom χ))) : QModZ) := by
+  set b := (IdeleGroup.galRepInvariantsEquiv K L).symm
+    (Additive.ofMul (IdeleGroup.unitEmbedding K a₀))
+  have hb : (b : IdeleGroup.galRep K L) =
+      Additive.ofMul (IdeleGroup.map K L (IdeleGroup.unitEmbedding K a₀)) :=
+    IdeleGroup.galRepInvariantsEquiv_symm_apply K L _
+  have hab : (b : IdeleGroup.galRep K L) = Additive.ofMul
+      (IdeleGroup.unitEmbedding L (Additive.toMul (a : Rep.ofAlgebraAutOnUnits K L))) := by
+    rw [hb, ha, toMul_ofMul, IdeleGroup.map_unitEmbedding]
+  rw [IdeleClassGroup.map_shortComplex_f_map_intHomOfInvariant a b hab]
+  exact IdeleGroup.char_normResidueSymbol_eq_inv_cup K L _ b hb χ
+
+/-- The abelianisation of an injective homomorphism into a commutative group is injective. (Not in
+NSW; standard.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem _root_.Group.Abelianization.map_injective_of_injective {H G : Type*} [Group H] [Group G]
+    [IsMulCommutative G] (f : H →* G) (hf : Function.Injective f) :
+    Function.Injective (Group.Abelianization.map f) := by
+  intro x y hxy
+  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
+  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
+  have e : (Group.Abelianization.equivOfIsMulCommutative (H := G)) (f a) =
+      Group.Abelianization.equivOfIsMulCommutative (f b) := hxy
+  rw [hf (Group.Abelianization.equivOfIsMulCommutative.injective e)]
+
+end IsGlobalField
+
+namespace ClassFieldTheory
+
+/-- Every element of `(1/n)ℤ/ℤ` is killed by `n`. (Not in NSW; standard.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem nsmul_eq_zero_of_mem_cyclicTarget {n : ℕ} {x : QModZ} (hx : x ∈ cyclicTarget n) :
+    n • x = 0 := by
+  obtain ⟨k, rfl⟩ := hx
+  rw [smul_comm, cyclicGen, qmod, ← map_nsmul]
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp
+  · have h1 : qmodHom 1 = 0 :=
+      (QuotientAddGroup.eq_zero_iff _).2 (AddSubgroup.mem_zmultiples 1)
+    rw [nsmul_eq_mul, mul_one_div_cancel (by exact_mod_cast hn), h1, smul_zero]
+
+/-- An element killed by two coprime integers is zero. (Not in NSW; standard.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem eq_zero_of_nsmul_eq_zero_of_coprime {G : Type*} [AddMonoid G] {x : G} {m n : ℕ}
+    (hmn : m.Coprime n) (hm : m • x = 0) (hn : n • x = 0) : x = 0 :=
+  AddMonoid.addOrderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left
+    (addOrderOf_dvd_of_nsmul_eq_zero hm) hmn) (addOrderOf_dvd_of_nsmul_eq_zero hn))
+
+end ClassFieldTheory
+
+/-- A positive rational is `ℓ ^ j n / d` with `n, d` positive integers prime to the prime `ℓ`. (Not
+in NSW; elementary.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.exists_eq_zpow_mul_div {ℓ : ℕ} (hℓ : ℓ.Prime) (a : ℚˣ) (ha : 0 < (a : ℚ)) :
+    ∃ (j : ℤ) (n d : ℕ), n.Coprime ℓ ∧ d.Coprime ℓ ∧ ∃ (hn0 : (n : ℚ) ≠ 0)
+      (hd0 : (d : ℚ) ≠ 0),
+      a = Units.mk0 (ℓ : ℚ) (by exact_mod_cast hℓ.ne_zero) ^ j * Units.mk0 (n : ℚ) hn0 *
+        (Units.mk0 (d : ℚ) hd0)⁻¹ := by
+  have hnum : 0 < (a : ℚ).num := Rat.num_pos.2 ha
+  obtain ⟨e₁, n, hn, hnum'⟩ := Nat.exists_eq_pow_mul_and_not_dvd
+    (Int.natAbs_pos.2 hnum.ne').ne' ℓ hℓ.ne_one
+  obtain ⟨e₂, d, hd, hden'⟩ := Nat.exists_eq_pow_mul_and_not_dvd
+    (a : ℚ).den_nz ℓ hℓ.ne_one
+  have hn0 : (n : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (by
+    rintro rfl
+    rw [mul_zero, Int.natAbs_eq_zero] at hnum'
+    exact hnum.ne' hnum')
+  have hd0 : (d : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (by
+    rintro rfl
+    rw [mul_zero] at hden'
+    exact (a : ℚ).den_nz hden')
+  refine ⟨(e₁ : ℤ) - e₂, n, d, (Nat.Prime.coprime_iff_not_dvd hℓ).2 hn |>.symm,
+    (Nat.Prime.coprime_iff_not_dvd hℓ).2 hd |>.symm, hn0, hd0, Units.ext ?_⟩
+  have hℓ0 : (ℓ : ℚ) ≠ 0 := by exact_mod_cast hℓ.ne_zero
+  simp only [Units.val_mul, Units.val_zpow_eq_zpow_val, Units.val_mk0, Units.val_inv_eq_inv_val]
+  rw [← Rat.num_div_den (a : ℚ), zpow_sub₀ hℓ0, zpow_natCast, zpow_natCast]
+  have h1 : ((a : ℚ).num : ℚ) = ((ℓ ^ e₁ * n : ℕ) : ℚ) := by
+    rw [← hnum']
+    have : ((a : ℚ).num.natAbs : ℤ) = (a : ℚ).num := Int.natAbs_of_nonneg hnum.le
+    exact (congrArg (Int.cast : ℤ → ℚ) this).symm.trans (Int.cast_natCast _)
+  have h2 : ((a : ℚ).den : ℚ) = ((ℓ ^ e₂ * d : ℕ) : ℚ) := by
+    rw [← hden']
+  rw [h1, h2]
+  push_cast
+  field_simp
+
+namespace IsGlobalField
+
+variable {K L : Type} [Field K] [Field L] [Algebra K L]
+
+/-- For `χ` faithful, a vanishing local invariant of `ā ∪ δχ` forces a trivial local symbol of `a`
+at every place over `v` (`char_localSymbol_eq_inv_localComponent_units`, and `Gal(L_w/K_v)ᵃᵇ` embeds
+into `Gal(L/K)ᵃᵇ` for abelian `L / K`). (NSW (8.1.15) proof.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem localSymbol_eq_one_of_inv_eq_zero [IsGlobalField K] [IsGlobalField L]
+    [FiniteDimensional K L] [IsGalois K L] [IsMulCommutative Gal(L/K)]
+    (χ : groupCohomology (QZMod (G := Gal(L/K))) 1)
+    (hχ : Function.Injective ((hOneQModZIsoHom Gal(L/K)).hom.hom χ)) (a₀ : Kˣ)
+    (a : (Rep.ofAlgebraAutOnUnits K L).ρ.invariants)
+    (ha : (a : Rep.ofAlgebraAutOnUnits K L) =
+      Additive.ofMul (Units.map (algebraMap K L : K →* L) a₀))
+    (v : Place K) (w : Place L) [w.LiesOver v]
+    (h : (Place.inv v (Place.over L v) ((IdeleGroup.localComponent K L v (Place.over L v)).hom
+          (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom
+            ((groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ a) 2).hom
+              ((hTwoZIsoHOneQModZ Gal(L/K)).inv.hom χ)))) : QModZ) = 0) :
+    Place.localSymbol v w (IdeleGroup.component K v (IdeleGroup.unitEmbedding K a₀)) = 1 := by
+  have h' := (IdeleGroup.inv_localComponent_eq v (Place.over L v) w _).trans h
+  have hc := char_localSymbol_eq_inv_localComponent_units a₀ a ha χ v w
+  rw [h', map_zero] at hc
+  have h1 := hχ (hc.trans (map_zero _).symm)
+  have h2 : Group.Abelianization.map (Place.restrictGal v w)
+      (Place.localSymbol v w (IdeleGroup.component K v (IdeleGroup.unitEmbedding K a₀))) = 1 :=
+    congrArg Additive.toMul h1
+  exact Group.Abelianization.map_injective_of_injective _ (Place.restrictGal_injective v w)
+    (h2.trans (map_one _).symm)
+
+end IsGlobalField
+
+namespace IsGlobalField.Place
+
+/-- At an infinite place of a totally complex `M / ℚ`, a trivial local symbol of `a ∈ ℚˣ` forces
+`a > 0`. (NSW (7.2.17).) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem pos_of_localSymbol_eq_one {M : Type} [Field M] [NumberField M] [IsGalois ℚ M]
+    [NumberField.IsTotallyComplex M] (v : Place ℚ) (hv : ¬ v.IsFinite) (w : Place M)
+    [h : w.LiesOver v] (a₀ : ℚˣ)
+    (h1 : localSymbol v w (IdeleGroup.component ℚ v (IdeleGroup.unitEmbedding ℚ a₀)) = 1) :
+    0 < (a₀ : ℚ) := by
+  obtain ⟨rfl⟩ := h
+  rw [localSymbol_comap] at h1
+  rcases w with w | w
+  · exact (hv rfl).elim
+  · rw [localSymbolComap_inr_apply] at h1
+    let := AbsoluteValue.Completion.algebraOfLiesOver (w.comap (algebraMap ℚ M)).val w.val
+    have hram : w.IsRamified ℚ := InfinitePlace.isRamified_iff.2
+      ⟨NumberField.IsTotallyComplex.isComplex w,
+        Subsingleton.elim Rat.infinitePlace (w.comap (algebraMap ℚ M)) ▸ Rat.isReal_infinitePlace⟩
+    set y : ((w.comap (algebraMap ℚ M)).Completion)ˣ :=
+      IdeleGroup.component ℚ (Place.comap ℚ (.inr w)) (IdeleGroup.unitEmbedding ℚ a₀)
+    have := InfinitePlace.finiteDimensional_completion_of_liesOver (w.comap (algebraMap ℚ M)) w
+    have := isMulCommutative_of_natCard_le_two
+      (InfinitePlace.natCard_algEquiv_completion_le_two (w.comap (algebraMap ℚ M)) w)
+    have h2 : InfinitePlace.normResidueMulEquiv (w.comap (algebraMap ℚ M)) w
+        (QuotientGroup.mk y) = 1 :=
+      Group.Abelianization.equivOfIsMulCommutative.injective (h1.trans (map_one _).symm)
+    have h3 := (InfinitePlace.IsRamified.normResidueMulEquiv_mk_eq_one_iff hram y).1 h2
+    have hy : (y : (w.comap (algebraMap ℚ M)).Completion) = ((a₀ : ℚ) : _) :=
+      (congrArg Units.val (IdeleGroup.component_unitEmbedding (Place.comap ℚ (.inr w)) a₀)).trans
+        ((Units.coe_map _ a₀).trans (eq_ratCast (algebraMap ℚ _) _))
+    rw [hy, map_ratCast] at h3
+    exact_mod_cast h3
+
+end IsGlobalField.Place
+
+open IsGlobalField in
+/-- **The reciprocity law for a cyclic `ℚ(ζ_{ℓ^s})`, for classes with trivial invariants at `ℓ` and
+`∞`** (Step 2 of the route of gcft-267): `γ = ā ∪ δχ` (periodicity), the vanishing invariants at `∞`
+and `ℓ` give `a > 0` and `a ∈ N(ℚ_ℓ(ζ_{ℓ^s})ˣ)`, i.e. `a = ℓ^j n/d` with `n ≡ d mod ℓ^s`
+(`thm:cyclotomic-norm-group`), so `(a, M/ℚ) = σ_n σ_d⁻¹ = 1` and `inv(γ) = χ((a, M/ℚ)) = 0`. (NSW
+(8.1.15) proof, case `k = ℚ`; deviation: the ramified local symbol at `ℓ` is never evaluated.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.inv_eq_zero_of_isCyclotomicExtension {ℓ s : ℕ} [hℓp : Fact ℓ.Prime] (hs : 2 < ℓ ^ s)
+    (M : Type) [Field M] [NumberField M] [IsCyclotomicExtension {ℓ ^ s} ℚ M] [IsGalois ℚ M]
+    [IsCyclic Gal(M/ℚ)] (𝔭 : HeightOneSpectrum ℤ) (h𝔭 : (ℓ : ℤ) ∈ 𝔭.asIdeal) (v₀ : Place ℚ)
+    (hv₀ : v₀ = .inl (𝔭.toFinitePlace ℚ)) (vinf : Place ℚ) (hvinf : ¬ vinf.IsFinite)
+    (γ : groupCohomology (Rep.ofAlgebraAutOnUnits ℚ M) 2)
+    (h₀ : (Place.inv v₀ (Place.over M v₀) ((IdeleGroup.localComponent ℚ M v₀ (Place.over M v₀)).hom
+      (((groupCohomology.functor ℤ Gal(M/ℚ) 2).map (IdeleClassGroup.shortComplex ℚ M).f).hom
+        γ)) : QModZ) = 0)
+    (hinf : (Place.inv vinf (Place.over M vinf) ((IdeleGroup.localComponent ℚ M vinf
+      (Place.over M vinf)).hom (((groupCohomology.functor ℤ Gal(M/ℚ) 2).map
+        (IdeleClassGroup.shortComplex ℚ M).f).hom γ)) : QModZ) = 0) :
+    (IdeleGroup.inv ℚ M (((groupCohomology.functor ℤ Gal(M/ℚ) 2).map
+      (IdeleClassGroup.shortComplex ℚ M).f).hom γ) : QModZ) = 0 := by
+  have : NeZero (ℓ ^ s) := ⟨pow_ne_zero _ hℓp.out.ne_zero⟩
+  have : IsMulCommutative Gal(M/ℚ) := ⟨⟨fun a b ↦
+    (IsCyclotomicExtension.Rat.galEquivZMod (ℓ ^ s) M).injective (by
+      rw [map_mul, map_mul, mul_comm])⟩⟩
+  have : NumberField.IsTotallyComplex M := IsCyclotomicExtension.Rat.isTotallyComplex M hs
+  -- periodicity: `γ = a ∪ δχ` with `χ` faithful and `a ∈ ℚˣ`
+  obtain ⟨χ, hχ, hper⟩ := groupCohomology.exists_forall_eq_map_intHomOfInvariant_of_isCyclic
+    Gal(M/ℚ)
+  obtain ⟨a, rfl⟩ := hper _ γ
+  obtain ⟨b, hb⟩ := (IsGalois.mem_range_algebraMap_iff_fixed
+    ((Additive.toMul (a : Rep.ofAlgebraAutOnUnits ℚ M) : Mˣ) : M)).2 fun σ ↦
+      congrArg (fun u : Additive Mˣ ↦ ((Additive.toMul u : Mˣ) : M)) (a.property σ)
+  have hb0 : b ≠ 0 := by
+    rintro rfl
+    rw [map_zero] at hb
+    exact (Additive.toMul (a : Rep.ofAlgebraAutOnUnits ℚ M)).ne_zero hb.symm
+  set a₀ := Units.mk0 b hb0
+  have ha : (a : Rep.ofAlgebraAutOnUnits ℚ M) =
+      Additive.ofMul (Units.map (algebraMap ℚ M : ℚ →* M) a₀) :=
+    Additive.toMul.injective (Units.ext hb.symm)
+  -- the local symbols of `a₀` at `ℓ` and at `∞` are trivial
+  have hs₀ (w : Place M) [hw : w.LiesOver v₀] :
+      Place.localSymbol v₀ w (IdeleGroup.component ℚ v₀ (IdeleGroup.unitEmbedding ℚ a₀)) = 1 :=
+    localSymbol_eq_one_of_inv_eq_zero χ hχ a₀ a ha v₀ w h₀
+  have hsinf (w : Place M) [w.LiesOver vinf] :
+      Place.localSymbol vinf w (IdeleGroup.component ℚ vinf (IdeleGroup.unitEmbedding ℚ a₀)) = 1 :=
+    localSymbol_eq_one_of_inv_eq_zero χ hχ a₀ a ha vinf w hinf
+  -- so `a₀ > 0`, `a₀ = ℓ ^ j n / d`
+  have hpos := Place.pos_of_localSymbol_eq_one vinf hvinf (Place.over M vinf) a₀ (hsinf _)
+  obtain ⟨j, n, d, hn, hd, hn0, hd0, hdecomp⟩ := Rat.exists_eq_zpow_mul_div hℓp.out a₀ hpos
+  -- the local norm condition at a place over `ℓ`: `n ≡ d mod ℓ ^ s`
+  have hdvd : (ℓ : ℤ) ^ s ∣ (n : ℤ) - d := by
+    obtain ⟨u, hu⟩ := FinitePlace.exists_comap_eq (L := M) (𝔭.toFinitePlace ℚ)
+    have hv : v₀ = Place.comap ℚ (Sum.inl u : Place M) := by rw [hv₀, ← hu]; rfl
+    subst hv
+    have h1 := (Place.localSymbol_eq_one_iff_mem_range_norm (Place.comap ℚ (Sum.inl u : Place M))
+      rfl (Sum.inl u) (h := Place.liesOver_comap _) _).1
+      (hs₀ (Sum.inl u) (hw := Place.liesOver_comap _))
+    rw [hdecomp] at h1
+    exact IsCyclotomicExtension.Rat.dvd_sub_of_mem_range_norm 𝔭 h𝔭 (u.comap ℚ) hu u j n d hn hd
+      (by exact_mod_cast hℓp.out.ne_zero) hn0 hd0 h1
+  -- the idèlic symbol of `a₀`: `σ_n σ_d⁻¹ = 1`
+  have hσ : ZMod.unitOfCoprime n (Nat.Coprime.pow_right s hn) =
+      ZMod.unitOfCoprime d (Nat.Coprime.pow_right s hd) := by
+    refine Units.ext ?_
+    rw [ZMod.coe_unitOfCoprime, ZMod.coe_unitOfCoprime]
+    have h1 := (ZMod.intCast_eq_intCast_iff_dvd_sub (n : ℤ) (d : ℤ) (ℓ ^ s)).2
+      (by exact_mod_cast dvd_sub_comm.1 hdvd)
+    exact_mod_cast h1
+  have hN : IdeleGroup.normResidueSymbol ℚ M (IdeleGroup.unitEmbedding ℚ a₀) = 1 := by
+    rw [IsCyclotomicExtension.Rat.normResidueSymbol_zpow_mul_div (r := s) M 𝔭 h𝔭 v₀ hv₀ j n d hn
+      hd (by exact_mod_cast hℓp.out.ne_zero) hn0 hd0 a₀ hdecomp, hσ, mul_inv_cancel, one_mul,
+      hs₀ (Place.over M v₀), map_one]
+  -- the global invariant
+  have hg := char_normResidueSymbol_eq_inv_units a₀ a ha χ
+  rw [hN, ofMul_one, map_zero] at hg
+  exact (AddEquiv.map_eq_zero_iff _).1 hg.symm
+
+namespace IsGlobalField
+
+/-- Inflation preserves the local invariants of a global class. (NSW (8.1.10).) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem inv_localComponent_galoisUnitsMap_inf (K L L' : Type) [Field K] [Field L] [Field L']
+    [Algebra K L] [Algebra L L'] [Algebra K L'] [IsScalarTower K L L'] [IsGlobalField K]
+    [IsGlobalField L] [IsGlobalField L'] [FiniteDimensional K L] [IsGalois K L]
+    [FiniteDimensional K L'] [IsGalois K L'] [FiniteDimensional L L']
+    (x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) (v : Place K) :
+    (Place.inv v (Place.over L' v) ((IdeleGroup.localComponent K L' v (Place.over L' v)).hom
+        (((groupCohomology.functor ℤ Gal(L'/K) 2).map (IdeleClassGroup.shortComplex K L').f).hom
+          ((groupCohomology.galoisUnitsMap K K L L' 2).hom x))) : QModZ) =
+      Place.inv v (Place.over L v) ((IdeleGroup.localComponent K L v (Place.over L v)).hom
+        (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom
+          x)) := by
+  rw [IdeleClassGroup.map_shortComplex_f_galoisUnitsMap K K L L' x]
+  exact IdeleGroup.inv_localComponent_inf K L v _
+
+/-- Inflation preserves the idèlic invariant of a global class. (NSW (8.1.10).) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem inv_galoisUnitsMap_inf (K L L' : Type) [Field K] [Field L] [Field L']
+    [Algebra K L] [Algebra L L'] [Algebra K L'] [IsScalarTower K L L'] [IsGlobalField K]
+    [IsGlobalField L] [IsGlobalField L'] [FiniteDimensional K L] [IsGalois K L]
+    [FiniteDimensional K L'] [IsGalois K L'] [FiniteDimensional L L']
+    (x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) :
+    (IdeleGroup.inv K L' (((groupCohomology.functor ℤ Gal(L'/K) 2).map
+        (IdeleClassGroup.shortComplex K L').f).hom
+          ((groupCohomology.galoisUnitsMap K K L L' 2).hom x)) : QModZ) =
+      IdeleGroup.inv K L (((groupCohomology.functor ℤ Gal(L/K) 2).map
+        (IdeleClassGroup.shortComplex K L).f).hom x) := by
+  rw [IdeleClassGroup.map_shortComplex_f_galoisUnitsMap K K L L' x]
+  exact IdeleGroup.inv_inf K L _
+
+/-- Restriction multiplies the local invariants of a global class by the local degrees. (NSW
+(8.1.10).) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem inv_localComponent_galoisUnitsMap_res (K K' L : Type) [Field K] [Field K'] [Field L]
+    [Algebra K K'] [Algebra K' L] [Algebra K L] [IsScalarTower K K' L] [IsGlobalField K]
+    [IsGlobalField K'] [IsGlobalField L] [FiniteDimensional K K'] [FiniteDimensional K L]
+    [IsGalois K L] [FiniteDimensional K' L] [IsGalois K' L]
+    (x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) (v' : Place K') :
+    (Place.inv v' (Place.over L v') ((IdeleGroup.localComponent K' L v' (Place.over L v')).hom
+        (((groupCohomology.functor ℤ Gal(L/K') 2).map (IdeleClassGroup.shortComplex K' L).f).hom
+          ((groupCohomology.galoisUnitsMap K K' L L 2).hom x))) : QModZ) =
+      v'.localDegree K • (Place.inv (v'.comap K) (Place.over L (v'.comap K))
+        ((IdeleGroup.localComponent K L (v'.comap K) (Place.over L (v'.comap K))).hom
+          (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom
+            x)) : QModZ) := by
+  rw [IdeleClassGroup.map_shortComplex_f_galoisUnitsMap K K' L L x]
+  exact IdeleGroup.inv_localComponent_res K L v' _
+
+end IsGlobalField
+
+namespace IsGlobalField
+
+/-- A class of `Br(L|K)` whose restriction to `M` has trivial local invariants comes from
+`Br(M|K)`: the restriction vanishes by the Hasse principle, and degree-two inflation-restriction
+for units (local-cft's `groupCohomology.range_galoisUnitsMap_two_eq_ker`). (NSW (8.1.14)(i).) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem exists_galoisUnitsMap_eq_of_smul_inv_eq_zero (K M L : Type) [Field K] [Field M]
+    [Field L] [Algebra K M] [Algebra M L] [Algebra K L] [IsScalarTower K M L] [IsGlobalField K]
+    [IsGlobalField M] [IsGlobalField L] [FiniteDimensional K M] [IsGalois K M]
+    [FiniteDimensional K L] [IsGalois K L] [FiniteDimensional M L] [IsGalois M L]
+    (x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2)
+    (h : ∀ v' : Place M, v'.localDegree K • (Place.inv (v'.comap K) (Place.over L (v'.comap K))
+      ((IdeleGroup.localComponent K L (v'.comap K) (Place.over L (v'.comap K))).hom
+        (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom
+          x)) : QModZ) = 0) :
+    ∃ y : groupCohomology (Rep.ofAlgebraAutOnUnits K M) 2,
+      (groupCohomology.galoisUnitsMap K K M L 2).hom y = x := by
+  have hres : (groupCohomology.galoisUnitsMap K M L L 2).hom x = 0 :=
+    eq_zero_of_forall_inv_localComponent_eq_zero M L _ fun v' ↦
+      (inv_localComponent_galoisUnitsMap_res K M L x v').trans (h v')
+  have hmem : x ∈ LinearMap.ker (groupCohomology.galoisUnitsMap K M L L 2).hom := hres
+  rw [← groupCohomology.range_galoisUnitsMap_two_eq_ker K M L] at hmem
+  exact hmem
+
+end IsGlobalField
+
+namespace IsGlobalField
+
+/-- An `ℓ`-primary local invariant at an infinite place vanishes for `ℓ` odd: it is also
+`2`-torsion. (NSW (8.1.15) proof.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem inv_localComponent_eq_zero_of_not_isFinite {K L : Type} [Field K] [Field L]
+    [Algebra K L] [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] {ℓ e : ℕ}
+    (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (c : groupCohomology (IdeleGroup.galRep K L) 2) (v : Place K)
+    (hv : ¬ v.IsFinite)
+    (htor : ℓ ^ e • (Place.inv v (Place.over L v)
+      ((IdeleGroup.localComponent K L v (Place.over L v)).hom c) : QModZ) = 0) :
+    (Place.inv v (Place.over L v) ((IdeleGroup.localComponent K L v (Place.over L v)).hom c) :
+      QModZ) = 0 := by
+  have hw : Place.over L v ∈ infinitePlaces L := by
+    have h := (Place.liesOver_over (L := L) v).comap_eq
+    rcases hov : Place.over L v with w | w
+    · rw [hov] at h
+      exact (hv (h ▸ (show (Place.comap K (Sum.inl w : Place L)).isLeft = true from rfl))).elim
+    · exact ⟨w, rfl⟩
+  have hle := Place.finrank_completion_le_two_of_mem_infinitePlaces v (Place.over L v) hw
+  have hpos : 0 < Module.finrank v.completion (Place.over L v).completion := Module.finrank_pos
+  have h2 (n : ℕ) (h1 : n ≤ 2) (h0 : 0 < n) : n ∣ 2 := by
+    interval_cases n <;> norm_num
+  have hdvd := h2 _ hle hpos
+  have key {n : ℕ} (x : cyclicTarget n) (hn : n ∣ 2) (hx : ℓ ^ e • (x : QModZ) = 0) :
+      (x : QModZ) = 0 := by
+    obtain ⟨c, hc⟩ := hn
+    refine ClassFieldTheory.eq_zero_of_nsmul_eq_zero_of_coprime (Nat.Coprime.pow_right e
+      ((Nat.coprime_primes Nat.prime_two hℓ).2 hℓ2.symm)) ?_ hx
+    rw [hc, mul_nsmul, ClassFieldTheory.nsmul_eq_zero_of_mem_cyclicTarget x.property, smul_zero]
+  exact key _ hdvd htor
+
+end IsGlobalField
+
+namespace IsGlobalField
+
+/-- Descent of a class to a subfield `M` of a common extension, with the same local and global
+invariants, when the local degrees of `M` kill its invariants. (NSW (8.1.14)(i), (8.1.10).) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem exists_inv_eq_of_smul_inv_eq_zero (K N M N' : Type) [Field K] [Field N] [Field M]
+    [Field N'] [Algebra K N] [Algebra K M] [Algebra K N'] [Algebra N N'] [Algebra M N']
+    [IsScalarTower K N N'] [IsScalarTower K M N'] [IsGlobalField K] [IsGlobalField N]
+    [IsGlobalField M] [IsGlobalField N'] [FiniteDimensional K N] [IsGalois K N]
+    [FiniteDimensional K M] [IsGalois K M] [FiniteDimensional K N'] [IsGalois K N']
+    [FiniteDimensional N N'] [FiniteDimensional M N'] [IsGalois M N']
+    (α : groupCohomology (Rep.ofAlgebraAutOnUnits K N) 2)
+    (hdeg : ∀ u : Place M, u.localDegree K • (Place.inv (u.comap K) (Place.over N (u.comap K))
+      ((IdeleGroup.localComponent K N (u.comap K) (Place.over N (u.comap K))).hom
+        (((groupCohomology.functor ℤ Gal(N/K) 2).map (IdeleClassGroup.shortComplex K N).f).hom
+          α)) : QModZ) = 0) :
+    ∃ γ : groupCohomology (Rep.ofAlgebraAutOnUnits K M) 2,
+      (∀ v : Place K, (Place.inv v (Place.over M v) ((IdeleGroup.localComponent K M v
+        (Place.over M v)).hom (((groupCohomology.functor ℤ Gal(M/K) 2).map
+          (IdeleClassGroup.shortComplex K M).f).hom γ)) : QModZ) =
+        Place.inv v (Place.over N v) ((IdeleGroup.localComponent K N v (Place.over N v)).hom
+          (((groupCohomology.functor ℤ Gal(N/K) 2).map (IdeleClassGroup.shortComplex K N).f).hom
+            α))) ∧
+      (IdeleGroup.inv K M (((groupCohomology.functor ℤ Gal(M/K) 2).map
+        (IdeleClassGroup.shortComplex K M).f).hom γ) : QModZ) =
+        IdeleGroup.inv K N (((groupCohomology.functor ℤ Gal(N/K) 2).map
+          (IdeleClassGroup.shortComplex K N).f).hom α) := by
+  obtain ⟨γ, hγ⟩ := exists_galoisUnitsMap_eq_of_smul_inv_eq_zero K M N'
+    ((groupCohomology.galoisUnitsMap K K N N' 2).hom α) fun u ↦ by
+      rw [inv_localComponent_galoisUnitsMap_inf K N N' α (u.comap K)]
+      exact hdeg u
+  refine ⟨γ, fun v ↦ ?_, ?_⟩
+  · rw [← inv_localComponent_galoisUnitsMap_inf K M N' γ v, hγ,
+      inv_localComponent_galoisUnitsMap_inf K N N' α v]
+  · rw [← inv_galoisUnitsMap_inf K M N' γ, hγ, inv_galoisUnitsMap_inf K N N' α]
+
+end IsGlobalField
+
+/-- A compositum of a finite Galois `L / ℚ` with a cyclotomic field `ℚ(ζ_m)`, as abstract fields
+(intermediate fields of `ℚˢᵉᵖ`). (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.exists_isCyclotomicExtension_compositum (L : Type) [Field L] [Algebra ℚ L]
+    [FiniteDimensional ℚ L] [IsGalois ℚ L] (m : ℕ) [NeZero m] :
+    ∃ (M N : Type) (_ : Field M) (_ : Field N) (_ : Algebra ℚ M) (_ : Algebra ℚ N)
+      (_ : Algebra L N) (_ : Algebra M N) (_ : IsScalarTower ℚ L N) (_ : IsScalarTower ℚ M N)
+      (_ : FiniteDimensional ℚ N) (_ : IsGalois ℚ N), IsCyclotomicExtension {m} ℚ M := by
+  let ι : L →ₐ[ℚ] SeparableClosure ℚ := IsSepClosed.lift
+  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot (SeparableClosure ℚ) m
+  let e : L ≃ₐ[ℚ] ι.fieldRange := AlgEquiv.ofInjectiveField ι
+  have : IsGalois ℚ ι.fieldRange := IsGalois.of_algEquiv e
+  have : FiniteDimensional ℚ ι.fieldRange := e.toLinearEquiv.finiteDimensional
+  have : IsCyclotomicExtension {m} ℚ (IntermediateField.adjoin ℚ {ζ}) :=
+    hζ.intermediateField_adjoin_isCyclotomicExtension ℚ
+  have : FiniteDimensional ℚ (IntermediateField.adjoin ℚ {ζ}) :=
+    IsCyclotomicExtension.finiteDimensional {m} ℚ _
+  have : IsGalois ℚ (IntermediateField.adjoin ℚ {ζ}) := IsCyclotomicExtension.isGalois {m} ℚ _
+  let N := ι.fieldRange ⊔ IntermediateField.adjoin ℚ {ζ}
+  let iL : Algebra L N := ((IntermediateField.inclusion le_sup_left).toRingHom.comp
+    e.toRingHom).toAlgebra
+  let iM : Algebra (IntermediateField.adjoin ℚ {ζ}) N :=
+    (IntermediateField.inclusion le_sup_right).toAlgebra
+  exact ⟨IntermediateField.adjoin ℚ {ζ}, N, inferInstance, inferInstance, inferInstance,
+    inferInstance, iL, iM, .of_algebraMap_eq fun x ↦ Subtype.ext (ι.commutes x).symm,
+    .of_algebraMap_eq fun _ ↦ rfl, IntermediateField.finiteDimensional_sup _ _, inferInstance,
+    inferInstance⟩
+
+open IsGlobalField in
+/-- A uniform bound `#κ(v) ^ ℓ ^ e ≤ ℓ ^ (k + 1)`, `k ≥ e + 1`, at the finite places of a finite
+set. (Not in NSW; bookkeeping for `NumberField.pow_dvd_localDegree_of_isPrimitiveRoot`.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.exists_card_pow_le (S : Set (Place ℚ)) (hS : S.Finite) (ℓ e : ℕ) (hℓ : 1 < ℓ) :
+    ∃ k : ℕ, e + 1 ≤ k ∧ ∀ v : IsGlobalField.FinitePlace ℚ, Sum.inl v ∈ S →
+      Nat.card (IsLocalRing.ResidueField v.val) ^ ℓ ^ e ≤ ℓ ^ (k + 1) := by
+  classical
+  let g : Place ℚ → ℕ := Sum.elim (fun v : IsGlobalField.FinitePlace ℚ ↦
+    Nat.card (IsLocalRing.ResidueField v.val) ^ ℓ ^ e) (fun _ ↦ 0)
+  refine ⟨e + 1 + ∑ v ∈ hS.toFinset, g v + 2, by omega, fun v hv ↦ ?_⟩
+  have h : g (Sum.inl v) ≤ ∑ v ∈ hS.toFinset, g v :=
+    Finset.single_le_sum (f := g) (fun _ _ ↦ Nat.zero_le _) (hS.mem_toFinset.2 hv)
+  have h' : e + 1 + ∑ v ∈ hS.toFinset, g v + 2 + 1 <
+      ℓ ^ (e + 1 + ∑ v ∈ hS.toFinset, g v + 2 + 1) := Nat.lt_pow_self hℓ
+  have h'' : g (Sum.inl v) = Nat.card (IsLocalRing.ResidueField v.val) ^ ℓ ^ e := rfl
+  omega
+
+open IsGlobalField in
+/-- The local degrees of `ℚ(ζ_{ℓ^{k+1}})` kill the `ℓ ^ e`-primary invariants of a class at the
+places of its support, for `k` large (`NumberField.pow_dvd_localDegree_of_isPrimitiveRoot`).
+(NSW (8.1.9).) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.localDegree_smul_inv_eq_zero (N : Type) [Field N] [Algebra ℚ N] [IsGlobalField N]
+    [FiniteDimensional ℚ N] [IsGalois ℚ N] {ℓ e k : ℕ} [hℓp : Fact ℓ.Prime]
+    (M : Type) [Field M] [NumberField M] [IsCyclotomicExtension {ℓ ^ (k + 1)} ℚ M]
+    (c : groupCohomology (IdeleGroup.galRep ℚ N) 2)
+    (htor : ∀ v : Place ℚ, ℓ ^ e • (Place.inv v (Place.over N v)
+      ((IdeleGroup.localComponent ℚ N v (Place.over N v)).hom c) : QModZ) = 0)
+    (hinf : ∀ v : Place ℚ, ¬ v.IsFinite → (Place.inv v (Place.over N v)
+      ((IdeleGroup.localComponent ℚ N v (Place.over N v)).hom c) : QModZ) = 0)
+    (hk : e + 1 ≤ k)
+    (hq : ∀ (v : Place ℚ) (v' : IsGlobalField.FinitePlace ℚ), v = .inl v' →
+      (Place.inv v (Place.over N v) ((IdeleGroup.localComponent ℚ N v (Place.over N v)).hom c) :
+        QModZ) ≠ 0 → Nat.card (IsLocalRing.ResidueField v'.val) ^ ℓ ^ e ≤ ℓ ^ (k + 1))
+    (u : Place M) :
+    u.localDegree ℚ • (Place.inv (u.comap ℚ) (Place.over N (u.comap ℚ))
+      ((IdeleGroup.localComponent ℚ N (u.comap ℚ) (Place.over N (u.comap ℚ))).hom c) :
+        QModZ) = 0 := by
+  have : NeZero (ℓ ^ (k + 1)) := ⟨pow_ne_zero _ hℓp.out.ne_zero⟩
+  by_cases h0 : (Place.inv (u.comap ℚ) (Place.over N (u.comap ℚ))
+      ((IdeleGroup.localComponent ℚ N (u.comap ℚ) (Place.over N (u.comap ℚ))).hom c) :
+        QModZ) = 0
+  · rw [h0, smul_zero]
+  rcases u with u | u
+  · obtain ⟨d, hd⟩ := NumberField.pow_dvd_localDegree_of_isPrimitiveRoot (K := ℚ)
+      (IsCyclotomicExtension.zeta_spec (ℓ ^ (k + 1)) ℚ M) u
+      (by rw [Module.finrank_self]; omega) (hq _ (u.comap ℚ) rfl h0)
+    rw [hd, mul_nsmul, htor, smul_zero]
+  · exact (h0 (hinf _ fun h ↦ by simp [Place.IsFinite, Place.comap] at h)).elim
+
+open IsGlobalField in
+/-- **Step 2, `ℓ` odd** (route of gcft-267): an `ℓ`-primary class with no invariant at `ℓ` is split
+by `ℚ(ζ_{ℓ^{k+1}})` for `k` large, descends to it, and `Rat.inv_eq_zero_of_isCyclotomicExtension`
+applies. (NSW (8.1.15) proof, after its reduction to `k = ℚ`.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.inv_eq_zero_of_odd (N : Type) [Field N] [Algebra ℚ N] [IsGlobalField N]
+    [FiniteDimensional ℚ N] [IsGalois ℚ N] {ℓ e : ℕ} [hℓp : Fact ℓ.Prime] (hℓ2 : ℓ ≠ 2)
+    (𝔭 : HeightOneSpectrum ℤ) (h𝔭 : (ℓ : ℤ) ∈ 𝔭.asIdeal) (v₀ : Place ℚ)
+    (hv₀ : v₀ = .inl (𝔭.toFinitePlace ℚ)) (α : groupCohomology (Rep.ofAlgebraAutOnUnits ℚ N) 2)
+    (htor : ∀ v : Place ℚ, ℓ ^ e • (Place.inv v (Place.over N v)
+      ((IdeleGroup.localComponent ℚ N v (Place.over N v)).hom
+        (((groupCohomology.functor ℤ Gal(N/ℚ) 2).map (IdeleClassGroup.shortComplex ℚ N).f).hom
+          α)) : QModZ) = 0)
+    (hv₀0 : (Place.inv v₀ (Place.over N v₀)
+      ((IdeleGroup.localComponent ℚ N v₀ (Place.over N v₀)).hom
+        (((groupCohomology.functor ℤ Gal(N/ℚ) 2).map (IdeleClassGroup.shortComplex ℚ N).f).hom
+          α)) : QModZ) = 0) :
+    (IdeleGroup.inv ℚ N (((groupCohomology.functor ℤ Gal(N/ℚ) 2).map
+      (IdeleClassGroup.shortComplex ℚ N).f).hom α) : QModZ) = 0 := by
+  have hinf (v : Place ℚ) (hv : ¬ v.IsFinite) := inv_localComponent_eq_zero_of_not_isFinite
+    hℓp.out hℓ2 _ v hv (htor v)
+  -- a bound `k` for the residue fields at the support of the invariants
+  obtain ⟨k, hk, hq⟩ := Rat.exists_card_pow_le {v : Place ℚ | (Place.inv v (Place.over N v)
+      ((IdeleGroup.localComponent ℚ N v (Place.over N v)).hom
+        (((groupCohomology.functor ℤ Gal(N/ℚ) 2).map (IdeleClassGroup.shortComplex ℚ N).f).hom
+          α)) : QModZ) ≠ 0} ((IdeleGroup.finite_setOf_localComponent_ne_zero
+    ℚ N (((groupCohomology.functor ℤ Gal(N/ℚ) 2).map (IdeleClassGroup.shortComplex ℚ N).f).hom
+      α)).subset fun v hv h ↦ hv (by rw [h, map_zero, ZeroMemClass.coe_zero])) ℓ e
+    hℓp.out.one_lt
+  -- `M = ℚ(ζ_{ℓ ^ (k + 1)})`, cyclic over `ℚ`, and a compositum `N'` of `N` and `M`
+  have : NeZero (ℓ ^ (k + 1)) := ⟨pow_ne_zero _ hℓp.out.ne_zero⟩
+  obtain ⟨M, N', _, _, iM, _, _, _, _, _, _, _, _⟩ :=
+    Rat.exists_isCyclotomicExtension_compositum N (ℓ ^ (k + 1))
+  obtain ⟨hcz⟩ : Nonempty (CharZero M) := ⟨charZero_of_injective_algebraMap
+    (algebraMap ℚ M).injective⟩
+  obtain rfl : iM = @DivisionRing.toRatAlgebra M _ hcz := Subsingleton.elim _ _
+  have : FiniteDimensional ℚ M := IsCyclotomicExtension.finiteDimensional {ℓ ^ (k + 1)} ℚ M
+  have : IsGalois ℚ M := IsCyclotomicExtension.isGalois {ℓ ^ (k + 1)} ℚ M
+  have : NumberField M := NumberField.of_module_finite ℚ M
+  have : NumberField N' := NumberField.of_module_finite ℚ N'
+  have : FiniteDimensional N N' := Module.Finite.of_restrictScalars_finite ℚ N N'
+  have : FiniteDimensional M N' := Module.Finite.of_restrictScalars_finite ℚ M N'
+  have : IsGalois M N' := IsGalois.tower_top_of_isGalois ℚ M N'
+  have := ZMod.isCyclic_units_of_prime_pow ℓ hℓp.out hℓ2 (k + 1)
+  have : IsCyclic Gal(M/ℚ) := isCyclic_of_injective _
+    ((IsCyclotomicExtension.zeta_spec (ℓ ^ (k + 1)) ℚ M).autToPow_injective ℚ)
+  -- `α` descends to `M`, with the same invariants
+  obtain ⟨γ, hγloc, hγ⟩ := exists_inv_eq_of_smul_inv_eq_zero ℚ N M N' α
+    (Rat.localDegree_smul_inv_eq_zero N M _ htor hinf hk fun v v' hv h ↦ hq v' (hv ▸ h))
+  -- the reciprocity law for the cyclic `M`
+  have hℓ3 : 2 < ℓ ^ (k + 1) := by
+    have h3 : 3 ≤ ℓ := by have := hℓp.out.two_le; omega
+    calc 2 < 3 := by norm_num
+      _ ≤ ℓ := h3
+      _ = ℓ ^ 1 := (pow_one ℓ).symm
+      _ ≤ ℓ ^ (k + 1) := Nat.pow_le_pow_right hℓp.out.pos (by omega)
+  rw [← hγ]
+  exact Rat.inv_eq_zero_of_isCyclotomicExtension hℓ3 M 𝔭 h𝔭 v₀ hv₀ (.inr Rat.infinitePlace)
+    (fun h ↦ by simp [Place.IsFinite] at h) γ ((hγloc v₀).trans hv₀0)
+    ((hγloc _).trans (hinf _ fun h ↦ by simp [Place.IsFinite] at h))
+
+/-- A prime `q` modulo which the prime `ℓ` has order exactly `ℓ ^ k`, `k ≥ 1`: a prime factor of
+`Φ_{ℓ^k}(ℓ)` (`q ≠ ℓ` as `Φ_{ℓ^k}(ℓ) ≡ 1 mod ℓ`). (Not in NSW; elementary.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Nat.exists_prime_orderOf_eq_pow {ℓ : ℕ} (hℓ : ℓ.Prime) {k : ℕ} (hk : 0 < k) :
+    ∃ q : ℕ, q.Prime ∧ ∃ h : ℓ.Coprime q, orderOf (ZMod.unitOfCoprime ℓ h) = ℓ ^ k := by
+  have h1 : 1 < ℓ ^ k := Nat.one_lt_pow hk.ne' hℓ.one_lt
+  have hlt := Polynomial.sub_one_lt_natAbs_cyclotomic_eval (q := ℓ) h1 hℓ.ne_one
+  have hne : ((Polynomial.cyclotomic (ℓ ^ k) ℤ).eval (ℓ : ℤ)).natAbs ≠ 1 := by
+    have := hℓ.two_le
+    omega
+  obtain ⟨q, hq, hqd⟩ := Nat.exists_prime_and_dvd hne
+  have : Fact q.Prime := ⟨hq⟩
+  -- `ℓ` is a root of `Φ_{ℓ^k}` modulo `q`
+  have hroot : (Polynomial.cyclotomic (ℓ ^ k) (ZMod q)).IsRoot (ℓ : ZMod q) := by
+    set z : ℤ := (Polynomial.cyclotomic (ℓ ^ k) ℤ).eval (ℓ : ℤ) with hz
+    have h2 : (z : ZMod q) = 0 :=
+      (ZMod.intCast_zmod_eq_zero_iff_dvd _ q).2 (Int.natCast_dvd.2 hqd)
+    have h3 := Polynomial.cyclotomic.eval_apply (ℓ : ℤ) (ℓ ^ k) (Int.castRingHom (ZMod q))
+    rw [eq_intCast, Int.cast_natCast] at h3
+    rw [Polynomial.IsRoot.def, h3]
+    exact h2
+  -- `q ≠ ℓ`: `Φ_{ℓ^k}(ℓ) ≡ Φ_{ℓ^k}(0) = 1 mod ℓ`
+  have hqℓ : ¬ q ∣ ℓ := by
+    intro hd
+    obtain rfl := (Nat.prime_dvd_prime_iff_eq hq hℓ).1 hd
+    have h0 : (q : ZMod q) = 0 := ZMod.natCast_self q
+    rw [Polynomial.IsRoot.def, h0, ← Polynomial.coeff_zero_eq_eval_zero,
+      Polynomial.cyclotomic_coeff_zero _ h1] at hroot
+    exact one_ne_zero hroot
+  have hcop : ℓ.Coprime q := (Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd hq).2 hqℓ))
+  have : NeZero ((ℓ ^ k : ℕ) : ZMod q) := ⟨by
+    rw [Nat.cast_pow, ne_eq, pow_eq_zero_iff hk.ne', ZMod.natCast_eq_zero_iff]
+    exact hqℓ⟩
+  have hprim := (Polynomial.isRoot_cyclotomic_iff (R := ZMod q)).1 hroot
+  refine ⟨q, hq, hcop, ?_⟩
+  rw [← orderOf_units, ZMod.coe_unitOfCoprime, ← hprim.eq_orderOf]
+
+/-- A positive `b` prime to `ℓ` with `ℓ b ≡ 1 mod q`. (Not in NSW; elementary.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Nat.exists_mul_modEq_one {ℓ q : ℕ} (hℓ : ℓ.Prime) (hq : q.Prime) (h : ℓ.Coprime q) :
+    ∃ b : ℕ, 0 < b ∧ ¬ ℓ ∣ b ∧ (q : ℤ) ∣ (ℓ * b : ℤ) - 1 := by
+  have : Fact q.Prime := ⟨hq⟩
+  set b₀ := ((ZMod.unitOfCoprime ℓ h)⁻¹ : (ZMod q)ˣ).val.val with hb₀
+  have hb₀q : ((ℓ * b₀ : ℕ) : ZMod q) = 1 := by
+    rw [Nat.cast_mul, hb₀, ZMod.natCast_val, ZMod.cast_id', id, ← ZMod.coe_unitOfCoprime ℓ h,
+      ← Units.val_mul, mul_inv_cancel, Units.val_one]
+  have hdvd (b : ℕ) (hb : (b : ZMod q) = b₀) : (q : ℤ) ∣ (ℓ * b : ℤ) - 1 := by
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+    push_cast
+    rw [hb, ← Nat.cast_mul, hb₀q, sub_self]
+  by_cases hℓb : ℓ ∣ b₀
+  · refine ⟨b₀ + q, by have := hq.pos; omega, fun hd ↦ ?_, hdvd _ (by simp)⟩
+    exact (Nat.Prime.coprime_iff_not_dvd hℓ).1 h ((Nat.dvd_add_right hℓb).1 hd)
+  · have hb0 : b₀ ≠ 0 := by
+      rintro h0
+      rw [h0, mul_zero, Nat.cast_zero] at hb₀q
+      exact zero_ne_one hb₀q
+    exact ⟨b₀, Nat.pos_of_ne_zero hb0, hℓb, hdvd _ rfl⟩
+
+namespace IsCyclotomicExtension.Rat
+
+open IsGlobalField
+
+/-- A positive integer `A ≡ 1 mod q ^ s` is a local norm from `ℚ_q(ζ_{q^s})`
+(`Padic.mem_range_norm_cyclotomic_iff`). (`thm:cyclotomic-norm-group`.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem mem_range_norm_of_dvd_sub_one {q s : ℕ} [hq : Fact q.Prime] {M : Type} [Field M]
+    [NumberField M] [IsCyclotomicExtension {q ^ s} ℚ M] (𝔭 : HeightOneSpectrum ℤ)
+    (h𝔭 : (q : ℤ) ∈ 𝔭.asIdeal) (v : IsGlobalField.FinitePlace ℚ) (hv : v = 𝔭.toFinitePlace ℚ)
+    (w : IsGlobalField.FinitePlace M) [w.LiesOver v] (hs : s ≠ 0) (A : ℕ) (hA0 : (A : ℚ) ≠ 0)
+    (hA : (q : ℤ) ^ s ∣ (A : ℤ) - 1) :
+    Units.map (algebraMap ℚ v.completion : ℚ →* v.completion) (Units.mk0 (A : ℚ) hA0) ∈
+      (Units.map (Algebra.norm v.completion : w.completion →* v.completion)).range := by
+  subst hv
+  have := IsCyclotomicExtension.completion (n := q ^ s) (𝔭.toFinitePlace ℚ) w
+  set V := 𝔭.valuation ℚ
+  have hval (x : ℚ) : Valued.v (algebraMap ℚ (𝔭.toFinitePlace ℚ).completion x) = V x :=
+    HeightOneSpectrum.Rat.valued_algebraMap_toFinitePlace 𝔭 x
+  have hVq : V (q : ℚ) = WithZero.exp (-1) := by
+    have := HeightOneSpectrum.valuation_of_algebraMap (K := ℚ) 𝔭 (q : ℤ)
+    rw [HeightOneSpectrum.intValuation_singleton 𝔭 (by exact_mod_cast hq.out.ne_zero)
+      (HeightOneSpectrum.Rat.asIdeal_eq_span_of_mem 𝔭 hq.out h𝔭)] at this
+    exact_mod_cast this
+  have hvq : (𝔭.toFinitePlace ℚ).val.valuation (q : ℚ) < 1 := by
+    rw [HeightOneSpectrum.coe_toFinitePlace,
+      HeightOneSpectrum.valuationSubringAtPrime_eq_valuationSubring]
+    refine ((Valuation.isEquiv_valuation_valuationSubring _).lt_one_iff_lt_one).1 ?_
+    rw [hVq]
+    exact WithZero.exp_lt_exp.2 (by norm_num)
+  -- `A` is a unit at `q`: `q ∤ A`
+  have hAq : (A : ℤ) ∉ 𝔭.asIdeal := by
+    rw [HeightOneSpectrum.Rat.asIdeal_eq_span_of_mem 𝔭 hq.out h𝔭, Ideal.mem_span_singleton]
+    intro hd
+    have h1 : (q : ℤ) ∣ (A : ℤ) - 1 := (dvd_pow_self _ hs).trans hA
+    have h2 : (q : ℤ) ∣ 1 := by
+      have := dvd_sub hd h1
+      rwa [sub_sub_cancel] at this
+    exact hq.out.one_lt.ne' (by exact_mod_cast Int.eq_one_of_dvd_one (by positivity) h2)
+  obtain ⟨h1, h2⟩ := HeightOneSpectrum.Rat.mem_toFinitePlace_of_not_mem 𝔭 hAq
+  refine (Padic.mem_range_norm_cyclotomic_iff q s _ hvq w.completion _).2
+    ⟨0, Units.map (algebraMap ℚ (𝔭.toFinitePlace ℚ).completion : ℚ →* _) (Units.mk0 (A : ℚ) hA0),
+      ?_, ?_, by simp⟩
+  · rw [Submonoid.mem_units_iff]
+    refine ⟨(IsGlobalField.FinitePlace.algebraMap_mem_integers_iff _ _).2 (by simp), ?_⟩
+    rw [← map_inv, Units.coe_map, MonoidHom.coe_ofClass, Units.val_inv_eq_inv_val,
+      Units.val_mk0]
+    exact (IsGlobalField.FinitePlace.algebraMap_mem_integers_iff _ _).2 (by simpa using h2)
+  · rw [Units.coe_map, MonoidHom.coe_ofClass, Units.val_mk0, ← map_one (algebraMap ℚ _),
+      ← map_sub, ← map_natCast (algebraMap ℚ _) q, ← map_pow, hval, hval, map_pow, hVq,
+      show (A : ℚ) - 1 = (((A : ℤ) - 1 : ℤ) : ℚ) by push_cast; ring]
+    have h3 : 𝔭.intValuation ((A : ℤ) - 1) ≤ WithZero.exp (-(s : ℤ)) := by
+      rw [HeightOneSpectrum.intValuation_le_pow_iff_dvd,
+        HeightOneSpectrum.Rat.asIdeal_eq_span_of_mem 𝔭 hq.out h𝔭, Ideal.span_singleton_pow,
+        Ideal.span_singleton_dvd_span_singleton_iff_dvd]
+      exact hA
+    rw [← HeightOneSpectrum.valuation_of_algebraMap (K := ℚ) 𝔭 ((A : ℤ) - 1)] at h3
+    convert h3 using 1
+    rw [← WithZero.exp_nsmul]
+    congr 1
+    simp
+
+end IsCyclotomicExtension.Rat
+
+namespace IsGlobalField
+
+variable {K L : Type} [Field K] [Field L] [Algebra K L]
+
+/-- The local symbol of a global unit, read in `Gal(L/K)ᵃᵇ`, does not depend on the place `w ∣ v`:
+characters see it through the local invariants (`inv_localComponent_eq`). (NSW VIII §1.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem map_restrictGal_localSymbol_eq [IsGlobalField K] [IsGlobalField L]
+    [FiniteDimensional K L] [IsGalois K L] (a₀ : Kˣ) (v : Place K) (w w' : Place L)
+    [hw : w.LiesOver v] [hw' : w'.LiesOver v] :
+    Group.Abelianization.map (Place.restrictGal v w)
+        (Place.localSymbol v w (IdeleGroup.component K v (IdeleGroup.unitEmbedding K a₀))) =
+      Group.Abelianization.map (Place.restrictGal v w')
+        (Place.localSymbol v w' (IdeleGroup.component K v (IdeleGroup.unitEmbedding K a₀))) := by
+  let a : (Rep.ofAlgebraAutOnUnits K L).ρ.invariants :=
+    ⟨Additive.ofMul (Units.map (algebraMap K L : K →* L) a₀),
+      fun σ ↦ Additive.toMul.injective <| Units.ext <| σ.commutes _⟩
+  refine Additive.ofMul.injective (TateCohomology.eq_of_hOneQModZIsoHom_apply_eq fun χ ↦ ?_)
+  rw [char_localSymbol_eq_inv_localComponent_units a₀ a rfl χ v w,
+    char_localSymbol_eq_inv_localComponent_units a₀ a rfl χ v w']
+  exact congrArg _ (IdeleGroup.inv_localComponent_eq v w' w _)
+
+end IsGlobalField
+
+namespace IsCyclotomicExtension.Rat
+
+open IsGlobalField
+
+/-- For `F = ℚ(ζ_q)` and a positive integer `A ≡ 1 mod q`, `(A, F/ℚ) = σ_A = 1`: the local symbol at
+`q` is trivial, `A` being a local norm. (NSW (8.1.15) proof.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem normResidueSymbol_eq_one_of_dvd_sub_one {q : ℕ} [hq : Fact q.Prime] (F : Type)
+    [Field F] [NumberField F] [IsCyclotomicExtension {q ^ 1} ℚ F] [IsGalois ℚ F]
+    (𝔭 : HeightOneSpectrum ℤ) (h𝔭 : (q : ℤ) ∈ 𝔭.asIdeal) (A : ℕ) (hA0 : (A : ℚ) ≠ 0)
+    (hA : (q : ℤ) ∣ (A : ℤ) - 1) :
+    IdeleGroup.normResidueSymbol ℚ F (IdeleGroup.unitEmbedding ℚ (Units.mk0 (A : ℚ) hA0)) =
+      1 := by
+  have hAq : A.Coprime q := by
+    refine (Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd hq.out).2 fun hd ↦ ?_))
+    have h1 : (q : ℤ) ∣ 1 := by
+      have := dvd_sub (Int.natCast_dvd_natCast.2 hd) hA
+      rwa [sub_sub_cancel] at this
+    exact hq.out.one_lt.ne' (by exact_mod_cast Int.eq_one_of_dvd_one (by positivity) h1)
+  obtain ⟨v₀, hv₀⟩ : ∃ v₀ : Place ℚ, v₀ = .inl (𝔭.toFinitePlace ℚ) := ⟨_, rfl⟩
+  rw [normResidueSymbol_natCast (r := 1) F 𝔭 h𝔭 v₀ hv₀ A hAq hA0]
+  -- `σ_A = 1`
+  have hσ : ZMod.unitOfCoprime A (Nat.Coprime.pow_right 1 hAq) = 1 := by
+    refine Units.ext ?_
+    rw [ZMod.coe_unitOfCoprime, Units.val_one, ← Int.cast_natCast (R := ZMod (q ^ 1)),
+      ← sub_eq_zero, ← Int.cast_one, ← Int.cast_sub, ZMod.intCast_zmod_eq_zero_iff_dvd]
+    simpa using hA
+  -- the local symbol at `q` is trivial: `A` is a local norm
+  obtain ⟨u, hu⟩ := FinitePlace.exists_comap_eq (L := F) (𝔭.toFinitePlace ℚ)
+  have hv : v₀ = Place.comap ℚ (Sum.inl u : Place F) := by rw [hv₀, ← hu]; rfl
+  subst hv
+  have h1 := (Place.localSymbol_eq_one_iff_mem_range_norm (Place.comap ℚ (Sum.inl u : Place F))
+    rfl (Sum.inl u) (h := Place.liesOver_comap _) _).2
+    (mem_range_norm_of_dvd_sub_one 𝔭 h𝔭 (u.comap ℚ) hu u one_ne_zero A hA0 (by simpa using hA))
+  rw [hσ, map_one, map_one, one_mul, map_restrictGal_localSymbol_eq _ _ _ (Sum.inl u)
+    (hw' := Place.liesOver_comap _)]
+  exact (congrArg _ h1).trans (map_one _)
+
+end IsCyclotomicExtension.Rat
+
+namespace ClassFieldTheory
+
+/-- An element of `ℚ/ℤ` killed by `n ≠ 0` lies in `(1/n)ℤ/ℤ`. (Not in NSW; standard.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem mem_cyclicTarget_of_nsmul_eq_zero {n : ℕ} (hn : n ≠ 0) {x : QModZ}
+    (hx : n • x = 0) : x ∈ cyclicTarget n := by
+  induction x using QuotientAddGroup.induction_on with
+  | H q =>
+  rw [← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff,
+    AddSubgroup.mem_zmultiples_iff] at hx
+  obtain ⟨k, hk⟩ := hx
+  rw [cyclicTarget, AddSubgroup.mem_zmultiples_iff]
+  refine ⟨k, ?_⟩
+  rw [cyclicGen, qmod, qmodHom, QuotientAddGroup.mk'_apply, ← QuotientAddGroup.mk_zsmul]
+  congr 1
+  rw [zsmul_eq_mul, mul_one, nsmul_eq_mul] at hk
+  rw [zsmul_eq_mul, hk]
+  field_simp
+
+/-- An element of order `n` of `ℚ/ℤ` generates its `n`-torsion `(1/n)ℤ/ℤ`. (Not in NSW.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem exists_zsmul_eq_of_addOrderOf_eq {t s : QModZ} {n : ℕ} (hn : n ≠ 0)
+    (ht : addOrderOf t = n) (hs : n • s = 0) : ∃ c : ℤ, c • t = s := by
+  have htn : t ∈ cyclicTarget n :=
+    mem_cyclicTarget_of_nsmul_eq_zero hn (ht ▸ addOrderOf_nsmul_eq_zero t)
+  have hle : AddSubgroup.zmultiples t ≤ cyclicTarget n :=
+    (AddSubgroup.zmultiples_le_of_mem htn)
+  have hcard : Nat.card (cyclicTarget n) = n :=
+    (Nat.card_congr (cyclicTargetAddEquivZMod hn).toEquiv).trans (Nat.card_zmod n)
+  have : Finite (cyclicTarget n) := Nat.finite_of_card_ne_zero (by rw [hcard]; exact hn)
+  have heq : AddSubgroup.zmultiples t = cyclicTarget n :=
+    AddSubgroup.eq_of_le_of_card_ge hle (by rw [hcard, Nat.card_zmultiples, ht])
+  exact AddSubgroup.mem_zmultiples_iff.1 (heq ▸ mem_cyclicTarget_of_nsmul_eq_zero hn hs)
+
+end ClassFieldTheory
+
+namespace IsDedekindDomain.HeightOneSpectrum
+
+/-- The `𝔭`-adic valuation of a prime `p ∈ 𝔭` is `exp (-1)`. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.valuation_natCast_prime (𝔭 : HeightOneSpectrum ℤ) {p : ℕ} (hp : p.Prime)
+    (h : (p : ℤ) ∈ 𝔭.asIdeal) : 𝔭.valuation ℚ (p : ℚ) = WithZero.exp (-1) := by
+  have := HeightOneSpectrum.valuation_of_algebraMap (K := ℚ) 𝔭 (p : ℤ)
+  rw [HeightOneSpectrum.intValuation_singleton 𝔭 (by exact_mod_cast hp.ne_zero)
+    (Rat.asIdeal_eq_span_of_mem 𝔭 hp h)] at this
+  exact_mod_cast this
+
+/-- The `𝔭`-adic valuation of an integer prime to `p ∈ 𝔭` is `1`. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.valuation_natCast_of_coprime (𝔭 : HeightOneSpectrum ℤ) {p : ℕ} (hp : p.Prime)
+    (h : (p : ℤ) ∈ 𝔭.asIdeal) {m : ℕ} (hm : m.Coprime p) : 𝔭.valuation ℚ (m : ℚ) = 1 := by
+  have h1 := HeightOneSpectrum.valuation_of_algebraMap (K := ℚ) 𝔭 (m : ℤ)
+  have h2 : (m : ℤ) ∉ 𝔭.asIdeal := by
+    rw [Rat.asIdeal_eq_span_of_mem 𝔭 hp h, Ideal.mem_span_singleton, Int.natCast_dvd_natCast]
+    exact fun h ↦ (Nat.Prime.coprime_iff_not_dvd hp).1 hm.symm h
+  rw [HeightOneSpectrum.intValuation_eq_one_iff.2 h2] at h1
+  exact_mod_cast h1
+
+end IsDedekindDomain.HeightOneSpectrum
+
+open IsGlobalField in
+/-- **The correction class** (Step 1 of the route of gcft-267): for `F = ℚ(ζ_q)` with `ℓ` of order
+`ℓ ^ k` modulo `q` and `ℓ b ≡ 1 mod q`, the class `β = (ℓb)‾ ∪ δχ` has `∑_v inv_v(β) = 0` (all its
+local symbols are Frobenius values or trivial, `normResidueSymbol_eq_one_of_dvd_sub_one`) and an
+invariant `χ(σ_ℓ)` of order `ℓ ^ k` at the unramified `ℓ`. (NSW (8.1.15) proof; deviation of
+gcft-267.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.exists_inv_eq_zero_addOrderOf_eq {ℓ q k : ℕ} [hℓp : Fact ℓ.Prime] [hqp : Fact q.Prime]
+    (hcop : ℓ.Coprime q) (hord : orderOf (ZMod.unitOfCoprime ℓ hcop) = ℓ ^ k) (b : ℕ)
+    (hb0 : 0 < b) (hℓb : ¬ ℓ ∣ b) (hqb : (q : ℤ) ∣ (ℓ * b : ℤ) - 1) (F : Type) [Field F]
+    [NumberField F] [IsCyclotomicExtension {q ^ 1} ℚ F] [IsGalois ℚ F] [IsCyclic Gal(F/ℚ)]
+    (𝔭 : HeightOneSpectrum ℤ) (h𝔭 : (ℓ : ℤ) ∈ 𝔭.asIdeal) (v₀ : Place ℚ)
+    (hv₀ : v₀ = .inl (𝔭.toFinitePlace ℚ)) :
+    ∃ y : groupCohomology (Rep.ofAlgebraAutOnUnits ℚ F) 2,
+      (IdeleGroup.inv ℚ F (((groupCohomology.functor ℤ Gal(F/ℚ) 2).map
+        (IdeleClassGroup.shortComplex ℚ F).f).hom y) : QModZ) = 0 ∧
+      addOrderOf (Place.inv v₀ (Place.over F v₀) ((IdeleGroup.localComponent ℚ F v₀
+        (Place.over F v₀)).hom (((groupCohomology.functor ℤ Gal(F/ℚ) 2).map
+          (IdeleClassGroup.shortComplex ℚ F).f).hom y)) : QModZ) = ℓ ^ k := by
+  have : IsMulCommutative Gal(F/ℚ) := ⟨⟨fun a b ↦
+    (IsCyclotomicExtension.Rat.galEquivZMod (q ^ 1) F).injective (by
+      rw [map_mul, map_mul, mul_comm])⟩⟩
+  obtain ⟨χ, hχ, -⟩ := groupCohomology.exists_forall_eq_map_intHomOfInvariant_of_isCyclic
+    Gal(F/ℚ)
+  have hA0 : ((ℓ * b : ℕ) : ℚ) ≠ 0 := by
+    have := hℓp.out.pos
+    positivity
+  let a : (Rep.ofAlgebraAutOnUnits ℚ F).ρ.invariants :=
+    ⟨Additive.ofMul (Units.map (algebraMap ℚ F : ℚ →* F) (Units.mk0 _ hA0)),
+      fun σ ↦ Additive.toMul.injective <| Units.ext <| σ.commutes _⟩
+  refine ⟨(groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ a) 2).hom
+    ((TateCohomology.hTwoZIsoHOneQModZ _).inv.hom χ), ?_, ?_⟩
+  · -- `∑_v inv_v = χ((ℓb, F/ℚ)) = 0`, as `ℓb ≡ 1 mod q`
+    obtain ⟨𝔮, h𝔮⟩ := HeightOneSpectrum.Rat.exists_mem_of_prime hqp.out
+    have hg := char_normResidueSymbol_eq_inv_units (Units.mk0 _ hA0) a rfl χ
+    rw [IsCyclotomicExtension.Rat.normResidueSymbol_eq_one_of_dvd_sub_one F 𝔮 h𝔮 _ hA0
+      (by push_cast; exact hqb), ofMul_one, map_zero] at hg
+    exact (AddEquiv.map_eq_zero_iff _).1 hg.symm
+  · -- `inv_ℓ = χ(σ_ℓ)`, the local symbol at the unramified `ℓ` being the Frobenius
+    subst hv₀
+    have hcop' : ℓ.Coprime (q ^ 1) := by rw [pow_one]; exact hcop
+    have hloc := char_localSymbol_eq_inv_localComponent_units (Units.mk0 _ hA0) a rfl χ
+      (.inl (𝔭.toFinitePlace ℚ)) (Place.over F (.inl (𝔭.toFinitePlace ℚ)))
+      (hw := Place.liesOver_over _)
+    rw [Place.map_restrictGal_localSymbol_cyclotomic 𝔭 ℓ h𝔭 hcop' (𝔭.toFinitePlace ℚ) rfl
+      _ (h := Place.liesOver_over _)] at hloc
+    -- `v_ℓ(ℓ b) = 1`
+    have hord1 : (𝔭.toFinitePlace ℚ).ord (IdeleGroup.component ℚ (.inl (𝔭.toFinitePlace ℚ))
+        (IdeleGroup.unitEmbedding ℚ (Units.mk0 _ hA0))) = 1 := by
+      have h1 := HeightOneSpectrum.Rat.ord_toFinitePlace 𝔭 (Units.mk0 _ hA0)
+      have hV : 𝔭.valuation ℚ ((ℓ * b : ℕ) : ℚ) = WithZero.exp (-1) := by
+        rw [Nat.cast_mul, map_mul, HeightOneSpectrum.Rat.valuation_natCast_prime 𝔭 hℓp.out h𝔭,
+          HeightOneSpectrum.Rat.valuation_natCast_of_coprime 𝔭 hℓp.out h𝔭
+            ((Nat.Prime.coprime_iff_not_dvd hℓp.out).2 hℓb).symm, mul_one]
+      rw [Units.val_mk0, hV, WithZero.log_exp, neg_neg] at h1
+      exact h1
+    rw [hord1, zpow_one] at hloc
+    -- the order of `χ(σ_ℓ)` is the order `ℓ ^ k` of `ℓ` modulo `q`
+    have hord' : ∀ (m : ℕ) (_ : m = q) (h : ℓ.Coprime m),
+        orderOf (ZMod.unitOfCoprime ℓ h : (ZMod m)ˣ) = ℓ ^ k := by
+      rintro m rfl h
+      exact hord
+    refine (AddEquiv.addOrderOf_eq (QuotientAddGroup.quotientAddEquivOfEq
+      (Submodule.span_singleton_toAddSubgroup_eq_zmultiples (1 : ℚ))).symm _).symm.trans
+        ((congrArg addOrderOf hloc.symm).trans ?_)
+    refine (addOrderOf_injective ((TateCohomology.hOneQModZIsoHom Gal(F/ℚ)).hom.hom
+      χ).toAddMonoidHom hχ _).trans ?_
+    rw [addOrderOf_ofMul_eq_orderOf]
+    refine (MulEquiv.orderOf_eq (Group.Abelianization.equivOfIsMulCommutative (H := Gal(F/ℚ)))
+      _).trans ?_
+    rw [MulEquiv.orderOf_eq, hord' _ (pow_one q) hcop']
+
+namespace IsGlobalField
+
+variable (K L : Type) [Field K] [Field L] [Algebra K L] [IsGlobalField K] [IsGlobalField L]
+  [FiniteDimensional K L] [IsGalois K L]
+
+/-- The local invariants are additive in the class. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem inv_localComponent_zsmul (c : ℤ) (x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2)
+    (v : Place K) :
+    (Place.inv v (Place.over L v) ((IdeleGroup.localComponent K L v (Place.over L v)).hom
+      (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom
+        (c • x))) : QModZ) =
+      c • (Place.inv v (Place.over L v) ((IdeleGroup.localComponent K L v (Place.over L v)).hom
+        (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom
+          x)) : QModZ) := by
+  have key (z : groupCohomology (IdeleGroup.galRep K L) 2) :
+      (Place.inv v (Place.over L v) ((IdeleGroup.localComponent K L v (Place.over L v)).hom
+        (c • z)) : QModZ) = c • (Place.inv v (Place.over L v)
+          ((IdeleGroup.localComponent K L v (Place.over L v)).hom z) : QModZ) := by
+    rw [map_zsmul, map_zsmul, AddSubgroup.coe_zsmul]
+  exact (congrArg (fun z : groupCohomology (IdeleGroup.galRep K L) 2 ↦
+    (Place.inv v (Place.over L v) ((IdeleGroup.localComponent K L v (Place.over L v)).hom z) :
+      QModZ)) (map_zsmul ((groupCohomology.functor ℤ Gal(L/K) 2).map
+        (IdeleClassGroup.shortComplex K L).f).hom c x)).trans (key _)
+
+/-- The idèlic invariant is additive in the class. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem inv_zsmul (c : ℤ) (x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) :
+    (IdeleGroup.inv K L (((groupCohomology.functor ℤ Gal(L/K) 2).map
+      (IdeleClassGroup.shortComplex K L).f).hom (c • x)) : QModZ) =
+      c • (IdeleGroup.inv K L (((groupCohomology.functor ℤ Gal(L/K) 2).map
+        (IdeleClassGroup.shortComplex K L).f).hom x) : QModZ) := by
+  have key (z : groupCohomology (IdeleGroup.galRep K L) 2) :
+      (IdeleGroup.inv K L (c • z) : QModZ) = c • (IdeleGroup.inv K L z : QModZ) := by
+    rw [map_zsmul, AddSubgroup.coe_zsmul]
+  exact (congrArg (fun z : groupCohomology (IdeleGroup.galRep K L) 2 ↦
+    (IdeleGroup.inv K L z : QModZ)) (map_zsmul ((groupCohomology.functor ℤ Gal(L/K) 2).map
+        (IdeleClassGroup.shortComplex K L).f).hom c x)).trans (key _)
+
+/-- The local invariants are additive in the class. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem inv_localComponent_add (x y : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2)
+    (v : Place K) :
+    (Place.inv v (Place.over L v) ((IdeleGroup.localComponent K L v (Place.over L v)).hom
+      (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom
+        (x + y))) : QModZ) =
+      (Place.inv v (Place.over L v) ((IdeleGroup.localComponent K L v (Place.over L v)).hom
+        (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom
+          x)) : QModZ) +
+      (Place.inv v (Place.over L v) ((IdeleGroup.localComponent K L v (Place.over L v)).hom
+        (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom
+          y)) : QModZ) := by
+  have key (z z' : groupCohomology (IdeleGroup.galRep K L) 2) :
+      (Place.inv v (Place.over L v) ((IdeleGroup.localComponent K L v (Place.over L v)).hom
+        (z + z')) : QModZ) = (Place.inv v (Place.over L v)
+          ((IdeleGroup.localComponent K L v (Place.over L v)).hom z) : QModZ) +
+        (Place.inv v (Place.over L v)
+          ((IdeleGroup.localComponent K L v (Place.over L v)).hom z') : QModZ) := by
+    rw [map_add, map_add, AddSubgroup.coe_add]
+  exact (congrArg (fun z : groupCohomology (IdeleGroup.galRep K L) 2 ↦
+    (Place.inv v (Place.over L v) ((IdeleGroup.localComponent K L v (Place.over L v)).hom z) :
+      QModZ)) (map_add ((groupCohomology.functor ℤ Gal(L/K) 2).map
+        (IdeleClassGroup.shortComplex K L).f).hom x y)).trans (key _ _)
+
+/-- The idèlic invariant is additive in the class. (Not in NSW; bookkeeping.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem inv_add (x y : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) :
+    (IdeleGroup.inv K L (((groupCohomology.functor ℤ Gal(L/K) 2).map
+      (IdeleClassGroup.shortComplex K L).f).hom (x + y)) : QModZ) =
+      (IdeleGroup.inv K L (((groupCohomology.functor ℤ Gal(L/K) 2).map
+        (IdeleClassGroup.shortComplex K L).f).hom x) : QModZ) +
+      (IdeleGroup.inv K L (((groupCohomology.functor ℤ Gal(L/K) 2).map
+        (IdeleClassGroup.shortComplex K L).f).hom y) : QModZ) := by
+  have key (z z' : groupCohomology (IdeleGroup.galRep K L) 2) :
+      (IdeleGroup.inv K L (z + z') : QModZ) =
+        (IdeleGroup.inv K L z : QModZ) + (IdeleGroup.inv K L z' : QModZ) := by
+    rw [map_add, AddSubgroup.coe_add]
+  exact (congrArg (fun z : groupCohomology (IdeleGroup.galRep K L) 2 ↦
+    (IdeleGroup.inv K L z : QModZ)) (map_add ((groupCohomology.functor ℤ Gal(L/K) 2).map
+        (IdeleClassGroup.shortComplex K L).f).hom x y)).trans (key _ _)
+
+omit [IsGlobalField L] in
+/-- The local invariants of `H²(G, J_L)` are killed by `[L : K]` (`[L_w : K_v] ∣ [L : K]`). (NSW
+VIII §1 before (8.1.10).) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem finrank_nsmul_inv_localComponent (c : groupCohomology (IdeleGroup.galRep K L) 2)
+    (v : Place K) :
+    Module.finrank K L • (Place.inv v (Place.over L v)
+      ((IdeleGroup.localComponent K L v (Place.over L v)).hom c) : QModZ) = 0 := by
+  obtain ⟨d, hd⟩ := Place.finrank_completion_dvd_finrank v (Place.over L v)
+  have key {n : ℕ} (x : cyclicTarget n) (m : ℕ) (hm : m = n * d) : m • (x : QModZ) = 0 := by
+    rw [hm, mul_nsmul, ClassFieldTheory.nsmul_eq_zero_of_mem_cyclicTarget x.property, smul_zero]
+  exact key _ _ hd
+
+end IsGlobalField
+
+/-- If `n • t = 0` and `m` is prime to `n`, then `t` is a multiple of `m • t` (Bézout). (Not in
+NSW.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem ClassFieldTheory.exists_zsmul_natCast_zsmul_eq {t : QModZ} {m n : ℕ} (hn : n • t = 0)
+    (hmn : m.Coprime n) : ∃ u : ℤ, u • ((m : ℤ) • t) = t := by
+  refine ⟨m.gcdA n, ?_⟩
+  have h := Nat.gcd_eq_gcd_ab m n
+  rw [hmn.gcd_eq_one, Nat.cast_one] at h
+  have h2 : ((n : ℤ) * m.gcdB n) • t = 0 := by
+    rw [mul_comm, ← smul_smul, natCast_zsmul, hn, zsmul_zero]
+  calc m.gcdA n • ((m : ℤ) • t) = (m.gcdA n * m) • t := smul_smul _ _ _
+    _ = ((m : ℤ) * m.gcdA n) • t + ((n : ℤ) * m.gcdB n) • t := by rw [h2, add_zero, mul_comm]
+    _ = t := by rw [← add_zsmul, ← h, one_zsmul]
+
+open IsGlobalField in
+/-- **Step 1** (route of gcft-267): an `ℓ`-primary correction class `y` of a field `F = ℚ(ζ_q)` with
+`∑_v inv_v(y) = 0` whose invariant at `ℓ` generates `(1/ℓ^k)ℤ/ℤ`, with a common extension `N` of
+`L` and `F`: `m' β` for the class `β` of `Rat.exists_inv_eq_zero_addOrderOf_eq`, `m'` the
+prime-to-`ℓ` part of `[F : ℚ]`. (NSW (8.1.15) proof; deviation of gcft-267.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.exists_correction (L : Type) [Field L] [Algebra ℚ L] [FiniteDimensional ℚ L]
+    [IsGalois ℚ L] {ℓ k : ℕ} [hℓp : Fact ℓ.Prime] (hk : 0 < k) (𝔭 : HeightOneSpectrum ℤ)
+    (h𝔭 : (ℓ : ℤ) ∈ 𝔭.asIdeal) (v₀ : Place ℚ) (hv₀ : v₀ = .inl (𝔭.toFinitePlace ℚ)) :
+    ∃ (F N : Type) (_ : Field F) (_ : Field N) (_ : NumberField F) (_ : Algebra ℚ N)
+      (_ : Algebra L N) (_ : Algebra F N) (_ : IsScalarTower ℚ L N) (_ : IsScalarTower ℚ F N)
+      (_ : FiniteDimensional ℚ N) (_ : IsGalois ℚ N) (_ : IsGalois ℚ F)
+      (y : groupCohomology (Rep.ofAlgebraAutOnUnits ℚ F) 2) (e' : ℕ),
+      (IdeleGroup.inv ℚ F (((groupCohomology.functor ℤ Gal(F/ℚ) 2).map
+        (IdeleClassGroup.shortComplex ℚ F).f).hom y) : QModZ) = 0 ∧
+      (∀ v : Place ℚ, ℓ ^ e' • (Place.inv v (Place.over F v) ((IdeleGroup.localComponent ℚ F v
+        (Place.over F v)).hom (((groupCohomology.functor ℤ Gal(F/ℚ) 2).map
+          (IdeleClassGroup.shortComplex ℚ F).f).hom y)) : QModZ) = 0) ∧
+      ∀ s : QModZ, ℓ ^ k • s = 0 → ∃ c : ℤ, c • (Place.inv v₀ (Place.over F v₀)
+        ((IdeleGroup.localComponent ℚ F v₀ (Place.over F v₀)).hom
+          (((groupCohomology.functor ℤ Gal(F/ℚ) 2).map (IdeleClassGroup.shortComplex ℚ F).f).hom
+            y)) : QModZ) = s := by
+  obtain ⟨q, hq, hcop, hord⟩ := Nat.exists_prime_orderOf_eq_pow hℓp.out hk
+  have hqp : Fact q.Prime := ⟨hq⟩
+  obtain ⟨b, hb0, hℓb, hqb⟩ := Nat.exists_mul_modEq_one hℓp.out hq hcop
+  have : NeZero (q ^ 1) := ⟨pow_ne_zero _ hq.ne_zero⟩
+  obtain ⟨F, N, _, _, iF, _, _, _, _, _, _, _, _⟩ :=
+    Rat.exists_isCyclotomicExtension_compositum L (q ^ 1)
+  obtain ⟨hcz⟩ : Nonempty (CharZero F) := ⟨charZero_of_injective_algebraMap
+    (algebraMap ℚ F).injective⟩
+  obtain rfl : iF = @DivisionRing.toRatAlgebra F _ hcz := Subsingleton.elim _ _
+  have : FiniteDimensional ℚ F := IsCyclotomicExtension.finiteDimensional {q ^ 1} ℚ F
+  have : IsGalois ℚ F := IsCyclotomicExtension.isGalois {q ^ 1} ℚ F
+  have : NumberField F := NumberField.of_module_finite ℚ F
+  have : IsCyclic (ZMod (q ^ 1))ˣ := by rw [pow_one]; infer_instance
+  have : IsCyclic Gal(F/ℚ) := isCyclic_of_injective _
+    ((IsCyclotomicExtension.zeta_spec (q ^ 1) ℚ F).autToPow_injective ℚ)
+  obtain ⟨y₀, hI, hord0⟩ :=
+    Rat.exists_inv_eq_zero_addOrderOf_eq hcop hord b hb0 hℓb hqb F 𝔭 h𝔭 v₀ hv₀
+  -- `y = m' y₀`, `m'` the prime-to-`ℓ` part of `[F : ℚ]`
+  have hd0 : Module.finrank ℚ F ≠ 0 := Module.finrank_pos.ne'
+  have hm' := Nat.coprime_ordCompl hℓp.out hd0
+  refine ⟨F, N, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    ((Module.finrank ℚ F / ℓ ^ (Module.finrank ℚ F).factorization ℓ : ℕ) : ℤ) • y₀,
+    (Module.finrank ℚ F).factorization ℓ, ?_, fun v ↦ ?_, fun s hs ↦ ?_⟩
+  · rw [inv_zsmul, hI, zsmul_zero]
+  · rw [inv_localComponent_zsmul, natCast_zsmul, smul_smul,
+      Nat.ordProj_mul_ordCompl_eq_self]
+    exact finrank_nsmul_inv_localComponent ℚ F _ v
+  · obtain ⟨c₀, hc₀⟩ := ClassFieldTheory.exists_zsmul_eq_of_addOrderOf_eq
+      (pow_ne_zero _ hℓp.out.ne_zero) hord0 hs
+    obtain ⟨u, hu⟩ := ClassFieldTheory.exists_zsmul_natCast_zsmul_eq
+      (hord0 ▸ addOrderOf_nsmul_eq_zero _) (hm'.symm.pow_right k)
+    refine ⟨c₀ * u, ?_⟩
+    rw [inv_localComponent_zsmul, mul_zsmul, hu, hc₀]
+
+open IsGlobalField in
+/-- **Step 2, `ℓ = 2`** (route of gcft-267, blueprint `thm:sum-inv-zero-rat`): a `2`-primary class
+with no invariant at `2` satisfies the reciprocity law. Remaining hole: kill `inv_∞` with the
+Hamilton quaternions `(-1)‾ ∪ δχ` of `ℚ(i)` (whose invariants are `1/2` at `∞` and at `2`,
+`-1 ∉ N(ℚ_2(i)ˣ)`), restore `inv_2 = 0` with `Rat.exists_correction`, and split by the real cyclic
+`ℚ(ζ_{2^r})⁺`, whose norm group at `2` is `⟨2⟩ × {±1}(1 + 2^rℤ_2)` (`-1 = N(1 + η_r)`,
+`ψ_r(-1) = -1`). (NSW (8.1.15) proof.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.inv_eq_zero_of_two (N : Type) [Field N] [Algebra ℚ N] [IsGlobalField N]
+    [FiniteDimensional ℚ N] [IsGalois ℚ N] {e : ℕ} (𝔭 : HeightOneSpectrum ℤ)
+    (h𝔭 : (2 : ℤ) ∈ 𝔭.asIdeal) (v₀ : Place ℚ) (hv₀ : v₀ = .inl (𝔭.toFinitePlace ℚ))
+    (α : groupCohomology (Rep.ofAlgebraAutOnUnits ℚ N) 2)
+    (htor : ∀ v : Place ℚ, 2 ^ e • (Place.inv v (Place.over N v)
+      ((IdeleGroup.localComponent ℚ N v (Place.over N v)).hom
+        (((groupCohomology.functor ℤ Gal(N/ℚ) 2).map (IdeleClassGroup.shortComplex ℚ N).f).hom
+          α)) : QModZ) = 0)
+    (hv₀0 : (Place.inv v₀ (Place.over N v₀)
+      ((IdeleGroup.localComponent ℚ N v₀ (Place.over N v₀)).hom
+        (((groupCohomology.functor ℤ Gal(N/ℚ) 2).map (IdeleClassGroup.shortComplex ℚ N).f).hom
+          α)) : QModZ) = 0) :
+    (IdeleGroup.inv ℚ N (((groupCohomology.functor ℤ Gal(N/ℚ) 2).map
+      (IdeleClassGroup.shortComplex ℚ N).f).hom α) : QModZ) = 0 :=
+  sorry
+
+open IsGlobalField in
+/-- **The reciprocity law over `ℚ` for `ℓ`-primary local invariants**: `α = x - c y` (Step 1,
+`Rat.exists_correction`, `c` with `inv_ℓ(α) = 0`) satisfies the law by Step 2
+(`Rat.inv_eq_zero_of_odd`, `Rat.inv_eq_zero_of_two`), and so does `y`. (NSW (8.1.15) proof.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.inv_eq_zero_of_pow_smul (L : Type) [Field L] [Algebra ℚ L] [IsGlobalField L]
+    [FiniteDimensional ℚ L] [IsGalois ℚ L] {ℓ k : ℕ} (hℓ : ℓ.Prime) (hk : 0 < k)
+    (x : groupCohomology (Rep.ofAlgebraAutOnUnits ℚ L) 2)
+    (hx : ∀ v : Place ℚ, ℓ ^ k • (Place.inv v (Place.over L v)
+      ((IdeleGroup.localComponent ℚ L v (Place.over L v)).hom
+        (((groupCohomology.functor ℤ Gal(L/ℚ) 2).map (IdeleClassGroup.shortComplex ℚ L).f).hom
+          x)) : QModZ) = 0) :
+    (IdeleGroup.inv ℚ L (((groupCohomology.functor ℤ Gal(L/ℚ) 2).map
+      (IdeleClassGroup.shortComplex ℚ L).f).hom x) : QModZ) = 0 := by
+  have := Fact.mk hℓ
+  obtain ⟨𝔭, h𝔭⟩ := HeightOneSpectrum.Rat.exists_mem_of_prime hℓ
+  obtain ⟨v₀, hv₀⟩ : ∃ v₀ : Place ℚ, v₀ = .inl (𝔭.toFinitePlace ℚ) := ⟨_, rfl⟩
+  -- Step 1: the correction class `y`, and a common extension `N` of `L` and its field `F`
+  obtain ⟨F, N, _, _, _, _, _, _, _, _, _, _, _, y, e', hyI, hytor, hygen⟩ :=
+    Rat.exists_correction L hk 𝔭 h𝔭 v₀ hv₀
+  have : IsGlobalField N := IsGlobalField.of_finiteDimensional ℚ N
+  have : FiniteDimensional L N := Module.Finite.of_restrictScalars_finite ℚ L N
+  have : FiniteDimensional F N := Module.Finite.of_restrictScalars_finite ℚ F N
+  obtain ⟨c, hc⟩ := hygen _ (hx v₀)
+  -- `α = x - c y` in `N`: no invariant at `ℓ`, `ℓ`-primary invariants
+  have hα (v : Place ℚ) : (Place.inv v (Place.over N v) ((IdeleGroup.localComponent ℚ N v
+      (Place.over N v)).hom (((groupCohomology.functor ℤ Gal(N/ℚ) 2).map
+        (IdeleClassGroup.shortComplex ℚ N).f).hom
+          ((groupCohomology.galoisUnitsMap ℚ ℚ L N 2).hom x +
+          (-c) • (groupCohomology.galoisUnitsMap ℚ ℚ F N 2).hom y))) : QModZ) =
+      (Place.inv v (Place.over L v) ((IdeleGroup.localComponent ℚ L v (Place.over L v)).hom
+        (((groupCohomology.functor ℤ Gal(L/ℚ) 2).map (IdeleClassGroup.shortComplex ℚ L).f).hom
+          x)) : QModZ) + (-c) • (Place.inv v (Place.over F v) ((IdeleGroup.localComponent ℚ F v
+            (Place.over F v)).hom (((groupCohomology.functor ℤ Gal(F/ℚ) 2).map
+              (IdeleClassGroup.shortComplex ℚ F).f).hom y)) : QModZ) := by
+    rw [inv_localComponent_add, inv_localComponent_zsmul, inv_localComponent_galoisUnitsMap_inf,
+      inv_localComponent_galoisUnitsMap_inf]
+  have htor (v : Place ℚ) : ℓ ^ (k + e') • (Place.inv v (Place.over N v)
+      ((IdeleGroup.localComponent ℚ N v (Place.over N v)).hom
+        (((groupCohomology.functor ℤ Gal(N/ℚ) 2).map (IdeleClassGroup.shortComplex ℚ N).f).hom
+          ((groupCohomology.galoisUnitsMap ℚ ℚ L N 2).hom x +
+            (-c) • (groupCohomology.galoisUnitsMap ℚ ℚ F N 2).hom y))) : QModZ) = 0 := by
+    rw [hα, smul_add, smul_comm _ (-c), pow_add, mul_nsmul, hx, mul_comm, mul_nsmul, hytor,
+      smul_zero, smul_zero, smul_zero, add_zero]
+  have h0 : (Place.inv v₀ (Place.over N v₀)
+      ((IdeleGroup.localComponent ℚ N v₀ (Place.over N v₀)).hom
+        (((groupCohomology.functor ℤ Gal(N/ℚ) 2).map (IdeleClassGroup.shortComplex ℚ N).f).hom
+          ((groupCohomology.galoisUnitsMap ℚ ℚ L N 2).hom x +
+            (-c) • (groupCohomology.galoisUnitsMap ℚ ℚ F N 2).hom y))) : QModZ) = 0 := by
+    rw [hα, neg_zsmul, hc, add_neg_cancel]
+  -- Step 2: `α` satisfies the reciprocity law
+  have hN : (IdeleGroup.inv ℚ N (((groupCohomology.functor ℤ Gal(N/ℚ) 2).map
+      (IdeleClassGroup.shortComplex ℚ N).f).hom ((groupCohomology.galoisUnitsMap ℚ ℚ L N 2).hom x +
+        (-c) • (groupCohomology.galoisUnitsMap ℚ ℚ F N 2).hom y)) : QModZ) = 0 := by
+    by_cases h2 : ℓ = 2
+    · subst h2
+      exact Rat.inv_eq_zero_of_two N 𝔭 h𝔭 v₀ hv₀ _ htor h0
+    · exact Rat.inv_eq_zero_of_odd N h2 𝔭 h𝔭 v₀ hv₀ _ htor h0
+  rw [inv_add, inv_zsmul, inv_galoisUnitsMap_inf, inv_galoisUnitsMap_inf, hyI, zsmul_zero,
+    add_zero] at hN
+  exact hN
+
+open IsGlobalField in
+/-- **The reduction to `ℓ`-primary invariants**: if `m ≠ 0` kills all the local invariants of
+`x ∈ H²(Gal(L/ℚ), Lˣ)`, then `∑_v inv_v(x) = 0`, by induction on the factorisation of `m`: the
+prime-power case is `Rat.inv_eq_zero_of_pow_smul`, and for coprime `a`, `b` Bézout writes `x` as
+the sum of a class with `b`-primary and a class with `a`-primary invariants. (NSW (8.1.15) proof:
+"by additivity, `α` of order `ℓ^k`"; here on the local invariants.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rat.inv_eq_zero_of_nsmul (L : Type) [Field L] [Algebra ℚ L] [IsGlobalField L]
+    [FiniteDimensional ℚ L] [IsGalois ℚ L] (m : ℕ) :
+    m ≠ 0 → ∀ x : groupCohomology (Rep.ofAlgebraAutOnUnits ℚ L) 2,
+      (∀ v : Place ℚ, m • (Place.inv v (Place.over L v)
+        ((IdeleGroup.localComponent ℚ L v (Place.over L v)).hom
+          (((groupCohomology.functor ℤ Gal(L/ℚ) 2).map (IdeleClassGroup.shortComplex ℚ L).f).hom
+            x)) : QModZ) = 0) →
+      (IdeleGroup.inv ℚ L (((groupCohomology.functor ℤ Gal(L/ℚ) 2).map
+        (IdeleClassGroup.shortComplex ℚ L).f).hom x) : QModZ) = 0 := by
+  induction m using Nat.recOnPosPrimePosCoprime with
+  | zero => exact fun h ↦ (h rfl).elim
+  | one =>
+    intro _ x hx
+    exact (IdeleGroup.coe_inv_apply ℚ L _).trans
+      (finsum_eq_zero_of_forall_eq_zero fun v ↦ by simpa using hx v)
+  | prime_pow p k hp hk =>
+    exact fun _ x hx ↦ Rat.inv_eq_zero_of_pow_smul L hp hk x hx
+  | coprime a b ha hb hab iha ihb =>
+    intro _ x hx
+    -- Bézout: `x = (a u) x + (b w) x`, the two summands having `b`-, resp. `a`-primary invariants
+    have h := Nat.gcd_eq_gcd_ab a b
+    rw [hab.gcd_eq_one, Nat.cast_one] at h
+    have hsplit : (IdeleGroup.inv ℚ L (((groupCohomology.functor ℤ Gal(L/ℚ) 2).map
+        (IdeleClassGroup.shortComplex ℚ L).f).hom x) : QModZ) =
+        (IdeleGroup.inv ℚ L (((groupCohomology.functor ℤ Gal(L/ℚ) 2).map
+          (IdeleClassGroup.shortComplex ℚ L).f).hom (((a : ℤ) * a.gcdA b) • x)) : QModZ) +
+        (IdeleGroup.inv ℚ L (((groupCohomology.functor ℤ Gal(L/ℚ) 2).map
+          (IdeleClassGroup.shortComplex ℚ L).f).hom (((b : ℤ) * a.gcdB b) • x)) : QModZ) := by
+      rw [inv_zsmul, inv_zsmul, ← add_zsmul, ← h, one_zsmul]
+    have htor (c d : ℕ) (hcd : c * d = a * b) (n : ℤ) (v : Place ℚ) :
+        d • (Place.inv v (Place.over L v) ((IdeleGroup.localComponent ℚ L v
+          (Place.over L v)).hom (((groupCohomology.functor ℤ Gal(L/ℚ) 2).map
+            (IdeleClassGroup.shortComplex ℚ L).f).hom (((c : ℤ) * n) • x))) : QModZ) = 0 := by
+      rw [inv_localComponent_zsmul, ← natCast_zsmul, smul_smul,
+        show (d : ℤ) * (c * n) = n * ((c * d : ℕ) : ℤ) by push_cast; ring, hcd, ← smul_smul,
+        natCast_zsmul, hx, zsmul_zero]
+    rw [hsplit, ihb (by omega) _ (htor a b rfl _), iha (by omega) _ (htor b a (mul_comm _ _) _),
+      add_zero]
+
 /-- **The reciprocity law over `ℚ`**: for every finite Galois `L / ℚ`, `∑_v inv_v(x) = 0` for every
 `x ∈ H²(Gal(L/ℚ), Lˣ)`. (NSW (8.1.15) proof, after its reduction to `k = ℚ`. Deviation from NSW
 (task gcft-267): no ramified local symbol is evaluated. An `ℓ`-primary class is first corrected by
@@ -924,7 +3044,8 @@ theorem Rat.inv_map_units_eq_zero (L : Type) [Field L] [Algebra ℚ L] [IsGlobal
     IsGlobalField.IdeleGroup.inv ℚ L
       (((groupCohomology.functor ℤ Gal(L/ℚ) 2).map
         (IsGlobalField.IdeleClassGroup.shortComplex ℚ L).f).hom x) = 0 :=
-  sorry
+  Subtype.ext ((Rat.inv_eq_zero_of_nsmul L _ Module.finrank_pos.ne' x fun v ↦
+    IsGlobalField.finrank_nsmul_inv_localComponent ℚ L _ v).trans (ZeroMemClass.coe_zero _).symm)
 
 /-- **Reciprocity for cyclotomic extensions of `ℚ`**: for `n ≥ 1` and `a ∈ ℚˣ`,
 `(a, ℚ(ζ_n)/ℚ) = 1`. (NSW (8.1.15) proof, case `k = ℚ`, where it is the input. Here, following task
