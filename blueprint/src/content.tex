@@ -257,7 +257,10 @@ Resolutions of the brief's \S6 ambiguities and further corrections:
     $\Br(\Q)$ by explicit classes split by fields \emph{unramified} at $\ell$, all of whose
     invariants are computed by Frobenius, so that its invariant at $\ell$ vanishes; the corrected
     class is split by $\Q(\zeta_{\ell^r})$, where vanishing at $\ell$ means ``local norm'', i.e.\ a
-    congruence modulo $\ell^r$. The explicit laws for $\Q(\zeta_n)/\Q$
+    congruence modulo $\ell^r$ (for $\ell=2$ by the real cyclic $\Q(\zeta_{2^r})^+$, after the quaternion
+    algebra $(-1,-3)$ has removed the archimedean invariant; the symbol of $-1$ at $2$ this needs comes
+    from the law for classes with a single local invariant, split by some $\Q(\zeta_q)$ unramified at
+    that place). The explicit laws for $\Q(\zeta_n)/\Q$
     (Theorem~\ref{thm:reciprocity-cyclotomic-rat}) and the ramified symbols
     (Theorem~\ref{thm:local-symbol-cyclotomic}) are then corollaries of the global law; no
     dependency change is needed, and no node of the chain is research level.
@@ -5844,8 +5847,19 @@ instance of $K_v$ (Theorem~\ref{thm:finite-place-local-field}).
   Rat.exists_inv_eq_zero_addOrderOf_eq, IsGlobalField.inv_localComponent_zsmul,
   IsGlobalField.inv_zsmul, IsGlobalField.inv_localComponent_add, IsGlobalField.inv_add,
   IsGlobalField.finrank_nsmul_inv_localComponent, ClassFieldTheory.exists_zsmul_natCast_zsmul_eq,
-  Rat.exists_correction, Rat.inv_eq_zero_of_two, Rat.inv_eq_zero_of_pow_smul,
-  Rat.inv_eq_zero_of_nsmul}
+  Rat.exists_correction, IsCyclotomicExtension.Rat.dvd_add_of_neg_mem_range_norm,
+  IsCyclotomicExtension.Rat.map_restrictGal_localSymbol_neg_one_eq_one,
+  IsCyclotomicExtension.Rat.map_restrictGal_localSymbol_neg_one_ne_one, Rat.exists_correction_inf,
+  Rat.inv_eq_zero_of_forall_ne_eq_zero, groupCohomology.galoisUnitsMap_map_intHomOfInvariant,
+  NumberField.InfinitePlace.apply_eq_or_eq_inv_of_mem_stabilizer,
+  IsCyclotomicExtension.Rat.coe_galEquivZMod_eq_of_apply_eq_pow,
+  IsCyclotomicExtension.Rat.galEquivZMod_restrictGal_eq_one_or_eq_neg_one,
+  IsCyclotomicExtension.Rat.exists_isCyclic_galoisRestrictHom_eq_one_iff,
+  IsGlobalField.Place.mem_range_norm_of_map_restrictGal_localSymbol_eq_one,
+  Rat.inv_eq_zero_of_galoisRestrictHom_eq_one_iff,
+  IsGlobalField.two_nsmul_inv_localComponent_of_not_isFinite, Rat.inv_eq_zero_of_two_of_inf,
+  Rat.inv_eq_zero_of_two, Rat.inv_eq_zero_of_pow_smul, Rat.inv_eq_zero_of_nsmul}
+\leanok
 \uses{def:sum-local-inv, def:brauer-ses}
 For every finite Galois $L/\Q$ with group $G$, the composite $H^2(G,L^\times)\to H^2(G,J_L)
 \xrightarrow{\inv_{L/\Q}}\cyc{[L:\Q]}$ is zero. (NSW (8.1.15) proof, after its reduction to $k=\Q$.
@@ -5853,13 +5867,14 @@ For every finite Galois $L/\Q$ with group $G$, the composite $H^2(G,L^\times)\to
 ramified local symbol is evaluated.)
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:cyclotomic-norm-group, thm:idele-norm-residue-cup, thm:frobenius-compare, thm:arch-norm-index,
   thm:global-brauer-injects-local, thm:sum-local-inv-inf-res, def:local-reciprocity,
   def:cyclotomic-mathlib, def:herbrand, thm:cyclotomic-local-degrees, thm:local-components-inf-res,
   def:local-extension, thm:isUnramified-compare, thm:idele-invariants, thm:place-action-transitive,
   thm:place-inv-inf-res, def:idele-norm-residue, def:adele-map, thm:decomposition-equiv-local-galois,
   thm:height-one-to-finite-place, thm:reciprocity-constant-field, def:units-layer-bridge,
-  def:galois-units-rep}
+  def:galois-units-rep, thm:brauer-split-cyclic}
 Inflating, it suffices that $\sum_v\inv_v(\alpha)=0$ for $\alpha\in\Br(\Q)$, and by additivity for
 $\alpha$ of order $\ell^k$, $\ell$ prime; let $S(\alpha)=\{v:\inv_v(\alpha)\ne0\}$. For a cyclic $M/\Q$, a
 generator $\chi$ of $H^1(\Gal(M/\Q),\QZ)$ and $a\in\Q^\times$ put $\beta_{M,\chi,a}=\bar a\cup\delta\chi$. By
@@ -5888,32 +5903,61 @@ Theorem~\ref{thm:cyclotomic-norm-group}), i.e.\ $u=\mathrm{sign}(a)\prod_{p\ne\e
 Summing, $\sum_v\inv_v(\alpha')=\chi\bigl(\prod_{p\ne\ell}\sigma_p^{v_p(a)}\cdot\sigma_{-1}^{[a<0]}\bigr)=
 \chi(\sigma_u)=0$, hence $\sum_v\inv_v(\alpha)=\sum_v\inv_v(\alpha')+c\sum_v\inv_v(\beta)=0$.
 
-\emph{Step 2 ($\ell=2$).} First subtract a multiple of the Hamilton quaternions $\beta_{\Q(i),\chi,-1}$,
-whose invariants are $\frac12$ at $\infty$ and at $2$ ($-1\notin N(\Q_2(i)^\times)=\langle2\rangle\times
-(1+4\Z_2)$, and $\#\Gal(\Q_2(i)/\Q_2)=2$) and $0$ elsewhere, so that $\inv_\infty=0$; Step~1 (with $q$ a
-prime factor of the Fermat number $\Phi_{2^K}(2)$) creates no archimedean invariant. Then use the real
-cyclic field $M_+=\Q(\zeta_{2^r})^+$, $\Gal(M_+/\Q)=(\Z/2^r)^\times/\{\pm1\}$: its norm group at $2$ is
-$\langle2\rangle\times\{\pm1\}(1+2^r\Z_2)$, which has the right index and lies in it, as it contains
-$N(\Q_2(\zeta_{2^r})^\times)$, $2=N(2+\eta_r)$ and $-1=N(1+\eta_r)$, where $\eta_r=\zeta_{2^r}+\zeta_{2^r}^{-1}$
-has minimal polynomial $\psi_r(x)=\psi_{r-1}(x^2-2)$, $\psi_3=x^2-2$, so $\psi_r(-1)=-1$. Conclude as for $\ell$
-odd.
-\emph{In Lean} (task gcft-283). \texttt{Rat.inv\_eq\_zero\_of\_nsmul} reduces to classes whose local
-invariants are $\ell$-primary (Bézout on the factorisation of $[L:\Q]$, which kills every local
-invariant); \texttt{Rat.inv\_eq\_zero\_of\_pow\_smul} is Steps~1 and~2. Step~1 is
-\texttt{Rat.exists\_correction}: $q\mid\Phi_{\ell^k}(\ell)$ with $\ell$ of order $\ell^k$ modulo $q$
-(\texttt{Nat.exists\_prime\_orderOf\_eq\_pow}), $b>0$ prime to $\ell$ with $\ell b\equiv1\bmod q$, the
-class $\beta=(\ell b)^-\cup\delta\chi$ of $F=\Q(\zeta_q)$ itself (not of its $\ell$-power subfield)
-multiplied by the prime-to-$\ell$ part of $[F:\Q]$, with a faithful $\chi$ from the explicit
-periodicity statement \texttt{groupCohomology.exists\_forall\_eq\_map\_intHomOfInvariant\_of\_isCyclic}.
-Its sum of invariants vanishes because $(\ell b,F/\Q)=\sigma_{\ell b}=1$: away from $q$ the local
-symbols are Frobenius values (\texttt{IsCyclotomicExtension.Rat.galEquivZMod\_frobenius},
-\texttt{IsCyclotomicExtension.Rat.normResidueSymbol\_natCast}, by induction on the factorisation), and
-at $q$ the symbol is trivial as $\ell b\in1+q\Z_q$ is a local norm. Step~2 for $\ell$ odd is
-\texttt{Rat.inv\_eq\_zero\_of\_odd}: descent to $M=\Q(\zeta_{\ell^{k+1}})$ through a common extension
-(\texttt{IsGlobalField.exists\_inv\_eq\_of\_smul\_inv\_eq\_zero}: Hasse principle and degree-two
-inflation--restriction for units), then \texttt{Rat.inv\_eq\_zero\_of\_isCyclotomicExtension}.
-Step~2 for $\ell=2$ (\texttt{Rat.inv\_eq\_zero\_of\_two}, the quaternion and $\Q(\zeta_{2^r})^+$
-argument above) is still open.
+\emph{Step 2 ($\ell=2$).} Two auxiliary classes. (a) \emph{A class with a single invariant}: if all
+invariants of $\alpha''$ vanish outside the prime $p$ (including $\infty$) and $p^e\inv_p(\alpha'')=0$, then
+$\sum_v\inv_v(\alpha'')=0$. Indeed, for a prime $q\mid\Phi_{p^{e+1}}(p)$ the prime $p$ has order $p^{e+1}$
+modulo $q$, so the local degrees of the cyclic $\Q(\zeta_q)$ above $p$ are divisible by $p^{e+1}$,
+$\alpha''$ is split by $\Q(\zeta_q)$, and the argument for $\ell$ odd applies there (with $q$ for $\ell$, $r=1$,
+the invariants at $q$ and $\infty$ being $0$). (b) The class $\beta_3=\beta_{\Q(\zeta_3),\chi,-1}$ (the
+quaternion algebra $(-1,-3)$) has invariants $\frac12$ at $\infty$ and at $3$ ($-1$ is not a norm from $\C$,
+nor from $\Q_3(\zeta_3)$, Theorem~\ref{thm:cyclotomic-norm-group}) and $0$ elsewhere, so
+$\sum_v\inv_v(\beta_3)=0$: $(-1,\Q(\zeta_3)/\Q)$ is the product of the two nontrivial elements of a group of
+order $2$. Subtracting $c\beta_3$ from the class $\alpha'$ of Step~1 removes its invariant at $\infty$
+without creating one at $2$ (this replaces the Hamilton quaternions $\beta_{\Q(i),\chi,-1}$, ramified at
+$2$). Now let $F=\Q(\zeta_{2^r})$ and $M_+=F^{\langle\sigma_{-1}\rangle}=\Q(\zeta_{2^r})^+$, cyclic with
+$\Gal(M_+/\Q)=(\Z/2^r)^\times/\{\pm1\}$. For $r\gg0$ the local degrees of $M_+$ at the places of
+$S(\alpha')$ are large (those of $F$, up to $[F_w:M_{+,u}]\mid2$), so $\alpha'=\bar a\cup\delta\chi$ in
+$\Br(M_+|\Q)$, whose inflation to $F$ is $\bar a\cup\delta\psi$ with $\psi=\chi\circ\mathrm{res}$ and
+$\ker\psi=\langle\sigma_{-1}\rangle$. The class $(-1)^-\cup\delta\psi$ has invariants only at $2$ ($\psi$ kills
+the decomposition groups at $\infty$, generated by the complex conjugation $\sigma_{-1}$), so by (a)
+$\psi$ kills $(-1,F_2/\Q_2)$, which is nontrivial ($-1\notin N(F_2^\times)$,
+Theorem~\ref{thm:cyclotomic-norm-group}): $(-1,F_2/\Q_2)=\sigma_{-1}$. As $\psi((a,F_2/\Q_2))=\inv_2(\alpha')=0$,
+$(a,F_2/\Q_2)\in\{1,\sigma_{-1}\}$, i.e.\ $a$ or $-a$ is a local norm at $2$: for $|a|=2^jn/d$ with $n,d$ odd,
+$n\equiv\pm d\bmod2^r$, and $\sum_v\inv_v(\alpha')=\psi((a,F/\Q))=\psi(\sigma_n\sigma_d^{-1})=\psi(\sigma_{\pm1})=0$
+(as $\psi((-1,F/\Q))=0$ by (a)). This replaces the computation of the norm group of $\Q_2(\zeta_{2^r})^+$:
+the symbol of $-1$ at $2$ is obtained from the global law (a) for a class with a single invariant.
+\emph{In Lean} (task gcft-283).
+\begin{itemize}
+\item \texttt{Rat.inv\_eq\_zero\_of\_nsmul}: the reduction to classes whose local invariants are
+  $\ell$-primary (Bézout on the factorisation of $[L:\Q]$, which kills every local invariant).
+\item \texttt{Rat.inv\_eq\_zero\_of\_pow\_smul}: Steps~1 and~2.
+\item \texttt{Rat.exists\_correction}: Step~1, with a prime $q\mid\Phi_{\ell^k}(\ell)$ modulo which
+  $\ell$ has order $\ell^k$, $b>0$ prime to $\ell$ with $\ell b\equiv1\bmod q$, and the class
+  $\beta=(\ell b)^-\cup\delta\chi$ of $F=\Q(\zeta_q)$ itself (not of its $\ell$-power subfield)
+  multiplied by the prime-to-$\ell$ part of $[F:\Q]$, for a faithful $\chi$ from the explicit
+  periodicity statement (every class of a cyclic layer is $\bar a\cup\delta\chi$). Its sum of
+  invariants vanishes because $(\ell b,F/\Q)=\sigma_{\ell b}=1$: away from $q$ the local symbols are
+  Frobenius values (the Frobenius of $\Q(\zeta_m)$ at $p\nmid m$ is $\sigma_p$; induction on the
+  factorisation), and at $q$ the symbol is trivial as $\ell b\in1+q\Z_q$ is a local norm.
+\item \texttt{Rat.inv\_eq\_zero\_of\_odd}: Step~2 for $\ell$ odd, by descent to
+  $M=\Q(\zeta_{\ell^{k+1}})$ through a common extension (Hasse principle and degree-two
+  inflation--restriction for units); the local invariants of inflated and restricted classes use
+  the compatibility of $L^\times\to J_L$ with the change-of-layer maps from
+  Theorem~\ref{thm:brauer-split-cyclic}.
+\item \texttt{Rat.inv\_eq\_zero\_of\_isCyclotomicExtension}: the computation in $M$.
+\item \texttt{Rat.inv\_eq\_zero\_of\_two}: Step~2 for $\ell=2$, from the following.
+  \begin{itemize}
+  \item \texttt{Rat.inv\_eq\_zero\_of\_forall\_ne\_eq\_zero}: (a); the local degrees of
+    $\Q(\zeta_q)$ above $p$ come from the Frobenius congruence.
+  \item \texttt{Rat.exists\_correction\_inf}: (b); $-1$ is not a local norm at $3$ by the norm
+    condition for $-x$.
+  \item \texttt{Rat.inv\_eq\_zero\_of\_two\_of\_inf}: the descent to $M_+$, the fixed field of
+    $\{\sigma_{\pm1}\}$ (cyclic by Mathlib).
+  \item \texttt{Rat.inv\_eq\_zero\_of\_galoisRestrictHom\_eq\_one\_iff}: the computation in $F$. It
+    uses the inflation of cup classes (NSW (1.5.3)) and the archimedean decomposition groups
+    ($\{1,\sigma_{-1}\}$, as a complex conjugation inverts the roots of unity).
+  \end{itemize}
+\end{itemize}
 \end{proof}
 
 \begin{theorem}[Reciprocity for cyclotomic extensions of $\Q$]
