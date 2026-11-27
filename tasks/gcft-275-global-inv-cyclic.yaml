@@ -166,3 +166,12 @@ notes: |
   198); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 66 <= 66, dashboard fresh
   (66), aggregator OK, AXIOM SWEEP PASS 3190 decls / 77 sorryAx, anchoring OK, naming lint OK, 0
   own-module warnings, 0 strict sites, pins OK).
+  Sync (same session): merged `main` @ 027aff4 (gcft-274-sum-inv-zero + its ledger commit) — conflicts
+  only in the generated `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`, both regenerated on the
+  merged tree (census 65 = main's 67 − this task's 2); `Reciprocity.lean`, `content.tex`, `TechDebt.md`
+  and the gcft-274 task file auto-merged. Merged-tree validation: `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 65 <= 65, dashboard fresh (65), aggregator OK, AXIOM SWEEP PASS 3190
+  decls / 76 sorryAx, anchoring OK, naming lint OK, 0 own-module warnings (60 `declaration uses
+  sorry` notices), 0 strict sites, pins OK); `blueprint_dag_check.py --lean` OK (176 `\leanok`
+  nodes, 1723 names: 321 upstream + 1402 in-repo); uses walk on the 4 names 0 unreachable (global:
+  0 real, 6 aux-cache artifacts, as on `main`); PDF 93 pages / 0 undefined / 198 overfull (= main).
