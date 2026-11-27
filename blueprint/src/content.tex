@@ -2334,7 +2334,9 @@ identification $\Hhat^n=H^n$ for $n\ge1$, and coproducts of modules as direct su
   TateCohomology.res, TateCohomology.cor, TateCohomology.conj, TateCohomology.dcTerm,
   TateCohomology.res_cor_eq_sum_dcTerm, TateCohomology.cor_naturality, TateCohomology.cor_comp_res,
   TateCohomology.conj_top_eq_id, TateCohomology.conjWholeCoeff,
-  TateCohomology.isZero_tateCohomology_of_sylow_vanish}
+  TateCohomology.isZero_tateCohomology_of_sylow_vanish, TateCohomology.inf,
+  TateCohomology.infResComplexHigher, TateCohomology.infResComplexHigher_mono,
+  TateCohomology.infResComplexHigher_exact}
 \leanok
 The low-degree identifications $\Hhat^0(G,A)\cong A^G/N_GA$,
 $\Hhat^{-1}(G,A)\cong\ker(N_G\colon A_G\to A^G)$ and $\Hhat^n=H^n$ ($n\ge1$); the exactness on elements of a
@@ -2344,7 +2346,10 @@ $I_GC$ is a norm; Shapiro for Tate cohomology, which agrees with the ordinary Sh
 under $\Hhat^n=H^n$ ($n\ge1$), as do the relabellings of the group, induced modules, cohomological triviality and its
 criteria; restriction, corestriction and conjugation on $H^n$, the naturality of corestriction,
 $\cor\circ\res=[G:H]$, the double coset formula for $\res\circ\cor$, and the triviality of
-conjugation on $H^n(G,A)$; the Sylow criterion: $\Hhat^n(G,A)=0$ for a finite group $G$ if
+conjugation on $H^n(G,A)$; inflation $H^n(G/H,A^H)\to H^n(G,A)$ for $H\trianglelefteq G$, and
+the degree-$n$ inflation--restriction sequence
+$0\to H^n(G/H,A^H)\to H^n(G,A)\to H^n(H,A)$, exact if $H^i(H,A)=0$ for $0<i<n$ (NSW (1.6.7)); the
+Sylow criterion: $\Hhat^n(G,A)=0$ for a finite group $G$ if
 $\Hhat^n(G_p,A)=0$ for every Sylow subgroup $G_p$ (NSW (1.6.10)); local
 units $\OO_L^\times$ as a $\Gal(L/K)$-module, cohomologically trivial for $L/K$ unramified (NSW
 (7.1.2)(i)), with surjective norm on units. (CFT\_clean, local-cft.)
@@ -6161,18 +6166,70 @@ order $n$. The pin \texttt{invOfIsCyclic\_map\_ideles} holds by construction.
 
 \begin{theorem}[Comparison with a cyclic layer of the same degree]
 \label{thm:h2-cyclic-comparison}
-\lean{IsGlobalField.IdeleClassGroup.range_inflation_eq_of_isCyclic}
+\lean{IsGlobalField.IdeleClassGroup.range_inflation_eq_of_isCyclic,
+  IsGlobalField.IdeleClassGroup.injective_galoisMap_two_and_range_eq_ker,
+  IsGlobalField.IdeleGroup.galoisMap_comp, IsGlobalField.IdeleClassGroup.galoisMap_comp,
+  IsGlobalField.IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_g_comp_galoisMap,
+  IsGlobalField.IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_g_comp_galoisMap_apply,
+  IsGlobalField.IdeleClassGroup.galoisMap_eq_zero_of_isCyclic}
+\leanok
 \uses{def:global-inv-cyclic, thm:h2-idele-class-dvd, thm:sum-local-inv-inf-res,
-  thm:idele-class-quotient-invariants, thm:exists-cyclic-of-degree, def:idele-class-transition}
+  def:idele-class-transition, thm:local-components-inf-res, def:idele-class-ses}
 Let $L/K$ be finite Galois of degree $n$, $M/K$ cyclic of degree $n$ and $N\supseteq LM$ finite Galois
 over $K$. Then the inflations of $H^2(\Gal(L/K),C_L)$ and $H^2(\Gal(M/K),C_M)$ to $H^2(\Gal(N/K),C_N)$
-coincide. (NSW (8.1.20), proof of the claim $H^2(K|k)=H^2(k_n|k)$.)
+coincide. (NSW (8.1.20), proof of the claim $H^2(K|k)=H^2(k_n|k)$.) On the way, in Lean:
+\begin{itemize}
+  \item \texttt{IdeleClassGroup.injective\_galoisMap\_two\_and\_range\_eq\_ker}: degree-two
+    inflation--restriction for id\`ele classes; for $K\subseteq L\subseteq N$ with $N/K$ finite Galois
+    and $L/K$ normal, $0\to H^2(L|K)\xrightarrow{\infl}H^2(N|K)\xrightarrow{\res}H^2(N|L)$ is exact
+    (NSW (1.6.7), as $H^1(N|L)=0$, NSW (8.1.12));
+  \item \texttt{IdeleGroup.galoisMap\_comp}, \texttt{IdeleClassGroup.galoisMap\_comp}: the
+    change-of-layer maps $H^n(M|K)\to H^n(N|L)$ of the id\`eles and of the id\`ele classes compose
+    (NSW I~\S5);
+  \item \texttt{groupCohomologyFunctor\_map\_shortComplex\_g\_comp\_galoisMap} in
+    \texttt{IdeleClassGroup}, with its elementwise form \texttt{\_apply}: the projection $J\to C$
+    commutes with them;
+  \item \texttt{IdeleClassGroup.galoisMap\_eq\_zero\_of\_isCyclic}: for $M/K$ cyclic of degree
+    dividing $[L:K]$, the change-of-layer map $H^2(M|K)\to H^2(N|L)$ is zero.
+\end{itemize}
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{def:tate-toolkit, def:units-layer-bridge, def:galois-units-rep, thm:idele-class-invariants,
+  thm:idele-class-base-change, def:adele-map, thm:second-inequality, thm:finite-ext-global,
+  def:formation-module}
 NSW: inflation is injective ($H^1$ vanishes), $\#H^2(L|K)\mid n=\#H^2(M|K)$, and the image of
 $H^2(M|K)$ restricts to $0$ in $H^2(N|L)$: its restriction to $LM/L$ has cyclic invariant
 $n\cdot\inv_{M/K}=0$ (Theorem~\ref{thm:sum-local-inv-inf-res} and the cyclic isomorphism), so it lies in
 $\ker(\res)=\mathrm{im}(\infl\colon H^2(L|K)\to H^2(N|K))$.
+
+\emph{In Lean} (task gcft-276), the steps of NSW's proof.
+\emph{Inflation--restriction.} For the kernel $H$ of $\Gal(N/K)\to\Gal(L/K)$, $H^1(H,C_N)=0$
+(Theorem~\ref{thm:h2-idele-class-dvd}), so CFT\_clean's degree-two inflation--restriction sequence
+(Definition~\ref{def:tate-toolkit}; NSW (1.6.7)) is exact; it is transported along
+$\Gal(N/K)/H\cong\Gal(L/K)$ and the transition map $C_L\to C_N^H$
+(Definition~\ref{def:idele-class-transition}), which is a bijection by
+Theorem~\ref{thm:idele-class-invariants} for $N/L$, as $\Gal(N/L)$ acts on $C_N$ through its image $H$
+in $\Gal(N/K)$ (Theorem~\ref{thm:idele-class-base-change}); on the restriction side along
+$\Gal(N/L)\cong H$ and the identity of $C_N$ (Definition~\ref{def:adele-map}). This is local-cft's
+proof of degree-two inflation--restriction for units (Definition~\ref{def:units-layer-bridge}), with
+$C$ in place of the units. \emph{The cyclic layer.} The change-of-layer map $H^2(M|K)\to H^2(N|L)$
+factors through $H^2(F|L)$ for the fixed field $F\subseteq N$ of the kernel of $\Gal(N/L)\to\Gal(M/K)$,
+which is the compositum $LM$, contains $M$, and is cyclic over $L$: $\Gal(F/L)$ is the quotient of
+$\Gal(N/L)$ by that kernel (Mathlib's \texttt{IsGalois.normalAutEquivQuotient}), a subgroup of the cyclic
+$\Gal(M/K)$. A class $y\in H^2(M|K)$ comes from $c\in H^2(\Gal(M/K),J_M)$
+(Definition~\ref{def:global-inv-cyclic}), so the cyclic invariant of its image in $H^2(F|L)$ is the
+id\`elic invariant of the image of $c$; inflating it to $N$ and restricting
+(Theorem~\ref{thm:sum-local-inv-inf-res}) gives $[L:K]\cdot\inv_{M/K}(c)=0$, as
+$\inv_{M/K}(c)\in\cyc{[M:K]}$ (Definition~\ref{def:formation-module}) and $[M:K]\mid[L:K]$; the cyclic
+invariant map being injective, the image of $y$ in $H^2(F|L)$ vanishes. \emph{Counting.}
+$\#H^2(M|K)=n$ (Theorem~\ref{thm:second-inequality}) and $\#H^2(L|K)\mid n$
+(Theorem~\ref{thm:h2-idele-class-dvd}), the inflations being injective; the fixed fields are global
+fields (Theorem~\ref{thm:finite-ext-global}). Two edges of the scaffold are dropped: the existence of
+$M$ (Theorem~\ref{thm:exists-cyclic-of-degree}) is not used, $M$ being given (it is used by
+Definition~\ref{def:global-inv}); and the bridge of Theorem~\ref{thm:idele-class-quotient-invariants}
+is stated for the fixed fields of subgroups of one Galois group, while here $L$ is an abstract field
+with $L\to N$, so $C_L\cong C_N^H$ is read off Theorem~\ref{thm:idele-class-invariants} directly.
 \end{proof}
 
 \begin{definition}[The global invariant map]
@@ -6405,6 +6462,8 @@ subextensions; $\GK/U\cong\Gal(F_U/K)$; directed colimits of modules. (local-cft
   SeparableClosure.isDiscrete_unitsRep, SeparableClosure.isZero_layerCohH1_unitsRep,
   groupCohomology.isIso_map_of_mulEquiv, groupCohomology.galoisUnitsMap, groupCohomology.galoisRestrictHom,
   groupCohomology.galoisUnitsMap_comp, groupCohomology.range_galoisUnitsMap_two_eq_ker,
+  groupCohomology.galoisRestrictHom_eq_one_iff, groupCohomology.galoisRestrictHom_self_apply,
+  groupCohomology.map_bijective_of_bijective,
   ModuleCat.hom_apply_eq_of_inv_comp_eq, ContinuousCohomology.tateProfinite,
   ContinuousCohomology.IsDiscrete, ClassFieldTheory.classInv,
   SeparableClosure.quotientCohH2UnitsIso_inflationMap, ContinuousCohomology.finiteLayerSystem,
@@ -6416,9 +6475,13 @@ $\Hhat^n(U/V,(\Ksep)^{\times V})\cong H^n(\Gal(F_V/F_U),F_V^\times)$ intertwinin
 restriction with the Galois-cohomology change-of-layer maps; degree-two inflation--restriction for units:
 for $K\subseteq F\subseteq E$ with $E/K$ finite Galois and $F/K$ normal, the image of the inflation
 $H^2(\Gal(F/K),F^\times)\to H^2(\Gal(E/K),E^\times)$ is the kernel of the restriction to
-$H^2(\Gal(E/F),E^\times)$ (Hilbert's Satz~90 for $E/F$); profinite Tate cohomology, in positive degrees
-the colimit of the finite layers $H^n(G/U,A^U)$ along inflation, every class coming from a layer; the
-layer bridge carries that inflation to the Galois-cohomology inflation. (local-cft,
+$H^2(\Gal(E/F),E^\times)$ (Hilbert's Satz~90 for $E/F$), with the facts behind its proof: for
+$K\subseteq F\subseteq E$, $\sigma\in\Gal(E/K)$ restricts to the identity of $F$ iff it fixes $F$ (for
+$F/K$ normal), $\Gal(E/F)\to\Gal(E/K)$ is the inclusion (for $E/K$ normal), and
+\texttt{groupCohomology.map} along a bijective homomorphism and a bijective coefficient map is
+bijective; profinite Tate cohomology, in positive degrees the colimit of the finite layers
+$H^n(G/U,A^U)$ along inflation, every class coming from a layer; the layer bridge carries that
+inflation to the Galois-cohomology inflation. (local-cft,
 CFT\_clean.)
 \end{definition}
 

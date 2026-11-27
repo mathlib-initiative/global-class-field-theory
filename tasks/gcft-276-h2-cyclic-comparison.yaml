@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-276-h2-cyclic-comparison
 title: "Ch7 Invariant map: H²(L|K) = H²(M|K) inside H²(N|K) for M/K cyclic of the same degree (NSW (8.1.20))"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-275-global-inv-cyclic
@@ -10,6 +10,13 @@ depends_on:
   - gcft-251-idele-class-quotient-invariants
   - gcft-263-exists-cyclic-of-degree
   - gcft-291-idele-class-transition
+  - gcft-179-local-components-inf-res
+  - gcft-166-idele-class-ses
+  - gcft-167-idele-class-invariants
+  - gcft-240-idele-class-base-change
+  - gcft-161-adele-map
+  - gcft-243-second-inequality
+  - gcft-105-finite-ext-global
 summary: >
   Prove `IsGlobalField.IdeleClassGroup.range_inflation_eq_of_isCyclic`.
 description: |
@@ -100,4 +107,95 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session 1 (2026-11-27, on main @ a427bb2): DONE. `IsGlobalField.IdeleClassGroup.
+  range_inflation_eq_of_isCyclic` PROVED, statement untouched (header byte-identical to main from
+  `theorem` through `:=`, checked by script); `#print axioms` = [propext, Classical.choice, Quot.sound],
+  no sorryAx (so no pending-upstream trace to record: nothing this task reaches is sorried). Census
+  65 -> 64 (delta -1, the target); 0 strict, 0 soft (no change/convert/erw/set_option) added.
+
+  Route = the blueprint sketch (NSW (8.1.20), proof of the claim H²(K|k) = H²(k_n|k)):
+  inf(H²(M|K)) ⊆ ker(res: H²(N|K) → H²(N|L)) = inf(H²(L|K)), and #inf(H²(M|K)) = #H²(M|K) = n
+  (natCard_groupCohomology_two_of_isCyclic) ≥ #H²(L|K) (natCard_groupCohomology_two_dvd), the
+  inflations being injective; AddSubgroup.eq_of_le_of_card_ge concludes. Six new anchored sorry-free
+  helpers directly above it (-- blueprint: thm:h2-cyclic-comparison, all in the node's \lean{}):
+  - IdeleClassGroup.injective_galoisMap_two_and_range_eq_ker: degree-two inflation–restriction for
+    idèle classes (k ⊆ F ⊆ E, E/k finite Galois, F/k normal): CFT_clean's
+    TateCohomology.infResComplexHigher(_mono, _exact) for H = ker(Gal(E/k) → Gal(F/k)), with
+    H¹(H, C_E) = 0 (isZero_groupCohomology_one_res), transported along Gal(E/k)/H ≅ Gal(F/k)
+    (QuotientGroup.kerLift) and the transition map C_F → C_E^H (bijective: map_injective_of_isGalois,
+    exists_map_eq_of_forall_smul_eq, restrictScalars_smul), and along Gal(E/F) ≅ H with C_E → C_E (the
+    identity, map_comp + injectivity). It follows local-cft's PRIVATE units core
+    groupCohomology.injective_galoisUnitsMap_two_and_range_eq_ker line by line (~100 lines): recorded
+    as the local-cft CANDIDATE S84 (S83 until the merge with main @ 5f27284, where gcft-271 had taken
+    S83) in dashboard/upstream-suggestions.md (a coefficient-generic form
+    would serve both; NOT built, nothing filed, nothing sorried on it — the S72/S81 precedent).
+  - IsGlobalField.IdeleGroup.galoisMap_comp, IdeleClassGroup.galoisMap_comp: functoriality of the
+    change-of-layer maps (the idèle / idèle-class analogues of local-cft's galoisUnitsMap_comp).
+  - IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_g_comp_galoisMap (+ _apply): J → C
+    commutes with the change-of-layer maps (coefficient maps agree by rfl; the g-companion of
+    CyclotomicSplitting's f-square).
+  - IdeleClassGroup.galoisMap_eq_zero_of_isCyclic: for M/K cyclic with [M:K] ∣ [L:K] (L/K need not
+    be Galois), H²(M|K) → H²(N|L) is zero. It factors through the cyclic layer F/L, F = the fixed
+    field (IntermediateField L N) of ker(Gal(N/L) → Gal(M/K)) — the compositum LM; Galois by
+    IsGalois.of_fixedField_normal_subgroup, cyclic as Gal(F/L) ≅ Gal(N/L)/ker ≅ range ≤ Gal(M/K)
+    (IsGalois.normalAutEquivQuotient, QuotientGroup.quotientKerEquivRange), Algebra M F by
+    RingHom.codRestrict. y = ḡ(c) (M/K cyclic: groupCohomologyTwo_shortExact_of_isCyclic), and
+    invOfIsCyclic L F (image of y) = IdeleGroup.inv L F (image of c) (the _apply square +
+    invOfIsCyclic_map_ideles) = [L:K] • IdeleGroup.inv K M c (inflate to N: IdeleGroup.inv_inf, then
+    IdeleGroup.inv_res, IdeleGroup.galoisMap_comp twice) = 0 as inv K M c ∈ cyclicTarget [M:K];
+    invOfIsCyclic L F is injective.
+  Technical note: elements obtained from the surjectivity of (functor.map g).hom must be given the
+  explicit type `groupCohomology (IdeleGroup.galRep K M) 2` (`obtain ⟨c, rfl⟩ : ∃ c : …`), and
+  rewriting under `(galoisMap …).hom ((functor.map g).hom c)` fails at instance transparency (the
+  codomain `functor.obj X₃` is `groupCohomology (galRep K M) 2` only by unfolding); the proof factors
+  through F BEFORE substituting y and closes the cyclic-invariant step by a term-mode congrArg/trans
+  chain of the _apply lemmas — no change/erw/option.
+
+  Blueprint: thm:h2-cyclic-comparison \leanok on statement and proof; \lean{} += the 6 helpers;
+  itemize of the helpers; statement \uses += thm:local-components-inf-res, def:idele-class-ses (carriers
+  of the helpers' statements), −= thm:exists-cyclic-of-degree (M is a hypothesis; used by
+  def:global-inv) and thm:idele-class-quotient-invariants (its bridge is for fixed fields of subgroups
+  of one group; here C_L ≅ C_N^H is read off thm:idele-class-invariants directly) — the proof says so;
+  proof \uses (new) def:tate-toolkit, def:units-layer-bridge, def:galois-units-rep,
+  thm:idele-class-invariants, thm:idele-class-base-change, def:adele-map, thm:second-inequality,
+  thm:finite-ext-global, def:formation-module; In-Lean paragraph. Upstream names anchored:
+  def:tate-toolkit \lean{} += TateCohomology.inf, TateCohomology.infResComplexHigher(_mono, _exact)
+  (CFT_clean), def:units-layer-bridge \lean{} += groupCohomology.galoisRestrictHom_eq_one_iff,
+  galoisRestrictHom_self_apply, map_bijective_of_bijective (local-cft), both with prose. Module
+  docstring: Main statements, Implementation notes, References (+ I §5, (1.6.7), (8.1.10), (8.1.12)).
+  `depends_on` += the owners of the new in-repo edges (statement: gcft-179 thm:local-components-inf-res,
+  gcft-166 def:idele-class-ses; proof: gcft-167 thm:idele-class-invariants, gcft-240
+  thm:idele-class-base-change, gcft-161 def:adele-map, gcft-243 thm:second-inequality, gcft-105
+  thm:finite-ext-global; all complete; the other new proof edges are upstream \leanok nodes, which own no
+  task); the owners of the two dropped edges, gcft-263 and gcft-251 (complete), are kept — gcft-251's
+  node stays in the closure through thm:h2-idele-class-dvd.
+
+  Validation (session 1): lake build OK, 0 own-module warnings; `#lint in
+  GlobalClassFieldTheory.InvariantMap.Basic`: 0 errors in 15 declarations (15 linters); GLOBAL-CFT GATE
+  PASS on the committed tree (census 64 <= 64, AXIOM SWEEP 3200 decls / 75 sorryAx, 0 strict, pins OK);
+  blueprint_dag_check --lean OK (177 \leanok nodes, 1737 \leanok names); blueprint_uses_walk --decl on
+  all 7 names: 0 unreachable (direct / reachable-only / same-node only; the walk's global FAIL is
+  pre-existing: 3 \lean{} names that are not constants — IsDecompositionField, Set.unit,
+  Set.unitEquivUnitsInteger — and 6 aux-cache artifacts; --deep: no pair involving this node);
+  PDF 94 pages / 0 undefined references / 198 overfull (= main's 198; main 93 pages).
+
+  Sync with main @ 5f27284 (gcft-271-local-symbol-cyclotomic-upstream + its ledger commit, merged
+  after this branch was cut at a427bb2): conflicts only in bookkeeping — dashboard/SUMMARY.md and
+  scripts/.sorry-baseline regenerated on the merged tree (census 63 = main's 64 − 1), and
+  dashboard/upstream-suggestions.md, where both sides had added an S83 row: main's (gcft-271, norm
+  residue symbols in towers) kept, this task's renumbered S84 (row and section; the commits 6839f8e /
+  bf39f81 say "S83" and mean S84). Reciprocity.lean, content.tex, TechDebt.md and the gcft-271 task file
+  auto-merged. Merged-tree validation: lake build OK, 0 own-module warnings; blueprint_dag_check --lean
+  OK (178 \leanok nodes, 1741 \leanok names); uses walk --decl on the 7 names: 0 unreachable; PDF 95
+  pages / 0 undefined / 198 overfull (= main's 198); GLOBAL-CFT GATE PASS on that merge commit 2ef0073
+  (census 63 <= 63, AXIOM SWEEP 3203 decls / 74 sorryAx, 0 own-module warnings, 0 strict, pins OK).
+
+  Second sync, with main @ 0022530 (gcft-279-abhn-finite + its reviewer sync merge and ledger commit,
+  merged while the gate ran): conflicts only in dashboard/SUMMARY.md and scripts/.sorry-baseline,
+  regenerated on the merged tree (census 58 = main's 59 − 1); BrauerHasseNoether.lean (which imports
+  InvariantMap/Basic.lean), content.tex, TechDebt.md and the gcft-279 task file auto-merged, no name
+  clash. Merged-tree validation: lake build OK, 0 own-module warnings; blueprint_dag_check --lean OK
+  (178 \leanok nodes, 1741 \leanok names); PDF 95 pages / 0 undefined / 198 overfull (= main's 95 /
+  198); GLOBAL-CFT GATE on this merge commit: reported in the session's final_result.
