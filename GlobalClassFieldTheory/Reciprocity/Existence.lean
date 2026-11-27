@@ -299,13 +299,13 @@ open IntermediateField in
 /-- **Existence, Artin–Schreier step**: if `K` has characteristic `p` and `H ≤ C_K` is open of index
 `p`, then `H` contains a norm subgroup. (Proof of NSW (8.1.24), not in NSW.)
 
-The preimage `H'` of `H` in `J_K` is open of index `p`, so it contains `Kˣ`, the `p`-th powers and
-hence the subgroup `E = IsGlobalField.IdeleGroup.artinSchreierSubgroup S n p` for `S` and `n` large
-(`IsGlobalField.IdeleGroup.exists_artinSchreierSubgroup_le`), chosen as in the Artin–Schreier case
-of the second inequality: `J_K = Kˣ J_{K,S}`, `K + 𝔸(⌊n/p⌋) = 𝔸_K` and (Δ) `K_Sˣ ∩ E = K_Sˣᵖ`. The
-character `χ : J_K → J_K / H' ≃ 𝔽_p` is trivial on `Kˣ E`, so it is an idèlic symbol `[b, ·)`
-(`IsGlobalField.IdeleGroup.exists_artinSchreierSymbol_eq`, the duality of the count). For
-`L = K(℘⁻¹ b) ⊆ Kˢᵉᵖ`, finite Galois, `[b, ·)` kills `N_{L/K} J_L`
+The preimage `H'` of `H` in `J_K` is an open subgroup of index `p` containing `Kˣ`; it contains the
+`p`-th powers, hence the subgroup `E = IsGlobalField.IdeleGroup.artinSchreierSubgroup S n p` for
+`S` and `n` large (`IsGlobalField.IdeleGroup.exists_artinSchreierSubgroup_le`), chosen as in the
+Artin–Schreier case of the second inequality: `J_K = Kˣ J_{K,S}`, `K + 𝔸(⌊n/p⌋) = 𝔸_K` and (Δ)
+`K_Sˣ ∩ E = K_Sˣᵖ`. The character `χ : J_K → J_K / H' ≃ 𝔽_p` is trivial on `Kˣ E`, so it is an
+idèlic symbol `[b, ·)` (`IsGlobalField.IdeleGroup.exists_artinSchreierSymbol_eq`, the duality of
+the count). For `L = K(℘⁻¹ b) ⊆ Kˢᵉᵖ`, finite Galois, `[b, ·)` kills `N_{L/K} J_L`
 (`IsGlobalField.IdeleGroup.range_norm_le_ker_artinSchreierSymbol`), so `N_{L/K} C_L ≤ H`. As in
 local-cft's `LocalField.containsNormSubgroup_of_index_eq_charP`, which this mirrors, neither
 `b ∉ ℘(K)` nor finite reciprocity is used. -/
