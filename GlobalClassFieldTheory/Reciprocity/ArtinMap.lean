@@ -31,7 +31,12 @@ duality is CFT_clean's profinite duality for the global formation module.
 
 ## Main statements
 
-* `IsGlobalField.denseRange_artinMap`, `IsGlobalField.artinMap_eq_one_iff`.
+* `IsGlobalField.denseRange_artinMap`, `IsGlobalField.artinMap_eq_one_iff`: the Artin map has
+  dense image and kernel the universal norms (NSW (8.1.23)).
+* `SeparableClosure.mem_normImage_ideleClassRep_iff`: the norms from the layer `C^U` of the idèle
+  class module are the idèlic norms from `F_U`
+  (`SeparableClosure.coe_layerNorm_quotientIdeleClassHom`: the layer norm of `C` is the idèlic
+  norm).
 * `IsGlobalField.IdeleClassGroup.isClassModule_galRep`: `C_L` is a class module for `Gal(L/K)`
   (NSW (8.1.12), (8.1.21)).
 * `IsGlobalField.IdeleClassGroup.char_normResidueMulEquiv_eq_inv_cup`: the cup-product formula
@@ -52,8 +57,10 @@ This file formalises the nodes `def:artin-map`, `thm:artin-map-dense`, `thm:arti
 `thm:finite-artin`, `thm:finite-artin-local`, `thm:finite-artin-frobenius`, `thm:artin-map-local`
 and `def:tate-nakayama-global` of blueprint chapter `chap:reciprocity`. `artinMap` and
 `tateNakayamaDuality` are explicit (they mirror local-cft's `LocalField.localReciprocityMap` and
-`LocalField.tateNakayamaDuality`). The decomposition embedding `G_{K_v} → G_K` is abelianised
-through CFT_clean's `ContinuousCohomology.profiniteAbelianization.lift`.
+`LocalField.tateNakayamaDuality`), and `denseRange_artinMap` is CFT_clean's `rec_denseRange` read
+through the bijection `C_K ≅ C^{G_K}` (as local-cft's `LocalField.denseRange_localReciprocityMap`).
+The decomposition embedding `G_{K_v} → G_K` is abelianised through CFT_clean's
+`ContinuousCohomology.profiniteAbelianization.lift`.
 
 The finite reciprocity isomorphism `normResidueMulEquiv` is local-cft's construction of
 `LocalField.normResidueMulEquiv` for the class module `C_L` (`isClassModule_galRep`: `H¹ = 0` and
@@ -95,11 +102,22 @@ over `v` (`Place.map_restrictGal_localSymbol_eq`: on a character `χ` it is the 
 `L / K` is abelian; the statement keeps NSW's hypothesis, the one finding of `#lint` here
 (`unusedArguments`).
 
+The kernel of the Artin map is CFT_clean's `rec_ker` for the global formation module (the kernel
+of `rec` is the group of universal norms `N_{G_K} C = ⋂_U N_{G_K/U} C^U`), read through the layer
+bridge as local-cft's `LocalField.localReciprocityMap_eq_one_iff` is: the bridge
+`C_{F_U} ≅ C^U` (`SeparableClosure.quotientIdeleClassHom`) is equivariant along
+`G_K/U ≃* Gal(F_U/K)`, so the layer norm of `C` is the norm `∏_σ σ` of the `Gal(F_U/K)`-module
+`C_{F_U}`, which is the idèlic norm `N_{F_U/K}` followed by `C_K → C_{F_U}`
+(`IdeleClassGroup.map_norm_eq_prod_automorphisms`); and the `F_U` are the finite Galois
+extensions of `K` inside `Kˢᵉᵖ` (`mem_universalNormSubgroup_iff`). The identity
+`∏_σ σ w = N_{F_U/K}(w)` in `C_{F_U}` is a term-mode composite of the two equations (as a
+`rw` chain it costs about 48k heartbeats, as a term under 1k).
+
 ## References
 
-* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., I §2, III §1,
-  (3.1.3), (3.1.6), (3.1.9), (7.2.12), VIII §1, (8.1.11), (8.1.12), (8.1.21), (8.1.22), (8.1.23),
-  (8.1.26)
+* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., I §2, I §9,
+  III §1, (3.1.3), (3.1.6), (3.1.8) (Remark 5), (3.1.9), (7.2.12), VIII §1, (8.1.11), (8.1.12),
+  (8.1.21), (8.1.22), (8.1.23), (8.1.26)
 
 ## Tags
 
@@ -133,10 +151,20 @@ theorem artinMap_apply (x : IdeleClassGroup K) :
       ((SeparableClosure.ideleClassRepInvariantsEquiv K).symm (Additive.ofMul x)) := by
   simp only [artinMap, MonoidHom.coe_mk, OneHom.coe_mk]
 
-/-- The Artin map has dense image. (NSW (8.1.23).) -/
+/-- The Artin map has dense image. (NSW (8.1.23): `rec : C_k → G_kᵃᵇ` "has a dense image", by
+NSW III §1, Remark 5 after (3.1.8), for the class formation of (8.1.22).) As `x ↦ x` is a bijection
+`C_K → C^{G_K}` (`SeparableClosure.ideleClassRepInvariantsEquiv`), the range of `artinMap K` is
+that of `ClassFieldTheory.recMul (formationModule K)`, which is dense
+(`ClassFieldTheory.rec_denseRange`); the global analogue of local-cft's
+`LocalField.denseRange_localReciprocityMap`. -/
 -- blueprint: thm:artin-map-dense
-theorem denseRange_artinMap : DenseRange (artinMap K) :=
-  sorry
+theorem denseRange_artinMap : DenseRange (artinMap K) := by
+  -- `x ↦ x` is a bijection `C_K → C^{G_K}`, so `artinMap` has the range of CFT_clean's `recMul`
+  have hs : Function.Surjective fun x : IdeleClassGroup K =>
+      (SeparableClosure.ideleClassRepInvariantsEquiv K).symm (Additive.ofMul x) :=
+    (SeparableClosure.ideleClassRepInvariantsEquiv K).symm.surjective.comp Additive.ofMul.surjective
+  rw [DenseRange, funext (artinMap_apply K), ← Function.comp_def, hs.range_comp]
+  exact rec_denseRange (formationModule K)
 
 /-- The **universal norms** `⋂_L N_{L/K} C_L ≤ C_K`, over the finite Galois extensions `L / K`
 inside `Kˢᵉᵖ`. -/
@@ -147,11 +175,153 @@ def universalNormSubgroup : Subgroup (IdeleClassGroup K) :=
     haveI := IsGlobalField.of_finiteDimensional K L
     (IdeleClassGroup.norm K L).range
 
-/-- **Kernel of the Artin map**: `artinMap K x = 1` iff `x` is a universal norm. (NSW (8.1.23).) -/
+/-- The universal norms are the norms from all the layers: `⋂_L N_{L/K} C_L = ⋂_U N_{F_U/K} C_{F_U}`
+over the open normal subgroups `U ⊴ G_K`, as the finite Galois `L / K` inside `Kˢᵉᵖ` are exactly
+the fixed fields `F_U` (Krull's Galois correspondence: local-cft's
+`SeparableClosure.exists_openNormalSubgroup_coe_eq`, Mathlib's
+`InfiniteGalois.fixedField_fixingSubgroup`). (NSW VIII §1, after (8.1.23): the intersection
+`⋂_K N_{K|k} C_K`, over the layers of `G_K`; the global analogue of local-cft's
+`LocalField.mem_universalNormSubgroup_iff`.) -/
+-- blueprint: thm:artin-map-ker
+theorem mem_universalNormSubgroup_iff (x : IdeleClassGroup K) :
+    x ∈ universalNormSubgroup K ↔ ∀ U : OpenNormalSubgroup Gal(SeparableClosure K/K),
+      x ∈ (IdeleClassGroup.norm K
+        (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)))).range := by
+  simp only [universalNormSubgroup, Subgroup.mem_iInf]
+  refine ⟨fun h U ↦ h _ _ (SeparableClosure.isGalois_fixedField K U), fun h L _ _ ↦ ?_⟩
+  -- `L = F_U` for `U` the fixing subgroup of `L`, open and normal as `L / K` is finite Galois
+  obtain ⟨U, hU⟩ := SeparableClosure.exists_openNormalSubgroup_coe_eq K L
+  obtain rfl : IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)) = L := by
+    rw [hU, InfiniteGalois.fixedField_fixingSubgroup]
+  exact h U
+
+open Classical in
+/-- **The layer norm of `C` is the idèlic norm**: for an open normal `U ⊴ G_K` and `w ∈ C_{F_U}`,
+the layer norm `N_{G_K/U}` (CFT_clean's `ClassFieldTheory.layerNorm`) of the image of `w` in `C^U`
+(the layer bridge `SeparableClosure.quotientIdeleClassHom`) is `N_{F_U/K}(w) ∈ C_K = C^{G_K}`
+(`SeparableClosure.ideleClassRepInvariantsEquiv`). The bridge is equivariant along
+`G_K/U ≃* Gal(F_U/K)`, so it carries the norm `∏_σ σ` of the `Gal(F_U/K)`-module `C_{F_U}` to the
+layer norm (Mathlib's `Rep.norm_comm_apply`, the sum reindexed along the isomorphism); that norm
+is `N_{F_U/K}` followed by `C_K → C_{F_U}`
+(`IsGlobalField.IdeleClassGroup.map_norm_eq_prod_automorphisms`, the corestriction formula
+`IsGlobalField.IdeleClassGroup.norm_map_eq_prod_smul` for `K' = F_U`), and `C_K → C_{F_U} → C`
+(the `U`-layer) is `C_K → C_{F_{G_K}} → C` (the `G_K`-layer;
+`IsGlobalField.IdeleClassGroup.map_comp`, `Module.DirectLimit.of_f`). (NSW VIII §1, implicit in
+`⋂_K N_{K|k} C_K = N_{G_k} C` after (8.1.23): under `C^U = C_{F_U}`, the norm `N_{G/U} : C^U → C^G`
+is `N_{F_U/K} : C_{F_U} → C_K`; mirrors local-cft's
+`SeparableClosure.coe_layerNorm_quotientUnitsHom`.) -/
+-- blueprint: thm:artin-map-ker
+theorem _root_.SeparableClosure.coe_layerNorm_quotientIdeleClassHom
+    (U : OpenNormalSubgroup Gal(SeparableClosure K/K))
+    (w : IdeleClassGroup (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)))) :
+    ((layerNorm (SeparableClosure.ideleClassRep K) U
+        ((SeparableClosure.quotientIdeleClassHom K U).hom (Additive.ofMul w)) :
+          Rep.quotientToInvariants (SeparableClosure.ideleClassRep K)
+            (U : Subgroup Gal(SeparableClosure K/K))) : SeparableClosure.ideleClassRep K) =
+      ((SeparableClosure.ideleClassRepInvariantsEquiv K).symm (Additive.ofMul
+        (IdeleClassGroup.norm K
+          (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) w)) :
+            SeparableClosure.ideleClassRep K) := by
+  have := SeparableClosure.isGalois_fixedField K U
+  -- `quotientIdeleClassHom` is equivariant, so it carries the norm of the `G_K/U`-module `C_{F_U}`
+  -- to the layer norm
+  have h1 : layerNorm (SeparableClosure.ideleClassRep K) U
+      ((SeparableClosure.quotientIdeleClassHom K U).hom (Additive.ofMul w)) = _ :=
+    Rep.norm_comm_apply (SeparableClosure.quotientIdeleClassHom K U) (Additive.ofMul w)
+  -- the norm of the `G_K/U`-module `C_{F_U}` is that of the `Gal(F_U/K)`-module `C_{F_U}`,
+  -- reindexed along `G_K/U ≃* Gal(F_U/K)`
+  have h2 : (Rep.res (InfiniteGalois.normalAutEquivQuotient
+      (⟨(U : Subgroup Gal(SeparableClosure K/K)), U.toOpenSubgroup.isClosed⟩ :
+        ClosedSubgroup Gal(SeparableClosure K/K))).toMonoidHom
+        (IdeleClassGroup.galRep K
+          (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))))).ρ.norm =
+      (IdeleClassGroup.galRep K
+        (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)))).ρ.norm :=
+    (InfiniteGalois.normalAutEquivQuotient
+      (⟨(U : Subgroup Gal(SeparableClosure K/K)), U.toOpenSubgroup.isClosed⟩ :
+        ClosedSubgroup Gal(SeparableClosure K/K))).toEquiv.sum_comp fun σ ↦
+          (IdeleClassGroup.galRep K
+            (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)))).ρ σ
+  -- `∏_σ σ w` is the image of `N_{F_U/K}(w)` in `C_{F_U}`
+  have h3 : (IdeleClassGroup.galRep K
+      (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)))).ρ.norm
+        (Additive.ofMul w) = Additive.ofMul (IdeleClassGroup.map K _ (IdeleClassGroup.norm K
+          (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) w)) :=
+    Additive.toMul.injective ((Representation.norm_ofMulDistribMulAction_eq
+      (Additive.ofMul w)).trans (IdeleClassGroup.map_norm_eq_prod_automorphisms K _ w).symm)
+  -- `C_K → C_{F_U} → C` (the `U`-layer) is `C_K → C_{F_{G_K}} → C` (the `G_K`-layer)
+  have h : ((U : OpenNormalSubgroup Gal(SeparableClosure K/K)) :
+      Subgroup Gal(SeparableClosure K/K)) ≤ (SeparableClosure.topOpenNormal K :
+        OpenNormalSubgroup Gal(SeparableClosure K/K)) := fun _ _ ↦ trivial
+  let := SeparableClosure.fixedFieldAlgebra K h
+  have := SeparableClosure.isScalarTower_fixedField K h
+  have := SeparableClosure.finiteDimensional_fixedField_of_le K U.toOpenSubgroup h
+  refine (congrArg (fun z : Rep.quotientToInvariants (SeparableClosure.ideleClassRep K)
+    (U : Subgroup Gal(SeparableClosure K/K)) ↦ (z : SeparableClosure.ideleClassRep K)) h1).trans ?_
+  refine (congrArg (fun f ↦ ((SeparableClosure.quotientIdeleClassHom K U).hom
+    (f (Additive.ofMul w)) : SeparableClosure.ideleClassRep K)) h2).trans ?_
+  refine (congrArg (fun z ↦ ((SeparableClosure.quotientIdeleClassHom K U).hom z :
+    SeparableClosure.ideleClassRep K)) h3).trans ?_
+  exact (congrArg (Module.DirectLimit.of ℤ _ (SeparableClosure.ideleClassLayer K)
+    (SeparableClosure.ideleClassTransition K) (OrderDual.toDual U))
+      (congrArg Additive.ofMul (DFunLike.congr_fun (IdeleClassGroup.map_comp K
+        (IntermediateField.fixedField ((SeparableClosure.topOpenNormal K :
+          OpenNormalSubgroup Gal(SeparableClosure K/K)) : Subgroup Gal(SeparableClosure K/K)))
+        (M := IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))))
+          _).symm)).trans
+    (Module.DirectLimit.of_f (hij := OrderDual.toDual_le.2 fun _ _ ↦ trivial))
+
+/-- An invariant `v ∈ C^{G_K} = C_K` is a norm from the layer `C^U` of an open normal `U ⊴ G_K`
+(CFT_clean's `ClassFieldTheory.normImage`) iff it is an idèlic norm from the fixed field:
+`N_{G_K/U}(C^U) = N_{F_U/K} C_{F_U}` in `C_K`. Every element of `C^U` comes from `C_{F_U}`
+(`SeparableClosure.bijective_quotientIdeleClassHom`, NSW VIII §1: `C^U = C_{F_U}`), and its layer
+norm is its idèlic norm (`SeparableClosure.coe_layerNorm_quotientIdeleClassHom`). (NSW VIII §1,
+after (8.1.23): the layer `N_{G_k/U} C^U = N_{F_U|k} C_{F_U}` of `⋂_K N_{K|k} C_K = N_{G_k} C`;
+mirrors local-cft's `SeparableClosure.mem_normImage_unitsRep_iff`.) -/
+-- blueprint: thm:artin-map-ker
+theorem _root_.SeparableClosure.mem_normImage_ideleClassRep_iff
+    (U : OpenNormalSubgroup Gal(SeparableClosure K/K))
+    (v : classInv (SeparableClosure.ideleClassRep K)) :
+    (v : SeparableClosure.ideleClassRep K) ∈ normImage (SeparableClosure.ideleClassRep K) U ↔
+      Additive.toMul (SeparableClosure.ideleClassRepInvariantsEquiv K v) ∈
+        (IdeleClassGroup.norm K
+          (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)))).range := by
+  obtain ⟨x, rfl⟩ : ∃ x : IdeleClassGroup K,
+      (SeparableClosure.ideleClassRepInvariantsEquiv K).symm (Additive.ofMul x) = v :=
+    ⟨Additive.toMul (SeparableClosure.ideleClassRepInvariantsEquiv K v), by simp⟩
+  rw [AddEquiv.apply_symm_apply, toMul_ofMul, normImage, Submodule.mem_map]
+  constructor
+  · rintro ⟨_, ⟨y, rfl⟩, hy⟩
+    -- `y ∈ C^U` is the image of some `w ∈ C_{F_U}`, whose layer norm is `N_{F_U/K}(w) ∈ C_K`
+    obtain ⟨w, rfl⟩ := (SeparableClosure.bijective_quotientIdeleClassHom K U).2 y
+    exact ⟨Additive.toMul w, Additive.ofMul.injective
+      ((SeparableClosure.ideleClassRepInvariantsEquiv K).symm.injective (Subtype.ext
+        ((SeparableClosure.coe_layerNorm_quotientIdeleClassHom K U (Additive.toMul w)).symm.trans
+          hy)))⟩
+  · rintro ⟨w, rfl⟩
+    exact ⟨_, ⟨(SeparableClosure.quotientIdeleClassHom K U).hom (Additive.ofMul w), rfl⟩,
+      SeparableClosure.coe_layerNorm_quotientIdeleClassHom K U w⟩
+
+/-- **Kernel of the Artin map**: `artinMap K x = 1` iff `x` is a universal norm. (NSW (8.1.23).)
+
+NSW VIII §1, after (8.1.23): the kernel of `rec : C_k → G_kᵃᵇ` is the group of universal norms
+`⋂_K N_{K|k} C_K = N_{G_k} C`. The kernel of the reciprocity homomorphism of a formation module is
+its group of universal norms `N_G C` (NSW III §1, Remark 5 after (3.1.8); CFT_clean's `rec_ker`),
+the elements that are norms from every layer `C^U`, `U ⊴ G_K` open normal (NSW I §9;
+`ClassFieldTheory.mem_universalNorms`). On the layer of `U` the norms from `C^U` in
+`C^{G_K} = C_K` are the idèlic norms from `F_U`
+(`SeparableClosure.mem_normImage_ideleClassRep_iff`: the layer norm of `C` is the idèlic norm),
+and the `F_U` are the finite Galois extensions of `K` in `Kˢᵉᵖ` (`mem_universalNormSubgroup_iff`).
+(As local-cft's `LocalField.localReciprocityMap_eq_one_iff`.) -/
 -- blueprint: thm:artin-map-ker
 theorem artinMap_eq_one_iff (x : IdeleClassGroup K) :
-    artinMap K x = 1 ↔ x ∈ universalNormSubgroup K :=
-  sorry
+    artinMap K x = 1 ↔ x ∈ universalNormSubgroup K := by
+  -- CFT_clean's `rec_ker`: `rec(v) = 0` iff `v` is a norm from every layer `C^U`
+  rw [artinMap_apply, recMul, toMul_eq_one, rec_ker, mem_universalNorms,
+    mem_universalNormSubgroup_iff]
+  -- on each layer, the norms from `C^U` in `C_K` are the idèlic norms from `F_U`
+  refine forall_congr' fun U ↦ ?_
+  rw [SeparableClosure.mem_normImage_ideleClassRep_iff, AddEquiv.apply_symm_apply, toMul_ofMul]
 
 /-- **The idèle classes form a class module**: for `L / K` finite Galois and every subgroup
 `H ≤ Gal(L/K)`, `Ĥ¹(H, C_L) = 0` and `Ĥ²(H, C_L)` is cyclic of order `#H`. Along the restriction
