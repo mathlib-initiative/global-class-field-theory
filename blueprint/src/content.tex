@@ -2301,6 +2301,7 @@ $K$ we fix $w\mid v$ and write $G_w$ for its decomposition group, $n_v=[L_w:K_v]
 \lean{Rep.ofAlgebraAutOnUnits, Rep.ofAlgebraAut, Rep.ofMulDistribMulAction, Rep.coind, Rep.res,
   Rep.quotientToInvariants, groupCohomology, groupCohomology.map, groupCohomology.coindIso,
   groupCohomology.mapShortComplex₁_exact, groupCohomology.mapShortComplex₂_exact,
+  groupCohomology.mapShortComplex₃_exact, Rep.FiniteCyclicGroup.groupCohomologyIsoOdd,
   groupCohomology.H1ofAutOnUnitsUnique, groupCohomology.exists_div_of_norm_eq_one,
   groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units,
   groupCohomology.H1InfRes, tateCohomology, TateCohomology.isoGroupCohomology,
@@ -2310,11 +2311,12 @@ Galois representations on $L$ and $L^\times$, representations from multiplicativ
 $N_G=\sum_{\sigma\in G}\sigma$ and the coinvariants $A_G=A/I_GA$ of a representation of a finite group,
 coinduction and restriction, $G/N$-representations on $N$-invariants, functoriality of group
 cohomology and its long exact sequence for a short exact sequence $0\to A_1\to A_2\to A_3\to0$ of
-representations (exactness of $H^i(G,A_3)\to H^{i+1}(G,A_1)\to H^{i+1}(G,A_2)$ and of
-$H^i(G,A_1)\to H^i(G,A_2)\to H^i(G,A_3)$),
-Shapiro's lemma, Hilbert's Satz~90 (NSW (6.2.1)), inflation--restriction in degree one
-(NSW (1.6.7)), Tate cohomology of finite groups and its natural identification $\Hhat^n=H^n$ for
-$n\ge1$, and coproducts of modules as direct sums. (Mathlib.)
+representations (exactness of $H^i(G,A_3)\to H^{i+1}(G,A_1)\to H^{i+1}(G,A_2)$, of
+$H^i(G,A_1)\to H^i(G,A_2)\to H^i(G,A_3)$ and of $H^i(G,A_2)\to H^i(G,A_3)\to H^{i+1}(G,A_1)$),
+the cohomology of a finite cyclic group in odd degrees (the homology of its periodic resolution, the
+same group in every odd degree), Shapiro's lemma, Hilbert's Satz~90 (NSW (6.2.1)),
+inflation--restriction in degree one (NSW (1.6.7)), Tate cohomology of finite groups and its natural
+identification $\Hhat^n=H^n$ for $n\ge1$, and coproducts of modules as direct sums. (Mathlib.)
 \end{definition}
 
 \begin{definition}[Tate cohomology toolkit (CFT\_clean, local-cft)]
@@ -6075,16 +6077,36 @@ Inflate to a common Galois extension containing a cyclic splitting field $M$
 
 \begin{definition}[The invariant map of a cyclic layer]
 \label{def:global-inv-cyclic}
-\lean{IsGlobalField.IdeleClassGroup.invOfIsCyclic, IsGlobalField.IdeleClassGroup.invOfIsCyclic_map_ideles}
+\lean{IsGlobalField.IdeleClassGroup.invOfIsCyclic, IsGlobalField.IdeleClassGroup.invOfIsCyclic_map_ideles,
+  groupCohomology.isZero_groupCohomology_ofAlgebraAutOnUnits_of_odd,
+  IsGlobalField.IdeleClassGroup.groupCohomologyTwo_shortExact_of_isCyclic}
+\leanok
 \uses{thm:sum-inv-zero-cyclic, thm:sum-local-inv-surjective, thm:second-inequality, def:brauer-ses,
-  def:galois-units-rep, def:herbrand}
+  def:galois-units-rep, def:idele-class-ses, def:sum-local-inv, def:formation-module}
 For $L/K$ cyclic: $0\to H^2(G,L^\times)\to H^2(G,J_L)\to H^2(G,C_L)\to0$ is exact ($H^3(G,L^\times)\cong
 H^1(G,L^\times)=0$) and $\inv_{L/K}$ induces
 \texttt{invOfIsCyclic : H²(G, C\_L) ≃+ cyclicTarget n}. (NSW (8.1.15) and the paragraph after (8.1.19).)
+On the way: $H^i(\mathrm{Aut}(E/F),E^\times)=0$ in every odd degree $i$ for every finite extension
+$E/F$ of fields whose automorphism group is cyclic ($E/F$ need not be Galois).
 \end{definition}
 \begin{proof}
+\leanok
 $\inv_{L/K}$ kills the image of $H^2(G,L^\times)$ and is onto $\cyc n$, so it induces a surjection
 $H^2(G,C_L)\to\cyc n$ between groups of order $n$ (Theorem~\ref{thm:second-inequality}).
+
+\emph{In Lean} (task gcft-275). The sequence is exact on the left by Definition~\ref{def:brauer-ses}.
+On the right, the long exact cohomology sequence of $0\to L^\times\to J_L\to C_L\to0$
+(Definition~\ref{def:idele-class-ses}) continues with $H^3(G,L^\times)$, which vanishes: the
+cohomology of the finite cyclic group $G$ is the same in all odd degrees (Mathlib's periodic
+resolution, Definition~\ref{def:galois-units-rep}; the periodicity of NSW (1.7.1)), so
+$H^3(G,L^\times)\cong H^1(G,L^\times)$, which is $0$ by Hilbert's Satz~90 (NSW (6.2.1),
+Definition~\ref{def:galois-units-rep}).
+\texttt{invOfIsCyclic} is the map induced by the id\`elic $\inv_{L/K}$ along the surjection
+$H^2(G,J_L)\to H^2(G,C_L)$, whose kernel, the image of $H^2(G,L^\times)$, it kills
+(Theorem~\ref{thm:sum-inv-zero-cyclic}); the induced map is onto because $\inv_{L/K}$ is
+(Theorem~\ref{thm:sum-local-inv-surjective}), hence bijective, as $H^2(G,C_L)$
+(Theorem~\ref{thm:second-inequality}) and $\cyc n$ (Definition~\ref{def:formation-module}) both have
+order $n$. The pin \texttt{invOfIsCyclic\_map\_ideles} holds by construction.
 \end{proof}
 
 \begin{theorem}[Comparison with a cyclic layer of the same degree]
