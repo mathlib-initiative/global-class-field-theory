@@ -72,6 +72,13 @@ values. The definition does not depend on the cocycle (`normResidueMulEquiv_mk_e
 it is characterised by the cup-product formula `char_normResidueMulEquiv_eq_inv_cup`
 (local-cft's `ClassFieldTheory.hOneQModZIsoHom_finiteRec_H0Iso_inv` for `I = inv_{L/K}`).
 
+The product formula `normResidueMulEquiv_mk` (NSW (8.1.11)) is read off this characterisation:
+the characters separate the points of `Gal(L/K)ᵃᵇ`, and on a character `χ` the global symbol of
+the class of `α ∈ J_K` and the idèlic symbol `(α, L/K)` are both `inv_{L/K}(α ∪ δχ)`
+(`IdeleGroup.char_normResidueSymbol_eq_inv_cup` for the latter), the cup class in `H²(G, C_L)` being
+the image of the one in `H²(G, J_L)`, which has the same invariant
+(`IdeleClassGroup.inv_map_ideles`).
+
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., I §2, III §1,
@@ -426,13 +433,45 @@ theorem IdeleClassGroup.char_normResidueMulEquiv_eq_inv_cup (L : Type) [Field L]
 
 /-- **The global symbol is the product of the local symbols**: the image of `α ∈ J_K` under
 `C_K → C_K / N_{L/K} C_L ≃ Gal(L/K)ᵃᵇ` is `(α, L/K) = ∏_v (α_v, L_w/K_v)`. (NSW (8.1.11),
-(8.1.23).) -/
+(8.1.23).)
+
+The characters of `Gal(L/K)` separate the points of `Gal(L/K)ᵃᵇ` (local-cft's
+`TateCohomology.eq_of_hOneQModZIsoHom_apply_eq`), and on a character `χ` both sides are
+`inv_{L/K}(α ∪ δχ)`: the left side by the cup-product characterisation of the global symbol
+(`char_normResidueMulEquiv_eq_inv_cup`) at the class `[α] ∈ C_K`, read in `C_L^G`, the right side
+by NSW (8.1.11) (`IdeleGroup.char_normResidueSymbol_eq_inv_cup`) at `α ∈ J_K`, read in `J_L^G`.
+The two cup classes correspond: `[α] ∪ δχ ∈ H²(G, C_L)` is the image of `α ∪ δχ ∈ H²(G, J_L)`,
+as `ℤ → C_L`, `m ↦ [α]ᵐ`, is `m ↦ αᵐ` followed by `J_L → C_L` (`Rep.intHomOfInvariant_comp`), and
+`inv_{L/K}(c̄) = inv_{L/K}(c)` for `c ∈ H²(G, J_L)` (`IdeleClassGroup.inv_map_ideles`, NSW
+(8.1.21)). -/
 -- blueprint: thm:finite-artin-local
 theorem IdeleClassGroup.normResidueMulEquiv_mk (L : Type) [Field L] [Algebra K L]
     [IsGlobalField L] [FiniteDimensional K L] [IsGalois K L] (α : IdeleGroup K) :
     IdeleClassGroup.normResidueMulEquiv L (QuotientGroup.mk (QuotientGroup.mk α)) =
-      IdeleGroup.normResidueSymbol K L α :=
-  sorry
+      IdeleGroup.normResidueSymbol K L α := by
+  -- `α ∈ J_K`, read in `J_L^G`, and its class `[α] ∈ C_K`, read in `C_L^G`
+  set a := (IdeleGroup.galRepInvariantsEquiv K L).symm (Additive.ofMul α)
+  set b := (IdeleClassGroup.galRepInvariantsEquiv K L).symm
+    (Additive.ofMul (QuotientGroup.mk α : IdeleClassGroup K))
+  -- `ℤ → J_L → C_L`, `m ↦ αᵐ ↦ [α]ᵐ`, is `m ↦ [α]ᵐ`
+  have hab : (Rep.intHomOfInvariant _ b : Rep.trivial ℤ Gal(L/K) ℤ ⟶
+      (IdeleClassGroup.shortComplex K L).X₃) =
+      Rep.intHomOfInvariant (IdeleClassGroup.shortComplex K L).X₂ a ≫
+        (IdeleClassGroup.shortComplex K L).g :=
+    (Rep.intHomOfInvariant_comp a _ b rfl).symm
+  -- so `[α] ∪ y` is the image of `α ∪ y` under `H²(G, J_L) → H²(G, C_L)`: the same invariant
+  have key (y : groupCohomology (Rep.trivial ℤ Gal(L/K) ℤ) 2) :
+      IdeleClassGroup.inv K L
+          ((groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ b) 2).hom y) =
+        IdeleGroup.inv K L
+          ((groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ a) 2).hom y) := by
+    have h := congrArg (fun f ↦ ((groupCohomology.functor ℤ Gal(L/K) 2).map f).hom y) hab
+    simp only [Functor.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply] at h
+    exact (congrArg (IdeleClassGroup.inv K L) h).trans (IdeleClassGroup.inv_map_ideles K L _)
+  -- the characters separate the points of `Gal(L/K)ᵃᵇ`; on `χ` both sides are `inv(α ∪ δχ)`
+  refine Additive.ofMul.injective (TateCohomology.eq_of_hOneQModZIsoHom_apply_eq fun χ ↦ ?_)
+  rw [IdeleClassGroup.char_normResidueMulEquiv_eq_inv_cup L (QuotientGroup.mk α) b rfl χ,
+    IdeleGroup.char_normResidueSymbol_eq_inv_cup K L α a rfl χ, key]
 
 /-- **Frobenius elements**: for `L / K` abelian, `w` a finite place of `L` over `v` with `v`
 unramified in `L`, and `π_v ∈ K_vˣ` a uniformiser, the class of `π_v ∈ C_K` maps to `Frob_w` (which

@@ -7145,14 +7145,37 @@ As for local-cft's \texttt{normResidueMulEquiv}: $C_L$ is a class module
 \begin{theorem}[The global symbol is the product of local symbols]
 \label{thm:finite-artin-local}
 \lean{IsGlobalField.IdeleClassGroup.normResidueMulEquiv_mk}
-\uses{thm:finite-artin, def:idele-norm-residue, thm:idele-norm-residue-cup, thm:global-inv-iso}
+\leanok
+\uses{thm:finite-artin, def:idele-norm-residue}
 For $L/K$ finite Galois and $\alpha\in J_K$, the image of $\alpha$ under $C_K\to C_K/N_{L/K}C_L\cong\Gal(L/K)^{\ab}$
 is $(\alpha,L/K)=\prod_v(\alpha_v,L_w/K_v)$. (NSW (8.1.11), (8.1.23).)
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:idele-norm-residue-cup, thm:global-inv-iso, def:local-reciprocity, thm:sum-inv-zero-rat,
+  thm:idele-invariants, thm:idele-class-invariants, def:idele-class-ses}
 Both sides satisfy $\chi(\cdot)=\inv_{L/K}(\alpha\cup\delta\chi)$ for every character $\chi$
 (Theorem~\ref{thm:idele-norm-residue-cup}, CFT\_clean's characterisation of \texttt{finiteRec}, and
 $\inv(\bar c)=\inv_{L/K}(c)$); characters separate points of $\Gal(L/K)^{\ab}$.
+
+\emph{In Lean}, with $G=\Gal(L/K)$:
+\begin{itemize}
+\item \texttt{TateCohomology.eq\_of\_hOneQModZIsoHom\_apply\_eq}: the characters $\chi$ of $G$ separate
+  the points of $G^{\ab}$ (local-cft, Definition~\ref{def:local-reciprocity}), so it suffices to compare
+  $\chi$ of both sides;
+\item \texttt{char\_normResidueMulEquiv\_eq\_inv\_cup} (Theorem~\ref{thm:finite-artin}): $\chi$ of the
+  global symbol of the class $[\alpha]\in C_K$, read in $C_L^G$ (Theorem~\ref{thm:idele-class-invariants}),
+  is $\inv_{L/K}([\alpha]\cup\delta\chi)$;
+\item \texttt{IdeleGroup.char\_normResidueSymbol\_eq\_inv\_cup} (NSW (8.1.11),
+  Theorem~\ref{thm:idele-norm-residue-cup}): $\chi$ of the id\`elic symbol of $\alpha$, read in $J_L^G$
+  (Theorem~\ref{thm:idele-invariants}), is $\inv_{L/K}(\alpha\cup\delta\chi)$;
+\item \texttt{Rep.intHomOfInvariant\_comp} (Theorem~\ref{thm:sum-inv-zero-rat}): $\Z\to C_L$,
+  $m\mapsto[\alpha]^m$, is $m\mapsto\alpha^m$ followed by the projection $J_L\to C_L$
+  (Definition~\ref{def:idele-class-ses}), so $[\alpha]\cup\delta\chi\in H^2(G,C_L)$ is the image of
+  $\alpha\cup\delta\chi\in H^2(G,J_L)$;
+\item \texttt{inv\_map\_ideles} (Theorem~\ref{thm:global-inv-iso}): $\inv(\bar c)=\inv_{L/K}(c)$ for
+  $c\in H^2(G,J_L)$.
+\end{itemize}
 \end{proof}
 
 \begin{theorem}[Frobenius elements]
