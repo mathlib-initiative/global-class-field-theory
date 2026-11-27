@@ -1,10 +1,11 @@
 schema_version: "1"
 id: gcft-311-artin-map-dense
 title: "Ch9 Reciprocity/existence: The Artin map has dense image"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-300-formation-module-certify
+  - gcft-294-idele-class-rep-invariants
 summary: >
   Prove `IsGlobalField.denseRange_artinMap`.
 description: |
@@ -84,4 +85,40 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session (2026-11-27): DONE. `IsGlobalField.denseRange_artinMap` PROVED (statement
+  untouched, header byte-identical through `:=`); `#print axioms` = [propext, Classical.choice,
+  Quot.sound], no sorryAx (no pending-upstream declaration is reached; nothing to trace — gcft-300
+  had already certified `artinMap` / `formationModule` axiom-clean). Census 46 -> 45 (target -1
+  met); 0 strict, 0 soft added; no new declaration, no helper.
+
+  Route = the task's (NSW (8.1.23): rec : C_k → G_kᵃᵇ "has a dense image", by NSW III §1 Remark 5
+  after (3.1.8) for the class formation of (8.1.22)), local-cft's `denseRange_localReciprocityMap`
+  verbatim: x ↦ (SeparableClosure.ideleClassRepInvariantsEquiv K).symm (Additive.ofMul x) is
+  surjective (an AddEquiv after `Additive.ofMul`), so by `artinMap_apply` (rewritten under `funext`)
+  and `Function.Surjective.range_comp` the range of `artinMap K` is the range of
+  `recMul (formationModule K)`, dense by CFT_clean's `ClassFieldTheory.rec_denseRange`. Cost: 4899
+  heartbeats (`#count_heartbeats` on a verbatim copy); `#lint in
+  GlobalClassFieldTheory.Reciprocity.ArtinMap`: 0 errors in 21 declarations.
+
+  Blueprint thm:artin-map-dense: statement prose ("the image of artinMap K is dense", NSW quote),
+  \leanok on the statement and on the (new) proof environment; statement \uses unchanged
+  {def:artin-map, def:abstract-rec} (the carriers of `DenseRange (artinMap K)`: the map and the
+  topology of `profiniteAbelianization`); proof \uses {thm:idele-class-rep-invariants,
+  def:global-formation-module} (`ideleClassRepInvariantsEquiv`, `formationModule`, the kernel's
+  direct proof hits); NSW sketch (Remark 5: surjective finite layers + projective limit) and an
+  'In Lean' paragraph. depends_on += gcft-294-idele-class-rep-invariants (owner of the new in-repo
+  proof edge thm:idele-class-rep-invariants, complete; def:global-formation-module is gcft-300's,
+  already listed). Uses walk `--decl IsGlobalField.denseRange_artinMap`: every hit direct or
+  reachable-only, 0 unreachable (the walk's global FAIL is main's standing 3 non-constant upstream
+  \lean{} names IsDecompositionField, Set.unit, Set.unitEquivUnitsInteger; its 6 unreachable pairs
+  are main's aux-cache artifacts, none involving this node). Theorem docstring: NSW (8.1.23) and
+  III §1 Remark 5 cited, every input named; module docstring: an Implementation-notes sentence.
+
+  Validation (branch commit 4a5a288 on main @ 6afdb4a): `lake build` OK (0 own-module warnings);
+  `python3 dashboard/generate.py` + `python3 scripts/sorry_census.py --set-baseline` (45);
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 45 <= 45, AXIOM SWEEP 3335 decls
+  / 49 sorryAx, 0 own-module warnings, 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py
+  --lean` OK (1816 \leanok names, all axiom-clean); PDF (latexmk print.tex in a scratch copy) 101
+  pages / 0 undefined / 197 overfull = main's multiset.
