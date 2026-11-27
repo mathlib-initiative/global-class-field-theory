@@ -38,7 +38,19 @@ to subgroups of prime index `p` with `μ_p ⊆ K` (Kummer: the norm group of `K(
   Artin–Schreier step, an open subgroup of `J_K` containing the `p`-th powers contains the subgroup
   `E` of the Artin–Schreier case of the second inequality for `S`, `n` large, and the idèlic
   Artin–Schreier symbol of a class split by `L` kills `N_{L/K} J_L`.
-* `IsGlobalField.IdeleClassGroup.exists_range_norm_eq`: the existence theorem.
+* `IsGlobalField.IdeleClassGroup.exists_range_norm_eq`: the existence theorem. On the way:
+  `IsGlobalField.IdeleClassGroup.map_galoisRestrictHom_normResidueMulEquiv` (finite reciprocity in
+  towers, with `IsGlobalField.IdeleClassGroup.galoisMap_map_intHomOfInvariant`: inflation of cup
+  classes of idèle classes),
+  `IsGlobalField.IdeleClassGroup.mem_range_norm_iff_normResidueMulEquiv_mem` (the norm group of an
+  abelian subextension `F ⊆ M` corresponds to the image of `Gal(M/F)` in `Gal(M/K)ᵃᵇ`),
+  `IsGlobalField.IdeleClassGroup.exists_range_norm_eq_of_range_norm_le` (a subgroup containing
+  `N_{M/K} C_M` is the norm group of an abelian subextension of `M`) and
+  `IsGlobalField.IdeleClassGroup.range_norm_eq_of_algEquiv` (isomorphic extensions have the same
+  norm group).
+* `IsGlobalField.IdeleClassGroup.range_norm_le_range_norm_iff`: norm groups of abelian extensions
+  reverse inclusions; on the way, `IsGlobalField.IdeleClassGroup.le_of_range_norm_le` (the same for
+  abelian subextensions of a finite Galois `M / K`).
 * `IsGlobalField.universalNormSubgroup_eq_connectedComponent`: NSW (8.2.1).
 * `IsGlobalField.surjective_artinMap_of_charZero`, `IsGlobalField.injective_artinMap_of_charP`.
 
@@ -90,10 +102,31 @@ the valued field (`GlobalClassFieldTheory.IdealTheoretic.CongruenceSubgroup` is 
 for `IsGlobalField.IdeleGroup.exists_finset_forall_mem_of_isOpen`: an open subgroup of `J_K` is cut
 out, on the unit idèles, by finitely many components).
 
+The existence theorem `exists_range_norm_eq` assembles the steps: by the reduction to prime index,
+with the Kummer step at the primes `p ≠ char K` and the Artin–Schreier step at `p = char K`, an
+open subgroup `H` of finite index contains a norm group, hence the norm group `N_{M/K} C_M` of a
+finite Galois `M ⊆ Kˢᵉᵖ` (`IsGlobalField.IdeleClassGroup.exists_isGalois_range_norm_le`). The
+subgroups containing `N_{M/K} C_M` are the norm groups of the abelian subextensions of `M`
+(`exists_range_norm_eq_of_range_norm_le`), by finite reciprocity `C_K / N_{M/K} C_M ≃ Gal(M/K)ᵃᵇ`
+(`IsGlobalField.IdeleClassGroup.normResidueMulEquiv`) and its functoriality in towers
+(`map_galoisRestrictHom_normResidueMulEquiv`): `x ∈ C_K` is a norm from an abelian `F ⊆ M` iff
+`(x, M/K)` lies in the image of `Gal(M/F)` (`mem_range_norm_iff_normResidueMulEquiv_mem`). The
+functoriality is the character argument of the in-repo
+`LocalField.map_galoisRestrictHom_normResidueMulEquiv`, with the global cup-product formula
+(`IsGlobalField.IdeleClassGroup.char_normResidueMulEquiv_eq_inv_cup`) and the inflation
+compatibility of the global invariant map (`IsGlobalField.IdeleClassGroup.inv_inf`); CFT_clean's
+abstract inflation square `ClassFieldTheory.finrec_rec_inflation` would need the class module
+`C_M^{Gal(M/F)}` of `Gal(M/K) / Gal(M/F)` identified with the `Gal(F/K)`-module `C_F`, which is not
+available. The same correspondence, in the compositum of two finite abelian extensions, shows that
+`L ↦ N_{L/K} C_L` reverses inclusions both ways (`range_norm_le_range_norm_iff`), so
+`normGroupOrderIso` is an order isomorphism onto the order dual. Subfields of `M` are read in
+`Kˢᵉᵖ` by Mathlib's `IntermediateField.lift` and `IntermediateField.restrict`, the norm group being
+unchanged (`range_norm_eq_of_algEquiv`).
+
 ## References
 
-* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (8.1.24)–(8.1.26),
-  (8.2.1), (8.2.2); the proof of (8.1.24) is not in NSW
+* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (1.5.3), (3.1.8),
+  (8.1.21)–(8.1.26), (8.2.1), (8.2.2); the proof of (8.1.24) is not in NSW
 
 ## Tags
 
@@ -703,20 +736,313 @@ theorem containsNormSubgroup_of_index_eq_charP (p : ℕ) [Fact p.Prime] [CharP K
   rw [IdeleClassGroup.norm, QuotientGroup.map_mk]
   exact h1
 
+omit [IsGlobalField K] in
+open CategoryTheory in
+/-- **Inflation of a cup class of idèle classes**: for `K ⊆ E ⊆ E'` with `E / K` normal, the
+inflation to `Gal(E'/K)` of `a ∪ y`, the image of `y ∈ H²(Gal(E/K), ℤ)` under `ℤ → C_E`,
+`m ↦ aᵐ`, is `b ∪ inf(y)` for the image `b ∈ C_{E'}` of `a`: both are `groupCohomology.map` along
+the restriction `Gal(E'/K) → Gal(E/K)` of the coefficient map `m ↦ bᵐ ∈ C_{E'}`
+(`groupCohomology.map_comp`, `groupCohomology.map_congr`). (NSW (1.5.3) for the cup product with
+`H⁰`; the idèle-class form of `groupCohomology.galoisUnitsMap_map_intHomOfInvariant`.) -/
+-- blueprint: thm:existence
+theorem galoisMap_map_intHomOfInvariant (E E' : Type) [Field E] [Field E'] [Algebra K E]
+    [Algebra K E'] [Algebra E E'] [IsScalarTower K E E'] [IsGlobalField E] [IsGlobalField E']
+    [Normal K E] [FiniteDimensional E E'] (a : (IdeleClassGroup.galRep K E).ρ.invariants)
+    (b : (IdeleClassGroup.galRep K E').ρ.invariants)
+    (hab : (b : IdeleClassGroup.galRep K E') = Additive.ofMul (IdeleClassGroup.map E E'
+      (Additive.toMul (a : IdeleClassGroup.galRep K E))))
+    (y : groupCohomology (Rep.trivial ℤ Gal(E/K) ℤ) 2) :
+    (IdeleClassGroup.galoisMap K K E E' 2).hom ((groupCohomology.map (MonoidHom.id _)
+      (Rep.intHomOfInvariant _ a) 2).hom y) =
+      (groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ b) 2).hom
+        ((TateCohomology.hTwoZInduced (groupCohomology.galoisRestrictHom K K E E')).hom y) := by
+  have key : groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ a) 2 ≫
+      IdeleClassGroup.galoisMap K K E E' 2 =
+        TateCohomology.hTwoZInduced (groupCohomology.galoisRestrictHom K K E E') ≫
+          groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ b) 2 := by
+    refine (groupCohomology.map_comp (MonoidHom.id _)
+      (groupCohomology.galoisRestrictHom K K E E') _ _ 2).symm.trans
+      ((groupCohomology.map_congr (MonoidHom.ext fun _ ↦ rfl) (LinearMap.ext_ring ?_) 2).trans
+        (groupCohomology.map_comp (groupCohomology.galoisRestrictHom K K E E')
+          (MonoidHom.id _) _ _ 2))
+    -- both coefficient maps send `1 ∈ ℤ` to `b ∈ C_{E'}`
+    change Additive.ofMul (IdeleClassGroup.map E E'
+      (Additive.toMul ((1 : ℤ) • (a : IdeleClassGroup.galRep K E)))) =
+        (1 : ℤ) • (b : IdeleClassGroup.galRep K E')
+    rw [one_smul, one_smul, hab]
+  exact congrArg (fun f ↦ f.hom y) key
+
+open CategoryTheory TateCohomology in
+/-- **Finite global reciprocity in towers**: for finite Galois extensions `E / K` and `E' / K` with
+`K ⊆ E ⊆ E'`, the norm residue symbol `(x, E/K)` of `x ∈ C_K` is the image of `(x, E'/K)` under
+the restriction `Gal(E'/K)ᵃᵇ → Gal(E/K)ᵃᵇ`. (NSW (3.1.8), Remark 5, for the global class formation
+of (8.1.22): `rec_{G/U}` is `rec_{G/V}` followed by `(G/V)ᵃᵇ → (G/U)ᵃᵇ`.)
+
+The characters of `Gal(E/K)` separate the points of `Gal(E/K)ᵃᵇ` (local-cft's
+`TateCohomology.eq_of_hOneQModZIsoHom_apply_eq`). On a character `χ` both sides are
+`inv_{E/K}(x ∪ δχ)`: by the cup-product formula of finite reciprocity
+(`IdeleClassGroup.char_normResidueMulEquiv_eq_inv_cup`) the left side is `inv_{E'/K}(x ∪ δ(inf χ))`,
+where `δ(inf χ) = inf(δχ)` (CFT_clean's `TateCohomology.hTwoZIsoHOneQModZ_naturality`),
+`x ∪ inf(δχ) = inf(x ∪ δχ)` (`IdeleClassGroup.galoisMap_map_intHomOfInvariant`) and
+`inv_{E'/K} ∘ inf = inv_{E/K}` (`IdeleClassGroup.inv_inf`, NSW (8.1.21)). (The global analogue of
+`LocalField.map_galoisRestrictHom_normResidueMulEquiv`.) -/
+-- blueprint: thm:existence
+theorem map_galoisRestrictHom_normResidueMulEquiv (E E' : Type) [Field E] [Field E']
+    [Algebra K E] [Algebra K E'] [Algebra E E'] [IsScalarTower K E E'] [IsGlobalField E]
+    [IsGlobalField E'] [FiniteDimensional K E] [IsGalois K E] [FiniteDimensional K E']
+    [IsGalois K E'] (x : IdeleClassGroup K) :
+    Group.Abelianization.map (groupCohomology.galoisRestrictHom K K E E')
+        (IdeleClassGroup.normResidueMulEquiv E' (QuotientGroup.mk x)) =
+      IdeleClassGroup.normResidueMulEquiv E (QuotientGroup.mk x) := by
+  have : FiniteDimensional E E' := FiniteDimensional.right K E E'
+  -- `x`, read in `C_E^{Gal(E/K)}` and in `C_{E'}^{Gal(E'/K)}`
+  set a := (IdeleClassGroup.galRepInvariantsEquiv K E).symm (Additive.ofMul x)
+  set b := (IdeleClassGroup.galRepInvariantsEquiv K E').symm (Additive.ofMul x)
+  have hab : (b : IdeleClassGroup.galRep K E') = Additive.ofMul (IdeleClassGroup.map E E'
+      (Additive.toMul (a : IdeleClassGroup.galRep K E))) :=
+    congrArg Additive.ofMul (DFunLike.congr_fun (IdeleClassGroup.map_comp K E (M := E')) x).symm
+  refine Additive.ofMul.injective (eq_of_hOneQModZIsoHom_apply_eq fun χ ↦ ?_)
+  -- `χ`, read on `Gal(E'/K)ᵃᵇ` through the restriction, is its inflation `inf χ`
+  have hres := congrArg (fun f ↦ f.hom χ (Additive.ofMul
+    (IdeleClassGroup.normResidueMulEquiv E' (QuotientGroup.mk x))))
+    (hOneQModZIsoHom_naturality (groupCohomology.galoisRestrictHom K K E E'))
+  -- `inf(δχ) = δ(inf χ)`
+  have hδ : (hTwoZIsoHOneQModZ Gal(E/K)).inv ≫
+      hTwoZInduced (groupCohomology.galoisRestrictHom K K E E') =
+      hOneQZInduced (groupCohomology.galoisRestrictHom K K E E') ≫
+        (hTwoZIsoHOneQModZ Gal(E'/K)).inv := by
+    rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
+    exact (hTwoZIsoHOneQModZ_naturality _).symm
+  have hδχ : (hTwoZInduced (groupCohomology.galoisRestrictHom K K E E')).hom
+      ((hTwoZIsoHOneQModZ Gal(E/K)).inv.hom χ) =
+      (hTwoZIsoHOneQModZ Gal(E'/K)).inv.hom
+        ((hOneQZInduced (groupCohomology.galoisRestrictHom K K E E')).hom χ) :=
+    congrArg (fun f ↦ f.hom χ) hδ
+  -- the cup-product formula for `E' / K` and `E / K`, inflation of the cup class, `inv ∘ inf = inv`
+  refine hres.trans ((IdeleClassGroup.char_normResidueMulEquiv_eq_inv_cup E' x b rfl _).trans ?_)
+  rw [IdeleClassGroup.char_normResidueMulEquiv_eq_inv_cup E x a rfl χ,
+    ← IdeleClassGroup.inv_inf K E E', galoisMap_map_intHomOfInvariant K E E' a b hab, hδχ]
+  rfl
+
+/-- **Norm groups of abelian subextensions through finite reciprocity**: for `M / K` finite Galois
+and an abelian subextension `F ⊆ M`, `x ∈ C_K` is a norm from `C_F` iff its symbol `(x, M/K)` lies
+in the image of `Gal(M/F)` in `Gal(M/K)ᵃᵇ`. Indeed `x ∈ N_{F/K} C_F` iff `(x, F/K) = 1`
+(`IdeleClassGroup.normResidueMulEquiv` is injective), iff `(x, M/K)` maps to `1` in `Gal(F/K)ᵃᵇ`
+(`IdeleClassGroup.map_galoisRestrictHom_normResidueMulEquiv`); as `Gal(F/K)` is abelian, the
+kernel of `Gal(M/K)ᵃᵇ → Gal(F/K)ᵃᵇ` is the image of the kernel `Gal(M/F)` of
+`Gal(M/K) → Gal(F/K)` (Mathlib's `Group.Abelianization.ker_map`,
+`IntermediateField.restrictNormalHom_ker`). (Proof of NSW (8.1.24), not in NSW: the subgroups of
+`C_K` containing `N_{M/K} C_M` correspond to the subgroups of `Gal(M/K)ᵃᵇ`.) -/
+-- blueprint: thm:existence
+theorem mem_range_norm_iff_normResidueMulEquiv_mem (M : Type) [Field M] [Algebra K M]
+    [IsGlobalField M] [FiniteDimensional K M] [IsGalois K M] (F : IntermediateField K M)
+    [IsAbelianGalois K F] (x : IdeleClassGroup K) :
+    haveI := IsGlobalField.of_finiteDimensional K F
+    x ∈ (IdeleClassGroup.norm K F).range ↔
+      IdeleClassGroup.normResidueMulEquiv M (QuotientGroup.mk x) ∈
+        F.fixingSubgroup.map Group.Abelianization.of := by
+  have := IsGlobalField.of_finiteDimensional K F
+  -- `Gal(M/K)ᵃᵇ → Gal(F/K)ᵃᵇ` has kernel the image of `Gal(M/F)`, `Gal(F/K)` being abelian
+  have hker : (Group.Abelianization.map (groupCohomology.galoisRestrictHom K K F M)).ker =
+      F.fixingSubgroup.map Group.Abelianization.of := by
+    rw [Group.Abelianization.ker_map, commutator_eq_bot, MonoidHom.comap_bot]
+    congr 1
+    ext σ
+    rw [MonoidHom.mem_ker, MonoidHom.comp_apply, ← MonoidHom.mem_ker,
+      IntermediateField.restrictNormalHom_ker]
+    rfl
+  refine (QuotientGroup.eq_one_iff (N := (IdeleClassGroup.norm K F).range) x).symm.trans ?_
+  rw [← MulEquiv.map_eq_one_iff (IdeleClassGroup.normResidueMulEquiv (K := K) F),
+    ← map_galoisRestrictHom_normResidueMulEquiv K F M, ← MonoidHom.mem_ker, hker]
+
+/-- **The existence theorem below a Galois extension**: for `M / K` finite Galois, every subgroup
+`H ≤ C_K` containing `N_{M/K} C_M` is the norm group of an abelian subextension `F ⊆ M`. Under
+`C_K / N_{M/K} C_M ≃ Gal(M/K)ᵃᵇ` (`IdeleClassGroup.normResidueMulEquiv`), `H` corresponds to a
+subgroup `Q` of `Gal(M/K)ᵃᵇ`; its preimage `Hg ≤ Gal(M/K)` contains the commutator subgroup, so it
+is normal, and `F = M^{Hg}` is Galois over `K` with `Gal(M/F) = Hg` (Mathlib's
+`IntermediateField.fixingSubgroup_fixedField`) and abelian: the restrictions to `F` of `σ τ` and
+`τ σ` agree, `σ τ (τ σ)⁻¹` lying in `Hg`. As the image of `Hg` in `Gal(M/K)ᵃᵇ` is `Q`,
+`x ∈ N_{F/K} C_F` iff `(x, M/K) ∈ Q` (`mem_range_norm_iff_normResidueMulEquiv_mem`), iff `x ∈ H`,
+`H` containing `N_{M/K} C_M`. (Proof of NSW (8.1.24), not in NSW.) -/
+-- blueprint: thm:existence
+theorem exists_range_norm_eq_of_range_norm_le (M : Type) [Field M] [Algebra K M]
+    [IsGlobalField M] [FiniteDimensional K M] [IsGalois K M] (H : Subgroup (IdeleClassGroup K))
+    (hMH : (IdeleClassGroup.norm K M).range ≤ H) :
+    ∃ (F : IntermediateField K M) (_ : IsAbelianGalois K F),
+      haveI := IsGlobalField.of_finiteDimensional K F
+      (IdeleClassGroup.norm K F).range = H := by
+  set N := (IdeleClassGroup.norm K M).range
+  -- `Q`: the image of `H` in `Gal(M/K)ᵃᵇ ≃ C_K / N_{M/K} C_M`; `Hg`: its preimage in `Gal(M/K)`
+  set Q : Subgroup (Group.Abelianization Gal(M/K)) :=
+    (H.map (QuotientGroup.mk' N)).map (IdeleClassGroup.normResidueMulEquiv (K := K) M).toMonoidHom
+  set Hg := Q.comap Group.Abelianization.of
+  have : Hg.Normal := Subgroup.Normal.of_commutator_le _
+    ((Group.Abelianization.ker_of Gal(M/K)).symm.le.trans (Subgroup.ker_le_comap _ _))
+  -- `F = M^{Hg}` is abelian over `K`
+  set F := IntermediateField.fixedField Hg
+  have hfix : F.fixingSubgroup = Hg := IntermediateField.fixingSubgroup_fixedField Hg
+  have : IsGalois K F := IsGalois.of_fixedField_normal_subgroup Hg
+  have : IsMulCommutative Gal(F/K) := .of_comm fun σ τ ↦ by
+    obtain ⟨σ, rfl⟩ := AlgEquiv.restrictNormalHom_surjective (F := K) (K₁ := F) M σ
+    obtain ⟨τ, rfl⟩ := AlgEquiv.restrictNormalHom_surjective (F := K) (K₁ := F) M τ
+    rw [← map_mul, ← map_mul, ← mul_inv_eq_one, ← map_inv, ← map_mul, ← MonoidHom.mem_ker,
+      IntermediateField.restrictNormalHom_ker, hfix]
+    change Group.Abelianization.of (σ * τ * (τ * σ)⁻¹) ∈ Q
+    rw [map_mul, map_inv, map_mul, map_mul, mul_comm (Group.Abelianization.of σ), mul_inv_cancel]
+    exact one_mem Q
+  have : IsAbelianGalois K F := { }
+  refine ⟨F, inferInstance, ?_⟩
+  have := IsGlobalField.of_finiteDimensional K F
+  -- `x ∈ N_{F/K} C_F` iff `(x, M/K) ∈ Q`, iff `x ∈ H`
+  ext x
+  rw [mem_range_norm_iff_normResidueMulEquiv_mem K M F x, hfix,
+    Subgroup.map_comap_eq_self_of_surjective (Group.Abelianization.surjective_of _),
+    Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, ← QuotientGroup.mk'_apply,
+    ← Subgroup.mem_comap, QuotientGroup.comap_map_mk', sup_eq_right.2 hMH]
+
+/-- **Isomorphic extensions have the same norm group**: for `L ≃ₐ[K] L'`,
+`N_{L/K} C_L = N_{L'/K} C_{L'}` (`IdeleClassGroup.range_norm_le_of_algHom` both ways). (Not in
+NSW; bookkeeping.) -/
+-- blueprint: thm:existence
+theorem range_norm_eq_of_algEquiv {L L' : Type} [Field L] [Field L'] [Algebra K L] [Algebra K L']
+    [IsGlobalField L] [IsGlobalField L'] [FiniteDimensional K L] [FiniteDimensional K L']
+    (e : L ≃ₐ[K] L') :
+    (IdeleClassGroup.norm K L).range = (IdeleClassGroup.norm K L').range :=
+  le_antisymm (IdeleClassGroup.range_norm_le_of_algHom e.symm.toAlgHom)
+    (IdeleClassGroup.range_norm_le_of_algHom e.toAlgHom)
+
 /-- **The existence theorem**: every open subgroup of finite index of `C_K` is the norm group
-`N_{L/K} C_L` of a finite abelian extension `L ⊆ Kˢᵉᵖ`. (NSW (8.1.24); proof not in NSW.) -/
+`N_{L/K} C_L` of a finite abelian extension `L ⊆ Kˢᵉᵖ`. (NSW (8.1.24); proof not in NSW.)
+
+`H` contains a norm group `N_{L/K} C_L`, `L ⊆ Kˢᵉᵖ` finite: by the reduction to prime index
+(`containsNormSubgroup_of_forall_index_prime`) it suffices that, over every finite `K' ⊆ Kˢᵉᵖ`, an
+open subgroup of prime index `p` contains one, which is the Kummer step
+(`containsNormSubgroup_of_index_prime_of_hasEnoughRootsOfUnity`) if `p ≠ char K`, `μ_p ⊆ K'`
+being given, and the Artin–Schreier step (`containsNormSubgroup_of_index_eq_charP`) if
+`p = char K`. Then `N_{M/K} C_M ≤ N_{L/K} C_L ≤ H` for a finite Galois `M ⊆ Kˢᵉᵖ`
+(`IdeleClassGroup.exists_isGalois_range_norm_le`), so `H` is the norm group of an abelian
+subextension `F ⊆ M` (`exists_range_norm_eq_of_range_norm_le`, by finite reciprocity for `M / K`),
+read as a subfield of `Kˢᵉᵖ` (Mathlib's `IntermediateField.lift`; `range_norm_eq_of_algEquiv`). -/
 -- blueprint: thm:existence
 theorem exists_range_norm_eq (H : Subgroup (IdeleClassGroup K))
     (hH : IsOpen (H : Set (IdeleClassGroup K))) (hfin : H.FiniteIndex) :
     ∃ (L : IntermediateField K (SeparableClosure K)) (_ : FiniteDimensional K L),
       IsAbelianGalois K L ∧
         haveI := IsGlobalField.of_finiteDimensional K L
-        (IdeleClassGroup.norm K L).range = H :=
-  sorry
+        (IdeleClassGroup.norm K L).range = H := by
+  -- `H` contains a norm group: the reduction to prime index, with the Kummer and Artin–Schreier
+  -- steps at the prime indices
+  obtain ⟨L, _, hLH⟩ := containsNormSubgroup_of_forall_index_prime K
+    (fun K' _ _ p _ hμ H' hH' hp ↦ by
+      by_cases hpK : (p : K) = 0
+      · have : CharP K p := (CharP.charP_iff_prime_eq_zero Fact.out).2 hpK
+        have : CharP K' p := charP_of_injective_algebraMap (algebraMap K K').injective p
+        exact containsNormSubgroup_of_index_eq_charP K' p H' hH' hp
+      · have := hμ hpK
+        refine containsNormSubgroup_of_index_prime_of_hasEnoughRootsOfUnity K' p ?_ H' hH' hp
+        rw [← map_natCast (algebraMap K K')]
+        exact (map_ne_zero _).2 hpK)
+    H hH hfin
+  have := IsGlobalField.of_finiteDimensional K L
+  -- so does the norm group of a finite Galois `M ⊆ Kˢᵉᵖ`, and `H` is the norm group of an abelian
+  -- `F ⊆ M`
+  obtain ⟨M, _, _, hML⟩ := IdeleClassGroup.exists_isGalois_range_norm_le K L
+  have := IsGlobalField.of_finiteDimensional K M
+  obtain ⟨F, _, hF⟩ := exists_range_norm_eq_of_range_norm_le K M H (hML.trans hLH)
+  -- `F`, read in `Kˢᵉᵖ`
+  let e := IntermediateField.liftAlgEquiv F
+  have : FiniteDimensional K (IntermediateField.lift F) := e.toLinearEquiv.finiteDimensional
+  refine ⟨IntermediateField.lift F, inferInstance, IsAbelianGalois.of_algHom e.symm.toAlgHom, ?_⟩
+  have := IsGlobalField.of_finiteDimensional K F
+  have := IsGlobalField.of_finiteDimensional K (IntermediateField.lift F)
+  rw [← hF]
+  exact (range_norm_eq_of_algEquiv K e).symm
+
+/-- **Norm groups of abelian subextensions reverse inclusions**: for `M / K` finite Galois and
+abelian subextensions `F₁, F₂ ⊆ M`, `N_{F₂/K} C_{F₂} ≤ N_{F₁/K} C_{F₁}` implies `F₁ ≤ F₂`. For
+`g ∈ Gal(M/F₂)` write `of g = (x, M/K)` (`IdeleClassGroup.normResidueMulEquiv` is onto): `x` is a
+norm from `F₂` (`mem_range_norm_iff_normResidueMulEquiv_mem`), hence from `F₁`, so `of g` lies in
+the image of `Gal(M/F₁)`, which contains the commutator subgroup of `Gal(M/K)` (`F₁ / K` is
+abelian): `g ∈ Gal(M/F₁)`. So `Gal(M/F₂) ≤ Gal(M/F₁)`, and `F₁ ≤ F₂` by the Galois correspondence
+(Mathlib's `IsGalois.fixedField_fixingSubgroup`). (Proof of NSW (8.1.24), not in NSW: the
+bijection `L ↦ N_{L/K} C_L` is inclusion-reversing.) -/
+-- blueprint: thm:existence
+theorem le_of_range_norm_le (M : Type) [Field M] [Algebra K M] [IsGlobalField M]
+    [FiniteDimensional K M] [IsGalois K M] {F₁ F₂ : IntermediateField K M} [IsAbelianGalois K F₁]
+    [IsAbelianGalois K F₂]
+    (h : haveI := IsGlobalField.of_finiteDimensional K F₁
+      haveI := IsGlobalField.of_finiteDimensional K F₂
+      (IdeleClassGroup.norm K F₂).range ≤ (IdeleClassGroup.norm K F₁).range) :
+    F₁ ≤ F₂ := by
+  have := IsGlobalField.of_finiteDimensional K F₁
+  have := IsGlobalField.of_finiteDimensional K F₂
+  -- `Gal(M/F₁)` contains the commutator subgroup of `Gal(M/K)`, `F₁` being abelian
+  have hc : commutator Gal(M/K) ≤ F₁.fixingSubgroup := by
+    rw [← IntermediateField.restrictNormalHom_ker, commutator_def, Subgroup.commutator_le]
+    intro σ _ τ _
+    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
+    exact mul_comm' _ _
+  -- `Gal(M/F₂) ≤ Gal(M/F₁)`: for `g ∈ Gal(M/F₂)`, `of g = (x, M/K)` with `x` a norm from `F₂`,
+  -- hence from `F₁`
+  have hfix : F₂.fixingSubgroup ≤ F₁.fixingSubgroup := by
+    intro g hg
+    obtain ⟨y, hy⟩ := (IdeleClassGroup.normResidueMulEquiv (K := K) M).surjective
+      (Group.Abelianization.of g)
+    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y
+    have hx₂ : x ∈ (IdeleClassGroup.norm K F₂).range := by
+      rw [mem_range_norm_iff_normResidueMulEquiv_mem K M, hy]
+      exact Subgroup.mem_map_of_mem _ hg
+    have hx₁ := h hx₂
+    rw [mem_range_norm_iff_normResidueMulEquiv_mem K M, hy, ← Subgroup.mem_comap,
+      Subgroup.comap_map_eq, Group.Abelianization.ker_of, sup_eq_left.2 hc] at hx₁
+    exact hx₁
+  -- the Galois correspondence in `M`
+  rw [← IsGalois.fixedField_fixingSubgroup F₂]
+  exact (IntermediateField.le_fixedField_iff_le_fixingSubgroup _ _).2 hfix
+
+/-- **Norm groups of abelian extensions reverse inclusions**: for finite abelian `L₁, L₂ ⊆ Kˢᵉᵖ`,
+`N_{L₂/K} C_{L₂} ≤ N_{L₁/K} C_{L₁}` iff `L₁ ≤ L₂`. (NSW (8.1.24): the bijection
+`L ↦ N_{L/K} C_L` is inclusion-reversing; proof not in NSW.) `⇐` is the transitivity of the norm
+(`IdeleClassGroup.range_norm_le_of_algHom`); `⇒` is `le_of_range_norm_le` in the compositum
+`M = L₁ L₂`, finite Galois over `K`, with `L₁` and `L₂` read as subextensions of `M` (Mathlib's
+`IntermediateField.restrict`; the same norm groups, `range_norm_eq_of_algEquiv`). -/
+-- blueprint: thm:existence
+theorem range_norm_le_range_norm_iff (L₁ L₂ : IntermediateField K (SeparableClosure K))
+    [FiniteDimensional K L₁] [FiniteDimensional K L₂] [IsAbelianGalois K L₁]
+    [IsAbelianGalois K L₂] :
+    haveI := IsGlobalField.of_finiteDimensional K L₁
+    haveI := IsGlobalField.of_finiteDimensional K L₂
+    (IdeleClassGroup.norm K L₂).range ≤ (IdeleClassGroup.norm K L₁).range ↔ L₁ ≤ L₂ := by
+  have := IsGlobalField.of_finiteDimensional K L₁
+  have := IsGlobalField.of_finiteDimensional K L₂
+  refine ⟨fun hle ↦ ?_, fun h ↦
+    IdeleClassGroup.range_norm_le_of_algHom (IntermediateField.inclusion h)⟩
+  -- `L₁, L₂`, read inside the compositum `L₁ L₂`, finite Galois over `K`
+  have h₁ : L₁ ≤ L₁ ⊔ L₂ := le_sup_left
+  have h₂ : L₂ ≤ L₁ ⊔ L₂ := le_sup_right
+  have := IsGlobalField.of_finiteDimensional K ↥(L₁ ⊔ L₂)
+  have : IsAbelianGalois K (IntermediateField.restrict h₁) :=
+    IsAbelianGalois.of_algHom (IntermediateField.restrictAlgEquiv h₁).symm.toAlgHom
+  have : IsAbelianGalois K (IntermediateField.restrict h₂) :=
+    IsAbelianGalois.of_algHom (IntermediateField.restrictAlgEquiv h₂).symm.toAlgHom
+  have := IsGlobalField.of_finiteDimensional K (IntermediateField.restrict h₁)
+  have := IsGlobalField.of_finiteDimensional K (IntermediateField.restrict h₂)
+  have h := le_of_range_norm_le K ↥(L₁ ⊔ L₂)
+    ((range_norm_eq_of_algEquiv K (IntermediateField.restrictAlgEquiv h₂)).ge.trans
+      (hle.trans (range_norm_eq_of_algEquiv K (IntermediateField.restrictAlgEquiv h₁)).le))
+  calc L₁ = IntermediateField.lift (IntermediateField.restrict h₁) :=
+        (IntermediateField.lift_restrict h₁).symm
+    _ ≤ IntermediateField.lift (IntermediateField.restrict h₂) := IntermediateField.map_mono _ h
+    _ = L₂ := IntermediateField.lift_restrict h₂
 
 /-- **The existence theorem**, as an order isomorphism: `L ↦ N_{L/K} C_L` is an inclusion-reversing
 bijection from the finite abelian extensions of `K` inside `Kˢᵉᵖ` onto the open subgroups of finite
-index of `C_K`. (NSW (8.1.24).) -/
+index of `C_K`. (NSW (8.1.24).)
+
+Norm groups are open of finite index (`IdeleClassGroup.isOpen_range_norm`,
+`IdeleClassGroup.finiteIndex_range_norm`); every open subgroup of finite index is one
+(`exists_range_norm_eq`); and `L ↦ N_{L/K} C_L` reverses inclusions both ways
+(`range_norm_le_range_norm_iff`), so it is injective. -/
 -- blueprint: thm:existence
 def normGroupOrderIso :
     {L : IntermediateField K (SeparableClosure K) // FiniteDimensional K L ∧ IsAbelianGalois K L} ≃o
@@ -726,9 +1052,26 @@ def normGroupOrderIso :
     (fun L =>
       haveI := L.property.1
       haveI := IsGlobalField.of_finiteDimensional K L.val
-      OrderDual.toDual ⟨(IdeleClassGroup.norm K L.val).range, sorry⟩)
-    sorry
-  map_rel_iff' := sorry
+      OrderDual.toDual ⟨(IdeleClassGroup.norm K L.val).range,
+        IdeleClassGroup.isOpen_range_norm K L.val, IdeleClassGroup.finiteIndex_range_norm K L.val⟩)
+    ⟨fun L₁ L₂ h ↦ by
+      have := L₁.property.1
+      have := L₂.property.1
+      have := L₁.property.2
+      have := L₂.property.2
+      have hN := congrArg Subtype.val (OrderDual.toDual.injective h)
+      exact Subtype.ext (le_antisymm ((range_norm_le_range_norm_iff K _ _).1 hN.ge)
+        ((range_norm_le_range_norm_iff K _ _).1 hN.le)),
+    fun H ↦ by
+      obtain ⟨L, hL, hab, hN⟩ := exists_range_norm_eq K (OrderDual.ofDual H).val
+        (OrderDual.ofDual H).property.1 (OrderDual.ofDual H).property.2
+      exact ⟨⟨L, hL, hab⟩, congrArg OrderDual.toDual (Subtype.ext hN)⟩⟩
+  map_rel_iff' {L₁ L₂} := by
+    have := L₁.property.1
+    have := L₂.property.1
+    have := L₁.property.2
+    have := L₂.property.2
+    exact (range_norm_le_range_norm_iff K _ _).trans Subtype.coe_le_coe
 
 end IdeleClassGroup
 

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-324-existence
 title: "Ch9 Reciprocity/existence: The existence theorem (NSW (8.1.24))"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-321-existence-reduction-prime
@@ -9,6 +9,17 @@ depends_on:
   - gcft-323-existence-artin-schreier
   - gcft-313-finite-artin
   - gcft-319-norm-group-open
+  - gcft-298-global-inv-inf-res
+  - gcft-167-idele-class-invariants
+  - gcft-238-second-inequality-kummer
+  - gcft-320-contains-norm-subgroup
+  - gcft-291-idele-class-transition
+  - gcft-162-idele-galois-action-adeles
+  - gcft-163-idele-galois-action-classes
+  - gcft-161-adele-map
+  - gcft-180-idele-norm-map
+  - gcft-103-global-field
+  - gcft-105-finite-ext-global
 summary: >
   Prove `IdeleClassGroup.exists_range_norm_eq` and construct `normGroupOrderIso`.
 description: |
@@ -96,4 +107,106 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 4 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 4 in 2 declaration(s).
+
+  Worker session (2026-11-27): DONE.
+  `IsGlobalField.IdeleClassGroup.exists_range_norm_eq` PROVED (statement untouched, header
+  byte-identical through `:=`); `IsGlobalField.IdeleClassGroup.normGroupOrderIso`: its three proof
+  obligations filled, the data untouched (`Equiv.ofBijective (fun L => toDual ⟨N_{L/K} C_L, _⟩) _`,
+  pin taxonomy (i)): the subtype proof is `⟨isOpen_range_norm, finiteIndex_range_norm⟩` (gcft-319),
+  bijectivity is injectivity + surjectivity (`exists_range_norm_eq`), `map_rel_iff'` is
+  `range_norm_le_range_norm_iff`. `#print axioms` of all nine names of the node = [propext,
+  Classical.choice, Quot.sound], no sorryAx (the seven proposals the task text names as pending
+  landed at the 2026-11-23 pin bump; no pending-upstream declaration is reached, nothing to trace).
+  Census 37 -> 33 (target -4 met); 0 strict, 0 soft added.
+
+  Route = the blueprint sketch ("an open subgroup of finite index contains a norm group; by
+  thm:finite-artin the subgroups containing it correspond to subgroups of Gal(L/K)^ab, hence to
+  abelian subextensions"), made explicit by seven new SORRY-FREE helpers, each directly above its
+  first user in Existence.lean, `-- blueprint: thm:existence`, added to the node's \lean{}:
+  - `IdeleClassGroup.galoisMap_map_intHomOfInvariant`: inflation of a cup class a ∪ y of idèle
+    classes is a ∪ inf(y) (the idèle-class copy of the in-repo
+    `groupCohomology.galoisUnitsMap_map_intHomOfInvariant`; `groupCohomology.map_comp`/`map_congr`).
+  - `IdeleClassGroup.map_galoisRestrictHom_normResidueMulEquiv`: finite reciprocity in towers,
+    (x, E/K) = image of (x, E'/K) under Gal(E'/K)^ab -> Gal(E/K)^ab (NSW (3.1.8) Remark 5 for the
+    global class formation). The character argument of the in-repo
+    `LocalField.map_galoisRestrictHom_normResidueMulEquiv`, verbatim with gcft-313's cup-product
+    formula `IdeleClassGroup.char_normResidueMulEquiv_eq_inv_cup`, CFT_clean's
+    `hOneQModZIsoHom_naturality`/`hTwoZIsoHOneQModZ_naturality` and gcft-298's
+    `IdeleClassGroup.inv_inf`. CFT_clean's abstract `ClassFieldTheory.finrec_rec_inflation` was
+    considered and not used: it needs (C_M)^{Gal(M/F)} as a Rep of Gal(M/K)/Gal(M/F) identified with
+    `IdeleClassGroup.galRep K F` plus an `InflGammaRel` between the fundamental classes, neither of
+    which exists. No dependency change needed.
+  - `IdeleClassGroup.mem_range_norm_iff_normResidueMulEquiv_mem`: for F ⊆ M abelian, x ∈ N_{F/K} C_F
+    iff (x, M/K) ∈ image of Gal(M/F) in Gal(M/K)^ab (Mathlib's `Group.Abelianization.ker_map`,
+    `commutator_eq_bot`, `IntermediateField.restrictNormalHom_ker`).
+  - `IdeleClassGroup.exists_range_norm_eq_of_range_norm_le`: for M/K finite Galois, every H ⊇ N_{M/K}
+    C_M is N_{F/K} C_F for the abelian F = M^{Hg}, Hg = preimage in Gal(M/K) of the image Q of H in
+    Gal(M/K)^ab (normal: contains the commutators; Gal(F/K) commutative via
+    `AlgEquiv.restrictNormalHom_surjective`; `IntermediateField.fixingSubgroup_fixedField`).
+  - `IdeleClassGroup.range_norm_eq_of_algEquiv`: isomorphic extensions have the same norm group
+    (gcft-238's `range_norm_le_of_algHom` both ways).
+  - `IdeleClassGroup.le_of_range_norm_le`: for abelian F₁, F₂ ⊆ M (M/K finite Galois),
+    N_{F₂} ≤ N_{F₁} -> F₁ ≤ F₂ (of g = (x, M/K) for g ∈ Gal(M/F₂), x ∈ N_{F₂} ≤ N_{F₁}, commutators lie
+    in Gal(M/F₁); `IsGalois.fixedField_fixingSubgroup`).
+  - `IdeleClassGroup.range_norm_le_range_norm_iff`: for finite abelian L₁, L₂ ⊆ Kˢᵉᵖ,
+    N_{L₂} ≤ N_{L₁} ↔ L₁ ≤ L₂ (⇐ `range_norm_le_of_algHom`; ⇒ `le_of_range_norm_le` in L₁ ⊔ L₂ via
+    `IntermediateField.restrict`/`restrictAlgEquiv`/`lift_restrict`).
+  `exists_range_norm_eq`: the hypothesis of gcft-321's `containsNormSubgroup_of_forall_index_prime`
+  is gcft-322's Kummer step when (p : K) ≠ 0 (μ_p ⊆ K' given; (p : K') ≠ 0 by `map_natCast`) and
+  gcft-323's Artin–Schreier step when (p : K) = 0 (`CharP.charP_iff_prime_eq_zero`,
+  `charP_of_injective_algebraMap`); then gcft-319's `exists_isGalois_range_norm_le`, the M-level
+  existence above, and F read in Kˢᵉᵖ by `IntermediateField.lift`/`liftAlgEquiv`.
+  Cost (`#count_heartbeats in` on verbatim copies, all < 200000): galoisMap_map_intHomOfInvariant
+  3142, map_galoisRestrictHom_normResidueMulEquiv 6606, mem_range_norm_iff_... 10339,
+  exists_range_norm_eq_of_range_norm_le 17175, range_norm_eq_of_algEquiv 2040, exists_range_norm_eq
+  57470, le_of_range_norm_le 10020, range_norm_le_range_norm_iff 68738, normGroupOrderIso 30225;
+  module 8.6 s. Elaboration notes: (i) `le_of_range_norm_le` is split out over an abstract M on
+  purpose: written inline in the compositum (every term carrying `IntermediateField.restrict h`)
+  the same argument cost ~150k heartbeats, and an earlier draft of it (the iff's `.2` applied to a
+  `by rw [hy]; exact ⟨g, hg, rfl⟩` block, probed without the lakefile's -DmaxSynthPendingDepth=3)
+  spent 13 s in kernel type checking (profiler; cause not isolated); the committed
+  `rw`-with-the-iff form type-checks in < 0.1 s. (ii) inside `exists_range_norm_eq` the sets Q / Hg / F must not be
+  `set`-bound in the same proof as the `IntermediateField.lift` step: a `let`/`set`-bound
+  F = fixedField (comap of (map φ ...)) made `FiniteDimensional K (lift F)` hit a whnf timeout
+  (the unifier unfolded the let chain into `normResidueMulEquiv`); hence the M-level lemma
+  `exists_range_norm_eq_of_range_norm_le`, whose F is an opaque witness at the use site. (iii)
+  probes pass `-DmaxSynthPendingDepth=3` (TechDebt.md Part II): with it no hand-made `Normal`
+  instance is needed (only `Hg.Normal`, a subgroup of the non-commutative Gal(M/K)).
+  `#lint in GlobalClassFieldTheory.Reciprocity.Existence`: 0 errors in 22 declarations (15 linters).
+
+  Blueprint thm:existence: \leanok on the statement and the proof; \lean{} += the seven helpers;
+  an "On the way" itemize in the statement and an "In detail" (1)-(5) + "In Lean" proof. Statement
+  \uses = the carriers of the Lean statements {def:idele-class-group, def:idele-norm-map,
+  def:global-field, thm:finite-ext-global, thm:finite-artin, thm:norm-group-open (body of
+  normGroupOrderIso), def:idele-galois-action, def:idele-class-transition, def:adele-map,
+  def:local-reciprocity (Rep.intHomOfInvariant), def:abstract-rec (hTwoZInduced),
+  def:units-layer-bridge (galoisRestrictHom)}; proof \uses = {thm:existence-reduction-prime,
+  thm:existence-kummer, thm:existence-artin-schreier (all three moved from the statement, said in a
+  "Deviation from the scaffold" sentence), def:contains-norm-subgroup, thm:global-inv-inf-res (the
+  one edge the uses walk flagged), thm:idele-class-invariants, thm:second-inequality-kummer}.
+  `python3 scripts/blueprint_uses_walk.py --decl` on the nine names: 0 unreachable (the walk's
+  global FAIL is main's standing 3 non-constant upstream \lean{} names and 6 aux-cache artifacts,
+  none involving this node). depends_on += the owners of the new in-repo edges: gcft-298, 167, 238,
+  320, 291, 162, 163, 161, 180, 103, 105 (all complete; def:idele-class-group owns no task; the
+  three \leanok upstream nodes own none). PDF: 105 pages / 0 undefined / 197 overfull, the same
+  multiset as main's 197 (a first draft added 4, all rephrased away).
+
+  Downstream: with this proof `def:hilbert-class-field`'s `NumberField.hilbertClassField` (built
+  on `exists_range_norm_eq`) is now axiom-clean — `blueprint_dag_check.py --lean` lists it among
+  the to-prove nodes ready for \leanok; its certification is gcft-341's (assigned there), not done
+  here. gcft-326 (thm:norm-group-connected-component) and gcft-340 (Kronecker–Weber) can now use
+  `exists_range_norm_eq` / `normGroupOrderIso` / `range_norm_le_range_norm_iff`.
+
+  Validation. Branch commit 109d42a (= main @ d067d75 + the proof): `lake build` green (0 own-module
+  warnings, 33 'declaration uses sorry' notices); `python3 dashboard/generate.py`;
+  `python3 scripts/sorry_census.py --set-baseline` 33; `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 33 <= 33, AXIOM SWEEP 3367 decls / 35 sorryAx, 0 own-module
+  warnings, 0 strict, pins OK); `blueprint_dag_check.py --lean` OK (1848 \leanok names).
+  Merged tree cc79a5d (= 109d42a + main @ f259fb6: gcft-338-artin-map-ideals; conflicts only in
+  the generated SUMMARY.md / .sorry-baseline, regenerated / re-set = 31 = main's 35 - 4; content.tex
+  auto-merged, different nodes): `lake build` green (0 own-module warnings, 31 notices);
+  GLOBAL-CFT GATE PASS (census 31 <= 31, AXIOM SWEEP 3375 decls / 33 sorryAx, 0 own-module
+  warnings, 0 strict, pins OK); `blueprint_dag_check.py --lean` OK (all 1852 \leanok names resolve,
+  axiom-clean); uses walk `--decl` on the nine names: 0 unreachable; PDF 106 pages / 0 undefined /
+  197 overfull, the same multiset as main's.

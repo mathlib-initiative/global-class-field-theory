@@ -7667,16 +7667,100 @@ Definition~\ref{def:local-existence} are dropped, as neither is used.
 
 \begin{theorem}[The existence theorem]
 \label{thm:existence}
-\lean{IsGlobalField.IdeleClassGroup.exists_range_norm_eq, IsGlobalField.IdeleClassGroup.normGroupOrderIso}
-\uses{thm:existence-reduction-prime, thm:existence-kummer, thm:existence-artin-schreier, thm:finite-artin,
-  thm:norm-group-open}
+\lean{IsGlobalField.IdeleClassGroup.exists_range_norm_eq, IsGlobalField.IdeleClassGroup.normGroupOrderIso,
+  IsGlobalField.IdeleClassGroup.galoisMap_map_intHomOfInvariant,
+  IsGlobalField.IdeleClassGroup.map_galoisRestrictHom_normResidueMulEquiv,
+  IsGlobalField.IdeleClassGroup.mem_range_norm_iff_normResidueMulEquiv_mem,
+  IsGlobalField.IdeleClassGroup.exists_range_norm_eq_of_range_norm_le,
+  IsGlobalField.IdeleClassGroup.range_norm_eq_of_algEquiv, IsGlobalField.IdeleClassGroup.le_of_range_norm_le,
+  IsGlobalField.IdeleClassGroup.range_norm_le_range_norm_iff}
+\uses{def:idele-class-group, def:idele-norm-map, def:global-field, thm:finite-ext-global, thm:finite-artin,
+  thm:norm-group-open, def:idele-galois-action, def:idele-class-transition, def:adele-map, def:local-reciprocity,
+  def:abstract-rec, def:units-layer-bridge}
+\leanok
 The norm groups $N_{L/K}C_L$ ($L/K$ finite separable) are exactly the open subgroups of finite index of
 $C_K$; $L\mapsto N_{L/K}C_L$ is an inclusion-reversing bijection from finite abelian extensions inside $\Ksep$
-onto them (\texttt{normGroupOrderIso}). (NSW (8.1.24); proof not in NSW.)
+onto them (\texttt{normGroupOrderIso}). (NSW (8.1.24); proof not in NSW.) On the way, in Lean, for finite
+Galois extensions of $K$:
+\begin{itemize}
+\item \texttt{map\_galoisRestrictHom\_normResidueMulEquiv}: finite reciprocity in towers, for
+  $K\subseteq E\subseteq E'$ the symbol $(x,E/K)$ of $x\in C_K$ is the image of $(x,E'/K)$ under
+  $\Gal(E'/K)^{\ab}\to\Gal(E/K)^{\ab}$ (NSW (3.1.8), Remark~5, for the global class formation of (8.1.22));
+  with \texttt{galoisMap\_map\_intHomOfInvariant}: the inflation of a cup class $a\cup y$ of id\`ele
+  classes is $a\cup\inf(y)$;
+\item for $F\subseteq M$ abelian over $K$, $x\in N_{F/K}C_F$ iff $(x,M/K)$ lies in the image of
+  $\Gal(M/F)$ in $\Gal(M/K)^{\ab}$ (\texttt{mem\_range\_norm\_iff\_normResidueMulEquiv\_mem});
+\item \texttt{exists\_range\_norm\_eq\_of\_range\_norm\_le}: every subgroup of $C_K$ containing
+  $N_{M/K}C_M$ is the norm group of an abelian subextension of $M$;
+\item \texttt{le\_of\_range\_norm\_le}, \texttt{range\_norm\_le\_range\_norm\_iff}: for $L_1,L_2$ abelian
+  over $K$, inside $M$, resp.\ inside $\Ksep$, $N_{L_2/K}C_{L_2}\subseteq N_{L_1/K}C_{L_1}$ implies,
+  resp.\ is equivalent to, $L_1\subseteq L_2$;
+\item \texttt{range\_norm\_eq\_of\_algEquiv}: isomorphic extensions have the same norm group.
+\end{itemize}
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:existence-reduction-prime, thm:existence-kummer, thm:existence-artin-schreier,
+  def:contains-norm-subgroup, thm:global-inv-inf-res, thm:idele-class-invariants, thm:second-inequality-kummer}
 An open subgroup of finite index contains a norm group $N_{L/K}C_L$; by Theorem~\ref{thm:finite-artin} the
 subgroups containing it correspond to subgroups of $\Gal(L/K)^{\ab}$, hence to abelian subextensions.
+
+In detail.
+(1) \emph{$H$ contains a norm group.} By the reduction to prime index
+(Theorem~\ref{thm:existence-reduction-prime}) it suffices that, for every finite $K'\subseteq\Ksep$, an
+open subgroup of $C_{K'}$ of prime index $p$ contains a norm subgroup
+(Definition~\ref{def:contains-norm-subgroup}), $\mu_p\subseteq K'$ being given when $p\ne\mathrm{char}K$:
+this is the Kummer step (Theorem~\ref{thm:existence-kummer}) for $p\ne\mathrm{char}K$ and the
+Artin--Schreier step (Theorem~\ref{thm:existence-artin-schreier}) for $p=\mathrm{char}K$. Passing to a
+Galois closure (Theorem~\ref{thm:norm-group-open}), $N_{M/K}C_M\subseteq H$ for a finite Galois
+$M\subseteq\Ksep$.
+
+(2) \emph{Finite reciprocity in towers.} For $K\subseteq E\subseteq E'$ finite Galois and $x\in C_K$, read
+in $C_E^{\Gal(E/K)}$ and in $C_{E'}^{\Gal(E'/K)}$ (Theorem~\ref{thm:idele-class-invariants}), the characters
+$\chi$ of $\Gal(E/K)$ separate the points of $\Gal(E/K)^{\ab}$ (Definition~\ref{def:local-reciprocity}), and
+on $\chi$ both $(x,E/K)$ and the image of $(x,E'/K)$ are $\inv_{E/K}(x\cup\delta\chi)$: by the cup-product
+formula (Theorem~\ref{thm:finite-artin}) the latter is $\inv_{E'/K}(x\cup\delta(\inf\chi))$. Here
+the connecting map commutes with inflation, $\delta(\inf\chi)=\inf(\delta\chi)$
+(Definition~\ref{def:abstract-rec}), so does the cup product with $x$,
+$x\cup\inf(\delta\chi)=\inf(x\cup\delta\chi)$ (both are \texttt{groupCohomology.map} along the restriction
+$\Gal(E'/K)\to\Gal(E/K)$ of the coefficient map $m\mapsto x^m$ into $C_{E'}$, the transition maps being
+functorial, Definition~\ref{def:idele-class-transition}) and $\inv_{E'/K}\circ\inf=\inv_{E/K}$
+(Theorem~\ref{thm:global-inv-inf-res}). This is the argument of the local functoriality of
+Theorem~\ref{thm:local-symbol-cyclotomic} for the global symbol.
+
+(3) \emph{Norm groups of abelian subextensions.} For $F\subseteq M$ abelian over $K$: $x\in N_{F/K}C_F$ iff
+$(x,F/K)=1$, iff $(x,M/K)$ maps to $1$ in $\Gal(F/K)^{\ab}$, by (2); as $\Gal(F/K)$ is abelian, the kernel
+of $\Gal(M/K)^{\ab}\to\Gal(F/K)^{\ab}$ is the image of $\Gal(M/F)$.
+
+(4) \emph{Existence.} Under $C_K/N_{M/K}C_M\cong\Gal(M/K)^{\ab}$, $H$ corresponds to a subgroup $Q$ of
+$\Gal(M/K)^{\ab}$, whose preimage $\tilde Q\le\Gal(M/K)$ contains the commutators. So $F=M^{\tilde Q}$ is
+abelian over $K$, $\Gal(M/F)=\tilde Q$ has image $Q$, and $N_{F/K}C_F=H$ by (3), $H$ containing
+$N_{M/K}C_M$. Read in $\Ksep$, $F$ keeps its norm group: isomorphic extensions have the same norm group
+(transitivity of the norm, Theorem~\ref{thm:second-inequality-kummer}).
+
+(5) \emph{Inclusions.} If $L_1\subseteq L_2$, then $N_{L_2/K}C_{L_2}\subseteq N_{L_1/K}C_{L_1}$. Conversely
+let $L_1,L_2$ be abelian with $N_{L_2/K}C_{L_2}\subseteq N_{L_1/K}C_{L_1}$, and $M=L_1L_2$. The image in
+$\Gal(M/K)^{\ab}$ of $g\in\Gal(M/L_2)$ is a symbol $(x,M/K)$ (finite reciprocity is onto); by (3)
+$x\in N_{L_2/K}C_{L_2}\subseteq N_{L_1/K}C_{L_1}$, so the image of $g$ lies in that of $\Gal(M/L_1)$, which
+contains the commutators: $g\in\Gal(M/L_1)$. So $\Gal(M/L_2)\le\Gal(M/L_1)$, and $L_1\subseteq L_2$ by the
+Galois correspondence. With (4) and Theorem~\ref{thm:norm-group-open} (norm groups are open of finite
+index), $L\mapsto N_{L/K}C_L$ is an order isomorphism onto the order dual of the open subgroups of finite
+index of $C_K$.
+
+\emph{In Lean} (task gcft-324). The functoriality (2) is a finite-level statement: CFT\_clean's abstract
+inflation square \texttt{finrec\_rec\_inflation} would need the class module $C_M^{\Gal(M/F)}$ of
+$\Gal(M/K)/\Gal(M/F)$ identified with the $\Gal(F/K)$-module $C_F$. Steps (3)--(5) are stated for
+intermediate fields of an abstract finite Galois $M/K$, with Mathlib's Galois correspondence. The
+existence theorem applies (4) to a Galois $M\subseteq\Ksep$, and then reads $F\subseteq M$ as a subfield
+of $\Ksep$ by Mathlib's \texttt{IntermediateField.lift}. The order statement reads $L_1$ and $L_2$ as
+subfields of the compositum $M=L_1L_2$ by Mathlib's \texttt{IntermediateField.restrict}. Written inline
+in the compositum, the argument of (5) costs about $150$k heartbeats, the restricted subfields
+occurring in every term; over an abstract $M$ (the lemma \texttt{le\_of\_range\_norm\_le}) it costs
+about $10$k.
+
+Deviation from the scaffold: the statement's edges to Theorems~\ref{thm:existence-reduction-prime},
+\ref{thm:existence-kummer} and~\ref{thm:existence-artin-schreier} move to the proof, the statement keeping
+the carriers of its Lean statements.
 \end{proof}
 
 \begin{theorem}[Open subgroups of $C_K^0$ have finite index]
