@@ -171,6 +171,10 @@ notes: |
     \uses += def:global-field, the one real edge the uses walk asked for); def:idele-class-ses keeps
     `unitEmbedding_injective`, its proof \uses now {def:global-field, def:idele-class-group,
     thm:place-action-transitive} (def:finite-place-intrinsic no longer hit directly), texts updated.
+  Naming wrinkle for the PR cut (not changed here: blueprint-pinned name of thm:ff-degree-surjective):
+  gcft-343's `IsGlobalField.IdeleClassGroup.degree_surjective` is about `IdeleGroup.degree` (on J_K);
+  with the new `IdeleClassGroup.degree` (on C_K) its name now reads as the surjectivity of the
+  latter — a rename to `IdeleGroup.degree_surjective` (or a C_K restatement) is the Mathlib-style fix.
   Not done (not routed to this task): the two `Reciprocity.ArtinMap` soft sites (owner gcft-315 per
   the annotations); `#lint explicitVarsOfIff` findings pre-existing in this module
   (`mem_range_norm_iff_normResidueMulEquiv_mem`, `range_norm_le_range_norm_iff`, gcft-324's,
