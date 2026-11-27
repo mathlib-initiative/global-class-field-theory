@@ -1,12 +1,24 @@
 schema_version: "1"
 id: gcft-323-existence-artin-schreier
 title: "Ch9 Reciprocity/existence: Existence theorem, Artin–Schreier step (char p, index p)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-239-second-inequality-artin-schreier
   - gcft-320-contains-norm-subgroup
   - gcft-313-finite-artin
+  - gcft-180-idele-norm-map
+  - gcft-334-congruence-subgroups-basis
+  - gcft-115-finite-place-local-field
+  - gcft-125-idele-class-one-split
+  - gcft-335-idele-class-ray-class
+  - gcft-127-s-ideles
+  - gcft-132-idele-class-finite-index-s
+  - gcft-181-idele-norm-image
+  - gcft-142-place-action-transitive
+  - gcft-105-finite-ext-global
+  - gcft-107-infinite-place-global
+  - gcft-169-local-factor-induced
 summary: >
   Prove `IdeleClassGroup.containsNormSubgroup_of_index_eq_charP`.
 description: |
@@ -90,4 +102,69 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session (2026-11-27): DONE. `IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_index_eq_charP`
+  PROVED (statement untouched, header byte-identical through `:=`); `#print axioms` = [propext,
+  Classical.choice, Quot.sound] for it and for both new helpers, no sorryAx. None of the
+  pending-upstream declarations listed above is reached (the gateway instance and the Tate/Herbrand/
+  Kummer items have landed with the pin bump; the reachability trace is empty). Census 50 -> 49;
+  0 strict, 0 soft added (a `show` that changed the goal tripped linter.style.show and was replaced
+  by `have h : … := …; exact h`, not by `change`).
+
+  Route (the blueprint node had no sketch; written now): the global form of local-cft's
+  `LocalField.containsNormSubgroup_of_index_eq_charP`, with the duality of the count of
+  thm:second-inequality-artin-schreier (`IdeleGroup.exists_artinSchreierSymbol_eq`) in place of the
+  local count. The preimage H' of H in J_K is open of index p, contains Kˣ and the p-th powers, hence
+  E = `IdeleGroup.artinSchreierSubgroup S n p` for S ⊇ I, n ≥ m on I (helper 1); S, n are chosen as in
+  the second inequality's assembly (J_K = Kˣ J_{K,S} from `exists_finset_mul_sIdeles_eq_top`,
+  K + 𝔸(⌊n/p⌋) = 𝔸_K from `AdeleRing.exists_sup_poleSubgroup_eq_top`, (Δ) from
+  `exists_sUnits_inf_comap_artinSchreierSubgroup_eq`), with T = S₀ ∪ supp n₀ ∪ I and
+  n = p (n₀ + m + N) on T. The character J_K → J_K/H' ≃ 𝔽_p (Mathlib's `mulEquivOfPrimeCardEq`) kills
+  Kˣ E, so it is an idèlic symbol [b, ·); for L = K(β) ⊆ Kˢᵉᵖ, β local-cft's
+  `SeparableClosure.artinSchreierRoot`, [b, ·) kills N_{L/K} J_L (helper 2), so N_{L/K} C_L ≤ H.
+  Neither b ∉ ℘(K) nor finite reciprocity (thm:finite-artin) is used.
+  Two new anchored sorry-free helpers directly above the user (`-- blueprint: thm:existence-artin-schreier`,
+  both in the node's \lean{}):
+  - `IsGlobalField.IdeleGroup.exists_artinSchreierSubgroup_le` (char p): an open U ≤ J_K containing
+    the p-th powers contains E as soon as S ⊇ I and n ≥ m on I (`IdeleGroup.exists_finset_forall_mem_of_isOpen`
+    + local-cft's `LocalField.exists_higherUnitGroup_le`; x = (x y⁻ᵖ) yᵖ, y the idèle of the p-th roots
+    of the K_vˣᵖ-parts of x_v at S);
+  - `IsGlobalField.IdeleGroup.range_norm_le_ker_artinSchreierSymbol`: for L/K finite Galois and
+    b ∈ ℘(L), [b, ·) kills N_{L/K} J_L (`component_norm_mem_range_unitsMap_norm`,
+    `Place.range_unitsMap_norm_eq`, `FinitePlace.unitsArtinSchreierSymbol_norm`), the converse of
+    `IdeleGroup.exists_pow_sub_eq_of_range_norm_le_ker`. (No IsGlobalField L / CharP L p binders:
+    derived in the proof.)
+  For gcft-322 (Kummer step): helper 1's argument is the template for "an open H of index p contains
+  C_K^p and the image of ∏_{v∉S} 𝒪_vˣ".
+
+  Import: Existence.lean now `public import`s GlobalClassFieldTheory.IdealTheoretic.CongruenceSubgroup
+  (no cycle; its importers KroneckerWeber / HilbertClassField already depend on it; Existence builds in
+  6.5 s) for `IdeleGroup.exists_finset_forall_mem_of_isOpen` (thm:congruence-subgroups-basis) and
+  `IdeleGroup.finiteComponent` + `finiteComponent_ofCompletion_self/_of_ne` (thm:idele-class-ray-class):
+  components typed in K_v, where instance search sees the valued field (on
+  `Place.completion (Sum.inl v)` the HMul/CommMonoid search fails and `rw` reports the motive not
+  type-correct at implicit transparency — the trap CongruenceSubgroup.lean's notes describe).
+  Reviewer suggestion (not done here — no reordering of unrelated declarations): these J_K topology /
+  component lemmas are Ch0/Ch2 API living in a Ch10 module; moving `exists_finset_forall_mem_of_mem_nhds_one`,
+  `exists_finset_forall_mem_of_isOpen`, `finiteComponent`, `infiniteComponent` and their lemmas next to
+  `IdeleGroup.homeomorphRestrictedProduct` (thm:idele-topology) would let Ch9 drop this import.
+
+  Blueprint thm:existence-artin-schreier: \lean{} += the 2 helpers; \leanok on statement and (new)
+  proof; statement \uses = thm:second-inequality-artin-schreier, def:contains-norm-subgroup,
+  def:idele-norm-map (carrier in helper 2's type); the unused scaffold edges thm:finite-artin and
+  def:local-existence dropped (gcft-298's precedent; local-cft's lemma is cited in prose); proof
+  \uses = thm:congruence-subgroups-basis, def:local-higher-units, thm:finite-place-local-field,
+  thm:idele-class-one-split, thm:idele-class-ray-class, def:s-ideles, thm:idele-class-finite-index-S,
+  thm:idele-norm-image, thm:place-action-transitive, thm:finite-ext-global, thm:infinite-place-global,
+  thm:local-factor-induced; 'On the way' itemize + proof (1)-(3) + In-Lean paragraph. depends_on +=
+  the owners of the new in-repo \uses edges (gcft-180, 334, 115, 125, 335, 127, 132, 181, 142, 105,
+  107, 169; all complete); gcft-313 kept (scheduling history; the edge is dropped).
+  Validation: `lake build` green (0 own-module warnings); `python3 scripts/sorry_census.py
+  --set-baseline` 49; `python3 dashboard/generate.py`; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT
+  GATE PASS on the committed tree (census 49 <= 49, AXIOM SWEEP 3333 decls / 61 sorryAx, 0 own-module
+  warnings, 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (1803 \leanok names
+  resolve, axiom-clean); `python3 scripts/blueprint_uses_walk.py` (reviewer + --deep): no pair of this
+  node unreachable (the walk's global FAIL is the pre-existing 3 non-constant \lean{} names
+  IsDecompositionField, Set.unit, Set.unitEquivUnitsInteger); PDF (latexmk print.tex) 99 pages /
+  0 undefined / 197 overfull (main 98 / 0 / 197).

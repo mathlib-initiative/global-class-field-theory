@@ -5,6 +5,7 @@ Authors: Global Class Field Theory contributors
 -/
 module
 
+public import GlobalClassFieldTheory.IdealTheoretic.CongruenceSubgroup
 public import GlobalClassFieldTheory.Reciprocity.NormGroups
 public import GlobalClassFieldTheory.SecondInequality.Basic
 
@@ -30,6 +31,11 @@ to subgroups of prime index `p` with `μ_p ⊆ K` (Kummer: the norm group of `K(
 * `IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_forall_index_prime`,
   `IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_index_prime_of_hasEnoughRootsOfUnity`,
   `IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_index_eq_charP`: the steps.
+* `IsGlobalField.IdeleGroup.exists_artinSchreierSubgroup_le`,
+  `IsGlobalField.IdeleGroup.range_norm_le_ker_artinSchreierSymbol`: on the way to the
+  Artin–Schreier step, an open subgroup of `J_K` containing the `p`-th powers contains the subgroup
+  `E` of the Artin–Schreier case of the second inequality for `S`, `n` large, and the idèlic
+  Artin–Schreier symbol of a class split by `L` kills `N_{L/K} J_L`.
 * `IsGlobalField.IdeleClassGroup.exists_range_norm_eq`: the existence theorem.
 * `IsGlobalField.universalNormSubgroup_eq_connectedComponent`: NSW (8.2.1).
 * `IsGlobalField.surjective_artinMap_of_charZero`, `IsGlobalField.injective_artinMap_of_charP`.
@@ -48,6 +54,18 @@ The descent `ContainsNormSubgroup.of_comap_norm` is local-cft's argument: a fini
 of `K'` inside `K'ˢᵉᵖ` is finite separable over `K`, so it embeds into `Kˢᵉᵖ` (Mathlib's
 `IsSepClosed.lift`), and the norm group of the normal closure of its image lies in
 `N_{K'/K}(N_{L/K'} C_L)` by transitivity of the norm (`IsGlobalField.IdeleClassGroup.norm_norm`).
+
+The Artin–Schreier step `containsNormSubgroup_of_index_eq_charP` is the global form of local-cft's
+`LocalField.containsNormSubgroup_of_index_eq_charP`, with the duality of the count of the
+Artin–Schreier case of the second inequality
+(`IsGlobalField.IdeleGroup.exists_artinSchreierSymbol_eq`) in place of the local count: the
+preimage of `H` in `J_K` contains `Kˣ E` for `S`, `n` large, so the character `J_K → 𝔽_p` with this
+kernel is an idèlic symbol `[b, ·)`, which kills the norms from `K(℘⁻¹ b)`; finite reciprocity is
+not used. The components at the finite places are read through
+`IsGlobalField.IdeleGroup.finiteComponent`, with values typed in `K_v`, where instance search sees
+the valued field (`GlobalClassFieldTheory.IdealTheoretic.CongruenceSubgroup` is imported for it and
+for `IsGlobalField.IdeleGroup.exists_finset_forall_mem_of_isOpen`: an open subgroup of `J_K` is cut
+out, on the unit idèles, by finitely many components).
 
 ## References
 
@@ -153,13 +171,238 @@ theorem containsNormSubgroup_of_index_prime_of_hasEnoughRootsOfUnity (p : ℕ) [
     ContainsNormSubgroup K H :=
   sorry
 
+variable {K} in
+/-- **An open subgroup of `J_K` containing the `p`-th powers contains `E`**: for a global field `K`
+of characteristic `p` and an open subgroup `U ≤ J_K` containing every `x ^ p`, there are a finite
+set `I` of finite places and `m : FinitePlace K → ℕ` such that
+`E = IsGlobalField.IdeleGroup.artinSchreierSubgroup S n p ≤ U` whenever `S` contains the places of
+`I` and `n ≥ m` on `I`. The subgroup `U` is cut out, on the idèles which are units at every place,
+by the components at finitely many places (`IdeleGroup.exists_finset_forall_mem_of_isOpen`), and at
+a finite place `v` the open subgroup `U ∩ K_vˣ` contains a higher unit group `U_v^{(m(v)+1)}`
+(local-cft's `LocalField.exists_higherUnitGroup_le`). For `x ∈ E` write `x_v = u_v z_vᵖ` with
+`u_v ∈ U_v^{(n(v)+1)}` at the places `v ∈ S`, and let `y` be the idèle with components `z_v` at
+`S` and `1` elsewhere: `x y⁻ᵖ` is a unit idèle whose components at the places of `I` lie in
+`U_v^{(m(v)+1)}`, so `x = (x y⁻ᵖ) yᵖ ∈ U`. There are no infinite places in characteristic `p`.
+(Proof of NSW (8.1.24), not in NSW: the Artin–Schreier analogue of "an open subgroup of index `p`
+contains `C_K^p` and the image of `∏_{v ∉ S} 𝒪_vˣ`".) -/
+-- blueprint: thm:existence-artin-schreier
+theorem _root_.IsGlobalField.IdeleGroup.exists_artinSchreierSubgroup_le (p : ℕ) [Fact p.Prime]
+    [CharP K p] {U : Subgroup (IdeleGroup K)} (hU : IsOpen (U : Set (IdeleGroup K)))
+    (hpow : ∀ x : IdeleGroup K, x ^ p ∈ U) :
+    ∃ (I : Finset (FinitePlace K)) (m : FinitePlace K → ℕ), ∀ (S : Finset (Place K))
+      (n : FinitePlace K → ℕ), (∀ v ∈ I, Sum.inl v ∈ S ∧ m v ≤ n v) →
+        IdeleGroup.artinSchreierSubgroup S n p ≤ U := by
+  classical
+  have := NumberField.InfinitePlace.isEmpty_of_charP K p
+  -- `U` is cut out on the unit idèles by the components at a finite set `I` of places
+  obtain ⟨I, hI⟩ := IdeleGroup.exists_finset_forall_mem_of_isOpen hU
+  -- at a finite place `v`, the open subgroup `U ∩ K_vˣ` contains a higher unit group
+  have hc (v : FinitePlace K) :
+      Continuous fun u : (v.completion)ˣ ↦ IdeleGroup.ofCompletion K (Sum.inl v) u :=
+    IdeleGroup.continuous_ofCompletion K (Sum.inl v)
+  choose m hm using fun v : FinitePlace K ↦ LocalField.exists_higherUnitGroup_le v.completion
+    (H := U.comap (IdeleGroup.ofCompletion K (Sum.inl v))) (hU.preimage (hc v))
+  refine ⟨I.preimage Sum.inl Sum.inl_injective.injOn, m, fun S n hSn x hx ↦ ?_⟩
+  -- the higher unit groups consist of units of `𝒪_v`
+  have hunits (v : FinitePlace K) (k : ℕ) (u : (v.completion)ˣ)
+      (hu : u ∈ LocalField.higherUnitGroup v.completion k) : u ∈ v.integers.toSubmonoid.units := by
+    refine (Submonoid.mem_units_iff _ _).2 ⟨?_, ?_⟩
+    · exact IsDedekindDomain.HeightOneSpectrum.mem_integer_adicCompletion_iff.1
+        ((Valuation.mem_integer_iff _ _).2 hu.1.le)
+    · refine IsDedekindDomain.HeightOneSpectrum.mem_integer_adicCompletion_iff.1
+        ((Valuation.mem_integer_iff _ _).2 ?_)
+      rw [Units.val_inv_eq_inv_val, map_inv₀, hu.1, inv_one]
+  -- `x_v = u_v z_vᵖ` with `u_v ∈ U_v^{(n(v)+1)}` at the places `v ∈ S`
+  have hdec (v : FinitePlace K) : ∃ z : (v.completion)ˣ, Sum.inl v ∈ S →
+      IdeleGroup.finiteComponent K v x * (z ^ p)⁻¹ ∈
+        LocalField.higherUnitGroup v.completion (n v + 1) := by
+    by_cases hv : Sum.inl v ∈ S
+    · obtain ⟨u, hu, _, ⟨z, rfl⟩, huz⟩ := Subgroup.mem_sup.1
+        (IdeleGroup.component_mem_of_mem_artinSchreierSubgroup hx hv)
+      refine ⟨z, fun _ ↦ ?_⟩
+      have h : IdeleGroup.finiteComponent K v x = u * z ^ p := huz.symm
+      rw [h, mul_inv_cancel_right]
+      exact hu
+    · exact ⟨1, fun h ↦ absurd h hv⟩
+  choose z hz using hdec
+  -- `y`: the idèle with components `z_v` at the places `v ∈ S` and `1` elsewhere
+  set T := S.preimage Sum.inl Sum.inl_injective.injOn
+  set y : IdeleGroup K := ∏ v ∈ T, IdeleGroup.ofCompletion K (Sum.inl v) (z v)
+  have hyT (v : FinitePlace K) (hv : v ∈ T) : IdeleGroup.finiteComponent K v y = z v := by
+    rw [map_prod, Finset.prod_eq_single_of_mem v hv fun u _ huv ↦
+      IdeleGroup.finiteComponent_ofCompletion_of_ne (Ne.symm huv) _]
+    exact IdeleGroup.finiteComponent_ofCompletion_self _ _
+  have hyT' (v : FinitePlace K) (hv : v ∉ T) : IdeleGroup.finiteComponent K v y = 1 := by
+    rw [map_prod]
+    exact Finset.prod_eq_one fun u hu ↦
+      IdeleGroup.finiteComponent_ofCompletion_of_ne (fun h : v = u ↦ hv (h ▸ hu)) _
+  -- `x y⁻ᵖ` has component `u_v` at the places `v ∈ S` and is a unit idèle
+  have hcompS (v : FinitePlace K) (hv : Sum.inl v ∈ S) :
+      IdeleGroup.finiteComponent K v (x * (y ^ p)⁻¹) ∈
+        LocalField.higherUnitGroup v.completion (n v + 1) := by
+    rw [map_mul, map_inv, map_pow, hyT v (Finset.mem_preimage.2 hv)]
+    exact hz v hv
+  have hxy : x * (y ^ p)⁻¹ ∈ IdeleGroup.sIdeles K ∅ := by
+    refine Subgroup.mem_iInf.2 fun u ↦ Subgroup.mem_iInf.2 fun _ ↦ ?_
+    rcases u with v | w
+    · have h : IdeleGroup.finiteComponent K v (x * (y ^ p)⁻¹) ∈ v.integers.toSubmonoid.units := by
+        by_cases hv : Sum.inl v ∈ S
+        · exact hunits v _ _ (hcompS v hv)
+        · rw [map_mul, map_inv, map_pow, hyT' v fun h ↦ hv (Finset.mem_preimage.1 h), one_pow,
+            inv_one, mul_one]
+          exact Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 (Subgroup.mem_inf.1 hx).2 (Sum.inl v)) hv
+      exact h
+    · exact isEmptyElim w
+  -- its components at the places of `I` lie in `U_v^{(m(v)+1)}`
+  have h1 : x * (y ^ p)⁻¹ ∈ U := by
+    refine hI _ hxy fun u hu ↦ ?_
+    rcases u with v | w
+    · obtain ⟨hvS, hmn⟩ := hSn v (Finset.mem_preimage.2 hu)
+      exact hm v (LocalField.higherUnitGroup_antitone v.completion (by omega) (hcompS v hvS))
+    · exact isEmptyElim w
+  simpa using mul_mem h1 (hpow y)
+
+variable {K} in
+/-- **The idèlic symbol of a class split by `L` kills the idèlic norms from `L`**: if `L / K` is
+finite Galois and `b ∈ ℘(L)`, then the idèlic symbol `[b, ·)` is trivial on `N_{L/K} J_L`. At a
+finite place `v` of `K`, the component `(N β)_v` is a local norm `N_{L_w/K_v}(z)` for any place
+`w ∣ v` of `L` (`IdeleGroup.component_norm_mem_range_unitsMap_norm`, the local norm groups at the
+places over `v` agreeing, `Place.range_unitsMap_norm_eq`), and `[b, N_{L_w/K_v} z)_v = [b, z)_w`
+by norm functoriality (`FinitePlace.unitsArtinSchreierSymbol_norm`), which vanishes as `b` is a `℘`
+in `L ⊆ L_w`. The converse of `IsGlobalField.IdeleGroup.exists_pow_sub_eq_of_range_norm_le_ker`.
+(Proof of NSW (8.1.24), not in NSW; the idèlic form of local-cft's
+`LocalField.artinSchreierSymbol_apply_eq_one_of_mem_range_norm`.) -/
+-- blueprint: thm:existence-artin-schreier
+theorem _root_.IsGlobalField.IdeleGroup.range_norm_le_ker_artinSchreierSymbol {L : Type} [Field L]
+    [Algebra K L] [FiniteDimensional K L] [IsGalois K L] (p : ℕ) [Fact p.Prime] [CharP K p]
+    {b : K} {e : L} (he : e ^ p - e = algebraMap K L b) :
+    (IdeleGroup.norm K L).range ≤ (IdeleGroup.artinSchreierSymbol p b).ker := by
+  have := IsGlobalField.of_finiteDimensional K L
+  have : CharP L p := charP_of_injective_algebraMap (algebraMap K L).injective p
+  rintro _ ⟨β, rfl⟩
+  rw [MonoidHom.mem_ker, IdeleGroup.artinSchreierSymbol_apply, ← ofAdd_zero]
+  refine congrArg _ (finsum_eq_zero_of_forall_eq_zero fun v ↦ ?_)
+  -- `(N β)_v = N_{L_w/K_v}(z)` for a place `w ∣ v` of `L`
+  obtain ⟨w, rfl⟩ := FinitePlace.exists_comap_eq (L := L) v
+  have : Place.LiesOver (Sum.inl w : Place L) (Sum.inl (w.comap K) : Place K) := ⟨rfl⟩
+  have := Place.liesOver_over (L := L) (Sum.inl (w.comap K) : Place K)
+  obtain ⟨z, hz⟩ := (Place.range_unitsMap_norm_eq (Sum.inl (w.comap K))
+    (Place.over L (Sum.inl (w.comap K))) (Sum.inl w)).le
+    (IdeleGroup.component_norm_mem_range_unitsMap_norm β (Sum.inl (w.comap K)))
+  -- `[b, N_{L_w/K_v} z)_v = [eᵖ - e, z)_w = 0`
+  have h := FinitePlace.unitsArtinSchreierSymbol_norm p w b z
+  rw [← he] at h
+  rw [← hz]
+  exact h.trans (w.unitsArtinSchreierSymbol_pow_sub p e z)
+
+open IntermediateField in
 /-- **Existence, Artin–Schreier step**: if `K` has characteristic `p` and `H ≤ C_K` is open of index
-`p`, then `H` contains a norm subgroup. (Proof of NSW (8.1.24), not in NSW.) -/
+`p`, then `H` contains a norm subgroup. (Proof of NSW (8.1.24), not in NSW.)
+
+The preimage `H'` of `H` in `J_K` is an open subgroup of index `p` containing `Kˣ`; it contains the
+`p`-th powers, hence the subgroup `E = IsGlobalField.IdeleGroup.artinSchreierSubgroup S n p` for
+`S` and `n` large (`IsGlobalField.IdeleGroup.exists_artinSchreierSubgroup_le`), chosen as in the
+Artin–Schreier case of the second inequality: `J_K = Kˣ J_{K,S}`, `K + 𝔸(⌊n/p⌋) = 𝔸_K` and (Δ)
+`K_Sˣ ∩ E = K_Sˣᵖ`. The character `χ : J_K → J_K / H' ≃ 𝔽_p` is trivial on `Kˣ E`, so it is an
+idèlic symbol `[b, ·)` (`IsGlobalField.IdeleGroup.exists_artinSchreierSymbol_eq`, the duality of
+the count). For `L = K(℘⁻¹ b) ⊆ Kˢᵉᵖ`, finite Galois, `[b, ·)` kills `N_{L/K} J_L`
+(`IsGlobalField.IdeleGroup.range_norm_le_ker_artinSchreierSymbol`), so `N_{L/K} C_L ≤ H`. As in
+local-cft's `LocalField.containsNormSubgroup_of_index_eq_charP`, which this mirrors, neither
+`b ∉ ℘(K)` nor finite reciprocity is used. -/
 -- blueprint: thm:existence-artin-schreier
 theorem containsNormSubgroup_of_index_eq_charP (p : ℕ) [Fact p.Prime] [CharP K p]
     (H : Subgroup (IdeleClassGroup K)) (hH : IsOpen (H : Set (IdeleClassGroup K)))
-    (hHp : H.index = p) : ContainsNormSubgroup K H :=
-  sorry
+    (hHp : H.index = p) : ContainsNormSubgroup K H := by
+  classical
+  have hp := (Fact.out : p.Prime)
+  have hinf := NumberField.InfinitePlace.isEmpty_of_charP K p
+  -- `H'`: the preimage of `H` in `J_K`, an open subgroup of index `p` containing `Kˣ`
+  set A := IdeleGroup.principalSubgroup K
+  set H' := H.comap (QuotientGroup.mk' A)
+  have hH' : IsOpen (H' : Set (IdeleGroup K)) := hH.preimage QuotientGroup.continuous_mk
+  have hH'p : H'.index = p := by
+    rw [Subgroup.index_comap_of_surjective _ (QuotientGroup.mk'_surjective A), hHp]
+  have hAH' : A ≤ H' := fun x hx ↦ by
+    rw [Subgroup.mem_comap, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff x).2 hx]
+    exact one_mem H
+  -- `H' ⊇ E` for `S`, `n` large
+  obtain ⟨I, m, hIm⟩ := IdeleGroup.exists_artinSchreierSubgroup_le p hH'
+    fun x ↦ hH'p ▸ H'.pow_index_mem x
+  -- the places: `J_K = Kˣ J_{K,S}`, the support of `n₀`, and `I`
+  obtain ⟨S₀, -, hS₀ne, hS₀⟩ := IdeleGroup.exists_finset_mul_sIdeles_eq_top K
+  obtain ⟨n₀, hn₀fin, hn₀⟩ := AdeleRing.exists_sup_poleSubgroup_eq_top K
+  set ι : FinitePlace K ↪ Place K := ⟨Sum.inl, Sum.inl_injective⟩
+  set T : Finset (FinitePlace K) := S₀.preimage Sum.inl Sum.inl_injective.injOn ∪
+    hn₀fin.toFinset ∪ I
+  set S := T.map ι
+  have hS₀S : S₀ ⊆ S := by
+    intro v hv
+    rcases v with v | w
+    · exact Finset.mem_map_of_mem ι (Finset.mem_union_left _ (Finset.mem_union_left _
+        (Finset.mem_preimage.2 hv)))
+    · exact isEmptyElim w
+  have hS : IdeleGroup.principalSubgroup K ⊔ IdeleGroup.sIdeles K S = ⊤ := hS₀ S hS₀S
+  have hS₁ : infinitePlaces K ⊆ S := by
+    rintro _ ⟨w, rfl⟩
+    exact isEmptyElim w
+  have hT : T.Nonempty := by
+    obtain ⟨v, hv⟩ := hS₀ne
+    obtain ⟨u, hu, -⟩ := Finset.mem_map.1 (hS₀S hv)
+    exact ⟨u, hu⟩
+  have hS₂ : S.Nonempty := hT.map
+  obtain ⟨v₁, hv₁⟩ := hT
+  -- the precision `N` of (Δ) at `v₁`, and `n = p (n₀ + m + N)` on `T`
+  obtain ⟨N, hN⟩ := IdeleGroup.exists_sUnits_inf_comap_artinSchreierSubgroup_eq p S hS₁ hS₂
+    (Finset.mem_map_of_mem ι hv₁)
+  set n : FinitePlace K → ℕ := fun v ↦ if v ∈ T then p * (n₀ v + m v + N) else 0
+  have hnT : ∀ v ∉ T, n v = 0 := fun v hv ↦ by simp only [n, hv, ↓reduceIte]
+  have hnp : n₀ ≤ fun v ↦ n v / p := by
+    intro v
+    by_cases hv : v ∈ T
+    · simp only [n, hv, ↓reduceIte, Nat.mul_div_cancel_left _ hp.pos]
+      omega
+    · have : n₀ v = 0 := by
+        by_contra h
+        exact hv (Finset.mem_union_left _ (Finset.mem_union_right _ (hn₀fin.mem_toFinset.2 h)))
+      rw [this]
+      exact Nat.zero_le _
+  have hn := hn₀ _ hnp
+  have hnN : N ≤ n v₁ := by
+    simp only [n, hv₁, ↓reduceIte]
+    nlinarith [hp.one_lt]
+  have hΔ := hN n hnN
+  have hEH' : IdeleGroup.artinSchreierSubgroup S n p ≤ H' := by
+    refine hIm S n fun v hv ↦ ?_
+    have hvT : v ∈ T := Finset.mem_union_right _ hv
+    refine ⟨Finset.mem_map_of_mem ι hvT, ?_⟩
+    simp only [n, hvT, ↓reduceIte]
+    nlinarith [hp.one_lt]
+  -- the character `χ : J_K → J_K / H' ≃ 𝔽_p`, trivial on `Kˣ E`, is an idèlic symbol `[b, ·)`
+  let e : IdeleGroup K ⧸ H' ≃* Multiplicative (ZMod p) := mulEquivOfPrimeCardEq hH'p
+    (by rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod])
+  set χ := e.toMonoidHom.comp (QuotientGroup.mk' H')
+  have hχ : χ.ker = H' := by
+    ext x
+    rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
+      MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
+  obtain ⟨b, -, hb⟩ := IdeleGroup.exists_artinSchreierSymbol_eq p T ⟨v₁, hv₁⟩ hnT hS hn hΔ χ
+    (hχ ▸ sup_le hAH' hEH')
+  -- `N_{L/K} C_L ≤ H` for `L = K(℘⁻¹ b)`: `[b, ·)` kills `N_{L/K} J_L`
+  set β := SeparableClosure.artinSchreierRoot K p b
+  have hβ := SeparableClosure.artinSchreierRoot_pow_sub K p b
+  have := finiteDimensional_adjoin_simple_of_pow_sub_eq p hβ
+  have := isGalois_adjoin_simple_of_pow_sub_eq p hβ
+  have := IsGlobalField.of_finiteDimensional K K⟮β⟯
+  refine ⟨K⟮β⟯, inferInstance, ?_⟩
+  rintro _ ⟨y, rfl⟩
+  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
+  have hβ' : AdjoinSimple.gen K β ^ p - AdjoinSimple.gen K β = algebraMap K K⟮β⟯ b :=
+    Subtype.ext (by simpa using hβ)
+  have h1 : IdeleGroup.norm K K⟮β⟯ y ∈ H' := by
+    rw [← hχ, ← hb]
+    exact IdeleGroup.range_norm_le_ker_artinSchreierSymbol p hβ' ⟨y, rfl⟩
+  rw [IdeleClassGroup.norm, QuotientGroup.map_mk]
+  exact h1
 
 /-- **The existence theorem**: every open subgroup of finite index of `C_K` is the norm group
 `N_{L/K} C_L` of a finite abelian extension `L ⊆ Kˢᵉᵖ`. (NSW (8.1.24); proof not in NSW.) -/
