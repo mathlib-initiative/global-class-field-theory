@@ -197,3 +197,16 @@ notes: |
   the to-prove nodes ready for \leanok; its certification is gcft-341's (assigned there), not done
   here. gcft-326 (thm:norm-group-connected-component) and gcft-340 (Kronecker–Weber) can now use
   `exists_range_norm_eq` / `normGroupOrderIso` / `range_norm_le_range_norm_iff`.
+
+  Validation. Branch commit 109d42a (= main @ d067d75 + the proof): `lake build` green (0 own-module
+  warnings, 33 'declaration uses sorry' notices); `python3 dashboard/generate.py`;
+  `python3 scripts/sorry_census.py --set-baseline` 33; `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 33 <= 33, AXIOM SWEEP 3367 decls / 35 sorryAx, 0 own-module
+  warnings, 0 strict, pins OK); `blueprint_dag_check.py --lean` OK (1848 \leanok names).
+  Merged tree cc79a5d (= 109d42a + main @ f259fb6: gcft-338-artin-map-ideals; conflicts only in
+  the generated SUMMARY.md / .sorry-baseline, regenerated / re-set = 31 = main's 35 - 4; content.tex
+  auto-merged, different nodes): `lake build` green (0 own-module warnings, 31 notices);
+  GLOBAL-CFT GATE PASS (census 31 <= 31, AXIOM SWEEP 3375 decls / 33 sorryAx, 0 own-module
+  warnings, 0 strict, pins OK); `blueprint_dag_check.py --lean` OK (all 1852 \leanok names resolve,
+  axiom-clean); uses walk `--decl` on the nine names: 0 unreachable; PDF 106 pages / 0 undefined /
+  197 overfull, the same multiset as main's.
