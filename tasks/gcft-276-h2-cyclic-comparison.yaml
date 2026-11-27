@@ -189,5 +189,13 @@ notes: |
   bf39f81 say "S83" and mean S84). Reciprocity.lean, content.tex, TechDebt.md and the gcft-271 task file
   auto-merged. Merged-tree validation: lake build OK, 0 own-module warnings; blueprint_dag_check --lean
   OK (178 \leanok nodes, 1741 \leanok names); uses walk --decl on the 7 names: 0 unreachable; PDF 95
-  pages / 0 undefined / 198 overfull (= main's 198); GLOBAL-CFT GATE on the merge commit: see the
-  final_result of this session (run after the commit, as the gate requires a committed dashboard).
+  pages / 0 undefined / 198 overfull (= main's 198); GLOBAL-CFT GATE PASS on that merge commit 2ef0073
+  (census 63 <= 63, AXIOM SWEEP 3203 decls / 74 sorryAx, 0 own-module warnings, 0 strict, pins OK).
+
+  Second sync, with main @ 0022530 (gcft-279-abhn-finite + its reviewer sync merge and ledger commit,
+  merged while the gate ran): conflicts only in dashboard/SUMMARY.md and scripts/.sorry-baseline,
+  regenerated on the merged tree (census 58 = main's 59 − 1); BrauerHasseNoether.lean (which imports
+  InvariantMap/Basic.lean), content.tex, TechDebt.md and the gcft-279 task file auto-merged, no name
+  clash. Merged-tree validation: lake build OK, 0 own-module warnings; blueprint_dag_check --lean OK
+  (178 \leanok nodes, 1741 \leanok names); PDF 95 pages / 0 undefined / 198 overfull (= main's 95 /
+  198); GLOBAL-CFT GATE on this merge commit: reported in the session's final_result.
