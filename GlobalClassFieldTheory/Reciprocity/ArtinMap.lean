@@ -41,6 +41,14 @@ duality is CFT_clean's profinite duality for the global formation module.
 * `IsGlobalField.IdeleClassGroup.normResidueMulEquiv_uniformizer`: uniformisers map to Frobenius.
 * `IsGlobalField.artinMap_ofCompletion`, `IsGlobalField.artinMap_ofCompletion_infinite`:
   local–global compatibility.
+* `IsGlobalField.map_abelianizedProj_artinMap`: on the finite layer `G_K/U ≃ Gal(F_U/K)` the Artin
+  map is the finite reciprocity isomorphism `IdeleClassGroup.normResidueMulEquiv`; on the way,
+  `IsGlobalField.IdeleClassGroup.map_fundamentalClass_eq_fundamentalClassLayer` (the layer bridge
+  carries `u_{F_U/K}` to the fundamental class of the layer).
+* `IsGlobalField.Place.map_restrictGal_localSymbol_of_isReal`: at a real place the local symbol is
+  `τ ∈ G_{K_v}` restricted along any `K`-embedding `L → K_vˢᵉᵖ`; on the way,
+  `NumberField.InfinitePlace.Completion.apply_algEquiv_eq_conj_of_isReal` (the nontrivial
+  automorphism of `K_vˢᵉᵖ` is complex conjugation).
 
 ## Implementation notes
 
@@ -79,11 +87,33 @@ the class of `α ∈ J_K` and the idèlic symbol `(α, L/K)` are both `inv_{L/K}
 the image of the one in `H²(G, J_L)`, which has the same invariant
 (`IdeleClassGroup.inv_map_ideles`).
 
+The local–global compatibility at a real place, `artinMap_ofCompletion_infinite`, is read on the
+finite layers `G_K/U ≃* Gal(F_U/K)`, which separate the points of `G_Kᵃᵇ`. On a layer the Artin map
+is the global norm residue symbol (`map_abelianizedProj_artinMap`, the global form of
+`LocalField.map_abelianizedProj_localReciprocityMap`): both are CFT_clean's `finiteRec`, transported
+along the layer bridge `SeparableClosure.quotientIdeleClassHom`, which carries the global
+fundamental class to the layer fundamental class, the layer invariant of `⊤/U` being
+`inv_{F_U/F_⊤}` and `[F_⊤ : K] = 1`. At the idèle `x ∈ K_vˣ` the global symbol is the local symbol
+at `v` (`normResidueMulEquiv_mk`, `IdeleGroup.normResidueSymbol_ofCompletion`), computed through
+complex embeddings: the nontrivial automorphism of `K_vˢᵉᵖ` is complex conjugation for every
+`K_v`-embedding `K_vˢᵉᵖ → ℂ`, so `τ`, restricted to `F_U` along `Kˢᵉᵖ → K_vˢᵉᵖ`, is the
+conjugation of a complex embedding of `F_U` over `v`, conjugate in `Gal(F_U/K)` to that of the
+place `w ∣ v` of the local symbol. Elaboration, as measured: the coercions
+`↑(IdeleClassGroup.inv _ _ _)` are compared at reducible transparency (as in
+`GlobalClassFieldTheory.FormationModule.Basic`; about 240 s at default transparency); equations
+between applications that differ only in their arguments (`(formationModule K).inv` against
+`layerInv`, two `finiteRec` terms whose implicit groups are defeq) are split by `DFunLike.congr`,
+a direct `rfl` or `exact` making the unifier unfold the applications (about 380 s and 46 s); and
+`Sum.inr v` has type `FinitePlace K ⊕ InfinitePlace K`, not the semireducible `Place K`, so `rw`
+(motive not type correct at `implicit` transparency) and instance search (`Place.liesOver_over`,
+the algebra of `SeparableClosure (Place.completion (Sum.inr v))`) fail on terms at `Sum.inr v`:
+those steps are `Eq.trans` chains, with the instances passed explicitly.
+
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., I §2, III §1,
-  (3.1.3), (3.1.6), (3.1.9), (7.2.12), VIII §1, (8.1.11), (8.1.12), (8.1.21), (8.1.22), (8.1.23),
-  (8.1.26)
+  (3.1.3), (3.1.6), (3.1.9), (7.2.12), (7.2.17), VIII §1, (8.1.5), (8.1.11), (8.1.12), (8.1.21),
+  (8.1.22), (8.1.23), (8.1.26)
 
 ## Tags
 
@@ -505,16 +535,567 @@ theorem artinMap_ofCompletion (v : FinitePlace K) (x : (v.completion)ˣ) :
         (LocalField.localReciprocityMap v.completion x) :=
   sorry
 
+end IsGlobalField
+
+namespace SeparableClosure
+
+open IntermediateField
+
+variable (K : Type) [Field K] [IsGlobalField K]
+
+/-- `G_K = Gal(Kˢᵉᵖ/K)`. -/
+local notation "G_K" => Gal(SeparableClosure K/K)
+
+open Classical in
+/-- On the layer `⊤/V` (`V ⊴ G_K` open), the layer bridge
+`H²(Gal(F_V/F_⊤), C_{F_V}) → Ĥ²(⊤/V, C^V)` after the restriction
+`H²(Gal(F_V/K), C_{F_V}) → H²(Gal(F_V/F_⊤), C_{F_V})` is the quotient bridge
+`H²(Gal(F_V/K), C_{F_V}) → H²(G_K/V, C^V)` followed by the reindexing
+`H²(G_K/V, C^V) ≅ Ĥ²(⊤/V, C^V)` (CFT_clean's `ClassFieldTheory.wholeGroupLayerIso`): both are
+induced by `σ ↦ σ|_{F_V}` (`SeparableClosure.galoisRestrictHom_comp_layerMulEquiv_top`) and the
+inclusion `C_{F_V} ⊆ C`, through the layer of the open normal core of `V`
+(`SeparableClosure.of_openNormalCore_map_self`) and through that of `V` (Mathlib's
+`Module.DirectLimit.of_f`). (Not in NSW; bookkeeping for the layer bridge. The idèle class
+analogue of `SeparableClosure.galoisUnitsMap_comp_map_layerCoeffUnitsHom_top`.) -/
+-- blueprint: thm:artin-map-local
+theorem galoisMap_comp_map_layerCoeffIdeleClassHom_top (V : OpenNormalSubgroup G_K) :
+    letI := fixedFieldAlgebra K
+      (show (V : Subgroup G_K) ≤ ((⊤ : OpenSubgroup G_K) : Subgroup G_K) from le_top)
+    haveI : IsScalarTower K (fixedField ((⊤ : OpenSubgroup G_K) : Subgroup G_K))
+        (fixedField (V : Subgroup G_K)) := .of_algebraMap_eq fun _ => rfl
+    haveI := isGalois_fixedField K V
+    IsGlobalField.IdeleClassGroup.galoisMap K (fixedField ((⊤ : OpenSubgroup G_K) : Subgroup G_K))
+        (fixedField (V : Subgroup G_K)) (fixedField (V : Subgroup G_K)) 2 ≫
+      groupCohomology.map (layerMulEquiv K ⊤ V.toOpenSubgroup le_top).toMonoidHom
+        (layerCoeffIdeleClassHom K ⊤ V.toOpenSubgroup le_top) 2 =
+      groupCohomology.map (InfiniteGalois.normalAutEquivQuotient
+          (⟨(V : Subgroup G_K), V.toOpenSubgroup.isClosed⟩ : ClosedSubgroup G_K)).toMonoidHom
+          (quotientIdeleClassHom K V) 2 ≫
+        (wholeGroupLayerIso (ideleClassRep K) V.toOpenSubgroup).inv := by
+  let := fixedFieldAlgebra K
+    (show (V : Subgroup G_K) ≤ ((⊤ : OpenSubgroup G_K) : Subgroup G_K) from le_top)
+  have : IsScalarTower K (fixedField ((⊤ : OpenSubgroup G_K) : Subgroup G_K))
+      (fixedField (V : Subgroup G_K)) := .of_algebraMap_eq fun _ => rfl
+  have := isGalois_fixedField K V
+  refine ((groupCohomology.map_comp _ _ _ _ 2).symm.trans
+    (groupCohomology.map_congr (galoisRestrictHom_comp_layerMulEquiv_top K V) ?_ 2)).trans
+    (groupCohomology.map_comp _ _ _ _ 2)
+  -- the coefficient maps: `x ∈ C_{F_V}` through the layer of the open normal core, and of `V`
+  refine LinearMap.ext fun y => Subtype.ext ?_
+  exact (of_openNormalCore_map_self K V.toOpenSubgroup (Additive.toMul y)).trans
+    (Module.DirectLimit.of_f (hij := fun _ hg => openNormalCore_le K V.toOpenSubgroup hg))
+
+/-- **The layer bridge on `⊤/V` against the quotient bridge**: for an open normal `V ⊴ G_K` and
+`z ∈ H²(Gal(F_V/K), C_{F_V})`, the class `z` carried to `H²(G_K/V, C^V)` by the quotient bridge,
+then to `Ĥ²(⊤/V, C^V)` by the reindexing `ClassFieldTheory.wholeGroupLayerIso`, is read by the
+layer bridge `SeparableClosure.layerCohH2IdeleClassIso` as the restriction of `z` to
+`Gal(F_V/F_⊤)` (`galoisMap_comp_map_layerCoeffIdeleClassHom_top` at a point, local-cft's
+`ModuleCat.hom_apply_eq_of_inv_comp_eq`). (Not in NSW; bookkeeping for the layer bridge. The idèle
+class analogue of `SeparableClosure.layerCohH2UnitsIso_wholeGroupLayerIso_map`.) -/
+-- blueprint: thm:artin-map-local
+theorem layerCohH2IdeleClassIso_wholeGroupLayerIso_map (V : OpenNormalSubgroup G_K)
+    (z : groupCohomology
+      (IsGlobalField.IdeleClassGroup.galRep K (fixedField (V : Subgroup G_K))) 2) :
+    letI := fixedFieldAlgebra K
+      (show (V : Subgroup G_K) ≤ ((⊤ : OpenSubgroup G_K) : Subgroup G_K) from le_top)
+    haveI : IsScalarTower K (fixedField ((⊤ : OpenSubgroup G_K) : Subgroup G_K))
+        (fixedField (V : Subgroup G_K)) := .of_algebraMap_eq fun _ => rfl
+    haveI := isGalois_fixedField K V
+    (layerCohH2IdeleClassIso K ⊤ V.toOpenSubgroup le_top).hom.hom
+      ((wholeGroupLayerIso (ideleClassRep K) V.toOpenSubgroup).inv.hom
+        ((groupCohomology.map (InfiniteGalois.normalAutEquivQuotient
+          (⟨(V : Subgroup G_K), V.toOpenSubgroup.isClosed⟩ : ClosedSubgroup G_K)).toMonoidHom
+          (quotientIdeleClassHom K V) 2).hom z)) =
+      (IsGlobalField.IdeleClassGroup.galoisMap K
+        (fixedField ((⊤ : OpenSubgroup G_K) : Subgroup G_K))
+        (fixedField (V : Subgroup G_K)) (fixedField (V : Subgroup G_K)) 2).hom z := by
+  let := fixedFieldAlgebra K
+    (show (V : Subgroup G_K) ≤ ((⊤ : OpenSubgroup G_K) : Subgroup G_K) from le_top)
+  have : IsScalarTower K (fixedField ((⊤ : OpenSubgroup G_K) : Subgroup G_K))
+      (fixedField (V : Subgroup G_K)) := .of_algebraMap_eq fun _ => rfl
+  have := isGalois_fixedField K V
+  exact ModuleCat.hom_apply_eq_of_inv_comp_eq (Iso.refl _)
+    (layerCohH2IdeleClassIso K ⊤ V.toOpenSubgroup le_top)
+    ((Category.id_comp _).trans (galoisMap_comp_map_layerCoeffIdeleClassHom_top K V).symm) z
+
+open Classical in
+/-- For an open normal `U ⊴ G_K` and `x ∈ C_K`, the quotient bridge `C_{F_U} ↪ C^U`
+(`quotientIdeleClassHom`, the inclusion of the `U`-layer) sends `x`, read in
+`C_{F_U}^{Gal(F_U/K)}` (`IsGlobalField.IdeleClassGroup.galRepInvariantsEquiv`), to `x`, read in
+`C^{G_K}` (`SeparableClosure.ideleClassRepInvariantsEquiv`, through the layer of `G_K`):
+`C_K → C_{F_{G_K}} → C_{F_U}` is `C_K → C_{F_U}` (`IsGlobalField.IdeleClassGroup.map_comp`) and the
+layers are compatible (Mathlib's `Module.DirectLimit.of_f`). (NSW VIII §1, `C_K = C^{G_K}` inside
+`C_{F_U} = C^U`; bookkeeping.) -/
+-- blueprint: thm:artin-map-local
+theorem quotientIdeleClassHom_galRepInvariantsEquiv_symm (U : OpenNormalSubgroup G_K)
+    (x : IsGlobalField.IdeleClassGroup K) :
+    (quotientIdeleClassHom K U).hom
+        ((IsGlobalField.IdeleClassGroup.galRepInvariantsEquiv K
+          (fixedField (U : Subgroup G_K))).symm (Additive.ofMul x)).val =
+      ((ClassFieldTheory.fixedInvariantsEquiv (ideleClassRep K) (U : Subgroup G_K)).symm
+        ((ideleClassRepInvariantsEquiv K).symm (Additive.ofMul x))).val := by
+  -- `x` enters `C` through the layer of `G_K`, and through that of `U` via `C_K → C_{F_U}`
+  have h : ((U : OpenNormalSubgroup G_K) : Subgroup G_K) ≤
+      (topOpenNormal K : OpenNormalSubgroup G_K) := fun _ _ => trivial
+  let := fixedFieldAlgebra K h
+  have := isScalarTower_fixedField K h
+  have := finiteDimensional_fixedField_of_le K U.toOpenSubgroup h
+  have key : Module.DirectLimit.of ℤ _ (ideleClassLayer K) (ideleClassTransition K)
+      (OrderDual.toDual U)
+        (Additive.ofMul (IsGlobalField.IdeleClassGroup.map K (fixedField (U : Subgroup G_K)) x)) =
+      Module.DirectLimit.of ℤ _ (ideleClassLayer K) (ideleClassTransition K)
+        (OrderDual.toDual (topOpenNormal K))
+        (Additive.ofMul (IsGlobalField.IdeleClassGroup.map K
+          (fixedField ((topOpenNormal K : OpenNormalSubgroup G_K) : Subgroup G_K)) x)) := by
+    rw [← DFunLike.congr_fun (IsGlobalField.IdeleClassGroup.map_comp K
+      (fixedField ((topOpenNormal K : OpenNormalSubgroup G_K) : Subgroup G_K))
+      (M := fixedField (U : Subgroup G_K))) x]
+    exact Module.DirectLimit.of_f (R := ℤ) (G := ideleClassLayer K) (f := ideleClassTransition K)
+      (i := OrderDual.toDual (topOpenNormal K)) (hij := OrderDual.toDual_le_toDual.2 h)
+      (x := Additive.ofMul (IsGlobalField.IdeleClassGroup.map K
+        (fixedField ((topOpenNormal K : OpenNormalSubgroup G_K) : Subgroup G_K)) x))
+  exact Subtype.ext key
+
+end SeparableClosure
+
+namespace IsGlobalField
+
+open IntermediateField
+
+variable (K : Type) [Field K] [IsGlobalField K]
+
+/-- `G_K = Gal(Kˢᵉᵖ/K)`. -/
+local notation "G_K" => Gal(SeparableClosure K/K)
+
+/-- `inv_{L/K'} ∘ res = inv_{L/K}` for an extension `K' / K` of degree `1`:
+`IdeleClassGroup.inv_res` (NSW (8.1.21)) with `[K' : K] = 1`. (Not in NSW; bookkeeping. The idèle
+class analogue of `LocalField.coe_inv_galoisUnitsMap_of_finrank_eq_one`.) -/
+-- blueprint: thm:artin-map-local
+theorem IdeleClassGroup.coe_inv_galoisMap_of_finrank_eq_one (K' L : Type) [Field K'] [Field L]
+    [Algebra K K'] [Algebra K L] [Algebra K' L] [IsScalarTower K K' L] [IsGlobalField K']
+    [IsGlobalField L] [FiniteDimensional K K'] [FiniteDimensional K L] [IsGalois K L]
+    [FiniteDimensional K' L] [IsGalois K' L] (hK' : Module.finrank K K' = 1)
+    (x : groupCohomology (IdeleClassGroup.galRep K L) 2) :
+    (IdeleClassGroup.inv K' L ((IdeleClassGroup.galoisMap K K' L L 2).hom x) : QModZ) =
+      IdeleClassGroup.inv K L x := by
+  rw [IdeleClassGroup.inv_res K K' L x, hK', one_smul]
+
+open SeparableClosure in
+/-- The invariant map of the layer `⊤/V` of the global formation module is the invariant map of
+`F_V / K`: `inv_{F_V/F_⊤}(res z) = inv_{F_V/K}(z)`, the fixed field `F_⊤` of `⊤` being a copy of `K`
+(`[F_⊤ : K] = 1`). The final step is checked at reducible transparency: at default transparency
+the unifier compares the coercions `↑(IdeleClassGroup.inv _ _ _)` by unfolding them (about 240 s
+measured; module docstring of `GlobalClassFieldTheory.FormationModule.Basic`). (Not in NSW;
+bookkeeping for the formation module. The idèle class analogue of
+`LocalField.coe_inv_galoisUnitsMap_top`.) -/
+-- blueprint: thm:artin-map-local
+theorem IdeleClassGroup.coe_inv_galoisMap_top (V : OpenNormalSubgroup G_K)
+    (z : groupCohomology (IdeleClassGroup.galRep K (fixedField (V : Subgroup G_K))) 2) :
+    letI := fixedFieldAlgebra K
+      (show (V : Subgroup G_K) ≤ ((⊤ : OpenSubgroup G_K) : Subgroup G_K) from le_top)
+    haveI : IsScalarTower K (fixedField ((⊤ : OpenSubgroup G_K) : Subgroup G_K))
+        (fixedField (V : Subgroup G_K)) := .of_algebraMap_eq fun _ => rfl
+    haveI := isGalois_fixedField K V
+    haveI := (isGalois_fixedField_of_normal K ⊤ V.toOpenSubgroup le_top).1
+    haveI := (isGalois_fixedField_of_normal K ⊤ V.toOpenSubgroup le_top).2
+    (IdeleClassGroup.inv (fixedField ((⊤ : OpenSubgroup G_K) : Subgroup G_K))
+      (fixedField (V : Subgroup G_K))
+      ((IdeleClassGroup.galoisMap K (fixedField ((⊤ : OpenSubgroup G_K) : Subgroup G_K))
+        (fixedField (V : Subgroup G_K)) (fixedField (V : Subgroup G_K)) 2).hom z) : QModZ) =
+      IdeleClassGroup.inv K (fixedField (V : Subgroup G_K)) z := by
+  let := fixedFieldAlgebra K
+    (show (V : Subgroup G_K) ≤ ((⊤ : OpenSubgroup G_K) : Subgroup G_K) from le_top)
+  have : IsScalarTower K (fixedField ((⊤ : OpenSubgroup G_K) : Subgroup G_K))
+      (fixedField (V : Subgroup G_K)) := .of_algebraMap_eq fun _ => rfl
+  have := isGalois_fixedField K V
+  have := (isGalois_fixedField_of_normal K ⊤ V.toOpenSubgroup le_top).1
+  have := (isGalois_fixedField_of_normal K ⊤ V.toOpenSubgroup le_top).2
+  have := finiteDimensional_fixedField K (⊤ : OpenSubgroup G_K)
+  -- `[F_⊤ : K] = [G_K : ⊤] = 1`
+  have h : Module.finrank K (fixedField ((⊤ : OpenSubgroup G_K) : Subgroup G_K)) = 1 := by
+    rw [IntermediateField.finrank_eq_fixingSubgroup_index,
+      InfiniteGalois.fixingSubgroup_fixedField ⟨((⊤ : OpenSubgroup G_K) : Subgroup G_K),
+        (⊤ : OpenSubgroup G_K).isClosed⟩]
+    exact Subgroup.index_top
+  with_reducible exact IdeleClassGroup.coe_inv_galoisMap_of_finrank_eq_one K _ _ h z
+
+open SeparableClosure in
+/-- **The fundamental classes of the layers**: for an open normal `U ⊴ G_K`, the quotient bridge
+(`G_K/U ≃* Gal(F_U/K)`, `C_{F_U} = C^U`) carries the global fundamental class `u_{F_U/K}`
+(`IdeleClassGroup.fundamentalClass`) to the fundamental class
+`γ_U = inv_{G_K/U}⁻¹(1/[G_K : U])` of the layer `U` of the global formation module: its layer
+invariant is `inv_{F_U/F_⊤}(res u_{F_U/K}) = inv_{F_U/K}(u_{F_U/K}) = 1/[F_U : K] = 1/[G_K : U]`
+(`coe_layerInv_apply`, `SeparableClosure.layerCohH2IdeleClassIso_wholeGroupLayerIso_map`,
+`IdeleClassGroup.coe_inv_galoisMap_top`). The formation module's `inv` is unfolded to `layerInv`
+by `DFunLike.congr rfl rfl` (a plain `rfl` takes about 380 s, the unifier unfolding the
+applications instead of comparing their arguments), and the chain of invariants is checked at
+reducible transparency (`IdeleClassGroup.coe_inv_galoisMap_top`). (Not in NSW; bookkeeping for the
+formation module. The idèle class analogue of
+`LocalField.map_fundamentalClass_eq_fundamentalClassLayer`.) -/
+-- blueprint: thm:artin-map-local
+theorem IdeleClassGroup.map_fundamentalClass_eq_fundamentalClassLayer
+    (U : OpenNormalSubgroup G_K) :
+    (groupCohomology.map (InfiniteGalois.normalAutEquivQuotient
+        (⟨(U : Subgroup G_K), U.toOpenSubgroup.isClosed⟩ : ClosedSubgroup G_K)).toMonoidHom
+      (quotientIdeleClassHom K U) 2).hom
+        (IdeleClassGroup.fundamentalClass K (fixedField (U : Subgroup G_K))) =
+      fundamentalClassLayer (formationModule K) U.toOpenSubgroup := by
+  rw [fundamentalClassLayer_eq, AddEquiv.eq_symm_apply]
+  apply Subtype.ext
+  rw [invLayer_apply, coe_cyclicTarget_cast]
+  let := fixedFieldAlgebra K
+    (show (U : Subgroup G_K) ≤ ((⊤ : OpenSubgroup G_K) : Subgroup G_K) from le_top)
+  have : IsScalarTower K (fixedField ((⊤ : OpenSubgroup G_K) : Subgroup G_K))
+      (fixedField (U : Subgroup G_K)) := .of_algebraMap_eq fun _ => rfl
+  have := isGalois_fixedField K U
+  have := (isGalois_fixedField_of_normal K ⊤ U.toOpenSubgroup le_top).1
+  have := (isGalois_fixedField_of_normal K ⊤ U.toOpenSubgroup le_top).2
+  -- the layer invariant is the global invariant of `F_U / F_⊤` of the bridged class
+  have h1 := coe_layerInv_apply K ⊤ U.toOpenSubgroup le_top
+    ((wholeGroupLayerIso (ideleClassRep K) U.toOpenSubgroup).inv.hom
+      ((groupCohomology.map (InfiniteGalois.normalAutEquivQuotient
+        (⟨(U : Subgroup G_K), U.toOpenSubgroup.isClosed⟩ : ClosedSubgroup G_K)).toMonoidHom
+        (quotientIdeleClassHom K U) 2).hom
+          (IdeleClassGroup.fundamentalClass K (fixedField (U : Subgroup G_K)))))
+  -- the bridged class is the restriction of `u_{F_U/K}`
+  have h3 := congrArg (fun t => (IdeleClassGroup.inv
+    (fixedField ((⊤ : OpenSubgroup G_K) : Subgroup G_K)) (fixedField (U : Subgroup G_K)) t :
+      QModZ))
+    (layerCohH2IdeleClassIso_wholeGroupLayerIso_map K U
+      (IdeleClassGroup.fundamentalClass K (fixedField (U : Subgroup G_K))))
+  -- `inv_{F_U/K}(u_{F_U/K}) = 1/[F_U : K] = 1/[G_K : U]`
+  have hU : Module.finrank K (fixedField (U : Subgroup G_K)) = (U : Subgroup G_K).index := by
+    rw [IntermediateField.finrank_eq_fixingSubgroup_index,
+      InfiniteGalois.fixingSubgroup_fixedField ⟨(U : Subgroup G_K), U.toOpenSubgroup.isClosed⟩]
+  have h4 : (IdeleClassGroup.inv K (fixedField (U : Subgroup G_K))
+      (IdeleClassGroup.fundamentalClass K (fixedField (U : Subgroup G_K))) : QModZ) =
+        cyclicGen (U : Subgroup G_K).index := by
+    rw [IdeleClassGroup.fundamentalClass, AddEquiv.apply_symm_apply]
+    exact congrArg cyclicGen hU
+  -- the formation module's `inv` on `⊤/U` is `layerInv`
+  have h0 (z : groupCohomology (Rep.quotientToInvariants (ideleClassRep K)
+      (U.toOpenSubgroup : Subgroup G_K)) 2) :
+      (formationModule K).inv ⊤ U.toOpenSubgroup le_top
+        ((wholeGroupLayerIso (ideleClassRep K) U.toOpenSubgroup).toLinearEquiv.toAddEquiv.symm z) =
+        layerInv K ⊤ U.toOpenSubgroup le_top
+          ((wholeGroupLayerIso (ideleClassRep K) U.toOpenSubgroup).inv.hom z) :=
+    DFunLike.congr rfl rfl
+  rw [h0]
+  with_reducible
+    exact h1.trans (h3.trans ((IdeleClassGroup.coe_inv_galoisMap_top K U _).trans h4))
+
+/-- The image of the Artin map in `(G_K/U)ᵃᵇ` is CFT_clean's finite-layer reciprocity map
+`ClassFieldTheory.recLayerHom` of the global formation module at the invariant `x ∈ C_K = C^{G_K}`.
+(Not in NSW; unfolding `artinMap` and CFT_clean's `ClassFieldTheory.rec`, the projective limit of
+the `recLayerHom`.) -/
+-- blueprint: thm:artin-map-local
+theorem abelianizedProj_artinMap_eq_recLayerHom (U : OpenNormalSubgroup G_K)
+    (x : IdeleClassGroup K) :
+    profiniteAbelianization.abelianizedProj _ U (artinMap K x) =
+      Additive.toMul (recLayerHom (formationModule K) U
+        ((SeparableClosure.ideleClassRepInvariantsEquiv K).symm (Additive.ofMul x))) := by
+  rw [artinMap_apply,
+    ← ContinuousCohomology.profiniteAbelianization.toAbelianizedLimit_val_apply,
+    toAbelianizedLimit_recMul, recToLimit_apply_val]
+
+open SeparableClosure groupCohomology TateCohomology in
+/-- **The Artin map on a finite layer is the finite reciprocity isomorphism**: for an open normal
+`U ⊴ G_K` with fixed field `F_U`, the image of `artinMap K x` in `(G_K/U)ᵃᵇ`, carried to
+`Gal(F_U/K)ᵃᵇ` by `G_K/U ≃* Gal(F_U/K)`, is `IdeleClassGroup.normResidueMulEquiv F_U x`. Both are
+CFT_clean's finite reciprocity map, of the layer class module `C^U` at the layer fundamental class
+(`ClassFieldTheory.recLayerHom`, `abelianizedProj_artinMap_eq_recLayerHom`) and of `C_{F_U}` at
+`u_{F_U/K}` (`IdeleClassGroup.normResidueMulEquiv_mk_eq_finiteRec`); the layer bridge
+`SeparableClosure.quotientIdeleClassHom` is a compatible pair carrying `u_{F_U/K}` to the layer
+fundamental class (`IdeleClassGroup.map_fundamentalClass_eq_fundamentalClassLayer`) and `x ∈ C_K` to
+`x` (`SeparableClosure.quotientIdeleClassHom_galRepInvariantsEquiv_symm`), along which `finiteRec`
+is transported (`ClassFieldTheory.map_recLayerHom_of_compatiblePair`). The two `finiteRec` terms
+differ in their implicit group (`Gal(F_U/K)` against the codomain of
+`InfiniteGalois.normalAutEquivQuotient`, a defeq projection); they are matched argument by argument
+(`DFunLike.congr`): a single `exact` takes about 46 s, the unifier unfolding the applications. (NSW
+(8.1.23): the reciprocity map `rec_k : C_k → G(k̄|k)ᵃᵇ` of the class formation is the projective
+limit of the finite reciprocity isomorphisms `C_k/N_{L|k}C_L ≅ G(L|k)ᵃᵇ`. Not in NSW in this form:
+the compatibility of CFT_clean's and this repository's constructions of finite reciprocity; the
+global analogue of `LocalField.map_abelianizedProj_localReciprocityMap`.) -/
+-- blueprint: thm:artin-map-local
+theorem map_abelianizedProj_artinMap (U : OpenNormalSubgroup G_K) (x : IdeleClassGroup K) :
+    Group.Abelianization.map (InfiniteGalois.normalAutEquivQuotient
+        (⟨(U : Subgroup G_K), U.toOpenSubgroup.isClosed⟩ : ClosedSubgroup G_K)).toMonoidHom
+      (profiniteAbelianization.abelianizedProj _ U (artinMap K x)) =
+      IdeleClassGroup.normResidueMulEquiv (fixedField (U : Subgroup G_K)) (QuotientGroup.mk x) := by
+  have : IsIso (quotientIdeleClassHom K U) :=
+    (ConcreteCategory.isIso_iff_bijective _).2 (bijective_quotientIdeleClassHom K U)
+  have := isGalois_fixedField K U
+  -- a cocycle `c₂` representing `u_{F_U/K}`
+  obtain ⟨c₂, hc₂⟩ := (ModuleCat.epi_iff_surjective
+    (H2π (IdeleClassGroup.galRep K (fixedField (U : Subgroup G_K))))).1 inferInstance
+    (IdeleClassGroup.fundamentalClass K (fixedField (U : Subgroup G_K)))
+  have hγ₂ : IsFundamentalClass (IdeleClassGroup.galRep K (fixedField (U : Subgroup G_K)))
+      (tateClassOfCocycle _ c₂) := by
+    rw [tateClassOfCocycle, hc₂]
+    exact IdeleClassGroup.isFundamentalClass_fundamentalClass K _
+  -- the layer fundamental cocycle has the class of the transported `c₂`
+  have hc : (H2π _).hom (fundamentalCocycleLayer (formationModule K) U.toOpenSubgroup) =
+      (groupCohomology.map (InfiniteGalois.normalAutEquivQuotient
+        (⟨(U : Subgroup G_K), U.toOpenSubgroup.isClosed⟩ : ClosedSubgroup G_K)).toMonoidHom
+        (quotientIdeleClassHom K U) 2).hom ((H2π _).hom c₂) :=
+    (fundamentalCocycleLayer_H2π _ _).trans
+      ((IdeleClassGroup.map_fundamentalClass_eq_fundamentalClassLayer K U).symm.trans
+        (congrArg _ hc₂.symm))
+  let : DecidableEq Gal(fixedField (U : Subgroup G_K)/K) := Classical.decEq _
+  rw [abelianizedProj_artinMap_eq_recLayerHom,
+    IdeleClassGroup.normResidueMulEquiv_mk_eq_finiteRec _ c₂ hc₂ hγ₂ x]
+  refine (map_recLayerHom_of_compatiblePair (formationModule K) U _ (quotientIdeleClassHom K U) c₂
+    (IdeleClassGroup.isClassModule_galRep K _) hγ₂ hc _ _
+    (quotientIdeleClassHom_galRepInvariantsEquiv_symm K U x)).trans ?_
+  exact DFunLike.congr rfl (DFunLike.congr rfl rfl)
+
+end IsGlobalField
+
+namespace NumberField.InfinitePlace.Completion
+
+variable {K : Type*} [Field K] {v : InfinitePlace K}
+
+/-- At a real place `v`, `K_vˢᵉᵖ = K_v(j)` for a square root `j` of `-1`: for a ring homomorphism
+`ψ : K_vˢᵉᵖ → ℂ` extending `K_v → ℂ` with `ψ(j) = ±i`, every `α ∈ K_vˢᵉᵖ` is `a + b j` with
+`a, b ∈ K_v`, the real and imaginary parts of `ψ(α)` being values of `K_v ≅ ℝ`
+(`surjective_extensionEmbeddingOfIsReal`) and `ψ` injective. (Not in NSW; the archimedean case of
+NSW (8.1.5), trivial there.) -/
+-- blueprint: thm:artin-map-local
+theorem exists_eq_algebraMap_add_algebraMap_mul (hv : v.IsReal)
+    (ψ : SeparableClosure v.Completion →+* ℂ)
+    (hψ : ∀ a, ψ (algebraMap v.Completion _ a) = extensionEmbedding v a)
+    {j : SeparableClosure v.Completion} (hj : ψ j = Complex.I ∨ ψ j = -Complex.I)
+    (α : SeparableClosure v.Completion) :
+    ∃ a b : v.Completion, α = algebraMap v.Completion _ a + algebraMap v.Completion _ b * j := by
+  obtain ⟨a, ha⟩ := surjective_extensionEmbeddingOfIsReal hv (ψ α).re
+  obtain ⟨b, hb⟩ := surjective_extensionEmbeddingOfIsReal hv (ψ α).im
+  -- `ψ` is real on `K_v`
+  have hψr (s : ℝ) (c : v.Completion) (hc : extensionEmbeddingOfIsReal hv c = s) :
+      ψ (algebraMap v.Completion _ c) = (s : ℂ) := by
+    rw [hψ, ← extensionEmbeddingOfIsReal_apply hv, hc]
+  rcases hj with hj | hj
+  · refine ⟨a, b, ψ.injective ?_⟩
+    rw [map_add, map_mul, hψr _ a ha, hψr _ b hb, hj, Complex.re_add_im]
+  · refine ⟨a, -b, ψ.injective ?_⟩
+    rw [map_add, map_mul, hψr _ a ha, hψr (-(ψ α).im) (-b) (by rw [map_neg, hb]), hj,
+      Complex.ofReal_neg, neg_mul_neg, Complex.re_add_im]
+
+/-- **The nontrivial automorphism of `K_vˢᵉᵖ` is complex conjugation**: at a real place `v`, for
+a ring homomorphism `ψ : K_vˢᵉᵖ → ℂ` extending `K_v → ℂ` and `τ ≠ 1` in `Gal(K_vˢᵉᵖ/K_v)`,
+`ψ(τ α) = conj(ψ α)`. A square root `j` of `-1` generates `K_vˢᵉᵖ` over `K_v ≅ ℝ`
+(`exists_eq_algebraMap_add_algebraMap_mul`), so `τ j = -j`, and `ψ(j) = ±i`. (Not in NSW, where
+`G(ℂ|ℝ)` is generated by complex conjugation by definition; here `K_vˢᵉᵖ` is an abstract separable
+closure of `K_v`.) -/
+-- blueprint: thm:artin-map-local
+theorem apply_algEquiv_eq_conj_of_isReal (hv : v.IsReal)
+    (ψ : SeparableClosure v.Completion →+* ℂ)
+    (hψ : ∀ a, ψ (algebraMap v.Completion _ a) = extensionEmbedding v a)
+    {τ : Gal(SeparableClosure v.Completion/v.Completion)} (hτ : τ ≠ 1)
+    (α : SeparableClosure v.Completion) :
+    ψ (τ α) = starRingEnd ℂ (ψ α) := by
+  have : CharZero (SeparableClosure v.Completion) := RingHom.charZero ψ
+  -- a square root `j` of `-1` in `K_vˢᵉᵖ`, sent to `±i`
+  obtain ⟨j, hj⟩ := IsSepClosed.exists_pow_nat_eq (-1 : SeparableClosure v.Completion) 2
+  have hψj : ψ j = Complex.I ∨ ψ j = -Complex.I := by
+    refine sq_eq_sq_iff_eq_or_eq_neg.1 ?_
+    rw [← map_pow, hj, map_neg, map_one, Complex.I_sq]
+  have hrep := exists_eq_algebraMap_add_algebraMap_mul hv ψ hψ hψj
+  -- `τ j = -j`, as `τ ≠ 1` and `K_vˢᵉᵖ = K_v(j)`
+  have hτj : τ j = -j := by
+    have h2 : τ j ^ 2 = j ^ 2 := by rw [← map_pow, hj, map_neg, map_one]
+    refine (sq_eq_sq_iff_eq_or_eq_neg.1 h2).resolve_left fun h ↦ hτ (AlgEquiv.ext fun β ↦ ?_)
+    obtain ⟨a, b, rfl⟩ := hrep β
+    rw [map_add, map_mul, AlgEquiv.commutes, AlgEquiv.commutes, h, AlgEquiv.one_apply]
+  have hconj : starRingEnd ℂ (ψ j) = -ψ j := by
+    rcases hψj with h | h <;> rw [h] <;> simp
+  have hreal (c : v.Completion) : starRingEnd ℂ (ψ (algebraMap v.Completion _ c)) =
+      ψ (algebraMap v.Completion _ c) := by
+    rw [hψ, ← extensionEmbeddingOfIsReal_apply hv, Complex.conj_ofReal]
+  obtain ⟨a, b, rfl⟩ := hrep α
+  rw [map_add, map_mul, AlgEquiv.commutes, AlgEquiv.commutes, hτj, map_add, map_mul, map_neg,
+    map_add, map_mul, map_add, map_mul, hreal, hreal, hconj, mul_neg]
+
+end NumberField.InfinitePlace.Completion
+
+namespace IsGlobalField.IdeleGroup
+
+variable (K L : Type) [Field K] [Field L] [Algebra K L]
+
+/-- The idèlic symbol of the idèle `x ∈ K_vˣ` (at `v`, `1` elsewhere) is its local symbol at `v`,
+mapped into `Gal(L/K)ᵃᵇ`: the other factors of the product are local symbols of `1`
+(`component_ofCompletion_of_ne`). (NSW VIII §1 before (8.1.11).) -/
+-- blueprint: thm:artin-map-local
+theorem normResidueSymbol_ofCompletion [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (v : Place K) (x : (v.completion)ˣ) :
+    normResidueSymbol K L (ofCompletion K v x) =
+      Group.Abelianization.map (Place.restrictGal v (Place.over L v))
+        (Place.localSymbol v (Place.over L v) x) := by
+  rw [normResidueSymbol, MonoidHom.coe_mk, OneHom.coe_mk,
+    finprod_eq_single _ v fun u hu ↦ by rw [component_ofCompletion_of_ne hu, map_one, map_one],
+    component_ofCompletion_self]
+
+end IsGlobalField.IdeleGroup
+
+namespace IsGlobalField.Place
+
+open NumberField NumberField.InfinitePlace NumberField.InfinitePlace.Completion
+
+variable {K L : Type} [Field K] [Field L] [Algebra K L]
+
+/-- **The local symbol at a real place, through a decomposition embedding**: for a finite Galois
+`L / K`, a real place `v` of `K`, a place `w ∣ v` of `L`, `x ∈ K_vˣ` and `τ ∈ Gal(K_vˢᵉᵖ/K_v)`
+with `τ = 1 ↔ x > 0`, the local symbol `(x, L_w/K_v)` mapped into `Gal(L/K)ᵃᵇ` is the class of
+`σ = ι⁻¹ τ ι ∈ Gal(L/K)` for any `K`-embedding `ι : L → K_vˢᵉᵖ`.
+
+For `x > 0`, `τ = 1` and `σ = 1`, and `x` is a local norm
+(`IsRamified.normResidueMulEquiv_mk_eq_one_iff`; `G_w = 1` if `w` is real). For `x < 0`, `τ` acts
+as complex conjugation for any `K_v`-embedding `ψ : K_vˢᵉᵖ → ℂ`
+(`apply_algEquiv_eq_conj_of_isReal`), so `σ` is the conjugation of the complex embedding `ψ ∘ ι` of
+`L`; this embedding and that of `w` both extend the real embedding of `v`, so they differ by some
+`g ∈ Gal(L/K)` (Mathlib's `ComplexEmbedding.exists_comp_symm_eq_of_comp_eq`), and `g σ g⁻¹` is
+the conjugation of `w` (`ComplexEmbedding.IsConj.comp`). The local symbol lies in
+`G_w` (`decompositionGroupMulEquivGal`), whose elements are `1` and that conjugation
+(`mem_stabilizer_mk_iff`); it is `1` only if `w` is real (`x < 0` is not a norm from `ℂ`), and then
+`σ = 1` too (`IsConj.isUnramified_mk_iff`). So the local symbol is `g σ g⁻¹`, whose class is that of
+`σ`. (NSW (7.2.17), (8.1.11); deviation: `ι` is arbitrary, the conjugate places over `v` giving
+conjugate decomposition groups.) -/
+-- blueprint: thm:artin-map-local
+theorem map_restrictGal_localSymbol_of_isReal [IsGlobalField K] [FiniteDimensional K L]
+    [IsGalois K L] (v : InfinitePlace K) (hv : v.IsReal) (w : Place L) [w.LiesOver (Sum.inr v)]
+    (x : (v.Completion)ˣ) (τ : Gal(SeparableClosure v.Completion/v.Completion))
+    (hτ : τ = 1 ↔ 0 < extensionEmbeddingOfIsReal hv x)
+    (ι : L →ₐ[K] SeparableClosure v.Completion) (σ : Gal(L/K))
+    (hσ : ∀ y, ι (σ y) = τ (ι y)) :
+    Group.Abelianization.map (restrictGal (Sum.inr v) w) (localSymbol (Sum.inr v) w x) =
+      Group.Abelianization.of σ := by
+  -- `w` is an infinite place of `L` over `v`
+  rcases w with w | w
+  · exact absurd (LiesOver.comap_eq (w := (Sum.inl w : Place L)) (v := Sum.inr v))
+      Sum.inl_ne_inr
+  obtain rfl : w.comap (algebraMap K L) = v :=
+    Sum.inr_injective (LiesOver.comap_eq (w := (Sum.inr w : Place L)) (v := Sum.inr v))
+  -- the local symbol, as an element `s` of the decomposition group `G_w`
+  set s : Gal(L/K) := restrictGalComap K (Sum.inr w)
+    (normResidueMulEquiv (w.comap (algebraMap K L)) w (QuotientGroup.mk x)) with hs_def
+  have hloc : Group.Abelianization.map (restrictGal (Sum.inr (w.comap (algebraMap K L)))
+      (Sum.inr w)) (localSymbol (Sum.inr (w.comap (algebraMap K L))) (Sum.inr w) x) =
+        Group.Abelianization.of s :=
+    rfl
+  have hs : s ∈ MulAction.stabilizer Gal(L/K) w :=
+    ((decompositionGroupMulEquivGal w).symm _).property
+  have hs1 : s = 1 ↔ normResidueMulEquiv (w.comap (algebraMap K L)) w (QuotientGroup.mk x) = 1 :=
+    (restrictGalComap_injective K (Sum.inr w)).eq_iff' (map_one _)
+  rw [hloc]
+  by_cases hx : 0 < extensionEmbeddingOfIsReal hv x
+  · -- `x > 0`: `τ = 1`, so `σ = 1`, and `x` is a local norm
+    have hσ1 : σ = 1 := AlgEquiv.ext fun y ↦ ι.toRingHom.injective
+      ((hσ y).trans (by rw [hτ.2 hx]; rfl))
+    have hs1' : s = 1 := by
+      rcases w.isUnramified_or_isRamified K with hw | hw
+      · simpa [hw.stabilizer_eq_bot] using hs
+      · exact hs1.2 ((IsRamified.normResidueMulEquiv_mk_eq_one_iff hw x).2 hx)
+    rw [hσ1, hs1']
+  · -- `x < 0`: `τ ≠ 1` acts as complex conjugation, through a `K_v`-embedding `ψ : K_vˢᵉᵖ → ℂ`
+    have hτ1 : τ ≠ 1 := fun h ↦ hx (hτ.1 h)
+    let : Algebra (w.comap (algebraMap K L)).Completion ℂ := (extensionEmbedding _).toAlgebra
+    let ψ : SeparableClosure (w.comap (algebraMap K L)).Completion →ₐ[
+      (w.comap (algebraMap K L)).Completion] ℂ := IsAlgClosed.lift
+    have hψ (a : (w.comap (algebraMap K L)).Completion) :
+        ψ.toRingHom (algebraMap _ _ a) = extensionEmbedding _ a :=
+      ψ.commutes a
+    -- `σ` is the complex conjugation of the embedding `φ = ψ ∘ ι : L → ℂ`
+    let φ : L →+* ℂ := ψ.toRingHom.comp ι.toRingHom
+    have hφσ : ComplexEmbedding.IsConj φ σ := by
+      refine RingHom.ext fun y ↦ ?_
+      rw [ComplexEmbedding.conjugate_coe_eq]
+      exact ((congrArg ψ.toRingHom (hσ y)).trans
+        (apply_algEquiv_eq_conj_of_isReal hv ψ.toRingHom hψ hτ1 (ι y))).symm
+    -- `φ` and the embedding of `w` both extend the real embedding of `v = w|_K`
+    have hφK : φ.comp (algebraMap K L) = (w.comap (algebraMap K L)).embedding := by
+      refine RingHom.ext fun a ↦ ?_
+      have h1 : ι (algebraMap K L a) = algebraMap (w.comap (algebraMap K L)).Completion
+          (SeparableClosure (w.comap (algebraMap K L)).Completion)
+            (algebraMap K (w.comap (algebraMap K L)).Completion a) :=
+        (ι.commutes a).trans (IsScalarTower.algebraMap_apply _ _ _ a)
+      refine (congrArg ψ.toRingHom h1).trans ?_
+      rw [hψ, AbsoluteValue.Completion.algebraMap_def, extensionEmbedding_coe,
+        WithAbs.algebraMap_right_apply, Algebra.algebraMap_self_apply]
+      rfl
+    have hwK : w.embedding.comp (algebraMap K L) = (w.comap (algebraMap K L)).embedding := by
+      have h1 : InfinitePlace.mk (w.embedding.comp (algebraMap K L)) =
+          w.comap (algebraMap K L) := by
+        rw [← InfinitePlace.comap_mk, InfinitePlace.mk_embedding]
+      rcases InfinitePlace.embedding_mk_eq (w.embedding.comp (algebraMap K L)) with h | h <;>
+        rw [h1] at h
+      · exact h.symm
+      · -- `v` is real: its embedding is its own conjugate
+        rw [← ComplexEmbedding.involutive_conjugate K (w.embedding.comp (algebraMap K L)), ← h]
+        exact ComplexEmbedding.isReal_iff.1 (InfinitePlace.isReal_iff.1 hv)
+    -- so `φ = w.embedding ∘ g` for some `g ∈ Gal(L/K)`, and `g σ g⁻¹` is the conjugation of `w`
+    obtain ⟨g, hg⟩ := NumberField.ComplexEmbedding.exists_comp_symm_eq_of_comp_eq (k := K) φ
+      w.embedding (hφK.trans hwK.symm)
+    have hconj : ComplexEmbedding.IsConj w.embedding (g.symm⁻¹ * σ * g.symm) :=
+      hg ▸ hφσ.comp g.symm
+    -- `s` is that conjugation: it lies in `G_w`, and it is trivial only if `w` is real
+    have hs' : s = 1 ∨ ComplexEmbedding.IsConj w.embedding s :=
+      (InfinitePlace.mem_stabilizer_mk_iff w.embedding s).1
+        (by rw [InfinitePlace.mk_embedding]; exact hs)
+    have hseq : s = g.symm⁻¹ * σ * g.symm := by
+      rcases hs' with h1 | hc
+      · have hw : w.IsUnramified K := by
+          by_contra hw
+          exact hx ((IsRamified.normResidueMulEquiv_mk_eq_one_iff hw x).1 (hs1.1 h1))
+        rw [h1, eq_comm, ← hconj.isUnramified_mk_iff, InfinitePlace.mk_embedding]
+        exact hw
+      · exact hc.ext hconj
+    rw [hseq, map_mul, map_mul, map_inv, mul_comm, mul_inv_cancel_left]
+
+end IsGlobalField.Place
+
+namespace IsGlobalField
+
+variable {K : Type} [Field K] [IsGlobalField K]
+
 /-- **Local–global compatibility of the Artin map** at a real place `v`: the image of `x ∈ K_vˣ`
 is the image of the element of `G_{K_v}` (of order at most two) which is trivial iff `x > 0` (the
-sign map). (NSW (8.1.11), (8.1.23).) -/
+sign map). (NSW (8.1.11), (8.1.23).)
+
+Both sides are compared on the finite layers `(G_K/U)ᵃᵇ ≃* Gal(F_U/K)ᵃᵇ`, which separate the
+points of `G_Kᵃᵇ` (CFT_clean's `toAbelianizedLimit_injective`). There the Artin map is the global
+norm residue symbol (`map_abelianizedProj_artinMap`), at `x` the product of the local symbols
+(`IdeleClassGroup.normResidueMulEquiv_mk`), of which only the one at `v` is nontrivial
+(`IdeleGroup.normResidueSymbol_ofCompletion`); and the image of `τ` is `τ` restricted to `F_U`
+along `ι : Kˢᵉᵖ → K_vˢᵉᵖ` (`Place.absoluteGaloisEmbedding_apply`), which the local symbol is
+(`Place.map_restrictGal_localSymbol_of_isReal`). The instances at `Sum.inr v` are passed
+explicitly: the type of `Sum.inr v` is `FinitePlace K ⊕ InfinitePlace K`, not the semireducible
+`Place K`, so instance search does not find `Place.liesOver_over (Sum.inr v)`. -/
 -- blueprint: thm:artin-map-local
 theorem artinMap_ofCompletion_infinite (v : NumberField.InfinitePlace K) (hv : v.IsReal)
     (x : (v.Completion)ˣ) (τ : Gal(SeparableClosure v.Completion/v.Completion))
     (hτ : τ = 1 ↔ 0 < NumberField.InfinitePlace.Completion.extensionEmbeddingOfIsReal hv x) :
     artinMap K (IdeleClassGroup.ofCompletion K (Sum.inr v) x) =
-      Place.absoluteGaloisEmbeddingAb (Sum.inr v) (profiniteAbelianization.mk _ τ) :=
-  sorry
+      Place.absoluteGaloisEmbeddingAb (Sum.inr v) (profiniteAbelianization.mk _ τ) := by
+  -- compare the images in the finite layers `(G_K/U)ᵃᵇ ≃ Gal(F_U/K)ᵃᵇ`
+  refine profiniteAbelianization.toAbelianizedLimit_injective _
+    (Subtype.ext (funext fun U ↦ ?_))
+  refine (InfiniteGalois.normalAutEquivQuotient
+    (⟨(U : Subgroup Gal(SeparableClosure K/K)), U.toOpenSubgroup.isClosed⟩ :
+      ClosedSubgroup Gal(SeparableClosure K/K))).abelianizationCongr.injective ?_
+  -- the left side is the idèlic symbol of `x ∈ K_vˣ ⊆ J_K`: its local symbol at `v`
+  refine (map_abelianizedProj_artinMap K U _).trans
+    ((IdeleClassGroup.normResidueMulEquiv_mk
+      (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+        (IdeleGroup.ofCompletion K (Sum.inr v) x)).trans
+      ((IdeleGroup.normResidueSymbol_ofCompletion K _ (Sum.inr v) x).trans ?_))
+  -- the right side is `τ` restricted to `F_U` along `Kˢᵉᵖ → K_vˢᵉᵖ`
+  exact @Place.map_restrictGal_localSymbol_of_isReal _ _ _ _ _ _ _ _ v hv _
+    (Place.liesOver_over (Sum.inr v)) x τ hτ
+    (AlgHom.comp (C := SeparableClosure v.Completion) (Place.sepClosureEmbedding (Sum.inr v))
+      (IntermediateField.val _))
+    (AlgEquiv.restrictNormalHom _ (Place.absoluteGaloisEmbedding (Sum.inr v) τ)) fun y ↦
+      (congrArg (Place.sepClosureEmbedding (Sum.inr v))
+        (AlgEquiv.restrictNormal_commutes (Place.absoluteGaloisEmbedding (Sum.inr v) τ) _ y)).trans
+          (Place.absoluteGaloisEmbedding_apply (Sum.inr v) τ _)
 
 variable (K)
 
