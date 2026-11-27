@@ -7112,9 +7112,27 @@ homomorphism because \texttt{rec} and the isomorphism are additive (\texttt{simp
 \begin{theorem}[The Artin map has dense image]
 \label{thm:artin-map-dense}
 \lean{IsGlobalField.denseRange_artinMap}
+\leanok
 \uses{def:artin-map, def:abstract-rec}
-(NSW (8.1.23).)
+The image of $\mathtt{artinMap}\ K:C_K\to\GK^{\ab}$ is dense. (NSW (8.1.23): $\rec:C_k\to G_k^{\ab}$
+``has a dense image''.)
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:idele-class-rep-invariants, def:global-formation-module}
+NSW III~\S1, Remark~5 after (3.1.8), for the class formation $(\GK,C)$ of (8.1.22): the reciprocity
+homomorphism $\rec_{\GK}:C^{\GK}\to\GK^{\ab}$ has dense image, since each finite-layer map
+$\rec_{\GK/U}:C^{\GK}\to(\GK/U)^{\ab}$ is surjective and $\GK^{\ab}$ is the projective limit of the
+$(\GK/U)^{\ab}$. As $C_K\to C^{\GK}$ is an isomorphism (Theorem~\ref{thm:idele-class-rep-invariants}),
+the Artin map has the same image as $\rec_{\GK}$.
+
+\emph{In Lean} (task gcft-311). By \texttt{artinMap\_apply} (Definition~\ref{def:artin-map}), the Artin
+map is \texttt{recMul (formationModule K)} precomposed with the bijection $C_K\to C^{\GK}$ (the inverse
+of the isomorphism of Theorem~\ref{thm:idele-class-rep-invariants}); so the two maps have the same
+range, which is dense by CFT\_clean's \texttt{rec\_denseRange} (Definition~\ref{def:abstract-rec}) for
+the formation module of Definition~\ref{def:global-formation-module}. This is the proof of local-cft's
+\texttt{denseRange\_localReciprocityMap}.
+\end{proof}
 
 \begin{theorem}[Kernel of the Artin map]
 \label{thm:artin-map-ker}
