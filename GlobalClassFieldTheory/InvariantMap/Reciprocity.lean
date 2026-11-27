@@ -78,7 +78,8 @@ corollaries.
   `NumberField.inv_map_units_eq_zero` (number fields, by corestriction to `ℚ`:
   `IsGlobalField.inv_galoisUnitsCor`, from
   `IsGlobalField.IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_cor`), both for
-  every finite Galois `L / K`.
+  every finite Galois `L / K`; the general law from the cyclic case by a cyclic splitting field
+  (`IsGlobalField.exists_isCyclic_mem_range_inflation`) and inflation.
 * `Rat.normResidueSymbol_eq_one_cyclotomic`, `Padic.normResidueMulEquiv_cyclotomic`: corollaries.
   The first is read off `Rat.inv_map_units_eq_zero` through
   `IsGlobalField.char_normResidueSymbol_eq_inv_units` (`χ((a, L/ℚ)) = inv(ā ∪ δχ)`), the
@@ -174,6 +175,11 @@ and `CategoryTheory.Category.assoc`, not a rewrite: in the composite of
 `IdeleGroup.cor`, the middle object `X₂` of the short complex is `IdeleGroup.galRep K L` only after
 unfolding `IdeleClassGroup.shortComplex`, so the goal of a rewrite is not type-correct under the
 `implicit` transparency level.
+
+The reciprocity law for every finite Galois `L / K` (blueprint `thm:sum-inv-zero`, task gcft-274)
+follows NSW's reduction to the cyclic case: the class is split by a cyclic extension
+(`IsGlobalField.exists_isCyclic_mem_range_inflation`, NSW (8.1.14)(i)), and the idèlic invariant
+is compatible with inflation (`IsGlobalField.inv_galoisUnitsMap_inf`).
 
 ## References
 
@@ -4406,14 +4412,29 @@ theorem inv_map_units_eq_zero_of_isCyclic [IsGlobalField K] [IsGlobalField L]
   exact FunctionField.inv_map_units_eq_zero K L p x
 
 /-- **The reciprocity law**: for every finite Galois `L / K`, `∑_v inv_v(x) = 0` for every global
-Brauer class `x ∈ H²(G, Lˣ)`. (NSW (8.1.15) proof: "without the assumption of `K|k` being
-cyclic".) -/
+Brauer class `x ∈ H²(G, Lˣ)`. NSW's reduction to the cyclic case: by (8.1.14)(i)
+(`exists_isCyclic_mem_range_inflation`) there are a finite cyclic `M / K`, a finite Galois `N / K`
+containing `L` and `M`, and `y ∈ H²(Gal(M/K), Mˣ)` with `inf x = inf y` in `H²(Gal(N/K), Nˣ)`. The
+idèlic invariant is compatible with inflation (`inv_galoisUnitsMap_inf`, NSW (8.1.10)), so
+`inv_{L/K}(x) = inv_{N/K}(inf x) = inv_{N/K}(inf y) = inv_{M/K}(y)`, which is `0` by the cyclic
+case (`inv_map_units_eq_zero_of_isCyclic`). (NSW (8.1.15) proof: "without the assumption of `K|k`
+being cyclic".) -/
 -- blueprint: thm:sum-inv-zero
 theorem inv_map_units_eq_zero [IsGlobalField K] [IsGlobalField L] [FiniteDimensional K L]
     [IsGalois K L] (x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) :
     IdeleGroup.inv K L
       (((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom x) =
-      0 :=
-  sorry
+      0 := by
+  -- a cyclic `M / K`, a finite Galois `N ⊇ L, M` and `y` with `inf x = inf y` in `H²(N/K)`
+  obtain ⟨M, N, _, _, _, _, _, _, _, _, _, _, _, _, _, y, hy⟩ :=
+    exists_isCyclic_mem_range_inflation K L x
+  have : IsGlobalField M := of_finiteDimensional K M
+  have : IsGlobalField N := of_finiteDimensional K N
+  have : FiniteDimensional L N := FiniteDimensional.right K L N
+  have : FiniteDimensional M N := FiniteDimensional.right K M N
+  -- `inv_{L/K}(x) = inv_{N/K}(inf x) = inv_{N/K}(inf y) = inv_{M/K}(y) = 0`
+  rw [← ZeroMemClass.coe_eq_zero, ← inv_galoisUnitsMap_inf K L N x, hy,
+    inv_galoisUnitsMap_inf K M N y, inv_map_units_eq_zero_of_isCyclic K M y,
+    ZeroMemClass.coe_zero]
 
 end IsGlobalField
