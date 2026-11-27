@@ -1,13 +1,19 @@
 schema_version: "1"
 id: gcft-312-artin-map-ker
 title: "Ch9 Reciprocity/existence: The kernel of the Artin map is the group of universal norms"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-300-formation-module-certify
   - gcft-180-idele-norm-map
   - gcft-240-idele-class-base-change
   - gcft-295-layer-coeff-iso
+  - gcft-292-idele-class-rep
+  - gcft-294-idele-class-rep-invariants
+  - gcft-210-first-inequality
+  - gcft-163-idele-galois-action-classes
+  - gcft-291-idele-class-transition
+  - gcft-161-adele-map
 summary: >
   Prove `IsGlobalField.artinMap_eq_one_iff` (with `universalNormSubgroup`).
 description: |
@@ -92,4 +98,87 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session (2026-11-27, worktree_000168, from main @ 6afdb4a): DONE.
+  `IsGlobalField.artinMap_eq_one_iff` PROVED (statement untouched, header byte-identical through
+  `:=`); `#print axioms` = [propext, Classical.choice, Quot.sound] for it and for all five names of
+  the node, no sorryAx (no pending-upstream declaration is reached; nothing to trace). Census
+  46 -> 45 on the branch (target -1 met), 45 -> 44 on the merged tree; 0 strict, 0 soft added.
+
+  Route = the blueprint sketch (NSW VIII §1 after (8.1.23): the kernel of rec : C_k -> G_k^ab is the
+  group of universal norms ⋂_K N_{K|k} C_K = N_{G_k} C; NSW III §1 Remark 5 after (3.1.8) for the
+  kernel N_G C of a formation module's rec, NSW I §9 for N_G C = ⋂_U N_{G/U} C^U), as local-cft's
+  `LocalField.localReciprocityMap_eq_one_iff`: `rw [artinMap_apply, recMul, toMul_eq_one, rec_ker,
+  mem_universalNorms, mem_universalNormSubgroup_iff]`, then layer by layer
+  `mem_normImage_ideleClassRep_iff`. Three new anchored sorry-free helpers, directly above their
+  user (`-- blueprint: thm:artin-map-ker`, added to the node's \lean{}):
+  - `IsGlobalField.mem_universalNormSubgroup_iff`: ⋂_L N_{L/K} C_L = ⋂_U N_{F_U/K} C_{F_U} over the
+    open normal U ⊴ G_K (Krull: local-cft's `SeparableClosure.exists_openNormalSubgroup_coe_eq`,
+    Mathlib's `InfiniteGalois.fixedField_fixingSubgroup`; `obtain rfl` on the intermediate field,
+    the Prop instances agree by proof irrelevance). Global twin of
+    `LocalField.mem_universalNormSubgroup_iff`.
+  - `SeparableClosure.coe_layerNorm_quotientIdeleClassHom` (the layer norm of C is the idèlic
+    norm): Mathlib's `Rep.norm_comm_apply` for the bridge `quotientIdeleClassHom` (gcft-295), the
+    norm reindexed along G_K/U ≃* Gal(F_U/K) (`Equiv.sum_comp`), ∏_σ σ w = map (N_{F_U/K} w)
+    (`Representation.norm_ofMulDistribMulAction_eq` + gcft-210's
+    `IdeleClassGroup.map_norm_eq_prod_automorphisms`, the K' = L case of gcft-240's corestriction
+    formula), and C_K -> C_{F_U} -> C = C_K -> C_{F_{G_K}} -> C (`IdeleClassGroup.map_comp`,
+    `Module.DirectLimit.of_f`; the RHS `(ideleClassRepInvariantsEquiv K).symm` unfolds by rfl to
+    the top layer). Twin of local-cft's `SeparableClosure.coe_layerNorm_quotientUnitsHom`.
+  - `SeparableClosure.mem_normImage_ideleClassRep_iff`: N_{G_K/U} C^U = N_{F_U/K} C_{F_U} in
+    C^{G_K} = C_K (`bijective_quotientIdeleClassHom` + the previous lemma). Twin of local-cft's
+    `SeparableClosure.mem_normImage_unitsRep_iff`.
+  Placement: in `Reciprocity/ArtinMap.lean` between `universalNormSubgroup` and
+  `artinMap_eq_one_iff` (shared-file rule; the two layer lemmas are `_root_.SeparableClosure.*`
+  inside `namespace IsGlobalField`, the repo's `_root_` pattern of `FormationModule/Layers.lean`),
+  not in `FormationModule/Layers.lean` where local-cft keeps its twins — a reviewer may prefer
+  moving them there (statement-preserving; the node's \lean{} would move to
+  thm:layer-coeff-iso).
+  Elaboration notes: (1) `open Classical in` on the layer-norm lemma — `Module.DirectLimit.of`
+  needs `DecidableEq (OpenNormalSubgroup G_K)ᵒᵈ`, and it must be the classical instance baked into
+  `ideleClassRep`; (2) the step ∏_σ σ w = N(w) as a `rw [map_norm_eq_prod_automorphisms]` +
+  `exact` costs ~48k heartbeats (measured, `#count_heartbeats` on a copy), as a term
+  `(norm_ofMulDistribMulAction_eq _).trans (map_norm_eq_prod_automorphisms K _ w).symm` under 1k
+  — the term is used; (3) a plain scratch file needs `-DmaxSynthPendingDepth=3` (lakefile
+  `[leanOptions]`) to synthesise `Module ℤ (ideleClassLayer K i)`.
+  Cost (`#count_heartbeats` on verbatim copies): 12849 / 37642 / 26062 / 13189 heartbeats
+  (mem_universalNormSubgroup_iff / coe_layerNorm / mem_normImage / artinMap_eq_one_iff); module
+  5.6 s. `#lint in GlobalClassFieldTheory.Reciprocity.ArtinMap`: 1 finding in 25 declarations, the
+  known gcft-315 `unusedArguments` on `normResidueMulEquiv_uniformizer` — none on the new code.
+  Soft sites: the module's two `change` keys (`IdeleClassGroup.quotientRangeNormMulEquiv`,
+  `IdeleClassGroup.char_normResidueMulEquiv_eq_inv_cup`) are NOT in declarations this task
+  touches; per annotations.json their owner is gcft-311-artin-map-dense (picked before this task,
+  complete in its own worktree), so they were left untouched (shared-file rule; TechDebt.md Part
+  II 'A clean-up promise must name a declaration owner …'). This task is the named fallback: if
+  the gcft-311 review hands them on, both compiled routes are two-line edits.
+
+  Blueprint thm:artin-map-ker: \lean{} += the three helpers; \leanok on the statement and on the
+  (new) proof environment; statement \uses += def:idele-class-rep, thm:idele-class-rep-invariants,
+  thm:layer-coeff-iso (carriers of the new statements: ideleClassRep, the fixed-field instances,
+  ideleClassRepInvariantsEquiv, quotientIdeleClassHom); proof \uses = thm:idele-class-base-change
+  (kept: the blueprint sketch's source of the formula), thm:first-inequality
+  (map_norm_eq_prod_automorphisms), def:idele-galois-action (galRep), def:adele-map
+  (IdeleClassGroup.map), def:idele-class-transition (map_comp), def:absolute-galois (local-cft's
+  isGalois_fixedField, exists_openNormalSubgroup_coe_eq, fixedFieldAlgebra); statement gains an
+  'On the way, in Lean' itemize, proof an NSW-cited sketch + 'In Lean' paragraph.
+  def:abstract-rec (upstream, \leanok) \lean{} += ClassFieldTheory.mem_universalNorms,
+  ClassFieldTheory.layerNorm, ClassFieldTheory.normImage (CFT_clean carriers of the new
+  statements/proof), text: N_G C = ⋂_U N_{G/U} C^U. depends_on += the owners of the new in-repo
+  edges: gcft-292, gcft-294, gcft-210, gcft-163, gcft-291, gcft-161 (all complete). Uses walk
+  (`--decl` on the five names, merged tree): every hit same-node / direct / reachable-only, 0
+  unreachable, 0 unanchored (the walk's global FAIL is main's standing 3 non-constant upstream
+  \lean{} names IsDecompositionField, Set.unit, Set.unitEquivUnitsInteger; its 6 unreachable
+  pairs are main's aux-cache artifacts, none involving this node).
+
+  Validation. Branch commit 8adfe50 (on main @ 6afdb4a): `lake build` green (0 own-module
+  warnings); `python3 dashboard/generate.py`; `python3 scripts/sorry_census.py --set-baseline` 45;
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 45 <= 45, AXIOM SWEEP 3341
+  decls / 49 sorryAx, own-module warnings 0 with 43 'declaration uses sorry' notices, 0 strict,
+  pins OK); `blueprint_dag_check.py --lean` OK (1823 \leanok names); PDF 101 pages / 0 undefined /
+  197 overfull (= main's multiset). Merged tree 5e785ca = main @ cd6d514 (gcft-315) + branch (one
+  docstring conflict in ArtinMap.lean, both paragraphs kept): `lake build` green; census 44;
+  GLOBAL-CFT GATE PASS (census 44 <= 44, AXIOM SWEEP 3343 decls / 48 sorryAx, own-module warnings
+  0 with 42 notices, 0 strict, pins OK); `blueprint_dag_check.py --lean` OK (1826 \leanok names);
+  `#print axioms` of the five names [propext, Classical.choice, Quot.sound]; PDF 102 pages / 0
+  undefined / 197 overfull (= main's multiset).
