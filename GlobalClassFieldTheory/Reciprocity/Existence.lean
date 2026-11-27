@@ -187,12 +187,13 @@ write `x_v = z_vᵖ` at the places `v ∈ S` and let `y` be the idèle with comp
 Kummer theory (`Field.isAbelianGalois_kummerExtension`), `E_S ⊆ N_{T/K} J_T`
 (`IdeleClassGroup.index_le_of_kummer`), so `M = Kˣ E_S / Kˣ ≤ N_{T/K} C_T`. Its index
 `[C_K : M] = [J_K : Kˣ E_S]` divides `p^s`, as `[J_K : Kˣ E_S] · [K_Sˣ : K_Sˣᵖ]` divides
-`[J_{K,S} : E_S] = p^{2s}` (`IdeleGroup.index_sup_mul_index_range_powMonoidHom_dvd_relIndex`, with
-`K_Sˣ ∩ E_S = K_Sˣᵖ` by `sUnits_inf_chevalleySubgroup`, `[K_Sˣ : K_Sˣᵖ] = p^s` by
-`index_range_powMonoidHom_sUnits` and `IdeleGroup.index_chevalleySubgroup`), while
-`[C_K : N_{T/K} C_T] = #Gal(T/K)ᵃᵇ = [T : K] = p^s` by finite reciprocity
-(`IdeleClassGroup.normResidueMulEquiv`, `Gal(T/K)` being abelian; `finrank_chevalleyField`). So
-`N_{T/K} C_T = M ≤ H`. Of the index of `M` only its divisibility into `p^s` is used. -/
+`[J_{K,S} : E_S]` (`IdeleGroup.index_sup_mul_index_range_powMonoidHom_dvd_relIndex`, with
+`K_Sˣ ∩ E_S = K_Sˣᵖ` by `sUnits_inf_chevalleySubgroup`), where `[J_{K,S} : E_S] = p^{2s}`
+(`IdeleGroup.index_chevalleySubgroup`) and `[K_Sˣ : K_Sˣᵖ] = p^s`
+(`index_range_powMonoidHom_sUnits`), while `[C_K : N_{T/K} C_T] = #Gal(T/K)ᵃᵇ = [T : K] = p^s` by
+finite reciprocity (`IdeleClassGroup.normResidueMulEquiv`, `Gal(T/K)` being abelian;
+`finrank_chevalleyField`). So `N_{T/K} C_T = M ≤ H`. Of the index of `M` only its divisibility into
+`p^s` is used. -/
 -- blueprint: thm:existence-kummer
 theorem containsNormSubgroup_of_index_prime_of_hasEnoughRootsOfUnity (p : ℕ) [Fact p.Prime]
     [HasEnoughRootsOfUnity K p] (hp : (p : K) ≠ 0) (H : Subgroup (IdeleClassGroup K))
