@@ -216,3 +216,16 @@ notes: |
   197 overfull boxes. The base 81d9547 gives 99 / 0 / 197, with the same multiset of overfull
   widths. A first draft had 2 new overfull lines from long \texttt names; both were rephrased away.
   The hyperref and pdfTeX warning counts are unchanged.
+
+  Validation, branch commit a763624 (on main @ 81d9547): `lake build` OK with 0 own-module warnings;
+  `python3 dashboard/generate.py` gave no diff; `python3 scripts/sorry_census.py --set-baseline` kept
+  48; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 48 <= 48, AXIOM SWEEP 3331
+  decls / 52 sorryAx, 0 own-module warnings, 0 strict sites, pins OK). Merge 27d47a4 brought in main
+  @ 17d53b9 (gcft-314 and its ledger commit) with no conflict; content.tex auto-merged (different
+  nodes). Validation on the merged tree: the generated files regenerate to main's (census 47);
+  `lake build` OK with 0 own-module warnings; `#print axioms` of the five names is still [propext,
+  Classical.choice, Quot.sound]; `blueprint_dag_check.py --lean` OK (1812 \leanok names = 338 + 1474,
+  depth 9); `blueprint_uses_walk.py --decl` on the five names is unchanged (0 real unreachable);
+  PDF 100 / 0 / 197 with the same overfull multiset as main's 99 / 0 / 197; GLOBAL-CFT GATE PASS
+  (census 47 <= 47, AXIOM SWEEP 3331 decls / 51 sorryAx, 0 own-module warnings, 0 strict sites, pins
+  OK).
