@@ -181,4 +181,10 @@ notes: |
   GLOBAL-CFT GATE PASS (census 44 <= 44, AXIOM SWEEP 3343 decls / 48 sorryAx, own-module warnings
   0 with 42 notices, 0 strict, pins OK); `blueprint_dag_check.py --lean` OK (1826 \leanok names);
   `#print axioms` of the five names [propext, Classical.choice, Quot.sound]; PDF 102 pages / 0
-  undefined / 197 overfull (= main's multiset).
+  undefined / 197 overfull (= main's multiset). Final tree 6374123 = second sync merge, of main @
+  1945728 (gcft-319; conflicts only in the generated SUMMARY.md / .sorry-baseline, regenerated):
+  `lake build` green; census 42 (= main's 43 − 1); GLOBAL-CFT GATE PASS (census 42 <= 42, AXIOM
+  SWEEP 3345 decls / 46 sorryAx, own-module warnings 0 with 40 notices, 0 strict, pins OK);
+  `blueprint_dag_check.py --lean` OK (1830 \leanok names); `#print axioms` of the five names
+  [propext, Classical.choice, Quot.sound]; PDF 102 pages / 0 undefined / 197 overfull (= main's
+  multiset).
