@@ -6995,17 +6995,47 @@ transparency it compares their arguments.
 \begin{definition}[The global formation module]
 \label{def:global-formation-module}
 \lean{IsGlobalField.formationModule}
-\uses{def:layer-inv, thm:h1-layer-trivial, thm:layer-inv-inf-res, def:absolute-galois, thm:idele-class-rep-discrete}
+\leanok
+\uses{def:layer-inv, def:absolute-galois, thm:idele-class-rep-discrete, def:formation-module,
+  def:idele-class-rep}
 \texttt{IsGlobalField.formationModule K : ClassFieldTheory.FormationModule (SeparableClosure.ideleClassRep
 K)} with $\inv_{U/V}=$ \texttt{IsGlobalField.layerInv}. (NSW (8.1.22): ``$C$ is a formation module''.)
 \end{definition}
+\begin{proof}
+\leanok
+\uses{thm:h1-layer-trivial, thm:layer-inv-inf-res}
+NSW's Definition (3.1.8) asks for a discrete $\GK$-module, which $C$ is
+(Theorem~\ref{thm:idele-class-rep-discrete}), together with isomorphisms
+$\inv_{U/V}:H^2(U/V,C^V)\cong\cyc{[U:V]}$ for open $V\trianglelefteq U$: the layer invariant maps
+(Definition~\ref{def:layer-inv}), every layer being finite, $[U:V]=[F_V:F_U]\ne0$
+(Definition~\ref{def:absolute-galois}). Axiom (I), $H^1(U/V,C^V)=0$, is
+Theorem~\ref{thm:h1-layer-trivial}, and axiom (II), the inflation and restriction squares, is
+Theorem~\ref{thm:layer-inv-inf-res}.
+
+\emph{In Lean} (task gcft-300, which certifies the node). \texttt{formationModule} fills the five
+fields of \texttt{FormationModule} (Definition~\ref{def:formation-module}) with \texttt{layerInv},
+\texttt{SeparableClosure.layerIndex\_ne\_zero}, \texttt{isZero\_layerCohH1\_ideleClassRep},
+\texttt{layerInv\_inf} and \texttt{layerInv\_res}; it has no proof obligation of its own.
+\texttt{FormationModule} has no field for the discreteness of $C$, the standing hypothesis that its
+docstring records; in Lean the discreteness is a separate theorem
+(Theorem~\ref{thm:idele-class-rep-discrete}), which no field uses.
+\end{proof}
 
 \begin{theorem}[The global class formation]
 \label{thm:is-class-formation}
 \lean{IsGlobalField.isClassFormation}
-\uses{def:global-formation-module}
+\leanok
+\uses{def:formation-module, def:idele-class-rep}
 $(\GK,C)$ is a class formation. (NSW (8.1.22).)
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{def:global-formation-module}
+A pair $(G,C)$ is a class formation when $C$ is a formation module for $G$ (NSW's Definition (3.1.8)),
+and $C$ is one for $\GK$ (Definition~\ref{def:global-formation-module}). In Lean
+\texttt{IsClassFormation} is the nonemptiness of \texttt{FormationModule}
+(Definition~\ref{def:formation-module}), witnessed by \texttt{formationModule K}.
+\end{proof}
 
 % =====================================================================================
 \chapter{Artin reciprocity, norm groups and the existence theorem}
@@ -7017,7 +7047,8 @@ $(\GK,C)$ is a class formation. (NSW (8.1.22).)
   ClassFieldTheory.universalNorms, ClassFieldTheory.finiteRec, ClassFieldTheory.finiteRec_surjective,
   ClassFieldTheory.finiteRec_ker, ClassFieldTheory.normSubmodule, ClassFieldTheory.normResidueSymbol_eq_zero_iff,
   ClassFieldTheory.reciprocityIso,
-  ClassFieldTheory.nakayamaTateProfinite, ContinuousCohomology.profiniteAbelianization,
+  ClassFieldTheory.nakayamaTateProfinite, ClassFieldTheory.homTateTopologyAll,
+  ClassFieldTheory.aSideTopology, ContinuousCohomology.profiniteAbelianization,
   TateCohomology.IsClassModule, TateCohomology.IsFundamentalClass, TateCohomology.hOneQModZIsoHom,
   TateCohomology.hTwoZIsoHOneQModZ, TateCohomology.QZMod, TateCohomology.tateCohomologyResTopIso,
   TateCohomology.hTwoZIsoHOneQModZ_naturality, TateCohomology.hOneQModZIsoHom_naturality,
@@ -7025,10 +7056,11 @@ $(\GK,C)$ is a class formation. (NSW (8.1.22).)
 \leanok
 For a formation module $C$ over profinite $G$: $\rec_G:C^G\to G^{\ab}$ with dense image and kernel the
 universal norms; for a class module of a finite group, the reciprocity isomorphism $C^G/N_GC\cong G^{\ab}$;
-profinite Tate--Nakayama duality; the identifications $H^2(G,\Z)\cong H^1(G,\QZ)\cong\Hom(G^{\ab},\QZ)$ of a
-finite group, natural in the group (along any homomorphism $\varphi:H\to G$ of finite groups, the maps
-$\varphi^*$ on $H^2(-,\Z)$ and $H^1(-,\QZ)$ and precomposition with $\varphi^{\ab}$), and
-$\Hhat^n(G,\mathrm{Res}^G_G A)\cong\Hhat^n(G,A)$. (CFT\_clean; NSW (3.1.6), (3.1.8) Remark 5, (3.1.9).)
+profinite Tate--Nakayama duality, with the degree-split topologies on its two sides; the identifications
+$H^2(G,\Z)\cong H^1(G,\QZ)\cong\Hom(G^{\ab},\QZ)$ of a finite group, natural in the group (along any
+homomorphism $\varphi:H\to G$ of finite groups, the maps $\varphi^*$ on $H^2(-,\Z)$ and $H^1(-,\QZ)$ and
+precomposition with $\varphi^{\ab}$), and $\Hhat^n(G,\mathrm{Res}^G_G A)\cong\Hhat^n(G,A)$. (CFT\_clean;
+NSW (3.1.6), (3.1.8) Remark 5, (3.1.9).)
 \end{definition}
 
 \begin{definition}[Local reciprocity (local-cft)]
@@ -7050,11 +7082,29 @@ on $K^\times$ is $N_{L/K}L^\times$. (local-cft; NSW (7.2.11), (7.2.12).)
 \begin{definition}[The Artin map]
 \label{def:artin-map}
 \lean{IsGlobalField.artinMap, IsGlobalField.artinMap_apply}
-\uses{thm:is-class-formation, thm:idele-class-rep-invariants, def:abstract-rec, def:global-formation-module}
+\leanok
+\uses{thm:is-class-formation, thm:idele-class-rep-invariants, def:abstract-rec, def:global-formation-module,
+  def:idele-class-group}
 \texttt{IsGlobalField.artinMap K : IdeleClassGroup K →* profiniteAbelianization Gal(SeparableClosure K/K)}
-is \texttt{ClassFieldTheory.recMul (formationModule K)} precomposed with $C_K\cong C^{\GK}$. (NSW (8.1.23):
-``$\rec:C_k\to G_k^{\ab}$''.)
+is \texttt{ClassFieldTheory.recMul (formationModule K)} precomposed with $C_K\cong C^{\GK}$
+(\texttt{artinMap\_apply}). (NSW (8.1.23): ``$\rec:C_k\to G_k^{\ab}$''.)
 \end{definition}
+\begin{proof}
+\leanok
+The class formation $(\GK,C)$ (Theorem~\ref{thm:is-class-formation}) has a reciprocity homomorphism
+$\rec_{\GK}:C^{\GK}\to\GK^{\ab}$ (NSW III~\S1, Remark~5 after (3.1.8)): for open normal $U$, $C^U$ is a
+class module for $\GK/U$ with the compatible fundamental classes $\inv^{-1}(1/[\GK:U])$, whose
+reciprocity maps $C^{\GK}\to(\GK/U)^{\ab}$ pass to the projective limit. It is CFT\_clean's
+\texttt{rec} of the formation module (Definitions~\ref{def:abstract-rec}
+and~\ref{def:global-formation-module}). Precomposed with the isomorphism $C_K\cong C^{\GK}$
+(Theorem~\ref{thm:idele-class-rep-invariants}), it is NSW's $\rec:C_K\to\GK^{\ab}$ of (8.1.23).
+
+\emph{In Lean} (task gcft-300, which certifies the node). \texttt{rec} is additive, with values in
+\texttt{Additive} $\GK^{\ab}$, and \texttt{recMul} is its multiplicative form. \texttt{artinMap} sends
+$x$ to \texttt{recMul (formationModule K)} at the invariant corresponding to $x$; it is a
+homomorphism because \texttt{rec} and the isomorphism are additive (\texttt{simp [recMul]}).
+\texttt{artinMap\_apply} is this unfolding.
+\end{proof}
 
 \begin{theorem}[The Artin map has dense image]
 \label{thm:artin-map-dense}
@@ -7523,11 +7573,33 @@ hence closed; it is dense (Theorem~\ref{thm:artin-map-dense}), so the Artin map 
 \begin{definition}[Global Tate--Nakayama duality]
 \label{def:tate-nakayama-global}
 \lean{IsGlobalField.tateNakayamaDuality}
-\uses{def:global-formation-module, def:abstract-rec, thm:idele-class-rep-discrete}
+\leanok
+\uses{def:global-formation-module, def:abstract-rec, thm:idele-class-rep-discrete, def:idele-class-rep,
+  def:units-layer-bridge}
 For a finitely generated $\Z$-free discrete $\GK$-module $A$ and $i\in\Z$,
 $\Hhat^i(\GK,\Hom(A,C))\cong\Hhat^{2-i}(\GK,A)^\vee$ (CFT\_clean's \texttt{nakayamaTateProfinite} for the
 global formation module). (NSW (3.1.9) applied to (8.1.22).)
 \end{definition}
+\begin{proof}
+\leanok
+NSW's Theorem (3.1.9) holds for every formation module $C$ for a profinite group $G$ and every discrete
+$G$-module $A$ that is finitely generated and free as a $\Z$-module: the cup product
+$\Hhat^i(G,\Hom(A,C))\times\Hhat^{2-i}(G,A)\to H^2(G,C)$, followed by $\inv:H^2(G,C)\to\QZ$, induces a
+topological isomorphism $\Hhat^i(G,\Hom(A,C))\cong\Hhat^{2-i}(G,A)^\vee$ for all $i\in\Z$. Apply it to
+the formation module $C$ for $\GK$ (Definition~\ref{def:global-formation-module}). As $C$ is discrete
+(Theorem~\ref{thm:idele-class-rep-discrete}), so is $\Hom(A,C)$, and its Tate groups are those of
+NSW (3.1.9).
+
+\emph{In Lean} (task gcft-300, which certifies the node). \texttt{tateNakayamaDuality} is CFT\_clean's
+duality \texttt{nakayamaTateProfinite} (Definition~\ref{def:abstract-rec}) for
+\texttt{formationModule K}. Both sides carry CFT\_clean's degree-split topologies
+\texttt{homTateTopologyAll} and \texttt{aSideTopology}: the profinite topology in degrees $\le0$, the
+discrete one in degrees $\ge1$. CFT\_clean's profinite Tate groups (\texttt{tateProfinite}, Definition~\ref{def:units-layer-bridge}) are the limits, in
+degrees $\le0$, and the colimits, in degrees $\ge1$, of the Tate groups of the finite layers; for a
+discrete module these are NSW's Tate groups (NSW (1.9.3) and (1.2.5)). The duality does not ask for
+$C$ to be discrete: the node uses Theorem~\ref{thm:idele-class-rep-discrete} for the identification
+with NSW's groups, which the Lean term does not need.
+\end{proof}
 
 % =====================================================================================
 \chapter{Ideal-theoretic forms}

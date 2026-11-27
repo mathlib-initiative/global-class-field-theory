@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-300-formation-module-certify
 title: "Ch8 Formation module: Deliverable (a) milestone: certify the global formation module, class formation, Artin map and Tate–Nakayama duality"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-277-global-inv
@@ -11,6 +11,10 @@ depends_on:
   - gcft-299-layer-inv-inf-res
   - gcft-293-idele-class-rep-discrete
   - gcft-294-idele-class-rep-invariants
+  - gcft-292-idele-class-rep
+  - gcft-103-global-field
+  - gcft-114-global-valuation-subring-dvr
+  - gcft-141-place-action
 summary: >
   No sorries of its own: `IsGlobalField.formationModule`, `isClassFormation`, `artinMap` and
   `tateNakayamaDuality` are sorry-free assemblies. Certify them axiom-clean (modulo pending upstream
@@ -119,4 +123,109 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). No sorry of its own. No worker session yet.
+  @487df02). No sorry of its own.
+
+  Worker session 1 (2026-11-27, on main @ 81d9547): DONE by step 4 (fully clean). This was a
+  blueprint-only change. No Lean file was touched, the census is unchanged (48 -> 48), the dashboard
+  regenerates byte-identically, and there is no new marker of any class (strict 0, soft 7, as on
+  main). annotations.json, upstream-suggestions.md and upstream/ are untouched, and no dependency
+  change was needed.
+
+  Step 1. A scratch /tmp/gcft300/axioms.lean (`import GlobalClassFieldTheory`, not committed) was run
+  with `lake env lean` on the built tree. It reports `[propext, Classical.choice, Quot.sound]` for
+  all five names: IsGlobalField.formationModule, isClassFormation, artinMap, artinMap_apply and
+  tateNakayamaDuality. Steps 2-3 are void: no sorryAx is reached at all, not even through the
+  pending-upstream declarations listed in the description. A second scratch
+  (/tmp/gcft300/pending.lean) checked all eight of them. Six are now upstream at the pins (cft
+  79ff368, localClassFieldTheory 06df598): instIsNonarchimedeanLocalFieldAdicCompletion and
+  index_range_powMonoidHom in local-cft; tateCohomologyPiIso,
+  isColimitTateCohomologyOfIsFiltered, herbrandG_coind and herbrandG_eq_of_isZLattice in
+  CFT_clean. The two Kummer lemmas, LocalField.isUnramified_kummer_iff and
+  finrank_kummer_eq_one_iff, are still defined in-repo (SecondInequality/LocalIndices.lean). All
+  eight are [propext, Classical.choice, Quot.sound]. All seven depends_on tasks of the filing were
+  complete at session start. The DAG check agrees: before the edit, `python3
+  scripts/blueprint_dag_check.py --lean` listed the four nodes on its "ready for \leanok" info line.
+  After the edit it is OK: 189 \leanok nodes (44 reused + 145 in-repo; was 185 = 44 + 141), 1811
+  \leanok names resolve (338 upstream + 1473 in-repo; was 1804 = 336 + 1468), all axiom-clean, and
+  the critical-path depth stays at 9. The ready line now holds only the 4 other nodes
+  (thm:finite-place-local-field, thm:isUnramified-compare, thm:idele-class-ray-class,
+  def:global-dirichlet-density), which belong to other tasks.
+
+  Step 4, blueprint (blueprint/src/content.tex):
+  - The four nodes get \leanok on the statement and on a NEW proof environment, also \leanok. None
+    of the four had a proof environment. On the base tree every proved theorem node carried one
+    (102 of 102), as did 28 of the 39 proved definitions, def:layer-inv (gcft-299) among them.
+  - Each proof is the NSW argument plus an "In Lean" paragraph:
+    - def:global-formation-module: NSW Definition (3.1.8) item by item. C is discrete
+      (thm:idele-class-rep-discrete); inv_{U/V} = layerInv (def:layer-inv); [U:V] = [F_V:F_U] != 0
+      (def:absolute-galois); axiom (I) is thm:h1-layer-trivial and axiom (II) is
+      thm:layer-inv-inf-res. In Lean, the five fields of FormationModule are filled with no proof
+      obligation of its own. CFT_clean's FormationModule has no discreteness field (its docstring
+      states discreteness as a standing hypothesis), so isDiscrete_ideleClassRep is a separate
+      theorem that no field uses.
+    - thm:is-class-formation: NSW (3.1.8), "the pair (G, C) is called a class formation".
+      IsClassFormation = Nonempty FormationModule, witnessed by formationModule K.
+    - def:artin-map: NSW III Section 1, Remark 5 after (3.1.8) (the reciprocity maps of the class
+      modules C^U at the compatible fundamental classes inv^{-1}(1/[G_K:U]), passed to the
+      projective limit, i.e. CFT_clean's rec), composed with C_K = C^{G_K}
+      (thm:idele-class-rep-invariants). This is NSW (8.1.23)'s rec : C_K -> G_K^ab. In Lean,
+      map_one'/map_mul' hold by additivity (simp [recMul]), and artinMap_apply is the unfolding.
+    - def:tate-nakayama-global: NSW (3.1.9) applied to the formation module C. In Lean it is
+      nakayamaTateProfinite at formationModule K, with CFT_clean's degree-split topologies.
+      CFT_clean's tateProfinite is the limit/colimit of the finite-layer Tate groups, which is NSW
+      (1.9.3) and (1.2.5) for a discrete module. The duality itself does not need C discrete; the
+      node keeps thm:idele-class-rep-discrete for this identification and says so.
+  - \uses, audited with `scripts/blueprint_uses_walk.py --decl` on the five names (walk dump of the
+    built tree; Lean unchanged, so `--from-dump` re-checks the edited blueprint). After the edit
+    every hit is same-node, direct or reachable-only. The only [unreachable] hits are
+    tateNakayamaDuality's auto-generated `artinMap._proof_{3,5,6,9,10}` auxiliaries, the
+    standing aux-cache artifact def:tate-nakayama-global -> def:artin-map that main's walk already
+    reports, not a real edge. The walk's overall FAIL is main's standing one: 3 upstream \lean{}
+    names that are not constants of the probe (IsDecompositionField, Set.unit,
+    Set.unitEquivUnitsInteger), plus the 6 aux-cache artifacts, 0 real.
+  - Edges added to the statement \uses are the header carriers (walk type constants), following
+    gcft-299:
+    - def:global-formation-module: += def:formation-module, def:idele-class-rep (FormationModule
+      (ideleClassRep K)).
+    - thm:is-class-formation: += def:formation-module, def:idele-class-rep (IsClassFormation
+      (ideleClassRep K)).
+    - def:artin-map: += def:idele-class-group (IdeleClassGroup K).
+    - def:tate-nakayama-global: += def:idele-class-rep, def:units-layer-bridge (IsDiscrete A,
+      tateProfinite).
+  - Edges moved from the statement \uses to the proof \uses: thm:h1-layer-trivial and
+    thm:layer-inv-inf-res of def:global-formation-module (the axiom fields: the gcft-299 review's
+    "should name thm:layer-inv-inf-res as a PROOF use"), and def:global-formation-module of
+    thm:is-class-formation (the witness).
+  - Kept although Lean does not use them: thm:idele-class-rep-discrete in def:global-formation-module
+    and def:tate-nakayama-global (NSW (3.1.8): a formation module is a DISCRETE module; see above),
+    and thm:is-class-formation in def:artin-map (NSW: rec is that of the class formation). Each is
+    explained in its node's proof text.
+  - def:abstract-rec (reused CFT_clean node, \leanok): \lean{} += ClassFieldTheory.homTateTopologyAll
+    and ClassFieldTheory.aSideTopology. These are the two CFT_clean topologies in
+    tateNakayamaDuality's statement and were anchored by no node. Both resolve upstream (DAG check
+    6a), so the node stays all-upstream. Its text gains ", with the degree-split topologies on its
+    two sides", and the paragraph was re-wrapped.
+
+  depends_on += gcft-292-idele-class-rep (def:idele-class-rep, a new statement edge) and the owners
+  reached through the sorry-free def:idele-class-group (new edge of def:artin-map; \uses{def:place,
+  def:global-field, thm:global-valuation-subring-dvr}): gcft-141-place-action (certified def:place),
+  gcft-103-global-field and gcft-114-global-valuation-subring-dvr. All four are complete (checked).
+  def:formation-module and def:units-layer-bridge are reused \leanok nodes and need no task.
+
+  PDF (latexmk -pdf print.tex in a /tmp copy of blueprint/src): 100 pages, 0 undefined references,
+  197 overfull boxes. The base 81d9547 gives 99 / 0 / 197, with the same multiset of overfull
+  widths. A first draft had 2 new overfull lines from long \texttt names; both were rephrased away.
+  The hyperref and pdfTeX warning counts are unchanged.
+
+  Validation, branch commit a763624 (on main @ 81d9547): `lake build` OK with 0 own-module warnings;
+  `python3 dashboard/generate.py` gave no diff; `python3 scripts/sorry_census.py --set-baseline` kept
+  48; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 48 <= 48, AXIOM SWEEP 3331
+  decls / 52 sorryAx, 0 own-module warnings, 0 strict sites, pins OK). Merge 27d47a4 brought in main
+  @ 17d53b9 (gcft-314 and its ledger commit) with no conflict; content.tex auto-merged (different
+  nodes). Validation on the merged tree: the generated files regenerate to main's (census 47);
+  `lake build` OK with 0 own-module warnings; `#print axioms` of the five names is still [propext,
+  Classical.choice, Quot.sound]; `blueprint_dag_check.py --lean` OK (1812 \leanok names = 338 + 1474,
+  depth 9); `blueprint_uses_walk.py --decl` on the five names is unchanged (0 real unreachable);
+  PDF 100 / 0 / 197 with the same overfull multiset as main's 99 / 0 / 197; GLOBAL-CFT GATE PASS
+  (census 47 <= 47, AXIOM SWEEP 3331 decls / 51 sorryAx, 0 own-module warnings, 0 strict sites, pins
+  OK).
