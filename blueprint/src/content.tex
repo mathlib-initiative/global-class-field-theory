@@ -7485,16 +7485,55 @@ The local existence theorem and its Kummer and Artin--Schreier steps. (local-cft
 
 \begin{theorem}[Reduction to prime index]
 \label{thm:existence-reduction-prime}
-\lean{IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_forall_index_prime}
-\uses{def:contains-norm-subgroup, thm:idele-class-base-change, thm:finite-ext-global, thm:norm-group-open}
+\lean{IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_forall_index_prime,
+  IsGlobalField.IdeleGroup.continuous_norm, IsGlobalField.IdeleClassGroup.continuous_norm}
+\uses{def:contains-norm-subgroup, def:idele-norm-map, def:idele-class-group, def:global-field}
+\leanok
 If, for every finite separable $K'/K$, every open subgroup of $C_{K'}$ of prime index $p$ contains a norm
 subgroup, where moreover $\mu_p\subseteq K'$ when $p\ne\mathrm{char}K$, then every open subgroup of finite
 index of $C_K$ contains one. (Proof of NSW (8.1.24), not in NSW; mirrors local-cft's
 \texttt{containsNormSubgroup\_of\_forall\_index\_prime}.)
+
+On the way, not in NSW, for $L/K$ finite:
+\begin{itemize}
+\item \texttt{IdeleGroup.continuous\_norm}: the id\`elic norm $N_{L/K}\colon J_L\to J_K$ is continuous;
+\item \texttt{IdeleClassGroup.continuous\_norm}: so is the norm $N_{L/K}\colon C_L\to C_K$.
+\end{itemize}
+These are the global analogues of local-cft's \texttt{LocalField.continuous\_units\_map\_norm}.
 \end{theorem}
 \begin{proof}
-Induct on the index: a subgroup of finite index lies in a chain with prime-index steps after base change to
-$K'=K(\mu_p)$ (degree prime to $p$), using \texttt{ContainsNormSubgroup.of\_comap\_norm}.
+\leanok
+\uses{thm:idele-topology, def:place, thm:place-action-transitive, def:local-extension,
+  thm:idele-class-base-change, thm:idele-norm-image, thm:finite-ext-global, thm:second-inequality-kummer}
+Strong induction on the index $[C_K:H]$, as in local-cft. Let $H\ne C_K$ be open of finite index. By
+Cauchy's theorem in the finite group $C_K/H$ there is $H<H_1$ with $[H_1:H]=\ell$ prime; $H_1$ is open
+of smaller index, so by induction $N_{L/K}C_L\le H_1$ for a finite $L\subseteq\Ksep$. Let $M=L(\zeta)$
+for a primitive $\ell$-th root of unity $\zeta\in\Ksep$ if $\ell\ne\mathrm{char}K$ (it exists, $X^\ell-1$
+being separable), and $M=L$ otherwise; $M$ is a global field (Theorem~\ref{thm:finite-ext-global}). Then
+$N_{M/K}C_M\le N_{L/K}C_L\le H_1$ (transitivity of the norm along $L\hookrightarrow M$,
+\texttt{IdeleClassGroup.range\_norm\_le\_of\_algHom}, Theorem~\ref{thm:second-inequality-kummer}), so
+$N_{M/K}$ induces $C_M/H'\hookrightarrow H_1/H$ for $H'=N_{M/K}^{-1}(H)$, and $[C_M:H']$ divides $\ell$.
+If $[C_M:H']=1$, then $N_{M/K}C_M\le H$. If $[C_M:H']=\ell$, then $H'$ is open (the norm is continuous,
+below) of prime index $\ell$ and $\mu_\ell\subseteq M$ when $\ell\ne\mathrm{char}K$, so it contains a norm
+subgroup of $C_M$ by hypothesis, and $H$ contains one of $C_K$ (\texttt{ContainsNormSubgroup.of\_comap\_norm},
+Definition~\ref{def:contains-norm-subgroup}).
+
+Continuity of the norm. A homomorphism of topological groups is continuous as soon as it is continuous
+at~$1$. Near~$1$, $J_L$ is the product $\prod_w\OO_w^\times$ of the open subgroups $\OO_w^\times\le L_w^\times$,
+embedded as the id\`eles which are units at every place (an open embedding, by the restricted-product
+description of the topology of $J_L$, Theorem~\ref{thm:idele-topology}). There $N_{L/K}$ is the product
+map $(x_w)_w\mapsto\bigl(\prod_{w\mid v}N_{L_w/K_v}(x_w)\bigr)_v$ into $\prod_v\OO_v^\times$
+(Theorem~\ref{thm:idele-norm-image}; the local norms preserve the integers,
+Definition~\ref{def:idele-norm-map}), whose components are finite products
+(Theorem~\ref{thm:place-action-transitive}) of continuous local norms
+(Theorem~\ref{thm:idele-class-base-change}). On $C_L=J_L/L^\times$, with the quotient topology, the norm
+is induced by the continuous id\`elic norm.
+
+Deviation from the scaffold's sketch: $K(\mu_p)/K$ of degree prime to $p$ is not needed. Whatever the
+degree $[M:L]$, the index of $N_{M/K}^{-1}(H)$ divides $[H_1:H]=\ell$, so the roots of unity are adjoined
+to the field $L$ of the induction, at the prime $\ell$ of the step, and no base change of $H$ to $K(\mu_p)$
+is made first. The scaffold's edge to Theorem~\ref{thm:norm-group-open} is dropped, as it is not used, and
+those to Theorems~\ref{thm:idele-class-base-change} and~\ref{thm:finite-ext-global} move to the proof.
 \end{proof}
 
 \begin{theorem}[Existence, Kummer step]
@@ -8012,11 +8051,68 @@ uniformiser $\varpi$, and $v(\varpi)=e^{-1}$, as $v(\varpi)\le1$ and some elemen
 
 \begin{definition}[Conductors]
 \label{def:conductor}
-\lean{NumberField.conductor, NumberField.congruenceSubgroup_conductor_le_range_norm}
-\uses{thm:congruence-subgroups-basis, thm:norm-group-open, def:idele-norm-map}
+\lean{NumberField.conductor, NumberField.congruenceSubgroup_conductor_le_range_norm,
+  NumberField.Modulus.congruenceSubgroup_le_of_dvd, NumberField.Modulus.congruenceSubgroup_eq_sup}
+\uses{thm:congruence-subgroups-basis, thm:norm-group-open, def:idele-norm-map, def:congruence-subgroup,
+  def:modulus, def:idele-class-group, def:global-field}
+\leanok
 For $L/K$ finite abelian, $\mathfrak f(L/K)$ is the smallest modulus $\mathfrak m$ with
-$C_K^\mathfrak m\le N_{L/K}C_L$.
+$C_K^\mathfrak m\le N_{L/K}C_L$, for divisibility of moduli ($\mathfrak f_f\mid\mathfrak m_f$ and
+$\mathfrak f_\infty\subseteq\mathfrak m_\infty$). (Not in NSW, which states class field theory
+id\`elically; standard, cf.\ NSW (8.3.14).) Explicitly (no choice), \texttt{conductor} is the meet of
+the moduli $\mathfrak m$ with $C_K^\mathfrak m\le N_{L/K}C_L$, the \emph{admissible} ones: its finite
+part is the sum, i.e.\ the gcd, of their finite parts, and its infinite part the set of real places
+lying in all their infinite parts; it is nonzero, an admissible modulus existing because
+$N_{L/K}C_L$ is open of finite index (Theorems~\ref{thm:norm-group-open}
+and~\ref{thm:congruence-subgroups-basis}). On the way: $\mathfrak m\mapsto C_K^\mathfrak m$ reverses
+divisibility (\texttt{Modulus.congruenceSubgroup\_le\_of\_dvd}), and
+$C_K^\mathfrak d=C_K^\mathfrak m C_K^\mathfrak n$ for the gcd $\mathfrak d$ of $\mathfrak m$ and
+$\mathfrak n$, $\mathfrak d_f=\mathfrak m_f+\mathfrak n_f$ and
+$\mathfrak d_\infty=\mathfrak m_\infty\cap\mathfrak n_\infty$
+(\texttt{Modulus.congruenceSubgroup\_eq\_sup}).
 \end{definition}
+\begin{proof}
+\uses{thm:idele-class-ray-class, def:s-ideles, def:place, thm:height-one-to-finite-place}
+\leanok
+By definition $\mathfrak f(L/K)$ divides every admissible modulus; the content is that it is
+admissible itself.
+
+(1) Divisibility. $C_K^\mathfrak m$ is the image of the id\`eles of $J^\mathfrak m\cap J_{K,\emptyset}$
+(\texttt{congruenceSubgroup\_eq\_map}, Theorem~\ref{thm:idele-class-ray-class}). If
+$\mathfrak m_f\mid\mathfrak n_f$ and $\mathfrak m_\infty\subseteq\mathfrak n_\infty$, a prime
+$\mathfrak p\mid\mathfrak m_f$ divides $\mathfrak n_f$ with
+$v_\mathfrak p(\mathfrak m_f)\le v_\mathfrak p(\mathfrak n_f)$, so
+$U_\mathfrak p^{(v_\mathfrak p(\mathfrak n_f))}\le U_\mathfrak p^{(v_\mathfrak p(\mathfrak m_f))}$, and
+$J^\mathfrak n\cap J_{K,\emptyset}\le J^\mathfrak m\cap J_{K,\emptyset}$.
+
+(2) The gcd. $C_K^\mathfrak d\supseteq C_K^\mathfrak mC_K^\mathfrak n$ by (1). Conversely let
+$\alpha\in J^\mathfrak d\cap J_{K,\emptyset}$, and let $\gamma$ be the id\`ele which is $\alpha$ at the
+finitely many places $v\mid\mathfrak m$ at which $\alpha_v$ fails the condition defining
+$J^\mathfrak m$ and $1$ elsewhere (\texttt{component\_ofCompletion\_self},
+\texttt{component\_ofCompletion\_of\_ne}). Then $\alpha\gamma^{-1}\in J^\mathfrak m\cap J_{K,\emptyset}$,
+and $\gamma\in J^\mathfrak n\cap J_{K,\emptyset}$: at such a prime $\mathfrak p$ dividing $\mathfrak n_f$,
+$\mathfrak p$ divides $\mathfrak d_f$ and
+$v_\mathfrak p(\mathfrak d_f)\ge\min(v_\mathfrak p(\mathfrak m_f),v_\mathfrak p(\mathfrak n_f))$
+($\mathfrak p^k$ divides $\mathfrak m_f$ and $\mathfrak n_f$, hence their sum, for the minimum $k$);
+$v_\mathfrak p(\mathfrak d_f)\ge v_\mathfrak p(\mathfrak m_f)$ would put $\alpha_\mathfrak p$ into
+$U_\mathfrak p^{(v_\mathfrak p(\mathfrak m_f))}$, so $v_\mathfrak p(\mathfrak d_f)\ge v_\mathfrak p(\mathfrak n_f)$ and
+$\alpha_\mathfrak p\in U_\mathfrak p^{(v_\mathfrak p(\mathfrak d_f))}\le U_\mathfrak p^{(v_\mathfrak p(\mathfrak n_f))}$;
+at such a real place $v\in\mathfrak m_\infty$, $\alpha_v$ is not positive, so
+$v\notin\mathfrak d_\infty=\mathfrak m_\infty\cap\mathfrak n_\infty$, i.e.\ $v\notin\mathfrak n_\infty$.
+So $\alpha=(\alpha\gamma^{-1})\gamma$, and $C_K^\mathfrak d\subseteq C_K^\mathfrak mC_K^\mathfrak n$.
+
+(3) Admissibility of $\mathfrak f(L/K)$. By (2) the admissible moduli are closed under gcd, and there is
+one. As $\OO_K$ is noetherian, there is an admissible $\mathfrak m_0$ whose finite part is maximal
+among the admissible finite parts, and (finite sets of real places) an admissible $\mathfrak m_1$
+whose infinite part is minimal among the admissible infinite parts. For every admissible
+$\mathfrak m$ the gcd of $\mathfrak m_0$ and $\mathfrak m$ is admissible, with finite part
+$\mathfrak m_{0,f}+\mathfrak m_f\supseteq\mathfrak m_{0,f}$, so $\mathfrak m_f\subseteq\mathfrak m_{0,f}$ by
+maximality; likewise $\mathfrak m_{1,\infty}\subseteq\mathfrak m_\infty$. Hence
+$\mathfrak f_f=\mathfrak m_{0,f}+\mathfrak m_{1,f}$ and
+$\mathfrak f_\infty=\mathfrak m_{0,\infty}\cap\mathfrak m_{1,\infty}$: $\mathfrak f(L/K)$ is the gcd of
+$\mathfrak m_0$ and $\mathfrak m_1$, and $C_K^{\mathfrak f(L/K)}=C_K^{\mathfrak m_0}C_K^{\mathfrak m_1}\le N_{L/K}C_L$
+by (2).
+\end{proof}
 
 \begin{theorem}[The conductor detects ramification]
 \label{thm:conductor-ramified}

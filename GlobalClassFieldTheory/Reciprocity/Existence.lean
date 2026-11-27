@@ -31,6 +31,8 @@ to subgroups of prime index `p` with `μ_p ⊆ K` (Kummer: the norm group of `K(
 * `IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_forall_index_prime`,
   `IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_index_prime_of_hasEnoughRootsOfUnity`,
   `IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_index_eq_charP`: the steps.
+* `IsGlobalField.IdeleGroup.continuous_norm`, `IsGlobalField.IdeleClassGroup.continuous_norm`: on
+  the way to the reduction to prime index, the norms `J_L → J_K` and `C_L → C_K` are continuous.
 * `IsGlobalField.IdeleGroup.exists_artinSchreierSubgroup_le`,
   `IsGlobalField.IdeleGroup.range_norm_le_ker_artinSchreierSymbol`: on the way to the
   Artin–Schreier step, an open subgroup of `J_K` containing the `p`-th powers contains the subgroup
@@ -54,6 +56,16 @@ The descent `ContainsNormSubgroup.of_comap_norm` is local-cft's argument: a fini
 of `K'` inside `K'ˢᵉᵖ` is finite separable over `K`, so it embeds into `Kˢᵉᵖ` (Mathlib's
 `IsSepClosed.lift`), and the norm group of the normal closure of its image lies in
 `N_{K'/K}(N_{L/K'} C_L)` by transitivity of the norm (`IsGlobalField.IdeleClassGroup.norm_norm`).
+
+The reduction to prime index `containsNormSubgroup_of_forall_index_prime` is local-cft's induction
+on the index (`LocalField.containsNormSubgroup_of_forall_index_prime`), with one more step: the
+hypothesis at prime index `ℓ ≠ char K` is only available over fields containing `μ_ℓ`, so the
+extension `L` given by the induction is first enlarged to `M = L(μ_ℓ) ⊆ Kˢᵉᵖ`; the index of
+`N_{M/K}⁻¹(H)` still divides `ℓ`, whatever the degree `[M : L]`. The preimage is open because the
+norm `C_M → C_K` is continuous (`IsGlobalField.IdeleClassGroup.continuous_norm`, from the
+continuity of the idèlic norm on the open subgroup `∏_w 𝒪_wˣ` of `J_M`,
+`IsGlobalField.IdeleGroup.continuous_norm`), the global analogue of local-cft's
+`LocalField.continuous_units_map_norm`.
 
 The Kummer step `containsNormSubgroup_of_index_prime_of_hasEnoughRootsOfUnity` is the argument of
 the proof of NSW (8.2.1)(vi) (`(C_K)^ℓ Ū_K^S` is the norm group of `K((𝒪_Sˣ)^{1/ℓ})`): the
@@ -158,10 +170,91 @@ theorem ContainsNormSubgroup.of_comap_norm {K' : Type} [Field K'] [Algebra K K']
 
 variable (K)
 
+omit [IsGlobalField K] in
+/-- **The idèlic norm is continuous**: for `L / K` finite, `N_{L/K} : J_L → J_K` is continuous. A
+homomorphism of topological groups is continuous as soon as it is continuous at `1`, and near `1`
+the group `J_L` is the product `∏_w 𝒪_wˣ`, embedded as the idèles which are units at every place
+(an open embedding: `IdeleGroup.homeomorphRestrictedProduct` and Mathlib's
+`RestrictedProduct.isOpenEmbedding_structureMap`, the `𝒪_wˣ` being open). There the norm is the
+product map `(x_w)_w ↦ (∏_{w ∣ v} N_{L_w/K_v}(x_w))_v` into `∏_v 𝒪_vˣ` (`IdeleGroup.component_norm`;
+the local norms preserve the integers, `Place.norm_mem_integers`), whose components are finite
+products (`Place.finite_comap_eq`) of continuous local norms (`Place.continuous_algebraNorm`).
+(Not in NSW; standard: the norm map `N_{K|k} : I_K → I_k` of NSW VIII §1 is continuous.) -/
+-- blueprint: thm:existence-reduction-prime
+theorem _root_.IsGlobalField.IdeleGroup.continuous_norm (L : Type) [Field L] [Algebra K L]
+    [FiniteDimensional K L] : Continuous (IdeleGroup.norm K L) := by
+  classical
+  -- the open subgroups `𝒪_wˣ ≤ L_wˣ`, `𝒪_vˣ ≤ K_vˣ` of the restricted products of `J_L`, `J_K`
+  let BL (w : Place L) : Set (w.completion)ˣ := (Submonoid.ofClass w.integers).units
+  let BK (v : Place K) : Set (v.completion)ˣ := (Submonoid.ofClass v.integers).units
+  have hBL (w : Place L) : IsOpen (BL w) := Submonoid.isOpen_units (Place.isOpen_integers.out w)
+  -- `∏_w 𝒪_wˣ → J_L` and `∏_v 𝒪_vˣ → J_K`: the unit idèles with prescribed components
+  let ιL : (∀ w, BL w) → IdeleGroup L := fun x ↦ (IdeleGroup.homeomorphRestrictedProduct L).symm
+    (RestrictedProduct.structureMap _ BL Filter.cofinite x)
+  let ιK : (∀ v, BK v) → IdeleGroup K := fun y ↦ (IdeleGroup.homeomorphRestrictedProduct K).symm
+    (RestrictedProduct.structureMap _ BK Filter.cofinite y)
+  have hιL : Topology.IsOpenEmbedding ιL :=
+    (IdeleGroup.homeomorphRestrictedProduct L).symm.toHomeomorph.isOpenEmbedding.comp
+      (RestrictedProduct.isOpenEmbedding_structureMap hBL)
+  have hιK : Continuous ιK := (IdeleGroup.homeomorphRestrictedProduct K).symm.continuous.comp
+    RestrictedProduct.isEmbedding_structureMap.continuous
+  -- the product of the local norms `∏_w 𝒪_wˣ → ∏_v 𝒪_vˣ`, continuous
+  have (v : Place K) : Finite {w : Place L // w.comap K = v} :=
+    (Place.finite_comap_eq (L := L) v).to_subtype
+  let n (x : ∀ w, BL w) (v : Place K) : (v.completion)ˣ :=
+    ∏ᶠ w : {w : Place L // w.comap K = v},
+      haveI : w.val.LiesOver v := ⟨w.property⟩
+      Units.map (Algebra.norm v.completion : w.val.completion →* v.completion) (x w.val)
+  have hn (x : ∀ w, BL w) (v : Place K) : n x v ∈ BK v := by
+    refine finprod_induction (fun u ↦ u ∈ BK v) (one_mem (Submonoid.ofClass v.integers).units)
+      (fun _ _ ↦ mul_mem) fun w ↦ ?_
+    have : w.val.LiesOver v := ⟨w.property⟩
+    have hx := (Submonoid.mem_units_iff _ _).1 (x w.val).property
+    refine (Submonoid.mem_units_iff _ _).2 ⟨Place.norm_mem_integers hx.1, ?_⟩
+    rw [← map_inv]
+    exact Place.norm_mem_integers hx.2
+  let N : (∀ w, BL w) → ∀ v, BK v := fun x v ↦ ⟨n x v, hn x v⟩
+  have hN : Continuous N := by
+    refine continuous_pi fun v ↦ Continuous.subtype_mk ?_ _
+    refine continuous_finprod (fun w ↦ ?_) (locallyFinite_of_finite _)
+    have : w.val.LiesOver v := ⟨w.property⟩
+    exact (Continuous.units_map _ (Place.continuous_algebraNorm v)).comp
+      (continuous_subtypeVal.comp (continuous_apply w.val))
+  -- on the unit idèles, the idèlic norm is the product of the local norms
+  have heq : IdeleGroup.norm K L ∘ ιL = ιK ∘ N := by
+    funext x
+    refine Units.ext (DFunLike.ext _ _ fun v ↦ ?_)
+    exact congrArg Units.val (IdeleGroup.component_norm (ιL x) v)
+  refine continuous_of_continuousAt_one _ ?_
+  have h1 : ιL 1 = 1 := by
+    rw [MulEquivClass.map_eq_one_iff]
+    rfl
+  rw [← h1, ← hιL.continuousAt_iff, heq]
+  exact (hιK.comp hN).continuousAt
+
+/-- **The norm on idèle classes is continuous**: for `L / K` finite, `N_{L/K} : C_L → C_K` is
+continuous, as `C_L` carries the quotient topology and `N_{L/K}` is induced by the continuous
+idèlic norm (`IdeleGroup.continuous_norm`). (Not in NSW; standard.) -/
+-- blueprint: thm:existence-reduction-prime
+theorem continuous_norm (L : Type) [Field L] [Algebra K L] [IsGlobalField L]
+    [FiniteDimensional K L] : Continuous (IdeleClassGroup.norm K L) := by
+  rw [(QuotientGroup.isQuotientMap_mk _).continuous_iff]
+  exact QuotientGroup.continuous_mk.comp (IdeleGroup.continuous_norm K L)
+
 /-- **Reduction to prime index**: if, for every finite separable `K' / K`, every open subgroup of
 `C_{K'}` of prime index `p` contains a norm subgroup, where moreover `μ_p ⊆ K'` when `p ≠ char K`,
 then every open subgroup of finite index of `C_K` contains one. (Proof of NSW (8.1.24), not in NSW;
-mirrors local-cft's `LocalField.containsNormSubgroup_of_forall_index_prime`.) -/
+mirrors local-cft's `LocalField.containsNormSubgroup_of_forall_index_prime`.)
+
+Strong induction on the index `[C_K : H]`. For `H ≠ C_K`, Cauchy's theorem in the finite group
+`C_K / H` gives `H < H₁` with `[H₁ : H] = ℓ` prime, and by induction `N_{L/K} C_L ≤ H₁` for a
+finite `L ⊆ Kˢᵉᵖ`. Let `M ⊆ Kˢᵉᵖ` be `L(μ_ℓ)` if `ℓ ≠ char K` (Mathlib's
+`SeparableClosure.hasEnoughRootsOfUnity`) and `L` otherwise. As
+`N_{M/K} C_M ≤ N_{L/K} C_L ≤ H₁` (`IdeleClassGroup.range_norm_le_of_algHom`), the open subgroup
+`H' = N_{M/K}⁻¹(H)` of `C_M` (`IdeleClassGroup.continuous_norm`) has index dividing `ℓ`, as
+`C_M / H'` embeds into `H₁ / H`. If the index is `1`, then `N_{M/K} C_M ≤ H`; if it is `ℓ`, then
+`H'` contains a norm subgroup of `C_M` by hypothesis, and so `H` contains one of `C_K`
+(`ContainsNormSubgroup.of_comap_norm`). -/
 -- blueprint: thm:existence-reduction-prime
 theorem containsNormSubgroup_of_forall_index_prime
     (h : ∀ (K' : IntermediateField K (SeparableClosure K)) [FiniteDimensional K K']
@@ -169,8 +262,78 @@ theorem containsNormSubgroup_of_forall_index_prime
         ∀ H : Subgroup (IdeleClassGroup K'), IsOpen (H : Set (IdeleClassGroup K')) →
           H.index = p → ContainsNormSubgroup K' H)
     (H : Subgroup (IdeleClassGroup K)) (hH : IsOpen (H : Set (IdeleClassGroup K)))
-    (hfin : H.FiniteIndex) : ContainsNormSubgroup K H :=
-  sorry
+    (hfin : H.FiniteIndex) : ContainsNormSubgroup K H := by
+  -- strong induction on the index `[C_K : H]`
+  suffices ∀ n, ∀ H : Subgroup (IdeleClassGroup K), IsOpen (H : Set (IdeleClassGroup K)) →
+      H.FiniteIndex → H.index = n → ContainsNormSubgroup K H from this _ H hH hfin rfl
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih => ?_
+  intro H hH _ hn
+  rcases eq_or_ne H ⊤ with rfl | hne
+  · exact ContainsNormSubgroup.top
+  have : H.Normal := ⟨fun x hx g ↦ by rwa [mul_comm g x, mul_inv_cancel_right]⟩
+  -- a subgroup `H₁ ≥ H` with `[H₁ : H] = ℓ` prime (Cauchy's theorem in `C_K / H`)
+  obtain ⟨H₁, hHH₁, hℓ⟩ :
+      ∃ H₁ : Subgroup (IdeleClassGroup K), H < H₁ ∧ (H.relIndex H₁).Prime := by
+    have hQ : Nat.card (IdeleClassGroup K ⧸ H) ≠ 1 := fun h1 ↦ hne (Subgroup.index_eq_one.1 h1)
+    obtain ⟨ℓ, hℓ, hℓdvd⟩ := Nat.exists_prime_and_dvd hQ
+    have := Fact.mk hℓ
+    obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' ℓ hℓdvd
+    have hrel := Subgroup.relIndex_ker ((Subgroup.zpowers g).comap (QuotientGroup.mk' H))
+      (QuotientGroup.mk' H)
+    rw [QuotientGroup.ker_mk', Subgroup.map_comap_eq_self_of_surjective
+      (QuotientGroup.mk'_surjective H), Nat.card_zpowers, hg] at hrel
+    have hle : H ≤ (Subgroup.zpowers g).comap (QuotientGroup.mk' H) := fun x hx ↦ by
+      rw [Subgroup.mem_comap, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff x).2 hx]
+      exact one_mem _
+    refine ⟨_, lt_of_le_of_ne hle fun heq ↦ ?_, hrel ▸ hℓ⟩
+    rw [← heq, Subgroup.relIndex_self] at hrel
+    exact hℓ.one_lt.ne hrel
+  have := Subgroup.finiteIndex_of_le hHH₁.le
+  -- by induction, `N_{L/K} C_L ≤ H₁` for a finite `L ⊆ Kˢᵉᵖ`
+  obtain ⟨L, hL, hle⟩ := ih H₁.index ((Subgroup.index_strictAnti hHH₁).trans_eq hn)
+    H₁ (Subgroup.isOpen_mono hHH₁.le hH) this rfl
+  set ℓ := H.relIndex H₁
+  have := Fact.mk hℓ
+  -- `M ⊇ L` finite, with `μ_ℓ ⊆ M` if `ℓ ≠ char K`: `M = L(ζ)` for a primitive `ℓ`-th root `ζ`
+  obtain ⟨M, hLM, hM, hμ⟩ : ∃ M : IntermediateField K (SeparableClosure K), L ≤ M ∧
+      FiniteDimensional K M ∧ ((ℓ : K) ≠ 0 → HasEnoughRootsOfUnity M ℓ) := by
+    by_cases hℓK : (ℓ : K) = 0
+    · exact ⟨L, le_rfl, hL, fun h ↦ (h hℓK).elim⟩
+    have : NeZero (ℓ : K) := ⟨hℓK⟩
+    have : NeZero ℓ := ⟨hℓ.ne_zero⟩
+    obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot (SeparableClosure K) ℓ
+    have : FiniteDimensional K (IntermediateField.adjoin K {ζ}) :=
+      IntermediateField.adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral ζ)
+    refine ⟨L ⊔ IntermediateField.adjoin K {ζ}, le_sup_left, inferInstance, fun _ ↦ ?_⟩
+    have hζM : ζ ∈ L ⊔ IntermediateField.adjoin K {ζ} :=
+      le_sup_right (a := L) (IntermediateField.mem_adjoin_simple_self K ζ)
+    exact ⟨⟨⟨ζ, hζM⟩, IsPrimitiveRoot.coe_submonoidClass_iff.1 hζ⟩, rootsOfUnity.isCyclic _ _⟩
+  have := IsGlobalField.of_finiteDimensional K L
+  have := IsGlobalField.of_finiteDimensional K M
+  -- `N_{M/K} C_M ≤ N_{L/K} C_L ≤ H₁`
+  have hMH₁ : (IdeleClassGroup.norm K M).range ≤ H₁ :=
+    le_trans (IdeleClassGroup.range_norm_le_of_algHom (IntermediateField.inclusion hLM)) hle
+  -- `H' = N_{M/K}⁻¹(H)` is open, of index dividing `[H₁ : H] = ℓ`: `C_M / H' ↪ H₁ / H`
+  set H' := H.comap (IdeleClassGroup.norm K M)
+  have hH' : IsOpen (H' : Set (IdeleClassGroup M)) :=
+    hH.preimage (IdeleClassGroup.continuous_norm K M)
+  have hdvd : H'.index ∣ ℓ := by
+    let ψ : IdeleClassGroup M →* H₁ ⧸ H.subgroupOf H₁ := (QuotientGroup.mk' _).comp
+      ((IdeleClassGroup.norm K M).codRestrict H₁ fun x ↦ hMH₁ ⟨x, rfl⟩)
+    have hker : ψ.ker = H' := by
+      ext x
+      simp [ψ, H', QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
+    rw [← hker, Subgroup.index_ker]
+    exact Subgroup.card_subgroup_dvd_card _
+  rcases (Nat.dvd_prime hℓ).1 hdvd with h1 | hp
+  · -- `H' = C_M`, i.e. `N_{M/K} C_M ≤ H`
+    refine ⟨M, hM, ?_⟩
+    rintro _ ⟨x, rfl⟩
+    exact eq_top_iff.1 (Subgroup.index_eq_one.1 h1) (Subgroup.mem_top x)
+  · -- `H'` has prime index `ℓ`: it contains a norm subgroup of `C_M`, which descends to `K`
+    exact ContainsNormSubgroup.of_comap_norm (h M ℓ hμ H' hH' hp)
 
 /-- **Existence, Kummer step**: for `p ≠ char K` prime with `μ_p ⊆ K`, an open subgroup `H ≤ C_K` of
 index `p` contains the norm group of a Kummer extension `K(Δ^{1/p})` (the norm group of
