@@ -6302,12 +6302,39 @@ the inflation of $x$, so $\inv(x)=\inv_{M'/K}(d')=\mathtt{invOfIsCyclic}(y')$.
 \begin{theorem}[{$H^2(G,C_L)$ is cyclic of order $[L:K]$}]
 \label{thm:global-inv-iso}
 \lean{IsGlobalField.IdeleClassGroup.natCard_groupCohomology_two, IsGlobalField.IdeleClassGroup.inv_eq_invOfIsCyclic,
-  IsGlobalField.IdeleClassGroup.inv_map_ideles}
-\uses{def:global-inv}
+  IsGlobalField.IdeleClassGroup.inv_map_ideles, IsGlobalField.IdeleClassGroup.galoisMap_self}
+\leanok
+\uses{def:global-inv, def:global-inv-cyclic, def:sum-local-inv, def:idele-class-ses,
+  def:idele-class-transition}
 $\#H^2(G,C_L)=[L:K]$; $\inv$ agrees with \texttt{invOfIsCyclic} for cyclic $L/K$; and
 $\inv(\bar c)=\inv_{L/K}(c)$ for the image $\bar c$ of $c\in H^2(G,J_L)$. (NSW (8.1.21) and the
-diagram after it.)
+diagram after it.) On the way, in Lean: \texttt{IdeleClassGroup.galoisMap\_self}, the change-of-layer
+map $H^n(L|K)\to H^n(L|K)$ along $K\subseteq L\subseteq L$ is the identity.
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{def:formation-module, def:units-layer-bridge}
+$\inv$ is an isomorphism onto $\cyc n$, which is cyclic of order $n$. For $L/K$ cyclic, $L$ is itself a
+cyclic layer of degree $n$ and $x\in H^2(L|K)$ has the same inflation to $L$ as $y=x$, so
+$\inv(x)=\mathtt{invOfIsCyclic}(x)$ by the independence of the choices
+(Definition~\ref{def:global-inv}). A class $c\in H^2(G,J_L)$ is an id\`elic lift of its image $\bar c$,
+which is its own inflation to $L$, so $\inv(\bar c)=\inv_{L/K}(c)$ (Definition~\ref{def:global-inv}).
+
+\emph{In Lean} (task gcft-278), read off the construction of Definition~\ref{def:global-inv}:
+\begin{itemize}
+  \item \texttt{natCard\_groupCohomology\_two}: \texttt{inv} is an isomorphism onto
+    \texttt{cyclicTarget n}, the multiples of \texttt{cyclicGen n}, which has additive order $n$
+    (Definition~\ref{def:formation-module});
+  \item \texttt{inv\_eq\_invOfIsCyclic}: the independence of the choices for $M=N=L$ and $y=x$
+    (Definitions~\ref{def:global-inv} and~\ref{def:global-inv-cyclic});
+  \item \texttt{inv\_map\_ideles}: $\inv(x)=\inv_{N/K}(c)$ for every id\`elic lift $c$ of the
+    inflation of $x$ (Definition~\ref{def:global-inv}) for $N=L$, as the change-of-layer map along
+    $K\subseteq L\subseteq L$ is the identity;
+  \item \texttt{galoisMap\_self}, that identity: the restriction $\Gal(L/K)\to\Gal(L/K)$ is the
+    identity (local-cft, Definition~\ref{def:units-layer-bridge}), and so is the transition map
+    $C_L\to C_L$, which is idempotent and injective (Definition~\ref{def:idele-class-transition}).
+\end{itemize}
+\end{proof}
 
 \begin{theorem}[Albert--Brauer--Hasse--Noether]
 \label{thm:abhn}
