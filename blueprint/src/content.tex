@@ -5984,21 +5984,62 @@ finite Galois $L/\Q$; the cyclotomic hypotheses of the statement are not used.
 
 \begin{theorem}[Ramified cyclotomic local symbols]
 \label{thm:local-symbol-cyclotomic}
-\lean{Padic.normResidueMulEquiv_cyclotomic}
-\uses{def:local-reciprocity, def:finite-place-intrinsic, thm:finite-place-local-field}
+\lean{Padic.normResidueMulEquiv_cyclotomic, LocalField.map_galoisRestrictHom_normResidueMulEquiv,
+  IsGlobalField.Place.map_restrictGal_localSymbol_inl,
+  IsCyclotomicExtension.Rat.map_restrictGal_localSymbol_natCast}
+\leanok
+\uses{def:local-reciprocity, def:finite-place-intrinsic, thm:finite-place-local-field,
+  def:idele-norm-residue, def:local-extension, thm:decomposition-equiv-local-galois,
+  def:units-layer-bridge}
 For a prime $p$, $r\ge1$ and $u\in\Z_p^\times$, the local norm residue isomorphism of
 $\Q_p(\zeta_{p^r})/\Q_p$ sends $u$ to $\sigma_{u^{-1}}$ ($\sigma_a\zeta=\zeta^a$) and $p$ to $1$. (Used in
 NSW (8.1.15) for $k=\Q$, deferred there to a Lubin--Tate computation that local-cft does not contain;
 here a corollary of the global law, see Remark~\ref{rem:lean-conventions}~F --- no dependency change.)
 \end{theorem}
 \begin{proof}
-\uses{thm:reciprocity-cyclotomic-rat, thm:cyclotomic-norm-group, thm:frobenius-compare}
+\leanok
+\uses{thm:reciprocity-cyclotomic-rat, thm:cyclotomic-norm-group, thm:frobenius-compare,
+  thm:sum-inv-zero-rat, thm:idele-norm-residue-cup, def:local-inv, thm:decomposition-restrict,
+  thm:place-action-transitive}
 $p=N(1-\zeta)$ is a norm. For $u\in\Z_p^\times$ choose an integer $a>0$ with $a\equiv u\bmod p^r$; then
 $u/a\in1+p^r\Z_p$ is a norm (Theorem~\ref{thm:cyclotomic-norm-group}), so $(u,\cdot)=(a,\cdot)$. By
 Theorem~\ref{thm:reciprocity-cyclotomic-rat} for $\Q(\zeta_{p^r})$ the local symbol of $a$ at $p$ is the
 inverse of the product of the others: $\sigma_\ell^{v_\ell(a)}$ at the primes $\ell\ne p$
 (Theorem~\ref{thm:frobenius-compare}) and $1$ at $\infty$ ($a>0$). Hence $(u,\cdot)=\sigma_a^{-1}=
 \sigma_{u^{-1}}$.
+
+The statement's extension is an abstract $L=\Q_p(\zeta_{p^r})$; the global law speaks about the
+completion $F_w$ of $F=\Q(\zeta_{p^r})$ at a place $w\mid p$. Both are $\Q_p(\zeta_{p^r})$, so
+$L\cong F_w$ over $\Q_p$, and the norm residue symbol is functorial in towers: for
+$\Q_p\subseteq E\subseteq E'$ finite Galois, $(x,E/\Q_p)$ is the image of $(x,E'/\Q_p)$ in
+$\Gal(E/\Q_p)^{\ab}$ (NSW (3.1.8), Remark~5, for the local class formation). Characters separate the
+points of $\Gal(E/\Q_p)^{\ab}$, and on a character $\chi$ both sides are $\inv(x\cup\delta\chi)$ by NSW
+(7.2.12) (Theorem~\ref{thm:idele-norm-residue-cup}), as inflation commutes with $\delta$ and with
+$x\cup$, and $\inv\circ\inf=\inv$ (Definition~\ref{def:local-inv}).
+
+\emph{In Lean} (task gcft-271). The integer $k$ of the statement ($ku\equiv1\bmod p^r$, $\sigma\zeta=
+\zeta^k$) replaces $a$: for $r\ge1$ it is prime to $p$ ($\sigma\zeta$ is again a primitive $p^r$-th root
+of unity), and $ku\in1+p^r\Z_p$ is a norm, so $(u,\cdot)=(k,\cdot)^{-1}$; the case $r=0$ is trivial
+($L=\Q_p$).
+\begin{itemize}
+\item \texttt{LocalField.map\_galoisRestrictHom\_normResidueMulEquiv}: the functoriality in towers,
+  by the character argument above (the inflation of cup classes from
+  Theorem~\ref{thm:sum-inv-zero-rat}, CFT\_clean's naturality of $\delta$, local-cft's
+  \texttt{inv\_inf}); a local-cft dependency-change candidate, not filed.
+\item \texttt{IsCyclotomicExtension.Rat.map\_restrictGal\_localSymbol\_natCast}: for $n>0$ prime to
+  $p$, the local symbol of $n$ at $w\mid p$, read in $\Gal(F/\Q)$, is $\sigma_n^{-1}$: the law
+  $(n,F/\Q)=1$ (Theorem~\ref{thm:reciprocity-cyclotomic-rat}) and the Frobenius values at the other
+  places (Theorem~\ref{thm:sum-inv-zero-rat}).
+\item \texttt{IsGlobalField.Place.map\_restrictGal\_localSymbol\_inl}: that local symbol is
+  local-cft's \texttt{LocalField.normResidueMulEquiv} of $F_w/\Q_p$ followed by restriction to $F$,
+  for the algebra $\Q_p\to F_w$ of $w\mid v$ at a variable place $v$; stated so, the completion
+  $\Q_p$ of the statement is never replaced by the completion at $w|_{\Q}$, whose restriction
+  carries another algebraicity proof (the kernel would compare the two in every instance argument
+  of the norm residue symbol).
+\end{itemize}
+With $\tau\in\Gal(F_w/\Q_p)$ the transport of $\sigma$ along $L\cong F_w$, $\tau|_F=\sigma_k$, and the
+restriction $\Gal(F_w/\Q_p)\to\Gal(F/\Q)$ is injective ($F$ is dense in $F_w$,
+Theorem~\ref{thm:decomposition-restrict}), so $(k,F_w/\Q_p)=\tau^{-1}$ and $(k,L/\Q_p)=\sigma^{-1}$.
 \end{proof}
 
 \begin{theorem}[The reciprocity law for cyclic extensions]
