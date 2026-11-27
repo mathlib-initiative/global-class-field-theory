@@ -1,10 +1,14 @@
 schema_version: "1"
 id: gcft-278-global-inv-iso
 title: "Ch7 Invariant map: #H²(G, C_L) = [L:K]; inv agrees with invOfIsCyclic and with the idèlic inv"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-277-global-inv
+  - gcft-275-global-inv-cyclic
+  - gcft-261-sum-local-inv
+  - gcft-166-idele-class-ses
+  - gcft-291-idele-class-transition
 summary: >
   Prove `natCard_groupCohomology_two`, `inv_eq_invOfIsCyclic` and `inv_map_ideles`.
 description: |
@@ -84,4 +88,67 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 3 in 3 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 3 in 3 declaration(s).
+
+  Worker session 1 (2026-11-27, on main @ 2d512ca; main unmoved at the end, no sync merge needed):
+  DONE. The three sorries are filled, statements untouched (headers byte-identical through `:=`), by
+  the one-line routes gcft-277 recorded (re-validated, not copied blindly: the third needed its
+  identity lemma made a declaration). `#print axioms` = [propext, Classical.choice, Quot.sound], no
+  sorryAx, for all three and the new helper, so there is no pending-upstream trace to record (nothing
+  this task reaches is sorried). Census 56 -> 53 (delta -3, the target); 0 strict, 0 soft (no
+  change/convert/erw/set_option/maxHeartbeats/local instance) added; annotations.json untouched.
+
+  Proofs (NSW (8.1.21) and the diagram after it, read off gcft-277's construction of `inv`):
+  - natCard_groupCohomology_two: `rw [Nat.card_congr (inv K L).toEquiv, cyclicTarget,
+    Nat.card_zmultiples, addOrderOf_cyclicGen Module.finrank_pos.ne']` (inv is an iso onto
+    cyclicTarget n = zmultiples (cyclicGen n), CFT_clean's cyclicGen n of additive order n).
+  - inv_eq_invOfIsCyclic: `Subtype.ext (coe_inv_eq_of_galoisMap_eq K L (M := L) (N := L) rfl)` —
+    the independence of the choices for the cyclic layer M = L itself, N = L, y = x.
+  - inv_map_ideles: `Subtype.ext (coe_inv_eq_of_galoisMap_eq_map K L (N := L) (by rw
+    [galoisMap_self]; rfl))` — c is an idèlic lift of its own image in N = L. After the rewrite the
+    goal `(𝟙 _).hom y = y` closes by `rfl` but NOT by `rw [ModuleCat.hom_id, LinearMap.id_apply]`
+    (the first rewrite fires, `LinearMap.id_apply` then finds no instance): the element's type is
+    `(groupCohomology.functor ℤ G 2).obj (shortComplex K L).X₂`, which is
+    `groupCohomology (galRep K L) 2` only up to unfolding, and `rw` reports the target as not
+    type-correct at `implicit` transparency (a `congrArg (fun f ↦ f.hom _) (galoisMap_self K L 2)`
+    term fails to elaborate for the same reason). Not a marker (no change/erw), recorded for the
+    reviewer.
+  New anchored sorry-free helper (directly above its user, `-- blueprint: thm:global-inv-iso`, in the
+  node's \lean{}): IsGlobalField.IdeleClassGroup.galoisMap_self : galoisMap K K L L n = 𝟙 _ for
+  [IsGlobalField L] [Normal K L] (minimal hypotheses, any n): groupCohomology.map_congr with the
+  restriction Gal(L/K) → Gal(L/K) the identity (local-cft's groupCohomology.galoisRestrictHom_self_apply)
+  and C_L → C_L the identity (idempotent by IdeleClassGroup.map_comp, injective by
+  IdeleClassGroup.map_injective — the downstream IdeleClassGroup.map_self_apply of
+  FormationModule/Layers.lean is not importable here), then groupCohomology.map_id. No existing
+  lemma covered it (grep: no galoisMap identity lemma for idèles or idèle classes in the repo; the
+  idèlic analogue is only the elementwise IdeleGroup.map_self_apply). No upstream proposal and no
+  upstream-suggestions row: the helper is about the in-repo IdeleClassGroup.galoisMap, nothing of a
+  dependency is needed, wrapped or copied.
+
+  Blueprint thm:global-inv-iso: \leanok on the statement and on a NEW proof environment; \lean{} +=
+  galoisMap_self; statement 'On the way, in Lean' sentence for the helper; statement \uses +=
+  def:global-inv-cyclic, def:sum-local-inv, def:idele-class-ses, def:idele-class-transition (the
+  in-repo carriers occurring in the declarations' types: invOfIsCyclic, IdeleGroup.inv, shortComplex,
+  galoisMap — reachable-only before, direct now); proof \uses def:formation-module (cyclicTarget,
+  addOrderOf_cyclicGen), def:units-layer-bridge (galoisRestrictHom_self_apply), both upstream \leanok
+  nodes; NSW-level sketch + 'In Lean' itemize (each long name leads its item: the first draft as one
+  paragraph had 3 overfull boxes). `depends_on` += the owners of the new in-repo edges (gcft-275
+  def:global-inv-cyclic, gcft-261 def:sum-local-inv, gcft-166 def:idele-class-ses, gcft-291
+  def:idele-class-transition; all complete). Module docstring: Main statements (+galoisMap_self),
+  Implementation notes (how the three pins follow from the construction); the three docstrings now
+  describe their proofs, with the NSW references checked against the NSW text ((8.1.21) Corollary
+  and the diagram after it; for cyclic K|k the exact sequence in the proof of (8.1.20) and (8.1.15)).
+
+  Validation (on the committed tree = main @ 2d512ca + this task's commits): `lake build` green
+  (11130 jobs, 0 own-module warnings, 51 sorry notices = 54 − 3); `bash scripts/global-cft-gate.sh`
+  -> GLOBAL-CFT GATE PASS (census 53 <= 53; AXIOM SWEEP PASS — 3305 project decls scanned, 65 use
+  sorryAx (68 − 3: the three pins had no downstream consumer); 0 own-module warnings; 0 strict
+  sites; pins cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0);
+  `python3 scripts/blueprint_dag_check.py --lean` -> OK (1785 \leanok names = 1781 + these 4, 334
+  upstream + 1451 in-repo axiom-clean; the ready-for-\leanok info line is unchanged:
+  thm:finite-place-local-field, thm:isUnramified-compare, def:layer-inv, thm:idele-class-ray-class,
+  def:global-dirichlet-density); `blueprint_uses_walk.py --decl` on the four names: 0 unreachable
+  (every edge same-node / direct / reachable-only; the walk's global FAIL is the standing three
+  non-constant \lean{} names IsDecompositionField, Set.unit, Set.unitEquivUnitsInteger + 6 aux-cache
+  artifacts, none of this node); PDF (latexmk print.tex) 97 pages / 0 undefined / 198 overfull =
+  main's 198.
