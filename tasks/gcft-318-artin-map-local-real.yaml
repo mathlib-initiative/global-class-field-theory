@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-318-artin-map-local-real
 title: "Ch9 Reciprocity/existence: Local–global compatibility of the Artin map at real places"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-300-formation-module-certify
@@ -9,6 +9,27 @@ depends_on:
   - gcft-196-arch-norm-index
   - gcft-314-finite-artin-local
   - gcft-295-layer-coeff-iso
+  - gcft-313-finite-artin
+  - gcft-315-finite-artin-frobenius
+  - gcft-294-idele-class-rep-invariants
+  - gcft-167-idele-class-invariants
+  - gcft-277-global-inv
+  - gcft-291-idele-class-transition
+  - gcft-268-idele-norm-residue
+  - gcft-148-decomposition-equiv-local-galois
+  - gcft-142-place-action-transitive
+  - gcft-292-idele-class-rep
+  - gcft-103-global-field
+  - gcft-162-idele-galois-action-adeles
+  - gcft-163-idele-galois-action-classes
+  - gcft-180-idele-norm-map
+  - gcft-239-second-inequality-artin-schreier
+  - gcft-299-layer-inv-inf-res
+  - gcft-298-global-inv-inf-res
+  - gcft-296-layer-coeff-iso-inf-res
+  - gcft-152-arch-galois
+  - gcft-161-adele-map
+  - gcft-141-place-action
 summary: >
   Prove `IsGlobalField.artinMap_ofCompletion_infinite` (pre-split half of `thm:artin-map-local`).
 description: |
@@ -104,4 +125,93 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session 1 (2026-11-27, on main @ 6afdb4a; merged with main @ d067d75). DONE:
+  `IsGlobalField.artinMap_ofCompletion_infinite` PROVED, statement byte-identical through `:=`;
+  `#print axioms` = [propext, Classical.choice, Quot.sound] (no sorryAx at all, so no pending-upstream
+  trace is needed). Census 46 -> 45 on the branch (merged tree: 36 = main's 37 - 1). NOT done here, by
+  design: `\leanok` on `thm:artin-map-local` — the node is pre-split and gcft-317's
+  `IsGlobalField.artinMap_ofCompletion` (finite places) is still sorried; the last of 317/318 to finish
+  adds `\leanok` to the statement and the proof.
+
+  Route = the blueprint sketch (finite levels, no `rec` functoriality, no upstream proposal):
+  (1) `profiniteAbelianization.toAbelianizedLimit_injective` + `MulEquiv.abelianizationCongr` reduce to
+  the finite layers `(G_K/U)ᵃᵇ ≃ Gal(F_U/K)ᵃᵇ`;
+  (2) NEW `IsGlobalField.map_abelianizedProj_artinMap`: on the layer `U` the Artin map is
+  `IdeleClassGroup.normResidueMulEquiv F_U` — the global form of local-cft's/this repo's
+  `LocalField.map_abelianizedProj_localReciprocityMap`: CFT_clean's `recLayerHom` and the finite symbol
+  are both `finiteRec`, transported by `ClassFieldTheory.map_recLayerHom_of_compatiblePair` (gcft-239)
+  along the layer bridge `SeparableClosure.quotientIdeleClassHom`, which carries `x ∈ C_K` to `x`
+  (NEW `SeparableClosure.quotientIdeleClassHom_galRepInvariantsEquiv_symm`) and `u_{F_U/K}` to the layer
+  fundamental class (NEW `IdeleClassGroup.map_fundamentalClass_eq_fundamentalClassLayer`, via
+  `coe_layerInv_apply`, NEW `SeparableClosure.galoisMap_comp_map_layerCoeffIdeleClassHom_top` /
+  `layerCohH2IdeleClassIso_wholeGroupLayerIso_map` and NEW `IdeleClassGroup.coe_inv_galoisMap_top` /
+  `coe_inv_galoisMap_of_finrank_eq_one`: `inv_{F_U/F_⊤} ∘ res = inv_{F_U/K}`, `[F_⊤ : K] = 1`), with
+  NEW `abelianizedProj_artinMap_eq_recLayerHom` the unfolding. gcft-317 can reuse (1)–(2) verbatim;
+  (3) `normResidueMulEquiv_mk` (gcft-314) and `IdeleGroup.normResidueSymbol_ofCompletion` (gcft-315,
+  taken from main at the merge: the branch had its own w = `Place.over` copy of the same name, deleted)
+  give the local symbol at `v`;
+  (4) NEW `Place.map_restrictGal_localSymbol_of_isReal`: the local symbol at a real place, read in
+  `Gal(L/K)ᵃᵇ`, is the class of `ι⁻¹ τ ι` for ANY `K`-embedding `ι : L → K_vˢᵉᵖ` — `τ ≠ 1` is complex
+  conjugation through every `K_v`-embedding `ψ : K_vˢᵉᵖ → ℂ` (NEW
+  `NumberField.InfinitePlace.Completion.apply_algEquiv_eq_conj_of_isReal`, from NEW
+  `exists_eq_algebraMap_add_algebraMap_mul`: `K_vˢᵉᵖ = K_v(√-1)`), so `ι⁻¹τι` is the conjugation of the
+  complex embedding `ψ ∘ ι`; this and `w.embedding` both extend the real embedding of `v`, hence differ
+  by `g ∈ Gal(L/K)` (Mathlib's `ComplexEmbedding.exists_comp_symm_eq_of_comp_eq`), `IsConj.comp` moves
+  the conjugation to `w`, and `G_w = {1, conj_w}` (`mem_stabilizer_mk_iff`, `IsConj.ext`,
+  `IsConj.isUnramified_mk_iff`; the sign from `IsRamified.normResidueMulEquiv_mk_eq_one_iff`).
+  The theorem's `τ` is restricted along `Place.sepClosureEmbedding (Sum.inr v)` composed with
+  `IntermediateField.val` (`absoluteGaloisEmbedding_apply`, `AlgEquiv.restrictNormal_commutes`).
+  11 new sorry-free helpers, all `-- blueprint: thm:artin-map-local` and in the node's `\lean{}`.
+
+  Elaboration findings (module docstring of Reciprocity/ArtinMap.lean): (a) equations of coercions
+  `↑(IdeleClassGroup.inv _ _ _)` checked at default transparency unfold the construction of `inv`
+  (a `refine` of the finrank-one lemma: 236 s measured) — closed `with_reducible`, as in
+  FormationModule/Basic.lean (fast); (b) equations between applications that differ only in their
+  arguments are split by `DFunLike.congr`: `(formationModule K).inv ⊤ U … = layerInv K ⊤ U …` by `rfl`
+  took 378 s, by `DFunLike.congr rfl rfl` milliseconds; the two `finiteRec` terms of
+  `map_abelianizedProj_artinMap` (implicit groups `Gal(F_U/K)` vs the defeq codomain of
+  `InfiniteGalois.normalAutEquivQuotient`) by a single `exact` 46 s (+ 15 s kernel), by
+  `DFunLike.congr rfl (DFunLike.congr rfl rfl)` under 1 s (kernel 6 s); the local analogue
+  `LocalField.map_abelianizedProj_localReciprocityMap` pays 50 s + 30 s kernel the naive way and is a
+  candidate for the same fix; (c) `Sum.inr v` has type `FinitePlace K ⊕ InfinitePlace K`, not the
+  semireducible `Place K`: `rw` at such terms fails ("motive is not type correct" at implicit
+  transparency, also `rw [IdeleClassGroup.ofCompletion]`) and instance search misses
+  `Place.liesOver_over (Sum.inr v)` and `Algebra K (SeparableClosure (Place.completion (Sum.inr v)))`:
+  the main proof is an `Eq.trans` chain with those passed explicitly (`(h := …)`,
+  `AlgHom.comp (C := SeparableClosure v.Completion)`); (d) scratch files need
+  `-DmaxSynthPendingDepth=3` (the lakefile's leanOptions) or `Module ℤ (ideleClassLayer K i)` is not
+  found. Module time 3.9 s -> 29 s (about 20 s of it the ~1.2 s synthesis of each
+  `(⊤ : OpenSubgroup G_K)`, as in the local analogue); 0 strict, soft unchanged (one `change` replaced
+  by a term), 0 own-module warnings.
+
+  Blueprint `thm:artin-map-local` (no `\leanok`, see above): `\lean{}` += the 11 helpers; statement
+  `\uses` += the carriers of the new statements (thm:finite-artin, def:global-formation-module,
+  thm:layer-coeff-iso (moved from the proof), thm:idele-class-rep-invariants, thm:idele-class-invariants,
+  def:global-inv, def:idele-class-transition, def:idele-norm-residue,
+  thm:decomposition-equiv-local-galois, thm:place-action-transitive, def:idele-class-group,
+  def:idele-class-rep, def:absolute-galois, def:infinite-place, def:formation-module, def:abstract-rec,
+  def:place, def:global-field, def:idele-galois-action, def:idele-norm-map, def:finite-place-intrinsic);
+  proof `\uses` = thm:finite-artin-local, thm:finite-artin-frobenius, thm:second-inequality-artin-schreier,
+  def:layer-inv, thm:global-inv-inf-res, thm:layer-coeff-iso-inf-res, thm:arch-galois,
+  thm:fixed-field-global, def:adele-map, def:place-action (uses walk --decl on the 12 names: every
+  hit same-node or direct); On-the-way itemize; proof paragraphs for the finite layers and the real
+  place. CFT_clean / Mathlib carriers of the new statements added to the upstream nodes:
+  def:abstract-rec += ClassFieldTheory.recLayerHom, fixedInvariantsEquiv,
+  ContinuousCohomology.profiniteAbelianization.abelianizedProj; def:formation-module +=
+  ClassFieldTheory.fundamentalClassLayer, wholeGroupLayerIso; def:infinite-place +=
+  NumberField.InfinitePlace.Completion.extensionEmbedding, extensionEmbeddingOfIsReal.
+  dashboard/upstream-suggestions.md S87 (the two NumberField.InfinitePlace.Completion lemmas,
+  Mathlib-shaped). depends_on += the owners of the new in-repo `\uses` edges (all complete).
+
+  Validation. Branch commit 7b4637d (main @ 6afdb4a + gcft-318): lake build OK, 0 own-module warnings;
+  GLOBAL-CFT GATE PASS (census 45 <= 45, AXIOM SWEEP 3352 decls / 49 sorryAx, 0 strict, pins OK);
+  dag --lean OK (1822 \leanok names); PDF 102 pages / 0 undefined / 197 overfull (= main's multiset).
+  Merged tree 8d78b34 (main @ d067d75 + gcft-318): lake build OK, 0 own-module warnings; #print axioms
+  of artinMap_ofCompletion_infinite and the 11 helpers [propext, Classical.choice, Quot.sound];
+  dag --lean OK (1846 \leanok names); uses walk: 0 real unreachable pairs (the walk's FAIL status is
+  main's: the 3 non-constant \lean names IsDecompositionField, Set.unit, Set.unitEquivUnitsInteger and
+  6 aux-cache artifacts, identical on main's content.tex); PDF 105 pages / 0 undefined / 197 overfull
+  (= main's multiset); GLOBAL-CFT GATE PASS (census 36 <= 36, AXIOM SWEEP 3370 decls / 40 sorryAx,
+  0 own-module warnings, 0 strict, pins OK).
