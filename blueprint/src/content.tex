@@ -6875,15 +6875,52 @@ vanishing, as local-cft's axiom (I) for the units transports Hilbert~90
 
 \begin{theorem}[The global invariant map and inflation, restriction]
 \label{thm:global-inv-inf-res}
-\lean{IsGlobalField.IdeleClassGroup.inv_inf, IsGlobalField.IdeleClassGroup.inv_res}
-\uses{def:global-inv, thm:global-inv-iso, thm:sum-local-inv-inf-res, thm:layer-coeff-iso-inf-res}
+\lean{IsGlobalField.IdeleClassGroup.inv_inf, IsGlobalField.IdeleClassGroup.inv_res,
+  IsGlobalField.IdeleClassGroup.exists_galoisMap_eq_map_of_isCyclic,
+  IsGlobalField.IdeleClassGroup.exists_galoisMap_eq_map}
+\leanok
+\uses{def:global-inv, def:idele-class-transition, def:idele-class-ses, def:idele-galois-action,
+  def:global-field, def:formation-module}
 For $K\subseteq K'\subseteq L\subseteq L'$ finite Galois over the relevant bases:
 $\inv_{L'/K}\circ\infl=\inv_{L/K}$ (in $\QZ$) and $\inv_{L/K'}\circ\res=[K':K]\inv_{L/K}$. (NSW (8.1.21)
-and the compatibility ``which follows from (8.1.10)''.)
+and the compatibility ``which follows from (8.1.10)''.) On the way, in Lean (in
+\texttt{IdeleClassGroup}): every $x\in H^2(L|K)$ has an id\`elic lift
+(Definition~\ref{def:global-inv}) of its inflation to some finite Galois $N\supseteq L$
+(\texttt{exists\_galoisMap\_eq\_map}); indeed to every finite Galois $N\supseteq L,M$, for $M/K$
+cyclic of degree $[L:K]$ (\texttt{exists\_galoisMap\_eq\_map\_of\_isCyclic}).
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:h2-cyclic-comparison, def:global-inv-cyclic, thm:sum-local-inv-inf-res,
+  thm:local-components-inf-res, thm:exists-cyclic-of-degree, def:approximation-mathlib,
+  thm:finite-ext-global}
 Reduce to classes inflated from cyclic layers (Theorem~\ref{thm:h2-cyclic-comparison}), where $\inv$ is
-induced from the id\`elic invariant map, and apply Theorem~\ref{thm:sum-local-inv-inf-res}.
+induced from the id\`elic invariant map (Definition~\ref{def:global-inv}), and apply
+Theorem~\ref{thm:sum-local-inv-inf-res}.
+
+\emph{In Lean} (task gcft-298). \emph{Id\`elic lifts.} For $M/K$ cyclic of degree $[L:K]$ and a
+finite Galois $N\supseteq L,M$, the inflation of $x\in H^2(L|K)$ to $N$ is that of some
+$y\in H^2(M|K)$ (Theorem~\ref{thm:h2-cyclic-comparison}), $y$ is the image of an id\`elic class $d$
+($M/K$ is cyclic, Definition~\ref{def:global-inv-cyclic}), and the inflation of $d$ to $N$ is an
+id\`elic lift of the inflation of $x$, the projection $J\to C$ commuting with inflation
+(Theorem~\ref{thm:h2-cyclic-comparison}). Such $M$ and $N$ exist, as for
+Definition~\ref{def:global-inv}: $M\subseteq\Ksep$ by Theorem~\ref{thm:exists-cyclic-of-degree} and
+$N=LM$ the compositum, $L$ embedded into $\Ksep$ by \texttt{IsSepClosed.lift}
+(Definition~\ref{def:approximation-mathlib}), a global field (Theorem~\ref{thm:finite-ext-global}).
+\emph{Inflation.} An id\`elic lift $c$ of the inflation of $\infl x\in H^2(L'|K)$ to some finite
+Galois $N\supseteq L'$ is one of the inflation of $x$, inflation being transitive
+(Theorem~\ref{thm:h2-cyclic-comparison}), so $\inv_{L'/K}(\infl x)=\inv_{N/K}(c)=\inv_{L/K}(x)$
+(Definition~\ref{def:global-inv}). \emph{Restriction.} For an id\`elic lift $c$ of the inflation of
+$x$ to some finite Galois $N\supseteq L$, the restriction of $c$ to $\Gal(N/K')$
+(Theorem~\ref{thm:local-components-inf-res}) is an id\`elic lift of the inflation of
+$\res x\in H^2(L|K')$: restriction and inflation commute with each other, both composites being the
+change-of-layer map along $K\subseteq K'\subseteq L\subseteq N$, and with the projection $J\to C$
+(Theorem~\ref{thm:h2-cyclic-comparison}). Hence
+$\inv_{L/K'}(\res x)=\inv_{N/K'}(\res c)=[K':K]\inv_{N/K}(c)=[K':K]\inv_{L/K}(x)$
+(Definition~\ref{def:global-inv}, Theorem~\ref{thm:sum-local-inv-inf-res}). Two edges of the scaffold
+are dropped, neither node being used: Theorem~\ref{thm:global-inv-iso} (the comparison with the
+id\`eles is Definition~\ref{def:global-inv}'s) and Theorem~\ref{thm:layer-coeff-iso-inf-res} (the
+change-of-layer maps are those of Definition~\ref{def:idele-class-transition}).
 \end{proof}
 
 \begin{definition}[Layer invariant maps]

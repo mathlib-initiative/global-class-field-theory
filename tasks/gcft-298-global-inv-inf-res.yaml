@@ -1,13 +1,23 @@
 schema_version: "1"
 id: gcft-298-global-inv-inf-res
 title: "Ch8 Formation module: The global invariant map and inflation, restriction"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-277-global-inv
   - gcft-278-global-inv-iso
   - gcft-262-sum-local-inv-inf-res
   - gcft-296-layer-coeff-iso-inf-res
+  - gcft-276-h2-cyclic-comparison
+  - gcft-275-global-inv-cyclic
+  - gcft-179-local-components-inf-res
+  - gcft-263-exists-cyclic-of-degree
+  - gcft-105-finite-ext-global
+  - gcft-291-idele-class-transition
+  - gcft-166-idele-class-ses
+  - gcft-162-idele-galois-action-adeles
+  - gcft-163-idele-galois-action-classes
+  - gcft-103-global-field
 summary: >
   Prove `IdeleClassGroup.inv_inf` and `IdeleClassGroup.inv_res`.
 description: |
@@ -92,4 +102,72 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 2 in 2 declaration(s).
+
+  Worker session 1 (2026-11-27, on main @ b72c472): DONE. Both sorries are filled, statements
+  untouched (headers byte-identical through `:=`, the rest of FormationModule/Basic.lean after
+  inv_res byte-identical). `#print axioms` = [propext, Classical.choice, Quot.sound], no sorryAx, for
+  inv_inf, inv_res and the two new helpers, so there is no pending-upstream trace to record (nothing
+  this task reaches is sorried; the seven proposals listed above landed at the 2026-11-23 bump).
+  Census 53 -> 51 (delta -2, the target); 0 strict, 0 soft (no change/convert/erw/set_option/
+  maxHeartbeats/local instance) added; annotations.json, upstream-suggestions.md, upstream/ untouched;
+  no dependency change needed.
+
+  Route = the blueprint sketch (NSW (8.1.20)-(8.1.21) with (8.1.10)): both squares are read on
+  idèlic lifts, inv being computed by any of them (gcft-277's coe_inv_eq_of_galoisMap_eq_map).
+  Two new anchored sorry-free helpers directly above inv_inf (-- blueprint: thm:global-inv-inf-res,
+  in the node's \lean{}):
+  - IdeleClassGroup.exists_galoisMap_eq_map_of_isCyclic: for M/K cyclic of degree [L:K] and a finite
+    Galois N ⊇ L, M, the inflation of every x ∈ H²(L|K) to N is the image of an idèlic class
+    (range_inflation_eq_of_isCyclic, NSW (8.1.20); groupCohomologyTwo_shortExact_of_isCyclic;
+    groupCohomologyFunctor_map_shortComplex_g_comp_galoisMap_apply).
+  - IdeleClassGroup.exists_galoisMap_eq_map: some finite Galois N ⊇ L carries such a lift (N = LM
+    inside Kˢᵉᵖ, the data of inv chosen afresh: exists_isCyclic_finrank_eq, IsSepClosed.lift). A
+    type-level existential with the instance witnesses bound, the precedent of gcft-274's
+    exists_isCyclic_mem_range_inflation; IsGlobalField N and FiniteDimensional L N are bound too, as
+    galoisMap needs them to typecheck (anonymous-constructor `_` does not synthesise the instance
+    witnesses that the equation does not determine: inferInstance for FiniteDimensional K N, IsGalois K N,
+    FiniteDimensional L N).
+  - inv_inf: a lift c of the inflation of inf x to N ⊇ L' (exists_galoisMap_eq_map K L') is one of
+    the inflation of x (galoisMap_comp K K L L' K N, with Algebra L N := L → L' → N), so both sides
+    are IdeleGroup.inv K N c.
+  - inv_res: for a lift c of the inflation of x to N ⊇ L, IdeleGroup.galoisMap K K' N N c lifts the
+    inflation of res x (galoisMap_comp K K' L L K' N and galoisMap_comp K K L N K' N, both = the map
+    along K ⊆ K' ⊆ L ⊆ N, plus the J → C compatibility; Algebra K' N := K' → L → N, IsGalois K' N by
+    tower_top_of_isGalois), then IdeleGroup.inv_res (NSW (8.1.10)).
+  Heartbeats (#count_heartbeats on scratch copies): exists_galoisMap_eq_map ~66k (statement 0.8k,
+  preamble to N ~18k, FiniteDimensional.right K M N ~17k of which ~15k is the `Module ↥M ↥N` search
+  through the intermediate-field instances, the cyclic helper ~12k); the other three 2.4k-4.1k. For
+  comparison gcft-277's `inv` def ~113k. Type ascriptions dropped on the compositum facts (gcft-277's
+  pattern; saves ~6k).
+
+  Blueprint thm:global-inv-inf-res: \lean{} += the two helpers; \leanok on statement and (new) proof;
+  'On the way' sentence; NSW sketch kept + 'In Lean' paragraph. \uses audited against the kernel walk
+  (scripts/blueprint_uses_walk.py --decl on the four names: every hit same-node / direct, one
+  reachable-only (IdeleGroup.inv -> def:sum-local-inv), 0 unreachable): statement \uses = the carriers
+  of the four headers, def:global-inv, def:idele-class-transition, def:idele-class-ses,
+  def:idele-galois-action, def:global-field, def:formation-module; proof \uses = thm:h2-cyclic-comparison,
+  def:global-inv-cyclic, thm:sum-local-inv-inf-res, thm:local-components-inf-res,
+  thm:exists-cyclic-of-degree, def:approximation-mathlib, thm:finite-ext-global. Two scaffold edges
+  dropped, neither node being used (said in the proof text): thm:global-inv-iso (the comparison with
+  the idèles is def:global-inv's) and thm:layer-coeff-iso-inf-res (galoisMap is anchored at
+  def:idele-class-transition). depends_on += the owners of the new in-repo edges (gcft-276, 275, 179,
+  263, 105, 291, 166, 162, 163, 103; all complete); gcft-278 and gcft-296 kept although their edges were
+  dropped (the precedent of the gcft-266 review). Module docstring: Main statements (+ the two helpers),
+  Implementation notes (the route), References (+ (8.1.10), (8.1.19)-(8.1.20)).
+
+  Observation for the reviewer and gcft-299/gcft-300 (NOT this task's code, nothing changed there):
+  FormationModule/Basic.lean takes ~2.7 min to elaborate already on main @ b72c472, and the cost is
+  def:layer-inv's `coe_layerInv_apply := rfl`: profiler on HEAD's file truncated after layerInv: 0.1 s
+  elaboration; truncated after coe_layerInv_apply: 162 s elaboration + 60 s attribute application
+  (lake env lean -Dprofiler=true). Presumably the `rfl` now unfolds gcft-277's construction of
+  IdeleClassGroup.inv (sorry-valued when the statement was scaffolded). This task adds ~3 s to the file.
+
+  Validation (worktree on main @ b72c472, main unmoved): lake build OK (11130 jobs, 0 own-module
+  warnings beyond the 49 anchored `declaration uses 'sorry'`); python3 scripts/blueprint_dag_check.py
+  --lean OK (182 \leanok nodes, 1789 \leanok names, all axiom-clean); uses walk 0 unreachable on the
+  four names (the walk's FAIL line = main's standing 6 aux-cache artifacts + 3 non-constant upstream
+  names); PDF 97 pages / 0 undefined / 198 overfull = main; bash scripts/global-cft-gate.sh on the
+  committed tree 315f949 + f973e2b: GLOBAL-CFT GATE PASS (census 51 <= 51, dashboard fresh, aggregator
+  OK, AXIOM SWEEP PASS 3307 decls / 63 sorryAx (main 65, -2), anchoring OK, naming OK, 0 own-module
+  warnings (49 anchored sorry notices), 0 strict, pins OK).
