@@ -176,3 +176,18 @@ notes: |
     warnings; `#lint in GlobalClassFieldTheory.IdealTheoretic.ArtinMapIdeals`: 0 errors in 6
     declarations (15 linters). The two remaining sorries of the module are gcft-339's
     (`artinMapIdeal_surjective`, `ker_artinMapIdeal`).
+  - Sync: merged main @ d067d75 (gcft-322-existence-kummer + its sync merge and ledger commits) as
+    08913df: conflicts only in the generated dashboard/SUMMARY.md and scripts/.sorry-baseline, both
+    regenerated / re-set on the merged tree after lake build (35 = main's 37 - this branch's 2);
+    Reciprocity/Existence.lean, TechDebt.md and the gcft-322 task file taken from main, content.tex
+    auto-merged (different nodes), no .lean conflict.
+  - Validation on the branch commit dfdf9a1 (main @ 3445860 + this task): `bash scripts/global-cft-gate.sh`
+    -> GLOBAL-CFT GATE PASS (census 36 <= 36, AXIOM SWEEP PASS 3362 decls / 40 sorryAx (main 3354 / 42),
+    0 own-module warnings, 34 sorry notices, 0 strict, pins OK).
+  - Validation on the merged tree 08913df (main @ d067d75 + this task): `lake build` green (11130 jobs,
+    0 own-module warnings); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 35 <= 35,
+    dashboard fresh, aggregator OK, AXIOM SWEEP PASS 3363 decls / 39 sorryAx, anchoring and naming OK,
+    0 own-module warnings, 33 sorry notices, 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py
+    --lean` OK (1843 \leanok names resolve, 1502 proved in-repo, axiom-clean); `#print axioms` of the four
+    names [propext, Classical.choice, Quot.sound]; `#lint` 0 errors in 6 declarations; PDF (scratch
+    copy) 105 pages / 0 undefined / 197 overfull.
