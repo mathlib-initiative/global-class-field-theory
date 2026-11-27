@@ -1,13 +1,15 @@
 schema_version: "1"
 id: gcft-275-global-inv-cyclic
 title: "Ch7 Invariant map: The invariant map of a cyclic layer: H²(G, C_L) ≃+ (1/n)ℤ/ℤ"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-273-sum-inv-zero-cyclic
   - gcft-266-sum-local-inv-surjective
   - gcft-243-second-inequality
   - gcft-254-brauer-ses
+  - gcft-166-idele-class-ses
+  - gcft-261-sum-local-inv
 summary: >
   Construct `IdeleClassGroup.invOfIsCyclic` and prove its pin `invOfIsCyclic_map_ideles`.
 description: |
@@ -96,3 +98,71 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  gcft-275 worker (2026-11-27, session 1, on `main` @ 5c8d41a): DONE.
+  `IsGlobalField.IdeleClassGroup.invOfIsCyclic` CONSTRUCTED (the sorry-valued data replaced by the
+  blueprint's explicit construction, pin taxonomy (ii) -> (i)) and its pin
+  `IsGlobalField.IdeleClassGroup.invOfIsCyclic_map_ideles` PROVED from it; both headers through `:=`
+  byte-identical to `main`'s (the module's diff against `main` is additive apart from the docstrings
+  and the two removed `sorry`s); both axiom-clean `[propext, Classical.choice, Quot.sound]`, no
+  `sorryAx` (in particular neither reaches any of the pending-upstream declarations listed above), so
+  `def:global-inv-cyclic` gets `\leanok` now.
+  Route = the blueprint sketch (NSW (8.1.15) and the paragraph after (8.1.19)):
+  - `invOfIsCyclic := AddEquiv.ofBijective φ _`, `φ` the map induced by the idèlic invariant map
+    `IsGlobalField.IdeleGroup.inv` along `g_* : H²(G, J_L) → H²(G, C_L)`
+    (`AddMonoidHom.liftOfSurjective`; no `Classical.choice` over the spec lemma — the lift is the
+    canonical induced map, and the pin is `AddMonoidHom.liftOfRightInverse_comp_apply`). Kernel
+    condition: `ker g_* = im(H²(G, Lˣ) → H²(G, J_L))` (exactness, `groupCohomologyTwo_exact`) and
+    `IdeleGroup.inv` kills that image (gcft-273's `IsGlobalField.inv_map_units_eq_zero_of_isCyclic`).
+    Bijectivity: `φ` is onto because `IdeleGroup.inv` is (gcft-266's
+    `IdeleGroup.inv_surjective_of_isCyclic`), and a surjection between finite groups of the same
+    order `n` (gcft-243's `IdeleClassGroup.natCard_groupCohomology_two_of_isCyclic`;
+    `#(1/n)ℤ/ℤ = n` by `Nat.card_zmultiples` + CFT_clean's `addOrderOf_cyclicGen`) is bijective
+    (`Function.Surjective.bijective_of_nat_card_le`).
+  - The surjectivity of `g_*`, i.e. NSW's right-exactness `H³(G, Lˣ) ≅ H¹(G, Lˣ) = 0`, is the new
+    `IsGlobalField.IdeleClassGroup.groupCohomologyTwo_shortExact_of_isCyclic` (the whole sequence
+    `0 → H²(G, Lˣ) → H²(G, J_L) → H²(G, C_L) → 0` as `ShortComplex.ShortExact`, the formal statement
+    of the node: `exact`/`mono_f` from `groupCohomologyTwo_exact`, `epi_g` from Mathlib's
+    `groupCohomology.mapShortComplex₃_exact` with `H³(G, Lˣ) = 0`), for downstream use too (gcft-276
+    needs to lift classes of `H²(Gal(M/K), C_M)` to the idèles; gcft-279's middle exactness).
+  - `H³(G, Lˣ) = 0` is the new Mathlib-only
+    `groupCohomology.isZero_groupCohomology_ofAlgebraAutOnUnits_of_odd` (`Hⁱ(Aut(E/F), Eˣ) = 0` for
+    every odd `i`, `E / F` finite with cyclic automorphism group, not necessarily Galois): Mathlib's
+    `Rep.FiniteCyclicGroup.groupCohomologyIsoOdd` (all odd degrees are the same homology of the
+    periodic resolution) + Hilbert 90 (`groupCohomology.H1ofAutOnUnitsUnique`). Deviation from the
+    scaffold's anticipated route, recorded in the blueprint: CFT_clean's Tate periodicity
+    (`groupCohomology.tateCohomology_periodic_iso`, `def:herbrand`) works too (it was my first
+    draft, compiled and axiom-clean) but needs `Ĥⁿ = Hⁿ` and `Fintype` juggling and would tie the
+    lemma to CFT_clean; the Mathlib route keeps it Mathlib-PR-ready. Filed as
+    `dashboard/upstream-suggestions.md` S82 (import-minimal `module` probe over Mathlib's
+    `GroupCohomology.Hilbert90` + `GroupCohomology.FiniteCyclic` alone: 0 warnings, axiom-clean;
+    `exact?` fails under `import Mathlib`; no M-number — the reviewer's to assign).
+  2 new anchored, sorry-free, axiom-clean helpers directly above their user, both in the node's
+  `\lean{}` with `-- blueprint: def:global-inv-cyclic`. Census 68 -> 66 (target −2 met); 0 strict,
+  0 soft added (`InvariantMap.Basic` had none).
+  Blueprint: `def:global-inv-cyclic` `\leanok` on statement and proof; `\lean{}` += the 2 helpers;
+  statement `\uses` += `def:idele-class-ses` (`shortComplex` in the new statements,
+  `shortComplex_shortExact`), `def:sum-local-inv` (`IdeleGroup.inv` in the pin and the def body),
+  `def:formation-module` (`cyclicTarget`, `addOrderOf_cyclicGen` in the def body) — they were
+  reachable-only before; statement `\uses` -= `def:herbrand` (no CFT_clean periodicity constant is
+  used; the periodicity used is Mathlib's, in `def:galois-units-rep`); an "On the way" sentence and
+  an In-Lean paragraph. `def:galois-units-rep` (Mathlib toolkit, `\leanok`) `\lean{}` +=
+  `groupCohomology.mapShortComplex₃_exact`, `Rep.FiniteCyclicGroup.groupCohomologyIsoOdd`, prose
+  extended. `depends_on` += the owners of the new in-repo edges, gcft-166 (`def:idele-class-ses`)
+  and gcft-261 (`def:sum-local-inv`), both complete (`def:formation-module`, `def:galois-units-rep`
+  are upstream `\leanok`, no task). Module docstring: Main statements (+ the 2 helpers),
+  Implementation notes (the construction; `inv` still sorry-valued), References (+ (1.7.1),
+  (6.2.1)).
+  Validation (on HEAD = `main` @ 5c8d41a + this task's commits): `lake build` OK (11130 jobs; 0
+  own-module warnings, 61 `declaration uses sorry` notices); `#print axioms` of the 4 names =
+  [propext, Classical.choice, Quot.sound]; `#lint in GlobalClassFieldTheory.InvariantMap.Basic`: 0
+  errors in 9 declarations (15 linters); `python3 scripts/blueprint_uses_walk.py --decl` on the 4
+  names: every project constant same-node / direct / reachable-only, 0 unreachable, and the
+  `--deep` walk has no finding on `def:global-inv-cyclic` (the walk's global FAIL is pre-existing:
+  the 3 non-constant `\lean{}` names `IsDecompositionField`, `Set.unit`, `Set.unitEquivUnitsInteger`
+  and 6 aux-cache artifacts, as on `main`); `python3 scripts/blueprint_dag_check.py` OK and
+  `--lean` OK (175 `\leanok` nodes, 1722 names resolve, 321 upstream + 1401 in-repo, axiom-clean);
+  blueprint PDF (latexmk, print.tex) 93 pages, 0 undefined references, 198 overfull boxes (= main's
+  198); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 66 <= 66, dashboard fresh
+  (66), aggregator OK, AXIOM SWEEP PASS 3190 decls / 77 sorryAx, anchoring OK, naming lint OK, 0
+  own-module warnings, 0 strict sites, pins OK).
