@@ -83,7 +83,13 @@ corollaries.
 * `Rat.normResidueSymbol_eq_one_cyclotomic`, `Padic.normResidueMulEquiv_cyclotomic`: corollaries.
   The first is read off `Rat.inv_map_units_eq_zero` through
   `IsGlobalField.char_normResidueSymbol_eq_inv_units` (`χ((a, L/ℚ)) = inv(ā ∪ δχ)`), the
-  characters separating the points of `Gal(L/ℚ)ᵃᵇ`.
+  characters separating the points of `Gal(L/ℚ)ᵃᵇ`. The second is read off the first for
+  `ℚ(ζ_{p^r})` at a place `w ∣ p`: `IsCyclotomicExtension.Rat.map_restrictGal_localSymbol_natCast`
+  (the local symbol of `n` prime to `p` is `σ_n⁻¹`),
+  `IsGlobalField.Place.map_restrictGal_localSymbol_inl` (at a finite place `w ∣ v` it is
+  local-cft's symbol of `L_w / K_v`) and
+  `LocalField.map_galoisRestrictHom_normResidueMulEquiv` (norm residue symbols in towers, NSW
+  (3.1.8) Remark 5), which carries it to an abstract `ℚ_p(ζ_{p^r}) ≅ ℚ(ζ_{p^r})_w`.
 
 ## Implementation notes
 
@@ -131,7 +137,12 @@ and an applied `LocalField.normResidueMulEquiv` makes it unfold the latter (seco
 For the same reason the instances of the local computation are introduced by a term-mode `haveI`,
 so that they appear in the proof term exactly as in these lemmas, and the unramifiedness of
 `L_w / K_v` is stated with its type in the current context before it is passed to
-`LocalField.normResidueMulEquiv_unramified`.
+`LocalField.normResidueMulEquiv_unramified`. The ramified symbols of `ℚ_p(ζ_{p^r})/ℚ_p` are computed
+at a variable place `v` of `ℚ`, with `ℚ(ζ_{p^r})_w` an extension of `K_v` through `w ∣ v`
+(`IsGlobalField.Place.map_restrictGal_localSymbol_inl`), and never at `w|_ℚ`: built in the
+concrete context `K = ℚ`, the restriction `w|_ℚ` carries another algebraicity proof (through
+`Rat.nontrivial`) than in the generic unfolding lemmas, and the kernel compares the two inside
+every instance argument of `LocalField.normResidueMulEquiv` (about 12 s for one equation).
 
 The cup-product formula NSW (8.1.11) is proved place by place, as in NSW: both sides are finite
 sums over the places `v` (`IsGlobalField.IdeleGroup.hasFiniteMulSupport_localSymbol`,
@@ -184,7 +195,7 @@ is compatible with inflation (`IsGlobalField.inv_galoisUnitsMap_inf`).
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., I §5, (1.5.3),
-  (7.2.11), (7.2.12), (7.2.17), (8.1.10), (8.1.11), (8.1.14), (8.1.15), (8.1.26)
+  (3.1.8), (7.2.11), (7.2.12), (7.2.17), (8.1.10), (8.1.11), (8.1.14), (8.1.15), (8.1.26)
 
 ## Tags
 
@@ -4091,14 +4102,149 @@ theorem Rat.normResidueSymbol_eq_one_cyclotomic (n : ℕ) [NeZero n] (L : Type) 
   rw [ofMul_one, map_zero]
   exact hχ
 
+/-- **Norm residue symbols in towers**: for finite Galois extensions `E / F` and `E' / F` of a
+nonarchimedean local field with `F ⊆ E ⊆ E'`, the norm residue symbol `(x, E/F)` of `x ∈ Fˣ` is the
+image of `(x, E'/F)` under the restriction `Gal(E'/F)ᵃᵇ → Gal(E/F)ᵃᵇ`. (NSW (3.1.8), Remark 5, for
+local-cft's class formation: `rec_{G/U}` is `rec_{G/V}` followed by `(G/V)ᵃᵇ → (G/U)ᵃᵇ`. For an
+isomorphism `E ≃ E'` over `F` it is the invariance of the symbol under isomorphisms of extensions.)
+
+The characters of `Gal(E/F)` separate the points of `Gal(E/F)ᵃᵇ` (local-cft's
+`TateCohomology.eq_of_hOneQModZIsoHom_apply_eq`). On a character `χ` both sides are
+`inv_{E/F}(x ∪ δχ)`: by NSW (7.2.12) (`LocalField.char_normResidueMulEquiv_eq_inv_cup`) the left
+side is `inv_{E'/F}(x ∪ δ(inf χ))`, where `δ(inf χ) = inf(δχ)` (CFT_clean's
+`TateCohomology.hTwoZIsoHOneQModZ_naturality`), `x ∪ inf(δχ) = inf(x ∪ δχ)`
+(`groupCohomology.galoisUnitsMap_map_intHomOfInvariant`) and `inv_{E'/F} ∘ inf = inv_{E/F}`
+(local-cft's `LocalField.inv_inf`). (A local-cft dependency-change candidate, next to
+`LocalField.normResidueMulEquiv_unramified`, recorded in `dashboard/upstream-suggestions.md`;
+nothing is filed and nothing is sorried on it.) -/
+-- blueprint: thm:local-symbol-cyclotomic
+theorem LocalField.map_galoisRestrictHom_normResidueMulEquiv (F E E' : Type) [Field F]
+    [ValuativeRel F] [TopologicalSpace F] [IsNonarchimedeanLocalField F] [Field E] [Field E']
+    [Algebra F E] [Algebra F E'] [Algebra E E'] [IsScalarTower F E E'] [FiniteDimensional F E]
+    [IsGalois F E] [FiniteDimensional F E'] [IsGalois F E'] (x : Fˣ) :
+    Group.Abelianization.map (groupCohomology.galoisRestrictHom F F E E')
+        (LocalField.normResidueMulEquiv F E' (QuotientGroup.mk x)) =
+      LocalField.normResidueMulEquiv F E (QuotientGroup.mk x) := by
+  -- `x`, read in `(Eˣ)^{Gal(E/F)}` and in `(E'ˣ)^{Gal(E'/F)}`
+  let a : (Rep.ofAlgebraAutOnUnits F E).ρ.invariants :=
+    ⟨Additive.ofMul (Units.map (algebraMap F E : F →* E) x),
+      fun σ ↦ Additive.toMul.injective <| Units.ext <| σ.commutes _⟩
+  let b : (Rep.ofAlgebraAutOnUnits F E').ρ.invariants :=
+    ⟨Additive.ofMul (Units.map (algebraMap F E' : F →* E') x),
+      fun σ ↦ Additive.toMul.injective <| Units.ext <| σ.commutes _⟩
+  have hab : (b : Rep.ofAlgebraAutOnUnits F E') = Additive.ofMul (Units.map
+      (algebraMap E E' : E →* E') (Additive.toMul (a : Rep.ofAlgebraAutOnUnits F E))) :=
+    Additive.toMul.injective (Units.ext (IsScalarTower.algebraMap_apply F E E' _))
+  refine Additive.ofMul.injective (TateCohomology.eq_of_hOneQModZIsoHom_apply_eq fun χ ↦ ?_)
+  -- `χ`, read on `Gal(E'/F)ᵃᵇ` through the restriction, is its inflation `inf χ`
+  have hres := congrArg (fun f ↦ f.hom χ (Additive.ofMul
+    (LocalField.normResidueMulEquiv F E' (QuotientGroup.mk x))))
+    (hOneQModZIsoHom_naturality (groupCohomology.galoisRestrictHom F F E E'))
+  -- `inf(δχ) = δ(inf χ)`
+  have hδ : (hTwoZIsoHOneQModZ Gal(E/F)).inv ≫
+      hTwoZInduced (groupCohomology.galoisRestrictHom F F E E') =
+      hOneQZInduced (groupCohomology.galoisRestrictHom F F E E') ≫
+        (hTwoZIsoHOneQModZ Gal(E'/F)).inv := by
+    rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
+    exact (hTwoZIsoHOneQModZ_naturality _).symm
+  have hδχ : (hTwoZInduced (groupCohomology.galoisRestrictHom F F E E')).hom
+      ((hTwoZIsoHOneQModZ Gal(E/F)).inv.hom χ) =
+      (hTwoZIsoHOneQModZ Gal(E'/F)).inv.hom
+        ((hOneQZInduced (groupCohomology.galoisRestrictHom F F E E')).hom χ) :=
+    congrArg (fun f ↦ f.hom χ) hδ
+  -- NSW (7.2.12) for `E' / F` and `E / F`, inflation of the cup class, `inv ∘ inf = inv`
+  refine hres.trans ((LocalField.char_normResidueMulEquiv_eq_inv_cup F E' x b rfl _).trans ?_)
+  rw [LocalField.char_normResidueMulEquiv_eq_inv_cup F E x a rfl χ, ← LocalField.inv_inf F E E',
+    groupCohomology.galoisUnitsMap_map_intHomOfInvariant F E E' a b hab, hδχ]
+  rfl
+
+namespace IsGlobalField.Place
+
+variable {K L : Type} [Field K] [Field L] [Algebra K L]
+
+/-- **The local symbol at a finite place `w ∣ v`, through local-cft**: read in `Gal(L/K)ᵃᵇ`, the
+local symbol `(x, L_w/K_v)` (`Place.localSymbol`) is local-cft's `LocalField.normResidueMulEquiv`
+of `L_w / K_v`, for the algebra `K_v → L_w` of `w ∣ v` (`FinitePlace.instAlgebraCompletion`),
+followed by the restriction `Gal(L_w/K_v) → Gal(L/K)`. After `v := w|_K` both sides unfold by
+`localSymbol_comap` and `localSymbolComap_inl_apply`. (NSW (7.2.11); bookkeeping.)
+
+The statement keeps a variable place `v`, so that a user's `K_v` is not replaced by the
+completion at `w|_K`: built in a concrete context (`K = ℚ`, where `Nontrivial ℚ` is
+`Rat.nontrivial`), the restriction `w|_K` carries another algebraicity proof than in the generic
+unfolding lemmas, and the kernel compares the two inside every instance argument of
+`LocalField.normResidueMulEquiv` (seconds per check). Inside the proof the instance arguments are
+first replaced by those of the unfolding lemmas. -/
+-- blueprint: thm:local-symbol-cyclotomic
+theorem map_restrictGal_localSymbol_inl [IsGlobalField K] [FiniteDimensional K L]
+    [IsGalois K L] (v : FinitePlace K) (w : FinitePlace L) [w.LiesOver v]
+    [Place.LiesOver (Sum.inl w : Place L) (.inl v)] [IsGalois v.completion w.completion]
+    (x : (v.completion)ˣ) :
+    Group.Abelianization.map (restrictGal (.inl v) (.inl w)) (localSymbol (.inl v) (.inl w) x) =
+      Group.Abelianization.map (groupCohomology.galoisRestrictHom K v.completion L w.completion)
+        (LocalField.normResidueMulEquiv v.completion w.completion (QuotientGroup.mk x)) := by
+  obtain rfl : v = w.comap K := (Subtype.ext ‹w.LiesOver v›.comap_eq).symm
+  -- the instance arguments of the unfolding lemmas
+  obtain rfl : ‹w.LiesOver (w.comap K)› = FinitePlace.liesOver_comap w := rfl
+  obtain rfl : ‹Place.LiesOver (Sum.inl w : Place L) (.inl (w.comap K))› = liesOver_comap _ := rfl
+  obtain rfl : ‹IsGalois (w.comap K).completion w.completion› =
+    FinitePlace.isGalois_completion K w := rfl
+  -- the restriction `Gal(L_w/K_v) → Gal(L/K)` is `τ ↦ τ|_L`
+  have hf : restrictGal (.inl (w.comap K)) (.inl w) (h := liesOver_comap _) =
+      groupCohomology.galoisRestrictHom K (w.comap K).completion L w.completion :=
+    MonoidHom.ext fun _ ↦ rfl
+  rw [hf]
+  exact congrArg _ ((DFunLike.congr_fun (localSymbol_comap (K := K) (.inl w)) x).trans
+    (localSymbolComap_inl_apply K w x))
+
+end IsGlobalField.Place
+
+namespace IsCyclotomicExtension.Rat
+
+open IsGlobalField
+
+variable {ℓ₀ r : ℕ} [hℓ₀ : Fact ℓ₀.Prime] (F : Type) [Field F] [NumberField F]
+  [hF : IsCyclotomicExtension {ℓ₀ ^ r} ℚ F] [IsGalois ℚ F]
+
+include hF in
+/-- For `F = ℚ(ζ_{ℓ₀^r})` and a positive integer `n` prime to `ℓ₀`, the local symbol of `n` at a
+place `w ∣ ℓ₀`, read in `Gal(F/ℚ)`, is `σ_n⁻¹`: the reciprocity law gives `(n, F/ℚ) = 1`
+(`Rat.normResidueSymbol_eq_one_cyclotomic`), the local symbols away from `ℓ₀` multiply to `σ_n`
+(`normResidueSymbol_natCast`), and the symbol at `ℓ₀` does not depend on the place `w ∣ ℓ₀`
+(`map_restrictGal_localSymbol_eq`). (NSW (8.1.15) proof, case `k = ℚ`, read backwards: there the
+ramified symbol at `ℓ₀` is the input of the reciprocity law.) -/
+-- blueprint: thm:local-symbol-cyclotomic
+theorem map_restrictGal_localSymbol_natCast (𝔭₀ : HeightOneSpectrum ℤ)
+    (h𝔭₀ : (ℓ₀ : ℤ) ∈ 𝔭₀.asIdeal) (v₀ : Place ℚ) (hv₀ : v₀ = .inl (𝔭₀.toFinitePlace ℚ))
+    (w : Place F) [w.LiesOver v₀] (n : ℕ) (hn : n.Coprime ℓ₀) (hn0 : (n : ℚ) ≠ 0) :
+    Group.Abelianization.map (Place.restrictGal v₀ w)
+        (Place.localSymbol v₀ w (IdeleGroup.component ℚ v₀
+          (IdeleGroup.unitEmbedding ℚ (Units.mk0 (n : ℚ) hn0)))) =
+      (Group.Abelianization.of ((galEquivZMod (ℓ₀ ^ r) F).symm
+        (ZMod.unitOfCoprime n (Nat.Coprime.pow_right r hn))))⁻¹ := by
+  have h := normResidueSymbol_natCast (r := r) F 𝔭₀ h𝔭₀ v₀ hv₀ n hn hn0
+  rw [Rat.normResidueSymbol_eq_one_cyclotomic (ℓ₀ ^ r) F] at h
+  rw [map_restrictGal_localSymbol_eq _ v₀ w (Place.over F v₀)]
+  exact eq_inv_of_mul_eq_one_right h.symm
+
+end IsCyclotomicExtension.Rat
+
+open IsGlobalField in
 /-- **Ramified cyclotomic local symbols**: let `v` be the finite place of `ℚ` above the prime `p`
 and `L = ℚ_p(ζ_{p^r})`. The local norm residue isomorphism of `L / ℚ_p` sends a unit `u ∈ ℤ_pˣ` to
 `σ_{u⁻¹}` (`σ_{u⁻¹} ζ = ζ^k` on `μ_{p^r}` for `k u ≡ 1 mod p^r`) and `p` to `1`. (An input of NSW
 (8.1.15) for `k = ℚ`, deferred there to a Lubin–Tate computation that local-cft does not contain.
-Here, following task gcft-267, it is a corollary of the global law: for `u ∈ ℤ_pˣ` take a positive
-integer `a ≡ u mod p^r`; `Padic.mem_range_norm_cyclotomic_iff` gives `(u, ·) = (a, ·)` and
-`p = N(1 - ζ)`, and `Rat.normResidueSymbol_eq_one_cyclotomic` gives
-`(a, ·) = (∏_{ℓ ≠ p} σ_ℓ^{v_ℓ(a)})⁻¹ = σ_{a⁻¹}`.) -/
+Here, following task gcft-267, it is a corollary of the global law.)
+
+`p = N(1 - ζ)` is a norm (`Padic.mem_range_norm_cyclotomic_iff`). For `r ≥ 1` the integer `k` is
+prime to `p` (`σ ζ = ζ ^ k` is a primitive `p^r`-th root of unity) and `k u ∈ 1 + p^rℤ_p` is a
+norm, so `(u, L/ℚ_p) = (k, L/ℚ_p)⁻¹`. The global field `F = ℚ(ζ_{p^r})` has a place `w ∣ p` with
+`F_w ≅ L` over `ℚ_p` (`IsCyclotomicExtension.completion`); `σ` transported to `F_w` is `τ`,
+`τ|_F = σ_k`, and by the reciprocity law for `F / ℚ` the local symbol of `k` at `w`, read in
+`Gal(F/ℚ)`, is `σ_k⁻¹` (`IsCyclotomicExtension.Rat.map_restrictGal_localSymbol_natCast`, Frobenius
+values at the primes `ℓ ≠ p`, `k > 0` at `∞`). As `Gal(F_w/ℚ_p)` restricts injectively to `F`
+(`F` is dense in `F_w`), `(k, F_w/ℚ_p) = τ⁻¹`, and the symbol of `L` is its restriction
+(`LocalField.map_galoisRestrictHom_normResidueMulEquiv`): `(k, L/ℚ_p) = σ⁻¹`. Deviation from the
+blueprint sketch: `k` itself replaces an integer `a ≡ u mod p^r`. -/
 -- blueprint: thm:local-symbol-cyclotomic
 theorem Padic.normResidueMulEquiv_cyclotomic (p : ℕ) [Fact p.Prime] (r : ℕ)
     (v : IsGlobalField.FinitePlace ℚ) (hv : v.val.valuation (p : ℚ) < 1) (L : Type) [Field L]
@@ -4110,8 +4256,145 @@ theorem Padic.normResidueMulEquiv_cyclotomic (p : ℕ) [Fact p.Prime] (r : ℕ)
           LocalField.normResidueMulEquiv v.completion L (QuotientGroup.mk u) =
             Group.Abelianization.of σ) ∧
       ∀ π : (v.completion)ˣ, (π : v.completion) = p →
-        LocalField.normResidueMulEquiv v.completion L (QuotientGroup.mk π) = 1 :=
-  sorry
+        LocalField.normResidueMulEquiv v.completion L (QuotientGroup.mk π) = 1 := by
+  refine ⟨fun u hu k hk σ hσ ↦ ?_, fun π hπ ↦ ?_⟩
+  swap
+  · -- `p = N(1 - ζ)` is a norm
+    rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff,
+      Padic.mem_range_norm_cyclotomic_iff p r v hv L]
+    exact ⟨1, 1, one_mem _, by simp, by simp [hπ]⟩
+  have hp : p.Prime := Fact.out
+  have : NeZero (p ^ r) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  rcases Nat.eq_zero_or_pos r with rfl | hr
+  · -- `r = 0`: `L = ℚ_p`, the Galois group is trivial
+    have : IsCyclotomicExtension {1} v.completion L := by
+      simpa using ‹IsCyclotomicExtension {p ^ 0} v.completion L›
+    have hbot := IsCyclotomicExtension.singleton_one v.completion L
+    have : Subsingleton Gal(L/v.completion) := ⟨fun σ₁ σ₂ ↦ AlgEquiv.ext fun x ↦ by
+      obtain ⟨c, rfl⟩ := Algebra.mem_bot.1 (hbot ▸ Algebra.mem_top : x ∈ (⊥ : Subalgebra _ L))
+      rw [AlgEquiv.commutes, AlgEquiv.commutes]⟩
+    obtain ⟨τ, hτ⟩ := QuotientGroup.mk_surjective
+      (LocalField.normResidueMulEquiv v.completion L (QuotientGroup.mk u))
+    rw [← hτ]
+    exact congrArg Group.Abelianization.of (Subsingleton.elim τ σ)
+  -- `r ≥ 1`: `k` is prime to `p`, `σ` sending a primitive `p^r`-th root of unity `ζ` to `ζ ^ k`
+  have hζ := IsCyclotomicExtension.zeta_spec (p ^ r) v.completion L
+  have hkp : k.Coprime (p ^ r) := by
+    have h1 := hζ.map_of_injective σ.injective
+    rw [hσ _ hζ.pow_eq_one] at h1
+    exact (hζ.pow_iff_coprime (pow_pos hp.pos r) k).1 h1
+  have hkp' : k.Coprime p := Nat.Coprime.coprime_dvd_right (dvd_pow_self p hr.ne') hkp
+  have hk0 : (k : ℚ) ≠ 0 := by
+    refine Nat.cast_ne_zero.2 fun h ↦ hp.one_lt.ne' ?_
+    rw [h, Nat.coprime_zero_left] at hkp'
+    exact hkp'
+  -- `v` is the place of `(p) ⊆ ℤ`
+  obtain ⟨𝔭, h𝔭v⟩ := HeightOneSpectrum.exists_toFinitePlace_eq (R := ℤ) v (fun r ↦ by simp)
+  have h𝔭 : (p : ℤ) ∈ 𝔭.asIdeal := by
+    have h1 : 𝔭.valuation ℚ (p : ℚ) < 1 := by
+      rw [← h𝔭v, HeightOneSpectrum.coe_toFinitePlace,
+        HeightOneSpectrum.valuationSubringAtPrime_eq_valuationSubring] at hv
+      exact ((Valuation.isEquiv_valuation_valuationSubring _).lt_one_iff_lt_one).2 hv
+    rw [← HeightOneSpectrum.valuation_lt_one_iff_mem (K := ℚ)]
+    simpa using h1
+  -- `k` as a unit of `𝒪_v`
+  set k' : (v.completion)ˣ :=
+    Units.map (algebraMap ℚ v.completion : ℚ →* v.completion) (Units.mk0 (k : ℚ) hk0)
+  have hk'val : (k' : v.completion) = k := by simp [k']
+  have hk'unit : k' ∈ v.integers.toSubring.toSubmonoid.units := by
+    have hk𝔭 : (k : ℤ) ∉ 𝔭.asIdeal := by
+      rw [HeightOneSpectrum.Rat.asIdeal_eq_span_of_mem 𝔭 hp h𝔭, Ideal.mem_span_singleton,
+        Int.natCast_dvd_natCast]
+      exact fun h ↦ hp.one_lt.ne' (Nat.Coprime.eq_one_of_dvd hkp'.symm h)
+    obtain ⟨-, h2⟩ := HeightOneSpectrum.Rat.mem_toFinitePlace_of_not_mem 𝔭 hk𝔭
+    rw [h𝔭v] at h2
+    rw [Submonoid.mem_units_iff]
+    refine ⟨(FinitePlace.algebraMap_mem_integers_iff v _).2 (by simp), ?_⟩
+    rw [← map_inv]
+    exact (FinitePlace.algebraMap_mem_integers_iff v _).2 (by simpa using h2)
+  -- `k u ∈ 1 + p^r 𝒪_v` is a norm: `(u, L/ℚ_p) = (k, L/ℚ_p)⁻¹`
+  have hnorm : k' * u ∈ (Units.map (Algebra.norm v.completion : L →* v.completion)).range :=
+    (Padic.mem_range_norm_cyclotomic_iff p r v hv L _).2
+      ⟨0, k' * u, Subgroup.mul_mem _ hk'unit hu, by rwa [Units.val_mul, hk'val], by simp⟩
+  have hinv : LocalField.normResidueMulEquiv v.completion L (QuotientGroup.mk u) =
+      (LocalField.normResidueMulEquiv v.completion L (QuotientGroup.mk k'))⁻¹ :=
+    eq_inv_of_mul_eq_one_right (by
+      rw [← map_mul, ← QuotientGroup.mk_mul, MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff]
+      exact hnorm)
+  rw [hinv]
+  -- the global cyclotomic field `F = ℚ(ζ_{p^r})` and a place `w ∣ v`
+  obtain ⟨F, _, _, _⟩ : ∃ (F : Type) (_ : Field F) (_ : NumberField F),
+      IsCyclotomicExtension {p ^ r} ℚ F :=
+    ⟨CyclotomicField (p ^ r) ℚ, inferInstance, inferInstance,
+      CyclotomicField.isCyclotomicExtension (p ^ r) ℚ⟩
+  have : IsGalois ℚ F := IsCyclotomicExtension.isGalois {p ^ r} ℚ F
+  have : IsMulCommutative Gal(F/ℚ) := ⟨⟨fun a b ↦
+    (IsCyclotomicExtension.Rat.galEquivZMod (p ^ r) F).injective (by
+      rw [map_mul, map_mul, mul_comm])⟩⟩
+  obtain ⟨w, hw⟩ := FinitePlace.exists_comap_eq (L := F) v
+  have : w.LiesOver v := ⟨congrArg Subtype.val hw⟩
+  have : Place.LiesOver (Sum.inl w : Place F) (.inl v) := ⟨congrArg Sum.inl hw⟩
+  have : IsGalois v.completion w.completion :=
+    let := FinitePlace.algebraOfLiesOver v w
+    HeightOneSpectrum.adicCompletion.isGalois_of_liesOver ℚ F v.toHeightOneSpectrum
+      w.toHeightOneSpectrum
+  -- `L ≅ F_w` over `ℚ_p`: both are `ℚ_p(ζ_{p^r})` (`IsCyclotomicExtension.completion`)
+  have : IsCyclotomicExtension {p ^ r} v.completion w.completion :=
+    IsCyclotomicExtension.completion v w
+  let e : L ≃ₐ[v.completion] w.completion :=
+    IsCyclotomicExtension.algEquiv {p ^ r} _ L w.completion
+  let : Algebra L w.completion := e.toRingHom.toAlgebra
+  have : IsScalarTower v.completion L w.completion :=
+    .of_algebraMap_eq fun x ↦ (e.commutes x).symm
+  -- `σ`, transported to `F_w`: `τ ζ = ζ ^ k` on the `p^r`-th roots of unity of `F_w`
+  set τ := AlgEquiv.autCongr e σ with hτdef
+  have hτ (ζ : w.completion) (h1 : ζ ^ (p ^ r) = 1) : τ ζ = ζ ^ k := by
+    rw [hτdef, AlgEquiv.autCongr_apply, AlgEquiv.trans_apply, AlgEquiv.trans_apply,
+      hσ _ (by rw [← map_pow, h1, map_one]), map_pow, AlgEquiv.apply_symm_apply]
+  -- the restriction of `τ` to `L` is `σ`
+  have hρ : groupCohomology.galoisRestrictHom v.completion v.completion L w.completion τ = σ := by
+    refine AlgEquiv.ext fun y ↦ e.injective ?_
+    have h1 := AlgEquiv.restrictNormal_commutes (τ.restrictScalars v.completion) L y
+    rw [AlgEquiv.restrictScalars_apply] at h1
+    refine h1.trans ?_
+    rw [hτdef, AlgEquiv.autCongr_apply, AlgEquiv.trans_apply, AlgEquiv.trans_apply]
+    exact congrArg (fun z ↦ e (σ z)) (e.symm_apply_apply y)
+  -- the restriction of `τ` to `F` is `σ_k`
+  set ζF := IsCyclotomicExtension.zeta (p ^ r) ℚ F
+  have hζF : IsPrimitiveRoot ζF (p ^ r) := IsCyclotomicExtension.zeta_spec (p ^ r) ℚ F
+  have hres : groupCohomology.galoisRestrictHom ℚ v.completion F w.completion τ =
+      (IsCyclotomicExtension.Rat.galEquivZMod (p ^ r) F).symm (ZMod.unitOfCoprime k hkp) := by
+    rw [MulEquiv.eq_symm_apply]
+    refine Units.ext ((IsCyclotomicExtension.Rat.coe_galEquivZMod_eq_of_apply_eq_pow F _ k
+      ((algebraMap F w.completion).injective ?_)).trans (ZMod.coe_unitOfCoprime k hkp).symm)
+    rw [map_pow]
+    refine (AlgEquiv.restrictNormal_commutes (τ.restrictScalars ℚ) F ζF).trans ?_
+    exact hτ _ (by rw [← map_pow, hζF.pow_eq_one, map_one])
+  -- the restriction to `F` is injective: `F` is dense in `F_w`
+  have hinj : Function.Injective
+      (groupCohomology.galoisRestrictHom ℚ v.completion F w.completion) := by
+    refine (injective_iff_map_eq_one _).2 fun τ' hτ' ↦ AlgEquiv.ext <| congrFun <|
+      (HeightOneSpectrum.denseRange_algebraMap F w.toHeightOneSpectrum).equalizer
+        (FinitePlace.continuous_algEquiv_completion τ') continuous_id (funext fun x ↦ ?_)
+    have h1 := AlgEquiv.restrictNormal_commutes (τ'.restrictScalars ℚ) F x
+    have h2 : (τ'.restrictScalars ℚ).restrictNormal F = 1 := hτ'
+    rw [h2, AlgEquiv.one_apply, AlgEquiv.restrictScalars_apply] at h1
+    exact h1.symm
+  -- the global law: the local symbol of `k` at `w`, read in `Gal(F/ℚ)`, is `σ_k⁻¹`
+  have hD := IsCyclotomicExtension.Rat.map_restrictGal_localSymbol_natCast (r := r) F 𝔭 h𝔭
+    (.inl v) (congrArg Sum.inl h𝔭v.symm) (.inl w) k hkp' hk0
+  have hk'eq : IdeleGroup.component ℚ (.inl v)
+      (IdeleGroup.unitEmbedding ℚ (Units.mk0 (k : ℚ) hk0)) = k' :=
+    IdeleGroup.component_unitEmbedding _ _
+  rw [hk'eq, Place.map_restrictGal_localSymbol_inl] at hD
+  -- so `(k, F_w/ℚ_p) = τ⁻¹`
+  have hglob : LocalField.normResidueMulEquiv v.completion w.completion
+      (QuotientGroup.mk k') = (Group.Abelianization.of τ)⁻¹ := by
+    refine Group.Abelianization.map_injective_of_injective _ hinj (hD.trans ?_)
+    rw [map_inv, Group.Abelianization.map_of, hres]
+  -- the symbol of `L` is the restriction of that of `F_w`
+  rw [← LocalField.map_galoisRestrictHom_normResidueMulEquiv v.completion L w.completion k',
+    hglob, map_inv, Group.Abelianization.map_of, hρ, inv_inv]
 
 /-! ### The reciprocity law for cyclic extensions -/
 

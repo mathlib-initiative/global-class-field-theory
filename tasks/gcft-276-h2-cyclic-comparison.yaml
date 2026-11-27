@@ -128,7 +128,8 @@ notes: |
     exists_map_eq_of_forall_smul_eq, restrictScalars_smul), and along Gal(E/F) ≅ H with C_E → C_E (the
     identity, map_comp + injectivity). It follows local-cft's PRIVATE units core
     groupCohomology.injective_galoisUnitsMap_two_and_range_eq_ker line by line (~100 lines): recorded
-    as the local-cft CANDIDATE S83 in dashboard/upstream-suggestions.md (a coefficient-generic form
+    as the local-cft CANDIDATE S84 (S83 until the merge with main @ 5f27284, where gcft-271 had taken
+    S83) in dashboard/upstream-suggestions.md (a coefficient-generic form
     would serve both; NOT built, nothing filed, nothing sorried on it — the S72/S81 precedent).
   - IsGlobalField.IdeleGroup.galoisMap_comp, IdeleClassGroup.galoisMap_comp: functoriality of the
     change-of-layer maps (the idèle / idèle-class analogues of local-cft's galoisUnitsMap_comp).
@@ -179,3 +180,14 @@ notes: |
   pre-existing: 3 \lean{} names that are not constants — IsDecompositionField, Set.unit,
   Set.unitEquivUnitsInteger — and 6 aux-cache artifacts; --deep: no pair involving this node);
   PDF 94 pages / 0 undefined references / 198 overfull (= main's 198; main 93 pages).
+
+  Sync with main @ 5f27284 (gcft-271-local-symbol-cyclotomic-upstream + its ledger commit, merged
+  after this branch was cut at a427bb2): conflicts only in bookkeeping — dashboard/SUMMARY.md and
+  scripts/.sorry-baseline regenerated on the merged tree (census 63 = main's 64 − 1), and
+  dashboard/upstream-suggestions.md, where both sides had added an S83 row: main's (gcft-271, norm
+  residue symbols in towers) kept, this task's renumbered S84 (row and section; the commits 6839f8e /
+  bf39f81 say "S83" and mean S84). Reciprocity.lean, content.tex, TechDebt.md and the gcft-271 task file
+  auto-merged. Merged-tree validation: lake build OK, 0 own-module warnings; blueprint_dag_check --lean
+  OK (178 \leanok nodes, 1741 \leanok names); uses walk --decl on the 7 names: 0 unreachable; PDF 95
+  pages / 0 undefined / 198 overfull (= main's 198); GLOBAL-CFT GATE on the merge commit: see the
+  final_result of this session (run after the commit, as the gate requires a committed dashboard).

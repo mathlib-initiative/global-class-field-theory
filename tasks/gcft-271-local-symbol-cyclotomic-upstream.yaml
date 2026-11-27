@@ -1,13 +1,21 @@
 schema_version: "1"
 id: gcft-271-local-symbol-cyclotomic-upstream
 title: "Ch7 Invariant map: Ramified cyclotomic local symbols (corollary of the global law; no dependency change)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-272-reciprocity-cyclotomic-rat
   - gcft-282-cyclotomic-norm-group
   - gcft-150-frobenius-compare
   - gcft-267-sum-inv-zero-assessment
+  - gcft-268-idele-norm-residue
+  - gcft-143-local-extension-dedekind
+  - gcft-144-local-extension-places
+  - gcft-148-decomposition-equiv-local-galois
+  - gcft-283-sum-inv-zero-rat
+  - gcft-269-idele-norm-residue-cup
+  - gcft-146-decomposition-restrict
+  - gcft-142-place-action-transitive
 summary: >
   Prove `Padic.normResidueMulEquiv_cyclotomic` (u ↦ σ_{u⁻¹}, p ↦ 1 on ℚ_p(ζ_{p^r})/ℚ_p) in this
   repository, as a corollary of the reciprocity law for ℚ(ζ_{p^r})/ℚ and the cyclotomic norm groups.
@@ -126,3 +134,61 @@ notes: |
   number reserved: upstream/local-cft/0004-cyclotomic-local-symbol/. No worker session yet.
   gcft-267 (2026-11-22): re-scoped from "dependency change (local-cft), research level" to an in-repo
   corollary of the reciprocity law (route of `rem:lean-conventions` F); no proposal 0004 is filed.
+  gcft-271 worker (2026-11-27, on `main` @ `027aff4`): DONE. `Padic.normResidueMulEquiv_cyclotomic`
+  PROVED (statement untouched, header byte-identical through `:=`); `#print axioms` of it and of
+  its three new helpers: `[propext, Classical.choice, Quot.sound]`, no `sorryAx`. Census 67 -> 66.
+  0 strict, 0 soft added (no change/convert/erw/set_option; the module's one soft `change` is
+  gcft-283's). 0 own-module warnings; `#lint in GlobalClassFieldTheory.InvariantMap.Reciprocity`:
+  the 3 pre-existing `unusedArguments` findings only, none on the new declarations.
+  Route (the blueprint sketch, with one deviation): `p = N(1 - ζ)`
+  (`Padic.mem_range_norm_cyclotomic_iff`). For `u`: the `k` of the statement replaces the integer
+  `a ≡ u mod p^r` of the sketch. For `r ≥ 1`, `k` is prime to `p` (`σ ζ = ζ ^ k` is a primitive
+  `p^r`-th root of unity, `IsPrimitiveRoot.pow_iff_coprime`) and `k u ∈ 1 + p^rℤ_p` is a norm, so
+  `(u, L/ℚ_p) = (k, L/ℚ_p)⁻¹`; `r = 0` is trivial (`L = ℚ_p`). The global field `F = ℚ(ζ_{p^r})`
+  (`CyclotomicField`, abstracted by an existential so that its `ℚ`-algebra is the `NumberField` one)
+  has a place `w ∣ v`; `L ≃ F_w` over `ℚ_p` (`IsCyclotomicExtension.completion`, `.algEquiv`);
+  `σ` transported to `F_w` is `τ`, `τ|_F = σ_k` and `τ|_L = σ`; the reciprocity law for `F/ℚ`
+  gives the local symbol of `k` at `w`, read in `Gal(F/ℚ)`, as `σ_k⁻¹`; restriction
+  `Gal(F_w/ℚ_p) → Gal(F/ℚ)` is injective (density of `F`), so `(k, F_w/ℚ_p) = τ⁻¹`, and the symbol
+  of `L` is its restriction: `(k, L/ℚ_p) = σ⁻¹`. Three new anchored sorry-free helpers, directly
+  above the user, in the node's `\lean{}` (`-- blueprint: thm:local-symbol-cyclotomic`):
+  `LocalField.map_galoisRestrictHom_normResidueMulEquiv` (norm residue symbols in towers, NSW (3.1.8)
+  Remark 5: characters + NSW (7.2.12) `LocalField.char_normResidueMulEquiv_eq_inv_cup` + inflation of
+  cup classes `groupCohomology.galoisUnitsMap_map_intHomOfInvariant` + CFT_clean's
+  `hTwoZIsoHOneQModZ_naturality` + local-cft's `inv_inf`; a local-cft dependency-change CANDIDATE,
+  recorded as `dashboard/upstream-suggestions.md` **S83** (S82 on the branch; S83 since the
+  worker's merge with `main` @ `a427bb2`, where gcft-275 had meanwhile taken S82), nothing filed,
+  nothing sorried on it),
+  `IsGlobalField.Place.map_restrictGal_localSymbol_inl` (at a finite place `w ∣ v` for a VARIABLE
+  `v`, the local symbol read in `Gal(L/K)` is local-cft's symbol of `L_w/K_v` + restriction) and
+  `IsCyclotomicExtension.Rat.map_restrictGal_localSymbol_natCast` (`normResidueSymbol_natCast` +
+  `Rat.normResidueSymbol_eq_one_cyclotomic` + `map_restrictGal_localSymbol_eq`).
+  Kernel-performance finding (recorded in the module docstring and in the docstring of
+  `map_restrictGal_localSymbol_inl`): substituting `v := w|_ℚ` makes the kernel compare the
+  restriction `w|_ℚ` built in the concrete context (algebraicity proof through `Rat.nontrivial`)
+  with the one of the generic unfolding lemmas `localSymbol_comap` / `localSymbolComap_inl_apply`
+  (through the generic `Nontrivial K`) inside every instance argument of
+  `LocalField.normResidueMulEquiv` — 12-40 s of type checking for the declaration; stated at a
+  variable `v` with `[w.LiesOver v]`, the proof never substitutes in the user's context, and the
+  module builds in 14 s (13 s before). Blueprint: `thm:local-symbol-cyclotomic` `\leanok` on the
+  statement and the proof, `\lean{}` += the three helpers, statement `\uses` += def:idele-norm-residue,
+  def:local-extension, thm:decomposition-equiv-local-galois, def:units-layer-bridge (carriers of
+  the helpers' statements), proof `\uses` += thm:sum-inv-zero-rat, thm:idele-norm-residue-cup,
+  def:local-inv, thm:decomposition-restrict, thm:place-action-transitive; sketch: the tower
+  functoriality paragraph + an In-Lean paragraph. `blueprint_uses_walk.py --decl` on the four names:
+  0 unreachable (every hit same-node, direct or reachable-only; the walk's global FAIL is the
+  pre-existing non-constant names `IsDecompositionField`, `Set.unit`, `Set.unitEquivUnitsInteger`
+  and 6 aux-cache artifacts, none on this node). depends_on += the owners of the new edges
+  (gcft-268, 143, 144, 148, 283, 269, 146, 142; all complete; def:units-layer-bridge and
+  def:local-inv are `\leanok` upstream nodes). The pending-upstream declarations listed above are
+  not reached (`#print axioms` has no `sorryAx`). Validation: `lake build` green, 0 own-module
+  warnings; GLOBAL-CFT GATE PASS (census 66 <= 66, AXIOM SWEEP 3187 decls / 77 sorryAx, 0 strict,
+  pins OK); `blueprint_dag_check.py --lean` OK (176 `\leanok` nodes, 1721 names); blueprint PDF
+  94 pages, 0 undefined references, 198 overfull boxes (= main's 198).
+  Sync with `main` @ `a427bb2` (gcft-275-global-inv-cyclic + its notes and ledger commits):
+  conflicts only in the bookkeeping — `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`
+  regenerated on the merged tree (census 64 = 67 − 2 (gcft-275) − 1 (this task)), and
+  `dashboard/upstream-suggestions.md`, where both sides had added an S82 row: main's kept, this
+  task's renumbered **S83**. Merged-tree validation: GLOBAL-CFT GATE PASS (census 64 <= 64, AXIOM
+  SWEEP 3193 decls / 75 sorryAx, 0 own-module warnings, 0 strict, pins OK);
+  `blueprint_dag_check.py --lean` OK (1727 `\leanok` names).
