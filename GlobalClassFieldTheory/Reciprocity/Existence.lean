@@ -55,6 +55,17 @@ of `K'` inside `K'ˢᵉᵖ` is finite separable over `K`, so it embeds into `Kˢ
 `IsSepClosed.lift`), and the norm group of the normal closure of its image lies in
 `N_{K'/K}(N_{L/K'} C_L)` by transitivity of the norm (`IsGlobalField.IdeleClassGroup.norm_norm`).
 
+The Kummer step `containsNormSubgroup_of_index_prime_of_hasEnoughRootsOfUnity` is the argument of
+the proof of NSW (8.2.1)(vi) (`(C_K)^ℓ Ū_K^S` is the norm group of `K((𝒪_Sˣ)^{1/ℓ})`): the
+preimage of `H` in `J_K` contains Chevalley's subgroup `E_S = ∏_{v ∈ S} K_vˣᵖ × ∏_{v ∉ S} 𝒪_vˣ`
+for `S` large (`IsGlobalField.IdeleGroup.exists_finset_forall_mem_of_isOpen`), and
+`N_{T/K} C_T = Kˣ E_S / Kˣ` for `T = K((K_Sˣ)^{1/p})`: `⊇` and `[C_K : Kˣ E_S / Kˣ] ∣ p^s` are
+the count of the Kummer case of the second inequality
+(`IsGlobalField.IdeleClassGroup.index_le_of_kummer`,
+`IsGlobalField.IdeleGroup.index_sup_mul_index_range_powMonoidHom_dvd_relIndex`), and
+`[C_K : N_{T/K} C_T] = [T : K] = p^s` is finite reciprocity for the abelian `T / K`
+(`IsGlobalField.IdeleClassGroup.normResidueMulEquiv`).
+
 The Artin–Schreier step `containsNormSubgroup_of_index_eq_charP` is the global form of local-cft's
 `LocalField.containsNormSubgroup_of_index_eq_charP`, with the duality of the count of the
 Artin–Schreier case of the second inequality
@@ -163,13 +174,137 @@ theorem containsNormSubgroup_of_forall_index_prime
 
 /-- **Existence, Kummer step**: for `p ≠ char K` prime with `μ_p ⊆ K`, an open subgroup `H ≤ C_K` of
 index `p` contains the norm group of a Kummer extension `K(Δ^{1/p})` (the norm group of
-`K((K_Sˣ)^{1/p})` is `Kˣ E_S / Kˣ`). (Proof of NSW (8.1.24), not in NSW; NSW (8.2.1)(vi) proof.) -/
+`K((K_Sˣ)^{1/p})` is `Kˣ E_S / Kˣ`). (Proof of NSW (8.1.24), not in NSW; NSW (8.2.1)(vi) proof.)
+
+The preimage `H'` of `H` in `J_K` is an open subgroup of index `p` containing `Kˣ` and the `p`-th
+powers; it is cut out, on the idèles which are units at every place, by the components at a finite
+set `I` of places (`IdeleGroup.exists_finset_forall_mem_of_isOpen`). Take `S ⊇ I` as in
+Chevalley's setting (`IsChevalleySet`: a set given by `exists_isChevalleySet`, enlarged by `I`).
+Then `E_S = ∏_{v ∈ S} K_vˣᵖ × ∏_{v ∉ S} 𝒪_vˣ ≤ H'` (`IdeleGroup.chevalleySubgroup`): for `x ∈ E_S`
+write `x_v = z_vᵖ` at the places `v ∈ S` and let `y` be the idèle with components `z_v` at `S` and
+`1` elsewhere; `x y⁻ᵖ` is a unit idèle whose components at the places of `I ⊆ S` are `1`, so
+`x = (x y⁻ᵖ) yᵖ ∈ H'`. For `T = K((K_Sˣ)^{1/p})` (`chevalleyField`), finite abelian over `K` by
+Kummer theory (`Field.isAbelianGalois_kummerExtension`), `E_S ⊆ N_{T/K} J_T`
+(`IdeleClassGroup.index_le_of_kummer`), so `M = Kˣ E_S / Kˣ ≤ N_{T/K} C_T`. Its index
+`[C_K : M] = [J_K : Kˣ E_S]` divides `p^s`, as `[J_K : Kˣ E_S] · [K_Sˣ : K_Sˣᵖ]` divides
+`[J_{K,S} : E_S] = p^{2s}` (`IdeleGroup.index_sup_mul_index_range_powMonoidHom_dvd_relIndex`, with
+`K_Sˣ ∩ E_S = K_Sˣᵖ` by `sUnits_inf_chevalleySubgroup`, `[K_Sˣ : K_Sˣᵖ] = p^s` by
+`index_range_powMonoidHom_sUnits` and `IdeleGroup.index_chevalleySubgroup`), while
+`[C_K : N_{T/K} C_T] = #Gal(T/K)ᵃᵇ = [T : K] = p^s` by finite reciprocity
+(`IdeleClassGroup.normResidueMulEquiv`, `Gal(T/K)` being abelian; `finrank_chevalleyField`). So
+`N_{T/K} C_T = M ≤ H`. Of the index of `M` only its divisibility into `p^s` is used. -/
 -- blueprint: thm:existence-kummer
 theorem containsNormSubgroup_of_index_prime_of_hasEnoughRootsOfUnity (p : ℕ) [Fact p.Prime]
     [HasEnoughRootsOfUnity K p] (hp : (p : K) ≠ 0) (H : Subgroup (IdeleClassGroup K))
     (hH : IsOpen (H : Set (IdeleClassGroup K))) (hHp : H.index = p) :
-    ContainsNormSubgroup K H :=
-  sorry
+    ContainsNormSubgroup K H := by
+  classical
+  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
+  -- `H'`: the preimage of `H` in `J_K`, an open subgroup of index `p` containing `Kˣ`
+  set A := IdeleGroup.principalSubgroup K
+  set H' := H.comap (QuotientGroup.mk' A)
+  have hH' : IsOpen (H' : Set (IdeleGroup K)) := hH.preimage QuotientGroup.continuous_mk
+  have hH'p : H'.index = p := by
+    rw [Subgroup.index_comap_of_surjective _ (QuotientGroup.mk'_surjective A), hHp]
+  have hAH' : A ≤ H' := fun x hx ↦ by
+    rw [Subgroup.mem_comap, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff x).2 hx]
+    exact one_mem H
+  -- `H'` contains the `p`-th powers, and is cut out on the unit idèles by the components at a
+  -- finite set `I` of places
+  have hpow (x : IdeleGroup K) : x ^ p ∈ H' := hH'p ▸ H'.pow_index_mem x
+  obtain ⟨I, hI⟩ := IdeleGroup.exists_finset_forall_mem_of_isOpen hH'
+  -- a set `S ⊇ I` of places as in Chevalley's setting
+  obtain ⟨S₀, hS₀, -⟩ := exists_isChevalleySet hp 1
+  set S := S₀ ∪ I
+  have hS : IsChevalleySet K S p :=
+    ⟨hS₀.infinitePlaces_subset.trans (Finset.coe_subset.2 Finset.subset_union_left),
+      hS₀.nonempty.mono Finset.subset_union_left,
+      fun v hv ↦ Finset.mem_union_left (α := Place K) _ (hS₀.mem_of_valuation_lt_one v hv),
+      eq_top_iff.2 (hS₀.sup_sIdeles_eq_top ▸
+        sup_le_sup_left (IdeleGroup.sIdeles_mono K Finset.subset_union_left) _)⟩
+  -- `E_S = ∏_{v ∈ S} K_vˣᵖ × ∏_{v ∉ S} 𝒪_vˣ ≤ H'`
+  set E := IdeleGroup.chevalleySubgroup K S p
+  have hEH' : E ≤ H' := by
+    intro x hx
+    obtain ⟨hxp, hxS⟩ := Subgroup.mem_inf.1 hx
+    -- `x_v = z_vᵖ` at the places `v ∈ S`
+    have hz (v : Place K) : ∃ z : (v.completion)ˣ, v ∈ S → IdeleGroup.component K v x = z ^ p := by
+      by_cases hv : v ∈ S
+      · obtain ⟨z, hz⟩ := Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hxp v) hv
+        exact ⟨z, fun _ ↦ hz.symm⟩
+      · exact ⟨1, fun h ↦ absurd h hv⟩
+    choose z hz using hz
+    -- `y`: the idèle with components `z_v` at the places `v ∈ S` and `1` elsewhere
+    set y : IdeleGroup K := ∏ v ∈ S, IdeleGroup.ofCompletion K v (z v)
+    have hy (u : Place K) : IdeleGroup.component K u y = if u ∈ S then z u else 1 := by
+      rw [map_prod]
+      split_ifs with hu
+      · rw [Finset.prod_eq_single_of_mem u hu fun v _ hvu ↦
+          IdeleGroup.component_ofCompletion_of_ne (Ne.symm hvu) _,
+          IdeleGroup.component_ofCompletion_self]
+      · exact Finset.prod_eq_one fun v hv ↦
+          IdeleGroup.component_ofCompletion_of_ne (fun h : u = v ↦ hu (h ▸ hv)) _
+    -- `x y⁻ᵖ` has component `1` at the places of `S` and `x_v` elsewhere
+    have hcomp (u : Place K) : IdeleGroup.component K u (x * (y ^ p)⁻¹) =
+        if u ∈ S then 1 else IdeleGroup.component K u x := by
+      rw [map_mul, map_inv, map_pow, hy]
+      split_ifs with hu
+      · rw [hz u hu, mul_inv_cancel]
+      · rw [one_pow, inv_one, mul_one]
+    -- so it is a unit idèle with trivial components at the places of `I ⊆ S`: it lies in `H'`
+    have h1 : x * (y ^ p)⁻¹ ∈ H' := by
+      refine hI _ (Subgroup.mem_iInf.2 fun u ↦ Subgroup.mem_iInf.2 fun _ ↦ ?_) fun v hv ↦ ?_
+      · rw [Subgroup.mem_comap, hcomp]
+        split_ifs with hu
+        · exact one_mem _
+        · exact Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hxS u) hu
+      · have hvS : v ∈ S := Finset.subset_union_right hv
+        simp only [hcomp, hvS, ↓reduceIte, map_one, one_mem]
+    simpa using mul_mem h1 (hpow y)
+  -- `T = K((K_Sˣ)^{1/p})` is finite abelian over `K`
+  have hfin : ((powMonoidHom p : Kˣ →* Kˣ).range.subgroupOf
+      (sUnits K S ⊔ (powMonoidHom p).range)).FiniteIndex := ⟨by
+    rw [index_range_powMonoidHom_subgroupOf_sUnits_sup K p S hS.infinitePlaces_subset hS.nonempty]
+    exact pow_ne_zero _ (NeZero.ne p)⟩
+  obtain ⟨hTfd, hTgal⟩ := Field.isGalois_kummerExtension K (SeparableClosure K)
+    (sUnits K S ⊔ (powMonoidHom p : Kˣ →* Kˣ).range) p hp le_sup_right hfin
+  set T := chevalleyField K S p
+  have : FiniteDimensional K T := hTfd
+  have : IsGalois K T := hTgal
+  have : IsAbelianGalois K T :=
+    (Field.isAbelianGalois_kummerExtension K (SeparableClosure K) _ p hp le_sup_right hfin).1
+  have := IsGlobalField.of_finiteDimensional K T
+  -- `[C_K : N_{T/K} C_T] = [T : K] = p^s`: finite reciprocity, `Gal(T/K)` being abelian
+  set N := (IdeleClassGroup.norm K T).range
+  have hN : N.index = p ^ S.card := by
+    rw [← finrank_chevalleyField K p hp S hS, ← IsGalois.card_aut_eq_finrank, Subgroup.index,
+      Nat.card_congr (IdeleClassGroup.normResidueMulEquiv (K := K) T).toEquiv]
+    open scoped IsMulCommutative in
+    exact (Nat.card_congr (Group.Abelianization.equivOfComm (H := Gal(T/K))).toEquiv).symm
+  have : N.FiniteIndex := ⟨hN ▸ pow_ne_zero _ (NeZero.ne p)⟩
+  -- `M = Kˣ E_S / Kˣ` lies in `N_{T/K} C_T`, as `E_S ⊆ N_{T/K} J_T`
+  set M := (A ⊔ E).map (QuotientGroup.mk' A)
+  have hMN : M ≤ N := by
+    rintro _ ⟨x, hx, rfl⟩
+    obtain ⟨a, ha, e, he, rfl⟩ := Subgroup.mem_sup.1 hx
+    obtain ⟨γ, hγ⟩ := (IdeleClassGroup.index_le_of_kummer K p hp S hS).1 he
+    refine ⟨QuotientGroup.mk γ, ?_⟩
+    rw [IdeleClassGroup.norm, QuotientGroup.map_mk, hγ, QuotientGroup.mk'_apply, mul_comm,
+      QuotientGroup.mk_mul_of_mem e ha]
+  -- `[C_K : M] = [J_K : Kˣ E_S]` divides `p^s`: `[J_K : Kˣ E_S] · p^s ∣ [J_{K,S} : E_S] = p^{2s}`
+  have hM : M.index ∣ p ^ S.card := by
+    have h := IdeleGroup.index_sup_mul_index_range_powMonoidHom_dvd_relIndex K p S
+      hS.sup_sIdeles_eq_top (E := E) inf_le_right (sUnits_inf_chevalleySubgroup K p hp S hS)
+    rw [index_range_powMonoidHom_sUnits K p S hS.infinitePlaces_subset hS.nonempty,
+      Subgroup.relIndex, IdeleGroup.index_chevalleySubgroup K p hp S hS, two_mul, pow_add] at h
+    rw [Subgroup.index_map_eq _ (QuotientGroup.mk'_surjective A)
+      (by rw [QuotientGroup.ker_mk']; exact le_sup_left)]
+    exact Nat.dvd_of_mul_dvd_mul_right (pow_pos (NeZero.pos p) _) h
+  -- so `N_{T/K} C_T = M ≤ H`
+  have hNH : N ≤ H := by
+    rw [← Subgroup.eq_of_index_dvd_index hMN (hN ▸ hM)]
+    exact Subgroup.map_le_iff_le_comap.2 (sup_le hAH' hEH')
+  exact ⟨T, inferInstance, hNH⟩
 
 variable {K} in
 /-- **An open subgroup of `J_K` containing the `p`-th powers contains `E`**: for a global field `K`
