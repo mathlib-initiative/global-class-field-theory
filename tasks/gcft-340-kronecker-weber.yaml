@@ -191,3 +191,7 @@ notes: |
     unanchored hits on the 24 names (the walk's overall FAIL is pre-existing: `IsDecompositionField`,
     `Set.unit`, `Set.unitEquivUnitsInteger` are not constants, plus 6 aux-cache artifacts); PDF 108
     pages / 0 undefined / 196 overfull (= main's); strict debt 0, soft `change` 9 (unchanged).
+  - Gate on the branch commit f05d8eb (main @ fd26c04 is its parent, so no sync merge was needed):
+    `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 26 <= 26, AXIOM SWEEP PASS 3412
+    project decls / 28 sorryAx, aggregator OK, anchoring OK, naming lint OK, 0 own-module warnings,
+    0 strict sites, pins OK).
