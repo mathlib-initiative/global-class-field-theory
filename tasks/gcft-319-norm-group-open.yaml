@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-319-norm-group-open
 title: "Ch9 Reciprocity/existence: Norm groups are open of finite index (NSW (8.1.24), (8.2.1))"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-313-finite-artin
@@ -9,6 +9,15 @@ depends_on:
   - gcft-171-local-units-unramified-trivial
   - gcft-119-idele-topology-homeomorph
   - gcft-121-idele-topology-discrete
+  - gcft-103-global-field
+  - gcft-105-finite-ext-global
+  - gcft-181-idele-norm-image
+  - gcft-229-frobenius-generate
+  - gcft-127-s-ideles
+  - gcft-122-idele-norm
+  - gcft-176-idele-cohomology
+  - gcft-142-place-action-transitive
+  - gcft-238-second-inequality-kummer
 summary: >
   Prove `IdeleClassGroup.isOpen_range_norm` and `IdeleClassGroup.finiteIndex_range_norm`.
 description: |
@@ -96,4 +105,64 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 2 in 2 declaration(s).
+
+  Worker session (2026-11-27): DONE. `IsGlobalField.IdeleClassGroup.isOpen_range_norm` and
+  `IsGlobalField.IdeleClassGroup.finiteIndex_range_norm` PROVED (statements untouched, headers
+  byte-identical through `:=`; the scaffold docstrings kept, a proof paragraph appended);
+  `#print axioms` = [propext, Classical.choice, Quot.sound] for both and for the two new helpers, no
+  sorryAx (no pending-upstream declaration is reached: the gateway instance and the Tate/Herbrand
+  items landed with the 2026-11-23 pin bump; `normResidueMulEquiv`, `Place.isOpen_range_unitsMap_norm`,
+  `mem_range_norm_of_forall`, `exists_mem_units_norm_eq_of_notMem_infiniteOrRamifiedPlaces`,
+  `range_norm_le_of_algHom` all axiom-clean, checked). Census 50 -> 48; 0 strict, 0 soft added
+  (no `change`/`convert`, no `set_option`, no `erw`).
+
+  Route = the blueprint sketch, through the Galois closure for BOTH halves. Two new anchored
+  sorry-free helpers (`-- blueprint: thm:norm-group-open`, both in the node's \lean{}), directly
+  above their users:
+  - `IdeleGroup.isOpen_range_norm` (L/K finite Galois): N_{L/K} J_L is open in J_K. For
+    S = S_∞ ∪ Ram(L/K) (`infiniteOrRamifiedPlaces`), the idèles which are units outside S and local
+    norms at the chosen places `Place.over L v`, v ∈ S, form an open neighbourhood W of 1
+    (`isOpen_sIdeles`, `Place.isOpen_range_unitsMap_norm` from gcft-229, `continuous_component`,
+    `isOpen_biInter_finset`); W consists of idèlic norms (`mem_range_norm_of_forall`; at v ∉ S units
+    are norms of units, `exists_mem_units_norm_eq_of_notMem_infiniteOrRamifiedPlaces`, i.e. local-cft's
+    `IsUnramified.norm_units_surjective`); `Subgroup.isOpen_of_mem_nhds`.
+  - `IdeleClassGroup.exists_isGalois_range_norm_le` (L/K finite separable): ∃ M : IntermediateField K
+    Kˢᵉᵖ finite Galois with N_{M/K} C_M ≤ N_{L/K} C_L — M = normalClosure K L Kˢᵉᵖ through
+    `IsSepClosed.lift` (the `ContainsNormSubgroup.of_comap_norm` construction), then
+    `range_norm_le_of_algHom` (gcft-238). Stated with the instance witnesses bound, the shape of
+    `ContainsNormSubgroup`.
+  `finiteIndex_range_norm`: `Finite (C_K ⧸ N_{M/K} C_M)` from `normResidueMulEquiv M` (gcft-313,
+  NSW (8.1.23)), `Subgroup.finiteIndex_of_finite_quotient`, `Subgroup.finiteIndex_of_le`.
+  `isOpen_range_norm`: N_{M/K} C_M ⊇ mk '' N_{M/K} J_M, open by `QuotientGroup.isOpenMap_coe`
+  (contains 1), so N_{M/K} C_M is open and `Subgroup.isOpen_mono`. Deviation from the sketch
+  (recorded in the docstring and the blueprint proof): the open group ∏_S N(M_wˣ) × ∏ 𝒪_vˣ is that of
+  the Galois closure, the norm criterion (thm:idele-norm-image) and the local openness
+  (thm:frobenius-generate) being stated for Galois extensions.
+  Heartbeats (`#count_heartbeats`, scratch under -DmaxSynthPendingDepth=3): 2 053 / 19 511 / 4 424 /
+  9 082 (IdeleGroup.isOpen_range_norm / exists_isGalois_range_norm_le / isOpen_range_norm /
+  finiteIndex_range_norm); module builds in 2.5 s. `#lint in GlobalClassFieldTheory.Reciprocity.NormGroups`:
+  0 errors in 8 declarations. Scratch note: `normResidueMulEquiv M`'s `Mul (C_K ⧸ …)` instance is
+  found only under the lakefile's maxSynthPendingDepth = 3 (Part II note), as the build does.
+
+  Blueprint thm:norm-group-open: \lean{} += the two helpers; \leanok on statement and proof;
+  `\uses` audited against the kernel walk (`blueprint_uses_walk.py --decl` on the 4 names: every hit
+  same-node or direct): statement \uses = the header carriers {def:idele-norm-map,
+  def:idele-class-group, def:global-field, thm:finite-ext-global}; thm:finite-artin MOVED to the
+  proof; the unused scaffold edges thm:local-units-unramified-trivial and thm:idele-topology DROPPED
+  (the unramified local input is consumed through thm:idele-norm-image; the topology of C_K is
+  def:idele-class-group's + Mathlib's, nothing of thm:idele-topology is reached; the proof text still
+  cites thm:local-units-unramified-trivial); proof \uses{thm:finite-artin, thm:second-inequality-kummer,
+  thm:idele-norm-image, thm:frobenius-generate, thm:idele-cohomology, thm:place-action-transitive,
+  def:s-ideles, def:idele-norm, def:place}. Statement text += "On the way" itemize (the two helpers);
+  proof += "In Lean" itemize + the deviation. depends_on += the owners of the new in-repo \uses edges
+  (gcft-103, 105, 181, 229, 127, 122, 176, 142, 238; all complete, checked; def:idele-class-group and
+  def:place own no task); gcft-171 / 119 / 121 kept although their edges were dropped.
+  Validation: `lake build` green (0 own-module warnings, 46 `declaration uses sorry` notices);
+  `python3 dashboard/generate.py` (48 sorries, 13 files, strict 0); `python3 scripts/sorry_census.py
+  --set-baseline` 48; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS on the committed tree
+  (census 48 <= 48, AXIOM SWEEP 3331 decls / 60 sorryAx (main 3329 / 62: +2 helpers, −2 sorryAx), 0
+  own-module warnings, 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (184
+  \leanok nodes, 1804 \leanok names resolve, axiom-clean; to-prove 39); uses walk (reviewer + deep):
+  no pair involving thm:norm-group-open, the global FAIL is main's standing 3 non-constant \lean{}
+  names + aux-cache artifacts; PDF (latexmk print.tex) 98 pages / 0 undefined / 197 overfull (= main).
