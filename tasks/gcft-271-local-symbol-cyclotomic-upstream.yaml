@@ -179,4 +179,7 @@ notes: |
   and 6 aux-cache artifacts, none on this node). depends_on += the owners of the new edges
   (gcft-268, 143, 144, 148, 283, 269, 146, 142; all complete; def:units-layer-bridge and
   def:local-inv are `\leanok` upstream nodes). The pending-upstream declarations listed above are
-  not reached (`#print axioms` has no `sorryAx`).
+  not reached (`#print axioms` has no `sorryAx`). Validation: `lake build` green, 0 own-module
+  warnings; GLOBAL-CFT GATE PASS (census 66 <= 66, AXIOM SWEEP 3187 decls / 77 sorryAx, 0 strict,
+  pins OK); `blueprint_dag_check.py --lean` OK (176 `\leanok` nodes, 1721 names); blueprint PDF
+  94 pages, 0 undefined references, 198 overfull boxes (= main's 198).
