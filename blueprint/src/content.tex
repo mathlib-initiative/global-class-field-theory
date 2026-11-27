@@ -7248,12 +7248,52 @@ $\inv(\bar c)=\inv_{L/K}(c)$); characters separate points of $\Gal(L/K)^{\ab}$.
 
 \begin{theorem}[Frobenius elements]
 \label{thm:finite-artin-frobenius}
-\lean{IsGlobalField.IdeleClassGroup.normResidueMulEquiv_uniformizer}
-\uses{thm:finite-artin-local, thm:frobenius-compare, def:local-reciprocity}
+\lean{IsGlobalField.IdeleClassGroup.normResidueMulEquiv_uniformizer,
+  IsGlobalField.IdeleGroup.normResidueSymbol_ofCompletion, IsGlobalField.Place.map_restrictGal_localSymbol_eq}
+\leanok
+\uses{thm:finite-artin, thm:frobenius-compare, def:idele-norm-residue, def:idele-class-group,
+  def:global-ramification, def:local-field, thm:place-action-transitive}
 For $L/K$ abelian and $v$ a finite place unramified in $L$, a uniformiser $\pi_v\in K_v^\times\subseteq C_K$
 maps to $\Frob_w$ (which depends only on $v$). (NSW VIII~\S3 and (8.1.26): the sign of the Frobenius;
-Remark~\ref{rem:lean-conventions}, item 10.)
+Remark~\ref{rem:lean-conventions}, item 10.) On the way, in Lean:
+\begin{itemize}
+\item \texttt{Place.map\_restrictGal\_localSymbol\_eq}: for $x\in K_v^\times$ the image of the local
+  symbol $(x,L_w/K_v)$ in $\Gal(L/K)^{\ab}$ does not depend on the place $w\mid v$;
+\item \texttt{IdeleGroup.normResidueSymbol\_ofCompletion}: the id\`elic symbol of $\iota_vx\in J_K$
+  ($x$ at $v$, $1$ elsewhere) is $(x,L_w/K_v)$ mapped into $\Gal(L/K)^{\ab}$, for every $w\mid v$.
+\end{itemize}
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:finite-artin-local, thm:reciprocity-constant-field, thm:sum-inv-zero-rat,
+  thm:local-components-inf-res, thm:idele-invariants, def:local-reciprocity}
+The class of $\pi_v$ is the class of the id\`ele $\iota_v\pi_v$, whose global symbol is its id\`elic
+symbol $\prod_u((\iota_v\pi_v)_u,L_{w_u}/K_u)$ (Theorem~\ref{thm:finite-artin-local}); every factor at
+$u\ne v$ is a symbol of $1$, and the factor at $v$ is $(\pi_v,L_w/K_v)$ mapped into $\Gal(L/K)^{\ab}$.
+As $v$ is unramified in $L$, $L_w/K_v$ is unramified, so $(\pi_v,L_w/K_v)$ is the Frobenius of $L_w/K_v$
+to the power $v(\pi_v)=1$ (local-cft's unramified normalisation, Definition~\ref{def:local-reciprocity}),
+which restricts to $\Frob_w$ (Theorem~\ref{thm:frobenius-compare}).
+
+\emph{In Lean}:
+\begin{itemize}
+\item \texttt{Place.map\_restrictGal\_localSymbol\_eq} (not in NSW, which writes
+  $(\alpha_\mathfrak p,K_\mathfrak P|k_\mathfrak p)$ for one prime $\mathfrak P\mid\mathfrak p$: bookkeeping
+  for the place over $v$ that the id\`elic symbol chooses, Definition~\ref{def:idele-norm-residue}): the
+  characters $\chi$ of $\Gal(L/K)$ separate the points of $\Gal(L/K)^{\ab}$
+  (Definition~\ref{def:local-reciprocity}); $\chi$ of the image of $(x,L_w/K_v)$ is the local invariant
+  at $w$ of $\alpha\cup\delta\chi$ for the id\`ele $\alpha=\iota_vx$, read in $J_L^G$
+  (Theorems~\ref{thm:sum-inv-zero-rat} and~\ref{thm:idele-invariants}), and the local invariants of a
+  class at the places over $v$ agree (Theorem~\ref{thm:local-components-inf-res});
+\item \texttt{IdeleGroup.normResidueSymbol\_ofCompletion}: the finite product is its factor at $v$, the
+  components of $\iota_vx$ at $u\ne v$ being $1$ (Definition~\ref{def:idele-class-group});
+\item \texttt{Place.map\_restrictGalComap\_localSymbolComap\_inl}: the local symbol of
+  $x\in K_v^\times$ at $w$ with $e(w|v)=1$ maps to $\Frob_w^{v(x)}$
+  (Theorem~\ref{thm:reciprocity-constant-field}); and $v(\pi_v)=1$;
+\item the hypothesis that $L/K$ is abelian is not used: for every finite Galois $L/K$ the class of
+  $\pi_v$ maps to the image of $\Frob_w$ in $\Gal(L/K)^{\ab}$, for every $w\mid v$. The pinned statement
+  keeps NSW's hypothesis (an unused-argument finding of Lean's linter suite, not a build warning).
+\end{itemize}
+\end{proof}
 
 \begin{definition}[Decomposition embeddings of absolute Galois groups]
 \label{def:decomposition-embedding}
