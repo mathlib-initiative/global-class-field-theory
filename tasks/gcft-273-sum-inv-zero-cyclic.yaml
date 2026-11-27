@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-273-sum-inv-zero-cyclic
 title: "Ch7 Invariant map: The reciprocity law for cyclic extensions (hard node 6)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-261-sum-local-inv
@@ -14,6 +14,9 @@ depends_on:
   - gcft-283-sum-inv-zero-rat
   - gcft-264-cyclotomic-local-degrees
   - gcft-267-sum-inv-zero-assessment
+  - gcft-179-local-components-inf-res
+  - gcft-268-idele-norm-residue
+  - gcft-342-ff-constant-extension
 summary: >
   Prove `IsGlobalField.inv_map_units_eq_zero_of_isCyclic`: H²(G, Lˣ) → H²(G, J_L) → (1/n)ℤ/ℤ is zero
   for cyclic L/K.
@@ -136,3 +139,75 @@ notes: |
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
   gcft-267 (2026-11-22): hard-node-6 route revised (`rem:lean-conventions` F; gcft-267 `notes:` Q7);
   this file was updated accordingly (decomposition, dependencies, pending-upstream list).
+
+  gcft-273 worker (2026-11-27, session 1, on `main` @ 2d5d6f7): DONE.
+  `IsGlobalField.inv_map_units_eq_zero_of_isCyclic` PROVED, statement untouched (header through
+  `:=` byte-identical to `main`'s; the module's diff against `main` is additive apart from the
+  docstrings and the removed `sorry`); axiom-clean `[propext, Classical.choice, Quot.sound]`, no
+  `sorryAx` (in particular it does not reach any of the pending-upstream declarations listed above).
+  Route = the blueprint sketch (NSW (8.1.15)), a case split on `IsGlobalField.out`:
+  - Function fields (`FunctionField.inv_map_units_eq_zero`, char `p`): `S` = the finite support of
+    the local components of `x` (`IdeleGroup.finite_setOf_localComponent_ne_zero`),
+    `r = [L:K] * ∏_{v ∈ S} deg v`, `M = FunctionField.constantFieldExtension K r` (cyclic of degree
+    `r`); `[M_u : K_v] = r / gcd(r, deg v) = r / deg v` is a multiple of `[L:K]`, hence of
+    `[L_w : K_v]`, at every `u` over `v ∈ S` — the computation of
+    `FunctionField.exists_isCyclic_forall_dvd_localDegree` with `M` kept explicit (that statement
+    hides `M`, so it cannot feed `normResidueSymbol_eq_one_constantFieldExtension`; it is not
+    modified). gcft-265's `IsGlobalField.galoisUnitsMap_mem_range_of_localDegree_dvd` then splits the
+    inflation of `x` to the compositum `N = LM ⊆ Kˢᵉᵖ` by a class `y` of `M`, `inv_{L/K}(x) =
+    inv_{M/K}(y)` by gcft-283's `inv_galoisUnitsMap_inf` (twice), and
+    `IsGlobalField.inv_map_units_eq_zero_of_forall_normResidueSymbol_eq_one` (new: for cyclic `M/K`
+    with `(a, M/K) = 1` on `Kˣ`, explicit periodicity `y = ā ∪ δχ` + Galois descent
+    `a ∈ (Mˣ)^G = Kˣ` + `char_normResidueSymbol_eq_inv_units`) with gcft-270's
+    `FunctionField.normResidueSymbol_eq_one_constantFieldExtension` gives `0`.
+  - Number fields (`NumberField.inv_map_units_eq_zero`): inflate to the normal closure `N` of `L/ℚ`
+    in `ℚˢᵉᵖ` (`NumberField.exists_isGalois_rat_of_finiteDimensional`, abstract-type packaging as in
+    gcft-283's `Rat.exists_isCyclotomicExtension_compositum`), then corestrict to `ℚ`:
+    `IsGlobalField.inv_galoisUnitsCor` (`inv_{N/ℚ}(cor x) = inv_{N/K}(x)` for global classes) from
+    gcft-262's idèlic `IdeleGroup.inv_cor` and the commutation of `Nˣ → J_N` with corestriction
+    (`IsGlobalField.IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_cor` + `_apply`),
+    for the new corestriction of units `groupCohomology.galoisUnitsCor` (CFT_clean's
+    `TateCohomology.cor` after the same relabelling of `Gal(L/K') ≤ Gal(L/K)` as gcft-179's
+    `IdeleGroup.cor`; the commutation is `map_comp`/`map_congr` + CFT_clean's
+    `TateCohomology.cor_naturality`, an `Eq.trans` chain — a `rw` fails there, the goal being
+    type-correct only at default transparency through `IdeleClassGroup.shortComplex`'s `X₂`); then
+    gcft-283's `Rat.inv_map_units_eq_zero`. No dependency change needed; `galoisUnitsCor` is filed as
+    `dashboard/upstream-suggestions.md` S81 (a local-cft CANDIDATE next to `galoisUnitsMap`, no
+    Mathlib half, nothing built upstream).
+  8 new anchored, sorry-free, axiom-clean helpers directly above the user, all in the node's
+  `\lean{}` with `-- blueprint: thm:sum-inv-zero-cyclic`: `groupCohomology.galoisUnitsCor`,
+  `IsGlobalField.IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_cor(_apply)`,
+  `IsGlobalField.inv_galoisUnitsCor`, `NumberField.exists_isGalois_rat_of_finiteDimensional`,
+  `NumberField.inv_map_units_eq_zero`,
+  `IsGlobalField.inv_map_units_eq_zero_of_forall_normResidueSymbol_eq_one`,
+  `FunctionField.inv_map_units_eq_zero`. Census 70 -> 69; 0 strict, 0 soft added (Reciprocity's
+  one soft `change` is gcft-283's, untouched).
+  Note for the reviewer: neither half uses that `L/K` is cyclic (NSW's proof does not either), so
+  the pinned `[IsCyclic Gal(L/K)]` of the theorem is unused — `#lint only unusedArguments` reports
+  exactly that one finding on this task's declarations (the statement is blueprint-pinned and kept;
+  similar pre-existing findings: `IsGlobalField.exists_chevalley_places` & co.), and the two case
+  helpers are stated for every finite Galois `L/K`. Consequently gcft-274's
+  `IsGlobalField.inv_map_units_eq_zero` is now the same four-line case split (or NSW's
+  brauer-split-cyclic + `inv_galoisUnitsMap_inf` + this theorem); not done here (another task's
+  deliverable).
+  Blueprint: `thm:sum-inv-zero-cyclic` `\leanok` on statement and proof; `\lean{}` += the 8
+  helpers; statement `\uses` += `def:tate-toolkit` (`TateCohomology.cor` in `galoisUnitsCor`'s
+  body), `thm:local-components-inf-res` (`IdeleGroup.cor`), `def:idele-norm-residue`
+  (`IdeleGroup.normResidueSymbol`); proof `\uses` += `def:ff-constant-extension`; statement
+  prose (the on-the-way results) and an In-Lean itemize. `depends_on` += the owners of the new
+  in-repo edges (gcft-179, gcft-268, gcft-342; all complete; `def:tate-toolkit` is upstream
+  `\leanok`, no task). Module docstring: Main definitions (+ `galoisUnitsCor`), Main statements,
+  Implementation notes (+ the route), References (+ I §5, (8.1.10), (8.1.14)).
+  Validation (on HEAD = `main` @ 2d5d6f7 + this task's commits): `lake build` OK (11130 jobs; 0
+  own-module warnings, 64 `declaration uses sorry` notices); `#print axioms` of the theorem and the
+  8 helpers = [propext, Classical.choice, Quot.sound]; `#lint only unusedArguments docBlame
+  unusedHavesSuffices explicitVarsOfIff in GlobalClassFieldTheory`: no finding on the 8 helpers,
+  the one on the pinned `[IsCyclic]` above; `python3 scripts/blueprint_uses_walk.py --decl` on the 9
+  names: every project constant same-node / direct / reachable-only, 0 unreachable (the walk's
+  global FAIL is pre-existing: the 3 non-constant `\lean{}` names `IsDecompositionField`,
+  `Set.unit`, `Set.unitEquivUnitsInteger`, and 6 aux-cache artifacts, all as on `main`); `python3
+  scripts/blueprint_dag_check.py` OK and `--lean` OK (173 `\leanok` nodes, 1715 names resolve, 319
+  upstream + 1396 in-repo, axiom-clean); blueprint PDF (latexmk, print.tex) 93 pages, 0 undefined
+  references, 198 overfull boxes (= main's 198); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE
+  PASS (census 69 <= 69, dashboard fresh (69), aggregator OK, AXIOM SWEEP PASS 3184 decls / 80
+  sorryAx, anchoring OK, naming lint OK, 0 own-module warnings, 0 strict sites, pins OK).
