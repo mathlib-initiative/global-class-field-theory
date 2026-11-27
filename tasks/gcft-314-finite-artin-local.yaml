@@ -1,13 +1,17 @@
 schema_version: "1"
 id: gcft-314-finite-artin-local
 title: "Ch9 Reciprocity/existence: The global symbol is the product of the local symbols (NSW (8.1.11))"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-313-finite-artin
   - gcft-268-idele-norm-residue
   - gcft-269-idele-norm-residue-cup
   - gcft-278-global-inv-iso
+  - gcft-283-sum-inv-zero-rat
+  - gcft-165-idele-invariants
+  - gcft-167-idele-class-invariants
+  - gcft-166-idele-class-ses
 summary: >
   Prove `IsGlobalField.IdeleClassGroup.normResidueMulEquiv_mk`.
 description: |
@@ -101,4 +105,51 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session (2026-11-27): DONE. `IsGlobalField.IdeleClassGroup.normResidueMulEquiv_mk` PROVED
+  (statement untouched, header byte-identical through `:=`); `#print axioms` = [propext,
+  Classical.choice, Quot.sound], no sorryAx (no pending-upstream declaration is reached; nothing to
+  trace). Census 50 -> 49 (target -1 met); 0 strict, 0 soft added; no new declaration, no helper.
+
+  Route = the blueprint sketch (NSW (8.1.11), (8.1.23)): the characters of G = Gal(L/K) separate the
+  points of Gᵃᵇ (local-cft's `TateCohomology.eq_of_hOneQModZIsoHom_apply_eq`), and on a character χ
+  both sides are inv_{L/K}(α ∪ δχ):
+  - left: gcft-313's `IdeleClassGroup.char_normResidueMulEquiv_eq_inv_cup` at x = [α] ∈ C_K, read
+    in C_L^G as b = (IdeleClassGroup.galRepInvariantsEquiv K L).symm [α] (hypothesis `rfl`);
+  - right: gcft-269's `IdeleGroup.char_normResidueSymbol_eq_inv_cup` at α, read in J_L^G as
+    a = (IdeleGroup.galRepInvariantsEquiv K L).symm α (hypothesis `rfl`);
+  - the cup classes correspond (local `have key`): ℤ → J_L → C_L, m ↦ αᵐ ↦ [α]ᵐ, is m ↦ [α]ᵐ
+    (gcft-283's `Rep.intHomOfInvariant_comp`, hypothesis `rfl`), so by functoriality
+    (`Functor.map_comp` for `groupCohomology.functor`) [α] ∪ y is the image of α ∪ y under
+    H²(G, J_L) → H²(G, C_L), which has the same invariant (gcft-278's
+    `IdeleClassGroup.inv_map_ideles`, NSW (8.1.21)).
+  Elaboration note: `rw [groupCohomology.map_id_comp]` / `rw [inv_map_ideles]` on the goal fail
+  (the `(shortComplex K L).X₂` vs `IdeleGroup.galRep K L` mismatch makes the abstracted motive
+  ill-typed at `implicit` transparency); the composite is therefore pushed through by `congrArg` +
+  `simp only [Functor.map_comp, ...]` on a hypothesis (the pattern of
+  `IdeleClassGroup.map_shortComplex_f_map_intHomOfInvariant`) and closed by `exact`, at default
+  transparency. Cost: 3485 heartbeats (`#count_heartbeats` on a verbatim copy); module 3.9 s;
+  `#lint in GlobalClassFieldTheory.Reciprocity.ArtinMap`: 0 errors in 20 declarations.
+
+  Blueprint thm:finite-artin-local: \leanok on the statement and on the (new) proof environment;
+  statement \uses = its carriers {thm:finite-artin, def:idele-norm-residue}; the scaffold's
+  proof-only edges thm:idele-norm-residue-cup, thm:global-inv-iso MOVED to the proof \uses
+  (blueprint/README.md convention), joined by def:local-reciprocity (upstream, \leanok:
+  `eq_of_hOneQModZIsoHom_apply_eq`), thm:sum-inv-zero-rat (`Rep.intHomOfInvariant_comp`),
+  thm:idele-invariants, thm:idele-class-invariants (the two `galRepInvariantsEquiv`),
+  def:idele-class-ses (`shortComplex`); 'In Lean' itemize led by the Lean names. depends_on += the
+  owners of the new in-repo edges: gcft-283, gcft-165, gcft-167, gcft-166 (all complete). Uses
+  walk `--decl IsGlobalField.IdeleClassGroup.normResidueMulEquiv_mk`: every hit direct or
+  reachable-only, 0 unreachable (the walk's global FAIL is main's standing 3 non-constant upstream
+  \lean{} names IsDecompositionField, Set.unit, Set.unitEquivUnitsInteger; its 6 unreachable pairs
+  are main's aux-cache artifacts, none involving this node). Module docstring: Implementation-notes
+  paragraph on the proof; the theorem's docstring names every input with its NSW number.
+
+  Validation (committed tree 603a916 on main @ 68688e9): `lake build` green (0 own-module
+  warnings); `python3 dashboard/generate.py`; `python3 scripts/sorry_census.py --set-baseline` 49;
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 49 <= 49, AXIOM SWEEP 3329 decls
+  / 61 sorryAx (main 62), own-module warnings 0 with 47 'declaration uses sorry' notices, 0 strict,
+  pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (184 \leanok nodes = 44 + 140; all
+  1801 \leanok names resolve, axiom-clean); PDF (latexmk print.tex) 98 pages / 0 undefined / 197
+  overfull (= main's 197).
