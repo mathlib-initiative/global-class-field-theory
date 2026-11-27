@@ -187,4 +187,6 @@ notes: |
   SWEEP 3345 decls / 46 sorryAx, own-module warnings 0 with 40 notices, 0 strict, pins OK);
   `blueprint_dag_check.py --lean` OK (1830 \leanok names); `#print axioms` of the five names
   [propext, Classical.choice, Quot.sound]; PDF 102 pages / 0 undefined / 197 overfull (= main's
-  multiset).
+  multiset). HEAD 988e048 (+ a TeX source-line reflow of def:abstract-rec's paragraph): GLOBAL-CFT
+  GATE PASS again, same figures (census 42 <= 42, AXIOM SWEEP 3345 / 46, 0 own-module warnings,
+  0 strict, pins OK); PDF unchanged (197 overfull = main's multiset).
