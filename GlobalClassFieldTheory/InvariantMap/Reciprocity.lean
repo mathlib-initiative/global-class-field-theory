@@ -1045,6 +1045,19 @@ theorem groupCohomology.exists_forall_eq_map_intHomOfInvariant_of_isCyclic
     rw [hz, ha]
     exact hnat
 
+/-- **The map `m ↦ m • a` is natural in the coefficients**: for a morphism `φ : C ⟶ D` in
+`Rep ℤ G` and `a ∈ Cᴳ`, the composite of `ℤ → C`, `m ↦ m • a`, with `φ` is `ℤ → D`,
+`m ↦ m • φ(a)` (both are determined by the image of `1`). (Not in NSW; standard.) -/
+-- blueprint: thm:sum-inv-zero-rat
+theorem Rep.intHomOfInvariant_comp {G : Type} [Group G] {C D : Rep ℤ G} (a : C.ρ.invariants)
+    (φ : C ⟶ D) (b : D.ρ.invariants) (h : (b : D) = φ.hom (a : C)) :
+    Rep.intHomOfInvariant C a ≫ φ = Rep.intHomOfInvariant D b := by
+  refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext_ring ?_))
+  rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply]
+  dsimp only [Rep.intHomOfInvariant, Rep.hom_ofHom]
+  rw [LinearMap.toSpanSingleton_apply, LinearMap.toSpanSingleton_apply, LinearMap.map_smul,
+    Representation.IntertwiningMap.toLinearMap_apply, h]
+
 
 namespace IsGlobalField
 
@@ -1066,11 +1079,8 @@ theorem IdeleClassGroup.map_shortComplex_f_map_intHomOfInvariant [IsGlobalField 
   have key : (Rep.intHomOfInvariant _ b : Rep.trivial ℤ Gal(L/K) ℤ ⟶
       (IdeleClassGroup.shortComplex K L).X₂) =
       Rep.intHomOfInvariant (IdeleClassGroup.shortComplex K L).X₁ a ≫
-        (IdeleClassGroup.shortComplex K L).f := by
-    refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext_ring ?_))
-    change (1 : ℤ) • (b : IdeleGroup.galRep K L) = Additive.ofMul (IdeleGroup.unitEmbedding L
-      (Additive.toMul ((1 : ℤ) • (a : Rep.ofAlgebraAutOnUnits K L))))
-    rw [one_smul, one_smul, hab]
+        (IdeleClassGroup.shortComplex K L).f :=
+    (Rep.intHomOfInvariant_comp a _ b hab).symm
   have := congrArg (fun f ↦ ((groupCohomology.functor ℤ Gal(L/K) 2).map f).hom y) key
   simp only [Functor.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply] at this
   exact this.symm
@@ -1682,9 +1692,7 @@ theorem completion {n : ℕ} [NeZero n] {M : Type} [Field M] [NumberField M]
   rintro _ ⟨i, rfl⟩
   have h1 : algebraMap M w.completion (pb.basis i) = (algebraMap M w.completion ζ) ^ (i : ℕ) := by
     rw [pb.basis_eq_pow, IsPrimitiveRoot.powerBasis_gen, map_pow]
-  change algebraMap M w.completion (pb.basis i) ∈ Algebra.adjoin v.completion
-    {b : w.completion | ∃ m ∈ ({n} : Set ℕ), m ≠ 0 ∧ b ^ m = 1}
-  rw [h1]
+  simp only [SetLike.mem_coe, Subalgebra.mem_toSubmodule, h1]
   refine pow_mem (Algebra.subset_adjoin ?_) _
   exact ⟨n, rfl, NeZero.ne n, hζ'.pow_eq_one⟩
 
@@ -1812,11 +1820,8 @@ theorem dvd_sub_of_mem_range_norm {ℓ s : ℕ} [hℓ : Fact ℓ.Prime] {M : Typ
     field_simp
   rw [hnd, map_mul, map_inv₀, hVnat d hd, inv_one, mul_one, map_pow, hVℓ] at hu1
   have h3 : 𝔭.intValuation ((n : ℤ) - d) ≤ WithZero.exp (-(s : ℤ)) := by
-    rw [← HeightOneSpectrum.valuation_of_algebraMap (K := ℚ) 𝔭 ((n : ℤ) - d)]
-    convert hu1 using 1
-    rw [← WithZero.exp_nsmul]
-    congr 1
-    simp
+    rw [← WithZero.exp_nsmul, nsmul_eq_mul, mul_neg, mul_one] at hu1
+    rwa [← HeightOneSpectrum.valuation_of_algebraMap (K := ℚ) 𝔭 ((n : ℤ) - d)]
   have h2 := (HeightOneSpectrum.intValuation_le_pow_iff_dvd 𝔭 _ s).1 h3
   rwa [HeightOneSpectrum.Rat.asIdeal_eq_span_of_mem 𝔭 hℓ.out h𝔭, Ideal.span_singleton_pow,
     Ideal.span_singleton_dvd_span_singleton_iff_dvd] at h2
@@ -2516,10 +2521,7 @@ theorem mem_range_norm_of_dvd_sub_one {q s : ℕ} [hq : Fact q.Prime] {M : Type}
         Ideal.span_singleton_dvd_span_singleton_iff_dvd]
       exact hA
     rw [← HeightOneSpectrum.valuation_of_algebraMap (K := ℚ) 𝔭 ((A : ℤ) - 1)] at h3
-    convert h3 using 1
-    rw [← WithZero.exp_nsmul]
-    congr 1
-    simp
+    rwa [← WithZero.exp_nsmul, nsmul_eq_mul, mul_neg, mul_one]
 
 end IsCyclotomicExtension.Rat
 
@@ -2962,11 +2964,8 @@ theorem dvd_add_of_neg_mem_range_norm {ℓ s : ℕ} [hℓ : Fact ℓ.Prime] {M :
     ring
   rw [hnd, map_mul, map_inv₀, hVnat d hd, inv_one, mul_one, map_pow, hVℓ] at hu1
   have h3 : 𝔭.intValuation (-((n : ℤ) + d)) ≤ WithZero.exp (-(s : ℤ)) := by
-    rw [← HeightOneSpectrum.valuation_of_algebraMap (K := ℚ) 𝔭 (-((n : ℤ) + d))]
-    convert hu1 using 1
-    rw [← WithZero.exp_nsmul]
-    congr 1
-    simp
+    rw [← WithZero.exp_nsmul, nsmul_eq_mul, mul_neg, mul_one] at hu1
+    rwa [← HeightOneSpectrum.valuation_of_algebraMap (K := ℚ) 𝔭 (-((n : ℤ) + d))]
   have h2 := (HeightOneSpectrum.intValuation_le_pow_iff_dvd 𝔭 _ s).1 h3
   rw [HeightOneSpectrum.Rat.asIdeal_eq_span_of_mem 𝔭 hℓ.out h𝔭, Ideal.span_singleton_pow,
     Ideal.span_singleton_dvd_span_singleton_iff_dvd] at h2
