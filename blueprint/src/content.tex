@@ -6510,7 +6510,7 @@ For an open subgroup $U\le\GK$ write $F_U=(\Ksep)^U$ (\texttt{IntermediateField.
   ClassFieldTheory.layerCohH1, ClassFieldTheory.layerInf, ClassFieldTheory.layerRes, ClassFieldTheory.layerCor,
   ClassFieldTheory.layerIndex, ClassFieldTheory.cyclicTarget, ClassFieldTheory.cyclicIncl,
   ClassFieldTheory.cyclicMul, ClassFieldTheory.QModZ, ClassFieldTheory.invMap_cor_square,
-  ClassFieldTheory.addOrderOf_cyclicGen}
+  ClassFieldTheory.addOrderOf_cyclicGen, ClassFieldTheory.cyclicTargetAddEquivZMod}
 \leanok
 A formation module for a profinite $G$ on a discrete $G$-module $C$: isomorphisms
 $\inv_{U/V}:\Hhat^2(U/V,C^V)\cong\cyc{[U:V]}$ for open $V\trianglelefteq U$, $[U:V]\ne0$, axiom (I)
@@ -6926,7 +6926,8 @@ $(\GK,C)$ is a class formation. (NSW (8.1.22).)
 \label{def:abstract-rec}
 \lean{ClassFieldTheory.rec, ClassFieldTheory.recMul, ClassFieldTheory.rec_denseRange, ClassFieldTheory.rec_ker,
   ClassFieldTheory.universalNorms, ClassFieldTheory.finiteRec, ClassFieldTheory.finiteRec_surjective,
-  ClassFieldTheory.finiteRec_ker, ClassFieldTheory.normResidueSymbol_eq_zero_iff, ClassFieldTheory.reciprocityIso,
+  ClassFieldTheory.finiteRec_ker, ClassFieldTheory.normSubmodule, ClassFieldTheory.normResidueSymbol_eq_zero_iff,
+  ClassFieldTheory.reciprocityIso,
   ClassFieldTheory.nakayamaTateProfinite, ContinuousCohomology.profiniteAbelianization,
   TateCohomology.IsClassModule, TateCohomology.IsFundamentalClass, TateCohomology.hOneQModZIsoHom,
   TateCohomology.hTwoZIsoHOneQModZ, TateCohomology.QZMod, TateCohomology.tateCohomologyResTopIso,
@@ -6988,16 +6989,58 @@ $\ker(\mathtt{artinMap}\ K)=\bigcap_LN_{L/K}C_L$ over finite Galois $L\subseteq\
 
 \begin{theorem}[Finite global reciprocity]
 \label{thm:finite-artin}
-\lean{IsGlobalField.IdeleClassGroup.normResidueMulEquiv}
+\lean{IsGlobalField.IdeleClassGroup.normResidueMulEquiv, IsGlobalField.IdeleClassGroup.isClassModule_galRep,
+  IsGlobalField.IdeleClassGroup.fundamentalClass,
+  IsGlobalField.IdeleClassGroup.isFundamentalClass_fundamentalClass,
+  IsGlobalField.IdeleClassGroup.H0Iso_inv_mem_normSubmodule_iff,
+  IsGlobalField.IdeleClassGroup.quotientRangeNormMulEquiv,
+  IsGlobalField.IdeleClassGroup.quotientRangeNormMulEquiv_mk,
+  IsGlobalField.IdeleClassGroup.normResidueMulEquiv_mk_eq_finiteRec,
+  IsGlobalField.IdeleClassGroup.char_normResidueMulEquiv_eq_inv_cup}
 \uses{thm:global-inv-iso, thm:h1-idele-class-trivial, def:abstract-rec, thm:idele-class-invariants,
-  def:idele-norm-map}
+  def:idele-norm-map, def:idele-galois-action, def:global-inv, def:adele-map, def:formation-module,
+  def:local-reciprocity}
+\leanok
 For $L/K$ finite Galois, $C_K/N_{L/K}C_L\cong\Gal(L/K)^{\ab}$, induced by \texttt{ClassFieldTheory.finiteRec}
 for the class module $C_L$ and the fundamental class $\inv^{-1}(1/n)$. (NSW (8.1.23), the global
-reciprocity law.)
+reciprocity law.) On the way: $C_L$ is a class module for $\Gal(L/K)$
+(\texttt{isClassModule\_galRep}), $u_{L/K}=\inv^{-1}(1/[L:K])$ (\texttt{fundamentalClass}) generates
+$\Hhat^2(\Gal(L/K),C_L)$, the norms $N_GC_L\subseteq H^0(G,C_L)=C_K$ are $N_{L/K}C_L$
+(\texttt{H0Iso\_inv\_mem\_normSubmodule\_iff}), a surjection $H^0(G,C_L)\to A$ with kernel the norms
+induces $C_K/N_{L/K}C_L\cong A$ (\texttt{quotientRangeNormMulEquiv}), the isomorphism is
+\texttt{finiteRec} at \emph{any} cocycle representing $u_{L/K}$
+(\texttt{normResidueMulEquiv\_mk\_eq\_finiteRec}), and it is characterised by the cup-product formula
+$\chi((x,L/K))=\inv_{L/K}(x\cup\delta\chi)$ for every character $\chi$ of $\Gal(L/K)$
+(\texttt{char\_normResidueMulEquiv\_eq\_inv\_cup}; NSW (7.2.12) for the global class formation).
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:h2-idele-class-dvd, thm:idele-class-base-change, thm:finite-ext-global, thm:first-inequality,
+  def:idele-class-transition, def:tate-toolkit, thm:arch-norm-index, thm:second-inequality-artin-schreier}
 $C_L$ is a class module (Theorems~\ref{thm:h1-idele-class-trivial}, \ref{thm:global-inv-iso} for all
 subextensions); as local-cft's \texttt{normResidueMulEquiv}.
+
+\emph{In Lean.} For a subgroup $H\le G=\Gal(L/K)$, $H\cong\Gal(L/L^H)$ (Mathlib's
+\texttt{IntermediateField.subgroupEquivAlgEquiv}) and the action on $C_L$ does not depend on the base
+(Theorem~\ref{thm:idele-class-base-change}), so $\Hhat^1(H,C_L)=H^1(\Gal(L/L^H),C_L)=0$ (NSW (8.1.12);
+\texttt{isZero\_groupCohomology\_one\_res}, Theorem~\ref{thm:h2-idele-class-dvd}) and
+$\Hhat^2(H,C_L)\cong\cyc{[L:L^H]}\cong\Z/\#H$ by $\inv_{L/L^H}$ (NSW (8.1.21)) for the global field $L^H$
+(Theorem~\ref{thm:finite-ext-global}): NSW (3.1.3). The fundamental class is $u_{L/K}=\inv^{-1}(1/n)$, a
+generator by \texttt{ClassFieldTheory.isFundamentalClass\_symm\_cyclicGen}
+(Theorem~\ref{thm:arch-norm-index}). The norm $N_G=\prod_\sigma\sigma$ of $C_L$ is the id\`elic norm followed
+by $C_K\to C_L$ (\texttt{map\_norm\_eq\_prod\_automorphisms}, Theorem~\ref{thm:first-inequality}), which is
+injective (Definition~\ref{def:idele-class-transition}), so CFT\_clean's $\ker(\texttt{finiteRec})=N_GC_L$
+(\texttt{finiteRec\_ker}) is $N_{L/K}C_L$ on $C_K=C_L^G$ (Theorem~\ref{thm:idele-class-invariants}), and
+\texttt{finiteRec} is onto (\texttt{finiteRec\_surjective}). The isomorphism
+\texttt{quotientRangeNormMulEquiv} is built over an \emph{abstract} surjection $f:H^0(G,C_L)\to A$ with
+kernel $N_GC_L$ and only then applied to \texttt{finiteRec} at a chosen representing cocycle: with
+\texttt{finiteRec} inlined (local-cft's one-piece definition), the kernel checks of the kernel and
+bijectivity proofs unfold \texttt{finiteRec} whenever they compare two non-syntactically-equal
+\texttt{finiteRec}-terms, about $46$\,s of kernel time for the definition, against milliseconds over a
+variable $f$. Independence of the cocycle: \texttt{finiteRec} depends only on the class of the
+cocycle (Theorem~\ref{thm:second-inequality-artin-schreier}, where that bookkeeping lemma is proved);
+the cup-product formula is local-cft's \texttt{hOneQModZIsoHom\_finiteRec\_H0Iso\_inv}
+(Definition~\ref{def:local-reciprocity}) for $I=\inv_{L/K}$, normalised by $\inv(u_{L/K})=1/\#G$.
 \end{proof}
 
 \begin{theorem}[The global symbol is the product of local symbols]
