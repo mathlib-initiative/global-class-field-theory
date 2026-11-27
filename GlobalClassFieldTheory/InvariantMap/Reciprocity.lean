@@ -73,6 +73,9 @@ corollaries.
 * `IsGlobalField.inv_map_units_eq_zero_of_isCyclic`, `IsGlobalField.inv_map_units_eq_zero`: the
   reciprocity law.
 * `Rat.normResidueSymbol_eq_one_cyclotomic`, `Padic.normResidueMulEquiv_cyclotomic`: corollaries.
+  The first is read off `Rat.inv_map_units_eq_zero` through
+  `IsGlobalField.char_normResidueSymbol_eq_inv_units` (`χ((a, L/ℚ)) = inv(ā ∪ δχ)`), the
+  characters separating the points of `Gal(L/ℚ)ᵃᵇ`.
 
 ## Implementation notes
 
@@ -4019,14 +4022,41 @@ theorem Rat.inv_map_units_eq_zero (L : Type) [Field L] [Algebra ℚ L] [IsGlobal
 `(a, ℚ(ζ_n)/ℚ) = 1`. (NSW (8.1.15) proof, case `k = ℚ`, where it is the input. Here, following task
 gcft-267, it is a corollary of `Rat.inv_map_units_eq_zero` through the cup-product formula
 `IsGlobalField.IdeleGroup.char_normResidueSymbol_eq_inv_cup`: `χ((a, ℚ(ζ_n)/ℚ)) = inv(ā ∪ δχ) = 0`
-for every character `χ`, `ā ∪ δχ` being a global class.) -/
+for every character `χ`, `ā ∪ δχ` being a global class.)
+
+The characters separate the points of `Gal(L/ℚ)ᵃᵇ` (local-cft's
+`TateCohomology.eq_of_hOneQModZIsoHom_apply_eq`), and `χ((a, L/ℚ)) = inv_{L/ℚ}(ā ∪ δχ)` is
+`IsGlobalField.char_normResidueSymbol_eq_inv_units`. The argument holds for every finite Galois
+`L / ℚ`: the binders `[NeZero n]` and `[IsCyclotomicExtension {n} ℚ L]` carry the node's
+cyclotomic setting and are not used by the proof. -/
 -- blueprint: thm:reciprocity-cyclotomic-rat
 theorem Rat.normResidueSymbol_eq_one_cyclotomic (n : ℕ) [NeZero n] (L : Type) [Field L]
     [Algebra ℚ L] [IsCyclotomicExtension {n} ℚ L] [FiniteDimensional ℚ L] [IsGalois ℚ L]
     (a : ℚˣ) :
     IsGlobalField.IdeleGroup.normResidueSymbol ℚ L (IsGlobalField.IdeleGroup.unitEmbedding ℚ a) =
-      1 :=
-  sorry
+      1 := by
+  have : IsGlobalField L := IsGlobalField.of_finiteDimensional ℚ L
+  -- `a`, read in `(Lˣ)^{Gal(L/ℚ)}`
+  let b : (Rep.ofAlgebraAutOnUnits ℚ L).ρ.invariants :=
+    ⟨Additive.ofMul (Units.map (algebraMap ℚ L : ℚ →* L) a),
+      fun σ ↦ Additive.toMul.injective <| Units.ext <| σ.commutes _⟩
+  -- the characters of `Gal(L/ℚ)` separate the points of `Gal(L/ℚ)ᵃᵇ`
+  refine Additive.ofMul.injective (TateCohomology.eq_of_hOneQModZIsoHom_apply_eq fun χ ↦ ?_)
+  -- `χ((a, L/ℚ)) = inv(ā ∪ δχ)`, and `ā ∪ δχ` is the image of a global class
+  set δ := (groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ b) 2).hom
+    ((hTwoZIsoHOneQModZ Gal(L/ℚ)).inv.hom χ)
+  have hχ : (hOneQModZIsoHom Gal(L/ℚ)).hom.hom χ (Additive.ofMul
+      (IsGlobalField.IdeleGroup.normResidueSymbol ℚ L
+        (IsGlobalField.IdeleGroup.unitEmbedding ℚ a))) =
+      (QuotientAddGroup.quotientAddEquivOfEq
+          (Submodule.span_singleton_toAddSubgroup_eq_zmultiples (1 : ℚ))).symm
+        (IsGlobalField.IdeleGroup.inv ℚ L (((groupCohomology.functor ℤ Gal(L/ℚ) 2).map
+          (IsGlobalField.IdeleClassGroup.shortComplex ℚ L).f).hom δ) : QModZ) :=
+    IsGlobalField.char_normResidueSymbol_eq_inv_units a b rfl χ
+  -- the reciprocity law over `ℚ`
+  rw [Rat.inv_map_units_eq_zero L δ, ZeroMemClass.coe_zero, map_zero] at hχ
+  rw [ofMul_one, map_zero]
+  exact hχ
 
 /-- **Ramified cyclotomic local symbols**: let `v` be the finite place of `ℚ` above the prime `p`
 and `L = ℚ_p(ζ_{p^r})`. The local norm residue isomorphism of `L / ℚ_p` sends a unit `u ∈ ℤ_pˣ` to
