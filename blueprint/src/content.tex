@@ -6926,19 +6926,71 @@ change-of-layer maps are those of Definition~\ref{def:idele-class-transition}).
 \begin{definition}[Layer invariant maps]
 \label{def:layer-inv}
 \lean{IsGlobalField.layerInv, IsGlobalField.coe_layerInv_apply}
-\uses{def:global-inv, thm:layer-coeff-iso, thm:fixed-field-global, def:absolute-galois}
+\leanok
+\uses{def:global-inv, thm:layer-coeff-iso, thm:fixed-field-global, def:absolute-galois,
+  def:formation-module, def:idele-class-rep}
 \texttt{IsGlobalField.layerInv K U V hVU : layerCohH2 (ideleClassRep K) U V hVU ≃+ cyclicTarget
 (layerIndex U V)} is the transport of \texttt{IdeleClassGroup.inv (fixedField U) (fixedField V)} along the
-bridge and $[U:V]=[F_V:F_U]$. (NSW (8.1.21)--(8.1.22); mirrors \texttt{LocalField.layerInv}.)
+bridge and $[U:V]=[F_V:F_U]$; as a value in $\QZ$, $\inv_{U/V}(x)$ is $\inv_{F_V/F_U}(\mathrm{br}\,x)$
+(\texttt{coe\_layerInv\_apply}). (NSW (8.1.21)--(8.1.22); mirrors \texttt{LocalField.layerInv}.)
 \end{definition}
+\begin{proof}
+\leanok
+$F_V/F_U$ is a finite Galois extension of global fields (Definition~\ref{def:absolute-galois},
+Theorem~\ref{thm:fixed-field-global}), so $\inv_{F_V/F_U}$ is defined (Definition~\ref{def:global-inv}).
+\texttt{layerInv} is the composite of the bridge (Theorem~\ref{thm:layer-coeff-iso}), of
+$\inv_{F_V/F_U}$ and of the identification $\cyc{[F_V:F_U]}=\cyc{[U:V]}$ along $[U:V]=[F_V:F_U]$
+(Definition~\ref{def:absolute-galois}), which is the identity in $\QZ$; whence
+\texttt{coe\_layerInv\_apply}.
+
+\emph{In Lean} (task gcft-299, which certifies the node). \texttt{coe\_layerInv\_apply} is proved by
+unfolding \texttt{layerInv} (\texttt{simp only}), not by \texttt{rfl}: the two sides are definitionally
+equal, but at default transparency the unifier compares the coercions to $\QZ$, which are projections,
+by unfolding them, and so works through the construction of $\inv_{F_V/F_U}$ (the \texttt{rfl} cost
+about 160 seconds of the module's build).
+\end{proof}
 
 \begin{theorem}[Axiom (II)]
 \label{thm:layer-inv-inf-res}
 \lean{IsGlobalField.layerInv_inf, IsGlobalField.layerInv_res}
-\uses{def:layer-inv, thm:global-inv-inf-res, thm:layer-coeff-iso-inf-res}
+\leanok
+\uses{def:layer-inv, thm:global-inv-inf-res, thm:layer-coeff-iso-inf-res, def:formation-module,
+  def:idele-class-rep, def:absolute-galois}
 The layer invariant maps satisfy CFT\_clean's \texttt{FormationModule.inf\_square} and
 \texttt{res\_square} exactly. (NSW (8.1.22); mirrors \texttt{LocalField.layerInv\_inf}/\texttt{\_res}.)
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{def:global-inv, thm:fixed-field-global}
+In $\QZ$ both squares are identities between global invariants: the horizontal maps are the inclusion
+$\cyc{[U:V]}\subseteq\cyc{[U:W]}$ and the multiplication by $[U:V]$, and
+$\inv_{U/V}(x)=\inv_{F_V/F_U}(\mathrm{br}\,x)$ (Definition~\ref{def:layer-inv}), the extensions
+$F_V/F_U$, $F_W/F_U$, $F_W/F_V$ being finite Galois extensions of global fields
+(Definition~\ref{def:absolute-galois}, Theorem~\ref{thm:fixed-field-global}) wherever $V$, resp.\ $W$,
+is normal in $U$, resp.\ $V$.
+
+\emph{Inflation} ($W\subseteq V\subseteq U$, normal in $U$). The bridge carries $\infl$ to the
+inflation (Theorem~\ref{thm:layer-coeff-iso-inf-res})
+\[H^2(\Gal(F_V/F_U),C_{F_V})\to H^2(\Gal(F_W/F_U),C_{F_W}),\]
+so by Theorem~\ref{thm:global-inv-inf-res}
+\[\inv_{U/W}(\infl x)=\inv_{F_W/F_U}(\infl\,\mathrm{br}\,x)=\inv_{F_V/F_U}(\mathrm{br}\,x)=\inv_{U/V}(x).\]
+
+\emph{Restriction} ($W\subseteq V\subseteq U$, $V$ and $W$ normal in $U$, $W$ normal in $V$). The bridge
+carries $\res$ to the restriction (Theorem~\ref{thm:layer-coeff-iso-inf-res})
+\[H^2(\Gal(F_W/F_U),C_{F_W})\to H^2(\Gal(F_W/F_V),C_{F_W}),\]
+so by Theorem~\ref{thm:global-inv-inf-res} and $[F_V:F_U]=[U:V]$ (Definition~\ref{def:absolute-galois})
+\[\inv_{V/W}(\res x)=\inv_{F_W/F_V}(\res\,\mathrm{br}\,x)=[F_V:F_U]\inv_{F_W/F_U}(\mathrm{br}\,x)
+=[U:V]\inv_{U/W}(x).\]
+
+\emph{In Lean} (task gcft-299). This is local-cft's proof of \texttt{LocalField.layerInv\_inf} and
+\texttt{\_res}. Each square is one chain of equations closed at reducible transparency
+(\texttt{with\_reducible}). The instances of the tower $F_U\subseteq F_V\subseteq F_W$ are
+\texttt{let}-bound in the proof (Definition~\ref{def:idele-class-rep}), whereas the statements of
+\texttt{coe\_layerInv\_apply} and of the bridge squares carry them inlined. At default transparency the
+unifier compares the coercions of the values of $\inv$ to $\QZ$, which are projections, by unfolding
+them, and so works through the construction of $\inv$ (Definition~\ref{def:global-inv}); at reducible
+transparency it compares their arguments.
+\end{proof}
 
 \begin{definition}[The global formation module]
 \label{def:global-formation-module}
