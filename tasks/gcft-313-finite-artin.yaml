@@ -1,13 +1,23 @@
 schema_version: "1"
 id: gcft-313-finite-artin
 title: "Ch9 Reciprocity/existence: Finite global reciprocity: C_K / N_{L/K} C_L ≃* Gal(L/K)^{ab}"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-278-global-inv-iso
   - gcft-252-h1-idele-class-trivial
   - gcft-167-idele-class-invariants
   - gcft-180-idele-norm-map
+  - gcft-163-idele-galois-action-classes
+  - gcft-277-global-inv
+  - gcft-161-adele-map
+  - gcft-253-h2-idele-class-dvd
+  - gcft-240-idele-class-base-change
+  - gcft-105-finite-ext-global
+  - gcft-210-first-inequality
+  - gcft-291-idele-class-transition
+  - gcft-196-arch-norm-index
+  - gcft-239-second-inequality-artin-schreier
 summary: >
   Construct `IsGlobalField.IdeleClassGroup.normResidueMulEquiv`.
 description: |
@@ -96,4 +106,71 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session (2026-11-27): DONE. `IsGlobalField.IdeleClassGroup.normResidueMulEquiv` CONSTRUCTED
+  (the sorry-valued data replaced by the blueprint's construction; header byte-identical through
+  `:=`); `#print axioms` = [propext, Classical.choice, Quot.sound] for it and for every new helper,
+  no sorryAx (no pending-upstream declaration is reached: the gateway and Tate/Herbrand items have
+  landed with the pin bump). Census 53 -> 52; 0 strict, 0 soft added.
+
+  Route = the blueprint sketch = local-cft's `LocalField.normResidueMulEquiv` for the class module
+  C_L: CFT_clean's `finiteRec` of `galRep K L` at a cocycle representing the fundamental class
+  u_{L/K} = inv⁻¹(1/n) (`H2π` onto, `.choose`), precomposed with C_K ≅ C_L^G = H⁰(G, C_L)
+  (`galRepInvariantsEquiv`, Mathlib's `H0Iso`); kernel N_{L/K} C_L (CFT_clean's `finiteRec_ker` +
+  the norm identification), onto (`finiteRec_surjective`). Eight new anchored sorry-free helpers
+  (`-- blueprint: thm:finite-artin`, all in the node's \lean{}), directly above / below their user:
+  - `IdeleClassGroup.isClassModule_galRep`: C_L is a class module (`IsClassModule`): for H ≤ G,
+    H ≃* Gal(L/L^H) (`subgroupEquivAlgEquiv`) with the base-independent action
+    (`restrictScalars_smul`), Ĥ¹ = 0 by `isZero_groupCohomology_one_res` (NSW (8.1.12)) and
+    Ĥ² ≃ ZMod #H by `inv (fixedField H) L` + CFT_clean's `cyclicTargetAddEquivZMod` +
+    `finrank_fixedField_eq_card` (NSW (8.1.21));
+  - `IdeleClassGroup.fundamentalClass` (u = inv⁻¹(1/n)) and `isFundamentalClass_fundamentalClass`
+    (the in-repo `ClassFieldTheory.isFundamentalClass_symm_cyclicGen` for I = inv);
+  - `IdeleClassGroup.H0Iso_inv_mem_normSubmodule_iff`: x ∈ N_G C_L (CFT_clean's `normSubmodule`)
+    iff x ∈ N_{L/K} C_L, by N_G = map ∘ norm (`map_norm_eq_prod_automorphisms`) + `map_injective`;
+  - `IdeleClassGroup.quotientRangeNormMulEquiv` (+ `_mk`, rfl): C_K / N_{L/K} C_L ≃* A induced by
+    an ABSTRACT surjection f : H⁰(G, C_L) ⟶ ModuleCat.of ℤ (Additive A) with ker f = N_G C_L;
+    `normResidueMulEquiv` is it at f = finiteRec;
+  - `IdeleClassGroup.normResidueMulEquiv_mk_eq_finiteRec`: the value at x is `finiteRec` at ANY
+    representing cocycle and ANY DecidableEq (in-repo `ClassFieldTheory.finiteRec_eq_of_H2π_eq`) —
+    the handle gcft-317 needs to compare with CFT_clean's `recLayerHom` by compatible pairs;
+  - `IdeleClassGroup.char_normResidueMulEquiv_eq_inv_cup`: χ((x, L/K)) = inv_{L/K}(a ∪ δχ) (local-cft's
+    `hOneQModZIsoHom_finiteRec_H0Iso_inv` for I = inv_{L/K}, normalised by inv(u) = 1/#G) — with
+    `inv_map_ideles` and `char_normResidueSymbol_eq_inv_cup` this is gcft-314's route to
+    `normResidueMulEquiv_mk` (the pin; characters separate points,
+    `TateCohomology.eq_of_hOneQModZIsoHom_apply_eq`).
+
+  KERNEL-TIME FINDING (module docstring Implementation notes + blueprint proof): with `finiteRec`
+  inlined, as in local-cft's one-piece definition, every kernel defeq check that compares two
+  finiteRec-terms which are not syntactically equal (a `MonoidHom` coercion against a `LinearMap`
+  one; two instance paths to the same `0`; a `Classical.choose` cocycle) unfolds `finiteRec`, 5-20 s
+  each: the one-piece global definition took 46 s of kernel type checking (+8 s for the char
+  lemma), exactly the profile of the in-repo copy `ClassFieldTheory.unitsNormResidueMulEquiv` of
+  local-cft's body (46.2 s, measured on a renamed copy). Abstracting the map (`quotientRangeNormMulEquiv`
+  over a variable f) and instantiating once brings the whole node to ~0.3 s; the unfolding of
+  `normResidueMulEquiv` is an equation of isomorphisms (`rfl`), never at an element (at an element the
+  same rfl costs 7.7 s). `simp`/`rw` proofs inside a structure literal over a `finiteRec` term were no
+  cure (7-14 s per field). ArtinMap.lean builds in 3.8 s. The same refactor would cut local-cft's
+  `LocalField.normResidueMulEquiv` and the in-repo `unitsNormResidueMulEquiv` (~46 s each) — a
+  candidate for the gcft-196 de-duplication series (not done here; no dependency change needed).
+
+  Blueprint thm:finite-artin: \lean{} += the 8 helpers; \leanok on statement and proof; statement
+  \uses += def:idele-galois-action, def:global-inv, def:adele-map, def:formation-module,
+  def:local-reciprocity (carriers in the helpers' types/bodies); proof \uses += thm:h2-idele-class-dvd,
+  thm:idele-class-base-change, thm:finite-ext-global, thm:first-inequality,
+  def:idele-class-transition, def:tate-toolkit, thm:arch-norm-index,
+  thm:second-inequality-artin-schreier; "On the way" sentence + "In Lean" paragraph. Upstream reuse
+  lists: def:abstract-rec += ClassFieldTheory.normSubmodule (in the helpers' statements),
+  def:formation-module += ClassFieldTheory.cyclicTargetAddEquivZMod (both CFT_clean, resolve).
+  depends_on += the owners of the new in-repo \uses edges (gcft-163, 277, 161, 253, 240, 105, 210,
+  291, 196, 239; all complete). Uses walk: every hit of the 9 names direct or reachable-only, one
+  aux-cache artifact (`quotientRangeNormMulEquiv` shares `artinMap._proof_7`); the walk's global FAIL
+  is the pre-existing 3 non-constant \lean{} names (IsDecompositionField, Set.unit,
+  Set.unitEquivUnitsInteger), not this node.
+  Validation: `lake build` green (0 own-module warnings; ArtinMap 3.8 s); `python3 scripts/sorry_census.py
+  --set-baseline` 52; `python3 dashboard/generate.py`; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT
+  GATE PASS on the committed tree (census 52 <= 52, AXIOM SWEEP 3327 decls / 64 sorryAx, 0 own-module
+  warnings, 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (1796 \leanok names
+  resolve, axiom-clean); PDF (latexmk print.tex) 98 pages / 0 undefined / 197 overfull (main 97 / 0 /
+  198; the node's long Lean names lead their itemize items).
