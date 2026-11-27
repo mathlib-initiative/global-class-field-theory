@@ -6162,7 +6162,14 @@ diagram after it.)
 
 \begin{theorem}[Albert--Brauer--Hasse--Noether]
 \label{thm:abhn}
-\lean{IsGlobalField.brauerShortComplex, IsGlobalField.brauerShortComplex_exact, IsGlobalField.brauerGroup_exact}
+\lean{IsGlobalField.brauerShortComplex, IsGlobalField.brauerShortComplex_exact, IsGlobalField.brauerGroup_exact,
+  IsGlobalField.IdeleGroup.groupCohomologyTwoIso_hom_comp_desc_apply,
+  IsGlobalField.brauerShortComplex_g_groupCohomologyTwoIso_hom_apply,
+  IsGlobalField.IdeleGroup.eq_of_forall_inv_localComponent_eq,
+  IsGlobalField.IdeleGroup.exists_forall_inv_localComponent_eq,
+  IsGlobalField.IdeleGroup.mem_range_of_inv_eq_zero_of_isCyclic,
+  IsGlobalField.IdeleGroup.exists_isCyclic_forall_localDegree_dvd,
+  IsGlobalField.IdeleGroup.mem_range_of_inv_eq_zero}
 \uses{thm:global-brauer-injects-local, thm:sum-inv-zero, thm:sum-local-inv-surjective, thm:brauer-split-cyclic,
   def:local-inv, thm:arch-brauer, def:place-inv}
 For $L/K$ finite Galois,
@@ -6170,12 +6177,54 @@ $0\to H^2(G,L^\times)\to\bigoplus_vH^2(\Gal(L_w/K_v),L_w^\times)\xrightarrow{\su
 and onto $\cyc n$ when $L/K$ is cyclic; in the limit
 $0\to\Br(K)\to\bigoplus_v\Br(K_v)\xrightarrow{\sum\inv_v}\QZ\to0$ is exact, with
 $\Br(K)=$ \texttt{tateProfinite (SeparableClosure.unitsRep K) 2} and $\Br(K_v)$ local-cft's (resp.\
-Theorem~\ref{thm:arch-brauer}). (NSW (8.1.16), (8.1.17).)
+Theorem~\ref{thm:arch-brauer}). (NSW (8.1.15), (8.1.16), (8.1.17).)
+On the way, for $L/K$ finite Galois:
+\begin{itemize}
+  \item read on $H^2(G,J_L)\cong\bigoplus_vH^2(\Gal(L_w/K_v),L_w^\times)$, a map out of the direct sum is
+    $c\mapsto\sum_v\varphi_v(c_v)$, so the second map of the sequence is the id\`elic $\inv_{L/K}$;
+  \item a class of $H^2(G,J_L)$ is determined by its local invariants, and every finitely supported
+    family $(t_v)_v$ with $t_v\in\cyc{[L_w:K_v]}$ is the family of local invariants of a class;
+  \item for $c\in H^2(G,J_L)$ there is a finite cyclic $M/K$ with $[L_w:K_v]\mid[M_u:K_v]$ at every
+    place $u$ of $M$ over a place $v$ with $c_v\ne0$;
+  \item a class $c\in H^2(G,J_L)$ with $\inv_{L/K}(c)=0$ comes from $H^2(G,L^\times)$, first for cyclic
+    $L/K$ (NSW (8.1.15)), then for every finite Galois $L/K$ (NSW (8.1.16) on a finite layer).
+\end{itemize}
 \end{theorem}
 \begin{proof}
+\uses{def:global-inv-cyclic, def:brauer-ses, thm:idele-h2-local-brauer, def:sum-local-inv,
+  thm:cyclotomic-local-degrees, thm:sum-inv-zero-rat, thm:local-components-inf-res, thm:place-inv-inf-res,
+  def:approximation-mathlib, thm:finite-ext-global}
 Injectivity: Theorem~\ref{thm:global-brauer-injects-local}. Exactness in the middle for cyclic layers:
 $\ker(\inv)/\mathrm{im}$ injects into $\ker(\mathtt{invOfIsCyclic})=0$; in general pass to a cyclic
 splitting field (Theorem~\ref{thm:brauer-split-cyclic}) and to the limit.
+
+\emph{In Lean, the finite layer} (task gcft-279; \texttt{brauerGroup\_exact} is task gcft-280). The second
+map is the local invariant map $\inv_v$ on the summand of $v$, included into $\cyc n$ as
+$[L_w:K_v]\mid n$ (Definition~\ref{def:sum-local-inv}); read on $H^2(G,J_L)$ through the isomorphism of
+Theorem~\ref{thm:idele-h2-local-brauer}, $c\mapsto\sum_v\iota_v(c_v)$, it is $\inv_{L/K}$, so the composite
+vanishes by Theorem~\ref{thm:sum-inv-zero}. Injectivity is that of $H^2(G,L^\times)\to H^2(G,J_L)$
+(Definition~\ref{def:brauer-ses}, the first half of Theorem~\ref{thm:global-brauer-injects-local}), and
+surjectivity for cyclic $L/K$ is Theorem~\ref{thm:sum-local-inv-surjective}. Exactness in the middle:
+let $c\in H^2(G,J_L)$ with $\inv_{L/K}(c)=0$.
+\begin{itemize}
+  \item Cyclic $L/K$: the image $\bar c\in H^2(G,C_L)$ has $\mathtt{invOfIsCyclic}(\bar c)=\inv_{L/K}(c)=0$
+    (Definition~\ref{def:global-inv-cyclic}), so $\bar c=0$ and $c$ comes from $H^2(G,L^\times)$
+    (Definition~\ref{def:brauer-ses}).
+  \item General $L/K$: the limit is not formed. Theorem~\ref{thm:cyclotomic-local-degrees} for the finite
+    support $S$ of $c$ and $m=n$ gives a finite cyclic $M/K$ with $[L_w:K_v]\mid[M_u:K_v]$ at the places
+    $u\mid v\in S$, by the argument of Theorem~\ref{thm:brauer-split-cyclic} (at an infinite $v$,
+    $c_v\ne0$ forces $[L_w:K_v]=2$, Theorem~\ref{thm:place-inv-inf-res}). The local invariants of $c$
+    are then local invariants of $M$: a class $d\in H^2(\Gal(M/K),J_M)$ has them, and
+    $\inv_{M/K}(d)=\inv_{L/K}(c)=0$, so $d$ comes from some $y\in H^2(\Gal(M/K),M^\times)$ by the cyclic
+    case. In the compositum $N=LM$ inside $\Ksep$ ($L$ embedded by \texttt{IsSepClosed.lift},
+    Definition~\ref{def:approximation-mathlib}; global fields by Theorem~\ref{thm:finite-ext-global}),
+    the local degrees $[L_u:K_v]$ kill the local invariants of $y$, which are those of $c$ (the local
+    invariant does not depend on the place over $v$, Theorem~\ref{thm:local-components-inf-res}); so the
+    inflation of $y$ to $N$ is the inflation of some $\gamma\in H^2(G,L^\times)$ with the same local
+    invariants (the descent lemma on the way of Theorem~\ref{thm:sum-inv-zero-rat}: the Hasse principle
+    for $N/L$ and inflation--restriction for units). The image of $\gamma$ in $H^2(G,J_L)$ has the local
+    invariants of $c$, hence is $c$.
+\end{itemize}
 \end{proof}
 
 \begin{theorem}[Hasse's norm theorem]
