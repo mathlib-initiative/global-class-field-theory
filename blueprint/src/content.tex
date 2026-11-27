@@ -7256,11 +7256,79 @@ $N_{T/K}C_T=K^\times E_S/K^\times\subseteq H$.
 
 \begin{theorem}[Existence, Artin--Schreier step]
 \label{thm:existence-artin-schreier}
-\lean{IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_index_eq_charP}
-\uses{thm:second-inequality-artin-schreier, def:contains-norm-subgroup, def:local-existence, thm:finite-artin}
+\lean{IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_index_eq_charP,
+  IsGlobalField.IdeleGroup.exists_artinSchreierSubgroup_le,
+  IsGlobalField.IdeleGroup.range_norm_le_ker_artinSchreierSymbol}
+\uses{thm:second-inequality-artin-schreier, def:contains-norm-subgroup, def:idele-norm-map}
+\leanok
 If $K$ has characteristic $p$ and $H\le C_K$ is open of index $p$, then $H$ contains a norm subgroup. (Proof
 of NSW (8.1.24), not in NSW.)
+
+On the way, not in NSW:
+\begin{itemize}
+  \item \texttt{IdeleGroup.exists\_artinSchreierSubgroup\_le}: an open subgroup $U\le J_K$ containing the
+    $p$-th powers contains the subgroup $E=\{x\in J_{K,S}:x_v\in U_v^{(n(v)+1)}K_v^{\times p}\ (v\in S)\}$
+    of Theorem~\ref{thm:second-inequality-artin-schreier} (Step~5) as soon as $S$ contains a certain finite
+    set $I$ of places and $n\ge m$ on $I$, for some $m$;
+  \item \texttt{IdeleGroup.range\_norm\_le\_ker\_artinSchreierSymbol}: if $L/K$ is finite Galois and
+    $b\in\wp(L)$, the id\`elic symbol $x\mapsto\sum_v[b,x_v)_v$ kills $N_{L/K}J_L$; conversely, a class whose
+    symbol kills $N_{L/K}J_L$ is a $\wp$ at every place of $L$ (Step~5 of
+    Theorem~\ref{thm:second-inequality-artin-schreier}).
+\end{itemize}
 \end{theorem}
+\begin{proof}
+\uses{thm:congruence-subgroups-basis, def:local-higher-units, thm:finite-place-local-field,
+  thm:idele-class-one-split, thm:idele-class-ray-class, def:s-ideles, thm:idele-class-finite-index-S,
+  thm:idele-norm-image, thm:place-action-transitive, thm:finite-ext-global, thm:infinite-place-global,
+  thm:local-factor-induced}
+\leanok
+The Artin--Schreier form of the Kummer step (Theorem~\ref{thm:existence-kummer}), through the duality of
+the count of Theorem~\ref{thm:second-inequality-artin-schreier} instead of finite reciprocity; it is the
+global form of the local argument of local-cft (\texttt{LocalField.containsNormSubgroup\_of\_index\_eq\_charP},
+Definition~\ref{def:local-existence}). There are no infinite places in characteristic~$p$.
+
+Let $H'\le J_K$ be the preimage of $H$: it is open of index $p$ and contains $K^\times$ and the $p$-th powers.
+
+(1) $H'\supseteq E$ for $S$ and $n$ large (the first lemma on the way). By
+Theorem~\ref{thm:congruence-subgroups-basis}, $H'$ contains every unit id\`ele whose components $\alpha_v$ at
+the places of a finite set $I$ lie in $H'$, and at a finite place $v$ the open subgroup $H'\cap K_v^\times$
+contains a higher unit group $U_v^{(m(v)+1)}$ (Definition~\ref{def:local-higher-units}, $K_v$ being a local
+field, Theorem~\ref{thm:finite-place-local-field}). Let $S\supseteq I$ and $n\ge m$ on $I$. For $x\in E$ write
+$x_v=u_vz_v^p$ with $u_v\in U_v^{(n(v)+1)}$ at $v\in S$, and let $y$ be the id\`ele with components $z_v$ at
+$S$ and $1$ elsewhere. Then $xy^{-p}$ is a unit id\`ele ($U_v^{(k)}\subseteq\OO_v^\times$, and $x_v\in\OO_v^\times$
+for $v\notin S$) whose components at the places of $I$ lie in
+$U_v^{(n(v)+1)}\subseteq U_v^{(m(v)+1)}\subseteq H'$, so $x=(xy^{-p})y^p\in H'$.
+
+(2) Choose $S$ and $n$ as in Step~5 of Theorem~\ref{thm:second-inequality-artin-schreier}, and moreover with
+$S\supseteq I$ and $n\ge m$ on $I$: $S$ is the image of the finite set $T$ of finite places consisting of
+those of a set $S_0$ with $J_K=K^\times J_{K,S}$ for every $S\supseteq S_0$
+(Theorem~\ref{thm:idele-class-finite-index-S}), the support of $n_0$ (with $K+\Ad(n)=\Ad_K$ for $n\ge n_0$)
+and $I$; and $n=p\,(n_0+m+N)$ on $T$, $0$ elsewhere, $N$ the precision of ($\Delta$) at a place of $T$. The
+character $\chi:J_K\to J_K/H'\cong\F_p$ is trivial on $K^\times E$, so it is an id\`elic symbol $[b,\cdot)$
+with $b\in L(n)$ (the duality of the count, \texttt{IdeleGroup.exists\_artinSchreierSymbol\_eq}).
+
+(3) Let $L=K(\beta)\subseteq\Ksep$ with $\wp(\beta)=b$, finite Galois over $K$. For $\alpha\in J_L$ and a
+finite place $v$ of $K$, $(N_{L/K}\alpha)_v$ is a local norm $N_{L_w/K_v}(z)$ for a place $w\mid v$
+(Theorem~\ref{thm:idele-norm-image}; the local norm groups at the places over $v$ agree), and
+$[b,N_{L_w/K_v}z)_v=[b,z)_w=0$ by norm functoriality (Step~3~(i) of
+Theorem~\ref{thm:second-inequality-artin-schreier}), as $b=\wp(\beta)$ in $L\subseteq L_w$ (the second lemma
+on the way). So $N_{L/K}J_L\le\ker\chi=H'$, i.e.\ $N_{L/K}C_L\le H$, $L$ being a global field
+(Theorem~\ref{thm:finite-ext-global}). As in local-cft, neither $b\notin\wp(K)$ (then $L=K$ and $H=C_K$,
+impossible for index $p$) nor finite reciprocity is used.
+
+In Lean (\texttt{IdeleClassGroup.containsNormSubgroup\_of\_index\_eq\_charP}). The components at a finite
+place are read through \texttt{IdeleGroup.finiteComponent} (Theorem~\ref{thm:idele-class-ray-class}), with
+values typed in $K_v$, where instance search sees the valued field; the embeddings $K_v^\times\to J_K$ are
+continuous (\texttt{IdeleGroup.continuous\_ofCompletion}, Theorem~\ref{thm:idele-class-one-split}); a higher
+unit group consists of units of $\OO_v$ through the comparison of the integers of the valuative relation of
+$K_v$ with $\OO_v$ (\texttt{HeightOneSpectrum.mem\_integer\_adicCompletion\_iff},
+Theorem~\ref{thm:local-factor-induced}); there are no infinite places
+(\texttt{InfinitePlace.isEmpty\_of\_charP}, Theorem~\ref{thm:infinite-place-global}). The isomorphism
+$J_K/H'\cong\F_p$ is Mathlib's \texttt{mulEquivOfPrimeCardEq}, and $L$ is local-cft's
+\texttt{IntermediateField} $K(\beta)$ for the Artin--Schreier root \texttt{SeparableClosure.artinSchreierRoot}.
+Deviation from the scaffold: the statement's edges to Theorem~\ref{thm:finite-artin} and
+Definition~\ref{def:local-existence} are dropped, as neither is used.
+\end{proof}
 
 \begin{theorem}[The existence theorem]
 \label{thm:existence}
