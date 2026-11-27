@@ -8094,12 +8094,70 @@ the local existence theorem).
 
 \begin{definition}[The Artin map on ideals]
 \label{def:artin-map-ideals}
-\lean{NumberField.artinMapIdeal, NumberField.artinMapIdeal_prime_eq_frobenius}
-\uses{thm:idele-class-ray-class, thm:finite-artin-frobenius, def:conductor}
+\lean{NumberField.artinMapIdeal, NumberField.artinMapIdeal_prime_eq_frobenius,
+  NumberField.Modulus.isUnramifiedIn_of_congruenceSubgroup_le_range_norm,
+  LocalField.isUnramified_of_forall_addVal_eq_zero_mem_range_norm}
+\uses{thm:idele-class-ray-class, thm:finite-artin-frobenius, def:conductor, thm:finite-artin,
+  def:ray-class-group, def:congruence-subgroup, def:idele-norm-map, def:global-ramification,
+  thm:frobenius-compare, def:local-field, def:local-ramification}
+\leanok
 For $L/K$ abelian and $\mathfrak f(L/K)\mid\mathfrak m$, the composite
 $\mathrm{Cl}_\mathfrak m\cong C_K/C_K^\mathfrak m\to C_K/N_{L/K}C_L\cong\Gal(L/K)$, sending $\mathfrak p\nmid\mathfrak m$
-to $\Frob_\mathfrak p$.
+to $\Frob_\mathfrak p$. (Derived from NSW (8.1.23) and the proof of (8.3.14), which work id\`elically.) The
+middle map is induced by the identity of $C_K$, as $C_K^\mathfrak m\le C_K^{\mathfrak f(L/K)}\le N_{L/K}C_L$
+(Definition~\ref{def:conductor}).
+
+On the way:
+\begin{itemize}
+\item \texttt{Modulus.isUnramifiedIn\_of\_congruenceSubgroup\_le\_range\_norm}: if $L/K$ is abelian and
+  $C_K^\mathfrak m\le N_{L/K}C_L$, every prime $\mathfrak p\nmid\mathfrak m_f$ is unramified in $L$;
+\item \texttt{LocalField.isUnramified\_of\_forall\_addVal\_eq\_zero\_mem\_range\_norm}: a finite Galois
+  extension $E/F$ of nonarchimedean local fields with abelian Galois group in which every unit of $F$ is a
+  norm is unramified.
+\end{itemize}
+For an abelian extension, this is the statement NSW uses in the proof of (8.3.13), that the local norm
+residue symbol maps the units $U_\mathfrak p$ onto the inertia group. The first is the $\Leftarrow$ half of
+Theorem~\ref{thm:conductor-ramified} at finite places, without local--global compatibility; the second is a
+dependency-change candidate for local-cft, the converse of
+\texttt{LocalField.IsUnramified.norm\_units\_surjective}.
 \end{definition}
+\begin{proof}
+\leanok
+\uses{thm:finite-artin-local, def:idele-norm-residue, thm:decomposition-equiv-local-galois,
+  thm:decomposition-restrict, thm:isUnramified-compare, thm:sum-inv-zero-rat, thm:arch-norm-index,
+  thm:second-inequality-artin-schreier, thm:reciprocity-constant-field, def:idele-norm, def:s-ideles,
+  def:idele-class-group, def:local-reciprocity}
+(1) Local. Let $E/F$ be finite Galois with $G=\Gal(E/F)$ abelian, and suppose that every $u\in F^\times$
+with $v_F(u)=0$ is a norm. By local reciprocity (local-cft's \texttt{normResidueMulEquiv}, NSW (7.2.3)),
+and as $G$ is abelian (Theorem~\ref{thm:arch-norm-index}),
+\[[F^\times:N_{E/F}E^\times]=\#G^{\ab}=\#G=[E:F]=ef.\]
+The norm group contains the units and the norm of a uniformiser $\pi_E$ of $E$, which has valuation $f$
+(\texttt{LocalField.addVal\_norm}, Theorem~\ref{thm:second-inequality-artin-schreier}); hence it contains
+every $y\in F^\times$ with $f\mid v_F(y)$, since $y\,N_{E/F}(\pi_E)^{-k}$ is a unit when $v_F(y)=fk$. So it
+contains the kernel of $F^\times\to\Z/f\Z$, $y\mapsto v_F(y)$, and its index is at most $f$. Hence
+$ef\le f$, and $e=1$.
+
+(2) Unramifiedness. Let $C_K^\mathfrak m\le N_{L/K}C_L$, let $\mathfrak p\nmid\mathfrak m_f$, let $w$ be a
+place of $L$ over $\mathfrak p$, and let $u$ be a unit of $K_\mathfrak p$. The id\`ele $\iota_\mathfrak p u$
+($u$ at $\mathfrak p$, $1$ elsewhere) lies in $J^\mathfrak m$ and is a unit at every finite place
+(Definition~\ref{def:s-ideles}; that $v_\mathfrak p(u)=0$ means that Mathlib's valuation of $u$ is $1$:
+Theorem~\ref{thm:reciprocity-constant-field} and Definition~\ref{def:idele-norm}), so its class lies in
+$C_K^\mathfrak m$ (Theorem~\ref{thm:idele-class-ray-class}), hence in $N_{L/K}C_L$. Its global symbol is
+therefore trivial. By NSW (8.1.11) it is the local symbol $(u,L_w/K_\mathfrak p)$, mapped into $\Gal(L/K)$
+(Theorems~\ref{thm:finite-artin-local} and~\ref{thm:finite-artin-frobenius}). As $\Gal(L/K)$ is abelian and
+$\Gal(L_w/K_\mathfrak p)\to\Gal(L/K)$ is injective (Theorem~\ref{thm:decomposition-equiv-local-galois}), the
+local symbol is trivial (Theorem~\ref{thm:sum-inv-zero-rat}). It is local-cft's norm residue symbol of
+$L_w/K_\mathfrak p$ (Definition~\ref{def:idele-norm-residue}), so $u$ is a norm from $L_w$. Finally,
+$\Gal(L_w/K_\mathfrak p)$ embeds into $\Gal(L/K)$ (Theorem~\ref{thm:decomposition-restrict}), so it is
+abelian, and $L_w/K_\mathfrak p$ is unramified by (1), i.e.\ $e(w\mid\mathfrak p)=1$
+(Theorem~\ref{thm:isUnramified-compare}).
+
+(3) Frobenius. If $\mathfrak f(L/K)\mid\mathfrak m$ and $\mathfrak p\nmid\mathfrak m$, then $\mathfrak p$ is
+unramified in $L$ by (2). Under $C_K/C_K^\mathfrak m\cong\mathrm{Cl}_\mathfrak m$ the ray class of
+$\mathfrak p$ is the class of a uniformiser $\pi$ of $K_\mathfrak p$
+(Theorem~\ref{thm:idele-class-ray-class}), and the class of $\pi$ goes to $\Frob_w$
+(Theorem~\ref{thm:finite-artin-frobenius}).
+\end{proof}
 
 \begin{theorem}[Artin reciprocity for ideals]
 \label{thm:artin-reciprocity-ideals}
