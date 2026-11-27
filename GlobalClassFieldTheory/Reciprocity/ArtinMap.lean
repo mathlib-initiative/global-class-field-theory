@@ -48,8 +48,10 @@ This file formalises the nodes `def:artin-map`, `thm:artin-map-dense`, `thm:arti
 `thm:finite-artin`, `thm:finite-artin-local`, `thm:finite-artin-frobenius`, `thm:artin-map-local`
 and `def:tate-nakayama-global` of blueprint chapter `chap:reciprocity`. `artinMap` and
 `tateNakayamaDuality` are explicit (they mirror local-cft's `LocalField.localReciprocityMap` and
-`LocalField.tateNakayamaDuality`). The decomposition embedding `G_{K_v} → G_K` is abelianised
-through CFT_clean's `ContinuousCohomology.profiniteAbelianization.lift`.
+`LocalField.tateNakayamaDuality`), and `denseRange_artinMap` is CFT_clean's `rec_denseRange` read
+through the bijection `C_K ≅ C^{G_K}` (as local-cft's `LocalField.denseRange_localReciprocityMap`).
+The decomposition embedding `G_{K_v} → G_K` is abelianised through CFT_clean's
+`ContinuousCohomology.profiniteAbelianization.lift`.
 
 The finite reciprocity isomorphism `normResidueMulEquiv` is local-cft's construction of
 `LocalField.normResidueMulEquiv` for the class module `C_L` (`isClassModule_galRep`: `H¹ = 0` and
@@ -117,10 +119,20 @@ theorem artinMap_apply (x : IdeleClassGroup K) :
       ((SeparableClosure.ideleClassRepInvariantsEquiv K).symm (Additive.ofMul x)) := by
   simp only [artinMap, MonoidHom.coe_mk, OneHom.coe_mk]
 
-/-- The Artin map has dense image. (NSW (8.1.23).) -/
+/-- The Artin map has dense image. (NSW (8.1.23): `rec : C_k → G_kᵃᵇ` "has a dense image", by
+NSW III §1, Remark 5 after (3.1.8), for the class formation of (8.1.22).) As `x ↦ x` is a bijection
+`C_K → C^{G_K}` (`SeparableClosure.ideleClassRepInvariantsEquiv`), the range of `artinMap K` is
+that of `ClassFieldTheory.recMul (formationModule K)`, which is dense
+(`ClassFieldTheory.rec_denseRange`); the global analogue of local-cft's
+`LocalField.denseRange_localReciprocityMap`. -/
 -- blueprint: thm:artin-map-dense
-theorem denseRange_artinMap : DenseRange (artinMap K) :=
-  sorry
+theorem denseRange_artinMap : DenseRange (artinMap K) := by
+  -- `x ↦ x` is a bijection `C_K → C^{G_K}`, so `artinMap` has the range of CFT_clean's `recMul`
+  have hs : Function.Surjective fun x : IdeleClassGroup K =>
+      (SeparableClosure.ideleClassRepInvariantsEquiv K).symm (Additive.ofMul x) :=
+    (SeparableClosure.ideleClassRepInvariantsEquiv K).symm.surjective.comp Additive.ofMul.surjective
+  rw [DenseRange, funext (artinMap_apply K), ← Function.comp_def, hs.range_comp]
+  exact rec_denseRange (formationModule K)
 
 /-- The **universal norms** `⋂_L N_{L/K} C_L ≤ C_K`, over the finite Galois extensions `L / K`
 inside `Kˢᵉᵖ`. -/
