@@ -56048,8 +56048,8 @@ review, `/tmp/rev313/hb_nochange.lean`, and quoted in the two `annotations.json`
 same two keys (313 → 314 → 315 → 311 → 312) — see **Where the difficulty lies** (1) for the process ask. Honesty bar: the sites stay in the count
 (7), in source, and in `annotations.json`; nothing relocated, nothing hidden.
 
-**Net delta.** Sorries 46 → **45** (−1: `denseRange_artinMap`; `Reciprocity.ArtinMap` 5 → 4, files 13 → 13) on the reviewed HEAD, **44** on the merged
-tree (gcft-315's −1 merged); strict **0 → 0** (every class 0); soft **7 → 7**; inherited **±0** (closure identical on the dependency side to gcft-300's
+**Net delta.** Sorries 46 → **45** (−1: `denseRange_artinMap`; `Reciprocity.ArtinMap` 5 → 4, files 13 → 13) on the reviewed HEAD, **44** on the first
+merged tree (gcft-315's −1 merged), **42** / 12 files on the second (gcft-319's −2 merged); strict **0 → 0** (every class 0); soft **7 → 7**; inherited **±0** (closure identical on the dependency side to gcft-300's
 four-name closure minus `IsClassFormation`); CFT_clean 792 / 431 and local-cft 0 / 0 at the pins, unchanged; S-list 86 → 86, M-list 73 → 73 (nothing
 Mathlib-shaped, no dependency wrapped, no new candidate). Blueprint: `\leanok` nodes 191 (task base) → **192** on the reviewed HEAD → **193** on
 the merged tree (gcft-315's); to-prove 32 → 31 → 30; the critical-path depth stays **9** (the Ch10–11 chain).
