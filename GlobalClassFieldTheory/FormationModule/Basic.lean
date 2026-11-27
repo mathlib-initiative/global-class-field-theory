@@ -53,6 +53,20 @@ transitivity of inflation, and restriction to the restriction compatibility of t
 map (`IdeleGroup.inv_res`, NSW (8.1.10)), restriction and inflation commuting with each other and
 with the projection `J → C`.
 
+Axiom (II) is local-cft's argument for `LocalField.layerInv_inf`, `LocalField.layerInv_res`, with
+the squares `IdeleClassGroup.inv_inf`, `IdeleClassGroup.inv_res` for the local ones and the bridge
+squares `SeparableClosure.layerCohH2IdeleClassIso_inf`,
+`SeparableClosure.layerCohH2IdeleClassIso_res` for those of the units: in `ℚ/ℤ` both sides are
+global invariants of classes the bridge identifies (`coe_layerInv_apply`). Each square is one
+chain of equations, checked at reducible transparency (`with_reducible`). The instances of the
+tower `F_U ⊆ F_V ⊆ F_W` are `let`-bound in the proofs, whereas the statements of
+`coe_layerInv_apply` and of the bridge squares carry them inlined; at default transparency the
+unifier compares the coercions `↑(IdeleClassGroup.inv _ _ y)`, projections, by unfolding them, and
+so works through the construction of `IdeleClassGroup.inv` (the closing `exact` of the inflation
+square took about 100 s), whereas at reducible transparency it compares their arguments, the
+`let`-bound instances unfolding to their values (about 25k heartbeats per square). A `rw` chain
+also works, but each rewrite traverses the large goal (85k and 147k heartbeats).
+
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (8.1.10),
@@ -239,7 +253,12 @@ def layerInv (U V : OpenSubgroup Gal(SeparableClosure K/K)) (hVU : V ≤ U)
         (congrArg cyclicTarget (SeparableClosure.layerIndex_eq_finrank K U V hVU).symm)))
 
 /-- The layer invariant map, as a value in `ℚ/ℤ`, is `inv_{F_V/F_U}` of the image of `x` under the
-layer bridge. -/
+layer bridge.
+
+By unfolding `layerInv` (the cast along `[U : V] = [F_V : F_U]` is invisible in `ℚ/ℤ`), not by
+`rfl`: the two sides are definitionally equal, but at default transparency the unifier compares
+the coercions to `ℚ/ℤ`, projections, by unfolding them and works through the construction of
+`IdeleClassGroup.inv` (the `rfl` took about 160 s of elaboration). -/
 -- blueprint: def:layer-inv
 theorem coe_layerInv_apply (U V : OpenSubgroup Gal(SeparableClosure K/K)) (hVU : V ≤ U)
     [((V : Subgroup Gal(SeparableClosure K/K)).subgroupOf
@@ -252,12 +271,20 @@ theorem coe_layerInv_apply (U V : OpenSubgroup Gal(SeparableClosure K/K)) (hVU :
     (layerInv K U V hVU x : QModZ) =
       IdeleClassGroup.inv (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
         (fixedField (V : Subgroup Gal(SeparableClosure K/K)))
-        ((SeparableClosure.layerCohH2IdeleClassIso K U V hVU).hom.hom x) :=
-  rfl
+        ((SeparableClosure.layerCohH2IdeleClassIso K U V hVU).hom.hom x) := by
+  simp only [layerInv, AddEquiv.trans_apply, AddEquiv.addSubgroupCongr_apply,
+    LinearEquiv.coe_toAddEquiv, LinearEquiv.coe_addEquiv_apply, Iso.toLinearEquiv_apply]
 
 /-- **Axiom (II), inflation square**: `inv_{U/W} ∘ layerInf = cyclicIncl ∘ inv_{U/V}` for open
 `W ≤ V ≤ U` normal in `U` (the shape of `ClassFieldTheory.FormationModule.inf_square`). (NSW
-(8.1.22); mirrors `LocalField.layerInv_inf`.) -/
+(8.1.22); mirrors `LocalField.layerInv_inf`.)
+
+`cyclicIncl` is an inclusion, so the square is an identity in `ℚ/ℤ`, between global invariants
+(`coe_layerInv_apply`): the bridge carries `layerInf` to the inflation
+`H²(Gal(F_V/F_U), C_{F_V}) → H²(Gal(F_W/F_U), C_{F_W})`
+(`SeparableClosure.layerCohH2IdeleClassIso_inf`), and `inv_{F_W/F_U} ∘ inf = inv_{F_V/F_U}`
+(`IdeleClassGroup.inv_inf`, NSW (8.1.21)). The chain is checked at reducible transparency (see
+the module docstring). -/
 -- blueprint: thm:layer-inv-inf-res
 theorem layerInv_inf (U V W : OpenSubgroup Gal(SeparableClosure K/K)) (hWV : W ≤ V) (hVU : V ≤ U)
     [((V : Subgroup Gal(SeparableClosure K/K)).subgroupOf
@@ -268,13 +295,44 @@ theorem layerInv_inf (U V W : OpenSubgroup Gal(SeparableClosure K/K)) (hWV : W �
     layerInv K U W (hWV.trans hVU)
         ((layerInf (SeparableClosure.ideleClassRep K) U V W hWV hVU).hom x) =
       cyclicIncl (layerIndex_dvd_inf hWV hVU)
-        (SeparableClosure.layerIndex_ne_zero K U W (hWV.trans hVU)) (layerInv K U V hVU x) :=
-  sorry
+        (SeparableClosure.layerIndex_ne_zero K U W (hWV.trans hVU)) (layerInv K U V hVU x) := by
+  -- the tower `F_U ⊆ F_V ⊆ F_W` of global fields, `F_V / F_U` and `F_W / F_U` finite Galois
+  let := SeparableClosure.fixedFieldAlgebra K
+    (show (V : Subgroup Gal(SeparableClosure K/K)) ≤ U from hVU)
+  let := SeparableClosure.fixedFieldAlgebra K
+    (show (W : Subgroup Gal(SeparableClosure K/K)) ≤ U from hWV.trans hVU)
+  let := SeparableClosure.fixedFieldAlgebra K
+    (show (W : Subgroup Gal(SeparableClosure K/K)) ≤ V from hWV)
+  have := SeparableClosure.isScalarTower_fixedField_fixedField K hVU hWV
+  have := (SeparableClosure.isGalois_fixedField_of_normal K U V hVU).1
+  have := (SeparableClosure.isGalois_fixedField_of_normal K U V hVU).2
+  have := (SeparableClosure.isGalois_fixedField_of_normal K U W (hWV.trans hVU)).1
+  have := (SeparableClosure.isGalois_fixedField_of_normal K U W (hWV.trans hVU)).2
+  have := SeparableClosure.finiteDimensional_fixedField_of_le K W hWV
+  apply Subtype.ext
+  rw [cyclicIncl, AddSubgroup.coe_inclusion]
+  -- `inv_{F_W/F_U}(bridge (inf x)) = inv_{F_W/F_U}(inf (bridge x)) = inv_{F_V/F_U}(bridge x)`
+  with_reducible
+    exact (coe_layerInv_apply K U W (hWV.trans hVU) _).trans
+      ((congrArg (fun y => (IdeleClassGroup.inv
+          (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+          (fixedField (W : Subgroup Gal(SeparableClosure K/K))) y : QModZ))
+          (SeparableClosure.layerCohH2IdeleClassIso_inf K U V W hWV hVU x)).trans
+        ((IdeleClassGroup.inv_inf _ _ _ _).trans (coe_layerInv_apply K U V hVU x).symm))
 
 /-- **Axiom (II), restriction square**: `inv_{V/W} ∘ layerRes = (·[U:V]) ∘ inv_{U/W}` for open
 `W ≤ V ≤ U` with `V, W` normal in `U` and `W` normal in `V` (the shape of
 `ClassFieldTheory.FormationModule.res_square`). (NSW (8.1.22); mirrors
-`LocalField.layerInv_res`.) -/
+`LocalField.layerInv_res`.)
+
+In `ℚ/ℤ`, `cyclicMul` multiplies by `[U : V]` (`coe_cyclicMul`, the index cast
+`coe_cyclicTarget_cast` being invisible there), and both invariants are global ones
+(`coe_layerInv_apply`): the bridge carries `layerRes` to the restriction
+`H²(Gal(F_W/F_U), C_{F_W}) → H²(Gal(F_W/F_V), C_{F_W})`
+(`SeparableClosure.layerCohH2IdeleClassIso_res`),
+`inv_{F_W/F_V} ∘ res = [F_V : F_U] · inv_{F_W/F_U}` (`IdeleClassGroup.inv_res`, NSW (8.1.21)), and
+`[U : V] = [F_V : F_U]` (`SeparableClosure.layerIndex_eq_finrank`). The chain is checked at
+reducible transparency (see the module docstring). -/
 -- blueprint: thm:layer-inv-inf-res
 theorem layerInv_res (U V W : OpenSubgroup Gal(SeparableClosure K/K)) (hWV : W ≤ V) (hVU : V ≤ U)
     [((V : Subgroup Gal(SeparableClosure K/K)).subgroupOf
@@ -288,8 +346,35 @@ theorem layerInv_res (U V W : OpenSubgroup Gal(SeparableClosure K/K)) (hWV : W �
       cyclicMul (layerIndex U V) (layerIndex V W)
         (SeparableClosure.layerIndex_ne_zero K U V hVU)
         (SeparableClosure.layerIndex_ne_zero K V W hWV)
-        (layerIndex_mul hWV hVU ▸ layerInv K U W (hWV.trans hVU) x) :=
-  sorry
+        (layerIndex_mul hWV hVU ▸ layerInv K U W (hWV.trans hVU) x) := by
+  -- the tower `F_U ⊆ F_V ⊆ F_W` of global fields, `F_W / F_U` and `F_W / F_V` finite Galois
+  let := SeparableClosure.fixedFieldAlgebra K
+    (show (V : Subgroup Gal(SeparableClosure K/K)) ≤ U from hVU)
+  let := SeparableClosure.fixedFieldAlgebra K
+    (show (W : Subgroup Gal(SeparableClosure K/K)) ≤ U from hWV.trans hVU)
+  let := SeparableClosure.fixedFieldAlgebra K
+    (show (W : Subgroup Gal(SeparableClosure K/K)) ≤ V from hWV)
+  have := SeparableClosure.isScalarTower_fixedField_fixedField K hVU hWV
+  have := (SeparableClosure.isGalois_fixedField_of_normal K U V hVU).1
+  have := (SeparableClosure.isGalois_fixedField_of_normal K V W hWV).1
+  have := (SeparableClosure.isGalois_fixedField_of_normal K V W hWV).2
+  have := (SeparableClosure.isGalois_fixedField_of_normal K U W (hWV.trans hVU)).1
+  have := (SeparableClosure.isGalois_fixedField_of_normal K U W (hWV.trans hVU)).2
+  apply Subtype.ext
+  rw [coe_cyclicMul, coe_cyclicTarget_cast]
+  -- `inv_{F_W/F_V}(bridge (res x)) = inv_{F_W/F_V}(res (bridge x))`
+  -- `= [F_V : F_U] · inv_{F_W/F_U}(bridge x) = [U : V] · inv_{F_W/F_U}(bridge x)`
+  with_reducible
+    exact (coe_layerInv_apply K V W hWV _).trans
+      ((congrArg (fun y => (IdeleClassGroup.inv
+          (fixedField (V : Subgroup Gal(SeparableClosure K/K)))
+          (fixedField (W : Subgroup Gal(SeparableClosure K/K))) y : QModZ))
+          (SeparableClosure.layerCohH2IdeleClassIso_res K U V W hWV hVU x)).trans
+        ((IdeleClassGroup.inv_res (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+            (fixedField (V : Subgroup Gal(SeparableClosure K/K)))
+            (fixedField (W : Subgroup Gal(SeparableClosure K/K))) _).trans
+          ((congrArg (· • _) (SeparableClosure.layerIndex_eq_finrank K U V hVU).symm).trans
+            (congrArg (layerIndex U V • ·) (coe_layerInv_apply K U W (hWV.trans hVU) x).symm))))
 
 /-- **The global formation module**: `C = SeparableClosure.ideleClassRep K` with the layer invariant
 maps `IsGlobalField.layerInv`, axiom (I) from `H¹ = 0` on the layers and axiom (II) from
