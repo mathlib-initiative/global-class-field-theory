@@ -1,13 +1,22 @@
 schema_version: "1"
 id: gcft-321-existence-reduction-prime
 title: "Ch9 Reciprocity/existence: Existence theorem: reduction to prime index"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-320-contains-norm-subgroup
   - gcft-240-idele-class-base-change
   - gcft-105-finite-ext-global
   - gcft-319-norm-group-open
+  - gcft-180-idele-norm-map
+  - gcft-103-global-field
+  - gcft-119-idele-topology-homeomorph
+  - gcft-121-idele-topology-discrete
+  - gcft-142-place-action-transitive
+  - gcft-143-local-extension-dedekind
+  - gcft-144-local-extension-places
+  - gcft-181-idele-norm-image
+  - gcft-238-second-inequality-kummer
 summary: >
   Prove `containsNormSubgroup_of_forall_index_prime`.
 description: |
@@ -94,4 +103,69 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session (2026-11-27): DONE. `IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_forall_index_prime`
+  PROVED (statement untouched, header byte-identical through `:=`; the docstring gains a proof
+  paragraph); `#print axioms` = [propext, Classical.choice, Quot.sound] for it and for both new
+  helpers, no sorryAx. None of the pending-upstream declarations listed above is reached (the
+  reachability trace is empty). Census 43 -> 42 on the branch; 0 strict, 0 soft added.
+  Heartbeats 49613 (main theorem) / 6748 / 250.
+
+  Route: local-cft's `LocalField.containsNormSubgroup_of_forall_index_prime` (strong induction on the
+  index), with one extra step. For H ≠ C_K open of finite index, Cauchy in the finite C_K/H gives
+  H < H₁ with [H₁ : H] = ℓ prime (local-cft's argument verbatim; `H.Normal` is supplied by hand, as
+  instance search does not find `IsMulCommutative (IdeleClassGroup K)` — the
+  `Subgroup.normal_of_isMulCommutative` path fails inside the quotient), and by induction
+  N_{L/K} C_L ≤ H₁ for a finite L ⊆ Kˢᵉᵖ. Then M := L ⊔ K(ζ) ⊆ Kˢᵉᵖ for a primitive ℓ-th root of
+  unity ζ (Mathlib's `SeparableClosure.hasEnoughRootsOfUnity`, under `NeZero (ℓ : K)`) when
+  (ℓ : K) ≠ 0, M := L otherwise; N_{M/K} C_M ≤ N_{L/K} C_L ≤ H₁ (gcft-238's
+  `IdeleClassGroup.range_norm_le_of_algHom` along `IntermediateField.inclusion`), so
+  H' = N_{M/K}⁻¹(H) has index dividing ℓ (ψ : C_M → H₁/H with kernel H', local-cft's argument). Index
+  1: N_{M/K} C_M ≤ H. Index ℓ: H' is open (continuity of the norm, below), so the hypothesis at M
+  (μ_ℓ ⊆ M when ℓ ≠ char K) gives `ContainsNormSubgroup M H'`, and gcft-320's
+  `ContainsNormSubgroup.of_comap_norm` descends it to K. Deviation from the blueprint's scaffold
+  sketch ("base change to K' = K(μ_p), degree prime to p"): no base change of H first and no
+  coprimality — the roots of unity are adjoined to the field of the induction at the step's prime,
+  the index of N_{M/K}⁻¹(H) dividing ℓ whatever [M : L]; written into the node's proof.
+
+  Two new anchored sorry-free helpers directly above the user (`-- blueprint:
+  thm:existence-reduction-prime`, both in the node's \lean{}), the global analogue of local-cft's
+  `LocalField.continuous_units_map_norm` (there was no continuity statement for the idèlic norm in
+  the repo):
+  - `IsGlobalField.IdeleGroup.continuous_norm` (L/K finite; no IsGlobalField binders, `omit`ted):
+    continuity at 1 (`continuous_of_continuousAt_one`) through the open embedding
+    ι : ∏_w 𝒪_wˣ → J_L (`IdeleGroup.homeomorphRestrictedProduct` + Mathlib's
+    `RestrictedProduct.isOpenEmbedding_structureMap`, `IsOpenEmbedding.continuousAt_iff`), on which
+    N ∘ ι = ι_K ∘ (product of the local norms) (`IdeleGroup.component_norm`; integrality
+    `Place.norm_mem_integers`), continuous componentwise (`continuous_finprod` over the finite fibre
+    `Place.finite_comap_eq`, `Continuous.units_map` of `Place.continuous_algebraNorm`);
+  - `IsGlobalField.IdeleClassGroup.continuous_norm`: through the quotient map
+    (`QuotientGroup.isQuotientMap_mk`). Name check: inside `namespace IsGlobalField.IdeleClassGroup`
+    it shadows Mathlib's root `continuous_norm`; no downstream module uses the bare root name there
+    (grep).
+  No new Mathlib-shaped lemma (every generic step is in Mathlib), so no upstream-suggestions row.
+
+  Blueprint thm:existence-reduction-prime: \lean{} += the 2 helpers; 'On the way' itemize; \leanok
+  on statement and (new) proof; statement \uses = def:contains-norm-subgroup, def:idele-norm-map,
+  def:idele-class-group, def:global-field (the carriers of the three types); proof \uses =
+  thm:idele-topology, def:place, thm:place-action-transitive, def:local-extension,
+  thm:idele-class-base-change, thm:idele-norm-image, thm:finite-ext-global,
+  thm:second-inequality-kummer (= the kernel's direct proof hits of `blueprint_uses_walk.py --decl`
+  on the three names: every hit same-node / direct / reachable-only, 0 unreachable); the unused
+  scaffold edge thm:norm-group-open dropped (gcft-319 kept in depends_on as scheduling history, the
+  gcft-323 precedent), thm:idele-class-base-change and thm:finite-ext-global moved to the proof.
+  depends_on += the owners of the new in-repo \uses edges (gcft-180, 103, 119, 121, 142, 143, 144,
+  181, 238; all complete). Module docstring: Main statements bullet + an implementation-notes
+  paragraph on the reduction.
+
+  Validation on the branch commit da2af93 (+ dcad6bb, the `le_trans` heartbeat fix, rebuilt and
+  re-checked): `lake build` green, 0 own-module warnings (40 'declaration uses sorry' notices, was
+  41); `#lint` in the module: 0 errors (16 declarations); `python3 dashboard/generate.py`;
+  `python3 scripts/sorry_census.py --set-baseline` 42; `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 42 <= 42, AXIOM SWEEP 3344 decls / 46 sorryAx, 0 strict, pins OK);
+  `python3 scripts/blueprint_dag_check.py --lean` OK (194 \leanok nodes, 1825 \leanok names resolve,
+  axiom-clean); uses walk: 0 unreachable on the node (the walk's global FAIL is main's standing
+  3 non-constant \lean{} names IsDecompositionField, Set.unit, Set.unitEquivUnitsInteger; its 6
+  unreachable pairs are all aux-cache artifacts, none involving this node); PDF (latexmk print.tex) 102 pages / 0 undefined /
+  197 overfull (= main's 197).
