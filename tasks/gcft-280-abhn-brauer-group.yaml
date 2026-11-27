@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-280-abhn-brauer-group
 title: "Ch7 Invariant map: Albert–Brauer–Hasse–Noether: 0 → Br K → ⊕_v Br K_v → ℚ/ℤ → 0"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-255-global-brauer-injects-local
@@ -112,4 +112,71 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session (gcft-280, 2026-11-27): DONE. `IsGlobalField.brauerGroup_exact` PROVED, statement
+  untouched (header byte-identical through `:=`, checked against HEAD), axiom-clean: `#print axioms`
+  = [propext, Classical.choice, Quot.sound], no sorryAx (so no pending-upstream trace is needed).
+  Route = the blueprint sketch, "pass to the limit over finite layers", built as local-cft's
+  `LocalField.brauerInv` is: `loc := (brauerLocalInv K).hom.toAddMonoidHom`, the `colimit.desc` on
+  CFT_clean's `finiteLayerSystem (unitsRep K) 2` of the layer maps `brauerLayerLocalInv U :
+  x ↦ (inv_v(x_v))_v` (x read in H²(Gal(F_U/K), F_Uˣ) through local-cft's
+  `SeparableClosure.quotientCohH2UnitsIso`, x_v the local components of its image in
+  H²(Gal(F_U/K), J_{F_U}) — `IdeleGroup.localInv`, a `Finsupp.ofSupportFinite` on the finite support
+  `finite_setOf_localComponent_ne_zero`). Cocone: local-cft's `quotientCohH2UnitsIso_inflationMap`
+  + `inv_localComponent_galoisUnitsMap_inf` (NSW (8.1.10)). The pin is
+  `brauerLocalInv_apply_layer` (`colimit.ι_desc_apply`) + `rfl`. Every Brauer class comes from a
+  layer (CFT_clean's `TateCohomology.tateProfiniteι_jointly_surjective`), so: injective = the Hasse
+  principle on a layer (Brauer sequence mono + `eq_of_forall_inv_localComponent_eq`); Σ = 0 = the
+  reciprocity law `inv_map_units_eq_zero` (+ `coe_inv_apply`, finsum = Finsupp.sum); middle: m kills
+  every y_v (ℚ/ℤ torsion, inline: den), `exists_isCyclic_forall_dvd_localDegree K y.support m`
+  (NSW (8.1.9)) gives a cyclic M ⊆ Kˢᵉᵖ, M = F_U by `exists_openNormalSubgroup_coe_eq` +
+  `fixedField_fixingSubgroup` and `subst`, y_v ∈ (1/[M_u:K_v])ℤ/ℤ on the support (finite v:
+  `cyclicTarget_dvd_le`; infinite v: real by the hypotheses, the place over it complex,
+  `localDegree_inr_eq_two_of_isRamified`), then the finite-layer exactness
+  `exists_localInv_map_units_eq` (`exists_forall_inv_localComponent_eq` + `mem_range_of_inv_eq_zero`,
+  NSW (8.1.16)). Deviation (already in the statement, gcft-01 review (iv)): surjectivity of
+  ⊕_v Br(K_v) → ℚ/ℤ omitted.
+  18 new anchored sorry-free helpers, directly above the user, `-- blueprint: thm:abhn`, all in the
+  node's \lean{}: IdeleGroup.localInv, IdeleGroup.localInv_apply, IdeleGroup.sum_localInv,
+  localInv_map_units_injective, sum_localInv_map_units, exists_localInv_map_units_eq,
+  localInv_galoisUnitsMap_inf, brauerLayerLocalInv, brauerLayerLocalInv_apply,
+  brauerLayerLocalInv_inflationMap, brauerLocalInvCocone, brauerLocalInv,
+  brauerLocalInv_apply_layer, brauerLayerLocalInv_injective, brauerLocalInv_injective,
+  sum_brauerLayerLocalInv, sum_brauerLocalInv, mem_range_brauerLocalInv (all `IsGlobalField.*`).
+  Kernel/elaboration findings: (1) with the intermediate fields `fixedField U` in place, `rw` on the
+  cohomological terms is slow (kabstract / `rw [map_zero]` tries `0 =?= H²(f)(iso y)` and whnf's
+  it; a first draft timed out at 200k) — the finite-layer facts are stated over an abstract
+  `L : Type` and the layer facts consume them by `exact`/`Eq.trans`; the inflation lemma went
+  89k → 50k heartbeats by the abstract `localInv_galoisUnitsMap_inf` and by taking
+  `FiniteDimensional F_U F_V` from local-cft's `isGalois_fixedField_of_normal` instead of
+  `FiniteDimensional.right` (whose `Module (fixedField U) (fixedField V)` elaboration is the TechDebt
+  cost centre). `#count_heartbeats` on the committed module (plain-import copy): the new decls are
+  all ≤ 50k (`brauerLayerLocalInv_inflationMap` 49.7k, `mem_range_brauerLocalInv` 48.3k,
+  `brauerGroup_exact` 20.4k, the rest ≤ 17.4k), no set_option. Observation for the reviewer (NOT
+  touched here): the gcft-279 declaration `IdeleGroup.mem_range_of_inv_eq_zero` in the same module
+  measures 149k of the 200k default — a fragility worth a look when that declaration is next
+  touched.
+  (2) the by-cases-`def` trap of `Place` (TechDebt Part II): `(Place.over F (Sum.inl v)).LiesOver
+  (Sum.inl v)` is NOT found by TC (`Sum.inl v : FinitePlace K ⊕ InfinitePlace K` vs `Place K`, a
+  def) — the case split keeps `v : Place K` with `hv₀ : v = Sum.inl v₀` instead of `rcases v`.
+  0 strict, 0 soft (no change/convert/erw/set_option) added. Census 59 → 58 (merged tree 57 = main's
+  58 − 1). Blueprint: thm:abhn \leanok on statement and proof (pre-split with gcft-279, which
+  finished first; all 28 \lean{} names sorry-free and axiom-clean by `#print axioms` and dag
+  --lean), "On the way" items + "In Lean, the limit" paragraph, proof \uses += def:units-layer-bridge,
+  def:absolute-galois (upstream \leanok nodes, so depends_on unchanged); def:units-layer-bridge
+  \lean{} += SeparableClosure.quotientCohH2UnitsIso_inflationMap, ContinuousCohomology.finiteLayerSystem,
+  ContinuousCohomology.inflationMap, ContinuousCohomology.tateProfinite_of_pos,
+  ContinuousCohomology.tateProfiniteι, TateCohomology.tateProfiniteι_jointly_surjective (upstream
+  names this proof reuses, with prose). No dependency change, no upstream proposal, no
+  upstream-suggestions row (nothing Mathlib-shaped).
+  Uses walk (`blueprint_uses_walk.py --decl`): every hit of the new declarations is same-node,
+  direct or reachable-only, 0 unreachable; the walk's global FAIL is pre-existing and unrelated
+  (`\lean{}` names IsDecompositionField, Set.unit, Set.unitEquivUnitsInteger not constants; 6
+  unreachable pairs, all aux-cache artifacts of other nodes).
+  Synced with main @ deafc64 (gcft-276 + ledger): conflicts only in bookkeeping (content.tex prose of
+  def:units-layer-bridge — both sides kept; SUMMARY.md regenerated; baseline re-set).
+  Validation (merged tree): lake build OK (BrauerHasseNoether 9.5 s, 0 own-module warnings);
+  GLOBAL-CFT GATE PASS (census 57 <= 57, AXIOM SWEEP 3265 decls / 71 sorryAx, 0 own-module
+  warnings, 0 strict, pins OK); dag --lean OK (179 \leanok nodes, 1775 \leanok names); PDF 96 pages /
+  0 undefined / 198 overfull (= main's 198).
