@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-299-layer-inv-inf-res
 title: "Ch8 Formation module: Axiom (II): layerInv_inf, layerInv_res"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-277-global-inv
@@ -9,6 +9,7 @@ depends_on:
   - gcft-105-finite-ext-global
   - gcft-298-global-inv-inf-res
   - gcft-296-layer-coeff-iso-inf-res
+  - gcft-292-idele-class-rep
 summary: >
   Prove `IsGlobalField.layerInv_inf` and `IsGlobalField.layerInv_res`.
 description: |
@@ -108,4 +109,64 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 2 in 2 declaration(s).
+
+  Worker session 1 (2026-11-27, on main @ 2686417, merged with main @ 68688e9): DONE. Both sorries
+  are filled, statements untouched (headers byte-identical through `:=`). `#print axioms` =
+  [propext, Classical.choice, Quot.sound], no sorryAx, for layerInv_inf, layerInv_res, layerInv,
+  coe_layerInv_apply (and, downstream, formationModule and isClassFormation), so there is no
+  pending-upstream trace to record. Census 51 -> 49 on the branch (delta -2, the target; 48 on the
+  merged tree = main's 50 - 2); 0 strict, 0 soft added (no change/convert/erw/set_option/
+  maxHeartbeats/local instance); annotations.json, upstream-suggestions.md, upstream/ untouched; no
+  dependency change needed; no new declaration (no helper needed).
+
+  Route = the blueprint sketch, i.e. local-cft's proof of LocalField.layerInv_inf/_res with the
+  global squares IdeleClassGroup.inv_inf/inv_res (gcft-298, NSW (8.1.21)) for the local ones and
+  the bridge squares SeparableClosure.layerCohH2IdeleClassIso_inf/_res (gcft-296) for the units':
+  in QModZ both sides are global invariants of classes the bridge identifies (coe_layerInv_apply);
+  cyclicIncl is an inclusion (rw [cyclicIncl, AddSubgroup.coe_inclusion]), cyclicMul is
+  multiplication by [U:V] (rw [coe_cyclicMul, coe_cyclicTarget_cast]) and [U:V] = [F_V:F_U]
+  (layerIndex_eq_finrank). Tower instances from proof terms (isScalarTower_fixedField_fixedField,
+  finiteDimensional_fixedField_of_le, isGalois_fixedField_of_normal), gcft-296's pattern.
+
+  Kernel/elaboration finding (recorded in the module docstring and the blueprint proof): each
+  square is ONE Eq.trans chain closed under `with_reducible`. The tower's Algebra instances are
+  let-bound in the proof while the statements of coe_layerInv_apply and of the bridge squares carry
+  them inlined, so the two sides of every junction differ syntactically (let-fvar vs value, plus
+  proof terms). At default transparency isDefEq meets `Subtype.val (DFunLike.coe (inv ..) y)` on
+  both sides; projection functions have `.abbrev` hints, so Lean's lazy-delta `tryHeuristic`
+  (ExprDefEq.lean, isNonTrivialRegular) skips the argument comparison and unfolds both sides, and
+  isDefEqProjDelta then whnf's IdeleClassGroup.inv's construction (IsSepClosed.lift,
+  Classical.choose, ShortComplex.homologyMap, Place.inv ... in `set_option diagnostics`). Measured:
+  local-cft's rw route + `exact inv_inf _ _ _ _` = 99.4 s for the exact alone; the same with
+  `exact h` > 6 min; the chain without with_reducible > 7 min (killed). With `with_reducible` the
+  heads cannot be unfolded and the arguments are compared (let-fvars zeta-delta to their values):
+  #count_heartbeats inf 22k, res 25k (statements 3.4k / 3.2k). A rw chain under with_reducible
+  also works but costs 85k / 147k (kabstract has no cache and traverses the large goal tree on
+  every rewrite: 23k-62k per rewrite once the goal carries two inv terms).
+
+  def:layer-inv (certification, assigned here): both declarations were already axiom-clean; \leanok
+  added to its statement and to a new proof environment. Its `coe_layerInv_apply := rfl` was the
+  ~160 s of FormationModule/Basic.lean's build that gcft-298 observed (the rfl hits the same
+  projection-unfolding path, plus the rfl-lemma check): proof replaced, statement untouched, by
+  `simp only [layerInv, AddEquiv.trans_apply, AddEquiv.addSubgroupCongr_apply,
+  LinearEquiv.coe_toAddEquiv, LinearEquiv.coe_addEquiv_apply, Iso.toLinearEquiv_apply]` (12k
+  heartbeats); the module now builds in 5.5 s (was 160 s). It was not used as a dsimp/rfl lemma
+  anywhere (only by this file).
+
+  Blueprint: thm:layer-inv-inf-res \leanok on statement and (new) proof (NSW sketch: the two squares
+  in QModZ, inflation/restriction through the bridge, the global squares, [F_V:F_U] = [U:V], as
+  displays; In-Lean paragraph on with_reducible); def:layer-inv \leanok on statement and (new) proof
+  (+ the 'as a value in QModZ' sentence; In-Lean paragraph on simp only vs rfl). \uses audited
+  with scripts/blueprint_uses_walk.py --decl on the four names (every hit same-node, direct or
+  reachable-only; 0 unreachable): statement \uses += the carriers of the headers
+  (def:formation-module: layerCohH2/layerInf/layerRes/cyclicIncl/cyclicMul/layerIndex;
+  def:idele-class-rep: ideleClassRep; def:absolute-galois: layerIndex_ne_zero, for
+  thm:layer-inv-inf-res; def:formation-module, def:idele-class-rep for def:layer-inv); proof
+  \uses of thm:layer-inv-inf-res = def:global-inv (inv in the congrArg), thm:fixed-field-global
+  (the isGlobalField_fixedField instances). depends_on += gcft-292-idele-class-rep (owner of
+  def:idele-class-rep and certifier of thm:fixed-field-global, complete).
+
+  For gcft-300: blueprint_dag_check.py --lean now reports def:global-formation-module,
+  thm:is-class-formation, def:artin-map and def:tate-nakayama-global as to-prove nodes whose
+  declarations are all axiom-clean, i.e. ready for its \leanok (not done here: gcft-300's node).
