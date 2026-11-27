@@ -1,13 +1,19 @@
 schema_version: "1"
 id: gcft-277-global-inv
 title: "Ch7 Invariant map: The global invariant map inv_{L/K} : H²(G, C_L) ≃+ (1/n)ℤ/ℤ (NSW (8.1.21))"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-275-global-inv-cyclic
   - gcft-276-h2-cyclic-comparison
   - gcft-263-exists-cyclic-of-degree
   - gcft-274-sum-inv-zero
+  - gcft-261-sum-local-inv
+  - gcft-262-sum-local-inv-inf-res
+  - gcft-166-idele-class-ses
+  - gcft-179-local-components-inf-res
+  - gcft-291-idele-class-transition
+  - gcft-105-finite-ext-global
 summary: >
   Construct `IsGlobalField.IdeleClassGroup.inv` (sorry-valued data pinned by `inv_eq_invOfIsCyclic`,
   `inv_map_ideles`, `inv_inf`).
@@ -95,4 +101,98 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session 1 (2026-11-27, on main @ deafc64, synced with main @ 2db1ea2): DONE. The sorry-VALUED
+  data `IsGlobalField.IdeleClassGroup.inv` is replaced by the blueprint's construction (NSW (8.1.21));
+  the signature is byte-identical to the scaffold's through `:=`. `#print axioms` = [propext,
+  Classical.choice, Quot.sound], no sorryAx, for `inv` and the five new helpers (so no pending-upstream
+  trace to record: nothing this task reaches is sorried). Census 58 -> 57 on the branch (delta -1, the
+  target), 57 -> 56 on the merged tree (main had 57); 0 strict, 0 soft (no change/convert/erw/
+  set_option/maxHeartbeats/local instance) added; annotations.json untouched.
+
+  Construction (pin taxonomy (ii) filled the honest way, Part II; no Classical.choice over the target
+  iso). Inside the `def`, with `haveI`/`letI` as in `invOfIsCyclic`: M := the cyclic M ⊆ Kˢᵉᵖ of degree
+  n = [L:K] chosen by `IsGlobalField.exists_isCyclic_finrank_eq` (`Exists.choose`; NSW takes the
+  layer of degree n of the cyclotomic / constant-field Ẑ-extension, there being no Ẑ-extension in the
+  repo), ι := `IsSepClosed.lift : L →ₐ[K] Kˢᵉᵖ`, N := ι.fieldRange ⊔ M (the compositum, Galois and
+  global). Then inv := (LinearEquiv.ofInjective inf_L ≪≫ LinearEquiv.ofEq (range_inflation_eq_of_isCyclic)
+  ≪≫ (LinearEquiv.ofInjective inf_M).symm).toAddEquiv ≪≫ invOfIsCyclic K M ≪≫
+  AddEquiv.addSubgroupCongr ([M:K] = [L:K]) — `invOfIsCyclic` of M/K transported along the
+  identification H²(L|K) ≅ H²(M|K) of the two injective inflations to H²(N|K)
+  (injective_galoisMap_two_and_range_eq_ker) with the same image (NSW (8.1.20), gcft-276). The only
+  `Classical.choice`-valued data are the auxiliary choices of M and ι (the recipe's "choose a cyclic
+  M") and LinearEquiv.ofInjective's canonical inverse.
+
+  Spec lemmas, proved FROM the construction (five new anchored sorry-free helpers, `-- blueprint:
+  def:global-inv`, all in the node's \lean{}, placed directly after `inv`, helpers above users):
+  - IsGlobalField.IdeleGroup.inv_eq_of_groupCohomologyFunctor_map_shortComplex_g_eq: the idèlic inv is
+    constant on the fibres of H²(G, J_L) → H²(G, C_L) (c − c' comes from H²(G, Lˣ) by
+    groupCohomology.mapShortComplex₂_exact; the reciprocity law IsGlobalField.inv_map_units_eq_zero).
+  - IdeleClassGroup.galoisMap_eq_map_galoisMap_of_galoisMap_eq_map: the inflation (to P ⊇ N) of an
+    idèlic lift of inf_N(x) is an idèlic lift of inf_P(x) (galoisMap_comp + the _apply square).
+  - IdeleGroup.coe_inv_eq_coe_inv_of_galoisMap_eq_map: idèlic lifts c ∈ H²(Gal(N/K), J_N) and
+    c₀ ∈ H²(Gal(N₀/K), J_{N₀}) of the inflations of the same x (N abstract, N₀ ⊆ Kˢᵉᵖ with any L-algebra
+    structure) have the same invariant in ℚ/ℤ: N embeds into Kˢᵉᵖ over L (IsSepClosed.lift, L acting
+    through N₀; the existential `obtain`s κ with κ ∘ (L → N) = ι so that no `Algebra L Kˢᵉᵖ` stays in
+    the context), P := κ(N) ⊔ N₀, then the two lemmas above and IdeleGroup.inv_inf twice.
+  - IdeleClassGroup.coe_inv_eq_of_galoisMap_eq_map: (inv K L x : ℚ/ℤ) = IdeleGroup.inv K N c for EVERY
+    finite Galois N ⊇ L and every idèlic lift c of inf_N(x) (re-installs the data of `inv` identically
+    — the gcft-316 postscript's pattern — `(inv K L x : ℚ/ℤ) = invOfIsCyclic K M₀ y₀` by `rfl`;
+    y₀ = ḡ(d₀) by groupCohomologyTwo_shortExact_of_isCyclic, invOfIsCyclic_map_ideles, inv_inf, then
+    the comparison lemma).
+  - IdeleClassGroup.coe_inv_eq_of_galoisMap_eq: the blueprint's "independent of the choices":
+    (inv K L x : ℚ/ℤ) = invOfIsCyclic K M y for EVERY cyclic M/K (of any degree), finite Galois
+    N ⊇ L, M and y ∈ H²(M|K) whose inflation to H²(N|K) is that of x.
+  Heartbeat finding (recorded in the module's Implementation notes): elaborating `IsScalarTower K M N`
+  / `FiniteDimensional M N` for two intermediate fields M, N of Kˢᵉᵖ with a type ascription searches
+  SMul M N / Module M N through IntermediateField.instSMulSubtypeMem first (20k–35k heartbeats a
+  search; with ascriptions the comparison lemma needed 244k > 200k). Introduced without ascription
+  (`have := IsScalarTower.of_algebraMap_eq (R := K) (S := M) (A := N) fun _ ↦ rfl`,
+  `have := FiniteDimensional.right K M N`) and with the common "inflation of lifts" step factored out,
+  the budgets (`#count_heartbeats` on a non-module copy of the file) are: inv 116k (164k with the
+  ascriptions), the comparison lemma 120k, coe_inv_eq_of_galoisMap_eq_map 121k, the other three 1k–2k
+  — all under the default 200k, no option.
+
+  For gcft-278 (validated in a /tmp scratch, NOT committed — its sorries are its own):
+  `inv_eq_invOfIsCyclic` is `Subtype.ext (coe_inv_eq_of_galoisMap_eq K L (M := L) (N := L) rfl)`;
+  `natCard_groupCohomology_two` is `rw [Nat.card_congr (inv K L).toEquiv, cyclicTarget,
+  Nat.card_zmultiples, addOrderOf_cyclicGen Module.finrank_pos.ne']`; `inv_map_ideles` is
+  `Subtype.ext (coe_inv_eq_of_galoisMap_eq_map K L (N := L) _)` after `galoisMap K K L L 2 = 𝟙 _`
+  (`(groupCohomology.map_congr (ext σ a; galoisRestrictHom_self_apply K K L σ a) (LinearMap.ext …
+  map_injective_of_isGalois L L (map_comp L L …)) 2).trans (groupCohomology.map_id 2)`). For gcft-298
+  (`inv_inf`): with an idèlic lift c of inf_N(x) in some N ⊇ L' (a cyclic M of degree [L:K],
+  N = L'M in Kˢᵉᵖ, range_inflation_eq_of_isCyclic), coe_inv_eq_of_galoisMap_eq_map applied to L and to
+  L' (galoisMap_comp) gives both sides = IdeleGroup.inv K N c. `def:layer-inv` (IsGlobalField.layerInv,
+  coe_layerInv_apply) is now axiom-clean (on the dag check's ready-for-\leanok info line) — its
+  certification is assigned to gcft-299, so no mark was added here.
+
+  Blueprint: def:global-inv \leanok on statement and proof; \lean{} += the five helpers; statement:
+  "On the way, in Lean" itemize (idèlic lifts defined); proof \uses (new) def:sum-local-inv,
+  thm:sum-local-inv-inf-res, def:idele-class-ses, def:galois-units-rep, thm:local-components-inf-res,
+  def:idele-class-transition, def:approximation-mathlib, thm:finite-ext-global, def:formation-module
+  (the carriers the uses walk reports; all `direct` now); In-Lean paragraph; NSW's independence
+  sentence kept. The statement \uses is unchanged. `depends_on` += the owners of the new in-repo edges
+  (gcft-261 def:sum-local-inv, gcft-262 thm:sum-local-inv-inf-res, gcft-166 def:idele-class-ses,
+  gcft-179 thm:local-components-inf-res, gcft-291 def:idele-class-transition, gcft-105
+  thm:finite-ext-global; all complete). Module docstring: Main statements (+5), Implementation notes
+  (the construction, the spec lemmas, the heartbeat finding). No upstream proposal (nothing of a
+  dependency is needed or copied); no upstream-suggestions row (the helpers are about project
+  objects).
+
+  Sync: merged main @ 2db1ea2 (gcft-280 + its ledger commit); only the generated dashboard/SUMMARY.md
+  conflicted; SUMMARY.md and scripts/.sorry-baseline regenerated on the merged tree (the baseline had
+  auto-merged at 57 — both sides wrote 57 — and was regenerated to 56); BrauerHasseNoether.lean,
+  content.tex, TechDebt.md and the gcft-280 task file auto-merged.
+
+  Validation on the merged tree: `lake build` green (11130 jobs, 0 own-module warnings, 54 sorry
+  notices); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 56 <= 56; AXIOM SWEEP
+  PASS — 3304 project decls scanned, 68 use sorryAx; 0 own-module warnings; 0 strict sites; pins
+  cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0); `python3 scripts/blueprint_dag_check.py
+  --lean` -> OK (1781 \leanok names resolve, 334 upstream + 1447 in-repo axiom-clean; the info line's
+  ready nodes: thm:finite-place-local-field, thm:isUnramified-compare, def:layer-inv (new, gcft-299's),
+  thm:idele-class-ray-class, def:global-dirichlet-density); `blueprint_uses_walk.py --decl` on the six
+  names: 0 unreachable (every edge same-node / direct / reachable-only; the walk's global FAIL is the
+  standing three non-constant \lean{} names IsDecompositionField, Set.unit, Set.unitEquivUnitsInteger
+  + aux-cache artifacts, none of this node); PDF (latexmk print.tex) 97 pages / 0 undefined / 198
+  overfull = main's 198 (main: 96 pages).
