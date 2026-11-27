@@ -174,3 +174,7 @@ notes: |
   warnings, 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (1796 \leanok names
   resolve, axiom-clean); PDF (latexmk print.tex) 98 pages / 0 undefined / 197 overfull (main 97 / 0 /
   198; the node's long Lean names lead their itemize items).
+  Synced with main @ 2686417 (gcft-298): merge conflicts only in the generated SUMMARY.md /
+  .sorry-baseline, regenerated (census 50 = main's 51 − 1); merged tree: lake build green, GLOBAL-CFT
+  GATE PASS (census 50 <= 50, AXIOM SWEEP 3329 decls / 62 sorryAx, 0 own-module warnings, 0 strict,
+  pins OK), dag check OK, PDF 98 pages / 0 undefined / 197 overfull.
