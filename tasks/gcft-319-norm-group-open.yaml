@@ -166,3 +166,41 @@ notes: |
   \leanok nodes, 1804 \leanok names resolve, axiom-clean; to-prove 39); uses walk (reviewer + deep):
   no pair involving thm:norm-group-open, the global FAIL is main's standing 3 non-constant \lean{}
   names + aux-cache artifacts; PDF (latexmk print.tex) 98 pages / 0 undefined / 197 overfull (= main).
+
+  Worker session 2 (2026-11-27; merge race, at the orchestrator's revision feedback). Status stays
+  complete; no Lean content change. The orchestrator's merge of `c44dc9a` (= the reviewed HEAD
+  `cee5fd8` + the gcft-319 review's ledger commit) into `main` failed: `main` had moved to `81d9547`
+  (gcft-299-layer-inv-inf-res, reviewed on the same base `68688e9`). While this session merged,
+  `main` moved twice more: to `17d53b9` (gcft-314-finite-artin-local, `Reciprocity/ArtinMap.lean` —
+  the module whose `normResidueMulEquiv` the finite-index half consumes — + its reviewer's sync
+  merge of `81d9547`) and to `aade084` (gcft-323-existence-artin-schreier, `Reciprocity/Existence.lean`,
+  an importer of `Reciprocity/NormGroups.lean`, + its reviewer's sync merges of `81d9547` and
+  `17d53b9`); each unpublished in-progress merge was aborted and ONE merge commit takes `main` @
+  `aade084`. Resolution: `dashboard/SUMMARY.md`, `scripts/.sorry-baseline` (both conflicted) —
+  regenerated / re-set on the merged tree, never hand-merged:
+  44 = 50 - 2 (gcft-299) - 1 (gcft-314) - 1 (gcft-323) - 2 (gcft-319); the dashboard differs from
+  `main`'s only in the total (46 -> 44), the files (13 -> 12) and the two `Reciprocity.NormGroups`
+  rows (gone). `TechDebt.md` (conflicted) — the union rule of its Part II note "A merge race between
+  two approved proof tasks ...", rebuilt from the two parents: `main`'s mirror paragraph, tables and
+  proposals paragraph verbatim + a labelled worker Sync addendum; Part III = `main`'s gcft-299,
+  gcft-314 and gcft-323 entries, then the gcft-319 entry whole, then a labelled worker merge entry
+  quoting the displaced gcft-319 mirror text verbatim; union check PASS (insertions only against
+  `main`'s file; every block of both parents present except the branch's four superseded mirror
+  blocks; every `###` heading / Part II title exactly once). Everything else (content.tex,
+  annotations.json, FormationModule/Basic.lean, Reciprocity/ArtinMap.lean, Reciprocity/Existence.lean,
+  NormGroups.lean, the gcft-299 / 314 / 323 / 319 task files) auto-merged or one-sided, each side's
+  patch preserved exactly, checked file by file; no name clash with gcft-323's two new helpers.
+
+  Validation on the merged tree: `lake build` green (11130 jobs, 0 errors, 0 own-module warnings,
+  42 `declaration uses sorry` notices; `Reciprocity.Existence` rebuilt against this task's
+  `NormGroups`); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 44 <= 44,
+  dashboard fresh (44), aggregator OK, AXIOM SWEEP PASS 3337 decls / 48 sorryAx, anchoring OK,
+  naming lint OK, 0 own-module warnings, 0 strict sites, pins OK); `#print axioms` = [propext,
+  Classical.choice, Quot.sound] for the four names of thm:norm-group-open, for `normResidueMulEquiv`,
+  gcft-299's `layerInv_inf` / `layerInv_res`, gcft-314's `normResidueMulEquiv_mk` and gcft-323's
+  `containsNormSubgroup_of_index_eq_charP` (positive control `IdeleClassGroup.exists_range_norm_eq`
+  -> sorryAx); `#lint in GlobalClassFieldTheory.Reciprocity.NormGroups` 0 errors in 8 declarations;
+  `python3 scripts/blueprint_dag_check.py --lean` OK (188 \leanok nodes; 1812 names resolve, 336
+  upstream + 1476 in-repo; to-prove 35); uses walk on the four names: 55 hits, every one direct /
+  same-node, 0 unreachable; blueprint PDF 101 pages, 0 undefined references, 197 overfull boxes
+  (= `main` @ `aade084`'s 197, same multiset; `main` 100 pages).

@@ -6926,19 +6926,71 @@ change-of-layer maps are those of Definition~\ref{def:idele-class-transition}).
 \begin{definition}[Layer invariant maps]
 \label{def:layer-inv}
 \lean{IsGlobalField.layerInv, IsGlobalField.coe_layerInv_apply}
-\uses{def:global-inv, thm:layer-coeff-iso, thm:fixed-field-global, def:absolute-galois}
+\leanok
+\uses{def:global-inv, thm:layer-coeff-iso, thm:fixed-field-global, def:absolute-galois,
+  def:formation-module, def:idele-class-rep}
 \texttt{IsGlobalField.layerInv K U V hVU : layerCohH2 (ideleClassRep K) U V hVU ≃+ cyclicTarget
 (layerIndex U V)} is the transport of \texttt{IdeleClassGroup.inv (fixedField U) (fixedField V)} along the
-bridge and $[U:V]=[F_V:F_U]$. (NSW (8.1.21)--(8.1.22); mirrors \texttt{LocalField.layerInv}.)
+bridge and $[U:V]=[F_V:F_U]$; as a value in $\QZ$, $\inv_{U/V}(x)$ is $\inv_{F_V/F_U}(\mathrm{br}\,x)$
+(\texttt{coe\_layerInv\_apply}). (NSW (8.1.21)--(8.1.22); mirrors \texttt{LocalField.layerInv}.)
 \end{definition}
+\begin{proof}
+\leanok
+$F_V/F_U$ is a finite Galois extension of global fields (Definition~\ref{def:absolute-galois},
+Theorem~\ref{thm:fixed-field-global}), so $\inv_{F_V/F_U}$ is defined (Definition~\ref{def:global-inv}).
+\texttt{layerInv} is the composite of the bridge (Theorem~\ref{thm:layer-coeff-iso}), of
+$\inv_{F_V/F_U}$ and of the identification $\cyc{[F_V:F_U]}=\cyc{[U:V]}$ along $[U:V]=[F_V:F_U]$
+(Definition~\ref{def:absolute-galois}), which is the identity in $\QZ$; whence
+\texttt{coe\_layerInv\_apply}.
+
+\emph{In Lean} (task gcft-299, which certifies the node). \texttt{coe\_layerInv\_apply} is proved by
+unfolding \texttt{layerInv} (\texttt{simp only}), not by \texttt{rfl}: the two sides are definitionally
+equal, but at default transparency the unifier compares the coercions to $\QZ$, which are projections,
+by unfolding them, and so works through the construction of $\inv_{F_V/F_U}$ (the \texttt{rfl} cost
+about 160 seconds of the module's build).
+\end{proof}
 
 \begin{theorem}[Axiom (II)]
 \label{thm:layer-inv-inf-res}
 \lean{IsGlobalField.layerInv_inf, IsGlobalField.layerInv_res}
-\uses{def:layer-inv, thm:global-inv-inf-res, thm:layer-coeff-iso-inf-res}
+\leanok
+\uses{def:layer-inv, thm:global-inv-inf-res, thm:layer-coeff-iso-inf-res, def:formation-module,
+  def:idele-class-rep, def:absolute-galois}
 The layer invariant maps satisfy CFT\_clean's \texttt{FormationModule.inf\_square} and
 \texttt{res\_square} exactly. (NSW (8.1.22); mirrors \texttt{LocalField.layerInv\_inf}/\texttt{\_res}.)
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{def:global-inv, thm:fixed-field-global}
+In $\QZ$ both squares are identities between global invariants: the horizontal maps are the inclusion
+$\cyc{[U:V]}\subseteq\cyc{[U:W]}$ and the multiplication by $[U:V]$, and
+$\inv_{U/V}(x)=\inv_{F_V/F_U}(\mathrm{br}\,x)$ (Definition~\ref{def:layer-inv}), the extensions
+$F_V/F_U$, $F_W/F_U$, $F_W/F_V$ being finite Galois extensions of global fields
+(Definition~\ref{def:absolute-galois}, Theorem~\ref{thm:fixed-field-global}) wherever $V$, resp.\ $W$,
+is normal in $U$, resp.\ $V$.
+
+\emph{Inflation} ($W\subseteq V\subseteq U$, normal in $U$). The bridge carries $\infl$ to the
+inflation (Theorem~\ref{thm:layer-coeff-iso-inf-res})
+\[H^2(\Gal(F_V/F_U),C_{F_V})\to H^2(\Gal(F_W/F_U),C_{F_W}),\]
+so by Theorem~\ref{thm:global-inv-inf-res}
+\[\inv_{U/W}(\infl x)=\inv_{F_W/F_U}(\infl\,\mathrm{br}\,x)=\inv_{F_V/F_U}(\mathrm{br}\,x)=\inv_{U/V}(x).\]
+
+\emph{Restriction} ($W\subseteq V\subseteq U$, $V$ and $W$ normal in $U$, $W$ normal in $V$). The bridge
+carries $\res$ to the restriction (Theorem~\ref{thm:layer-coeff-iso-inf-res})
+\[H^2(\Gal(F_W/F_U),C_{F_W})\to H^2(\Gal(F_W/F_V),C_{F_W}),\]
+so by Theorem~\ref{thm:global-inv-inf-res} and $[F_V:F_U]=[U:V]$ (Definition~\ref{def:absolute-galois})
+\[\inv_{V/W}(\res x)=\inv_{F_W/F_V}(\res\,\mathrm{br}\,x)=[F_V:F_U]\inv_{F_W/F_U}(\mathrm{br}\,x)
+=[U:V]\inv_{U/W}(x).\]
+
+\emph{In Lean} (task gcft-299). This is local-cft's proof of \texttt{LocalField.layerInv\_inf} and
+\texttt{\_res}. Each square is one chain of equations closed at reducible transparency
+(\texttt{with\_reducible}). The instances of the tower $F_U\subseteq F_V\subseteq F_W$ are
+\texttt{let}-bound in the proof (Definition~\ref{def:idele-class-rep}), whereas the statements of
+\texttt{coe\_layerInv\_apply} and of the bridge squares carry them inlined. At default transparency the
+unifier compares the coercions of the values of $\inv$ to $\QZ$, which are projections, by unfolding
+them, and so works through the construction of $\inv$ (Definition~\ref{def:global-inv}); at reducible
+transparency it compares their arguments.
+\end{proof}
 
 \begin{definition}[The global formation module]
 \label{def:global-formation-module}
@@ -7093,14 +7145,37 @@ As for local-cft's \texttt{normResidueMulEquiv}: $C_L$ is a class module
 \begin{theorem}[The global symbol is the product of local symbols]
 \label{thm:finite-artin-local}
 \lean{IsGlobalField.IdeleClassGroup.normResidueMulEquiv_mk}
-\uses{thm:finite-artin, def:idele-norm-residue, thm:idele-norm-residue-cup, thm:global-inv-iso}
+\leanok
+\uses{thm:finite-artin, def:idele-norm-residue}
 For $L/K$ finite Galois and $\alpha\in J_K$, the image of $\alpha$ under $C_K\to C_K/N_{L/K}C_L\cong\Gal(L/K)^{\ab}$
 is $(\alpha,L/K)=\prod_v(\alpha_v,L_w/K_v)$. (NSW (8.1.11), (8.1.23).)
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:idele-norm-residue-cup, thm:global-inv-iso, def:local-reciprocity, thm:sum-inv-zero-rat,
+  thm:idele-invariants, thm:idele-class-invariants, def:idele-class-ses}
 Both sides satisfy $\chi(\cdot)=\inv_{L/K}(\alpha\cup\delta\chi)$ for every character $\chi$
 (Theorem~\ref{thm:idele-norm-residue-cup}, CFT\_clean's characterisation of \texttt{finiteRec}, and
 $\inv(\bar c)=\inv_{L/K}(c)$); characters separate points of $\Gal(L/K)^{\ab}$.
+
+\emph{In Lean}, with $G=\Gal(L/K)$:
+\begin{itemize}
+\item \texttt{TateCohomology.eq\_of\_hOneQModZIsoHom\_apply\_eq}: the characters $\chi$ of $G$ separate
+  the points of $G^{\ab}$ (local-cft, Definition~\ref{def:local-reciprocity}), so it suffices to compare
+  $\chi$ of both sides;
+\item \texttt{char\_normResidueMulEquiv\_eq\_inv\_cup} (Theorem~\ref{thm:finite-artin}): $\chi$ of the
+  global symbol of the class $[\alpha]\in C_K$, read in $C_L^G$ (Theorem~\ref{thm:idele-class-invariants}),
+  is $\inv_{L/K}([\alpha]\cup\delta\chi)$;
+\item \texttt{IdeleGroup.char\_normResidueSymbol\_eq\_inv\_cup} (NSW (8.1.11),
+  Theorem~\ref{thm:idele-norm-residue-cup}): $\chi$ of the id\`elic symbol of $\alpha$, read in $J_L^G$
+  (Theorem~\ref{thm:idele-invariants}), is $\inv_{L/K}(\alpha\cup\delta\chi)$;
+\item \texttt{Rep.intHomOfInvariant\_comp} (Theorem~\ref{thm:sum-inv-zero-rat}): $\Z\to C_L$,
+  $m\mapsto[\alpha]^m$, is $m\mapsto\alpha^m$ followed by the projection $J_L\to C_L$
+  (Definition~\ref{def:idele-class-ses}), so $[\alpha]\cup\delta\chi\in H^2(G,C_L)$ is the image of
+  $\alpha\cup\delta\chi\in H^2(G,J_L)$;
+\item \texttt{inv\_map\_ideles} (Theorem~\ref{thm:global-inv-iso}): $\inv(\bar c)=\inv_{L/K}(c)$ for
+  $c\in H^2(G,J_L)$.
+\end{itemize}
 \end{proof}
 
 \begin{theorem}[Frobenius elements]
@@ -7292,11 +7367,80 @@ $N_{T/K}C_T=K^\times E_S/K^\times\subseteq H$.
 
 \begin{theorem}[Existence, Artin--Schreier step]
 \label{thm:existence-artin-schreier}
-\lean{IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_index_eq_charP}
-\uses{thm:second-inequality-artin-schreier, def:contains-norm-subgroup, def:local-existence, thm:finite-artin}
+\lean{IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_index_eq_charP,
+  IsGlobalField.IdeleGroup.exists_artinSchreierSubgroup_le,
+  IsGlobalField.IdeleGroup.range_norm_le_ker_artinSchreierSymbol}
+\uses{thm:second-inequality-artin-schreier, def:contains-norm-subgroup, def:idele-norm-map}
+\leanok
 If $K$ has characteristic $p$ and $H\le C_K$ is open of index $p$, then $H$ contains a norm subgroup. (Proof
 of NSW (8.1.24), not in NSW.)
+
+On the way, not in NSW:
+\begin{itemize}
+  \item \texttt{IdeleGroup.exists\_artinSchreierSubgroup\_le}: an open subgroup $U\le J_K$ containing the
+    $p$-th powers contains the subgroup $E=\{x\in J_{K,S}:x_v\in U_v^{(n(v)+1)}K_v^{\times p}\ (v\in S)\}$
+    of Theorem~\ref{thm:second-inequality-artin-schreier} (Step~5) as soon as $S$ contains a certain finite
+    set $I$ of places and $n\ge m$ on $I$, for some $m$;
+  \item \texttt{IdeleGroup.range\_norm\_le\_ker\_artinSchreierSymbol}: if $L/K$ is finite Galois and
+    $b\in\wp(L)$, the id\`elic symbol $x\mapsto\sum_v[b,x_v)_v$ kills $N_{L/K}J_L$; conversely, a class whose
+    symbol kills $N_{L/K}J_L$ is a $\wp$ at every place of $L$ (Step~5 of
+    Theorem~\ref{thm:second-inequality-artin-schreier}).
+\end{itemize}
 \end{theorem}
+\begin{proof}
+\uses{thm:congruence-subgroups-basis, def:local-higher-units, thm:finite-place-local-field,
+  thm:idele-class-one-split, thm:idele-class-ray-class, def:s-ideles, thm:idele-class-finite-index-S,
+  thm:idele-norm-image, thm:place-action-transitive, thm:finite-ext-global, thm:infinite-place-global,
+  thm:local-factor-induced}
+\leanok
+The Artin--Schreier form of the Kummer step (Theorem~\ref{thm:existence-kummer}), through the duality of
+the count of Theorem~\ref{thm:second-inequality-artin-schreier} instead of finite reciprocity; it is the
+global form of the local argument of local-cft (\texttt{LocalField.containsNormSubgroup\_of\_index\_eq\_charP},
+Definition~\ref{def:local-existence}). There are no infinite places in characteristic~$p$.
+
+Let $H'\le J_K$ be the preimage of $H$: it is open of index $p$ and contains $K^\times$ and the $p$-th powers.
+
+(1) $H'\supseteq E$ for $S$ and $n$ large (the first lemma on the way). By
+Theorem~\ref{thm:congruence-subgroups-basis}, $H'$ contains every unit id\`ele whose components $\alpha_v$ at
+the places of a finite set $I$ lie in $H'$, and at a finite place $v$ the open subgroup $H'\cap K_v^\times$
+contains a higher unit group $U_v^{(m(v)+1)}$ (Definition~\ref{def:local-higher-units}, $K_v$ being a local
+field, Theorem~\ref{thm:finite-place-local-field}). Let $S\supseteq I$ and $n\ge m$ on $I$. For $x\in E$ write
+$x_v=u_vz_v^p$ with $u_v\in U_v^{(n(v)+1)}$ at $v\in S$, and let $y$ be the id\`ele with components $z_v$ at
+$S$ and $1$ elsewhere. Then $xy^{-p}$ is a unit id\`ele ($U_v^{(k)}\subseteq\OO_v^\times$, and $x_v\in\OO_v^\times$
+for $v\notin S$) whose components at the places of $I$ lie in
+$U_v^{(n(v)+1)}\subseteq U_v^{(m(v)+1)}\subseteq H'$, so $x=(xy^{-p})y^p\in H'$.
+
+(2) Choose $S$ and $n$ as in Step~5 of Theorem~\ref{thm:second-inequality-artin-schreier}, and moreover with
+$S\supseteq I$ and $n\ge m$ on $I$: $S$ is the image of the finite set $T$ of finite places consisting of
+those of a set $S_0$ with $J_K=K^\times J_{K,S}$ for every $S\supseteq S_0$
+(Theorem~\ref{thm:idele-class-finite-index-S}), the support of $n_0$ (with $K+\Ad(n)=\Ad_K$ for $n\ge n_0$)
+and $I$; and $n=p\,(n_0+m+N)$ on $T$, $0$ elsewhere, $N$ the precision of ($\Delta$) at a place of $T$. The
+character $\chi:J_K\to J_K/H'\cong\F_p$ is trivial on $K^\times E$, so it is an id\`elic symbol $[b,\cdot)$
+with $b\in L(n)$ (the duality of the count, \texttt{IdeleGroup.exists\_artinSchreierSymbol\_eq}).
+
+(3) Let $L=K(\beta)\subseteq\Ksep$ with $\wp(\beta)=b$, finite Galois over $K$. For $\alpha\in J_L$ and a
+finite place $v$ of $K$, $(N_{L/K}\alpha)_v$ is a local norm $N_{L_w/K_v}(z)$ for a place $w\mid v$
+(Theorem~\ref{thm:idele-norm-image}; the local norm groups at the places over $v$ agree), and
+$[b,N_{L_w/K_v}z)_v=[b,z)_w=0$ by norm functoriality (Step~3~(i) of
+Theorem~\ref{thm:second-inequality-artin-schreier}), as $b=\wp(\beta)$ in $L\subseteq L_w$ (the second lemma
+on the way). So $N_{L/K}J_L\le\ker\chi=H'$, i.e.\ $N_{L/K}C_L\le H$, $L$ being a global field
+(Theorem~\ref{thm:finite-ext-global}). As in local-cft, neither $b\notin\wp(K)$ (true, as $\chi\ne1$) nor
+finite reciprocity is needed.
+
+In Lean (\texttt{IdeleClassGroup.containsNormSubgroup\_of\_index\_eq\_charP}). The components at a finite
+place are read through \texttt{IdeleGroup.finiteComponent} (Theorem~\ref{thm:idele-class-ray-class}), with
+values typed in $K_v$, where instance search sees the valued field; the embeddings $K_v^\times\to J_K$ are
+continuous (\texttt{IdeleGroup.continuous\_ofCompletion}, Theorem~\ref{thm:idele-class-one-split}); a higher
+unit group consists of units of $\OO_v$ through the comparison of the integers of the valuative relation of
+$K_v$ with $\OO_v$ (\texttt{HeightOneSpectrum.mem\_integer\_adicCompletion\_iff},
+Theorem~\ref{thm:local-factor-induced}); there are no infinite places
+(\texttt{InfinitePlace.isEmpty\_of\_charP}, Theorem~\ref{thm:infinite-place-global}). The isomorphism
+$J_K/H'\cong\F_p$ is Mathlib's \texttt{mulEquivOfPrimeCardEq}, and $L$ is the intermediate field
+$K(\beta)$ of $\Ksep/K$ generated by local-cft's Artin--Schreier root
+\texttt{SeparableClosure.artinSchreierRoot}, finite Galois over $K$ by local-cft's lemmas on $K(\beta)$.
+Deviation from the scaffold: the statement's edges to Theorem~\ref{thm:finite-artin} and
+Definition~\ref{def:local-existence} are dropped, as neither is used.
+\end{proof}
 
 \begin{theorem}[The existence theorem]
 \label{thm:existence}
