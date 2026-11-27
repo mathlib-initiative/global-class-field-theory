@@ -257,8 +257,8 @@ layer bridge.
 
 By unfolding `layerInv` (the cast along `[U : V] = [F_V : F_U]` is invisible in `ℚ/ℤ`), not by
 `rfl`: the two sides are definitionally equal, but at default transparency the unifier compares
-the coercions to `ℚ/ℤ`, projections, by unfolding them and works through the construction of
-`IdeleClassGroup.inv` (the `rfl` took about 160 s of elaboration). -/
+the coercions to `ℚ/ℤ`, projections, by unfolding them, and so works through the construction of
+`IdeleClassGroup.inv` (the `rfl` cost about 160 s of the module's build). -/
 -- blueprint: def:layer-inv
 theorem coe_layerInv_apply (U V : OpenSubgroup Gal(SeparableClosure K/K)) (hVU : V ≤ U)
     [((V : Subgroup Gal(SeparableClosure K/K)).subgroupOf
@@ -314,7 +314,7 @@ theorem layerInv_inf (U V W : OpenSubgroup Gal(SeparableClosure K/K)) (hWV : W �
   -- `inv_{F_W/F_U}(bridge (inf x)) = inv_{F_W/F_U}(inf (bridge x)) = inv_{F_V/F_U}(bridge x)`
   with_reducible
     exact (coe_layerInv_apply K U W (hWV.trans hVU) _).trans
-      ((congrArg (fun y => (IdeleClassGroup.inv
+      ((congrArg (fun y ↦ (IdeleClassGroup.inv
           (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
           (fixedField (W : Subgroup Gal(SeparableClosure K/K))) y : QModZ))
           (SeparableClosure.layerCohH2IdeleClassIso_inf K U V W hWV hVU x)).trans
@@ -366,7 +366,7 @@ theorem layerInv_res (U V W : OpenSubgroup Gal(SeparableClosure K/K)) (hWV : W �
   -- `= [F_V : F_U] · inv_{F_W/F_U}(bridge x) = [U : V] · inv_{F_W/F_U}(bridge x)`
   with_reducible
     exact (coe_layerInv_apply K V W hWV _).trans
-      ((congrArg (fun y => (IdeleClassGroup.inv
+      ((congrArg (fun y ↦ (IdeleClassGroup.inv
           (fixedField (V : Subgroup Gal(SeparableClosure K/K)))
           (fixedField (W : Subgroup Gal(SeparableClosure K/K))) y : QModZ))
           (SeparableClosure.layerCohH2IdeleClassIso_res K U V W hWV hVU x)).trans
