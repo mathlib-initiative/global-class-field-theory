@@ -24,7 +24,13 @@ and restriction. Hence `(G_K, C)` is a class formation.
 
 ## Main statements
 
-* `IsGlobalField.IdeleClassGroup.inv_inf`, `IsGlobalField.IdeleClassGroup.inv_res`.
+* `IsGlobalField.IdeleClassGroup.exists_galoisMap_eq_map_of_isCyclic`: in the compositum of `L`
+  with a cyclic extension of degree `[L : K]`, the inflation of every class of `H²(G, C_L)` comes
+  from the idèles.
+* `IsGlobalField.IdeleClassGroup.exists_galoisMap_eq_map`: every class of `H²(G, C_L)` becomes
+  idèlic after inflation to a larger finite Galois extension.
+* `IsGlobalField.IdeleClassGroup.inv_inf`, `IsGlobalField.IdeleClassGroup.inv_res`: NSW (8.1.21),
+  the global invariant maps are compatible with inflation and restriction.
 * `IsGlobalField.layerInv_inf`, `IsGlobalField.layerInv_res`: axiom (II).
 * `IsGlobalField.isClassFormation`: `(G_K, C)` is a class formation.
 
@@ -37,9 +43,20 @@ This file formalises the nodes `thm:global-inv-inf-res`, `def:layer-inv`, `thm:l
 `IsGlobalField.formationModule` are explicit (no `sorry` of their own), the fixed fields carrying
 their global-field structure through `SeparableClosure.isGlobalField_fixedField`.
 
+The compatibilities of `IdeleClassGroup.inv` with inflation and restriction are read on idèlic
+lifts, `IdeleClassGroup.inv` being computed by any of them
+(`IdeleClassGroup.coe_inv_eq_of_galoisMap_eq_map`). Every class has one after inflation
+(`exists_galoisMap_eq_map`): in the compositum `N = LM` of `L` with a cyclic `M / K` of degree
+`[L : K]` inside `Kˢᵉᵖ`, the inflation of a class of `H²(L|K)` is that of a class of `H²(M|K)`
+(NSW (8.1.20)), which comes from the idèles, `M / K` being cyclic. Inflation then reduces to the
+transitivity of inflation, and restriction to the restriction compatibility of the idèlic invariant
+map (`IdeleGroup.inv_res`, NSW (8.1.10)), restriction and inflation commuting with each other and
+with the projection `J → C`.
+
 ## References
 
-* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (8.1.21), (8.1.22)
+* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (8.1.10),
+  (8.1.19)–(8.1.22)
 
 ## Tags
 
@@ -52,28 +69,152 @@ open CategoryTheory IntermediateField ClassFieldTheory
 
 namespace IsGlobalField
 
+/-- **Inflated classes are idèlic over a cyclic layer of the same degree**: for `L / K` finite
+Galois of degree `n`, `M / K` cyclic of degree `n` and `N ⊇ L, M` finite Galois over `K`, the
+inflation of every `x ∈ H²(Gal(L/K), C_L)` to `H²(Gal(N/K), C_N)` is the image of an idèlic class
+`c ∈ H²(Gal(N/K), J_N)`. (NSW, proof of (8.1.21): `H²(K|k) = H²(k_n|k)` inside `H²(Kk_n|k)`
+by (8.1.20), and `H²(G, I_{k_n}) → H²(k_n|k)` is onto, the paragraph after (8.1.19).)
+
+The inflation of `x` is that of a class `y ∈ H²(M|K)` (`range_inflation_eq_of_isCyclic`, NSW
+(8.1.20)); `y` is the image of an idèlic class `d`, as `M / K` is cyclic
+(`groupCohomologyTwo_shortExact_of_isCyclic`); and the inflation of `d` to `H²(Gal(N/K), J_N)` is
+the lift, the projection `J → C` commuting with inflation
+(`groupCohomologyFunctor_map_shortComplex_g_comp_galoisMap_apply`). -/
+-- blueprint: thm:global-inv-inf-res
+theorem IdeleClassGroup.exists_galoisMap_eq_map_of_isCyclic (K L : Type) {M N : Type} [Field K]
+    [Field L] [Field M] [Field N] [Algebra K L] [Algebra K M] [Algebra K N] [Algebra L N]
+    [Algebra M N] [IsScalarTower K L N] [IsScalarTower K M N] [IsGlobalField K] [IsGlobalField L]
+    [IsGlobalField M] [IsGlobalField N] [FiniteDimensional K L] [IsGalois K L]
+    [FiniteDimensional K M] [IsGalois K M] [IsCyclic Gal(M/K)] [FiniteDimensional K N]
+    [IsGalois K N] [FiniteDimensional L N] [FiniteDimensional M N]
+    (h : Module.finrank K L = Module.finrank K M)
+    (x : groupCohomology (IdeleClassGroup.galRep K L) 2) :
+    ∃ c : groupCohomology (IdeleGroup.galRep K N) 2,
+      (IdeleClassGroup.galoisMap K K L N 2).hom x = ((groupCohomology.functor ℤ Gal(N/K) 2).map
+        (IdeleClassGroup.shortComplex K N).g).hom c := by
+  -- the inflation of `x` is that of some `y ∈ H²(M|K)` (NSW (8.1.20))
+  obtain ⟨y, hy⟩ : (galoisMap K K L N 2).hom x ∈ LinearMap.range (galoisMap K K M N 2).hom := by
+    rw [← range_inflation_eq_of_isCyclic K L h]
+    exact LinearMap.mem_range_self _ x
+  -- `y` is the image of an idèlic class `d`, as `M / K` is cyclic
+  obtain ⟨d, rfl⟩ := (ModuleCat.epi_iff_surjective _).1
+    (groupCohomologyTwo_shortExact_of_isCyclic K M).epi_g y
+  -- the inflation of `d` lifts the inflation of `x`
+  exact ⟨_, hy.symm.trans
+    (groupCohomologyFunctor_map_shortComplex_g_comp_galoisMap_apply K K M N 2 d)⟩
+
+/-- **Every class becomes idèlic after inflation**: for `L / K` finite Galois and
+`x ∈ H²(Gal(L/K), C_L)` there are a finite Galois extension `N ⊇ L` of `K` and an idèlic class
+`c ∈ H²(Gal(N/K), J_N)` whose image in `H²(Gal(N/K), C_N)` is the inflation of `x` (an idèlic lift
+of the inflation of `x`, in the language of `IdeleClassGroup.coe_inv_eq_of_galoisMap_eq_map`).
+(NSW, proof of (8.1.21): `H²(K|k)` is read in `H²(Kk_n|k)`, where it is the image of
+`H²(k_n|k)`, whose classes come from the idèles.)
+
+`N = LM` is the compositum inside `Kˢᵉᵖ` of `L`, embedded by Mathlib's `IsSepClosed.lift`, with a
+cyclic `M / K` of degree `[L : K]` (`IsGlobalField.exists_isCyclic_finrank_eq`), where
+`exists_galoisMap_eq_map_of_isCyclic` applies: the data of `IdeleClassGroup.inv`, chosen afresh. -/
+-- blueprint: thm:global-inv-inf-res
+theorem IdeleClassGroup.exists_galoisMap_eq_map (K L : Type) [Field K] [Field L] [Algebra K L]
+    [IsGlobalField K] [IsGlobalField L] [FiniteDimensional K L] [IsGalois K L]
+    (x : groupCohomology (IdeleClassGroup.galRep K L) 2) :
+    ∃ (N : Type) (_ : Field N) (_ : Algebra K N) (_ : Algebra L N) (_ : IsScalarTower K L N)
+      (_ : IsGlobalField N) (_ : FiniteDimensional K N) (_ : IsGalois K N)
+      (_ : FiniteDimensional L N) (c : groupCohomology (IdeleGroup.galRep K N) 2),
+      (IdeleClassGroup.galoisMap K K L N 2).hom x = ((groupCohomology.functor ℤ Gal(N/K) 2).map
+        (IdeleClassGroup.shortComplex K N).g).hom c := by
+  -- a cyclic `M / K` of degree `[L : K]` and the compositum `N = LM` inside `Kˢᵉᵖ`
+  obtain ⟨M, _, _, _, hM⟩ :=
+    exists_isCyclic_finrank_eq K (Module.finrank K L) Module.finrank_pos
+  have : IsGlobalField M := of_finiteDimensional K M
+  let ι : L →ₐ[K] SeparableClosure K := IsSepClosed.lift
+  let e : L ≃ₐ[K] ι.fieldRange := AlgEquiv.ofInjectiveField ι
+  have : FiniteDimensional K ι.fieldRange := e.toLinearEquiv.finiteDimensional
+  have : IsGalois K ι.fieldRange := IsGalois.of_algEquiv e
+  let N : IntermediateField K (SeparableClosure K) := ι.fieldRange ⊔ M
+  let φ : L →ₐ[K] N := (IntermediateField.inclusion le_sup_left).comp e.toAlgHom
+  let : Algebra L N := φ.toAlgebra
+  have := IsScalarTower.of_algebraMap_eq (R := K) (S := L) (A := N) fun a ↦ (φ.commutes a).symm
+  let : Algebra M N := (IntermediateField.inclusion le_sup_right).toAlgebra
+  have := IsScalarTower.of_algebraMap_eq (R := K) (S := M) (A := N) fun _ ↦ rfl
+  have : IsGlobalField N := of_finiteDimensional K N
+  have := FiniteDimensional.right K M N
+  have := FiniteDimensional.right K L N
+  -- in `N ⊇ L, M` the inflation of `x` is idèlic
+  obtain ⟨c, hc⟩ :=
+    IdeleClassGroup.exists_galoisMap_eq_map_of_isCyclic K L (M := M) (N := N) hM.symm x
+  exact ⟨N, _, _, _, _, _, inferInstance, inferInstance, inferInstance, c, hc⟩
+
 /-- **The global invariant map and inflation**: for `K ⊆ L ⊆ L'` with `L / K`, `L' / K` finite
 Galois, `inv_{L'/K} ∘ inf = inv_{L/K}` in `ℚ/ℤ`. (NSW (8.1.21), the compatibility "which follows
-from (8.1.10)".) -/
+from (8.1.10)".)
+
+Both sides are read on one idèlic class: an idèlic lift `c ∈ H²(Gal(N/K), J_N)` of the inflation of
+`inf x` to a finite Galois `N ⊇ L'` (`IdeleClassGroup.exists_galoisMap_eq_map`) is also one of the
+inflation of `x`, inflation being transitive (`IdeleClassGroup.galoisMap_comp`), so both sides are
+`inv_{N/K}(c)` (`IdeleClassGroup.coe_inv_eq_of_galoisMap_eq_map`, which rests on the inflation
+compatibility of the idèlic invariant map, NSW (8.1.10)). -/
 -- blueprint: thm:global-inv-inf-res
 theorem IdeleClassGroup.inv_inf (K L L' : Type) [Field K] [Field L] [Field L'] [Algebra K L]
     [Algebra K L'] [Algebra L L'] [IsScalarTower K L L'] [IsGlobalField K] [IsGlobalField L]
     [IsGlobalField L'] [FiniteDimensional K L] [IsGalois K L] [FiniteDimensional K L']
     [IsGalois K L'] [FiniteDimensional L L'] (x : groupCohomology (IdeleClassGroup.galRep K L) 2) :
     (IdeleClassGroup.inv K L' ((IdeleClassGroup.galoisMap K K L L' 2).hom x) : QModZ) =
-      IdeleClassGroup.inv K L x :=
-  sorry
+      IdeleClassGroup.inv K L x := by
+  -- an idèlic lift `c` of the inflation of `inf x` to a finite Galois `N ⊇ L'`
+  obtain ⟨N, _, _, _, _, _, _, _, _, c, hc⟩ :=
+    IdeleClassGroup.exists_galoisMap_eq_map K L' ((IdeleClassGroup.galoisMap K K L L' 2).hom x)
+  -- the tower `L ⊆ L' ⊆ N`
+  let : Algebra L N := ((algebraMap L' N).comp (algebraMap L L')).toAlgebra
+  have : IsScalarTower L L' N := .of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower K L N := .of_algebraMap_eq fun a ↦ by
+    rw [IsScalarTower.algebraMap_apply K L' N, IsScalarTower.algebraMap_apply K L L']; rfl
+  have : FiniteDimensional L N := FiniteDimensional.right K L N
+  -- `c` is also an idèlic lift of the inflation of `x`, inflation being transitive
+  have hc' : (IdeleClassGroup.galoisMap K K L N 2).hom x =
+      ((groupCohomology.functor ℤ Gal(N/K) 2).map (IdeleClassGroup.shortComplex K N).g).hom c := by
+    rw [← IdeleClassGroup.galoisMap_comp K K L L' K N 2]
+    exact hc
+  rw [IdeleClassGroup.coe_inv_eq_of_galoisMap_eq_map K L' hc,
+    IdeleClassGroup.coe_inv_eq_of_galoisMap_eq_map K L hc']
 
 /-- **The global invariant map and restriction**: for `K ⊆ K' ⊆ L` with `L / K` finite Galois,
-`inv_{L/K'} ∘ res = [K' : K] · inv_{L/K}` in `ℚ/ℤ`. (NSW (8.1.21).) -/
+`inv_{L/K'} ∘ res = [K' : K] · inv_{L/K}` in `ℚ/ℤ`. (NSW (8.1.21).)
+
+Let `c ∈ H²(Gal(N/K), J_N)` be an idèlic lift of the inflation of `x` to a finite Galois `N ⊇ L`
+(`IdeleClassGroup.exists_galoisMap_eq_map`). Its restriction to `Gal(N/K')` is an idèlic lift of
+the inflation of `res x` to `N`: restriction and inflation commute, both composites being the
+change-of-layer map along `K ⊆ K' ⊆ L ⊆ N` (`IdeleClassGroup.galoisMap_comp`), and they commute
+with the projection `J → C` (`groupCohomologyFunctor_map_shortComplex_g_comp_galoisMap_apply`).
+So `inv_{L/K'}(res x) = inv_{N/K'}(res c) = [K' : K] · inv_{N/K}(c) = [K' : K] · inv_{L/K}(x)`
+(`IdeleClassGroup.coe_inv_eq_of_galoisMap_eq_map`; `IdeleGroup.inv_res`, NSW (8.1.10)). -/
 -- blueprint: thm:global-inv-inf-res
 theorem IdeleClassGroup.inv_res (K K' L : Type) [Field K] [Field K'] [Field L] [Algebra K K']
     [Algebra K L] [Algebra K' L] [IsScalarTower K K' L] [IsGlobalField K] [IsGlobalField K']
     [IsGlobalField L] [FiniteDimensional K K'] [FiniteDimensional K L] [IsGalois K L]
     [FiniteDimensional K' L] [IsGalois K' L] (x : groupCohomology (IdeleClassGroup.galRep K L) 2) :
     (IdeleClassGroup.inv K' L ((IdeleClassGroup.galoisMap K K' L L 2).hom x) : QModZ) =
-      Module.finrank K K' • (IdeleClassGroup.inv K L x : QModZ) :=
-  sorry
+      Module.finrank K K' • (IdeleClassGroup.inv K L x : QModZ) := by
+  -- an idèlic lift `c` of the inflation of `x` to a finite Galois `N ⊇ L`
+  obtain ⟨N, _, _, _, _, _, _, _, _, c, hc⟩ := IdeleClassGroup.exists_galoisMap_eq_map K L x
+  -- the tower `K' ⊆ L ⊆ N`
+  let : Algebra K' N := ((algebraMap L N).comp (algebraMap K' L)).toAlgebra
+  have : IsScalarTower K' L N := .of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower K K' N := .of_algebraMap_eq fun a ↦ by
+    rw [IsScalarTower.algebraMap_apply K L N, IsScalarTower.algebraMap_apply K K' L]; rfl
+  have : FiniteDimensional K' N := Module.Finite.trans L N
+  have : IsGalois K' N := IsGalois.tower_top_of_isGalois K K' N
+  -- the restriction of `c` to `Gal(N/K')` is an idèlic lift of the inflation of `res x`
+  have hc' : (IdeleClassGroup.galoisMap K' K' L N 2).hom
+      ((IdeleClassGroup.galoisMap K K' L L 2).hom x) =
+      ((groupCohomology.functor ℤ Gal(N/K') 2).map (IdeleClassGroup.shortComplex K' N).g).hom
+        ((IdeleGroup.galoisMap K K' N N 2).hom c) := by
+    rw [← IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_g_comp_galoisMap_apply K K' N N
+      2 c, ← hc, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
+      IdeleClassGroup.galoisMap_comp K K' L L K' N 2, ← LinearMap.comp_apply,
+      ← ModuleCat.hom_comp, IdeleClassGroup.galoisMap_comp K K L N K' N 2]
+  -- `inv_{L/K'}(res x) = inv_{N/K'}(res c) = [K' : K] · inv_{N/K}(c) = [K' : K] · inv_{L/K}(x)`
+  rw [IdeleClassGroup.coe_inv_eq_of_galoisMap_eq_map K' L hc', IdeleGroup.inv_res K N (K' := K'),
+    IdeleClassGroup.coe_inv_eq_of_galoisMap_eq_map K L hc]
 
 variable (K : Type) [Field K] [IsGlobalField K]
 
