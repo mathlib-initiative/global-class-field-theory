@@ -39,6 +39,10 @@ duality is CFT_clean's profinite duality for the global formation module.
 * `IsGlobalField.IdeleClassGroup.normResidueMulEquiv_mk`: the global symbol is the product of the
   local symbols (NSW (8.1.11)).
 * `IsGlobalField.IdeleClassGroup.normResidueMulEquiv_uniformizer`: uniformisers map to Frobenius.
+  On the way: `IsGlobalField.Place.map_restrictGal_localSymbol_eq` (the local symbol, read in
+  `Gal(L/K)ᵃᵇ`, does not depend on the place over `v`) and
+  `IsGlobalField.IdeleGroup.normResidueSymbol_ofCompletion` (the idèlic symbol of `ι_v x` is the
+  local symbol of `x`).
 * `IsGlobalField.artinMap_ofCompletion`, `IsGlobalField.artinMap_ofCompletion_infinite`:
   local–global compatibility.
 
@@ -78,6 +82,18 @@ the class of `α ∈ J_K` and the idèlic symbol `(α, L/K)` are both `inv_{L/K}
 (`IdeleGroup.char_normResidueSymbol_eq_inv_cup` for the latter), the cup class in `H²(G, C_L)` being
 the image of the one in `H²(G, J_L)`, which has the same invariant
 (`IdeleClassGroup.inv_map_ideles`).
+
+The Frobenius formula `normResidueMulEquiv_uniformizer` is read off the product formula: the class
+of a uniformiser `π_v` is that of the idèle `ι_v π_v` (`π_v` at `v`, `1` elsewhere), whose idèlic
+symbol is the one local symbol `(π_v, L_w/K_v)` (`IdeleGroup.normResidueSymbol_ofCompletion`), and
+at a place with `e(w|v) = 1` the local symbol of `x` is `Frob_w ^ v(x)`
+(`Place.map_restrictGalComap_localSymbolComap_inl`, local-cft's
+`LocalField.normResidueMulEquiv_unramified`). The idèlic symbol takes its factor at `v` at the
+place `Place.over L v`; the image of a local symbol in `Gal(L/K)ᵃᵇ` does not depend on the place
+over `v` (`Place.map_restrictGal_localSymbol_eq`: on a character `χ` it is the local invariant of
+`ι_v x ∪ δχ`, and the local invariants at the places over `v` agree). The proof does not use that
+`L / K` is abelian; the statement keeps NSW's hypothesis, the one finding of `#lint` here
+(`unusedArguments`).
 
 ## References
 
@@ -473,10 +489,70 @@ theorem IdeleClassGroup.normResidueMulEquiv_mk (L : Type) [Field L] [Algebra K L
   rw [IdeleClassGroup.char_normResidueMulEquiv_eq_inv_cup L (QuotientGroup.mk α) b rfl χ,
     IdeleGroup.char_normResidueSymbol_eq_inv_cup K L α a rfl χ, key]
 
+/-- **The local symbol, read in `Gal(L/K)ᵃᵇ`, does not depend on the place over `v`**: for
+`x ∈ K_vˣ` and places `w, w'` of `L` over `v`, the local symbols `(x, L_w/K_v)` and
+`(x, L_{w'}/K_v)`, mapped into `Gal(L/K)ᵃᵇ` through `Gal(L_w/K_v) ≅ G_w ≤ Gal(L/K)`
+(`Place.restrictGal`), agree. The characters of `Gal(L/K)` separate the points of `Gal(L/K)ᵃᵇ`
+(local-cft's `TateCohomology.eq_of_hOneQModZIsoHom_apply_eq`), and on a character `χ` the two
+sides are the local invariants at `w` and at `w'` of `α ∪ δχ` for the idèle `α = ι_v x` (`x` at
+`v`, `1` elsewhere), whose component at `v` is `x`
+(`IdeleGroup.char_localSymbol_eq_inv_localComponent`, NSW (7.2.12) at a place, as in the proof of
+(8.1.11)); the local invariants of a class at the places over `v` agree
+(`IdeleGroup.inv_localComponent_eq`). (Not in NSW, which writes `(α_𝔭, K_𝔓|k_𝔭)` for one prime
+`𝔓 ∣ 𝔭` before (8.1.11); bookkeeping for the place `Place.over L v` that the idèlic symbol
+`IdeleGroup.normResidueSymbol` chooses. The local form of
+`IsGlobalField.map_restrictGal_localSymbol_eq`, which is stated for global units.) -/
+-- blueprint: thm:finite-artin-frobenius
+theorem Place.map_restrictGal_localSymbol_eq {L : Type} [Field L] [Algebra K L]
+    [FiniteDimensional K L] [IsGalois K L] (v : Place K) (w w' : Place L) [hw : w.LiesOver v]
+    [hw' : w'.LiesOver v] (x : (v.completion)ˣ) :
+    Group.Abelianization.map (Place.restrictGal v w) (Place.localSymbol v w x) =
+      Group.Abelianization.map (Place.restrictGal v w') (Place.localSymbol v w' x) := by
+  -- `x` is the component at `v` of the idèle `α = ι_v x ∈ J_K`, read in `J_L^G`
+  set α := IdeleGroup.ofCompletion K v x
+  have hx : IdeleGroup.component K v α = x := IdeleGroup.component_ofCompletion_self v x
+  set a := (IdeleGroup.galRepInvariantsEquiv K L).symm (Additive.ofMul α)
+  have ha : (a : IdeleGroup.galRep K L) = Additive.ofMul (IdeleGroup.map K L α) :=
+    IdeleGroup.galRepInvariantsEquiv_symm_apply K L _
+  -- the characters separate the points of `Gal(L/K)ᵃᵇ`; on `χ` the two sides are the local
+  -- invariants of `α ∪ δχ` at `w` and at `w'`, which agree
+  refine Additive.ofMul.injective (TateCohomology.eq_of_hOneQModZIsoHom_apply_eq fun χ ↦ ?_)
+  rw [← hx, IdeleGroup.char_localSymbol_eq_inv_localComponent α a ha χ v w,
+    IdeleGroup.char_localSymbol_eq_inv_localComponent α a ha χ v w']
+  exact congrArg _ (IdeleGroup.inv_localComponent_eq v w' w _)
+
+/-- **The idèlic symbol of a local element**: for `x ∈ K_vˣ` and a place `w ∣ v`, the idèlic norm
+residue symbol of `ι_v x ∈ J_K` (`x` at `v`, `1` elsewhere) is the local symbol `(x, L_w/K_v)`,
+mapped into `Gal(L/K)ᵃᵇ`. In `(ι_v x, L/K) = ∏_u ((ι_v x)_u, L_{w_u}/K_u)` the factors at `u ≠ v`
+are symbols of `1` (`IdeleGroup.component_ofCompletion_of_ne`), and the factor at `v`, taken at the
+place `Place.over L v` of the definition, is the one at `w`
+(`Place.map_restrictGal_localSymbol_eq`). (NSW VIII §1 before (8.1.11):
+`(α, K|k) = ∏_𝔭 (α_𝔭, K_𝔓|k_𝔭)`.) -/
+-- blueprint: thm:finite-artin-frobenius
+theorem IdeleGroup.normResidueSymbol_ofCompletion {L : Type} [Field L] [Algebra K L]
+    [FiniteDimensional K L] [IsGalois K L] (v : Place K) (w : Place L) [h : w.LiesOver v]
+    (x : (v.completion)ˣ) :
+    IdeleGroup.normResidueSymbol K L (IdeleGroup.ofCompletion K v x) =
+      Group.Abelianization.map (Place.restrictGal v w) (Place.localSymbol v w x) :=
+  (finprod_eq_single _ v fun u hu ↦ by
+    rw [IdeleGroup.component_ofCompletion_of_ne hu, map_one, map_one]).trans (by
+    rw [IdeleGroup.component_ofCompletion_self]
+    exact Place.map_restrictGal_localSymbol_eq v (Place.over L v) w x)
+
 /-- **Frobenius elements**: for `L / K` abelian, `w` a finite place of `L` over `v` with `v`
 unramified in `L`, and `π_v ∈ K_vˣ` a uniformiser, the class of `π_v ∈ C_K` maps to `Frob_w` (which
 depends only on `v`). (NSW VIII §3 and (8.1.26): the sign of the Frobenius,
-`rem:lean-conventions`, item 10.) -/
+`rem:lean-conventions`, item 10.)
+
+The class of `π_v` is the class of the idèle `ι_v π_v`, whose global symbol is its idèlic symbol
+(`normResidueMulEquiv_mk`, NSW (8.1.11), (8.1.23)), the local symbol `(π_v, L_w/K_v)` mapped into
+`Gal(L/K)ᵃᵇ` (`IdeleGroup.normResidueSymbol_ofCompletion`). As `e(w|v) = 1`, `L_w / K_v` is
+unramified and local-cft's `LocalField.normResidueMulEquiv_unramified` gives
+`(π_v, L_w/K_v) = Frob_{L_w/K_v} ^ v(π_v)`, which restricts to `Frob_w ^ v(π_v)`
+(`Place.map_restrictGalComap_localSymbolComap_inl`, the global Frobenius being by definition the
+restriction of the local one, `thm:frobenius-compare`); and `v(π_v) = 1`
+(`FinitePlace.addVal_eq_ord`). The proof does not use that `L / K` is abelian: for every finite
+Galois `L / K` the image of `Frob_w` in `Gal(L/K)ᵃᵇ` is that of `π_v`, for every `w ∣ v`. -/
 -- blueprint: thm:finite-artin-frobenius
 theorem IdeleClassGroup.normResidueMulEquiv_uniformizer (L : Type) [Field L] [Algebra K L]
     [IsGlobalField L] [FiniteDimensional K L] [IsGalois K L] [IsMulCommutative Gal(L/K)]
@@ -484,8 +560,15 @@ theorem IdeleClassGroup.normResidueMulEquiv_uniformizer (L : Type) [Field L] [Al
     (hπ : LocalField.addVal (w.comap K).completion (Additive.ofMul π) = 1) :
     IdeleClassGroup.normResidueMulEquiv L
         (QuotientGroup.mk (IdeleClassGroup.ofCompletion K (Sum.inl (w.comap K)) π)) =
-      Group.Abelianization.of (w.frobenius K) :=
-  sorry
+      Group.Abelianization.of (w.frobenius K) := by
+  -- the class of `π` is that of the idèle `ι_v π`, whose symbol is the local symbol at `w`
+  refine ((IdeleClassGroup.normResidueMulEquiv_mk L
+    (IdeleGroup.ofCompletion K (Sum.inl (w.comap K)) π)).trans
+    (IdeleGroup.normResidueSymbol_ofCompletion (Sum.inl (w.comap K)) (Sum.inl w)
+      (h := Place.liesOver_comap (Sum.inl w)) π)).trans ?_
+  -- `L_w / K_v` is unramified: the local symbol is `Frob_w ^ v(π)`, and `v(π) = 1`
+  refine (Place.map_restrictGalComap_localSymbolComap_inl K w (hw w rfl) π).trans ?_
+  rw [← FinitePlace.addVal_eq_ord, hπ, zpow_one]
 
 /-- The decomposition embedding `G_{K_v} → G_K`, abelianised. -/
 def Place.absoluteGaloisEmbeddingAb (v : Place K) :
