@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-279-abhn-finite
 title: "Ch7 Invariant map: Albert–Brauer–Hasse–Noether for a finite layer"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-255-global-brauer-injects-local
@@ -13,6 +13,14 @@ depends_on:
   - gcft-144-local-extension-places
   - gcft-148-decomposition-equiv-local-galois
   - gcft-275-global-inv-cyclic
+  - gcft-254-brauer-ses
+  - gcft-178-idele-h2-local-brauer
+  - gcft-261-sum-local-inv
+  - gcft-264-cyclotomic-local-degrees
+  - gcft-283-sum-inv-zero-rat
+  - gcft-179-local-components-inf-res
+  - gcft-197-place-inv-inf-res
+  - gcft-105-finite-ext-global
 summary: >
   Fill `IsGlobalField.brauerShortComplex` (4 obligations) and prove `brauerShortComplex_exact`
   (pre-split half (a) of `thm:abhn`).
@@ -118,3 +126,73 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 5 in 2 declaration(s). No worker session yet.
+
+  gcft-279 worker (2026-11-27, session 1, on `main` @ a427bb2): DONE.
+  `IsGlobalField.brauerShortComplex`: the 4 sorried obligations FILLED in the existing explicit data
+  (pin taxonomy (i); `X₁ X₂ X₃ f` and `g`'s `toFun` unchanged, header through `where` byte-identical):
+  the divisibility is `Place.finrank_completion_dvd_finrank v (Place.over L v)` (the same proof
+  `IdeleGroup.inv` uses); `map_add'`/`map_smul'` are those of the additive map
+  `(cyclicIncl _ _).comp (Place.inv v _).toAddMonoidHom` (`AddMonoidHom.map_add`,
+  `map_intCast_smul`; term proofs, because the binder type of the structure fields is the unfolded
+  carrier of `groupCohomology _ 2` and `rw` sees an ill-typed goal at instance transparency — no
+  `change`/`erw`/option); `zero`: read on `H²(G, J_L)` the second map is `IdeleGroup.inv`
+  (new helper `IdeleGroup.groupCohomologyTwoIso_hom_comp_desc_apply`), so the composite vanishes by
+  gcft-274's `IsGlobalField.inv_map_units_eq_zero` (NSW (8.1.15)).
+  `IsGlobalField.brauerShortComplex_exact` PROVED (statement untouched, header byte-identical through
+  `:=`): mono = mono of `H²(G, Lˣ) → H²(G, J_L)` (`IdeleClassGroup.groupCohomologyTwo_exact`) then the
+  iso `groupCohomologyTwoIso`; epi for cyclic `L / K` = `IdeleGroup.inv_surjective_of_isCyclic`;
+  middle exactness = the new `IdeleGroup.mem_range_of_inv_eq_zero` (`inv_{L/K}(c) = 0` ⇒ `c` comes
+  from `H²(G, Lˣ)`), by the blueprint sketch run in finite layers (NSW (8.1.16) obtains it from
+  (8.1.15) by (8.1.14)(i), (8.1.9) and the limit; the limit is not formed):
+  - cyclic case `IdeleGroup.mem_range_of_inv_eq_zero_of_isCyclic`: `invOfIsCyclic(c̄) = inv(c) = 0`
+    (gcft-275's `invOfIsCyclic_map_ideles`), `invOfIsCyclic` injective, Brauer sequence exact;
+  - general case: `IdeleGroup.exists_isCyclic_forall_localDegree_dvd` (a finite cyclic `M ≤ Kˢᵉᵖ`
+    with `[L_w : K_v] ∣ [M_u : K_v]` over the support of `c`: gcft-264's
+    `exists_isCyclic_forall_dvd_localDegree` + the finite/real-place argument of gcft-265's
+    `exists_isCyclic_mem_range_inflation`, for idèlic classes),
+    `IdeleGroup.exists_forall_inv_localComponent_eq` (a class `d ∈ H²(Gal(M/K), J_M)` with the local
+    invariants of `c`), the cyclic case for `M` (`inv_{M/K}(d) = inv_{L/K}(c) = 0` via
+    `coe_inv_apply`), the compositum `N = LM` inside `Kˢᵉᵖ` (as in gcft-265), gcft-283's descent lemma
+    `exists_inv_eq_of_smul_inv_eq_zero K M L N y` (the local degrees `[L_u : K_v]` kill the local
+    invariants of `y`, which are those of `c`, by `IdeleGroup.inv_localComponent_eq` and
+    `nsmul_eq_zero_of_mem_cyclicTarget`), and `IdeleGroup.eq_of_forall_inv_localComponent_eq`
+    (classes of `H²(G, J_L)` are determined by their local invariants).
+  7 new anchored, sorry-free, axiom-clean helpers (`-- blueprint: thm:abhn`, all in the node's
+  `\lean{}`, each directly above its first user): `IdeleGroup.groupCohomologyTwoIso_hom_comp_desc_apply`
+  (above the def), `brauerShortComplex_g_groupCohomologyTwoIso_hom_apply`,
+  `IdeleGroup.eq_of_forall_inv_localComponent_eq`, `IdeleGroup.exists_forall_inv_localComponent_eq`,
+  `IdeleGroup.mem_range_of_inv_eq_zero_of_isCyclic`, `IdeleGroup.exists_isCyclic_forall_localDegree_dvd`,
+  `IdeleGroup.mem_range_of_inv_eq_zero` (all `IsGlobalField.`-prefixed). `#print axioms` of
+  `brauerShortComplex`, `brauerShortComplex_exact` and the 7 helpers = [propext, Classical.choice,
+  Quot.sound], no `sorryAx` (none reaches the pending-upstream declarations listed above). Census
+  65 -> 60 (target −5 met); 0 strict, 0 soft added (`BrauerHasseNoether` had none).
+  Reviewer follow-up (not done here, shared-file rule): the `hdiv` step of gcft-265's
+  `IsGlobalField.exists_isCyclic_mem_range_inflation` (CyclotomicSplitting.lean) is the same
+  argument as the new `IdeleGroup.exists_isCyclic_forall_localDegree_dvd` for `c = ι_*(x)`; moving
+  the helper there (anchored to `thm:brauer-split-cyclic`) would remove ~35 duplicated lines.
+  Blueprint `thm:abhn`: `\lean{}` += the 7 helpers; statement: NSW (8.1.15) added to the citation,
+  an "On the way" itemize; proof `\uses` += `def:global-inv-cyclic` (the gcft-02 hygiene follow-up
+  routed here: the only real unreachable pair of the uses walk before the edit) and the carriers
+  `def:brauer-ses`, `thm:idele-h2-local-brauer`, `def:sum-local-inv`, `thm:cyclotomic-local-degrees`,
+  `thm:sum-inv-zero-rat`, `thm:local-components-inf-res`, `thm:place-inv-inf-res`,
+  `def:approximation-mathlib`, `thm:finite-ext-global` (reachable-only before; the proof text cites
+  them); an In-Lean paragraph. NO `\leanok`: pre-split with gcft-280, whose
+  `IsGlobalField.brauerGroup_exact` is still sorried (gcft-280 depends on this task, so it finishes
+  last and certifies the node). `depends_on` += the owners of the new proof edges, gcft-254,
+  gcft-178, gcft-261, gcft-264, gcft-283, gcft-179, gcft-197, gcft-105 (all complete;
+  `def:approximation-mathlib` is upstream `\leanok`, no task). Module docstring: Main statements
+  (+ the helpers), Implementation notes (the finite-layer route), References (+ (8.1.9), (8.1.14),
+  (8.1.15)).
+  Validation (on HEAD = `main` @ a427bb2 + this task's commits): `lake build` OK (11130 jobs; 0
+  own-module warnings; BrauerHasseNoether: only `brauerGroup_exact`'s `declaration uses sorry`);
+  `#lint in GlobalClassFieldTheory.InvariantMap.BrauerHasseNoether`: 0 errors in 13 declarations
+  (15 linters); `python3 scripts/blueprint_uses_walk.py --decl` on the 9 names: every project
+  constant same-node / direct / reachable-only, 0 unreachable; whole walk 0 real unreachable pairs
+  (6 aux-cache artifacts and the 3 non-constant `\lean{}` names `IsDecompositionField`, `Set.unit`,
+  `Set.unitEquivUnitsInteger`, as on `main`), `--deep` has no finding on `thm:abhn`;
+  `python3 scripts/blueprint_dag_check.py` OK and `--lean` OK (176 `\leanok` nodes, 1723 names
+  resolve: 321 upstream + 1402 in-repo, axiom-clean); blueprint PDF (latexmk, print.tex) 94 pages,
+  0 undefined references, 198 overfull boxes (= main's 198); `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 60 <= 60, dashboard fresh (60), aggregator OK, AXIOM SWEEP PASS 3202
+  decls / 74 sorryAx, anchoring OK, naming lint OK, 0 own-module warnings (58 `declaration uses
+  sorry` notices), 0 strict sites, pins OK).
