@@ -58,7 +58,8 @@ For `w` over `v` the completion `L_w` is an algebra over `K_v` (the continuous e
   `IsGlobalField.FinitePlace.finite_comap_eq` and
   `NumberField.InfinitePlace.finite_setOf_comap_eq`);
   `IsGlobalField.Place.exists_comap_eq`: every place has a place above it in a finite extension
-  (from `IsGlobalField.FinitePlace.exists_comap_eq`).
+  (from `IsGlobalField.FinitePlace.exists_comap_eq`); `IsGlobalField.Place.instNonempty`: hence a
+  global field has a place.
 * `ValuationSubring.exists_heightOneSpectrum_of_comap_eq`: a valuation subring over a proper
   valuation subring `A` is a localisation of the integral closure of `A`, when that is Dedekind;
   `ValuationSubring.comap_algebraMap_injective_of_isPurelyInseparable`: in a purely inseparable
@@ -1284,6 +1285,23 @@ def over [FiniteDimensional K L] (v : Place K) : Place L :=
 -- blueprint: thm:place-action-transitive
 instance liesOver_over [FiniteDimensional K L] (v : Place K) : (over L v).LiesOver v :=
   ⟨(exists_comap_eq (L := L) v).choose_spec⟩
+
+variable (K) in
+open Polynomial in
+/-- A global field has a place: an infinite place if it is a number field (Mathlib's
+`NumberField.InfinitePlace K` is nonempty), and otherwise a finite place over the finite place of
+`𝔽_p(t)` at a maximal ideal of `𝔽_p[t]` (`HeightOneSpectrum.toFinitePlace`), places extending
+along the finite extension `K / 𝔽_p(t)` (`FinitePlace.exists_comap_eq`). (Not in NSW; standard.) -/
+-- blueprint: thm:place-action-transitive
+instance instNonempty [IsGlobalField K] : Nonempty (Place K) := by
+  obtain _ | ⟨p, _, _, _⟩ := IsGlobalField.out (K := K)
+  · exact ⟨.inr (Classical.arbitrary _)⟩
+  · -- the place of `𝔽_p(t)` at a maximal ideal of `𝔽_p[t]`, which is not a field
+    obtain ⟨M, hM⟩ := Ideal.exists_maximal (ZMod p)[X]
+    let 𝔭 : IsDedekindDomain.HeightOneSpectrum (ZMod p)[X] :=
+      ⟨M, hM.isPrime, Ring.ne_bot_of_isMaximal_of_not_isField hM (Polynomial.not_isField _)⟩
+    obtain ⟨w, -⟩ := FinitePlace.exists_comap_eq (L := K) (𝔭.toFinitePlace (RatFunc (ZMod p)))
+    exact ⟨.inl w⟩
 
 variable (K) in
 /-- The local degree `[L_w : K_v]` of a place `w` of `L` over `v = w|_K`. -/

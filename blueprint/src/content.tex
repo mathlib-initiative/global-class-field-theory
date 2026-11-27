@@ -783,13 +783,14 @@ gives no Galois action and no topological lemmas on the id\`eles. (Mathlib.)
   IsGlobalField.IdeleClassGroup.ofCompletion, IsGlobalField.AdeleRing.evalRingHom,
   IsGlobalField.AdeleRing.mulSingle, IsGlobalField.IdeleGroup.component,
   IsGlobalField.IdeleGroup.ofCompletion, IsGlobalField.IdeleGroup.component_ofCompletion_self,
-  IsGlobalField.IdeleGroup.component_ofCompletion_of_ne}
+  IsGlobalField.IdeleGroup.component_ofCompletion_of_ne, IsGlobalField.AdeleRing.instNontrivial}
 \leanok
 \uses{def:place, def:global-field, thm:global-valuation-subring-dvr}
 \texttt{IsGlobalField.AdeleRing K := Πʳ v : Place K, [v.completion, v.integers]} (cofinite
 restricted product, with its ring structure and restricted-product topology), with the evaluations
 \texttt{AdeleRing.evalRingHom v : AdeleRing K →+* v.completion} and the embeddings
-\texttt{AdeleRing.mulSingle v : v.completion →* AdeleRing K} ($x$ at $v$, $1$ elsewhere);
+\texttt{AdeleRing.mulSingle v : v.completion →* AdeleRing K} ($x$ at $v$, $1$ elsewhere); if $K$ has
+a place, $\Ad_K\neq0$ (\texttt{AdeleRing.instNontrivial});
 \texttt{IdeleGroup K := (AdeleRing K)ˣ}, with the components \texttt{IdeleGroup.component v} and
 the embeddings \texttt{IdeleGroup.ofCompletion v : (v.completion)ˣ →* IdeleGroup K} (the id\`ele
 \texttt{ofCompletion v x} has component $x$ at $v$ and $1$ at every other place,
@@ -1231,6 +1232,7 @@ Theorem~\ref{thm:nf-adele-ring-equiv}, which is built from the same two ingredie
   IsGlobalField.AdeleRing.isCompact_setOf_forall_normalizedAbs_le,
   IsGlobalField.AdeleRing.finite_setOf_algebraMap_mem,
   IsGlobalField.Place.isCompact_setOf_normalizedAbs_le,
+  NumberField.InfinitePlace.Completion.isCompact_setOf_nnnorm_pow_mult_le,
   IsGlobalField.Place.mem_integers_of_normalizedAbs_le_one,
   IsGlobalField.FinitePlace.isCompact_setOf_normalizedAbs_le,
   IsGlobalField.FinitePlace.isClosed_setOf_normalizedAbs_le,
@@ -1248,7 +1250,9 @@ $v\in S$ for some $S$-unit $x$; at a place $v_0\in S$ this follows from the boun
 of $S$, the logarithms over $S$ of an $S$-id\`ele of absolute value $1$ summing to $0$; the boxes
 $\{a\in\Ad_K:\lvert a_v\rvert_v\le c_v\text{ for all }v\}$ with $c_v\le1$ for almost all $v$ are
 compact, and contain only finitely many elements of $K$; the closed balls
-$\{x\in K_v:\lvert x\rvert_v\le c\}$ are compact, and $\lvert x\rvert_v\le1$ means $x\in\OO_v$.
+$\{x\in K_v:\lvert x\rvert_v\le c\}$ are compact (at an infinite place $w$ the balls
+$\{x\in K_w:\lVert x\rVert^{m_w}\le c\}$, \texttt{InfinitePlace.Completion.isCompact\_setOf\_nnnorm\_pow\_mult\_le}),
+and $\lvert x\rvert_v\le1$ means $x\in\OO_v$.
 The general facts used, stated in the namespaces Mathlib would use: in a restricted product
 $\prod'_i(R_i,A_i)$, the elements with $a_i\in B_i$ for all $i$ form a compact set if every $B_i$ is
 compact and $B_i\subseteq A_i$ for almost all $i$; the units $u$ of a Hausdorff topological monoid with
@@ -1748,7 +1752,8 @@ along the automorphism $\sigma^{-1}$, hence again a discrete valuation ring.
 \label{thm:place-action-transitive}
 \lean{IsGlobalField.Place.exists_smul_eq_of_comap_eq, IsGlobalField.Place.finite_comap_eq,
   IsGlobalField.Place.exists_comap_eq, IsGlobalField.Place.over,
-  IsGlobalField.Place.liesOver_over, IsGlobalField.FinitePlace.exists_smul_eq_of_comap_eq,
+  IsGlobalField.Place.liesOver_over, IsGlobalField.Place.instNonempty,
+  IsGlobalField.FinitePlace.exists_smul_eq_of_comap_eq,
   IsGlobalField.FinitePlace.finite_comap_eq_of_isSeparable, IsGlobalField.FinitePlace.finite_comap_eq,
   IsGlobalField.FinitePlace.exists_comap_eq_of_isSeparable, IsGlobalField.FinitePlace.exists_comap_eq,
   NumberField.InfinitePlace.finite_setOf_comap_eq,
@@ -1760,11 +1765,13 @@ along the automorphism $\sigma^{-1}$, hence again a discrete valuation ring.
   ValuationSubring.comap_comap_iterateFrobenius, ValuationSubring.comap_iterateFrobenius_comap,
   ValuationSubring.comap_algebraMap_injective_of_isPurelyInseparable,
   ValuationSubring.algebraMap_mem_of_comap_eq, ValuationSubring.exists_heightOneSpectrum_of_comap_eq}
-\uses{def:place-action}
+\uses{def:place-action, def:global-field}
 \leanok
 For $L/K$ finite Galois, $\Gal(L/K)$ acts transitively on the places of $L$ over a given place of $K$,
 and there are finitely many of them. (NSW VIII~\S1: $I_K(\mathfrak p)=\prod_{\sigma\in G/G_\mathfrak p}K^\times_{\sigma\mathfrak P}$.)
 For $L/K$ finite, every place of $K$ has a place of $L$ above it (chosen by \texttt{Place.over}).
+In particular a global field has a place (\texttt{Place.instNonempty}): an infinite place if it is a
+number field, and otherwise a place over a finite place of $\F_p(t)$.
 \end{theorem}
 \begin{proof}
 \leanok
@@ -1786,7 +1793,10 @@ A valuation subring $W$ of $L$ is $F^{-1}(W\cap E)$ (as $x\in W\iff x^{p^n}\in W
 $L$ to $E$ is injective on places (finiteness), and $F^{-1}(u)$ is a place of $L$ over any place $u$ of
 $E$ (existence). Existence genuinely needs $L/K$ finite, not merely algebraic: an algebraically closed
 field has no discrete valuation subring (a uniformiser would be a square of a non-unit), so no place of
-$\overline{\Q}$ lies over a finite place of $\Q$.
+$\overline{\Q}$ lies over a finite place of $\Q$. A global field has a place: a number field has an
+infinite place, and a function field, a finite extension of $\F_p(t)$
+(Definition~\ref{def:global-field}), has a finite place over the finite place of $\F_p(t)$ at a maximal
+ideal of $\F_p[t]$ (Theorem~\ref{thm:height-one-to-finite-place}), by existence.
 \end{proof}
 
 \begin{definition}[Decomposition groups]
@@ -2551,26 +2561,25 @@ injectivity of $J_K\to J_L$ this gives the isomorphism.
 \begin{definition}[The id\`ele class sequence]
 \label{def:idele-class-ses}
 \lean{IsGlobalField.IdeleClassGroup.shortComplex, IsGlobalField.IdeleClassGroup.shortComplex_shortExact,
-  IsGlobalField.Place.instNonempty, IsGlobalField.AdeleRing.instNontrivial,
   IsGlobalField.IdeleGroup.unitEmbedding_injective}
 \leanok
 \uses{def:idele-galois-action, def:galois-units-rep}
 The short exact sequence $0\to L^\times\to J_L\to C_L\to0$ in \texttt{Rep ℤ Gal(L/K)}, with first term
 \texttt{Rep.ofAlgebraAutOnUnits K L}. (NSW VIII~\S1.) On the way: a global field has a place
-(\texttt{Place.instNonempty}), so $\Ad_K\neq0$ and $K^\times\to J_K$ is injective.
+(\texttt{Place.instNonempty}, Theorem~\ref{thm:place-action-transitive}), so $\Ad_K\neq0$
+(\texttt{AdeleRing.instNontrivial}, Definition~\ref{def:idele-class-group}) and $K^\times\to J_K$ is
+injective.
 \end{definition}
 \begin{proof}
 \leanok
-\uses{def:global-field, def:finite-place-intrinsic, thm:place-action-transitive}
+\uses{def:global-field, def:idele-class-group, thm:place-action-transitive}
 The maps are the diagonal embedding of $L^\times$ onto the principal id\`eles and the quotient map;
 they are equivariant because the action on $J_L$ extends that on $L^\times$
 (\texttt{IdeleGroup.smul\_unitEmbedding}) and $\sigma[x]=[\sigma x]$ on $C_L$
 (\texttt{IdeleClassGroup.smul\_mk}). As $C_L=J_L/L^\times$ by definition, the composite is trivial,
 the sequence is exact at $J_L$ and $J_L\to C_L$ is onto. The diagonal embedding is injective as soon
-as $\Ad_L\neq0$, i.e.\ as soon as $L$ has a place: a number field has an infinite place, and a
-function field, a finite extension of $\F_p(t)$ (Definition~\ref{def:global-field}), has a finite
-place over the finite place of $\F_p(t)$ at a maximal ideal of $\F_p[t]$
-(Definition~\ref{def:finite-place-intrinsic}, Theorem~\ref{thm:place-action-transitive}).
+as $\Ad_L\neq0$ (Definition~\ref{def:idele-class-group}), i.e.\ as soon as $L$ has a place, which a
+global field (Definition~\ref{def:global-field}) has (Theorem~\ref{thm:place-action-transitive}).
 \end{proof}
 
 \begin{theorem}[Invariant id\`ele classes]

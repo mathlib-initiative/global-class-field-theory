@@ -104,6 +104,7 @@ entry below was probed by the reviewer with `#synth`/`#check` against the pinned
 | S85 | The order of CFT_clean's cyclic target `(1/n)ℤ/ℤ`: `ClassFieldTheory.natCard_cyclicTarget : n ≠ 0 → Nat.card (cyclicTarget n) = n` (one `rw [cyclicTarget, Nat.card_zmultiples, addOrderOf_cyclicGen hn]`, inlined today in CFT_clean's own `cyclicTargetAddEquivZMod` and three times in this repo) | a CFT_clean CANDIDATE, not a Mathlib ask (`CFT/NumberTheory/ClassFieldTheory/ClassFormations/FiniteLayerClassModule.lean`, next to `addOrderOf_cyclicGen`) | nothing sorried: the `rw` chains of `IsGlobalField.IdeleClassGroup.natCard_groupCohomology_two` (`thm:global-inv-iso`), `IsGlobalField.IdeleClassGroup.invOfIsCyclic` (`def:global-inv-cyclic`) and `ClassFieldTheory.exists_zsmul_eq_of_addOrderOf_eq` (`thm:sum-inv-zero-rat`, which goes through `cyclicTargetAddEquivZMod` + `Nat.card_zmod` instead) | proposed (filed by the reviewer at the gcft-278 review, 2026-11-27; the honest route is an `upstream/cft/` series with CFT_clean's own bookkeeping by the first task that needs it beyond a `rw`, or the operator at a CFT_clean PR-cut — worker brief rule 8) |
 | S86 | The norm-residue isomorphism of a class module over an ABSTRACT surjection `f : H⁰(G, C) ⟶ Additive A` with `ker f = normSubmodule C` (the `IsGlobalField.IdeleClassGroup.quotientRangeNormMulEquiv` shape of gcft-313), instantiated once at CFT_clean's `finiteRec` / `finiteRec_ker` / `finiteRec_surjective`: the one-piece definition (local-cft's `LocalField.normResidueMulEquiv`, this repo's `ClassFieldTheory.unitsNormResidueMulEquiv`) costs ~46 s of kernel type checking per definition (worker measured, reviewer reproduced), the abstract-`f` shape 1 379 heartbeats | a CFT_clean / local-cft CANDIDATE, not a Mathlib ask (`CFT/NumberTheory/ClassFieldTheory/FiniteReciprocity/Reciprocity.lean` next to `finiteRec_ker`; then `LocalClassFieldTheory/Reciprocity.lean`) | nothing sorried: the ~46 s of `ClassFieldTheory.unitsNormResidueMulEquiv` (`Archimedean/InvariantMap.lean`, `thm:arch-norm-index`) and, upstream, of `LocalField.normResidueMulEquiv`; `LocalField.normResidueMulEquiv_mk_eq_finiteRec` (`SecondInequality/ArtinSchreierSymbol.lean`) would become a two-liner | proposed (filed by the reviewer at the gcft-313 review, 2026-11-27; a performance refactor with every existing header unchanged — travels with the next `upstream/cft/` or `upstream/local-cft/` series, or the operator at a PR-cut — worker brief rule 8) |
 | S87 | An abelian extension of nonarchimedean local fields in which every unit is a norm is unramified: `LocalField.isUnramified_of_forall_addVal_eq_zero_mem_range_norm` (for `E / F` finite Galois with `[IsMulCommutative Gal(E/F)]`, `(∀ u : Fˣ, addVal F (ofMul u) = 0 → u ∈ (Units.map (Algebra.norm F : E →* F)).range) → IsUnramified F E`; proved by counting: `[Fˣ : N(Eˣ)] = #Gal(E/F)ᵃᵇ = [E : F] = e f` by local reciprocity, and the norm group contains the units and `N(π_E)`, of valuation `f`, so its index is at most `f`) — the converse of local-cft's `LocalField.IsUnramified.norm_units_surjective`; for an abelian extension, the fact NSW uses in the proof of (8.3.13) (the units map onto the inertia group) | a local-cft CANDIDATE, not a Mathlib ask (`LocalClassFieldTheory/Reciprocity.lean`, after `LocalField.normResidueMulEquiv_unramified`; its input `LocalField.addVal_norm` (`SecondInequality/ArtinSchreierSymbol.lean`, gcft-239, already a candidate) would move with it) | nothing sorried; the unramifiedness step of `NumberField.artinMapIdeal_prime_eq_frobenius` (`def:artin-map-ideals`, gcft-338), through `NumberField.Modulus.isUnramifiedIn_of_congruenceSubgroup_le_range_norm` (`C_K^𝔪 ≤ N_{L/K} C_L` ⇒ every `P ∤ 𝔪_f` unramified in `L`); prospective: the `⇐` half of `NumberField.dvd_conductor_iff_isRamified` at finite places (`thm:conductor-ramified`, gcft-337) | proposed (filed by the gcft-338 worker, 2026-11-27, on `main` @ `3445860` + gcft-338; axiom-clean `[propext, Classical.choice, Quot.sound]`; no Mathlib half, so no Part IV M-number; the honest route if local-cft wants it is an `upstream/local-cft/` series moving it together with `LocalField.addVal_norm`; row-only like S83, no section); **reviewer addendum (gcft-338 review, 2026-11-27, on the reviewed HEAD `3f96585` ⊇ `main` @ `d067d75`)**: re-verified — `#print axioms` of the lemma and of its consumer `NumberField.Modulus.isUnramifiedIn_of_congruenceSubgroup_le_range_norm` re-run (`[propext, Classical.choice, Quot.sound]`); local-cft at the pin `06df598` has no converse of `IsUnramified.norm_units_surjective` (`UnitsCohomology/Basic.lean` l. 766 is the only `norm_units` theorem; the `isUnramified_of_*` family — `Unramified/Basic.lean` l. 409 `isUnramified_of_isSplittingField`, `Unramified/Kummer.lean` l. 140 `isUnramified_of_pow_eq_of_adjoin_eq_top`, `InvariantMap/Basic.lean` l. 851 `isUnramified_of_eq_unramifiedOfDegree` — has no norm-group criterion); the lemma's inputs are all public local-cft API (`normResidueMulEquiv` l. 246 of `Reciprocity.lean`, `addVal` / `ramificationIdx_mul_inertiaDeg` / `isUnramified_iff_ramificationIdx_eq_one` of `Foundations/Basic.lean`, `uniformizerUnit` / `addVal_uniformizerUnit` of `UnitsCohomology/Basic.lean`) plus the in-repo `LocalField.addVal_norm` and `Group.Abelianization.equivOfIsMulCommutative` (S37's `IsMulCommutative` abelianisation, Mathlib has only `Group.Abelianization.equivOfComm` for `[CommGroup]`) — so the series is three declarations; the abelian hypothesis is genuinely needed (for general Galois `E / F` the count shows only the maximal abelian subextension unramified); classification confirmed (a local-cft dependency-change CANDIDATE with no Mathlib half, hence no Part IV M-number — the S83 / S85 / S86 precedent); carrier unchanged: the first task needing it in local-cft's vocabulary (gcft-337's finite `⇐` half is served in-repo by the consumer above and does not), else the PR-cut sweep; `TechDebt.md`, the gcft-338 Part III entry, **Where the difficulty lies** (1)) |
+| S88 | The connected component of `1` of a compact Hausdorff group is the intersection of its open subgroups (`IsTopologicalGroup.connectedComponent_one_eq_iInter_openSubgroup`); splitting off a compact kernel along a continuous homomorphism with a continuous homomorphic section preserves "every element lying in all open subgroups of finite index lies in the connected component of `1`" (`ContinuousMonoidHom.mem_connectedComponent_one_of_rightInverse`); the closed balls `{x : ‖x‖^{m_w} ≤ c}` of `K_w` at an infinite place are compact (`NumberField.InfinitePlace.Completion.isCompact_setOf_nnnorm_pow_mult_le`) (proofs ready) | `Topology/Algebra/OpenSubgroup` (after `IsTopologicalGroup.exist_openSubgroup_sub_clopen_nhds_of_one`, no new import); with S44's `ContinuousMulEquiv.kerProdOfRightInverse`; `NumberTheory/NumberField/Completion/InfinitePlace` (no new import) | nothing sorried; the general inputs of `IsGlobalField.IdeleClassGroup.connectedComponent_one_eq_iInter_finiteIndex` (`thm:norm-group-connected-component`, NSW (8.2.1)(ii), proved at gcft-326; PR = move) and the soft-site retirement of `IsGlobalField.Place.isCompact_setOf_normalizedAbs_le` (`thm:idele-class-one-compact`, gcft-326) | proposed (filed by the gcft-326 worker, 2026-11-28, on `main` @ `9ad08ae` + gcft-326; `exact?` under `import Mathlib` fails on all three, the import-minimal `module` probes elaborate verbatim, axiom-clean — see the S88 section) |
 
 Round-2 review of `gcft-00-blueprint` (worker revision `51c83f1`, 2026-11-21): the revision adds two nodes
 (`thm:ff-degree-surjective`, `thm:chevalley-intersection`) and four NEW names, all project-level (`IsGlobalField.*`,
@@ -4566,3 +4567,68 @@ S38's and this entry does not repeat it.)*
   than as its own (the gcft-202 / gcft-179 / S85 precedent for dependency candidates); the in-repo `unitsNormResidueMulEquiv` is the first
   instance to convert (owner: the gcft-196 de-duplication series named in the gcft-313 task `notes:`, or the PR-cut sweep); the series would
   carry the dependency's own bookkeeping (CFT_clean §G-entry + dashboard; local-cft Part III entry + dashboard — worker brief rule 8).
+
+### S88 — the connected component of `1` of a compact group is the intersection of its open subgroups; splitting off a compact kernel; compact archimedean balls *(filed by the gcft-326 worker, 2026-11-28, on `main` @ `9ad08ae` + gcft-326; the Lean docstrings cite the lemmas by name only)*
+- **Target.** (a) `Mathlib/Topology/Algebra/OpenSubgroup.lean`, directly after
+  `IsTopologicalGroup.exist_openSubgroup_sub_clopen_nhds_of_one` (which it uses; no new import — the file already sees
+  `connectedComponent_eq_iInter_isClopen`). (b) Next to S44's `ContinuousMulEquiv.kerProdOfRightInverse` (it is built on
+  it), i.e. `Topology/Algebra/ContinuousMonoidHom` or S44's suggested `Topology/Algebra/Group/Splitting`, which then also
+  needs `Mathlib.GroupTheory.Index` and `Mathlib.Topology.Algebra.OpenSubgroup`. (c) With S44's `InfinitePlace.Completion`
+  API in `Mathlib/NumberTheory/NumberField/Completion/InfinitePlace.lean` (no new import).
+- **Statement.** Verbatim from `GlobalClassFieldTheory/Reciprocity/Existence.lean` ((a), (b)) and
+  `GlobalClassFieldTheory/Foundations/IdeleNorm.lean` ((c)) (all proved, axiom-clean, 0 warnings):
+  ```lean
+  -- (a)
+  theorem IsTopologicalGroup.connectedComponent_one_eq_iInter_openSubgroup {G : Type*}
+      [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G] :
+      connectedComponent (1 : G) = ⋂ H : OpenSubgroup G, (H : Set G)
+  -- (b)
+  theorem ContinuousMonoidHom.mem_connectedComponent_one_of_rightInverse {G A : Type*}
+      [CommGroup G] [TopologicalSpace G] [IsTopologicalGroup G] [T2Space G] [Group A]
+      [TopologicalSpace A] (f : G →ₜ* A) (s : A →ₜ* G) (hs : Function.RightInverse s f)
+      (N : Subgroup G) (hN : ∀ x, x ∈ N ↔ f x = 1) [CompactSpace N]
+      (hA : ∀ a : A, (∀ H : Subgroup A, IsOpen (H : Set A) → H.FiniteIndex → a ∈ H) →
+        a ∈ connectedComponent (1 : A))
+      {x : G} (hx : ∀ H : Subgroup G, IsOpen (H : Set G) → H.FiniteIndex → x ∈ H) :
+      x ∈ connectedComponent (1 : G)
+  -- (c)
+  theorem NumberField.InfinitePlace.Completion.isCompact_setOf_nnnorm_pow_mult_le {K : Type*} [Field K]
+      (w : InfinitePlace K) (c : ℝ) :
+      IsCompact {x : w.Completion | ((‖x‖₊ ^ w.mult : ℝ≥0) : ℝ) ≤ c}
+  ```
+  (a): `⊆` because an open subgroup is clopen; `⊇` because in a compact Hausdorff space the connected component is the
+  intersection of the clopen neighbourhoods (`connectedComponent_eq_iInter_isClopen`), each of which contains an open
+  subgroup in a compact group (`IsTopologicalGroup.exist_openSubgroup_sub_clopen_nhds_of_one`). This is the compact case
+  of NSW (1.1.9)(i) (`A⁰` is the intersection of the open normal subgroups of a locally compact group `A`), which Mathlib
+  does not have in any generality. (b): `x = r(x) s(f x)` with `r = pr₁ ∘ kerProdOfRightInverse`, a continuous surjection
+  onto `N`; the preimages of the open subgroups of `N` (of finite index by compactness, `Subgroup.quotient_finite_of_isOpen`)
+  and of the open subgroups of finite index of `A` are open of finite index (`Subgroup.index_comap_of_surjective`), so
+  `r(x)` lies in the connected component of `1` of `N` by (a) and `f(x)` in that of `A`; their images in `G` are connected
+  through `1` (`Continuous.image_connectedComponent_subset`, `mul_mem_connectedComponent_one`). A Mathlib version might
+  prefer stating the conclusion with a named "intersection of the open subgroups of finite index" (no such name exists);
+  the hypothesis form is what the idèle-class argument consumes, for `A = ℝ_{>0}` (connected) and `A = ℤ` (discrete,
+  residually finite). (c): the ball is closed and lies in the closed ball of radius `max c 1`, compact because `K_w`
+  embeds isometrically onto a closed subset of `ℂ` (`InfinitePlace.Completion.isometry_extensionEmbedding`).
+- **Not already in Mathlib.** At `6c9a0a07`: `connectedComponent` occurs in `Topology/Algebra` only for its subgroup
+  structure (`Subgroup.connectedComponentOfOne`, `mul_mem_connectedComponent_one`, `inv_mem_connectedComponent_one`,
+  `Ideal.connectedComponentOfZero`); `Topology/Algebra/OpenSubgroup.lean` and `ClopenNhdofOne.lean` stop at "a clopen
+  neighbourhood of `1` of a compact group contains an open (normal) subgroup"; `NumberTheory/NumberField/Completion/InfinitePlace.lean`
+  has `locallyCompactSpace` and the isometry `extensionEmbedding` but no compactness of balls. Under `import Mathlib`,
+  `exact?` fails on (a) (both the equality and the membership form), on (b) and on (c) (worker probes
+  `/tmp/gcft326/Gap.lean`, `/tmp/gcft326/Gap2.lean`, not committed).
+- **Retires here.** Nothing sorried: (a) and (b) are the general inputs of
+  `IsGlobalField.IdeleClassGroup.connectedComponent_one_eq_iInter_finiteIndex` (`thm:norm-group-connected-component`,
+  NSW (8.2.1)(ii): `D_K` is the intersection of the open subgroups of finite index of `C_K`, through the splittings
+  `C_K ≅ C_K^0 × ℝ_{>0}` and `C_K ≅ C_K^0 × ℤ`), on which `IsGlobalField.universalNormSubgroup_eq_connectedComponent`
+  (NSW (8.2.1)(iii)) rests; (c) is the archimedean arm of `IsGlobalField.Place.isCompact_setOf_normalizedAbs_le`
+  (`thm:idele-class-one-compact`), split out at gcft-326 to retire that arm's soft `change` (the gcft-124 review's
+  compiled route). At the Mathlib bump that carries the PR: delete the three declarations here (verbatim moves) and drop
+  their names from the nodes' `\lean{}`. The function-field degree material of the same node
+  (`IsGlobalField.IdeleGroup.coe_absValue_eq_zpow_neg_degree`, `IdeleGroup.continuous_degree`, `IdeleClassGroup.degree`,
+  `IdeleClassGroup.mem_absValueOne_iff_degree_eq_one`) is project-level (the repo's idèles) and gets no S-entry.
+- **Status.** proposed. Import-minimal `module` probes (worker, 2026-11-28, `lake env lean -DmaxSynthPendingDepth=3`):
+  (a) elaborates verbatim with the single import `Mathlib.Topology.Algebra.OpenSubgroup` (`/tmp/gcft326/probe/S88a.lean`);
+  (b) with `Mathlib.Topology.Algebra.ContinuousMonoidHom`, `Mathlib.Topology.Algebra.OpenSubgroup`,
+  `Mathlib.GroupTheory.Index` and S44's `kerProdOfRightInverse` with its projection lemmas restated verbatim
+  (`/tmp/gcft326/probe/S88b.lean`); (c) with the single import `Mathlib.NumberTheory.NumberField.Completion.InfinitePlace`
+  (`/tmp/gcft326/probe/S88c.lean`); `#print axioms`: `[propext, Classical.choice, Quot.sound]` for all three.

@@ -1272,13 +1272,14 @@ theorem IdeleClassGroup.degree_mk (p : ℕ) [Fact p.Prime] [CharP K p] (α : Ide
     IdeleClassGroup.degree K p α = IdeleGroup.degree K α :=
   rfl
 
+variable {K} in
 open scoped NNReal in
 /-- For a global function field, **`C_K^0` is the kernel of the degree**: `|x| = q^{-deg x}`
 (`IdeleGroup.coe_absValue_eq_zpow_neg_degree`) with `q > 1`. (NSW VIII §1, before (8.1.26):
 `0 → C_k^0 → C_k → ℤ → 0` is exact.) -/
 -- blueprint: thm:norm-group-connected-component
 theorem IdeleClassGroup.mem_absValueOne_iff_degree_eq_one (p : ℕ) [Fact p.Prime] [CharP K p]
-    (x : IdeleClassGroup K) :
+    {x : IdeleClassGroup K} :
     x ∈ IdeleClassGroup.absValueOne K ↔ IdeleClassGroup.degree K p x = 1 := by
   obtain ⟨α, rfl⟩ := QuotientGroup.mk_surjective x
   obtain ⟨k, hk, hq⟩ := exists_constantFieldCard_eq_pow K p
@@ -1331,8 +1332,8 @@ theorem IdeleClassGroup.connectedComponent_one_eq_iInter_finiteIndex :
       (map_zpow (IdeleClassGroup.degree K p) (QuotientGroup.mk α) (Multiplicative.toAdd n)).trans
         (by rw [IdeleClassGroup.degree_mk, hα, ← Int.ofAdd_mul, one_mul, ofAdd_toAdd])
     refine ContinuousMonoidHom.mem_connectedComponent_one_of_rightInverse
-      (IdeleClassGroup.degree K p) s hs _ (IdeleClassGroup.mem_absValueOne_iff_degree_eq_one K p)
-      (fun a ha ↦ ?_) hx
+      (IdeleClassGroup.degree K p) s hs _
+      (fun _ ↦ IdeleClassGroup.mem_absValueOne_iff_degree_eq_one p) (fun a ha ↦ ?_) hx
     -- `a ∈ ℤ` lies in the subgroup `m ℤ` of finite index for `m = |a| + 1`, so `a = 0`
     have h := ha (AddMonoidHom.toMultiplicative
       (Int.castAddHom (ZMod ((Multiplicative.toAdd a).natAbs + 1)))).ker (isOpen_discrete _)

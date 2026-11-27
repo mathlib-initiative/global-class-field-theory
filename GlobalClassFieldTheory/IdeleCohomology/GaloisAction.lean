@@ -79,9 +79,10 @@ induces `N_{L/K} : C_L → C_K`.
   `IsGlobalField.AdeleRing.exists_algebraMap_eq_of_forall_smul_eq` (the components of an invariant
   adèle at the places over `v` are one element of `K_v`).
 * `IsGlobalField.IdeleClassGroup.shortComplex_shortExact`: `0 → Lˣ → J_L → C_L → 0` is exact; on
-  the way `IsGlobalField.Place.instNonempty` (a global field has a place),
-  `IsGlobalField.AdeleRing.instNontrivial` and `IsGlobalField.IdeleGroup.unitEmbedding_injective`
-  (`Kˣ → J_K` is injective).
+  the way `IsGlobalField.IdeleGroup.unitEmbedding_injective` (`Kˣ → J_K` is injective, by
+  `IsGlobalField.Place.instNonempty` (a global field has a place,
+  `GlobalClassFieldTheory.Galois.PlacesOver`) and `IsGlobalField.AdeleRing.instNontrivial`
+  (`GlobalClassFieldTheory.Foundations.AdeleRing`)).
 * `IsGlobalField.IdeleClassGroup.map_injective`, `IsGlobalField.IdeleClassGroup.map_comp`,
   `IsGlobalField.IdeleClassGroup.map_smul`: the transition maps `C_K → C_L` are injective (for
   every finite extension `L / K`), functorial in towers and Galois-equivariant; on the way
@@ -1016,31 +1017,9 @@ theorem IdeleGroup.galRepInvariantsEquiv_symm_apply [FiniteDimensional K L] [IsG
       Additive.ofMul (IdeleGroup.map K L x.toMul) :=
   rfl
 
-open Polynomial in
-/-- A global field has a place: an infinite place if it is a number field (Mathlib's
-`NumberField.InfinitePlace K` is nonempty), and otherwise a finite place over the finite place of
-`𝔽_p(t)` at a maximal ideal of `𝔽_p[t]` (`HeightOneSpectrum.toFinitePlace`), places extending
-along the finite extension `K / 𝔽_p(t)` (`FinitePlace.exists_comap_eq`). (Not in NSW; standard.) -/
--- blueprint: def:idele-class-ses
-instance Place.instNonempty [IsGlobalField K] : Nonempty (Place K) := by
-  obtain _ | ⟨p, _, _, _⟩ := IsGlobalField.out (K := K)
-  · exact ⟨.inr (Classical.arbitrary _)⟩
-  · -- the place of `𝔽_p(t)` at a maximal ideal of `𝔽_p[t]`, which is not a field
-    obtain ⟨M, hM⟩ := Ideal.exists_maximal (ZMod p)[X]
-    let 𝔭 : IsDedekindDomain.HeightOneSpectrum (ZMod p)[X] :=
-      ⟨M, hM.isPrime, Ring.ne_bot_of_isMaximal_of_not_isField hM (Polynomial.not_isField _)⟩
-    obtain ⟨w, -⟩ := FinitePlace.exists_comap_eq (L := K) (𝔭.toFinitePlace (RatFunc (ZMod p)))
-    exact ⟨.inl w⟩
-
-/-- The adèle ring of a field with a place is nontrivial: `0 ≠ 1` at that place. In particular the
-adèle ring of a global field is nontrivial (`Place.instNonempty`). (Not in NSW; standard.) -/
--- blueprint: def:idele-class-ses
-instance AdeleRing.instNontrivial [Nonempty (Place K)] : Nontrivial (AdeleRing K) := by
-  obtain ⟨v⟩ := ‹Nonempty (Place K)›
-  exact ⟨0, 1, fun h ↦ zero_ne_one (congrArg (fun a : AdeleRing K ↦ a v) h)⟩
-
 /-- The diagonal embedding `Kˣ → J_K` is injective: `K → 𝔸_K` is a ring homomorphism from a field
-to a nontrivial ring (`AdeleRing.instNontrivial`). (NSW VIII §1, implicit: `Kˣ ⊆ J_K`.) -/
+to a nontrivial ring (`AdeleRing.instNontrivial`, a global field having a place,
+`Place.instNonempty`). (NSW VIII §1, implicit: `Kˣ ⊆ J_K`.) -/
 -- blueprint: def:idele-class-ses
 theorem IdeleGroup.unitEmbedding_injective [IsGlobalField K] :
     Function.Injective (IdeleGroup.unitEmbedding K) :=
