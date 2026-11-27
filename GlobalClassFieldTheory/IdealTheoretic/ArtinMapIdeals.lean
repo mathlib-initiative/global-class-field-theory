@@ -94,7 +94,6 @@ def artinMapIdeal (𝔪 : Modulus K) (L : Type) [Field L] [NumberField L] [Algeb
         ((congruenceSubgroup_conductor_le_range_norm K L).1.trans (Subgroup.comap_id _).ge)))).comp
     𝔪.quotientCongruenceSubgroupEquivRayClassGroup.symm.toMonoidHom
 
-open scoped ValuativeRel in
 /-- **An abelian extension of local fields in which every unit is a norm is unramified**: for a
 finite Galois extension `E / F` of nonarchimedean local fields with abelian Galois group, if every
 `u ∈ Fˣ` with `v_F(u) = 0` lies in `N_{E/F}(Eˣ)`, then `E / F` is unramified.
