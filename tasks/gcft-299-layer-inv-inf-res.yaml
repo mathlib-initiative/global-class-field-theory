@@ -170,3 +170,14 @@ notes: |
   For gcft-300: blueprint_dag_check.py --lean now reports def:global-formation-module,
   thm:is-class-formation, def:artin-map and def:tate-nakayama-global as to-prove nodes whose
   declarations are all axiom-clean, i.e. ready for its \leanok (not done here: gcft-300's node).
+
+  Validation (merged tree, merge commit fc79163 = main @ 68688e9 + this branch): lake build OK
+  (11130 jobs, 0 own-module warnings beyond the 46 anchored `declaration uses 'sorry'` notices;
+  FormationModule/Basic.lean 5.6 s); bash scripts/global-cft-gate.sh -> GLOBAL-CFT GATE PASS
+  (census 48 <= 48, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 3331 decls / 52 sorryAx,
+  anchoring OK, naming OK, 0 own-module warnings, 0 strict, pins OK); blueprint_dag_check.py --lean
+  OK (1804 \leanok names, 1468 proved in-repo, all axiom-clean); blueprint_uses_walk.py --decl on
+  the four names: 0 unreachable (the walk's FAIL line = main's standing 6 aux-cache artifacts + 3
+  non-constant upstream names); blueprint PDF 99 pages / 0 undefined / 197 overfull = main @ 68688e9
+  (same multiset; before the merge, on the base 2686417: 98 pages (base 97) / 0 undefined /
+  198 overfull = the base's 198).
