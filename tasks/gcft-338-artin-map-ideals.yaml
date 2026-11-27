@@ -191,3 +191,7 @@ notes: |
     --lean` OK (1843 \leanok names resolve, 1502 proved in-repo, axiom-clean); `#print axioms` of the four
     names [propext, Classical.choice, Quot.sound]; `#lint` 0 errors in 6 declarations; PDF (scratch
     copy) 105 pages / 0 undefined / 197 overfull.
+  - Final HEAD 00223d3 (the merged tree + the removal of an unused `open scoped ValuativeRel in` above
+    the local lemma): `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 35 <= 35,
+    dashboard fresh, AXIOM SWEEP PASS 3363 decls / 39 sorryAx, 0 own-module warnings, 33 sorry
+    notices, 0 strict, pins OK).
