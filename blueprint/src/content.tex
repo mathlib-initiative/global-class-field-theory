@@ -5996,17 +5996,33 @@ inverse of the product of the others: $\sigma_\ell^{v_\ell(a)}$ at the primes $\
 
 \begin{theorem}[The reciprocity law for cyclic extensions]
 \label{thm:sum-inv-zero-cyclic}
-\lean{IsGlobalField.inv_map_units_eq_zero_of_isCyclic}
-\uses{def:sum-local-inv, def:brauer-ses, thm:second-inequality}
+\lean{IsGlobalField.inv_map_units_eq_zero_of_isCyclic, groupCohomology.galoisUnitsCor,
+  IsGlobalField.IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_cor,
+  IsGlobalField.IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_cor_apply,
+  IsGlobalField.inv_galoisUnitsCor, NumberField.exists_isGalois_rat_of_finiteDimensional,
+  NumberField.inv_map_units_eq_zero,
+  IsGlobalField.inv_map_units_eq_zero_of_forall_normResidueSymbol_eq_one,
+  FunctionField.inv_map_units_eq_zero}
+\leanok
+\uses{def:sum-local-inv, def:brauer-ses, thm:second-inequality, def:tate-toolkit,
+  thm:local-components-inf-res, def:idele-norm-residue}
 For $L/K$ cyclic, the composite $H^2(G,L^\times)\to H^2(G,J_L)\xrightarrow{\inv_{L/K}}\cyc n$ is zero.
 (NSW (8.1.15), second part. Hard node 6: the number-field case rests on
 Theorem~\ref{thm:sum-inv-zero-rat}, whose route avoids the ramified local symbols NSW uses; the
 function-field case only needs Theorem~\ref{thm:reciprocity-constant-field}. See
-Remark~\ref{rem:lean-conventions}~F.)
+Remark~\ref{rem:lean-conventions}~F.) On the way: for $K\subseteq K'\subseteq L$ the corestriction
+$\cor\colon H^n(\Gal(L/K'),L^\times)\to H^n(\Gal(L/K),L^\times)$ (NSW I~\S5), which commutes with the maps
+induced by $L^\times\to J_L$ and the id\`elic corestriction, so that
+$\inv_{L/K}(\cor x)=\inv_{L/K'}(x)$ for global classes; every finite extension of a number field lies
+in a finite Galois extension of $\Q$; and for $L/K$ cyclic with $(a,L/K)=1$ for all $a\in K^\times$ the
+composite vanishes. The number-field and the function-field case are separate statements, for every
+finite Galois $L/K$: neither proof uses that $L/K$ is cyclic.
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:brauer-split-cyclic, thm:sum-local-inv-inf-res, thm:idele-norm-residue-cup,
-  thm:reciprocity-constant-field, thm:sum-inv-zero-rat, thm:cyclotomic-local-degrees}
+  thm:reciprocity-constant-field, thm:sum-inv-zero-rat, thm:cyclotomic-local-degrees,
+  def:ff-constant-extension}
 NSW: let $\alpha\in\Br(L|K)$. Function fields: by Theorem~\ref{thm:brauer-split-cyclic} (with the
 constant-field version of Theorem~\ref{thm:cyclotomic-local-degrees}) $\alpha$ comes from a constant-field
 extension $M$; periodicity writes it as $\bar a\cup\delta\chi$ with $a\in K^\times$, and
@@ -6014,6 +6030,29 @@ $\inv(\bar a\cup\delta\chi)=\chi((a,M/K))=0$ by Theorems~\ref{thm:idele-norm-res
 and~\ref{thm:reciprocity-constant-field}. Number fields: inflate to $K'$ Galois over $\Q$ and use
 $\inv_K(\alpha)=\inv_{K'|\Q}(\cor\alpha)$ (Theorem~\ref{thm:sum-local-inv-inf-res}) to reduce to $K=\Q$,
 which is Theorem~\ref{thm:sum-inv-zero-rat}.
+
+\emph{In Lean} (task gcft-273). The theorem is a case split on the global field $K$.
+\begin{itemize}
+\item \texttt{FunctionField.inv\_map\_units\_eq\_zero}: the local components of $x$ vanish outside a
+  finite set $S$ of places (Definition~\ref{def:sum-local-inv}), and for $r=[L:K]\prod_{v\in S}\deg v$
+  the constant-field extension $M=K\F_{q^r}$ (Definition~\ref{def:ff-constant-extension}) has local
+  degree $r/\gcd(r,\deg v)=r/\deg v$, a multiple of $[L:K]$, at the places over $v\in S$ (the
+  computation of the function-field case of Theorem~\ref{thm:cyclotomic-local-degrees}, with $M$
+  kept explicit). So the inflation of $x$ to the compositum $LM$ comes from $M$ (the splitting step of
+  Theorem~\ref{thm:brauer-split-cyclic}), and inflation preserves $\inv$
+  (Theorem~\ref{thm:sum-local-inv-inf-res}). In the cyclic $M$ a class is $\bar a\cup\delta\chi$ with
+  $a\in(M^\times)^G=K^\times$ (the explicit periodicity of Theorem~\ref{thm:sum-inv-zero-rat}), whose
+  invariant $\chi((a,M/K))$ vanishes by Theorems~\ref{thm:idele-norm-residue-cup}
+  and~\ref{thm:reciprocity-constant-field}; this step is a separate lemma, for every cyclic $L/K$
+  whose norm residue symbol is trivial on $K^\times$.
+\item \texttt{NumberField.inv\_map\_units\_eq\_zero}: $K'$ is the normal closure of $L/\Q$ in
+  $\Q^{\mathrm{sep}}$, an abstract field;
+  $\inv$ is preserved by inflation and corestriction (Theorem~\ref{thm:sum-local-inv-inf-res}), the
+  latter through the corestriction of units \texttt{groupCohomology.galoisUnitsCor} (CFT\_clean's
+  corestriction, natural in the coefficients, Definition~\ref{def:tate-toolkit}, so that it commutes
+  with the id\`elic corestriction of Theorem~\ref{thm:local-components-inf-res}); and
+  Theorem~\ref{thm:sum-inv-zero-rat} applies to $K'/\Q$.
+\end{itemize}
 \end{proof}
 
 \begin{theorem}[The reciprocity law]
