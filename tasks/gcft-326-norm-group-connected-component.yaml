@@ -110,8 +110,9 @@ notes: |
     `IdeleClassGroup.degree_surjective`, imported privately from `FunctionField/DegreeSurjective`,
     used in a proof only; ℤ: n ∈ (|n|+1)ℤ forces n = 0, via `Subgroup.finiteIndex_ker` of
     ℤ → ZMod (|n|+1)).
-  - two Mathlib-shaped general lemmas (S88 in `dashboard/upstream-suggestions.md`, import-minimal
-    module probes + `exact?` gap probes in the section): `IsTopologicalGroup.
+  - two Mathlib-shaped general lemmas (S89 in `dashboard/upstream-suggestions.md` — S88 on the
+    branch commit `5c8a6ff`, renumbered at the merge with `main` @ `fd26c04`, where the gcft-339
+    review had taken S88 — with import-minimal module probes + `exact?` gap probes in the section): `IsTopologicalGroup.
     connectedComponent_one_eq_iInter_openSubgroup` (compact Hausdorff group: D = ⋂ open subgroups,
     from Mathlib's `connectedComponent_eq_iInter_isClopen` + `exist_openSubgroup_sub_clopen_nhds_
     of_one`; NSW (1.1.9)(i)) and `ContinuousMonoidHom.mem_connectedComponent_one_of_rightInverse`
@@ -148,7 +149,7 @@ notes: |
     `Place.isCompact_setOf_normalizedAbs_le` (`change` in the `.inr` arm) -> the arm is now
     `NumberField.InfinitePlace.Completion.isCompact_setOf_nnnorm_pow_mult_le w c` (new lemma, the
     old arm body minus the `change`, `omit [IsGlobalField K] in`, anchored and added to
-    thm:idele-class-one-compact's \lean{}, S88 (c)); `compactSpace_absValueOne` -> `rw [SetLike.
+    thm:idele-class-one-compact's \lean{}, S89 (c)); `compactSpace_absValueOne` -> `rw [SetLike.
     mem_coe, MonoidHom.mem_ker, ContinuousMonoidHom.coe_toMonoidHom, MonoidHom.coe_ofClass]` (the
     route's bare `rw [map_mul, …, hz1]` does not match: `hz1` is about the continuous hom's
     coercion, the kernel's about `toMonoidHom`'s). The `explicitVarsOfIff` fix:
