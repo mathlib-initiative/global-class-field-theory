@@ -1,11 +1,18 @@
 schema_version: "1"
 id: gcft-315-finite-artin-frobenius
 title: "Ch9 Reciprocity/existence: Uniformisers map to Frobenius elements"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-314-finite-artin-local
   - gcft-150-frobenius-compare
+  - gcft-313-finite-artin
+  - gcft-268-idele-norm-residue
+  - gcft-142-place-action-transitive
+  - gcft-270-reciprocity-constant-field
+  - gcft-283-sum-inv-zero-rat
+  - gcft-179-local-components-inf-res
+  - gcft-165-idele-invariants
 summary: >
   Prove `IsGlobalField.IdeleClassGroup.normResidueMulEquiv_uniformizer`.
 description: |
@@ -88,4 +95,88 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session (2026-11-27): DONE. `IsGlobalField.IdeleClassGroup.normResidueMulEquiv_uniformizer`
+  PROVED (statement untouched, header byte-identical through `:=`); `#print axioms` = [propext,
+  Classical.choice, Quot.sound], no sorryAx (no pending-upstream declaration is reached; nothing to
+  trace). Census 47 -> 46 on the branch (target -1 met), 45 on the tree merged with main @ aade084
+  (gcft-323 took its own -1); 0 strict, 0 soft added.
+
+  Route = the blueprint sketch (NSW VIII §1 before (8.1.11), (8.1.23); the sign of NSW (8.1.26),
+  rem:lean-conventions item 10): the class of π_v ∈ C_K is the class of the idèle ι_v π_v (`rfl`:
+  `IdeleClassGroup.ofCompletion` is `QuotientGroup.mk'` after `IdeleGroup.ofCompletion`), whose global
+  symbol is its idèlic symbol (gcft-314's `normResidueMulEquiv_mk`), the one local symbol
+  (π_v, L_w/K_v) mapped into Gal(L/K)ᵃᵇ (new helper below), which at e(w|v) = 1 (`hw w rfl`) is
+  Frob_w ^ v(π_v) (gcft-270's `Place.map_restrictGalComap_localSymbolComap_inl`: local-cft's
+  `LocalField.normResidueMulEquiv_unramified` + the definition of `FinitePlace.frobenius` as the
+  restriction of local-cft's Frobenius, thm:frobenius-compare), and v(π_v) = 1
+  (`FinitePlace.addVal_eq_ord` + hπ). Two new anchored sorry-free helpers, directly above the
+  theorem (`-- blueprint: thm:finite-artin-frobenius`, added to the node's \lean{}):
+  - `IsGlobalField.Place.map_restrictGal_localSymbol_eq`: for x ∈ K_vˣ and w, w' ∣ v, the images of
+    (x, L_w/K_v) and (x, L_{w'}/K_v) in Gal(L/K)ᵃᵇ agree. Needed because the idèlic symbol takes its
+    factor at v at the chosen place `Place.over L v`, the statement at the given w. Proof: the
+    characters separate the points (local-cft's `TateCohomology.eq_of_hOneQModZIsoHom_apply_eq`); on χ
+    both sides are local invariants of ι_v x ∪ δχ at w, w' (gcft-283's
+    `IdeleGroup.char_localSymbol_eq_inv_localComponent`, at α = ι_v x, whose component at v is x),
+    which agree (gcft-179's `IdeleGroup.inv_localComponent_eq`). The local form of the existing
+    units lemma `IsGlobalField.map_restrictGal_localSymbol_eq` (Reciprocity.lean, stated for a₀ ∈ Kˣ;
+    left untouched — it lives upstream of ArtinMap.lean, so it cannot be re-derived from this one).
+  - `IsGlobalField.IdeleGroup.normResidueSymbol_ofCompletion`: (ι_v x, L/K) = (x, L_w/K_v) in
+    Gal(L/K)ᵃᵇ for every w ∣ v (`finprod_eq_single` at v, `component_ofCompletion_of_ne` /
+    `_self`, then the helper above). Stated for an arbitrary w ∣ v so that it is also the
+    restriction step of `thm:artin-map-local` (gcft-317/318: "the restriction of ∏_v(·) to ι_vK_vˣ
+    is the local symbol of L_w/K_v").
+  Elaboration notes: `rw [IdeleGroup.normResidueSymbol_ofCompletion]` on the goal fails ("motive is
+  not type-correct at the implicit transparency": the statement's `Sum.inl (w.comap K)` has type
+  `FinitePlace K ⊕ InfinitePlace K`, which is `Place K` only after unfolding the semireducible
+  `Place`); the chain is therefore `refine (… ).trans ?_` at default transparency. For the same
+  reason instance search cannot find `(Place.over L (.inl v)).LiesOver (.inl v)` /
+  `(.inl w).LiesOver (.inl (w.comap K))` for the raw `Sum.inl` term, so the helpers name their
+  `LiesOver` binders (`hw`, `hw'`, `h`) and the main proof passes `Place.liesOver_comap (Sum.inl w)`
+  (and the first helper `Place.liesOver_over _`) by name. Cost (`#count_heartbeats in` on verbatim
+  copies): 1692 / 889 / 1693 heartbeats (map_restrictGal_localSymbol_eq /
+  normResidueSymbol_ofCompletion / normResidueMulEquiv_uniformizer); module 3.9 s. No kernel-time
+  issue (the final step's defeq `Place.restrictGal (.inl (w.comap K)) (.inl w)` vs
+  `Place.restrictGalComap K (.inl w)`, `localSymbol` vs `localSymbolComap`, is the one
+  `FunctionField.map_restrictGal_localSymbol_constantFieldExtension` already uses).
+
+  UNUSED PINNED BINDER (TechDebt.md "An unused instance binder in a pinned statement is a `#lint`
+  finding, not a build warning", eighth instance): the proof does not use `[IsMulCommutative
+  Gal(L/K)]` (argument 10) — for every finite Galois L/K the class of π_v maps to the image of
+  Frob_w in Gal(L/K)ᵃᵇ, for every w ∣ v (the image is independent of w by the first helper). Kept
+  (the statement is NSW's "L/K abelian" and blueprint-pinned; no hypothesis-free duplicate added);
+  said in the theorem docstring, the module docstring (Implementation notes) and the node's "In
+  Lean" itemize. `lake build` is silent (0 own-module warnings); `#lint in
+  GlobalClassFieldTheory.Reciprocity.ArtinMap` reports exactly this one `unusedArguments` finding
+  (1 error in 22 declarations, 15 linters; before this task the module linted clean because the
+  sorried body hid it). The PR-cut drop is a strengthening of the node text ("for L/K finite Galois,
+  ... maps to the image of Frob_w in Gal(L/K)ᵃᵇ"); the one consumer in the DAG
+  (`def:artin-map-ideals`, gcft-338's `artinMapIdeal_prime_eq_frobenius`, under
+  `[IsAbelianGalois K L]`) supplies the binder either way.
+
+  Blueprint thm:finite-artin-frobenius: \lean{} += the two helpers; \leanok on the statement and on
+  the (new) proof environment; statement \uses = its carriers {thm:finite-artin
+  (normResidueMulEquiv), thm:frobenius-compare (FinitePlace.frobenius), def:idele-norm-residue
+  (normResidueSymbol, localSymbol), def:idele-class-group (ofCompletion), def:global-ramification
+  (IsUnramifiedIn), def:local-field (LocalField.addVal, upstream \leanok), thm:place-action-transitive
+  (Place.over)}; the scaffold's proof-only edges thm:finite-artin-local, def:local-reciprocity MOVED
+  to the proof \uses (blueprint/README.md convention), joined by thm:reciprocity-constant-field,
+  thm:sum-inv-zero-rat, thm:local-components-inf-res, thm:idele-invariants. depends_on += the owners
+  of the new in-repo edges: gcft-313, gcft-268, gcft-142, gcft-270, gcft-283, gcft-179, gcft-165 (all
+  complete; def:idele-class-group and def:global-ramification are sorry-free scaffold nodes owning
+  no task, their own edges lead to gcft-114 / gcft-141, complete and already in the closure). Uses
+  walk `--decl` on the three names: every hit direct, reachable-only or same-node, 0 unreachable
+  (the walk's global FAIL is main's standing 3 non-constant upstream \lean{} names
+  IsDecompositionField, Set.unit, Set.unitEquivUnitsInteger; its 6 unreachable pairs are main's
+  aux-cache artifacts, none involving this node). Proof sketch + "In Lean" itemize led by the Lean
+  names (the long `\texttt` names moved to item heads: the first draft added 4 overfull boxes, the
+  committed text none).
+
+  Validation (merged tree ed9b165 = this branch 48fc346 + main @ aade084): `lake build` green (0
+  own-module warnings, 43 'declaration uses sorry' notices); `python3 dashboard/generate.py`;
+  `python3 scripts/sorry_census.py --set-baseline` 45; `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 45 <= 45, AXIOM SWEEP 3337 decls / 49 sorryAx, 0 own-module
+  warnings, 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (187 \leanok
+  nodes = 44 + 143; all 1811 \leanok names resolve, axiom-clean); PDF (latexmk print.tex) 101 pages
+  / 0 undefined / 197 overfull (= main's 197, same multiset).
