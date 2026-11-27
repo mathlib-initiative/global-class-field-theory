@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-272-reciprocity-cyclotomic-rat
 title: "Ch7 Invariant map: Reciprocity for cyclotomic extensions of ℚ (corollary of the law over ℚ)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-268-idele-norm-residue
@@ -119,3 +119,77 @@ notes: |
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
   gcft-267 (2026-11-22): hard-node-6 route revised (`rem:lean-conventions` F; gcft-267 `notes:` Q7);
   this file was updated accordingly (decomposition, dependencies, pending-upstream list).
+
+  Worker session 1 (2026-11-27; base main @ 2d5d6f7). Status complete.
+
+  DONE. The one listed sorry is proved, statement untouched (the header lines of
+  `Rat.normResidueSymbol_eq_one_cyclotomic` through `:=` are byte-identical to main's; docstring
+  extended by the route): a short tactic proof, no new declaration, no helper. `#print axioms` =
+  `[propext, Classical.choice, Quot.sound]`, no `sorryAx` at all, so no reachability trace is
+  needed; the seven pending-upstream declarations of the task text are all axiom-clean at the
+  current pins anyway (checked by `#print axioms`; 0 open dependency-change proposals). Census
+  70 -> 69 (`InvariantMap.Reciprocity` 4 -> 3; 17 files). 0 strict, 0 soft added (the module's one
+  soft `change` is gcft-283's, in `groupCohomology.galoisUnitsMap_map_intHomOfInvariant`, not
+  touched); no marker on the declaration; no `change`/`convert`/`erw`/option in the proof.
+
+  Route (the blueprint sketch's, task gcft-267's corollary, `rem:lean-conventions` F): with
+  `IsGlobalField L` from `IsGlobalField.of_finiteDimensional` and `a` read as the invariant
+  `b = ofMul (algebraMap a) ∈ (Lˣ)^{Gal(L/ℚ)}`, it suffices (characters separate the points of
+  `Gal(L/ℚ)ᵃᵇ`: local-cft's `TateCohomology.eq_of_hOneQModZIsoHom_apply_eq`, after
+  `Additive.ofMul.injective`) that `χ((a, L/ℚ)) = 0` for every `χ ∈ H¹(Gal(L/ℚ), ℚ/ℤ)`. The
+  cup-product formula for global units `IsGlobalField.char_normResidueSymbol_eq_inv_units`
+  (gcft-283, from gcft-269's `IdeleGroup.char_normResidueSymbol_eq_inv_cup`) gives
+  `χ((a, L/ℚ)) = inv_{L/ℚ}(ā ∪ δχ)`, and `ā ∪ δχ` is the image of the global class
+  `δ = (b ∪ δχ) ∈ H²(Gal(L/ℚ), Lˣ)`, so it is `0` by the reciprocity law over `ℚ`,
+  `Rat.inv_map_units_eq_zero` (gcft-283). One elaboration detail: the class `δ` is introduced by
+  `set` and the formula restated by a typed `have` (its proof `char_normResidueSymbol_eq_inv_units
+  a b rfl χ` is accepted at default transparency), because in the formula's own statement the
+  implicit target of `groupCohomology.map` is `(IdeleClassGroup.shortComplex ℚ L).X₁`, not
+  `Rep.ofAlgebraAutOnUnits ℚ L`, so a direct `rw [Rat.inv_map_units_eq_zero]` finds no occurrence
+  of its pattern (the same shape the gcft-283 proofs use for `hN1`/`hδI`). No ramified local
+  symbol is evaluated. NSW: (8.1.15) proof for `k = ℚ`, where `(a, ℚ(ζ_n)/ℚ) = 1` is the INPUT
+  (read off the explicit local symbols); here a corollary of the law, as the node states.
+
+  Unused binders (recorded, pinned shape kept). The argument holds for every finite Galois
+  `L / ℚ`: the pinned instance binders `[NeZero n]` and `[IsCyclotomicExtension {n} ℚ L]` (the
+  node's cyclotomic setting) are not used by the proof. `lake build` is silent on unused
+  instance binders (0 own-module warnings); `#lint in GlobalClassFieldTheory.InvariantMap.Reciprocity`
+  reports 2 errors in 115 declarations (15 linters): gcft-282's PRE-EXISTING
+  `Padic.mem_range_norm_cyclotomic_iff` (`[FiniteDimensional v.completion L]`) and this
+  theorem's two binders (`unusedArguments`, arguments 2 and 6). Following the TechDebt.md rule
+  **An unused instance binder in a pinned statement is a `#lint` finding, not a build warning**
+  (gcft-201 / gcft-316): the statement is blueprint-pinned ("for `n ≥ 1`, `(a, ℚ(ζ_n)/ℚ) = 1`"),
+  so the binders stay; dropping them is a strengthening for the reviewer to authorise (with the
+  node text) or for the PR cut, and no hypothesis-free duplicate was added (the gcft-150 rule).
+  The docstring and the blueprint's In-Lean sentence say so. The only consumer,
+  `Padic.normResidueMulEquiv_cyclotomic` (gcft-271), applies it to `ℚ(ζ_{p^r})`.
+
+  Blueprint (thm:reciprocity-cyclotomic-rat): `\leanok` on the statement and the `proof`
+  environment; one In-Lean sentence (the two names the proof uses, and that the cyclotomic
+  hypotheses are unused). `\uses` unchanged: uses walk on the declaration
+  (`blueprint_uses_walk.py --decl Rat.normResidueSymbol_eq_one_cyclotomic`, reviewer and deep
+  walks): `normResidueSymbol` -> def:idele-norm-residue [direct];
+  `char_normResidueSymbol_eq_inv_units`, `Rat.inv_map_units_eq_zero` -> thm:sum-inv-zero-rat
+  [direct]; `IdeleGroup.inv` -> def:sum-local-inv, `shortComplex` -> def:idele-class-ses,
+  `of_finiteDimensional` -> thm:finite-ext-global, `IsGlobalField`, `IdeleGroup`, `unitEmbedding`,
+  `galRep`, ... [reachable-only]; 0 unreachable, and no pair from this node in the deep walk (the
+  local-cft separation lemma is anchored by def:local-reciprocity, reachable through
+  def:idele-norm-residue); the walk's overall FAIL is main's (the 3 non-constant `\lean{}` names
+  `IsDecompositionField`, `Set.unit`, `Set.unitEquivUnitsInteger` and 6 aux-cache artifact pairs of
+  other nodes), untouched. `depends_on` unchanged (the direct edges are owned by gcft-268, gcft-283,
+  gcft-269, all complete).
+
+  Module docstring (`InvariantMap/Reciprocity.lean`): Main statements += how the corollary is read
+  off the law.
+
+  Validation (on the committed tree, base main @ 2d5d6f7, HEAD = main + this task's commits):
+  `lake build` OK (11130 jobs; 0 own-module warnings, 64 `declaration uses sorry` notices, main
+  65); `#print axioms Rat.normResidueSymbol_eq_one_cyclotomic` = [propext, Classical.choice,
+  Quot.sound]; `#lint in GlobalClassFieldTheory.InvariantMap.Reciprocity` 2 errors in 115
+  declarations (both `unusedArguments` on pinned binders, above); `bash scripts/global-cft-gate.sh`
+  -> GLOBAL-CFT GATE PASS (census 69 <= 69, dashboard fresh (69), aggregator OK, AXIOM SWEEP PASS
+  3171 decls / 80 sorryAx (main 81), anchoring OK, naming lint OK, 0 own-module warnings, 0 strict
+  sites, pins OK); `python3 scripts/blueprint_dag_check.py --lean` OK (173 `\leanok` nodes = 44
+  reused + 129 proved in-repo; 1707 `\leanok` names resolve, 319 upstream + 1388 in-repo,
+  axiom-clean; critical-path depth 15); blueprint PDF (latexmk, print.tex) 93 pages, 0 undefined
+  references, 198 overfull boxes (= main's 198); `tend-task verify tasks` valid.
