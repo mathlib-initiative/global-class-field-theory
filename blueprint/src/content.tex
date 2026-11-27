@@ -7044,7 +7044,8 @@ and $C$ is one for $\GK$ (Definition~\ref{def:global-formation-module}). In Lean
 \begin{definition}[Abstract reciprocity (CFT\_clean)]
 \label{def:abstract-rec}
 \lean{ClassFieldTheory.rec, ClassFieldTheory.recMul, ClassFieldTheory.rec_denseRange, ClassFieldTheory.rec_ker,
-  ClassFieldTheory.universalNorms, ClassFieldTheory.finiteRec, ClassFieldTheory.finiteRec_surjective,
+  ClassFieldTheory.universalNorms, ClassFieldTheory.mem_universalNorms, ClassFieldTheory.layerNorm,
+  ClassFieldTheory.normImage, ClassFieldTheory.finiteRec, ClassFieldTheory.finiteRec_surjective,
   ClassFieldTheory.finiteRec_ker, ClassFieldTheory.normSubmodule, ClassFieldTheory.normResidueSymbol_eq_zero_iff,
   ClassFieldTheory.reciprocityIso,
   ClassFieldTheory.nakayamaTateProfinite, ClassFieldTheory.homTateTopologyAll,
@@ -7055,7 +7056,8 @@ and $C$ is one for $\GK$ (Definition~\ref{def:global-formation-module}). In Lean
   TateCohomology.hTwoZInduced, TateCohomology.hOneQZInduced, TateCohomology.trivialResHom}
 \leanok
 For a formation module $C$ over profinite $G$: $\rec_G:C^G\to G^{\ab}$ with dense image and kernel the
-universal norms; for a class module of a finite group, the reciprocity isomorphism $C^G/N_GC\cong G^{\ab}$;
+universal norms $N_GC=\bigcap_UN_{G/U}C^U$, the elements of $C^G$ that are norms from every finite layer
+$C^U$ (the layer norm $N_{G/U}:C^U\to C^G$ and its image); for a class module of a finite group, the reciprocity isomorphism $C^G/N_GC\cong G^{\ab}$;
 profinite Tate--Nakayama duality, with the degree-split topologies on its two sides; the identifications
 $H^2(G,\Z)\cong H^1(G,\QZ)\cong\Hom(G^{\ab},\QZ)$ of a finite group, natural in the group (along any
 homomorphism $\varphi:H\to G$ of finite groups, the maps $\varphi^*$ on $H^2(-,\Z)$ and $H^1(-,\QZ)$ and
@@ -7115,15 +7117,53 @@ homomorphism because \texttt{rec} and the isomorphism are additive (\texttt{simp
 
 \begin{theorem}[Kernel of the Artin map]
 \label{thm:artin-map-ker}
-\lean{IsGlobalField.universalNormSubgroup, IsGlobalField.artinMap_eq_one_iff}
-\uses{def:artin-map, def:abstract-rec, def:idele-norm-map}
+\lean{IsGlobalField.universalNormSubgroup, IsGlobalField.mem_universalNormSubgroup_iff,
+  SeparableClosure.coe_layerNorm_quotientIdeleClassHom, SeparableClosure.mem_normImage_ideleClassRep_iff,
+  IsGlobalField.artinMap_eq_one_iff}
+\leanok
+\uses{def:artin-map, def:abstract-rec, def:idele-norm-map, def:idele-class-rep,
+  thm:idele-class-rep-invariants, thm:layer-coeff-iso}
 $\ker(\mathtt{artinMap}\ K)=\bigcap_LN_{L/K}C_L$ over finite Galois $L\subseteq\Ksep$
-(\texttt{universalNormSubgroup}). (NSW (8.1.23).)
+(\texttt{universalNormSubgroup}). (NSW (8.1.23).) On the way, in Lean:
+\begin{itemize}
+\item \texttt{mem\_universalNormSubgroup\_iff}: $\bigcap_LN_{L/K}C_L=\bigcap_UN_{F_U/K}C_{F_U}$ over the
+  open normal subgroups $U\trianglelefteq\GK$;
+\item \texttt{coe\_layerNorm\_quotientIdeleClassHom}: under $C^U=C_{F_U}$, the layer norm
+  $N_{\GK/U}:C^U\to C^{\GK}$ is the id\`elic norm $N_{F_U/K}:C_{F_U}\to C_K=C^{\GK}$;
+\item \texttt{mem\_normImage\_ideleClassRep\_iff}: so $N_{\GK/U}C^U=N_{F_U/K}C_{F_U}$ in $C^{\GK}=C_K$.
+\end{itemize}
 \end{theorem}
 \begin{proof}
-\uses{thm:idele-class-base-change, thm:layer-coeff-iso}
-\texttt{ClassFieldTheory.rec\_ker}, and the layer norm of $C$ is the id\`elic norm
-(Theorem~\ref{thm:idele-class-base-change}), as in local-cft's \texttt{localReciprocityMap\_eq\_one\_iff}.
+\leanok
+\uses{thm:idele-class-base-change, thm:first-inequality, def:idele-galois-action, def:adele-map,
+  def:idele-class-transition, def:absolute-galois}
+By NSW VIII~\S1, after (8.1.23), the reciprocity homomorphism of the class formation $(\GK,C)$ has
+kernel its group of universal norms $N_{\GK}C=\bigcap_UN_{\GK/U}C^U$ (NSW III~\S1, Remark~5 after
+(3.1.8); NSW I~\S9), and $N_{\GK}C=\bigcap_LN_{L/K}C_L$. This is \texttt{ClassFieldTheory.rec\_ker}
+(Definition~\ref{def:abstract-rec}) for the formation module of
+Definition~\ref{def:artin-map}, read through the layer bridge as in local-cft's
+\texttt{localReciprocityMap\_eq\_one\_iff}. The finite Galois $L/K$ inside $\Ksep$ are exactly the fixed
+fields $F_U$ of the open normal $U\trianglelefteq\GK$ (Krull's Galois correspondence,
+Definition~\ref{def:absolute-galois}). For such $U$ the coefficient isomorphism $C_{F_U}\cong C^U$
+(Theorem~\ref{thm:layer-coeff-iso}) is equivariant along $\GK/U\cong\Gal(F_U/K)$, so it carries the norm
+$\prod_\sigma\sigma$ of the $\Gal(F_U/K)$-module $C_{F_U}$ (Definition~\ref{def:idele-galois-action})
+to the layer norm $N_{\GK/U}$; and $\prod_\sigma\sigma$ is the id\`elic norm $N_{F_U/K}$ followed by
+$C_K\to C_{F_U}$ (the corestriction formula of Theorem~\ref{thm:idele-class-base-change} for $K'=F_U$,
+in the form of Theorem~\ref{thm:first-inequality}). Finally $C_K\to C_{F_U}\to C$ is the inclusion of
+$C_K=C^{\GK}$ (Theorem~\ref{thm:idele-class-rep-invariants}): the transition maps compose
+(Definitions~\ref{def:adele-map} and~\ref{def:idele-class-transition}) and the layers form a direct
+system (Definition~\ref{def:idele-class-rep}). Since every element of $C^U$ comes from $C_{F_U}$, the
+norms from $C^U$ in $C_K$ are the id\`elic norms from $F_U$, layer by layer.
+
+\emph{In Lean} (task gcft-312). The kernel statement rewrites with \texttt{artinMap\_apply},
+\texttt{rec\_ker} and \texttt{mem\_universalNorms}, and then, on each layer, with the three lemmas
+listed in the statement. The layer-norm lemma is Mathlib's \texttt{Rep.norm\_comm\_apply} for the
+bridge, the reindexing of the norm along $\GK/U\cong\Gal(F_U/K)$, the product formula of
+Theorem~\ref{thm:first-inequality}, and the functoriality of the transition maps with
+\texttt{Module.DirectLimit.of\_f}; there the identity $\prod_\sigma\sigma w=N_{F_U/K}(w)$ in $C_{F_U}$
+is a term-mode composite (as a \texttt{rw} chain it costs about $48$k heartbeats, as a term under
+$1$k). The two layer lemmas mirror local-cft's lemmas for the units, \texttt{coe\_layerNorm\_quotientUnitsHom}
+and \texttt{mem\_normImage\_unitsRep\_iff}.
 \end{proof}
 
 \begin{theorem}[Finite global reciprocity]
