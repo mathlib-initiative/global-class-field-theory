@@ -7799,14 +7799,85 @@ through its section $s$ only.)
 
 \begin{theorem}[Universal norms and the connected component]
 \label{thm:norm-group-connected-component}
-\lean{IsGlobalField.universalNormSubgroup_eq_connectedComponent}
-\uses{thm:artin-map-ker, thm:existence, thm:existence-compact}
+\lean{IsGlobalField.universalNormSubgroup_eq_connectedComponent,
+  IsGlobalField.IdeleClassGroup.connectedComponent_one_eq_iInter_finiteIndex,
+  IsTopologicalGroup.connectedComponent_one_eq_iInter_openSubgroup,
+  ContinuousMonoidHom.mem_connectedComponent_one_of_rightInverse,
+  IsGlobalField.IdeleGroup.coe_absValue_eq_zpow_neg_degree,
+  IsGlobalField.IdeleGroup.continuous_degree, IsGlobalField.IdeleClassGroup.degree,
+  IsGlobalField.IdeleClassGroup.degree_mk,
+  IsGlobalField.IdeleClassGroup.mem_absValueOne_iff_degree_eq_one}
+\uses{thm:artin-map-ker, def:idele-class-group, def:idele-norm, thm:reciprocity-constant-field}
+\leanok
 $\bigcap_LN_{L/K}C_L$ is the connected component $D_K$ of $1$ in $C_K$ (so it is trivial for function
-fields). (NSW (8.2.1)(ii),(iii).)
+fields). (NSW (8.2.1)(ii),(iii).) On the way, for every global field: $D_K$ is the intersection of the
+open subgroups of finite index of $C_K$ (\texttt{IdeleClassGroup.connectedComponent\_one\_eq\_iInter\_finiteIndex};
+NSW (8.2.1)(ii) for number fields, VIII~\S1 before (8.1.26) for function fields, where the intersection is
+trivial). For a global function field with constant field of order $q$: $\lvert\alpha\rvert=q^{-\deg\alpha}$
+for $\alpha\in J_K$ (\texttt{IdeleGroup.coe\_absValue\_eq\_zpow\_neg\_degree}; NSW VIII~\S1 before (8.1.26)), so
+the degree of Definition~\ref{def:idele-norm} is continuous on $J_K$ (\texttt{IdeleGroup.continuous\_degree})
+and induces a continuous homomorphism $\deg:C_K\to\Z$ (\texttt{IdeleClassGroup.degree}, with
+\texttt{degree\_mk}) with kernel $C_K^0$ (\texttt{mem\_absValueOne\_iff\_degree\_eq\_one}): NSW's exact sequence
+$0\to C_K^0\to C_K\xrightarrow{\deg}\Z\to0$ of topological groups. The general facts used, stated in the
+namespaces Mathlib would use: in a compact Hausdorff group the connected component of $1$ is the
+intersection of the open subgroups (\texttt{IsTopologicalGroup.connectedComponent\_one\_eq\_iInter\_openSubgroup};
+NSW (1.1.9)(i)); and if a continuous homomorphism $f:G\to A$ from a commutative Hausdorff group has a
+continuous homomorphic section and a compact kernel, and every element of $A$ lying in all open subgroups
+of finite index of $A$ lies in the connected component of $1$, then the same holds in $G$
+(\texttt{ContinuousMonoidHom.mem\_connectedComponent\_one\_of\_rightInverse}).
 \end{theorem}
 \begin{proof}
+\uses{thm:existence, thm:existence-compact, thm:norm-group-open, thm:idele-class-one-compact,
+  thm:idele-class-one-split, thm:ff-degree-surjective, def:ff-constant-extension,
+  thm:infinite-place-global, thm:product-formula, thm:idele-topology, def:global-field}
+\leanok
 NSW: $D_K$ is the intersection of the open subgroups of finite index ($C_K/D_K$ is profinite for number
 fields, $C_K$ is totally disconnected for function fields), and these are the norm groups.
+
+In detail. (1) \emph{A splitting criterion.} Let $f:G\to A$ be a continuous homomorphism from a
+commutative Hausdorff group with a continuous homomorphic section $s$ and compact kernel $N$, and let
+$x\in G$ lie in every open subgroup of finite index. Write $x=r(x)\,s(f(x))$ with
+$r(x)=x\,s(f(x))^{-1}\in N$, the first component of $G\cong N\times A$
+(Theorem~\ref{thm:idele-class-one-split}); $r:G\to N$ is a continuous surjection. An open subgroup $V$ of the
+compact group $N$ has finite index, so $r^{-1}(V)$ is open of finite index in $G$ and $r(x)\in V$. As $N$ is
+compact and Hausdorff, its connected component of $1$ is the intersection of the clopen neighbourhoods of $1$,
+each of which contains an open subgroup; so $r(x)$ lies in the connected component of $1$ of $N$, and its image
+in that of $G$. If an open subgroup $H$ of finite index of $A$ is given, $f^{-1}(H)$ is open of finite index,
+so $f(x)\in H$; if this forces $f(x)$ into the connected component of $1$ of $A$, then $s(f(x))$ lies in that of
+$G$, and so does $x$, the connected component of $1$ being a subgroup.
+
+(2) \emph{The function-field degree.} $K$ has no archimedean place (Theorem~\ref{thm:infinite-place-global}),
+and $\lvert\alpha_v\rvert_v=q^{-v(\alpha_v)\deg v}$ at every finite place
+(Theorem~\ref{thm:reciprocity-constant-field}), so
+$\lvert\alpha\rvert=\prod_vq^{-v(\alpha_v)\deg v}=q^{-\deg\alpha}$. The degree is trivial on $K^\times$ (the
+product formula, Theorem~\ref{thm:reciprocity-constant-field}), so it factors through $C_K$
+(Definition~\ref{def:idele-class-group}). It is $0$ on the open neighbourhood $q^{-1}<\lvert\beta\rvert<q$ of
+$1$, as $q>1$ (Definition~\ref{def:ff-constant-extension}), so it is continuous on $J_K$, hence on $C_K$ with
+its quotient topology; and $\lvert x\rvert=1$ iff $\deg x=0$.
+
+(3) \emph{$D_K$ is the intersection of the open subgroups of finite index.} An open subgroup is closed, so it
+contains $D_K$. Conversely, apply (1) with $N=C_K^0$, compact by Theorem~\ref{thm:idele-class-one-compact}, in
+$C_K$, which is Hausdorff (Theorem~\ref{thm:idele-topology}). For a number field
+(Definition~\ref{def:global-field}) take $f=\lvert\cdot\rvert:C_K\to\R_{>0}$ with its section at an infinite
+place (Theorem~\ref{thm:idele-class-one-split}): $\R_{>0}$ is connected (Theorem~\ref{thm:existence-compact}).
+For a function field take $f=\deg:C_K\to\Z$ of (2), with kernel $C_K^0$, and the section $n\mapsto\pi^n$ for
+the class $\pi$ of an id\`ele of degree $1$ (F.~K.~Schmidt, Theorem~\ref{thm:ff-degree-surjective}): if
+$n\in\Z$ lies in every subgroup of finite index, then $n\in(\lvert n\rvert+1)\Z$, so $n=0$.
+
+(4) \emph{Universal norms.} By the existence theorem (Theorem~\ref{thm:existence}) every open subgroup of
+finite index of $C_K$ is the norm group $N_{L/K}C_L$ of a finite abelian, hence Galois, extension
+$L\subseteq\Ksep$, and conversely the norm group of a finite Galois $L\subseteq\Ksep$ is open of finite index
+(Theorem~\ref{thm:norm-group-open}). So the universal norms $\bigcap_LN_{L/K}C_L$ over the finite Galois
+$L\subseteq\Ksep$ (Theorem~\ref{thm:artin-map-ker}) are the intersection of the open subgroups of finite
+index, which is $D_K$ by (3). This is NSW's proof of (iii).
+
+Deviation from NSW, which proves (ii) by applying (1.1.9)(i) to the compact totally disconnected group
+$C_k/D_k=C_k^0/D_k^0$ and treats function fields through the total disconnectedness of $C_k$: the argument
+(1) runs in $C_K^0$ itself, without the quotient by $D_K$, uniformly for number fields and function fields.
+The triviality of $D_K$ for function fields is not used and not formalised here; it is the step of
+Theorem~\ref{thm:artin-map-injective-mod-D} for function fields. Deviation from the scaffold: the
+statement's edges to Theorems~\ref{thm:existence} and~\ref{thm:existence-compact} move to the proof, the
+statement keeping the carriers of its Lean statements.
 \end{proof}
 
 \begin{theorem}[The reciprocity sequences]

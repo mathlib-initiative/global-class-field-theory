@@ -9,6 +9,8 @@ public import GlobalClassFieldTheory.IdealTheoretic.CongruenceSubgroup
 public import GlobalClassFieldTheory.Reciprocity.NormGroups
 public import GlobalClassFieldTheory.SecondInequality.Basic
 
+import GlobalClassFieldTheory.FunctionField.DegreeSurjective
+
 /-!
 # The existence theorem
 
@@ -23,6 +25,7 @@ to subgroups of prime index `p` with `μ_p ⊆ K` (Kummer: the norm group of `K(
 
 * `IsGlobalField.IdeleClassGroup.ContainsNormSubgroup`: `H` contains some norm group.
 * `IsGlobalField.IdeleClassGroup.normGroupOrderIso`: the existence theorem as an order isomorphism.
+* `IsGlobalField.IdeleClassGroup.degree`: the degree `deg : C_K →ₜ* ℤ` of a global function field.
 
 ## Main statements
 
@@ -51,7 +54,18 @@ to subgroups of prime index `p` with `μ_p ⊆ K` (Kummer: the norm group of `K(
 * `IsGlobalField.IdeleClassGroup.range_norm_le_range_norm_iff`: norm groups of abelian extensions
   reverse inclusions; on the way, `IsGlobalField.IdeleClassGroup.le_of_range_norm_le` (the same for
   abelian subextensions of a finite Galois `M / K`).
-* `IsGlobalField.universalNormSubgroup_eq_connectedComponent`: NSW (8.2.1).
+* `IsGlobalField.universalNormSubgroup_eq_connectedComponent`: NSW (8.2.1)(iii), the universal
+  norms are the connected component `D_K` of `1`. On the way:
+  `IsGlobalField.IdeleClassGroup.connectedComponent_one_eq_iInter_finiteIndex` (NSW (8.2.1)(ii):
+  `D_K` is the intersection of the open subgroups of finite index), from the general
+  `IsTopologicalGroup.connectedComponent_one_eq_iInter_openSubgroup` (in a compact Hausdorff group,
+  NSW (1.1.9)(i)) and `ContinuousMonoidHom.mem_connectedComponent_one_of_rightInverse` (splitting
+  off a compact kernel); for function fields
+  `IsGlobalField.IdeleGroup.coe_absValue_eq_zpow_neg_degree` (`|α| = q^{-deg α}`),
+  `IsGlobalField.IdeleGroup.continuous_degree`,
+  `IsGlobalField.IdeleClassGroup.degree_mk` and
+  `IsGlobalField.IdeleClassGroup.mem_absValueOne_iff_degree_eq_one` (`C_K^0` is the kernel of the
+  degree).
 * `IsGlobalField.surjective_artinMap_of_charZero`, `IsGlobalField.injective_artinMap_of_charP`.
 
 ## Implementation notes
@@ -123,10 +137,32 @@ available. The same correspondence, in the compositum of two finite abelian exte
 `Kˢᵉᵖ` by Mathlib's `IntermediateField.lift` and `IntermediateField.restrict`, the norm group being
 unchanged (`range_norm_eq_of_algEquiv`).
 
+The universal norms (`universalNormSubgroup_eq_connectedComponent`) follow NSW's proof of
+(8.2.1)(iii): by the existence theorem and `IdeleClassGroup.isOpen_range_norm` /
+`IdeleClassGroup.finiteIndex_range_norm`, the norm groups of the finite Galois `L ⊆ Kˢᵉᵖ` are
+exactly the open subgroups of finite index, whose intersection is `D_K`
+(`IdeleClassGroup.connectedComponent_one_eq_iInter_finiteIndex`). For that intersection `C_K` is
+split off the compact group `C_K^0` (`IdeleClassGroup.compactSpace_absValueOne`): by the absolute
+value `C_K → ℝ_{>0}` and its section at an infinite place for number fields (`ℝ_{>0}` connected),
+by the degree `C_K → ℤ` and the section `n ↦ πⁿ` at a class `π` of degree `1` for function fields
+(F. K. Schmidt's `IdeleClassGroup.degree_surjective`, for which
+`GlobalClassFieldTheory.FunctionField.DegreeSurjective` is imported, in a proof only), the
+subgroups of finite index of `ℤ` having trivial intersection. The connected component of `1` of the
+compact group `C_K^0` is the intersection of its open subgroups, whose preimages in `C_K` are open
+of finite index (`ContinuousMonoidHom.mem_connectedComponent_one_of_rightInverse`). Deviation from
+NSW, whose proof of (ii) applies (1.1.9)(i) to the compact totally disconnected group
+`C_k / D_k = C_k^0 / D_k^0`: the argument runs in `C_K^0` itself, uniformly for number fields and
+function fields, and does not use (or prove) that `D_K = 1` for function fields. The degree of
+idèle classes is NSW's `deg : C_k → ℤ` (VIII §1, before (8.1.26)); `|α| = q^{-deg α}` is read off
+the local identity `|α_v|_v = q^{-v(α_v) deg v}`
+(`IsGlobalField.FinitePlace.normalizedAbs_eq_constantFieldCard_zpow`), and it makes the degree
+continuous (it is `0` on `q⁻¹ < |β| < q`) with kernel `C_K^0`.
+
 ## References
 
-* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (1.5.3), (3.1.8),
-  (8.1.21)–(8.1.26), (8.2.1), (8.2.2); the proof of (8.1.24) is not in NSW
+* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (1.1.9), (1.5.3),
+  (3.1.8), (8.1.21)–(8.1.26), Chapter VIII §1 before (8.1.26) (the degree), (8.2.1), (8.2.2); the
+  proof of (8.1.24) is not in NSW
 
 ## Tags
 
@@ -766,10 +802,8 @@ theorem galoisMap_map_intHomOfInvariant (E E' : Type) [Field E] [Field E'] [Alge
         (groupCohomology.map_comp (groupCohomology.galoisRestrictHom K K E E')
           (MonoidHom.id _) _ _ 2))
     -- both coefficient maps send `1 ∈ ℤ` to `b ∈ C_{E'}`
-    change Additive.ofMul (IdeleClassGroup.map E E'
-      (Additive.toMul ((1 : ℤ) • (a : IdeleClassGroup.galRep K E)))) =
-        (1 : ℤ) • (b : IdeleClassGroup.galRep K E')
-    rw [one_smul, one_smul, hab]
+    exact ((congrArg (fun x ↦ Additive.ofMul (IdeleClassGroup.map E E' (Additive.toMul x)))
+      (one_smul ℤ (a : IdeleClassGroup.galRep K E))).trans hab.symm).trans (one_smul ℤ _).symm
   exact congrArg (fun f ↦ f.hom y) key
 
 open CategoryTheory TateCohomology in
@@ -875,7 +909,7 @@ theorem exists_range_norm_eq_of_range_norm_le (M : Type) [Field M] [Algebra K M]
   -- `Q`: the image of `H` in `Gal(M/K)ᵃᵇ ≃ C_K / N_{M/K} C_M`; `Hg`: its preimage in `Gal(M/K)`
   set Q : Subgroup (Group.Abelianization Gal(M/K)) :=
     (H.map (QuotientGroup.mk' N)).map (IdeleClassGroup.normResidueMulEquiv (K := K) M).toMonoidHom
-  set Hg := Q.comap Group.Abelianization.of
+  set Hg := Q.comap Group.Abelianization.of with hHg
   have : Hg.Normal := Subgroup.Normal.of_commutator_le _
     ((Group.Abelianization.ker_of Gal(M/K)).symm.le.trans (Subgroup.ker_le_comap _ _))
   -- `F = M^{Hg}` is abelian over `K`
@@ -887,7 +921,7 @@ theorem exists_range_norm_eq_of_range_norm_le (M : Type) [Field M] [Algebra K M]
     obtain ⟨τ, rfl⟩ := AlgEquiv.restrictNormalHom_surjective (F := K) (K₁ := F) M τ
     rw [← map_mul, ← map_mul, ← mul_inv_eq_one, ← map_inv, ← map_mul, ← MonoidHom.mem_ker,
       IntermediateField.restrictNormalHom_ker, hfix]
-    change Group.Abelianization.of (σ * τ * (τ * σ)⁻¹) ∈ Q
+    rw [hHg, Subgroup.mem_comap]
     rw [map_mul, map_inv, map_mul, map_mul, mul_comm (Group.Abelianization.of σ), mul_inv_cancel]
     exact one_mem Q
   have : IsAbelianGalois K F := { }
@@ -1075,12 +1109,261 @@ def normGroupOrderIso :
 
 end IdeleClassGroup
 
+/-- In a compact Hausdorff topological group, the **connected component of `1` is the intersection
+of the open subgroups**: it is the intersection of the clopen neighbourhoods of `1` (Mathlib's
+`connectedComponent_eq_iInter_isClopen`), each of which contains an open subgroup
+(`IsTopologicalGroup.exist_openSubgroup_sub_clopen_nhds_of_one`), and an open subgroup is clopen.
+(NSW (1.1.9)(i), there for locally compact groups and with a reference for the proof; stated in the
+namespace Mathlib would use.) -/
+-- blueprint: thm:norm-group-connected-component
+theorem _root_.IsTopologicalGroup.connectedComponent_one_eq_iInter_openSubgroup {G : Type*}
+    [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G] :
+    connectedComponent (1 : G) = ⋂ H : OpenSubgroup G, (H : Set G) := by
+  refine Set.Subset.antisymm (Set.subset_iInter fun H ↦
+    H.isClopen.connectedComponent_subset H.one_mem) ?_
+  rw [connectedComponent_eq_iInter_isClopen]
+  refine Set.subset_iInter fun W ↦ ?_
+  obtain ⟨H, hH⟩ :=
+    IsTopologicalGroup.exist_openSubgroup_sub_clopen_nhds_of_one W.property.1 W.property.2
+  exact (Set.iInter_subset _ H).trans hH
+
+/-- **Splitting off a compact kernel.** Let `f : G →ₜ* A` be a continuous homomorphism from a
+commutative Hausdorff topological group, with a continuous homomorphic section `s` and compact
+kernel `N` (any subgroup with `x ∈ N ↔ f x = 1`). If every element of `A` lying in all open
+subgroups of finite index of `A` lies in the connected component of `1`, then so does every element
+`x` of `G` lying in all open subgroups of finite index of `G`.
+
+Write `x = r(x) s(f x)` with `r(x) = x s(f x)⁻¹ ∈ N`, the first component of
+`G ≅ N × A` (`ContinuousMulEquiv.kerProdOfRightInverse`). The preimage in `G` of an open subgroup
+of `N` (of finite index, `N` being compact) under the continuous surjection `r`, and that of an open
+subgroup of finite index of `A` under `f`, are open of finite index; so `r(x)` lies in every open
+subgroup of `N`, hence in its connected component of `1`
+(`IsTopologicalGroup.connectedComponent_one_eq_iInter_openSubgroup`), and `f(x)` in that of `A`.
+Their images in `G` lie in the connected component of `1`, a subgroup. (The argument of NSW
+(8.2.1)(ii) for `C_k ≅ C_k^0 × ℝ_{>0}`, without the quotient `C_k / D_k`; not in NSW in this
+generality, stated in the namespace Mathlib would use.) -/
+-- blueprint: thm:norm-group-connected-component
+theorem _root_.ContinuousMonoidHom.mem_connectedComponent_one_of_rightInverse {G A : Type*}
+    [CommGroup G] [TopologicalSpace G] [IsTopologicalGroup G] [T2Space G] [Group A]
+    [TopologicalSpace A] (f : G →ₜ* A) (s : A →ₜ* G) (hs : Function.RightInverse s f)
+    (N : Subgroup G) (hN : ∀ x, x ∈ N ↔ f x = 1) [CompactSpace N]
+    (hA : ∀ a : A, (∀ H : Subgroup A, IsOpen (H : Set A) → H.FiniteIndex → a ∈ H) →
+      a ∈ connectedComponent (1 : A))
+    {x : G} (hx : ∀ H : Subgroup G, IsOpen (H : Set G) → H.FiniteIndex → x ∈ H) :
+    x ∈ connectedComponent (1 : G) := by
+  set e := ContinuousMulEquiv.kerProdOfRightInverse f s hs N hN
+  -- `r : G → N`, `y ↦ y s(f y)⁻¹`, the first component of `e`: continuous and surjective
+  let r : G →* N := (MonoidHom.fst N A).comp (e : G →* N × A)
+  have hr : Continuous r := continuous_fst.comp e.continuous
+  have hrs : Function.Surjective r := fun n ↦ ⟨n, by
+    simp [r, e, ContinuousMulEquiv.kerProdOfRightInverse_apply_coe]⟩
+  have hfs : Function.Surjective (f : G →* A) := hs.surjective
+  -- `r(x)` lies in every open subgroup `V` of the compact `N`: `r⁻¹ V` is open of finite index
+  have h1 : r x ∈ connectedComponent (1 : N) := by
+    rw [IsTopologicalGroup.connectedComponent_one_eq_iInter_openSubgroup, Set.mem_iInter]
+    intro V
+    have : (V : Subgroup N).FiniteIndex :=
+      have := Subgroup.quotient_finite_of_isOpen (V : Subgroup N) V.isOpen
+      Subgroup.finiteIndex_of_finite_quotient
+    exact hx ((V : Subgroup N).comap r) (V.isOpen.preimage hr)
+      ⟨by rw [Subgroup.index_comap_of_surjective _ hrs]; exact Subgroup.FiniteIndex.index_ne_zero⟩
+  -- `f(x)` lies in every open subgroup of finite index of `A`
+  have h2 : f x ∈ connectedComponent (1 : A) := hA _ fun H hHo hHf ↦
+    hx (H.comap (f : G →* A)) (hHo.preimage (map_continuous f))
+      ⟨by rw [Subgroup.index_comap_of_surjective _ hfs]; exact hHf.index_ne_zero⟩
+  -- `x = r(x) s(f x)`, a product of two elements of the connected component of `1`
+  have hr1 : (r x : G) = x * (s (f x))⁻¹ :=
+    ContinuousMulEquiv.coe_fst_kerProdOfRightInverse f s hs N hN x
+  have hx' : x = (r x : G) * s (f x) := by rw [hr1, inv_mul_cancel_right]
+  rw [hx']
+  refine mul_mem_connectedComponent_one ?_ ?_
+  · simpa using continuous_subtypeVal.image_connectedComponent_subset (1 : N) ⟨r x, h1, rfl⟩
+  · simpa using (map_continuous s).image_connectedComponent_subset (1 : A) ⟨f x, h2, rfl⟩
+
+open scoped NNReal in
+/-- **`|α| = q^{-deg α}`**: for a global function field `K` (characteristic `p`) with constant field
+of order `q` (`constantFieldCard K`), the absolute value of an idèle is `q` to the power minus its
+degree. `K` has no archimedean place (`NumberField.InfinitePlace.isEmpty_of_charP`), and at a
+finite place `|α_v|_v = q^{-v(α_v) deg v}` (`FinitePlace.normalizedAbs_eq_constantFieldCard_zpow`),
+so `|α| = ∏_v q^{-v(α_v) deg v} = q^{-∑_v v(α_v) deg v}` (`finprod_zpow_eq_zpow_finsum`). (NSW
+VIII §1, before (8.1.26): `|α| = q^{-deg(α)}`.) -/
+-- blueprint: thm:norm-group-connected-component
+theorem IdeleGroup.coe_absValue_eq_zpow_neg_degree (p : ℕ) [Fact p.Prime] [CharP K p]
+    (α : IdeleGroup K) :
+    (IdeleGroup.absValue K α : ℝ≥0) =
+      (constantFieldCard K : ℝ≥0) ^ (-Multiplicative.toAdd (IdeleGroup.degree K α)) := by
+  have := NumberField.InfinitePlace.isEmpty_of_charP K p
+  obtain ⟨k, -, hq⟩ := exists_constantFieldCard_eq_pow K p
+  have hq0 : (constantFieldCard K : ℝ≥0) ≠ 0 := by
+    rw [hq]
+    exact_mod_cast pow_ne_zero _ (Fact.out : p.Prime).ne_zero
+  -- `|α_v|_v = (q⁻¹) ^ (v(α_v) deg v)`, read in `ℝ≥0ˣ`
+  have hv (v : FinitePlace K) :
+      Place.normalizedAbs (Sum.inl v) ((α : AdeleRing K) (Sum.inl v)) =
+        (((Units.mk0 _ hq0)⁻¹ ^ (v.ord (IdeleGroup.component K (Sum.inl v) α) * v.degree) :
+          ℝ≥0ˣ) : ℝ≥0) := by
+    refine (FinitePlace.normalizedAbs_eq_constantFieldCard_zpow p v
+      (IdeleGroup.component K (Sum.inl v) α)).trans ?_
+    rw [Units.val_zpow_eq_zpow_val, Units.val_inv_eq_inv_val, Units.val_mk0, inv_zpow']
+  have hc : ((∏ᶠ v : FinitePlace K, (Units.mk0 _ hq0)⁻¹ ^
+      (v.ord (IdeleGroup.component K (Sum.inl v) α) * v.degree) : ℝ≥0ˣ) : ℝ≥0) =
+      ∏ᶠ v : FinitePlace K, (((Units.mk0 _ hq0)⁻¹ ^
+        (v.ord (IdeleGroup.component K (Sum.inl v) α) * v.degree) : ℝ≥0ˣ) : ℝ≥0) :=
+    (Units.coeHom ℝ≥0).map_finprod_of_injective Units.val_injective _
+  -- `|α| = ∏_v |α_v|_v`, a product over the finite places
+  refine (finprod_sum_type (α := FinitePlace K) (β := NumberField.InfinitePlace K)
+    (IdeleGroup.hasFiniteMulSupport_normalizedAbs α)).trans ?_
+  rw [finprod_of_isEmpty (α := NumberField.InfinitePlace K), mul_one, finprod_congr hv, ← hc,
+    finprod_zpow_eq_zpow_finsum _ (IdeleGroup.hasFiniteSupport_ord_mul_degree α),
+    ← IdeleGroup.toAdd_degree_apply, Units.val_zpow_eq_zpow_val, Units.val_inv_eq_inv_val,
+    Units.val_mk0, inv_zpow']
+
+open scoped NNReal in
+/-- The **degree of idèles of a global function field is continuous** (locally constant): it is `0`
+on the open neighbourhood `q⁻¹ < |β| < q` of `1`, as `|β| = q^{-deg β}`
+(`IdeleGroup.coe_absValue_eq_zpow_neg_degree`) and `q > 1`, and a homomorphism of topological
+groups continuous at `1` is continuous. (NSW VIII §1, before (8.1.26): `0 → C_k^0 → C_k → ℤ → 0`
+is an exact sequence of topological groups.) -/
+-- blueprint: thm:norm-group-connected-component
+theorem IdeleGroup.continuous_degree (p : ℕ) [Fact p.Prime] [CharP K p] :
+    Continuous (IdeleGroup.degree K) := by
+  obtain ⟨k, hk, hq⟩ := exists_constantFieldCard_eq_pow K p
+  have hq1 : (1 : ℝ≥0) < constantFieldCard K := by
+    exact_mod_cast hq ▸ Nat.one_lt_pow hk.ne' (Fact.out : p.Prime).one_lt
+  -- the open neighbourhood `W = {q⁻¹ < |β| < q}` of `1`, on which the degree is `0`
+  set W : Set (IdeleGroup K) := (fun β ↦ (IdeleGroup.absValue K β : ℝ≥0)) ⁻¹'
+    Set.Ioo (constantFieldCard K : ℝ≥0)⁻¹ (constantFieldCard K)
+  have hW : IsOpen W := isOpen_Ioo.preimage (Units.continuous_val.comp
+    (map_continuous (IdeleGroup.absValue K)))
+  have h1 : (1 : IdeleGroup K) ∈ W :=
+    ⟨by simpa using inv_lt_one_of_one_lt₀ hq1, by simpa using hq1⟩
+  have hdeg (β : IdeleGroup K) (hβ : β ∈ W) : IdeleGroup.degree K β = 1 := by
+    obtain ⟨h₁, h₂⟩ := hβ
+    dsimp only at h₁ h₂
+    rw [IdeleGroup.coe_absValue_eq_zpow_neg_degree K p, ← zpow_neg_one,
+      zpow_lt_zpow_iff_right₀ hq1] at h₁
+    rw [IdeleGroup.coe_absValue_eq_zpow_neg_degree K p] at h₂
+    nth_rw 2 [← zpow_one (constantFieldCard K : ℝ≥0)] at h₂
+    rw [zpow_lt_zpow_iff_right₀ hq1] at h₂
+    have h0 : Multiplicative.toAdd (IdeleGroup.degree K β) = 0 := by omega
+    rw [← ofAdd_toAdd (IdeleGroup.degree K β), h0, ofAdd_zero]
+  exact continuous_of_continuousAt_one (IdeleGroup.degree K)
+    ((continuousAt_const : ContinuousAt (fun _ : IdeleGroup K ↦ (1 : Multiplicative ℤ)) 1).congr
+      (Filter.eventuallyEq_of_mem (hW.mem_nhds h1) fun β hβ ↦ (hdeg β hβ).symm))
+
+/-- The **degree** `deg : C_K →ₜ* ℤ` of idèle classes of a global function field (characteristic
+`p`), induced by `IdeleGroup.degree`, which is trivial on `Kˣ` (`IdeleGroup.degree_unitEmbedding`,
+the product formula); it is continuous, `C_K` carrying the quotient topology
+(`IdeleGroup.continuous_degree`). (NSW VIII §1, before (8.1.26): the degree map `deg : C_k → ℤ`,
+`deg(α mod kˣ) = ∑_𝔭 v_𝔭(α_𝔭) [κ(𝔭) : κ]`.) -/
+-- blueprint: thm:norm-group-connected-component
+def IdeleClassGroup.degree (p : ℕ) [Fact p.Prime] [CharP K p] :
+    IdeleClassGroup K →ₜ* Multiplicative ℤ where
+  toMonoidHom := QuotientGroup.lift _ (IdeleGroup.degree K) (by
+    rintro _ ⟨x, rfl⟩
+    exact IdeleGroup.degree_unitEmbedding K p x)
+  continuous_toFun :=
+    (QuotientGroup.isQuotientMap_mk _).continuous_iff.2 (IdeleGroup.continuous_degree K p)
+
+/-- The degree of the class of an idèle `α` is `deg α`. -/
+-- blueprint: thm:norm-group-connected-component
+@[simp]
+theorem IdeleClassGroup.degree_mk (p : ℕ) [Fact p.Prime] [CharP K p] (α : IdeleGroup K) :
+    IdeleClassGroup.degree K p α = IdeleGroup.degree K α :=
+  rfl
+
+open scoped NNReal in
+/-- For a global function field, **`C_K^0` is the kernel of the degree**: `|x| = q^{-deg x}`
+(`IdeleGroup.coe_absValue_eq_zpow_neg_degree`) with `q > 1`. (NSW VIII §1, before (8.1.26):
+`0 → C_k^0 → C_k → ℤ → 0` is exact.) -/
+-- blueprint: thm:norm-group-connected-component
+theorem IdeleClassGroup.mem_absValueOne_iff_degree_eq_one (p : ℕ) [Fact p.Prime] [CharP K p]
+    (x : IdeleClassGroup K) :
+    x ∈ IdeleClassGroup.absValueOne K ↔ IdeleClassGroup.degree K p x = 1 := by
+  obtain ⟨α, rfl⟩ := QuotientGroup.mk_surjective x
+  obtain ⟨k, hk, hq⟩ := exists_constantFieldCard_eq_pow K p
+  have hq1 : (1 : ℝ≥0) < constantFieldCard K := by
+    exact_mod_cast hq ▸ Nat.one_lt_pow hk.ne' (Fact.out : p.Prime).one_lt
+  rw [IdeleClassGroup.mem_absValueOne_iff, IdeleClassGroup.absValue_mk,
+    IdeleClassGroup.degree_mk, ← Units.val_eq_one, IdeleGroup.coe_absValue_eq_zpow_neg_degree K p,
+    zpow_eq_one_iff_right₀ zero_le hq1.ne', neg_eq_zero]
+  exact ⟨fun h ↦ by rw [← ofAdd_toAdd (IdeleGroup.degree K α), h, ofAdd_zero],
+    fun h ↦ by rw [h, toAdd_one]⟩
+
+/-- **The connected component `D_K` of `1` is the intersection of the open subgroups of finite
+index of `C_K`.** (NSW (8.2.1)(ii) for number fields; for function fields NSW VIII §1, before
+(8.1.26): the intersection is trivial, as is `D_K`, NSW VIII §2.)
+
+An open subgroup is clopen, so it contains `D_K`. Conversely, `C_K` splits off the compact group
+`C_K^0` (`IdeleClassGroup.compactSpace_absValueOne`) along a continuous homomorphism with a
+continuous section, and `ContinuousMonoidHom.mem_connectedComponent_one_of_rightInverse` applies:
+for a number field, the absolute value `|·| : C_K → ℝ_{>0}`, with its section at an infinite
+place (`IdeleClassGroup.absValueSection`, NSW VIII §2), `ℝ_{>0}` being connected
+(`NNReal.instConnectedSpaceUnits`); for a function field, the degree `deg : C_K → ℤ`
+(`IdeleClassGroup.degree`) with kernel `C_K^0` (`IdeleClassGroup.mem_absValueOne_iff_degree_eq_one`)
+and the section `n ↦ πⁿ` for the class `π` of an idèle of degree `1` (F. K. Schmidt,
+`IdeleClassGroup.degree_surjective`), the subgroups `(|n| + 1) ℤ` of finite index of `ℤ`
+separating `n ≠ 0` from `0`. Deviation from NSW's proof of (ii), which applies (1.1.9)(i) to the
+compact totally disconnected group `C_k / D_k = C_k^0 / D_k^0`: the argument runs in `C_K^0`
+itself, without the quotient by `D_K`, and for function fields it does not use `D_K = 1`. -/
+-- blueprint: thm:norm-group-connected-component
+theorem IdeleClassGroup.connectedComponent_one_eq_iInter_finiteIndex :
+    connectedComponent (1 : IdeleClassGroup K) =
+      ⋂ (H : Subgroup (IdeleClassGroup K)) (_ : IsOpen (H : Set (IdeleClassGroup K)))
+        (_ : H.FiniteIndex), (H : Set (IdeleClassGroup K)) := by
+  refine Set.Subset.antisymm (Set.subset_iInter₂ fun H hH ↦ Set.subset_iInter fun _ ↦
+    IsClopen.connectedComponent_subset ⟨H.isClosed_of_isOpen hH, hH⟩ H.one_mem) fun x hx ↦ ?_
+  simp only [Set.mem_iInter, SetLike.mem_coe] at hx
+  have := IdeleClassGroup.compactSpace_absValueOne K
+  obtain h | ⟨p, hp, _, _⟩ := IsGlobalField.out (K := K)
+  · -- a number field: `C_K ≅ C_K^0 × ℝ_{>0}`, `ℝ_{>0}` connected
+    exact ContinuousMonoidHom.mem_connectedComponent_one_of_rightInverse
+      (IdeleClassGroup.absValue K) (IdeleClassGroup.absValueSection K (Classical.arbitrary _))
+      (IdeleClassGroup.absValue_absValueSection K _) _ (IdeleClassGroup.mem_absValueOne_iff K)
+      (fun a _ ↦ by rw [PreconnectedSpace.connectedComponent_eq_univ]; trivial) hx
+  · -- a function field: `C_K ≅ C_K^0 × ℤ` by the degree
+    have : CharP K p := charP_of_injective_algebraMap (algebraMap (RatFunc (ZMod p)) K).injective p
+    obtain ⟨α, hα⟩ := IdeleClassGroup.degree_surjective K p (Multiplicative.ofAdd 1)
+    let s : Multiplicative ℤ →ₜ* IdeleClassGroup K :=
+      { toMonoidHom := zpowersHom (IdeleClassGroup K) (QuotientGroup.mk α)
+        continuous_toFun := continuous_of_discreteTopology }
+    have hs : Function.RightInverse s (IdeleClassGroup.degree K p) := fun n ↦
+      (map_zpow (IdeleClassGroup.degree K p) (QuotientGroup.mk α) (Multiplicative.toAdd n)).trans
+        (by rw [IdeleClassGroup.degree_mk, hα, ← Int.ofAdd_mul, one_mul, ofAdd_toAdd])
+    refine ContinuousMonoidHom.mem_connectedComponent_one_of_rightInverse
+      (IdeleClassGroup.degree K p) s hs _ (IdeleClassGroup.mem_absValueOne_iff_degree_eq_one K p)
+      (fun a ha ↦ ?_) hx
+    -- `a ∈ ℤ` lies in the subgroup `m ℤ` of finite index for `m = |a| + 1`, so `a = 0`
+    have h := ha (AddMonoidHom.toMultiplicative
+      (Int.castAddHom (ZMod ((Multiplicative.toAdd a).natAbs + 1)))).ker (isOpen_discrete _)
+      (Subgroup.finiteIndex_ker _)
+    rw [MonoidHom.mem_ker, AddMonoidHom.toMultiplicative_apply_apply, ofAdd_eq_one,
+      Int.coe_castAddHom, ZMod.intCast_zmod_eq_zero_iff_dvd] at h
+    rw [← ofAdd_toAdd a, Int.eq_zero_of_dvd_of_natAbs_lt_natAbs h
+      (by rw [Int.natAbs_natCast]; exact Nat.lt_succ_self _), ofAdd_zero]
+    exact mem_connectedComponent
+
 /-- **Universal norms and the connected component**: `⋂_L N_{L/K} C_L = D_K`, the connected
-component of `1` in `C_K` (trivial for function fields). (NSW (8.2.1)(ii), (iii).) -/
+component of `1` in `C_K` (trivial for function fields). (NSW (8.2.1)(ii), (iii).)
+
+NSW's proof of (iii): by the existence theorem (`IdeleClassGroup.exists_range_norm_eq`, NSW
+(8.1.24)) every open subgroup of finite index of `C_K` is the norm group of a finite abelian, hence
+Galois, extension `L ⊆ Kˢᵉᵖ`, and the norm group of a finite Galois `L ⊆ Kˢᵉᵖ` is open of finite
+index (`IdeleClassGroup.isOpen_range_norm`, `IdeleClassGroup.finiteIndex_range_norm`). So
+`⋂_L N_{L/K} C_L` is the intersection of the open subgroups of finite index, which is `D_K`
+(`IdeleClassGroup.connectedComponent_one_eq_iInter_finiteIndex`, NSW (8.2.1)(ii)). -/
 -- blueprint: thm:norm-group-connected-component
 theorem universalNormSubgroup_eq_connectedComponent :
-    (universalNormSubgroup K : Set (IdeleClassGroup K)) = connectedComponent 1 :=
-  sorry
+    (universalNormSubgroup K : Set (IdeleClassGroup K)) = connectedComponent 1 := by
+  rw [IdeleClassGroup.connectedComponent_one_eq_iInter_finiteIndex]
+  ext x
+  simp only [SetLike.mem_coe, universalNormSubgroup, Subgroup.mem_iInf, Set.mem_iInter]
+  refine ⟨fun hx H hH hfin ↦ ?_, fun hx L hL hgal ↦ ?_⟩
+  · obtain ⟨L, hL, hab, hN⟩ := IdeleClassGroup.exists_range_norm_eq K H hH hfin
+    rw [← hN]
+    exact hx L hL hab.toIsGalois
+  · have := IsGlobalField.of_finiteDimensional K L
+    exact hx _ (IdeleClassGroup.isOpen_range_norm K L) (IdeleClassGroup.finiteIndex_range_norm K L)
 
 /-- For a number field, `0 → D_K → C_K → G_Kᵃᵇ → 0` is exact: the Artin map is surjective. (NSW
 (8.1.25), (8.2.2).) -/
