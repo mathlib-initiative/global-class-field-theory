@@ -7539,18 +7539,53 @@ those to Theorems~\ref{thm:idele-class-base-change} and~\ref{thm:finite-ext-glob
 \begin{theorem}[Existence, Kummer step]
 \label{thm:existence-kummer}
 \lean{IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_index_prime_of_hasEnoughRootsOfUnity}
-\uses{thm:kummer-norm-group, thm:kummer-correspondence, thm:norm-group-open, def:contains-norm-subgroup,
-  thm:finite-artin}
+\uses{def:contains-norm-subgroup, def:idele-class-group}
+\leanok
 If $p\ne\mathrm{char}K$, $\mu_p\subseteq K$ and $H\le C_K$ is open of index $p$, then $H\supseteq N_{L/K}C_L$
 for a Kummer extension $L=K(\Delta^{1/p})$. (Proof of NSW (8.1.24), not in NSW; NSW (8.2.1)(vi) proof:
 ``$(C_K)^\ell\bar U^S_K$ is the norm group of $K(\sqrt[\ell]{\OO_S^\times})$''.)
 \end{theorem}
 \begin{proof}
+\uses{thm:kummer-norm-group, thm:finite-artin, def:second-inequality-setup, thm:s-ideles-pow-index,
+  thm:chevalley-units-intersection, thm:kummer-galois-abelian, thm:congruence-subgroups-basis,
+  thm:second-inequality-kummer, thm:finite-ext-global, def:s-ideles}
+\leanok
 $H$ contains $C_K^p$ and the image of $\prod_{v\notin S}\OO_v^\times$ for some $S$ as in
 Definition~\ref{def:second-inequality-setup}, hence the image of $K^\times E_S$. For
 $T=K((K_S^\times)^{1/p})$, $N_{T/K}C_T\supseteq K^\times E_S/K^\times$ with $[C_K:K^\times E_S/K^\times]=p^s$
 (Theorem~\ref{thm:kummer-norm-group}) and $[C_K:N_{T/K}C_T]=[T:K]=p^s$ (Theorem~\ref{thm:finite-artin}), so
 $N_{T/K}C_T=K^\times E_S/K^\times\subseteq H$.
+
+In Lean. Let $H'\le J_K$ be the preimage of $H$: it is open of index $p$ and contains $K^\times$ and the
+$p$-th powers.
+
+(1) $H'\supseteq E_S$ for $S$ large. By Theorem~\ref{thm:congruence-subgroups-basis}, there is a finite set
+$I$ of places such that an id\`ele which is a unit at every place lies in $H'$ as soon as its components at
+the places of $I$, read as id\`eles, do. Let $S\supseteq I$ be as in
+Definition~\ref{def:second-inequality-setup}: a set given by \texttt{exists\_isChevalleySet}
+(Theorem~\ref{thm:second-inequality-kummer}) enlarged by $I$, the four conditions being stable under
+enlarging $S$ ($J_{K,S}$ grows with $S$, Definition~\ref{def:s-ideles}). For
+$x\in E_S$ write $x_v=z_v^p$ at $v\in S$ and let $y$ be the id\`ele with components $z_v$ at $S$ and $1$
+elsewhere: $xy^{-p}$ is a unit id\`ele with trivial components at the places of $I\subseteq S$, so
+$x=(xy^{-p})y^p\in H'$.
+
+(2) $T$ is finite abelian over $K$ (Theorem~\ref{thm:kummer-galois-abelian}) of degree $p^s$
+(\texttt{finrank\_chevalleyField}, Definition~\ref{def:second-inequality-setup}), a global field
+(Theorem~\ref{thm:finite-ext-global}), and $E_S\subseteq N_{T/K}J_T$ (Theorem~\ref{thm:kummer-norm-group}), so
+$M=K^\times E_S/K^\times\le N_{T/K}C_T$. Its index $[C_K:M]=[J_K:K^\times E_S]$ divides $p^s$:
+$[J_K:K^\times E_S]\cdot[K_S^\times:K_S^{\times p}]$ divides $[J_{K,S}:E_S]=p^{2s}$ (the count without the
+norms of Theorem~\ref{thm:kummer-norm-group}, with $K_S^\times\cap E_S=K_S^{\times p}$,
+Theorem~\ref{thm:chevalley-units-intersection}, and Theorem~\ref{thm:s-ideles-pow-index}), and
+$[K_S^\times:K_S^{\times p}]=p^s$ (Definition~\ref{def:second-inequality-setup}). By finite reciprocity (Theorem~\ref{thm:finite-artin},
+\texttt{IdeleClassGroup.normResidueMulEquiv}), $[C_K:N_{T/K}C_T]=\#\Gal(T/K)^{\ab}=[T:K]=p^s$, $\Gal(T/K)$
+being abelian; so $M=N_{T/K}C_T$ (Mathlib's \texttt{Subgroup.eq\_of\_index\_dvd\_index}) and
+$N_{T/K}C_T\le H$. Of the index of $M$ only its divisibility into $p^s$ is used; the Kummer extension of the
+statement is $T$ itself, $\Delta=K_S^\times K^{\times p}$.
+
+Deviation from the scaffold: the statement's edges to Theorems~\ref{thm:kummer-correspondence}
+and~\ref{thm:norm-group-open} are dropped ($[T:K]=p^s$ is consumed through
+Definition~\ref{def:second-inequality-setup}, and the openness of norm groups is not used); the statement
+keeps the carriers of its Lean statement, and the remaining edges move to the proof.
 \end{proof}
 
 \begin{theorem}[Existence, Artin--Schreier step]

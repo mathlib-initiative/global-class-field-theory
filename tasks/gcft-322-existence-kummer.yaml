@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-322-existence-kummer
 title: "Ch9 Reciprocity/existence: Existence theorem, Kummer step (μ_p ⊆ K, index p)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-234-kummer-norm-group
@@ -11,6 +11,14 @@ depends_on:
   - gcft-319-norm-group-open
   - gcft-320-contains-norm-subgroup
   - gcft-313-finite-artin
+  - gcft-230-second-inequality-setup
+  - gcft-232-s-ideles-pow-index
+  - gcft-233-chevalley-units-intersection
+  - gcft-222-kummer-galois-abelian
+  - gcft-334-congruence-subgroups-basis
+  - gcft-238-second-inequality-kummer
+  - gcft-105-finite-ext-global
+  - gcft-127-s-ideles
 summary: >
   Prove `containsNormSubgroup_of_index_prime_of_hasEnoughRootsOfUnity`.
 description: |
@@ -99,4 +107,131 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session (2026-11-27): DONE.
+  `IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_index_prime_of_hasEnoughRootsOfUnity`
+  PROVED (statement untouched, header byte-identical through `:=`); `#print axioms` = [propext,
+  Classical.choice, Quot.sound], no sorryAx (the seven proposals the task text names as pending
+  landed at the 2026-11-23 pin bump; no pending-upstream declaration is reached, nothing to trace).
+  Census 43 -> 42 on the branch (target -1 met), 40 on the tree merged with main @ e8c0fa9 (main's
+  41 - 1); 0 strict, 0 soft added; no helper, no new declaration.
+
+  Route = the blueprint sketch (the proof of NSW (8.2.1)(vi), "(C_K)^l U_K^S is the norm group of
+  K(O_S^x^(1/l))"; proof of NSW (8.1.24), not in NSW):
+  - H' = preimage of H in J_K: open (`QuotientGroup.continuous_mk`), of index p
+    (`Subgroup.index_comap_of_surjective`), contains Kˣ and every x^p (`Subgroup.pow_index_mem`);
+    cut out on the unit idèles by the components at a finite set I of places (gcft-334's
+    `IdeleGroup.exists_finset_forall_mem_of_isOpen`).
+  - S = S₀ ∪ I with S₀ from gcft-238's `exists_isChevalleySet hp 1`; the four `IsChevalleySet`
+    fields are upward closed (the J_K = Kˣ J_{K,S} one by `IdeleGroup.sIdeles_mono`).
+  - E_S ≤ H' (E_S = `IdeleGroup.chevalleySubgroup K S p`): x_v = z_v^p at v ∈ S, y = ∏_{v∈S} ι_v z_v,
+    x y⁻ᵖ ∈ J_{K,∅} with components 1 on I ⊆ S, so x = (x y⁻ᵖ) yᵖ ∈ H' (the same idèle surgery as
+    gcft-323's `exists_artinSchreierSubgroup_le`, with p-th powers in place of higher units).
+  - T = chevalleyField K S p: finite Galois and abelian (`Field.isGalois_kummerExtension`,
+    `Field.isAbelianGalois_kummerExtension`, finiteness from
+    `index_range_powMonoidHom_subgroupOf_sUnits_sup`), a global field (`of_finiteDimensional`);
+    E_S ⊆ N_{T/K} J_T (gcft-234's `IdeleClassGroup.index_le_of_kummer`, part 1), so
+    M = (Kˣ ⊔ E_S)/Kˣ ≤ N_{T/K} C_T.
+  - [C_K : M] = [J_K : Kˣ E_S] (`Subgroup.index_map_eq`) divides p^s: gcft-234's
+    `IdeleGroup.index_sup_mul_index_range_powMonoidHom_dvd_relIndex` (E = E_S, hEU =
+    gcft-233's `sUnits_inf_chevalleySubgroup`) with `index_range_powMonoidHom_sUnits` (p^s) and
+    gcft-232's `IdeleGroup.index_chevalleySubgroup` (p^{2s}).
+  - [C_K : N_{T/K} C_T] = p^s: gcft-313's `IdeleClassGroup.normResidueMulEquiv` (C_K / N ≃
+    Gal(T/K)ᵃᵇ), Mathlib's `Group.Abelianization.equivOfComm` under `open scoped IsMulCommutative`
+    (the CyclotomicNormGroup idiom; the in-repo `equivOfIsMulCommutative` is anchored to
+    thm:arch-norm-index and would add an archimedean edge), `IsGalois.card_aut_eq_finrank`,
+    gcft-230's `finrank_chevalleyField`.
+  - N_{T/K} C_T = M (Mathlib's `Subgroup.eq_of_index_dvd_index`) ≤ H
+    (`Subgroup.map_le_iff_le_comap`).
+  The blueprint's "[C_K : Kˣ E_S/Kˣ] = p^s" is used as "divides p^s" (said in the node and the
+  docstring). The Kummer extension of the statement is T itself, Δ = K_Sˣ Kˣᵖ.
+  Elaboration notes: (i) `Finset.mem_union_left _ (hS₀.mem_of_valuation_lt_one v hv)` fails with a
+  DecidableEq mismatch (the elaborator unifies α with the unfolded `FinitePlace K ⊕ InfinitePlace K`
+  from `Sum.inl v`, synthesising `instDecidableEqSum`, while `S₀ ∪ I : Finset (Place K)` carries
+  `Classical.propDecidable` for the semireducible `Place K`); fixed by `(α := Place K)`. (ii) Scratch
+  probes MUST pass the lakefile's `-DmaxSynthPendingDepth=3` (TechDebt.md Part II, the gcft-241
+  review's note, item (iii)): without it `Subgroup.Normal (norm K T).range` / `IsMulCommutative (IdeleClassGroup K)`
+  are not found (the `IsCyclic.isMulCommutative` branch exhausts the search) and a hand-made
+  `Normal` instance looks necessary; with it nothing is hand-rolled — the committed proof has no
+  `Normal` instance. Cost: 27740 heartbeats (`#count_heartbeats in` on a verbatim copy, < 200000);
+  module 6.6 s. `#lint in GlobalClassFieldTheory.Reciprocity.Existence`: 0 errors in 14
+  declarations (15 linters).
+
+  Blueprint thm:existence-kummer: \leanok on the statement and on the (new) proof environment;
+  statement \uses = the carriers of the Lean statement {def:contains-norm-subgroup
+  (ContainsNormSubgroup), def:idele-class-group (IdeleClassGroup)}; proof \uses =
+  {thm:kummer-norm-group, thm:finite-artin (both moved from the statement),
+  def:second-inequality-setup, thm:s-ideles-pow-index, thm:chevalley-units-intersection,
+  thm:kummer-galois-abelian, thm:congruence-subgroups-basis, thm:second-inequality-kummer,
+  thm:finite-ext-global, def:s-ideles}; the scaffold's statement edges thm:kummer-correspondence
+  ([T:K] = p^s is consumed through def:second-inequality-setup's `finrank_chevalleyField`) and
+  thm:norm-group-open (openness of norm groups not used) DROPPED, said in the node's "Deviation from
+  the scaffold" sentence (the gcft-323 precedent). Sketch kept, "In Lean" paragraphs (1)/(2) added.
+  depends_on += the owners of the new in-repo edges: gcft-230, gcft-232, gcft-233, gcft-222,
+  gcft-334, gcft-238, gcft-105, gcft-127 (all complete; def:idele-class-group is a sorry-free
+  scaffold node owning no task); the filed entries gcft-223/224/225 (thm:kummer-correspondence, still
+  reached through def:second-inequality-setup) and gcft-319 (thm:norm-group-open) are kept as
+  complete scheduling edges. Uses walk `--decl` on the name: 38 direct, 15 reachable-only, 1
+  same-node, 0 unreachable (the walk's global FAIL is main's standing 3 non-constant upstream
+  \lean{} names IsDecompositionField, Set.unit, Set.unitEquivUnitsInteger and its 6 aux-cache
+  artifacts, none involving this node). A first draft of the "In Lean" text added 2 overfull boxes
+  (two long `\texttt` names); the committed text adds none.
+
+  Validation. Branch commit fa1344c (= main @ 1945728 + the proof): `lake build` green (0
+  own-module warnings, 40 'declaration uses sorry' notices); `python3 dashboard/generate.py`;
+  `python3 scripts/sorry_census.py --set-baseline` 42; `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 42 <= 42, AXIOM SWEEP 3340 decls / 46 sorryAx, 0 own-module
+  warnings, 0 strict, pins OK); PDF 102 pages / 0 undefined / 197 overfull (= base's multiset).
+  Merged tree a9d045b (= fa1344c + main @ e8c0fa9: gcft-311, gcft-312; conflicts only in the
+  generated SUMMARY.md / .sorry-baseline, regenerated / re-set = 40): `lake build` green (0
+  own-module warnings, 38 notices); GLOBAL-CFT GATE PASS (census 40 <= 40, AXIOM SWEEP 3346 decls /
+  44 sorryAx, 0 own-module warnings, 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py
+  --lean` OK (all 1832 \leanok names resolve, axiom-clean); `#print axioms` of the theorem
+  [propext, Classical.choice, Quot.sound]; PDF 103 pages / 0 undefined / 197 overfull (= main's
+  multiset). Final HEAD 4f55881 (= a9d045b + a docstring wording fix of the theorem, no Lean change
+  beyond the docstring; main still @ e8c0fa9, an ancestor): `lake build` green; GLOBAL-CFT GATE PASS
+  (census 40 <= 40, AXIOM SWEEP 3346 decls / 44 sorryAx, 0 own-module warnings, 0 strict, pins OK).
+
+  Worker session 2 (2026-11-27, merge-race revision; no Lean content change, the proof untouched):
+  the gcft-322 review (request_changes, merge race only, every content check PASS; its ledger
+  commit e9d9e93 kept in history) asked for a merge of main, which had moved to a3227a5
+  (gcft-321-existence-reduction-prime, the same module). While this session merged, main moved
+  again, to 3445860 (gcft-336-conductor + its two sync merges and ledger commit), so the
+  in-progress merge against a3227a5 was aborted unpublished and ONE merge commit takes main @
+  3445860 (`git rev-parse main` re-checked right before the commit).
+  - Reciprocity/Existence.lean: ONE conflict hunk, the module docstring's Implementation notes:
+    gcft-321's "reduction to prime index" paragraph first, then this task's Kummer-step paragraph,
+    then the existing Artin–Schreier paragraph (as the review asked); no Lean term in conflict.
+    `git diff main` on the file = this branch's patch against e8c0fa9 (+139/-3) line for line,
+    `git diff HEAD` = gcft-321's (+166/-3).
+  - dashboard/SUMMARY.md, scripts/.sorry-baseline: conflicted (main 38, branch 40; against a3227a5
+    they had auto-merged silently at 40, both sides 41 -> 40); regenerated / re-set on the merged
+    tree after `lake build`: 37 = 41 at e8c0fa9 - 1 (gcft-321) - 2 (gcft-336) - 1 (this task); the
+    review's expected 39 (= main's 40 - 1) was for main @ a3227a5, gcft-336's -2 landed since. The
+    dashboard differs from main's only in the total (38 -> 37) and the two Reciprocity.Existence
+    rows (8 -> 7).
+  - blueprint/src/content.tex (three different nodes), IdealTheoretic/Conductor.lean (gcft-336's),
+    the gcft-321 / gcft-336 task files: auto-merged or one-sided, each side's patch preserved
+    exactly (checked by script, file by file).
+  - TechDebt.md: union rule (TechDebt.md Part II, "A merge race between two approved proof tasks
+    ..."), rebuilt from the two parents: main's gcft-336 mirror paragraph, tables and proposals
+    paragraph verbatim + a labelled worker Sync addendum; Part III = main's gcft-321 and gcft-336
+    entries, then the gcft-322 review entry (whole, byte-identical to e9d9e93's), then a labelled
+    worker merge entry (not a review) quoting the displaced gcft-322 mirror paragraph and its five
+    row clauses verbatim; Parts I, II, IV identical on both parents. Union check PASS (insertions
+    only against main's file, +389/-0; every block of both parents present except the branch's 4
+    superseded mirror blocks, which are quoted; every ### heading / Part II title as often as in
+    its parent, the merge entry's heading the one new ###).
+  Validation on the merged tree: `lake build` green (11130 jobs, 0 errors, 0 own-module warnings,
+  35 'declaration uses sorry' notices); GLOBAL-CFT GATE PASS (census 37 <= 37, dashboard fresh
+  (37), aggregator OK, AXIOM SWEEP PASS 3355 decls / 41 sorryAx, anchoring OK, naming OK, 0
+  own-module warnings, 0 strict, pins OK); `#print axioms` [propext, Classical.choice, Quot.sound]
+  for this theorem, gcft-321's three names, gcft-336's two and the module's
+  containsNormSubgroup_of_index_eq_charP / ContainsNormSubgroup.of_comap_norm (control
+  exists_range_norm_eq -> sorryAx); `#lint in GlobalClassFieldTheory.Reciprocity.Existence`: 0
+  errors in 16 declarations; `python3 scripts/blueprint_dag_check.py` static + `--lean` OK (198
+  \leanok nodes = main's 197 + this node, all 1839 \leanok names resolve, to-prove 25, depth 9);
+  PDF 104 pages / 0 undefined / 197 overfull (= main's multiset). First attempt (merged with main
+  @ a3227a5, not committed): GLOBAL-CFT GATE PASS (census 39 <= 39, AXIOM SWEEP 3350 decls / 43
+  sorryAx, 0 own-module warnings, 0 strict, pins OK).
