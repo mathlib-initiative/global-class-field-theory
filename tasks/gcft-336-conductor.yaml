@@ -143,3 +143,13 @@ notes: |
     `IsDecompositionField`, `Set.unit`, `Set.unitEquivUnitsInteger` non-constants + 6 aux-cache artifacts,
     as on main. depends_on += the owners of the new in-repo edges (gcft-333, 103, 335, 127, 106; all
     complete; def:modulus / def:idele-class-group / def:place own no task).
+  - Validation. Branch commit b2ab6b2 (on main @1945728): lake build OK, 0 own-module warnings; census
+    43 -> 41; dag --lean OK (1826 \leanok names); PDF 102 pages / 0 undefined / 197 overfull (= main's
+    197). Synced with main twice before finishing (main moved under the session): merge f3db7d3 of
+    main @e8c0fa9 (gcft-311, gcft-312; census 39 = 41 - 2, GLOBAL-CFT GATE PASS: census 39 <= 39, AXIOM
+    SWEEP 3350 decls / 43 sorryAx, 0 own-module warnings, 0 strict, pins OK; PDF 103 pages / 0 undefined
+    / 197 overfull) and merge 819abad of main @a3227a5 (gcft-321; conflicts only in the generated
+    dashboard/SUMMARY.md and scripts/.sorry-baseline, regenerated / re-set on the merged tree). Final
+    merged tree 819abad: GLOBAL-CFT GATE PASS (census 38 <= 38 = main's 40 - 2, AXIOM SWEEP 3354 decls /
+    42 sorryAx, 0 own-module warnings, 0 strict, pins OK); dag --lean OK (1838 \leanok names);
+    #print axioms of the four names [propext, Classical.choice, Quot.sound].
