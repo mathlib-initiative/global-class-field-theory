@@ -403,8 +403,9 @@ theorem groupCohomologyFunctor_map_shortComplex_g_comp_galoisMap_apply (M N : Ty
 
 /-- **A cyclic layer of degree dividing `[L : K]` dies over `L`**: for `K ⊆ L ⊆ N` and
 `K ⊆ M ⊆ N` with `N / K` finite Galois and `M / K` cyclic of degree dividing `[L : K]`, the
-change-of-layer map `H²(Gal(M/K), C_M) → H²(Gal(N/L), C_N)` is zero. (NSW, proof of (8.1.20): the
-image of `H²(k_n|k)` restricts to `0` over `K`, its cyclic invariant being `n · inv = 0`.)
+change-of-layer map `H²(Gal(M/K), C_M) → H²(Gal(N/L), C_N)` is zero. (NSW, proof of (8.1.20), in
+its notation `K|k` for `L / K` and `k_n|k` for `M / K`: the image of `H²(k_n|k)` restricts to `0`
+over `K`, its cyclic invariant being `n · inv = 0`.)
 
 The map factors through the cyclic layer `F / L`, `F = N^U` the fixed field of the kernel `U` of the
 restriction `Gal(N/L) → Gal(M/K)` (the compositum of `L` and `M` in `N`, which contains `M`):
@@ -439,10 +440,10 @@ theorem galoisMap_eq_zero_of_isCyclic {M N : Type} [Field M] [Field N] [Algebra 
   -- `M ⊆ F`: the kernel fixes `M`
   have hMF (x : M) : algebraMap M N x ∈ F :=
     (IntermediateField.mem_fixedField_iff _ _).2 fun σ hσ => by
-      have h := AlgEquiv.restrictNormal_commutes (σ.restrictScalars K) M x
+      have hx := AlgEquiv.restrictNormal_commutes (σ.restrictScalars K) M x
       have hσ' : (σ.restrictScalars K).restrictNormal M = 1 := hσ
-      rw [hσ', AlgEquiv.one_apply, AlgEquiv.restrictScalars_apply] at h
-      exact h.symm
+      rw [hσ', AlgEquiv.one_apply, AlgEquiv.restrictScalars_apply] at hx
+      exact hx.symm
   let : Algebra M F := ((algebraMap M N).codRestrict F hMF).toAlgebra
   have : IsScalarTower M F N := .of_algebraMap_eq fun _ => rfl
   have : IsScalarTower K M F := .of_algebraMap_eq fun a => Subtype.ext <|
