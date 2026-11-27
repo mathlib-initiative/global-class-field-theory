@@ -7387,16 +7387,52 @@ needed here).
 
 \begin{theorem}[Norm groups are open of finite index]
 \label{thm:norm-group-open}
-\lean{IsGlobalField.IdeleClassGroup.isOpen_range_norm, IsGlobalField.IdeleClassGroup.finiteIndex_range_norm}
-\uses{thm:finite-artin, def:idele-norm-map, thm:local-units-unramified-trivial, thm:idele-topology}
+\lean{IsGlobalField.IdeleClassGroup.isOpen_range_norm, IsGlobalField.IdeleClassGroup.finiteIndex_range_norm,
+  IsGlobalField.IdeleGroup.isOpen_range_norm, IsGlobalField.IdeleClassGroup.exists_isGalois_range_norm_le}
+\uses{def:idele-norm-map, def:idele-class-group, def:global-field, thm:finite-ext-global}
+\leanok
 For $L/K$ finite separable, $N_{L/K}C_L$ is an open subgroup of finite index in $C_K$. (NSW (8.1.24) and
-(8.2.1).)
+(8.2.1).) On the way, in Lean:
+\begin{itemize}
+\item \texttt{IdeleGroup.isOpen\_range\_norm}: for $L/K$ finite Galois, $N_{L/K}J_L$ is open in $J_K$;
+\item \texttt{exists\_isGalois\_range\_norm\_le}: for $L/K$ finite separable, some finite Galois
+  extension $M\subseteq\Ksep$ of $K$ has $N_{M/K}C_M\subseteq N_{L/K}C_L$.
+\end{itemize}
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:finite-artin, thm:second-inequality-kummer, thm:idele-norm-image, thm:frobenius-generate,
+  thm:idele-cohomology, thm:place-action-transitive, def:s-ideles, def:idele-norm, def:place}
 Finite index: Theorem~\ref{thm:finite-artin} for the Galois closure. Open: it contains the image of
 $\prod_{v\in S}N(L_w^\times)\times\prod_{v\notin S}\OO_v^\times$ for $S$ containing the ramified places
 (local norm groups are open; units are norms at unramified places,
 \texttt{LocalField.IsUnramified.norm\_units\_surjective}).
+
+\emph{In Lean.}
+\begin{itemize}
+\item \texttt{exists\_isGalois\_range\_norm\_le}: embed $L$ into $\Ksep$ over $K$ and take for $M$ the
+  normal closure of its image, a global field (Theorem~\ref{thm:finite-ext-global}); as
+  $N_{M/K}=N_{L/K}\circ N_{M/L}$ (Theorem~\ref{thm:second-inequality-kummer}), both properties pass from
+  $N_{M/K}C_M$ to the larger $N_{L/K}C_L$.
+\item \texttt{finiteIndex\_range\_norm}: $C_K/N_{M/K}C_M\cong\Gal(M/K)^{\ab}$ is finite
+  (Theorem~\ref{thm:finite-artin}).
+\item \texttt{IdeleGroup.isOpen\_range\_norm}: for $M/K$ Galois and $S=\Sinf\cup\mathrm{Ram}(M/K)$
+  (Theorem~\ref{thm:idele-cohomology}), the id\`eles which are units outside $S$ and local norms at the
+  chosen places $w\mid v$ (Theorem~\ref{thm:place-action-transitive}) for $v\in S$ form an open
+  neighbourhood of $1$ in $J_K$: $J_{K,S}$ is open (Definition~\ref{def:s-ideles}), the local norm groups
+  are open (Theorem~\ref{thm:frobenius-generate}) and the components are continuous
+  (Definition~\ref{def:idele-norm}). It consists of id\`elic norms (Theorem~\ref{thm:idele-norm-image}:
+  units are norms of units at the unramified places, by
+  \texttt{LocalField.IsUnramified.norm\_units\_surjective}, and local norms everywhere make an id\`elic
+  norm), so the subgroup $N_{M/K}J_M$ is open.
+\item \texttt{isOpen\_range\_norm}: $N_{M/K}C_M$ is the image of $N_{M/K}J_M$ under the open quotient
+  map $J_K\to C_K$, and a subgroup containing an open subgroup is open.
+\end{itemize}
+Deviation from the sketch: the open group $\prod_{v\in S}N(M_w^\times)\times\prod_{v\notin S}\OO_v^\times$ is
+the one of the Galois closure $M$, the norm criterion of Theorem~\ref{thm:idele-norm-image} and the
+openness of the local norm groups being stated for Galois extensions; the local input at the unramified
+places is consumed through Theorem~\ref{thm:idele-norm-image}, not through the cohomological triviality
+of Theorem~\ref{thm:local-units-unramified-trivial}.
 \end{proof}
 
 \begin{definition}[Subgroups containing a norm group]
