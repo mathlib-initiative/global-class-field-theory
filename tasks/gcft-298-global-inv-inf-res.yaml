@@ -167,4 +167,7 @@ notes: |
   warnings beyond the 49 anchored `declaration uses 'sorry'`); python3 scripts/blueprint_dag_check.py
   --lean OK (182 \leanok nodes, 1789 \leanok names, all axiom-clean); uses walk 0 unreachable on the
   four names (the walk's FAIL line = main's standing 6 aux-cache artifacts + 3 non-constant upstream
-  names); PDF 97 pages / 0 undefined / 198 overfull = main; GLOBAL-CFT GATE: see the final commit.
+  names); PDF 97 pages / 0 undefined / 198 overfull = main; bash scripts/global-cft-gate.sh on the
+  committed tree 315f949 + f973e2b: GLOBAL-CFT GATE PASS (census 51 <= 51, dashboard fresh, aggregator
+  OK, AXIOM SWEEP PASS 3307 decls / 63 sorryAx (main 65, -2), anchoring OK, naming OK, 0 own-module
+  warnings (49 anchored sorry notices), 0 strict, pins OK).
