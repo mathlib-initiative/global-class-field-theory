@@ -6065,14 +6065,23 @@ which is Theorem~\ref{thm:sum-inv-zero-rat}.
 \begin{theorem}[The reciprocity law]
 \label{thm:sum-inv-zero}
 \lean{IsGlobalField.inv_map_units_eq_zero}
+\leanok
 \uses{thm:sum-inv-zero-cyclic, thm:brauer-split-cyclic, thm:sum-local-inv-inf-res}
 For every finite Galois $L/K$, $H^2(G,L^\times)\to H^2(G,J_L)\xrightarrow{\inv_{L/K}}\cyc n$ is zero:
 $\sum_v\inv_v(x)=0$ for every global Brauer class. (NSW (8.1.15) proof: ``without the assumption of
 $K|k$ being cyclic''.)
 \end{theorem}
 \begin{proof}
+\leanok
 Inflate to a common Galois extension containing a cyclic splitting field $M$
 (Theorem~\ref{thm:brauer-split-cyclic}); $\inv$ is compatible with inflation; apply the cyclic case.
+
+\emph{In Lean} (task gcft-274). Theorem~\ref{thm:brauer-split-cyclic} supplies the finite cyclic $M/K$,
+a finite Galois $N/K$ containing $L$ and $M$ (abstract fields, global by
+Theorem~\ref{thm:finite-ext-global}) and $y\in H^2(\Gal(M/K),M^\times)$ with $\infl x=\infl y$ in
+$H^2(\Gal(N/K),N^\times)$. Inflation preserves $\inv$ (Theorem~\ref{thm:sum-local-inv-inf-res}), so
+$\inv_{L/K}(x)=\inv_{N/K}(\infl x)=\inv_{N/K}(\infl y)=\inv_{M/K}(y)$, which vanishes by
+Theorem~\ref{thm:sum-inv-zero-cyclic}.
 \end{proof}
 
 \begin{definition}[The invariant map of a cyclic layer]

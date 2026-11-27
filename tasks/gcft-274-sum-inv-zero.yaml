@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-274-sum-inv-zero
 title: "Ch7 Invariant map: The reciprocity law for all finite Galois L/K"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-273-sum-inv-zero-cyclic
@@ -88,3 +88,36 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  gcft-274 worker (2026-11-27, session 1, on `main` @ 5c8d41a): DONE.
+  `IsGlobalField.inv_map_units_eq_zero` PROVED, statement untouched (header through `:=`
+  byte-identical to `main`'s; only the `sorry` body and the docstrings changed); axiom-clean
+  `[propext, Classical.choice, Quot.sound]`, no `sorryAx` (in particular it reaches none of the
+  pending-upstream declarations listed above, so no reachability trace is needed).
+  Route = the blueprint sketch (NSW (8.1.15) proof, "without the assumption of `K|k` being
+  cyclic"), NSW's reduction to the cyclic case, NOT the case split that gcft-273's notes mention as
+  an alternative: gcft-265's `IsGlobalField.exists_isCyclic_mem_range_inflation`
+  (`thm:brauer-split-cyclic`, NSW (8.1.14)(i)) gives a finite cyclic `M/K`, a finite Galois `N/K`
+  containing `L` and `M` (abstract fields; `IsGlobalField` by `IsGlobalField.of_finiteDimensional`,
+  `FiniteDimensional L N`, `FiniteDimensional M N` by `FiniteDimensional.right`) and
+  `y ∈ H²(Gal(M/K), Mˣ)` with `inf x = inf y`; then one rewrite chain:
+  `inv_{L/K}(x) = inv_{N/K}(inf x)` (gcft-283's `IsGlobalField.inv_galoisUnitsMap_inf`, inflation
+  preserves the idèlic invariant, NSW (8.1.10)) `= inv_{N/K}(inf y) = inv_{M/K}(y)` (same lemma)
+  `= 0` (gcft-273's `IsGlobalField.inv_map_units_eq_zero_of_isCyclic`), through
+  `ZeroMemClass.coe_eq_zero` / `ZeroMemClass.coe_zero` (the statement lives in
+  `cyclicTarget [L:K]`, the lemmas in `QModZ`). No new declaration, no helper, no
+  `change`/`convert`/`erw`/`set_option`; 0 strict, 0 soft added (Reciprocity's one soft `change` is
+  gcft-283's, untouched). Census 68 -> 67.
+  Uses walk (`blueprint_uses_walk.py --decl IsGlobalField.inv_map_units_eq_zero`): 2 direct
+  (`thm:brauer-split-cyclic`, `thm:sum-inv-zero-cyclic`), 6 reachable-only (incl.
+  `thm:sum-inv-zero-rat` for `inv_galoisUnitsMap_inf`, `thm:finite-ext-global` for
+  `of_finiteDimensional`), 0 unreachable — no `\uses` edge added, `depends_on` unchanged (the owners
+  gcft-283, gcft-105 are in the closure through gcft-273 / gcft-265). Batteries linters
+  (`unusedArguments`, `docBlame`, `synTaut`, `unusedHavesSuffices`, `checkType`) on the
+  declaration: all ok.
+  Blueprint: `thm:sum-inv-zero` `\leanok` on statement and proof, In-Lean paragraph. Module
+  docstring: Main statements, Implementation notes (the general law by NSW's reduction).
+  Validation: `lake build` OK, 0 own-module warnings; `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 67 <= 67, AXIOM SWEEP 3184 decls / 78 sorryAx, 0 strict, pins OK);
+  `blueprint_dag_check.py --lean` OK (175 `\leanok` nodes, 1717 names); PDF 93 pages / 0
+  undefined / 198 overfull = main.
