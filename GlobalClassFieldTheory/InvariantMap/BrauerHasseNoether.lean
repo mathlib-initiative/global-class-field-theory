@@ -535,10 +535,10 @@ theorem exists_localInv_map_units_eq [IsGlobalField K] [IsGlobalField L] [Finite
 `L'` have the same local invariants (`inv_localComponent_galoisUnitsMap_inf`, place by place).
 (NSW (8.1.10).) -/
 -- blueprint: thm:abhn
-theorem localInv_galoisUnitsMap_inf (K L L' : Type) [Field K] [Field L] [Field L']
-    [Algebra K L] [Algebra L L'] [Algebra K L'] [IsScalarTower K L L'] [IsGlobalField K]
-    [IsGlobalField L] [IsGlobalField L'] [FiniteDimensional K L] [IsGalois K L]
-    [FiniteDimensional K L'] [IsGalois K L'] [FiniteDimensional L L']
+theorem localInv_galoisUnitsMap_inf (L' : Type) [Field L'] [Algebra L L'] [Algebra K L']
+    [IsScalarTower K L L'] [IsGlobalField K] [IsGlobalField L] [IsGlobalField L']
+    [FiniteDimensional K L] [IsGalois K L] [FiniteDimensional K L'] [IsGalois K L']
+    [FiniteDimensional L L']
     (x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) :
     IdeleGroup.localInv K L' (((groupCohomology.functor ℤ Gal(L'/K) 2).map
         (IdeleClassGroup.shortComplex K L').f).hom
