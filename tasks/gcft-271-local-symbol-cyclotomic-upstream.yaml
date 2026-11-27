@@ -156,7 +156,9 @@ notes: |
   Remark 5: characters + NSW (7.2.12) `LocalField.char_normResidueMulEquiv_eq_inv_cup` + inflation of
   cup classes `groupCohomology.galoisUnitsMap_map_intHomOfInvariant` + CFT_clean's
   `hTwoZIsoHOneQModZ_naturality` + local-cft's `inv_inf`; a local-cft dependency-change CANDIDATE,
-  recorded as `dashboard/upstream-suggestions.md` S82, nothing filed, nothing sorried on it),
+  recorded as `dashboard/upstream-suggestions.md` **S83** (S82 on the branch; S83 since the
+  worker's merge with `main` @ `a427bb2`, where gcft-275 had meanwhile taken S82), nothing filed,
+  nothing sorried on it),
   `IsGlobalField.Place.map_restrictGal_localSymbol_inl` (at a finite place `w ∣ v` for a VARIABLE
   `v`, the local symbol read in `Gal(L/K)` is local-cft's symbol of `L_w/K_v` + restriction) and
   `IsCyclotomicExtension.Rat.map_restrictGal_localSymbol_natCast` (`normResidueSymbol_natCast` +
@@ -183,3 +185,10 @@ notes: |
   warnings; GLOBAL-CFT GATE PASS (census 66 <= 66, AXIOM SWEEP 3187 decls / 77 sorryAx, 0 strict,
   pins OK); `blueprint_dag_check.py --lean` OK (176 `\leanok` nodes, 1721 names); blueprint PDF
   94 pages, 0 undefined references, 198 overfull boxes (= main's 198).
+  Sync with `main` @ `a427bb2` (gcft-275-global-inv-cyclic + its notes and ledger commits):
+  conflicts only in the bookkeeping — `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`
+  regenerated on the merged tree (census 64 = 67 − 2 (gcft-275) − 1 (this task)), and
+  `dashboard/upstream-suggestions.md`, where both sides had added an S82 row: main's kept, this
+  task's renumbered **S83**. Merged-tree validation: GLOBAL-CFT GATE PASS (census 64 <= 64, AXIOM
+  SWEEP 3193 decls / 75 sorryAx, 0 own-module warnings, 0 strict, pins OK);
+  `blueprint_dag_check.py --lean` OK (1727 `\leanok` names).
