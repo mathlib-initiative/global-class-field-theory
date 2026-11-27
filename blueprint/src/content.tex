@@ -7047,7 +7047,8 @@ and $C$ is one for $\GK$ (Definition~\ref{def:global-formation-module}). In Lean
 \begin{definition}[Abstract reciprocity (CFT\_clean)]
 \label{def:abstract-rec}
 \lean{ClassFieldTheory.rec, ClassFieldTheory.recMul, ClassFieldTheory.rec_denseRange, ClassFieldTheory.rec_ker,
-  ClassFieldTheory.universalNorms, ClassFieldTheory.finiteRec, ClassFieldTheory.finiteRec_surjective,
+  ClassFieldTheory.universalNorms, ClassFieldTheory.mem_universalNorms, ClassFieldTheory.layerNorm,
+  ClassFieldTheory.normImage, ClassFieldTheory.finiteRec, ClassFieldTheory.finiteRec_surjective,
   ClassFieldTheory.finiteRec_ker, ClassFieldTheory.normSubmodule, ClassFieldTheory.normResidueSymbol_eq_zero_iff,
   ClassFieldTheory.reciprocityIso,
   ClassFieldTheory.nakayamaTateProfinite, ClassFieldTheory.homTateTopologyAll,
@@ -7060,7 +7061,9 @@ and $C$ is one for $\GK$ (Definition~\ref{def:global-formation-module}). In Lean
   ContinuousCohomology.profiniteAbelianization.abelianizedProj}
 \leanok
 For a formation module $C$ over profinite $G$: $\rec_G:C^G\to G^{\ab}$ with dense image and kernel the
-universal norms; for a class module of a finite group, the reciprocity isomorphism $C^G/N_GC\cong G^{\ab}$;
+universal norms $N_GC=\bigcap_UN_{G/U}C^U$, the elements of $C^G$ that are norms from every finite layer
+$C^U$ (the layer norm $N_{G/U}:C^U\to C^G$ and its image); for a class module of a finite group, the
+reciprocity isomorphism $C^G/N_GC\cong G^{\ab}$;
 profinite Tate--Nakayama duality, with the degree-split topologies on its two sides; the identifications
 $H^2(G,\Z)\cong H^1(G,\QZ)\cong\Hom(G^{\ab},\QZ)$ of a finite group, natural in the group (along any
 homomorphism $\varphi:H\to G$ of finite groups, the maps $\varphi^*$ on $H^2(-,\Z)$ and $H^1(-,\QZ)$ and
@@ -7114,21 +7117,77 @@ homomorphism because \texttt{rec} and the isomorphism are additive (\texttt{simp
 \begin{theorem}[The Artin map has dense image]
 \label{thm:artin-map-dense}
 \lean{IsGlobalField.denseRange_artinMap}
+\leanok
 \uses{def:artin-map, def:abstract-rec}
-(NSW (8.1.23).)
+The image of $\mathtt{artinMap}\ K:C_K\to\GK^{\ab}$ is dense. (NSW (8.1.23): $\rec:C_k\to G_k^{\ab}$
+``has a dense image''.)
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:idele-class-rep-invariants, def:global-formation-module}
+NSW III~\S1, Remark~5 after (3.1.8), for the class formation $(\GK,C)$ of (8.1.22): the reciprocity
+homomorphism $\rec_{\GK}:C^{\GK}\to\GK^{\ab}$ has dense image, since each finite-layer map
+$\rec_{\GK/U}:C^{\GK}\to(\GK/U)^{\ab}$ is surjective and $\GK^{\ab}$ is the projective limit of the
+$(\GK/U)^{\ab}$. As $C_K\to C^{\GK}$ is an isomorphism (Theorem~\ref{thm:idele-class-rep-invariants}),
+the Artin map has the same image as $\rec_{\GK}$.
+
+\emph{In Lean} (task gcft-311). By \texttt{artinMap\_apply} (Definition~\ref{def:artin-map}), the Artin
+map is \texttt{recMul (formationModule K)} precomposed with the bijection $C_K\to C^{\GK}$ (the inverse
+of the isomorphism of Theorem~\ref{thm:idele-class-rep-invariants}); so the two maps have the same
+range, which is dense by CFT\_clean's \texttt{rec\_denseRange} (Definition~\ref{def:abstract-rec}) for
+the formation module of Definition~\ref{def:global-formation-module}. This is the proof of local-cft's
+\texttt{denseRange\_localReciprocityMap}.
+\end{proof}
 
 \begin{theorem}[Kernel of the Artin map]
 \label{thm:artin-map-ker}
-\lean{IsGlobalField.universalNormSubgroup, IsGlobalField.artinMap_eq_one_iff}
-\uses{def:artin-map, def:abstract-rec, def:idele-norm-map}
+\lean{IsGlobalField.universalNormSubgroup, IsGlobalField.mem_universalNormSubgroup_iff,
+  SeparableClosure.coe_layerNorm_quotientIdeleClassHom, SeparableClosure.mem_normImage_ideleClassRep_iff,
+  IsGlobalField.artinMap_eq_one_iff}
+\leanok
+\uses{def:artin-map, def:abstract-rec, def:idele-norm-map, def:idele-class-rep,
+  thm:idele-class-rep-invariants, thm:layer-coeff-iso}
 $\ker(\mathtt{artinMap}\ K)=\bigcap_LN_{L/K}C_L$ over finite Galois $L\subseteq\Ksep$
-(\texttt{universalNormSubgroup}). (NSW (8.1.23).)
+(\texttt{universalNormSubgroup}). (NSW (8.1.23).) On the way, in Lean:
+\begin{itemize}
+\item \texttt{mem\_universalNormSubgroup\_iff}: $\bigcap_LN_{L/K}C_L=\bigcap_UN_{F_U/K}C_{F_U}$ over the
+  open normal subgroups $U\trianglelefteq\GK$;
+\item \texttt{coe\_layerNorm\_quotientIdeleClassHom}: under $C^U=C_{F_U}$, the layer norm
+  $N_{\GK/U}:C^U\to C^{\GK}$ is the id\`elic norm $N_{F_U/K}:C_{F_U}\to C_K=C^{\GK}$;
+\item \texttt{mem\_normImage\_ideleClassRep\_iff}: so $N_{\GK/U}C^U=N_{F_U/K}C_{F_U}$ in $C^{\GK}=C_K$.
+\end{itemize}
 \end{theorem}
 \begin{proof}
-\uses{thm:idele-class-base-change, thm:layer-coeff-iso}
-\texttt{ClassFieldTheory.rec\_ker}, and the layer norm of $C$ is the id\`elic norm
-(Theorem~\ref{thm:idele-class-base-change}), as in local-cft's \texttt{localReciprocityMap\_eq\_one\_iff}.
+\leanok
+\uses{thm:idele-class-base-change, thm:first-inequality, def:idele-galois-action, def:adele-map,
+  def:idele-class-transition, def:absolute-galois}
+By NSW VIII~\S1, after (8.1.23), the reciprocity homomorphism of the class formation $(\GK,C)$ has
+kernel its group of universal norms $N_{\GK}C=\bigcap_UN_{\GK/U}C^U$ (NSW III~\S1, Remark~5 after
+(3.1.8); NSW I~\S9), and $N_{\GK}C=\bigcap_LN_{L/K}C_L$. This is \texttt{ClassFieldTheory.rec\_ker}
+(Definition~\ref{def:abstract-rec}) for the formation module of
+Definition~\ref{def:artin-map}, read through the layer bridge as in local-cft's
+\texttt{localReciprocityMap\_eq\_one\_iff}. The finite Galois $L/K$ inside $\Ksep$ are exactly the fixed
+fields $F_U$ of the open normal $U\trianglelefteq\GK$ (Krull's Galois correspondence,
+Definition~\ref{def:absolute-galois}). For such $U$ the coefficient isomorphism $C_{F_U}\cong C^U$
+(Theorem~\ref{thm:layer-coeff-iso}) is equivariant along $\GK/U\cong\Gal(F_U/K)$, so it carries the norm
+$\prod_\sigma\sigma$ of the $\Gal(F_U/K)$-module $C_{F_U}$ (Definition~\ref{def:idele-galois-action})
+to the layer norm $N_{\GK/U}$; and $\prod_\sigma\sigma$ is the id\`elic norm $N_{F_U/K}$ followed by
+$C_K\to C_{F_U}$ (the corestriction formula of Theorem~\ref{thm:idele-class-base-change} for $K'=F_U$,
+in the form of Theorem~\ref{thm:first-inequality}). Finally $C_K\to C_{F_U}\to C$ is the inclusion of
+$C_K=C^{\GK}$ (Theorem~\ref{thm:idele-class-rep-invariants}): the transition maps compose
+(Definitions~\ref{def:adele-map} and~\ref{def:idele-class-transition}) and the layers form a direct
+system (Definition~\ref{def:idele-class-rep}). Since every element of $C^U$ comes from $C_{F_U}$, the
+norms from $C^U$ in $C_K$ are the id\`elic norms from $F_U$, layer by layer.
+
+\emph{In Lean} (task gcft-312). The kernel statement rewrites with \texttt{artinMap\_apply},
+\texttt{rec\_ker} and \texttt{mem\_universalNorms}, and then, on each layer, with the three lemmas
+listed in the statement. The layer-norm lemma is Mathlib's \texttt{Rep.norm\_comm\_apply} for the
+bridge, the reindexing of the norm along $\GK/U\cong\Gal(F_U/K)$, the product formula of
+Theorem~\ref{thm:first-inequality}, and the functoriality of the transition maps with
+\texttt{Module.DirectLimit.of\_f}; there the identity $\prod_\sigma\sigma w=N_{F_U/K}(w)$ in $C_{F_U}$
+is a term-mode composite (as a \texttt{rw} chain it costs about $48$k heartbeats, as a term under
+$1$k). The two layer lemmas mirror local-cft's lemmas for the units, \texttt{coe\_layerNorm\_quotientUnitsHom}
+and \texttt{mem\_normImage\_unitsRep\_iff}.
 \end{proof}
 
 \begin{theorem}[Finite global reciprocity]
@@ -7235,12 +7294,52 @@ $\inv(\bar c)=\inv_{L/K}(c)$); characters separate points of $\Gal(L/K)^{\ab}$.
 
 \begin{theorem}[Frobenius elements]
 \label{thm:finite-artin-frobenius}
-\lean{IsGlobalField.IdeleClassGroup.normResidueMulEquiv_uniformizer}
-\uses{thm:finite-artin-local, thm:frobenius-compare, def:local-reciprocity}
+\lean{IsGlobalField.IdeleClassGroup.normResidueMulEquiv_uniformizer,
+  IsGlobalField.IdeleGroup.normResidueSymbol_ofCompletion, IsGlobalField.Place.map_restrictGal_localSymbol_eq}
+\leanok
+\uses{thm:finite-artin, thm:frobenius-compare, def:idele-norm-residue, def:idele-class-group,
+  def:global-ramification, def:local-field, thm:place-action-transitive}
 For $L/K$ abelian and $v$ a finite place unramified in $L$, a uniformiser $\pi_v\in K_v^\times\subseteq C_K$
 maps to $\Frob_w$ (which depends only on $v$). (NSW VIII~\S3 and (8.1.26): the sign of the Frobenius;
-Remark~\ref{rem:lean-conventions}, item 10.)
+Remark~\ref{rem:lean-conventions}, item 10.) On the way, in Lean:
+\begin{itemize}
+\item \texttt{Place.map\_restrictGal\_localSymbol\_eq}: for $x\in K_v^\times$ the image of the local
+  symbol $(x,L_w/K_v)$ in $\Gal(L/K)^{\ab}$ does not depend on the place $w\mid v$;
+\item \texttt{IdeleGroup.normResidueSymbol\_ofCompletion}: the id\`elic symbol of $\iota_vx\in J_K$
+  ($x$ at $v$, $1$ elsewhere) is $(x,L_w/K_v)$ mapped into $\Gal(L/K)^{\ab}$, for every $w\mid v$.
+\end{itemize}
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:finite-artin-local, thm:reciprocity-constant-field, thm:sum-inv-zero-rat,
+  thm:local-components-inf-res, thm:idele-invariants, def:local-reciprocity}
+The class of $\pi_v$ is the class of the id\`ele $\iota_v\pi_v$, whose global symbol is its id\`elic
+symbol $\prod_u((\iota_v\pi_v)_u,L_{w_u}/K_u)$ (Theorem~\ref{thm:finite-artin-local}); every factor at
+$u\ne v$ is a symbol of $1$, and the factor at $v$ is $(\pi_v,L_w/K_v)$ mapped into $\Gal(L/K)^{\ab}$.
+As $v$ is unramified in $L$, $L_w/K_v$ is unramified, so $(\pi_v,L_w/K_v)$ is the Frobenius of $L_w/K_v$
+to the power $v(\pi_v)=1$ (local-cft's unramified normalisation, Definition~\ref{def:local-reciprocity}),
+which restricts to $\Frob_w$ (Theorem~\ref{thm:frobenius-compare}).
+
+\emph{In Lean}:
+\begin{itemize}
+\item \texttt{Place.map\_restrictGal\_localSymbol\_eq} (not in NSW, which writes
+  $(\alpha_\mathfrak p,K_\mathfrak P|k_\mathfrak p)$ for one prime $\mathfrak P\mid\mathfrak p$: bookkeeping
+  for the place over $v$ that the id\`elic symbol chooses, Definition~\ref{def:idele-norm-residue}): the
+  characters $\chi$ of $\Gal(L/K)$ separate the points of $\Gal(L/K)^{\ab}$
+  (Definition~\ref{def:local-reciprocity}); $\chi$ of the image of $(x,L_w/K_v)$ is the local invariant
+  at $w$ of $\alpha\cup\delta\chi$ for the id\`ele $\alpha=\iota_vx$, read in $J_L^G$
+  (Theorems~\ref{thm:sum-inv-zero-rat} and~\ref{thm:idele-invariants}), and the local invariants of a
+  class at the places over $v$ agree (Theorem~\ref{thm:local-components-inf-res});
+\item \texttt{IdeleGroup.normResidueSymbol\_ofCompletion}: the finite product is its factor at $v$, the
+  components of $\iota_vx$ at $u\ne v$ being $1$ (Definition~\ref{def:idele-class-group});
+\item \texttt{Place.map\_restrictGalComap\_localSymbolComap\_inl}: the local symbol of
+  $x\in K_v^\times$ at $w$ with $e(w|v)=1$ maps to $\Frob_w^{v(x)}$
+  (Theorem~\ref{thm:reciprocity-constant-field}); and $v(\pi_v)=1$;
+\item the hypothesis that $L/K$ is abelian is not used: for every finite Galois $L/K$ the class of
+  $\pi_v$ maps to the image of $\Frob_w$ in $\Gal(L/K)^{\ab}$, for every $w\mid v$. The pinned statement
+  keeps NSW's hypothesis (an unused-argument finding of Lean's linter suite, not a build warning).
+\end{itemize}
+\end{proof}
 
 \begin{definition}[Decomposition embeddings of absolute Galois groups]
 \label{def:decomposition-embedding}
@@ -7303,7 +7402,6 @@ $K_v$ nor the gateway instance (Theorem~\ref{thm:adic-is-local-field}) is used.
   SeparableClosure.galoisMap_comp_map_layerCoeffIdeleClassHom_top,
   SeparableClosure.layerCohH2IdeleClassIso_wholeGroupLayerIso_map,
   SeparableClosure.quotientIdeleClassHom_galRepInvariantsEquiv_symm,
-  IsGlobalField.IdeleGroup.normResidueSymbol_ofCompletion,
   IsGlobalField.Place.map_restrictGal_localSymbol_of_isReal,
   NumberField.InfinitePlace.Completion.apply_algEquiv_eq_conj_of_isReal,
   NumberField.InfinitePlace.Completion.exists_eq_algebraMap_add_algebraMap_mul}
@@ -7330,8 +7428,6 @@ On the way, in Lean (not in NSW in this form):
   quotient bridge, as a square of morphisms;
 \item \texttt{layerCohH2IdeleClassIso\_wholeGroupLayerIso\_map}: the same square, at a class;
 \item \texttt{quotientIdeleClassHom\_galRepInvariantsEquiv\_symm}: $C_K=C^{\GK}$ inside $C_{F_U}=C^U$;
-\item \texttt{normResidueSymbol\_ofCompletion}: the id\`elic symbol of $x\in K_v^\times\subseteq J_K$ is its
-  local symbol at $v$;
 \item \texttt{map\_restrictGal\_localSymbol\_of\_isReal}: at a real place $v$, for $\tau\in G_{K_v}$ with
   $\tau=1\iff x>0$ and any $K$-embedding $\iota:L\to K_v^{\mathrm{sep}}$, the local symbol of $x$ in
   $\Gal(L/K)^{\ab}$ is the class of $\iota^{-1}\tau\iota$;
@@ -7341,8 +7437,9 @@ On the way, in Lean (not in NSW in this form):
 \end{itemize}
 \end{theorem}
 \begin{proof}
-\uses{thm:finite-artin-local, thm:second-inequality-artin-schreier, def:layer-inv, thm:global-inv-inf-res,
-  thm:layer-coeff-iso-inf-res, thm:arch-galois, thm:fixed-field-global, def:adele-map, def:place-action}
+\uses{thm:finite-artin-local, thm:finite-artin-frobenius, thm:second-inequality-artin-schreier, def:layer-inv,
+  thm:global-inv-inf-res, thm:layer-coeff-iso-inf-res, thm:arch-galois, thm:fixed-field-global, def:adele-map,
+  def:place-action}
 Both sides are compatible systems over the finite layers $\Gal(L/K)^{\ab}$; on each layer the global side is
 $\prod_v(\cdot)$ (Theorem~\ref{thm:finite-artin-local}), whose restriction to $\iota_vK_v^\times$ is the local
 symbol of $L_w/K_v$ pushed into $\Gal(L/K)^{\ab}$. This finite-level route avoids a general functoriality
@@ -7367,7 +7464,7 @@ $\inv_{F_U/F_\top}(\mathrm{res}\,u_{F_U/K})=[F_\top:K]\,\inv_{F_U/K}(u_{F_U/K})=
 
 \emph{At a real place $v$} (task gcft-318). Let $x\in K_v^\times$ and $\tau\in G_{K_v}$ with $\tau=1\iff x>0$,
 and $L=F_U$. On the layer $U$ the global symbol of $\iota_vx$ is its local symbol $s\in G_w$ at the chosen
-place $w\mid v$ (Theorem~\ref{thm:finite-artin-local}, Definition~\ref{def:idele-norm-residue}), and the image of
+place $w\mid v$ (Theorems~\ref{thm:finite-artin-local} and~\ref{thm:finite-artin-frobenius}), and the image of
 $\tau$ is $\sigma=\iota^{-1}\tau\iota|_L$ for the embedding $\iota:\Ksep\to K_v^{\mathrm{sep}}$
 (Definition~\ref{def:decomposition-embedding}). If $x>0$, then $\sigma=1$ and $x$ is a norm from $\C$, so $s=1$
 (Theorem~\ref{thm:arch-norm-index}). If $x<0$, then $\tau\ne1$; as $K_v^{\mathrm{sep}}=K_v(j)$ with $j^2=-1$,
@@ -7387,16 +7484,52 @@ differ only in their arguments are split by \texttt{DFunLike.congr}, and the ins
 
 \begin{theorem}[Norm groups are open of finite index]
 \label{thm:norm-group-open}
-\lean{IsGlobalField.IdeleClassGroup.isOpen_range_norm, IsGlobalField.IdeleClassGroup.finiteIndex_range_norm}
-\uses{thm:finite-artin, def:idele-norm-map, thm:local-units-unramified-trivial, thm:idele-topology}
+\lean{IsGlobalField.IdeleClassGroup.isOpen_range_norm, IsGlobalField.IdeleClassGroup.finiteIndex_range_norm,
+  IsGlobalField.IdeleGroup.isOpen_range_norm, IsGlobalField.IdeleClassGroup.exists_isGalois_range_norm_le}
+\uses{def:idele-norm-map, def:idele-class-group, def:global-field, thm:finite-ext-global}
+\leanok
 For $L/K$ finite separable, $N_{L/K}C_L$ is an open subgroup of finite index in $C_K$. (NSW (8.1.24) and
-(8.2.1).)
+(8.2.1).) On the way, in Lean:
+\begin{itemize}
+\item \texttt{IdeleGroup.isOpen\_range\_norm}: for $L/K$ finite Galois, $N_{L/K}J_L$ is open in $J_K$;
+\item \texttt{exists\_isGalois\_range\_norm\_le}: for $L/K$ finite separable, some finite Galois
+  extension $M\subseteq\Ksep$ of $K$ has $N_{M/K}C_M\subseteq N_{L/K}C_L$.
+\end{itemize}
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:finite-artin, thm:second-inequality-kummer, thm:idele-norm-image, thm:frobenius-generate,
+  thm:idele-cohomology, thm:place-action-transitive, def:s-ideles, def:idele-norm, def:place}
 Finite index: Theorem~\ref{thm:finite-artin} for the Galois closure. Open: it contains the image of
 $\prod_{v\in S}N(L_w^\times)\times\prod_{v\notin S}\OO_v^\times$ for $S$ containing the ramified places
 (local norm groups are open; units are norms at unramified places,
 \texttt{LocalField.IsUnramified.norm\_units\_surjective}).
+
+\emph{In Lean.}
+\begin{itemize}
+\item \texttt{exists\_isGalois\_range\_norm\_le}: embed $L$ into $\Ksep$ over $K$ and take for $M$ the
+  normal closure of its image, a global field (Theorem~\ref{thm:finite-ext-global}); as
+  $N_{M/K}=N_{L/K}\circ N_{M/L}$ (Theorem~\ref{thm:second-inequality-kummer}), both properties pass from
+  $N_{M/K}C_M$ to the larger $N_{L/K}C_L$.
+\item \texttt{finiteIndex\_range\_norm}: $C_K/N_{M/K}C_M\cong\Gal(M/K)^{\ab}$ is finite
+  (Theorem~\ref{thm:finite-artin}).
+\item \texttt{IdeleGroup.isOpen\_range\_norm}: for $M/K$ Galois and $S=\Sinf\cup\mathrm{Ram}(M/K)$
+  (Theorem~\ref{thm:idele-cohomology}), the id\`eles which are units outside $S$ and local norms at the
+  chosen places $w\mid v$ (Theorem~\ref{thm:place-action-transitive}) for $v\in S$ form an open
+  neighbourhood of $1$ in $J_K$: $J_{K,S}$ is open (Definition~\ref{def:s-ideles}), the local norm groups
+  are open (Theorem~\ref{thm:frobenius-generate}) and the components are continuous
+  (Definition~\ref{def:idele-norm}). It consists of id\`elic norms (Theorem~\ref{thm:idele-norm-image}:
+  units are norms of units at the unramified places, by
+  \texttt{LocalField.IsUnramified.norm\_units\_surjective}, and local norms everywhere make an id\`elic
+  norm), so the subgroup $N_{M/K}J_M$ is open.
+\item \texttt{isOpen\_range\_norm}: $N_{M/K}C_M$ is the image of $N_{M/K}J_M$ under the open quotient
+  map $J_K\to C_K$, and a subgroup containing an open subgroup is open.
+\end{itemize}
+Deviation from the sketch: the open group $\prod_{v\in S}N(M_w^\times)\times\prod_{v\notin S}\OO_v^\times$ is
+the one of the Galois closure $M$, the norm criterion of Theorem~\ref{thm:idele-norm-image} and the
+openness of the local norm groups being stated for Galois extensions; the local input at the unramified
+places is consumed through Theorem~\ref{thm:idele-norm-image}, not through the cohomological triviality
+of Theorem~\ref{thm:local-units-unramified-trivial}.
 \end{proof}
 
 \begin{definition}[Subgroups containing a norm group]
@@ -7430,33 +7563,107 @@ The local existence theorem and its Kummer and Artin--Schreier steps. (local-cft
 
 \begin{theorem}[Reduction to prime index]
 \label{thm:existence-reduction-prime}
-\lean{IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_forall_index_prime}
-\uses{def:contains-norm-subgroup, thm:idele-class-base-change, thm:finite-ext-global, thm:norm-group-open}
+\lean{IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_forall_index_prime,
+  IsGlobalField.IdeleGroup.continuous_norm, IsGlobalField.IdeleClassGroup.continuous_norm}
+\uses{def:contains-norm-subgroup, def:idele-norm-map, def:idele-class-group, def:global-field}
+\leanok
 If, for every finite separable $K'/K$, every open subgroup of $C_{K'}$ of prime index $p$ contains a norm
 subgroup, where moreover $\mu_p\subseteq K'$ when $p\ne\mathrm{char}K$, then every open subgroup of finite
 index of $C_K$ contains one. (Proof of NSW (8.1.24), not in NSW; mirrors local-cft's
 \texttt{containsNormSubgroup\_of\_forall\_index\_prime}.)
+
+On the way, not in NSW, for $L/K$ finite:
+\begin{itemize}
+\item \texttt{IdeleGroup.continuous\_norm}: the id\`elic norm $N_{L/K}\colon J_L\to J_K$ is continuous;
+\item \texttt{IdeleClassGroup.continuous\_norm}: so is the norm $N_{L/K}\colon C_L\to C_K$.
+\end{itemize}
+These are the global analogues of local-cft's \texttt{LocalField.continuous\_units\_map\_norm}.
 \end{theorem}
 \begin{proof}
-Induct on the index: a subgroup of finite index lies in a chain with prime-index steps after base change to
-$K'=K(\mu_p)$ (degree prime to $p$), using \texttt{ContainsNormSubgroup.of\_comap\_norm}.
+\leanok
+\uses{thm:idele-topology, def:place, thm:place-action-transitive, def:local-extension,
+  thm:idele-class-base-change, thm:idele-norm-image, thm:finite-ext-global, thm:second-inequality-kummer}
+Strong induction on the index $[C_K:H]$, as in local-cft. Let $H\ne C_K$ be open of finite index. By
+Cauchy's theorem in the finite group $C_K/H$ there is $H<H_1$ with $[H_1:H]=\ell$ prime; $H_1$ is open
+of smaller index, so by induction $N_{L/K}C_L\le H_1$ for a finite $L\subseteq\Ksep$. Let $M=L(\zeta)$
+for a primitive $\ell$-th root of unity $\zeta\in\Ksep$ if $\ell\ne\mathrm{char}K$ (it exists, $X^\ell-1$
+being separable), and $M=L$ otherwise; $M$ is a global field (Theorem~\ref{thm:finite-ext-global}). Then
+$N_{M/K}C_M\le N_{L/K}C_L\le H_1$ (transitivity of the norm along $L\hookrightarrow M$,
+\texttt{IdeleClassGroup.range\_norm\_le\_of\_algHom}, Theorem~\ref{thm:second-inequality-kummer}), so
+$N_{M/K}$ induces $C_M/H'\hookrightarrow H_1/H$ for $H'=N_{M/K}^{-1}(H)$, and $[C_M:H']$ divides $\ell$.
+If $[C_M:H']=1$, then $N_{M/K}C_M\le H$. If $[C_M:H']=\ell$, then $H'$ is open (the norm is continuous,
+below) of prime index $\ell$ and $\mu_\ell\subseteq M$ when $\ell\ne\mathrm{char}K$, so it contains a norm
+subgroup of $C_M$ by hypothesis, and $H$ contains one of $C_K$ (\texttt{ContainsNormSubgroup.of\_comap\_norm},
+Definition~\ref{def:contains-norm-subgroup}).
+
+Continuity of the norm. A homomorphism of topological groups is continuous as soon as it is continuous
+at~$1$. Near~$1$, $J_L$ is the product $\prod_w\OO_w^\times$ of the open subgroups $\OO_w^\times\le L_w^\times$,
+embedded as the id\`eles which are units at every place (an open embedding, by the restricted-product
+description of the topology of $J_L$, Theorem~\ref{thm:idele-topology}). There $N_{L/K}$ is the product
+map $(x_w)_w\mapsto\bigl(\prod_{w\mid v}N_{L_w/K_v}(x_w)\bigr)_v$ into $\prod_v\OO_v^\times$
+(Theorem~\ref{thm:idele-norm-image}; the local norms preserve the integers,
+Definition~\ref{def:idele-norm-map}), whose components are finite products
+(Theorem~\ref{thm:place-action-transitive}) of continuous local norms
+(Theorem~\ref{thm:idele-class-base-change}). On $C_L=J_L/L^\times$, with the quotient topology, the norm
+is induced by the continuous id\`elic norm.
+
+Deviation from the scaffold's sketch: $K(\mu_p)/K$ of degree prime to $p$ is not needed. Whatever the
+degree $[M:L]$, the index of $N_{M/K}^{-1}(H)$ divides $[H_1:H]=\ell$, so the roots of unity are adjoined
+to the field $L$ of the induction, at the prime $\ell$ of the step, and no base change of $H$ to $K(\mu_p)$
+is made first. The scaffold's edge to Theorem~\ref{thm:norm-group-open} is dropped, as it is not used, and
+those to Theorems~\ref{thm:idele-class-base-change} and~\ref{thm:finite-ext-global} move to the proof.
 \end{proof}
 
 \begin{theorem}[Existence, Kummer step]
 \label{thm:existence-kummer}
 \lean{IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_index_prime_of_hasEnoughRootsOfUnity}
-\uses{thm:kummer-norm-group, thm:kummer-correspondence, thm:norm-group-open, def:contains-norm-subgroup,
-  thm:finite-artin}
+\uses{def:contains-norm-subgroup, def:idele-class-group}
+\leanok
 If $p\ne\mathrm{char}K$, $\mu_p\subseteq K$ and $H\le C_K$ is open of index $p$, then $H\supseteq N_{L/K}C_L$
 for a Kummer extension $L=K(\Delta^{1/p})$. (Proof of NSW (8.1.24), not in NSW; NSW (8.2.1)(vi) proof:
 ``$(C_K)^\ell\bar U^S_K$ is the norm group of $K(\sqrt[\ell]{\OO_S^\times})$''.)
 \end{theorem}
 \begin{proof}
+\uses{thm:kummer-norm-group, thm:finite-artin, def:second-inequality-setup, thm:s-ideles-pow-index,
+  thm:chevalley-units-intersection, thm:kummer-galois-abelian, thm:congruence-subgroups-basis,
+  thm:second-inequality-kummer, thm:finite-ext-global, def:s-ideles}
+\leanok
 $H$ contains $C_K^p$ and the image of $\prod_{v\notin S}\OO_v^\times$ for some $S$ as in
 Definition~\ref{def:second-inequality-setup}, hence the image of $K^\times E_S$. For
 $T=K((K_S^\times)^{1/p})$, $N_{T/K}C_T\supseteq K^\times E_S/K^\times$ with $[C_K:K^\times E_S/K^\times]=p^s$
 (Theorem~\ref{thm:kummer-norm-group}) and $[C_K:N_{T/K}C_T]=[T:K]=p^s$ (Theorem~\ref{thm:finite-artin}), so
 $N_{T/K}C_T=K^\times E_S/K^\times\subseteq H$.
+
+In Lean. Let $H'\le J_K$ be the preimage of $H$: it is open of index $p$ and contains $K^\times$ and the
+$p$-th powers.
+
+(1) $H'\supseteq E_S$ for $S$ large. By Theorem~\ref{thm:congruence-subgroups-basis}, there is a finite set
+$I$ of places such that an id\`ele which is a unit at every place lies in $H'$ as soon as its components at
+the places of $I$, read as id\`eles, do. Let $S\supseteq I$ be as in
+Definition~\ref{def:second-inequality-setup}: a set given by \texttt{exists\_isChevalleySet}
+(Theorem~\ref{thm:second-inequality-kummer}) enlarged by $I$, the four conditions being stable under
+enlarging $S$ ($J_{K,S}$ grows with $S$, Definition~\ref{def:s-ideles}). For
+$x\in E_S$ write $x_v=z_v^p$ at $v\in S$ and let $y$ be the id\`ele with components $z_v$ at $S$ and $1$
+elsewhere: $xy^{-p}$ is a unit id\`ele with trivial components at the places of $I\subseteq S$, so
+$x=(xy^{-p})y^p\in H'$.
+
+(2) $T$ is finite abelian over $K$ (Theorem~\ref{thm:kummer-galois-abelian}) of degree $p^s$
+(\texttt{finrank\_chevalleyField}, Definition~\ref{def:second-inequality-setup}), a global field
+(Theorem~\ref{thm:finite-ext-global}), and $E_S\subseteq N_{T/K}J_T$ (Theorem~\ref{thm:kummer-norm-group}), so
+$M=K^\times E_S/K^\times\le N_{T/K}C_T$. Its index $[C_K:M]=[J_K:K^\times E_S]$ divides $p^s$:
+$[J_K:K^\times E_S]\cdot[K_S^\times:K_S^{\times p}]$ divides $[J_{K,S}:E_S]=p^{2s}$ (the count without the
+norms of Theorem~\ref{thm:kummer-norm-group}, with $K_S^\times\cap E_S=K_S^{\times p}$,
+Theorem~\ref{thm:chevalley-units-intersection}, and Theorem~\ref{thm:s-ideles-pow-index}), and
+$[K_S^\times:K_S^{\times p}]=p^s$ (Definition~\ref{def:second-inequality-setup}). By finite reciprocity (Theorem~\ref{thm:finite-artin},
+\texttt{IdeleClassGroup.normResidueMulEquiv}), $[C_K:N_{T/K}C_T]=\#\Gal(T/K)^{\ab}=[T:K]=p^s$, $\Gal(T/K)$
+being abelian; so $M=N_{T/K}C_T$ (Mathlib's \texttt{Subgroup.eq\_of\_index\_dvd\_index}) and
+$N_{T/K}C_T\le H$. Of the index of $M$ only its divisibility into $p^s$ is used; the Kummer extension of the
+statement is $T$ itself, $\Delta=K_S^\times K^{\times p}$.
+
+Deviation from the scaffold: the statement's edges to Theorems~\ref{thm:kummer-correspondence}
+and~\ref{thm:norm-group-open} are dropped ($[T:K]=p^s$ is consumed through
+Definition~\ref{def:second-inequality-setup}, and the openness of norm groups is not used); the statement
+keeps the carriers of its Lean statement, and the remaining edges move to the proof.
 \end{proof}
 
 \begin{theorem}[Existence, Artin--Schreier step]
@@ -7922,11 +8129,68 @@ uniformiser $\varpi$, and $v(\varpi)=e^{-1}$, as $v(\varpi)\le1$ and some elemen
 
 \begin{definition}[Conductors]
 \label{def:conductor}
-\lean{NumberField.conductor, NumberField.congruenceSubgroup_conductor_le_range_norm}
-\uses{thm:congruence-subgroups-basis, thm:norm-group-open, def:idele-norm-map}
+\lean{NumberField.conductor, NumberField.congruenceSubgroup_conductor_le_range_norm,
+  NumberField.Modulus.congruenceSubgroup_le_of_dvd, NumberField.Modulus.congruenceSubgroup_eq_sup}
+\uses{thm:congruence-subgroups-basis, thm:norm-group-open, def:idele-norm-map, def:congruence-subgroup,
+  def:modulus, def:idele-class-group, def:global-field}
+\leanok
 For $L/K$ finite abelian, $\mathfrak f(L/K)$ is the smallest modulus $\mathfrak m$ with
-$C_K^\mathfrak m\le N_{L/K}C_L$.
+$C_K^\mathfrak m\le N_{L/K}C_L$, for divisibility of moduli ($\mathfrak f_f\mid\mathfrak m_f$ and
+$\mathfrak f_\infty\subseteq\mathfrak m_\infty$). (Not in NSW, which states class field theory
+id\`elically; standard, cf.\ NSW (8.3.14).) Explicitly (no choice), \texttt{conductor} is the meet of
+the moduli $\mathfrak m$ with $C_K^\mathfrak m\le N_{L/K}C_L$, the \emph{admissible} ones: its finite
+part is the sum, i.e.\ the gcd, of their finite parts, and its infinite part the set of real places
+lying in all their infinite parts; it is nonzero, an admissible modulus existing because
+$N_{L/K}C_L$ is open of finite index (Theorems~\ref{thm:norm-group-open}
+and~\ref{thm:congruence-subgroups-basis}). On the way: $\mathfrak m\mapsto C_K^\mathfrak m$ reverses
+divisibility (\texttt{Modulus.congruenceSubgroup\_le\_of\_dvd}), and
+$C_K^\mathfrak d=C_K^\mathfrak m C_K^\mathfrak n$ for the gcd $\mathfrak d$ of $\mathfrak m$ and
+$\mathfrak n$, $\mathfrak d_f=\mathfrak m_f+\mathfrak n_f$ and
+$\mathfrak d_\infty=\mathfrak m_\infty\cap\mathfrak n_\infty$
+(\texttt{Modulus.congruenceSubgroup\_eq\_sup}).
 \end{definition}
+\begin{proof}
+\uses{thm:idele-class-ray-class, def:s-ideles, def:place, thm:height-one-to-finite-place}
+\leanok
+By definition $\mathfrak f(L/K)$ divides every admissible modulus; the content is that it is
+admissible itself.
+
+(1) Divisibility. $C_K^\mathfrak m$ is the image of the id\`eles of $J^\mathfrak m\cap J_{K,\emptyset}$
+(\texttt{congruenceSubgroup\_eq\_map}, Theorem~\ref{thm:idele-class-ray-class}). If
+$\mathfrak m_f\mid\mathfrak n_f$ and $\mathfrak m_\infty\subseteq\mathfrak n_\infty$, a prime
+$\mathfrak p\mid\mathfrak m_f$ divides $\mathfrak n_f$ with
+$v_\mathfrak p(\mathfrak m_f)\le v_\mathfrak p(\mathfrak n_f)$, so
+$U_\mathfrak p^{(v_\mathfrak p(\mathfrak n_f))}\le U_\mathfrak p^{(v_\mathfrak p(\mathfrak m_f))}$, and
+$J^\mathfrak n\cap J_{K,\emptyset}\le J^\mathfrak m\cap J_{K,\emptyset}$.
+
+(2) The gcd. $C_K^\mathfrak d\supseteq C_K^\mathfrak mC_K^\mathfrak n$ by (1). Conversely let
+$\alpha\in J^\mathfrak d\cap J_{K,\emptyset}$, and let $\gamma$ be the id\`ele which is $\alpha$ at the
+finitely many places $v\mid\mathfrak m$ at which $\alpha_v$ fails the condition defining
+$J^\mathfrak m$ and $1$ elsewhere (\texttt{component\_ofCompletion\_self},
+\texttt{component\_ofCompletion\_of\_ne}). Then $\alpha\gamma^{-1}\in J^\mathfrak m\cap J_{K,\emptyset}$,
+and $\gamma\in J^\mathfrak n\cap J_{K,\emptyset}$: at such a prime $\mathfrak p$ dividing $\mathfrak n_f$,
+$\mathfrak p$ divides $\mathfrak d_f$ and
+$v_\mathfrak p(\mathfrak d_f)\ge\min(v_\mathfrak p(\mathfrak m_f),v_\mathfrak p(\mathfrak n_f))$
+($\mathfrak p^k$ divides $\mathfrak m_f$ and $\mathfrak n_f$, hence their sum, for the minimum $k$);
+$v_\mathfrak p(\mathfrak d_f)\ge v_\mathfrak p(\mathfrak m_f)$ would put $\alpha_\mathfrak p$ into
+$U_\mathfrak p^{(v_\mathfrak p(\mathfrak m_f))}$, so $v_\mathfrak p(\mathfrak d_f)\ge v_\mathfrak p(\mathfrak n_f)$ and
+$\alpha_\mathfrak p\in U_\mathfrak p^{(v_\mathfrak p(\mathfrak d_f))}\le U_\mathfrak p^{(v_\mathfrak p(\mathfrak n_f))}$;
+at such a real place $v\in\mathfrak m_\infty$, $\alpha_v$ is not positive, so
+$v\notin\mathfrak d_\infty=\mathfrak m_\infty\cap\mathfrak n_\infty$, i.e.\ $v\notin\mathfrak n_\infty$.
+So $\alpha=(\alpha\gamma^{-1})\gamma$, and $C_K^\mathfrak d\subseteq C_K^\mathfrak mC_K^\mathfrak n$.
+
+(3) Admissibility of $\mathfrak f(L/K)$. By (2) the admissible moduli are closed under gcd, and there is
+one. As $\OO_K$ is noetherian, there is an admissible $\mathfrak m_0$ whose finite part is maximal
+among the admissible finite parts, and (finite sets of real places) an admissible $\mathfrak m_1$
+whose infinite part is minimal among the admissible infinite parts. For every admissible
+$\mathfrak m$ the gcd of $\mathfrak m_0$ and $\mathfrak m$ is admissible, with finite part
+$\mathfrak m_{0,f}+\mathfrak m_f\supseteq\mathfrak m_{0,f}$, so $\mathfrak m_f\subseteq\mathfrak m_{0,f}$ by
+maximality; likewise $\mathfrak m_{1,\infty}\subseteq\mathfrak m_\infty$. Hence
+$\mathfrak f_f=\mathfrak m_{0,f}+\mathfrak m_{1,f}$ and
+$\mathfrak f_\infty=\mathfrak m_{0,\infty}\cap\mathfrak m_{1,\infty}$: $\mathfrak f(L/K)$ is the gcd of
+$\mathfrak m_0$ and $\mathfrak m_1$, and $C_K^{\mathfrak f(L/K)}=C_K^{\mathfrak m_0}C_K^{\mathfrak m_1}\le N_{L/K}C_L$
+by (2).
+\end{proof}
 
 \begin{theorem}[The conductor detects ramification]
 \label{thm:conductor-ramified}

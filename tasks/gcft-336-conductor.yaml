@@ -1,12 +1,17 @@
 schema_version: "1"
 id: gcft-336-conductor
 title: "Ch10 Ideal-theoretic: The conductor 𝔣(L/K)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-334-congruence-subgroups-basis
   - gcft-319-norm-group-open
   - gcft-180-idele-norm-map
+  - gcft-333-congruence-subgroup
+  - gcft-103-global-field
+  - gcft-335-idele-class-ray-class
+  - gcft-127-s-ideles
+  - gcft-106-height-one-to-finite-place
 summary: >
   Construct `NumberField.conductor` and prove `congruenceSubgroup_conductor_le_range_norm`.
 description: |
@@ -92,3 +97,59 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  Worker session gcft-336 (2026-11-27; started on main @1945728) — COMPLETE: both listed sorries are
+  gone, census 43 -> 41 (delta -2, as targeted); the third sorry of the module,
+  `dvd_conductor_iff_isRamified` (thm:conductor-ramified), is another task's and is untouched.
+  - `NumberField.conductor` is no longer sorry-valued: it is the explicit meet of the ADMISSIBLE moduli
+    (those `𝔪` with `C_K^𝔪 ≤ N_{L/K} C_L`), no choice of an admissible modulus — finite part
+    `⨆ 𝔪 (_ : C_K^𝔪 ≤ N), 𝔪.finite` (the sum = gcd of the admissible finite parts), infinite part
+    `(Set.toFinite {v | ∀ 𝔪, C_K^𝔪 ≤ N → v ∈ 𝔪.infinite}).toFinset`; the proof field `finite_ne_bot` from
+    one admissible modulus (`Modulus.exists_congruenceSubgroup_le` + `isOpen_range_norm` +
+    `finiteIndex_range_norm`, thm:congruence-subgroups-basis / thm:norm-group-open). Signature
+    byte-identical to the scaffold's.
+  - `congruenceSubgroup_conductor_le_range_norm` proved against that construction (statement
+    byte-identical): the divisibility half is the definition (`le_iSup₂_of_le`, `Set.Finite.mem_toFinset`);
+    for `C_K^𝔣 ≤ N`: admissible moduli are closed under gcd (new `Modulus.congruenceSubgroup_eq_sup`),
+    take an admissible `𝔪₀` with maximal finite part (`wellFounded_gt` on `Ideal (𝓞 K)`, noetherian) and
+    an admissible `𝔪₁` with minimal infinite part (`wellFounded_lt` on `Finset`); the gcd with any
+    admissible `𝔪` shows `𝔪_f ≤ 𝔪₀_f` and `𝔪₁_∞ ⊆ 𝔪_∞` (`left_lt_sup`, `inf_lt_left`), so `𝔣 = gcd(𝔪₀, 𝔪₁)`
+    componentwise and `C_K^𝔣 = C_K^𝔪₀ C_K^𝔪₁ ≤ N`.
+  - Two new sorry-free helpers directly above their user, `-- blueprint: def:conductor`, added to the
+    node's `\lean{}`: `NumberField.Modulus.congruenceSubgroup_le_of_dvd` (`𝔪 ↦ C_K^𝔪` reverses
+    divisibility; via gcft-335's `congruenceSubgroup_eq_map` / `mem_rayIdeles` and Mathlib's
+    `Associates.count_le_count_of_le`) and `NumberField.Modulus.congruenceSubgroup_eq_sup`
+    (`C_K^𝔡 = C_K^𝔪 C_K^𝔫` for `𝔡_f = 𝔪_f ⊔ 𝔫_f`, `𝔡_∞ = 𝔪_∞ ∩ 𝔫_∞`, `open Classical in` for the `∩` of
+    real places, which have no `DecidableEq`): `α ∈ J^𝔡 ∩ J_{K,∅}` is `(α γ⁻¹) γ` with `γ = ∏_{v ∈ I} α_v`
+    over the finite set `I` of places dividing `𝔪` where `α` fails the `J^𝔪` condition (component
+    formula as in gcft-334's `exists_finset_forall_mem_of_isOpen`), `v_P(𝔡_f) ≥ min(v_P(𝔪_f), v_P(𝔫_f))`
+    from `Associates.prime_pow_dvd_iff_le`. The membership `fP P ∈ I` is stated through the typed maps
+    `fP : HeightOneSpectrum → Place K`, `fv : {v // IsReal} → Place K`: a bare `(Sum.inl _ : Place K) ∈ I`
+    elaborates `Membership.mem` at the type `FinitePlace K ⊕ InfinitePlace K` (`Place K` is a `def`) and
+    `Finset.mem_union` then fails at instance transparency — the module-docstring pitfall of
+    CongruenceSubgroup.lean, a third face of it. The downstream `artinMapIdeal` (def:artin-map-ideals,
+    not touched here) can take its `C_K^𝔪 ≤ N_{L/K} C_L` from `congruenceSubgroup_le_of_dvd h.1 h.2`
+    composed with this pin's first half.
+  - Axioms: `#print axioms` of the four names = [propext, Classical.choice, Quot.sound], no sorryAx (the
+    task text's pending-upstream proposals all landed at the 2026-11-23 bump; nothing to trace).
+    `#lint` on the module: 0 findings (15 linters). 0 strict, 0 soft markers added; module builds in 2.5 s.
+  - Blueprint def:conductor: `\lean{}` += the two helpers; `\leanok` on the statement and on a NEW proof
+    environment (sketch (1) divisibility, (2) gcd, (3) admissibility of 𝔣); statement `\uses` += the
+    carriers def:congruence-subgroup, def:modulus, def:idele-class-group, def:global-field; proof `\uses`
+    {thm:idele-class-ray-class (congruenceSubgroup_eq_map, rayIdeles, finite/infiniteComponent),
+    def:s-ideles, def:place, thm:height-one-to-finite-place}; NSW citation added (not in NSW, standard,
+    cf. (8.3.14)). `blueprint_uses_walk.py --decl` on the four names: 0 unreachable (before the edges:
+    1 real pair def:conductor -> thm:idele-class-ray-class); the walk's FAIL exit is the standing
+    `IsDecompositionField`, `Set.unit`, `Set.unitEquivUnitsInteger` non-constants + 6 aux-cache artifacts,
+    as on main. depends_on += the owners of the new in-repo edges (gcft-333, 103, 335, 127, 106; all
+    complete; def:modulus / def:idele-class-group / def:place own no task).
+  - Validation. Branch commit b2ab6b2 (on main @1945728): lake build OK, 0 own-module warnings; census
+    43 -> 41; dag --lean OK (1826 \leanok names); PDF 102 pages / 0 undefined / 197 overfull (= main's
+    197). Synced with main twice before finishing (main moved under the session): merge f3db7d3 of
+    main @e8c0fa9 (gcft-311, gcft-312; census 39 = 41 - 2, GLOBAL-CFT GATE PASS: census 39 <= 39, AXIOM
+    SWEEP 3350 decls / 43 sorryAx, 0 own-module warnings, 0 strict, pins OK; PDF 103 pages / 0 undefined
+    / 197 overfull) and merge 819abad of main @a3227a5 (gcft-321; conflicts only in the generated
+    dashboard/SUMMARY.md and scripts/.sorry-baseline, regenerated / re-set on the merged tree). Final
+    merged tree 819abad: GLOBAL-CFT GATE PASS (census 38 <= 38 = main's 40 - 2, AXIOM SWEEP 3354 decls /
+    42 sorryAx, 0 own-module warnings, 0 strict, pins OK); dag --lean OK (1838 \leanok names);
+    #print axioms of the four names [propext, Classical.choice, Quot.sound].
