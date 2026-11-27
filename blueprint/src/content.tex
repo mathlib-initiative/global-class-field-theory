@@ -7485,16 +7485,55 @@ The local existence theorem and its Kummer and Artin--Schreier steps. (local-cft
 
 \begin{theorem}[Reduction to prime index]
 \label{thm:existence-reduction-prime}
-\lean{IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_forall_index_prime}
-\uses{def:contains-norm-subgroup, thm:idele-class-base-change, thm:finite-ext-global, thm:norm-group-open}
+\lean{IsGlobalField.IdeleClassGroup.containsNormSubgroup_of_forall_index_prime,
+  IsGlobalField.IdeleGroup.continuous_norm, IsGlobalField.IdeleClassGroup.continuous_norm}
+\uses{def:contains-norm-subgroup, def:idele-norm-map, def:idele-class-group, def:global-field}
+\leanok
 If, for every finite separable $K'/K$, every open subgroup of $C_{K'}$ of prime index $p$ contains a norm
 subgroup, where moreover $\mu_p\subseteq K'$ when $p\ne\mathrm{char}K$, then every open subgroup of finite
 index of $C_K$ contains one. (Proof of NSW (8.1.24), not in NSW; mirrors local-cft's
 \texttt{containsNormSubgroup\_of\_forall\_index\_prime}.)
+
+On the way, not in NSW, for $L/K$ finite:
+\begin{itemize}
+\item \texttt{IdeleGroup.continuous\_norm}: the id\`elic norm $N_{L/K}\colon J_L\to J_K$ is continuous;
+\item \texttt{IdeleClassGroup.continuous\_norm}: so is the norm $N_{L/K}\colon C_L\to C_K$.
+\end{itemize}
+These are the global analogues of local-cft's \texttt{LocalField.continuous\_units\_map\_norm}.
 \end{theorem}
 \begin{proof}
-Induct on the index: a subgroup of finite index lies in a chain with prime-index steps after base change to
-$K'=K(\mu_p)$ (degree prime to $p$), using \texttt{ContainsNormSubgroup.of\_comap\_norm}.
+\leanok
+\uses{thm:idele-topology, def:place, thm:place-action-transitive, def:local-extension,
+  thm:idele-class-base-change, thm:idele-norm-image, thm:finite-ext-global, thm:second-inequality-kummer}
+Strong induction on the index $[C_K:H]$, as in local-cft. Let $H\ne C_K$ be open of finite index. By
+Cauchy's theorem in the finite group $C_K/H$ there is $H<H_1$ with $[H_1:H]=\ell$ prime; $H_1$ is open
+of smaller index, so by induction $N_{L/K}C_L\le H_1$ for a finite $L\subseteq\Ksep$. Let $M=L(\zeta)$
+for a primitive $\ell$-th root of unity $\zeta\in\Ksep$ if $\ell\ne\mathrm{char}K$ (it exists, $X^\ell-1$
+being separable), and $M=L$ otherwise; $M$ is a global field (Theorem~\ref{thm:finite-ext-global}). Then
+$N_{M/K}C_M\le N_{L/K}C_L\le H_1$ (transitivity of the norm along $L\hookrightarrow M$,
+\texttt{IdeleClassGroup.range\_norm\_le\_of\_algHom}, Theorem~\ref{thm:second-inequality-kummer}), so
+$N_{M/K}$ induces $C_M/H'\hookrightarrow H_1/H$ for $H'=N_{M/K}^{-1}(H)$, and $[C_M:H']$ divides $\ell$.
+If $[C_M:H']=1$, then $N_{M/K}C_M\le H$. If $[C_M:H']=\ell$, then $H'$ is open (the norm is continuous,
+below) of prime index $\ell$ and $\mu_\ell\subseteq M$ when $\ell\ne\mathrm{char}K$, so it contains a norm
+subgroup of $C_M$ by hypothesis, and $H$ contains one of $C_K$ (\texttt{ContainsNormSubgroup.of\_comap\_norm},
+Definition~\ref{def:contains-norm-subgroup}).
+
+Continuity of the norm. A homomorphism of topological groups is continuous as soon as it is continuous
+at~$1$. Near~$1$, $J_L$ is the product $\prod_w\OO_w^\times$ of the open subgroups $\OO_w^\times\le L_w^\times$,
+embedded as the id\`eles which are units at every place (an open embedding, by the restricted-product
+description of the topology of $J_L$, Theorem~\ref{thm:idele-topology}). There $N_{L/K}$ is the product
+map $(x_w)_w\mapsto\bigl(\prod_{w\mid v}N_{L_w/K_v}(x_w)\bigr)_v$ into $\prod_v\OO_v^\times$
+(Theorem~\ref{thm:idele-norm-image}; the local norms preserve the integers,
+Definition~\ref{def:idele-norm-map}), whose components are finite products
+(Theorem~\ref{thm:place-action-transitive}) of continuous local norms
+(Theorem~\ref{thm:idele-class-base-change}). On $C_L=J_L/L^\times$, with the quotient topology, the norm
+is induced by the continuous id\`elic norm.
+
+Deviation from the scaffold's sketch: $K(\mu_p)/K$ of degree prime to $p$ is not needed. Whatever the
+degree $[M:L]$, the index of $N_{M/K}^{-1}(H)$ divides $[H_1:H]=\ell$, so the roots of unity are adjoined
+to the field $L$ of the induction, at the prime $\ell$ of the step, and no base change of $H$ to $K(\mu_p)$
+is made first. The scaffold's edge to Theorem~\ref{thm:norm-group-open} is dropped, as it is not used, and
+those to Theorems~\ref{thm:idele-class-base-change} and~\ref{thm:finite-ext-global} move to the proof.
 \end{proof}
 
 \begin{theorem}[Existence, Kummer step]
