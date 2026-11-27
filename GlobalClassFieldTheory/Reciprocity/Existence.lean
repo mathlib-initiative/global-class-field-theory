@@ -303,7 +303,7 @@ theorem containsNormSubgroup_of_forall_index_prime
   have := IsGlobalField.of_finiteDimensional K M
   -- `N_{M/K} C_M ≤ N_{L/K} C_L ≤ H₁`
   have hMH₁ : (IdeleClassGroup.norm K M).range ≤ H₁ :=
-    (IdeleClassGroup.range_norm_le_of_algHom (IntermediateField.inclusion hLM)).trans hle
+    le_trans (IdeleClassGroup.range_norm_le_of_algHom (IntermediateField.inclusion hLM)) hle
   -- `H' = N_{M/K}⁻¹(H)` is open, of index dividing `[H₁ : H] = ℓ`: `C_M / H' ↪ H₁ / H`
   set H' := H.comap (IdeleClassGroup.norm K M)
   have hH' : IsOpen (H' : Set (IdeleClassGroup M)) :=
