@@ -5963,16 +5963,21 @@ the symbol of $-1$ at $2$ is obtained from the global law (a) for a class with a
 \begin{theorem}[Reciprocity for cyclotomic extensions of $\Q$]
 \label{thm:reciprocity-cyclotomic-rat}
 \lean{Rat.normResidueSymbol_eq_one_cyclotomic}
+\leanok
 \uses{def:idele-norm-residue}
 For $n\ge1$ and $a\in\Q^\times$, $(a,\Q(\zeta_n)/\Q)=1$. (NSW (8.1.15) proof, case $k=\Q$, where it is the
 input; here a corollary of Theorem~\ref{thm:sum-inv-zero-rat}, see Remark~\ref{rem:lean-conventions}~F.)
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:sum-inv-zero-rat, thm:idele-norm-residue-cup}
 For every $\chi\in H^1(\Gal(\Q(\zeta_n)/\Q),\QZ)$, $\chi((a,\Q(\zeta_n)/\Q))=\inv(\bar a\cup\delta\chi)$
 (Theorem~\ref{thm:idele-norm-residue-cup}), and $\bar a\cup\delta\chi$ is the image of a global class, so
 this vanishes by Theorem~\ref{thm:sum-inv-zero-rat}; the characters separate the points of the abelian
-group $\Gal(\Q(\zeta_n)/\Q)$.
+group $\Gal(\Q(\zeta_n)/\Q)$. \emph{In Lean} (task gcft-272): the character formula for $a\in\Q^\times$
+is \texttt{IsGlobalField.char\_normResidueSymbol\_eq\_inv\_units}, and the separation of points is
+local-cft's \texttt{TateCohomology.eq\_of\_hOneQModZIsoHom\_apply\_eq}. The argument applies to every
+finite Galois $L/\Q$; the cyclotomic hypotheses of the statement are not used.
 \end{proof}
 
 \begin{theorem}[Ramified cyclotomic local symbols]
