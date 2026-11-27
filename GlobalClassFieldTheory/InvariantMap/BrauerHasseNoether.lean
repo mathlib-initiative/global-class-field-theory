@@ -19,11 +19,24 @@ extension, an element of `Kˣ` which is a local norm everywhere is a global norm
 ## Main definitions
 
 * `IsGlobalField.brauerShortComplex`: `H²(G, Lˣ) → ⊕_v H²(Gal(L_w/K_v), L_wˣ) → (1/n)ℤ/ℤ`.
+* `IsGlobalField.IdeleGroup.localInv`: the local invariants `c ↦ (inv_v(c_v))_v ∈ ⊕_v ℚ/ℤ` of a
+  class of `H²(G, J_L)`.
+* `IsGlobalField.brauerLayerLocalInv`, `IsGlobalField.brauerLocalInv`: the localisation map
+  `Br(K) → ⊕_v Br(K_v) ⊆ ⊕_v ℚ/ℤ`, on the layers `H²(G_K/U, C_K^U)` and in the limit
+  (`IsGlobalField.brauerLocalInvCocone`).
 
 ## Main statements
 
 * `IsGlobalField.brauerShortComplex_exact`, `IsGlobalField.brauerGroup_exact`:
   Albert–Brauer–Hasse–Noether.
+* `IsGlobalField.brauerLocalInv_injective`, `IsGlobalField.sum_brauerLocalInv`,
+  `IsGlobalField.mem_range_brauerLocalInv`: the Hasse principle, the reciprocity law and the
+  exactness in the middle for `Br(K)` (NSW (8.1.17)); on a layer
+  `IsGlobalField.brauerLayerLocalInv_injective`, `IsGlobalField.sum_brauerLayerLocalInv`, and for
+  a finite Galois `L / K` `IsGlobalField.localInv_map_units_injective`,
+  `IsGlobalField.sum_localInv_map_units`, `IsGlobalField.exists_localInv_map_units_eq`.
+* `IsGlobalField.localInv_galoisUnitsMap_inf`, `IsGlobalField.brauerLayerLocalInv_inflationMap`:
+  inflation preserves the local invariants (NSW (8.1.10)).
 * `IsGlobalField.IdeleGroup.mem_range_of_inv_eq_zero`: a class of `H²(G, J_L)` with vanishing sum of
   local invariants comes from `H²(G, Lˣ)` (NSW (8.1.16) on a finite layer); the cyclic case
   `IsGlobalField.IdeleGroup.mem_range_of_inv_eq_zero_of_isCyclic` (NSW (8.1.15)).
@@ -68,6 +81,24 @@ invariants of the given class `c`, global by the cyclic case, and the descent le
 for units in a compositum `N = LM`, as in NSW's proof of (8.1.14)(i)) brings it down to a class of
 `H²(G, Lˣ)` with the local invariants of `c`, which is therefore `c`.
 
+In the limit the localisation map is `brauerLocalInv`, the colimit (`colimit.desc` on CFT_clean's
+finite layer system) of the layer maps `brauerLayerLocalInv U`, `x ↦ (inv_v(x_v))_v`, with `x` read
+in `H²(Gal(F_U/K), F_Uˣ)` through local-cft's layer bridge `SeparableClosure.quotientCohH2UnitsIso`
+(the pattern of local-cft's `LocalField.brauerInv`); they form a cocone because the bridge carries
+the finite-layer inflation to the Galois-cohomology inflation
+(`SeparableClosure.quotientCohH2UnitsIso_inflationMap`), which preserves local invariants (NSW
+(8.1.10)). Every Brauer class comes from a layer (CFT_clean's
+`TateCohomology.tateProfiniteι_jointly_surjective`), so injectivity and the reciprocity law are
+those of the layers. In the middle, a finitely supported family `y` with `∑_v y_v = 0`,
+`2 y_v = 0` at the real places and `y_v = 0` at the complex places is realised on the layer of a
+cyclic `M / K` with `m ∣ [M_u : K_v]` at the finite places of its support, `m y = 0`, in which the
+real places of its support become complex (`exists_isCyclic_forall_dvd_localDegree`, NSW (8.1.9)),
+by the finite-layer exactness (`exists_localInv_map_units_eq`, NSW (8.1.16)); `M` is the fixed
+field of an open normal subgroup (`SeparableClosure.exists_openNormalSubgroup_coe_eq`) and is
+substituted by it. The finite-layer facts are stated for an abstract finite Galois `L / K` and the
+layer facts apply them by `exact`: with the intermediate fields `F_U` in place, `rw` on the
+cohomological terms is slow (its `kabstract` unifies them under the intermediate-field instances).
+
 Hasse's norm theorem follows the blueprint sketch: the principal idèle of `a` is an idèlic norm
 `N_{L/K} β` (`IdeleGroup.mem_range_norm_iff_forall`), so its class in `Ĥ⁰(G, Lˣ)` dies in
 `Ĥ⁰(G, J_L)`, and `Ĥ⁻¹(G, C_L) = 0` (`IdeleClassGroup.isZero_tateCohomology_neg_one_of_isCyclic`)
@@ -83,8 +114,8 @@ This lemma is pure Tate-cohomology algebra, a candidate for CFT_clean's Tate API
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., (8.1.1), (8.1.2),
-  (8.1.9), (8.1.14), (8.1.15), (8.1.16), (8.1.17); Chapter I §2 (`Ĥ⁻¹`, `Ĥ⁰` of a finite group)
-  and §3 (the long exact cohomology sequence)
+  (8.1.9), (8.1.10), (8.1.14), (8.1.15), (8.1.16), (8.1.17); Chapter I §2 (`Ĥ⁻¹`, `Ĥ⁰` of a finite
+  group) and §3 (the long exact cohomology sequence)
 
 ## Tags
 
@@ -398,10 +429,417 @@ theorem brauerShortComplex_exact [IsGlobalField K] [IsGlobalField L] [FiniteDime
     obtain ⟨c, rfl⟩ := IdeleGroup.inv_surjective_of_isCyclic K L t
     exact ⟨_, brauerShortComplex_g_groupCohomologyTwoIso_hom_apply c⟩
 
+/-- **The local invariants of an idèlic class**: for `L / K` finite Galois and
+`c ∈ H²(G, J_L)`, the finitely supported family `(inv_v(c_v))_v ∈ ⊕_v ℚ/ℤ` of the local invariants
+of the local components `c_v` at the chosen places `w = Place.over L v` (finite support:
+`IdeleGroup.finite_setOf_localComponent_ne_zero`). Read on
+`H²(G, J_L) ≅ ⊕_v H²(Gal(L_w/K_v), L_wˣ)` it is the direct sum of the local invariant maps, so
+after `H²(G, Lˣ) → H²(G, J_L)` it is the map `Br(L|K) → ⊕_v Br(L_w|K_v) ⊆ ⊕_v ℚ/ℤ` of the
+Albert–Brauer–Hasse–Noether sequence of the layer `L`. An additive map of `ℤ`-modules is
+`ℤ`-linear. (NSW (8.1.17), the map `Br(k) → ⊕_𝔭 Br(k_𝔭)` on a finite layer, followed by the local
+invariants `inv_{K_𝔓|k_𝔭}` of NSW VIII §1, before (8.1.10).) -/
+-- blueprint: thm:abhn
+def IdeleGroup.localInv [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L] :
+    groupCohomology (IdeleGroup.galRep K L) 2 →ₗ[ℤ] (Place K →₀ QModZ) :=
+  letI f : groupCohomology (IdeleGroup.galRep K L) 2 →+ (Place K →₀ QModZ) :=
+    { toFun c := Finsupp.ofSupportFinite (fun v ↦ (Place.inv v (Place.over L v)
+          ((IdeleGroup.localComponent K L v (Place.over L v)).hom c) : QModZ))
+        ((IdeleGroup.finite_setOf_localComponent_ne_zero K L c).subset fun v hv h ↦
+          hv (by simp only [h, map_zero, ZeroMemClass.coe_zero]))
+      map_zero' := Finsupp.ext fun v ↦ by
+        rw [Finsupp.ofSupportFinite_coe, map_zero, map_zero, ZeroMemClass.coe_zero,
+          Finsupp.coe_zero, Pi.zero_apply]
+      map_add' c d := Finsupp.ext fun v ↦ by
+        rw [Finsupp.ofSupportFinite_coe, Finsupp.add_apply, Finsupp.ofSupportFinite_coe,
+          Finsupp.ofSupportFinite_coe, map_add, map_add, AddMemClass.coe_add] }
+  { f with map_smul' := fun c x ↦ map_intCast_smul f ℤ ℤ c x }
+
+variable {K L} in
+/-- Unfolding `IsGlobalField.IdeleGroup.localInv`: its value at a place `v` is the local invariant
+`inv_v(c_v)` of the local component at the chosen place `w = Place.over L v`. (NSW VIII §1, before
+(8.1.10).) -/
+-- blueprint: thm:abhn
+theorem IdeleGroup.localInv_apply [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (c : groupCohomology (IdeleGroup.galRep K L) 2) (v : Place K) :
+    IdeleGroup.localInv K L c v = (Place.inv v (Place.over L v)
+      ((IdeleGroup.localComponent K L v (Place.over L v)).hom c) : QModZ) :=
+  rfl
+
+variable {K L} in
+/-- **The sum of the local invariants is the idèlic invariant**: `∑_v inv_v(c_v) = inv_{L/K}(c)`
+in `ℚ/ℤ` for `c ∈ H²(G, J_L)` (`IdeleGroup.coe_inv_apply`; the `finsum` over the places is the sum
+over the support of `IdeleGroup.localInv K L c`). (NSW VIII §1, the definition before (8.1.10).) -/
+-- blueprint: thm:abhn
+theorem IdeleGroup.sum_localInv [IsGlobalField K] [FiniteDimensional K L] [IsGalois K L]
+    (c : groupCohomology (IdeleGroup.galRep K L) 2) :
+    (IdeleGroup.localInv K L c).sum (fun _ q ↦ q) = (IdeleGroup.inv K L c : QModZ) := by
+  rw [IdeleGroup.coe_inv_apply]
+  exact (finsum_eq_sum_of_support_subset (IdeleGroup.localInv K L c)
+    (Finsupp.fun_support_eq _).subset).symm
+
+/-- **The Hasse principle on a finite layer, in local invariants**: for `L / K` finite Galois, a
+class of `H²(G, Lˣ)` is determined by the local invariants of its image in `H²(G, J_L)`.
+`H²(G, Lˣ) → H²(G, J_L)` is injective (the Brauer sequence,
+`IdeleClassGroup.groupCohomologyTwo_exact`), and a class of `H²(G, J_L)` is determined by its
+local invariants (`IdeleGroup.eq_of_forall_inv_localComponent_eq`). (NSW (8.1.17): injectivity of
+`Br(k) → ⊕_𝔭 Br(k_𝔭)`, on a finite layer.) -/
+-- blueprint: thm:abhn
+theorem localInv_map_units_injective [IsGlobalField K] [IsGlobalField L] [FiniteDimensional K L]
+    [IsGalois K L] :
+    Function.Injective (IdeleGroup.localInv K L ∘
+      ((groupCohomology.functor ℤ Gal(L/K) 2).map (IdeleClassGroup.shortComplex K L).f).hom) :=
+  Function.Injective.comp
+    (fun _ _ h ↦ IdeleGroup.eq_of_forall_inv_localComponent_eq (DFunLike.congr_fun h))
+    ((ModuleCat.mono_iff_injective _).1 (IdeleClassGroup.groupCohomologyTwo_exact K L).1)
+
+variable {K L} in
+/-- **The reciprocity law on a finite layer, in local invariants**: for `L / K` finite Galois and
+`x ∈ H²(G, Lˣ)`, the local invariants of `x` sum to zero (`IdeleGroup.sum_localInv` and the
+reciprocity law `IsGlobalField.inv_map_units_eq_zero`). (NSW (8.1.15), "without the assumption of
+`K|k` being cyclic"; the composite `Br(k) → ⊕_𝔭 Br(k_𝔭) → ℚ/ℤ` of (8.1.17) on a finite layer.) -/
+-- blueprint: thm:abhn
+theorem sum_localInv_map_units [IsGlobalField K] [IsGlobalField L] [FiniteDimensional K L]
+    [IsGalois K L] (x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) :
+    (IdeleGroup.localInv K L (((groupCohomology.functor ℤ Gal(L/K) 2).map
+      (IdeleClassGroup.shortComplex K L).f).hom x)).sum (fun _ q ↦ q) = 0 := by
+  refine (IdeleGroup.sum_localInv _).trans ?_
+  rw [inv_map_units_eq_zero K L x, ZeroMemClass.coe_zero]
+
+variable {K} in
+/-- **Exactness in the middle on a finite layer, in local invariants**: for `L / K` finite Galois,
+a finitely supported family `y ∈ ⊕_v ℚ/ℤ` with `y_v ∈ (1/[L_w : K_v])ℤ/ℤ` at the places `v` of its
+support and `∑_v y_v = 0` is the family of local invariants of a class `x ∈ H²(G, Lˣ)`. Some
+`c ∈ H²(G, J_L)` has local invariants `y` (`IdeleGroup.exists_forall_inv_localComponent_eq`), so
+`inv_{L/K}(c) = ∑_v y_v = 0` (`IdeleGroup.sum_localInv`) and `c` comes from `H²(G, Lˣ)`
+(`IdeleGroup.mem_range_of_inv_eq_zero`). (NSW (8.1.16) on a finite layer.) -/
+-- blueprint: thm:abhn
+theorem exists_localInv_map_units_eq [IsGlobalField K] [IsGlobalField L] [FiniteDimensional K L]
+    [IsGalois K L] (y : Place K →₀ QModZ)
+    (hy : ∀ v ∈ y.support,
+      y v ∈ cyclicTarget (Module.finrank v.completion (Place.over L v).completion))
+    (hsum : y.sum (fun _ q ↦ q) = 0) :
+    ∃ x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2,
+      IdeleGroup.localInv K L (((groupCohomology.functor ℤ Gal(L/K) 2).map
+        (IdeleClassGroup.shortComplex K L).f).hom x) = y := by
+  -- a class `c ∈ H²(G, J_L)` with local invariants `y`
+  obtain ⟨c, hc⟩ := IdeleGroup.exists_forall_inv_localComponent_eq (L := L) y.support y
+    (fun v hv ↦ Finsupp.notMem_support_iff.1 hv) hy
+  have hcy : IdeleGroup.localInv K L c = y := Finsupp.ext hc
+  -- `inv_{L/K}(c) = ∑_v y_v = 0`, so `c` comes from `H²(G, Lˣ)`
+  obtain ⟨x, hx⟩ := IdeleGroup.mem_range_of_inv_eq_zero (c := c) (Subtype.ext (by
+    rw [← IdeleGroup.sum_localInv, hcy, hsum, ZeroMemClass.coe_zero]))
+  exact ⟨x, (congrArg _ hx).trans hcy⟩
+
+/-- **Inflation preserves the local invariants of a global class**, as a family: for
+`K ⊆ L ⊆ L'` with `L / K`, `L' / K` finite Galois, `x ∈ H²(Gal(L/K), Lˣ)` and its inflation to
+`L'` have the same local invariants (`inv_localComponent_galoisUnitsMap_inf`, place by place).
+(NSW (8.1.10).) -/
+-- blueprint: thm:abhn
+theorem localInv_galoisUnitsMap_inf (K L L' : Type) [Field K] [Field L] [Field L']
+    [Algebra K L] [Algebra L L'] [Algebra K L'] [IsScalarTower K L L'] [IsGlobalField K]
+    [IsGlobalField L] [IsGlobalField L'] [FiniteDimensional K L] [IsGalois K L]
+    [FiniteDimensional K L'] [IsGalois K L'] [FiniteDimensional L L']
+    (x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) :
+    IdeleGroup.localInv K L' (((groupCohomology.functor ℤ Gal(L'/K) 2).map
+        (IdeleClassGroup.shortComplex K L').f).hom
+          ((groupCohomology.galoisUnitsMap K K L L' 2).hom x)) =
+      IdeleGroup.localInv K L (((groupCohomology.functor ℤ Gal(L/K) 2).map
+        (IdeleClassGroup.shortComplex K L).f).hom x) :=
+  Finsupp.ext fun v ↦ inv_localComponent_galoisUnitsMap_inf K L L' x v
+
+/-- **The local invariants on a layer of `Br(K)`**: on the layer `H²(G_K/U, C_K^U)` of CFT_clean's
+finite layer system (whose colimit is `Br(K) = tateProfinite (unitsRep K) 2`), `x ↦ (inv_v(x_v))_v`,
+with `x` read in `H²(Gal(F_U/K), F_Uˣ)` through local-cft's layer bridge
+`SeparableClosure.quotientCohH2UnitsIso` and `x_v` the local components of its image in
+`H²(Gal(F_U/K), J_{F_U})` (`IdeleGroup.localInv`). (NSW (8.1.17), the map `Br(k) → ⊕_𝔭 Br(k_𝔭)`
+on the layer `F_U`, followed by the local invariants; the analogue of local-cft's
+`LocalField.brauerLayerInv`.) -/
+-- blueprint: thm:abhn
+def brauerLayerLocalInv [IsGlobalField K] (U : OpenNormalSubgroup Gal(SeparableClosure K/K)) :
+    groupCohomology (Rep.quotientToInvariants (SeparableClosure.unitsRep K)
+      (U : Subgroup Gal(SeparableClosure K/K))) 2 →ₗ[ℤ] (Place K →₀ QModZ) :=
+  haveI : FiniteDimensional K
+      (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+    SeparableClosure.finiteDimensional_fixedField K U.toOpenSubgroup
+  haveI := SeparableClosure.isGalois_fixedField K U
+  haveI : IsGlobalField
+      (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+    IsGlobalField.of_finiteDimensional K _
+  IdeleGroup.localInv K _ ∘ₗ
+    ((groupCohomology.functor ℤ _ 2).map (IdeleClassGroup.shortComplex K _).f).hom ∘ₗ
+      (SeparableClosure.quotientCohH2UnitsIso K U).hom.hom
+
+variable {K} in
+/-- Unfolding `IsGlobalField.brauerLayerLocalInv`: its value at a place `v` is the local invariant
+`inv_v(x_v)`. (NSW (8.1.17).) -/
+-- blueprint: thm:abhn
+theorem brauerLayerLocalInv_apply [IsGlobalField K]
+    (U : OpenNormalSubgroup Gal(SeparableClosure K/K))
+    (x : groupCohomology (Rep.quotientToInvariants (SeparableClosure.unitsRep K)
+      (U : Subgroup Gal(SeparableClosure K/K))) 2) (v : Place K) :
+    haveI : FiniteDimensional K
+        (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+      SeparableClosure.finiteDimensional_fixedField K U.toOpenSubgroup
+    haveI := SeparableClosure.isGalois_fixedField K U
+    haveI : IsGlobalField
+        (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+      IsGlobalField.of_finiteDimensional K _
+    brauerLayerLocalInv K U x v =
+      (Place.inv v (Place.over _ v)
+        ((IdeleGroup.localComponent K _ v (Place.over _ v)).hom
+          (((groupCohomology.functor ℤ _ 2).map (IdeleClassGroup.shortComplex K _).f).hom
+            ((SeparableClosure.quotientCohH2UnitsIso K U).hom.hom x))) : QModZ) :=
+  rfl
+
+variable {K} in
+/-- **The layer local invariants are compatible with the inflations of the colimit system**:
+local-cft's layer bridge carries CFT_clean's finite-layer inflation to the Galois-cohomology
+inflation (`SeparableClosure.quotientCohH2UnitsIso_inflationMap`), which preserves the local
+invariants (`localInv_galoisUnitsMap_inf`). (NSW (8.1.10).) -/
+-- blueprint: thm:abhn
+theorem brauerLayerLocalInv_inflationMap [IsGlobalField K]
+    {U V : OpenNormalSubgroup Gal(SeparableClosure K/K)}
+    (h : (V : Subgroup Gal(SeparableClosure K/K)) ≤ U)
+    (x : groupCohomology (Rep.quotientToInvariants (SeparableClosure.unitsRep K)
+      (U : Subgroup Gal(SeparableClosure K/K))) 2) :
+    brauerLayerLocalInv K V ((ContinuousCohomology.inflationMap h 2).hom x) =
+      brauerLayerLocalInv K U x := by
+  have : FiniteDimensional K
+      (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+    SeparableClosure.finiteDimensional_fixedField K U.toOpenSubgroup
+  have : FiniteDimensional K
+      (IntermediateField.fixedField (V : Subgroup Gal(SeparableClosure K/K))) :=
+    SeparableClosure.finiteDimensional_fixedField K V.toOpenSubgroup
+  have := SeparableClosure.isGalois_fixedField K U
+  have := SeparableClosure.isGalois_fixedField K V
+  have : IsGlobalField (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+    IsGlobalField.of_finiteDimensional K _
+  have : IsGlobalField (IntermediateField.fixedField (V : Subgroup Gal(SeparableClosure K/K))) :=
+    IsGlobalField.of_finiteDimensional K _
+  -- the tower `K ⊆ F_U ⊆ F_V` (algebra maps: inclusions into `Kˢᵉᵖ`)
+  let := SeparableClosure.fixedFieldAlgebra K h
+  have : IsScalarTower K (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+      (IntermediateField.fixedField (V : Subgroup Gal(SeparableClosure K/K))) :=
+    .of_algebraMap_eq fun _ ↦ rfl
+  have := (SeparableClosure.isGalois_fixedField_of_normal K U.toOpenSubgroup V.toOpenSubgroup h).1
+  exact (congrArg (fun z ↦ IdeleGroup.localInv K
+    (IntermediateField.fixedField (V : Subgroup Gal(SeparableClosure K/K)))
+    (((groupCohomology.functor ℤ _ 2).map (IdeleClassGroup.shortComplex K _).f).hom z))
+    (SeparableClosure.quotientCohH2UnitsIso_inflationMap K h x)).trans
+    (localInv_galoisUnitsMap_inf K _ _ _)
+
+/-- The layer local invariant maps `IsGlobalField.brauerLayerLocalInv` as a cocone on CFT_clean's
+finite layer system, with vertex `⊕_v ℚ/ℤ = Place K →₀ ℚ/ℤ`. (NSW (8.1.17).) -/
+-- blueprint: thm:abhn
+def brauerLocalInvCocone [IsGlobalField K] :
+    Cocone (ContinuousCohomology.finiteLayerSystem (SeparableClosure.unitsRep K) 2) where
+  pt := ModuleCat.of ℤ (Place K →₀ QModZ)
+  ι :=
+    { app U := ModuleCat.ofHom (brauerLayerLocalInv K U.unop)
+      naturality U V f := by
+        ext x
+        exact brauerLayerLocalInv_inflationMap _ x }
+
+/-- **The localisation map of the Brauer group, in local invariants**:
+`Br(K) → ⊕_v Br(K_v) → ⊕_v ℚ/ℤ`, the colimit of the layer maps `brauerLayerLocalInv`
+(`Br(K) = tateProfinite (unitsRep K) 2` is the colimit of CFT_clean's finite layer system along
+inflation). (NSW (8.1.17), the map `Br(k) → ⊕_𝔭 Br(k_𝔭)`, each `Br(k_𝔭)` embedded in `ℚ/ℤ` by
+`inv_𝔭`; the analogue of local-cft's `LocalField.brauerInv`.) -/
+-- blueprint: thm:abhn
+def brauerLocalInv [IsGlobalField K] :
+    ContinuousCohomology.tateProfinite (SeparableClosure.unitsRep K) 2 ⟶
+      ModuleCat.of ℤ (Place K →₀ QModZ) :=
+  eqToHom (ContinuousCohomology.tateProfinite_of_pos (SeparableClosure.unitsRep K) 2
+      (by decide)) ≫
+    colimit.desc _ (brauerLocalInvCocone K)
+
+variable {K} in
+/-- On the image of the layer `U`, `IsGlobalField.brauerLocalInv` is the layer map
+`brauerLayerLocalInv`. (NSW (8.1.17).) -/
+-- blueprint: thm:abhn
+theorem brauerLocalInv_apply_layer [IsGlobalField K]
+    (U : OpenNormalSubgroup Gal(SeparableClosure K/K))
+    (x : groupCohomology (Rep.quotientToInvariants (SeparableClosure.unitsRep K)
+      (U : Subgroup Gal(SeparableClosure K/K))) 2) :
+    (brauerLocalInv K).hom
+        ((colimit.ι (ContinuousCohomology.finiteLayerSystem (SeparableClosure.unitsRep K) 2)
+            (Opposite.op U) ≫
+          eqToHom (ContinuousCohomology.tateProfinite_of_pos _ 2 (by decide)).symm).hom x) =
+      brauerLayerLocalInv K U x := by
+  have h : ∀ z, (eqToHom (ContinuousCohomology.tateProfinite_of_pos
+      (SeparableClosure.unitsRep K) 2 (by decide))).hom
+      ((eqToHom (ContinuousCohomology.tateProfinite_of_pos _ 2 (by decide)).symm).hom z) = z :=
+    fun z ↦ by
+      rw [← ModuleCat.comp_apply, eqToHom_trans]
+      rfl
+  exact (congrArg (colimit.desc _ (brauerLocalInvCocone K)).hom (h _)).trans
+    (colimit.ι_desc_apply (brauerLocalInvCocone K) (Opposite.op U) x)
+
+variable {K} in
+/-- **The Hasse principle on a layer of `Br(K)`**: the layer map `brauerLayerLocalInv` is
+injective, the layer bridge being an isomorphism (`localInv_map_units_injective`). (NSW
+(8.1.17).) -/
+-- blueprint: thm:abhn
+theorem brauerLayerLocalInv_injective [IsGlobalField K]
+    (U : OpenNormalSubgroup Gal(SeparableClosure K/K)) :
+    Function.Injective (brauerLayerLocalInv K U) := by
+  have : FiniteDimensional K
+      (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+    SeparableClosure.finiteDimensional_fixedField K U.toOpenSubgroup
+  have := SeparableClosure.isGalois_fixedField K U
+  have : IsGlobalField (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+    IsGlobalField.of_finiteDimensional K _
+  exact (localInv_map_units_injective K _).comp
+    ((ModuleCat.mono_iff_injective (SeparableClosure.quotientCohH2UnitsIso K U).hom).1
+      inferInstance)
+
+/-- **The Hasse principle for `Br(K)`**: the localisation map `Br(K) → ⊕_v Br(K_v)` is injective.
+Every Brauer class comes from a layer (CFT_clean's
+`TateCohomology.tateProfiniteι_jointly_surjective`), on which the localisation map is injective
+(`brauerLayerLocalInv_injective`). (NSW (8.1.17).) -/
+-- blueprint: thm:abhn
+theorem brauerLocalInv_injective [IsGlobalField K] : Function.Injective (brauerLocalInv K).hom := by
+  rw [injective_iff_map_eq_zero]
+  intro x hx
+  obtain ⟨U, y, rfl⟩ := TateCohomology.tateProfiniteι_jointly_surjective
+    (SeparableClosure.unitsRep K) 2 (by decide) x
+  have hy : brauerLayerLocalInv K U y = 0 := (brauerLocalInv_apply_layer U y).symm.trans hx
+  rw [(injective_iff_map_eq_zero _).1 (brauerLayerLocalInv_injective U) y hy, map_zero]
+
+variable {K} in
+/-- **The reciprocity law on a layer of `Br(K)`**: the local invariants of a class of the layer
+`U` sum to zero (`sum_localInv_map_units`). (NSW (8.1.15), (8.1.17).) -/
+-- blueprint: thm:abhn
+theorem sum_brauerLayerLocalInv [IsGlobalField K]
+    (U : OpenNormalSubgroup Gal(SeparableClosure K/K))
+    (x : groupCohomology (Rep.quotientToInvariants (SeparableClosure.unitsRep K)
+      (U : Subgroup Gal(SeparableClosure K/K))) 2) :
+    (brauerLayerLocalInv K U x).sum (fun _ q ↦ q) = 0 := by
+  have : FiniteDimensional K
+      (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+    SeparableClosure.finiteDimensional_fixedField K U.toOpenSubgroup
+  have := SeparableClosure.isGalois_fixedField K U
+  have : IsGlobalField (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+    IsGlobalField.of_finiteDimensional K _
+  exact sum_localInv_map_units _
+
+variable {K} in
+/-- **The reciprocity law for `Br(K)`**: the local invariants of a Brauer class sum to zero. Every
+Brauer class comes from a layer (CFT_clean's `TateCohomology.tateProfiniteι_jointly_surjective`),
+where this is `sum_brauerLayerLocalInv`. (NSW (8.1.17).) -/
+-- blueprint: thm:abhn
+theorem sum_brauerLocalInv [IsGlobalField K]
+    (x : ContinuousCohomology.tateProfinite (SeparableClosure.unitsRep K) 2) :
+    ((brauerLocalInv K).hom x).sum (fun _ q ↦ q) = 0 := by
+  obtain ⟨U, y, rfl⟩ := TateCohomology.tateProfiniteι_jointly_surjective
+    (SeparableClosure.unitsRep K) 2 (by decide) x
+  exact (congrArg (fun z : Place K →₀ QModZ ↦ z.sum (fun _ q ↦ q))
+    (brauerLocalInv_apply_layer U y)).trans (sum_brauerLayerLocalInv U y)
+
+variable {K} in
+/-- **Exactness of `Br(K) → ⊕_v Br(K_v) → ℚ/ℤ` in the middle**: a finitely supported family
+`y ∈ ⊕_v ℚ/ℤ` with `2 y_v = 0` at the real places, `y_v = 0` at the complex places and
+`∑_v y_v = 0` is the family of local invariants of a Brauer class. Let `m > 0` kill every `y_v`
+(`ℚ/ℤ` is torsion). A finite cyclic `M / K` with `m ∣ [M_u : K_v]` at the finite places `v` of the
+support of `y`, in which the real places of the support become complex
+(`exists_isCyclic_forall_dvd_localDegree`, NSW (8.1.9)), is the fixed field `F_U` of an open
+normal `U ⊴ G_K` (`SeparableClosure.exists_openNormalSubgroup_coe_eq`), and
+`y_v ∈ (1/[M_u : K_v])ℤ/ℤ` at the places `v` of the support (`[M_u : K_v] = 2` at the real ones,
+`Place.localDegree_inr_eq_two_of_isRamified`), so `y` is the family of local invariants of a class
+of `H²(Gal(F_U/K), F_Uˣ)` (`exists_localInv_map_units_eq`, NSW (8.1.16)). (NSW (8.1.17).) -/
+-- blueprint: thm:abhn
+theorem mem_range_brauerLocalInv [IsGlobalField K] (y : Place K →₀ QModZ)
+    (hy : ∀ v : NumberField.InfinitePlace K,
+      (v.IsReal → 2 • y (Sum.inr v) = 0) ∧ (v.IsComplex → y (Sum.inr v) = 0))
+    (hsum : y.sum (fun _ q ↦ q) = 0) :
+    y ∈ LinearMap.range (brauerLocalInv K).hom := by
+  classical
+  -- a common multiple `m` of the orders of the `y_v`: `ℚ/ℤ` is torsion
+  have hord (q : QModZ) : ∃ n : ℕ, 0 < n ∧ n • q = 0 := by
+    induction q using QuotientAddGroup.induction_on with
+    | H r =>
+      refine ⟨r.den, r.den_pos, ?_⟩
+      rw [← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff, nsmul_eq_mul,
+        Rat.den_mul_eq_num]
+      exact AddSubgroup.intCast_mem_zmultiples_one r.num
+  choose n hn hny using fun v ↦ hord (y v)
+  obtain ⟨m, hm, hmy⟩ : ∃ m : ℕ, 0 < m ∧ ∀ v, m • y v = 0 := by
+    refine ⟨∏ v ∈ y.support, n v, Finset.prod_pos fun v _ ↦ hn v, fun v ↦ ?_⟩
+    by_cases hv : v ∈ y.support
+    · obtain ⟨k, hk⟩ := Finset.dvd_prod_of_mem n hv
+      rw [hk, mul_nsmul, hny, nsmul_zero]
+    · rw [Finsupp.notMem_support_iff.1 hv, nsmul_zero]
+  -- a finite cyclic `M / K` with `m ∣ [M_u : K_v]` at the finite places of the support, in which
+  -- the real places of the support become complex (NSW (8.1.9))
+  obtain ⟨M, hMfd, hMgal, -, hfin, hinf⟩ := exists_isCyclic_forall_dvd_localDegree K y.support m hm
+  -- `M = F_U` for an open normal `U ⊴ G_K`
+  obtain ⟨U, hU⟩ := SeparableClosure.exists_openNormalSubgroup_coe_eq K M
+  have hUM : IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)) = M := by
+    rw [hU]
+    exact InfiniteGalois.fixedField_fixingSubgroup M
+  subst hUM
+  have : IsGlobalField (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+    IsGlobalField.of_finiteDimensional K _
+  -- `y_v ∈ (1/[M_u : K_v])ℤ/ℤ` at the places `v` of the support
+  have hloc : ∀ v ∈ y.support, y v ∈ cyclicTarget (Module.finrank v.completion
+      (Place.over (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+        v).completion) := by
+    intro v hv
+    obtain ⟨v₀, hv₀⟩ | ⟨v₀, hv₀⟩ : (∃ v₀, v = Sum.inl v₀) ∨ (∃ v₀, v = Sum.inr v₀) := by
+      rcases v with v₀ | v₀
+      exacts [.inl ⟨v₀, rfl⟩, .inr ⟨v₀, rfl⟩]
+    · -- finite places: `y_v ∈ (1/m)ℤ/ℤ` and `m ∣ [M_u : K_v]`
+      have h := hfin v₀ (hv₀ ▸ hv) (Place.over (IntermediateField.fixedField
+        (U : Subgroup Gal(SeparableClosure K/K))) v) ((Place.liesOver_over v).comap_eq.trans hv₀)
+      rw [Place.localDegree_eq_finrank _ v] at h
+      exact cyclicTarget_dvd_le h Module.finrank_pos.ne'
+        (mem_cyclicTarget_of_nsmul_eq_zero hm.ne' (hmy _))
+    · -- infinite places: `v` is real, `y_v ∈ (1/2)ℤ/ℤ` and the places over `v` are complex
+      have hreal : v₀.IsReal := v₀.isReal_or_isComplex.resolve_right fun hc ↦
+        Finsupp.mem_support_iff.1 hv (by rw [hv₀]; exact (hy v₀).2 hc)
+      have hcomap := (Place.liesOver_over (L := IntermediateField.fixedField
+        (U : Subgroup Gal(SeparableClosure K/K))) v).comap_eq
+      obtain ⟨w, hw⟩ : ∃ w : NumberField.InfinitePlace (IntermediateField.fixedField
+          (U : Subgroup Gal(SeparableClosure K/K))),
+          Place.over (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) v =
+            .inr w := by
+        rcases hw : Place.over (IntermediateField.fixedField
+            (U : Subgroup Gal(SeparableClosure K/K))) v with w | w
+        · rw [hw, hv₀] at hcomap
+          exact (Sum.inl_ne_inr hcomap).elim
+        · exact ⟨w, rfl⟩
+      rw [hw, hv₀] at hcomap
+      have hwv : w.comap (algebraMap K _) = v₀ := Sum.inr_injective hcomap
+      have hram : w.IsRamified K := NumberField.InfinitePlace.isRamified_iff.2
+        ⟨hinf v₀ (hv₀ ▸ hv) hreal w hwv, hwv ▸ hreal⟩
+      rw [← Place.localDegree_eq_finrank _ v, hw, Place.localDegree_inr_eq_two_of_isRamified hram,
+        hv₀]
+      exact mem_cyclicTarget_of_nsmul_eq_zero two_ne_zero ((hy v₀).1 hreal)
+  -- a class of `H²(Gal(F_U/K), F_Uˣ)` with local invariants `y` (NSW (8.1.16))
+  obtain ⟨x, hx⟩ := exists_localInv_map_units_eq
+    (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) y hloc hsum
+  refine ⟨(colimit.ι (ContinuousCohomology.finiteLayerSystem (SeparableClosure.unitsRep K) 2)
+      (Opposite.op U) ≫ eqToHom (ContinuousCohomology.tateProfinite_of_pos _ 2
+        (by decide)).symm).hom ((SeparableClosure.quotientCohH2UnitsIso K U).inv.hom x), ?_⟩
+  refine (brauerLocalInv_apply_layer U _).trans ?_
+  exact (congrArg (fun z ↦ IdeleGroup.localInv K _ (((groupCohomology.functor ℤ _ 2).map
+    (IdeleClassGroup.shortComplex K _).f).hom z))
+      (Iso.inv_hom_id_apply (SeparableClosure.quotientCohH2UnitsIso K U) x)).trans hx
+
 /-- **Albert–Brauer–Hasse–Noether**: `0 → Br(K) → ⊕_v Br(K_v) → ℚ/ℤ → 0` is exact. Here
 `Br(K) = Ĥ²(G_K, (Kˢᵉᵖ)ˣ)`, `Br(K_v)` is identified with `ℚ/ℤ`, `(1/2)ℤ/ℤ`, `0` (finite, real,
 complex `v`) by the local invariant maps, and the localisation map `loc` is pinned by its values
-`inv_v(c_v)` on the classes coming from the finite layers `H²(Gal(F_U/K), F_Uˣ)`. (NSW (8.1.17).) -/
+`inv_v(c_v)` on the classes coming from the finite layers `H²(Gal(F_U/K), F_Uˣ)`. (NSW (8.1.17).)
+
+`loc` is `brauerLocalInv`, the colimit along inflation of the layer maps
+`x ↦ (inv_v(x_v))_v` (`brauerLayerLocalInv`; inflation preserves local invariants, NSW (8.1.10)),
+so the pin holds by construction. Every Brauer class comes from a layer, so injectivity is the
+Hasse principle on a layer (`brauerLocalInv_injective`) and the vanishing of the sum is the
+reciprocity law on a layer (`sum_brauerLocalInv`, NSW (8.1.15)). A family in the kernel of the
+sum, subject to the archimedean conditions, is realised on a cyclic layer with large local
+degrees (NSW (8.1.9)) by the exactness of that layer's sequence (`mem_range_brauerLocalInv`, NSW
+(8.1.16)). Deviation from NSW: the surjectivity of `⊕_v Br(K_v) → ℚ/ℤ` (immediate from one finite
+place) is not part of the statement. -/
 -- blueprint: thm:abhn
 theorem brauerGroup_exact [IsGlobalField K] :
     ∃ loc : ContinuousCohomology.tateProfinite (SeparableClosure.unitsRep K) 2 →+
@@ -428,7 +866,11 @@ theorem brauerGroup_exact [IsGlobalField K] :
             ((IdeleGroup.localComponent K _ v (Place.over _ v)).hom
               (((groupCohomology.functor ℤ _ 2).map (IdeleClassGroup.shortComplex K _).f).hom
                 ((SeparableClosure.quotientCohH2UnitsIso K U).hom.hom c))) : QModZ) :=
-  sorry
+  ⟨(brauerLocalInv K).hom.toAddMonoidHom, brauerLocalInv_injective K, sum_brauerLocalInv,
+    fun y hy hsum ↦ by
+      obtain ⟨x, hx⟩ := mem_range_brauerLocalInv y hy hsum
+      exact ⟨x, hx⟩,
+    fun U c v ↦ DFunLike.congr_fun (brauerLocalInv_apply_layer U c) v⟩
 
 /-- **Exactness of `Ĥ⁻¹(G, C) → Ĥ⁰(G, A) → Ĥ⁰(G, B)` at `Ĥ⁰(G, A)` when `Ĥ⁻¹(G, C) = 0`**, on
 elements: for a short exact sequence `0 → A → B → C → 0` of representations of a finite group `G`

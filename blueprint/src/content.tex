@@ -6210,7 +6210,17 @@ diagram after it.)
   IsGlobalField.IdeleGroup.exists_forall_inv_localComponent_eq,
   IsGlobalField.IdeleGroup.mem_range_of_inv_eq_zero_of_isCyclic,
   IsGlobalField.IdeleGroup.exists_isCyclic_forall_localDegree_dvd,
-  IsGlobalField.IdeleGroup.mem_range_of_inv_eq_zero}
+  IsGlobalField.IdeleGroup.mem_range_of_inv_eq_zero,
+  IsGlobalField.IdeleGroup.localInv, IsGlobalField.IdeleGroup.localInv_apply,
+  IsGlobalField.IdeleGroup.sum_localInv, IsGlobalField.localInv_map_units_injective,
+  IsGlobalField.sum_localInv_map_units, IsGlobalField.exists_localInv_map_units_eq,
+  IsGlobalField.localInv_galoisUnitsMap_inf, IsGlobalField.brauerLayerLocalInv,
+  IsGlobalField.brauerLayerLocalInv_apply, IsGlobalField.brauerLayerLocalInv_inflationMap,
+  IsGlobalField.brauerLocalInvCocone, IsGlobalField.brauerLocalInv, IsGlobalField.brauerLocalInv_apply_layer,
+  IsGlobalField.brauerLayerLocalInv_injective, IsGlobalField.brauerLocalInv_injective,
+  IsGlobalField.sum_brauerLayerLocalInv, IsGlobalField.sum_brauerLocalInv,
+  IsGlobalField.mem_range_brauerLocalInv}
+\leanok
 \uses{thm:global-brauer-injects-local, thm:sum-inv-zero, thm:sum-local-inv-surjective, thm:brauer-split-cyclic,
   def:local-inv, thm:arch-brauer, def:place-inv}
 For $L/K$ finite Galois,
@@ -6228,13 +6238,24 @@ On the way, for $L/K$ finite Galois:
   \item for $c\in H^2(G,J_L)$ there is a finite cyclic $M/K$ with $[L_w:K_v]\mid[M_u:K_v]$ at every
     place $u$ of $M$ over a place $v$ with $c_v\ne0$;
   \item a class $c\in H^2(G,J_L)$ with $\inv_{L/K}(c)=0$ comes from $H^2(G,L^\times)$, first for cyclic
-    $L/K$ (NSW (8.1.15)), then for every finite Galois $L/K$ (NSW (8.1.16) on a finite layer).
+    $L/K$ (NSW (8.1.15)), then for every finite Galois $L/K$ (NSW (8.1.16) on a finite layer);
+  \item in local invariants (\texttt{IdeleGroup.localInv}: $c\mapsto(\inv_v(c_v))_v\in\bigoplus_v\QZ$, whose
+    sum is $\inv_{L/K}(c)$): a class of $H^2(G,L^\times)$ is determined by its local invariants, they sum
+    to zero, every finitely supported family $(y_v)_v$ with $y_v\in\cyc{[L_w:K_v]}$ and $\sum_vy_v=0$
+    is the family of local invariants of a class of $H^2(G,L^\times)$, and inflation preserves them
+    (NSW (8.1.10));
+  \item in the limit, the localisation map $\Br(K)\to\bigoplus_v\QZ$ (\texttt{brauerLocalInv}) is the
+    colimit of the layer maps $x\mapsto(\inv_v(x_v))_v$ (\texttt{brauerLayerLocalInv}) on the layers
+    $H^2(G_K/U,(\Ksep)^{\times U})$, read as $H^2(\Gal(F_U/K),F_U^\times)$: it is injective, its values
+    sum to zero, and every finitely supported $(y_v)_v$ with $2y_v=0$ at the real places, $y_v=0$ at the
+    complex places and $\sum_vy_v=0$ is a value.
 \end{itemize}
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{def:global-inv-cyclic, def:brauer-ses, thm:idele-h2-local-brauer, def:sum-local-inv,
   thm:cyclotomic-local-degrees, thm:sum-inv-zero-rat, thm:local-components-inf-res, thm:place-inv-inf-res,
-  def:approximation-mathlib, thm:finite-ext-global}
+  def:approximation-mathlib, thm:finite-ext-global, def:units-layer-bridge, def:absolute-galois}
 Injectivity: Theorem~\ref{thm:global-brauer-injects-local}. Exactness in the middle for cyclic layers:
 $\ker(\inv)/\mathrm{im}$ injects into $\ker(\mathtt{invOfIsCyclic})=0$; in general pass to a cyclic
 splitting field (Theorem~\ref{thm:brauer-split-cyclic}) and to the limit.
@@ -6266,6 +6287,26 @@ let $c\in H^2(G,J_L)$ with $\inv_{L/K}(c)=0$.
     for $N/L$ and inflation--restriction for units). The image of $\gamma$ in $H^2(G,J_L)$ has the local
     invariants of $c$, hence is $c$.
 \end{itemize}
+
+\emph{In Lean, the limit} (task gcft-280). $\Br(K)$ is the colimit of CFT\_clean's finite layer system
+$U\mapsto H^2(G_K/U,(\Ksep)^{\times U})$ along inflation (Definition~\ref{def:units-layer-bridge}), and the
+localisation map is the colimit of the layer maps $x\mapsto(\inv_v(x_v))_v$, $x$ read in
+$H^2(\Gal(F_U/K),F_U^\times)$ through local-cft's layer bridge, the local components taken in
+$H^2(\Gal(F_U/K),J_{F_U})$ (the pattern of local-cft's $\Br(K_v)\cong\QZ$,
+Definition~\ref{def:local-inv}). They form a cocone: the bridge carries the layer inflation to the
+Galois-cohomology inflation, which preserves the local invariants (NSW (8.1.10);
+Theorem~\ref{thm:sum-inv-zero-rat}), so the pin on the layers holds by construction. Every Brauer class
+comes from a layer, so injectivity is the Hasse principle on a layer (the first half of this proof: a
+class of $H^2(G,L^\times)$ is determined by the local invariants of its image in $H^2(G,J_L)$) and the
+vanishing of the sum is the reciprocity law on a layer (Theorem~\ref{thm:sum-inv-zero}). In the middle,
+let $(y_v)_v$ be finitely supported with $2y_v=0$ at the real places, $y_v=0$ at the complex places
+and $\sum_vy_v=0$, and let $m>0$ kill every $y_v$. Theorem~\ref{thm:cyclotomic-local-degrees} for the
+support $S$ of $y$ and $m$ gives a finite cyclic $M/K$ inside $\Ksep$ with $m\mid[M_u:K_v]$ at the
+finite $v\in S$, in which the real $v\in S$ become complex; $M$ is the fixed field of an open normal
+subgroup of $G_K$ (Definition~\ref{def:absolute-galois}), and $y_v\in\cyc{[M_u:K_v]}$ for every $v\in S$
+($[M_u:K_v]=2$ at the real ones). So $(y_v)_v$ is the family of local invariants of a class of
+$H^2(G,J_M)$, with $\inv_{M/K}=\sum_vy_v=0$ (Definition~\ref{def:sum-local-inv}), which comes from
+$H^2(\Gal(M/K),M^\times)$ by the finite layer; its class in $\Br(K)$ has the local invariants $y$.
 \end{proof}
 
 \begin{theorem}[Hasse's norm theorem]
@@ -6365,14 +6406,19 @@ subextensions; $\GK/U\cong\Gal(F_U/K)$; directed colimits of modules. (local-cft
   groupCohomology.isIso_map_of_mulEquiv, groupCohomology.galoisUnitsMap, groupCohomology.galoisRestrictHom,
   groupCohomology.galoisUnitsMap_comp, groupCohomology.range_galoisUnitsMap_two_eq_ker,
   ModuleCat.hom_apply_eq_of_inv_comp_eq, ContinuousCohomology.tateProfinite,
-  ContinuousCohomology.IsDiscrete, ClassFieldTheory.classInv}
+  ContinuousCohomology.IsDiscrete, ClassFieldTheory.classInv,
+  SeparableClosure.quotientCohH2UnitsIso_inflationMap, ContinuousCohomology.finiteLayerSystem,
+  ContinuousCohomology.inflationMap, ContinuousCohomology.tateProfinite_of_pos,
+  ContinuousCohomology.tateProfiniteι, TateCohomology.tateProfiniteι_jointly_surjective}
 \leanok
 $(\Ksep)^\times$ as a discrete $\GK$-module, its invariants, and the isomorphisms
 $\Hhat^n(U/V,(\Ksep)^{\times V})\cong H^n(\Gal(F_V/F_U),F_V^\times)$ intertwining the layer inflation and
 restriction with the Galois-cohomology change-of-layer maps; degree-two inflation--restriction for units:
 for $K\subseteq F\subseteq E$ with $E/K$ finite Galois and $F/K$ normal, the image of the inflation
 $H^2(\Gal(F/K),F^\times)\to H^2(\Gal(E/K),E^\times)$ is the kernel of the restriction to
-$H^2(\Gal(E/F),E^\times)$ (Hilbert's Satz~90 for $E/F$); profinite Tate cohomology. (local-cft,
+$H^2(\Gal(E/F),E^\times)$ (Hilbert's Satz~90 for $E/F$); profinite Tate cohomology, in positive degrees
+the colimit of the finite layers $H^n(G/U,A^U)$ along inflation, every class coming from a layer; the
+layer bridge carries that inflation to the Galois-cohomology inflation. (local-cft,
 CFT\_clean.)
 \end{definition}
 
