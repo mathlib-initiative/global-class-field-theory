@@ -177,10 +177,18 @@ notes: |
   blueprint-pinned) and `IdeleClassGroup.mem_absValueOne_iff` / two `unusedArguments` in
   `Foundations.IdeleNorm` (pre-existing).
 
-  Validation (branch, before the sync with main): `lake build` OK (11130 jobs, 0 own-module
-  warnings); `#lint only unusedArguments docBlame simpNF explicitVarsOfIff unusedHavesSuffices`:
-  0 findings on the new names (pre-existing ones above); `python3 scripts/blueprint_dag_check.py
-  --lean` OK (1862 \leanok names, axiom-clean); uses walk: 0 real unreachable pairs (the 6
-  aux-cache artifacts and the 3 non-constant names `IsDecompositionField`, `Set.unit`,
-  `Set.unitEquivUnitsInteger` are main's standing FAIL tokens); PDF 107 pages / 0 undefined /
-  197 overfull (= main's count). Gate and merged-tree figures: see the commit messages.
+  Validation. Branch commit `5c8a6ff` (on `main` @ `9ad08ae`): `lake build` OK (11130 jobs, 0
+  own-module warnings); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 30 <= 30,
+  AXIOM SWEEP PASS 3394 decls / 32 sorryAx, 0 strict, pins OK); `#lint only unusedArguments
+  docBlame simpNF explicitVarsOfIff unusedHavesSuffices`: 0 findings on the new names (the
+  pre-existing ones above); `blueprint_dag_check.py --lean` OK (1862 \leanok names); uses walk:
+  0 real unreachable pairs; PDF 107 pages / 0 undefined / 197 overfull (= main's 197).
+  Synced with `main` @ `fd26c04` (gcft-339) by the merge `3981cd1` (conflicts only in the generated
+  SUMMARY.md / .sorry-baseline, regenerated and re-set after lake build, and in
+  upstream-suggestions.md: S88 -> S89, above). Merged tree: `lake build` OK (0 own-module
+  warnings); GLOBAL-CFT GATE PASS (census 28 <= 28 = main's 29 - 1, AXIOM SWEEP PASS 3402 decls /
+  30 sorryAx, 0 strict, soft 3 = main's 9 - 6, pins OK); `blueprint_dag_check.py --lean` OK (1877
+  \leanok names, axiom-clean); whole-blueprint uses walk: 0 real unreachable pairs (its FAIL is
+  main's standing tokens only: the 6 aux-cache artifacts and the 3 non-constant \lean{} names
+  `IsDecompositionField`, `Set.unit`, `Set.unitEquivUnitsInteger`); PDF 108 pages / 0 undefined /
+  196 overfull (= main's 196).
