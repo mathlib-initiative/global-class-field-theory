@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-283-sum-inv-zero-rat
 title: "Ch7 Invariant map: The reciprocity law over ℚ (hard node 6, route of gcft-267)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-261-sum-local-inv
@@ -14,6 +14,20 @@ depends_on:
   - gcft-262-sum-local-inv-inf-res
   - gcft-115-finite-place-local-field
   - gcft-267-sum-inv-zero-assessment
+  - gcft-264-cyclotomic-local-degrees
+  - gcft-179-local-components-inf-res
+  - gcft-143-local-extension-dedekind
+  - gcft-144-local-extension-places
+  - gcft-149-isunramified-compare
+  - gcft-165-idele-invariants
+  - gcft-142-place-action-transitive
+  - gcft-197-place-inv-inf-res
+  - gcft-268-idele-norm-residue
+  - gcft-161-adele-map
+  - gcft-148-decomposition-equiv-local-galois
+  - gcft-106-height-one-to-finite-place
+  - gcft-270-reciprocity-constant-field
+  - gcft-265-brauer-split-cyclic
 summary: >
   Prove `Rat.inv_map_units_eq_zero`: for finite Galois L/ℚ, H²(G, Lˣ) → H²(G, J_L) → (1/n)ℤ/ℤ is
   zero, by the dipole route of gcft-267 (no ramified local symbol is evaluated).
@@ -132,4 +146,174 @@ description: |
 notes: |
   Filed by gcft-267-sum-inv-zero-assessment (2026-11-22) together with the scaffold of
   `Rat.inv_map_units_eq_zero` (anchored to `thm:sum-inv-zero-rat`). Sorry count at filing: 1 in 1
-  declaration(s). No worker session yet.
+  declaration(s).
+
+  Worker sessions 1-4 (2026-11-26 .. 2026-11-27; base main @ 02005da since the merge 6025e8e).
+  Status complete.
+
+  DONE. The one listed sorry is proved, statement untouched (the header of
+  `Rat.inv_map_units_eq_zero` through `:=` is byte-identical to the scaffold's; the body is a term,
+  `Rat.inv_eq_zero_of_nsmul` applied with `m = [L : ℚ]`, which kills every local invariant,
+  `IsGlobalField.finrank_nsmul_inv_localComponent`; docstring: "Hamilton quaternions" -> "the
+  quaternion algebra (-1, -3)"). `#print axioms` of `Rat.inv_map_units_eq_zero` and of all 84 names
+  of the node's `\lean{}` = [propext, Classical.choice, Quot.sound] (`Rep.intHomOfInvariant_comp`:
+  [propext, Quot.sound]), no `sorryAx` at all: the seven pending-upstream declarations of the task
+  text are not reached, and there are 0 open dependency-change proposals, so no reachability trace
+  is needed. Census 71 -> 70 (`InvariantMap.Reciprocity` 5 -> 4; its 4 remaining sorries are the
+  scaffolds of gcft-272, gcft-271, gcft-273, gcft-274). 0 strict sites; soft (`change`/`convert`)
+  in the module 0 -> 1 (see Debt below).
+
+  Route (the blueprint sketch of gcft-267, revised for `ℓ = 2`; no ramified local symbol is
+  evaluated, no dependency change).
+  - Reduction (`Rat.inv_eq_zero_of_nsmul`): induction on the factorisation of `m` with
+    `m • inv_v(x_v) = 0` for all `v`; Bézout splits `x` into classes with `ℓ`-primary local
+    invariants; the prime-power case is `Rat.inv_eq_zero_of_pow_smul`.
+  - Step 1 (`Rat.exists_correction`): a prime `q` with `ℓ` of order exactly `ℓ^k` mod `q`
+    (`Nat.exists_prime_orderOf_eq_pow`, `q ∣ Φ_{ℓ^k}(ℓ)`), `b > 0` prime to `ℓ` with
+    `ℓb ≡ 1 mod q`, the class `(ℓb)‾ ∪ δχ` of `F = ℚ(ζ_q)` itself times the prime-to-`ℓ` part of
+    `[F : ℚ]`, `χ` faithful from the explicit periodicity
+    `groupCohomology.exists_forall_eq_map_intHomOfInvariant_of_isCyclic`. Its invariants are
+    `χ` of the local symbols (`IsGlobalField.char_localSymbol_eq_inv_localComponent_units`,
+    NSW (8.1.11) place by place); away from `q` these are Frobenius values
+    (`IsCyclotomicExtension.Rat.galEquivZMod_frobenius`: the Frobenius of `ℚ(ζ_m)` at `p ∤ m` is
+    `σ_p`, via gcft-150's `thm:frobenius-compare`), at `q` trivial since `ℓb ∈ 1 + qℤ_q` is a
+    local norm (gcft-282's `Padic.mem_range_norm_cyclotomic_iff`, `r = 1`), at `∞` trivial as
+    `ℓb > 0`; so `∑_v inv_v = χ(σ_{ℓb}) = 0`, and its invariant at `ℓ` has order `ℓ^k`.
+    `α = x - c y` (in a common extension `N`) has no invariant at `ℓ`.
+  - Step 2, `ℓ` odd (`Rat.inv_eq_zero_of_odd`): `α` descends to `M = ℚ(ζ_{ℓ^{k+1}})`
+    (`IsGlobalField.exists_inv_eq_of_smul_inv_eq_zero`: the restriction to `M` has trivial
+    local invariants, so it vanishes by gcft-255's Hasse principle, and local-cft's degree-two
+    inflation-restriction `groupCohomology.range_galoisUnitsMap_two_eq_ker` gives the descent;
+    local invariants of inflated / restricted classes by gcft-179 / gcft-197 and gcft-265's
+    `IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_galoisMap_apply`); there
+    `Rat.inv_eq_zero_of_isCyclotomicExtension`: `γ = ā ∪ δχ`, `inv_∞ = 0` gives `a > 0`
+    (gcft-196's archimedean symbol), `inv_ℓ = 0` gives `a ∈ N(ℚ_ℓ(ζ)ˣ)`, i.e. `a = ℓ^j n/d` with
+    `n ≡ d mod ℓ^{k+1}`, so `(a, M/ℚ) = σ_n σ_d⁻¹ = 1`.
+  - Step 2, `ℓ = 2` (`Rat.inv_eq_zero_of_two`; deviations from the sketch of gcft-267, recorded in
+    the blueprint proof and `rem:lean-conventions` F): (a) `Rat.inv_eq_zero_of_forall_ne_eq_zero`,
+    the law for a class with a single local invariant (at `p`, killed by `p^e`): descent to
+    `ℚ(ζ_q)`, `q ∣ Φ_{p^{e+1}}(p)`, whose local degrees above `p` are divisible by `p^{e+1}`
+    (Frobenius congruence), and the odd-case computation there; (b) `Rat.exists_correction_inf`,
+    the quaternion algebra `(-1, -3)` (the class `(-1)‾ ∪ δχ` of `ℚ(ζ_3)`: invariants `1/2` at `3`
+    and `∞`, none at `2`, sum `0`) removes the archimedean invariant WITHOUT creating one at `2`
+    (the Hamilton quaternions `(-1, -1)` of the sketch are ramified at `2`, which would undo Step
+    1); (c) `Rat.inv_eq_zero_of_two_of_inf`: descent to `M = ℚ(ζ_{2^{k+1}})⁺`, the fixed field of
+    `σ_{±1}` (cyclic, Mathlib's `ZMod.isCyclic_units_two_pow_quotient_neg_one`), and
+    `Rat.inv_eq_zero_of_galoisRestrictHom_eq_one_iff`: inflate `ā ∪ δχ` to `F = ℚ(ζ_{2^{k+1}})`
+    (`groupCohomology.galoisUnitsMap_map_intHomOfInvariant`, NSW (1.5.3)), `ψ = χ ∘ res`,
+    `ker ψ = ⟨σ_{-1}⟩`; `(-1)‾ ∪ δψ` has invariants only at `2` (the archimedean decomposition
+    groups are `{1, σ_{-1}}`, `NumberField.InfinitePlace.apply_eq_or_eq_inv_of_mem_stabilizer`), so
+    by (a) `ψ` kills the local symbol of `-1` at `2`, which is `≠ 1`, hence `= σ_{-1}`; `inv_2 = 0`
+    then forces `±a` to be a local norm at `2`, and `ψ((a, F/ℚ)) = ψ(σ_{±1}) = 0`. The norm group
+    of `ℚ_2(ζ_{2^r})⁺` (the `ψ_r(-1) = -1` computation of the sketch) is not needed.
+  The fields are abstract types throughout (`Rat.exists_isCyclotomicExtension_compositum`
+  packages intermediate fields of `ℚˢᵉᵖ` as types): instance search on coerced intermediate fields
+  exhausted the heartbeat budget (as in gcft-265); no `maxHeartbeats` or other option is used.
+
+  New declarations: 83 sorry-free helpers, all axiom-clean, `-- blueprint: thm:sum-inv-zero-rat`,
+  directly above their users, in the node's `\lean{}` (84 names with the main theorem). Session 1
+  (commit 8dbc979): the reduction, Step 1, Step 2 for `ℓ` odd (Frobenius of `ℚ(ζ_m)`, local symbols
+  at `ℚ`'s places, the cup-product formula for units, inflation / restriction of local invariants,
+  the descent lemma, compositum bookkeeping, `ℚ`'s height-one primes); Step 2 for `ℓ = 2` was left as
+  the anchored sorry `Rat.inv_eq_zero_of_two`. Merge 6025e8e (main @ 02005da, gcft-265): the
+  branch's duplicate of main's `IdeleClassGroup.groupCohomologyFunctor_map_shortComplex_f_comp_
+  galoisMap_apply` removed, its three users rewritten. Session 2 (commit 1a6cd9b): Step 2 for
+  `ℓ = 2` (14 helpers), census 71 -> 70; `Rat.localDegree_smul_inv_eq_zero` lost an unused
+  `[IsGlobalField N]` (#lint). Session 3 (commit 5280d1d): soft-debt cleanup, one new
+  helper `Rep.intHomOfInvariant_comp` (the map `m ↦ m • a` of local-cft is natural in the
+  coefficients), verification and bookkeeping. Session 4 (this session): no Lean change —
+  independent re-verification of the committed tree, a second probe of the remaining soft site
+  (Debt below), the S80 clause on that seam, and the commit of this task file (status complete),
+  which session 3 had left uncommitted. Mathlib-shaped facts are recorded as upstream
+  suggestion S80 (`dashboard/upstream-suggestions.md`: Frobenius of `ℚ(ζ_m)`, completions of
+  cyclotomic fields, `Nat.exists_prime_orderOf_eq_pow`; the explicit periodicity a CFT_clean
+  candidate, `Rep.intHomOfInvariant_comp` a local-cft candidate).
+
+  Debt. 0 strict sites, no option, no `erw`. Soft (`change`/`convert`, not strict): the branch had
+  6 sites in `InvariantMap.Reciprocity` (main: 0); session 3 retired 5 —
+  `IsCyclotomicExtension.completion` (`simp only [SetLike.mem_coe, Subalgebra.mem_toSubmodule, h1]`),
+  `IsCyclotomicExtension.Rat.dvd_sub_of_mem_range_norm` / `mem_range_norm_of_dvd_sub_one` /
+  `dvd_add_of_neg_mem_range_norm` (the valuation bound rewritten by `WithZero.exp_nsmul`,
+  `nsmul_eq_mul` instead of `convert … congr 1; simp`; this part was left uncommitted in the worktree
+  by session 2 and verified and committed in session 3), and
+  `IsGlobalField.IdeleClassGroup.map_shortComplex_f_map_intHomOfInvariant` (through the new
+  `Rep.intHomOfInvariant_comp`, a rewrite proof). One `change` remains, in
+  `groupCohomology.galoisUnitsMap_map_intHomOfInvariant`: it restates the coefficient identity
+  `ofMul (algebraMap (1 • a)) = 1 • b` whose target contains local-cft's `galoisUnitsMap`
+  coefficient map `Rep.ofHom {toLinearMap := (Units.map (algebraMap M N)).toAdditive.toIntLinearMap}`,
+  which is type-incorrect at instance transparency (`Additive Mˣ` vs `↑(Rep.ofAlgebraAutOnUnits K M)`),
+  so `rw` fails on the motive and `Rep.hom_ofHom` / `Rep.resMap_hom_apply` do not fire under `simp`
+  (probed in session 3; a rewrite proof would need apply lemmas for that coefficient map in local-cft).
+  Re-probed in session 4 (scratch files only, statement and proof untouched), with the cause now
+  pinned down in the elaborated term of local-cft's `galoisUnitsMap`: its `groupCohomology.map`
+  carries the implicit target `B := Rep.of (Representation.ofMulDistribMulAction Gal(N/L) Nˣ)` (the
+  unfolded `Rep.ofAlgebraAutOnUnits L N`, inferred from the anonymous `Rep.ofHom` coefficient, whose
+  source carrier is `Additive Mˣ`; `A` is `Rep.ofAlgebraAutOnUnits K M`). Both sides of the
+  coefficient goal inherit it. Left: the lemma-driven `simp only [Rep.hom_comp,
+  Representation.IntertwiningMap.comp_toLinearMap, Rep.resMap_hom_toLinearMap, Rep.hom_ofHom]`
+  removes the `Rep.ofHom` term but leaves `(U ∘ₗ (Rep.intHomOfInvariant _ a).hom.toLinearMap) 1`
+  with `U : Additive Mˣ →ₗ[ℤ] Additive Fˣ` over the middle carrier `↑(Rep.ofAlgebraAutOnUnits K M)`,
+  where `LinearMap.comp_apply` cannot fire. Right: `Rep.hom_comp` / `rw [Rep.hom_comp_toLinearMap]`
+  fail because `Rep.intHomOfInvariant _ b : … ⟶ Rep.ofAlgebraAutOnUnits K F` sits at
+  `… ⟶ Rep.of (Representation.ofMulDistribMulAction Gal(F/K) Fˣ)`; the same rewrite fires on the same
+  composite stated at `Rep.ofAlgebraAutOnUnits K F` (checked in isolation, so the
+  `Rep.res (MonoidHom.id _)` source of `groupCohomology.map_comp` is harmless). An `exact` of the
+  same defeq term would only move the check onto another tactic, so the `change` stays (soft, not
+  strict). A rewrite proof needs a local-cft change, recorded in S80 as a CANDIDATE (nothing built,
+  nothing sorried, nothing filed for one soft site): elaborate `galoisUnitsMap` with
+  `B := Rep.ofAlgebraAutOnUnits L N` explicit and its coefficient morphism named, typed at
+  `Rep.res (galoisRestrictHom K L M N) (Rep.ofAlgebraAutOnUnits K M) ⟶ Rep.ofAlgebraAutOnUnits L N`,
+  with a `@[simp]` apply lemma.
+
+  Blueprint: thm:sum-inv-zero-rat `\lean{}` += the 83 helpers, `\leanok` on the statement and the
+  proof; proof `\uses` += def:herbrand, thm:cyclotomic-local-degrees, thm:local-components-inf-res,
+  def:local-extension, thm:isUnramified-compare, thm:idele-invariants,
+  thm:place-action-transitive, thm:place-inv-inf-res, def:idele-norm-residue, def:adele-map,
+  thm:decomposition-equiv-local-galois, thm:height-one-to-finite-place,
+  thm:reciprocity-constant-field, def:units-layer-bridge, def:galois-units-rep,
+  thm:brauer-split-cyclic; the Step 2 (`ℓ = 2`) sketch rewritten to the route taken, and an In-Lean
+  itemize; `rem:lean-conventions` F += the `ℓ = 2` clause; def:local-reciprocity `\lean{}` +=
+  local-cft's `TateCohomology.eq_of_hOneQModZIsoHom_apply_eq`. Uses walk
+  (`blueprint_uses_walk.py --decl`, all 84 names): every hit same-node / direct / reachable-only,
+  0 unreachable (the walk's FAIL line is main's: the non-constant `\lean{}` names
+  `IsDecompositionField`, `Set.unit`, `Set.unitEquivUnitsInteger` and other nodes' aux-cache
+  artifacts). `depends_on` += the owners of the new in-repo proof edges (gcft-264, 179, 143, 144,
+  149, 165, 142, 197, 268, 161, 148, 106, 270, 265; all complete; the upstream `\leanok` nodes own
+  no task). Module docstring: Main statements (+ the steps), Implementation notes (+ the route,
+  `ℓ = 2`), References (+ (1.5.3), (7.2.11)).
+
+  Pre-existing, not touched: `#lint` reports one finding in the module, the unused binder
+  `[FiniteDimensional v.completion L]` of gcft-282's pinned `Padic.mem_range_norm_cyclotomic_iff`
+  (recorded in gcft-282's notes, kept because the statement is pinned).
+
+  Downstream: gcft-272 (`Rat.normResidueSymbol_eq_one_cyclotomic`) and gcft-273
+  (`IsGlobalField.inv_map_units_eq_zero_of_isCyclic`) can now use `Rat.inv_map_units_eq_zero`;
+  `IsGlobalField.char_normResidueSymbol_eq_inv_units` (`χ((a, L/K)) = inv(ā ∪ δχ)` for `a ∈ Kˣ`) and
+  `IsCyclotomicExtension.Rat.normResidueSymbol_natCast` are the natural entry points for gcft-272,
+  `IsGlobalField.exists_inv_eq_of_smul_inv_eq_zero` (descent of a class with trivial local
+  invariants after restriction) for gcft-273.
+
+  Validation (session 3, on the committed tree HEAD 5280d1d = main @ 02005da + this task's
+  commits): `lake build` OK (11130 jobs; 0 own-module warnings, 65 `declaration uses sorry`
+  notices); `#print axioms` of the 84 names: within [propext, Classical.choice, Quot.sound];
+  `#lint in GlobalClassFieldTheory.InvariantMap.Reciprocity`: 1 error in 115 declarations, the
+  pre-existing finding above; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 70
+  <= 70, dashboard fresh (70), aggregator OK, AXIOM SWEEP PASS 3171 decls / 81 sorryAx, anchoring OK,
+  naming lint OK, 0 own-module warnings, 0 strict sites, pins OK); `python3
+  scripts/blueprint_dag_check.py --lean` OK (172 `\leanok` nodes; 1706 names resolve, 319 upstream +
+  1387 in-repo, axiom-clean); blueprint PDF (latexmk, print.tex) 92 pages, 0 undefined references,
+  198 overfull boxes (= main's 198).
+
+  Validation (session 4, on HEAD 5280d1d + this task file; `main` @ 02005da is still an ancestor of
+  HEAD, nothing to merge): `lake build` OK (11130 jobs; 0 own-module warnings, 65 `declaration uses
+  sorry` notices, none on a declaration of this task — the 4 in `InvariantMap.Reciprocity` are the
+  scaffolds of gcft-272, 271, 273, 274); the header of `Rat.inv_map_units_eq_zero` through `:=` is
+  byte-identical to `main`'s (empty diff of the two extracts), and the module's diff against `main`
+  is additive apart from the docstring and the removed `sorry`; `#print axioms` of
+  `Rat.inv_map_units_eq_zero`, `Rat.inv_eq_zero_of_two`, `Rat.inv_eq_zero_of_nsmul`,
+  `groupCohomology.galoisUnitsMap_map_intHomOfInvariant` = [propext, Classical.choice, Quot.sound];
+  `python3 dashboard/generate.py`: no diff (fresh); `python3 scripts/sorry_census.py`: 70 =
+  baseline 70; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 70 <= 70, dashboard
+  fresh (70), aggregator OK, AXIOM SWEEP PASS 3171 decls / 81 sorryAx, anchoring OK, naming lint OK,
+  0 own-module warnings, 0 strict sites, pins OK); `python3 scripts/blueprint_dag_check.py` OK and
+  `--lean` OK (1706 `\leanok` names resolve, 319 upstream + 1387 in-repo, axiom-clean).
