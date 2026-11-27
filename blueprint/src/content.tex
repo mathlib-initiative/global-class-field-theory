@@ -6234,18 +6234,69 @@ with $L\to N$, so $C_L\cong C_N^H$ is read off Theorem~\ref{thm:idele-class-inva
 
 \begin{definition}[The global invariant map]
 \label{def:global-inv}
-\lean{IsGlobalField.IdeleClassGroup.inv}
+\lean{IsGlobalField.IdeleClassGroup.inv, IsGlobalField.IdeleClassGroup.coe_inv_eq_of_galoisMap_eq,
+  IsGlobalField.IdeleClassGroup.coe_inv_eq_of_galoisMap_eq_map,
+  IsGlobalField.IdeleGroup.coe_inv_eq_coe_inv_of_galoisMap_eq_map,
+  IsGlobalField.IdeleClassGroup.galoisMap_eq_map_galoisMap_of_galoisMap_eq_map,
+  IsGlobalField.IdeleGroup.inv_eq_of_groupCohomologyFunctor_map_shortComplex_g_eq}
+\leanok
 \uses{def:global-inv-cyclic, thm:h2-cyclic-comparison, thm:exists-cyclic-of-degree, thm:sum-inv-zero}
 \texttt{IsGlobalField.IdeleClassGroup.inv K L : groupCohomology (IdeleClassGroup.galRep K L) 2 ≃+
 cyclicTarget (finrank K L)}: for $x$, choose a cyclic $M/K$ of degree $n$ and $y\in H^2(M|K)$ with the
 same inflation to $LM$ (Theorem~\ref{thm:h2-cyclic-comparison}) and put $\inv(x)=$ \texttt{invOfIsCyclic}
 $(y)$; independent of the choices. (NSW (8.1.21). Deviation from the brief: not induced from the id\`eles
-for non-cyclic $L/K$, see Remark~\ref{rem:lean-conventions}~I.)
+for non-cyclic $L/K$, see Remark~\ref{rem:lean-conventions}~I.) On the way, in Lean (in
+\texttt{IdeleClassGroup} unless stated otherwise), for $x\in H^2(L|K)$, calling an \emph{id\`elic lift}
+of the inflation of $x$ to a finite Galois $N\supseteq L$ a class $c\in H^2(\Gal(N/K),J_N)$ whose image
+in $H^2(\Gal(N/K),C_N)$ is that inflation:
+\begin{itemize}
+  \item \texttt{coe\_inv\_eq\_of\_galoisMap\_eq}, the independence of the choices: for every cyclic
+    $M/K$ (of any degree), every finite Galois $N\supseteq L,M$ and every $y\in H^2(M|K)$ whose
+    inflation to $H^2(N|K)$ is that of $x$, $\inv(x)=\mathtt{invOfIsCyclic}(y)$ in $\QZ$;
+  \item \texttt{coe\_inv\_eq\_of\_galoisMap\_eq\_map}: $\inv(x)=\inv_{N/K}(c)$ for every id\`elic lift
+    $c$ of the inflation of $x$ to every finite Galois $N\supseteq L$;
+  \item \texttt{coe\_inv\_eq\_coe\_inv\_of\_galoisMap\_eq\_map} in \texttt{IdeleGroup}: id\`elic lifts
+    of the inflations of $x$ to $N$ and to $N_0\subseteq\Ksep$ have the same invariant;
+  \item \texttt{galoisMap\_eq\_map\_galoisMap\_of\_galoisMap\_eq\_map}: the inflation of an id\`elic
+    lift is an id\`elic lift of the inflation;
+  \item the id\`elic $\inv_{L/K}$ is constant on the fibres of $H^2(G,J_L)\to H^2(G,C_L)$, in
+    \texttt{IdeleGroup}: \texttt{inv\_eq\_of\_groupCohomologyFunctor\_map\_shortComplex\_g\_eq}.
+\end{itemize}
 \end{definition}
 \begin{proof}
+\leanok
+\uses{def:sum-local-inv, thm:sum-local-inv-inf-res, def:idele-class-ses, def:galois-units-rep,
+  thm:local-components-inf-res, def:idele-class-transition, def:approximation-mathlib,
+  thm:finite-ext-global, def:formation-module}
 Independence: two cyclic choices $M,M'$ give classes with the same inflation to $LMM'$; their invariants
 agree because both are induced by the id\`elic $\inv$, compatible with inflation, which vanishes on the
 image of $H^2(\Gal(MM'/K),(MM')^\times)$ (Theorem~\ref{thm:sum-inv-zero}).
+
+\emph{In Lean} (task gcft-277). \emph{The data.} $M\subseteq\Ksep$ cyclic of degree $n$ is chosen by
+Theorem~\ref{thm:exists-cyclic-of-degree} (NSW takes the layer of degree $n$ of the cyclotomic, resp.\
+constant-field, $\Zhat$-extension), $L$ is embedded into $\Ksep$ by \texttt{IsSepClosed.lift}
+(Definition~\ref{def:approximation-mathlib}) and $N=LM$ is the compositum, a global field
+(Theorem~\ref{thm:finite-ext-global}). The inflations of $H^2(L|K)$ and of $H^2(M|K)$ to $H^2(N|K)$ are
+injective with the same image (Theorem~\ref{thm:h2-cyclic-comparison}), which identifies the two
+groups, and $\inv$ is \texttt{invOfIsCyclic} of $M/K$ (Definition~\ref{def:global-inv-cyclic})
+transported along this identification, an isomorphism onto $\cyc n$
+(Definition~\ref{def:formation-module}). \emph{The independence}, proved from the construction. If
+$c,c'\in H^2(G,J_L)$ have the same image in $H^2(G,C_L)$, then $c-c'$ comes from $H^2(G,L^\times)$ (the
+long exact sequence of Definition~\ref{def:idele-class-ses}, Definition~\ref{def:galois-units-rep}), so
+$\inv_{L/K}(c)=\inv_{L/K}(c')$ by the reciprocity law (Theorem~\ref{thm:sum-inv-zero}). The inflation
+of an id\`elic lift is an id\`elic lift, inflation being transitive and commuting with the projection
+$J\to C$ (Theorem~\ref{thm:local-components-inf-res}, Definition~\ref{def:idele-class-transition}). For
+id\`elic lifts $c$ in $N'$ and $c_0$ in $N_0\subseteq\Ksep$, $N'$ embeds into $\Ksep$ over $L$
+(\texttt{IsSepClosed.lift}, $L$ acting through $N_0$); in the compositum $P=N'N_0$ the inflations of $c$
+and of $c_0$ are id\`elic lifts of the inflation of $x$, so they have the same invariant, which is that
+of $c$, resp.\ of $c_0$ (Theorem~\ref{thm:sum-local-inv-inf-res}). For the data of $\inv$, the class
+$y\in H^2(M|K)$ whose inflation to $N$ is that of $x$ is the image of an id\`elic class $d$ ($M/K$ is
+cyclic, Definition~\ref{def:global-inv-cyclic}), and $\inv(x)=\mathtt{invOfIsCyclic}(y)=\inv_{M/K}(d)$
+is the invariant of the inflation of $d$ to $N$, an id\`elic lift of the inflation of $x$; hence
+$\inv(x)=\inv_{N'/K}(c)$ for every id\`elic lift $c$ in every finite Galois $N'\supseteq L$. A cyclic
+$M'/K$ with $y'\in H^2(M'|K)$ whose inflation to some $N'\supseteq L,M'$ is that of $x$ is treated the
+same way: $y'$ is the image of an id\`elic class $d'$, whose inflation to $N'$ is an id\`elic lift of
+the inflation of $x$, so $\inv(x)=\inv_{M'/K}(d')=\mathtt{invOfIsCyclic}(y')$.
 \end{proof}
 
 \begin{theorem}[{$H^2(G,C_L)$ is cyclic of order $[L:K]$}]
