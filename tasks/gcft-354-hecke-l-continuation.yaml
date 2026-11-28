@@ -193,4 +193,8 @@ notes: |
   10 to prove; all 2129 \leanok names resolve, in-repo ones axiom-clean); `blueprint_uses_walk.py`:
   0 real unreachable (the 6 aux-cache artifacts = main), none of the 33 new names has an
   unreachable/unanchored hit; blueprint PDF 117 pages (main 116) / 0 undefined / 197 overfull, the
-  same multiset of overfull widths as main; census 6 <= 6; gate: see the final summary.
+  same multiset of overfull widths as main; `#lint in` the four modules: 0 errors in 12 / 11 / 4 / 9
+  declarations (15 linters); `bash scripts/global-cft-gate.sh`: GLOBAL-CFT GATE PASS (census 6 <= 6,
+  AXIOM SWEEP PASS 3781 project decls / 6 sorryAx — the remaining frontier of Nonvanishing, Density,
+  Chebotarev —, anchoring OK, naming OK, 0 own-module warnings, 0 strict sites, pins locked). `main`
+  had not moved (main @ f4ae756 is an ancestor of the branch): no merge needed.
