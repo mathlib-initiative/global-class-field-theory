@@ -197,8 +197,10 @@ notes: |
   Debt: 0 strict (unchanged), 0 soft in the new code (no `change` / `convert`), no `set_option`, no local instance, no
   `import all` (the density is reached through gcft-358's introduction lemma). `#lint in` 0 errors in both modules
   (Chebotarev: 19 declarations, Density: 30; 15 linters); 0 lines over 100 characters; 0 own-module warnings.
-  Upstream: S103 filed in `dashboard/upstream-suggestions.md` (index row + section; filed as S102, renumbered S103 at the
-  sync with main @ d1ea077 where the gcft-361 review had taken S102): (a) the Frobenius lemmas and the fibre bound —
+  Upstream: S104 filed in `dashboard/upstream-suggestions.md` (index row + section; filed as S102, renumbered S103 at the
+  sync with main @ d1ea077 where the gcft-361 review had taken S102, and S104 at the merge of main @ 582a3fe where
+  gcft-360-bauer had taken S103 / M87; Part IV entry M88, numbered M87 by the gcft-359 review on the reviewed tree):
+  (a) the Frobenius lemmas and the fibre bound —
   six of them compile verbatim with no warning under `import Mathlib` alone, axiom-clean there
   (`/tmp/scratch_gcft359/ProbeS102.lean`); (b) the density calculus (after S100); (c) Čebotarev itself, only with global
   class field theory. No dependency change needed.
@@ -213,3 +215,42 @@ notes: |
   GLOBAL-CFT GATE PASS (census 2 <= 2, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4014 decls / 2 sorryAx,
   anchoring OK, naming OK, 0 own-module warnings, 0 strict, pins OK); `#lint in` 0 errors (both modules);
   `blueprint_dag_check.py --lean` OK; `blueprint_uses_walk.py` 0 real unreachable; PDF as above.
+
+  ## Worker session 2 (gcft-359 revision, 2026-11-28): sync with main @ 582a3fe
+  Review of c85a3e4 (reviewer, discussion turn 2): content APPROVED as it stands (every check (1)–(8) PASS);
+  request_changes on (9), the sync with main ONLY — main moved to 582a3fe (gcft-360-bauer) during the review and the
+  merge conflicts in a `.lean` file. Nothing else owed; no Lean proof, statement or blueprint node changed here.
+  Merge commit 66982bc = 18b3244 (the reviewer's gcft-359 ledger commit) + main @ 582a3fe (`git merge --no-edit main`).
+  Conflicts, resolved as the review prescribed:
+  * `Analytic/Chebotarev.lean`, two module-docstring hunks only: `## Main statements` keeps both bullet trees (this
+    branch's "On the way:" sub-bullets under Čebotarev, gcft-360's under Bauer; this branch's plain duplicate Bauer
+    bullet dropped); `## Implementation notes` keeps both (the three-paragraph Čebotarev route first, then gcft-360's
+    Bauer paragraph). All declarations auto-merged into disjoint regions (the 16 helpers + Čebotarev, then gcft-360's 8
+    helpers + Bauer); the file-level `open Filter …` / `open scoped Topology Pointwise` of this branch now also covers
+    the Bauer region, whose local `open scoped Pointwise in` lines stay verbatim (redundant, no warning).
+  * `dashboard/upstream-suggestions.md`: main's S103 (Bauer) kept; this branch's entry renumbered **S104** (index row,
+    incl. "see the S104 section"; section heading; the filing clause += "and S104 at the merge of main @ 582a3fe");
+    both reviewer addenda verbatim.
+  * `TechDebt.md` (union): mirror paragraph — both (the gcft-359 review's, then the gcft-360 review's); mirror rows (soft,
+    frontier, cft, local-cft, open proposals) — both clauses (gcft-359's; "previously:" gcft-360's; then the shared
+    gcft-361 THIRD tail); Part III — main's gcft-360 entry, then the gcft-359 entry, each with its verbatim quote of the
+    superseded gcft-361 THIRD paragraph (quoted twice, as the gcft-352 paragraph already is); Part IV — main's M87
+    (Bauer), then this branch's entry renumbered **M88** (heading; clause "S104 (S103 on the reviewed tree); numbered
+    M88 (M87 on the reviewed tree)"). "S103 / M87" in the earlier gcft-359 texts (commits a327e69…18b3244, the
+    Part III entry, the mirror clauses, the session-1 notes above) read as S104 / M88.
+  * Auto-merged, checked: `Density.lean` (the extracted `isBigO_natCard_mul_primeIdealZetaSum_rayClass_sub` and main's
+    `Set.hasDirichletDensity_iff` coexist), `content.tex` (`thm:chebotarev` and `thm:bauer` intact), `annotations.json`
+    (valid JSON, main's third `import_all` key), `SUMMARY.md` / `.sorry-baseline` (identical on both sides).
+  Validation on the MERGED tree (66982bc): `lake build` green (11158 jobs; own-module output = ONE `declaration uses
+  sorry`, `thm:ff-chebotarev`'s `FunctionField.hasDirichletDensity_frobenius_mem_conjClass`, owned by gcft-361);
+  `python3 dashboard/generate.py` (census 1, strict 0, soft 12); `python3 scripts/sorry_census.py --set-baseline`
+  (2 -> 1); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 1 <= 1, dashboard fresh and agreeing,
+  aggregator OK, AXIOM SWEEP PASS 4024 decls / 1 sorryAx (= 3981 + 33 of gcft-359 + 10 of gcft-360), anchoring OK,
+  naming OK, own-module warnings 0, 0 strict, pins cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0).
+  `Analytic/Chebotarev.lean` recompiled from source under the four `leanOptions`: exactly the one sorry notice, 0
+  warnings (liveness: a copy with an appended broken line errors there; `#print axioms` on that copy:
+  `hasDirichletDensity_arithFrobAt_mem_conjClass`, `eq_of_splitsCompletely_eq`,
+  `isBigO_orderOf_mul_tsum_arithFrobAt_eq_sub` = [propext, Classical.choice, Quot.sound], the FF theorem `sorryAx`).
+  `#lint in` 0 errors (Chebotarev 26 declarations, Density 31); 0 lines over 100 characters (Python `len`);
+  `blueprint_dag_check.py --lean` OK (235 nodes, 230 `\leanok`, 4 to prove, all 2288 `\leanok` names resolve).
+  Frontier on the merged tree: 1 (`thm:ff-chebotarev` alone); baseline 1.
