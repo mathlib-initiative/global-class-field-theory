@@ -9242,6 +9242,132 @@ factors of the nonzero ideals in $T$, the full sum minus the sum over the ideals
 $\mathfrak p\nmid\mathfrak m$.
 \end{proof}
 
+\begin{theorem}[Lattice points of translated lattices]
+\label{thm:lattice-translate-count}
+\lean{BoxIntegral.unitPartition.shiftedTag, BoxIntegral.unitPartition.shiftedTag_apply,
+  BoxIntegral.unitPartition.shiftedTag_mem, BoxIntegral.unitPartition.index_shiftedTag,
+  BoxIntegral.unitPartition.shiftedPrepartition, BoxIntegral.unitPartition.shiftedPrepartition_tag,
+  BoxIntegral.unitPartition.shiftedPrepartition_isPartition,
+  BoxIntegral.unitPartition.shiftedPrepartition_isHenstock,
+  BoxIntegral.unitPartition.shiftedPrepartition_isSubordinate,
+  BoxIntegral.unitPartition.integralSum_shiftedPrepartition,
+  BoxIntegral.unitPartition.tendsto_card_shiftedTag_div_pow_atTop_volume,
+  BoxIntegral.unitPartition.finite_setOf_vadd_div_mem, BoxIntegral.unitPartition.card_vadd_div_mem_eq,
+  BoxIntegral.unitPartition.card_vadd_div_mem_mono, tendsto_card_vadd_div_pow_atTop_volume',
+  ZLattice.covolume.smul_setOf_le_one, ZLattice.covolume.vadd_mem_smul_iff, ZLattice.covolume.vaddEquiv,
+  ZLattice.covolume.tendsto_card_le_div_vadd'', ZLattice.covolume.tendsto_card_le_div_vadd'}
+\leanok
+Let $L$ be a lattice in a finite-dimensional real inner product space $E$, $\beta\in E$, $X\subseteq E$ a cone
+($rX\subseteq X$ for $r>0$) and $F:E\to\R$ with $F(rx)=r^{\dim E}F(x)$ for $r\ge0$, such that
+$X_1=\{x\in X:F(x)\le1\}$ is bounded and measurable with frontier of volume zero. Then the number of points of
+the translate $\beta+L$ in $\{x\in X:F(x)\le c\}$ is asymptotic to $c\cdot\mathrm{vol}(X_1)/\mathrm{covol}(L)$ as
+$c\to\infty$. (Not in NSW; the version for $\beta=0$ is Mathlib's, which this extends.)
+\end{theorem}
+\begin{proof}
+\leanok
+As Mathlib's proof for $\beta=0$. In the coordinates of a basis of $L$, the points of $\beta+L$ are the grid
+$\theta+\Z^\iota$, and one may take $\theta\in(0,1]^\iota$. The number of points of $n^{-1}(\theta+\Z^\iota)$ in a
+bounded set $s$ is $n^{\dim E}$ times a Riemann sum of the indicator of $s$: the partition of a box containing
+$s$ into the cubes of side $1/n$, the cube $\prod_i(\nu_i/n,(\nu_i+1)/n]$ tagged at its unique point
+$(\nu+\theta)/n$ of the grid. The indicator of a bounded set whose frontier has volume zero is Riemann integrable,
+for any choice of tags in the closed cubes, so the counts divided by $n^{\dim E}$ tend to $\mathrm{vol}(s)$. The
+dilates $cX_1=\{x\in X:F(x)\le c^{\dim E}\}$ increase with $c$, which gives the limit along the real numbers.
+\end{proof}
+
+\begin{theorem}[Translated lattices in the orthants of the fundamental cone]
+\label{thm:fundamental-cone-count}
+\lean{NumberField.mixedEmbedding.realOrthant, NumberField.mixedEmbedding.mem_realOrthant,
+  NumberField.mixedEmbedding.smul_mem_realOrthant, NumberField.mixedEmbedding.measurableSet_realOrthant,
+  NumberField.mixedEmbedding.existsUnique_mem_realOrthant,
+  NumberField.mixedEmbedding.frontier_realOrthant_subset,
+  NumberField.mixedEmbedding.volume_frontier_realOrthant,
+  NumberField.mixedEmbedding.sum_volume_real_inter_realOrthant,
+  NumberField.mixedEmbedding.tendsto_card_le_div_vadd_realOrthant,
+  NumberField.mixedEmbedding.fundamentalCone.finite_integerSet_norm_le,
+  NumberField.mixedEmbedding.fundamentalCone.card_isPrincipal_dvd_norm_le_and}
+\uses{thm:lattice-translate-count}
+\leanok
+In the mixed space $\R^{r_1}\times\C^{r_2}$ of a number field $K$, let $F$ be Mathlib's fundamental cone for the
+action of the units modulo torsion, $S$ a set of real places and $\varepsilon\in\{\pm\}^S$; the orthant
+$O_\varepsilon$ consists of the points whose coordinates at $w\in S$ have the signs $\varepsilon_w$. For a lattice
+$\Lambda$ and $\beta$ in the mixed space, the number of points of $\beta+\Lambda$ in $F\cap O_\varepsilon$ of norm
+$\le T$ is asymptotic to $T\cdot\mathrm{vol}(F_{\le1}\cap O_\varepsilon)/\mathrm{covol}(\Lambda)$; the orthants
+partition the mixed space. For a condition $P$ on $\OO_K$ invariant under the units, the number of nonzero
+principal ideals $(\alpha)\subseteq J$ of norm $\le T$ with a generator satisfying $P$, times the order $w_K$ of the
+torsion, is the number of $\alpha\in J\cap F$ satisfying $P$ of norm $\le T$. (Not in NSW.)
+\end{theorem}
+\begin{proof}
+\leanok
+The orthant is a cone and its frontier lies in finitely many coordinate hyperplanes, of volume zero; so
+$F_{\le1}\cap O_\varepsilon$ is bounded with frontier of volume zero (Mathlib: $F_{\le1}$ is bounded and its
+frontier has volume zero), and Theorem~\ref{thm:lattice-translate-count} applies in the Euclidean mixed space, as
+in Mathlib's count of the ideals of an ideal class. The points of $F$ that are images of nonzero integers are the
+generators of the nonzero principal ideals, each ideal having exactly $w_K$ of them in $F$ (Mathlib); a
+unit-invariant condition on the generators restricts this correspondence.
+\end{proof}
+
+\begin{theorem}[Ideals of bounded norm in a ray class]
+\label{thm:ray-class-ideal-count}
+\lean{NumberField.RayClassGroup.tendsto_card_ofIdeal_eq_div, NumberField.RayClassGroup.exists_ofIdeal_eq,
+  NumberField.Modulus.residueSign, NumberField.Modulus.mem_and_sub_mem_iff,
+  NumberField.Modulus.card_integerSet_residueSign_eq, NumberField.Modulus.card_integerSet_residueSign_mem,
+  NumberField.Modulus.tendsto_card_integerSet_residueSign_mem_div,
+  NumberField.Modulus.tendsto_div_of_card_mul_torsionOrder, NumberField.Modulus.IsRayOne,
+  NumberField.Modulus.isCoprime_and_ofIdeal_eq_one_iff, NumberField.Modulus.exists_isRayOne_iff,
+  NumberField.Modulus.unitResidueSigns, NumberField.Modulus.mem_unitResidueSigns,
+  NumberField.Modulus.card_ofIdeal_eq_mul_torsionOrder, NumberField.Modulus.coprimeResidueSigns,
+  NumberField.Modulus.mem_coprimeResidueSigns, NumberField.Modulus.card_classGroup_mk0_eq_mul_torsionOrder,
+  NumberField.Modulus.sum_volume_coprimeResidueSigns, NumberField.finite_ideal_absNorm_le,
+  NumberField.card_ideal_eq_sum_card_fiber, Ideal.isUnit_quotient_mk_iff_isCoprime,
+  Ideal.isCoprime_span_singleton_of_sub_one_mem, Ideal.mem_of_mul_mem_of_isCoprime,
+  Nat.card_le_eq_sum_Icc_card_eq}
+\uses{def:ray-class-character, def:ray-class-group, thm:ray-class-group-finite, def:dedekind-zeta,
+  thm:fundamental-cone-count}
+\leanok
+For a modulus $\mathfrak m$ of a number field $K$ and $c\in\mathrm{Cl}_\mathfrak m$, the number of nonzero integral
+ideals prime to $\mathfrak m_f$ in the class $c$, of norm $\le x$, is asymptotic to
+$x\cdot\mathrm{res}_{s=1}\zeta_K\cdot\varphi(\mathfrak m_f)/(N\mathfrak m_f\cdot\#\mathrm{Cl}_\mathfrak m)$, where
+$\varphi(\mathfrak m_f)=\#(\OO_K/\mathfrak m_f)^\times$. Every ray class contains a nonzero integral ideal prime to
+$\mathfrak m_f$. (Not in NSW.)
+\end{theorem}
+\begin{proof}
+\uses{thm:hecke-l-convergence}
+\leanok
+\emph{Every ray class contains an integral ideal.} Given $\mathfrak a\in I^\mathfrak m$, let $I_0$ be an integral
+ideal prime to $\mathfrak m_f$ in the ideal class of $\mathfrak a$ (Mathlib), so $\mathfrak a=I_0\cdot(x)$; $x$ has
+valuation $0$ at the primes dividing $\mathfrak m_f$, so $x=s/t$ with $t\equiv1\bmod\mathfrak m_f$ (the approximation
+step of Theorem~\ref{thm:ray-class-group-finite}), $t^2\in K_{\mathfrak m,1}$, and $(t^2)\mathfrak a=I_0\cdot(ts)$ is
+integral and prime to $\mathfrak m_f$, in the class of $\mathfrak a$.
+
+\emph{Reduction to lattice points.} The nonzero integral ideals prime to $\mathfrak m_f$ with trivial ray class are
+the $(\alpha)$ with $\alpha\in\OO_K$, $\alpha\equiv1\bmod\mathfrak m_f$ and $\alpha$ positive at $\mathfrak m_\infty$
+(write $a=b/t\in K_{\mathfrak m,1}$ with $a$ integral: $t(a-1)=b-t\in\mathfrak m_f$ with $(t)$ prime to
+$\mathfrak m_f$). Let $J$ be an integral ideal prime to $\mathfrak m_f$ in the class $c^{-1}$. Then
+$\mathfrak a\mapsto\mathfrak aJ$ maps the ideals of the class $c$ of norm $\le x$ bijectively onto the principal
+ideals $(\alpha)\subseteq J$ of this kind of norm $\le xNJ$, and $(\alpha)$ is of this kind iff the residue of
+$\alpha$ modulo $\mathfrak m_f$ together with its signs at $\mathfrak m_\infty$ (its \emph{residue-sign datum}) is
+that of a unit, a condition invariant under the units. By Theorem~\ref{thm:fundamental-cone-count}, $w_K$ times
+the count is the number of $\alpha\in J\cap F$ of norm $\le xNJ$ whose residue-sign datum lies in the finite set
+$W$ of the residue-sign data of the units. As $J+\mathfrak m_f=\OO_K$, the elements of $J$ with a given residue $r$
+modulo $\mathfrak m_f$ form a translate $\beta_r+J\mathfrak m_f$ (choose $\beta_r\in J$ with $\beta_r\equiv r$); so
+each datum $(r,\varepsilon)\in W$ contributes the points of a translate of the lattice of $J\mathfrak m_f$ in the
+orthant $O_\varepsilon$ of $F$, asymptotically $xNJ\cdot\mathrm{vol}(F_{\le1}\cap O_\varepsilon)/\mathrm{covol}(J\mathfrak m_f)$
+(Theorem~\ref{thm:fundamental-cone-count}). With $\mathrm{covol}(J\mathfrak m_f)=NJ\,N\mathfrak m_f\,2^{-r_2}\sqrt{|d_K|}$
+(Mathlib), the class $c$ has density
+$L_0=\sum_{(r,\varepsilon)\in W}\mathrm{vol}(F_{\le1}\cap O_\varepsilon)/(w_KN\mathfrak m_f2^{-r_2}\sqrt{|d_K|})$,
+independent of $c$.
+
+\emph{The common density.} The same count for the ideals prime to $\mathfrak m_f$ of an ideal class $C$ (with $J$
+prime to $\mathfrak m_f$ in $C^{-1}$; the condition on $\alpha$ is that its residue be a unit, and the orthants
+partition the mixed space) gives the density $L_1=\varphi(\mathfrak m_f)\mathrm{vol}(F_{\le1})/(w_KN\mathfrak m_f
+2^{-r_2}\sqrt{|d_K|})$. Summing over the ray classes and over the ideal classes counts the same ideals, so
+$\#\mathrm{Cl}_\mathfrak m\cdot L_0=h_K\cdot L_1$, and with Mathlib's $\mathrm{vol}(F_{\le1})=2^{r_1}\pi^{r_2}R_K$ and
+$\mathrm{res}_{s=1}\zeta_K=2^{r_1}(2\pi)^{r_2}R_Kh_K/(w_K\sqrt{|d_K|})$ this is
+$\mathrm{res}_{s=1}\zeta_K\cdot\varphi(\mathfrak m_f)/N\mathfrak m_f$. No exact sequence
+$(\OO_K/\mathfrak m_f)^\times\times\{\pm1\}^{\mathfrak m_\infty}\to\mathrm{Cl}_\mathfrak m\to\mathrm{Cl}(\OO_K)\to1$ is
+needed.
+\end{proof}
+
 \begin{theorem}[Continuation to $\Re s\ge1$]
 \label{thm:hecke-l-continuation}
 \lean{NumberField.RayClassCharacter.LSeries_differentiableAt_of_ne_one, NumberField.partialZeta_residue,
@@ -9257,6 +9383,17 @@ the factor $\varphi(\mathfrak m_f)/N\mathfrak m_f=\prod_{\mathfrak p\mid\mathfra
 from the first formulation: $\sum_c\zeta(s,c)=\zeta_K(s)\prod_{\mathfrak p\mid\mathfrak m_f}(1-N\mathfrak p^{-s})$
 (for $K=\Q$, $\mathfrak m=m\infty$ the residue is $1/m$, not $1/\varphi(m)$).
 \end{theorem}
+\begin{proof}
+\uses{thm:ray-class-ideal-count}
+\emph{The residues} (\texttt{partialZeta\_residue}). As for Mathlib's residue of $\zeta_K$: by
+Theorem~\ref{thm:ray-class-ideal-count} the number of ideals of the class $c$ of norm $\le n$ is asymptotic to
+$n\cdot\mathrm{res}_{s=1}\zeta_K\cdot\varphi(\mathfrak m_f)/(N\mathfrak m_f\cdot\#\mathrm{Cl}_\mathfrak m)$, so the
+Dirichlet series $\sum_na_nn^{-s}$, $a_n=\#\{\mathfrak a\in c:N\mathfrak a=n\}\ge0$, satisfies
+$(s-1)\sum_na_nn^{-s}\to\mathrm{res}_{s=1}\zeta_K\cdot\varphi(\mathfrak m_f)/(N\mathfrak m_f\cdot\#\mathrm{Cl}_\mathfrak m)$
+as $s\to1^+$ (Mathlib's Abelian theorem for $L$-series with nonnegative coefficients). For real $s>1$ this series
+is $\zeta(s,c)$: the series of $\zeta(s,c)$ converges absolutely, being dominated by the Dedekind zeta series
+(Theorem~\ref{thm:hecke-l-convergence}), and grouping its terms by the norm gives $\sum_na_nn^{-s}$.
+\end{proof}
 
 \begin{theorem}[Factorisation of $\zeta_L$]
 \label{thm:zeta-factorisation}
