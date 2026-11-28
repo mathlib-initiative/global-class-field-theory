@@ -31,11 +31,13 @@ constants, and the Artin map sends an idèle `α` to `Frob_q^{deg α}` on the co
 * `FunctionField.artinMap_degree`: `artinMap(α)` acts on the constants as `Frob_q^{deg α}`. On the
   way, `FunctionField.normResidueSymbol_constantFieldExtension`: the idèlic norm residue symbol of
   `α` in `Gal(K 𝔽_{q^r}/K)ᵃᵇ` is `τ ^ deg α` for the `q`-Frobenius `τ`.
-* `FunctionField.galMaximalConstantExtensionEquivZHat_frobeniusMaximalConstantExtension`:
-  `Gal(K κ̄/K) ≃ₜ* Ẑ` sends `Frob_q` to the topological generator `1 ∈ Ẑ`. On the way:
-  `FunctionField.dense_zpowers_frobeniusMaximalConstantExtension` (the powers of `Frob_q` are dense)
-  and `FunctionField.orderOf_eq_of_apply_eq_pow_constantFieldCard` (the `q`-Frobenius of
-  `K 𝔽_{q^r}` has order `r`).
+* `FunctionField.galMaximalConstantExtensionEquivZHat_frobenius`: `Gal(K κ̄/K) ≃ₜ* Ẑ` sends the
+  Frobenius (the automorphism acting as `x ↦ x^q` on the constants) to the topological generator
+  `1 ∈ Ẑ`; at `Frob_q` itself,
+  `FunctionField.galMaximalConstantExtensionEquivZHat_frobeniusMaximalConstantExtension`. On the
+  way: `FunctionField.dense_zpowers_frobeniusMaximalConstantExtension` (the powers of `Frob_q`
+  are dense) and `FunctionField.orderOf_eq_of_apply_eq_pow_constantFieldCard` (the `q`-Frobenius
+  of `K 𝔽_{q^r}` has order `r`).
 
 ## Implementation notes
 
@@ -79,12 +81,10 @@ cyclic, so the restriction of `σ` to `L` is `τ ^ deg α = τ ^ (deg α mod n)`
 one of `FunctionField.normResidueSymbol_eq_one_constantFieldExtension` (task gcft-270), without its
 last step `deg a = 0`.
 
-The pinned `FunctionField.galMaximalConstantExtensionEquivZHat_frobenius` is false as elaborated and
-stays `sorry` pending review (task gcft-344): the expected type of `Multiplicative.ofAdd 1` there
-makes the numeral the identity of the carrier of `GrpCat.of (Multiplicative ℤ)`, so its right side
-is `1 ∈ Ẑ`. The intended statement, with `(1 : ℤ)`, is
-`FunctionField.galMaximalConstantExtensionEquivZHat_frobeniusMaximalConstantExtension` together with
-`FunctionField.eq_frobeniusMaximalConstantExtension`.
+The topological generator of `Ẑ` is the image of `Multiplicative.ofAdd (1 : ℤ)`, with the numeral
+ascribed: against the expected type, the carrier of `GrpCat.of (Multiplicative ℤ)`, a bare
+`Multiplicative.ofAdd 1` would elaborate its numeral in that carrier, i.e. as the identity
+`Multiplicative.ofAdd 0`.
 
 ## References
 
@@ -631,12 +631,9 @@ theorem galMaximalConstantExtensionEquivZHat_frobenius (K : Type) [Field K] [IsG
         σ x = x ^ IsGlobalField.constantFieldCard K) :
     galMaximalConstantExtensionEquivZHat K p σ =
       ProfiniteGrp.ProfiniteCompletion.etaFn (GrpCat.of (Multiplicative ℤ))
-        (Multiplicative.ofAdd 1) :=
-  -- FALSE as elaborated (task gcft-344 notes): the expected type of `Multiplicative.ofAdd 1` makes
-  -- its argument the `1` of the carrier of `GrpCat.of (Multiplicative ℤ)`, i.e. `ofAdd (0 : ℤ)`,
-  -- so the right side is `1 ∈ Ẑ`, while `σ` is the Frobenius `≠ 1`. The intended statement, with
-  -- `(1 : ℤ)`, is `galMaximalConstantExtensionEquivZHat_frobeniusMaximalConstantExtension`.
-  sorry
+        (Multiplicative.ofAdd (1 : ℤ)) := by
+  obtain rfl := eq_frobeniusMaximalConstantExtension K p hσ
+  exact galMaximalConstantExtensionEquivZHat_frobeniusMaximalConstantExtension K p
 
 section ArtinMap
 
