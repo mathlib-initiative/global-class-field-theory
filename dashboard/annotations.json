@@ -80,6 +80,16 @@
       ],
       "date": "2026-11-28",
       "added_by": "reviewer (gcft-357 review)"
+    },
+    "GlobalClassFieldTheory.Analytic.Density::import_all::Set.hasDirichletDensity_of_isBigO": {
+      "removable": true,
+      "cause": "pending-upstream",
+      "note": "The second use of `import all Mathlib.NumberTheory.NumberField.DirichletDensity` (Density.lean l. 13; the first is `hasDirichletDensity_rayClass`, the entry above): the `rw [Set.HasDirichletDensity]` in the introduction lemma `NumberField.Set.hasDirichletDensity_of_isBigO` (`c ∑_{𝔭 ∈ S} N𝔭^{-s} - ∑_𝔭 N𝔭^{-s} = O(1)` ⇒ density `1 / c`), through which `hasDirichletDensity_splitsCompletely` (gcft-358) proves its density; no other declaration of the file unfolds the definition. Load-bearing, verified by the worker: deleting the import on a copy of the module, the ONLY errors are the two `rw [Set.HasDirichletDensity]` (this one and `hasDirichletDensity_rayClass`'s). Not a marker class of generate.py (strict 0 / soft unchanged); recorded for visibility, same key shape as the gcft-357 entry. Retires with S100(a) / M84 (`@[expose]` on Mathlib's section or `hasDirichletDensity_iff`): on that Mathlib bump delete the import line — the build proves it gone. gcft-359 can prove its density through this lemma, without a third unfolding.",
+      "needs": [
+        "S100(a) / M84: `@[expose]` or `NumberField.Set.hasDirichletDensity_iff` in Mathlib's DirichletDensity.lean, then a Mathlib pin bump"
+      ],
+      "date": "2026-11-28",
+      "added_by": "worker (gcft-358)"
     }
   }
 }
