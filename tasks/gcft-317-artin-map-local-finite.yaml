@@ -162,9 +162,10 @@ notes: |
     iota' = iota o g for g = iota'.restrictNormal' L (L/K normal; the trick of Mathlib's
     ComplexEmbedding.exists_comp_symm_eq_of_comp_eq), so g rho' = sigma g and the classes agree.
   - NEW LocalField.normResidueMulEquiv_eq_of_mk_eq_localReciprocityMap (local-cft level, a local-cft
-    candidate, dashboard/upstream-suggestions.md S91 — S90 at the commits 207e96a / 1c0cb71, renumbered
-    at the sync merge with main @ d769013, where gcft-326 took S89 and gcft-318's row became S90 —
-    row-only): for E/F finite Galois, tau a lift of rec_F(x) and an F-embedding j : E -> F^sep,
+    candidate, dashboard/upstream-suggestions.md S92 — S90 at the commits 207e96a / 1c0cb71; S91 from
+    the sync merge d8026ac with main @ d769013, where gcft-326 took S89 and gcft-318's row became S90;
+    S92 from the sync merge with main @ 800f39a, where gcft-327 took S91 — row-only): for E/F finite
+    Galois, tau a lift of rec_F(x) and an F-embedding j : E -> F^sep,
     (x, E/F) = class of j^-1 tau j. j(E) is finite Galois
     (AlgHom.equivFieldRange), its fixing group U is open normal (local-cft's
     SeparableClosure.exists_openNormalSubgroup_coe_eq), j(E) <= F_U by definition of fixedField; on the
@@ -217,4 +218,22 @@ notes: |
   [propext, Classical.choice, Quot.sound]; blueprint_dag_check --lean OK (1900 \leanok names, 1547
   in-repo); uses walk --decl on the five names: every hit same-node/direct (0 real unreachable pairs;
   the walk's FAIL = main's 6 aux-cache artifacts + 3 \lean{} names outside the probe); PDF 109 pages / 0
-  undefined / 197 overfull; gate result in the merge commit's follow-up below.
+  undefined / 197 overfull. Gate on that merged tree d8026ac (run in the follow-up session, 2026-11-28):
+  lake build green (11130 jobs), dashboard regenerated with no diff, census 26 = baseline;
+  bash scripts/global-cft-gate.sh -> GLOBAL-CFT GATE PASS (census 26 <= 26, AXIOM SWEEP PASS 3419 decls /
+  28 sorryAx, 0 own-module warnings, 0 strict, pins OK).
+
+  SYNC 2 (merge of main @ 800f39a = gcft-327-artin-map-injective-mod-d landed, with its sync merge b001b7a
+  and ledger commit): conflicts only in bookkeeping — dashboard/upstream-suggestions.md (gcft-327 had
+  also renumbered its row S91 at ITS merge with main @ d769013: main's S91 = gcft-327 kept verbatim,
+  this task's row renumbered S92, the history in its last cell), dashboard/SUMMARY.md (regenerated on
+  the merged tree after lake build) and scripts/.sorry-baseline (26 vs 25; re-set to 24 = the merged
+  tree's census = main's 25 - this task's 1). Reciprocity/Existence.lean (gcft-327's; it imports
+  NormGroups -> ArtinMap, none of this task's new names used, no name clash), content.tex (different
+  nodes, auto-merged), TechDebt.md and the gcft-327 task file taken from main; no .lean conflict.
+  PR-cut note for the reviewer: gcft-327's notes record a dedup item (not debt) — the first four rewrites
+  of IsGlobalField.abelianizedProj_artinMap_eq_one_iff (Reciprocity/Existence.lean) are gcft-318's
+  IsGlobalField.abelianizedProj_artinMap_eq_recLayerHom, kept self-contained "once thm:artin-map-local
+  is \leanok"; that precondition holds from this merge on. Not done here: the declaration and its node
+  (thm:artin-map-injective-mod-D) are gcft-327's, in another module (scope rule: edits local to this
+  task's declarations); left to the PR cut / a routed task.
