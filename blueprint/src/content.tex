@@ -9221,27 +9221,25 @@ $L(s,\chi)$ converges absolutely for $\Re s>1$ and equals $\prod_{\mathfrak p\nm
 \leanok
 \emph{Absolute convergence.} $\mathrm{Cl}_\mathfrak m$ is finite (Theorem~\ref{thm:ray-class-group-finite}), so the
 values of $\chi$ are roots of unity and $|\chi(\mathfrak a)N\mathfrak a^{-s}|=N\mathfrak a^{-\Re s}$. For real
-$\sigma>1$ the series $\sum_{\mathfrak a\ne0}N\mathfrak a^{-\sigma}$ converges
-(\texttt{summable\_absNorm\_rpow\_neg}): the number of ideals of norm at most $n$ is $O(n)$ (the ideal count behind
-Mathlib's residue of $\zeta_K$, Definition~\ref{def:dedekind-zeta}), so the Dirichlet series
-$\zeta_K(\sigma)=\sum_n\#\{\mathfrak a:N\mathfrak a=n\}\,n^{-\sigma}$ converges absolutely, and the ideals of a given
-norm are finitely many. Hence $L(s,\chi)$ is dominated by $\zeta_K(\Re s)$.
+$\sigma>1$ the series $\sum_{\mathfrak a\ne0}N\mathfrak a^{-\sigma}$ converges: the number of ideals of norm at most $n$
+is $O(n)$ (the ideal count behind Mathlib's residue of $\zeta_K$, Definition~\ref{def:dedekind-zeta}), so the
+Dirichlet series $\zeta_K(\sigma)=\sum_n\#\{\mathfrak a:N\mathfrak a=n\}\,n^{-\sigma}$ converges absolutely, and the
+ideals of a given norm are finitely many. Hence $L(s,\chi)$ is dominated by $\zeta_K(\Re s)$.
 
 \emph{Euler product.} Extended by $0$ to the ideals that are zero or not prime to $\mathfrak m_f$, the summand
-$f(\mathfrak a)=\chi(\mathfrak a)N\mathfrak a^{-s}$ is completely multiplicative on the integral ideals
-(\texttt{RayClassCharacter.LSeries.term}): $\mathfrak a\mathfrak b$ is nonzero and prime to $\mathfrak m_f$ iff both
-factors are, and then its ray class is the product of theirs (\texttt{RayClassGroup.ofIdeal\_mul}). For any
-completely multiplicative $f$ on the ideals of a Dedekind domain with $\sum_\mathfrak a|f(\mathfrak a)|<\infty$, the
-product $\prod_\mathfrak p(1-f(\mathfrak p))^{-1}$ over the nonzero primes converges unconditionally to
-$\sum_\mathfrak af(\mathfrak a)$ (\texttt{IsDedekindDomain.eulerProduct\_completely\_multiplicative\_hasProd}, the
-analogue for ideals of Mathlib's Euler product over $\N$). Indeed $|f(\mathfrak p)|<1$, the powers $\mathfrak p^n$
-being pairwise distinct. For a finite set $S$ of primes, unique factorisation one prime at a time (every nonzero
-ideal is $\mathfrak p^n\mathfrak b$ with $\mathfrak p\nmid\mathfrak b$, uniquely) makes
-$\prod_{\mathfrak p\in S}\sum_nf(\mathfrak p)^n$ the sum of $f$ over the nonzero ideals with all prime factors in $S$.
-Given $\varepsilon>0$, choose a finite set $T$ of ideals such that the sum of $f$ over every set of ideals disjoint
-from $T$ has absolute value $<\varepsilon$; once $S$ contains the prime factors of the nonzero ideals in $T$, the
-full sum minus the sum over the ideals factored over $S$ is such a sum ($f(0)=0$). At $\mathfrak p\mid\mathfrak m_f$
-the factor is $1$, so the product may be taken over $\mathfrak p\nmid\mathfrak m$.
+$f(\mathfrak a)=\chi(\mathfrak a)N\mathfrak a^{-s}$ is completely multiplicative on the integral ideals:
+$\mathfrak a\mathfrak b$ is nonzero and prime to $\mathfrak m_f$ iff both factors are, and then its ray class is the
+product of theirs. For any completely multiplicative $f$ on the ideals of a Dedekind domain with
+$\sum_\mathfrak a|f(\mathfrak a)|<\infty$, the product $\prod_\mathfrak p(1-f(\mathfrak p))^{-1}$ over the nonzero
+primes converges unconditionally to $\sum_\mathfrak af(\mathfrak a)$ (the analogue for ideals of Mathlib's Euler
+product over $\N$). Indeed $|f(\mathfrak p)|<1$, the powers $\mathfrak p^n$ being pairwise distinct. For a finite set
+$S$ of primes, unique factorisation one prime at a time (every nonzero ideal is $\mathfrak p^n\mathfrak b$ with
+$\mathfrak p\nmid\mathfrak b$, uniquely) makes $\prod_{\mathfrak p\in S}\sum_nf(\mathfrak p)^n$ the sum of $f$ over the
+nonzero ideals with all prime factors in $S$. Given $\varepsilon>0$, choose a finite set $T$ of ideals such that the
+sum of $f$ over every set of ideals disjoint from $T$ has absolute value $<\varepsilon$; once $S$ contains the prime
+factors of the nonzero ideals in $T$, the full sum minus the sum over the ideals factored over $S$ is such a sum
+($f(0)=0$). At $\mathfrak p\mid\mathfrak m_f$ the factor is $1$, so the product may be taken over
+$\mathfrak p\nmid\mathfrak m$.
 \end{proof}
 
 \begin{theorem}[Continuation to $\Re s\ge1$]
