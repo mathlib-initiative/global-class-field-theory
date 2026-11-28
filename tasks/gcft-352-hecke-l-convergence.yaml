@@ -1,10 +1,12 @@
 schema_version: "1"
 id: gcft-352-hecke-l-convergence
 title: "Ch11 Analytic: Absolute convergence and Euler product of L(s, χ) for Re s > 1"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-351-ray-class-character
+  - gcft-332-ray-class-group-finite
+  - gcft-331-ray-class-group
 summary: >
   Prove `RayClassCharacter.LSeries_hasSum_of_one_lt_re` and `LSeries_eulerProduct`.
 description: |
@@ -108,3 +110,85 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  Worker session 2026-11-28 (gcft-352) — DONE: both listed sorries gone; census 11 -> 9 (-2, the target), baseline
+  re-set. `RayClassCharacter.LSeries_hasSum_of_one_lt_re` and `RayClassCharacter.LSeries_eulerProduct` are PROVED,
+  statements byte-identical to the scaffold (only `:= sorry` -> `:= by ...`; the two docstrings gained the sentence
+  "(Not in NSW, which has no chapter on `L`-series.)"). All 18 names of `thm:hecke-l-convergence` (the two pinned
+  theorems + 16 new helpers) are sorry-free and axiom-clean:
+  `#print axioms` -> [propext, Classical.choice, Quot.sound], checked one by one; no `sorryAx` at all, so no
+  reachability trace through the pending-upstream list is needed. No strict marker, no `set_option`, no local
+  instance, no `change`/`convert` (soft 0 / strict 0 in the module); one new PRIVATE import
+  (`import Mathlib.Algebra.BigOperators.Ring.Nat`, for `Finset.card_preimage_eq_sum_card_image_eq`, which Mathlib's
+  `DedekindZeta.lean` imports privately too).
+
+  Route (the blueprint's: domination by `ζ_K` and unique factorisation of ideals; Mathlib's Euler-product API is
+  stated over `ℕ` only, so its ideal analogue is built here):
+  * Absolute convergence. `RayClassCharacter.norm_apply`: `‖χ g‖ = 1` (`Cl_𝔪` finite, `RayClassGroup.finite`;
+    `Complex.norm_eq_one_of_pow_eq_one` + `pow_card_eq_one'`). `NumberField.summable_absNorm_rpow_neg`:
+    `∑_𝔞 N𝔞^{-σ} < ∞` for `σ > 1` — the first step of the proof of Mathlib's
+    `tendsto_sub_one_mul_dedekindZeta_nhdsGT` (copied, credited in a comment: `(∑_{k ≤ n} #{N𝔞 = k}) / n -> residue`
+    from `Ideal.tendsto_norm_le_div_atTop₀`), then `LSeriesSummable_of_sum_norm_bigO_and_nonneg` (the zeta series
+    converges absolutely) and `summable_partition` over the finite fibres of `Ideal.absNorm`.
+  * The summand as a completely multiplicative function: `RayClassCharacter.LSeries.term χ s : Ideal (𝓞 K) →*₀ ℂ`,
+    `𝔞 ↦ χ(𝔞) N𝔞^{-s}` on the nonzero ideals prime to `𝔪_f`, `0` elsewhere; multiplicativity from
+    `RayClassGroup.ofIdeal_mul` (through `RayClassGroup.ofIdeal_eq_mk`, the unfolding of `ofIdeal` off its junk value
+    as `RayClassGroup.mk 𝔪 ⟨Units.mk0 I _, _⟩` — proved by `dite_eq_left h` up to defeq: a plain
+    `rw [dite_eq_left h]` on the unfolded `ofIdeal` FAILS, because `RayClassGroup 𝔪` is a non-reducible `def` of
+    the quotient, so the unfolded `dite` is not type-correct at instance transparency), `IsCoprime.mul_left_iff`,
+    `Ideal.mul_eq_bot`, `Complex.natCast_mul_cpow`; `term_eq`, `term_eq_zero`, `norm_term_le` (domination by
+    `N𝔞^{-Re s}`), `summable_norm_term`. `LSeries_hasSum_of_one_lt_re` is then `comp_injective Subtype.val_injective`
+    and `Summable.of_norm.hasSum` (`χ.LSeries s` is that `tsum` by definition).
+  * Euler product, generic (namespace `IsDedekindDomain`, Mathlib-shaped, filed as S95 in
+    `dashboard/upstream-suggestions.md`): `factoredIdeals s` (nonzero ideals with all prime factors in the finite
+    set `s`, the analogue of `Nat.factoredNumbers`), `factoredIdeals_empty = {⊤}`, the one-prime-at-a-time
+    factorisation `bijective_pow_mul_factoredIdeals` (`(n, I) ↦ P ^ n I`, `ℕ × factoredIdeals s ≃
+    factoredIdeals (s.cons P hP)`: multiplicity via `FiniteMultiplicity.exists_eq_pow_mul_and_not_dvd`, uniqueness by
+    cancelling powers of `P`), `summable_and_hasSum_factoredIdeals_prod_geometric` (finite products, by
+    `Finset.cons_induction` — no `DecidableEq` in any statement — and `HasSum.mul`), and
+    `eulerProduct_completely_multiplicative_hasProd` (`f : Ideal R →*₀ F`, `Summable (‖f ·‖)` ⇒
+    `HasProd (fun P ↦ (1 - f P)⁻¹) (∑' I, f I)`; `‖f P‖ < 1` from `pow_injective_of_not_isUnit`; tail via
+    `Summable.tsum_vanishing` and `Ideal.finite_factors`, the proof of Mathlib's
+    `EulerProduct.eulerProduct_completely_multiplicative_hasProd` transposed). Applied to `LSeries.term χ s`: the sum
+    over all ideals is `χ.LSeries s` (`tsum_subtype_eq_of_support_subset`), and the factors at `P ∣ 𝔪_f` are `1`
+    (`hasProd_subtype_iff_of_mulSupport_subset`; `P` prime to `𝔪_f` iff `P ∤ 𝔪_f` by
+    `isCoprime_iff_forall_not_dvd`).
+  * Performance note: `exact Summable.mul_of_nonneg hgeom ih.1 (fun _ ↦ norm_nonneg _) (fun _ ↦ norm_nonneg _)`
+    took 6.5 s (elaborating `fun _ ↦ _` against the Pi-order `0 ≤ f`); `apply ... <;> exact fun _ ↦ norm_nonneg _`
+    (Mathlib's own form) takes milliseconds; the module builds in 2.8 s. `HasSum.mul` needs its `f`, `g` explicit
+    (otherwise a `whnf` timeout), not the `T3Space` instance Mathlib's ℕ proof adds.
+
+  Blueprint: `thm:hecke-l-convergence` — `\lean{}` += the 16 helper names (all sorry-free, anchored with
+  `-- blueprint: thm:hecke-l-convergence`), `\leanok` on the statement; NEW `proof` environment with `\leanok`
+  (domination by `ζ_K`; the Dedekind-domain Euler product) and proof `\uses{thm:ray-class-group-finite,
+  def:ray-class-group}` (`RayClassGroup.finite` in `norm_apply`; `RayClassGroup.mk`,
+  `Modulus.mem_idealsCoprime_iff_isCoprime`, `isCoprime_iff_forall_not_dvd`), so `depends_on` += their owners
+  gcft-332-ray-class-group-finite and gcft-331-ray-class-group (both complete). `python3
+  scripts/blueprint_uses_walk.py --decl` on the pinned theorems and the main helpers: every edge
+  `same-node`/`direct`/`reachable-only`; the walk's global FAIL line is the standing one (3 upstream `\lean{}` names
+  absent from the probe environment: `IsDecompositionField`, `Set.unit`, `Set.unitEquivUnitsInteger`; 6 aux-cache
+  artifacts, 0 real unreachable pairs). `blueprint_dag_check.py --lean`: OK — 226 nodes, 213 `\leanok` (46 reused
+  upstream, 167 proved in-repo), 12 to prove, all 2025 `\leanok` names resolve and are axiom-clean. PDF
+  (`latexmk -pdf print.tex` on a copy): 114 pages, 0 undefined references, 197 overfull boxes — the same multiset of
+  overfull widths as main @ c7f0fb3 (a first draft of the proof prose quoting long Lean names produced three new
+  overfull boxes; the names now live in `\lean{}` only).
+
+  Upstream: S95 (`dashboard/upstream-suggestions.md`, index row + section) — the generic Euler product and the
+  Dedekind-zeta summability, PR = verbatim move; both halves compile with no warning in import-minimal probes
+  (`/tmp/gcft352/ProbeS95a.lean` under `Mathlib.NumberTheory.EulerProduct.Basic` +
+  `Mathlib.RingTheory.DedekindDomain.Factorization`; `/tmp/gcft352/ProbeS95b.lean` under
+  `Mathlib.NumberTheory.NumberField.DedekindZeta` + `Mathlib.Algebra.BigOperators.Ring.Nat`). No dependency-change
+  proposal (nothing here belongs in CFT_clean or local-cft). A Part IV M-number is the reviewer's to assign.
+
+  Downstream: `thm:zeta-factorisation` (gcft-355) and `thm:hecke-l-continuation` (gcft-353/354) can use the generic
+  `IsDedekindDomain.eulerProduct_completely_multiplicative_hasProd` (Euler products of `ζ_L` and of the `L(s, χ)`) and
+  `RayClassCharacter.LSeries.term`.
+
+  Validation (branch = main @ c7f0fb3 + e7e619a, 6fb86b6, 18444ce): `lake build` green (11132 jobs), 0 own-module
+  warnings, 9 anchored `declaration uses sorry` notices (none in this module); `python3 dashboard/generate.py`
+  (sorries 9, strict 0); `python3 scripts/sorry_census.py --set-baseline` (11 -> 9); `bash
+  scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 9 <= 9, dashboard fresh, aggregator OK, AXIOM SWEEP
+  PASS — 3563 project decls scanned, 9 use sorryAx, anchoring OK, naming OK, 0 own-module warnings, 0 strict sites,
+  pins OK); `#lint in GlobalClassFieldTheory.Analytic.RayClassCharacter`: 0 errors in 22 declarations (15 linters).
+  Scratch checks used `lake env lean -DmaxSynthPendingDepth=3 -Dweak.linter.mathlibStandardSet=true
+  -DrelaxedAutoImplicit=false` (gcft-351's trap note).
