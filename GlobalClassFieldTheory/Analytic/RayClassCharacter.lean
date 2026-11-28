@@ -32,7 +32,12 @@ an Euler product.
 This file formalises the nodes `def:ray-class-character` and `thm:hecke-l-convergence` of blueprint
 chapter `chap:analytic`, sequenced last: no node of chapters 8–10 depends on it. The Hecke
 character of `χ` is `χ` composed with `C_K → C_K / C_K^𝔪 ≅ Cl_𝔪` on Mathlib's idèle class group
-(`NumberField.IdeleClassGroup.isGlobalFieldMulEquiv`).
+(`NumberField.IdeleClassGroup.isGlobalFieldMulEquiv`). It is continuous: `C_K^𝔪` is open
+(`NumberField.Modulus.isOpen_congruenceSubgroup`), so `C_K / C_K^𝔪` is discrete, and
+`isGlobalFieldMulEquiv` is induced by the topological isomorphism of adèle rings
+`NumberField.AdeleRing.isGlobalFieldRingEquiv` (Mathlib's `Units.continuous_map`, and the universal
+property of the quotient topology). The ray class `RayClassGroup.ofIdeal 𝔪 I` of a nonzero integral
+ideal `I` prime to `𝔪_f` is the class of `I ∈ I^𝔪` (`Modulus.mem_idealsCoprime_iff_isCoprime`).
 
 ## References
 
@@ -54,12 +59,15 @@ namespace NumberField
 variable {K : Type} [Field K] [NumberField K]
 
 open Classical in
-/-- The ray class of a nonzero integral ideal `I` prime to `𝔪_f` (`1`, a junk value, otherwise). -/
+/-- The ray class of a nonzero integral ideal `I` prime to `𝔪_f` (`1`, a junk value, otherwise):
+the class in `Cl_𝔪 = I^𝔪 / P_{𝔪,1}` of `I`, which lies in `I^𝔪` by
+`Modulus.mem_idealsCoprime_iff_isCoprime`. (Not in NSW, which has no chapter on `L`-series.) -/
 -- blueprint: def:ray-class-character
 def RayClassGroup.ofIdeal (𝔪 : Modulus K) (I : Ideal (𝓞 K)) : RayClassGroup 𝔪 :=
   if h : I ≠ ⊥ ∧ IsCoprime I 𝔪.finite then
     (QuotientGroup.mk
-      (⟨Units.mk0 (I : FractionalIdeal (𝓞 K)⁰ K) (by simpa using h.1), sorry⟩ :
+      (⟨Units.mk0 (I : FractionalIdeal (𝓞 K)⁰ K) (by simpa using h.1),
+        (Modulus.mem_idealsCoprime_iff_isCoprime (Units.val_mk0 _)).2 h.2⟩ :
         𝔪.idealsCoprime) : RayClassGroup 𝔪)
   else 1
 
@@ -69,14 +77,29 @@ abbrev RayClassCharacter (𝔪 : Modulus K) : Type :=
   RayClassGroup 𝔪 →* ℂˣ
 
 /-- The finite-order Hecke character of a ray class character `χ`: `χ` composed with
-`C_K → C_K / C_K^𝔪 ≅ Cl_𝔪` on Mathlib's idèle class group. -/
+`C_K → C_K / C_K^𝔪 ≅ Cl_𝔪` on Mathlib's idèle class group. It is continuous because `C_K^𝔪` is
+open, so that it factors through the discrete group `C_K / C_K^𝔪`, and because the comparison
+`IdeleClassGroup.isGlobalFieldMulEquiv` with Mathlib's idèle class group is induced by the
+homeomorphism `AdeleRing.isGlobalFieldRingEquiv` of adèle rings. (Not in NSW, which has no chapter
+on `L`-series; `C_K / C_K^𝔪 ≅ Cl_𝔪` is the proof of NSW (8.3.14).) -/
 -- blueprint: def:ray-class-character
 def RayClassCharacter.toHeckeCharacter {𝔪 : Modulus K} (χ : RayClassCharacter 𝔪) :
     HeckeCharacter (𝓞 K) K where
   toMonoidHom := (Units.coeHom ℂ).comp (χ.comp
     (𝔪.quotientCongruenceSubgroupEquivRayClassGroup.toMonoidHom.comp
       ((QuotientGroup.mk' _).comp (IdeleClassGroup.isGlobalFieldMulEquiv K).toMonoidHom)))
-  continuous_toFun := sorry
+  continuous_toFun := by
+    -- `C_K^𝔪` is open, so `C_K / C_K^𝔪` is discrete
+    have : DiscreteTopology (IsGlobalField.IdeleClassGroup K ⧸ 𝔪.congruenceSubgroup) :=
+      QuotientGroup.discreteTopology 𝔪.isOpen_congruenceSubgroup
+    -- the comparison with Mathlib's idèle class group is induced by a homeomorphism of adèles
+    have hcont : Continuous (IdeleClassGroup.isGlobalFieldMulEquiv K) := by
+      rw [(QuotientGroup.isQuotientMap_mk _).continuous_iff]
+      exact QuotientGroup.continuous_mk.comp
+        (Units.continuous_map (AdeleRing.isGlobalFieldRingEquiv K).continuous)
+    exact (continuous_of_discreteTopology (f := fun y ↦
+      ((χ (𝔪.quotientCongruenceSubgroupEquivRayClassGroup y) : ℂˣ) : ℂ))).comp
+        (QuotientGroup.continuous_mk.comp hcont)
 
 /-- The `L`-series `L(s, χ) = ∑_{𝔞 prime to 𝔪} χ(𝔞) N𝔞^{-s}` of a ray class character, the sum over
 the nonzero integral ideals prime to `𝔪_f`. -/
