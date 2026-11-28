@@ -10053,7 +10053,8 @@ and Theorem~\ref{thm:ff-place-fibres}~(2) gives the density.
   FunctionField.isBigO_tsum_sub_tsum_of_finite, eq_of_isBigO_sub_mul_of_tendsto_atTop,
   tendsto_atTop_of_isBigO_mul_sub, FunctionField.isBigO_tsum_sub_tsum_of_finiteDimensional,
   FunctionField.isBigO_orderOf_mul_tsum_frobenius_eq_sub, FunctionField.tsum_two_le_inertiaDeg_le,
-  FunctionField.isBigO_orderOf_mul_tsum_frobenius_eq_sub_of_twist}
+  FunctionField.isBigO_orderOf_mul_tsum_frobenius_eq_sub_of_twist,
+  FunctionField.summable_of_summable_sum_comap, FunctionField.isBigO_card_mul_tsum_frobenius_mem_sub}
 \uses{def:global-dirichlet-density, thm:frobenius-compare, def:global-ramification, def:place-action,
   def:idele-norm}
 \leanok
@@ -10069,7 +10070,9 @@ $X^{p^M}-X$ has $p^M$ roots $R$ ($M\ge1$). Then:
     over the places of $E$;
   \item[(4)] (the twisting argument) for $h$ as in (3),
     $\mathrm{ord}(h)\sum_{W:\Frob_W=h}q_{W|_K}^{-s}-\sum_vq_v^{-s}=O(1)$, the first sum over the places $W$ of $F$
-    over places unramified in $F$.
+    over places unramified in $F$;
+  \item[(5)] for a conjugation-stable set $X$ of elements $h$ as in (3),
+    $\#\Gal(F/K)\sum_{\Frob_v\in X}q_v^{-s}-\#X\sum_vq_v^{-s}=O(1)$.
 \end{enumerate}
 (Step (T) of the proof of Theorem~\ref{thm:ff-chebotarev}; (2) is the relation
 $\delta_\Omega(S)=\delta_k(S\cap\mathrm{cs}(\Omega|k))[\Omega:k]$ printed after NSW (9.1.3), for $S$ all places; not in NSW
@@ -10098,7 +10101,9 @@ $W\mapsto W|_E$ is a bijection from the places $W$ with $\Frob_W=h$ onto the pla
 residue degree one over an unramified $v$ (Deuring): $G_W=\langle h\rangle=\Gal(F/E)$ fixes $E$, so $f(u|v)=1$, and
 then $\Frob_W(F/E)=\Frob_W$ (Theorem~\ref{thm:frobenius-functoriality}); two such $W$ over $u$ are conjugate under
 $\Gal(F/E)=G_W$, hence equal. With $q_u=q_v$ and $\sum_uq_u^{-s}-\sum_vq_v^{-s}=O(1)$
-(Theorem~\ref{thm:ff-zeta-pole}), (3) gives (4).
+(Theorem~\ref{thm:ff-zeta-pole}), (3) gives (4). (5) Summing (4) over $h\in X$ counts each place $W\mid v$ with
+weight $\mathrm{ord}(\Frob_W)=f(W|v)$, and $\sum_{W\mid v}f(W|v)=[F:K]$ at an unramified $v$; the Frobenius elements
+of the places over $v$ are conjugate (Theorem~\ref{thm:frobenius-functoriality}), so all or none lie in $X$.
 \end{proof}
 
 \begin{theorem}[\v{C}ebotarev for function fields]
