@@ -201,6 +201,12 @@ notes: |
   Debt: 0 strict; soft `change` 3 → 6 (three `change` steps in the two first modules that restate a
   goal through the `FinitePlace K` def / a `let`-bound hom; recorded, not hidden).
 
+  Validation (merged tree f31bc7f = this branch + main @ b37ed3a): `lake build` green, 0
+  own-module warnings; `bash scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS (census 9 ≤ 9,
+  AXIOM SWEEP PASS 3726 decls / 9 sorryAx, anchoring OK, naming lint OK, 0 strict, pins OK);
+  `python3 scripts/blueprint_dag_check.py` OK. Syncs with main: 7b72aed (main @ c7f0fb3, gcft-351)
+  and f31bc7f (main @ b37ed3a, gcft-352), generated files regenerated on the merged trees.
+
   THE ROUTE (for the next sessions; every step is elementary given what is in the repo):
   (Z) analytic core, per global function field E — DONE this session (FunctionFieldZeta.lean):
       `Σ_v q_v^{-s} = log(1/(s−1)) + O(1)`, summable for `s > 1`. For (C) the next session needs
