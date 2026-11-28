@@ -325,3 +325,37 @@ notes: |
     analytically (`d ∣ deg v` for all `v` ⇒ `Z_K(t) = G(t^d)` and `Z_{K_d}(u) = G(u)^d`, contradicting the
     simple pole of `Z_{K_d}`); re-deriving `exists_divisorDegree_eq` that way would remove the inherited
     CFT_clean / local-cft closure from `Analytic/` (that lemma is its single entry point).
+
+  Session 3 (worker, 2026-11-28; the sync after the REVISION review's request_changes, which was on the sync
+  with `main` ONLY — every substantive check passed) — status stays OPEN: the listed sorry
+  `FunctionField.hasDirichletDensity_frobenius_mem_conjClass` is still not filled; as the review asked, no Lean,
+  blueprint or scaffold change beyond the aggregator conflict resolution.
+
+  * Merge `a803d1d` = this branch (`494aef5`) + `main` @ `a237fbc`. `main` moved during the review to `2caa716`
+    (gcft-354) and twice more during this session, to `68256e5` (gcft-356) and `a237fbc` (gcft-357); resolutions
+    against `2caa716` and `68256e5` were completed and validated, then aborted unpublished (`git merge --abort`)
+    because `main` moved before the commit; the third one is the commit (`git rev-parse main` re-checked right
+    before it). Conflicts: `GlobalClassFieldTheory.lean` (the union of the imports in sorted order
+    `…RayClassCount`, `…RayClassCountError`, `…RiemannRoch`, and one merged `Analytic/` docstring bullet, as
+    the review specified); `dashboard/upstream-suggestions.md` (`main`'s S98 gcft-354, S99 gcft-356 and S100
+    gcft-357 kept verbatim; this branch's entry renumbered **S101**, not the S99 the review expected, since
+    gcft-356 and gcft-357 landed in the meantime); `TechDebt.md` (rebuilt from the two parents by the union rule
+    as at `bd2ea9e`: `main`'s mirror (the gcft-357 review's) verbatim + a labelled Sync addendum; `main`'s
+    Part II note, then the two gcft-361 notes; `main`'s gcft-354 / 356 / 357 entries, then the three gcft-361
+    entries, then a labelled merge entry quoting the superseded gcft-361 revision-review mirror paragraph and row
+    clauses verbatim; this branch's M82 renumbered **M85** with a second Numbering note). Checked by script:
+    `main`'s `TechDebt.md` → the merged one is insertions only (4 hunks), all 3883 blocks of `main`'s file are
+    present, every block of `494aef5`'s is present except the 4 superseded mirror blocks and the renumbered M82
+    block, and the three gcft-361 entries are byte-identical. `content.tex` auto-merged on disjoint nodes (the
+    `+`/`-` multiset of `git diff main` = the branch's against `f4ae756`).
+  * Validation on the merged tree: `lake build` green (11158 jobs; 0 own-module warnings; 4 `declaration uses
+    sorry` notices: `Chebotarev` 3, `Density` 1); `python3 dashboard/generate.py` → 4 sorries / 2 files, strict
+    0, soft 12 / 6 modules, 0 proposals = `main`'s (the regenerated SUMMARY differs from `main`'s only in the
+    scanned-module count, 68 → 71); `scripts/.sorry-baseline` 4 = `main`'s (this branch moves no sorry); `bash
+    scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS (census 4 ≤ 4; AXIOM SWEEP PASS 3971 project decls / 4
+    sorryAx = `main`'s 3808 + 163; anchoring OK; naming lint OK; 0 strict; pins OK);
+    `blueprint_dag_check.py --lean` OK (235 nodes, 227 `\leanok` = 46 reused + 181 in-repo, 7 to-prove, all 2250
+    `\leanok` names resolve, 1884 in-repo axiom-clean); `blueprint_uses_walk.py` 0 real unreachable node pairs (6
+    aux-cache artifacts = `main`'s standing line); PDF 121 pages / 0 undefined / 197 overfull = `main`'s
+    multiset (`main` 118 pages).
+  * Next session: unchanged — step (C) of the route in the blueprint proof of `thm:ff-chebotarev`.
