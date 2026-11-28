@@ -53,7 +53,9 @@ defined with the residue field cardinalities `q_v`.
     `NumberField.Set.isBigO_primeIdealZetaSum_univ_add_log`: `∑_{𝔭 ∤ 𝔪} N𝔭^{-s}` and
     `∑_𝔭 N𝔭^{-s}` are `log (1 / (s - 1)) + O(1)` as `s → 1⁺`;
   * `NumberField.Set.hasDirichletDensity_of_isBigO`: if `c ∑_{𝔭 ∈ S} N𝔭^{-s} - ∑_𝔭 N𝔭^{-s}` is
-    bounded as `s → 1⁺`, then `S` has density `1 / c`;
+    bounded as `s → 1⁺`, then `S` has density `1 / c`; and
+    `NumberField.Set.hasDirichletDensity_iff`, the definition of a density, for the modules that
+    use one (Bauer's theorem);
   * `NumberField.natCard_under_mul_ramificationIdxIn_mul_inertiaDegIn`,
     `NumberField.tsum_under_absNorm_rpow_neg`, `NumberField.mem_splitsCompletelySet_iff`,
     `NumberField.finite_setOf_ramificationIdxIn_ne_one`: the `g` primes over `𝔭` in a Galois
@@ -67,10 +69,12 @@ defined with the residue field cardinalities `q_v`.
 
 This file formalises the nodes `thm:density-ray-classes`, `thm:density-split-primes` and
 `def:global-dirichlet-density` (optional) of blueprint chapter `chap:analytic`, sequenced last:
-no node of chapters 8–10 depends on it. Densities of sets of primes of a number field are
-Mathlib's `NumberField.Set.HasDirichletDensity` (over `HeightOneSpectrum (𝓞 K)`). A prime splits
-completely if every prime above it has ramification index and inertia degree `1` (Mathlib's
-ideal-theoretic `Ideal.ramificationIdx`, `Ideal.inertiaDeg`, `rem:lean-conventions` item 9).
+no node of chapters 8–10 depends on it; it also holds `Set.hasDirichletDensity_iff` of
+`thm:bauer`, which needs this file's `import all` (below). Densities of sets of primes of a number
+field are Mathlib's `NumberField.Set.HasDirichletDensity` (over `HeightOneSpectrum (𝓞 K)`). A
+prime splits completely if every prime above it has ramification index and inertia degree `1`
+(Mathlib's ideal-theoretic `Ideal.ramificationIdx`, `Ideal.inertiaDeg`, `rem:lean-conventions`
+item 9).
 
 The density of the primes in a ray class `c ∈ Cl_𝔪` is the classical argument with logarithms of
 Euler products. For `Re s > 1`, `G_χ(s) = ∑_{𝔭 ∤ 𝔪} -log (1 - χ(𝔭) N𝔭^{-s})` satisfies
@@ -109,10 +113,13 @@ Mathlib's `NumberField.Set.HasDirichletDensity` is declared in a `public section
 form `HasDirichletDensity S δ` beyond `hasDirichletDensity_empty`: no downstream module can
 establish a density without seeing the definition. This file therefore imports
 `Mathlib.NumberTheory.NumberField.DirichletDensity` a second time with `import all` (the Lean
-module system's mechanism, also used by Mathlib) and unfolds `Set.HasDirichletDensity` twice: at
-the end of the proof of `hasDirichletDensity_rayClass`, and in the introduction lemma
-`Set.hasDirichletDensity_of_isBigO` behind `hasDirichletDensity_splitsCompletely`; the partial
-sums are handled through Mathlib's public `Set.primeIdealZetaSum_def` only.
+module system's mechanism, also used by Mathlib) and unfolds `Set.HasDirichletDensity` three
+times: at the end of the proof of `hasDirichletDensity_rayClass`, in the introduction lemma
+`Set.hasDirichletDensity_of_isBigO` behind `hasDirichletDensity_splitsCompletely`, and in the
+elimination lemma `Set.hasDirichletDensity_iff` (`Iff.rfl`), through which the importing modules
+that have to use a density hypothesis read it (`Set.HasDirichletDensity.le_add_of_subset_union`
+for Bauer's theorem in `Analytic/Chebotarev.lean`); the partial sums are handled through Mathlib's
+public `Set.primeIdealZetaSum_def` only.
 
 ## References
 
@@ -796,6 +803,18 @@ theorem Set.hasDirichletDensity_of_isBigO {S : Set (HeightOneSpectrum (𝓞 K))}
   simp only [Function.comp_apply]
   field_simp
   ring
+
+/-- **Unfolding a Dirichlet density.** `S` has Dirichlet density `δ` iff
+`∑_{𝔭 ∈ S} N𝔭^{-s} / ∑_𝔭 N𝔭^{-s} → δ` as `s → 1⁺`: the definition of Mathlib's
+`NumberField.Set.HasDirichletDensity` (NSW (9.1.2)), which Mathlib does not expose. The
+elimination counterpart of the introduction lemma `Set.hasDirichletDensity_of_isBigO`: a module
+that has to USE a density hypothesis (Bauer's theorem, `Analytic/Chebotarev.lean`) reads it through
+this lemma. (Not in NSW.) -/
+-- blueprint: thm:bauer
+theorem Set.hasDirichletDensity_iff {S : Set (HeightOneSpectrum (𝓞 K))} {δ : ℝ} :
+    S.HasDirichletDensity δ ↔ Tendsto (fun s : ℝ ↦ S.primeIdealZetaSum s /
+      (Set.univ : Set (HeightOneSpectrum (𝓞 K))).primeIdealZetaSum s) (𝓝[>] 1) (𝓝 δ) :=
+  Iff.rfl
 
 /-- Every height-one prime `P` of `A` lies under a height-one prime of `B`, for a domain `B`
 integral over `A` with `A → B` injective: a prime of `B` over `P` exists
