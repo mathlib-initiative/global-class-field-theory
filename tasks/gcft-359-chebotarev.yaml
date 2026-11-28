@@ -1,11 +1,21 @@
 schema_version: "1"
 id: gcft-359-chebotarev
 title: "Ch11 Analytic: Čebotarev's density theorem"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-358-density-split-primes
   - gcft-357-density-ray-classes
+  - gcft-339-artin-reciprocity-ideals
+  - gcft-338-artin-map-ideals
+  - gcft-336-conductor
+  - gcft-351-ray-class-character
+  - gcft-150-frobenius-compare
+  - gcft-149-isunramified-compare
+  - gcft-341-hilbert-class-field
+  - gcft-151-almost-all-unramified
+  - gcft-355-zeta-factorisation
+  - gcft-332-ray-class-group-finite
 summary: >
   Prove `NumberField.hasDirichletDensity_arithFrobAt_mem_conjClass`.
 description: |
@@ -109,3 +119,138 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  ## Worker session (gcft-359, 2026-11-28, on main @ fbf9c9b; synced with main @ d1ea077)
+  DONE. `NumberField.hasDirichletDensity_arithFrobAt_mem_conjClass` PROVED, statement byte-identical (only `:=\n  sorry`
+  -> `:= by ...`; the docstring gained a proof paragraph). `#print axioms` = [propext, Classical.choice, Quot.sound] for
+  it, for each of the 16 new helpers of `Analytic/Chebotarev.lean` and for the extracted Density lemma — no `sorryAx` at
+  all (none of the seven pending-upstream declarations listed above is reached, so no reachability trace is needed).
+  Kernel closure of the theorem (walked by the worker, `/tmp/scratch_gcft359/Closure.lean`): 114 756 constants, axioms
+  exactly the three; **5 486 CFT_clean / 756 local-cft / 2 856 in-repo** — Čebotarev genuinely rests on global class
+  field theory (the abelian case is Artin reciprocity for ideals); the algebraic helpers reach 0 CFT_clean / 0 local-cft
+  (e.g. `natCard_quotient_under_eq_of_isArithFrobAt`: 30 440 constants, 1 in-repo). Positive control: the sorried Bauer
+  theorem's closure reaches `sorryAx`. Census 3 -> 2 (−1, the target), baseline re-set.
+
+  Route — Deuring's reduction to the cyclic case (the node's sketch), with the error-term form
+  `c ∑_{𝔭∈S} N𝔭^{-s} - ∑_𝔭 N𝔭^{-s} = O(1)` of a density `1/c` throughout (additive; turned into a density at the end by
+  gcft-358's `Set.hasDirichletDensity_of_isBigO` with `c = [L:K]/#C`, so no new `import all` / unfolding of Mathlib's
+  unexposed `HasDirichletDensity`):
+  * density calculus (NEW, Chebotarev.lean): `Set.isBigO_primeIdealZetaSum_of_finite`, `Set.isBigO_primeIdealZetaSum_union`,
+    `Set.isBigO_primeIdealZetaSum_sub_of_symmDiff_subset` (termwise, `tsum_subtype` + `norm_tsum_le_tsum_norm`);
+  * primes of degree ≥ 2 negligible (NEW): `natCard_under_le_finrank` (fibre ≤ `[𝓞 M : 𝓞 K]`, Mathlib's
+    non-deprecated `Ideal.sum_ramification_inertia_eq_finrank` + `ramificationIdx_pos` / `inertiaDeg_pos`),
+    `summable_absNorm_under_rpow_neg` (`summable_sigma_of_nonneg` over `Equiv.sigmaFiberEquiv`),
+    `isBigO_primeIdealZetaSum_absNorm_ne_absNorm_under` (`N𝔮 = N𝔭^f`, `f ≥ 2`, `Ideal.absNorm_pow_inertiaDeg`);
+  * Frobenius elements (NEW): `arithFrobAt_eq_of_isArithFrobAt` (uniqueness at an unramified prime),
+    `isArithFrobAt_restrictScalars_iff` (towers; `rfl` after rewriting the cardinality),
+    `natCard_quotient_under_eq_of_isArithFrobAt` (a Frobenius fixing `M` forces `N(𝔓∩𝓞M) = N(𝔓∩𝓞K)`: every element of
+    `𝓞M/𝔮` is a root of `X^{N𝔭} - X`, `Polynomial.card_le_degree_of_subset_roots`, and `𝓞K/𝔭 ↪ 𝓞M/𝔮`),
+    `orderOf_arithFrobAt` (`= f(𝔓|𝔭)` at unramified `𝔓`, through the place: gcft-341's `FinitePlace.orderOf_frobenius`,
+    gcft-150's `arithFrobAt_eq_frobenius`, norms via gcft-339's `relNorm_eq_pow_inertiaDeg_completion`),
+    `isUnramifiedAt_of_under_eq` (conjugate primes);
+  * the abelian case (NEW): `Modulus.isUnramifiedAt_of_not_dvd`, `artinMapIdeal_ofIdeal_eq_arithFrobAt` (the Artin symbol
+    of `𝔭 ∤ 𝔪_f` is Mathlib's `arithFrobAt` at any `𝔓 ∣ 𝔭`), and `isBigO_finrank_mul_primeIdealZetaSum_arithFrobAt_eq_sub`
+    (`𝔪 = 𝔣(L/K)`; the fibre `X` of the surjective `artinMapIdeal` over `τ` has `#X·[L:K] = #Cl_𝔪`
+    (`MonoidHom.card_fiber_eq_of_mem_range`); `T_τ ∆ ⋃_{c∈X} c ⊆ {𝔭 ∣ 𝔪_f}`; each class by the NEW Density lemma);
+  * Deuring (NEW): `isBigO_orderOf_mul_tsum_arithFrobAt_eq_sub`, stated for any tower `K ⊆ M ⊆ L` with
+    `Gal(L/M) = ⟨σ⟩` (`hσ : ∀ τ, τ ∈ zpowers σ`): `𝔓 ↦ 𝔓 ∩ 𝓞 M` is injective on `𝒬_σ` (`Algebra.IsInvariant.exists_smul_of_under_eq`
+    + `IsArithFrobAt.mem_stabilizer`), `tsum_image`, and `T_σ(L/M) ∆ image ⊆ E₁ ∪ E₂` (degree ≥ 2; over the ramified
+    primes of `K`, finite by gcft-151 + `Set.Finite.preimage'`); with `M` the abelian case for `L / M` and
+    `Set.isBigO_primeIdealZetaSum_univ_add_log` for `M` and `K`;
+  * the count over `C` (NEW): `orderOf_mul_tsum_arithFrobAt_mem_eq` (`HasSum.tsum_fiberwise`; over `𝔭 ∈ S_C` all
+    `g = [L:K]/f` primes count by `isConj_arithFrobAt`, gcft-358's `natCard_under_mul_ramificationIdxIn_mul_inertiaDegIn`);
+  * the theorem: for each `σ ∈ C`, `M := fixedField (zpowers σ)` (introduced by `generalize`: a `let M` breaks
+    instance search for `IsScalarTower (𝓞 K) (𝓞 M) (𝓞 L)` / `IsGaloisGroup Gal(L/M) (𝓞 M) (𝓞 L)`), `σ' := M.fixingSubgroupEquiv
+    ⟨σ, _⟩`, `σ'.restrictScalars K = σ` by `rfl`; `IsBigO.sum` over `C`, the disjoint union of the `𝒬_σ` by
+    `Finset.sum_ite_eq`.
+  * Density.lean (shared file, local edit): the error term inside `hasDirichletDensity_rayClass` extracted, verbatim, as
+    NEW `isBigO_natCard_mul_primeIdealZetaSum_rayClass_sub` directly above it (`hasDirichletDensity_rayClass`'s statement
+    byte-identical, its proof now calls the lemma; no other declaration touched); module docstring += one bullet.
+  Traps: (1) `Set.mem_setOf_eq` / `Set.toFinset_setOf` are deprecated at this pin (use `Set.mem_ofPred_eq`, or avoid);
+  (2) `tsum_subtype` needs the function explicitly (`tsum_subtype _ f`), the higher-order pattern does not unify;
+  (3) `IsArithFrobAt R σ Q` needs `SMulCommClass G R S`, found only through `IsGaloisGroup` (number fields + `IsGalois`);
+  (4) the pointwise `MulAction Gal(L/M) (Ideal (𝓞 L))` needs `open scoped Pointwise`; (5) `rw [hfix] at h` on
+  `(M.fixingSubgroupEquiv.symm τ).prop` fails (motive) — `rw [← hfix]` on the goal instead; (6) `awk length` counts
+  bytes: check the 100-column rule in characters.
+
+  Blueprint: `thm:chebotarev` — `\lean{}` += the 16 helpers (all anchored `-- blueprint: thm:chebotarev`), `\leanok`,
+  `\notready` DROPPED; statement text += the abelian case with an error term and the negligible primes of degree ≥ 2.
+  `\uses` audited against the Lean (`blueprint_uses_walk.py --decl` on all 17 names + the Density lemma: every edge
+  `same-node` / `direct` / `reachable-only`): statement `\uses{def:dirichlet-density, def:local-ramification,
+  def:places-over, def:modulus, def:conductor, def:artin-map-ideals, def:ray-class-character}` (what the 17 statements
+  mention: `HasDirichletDensity` / `primeIdealZetaSum`, `arithFrobAt` / `IsUnramifiedAt` / `inertiaDeg`, `LiesOver`,
+  `Modulus`, `conductor`, `artinMapIdeal`, `RayClassGroup.ofIdeal`); NEW proof environment (`\leanok`) with proof
+  `\uses{thm:density-ray-classes, thm:density-split-primes, thm:artin-reciprocity-ideals, thm:frobenius-compare,
+  thm:isUnramified-compare, thm:hilbert-class-field, thm:almost-all-unramified, thm:zeta-factorisation,
+  thm:ray-class-group-finite}`; `thm:density-split-primes` / `thm:density-ray-classes` moved from the statement to the
+  proof (only the proofs use them). `thm:density-ray-classes`: `\lean{}` += the extracted lemma, statement text += the
+  error term. So `depends_on` += gcft-339, gcft-338, gcft-336, gcft-351, gcft-150, gcft-149, gcft-341, gcft-151,
+  gcft-355, gcft-332 — all complete (the owners of the new edges); `def:modulus` is a sorry-free node with no task; the
+  `def:*` Mathlib nodes need none. `blueprint_dag_check.py` (static and `--lean`) on the merged tree: OK — 235 nodes,
+  229 `\leanok` (46 reused upstream, 183 proved in-repo), 5 to prove; all 2279 `\leanok` names resolve, in-repo ones
+  axiom-clean (pre-sync: 232 / 225 / 2179). Uses walk on the merged tree: 0 real unreachable pairs (6 aux-cache artifacts
+  and 3 upstream names absent from the probe = main's standing line). PDF (`latexmk -pdf -outdir` on copies, against
+  main @ d1ea077's content.tex built the same way): 123 pages (main 122), 0 undefined references, 197 overfull boxes —
+  the same multiset of overfull widths as main (a draft's `\texttt{Set.hasDirichletDensity\_of\_isBigO}` added one;
+  removed from the prose).
+
+  Debt: 0 strict (unchanged), 0 soft in the new code (no `change` / `convert`), no `set_option`, no local instance, no
+  `import all` (the density is reached through gcft-358's introduction lemma). `#lint in` 0 errors in both modules
+  (Chebotarev: 19 declarations, Density: 30; 15 linters); 0 lines over 100 characters; 0 own-module warnings.
+  Upstream: S104 filed in `dashboard/upstream-suggestions.md` (index row + section; filed as S102, renumbered S103 at the
+  sync with main @ d1ea077 where the gcft-361 review had taken S102, and S104 at the merge of main @ 582a3fe where
+  gcft-360-bauer had taken S103 / M87; Part IV entry M88, numbered M87 by the gcft-359 review on the reviewed tree):
+  (a) the Frobenius lemmas and the fibre bound —
+  six of them compile verbatim with no warning under `import Mathlib` alone, axiom-clean there
+  (`/tmp/scratch_gcft359/ProbeS102.lean`); (b) the density calculus (after S100); (c) Čebotarev itself, only with global
+  class field theory. No dependency change needed.
+
+  Downstream: gcft-360 (Bauer) can use `hasDirichletDensity_arithFrobAt_mem_conjClass` and the density calculus
+  (`Set.isBigO_primeIdealZetaSum_sub_of_symmDiff_subset` etc.) as stated.
+
+  Validation (branch = main @ fbf9c9b + gcft-359, merged with main @ d1ea077 — no textual conflict, the merge commit
+  records it): `lake build` green (11158 jobs; own-module output = the two `declaration uses sorry` notices of
+  `thm:bauer` / `thm:ff-chebotarev`, owned by gcft-360 / gcft-361); `python3 dashboard/generate.py` (census 2, strict 0,
+  soft 12 = main's); `python3 scripts/sorry_census.py --set-baseline` (3 -> 2); `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 2 <= 2, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4014 decls / 2 sorryAx,
+  anchoring OK, naming OK, 0 own-module warnings, 0 strict, pins OK); `#lint in` 0 errors (both modules);
+  `blueprint_dag_check.py --lean` OK; `blueprint_uses_walk.py` 0 real unreachable; PDF as above.
+
+  ## Worker session 2 (gcft-359 revision, 2026-11-28): sync with main @ 582a3fe
+  Review of c85a3e4 (reviewer, discussion turn 2): content APPROVED as it stands (every check (1)–(8) PASS);
+  request_changes on (9), the sync with main ONLY — main moved to 582a3fe (gcft-360-bauer) during the review and the
+  merge conflicts in a `.lean` file. Nothing else owed; no Lean proof, statement or blueprint node changed here.
+  Merge commit 66982bc = 18b3244 (the reviewer's gcft-359 ledger commit) + main @ 582a3fe (`git merge --no-edit main`).
+  Conflicts, resolved as the review prescribed:
+  * `Analytic/Chebotarev.lean`, two module-docstring hunks only: `## Main statements` keeps both bullet trees (this
+    branch's "On the way:" sub-bullets under Čebotarev, gcft-360's under Bauer; this branch's plain duplicate Bauer
+    bullet dropped); `## Implementation notes` keeps both (the three-paragraph Čebotarev route first, then gcft-360's
+    Bauer paragraph). All declarations auto-merged into disjoint regions (the 16 helpers + Čebotarev, then gcft-360's 8
+    helpers + Bauer); the file-level `open Filter …` / `open scoped Topology Pointwise` of this branch now also covers
+    the Bauer region, whose local `open scoped Pointwise in` lines stay verbatim (redundant, no warning).
+  * `dashboard/upstream-suggestions.md`: main's S103 (Bauer) kept; this branch's entry renumbered **S104** (index row,
+    incl. "see the S104 section"; section heading; the filing clause += "and S104 at the merge of main @ 582a3fe");
+    both reviewer addenda verbatim.
+  * `TechDebt.md` (union): mirror paragraph — both (the gcft-359 review's, then the gcft-360 review's); mirror rows (soft,
+    frontier, cft, local-cft, open proposals) — both clauses (gcft-359's; "previously:" gcft-360's; then the shared
+    gcft-361 THIRD tail); Part III — main's gcft-360 entry, then the gcft-359 entry, each with its verbatim quote of the
+    superseded gcft-361 THIRD paragraph (quoted twice, as the gcft-352 paragraph already is); Part IV — main's M87
+    (Bauer), then this branch's entry renumbered **M88** (heading; clause "S104 (S103 on the reviewed tree); numbered
+    M88 (M87 on the reviewed tree)"). "S103 / M87" in the earlier gcft-359 texts (commits a327e69…18b3244, the
+    Part III entry, the mirror clauses, the session-1 notes above) read as S104 / M88.
+  * Auto-merged, checked: `Density.lean` (the extracted `isBigO_natCard_mul_primeIdealZetaSum_rayClass_sub` and main's
+    `Set.hasDirichletDensity_iff` coexist), `content.tex` (`thm:chebotarev` and `thm:bauer` intact), `annotations.json`
+    (valid JSON, main's third `import_all` key), `SUMMARY.md` / `.sorry-baseline` (identical on both sides).
+  Validation on the MERGED tree (66982bc): `lake build` green (11158 jobs; own-module output = ONE `declaration uses
+  sorry`, `thm:ff-chebotarev`'s `FunctionField.hasDirichletDensity_frobenius_mem_conjClass`, owned by gcft-361);
+  `python3 dashboard/generate.py` (census 1, strict 0, soft 12); `python3 scripts/sorry_census.py --set-baseline`
+  (2 -> 1); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 1 <= 1, dashboard fresh and agreeing,
+  aggregator OK, AXIOM SWEEP PASS 4024 decls / 1 sorryAx (= 3981 + 33 of gcft-359 + 10 of gcft-360), anchoring OK,
+  naming OK, own-module warnings 0, 0 strict, pins cft=79ff368 localClassFieldTheory=06df598 mathlib=6c9a0a0).
+  `Analytic/Chebotarev.lean` recompiled from source under the four `leanOptions`: exactly the one sorry notice, 0
+  warnings (liveness: a copy with an appended broken line errors there; `#print axioms` on that copy:
+  `hasDirichletDensity_arithFrobAt_mem_conjClass`, `eq_of_splitsCompletely_eq`,
+  `isBigO_orderOf_mul_tsum_arithFrobAt_eq_sub` = [propext, Classical.choice, Quot.sound], the FF theorem `sorryAx`).
+  `#lint in` 0 errors (Chebotarev 26 declarations, Density 31); 0 lines over 100 characters (Python `len`);
+  `blueprint_dag_check.py --lean` OK (235 nodes, 230 `\leanok`, 4 to prove, all 2288 `\leanok` names resolve).
+  Frontier on the merged tree: 1 (`thm:ff-chebotarev` alone); baseline 1.

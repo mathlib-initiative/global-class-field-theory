@@ -9634,7 +9634,8 @@ So $L(1,\chi)\ne0$.
 
 \begin{theorem}[Primes in ray classes]
 \label{thm:density-ray-classes}
-\lean{NumberField.hasDirichletDensity_rayClass, IsPreconnected.eq_of_cexp_eq_one,
+\lean{NumberField.hasDirichletDensity_rayClass, NumberField.isBigO_natCard_mul_primeIdealZetaSum_rayClass_sub,
+  IsPreconnected.eq_of_cexp_eq_one,
   Complex.exists_tendsto_nhdsGT_of_tendsto_exp, CommGroup.sum_apply_eq_ite,
   NumberField.absNorm_rpow_neg_le_half, NumberField.summable_absNorm_heightOneSpectrum_rpow_neg,
   NumberField.RayClassCharacter.norm_apply_mul_absNorm_cpow_neg,
@@ -9649,9 +9650,10 @@ So $L(1,\chi)\ne0$.
   NumberField.RayClassCharacter.sum_apply_inv_mul_tsum_primes}
 \uses{thm:hecke-l-nonvanishing, def:dirichlet-density, def:ray-class-character}
 \leanok
-The primes in a fixed class of $\mathrm{Cl}_\mathfrak m$ have Dirichlet density $1/\#\mathrm{Cl}_\mathfrak m$. On the way,
-$\sum_\mathfrak pN\mathfrak p^{-s}\to\infty$ as $s\to1^+$, the sum over all primes of $\OO_K$. (Not in NSW; used for NSW
-(9.1.2), (9.1.3).)
+The primes in a fixed class of $\mathrm{Cl}_\mathfrak m$ have Dirichlet density $1/\#\mathrm{Cl}_\mathfrak m$; precisely,
+$\#\mathrm{Cl}_\mathfrak m\sum_{\mathfrak p\in c}N\mathfrak p^{-s}-\sum_\mathfrak pN\mathfrak p^{-s}$ is bounded as
+$s\to1^+$. On the way, $\sum_\mathfrak pN\mathfrak p^{-s}\to\infty$ as $s\to1^+$, the sum over all primes of $\OO_K$.
+(Not in NSW; used for NSW (9.1.2), (9.1.3).)
 \end{theorem}
 \begin{proof}
 \uses{thm:hecke-l-convergence, thm:ray-class-group-finite, def:dedekind-zeta}
@@ -9737,21 +9739,130 @@ by $\sum_\mathfrak pN\mathfrak p^{-s}\to\infty$ (Theorem~\ref{thm:density-ray-cl
 
 \begin{theorem}[\v{C}ebotarev's density theorem]
 \label{thm:chebotarev}
-\lean{NumberField.hasDirichletDensity_arithFrobAt_mem_conjClass}
-\uses{thm:density-split-primes, thm:density-ray-classes, def:local-ramification, def:dirichlet-density}
-\notready
+\lean{NumberField.hasDirichletDensity_arithFrobAt_mem_conjClass,
+  NumberField.Set.isBigO_primeIdealZetaSum_of_finite, NumberField.Set.isBigO_primeIdealZetaSum_union,
+  NumberField.Set.isBigO_primeIdealZetaSum_sub_of_symmDiff_subset, NumberField.natCard_under_le_finrank,
+  NumberField.summable_absNorm_under_rpow_neg,
+  NumberField.isBigO_primeIdealZetaSum_absNorm_ne_absNorm_under,
+  NumberField.arithFrobAt_eq_of_isArithFrobAt, NumberField.isArithFrobAt_restrictScalars_iff,
+  NumberField.natCard_quotient_under_eq_of_isArithFrobAt, NumberField.orderOf_arithFrobAt,
+  NumberField.isUnramifiedAt_of_under_eq, NumberField.Modulus.isUnramifiedAt_of_not_dvd,
+  NumberField.artinMapIdeal_ofIdeal_eq_arithFrobAt,
+  NumberField.isBigO_finrank_mul_primeIdealZetaSum_arithFrobAt_eq_sub,
+  NumberField.isBigO_orderOf_mul_tsum_arithFrobAt_eq_sub, NumberField.orderOf_mul_tsum_arithFrobAt_mem_eq}
+\uses{def:dirichlet-density, def:local-ramification, def:places-over, def:modulus, def:conductor,
+  def:artin-map-ideals, def:ray-class-character}
+\leanok
 \textbf{RESEARCH-LEVEL.} For $L/K$ finite Galois and a conjugacy class $C\subseteq\Gal(L/K)$, the unramified
-primes $\mathfrak p$ with $\Frob_\mathfrak p\in C$ have Dirichlet density $\#C/[L:K]$. (NSW (9.1.3); proof not in
-NSW: Deuring's reduction to the cyclic case and Theorem~\ref{thm:density-ray-classes}.)
+primes $\mathfrak p$ with $\Frob_\mathfrak p\in C$ have Dirichlet density $\#C/[L:K]$. On the way, the abelian case
+with an error term: for $L/K$ abelian and $\tau\in\Gal(L/K)$, the set $T_\tau$ of the unramified $\mathfrak p$ with
+$\Frob_\mathfrak p=\tau$ has $[L:K]\sum_{\mathfrak p\in T_\tau}N\mathfrak p^{-s}-\sum_\mathfrak pN\mathfrak p^{-s}$
+bounded as $s\to1^+$; and for a finite extension $M/K$ the primes of $\OO_M$ of degree $\ge2$ over $K$ have a bounded
+prime zeta sum. (NSW (9.1.3); proof not in NSW: Deuring's reduction to the cyclic case and
+Theorem~\ref{thm:density-ray-classes}.)
 \end{theorem}
+\begin{proof}
+\uses{thm:density-ray-classes, thm:density-split-primes, thm:artin-reciprocity-ideals, thm:frobenius-compare,
+  thm:isUnramified-compare, thm:hilbert-class-field, thm:almost-all-unramified, thm:zeta-factorisation,
+  thm:ray-class-group-finite}
+\leanok
+Throughout, a density $1/c$ is handled in the form $c\sum_{\mathfrak p\in S}N\mathfrak p^{-s}-\sum_\mathfrak p
+N\mathfrak p^{-s}=O(1)$ as $s\to1^+$, which is additive in $S$, insensitive to a change of $S$ by a set with bounded
+prime zeta sum (a finite set, for instance), and gives the density $1/c$ by the introduction lemma of
+Theorem~\ref{thm:density-split-primes}.
+
+\emph{The abelian case.} Let $L/K$ be abelian, $\mathfrak m=\mathfrak f(L/K)$ (Definition~\ref{def:conductor}). A
+prime $\mathfrak p\nmid\mathfrak m_f$ is unramified in $L$, and the Artin map on ideals sends its ray class to the
+Frobenius $\Frob_\mathfrak P$ of every $\mathfrak P\mid\mathfrak p$ (Definition~\ref{def:artin-map-ideals}; the
+Frobenius of the place of $\mathfrak P$ is Mathlib's \texttt{arithFrobAt}, Theorem~\ref{thm:frobenius-compare}). The
+Artin map $\mathrm{Cl}_\mathfrak m\to\Gal(L/K)$ is onto (Theorem~\ref{thm:artin-reciprocity-ideals}), so its fibre $X$
+over $\tau$ has $\#\mathrm{Cl}_\mathfrak m/[L:K]$ elements, and up to the finitely many $\mathfrak p\mid\mathfrak m_f$
+the set $T_\tau$ is the disjoint union of the ray classes $c\in X$, each with
+$\#\mathrm{Cl}_\mathfrak m\sum_{\mathfrak p\in c}N\mathfrak p^{-s}-\sum_\mathfrak pN\mathfrak p^{-s}=O(1)$
+(Theorem~\ref{thm:density-ray-classes}). Summing over $X$ gives
+$[L:K]\sum_{\mathfrak p\in T_\tau}N\mathfrak p^{-s}-\sum_\mathfrak pN\mathfrak p^{-s}=O(1)$.
+
+\emph{Primes of degree $\ge2$.} For a finite extension $M/K$, a prime $\mathfrak q$ of $\OO_M$ with
+$N\mathfrak q\ne N\mathfrak p$, $\mathfrak p=\mathfrak q\cap\OO_K$, has $N\mathfrak q=N\mathfrak p^f$ with $f\ge2$, so
+$N\mathfrak q^{-s}\le N\mathfrak p^{-2}$ for $s\ge1$; at most $[\OO_M:\OO_K]$ primes lie over each $\mathfrak p$
+($\sum_{\mathfrak q\mid\mathfrak p}e_\mathfrak qf_\mathfrak q=[\OO_M:\OO_K]$), so their prime zeta sum is bounded by
+$[\OO_M:\OO_K]\sum_\mathfrak pN\mathfrak p^{-2}$.
+
+\emph{Deuring's reduction.} Let $\sigma\in C$ have order $f$ and let $M$ be the fixed field of $\langle\sigma\rangle$,
+so that $L/M$ is cyclic of degree $f$ with group $\langle\sigma\rangle$. Let $\mathfrak P$ be a prime of $\OO_L$
+unramified over $K$ with $\Frob_\mathfrak P=\sigma$, $\mathfrak q=\mathfrak P\cap\OO_M$, $\mathfrak p=\mathfrak
+P\cap\OO_K$. As $\sigma$ fixes $\OO_M$, every $y\in\OO_M$ has $y\equiv y^{N\mathfrak p}\bmod\mathfrak q$, so the
+residue field of $\mathfrak q$, whose elements are roots of $X^{N\mathfrak p}-X$, has $N\mathfrak q=N\mathfrak p$
+elements; hence $\sigma$ is also the Frobenius of $\mathfrak P$ over $M$, and, as $\langle\sigma\rangle=\Gal(L/M)$
+fixes $\mathfrak P$, $\mathfrak P$ is the only prime of $\OO_L$ over $\mathfrak q$. Conversely, if $\mathfrak q$ has
+Frobenius $\sigma$ in $L/M$, $N\mathfrak q=N\mathfrak p$ and $\mathfrak p$ is unramified in $L$, then $\sigma$ is a
+Frobenius over $K$ at a prime $\mathfrak P\mid\mathfrak q$, hence is $\Frob_\mathfrak P$ (the Frobenius at an
+unramified prime is unique). So $\mathfrak P\mapsto\mathfrak P\cap\OO_M$ maps the primes $\mathfrak P$ of $\OO_L$
+unramified over $K$ with $\Frob_\mathfrak P=\sigma$ injectively onto the primes $\mathfrak q$ of $M$ with Frobenius
+$\sigma$ in $L/M$, up to the primes of degree $\ge2$ over $K$ and the finitely many over the primes of $K$ ramified in
+$L$ (Theorem~\ref{thm:almost-all-unramified}), preserving $N\mathfrak q=N\mathfrak p$. The abelian case for $L/M$,
+with $[L:M]=f$, and $\sum_\mathfrak qN\mathfrak q^{-s}-\sum_\mathfrak pN\mathfrak p^{-s}=O(1)$ (both are
+$\log\frac1{s-1}+O(1)$, Theorem~\ref{thm:density-split-primes}) give
+$f\sum_{\Frob_\mathfrak P=\sigma}N(\mathfrak P\cap\OO_K)^{-s}-\sum_\mathfrak pN\mathfrak p^{-s}=O(1)$.
+
+\emph{Summing over $C$.} The primes $\mathfrak P$ over a prime $\mathfrak p$ of $K$ are conjugate, so either none or
+all of them are unramified with Frobenius in $C$, and in the second case there are $g=[L:K]/f$ of them, $f$ being the
+inertia degree, which is the order of $\Frob_\mathfrak P$ (Theorem~\ref{thm:hilbert-class-field}: the Frobenius of an
+unramified place has order $f$). Grouping the primes of $\OO_L$ over the primes of $K$ below,
+$f\sum_{\sigma\in C}\sum_{\Frob_\mathfrak P=\sigma}N(\mathfrak P\cap\OO_K)^{-s}=[L:K]\sum_{\mathfrak p\in S_C}
+N\mathfrak p^{-s}$, $S_C$ the set of the theorem. Summing the reductions over $\sigma\in C$:
+$[L:K]\sum_{\mathfrak p\in S_C}N\mathfrak p^{-s}-\#C\sum_\mathfrak pN\mathfrak p^{-s}=O(1)$, so $S_C$ has density
+$\#C/[L:K]$.
+\end{proof}
 
 \begin{theorem}[Bauer]
 \label{thm:bauer}
-\lean{NumberField.eq_of_splitsCompletely_eq}
-\uses{thm:density-split-primes}
+\lean{NumberField.eq_of_splitsCompletely_eq, NumberField.le_of_splitsCompletelySet_diff_subset,
+  NumberField.splitsCompletelySet_sup, NumberField.splitsCompletelySet_subset_of_isScalarTower,
+  NumberField.stabilizer_le_ker_restrictNormalHom,
+  NumberField.RingOfIntegers.restrictNormalHom_smul_under,
+  NumberField.RingOfIntegers.algebraMap_restrictNormalHom_smul,
+  NumberField.Set.HasDirichletDensity.le_add_of_subset_union, NumberField.Set.hasDirichletDensity_iff}
+\uses{thm:density-split-primes, def:dirichlet-density, def:places-over}
+\leanok
 Galois extensions $L,L'$ of $K$ inside $\Ksep$ with the same set of completely split primes (up to density
-zero) are equal. (NSW XII~\S2 uses it in the proof of (12.2.1).)
+zero) are equal. More precisely, for finite Galois extensions $L,L'$ of $K$ inside a common field: if
+$cs(L/K)\smallsetminus cs(L'/K)$ lies in a set of density zero (for instance, if $cs(L/K)$ is contained in
+$cs(L'/K)$ up to density zero in the sense of NSW (9.1.2)), then $L'\subseteq L$. On the way,
+$cs(LL'/K)=cs(L/K)\cap cs(L'/K)$, the decomposition group of a prime over $\mathfrak p\in cs(L/K)$ fixes $L$,
+and Dirichlet densities are subadditive. (NSW XII~\S2 uses it in the proof of (12.2.1); cf.\ NSW (12.2.5),
+recalled there as an application of (9.1.3).)
 \end{theorem}
+\begin{proof}
+\uses{thm:density-ray-classes, def:local-ramification}
+\leanok
+Only the density $1/[M:K]$ of $cs(M/K)$ for finite Galois $M/K$ (Theorem~\ref{thm:density-split-primes}) is
+used, not \v{C}ebotarev's theorem.
+
+\emph{Completely split primes of a compositum.} For a tower $K\subseteq L\subseteq M$, a prime $\mathfrak p$ of
+$\OO_K$ splitting completely in $M$ splits completely in $L$: every prime $\mathfrak q$ of $\OO_L$ over
+$\mathfrak p$ lies under a prime $\mathfrak Q$ of $\OO_M$, and $e$, $f$ are multiplicative in the tower
+$\mathfrak p\subseteq\mathfrak q\subseteq\mathfrak Q$ (Mathlib). Conversely let $L,L'$ be finite Galois, $M=LL'$,
+$\mathfrak p\in cs(L/K)\cap cs(L'/K)$ and $\mathfrak Q$ a prime of $\OO_M$ over $\mathfrak p$. For $\sigma$ in
+the decomposition group $G_\mathfrak Q\le\Gal(M/K)$ (the stabiliser of $\mathfrak Q$), the restriction
+$\sigma|_L\in\Gal(L/K)$ stabilises $\mathfrak Q\cap\OO_L$, as $\sigma|_L(x)=\sigma(x)$ on $\OO_L\subseteq\OO_M$;
+the decomposition group of $\mathfrak Q\cap\OO_L$ has order $e(L/K)f(L/K)=1$ (Mathlib;
+Definition~\ref{def:local-ramification}), so $\sigma|_L=1$, and likewise
+$\sigma|_{L'}=1$. An automorphism of $LL'$ is determined by its restrictions to $L$ and to $L'$ (Mathlib), so
+$G_\mathfrak Q=1$; its order is $e(M/K)f(M/K)$, so $\mathfrak p\in cs(M/K)$.
+
+\emph{Subadditivity.} If $S\subseteq T\cup U$, then for $s>1$
+\[\sum_{\mathfrak p\in S}N\mathfrak p^{-s}\le\sum_{\mathfrak p\in T}N\mathfrak p^{-s}+
+\sum_{\mathfrak p\in U}N\mathfrak p^{-s}\]
+(positive terms, summable: Theorem~\ref{thm:density-ray-classes}), so the same holds for the ratios to
+$\sum_\mathfrak pN\mathfrak p^{-s}$, and $\delta(S)\le\delta(T)+\delta(U)$ when the three densities exist
+(Definition~\ref{def:dirichlet-density}).
+
+\emph{Conclusion.} Let $D$ have density zero with $cs(L/K)\smallsetminus cs(L'/K)\subseteq D$ and let $M=LL'$.
+Then $cs(L/K)\subseteq cs(M/K)\cup D$, so $1/[L:K]\le1/[M:K]+0$, that is $[M:K]\le[L:K]$; as $L\subseteq M$,
+$L=M\supseteq L'$. If the symmetric difference of $cs(L/K)$ and $cs(L'/K)$ has density zero, it contains both
+differences, so $L'\subseteq L$ and $L\subseteq L'$.
+\end{proof}
 
 \begin{definition}[Dirichlet density for global fields]
 \label{def:global-dirichlet-density}
