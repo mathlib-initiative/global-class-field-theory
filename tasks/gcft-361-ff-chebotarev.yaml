@@ -409,8 +409,53 @@ notes: |
   `\leanok` names resolve and are axiom-clean); `blueprint_uses_walk.py` 0 real unreachable node pairs (6
   aux-cache artifacts = main's standing line; its FAIL line is main's three non-constant `\lean` names). Debt:
   0 strict, 0 new soft (`change`/`convert`/`erw`/`set_option`/`attribute` grep of the four modules empty), no
-  `annotations.json` change. Mathlib ask S103 filed in `dashboard/upstream-suggestions.md` (15 generic helpers,
-  not-in-Mathlib greps empty). No dependency change needed (CFT_clean / local-cft only used, never redefined).
+  `annotations.json` change. Mathlib ask S103 (renumbered **S105** at the session-5 merge of `main` @ `4c7ccb0`) filed
+  in `dashboard/upstream-suggestions.md` (15 generic helpers, not-in-Mathlib greps empty). No dependency change needed (CFT_clean / local-cft only used, never redefined).
   `depends_on` += the owners of the new edges (filing rule; all `complete`, no scheduling effect): gcft-145
   (`thm:local-degree`), gcft-147 (`thm:decomposition-card`), gcft-148 (`thm:decomposition-equiv-local-galois`),
   gcft-229 (`thm:frobenius-generate`), gcft-231 (`thm:chevalley-places`), gcft-357 (`thm:density-ray-classes`).
+
+  Session 5 (worker, 2026-11-28; the sync with `main` that session 4 did not reach) — status stays COMPLETE (the
+  listed sorry was proved in session 4; nothing of its proof changed).
+
+  * Merge `ce57586` = this branch (`267961f`) + `main` @ `4c7ccb0` (gcft-360-bauer and gcft-359-chebotarev, with their
+    blueprint nodes, S103 / S104, M87 / M88, the third `import all` key and ledger commits; `git rev-parse main`
+    re-checked right before the commit). Conflicts: (1) `Analytic/Chebotarev.lean`, module docstring only —
+    `## Main statements`: `main`'s two bullet trees (Čebotarev, Bauer, each with its "On the way:" sub-bullets) kept
+    verbatim, the function-field bullet = this branch's "(proved: … `FunctionFieldChebotarev`)" one; `## Implementation
+    notes`: `main`'s paragraphs kept verbatim + one NEW paragraph on the function-field proof (twisting argument,
+    error `ε_J = #{ℓ ∣ [L : K]} k / 2 ^ J → 0`); the declarations auto-merged into disjoint regions (`main`'s NF
+    helpers / Čebotarev / Bauer, then this branch's FF theorem, byte-identical to `267961f`); (2)
+    `dashboard/upstream-suggestions.md` — `main`'s S103 (Bauer) and S104 (Čebotarev) rows and sections kept verbatim,
+    this branch's entry (filed as S103) renumbered **S105** (index row, section heading, a renumbering clause in both);
+    (3) `dashboard/SUMMARY.md`, `scripts/.sorry-baseline` — regenerated on the merged tree. Auto-merged and checked:
+    `content.tex` (the `+`/`-` multisets of `git diff main` and `git diff 267961f` equal the two sides' deltas against
+    the merge base `d1ea077`, by script), `Density.lean`, `annotations.json`, `TechDebt.md` (`main` only).
+  * Census on the merged tree: **0** (`main` 1 = this task's sorry, this branch 2 = gcft-359 / gcft-360's) — the
+    whole frontier is closed; baseline 1 → 0; `dashboard/SUMMARY.md`: "No sorries — frontier closed".
+  * `#lint in` the four new modules + `Chebotarev`: ONE error, fixed at source — `unusedArguments` on
+    `FunctionField.isBigO_orderOf_mul_tsum_frobenius_eq_sub` (`[FiniteDimensional K E]`, never used; it follows from
+    the other two finiteness instances): the instance argument removed — the helper only gets more general, its one
+    caller (`isBigO_orderOf_mul_tsum_frobenius_eq_sub_of_twist`) passes instances implicitly; now 0 errors in 27
+    (`ConstantFieldChebotarev`) / 28 (`FunctionFieldChebotarev`) / 8 (`PlaceFibres`) / 8 (`FrobeniusFunctoriality`) /
+    26 (`Chebotarev`) declarations; `#print axioms` of the helper `[propext, Classical.choice, Quot.sound]`.
+  * Blueprint (PDF on a copy, against `main`'s: session 4's text had added two overfull boxes): the source sentence of
+    `thm:frobenius-functoriality` re-worded ("… recalled there from algebraic number theory.) This is an input of
+    Theorem~ff-chebotarev.") and item (5) of `thm:ff-twisting` set as a display — overfull multiset now = `main`'s
+    (197), 0 undefined references, 125 pages (`main` 123); `chap:analytic`'s intro sentence "The research-level nodes
+    are marked \notready" made true again (no `\notready` is left after this merge): "marked RESEARCH-LEVEL; all of
+    them are proved".
+  * Kept as found (not this task's): the dag check's info line lists three to-prove nodes whose declarations are
+    axiom-clean, i.e. ready for `\leanok` — `thm:finite-place-local-field`, `thm:isUnramified-compare`,
+    `thm:idele-class-ray-class` (`main` has the same three, plus `thm:ff-chebotarev`; presumably the post-bump
+    adoption's); the uses walk's FAIL line is `main`'s (three non-constant `\lean` names `IsDecompositionField`,
+    `Set.unit`, `Set.unitEquivUnitsInteger`; 0 real unreachable pairs, the 6 aux-cache artifacts and the 2 unanchored
+    `_assoc` hits of `thm:s-idele-cohomology` / `thm:idele-h2-local-brauer` are `main`'s).
+  * Validation on the final tree: `lake build` green (11172 jobs; no own-module output at all); `bash
+    scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS (census 0 ≤ 0; AXIOM SWEEP PASS 4131 project decls / 0 sorryAx;
+    own-module warnings 0, 0 `declaration uses sorry` notices; anchoring OK; naming lint OK; 0 strict; pins OK);
+    `#print axioms` `[propext, Classical.choice, Quot.sound]` for `FunctionField.hasDirichletDensity_frobenius_mem_conjClass`,
+    `NumberField.hasDirichletDensity_arithFrobAt_mem_conjClass`, `NumberField.eq_of_splitsCompletely_eq`,
+    `IsGlobalField.FinitePlace.HasDirichletDensity`; `blueprint_dag_check.py --lean` OK (239 nodes, 235 `\leanok` = 46
+    reused + 189 in-repo, 3 to-prove; all 2360 `\leanok` names resolve, 1994 in-repo axiom-clean);
+    `blueprint_uses_walk.py` 0 real unreachable node pairs. The 15 names of S105 re-`#check`ed on the merged tree.
