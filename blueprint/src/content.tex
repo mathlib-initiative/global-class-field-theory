@@ -493,7 +493,9 @@ valuation being nontrivial.
   NumberField.InfinitePlace.Completion.ringEquivRealOfIsReal,
   NumberField.InfinitePlace.Completion.ringEquivComplexOfIsComplex, NumberField.InfinitePlace.mult,
   NumberField.InfinitePlace.IsReal, NumberField.InfinitePlace.IsComplex,
-  NumberField.InfinitePlace.Completion.locallyCompactSpace}
+  NumberField.InfinitePlace.Completion.locallyCompactSpace,
+  NumberField.InfinitePlace.Completion.extensionEmbedding,
+  NumberField.InfinitePlace.Completion.extensionEmbeddingOfIsReal}
 \leanok
 For any field $K$, \texttt{InfinitePlace K} is the set of absolute values induced by embeddings
 $K\to\C$; the completion is $\R$ or $\C$ according as the place is real or complex. (Mathlib.)
@@ -6519,7 +6521,8 @@ For an open subgroup $U\le\GK$ write $F_U=(\Ksep)^U$ (\texttt{IntermediateField.
   ClassFieldTheory.layerCohH1, ClassFieldTheory.layerInf, ClassFieldTheory.layerRes, ClassFieldTheory.layerCor,
   ClassFieldTheory.layerIndex, ClassFieldTheory.cyclicTarget, ClassFieldTheory.cyclicIncl,
   ClassFieldTheory.cyclicMul, ClassFieldTheory.QModZ, ClassFieldTheory.invMap_cor_square,
-  ClassFieldTheory.addOrderOf_cyclicGen, ClassFieldTheory.cyclicTargetAddEquivZMod}
+  ClassFieldTheory.addOrderOf_cyclicGen, ClassFieldTheory.cyclicTargetAddEquivZMod,
+  ClassFieldTheory.fundamentalClassLayer, ClassFieldTheory.wholeGroupLayerIso}
 \leanok
 A formation module for a profinite $G$ on a discrete $G$-module $C$: isomorphisms
 $\inv_{U/V}:\Hhat^2(U/V,C^V)\cong\cyc{[U:V]}$ for open $V\trianglelefteq U$, $[U:V]\ne0$, axiom (I)
@@ -7063,10 +7066,11 @@ and $C$ is one for $\GK$ (Definition~\ref{def:global-formation-module}). In Lean
   TateCohomology.hTwoZIsoHOneQModZ, TateCohomology.QZMod, TateCohomology.tateCohomologyResTopIso,
   TateCohomology.hTwoZIsoHOneQModZ_naturality, TateCohomology.hOneQModZIsoHom_naturality,
   TateCohomology.hTwoZInduced, TateCohomology.hOneQZInduced, TateCohomology.trivialResHom,
-  ClassFieldTheory.recLayerHom, ClassFieldTheory.recLayerHom_eq_zero_iff, ClassFieldTheory.recToLimit,
+  ClassFieldTheory.recLayerHom, ClassFieldTheory.fixedInvariantsEquiv,
+  ContinuousCohomology.profiniteAbelianization.abelianizedProj,
+  ClassFieldTheory.recLayerHom_eq_zero_iff, ClassFieldTheory.recToLimit,
   ClassFieldTheory.toAbelianizedLimit_recMul,
   ContinuousCohomology.profiniteAbelianization.abelianizedDiagram,
-  ContinuousCohomology.profiniteAbelianization.abelianizedProj,
   ContinuousCohomology.profiniteAbelianization.toAbelianizedLimit}
 \leanok
 For a formation module $C$ over profinite $G$: $\rec_G:C^G\to G^{\ab}$ with dense image and kernel the
@@ -7406,19 +7410,92 @@ $K_v$ nor the gateway instance (Theorem~\ref{thm:adic-is-local-field}) is used.
 
 \begin{theorem}[Local--global compatibility of the Artin map]
 \label{thm:artin-map-local}
-\lean{IsGlobalField.artinMap_ofCompletion, IsGlobalField.artinMap_ofCompletion_infinite}
-\uses{def:artin-map, def:decomposition-embedding, def:local-reciprocity, thm:arch-norm-index}
+\lean{IsGlobalField.artinMap_ofCompletion, IsGlobalField.artinMap_ofCompletion_infinite,
+  IsGlobalField.map_abelianizedProj_artinMap, IsGlobalField.abelianizedProj_artinMap_eq_recLayerHom,
+  IsGlobalField.IdeleClassGroup.map_fundamentalClass_eq_fundamentalClassLayer,
+  IsGlobalField.IdeleClassGroup.coe_inv_galoisMap_top,
+  IsGlobalField.IdeleClassGroup.coe_inv_galoisMap_of_finrank_eq_one,
+  SeparableClosure.galoisMap_comp_map_layerCoeffIdeleClassHom_top,
+  SeparableClosure.layerCohH2IdeleClassIso_wholeGroupLayerIso_map,
+  SeparableClosure.quotientIdeleClassHom_galRepInvariantsEquiv_symm,
+  IsGlobalField.Place.map_restrictGal_localSymbol_of_isReal,
+  NumberField.InfinitePlace.Completion.apply_algEquiv_eq_conj_of_isReal,
+  NumberField.InfinitePlace.Completion.exists_eq_algebraMap_add_algebraMap_mul}
+\uses{def:artin-map, def:decomposition-embedding, def:local-reciprocity, thm:arch-norm-index, thm:finite-artin,
+  def:global-formation-module, thm:layer-coeff-iso, thm:idele-class-rep-invariants, thm:idele-class-invariants,
+  def:global-inv, def:idele-class-transition, def:idele-norm-residue, thm:decomposition-equiv-local-galois,
+  thm:place-action-transitive, def:idele-class-group, def:idele-class-rep, def:absolute-galois,
+  def:infinite-place, def:formation-module, def:abstract-rec, def:place, def:global-field,
+  def:idele-galois-action, def:idele-norm-map, def:finite-place-intrinsic}
 For a finite place $v$, $\mathtt{artinMap}\ K\circ\iota_v=(G_{K_v}\to\GK)^{\ab}\circ\mathtt{localReciprocityMap}\
 K_v$ on $K_v^\times$; at a real place the composite is the sign map into the image of $\Gal(\C/\R)$. (NSW
 (8.1.11), (8.1.23); hard node 7.)
+
+On the way, in Lean (not in NSW in this form):
+\begin{itemize}
+\item \texttt{map\_abelianizedProj\_artinMap}: on the finite layer $\GK/U\cong\Gal(F_U/K)$ the Artin map is the
+  finite reciprocity isomorphism $C_K/N_{F_U/K}C_{F_U}\cong\Gal(F_U/K)^{\ab}$ of Theorem~\ref{thm:finite-artin};
+\item \texttt{abelianizedProj\_artinMap\_eq\_recLayerHom}: the layer component of CFT\_clean's \texttt{rec};
+\item \texttt{map\_fundamentalClass\_eq\_fundamentalClassLayer}: the layer bridge carries $u_{F_U/K}$ to the
+  fundamental class of the layer $U$;
+\item \texttt{coe\_inv\_galoisMap\_top}: $\inv_{F_U/F_\top}\circ\mathrm{res}=\inv_{F_U/K}$, as $[F_\top:K]=1$;
+\item \texttt{coe\_inv\_galoisMap\_of\_finrank\_eq\_one}: the same over any extension of degree $1$;
+\item \texttt{galoisMap\_comp\_map\_layerCoeffIdeleClassHom\_top}: the layer bridge on $\top/U$ against the
+  quotient bridge, as a square of morphisms;
+\item \texttt{layerCohH2IdeleClassIso\_wholeGroupLayerIso\_map}: the same square, at a class;
+\item \texttt{quotientIdeleClassHom\_galRepInvariantsEquiv\_symm}: $C_K=C^{\GK}$ inside $C_{F_U}=C^U$;
+\item \texttt{map\_restrictGal\_localSymbol\_of\_isReal}: at a real place $v$, for $\tau\in G_{K_v}$ with
+  $\tau=1\iff x>0$ and any $K$-embedding $\iota:L\to K_v^{\mathrm{sep}}$, the local symbol of $x$ in
+  $\Gal(L/K)^{\ab}$ is the class of $\iota^{-1}\tau\iota$;
+\item \texttt{apply\_algEquiv\_eq\_conj\_of\_isReal}: if $\tau\ne1$, then $\psi\circ\tau=\overline{\psi}$ for
+  every $K_v$-embedding $\psi:K_v^{\mathrm{sep}}\to\C$;
+\item \texttt{exists\_eq\_algebraMap\_add\_algebraMap\_mul}: $K_v^{\mathrm{sep}}=K_v(j)$ with $j^2=-1$.
+\end{itemize}
 \end{theorem}
 \begin{proof}
-\uses{thm:finite-artin-local, thm:layer-coeff-iso}
+\uses{thm:finite-artin-local, thm:finite-artin-frobenius, thm:second-inequality-artin-schreier, def:layer-inv,
+  thm:global-inv-inf-res, thm:layer-coeff-iso-inf-res, thm:arch-galois, thm:fixed-field-global, def:adele-map,
+  def:place-action}
 Both sides are compatible systems over the finite layers $\Gal(L/K)^{\ab}$; on each layer the global side is
 $\prod_v(\cdot)$ (Theorem~\ref{thm:finite-artin-local}), whose restriction to $\iota_vK_v^\times$ is the local
 symbol of $L_w/K_v$ pushed into $\Gal(L/K)^{\ab}$. This finite-level route avoids a general functoriality
 of \texttt{rec} along morphisms of class formations (a dependency-change candidate for CFT\_clean, not
 needed here).
+
+\emph{The finite layers} (task gcft-318; also the route at finite places). The images in
+$(\GK/U)^{\ab}\cong\Gal(F_U/K)^{\ab}$, $U\trianglelefteq\GK$ open, separate the points of $\GK^{\ab}$
+(CFT\_clean). On the layer $U$, CFT\_clean's \texttt{rec} is
+\texttt{finiteRec} of the class module $C^U$ of $\GK/U$ at the layer fundamental class, and
+$\mathtt{normResidueMulEquiv}\ F_U$ is \texttt{finiteRec} of $C_{F_U}$ at $u_{F_U/K}$
+(Theorem~\ref{thm:finite-artin}). The layer bridge $\GK/U\cong\Gal(F_U/K)$, $C_{F_U}\cong C^U$
+(Theorem~\ref{thm:layer-coeff-iso}) is a compatible pair along which \texttt{finiteRec} is transported
+(\texttt{map\_recLayerHom\_of\_compatiblePair}, Theorem~\ref{thm:second-inequality-artin-schreier}),
+as it carries $x\in C_K$ to $x$ and $u_{F_U/K}$ to the layer fundamental class $\inv_{\GK/U}^{-1}(1/[\GK:U])$:
+the layer invariant map of $\top/U$ is $\inv_{F_U/F_\top}$ (Definition~\ref{def:layer-inv}), the bridge reads the
+class of $u_{F_U/K}$ on $\top/U$ as its restriction to $\Gal(F_U/F_\top)$
+(Theorem~\ref{thm:layer-coeff-iso-inf-res}), and
+$\inv_{F_U/F_\top}(\mathrm{res}\,u_{F_U/K})=[F_\top:K]\,\inv_{F_U/K}(u_{F_U/K})=1/[F_U:K]$
+(Theorem~\ref{thm:global-inv-inf-res}). This is the comparison of the local formation module
+(\texttt{map\_abelianizedProj\_localReciprocityMap}), for the global one.
+
+\emph{At a real place $v$} (task gcft-318). Let $x\in K_v^\times$ and $\tau\in G_{K_v}$ with $\tau=1\iff x>0$,
+and $L=F_U$. On the layer $U$ the global symbol of $\iota_vx$ is its local symbol $s\in G_w$ at the chosen
+place $w\mid v$ (Theorems~\ref{thm:finite-artin-local} and~\ref{thm:finite-artin-frobenius}), and the image of
+$\tau$ is $\sigma=\iota^{-1}\tau\iota|_L$ for the embedding $\iota:\Ksep\to K_v^{\mathrm{sep}}$
+(Definition~\ref{def:decomposition-embedding}). If $x>0$, then $\sigma=1$ and $x$ is a norm from $\C$, so $s=1$
+(Theorem~\ref{thm:arch-norm-index}). If $x<0$, then $\tau\ne1$; as $K_v^{\mathrm{sep}}=K_v(j)$ with $j^2=-1$,
+$\tau j=-j$, so $\psi\circ\tau=\overline\psi$ for every $K_v$-embedding $\psi:K_v^{\mathrm{sep}}\to\C$, and $\sigma$ is
+the complex conjugation of the embedding $\psi\circ\iota$ of $L$. This embedding and that of $w$ both extend the
+real embedding of $v$, so they differ by some $g\in\Gal(L/K)$, and $g\sigma g^{-1}$ is the conjugation of $w$.
+Now $G_w$ consists of $1$ and that conjugation (Theorem~\ref{thm:arch-galois}), and $s=1$ only if $w$ is real ($x<0$
+is not a norm from $\C$), in which case the conjugation is trivial too. So $s=g\sigma g^{-1}$, whose class in
+$\Gal(L/K)^{\ab}$ is that of $\sigma$. Deviation from NSW: the embedding $\iota$, hence the place of $L$ it induces,
+need not be $w$; conjugate places give conjugate decomposition groups.
+
+\emph{In Lean.} The steps whose naive form is slow are recorded in the module docstring of
+\texttt{Reciprocity/ArtinMap.lean}: the invariants are compared at reducible transparency, applications that
+differ only in their arguments are split by \texttt{DFunLike.congr}, and the instances at \texttt{Sum.inr v}
+(whose type is the sum type, not the semireducible \texttt{Place K}) are passed explicitly.
 \end{proof}
 
 \begin{theorem}[Norm groups are open of finite index]
