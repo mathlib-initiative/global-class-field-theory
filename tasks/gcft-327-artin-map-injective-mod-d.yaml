@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-327-artin-map-injective-mod-d
 title: "Ch9 Reciprocity/existence: The reciprocity sequences: NF surjective with kernel D_K, FF injective"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-326-norm-group-connected-component
@@ -9,6 +9,14 @@ depends_on:
   - gcft-125-idele-class-one-split
   - gcft-312-artin-map-ker
   - gcft-124-idele-class-one-compact
+  - gcft-180-idele-norm-map
+  - gcft-319-norm-group-open
+  - gcft-325-existence-compact
+  - gcft-119-idele-topology-homeomorph
+  - gcft-121-idele-topology-discrete
+  - gcft-107-infinite-place-global
+  - gcft-122-idele-norm
+  - gcft-300-formation-module-certify
 summary: >
   Prove `IsGlobalField.surjective_artinMap_of_charZero` and
   `IsGlobalField.injective_artinMap_of_charP`.
@@ -99,3 +107,80 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  Worker session (2026-11-28): DONE.
+  `IsGlobalField.surjective_artinMap_of_charZero` and `IsGlobalField.injective_artinMap_of_charP`
+  PROVED (statements byte-identical through `:=`, now `:= by`). `#print axioms` of both and of all
+  nine names of the node (+ the two `@[to_additive]` companions) = [propext, Classical.choice,
+  Quot.sound], no sorryAx (the proposals the task text names as pending landed at the 2026-11-23
+  pin bump; nothing pending is reached, no trace to record). Census 28 -> 26 on the branch
+  (target -2 met), 25 on the tree merged with main @ d769013 (= main's 27 - 2); strict 0 -> 0;
+  soft unchanged (3); 0 own-module warnings.
+
+  Route = NSW's proofs of (8.1.25) and (8.1.26) (read in /tmp/nsw_dl/nsw.txt ll. 27146-27200).
+  Seven new sorry-free declarations, directly above / between the two theorems at the end of
+  `Reciprocity/Existence.lean`, `-- blueprint: thm:artin-map-injective-mod-D`, added to the
+  node's \lean{} (2 -> 9 names):
+  - `IsGlobalField.abelianizedProj_artinMap_eq_one_iff`: artinMap K x maps to 1 in (G_K/U)ᵃᵇ iff
+    x ∈ N_{F_U/K} C_{F_U} (CFT_clean's toAbelianizedLimit_recMul / recToLimit_apply_val /
+    recLayerHom_eq_zero_iff + gcft-312's mem_normImage_ideleClassRep_iff; the global analogue of
+    local-cft's abelianizedProj_localReciprocityMap_eq_one_iff).
+  - `IsGlobalField.continuous_artinMap`: G_Kᵃᵇ ≃ₜ lim_U (G_K/U)ᵃᵇ (Mathlib's
+    Continuous.homeoOfEquivCompactToT2 on CFT_clean's cone map, as in CFT_clean's rec_denseRange),
+    and each coordinate is locally constant (IsLocallyConstant.iff_eventually_eq) on the cosets of
+    the open norm group (gcft-319's isOpen_range_norm). NSW uses the continuity tacitly ((8.1.25),
+    (8.1.26) are "exact sequences of topological groups").
+  - NF: artinMap ∘ s (s = gcft-125's absValueSection at an arbitrary infinite place) has connected
+    range through 1 in the totally disconnected G_Kᵃᵇ (CFT_clean's instance), hence is trivial
+    (IsPreconnected.subsingleton; NSW "ℝ_+ˣ has no nontrivial finite quotient"); so the range of
+    the Artin map is the image of the compact C_K^0 (gcft-124), closed, and dense (gcft-311).
+    universalNormSubgroup_eq_connectedComponent is NOT needed for surjectivity (only for the
+    kernel half of (8.2.2), already artinMap_eq_one_iff + gcft-326).
+  - FF: ker = universal norms = D_K (gcft-312, gcft-326) and C_K is totally disconnected
+    (`IsGlobalField.IdeleClassGroup.totallyDisconnectedSpace_of_charP`), so D_K = {1}. For that:
+    `IsGlobalField.IdeleGroup.nonarchimedeanGroup_of_charP` (a theorem, p being data: every place
+    is finite by NumberField.InfinitePlace.isEmpty_of_charP, J_K ≃ₜ* Πʳ v, [K_vˣ, 𝒪_vˣ] by
+    gcft-119's homeomorphRestrictedProduct, Mathlib's NonarchimedeanGroup.nonarchimedean_of_emb),
+    the quotient C_K = J_K/Kˣ is nonarchimedean and Hausdorff (gcft-121's instT2Space), and
+    Mathlib's NonarchimedeanGroup.instTotallySeparated applies (its module
+    Mathlib.Topology.Algebra.Nonarchimedean.TotallyDisconnected imported privately, used in a proof
+    only). Deviation from NSW, which uses (1.1.9)(iii) for I_k -> C_k (recorded in the blueprint
+    proof and the docstrings): the open-subgroup basis of J_K passes to C_K. This is the route the
+    gcft-326 review's "Where the difficulty lies (1)" asked for; S89 (a) turned out not to be needed.
+  - three Mathlib-shaped instances (S91 in dashboard/upstream-suggestions.md — S90 on the branch
+    commit 4e525bf, renumbered at the merge with main @ d769013, where the gcft-318 re-review had
+    taken S90 — import-minimal module probes /tmp/gcft327/probe/S90{a,b,c}.lean elaborate verbatim
+    with 0 warnings; infer_instance / exact? under `import Mathlib` fail):
+    `IsValuativeTopology.instNonarchimedeanGroupUnits` (balls {u | v(u-1) < min γ 1} are open
+    subgroups), `RestrictedProduct.instNonarchimedeanGroup` (+ additive; NSW (1.1.12) basis of the
+    restricted product), `QuotientGroup.instNonarchimedeanGroup` (+ additive).
+  Blueprint: \lean{} 2 -> 9, \leanok on statement and proof; statement \uses += def:nonarchimedean-
+  group-mathlib, def:abstract-rec, def:idele-norm-map, thm:fixed-field-global (statement carriers);
+  proof \uses {thm:artin-map-ker, thm:idele-class-one-compact} += thm:norm-group-open,
+  thm:existence-compact, thm:idele-topology, thm:infinite-place-global, def:artin-map,
+  def:absolute-galois, def:idele-norm, def:place, def:infinite-place; proof in detail (1)-(3) with
+  the deviation and an "In Lean" paragraph; NEW Mathlib \leanok node def:nonarchimedean-group-mathlib
+  (NonarchimedeanGroup, nonarchimedean_of_emb, instTotallySeparated, IsValuativeTopology,
+  IsValuativeTopology.hasBasis_nhds'); CFT_clean names recLayerHom_eq_zero_iff, recToLimit,
+  toAbelianizedLimit_recMul, profiniteAbelianization.abelianizedDiagram / toAbelianizedLimit added
+  to def:abstract-rec's \lean{} (main's gcft-318 had meanwhile added recLayerHom,
+  fixedInvariantsEquiv, abelianizedProj there: union at the merge). Anchoring the RestrictedProduct
+  lemmas or a separate CFT_clean node would have given four Ch0/Ch5/Ch10 nodes new deep-walk
+  unreachable pairs (measured), so they are not anchored; with def:abstract-rec the deep walk gains
+  no pair. depends_on += the owners of the new in-repo \uses edges (all complete).
+
+  PR-cut dedup item (not debt): the first four rewrites of abelianizedProj_artinMap_eq_one_iff are
+  gcft-318's IsGlobalField.abelianizedProj_artinMap_eq_recLayerHom (Reciprocity/ArtinMap.lean,
+  anchored to thm:artin-map-local, not yet \leanok — gcft-317 pending); kept self-contained to avoid
+  an artificial edge to the local-global node; once thm:artin-map-local is \leanok the proof can be
+  `rw [abelianizedProj_artinMap_eq_recLayerHom, toMul_eq_one, recLayerHom_eq_zero_iff, ...]`.
+
+  Validation (merged tree b001b7a = main @ d769013 + this task): lake build OK, 0 own-module
+  warnings; python3 dashboard/generate.py (25 sorries / strict 0 / soft 3); sorry_census
+  --set-baseline 25; bash scripts/global-cft-gate.sh -> GLOBAL-CFT GATE PASS (census 25 <= 25,
+  AXIOM SWEEP PASS 3428 decls / 27 sorryAx, 0 strict, pins OK); blueprint_dag_check.py --lean OK
+  (1903 \leanok names: 363 upstream, 1540 in-repo, all axiom-clean); blueprint_uses_walk.py: reviewer
+  walk 0 real unreachable (6 aux-cache artifacts; the FAIL line is main's pre-existing three
+  non-environment \lean names IsDecompositionField, Set.unit, Set.unitEquivUnitsInteger), --decl on
+  the nine names: every hit same-node / direct / reachable-only, deep walk: no pair at this node or
+  def:nonarchimedean-group-mathlib; blueprint PDF 110 pages / 0 undefined / 196 overfull (= main's).
