@@ -257,3 +257,9 @@ notes: |
   scripts/.sorry-baseline (24 vs 22; re-set to 21 = the merged tree's census = main's 22 - this task's 1).
   IdealTheoretic/KroneckerWeber.lean (gcft-340's), content.tex (different nodes, auto-merged),
   TechDebt.md and the gcft-340 task file taken from main; no .lean conflict.
+  Validation on the merged tree 2227d0d (= main @ b65a1c8 + this task): lake build green (11132 jobs),
+  0 own-module warnings; python3 dashboard/generate.py (21 sorries / 8 files, strict 0; the only delta
+  vs main is Reciprocity.ArtinMap 1 -> 0); sorry_census --set-baseline 21; #print axioms of the six
+  names above [propext, Classical.choice, Quot.sound]; blueprint_dag_check --lean OK (1946 \leanok names
+  resolve, 1580 in-repo, all axiom-clean); bash scripts/global-cft-gate.sh -> GLOBAL-CFT GATE PASS
+  (census 21 <= 21, AXIOM SWEEP PASS 3459 decls / 23 sorryAx, 0 own-module warnings, 0 strict, pins OK).
