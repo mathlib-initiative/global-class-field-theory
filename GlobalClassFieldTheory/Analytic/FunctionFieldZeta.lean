@@ -33,13 +33,13 @@ divisors of large degree (`GlobalClassFieldTheory.Analytic.EffectiveDivisors`), 
 
 ## Implementation notes
 
-This file is part of the work on the node `thm:ff-chebotarev` of blueprint chapter
-`chap:analytic` (optional, research-level, sequenced last): the last statement is the analytic input
-of Dirichlet densities of sets of places of a function field. The Euler product is not proved as an
-identity of infinite products: the two finite comparisons
-`∏_{v ∈ S} (1 - t ^ deg v)⁻¹ ≤ Z(t)` and `∑_{n ≤ N} D_n tⁿ ≤ ∏_{deg v ≤ N} (1 - t ^ deg v)⁻¹`,
-both from the expansion of a finite product of truncated geometric series
-(`Finset.prod_univ_sum`), give the logarithmic identity in the limit. Only real `t` are needed here.
+This file formalises the node `thm:ff-zeta-pole` of blueprint chapter `chap:analytic`, an input of
+the node `thm:ff-chebotarev` (optional, research-level, sequenced last): the last statement is the
+analytic input of Dirichlet densities of sets of places of a function field. The Euler product is
+not proved as an identity of infinite products: the two finite comparisons
+`∏_{v ∈ S} (1 - t ^ deg v)⁻¹ ≤ Z(t)` and `∑_{n ≤ N} D_n tⁿ ≤ ∏_{deg v ≤ N} (1 - t ^ deg v)⁻¹`, both
+from the expansion of a finite product of truncated geometric series (`Finset.prod_univ_sum`), give
+the logarithmic identity in the limit. Only real `t` are needed here.
 
 ## References
 
@@ -60,12 +60,12 @@ namespace IsGlobalField
 variable {K : Type} [Field K]
 
 /-- The effective divisor `∑_{v ∈ S} x_v v` of a function `x : S → ℕ` on a finite set of places. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 def divisorOfFun (S : Finset (FinitePlace K)) (x : S → ℕ) : FinitePlace K →₀ ℤ :=
   ∑ i : S, Finsupp.single (i : FinitePlace K) (x i : ℤ)
 
 /-- The coefficient of `∑_{v ∈ S} x_v v` at `v ∈ S` is `x_v`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem divisorOfFun_apply_of_mem {S : Finset (FinitePlace K)} (x : S → ℕ) {v : FinitePlace K}
     (hv : v ∈ S) : divisorOfFun S x v = x ⟨v, hv⟩ := by
   classical
@@ -76,14 +76,14 @@ theorem divisorOfFun_apply_of_mem {S : Finset (FinitePlace K)} (x : S → ℕ) {
   · simp
 
 /-- The coefficient of `∑_{v ∈ S} x_v v` at `v ∉ S` is `0`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem divisorOfFun_apply_of_notMem {S : Finset (FinitePlace K)} (x : S → ℕ) {v : FinitePlace K}
     (hv : v ∉ S) : divisorOfFun S x v = 0 := by
   rw [divisorOfFun, Finsupp.finsetSum_apply]
   exact Finset.sum_eq_zero fun i _ ↦ Finsupp.single_eq_of_ne fun h ↦ hv (h ▸ i.property)
 
 /-- `∑_{v ∈ S} x_v v` is effective. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem divisorOfFun_nonneg (S : Finset (FinitePlace K)) (x : S → ℕ) : 0 ≤ divisorOfFun S x :=
   fun v ↦ by
     by_cases hv : v ∈ S
@@ -91,7 +91,7 @@ theorem divisorOfFun_nonneg (S : Finset (FinitePlace K)) (x : S → ℕ) : 0 ≤
     · rw [divisorOfFun_apply_of_notMem x hv]; rfl
 
 /-- `x ↦ ∑_{v ∈ S} x_v v` is injective. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem divisorOfFun_injective (S : Finset (FinitePlace K)) :
     Function.Injective (divisorOfFun (K := K) S) := fun x y h ↦ funext fun i ↦ by
   have := congrArg (fun D ↦ D (i : FinitePlace K)) h
@@ -99,7 +99,7 @@ theorem divisorOfFun_injective (S : Finset (FinitePlace K)) :
   exact_mod_cast this
 
 /-- `deg ∑_{v ∈ S} x_v v = ∑_{v ∈ S} x_v deg v`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem divisorDegree_divisorOfFun (S : Finset (FinitePlace K)) (x : S → ℕ) :
     divisorDegree (divisorOfFun S x) = ∑ i : S, (x i : ℤ) * (i : FinitePlace K).degree := by
   simp [divisorOfFun, map_sum, divisorDegree_single]
@@ -107,7 +107,7 @@ theorem divisorDegree_divisorOfFun (S : Finset (FinitePlace K)) (x : S → ℕ) 
 /-- **The finite Euler product**: `∏_{v ∈ S} ∑_{k ≤ M} (t ^ deg v) ^ k` is the sum of
 `t ^ deg E` over the effective divisors `E = ∑_{v ∈ S} x_v v` with `x_v ≤ M`
 (`Finset.prod_univ_sum`). (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem prod_sum_range_pow_eq [DecidableEq (FinitePlace K)] (S : Finset (FinitePlace K)) (M : ℕ)
     (t : ℝ) :
     ∏ v ∈ S, ∑ k ∈ Finset.range (M + 1), (t ^ v.degree) ^ k =
@@ -125,7 +125,7 @@ theorem prod_sum_range_pow_eq [DecidableEq (FinitePlace K)] (S : Finset (FiniteP
 
 
 /-- `deg ∑_{v ∈ S} x_v v ≥ 0`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem divisorDegree_divisorOfFun_nonneg (S : Finset (FinitePlace K)) (x : S → ℕ) :
     0 ≤ divisorDegree (divisorOfFun S x) := by
   rw [divisorDegree_divisorOfFun]
@@ -136,7 +136,7 @@ variable [IsGlobalField K]
 /-- A finite Euler product is bounded by `Z(t) = ∑_n D_n tⁿ`, `D_n` the number of effective divisors
 of degree `n`: the divisors `∑_{v ∈ S} x_v v` of degree `n` are among those `D_n`. (Not in NSW;
 standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem sum_piFinset_le_tsum (p : ℕ) [Fact p.Prime] [CharP K p] [DecidableEq (FinitePlace K)]
     (S : Finset (FinitePlace K)) (M : ℕ) {t : ℝ} (ht : 0 ≤ t)
     (hsum : Summable fun n : ℕ ↦
@@ -166,7 +166,7 @@ theorem sum_piFinset_le_tsum (p : ℕ) [Fact p.Prime] [CharP K p] [DecidableEq (
 
 omit [IsGlobalField K] in
 /-- `E_v deg v ≤ deg E` for an effective divisor `E`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem mul_degree_le_divisorDegree {E : FinitePlace K →₀ ℤ} (hE : 0 ≤ E) (v : FinitePlace K) :
     E v * (v.degree : ℤ) ≤ divisorDegree E := by
   by_cases hv : v ∈ E.support
@@ -178,7 +178,7 @@ theorem mul_degree_le_divisorDegree {E : FinitePlace K →₀ ℤ} (hE : 0 ≤ E
 /-- The truncation `∑_{n ≤ N} D_n tⁿ` is bounded by the finite Euler product over the places of
 degree `≤ N`: an effective divisor of degree `≤ N` is `∑_{deg v ≤ N} x_v v` with `x_v ≤ N`. (Not in
 NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem sum_range_le_sum_piFinset (p : ℕ) [Fact p.Prime] [CharP K p] [DecidableEq (FinitePlace K)]
     (N : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     ∑ n ∈ Finset.range (N + 1),
@@ -243,7 +243,7 @@ theorem sum_range_le_sum_piFinset (p : ℕ) [Fact p.Prime] [CharP K p] [Decidabl
 
 
 /-- `L(0)` contains `0` and `1`: `q₀ = #L(0) ≥ 2`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem one_lt_natCard_riemannRochSpace_zero (p : ℕ) [Fact p.Prime] [CharP K p] :
     1 < Nat.card (riemannRochSpace (0 : FinitePlace K →₀ ℤ)) := by
   have := finite_riemannRochSpace (K := K) p 0
@@ -254,14 +254,14 @@ theorem one_lt_natCard_riemannRochSpace_zero (p : ℕ) [Fact p.Prime] [CharP K p
   exact Finite.one_lt_card
 
 /-- The class number is positive. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem one_le_natCard_degreeZeroClasses (p : ℕ) [Fact p.Prime] [CharP K p] :
     1 ≤ Nat.card (degreeZeroClasses (K := K)) := by
   have := finite_degreeZeroClasses (K := K) p
   exact Nat.one_le_iff_ne_zero.2 Nat.card_pos.ne'
 
 /-- `D_n ≤ C qⁿ` for all `n` (`exists_forall_natCard_nonneg_divisorDegree_eq` for `n` large). -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem exists_natCard_nonneg_divisorDegree_le (p : ℕ) [Fact p.Prime] [CharP K p] :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ,
       (Nat.card {E : FinitePlace K →₀ ℤ // 0 ≤ E ∧ divisorDegree E = n} : ℝ) ≤
@@ -305,12 +305,12 @@ omit [IsGlobalField K] in
 /-- The **zeta function** `Z(t) = ∑_{E ≥ 0} t ^ deg E = ∑_n D_n tⁿ` of a function field, as a power
 series in `t = q^{-s}` (`ζ_K(s) = Z(q^{-s})`), `D_n` the number of effective divisors of degree `n`.
 (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 def divisorZeta (K : Type) [Field K] (t : ℝ) : ℝ :=
   ∑' n : ℕ, (Nat.card {E : FinitePlace K →₀ ℤ // 0 ≤ E ∧ divisorDegree E = n} : ℝ) * t ^ n
 
 /-- `Z(t)` converges for `0 ≤ t < 1/q` (`D_n ≤ C qⁿ`). -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem summable_divisorZeta (p : ℕ) [Fact p.Prime] [CharP K p] {t : ℝ} (ht0 : 0 ≤ t)
     (ht : t * constantFieldCard K < 1) :
     Summable fun n : ℕ ↦
@@ -324,7 +324,7 @@ theorem summable_divisorZeta (p : ℕ) [Fact p.Prime] [CharP K p] {t : ℝ} (ht0
     _ = C * (t * constantFieldCard K) ^ n := by rw [mul_pow, mul_comm (t ^ n)]; ring
 
 /-- `t ^ deg v < 1` for `0 ≤ t < 1/q`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem pow_degree_lt_one_of_mul_lt_one (p : ℕ) [Fact p.Prime] [CharP K p] {t : ℝ} (ht0 : 0 ≤ t)
     (ht : t * constantFieldCard K < 1) (v : FinitePlace K) : t ^ v.degree < 1 := by
   have hq : (1 : ℝ) ≤ constantFieldCard K := by
@@ -334,7 +334,7 @@ theorem pow_degree_lt_one_of_mul_lt_one (p : ℕ) [Fact p.Prime] [CharP K p] {t 
 
 /-- `∏_{v ∈ S} (1 - t ^ deg v)⁻¹ ≤ Z(t)` for a finite set of places (`sum_piFinset_le_tsum`, in
 the limit `M → ∞`). (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem prod_inv_one_sub_le_divisorZeta (p : ℕ) [Fact p.Prime] [CharP K p]
     (S : Finset (FinitePlace K)) {t : ℝ} (ht0 : 0 ≤ t)
     (ht : t * constantFieldCard K < 1) :
@@ -351,7 +351,7 @@ theorem prod_inv_one_sub_le_divisorZeta (p : ℕ) [Fact p.Prime] [CharP K p]
 
 /-- `∑_{n ≤ N} D_n tⁿ ≤ ∏_{deg v ≤ N} (1 - t ^ deg v)⁻¹` (`sum_range_le_sum_piFinset`). (Not in
 NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem sum_range_le_prod_inv_one_sub (p : ℕ) [Fact p.Prime] [CharP K p] (N : ℕ) {t : ℝ}
     (ht0 : 0 ≤ t) (ht : t * constantFieldCard K < 1) :
     ∑ n ∈ Finset.range (N + 1),
@@ -369,7 +369,7 @@ theorem sum_range_le_prod_inv_one_sub (p : ℕ) [Fact p.Prime] [CharP K p] (N : 
 
 
 /-- `Z(t) ≥ D_0 = 1`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem one_le_divisorZeta (p : ℕ) [Fact p.Prime] [CharP K p] {t : ℝ} (ht0 : 0 ≤ t)
     (ht : t * constantFieldCard K < 1) : 1 ≤ divisorZeta K t := by
   have hs := summable_divisorZeta p ht0 ht
@@ -383,7 +383,7 @@ theorem one_le_divisorZeta (p : ℕ) [Fact p.Prime] [CharP K p] {t : ℝ} (ht0 :
 /-- **The Euler product**, logarithmic form: `∑_v -log (1 - t ^ deg v) = log Z(t)` for
 `0 ≤ t < 1/q`, from the two finite comparisons `prod_inv_one_sub_le_divisorZeta` and
 `sum_range_le_prod_inv_one_sub`. (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem hasSum_neg_log_one_sub (p : ℕ) [Fact p.Prime] [CharP K p] {t : ℝ} (ht0 : 0 ≤ t)
     (ht : t * constantFieldCard K < 1) :
     HasSum (fun v : FinitePlace K ↦ -Real.log (1 - t ^ v.degree)) (Real.log (divisorZeta K t)) := by
@@ -431,7 +431,7 @@ theorem hasSum_neg_log_one_sub (p : ℕ) [Fact p.Prime] [CharP K p] {t : ℝ} (h
 
 
 /-- `Z` is monotone on `[0, 1/q)`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem divisorZeta_mono (p : ℕ) [Fact p.Prime] [CharP K p] {t t' : ℝ} (ht0 : 0 ≤ t) (htt' : t ≤ t')
     (ht' : t' * constantFieldCard K < 1) : divisorZeta K t ≤ divisorZeta K t' :=
   (summable_divisorZeta p ht0 (lt_of_le_of_lt (mul_le_mul_of_nonneg_right htt'
@@ -442,7 +442,7 @@ theorem divisorZeta_mono (p : ℕ) [Fact p.Prime] [CharP K p] {t t' : ℝ} (ht0 
 /-- **`∑_v t ^ deg v = log Z(t) + O(1)`** on `[0, 1/q)`: `x ≤ -log (1 - x) ≤ x + 2 x²` for
 `0 ≤ x ≤ 1/2`, and `∑_v t ^ {2 deg v} ≤ log Z(t²) ≤ log Z(q⁻²)` (`hasSum_neg_log_one_sub`). (Not in
 NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem summable_and_abs_tsum_sub_log_divisorZeta_le (p : ℕ) [Fact p.Prime] [CharP K p] {t : ℝ}
     (ht0 : 0 ≤ t) (ht : t * constantFieldCard K < 1) :
     Summable (fun v : FinitePlace K ↦ t ^ v.degree) ∧
@@ -513,7 +513,7 @@ theorem summable_and_abs_tsum_sub_log_divisorZeta_le (p : ℕ) [Fact p.Prime] [C
 /-- **The simple pole of `Z` at `t = 1/q`**: `log Z(t) = log (1 / (1 - q t)) + O(1)` on
 `[1/(2q), 1/q)`, from `D_n ≤ C qⁿ` and `D_n ≥ A qⁿ` for `n` large
 (`exists_forall_natCard_nonneg_divisorDegree_eq`). (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem exists_abs_log_divisorZeta_sub_le (p : ℕ) [Fact p.Prime] [CharP K p] :
     ∃ C : ℝ, ∀ t : ℝ, 1 ≤ 2 * (t * constantFieldCard K) → t * constantFieldCard K < 1 →
       |Real.log (divisorZeta K t) - Real.log (1 / (1 - t * constantFieldCard K))| ≤ C := by
@@ -608,7 +608,7 @@ theorem exists_abs_log_divisorZeta_sub_le (p : ℕ) [Fact p.Prime] [CharP K p] :
 
 
 /-- `q_v^{-s} = (q^{-s}) ^ deg v` (`FinitePlace.natCard_residueField_eq_pow_degree`). -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem natCard_residueField_rpow_neg (p : ℕ) [Fact p.Prime] [CharP K p] (v : FinitePlace K)
     (s : ℝ) : (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s) =
       ((constantFieldCard K : ℝ) ^ (-s)) ^ v.degree := by
@@ -617,7 +617,7 @@ theorem natCard_residueField_rpow_neg (p : ℕ) [Fact p.Prime] [CharP K p] (v : 
     ← Real.rpow_mul hq, mul_comm, Real.rpow_mul hq, Real.rpow_natCast]
 
 /-- **`∑_v q_v^{-s}` converges for `s > 1`** for a global function field (NSW (9.1.2), tacitly). -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem summable_natCard_residueField_rpow_neg (p : ℕ) [Fact p.Prime] [CharP K p] {s : ℝ}
     (hs : 1 < s) :
     Summable fun v : FinitePlace K ↦ (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s) := by
@@ -633,7 +633,7 @@ theorem summable_natCard_residueField_rpow_neg (p : ℕ) [Fact p.Prime] [CharP K
 `exists_abs_log_divisorZeta_sub_le` and `u/2 ≤ 1 - e^{-u} ≤ u` for `u = (s - 1) log q ≤ log 2`. This
 is the analytic input of Dirichlet densities over function fields (NSW (9.1.2): the denominator of
 the Dirichlet density tends to `∞` like `log (1 / (s - 1))`). -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-zeta-pole
 theorem exists_forall_abs_tsum_rpow_neg_sub_log_le (p : ℕ) [Fact p.Prime] [CharP K p] :
     ∃ C : ℝ, ∀ᶠ s in nhdsWithin 1 (Set.Ioi 1),
       |∑' v : FinitePlace K, (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s) -

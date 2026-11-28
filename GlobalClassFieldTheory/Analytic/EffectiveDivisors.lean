@@ -39,14 +39,15 @@ of constants and `c₀ = #L(0) / [𝔸_K : K + A(0)]` (`= q^{1 - g}` in the lang
 
 ## Implementation notes
 
-This file is part of the work on the node `thm:ff-chebotarev` of blueprint chapter
-`chap:analytic` (optional, research-level, sequenced last): the count of effective divisors is the
-input of the simple pole of the zeta function of a function field at `s = 1`, the analytic input of
-Čebotarev's theorem. Divisors are Mathlib's finitely supported functions `FinitePlace K →₀ ℤ` on
-the intrinsic finite places; the class group is Mathlib's quotient group by `principalDivisors`.
-The finiteness of the class number is derived from the Riemann–Roch identity (a class of large
-degree contains an effective divisor) and the finiteness of the places of bounded degree, which is
-elementary: a place of degree `d ≤ n` divides `f ^ {q ^ d} - f` or the denominator of `f`.
+This file formalises the node `thm:ff-effective-divisors` of blueprint chapter `chap:analytic`, an
+input of the node `thm:ff-chebotarev` (optional, research-level, sequenced last): the count of
+effective divisors is the input of the simple pole of the zeta function of a function field at
+`s = 1`, the analytic input of Čebotarev's theorem. Divisors are Mathlib's finitely supported
+functions `FinitePlace K →₀ ℤ` on the intrinsic finite places; the class group is Mathlib's quotient
+group by `principalDivisors`. The finiteness of the class number is derived from the Riemann–Roch
+identity (a class of large degree contains an effective divisor) and the finiteness of the places of
+bounded degree, which is elementary: a place of degree `d ≤ n` divides `f ^ {q ^ d} - f` or the
+denominator of `f`.
 
 ## References
 
@@ -70,7 +71,7 @@ variable {K : Type} [Field K] [IsGlobalField K]
 /-- The **divisor** `div x = ∑_v ord_v(x) v` of `x ∈ K`, `ord_v(x) = -log v(x)` the order of `x`
 at the finite place `v` (`div 0 = 0`, a junk value). It is finitely supported: `x` and `x⁻¹` lie
 in almost every place (`FinitePlace.finite_setOf_notMem`). (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 def divisorOf (x : K) : FinitePlace K →₀ ℤ :=
   Finsupp.ofSupportFinite (fun v ↦ -WithZero.log (v.toHeightOneSpectrum.valuation K x)) <| by
     refine ((FinitePlace.finite_setOf_notMem x).union
@@ -89,12 +90,12 @@ def divisorOf (x : K) : FinitePlace K →₀ ℤ :=
       exact hv (by simp [this])
 
 /-- The coefficient of `div x` at `v` is `-log v(x)`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem divisorOf_apply (x : K) (v : FinitePlace K) :
     divisorOf x v = -WithZero.log (v.toHeightOneSpectrum.valuation K x) := rfl
 
 /-- `div (x y) = div x + div y` for `x, y ≠ 0`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem divisorOf_mul {x y : K} (hx : x ≠ 0) (hy : y ≠ 0) :
     divisorOf (x * y) = divisorOf x + divisorOf y := by
   ext v
@@ -102,19 +103,19 @@ theorem divisorOf_mul {x y : K} (hx : x ≠ 0) (hy : y ≠ 0) :
   rw [WithZero.log_mul (by simpa using hx) (by simpa using hy), neg_add]
 
 /-- `div 1 = 0`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem divisorOf_one : divisorOf (1 : K) = 0 := by
   ext v
   simp [divisorOf_apply]
 
 /-- `div x⁻¹ = -div x` for `x ≠ 0`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem divisorOf_inv {x : K} (hx : x ≠ 0) : divisorOf x⁻¹ = -divisorOf x := by
   rw [eq_neg_iff_add_eq_zero, ← divisorOf_mul (inv_ne_zero hx) hx, inv_mul_cancel₀ hx,
     divisorOf_one]
 
 /-- `x ≠ 0` lies in `L(D)` iff `D + div x ≥ 0`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem mem_riemannRochSpace_iff_le {D : FinitePlace K →₀ ℤ} {x : K} (hx : x ≠ 0) :
     x ∈ riemannRochSpace D ↔ 0 ≤ D + divisorOf x := by
   rw [mem_riemannRochSpace]
@@ -127,7 +128,7 @@ theorem mem_riemannRochSpace_iff_le {D : FinitePlace K →₀ ℤ} {x : K} (hx :
 
 /-- The constant field of a global field of characteristic `p` has at least two elements:
 `1 < q` (`exists_constantFieldCard_eq_pow`). -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem one_lt_constantFieldCard (p : ℕ) [Fact p.Prime] [CharP K p] : 1 < constantFieldCard K := by
   obtain ⟨k, hk, hq⟩ := exists_constantFieldCard_eq_pow K p
   exact hq ▸ Nat.one_lt_pow hk.ne' (Fact.out : p.Prime).one_lt
@@ -135,20 +136,20 @@ theorem one_lt_constantFieldCard (p : ℕ) [Fact p.Prime] [CharP K p] : 1 < cons
 omit [IsGlobalField K] in
 /-- The **degree** `deg D = ∑_v D_v deg v` of a divisor, `deg v = [κ(v) : κ]`
 (`FinitePlace.degree`), as an additive map. (NSW VIII §1, `deg 𝔭`; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 def divisorDegree : (FinitePlace K →₀ ℤ) →+ ℤ :=
   (Finsupp.linearCombination ℤ fun v : FinitePlace K ↦ (v.degree : ℤ)).toAddMonoidHom
 
 omit [IsGlobalField K] in
 /-- `deg (n v) = n deg v`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem divisorDegree_single (v : FinitePlace K) (n : ℤ) :
     divisorDegree (Finsupp.single v n) = n * v.degree := by
   simp [divisorDegree, Finsupp.linearCombination_single]
 
 /-- `N(D) = q ^ deg D` for a function field with constant field `𝔽_q`
 (`FinitePlace.natCard_residueField_eq_pow_degree`). -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem divisorNorm_eq_zpow (p : ℕ) [Fact p.Prime] [CharP K p] (D : FinitePlace K →₀ ℤ) :
     divisorNorm D = (constantFieldCard K : ℝ) ^ divisorDegree D := by
   have hq : (constantFieldCard K : ℝ) ≠ 0 := by
@@ -164,7 +165,7 @@ theorem divisorNorm_eq_zpow (p : ℕ) [Fact p.Prime] [CharP K p] (D : FinitePlac
 /-- **The product formula for divisors**: `N(div x) = 1` for `x ≠ 0`, i.e. `deg div x = 0`
 (`Place.finprod_normalizedAbs_algebraMap`; a function field has no infinite place). (NSW VIII
 §1.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem divisorNorm_divisorOf (p : ℕ) [Fact p.Prime] [CharP K p] {x : K} (hx : x ≠ 0) :
     divisorNorm (divisorOf x) = 1 := by
   have := NumberField.InfinitePlace.isEmpty_of_charP K p
@@ -194,7 +195,7 @@ theorem divisorNorm_divisorOf (p : ℕ) [Fact p.Prime] [CharP K p] {x : K} (hx :
   exact h'
 
 /-- A principal divisor has degree `0` (`divisorNorm_divisorOf`). -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem divisorDegree_divisorOf (p : ℕ) [Fact p.Prime] [CharP K p] {x : K} (hx : x ≠ 0) :
     divisorDegree (divisorOf x) = 0 := by
   have h := divisorNorm_divisorOf p hx
@@ -204,7 +205,7 @@ theorem divisorDegree_divisorOf (p : ℕ) [Fact p.Prime] [CharP K p] {x : K} (hx
 
 omit [IsGlobalField K] in
 /-- An effective divisor of degree `0` is `0` (the places have positive degree). -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem eq_zero_of_nonneg_of_divisorDegree_eq_zero (p : ℕ) [Fact p.Prime] [CharP K p]
     [IsGlobalField K] {E : FinitePlace K →₀ ℤ} (hE : 0 ≤ E) (h : divisorDegree E = 0) :
     E = 0 := by
@@ -221,7 +222,7 @@ theorem eq_zero_of_nonneg_of_divisorDegree_eq_zero (p : ℕ) [Fact p.Prime] [Cha
   · exact Finsupp.notMem_support_iff.1 hv
 
 /-- The nonzero elements of `L(0)` (the constants) have divisor `0`: `div c ≥ 0` has degree `0`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem divisorOf_eq_zero_of_mem (p : ℕ) [Fact p.Prime] [CharP K p] {c : K}
     (hc : c ∈ riemannRochSpace (0 : FinitePlace K →₀ ℤ)) (hc0 : c ≠ 0) : divisorOf c = 0 := by
   rw [mem_riemannRochSpace_iff_le hc0, zero_add] at hc
@@ -231,7 +232,7 @@ theorem divisorOf_eq_zero_of_mem (p : ℕ) [Fact p.Prime] [CharP K p] {c : K}
 `f ↦ D + div f` sends `L(D) ∖ 0` onto the effective divisors linearly equivalent to `D`, with
 fibres the orbits of the nonzero constants `L(0) ∖ 0` (`divisorOf_eq_zero_of_mem`). (Not in NSW;
 standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem natCard_riemannRochSpace_ne_zero (p : ℕ) [Fact p.Prime] [CharP K p]
     (D : FinitePlace K →₀ ℤ) :
     Nat.card {f : riemannRochSpace D // f ≠ 0} =
@@ -279,15 +280,14 @@ theorem natCard_riemannRochSpace_ne_zero (p : ℕ) [Fact p.Prime] [CharP K p]
       right_inv := fun Ec ↦ by
         have hsE := hs Ec.1
         refine Prod.ext (Subtype.ext (hdiv Ec.1 Ec.2)) (Subtype.ext (Subtype.ext ?_))
-        change (Ec.2.val : K) * s Ec.1.val / s (D + divisorOf ((Ec.2.val : K) * s Ec.1.val)) =
-          Ec.2.val
+        dsimp only
         rw [hdiv, mul_div_cancel_right₀ _ hsE.1] }
   rw [Nat.card_congr e, Nat.card_prod]
 
 
 /-- A function field has an element `f` with `f ^ N ≠ f` for every `N > 1`: the image of `t` for
 a presentation `K / 𝔽_p(t)`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem exists_pow_ne_self_of_charP (p : ℕ) [Fact p.Prime] [CharP K p] :
     ∃ f : K, ∀ N : ℕ, 1 < N → f ^ N ≠ f := by
   obtain _ | ⟨p', _, alg, hfin⟩ := IsGlobalField.out (K := K)
@@ -302,7 +302,7 @@ theorem exists_pow_ne_self_of_charP (p : ℕ) [Fact p.Prime] [CharP K p] :
 `f ^ {q ^ d} ≡ f` (`FiniteField.pow_card` in `κ(v)`, of order `q ^ d`), so `g` is not a unit there;
 hence it is one of the finitely many places where `f` or `g⁻¹` is not integral. (Not in NSW;
 standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem finite_setOf_degree_le (p : ℕ) [Fact p.Prime] [CharP K p] (n : ℕ) :
     {v : FinitePlace K | v.degree ≤ n}.Finite := by
   classical
@@ -347,7 +347,7 @@ theorem finite_setOf_degree_le (p : ℕ) [Fact p.Prime] [CharP K p] (n : ℕ) :
 
 omit [IsGlobalField K] in
 /-- `deg E = ∑_{v ∈ supp E} E_v deg v`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem divisorDegree_eq_sum (E : FinitePlace K →₀ ℤ) :
     divisorDegree E = ∑ v ∈ E.support, E v * (v.degree : ℤ) := by
   simp [divisorDegree, Finsupp.linearCombination_apply, Finsupp.sum]
@@ -355,7 +355,7 @@ theorem divisorDegree_eq_sum (E : FinitePlace K →₀ ℤ) :
 /-- **Finitely many effective divisors of a given degree**: their supports lie in the finite set
 of places of degree `≤ n` (`finite_setOf_degree_le`) and their coefficients in `[0, n]`. (Not in
 NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem finite_setOf_nonneg_divisorDegree_eq (p : ℕ) [Fact p.Prime] [CharP K p] (n : ℤ) :
     {E : FinitePlace K →₀ ℤ | 0 ≤ E ∧ divisorDegree E = n}.Finite := by
   set S := {v : FinitePlace K | v.degree ≤ n.toNat}
@@ -403,7 +403,7 @@ theorem finite_setOf_nonneg_divisorDegree_eq (p : ℕ) [Fact p.Prime] [CharP K p
 /-- **Every integer is the degree of a divisor** (F. K. Schmidt): the image of `deg` is a subgroup
 `(d)` of `ℤ` whose generator divides every place degree, so `d = ±1`
 (`FinitePlace.eq_one_of_forall_dvd_degree`). (NSW VIII §1, before (8.1.26).) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem exists_divisorDegree_eq (p : ℕ) [Fact p.Prime] [CharP K p] (n : ℤ) :
     ∃ D : FinitePlace K →₀ ℤ, divisorDegree D = n := by
   set H := (divisorDegree (K := K)).range
@@ -429,7 +429,7 @@ theorem exists_divisorDegree_eq (p : ℕ) [Fact p.Prime] [CharP K p] (n : ℤ) :
   exact ⟨k • D, by rw [map_zsmul, hD, hk, smul_eq_mul, mul_comm]⟩
 
 /-- The subgroup of **principal divisors** `div x`, `x ∈ Kˣ`. (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 def principalDivisors : AddSubgroup (FinitePlace K →₀ ℤ) where
   carrier := {D | ∃ x : K, x ≠ 0 ∧ divisorOf x = D}
   add_mem' := by
@@ -441,7 +441,7 @@ def principalDivisors : AddSubgroup (FinitePlace K →₀ ℤ) where
     exact ⟨x⁻¹, inv_ne_zero hx, divisorOf_inv hx⟩
 
 /-- Two divisors have the same class modulo principal divisors iff they differ by a `div x`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem mk_eq_mk_iff_exists_divisorOf {D E : FinitePlace K →₀ ℤ} :
     (QuotientAddGroup.mk E : (FinitePlace K →₀ ℤ) ⧸ (principalDivisors (K := K))) =
       QuotientAddGroup.mk D ↔ ∃ x : K, x ≠ 0 ∧ E = D + divisorOf x := by
@@ -454,13 +454,13 @@ theorem mk_eq_mk_iff_exists_divisorOf {D E : FinitePlace K →₀ ℤ} :
 
 /-- The divisor classes of degree `0`, `Cl⁰ = Div⁰ / P`, as a subgroup of the divisor class
 group `Div / P`; its order is the class number `h`. (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 def degreeZeroClasses : AddSubgroup ((FinitePlace K →₀ ℤ) ⧸ (principalDivisors (K := K))) :=
   (divisorDegree (K := K)).ker.map (QuotientAddGroup.mk' _)
 
 
 /-- In a finite type, `#{x // x ≠ a} + 1 = #α`. (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem _root_.Nat.card_subtype_ne_add_one {α : Type*} [Finite α] (a : α) :
     Nat.card {x : α // x ≠ a} + 1 = Nat.card α := by
   classical
@@ -473,7 +473,7 @@ theorem _root_.Nat.card_subtype_ne_add_one {α : Type*} [Finite α] (a : α) :
 /-- If `N(D)` is large, `#{E ≥ 0 | E ~ D} · (#L(0) - 1) = c₀ N(D) - 1`, with
 `c₀ = #L(0) / [𝔸_K : K + A(0)]` (`exists_forall_natCard_riemannRochSpace_eq`,
 `natCard_riemannRochSpace_ne_zero`). (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem exists_forall_natCard_effective (p : ℕ) [Fact p.Prime] [CharP K p] :
     ∃ C : ℝ, ∀ D : FinitePlace K →₀ ℤ, C ≤ divisorNorm D →
       (Nat.card {E : FinitePlace K →₀ ℤ // 0 ≤ E ∧ ∃ x : K, x ≠ 0 ∧ E = D + divisorOf x} : ℝ) *
@@ -498,14 +498,14 @@ theorem exists_forall_natCard_effective (p : ℕ) [Fact p.Prime] [CharP K p] :
 
 
 /-- Membership in `Cl⁰`: the class of a divisor of degree `0`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem mem_degreeZeroClasses {c : (FinitePlace K →₀ ℤ) ⧸ (principalDivisors (K := K))} :
     c ∈ degreeZeroClasses ↔ ∃ D : FinitePlace K →₀ ℤ, divisorDegree D = 0 ∧
       (QuotientAddGroup.mk D : (FinitePlace K →₀ ℤ) ⧸ (principalDivisors (K := K))) = c := by
   simp [degreeZeroClasses]
 
 /-- Linearly equivalent divisors have the same degree (`divisorDegree_divisorOf`). -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem divisorDegree_eq_of_mk_eq (p : ℕ) [Fact p.Prime] [CharP K p] {D E : FinitePlace K →₀ ℤ}
     (h : (QuotientAddGroup.mk E : (FinitePlace K →₀ ℤ) ⧸ (principalDivisors (K := K))) =
       QuotientAddGroup.mk D) : divisorDegree E = divisorDegree D := by
@@ -513,7 +513,7 @@ theorem divisorDegree_eq_of_mk_eq (p : ℕ) [Fact p.Prime] [CharP K p] {D E : Fi
   rw [map_add, divisorDegree_divisorOf p hx, add_zero]
 
 /-- The constant `c₀ = #L(0) / [𝔸_K : K + A(0)]` is positive for a function field. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem natCard_riemannRochSpace_zero_div_index_pos (p : ℕ) [Fact p.Prime] [CharP K p] :
     0 < (Nat.card (riemannRochSpace (0 : FinitePlace K →₀ ℤ)) : ℝ) /
       ((algebraMap K (AdeleRing K)).range.toAddSubgroup ⊔ AdeleRing.divisorSubgroup 0).index := by
@@ -526,7 +526,7 @@ class `c` of degree `0` makes `c + [B]` contain an effective divisor of degree `
 (`exists_forall_natCard_riemannRochSpace_eq`), and `c` is recovered from it; there are finitely many
 effective divisors of degree `n₀` (`finite_setOf_nonneg_divisorDegree_eq`). (Not in NSW;
 standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem finite_degreeZeroClasses (p : ℕ) [Fact p.Prime] [CharP K p] :
     Finite (degreeZeroClasses (K := K)) := by
   obtain ⟨C, hC⟩ := exists_forall_natCard_riemannRochSpace_eq (K := K) p
@@ -575,7 +575,7 @@ theorem finite_degreeZeroClasses (p : ℕ) [Fact p.Prime] [CharP K p] :
 `c + [B]` (`c ∈ Cl⁰`, `B` of degree `n`, `exists_divisorDegree_eq`), each of which contains
 `(c₀ qⁿ - 1) / (q₀ - 1)` of them (`exists_forall_natCard_effective`). (Not in NSW; standard: the
 input of the rationality of the zeta function.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-effective-divisors
 theorem exists_forall_natCard_nonneg_divisorDegree_eq (p : ℕ) [Fact p.Prime] [CharP K p] :
     ∃ n₁ : ℤ, ∀ n : ℤ, n₁ ≤ n →
       (Nat.card {E : FinitePlace K →₀ ℤ // 0 ≤ E ∧ divisorDegree E = n} : ℝ) *
@@ -613,7 +613,7 @@ theorem exists_forall_natCard_nonneg_divisorDegree_eq (p : ℕ) [Fact p.Prime] [
       right_inv := fun cE ↦ by
         obtain ⟨c, E, hE₀, hE⟩ := cE
         refine Sigma.subtype_ext (Subtype.ext ?_) rfl
-        change π E - π B = c
+        dsimp only
         rw [hE, add_sub_cancel_right] }
   -- each class `c + [B]` has `c₀ qⁿ - 1` effective divisors, up to the factor `q₀ - 1`
   have hcount (c : degreeZeroClasses (K := K)) : (Nat.card (F c) : ℝ) *

@@ -50,14 +50,14 @@ which the analytic theory of the zeta function of a function field rests.
 
 ## Implementation notes
 
-This file is part of the work on the node `thm:ff-chebotarev` of blueprint chapter
-`chap:analytic` (optional, research-level, sequenced last): the analytic input of Čebotarev's
-theorem for function fields is the simple pole of the zeta function at `s = 1`, which rests on the
-count of effective divisors of large degree given by the statements above. Divisors are Mathlib's
-finitely supported functions `FinitePlace K →₀ ℤ`; places are the intrinsic finite places of
-`rem:lean-conventions`. The finiteness statements come from the topology of the adèles: `A(D)` is
-open, and compact for a function field (`AdeleRing.isCompact_setOf_forall_normalizedAbs_le`), `K`
-is discrete in `𝔸_K` and `𝔸_K / K` is compact (`AdeleRing.compactSpace_quotient`). The index
+This file formalises the node `thm:ff-riemann-roch` of blueprint chapter `chap:analytic`, an input
+of the node `thm:ff-chebotarev` (optional, research-level, sequenced last): the analytic input of
+Čebotarev's theorem for function fields is the simple pole of the zeta function at `s = 1`, which
+rests on the count of effective divisors of large degree given by the statements above. Divisors are
+Mathlib's finitely supported functions `FinitePlace K →₀ ℤ`; places are the intrinsic finite places
+of `rem:lean-conventions`. The finiteness statements come from the topology of the adèles: `A(D)` is
+open, and compact for a function field (`AdeleRing.isCompact_setOf_forall_normalizedAbs_le`), `K` is
+discrete in `𝔸_K` and `𝔸_K / K` is compact (`AdeleRing.compactSpace_quotient`). The index
 `[A(D) : A(D + v)] = q_v` is computed at the place `v`, where `A(D + v) / A(D)` is the quotient of
 two balls of `K_v`, and the Euler characteristic identity is the index calculus of the subgroups
 `K ∩ A(D) ⊆ K ∩ A(D')` and `K + A(D) ⊆ K + A(D')` of `𝔸_K`
@@ -85,7 +85,7 @@ open scoped WithZero
 `[U' : U] = [P ∩ U' : P ∩ U] · [P + U' : P + U]` (the modular law
 `(P + U) ∩ U' = U + (P ∩ U')`). (Not in NSW; standard. The form of the Riemann–Roch identity
 `ℓ(D') - ℓ(D) + h¹(D) - h¹(D') = deg D' - deg D` used here.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem AddSubgroup.relIndex_eq_relIndex_inf_mul_relIndex_sup {G : Type*} [AddCommGroup G]
     (P U U' : AddSubgroup G) (h : U ≤ U') :
     U.relIndex U' = (P ⊓ U).relIndex (P ⊓ U') * (P ⊔ U).relIndex (P ⊔ U') := by
@@ -110,7 +110,7 @@ variable {K : Type} [Field K]
 
 /-- The ball `{x ∈ K_v | v(x) ≤ exp n}` of the completion at a finite place, as an additive
 subgroup (`𝔪_v ^ (-n)`; the valuation of a uniformiser is `exp (-1)`). (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 def FinitePlace.ballSubgroup (v : FinitePlace K) (n : ℤ) : AddSubgroup v.completion where
   carrier := {x | Valued.v x ≤ WithZero.exp n}
   add_mem' {a b} ha hb :=
@@ -119,14 +119,14 @@ def FinitePlace.ballSubgroup (v : FinitePlace K) (n : ℤ) : AddSubgroup v.compl
   neg_mem' {a} ha := show Valued.v (-a) ≤ _ by rw [Valuation.map_neg]; exact ha
 
 /-- Membership in a ball: `x ∈ B_n ↔ v(x) ≤ exp n`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem FinitePlace.mem_ballSubgroup {v : FinitePlace K} {n : ℤ} {x : v.completion} :
     x ∈ v.ballSubgroup n ↔ Valued.v x ≤ WithZero.exp n :=
   Iff.rfl
 
 /-- Multiplication by `c ≠ 0` carries the ball of radius `exp n` onto the ball of radius
 `exp n · v(c)`. (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem FinitePlace.map_mul_ballSubgroup (v : FinitePlace K) {c : v.completion} (hc : c ≠ 0)
     (n : ℤ) : (v.ballSubgroup n).map (AddMonoidHom.mulLeft c) =
       v.ballSubgroup (n + WithZero.log (Valued.v c)) := by
@@ -148,7 +148,7 @@ theorem FinitePlace.map_mul_ballSubgroup (v : FinitePlace K) {c : v.completion} 
 /-- `[𝒪_v : 𝔪_v] = q_v`: the index of the ball of radius `exp (-1)` in the ball of radius `1` is
 the order of the residue field (`HeightOneSpectrum.residueFieldEquivIntegerAdicCompletion`). (Not
 in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem FinitePlace.relIndex_ballSubgroup_neg_one_zero (v : FinitePlace K) :
     (v.ballSubgroup (-1)).relIndex (v.ballSubgroup 0) =
       Nat.card (IsLocalRing.ResidueField v.val) := by
@@ -180,7 +180,7 @@ theorem FinitePlace.relIndex_ballSubgroup_neg_one_zero (v : FinitePlace K) :
 /-- `[B_{n+1} : B_n] = q_v`: multiplication by an element of valuation `exp (-(n + 1))` carries
 the pair of balls onto `𝔪_v ⊆ 𝒪_v` (`relIndex_ballSubgroup_neg_one_zero`). (Not in NSW;
 standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem FinitePlace.relIndex_ballSubgroup (v : FinitePlace K) (n : ℤ) :
     (v.ballSubgroup n).relIndex (v.ballSubgroup (n + 1)) =
       Nat.card (IsLocalRing.ResidueField v.val) := by
@@ -198,7 +198,7 @@ theorem FinitePlace.relIndex_ballSubgroup (v : FinitePlace K) (n : ℤ) :
 
 /-- The balls of `K_v` are open: the ball of radius `exp n = v(c)` is the preimage of the open
 `𝒪_v` under `x ↦ c⁻¹ x`. (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem FinitePlace.isOpen_ballSubgroup (v : FinitePlace K) (n : ℤ) :
     IsOpen (v.ballSubgroup n : Set v.completion) := by
   obtain ⟨c, hc⟩ := HeightOneSpectrum.valuedAdicCompletion_surjective (R := v.val) K
@@ -211,7 +211,7 @@ theorem FinitePlace.isOpen_ballSubgroup (v : FinitePlace K) (n : ℤ) :
   have h : (v.ballSubgroup n : Set v.completion) =
       (fun x ↦ c⁻¹ * x) ⁻¹' (v.integers : Set v.completion) := by
     ext x
-    change Valued.v x ≤ WithZero.exp n ↔ c⁻¹ * x ∈ v.integers
+    simp only [SetLike.mem_coe, mem_ballSubgroup, Set.mem_preimage]
     rw [HeightOneSpectrum.mem_adicCompletionIntegers, map_mul, map_inv₀, hc]
     exact (inv_mul_le_one₀ (by simp)).symm
   rw [h]
@@ -220,26 +220,26 @@ theorem FinitePlace.isOpen_ballSubgroup (v : FinitePlace K) (n : ℤ) :
 /-! ### The subgroups `A(D)` of the adèles -/
 
 /-- The component `𝔸_K → K_v`, `a ↦ a_v`, at a finite place, as an additive map. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 def AdeleRing.evalFinite (v : FinitePlace K) : AdeleRing K →+ v.completion where
   toFun a := a (Sum.inl v)
   map_zero' := rfl
   map_add' _ _ := rfl
 
 /-- The component at a finite place is multiplicative. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem AdeleRing.evalFinite_mul (v : FinitePlace K) (a b : AdeleRing K) :
     AdeleRing.evalFinite v (a * b) = AdeleRing.evalFinite v a * AdeleRing.evalFinite v b :=
   rfl
 
 /-- The component at a finite place is continuous. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem AdeleRing.continuous_evalFinite (v : FinitePlace K) :
     Continuous (AdeleRing.evalFinite v) :=
   RestrictedProduct.continuous_eval (R := fun v : Place K ↦ v.completion) (Sum.inl v)
 
 /-- The adèle with `x` at the finite place `v` and `0` elsewhere has component `x` at `v`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem AdeleRing.evalFinite_single_self [DecidableEq (Place K)] (v : FinitePlace K)
     (x : v.completion) :
     AdeleRing.evalFinite v
@@ -248,7 +248,7 @@ theorem AdeleRing.evalFinite_single_self [DecidableEq (Place K)] (v : FinitePlac
     (fun w : Place K ↦ w.integers) (Sum.inl v) x
 
 /-- The adèle with `x` at the finite place `v` and `0` elsewhere has component `0` at `w ≠ v`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem AdeleRing.evalFinite_single_of_ne [DecidableEq (Place K)] {v w : FinitePlace K}
     (h : w ≠ v) (x : v.completion) :
     AdeleRing.evalFinite w
@@ -260,7 +260,7 @@ theorem AdeleRing.evalFinite_single_of_ne [DecidableEq (Place K)] {v w : FiniteP
 /-- The subgroup `A(D) = {a ∈ 𝔸_K | v(a_v) ≤ exp (D v) for every finite place v}` of the adèles
 attached to a divisor `D` (no condition at the infinite places, which a function field does not
 have). (Not in NSW; Weil's adelic formulation of the Riemann–Roch theorem.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 def AdeleRing.divisorSubgroup (D : FinitePlace K →₀ ℤ) : AddSubgroup (AdeleRing K) where
   carrier := {a | ∀ v : FinitePlace K, Valued.v (AdeleRing.evalFinite v a) ≤ WithZero.exp (D v)}
   add_mem' {a b} ha hb v := by
@@ -272,14 +272,14 @@ def AdeleRing.divisorSubgroup (D : FinitePlace K →₀ ℤ) : AddSubgroup (Adel
     exact ha v
 
 /-- Membership in `A(D)`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem AdeleRing.mem_divisorSubgroup {D : FinitePlace K →₀ ℤ} {a : AdeleRing K} :
     a ∈ AdeleRing.divisorSubgroup D ↔
       ∀ v : FinitePlace K, Valued.v (AdeleRing.evalFinite v a) ≤ WithZero.exp (D v) :=
   Iff.rfl
 
 /-- `A(D)` is monotone in `D`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem AdeleRing.divisorSubgroup_mono {D D' : FinitePlace K →₀ ℤ} (h : D ≤ D') :
     AdeleRing.divisorSubgroup D ≤ AdeleRing.divisorSubgroup D' :=
   fun _ ha v ↦ (ha v).trans (WithZero.exp_le_exp.2 (h v))
@@ -287,7 +287,7 @@ theorem AdeleRing.divisorSubgroup_mono {D D' : FinitePlace K →₀ ℤ} (h : D 
 /-- `A(D)` is open: it is cut out by the open condition `a_v ∈ 𝒪_v` outside the support of `D`
 (`RestrictedProduct.isOpen_forall_imp_mem`) and finitely many open ball conditions. (Not in NSW;
 standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem AdeleRing.isOpen_divisorSubgroup (D : FinitePlace K →₀ ℤ) :
     IsOpen (AdeleRing.divisorSubgroup D : Set (AdeleRing K)) := by
   classical
@@ -320,7 +320,7 @@ theorem AdeleRing.isOpen_divisorSubgroup (D : FinitePlace K →₀ ℤ) :
 `B_{D_v + 1}` of `K_v` (an element of the ball is the component of the adèle supported at `v`), and
 `A(D)` is the preimage of `B_{D_v}` (`FinitePlace.relIndex_ballSubgroup`). (Not in NSW;
 standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem AdeleRing.relIndex_divisorSubgroup_add_single (D : FinitePlace K →₀ ℤ)
     (v : FinitePlace K) :
     (AdeleRing.divisorSubgroup D).relIndex (AdeleRing.divisorSubgroup (D + Finsupp.single v 1)) =
@@ -360,7 +360,7 @@ theorem AdeleRing.relIndex_divisorSubgroup_add_single (D : FinitePlace K →₀ 
 
 /-- `[A(D + k v) : A(D)] = q_v ^ k` for `k ∈ ℕ`, by induction on `k`
 (`relIndex_divisorSubgroup_add_single`). (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem AdeleRing.relIndex_divisorSubgroup_add_single_natCast (D : FinitePlace K →₀ ℤ)
     (v : FinitePlace K) (k : ℕ) :
     ((AdeleRing.divisorSubgroup D).relIndex
@@ -385,12 +385,12 @@ theorem AdeleRing.relIndex_divisorSubgroup_add_single_natCast (D : FinitePlace K
 
 /-- The norm `N(D) = ∏_v q_v ^ D_v` of a divisor, `q_v` the order of the residue field of `v`
 (for a function field with constant field `𝔽_q`, `N(D) = q ^ deg D`). (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 def divisorNorm (D : FinitePlace K →₀ ℤ) : ℝ :=
   ∏ᶠ v, (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ D v
 
 /-- The factors of `N(D)` are `1` outside the support of `D`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem hasFiniteMulSupport_divisorNorm (D : FinitePlace K →₀ ℤ) :
     (fun v : FinitePlace K ↦
       (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ D v).HasFiniteMulSupport :=
@@ -398,12 +398,12 @@ theorem hasFiniteMulSupport_divisorNorm (D : FinitePlace K →₀ ℤ) :
     simp [Finsupp.notMem_support_iff.1 hv])
 
 /-- `N(0) = 1`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem divisorNorm_zero : divisorNorm (0 : FinitePlace K →₀ ℤ) = 1 := by
   simp [divisorNorm]
 
 /-- `N(n v) = q_v ^ n`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem divisorNorm_single (v : FinitePlace K) (n : ℤ) :
     divisorNorm (Finsupp.single v n) = (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ n := by
   classical
@@ -413,14 +413,14 @@ theorem divisorNorm_single (v : FinitePlace K) (n : ℤ) :
 variable [IsGlobalField K]
 
 /-- The residue field of a finite place of a global field is nonempty: `0 < q_v`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem FinitePlace.natCard_residueField_pos (v : FinitePlace K) :
     0 < (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) := by
   have := v.finite_residueField
   exact_mod_cast Nat.card_pos
 
 /-- The norm of divisors is multiplicative: `N(D + D') = N(D) N(D')`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem divisorNorm_add (D D' : FinitePlace K →₀ ℤ) :
     divisorNorm (D + D') = divisorNorm D * divisorNorm D' := by
   rw [divisorNorm, divisorNorm, divisorNorm, ← finprod_mul_distrib
@@ -430,26 +430,26 @@ theorem divisorNorm_add (D D' : FinitePlace K →₀ ℤ) :
     exact zpow_add₀ v.natCard_residueField_pos.ne' _ _
 
 /-- `N(D) > 0`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem divisorNorm_pos (D : FinitePlace K →₀ ℤ) : 0 < divisorNorm D :=
   finprod_induction (0 < ·) zero_lt_one (fun _ _ ↦ mul_pos)
     fun v ↦ zpow_pos v.natCard_residueField_pos _
 
 /-- `N(-D) = N(D)⁻¹`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem divisorNorm_neg (D : FinitePlace K →₀ ℤ) : divisorNorm (-D) = (divisorNorm D)⁻¹ := by
   refine eq_inv_of_mul_eq_one_left ?_
   rw [← divisorNorm_add, neg_add_cancel, divisorNorm_zero]
 
 /-- `N(D - D') = N(D) / N(D')`. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem divisorNorm_sub (D D' : FinitePlace K →₀ ℤ) :
     divisorNorm (D - D') = divisorNorm D / divisorNorm D' := by
   rw [sub_eq_add_neg, divisorNorm_add, divisorNorm_neg, div_eq_mul_inv]
 
 /-- `[A(D + E) : A(D)] = N(E)` for `E ≥ 0`, by induction on `E`
 (`relIndex_divisorSubgroup_add_single_natCast`). (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem AdeleRing.relIndex_divisorSubgroup_add (E : FinitePlace K →₀ ℤ) (hE : 0 ≤ E) :
     ∀ D : FinitePlace K →₀ ℤ, ((AdeleRing.divisorSubgroup D).relIndex
       (AdeleRing.divisorSubgroup (D + E)) : ℝ) = divisorNorm E := by
@@ -473,7 +473,7 @@ theorem AdeleRing.relIndex_divisorSubgroup_add (E : FinitePlace K →₀ ℤ) (h
       divisorNorm_single, zpow_natCast]
 
 /-- **`[A(D') : A(D)] = N(D') / N(D)` for `D ≤ D'`.** (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem AdeleRing.relIndex_divisorSubgroup {D D' : FinitePlace K →₀ ℤ} (h : D ≤ D') :
     ((AdeleRing.divisorSubgroup D).relIndex (AdeleRing.divisorSubgroup D') : ℝ) =
       divisorNorm D' / divisorNorm D := by
@@ -485,12 +485,12 @@ theorem AdeleRing.relIndex_divisorSubgroup {D D' : FinitePlace K →₀ ℤ} (h 
 /-- The **Riemann–Roch space** `L(D) = K ∩ A(D) = {x ∈ K | v(x) ≤ exp (D v) for every finite
 place v}` of a divisor (for a function field, the space of functions with poles bounded by `D`),
 as an additive subgroup of `K`. (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 def riemannRochSpace (D : FinitePlace K →₀ ℤ) : AddSubgroup K :=
   (AdeleRing.divisorSubgroup D).comap (algebraMap K (AdeleRing K)).toAddMonoidHom
 
 /-- Membership in `L(D)`, with the adic valuations of `K` at the finite places. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem mem_riemannRochSpace {D : FinitePlace K →₀ ℤ} {x : K} :
     x ∈ riemannRochSpace D ↔
       ∀ v : FinitePlace K, v.toHeightOneSpectrum.valuation K x ≤ WithZero.exp (D v) := by
@@ -499,7 +499,7 @@ theorem mem_riemannRochSpace {D : FinitePlace K →₀ ℤ} {x : K} :
   rfl
 
 /-- `#L(D)` is the order of the subgroup `K ∩ A(D)` of the adèles (`K → 𝔸_K` is injective). -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem natCard_riemannRochSpace (D : FinitePlace K →₀ ℤ) :
     Nat.card (riemannRochSpace D) = Nat.card ↥((algebraMap K (AdeleRing K)).range.toAddSubgroup ⊓
       AdeleRing.divisorSubgroup D) := by
@@ -516,7 +516,7 @@ theorem natCard_riemannRochSpace (D : FinitePlace K →₀ ℤ) :
 `#L(D') · [𝔸_K : K + A(D)] = #L(D) · [𝔸_K : K + A(D')] · [A(D') : A(D)]`, i.e.
 `ℓ(D') - h¹(D') - (ℓ(D) - h¹(D)) = deg D' - deg D` (`relIndex_eq_relIndex_inf_mul_relIndex_sup`).
 (Not in NSW; Weil's adelic proof of the Riemann–Roch theorem.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem natCard_riemannRochSpace_mul_index {D D' : FinitePlace K →₀ ℤ} (h : D ≤ D') :
     Nat.card (riemannRochSpace D') *
       ((algebraMap K (AdeleRing K)).range.toAddSubgroup ⊔ AdeleRing.divisorSubgroup D).index =
@@ -535,7 +535,7 @@ theorem natCard_riemannRochSpace_mul_index {D D' : FinitePlace K →₀ ℤ} (h 
 /-- An open subgroup of `𝔸_K` containing `K` has finite index: the quotient is discrete
 (`QuotientAddGroup.discreteTopology`) and compact, being an image of the compact `𝔸_K / K`
 (`AdeleRing.compactSpace_quotient`). (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem AdeleRing.finiteIndex_of_isOpen (H : AddSubgroup (AdeleRing K))
     (hK : (algebraMap K (AdeleRing K)).range.toAddSubgroup ≤ H)
     (hH : IsOpen (H : Set (AdeleRing K))) : H.FiniteIndex := by
@@ -557,7 +557,7 @@ theorem AdeleRing.finiteIndex_of_isOpen (H : AddSubgroup (AdeleRing K))
 
 /-- `h¹(D)` is finite: `K + A(D)` is an open subgroup of `𝔸_K` containing `K`. (Not in NSW;
 standard: the finiteness of the genus.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem finiteIndex_sup_divisorSubgroup (D : FinitePlace K →₀ ℤ) :
     ((algebraMap K (AdeleRing K)).range.toAddSubgroup ⊔ AdeleRing.divisorSubgroup D).FiniteIndex :=
   AdeleRing.finiteIndex_of_isOpen _ le_sup_left
@@ -565,7 +565,7 @@ theorem finiteIndex_sup_divisorSubgroup (D : FinitePlace K →₀ ℤ) :
 
 omit [IsGlobalField K] in
 /-- Every adèle lies in some `A(D)`: its components are integral at almost all places. -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem AdeleRing.exists_mem_divisorSubgroup (a : AdeleRing K) :
     ∃ D : FinitePlace K →₀ ℤ, a ∈ AdeleRing.divisorSubgroup D := by
   classical
@@ -589,7 +589,7 @@ theorem AdeleRing.exists_mem_divisorSubgroup (a : AdeleRing K) :
 /-- **`h¹` vanishes for one divisor**: `𝔸_K = K + A(D₁)` for some `D₁`. The images of the open
 subgroups `A(D)` in the compact `𝔸_K / K` form a directed open cover
 (`exists_mem_divisorSubgroup`). (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem exists_sup_divisorSubgroup_eq_top :
     ∃ D : FinitePlace K →₀ ℤ,
       (algebraMap K (AdeleRing K)).range.toAddSubgroup ⊔ AdeleRing.divisorSubgroup D = ⊤ := by
@@ -615,7 +615,7 @@ theorem exists_sup_divisorSubgroup_eq_top :
 /-- If `𝔸_K = K + A(D₁)` and `L(D - D₁) ≠ 0`, then `𝔸_K = K + A(D)`: multiplication by a
 nonzero `f ∈ L(D - D₁)` is an automorphism of `𝔸_K` preserving `K` and carrying `A(D₁)` into
 `A(D)`. (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem sup_divisorSubgroup_eq_top_of_mem {D D₁ : FinitePlace K →₀ ℤ}
     (hD₁ : (algebraMap K (AdeleRing K)).range.toAddSubgroup ⊔ AdeleRing.divisorSubgroup D₁ = ⊤)
     {f : K} (hf : f ∈ riemannRochSpace (D - D₁)) (hf0 : f ≠ 0) :
@@ -642,7 +642,7 @@ theorem sup_divisorSubgroup_eq_top_of_mem {D D₁ : FinitePlace K →₀ ℤ}
 characteristic identity (`natCard_riemannRochSpace_mul_index`) for `D ≤ D ⊔ 0` and `0 ≤ D ⊔ 0`,
 with the indices of `A(·)` given by `AdeleRing.relIndex_divisorSubgroup`. (Not in NSW; Weil's
 adelic proof of the Riemann–Roch theorem.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem natCard_riemannRochSpace_eq (D : FinitePlace K →₀ ℤ) :
     (Nat.card (riemannRochSpace D) : ℝ) =
       Nat.card (riemannRochSpace (0 : FinitePlace K →₀ ℤ)) /
@@ -678,7 +678,7 @@ include p
 /-- `A(D)` is compact for a function field: it is a box of compact balls, almost all of them
 `𝒪_v` (`AdeleRing.isCompact_setOf_forall_normalizedAbs_le`; a function field has no infinite
 place). (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem AdeleRing.isCompact_divisorSubgroup (D : FinitePlace K →₀ ℤ) :
     IsCompact (AdeleRing.divisorSubgroup D : Set (AdeleRing K)) := by
   have := NumberField.InfinitePlace.isEmpty_of_charP K p
@@ -706,7 +706,7 @@ theorem AdeleRing.isCompact_divisorSubgroup (D : FinitePlace K →₀ ℤ) :
 
 /-- **`L(D)` is finite** for a function field: `K` meets the compact `A(D)` in a finite set
 (`AdeleRing.finite_setOf_algebraMap_mem`). (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem finite_riemannRochSpace (D : FinitePlace K →₀ ℤ) :
     Finite (riemannRochSpace (K := K) D) := by
   have := FinitePlace.nonempty_of_charP K p
@@ -720,7 +720,7 @@ theorem finite_riemannRochSpace (D : FinitePlace K →₀ ℤ) :
 `𝔸_K = K + A(D₁)` (`exists_sup_divisorSubgroup_eq_top`), `#L(D - D₁) ≥ c₀ N(D - D₁) ≥ 2` for
 `N(D)` large (`natCard_riemannRochSpace_eq`), and a nonzero element of `L(D - D₁)` gives
 `𝔸_K = K + A(D)` (`sup_divisorSubgroup_eq_top_of_mem`). (Not in NSW; standard.) -/
--- blueprint: thm:ff-chebotarev
+-- blueprint: thm:ff-riemann-roch
 theorem exists_forall_natCard_riemannRochSpace_eq :
     ∃ C : ℝ, ∀ D : FinitePlace K →₀ ℤ, C ≤ divisorNorm D →
       (algebraMap K (AdeleRing K)).range.toAddSubgroup ⊔ AdeleRing.divisorSubgroup D = ⊤ ∧
