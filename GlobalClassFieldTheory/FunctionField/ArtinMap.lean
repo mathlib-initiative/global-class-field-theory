@@ -79,6 +79,13 @@ cyclic, so the restriction of `σ` to `L` is `τ ^ deg α = τ ^ (deg α mod n)`
 one of `FunctionField.normResidueSymbol_eq_one_constantFieldExtension` (task gcft-270), without its
 last step `deg a = 0`.
 
+The pinned `FunctionField.galMaximalConstantExtensionEquivZHat_frobenius` is false as elaborated and
+stays `sorry` pending review (task gcft-344): the expected type of `Multiplicative.ofAdd 1` there
+makes the numeral the identity of the carrier of `GrpCat.of (Multiplicative ℤ)`, so its right side
+is `1 ∈ Ẑ`. The intended statement, with `(1 : ℤ)`, is
+`FunctionField.galMaximalConstantExtensionEquivZHat_frobeniusMaximalConstantExtension` together with
+`FunctionField.eq_frobeniusMaximalConstantExtension`.
+
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., Chapter VIII §1,
@@ -102,7 +109,7 @@ variable (K : Type) [Field K]
 /-- The **maximal constant-field extension** `K κ̄ = ⋃_{r ≥ 1} K 𝔽_{q^r} ⊆ Kˢᵉᵖ` of a global
 function field with constant field `κ = 𝔽_q`: the supremum of the constant-field extensions
 `constantFieldExtension K r`, `r ≥ 1` (`constantFieldExtension K 0` is `Kˢᵉᵖ`). (NSW VIII §1 before
-(8.1.9): `k(μ)`, `μ` the roots of unity of order prime to `p`.) -/
+(8.1.9): `k(μ)`, `G(k(μ)|k) ≅ Ẑ`.) -/
 -- blueprint: thm:ff-hilbert-class-field
 def maximalConstantExtension : IntermediateField K (SeparableClosure K) :=
   ⨆ r : ℕ, constantFieldExtension K (r + 1)
@@ -293,7 +300,7 @@ theorem exists_algEquiv_apply_eq_pow_maximalConstantExtension (p : ℕ) [Fact p.
 /-- The **Frobenius** `Frob_q ∈ Gal(K κ̄/K)`: the unique automorphism acting on the constants as
 `x ↦ x^q` (`exists_algEquiv_apply_eq_pow_maximalConstantExtension`; unique by
 `eq_frobeniusMaximalConstantExtension`), picked by `Classical.choose` as Mathlib's `arithFrobAt`.
-(NSW VIII §1 before (8.1.26): the Frobenius `φ ∈ G(k(μ)|k)`, `φ(ζ) = ζ^q`.) -/
+(NSW VIII §1 before (8.1.26): the Frobenius of `G(k(μ)|k)`, `ζ ↦ ζ^q`.) -/
 -- blueprint: thm:ff-hilbert-class-field
 def frobeniusMaximalConstantExtension (p : ℕ) [Fact p.Prime] [CharP K p] :
     Gal(maximalConstantExtension K/K) :=
@@ -639,8 +646,8 @@ variable (K : Type) [Field K] [IsGlobalField K]
 `q`-Frobenius `τ ∈ Gal(L/K)` and an idèle `α`, `(α, L/K) = τ ^ deg α` in `Gal(L/K)ᵃᵇ`. Every place
 of `K` is finite (characteristic `p`) and unramified in `L`, and the local symbol of `α_v` is
 `τ ^ (v(α_v) deg v)` (`map_restrictGal_localSymbol_constantFieldExtension`), so the product is
-`τ ^ (∑_v v(α_v) deg v) = τ ^ deg α`. (NSW (8.1.26): `(α, k(μ)|k) = φ^{deg α}`; the computation of
-the proof of `normResidueSymbol_eq_one_constantFieldExtension`, NSW (8.1.15), without
+`τ ^ (∑_v v(α_v) deg v) = τ ^ deg α`. (NSW (8.1.26): `(α, k(μ)|k)` is `Frob^{deg α}`; the
+computation of the proof of `normResidueSymbol_eq_one_constantFieldExtension`, NSW (8.1.15), without
 `deg a = 0`.) -/
 -- blueprint: thm:ff-hilbert-class-field
 theorem normResidueSymbol_constantFieldExtension (p : ℕ) [Fact p.Prime] [CharP K p] {r : ℕ}
