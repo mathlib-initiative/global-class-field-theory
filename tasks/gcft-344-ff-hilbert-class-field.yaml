@@ -205,6 +205,12 @@ notes: |
   names IsDecompositionField / Set.unit / Set.unitEquivUnitsInteger); PDF 112 pages / 0 undefined /
   197 overfull (= main).
 
+  Validation on the branch (main @ 8462ba9 + 76564c6): `lake build` green (0 own-module warnings, the
+  module's one `declaration uses sorry` = the false pin); `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 19 <= 19, AXIOM SWEEP PASS 3507 project decls / 21 use sorryAx — main
+  23 —, anchoring OK, naming OK, 0 strict sites, pins OK); `#print axioms` of the 32 `\lean{}` names:
+  31 `[propext, Classical.choice, Quot.sound]`, the false pin `+ sorryAx` (its own `sorry`).
+
   Counterexample file (`/tmp/gcft344/Counterexample.lean`), verbatim:
     import GlobalClassFieldTheory.FunctionField.ArtinMap
 
