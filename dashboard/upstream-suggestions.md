@@ -5321,3 +5321,7 @@ S38's and this entry does not repeat it.)*
   reviewed tree, but `main` @ `2caa716` (gcft-354, landed during the review) took S98 / M82, so this entry becomes **S99** / **M83** at the worker's
   merge of `main`; the two declarations unchanged by the revision (`#print axioms` `[propext, Classical.choice, Quot.sound]` ×2 re-run), now anchored to
   `thm:ff-riemann-roch` / `thm:ff-effective-divisors`; status unchanged.*
+  *Reviewer addendum (gcft-361 THIRD review, 2026-11-28, on the merged tree `3ee603b` = the reviewed HEAD `f34ed01` + `main` @ `fbf9c9b`, merged by the
+  reviewer): renumbered **S102** / **M86** at this merge (gcft-358 took S101 / M85 on `main`); the two declarations byte-identical to the first review's
+  text (`git diff 5777e3e HEAD` on the two modules empty), `#print axioms` `[propext, Classical.choice, Quot.sound]` ×2 re-run; the not-in-Mathlib greps
+  at `6c9a0a07` not repeated (pin unchanged); status unchanged.*
