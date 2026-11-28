@@ -132,7 +132,8 @@ instance : NumberField (hilbertClassField K) :=
 
 omit [NumberField K] in
 variable {K} in
-/-- No prime of `𝓞 K` divides the finite part `𝓞 K` of the trivial modulus. -/
+/-- No prime of `𝓞 K` divides the finite part `𝓞 K` of the trivial modulus (a prime is proper).
+(Not in NSW; bookkeeping.) -/
 -- blueprint: thm:hilbert-class-field
 theorem Modulus.not_dvd_one_finite (P : HeightOneSpectrum (𝓞 K)) :
     ¬ P.asIdeal ∣ (Modulus.one K).finite :=
