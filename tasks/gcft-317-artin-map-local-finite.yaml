@@ -1,13 +1,27 @@
 schema_version: "1"
 id: gcft-317-artin-map-local-finite
 title: "Ch9 Reciprocity/existence: Local–global compatibility of the Artin map at finite places (hard node 7)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-300-formation-module-certify
   - gcft-316-decomposition-embedding
   - gcft-314-finite-artin-local
   - gcft-295-layer-coeff-iso
+  - gcft-318-artin-map-local-real
+  - gcft-313-finite-artin
+  - gcft-315-finite-artin-frobenius
+  - gcft-268-idele-norm-residue
+  - gcft-271-local-symbol-cyclotomic-upstream
+  - gcft-239-second-inequality-artin-schreier
+  - gcft-148-decomposition-equiv-local-galois
+  - gcft-142-place-action-transitive
+  - gcft-141-place-action
+  - gcft-143-local-extension-dedekind
+  - gcft-144-local-extension-places
+  - gcft-115-finite-place-local-field
+  - gcft-292-idele-class-rep
+  - gcft-103-global-field
 summary: >
   Prove `IsGlobalField.artinMap_ofCompletion` (pre-split half of `thm:artin-map-local`).
 description: |
@@ -113,4 +127,76 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  gcft-317 worker (2026-11-28). DONE: IsGlobalField.artinMap_ofCompletion PROVED (statement byte-identical
+  through `:=`; the declaration moved down the file, below the shared layer helpers it now uses, directly
+  above artinMap_ofCompletion_infinite); axiom-clean [propext, Classical.choice, Quot.sound], no sorryAx at
+  all (the pending-upstream clause of the task does not apply: every listed pending declaration is
+  upstream / sorry-free at the pins). Census 28 -> 27 (net -1, the target). thm:artin-map-local now has
+  all 16 of its names sorry-free and axiom-clean (this task is the last of the pre-split pair, gcft-318
+  having done the real half), so \leanok is on its statement and its proof environment.
+
+  BASE. The proof reuses gcft-318's layer helpers (IsGlobalField.map_abelianizedProj_artinMap & co., same
+  node). gcft-318 was reviewed and its ledger commit c2bdfbc made, but it had not reached `main` when this
+  session started (the orchestrator's merge raced with gcft-338/324/339); this branch is therefore based on
+  4d3c3b8 = the gcft-318 worker's merge-race resolution (c2bdfbc + main @ fd26c04, no Lean change), a
+  fast-forward of main @ fd26c04. Sync merge with main recorded below.
+
+  ROUTE (the blueprint sketch, at a lift; no CFT_clean rec-functoriality change, no upstream filing):
+  - compare on the finite layers (G_K/U)^ab ~ Gal(F_U/K)^ab (CFT_clean toAbelianizedLimit_injective +
+    normalAutEquivQuotient.abelianizationCongr), at a lift tau in G_{K_v} of rec_{K_v}(x)
+    (profiniteAbelianization.mk_surjective); left side: map_abelianizedProj_artinMap (gcft-318),
+    IdeleClassGroup.normResidueMulEquiv_mk (NSW (8.1.11)), IdeleGroup.normResidueSymbol_ofCompletion
+    (gcft-315) -> the local symbol (x, L_w/K_v) at w = Place.over F_U v; right side: the class of
+    sigma = (absoluteGaloisEmbedding v tau)|_{F_U}, i.e. iota^-1 tau iota for iota = sepClosureEmbedding v
+    restricted to F_U (absoluteGaloisEmbedding_apply). Exactly gcft-318's skeleton.
+  - NEW IsGlobalField.Place.map_restrictGal_localSymbol_inl_of_mk_eq_localReciprocityMap (finite-place
+    counterpart of gcft-318's map_restrictGal_localSymbol_of_isReal): for any K-embedding
+    iota : L -> K_v^sep, the local symbol read in Gal(L/K)^ab is the class of iota^-1 tau iota. w = inl w'
+    (comap of inr is inr); Place.map_restrictGal_localSymbol_inl (gcft-271) turns the symbol into
+    local-cft's normResidueMulEquiv of L_w/K_v restricted to L; a K_v-embedding j : L_w -> K_v^sep
+    (IsSepClosed.lift) and rho = tau.restrictNormal L_w (L_w a K_v^sep-subfield through j); then the local
+    lemma below gives (x, L_w/K_v) = rho; rho|_L = iota'^-1 tau iota' for iota' : L -> L_w -> K_v^sep, and
+    iota' = iota o g for g = iota'.restrictNormal' L (L/K normal; the trick of Mathlib's
+    ComplexEmbedding.exists_comp_symm_eq_of_comp_eq), so g rho' = sigma g and the classes agree.
+  - NEW LocalField.normResidueMulEquiv_eq_of_mk_eq_localReciprocityMap (local-cft level, a local-cft
+    candidate, dashboard/upstream-suggestions.md S90, row-only): for E/F finite Galois, tau a lift of
+    rec_F(x) and an F-embedding j : E -> F^sep, (x, E/F) = class of j^-1 tau j. j(E) is finite Galois
+    (AlgHom.equivFieldRange), its fixing group U is open normal (local-cft's
+    SeparableClosure.exists_openNormalSubgroup_coe_eq), j(E) <= F_U by definition of fixedField; on the
+    layer U rec_F is (x, F_U/F) (LocalField.map_abelianizedProj_localReciprocityMap, gcft-239) and E <= F_U
+    along j is a tower (LocalField.map_galoisRestrictHom_normResidueMulEquiv, gcft-271 / S83). NSW (7.2.11)
+    + (3.1.8) Remark 5.
+  - hygiene follow-up (i) done: IsGlobalField.Place.absoluteGaloisEmbeddingAb carries
+    `-- blueprint: thm:artin-map-local`, a full docstring (NSW (8.1.5)), and is in the node's \lean{}.
+
+  ELABORATION FINDING (recorded in the module docstring, the lemma's docstring and the blueprint's
+  In-Lean paragraph): in the local lemma, `have`-bound instances FiniteDimensional/IsGalois of F_U made
+  the KERNEL spend 8.1 s (12.5 s in a term-mode variant) comparing the norm residue symbol of F_U/F of
+  map_abelianizedProj_localReciprocityMap (instances inlined in its statement) with the one of the tower
+  lemma (instances = the have-bound fvars), although the two terms differ only in those Prop instances
+  (checked by a meta-level diff); with the layer step as a `have h₁ : haveI ...; ... := by rw ...; rfl`
+  whose statement inlines them, and the tower step under term-mode `haveI` / `letI`, type checking is
+  0.12 s. Measured with `set_option profiler true` in scratch copies (not in the committed file).
+  Module build 30 s (same as gcft-318's version). No set_option, no erw, no change/convert, no
+  attribute seams: 0 strict, soft count unchanged (ArtinMap's 2 soft `change` keys are gcft-311/312's).
+
+  BLUEPRINT thm:artin-map-local: \lean{} += absoluteGaloisEmbeddingAb, the two new lemmas (16 names);
+  \leanok on statement and proof; On-the-way itemize += 3 items; proof += "At a finite place v (task
+  gcft-317)" paragraph and the In-Lean sentence on the inlined instances. Statement \uses +=
+  thm:finite-place-local-field (the IsNonarchimedeanLocalField K_v instance in the statement, through
+  localReciprocityMap v.completion); proof \uses += thm:local-symbol-cyclotomic (map_galoisRestrictHom_
+  normResidueMulEquiv, map_restrictGal_localSymbol_inl), def:local-extension (FinitePlace.LiesOver and the
+  completion algebra instances). blueprint_uses_walk --decl on the five names artinMap_ofCompletion,
+  artinMap_ofCompletion_infinite, absoluteGaloisEmbeddingAb and the two new lemmas: every hit same-node or
+  direct (the walk's remaining FAIL is pre-existing: 6 aux-cache artifacts of other nodes + 3 \lean{}
+  names outside the probe). depends_on += owners of the edges the new proofs use (all complete).
+
+  VALIDATION (branch tree = 4d3c3b8 + this task): lake build green (11130 jobs), 0 own-module warnings
+  (ArtinMap: no message at all); #print axioms of artinMap_ofCompletion, artinMap_ofCompletion_infinite,
+  absoluteGaloisEmbeddingAb and the two new lemmas: [propext, Classical.choice, Quot.sound];
+  `#lint in GlobalClassFieldTheory.Reciprocity.ArtinMap`: 1 finding in 40 declarations, the pre-existing
+  documented unusedArguments of normResidueMulEquiv_uniformizer (IsMulCommutative), none on the new names;
+  blueprint_dag_check --lean OK (1890 \leanok names, 1537 in-repo, all axiom-clean); PDF (latexmk
+  print.tex) 108 pages, 0 undefined references, 197 overfull boxes (= main's count).

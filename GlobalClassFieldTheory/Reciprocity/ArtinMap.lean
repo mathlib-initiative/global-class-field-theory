@@ -58,6 +58,11 @@ duality is CFT_clean's profinite duality for the global formation module.
   `τ ∈ G_{K_v}` restricted along any `K`-embedding `L → K_vˢᵉᵖ`; on the way,
   `NumberField.InfinitePlace.Completion.apply_algEquiv_eq_conj_of_isReal` (the nontrivial
   automorphism of `K_vˢᵉᵖ` is complex conjugation).
+* `IsGlobalField.Place.map_restrictGal_localSymbol_inl_of_mk_eq_localReciprocityMap`: at a finite
+  place the local symbol of `x` is a lift `τ ∈ G_{K_v}` of `rec_{K_v}(x)`, restricted along any
+  `K`-embedding `L → K_vˢᵉᵖ`; on the way,
+  `LocalField.normResidueMulEquiv_eq_of_mk_eq_localReciprocityMap` (local-cft's norm residue symbol
+  of a finite Galois `E / F` is `τ` restricted along any `F`-embedding `E → Fˢᵉᵖ`).
 
 ## Implementation notes
 
@@ -143,11 +148,26 @@ a direct `rfl` or `exact` making the unifier unfold the applications (about 380 
 the algebra of `SeparableClosure (Place.completion (Sum.inr v))`) fail on terms at `Sum.inr v`:
 those steps are `Eq.trans` chains, with the instances passed explicitly.
 
+The local–global compatibility at a finite place, `artinMap_ofCompletion`, follows the same route
+at a lift `τ ∈ G_{K_v}` of `rec_{K_v}(x)`: on the layer `U` both sides are the local symbol
+`(x, L_w/K_v)` at the chosen place `w ∣ v`, read in `Gal(F_U/K)ᵃᵇ`, the right side by
+`Place.map_restrictGal_localSymbol_inl_of_mk_eq_localReciprocityMap`. For a `K_v`-embedding
+`j : L_w → K_vˢᵉᵖ`, local-cft's symbol `(x, L_w/K_v)` is the class of `j⁻¹ τ j`
+(`LocalField.normResidueMulEquiv_eq_of_mk_eq_localReciprocityMap`: on the layer of the fixing group
+`V` of `j(L_w)` the local reciprocity map is the norm residue symbol of `F_V / K_v`,
+`LocalField.map_abelianizedProj_localReciprocityMap`, and `L_w ⊆ F_V` along `j` is a tower,
+`LocalField.map_galoisRestrictHom_normResidueMulEquiv`), whose restriction to `F_U` is conjugate in
+`Gal(F_U/K)` to `τ` restricted along `Kˢᵉᵖ → K_vˢᵉᵖ`, the two `K`-embeddings of the normal `F_U`
+into `K_vˢᵉᵖ` differing by an automorphism (Mathlib's `AlgHom.restrictNormal'`). In the local step
+the instances of `F_V` are inlined (term-mode `haveI`, as in the statement of
+`map_abelianizedProj_localReciprocityMap`): as `have`-bound hypotheses the kernel spends about 8 s
+comparing the two norm residue symbols of `F_V / K_v`.
+
 ## References
 
 * J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., I §2, I §9,
-  III §1, (3.1.3), (3.1.6), (3.1.8) (Remark 5), (3.1.9), (7.2.12), (7.2.17), VIII §1, (8.1.5),
-  (8.1.11), (8.1.12), (8.1.21), (8.1.22), (8.1.23), (8.1.26)
+  III §1, (3.1.3), (3.1.6), (3.1.8) (Remark 5), (3.1.9), (7.2.11), (7.2.12), (7.2.17), VIII §1,
+  (8.1.5), (8.1.11), (8.1.12), (8.1.21), (8.1.22), (8.1.23), (8.1.26)
 
 ## Tags
 
@@ -770,23 +790,17 @@ theorem IdeleClassGroup.normResidueMulEquiv_uniformizer (L : Type) [Field L] [Al
   refine (Place.map_restrictGalComap_localSymbolComap_inl K w (hw w rfl) π).trans ?_
   rw [← FinitePlace.addVal_eq_ord, hπ, zpow_one]
 
-/-- The decomposition embedding `G_{K_v} → G_K`, abelianised. -/
+/-- The decomposition embedding `G_{K_v} → G_K`, abelianised: the continuous homomorphism
+`G_{K_v}ᵃᵇ → G_Kᵃᵇ` induced by `Place.absoluteGaloisEmbedding v` (CFT_clean's
+`ContinuousCohomology.profiniteAbelianization.lift`), `τ ↦ ι⁻¹ τ ι` on representatives. (NSW
+(8.1.5): `G(k̄_𝔭|k_𝔭) → G(k̄|k)`, followed by the abelianization.) -/
+-- blueprint: thm:artin-map-local
 def Place.absoluteGaloisEmbeddingAb (v : Place K) :
     profiniteAbelianization Gal(SeparableClosure v.completion/v.completion) →*
       profiniteAbelianization Gal(SeparableClosure K/K) :=
   profiniteAbelianization.lift
     ((profiniteAbelianization.mk _).comp (Place.absoluteGaloisEmbedding v).toMonoidHom)
     ((profiniteAbelianization.continuous_mk _).comp (Place.absoluteGaloisEmbedding v).continuous)
-
-/-- **Local–global compatibility of the Artin map** at a finite place `v`:
-`artinMap K ∘ ι_v = (G_{K_v} → G_K)ᵃᵇ ∘ localReciprocityMap K_v` on `K_vˣ`. (NSW (8.1.11),
-(8.1.23); hard node 7.) -/
--- blueprint: thm:artin-map-local
-theorem artinMap_ofCompletion (v : FinitePlace K) (x : (v.completion)ˣ) :
-    artinMap K (IdeleClassGroup.ofCompletion K (Sum.inl v) x) =
-      Place.absoluteGaloisEmbeddingAb (Sum.inl v)
-        (LocalField.localReciprocityMap v.completion x) :=
-  sorry
 
 end IsGlobalField
 
@@ -1286,9 +1300,188 @@ theorem map_restrictGal_localSymbol_of_isReal [IsGlobalField K] [FiniteDimension
 
 end IsGlobalField.Place
 
+namespace LocalField
+
+open IntermediateField
+
+variable (F : Type) [Field F] [ValuativeRel F] [TopologicalSpace F] [IsNonarchimedeanLocalField F]
+
+/-- **The local reciprocity map on a finite Galois extension, along an embedding**: for a finite
+Galois extension `E / F` of a nonarchimedean local field, `x ∈ Fˣ`, a lift `τ ∈ G_F` of
+`rec_F(x) ∈ G_Fᵃᵇ` (`LocalField.localReciprocityMap`) and an `F`-embedding `j : E → Fˢᵉᵖ`, the norm
+residue symbol `(x, E/F)` is the class of the restriction `ρ = j⁻¹ τ j ∈ Gal(E/F)`. The image `j(E)`
+is finite Galois over `F`, so its fixing subgroup `U ≤ G_F` is open and normal (local-cft's
+`SeparableClosure.exists_openNormalSubgroup_coe_eq`) and `j(E)` lies in the fixed field `F_U`; on
+the layer `G_F/U ≃ Gal(F_U/F)` the local reciprocity map is the norm residue symbol of `F_U / F`
+(`LocalField.map_abelianizedProj_localReciprocityMap`), and `(x, E/F)` is its image under the
+restriction `Gal(F_U/F)ᵃᵇ → Gal(E/F)ᵃᵇ` along `j` (norm residue symbols in towers,
+`LocalField.map_galoisRestrictHom_normResidueMulEquiv`), which sends the class of `τ|_{F_U}` to that
+of `ρ`. The instances of `F_U` are inlined (term-mode `haveI`, and in the statement of the layer
+step), so that they agree syntactically with those of `map_abelianizedProj_localReciprocityMap`: as
+`have`-bound hypotheses they cost about 8 s of kernel type checking. (NSW (7.2.11) and (3.1.8),
+Remark 5: `( , k)` is the projective limit of the `( , K|k)`; for an abstract `E` with an embedding
+into `Fˢᵉᵖ`, not in NSW in this form. Dependency-change candidate for local-cft, next to
+`LocalField.map_abelianizedProj_localReciprocityMap`.) -/
+-- blueprint: thm:artin-map-local
+theorem normResidueMulEquiv_eq_of_mk_eq_localReciprocityMap (E : Type) [Field E] [Algebra F E]
+    [FiniteDimensional F E] [IsGalois F E] {x : Fˣ} {τ : Gal(SeparableClosure F/F)}
+    (hτ : profiniteAbelianization.mk _ τ = localReciprocityMap F x)
+    (j : E →ₐ[F] SeparableClosure F) {ρ : Gal(E/F)} (hρ : ∀ y, j (ρ y) = τ (j y)) :
+    normResidueMulEquiv F E (QuotientGroup.mk x) = Group.Abelianization.of ρ := by
+  -- the image `j(E)`, finite Galois over `F`, is the fixed field of an open normal `U ≤ G_F`
+  have : FiniteDimensional F j.fieldRange := j.equivFieldRange.toLinearEquiv.finiteDimensional
+  have : IsGalois F j.fieldRange := .of_algEquiv j.equivFieldRange
+  obtain ⟨U, hU⟩ := SeparableClosure.exists_openNormalSubgroup_coe_eq F j.fieldRange
+  -- `j` lands in `F_U`
+  have hj (y : E) : j y ∈ fixedField (U : Subgroup Gal(SeparableClosure F/F)) := by
+    refine (mem_fixedField_iff _ _).2 fun σ hσ ↦ ?_
+    rw [hU] at hσ
+    exact (IntermediateField.mem_fixingSubgroup_iff _ _).1 hσ (j y) ⟨y, rfl⟩
+  -- the image of `rec_F(x) = τ` in `Gal(F_U/F)ᵃᵇ` is `(x, F_U/F)`
+  have h₁ : haveI := SeparableClosure.finiteDimensional_fixedField F U.toOpenSubgroup
+      haveI := SeparableClosure.isGalois_fixedField F U
+      normResidueMulEquiv F (fixedField (U : Subgroup Gal(SeparableClosure F/F)))
+        (QuotientGroup.mk x) = Group.Abelianization.of
+          (AlgEquiv.restrictNormalHom (fixedField (U : Subgroup Gal(SeparableClosure F/F))) τ) := by
+    rw [← map_abelianizedProj_localReciprocityMap F U x, ← hτ]
+    rfl
+  -- `(x, E/F)` is the image of `(x, F_U/F)` along `j : E → F_U`, and `τ|_{F_U}` restricts to `ρ`
+  exact haveI := SeparableClosure.finiteDimensional_fixedField F U.toOpenSubgroup
+    haveI := SeparableClosure.isGalois_fixedField F U
+    letI : Algebra E (fixedField (U : Subgroup Gal(SeparableClosure F/F))) :=
+      (j.toRingHom.codRestrict _ hj).toAlgebra
+    haveI : IsScalarTower F E (fixedField (U : Subgroup Gal(SeparableClosure F/F))) :=
+      .of_algebraMap_eq fun a ↦ Subtype.ext (j.commutes a).symm
+    (map_galoisRestrictHom_normResidueMulEquiv F E _ x).symm.trans
+      ((congrArg (Group.Abelianization.map _) h₁).trans
+        (congrArg Group.Abelianization.of (AlgEquiv.ext fun y ↦ j.injective
+          ((congrArg Subtype.val (AlgEquiv.restrictNormal_commutes
+            ((AlgEquiv.restrictNormalHom (fixedField (U : Subgroup Gal(SeparableClosure F/F)))
+              τ).restrictScalars F) E y)).trans
+            ((AlgEquiv.restrictNormalHom_apply _ τ _).trans (hρ y).symm)))))
+
+end LocalField
+
+namespace IsGlobalField.Place
+
+variable {K L : Type} [Field K] [Field L] [Algebra K L]
+
+/-- **The local symbol at a finite place, through a decomposition embedding**: for a finite Galois
+`L / K`, a finite place `v` of `K`, a place `w ∣ v` of `L`, `x ∈ K_vˣ`, a lift `τ ∈ G_{K_v}` of
+`rec_{K_v}(x)` (`LocalField.localReciprocityMap`) and any `K`-embedding `ι : L → K_vˢᵉᵖ`, the local
+symbol `(x, L_w/K_v)` mapped into `Gal(L/K)ᵃᵇ` is the class of `σ = ι⁻¹ τ ι ∈ Gal(L/K)`.
+
+At a finite place `w ∣ v` the local symbol is local-cft's norm residue symbol of `L_w / K_v`
+restricted to `L` (`Place.map_restrictGal_localSymbol_inl`). For a `K_v`-embedding
+`j : L_w → K_vˢᵉᵖ` (Mathlib's `IsSepClosed.lift`) it is the class of `ρ = j⁻¹ τ j ∈ Gal(L_w/K_v)`
+(`LocalField.normResidueMulEquiv_eq_of_mk_eq_localReciprocityMap`), whose restriction `ρ'` to `L`
+is `ι'⁻¹ τ ι'` for the embedding `ι' : L → L_w → K_vˢᵉᵖ`. As `L / K` is normal, `ι' = ι ∘ g` for
+some `g ∈ Gal(L/K)` (Mathlib's `AlgHom.restrictNormal'`), so `g ρ' = σ g`, and `ρ'` and `σ` have the
+same class in `Gal(L/K)ᵃᵇ`. (NSW (7.2.11), (8.1.5), (8.1.11); deviation: `ι` is arbitrary, the
+conjugate places over `v` giving conjugate decomposition groups. The finite-place counterpart of
+`Place.map_restrictGal_localSymbol_of_isReal`.) -/
+-- blueprint: thm:artin-map-local
+theorem map_restrictGal_localSymbol_inl_of_mk_eq_localReciprocityMap [IsGlobalField K]
+    [FiniteDimensional K L] [IsGalois K L] (v : FinitePlace K) (w : Place L)
+    [w.LiesOver (Sum.inl v)] (x : (v.completion)ˣ)
+    (τ : Gal(SeparableClosure v.completion/v.completion))
+    (hτ : profiniteAbelianization.mk _ τ = LocalField.localReciprocityMap v.completion x)
+    (ι : L →ₐ[K] SeparableClosure v.completion) (σ : Gal(L/K)) (hσ : ∀ y, ι (σ y) = τ (ι y)) :
+    Group.Abelianization.map (restrictGal (Sum.inl v) w) (localSymbol (Sum.inl v) w x) =
+      Group.Abelianization.of σ := by
+  -- `w` is a finite place of `L` over `v`
+  rcases w with w | w
+  swap
+  · exact absurd (LiesOver.comap_eq (w := (Sum.inr w : Place L)) (v := Sum.inl v))
+      Sum.inr_ne_inl
+  have hv : w.comap K = v :=
+    Sum.inl_injective (LiesOver.comap_eq (w := (Sum.inl w : Place L)) (v := Sum.inl v))
+  have : w.LiesOver v := ⟨congrArg Subtype.val hv⟩
+  have : IsGalois v.completion w.completion := by
+    obtain rfl := hv
+    exact FinitePlace.isGalois_completion K w
+  -- the local symbol is local-cft's norm residue symbol of `L_w / K_v`, restricted to `L`
+  rw [map_restrictGal_localSymbol_inl v w x]
+  -- for a `K_v`-embedding `j : L_w → K_vˢᵉᵖ`, it is the restriction `ρ` of `τ` to `L_w` along `j`
+  let j : w.completion →ₐ[v.completion] SeparableClosure v.completion := IsSepClosed.lift
+  let : Algebra w.completion (SeparableClosure v.completion) := j.toRingHom.toAlgebra
+  have : IsScalarTower v.completion w.completion (SeparableClosure v.completion) :=
+    .of_algebraMap_eq fun a ↦ (j.commutes a).symm
+  have hρ (y : w.completion) : j (τ.restrictNormal w.completion y) = τ (j y) :=
+    AlgEquiv.restrictNormal_commutes τ w.completion y
+  rw [LocalField.normResidueMulEquiv_eq_of_mk_eq_localReciprocityMap v.completion w.completion hτ j
+    hρ, Group.Abelianization.map_of]
+  -- `ρ' = ρ|_L` is `τ` restricted to `L` along `ι' : L → L_w → K_vˢᵉᵖ`
+  set ρ' := groupCohomology.galoisRestrictHom K v.completion L w.completion
+    (τ.restrictNormal w.completion)
+  let ι' : L →ₐ[K] SeparableClosure v.completion :=
+    (j.restrictScalars K).comp (IsScalarTower.toAlgHom K L w.completion)
+  have hρ' (y : L) : ι' (ρ' y) = τ (ι' y) :=
+    (congrArg j (AlgEquiv.restrictNormal_commutes
+      ((τ.restrictNormal w.completion).restrictScalars K) L y)).trans (hρ _)
+  -- `ι' = ι ∘ g` for some `g ∈ Gal(L/K)`, `L / K` being normal
+  let : Algebra L (SeparableClosure v.completion) := ι.toRingHom.toAlgebra
+  have : IsScalarTower K L (SeparableClosure v.completion) :=
+    .of_algebraMap_eq fun a ↦ (ι.commutes a).symm
+  set g := ι'.restrictNormal' L
+  have hg (y : L) : ι (g y) = ι' y := ι'.restrictNormal_commutes L y
+  -- so `g ρ' = σ g`, and `ρ'` and `σ` have the same class in `Gal(L/K)ᵃᵇ`
+  have hgρ : g * ρ' = σ * g := AlgEquiv.ext fun y ↦ ι.injective <|
+    (hg _).trans ((hρ' y).trans ((congrArg τ (hg y)).symm.trans (hσ (g y)).symm))
+  rw [eq_inv_mul_of_mul_eq hgρ, map_mul, map_mul, map_inv, mul_comm (Group.Abelianization.of σ),
+    inv_mul_cancel_left]
+
+end IsGlobalField.Place
+
 namespace IsGlobalField
 
 variable {K : Type} [Field K] [IsGlobalField K]
+
+/-- **Local–global compatibility of the Artin map** at a finite place `v`:
+`artinMap K ∘ ι_v = (G_{K_v} → G_K)ᵃᵇ ∘ localReciprocityMap K_v` on `K_vˣ`. (NSW (8.1.11),
+(8.1.23); hard node 7.)
+
+Both sides are compared on the finite layers `(G_K/U)ᵃᵇ ≃* Gal(F_U/K)ᵃᵇ`, which separate the
+points of `G_Kᵃᵇ` (CFT_clean's `toAbelianizedLimit_injective`), at a lift `τ ∈ G_{K_v}` of
+`rec_{K_v}(x)`. There the Artin map is the global norm residue symbol
+(`map_abelianizedProj_artinMap`), at `x` the product of the local symbols
+(`IdeleClassGroup.normResidueMulEquiv_mk`), of which only the one at `v` is nontrivial
+(`IdeleGroup.normResidueSymbol_ofCompletion`); and the image of `τ` is `τ` restricted to `F_U`
+along `ι : Kˢᵉᵖ → K_vˢᵉᵖ` (`Place.absoluteGaloisEmbedding_apply`), which the local symbol is
+(`Place.map_restrictGal_localSymbol_inl_of_mk_eq_localReciprocityMap`). The instance at
+`Sum.inl v` is passed explicitly, as at real places (`artinMap_ofCompletion_infinite`). -/
+-- blueprint: thm:artin-map-local
+theorem artinMap_ofCompletion (v : FinitePlace K) (x : (v.completion)ˣ) :
+    artinMap K (IdeleClassGroup.ofCompletion K (Sum.inl v) x) =
+      Place.absoluteGaloisEmbeddingAb (Sum.inl v)
+        (LocalField.localReciprocityMap v.completion x) := by
+  -- a lift `τ ∈ G_{K_v}` of `rec_{K_v}(x)`
+  obtain ⟨τ, hτ⟩ := profiniteAbelianization.mk_surjective _
+    (LocalField.localReciprocityMap v.completion x)
+  rw [← hτ]
+  -- compare the images in the finite layers `(G_K/U)ᵃᵇ ≃ Gal(F_U/K)ᵃᵇ`
+  refine profiniteAbelianization.toAbelianizedLimit_injective _
+    (Subtype.ext (funext fun U ↦ ?_))
+  refine (InfiniteGalois.normalAutEquivQuotient
+    (⟨(U : Subgroup Gal(SeparableClosure K/K)), U.toOpenSubgroup.isClosed⟩ :
+      ClosedSubgroup Gal(SeparableClosure K/K))).abelianizationCongr.injective ?_
+  -- the left side is the idèlic symbol of `x ∈ K_vˣ ⊆ J_K`: its local symbol at `v`
+  refine (map_abelianizedProj_artinMap K U _).trans
+    ((IdeleClassGroup.normResidueMulEquiv_mk
+      (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+        (IdeleGroup.ofCompletion K (Sum.inl v) x)).trans
+      ((IdeleGroup.normResidueSymbol_ofCompletion (Sum.inl v)
+        (Place.over (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+          (Sum.inl v)) (h := Place.liesOver_over (Sum.inl v)) x).trans ?_))
+  -- the right side is `τ` restricted to `F_U` along `Kˢᵉᵖ → K_vˢᵉᵖ`
+  exact @Place.map_restrictGal_localSymbol_inl_of_mk_eq_localReciprocityMap _ _ _ _ _ _ _ _ v _
+    (Place.liesOver_over (Sum.inl v)) x τ hτ
+    (AlgHom.comp (C := SeparableClosure v.completion) (Place.sepClosureEmbedding (Sum.inl v))
+      (IntermediateField.val _))
+    (AlgEquiv.restrictNormalHom _ (Place.absoluteGaloisEmbedding (Sum.inl v) τ)) fun y ↦
+      (congrArg (Place.sepClosureEmbedding (Sum.inl v))
+        (AlgEquiv.restrictNormal_commutes (Place.absoluteGaloisEmbedding (Sum.inl v) τ) _ y)).trans
+          (Place.absoluteGaloisEmbedding_apply (Sum.inl v) τ _)
 
 /-- **Local–global compatibility of the Artin map** at a real place `v`: the image of `x ∈ K_vˣ`
 is the image of the element of `G_{K_v}` (of order at most two) which is trivial iff `x > 0` (the

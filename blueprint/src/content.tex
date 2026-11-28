@@ -7404,13 +7404,17 @@ $K_v$ nor the gateway instance (Theorem~\ref{thm:adic-is-local-field}) is used.
   SeparableClosure.quotientIdeleClassHom_galRepInvariantsEquiv_symm,
   IsGlobalField.Place.map_restrictGal_localSymbol_of_isReal,
   NumberField.InfinitePlace.Completion.apply_algEquiv_eq_conj_of_isReal,
-  NumberField.InfinitePlace.Completion.exists_eq_algebraMap_add_algebraMap_mul}
+  NumberField.InfinitePlace.Completion.exists_eq_algebraMap_add_algebraMap_mul,
+  IsGlobalField.Place.absoluteGaloisEmbeddingAb,
+  IsGlobalField.Place.map_restrictGal_localSymbol_inl_of_mk_eq_localReciprocityMap,
+  LocalField.normResidueMulEquiv_eq_of_mk_eq_localReciprocityMap}
+\leanok
 \uses{def:artin-map, def:decomposition-embedding, def:local-reciprocity, thm:arch-norm-index, thm:finite-artin,
   def:global-formation-module, thm:layer-coeff-iso, thm:idele-class-rep-invariants, thm:idele-class-invariants,
   def:global-inv, def:idele-class-transition, def:idele-norm-residue, thm:decomposition-equiv-local-galois,
   thm:place-action-transitive, def:idele-class-group, def:idele-class-rep, def:absolute-galois,
   def:infinite-place, def:formation-module, def:abstract-rec, def:place, def:global-field,
-  def:idele-galois-action, def:idele-norm-map, def:finite-place-intrinsic}
+  def:idele-galois-action, def:idele-norm-map, def:finite-place-intrinsic, thm:finite-place-local-field}
 For a finite place $v$, $\mathtt{artinMap}\ K\circ\iota_v=(G_{K_v}\to\GK)^{\ab}\circ\mathtt{localReciprocityMap}\
 K_v$ on $K_v^\times$; at a real place the composite is the sign map into the image of $\Gal(\C/\R)$. (NSW
 (8.1.11), (8.1.23); hard node 7.)
@@ -7433,13 +7437,22 @@ On the way, in Lean (not in NSW in this form):
   $\Gal(L/K)^{\ab}$ is the class of $\iota^{-1}\tau\iota$;
 \item \texttt{apply\_algEquiv\_eq\_conj\_of\_isReal}: if $\tau\ne1$, then $\psi\circ\tau=\overline{\psi}$ for
   every $K_v$-embedding $\psi:K_v^{\mathrm{sep}}\to\C$;
-\item \texttt{exists\_eq\_algebraMap\_add\_algebraMap\_mul}: $K_v^{\mathrm{sep}}=K_v(j)$ with $j^2=-1$.
+\item \texttt{exists\_eq\_algebraMap\_add\_algebraMap\_mul}: $K_v^{\mathrm{sep}}=K_v(j)$ with $j^2=-1$;
+\item \texttt{Place.absoluteGaloisEmbeddingAb}: the decomposition embedding $G_{K_v}\to\GK$ of
+  Definition~\ref{def:decomposition-embedding}, abelianised (the map $(G_{K_v}\to\GK)^{\ab}$ of the statement);
+\item \texttt{map\_restrictGal\_localSymbol\_inl\_of\_mk\_eq\_localReciprocityMap}: at a finite place $v$, for a
+  lift $\tau\in G_{K_v}$ of $\rec_{K_v}(x)$ and any $K$-embedding $\iota:L\to K_v^{\mathrm{sep}}$, the local
+  symbol of $x$ in $\Gal(L/K)^{\ab}$ is the class of $\iota^{-1}\tau\iota$;
+\item \texttt{LocalField.normResidueMulEquiv\_eq\_of\_mk\_eq\_localReciprocityMap} (local-cft level): for a
+  finite Galois $E/F$ of local fields, a lift $\tau\in G_F$ of $\rec_F(x)$ and an $F$-embedding
+  $j:E\to F^{\mathrm{sep}}$, $(x,E/F)$ is the class of $j^{-1}\tau j\in\Gal(E/F)$.
 \end{itemize}
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:finite-artin-local, thm:finite-artin-frobenius, thm:second-inequality-artin-schreier, def:layer-inv,
   thm:global-inv-inf-res, thm:layer-coeff-iso-inf-res, thm:arch-galois, thm:fixed-field-global, def:adele-map,
-  def:place-action}
+  def:place-action, thm:local-symbol-cyclotomic, def:local-extension}
 Both sides are compatible systems over the finite layers $\Gal(L/K)^{\ab}$; on each layer the global side is
 $\prod_v(\cdot)$ (Theorem~\ref{thm:finite-artin-local}), whose restriction to $\iota_vK_v^\times$ is the local
 symbol of $L_w/K_v$ pushed into $\Gal(L/K)^{\ab}$. This finite-level route avoids a general functoriality
@@ -7476,10 +7489,28 @@ is not a norm from $\C$), in which case the conjugation is trivial too. So $s=g\
 $\Gal(L/K)^{\ab}$ is that of $\sigma$. Deviation from NSW: the embedding $\iota$, hence the place of $L$ it induces,
 need not be $w$; conjugate places give conjugate decomposition groups.
 
+\emph{At a finite place $v$} (task gcft-317). Let $x\in K_v^\times$, $\tau\in G_{K_v}$ a lift of
+$\rec_{K_v}(x)\in G_{K_v}^{\ab}$, and $L=F_U$. On the layer $U$ the global symbol of $\iota_vx$ is again its local
+symbol $(x,L_w/K_v)$ at the chosen place $w\mid v$, read in $\Gal(L/K)^{\ab}$ through $\Gal(L_w/K_v)\cong G_w$
+(Theorems~\ref{thm:finite-artin-local} and~\ref{thm:finite-artin-frobenius}), and the image of $\tau$ is
+$\sigma=\iota^{-1}\tau\iota|_L$ (Definition~\ref{def:decomposition-embedding}). Choose a $K_v$-embedding
+$j:L_w\to K_v^{\mathrm{sep}}$ and let $\rho=j^{-1}\tau j\in\Gal(L_w/K_v)$. The image $j(L_w)$ is finite Galois over
+$K_v$, so its fixing group $V\le G_{K_v}$ is open and normal and $j(L_w)$ lies in the fixed field $F_V$; on the layer
+$G_{K_v}/V\cong\Gal(F_V/K_v)$ the local reciprocity map is the norm residue symbol of $F_V/K_v$
+(Theorem~\ref{thm:second-inequality-artin-schreier}; NSW (3.1.8) Remark 5 for the local class formation), and
+the norm residue symbols in the tower $K_v\subseteq L_w\subseteq F_V$ (along $j$) give
+$(x,L_w/K_v)=\rho$ in $\Gal(L_w/K_v)^{\ab}$ (Theorem~\ref{thm:local-symbol-cyclotomic}). The restriction
+$\rho|_L$ is $\iota'^{-1}\tau\iota'$ for the embedding $\iota':L\to L_w\to K_v^{\mathrm{sep}}$, and since $L/K$ is
+normal, $\iota'=\iota\circ g$ for some $g\in\Gal(L/K)$; so $g\,\rho|_L=\sigma g$, and $\rho|_L$ and $\sigma$ have the
+same class in $\Gal(L/K)^{\ab}$. As at real places, the embedding $\iota$ need not induce $w$.
+
 \emph{In Lean.} The steps whose naive form is slow are recorded in the module docstring of
 \texttt{Reciprocity/ArtinMap.lean}: the invariants are compared at reducible transparency, applications that
 differ only in their arguments are split by \texttt{DFunLike.congr}, and the instances at \texttt{Sum.inr v}
-(whose type is the sum type, not the semireducible \texttt{Place K}) are passed explicitly.
+(whose type is the sum type, not the semireducible \texttt{Place K}) are passed explicitly, at
+\texttt{Sum.inl v} as at \texttt{Sum.inr v}. In \texttt{normResidueMulEquiv\_eq\_of\_mk\_eq\_localReciprocityMap}
+the instances of $F_V$ are inlined (term-mode \texttt{haveI}): \texttt{have}-bound, the kernel spends about
+$8$\,s comparing the two norm residue symbols of $F_V/K_v$.
 \end{proof}
 
 \begin{theorem}[Norm groups are open of finite index]
