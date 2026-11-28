@@ -205,3 +205,18 @@ notes: |
   -148, -149, -231, -142, -105, and gcft-141 (def:place-action, traced through the sorry-free
   def:global-ramification); def:local-ramification / def:class-group-mathlib / thm:class-group-finite /
   def:infinite-place / def:arch-local-field are \leanok upstream nodes (no task).
+
+  Validation on bc30417 (main @ 8e06742 is an ancestor, no merge needed): lake build OK (0
+  own-module warnings); GLOBAL-CFT GATE PASS (census 16 <= 16, dashboard fresh, aggregator OK, AXIOM
+  SWEEP PASS 3482 decls / 18 sorryAx, anchoring OK, naming lint OK, 0 strict, pins OK);
+  blueprint_dag_check.py --lean OK (1971 \leanok names, 1605 in-repo, axioms within propext /
+  Classical.choice / Quot.sound); blueprint_uses_walk.py: 0 real unreachable pairs (6 aux-cache
+  artifacts, all pre-existing), every hit of the 17 names same-node / direct / reachable-only (the
+  walk's overall FAIL is the pre-existing 3 unresolvable upstream names IsDecompositionField,
+  Set.unit, Set.unitEquivUnitsInteger, not this task's); `#lint in GlobalClassFieldTheory`: no
+  report in IdealTheoretic.HilbertClassField (20 pre-existing unusedArguments elsewhere); `#print
+  axioms` of the 17 names [propext, Classical.choice, Quot.sound]; PDF 114 pages / 0 undefined /
+  197 overfull (= main's multiset of overfull boxes, checked by diff).
+  Left for others (not touched, keep-edits-local): the dag check's info line lists 4 other nodes
+  ready for \leanok (thm:finite-place-local-field, thm:isUnramified-compare, thm:idele-class-ray-class,
+  def:global-dirichlet-density).
