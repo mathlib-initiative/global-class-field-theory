@@ -170,12 +170,14 @@ notes: |
   @487df02). Sorry count at filing: 1 in 1 declaration(s).
 
   Session 1 (worker, 2026-11-28) — status stays OPEN: the listed sorry
-  `FunctionField.hasDirichletDensity_frobenius_mem_conjClass` is NOT filled (census unchanged, 13;
-  no sorried helper added, no statement touched). What landed is the first third of a complete,
-  NSW-compatible proof route, all of it sorry-free and axiom-clean ([propext, Classical.choice,
-  Quot.sound]), anchored to `thm:ff-chebotarev` (its `\lean{}` list += the new names):
+  `FunctionField.hasDirichletDensity_frobenius_mem_conjClass` is NOT filled (census unchanged —
+  11 after the sync with main; no sorried helper added, no statement touched). What landed is the
+  analytic core of the proof route (step (Z) below, complete), all of it sorry-free and axiom-clean
+  ([propext, Classical.choice, Quot.sound], `#print axioms` run on the headline statements; the
+  gate's AXIOM SWEEP passes), 99 new declarations anchored to `thm:ff-chebotarev` (its `\lean{}`
+  list += the new names; `blueprint_dag_check.py` OK), in three new modules wired into the root:
 
-  * `GlobalClassFieldTheory/Analytic/RiemannRoch.lean` (new, 42 decls) — Weil's adelic Riemann–Roch
+  * `GlobalClassFieldTheory/Analytic/RiemannRoch.lean` (42 decls) — Weil's adelic Riemann–Roch
     identity for global fields: `A(D) ⊆ 𝔸_K` (`AdeleRing.divisorSubgroup`), open, compact in char p;
     `[A(D') : A(D)] = N(D')/N(D)` (`AdeleRing.relIndex_divisorSubgroup`, from the local index
     `[B_{n+1} : B_n] = q_v`); the Euler characteristic identity
@@ -183,20 +185,29 @@ notes: |
     `#L(D) = c₀·[𝔸:K+A(D)]·N(D)` (`natCard_riemannRochSpace_eq`); `L(D)` finite in char p; and
     `h¹(D) = 0`, `#L(D) = c₀·N(D)` for `N(D) ≫ 0` (`exists_forall_natCard_riemannRochSpace_eq`) —
     no canonical divisor needed (compactness of `𝔸_K/K` gives one `D₁` with `𝔸 = K + A(D₁)`).
-  * `GlobalClassFieldTheory/Analytic/EffectiveDivisors.lean` (new, 30 decls) — `div x`, `deg`, the
+  * `GlobalClassFieldTheory/Analytic/EffectiveDivisors.lean` (30 decls) — `div x`, `deg`, the
     product formula `N(div x) = 1`, `#(L(D)∖0) = #{E ≥ 0 | E ~ D}·#(L(0)∖0)`, finitely many places of
     bounded degree (elementary: `f^{q^d} ≡ f` at a place of degree `d`), every integer is a degree
     (F. K. Schmidt, from `FinitePlace.eq_one_of_forall_dvd_degree`), the class number
     `#degreeZeroClasses` finite, and `#{E ≥ 0 | deg E = n}·(q₀−1) = h·(c₀qⁿ−1)` for `n ≫ 0`
     (`exists_forall_natCard_nonneg_divisorDegree_eq`; `q₀ = #L(0)`, `c₀ = #L(0)/[𝔸:K+A(0)]`).
+  * `GlobalClassFieldTheory/Analytic/FunctionFieldZeta.lean` (27 decls) — `Z(t) = Σ_n D_n tⁿ`
+    (`divisorZeta`), the logarithmic Euler product `Σ_v −log(1 − t^{deg v}) = log Z(t)` on `[0, 1/q)`
+    (`hasSum_neg_log_one_sub`, from two finite comparisons via `Finset.prod_univ_sum`), the simple
+    pole `log Z(t) = log(1/(1−qt)) + O(1)` (`exists_abs_log_divisorZeta_sub_le`), and the analytic
+    core of Dirichlet densities over function fields: `Σ_v q_v^{-s}` converges for `s > 1`
+    (`summable_natCard_residueField_rpow_neg`) and `Σ_v q_v^{-s} = log(1/(s−1)) + O(1)` as
+    `s → 1⁺` (`exists_forall_abs_tsum_rpow_neg_sub_log_le`).
+  Debt: 0 strict; soft `change` 3 → 6 (three `change` steps in the two first modules that restate a
+  goal through the `FinitePlace K` def / a `let`-bound hom; recorded, not hidden).
 
   THE ROUTE (for the next sessions; every step is elementary given what is in the repo):
-  (Z) analytic core, per global function field E: with `t = q^{-s}` and the count above,
-      `Z_E(t) = Σ_n D_n tⁿ` is an explicit rational function, `(1 − qt) Z_E(t) → h c₀/(q₀−1) > 0`;
-      the finite Euler products (`Finset.prod_sum` over the places of degree ≤ N) give
-      `log Z_E(t) = Σ_v −log(1 − t^{deg v})`, hence `Σ_v q_v^{-s} = log(1/(s−1)) + O(1)` and
-      summability for `s > 1` (NEXT STEP; ~400 lines).
-  (C) constant-field Čebotarev, per E: `δ_E({w | deg w ≡ j mod m}) = 1/m`. From (Z) for E and for
+  (Z) analytic core, per global function field E — DONE this session (FunctionFieldZeta.lean):
+      `Σ_v q_v^{-s} = log(1/(s−1)) + O(1)`, summable for `s > 1`. For (C) the next session needs
+      the complex version near `|t| = 1/q`: `Z_E(t) = P(t) + A (qt)^{n₁}/(1−qt) − B t^{n₁}/(1−t)`
+      exactly (from `exists_forall_natCard_nonneg_divisorDegree_eq`), and the Euler product for
+      complex `t` with `|t| < 1/q` (same finite comparisons, absolutely convergent).
+  (C) NEXT STEP — constant-field Čebotarev, per E: `δ_E({w | deg w ≡ j mod m}) = 1/m`. From (Z) for E and for
       `E_m = E·𝔽_{q^m}` (the repo's `FunctionField.constantFieldExtension`, local degree
       `m/gcd(m, deg v)`): `∏_{ζ^m=1} Z_E(ζt) = Z_{E_m}(t)^{gcd(r,m)}` and the pole orders at `t = 1/q`
       give `Z_E(ζ/q) ≠ 0` for `ζ^r ≠ 1` (r = degree of the constant field of E over that of K).
