@@ -168,7 +168,7 @@ theorem FinitePlace.relIndex_ballSubgroup_neg_one_zero (v : FinitePlace K) :
   have hker : φ.ker = (v.ballSubgroup (-1)).addSubgroupOf (v.ballSubgroup 0) := by
     ext x
     rw [AddMonoidHom.mem_ker, AddSubgroup.mem_addSubgroupOf, mem_ballSubgroup]
-    change IsLocalRing.residue 𝒪[v.completion] _ = 0 ↔ _
+    simp only [φ, AddMonoidHom.coe_mk, ZeroHom.coe_mk]
     rw [IsLocalRing.residue_eq_zero_iff, mem_maximalIdeal_iff_lt_one Valued.v,
       ← WithZero.lt_mul_exp_iff_le WithZero.exp_ne_zero, ← WithZero.exp_add, neg_add_cancel,
       WithZero.exp_zero]
@@ -193,8 +193,6 @@ theorem FinitePlace.relIndex_ballSubgroup (v : FinitePlace K) (n : ℤ) :
   have hinj : Function.Injective (AddMonoidHom.mulLeft c) := mul_right_injective₀ hc0
   rw [← AddSubgroup.relIndex_map_map_of_injective _ _ hinj, v.map_mul_ballSubgroup hc0,
     v.map_mul_ballSubgroup hc0]
-  change (v.ballSubgroup (n + WithZero.log (Valued.v c))).relIndex
-    (v.ballSubgroup (n + 1 + WithZero.log (Valued.v c))) = _
   rw [hc, WithZero.log_exp, show n + -(n + 1) = -1 by ring, show n + 1 + -(n + 1) = 0 by ring]
   exact v.relIndex_ballSubgroup_neg_one_zero
 
@@ -227,6 +225,12 @@ def AdeleRing.evalFinite (v : FinitePlace K) : AdeleRing K →+ v.completion whe
   toFun a := a (Sum.inl v)
   map_zero' := rfl
   map_add' _ _ := rfl
+
+/-- The component at a finite place is multiplicative. -/
+-- blueprint: thm:ff-chebotarev
+theorem AdeleRing.evalFinite_mul (v : FinitePlace K) (a b : AdeleRing K) :
+    AdeleRing.evalFinite v (a * b) = AdeleRing.evalFinite v a * AdeleRing.evalFinite v b :=
+  rfl
 
 /-- The component at a finite place is continuous. -/
 -- blueprint: thm:ff-chebotarev
@@ -295,8 +299,8 @@ theorem AdeleRing.isOpen_divisorSubgroup (D : FinitePlace K →₀ ℤ) :
       (w.ballSubgroup (D w) : Set w.completion)) :=
     isOpen_biInter_finset fun w _ ↦
       (w.isOpen_ballSubgroup (D w)).preimage (AdeleRing.continuous_evalFinite w)
-  convert h₁.inter h₂ using 1
-  ext a
+  refine (Set.ext fun a ↦ ?_ : (AdeleRing.divisorSubgroup D : Set (AdeleRing K)) = _) ▸
+    h₁.inter h₂
   simp only [SetLike.mem_coe, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_iInter,
     Set.mem_preimage, FinitePlace.mem_ballSubgroup]
   refine ⟨fun ha ↦ ⟨fun v hv ↦ ?_, fun w _ ↦ ha w⟩, fun ⟨ha₁, ha₂⟩ w ↦ ?_⟩
@@ -628,9 +632,7 @@ theorem sup_divisorSubgroup_eq_top_of_mem {D D₁ : FinitePlace K →₀ ℤ}
     exact ⟨f * y, map_mul _ _ _⟩
   · have hfv := hf v
     have hbv := hb v
-    change Valued.v (AdeleRing.evalFinite v (algebraMap K (AdeleRing K) f) *
-      AdeleRing.evalFinite v b) ≤ _
-    rw [map_mul]
+    rw [AdeleRing.evalFinite_mul, map_mul]
     calc _ ≤ WithZero.exp ((D - D₁) v) * WithZero.exp (D₁ v) := mul_le_mul' hfv hbv
       _ = WithZero.exp (D v) := by
         rw [← WithZero.exp_add, Finsupp.sub_apply, sub_add_cancel]
@@ -695,8 +697,8 @@ theorem AdeleRing.isCompact_divisorSubgroup (D : FinitePlace K →₀ ℤ) :
     · refine ⟨v, Finsupp.mem_support_iff.2 fun h ↦ hv ?_, rfl⟩
       simp [c, h]
     · exact isEmptyElim w
-  convert AdeleRing.isCompact_setOf_forall_normalizedAbs_le c hc using 1
-  ext a
+  refine (Set.ext fun a ↦ ?_ : (AdeleRing.divisorSubgroup D : Set (AdeleRing K)) = _) ▸
+    AdeleRing.isCompact_setOf_forall_normalizedAbs_le c hc
   refine ⟨fun ha v ↦ ?_, fun ha v ↦ hle.1 (ha (Sum.inl v))⟩
   rcases v with v | w
   · exact hle.2 (ha v)
