@@ -1,11 +1,13 @@
 schema_version: "1"
 id: gcft-358-density-split-primes
 title: "Ch11 Analytic: Primes splitting completely have density 1/[L:K]"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-357-density-ray-classes
-  - gcft-339-artin-reciprocity-ideals
+  - gcft-356-hecke-l-nonvanishing
+  - gcft-151-almost-all-unramified
+  - gcft-351-ray-class-character
 summary: >
   Prove `NumberField.hasDirichletDensity_splitsCompletely`.
 description: |
@@ -110,3 +112,93 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  ## Worker session (gcft-358, 2026-11-28, on main @ a237fbc)
+  DONE. `NumberField.hasDirichletDensity_splitsCompletely` PROVED, statement byte-identical (only `:=\n  sorry` ->
+  `:= by ...`; the docstring gained a proof paragraph and the citation of the gcft-00 nit: the relation is printed after
+  NSW (9.1.3)). `#print axioms` = [propext, Classical.choice, Quot.sound] for it and for each of the 9 new helpers — no
+  `sorryAx` at all (the seven pending-upstream declarations listed above are not reached, so no reachability trace is
+  needed). Kernel closure of the theorem (walked by the worker, `/tmp/gcft358/Closure.lean`): 75 265 constants,
+  **0 CFT_clean / 0 local-cft**, 216 in-repo (the ray class `L(s, 1)` / partial-zeta residue tower of gcft-351..356);
+  positive control: the sorried Čebotarev theorem's closure reaches `sorryAx`. Census 4 -> 3 (-1, the target),
+  baseline re-set. `thm:density-split-primes` has every name sorry-free and axiom-clean: `\leanok` on the statement and
+  on its NEW proof environment.
+
+  Route — the second half of the task's route, which subsumes the first: NSW's relation
+  `δ_Ω(S) = δ_k(S ∩ cs(Ω|k)) [Ω:k]` (printed after (9.1.3), without proof, with NSW's (9.1.2) ratio normalisation =
+  Mathlib's `HasDirichletDensity`) for S = ALL primes, proved directly for every finite Galois `L / K`. The abelian case
+  is not singled out, so `thm:artin-reciprocity-ideals` is NOT used (and neither is `hasDirichletDensity_rayClass`):
+  * the primes over `𝔭` (all in `Analytic/Density.lean`, helpers directly above their user): NEW
+    `HeightOneSpectrum.exists_under_eq` (Mathlib's `nonempty_primesOver` + `ne_bot_of_mem_primesOver`); NEW
+    `natCard_under_mul_ramificationIdxIn_mul_inertiaDegIn` (`g e f = [L : K]` for the height-one primes over `𝔭`: an
+    explicit `Equiv` with `𝔭.primesOver (𝓞 L)`, then Mathlib's
+    `Ideal.ncard_primesOver_mul_ramificationIdxIn_mul_inertiaDegIn` with `G = Gal(L/K)` — Mathlib's instance
+    `IsGaloisGroup Gal(L/K) (𝓞 K) (𝓞 L)`, `FieldTheory/Galois/IsGaloisGroup.lean` l. 53); NEW
+    `tsum_under_absNorm_rpow_neg` (`∑_{𝔓 ∣ 𝔭} N𝔓^{-s} = g (N𝔭^f)^{-s}`: `Ideal.absNorm_pow_inertiaDeg`,
+    `Ideal.inertiaDegIn_eq_inertiaDeg`, `tsum_const`); NEW `mem_splitsCompletelySet_iff` (`𝔭 ∈ cs(L/K) ↔ e = f = 1`,
+    `ramificationIdx_eq_of_isGaloisGroup` / `inertiaDeg_eq_of_isGaloisGroup`); NEW `finite_setOf_ramificationIdxIn_ne_one`
+    (on gcft-151's `HeightOneSpectrum.finite_setOf_not_isUnramifiedAt` + `Ideal.ramificationIdx_eq_one`);
+  * NEW `isBigO_finrank_mul_primeIdealZetaSum_splitsCompletelySet_sub`: `[L:K] ∑_{cs} N𝔭^{-s} - ∑_𝔓 N𝔓^{-s} = O(1)` —
+    `HasSum.tsum_fiberwise` over `Q ↦ Q.under (𝓞 K)` gives `HasSum (P ↦ g(P) (NP^{f(P)})^{-s}) (∑_𝔓 N𝔓^{-s})`; with
+    `b = [L:K] · 1_cs · NP^{-s}` (`hasSum_subtype_iff_indicator`), `0 ≤ a - b ≤ c` termwise for the s-independent
+    summable `c(P) = [L:K] NP^{-2} + [L:K] 1_{e ≠ 1}(P)` (`f ≥ 2`: `(NP^f)^{-s} ≤ NP^{-2}`; `f = 1`, so `e ≠ 1`: `≤ 1`),
+    so `0 ≤ ∑_𝔓 N𝔓^{-s} - [L:K] ∑_{cs} N𝔭^{-s} ≤ ∑' c` for every `s > 1` (`HasSum.nonneg`, `hasSum_le`);
+  * NEW `Modulus.isBigO_primeIdealZetaSum_add_log` (`∑_{𝔭 ∤ 𝔪} N𝔭^{-s} + log (s - 1) = O(1)`: gcft-357's
+    `norm_tsum_neg_log_one_sub_sub_tsum_le` / `exp_tsum_primes_log_eq_LSeries` for the trivial character give
+    `|P_𝔪(s) - log ‖L(s, 1)‖| ≤ ∑_𝔭 N𝔭^{-2}`, and `log ‖(s - 1) L(s, 1)‖ → log ‖κ φ/N‖` by gcft-356's
+    `tendsto_sub_one_mul_LSeries_one_nhdsGT` + `Tendsto.log`) and NEW `Set.isBigO_primeIdealZetaSum_univ_add_log` (the
+    trivial modulus `⟨⊤, top_ne_bot, ∅⟩`: `{P | ¬ P ∣ ⊤} = univ`) — applied to `K` AND to `L`;
+  * NEW introduction lemma `Set.hasDirichletDensity_of_isBigO` (`c ≠ 0`, `c P_S - P = O(1)` ⇒ density `1 / c`, by
+    `Set.tendsto_primeIdealZetaSum_univ_atTop`; it holds the file's second `rw [Set.HasDirichletDensity]`); the theorem is
+    `(A.add (B L)).sub (B K)` + `ring`. gcft-359 (Čebotarev) can prove `#C / [L : K]` through this lemma with
+    `c = [L : K] / #C`, without a third unfolding.
+  Traps: (1) `Summable.subtype` takes a PREDICATE `p : β → Prop`, not a `Set` — pass `_` (a `Set` argument fails to
+  unify against `HeightOneSpectrum (𝓞 ?K) → Prop`); (2) `set n := Module.finrank K L` does not rewrite hypotheses
+  introduced LATER (`have h := natCard_under_…` still says `Module.finrank K L`) — no `set` for `n`; (3) a lemma with
+  implicit `{K}` and explicit `(L)` chained as `(lemma L).add …` leaves `IsGalois ?K L` stuck — write `(K := K) L`;
+  (4) `positivity` does not see through `Set.indicator` — `Set.indicator_nonneg`; (5) a Mathlib-only probe of the
+  fibre lemmas needs `Mathlib.Algebra.CharZero.Infinite` for `Infinite (𝓞 K)` (`absNorm_pow_inertiaDeg`).
+
+  Blueprint: `thm:density-split-primes` — `\lean{}` += the 9 helpers (all anchored `-- blueprint:
+  thm:density-split-primes`), `\leanok`; statement text += "On the way, `∑_𝔭 N𝔭^{-s} = log 1/(s-1) + O(1)`" and the
+  citation fixed (the relation printed after (9.1.3), without proof, for S = all primes). `\uses` audited against the
+  Lean (TechDebt.md **A `\uses` edge audit is a correctness check**, the gcft-114 precedent): statement
+  `\uses{def:dirichlet-density, def:local-ramification, def:places-over, def:modulus}` (what the statements need:
+  `HasDirichletDensity`, `Ideal.ramificationIdx` / `inertiaDeg`, `Ideal.LiesOver` / `primesOver`, the `Modulus` of
+  `Modulus.isBigO_…`); NEW proof environment (`\leanok`; the primes over `𝔭`, the primes of `L`, the prime zeta sums)
+  with proof `\uses{thm:density-ray-classes, thm:hecke-l-nonvanishing, thm:almost-all-unramified,
+  def:ray-class-character, def:dedekind-zeta}`. `thm:density-ray-classes` moved from the statement to the proof (only
+  the proofs use it); `thm:artin-reciprocity-ideals` DROPPED (no constant of it is reached: the gcft-02 edge was the
+  route's abelian half, which the NSW relation makes unnecessary). So `depends_on`: − gcft-339 (edge dropped),
+  + gcft-356 (`thm:hecke-l-nonvanishing`), gcft-151 (`thm:almost-all-unramified`), gcft-351 (`def:ray-class-character`)
+  — all complete; `def:modulus` is a sorry-free node of gcft-331's (no task), the four `def:*` Mathlib nodes need none.
+  `blueprint_uses_walk.py --decl` on all 11 names: every edge `same-node` / `direct` / `reachable-only`; the global line
+  is the standing one (3 upstream `\lean{}` names absent from the probe environment, 6 aux-cache artifacts, 0 real
+  unreachable pairs); the deep walk reports no pair with `thm:density-split-primes` as source.
+  `blueprint_dag_check.py` (static and `--lean`): OK — 232 nodes, 224 `\leanok` (46 reused upstream, 178 proved
+  in-repo), 7 to prove; all 2161 `\leanok` names resolve, in-repo ones axiom-clean. PDF (`latexmk -pdf` on copies,
+  against main's content.tex built the same way): 119 pages (main 118), 0 undefined references, 197 overfull boxes —
+  the same multiset of overfull widths as main @ a237fbc (a first draft with long `\texttt{Ideal.ncard_…}` names added
+  3; removed from the prose).
+
+  Debt: 0 strict (unchanged), 0 soft in the new code (the one `convert` of a draft replaced by `HasSum.congr_fun`), no
+  local instance; the module's `import all Mathlib.NumberTheory.NumberField.DirichletDensity` now has TWO load-bearing
+  uses (verified: deleting it on a copy, the ONLY errors are the two `rw [Set.HasDirichletDensity]`) — annotated
+  `GlobalClassFieldTheory.Analytic.Density::import_all::Set.hasDirichletDensity_of_isBigO` in
+  `dashboard/annotations.json` (`removable:true`, `pending-upstream`, needs S100(a) / M84; same key shape as the
+  reviewer's gcft-357 entry), module docstring updated ("unfolds `Set.HasDirichletDensity` twice"). `#lint in
+  GlobalClassFieldTheory.Analytic.Density`: 0 errors in 29 declarations (15 linters); 0 lines over 100 characters.
+  Upstream: S101 filed in `dashboard/upstream-suggestions.md` (index row + section): (a) the primes over a prime as
+  height-one primes (`exists_under_eq`, the `HeightOneSpectrum` fundamental identity, the fibre sum) — they compile
+  verbatim with no warning under Mathlib-only imports (`/tmp/gcft358/ProbeS101.lean`, axiom-clean there); (b) the
+  introduction lemma and the `log` asymptotics (with S95 / S100(a)); (c) the density of `cs(L/K)` (with S51). No
+  dependency change needed.
+
+  Downstream: gcft-359 (Čebotarev) and gcft-360 (Bauer) can use `hasDirichletDensity_splitsCompletely`,
+  `Set.hasDirichletDensity_of_isBigO`, `Set.isBigO_primeIdealZetaSum_univ_add_log` and the fibre lemmas as stated.
+
+  Validation (branch = main @ a237fbc + gcft-358; `main` has not moved, so no merge): `lake build` green (11152 jobs),
+  0 own-module warnings, 3 anchored `declaration uses sorry` notices (Chebotarev 3); `python3 dashboard/generate.py`
+  (sorries 3, strict 0); `python3 scripts/sorry_census.py --set-baseline` (4 -> 3); `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 3 <= 3; dashboard fresh; aggregator OK; AXIOM SWEEP PASS 3818 project decls / 3 sorryAx;
+  anchoring OK; naming lint OK; 0 own-module warnings; 0 strict sites; pins OK).

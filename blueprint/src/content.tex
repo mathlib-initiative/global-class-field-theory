@@ -9653,12 +9653,52 @@ $s\to1^+$ is used, not its derivative.)
 
 \begin{theorem}[Primes splitting completely]
 \label{thm:density-split-primes}
-\lean{NumberField.hasDirichletDensity_splitsCompletely, NumberField.splitsCompletelySet}
-\uses{thm:density-ray-classes, thm:artin-reciprocity-ideals}
+\lean{NumberField.hasDirichletDensity_splitsCompletely, NumberField.splitsCompletelySet,
+  NumberField.Modulus.isBigO_primeIdealZetaSum_add_log,
+  NumberField.Set.isBigO_primeIdealZetaSum_univ_add_log,
+  NumberField.Set.hasDirichletDensity_of_isBigO, IsDedekindDomain.HeightOneSpectrum.exists_under_eq,
+  NumberField.natCard_under_mul_ramificationIdxIn_mul_inertiaDegIn,
+  NumberField.tsum_under_absNorm_rpow_neg, NumberField.mem_splitsCompletelySet_iff,
+  NumberField.finite_setOf_ramificationIdxIn_ne_one,
+  NumberField.isBigO_finrank_mul_primeIdealZetaSum_splitsCompletelySet_sub}
+\uses{def:dirichlet-density, def:local-ramification, def:places-over, def:modulus}
+\leanok
 For $L/K$ finite Galois, the primes of $K$ splitting completely in $L$ (\texttt{splitsCompletelySet}: every prime
-of $\OO_L$ above them has $e=f=1$) have density $1/[L:K]$. (NSW (9.1.2)
-remark: $\delta_\Omega(S)=\delta_k(S\cap cs(\Omega|k))[\Omega:k]$.)
+of $\OO_L$ above them has $e=f=1$) have density $1/[L:K]$. On the way, $\sum_\mathfrak pN\mathfrak p^{-s}=
+\log\frac1{s-1}+O(1)$ as $s\to1^+$ for every number field. (NSW (9.1.2); the relation
+$\delta_\Omega(S)=\delta_k(S\cap cs(\Omega|k))[\Omega:k]$ printed after (9.1.3), without proof, for $S$ the set of all
+primes of $k$.)
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:density-ray-classes, thm:hecke-l-nonvanishing, thm:almost-all-unramified, def:ray-class-character,
+  def:dedekind-zeta}
+NSW's relation for the set of all primes of $K$, proved directly for every finite Galois $L/K$: the abelian case is not
+singled out, so Artin reciprocity does not enter; the analytic input is the pole at $s=1$ of $L(s,1)$ for the trivial
+modulus (that is, of the Dedekind zeta function) of $K$ and of $L$.
+
+\emph{The primes over $\mathfrak p$.} $\Gal(L/K)$ permutes the primes of $\OO_L$ over a prime $\mathfrak p$ of $\OO_K$
+transitively, so they have a common ramification index $e$ and inertia degree $f$; there is at least one, their number
+$g$ satisfies $gef=[L:K]$, and each has norm $N\mathfrak P=N\mathfrak p^f$ (Mathlib). So $\mathfrak p$ splits completely
+iff $e=f=1$, and then $g=[L:K]$; and only finitely many $\mathfrak p$ have $e\ne1$, a prime of $\OO_L$ over such a
+$\mathfrak p$ being ramified (Theorem~\ref{thm:almost-all-unramified}).
+
+\emph{The primes of $L$.} For $s>1$, group the absolutely convergent series $\sum_\mathfrak PN\mathfrak P^{-s}$ over the
+primes $\mathfrak P$ of $\OO_L$ by the primes $\mathfrak p$ below: the $\mathfrak p$-term is $gN\mathfrak p^{-fs}$.
+It is $[L:K]N\mathfrak p^{-s}$ for $\mathfrak p\in cs(L/K)$; otherwise it is at most $[L:K]N\mathfrak p^{-2}$ if
+$f\ge2$, and at most $[L:K]$ if $f=1$, hence $e\ne1$, which happens for finitely many $\mathfrak p$. So
+$0\le\sum_\mathfrak PN\mathfrak P^{-s}-[L:K]\sum_{\mathfrak p\in cs(L/K)}N\mathfrak p^{-s}\le
+[L:K]\bigl(\sum_\mathfrak pN\mathfrak p^{-2}+\#\{\mathfrak p:e\ne1\}\bigr)$.
+
+\emph{The prime zeta sums.} For a number field $F$ and a modulus $\mathfrak m$ of $F$,
+$\sum_{\mathfrak p\nmid\mathfrak m}N\mathfrak p^{-s}+\log(s-1)$ is bounded as $s\to1^+$: by the proof of
+Theorem~\ref{thm:density-ray-classes}, the sum differs by at most $\sum_\mathfrak pN\mathfrak p^{-2}$ from
+$\Re G_1(s)=\log|L(s,1)|$, and $\log|L(s,1)|+\log(s-1)=\log|(s-1)L(s,1)|$ tends to the logarithm of
+$\mathrm{res}_{s=1}\zeta_F\cdot\varphi(\mathfrak m_f)/N\mathfrak m_f\ne0$ (Theorem~\ref{thm:hecke-l-nonvanishing},
+Definition~\ref{def:dedekind-zeta}). For the trivial modulus this is the sum over all primes of $F$. Applied to $L$
+and to $K$: $[L:K]\sum_{\mathfrak p\in cs(L/K)}N\mathfrak p^{-s}-\sum_\mathfrak pN\mathfrak p^{-s}=O(1)$, and dividing
+by $\sum_\mathfrak pN\mathfrak p^{-s}\to\infty$ (Theorem~\ref{thm:density-ray-classes}) gives the density $1/[L:K]$.
+\end{proof}
 
 \begin{theorem}[\v{C}ebotarev's density theorem]
 \label{thm:chebotarev}
