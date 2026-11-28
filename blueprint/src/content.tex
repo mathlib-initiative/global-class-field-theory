@@ -8812,21 +8812,110 @@ primitive root of unity $\zeta$.
 
 \begin{definition}[The Hilbert class field]
 \label{def:hilbert-class-field}
-\lean{NumberField.hilbertClassField}
-\uses{thm:existence, def:congruence-subgroup}
+\lean{NumberField.hilbertClassField, NumberField.Modulus.one,
+  NumberField.Modulus.finiteIndex_congruenceSubgroup, NumberField.range_norm_hilbertClassField}
+\uses{thm:existence, def:congruence-subgroup, def:ray-class-group, thm:idele-class-ray-class,
+  thm:ray-class-group-finite}
+\leanok
 \texttt{NumberField.hilbertClassField K : IntermediateField K (SeparableClosure K)} is the abelian
-extension with norm group $C_K^{(1)}$ (modulus $\mathfrak m=1$).
+extension with norm group $C_K^{(1)}$ (modulus $\mathfrak m=1$: \texttt{Modulus.one}, with
+$\mathfrak m_f=\OO_K$ and $\mathfrak m_\infty=\emptyset$, so that $C_K^{(1)}$ is the image of
+$\prod_{v\nmid\infty}\OO_v^\times\times\prod_{v\mid\infty}K_v^\times$), given by the existence theorem
+(Theorem~\ref{thm:existence}) and unique by its bijectivity: $C_K^{(1)}$ is open
+(Definition~\ref{def:congruence-subgroup}) and of finite index, $C_K/C_K^\mathfrak m\cong\mathrm{Cl}_\mathfrak m$
+(Theorem~\ref{thm:idele-class-ray-class}) being finite for every modulus
+(Theorem~\ref{thm:ray-class-group-finite}, \texttt{Modulus.finiteIndex\_congruenceSubgroup}). Its
+defining property is \texttt{range\_norm\_hilbertClassField}: $N_{H_K/K}C_{H_K}=C_K^{(1)}$. (Not in NSW;
+cf.\ the subgroup $U_k$ of the proof of NSW (8.3.14).)
 \end{definition}
 
 \begin{theorem}[Properties of the Hilbert class field]
 \label{thm:hilbert-class-field}
 \lean{NumberField.galHilbertClassFieldEquivClassGroup, NumberField.finrank_hilbertClassField,
   NumberField.splitsCompletely_hilbertClassField_iff_isPrincipal,
-  NumberField.galHilbertClassFieldEquivClassGroup_frobenius}
-\uses{def:hilbert-class-field, thm:idele-class-ray-class, def:artin-map-ideals, thm:conductor-ramified}
+  NumberField.galHilbertClassFieldEquivClassGroup_frobenius, NumberField.le_hilbertClassField_iff,
+  NumberField.Modulus.not_dvd_one_finite, NumberField.Modulus.idealsCoprime_one,
+  NumberField.Modulus.raySubgroup_one, NumberField.RayClassGroup.toClassGroup_one_bijective,
+  NumberField.rayClassGroupOneEquivClassGroup, NumberField.conductor_hilbertClassField_dvd_one,
+  NumberField.artinMapIdeal_hilbertClassField_bijective, IsGlobalField.FinitePlace.orderOf_frobenius}
+\uses{def:hilbert-class-field, thm:idele-class-ray-class, def:artin-map-ideals, thm:conductor-ramified,
+  thm:ray-class-group-finite, def:conductor, thm:arch-norm-index, thm:frobenius-compare,
+  def:global-ramification, def:class-group-mathlib, def:infinite-place, def:arch-local-field,
+  thm:finite-ext-global}
+\leanok
 $\Gal(H_K/K)\cong\mathrm{Cl}(\OO_K)$ ($\Frob_\mathfrak p\mapsto[\mathfrak p]$, the inverse of the Artin map),
-$[H_K:K]=h_K$, and a prime splits completely in $H_K$ iff it is principal; $H_K$ is the maximal abelian extension unramified at all places.
+$[H_K:K]=h_K$, and a prime splits completely in $H_K$ iff it is principal; $H_K$ is the maximal abelian
+extension unramified at all places (\texttt{le\_hilbertClassField\_iff}: a finite abelian $L\subseteq\Ksep$
+lies in $H_K$ iff every prime of $\OO_K$ is unramified in $L$ and no real place of $K$ becomes complex in
+$L$). (Not in NSW; derived from NSW (8.1.23), (8.1.24) and (8.3.14).)
+
+On the way:
+\begin{itemize}
+\item \texttt{Modulus.not\_dvd\_one\_finite}: no prime of $\OO_K$ divides the finite part $\OO_K$ of the
+  trivial modulus;
+\item \texttt{Modulus.idealsCoprime\_one}: the group $I^{(1)}$ consists of all invertible fractional ideals;
+\item \texttt{Modulus.raySubgroup\_one}: $K_{(1),1}=K^\times$;
+\item \texttt{RayClassGroup.toClassGroup\_one\_bijective}: the natural map
+  $\mathrm{Cl}_{(1)}\to\mathrm{Cl}(\OO_K)$ is bijective;
+\item \texttt{rayClassGroupOneEquivClassGroup}: the resulting isomorphism
+  $\mathrm{Cl}_{(1)}\cong\mathrm{Cl}(\OO_K)$;
+\item \texttt{conductor\_hilbertClassField\_dvd\_one}: the conductor $\mathfrak f(H_K/K)$ divides the trivial
+  modulus;
+\item \texttt{artinMapIdeal\_hilbertClassField\_bijective}: for the trivial modulus, the Artin map on
+  ideals of $H_K/K$, from $\mathrm{Cl}_{(1)}$ to $\Gal(H_K/K)^{\ab}$, is bijective;
+\item \texttt{FinitePlace.orderOf\_frobenius}: at a finite place $w$ of a finite Galois extension of global
+  fields with $e(w|v)=1$, the Frobenius $\Frob_w$ has order $f(w|v)$.
+\end{itemize}
+By construction, the isomorphism \texttt{galHilbertClassFieldEquivClassGroup} is the composite of the
+isomorphism $\Gal(H_K/K)\cong\Gal(H_K/K)^{\ab}$, of the inverse of the Artin map on ideals and of the
+isomorphism $\mathrm{Cl}_{(1)}\cong\mathrm{Cl}(\OO_K)$; its value on Frobenius elements is read off the
+construction.
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:artin-reciprocity-ideals, thm:existence, thm:decomposition-equiv-local-galois,
+  thm:isUnramified-compare, def:local-ramification, thm:chevalley-places, thm:place-action-transitive,
+  thm:class-group-finite}
+(1) The trivial modulus. No prime divides $\OO_K$, so $I^{(1)}$ is the group of all invertible
+fractional ideals; every $a\in K^\times$ is a quotient $b/c$ of elements of $\OO_K$, and the congruence
+and sign conditions are empty, so $K_{(1),1}=K^\times$ and $P_{(1),1}$ is the group of principal fractional
+ideals. Hence $\mathrm{Cl}_{(1)}\to\mathrm{Cl}(\OO_K)$ is onto (Theorem~\ref{thm:ray-class-group-finite}) and
+one-to-one: a fractional ideal with trivial ideal class is principal (Definition~\ref{def:class-group-mathlib}).
+
+(2) The Artin map. $N_{H_K/K}C_{H_K}=C_K^{(1)}$ (Definition~\ref{def:hilbert-class-field}), so
+$\mathfrak f(H_K/K)$ divides the trivial modulus (Definition~\ref{def:conductor}) and the Artin map on
+ideals $\mathrm{Cl}_{(1)}\to\Gal(H_K/K)^{\ab}$ is defined (Definition~\ref{def:artin-map-ideals}). It is onto
+(Theorem~\ref{thm:artin-reciprocity-ideals}), and one-to-one: it is the composite of
+$\mathrm{Cl}_{(1)}\cong C_K/C_K^{(1)}$ (Theorem~\ref{thm:idele-class-ray-class}), of the projection
+$C_K/C_K^{(1)}\to C_K/N_{H_K/K}C_{H_K}$, which is injective as $N_{H_K/K}C_{H_K}=C_K^{(1)}$, and of finite
+reciprocity. The group $\Gal(H_K/K)$ is abelian, so the projection $\Gal(H_K/K)\to\Gal(H_K/K)^{\ab}$ is an
+isomorphism, with inverse the lift of the identity (Theorem~\ref{thm:arch-norm-index}). The isomorphism
+$\Gal(H_K/K)\cong\mathrm{Cl}(\OO_K)$ is the composite of this isomorphism, of the inverse of the Artin map on
+ideals and of (1); no choice is made beyond the inverse of a bijection. The Artin map sends the ray class of
+a prime $\mathfrak p$ (prime to the trivial modulus) to $\Frob_w$ for every place $w\mid\mathfrak p$ of $H_K$
+(Definition~\ref{def:artin-map-ideals}), so the isomorphism sends $\Frob_w$ to $[\mathfrak p]$.
+
+(3) The degree. $H_K/K$ is Galois, so $[H_K:K]=\#\Gal(H_K/K)=\#\mathrm{Cl}(\OO_K)=h_K$
+(Theorem~\ref{thm:class-group-finite}).
+
+(4) Splitting. Every prime $\mathfrak p$ is unramified in $H_K$, its norm group $C_K^{(1)}$ being the
+congruence subgroup of a modulus prime to $\mathfrak p$ (the first lemma on the way to
+Definition~\ref{def:artin-map-ideals}). At a place $w\mid\mathfrak p$ of $H_K$, $e(w|\mathfrak p)=1$, so
+through $G_w\cong\Gal(H_{K,w}/K_\mathfrak p)$ (Theorem~\ref{thm:decomposition-equiv-local-galois}) $\Frob_w$
+is the Frobenius of the unramified extension $H_{K,w}/K_\mathfrak p$ (Theorems~\ref{thm:frobenius-compare}
+and~\ref{thm:isUnramified-compare}), of order $[H_{K,w}:K_\mathfrak p]$ (local-cft's
+\texttt{LocalField.IsUnramified.orderOf\_frobenius}, Definition~\ref{def:local-ramification}), and
+$[H_{K,w}:K_\mathfrak p]=ef=f$ (Theorem~\ref{thm:chevalley-places}): $\Frob_w$ has order $f(w|\mathfrak p)$.
+So $f(w|\mathfrak p)=1$ iff $\Frob_w=1$ iff $[\mathfrak p]=1$ by (2), iff $\mathfrak p$ is principal; and
+there is a place $w\mid\mathfrak p$ (Theorem~\ref{thm:place-action-transitive}).
+
+(5) Maximality. For $L\subseteq\Ksep$ finite abelian, $L\subseteq H_K$ iff
+$C_K^{(1)}=N_{H_K/K}C_{H_K}\le N_{L/K}C_L$ (the existence theorem reverses inclusions,
+Theorem~\ref{thm:existence}), iff $\mathfrak f(L/K)$ divides the trivial modulus
+(Definition~\ref{def:conductor}), iff no prime divides $\mathfrak f(L/K)_f$ (a proper nonzero ideal lies in a
+maximal ideal) and $\mathfrak f(L/K)_\infty=\emptyset$, iff every prime is unramified in $L$ and no real place
+of $K$ becomes complex in $L$ (Theorem~\ref{thm:conductor-ramified}).
+\end{proof}
 
 \begin{definition}[Constant-field extensions]
 \label{def:ff-constant-extension}
