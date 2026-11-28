@@ -13,10 +13,13 @@ public import GlobalClassFieldTheory.Analytic.Chebotarev
 public import GlobalClassFieldTheory.Analytic.Continuation
 public import GlobalClassFieldTheory.Analytic.Density
 public import GlobalClassFieldTheory.Analytic.FundamentalConeCount
+public import GlobalClassFieldTheory.Analytic.FundamentalConeCountError
 public import GlobalClassFieldTheory.Analytic.LatticeCount
+public import GlobalClassFieldTheory.Analytic.LatticeCountError
 public import GlobalClassFieldTheory.Analytic.Nonvanishing
 public import GlobalClassFieldTheory.Analytic.RayClassCharacter
 public import GlobalClassFieldTheory.Analytic.RayClassCount
+public import GlobalClassFieldTheory.Analytic.RayClassCountError
 public import GlobalClassFieldTheory.Archimedean.Basic
 public import GlobalClassFieldTheory.Archimedean.InvariantMap
 public import GlobalClassFieldTheory.Cohomology.H1Trivial
@@ -111,8 +114,9 @@ this root declares nothing.
 * `IdealTheoretic/`, `FunctionField/` — ray class groups, conductors, the Artin map on ideals,
   Kronecker–Weber, the Hilbert class field, constant field extensions (`chap:ideal-theoretic`).
 * `Analytic/` — `L`-series of ray class characters, the count of the ideals of a ray class (lattice
-  points of translated lattices), densities, Čebotarev; sequenced last, no deliverable depends on
-  it (`chap:analytic`).
+  points of translated lattices, with error term by the Lipschitz principle), the continuation of
+  `L(s, χ)` to `Re s ≥ 1`, densities, Čebotarev; sequenced last, no deliverable depends on it
+  (`chap:analytic`).
 
 ## References
 
