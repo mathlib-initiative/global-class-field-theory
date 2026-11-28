@@ -90,6 +90,16 @@
       ],
       "date": "2026-11-28",
       "added_by": "worker (gcft-358)"
+    },
+    "GlobalClassFieldTheory.Analytic.Density::import_all::Set.hasDirichletDensity_iff": {
+      "removable": true,
+      "cause": "pending-upstream",
+      "note": "The third use of `import all Mathlib.NumberTheory.NumberField.DirichletDensity` (Density.lean l. 13; the first two are `hasDirichletDensity_rayClass` and `Set.hasDirichletDensity_of_isBigO`, the entries above): the elimination lemma `NumberField.Set.hasDirichletDensity_iff` (l. 817, `Iff.rfl`: `S.HasDirichletDensity δ ↔ Tendsto (fun s ↦ S.primeIdealZetaSum s / univ.primeIdealZetaSum s) (𝓝[>] 1) (𝓝 δ)`), added by gcft-360 (Bauer). Genuinely necessary: Bauer's theorem has to USE density hypotheses (its hypothesis `HasDirichletDensity (symmDiff …) 0` and the densities `1 / [L : K]` of `hasDirichletDensity_splitsCompletely`), and Mathlib's public API offers no elimination of `HasDirichletDensity` beyond `nonneg` / `le_one` / `dirichletDensity_eq` — the introduction lemma `Set.hasDirichletDensity_of_isBigO` cannot consume a hypothesis, so the gcft-358 forecast 'no third site' held for gcft-359 (which proves densities) but not for gcft-360. Verified by the worker: a `module` probe importing `Analytic.Chebotarev` (`example (h : S.HasDirichletDensity δ) : Tendsto … := h`) fails with 'not unfolded because their definition is not exposed: Set.HasDirichletDensity'; the deletion test on a copy of the module (`/tmp/gcft360/DensityNoImportAll.lean`) gives exactly THREE errors: the two `rw [Set.HasDirichletDensity]` (ll. 706 / 800 of the module) and this `Iff.rfl` (l. 817), nothing else. The coupling is kept to the minimal shim, in the module that already carries the `import all` (no second module imports a dependency with `import all`): `Analytic/Chebotarev.lean` reads densities only through this lemma (`Set.HasDirichletDensity.le_add_of_subset_union`). It is exactly the lemma S100(a) / M84 asks Mathlib for. Not a marker class of generate.py (strict 0 / soft unchanged); recorded for visibility, same key shape as the gcft-357 / gcft-358 entries. Retires with S100(a) / M84 together with the two entries above: on that Mathlib bump delete the import line and this lemma (or keep it as `Iff.rfl` against an exposed definition) — the build proves it gone. Reviewer's option, not taken by the worker (shared-file rule: edits local to the task's declarations): routing the two older `rw [Set.HasDirichletDensity]` through this lemma would leave it the module's only unfolding site.",
+      "needs": [
+        "S100(a) / M84: `@[expose]` or `NumberField.Set.hasDirichletDensity_iff` in Mathlib's DirichletDensity.lean, then a Mathlib pin bump"
+      ],
+      "date": "2026-11-28",
+      "added_by": "worker (gcft-360)"
     }
   }
 }
