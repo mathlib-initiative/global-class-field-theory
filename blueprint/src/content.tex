@@ -9152,7 +9152,8 @@ bare numeral there would elaborate as the identity of $\Zhat$.
 Sequenced LAST (operator decision); no node of Chapters~8--10 depends on this chapter. NSW 2nd ed.\ has no
 chapter on $L$-series; it states Dirichlet densities and \v{C}ebotarev's theorem in (9.1.2)--(9.1.3) and
 refers to other texts for the proof. The research-level nodes are marked \texttt{\textbackslash notready}.
-$K$ is a number field.
+$K$ is a number field, except from Definition~\ref{def:global-dirichlet-density} on, where it is a global field: the
+last nodes prepare and state \v{C}ebotarev's theorem for function fields (Theorem~\ref{thm:ff-chebotarev}).
 
 \begin{definition}[Dedekind zeta functions (Mathlib)]
 \label{def:dedekind-zeta}
@@ -9762,10 +9763,193 @@ differences, so $L'\subseteq L$ and $L\subseteq L'$.
 \label{def:global-dirichlet-density}
 \lean{IsGlobalField.FinitePlace.HasDirichletDensity}
 \uses{def:finite-place-intrinsic, thm:global-valuation-subring-dvr}
-\notready
+\leanok
 Optional. $\delta(S)=\lim_{s\to1^+}\sum_{v\in S}q_v^{-s}/\sum_vq_v^{-s}$ for sets of finite places of a
 global field. (NSW (9.1.2).)
 \end{definition}
+
+\begin{theorem}[Riemann--Roch for global function fields, ad\`elic form]
+\label{thm:ff-riemann-roch}
+\lean{AddSubgroup.relIndex_eq_relIndex_inf_mul_relIndex_sup, IsGlobalField.FinitePlace.ballSubgroup,
+  IsGlobalField.FinitePlace.mem_ballSubgroup, IsGlobalField.FinitePlace.map_mul_ballSubgroup,
+  IsGlobalField.FinitePlace.relIndex_ballSubgroup_neg_one_zero,
+  IsGlobalField.FinitePlace.relIndex_ballSubgroup, IsGlobalField.FinitePlace.isOpen_ballSubgroup,
+  IsGlobalField.AdeleRing.evalFinite, IsGlobalField.AdeleRing.evalFinite_mul,
+  IsGlobalField.AdeleRing.continuous_evalFinite, IsGlobalField.AdeleRing.evalFinite_single_self,
+  IsGlobalField.AdeleRing.evalFinite_single_of_ne, IsGlobalField.AdeleRing.divisorSubgroup,
+  IsGlobalField.AdeleRing.mem_divisorSubgroup, IsGlobalField.AdeleRing.divisorSubgroup_mono,
+  IsGlobalField.AdeleRing.isOpen_divisorSubgroup,
+  IsGlobalField.AdeleRing.relIndex_divisorSubgroup_add_single,
+  IsGlobalField.AdeleRing.relIndex_divisorSubgroup_add_single_natCast, IsGlobalField.divisorNorm,
+  IsGlobalField.hasFiniteMulSupport_divisorNorm, IsGlobalField.divisorNorm_zero,
+  IsGlobalField.divisorNorm_single, IsGlobalField.FinitePlace.natCard_residueField_pos,
+  IsGlobalField.divisorNorm_add, IsGlobalField.divisorNorm_pos, IsGlobalField.divisorNorm_neg,
+  IsGlobalField.divisorNorm_sub, IsGlobalField.AdeleRing.relIndex_divisorSubgroup_add,
+  IsGlobalField.AdeleRing.relIndex_divisorSubgroup, IsGlobalField.riemannRochSpace,
+  IsGlobalField.mem_riemannRochSpace, IsGlobalField.natCard_riemannRochSpace,
+  IsGlobalField.natCard_riemannRochSpace_mul_index, IsGlobalField.AdeleRing.finiteIndex_of_isOpen,
+  IsGlobalField.finiteIndex_sup_divisorSubgroup, IsGlobalField.AdeleRing.exists_mem_divisorSubgroup,
+  IsGlobalField.exists_sup_divisorSubgroup_eq_top, IsGlobalField.sup_divisorSubgroup_eq_top_of_mem,
+  IsGlobalField.natCard_riemannRochSpace_eq, IsGlobalField.AdeleRing.isCompact_divisorSubgroup,
+  IsGlobalField.finite_riemannRochSpace, IsGlobalField.exists_forall_natCard_riemannRochSpace_eq}
+\uses{def:finite-place-intrinsic, def:idele-class-group, thm:global-valuation-subring-dvr}
+\leanok
+Let $K$ be a global field. A \emph{divisor} is a finitely supported function $D:v\mapsto D_v\in\Z$ on the finite
+places of $K$, ordered pointwise. For a divisor $D$ let
+\[A(D)=\{a\in\Ad_K : v(a_v)\le e^{D_v}\text{ for every finite place }v\}\]
+(no condition at the infinite places; $v$ is the valuation of $K_v$, a uniformiser having valuation $e^{-1}$), an
+additive subgroup of the ad\`eles, let $L(D)=K\cap A(D)$ be the \emph{Riemann--Roch space} of $D$ and
+$N(D)=\prod_vq_v^{D_v}$ its \emph{norm}, $q_v=\#\kappa(v)$. Write $\#X\in\N$ for the order of a finite set $X$ ($0$
+for an infinite one). Then:
+\begin{enumerate}
+  \item[(1)] $A(D)$ is open in $\Ad_K$, and $[A(D'):A(D)]=N(D')/N(D)$ for $D\le D'$;
+  \item[(2)] (the Euler characteristic identity) for $D\le D'$, all indices being finite,
+    \[\#L(D')\cdot[\Ad_K:K+A(D)]=\#L(D)\cdot[\Ad_K:K+A(D')]\cdot[A(D'):A(D)];\]
+    hence $\#L(D)=c_0\cdot[\Ad_K:K+A(D)]\cdot N(D)$ for every $D$, with $c_0=\#L(0)/[\Ad_K:K+A(0)]$;
+  \item[(3)] if $K$ is a function field, $A(D)$ is compact and $L(D)$ is finite, and there is a constant $C$ such
+    that $\Ad_K=K+A(D)$ and $\#L(D)=c_0N(D)$ whenever $N(D)\ge C$.
+\end{enumerate}
+For a function field with constant field $\F_q$: $\#L(D)=q^{\ell(D)}$, $[\Ad_K:K+A(D)]=q^{h^1(D)}$ and
+$N(D)=q^{\deg D}$ (Theorem~\ref{thm:ff-effective-divisors}~(1)), and (2), (3) say
+$\ell(D)-h^1(D)=\deg D+\ell(0)-h^1(0)$ and $h^1(D)=0$ for $\deg D\gg0$; no canonical divisor is needed. (Input of
+Theorem~\ref{thm:ff-chebotarev}; not in NSW.)
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:adele-discrete-cocompact, thm:idele-class-one-compact, def:idele-norm, def:ff-constant-extension,
+  thm:isUnramified-compare, thm:infinite-place-global}
+(1) At a finite place $v$ the balls $B_n=\{x\in K_v : v(x)\le e^n\}$ are open subgroups of $K_v$, and
+$[B_{n+1}:B_n]=q_v$: multiplication by an element of valuation $e^{-n-1}$ carries $B_n\subseteq B_{n+1}$ onto
+$\mathfrak m_v\subseteq\OO_v$, and $\OO_v/\mathfrak m_v$ is the residue field of $v$
+(Theorem~\ref{thm:isUnramified-compare}). The component at $v$ maps $A(D+v)$ onto $B_{D_v+1}$ (an element of the
+ball is the component of the ad\`ele supported at $v$), and $A(D)$ is the preimage of $B_{D_v}$ in $A(D+v)$, so
+$[A(D+v):A(D)]=q_v$; induction on $D'-D\ge0$ gives (1). $A(D)$ is open: it is cut out by the open condition
+$a_v\in\OO_v$ outside the support of $D$ and finitely many open ball conditions.
+
+(2) For subgroups $U\le U'$ and $P$ of an abelian group, the modular law $(P+U)\cap U'=U+(P\cap U')$ gives
+$[U':U]=[P\cap U':P\cap U]\cdot[P+U':P+U]$; take $P=K$, $U=A(D)$, $U'=A(D')$ in $\Ad_K$, where $K\cap A(D)=L(D)$.
+The index of $K+A(D)$ is finite: it is an open subgroup containing $K$, so $\Ad_K/(K+A(D))$ is discrete and
+compact, a quotient of the compact $\Ad_K/K$ (Theorem~\ref{thm:adele-discrete-cocompact}). The formula for
+$\#L(D)$ is the identity for $D\le\max(D,0)$ and for $0\le\max(D,0)$, with the indices of (1).
+
+(3) A function field has finite places (Definition~\ref{def:ff-constant-extension}) and no infinite place
+(Theorem~\ref{thm:infinite-place-global}), so $A(D)=\{a : \lvert a_v\rvert_v\le q_v^{D_v}\text{ for all }v\}$ for the
+normalised absolute values (Definition~\ref{def:idele-norm}) is a product of compact balls, almost all equal to
+$\OO_v$, hence compact, and meets the discrete $K$ in a finite set (Theorem~\ref{thm:idele-class-one-compact}).
+The images of the open subgroups $A(D)$ in the compact $\Ad_K/K$ form a directed open cover (every ad\`ele is
+integral at almost all places), so $\Ad_K=K+A(D_1)$ for one divisor $D_1$. If $N(D)\ge2N(D_1)/c_0$ (note $c_0>0$),
+then $\#L(D-D_1)\ge c_0N(D-D_1)\ge2$ by (2), and multiplication by a nonzero $f\in L(D-D_1)$, an automorphism of
+$\Ad_K$ preserving $K$ and carrying $A(D_1)$ into $A(D)$, gives $\Ad_K=K+A(D)$; then (2) reads $\#L(D)=c_0N(D)$.
+\end{proof}
+
+\begin{theorem}[Effective divisors of a global function field]
+\label{thm:ff-effective-divisors}
+\lean{IsGlobalField.divisorOf, IsGlobalField.divisorOf_apply, IsGlobalField.divisorOf_mul,
+  IsGlobalField.divisorOf_one, IsGlobalField.divisorOf_inv, IsGlobalField.mem_riemannRochSpace_iff_le,
+  IsGlobalField.one_lt_constantFieldCard, IsGlobalField.divisorDegree, IsGlobalField.divisorDegree_single,
+  IsGlobalField.divisorNorm_eq_zpow, IsGlobalField.divisorNorm_divisorOf,
+  IsGlobalField.divisorDegree_divisorOf, IsGlobalField.eq_zero_of_nonneg_of_divisorDegree_eq_zero,
+  IsGlobalField.divisorOf_eq_zero_of_mem, IsGlobalField.natCard_riemannRochSpace_ne_zero,
+  IsGlobalField.exists_pow_ne_self_of_charP, IsGlobalField.finite_setOf_degree_le,
+  IsGlobalField.divisorDegree_eq_sum, IsGlobalField.finite_setOf_nonneg_divisorDegree_eq,
+  IsGlobalField.exists_divisorDegree_eq, IsGlobalField.principalDivisors,
+  IsGlobalField.mk_eq_mk_iff_exists_divisorOf, IsGlobalField.degreeZeroClasses, Nat.card_subtype_ne_add_one,
+  IsGlobalField.exists_forall_natCard_effective, IsGlobalField.mem_degreeZeroClasses,
+  IsGlobalField.divisorDegree_eq_of_mk_eq, IsGlobalField.natCard_riemannRochSpace_zero_div_index_pos,
+  IsGlobalField.finite_degreeZeroClasses, IsGlobalField.exists_forall_natCard_nonneg_divisorDegree_eq}
+\uses{thm:ff-riemann-roch, def:idele-norm}
+\leanok
+Let $K$ be a global function field with constant field $\kappa$ of order $q$, and divisors as in
+Theorem~\ref{thm:ff-riemann-roch}. The divisor of $x\in K^\times$ is $\mathrm{div}\,x=\sum_v\mathrm{ord}_v(x)\,v$, the
+degree of a divisor is $\deg D=\sum_vD_v\deg v$ with $\deg v=[\kappa(v):\kappa]$ (Definition~\ref{def:idele-norm}),
+$E\sim D$ means that $E-D$ is principal, i.e.\ some $\mathrm{div}\,x$, and $\mathrm{Cl}^0$ is the group of classes
+of divisors of degree $0$ modulo the principal divisors. Then:
+\begin{enumerate}
+  \item[(1)] $N(D)=q^{\deg D}$ and $N(\mathrm{div}\,x)=1$, i.e.\ $\deg\mathrm{div}\,x=0$; for $x\ne0$, $x\in L(D)$ iff
+    $D+\mathrm{div}\,x\ge0$;
+  \item[(2)] $\#(L(D)\smallsetminus0)=\#\{E\ge0 : E\sim D\}\cdot\#(L(0)\smallsetminus0)$ for every divisor $D$;
+  \item[(3)] there are finitely many places of degree $\le n$, hence finitely many effective divisors of degree $n$;
+    every integer is the degree of a divisor;
+  \item[(4)] the class number $h=\#\mathrm{Cl}^0$ is finite, and for $n\gg0$ the number $D_n$ of effective divisors of
+    degree $n$ satisfies $D_n\cdot(q_0-1)=h\cdot(c_0q^n-1)$, where $q_0=\#L(0)$ and $c_0$ is the constant of
+    Theorem~\ref{thm:ff-riemann-roch}.
+\end{enumerate}
+(Input of Theorem~\ref{thm:ff-chebotarev}; not in NSW, except the degree: NSW VIII~\S1.)
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:product-formula, thm:ff-degree-surjective, def:ff-constant-extension,
+  thm:global-valuation-subring-dvr, thm:infinite-place-global}
+(1) $q_v=q^{\deg v}$ (Definition~\ref{def:ff-constant-extension}), and the product formula
+(Theorem~\ref{thm:product-formula}) for $x\ne0$, with no infinite place to account for
+(Theorem~\ref{thm:infinite-place-global}), reads $\prod_vq_v^{-\mathrm{ord}_v(x)}=1$. Membership in $L(D)$ is
+$\mathrm{ord}_v(x)\ge-D_v$ for all $v$.
+
+(2) $f\mapsto D+\mathrm{div}\,f$ maps $L(D)\smallsetminus0$ onto the effective divisors $E\sim D$, and two
+functions have the same image iff their quotient has divisor $0$; the elements with divisor $0$ are the nonzero
+elements of $L(0)$ (a nonzero $c\in L(0)$ has $\mathrm{div}\,c\ge0$ of degree $0$, hence $\mathrm{div}\,c=0$, places
+having positive degree).
+
+(3) Let $f\in K$ with $f^N\ne f$ for all $N>1$ (the image of $t$ under $\F_p(t)\to K$) and
+$g=\prod_{1\le d\le n}(f^{q^d}-f)\ne0$. At a place $v$ of degree $d\le n$ where $f$ is integral, $f^{q^d}\equiv f$
+modulo $v$, as $\kappa(v)$ has $q^d$ elements, so $g$ is not a unit at $v$: $v$ is one of the finitely many places
+where $f$ or $g^{-1}$ is not integral (Theorem~\ref{thm:global-valuation-subring-dvr}). An effective divisor of
+degree $n$ is supported on the places of degree $\le n$, with coefficients in $[0,n]$. The degrees of divisors form
+a subgroup $e\Z$ of $\Z$ with $e$ dividing every $\deg v$, so $e=1$ (Theorem~\ref{thm:ff-degree-surjective}).
+
+(4) Let $n$ be such that $q^n\ge C$, the constant of Theorem~\ref{thm:ff-riemann-roch}~(3), and $c_0q^n\ge2$. A
+divisor $D$ of degree $n$ has $\#L(D)=c_0q^n$, so by (2) its class contains $(c_0q^n-1)/(q_0-1)$ effective divisors,
+at least one. Fix $B$ of degree $n$ (by (3)): the classes of degree $n$ are the $c+[B]$, $c\in\mathrm{Cl}^0$, and
+$c$ is recovered from any effective divisor in $c+[B]$, of which there are finitely many by (3). Hence $h$ is
+finite, and summing over $c$ gives $D_n$.
+\end{proof}
+
+\begin{theorem}[The zeta function of a global function field near $s=1$]
+\label{thm:ff-zeta-pole}
+\lean{IsGlobalField.divisorOfFun, IsGlobalField.divisorOfFun_apply_of_mem,
+  IsGlobalField.divisorOfFun_apply_of_notMem, IsGlobalField.divisorOfFun_nonneg,
+  IsGlobalField.divisorOfFun_injective, IsGlobalField.divisorDegree_divisorOfFun,
+  IsGlobalField.prod_sum_range_pow_eq, IsGlobalField.divisorDegree_divisorOfFun_nonneg,
+  IsGlobalField.sum_piFinset_le_tsum, IsGlobalField.mul_degree_le_divisorDegree,
+  IsGlobalField.sum_range_le_sum_piFinset, IsGlobalField.one_lt_natCard_riemannRochSpace_zero,
+  IsGlobalField.one_le_natCard_degreeZeroClasses, IsGlobalField.exists_natCard_nonneg_divisorDegree_le,
+  IsGlobalField.divisorZeta, IsGlobalField.summable_divisorZeta,
+  IsGlobalField.pow_degree_lt_one_of_mul_lt_one, IsGlobalField.prod_inv_one_sub_le_divisorZeta,
+  IsGlobalField.sum_range_le_prod_inv_one_sub, IsGlobalField.one_le_divisorZeta,
+  IsGlobalField.hasSum_neg_log_one_sub, IsGlobalField.divisorZeta_mono,
+  IsGlobalField.summable_and_abs_tsum_sub_log_divisorZeta_le,
+  IsGlobalField.exists_abs_log_divisorZeta_sub_le, IsGlobalField.natCard_residueField_rpow_neg,
+  IsGlobalField.summable_natCard_residueField_rpow_neg,
+  IsGlobalField.exists_forall_abs_tsum_rpow_neg_sub_log_le}
+\uses{thm:ff-effective-divisors, def:idele-norm}
+\leanok
+Let $K$ be a global function field with constant field of order $q$, $D_n$ the number of effective divisors of
+degree $n$ (Theorem~\ref{thm:ff-effective-divisors}) and $Z(t)=\sum_{n\ge0}D_nt^n$, so that
+$\zeta_K(s)=Z(q^{-s})$. For real $0\le t<1/q$ the series converges, and:
+\begin{enumerate}
+  \item[(1)] (Euler product) $\sum_v-\log(1-t^{\deg v})=\log Z(t)$, the sum over the finite places $v$ of $K$;
+  \item[(2)] (simple pole) $\log Z(t)=\log\frac1{1-qt}+O(1)$ for $\frac1{2q}\le t<\frac1q$;
+  \item[(3)] $\sum_vq_v^{-s}$ converges for $s>1$, and $\sum_vq_v^{-s}=\log\frac1{s-1}+O(1)$ as $s\to1^+$.
+\end{enumerate}
+Item (3) is the analytic input of Dirichlet densities of sets of places of $K$: the denominator of
+Definition~\ref{def:global-dirichlet-density} tends to $\infty$ like $\log\frac1{s-1}$. (Input of
+Theorem~\ref{thm:ff-chebotarev}; NSW (9.1.2) uses the convergence tacitly; not in NSW.)
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:ff-riemann-roch, def:ff-constant-extension}
+By Theorem~\ref{thm:ff-effective-divisors}~(4), $D_n\le Cq^n$ for all $n$ and $D_n\ge Aq^n$ for $n\gg0$, with
+$A>0$ ($q_0\ge2$, $h\ge1$ and $c_0>0$, Theorem~\ref{thm:ff-riemann-roch}); this gives the convergence, and (2) as
+$A'/(1-qt)\le Z(t)\le C'/(1-qt)$ on $[\frac1{2q},\frac1q)$. (1): for a finite set $S$ of places,
+$\prod_{v\in S}\sum_{k\le M}t^{k\deg v}$ is the sum of $t^{\deg E}$ over the effective divisors $E=\sum_{v\in S}x_vv$
+with all $x_v\le M$, hence $\prod_{v\in S}(1-t^{\deg v})^{-1}\le Z(t)$; conversely an effective divisor of degree
+$\le N$ is supported on the finitely many places of degree $\le N$, with coefficients $\le N$, so
+$\sum_{n\le N}D_nt^n\le\prod_{\deg v\le N}(1-t^{\deg v})^{-1}$. Taking logarithms and letting $S$ and $N$ grow
+gives (1); no infinite product is formed. (3): $q_v^{-s}=(q^{-s})^{\deg v}$ as $q_v=q^{\deg v}$
+(Definition~\ref{def:ff-constant-extension}). With $t=q^{-s}<1/q$ for $s>1$ and $x\le-\log(1-x)\le x+2x^2$ for
+$0\le x\le\frac12$, (1) at $t$ and at $t^2$ gives $\bigl|\sum_vt^{\deg v}-\log Z(t)\bigr|\le2\log Z(q^{-2})$; finally
+$1-qt=1-e^{-u}$ with $u=(s-1)\log q$, and $\frac u2\le1-e^{-u}\le u$ for $0\le u\le\log2$.
+\end{proof}
 
 \begin{theorem}[\v{C}ebotarev for function fields]
 \label{thm:ff-chebotarev}
@@ -9775,3 +9959,63 @@ global field. (NSW (9.1.2).)
 \textbf{Optional, RESEARCH-LEVEL.} The function-field analogue of Theorem~\ref{thm:chebotarev}. (NSW (9.1.3)
 covers function fields, referring to another text for the proof; not in scope of the deliverables.)
 \end{theorem}
+\begin{proof}
+\uses{thm:ff-zeta-pole, thm:ff-effective-divisors, def:ff-constant-extension, thm:reciprocity-constant-field,
+  thm:finite-ext-global, thm:almost-all-unramified, thm:place-action-transitive, def:decomposition-group,
+  def:global-ramification}
+Formalised up to step (Z); the rest is the route. It is \v{C}ebotarev's twisting argument, with constant-field
+extensions in place of cyclotomic ones, and needs no $L$-function of a character. Let $\F_q$ be the constant field
+of $K$, $G=\Gal(L/K)$ and $C\subseteq G$ the class. For a global function field $E$ let $q_E$ be the order of its
+constant field, $E_m$ its constant-field extension of degree $m$ (Definition~\ref{def:ff-constant-extension}:
+cyclic of degree $m$, unramified, of local degree $m/\gcd(m,\deg w)$ at $w$) and $\delta_E$ the Dirichlet density
+of sets of places of $E$.
+
+(Z) \emph{The pole} (Theorem~\ref{thm:ff-zeta-pole}): $\sum_wq_w^{-s}=\log\frac1{s-1}+O(1)$ as $s\to1^+$ for every
+global function field $E$, in particular for every finite extension $E$ of $K$
+(Theorem~\ref{thm:finite-ext-global}). So the denominators of $\delta_E$ and $\delta_K$ are asymptotically equal,
+and the finitely many ramified places (Theorem~\ref{thm:almost-all-unramified}) and the places $w\mid v$ of $E$ with
+residue degree $f(w|v)\ge2$ (Definition~\ref{def:global-ramification}) contribute $O(1)$:
+$\sum_{f(w|v)\ge2}q_w^{-s}\le[E:K]\sum_vq_v^{-2}$.
+
+(C) \emph{Constant-field \v{C}ebotarev}: $\delta_E(\{w : \deg w\equiv j\bmod m\})=1/m$. By the count of
+Theorem~\ref{thm:ff-effective-divisors}~(4), $Z_E(t)=P(t)+A(q_Et)^{n_1}/(1-q_Et)-Bt^{n_1}/(1-t)$ with a polynomial
+$P$ and $A>0$: a rational function whose only pole in $\lvert t\rvert\le1/q_E$ is a simple pole at $t=1/q_E$. The
+Euler product (1) of Theorem~\ref{thm:ff-zeta-pole} extends to complex $\lvert t\rvert<1/q_E$, with the same error
+bound. A place of degree $d$ splits in $E_m$ into $\gcd(m,d)$ places of degree $d/\gcd(m,d)$ over the constant
+field of $E_m$, of order $q_E^m$; comparing Euler factors,
+\[\textstyle\prod_{\zeta^m=1}Z_E(\zeta t)=Z_{E_m}(t^m).\]
+The right side has a simple pole at $t=1/q_E$, and so has the factor $Z_E(t)$; hence $Z_E(\zeta/q_E)\ne0$ for
+$\zeta\ne1$, the sums $\sum_w(\zeta q_E^{-s})^{\deg w}$ for $\zeta^m=1$, $\zeta\ne1$ stay bounded as $s\to1^+$, and
+\[\textstyle\sum_{\deg w\equiv j}q_w^{-s}=\frac1m\sum_{\zeta^m=1}\zeta^{-j}\sum_w(\zeta q_E^{-s})^{\deg w}
+=\frac1m\log\frac1{s-1}+O(1).\]
+
+(T) \emph{Twisting}. Let $\F_{q^{m_0}}$ be the constant field of $L$, $N$ a multiple of $m_0$, $L_N=LK_N$ and
+$\tau$ the $q$-Frobenius of $K_{m_0}$, so that
+\[\Gamma=\Gal(L_N/K)=\{(\sigma,d)\in G\times\Z/N : \sigma|_{K_{m_0}}=\tau^d\},\]
+of order $\#G\cdot N/m_0$, and for $v$ unramified in $L$ and $W\mid v$ in $L_N$, $\Frob_W=(\Frob_{W|_L},\deg v)$
+(Theorem~\ref{thm:frobenius-compare}; the second component by Theorem~\ref{thm:reciprocity-constant-field}). The
+$\Gamma$-class of $(\sigma,d)\in\Gamma$, $\sigma\in C$, is $C\times\{d\}$. Let $(\sigma,d)\in\Gamma$ with
+$\mathrm{ord}(\sigma)\mid N/\gcd(d,N)$, i.e.\ $H=\langle(\sigma,d)\rangle$ meets
+$\Gal(L_N/K_N)=\Gamma\cap(G\times\{0\})$ trivially, and let $E=L_N^H$, whose constant field has order $q^g$,
+$g=\gcd(d,N)$ (as $E\cap K_N=K_g$). For $v$ unramified in $L$, the places $w\mid v$ of $E$ correspond to the
+double cosets $H\gamma D_W$, $D_W=\langle\Frob_W\rangle$ (Theorem~\ref{thm:place-action-transitive},
+Definition~\ref{def:decomposition-group}), and $f(w|v)=1$ iff $\gamma\Frob_W\gamma^{-1}\in H$; then $q_w=q_v$ and
+$\deg w=\deg v/g$. If
+$\deg v\equiv d\bmod N$, the only element of $H$ with second component $d$ is $(\sigma,d)$, by the order condition;
+so such $w$ exist iff $\Frob_W$ is conjugate to $(\sigma,d)$, and then there are $\#Z_\Gamma(\sigma,d)/\#H$ of
+them. By (C) for $E$ (modulus $N/g$, residue $d/g$) and (Z),
+\[\delta_K(\{v : \Frob_v\in C,\ \deg v\equiv d\bmod N\})=\frac gN\cdot\frac{\#H}{\#Z_\Gamma(\sigma,d)}
+=\frac{\#C\cdot m_0}{\#G\cdot N}.\]
+The residues $d$ with $\sigma|_{K_{m_0}}=\tau^d$ number $N/m_0$, and for the others the set is empty. For
+$N=(\#G)^k$ the proportion of the former failing the order condition tends to $0$ as $k\to\infty$, and each of them
+contributes upper density at most $1/N$, by (C) for $K$. Hence the lower and the upper density of
+$\{v : \Frob_v\in C\}$ are both $\#C/\#G$.
+
+(F) \emph{Assembly}, in the form of Definition~\ref{def:global-dirichlet-density}: $q_v^{-s}=(q^{-s})^{\deg v}$,
+the finitely many ramified places dropped, and $\Frob_w$ for one place $w\mid v$ (the $\Frob_w$, $w\mid v$, are
+conjugate).
+
+The classical route (Deuring's reduction to cyclic extensions and $L$-functions of ray class characters, as for
+Theorem~\ref{thm:chebotarev}) would need the Artin map on the ideals of a function field, which
+Chapter~\ref{chap:ideal-theoretic} does not provide (its Artin map on ideals is for number fields).
+\end{proof}
