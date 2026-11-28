@@ -5513,3 +5513,9 @@ closure, (a)'s `iff` = M84's ask; status unchanged.*
   `Set.isBigO_…` lemmas and `isBigO_primeIdealZetaSum_absNorm_ne_absNorm_under` are stated at `𝓝[>] 1` with the
   constant function `1`; Mathlib's `DirichletDensity.lean` would state them for `=O[𝓝[>] 1] (fun _ ↦ (1 : ℝ))`
   verbatim or through an `IsBoundedUnder` form — either is fine, the proofs are termwise. Status unchanged.
+- *Reviewer addendum (gcft-359 REVISION review, 2026-11-28, on the merged tree `707ed6d` ⊇ `main` @ `582a3fe`; verdict approve):
+  the renumbering to **S104 / M88** prescribed above was carried out by the worker at his merge of `main` @ `582a3fe` and is
+  confirmed on the merged tree (index row, this heading, `TechDebt.md` Part IV M88 and the task `notes:` all agree; `main`'s S103 /
+  M87 is Bauer's). Re-verified there by the reviewer: `#print axioms` ×18 clean, the kernel closure re-walked (114 756 constants,
+  5486 CFT_clean / 756 local-cft, marker attribution identical to the first review's) — figures unchanged, as they must be for
+  byte-identical declarations at unchanged pins; `GLOBAL-CFT GATE PASS` on `707ed6d` (census 1 ≤ 1). Status unchanged.*
