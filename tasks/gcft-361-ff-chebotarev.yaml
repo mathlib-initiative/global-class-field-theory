@@ -167,4 +167,53 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Session 1 (worker, 2026-11-28) — status stays OPEN: the listed sorry
+  `FunctionField.hasDirichletDensity_frobenius_mem_conjClass` is NOT filled (census unchanged, 13;
+  no sorried helper added, no statement touched). What landed is the first third of a complete,
+  NSW-compatible proof route, all of it sorry-free and axiom-clean ([propext, Classical.choice,
+  Quot.sound]), anchored to `thm:ff-chebotarev` (its `\lean{}` list += the new names):
+
+  * `GlobalClassFieldTheory/Analytic/RiemannRoch.lean` (new, 42 decls) — Weil's adelic Riemann–Roch
+    identity for global fields: `A(D) ⊆ 𝔸_K` (`AdeleRing.divisorSubgroup`), open, compact in char p;
+    `[A(D') : A(D)] = N(D')/N(D)` (`AdeleRing.relIndex_divisorSubgroup`, from the local index
+    `[B_{n+1} : B_n] = q_v`); the Euler characteristic identity
+    `#L(D')·[𝔸:K+A(D)] = #L(D)·[𝔸:K+A(D')]·[A(D'):A(D)]` (`natCard_riemannRochSpace_mul_index`);
+    `#L(D) = c₀·[𝔸:K+A(D)]·N(D)` (`natCard_riemannRochSpace_eq`); `L(D)` finite in char p; and
+    `h¹(D) = 0`, `#L(D) = c₀·N(D)` for `N(D) ≫ 0` (`exists_forall_natCard_riemannRochSpace_eq`) —
+    no canonical divisor needed (compactness of `𝔸_K/K` gives one `D₁` with `𝔸 = K + A(D₁)`).
+  * `GlobalClassFieldTheory/Analytic/EffectiveDivisors.lean` (new, 30 decls) — `div x`, `deg`, the
+    product formula `N(div x) = 1`, `#(L(D)∖0) = #{E ≥ 0 | E ~ D}·#(L(0)∖0)`, finitely many places of
+    bounded degree (elementary: `f^{q^d} ≡ f` at a place of degree `d`), every integer is a degree
+    (F. K. Schmidt, from `FinitePlace.eq_one_of_forall_dvd_degree`), the class number
+    `#degreeZeroClasses` finite, and `#{E ≥ 0 | deg E = n}·(q₀−1) = h·(c₀qⁿ−1)` for `n ≫ 0`
+    (`exists_forall_natCard_nonneg_divisorDegree_eq`; `q₀ = #L(0)`, `c₀ = #L(0)/[𝔸:K+A(0)]`).
+
+  THE ROUTE (for the next sessions; every step is elementary given what is in the repo):
+  (Z) analytic core, per global function field E: with `t = q^{-s}` and the count above,
+      `Z_E(t) = Σ_n D_n tⁿ` is an explicit rational function, `(1 − qt) Z_E(t) → h c₀/(q₀−1) > 0`;
+      the finite Euler products (`Finset.prod_sum` over the places of degree ≤ N) give
+      `log Z_E(t) = Σ_v −log(1 − t^{deg v})`, hence `Σ_v q_v^{-s} = log(1/(s−1)) + O(1)` and
+      summability for `s > 1` (NEXT STEP; ~400 lines).
+  (C) constant-field Čebotarev, per E: `δ_E({w | deg w ≡ j mod m}) = 1/m`. From (Z) for E and for
+      `E_m = E·𝔽_{q^m}` (the repo's `FunctionField.constantFieldExtension`, local degree
+      `m/gcd(m, deg v)`): `∏_{ζ^m=1} Z_E(ζt) = Z_{E_m}(t)^{gcd(r,m)}` and the pole orders at `t = 1/q`
+      give `Z_E(ζ/q) ≠ 0` for `ζ^r ≠ 1` (r = degree of the constant field of E over that of K).
+  (T) the twisting argument (Čebotarev's original idea, with constant-field extensions in place of
+      cyclotomic ones), which needs NO L-functions of ray class characters and NO Deuring reduction:
+      for `σ ∈ G = Gal(L/K)`, `N = |G|^k`, `d mod N` with `ord σ ∣ N/gcd(d,N)`, the subgroup
+      `H = ⟨(σ, d)⟩ ≤ Gal(L·𝔽_{q^N}/K) ⊆ G ×_{ℤ/m₀} ℤ/N` meets `G × 0` trivially, its fixed field `E` has
+      `L·𝔽_{q^N} = E·𝔽_{q^N}` (a constant-field extension of `E`), and the places of `E` of degree one
+      over `v` with `deg v ≡ d` are counted by the Frobenius class of `v`; (C) for `E` and (Z) for
+      `E/K` give `δ_K({v | Frob_v ∈ C, deg v ≡ d mod N}) = |C|·m₀/(|G|·N)`; the residues `d` failing
+      the order condition have density `→ 0` as `k → ∞`. Needs: `Frob` of `v` in the compositum is
+      `(Frob_v^L, Frob_q^{deg v})` (the repo's `FunctionField.frobenius_eq_pow_degree`), decomposition
+      groups in a non-Galois subextension, the `f = 1` places of E dominate the Dirichlet sums.
+  (F) assembly into `hasDirichletDensity_frobenius_mem_conjClass` (tsum bookkeeping, `q_v^{-s} =
+      (q^{-s})^{deg v}` with `FinitePlace.natCard_residueField_eq_pow_degree`).
+  Alternative to (T): the classical route (Deuring reduction to cyclic, Hecke L-functions of ray
+  class characters of FUNCTION fields, polynomiality from the count of effective divisors in ray
+  classes — `#{f ∈ L(D) | f ≡ 1 mod 𝔪} = q^{ℓ(D−𝔪)}` for `deg D ≫ 0`, a corollary of the RR results
+  above — and `L(1,χ) ≠ 0` from `ζ_M = ∏_χ L(·,χ)`); it needs the ideal-theoretic Artin map for
+  function fields (not in the repo; Ch10 is NF-only), hence (T) was chosen.
