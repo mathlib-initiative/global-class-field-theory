@@ -8487,15 +8487,82 @@ by (2).
 
 \begin{theorem}[The conductor detects ramification]
 \label{thm:conductor-ramified}
-\lean{NumberField.dvd_conductor_iff_isRamified}
-\uses{def:conductor, thm:artin-map-local, def:tate-toolkit, thm:isUnramified-compare}
+\lean{NumberField.dvd_conductor_iff_isRamified,
+  IsGlobalField.IdeleGroup.ofCompletion_mem_sIdeles,
+  IsGlobalField.Place.localSymbol_neg_one_ne_one_of_isRamified,
+  IsGlobalField.IdeleClassGroup.ofCompletion_mem_range_norm_of_isUnramifiedIn,
+  IsGlobalField.IdeleClassGroup.ofCompletion_mem_range_norm_of_isUnramified,
+  IsGlobalField.IdeleClassGroup.localSymbol_eq_one_of_ofCompletion_mem_range_norm,
+  NumberField.Modulus.congruenceSubgroup_le_of_ofCompletion_mem,
+  NumberField.Modulus.ofCompletion_mem_congruenceSubgroup_of_notMem}
+\uses{def:conductor, def:global-ramification, def:finite-place-intrinsic, def:place, def:s-ideles,
+  def:idele-class-group, def:idele-norm-map, def:idele-norm-residue, def:congruence-subgroup}
+\leanok
 A finite place divides $\mathfrak f(L/K)$ iff it ramifies in $L$, and a real place lies in
-$\mathfrak f_\infty$ iff it becomes complex. (NSW VIII~\S3, citing the local theory.)
+$\mathfrak f_\infty$ iff it becomes complex. (NSW VIII~\S3, citing the local theory: in the proof of
+(8.3.13) the norm residue symbol maps the units $U_\mathfrak p$ onto the inertia group.)
+
+On the way, with $\iota_v x$ the id\`ele which is $x$ at $v$ and $1$ elsewhere:
+\begin{itemize}
+\item \texttt{IdeleClassGroup.ofCompletion\_mem\_range\_norm\_of\_isUnramifiedIn}: for $L/K$ finite
+  Galois and a finite place $v$ unramified in $L$, the class of $\iota_v x$ lies in $N_{L/K}C_L$ for
+  every unit $x\in\OO_v^\times$;
+\item \texttt{IdeleClassGroup.ofCompletion\_mem\_range\_norm\_of\_isUnramified}: the same for every
+  $x\in K_v^\times$ at an infinite place $v$ below a place of $L$ which does not ramify;
+\item \texttt{localSymbol\_eq\_one\_of\_ofCompletion\_mem\_range\_norm}: for $L/K$ abelian, if the
+  class of $\iota_v x$ lies in $N_{L/K}C_L$, the local symbol $(x,L_w/K_v)$ is trivial;
+\item \texttt{Place.localSymbol\_neg\_one\_ne\_one\_of\_isRamified}: at a real place becoming complex,
+  $(-1,L_w/K_v)\ne1$;
+\item \texttt{Modulus.congruenceSubgroup\_le\_of\_ofCompletion\_mem}: let $C_K^\mathfrak n\le N$.
+  Then a modulus $\mathfrak m$ which imposes, away from a place $u$, the conditions of $\mathfrak n$
+  satisfies $C_K^\mathfrak m\le N$ as soon as $N$ contains the classes of the $\iota_u x$,
+  $x\in\OO_u^\times$;
+\item \texttt{Modulus.ofCompletion\_mem\_congruenceSubgroup\_of\_notMem}: the class of $\iota_v x$
+  lies in $C_K^\mathfrak m$ at a real place $v\notin\mathfrak m_\infty$;
+\item \texttt{IdeleGroup.ofCompletion\_mem\_sIdeles}: $\iota_v x$ is an $S$-id\`ele for a unit
+  $x\in\OO_v^\times$.
+\end{itemize}
 \end{theorem}
 \begin{proof}
-By local--global compatibility, $\OO_v^\times\le N_{L/K}C_L\cap K_v^\times=N(L_w^\times)$ iff the local symbol is
-trivial on units iff $L_w/K_v$ is unramified (\texttt{LocalField.IsUnramified.norm\_units\_surjective} and
-the local existence theorem).
+\leanok
+\uses{def:artin-map-ideals, thm:idele-class-ray-class, thm:idele-norm-image, thm:idele-cohomology,
+  thm:finite-artin, thm:finite-artin-local, thm:finite-artin-frobenius,
+  thm:decomposition-equiv-local-galois, thm:sum-inv-zero-rat, thm:arch-norm-index, def:place-action,
+  thm:place-action-transitive, def:tate-toolkit, thm:isUnramified-compare}
+Write $N=N_{L/K}C_L$ and $\mathfrak f=\mathfrak f(L/K)$, so $C_K^\mathfrak f\le N$ and $\mathfrak f$
+divides every admissible modulus (Definition~\ref{def:conductor}). The local--global compatibility of the
+Artin map is not needed: the finite reciprocity law and its product formula (NSW (8.1.11), (8.1.23))
+suffice.
+
+(1) Removing a place. Let $u$ be a place and $\mathfrak m$ a modulus imposing, away from $u$, at least
+the conditions of $\mathfrak f$. An id\`ele $\alpha\in J^\mathfrak m\cap J_{K,\emptyset}$ is
+$(\alpha\gamma^{-1})\gamma$ with $\gamma=\iota_u(\alpha_u)$, and $\alpha\gamma^{-1}\in J^\mathfrak f\cap
+J_{K,\emptyset}$, being $1$ at $u$ and $\alpha$ elsewhere (\texttt{congruenceSubgroup\_eq\_map},
+Theorem~\ref{thm:idele-class-ray-class}). So $C_K^\mathfrak m\le N$ if the classes of the
+$\iota_u x$, $x\in\OO_u^\times$, lie in $N$. If $u=\mathfrak p$ is finite and unramified in $L$, the
+units of $K_\mathfrak p$ are norms from $L_w$ (\texttt{LocalField.IsUnramified.norm\_units\_surjective},
+Theorem~\ref{thm:isUnramified-compare}), so every component of $\iota_\mathfrak p x$ is a local norm and
+$\iota_\mathfrak p x$ is an id\`elic norm (NSW (8.1.2) in degree $0$, Theorem~\ref{thm:idele-norm-image}).
+If $u=v$ is real and the places above $v$ are real, $K_v^\times/N(L_w^\times)\cong\Gal(L_w/K_v)=1$
+(Theorem~\ref{thm:arch-norm-index}), and again $\iota_v x$ is an id\`elic norm.
+
+(2) Finite places. If $\mathfrak p\nmid\mathfrak f_f$, then $\mathfrak p$ is unramified in $L$ by
+the first lemma on the way to Definition~\ref{def:artin-map-ideals}: every unit of $K_\mathfrak p$
+is a norm from the abelian $L_w$, which is therefore unramified, by counting with local
+reciprocity. Conversely let $\mathfrak p$ be unramified, and write
+$\mathfrak f_f=\mathfrak p^n\mathfrak j$ with $\mathfrak p\nmid\mathfrak j$. Away from $\mathfrak p$,
+$\mathfrak f_f$ and $\mathfrak j$ have the same valuations, so $(\mathfrak j,\mathfrak f_\infty)$ is
+admissible by (1); hence $\mathfrak f_f\mid\mathfrak j$ and $\mathfrak p\nmid\mathfrak f_f$.
+
+(3) Real places. If the places of $L$ above the real place $v$ are real, $(\mathfrak f_f,
+\mathfrak f_\infty\setminus\{v\})$ is admissible by (1), so $v\notin\mathfrak f_\infty$. If a place
+$w\mid v$ is complex and $v\notin\mathfrak f_\infty$, then $\iota_v(-1)\in C_K^\mathfrak f\le N$. The
+global symbol of its class is therefore trivial (Theorem~\ref{thm:finite-artin}); it is the local
+symbol $(-1,L_w/K_v)$ mapped into $\Gal(L/K)$ (NSW (8.1.11), Theorems~\ref{thm:finite-artin-local}
+and~\ref{thm:finite-artin-frobenius}), and $\Gal(L_w/K_v)\to\Gal(L/K)$ is injective
+(Theorem~\ref{thm:decomposition-equiv-local-galois}) into an abelian group, so $(-1,L_w/K_v)=1$
+(Theorem~\ref{thm:sum-inv-zero-rat}). But the archimedean symbol is trivial only at the positive
+elements of $K_v\cong\R$ (NSW (7.2.17), Theorem~\ref{thm:arch-norm-index}): a contradiction.
 \end{proof}
 
 \begin{definition}[The Artin map on ideals]
