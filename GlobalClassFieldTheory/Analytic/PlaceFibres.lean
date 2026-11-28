@@ -8,6 +8,7 @@ module
 public import GlobalClassFieldTheory.Analytic.FunctionFieldZeta
 public import GlobalClassFieldTheory.Analytic.Density
 public import GlobalClassFieldTheory.SecondInequality.Chevalley
+public import GlobalClassFieldTheory.Galois.FrobeniusFunctoriality
 
 import GlobalClassFieldTheory.FunctionField.ConstantFieldExtension
 
@@ -16,11 +17,12 @@ import GlobalClassFieldTheory.FunctionField.ConstantFieldExtension
 
 For a finite extension `L / K` of global fields, the finite places of `L` over a finite place `v`
 of `K` form a finite fibre whose local degrees add up to `[L : K]`, and the residue field of a place
-`w ∣ v` has `q_v ^ f(w|v)` elements; so the Dirichlet series `∑_w q_w^{-s}` of `L` can be summed
-fibre by fibre over the places of `K`. For a global function field this gives an introduction
-lemma for Dirichlet densities of sets of places, and, through the constant-field extension
-`K 𝔽_{q^m}` (in which the places of degree divisible by `m` split completely), a lower bound
-`m ∑_{m ∣ deg v} q_v^{-s} ≥ log (1 / (s - 1)) - O(1)`.
+`w ∣ v` has `q_v ^ f(w|v)` elements
+(`IsGlobalField.FinitePlace.natCard_residueField_eq_pow_inertiaDeg`); so the Dirichlet series
+`∑_w q_w^{-s}` of `L` can be summed fibre by fibre over the places of `K`. For a global function
+field this gives an introduction lemma for Dirichlet densities of sets of places, and, through the
+constant-field extension `K 𝔽_{q^m}` (in which the places of degree divisible by `m` split
+completely), a lower bound `m ∑_{m ∣ deg v} q_v^{-s} ≥ log (1 / (s - 1)) - O(1)`.
 
 ## Main definitions
 
@@ -28,7 +30,6 @@ None: this file only states theorems.
 
 ## Main statements
 
-* `IsGlobalField.FinitePlace.natCard_residueField_eq_pow_inertiaDeg`: `q_w = q_v ^ f(w|v)`.
 * `IsGlobalField.FinitePlace.sum_finrank_completion_eq`: `∑_{w ∣ v} [L_w : K_v] = [L : K]`, as a
   sum over the finite fibre.
 * `IsGlobalField.FinitePlace.tsum_eq_tsum_sum_comap`: a summable series over the places of `L` is
@@ -44,15 +45,12 @@ None: this file only states theorems.
 
 This file formalises the node `thm:ff-place-fibres` of blueprint chapter `chap:analytic`, an input
 of `thm:ff-constant-field-chebotarev` and of `thm:ff-chebotarev` (optional, research-level,
-sequenced last). The residue field count is read off the completions, where local-cft's
-`LocalField.natCard_residueField_eq_pow_inertiaDeg` applies, through the residue fields
-`A ⧸ v ≃ 𝓀[K_v]` of `HeightOneSpectrum.residueFieldEquivIntegerAdicCompletion`. In the
-constant-field extension `K_m = K 𝔽_{q^m}` every place is unramified with local degree
-`m / gcd(m, deg v)` (`FunctionField.localDegree_constantFieldExtension`), so the fibre over `v` has
-`gcd(m, deg v)` places of norm `q_v ^ (m / gcd(m, deg v))`: `m` places of norm `q_v` if
-`m ∣ deg v`, and at most `m` places of norm `≤ q_v ^ {-2}` otherwise. The pole of the Dirichlet
-series of `K_m` (`IsGlobalField.exists_forall_abs_tsum_rpow_neg_sub_log_le`) then gives the lower
-bound.
+sequenced last). In the constant-field extension `K_m = K 𝔽_{q^m}` every place is unramified with
+local degree `m / gcd(m, deg v)` (`FunctionField.localDegree_constantFieldExtension`), so the
+fibre over `v` has `gcd(m, deg v)` places of norm `q_v ^ (m / gcd(m, deg v))`: `m` places of norm
+`q_v` if `m ∣ deg v`, and at most `m` places of norm at least `q_v ^ 2` otherwise. The pole of the
+Dirichlet series of `K_m` (`IsGlobalField.exists_forall_abs_tsum_rpow_neg_sub_log_le`) then gives
+the lower bound.
 
 ## References
 
@@ -72,25 +70,6 @@ open IsDedekindDomain Filter Topology
 namespace IsGlobalField.FinitePlace
 
 variable {K L : Type} [Field K] [Field L] [Algebra K L]
-
-/-- **The residue field of a place over `v`**: `q_w = q_v ^ f(w|v)` for a finite place `w` of a
-finite extension `L / K` of global fields, `v = w|_K`. Through the completions:
-`#𝓀[L_w] = #𝓀[K_v] ^ f(L_w/K_v)` (local-cft's `LocalField.natCard_residueField_eq_pow_inertiaDeg`),
-the residue fields of `K_v` and `L_w` being those of `v` and `w`
-(`HeightOneSpectrum.residueFieldEquivIntegerAdicCompletion`) and `f(w|v)` that of `L_w / K_v`
-(`inertiaDeg_eq_localField`). (Not in NSW; standard.) -/
--- blueprint: thm:ff-place-fibres
-theorem natCard_residueField_eq_pow_inertiaDeg [IsGlobalField K] [FiniteDimensional K L]
-    (w : FinitePlace L) :
-    Nat.card (IsLocalRing.ResidueField w.val) =
-      Nat.card (IsLocalRing.ResidueField (w.comap K).val) ^ w.inertiaDeg K := by
-  have := IsGlobalField.of_finiteDimensional K L
-  have h := LocalField.natCard_residueField_eq_pow_inertiaDeg (w.comap K).completion w.completion
-  rw [inertiaDeg_eq_localField]
-  rwa [← Nat.card_congr (HeightOneSpectrum.residueFieldEquivIntegerAdicCompletion L
-      w.toHeightOneSpectrum).toEquiv,
-    ← Nat.card_congr (HeightOneSpectrum.residueFieldEquivIntegerAdicCompletion K
-      (w.comap K).toHeightOneSpectrum).toEquiv] at h
 
 /-- **The local degree formula over a finite place**, as a sum over the finite fibre:
 `∑_{w ∣ v} [L_w : K_v] = [L : K]` (`Place.sum_localDegree_eq`). (NSW VIII §1, used in the proof of

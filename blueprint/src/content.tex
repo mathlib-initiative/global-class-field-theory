@@ -2212,6 +2212,41 @@ over $\OO_K$ an arithmetic Frobenius is unique (Mathlib's
 hence the two are equal.
 \end{proof}
 
+\begin{theorem}[Functoriality of the Frobenius]
+\label{thm:frobenius-functoriality}
+\lean{IsGlobalField.FinitePlace.natCard_residueField_eq_pow_inertiaDeg,
+  IsGlobalField.FinitePlace.frobenius_eq_of_forall,
+  ValuationSubring.valuation_pointwise_smul_lt_one_iff, IsGlobalField.FinitePlace.valuation_comap_lt_one_iff,
+  IsGlobalField.FinitePlace.frobenius_smul, IsGlobalField.FinitePlace.comap_comap,
+  IsGlobalField.FinitePlace.restrictNormalHom_frobenius, IsGlobalField.FinitePlace.restrictScalars_frobenius}
+\leanok
+\uses{thm:frobenius-compare, def:global-ramification}
+Let $L/K$ be a finite Galois extension of global fields and $w\mid v$ finite places with $v$ unramified in $L$.
+Then $q_w=q_v^{f(w|v)}$, and:
+\begin{enumerate}
+  \item[(1)] $\Frob_w$ is the only $\sigma\in G_w$ with $\sigma(x)\equiv x^{q_v}\bmod\mathfrak m_w$ for all
+    $x\in\OO_w$;
+  \item[(2)] $\Frob_{\gamma w}=\gamma\Frob_w\gamma^{-1}$ for $\gamma\in\Gal(L/K)$;
+  \item[(3)] for a Galois subextension $M/K$ in which $v$ is unramified, $\Frob_w|_M=\Frob_{w|_M}$;
+  \item[(4)] for an intermediate field $E$ with $f(w|_E\,|\,v)=1$, the Frobenius of $w$ in $L/E$ is $\Frob_w$.
+\end{enumerate}
+(NSW, the paragraph before (9.1.3), recalled from algebraic number theory; input of
+Theorem~\ref{thm:ff-chebotarev}.)
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:decomposition-equiv-local-galois, thm:isUnramified-compare, thm:place-action-transitive,
+  def:place-action, def:local-ramification}
+The residue fields of $K_v$ and $L_w$ are those of $v$ and $w$ (Theorem~\ref{thm:isUnramified-compare}),
+whence $q_w=q_v^{f(w|v)}$. (1) An element $\sigma\in G_w$ is a $K_v$-automorphism $\hat\sigma$ of $L_w$
+(Theorem~\ref{thm:decomposition-equiv-local-galois}); every residue class of $\OO_{L_w}$ has a representative in
+$\OO_w$, so the congruence says that $\hat\sigma$ reduces to the $q_v$-power map, as the local Frobenius does,
+and reduction is injective on the Galois group of the unramified $L_w/K_v$ (local-cft). (2)--(4) The
+conjugate $\gamma\Frob_w\gamma^{-1}$, the restriction $\Frob_w|_M$ and the Frobenius of $w$ over $E$ lie in the
+decomposition groups of $\gamma w$, $w|_M$, $w$ and satisfy the congruences there ($\OO_{\gamma w}=\gamma\OO_w$,
+$\OO_{w|_M}=\OO_w\cap M$, $q_{w|_E}=q_v$); apply (1).
+\end{proof}
+
 \begin{theorem}[Almost all places are unramified]
 \label{thm:almost-all-unramified}
 \lean{IsGlobalField.FinitePlace.finite_setOf_not_isUnramifiedIn,
@@ -9912,8 +9947,7 @@ $1-qt=1-e^{-u}$ with $u=(s-1)\log q$, and $\frac u2\le1-e^{-u}\le u$ for $0\le u
 
 \begin{theorem}[Places over a place, and Dirichlet densities over function fields]
 \label{thm:ff-place-fibres}
-\lean{IsGlobalField.FinitePlace.natCard_residueField_eq_pow_inertiaDeg,
-  IsGlobalField.FinitePlace.sum_finrank_completion_eq, IsGlobalField.FinitePlace.card_toFinset_comap_le,
+\lean{IsGlobalField.FinitePlace.sum_finrank_completion_eq, IsGlobalField.FinitePlace.card_toFinset_comap_le,
   IsGlobalField.FinitePlace.hasSum_sum_comap, IsGlobalField.FinitePlace.tsum_eq_tsum_sum_comap,
   IsGlobalField.FinitePlace.tendsto_tsum_rpow_neg_atTop,
   IsGlobalField.FinitePlace.hasDirichletDensity_of_isBigO,
@@ -9937,8 +9971,8 @@ in the proof of (8.1.10); (2), (3) are not in NSW.)
 \end{theorem}
 \begin{proof}
 \leanok
-\uses{thm:ff-zeta-pole, thm:ff-riemann-roch, thm:local-degree, thm:isUnramified-compare, thm:chevalley-places,
-  thm:place-action-transitive, thm:finite-ext-global}
+\uses{thm:ff-zeta-pole, thm:ff-riemann-roch, thm:local-degree, thm:frobenius-functoriality,
+  thm:chevalley-places, thm:place-action-transitive, thm:finite-ext-global}
 (1) Through the completions: $\#\kappa(L_w)=\#\kappa(K_v)^{f(L_w/K_v)}$, the residue fields of $K_v$ and $L_w$ are
 those of $v$ and $w$, and $f(w|v)$ is that of $L_w/K_v$ (Theorem~\ref{thm:isUnramified-compare}). The local
 degree formula is Theorem~\ref{thm:local-degree}. (2) By Theorem~\ref{thm:ff-zeta-pole}~(3),

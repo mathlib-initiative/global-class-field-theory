@@ -50,6 +50,7 @@ public import GlobalClassFieldTheory.FunctionField.ConstantFieldExtension
 public import GlobalClassFieldTheory.FunctionField.DegreeSurjective
 public import GlobalClassFieldTheory.Galois.AbsoluteGalois
 public import GlobalClassFieldTheory.Galois.DecompositionGroup
+public import GlobalClassFieldTheory.Galois.FrobeniusFunctoriality
 public import GlobalClassFieldTheory.Galois.PlacesOver
 public import GlobalClassFieldTheory.IdealTheoretic.ArtinMapIdeals
 public import GlobalClassFieldTheory.IdealTheoretic.Conductor
