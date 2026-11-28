@@ -785,13 +785,14 @@ gives no Galois action and no topological lemmas on the id\`eles. (Mathlib.)
   IsGlobalField.IdeleClassGroup.ofCompletion, IsGlobalField.AdeleRing.evalRingHom,
   IsGlobalField.AdeleRing.mulSingle, IsGlobalField.IdeleGroup.component,
   IsGlobalField.IdeleGroup.ofCompletion, IsGlobalField.IdeleGroup.component_ofCompletion_self,
-  IsGlobalField.IdeleGroup.component_ofCompletion_of_ne}
+  IsGlobalField.IdeleGroup.component_ofCompletion_of_ne, IsGlobalField.AdeleRing.instNontrivial}
 \leanok
 \uses{def:place, def:global-field, thm:global-valuation-subring-dvr}
 \texttt{IsGlobalField.AdeleRing K := Πʳ v : Place K, [v.completion, v.integers]} (cofinite
 restricted product, with its ring structure and restricted-product topology), with the evaluations
 \texttt{AdeleRing.evalRingHom v : AdeleRing K →+* v.completion} and the embeddings
-\texttt{AdeleRing.mulSingle v : v.completion →* AdeleRing K} ($x$ at $v$, $1$ elsewhere);
+\texttt{AdeleRing.mulSingle v : v.completion →* AdeleRing K} ($x$ at $v$, $1$ elsewhere); if $K$ has
+a place, $\Ad_K\neq0$ (\texttt{AdeleRing.instNontrivial});
 \texttt{IdeleGroup K := (AdeleRing K)ˣ}, with the components \texttt{IdeleGroup.component v} and
 the embeddings \texttt{IdeleGroup.ofCompletion v : (v.completion)ˣ →* IdeleGroup K} (the id\`ele
 \texttt{ofCompletion v x} has component $x$ at $v$ and $1$ at every other place,
@@ -1233,6 +1234,7 @@ Theorem~\ref{thm:nf-adele-ring-equiv}, which is built from the same two ingredie
   IsGlobalField.AdeleRing.isCompact_setOf_forall_normalizedAbs_le,
   IsGlobalField.AdeleRing.finite_setOf_algebraMap_mem,
   IsGlobalField.Place.isCompact_setOf_normalizedAbs_le,
+  NumberField.InfinitePlace.Completion.isCompact_setOf_nnnorm_pow_mult_le,
   IsGlobalField.Place.mem_integers_of_normalizedAbs_le_one,
   IsGlobalField.FinitePlace.isCompact_setOf_normalizedAbs_le,
   IsGlobalField.FinitePlace.isClosed_setOf_normalizedAbs_le,
@@ -1250,7 +1252,9 @@ $v\in S$ for some $S$-unit $x$; at a place $v_0\in S$ this follows from the boun
 of $S$, the logarithms over $S$ of an $S$-id\`ele of absolute value $1$ summing to $0$; the boxes
 $\{a\in\Ad_K:\lvert a_v\rvert_v\le c_v\text{ for all }v\}$ with $c_v\le1$ for almost all $v$ are
 compact, and contain only finitely many elements of $K$; the closed balls
-$\{x\in K_v:\lvert x\rvert_v\le c\}$ are compact, and $\lvert x\rvert_v\le1$ means $x\in\OO_v$.
+$\{x\in K_v:\lvert x\rvert_v\le c\}$ are compact (at an infinite place $w$ the balls
+$\{x\in K_w:\lVert x\rVert^{m_w}\le c\}$, \texttt{InfinitePlace.Completion.isCompact\_setOf\_nnnorm\_pow\_mult\_le}),
+and $\lvert x\rvert_v\le1$ means $x\in\OO_v$.
 The general facts used, stated in the namespaces Mathlib would use: in a restricted product
 $\prod'_i(R_i,A_i)$, the elements with $a_i\in B_i$ for all $i$ form a compact set if every $B_i$ is
 compact and $B_i\subseteq A_i$ for almost all $i$; the units $u$ of a Hausdorff topological monoid with
@@ -1750,7 +1754,8 @@ along the automorphism $\sigma^{-1}$, hence again a discrete valuation ring.
 \label{thm:place-action-transitive}
 \lean{IsGlobalField.Place.exists_smul_eq_of_comap_eq, IsGlobalField.Place.finite_comap_eq,
   IsGlobalField.Place.exists_comap_eq, IsGlobalField.Place.over,
-  IsGlobalField.Place.liesOver_over, IsGlobalField.FinitePlace.exists_smul_eq_of_comap_eq,
+  IsGlobalField.Place.liesOver_over, IsGlobalField.Place.instNonempty,
+  IsGlobalField.FinitePlace.exists_smul_eq_of_comap_eq,
   IsGlobalField.FinitePlace.finite_comap_eq_of_isSeparable, IsGlobalField.FinitePlace.finite_comap_eq,
   IsGlobalField.FinitePlace.exists_comap_eq_of_isSeparable, IsGlobalField.FinitePlace.exists_comap_eq,
   NumberField.InfinitePlace.finite_setOf_comap_eq,
@@ -1762,11 +1767,13 @@ along the automorphism $\sigma^{-1}$, hence again a discrete valuation ring.
   ValuationSubring.comap_comap_iterateFrobenius, ValuationSubring.comap_iterateFrobenius_comap,
   ValuationSubring.comap_algebraMap_injective_of_isPurelyInseparable,
   ValuationSubring.algebraMap_mem_of_comap_eq, ValuationSubring.exists_heightOneSpectrum_of_comap_eq}
-\uses{def:place-action}
+\uses{def:place-action, def:global-field}
 \leanok
 For $L/K$ finite Galois, $\Gal(L/K)$ acts transitively on the places of $L$ over a given place of $K$,
 and there are finitely many of them. (NSW VIII~\S1: $I_K(\mathfrak p)=\prod_{\sigma\in G/G_\mathfrak p}K^\times_{\sigma\mathfrak P}$.)
 For $L/K$ finite, every place of $K$ has a place of $L$ above it (chosen by \texttt{Place.over}).
+In particular a global field has a place (\texttt{Place.instNonempty}): an infinite place if it is a
+number field, and otherwise a place over a finite place of $\F_p(t)$.
 \end{theorem}
 \begin{proof}
 \leanok
@@ -1788,7 +1795,10 @@ A valuation subring $W$ of $L$ is $F^{-1}(W\cap E)$ (as $x\in W\iff x^{p^n}\in W
 $L$ to $E$ is injective on places (finiteness), and $F^{-1}(u)$ is a place of $L$ over any place $u$ of
 $E$ (existence). Existence genuinely needs $L/K$ finite, not merely algebraic: an algebraically closed
 field has no discrete valuation subring (a uniformiser would be a square of a non-unit), so no place of
-$\overline{\Q}$ lies over a finite place of $\Q$.
+$\overline{\Q}$ lies over a finite place of $\Q$. A global field has a place: a number field has an
+infinite place, and a function field, a finite extension of $\F_p(t)$
+(Definition~\ref{def:global-field}), has a finite place over the finite place of $\F_p(t)$ at a maximal
+ideal of $\F_p[t]$ (Theorem~\ref{thm:height-one-to-finite-place}), by existence.
 \end{proof}
 
 \begin{definition}[Decomposition groups]
@@ -2553,26 +2563,25 @@ injectivity of $J_K\to J_L$ this gives the isomorphism.
 \begin{definition}[The id\`ele class sequence]
 \label{def:idele-class-ses}
 \lean{IsGlobalField.IdeleClassGroup.shortComplex, IsGlobalField.IdeleClassGroup.shortComplex_shortExact,
-  IsGlobalField.Place.instNonempty, IsGlobalField.AdeleRing.instNontrivial,
   IsGlobalField.IdeleGroup.unitEmbedding_injective}
 \leanok
 \uses{def:idele-galois-action, def:galois-units-rep}
 The short exact sequence $0\to L^\times\to J_L\to C_L\to0$ in \texttt{Rep ℤ Gal(L/K)}, with first term
 \texttt{Rep.ofAlgebraAutOnUnits K L}. (NSW VIII~\S1.) On the way: a global field has a place
-(\texttt{Place.instNonempty}), so $\Ad_K\neq0$ and $K^\times\to J_K$ is injective.
+(\texttt{Place.instNonempty}, Theorem~\ref{thm:place-action-transitive}), so $\Ad_K\neq0$
+(\texttt{AdeleRing.instNontrivial}, Definition~\ref{def:idele-class-group}) and $K^\times\to J_K$ is
+injective.
 \end{definition}
 \begin{proof}
 \leanok
-\uses{def:global-field, def:finite-place-intrinsic, thm:place-action-transitive}
+\uses{def:global-field, def:idele-class-group, thm:place-action-transitive}
 The maps are the diagonal embedding of $L^\times$ onto the principal id\`eles and the quotient map;
 they are equivariant because the action on $J_L$ extends that on $L^\times$
 (\texttt{IdeleGroup.smul\_unitEmbedding}) and $\sigma[x]=[\sigma x]$ on $C_L$
 (\texttt{IdeleClassGroup.smul\_mk}). As $C_L=J_L/L^\times$ by definition, the composite is trivial,
 the sequence is exact at $J_L$ and $J_L\to C_L$ is onto. The diagonal embedding is injective as soon
-as $\Ad_L\neq0$, i.e.\ as soon as $L$ has a place: a number field has an infinite place, and a
-function field, a finite extension of $\F_p(t)$ (Definition~\ref{def:global-field}), has a finite
-place over the finite place of $\F_p(t)$ at a maximal ideal of $\F_p[t]$
-(Definition~\ref{def:finite-place-intrinsic}, Theorem~\ref{thm:place-action-transitive}).
+as $\Ad_L\neq0$ (Definition~\ref{def:idele-class-group}), i.e.\ as soon as $L$ has a place, which a
+global field (Definition~\ref{def:global-field}) has (Theorem~\ref{thm:place-action-transitive}).
 \end{proof}
 
 \begin{theorem}[Invariant id\`ele classes]
@@ -7877,14 +7886,85 @@ through its section $s$ only.)
 
 \begin{theorem}[Universal norms and the connected component]
 \label{thm:norm-group-connected-component}
-\lean{IsGlobalField.universalNormSubgroup_eq_connectedComponent}
-\uses{thm:artin-map-ker, thm:existence, thm:existence-compact}
+\lean{IsGlobalField.universalNormSubgroup_eq_connectedComponent,
+  IsGlobalField.IdeleClassGroup.connectedComponent_one_eq_iInter_finiteIndex,
+  IsTopologicalGroup.connectedComponent_one_eq_iInter_openSubgroup,
+  ContinuousMonoidHom.mem_connectedComponent_one_of_rightInverse,
+  IsGlobalField.IdeleGroup.coe_absValue_eq_zpow_neg_degree,
+  IsGlobalField.IdeleGroup.continuous_degree, IsGlobalField.IdeleClassGroup.degree,
+  IsGlobalField.IdeleClassGroup.degree_mk,
+  IsGlobalField.IdeleClassGroup.mem_absValueOne_iff_degree_eq_one}
+\uses{thm:artin-map-ker, def:idele-class-group, def:idele-norm, thm:reciprocity-constant-field}
+\leanok
 $\bigcap_LN_{L/K}C_L$ is the connected component $D_K$ of $1$ in $C_K$ (so it is trivial for function
-fields). (NSW (8.2.1)(ii),(iii).)
+fields). (NSW (8.2.1)(ii),(iii).) On the way, for every global field: $D_K$ is the intersection of the
+open subgroups of finite index of $C_K$ (\texttt{IdeleClassGroup.connectedComponent\_one\_eq\_iInter\_finiteIndex};
+NSW (8.2.1)(ii) for number fields, VIII~\S1 before (8.1.26) for function fields, where the intersection is
+trivial). For a global function field with constant field of order $q$: $\lvert\alpha\rvert=q^{-\deg\alpha}$
+for $\alpha\in J_K$ (\texttt{IdeleGroup.coe\_absValue\_eq\_zpow\_neg\_degree}; NSW VIII~\S1 before (8.1.26)), so
+the degree of Definition~\ref{def:idele-norm} is continuous on $J_K$ (\texttt{IdeleGroup.continuous\_degree})
+and induces a continuous homomorphism $\deg:C_K\to\Z$ (\texttt{IdeleClassGroup.degree}, with
+\texttt{degree\_mk}) with kernel $C_K^0$ (\texttt{mem\_absValueOne\_iff\_degree\_eq\_one}): NSW's exact sequence
+$0\to C_K^0\to C_K\xrightarrow{\deg}\Z\to0$ of topological groups. The general facts used, stated in the
+namespaces Mathlib would use: in a compact Hausdorff group the connected component of $1$ is the
+intersection of the open subgroups (\texttt{IsTopologicalGroup.connectedComponent\_one\_eq\_iInter\_openSubgroup};
+NSW (1.1.9)(i)); and if a continuous homomorphism $f:G\to A$ from a commutative Hausdorff group has a
+continuous homomorphic section and a compact kernel, and every element of $A$ lying in all open subgroups
+of finite index of $A$ lies in the connected component of $1$, then the same holds in $G$
+(\texttt{ContinuousMonoidHom.mem\_connectedComponent\_one\_of\_rightInverse}).
 \end{theorem}
 \begin{proof}
+\uses{thm:existence, thm:existence-compact, thm:norm-group-open, thm:idele-class-one-compact,
+  thm:idele-class-one-split, thm:ff-degree-surjective, def:ff-constant-extension,
+  thm:infinite-place-global, thm:product-formula, thm:idele-topology, def:global-field}
+\leanok
 NSW: $D_K$ is the intersection of the open subgroups of finite index ($C_K/D_K$ is profinite for number
 fields, $C_K$ is totally disconnected for function fields), and these are the norm groups.
+
+In detail. (1) \emph{A splitting criterion.} Let $f:G\to A$ be a continuous homomorphism from a
+commutative Hausdorff group with a continuous homomorphic section $s$ and compact kernel $N$, and let
+$x\in G$ lie in every open subgroup of finite index. Write $x=r(x)\,s(f(x))$ with
+$r(x)=x\,s(f(x))^{-1}\in N$, the first component of $G\cong N\times A$
+(Theorem~\ref{thm:idele-class-one-split}); $r:G\to N$ is a continuous surjection. An open subgroup $V$ of the
+compact group $N$ has finite index, so $r^{-1}(V)$ is open of finite index in $G$ and $r(x)\in V$. As $N$ is
+compact and Hausdorff, its connected component of $1$ is the intersection of the clopen neighbourhoods of $1$,
+each of which contains an open subgroup; so $r(x)$ lies in the connected component of $1$ of $N$, and its image
+in that of $G$. If an open subgroup $H$ of finite index of $A$ is given, $f^{-1}(H)$ is open of finite index,
+so $f(x)\in H$; if this forces $f(x)$ into the connected component of $1$ of $A$, then $s(f(x))$ lies in that of
+$G$, and so does $x$, the connected component of $1$ being a subgroup.
+
+(2) \emph{The function-field degree.} $K$ has no archimedean place (Theorem~\ref{thm:infinite-place-global}),
+and $\lvert\alpha_v\rvert_v=q^{-v(\alpha_v)\deg v}$ at every finite place
+(Theorem~\ref{thm:reciprocity-constant-field}), so
+$\lvert\alpha\rvert=\prod_vq^{-v(\alpha_v)\deg v}=q^{-\deg\alpha}$. The degree is trivial on $K^\times$ (the
+product formula, Theorem~\ref{thm:reciprocity-constant-field}), so it factors through $C_K$
+(Definition~\ref{def:idele-class-group}). It is $0$ on the open neighbourhood $q^{-1}<\lvert\beta\rvert<q$ of
+$1$, as $q>1$ (Definition~\ref{def:ff-constant-extension}), so it is continuous on $J_K$, hence on $C_K$ with
+its quotient topology; and $\lvert x\rvert=1$ iff $\deg x=0$.
+
+(3) \emph{$D_K$ is the intersection of the open subgroups of finite index.} An open subgroup is closed, so it
+contains $D_K$. Conversely, apply (1) with $N=C_K^0$, compact by Theorem~\ref{thm:idele-class-one-compact}, in
+$C_K$, which is Hausdorff (Theorem~\ref{thm:idele-topology}). For a number field
+(Definition~\ref{def:global-field}) take $f=\lvert\cdot\rvert:C_K\to\R_{>0}$ with its section at an infinite
+place (Theorem~\ref{thm:idele-class-one-split}): $\R_{>0}$ is connected (Theorem~\ref{thm:existence-compact}).
+For a function field take $f=\deg:C_K\to\Z$ of (2), with kernel $C_K^0$, and the section $n\mapsto\pi^n$ for
+the class $\pi$ of an id\`ele of degree $1$ (F.~K.~Schmidt, Theorem~\ref{thm:ff-degree-surjective}): if
+$n\in\Z$ lies in every subgroup of finite index, then $n\in(\lvert n\rvert+1)\Z$, so $n=0$.
+
+(4) \emph{Universal norms.} By the existence theorem (Theorem~\ref{thm:existence}) every open subgroup of
+finite index of $C_K$ is the norm group $N_{L/K}C_L$ of a finite abelian, hence Galois, extension
+$L\subseteq\Ksep$, and conversely the norm group of a finite Galois $L\subseteq\Ksep$ is open of finite index
+(Theorem~\ref{thm:norm-group-open}). So the universal norms $\bigcap_LN_{L/K}C_L$ over the finite Galois
+$L\subseteq\Ksep$ (Theorem~\ref{thm:artin-map-ker}) are the intersection of the open subgroups of finite
+index, which is $D_K$ by (3). This is NSW's proof of (iii).
+
+Deviation from NSW, which proves (ii) by applying (1.1.9)(i) to the compact totally disconnected group
+$C_k/D_k=C_k^0/D_k^0$ and treats function fields through the total disconnectedness of $C_k$: the argument
+(1) runs in $C_K^0$ itself, without the quotient by $D_K$, uniformly for number fields and function fields.
+The triviality of $D_K$ for function fields is not used and not formalised here; it is the step of
+Theorem~\ref{thm:artin-map-injective-mod-D} for function fields. Deviation from the scaffold: the
+statement's edges to Theorems~\ref{thm:existence} and~\ref{thm:existence-compact} move to the proof, the
+statement keeping the carriers of its Lean statements.
 \end{proof}
 
 \begin{theorem}[The reciprocity sequences]

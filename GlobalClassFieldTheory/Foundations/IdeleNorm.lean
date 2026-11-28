@@ -61,7 +61,8 @@ field of order `q` the degree is `deg α = ∑_v v(α_v) [κ(v) : κ]` (NSW: `|�
 * `IsGlobalField.IdeleClassGroup.compactSpace_absValueOne`: `C_K^0` is compact. On the way:
   `IsGlobalField.IdeleGroup.exists_forall_exists_mem_sUnits_abs_log_le` (the `S`-idèles of
   absolute value `1` are bounded modulo the `S`-units),
-  `IsGlobalField.Place.isCompact_setOf_normalizedAbs_le` (closed balls of `K_v` are compact),
+  `IsGlobalField.Place.isCompact_setOf_normalizedAbs_le` (closed balls of `K_v` are compact; at an
+  infinite place `NumberField.InfinitePlace.Completion.isCompact_setOf_nnnorm_pow_mult_le`),
   `IsGlobalField.AdeleRing.isCompact_setOf_forall_normalizedAbs_le` (boxes of adèles are compact),
   `IsGlobalField.AdeleRing.finite_setOf_algebraMap_mem` (a compact set of adèles contains finitely
   many elements of `K`), and the general
@@ -1131,18 +1132,23 @@ theorem RestrictedProduct.isCompact_forall_mem {ι : Type*} {R : ι → Type*}
   have hT : Filter.cofinite ≤ Filter.principal T := Filter.le_principal_iff.2 hBA
   -- the same set in the restricted product along `𝓟 T`, which carries the product topology
   have hP : IsCompact {a : Πʳ i, [R i, A i]_[Filter.principal T] | ∀ i, a i ∈ B i} := by
-    have h := (RestrictedProduct.isEmbedding_coe_of_principal.isInducing.isCompact_preimage_iff
+    have heq : {a : Πʳ i, [R i, A i]_[Filter.principal T] | ∀ i, a i ∈ B i} =
+        ((↑) : Πʳ i, [R i, A i]_[Filter.principal T] → Π i, R i) ⁻¹' Set.univ.pi B :=
+      Set.ext fun _ ↦ Set.mem_univ_pi.symm
+    rw [heq]
+    exact (RestrictedProduct.isEmbedding_coe_of_principal.isInducing.isCompact_preimage_iff
       (K := Set.univ.pi B) fun f hf ↦ ⟨⟨f, (Filter.eventually_principal (a := T)).2
         fun i hi ↦ (hi : B i ⊆ A i) (hf i (Set.mem_univ i))⟩, rfl⟩).2 (isCompact_univ_pi hB)
-    convert h using 1
+  -- the set is the image of that one under the continuous inclusion
+  have heq : {a : Πʳ i, [R i, A i] | ∀ i, a i ∈ B i} = RestrictedProduct.inclusion R A hT ''
+      {a : Πʳ i, [R i, A i]_[Filter.principal T] | ∀ i, a i ∈ B i} := by
     ext a
-    exact Set.mem_univ_pi.symm
-  convert hP.image (RestrictedProduct.continuous_inclusion hT) using 1
-  ext a
-  refine ⟨fun ha ↦ ⟨⟨a.val, (Filter.eventually_principal (a := T)).2
-    fun i hi ↦ (hi : B i ⊆ A i) (ha i)⟩, ha, rfl⟩, ?_⟩
-  rintro ⟨b, hb, rfl⟩
-  exact hb
+    refine ⟨fun ha ↦ ⟨⟨a.val, (Filter.eventually_principal (a := T)).2
+      fun i hi ↦ (hi : B i ⊆ A i) (ha i)⟩, ha, rfl⟩, ?_⟩
+    rintro ⟨b, hb, rfl⟩
+    exact hb
+  rw [heq]
+  exact hP.image (RestrictedProduct.continuous_inclusion hT)
 
 /-- **Compact sets of units.** In a T1 topological monoid `M` with continuous multiplication, the
 units `u` with `u, u⁻¹ ∈ W` for a compact `W ⊆ M` form a compact set: Mathlib's
@@ -1206,7 +1212,7 @@ theorem one_lt_natCard_residueField (v : FinitePlace K) :
 /-- `|x|_v ≤ 1` iff `x ∈ 𝒪_v`, at a finite place: `|x|_v = q_v^{-v(x)}` with `q_v > 1`
 (`WithZeroMulInt.toNNReal_strictMono`). (NSW VIII §1, implicit.) -/
 -- blueprint: thm:idele-class-one-compact
-theorem normalizedAbs_le_one_iff (v : FinitePlace K) (x : v.completion) :
+theorem normalizedAbs_le_one_iff {v : FinitePlace K} {x : v.completion} :
     v.normalizedAbs x ≤ 1 ↔ x ∈ v.integers := by
   rw [normalizedAbs, ← map_one (WithZeroMulInt.toNNReal v.natCard_residueField_ne_zero),
     (WithZeroMulInt.toNNReal_strictMono v.one_lt_natCard_residueField).le_iff_le]
@@ -1263,58 +1269,66 @@ theorem isCompact_setOf_normalizedAbs_le (v : FinitePlace K) (c : ℝ) :
   have hxt : v.normalizedAbs x ≤ v.normalizedAbs t := by
     rw [htq, ← NNReal.coe_le_coe, NNReal.coe_pow]
     exact (Set.mem_ofPred_eq ▸ hx).trans hn.le
-  rw [SetLike.mem_coe, ← v.normalizedAbs_le_one_iff, v.normalizedAbs_mul, normalizedAbs,
+  rw [SetLike.mem_coe, ← normalizedAbs_le_one_iff, v.normalizedAbs_mul, normalizedAbs,
     map_inv₀, map_inv₀]
   exact inv_mul_le_one_of_le₀ hxt (by positivity)
 
 end FinitePlace
 
+omit [IsGlobalField K] in
+/-- The closed balls `{x : ‖x‖^{m_w} ≤ c}` of the completion `K_w` at an infinite place are compact:
+such a ball is closed and lies in the closed ball of radius `max c 1`, which is compact since `K_w`
+embeds isometrically onto a closed subset of `ℂ`
+(`InfinitePlace.Completion.isometry_extensionEmbedding`). (Not in NSW; standard: the archimedean
+completions are locally compact.) -/
+-- blueprint: thm:idele-class-one-compact
+theorem _root_.NumberField.InfinitePlace.Completion.isCompact_setOf_nnnorm_pow_mult_le
+    (w : InfinitePlace K) (c : ℝ) :
+    IsCompact {x : w.Completion | ((‖x‖₊ ^ w.mult : ℝ≥0) : ℝ) ≤ c} := by
+  have hiso := InfinitePlace.Completion.isometry_extensionEmbedding w
+  have hball : IsCompact (Metric.closedBall (0 : w.Completion) (max c 1)) := by
+    have h : Metric.closedBall (0 : w.Completion) (max c 1) =
+        InfinitePlace.Completion.extensionEmbedding w ⁻¹' Metric.closedBall 0 (max c 1) := by
+      ext x
+      rw [Set.mem_preimage, Metric.mem_closedBall, Metric.mem_closedBall,
+        ← map_zero (InfinitePlace.Completion.extensionEmbedding w), hiso.dist_eq]
+    rw [h]
+    exact hiso.isClosedEmbedding.isCompact_preimage (isCompact_closedBall 0 (max c 1))
+  have hcl : IsClosed {x : w.Completion | ‖x‖ ^ w.mult ≤ c} :=
+    isClosed_le (continuous_norm.pow w.mult) continuous_const
+  -- `‖x‖ ≤ ‖x‖ ^ m_w ≤ c` if `‖x‖ ≥ 1`
+  have hsub : {x : w.Completion | ‖x‖ ^ w.mult ≤ c} ⊆ Metric.closedBall 0 (max c 1) := by
+    intro x hx
+    rw [Set.mem_ofPred_eq] at hx
+    rw [Metric.mem_closedBall, dist_zero_right]
+    by_contra h
+    have h1 : 1 ≤ ‖x‖ := (le_max_right c 1).trans (le_of_not_ge h)
+    exact h (le_max_of_le_left ((le_self_pow₀ h1 InfinitePlace.mult_pos.ne').trans hx))
+  have heq : {x : w.Completion | ((‖x‖₊ ^ w.mult : ℝ≥0) : ℝ) ≤ c} =
+      {x : w.Completion | ‖x‖ ^ w.mult ≤ c} := by
+    ext x
+    rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, NNReal.coe_pow, coe_nnNorm]
+  rw [heq]
+  exact hball.of_isClosed_subset hcl hsub
+
 namespace Place
 
 /-- The closed balls `{x : |x|_v ≤ c}` of a completion `K_v` are compact: at a finite place
 `FinitePlace.isCompact_setOf_normalizedAbs_le`; at an infinite place `w` the ball
-`{x : ‖x‖^{m_w} ≤ c}` is closed and lies in the closed ball of radius `max c 1`, which is compact
-since `K_w` embeds isometrically onto a closed subset of `ℂ`
-(`InfinitePlace.Completion.isometry_extensionEmbedding`). (Not in NSW; standard: the completions
-are locally compact.) -/
+`{x : ‖x‖^{m_w} ≤ c}` (`InfinitePlace.Completion.isCompact_setOf_nnnorm_pow_mult_le`). (Not in NSW;
+standard: the completions are locally compact.) -/
 -- blueprint: thm:idele-class-one-compact
 theorem isCompact_setOf_normalizedAbs_le : ∀ (v : Place K) (c : ℝ),
     IsCompact {x : v.completion | (v.normalizedAbs x : ℝ) ≤ c}
   | .inl v, c => v.isCompact_setOf_normalizedAbs_le c
-  | .inr w, c => by
-    have hiso := InfinitePlace.Completion.isometry_extensionEmbedding w
-    have hball : IsCompact (Metric.closedBall (0 : w.Completion) (max c 1)) := by
-      have h : Metric.closedBall (0 : w.Completion) (max c 1) =
-          InfinitePlace.Completion.extensionEmbedding w ⁻¹' Metric.closedBall 0 (max c 1) := by
-        ext x
-        rw [Set.mem_preimage, Metric.mem_closedBall, Metric.mem_closedBall,
-          ← map_zero (InfinitePlace.Completion.extensionEmbedding w), hiso.dist_eq]
-      rw [h]
-      exact hiso.isClosedEmbedding.isCompact_preimage (isCompact_closedBall 0 (max c 1))
-    have hcl : IsClosed {x : w.Completion | ‖x‖ ^ w.mult ≤ c} :=
-      isClosed_le (continuous_norm.pow w.mult) continuous_const
-    -- `‖x‖ ≤ ‖x‖ ^ m_w ≤ c` if `‖x‖ ≥ 1`
-    have hsub : {x : w.Completion | ‖x‖ ^ w.mult ≤ c} ⊆ Metric.closedBall 0 (max c 1) := by
-      intro x hx
-      rw [Set.mem_ofPred_eq] at hx
-      rw [Metric.mem_closedBall, dist_zero_right]
-      by_contra h
-      have h1 : 1 ≤ ‖x‖ := (le_max_right c 1).trans (le_of_not_ge h)
-      exact h (le_max_of_le_left ((le_self_pow₀ h1 InfinitePlace.mult_pos.ne').trans hx))
-    have heq : {x : w.Completion | ((‖x‖₊ ^ w.mult : ℝ≥0) : ℝ) ≤ c} =
-        {x : w.Completion | ‖x‖ ^ w.mult ≤ c} := by
-      ext x
-      rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, NNReal.coe_pow, coe_nnNorm]
-    change IsCompact {x : w.Completion | ((‖x‖₊ ^ w.mult : ℝ≥0) : ℝ) ≤ c}
-    rw [heq]
-    exact hball.of_isClosed_subset hcl hsub
+  | .inr w, c => InfinitePlace.Completion.isCompact_setOf_nnnorm_pow_mult_le w c
 
 /-- `|x|_v ≤ 1` implies `x ∈ 𝒪_v` (`FinitePlace.normalizedAbs_le_one_iff` at a finite place;
 `𝒪_v = K_v` at an infinite place). (NSW VIII §1, implicit.) -/
 -- blueprint: thm:idele-class-one-compact
 theorem mem_integers_of_normalizedAbs_le_one : ∀ (v : Place K) {x : v.completion},
     v.normalizedAbs x ≤ 1 → x ∈ v.integers
-  | .inl v, x, hx => (v.normalizedAbs_le_one_iff x).1 hx
+  | .inl _, _, hx => FinitePlace.normalizedAbs_le_one_iff.1 hx
   | .inr _, _, _ => trivial
 
 end Place
@@ -1352,10 +1366,7 @@ theorem finite_setOf_algebraMap_mem [Nonempty (Place K)] {W : Set (AdeleRing K)}
       (U := (algebraMap K (AdeleRing K)).range.toAddSubgroup)
   have hfin : (W ∩ (algebraMap K (AdeleRing K)).range).Finite :=
     (hW.inter_right hR).finite ⟨DiscreteTopology.of_subset hd Set.inter_subset_right⟩
-  -- `𝔸_K ≠ 0` (there is a place), so `K → 𝔸_K` is injective
-  have : Nontrivial (AdeleRing K) := by
-    obtain ⟨v⟩ := ‹Nonempty (Place K)›
-    exact ⟨⟨0, 1, fun h ↦ zero_ne_one (congrArg (fun a : AdeleRing K ↦ a v) h)⟩⟩
+  -- `𝔸_K ≠ 0` (there is a place, `AdeleRing.instNontrivial`), so `K → 𝔸_K` is injective
   exact (hfin.preimage (algebraMap K (AdeleRing K)).injective.injOn).subset
     fun x hx ↦ ⟨hx, x, rfl⟩
 
@@ -1619,8 +1630,9 @@ theorem compactSpace_absValueOne : CompactSpace (absValueOne K) := by
         IdeleGroup.normalizedAbs_le_of_abs_log_le hS₁ (inv_mem hβ)
           (fun v hv ↦ by rw [IdeleGroup.log_normalizedAbs_inv, abs_neg]; exact hb v hv)
           (fun v hv ↦ (hcS v hv).ge) (fun v hv ↦ (hcS' v hv).ge)⟩, ?_⟩, ?_⟩
-      · change IdeleGroup.absValue K β = 1
-        rw [map_mul, map_inv, hz1, IdeleGroup.absValue_unitEmbedding, inv_one, one_mul]
+      · rw [SetLike.mem_coe, MonoidHom.mem_ker, ContinuousMonoidHom.coe_toMonoidHom,
+          MonoidHom.coe_ofClass, map_mul, map_inv, hz1, IdeleGroup.absValue_unitEmbedding, inv_one,
+          one_mul]
       · -- `β⁻¹ α = x' x` is principal
         refine QuotientGroup.eq.2 ⟨x' * x, ?_⟩
         rw [← hxz, map_mul, mul_inv_rev, inv_inv, mul_comm (IdeleGroup.unitEmbedding K x) z,
