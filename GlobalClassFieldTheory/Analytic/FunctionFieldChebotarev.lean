@@ -56,6 +56,7 @@ the proof of `thm:ff-chebotarev` (optional, research-level, sequenced last).
 @[expose] public noncomputable section
 
 open IsDedekindDomain Filter Topology Polynomial
+open scoped Pointwise
 
 section PowPowEqSelf
 
@@ -728,6 +729,205 @@ theorem isBigO_orderOf_mul_tsum_frobenius_eq_sub (p : ℕ) [Fact p.Prime] [CharP
   have hordg : (orderOf h : ℝ) = ((M / g : ℕ) : ℝ) := by rw [hord, ← hgg]
   refine ((h8.const_mul_left (orderOf h : ℝ)).add h7).congr_left fun s ↦ ?_
   rw [hordg]
+  ring
+
+/-- **The places of residue degree at least two contribute `O(1)`**: for `E / K` finite,
+`∑_{f(u|v) ≥ 2} q_u^{-s} ≤ [E : K] ∑_v q_v^{-2}` for `s > 1`, the sum over the places `u` of `E`:
+summed fibre by fibre, each fibre has at most `[E : K]` places
+(`FinitePlace.card_toFinset_comap_le`), and `q_u = q_v ^ f(u|v) ≥ q_v ^ 2`. (Not in NSW;
+standard.) -/
+-- blueprint: thm:ff-twisting
+theorem tsum_two_le_inertiaDeg_le (p : ℕ) [Fact p.Prime] [CharP K p] (E : Type) [Field E]
+    [Algebra K E] [FiniteDimensional K E] {s : ℝ} (hs : 1 < s) :
+    ∑' u : {u : FinitePlace E | 2 ≤ u.inertiaDeg K},
+        (Nat.card (IsLocalRing.ResidueField u.val.val) : ℝ) ^ (-s) ≤
+      Module.finrank K E * ∑' v : FinitePlace K,
+        (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-(2 : ℝ)) := by
+  have := IsGlobalField.of_finiteDimensional K E
+  have : CharP E p := charP_of_injective_algebraMap (algebraMap K E).injective p
+  set D : Set (FinitePlace E) := {u | 2 ≤ u.inertiaDeg K}
+  set g : FinitePlace E → ℝ := fun u ↦ (Nat.card (IsLocalRing.ResidueField u.val) : ℝ) ^ (-s)
+  have hg := summable_natCard_residueField_rpow_neg (K := E) p hs
+  have hfib := FinitePlace.hasSum_sum_comap (K := K) (hg.indicator D).hasSum
+  have hs2 := summable_natCard_residueField_rpow_neg (K := K) p (s := 2) one_lt_two
+  rw [tsum_subtype D g, ← hfib.tsum_eq, ← tsum_mul_left]
+  have hqv (v : FinitePlace K) : (1 : ℝ) ≤ Nat.card (IsLocalRing.ResidueField v.val) := by
+    exact_mod_cast FinitePlace.natCard_residueField_pos (K := K) v
+  refine hfib.summable.tsum_le_tsum (fun v ↦ ?_) (hs2.mul_left _)
+  -- each term of the fibre is at most `q_v^{-2s} ≤ q_v^{-2}`
+  have hterm (u) (hu : u ∈ (FinitePlace.finite_comap_eq (L := E) v).toFinset) :
+      D.indicator g u ≤ (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-(2 : ℝ)) := by
+    have huv : u.comap K = v := by simpa using hu
+    have hq0 : (0 : ℝ) ≤ (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s) := by positivity
+    have hq1 : (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s) ≤ 1 :=
+      Real.rpow_le_one_of_one_le_of_nonpos (hqv v) (by linarith)
+    have h2 : (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-(2 : ℝ)) ≥
+        ((Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s)) ^ 2 := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
+      exact Real.rpow_le_rpow_of_exponent_le (hqv v) (by push_cast; linarith)
+    by_cases hD : u ∈ D
+    · rw [Set.indicator_of_mem hD]
+      have hres := FinitePlace.natCard_residueField_eq_pow_inertiaDeg K u
+      rw [huv] at hres
+      simp only [g]
+      rw [hres, Nat.cast_pow, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity), mul_comm,
+        Real.rpow_mul (by positivity), Real.rpow_natCast]
+      exact (pow_le_pow_of_le_one hq0 hq1 hD).trans h2
+    · rw [Set.indicator_of_notMem hD]
+      positivity
+  calc ∑ u ∈ (FinitePlace.finite_comap_eq (L := E) v).toFinset, D.indicator g u
+      ≤ ∑ u ∈ (FinitePlace.finite_comap_eq (L := E) v).toFinset,
+          (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-(2 : ℝ)) := Finset.sum_le_sum hterm
+    _ ≤ _ := by
+      rw [Finset.sum_const, nsmul_eq_mul]
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast FinitePlace.card_toFinset_comap_le v)
+        (by positivity)
+
+/-- **The twisting argument for one element** (Čebotarev's idea, with constant-field extensions in
+place of cyclotomic ones). Let `F / K` be a finite Galois extension of global function fields of
+characteristic `p` in which `X ^ (p ^ M) - X` has `p ^ M` roots `R`, and `h ∈ Gal(F/K)` act on `R`
+as `x ↦ x ^ p ^ c`, with no nontrivial power of `h` fixing `R`. Then
+`ord(h) ∑_{W : Frob_W = h} q_{W|_K}^{-s} - ∑_v q_v^{-s} = O(1)`, the first sum over the places `W`
+of `F` over places unramified in `F` with Frobenius `h`.
+
+Let `E` be the fixed field of `h`, so that `Gal(F/E) = ⟨h⟩` and `[F : E] = ord(h)`. Čebotarev over
+`E` (`isBigO_orderOf_mul_tsum_frobenius_eq_sub`) counts the places `u` of `E` with
+`Frob_u(F/E) = h`; up to `O(1)` (`tsum_two_le_inertiaDeg_le` and finitely many ramified places)
+these have residue degree one over `K` (Deuring's reduction), and `W ↦ W|_E` maps the places `W`
+with `Frob_W = h` bijectively onto them: `G_W = ⟨h⟩ = Gal(F/E)` fixes `E`, so `f(W|_E | v) = 1`
+(`FinitePlace.localDegree_comap_eq_one_of_frobenius_mem_fixingSubgroup`) and
+`Frob_W(F/E) = Frob_W` (`FinitePlace.restrictScalars_frobenius`); two such `W` over the same `u`
+are conjugate under `Gal(F/E) = G_W`, hence equal. Finally `q_u = q_v` and
+`∑_u q_u^{-s} - ∑_v q_v^{-s} = O(1)`. (Proof of NSW (9.1.3) for function fields; not in NSW.) -/
+-- blueprint: thm:ff-twisting
+theorem isBigO_orderOf_mul_tsum_frobenius_eq_sub_of_twist (p : ℕ) [Fact p.Prime] [CharP K p]
+    {F : Type} [Field F] [Algebra K F] [IsGlobalField F] [FiniteDimensional K F] [IsGalois K F]
+    {M : ℕ} (hM : 0 < M) (hR : Nat.card {x : F // x ^ p ^ M = x} = p ^ M)
+    {h : Gal(F/K)} {c : ℕ} (hc : ∀ x : F, x ^ p ^ M = x → h x = x ^ p ^ c)
+    (hgood : ∀ j : ℕ, (∀ x : F, x ^ p ^ M = x → (h ^ j) x = x) → h ^ j = 1) :
+    (fun s : ℝ ↦ (orderOf h : ℝ) * ∑' W : {W : FinitePlace F | (W.comap K).IsUnramifiedIn F ∧
+        W.frobenius K = h},
+        (Nat.card (IsLocalRing.ResidueField (W.val.comap K).val) : ℝ) ^ (-s) -
+      ∑' v : FinitePlace K, (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s)) =O[𝓝[>] 1]
+      (fun _ ↦ (1 : ℝ)) := by
+  set E := IntermediateField.fixedField (Subgroup.zpowers h)
+  have : IsGalois E F := IsGalois.tower_top_of_isGalois K E F
+  have : IsGlobalField E := IsGlobalField.of_finiteDimensional K E
+  have : CharP E p := charP_of_injective_algebraMap (algebraMap K E).injective p
+  have hfix : E.fixingSubgroup = Subgroup.zpowers h := IntermediateField.fixingSubgroup_fixedField _
+  have hH (τ : Gal(F/E)) : τ.restrictScalars K ∈ Subgroup.zpowers h := by
+    rw [← hfix, IntermediateField.mem_fixingSubgroup_iff]
+    intro x hx
+    rw [AlgEquiv.restrictScalars_apply]
+    exact τ.commutes ⟨x, hx⟩
+  have hdeg : Module.finrank E F = orderOf h := by
+    rw [← IsGalois.card_fixingSubgroup_eq_finrank, hfix, Nat.card_zpowers]
+  have hCrel := isBigO_orderOf_mul_tsum_frobenius_eq_sub p hM hR hc hgood hH hdeg
+  have hEK := isBigO_tsum_sub_tsum_of_finiteDimensional (K := K) p E
+  set A : Set (FinitePlace F) := {W | (W.comap K).IsUnramifiedIn F ∧ W.frobenius K = h}
+  set SE : Set (FinitePlace E) := {u | u.IsUnramifiedIn F ∧
+    ∃ W : FinitePlace F, W.comap E = u ∧ (W.frobenius E).restrictScalars K = h}
+  -- the places `W` with `Frob_W = h` have `f(W|_E | v) = 1` and Frobenius `h` over `E`
+  have hA (W : FinitePlace F) (hW : W ∈ A) : (W.comap E).IsUnramifiedIn F ∧
+      (W.comap E).inertiaDeg K = 1 ∧ (W.frobenius E).restrictScalars K = h := by
+    obtain ⟨hv, hWh⟩ := hW
+    obtain ⟨huF, hueK⟩ := FinitePlace.isUnramifiedIn_comap_of_isUnramifiedIn K (E := E) W hv
+    have hloc := FinitePlace.localDegree_comap_eq_one_of_frobenius_mem_fixingSubgroup E W hv
+      (by rw [hWh, hfix]; exact Subgroup.mem_zpowers h)
+    have hf : (W.comap E).inertiaDeg K = 1 := by
+      have h1 := FinitePlace.ramificationIdx_mul_inertiaDeg K (W.comap E)
+      rw [hueK, one_mul] at h1
+      rw [h1]
+      exact hloc
+    exact ⟨huF, hf, (FinitePlace.restrictScalars_frobenius K W hv huF hf).trans hWh⟩
+  -- `W ↦ W|_E` is injective on them
+  have hinj : Set.InjOn (FinitePlace.comap E) A := by
+    intro W hW W' _ hWW'
+    obtain ⟨σ, hσ⟩ := FinitePlace.exists_smul_eq_of_comap_eq (K := E) (L := F) hWW'
+    have hD := FinitePlace.zpowers_frobenius K W (hW.1 W rfl)
+    rw [hW.2] at hD
+    have hσD : σ.restrictScalars K ∈ Place.decompositionGroup K (Sum.inl W) := hD ▸ hH σ
+    have hval : (σ.restrictScalars K) • W.val = W.val :=
+      congrArg Subtype.val (Sum.inl_injective (MulAction.mem_stabilizer_iff.1 hσD))
+    have e : σ • W.val = (σ.restrictScalars K) • W.val := by
+      ext x
+      rw [ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem,
+        ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem]
+      rfl
+    exact (Subtype.ext (hσ.symm.trans (e.trans hval))).symm
+  -- its image consists of the places of `SE` unramified over `K` of residue degree one
+  have himg : FinitePlace.comap E '' A ⊆ SE := by
+    rintro _ ⟨W, hW, rfl⟩
+    obtain ⟨huF, -, hWh⟩ := hA W hW
+    exact ⟨huF, W, rfl, hWh⟩
+  set D₂ : Set (FinitePlace E) := {u | ¬ (u.comap K).IsUnramifiedIn F}
+  have hD₂ : D₂.Finite := by
+    have hram : {v : FinitePlace K | ¬ v.IsUnramifiedIn F}.Finite :=
+      FinitePlace.finite_setOf_not_isUnramifiedIn K
+    refine (hram.biUnion fun v _ ↦ FinitePlace.finite_comap_eq (L := E) v).subset fun u hu ↦ ?_
+    exact Set.mem_biUnion (x := u.comap K) hu rfl
+  set SE' : Set (FinitePlace E) := SE \ D₂
+  have himg' : FinitePlace.comap E '' A ⊆ SE' := by
+    rintro _ ⟨W, hW, rfl⟩
+    refine ⟨himg ⟨W, hW, rfl⟩, fun hD ↦ hD ?_⟩
+    rw [FinitePlace.comap_comap]
+    exact hW.1
+  have hrest : SE' \ FinitePlace.comap E '' A ⊆ {u | 2 ≤ u.inertiaDeg K} := by
+    rintro u ⟨⟨⟨huF, W, hWu, hWh⟩, hu2⟩, hu⟩
+    by_contra hf
+    have hf1 : u.inertiaDeg K = 1 := by
+      have := FinitePlace.inertiaDeg_pos K u
+      simp only [Set.mem_ofPred_eq, not_le] at hf
+      omega
+    have hv : (u.comap K).IsUnramifiedIn F := not_not.1 hu2
+    have hWv : W.comap K = u.comap K := by rw [← hWu, FinitePlace.comap_comap]
+    have hWv' : (W.comap K).IsUnramifiedIn F := by rw [hWv]; exact hv
+    have hWE : (W.comap E).IsUnramifiedIn F := by rw [hWu]; exact huF
+    have hWf : (W.comap E).inertiaDeg K = 1 := by rw [hWu]; exact hf1
+    refine hu ⟨W, ⟨hWv', ?_⟩, hWu⟩
+    rw [← FinitePlace.restrictScalars_frobenius K W hWv' hWE hWf]
+    exact hWh
+  -- the sums over `A` and over `SE` differ by `O(1)`
+  have hfinrank : 0 ≤ (Module.finrank K E : ℝ) := Nat.cast_nonneg _
+  have hD : (fun s : ℝ ↦ ∑' u : SE, (Nat.card (IsLocalRing.ResidueField u.val.val) : ℝ) ^ (-s) -
+      ∑' W : A, (Nat.card (IsLocalRing.ResidueField (W.val.comap K).val) : ℝ) ^ (-s)) =O[𝓝[>] 1]
+      (fun _ ↦ (1 : ℝ)) := by
+    have h1 := isBigO_tsum_sub_tsum_of_finite (K := E) p (S := SE) (T := SE')
+      (hD₂.subset fun u hu ↦ by_contra fun h ↦ hu.2 ⟨hu.1, h⟩)
+      (by rw [Set.sdiff_eq_empty.2 Set.sdiff_subset]; exact Set.finite_empty)
+    have h2 : (fun s : ℝ ↦ ∑' u : SE', (Nat.card (IsLocalRing.ResidueField u.val.val) : ℝ) ^ (-s) -
+        ∑' W : A, (Nat.card (IsLocalRing.ResidueField (W.val.comap K).val) : ℝ) ^ (-s))
+        =O[𝓝[>] 1] (fun _ ↦ (1 : ℝ)) := by
+      refine Asymptotics.IsBigO.of_bound (Module.finrank K E * ∑' v : FinitePlace K,
+        (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-(2 : ℝ))) ?_
+      filter_upwards [self_mem_nhdsWithin] with s (hs1 : 1 < s)
+      rw [norm_one, mul_one, Real.norm_eq_abs]
+      set g : FinitePlace E → ℝ := fun u ↦ (Nat.card (IsLocalRing.ResidueField u.val) : ℝ) ^ (-s)
+      have hg := summable_natCard_residueField_rpow_neg (K := E) p hs1
+      -- the sum over `A` is the sum over its image in `E`
+      have e1 : ∑' W : A, (Nat.card (IsLocalRing.ResidueField (W.val.comap K).val) : ℝ) ^ (-s) =
+          ∑' u : FinitePlace.comap E '' A, g u := by
+        rw [tsum_image g hinj]
+        refine tsum_congr fun W ↦ ?_
+        have hres := FinitePlace.natCard_residueField_eq_pow_inertiaDeg K (W.val.comap E)
+        rw [(hA W.val W.property).2.1, pow_one, FinitePlace.comap_comap] at hres
+        simp only [g]
+        rw [hres]
+      have e2 (b : FinitePlace E) : SE'.indicator g b - (FinitePlace.comap E '' A).indicator g b =
+          (SE' \ FinitePlace.comap E '' A).indicator g b := by
+        rw [Set.indicator_sdiff himg', Pi.sub_apply]
+      rw [e1, tsum_subtype SE' g, tsum_subtype (FinitePlace.comap E '' A) g,
+        ← (hg.indicator _).tsum_sub (hg.indicator _), tsum_congr e2]
+      have hnn : 0 ≤ ∑' u, (SE' \ FinitePlace.comap E '' A).indicator g u :=
+        tsum_nonneg fun u ↦ Set.indicator_nonneg (fun u _ ↦ by positivity) u
+      rw [abs_of_nonneg hnn]
+      refine le_trans ?_ (tsum_two_le_inertiaDeg_le p E hs1)
+      rw [tsum_subtype {u : FinitePlace E | 2 ≤ u.inertiaDeg K} g]
+      exact (hg.indicator _).tsum_le_tsum
+        (fun u ↦ Set.indicator_le_indicator_of_subset hrest (fun u ↦ by positivity) u)
+        (hg.indicator _)
+    exact (h1.add h2).congr_left fun s ↦ by ring
+  refine (((hD.const_mul_left (orderOf h : ℝ)).neg_left.add hCrel).add hEK).congr_left fun s ↦ ?_
   ring
 
 end FunctionField
