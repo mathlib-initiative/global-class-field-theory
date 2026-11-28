@@ -1,13 +1,25 @@
 schema_version: "1"
 id: gcft-340-kronecker-weber
 title: "Ch10 Ideal-theoretic: Kronecker–Weber"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-324-existence
   - gcft-334-congruence-subgroups-basis
   - gcft-335-idele-class-ray-class
   - gcft-339-artin-reciprocity-ideals
+  - gcft-331-ray-class-group
+  - gcft-332-ray-class-group-finite
+  - gcft-333-congruence-subgroup
+  - gcft-180-idele-norm-map
+  - gcft-319-norm-group-open
+  - gcft-336-conductor
+  - gcft-338-artin-map-ideals
+  - gcft-313-finite-artin
+  - gcft-315-finite-artin-frobenius
+  - gcft-283-sum-inv-zero-rat
+  - gcft-142-place-action-transitive
+  - gcft-105-finite-ext-global
 summary: >
   Prove `Rat.exists_isCyclotomicExtension_of_isAbelianGalois`, construct
   `Rat.rayClassGroupEquivZModUnits` and prove its pin `_apply`.
@@ -105,3 +117,113 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 3 in 3 declaration(s). No worker session yet.
+
+  Worker session gcft-340 (2026-11-27; on main @ fd26c04) — COMPLETE: the three listed sorries are
+  gone, census 29 -> 26 (delta -3, as targeted); the three statements byte-identical (headers through
+  `:=` unchanged; `rayClassGroupEquivZModUnits` and `_apply` moved ABOVE the Kronecker–Weber theorem,
+  whose proof now uses them — the only reordering, forced by the dependency).
+  - `Rat.rayClassGroupEquivZModUnits` CONSTRUCTED explicitly (pin taxonomy (i), no choice over the
+    pin): `QuotientGroup.quotientMulEquivOfEq` + `QuotientGroup.quotientKerEquivOfSurjective` of the
+    explicit homomorphism `Rat.fractionalIdealToZModUnits m : (FractionalIdeal (𝓞 ℚ)⁰ ℚ)ˣ →* (ZMod m)ˣ`,
+    `I ↦ ∏ᶠ P, u_P ^ v_P(I)` with `u_P = #(𝓞 ℚ ⧸ P) mod m` (`1` if not coprime;
+    `Rat.heightOneSpectrumToZModUnits`), restricted to `I^{(m)∞}`: onto (`u` is the image of
+    `(u.val + m)`, `fractionalIdealToZModUnits_comp_surjective`) with kernel `P_{(m)∞,1}`
+    (`ker_fractionalIdealToZModUnits_comp_subtype`: `⊆` via Modulus.lean's
+    `exists_div_eq_of_count_nonneg`, `(x) = (y)(c)⁻¹`, `c ≡ 1`, then `|y|/|c| ∈ K_{(m)∞,1}`; `⊇` via
+    the sign at the real place). The `Classical.choice` in the closure is `Function.surjInv` inside
+    `quotientKerEquivOfSurjective` (canonical) and the classical `Finset.univ` of the modulus.
+  - `Rat.rayClassGroupEquivZModUnits_apply` PROVED from the construction (`rfl` to the homomorphism on
+    representatives, then `fractionalIdealToZModUnits_coeIdeal`: on an integral `J` prime to `m` the
+    value is `#(𝓞 ℚ ⧸ J) mod m`, by `UniqueFactorizationMonoid.induction_on_prime`).
+  - `Rat.exists_isCyclotomicExtension_of_isAbelianGalois` PROVED by the blueprint route, WITHOUT the
+    index count of the sketch: the new `IsCyclotomicExtension.Rat.range_norm_eq_congruenceSubgroup`
+    (`N_{F/ℚ} C_F = C_ℚ^{(m)∞}` for any `F` with `[NumberField F] [IsCyclotomicExtension {m} ℚ F]`):
+    the global symbol `ρ` (gcft-313's `normResidueMulEquiv`) equals `of ∘ galEquivZMod⁻¹ ∘ χ`,
+    `χ : C_ℚ → C_ℚ/C^{(m)∞} ≅ Cl_{(m)∞} ≅ (ℤ/m)ˣ` (gcft-335's iso + the new one), by
+    `MonoidHom.eqOn_closure` on `J^𝔫` for `𝔫 = 𝔫₀·(m)∞` with `C^{𝔫₀} ≤ N` (gcft-334): uniformisers
+    at `Q ∤ 𝔫_f` go to `Frob_w` (gcft-315's `normResidueMulEquiv_uniformizer`, unramified by
+    gcft-338's `isUnramifiedIn_of_congruenceSubgroup_le_range_norm`) `= σ_p` (gcft-283's
+    `IsCyclotomicExtension.Rat.galEquivZMod_frobenius`) on one side and to `p mod m` on the other
+    (gcft-335's `_uniformizer` pin + the new `_apply`); the unit idèles of `J^𝔫` die on both
+    (gcft-339's `rayIdeles_le_closure_sup`, gcft-335's `congruenceSubgroup_eq_map`). Then KW: `L`
+    read in `ℚˢᵉᵖ`, `N_L ⊇ C^𝔪 ⊇ C^{(m)∞}` for `m = absNorm 𝔪_f` (gcft-336's
+    `congruenceSubgroup_le_of_dvd`), `= N_{ℚ(ζ_m)}`, so `ι(L) ≤ ℚ(ζ_m)` by gcft-324's
+    `range_norm_le_range_norm_iff`; `M := ℚ⟮ζ⟯ ⊆ ℚˢᵉᵖ`, cyclotomic by Mathlib's
+    `intermediateField_adjoin_isCyclotomicExtension`.
+  - 20 new sorry-free helpers (all `-- blueprint: thm:kronecker-weber`, all in the node's `\lean{}`,
+    which went 3 -> 24 names incl. `Rat.cyclotomicModulus` — gcft-01 review follow-up (i) done):
+    the `𝓞 ℚ ≃+* ℤ` bridge `Rat.isPrincipalIdealRing_ringOfIntegers`, `intCast_ringOfIntegersEquiv`,
+    `norm_eq_ringOfIntegersEquiv`, `absNorm_span_singleton`, `span_absNorm`, `span_natAbs`,
+    `isCoprime_span_natCast_iff`, `isCoprime_iff_coprime_absNorm`, `prime_absNorm`,
+    `exists_heightOneSpectrum_int_toFinitePlace_eq` (places at primes of `𝓞 ℚ` vs of `ℤ`, the latter
+    being gcft-283's vocabulary); `ZMod.natCast_natAbs_eq_of_dvd_sub_of_mul_pos`;
+    `Rat.embedding_of_isReal_apply`; the ray-class homomorphism API above; and
+    `IsCyclotomicExtension.Rat.range_norm_eq_congruenceSubgroup`. Mathlib-shaped ones recorded as
+    `dashboard/upstream-suggestions.md` S89 (row only; `#synth IsPrincipalIdealRing (𝓞 ℚ)` fails and
+    `exact?` misses `absNorm_span_singleton` under `import Mathlib` at 6c9a0a07).
+  - Imports: + `GlobalClassFieldTheory.InvariantMap.Reciprocity` (gcft-283's cyclotomic Frobenius;
+    already in the closure via Reciprocity.ArtinMap) and the deferred Mathlib cyclotomic import
+    `Mathlib.NumberTheory.NumberField.Cyclotomic.Galois` (`galEquivZMod`).
+  - Instance-search note (in the module docstring): in this file's import closure instance search
+    fails on `IsMulCommutative (IsGlobalField.IdeleClassGroup ℚ)` (it explores
+    `IsCyclic.isMulCommutative` → `IsDomain (AdeleRing ℚ)` first and gives up), hence also on the
+    `.Normal` of every subgroup of `C_ℚ`; `range_norm_eq_congruenceSubgroup` provides it by a local
+    `have … := ⟨⟨fun a b ↦ mul_comm a b⟩⟩` (no seam, no `attribute [local instance]`).
+  - Axioms (`#print axioms`, scratch importing the module): all 24 names
+    `[propext, Classical.choice, Quot.sound]`, no sorryAx — none of the pending-upstream declarations
+    listed above is reached (they are all upstream since the pin bump).
+  - Blueprint: `thm:kronecker-weber` `\leanok` on the statement and on the proof; `\lean{}` 3 -> 24;
+    statement `\uses` += def:modulus, def:ray-class-group, def:congruence-subgroup,
+    def:idele-norm-map, def:finite-place-intrinsic, def:relnorm-mathlib (carriers of the statements);
+    proof `\uses` = {thm:ray-class-group-finite, thm:norm-group-open, def:conductor,
+    def:artin-map-ideals, thm:finite-artin, thm:finite-artin-frobenius, thm:sum-inv-zero-rat,
+    thm:place-action-transitive, def:idele-class-group, thm:finite-ext-global}; proof rewritten as
+    (1) the ray class iso, (2) the norm group of ℚ(ζ_m), (3) KW. The Mathlib node
+    `def:cyclotomic-mathlib` `\lean{}` += `IsCyclotomicExtension.Rat.galEquivZMod`,
+    `IsCyclotomicExtension.isAbelianGalois`,
+    `IsPrimitiveRoot.intermediateField_adjoin_isCyclotomicExtension`. `depends_on` += the owners of
+    the new in-repo edges (gcft-331, 332, 333, 180, 319, 336, 338, 313, 315, 283, 142, 105 — all
+    complete; def:modulus, def:finite-place-intrinsic, def:idele-class-group, def:relnorm-mathlib and
+    def:cyclotomic-mathlib own no task).
+  - Validation (branch): `lake build` green, 0 own-module warnings (KroneckerWeber 3.6 s);
+    `#lint in GlobalClassFieldTheory.IdealTheoretic.KroneckerWeber`: 0 errors in 24 declarations;
+    `blueprint_dag_check.py --lean` OK (1894 `\leanok` names); uses walk: 0 unreachable / 0
+    unanchored hits on the 24 names (the walk's overall FAIL is pre-existing: `IsDecompositionField`,
+    `Set.unit`, `Set.unitEquivUnitsInteger` are not constants, plus 6 aux-cache artifacts); PDF 108
+    pages / 0 undefined / 196 overfull (= main's); strict debt 0, soft `change` 9 (unchanged).
+  - Gate on the branch commit f05d8eb (main @ fd26c04 is its parent, so no sync merge was needed):
+    `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 26 <= 26, AXIOM SWEEP PASS 3412
+    project decls / 28 sorryAx, aggregator OK, anchoring OK, naming lint OK, 0 own-module warnings,
+    0 strict sites, pins OK).
+
+  Merge-race revision (2026-11-28, same worker; orchestrator feedback: the merge of the approved tip
+  `10014e9` into `main` failed): merged `main` @ `d769013` (gcft-326-norm-group-connected-component;
+  gcft-318-artin-map-local-real with its merge-race re-review) in ONE merge commit — a first attempt
+  against `main` @ `c0c86e6` (gcft-326 only) was aborted unpublished when `main` moved during the
+  session (its tree had passed the gate too: census 25, AXIOM SWEEP 3431 / 27). Conflicts only in
+  `TechDebt.md`, `dashboard/SUMMARY.md`, `dashboard/upstream-suggestions.md`, `scripts/.sorry-baseline`;
+  no `.lean` conflict and no Lean line edited (per file, `git diff main` = this branch's own change set
+  and `git diff HEAD` = main's, checked by script); `content.tex` auto-merged on disjoint nodes.
+  - Generated files regenerated / re-set on the merged tree after `lake build`: census 24 = 29 at
+    `fd26c04` - 1 (gcft-326) - 1 (gcft-318) - 3 (this task); dashboard vs main: only the total and
+    the two `IdealTheoretic.KroneckerWeber` rows.
+  - Renumbering: this task's Mathlib ask — S89 above, M74 in the review's ledger text — is S91 / M76
+    since this merge (gcft-326 and gcft-318 had meanwhile landed S89 / M74 and S90 / M75): the
+    `upstream-suggestions.md` row renumbered S91 with the renumbering parenthetical in its status cell
+    (rest of the row byte-identical), the `TechDebt.md` Part IV entry appended as M76 with a
+    *Numbering (merge after the review)* note (the M60 template).
+  - `TechDebt.md` rebuilt by the union rule (Part II, *A merge race between two approved proof tasks
+    ...*): main's mirror paragraph / tables / proposals kept verbatim + a labelled worker *Sync
+    addendum*; Part III = main's entries since fd26c04, the gcft-340 review entry byte-identical, then
+    a labelled worker merge entry (not a review) quoting the superseded gcft-340 mirror text verbatim;
+    Part IV = main's M74 / M75 + M76. Checked by script: insertions only against main; every block of
+    both parents present except the superseded mirror blocks and the renumbered M74.
+  - Validation on the merged tree: `lake build` OK (Reciprocity.ArtinMap, Reciprocity.Existence and
+    KroneckerWeber rebuilt from source; KroneckerWeber 0 warnings); `bash scripts/global-cft-gate.sh`
+    -> GLOBAL-CFT GATE PASS (census 24 <= 24, AXIOM SWEEP PASS 3446 project decls / 26 sorryAx, 0
+    own-module warnings with 24 notices, 0 strict, pins OK); `#print axioms` 45 / 45
+    [propext, Classical.choice, Quot.sound] (this node's 24, gcft-326's 9, gcft-318's 12), positive
+    controls `artinMap_ofCompletion` / `dvd_conductor_iff_isRamified` -> sorryAx; `#lint` 0 errors in
+    24 declarations; `blueprint_dag_check.py` static + `--lean` OK (204 `\leanok` nodes = main's 203 +
+    this node, 1911 names); PDF 110 pages / 0 undefined / 196 overfull (main @ d769013 built the same
+    way: 109 / 0 / 196, same overfull multiset).

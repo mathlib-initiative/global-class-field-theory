@@ -162,9 +162,10 @@ notes: |
     iota' = iota o g for g = iota'.restrictNormal' L (L/K normal; the trick of Mathlib's
     ComplexEmbedding.exists_comp_symm_eq_of_comp_eq), so g rho' = sigma g and the classes agree.
   - NEW LocalField.normResidueMulEquiv_eq_of_mk_eq_localReciprocityMap (local-cft level, a local-cft
-    candidate, dashboard/upstream-suggestions.md S92 — S90 at the commits 207e96a / 1c0cb71; S91 from
+    candidate, dashboard/upstream-suggestions.md S93 — S90 at the commits 207e96a / 1c0cb71; S91 from
     the sync merge d8026ac with main @ d769013, where gcft-326 took S89 and gcft-318's row became S90;
-    S92 from the sync merge with main @ 800f39a, where gcft-327 took S91 — row-only): for E/F finite
+    S92 from the sync merge 3577af5 with main @ 800f39a, where gcft-327 took S91; S93 from the sync
+    merge with main @ b65a1c8, where gcft-340 took S92 — row-only): for E/F finite
     Galois, tau a lift of rec_F(x) and an F-embedding j : E -> F^sep,
     (x, E/F) = class of j^-1 tau j. j(E) is finite Galois
     (AlgHom.equivFieldRange), its fixing group U is open normal (local-cft's
@@ -247,3 +248,12 @@ notes: |
   blueprint_dag_check --lean OK (1919 \leanok names resolve, 1556 in-repo, all axiom-clean);
   bash scripts/global-cft-gate.sh -> GLOBAL-CFT GATE PASS (census 24 <= 24, AXIOM SWEEP PASS 3430 decls /
   26 sorryAx, 0 own-module warnings, 0 strict, pins OK).
+
+  SYNC 3 (merge of main @ b65a1c8 = gcft-340-kronecker-weber landed, with its two sync merges and ledger
+  commits; main moved during the SYNC 2 gate run): conflicts only in bookkeeping —
+  dashboard/upstream-suggestions.md (gcft-340 took S92: main's S92 kept verbatim, this task's row
+  renumbered S93, the history in its last cell; the merge 3577af5 and the notes commit 5ef8d3c say "S92"
+  and mean this row), dashboard/SUMMARY.md (regenerated on the merged tree after lake build) and
+  scripts/.sorry-baseline (24 vs 22; re-set to 21 = the merged tree's census = main's 22 - this task's 1).
+  IdealTheoretic/KroneckerWeber.lean (gcft-340's), content.tex (different nodes, auto-merged),
+  TechDebt.md and the gcft-340 task file taken from main; no .lean conflict.
