@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-344-ff-hilbert-class-field
 title: "Ch10 Ideal-theoretic: The Artin map of a function field and the degree (NSW (8.1.26))"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-342-ff-constant-extension
@@ -280,3 +280,58 @@ notes: |
       exact galMaximalConstantExtensionEquivZHat_frobeniusMaximalConstantExtension K p
 
     #print axioms corrected_frobenius
+
+  Worker session 2 (gcft-344 revision, 2026-11-28, on the branch at `29281ce` = the reviewed HEAD `04a591b` + the
+  reviewer's ledger commit; the review's verdict request_changes — ONE site, the false pin, its correction authorised).
+  Status COMPLETE: the three listed sorries are gone, all 32 `\lean{}` names of the node axiom-clean, the gate passes.
+
+  (R1) `FunctionField.galMaximalConstantExtensionEquivZHat_frobenius` — the authorised header change and nothing else:
+  `(Multiplicative.ofAdd 1)` -> `(Multiplicative.ofAdd (1 : ℤ))` (local-cft's `galMaximalUnramifiedEquivZHat_frobenius`
+  spelling; what the docstring and the blueprint's `Frob_q ↦ 1` say). Checked by script against `main`: the header equals
+  the scaffold's after exactly that replacement; `artinMap_degree` and `galMaximalConstantExtensionEquivZHat` identical
+  through `:=`. Proof, the two lines the review verified: `obtain rfl := eq_frobeniusMaximalConstantExtension K p hσ` +
+  `exact galMaximalConstantExtensionEquivZHat_frobeniusMaximalConstantExtension K p`; the "FALSE as elaborated" code
+  comment deleted. The elaborated numeral, read off the constant's type by a meta probe under `pp.explicit`: `ofAdd` is
+  applied to `@OfNat.ofNat Int 1 (@instOfNat 1)`, the integer 1, in the pin exactly as in the approved helper; and the
+  corrected right side is not the identity (scratch `corrected_rhs_ne_one : etaFn _ (ofAdd (1 : ℤ)) ≠ 1` at 𝔽₂(t),
+  `[propext, Classical.choice, Quot.sound]`). The session-1 counterexample record above stays: it is why the header moved.
+  (R2) Module docstring: the false-pin paragraph replaced by ONE implementation sentence (the generator of Ẑ is the image
+  of `Multiplicative.ofAdd (1 : ℤ)`, numeral ascribed, because a bare `Multiplicative.ofAdd 1` against the carrier of
+  `GrpCat.of (Multiplicative ℤ)` elaborates its numeral in that carrier, i.e. as the identity `Multiplicative.ofAdd 0`);
+  "Main statements" names the now-proved pin `_frobenius` (its value at `Frob_q` being `_frobeniusMaximalConstantExtension`).
+  (R3) Blueprint `thm:ff-hilbert-class-field`: `\leanok` on the statement (after `\uses`) and on the `proof` environment
+  (first line); the "Lean status (task gcft-344)" paragraph replaced by one sentence (the normalisation is stated with
+  `Multiplicative.ofAdd (1 : ℤ)`, as local-cft states its normalisation of Gal(K^nr/K) ≅ Ẑ; a bare numeral there would
+  elaborate as the identity of Ẑ). Its first wording, naming local-cft's 40-character lemma, made one new 3.2pt overfull
+  box; reworded in `59b5ccf` (branch PDF 112 pages / 0 undefined / 197 overfull = the base `8462ba9`'s multiset).
+  Commits: `ae7d6e2` (R1-R3 + the generated files, census 19 -> 18), `59b5ccf` (the wording), `372a91a` (the sync, R5).
+
+  (R4) Validation on the branch before the sync: `lake build` green (11132 jobs, 0 errors; `FunctionField.ArtinMap` 7.2 s
+  with no message; 18 `declaration uses sorry` notices, none in `FunctionField/`); `python3 dashboard/generate.py` 18
+  sorries / 7 files, strict 0, soft 3; `python3 scripts/sorry_census.py --set-baseline` 19 -> 18; `bash
+  scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 18 <= 18, AXIOM SWEEP PASS 3507 decls / 20 sorryAx — 21 -> 20,
+  the pin left the set —, 0 own-module warnings, 0 strict, pins OK); `#print axioms` of the node's 32 `\lean{}` names:
+  32 x `[propext, Classical.choice, Quot.sound]`; `#lint in GlobalClassFieldTheory.FunctionField.ArtinMap`: 0 errors in 32
+  declarations; `blueprint_dag_check.py` OK and `--lean` OK (208 `\leanok` nodes, 1978 names, to-prove 17);
+  `blueprint_uses_walk.py`: 0 real unreachable pairs (its FAIL is main's: 3 upstream names + 6 aux-cache artifacts).
+
+  (R5) Sync with `main` (the review's item (6)): `main` had moved to `8e06742` (gcft-337-conductor-ramified landed: proof
+  `2137d3a`, notes `622f722` / `c50a5bb`, comment-only `ead0fcb`, ledger `8e06742`); ONE merge commit `372a91a` takes it
+  (`MERGE_HEAD` = `git rev-parse main`, re-checked before the commit; a first attempt was aborted unpublished so that the
+  wording fix `59b5ccf` lands as its own commit). Conflicts: `dashboard/SUMMARY.md` + `scripts/.sorry-baseline`
+  (regenerated / re-set on the merged tree after `lake build`, never hand-merged: 17 = 21 at `8462ba9` - 1 gcft-337 - 3
+  gcft-344) and `TechDebt.md` (the union rule, rebuilt from the two parents by script: main's mirror + a labelled worker
+  *Sync addendum*; Part II main's gcft-337 note, then the gcft-344 note; Part III main's gcft-337 entry, the gcft-344 review
+  entry byte-identical, then a labelled worker merge entry (not a review) quoting the superseded gcft-344 mirror text
+  verbatim; Part IV + M78 — insertions only against main, 0 of main's blocks lost, heading/title counts preserved). No
+  `.lean` conflict, no Lean line edited by the merge (per file: `git diff main` = the branch's own change set, `git diff
+  HEAD` = main's); `content.tex` auto-merged on disjoint nodes; S94 / M78 free on main (its lists end at S93 / M77).
+  Merged tree: `lake build` green (0 own-module warnings, 17 notices); GLOBAL-CFT GATE PASS (census 17 <= 17, AXIOM SWEEP
+  PASS 3514 decls / 19 sorryAx, 0 strict, pins OK); `#print axioms` 44 / 44 clean (this node's 32, gcft-337's
+  `thm:conductor-ramified` 8 and `def:artin-map-ideals` 4), control (gcft-341's
+  `galHilbertClassFieldEquivClassGroup_frobenius`) `sorryAx`; `#lint` 0 errors in 32 declarations; dag `--lean` OK (209
+  `\leanok` nodes = main's 208 + this node, 1986 names, to-prove 16); PDF 113 pages / 0 undefined / 197 overfull (= main @
+  `8e06742`'s multiset).
+
+  Net for the task over both sessions: the 3 listed sorries gone (census 21 -> 18 on the branch, target -3 met; 17 with
+  gcft-337 merged); `FunctionField/` sorry-free; strict 0 -> 0; soft 3 -> 3; `annotations.json` untouched; no proposal.
