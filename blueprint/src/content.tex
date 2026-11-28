@@ -7745,16 +7745,100 @@ Definition~\ref{def:local-existence} are dropped, as neither is used.
 
 \begin{theorem}[The existence theorem]
 \label{thm:existence}
-\lean{IsGlobalField.IdeleClassGroup.exists_range_norm_eq, IsGlobalField.IdeleClassGroup.normGroupOrderIso}
-\uses{thm:existence-reduction-prime, thm:existence-kummer, thm:existence-artin-schreier, thm:finite-artin,
-  thm:norm-group-open}
+\lean{IsGlobalField.IdeleClassGroup.exists_range_norm_eq, IsGlobalField.IdeleClassGroup.normGroupOrderIso,
+  IsGlobalField.IdeleClassGroup.galoisMap_map_intHomOfInvariant,
+  IsGlobalField.IdeleClassGroup.map_galoisRestrictHom_normResidueMulEquiv,
+  IsGlobalField.IdeleClassGroup.mem_range_norm_iff_normResidueMulEquiv_mem,
+  IsGlobalField.IdeleClassGroup.exists_range_norm_eq_of_range_norm_le,
+  IsGlobalField.IdeleClassGroup.range_norm_eq_of_algEquiv, IsGlobalField.IdeleClassGroup.le_of_range_norm_le,
+  IsGlobalField.IdeleClassGroup.range_norm_le_range_norm_iff}
+\uses{def:idele-class-group, def:idele-norm-map, def:global-field, thm:finite-ext-global, thm:finite-artin,
+  thm:norm-group-open, def:idele-galois-action, def:idele-class-transition, def:adele-map, def:local-reciprocity,
+  def:abstract-rec, def:units-layer-bridge}
+\leanok
 The norm groups $N_{L/K}C_L$ ($L/K$ finite separable) are exactly the open subgroups of finite index of
 $C_K$; $L\mapsto N_{L/K}C_L$ is an inclusion-reversing bijection from finite abelian extensions inside $\Ksep$
-onto them (\texttt{normGroupOrderIso}). (NSW (8.1.24); proof not in NSW.)
+onto them (\texttt{normGroupOrderIso}). (NSW (8.1.24); proof not in NSW.) On the way, in Lean, for finite
+Galois extensions of $K$:
+\begin{itemize}
+\item \texttt{map\_galoisRestrictHom\_normResidueMulEquiv}: finite reciprocity in towers, for
+  $K\subseteq E\subseteq E'$ the symbol $(x,E/K)$ of $x\in C_K$ is the image of $(x,E'/K)$ under
+  $\Gal(E'/K)^{\ab}\to\Gal(E/K)^{\ab}$ (NSW (3.1.8), Remark~5, for the global class formation of (8.1.22));
+  with \texttt{galoisMap\_map\_intHomOfInvariant}: the inflation of a cup class $a\cup y$ of id\`ele
+  classes is $a\cup\inf(y)$;
+\item for $F\subseteq M$ abelian over $K$, $x\in N_{F/K}C_F$ iff $(x,M/K)$ lies in the image of
+  $\Gal(M/F)$ in $\Gal(M/K)^{\ab}$ (\texttt{mem\_range\_norm\_iff\_normResidueMulEquiv\_mem});
+\item \texttt{exists\_range\_norm\_eq\_of\_range\_norm\_le}: every subgroup of $C_K$ containing
+  $N_{M/K}C_M$ is the norm group of an abelian subextension of $M$;
+\item \texttt{le\_of\_range\_norm\_le}, \texttt{range\_norm\_le\_range\_norm\_iff}: for $L_1,L_2$ abelian
+  over $K$, inside $M$, resp.\ inside $\Ksep$, $N_{L_2/K}C_{L_2}\subseteq N_{L_1/K}C_{L_1}$ implies,
+  resp.\ is equivalent to, $L_1\subseteq L_2$;
+\item \texttt{range\_norm\_eq\_of\_algEquiv}: isomorphic extensions have the same norm group.
+\end{itemize}
 \end{theorem}
 \begin{proof}
+\leanok
+\uses{thm:existence-reduction-prime, thm:existence-kummer, thm:existence-artin-schreier,
+  def:contains-norm-subgroup, thm:global-inv-inf-res, thm:idele-class-invariants, thm:second-inequality-kummer}
 An open subgroup of finite index contains a norm group $N_{L/K}C_L$; by Theorem~\ref{thm:finite-artin} the
 subgroups containing it correspond to subgroups of $\Gal(L/K)^{\ab}$, hence to abelian subextensions.
+
+In detail.
+(1) \emph{$H$ contains a norm group.} By the reduction to prime index
+(Theorem~\ref{thm:existence-reduction-prime}) it suffices that, for every finite $K'\subseteq\Ksep$, an
+open subgroup of $C_{K'}$ of prime index $p$ contains a norm subgroup
+(Definition~\ref{def:contains-norm-subgroup}), $\mu_p\subseteq K'$ being given when $p\ne\mathrm{char}K$:
+this is the Kummer step (Theorem~\ref{thm:existence-kummer}) for $p\ne\mathrm{char}K$ and the
+Artin--Schreier step (Theorem~\ref{thm:existence-artin-schreier}) for $p=\mathrm{char}K$. Passing to a
+Galois closure (Theorem~\ref{thm:norm-group-open}), $N_{M/K}C_M\subseteq H$ for a finite Galois
+$M\subseteq\Ksep$.
+
+(2) \emph{Finite reciprocity in towers.} For $K\subseteq E\subseteq E'$ finite Galois and $x\in C_K$, read
+in $C_E^{\Gal(E/K)}$ and in $C_{E'}^{\Gal(E'/K)}$ (Theorem~\ref{thm:idele-class-invariants}), the characters
+$\chi$ of $\Gal(E/K)$ separate the points of $\Gal(E/K)^{\ab}$ (Definition~\ref{def:local-reciprocity}), and
+on $\chi$ both $(x,E/K)$ and the image of $(x,E'/K)$ are $\inv_{E/K}(x\cup\delta\chi)$: by the cup-product
+formula (Theorem~\ref{thm:finite-artin}) the latter is $\inv_{E'/K}(x\cup\delta(\inf\chi))$. Here
+the connecting map commutes with inflation, $\delta(\inf\chi)=\inf(\delta\chi)$
+(Definition~\ref{def:abstract-rec}), so does the cup product with $x$,
+$x\cup\inf(\delta\chi)=\inf(x\cup\delta\chi)$ (both are \texttt{groupCohomology.map} along the restriction
+$\Gal(E'/K)\to\Gal(E/K)$ of the coefficient map $m\mapsto x^m$ into $C_{E'}$, the transition maps being
+functorial, Definition~\ref{def:idele-class-transition}) and $\inv_{E'/K}\circ\inf=\inv_{E/K}$
+(Theorem~\ref{thm:global-inv-inf-res}). This is the argument of the local functoriality of
+Theorem~\ref{thm:local-symbol-cyclotomic} for the global symbol.
+
+(3) \emph{Norm groups of abelian subextensions.} For $F\subseteq M$ abelian over $K$: $x\in N_{F/K}C_F$ iff
+$(x,F/K)=1$, iff $(x,M/K)$ maps to $1$ in $\Gal(F/K)^{\ab}$, by (2); as $\Gal(F/K)$ is abelian, the kernel
+of $\Gal(M/K)^{\ab}\to\Gal(F/K)^{\ab}$ is the image of $\Gal(M/F)$.
+
+(4) \emph{Existence.} Under $C_K/N_{M/K}C_M\cong\Gal(M/K)^{\ab}$, $H$ corresponds to a subgroup $Q$ of
+$\Gal(M/K)^{\ab}$, whose preimage $\tilde Q\le\Gal(M/K)$ contains the commutators. So $F=M^{\tilde Q}$ is
+abelian over $K$, $\Gal(M/F)=\tilde Q$ has image $Q$, and $N_{F/K}C_F=H$ by (3), $H$ containing
+$N_{M/K}C_M$. Read in $\Ksep$, $F$ keeps its norm group: isomorphic extensions have the same norm group
+(transitivity of the norm, Theorem~\ref{thm:second-inequality-kummer}).
+
+(5) \emph{Inclusions.} If $L_1\subseteq L_2$, then $N_{L_2/K}C_{L_2}\subseteq N_{L_1/K}C_{L_1}$. Conversely
+let $L_1,L_2$ be abelian with $N_{L_2/K}C_{L_2}\subseteq N_{L_1/K}C_{L_1}$, and $M=L_1L_2$. The image in
+$\Gal(M/K)^{\ab}$ of $g\in\Gal(M/L_2)$ is a symbol $(x,M/K)$ (finite reciprocity is onto); by (3)
+$x\in N_{L_2/K}C_{L_2}\subseteq N_{L_1/K}C_{L_1}$, so the image of $g$ lies in that of $\Gal(M/L_1)$, which
+contains the commutators: $g\in\Gal(M/L_1)$. So $\Gal(M/L_2)\le\Gal(M/L_1)$, and $L_1\subseteq L_2$ by the
+Galois correspondence. With (4) and Theorem~\ref{thm:norm-group-open} (norm groups are open of finite
+index), $L\mapsto N_{L/K}C_L$ is an order isomorphism onto the order dual of the open subgroups of finite
+index of $C_K$.
+
+\emph{In Lean} (task gcft-324). The functoriality (2) is a finite-level statement: CFT\_clean's abstract
+inflation square \texttt{finrec\_rec\_inflation} would need the class module $C_M^{\Gal(M/F)}$ of
+$\Gal(M/K)/\Gal(M/F)$ identified with the $\Gal(F/K)$-module $C_F$. Steps (3)--(5) are stated for
+intermediate fields of an abstract finite Galois $M/K$, with Mathlib's Galois correspondence. The
+existence theorem applies (4) to a Galois $M\subseteq\Ksep$, and then reads $F\subseteq M$ as a subfield
+of $\Ksep$ by Mathlib's \texttt{IntermediateField.lift}. The order statement reads $L_1$ and $L_2$ as
+subfields of the compositum $M=L_1L_2$ by Mathlib's \texttt{IntermediateField.restrict}. Written inline
+in the compositum, the argument of (5) costs about $150$k heartbeats, the restricted subfields
+occurring in every term; over an abstract $M$ (the lemma \texttt{le\_of\_range\_norm\_le}) it costs
+about $10$k.
+
+Deviation from the scaffold: the statement's edges to Theorems~\ref{thm:existence-reduction-prime},
+\ref{thm:existence-kummer} and~\ref{thm:existence-artin-schreier} move to the proof, the statement keeping
+the carriers of its Lean statements.
 \end{proof}
 
 \begin{theorem}[Open subgroups of $C_K^0$ have finite index]
@@ -8207,19 +8291,163 @@ the local existence theorem).
 
 \begin{definition}[The Artin map on ideals]
 \label{def:artin-map-ideals}
-\lean{NumberField.artinMapIdeal, NumberField.artinMapIdeal_prime_eq_frobenius}
-\uses{thm:idele-class-ray-class, thm:finite-artin-frobenius, def:conductor}
+\lean{NumberField.artinMapIdeal, NumberField.artinMapIdeal_prime_eq_frobenius,
+  NumberField.Modulus.isUnramifiedIn_of_congruenceSubgroup_le_range_norm,
+  LocalField.isUnramified_of_forall_addVal_eq_zero_mem_range_norm}
+\uses{thm:idele-class-ray-class, thm:finite-artin-frobenius, def:conductor, thm:finite-artin,
+  def:ray-class-group, def:congruence-subgroup, def:idele-norm-map, def:global-ramification,
+  thm:frobenius-compare, def:local-field, def:local-ramification}
+\leanok
 For $L/K$ abelian and $\mathfrak f(L/K)\mid\mathfrak m$, the composite
 $\mathrm{Cl}_\mathfrak m\cong C_K/C_K^\mathfrak m\to C_K/N_{L/K}C_L\cong\Gal(L/K)$, sending $\mathfrak p\nmid\mathfrak m$
-to $\Frob_\mathfrak p$.
+to $\Frob_\mathfrak p$. (Derived from NSW (8.1.23) and the proof of (8.3.14), which work id\`elically.) The
+middle map is induced by the identity of $C_K$, as $C_K^\mathfrak m\le C_K^{\mathfrak f(L/K)}\le N_{L/K}C_L$
+(Definition~\ref{def:conductor}).
+
+On the way:
+\begin{itemize}
+\item \texttt{Modulus.isUnramifiedIn\_of\_congruenceSubgroup\_le\_range\_norm}: if $L/K$ is abelian and
+  $C_K^\mathfrak m\le N_{L/K}C_L$, every prime $\mathfrak p\nmid\mathfrak m_f$ is unramified in $L$;
+\item \texttt{LocalField.isUnramified\_of\_forall\_addVal\_eq\_zero\_mem\_range\_norm}: a finite Galois
+  extension $E/F$ of nonarchimedean local fields with abelian Galois group in which every unit of $F$ is a
+  norm is unramified.
+\end{itemize}
+For an abelian extension, this is the statement NSW uses in the proof of (8.3.13), that the local norm
+residue symbol maps the units $U_\mathfrak p$ onto the inertia group. The first is the $\Leftarrow$ half of
+Theorem~\ref{thm:conductor-ramified} at finite places, without local--global compatibility; the second is a
+dependency-change candidate for local-cft, the converse of
+\texttt{LocalField.IsUnramified.norm\_units\_surjective}.
+\end{definition}
+\begin{proof}
+\leanok
+\uses{thm:finite-artin-local, def:idele-norm-residue, thm:decomposition-equiv-local-galois,
+  thm:decomposition-restrict, thm:isUnramified-compare, thm:sum-inv-zero-rat, thm:arch-norm-index,
+  thm:second-inequality-artin-schreier, thm:reciprocity-constant-field, def:idele-norm, def:s-ideles,
+  def:idele-class-group, def:local-reciprocity}
+(1) Local. Let $E/F$ be finite Galois with $G=\Gal(E/F)$ abelian, and suppose that every $u\in F^\times$
+with $v_F(u)=0$ is a norm. By local reciprocity (local-cft's \texttt{normResidueMulEquiv}, NSW (7.2.3)),
+and as $G$ is abelian (Theorem~\ref{thm:arch-norm-index}),
+\[[F^\times:N_{E/F}E^\times]=\#G^{\ab}=\#G=[E:F]=ef.\]
+The norm group contains the units and the norm of a uniformiser $\pi_E$ of $E$, which has valuation $f$
+(\texttt{LocalField.addVal\_norm}, Theorem~\ref{thm:second-inequality-artin-schreier}); hence it contains
+every $y\in F^\times$ with $f\mid v_F(y)$, since $y\,N_{E/F}(\pi_E)^{-k}$ is a unit when $v_F(y)=fk$. So it
+contains the kernel of $F^\times\to\Z/f\Z$, $y\mapsto v_F(y)$, and its index is at most $f$. Hence
+$ef\le f$, and $e=1$.
+
+(2) Unramifiedness. Let $C_K^\mathfrak m\le N_{L/K}C_L$, let $\mathfrak p\nmid\mathfrak m_f$, let $w$ be a
+place of $L$ over $\mathfrak p$, and let $u$ be a unit of $K_\mathfrak p$. The id\`ele $\iota_\mathfrak p u$
+($u$ at $\mathfrak p$, $1$ elsewhere) lies in $J^\mathfrak m$ and is a unit at every finite place
+(Definition~\ref{def:s-ideles}; that $v_\mathfrak p(u)=0$ means that Mathlib's valuation of $u$ is $1$:
+Theorem~\ref{thm:reciprocity-constant-field} and Definition~\ref{def:idele-norm}), so its class lies in
+$C_K^\mathfrak m$ (Theorem~\ref{thm:idele-class-ray-class}), hence in $N_{L/K}C_L$. Its global symbol is
+therefore trivial. By NSW (8.1.11) it is the local symbol $(u,L_w/K_\mathfrak p)$, mapped into $\Gal(L/K)$
+(Theorems~\ref{thm:finite-artin-local} and~\ref{thm:finite-artin-frobenius}). As $\Gal(L/K)$ is abelian and
+$\Gal(L_w/K_\mathfrak p)\to\Gal(L/K)$ is injective (Theorem~\ref{thm:decomposition-equiv-local-galois}), the
+local symbol is trivial (Theorem~\ref{thm:sum-inv-zero-rat}). It is local-cft's norm residue symbol of
+$L_w/K_\mathfrak p$ (Definition~\ref{def:idele-norm-residue}), so $u$ is a norm from $L_w$. Finally,
+$\Gal(L_w/K_\mathfrak p)$ embeds into $\Gal(L/K)$ (Theorem~\ref{thm:decomposition-restrict}), so it is
+abelian, and $L_w/K_\mathfrak p$ is unramified by (1), i.e.\ $e(w\mid\mathfrak p)=1$
+(Theorem~\ref{thm:isUnramified-compare}).
+
+(3) Frobenius. If $\mathfrak f(L/K)\mid\mathfrak m$ and $\mathfrak p\nmid\mathfrak m$, then $\mathfrak p$ is
+unramified in $L$ by (2). Under $C_K/C_K^\mathfrak m\cong\mathrm{Cl}_\mathfrak m$ the ray class of
+$\mathfrak p$ is the class of a uniformiser $\pi$ of $K_\mathfrak p$
+(Theorem~\ref{thm:idele-class-ray-class}), and the class of $\pi$ goes to $\Frob_w$
+(Theorem~\ref{thm:finite-artin-frobenius}).
+\end{proof}
+
+\begin{definition}[Relative and absolute norms of ideals (Mathlib)]
+\label{def:relnorm-mathlib}
+\lean{Ideal.relNorm, Ideal.absNorm, Ideal.exists_relNorm_eq_pow_of_isPrime, Ideal.absNorm_relNorm,
+  Ideal.relNorm_le_comap}
+\leanok
+The relative norm $N_{S/R}$ of ideals for a finite extension $S/R$ of Dedekind domains: it is
+multiplicative, the norm of a prime $\mathfrak P$ is a power of $\mathfrak P\cap R$ and is contained in
+$\mathfrak P\cap R$, and it preserves absolute norms. (Mathlib.)
 \end{definition}
 
 \begin{theorem}[Artin reciprocity for ideals]
 \label{thm:artin-reciprocity-ideals}
-\lean{NumberField.artinMapIdeal_surjective, NumberField.ker_artinMapIdeal}
-\uses{def:artin-map-ideals, thm:finite-artin}
-\texttt{artinMapIdeal} is surjective with kernel $P_{\mathfrak m,1}N_{L/K}(I_L^\mathfrak m)$.
+\lean{NumberField.artinMapIdeal_surjective, NumberField.ker_artinMapIdeal,
+  IsGlobalField.IdeleGroup.norm_ofCompletion, IsGlobalField.IdeleClassGroup.norm_ofCompletion,
+  NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup_mk,
+  NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup_ofCompletion,
+  NumberField.relNorm_eq_pow_inertiaDeg_completion,
+  NumberField.Modulus.quotientCongruenceSubgroupEquivRayClassGroup_norm_ofCompletion,
+  IsGlobalField.IdeleGroup.coe_toFractionalIdeal, NumberField.Modulus.rayIdeles_le_closure_sup}
+\uses{def:artin-map-ideals, thm:finite-artin, def:relnorm-mathlib, def:ray-class-group,
+  def:class-group-mathlib, def:conductor, def:idele-norm-map, def:idele-class-group, def:s-ideles,
+  thm:idele-class-ray-class, def:finite-place-intrinsic, thm:finite-place-local-field, def:local-field,
+  def:local-ramification}
+\leanok
+The Artin map on ideals is surjective, with kernel $P_{\mathfrak m,1}N_{L/K}(I_L^\mathfrak m)$: the
+kernel is generated by the ray classes of the relative norms $N_{L/K}(J)$ of the ideals $J$ of $\OO_L$
+with $N_{L/K}(J)$ prime to $\mathfrak m_f$. (Derived from NSW (8.1.23) and (8.3.14); the
+ideal-theoretic statement is not in NSW.)
+
+On the way: $N_{L/K}(\iota_w x)=\iota_v N_{L_w/K_v}(x)$ for $x\in L_w^\times$ and $v=w|_K$; the
+isomorphism $C_K/C_K^\mathfrak m\cong\mathrm{Cl}_\mathfrak m$ sends the class of $\alpha\in J^\mathfrak m$ to the
+ray class of its fractional ideal, and that of $\iota_\mathfrak p x$, $\mathfrak p\nmid\mathfrak m_f$, to the ray
+class of $\mathfrak p^{v_\mathfrak p(x)}$; $N_{L/K}(\mathfrak P)=\mathfrak p^{f(L_\mathfrak P/K_\mathfrak p)}$ for a prime
+$\mathfrak P$ of $\OO_L$ over $\mathfrak p$, and for $\mathfrak p\nmid\mathfrak m_f$ the class of the norm of a
+uniformiser of $L_\mathfrak P$ goes to the ray class of $N_{L/K}(\mathfrak P)$; $J^\mathfrak m$ is generated by
+the uniformisers at the primes $\mathfrak p\nmid\mathfrak m_f$ and the id\`eles of $J^\mathfrak m$ which are units
+at every finite place.
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{def:congruence-subgroup, thm:congruence-subgroups-basis, thm:idele-norm-image,
+  thm:existence-reduction-prime, thm:existence-compact, thm:s-idele-cohomology,
+  thm:almost-all-unramified, thm:isUnramified-compare, thm:second-inequality-artin-schreier,
+  thm:local-pow-index}
+(1) Surjectivity. \texttt{artinMapIdeal} is the composite of the isomorphisms
+$\mathrm{Cl}_\mathfrak m\cong C_K/C_K^\mathfrak m$ (Theorem~\ref{thm:idele-class-ray-class}) and
+$C_K/N_{L/K}C_L\cong\Gal(L/K)^{\ab}$ (Theorem~\ref{thm:finite-artin}) with the projection
+$C_K/C_K^\mathfrak m\to C_K/N_{L/K}C_L$. So it is onto, and its kernel is the image of $N_{L/K}C_L$ in
+$\mathrm{Cl}_\mathfrak m$.
+
+(2) Norms of local id\`eles. For a place $w$ of $L$ over $v$ and $x\in L_w^\times$,
+$N_{L/K}(\iota_w x)=\iota_v N_{L_w/K_v}(x)$, componentwise from
+$(N\alpha)_u=\prod_{w'\mid u}N_{L_{w'}/K_u}(\alpha_{w'})$ (Definition~\ref{def:idele-norm-map},
+Theorem~\ref{thm:idele-norm-image}). The isomorphism $C_K/C_K^\mathfrak m\cong\mathrm{Cl}_\mathfrak m$ sends
+the class of $\alpha\in J^\mathfrak m$ to the ray class of its fractional ideal, by construction; for
+$\mathfrak p\nmid\mathfrak m_f$ and $x\in K_\mathfrak p^\times$, the id\`ele $\iota_\mathfrak p x$ lies in
+$J^\mathfrak m$, and its class goes to the ray class of $\mathfrak p^{v_\mathfrak p(x)}$
+(Theorems~\ref{thm:idele-class-ray-class} and~\ref{thm:local-pow-index}).
+
+(3) Relative norms of primes. For a prime $\mathfrak P$ of $\OO_L$ over $\mathfrak p$,
+$N_{L/K}(\mathfrak P)=\mathfrak p^f$ with $f=f(L_\mathfrak P/K_\mathfrak p)$: Mathlib gives
+$N_{L/K}(\mathfrak P)=\mathfrak p^s$, and comparing absolute norms,
+\[\#(\OO_K/\mathfrak p)^s=\#(\OO_L/\mathfrak P)=\#\kappa(L_\mathfrak P)=\#\kappa(K_\mathfrak p)^f
+  =\#(\OO_K/\mathfrak p)^f,\]
+the residue fields of the completions being those of the localisations
+(Theorems~\ref{thm:isUnramified-compare} and~\ref{thm:almost-all-unramified},
+Definition~\ref{def:finite-place-intrinsic}). Hence, for $\mathfrak p\nmid\mathfrak m_f$ and a uniformiser
+$\pi$ of $L_\mathfrak P$, the class of $N_{L/K}(\iota_\mathfrak P\pi)=\iota_\mathfrak p N_{L_\mathfrak P/K_\mathfrak p}(\pi)$
+goes to the ray class of $N_{L/K}(\mathfrak P)$, as $v_\mathfrak p(N_{L_\mathfrak P/K_\mathfrak p}(\pi))=f\,v_\mathfrak P(\pi)=f$
+(\texttt{LocalField.addVal\_norm}, Theorem~\ref{thm:second-inequality-artin-schreier}).
+
+(4) The generators lie in the kernel. Let $J$ be an ideal of $\OO_L$ with $N_{L/K}(J)$ prime to
+$\mathfrak m_f$. By induction on the prime factorisation of $J$, the ray class of $N_{L/K}(J)$ is the
+image of the class of a norm: for $J=\mathfrak PJ'$, $N_{L/K}(J)=N_{L/K}(\mathfrak P)N_{L/K}(J')$, both
+factors are prime to $\mathfrak m_f$, and $\mathfrak p=\mathfrak P\cap\OO_K$ contains $N_{L/K}(\mathfrak P)$, so
+$\mathfrak p\nmid\mathfrak m_f$ and (3) applies.
+
+(5) The kernel lies in the subgroup they generate. The norm $C_L\to C_K$ is continuous
+(Theorem~\ref{thm:existence-reduction-prime}), so $N_{L/K}^{-1}(C_K^\mathfrak m)$ is open
+(Definition~\ref{def:congruence-subgroup}), hence of finite index (Theorem~\ref{thm:existence-compact}),
+and contains some $C_L^{\mathfrak m_0}$ (Theorem~\ref{thm:congruence-subgroups-basis} for $L$), hence
+$C_L^{\mathfrak m_L}$ for $\mathfrak m_L=\mathfrak m_0\cdot\mathfrak m_f\OO_L$ (Definition~\ref{def:conductor}).
+Every id\`ele class of $L$ is the class of some $\beta\in J_L^{\mathfrak m_L}$ (weak approximation,
+Theorem~\ref{thm:idele-class-ray-class}), and $\beta=\gamma u$ with
+$\gamma=\prod_\mathfrak P\pi_\mathfrak P^{v_\mathfrak P(\beta)}$ over the finitely many primes $\mathfrak P$ with
+$v_\mathfrak P(\beta)\ne0$, none of which divides $\mathfrak m_L$, and $u\in J_L^{\mathfrak m_L}$ a unit at
+every finite place: $\gamma$ and $\beta$ have the same fractional ideal
+(Definition~\ref{def:s-ideles}). The class of $u$ lies in $C_L^{\mathfrak m_L}$, and every
+$\mathfrak P\nmid\mathfrak m_L$ lies over a prime $\mathfrak p\nmid\mathfrak m_f$, with
+$N_{L/K}(\mathfrak P)=\mathfrak p^f$ prime to $\mathfrak m_f$. By (3) the ray class of $N_{L/K}\beta$ is
+$\prod_\mathfrak P[N_{L/K}(\mathfrak P)]^{v_\mathfrak P(\beta)}$.
+\end{proof}
 
 \begin{theorem}[Kronecker--Weber]
 \label{thm:kronecker-weber}

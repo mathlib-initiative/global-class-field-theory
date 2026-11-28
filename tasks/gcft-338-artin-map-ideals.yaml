@@ -1,12 +1,28 @@
 schema_version: "1"
 id: gcft-338-artin-map-ideals
 title: "Ch10 Ideal-theoretic: The Artin map on ideals Cl_𝔪 → Gal(L/K), 𝔭 ↦ Frob_𝔭"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-335-idele-class-ray-class
   - gcft-315-finite-artin-frobenius
   - gcft-336-conductor
+  - gcft-313-finite-artin
+  - gcft-331-ray-class-group
+  - gcft-333-congruence-subgroup
+  - gcft-180-idele-norm-map
+  - gcft-150-frobenius-compare
+  - gcft-314-finite-artin-local
+  - gcft-268-idele-norm-residue
+  - gcft-148-decomposition-equiv-local-galois
+  - gcft-146-decomposition-restrict
+  - gcft-149-isunramified-compare
+  - gcft-283-sum-inv-zero-rat
+  - gcft-196-arch-norm-index
+  - gcft-239-second-inequality-artin-schreier
+  - gcft-270-reciprocity-constant-field
+  - gcft-122-idele-norm
+  - gcft-127-s-ideles
 summary: >
   Fill `NumberField.artinMapIdeal` and prove `artinMapIdeal_prime_eq_frobenius`.
 description: |
@@ -91,3 +107,91 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  Worker session gcft-338 (2026-11-27; on main @ 3445860) — COMPLETE: both listed sorries are gone,
+  census 38 -> 36 (delta -2, as targeted); statements byte-identical (headers through `:=` unchanged).
+  - `NumberField.artinMapIdeal`: the sorried proof obligation of `QuotientGroup.map` (data unchanged,
+    pin taxonomy (i)) is `C_K^𝔪 ≤ C_K^𝔣 ≤ N_{L/K} C_L`: `(Modulus.congruenceSubgroup_le_of_dvd h.1 h.2).trans
+    ((congruenceSubgroup_conductor_le_range_norm K L).1.trans (Subgroup.comap_id _).ge)` — stated with
+    the exact expected type `≤ comap (MonoidHom.id _) N`: a `fun _ hx ↦ ...` term elaborated to an
+    auxiliary `_proof_5` of type `∀ x ∈ 𝔪.cs, x ∈ N`, defeq only at default transparency, which made
+    every later `rw` on `artinMapIdeal` fail ("not type-correct under the implicit transparency").
+  - `NumberField.artinMapIdeal_prime_eq_frobenius` PROVED. Route: the ray class of `P` is the class of
+    a uniformiser `π` of `K_P` (gcft-335's `quotientCongruenceSubgroupEquivRayClassGroup_uniformizer`,
+    with local-cft's `uniformizerUnit`), and `normResidueMulEquiv` sends it to `Frob_w` (gcft-315's
+    `IsGlobalField.IdeleClassGroup.normResidueMulEquiv_uniformizer`) — which needs `P` UNRAMIFIED in
+    `L`, a hypothesis the blueprint sketch left implicit (`thm:conductor-ramified`, gcft-337, is open
+    and not in this task's closure). So two new sorry-free anchored helpers directly above the theorem
+    (`-- blueprint: def:artin-map-ideals`, in the node's `\lean{}`):
+    * `LocalField.isUnramified_of_forall_addVal_eq_zero_mem_range_norm` (local): for `E / F` finite
+      Galois with `IsMulCommutative Gal(E/F)`, if every `u` with `v_F(u) = 0` is a norm, `E / F` is
+      unramified — by counting: `[Fˣ : N] = #Gal(E/F)ᵃᵇ = [E : F] = e f` (local-cft's
+      `normResidueMulEquiv`, in-repo `Group.Abelianization.equivOfIsMulCommutative`), `N` contains the
+      units and `N(π_E)` of valuation `f` (in-repo `LocalField.addVal_norm`), hence the kernel of
+      `Fˣ → ℤ/fℤ`, so `[Fˣ : N] ≤ f` and `e = 1`. The converse of local-cft's
+      `IsUnramified.norm_units_surjective`; local-cft dependency-change CANDIDATE, no proposal filed
+      (nothing sorried on it, not blocking), recorded as `dashboard/upstream-suggestions.md` **S87**
+      (row-only, no Mathlib half).
+    * `NumberField.Modulus.isUnramifiedIn_of_congruenceSubgroup_le_range_norm` (global): `L / K`
+      abelian, `C_K^𝔪 ≤ N_{L/K} C_L`, `P ∤ 𝔪_f` ⇒ `(P.toFinitePlace K).IsUnramifiedIn L`: for a unit
+      `u` of `K_P`, `ι_P u ∈ J^𝔪 ∩ J_{K,∅}` (`ofCompletion_mem_rayIdeles`, `sIdeles`), so its class lies
+      in `C_K^𝔪 ≤ N C_L` and its global symbol is `1`; by `normResidueMulEquiv_mk` +
+      `normResidueSymbol_ofCompletion` (NSW (8.1.11)) that is the local symbol mapped through the
+      injective `restrictGal` into the abelian `Gal(L/K)`, so the local symbol is `1`
+      (`Group.Abelianization.map_injective_of_injective`), i.e. `u` is a norm from `L_w`
+      (`localSymbolComap_inl_apply`); `Gal(L_w/K_P)` is abelian (`restrictDecompositionGroup_injective`)
+      and the local lemma applies (`isUnramified_completion_iff`). This is the `⇐` half of
+      `dvd_conductor_iff_isRamified` at finite places WITHOUT local–global compatibility
+      (`thm:artin-map-local`, gcft-317/318, open): only the finite reciprocity law is used. gcft-337 can
+      reuse it (it lives in ArtinMapIdeals.lean, downstream of Conductor.lean: move it, or prove the
+      other half and combine).
+    Kernel cost trap (documented in a proof comment): with the `IsGalois (w.comap K).completion
+    w.completion` instance `have`-bound in tactic mode, kernel type checking of the global helper took
+    6 s (the kernel unfolds `LocalField.normResidueMulEquiv` to compare the fvar with the inline
+    `FinitePlace.isGalois_completion K w` of `localSymbolComap_inl_apply`); with a TERM-mode `haveI`
+    (as in InvariantMap/Reciprocity.lean's `localSymbolComap_inl_eq_one_of_ramificationIdx_eq_one`)
+    117 ms. Tactic-mode `haveI` would trip `linter.style.haveILetI`; term-mode is not linted.
+  - Axioms (`#print axioms`, scratch .lake/scratch338/AMI_ax.lean): all four names (`artinMapIdeal`,
+    `artinMapIdeal_prime_eq_frobenius`, the two helpers) `[propext, Classical.choice, Quot.sound]`, no
+    sorryAx (the gateway is local-cft's since the pin bump; no pending-upstream declaration reached).
+  - Blueprint `def:artin-map-ideals`: `\lean{}` 2 -> 4 names, `\leanok` on the statement and a NEW proof
+    environment ((1) local counting, (2) unramifiedness, (3) Frobenius); statement `\uses` += thm:finite-artin,
+    def:ray-class-group, def:congruence-subgroup, def:idele-norm-map, def:global-ramification,
+    thm:frobenius-compare, def:local-field, def:local-ramification (carriers of the four types / of
+    `artinMapIdeal`'s body); proof `\uses` = {thm:finite-artin-local, def:idele-norm-residue,
+    thm:decomposition-equiv-local-galois, thm:decomposition-restrict, thm:isUnramified-compare,
+    thm:sum-inv-zero-rat, thm:arch-norm-index, thm:second-inequality-artin-schreier,
+    thm:reciprocity-constant-field, def:idele-norm, def:s-ideles, def:idele-class-group,
+    def:local-reciprocity}; `depends_on` += the owners of the new in-repo edges (gcft-313, 331, 333, 180,
+    150, 314, 268, 148, 146, 149, 283, 196, 239, 270, 122, 127 — all complete; def:global-ramification,
+    def:idele-class-group and the three local-cft nodes own no task). `blueprint_uses_walk.py --decl` on
+    the four names: every hit same-node / direct / reachable-only, 0 unreachable, 0 unanchored (the
+    walker's overall FAIL is main's standing 3 non-constant upstream names + 6 aux-cache artifacts; the
+    `--deep` walk's pairs involve no `def:artin-map-ideals` edge). PDF (scratch build of a copy):
+    104 pages, 0 undefined references, 197 overfull (= main's 197; a first draft of the proof text added
+    5, reworded away).
+  - Module docstring: Main statements + an implementation-notes paragraph (route, the unramifiedness,
+    the local-cft candidate); References += NSW (7.2.3), (8.1.11), (8.3.13).
+  - Debt: none (0 strict sites, no set_option / erw / seam, no `change`/`convert`); 0 own-module
+    warnings; `#lint in GlobalClassFieldTheory.IdealTheoretic.ArtinMapIdeals`: 0 errors in 6
+    declarations (15 linters). The two remaining sorries of the module are gcft-339's
+    (`artinMapIdeal_surjective`, `ker_artinMapIdeal`).
+  - Sync: merged main @ d067d75 (gcft-322-existence-kummer + its sync merge and ledger commits) as
+    08913df: conflicts only in the generated dashboard/SUMMARY.md and scripts/.sorry-baseline, both
+    regenerated / re-set on the merged tree after lake build (35 = main's 37 - this branch's 2);
+    Reciprocity/Existence.lean, TechDebt.md and the gcft-322 task file taken from main, content.tex
+    auto-merged (different nodes), no .lean conflict.
+  - Validation on the branch commit dfdf9a1 (main @ 3445860 + this task): `bash scripts/global-cft-gate.sh`
+    -> GLOBAL-CFT GATE PASS (census 36 <= 36, AXIOM SWEEP PASS 3362 decls / 40 sorryAx (main 3354 / 42),
+    0 own-module warnings, 34 sorry notices, 0 strict, pins OK).
+  - Validation on the merged tree 08913df (main @ d067d75 + this task): `lake build` green (11130 jobs,
+    0 own-module warnings); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 35 <= 35,
+    dashboard fresh, aggregator OK, AXIOM SWEEP PASS 3363 decls / 39 sorryAx, anchoring and naming OK,
+    0 own-module warnings, 33 sorry notices, 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py
+    --lean` OK (1843 \leanok names resolve, 1502 proved in-repo, axiom-clean); `#print axioms` of the four
+    names [propext, Classical.choice, Quot.sound]; `#lint` 0 errors in 6 declarations; PDF (scratch
+    copy) 105 pages / 0 undefined / 197 overfull.
+  - Final HEAD 00223d3 (the merged tree + the removal of an unused `open scoped ValuativeRel in` above
+    the local lemma): `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 35 <= 35,
+    dashboard fresh, AXIOM SWEEP PASS 3363 decls / 39 sorryAx, 0 own-module warnings, 33 sorry
+    notices, 0 strict, pins OK).

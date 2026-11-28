@@ -215,3 +215,53 @@ notes: |
   6 aux-cache artifacts, identical on main's content.tex); PDF 105 pages / 0 undefined / 197 overfull
   (= main's multiset); GLOBAL-CFT GATE PASS (census 36 <= 36, AXIOM SWEEP 3370 decls / 40 sorryAx,
   0 own-module warnings, 0 strict, pins OK).
+
+  Worker session 2 (2026-11-27, merge-race revision after the approval; no Lean content change, the
+  proof untouched): the gcft-318 review approved the reviewed HEAD 71f2381 (ledger commit c2bdfbc),
+  but the orchestrator's merge of c2bdfbc into main failed: main had moved to f259fb6
+  (gcft-338-artin-map-ideals: IdealTheoretic/ArtinMapIdeals.lean, an importer of this task's
+  Reciprocity/ArtinMap.lean) with conflicts in TechDebt.md, dashboard/SUMMARY.md,
+  scripts/.sorry-baseline and dashboard/upstream-suggestions.md. While this session merged, main
+  moved twice more, to 9ad08ae (gcft-324-existence: Reciprocity/Existence.lean, also an importer)
+  and to fd26c04 (gcft-339-artin-reciprocity-ideals: ArtinMapIdeals.lean again), so the in-progress
+  merges against f259fb6 and 9ad08ae were aborted unpublished and ONE merge commit takes main @
+  fd26c04 (`git rev-parse main` re-checked right before the commit).
+  - No .lean conflict, no name clash (the 2 + 7 + 8 new names of gcft-338 / gcft-324 / gcft-339 are
+    distinct from this task's 11 helpers; neither module names any of this task's 12 names);
+    Reciprocity/ArtinMap.lean byte-identical to c2bdfbc's.
+  - dashboard/SUMMARY.md, scripts/.sorry-baseline: conflicted (main 29, branch 36); regenerated /
+    re-set on the merged tree after `lake build`: 28 = 37 at d067d75 - 2 (gcft-338) - 4
+    (gcft-324) - 2 (gcft-339) - 1 (this task). The dashboard differs from main's only in the total
+    (29 -> 28) and the two Reciprocity.ArtinMap rows (2 -> 1).
+  - dashboard/upstream-suggestions.md: both sides had added an S87 row, and main an S88 row and
+    section (gcft-339's reviewer); main's S87 (gcft-338, row-only local-cft candidate) and S88 kept
+    verbatim, this task's entry renumbered S89 (row, section heading and Status record the history;
+    "S87" in commit 069f249, in Worker session 1 above and in the gcft-318 review's ledger text
+    means S89); its Part IV number M74 stands (main's Part IV ends at M73). git diff main on the
+    file: +39/-0.
+  - blueprint/src/content.tex (different nodes), ArtinMapIdeals.lean, Existence.lean,
+    annotations.json, the gcft-338 / gcft-324 / gcft-339 task files: auto-merged or one-sided, each
+    side's patch preserved exactly (sorted +/- lines checked by script, file by file).
+  - TechDebt.md: union rule (TechDebt.md Part II, "A merge race between two approved proof tasks
+    ..."), rebuilt from the two parents by script: main's gcft-339 mirror paragraph, tables and
+    proposals paragraph verbatim + a labelled worker Sync addendum; Part III = main's gcft-338,
+    gcft-324 and gcft-339 entries, then the gcft-318 review entry (whole, byte-identical to
+    c2bdfbc's), then a labelled worker merge entry (not a review) quoting the displaced gcft-318
+    mirror paragraph and its five row clauses verbatim; Part IV = main's + M74 (S-pointer patched
+    to S89, Numbering note); Part II identical on both parents. Union check PASS (insertions only
+    against main's file, +538/-0; every block of main present and in order; every block of c2bdfbc
+    present except the 4 superseded mirror blocks, which are quoted, and the 2 patched M74 blocks;
+    0 conflict markers).
+  Validation on the merged tree: `lake build` green (11130 jobs, 0 errors, 0 own-module warnings,
+  28 'declaration uses sorry' notices; ArtinMapIdeals, Existence and their importers rebuilt from
+  source against this task's module); GLOBAL-CFT GATE PASS (census 28 <= 28, dashboard fresh (28),
+  aggregator OK, AXIOM SWEEP PASS 3398 decls / 30 sorryAx = main's 3383 / 31 + 15 / -1, anchoring
+  OK, naming OK, 0 own-module warnings, 0 strict, pins OK); `#print axioms` [propext,
+  Classical.choice, Quot.sound] for artinMap_ofCompletion_infinite and its 11 helpers, gcft-315's
+  normResidueSymbol_ofCompletion, gcft-338's four names, gcft-324's nine and gcft-339's ten (36/36;
+  controls artinMap_ofCompletion and splitsCompletely_hilbertClassField_iff_isPrincipal ->
+  sorryAx); `python3 scripts/blueprint_dag_check.py` static + `--lean` OK (202 \leanok nodes =
+  main's 202, all 1874 \leanok names resolve = main's 1867 + the 7 carriers, to-prove 22, depth 9);
+  PDF 108 pages / 0 undefined / 196 overfull (= main's multiset; main 107 pages). Earlier attempts,
+  not committed: main @ f259fb6 (lake build green, census 34); main @ 9ad08ae (GLOBAL-CFT GATE
+  PASS, census 30 <= 30, AXIOM SWEEP 3390 decls / 32 sorryAx).
