@@ -120,9 +120,7 @@ theorem finite_index_image [Finite ι] {s : Set (ι → ℝ)} (hs : IsBounded s)
 
 section fintype
 
-variable [Fintype ι]
-
-variable [NeZero n]
+variable [Fintype ι] [NeZero n]
 
 /-- The volume of a box of `BoxIntegral.unitPartition`, as a real number. (Not in NSW.) -/
 -- blueprint: thm:lattice-translate-count-error
