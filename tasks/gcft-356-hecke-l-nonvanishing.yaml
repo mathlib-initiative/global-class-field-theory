@@ -184,3 +184,11 @@ notes: |
 
   Downstream: `thm:density-ray-classes` (gcft-357) can use `LSeries_one_ne_zero` and
   `tendsto_sub_one_mul_LSeries_one_nhdsGT` (the pole of `L(s, 1)`) as stated.
+
+  Validation (branch = main @ 2caa716 + gcft-356; `main` has not moved, so no merge): `lake build` green (11148
+  jobs), 0 own-module warnings, 5 anchored `declaration uses sorry` notices (Density 2, Chebotarev 3 — none in this
+  module); `python3 dashboard/generate.py` (sorries 5, strict 0); `python3 scripts/sorry_census.py --set-baseline`
+  (6 -> 5); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 5 <= 5; dashboard fresh; aggregator
+  OK; AXIOM SWEEP PASS 3788 project decls / 5 sorryAx; anchoring OK; naming lint OK; 0 own-module warnings; 0 strict
+  sites; pins OK). `blueprint_dag_check.py --lean` OK and `blueprint_uses_walk.py` (0 real unreachable) re-run on
+  the final tree.
