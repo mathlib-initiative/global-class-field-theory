@@ -378,6 +378,8 @@ theorem Place.localSymbol_neg_one_ne_one_of_isRamified {K L : Type} [Field K] [F
   -- the archimedean symbol of `-1` is trivial, so `-1 > 0` in `K_v ≅ ℝ`
   have h2 := Group.Abelianization.equivOfIsMulCommutative.injective (h1.trans (map_one _).symm)
   have h3 := (NumberField.InfinitePlace.IsRamified.normResidueMulEquiv_mk_eq_one_iff hram _).1 h2
+  -- `-1 ∈ K_vˣ`, read in `K_v` with the instances of `InfinitePlace.Completion` (definitionally:
+  -- `Place.completion (Sum.inr _)` unfolds to `InfinitePlace.Completion`), where `map_neg` applies
   have h4 : Units.val (-1 : ((Place.comap K (Sum.inr w₀ : Place L)).completion)ˣ) =
       (-1 : (w₀.comap (algebraMap K L)).Completion) :=
     rfl
