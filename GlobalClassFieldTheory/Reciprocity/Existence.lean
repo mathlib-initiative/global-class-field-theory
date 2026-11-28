@@ -10,6 +10,7 @@ public import GlobalClassFieldTheory.Reciprocity.NormGroups
 public import GlobalClassFieldTheory.SecondInequality.Basic
 
 import GlobalClassFieldTheory.FunctionField.DegreeSurjective
+import Mathlib.Topology.Algebra.Nonarchimedean.TotallyDisconnected
 
 /-!
 # The existence theorem
@@ -66,7 +67,15 @@ to subgroups of prime index `p` with `μ_p ⊆ K` (Kummer: the norm group of `K(
   `IsGlobalField.IdeleClassGroup.degree_mk` and
   `IsGlobalField.IdeleClassGroup.mem_absValueOne_iff_degree_eq_one` (`C_K^0` is the kernel of the
   degree).
-* `IsGlobalField.surjective_artinMap_of_charZero`, `IsGlobalField.injective_artinMap_of_charP`.
+* `IsGlobalField.surjective_artinMap_of_charZero`, `IsGlobalField.injective_artinMap_of_charP`:
+  NSW (8.1.25), (8.1.26), (8.2.2). On the way: `IsGlobalField.abelianizedProj_artinMap_eq_one_iff`
+  (the Artin map on a finite layer `(G_K/U)ᵃᵇ` has kernel `N_{F_U/K} C_{F_U}`),
+  `IsGlobalField.continuous_artinMap`, and for function fields
+  `IsGlobalField.IdeleGroup.nonarchimedeanGroup_of_charP` (every neighbourhood of `1` in `J_K`
+  contains an open subgroup) and `IsGlobalField.IdeleClassGroup.totallyDisconnectedSpace_of_charP`
+  (`C_K` is totally disconnected), from the general
+  `IsValuativeTopology.instNonarchimedeanGroupUnits`, `RestrictedProduct.instNonarchimedeanGroup`
+  and `QuotientGroup.instNonarchimedeanGroup`.
 
 ## Implementation notes
 
@@ -157,6 +166,23 @@ idèle classes is NSW's `deg : C_k → ℤ` (VIII §1, before (8.1.26)); `|α| =
 the local identity `|α_v|_v = q^{-v(α_v) deg v}`
 (`IsGlobalField.FinitePlace.normalizedAbs_eq_constantFieldCard_zpow`), and it makes the degree
 continuous (it is `0` on `q⁻¹ < |β| < q`) with kernel `C_K^0`.
+
+The reciprocity sequences follow NSW's proofs of (8.1.25) and (8.1.26). The Artin map is continuous
+(`continuous_artinMap`): `G_Kᵃᵇ` is homeomorphic to `lim_U (G_K/U)ᵃᵇ` (CFT_clean's cone map, a
+continuous bijection from a compact space onto a Hausdorff one, as in CFT_clean's proof of
+`rec_denseRange`), and each coordinate `C_K → (G_K/U)ᵃᵇ` is locally constant, its kernel being the
+open norm group `N_{F_U/K} C_{F_U}`. For a number field, the image of the section `ℝ_{>0} → C_K` of
+the absolute value is connected, so it dies in the totally disconnected `G_Kᵃᵇ` (NSW: "`ℝ_+ˣ` has no
+nontrivial finite quotient"), and the image of `C_K` is the compact, hence closed, image of `C_K^0`,
+which is dense. For a function field, every place is finite and `C_K` is totally disconnected, so
+the universal norms `D_K` are trivial. NSW deduces the total disconnectedness of `C_k` from that of
+`I_k` by (1.1.9)(iii); here the open subgroups of `J_K` form a basis of neighbourhoods of `1`
+(`J_K` is the restricted product of the nonarchimedean groups `K_vˣ` along the open `𝒪_vˣ`), so
+do their images in the Hausdorff quotient `C_K`, and Mathlib's
+`NonarchimedeanGroup.instTotallySeparated` applies
+(`Mathlib.Topology.Algebra.Nonarchimedean.TotallyDisconnected` is imported for it, in a proof only).
+The three general facts on nonarchimedean groups are Mathlib-shaped gaps, stated in the namespaces
+Mathlib would use and recorded in `dashboard/upstream-suggestions.md`.
 
 ## References
 
@@ -1366,16 +1392,273 @@ theorem universalNormSubgroup_eq_connectedComponent :
   · have := IsGlobalField.of_finiteDimensional K L
     exact hx _ (IdeleClassGroup.isOpen_range_norm K L) (IdeleClassGroup.finiteIndex_range_norm K L)
 
-/-- For a number field, `0 → D_K → C_K → G_Kᵃᵇ → 0` is exact: the Artin map is surjective. (NSW
-(8.1.25), (8.2.2).) -/
+open ContinuousCohomology in
+/-- **The Artin map on a finite layer**: for an open normal `U ⊴ G_K`, the image of `artinMap K x`
+in `(G_K/U)ᵃᵇ` is `1` iff `x ∈ N_{F_U/K} C_{F_U}`. That image is CFT_clean's finite-layer
+reciprocity map `ClassFieldTheory.recLayerHom` at `x` (the `U`-coordinate of the cone
+`G_Kᵃᵇ → lim_U (G_K/U)ᵃᵇ`, `ClassFieldTheory.toAbelianizedLimit_recMul`), whose kernel is the
+group `N_{G_K/U} C^U` of the norms from the layer (`ClassFieldTheory.recLayerHom_eq_zero_iff`),
+the idèlic norm group of the fixed field `F_U` (`SeparableClosure.mem_normImage_ideleClassRep_iff`).
+(NSW (8.1.23) and III §1, Remark 5 after (3.1.8): `rec` is assembled from the finite layers
+`C_k / N_{K|k} C_K ≅ G(K|k)ᵃᵇ`; the global analogue of local-cft's
+`LocalField.abelianizedProj_localReciprocityMap_eq_one_iff`.) -/
 -- blueprint: thm:artin-map-injective-mod-D
-theorem surjective_artinMap_of_charZero [CharZero K] : Function.Surjective (artinMap K) :=
-  sorry
+theorem abelianizedProj_artinMap_eq_one_iff (U : OpenNormalSubgroup Gal(SeparableClosure K/K))
+    (x : IdeleClassGroup K) :
+    profiniteAbelianization.abelianizedProj _ U (artinMap K x) = 1 ↔
+      x ∈ (IdeleClassGroup.norm K
+        (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)))).range := by
+  rw [artinMap_apply, ← profiniteAbelianization.toAbelianizedLimit_val_apply,
+    toAbelianizedLimit_recMul, recToLimit_apply_val, toMul_eq_one, recLayerHom_eq_zero_iff,
+    SeparableClosure.mem_normImage_ideleClassRep_iff, AddEquiv.apply_symm_apply, toMul_ofMul]
 
-/-- For a global function field, the Artin map `C_K → G_Kᵃᵇ` is injective. (NSW (8.1.26).) -/
+open ContinuousCohomology in
+/-- **The Artin map is continuous.** `G_Kᵃᵇ` is homeomorphic to the projective limit
+`lim_U (G_K/U)ᵃᵇ` of its finite layers over the open normal `U ⊴ G_K` (CFT_clean's cone map
+`toAbelianizedLimit`, a continuous bijection from a compact space onto a Hausdorff one), so it
+suffices that each coordinate `x ↦ (artinMap K x mod U)` is continuous. It is a homomorphism into
+a finite discrete group whose kernel is the norm group `N_{F_U/K} C_{F_U}`
+(`abelianizedProj_artinMap_eq_one_iff`), open in `C_K` (`IdeleClassGroup.isOpen_range_norm`), so
+it is locally constant. (NSW (8.1.25), (8.1.26): `( , k)` enters exact sequences of topological
+groups; the norm groups are open by NSW (8.1.24).) -/
+-- blueprint: thm:artin-map-injective-mod-D
+theorem continuous_artinMap : Continuous (artinMap K) := by
+  let G := Gal(SeparableClosure K/K)
+  -- `Gᵃᵇ ≅ lim_U (G/U)ᵃᵇ` as topological spaces
+  let h : profiniteAbelianization G ≃ₜ
+      ProfiniteGrp.limit (profiniteAbelianization.abelianizedDiagram G) :=
+    Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective _
+      ⟨profiniteAbelianization.toAbelianizedLimit_injective G,
+        profiniteAbelianization.toAbelianizedLimit_surjective G⟩)
+      (profiniteAbelianization.toAbelianizedLimit_continuous G)
+  rw [← h.comp_continuous_iff]
+  refine continuous_induced_rng.2 (continuous_pi fun U ↦ IsLocallyConstant.continuous ?_)
+  -- the `U`-coordinate is constant on the cosets of the open subgroup `N_{F_U/K} C_{F_U}`
+  have := SeparableClosure.finiteDimensional_fixedField K U.toOpenSubgroup
+  have := SeparableClosure.isGalois_fixedField K U
+  set N := (IdeleClassGroup.norm K (IntermediateField.fixedField (U : Subgroup G))).range
+  have hN : IsOpen (N : Set (IdeleClassGroup K)) := IdeleClassGroup.isOpen_range_norm K _
+  refine (IsLocallyConstant.iff_eventually_eq _).2 fun x ↦ ?_
+  filter_upwards [(hN.preimage (continuous_const_mul x⁻¹)).mem_nhds
+    (by rw [Set.mem_preimage, inv_mul_cancel]; exact N.one_mem)] with y hy
+  have hy' : profiniteAbelianization.abelianizedProj G U (artinMap K (x⁻¹ * y)) = 1 :=
+    (abelianizedProj_artinMap_eq_one_iff K U _).2 hy
+  -- the `U`-coordinate of `h (artinMap K y)` is `artinMap K y mod U`
+  have hxy : profiniteAbelianization.abelianizedProj G U (artinMap K y) =
+      profiniteAbelianization.abelianizedProj G U (artinMap K x) := by
+    rw [← mul_inv_cancel_left x y, map_mul, map_mul, hy', mul_one]
+  exact hxy
+
+open scoped NNReal in
+/-- For a number field, `0 → D_K → C_K → G_Kᵃᵇ → 0` is exact: the Artin map is surjective. (NSW
+(8.1.25), (8.2.2).)
+
+NSW's proof of (8.1.25): `C_K` and `C_K^0` have the same image under the reciprocity map, which is
+all of `G_Kᵃᵇ` since `C_K^0` is compact and the image of `C_K` is dense. The section
+`s : ℝ_{>0} → C_K` of the absolute value at an infinite place (`IdeleClassGroup.absValueSection`)
+is continuous, so `artinMap ∘ s` (`continuous_artinMap`) has connected range
+(`NNReal.instConnectedSpaceUnits`) through `1` in the totally disconnected `G_Kᵃᵇ`, hence trivial
+(NSW: "`ℝ_+ˣ` has no nontrivial finite quotient"). Every `x ∈ C_K` is `(x s(|x|)⁻¹) s(|x|)` with
+`x s(|x|)⁻¹ ∈ C_K^0` (`IdeleClassGroup.absValue_absValueSection`), so the range of the Artin map
+is the image of the compact `C_K^0` (`IdeleClassGroup.compactSpace_absValueOne`), compact, hence
+closed in the Hausdorff `G_Kᵃᵇ`; it is dense (`denseRange_artinMap`), so it is everything. The
+kernel half of the exact sequence is `artinMap_eq_one_iff` with
+`universalNormSubgroup_eq_connectedComponent` (NSW (8.2.2)). -/
+-- blueprint: thm:artin-map-injective-mod-D
+theorem surjective_artinMap_of_charZero [CharZero K] : Function.Surjective (artinMap K) := by
+  have := numberField_of_charZero K
+  let w : NumberField.InfinitePlace K := Classical.arbitrary _
+  -- `artinMap ∘ s` is trivial: its range is connected, through `1`, in the totally disconnected
+  -- `G_Kᵃᵇ`
+  have hs (r : ℝ≥0ˣ) : artinMap K (IdeleClassGroup.absValueSection K w r) = 1 :=
+    (isPreconnected_range ((continuous_artinMap K).comp
+      (map_continuous (IdeleClassGroup.absValueSection K w)))).subsingleton ⟨r, rfl⟩
+        ⟨1, by rw [Function.comp_apply, map_one, map_one]⟩
+  -- so the range of the Artin map is the image of `C_K^0`: `x = (x s(|x|)⁻¹) s(|x|)`
+  have hrange : Set.range (artinMap K) =
+      Set.range fun x : IdeleClassGroup.absValueOne K ↦ artinMap K x := by
+    refine Set.Subset.antisymm ?_ (Set.range_comp_subset_range Subtype.val (artinMap K))
+    rintro _ ⟨x, rfl⟩
+    set y := IdeleClassGroup.absValueSection K w (IdeleClassGroup.absValue K x)
+    have hy : x * y⁻¹ ∈ IdeleClassGroup.absValueOne K := by
+      rw [IdeleClassGroup.mem_absValueOne_iff, map_mul, map_inv,
+        IdeleClassGroup.absValue_absValueSection, mul_inv_cancel]
+    exact ⟨⟨_, hy⟩, (map_mul (artinMap K) x y⁻¹).trans (by rw [map_inv, hs, inv_one, mul_one])⟩
+  -- the image of the compact `C_K^0` is closed, and it is dense
+  have := IdeleClassGroup.compactSpace_absValueOne K
+  have hc : IsClosed (Set.range (artinMap K)) := by
+    rw [hrange]
+    exact (isCompact_range ((continuous_artinMap K).comp continuous_subtypeVal)).isClosed
+  rw [← Set.range_eq_univ, ← hc.closure_eq, (denseRange_artinMap K).closure_range]
+
+/-- **The units of a field with a valuative topology form a nonarchimedean group**: a neighbourhood
+of `1` in `Fˣ` (whose topology is induced by `F`, inversion being continuous) contains a ball
+`{u | v(u - 1) < γ}` (`IsValuativeTopology.hasBasis_nhds'`), and for `δ = min γ 1` the ball
+`{u | v(u - 1) < δ}` is an open subgroup, its elements having `v(u) = 1`. (Not in NSW; standard:
+for a nonarchimedean local field these are the groups of principal units of level `m`. Stated in
+the namespace Mathlib would use.) -/
+-- blueprint: thm:artin-map-injective-mod-D
+instance _root_.IsValuativeTopology.instNonarchimedeanGroupUnits {F : Type*} [Field F]
+    [ValuativeRel F] [TopologicalSpace F] [IsValuativeTopology F] : NonarchimedeanGroup Fˣ where
+  is_nonarchimedean U hU := by
+    -- `U` contains the units in a ball `{x | v(x - 1) < γ}` of `F`
+    rw [Units.isEmbedding_val₀.isInducing.nhds_eq_comap, Filter.mem_comap, Units.val_one] at hU
+    obtain ⟨s, hs, hsU⟩ := hU
+    obtain ⟨γ, hγ, hγs⟩ := (IsValuativeTopology.hasBasis_nhds' (1 : F)).mem_iff.1 hs
+    set v := ValuativeRel.valuation F
+    -- the open subgroup `{u | v(u - 1) < δ}`, `δ = min γ 1`
+    set δ := min γ 1
+    have hδ : 0 < δ := lt_min (pos_iff_ne_zero.2 hγ) zero_lt_one
+    -- an element `u` with `v(u - 1) < δ ≤ 1` has `v(u) = 1`
+    have hv1 {u : F} (hu : v (u - 1) < δ) : v u = 1 := by
+      have := v.map_add_eq_of_lt_left (hu.trans_le ((min_le_right γ 1).trans_eq (map_one v).symm))
+      rwa [add_sub_cancel, map_one] at this
+    have hopen : IsOpen {x : F | v (x - 1) < δ} := by
+      refine isOpen_iff_mem_nhds.2 fun x hx ↦ (IsValuativeTopology.hasBasis_nhds' x).mem_iff.2
+        ⟨δ, hδ.ne', fun y hy ↦ ?_⟩
+      rw [Set.mem_ofPred_eq, ← sub_add_sub_cancel y x 1]
+      exact v.map_add_lt hy hx
+    refine ⟨{ carrier := {u : Fˣ | v ((u : F) - 1) < δ}
+              mul_mem' := fun {a b} (ha : v ((a : F) - 1) < δ) (hb : v ((b : F) - 1) < δ) ↦ ?_
+              one_mem' := ?_
+              inv_mem' := fun {a} (ha : v ((a : F) - 1) < δ) ↦ ?_
+              isOpen' := hopen.preimage Units.continuous_val },
+      fun u (hu : v ((u : F) - 1) < δ) ↦ hsU (hγs (hu.trans_le (min_le_left _ _)))⟩
+    · -- `ab - 1 = a (b - 1) + (a - 1)`
+      have : ((a * b : Fˣ) : F) - 1 = a * ((b : F) - 1) + ((a : F) - 1) := by
+        rw [Units.val_mul]
+        ring
+      rw [Set.mem_ofPred_eq, this]
+      refine v.map_add_lt ?_ ha
+      rwa [map_mul, hv1 ha, one_mul]
+    · rw [Set.mem_ofPred_eq, Units.val_one, sub_self, map_zero]
+      exact hδ
+    · -- `a⁻¹ - 1 = -((a - 1) a⁻¹)`
+      have : ((a⁻¹ : Fˣ) : F) - 1 = -(((a : F) - 1) * (a⁻¹ : Fˣ)) := by
+        rw [sub_mul, Units.mul_inv, one_mul, neg_sub]
+      rwa [Set.mem_ofPred_eq, this, v.map_neg, map_mul, Units.val_inv_eq_inv_val, map_inv₀, hv1 ha,
+        inv_one, mul_one]
+
+open Filter in
+open scoped RestrictedProduct in
+/-- **A restricted product of nonarchimedean groups along open subgroups is nonarchimedean**: a
+neighbourhood of `1` in `Πʳ i, [G i, B i]` contains a box `∏_{i ∈ I} t_i × ∏_{i ∉ I} B_i` of the
+product topology of `∏_i B_i` (Mathlib's `RestrictedProduct.nhds_eq_map_structureMap`, the `B_i`
+being open), and for open subgroups `V_i ⊆ t_i` of the `G_i` the elements `x` with `x_i ∈ B_i` for
+every `i` and `x_i ∈ V_i` for `i ∈ I` form an open subgroup inside the box. (NSW (1.1.12): the
+`∏_{j ∈ J} U_j × ∏_{i ∉ J} Y_i`, `U_j` running over a basis of neighbourhoods of `1` of `X_j`, form
+a basis of neighbourhoods of `1` of `∏'(X_i, Y_i)`; for open subgroups `U_j` they are open
+subgroups. Stated in the namespace Mathlib would use.) -/
+-- blueprint: thm:artin-map-injective-mod-D
+@[to_additive /-- A restricted product of nonarchimedean additive groups along open subgroups is
+nonarchimedean. -/]
+instance _root_.RestrictedProduct.instNonarchimedeanGroup {ι : Type*} {G : ι → Type*}
+    [Π i, Group (G i)] [Π i, TopologicalSpace (G i)] [∀ i, NonarchimedeanGroup (G i)]
+    {B : Π i, Subgroup (G i)} [hB : Fact (∀ i, IsOpen (B i : Set (G i)))] :
+    NonarchimedeanGroup (Πʳ i, [G i, B i]) where
+  is_nonarchimedean U hU := by
+    -- `U` contains a box `∏_{i ∈ I} t_i × ∏_{i ∉ I} B_i` of the product topology
+    have h1 : (1 : Πʳ i, [G i, B i]) = RestrictedProduct.structureMap G
+        (fun i ↦ (B i : Set (G i))) cofinite (fun i ↦ ⟨1, (B i).one_mem⟩) := rfl
+    rw [h1, RestrictedProduct.nhds_eq_map_structureMap hB.out, Filter.mem_map, nhds_pi,
+      Filter.mem_pi'] at hU
+    obtain ⟨I, t, ht, hIt⟩ := hU
+    -- open subgroups `V_i ⊆ t_i` of the factors
+    have hV (i : ι) : ∃ V : OpenSubgroup (G i), (V : Set (G i)) ⊆ Subtype.val '' t i :=
+      NonarchimedeanGroup.is_nonarchimedean _
+        ((hB.out i).isOpenEmbedding_subtypeVal.image_mem_nhds.2 (ht i))
+    choose V hV using hV
+    -- the subgroup of the `x` with `x_i ∈ B_i` for every `i` and `x_i ∈ V_i` for `i ∈ I`
+    let W : Subgroup (Πʳ i, [G i, B i]) :=
+      (⨅ i, (B i).comap (RestrictedProduct.evalMonoidHom G i)) ⊓
+        ⨅ i ∈ I, (V i : Subgroup (G i)).comap (RestrictedProduct.evalMonoidHom G i)
+    have hW : IsOpen (W : Set (Πʳ i, [G i, B i])) := by
+      simp only [W, Subgroup.coe_inf, Subgroup.coe_iInf, Subgroup.coe_comap]
+      refine IsOpen.inter ?_ (isOpen_biInter_finset fun i _ ↦
+        (V i).isOpen.preimage (RestrictedProduct.continuous_eval i))
+      have : (⋂ i, RestrictedProduct.evalMonoidHom G i ⁻¹' (B i : Set (G i))) =
+          {f : Πʳ i, [G i, B i] | ∀ i, f.val i ∈ (B i : Set (G i))} := by
+        ext f
+        simp only [Set.mem_iInter, Set.mem_preimage, Set.mem_ofPred_eq]
+        rfl
+      rw [this]
+      exact RestrictedProduct.isOpen_forall_mem hB.out
+    refine ⟨⟨W, hW⟩, fun x hx ↦ ?_⟩
+    obtain ⟨hx₁, hx₂⟩ := Subgroup.mem_inf.1 hx
+    -- `x` is the image of the family of its components, which lies in the box
+    let y : Π i, (B i : Set (G i)) := fun i ↦ ⟨x i, Subgroup.mem_iInf.1 hx₁ i⟩
+    have hy : y ∈ (I : Set ι).pi t := fun i hi ↦ by
+      obtain ⟨z, hz, hzx⟩ := hV i (Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hx₂ i) hi)
+      exact (Subtype.ext hzx.symm : y i = z) ▸ hz
+    exact hIt hy
+
+/-- **A quotient of a nonarchimedean group is nonarchimedean**: the quotient map `G → G ⧸ N` is
+continuous and open, so a neighbourhood of `1` in `G ⧸ N` contains the image of an open subgroup
+of `G`, an open subgroup of `G ⧸ N`. (Not in NSW; standard. Stated in the namespace Mathlib would
+use.) -/
+-- blueprint: thm:artin-map-injective-mod-D
+@[to_additive /-- A quotient of a nonarchimedean additive group is nonarchimedean. -/]
+instance _root_.QuotientGroup.instNonarchimedeanGroup {G : Type*} [Group G] [TopologicalSpace G]
+    [NonarchimedeanGroup G] (N : Subgroup G) [N.Normal] : NonarchimedeanGroup (G ⧸ N) where
+  is_nonarchimedean U hU := by
+    obtain ⟨V, hV⟩ := NonarchimedeanGroup.is_nonarchimedean _
+      (QuotientGroup.continuous_mk.continuousAt.preimage_mem_nhds (QuotientGroup.mk_one N ▸ hU))
+    exact ⟨⟨(V : Subgroup G).map (QuotientGroup.mk' N), QuotientGroup.isOpenMap_coe _ V.isOpen⟩,
+      Set.image_subset_iff.2 hV⟩
+
+omit [IsGlobalField K] in
+/-- **The idèle group of a global function field is a nonarchimedean group**: every neighbourhood
+of `1` in `J_K` contains an open subgroup. All places of `K` are finite
+(`NumberField.InfinitePlace.isEmpty_of_charP`), where `K_vˣ` is nonarchimedean
+(`IsValuativeTopology.instNonarchimedeanGroupUnits`), and `J_K` is the restricted product of the
+`K_vˣ` along the open subgroups `𝒪_vˣ` (`IdeleGroup.homeomorphRestrictedProduct`), nonarchimedean
+by `RestrictedProduct.instNonarchimedeanGroup`. (NSW VIII §1, before (8.1.26): for a function
+field `I_k` is totally disconnected.) -/
+-- blueprint: thm:artin-map-injective-mod-D
+theorem IdeleGroup.nonarchimedeanGroup_of_charP (p : ℕ) [Fact p.Prime] [CharP K p] :
+    NonarchimedeanGroup (IdeleGroup K) := by
+  have := NumberField.InfinitePlace.isEmpty_of_charP K p
+  -- every place is finite, where `K_vˣ` is nonarchimedean
+  have (v : Place K) : NonarchimedeanGroup (v.completion)ˣ := by
+    rcases v with v | w
+    · exact (inferInstance : NonarchimedeanGroup (v.completion)ˣ)
+    · exact isEmptyElim w
+  have : Fact (∀ v : Place K,
+      IsOpen ((Submonoid.ofClass v.integers).units : Set (v.completion)ˣ)) :=
+    ⟨fun v ↦ Submonoid.isOpen_units (Place.isOpen_integers.out v)⟩
+  exact NonarchimedeanGroup.nonarchimedean_of_emb
+    (IdeleGroup.homeomorphRestrictedProduct K).symm.toMulEquiv.toMonoidHom
+    (IdeleGroup.homeomorphRestrictedProduct K).symm.isOpenEmbedding
+
+/-- **The idèle class group of a global function field is totally disconnected**: `J_K`, hence its
+quotient `C_K = J_K / Kˣ`, is a nonarchimedean group (`IdeleGroup.nonarchimedeanGroup_of_charP`,
+`QuotientGroup.instNonarchimedeanGroup`), and `C_K` is Hausdorff (`IdeleClassGroup.instT2Space`),
+so it is totally separated (Mathlib's `NonarchimedeanGroup.instTotallySeparated`). (NSW VIII §1,
+before (8.1.26), and VIII §2: for a function field `I_k`, and hence `C_k`, is totally
+disconnected, so that `D_k = 1`. Deviation from NSW, which deduces the total disconnectedness of
+`C_k` from that of `I_k` by (1.1.9)(iii): the open subgroups of `I_k` form a basis of
+neighbourhoods of `1`, and so do their images in `C_k`.) -/
+-- blueprint: thm:artin-map-injective-mod-D
+theorem IdeleClassGroup.totallyDisconnectedSpace_of_charP (p : ℕ) [Fact p.Prime] [CharP K p] :
+    TotallyDisconnectedSpace (IdeleClassGroup K) :=
+  have := IdeleGroup.nonarchimedeanGroup_of_charP (K := K) p
+  inferInstance
+
+/-- For a global function field, the Artin map `C_K → G_Kᵃᵇ` is injective. (NSW (8.1.26).)
+
+NSW's proof: the kernel of the Artin map is the group of universal norms (`artinMap_eq_one_iff`,
+NSW (8.1.23)), which is the intersection of the open subgroups of finite index of `C_K` by the
+existence theorem, i.e. the connected component `D_K` of `1`
+(`universalNormSubgroup_eq_connectedComponent`, NSW (8.2.1)(ii), (iii)), and `D_K = 1` as `C_K`
+is totally disconnected (`IdeleClassGroup.totallyDisconnectedSpace_of_charP`). -/
 -- blueprint: thm:artin-map-injective-mod-D
 theorem injective_artinMap_of_charP (p : ℕ) [Fact p.Prime] [CharP K p] :
-    Function.Injective (artinMap K) :=
-  sorry
+    Function.Injective (artinMap K) := by
+  have := IdeleClassGroup.totallyDisconnectedSpace_of_charP K p
+  refine (injective_iff_map_eq_one (artinMap K)).2 fun x hx ↦ ?_
+  have h : x ∈ connectedComponent (1 : IdeleClassGroup K) := by
+    rw [← universalNormSubgroup_eq_connectedComponent]
+    exact (artinMap_eq_one_iff K x).1 hx
+  rwa [connectedComponent_eq_singleton, Set.mem_singleton_iff] at h
 
 end IsGlobalField

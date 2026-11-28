@@ -7062,11 +7062,19 @@ and $C$ is one for $\GK$ (Definition~\ref{def:global-formation-module}). In Lean
   TateCohomology.IsClassModule, TateCohomology.IsFundamentalClass, TateCohomology.hOneQModZIsoHom,
   TateCohomology.hTwoZIsoHOneQModZ, TateCohomology.QZMod, TateCohomology.tateCohomologyResTopIso,
   TateCohomology.hTwoZIsoHOneQModZ_naturality, TateCohomology.hOneQModZIsoHom_naturality,
-  TateCohomology.hTwoZInduced, TateCohomology.hOneQZInduced, TateCohomology.trivialResHom}
+  TateCohomology.hTwoZInduced, TateCohomology.hOneQZInduced, TateCohomology.trivialResHom,
+  ClassFieldTheory.recLayerHom, ClassFieldTheory.recLayerHom_eq_zero_iff, ClassFieldTheory.recToLimit,
+  ClassFieldTheory.toAbelianizedLimit_recMul,
+  ContinuousCohomology.profiniteAbelianization.abelianizedDiagram,
+  ContinuousCohomology.profiniteAbelianization.abelianizedProj,
+  ContinuousCohomology.profiniteAbelianization.toAbelianizedLimit}
 \leanok
 For a formation module $C$ over profinite $G$: $\rec_G:C^G\to G^{\ab}$ with dense image and kernel the
 universal norms $N_GC=\bigcap_UN_{G/U}C^U$, the elements of $C^G$ that are norms from every finite layer
-$C^U$ (the layer norm $N_{G/U}:C^U\to C^G$ and its image); for a class module of a finite group, the
+$C^U$ (the layer norm $N_{G/U}:C^U\to C^G$ and its image); $\rec_G$ is assembled from the finite-layer
+maps $\rec_{G/U}:C^G\to(G/U)^{\ab}$, with kernel $N_{G/U}C^U$, through the cone map
+$G^{\ab}\to\varprojlim_U(G/U)^{\ab}$, a continuous bijection whose $U$-coordinate is the projection
+$G^{\ab}\to(G/U)^{\ab}$; for a class module of a finite group, the
 reciprocity isomorphism $C^G/N_GC\cong G^{\ab}$;
 profinite Tate--Nakayama duality, with the degree-split topologies on its two sides; the identifications
 $H^2(G,\Z)\cong H^1(G,\QZ)\cong\Hom(G^{\ab},\QZ)$ of a finite group, natural in the group (along any
@@ -7889,22 +7897,113 @@ statement's edges to Theorems~\ref{thm:existence} and~\ref{thm:existence-compact
 statement keeping the carriers of its Lean statements.
 \end{proof}
 
+\begin{definition}[Nonarchimedean topological groups (Mathlib)]
+\label{def:nonarchimedean-group-mathlib}
+\lean{NonarchimedeanGroup, NonarchimedeanGroup.nonarchimedean_of_emb,
+  NonarchimedeanGroup.instTotallySeparated, IsValuativeTopology, IsValuativeTopology.hasBasis_nhds'}
+\leanok
+A topological group is called nonarchimedean if every neighbourhood of $1$ contains an open
+subgroup; a topological group into which a nonarchimedean group embeds openly is nonarchimedean; a
+Hausdorff nonarchimedean group is totally separated, hence totally disconnected. In a ring with a valuative
+topology the balls $\{y\mid v(y-x)<\gamma\}$, $\gamma\ne0$, form a basis of neighbourhoods of $x$.
+(Mathlib.)
+\end{definition}
+
 \begin{theorem}[The reciprocity sequences]
 \label{thm:artin-map-injective-mod-D}
-\lean{IsGlobalField.surjective_artinMap_of_charZero, IsGlobalField.injective_artinMap_of_charP}
-\uses{thm:norm-group-connected-component, thm:artin-map-dense, thm:idele-class-one-split}
+\lean{IsGlobalField.surjective_artinMap_of_charZero, IsGlobalField.injective_artinMap_of_charP,
+  IsGlobalField.abelianizedProj_artinMap_eq_one_iff, IsGlobalField.continuous_artinMap,
+  IsValuativeTopology.instNonarchimedeanGroupUnits, RestrictedProduct.instNonarchimedeanGroup,
+  QuotientGroup.instNonarchimedeanGroup, IsGlobalField.IdeleGroup.nonarchimedeanGroup_of_charP,
+  IsGlobalField.IdeleClassGroup.totallyDisconnectedSpace_of_charP}
+\uses{thm:norm-group-connected-component, thm:artin-map-dense, thm:idele-class-one-split,
+  def:nonarchimedean-group-mathlib, def:abstract-rec, def:idele-norm-map, thm:fixed-field-global}
+\leanok
 For number fields $0\to D_K\to C_K\to\GK^{\ab}\to0$ is exact (the Artin map is surjective); for function
 fields $C_K\to\GK^{\ab}$ is injective. (NSW (8.1.25), (8.1.26), (8.2.2). NSW (8.1.26) moreover identifies
 the function-field cokernel with $\Zhat/\Z$; that refinement is recorded in prose in
-Theorem~\ref{thm:ff-hilbert-class-field} and is not realised by a declaration.)
+Theorem~\ref{thm:ff-hilbert-class-field} and is not realised by a declaration.) On the way, in Lean,
+the last three being general facts stated in the namespaces Mathlib would use:
+\begin{itemize}
+\item \texttt{abelianizedProj\_artinMap\_eq\_one\_iff}: for an open normal $U\trianglelefteq\GK$, the image
+  of $\rec(x)$ in $(\GK/U)^{\ab}$ is $1$ iff $x\in N_{F_U/K}C_{F_U}$;
+\item \texttt{continuous\_artinMap}: the Artin map is continuous;
+\item \texttt{IdeleGroup.nonarchimedeanGroup\_of\_charP}: for a global function field, $J_K$ is a
+  nonarchimedean group, every neighbourhood of $1$ containing an open subgroup;
+\item \texttt{IdeleClassGroup.totallyDisconnectedSpace\_of\_charP}: for a global function field, $C_K$
+  is totally disconnected (NSW VIII~\S1 before (8.1.26), VIII~\S2);
+\item \texttt{IsValuativeTopology.instNonarchimedeanGroupUnits}: the units of a field with a valuative
+  topology form a nonarchimedean group;
+\item \texttt{RestrictedProduct.instNonarchimedeanGroup}: a restricted product of nonarchimedean groups
+  along open subgroups is nonarchimedean;
+\item \texttt{QuotientGroup.instNonarchimedeanGroup}: a quotient of a nonarchimedean group is
+  nonarchimedean.
+\end{itemize}
 \end{theorem}
 \begin{proof}
-\uses{thm:artin-map-ker, thm:idele-class-one-compact}
+\uses{thm:artin-map-ker, thm:idele-class-one-compact, thm:norm-group-open, thm:existence-compact,
+  thm:idele-topology, thm:infinite-place-global, def:artin-map, def:absolute-galois, def:idele-norm,
+  def:place, def:infinite-place}
+\leanok
 The kernel of the Artin map is the group of universal norms (Theorem~\ref{thm:artin-map-ker}), which is
 the connected component $D_K$ (Theorem~\ref{thm:norm-group-connected-component}), trivial for function
-fields. For number fields $\R_{>0}\subseteq D_K$ (it is connected), so by
-Theorem~\ref{thm:idele-class-one-split} the image of $C_K$ is the image of the compact group $C_K^0$,
-hence closed; it is dense (Theorem~\ref{thm:artin-map-dense}), so the Artin map is onto.
+fields. For number fields $\R_{>0}\subseteq D_K$ (it is connected; equivalently, its image under the
+continuous Artin map is trivial), so by Theorem~\ref{thm:idele-class-one-split} the image of $C_K$ is the
+image of the compact group $C_K^0$, hence closed; it is dense (Theorem~\ref{thm:artin-map-dense}), so the
+Artin map is onto.
+
+In detail. (1) \emph{The finite layers; continuity.} For an open normal $U\trianglelefteq\GK$, the image
+of $\rec(x)$ in $(\GK/U)^{\ab}$ is the finite-layer reciprocity map $\rec_{\GK/U}(x)$
+(Definition~\ref{def:abstract-rec}), whose kernel is $N_{\GK/U}C^U=N_{F_U/K}C_{F_U}$
+(Theorem~\ref{thm:artin-map-ker}). The cone map $\GK^{\ab}\to\varprojlim_U(\GK/U)^{\ab}$ is a continuous
+bijection from a compact space onto a Hausdorff one, hence a homeomorphism, so the Artin map is
+continuous iff every composite $C_K\to(\GK/U)^{\ab}$ is. Such a composite is a homomorphism into a finite
+discrete group whose kernel, the norm group $N_{F_U/K}C_{F_U}$, is open
+(Theorem~\ref{thm:norm-group-open}); so it is locally constant. (NSW uses the continuity tacitly: (8.1.25)
+and (8.1.26) are exact sequences of topological groups.)
+
+(2) \emph{Number fields} (NSW's proof of (8.1.25)). A global field of characteristic~$0$ is a number field
+(Theorem~\ref{thm:existence-compact}); it has an infinite place (Definition~\ref{def:infinite-place}). Let
+$s:\R_{>0}\to C_K$ be the continuous section of $\lvert\cdot\rvert$ at an infinite place
+(Theorem~\ref{thm:idele-class-one-split}). By (1), $\rec\circ s$ is continuous, and $\R_{>0}$ is connected
+(Theorem~\ref{thm:existence-compact}), so its image is a connected subset through $1$ of the totally
+disconnected group $\GK^{\ab}$ (Definition~\ref{def:abstract-rec}), i.e.\ $\rec\circ s=1$ (NSW: ``$\R_+^\times$
+has no nontrivial finite quotient''). Every $x\in C_K$ is $(x\,s(\lvert x\rvert)^{-1})\,s(\lvert x\rvert)$
+with $x\,s(\lvert x\rvert)^{-1}\in C_K^0$ (Definition~\ref{def:idele-norm}), so $\rec(C_K)=\rec(C_K^0)$,
+which is compact (Theorem~\ref{thm:idele-class-one-compact} and (1)), hence closed in the Hausdorff group
+$\GK^{\ab}$. It is dense (Theorem~\ref{thm:artin-map-dense}), so it is $\GK^{\ab}$. With the kernel
+$\bigcap_LN_{L/K}C_L=D_K$ (Theorems~\ref{thm:artin-map-ker} and~\ref{thm:norm-group-connected-component})
+this is the exact sequence of (8.2.2).
+
+(3) \emph{Function fields} (NSW's proof of (8.1.26)). All places of $K$ are finite
+(Theorem~\ref{thm:infinite-place-global}). At a finite place $v$ the group $K_v^\times$ is nonarchimedean:
+a neighbourhood of $1$ contains a ball $\{u\mid v(u-1)<\gamma\}$, and for $\gamma\le1$ this ball is an
+open subgroup, since $v(u)=1$ on it, $uu'-1=u(u'-1)+(u-1)$ and $u^{-1}-1=-(u-1)u^{-1}$. The group $J_K$
+is the restricted product of the $K_v^\times$ along the open subgroups $\OO_v^\times$
+(Theorem~\ref{thm:idele-topology}, Definition~\ref{def:place}); a neighbourhood of $1$ in $J_K$ contains
+a box $\prod_{v\in I}t_v\times\prod_{v\notin I}\OO_v^\times$ with $t_v$ a neighbourhood of $1$ in
+$\OO_v^\times$ (NSW (1.1.12)), and for open subgroups
+$V_v\subseteq t_v$ of $K_v^\times$ the id\`eles $\alpha$ with $\alpha_v\in\OO_v^\times$ everywhere and
+$\alpha_v\in V_v$ for $v\in I$ form an open subgroup inside the box: $J_K$ is nonarchimedean. So is its
+quotient $C_K$, the quotient map being open and continuous; as $C_K$ is Hausdorff
+(Theorem~\ref{thm:idele-topology}), it is totally disconnected
+(Definition~\ref{def:nonarchimedean-group-mathlib}), and $D_K=1$ (NSW VIII~\S2). The kernel of the Artin
+map is $D_K$ (Theorems~\ref{thm:artin-map-ker} and~\ref{thm:norm-group-connected-component}), so the
+Artin map is injective.
+
+Deviation from NSW, which deduces the total disconnectedness of $C_k$ from that of $I_k$ by (1.1.9)(iii)
+(for the continuous surjection $I_k\to C_k$ of locally compact groups, the closure of the image of the
+connected component of $I_k$ is that of $C_k$): the open subgroups of $J_K$ form a basis of neighbourhoods
+of $1$, and so do their images in $C_K$; this needs neither local compactness nor (1.1.9). In (2), NSW's
+``no nontrivial finite quotient'' is read as connectedness against total disconnectedness.
+
+\emph{In Lean} (task gcft-327). The homeomorphism of (1) is built as in CFT\_clean's proof of
+\texttt{rec\_denseRange}, from the compactness of $\GK^{\ab}$ and the Hausdorffness of the limit;
+continuity into the limit is continuity of every coordinate, each locally constant on the cosets of its
+open kernel. The three general facts are instances. For a function field the statement on $J_K$ is a
+theorem, not an instance, the characteristic being data; the restricted product of the $K_v^\times$ is
+carried to $J_K$ along the homeomorphism of Theorem~\ref{thm:idele-topology}, an open embedding
+(Definition~\ref{def:nonarchimedean-group-mathlib}).
 \end{proof}
 
 \begin{definition}[Global Tate--Nakayama duality]
