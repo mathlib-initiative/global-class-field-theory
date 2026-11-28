@@ -10042,6 +10042,55 @@ relations $\sum_{j<m}\zeta^{jn}=m[m\mid n]$,
 and Theorem~\ref{thm:ff-place-fibres}~(2) gives the density.
 \end{proof}
 
+\begin{theorem}[\v{C}ebotarev's twisting argument]
+\label{thm:ff-twisting}
+\lean{forall_pow_pow_eq_self_iff_dvd, forall_pow_pow_eq_pow_pow_iff_modEq, Nat.exists_forall_mul_modEq_iff,
+  Nat.dvd_mul_iff_div_gcd_dvd, IsGlobalField.FinitePlace.frobenius_apply_of_pow_pow_eq_self,
+  IsGlobalField.FinitePlace.two_le_natCard_residueField, IsGlobalField.FinitePlace.inertiaDeg_eq_mul,
+  IsGlobalField.FinitePlace.inertiaDeg_pos, IsGlobalField.FinitePlace.ramificationIdx_eq_mul,
+  IsGlobalField.FinitePlace.isUnramifiedIn_comap_of_isUnramifiedIn,
+  IsGlobalField.FinitePlace.inertiaDeg_mul_sum_rpow_neg_comap_eq, FunctionField.isBigO_finrank_mul_tsum_splits_sub,
+  FunctionField.isBigO_tsum_sub_tsum_of_finite, eq_of_isBigO_sub_mul_of_tendsto_atTop,
+  tendsto_atTop_of_isBigO_mul_sub, FunctionField.isBigO_tsum_sub_tsum_of_finiteDimensional,
+  FunctionField.isBigO_orderOf_mul_tsum_frobenius_eq_sub}
+\uses{def:global-dirichlet-density, thm:frobenius-compare, def:global-ramification, def:place-action,
+  def:idele-norm}
+\leanok
+Let $F/K$ be a finite Galois extension of global function fields of characteristic $p$ in which
+$X^{p^M}-X$ has $p^M$ roots $R$ ($M\ge1$). Then:
+\begin{enumerate}
+  \item[(1)] on $R$, $x^{p^a}=x^{p^b}$ for all $x$ iff $a\equiv b\bmod M$, and $\Frob_W(x)=x^{q_v}$ at a place $W\mid v$
+    with $v$ unramified in $F$; $e$ and $f$ are multiplicative in towers;
+  \item[(2)] (completely split places) $[F:K]\sum_{v\in\mathrm{cs}(F/K)}q_v^{-s}-\sum_Wq_W^{-s}=O(1)$ as $s\to1^+$;
+  \item[(3)] (\v{C}ebotarev over the fixed field of a twisted element) if $h\in\Gal(F/K)$ acts on $R$ as
+    $x\mapsto x^{p^c}$, no nontrivial power of $h$ fixes $R$, and $E\subseteq F$ has $\Gal(F/E)\subseteq\langle h\rangle$
+    and $[F:E]=\mathrm{ord}(h)$, then $\mathrm{ord}(h)\sum_{u:\Frob_u(F/E)=h}q_u^{-s}-\sum_uq_u^{-s}=O(1)$, the sums
+    over the places of $E$.
+\end{enumerate}
+(Step (T) of the proof of Theorem~\ref{thm:ff-chebotarev}; (2) is the relation
+$\delta_\Omega(S)=\delta_k(S\cap\mathrm{cs}(\Omega|k))[\Omega:k]$ printed after NSW (9.1.3), for $S$ all places; not in NSW
+otherwise.)
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:ff-constant-field-chebotarev, thm:ff-place-fibres, thm:ff-zeta-pole, thm:frobenius-functoriality,
+  thm:hilbert-class-field, thm:chevalley-places, thm:almost-all-unramified, def:ff-constant-extension,
+  thm:place-action-transitive, thm:decomposition-card, thm:local-degree, thm:finite-ext-global,
+  thm:ff-effective-divisors, thm:idele-class-one-compact}
+(1) With $a=Mt+r$, $x^{p^a}=x^{p^r}$ on $R$, and for $0<r<M$ the $p^M$ elements of $R$ would be roots of
+$X^{p^r}-X$; the $p^b$-th power map is injective. The difference $d=\Frob_W(x)-x^{q_v}$ lies in $\mathfrak m_W$
+(Theorem~\ref{thm:frobenius-compare}) and is again in $R$, so it is $0$ or a unit. Multiplicativity: $q_W=q_v^{f(W|v)}$
+(Theorem~\ref{thm:frobenius-functoriality}) and $ef=[F_W:K_v]$ is multiplicative (Theorem~\ref{thm:local-degree}).
+(2) At an unramified $v$ the places $W\mid v$ are conjugate, of the same local degree $f$, so the fibre has
+$[F:K]/f$ places of norm $q_v^f$; sum fibre by fibre (Theorem~\ref{thm:ff-place-fibres}); finitely many $v$ ramify.
+(3) $\Frob_u(F/E)$ acts on $R$ as $x\mapsto x^{q_u}$, $q_u=p^{k\deg u}$ for $q_E=p^k$, and $\Gal(F/E)$ acts faithfully
+on $R$: so $\Frob_u=1$ iff $M\mid k\deg u$ and $\Frob_u=h$ iff $k\deg u\equiv c\bmod M$, by (1). The places with
+$\Frob_u=1$ split completely, so by (2) and Theorem~\ref{thm:ff-constant-field-chebotarev} (for the modulus
+$M/\gcd(M,k)$), $[F:E]=M/\gcd(M,k)$; as $\mathrm{ord}(h)=M/\gcd(M,c)$, $\gcd(M,k)\mid c$, and $k\deg u\equiv
+c\bmod M$ is a residue class of $\deg u$ modulo $M/\gcd(M,k)$, of density $1/\mathrm{ord}(h)$ by
+Theorem~\ref{thm:ff-constant-field-chebotarev}.
+\end{proof}
+
 \begin{theorem}[\v{C}ebotarev for function fields]
 \label{thm:ff-chebotarev}
 \lean{FunctionField.hasDirichletDensity_frobenius_mem_conjClass}
@@ -10052,8 +10101,9 @@ covers function fields, referring to another text for the proof; not in scope of
 \end{theorem}
 \begin{proof}
 \uses{thm:ff-zeta-pole, thm:ff-effective-divisors, thm:ff-place-fibres, thm:ff-constant-field-chebotarev,
-  def:ff-constant-extension, thm:reciprocity-constant-field, thm:finite-ext-global, thm:almost-all-unramified,
-  thm:place-action-transitive, def:decomposition-group, def:global-ramification}
+  thm:ff-twisting, thm:frobenius-functoriality, def:ff-constant-extension, thm:reciprocity-constant-field,
+  thm:finite-ext-global, thm:almost-all-unramified, thm:place-action-transitive, def:decomposition-group,
+  def:global-ramification}
 Formalised up to step (C) (Theorems~\ref{thm:ff-zeta-pole}, \ref{thm:ff-place-fibres},
 \ref{thm:ff-constant-field-chebotarev}); the rest is the route. It is \v{C}ebotarev's twisting argument, with
 constant-field extensions in place of cyclotomic ones, and needs no $L$-function of a character. Let $\F_q$ be the constant field

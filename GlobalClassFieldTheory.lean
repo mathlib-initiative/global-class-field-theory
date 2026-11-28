@@ -14,6 +14,7 @@ public import GlobalClassFieldTheory.Analytic.ConstantFieldChebotarev
 public import GlobalClassFieldTheory.Analytic.Continuation
 public import GlobalClassFieldTheory.Analytic.Density
 public import GlobalClassFieldTheory.Analytic.EffectiveDivisors
+public import GlobalClassFieldTheory.Analytic.FunctionFieldChebotarev
 public import GlobalClassFieldTheory.Analytic.FunctionFieldZeta
 public import GlobalClassFieldTheory.Analytic.FundamentalConeCount
 public import GlobalClassFieldTheory.Analytic.FundamentalConeCountError
