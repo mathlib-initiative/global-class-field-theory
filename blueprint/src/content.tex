@@ -10054,7 +10054,10 @@ and Theorem~\ref{thm:ff-place-fibres}~(2) gives the density.
   tendsto_atTop_of_isBigO_mul_sub, FunctionField.isBigO_tsum_sub_tsum_of_finiteDimensional,
   FunctionField.isBigO_orderOf_mul_tsum_frobenius_eq_sub, FunctionField.tsum_two_le_inertiaDeg_le,
   FunctionField.isBigO_orderOf_mul_tsum_frobenius_eq_sub_of_twist,
-  FunctionField.summable_of_summable_sum_comap, FunctionField.isBigO_card_mul_tsum_frobenius_mem_sub}
+  FunctionField.summable_of_summable_sum_comap, FunctionField.isBigO_card_mul_tsum_frobenius_mem_sub,
+  Nat.dvd_div_gcd_of_forall_not_pow_dvd, MonoidHom.card_filter_mem_mul_card,
+  FunctionField.exists_forall_tsum_pow_dvd_le, FunctionField.tsum_union_le_and_mono,
+  nonpos_of_eventually_mul_le_of_tendsto_atTop, FunctionField.exists_forall_abs_tsum_frobenius_mem_sub_le}
 \uses{def:global-dirichlet-density, thm:frobenius-compare, def:global-ramification, def:place-action,
   def:idele-norm}
 \leanok
@@ -10072,7 +10075,12 @@ $X^{p^M}-X$ has $p^M$ roots $R$ ($M\ge1$). Then:
     $\mathrm{ord}(h)\sum_{W:\Frob_W=h}q_{W|_K}^{-s}-\sum_vq_v^{-s}=O(1)$, the first sum over the places $W$ of $F$
     over places unramified in $F$;
   \item[(5)] for a conjugation-stable set $X$ of elements $h$ as in (3),
-    $\#\Gal(F/K)\sum_{\Frob_v\in X}q_v^{-s}-\#X\sum_vq_v^{-s}=O(1)$.
+    $\#\Gal(F/K)\sum_{\Frob_v\in X}q_v^{-s}-\#X\sum_vq_v^{-s}=O(1)$;
+  \item[(6)] (\v{C}ebotarev up to $\varepsilon$) if $F\supseteq L\supseteq K$ with $L/K$ Galois of degree $G_0$,
+    $q_K=p^k$, $M=k_LG_0^J$, $\Gal(F/K)$ acting faithfully on $L$ and $R$ together and $F/L$ unramified, then for a
+    conjugacy class $C$ of $\Gal(L/K)$,
+    $\bigl|\sum_{\Frob_v\in C}q_v^{-s}-\frac{\#C}{G_0}\sum_vq_v^{-s}\bigr|\le\frac{\#\{\ell\mid G_0\}k}{2^J}
+    \sum_vq_v^{-s}+O(1)$.
 \end{enumerate}
 (Step (T) of the proof of Theorem~\ref{thm:ff-chebotarev}; (2) is the relation
 $\delta_\Omega(S)=\delta_k(S\cap\mathrm{cs}(\Omega|k))[\Omega:k]$ printed after NSW (9.1.3), for $S$ all places; not in NSW
@@ -10104,6 +10112,13 @@ $\Gal(F/E)=G_W$, hence equal. With $q_u=q_v$ and $\sum_uq_u^{-s}-\sum_vq_v^{-s}=
 (Theorem~\ref{thm:ff-zeta-pole}), (3) gives (4). (5) Summing (4) over $h\in X$ counts each place $W\mid v$ with
 weight $\mathrm{ord}(\Frob_W)=f(W|v)$, and $\sum_{W\mid v}f(W|v)=[F:K]$ at an unramified $v$; the Frobenius elements
 of the places over $v$ are conjugate (Theorem~\ref{thm:frobenius-functoriality}), so all or none lie in $X$.
+(6) The Frobenius of a place $W\mid v$ of $F$ acts on $R$ as $x\mapsto x^{p^{k\deg v}}$ and restricts to the
+Frobenius of $W|_L$ (Theorem~\ref{thm:frobenius-functoriality}); if $\ell^J\nmid k\deg v$ for the primes
+$\ell\mid G_0$, then $G_0\mid M/\gcd(M,k\deg v)$, so a power of the Frobenius fixing $R$ also fixes $L$, hence
+is trivial: the Frobenius is as in (3) (``good''). The other places have upper density
+$\le\varepsilon=\#\{\ell\mid G_0\}k/2^J$ by Theorem~\ref{thm:ff-constant-field-chebotarev}. By (5) for the good
+elements $X$ and for those $X_C$ restricting into $C$: $\#X\ge(1-\varepsilon)\#\Gal(F/K)$, and
+$\#X_C\ge\#X+\#\mathrm{res}^{-1}(C)-\#\Gal(F/K)$ with $\#\mathrm{res}^{-1}(C)/\#\Gal(F/K)=\#C/G_0$.
 \end{proof}
 
 \begin{theorem}[\v{C}ebotarev for function fields]

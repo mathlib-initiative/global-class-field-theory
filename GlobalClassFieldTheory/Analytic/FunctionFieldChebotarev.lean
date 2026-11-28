@@ -201,6 +201,33 @@ theorem Nat.dvd_div_gcd_of_forall_not_pow_dvd {G₀ k J c : ℕ} (hG₀ : 0 < G�
     rw [h0, add_zero]
     exact min_le_left _ _
 
+/-- **The preimage of a subset under a surjective homomorphism of finite groups** has
+`#Y · #ker` elements: `#ρ⁻¹(Y) · #G = #Y · #Γ` (the fibres are cosets of the kernel,
+`MonoidHom.card_fiber_eq_of_mem_range`). (Not in NSW; standard.) -/
+-- blueprint: thm:ff-twisting
+theorem MonoidHom.card_filter_mem_mul_card {Γ G : Type*} [Group Γ] [Group G] [Fintype Γ]
+    [Fintype G] [DecidableEq G] (ρ : Γ →* G) (hρ : Function.Surjective ρ) (Y : Finset G) :
+    (Finset.univ.filter fun g ↦ ρ g ∈ Y).card * Fintype.card G = Y.card * Fintype.card Γ := by
+  have hfib (y : G) : (Finset.univ.filter fun g ↦ ρ g = y).card =
+      (Finset.univ.filter fun g ↦ ρ g = 1).card :=
+    MonoidHom.card_fiber_eq_of_mem_range ρ (hρ y) (hρ 1)
+  have h1 : (Finset.univ.filter fun g ↦ ρ g ∈ Y).card =
+      Y.card * (Finset.univ.filter fun g ↦ ρ g = 1).card := by
+    rw [Finset.card_eq_sum_card_fiberwise (f := ρ) (s := Finset.univ.filter fun g ↦ ρ g ∈ Y)
+      (t := Y) fun g hg ↦ Finset.mem_coe.2 (Finset.mem_filter.1 (Finset.mem_coe.1 hg)).2]
+    rw [Finset.sum_congr rfl fun y hy ↦ ?_, Finset.sum_const, smul_eq_mul]
+    rw [← hfib y, Finset.filter_filter]
+    congr 1
+    ext g
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    exact ⟨fun h ↦ h.2, fun h ↦ ⟨h ▸ hy, h⟩⟩
+  have h2 : Fintype.card Γ = Fintype.card G * (Finset.univ.filter fun g ↦ ρ g = 1).card := by
+    rw [← Finset.card_univ, Finset.card_eq_sum_card_fiberwise (f := ρ) (s := Finset.univ)
+      (t := Finset.univ) fun g _ ↦ Finset.mem_coe.2 (Finset.mem_univ _)]
+    rw [Finset.sum_congr rfl fun y _ ↦ hfib y, Finset.sum_const, smul_eq_mul, Finset.card_univ]
+  rw [h1, h2]
+  ring
+
 namespace IsGlobalField.FinitePlace
 
 variable (K : Type) {L : Type} [Field K] [Field L] [Algebra K L]
@@ -1186,5 +1213,311 @@ theorem exists_forall_tsum_pow_dvd_le (p : ℕ) [Fact p.Prime] [CharP K p] {k : 
   refine hunion.trans ((Finset.sum_le_sum hs).trans_eq ?_)
   rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
   ring
+
+/-- Monotonicity and subadditivity of the Dirichlet series of sets of places. (Not in NSW;
+bookkeeping.) -/
+-- blueprint: thm:ff-twisting
+theorem tsum_union_le_and_mono (p : ℕ) [Fact p.Prime] [CharP K p] {s : ℝ} (hs : 1 < s)
+    (S T : Set (FinitePlace K)) :
+    (∑' v : ↑(S ∪ T), (Nat.card (IsLocalRing.ResidueField v.val.val) : ℝ) ^ (-s) ≤
+      ∑' v : S, (Nat.card (IsLocalRing.ResidueField v.val.val) : ℝ) ^ (-s) +
+        ∑' v : T, (Nat.card (IsLocalRing.ResidueField v.val.val) : ℝ) ^ (-s)) ∧
+    (S ⊆ T → ∑' v : S, (Nat.card (IsLocalRing.ResidueField v.val.val) : ℝ) ^ (-s) ≤
+      ∑' v : T, (Nat.card (IsLocalRing.ResidueField v.val.val) : ℝ) ^ (-s)) := by
+  set g : FinitePlace K → ℝ := fun v ↦ (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s)
+  have hg := summable_natCard_residueField_rpow_neg (K := K) p hs
+  have hg0 (v : FinitePlace K) : 0 ≤ g v := by positivity
+  refine ⟨?_, fun hST ↦ ?_⟩
+  · rw [tsum_subtype (S ∪ T) g, tsum_subtype S g, tsum_subtype T g,
+      ← (hg.indicator S).tsum_add (hg.indicator T)]
+    refine (hg.indicator _).tsum_le_tsum (fun v ↦ ?_) ((hg.indicator S).add (hg.indicator T))
+    by_cases hS : v ∈ S
+    · rw [Set.indicator_of_mem (Or.inl hS), Set.indicator_of_mem hS]
+      linarith [Set.indicator_nonneg (fun v _ ↦ hg0 v) (s := T) v]
+    · by_cases hT : v ∈ T
+      · rw [Set.indicator_of_mem (Or.inr hT), Set.indicator_of_mem hT,
+          Set.indicator_of_notMem hS, zero_add]
+      · rw [Set.indicator_of_notMem (fun h ↦ (Set.mem_union v S T).1 h |>.elim hS hT),
+          Set.indicator_of_notMem hS,
+          Set.indicator_of_notMem hT, add_zero]
+  · rw [tsum_subtype S g, tsum_subtype T g]
+    exact (hg.indicator _).tsum_le_tsum
+      (fun v ↦ Set.indicator_le_indicator_of_subset hST hg0 v) (hg.indicator _)
+
+/-- If `a X(s) ≤ C` eventually as `s → 1⁺` and `X(s) → ∞`, then `a ≤ 0`. (Not in NSW;
+bookkeeping.) -/
+-- blueprint: thm:ff-twisting
+theorem _root_.nonpos_of_eventually_mul_le_of_tendsto_atTop {a C : ℝ} {X : ℝ → ℝ}
+    (hX : Tendsto X (𝓝[>] 1) atTop) (h : ∀ᶠ s in 𝓝[>] 1, a * X s ≤ C) : a ≤ 0 := by
+  by_contra ha
+  rw [not_le] at ha
+  obtain ⟨s, hs1, hs2⟩ := (h.and (hX.eventually_gt_atTop (max (C / a) 0))).exists
+  have hX0 : 0 < X s := lt_of_le_of_lt (le_max_right _ _) hs2
+  have hs3 : C / a < X s := lt_of_le_of_lt (le_max_left _ _) hs2
+  rw [div_lt_iff₀ ha] at hs3
+  linarith
+
+/-- **Čebotarev up to `ε`, from a constant-field twist.** Let `L / K` be a finite Galois extension
+of global function fields of characteristic `p`, `q_K = p ^ k`, `G₀ = [L : K]`, and `F ⊇ L` finite
+Galois over `K`, in which `X ^ (p ^ M) - X` has `p ^ M` roots `R` for `M = k_L G₀ ^ J`, with
+`Gal(F/K)` acting faithfully on `L` and `R` together and every place unramified in `L` unramified in
+`F`. Then for the conjugacy class `C` of `Gal(L/K)`,
+`|∑_{Frob_v ∈ C} q_v^{-s} - (#C / G₀) ∑_v q_v^{-s}| ≤ (#{ℓ ∣ G₀} k / 2 ^ J) ∑_v q_v^{-s} + O(1)`.
+
+The Frobenius `h = Frob_W(F/K)` of a place `W ∣ v` acts on `R` as `x ↦ x ^ p ^ (k deg v)`
+(`FinitePlace.frobenius_apply_of_pow_pow_eq_self`) and restricts to `Frob_{W|_L}(L/K)`
+(`FinitePlace.restrictNormalHom_frobenius`); if `ℓ ^ J ∤ k deg v` for the primes `ℓ ∣ G₀`, then
+no nontrivial power of `h` fixes `R` (`Nat.dvd_div_gcd_of_forall_not_pow_dvd`, faithfulness). So
+with `X` the set of such elements of `Gal(F/K)` ("good") and `X_C` those restricting into `C`, the
+twisting argument (`isBigO_card_mul_tsum_frobenius_mem_sub`) gives the densities `#X_C / #Gal(F/K)`
+and `#X / #Gal(F/K)` up to the places of highly divisible degree, of upper density
+`≤ ε = #{ℓ ∣ G₀} k / 2 ^ J` (`exists_forall_tsum_pow_dvd_le`). Hence `#X / #Gal(F/K) ≥ 1 - ε`, and
+`#X_C ≥ #X + #res⁻¹(C) - #Gal(F/K)` with `#res⁻¹(C) / #Gal(F/K) = #C / G₀`
+(`MonoidHom.card_filter_mem_mul_card`). (Proof of NSW (9.1.3) for function fields; not in NSW.) -/
+-- blueprint: thm:ff-twisting
+theorem exists_forall_abs_tsum_frobenius_mem_sub_le (p : ℕ) [Fact p.Prime] [CharP K p]
+    {L F : Type} [Field L] [Field F] [Algebra K L] [Algebra L F] [Algebra K F]
+    [IsScalarTower K L F] [IsGlobalField L] [IsGlobalField F] [FiniteDimensional K L]
+    [IsGalois K L] [FiniteDimensional K F] [IsGalois K F]
+    {k kL J : ℕ} (hk : constantFieldCard K = p ^ k) (hk0 : 0 < k) (hkL : 0 < kL) (hJ : 0 < J)
+    (hR : Nat.card {x : F // x ^ p ^ (kL * Module.finrank K L ^ J) = x} =
+      p ^ (kL * Module.finrank K L ^ J))
+    (hfaith : ∀ σ : Gal(F/K), (∀ x : L, σ (algebraMap L F x) = algebraMap L F x) →
+      (∀ x : F, x ^ p ^ (kL * Module.finrank K L ^ J) = x → σ x = x) → σ = 1)
+    (hunr : ∀ v : FinitePlace K, v.IsUnramifiedIn L → v.IsUnramifiedIn F)
+    (C : ConjClasses Gal(L/K)) :
+    ∃ C₁ : ℝ, ∀ᶠ s : ℝ in 𝓝[>] 1,
+      |∑' v : {v : FinitePlace K | v.IsUnramifiedIn L ∧
+          ∃ w : FinitePlace L, w.comap K = v ∧ w.frobenius K ∈ C.carrier},
+          (Nat.card (IsLocalRing.ResidueField v.val.val) : ℝ) ^ (-s) -
+        (Nat.card C.carrier / Module.finrank K L : ℝ) *
+          ∑' v : FinitePlace K, (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s)| ≤
+      ((Module.finrank K L).primeFactors.card * k / 2 ^ J : ℝ) *
+          ∑' v : FinitePlace K, (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s) + C₁ := by
+  classical
+  have : FiniteDimensional L F := .right K L F
+  have : IsGalois L F := IsGalois.tower_top_of_isGalois K L F
+  have : CharP F p := charP_of_injective_algebraMap (algebraMap K F).injective p
+  set G₀ := Module.finrank K L with hG₀def
+  have hG₀ : 0 < G₀ := Module.finrank_pos
+  set M := kL * G₀ ^ J with hMdef
+  have hM : 0 < M := by positivity
+  set res : Gal(F/K) →* Gal(L/K) := AlgEquiv.restrictNormalHom L
+  have hres_surj : Function.Surjective res := AlgEquiv.restrictNormalHom_surjective F
+  -- the good elements, and those restricting into `C`
+  set Good : Gal(F/K) → Prop := fun h ↦ (∃ c : ℕ, ∀ x : F, x ^ p ^ M = x → h x = x ^ p ^ c) ∧
+      ∀ j : ℕ, (∀ x : F, x ^ p ^ M = x → (h ^ j) x = x) → h ^ j = 1
+  set Xall : Finset Gal(F/K) := Finset.univ.filter Good
+  set XC : Finset Gal(F/K) := Finset.univ.filter fun h ↦ Good h ∧ res h ∈ C.carrier
+  have hRstab (γ : Gal(F/K)) (x : F) (hx : x ^ p ^ M = x) : (γ x) ^ p ^ M = γ x := by
+    rw [← map_pow, hx]
+  have hGoodConj (γ h : Gal(F/K)) (hh : Good h) : Good (γ * h * γ⁻¹) := by
+    obtain ⟨⟨c, hc⟩, hg⟩ := hh
+    refine ⟨⟨c, fun x hx ↦ ?_⟩, fun j hj ↦ ?_⟩
+    · rw [AlgEquiv.mul_apply, AlgEquiv.mul_apply, hc _ (hRstab γ⁻¹ x hx), map_pow,
+        ← AlgEquiv.mul_apply, mul_inv_cancel, AlgEquiv.one_apply]
+    · have hj' : h ^ j = 1 := hg j fun x hx ↦ by
+        have := hj (γ x) (hRstab γ x hx)
+        rw [conj_pow, AlgEquiv.mul_apply, AlgEquiv.mul_apply, ← AlgEquiv.mul_apply γ⁻¹ γ,
+          inv_mul_cancel, AlgEquiv.one_apply] at this
+        exact γ.injective this
+      rw [conj_pow, hj', mul_one, mul_inv_cancel]
+  have hCconj (γ h : Gal(F/K)) (hh : res h ∈ C.carrier) : res (γ * h * γ⁻¹) ∈ C.carrier := by
+    rw [ConjClasses.mem_carrier_iff_mk_eq] at hh ⊢
+    rw [← hh, ConjClasses.mk_eq_mk_iff_isConj, map_mul, map_mul, map_inv]
+    exact (isConj_iff.2 ⟨res γ, rfl⟩).symm
+  have hT2C := isBigO_card_mul_tsum_frobenius_mem_sub p hM hR XC
+    (fun γ σ hσ ↦ by
+      rw [Finset.mem_filter] at hσ ⊢
+      exact ⟨Finset.mem_univ _, hGoodConj γ σ hσ.2.1, hCconj γ σ hσ.2.2⟩)
+    (fun h hh ↦ (Finset.mem_filter.1 hh).2.1)
+  have hT2all := isBigO_card_mul_tsum_frobenius_mem_sub p hM hR Xall
+    (fun γ σ hσ ↦ by
+      rw [Finset.mem_filter] at hσ ⊢
+      exact ⟨Finset.mem_univ _, hGoodConj γ σ hσ.2⟩)
+    (fun h hh ↦ (Finset.mem_filter.1 hh).2)
+  obtain ⟨CB, hCB⟩ := exists_forall_tsum_pow_dvd_le (K := K) p hk0 (G₀ := G₀) (J := J)
+  -- the Frobenius elements of `F`
+  have hunrL (v : FinitePlace K) (hv : v.IsUnramifiedIn F) : v.IsUnramifiedIn L := by
+    intro w hw
+    obtain ⟨W, hW⟩ := FinitePlace.exists_comap_eq (L := F) w
+    have hWv : W.comap K = v := by rw [← FinitePlace.comap_comap K (M := L) W, hW, hw]
+    have := (FinitePlace.isUnramifiedIn_comap_of_isUnramifiedIn K (E := L) W (hWv ▸ hv)).2
+    rwa [hW] at this
+  have hFrob (W : FinitePlace F) (hv : (W.comap K).IsUnramifiedIn L) :
+      res (W.frobenius K) = (W.comap L).frobenius K ∧
+      ((∀ ℓ ∈ G₀.primeFactors, ¬ ℓ ^ J ∣ k * (W.comap K).degree) → Good (W.frobenius K)) := by
+    have hvF := hunr _ hv
+    set c := k * (W.comap K).degree
+    have hc (x : F) (hx : x ^ p ^ M = x) : W.frobenius K x = x ^ p ^ c := by
+      rw [FinitePlace.frobenius_apply_of_pow_pow_eq_self K p W hvF hM hx,
+        FinitePlace.natCard_residueField_eq_pow_degree K p, hk, ← pow_mul]
+    have hres : res (W.frobenius K) = (W.comap L).frobenius K :=
+      FinitePlace.restrictNormalHom_frobenius K W hvF hv
+    have hcj (j : ℕ) (x : F) (hx : x ^ p ^ M = x) : (W.frobenius K ^ j) x = x ^ p ^ (c * j) := by
+      induction j generalizing x with
+      | zero => simp
+      | succ j ih =>
+        have hx' : (x ^ p ^ c) ^ p ^ M = x ^ p ^ c := by rw [← pow_mul, mul_comm, pow_mul, hx]
+        rw [pow_succ, AlgEquiv.mul_apply, hc x hx, ih _ hx', ← pow_mul, ← pow_add, mul_add,
+          mul_one, add_comm]
+    refine ⟨hres, fun hB ↦ ⟨⟨c, hc⟩, fun j hj ↦ ?_⟩⟩
+    have hMcj : M ∣ c * j := (forall_pow_pow_eq_self_iff_dvd hM hR _).1 fun x hx ↦ by
+      rw [← hcj j x hx, hj x hx]
+    have hc0 : c ≠ 0 := Nat.mul_ne_zero hk0.ne' (FinitePlace.degree_pos K p _).ne'
+    have hG₀j : G₀ ∣ j := (Nat.dvd_div_gcd_of_forall_not_pow_dvd hG₀ hkL hJ hc0 hB).trans
+      ((Nat.dvd_mul_iff_div_gcd_dvd hM j).1 hMcj)
+    have hresj : res (W.frobenius K ^ j) = 1 := by
+      rw [map_pow]
+      refine orderOf_dvd_iff_pow_eq_one.1 ((orderOf_dvd_natCard _).trans ?_)
+      rw [IsGalois.card_aut_eq_finrank]
+      exact hG₀j
+    refine hfaith _ (fun x ↦ ?_) hj
+    have h1 := AlgEquiv.restrictNormal_commutes (W.frobenius K ^ j) L x
+    have h2 : (W.frobenius K ^ j).restrictNormal L = 1 := hresj
+    rw [h2, AlgEquiv.one_apply] at h1
+    exact h1.symm
+  -- the sets of places
+  set SC : Set (FinitePlace K) := {v | v.IsUnramifiedIn L ∧
+    ∃ w : FinitePlace L, w.comap K = v ∧ w.frobenius K ∈ C.carrier}
+  set SXC : Set (FinitePlace K) := {v | v.IsUnramifiedIn F ∧
+    ∃ W : FinitePlace F, W.comap K = v ∧ W.frobenius K ∈ XC}
+  set Sall : Set (FinitePlace K) := {v | v.IsUnramifiedIn F ∧
+    ∃ W : FinitePlace F, W.comap K = v ∧ W.frobenius K ∈ Xall}
+  set B : Set (FinitePlace K) := {v | ∃ ℓ ∈ G₀.primeFactors, ℓ ^ J ∣ k * v.degree}
+  set Ram : Set (FinitePlace K) := {v | ¬ v.IsUnramifiedIn F}
+  have hRam : Ram.Finite := FinitePlace.finite_setOf_not_isUnramifiedIn K
+  have hS1 : SXC ⊆ SC := by
+    rintro v ⟨hvF, W, hWv, hWX⟩
+    have hvL := hunrL v hvF
+    have hWvL : (W.comap K).IsUnramifiedIn L := by rw [hWv]; exact hvL
+    refine ⟨hvL, W.comap L, by rw [FinitePlace.comap_comap, hWv], ?_⟩
+    rw [← (hFrob W hWvL).1]
+    exact (Finset.mem_filter.1 hWX).2.2
+  have hS2 : SC ⊆ SXC ∪ B := by
+    rintro v ⟨hvL, w, hwv, hwC⟩
+    by_cases hB : v ∈ B
+    · exact Or.inr hB
+    · left
+      obtain ⟨W, hW⟩ := FinitePlace.exists_comap_eq (L := F) w
+      have hWv : W.comap K = v := by rw [← FinitePlace.comap_comap K (M := L) W, hW, hwv]
+      have hWvL : (W.comap K).IsUnramifiedIn L := by rw [hWv]; exact hvL
+      obtain ⟨hres, hgood⟩ := hFrob W hWvL
+      refine ⟨hunr v hvL, W, hWv, Finset.mem_filter.2 ⟨Finset.mem_univ _, hgood ?_, ?_⟩⟩
+      · intro ℓ hℓ hdvd
+        exact hB ⟨ℓ, hℓ, hWv ▸ hdvd⟩
+      · rw [hres, hW]
+        exact hwC
+  have hS3 : Set.univ ⊆ Sall ∪ (B ∪ Ram) := by
+    intro v _
+    by_cases hR' : v ∈ Ram
+    · exact Or.inr (Or.inr hR')
+    by_cases hB : v ∈ B
+    · exact Or.inr (Or.inl hB)
+    left
+    have hvF : v.IsUnramifiedIn F := not_not.1 hR'
+    obtain ⟨W, hWv⟩ := FinitePlace.exists_comap_eq (L := F) v
+    have hWvL : (W.comap K).IsUnramifiedIn L := by rw [hWv]; exact hunrL v hvF
+    refine ⟨hvF, W, hWv, Finset.mem_filter.2 ⟨Finset.mem_univ _, (hFrob W hWvL).2 ?_⟩⟩
+    intro ℓ hℓ hdvd
+    exact hB ⟨ℓ, hℓ, hWv ▸ hdvd⟩
+  -- the counting
+  have hΓc0 : 0 < Fintype.card Gal(F/K) := Fintype.card_pos
+  set Γc : ℝ := (Fintype.card Gal(F/K) : ℝ) with hΓcdef
+  have hΓc : 0 < Γc := by rw [hΓcdef]; exact_mod_cast hΓc0
+  set RC : Finset Gal(F/K) := Finset.univ.filter fun h ↦ res h ∈ C.carrier
+  have hXC_eq : XC = Xall ∩ RC := by
+    ext h
+    simp only [XC, Xall, RC, Finset.mem_filter, Finset.mem_inter, Finset.mem_univ, true_and]
+  have hcard1 : Xall.card + RC.card ≤ XC.card + Fintype.card Gal(F/K) := by
+    have h1 := Finset.card_union_add_card_inter Xall RC
+    have h2 : (Xall ∪ RC).card ≤ Fintype.card Gal(F/K) := Finset.card_le_univ _
+    rw [← hXC_eq] at h1
+    omega
+  have hcard2 : XC.card ≤ RC.card := by
+    rw [hXC_eq]
+    exact Finset.card_le_card Finset.inter_subset_right
+  have hcard3 : (RC.card : ℝ) * G₀ = Nat.card C.carrier * Γc := by
+    have h := MonoidHom.card_filter_mem_mul_card res hres_surj
+      (Finset.univ.filter fun g ↦ g ∈ C.carrier)
+    have e1 : (Finset.univ.filter fun g : Gal(F/K) ↦
+        res g ∈ Finset.univ.filter fun g ↦ g ∈ C.carrier) = RC := by
+      ext g
+      simp only [RC, Finset.mem_filter, Finset.mem_univ, true_and]
+    have e2 : (Finset.univ.filter fun g : Gal(L/K) ↦ g ∈ C.carrier).card = Nat.card C.carrier := by
+      rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+    have e3 : Fintype.card Gal(L/K) = G₀ := by
+      rw [← Nat.card_eq_fintype_card, IsGalois.card_aut_eq_finrank]
+    rw [e1, e2, e3] at h
+    rw [hΓcdef]
+    exact_mod_cast h
+  set γ : ℝ := (Nat.card C.carrier : ℝ) / G₀
+  set ε : ℝ := (G₀.primeFactors.card * k / 2 ^ J : ℝ)
+  have hG₀' : (0 : ℝ) < G₀ := by exact_mod_cast hG₀
+  have hRC : (RC.card : ℝ) / Γc = γ := by
+    rw [div_eq_div_iff hΓc.ne' hG₀'.ne', hcard3]
+  have ha_le : (XC.card : ℝ) / Γc ≤ γ := by
+    rw [← hRC]
+    exact div_le_div_of_nonneg_right (by exact_mod_cast hcard2) hΓc.le
+  have ha_ge : (Xall.card : ℝ) / Γc + γ - 1 ≤ (XC.card : ℝ) / Γc := by
+    rw [← hRC]
+    have h1 : (Xall.card : ℝ) + RC.card ≤ XC.card + Γc := by rw [hΓcdef]; exact_mod_cast hcard1
+    rw [← add_div, div_sub_one hΓc.ne', div_le_div_iff_of_pos_right hΓc]
+    linarith
+  -- the analytic estimates
+  have hP := FinitePlace.tendsto_tsum_rpow_neg_atTop (K := K) p
+  obtain ⟨D₁, hD₁⟩ := hT2C.bound
+  obtain ⟨D₂, hD₂⟩ := hT2all.bound
+  obtain ⟨D₃, hD₃⟩ := (isBigO_tsum_sub_tsum_of_finite (K := K) p (S := Ram) (T := ∅)
+    (by rw [Set.sdiff_empty]; exact hRam) (by rw [Set.empty_sdiff]; exact Set.finite_empty)).bound
+  have hNat : (Nat.card Gal(F/K) : ℝ) = Γc := by rw [Nat.card_eq_fintype_card]
+  -- the good elements have density at least `1 - ε`
+  have hb : 1 - ε - (Xall.card : ℝ) / Γc ≤ 0 := by
+    refine nonpos_of_eventually_mul_le_of_tendsto_atTop hP
+      (C := D₂ / Γc + CB + D₃) ?_
+    filter_upwards [hD₂, hCB, hD₃, self_mem_nhdsWithin] with s h2 hB' h3 (hs1 : 1 < s)
+    rw [norm_one, mul_one, Real.norm_eq_abs, hNat] at h2
+    rw [norm_one, mul_one, Real.norm_eq_abs, show (∑' v : (∅ : Set (FinitePlace K)),
+      (Nat.card (IsLocalRing.ResidueField v.val.val) : ℝ) ^ (-s)) = 0 from tsum_empty,
+      sub_zero] at h3
+    obtain ⟨hU, -⟩ := tsum_union_le_and_mono (K := K) p hs1 Sall (B ∪ Ram)
+    obtain ⟨hU', -⟩ := tsum_union_le_and_mono (K := K) p hs1 B Ram
+    obtain ⟨-, hmono⟩ := tsum_union_le_and_mono (K := K) p hs1 Set.univ (Sall ∪ (B ∪ Ram))
+    have hP' := hmono hS3
+    rw [tsum_univ (f := fun w : FinitePlace K ↦
+      (Nat.card (IsLocalRing.ResidueField w.val) : ℝ) ^ (-s))] at hP'
+    have h2' := (abs_le.1 h2).2
+    have hRam' := (abs_le.1 h3).2
+    have e : ∑' v : Sall, (Nat.card (IsLocalRing.ResidueField v.val.val) : ℝ) ^ (-s) ≤
+        ((Xall.card : ℝ) / Γc) * ∑' v : FinitePlace K,
+          (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s) + D₂ / Γc := by
+      rw [div_mul_eq_mul_div, ← add_div, le_div_iff₀ hΓc]
+      linarith
+    nlinarith
+  have ha : γ - ε ≤ (XC.card : ℝ) / Γc := by linarith
+  refine ⟨D₁ / Γc + max CB 0, ?_⟩
+  filter_upwards [hD₁, hCB, hP.eventually_ge_atTop 0, self_mem_nhdsWithin] with s h1 hB' hP0
+    (hs1 : 1 < s)
+  rw [norm_one, mul_one, Real.norm_eq_abs, hNat] at h1
+  obtain ⟨hU, -⟩ := tsum_union_le_and_mono (K := K) p hs1 SXC B
+  obtain ⟨-, hmono⟩ := tsum_union_le_and_mono (K := K) p hs1 SXC SC
+  have hlow := hmono hS1
+  obtain ⟨-, hmono'⟩ := tsum_union_le_and_mono (K := K) p hs1 SC (SXC ∪ B)
+  have hup := hmono' hS2
+  set P := ∑' v : FinitePlace K, (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s)
+  set Z := ∑' v : SXC, (Nat.card (IsLocalRing.ResidueField v.val.val) : ℝ) ^ (-s)
+  have hZ1 : Z ≤ ((XC.card : ℝ) / Γc) * P + D₁ / Γc := by
+    rw [div_mul_eq_mul_div, ← add_div, le_div_iff₀ hΓc]
+    linarith [(abs_le.1 h1).2]
+  have hZ2 : ((XC.card : ℝ) / Γc) * P - D₁ / Γc ≤ Z := by
+    rw [div_mul_eq_mul_div, ← sub_div, div_le_iff₀ hΓc]
+    linarith [(abs_le.1 h1).1]
+  have hm1 : (γ - ε) * P ≤ ((XC.card : ℝ) / Γc) * P := mul_le_mul_of_nonneg_right ha hP0
+  have hm2 : ((XC.card : ℝ) / Γc) * P ≤ γ * P := mul_le_mul_of_nonneg_right ha_le hP0
+  rw [sub_mul] at hm1
+  have hmax := le_max_left CB 0
+  have hmax' := le_max_right CB 0
+  rw [abs_le]
+  constructor <;> linarith
 
 end FunctionField
