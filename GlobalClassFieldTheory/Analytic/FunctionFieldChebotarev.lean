@@ -640,7 +640,7 @@ As `ord(h) = M / gcd(M, c)`, `gcd(M, k) ∣ c`, and `k deg u ≡ c (mod M)` is a
 theorem isBigO_orderOf_mul_tsum_frobenius_eq_sub (p : ℕ) [Fact p.Prime] [CharP K p]
     {F E : Type} [Field F] [Field E] [Algebra K F] [Algebra K E] [Algebra E F]
     [IsScalarTower K E F] [IsGlobalField E] [IsGlobalField F] [FiniteDimensional K F]
-    [FiniteDimensional K E] [FiniteDimensional E F] [IsGalois E F]
+    [FiniteDimensional E F] [IsGalois E F]
     {M : ℕ} (hM : 0 < M) (hR : Nat.card {x : F // x ^ p ^ M = x} = p ^ M)
     {h : Gal(F/K)} {c : ℕ} (hc : ∀ x : F, x ^ p ^ M = x → h x = x ^ p ^ c)
     (hgood : ∀ j : ℕ, (∀ x : F, x ^ p ^ M = x → (h ^ j) x = x) → h ^ j = 1)
