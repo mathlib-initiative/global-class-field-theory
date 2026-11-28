@@ -245,7 +245,7 @@ theorem exists_finset_index_mem_of_lipschitzOnWith {κ : Type*} [Fintype κ]
       · simpa only [μ, min_eq_left h] using h1
       · simpa only [μ, min_eq_right h] using h2
     have hc : c μ ∈ Set.Icc (0 : κ → ℝ) 1 := ⟨fun k ↦ by positivity, fun k ↦ by
-      change ((μ k : ℕ) : ℝ) / n ≤ 1
+      simp only [c, Pi.one_apply]
       rw [div_le_one hn]
       exact_mod_cast (hlt k).le⟩
     have hd : dist p (c μ) ≤ 1 / n := by
@@ -254,7 +254,7 @@ theorem exists_finset_index_mem_of_lipschitzOnWith {κ : Type*} [Fintype κ]
       have e1 : ((μ k : ℕ) : ℝ) / n ≤ p k := by rw [div_le_iff₀ hn]; linarith [hμ1 k]
       have e2 : p k ≤ ((μ k : ℕ) : ℝ) / n + 1 / n := by
         rw [← add_div, le_div_iff₀ hn]; linarith [hμ2 k]
-      change -(1 / (n : ℝ)) ≤ p k - ((μ k : ℕ) : ℝ) / n ∧ p k - ((μ k : ℕ) : ℝ) / n ≤ 1 / n
+      simp only [c]
       constructor <;> linarith [one_div_pos.mpr hn]
     have hφd : ∀ i, |n * φ p i - n * φ (c μ) i| ≤ L := fun i ↦ by
       have h := (dist_le_pi_dist (φ p) (φ (c μ)) i).trans
@@ -603,10 +603,12 @@ theorem isBigO_card_le_sub_vadd' [Nontrivial E] (β : E) {X : Set E} {F : E → 
   have : Nontrivial L := nontrivial_of_finrank_pos <| (ZLattice.rank ℝ L).symm ▸ finrank_pos
   have h := isBigO_card_le_sub_vadd'' b β hX (by rwa [hrank]) h₂ h₃ (hκ.trans hrank.symm) hφ h₄
   rw [hrank] at h
-  convert h using 3 with c
-  simp only [measureReal_def]
-  rw [volume_image_eq_volume_div_covolume' L b h₃.nullMeasurableSet, ENNReal.toReal_div,
-    ENNReal.toReal_ofReal (covolume_pos L volume).le]
+  have hvol : volume.real ((b.ofZLatticeBasis ℝ L).equivFun '' {x ∈ X | F x ≤ 1}) =
+      volume.real {x ∈ X | F x ≤ 1} / covolume L := by
+    simp only [measureReal_def]
+    rw [volume_image_eq_volume_div_covolume' L b h₃.nullMeasurableSet, ENNReal.toReal_div,
+      ENNReal.toReal_ofReal (covolume_pos L volume).le]
+  rwa [hvol] at h
 
 end InnerProductSpace
 

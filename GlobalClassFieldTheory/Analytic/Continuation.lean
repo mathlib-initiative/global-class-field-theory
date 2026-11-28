@@ -190,17 +190,19 @@ theorem partialZeta_LSeriesHasSum (𝔪 : Modulus K) (c : RayClassGroup 𝔪) {s
     rw [tsum_congr fun I ↦ by rw [show Ideal.absNorm I.val.val = n from I.prop], tsum_const]
     rfl
   have hP : partialZeta 𝔪 c s = ∑' I : S, (Ideal.absNorm I.val : ℂ) ^ (-s) := rfl
-  unfold LSeriesHasSum
-  rw [hP]
-  convert hfib using 1
-  funext n
-  rw [hconst n, LSeries.term_def]
-  split_ifs with hn
-  · subst hn
-    have : IsEmpty {I : S // Ideal.absNorm I.val = 0} := ⟨fun I ↦ hN I.val I.prop⟩
-    rw [Nat.card_of_isEmpty, zero_smul]
-  · rw [nsmul_eq_mul, Complex.cpow_neg, div_eq_mul_inv]
-    rfl
+  -- the fibre over `n` contributes the `n`-th term
+  have hterm : LSeries.term (fun n ↦ (partialZetaCoeff 𝔪 c n : ℂ)) s = fun n ↦
+      ∑' I : ((fun I : S ↦ Ideal.absNorm I.val) ⁻¹' {n}), (Ideal.absNorm I.val.val : ℂ) ^ (-s) := by
+    funext n
+    rw [hconst n, LSeries.term_def]
+    split_ifs with hn
+    · subst hn
+      have : IsEmpty {I : S // Ideal.absNorm I.val = 0} := ⟨fun I ↦ hN I.val I.prop⟩
+      rw [Nat.card_of_isEmpty, zero_smul]
+    · rw [nsmul_eq_mul, Complex.cpow_neg, div_eq_mul_inv]
+      rfl
+  rw [LSeriesHasSum, hterm, hP]
+  exact hfib
 
 /-- The partial sums of `partialZetaCoeff 𝔪 c` count the nonzero integral ideals prime to `𝔪_f`
 in the ray class `c` of norm `≤ x`. (Not in NSW.) -/
@@ -264,9 +266,12 @@ theorem RayClassCharacter.LSeriesHasSum_sum_partialZetaCoeff {𝔪 : Modulus K}
   rw [χ.LSeries_eq_sum_partialZeta hs]
   have h := LSeriesHasSum.sum (S := Finset.univ) fun c _ ↦
     (partialZeta_LSeriesHasSum 𝔪 c hs).smul (χ c : ℂ)
-  convert h using 1
-  funext n
-  simp [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+  have hfun : (fun n ↦ ∑ c : RayClassGroup 𝔪, (χ c : ℂ) * partialZetaCoeff 𝔪 c n) =
+      ∑ c : RayClassGroup 𝔪, (χ c : ℂ) • fun n ↦ (partialZetaCoeff 𝔪 c n : ℂ) := by
+    funext n
+    simp [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+  rw [hfun]
+  simpa only [smul_eq_mul] using h
 
 /-- **The partial sums of the coefficients of `L(s, χ)`.** For `χ ≠ 1`,
 `∑_{n ≤ x} a_n = ∑_c χ(c) #{𝔞 ∈ c : N𝔞 ≤ x} = O(x ^ (1 - 1 / [K : ℚ]))`: each count is
@@ -344,7 +349,7 @@ theorem RayClassCharacter.LSeries_differentiableAt_of_ne_one {𝔪 : Modulus K}
   · filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds
       (show r < s.re by linarith)] with z hz
     exact differentiableAt_id.mul ((hdiff z hz).comp z differentiableAt_id.neg)
-  · change s * mellin g (-s) = χ.LSeries s
+  · beta_reduce
     have hL := χ.LSeriesHasSum_sum_partialZetaCoeff hs
     have hO : (fun n : ℕ ↦ ∑ k ∈ Finset.Icc 1 n, a k) =O[atTop] fun n ↦ (n : ℝ) ^ r := by
       refine (hgO.comp_tendsto tendsto_natCast_atTop_atTop).congr' ?_ EventuallyEq.rfl
@@ -352,7 +357,7 @@ theorem RayClassCharacter.LSeries_differentiableAt_of_ne_one {𝔪 : Modulus K}
     rw [← hL.LSeries_eq, LSeries_eq_mul_integral a hr0 (by linarith) hL.LSeriesSummable hO]
     congr 1
     -- `∫_{(1, ∞)} g(t) t^{-s-1} dt` is the Mellin transform of `g` at `-s`
-    change ∫ t : ℝ in Set.Ioi 0, (t : ℂ) ^ (-s - 1) • g t = _
+    unfold mellin
     rw [MeasureTheory.setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi
       (Set.Ici_subset_Ioi.mpr zero_lt_one) fun t ht ↦ ?_,
       MeasureTheory.integral_Ici_eq_integral_Ioi]
