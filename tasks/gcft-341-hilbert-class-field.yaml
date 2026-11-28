@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-341-hilbert-class-field
 title: "Ch10 Ideal-theoretic: Properties of the Hilbert class field"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-324-existence
@@ -10,6 +10,17 @@ depends_on:
   - gcft-338-artin-map-ideals
   - gcft-337-conductor-ramified
   - gcft-332-ray-class-group-finite
+  - gcft-331-ray-class-group
+  - gcft-339-artin-reciprocity-ideals
+  - gcft-336-conductor
+  - gcft-196-arch-norm-index
+  - gcft-150-frobenius-compare
+  - gcft-148-decomposition-equiv-local-galois
+  - gcft-149-isunramified-compare
+  - gcft-231-chevalley-places
+  - gcft-142-place-action-transitive
+  - gcft-141-place-action
+  - gcft-105-finite-ext-global
 summary: >
   Construct `galHilbertClassFieldEquivClassGroup` (+ pin `_frobenius`), prove
   `finrank_hilbertClassField` and `splitsCompletely_hilbertClassField_iff_isPrincipal`.
@@ -129,3 +140,83 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 4 in 4 declaration(s). No worker session yet.
+
+  Worker session (2026-11-28, on main @ 8e06742): DONE.
+  All 4 sorries filled; census 20 -> 16 (target -4 met); strict 0 -> 0, respectTransparency 0 -> 0,
+  0 own-module warnings; no dependency proposal needed. Statements of the four pinned declarations
+  (and of hilbertClassField, Modulus.one, Modulus.finiteIndex_congruenceSubgroup) byte-identical
+  (diff against main: only `:=` -> `:= by` on the last statement line, plus docstrings).
+  `#print axioms` of all 17 names of the two nodes = [propext, Classical.choice, Quot.sound], no
+  sorryAx (the pending-upstream proposals the task text lists landed at the 2026-11-23 pin bump;
+  nothing pending is reached, no trace to record).
+
+  Construction of the sorry-VALUED data (pin taxonomy (ii): spec proved FROM the construction, no
+  choice over the pin) — `galHilbertClassFieldEquivClassGroup` is literally "the inverse of the Artin
+  map on ideals for 𝔪 = 1" as the blueprint says:
+    Group.Abelianization.equivOfIsMulCommutative (gcft-196's, reused: Gal(H/K) is abelian)
+    ≫ (MulEquiv.ofBijective (artinMapIdeal (Modulus.one K) H _) bij).symm
+    ≫ rayClassGroupOneEquivClassGroup K (= MulEquiv.ofBijective RayClassGroup.toClassGroup bij').
+  The only choice is Mathlib's inverse of a bijection (ofBijective). The pin `_frobenius` is read off
+  it: (ofBijective artin).symm (of Frob_w) = [P] by gcft-338's artinMapIdeal_prime_eq_frobenius at
+  𝔪 = 1 (MulEquiv.symm_apply_eq), the unfolding of the composite by `rfl`, then toClassGroup_mk and
+  Mathlib's ClassGroup.mk_mk0.
+  New sorry-free helpers (all `-- blueprint:` anchored, added to the \lean{} lists):
+  - thm:hilbert-class-field: Modulus.not_dvd_one_finite, Modulus.idealsCoprime_one (I^(1) = ⊤),
+    Modulus.raySubgroup_one (K_(1),1 = Kˣ, IsFractionRing.div_surjective),
+    RayClassGroup.toClassGroup_one_bijective (injective: trivial class => principal, Mathlib's
+    ClassGroup.mk_eq_one_iff + mem_principal_ideals_iff), rayClassGroupOneEquivClassGroup,
+    conductor_hilbertClassField_dvd_one (gcft-336's congruenceSubgroup_conductor_le_range_norm),
+    artinMapIdeal_hilbertClassField_bijective (onto: gcft-339's artinMapIdeal_surjective; one-to-one:
+    the projection C_K/C_K^(1) -> C_K/N C_H is injective as N C_H = C_K^(1)),
+    IsGlobalField.FinitePlace.orderOf_frobenius (e(w|v) = 1 => ord Frob_w = f(w|v): local-cft's
+    LocalField.IsUnramified.orderOf_frobenius through decompositionGroupMulEquivGal +
+    isUnramified_completion_iff + gcft-231's ramificationIdx_mul_inertiaDeg; general, stated for
+    global fields, placed directly above its user in this file).
+  - def:hilbert-class-field: range_norm_hilbertClassField (N C_H = C_K^(1), the defining property,
+    `.choose_spec.2.2` of the existence theorem) and the gcft-01 follow-up (i) helpers
+    Modulus.one + Modulus.finiteIndex_congruenceSubgroup (the latter was unanchored too).
+    DEVIATION from follow-up (i), which named thm:hilbert-class-field: hilbertClassField's own body
+    uses both, so anchoring them at the LATER node would be an inverted anchor
+    (blueprint_uses_walk.py: unreachable + cycle); they go to def:hilbert-class-field (the rule of
+    the gcft-237 review postscript: carriers move to the earlier node).
+  - instance `NumberField (hilbertClassField K)` (NumberField.of_module_finite; unanchored like the
+    file's two existing instances).
+  Proofs: finrank = #Gal (IsGalois.card_aut_eq_finrank) = #Cl via the iso; splits completely: P is
+  unramified in H (gcft-338's Modulus.isUnramifiedIn_of_congruenceSubgroup_le_range_norm at 𝔪 = 1),
+  f(w|P) = 1 <=> ord Frob_w = 1 <=> Frob_w = 1 <=> [P] = 1 (the pin) <=> P principal
+  (ClassGroup.mk0_eq_one_iff), and a w | P exists (FinitePlace.exists_comap_eq).
+  ADDED (beyond the 4 listed sorries, sorry-free): `NumberField.le_hilbertClassField_iff` — the
+  blueprint statement of thm:hilbert-class-field also claims "H_K is the maximal abelian extension
+  unramified at all places", which no Lean declaration covered; now formalised (finite abelian
+  L ⊆ Kˢᵉᵖ: L ≤ H_K <=> every prime unramified in L ∧ ∀ w : InfinitePlace L, w.IsUnramified K) via
+  range_norm_le_range_norm_iff (gcft-324) + conductor divides (1) + dvd_conductor_iff_isRamified
+  (gcft-337); so the \leanok node has no unformalised claim left.
+
+  Blueprint: def:hilbert-class-field certified \leanok (axiom-clean, 4 names) with the hygiene
+  \uses (+ def:ray-class-group, thm:idele-class-ray-class, thm:ray-class-group-finite);
+  thm:hilbert-class-field \leanok on statement and NEW proof environment (5 steps: trivial modulus,
+  Artin map, degree, splitting, maximality), statement \uses + thm:ray-class-group-finite (hygiene)
+  and the carriers of the new statements/def bodies (def:conductor, thm:arch-norm-index,
+  thm:frobenius-compare, def:global-ramification, def:class-group-mathlib, def:infinite-place,
+  def:arch-local-field, thm:finite-ext-global), proof \uses thm:artin-reciprocity-ideals,
+  thm:existence, thm:decomposition-equiv-local-galois, thm:isUnramified-compare,
+  def:local-ramification, thm:chevalley-places, thm:place-action-transitive, thm:class-group-finite.
+  depends_on += the owners of the new in-repo edges (all complete): gcft-331, -339, -336, -196, -150,
+  -148, -149, -231, -142, -105, and gcft-141 (def:place-action, traced through the sorry-free
+  def:global-ramification); def:local-ramification / def:class-group-mathlib / thm:class-group-finite /
+  def:infinite-place / def:arch-local-field are \leanok upstream nodes (no task).
+
+  Validation on bc30417 (main @ 8e06742 is an ancestor, no merge needed): lake build OK (0
+  own-module warnings); GLOBAL-CFT GATE PASS (census 16 <= 16, dashboard fresh, aggregator OK, AXIOM
+  SWEEP PASS 3482 decls / 18 sorryAx, anchoring OK, naming lint OK, 0 strict, pins OK);
+  blueprint_dag_check.py --lean OK (1971 \leanok names, 1605 in-repo, axioms within propext /
+  Classical.choice / Quot.sound); blueprint_uses_walk.py: 0 real unreachable pairs (6 aux-cache
+  artifacts, all pre-existing), every hit of the 17 names same-node / direct / reachable-only (the
+  walk's overall FAIL is the pre-existing 3 unresolvable upstream names IsDecompositionField,
+  Set.unit, Set.unitEquivUnitsInteger, not this task's); `#lint in GlobalClassFieldTheory`: no
+  report in IdealTheoretic.HilbertClassField (20 pre-existing unusedArguments elsewhere); `#print
+  axioms` of the 17 names [propext, Classical.choice, Quot.sound]; PDF 114 pages / 0 undefined /
+  197 overfull (= main's multiset of overfull boxes, checked by diff).
+  Left for others (not touched, keep-edits-local): the dag check's info line lists 4 other nodes
+  ready for \leanok (thm:finite-place-local-field, thm:isUnramified-compare, thm:idele-class-ray-class,
+  def:global-dirichlet-density).
