@@ -1,5 +1,5 @@
 {
-  "_README": "Per-item justifications for debt markers, read by dashboard/generate.py and by the gate's check (6). Keyed `module::marker::decl` (e.g. `GlobalClassFieldTheory.Foundations.Place::respectTransparency::completion_isLocalField`), with marker one of respectTransparency | maxHeartbeats | maxRecDepth | set_option | erw | native_decide | seam — exactly the keys `generate.strict_sites()` emits (soft `change`/`convert` sites may be recorded under the same shape). This key survives line drift. Every strict marker site MUST have an entry (gate check 6) — an entry is a justification or a dated promise to remove, never a hiding place. A respectTransparency item with `removable:false` AND a `cause` is counted as JUSTIFIED debt (kept visible in source, moved out of the removable count); everything else is removable. Fields: {removable:bool, cause:'upstream'|'intrinsic'|'pending-removal'|..., note:'why, concretely', needs:[...], date:'YYYY-MM-DD'}. An honest `removable:false` must survive the honesty test — see TechDebt.md Part I. Empty to start; the swarm's reviewer curates it.",
+  "_README": "Per-item justifications for debt markers, read by dashboard/generate.py and by the gate's check (6). Keyed `module::marker::decl` (e.g. `GlobalClassFieldTheory.Foundations.Place::respectTransparency::completion_isLocalField`), with marker one of respectTransparency | maxHeartbeats | maxRecDepth | set_option | erw | native_decide | seam — exactly the keys `generate.strict_sites()` emits (soft `change`/`convert` sites may be recorded under the same shape; so may an `import all <Module>` of a dependency module taken to unfold a definition the dependency does not `@[expose]`, under marker `import_all` — a structural coupling `generate.py` does not count, recorded here so that it is never hidden; reviewer policy of the gcft-357 review, TechDebt.md Part II). This key survives line drift. Every strict marker site MUST have an entry (gate check 6) — an entry is a justification or a dated promise to remove, never a hiding place. A respectTransparency item with `removable:false` AND a `cause` is counted as JUSTIFIED debt (kept visible in source, moved out of the removable count); everything else is removable. Fields: {removable:bool, cause:'upstream'|'intrinsic'|'pending-removal'|..., note:'why, concretely', needs:[...], date:'YYYY-MM-DD'}. An honest `removable:false` must survive the honesty test — see TechDebt.md Part I. Empty to start; the swarm's reviewer curates it.",
   "items": {
     "GlobalClassFieldTheory.Reciprocity.ArtinMap::change::IdeleClassGroup.quotientRangeNormMulEquiv": {
       "removable": true,
@@ -63,6 +63,23 @@
       "note": "SOFT (not strict): `convert hray c using 2` (l. 827) at the end of `RayClassGroup.tendsto_card_ofIdeal_eq_div`, identifying the pinned limit value `κ_K φ(𝔪_f) / (N𝔪_f · #Cl_𝔪)` with the common density `L₀ = h_K L₁ / #Cl_𝔪` (one side goal, closed by `rw [hL₀', hL₁', hvol, hD₀, hc₀, dedekindZeta_residue_def, classNumber, …]; field_simp`) (thm:ray-class-ideal-count, gcft-353). A congruence closer; a `convert`-free form would rewrite the pinned limit value to `L₀` (`rw [show … = L₀ from by rw […]; field_simp]`) before `exact hray c` — same length, not requested (NOT measured; only the three `change` sites were probed). Cleaned, if at all, with the module's other soft sites.",
       "needs": [],
       "date": "2026-11-28"
+    },
+    "GlobalClassFieldTheory.Analytic.FundamentalConeCountError::convert::isBigO_card_le_sub_vadd_realOrthant": {
+      "removable": true,
+      "cause": "idiomatic",
+      "note": "SOFT (not strict): `convert this using 2 with T` (l. 345) transporting `ZLattice.covolume.isBigO_card_le_sub_vadd'` from the Euclidean mixed space along `euclidean.toMixed K` (one side goal, split by `congr 2`: the two `Nat.card`s agree through `(toMixed K).toEquiv.subtypeEquiv`, the two volumes / covolumes through `volumePreserving_toMixed` and `ZLattice.covolume_comap`) — the error-term twin of `tendsto_card_le_div_vadd_realOrthant` (annotated above, the same closer; thm:fundamental-cone-count-error, gcft-354). MEASURED (gcft-354 worker, 2026-11-28, on the branch): the convert-free form `refine this.congr' (Eventually.of_forall fun T ↦ ?_) EventuallyEq.rfl; congr 2; …` times out (`(deterministic) timeout at isDefEq`, 200000 heartbeats: `congr 2` unifies the two `Nat.card` arguments up to the `toMixed` preimage); kept as the idiomatic closer, cleaned, if at all, at the S97 / S98 cut together with its twin.",
+      "needs": [],
+      "date": "2026-11-28"
+    },
+    "GlobalClassFieldTheory.Analytic.Density::import_all::hasDirichletDensity_rayClass": {
+      "removable": true,
+      "cause": "pending-upstream",
+      "note": "`import all Mathlib.NumberTheory.NumberField.DirichletDensity` (Density.lean l. 13), used once: the closing `rw [Set.HasDirichletDensity]` of `hasDirichletDensity_rayClass`. Mathlib declares `NumberField.Set.HasDirichletDensity` in a `public section` without `@[expose]` and proves no density beyond `hasDirichletDensity_empty`, so at the pin (mathlib 6c9a0a07) no importing `module` can prove a density without it — verified by the worker (deleting the import on a copy: the only error is that `rw`) and by the reviewer (a two-line `module` probe `example … : S.HasDirichletDensity δ := h` fails with 'not unfolded because their definition is not exposed'; compiles with the import). Lean's own mechanism, used by Mathlib itself (11 `import all` sites at the pin). Not a marker class of generate.py (strict 0 / soft 12 unchanged); recorded for visibility. Retires with S100(a) / M84 (`@[expose]` on Mathlib's section or `hasDirichletDensity_iff`): on that Mathlib bump delete the import line — the build proves it gone (the `rw` elaborates without it). gcft-358 / gcft-359 need the same import until then; use the same key shape.",
+      "needs": [
+        "S100(a) / M84: `@[expose]` or `NumberField.Set.hasDirichletDensity_iff` in Mathlib's DirichletDensity.lean, then a Mathlib pin bump"
+      ],
+      "date": "2026-11-28",
+      "added_by": "reviewer (gcft-357 review)"
     }
   }
 }

@@ -7,6 +7,7 @@ module
 
 public import GlobalClassFieldTheory.Analytic.Continuation
 public import GlobalClassFieldTheory.IdealTheoretic.ArtinMapIdeals
+public import GlobalClassFieldTheory.IdealTheoretic.HilbertClassField
 
 /-!
 # Factorisation of Dedekind zeta functions and nonvanishing of `L(1, χ)`
@@ -44,7 +45,15 @@ None: this file only states theorems.
   * `IsDedekindDomain.HeightOneSpectrum.finite_setOf_under_eq`: finitely many primes lie over a
     given one.
 * `NumberField.RayClassCharacter.LSeries_one_ne_zero`: `L(s, χ)` tends to a nonzero limit as
-  `s → 1⁺` for `χ ≠ 1`.
+  `s → 1⁺` for `χ ≠ 1`. On the way:
+  * `NumberField.RayClassCharacter.exists_tendsto_LSeries_nhdsGT_one`: for `χ ≠ 1`, `L(s, χ)` has a
+    limit as `s → 1⁺`;
+  * `NumberField.RayClassCharacter.tendsto_sub_one_mul_LSeries_one_nhdsGT`: `L(s, 1)` has a simple
+    pole at `s = 1`, with residue `κ_K φ(𝔪_f) / N𝔪_f`;
+  * `NumberField.continuousAt_finprod_one_sub_absNorm_cpow_neg_inv`: finitely many Euler factors
+    `∏_{𝔭 ∈ S} (1 - N𝔭^{-s})⁻¹` are continuous on `Re s > 0`;
+  * `NumberField.artinMapIdeal_injective_of_range_norm_le`: the Artin map on ideals of a class
+    field of `C_K^𝔪` is injective.
 
 ## Implementation notes
 
@@ -75,6 +84,20 @@ character of `Gal(L/K)ᵃᵇ ≅ Gal(L/K)` (`MonoidHom.liftOfSurjective`, `artin
 `∏_χ (1 - χ(𝔭) N𝔭^{-s}) = (1 - N𝔭^{-fs}) ^ g = ∏_{𝔓 ∣ 𝔭} (1 - N𝔓^{-s})`. The product of the Euler
 products of the `L(s, χ)` (`RayClassCharacter.LSeries_eulerProduct`, finitely many `χ`) and of the
 missing factors then has the same limit as the regrouped Euler product of `ζ_L`.
+
+The nonvanishing applies the factorisation to the ray class field `L` of `𝔪`, the class field of
+`C_K^𝔪` given by the existence theorem (`IsGlobalField.IdeleClassGroup.exists_range_norm_eq`, as
+for the Hilbert class field): `𝔣(L/K) ∣ 𝔪` (`congruenceSubgroup_conductor_le_range_norm`) and the
+Artin map on ideals `Cl_𝔪 → Gal(L/K)ᵃᵇ` is injective, `N_{L/K} C_L` being `C_K^𝔪`
+(`artinMapIdeal_injective_of_range_norm_le`), so every character of `Cl_𝔪` is trivial on its
+kernel and `ζ_L(s) = E(s) ∏_ψ L(s, ψ)` over all the characters `ψ` of `Cl_𝔪`, with `E(s)` the
+finitely many missing Euler factors, continuous at `s = 1`
+(`continuousAt_finprod_one_sub_absNorm_cpow_neg_inv`). As `s → 1⁺`, `(s - 1) ζ_L(s)` tends to the
+residue `κ_L ≠ 0` (Mathlib's class number formula `tendsto_sub_one_mul_dedekindZeta_nhdsGT`),
+`(s - 1) L(s, 1)` to `κ_K φ(𝔪_f) / N𝔪_f` (`partialZeta_residue`, summed over the `#Cl_𝔪` ray
+classes), and `L(s, ψ)` for `ψ ≠ 1` to the value at `1` of its continuation
+(`RayClassCharacter.LSeries_differentiableAt_of_ne_one`). If that limit were `0` for `ψ = χ`, the
+product `(s - 1) ζ_L(s) = E(s) · (s - 1) L(s, 1) · ∏_{ψ ≠ 1} L(s, ψ)` would tend to `0`.
 
 ## References
 
@@ -519,14 +542,158 @@ theorem dedekindZeta_eq_prod_LSeries (𝔪 : Modulus K) (L : Type) [Field L] [Nu
   congr 1
   exact finprod_congr fun Q ↦ (finprod_eq_if).symm
 
+/-! ### Nonvanishing at `s = 1` -/
+
+/-- **`L(s, χ)` has a limit at `s = 1` for `χ ≠ 1`.** The continuation `F` of `L(s, χ)`
+(`RayClassCharacter.LSeries_differentiableAt_of_ne_one`) is complex-differentiable, hence
+continuous, at `1`, and agrees with `L(s, χ)` for `s > 1`; so `L(s, χ) → F(1)` as `s → 1⁺`. (Not
+in NSW.) -/
+-- blueprint: thm:hecke-l-nonvanishing
+theorem RayClassCharacter.exists_tendsto_LSeries_nhdsGT_one {𝔪 : Modulus K}
+    (χ : RayClassCharacter 𝔪) (hχ : χ ≠ 1) :
+    ∃ c : ℂ, Tendsto (fun s : ℝ ↦ χ.LSeries s) (𝓝[>] 1) (𝓝 c) := by
+  obtain ⟨F, hdiff, hF⟩ := χ.LSeries_differentiableAt_of_ne_one hχ
+  -- `F` is continuous at `1`
+  have hcont : ContinuousAt F 1 :=
+    (hdiff 1 (by rw [Complex.one_re])).self_of_nhds.continuousAt
+  have h1 : Tendsto (fun s : ℝ ↦ (s : ℂ)) (𝓝 1) (𝓝 1) := by
+    simpa using Complex.continuous_ofReal.tendsto 1
+  refine ⟨F 1, ((hcont.tendsto.comp h1).mono_left nhdsWithin_le_nhds).congr' ?_⟩
+  filter_upwards [self_mem_nhdsWithin] with s (hs : 1 < s)
+  exact hF s (by rwa [Complex.ofReal_re])
+
+/-- **The pole of `L(s, 1)`.** The `L`-series of the trivial ray class character of modulus `𝔪`
+has a simple pole at `s = 1`: `(s - 1) L(s, 1) → κ_K φ(𝔪_f) / N𝔪_f` as `s → 1⁺`, where `κ_K` is
+the residue of the Dedekind zeta function (`NumberField.dedekindZeta_residue`) and
+`φ(𝔪_f) = #(𝓞 K / 𝔪_f)ˣ`. Indeed `L(s, 1) = ∑_c ζ(s, c)` for `s > 1`
+(`RayClassCharacter.LSeries_eq_sum_partialZeta`), and each of the `#Cl_𝔪` partial zeta functions
+has residue `κ_K φ(𝔪_f) / (N𝔪_f · #Cl_𝔪)` (`partialZeta_residue`). (Not in NSW.) -/
+-- blueprint: thm:hecke-l-nonvanishing
+theorem RayClassCharacter.tendsto_sub_one_mul_LSeries_one_nhdsGT (𝔪 : Modulus K) :
+    Tendsto (fun s : ℝ ↦ (s - 1) * (1 : RayClassCharacter 𝔪).LSeries s) (𝓝[>] 1)
+      (𝓝 (dedekindZeta_residue K * Nat.card (𝓞 K ⧸ 𝔪.finite)ˣ / Ideal.absNorm 𝔪.finite)) := by
+  have := RayClassGroup.finite 𝔪
+  let := Fintype.ofFinite (RayClassGroup 𝔪)
+  -- the sum of the `#Cl_𝔪` residues of the partial zeta functions
+  have h := tendsto_finsetSum (Finset.univ : Finset (RayClassGroup 𝔪))
+    fun c _ ↦ partialZeta_residue 𝔪 c
+  have hcard : (Nat.card (RayClassGroup 𝔪) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
+  rw [Finset.sum_const, Finset.card_univ, ← Nat.card_eq_fintype_card, nsmul_eq_mul,
+    mul_comm (Ideal.absNorm 𝔪.finite : ℂ), ← div_div, mul_div_assoc', mul_div_cancel₀ _ hcard] at h
+  -- `(s - 1) L(s, 1) = ∑_c (s - 1) ζ(s, c)` for `s > 1`
+  refine h.congr' (eventually_nhdsWithin_of_forall fun s (hs : 1 < s) ↦ ?_)
+  beta_reduce
+  rw [RayClassCharacter.LSeries_eq_sum_partialZeta 1 (by rwa [Complex.ofReal_re]), Finset.mul_sum]
+  simp
+
+/-- **Finitely many Euler factors are continuous.** For finitely many height-one primes `𝔭` of
+`𝓞 K` (those satisfying a predicate `p`), `z ↦ ∏_{p 𝔭} (1 - N𝔭^{-z})⁻¹` is continuous at every
+`s` with `Re s > 0`: each factor is, since `N𝔭 ≥ 2` gives `‖N𝔭^{-s}‖ = N𝔭^{-Re s} < 1`. (Not in
+NSW.) -/
+-- blueprint: thm:hecke-l-nonvanishing
+theorem continuousAt_finprod_one_sub_absNorm_cpow_neg_inv {p : HeightOneSpectrum (𝓞 K) → Prop}
+    (hp : {P | p P}.Finite) {s : ℂ} (hs : 0 < s.re) :
+    ContinuousAt (fun z : ℂ ↦ ∏ᶠ (P : HeightOneSpectrum (𝓞 K)) (_ : p P),
+      (1 - (Ideal.absNorm P.asIdeal : ℂ) ^ (-z))⁻¹) s := by
+  have h : (fun z : ℂ ↦ ∏ᶠ (P : HeightOneSpectrum (𝓞 K)) (_ : p P),
+      (1 - (Ideal.absNorm P.asIdeal : ℂ) ^ (-z))⁻¹) =
+      fun z ↦ ∏ P ∈ hp.toFinset, (1 - (Ideal.absNorm P.asIdeal : ℂ) ^ (-z))⁻¹ :=
+    funext fun z ↦ finprod_mem_eq_finite_toFinset_prod _ hp
+  rw [h]
+  refine tendsto_finsetProd _ fun P _ ↦ ?_
+  -- `N𝔭 ≥ 2`
+  have hN : 1 < Ideal.absNorm P.asIdeal :=
+    Nat.one_lt_iff_ne_zero_and_ne_one.mpr ⟨Ideal.absNorm_eq_zero_iff.not.mpr P.ne_bot,
+      Ideal.absNorm_eq_one_iff.not.mpr P.isPrime.ne_top⟩
+  have hN0 : (Ideal.absNorm P.asIdeal : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  refine ContinuousAt.inv₀ ?_ ?_
+  · exact (continuous_const.sub (continuous_neg.const_cpow (Or.inl hN0))).continuousAt
+  · -- `‖N𝔭^{-s}‖ = N𝔭^{-Re s} < 1`
+    rw [sub_ne_zero]
+    intro h1
+    have h2 := congrArg norm h1
+    rw [norm_one, Complex.norm_natCast_cpow_of_pos (by omega), Complex.neg_re] at h2
+    have h3 := Real.rpow_lt_one_of_one_lt_of_neg (Nat.one_lt_cast.mpr hN) (neg_neg_of_pos hs)
+    linarith
+
+/-- **The Artin map on ideals of a class field of `C_K^𝔪` is injective.** For `L / K` abelian with
+`𝔣(L/K) ∣ 𝔪` and `N_{L/K} C_L ≤ C_K^𝔪`, `artinMapIdeal : Cl_𝔪 → Gal(L/K)ᵃᵇ` is injective: it is
+the composite of the isomorphisms `Cl_𝔪 ≅ C_K / C_K^𝔪` and `C_K / N_{L/K} C_L ≅ Gal(L/K)ᵃᵇ` (finite
+reciprocity, NSW (8.1.23)) with the projection `C_K / C_K^𝔪 → C_K / N_{L/K} C_L`, one-to-one as
+`C_K^𝔪 = N_{L/K} C_L`. (Not in NSW; the argument of `artinMapIdeal_hilbertClassField_bijective`
+for any modulus.) -/
+-- blueprint: thm:hecke-l-nonvanishing
+theorem artinMapIdeal_injective_of_range_norm_le (𝔪 : Modulus K) (L : Type) [Field L]
+    [NumberField L] [Algebra K L] [FiniteDimensional K L] [IsAbelianGalois K L]
+    (h : (conductor K L).finite ∣ 𝔪.finite ∧ (conductor K L).infinite ⊆ 𝔪.infinite)
+    (hL : (IsGlobalField.IdeleClassGroup.norm K L).range ≤ 𝔪.congruenceSubgroup) :
+    Function.Injective (artinMapIdeal 𝔪 L h) := by
+  refine (injective_iff_map_eq_one _).2 fun x hx ↦ ?_
+  obtain ⟨y, rfl⟩ := 𝔪.quotientCongruenceSubgroupEquivRayClassGroup.surjective x
+  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
+  rw [artinMapIdeal, MonoidHom.comp_apply, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
+    MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply, MulEquiv.map_eq_one_iff,
+    QuotientGroup.map_mk, MonoidHom.id_apply, QuotientGroup.eq_one_iff] at hx
+  rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff]
+  exact hL hx
+
 /-- **Nonvanishing at `s = 1`.** For a nontrivial ray class character `χ`, `L(s, χ)` tends to a
-nonzero limit `L(1, χ)` as `s → 1⁺` (from the simple pole of `ζ_L` for the class field `L` of
-`ker χ` and the factorisation `dedekindZeta_eq_prod_LSeries`). (Not in NSW; used for NSW (9.1.2),
-(9.1.3).) -/
+nonzero limit `L(1, χ)` as `s → 1⁺` (from the simple pole of `ζ_L` for the ray class field `L` of
+`𝔪` and the factorisation `dedekindZeta_eq_prod_LSeries`). (Not in NSW; used for NSW (9.1.2),
+(9.1.3).)
+
+`L` is the class field of `C_K^𝔪` (the existence theorem,
+`IsGlobalField.IdeleClassGroup.exists_range_norm_eq`); its conductor divides `𝔪`
+(`congruenceSubgroup_conductor_le_range_norm`) and its Artin map on ideals is injective
+(`artinMapIdeal_injective_of_range_norm_le`), so the factorisation runs over all the characters `ψ`
+of `Cl_𝔪`: `(s - 1) ζ_L(s) = E(s) ∏_ψ g_ψ(s)` for `s > 1`, with `g_1(s) = (s - 1) L(s, 1)`,
+`g_ψ(s) = L(s, ψ)` for `ψ ≠ 1` and `E(s)` the Euler factors at the primes over `𝔪_f`. Each factor
+has a limit as `s → 1⁺` (`continuousAt_finprod_one_sub_absNorm_cpow_neg_inv`,
+`RayClassCharacter.tendsto_sub_one_mul_LSeries_one_nhdsGT`,
+`RayClassCharacter.exists_tendsto_LSeries_nhdsGT_one`), and the left side tends to the residue
+`κ_L ≠ 0` of `ζ_L` (`tendsto_sub_one_mul_dedekindZeta_nhdsGT`), so no `L(s, ψ)` tends to `0`. -/
 -- blueprint: thm:hecke-l-nonvanishing
 theorem RayClassCharacter.LSeries_one_ne_zero {𝔪 : Modulus K} (χ : RayClassCharacter 𝔪)
     (hχ : χ ≠ 1) :
-    ∃ c : ℂ, c ≠ 0 ∧ Tendsto (fun s : ℝ ↦ χ.LSeries s) (𝓝[>] 1) (𝓝 c) :=
-  sorry
+    ∃ c : ℂ, c ≠ 0 ∧ Tendsto (fun s : ℝ ↦ χ.LSeries s) (𝓝[>] 1) (𝓝 c) := by
+  classical
+  have := RayClassGroup.finite 𝔪
+  let := Fintype.ofFinite (RayClassCharacter 𝔪)
+  -- `g_ψ(s) = (s - 1)^{[ψ = 1]} L(s, ψ)` has a limit `ℓ ψ` as `s → 1⁺`
+  have hlim (ψ : RayClassCharacter 𝔪) : ∃ ℓ : ℂ, Tendsto
+      (fun s : ℝ ↦ (if ψ = 1 then (s - 1 : ℂ) else 1) * ψ.LSeries s) (𝓝[>] 1) (𝓝 ℓ) := by
+    by_cases hψ : ψ = 1
+    · subst hψ
+      exact ⟨_, by simpa using RayClassCharacter.tendsto_sub_one_mul_LSeries_one_nhdsGT 𝔪⟩
+    · obtain ⟨ℓ, hℓ⟩ := ψ.exists_tendsto_LSeries_nhdsGT_one hψ
+      exact ⟨ℓ, by simpa [hψ] using hℓ⟩
+  choose ℓ hℓ using hlim
+  refine ⟨ℓ χ, fun h0 ↦ ?_, by simpa [hχ] using hℓ χ⟩
+  -- the ray class field `L` of `𝔪`: `N_{L/K} C_L = C_K^𝔪`
+  obtain ⟨L, _, _, hL⟩ := IsGlobalField.IdeleClassGroup.exists_range_norm_eq K
+    𝔪.congruenceSubgroup 𝔪.isOpen_congruenceSubgroup 𝔪.finiteIndex_congruenceSubgroup
+  have : NumberField L := NumberField.of_module_finite K L
+  have h := (congruenceSubgroup_conductor_le_range_norm K L).2 𝔪 hL.ge
+  have hker : (artinMapIdeal 𝔪 L h).ker = ⊥ :=
+    (MonoidHom.ker_eq_bot_iff _).2 (artinMapIdeal_injective_of_range_norm_le 𝔪 L h hL.le)
+  -- the Euler factors of `ζ_L` at the primes over `𝔪_f` have a limit
+  have hfin : {P : HeightOneSpectrum (𝓞 L) | P.asIdeal.under (𝓞 K) ∣ 𝔪.finite}.Finite :=
+    ((Ideal.finite_factors (I := 𝔪.finite) (by rw [Ideal.zero_eq_bot]; exact 𝔪.finite_ne_bot)
+      ).biUnion fun v _ ↦ HeightOneSpectrum.finite_setOf_under_eq (B := 𝓞 L) v).subset
+        fun Q hQ ↦ Set.mem_biUnion (x := Q.under (𝓞 K)) hQ rfl
+  have h1 : Tendsto (fun s : ℝ ↦ (s : ℂ)) (𝓝[>] 1) (𝓝 1) := by
+    simpa using (Complex.continuous_ofReal.tendsto 1).mono_left nhdsWithin_le_nhds
+  have hE := (continuousAt_finprod_one_sub_absNorm_cpow_neg_inv hfin
+    (s := 1) (by rw [Complex.one_re]; exact one_pos)).tendsto.comp h1
+  -- so `(s - 1) ζ_L(s) = E(s) ∏_ψ g_ψ(s) → 0` as `s → 1⁺`, against the simple pole of `ζ_L`
+  have hprod := hE.mul (tendsto_finsetProd Finset.univ fun ψ _ ↦ hℓ ψ)
+  rw [Finset.prod_eq_zero (Finset.mem_univ χ) h0, mul_zero] at hprod
+  refine dedekindZeta_residue_ne_zero L (Complex.ofReal_eq_zero.mp (tendsto_nhds_unique
+    ((tendsto_sub_one_mul_dedekindZeta_nhdsGT L).congr' ?_) hprod))
+  filter_upwards [self_mem_nhdsWithin] with s (hs : 1 < s)
+  rw [dedekindZeta_eq_prod_LSeries 𝔪 L h s (by rwa [Complex.ofReal_re]), hker]
+  simp only [bot_le, finprod_true, finprod_eq_prod_of_fintype, Function.comp_apply,
+    Finset.prod_mul_distrib, Fintype.prod_ite_eq']
+  ring
 
 end NumberField

@@ -9369,12 +9369,102 @@ $(\OO_K/\mathfrak m_f)^\times\times\{\pm1\}^{\mathfrak m_\infty}\to\mathrm{Cl}_\
 needed.
 \end{proof}
 
+\begin{theorem}[Lattice points of translated lattices: the error term]
+\label{thm:lattice-translate-count-error}
+\lean{IsPreconnected.inter_frontier_nonempty, BoxIntegral.unitPartition.finite_index_image,
+  BoxIntegral.unitPartition.volume_real_box, BoxIntegral.unitPartition.abs_card_shiftedTag_mem_sub_le,
+  BoxIntegral.unitPartition.exists_finset_index_mem_of_lipschitzOnWith,
+  BoxIntegral.unitPartition.lipschitzWith_insertAt, BoxIntegral.unitPartition.frontier_Icc_subset_iUnion_image,
+  BoxIntegral.unitPartition.exists_finset_index_mem_frontier_of_lipschitzOnWith,
+  BoxIntegral.unitPartition.abs_card_shiftedTag_mem_sub_le_of_frontier_subset, isBigO_card_vadd_div_mem_sub,
+  ZLattice.covolume.isBigO_card_le_sub_vadd'', ZLattice.covolume.isBigO_card_le_sub_vadd'}
+\uses{thm:lattice-translate-count}
+\leanok
+In the setting of Theorem~\ref{thm:lattice-translate-count} (with $d=\dim E$), suppose moreover that the frontier
+of $X_1=\{x\in X:F(x)\le1\}$ is covered by the images of the frontier of the unit cube $[0,1]^d$ under finitely
+many Lipschitz maps $[0,1]^d\to E$. Then the number of points of $\beta+L$ in $\{x\in X:F(x)\le c\}$ is
+$c\cdot\mathrm{vol}(X_1)/\mathrm{covol}(L)+O(c^{1-1/d})$ as $c\to\infty$ (the \emph{Lipschitz principle}). (Not in
+NSW.)
+\end{theorem}
+\begin{proof}
+\leanok
+In the coordinates of a basis of $L$ the points of $\beta+L$ are the grid $\theta+\Z^d$, $\theta\in(0,1]^d$, and the
+count is that of the points of $n^{-1}(\theta+\Z^d)$ in a bounded measurable set $s$. Each cube
+$\prod_i(\nu_i/n,(\nu_i+1)/n]$ contains exactly one grid point $(\nu+\theta)/n$. The number of grid points in $s$
+and $n^d\mathrm{vol}(s)$ both lie between the number of cubes contained in $s$ and the number of cubes meeting
+$s$; a cube meeting $s$ without being contained in it meets the frontier of $s$, cubes being connected. So the
+error is at most the number of cubes meeting the frontier of $s$. The unit cube of $\R^k$ is the union of $n^k$
+subcubes of side $1/n$, whose images under an $\ell$-Lipschitz map have diameter at most $\ell/n$ and meet at most
+$(2\ell+2)^d$ cubes; a face of $[0,1]^d$ is a unit cube of $\R^{d-1}$ (inserting the fixed coordinate is an
+isometry). Hence the frontier meets $O(n^{d-1})$ cubes and the count is $n^d\mathrm{vol}(s)+O(n^{d-1})$. The dilates
+$cX_1$ increase with $c$, which gives the real variable, and $\{x\in X:F(x)\le c\}=c^{1/d}X_1$.
+\end{proof}
+
+\begin{theorem}[Translated lattices in the fundamental cone: the error term]
+\label{thm:fundamental-cone-count-error}
+\lean{mem_frontier_Icc_zero_one_iff, NumberField.mixedEmbedding.fundamentalCone.normLeOneParam,
+  NumberField.mixedEmbedding.fundamentalCone.contDiff_normLeOneParam,
+  NumberField.mixedEmbedding.fundamentalCone.frontier_normLeOne_subset,
+  NumberField.mixedEmbedding.fundamentalCone.mixedParam, NumberField.mixedEmbedding.fundamentalCone.contDiff_mixedParam,
+  NumberField.mixedEmbedding.fundamentalCone.exists_lipschitzOnWith_mixedParam,
+  NumberField.mixedEmbedding.fundamentalCone.preimage_normLeOneParam_subset,
+  NumberField.mixedEmbedding.fundamentalCone.eq_zero_of_mem_closure_normLeOne,
+  NumberField.mixedEmbedding.fundamentalCone.frontier_normLeOne_inter_realOrthant_subset,
+  NumberField.mixedEmbedding.isBigO_card_le_sub_vadd_realOrthant}
+\uses{thm:lattice-translate-count-error, thm:fundamental-cone-count}
+\leanok
+In the setting of Theorem~\ref{thm:fundamental-cone-count}, with $n=[K:\Q]$: the number of points of $\beta+\Lambda$ in
+$F\cap O_\varepsilon$ of norm $\le T$ is $T\cdot\mathrm{vol}(F_{\le1}\cap O_\varepsilon)/\mathrm{covol}(\Lambda)+O(T^{1-1/n})$. The
+frontier of $F_{\le1}\cap O_\varepsilon$ is covered by the images of the frontier of the unit cube of
+$\R^{\Sigma_\infty\sqcup\Sigma_\C}$ (dimension $r_1+2r_2=n$) under finitely many smooth maps. (Not in NSW.)
+\end{theorem}
+\begin{proof}
+\leanok
+Mathlib proves that the frontier of $F_{\le1}$ has volume zero by squeezing $F_{\le1}$ between an open set lying
+over $\exp_{\mathrm{basis}}(\mathrm{int}\,P)$ and a closed set lying over
+$\exp_{\mathrm{basis}}(\overline P)\cup\{0\}$, where $P=(-\infty,0]\times[0,1)^{r}$ parametrises the norms of the
+points of $F_{\le1}$ (the coordinate $x_{w_0}$ being the logarithm of the norm). So the frontier lies over
+$\exp_{\mathrm{basis}}(\overline P\setminus\mathrm{int}\,P)\cup\{0\}$. Reparametrising $x_{w_0}\in(-\infty,0]$ by
+$e^{x_{w_0}}\in(0,1]$, the map $x\mapsto x_{w_0}\exp_{\mathrm{basis}}(x\text{ with }x_{w_0}=0)$ maps the frontier of the
+unit cube of $\R^{\Sigma_\infty}$ onto a set containing it. The fibres of the map to the norms at all places are
+parametrised by the signs at the real places and the arguments at the complex places, which gives finitely many
+smooth maps on the unit cube of $\R^{\Sigma_\infty\sqcup\Sigma_\C}$, Lipschitz on the compact convex cube. The orthants
+add nothing: the closure of $F_{\le1}$ meets the hyperplane $x_w=0$ of a real place only at $0$, the norms at all
+places of its other points being positive. Theorem~\ref{thm:lattice-translate-count-error} applies in the
+Euclidean mixed space.
+\end{proof}
+
+\begin{theorem}[Ideals of bounded norm in a ray class: the error term]
+\label{thm:ray-class-ideal-count-error}
+\lean{NumberField.RayClassGroup.isBigO_card_ofIdeal_sub, NumberField.Modulus.isBigO_card_integerSet_residueSign_mem_sub,
+  NumberField.Modulus.isBigO_sub_of_card_mul_torsionOrder, tendsto_div_atTop_of_isBigO_sub_mul}
+\uses{thm:ray-class-ideal-count, thm:fundamental-cone-count-error}
+\leanok
+For a modulus $\mathfrak m$ of a number field $K$ of degree $n$ and $c\in\mathrm{Cl}_\mathfrak m$, the number of nonzero
+integral ideals prime to $\mathfrak m_f$ in the class $c$, of norm $\le x$, is
+$x\cdot\mathrm{res}_{s=1}\zeta_K\cdot\varphi(\mathfrak m_f)/(N\mathfrak m_f\cdot\#\mathrm{Cl}_\mathfrak m)+O(x^{1-1/n})$; the
+main term does not depend on $c$. (Not in NSW.)
+\end{theorem}
+\begin{proof}
+\leanok
+The proof of Theorem~\ref{thm:ray-class-ideal-count}, with error terms: $w_K$ times the count is a sum over the
+finitely many residue-sign data of the units of counts of points of translates of the lattice of
+$J\mathfrak m_f$ in orthants of the fundamental cone, of norm $\le xNJ$, each
+$xNJ\cdot\mathrm{vol}(F_{\le1}\cap O_\varepsilon)/\mathrm{covol}(J\mathfrak m_f)+O(x^{1-1/n})$
+(Theorem~\ref{thm:fundamental-cone-count-error}). The main term is $L_0x$ with $L_0$ independent of $c$; an error
+$O(x^r)$ with $r<1$ forces the count divided by $x$ to tend to $L_0$, so $L_0$ is the density of
+Theorem~\ref{thm:ray-class-ideal-count}.
+\end{proof}
+
 \begin{theorem}[Continuation to $\Re s\ge1$]
 \label{thm:hecke-l-continuation}
 \lean{NumberField.RayClassCharacter.LSeries_differentiableAt_of_ne_one, NumberField.partialZeta_residue,
-  NumberField.partialZeta}
+  NumberField.partialZeta, NumberField.partialZetaCoeff, NumberField.partialZeta_LSeriesHasSum,
+  NumberField.sum_Icc_partialZetaCoeff, NumberField.RayClassCharacter.LSeries_eq_sum_partialZeta,
+  NumberField.RayClassCharacter.LSeriesHasSum_sum_partialZetaCoeff,
+  NumberField.RayClassCharacter.isBigO_sum_partialZetaCoeff}
 \uses{thm:hecke-l-convergence, def:dedekind-zeta}
-\notready
+\leanok
 \textbf{RESEARCH-LEVEL.} For $\chi\ne1$, $L(s,\chi)$ extends holomorphically to a neighbourhood of $\Re
 s\ge1$; the partial zeta function $\zeta(s,c)=\sum_{\mathfrak a\in c}N\mathfrak a^{-s}$ of a ray class $c$ (integral
 $\mathfrak a$ prime to $\mathfrak m_f$) has a simple pole at $s=1$ with residue
@@ -9385,7 +9475,8 @@ from the first formulation: $\sum_c\zeta(s,c)=\zeta_K(s)\prod_{\mathfrak p\mid\m
 (for $K=\Q$, $\mathfrak m=m\infty$ the residue is $1/m$, not $1/\varphi(m)$).
 \end{theorem}
 \begin{proof}
-\uses{thm:ray-class-ideal-count}
+\uses{thm:ray-class-ideal-count, thm:ray-class-ideal-count-error}
+\leanok
 \emph{The residues} (\texttt{partialZeta\_residue}). As for Mathlib's residue of $\zeta_K$: by
 Theorem~\ref{thm:ray-class-ideal-count} the number of ideals of the class $c$ of norm $\le n$ is asymptotic to
 $n\cdot\mathrm{res}_{s=1}\zeta_K\cdot\varphi(\mathfrak m_f)/(N\mathfrak m_f\cdot\#\mathrm{Cl}_\mathfrak m)$, so the
@@ -9394,6 +9485,16 @@ $(s-1)\sum_na_nn^{-s}\to\mathrm{res}_{s=1}\zeta_K\cdot\varphi(\mathfrak m_f)/(N\
 as $s\to1^+$ (Mathlib's Abelian theorem for $L$-series with nonnegative coefficients). For real $s>1$ this series
 is $\zeta(s,c)$: the series of $\zeta(s,c)$ converges absolutely, being dominated by the Dedekind zeta series
 (Theorem~\ref{thm:hecke-l-convergence}), and grouping its terms by the norm gives $\sum_na_nn^{-s}$.
+
+\emph{The continuation} (\texttt{LSeries\_differentiableAt\_of\_ne\_one}). For $\Re s>1$, grouping the absolutely
+convergent series of $L(s,\chi)$ by the ray class gives $L(s,\chi)=\sum_c\chi(c)\zeta(s,c)$, so
+$L(s,\chi)=\sum_nb_nn^{-s}$ with $b_n=\sum_c\chi(c)\#\{\mathfrak a\in c:N\mathfrak a=n\}$. By
+Theorem~\ref{thm:ray-class-ideal-count-error} every class has $\rho x+O(x^r)$ ideals of norm $\le x$, with
+$r=1-1/[K:\Q]<1$ and $\rho$ independent of $c$; as $\chi\ne1$, $\sum_c\chi(c)=0$, so
+$\sum_{n\le x}b_n=\sum_c\chi(c)(\#\{\mathfrak a\in c:N\mathfrak a\le x\}-\rho x)=O(x^r)$. Abel summation (Mathlib)
+gives $L(s,\chi)=s\int_1^\infty(\sum_{n\le t}b_n)t^{-s-1}\,dt$ for $\Re s>1$, and the right side is $s$ times the
+Mellin transform of $t\mapsto\sum_{n\le t}b_n$ (which vanishes on $(0,1)$) at $-s$, holomorphic on $\Re s>r$
+(Mathlib), an open set containing the closed half-plane $\Re s\ge1$.
 \end{proof}
 
 \begin{theorem}[Factorisation of $\zeta_L$]
@@ -9454,19 +9555,101 @@ agree, and the two unconditionally convergent products have the same limit.
 
 \begin{theorem}[Nonvanishing at $s=1$]
 \label{thm:hecke-l-nonvanishing}
-\lean{NumberField.RayClassCharacter.LSeries_one_ne_zero}
+\lean{NumberField.RayClassCharacter.LSeries_one_ne_zero,
+  NumberField.RayClassCharacter.exists_tendsto_LSeries_nhdsGT_one,
+  NumberField.RayClassCharacter.tendsto_sub_one_mul_LSeries_one_nhdsGT,
+  NumberField.continuousAt_finprod_one_sub_absNorm_cpow_neg_inv,
+  NumberField.artinMapIdeal_injective_of_range_norm_le}
 \uses{thm:hecke-l-continuation, thm:zeta-factorisation}
-\notready
+\leanok
 \textbf{RESEARCH-LEVEL.} $L(1,\chi)\ne0$ for $\chi\ne1$ (from the simple pole of $\zeta_L$ and the
 factorisation): $L(s,\chi)$ tends to a nonzero limit as $s\to1^+$ (the series does not converge at $s=1$).
+For the trivial character, $(s-1)L(s,1)\to\mathrm{res}_{s=1}\zeta_K\cdot\varphi(\mathfrak m_f)/N\mathfrak m_f$
+as $s\to1^+$. (Not in NSW.)
 \end{theorem}
+\begin{proof}
+\uses{thm:existence, def:congruence-subgroup, def:hilbert-class-field, def:conductor, def:artin-map-ideals,
+  thm:idele-class-ray-class, thm:ray-class-group-finite, def:ray-class-character, def:dedekind-zeta}
+\leanok
+\emph{The limits at $s=1$.} For $\psi\ne1$, the continuation of $L(s,\psi)$
+(Theorem~\ref{thm:hecke-l-continuation}) is holomorphic, hence continuous, at $s=1$ and agrees with $L(s,\psi)$
+for $s>1$, so $L(s,\psi)$ has a limit $L(1,\psi)$ as $s\to1^+$. For $s>1$,
+$L(s,1)=\sum_c\zeta(s,c)$, the sum over the $\#\mathrm{Cl}_\mathfrak m$ ray classes, each partial zeta function
+having residue $\mathrm{res}_{s=1}\zeta_K\cdot\varphi(\mathfrak m_f)/(N\mathfrak m_f\cdot\#\mathrm{Cl}_\mathfrak m)$
+(Theorem~\ref{thm:hecke-l-continuation}); so $(s-1)L(s,1)\to\mathrm{res}_{s=1}\zeta_K\cdot
+\varphi(\mathfrak m_f)/N\mathfrak m_f$.
+
+\emph{The ray class field.} $C_K^\mathfrak m$ is open (Definition~\ref{def:congruence-subgroup}) of finite index
+(Definition~\ref{def:hilbert-class-field}), so the existence theorem (Theorem~\ref{thm:existence}) gives a
+finite abelian $L/K$ with $N_{L/K}C_L=C_K^\mathfrak m$; then $\mathfrak f(L/K)\mid\mathfrak m$
+(Definition~\ref{def:conductor}), and the Artin map on ideals $\mathrm{Cl}_\mathfrak m\cong C_K/C_K^\mathfrak m\to
+C_K/N_{L/K}C_L\cong\Gal(L/K)^{\ab}$ (Definition~\ref{def:artin-map-ideals},
+Theorem~\ref{thm:idele-class-ray-class}) is injective. So every character of the finite group
+$\mathrm{Cl}_\mathfrak m$ (Theorem~\ref{thm:ray-class-group-finite}) is trivial on its kernel, and
+Theorem~\ref{thm:zeta-factorisation} reads $\zeta_L(s)=E(s)\prod_\psi L(s,\psi)$ for $s>1$, the product over
+all the characters $\psi$ of $\mathrm{Cl}_\mathfrak m$, with $E(s)=\prod_{\mathfrak P\mid\mathfrak m_f}
+(1-N\mathfrak P^{-s})^{-1}$ a finite product, continuous on $\Re s>0$ as $\|N\mathfrak P^{-s}\|=
+N\mathfrak P^{-\Re s}<1$.
+
+\emph{Conclusion.} For $s>1$, $(s-1)\zeta_L(s)=E(s)\cdot(s-1)L(s,1)\cdot\prod_{\psi\ne1}L(s,\psi)$, and every
+factor on the right has a limit as $s\to1^+$. If $L(1,\chi)=0$, the right side tends to $0$, while the left
+side tends to $\mathrm{res}_{s=1}\zeta_L\ne0$ (Definition~\ref{def:dedekind-zeta}, the class number formula).
+So $L(1,\chi)\ne0$.
+\end{proof}
 
 \begin{theorem}[Primes in ray classes]
 \label{thm:density-ray-classes}
-\lean{NumberField.hasDirichletDensity_rayClass}
+\lean{NumberField.hasDirichletDensity_rayClass, IsPreconnected.eq_of_cexp_eq_one,
+  Complex.exists_tendsto_nhdsGT_of_tendsto_exp, CommGroup.sum_apply_eq_ite,
+  NumberField.absNorm_rpow_neg_le_half, NumberField.summable_absNorm_heightOneSpectrum_rpow_neg,
+  NumberField.RayClassCharacter.norm_apply_mul_absNorm_cpow_neg,
+  NumberField.RayClassCharacter.summable_neg_log_one_sub,
+  NumberField.RayClassCharacter.exp_tsum_primes_log_eq_LSeries,
+  NumberField.RayClassCharacter.norm_tsum_neg_log_one_sub_sub_tsum_le,
+  NumberField.RayClassCharacter.continuousOn_tsum_neg_log_one_sub,
+  NumberField.RayClassCharacter.isBigO_tsum_primes_nhdsGT_one,
+  NumberField.RayClassCharacter.tsum_primes_one_eq_primeIdealZetaSum,
+  NumberField.Modulus.tendsto_primeIdealZetaSum_atTop,
+  NumberField.Set.tendsto_primeIdealZetaSum_univ_atTop,
+  NumberField.RayClassCharacter.sum_apply_inv_mul_tsum_primes}
 \uses{thm:hecke-l-nonvanishing, def:dirichlet-density, def:ray-class-character}
-The primes in a fixed class of $\mathrm{Cl}_\mathfrak m$ have Dirichlet density $1/\#\mathrm{Cl}_\mathfrak m$.
+\leanok
+The primes in a fixed class of $\mathrm{Cl}_\mathfrak m$ have Dirichlet density $1/\#\mathrm{Cl}_\mathfrak m$. On the way,
+$\sum_\mathfrak pN\mathfrak p^{-s}\to\infty$ as $s\to1^+$, the sum over all primes of $\OO_K$. (Not in NSW; used for NSW
+(9.1.2), (9.1.3).)
 \end{theorem}
+\begin{proof}
+\uses{thm:hecke-l-convergence, thm:ray-class-group-finite, def:dedekind-zeta}
+\leanok
+\emph{Logarithms of Euler products.} Let $\chi$ be a character of $\mathrm{Cl}_\mathfrak m$ and $\Re s>1$. As
+$N\mathfrak p\ge2$, the terms $x_\mathfrak p=\chi(\mathfrak p)N\mathfrak p^{-s}$ have $|x_\mathfrak p|\le N\mathfrak p^{-1}\le\frac12$,
+so $|\log(1-x_\mathfrak p)|\le\frac32|x_\mathfrak p|$ and $G_\chi(s)=\sum_{\mathfrak p\nmid\mathfrak m}-\log(1-x_\mathfrak p)$
+(principal branch) converges absolutely; its exponential is the Euler product of $L(s,\chi)$
+(Theorem~\ref{thm:hecke-l-convergence}), so $\exp G_\chi(s)=L(s,\chi)$. As $|-\log(1-x)-x|\le|x|^2$ for $|x|\le\frac12$,
+$G_\chi(s)$ differs from the prime sum $P_\chi(s)=\sum_{\mathfrak p\nmid\mathfrak m}\chi(\mathfrak p)N\mathfrak p^{-s}$ by at most
+$\sum_\mathfrak pN\mathfrak p^{-2}<\infty$. On $[\sigma,\infty)$, $\sigma>1$, the terms of $G_\chi$ are continuous in real $s$ and
+bounded by $\frac32N\mathfrak p^{-\sigma}$, so $G_\chi$ is continuous on $(1,\infty)$.
+
+\emph{Nontrivial characters.} For $\chi\ne1$, $L(s,\chi)$ tends to $L(1,\chi)\ne0$ as $s\to1^+$
+(Theorem~\ref{thm:hecke-l-nonvanishing}). A continuous $f$ on $(1,\infty)$ with $\exp f(s)\to\ell\ne0$ as $s\to1^+$ has a limit:
+on some $(1,u)$, $w=\exp f/\ell$ lies in the disc $|w-1|<1$, where the principal logarithm is continuous, and
+$f-\log w-\log\ell$ is continuous with values in $2\pi i\Z$, hence constant (were $|h(y)-h(x)|\ge2\pi$ for such an $h$, the
+intermediate value theorem would give a $t$ with $|h(t)-h(x)|=\pi\notin2\pi\Z$), while $\log w\to0$. So $G_\chi$ has a limit
+as $s\to1^+$, and $P_\chi(s)=O(1)$.
+
+\emph{The trivial character.} $(s-1)L(s,1)$ tends to $\mathrm{res}_{s=1}\zeta_K\cdot\varphi(\mathfrak m_f)/N\mathfrak m_f\ne0$
+(Theorem~\ref{thm:hecke-l-nonvanishing}, Definition~\ref{def:dedekind-zeta}), so $|L(s,1)|\to\infty$ and
+$\Re G_1(s)=\log|L(s,1)|\to\infty$. Hence $\sum_{\mathfrak p\nmid\mathfrak m}N\mathfrak p^{-s}=\Re P_1(s)\to\infty$, and
+$\sum_\mathfrak pN\mathfrak p^{-s}\to\infty$ (the trivial modulus).
+
+\emph{Orthogonality.} $\mathrm{Cl}_\mathfrak m$ is finite (Theorem~\ref{thm:ray-class-group-finite}), and $\sum_\chi\chi(a)$ is
+$\#\mathrm{Cl}_\mathfrak m$ if $a=1$ and $0$ otherwise. Summing the absolutely convergent prime sums termwise,
+$\#\mathrm{Cl}_\mathfrak m\sum_{\mathfrak p\nmid\mathfrak m,\,[\mathfrak p]=c}N\mathfrak p^{-s}=\sum_\chi\chi(c)^{-1}P_\chi(s)
+=\sum_\mathfrak pN\mathfrak p^{-s}+O(1)$ as $s\to1^+$: the term of $\chi=1$ misses only the finitely many
+$\mathfrak p\mid\mathfrak m_f$, each contributing at most $1$, and the others are bounded. Dividing by
+$\sum_\mathfrak pN\mathfrak p^{-s}\to\infty$ gives the density $1/\#\mathrm{Cl}_\mathfrak m$. (Only the limit of $L(s,\chi)$ as
+$s\to1^+$ is used, not its derivative.)
+\end{proof}
 
 \begin{theorem}[Primes splitting completely]
 \label{thm:density-split-primes}

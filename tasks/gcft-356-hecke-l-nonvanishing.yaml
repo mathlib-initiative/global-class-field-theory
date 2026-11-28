@@ -1,12 +1,19 @@
 schema_version: "1"
 id: gcft-356-hecke-l-nonvanishing
 title: "Ch11 Analytic: Nonvanishing L(1, χ) ≠ 0 for χ ≠ 1"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-353-partial-zeta-residue
   - gcft-354-hecke-l-continuation
   - gcft-355-zeta-factorisation
+  - gcft-324-existence
+  - gcft-333-congruence-subgroup
+  - gcft-336-conductor
+  - gcft-338-artin-map-ideals
+  - gcft-335-idele-class-ray-class
+  - gcft-332-ray-class-group-finite
+  - gcft-351-ray-class-character
 summary: >
   Prove `RayClassCharacter.LSeries_one_ne_zero` (stated as a nonzero limit as s → 1⁺).
 description: |
@@ -111,3 +118,77 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  ## Worker session (gcft-356, 2026-11-28, on main @ 2caa716)
+  DONE. `NumberField.RayClassCharacter.LSeries_one_ne_zero` PROVED, statement byte-identical (only
+  `:=\n  sorry` -> `:= by ...`; the docstring now names the ray class field of `𝔪` instead of "the class
+  field of `ker χ`" and gained a proof paragraph). `#print axioms` = [propext, Classical.choice, Quot.sound]
+  for it and for each of the four new helpers (no `sorryAx` at all, so no reachability trace is needed: the
+  seven pending-upstream declarations listed above are all `[propext, Classical.choice, Quot.sound]` at the
+  current pins, `#print axioms` re-run on each in this session). Census 6 -> 5
+  (-1, the target), baseline re-set. `thm:hecke-l-nonvanishing` has every name sorry-free and axiom-clean:
+  `\leanok` on the statement and on its NEW proof environment, `\notready` dropped.
+
+  Route (the blueprint's: the simple pole of `ζ_L` against the factorisation), with `L` the RAY CLASS FIELD of
+  `𝔪` rather than the class field of `ker χ`, so that the factorisation runs over ALL characters of `Cl_𝔪`:
+  * `L` := the class field of `C_K^𝔪` from the existence theorem (`IsGlobalField.IdeleClassGroup.exists_range_norm_eq`
+    with `Modulus.isOpen_congruenceSubgroup`, `Modulus.finiteIndex_congruenceSubgroup` — the latter from
+    `IdealTheoretic/HilbertClassField.lean`, now imported by `Analytic/Nonvanishing.lean`; exactly the construction of
+    `hilbertClassField` for a general modulus, kept inline: no new definition), `NumberField.of_module_finite`;
+    `𝔣(L/K) ∣ 𝔪` by `congruenceSubgroup_conductor_le_range_norm`; NEW
+    `NumberField.artinMapIdeal_injective_of_range_norm_le` (`N_{L/K} C_L ≤ C_K^𝔪` ⇒ `artinMapIdeal` injective; the
+    argument of `artinMapIdeal_hilbertClassField_bijective` for any modulus), so `ker = ⊥` and the finprod condition
+    of `dedekindZeta_eq_prod_LSeries` is `⊥ ≤ ψ.ker` (`bot_le`, `finprod_true`).
+  * Limits as `s → 1⁺` (real `s`): NEW `RayClassCharacter.exists_tendsto_LSeries_nhdsGT_one` (for `ψ ≠ 1`: gcft-354's
+    continuation `F` is differentiable, so continuous, at `1`, `= L(s, ψ)` for `s > 1`); NEW
+    `RayClassCharacter.tendsto_sub_one_mul_LSeries_one_nhdsGT` (`(s - 1) L(s, 1) → κ_K φ(𝔪_f) / N𝔪_f`: `L(s, 1) = ∑_c ζ(s, c)`
+    by `LSeries_eq_sum_partialZeta`, gcft-353's `partialZeta_residue` summed by `tendsto_finsetSum`); NEW
+    `continuousAt_finprod_one_sub_absNorm_cpow_neg_inv` (finitely many Euler factors are continuous on `Re s > 0`:
+    finprod -> `hp.toFinset` product, `‖N𝔭^{-s}‖ = N𝔭^{-Re s} < 1` as `N𝔭 ≥ 2`) for the missing factors `E(s)` at the
+    primes of `𝓞 L` over `𝔪_f` (finite: `Ideal.finite_factors` `.biUnion` gcft-355's `finite_setOf_under_eq`).
+  * Assembly: `g ψ s := (if ψ = 1 then s - 1 else 1) * L(s, ψ)`, `choose ℓ hℓ` for the limits, `c := ℓ χ`. If
+    `ℓ χ = 0`: `E(s) ∏_ψ g ψ s → E(1) · 0 = 0` (`tendsto_finsetProd`, `Finset.prod_eq_zero`), while for `s > 1` it is
+    `(s - 1) ζ_L(s)` (`dedekindZeta_eq_prod_LSeries` + `Finset.prod_mul_distrib` + `Fintype.prod_ite_eq'`), which tends
+    to `κ_L ≠ 0` (Mathlib's `tendsto_sub_one_mul_dedekindZeta_nhdsGT`, `dedekindZeta_residue_ne_zero`):
+    `tendsto_nhds_unique` on the `NeBot` filter `𝓝[>] 1`.
+  Traps: (1) scratch files run with plain `lake env lean` lack the lakefile's `maxSynthPendingDepth = 3`, and then
+  `Mul (C_K ⧸ C_K^𝔪)` (behind `quotientCongruenceSubgroupEquivRayClassGroup.surjective`) is not synthesised — pass
+  `-DmaxSynthPendingDepth=3 -DrelaxedAutoImplicit=false -Dweak.linter.mathlibStandardSet=true`; (2) `rw` under the
+  non-beta-reduced `(fun s ↦ …) s` produced by `Tendsto.congr'` + `eventually_nhdsWithin_of_forall` fails to find the
+  pattern — `beta_reduce` first (no `show`, which the Mathlib linter flags); (3) gcft-355's `Ideal.under` vs
+  `HeightOneSpectrum.under` whnf trap avoided by building the finite set as a `biUnion` with explicit
+  `Set.mem_biUnion (x := Q.under (𝓞 K)) hQ rfl` (elaborates instantly).
+
+  Blueprint: `thm:hecke-l-nonvanishing` — `\lean{}` += the four helpers (all anchored `-- blueprint:
+  thm:hecke-l-nonvanishing`, directly above their user), `\leanok`, `\notready` dropped, one sentence added on the
+  pole of `L(s, 1)` and "(Not in NSW.)"; statement `\uses` unchanged; NEW proof environment (`\leanok`; the limits at
+  `s = 1`, the ray class field, conclusion) with proof `\uses{thm:existence, def:congruence-subgroup,
+  def:hilbert-class-field, def:conductor, def:artin-map-ideals, thm:idele-class-ray-class, thm:ray-class-group-finite,
+  def:ray-class-character, def:dedekind-zeta}`, so `depends_on` += their owners gcft-324-existence,
+  gcft-333-congruence-subgroup, gcft-336-conductor, gcft-338-artin-map-ideals, gcft-335-idele-class-ray-class,
+  gcft-332-ray-class-group-finite, gcft-351-ray-class-character (all complete; `def:hilbert-class-field` is a
+  sorry-free def node and `def:dedekind-zeta` a Mathlib `\leanok` node, no task). `blueprint_uses_walk.py --decl` on
+  the five names: every edge `same-node` / `direct` / `reachable-only`; the global line is the standing one (3 upstream
+  `\lean{}` names absent from the probe environment, 6 aux-cache artifacts, 0 real unreachable pairs).
+  `blueprint_dag_check.py --lean`: OK — 232 nodes, 222 `\leanok` (46 reused upstream, 176 proved in-repo), 9 to prove;
+  all 2134 `\leanok` names resolve, in-repo ones axiom-clean. PDF (`latexmk -pdf` on copies, against main's
+  content.tex built the same way): 118 pages (main 117), 0 undefined references, 197 overfull boxes — the same
+  multiset of overfull widths as main @ 2caa716.
+
+  Debt: 0 strict (unchanged), no soft site (`change` / `convert` / `erw` / `set_option`: none in the new code), no
+  local instance; `#lint in GlobalClassFieldTheory.Analytic.Nonvanishing`: 0 errors in 18 declarations (15 linters);
+  0 lines over 100 characters. Upstream: S99 filed in `dashboard/upstream-suggestions.md` (index row + section): the
+  generic `continuousAt_finprod_one_sub_absNorm_cpow_neg_inv` (a Mathlib ask; compiles verbatim with no warning under
+  Mathlib-only imports and the lakefile's options, also for `K : Type*` — `/tmp/gcft356/ProbeS99.lean`), the ray class
+  half after S13 / S97 / S98, the nonvanishing with the class field theory. No dependency change needed.
+
+  Downstream: `thm:density-ray-classes` (gcft-357) can use `LSeries_one_ne_zero` and
+  `tendsto_sub_one_mul_LSeries_one_nhdsGT` (the pole of `L(s, 1)`) as stated.
+
+  Validation (branch = main @ 2caa716 + gcft-356; `main` has not moved, so no merge): `lake build` green (11148
+  jobs), 0 own-module warnings, 5 anchored `declaration uses sorry` notices (Density 2, Chebotarev 3 — none in this
+  module); `python3 dashboard/generate.py` (sorries 5, strict 0); `python3 scripts/sorry_census.py --set-baseline`
+  (6 -> 5); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 5 <= 5; dashboard fresh; aggregator
+  OK; AXIOM SWEEP PASS 3788 project decls / 5 sorryAx; anchoring OK; naming lint OK; 0 own-module warnings; 0 strict
+  sites; pins OK). `blueprint_dag_check.py --lean` OK and `blueprint_uses_walk.py` (0 real unreachable) re-run on
+  the final tree.

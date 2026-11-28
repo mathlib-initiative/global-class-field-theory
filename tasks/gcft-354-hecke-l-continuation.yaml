@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-354-hecke-l-continuation
 title: "Ch11 Analytic: Continuation of L(s, χ) to a neighbourhood of Re s ≥ 1 for χ ≠ 1"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-352-hecke-l-convergence
@@ -113,4 +113,88 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  ## Worker session (gcft-354, 2026-11-28, on main @ f4ae756)
+  DONE. `NumberField.RayClassCharacter.LSeries_differentiableAt_of_ne_one` PROVED, statement
+  byte-identical (only `:= sorry` -> `:= by ...`); `#print axioms` = [propext, Classical.choice,
+  Quot.sound] (no pending-upstream sorryAx at all: the analytic chapter reaches none of the seven
+  proposals listed above). Census 7 -> 6 (baseline re-set). `thm:hecke-l-continuation` now has
+  every name sorry-free and axiom-clean (`partialZeta_residue` was gcft-353's half of the
+  pre-split), so this task, the last of the two, adds its `\leanok` (statement + proof) and drops
+  its `\notready`.
+
+  Route (the blueprint sketch: `L(s, χ) = ∑_c χ(c) ζ(s, c)`, residues independent of `c` cancel,
+  the lattice-point ERROR TERM continues past `Re s = 1`). The asymptotic count of gcft-353 gives
+  no continuation; a rate is needed. Proved here, in three new modules + Continuation.lean:
+  1. `Analytic/LatticeCountError.lean` (Mathlib-shaped; node `thm:lattice-translate-count-error`):
+     the Lipschitz principle. On the grid of `BoxIntegral.unitPartition`, `|#{ν : (ν + θ)/n ∈ s} -
+     n^d vol s|` is at most the number of boxes meeting `frontier s` (`abs_card_shiftedTag_mem_sub_le`:
+     both quantities lie between the counts of boxes inside / meeting `s`; a box meeting `s` and its
+     complement meets the frontier, `IsPreconnected.inter_frontier_nonempty`, new); an `L`-Lipschitz
+     image of the unit cube of `ℝ^k` meets `≤ n^k (2L+2)^d` boxes, the frontier of `[0,1]^d` is `2d`
+     faces = cubes of dimension `d - 1` (`exists_finset_index_mem_frontier_of_lipschitzOnWith`);
+     real variable by monotonicity + `abs_pow_sub_pow_le` (`isBigO_card_vadd_div_mem_sub`); the
+     lattice/cone forms `ZLattice.covolume.isBigO_card_le_sub_vadd''`, `'` (error `O(c^{1-1/d})`,
+     hypothesis: `frontier {x ∈ X | F x ≤ 1} ⊆ ⋃ j, φ j '' frontier (Icc 0 1)`, `φ j` Lipschitz on
+     the cube, `card κ = dim E`).
+  2. `Analytic/FundamentalConeCountError.lean` (Mathlib-shaped; `thm:fundamental-cone-count-error`):
+     `frontier (normLeOne K) ⊆ normAtAllPlaces ⁻¹' (normLeOneParam '' frontier (Icc 0 1))` from
+     MATHLIB'S OWN squeeze (`subset_interior_normLeOne`, `closure_normLeOne_subset`,
+     `compactSet_eq_union`) and `expMapBasis_apply''`, with `normLeOneParam x = x w₀ • expMapBasis
+     (update x w₀ 0)` (the coordinate `exp (x w₀) ∈ (0, 1]` replaces `x w₀ ∈ (-∞, 0]`); the fibres of
+     `normAtAllPlaces` by signs + arguments (`mixedParam η`, smooth => Lipschitz on the compact convex
+     cube, `ContDiffOn.exists_lipschitzOnWith`); the orthants add only the point `0`
+     (`eq_zero_of_mem_closure_normLeOne`); `isBigO_card_le_sub_vadd_realOrthant` (error
+     `O(T^{1-1/[K:ℚ]})`), the twin of gcft-353's `tendsto_card_le_div_vadd_realOrthant`.
+  3. `Analytic/RayClassCountError.lean` (`thm:ray-class-ideal-count-error`): gcft-353's chain with
+     error terms; `RayClassGroup.isBigO_card_ofIdeal_sub`: `#{𝔞 ∈ c : N𝔞 ≤ x} = ρ x +
+     O(x^{1-1/[K:ℚ]})`, `ρ = κ_K φ(𝔪_f)/(N𝔪_f #Cl_𝔪)` (the main term `L₀` of the count is
+     identified with gcft-353's limit by `tendsto_div_atTop_of_isBigO_sub_mul` + uniqueness).
+  4. `Analytic/Continuation.lean` (`thm:hecke-l-continuation`): `L(s, χ) = ∑_c χ(c) ζ(s, c)`
+     (`LSeries_eq_sum_partialZeta`, the tsum grouped by class), `ζ(s, c)` the L-series of
+     `partialZetaCoeff 𝔪 c` (`partialZeta_LSeriesHasSum`), so `L(s, χ)` is the L-series of
+     `a n = ∑_c χ(c) #{𝔞 ∈ c : N𝔞 = n}`; `∑_c χ(c) = 0` (`sum_hom_units_eq_zero`) makes its partial
+     sums `O(x^r)`, `r = 1 - 1/[K:ℚ]` (`isBigO_sum_partialZetaCoeff`); `F s := s * mellin g (-s)`,
+     `g t = ∑_{n ≤ t} a n`: `F = L(·, χ)` on `Re s > 1` by Mathlib's Abel summation
+     `LSeries_eq_mul_integral` (`g = 0` on `(0, 1)` turns `∫_{Ioi 1}` into the Mellin integral),
+     differentiable on the open half-plane `Re s > r ⊇ {Re s ≥ 1}` by
+     `mellin_differentiableAt_of_isBigO_rpow`.
+  Traps met: `IsBigO.sum` is now the function-sum form (`IsBigO.fun_sum` for `fun x ↦ ∑ ...`) and
+  needs the summand family pre-elaborated (`have hterm := fun (t : T) (_ : t ∈ W) ↦ ...`, typed
+  binder) or `AddCommMonoid ?m` gets stuck; `Fintype {w // IsComplex w}` (hence the norm on the
+  mixed space and on `ℝ^{InfinitePlace K ⊕ {w // IsComplex w}}`) only under `open scoped Classical`
+  (as Mathlib's `nrComplexPlaces`); `Fintype` hypotheses unused in the type must be `Finite`
+  (linter `unusedFintypeInType`); `rw [mellin]` fails in the module system (`unfold mellin` works);
+  the `congr 2` replacement of the final `convert` of `isBigO_card_le_sub_vadd_realOrthant` times
+  out at `isDefEq` (kept the `convert`, annotated).
+
+  Blueprint: three NEW `\leanok` nodes (statement + proof `\leanok`) — `thm:lattice-translate-count-error`
+  (\uses thm:lattice-translate-count), `thm:fundamental-cone-count-error` (\uses
+  thm:lattice-translate-count-error, thm:fundamental-cone-count), `thm:ray-class-ideal-count-error`
+  (\uses thm:ray-class-ideal-count, thm:fundamental-cone-count-error); `thm:hecke-l-continuation`:
+  `\lean{}` += partialZetaCoeff, partialZeta_LSeriesHasSum, sum_Icc_partialZetaCoeff,
+  RayClassCharacter.{LSeries_eq_sum_partialZeta, LSeriesHasSum_sum_partialZetaCoeff,
+  isBigO_sum_partialZetaCoeff}; statement `\uses` unchanged; proof `\uses` += thm:ray-class-ideal-count-error;
+  NEW proof paragraph "The continuation". 33 new names, all anchored (`-- blueprint:` + `\lean{}`),
+  all sorry-free. `depends_on` unchanged (no new task edge: the new nodes are this task's own,
+  sorry-free).
+
+  Debt: 0 strict (unchanged); soft `change`/`convert` 11 -> 12: the one new site (the `convert` of
+  `isBigO_card_le_sub_vadd_realOrthant`, twin of gcft-353's annotated `tendsto_card_le_div_vadd_realOrthant`
+  closer) annotated in `dashboard/annotations.json` with the measured alternative; five other soft
+  sites written in the first draft were removed. Upstream: S98 filed in
+  `dashboard/upstream-suggestions.md` (Mathlib ask, after S97: the Lipschitz principle + the
+  frontier parametrisation of `normLeOne`; not-in-Mathlib greps recorded there). No dependency change
+  needed.
+
+  Validation (on the branch, before the sync with main): `lake build` green, 0 own-module warnings;
+  `python3 scripts/blueprint_dag_check.py --lean` OK (232 nodes, 221 \leanok, 175 proved in-repo,
+  10 to prove; all 2129 \leanok names resolve, in-repo ones axiom-clean); `blueprint_uses_walk.py`:
+  0 real unreachable (the 6 aux-cache artifacts = main), none of the 33 new names has an
+  unreachable/unanchored hit; blueprint PDF 117 pages (main 116) / 0 undefined / 197 overfull, the
+  same multiset of overfull widths as main; `#lint in` the four modules: 0 errors in 12 / 11 / 4 / 9
+  declarations (15 linters); `bash scripts/global-cft-gate.sh`: GLOBAL-CFT GATE PASS (census 6 <= 6,
+  AXIOM SWEEP PASS 3781 project decls / 6 sorryAx — the remaining frontier of Nonvanishing, Density,
+  Chebotarev —, anchoring OK, naming OK, 0 own-module warnings, 0 strict sites, pins locked). `main`
+  had not moved (main @ f4ae756 is an ancestor of the branch): no merge needed.
