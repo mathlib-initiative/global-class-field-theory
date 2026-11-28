@@ -16,6 +16,19 @@ depends_on:
   - gcft-341-hilbert-class-field
   - gcft-343-ff-degree-surjective
   - gcft-344-ff-hilbert-class-field
+  - gcft-103-global-field
+  - gcft-105-finite-ext-global
+  - gcft-107-infinite-place-global
+  - gcft-120-adele-discrete-cocompact
+  - gcft-122-idele-norm
+  - gcft-123-product-formula
+  - gcft-124-idele-class-one-compact
+  - gcft-141-place-action
+  - gcft-142-place-action-transitive
+  - gcft-149-isunramified-compare
+  - gcft-151-almost-all-unramified
+  - gcft-270-reciprocity-constant-field
+  - gcft-342-ff-constant-extension
 summary: >
   Prove `FunctionField.hasDirichletDensity_frobenius_mem_conjClass` (optional; not in the scope of the
   deliverables).
@@ -234,3 +247,81 @@ notes: |
   classes — `#{f ∈ L(D) | f ≡ 1 mod 𝔪} = q^{ℓ(D−𝔪)}` for `deg D ≫ 0`, a corollary of the RR results
   above — and `L(1,χ) ≠ 0` from `ζ_M = ∏_χ L(·,χ)`); it needs the ideal-theoretic Artin map for
   function fields (not in the repo; Ch10 is NF-only), hence (T) was chosen.
+
+  Session 2 (worker, 2026-11-28; the revision after the first review's request_changes, which was on the
+  blueprint `\uses` of `thm:ff-chebotarev` only) — status stays OPEN: the listed sorry
+  `FunctionField.hasDirichletDensity_frobenius_mem_conjClass` is still not filled (header untouched; this
+  task's census contribution 0; no statement changed, no sorried helper added).
+
+  * Review item 1 (BLOCKING: `scripts/blueprint_uses_walk.py` found 6 real unreachable node pairs from
+    `thm:ff-chebotarev`) — fixed by restructuring the blueprint as review item 3 suggested, not by widening the
+    anchor list: the 99 sorry-free helpers move to three NEW `\leanok` nodes with `\leanok` proof environments,
+    one per module, each with the `\uses` the walker reads off its proof terms:
+      - `thm:ff-riemann-roch` (`RiemannRoch.lean`, 42 names): statement `\uses{def:finite-place-intrinsic,
+        def:idele-class-group, thm:global-valuation-subring-dvr}`, proof `\uses{thm:adele-discrete-cocompact,
+        thm:idele-class-one-compact, def:idele-norm, def:ff-constant-extension, thm:isUnramified-compare,
+        thm:infinite-place-global}`;
+      - `thm:ff-effective-divisors` (`EffectiveDivisors.lean`, 30): statement `\uses{thm:ff-riemann-roch,
+        def:idele-norm}`, proof `\uses{thm:product-formula, thm:ff-degree-surjective, def:ff-constant-extension,
+        thm:global-valuation-subring-dvr, thm:infinite-place-global}`;
+      - `thm:ff-zeta-pole` (`FunctionFieldZeta.lean`, 27): statement `\uses{thm:ff-effective-divisors,
+        def:idele-norm}`, proof `\uses{thm:ff-riemann-roch, def:ff-constant-extension}`.
+    The six nodes the review listed are now direct edges of these nodes. `thm:ff-chebotarev`: `\lean{}` 100 → 1
+    (the headline only; its statement text, statement `\uses` and `\notready` unchanged) and a NEW `proof`
+    environment WITHOUT `\leanok` carrying the route — (Z) done (`thm:ff-zeta-pole`), (C) constant-field
+    Čebotarev, (T) the twisting argument, (F) assembly, plus why the classical route was not chosen — with proof
+    `\uses{thm:ff-zeta-pole, thm:ff-effective-divisors, def:ff-constant-extension,
+    thm:reciprocity-constant-field, thm:finite-ext-global, thm:almost-all-unramified,
+    thm:place-action-transitive, def:decomposition-group, def:global-ramification}` (the planned edges of
+    (C)/(T)/(F); all their owners complete). The session-1 route above now lives in the blueprint, with the
+    count of (T) made precise: for `H = ⟨(σ, d)⟩` with `ord σ ∣ N/g`, `g = gcd(d, N)`, and `E = L_N^H` (constant
+    field of order `q^g`), the places `w ∣ v` of `E` with `f(w|v) = 1` over the `v` with `deg v ≡ d mod N`
+    number `#Z_Γ(σ, d)/#H` when `Frob_v ~ (σ, d)` and 0 otherwise, and (C) for `E` with modulus `N/g` selects
+    exactly them; hence `δ_K(Frob_v ∈ C, deg v ≡ d mod N) = #C·m₀/(#G·N)`.
+    Lean side: the 99 `-- blueprint:` anchor comments re-pointed accordingly; the three module docstrings'
+    Implementation notes name the node each module formalises (first sentence changed, paragraph re-wrapped).
+    `blueprint_uses_walk.py` (fresh probe): 0 real unreachable node pairs, 6 aux-cache artifacts — `main`'s
+    standing line; the review's own `--decl` command on its four names: every hit same-node / direct /
+    reachable-only. `blueprint_dag_check.py --lean` OK. PDF (`latexmk -pdf print.tex` on a copy): 0 undefined
+    references, 197 overfull boxes — the same multiset of overfull widths as `main` (the new prose quotes no
+    long Lean name; the names live in `\lean{}`).
+  * Review recommendation 2 — the three soft `change` sites RETIRED (soft 6 → 3 = `main`'s count before the
+    sync): `RiemannRoch.lean` `isOpen_ballSubgroup` by `rw [SetLike.mem_coe, mem_ballSubgroup,
+    Set.mem_preimage, SetLike.mem_coe, HeightOneSpectrum.mem_adicCompletionIntegers, map_mul, map_inv₀, hc]`
+    (the review's suggested form; a first non-terminal `simp only` variant was dropped because it added three
+    private `_simp_1_k` auxiliaries — project decls back to 3726); `EffectiveDivisors.lean`
+    `natCard_riemannRochSpace_ne_zero` and `exists_forall_natCard_nonneg_divisorDegree_eq` (the two
+    `right_inv` goals of the explicit `Equiv`s: `dsimp only` reduces the structure-instance projections, then
+    the same `rw` as before). Statements unchanged; `#lint in` the three modules: 0 errors in 42 / 30 / 27
+    declarations; the three proofs `[propext, Classical.choice, Quot.sound]`.
+  * Blueprint certification item of this task: `def:global-dirichlet-density` gets `\leanok` (`\notready`
+    dropped) — `IsGlobalField.FinitePlace.HasDirichletDensity` is a sorry-free definition, `#print axioms` →
+    `[propext, Classical.choice, Quot.sound]`, and `--lean` confirms it; it leaves the dag check's
+    ready-for-`\leanok` info line. The chapter introduction's "K is a number field" now says that K is a
+    global field from that definition on.
+  * `depends_on` += the 13 owners of the new edges, all `complete` (no scheduling effect), derived by the filing
+    rule — the blueprint `\uses` of `thm:ff-chebotarev` (statement + proof) mapped to owning tasks, traced
+    through sorry-free nodes (the three new nodes, `def:idele-class-group`, `def:decomposition-group`,
+    `def:global-ramification`, `def:finite-place-intrinsic`): gcft-103, gcft-105, gcft-107, gcft-120,
+    gcft-122, gcft-123, gcft-124, gcft-141, gcft-142, gcft-149, gcft-151, gcft-270, gcft-342.
+  * Sync: `main` moved twice during the session (gcft-355, then gcft-353); merged `main` @ `f4ae756` as
+    `bd2ea9e` (a first attempt at `0778605` aborted unpublished). Conflicts: `GlobalClassFieldTheory.lean`
+    (union of the `Analytic/` imports, one docstring bullet), `dashboard/upstream-suggestions.md` (`main`'s
+    S96 / S97 kept; the review's S96 renumbered **S98**) and `TechDebt.md` (rebuilt from the two parents by
+    the union rule: the review's M80 renumbered **M82** with a Numbering note, a labelled Sync addendum in the
+    mirror and a labelled merge entry in Part III quoting the superseded gcft-361 mirror text); the generated
+    files regenerated on the merged tree.
+  * Validation (merged tree `bd2ea9e`): `lake build` green (11146 jobs; 0 own-module warnings; 7
+    `declaration uses sorry` notices); `bash scripts/global-cft-gate.sh` → GLOBAL-CFT GATE PASS (census
+    7 ≤ 7; AXIOM SWEEP PASS 3867 project decls / 7 sorryAx; anchoring OK; naming lint OK; 0 strict; pins
+    OK); `blueprint_dag_check.py --lean` OK (232 nodes, 221 `\leanok` = 46 reused + 175 in-repo, 10 to
+    prove; all 2193 `\leanok` names resolve, 1827 in-repo axiom-clean — the 99 helpers and
+    `HasDirichletDensity` among them); uses walk 0 real unreachable pairs; PDF 119 pages / 0 undefined / 197
+    overfull = `main`'s multiset.
+  * Next session: step (C) (route in the blueprint proof of `thm:ff-chebotarev`): the complex Euler product
+    for `|t| < 1/q` and the exact rational form of `Z_E` from `exists_forall_natCard_nonneg_divisorDegree_eq`;
+    new helpers belong in new intermediate nodes (e.g. a constant-field Čebotarev node), not in
+    `thm:ff-chebotarev`'s `\lean{}`. Review FYI (TechDebt Part III): once (C) exists, F. K. Schmidt follows
+    analytically (`d ∣ deg v` for all `v` ⇒ `Z_K(t) = G(t^d)` and `Z_{K_d}(u) = G(u)^d`, contradicting the
+    simple pole of `Z_{K_d}`); re-deriving `exists_divisorDegree_eq` that way would remove the inherited
+    CFT_clean / local-cft closure from `Analytic/` (that lemma is its single entry point).
