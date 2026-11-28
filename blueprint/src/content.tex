@@ -9202,10 +9202,47 @@ Theorem~\ref{thm:ray-class-group-finite}; prose only, not a separate declaration
 
 \begin{theorem}[Convergence and Euler product]
 \label{thm:hecke-l-convergence}
-\lean{NumberField.RayClassCharacter.LSeries_hasSum_of_one_lt_re, NumberField.RayClassCharacter.LSeries_eulerProduct}
+\lean{NumberField.RayClassCharacter.LSeries_hasSum_of_one_lt_re, NumberField.RayClassCharacter.LSeries_eulerProduct,
+  NumberField.summable_absNorm_rpow_neg, NumberField.RayClassCharacter.norm_apply,
+  NumberField.RayClassGroup.ofIdeal_eq_mk, NumberField.RayClassGroup.ofIdeal_top, NumberField.RayClassGroup.ofIdeal_mul,
+  NumberField.RayClassCharacter.LSeries.term, NumberField.RayClassCharacter.LSeries.term_eq,
+  NumberField.RayClassCharacter.LSeries.term_eq_zero, NumberField.RayClassCharacter.LSeries.norm_term_le,
+  NumberField.RayClassCharacter.LSeries.summable_norm_term, IsDedekindDomain.factoredIdeals,
+  IsDedekindDomain.factoredIdeals_empty, IsDedekindDomain.pow_mul_mem_factoredIdeals,
+  IsDedekindDomain.bijective_pow_mul_factoredIdeals,
+  IsDedekindDomain.summable_and_hasSum_factoredIdeals_prod_geometric,
+  IsDedekindDomain.eulerProduct_completely_multiplicative_hasProd}
 \uses{def:ray-class-character, def:dedekind-zeta}
+\leanok
 $L(s,\chi)$ converges absolutely for $\Re s>1$ and equals $\prod_{\mathfrak p\nmid\mathfrak m}(1-\chi(\mathfrak p)N\mathfrak p^{-s})^{-1}$.
 \end{theorem}
+\begin{proof}
+\uses{thm:ray-class-group-finite, def:ray-class-group}
+\leanok
+\emph{Absolute convergence.} $\mathrm{Cl}_\mathfrak m$ is finite (Theorem~\ref{thm:ray-class-group-finite}), so the
+values of $\chi$ are roots of unity and $|\chi(\mathfrak a)N\mathfrak a^{-s}|=N\mathfrak a^{-\Re s}$. For real
+$\sigma>1$ the series $\sum_{\mathfrak a\ne0}N\mathfrak a^{-\sigma}$ converges
+(\texttt{summable\_absNorm\_rpow\_neg}): the number of ideals of norm at most $n$ is $O(n)$ (the ideal count behind
+Mathlib's residue of $\zeta_K$, Definition~\ref{def:dedekind-zeta}), so the Dirichlet series
+$\zeta_K(\sigma)=\sum_n\#\{\mathfrak a:N\mathfrak a=n\}\,n^{-\sigma}$ converges absolutely, and the ideals of a given
+norm are finitely many. Hence $L(s,\chi)$ is dominated by $\zeta_K(\Re s)$.
+
+\emph{Euler product.} Extended by $0$ to the ideals that are zero or not prime to $\mathfrak m_f$, the summand
+$f(\mathfrak a)=\chi(\mathfrak a)N\mathfrak a^{-s}$ is completely multiplicative on the integral ideals
+(\texttt{RayClassCharacter.LSeries.term}): $\mathfrak a\mathfrak b$ is nonzero and prime to $\mathfrak m_f$ iff both
+factors are, and then its ray class is the product of theirs (\texttt{RayClassGroup.ofIdeal\_mul}). For any
+completely multiplicative $f$ on the ideals of a Dedekind domain with $\sum_\mathfrak a|f(\mathfrak a)|<\infty$, the
+product $\prod_\mathfrak p(1-f(\mathfrak p))^{-1}$ over the nonzero primes converges unconditionally to
+$\sum_\mathfrak af(\mathfrak a)$ (\texttt{IsDedekindDomain.eulerProduct\_completely\_multiplicative\_hasProd}, the
+analogue for ideals of Mathlib's Euler product over $\N$). Indeed $|f(\mathfrak p)|<1$, the powers $\mathfrak p^n$
+being pairwise distinct. For a finite set $S$ of primes, unique factorisation one prime at a time (every nonzero
+ideal is $\mathfrak p^n\mathfrak b$ with $\mathfrak p\nmid\mathfrak b$, uniquely) makes
+$\prod_{\mathfrak p\in S}\sum_nf(\mathfrak p)^n$ the sum of $f$ over the nonzero ideals with all prime factors in $S$.
+Given $\varepsilon>0$, choose a finite set $T$ of ideals such that the sum of $f$ over every set of ideals disjoint
+from $T$ has absolute value $<\varepsilon$; once $S$ contains the prime factors of the nonzero ideals in $T$, the
+full sum minus the sum over the ideals factored over $S$ is such a sum ($f(0)=0$). At $\mathfrak p\mid\mathfrak m_f$
+the factor is $1$, so the product may be taken over $\mathfrak p\nmid\mathfrak m$.
+\end{proof}
 
 \begin{theorem}[Continuation to $\Re s\ge1$]
 \label{thm:hecke-l-continuation}
