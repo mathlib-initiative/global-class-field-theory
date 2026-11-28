@@ -193,3 +193,7 @@ notes: |
   Set.unitEquivUnitsInteger), --decl on the 8 names: every hit same-node / direct / reachable-only;
   #lint in GlobalClassFieldTheory.IdealTheoretic.Conductor: 0 errors in 14 declarations; blueprint
   PDF 112 pages / 0 undefined / 197 overfull (sorted overfull list identical to main's).
+  Re-validated on ead0fcb (a comment-only commit on top: the definitional reading of `-1` in
+  localSymbol_neg_one_ne_one_of_isRamified): lake build OK, GLOBAL-CFT GATE PASS (census 20 <= 20,
+  AXIOM SWEEP PASS 3466 decls / 22 sorryAx, 0 own-module warnings, 0 strict, pins OK); main still
+  @ 8462ba9, an ancestor of HEAD (no merge needed).
