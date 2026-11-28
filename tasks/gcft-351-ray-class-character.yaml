@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-351-ray-class-character
 title: "Ch11 Analytic: Ray class characters and their L-series"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-335-idele-class-ray-class
@@ -162,3 +162,63 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 2 in 2 declaration(s). No worker session yet.
+
+  Worker session 2026-11-23 (gcft-351) — DONE: both listed sorries gone; census 13 -> 11 (-2, the target), baseline
+  re-set; the four names of `def:ray-class-character` (`RayClassCharacter`, `RayClassCharacter.toHeckeCharacter`,
+  `RayClassCharacter.LSeries`, `RayClassGroup.ofIdeal`) are sorry-free and axiom-clean (`#print axioms` ->
+  [propext, Classical.choice, Quot.sound], checked one by one; no `sorryAx` at all, so no reachability trace through
+  the pending-upstream list is needed). Statements and data byte-identical to the scaffold (pin taxonomy (i): only the
+  two proof obligations were filled): the carrier of `ofIdeal` and the `toMonoidHom` of `toHeckeCharacter` are
+  untouched. No new declaration, no new import, no `change`/`convert`/`show`, no strict marker, no `set_option`, no
+  local instance (soft 0 / strict 0 in the module).
+
+  Route (the blueprint's: characters of `Cl_𝔪` as finite-order Hecke characters through `thm:idele-class-ray-class`
+  and `thm:nf-adele-ring-equiv`):
+  * `RayClassGroup.ofIdeal`: membership of `Units.mk0 (I : FractionalIdeal) _` in `I^𝔪` is
+    `(Modulus.mem_idealsCoprime_iff_isCoprime (Units.val_mk0 _)).2 h.2` (`def:ray-class-group`'s lemma: an integral
+    ideal lies in `I^𝔪` iff it is prime to `𝔪_f`).
+  * `toHeckeCharacter.continuous_toFun`: `C_K^𝔪` is open (`Modulus.isOpen_congruenceSubgroup`), so
+    `C_K ⧸ C_K^𝔪` is discrete (Mathlib's `QuotientGroup.discreteTopology`) and every map out of it is continuous
+    (`continuous_of_discreteTopology`); `IdeleClassGroup.isGlobalFieldMulEquiv K` is continuous by the universal
+    property of the quotient topology (`(QuotientGroup.isQuotientMap_mk _).continuous_iff`) and
+    `Units.continuous_map` of the continuous `AdeleRing.isGlobalFieldRingEquiv K` (a `≃A[K]`, gcft-116), composed
+    with `QuotientGroup.continuous_mk`; the composite is then closed by `Continuous.comp` up to the definitional
+    unfolding of `MonoidHom.comp`/`QuotientGroup.mk'`.
+  * TRAP worth recording: `lake env lean <file>` WITHOUT the lakefile's `[leanOptions]` rejects even the committed
+    scaffold of this file (`failed to synthesize MulOneClass (IsGlobalField.IdeleClassGroup K ⧸ 𝔪.congruenceSubgroup)`
+    at `toMonoidHom`): direct instance search for `𝔪.congruenceSubgroup.Normal` fails at the default
+    `maxSynthPendingDepth = 1` (a nested `CommGroup (IsGlobalField.IdeleGroup K)` subgoal inside the
+    `IsSimpleGroup.isCyclic` branch of `IsMulCommutative (IsGlobalField.IdeleClassGroup K)` is tabled as a failure and
+    poisons the `CommMagma` branch). `lake build` passes `maxSynthPendingDepth = 3` and is fine. Scratch checks must
+    use `lake env lean -DmaxSynthPendingDepth=3 -Dweak.linter.mathlibStandardSet=true -DrelaxedAutoImplicit=false`.
+
+  Blueprint: `def:ray-class-character` — `\leanok` on the statement; NEW `proof` environment with `\leanok` (the
+  `ofIdeal` membership and the continuity argument; the finite order of the character is marked prose only). `\uses`
+  unchanged: `python3 scripts/blueprint_uses_walk.py --decl` on `toHeckeCharacter` and `ofIdeal` -> every edge
+  `same-node`/`direct`/`reachable-only` (`isGlobalFieldRingEquiv`, `isGlobalFieldMulEquiv` -> thm:nf-adele-ring-equiv
+  direct; `quotientCongruenceSubgroupEquivRayClassGroup` -> thm:idele-class-ray-class direct;
+  `congruenceSubgroup`/`isOpen_congruenceSubgroup` -> def:congruence-subgroup, `RayClassGroup` -> def:ray-class-group,
+  reachable through thm:idele-class-ray-class); so `depends_on` is unchanged. The walk's global FAIL line is the
+  standing one, untouched by this task (3 upstream `\lean{}` names absent from the probe environment:
+  `IsDecompositionField`, `Set.unit`, `Set.unitEquivUnitsInteger`; 6 aux-cache artifacts, 0 real unreachable pairs).
+  `blueprint_dag_check.py --lean`: OK — 226 nodes, 212 `\leanok` (46 reused upstream, 166 proved in-repo), 13 to
+  prove, all 2007 `\leanok` names resolve and are axiom-clean; its info line lists four other nodes as ready for
+  `\leanok` (thm:finite-place-local-field, thm:isUnramified-compare, thm:idele-class-ray-class,
+  def:global-dirichlet-density — not touched here). PDF (`latexmk -pdf print.tex` on a copy): 114 pages,
+  0 undefined references, 197 overfull boxes — the same multiset of overfull widths as main @ ef553b6.
+
+  Downstream: `thm:hecke-l-convergence` (gcft-352) can now use `RayClassGroup.ofIdeal` and `toHeckeCharacter`
+  sorry-free; its two theorems remain the module's only sorries.
+
+  Follow-up suggestion (not done, outside this task's declarations): the continuity of
+  `NumberField.IdeleClassGroup.isGlobalFieldMulEquiv` (and of its inverse, by the same two lines with
+  `isGlobalFieldRingEquiv.symm`) is proved here as a local `have`; if a later analytic node needs it again
+  (restrictions of Hecke characters to the local components), a `ContinuousMulEquiv` upgrade next to
+  `isGlobalFieldMulEquiv` in `Foundations/AdeleRing.lean`, anchored to `thm:nf-adele-ring-equiv`, is the natural home.
+
+  Validation (branch = main @ ef553b6 + a1f1228): `lake build` green (11132 jobs), 0 own-module warnings, 11 anchored
+  `declaration uses sorry` notices; `python3 dashboard/generate.py` (sorries 11, strict 0); `python3
+  scripts/sorry_census.py --set-baseline` (13 -> 11); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
+  (census 11 <= 11, dashboard fresh, aggregator OK, AXIOM SWEEP PASS — 3532 project decls scanned, 11 use sorryAx,
+  anchoring OK, naming OK, 0 own-module warnings, 0 strict sites, pins OK); `#lint in
+  GlobalClassFieldTheory.Analytic.RayClassCharacter`: 0 errors in 6 declarations (15 linters).

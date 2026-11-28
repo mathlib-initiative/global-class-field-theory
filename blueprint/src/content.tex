@@ -9181,10 +9181,24 @@ Hecke characters and their formal $L$-functions (definitions only). (Mathlib.)
 \lean{NumberField.RayClassCharacter, NumberField.RayClassCharacter.toHeckeCharacter, NumberField.RayClassCharacter.LSeries,
   NumberField.RayClassGroup.ofIdeal}
 \uses{thm:idele-class-ray-class, def:hecke-character, thm:nf-adele-ring-equiv}
+\leanok
 Characters $\chi:\mathrm{Cl}_\mathfrak m\to\C^\times$, the corresponding finite-order Hecke characters, and
 $L(s,\chi)=\sum_{\mathfrak a\text{ prime to }\mathfrak m}\chi(\mathfrak a)N\mathfrak a^{-s}$, the sum over the nonzero
 integral ideals prime to $\mathfrak m_f$; \texttt{RayClassGroup.ofIdeal} is the ray class of such an ideal.
 \end{definition}
+\begin{proof}
+\leanok
+\texttt{RayClassGroup.ofIdeal}: a nonzero integral ideal $\mathfrak a$ prime to $\mathfrak m_f$ has valuation $0$ at
+every prime dividing $\mathfrak m_f$, i.e.\ lies in $I^\mathfrak m$
+(\texttt{Modulus.mem\_idealsCoprime\_iff\_isCoprime}), and its ray class is its class in
+$\mathrm{Cl}_\mathfrak m=I^\mathfrak m/P_{\mathfrak m,1}$. \texttt{toHeckeCharacter}: the character
+$C_K\to C_K/C_K^\mathfrak m\cong\mathrm{Cl}_\mathfrak m\xrightarrow{\chi}\C^\times$ of Mathlib's id\`ele class group
+(Theorem~\ref{thm:idele-class-ray-class}) is continuous: $C_K^\mathfrak m$ is open
+(Definition~\ref{def:congruence-subgroup}), so $C_K/C_K^\mathfrak m$ is discrete, and the comparison of Mathlib's
+id\`ele class group with $C_K$ (Theorem~\ref{thm:nf-adele-ring-equiv}) is continuous, being induced on the unit
+groups by a homeomorphism of ad\`ele rings. (It has finite order since $\mathrm{Cl}_\mathfrak m$ is finite,
+Theorem~\ref{thm:ray-class-group-finite}; prose only, not a separate declaration.)
+\end{proof}
 
 \begin{theorem}[Convergence and Euler product]
 \label{thm:hecke-l-convergence}
