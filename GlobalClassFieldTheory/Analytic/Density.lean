@@ -44,6 +44,8 @@ defined with the residue field cardinalities `q_v`.
     `∑_𝔭 N𝔭^{-s} → ∞` as `s → 1⁺`;
   * `NumberField.RayClassCharacter.sum_apply_inv_mul_tsum_primes`: orthogonality,
     `∑_χ χ(c⁻¹) ∑_{𝔭 ∤ 𝔪} χ(𝔭) N𝔭^{-s} = #Cl_𝔪 ∑_{𝔭 ∈ c} N𝔭^{-s}`;
+  * `NumberField.isBigO_natCard_mul_primeIdealZetaSum_rayClass_sub`: the error term,
+    `#Cl_𝔪 ∑_{𝔭 ∈ c} N𝔭^{-s} - ∑_𝔭 N𝔭^{-s} = O(1)` as `s → 1⁺`;
   * `CommGroup.sum_apply_eq_ite` (orthogonality of the characters of a finite abelian group),
     `IsPreconnected.eq_of_cexp_eq_one`, `Complex.exists_tendsto_nhdsGT_of_tendsto_exp` (a
     continuous logarithm of a function with a nonzero limit has a limit).
@@ -619,31 +621,27 @@ theorem RayClassCharacter.sum_apply_inv_mul_tsum_primes {𝔪 : Modulus K}
         rw [ite_eq_left hP, Complex.ofReal_cpow (Nat.cast_nonneg _), Complex.ofReal_neg,
           Complex.ofReal_natCast]
 
-/-- **Primes in ray classes.** The primes `𝔭 ∤ 𝔪_f` of `K` whose ray class is a given `c ∈ Cl_𝔪`
-have Dirichlet density `1 / #Cl_𝔪` (generalised Dirichlet theorem). (Not in NSW; used for NSW
-(9.1.2), (9.1.3).)
-
-By orthogonality (`RayClassCharacter.sum_apply_inv_mul_tsum_primes`),
+/-- **Primes in ray classes, with an error term.** For a modulus `𝔪` and `c ∈ Cl_𝔪`,
+`#Cl_𝔪 ∑_{𝔭 ∈ c} N𝔭^{-s} - ∑_𝔭 N𝔭^{-s}` is bounded as `s → 1⁺`, the first sum over the primes
+`𝔭 ∤ 𝔪_f` in the class `c`. By orthogonality (`RayClassCharacter.sum_apply_inv_mul_tsum_primes`),
 `#Cl_𝔪 ∑_{𝔭 ∈ c} N𝔭^{-s} = ∑_χ χ(c⁻¹) ∑_{𝔭 ∤ 𝔪} χ(𝔭) N𝔭^{-s}` for `s > 1`. The term of `χ = 1` is
 `∑_𝔭 N𝔭^{-s}` minus the finitely many terms of the `𝔭 ∣ 𝔪_f`, each at most `1`; the others are
-bounded as `s → 1⁺` (`RayClassCharacter.isBigO_tsum_primes_nhdsGT_one`, from `L(1, χ) ≠ 0`). So
-`#Cl_𝔪 ∑_{𝔭 ∈ c} N𝔭^{-s} = ∑_𝔭 N𝔭^{-s} + O(1)`, and `∑_𝔭 N𝔭^{-s} → ∞`
-(`Set.tendsto_primeIdealZetaSum_univ_atTop`, from the pole of `L(s, 1)`). -/
+bounded as `s → 1⁺` (`RayClassCharacter.isBigO_tsum_primes_nhdsGT_one`, from `L(1, χ) ≠ 0`). (Not in
+NSW; the estimate behind `hasDirichletDensity_rayClass`, used for NSW (9.1.3).) -/
 -- blueprint: thm:density-ray-classes
-theorem hasDirichletDensity_rayClass (𝔪 : Modulus K) (c : RayClassGroup 𝔪) :
-    NumberField.Set.HasDirichletDensity
-      {P : HeightOneSpectrum (𝓞 K) | ¬ P.asIdeal ∣ 𝔪.finite ∧ RayClassGroup.ofIdeal 𝔪 P.asIdeal = c}
-      (1 / Nat.card (RayClassGroup 𝔪)) := by
+theorem isBigO_natCard_mul_primeIdealZetaSum_rayClass_sub (𝔪 : Modulus K) (c : RayClassGroup 𝔪) :
+    (fun s ↦ (Nat.card (RayClassGroup 𝔪) : ℝ) *
+      {P : HeightOneSpectrum (𝓞 K) | ¬ P.asIdeal ∣ 𝔪.finite ∧
+        RayClassGroup.ofIdeal 𝔪 P.asIdeal = c}.primeIdealZetaSum s -
+      (Set.univ : Set (HeightOneSpectrum (𝓞 K))).primeIdealZetaSum s) =O[𝓝[>] 1]
+        (fun _ ↦ (1 : ℝ)) := by
   classical
   have := RayClassGroup.finite 𝔪
   let := Fintype.ofFinite (RayClassCharacter 𝔪)
-  have hh : (Nat.card (RayClassGroup 𝔪) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
   -- the finitely many primes dividing `𝔪_f`
   have hfin : {P : HeightOneSpectrum (𝓞 K) | ¬ P.asIdeal ∣ 𝔪.finite}ᶜ.Finite :=
     (Ideal.finite_factors (I := 𝔪.finite) (by rw [Ideal.zero_eq_bot]; exact 𝔪.finite_ne_bot)
       ).subset fun P hP ↦ not_not.mp hP
-  -- `∑_𝔭 N𝔭^{-s} → ∞` as `s → 1⁺`
-  have hP := Set.tendsto_primeIdealZetaSum_univ_atTop (K := K)
   -- `∑_χ (χ(c⁻¹) ∑_{𝔭 ∤ 𝔪} χ(𝔭) N𝔭^{-s} - [χ = 1] ∑_𝔭 N𝔭^{-s})` is bounded as `s → 1⁺`: the term
   -- of `χ = 1` is `-∑_{𝔭 ∣ 𝔪} N𝔭^{-s}`, the others are bounded
   have hC : (fun s : ℝ ↦ ∑ χ : RayClassCharacter 𝔪, ((χ c⁻¹ : ℂ) *
@@ -679,18 +677,32 @@ theorem hasDirichletDensity_rayClass (𝔪 : Modulus K) (c : RayClassGroup 𝔪)
       exact hle
     · simp only [hχ, ite_false, sub_zero]
       exact (χ.isBigO_tsum_primes_nhdsGT_one hχ).const_mul_left _
-  -- so `D(s) = #Cl_𝔪 ∑_{𝔭 ∈ c} N𝔭^{-s} - ∑_𝔭 N𝔭^{-s}` is bounded as `s → 1⁺` (orthogonality)
-  have hD : (fun s ↦ (Nat.card (RayClassGroup 𝔪) : ℝ) *
-      {P : HeightOneSpectrum (𝓞 K) | ¬ P.asIdeal ∣ 𝔪.finite ∧
-        RayClassGroup.ofIdeal 𝔪 P.asIdeal = c}.primeIdealZetaSum s -
-      (Set.univ : Set (HeightOneSpectrum (𝓞 K))).primeIdealZetaSum s) =O[𝓝[>] 1]
-        (fun _ ↦ (1 : ℝ)) := by
-    refine Asymptotics.isBigO_norm_left.mp ((Asymptotics.isBigO_norm_left.mpr hC).congr' ?_
-      EventuallyEq.rfl)
-    filter_upwards [self_mem_nhdsWithin] with s (hs : 1 < s)
-    rw [Finset.sum_sub_distrib, RayClassCharacter.sum_apply_inv_mul_tsum_primes c hs,
-      Fintype.sum_ite_eq', ← Complex.ofReal_natCast, ← Complex.ofReal_mul, ← Complex.ofReal_sub,
-      Complex.norm_real]
+  -- so `#Cl_𝔪 ∑_{𝔭 ∈ c} N𝔭^{-s} - ∑_𝔭 N𝔭^{-s}` is bounded as `s → 1⁺` (orthogonality)
+  refine Asymptotics.isBigO_norm_left.mp ((Asymptotics.isBigO_norm_left.mpr hC).congr' ?_
+    EventuallyEq.rfl)
+  filter_upwards [self_mem_nhdsWithin] with s (hs : 1 < s)
+  rw [Finset.sum_sub_distrib, RayClassCharacter.sum_apply_inv_mul_tsum_primes c hs,
+    Fintype.sum_ite_eq', ← Complex.ofReal_natCast, ← Complex.ofReal_mul, ← Complex.ofReal_sub,
+    Complex.norm_real]
+
+/-- **Primes in ray classes.** The primes `𝔭 ∤ 𝔪_f` of `K` whose ray class is a given `c ∈ Cl_𝔪`
+have Dirichlet density `1 / #Cl_𝔪` (generalised Dirichlet theorem). (Not in NSW; used for NSW
+(9.1.2), (9.1.3).)
+
+By orthogonality, `D(s) = #Cl_𝔪 ∑_{𝔭 ∈ c} N𝔭^{-s} - ∑_𝔭 N𝔭^{-s}` is bounded as `s → 1⁺`
+(`isBigO_natCard_mul_primeIdealZetaSum_rayClass_sub`, from `L(1, χ) ≠ 0` for `χ ≠ 1`), and
+`∑_𝔭 N𝔭^{-s} → ∞` (`Set.tendsto_primeIdealZetaSum_univ_atTop`, from the pole of `L(s, 1)`). -/
+-- blueprint: thm:density-ray-classes
+theorem hasDirichletDensity_rayClass (𝔪 : Modulus K) (c : RayClassGroup 𝔪) :
+    NumberField.Set.HasDirichletDensity
+      {P : HeightOneSpectrum (𝓞 K) | ¬ P.asIdeal ∣ 𝔪.finite ∧ RayClassGroup.ofIdeal 𝔪 P.asIdeal = c}
+      (1 / Nat.card (RayClassGroup 𝔪)) := by
+  have := RayClassGroup.finite 𝔪
+  have hh : (Nat.card (RayClassGroup 𝔪) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
+  -- `∑_𝔭 N𝔭^{-s} → ∞` as `s → 1⁺`
+  have hP := Set.tendsto_primeIdealZetaSum_univ_atTop (K := K)
+  -- `D(s) = #Cl_𝔪 ∑_{𝔭 ∈ c} N𝔭^{-s} - ∑_𝔭 N𝔭^{-s}` is bounded as `s → 1⁺`
+  have hD := isBigO_natCard_mul_primeIdealZetaSum_rayClass_sub 𝔪 c
   -- `∑_{𝔭 ∈ c} N𝔭^{-s} / ∑_𝔭 N𝔭^{-s} = (1 + D(s) / ∑_𝔭 N𝔭^{-s}) / #Cl_𝔪 → 1 / #Cl_𝔪`
   have hDP := (tendsto_inv_atTop_zero.comp hP).zero_mul_isBoundedUnder_le
     ((Asymptotics.isBigO_one_iff ℝ).mp hD)
