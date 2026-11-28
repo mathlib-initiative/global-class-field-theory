@@ -263,10 +263,10 @@ theorem exists_algEquiv_apply_eq_pow_maximalConstantExtension (p : ℕ) [Fact p.
     have hdvd := dvd_of_constantFieldExtension_le K p i.succ_pos j.succ_pos h
     refine IntermediateField.adjoin_algHom_ext K fun x hx ↦ Subtype.ext ?_
     have hx' : x ^ q ^ (i + 1) = x := hx
-    change ((τ i ⟨x, _⟩ : constantFieldExtension K (i + 1)) : SeparableClosure K) =
-      ((τ j ⟨x, _⟩ : constantFieldExtension K (j + 1)) : SeparableClosure K)
-    rw [hτ i _ (Subtype.ext hx'), hτ j _ (Subtype.ext (pow_pow_eq_self_of_dvd hx' hdvd))]
-    rfl
+    have hxi : x ∈ constantFieldExtension K (i + 1) := IntermediateField.subset_adjoin _ _ hx
+    exact (congrArg Subtype.val (hτ i ⟨x, hxi⟩ (Subtype.ext hx'))).trans
+      (congrArg Subtype.val (hτ j ⟨x, h hxi⟩
+        (Subtype.ext (pow_pow_eq_self_of_dvd hx' hdvd)))).symm
   -- glue them over the directed union `K κ̄ = ⋃ K 𝔽_{q^{i+1}}`
   let F : maximalConstantExtension K →ₐ[K] maximalConstantExtension K :=
     Subalgebra.iSupLift (fun i : ℕ ↦ (constantFieldExtension K (i + 1)).toSubalgebra)
@@ -288,10 +288,7 @@ theorem exists_algEquiv_apply_eq_pow_maximalConstantExtension (p : ℕ) [Fact p.
     (hT := (IntermediateField.toSubalgebra_iSup_of_directed
       (directed_constantFieldExtension K)).le)
     (⟨x, hxr⟩ : constantFieldExtension K (r + 1)) x.property
-  refine h.trans (Subtype.ext ?_)
-  change ((τ r ⟨x, hxr⟩ : constantFieldExtension K (r + 1)) : SeparableClosure K) = _
-  rw [hτ r _ (Subtype.ext hx')]
-  rfl
+  exact h.trans (Subtype.ext (congrArg Subtype.val (hτ r ⟨x, hxr⟩ (Subtype.ext hx')) :))
 
 /-- The **Frobenius** `Frob_q ∈ Gal(K κ̄/K)`: the unique automorphism acting on the constants as
 `x ↦ x^q` (`exists_algEquiv_apply_eq_pow_maximalConstantExtension`; unique by

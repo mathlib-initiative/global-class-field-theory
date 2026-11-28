@@ -191,7 +191,9 @@ notes: |
   `FunctionField`). No Mathlib-shaped helper (nothing for dashboard/upstream-suggestions.md); a possible
   later dedup with local-cft's maximal-unramified Ẑ (a generic "directed union of cyclic layers with
   compatible generators has Galois group Ẑ") is a PR-cut item, not filed. No debt markers (no
-  `set_option`, `erw`, `attribute [local instance]` or other seam); 0 own-module warnings.
+  `set_option`, `erw`, `attribute [local instance]` or other seam; strict 0 -> 0) and no soft
+  `change`/`convert` in the module (dashboard soft total 3 = main's); 0 own-module warnings; `#lint in`
+  the module: 0 errors in 32 declarations; the module compiles in ~7 s (`lake build`).
 
   Blueprint: thm:ff-hilbert-class-field `\lean{}` += the 29 names; NEW proof environment (route + the
   Lean-status paragraph) with proof `\uses{thm:reciprocity-constant-field, thm:finite-artin-local,
