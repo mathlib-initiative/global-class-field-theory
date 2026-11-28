@@ -1,13 +1,29 @@
 schema_version: "1"
 id: gcft-337-conductor-ramified
 title: "Ch10 Ideal-theoretic: The conductor detects ramification"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-336-conductor
   - gcft-317-artin-map-local-finite
   - gcft-318-artin-map-local-real
   - gcft-149-isunramified-compare
+  - gcft-338-artin-map-ideals
+  - gcft-335-idele-class-ray-class
+  - gcft-181-idele-norm-image
+  - gcft-176-idele-cohomology
+  - gcft-313-finite-artin
+  - gcft-314-finite-artin-local
+  - gcft-315-finite-artin-frobenius
+  - gcft-148-decomposition-equiv-local-galois
+  - gcft-283-sum-inv-zero-rat
+  - gcft-196-arch-norm-index
+  - gcft-141-place-action
+  - gcft-142-place-action-transitive
+  - gcft-127-s-ideles
+  - gcft-180-idele-norm-map
+  - gcft-268-idele-norm-residue
+  - gcft-333-congruence-subgroup
 summary: >
   Prove `NumberField.dvd_conductor_iff_isRamified`.
 description: |
@@ -95,3 +111,89 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session (2026-11-28, on main @ 8462ba9): DONE.
+  `NumberField.dvd_conductor_iff_isRamified` PROVED (statement byte-identical through `:=`, now
+  `:= by`; checked by diff against main). `#print axioms` of it and of all 8 names of the node, of the
+  two relocated def:artin-map-ideals lemmas and of their user artinMapIdeal_prime_eq_frobenius =
+  [propext, Classical.choice, Quot.sound], no sorryAx (the proposals the task text names as pending
+  landed at the 2026-11-23 pin bump; nothing pending is reached, no trace to record). Census 21 -> 20
+  (target -1 met); strict 0 -> 0; soft unchanged; 0 own-module warnings.
+
+  Route = NSW, proof of (8.3.13) (the norm residue symbol maps the units U_P onto the inertia group,
+  K_v^x at a real place onto the decomposition group), read through the norms of an abelian extension;
+  only the finite reciprocity law and its product formula (NSW (8.1.11), (8.1.23)) are used, NOT the
+  local-global compatibility of the Artin map (thm:artin-map-local, the blueprint's first sketch):
+  - finite =>: P unramified => f_f = P^n J with P not dividing J (Mathlib's
+    WfDvdMonoid.max_power_factor); the modulus (J, f_inf) is admissible, so f_f | J and P does not
+    divide f_f. Admissibility by NEW `NumberField.Modulus.congruenceSubgroup_le_of_ofCompletion_mem`
+    (a modulus imposing, away from a place u, the conditions of an admissible one is admissible as
+    soon as the classes of iota_u x, x in O_u^x, are norms: alpha = (alpha gamma^-1) gamma with
+    gamma = iota_u(alpha_u), as in gcft-336's gcd computation) and NEW
+    `IsGlobalField.IdeleClassGroup.ofCompletion_mem_range_norm_of_isUnramifiedIn` (local-cft's
+    norm_units_surjective through gcft-181's exists_mem_units_norm_eq_of_notMem_infiniteOrRamifiedPlaces
+    and mem_range_norm_of_forall); valuations of f_f and J agree away from P (Associates.count_mul /
+    count_pow / count_eq_zero_of_ne).
+  - finite <=: gcft-338's `Modulus.isUnramifiedIn_of_congruenceSubgroup_le_range_norm` at 𝔪 = f.
+  - real =>: all places over v real => (f_f, f_inf.erase v) admissible (same lemma + NEW
+    `IsGlobalField.IdeleClassGroup.ofCompletion_mem_range_norm_of_isUnramified`: K_v^x / N(L_w^x) ≅
+    Gal(L_w/K_v) = 1 by gcft-196's normResidueMulEquiv and Mathlib's subsingleton_algEquiv).
+  - real <=: w | v complex and v not in f_inf => iota_v(-1) in C_K^f <= N C_L (NEW
+    `NumberField.Modulus.ofCompletion_mem_congruenceSubgroup_of_notMem`), so its local symbol is
+    trivial (NEW `IsGlobalField.IdeleClassGroup.localSymbol_eq_one_of_ofCompletion_mem_range_norm`:
+    normResidueMulEquiv_mk + normResidueSymbol_ofCompletion + restrictGal_injective +
+    Group.Abelianization.map_injective_of_injective), contradicting NEW
+    `IsGlobalField.Place.localSymbol_neg_one_ne_one_of_isRamified` (gcft-196's
+    IsRamified.normResidueMulEquiv_mk_eq_one_iff). Plus NEW `IsGlobalField.IdeleGroup.ofCompletion_mem_sIdeles`.
+  The 7 new declarations are sorry-free, `-- blueprint: thm:conductor-ramified`, directly above the
+  theorem in Conductor.lean, added to the node's \lean{} (1 -> 8 names). Places at which iota_v x is
+  taken are variables v : Place K with v = Sum.inl v' / Sum.inr w (the convention of
+  Place.localSymbol_eq_one_of_isUnramifiedIn: rw and instance search fail on terms at Sum.inl v',
+  of type FinitePlace K ⊕ InfinitePlace K, not the semireducible Place K — met and avoided, no
+  `change`/`show`, no `erw`). Scratch runs need the lakefile's `-DmaxSynthPendingDepth=3` (without it `lake env lean`
+  fails even on main's ArtinMapIdeals.lean: (norm K L).range.Normal is not found).
+
+  Relocation (shape of the gcft-120 review rule "A verbatim relocation of proved lemmas to a new
+  upstream module ..."): gcft-338's `LocalField.isUnramified_of_forall_addVal_eq_zero_mem_range_norm`
+  and `NumberField.Modulus.isUnramifiedIn_of_congruenceSubgroup_le_range_norm` (def:artin-map-ideals)
+  moved VERBATIM — names, statements, proofs, docstrings, `-- blueprint: def:artin-map-ideals`
+  anchors — from ArtinMapIdeals.lean to Conductor.lean right above dvd_conductor_iff_isRamified:
+  ArtinMapIdeals imports Conductor, so the theorem the task pins to Conductor.lean could not reach
+  them, and re-proving would have duplicated ~150 lines. Check: the removed 150-line hunk of
+  ArtinMapIdeals.lean is a byte-identical substring of the new Conductor.lean (python `in`);
+  ArtinMapIdeals' module docstring says where they live; def:artin-map-ideals keeps both names in its
+  \lean{} and its \leanok; thm:conductor-ramified's proof \uses gains def:artin-map-ideals (the walk:
+  `direct`). Small overlap left, not hidden: the relocated isUnramifiedIn proof keeps its inline
+  `hS` (= the new IdeleGroup.ofCompletion_mem_sIdeles) and its inline h1/h2 (= the finite-place case
+  of the new localSymbol_eq_one_of_ofCompletion_mem_range_norm); kept verbatim so the move stays
+  line-set checkable — a follow-up may rewrite that proof onto the two new lemmas.
+
+  Blueprint thm:conductor-ramified: \lean{} 1 -> 8 names, \leanok on statement and proof; statement
+  \uses {def:conductor, thm:artin-map-local, def:tate-toolkit, thm:isUnramified-compare} -> statement
+  carriers {def:conductor, def:global-ramification, def:finite-place-intrinsic, def:place,
+  def:s-ideles, def:idele-class-group, def:idele-norm-map, def:idele-norm-residue,
+  def:congruence-subgroup}; proof \uses {def:artin-map-ideals, thm:idele-class-ray-class,
+  thm:idele-norm-image, thm:idele-cohomology, thm:finite-artin, thm:finite-artin-local,
+  thm:finite-artin-frobenius, thm:decomposition-equiv-local-galois, thm:sum-inv-zero-rat,
+  thm:arch-norm-index, def:place-action, thm:place-action-transitive, def:tate-toolkit,
+  thm:isUnramified-compare}; thm:artin-map-local dropped (not used); "On the way" itemize of the 7
+  helpers; proof sketch (1)-(3) of the actual route. depends_on += the owners of the new in-repo
+  \uses edges (all complete); gcft-317/318 kept (their node is no longer an edge). dashboard/
+  upstream-suggestions.md S87 row: worker addendum recording the relocation (classification and
+  carrier unchanged). No new Mathlib/CFT_clean/local-cft candidate: the 7 helpers are in-repo
+  IsGlobalField / NumberField.Modulus vocabulary; no dependency proposal filed.
+
+  Validation (tree 2137d3a = main @ 8462ba9 + this task; main has not moved): lake build OK, 0
+  own-module warnings (Conductor 3.2 s); python3 dashboard/generate.py (20 sorries / 7 files / strict
+  0); sorry_census --set-baseline 20; bash scripts/global-cft-gate.sh -> GLOBAL-CFT GATE PASS (census
+  20 <= 20, AXIOM SWEEP PASS 3466 decls / 22 sorryAx, 0 own-module warnings, 0 strict, pins OK);
+  blueprint_dag_check.py --lean OK (1954 \leanok names: 366 upstream, 1588 in-repo, all axiom-clean);
+  blueprint_uses_walk.py: reviewer walk 0 real unreachable (6 aux-cache artifacts; the FAIL line is
+  main's pre-existing three non-environment \lean names IsDecompositionField, Set.unit,
+  Set.unitEquivUnitsInteger), --decl on the 8 names: every hit same-node / direct / reachable-only;
+  #lint in GlobalClassFieldTheory.IdealTheoretic.Conductor: 0 errors in 14 declarations; blueprint
+  PDF 112 pages / 0 undefined / 197 overfull (sorted overfull list identical to main's).
+  Re-validated on ead0fcb (a comment-only commit on top: the definitional reading of `-1` in
+  localSymbol_neg_one_ne_one_of_isRamified): lake build OK, GLOBAL-CFT GATE PASS (census 20 <= 20,
+  AXIOM SWEEP PASS 3466 decls / 22 sorryAx, 0 own-module warnings, 0 strict, pins OK); main still
+  @ 8462ba9, an ancestor of HEAD (no merge needed).
