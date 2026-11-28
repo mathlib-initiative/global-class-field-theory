@@ -13,6 +13,7 @@ public import GlobalClassFieldTheory.Analytic.Chebotarev
 public import GlobalClassFieldTheory.Analytic.Continuation
 public import GlobalClassFieldTheory.Analytic.Density
 public import GlobalClassFieldTheory.Analytic.EffectiveDivisors
+public import GlobalClassFieldTheory.Analytic.FunctionFieldZeta
 public import GlobalClassFieldTheory.Analytic.Nonvanishing
 public import GlobalClassFieldTheory.Analytic.RayClassCharacter
 public import GlobalClassFieldTheory.Analytic.RiemannRoch
