@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-326-norm-group-connected-component
 title: "Ch9 Reciprocity/existence: Universal norms = connected component D_K"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-312-artin-map-ker
@@ -90,4 +90,109 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 1 in 1 declaration(s).
+
+  Worker session (2026-11-28): DONE.
+  `IsGlobalField.universalNormSubgroup_eq_connectedComponent` PROVED (statement byte-identical
+  through `:=`, now `:= by`). `#print axioms` of the theorem and of all nine names of the node =
+  [propext, Classical.choice, Quot.sound], no sorryAx (the seven proposals the task text names as
+  pending landed at the 2026-11-23 pin bump; nothing pending is reached, no trace to record).
+  Census 31 -> 30 (target -1 met); strict 0 -> 0; soft 9 -> 3 (six routed sites retired, below).
+
+  Route = NSW's: (8.2.1)(iii) from (ii) and the existence theorem. Eight new sorry-free helpers,
+  directly above the theorem in `Reciprocity/Existence.lean`, `-- blueprint:
+  thm:norm-group-connected-component`, added to the node's \lean{} (1 -> 9 names):
+  - `IdeleClassGroup.connectedComponent_one_eq_iInter_finiteIndex` (NSW (8.2.1)(ii)): D_K is the
+    intersection of the open subgroups of finite index of C_K, uniformly for NF and FF: C_K is
+    split off the compact C_K^0 (gcft-124's `compactSpace_absValueOne`) along |·| with gcft-125's
+    section at an infinite place (NF; ℝ_{>0} connected, gcft-325's `NNReal.instConnectedSpaceUnits`)
+    resp. along the degree with the section n ↦ πⁿ, π of degree 1 (FF; F. K. Schmidt,
+    `IdeleClassGroup.degree_surjective`, imported privately from `FunctionField/DegreeSurjective`,
+    used in a proof only; ℤ: n ∈ (|n|+1)ℤ forces n = 0, via `Subgroup.finiteIndex_ker` of
+    ℤ → ZMod (|n|+1)).
+  - two Mathlib-shaped general lemmas (S89 in `dashboard/upstream-suggestions.md` — S88 on the
+    branch commit `5c8a6ff`, renumbered at the merge with `main` @ `fd26c04`, where the gcft-339
+    review had taken S88 — with import-minimal module probes + `exact?` gap probes in the section): `IsTopologicalGroup.
+    connectedComponent_one_eq_iInter_openSubgroup` (compact Hausdorff group: D = ⋂ open subgroups,
+    from Mathlib's `connectedComponent_eq_iInter_isClopen` + `exist_openSubgroup_sub_clopen_nhds_
+    of_one`; NSW (1.1.9)(i)) and `ContinuousMonoidHom.mem_connectedComponent_one_of_rightInverse`
+    (splitting off a compact kernel along S44's `ContinuousMulEquiv.kerProdOfRightInverse`).
+  - FF degree material (project-level, no S-entry): `IdeleGroup.coe_absValue_eq_zpow_neg_degree`
+    (NSW VIII §1 before (8.1.26): |α| = q^{-deg α}, from gcft-270's
+    `FinitePlace.normalizedAbs_eq_constantFieldCard_zpow` + `finprod_zpow_eq_zpow_finsum` — no
+    duplicate of gcft-270's `IdeleGroup.degree_unitEmbedding`, which is reused for the descent; it
+    could become a corollary of the new identity if that module is touched again),
+    `IdeleGroup.continuous_degree` (deg is 0 on q⁻¹ < |β| < q; `continuous_of_continuousAt_one`),
+    `IdeleClassGroup.degree : C_K →ₜ* Multiplicative ℤ` (QuotientGroup.lift, as `absValue`),
+    `IdeleClassGroup.degree_mk` (rfl, @[simp]), `IdeleClassGroup.mem_absValueOne_iff_degree_eq_one`
+    (C_K^0 = ker deg; K, x implicit — `#lint` clean).
+  Main theorem: by `exists_range_norm_eq` (gcft-324) every open finite-index H is N_{L/K} C_L for an
+  abelian (hence Galois) L ⊆ Kˢᵉᵖ; conversely `isOpen_range_norm` / `finiteIndex_range_norm`
+  (gcft-319). No tower functoriality of (x, L/K) is needed, so no third copy of the finite-level
+  "rec in towers" (the gcft-324 review's Lessons (i)) and no CFT_clean series is owed. Deviation
+  from NSW (blueprint proof + module docstring): (ii) runs in C_K^0 itself instead of NSW's
+  (1.1.9)(i) on C_k/D_k = C_k^0/D_k^0; D_K = 1 for function fields is NOT proved here (not needed);
+  it is the FF step gcft-327 (`injective_artinMap_of_charP`) still needs (C_K^0 totally
+  disconnected; the degree splitting here reduces it to C_K^0).
+  Blueprint: \lean{} 1 -> 9, \leanok on statement and proof, statement \uses {thm:artin-map-ker,
+  def:idele-class-group, def:idele-norm, thm:reciprocity-constant-field}, proof \uses
+  {thm:existence, thm:existence-compact (both moved from the statement: deviation from the
+  scaffold, recorded), thm:norm-group-open, thm:idele-class-one-compact, thm:idele-class-one-split,
+  thm:ff-degree-surjective, def:ff-constant-extension, thm:infinite-place-global,
+  thm:product-formula, thm:idele-topology, def:global-field}; every listed edge carries a direct
+  hit and `blueprint_uses_walk.py --decl` gives 0 unreachable for all nine names.
+
+  Routed debt retired (TechDebt.md: gcft-124 / gcft-325 reviews -> owner gcft-326 in the
+  annotations; gcft-324 review "next task that edits the module"; gcft-166 review):
+  - `Foundations.IdeleNorm` soft 4 -> 0, the three annotation keys deleted, on the compiled routes:
+    `RestrictedProduct.isCompact_forall_mem` (2 `convert`) -> two named set equalities + `rw`;
+    `Place.isCompact_setOf_normalizedAbs_le` (`change` in the `.inr` arm) -> the arm is now
+    `NumberField.InfinitePlace.Completion.isCompact_setOf_nnnorm_pow_mult_le w c` (new lemma, the
+    old arm body minus the `change`, `omit [IsGlobalField K] in`, anchored and added to
+    thm:idele-class-one-compact's \lean{}, S89 (c)); `compactSpace_absValueOne` -> `rw [SetLike.
+    mem_coe, MonoidHom.mem_ker, ContinuousMonoidHom.coe_toMonoidHom, MonoidHom.coe_ofClass]` (the
+    route's bare `rw [map_mul, …, hz1]` does not match: `hz1` is about the continuous hom's
+    coercion, the kernel's about `toMonoidHom`'s). The `explicitVarsOfIff` fix:
+    `FinitePlace.normalizedAbs_le_one_iff` now has `{v} {x}` (its two callers updated).
+  - `Reciprocity.Existence` soft 2 -> 0: l. 769 `galoisMap_map_intHomOfInvariant` -> the term-mode
+    `congrArg` chain of its sibling `IdeleGroup.localComponent_map_intHomOfInvariant_apply`
+    (gcft-269); l. 890 `exists_range_norm_eq_of_range_norm_le` -> `set … with hHg` +
+    `rw [hHg, Subgroup.mem_comap]` (the reviewer's route). Nothing relocated onto `show`/`rfl`/`erw`
+    (grep of the comment-stripped diff: 0 `change`/`convert`/`show`/`erw`/`set_option`).
+  - gcft-166's instance move: `IsGlobalField.AdeleRing.instNontrivial` moved verbatim to
+    `Foundations/AdeleRing.lean` (after the `Algebra K (AdeleRing K)` instance) and
+    `IsGlobalField.Place.instNonempty` to `Galois/PlacesOver.lean` (after `Place.liesOver_over`,
+    `variable (K) in` so the call sites `Place.instNonempty K` are unchanged); names kept; the inline
+    duplicate `have : Nontrivial (AdeleRing K)` of `AdeleRing.finite_setOf_algebraMap_mem` deleted.
+    The anchors could NOT simply travel (the gcft-166 review's "no blueprint change"): a Ch0
+    declaration anchored to def:idele-class-ses would give thm:idele-class-one-compact an
+    unreachable edge into Ch2, so they are re-anchored to the nodes of their new modules —
+    instNontrivial -> def:idele-class-group, instNonempty -> thm:place-action-transitive (statement
+    \uses += def:global-field, the one real edge the uses walk asked for); def:idele-class-ses keeps
+    `unitEmbedding_injective`, its proof \uses now {def:global-field, def:idele-class-group,
+    thm:place-action-transitive} (def:finite-place-intrinsic no longer hit directly), texts updated.
+  Naming wrinkle for the PR cut (not changed here: blueprint-pinned name of thm:ff-degree-surjective):
+  gcft-343's `IsGlobalField.IdeleClassGroup.degree_surjective` is about `IdeleGroup.degree` (on J_K);
+  with the new `IdeleClassGroup.degree` (on C_K) its name now reads as the surjectivity of the
+  latter — a rename to `IdeleGroup.degree_surjective` (or a C_K restatement) is the Mathlib-style fix.
+  Not done (not routed to this task): the two `Reciprocity.ArtinMap` soft sites (owner gcft-315 per
+  the annotations); `#lint explicitVarsOfIff` findings pre-existing in this module
+  (`mem_range_norm_iff_normResidueMulEquiv_mem`, `range_norm_le_range_norm_iff`, gcft-324's,
+  blueprint-pinned) and `IdeleClassGroup.mem_absValueOne_iff` / two `unusedArguments` in
+  `Foundations.IdeleNorm` (pre-existing).
+
+  Validation. Branch commit `5c8a6ff` (on `main` @ `9ad08ae`): `lake build` OK (11130 jobs, 0
+  own-module warnings); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 30 <= 30,
+  AXIOM SWEEP PASS 3394 decls / 32 sorryAx, 0 strict, pins OK); `#lint only unusedArguments
+  docBlame simpNF explicitVarsOfIff unusedHavesSuffices`: 0 findings on the new names (the
+  pre-existing ones above); `blueprint_dag_check.py --lean` OK (1862 \leanok names); uses walk:
+  0 real unreachable pairs; PDF 107 pages / 0 undefined / 197 overfull (= main's 197).
+  Synced with `main` @ `fd26c04` (gcft-339) by the merge `3981cd1` (conflicts only in the generated
+  SUMMARY.md / .sorry-baseline, regenerated and re-set after lake build, and in
+  upstream-suggestions.md: S88 -> S89, above). Merged tree: `lake build` OK (0 own-module
+  warnings); GLOBAL-CFT GATE PASS (census 28 <= 28 = main's 29 - 1, AXIOM SWEEP PASS 3402 decls /
+  30 sorryAx, 0 strict, soft 3 = main's 9 - 6, pins OK); `blueprint_dag_check.py --lean` OK (1877
+  \leanok names, axiom-clean); whole-blueprint uses walk: 0 real unreachable pairs (its FAIL is
+  main's standing tokens only: the 6 aux-cache artifacts and the 3 non-constant \lean{} names
+  `IsDecompositionField`, `Set.unit`, `Set.unitEquivUnitsInteger`); PDF 108 pages / 0 undefined /
+  196 overfull (= main's 196).
