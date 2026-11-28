@@ -9397,8 +9397,15 @@ is $\zeta(s,c)$: the series of $\zeta(s,c)$ converges absolutely, being dominate
 
 \begin{theorem}[Factorisation of $\zeta_L$]
 \label{thm:zeta-factorisation}
-\lean{NumberField.dedekindZeta_eq_prod_LSeries}
+\lean{NumberField.dedekindZeta_eq_prod_LSeries, NumberField.summable_norm_absNorm_cpow_neg,
+  NumberField.dedekindZeta_eq_tsum_absNorm_cpow_neg, NumberField.dedekindZeta_eulerProduct_hasProd,
+  NumberField.orderOf_artinMapIdeal_ofIdeal, NumberField.absNorm_eq_pow_orderOf_artinMapIdeal,
+  NumberField.natCard_under_mul_orderOf_artinMapIdeal, NumberField.finprod_under_eq_finprod_monoidHom,
+  CommGroup.finprod_one_sub_apply_mul, IsPrimitiveRoot.prod_nthRootsFinset_one_sub_mul,
+  HasProd.finprod_fiberwise, MonoidHom.finprod_ker_le_ker_eq_finprod_comp,
+  IsDedekindDomain.HeightOneSpectrum.finite_setOf_under_eq}
 \uses{thm:artin-reciprocity-ideals, thm:hecke-l-convergence, def:dedekind-zeta}
+\leanok
 For $L/K$ abelian with $\mathfrak f(L/K)\mid\mathfrak m$: $\zeta_L(s)=\prod_\chi L(s,\chi)$ up to finitely many
 Euler factors, $\chi$ over the characters of $\mathrm{Cl}_\mathfrak m$ trivial on the kernel of
 \texttt{artinMapIdeal}. Precisely, for $\Re s>1$:
@@ -9406,6 +9413,43 @@ $\zeta_L(s)=\prod_{\mathfrak P\mid\mathfrak m_f}(1-N\mathfrak P^{-s})^{-1}\cdot\
 over the primes of $\OO_L$ above the primes dividing $\mathfrak m_f$ (the Euler factors that the $L(s,\chi)$,
 summed over ideals prime to $\mathfrak m_f$, omit).
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{def:artin-map-ideals, def:ray-class-character, thm:decomposition-card, thm:chevalley-places,
+  thm:local-degree, def:relnorm-mathlib}
+\emph{Euler products.} For $\Re s>1$ the series $\zeta_L(s)=\sum_\mathfrak AN\mathfrak A^{-s}$ over the nonzero ideals
+of $\OO_L$ converges absolutely (Mathlib's $\zeta_L$ is the Dirichlet series of the numbers of ideals of each
+norm, Definition~\ref{def:dedekind-zeta}; absolute convergence as in Theorem~\ref{thm:hecke-l-convergence}).
+As $\mathfrak A\mapsto N\mathfrak A^{-s}$ is completely multiplicative, the Euler product over the ideals of a
+Dedekind domain (Theorem~\ref{thm:hecke-l-convergence}) gives
+$\zeta_L(s)=\prod_\mathfrak P(1-N\mathfrak P^{-s})^{-1}$, unconditionally convergent; grouping the finitely many
+$\mathfrak P$ above each prime $\mathfrak p$ of $\OO_K$ (the inner products being finite, the regrouping needs
+no completeness), $\zeta_L(s)=\prod_\mathfrak p\prod_{\mathfrak P\mid\mathfrak p}(1-N\mathfrak P^{-s})^{-1}$. Likewise
+$L(s,\chi)=\prod_{\mathfrak p\nmid\mathfrak m}(1-\chi(\mathfrak p)N\mathfrak p^{-s})^{-1}$ for each of the finitely
+many $\chi$ (Theorem~\ref{thm:hecke-l-convergence}), and a finite product of unconditionally convergent products
+is the unconditionally convergent product of the products. So it suffices to compare the factors at each
+$\mathfrak p$; at $\mathfrak p\mid\mathfrak m_f$ the factors of $\zeta_L$ are the omitted ones.
+
+\emph{Decomposition of $\mathfrak p\nmid\mathfrak m_f$.} Such a $\mathfrak p$ is unramified in $L$, and its Artin
+symbol $\tau\in\Gal(L/K)$ is the Frobenius $\Frob_w$ of every place $w\mid\mathfrak p$
+(Definition~\ref{def:artin-map-ideals}), which generates the decomposition group $G_w$
+(Theorem~\ref{thm:chevalley-places}). So the order $f$ of $\tau$ is
+$\#G_w=[L_w:K_\mathfrak p]=e(w|\mathfrak p)f(w|\mathfrak p)=f(w|\mathfrak p)$ (Theorem~\ref{thm:decomposition-card}).
+Hence every prime $\mathfrak P\mid\mathfrak p$ of $\OO_L$ has $N\mathfrak P=N(N_{L/K}\mathfrak P)=N\mathfrak p^f$
+(Definition~\ref{def:relnorm-mathlib}, Theorem~\ref{thm:artin-reciprocity-ideals}), and there are $g=[L:K]/f$ of
+them, as $\sum_{w\mid\mathfrak p}[L_w:K_\mathfrak p]=[L:K]$ (Theorem~\ref{thm:local-degree}). With
+$X=N\mathfrak p^{-s}$: $\prod_{\mathfrak P\mid\mathfrak p}(1-N\mathfrak P^{-s})=(1-X^f)^g$.
+
+\emph{Characters.} The Artin map on ideals is onto $\Gal(L/K)^{\ab}=\Gal(L/K)$
+(Theorem~\ref{thm:artin-reciprocity-ideals}), so the characters $\chi$ of $\mathrm{Cl}_\mathfrak m$ trivial on its
+kernel (Definition~\ref{def:ray-class-character}) are the composites of the Artin map with the characters $\psi$
+of $G=\Gal(L/K)$, each $\psi$ once, and $\chi(\mathfrak p)=\psi(\tau)$. The values $\psi(\tau)$ are $f$-th roots of
+unity, and $\psi\mapsto\psi(\tau)$ is a homomorphism whose kernel, the characters of $G/\langle\tau\rangle$, has
+$[L:K]/f=g$ elements; as $G$ has $\#G$ characters, the image has $f$ elements, so every $f$-th root of unity
+$\zeta$ is a value, $g$ times (Mathlib's duality of finite abelian groups). Hence
+$\prod_\chi(1-\chi(\mathfrak p)X)=\prod_{\zeta^f=1}(1-\zeta X)^g=(1-X^f)^g$: the Euler factors at $\mathfrak p$
+agree, and the two unconditionally convergent products have the same limit.
+\end{proof}
 
 \begin{theorem}[Nonvanishing at $s=1$]
 \label{thm:hecke-l-nonvanishing}
