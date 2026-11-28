@@ -237,3 +237,13 @@ notes: |
   is \leanok"; that precondition holds from this merge on. Not done here: the declaration and its node
   (thm:artin-map-injective-mod-D) are gcft-327's, in another module (scope rule: edits local to this
   task's declarations); left to the PR cut / a routed task.
+  Validation on the merged tree 3577af5 (= main @ 800f39a + this task): lake build green (11132 jobs;
+  Reciprocity.Existence rebuilt against this branch's ArtinMap), 0 own-module warnings;
+  python3 dashboard/generate.py (24 sorries / 9 files, strict 0; the only delta vs main is
+  Reciprocity.ArtinMap 1 -> 0); sorry_census --set-baseline 24; #print axioms of artinMap_ofCompletion,
+  artinMap_ofCompletion_infinite, absoluteGaloisEmbeddingAb, map_restrictGal_localSymbol_inl_of_mk_eq_
+  localReciprocityMap, normResidueMulEquiv_eq_of_mk_eq_localReciprocityMap and map_abelianizedProj_
+  artinMap: [propext, Classical.choice, Quot.sound] (scratch file outside the tree);
+  blueprint_dag_check --lean OK (1919 \leanok names resolve, 1556 in-repo, all axiom-clean);
+  bash scripts/global-cft-gate.sh -> GLOBAL-CFT GATE PASS (census 24 <= 24, AXIOM SWEEP PASS 3430 decls /
+  26 sorryAx, 0 own-module warnings, 0 strict, pins OK).
