@@ -41,6 +41,9 @@ quotient by the principal idèles (NSW VIII §1: `I_k = ∏'_𝔭 k_𝔭ˣ`, `C_
 * `IsGlobalField.IdeleGroup.component_ofCompletion_self`,
   `IsGlobalField.IdeleGroup.component_ofCompletion_of_ne`: the idèle `x ∈ K_vˣ` (at `v`, `1`
   elsewhere) has component `x` at `v` and `1` at every other place.
+* `IsGlobalField.AdeleRing.instNontrivial`: the adèle ring of a field with a place is nontrivial
+  (a global field has a place, `IsGlobalField.Place.instNonempty`, in
+  `GlobalClassFieldTheory.Galois.PlacesOver`).
 * `NumberField.AdeleRing.isGlobalFieldRingEquiv_apply`,
   `NumberField.AdeleRing.isGlobalFieldRingEquiv_symm_apply`: the comparison isomorphism
   componentwise; `NumberField.AdeleRing.isGlobalFieldRingEquiv_ofAdicCompletion`,
@@ -181,6 +184,13 @@ instance [IsGlobalField K] : Algebra K (AdeleRing K) :=
       map_zero' := Subtype.ext <| funext fun v => map_zero (algebraMap K v.completion)
       map_add' := fun x y =>
         Subtype.ext <| funext fun v => map_add (algebraMap K v.completion) x y }
+
+/-- The adèle ring of a field with a place is nontrivial: `0 ≠ 1` at that place. In particular the
+adèle ring of a global field is nontrivial (`Place.instNonempty`). (Not in NSW; standard.) -/
+-- blueprint: def:idele-class-group
+instance instNontrivial [Nonempty (Place K)] : Nontrivial (AdeleRing K) := by
+  obtain ⟨v⟩ := ‹Nonempty (Place K)›
+  exact ⟨0, 1, fun h ↦ zero_ne_one (congrArg (fun a : AdeleRing K ↦ a v) h)⟩
 
 /-- The evaluation `𝔸_K → K_v`, `x ↦ x_v`, at a place `v`. -/
 -- blueprint: def:idele-class-group

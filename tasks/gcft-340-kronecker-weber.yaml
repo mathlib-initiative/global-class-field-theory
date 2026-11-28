@@ -195,3 +195,35 @@ notes: |
     `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 26 <= 26, AXIOM SWEEP PASS 3412
     project decls / 28 sorryAx, aggregator OK, anchoring OK, naming lint OK, 0 own-module warnings,
     0 strict sites, pins OK).
+
+  Merge-race revision (2026-11-28, same worker; orchestrator feedback: the merge of the approved tip
+  `10014e9` into `main` failed): merged `main` @ `d769013` (gcft-326-norm-group-connected-component;
+  gcft-318-artin-map-local-real with its merge-race re-review) in ONE merge commit — a first attempt
+  against `main` @ `c0c86e6` (gcft-326 only) was aborted unpublished when `main` moved during the
+  session (its tree had passed the gate too: census 25, AXIOM SWEEP 3431 / 27). Conflicts only in
+  `TechDebt.md`, `dashboard/SUMMARY.md`, `dashboard/upstream-suggestions.md`, `scripts/.sorry-baseline`;
+  no `.lean` conflict and no Lean line edited (per file, `git diff main` = this branch's own change set
+  and `git diff HEAD` = main's, checked by script); `content.tex` auto-merged on disjoint nodes.
+  - Generated files regenerated / re-set on the merged tree after `lake build`: census 24 = 29 at
+    `fd26c04` - 1 (gcft-326) - 1 (gcft-318) - 3 (this task); dashboard vs main: only the total and
+    the two `IdealTheoretic.KroneckerWeber` rows.
+  - Renumbering: this task's Mathlib ask — S89 above, M74 in the review's ledger text — is S91 / M76
+    since this merge (gcft-326 and gcft-318 had meanwhile landed S89 / M74 and S90 / M75): the
+    `upstream-suggestions.md` row renumbered S91 with the renumbering parenthetical in its status cell
+    (rest of the row byte-identical), the `TechDebt.md` Part IV entry appended as M76 with a
+    *Numbering (merge after the review)* note (the M60 template).
+  - `TechDebt.md` rebuilt by the union rule (Part II, *A merge race between two approved proof tasks
+    ...*): main's mirror paragraph / tables / proposals kept verbatim + a labelled worker *Sync
+    addendum*; Part III = main's entries since fd26c04, the gcft-340 review entry byte-identical, then
+    a labelled worker merge entry (not a review) quoting the superseded gcft-340 mirror text verbatim;
+    Part IV = main's M74 / M75 + M76. Checked by script: insertions only against main; every block of
+    both parents present except the superseded mirror blocks and the renumbered M74.
+  - Validation on the merged tree: `lake build` OK (Reciprocity.ArtinMap, Reciprocity.Existence and
+    KroneckerWeber rebuilt from source; KroneckerWeber 0 warnings); `bash scripts/global-cft-gate.sh`
+    -> GLOBAL-CFT GATE PASS (census 24 <= 24, AXIOM SWEEP PASS 3446 project decls / 26 sorryAx, 0
+    own-module warnings with 24 notices, 0 strict, pins OK); `#print axioms` 45 / 45
+    [propext, Classical.choice, Quot.sound] (this node's 24, gcft-326's 9, gcft-318's 12), positive
+    controls `artinMap_ofCompletion` / `dvd_conductor_iff_isRamified` -> sorryAx; `#lint` 0 errors in
+    24 declarations; `blueprint_dag_check.py` static + `--lean` OK (204 `\leanok` nodes = main's 203 +
+    this node, 1911 names); PDF 110 pages / 0 undefined / 196 overfull (main @ d769013 built the same
+    way: 109 / 0 / 196, same overfull multiset).
