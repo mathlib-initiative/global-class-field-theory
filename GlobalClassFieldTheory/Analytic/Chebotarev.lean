@@ -6,6 +6,7 @@ Authors: Global Class Field Theory contributors
 module
 
 public import GlobalClassFieldTheory.Analytic.Density
+public import GlobalClassFieldTheory.Analytic.FunctionFieldChebotarev
 public import GlobalClassFieldTheory.Galois.DecompositionGroup
 
 /-!
@@ -25,7 +26,9 @@ None: this file only states theorems.
 
 * `NumberField.hasDirichletDensity_arithFrobAt_mem_conjClass`: **Čebotarev's density theorem**.
 * `NumberField.eq_of_splitsCompletely_eq`: Bauer's theorem.
-* `FunctionField.hasDirichletDensity_frobenius_mem_conjClass`: Čebotarev for function fields.
+* `FunctionField.hasDirichletDensity_frobenius_mem_conjClass`: Čebotarev for function fields
+  (proved: Čebotarev's twisting argument with constant-field extensions,
+  `GlobalClassFieldTheory.Analytic.FunctionFieldChebotarev`).
 
 ## Implementation notes
 
@@ -89,7 +92,15 @@ namespace FunctionField
 characteristic `p`), a finite Galois extension `L / K` and a conjugacy class `C` of `Gal(L/K)`,
 the finite places `v` of `K` unramified in `L` with `Frob_w ∈ C` (for a place `w ∣ v` of `L`) have
 Dirichlet density `#C / [L : K]`. (NSW (9.1.3), which covers function fields and refers to other
-texts for the proof. Optional; not needed by any deliverable.) -/
+texts for the proof. Optional; not needed by any deliverable.)
+
+Čebotarev's twisting argument, with constant-field extensions in place of cyclotomic ones: for every
+`J ≥ 1`, the constant-field extension `F = L 𝔽_{q_L ^ [L : K] ^ J}` gives
+`|∑_{Frob_v ∈ C} q_v^{-s} - (#C / [L : K]) ∑_v q_v^{-s}| ≤ ε_J ∑_v q_v^{-s} + O(1)` with
+`ε_J = #{ℓ ∣ [L : K]} k / 2 ^ J`, `q_K = p ^ k`
+(`FunctionField.exists_forall_abs_tsum_frobenius_mem_conjClass_sub_le`); as `∑_v q_v^{-s} → ∞`
+(`IsGlobalField.FinitePlace.tendsto_tsum_rpow_neg_atTop`) and `ε_J → 0`, the ratio tends to
+`#C / [L : K]`. -/
 -- blueprint: thm:ff-chebotarev
 theorem hasDirichletDensity_frobenius_mem_conjClass (K : Type) [Field K] [IsGlobalField K]
     (p : ℕ) [Fact p.Prime] [CharP K p] (L : Type) [Field L] [IsGlobalField L] [Algebra K L]
@@ -97,7 +108,40 @@ theorem hasDirichletDensity_frobenius_mem_conjClass (K : Type) [Field K] [IsGlob
     IsGlobalField.FinitePlace.HasDirichletDensity
       {v : IsGlobalField.FinitePlace K | v.IsUnramifiedIn L ∧
         ∃ w : IsGlobalField.FinitePlace L, w.comap K = v ∧ w.frobenius K ∈ C.carrier}
-      (Nat.card C.carrier / Module.finrank K L) :=
-  sorry
+      (Nat.card C.carrier / Module.finrank K L) := by
+  obtain ⟨k, hk0, hk⟩ := IsGlobalField.exists_constantFieldCard_eq_pow K p
+  have hP := IsGlobalField.FinitePlace.tendsto_tsum_rpow_neg_atTop (K := K) p
+  set n : ℝ := ((Module.finrank K L).primeFactors.card * k : ℝ) with hn
+  have hn0 : 0 ≤ n := by positivity
+  rw [IsGlobalField.FinitePlace.HasDirichletDensity, Metric.tendsto_nhds]
+  intro ε hε
+  -- choose `J` with `n / 2 ^ J < ε / 2`
+  obtain ⟨J₀, hJ₀⟩ := pow_unbounded_of_one_lt (2 * n / ε) (one_lt_two : (1 : ℝ) < 2)
+  have hJ : 0 < J₀ + 1 := Nat.succ_pos _
+  have hnJ : n / 2 ^ (J₀ + 1) < ε / 2 := by
+    have h2 : (2 : ℝ) ^ J₀ ≤ 2 ^ (J₀ + 1) := pow_le_pow_right₀ one_le_two (Nat.le_succ _)
+    rw [div_lt_iff₀ hε] at hJ₀
+    rw [div_lt_iff₀ (by positivity)]
+    nlinarith
+  obtain ⟨C₁, hC₁⟩ :=
+    FunctionField.exists_forall_abs_tsum_frobenius_mem_conjClass_sub_le p L C hk hk0 hJ
+  filter_upwards [hC₁, hP.eventually_gt_atTop (max (2 * |C₁| / ε) 0)] with s h1 h2
+  set P := ∑' v : IsGlobalField.FinitePlace K,
+    (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s)
+  set Y := ∑' v : {v : IsGlobalField.FinitePlace K | v.IsUnramifiedIn L ∧
+      ∃ w : IsGlobalField.FinitePlace L, w.comap K = v ∧ w.frobenius K ∈ C.carrier},
+    (Nat.card (IsLocalRing.ResidueField v.val.val) : ℝ) ^ (-s)
+  set γ : ℝ := (Nat.card C.carrier / Module.finrank K L : ℝ)
+  have hP0 : 0 < P := lt_of_le_of_lt (le_max_right _ _) h2
+  have hP1 : 2 * |C₁| / ε < P := lt_of_le_of_lt (le_max_left _ _) h2
+  have hC₁P : C₁ < ε / 2 * P := by
+    rw [div_lt_iff₀ hε] at hP1
+    have := le_abs_self C₁
+    nlinarith
+  rw [Real.dist_eq, show Y / P - γ = (Y - γ * P) / P by field_simp, abs_div, abs_of_pos hP0,
+    div_lt_iff₀ hP0]
+  calc |Y - γ * P| ≤ n / 2 ^ (J₀ + 1) * P + C₁ := h1
+    _ < ε / 2 * P + ε / 2 * P := add_lt_add (mul_lt_mul_of_pos_right hnJ hP0) hC₁P
+    _ = ε * P := by ring
 
 end FunctionField

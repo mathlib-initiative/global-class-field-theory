@@ -1520,4 +1520,77 @@ theorem exists_forall_abs_tsum_frobenius_mem_sub_le (p : ℕ) [Fact p.Prime] [Ch
   rw [abs_le]
   constructor <;> linarith
 
+/-- **Čebotarev up to `ε = #{ℓ ∣ [L : K]} k / 2 ^ J`**, for a global function field `K` with
+constant field of order `p ^ k` and a finite Galois extension `L / K`: apply
+`exists_forall_abs_tsum_frobenius_mem_sub_le` to the constant-field extension
+`F = L 𝔽_{q_L ^ N}`, `N = [L : K] ^ J` (`FunctionField.constantFieldExtension`), which is Galois
+over `K` (the splitting field of `T (X ^ {q_L ^ N} - X)` for a separable `T` with splitting field
+`L`, `Polynomial.IsSplittingField.mul`), contains the `p ^ M = q_L ^ N` roots of `X ^ (p ^ M) - X`
+(`FunctionField.natCard_setOf_pow_eq_self_constantFieldExtension`), is generated over `L` by them
+(`FunctionField.algEquiv_ext_constantFieldExtension`) and is unramified over `L`
+(`FunctionField.isUnramifiedIn_constantFieldExtension`). (Proof of NSW (9.1.3) for function fields;
+not in NSW.) -/
+-- blueprint: thm:ff-twisting
+theorem exists_forall_abs_tsum_frobenius_mem_conjClass_sub_le (p : ℕ) [Fact p.Prime] [CharP K p]
+    (L : Type) [Field L] [IsGlobalField L] [Algebra K L] [FiniteDimensional K L] [IsGalois K L]
+    (C : ConjClasses Gal(L/K)) {k : ℕ} (hk : constantFieldCard K = p ^ k) (hk0 : 0 < k) {J : ℕ}
+    (hJ : 0 < J) :
+    ∃ C₁ : ℝ, ∀ᶠ s : ℝ in 𝓝[>] 1,
+      |∑' v : {v : FinitePlace K | v.IsUnramifiedIn L ∧
+          ∃ w : FinitePlace L, w.comap K = v ∧ w.frobenius K ∈ C.carrier},
+          (Nat.card (IsLocalRing.ResidueField v.val.val) : ℝ) ^ (-s) -
+        (Nat.card C.carrier / Module.finrank K L : ℝ) *
+          ∑' v : FinitePlace K, (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s)| ≤
+      ((Module.finrank K L).primeFactors.card * k / 2 ^ J : ℝ) *
+          ∑' v : FinitePlace K, (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s) + C₁ := by
+  have : CharP L p := charP_of_injective_algebraMap (algebraMap K L).injective p
+  set N := Module.finrank K L ^ J
+  have hN : 0 < N := pow_pos Module.finrank_pos J
+  set F := FunctionField.constantFieldExtension L N
+  obtain ⟨hfd, hgal, -, -⟩ := FunctionField.isCyclic_constantFieldExtension L p N hN
+  have : FiniteDimensional K F := FiniteDimensional.trans K L F
+  have : IsGlobalField F := IsGlobalField.of_finiteDimensional L F
+  -- `F / K` is Galois
+  have : IsGalois K F := by
+    obtain ⟨T, hTsep, hT⟩ := IsGalois.is_separable_splitting_field K L
+    have hQ : (Polynomial.X ^ constantFieldCard L ^ N - Polynomial.X : K[X]).map (algebraMap K L) =
+        Polynomial.X ^ constantFieldCard L ^ N - Polynomial.X := by
+      rw [Polynomial.map_sub, Polynomial.map_pow, Polynomial.map_X]
+    have : IsSplittingField L F ((Polynomial.X ^ constantFieldCard L ^ N -
+        Polynomial.X : K[X]).map (algebraMap K L)) := by
+      rw [hQ]
+      exact FunctionField.isSplittingField_constantFieldExtension L p hN
+    have hq1 : 1 < constantFieldCard L ^ N :=
+      Nat.one_lt_pow hN.ne' (one_lt_constantFieldCard (K := L) p)
+    have := Polynomial.IsSplittingField.mul (F := K) (K := L) F T
+      (Polynomial.X ^ constantFieldCard L ^ N - Polynomial.X) hTsep.ne_zero
+      (X_pow_sub_X_ne_zero hq1)
+    have : Normal K F := Normal.of_isSplittingField
+      (T * (Polynomial.X ^ constantFieldCard L ^ N - Polynomial.X))
+    have : Algebra.IsSeparable K F := Algebra.IsSeparable.trans K L F
+    exact IsGalois.mk
+  obtain ⟨kL, hkL, hqL⟩ := IsGlobalField.exists_constantFieldCard_eq_pow L p
+  have hqN : constantFieldCard L ^ N = p ^ (kL * N) := by rw [hqL, ← pow_mul]
+  have hR : Nat.card {x : F // x ^ p ^ (kL * Module.finrank K L ^ J) = x} =
+      p ^ (kL * Module.finrank K L ^ J) := by
+    have h := FunctionField.natCard_setOf_pow_eq_self_constantFieldExtension L p hN (dvd_refl N)
+    rw [hqN] at h
+    exact h
+  have hfaith : ∀ σ : Gal(F/K), (∀ x : L, σ (algebraMap L F x) = algebraMap L F x) →
+      (∀ x : F, x ^ p ^ (kL * Module.finrank K L ^ J) = x → σ x = x) → σ = 1 := by
+    intro σ hL hσR
+    let τ : Gal(F/L) := AlgEquiv.ofRingEquiv (f := σ.toRingEquiv) hL
+    have hτ : τ = 1 := FunctionField.algEquiv_ext_constantFieldExtension L p hN fun x hx ↦ by
+      rw [hqN] at hx
+      exact hσR x hx
+    refine AlgEquiv.ext fun x ↦ ?_
+    have := congrArg (fun φ : Gal(F/L) ↦ φ x) hτ
+    exact this
+  have hunr : ∀ v : FinitePlace K, v.IsUnramifiedIn L → v.IsUnramifiedIn F := by
+    intro v hv W hW
+    rw [FinitePlace.ramificationIdx_eq_mul K (E := L) W,
+      FunctionField.isUnramifiedIn_constantFieldExtension L p N hN (W.comap L) W rfl,
+      hv (W.comap L) (by rw [FinitePlace.comap_comap, hW])]
+  exact exists_forall_abs_tsum_frobenius_mem_sub_le p hk hk0 hkL hJ hR hfaith hunr C
+
 end FunctionField
