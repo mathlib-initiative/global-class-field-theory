@@ -1,11 +1,13 @@
 schema_version: "1"
 id: gcft-357-density-ray-classes
 title: "Ch11 Analytic: Primes in a ray class have Dirichlet density 1/#Cl_𝔪"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-356-hecke-l-nonvanishing
   - gcft-351-ray-class-character
+  - gcft-352-hecke-l-convergence
+  - gcft-332-ray-class-group-finite
 summary: >
   Prove `NumberField.hasDirichletDensity_rayClass`.
 description: |
@@ -109,3 +111,85 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  ## Worker session (gcft-357, 2026-11-28, on main @ 68256e5)
+  DONE. `NumberField.hasDirichletDensity_rayClass` PROVED, statement byte-identical (only `:=\n  sorry` -> `:= by ...`;
+  the docstring gained a proof paragraph). `#print axioms` = [propext, Classical.choice, Quot.sound] for it and for each
+  of the 15 new helpers (no `sorryAx` at all, so no reachability trace is needed; the seven pending-upstream
+  declarations listed above are not reached). Census 5 -> 4 (-1, the target), baseline re-set. `thm:density-ray-classes`
+  has every name sorry-free and axiom-clean: `\leanok` on the statement and on its NEW proof environment.
+
+  Route (the task's: `log L(s, χ) = ∑_𝔭 χ(𝔭) N𝔭^{-s} + O(1)`, bounded for `χ ≠ 1`, against the divergence of the
+  prime zeta sum; orthogonality), all in `Analytic/Density.lean`, helpers directly above their user:
+  * Logarithms of Euler products (`Re s > 1`): `G_χ(s) := ∑_{𝔭 ∤ 𝔪} -log (1 - χ(𝔭) N𝔭^{-s})` over the subtype of
+    `RayClassCharacter.LSeries_eulerProduct`; NEW `RayClassCharacter.summable_neg_log_one_sub`
+    (`Complex.norm_log_one_add_half_le_self`, `N𝔭 ≥ 2`: NEW `absNorm_rpow_neg_le_half`,
+    `summable_absNorm_heightOneSpectrum_rpow_neg`, `RayClassCharacter.norm_apply_mul_absNorm_cpow_neg`); NEW
+    `RayClassCharacter.exp_tsum_primes_log_eq_LSeries` (`HasSum.cexp` + `HasProd.unique` against the Euler product);
+    NEW `RayClassCharacter.norm_tsum_neg_log_one_sub_sub_tsum_le` (`‖G_χ - P_χ‖ ≤ ∑_𝔭 N𝔭^{-2}`,
+    `Complex.norm_log_one_add_sub_self_le`); NEW `RayClassCharacter.continuousOn_tsum_neg_log_one_sub` (continuity in
+    real `s` on `(1, ∞)`: `continuousOn_tsum` on `[(1 + t)/2, ∞)` with the bound `3/2 N𝔭^{-(1+t)/2}`).
+  * `χ ≠ 1`: NEW `IsPreconnected.eq_of_cexp_eq_one` (continuous + values in `ker exp` on a preconnected set ⇒ constant:
+    `‖H t - H x‖ ∈ 2πℕ`, `IsPreconnected.intermediate_value` would hit `π`) and NEW
+    `Complex.exists_tendsto_nhdsGT_of_tendsto_exp` (a continuous `f` on `(a, ∞)` with `exp ∘ f → ℓ ≠ 0` at `a⁺` has a
+    limit: `f - log (exp f / ℓ) - log ℓ` is constant on some `(a, u)`); with gcft-356's `LSeries_one_ne_zero`, NEW
+    `RayClassCharacter.isBigO_tsum_primes_nhdsGT_one` (`P_χ =O[𝓝[>] 1] 1`). Only the limit of `L(s, χ)` as `s → 1⁺` is
+    used — no derivative (Mathlib's `PrimesInAP` route via `L'/L` would need it).
+  * `χ = 1`: NEW `RayClassCharacter.tsum_primes_one_eq_primeIdealZetaSum`, NEW `Modulus.tendsto_primeIdealZetaSum_atTop`
+    (`‖L(s, 1)‖ → ∞` from gcft-356's `tendsto_sub_one_mul_LSeries_one_nhdsGT` and `dedekindZeta_residue_ne_zero`;
+    `Re G_1 = log ‖L(s, 1)‖` by `Complex.norm_exp`), NEW `Set.tendsto_primeIdealZetaSum_univ_atTop` (`∑_𝔭 N𝔭^{-s} → ∞`,
+    the trivial modulus `⟨⊤, top_ne_bot, ∅⟩` + monotonicity) — stated for downstream use (gcft-358 / gcft-359).
+  * Orthogonality: NEW `CommGroup.sum_apply_eq_ite` (`∑_{ψ : A →* Mˣ} ψ a = if a = 1 then #A else 0`, the analogue of
+    `AddChar.sum_apply_eq_ite` / `DirichletCharacter.sum_characters_eq`) and NEW
+    `RayClassCharacter.sum_apply_inv_mul_tsum_primes` (`∑_χ χ(c⁻¹) P_χ(s) = #Cl_𝔪 · primeIdealZetaSum S_c s`).
+  * Assembly: `D(s) = #Cl_𝔪 Q(s) - P(s)` is `O(1)` (the `χ = 1` term is `-∑_{𝔭 ∣ 𝔪_f} N𝔭^{-s}`, bounded by
+    `primeIdealZetaSum_le_card_of_finite`; the others by the previous step; `Asymptotics.IsBigO.sum`), `P⁻¹ D → 0`
+    (`Tendsto.zero_mul_isBoundedUnder_le`), `Q/P = (1 + P⁻¹ D)/#Cl_𝔪 → 1/#Cl_𝔪` (`field_simp`).
+  Traps: (1) Mathlib's `NumberField.Set.HasDirichletDensity` and `primeIdealZetaSum` sit in a `public section` WITHOUT
+  `@[expose]` (`DirichletDensity.lean` l. 38): in a `module` their bodies are invisible ("The following definitions were
+  not unfolded because their definition is not exposed: Set.HasDirichletDensity"), and Mathlib proves no
+  `HasDirichletDensity S δ` but `hasDirichletDensity_empty` — so NO downstream module can prove a density without
+  `import all Mathlib.NumberTheory.NumberField.DirichletDensity` (the module system's mechanism; Mathlib itself has 12
+  `import all`s). Added with a comment and documented in the module docstring; used exactly once
+  (`rw [Set.HasDirichletDensity]`; the partial sums go through the public `Set.primeIdealZetaSum_def` only) — verified
+  by deleting the `import all` on a copy: the ONLY error is that rewrite. Not a tracked marker of `dashboard/generate.py`;
+  recorded as S100(a) (expose / `hasDirichletDensity_iff`). gcft-358 / gcft-359 will need the same import until then.
+  Plain (non-`module`) scratch files do NOT reproduce this — test as a `module`. (2) `tsum_subtype_eq_of_support_subset`
+  with its implicit `f` left to unification against a `set`-bound `F` (an `if` with a classical `Decidable`): a
+  deterministic `whnf`/`isDefEq` timeout; `(f := F)` makes it instant. (3) `obtain ⟨c, hc⟩ := lemma … (h.congr' ?_)`
+  silently loses the `?_` goal — prove the hypothesis in a separate `have`. (4) `if_pos` / `if_neg` / `if_false` are
+  deprecated at the pin: `ite_eq_left` / `ite_eq_right` / `ite_false`. (5) `Summable.tsum_subtype_le` with an explicit
+  `{P | ¬ P.asIdeal ∣ 𝔪.finite}` against a goal over the subtype `{P // ¬ …}` timed out in `whnf`;
+  `Summable.tsum_le_tsum_of_inj Subtype.val` avoids the set/subtype unification.
+
+  Blueprint: `thm:density-ray-classes` — `\lean{}` += the 15 helpers (all anchored `-- blueprint:
+  thm:density-ray-classes`), `\leanok`, statement text += the divergence of `∑_𝔭 N𝔭^{-s}` and "(Not in NSW; used for NSW
+  (9.1.2), (9.1.3).)"; statement `\uses` unchanged; NEW proof environment (`\leanok`; logarithms of Euler products,
+  nontrivial characters, the trivial character, orthogonality) with proof `\uses{thm:hecke-l-convergence,
+  thm:ray-class-group-finite, def:dedekind-zeta}`, so `depends_on` += their owners gcft-352-hecke-l-convergence,
+  gcft-332-ray-class-group-finite (both complete; `def:dedekind-zeta` is a Mathlib `\leanok` node, no task).
+  `blueprint_uses_walk.py --decl` on all 16 names: every edge `same-node` / `direct` / `reachable-only`; the global line
+  is the standing one (3 upstream `\lean{}` names absent from the probe environment, 6 aux-cache artifacts, 0 real
+  unreachable pairs). `blueprint_dag_check.py` (static and `--lean`): OK — 232 nodes, 223 `\leanok` (46 reused
+  upstream, 177 proved in-repo), 8 to prove; all 2150 `\leanok` names resolve, in-repo ones axiom-clean. PDF
+  (`latexmk -pdf` on copies, against main's content.tex built the same way): 118 pages (main 118), 0 undefined
+  references, 197 overfull boxes — the same multiset of overfull widths as main @ 68256e5.
+
+  Debt: 0 strict (unchanged), no soft site (`change` / `convert` / `erw` / `set_option`: none in the new code), no local
+  instance; one `import all` (above; not a tracked marker, documented); `#lint in GlobalClassFieldTheory.Analytic.Density`:
+  0 errors in 20 declarations (15 linters); 0 lines over 100 characters. Upstream: S100 filed in
+  `dashboard/upstream-suggestions.md` (index row + section): (a) expose Mathlib's `HasDirichletDensity` or add
+  `hasDirichletDensity_iff` (retires the `import all`), plus the divergence of the prime zeta sum; (b), (c) the two
+  continuous-logarithm lemmas and orthogonality — they compile verbatim with no warning under Mathlib-only imports
+  (`/tmp/gcft357/ProbeS100.lean`, axiom-clean there); (d) the ray class density after S13 / S95–S99. No dependency
+  change needed.
+
+  Downstream: `thm:density-split-primes` (gcft-358) can use `hasDirichletDensity_rayClass` and
+  `Set.tendsto_primeIdealZetaSum_univ_atTop` as stated (it needs the same `import all`, or S100(a)).
+
+  Validation (branch = main @ 68256e5 + gcft-357; `main` has not moved, so no merge): `lake build` green (11152 jobs),
+  0 own-module warnings, 4 anchored `declaration uses sorry` notices (Density 1 = gcft-358's
+  `hasDirichletDensity_splitsCompletely`, Chebotarev 3); `python3 dashboard/generate.py` (sorries 4, strict 0);
+  `python3 scripts/sorry_census.py --set-baseline` (5 -> 4); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
+  (census 4 <= 4; dashboard fresh; aggregator OK; AXIOM SWEEP PASS 3808 project decls / 4 sorryAx; anchoring OK; naming
+  lint OK; 0 own-module warnings; 0 strict sites; pins OK).
