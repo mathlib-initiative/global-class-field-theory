@@ -169,6 +169,38 @@ theorem Nat.dvd_mul_iff_div_gcd_dvd {M k : ℕ} (hM : 0 < M) (d : ℕ) :
   rw [← Nat.modEq_zero_iff_dvd, ← Nat.modEq_zero_iff_dvd, ha d]
   exact ⟨fun h1 ↦ h1.trans ha0.symm, fun h1 ↦ h1.trans ha0⟩
 
+/-- **Divisibility by a group order** (the order condition of the twisting argument): for
+`G₀, k, J ≥ 1` and `c ≠ 0` with `ℓ ^ J ∤ c` for every prime `ℓ ∣ G₀`, `G₀` divides
+`M / gcd(M, c)` for `M = k G₀ ^ J`: prime by prime,
+`v_ℓ(G₀) + min(v_ℓ(M), v_ℓ(c)) ≤ v_ℓ(G₀) + J - 1 ≤ J v_ℓ(G₀) ≤ v_ℓ(M)`. (Not in NSW; standard.) -/
+-- blueprint: thm:ff-twisting
+theorem Nat.dvd_div_gcd_of_forall_not_pow_dvd {G₀ k J c : ℕ} (hG₀ : 0 < G₀) (hk : 0 < k)
+    (hJ : 0 < J) (hc : c ≠ 0) (h : ∀ ℓ ∈ G₀.primeFactors, ¬ ℓ ^ J ∣ c) :
+    G₀ ∣ k * G₀ ^ J / Nat.gcd (k * G₀ ^ J) c := by
+  have hM : k * G₀ ^ J ≠ 0 := by positivity
+  have hg : Nat.gcd (k * G₀ ^ J) c ≠ 0 := Nat.gcd_ne_zero_left hM
+  refine Nat.dvd_div_of_mul_dvd ?_
+  rw [← Nat.factorization_le_iff_dvd (mul_ne_zero hg hG₀.ne') hM, Nat.factorization_mul hg hG₀.ne',
+    Nat.factorization_gcd hM hc, Nat.factorization_mul hk.ne' (pow_ne_zero _ hG₀.ne'),
+    Nat.factorization_pow, Finsupp.le_def]
+  intro ℓ
+  simp only [Finsupp.add_apply, Finsupp.inf_apply, Finsupp.smul_apply, smul_eq_mul]
+  by_cases hℓ : ℓ ∈ G₀.primeFactors
+  · have hℓp := (Nat.mem_primeFactors.1 hℓ).1
+    have h1 : c.factorization ℓ < J := by
+      by_contra h2
+      exact h ℓ hℓ ((hℓp.pow_dvd_iff_le_factorization hc).2 (not_lt.1 h2))
+    have h2 : 1 ≤ G₀.factorization ℓ :=
+      hℓp.factorization_pos_of_dvd hG₀.ne' (Nat.mem_primeFactors.1 hℓ).2.1
+    have h3 := min_le_right (k.factorization ℓ + J * G₀.factorization ℓ) (c.factorization ℓ)
+    obtain ⟨J', rfl⟩ := Nat.exists_eq_succ_of_ne_zero hJ.ne'
+    nlinarith
+  · have h0 : G₀.factorization ℓ = 0 := by
+      rw [← Finsupp.notMem_support_iff, Nat.support_factorization]
+      exact hℓ
+    rw [h0, add_zero]
+    exact min_le_left _ _
+
 namespace IsGlobalField.FinitePlace
 
 variable (K : Type) {L : Type} [Field K] [Field L] [Algebra K L]
@@ -1066,5 +1098,93 @@ theorem isBigO_card_mul_tsum_frobenius_mem_sub (p : ℕ) [Fact p.Prime] [CharP K
         rw [tsum_subtype S (fun v ↦ (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s)),
           ← tsum_mul_left]
         exact tsum_congr fun v ↦ Set.indicator_mul_right _ _ _
+
+/-- **The places of degree highly divisible by the primes of `G₀`**: for a global function field
+`K` with constant field of order `p ^ k`, `G₀, J ≥ 1`, the places `v` with `ℓ ^ J ∣ k deg v` for
+some prime `ℓ ∣ G₀` satisfy
+`∑_{v} q_v^{-s} ≤ (#{ℓ ∣ G₀} k / 2 ^ J) ∑_v q_v^{-s} + C` as `s → 1⁺`: `ℓ ^ J ∣ k deg v` iff
+`m_ℓ = ℓ ^ J / gcd(ℓ ^ J, k)` divides `deg v` (`Nat.dvd_mul_iff_div_gcd_dvd`), a set of density
+`1 / m_ℓ ≤ k / 2 ^ J` (`IsGlobalField.FinitePlace.isBigO_mul_tsum_degree_modEq_sub`). (Proof of
+NSW (9.1.3) for function fields; not in NSW.) -/
+-- blueprint: thm:ff-twisting
+theorem exists_forall_tsum_pow_dvd_le (p : ℕ) [Fact p.Prime] [CharP K p] {k : ℕ}
+    (hk : 0 < k) {G₀ J : ℕ} :
+    ∃ C : ℝ, ∀ᶠ s : ℝ in 𝓝[>] 1, ∑' v : {v : FinitePlace K | ∃ ℓ ∈ G₀.primeFactors,
+        ℓ ^ J ∣ k * v.degree}, (Nat.card (IsLocalRing.ResidueField v.val.val) : ℝ) ^ (-s) ≤
+      (G₀.primeFactors.card * k / 2 ^ J : ℝ) *
+        ∑' v : FinitePlace K, (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s) + C := by
+  -- for each prime `ℓ ∣ G₀`, the places with `ℓ ^ J ∣ k deg v`
+  have hℓ (ℓ : ℕ) (hℓ : ℓ ∈ G₀.primeFactors) : ∃ C : ℝ, ∀ᶠ s : ℝ in 𝓝[>] 1,
+      ∑' v : {v : FinitePlace K | ℓ ^ J ∣ k * v.degree},
+        (Nat.card (IsLocalRing.ResidueField v.val.val) : ℝ) ^ (-s) ≤
+      (k / 2 ^ J : ℝ) * ∑' v : FinitePlace K,
+        (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s) + C := by
+    have hℓp := (Nat.mem_primeFactors.1 hℓ).1
+    have hℓJ : 0 < ℓ ^ J := pow_pos hℓp.pos J
+    set m := ℓ ^ J / Nat.gcd (ℓ ^ J) k
+    have hg0 : 0 < Nat.gcd (ℓ ^ J) k := Nat.gcd_pos_of_pos_left _ hℓJ
+    have hm : 0 < m := Nat.div_pos (Nat.gcd_le_left _ hℓJ) hg0
+    have hset : {v : FinitePlace K | ℓ ^ J ∣ k * v.degree} =
+        {v : FinitePlace K | v.degree ≡ 0 [MOD m]} := by
+      ext v
+      rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, Nat.dvd_mul_iff_div_gcd_dvd hℓJ,
+        Nat.modEq_zero_iff_dvd]
+    obtain ⟨C, hC⟩ := (FinitePlace.isBigO_mul_tsum_degree_modEq_sub (K := K) p hm 0).bound
+    have hP := FinitePlace.tendsto_tsum_rpow_neg_atTop (K := K) p
+    refine ⟨C / m, ?_⟩
+    filter_upwards [hC, hP.eventually_ge_atTop 0] with s hs hs0
+    rw [tsum_subtype {v : FinitePlace K | ℓ ^ J ∣ k * v.degree}
+      (fun v ↦ (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s)), hset, ← tsum_subtype]
+    rw [norm_one, mul_one, Real.norm_eq_abs] at hs
+    have hm' : (0 : ℝ) < m := by exact_mod_cast hm
+    -- `1 / m ≤ k / 2 ^ J`
+    have hmk : (1 : ℝ) / m ≤ k / 2 ^ J := by
+      have h1 : (2 : ℝ) ^ J ≤ ℓ ^ J := by
+        exact_mod_cast Nat.pow_le_pow_left hℓp.two_le J
+      have h2 : (ℓ ^ J : ℝ) ≤ m * k := by
+        have : ℓ ^ J = m * Nat.gcd (ℓ ^ J) k := (Nat.div_mul_cancel (Nat.gcd_dvd_left _ _)).symm
+        have h3 : Nat.gcd (ℓ ^ J) k ≤ k := Nat.gcd_le_right _ hk
+        have : ℓ ^ J ≤ m * k := this ▸ Nat.mul_le_mul_left m h3
+        exact_mod_cast this
+      rw [div_le_div_iff₀ hm' (by positivity), one_mul]
+      linarith
+    have h1 := (abs_le.1 hs).2
+    have h2 : ∑' v : {v : FinitePlace K | v.degree ≡ 0 [MOD m]},
+        (Nat.card (IsLocalRing.ResidueField v.val.val) : ℝ) ^ (-s) ≤
+          (1 / m : ℝ) * ∑' v : FinitePlace K,
+            (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s) + C / m := by
+      rw [div_mul_eq_mul_div, one_mul, ← add_div, le_div_iff₀ hm']
+      linarith
+    exact h2.trans (add_le_add (mul_le_mul_of_nonneg_right hmk hs0) le_rfl)
+  choose! C hC using hℓ
+  refine ⟨∑ ℓ ∈ G₀.primeFactors, C ℓ, ?_⟩
+  have hall : ∀ᶠ s : ℝ in 𝓝[>] 1, ∀ ℓ ∈ G₀.primeFactors,
+      ∑' v : {v : FinitePlace K | ℓ ^ J ∣ k * v.degree},
+        (Nat.card (IsLocalRing.ResidueField v.val.val) : ℝ) ^ (-s) ≤
+      (k / 2 ^ J : ℝ) * ∑' v : FinitePlace K,
+        (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s) + C ℓ :=
+    (Filter.eventually_all_finset _).2 hC
+  filter_upwards [hall, self_mem_nhdsWithin] with s hs (hs1 : 1 < s)
+  set g : FinitePlace K → ℝ := fun v ↦ (Nat.card (IsLocalRing.ResidueField v.val) : ℝ) ^ (-s)
+  have hg := summable_natCard_residueField_rpow_neg (K := K) p hs1
+  -- the union bound
+  have hunion : ∑' v : {v : FinitePlace K | ∃ ℓ ∈ G₀.primeFactors, ℓ ^ J ∣ k * v.degree}, g v ≤
+      ∑ ℓ ∈ G₀.primeFactors, ∑' v : {v : FinitePlace K | ℓ ^ J ∣ k * v.degree}, g v := by
+    rw [tsum_subtype _ g, Finset.sum_congr rfl fun ℓ _ ↦ tsum_subtype _ g,
+      ← Summable.tsum_finsetSum fun ℓ _ ↦ hg.indicator _]
+    refine (hg.indicator _).tsum_le_tsum (fun v ↦ ?_) (summable_sum fun ℓ _ ↦ hg.indicator _)
+    by_cases hv : ∃ ℓ ∈ G₀.primeFactors, ℓ ^ J ∣ k * v.degree
+    · obtain ⟨ℓ, hℓ, hℓv⟩ := hv
+      rw [Set.indicator_of_mem (show v ∈ {v : FinitePlace K | ∃ ℓ ∈ G₀.primeFactors,
+        ℓ ^ J ∣ k * v.degree} from ⟨ℓ, hℓ, hℓv⟩)]
+      refine le_trans ?_ (Finset.single_le_sum (f := fun ℓ ↦
+        ({v : FinitePlace K | ℓ ^ J ∣ k * v.degree} : Set _).indicator g v)
+        (fun ℓ _ ↦ Set.indicator_nonneg (fun v _ ↦ by positivity) v) hℓ)
+      rw [Set.indicator_of_mem (show v ∈ {v : FinitePlace K | ℓ ^ J ∣ k * v.degree} from hℓv)]
+    · rw [Set.indicator_of_notMem hv]
+      exact Finset.sum_nonneg fun ℓ _ ↦ Set.indicator_nonneg (fun v _ ↦ by positivity) v
+  refine hunion.trans ((Finset.sum_le_sum hs).trans_eq ?_)
+  rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
+  ring
 
 end FunctionField
