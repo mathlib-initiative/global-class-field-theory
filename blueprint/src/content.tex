@@ -9782,11 +9782,52 @@ $\#C/[L:K]$.
 
 \begin{theorem}[Bauer]
 \label{thm:bauer}
-\lean{NumberField.eq_of_splitsCompletely_eq}
-\uses{thm:density-split-primes}
+\lean{NumberField.eq_of_splitsCompletely_eq, NumberField.le_of_splitsCompletelySet_diff_subset,
+  NumberField.splitsCompletelySet_sup, NumberField.splitsCompletelySet_subset_of_isScalarTower,
+  NumberField.stabilizer_le_ker_restrictNormalHom,
+  NumberField.RingOfIntegers.restrictNormalHom_smul_under,
+  NumberField.RingOfIntegers.algebraMap_restrictNormalHom_smul,
+  NumberField.Set.HasDirichletDensity.le_add_of_subset_union, NumberField.Set.hasDirichletDensity_iff}
+\uses{thm:density-split-primes, def:dirichlet-density, def:places-over}
+\leanok
 Galois extensions $L,L'$ of $K$ inside $\Ksep$ with the same set of completely split primes (up to density
-zero) are equal. (NSW XII~\S2 uses it in the proof of (12.2.1).)
+zero) are equal. More precisely, for finite Galois extensions $L,L'$ of $K$ inside a common field: if
+$cs(L/K)\smallsetminus cs(L'/K)$ lies in a set of density zero (for instance, if $cs(L/K)$ is contained in
+$cs(L'/K)$ up to density zero in the sense of NSW (9.1.2)), then $L'\subseteq L$. On the way,
+$cs(LL'/K)=cs(L/K)\cap cs(L'/K)$, the decomposition group of a prime over $\mathfrak p\in cs(L/K)$ fixes $L$,
+and Dirichlet densities are subadditive. (NSW XII~\S2 uses it in the proof of (12.2.1); cf.\ NSW (12.2.5),
+recalled there as an application of (9.1.3).)
 \end{theorem}
+\begin{proof}
+\uses{thm:density-ray-classes, def:local-ramification}
+\leanok
+Only the density $1/[M:K]$ of $cs(M/K)$ for finite Galois $M/K$ (Theorem~\ref{thm:density-split-primes}) is
+used, not \v{C}ebotarev's theorem.
+
+\emph{Completely split primes of a compositum.} For a tower $K\subseteq L\subseteq M$, a prime $\mathfrak p$ of
+$\OO_K$ splitting completely in $M$ splits completely in $L$: every prime $\mathfrak q$ of $\OO_L$ over
+$\mathfrak p$ lies under a prime $\mathfrak Q$ of $\OO_M$, and $e$, $f$ are multiplicative in the tower
+$\mathfrak p\subseteq\mathfrak q\subseteq\mathfrak Q$ (Mathlib). Conversely let $L,L'$ be finite Galois, $M=LL'$,
+$\mathfrak p\in cs(L/K)\cap cs(L'/K)$ and $\mathfrak Q$ a prime of $\OO_M$ over $\mathfrak p$. For $\sigma$ in
+the decomposition group $G_\mathfrak Q\le\Gal(M/K)$ (the stabiliser of $\mathfrak Q$), the restriction
+$\sigma|_L\in\Gal(L/K)$ stabilises $\mathfrak Q\cap\OO_L$, as $\sigma|_L(x)=\sigma(x)$ on $\OO_L\subseteq\OO_M$;
+the decomposition group of $\mathfrak Q\cap\OO_L$ has order $e(L/K)f(L/K)=1$ (Mathlib;
+Definition~\ref{def:local-ramification}), so $\sigma|_L=1$, and likewise
+$\sigma|_{L'}=1$. An automorphism of $LL'$ is determined by its restrictions to $L$ and to $L'$ (Mathlib), so
+$G_\mathfrak Q=1$; its order is $e(M/K)f(M/K)$, so $\mathfrak p\in cs(M/K)$.
+
+\emph{Subadditivity.} If $S\subseteq T\cup U$, then for $s>1$
+\[\sum_{\mathfrak p\in S}N\mathfrak p^{-s}\le\sum_{\mathfrak p\in T}N\mathfrak p^{-s}+
+\sum_{\mathfrak p\in U}N\mathfrak p^{-s}\]
+(positive terms, summable: Theorem~\ref{thm:density-ray-classes}), so the same holds for the ratios to
+$\sum_\mathfrak pN\mathfrak p^{-s}$, and $\delta(S)\le\delta(T)+\delta(U)$ when the three densities exist
+(Definition~\ref{def:dirichlet-density}).
+
+\emph{Conclusion.} Let $D$ have density zero with $cs(L/K)\smallsetminus cs(L'/K)\subseteq D$ and let $M=LL'$.
+Then $cs(L/K)\subseteq cs(M/K)\cup D$, so $1/[L:K]\le1/[M:K]+0$, that is $[M:K]\le[L:K]$; as $L\subseteq M$,
+$L=M\supseteq L'$. If the symmetric difference of $cs(L/K)$ and $cs(L'/K)$ has density zero, it contains both
+differences, so $L'\subseteq L$ and $L\subseteq L'$.
+\end{proof}
 
 \begin{definition}[Dirichlet density for global fields]
 \label{def:global-dirichlet-density}
