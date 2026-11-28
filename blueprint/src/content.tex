@@ -9910,6 +9910,104 @@ $0\le x\le\frac12$, (1) at $t$ and at $t^2$ gives $\bigl|\sum_vt^{\deg v}-\log Z
 $1-qt=1-e^{-u}$ with $u=(s-1)\log q$, and $\frac u2\le1-e^{-u}\le u$ for $0\le u\le\log2$.
 \end{proof}
 
+\begin{theorem}[Places over a place, and Dirichlet densities over function fields]
+\label{thm:ff-place-fibres}
+\lean{IsGlobalField.FinitePlace.natCard_residueField_eq_pow_inertiaDeg,
+  IsGlobalField.FinitePlace.sum_finrank_completion_eq, IsGlobalField.FinitePlace.card_toFinset_comap_le,
+  IsGlobalField.FinitePlace.hasSum_sum_comap, IsGlobalField.FinitePlace.tsum_eq_tsum_sum_comap,
+  IsGlobalField.FinitePlace.tendsto_tsum_rpow_neg_atTop,
+  IsGlobalField.FinitePlace.hasDirichletDensity_of_isBigO,
+  FunctionField.sum_rpow_neg_constantFieldExtension_le,
+  FunctionField.exists_forall_log_sub_le_mul_tsum_dvd_degree}
+\uses{def:global-dirichlet-density, def:global-ramification, def:local-extension, def:ff-constant-extension,
+  def:idele-norm}
+\leanok
+Let $L/K$ be a finite extension of global fields and $v$ a finite place of $K$. Then:
+\begin{enumerate}
+  \item[(1)] for a place $w\mid v$ of $L$, $q_w=q_v^{f(w|v)}$; the places $w\mid v$ form a finite set, with
+    $\sum_{w\mid v}[L_w:K_v]=[L:K]$, so there are at most $[L:K]$ of them; a summable series over the places of
+    $L$ is the series over the places $v$ of $K$ of its sums over the fibres $\{w\mid v\}$;
+  \item[(2)] if $K$ is a function field, $\sum_vq_v^{-s}\to\infty$ as $s\to1^+$, and a set $S$ of places for which
+    $c\sum_{v\in S}q_v^{-s}-\sum_vq_v^{-s}$ is bounded as $s\to1^+$ ($c\ne0$) has Dirichlet density $1/c$;
+  \item[(3)] if $K$ is a function field and $m\ge1$, then
+    $\log\frac1{s-1}-C\le m\sum_{m\mid\deg v}q_v^{-s}$ as $s\to1^+$.
+\end{enumerate}
+(Input of Theorems~\ref{thm:ff-constant-field-chebotarev} and~\ref{thm:ff-chebotarev}; (1) is NSW VIII~\S1, used
+in the proof of (8.1.10); (2), (3) are not in NSW.)
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:ff-zeta-pole, thm:ff-riemann-roch, thm:local-degree, thm:isUnramified-compare, thm:chevalley-places,
+  thm:place-action-transitive, thm:finite-ext-global}
+(1) Through the completions: $\#\kappa(L_w)=\#\kappa(K_v)^{f(L_w/K_v)}$, the residue fields of $K_v$ and $L_w$ are
+those of $v$ and $w$, and $f(w|v)$ is that of $L_w/K_v$ (Theorem~\ref{thm:isUnramified-compare}). The local
+degree formula is Theorem~\ref{thm:local-degree}. (2) By Theorem~\ref{thm:ff-zeta-pole}~(3),
+$\sum_vq_v^{-s}=\log\frac1{s-1}+O(1)\to\infty$; divide. (3) In the constant-field extension $K_m=K\F_{q^m}$
+(Definition~\ref{def:ff-constant-extension}) every place $w\mid v$ is unramified of local degree
+$f=m/\gcd(m,\deg v)$, so $q_w=q_v^f$ and the fibre over $v$ has $m/f$ places: $m$ places of norm $q_v$ if
+$m\mid\deg v$, and at most $m$ places of norm at least $q_v^2$ otherwise. Summed fibre by fibre,
+$\sum_wq_w^{-s}\le m\sum_{m\mid\deg v}q_v^{-s}+m\sum_vq_v^{-2}$, and the left side is $\log\frac1{s-1}+O(1)$ by
+Theorem~\ref{thm:ff-zeta-pole}~(3) for the global field $K_m$ (Theorem~\ref{thm:finite-ext-global}).
+\end{proof}
+
+\begin{theorem}[\v{C}ebotarev for constant-field extensions]
+\label{thm:ff-constant-field-chebotarev}
+\lean{IsPrimitiveRoot.sum_range_pow_pow_eq_ite, Nat.dvd_add_sub_one_mul_iff_modEq,
+  Complex.norm_neg_log_one_sub_le, Complex.norm_neg_log_one_sub_sub_le, Complex.one_sub_mem_slitPlane,
+  IsGlobalField.complexDivisorZeta, IsGlobalField.eulerLogSum, IsGlobalField.inv_constantFieldCard_le,
+  IsGlobalField.mul_constantFieldCard_lt_one, IsGlobalField.differentiableOn_eulerLogSum,
+  IsGlobalField.differentiableOn_complexDivisorZeta, IsGlobalField.eulerLogSum_ofReal,
+  IsGlobalField.complexDivisorZeta_ofReal, IsGlobalField.cexp_eulerLogSum,
+  IsGlobalField.exists_complexDivisorZeta_eq, IsGlobalField.exists_tendsto_complexDivisorZeta,
+  IsGlobalField.summable_neg_log_one_sub, IsGlobalField.norm_eulerLogSum_sub_tsum_le,
+  IsGlobalField.re_eulerLogSum_eq_log_norm, IsGlobalField.le_re_sum_neg_log_one_sub,
+  IsGlobalField.mul_tsum_dvd_degree_le_sum_re_eulerLogSum,
+  IsGlobalField.exists_forall_log_sub_le_sum_re_eulerLogSum, IsGlobalField.exists_forall_re_eulerLogSum_le,
+  IsGlobalField.exists_tendsto_eulerLogSum, IsGlobalField.exists_forall_norm_tsum_pow_degree_le,
+  IsGlobalField.FinitePlace.isBigO_mul_tsum_degree_modEq_sub,
+  IsGlobalField.FinitePlace.hasDirichletDensity_degree_modEq}
+\uses{def:global-dirichlet-density, thm:ff-zeta-pole, def:idele-norm}
+\leanok
+Let $K$ be a global function field with constant field of order $q$, $m\ge1$ and $a\in\Z$. Then
+$m\sum_{\deg v\equiv a\ (m)}q_v^{-s}-\sum_vq_v^{-s}$ is bounded as $s\to1^+$; in particular the places of degree
+$\equiv a\pmod m$ have Dirichlet density $1/m$. On the way, with $Z(z)=\sum_nD_nz^n$ the zeta function of
+Theorem~\ref{thm:ff-zeta-pole} for complex $z$: $\exp\sum_v-\log(1-z^{\deg v})=Z(z)$ for $\lvert z\rvert<1/q$,
+$Z(z)=P(z)+A(qz)^N/(1-qz)-Bz^N/(1-z)$ with a polynomial $P$, and $Z(\zeta/q)\ne0$ for every root of unity
+$\zeta\ne1$. As the Frobenius of $v$ in $K\F_{q^m}/K$ is the $\deg v$-th power of the $q$-Frobenius
+(Theorem~\ref{thm:reciprocity-constant-field}), this is \v{C}ebotarev's theorem for constant-field extensions.
+(Step (C) of the proof of Theorem~\ref{thm:ff-chebotarev}; not in NSW.)
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:ff-place-fibres, thm:ff-effective-divisors, thm:density-ray-classes, def:ff-constant-extension}
+\emph{The Euler product.} Both sides of $\exp\sum_v-\log(1-z^{\deg v})=Z(z)$ are holomorphic on the disc
+$\lvert z\rvert<1/q$ (locally uniform limits of holomorphic functions: on $\lvert z\rvert<r<1/q$ the terms are
+bounded by $\frac32r^{\deg v}$, resp.\ $D_nr^n$), and they agree on $[0,1/q)$ by the real Euler product of
+Theorem~\ref{thm:ff-zeta-pole}~(1); by the identity theorem they agree on the disc.
+
+\emph{Rationality.} By Theorem~\ref{thm:ff-effective-divisors}~(4), $D_n=Aq^n-B$ for $n\ge N$, so the tail of $Z$
+is the difference of two geometric series. For $\lvert\zeta\rvert=1$, $\zeta\ne1$, the denominators $1-\zeta$ and
+$1-\zeta/q$ do not vanish, so $Z(\zeta q^{-s})$ has a limit $\ell_\zeta$ as $s\to1^+$.
+
+\emph{Nonvanishing.} Let $\zeta$ be a primitive $m$-th root of unity and $0\le t<1/q$. For a place of degree $d$,
+$\sum_{j<m}-\log(1-(\zeta^jt)^d)=\sum_n\frac{t^{dn}}n\sum_{j<m}\zeta^{jdn}$ is a series of nonnegative reals
+$\frac{t^{dn}}nm[m\mid dn]$, at least $mt^d[m\mid d]$; so
+$\sum_{j<m}\mathrm{Re}\log Z(\zeta^jt)\ge m\sum_{m\mid\deg v}t^{\deg v}\ge\log\frac1{s-1}-C$ for $t=q^{-s}$, by
+Theorem~\ref{thm:ff-place-fibres}~(3). The term $j=0$ is $\log Z(q^{-s})\le\log\frac1{s-1}+C'$
+(Theorem~\ref{thm:ff-zeta-pole}), and for $0<j<m$, $\mathrm{Re}\log Z(\zeta^jq^{-s})=\log\lvert Z(\zeta^jq^{-s})
+\rvert\le\log(\lvert\ell_{\zeta^j}\rvert+1)$ eventually. Hence each term $0<j<m$ is bounded below, and
+$\lvert\ell_{\zeta^j}\rvert>0$.
+
+\emph{Conclusion.} The continuous logarithm $\sum_v-\log(1-(\zeta^jq^{-s})^{\deg v})$ of $Z(\zeta^jq^{-s})\to
+\ell_{\zeta^j}\ne0$ has a limit (as in Theorem~\ref{thm:density-ray-classes}), and differs from
+$\sum_v(\zeta^jq^{-s})^{\deg v}$ by at most $\sum_vq^{-2\deg v}$; so these twisted Dirichlet series are bounded for
+$0<j<m$. With $q_v^{-s}=(q^{-s})^{\deg v}$ (Definition~\ref{def:ff-constant-extension}) and the orthogonality
+relations $\sum_{j<m}\zeta^{jn}=m[m\mid n]$,
+\[\textstyle m\sum_{\deg v\equiv a}q_v^{-s}-\sum_vq_v^{-s}=\sum_{0<j<m}\zeta^{j(m-1)a}\sum_v(\zeta^jq^{-s})^{\deg v}
+=O(1),\]
+and Theorem~\ref{thm:ff-place-fibres}~(2) gives the density.
+\end{proof}
+
 \begin{theorem}[\v{C}ebotarev for function fields]
 \label{thm:ff-chebotarev}
 \lean{FunctionField.hasDirichletDensity_frobenius_mem_conjClass}
@@ -9919,11 +10017,12 @@ $1-qt=1-e^{-u}$ with $u=(s-1)\log q$, and $\frac u2\le1-e^{-u}\le u$ for $0\le u
 covers function fields, referring to another text for the proof; not in scope of the deliverables.)
 \end{theorem}
 \begin{proof}
-\uses{thm:ff-zeta-pole, thm:ff-effective-divisors, def:ff-constant-extension, thm:reciprocity-constant-field,
-  thm:finite-ext-global, thm:almost-all-unramified, thm:place-action-transitive, def:decomposition-group,
-  def:global-ramification}
-Formalised up to step (Z); the rest is the route. It is \v{C}ebotarev's twisting argument, with constant-field
-extensions in place of cyclotomic ones, and needs no $L$-function of a character. Let $\F_q$ be the constant field
+\uses{thm:ff-zeta-pole, thm:ff-effective-divisors, thm:ff-place-fibres, thm:ff-constant-field-chebotarev,
+  def:ff-constant-extension, thm:reciprocity-constant-field, thm:finite-ext-global, thm:almost-all-unramified,
+  thm:place-action-transitive, def:decomposition-group, def:global-ramification}
+Formalised up to step (C) (Theorems~\ref{thm:ff-zeta-pole}, \ref{thm:ff-place-fibres},
+\ref{thm:ff-constant-field-chebotarev}); the rest is the route. It is \v{C}ebotarev's twisting argument, with
+constant-field extensions in place of cyclotomic ones, and needs no $L$-function of a character. Let $\F_q$ be the constant field
 of $K$, $G=\Gal(L/K)$ and $C\subseteq G$ the class. For a global function field $E$ let $q_E$ be the order of its
 constant field, $E_m$ its constant-field extension of degree $m$ (Definition~\ref{def:ff-constant-extension}:
 cyclic of degree $m$, unramified, of local degree $m/\gcd(m,\deg w)$ at $w$) and $\delta_E$ the Dirichlet density
@@ -9936,7 +10035,8 @@ and the finitely many ramified places (Theorem~\ref{thm:almost-all-unramified}) 
 residue degree $f(w|v)\ge2$ (Definition~\ref{def:global-ramification}) contribute $O(1)$:
 $\sum_{f(w|v)\ge2}q_w^{-s}\le[E:K]\sum_vq_v^{-2}$.
 
-(C) \emph{Constant-field \v{C}ebotarev}: $\delta_E(\{w : \deg w\equiv j\bmod m\})=1/m$. By the count of
+(C) \emph{Constant-field \v{C}ebotarev} (Theorem~\ref{thm:ff-constant-field-chebotarev}):
+$\delta_E(\{w : \deg w\equiv j\bmod m\})=1/m$. By the count of
 Theorem~\ref{thm:ff-effective-divisors}~(4), $Z_E(t)=P(t)+A(q_Et)^{n_1}/(1-q_Et)-Bt^{n_1}/(1-t)$ with a polynomial
 $P$ and $A>0$: a rational function whose only pole in $\lvert t\rvert\le1/q_E$ is a simple pole at $t=1/q_E$. The
 Euler product (1) of Theorem~\ref{thm:ff-zeta-pole} extends to complex $\lvert t\rvert<1/q_E$, with the same error
