@@ -9554,12 +9554,47 @@ agree, and the two unconditionally convergent products have the same limit.
 
 \begin{theorem}[Nonvanishing at $s=1$]
 \label{thm:hecke-l-nonvanishing}
-\lean{NumberField.RayClassCharacter.LSeries_one_ne_zero}
+\lean{NumberField.RayClassCharacter.LSeries_one_ne_zero,
+  NumberField.RayClassCharacter.exists_tendsto_LSeries_nhdsGT_one,
+  NumberField.RayClassCharacter.tendsto_sub_one_mul_LSeries_one_nhdsGT,
+  NumberField.continuousAt_finprod_one_sub_absNorm_cpow_neg_inv,
+  NumberField.artinMapIdeal_injective_of_range_norm_le}
 \uses{thm:hecke-l-continuation, thm:zeta-factorisation}
-\notready
+\leanok
 \textbf{RESEARCH-LEVEL.} $L(1,\chi)\ne0$ for $\chi\ne1$ (from the simple pole of $\zeta_L$ and the
 factorisation): $L(s,\chi)$ tends to a nonzero limit as $s\to1^+$ (the series does not converge at $s=1$).
+For the trivial character, $(s-1)L(s,1)\to\mathrm{res}_{s=1}\zeta_K\cdot\varphi(\mathfrak m_f)/N\mathfrak m_f$
+as $s\to1^+$. (Not in NSW.)
 \end{theorem}
+\begin{proof}
+\uses{thm:existence, def:congruence-subgroup, def:hilbert-class-field, def:conductor, def:artin-map-ideals,
+  thm:idele-class-ray-class, thm:ray-class-group-finite, def:ray-class-character, def:dedekind-zeta}
+\leanok
+\emph{The limits at $s=1$.} For $\psi\ne1$, the continuation of $L(s,\psi)$
+(Theorem~\ref{thm:hecke-l-continuation}) is holomorphic, hence continuous, at $s=1$ and agrees with $L(s,\psi)$
+for $s>1$, so $L(s,\psi)$ has a limit $L(1,\psi)$ as $s\to1^+$. For $s>1$,
+$L(s,1)=\sum_c\zeta(s,c)$, the sum over the $\#\mathrm{Cl}_\mathfrak m$ ray classes, each partial zeta function
+having residue $\mathrm{res}_{s=1}\zeta_K\cdot\varphi(\mathfrak m_f)/(N\mathfrak m_f\cdot\#\mathrm{Cl}_\mathfrak m)$
+(Theorem~\ref{thm:hecke-l-continuation}); so $(s-1)L(s,1)\to\mathrm{res}_{s=1}\zeta_K\cdot
+\varphi(\mathfrak m_f)/N\mathfrak m_f$.
+
+\emph{The ray class field.} $C_K^\mathfrak m$ is open (Definition~\ref{def:congruence-subgroup}) of finite index
+(Definition~\ref{def:hilbert-class-field}), so the existence theorem (Theorem~\ref{thm:existence}) gives a
+finite abelian $L/K$ with $N_{L/K}C_L=C_K^\mathfrak m$; then $\mathfrak f(L/K)\mid\mathfrak m$
+(Definition~\ref{def:conductor}), and the Artin map on ideals $\mathrm{Cl}_\mathfrak m\cong C_K/C_K^\mathfrak m\to
+C_K/N_{L/K}C_L\cong\Gal(L/K)^{\ab}$ (Definition~\ref{def:artin-map-ideals},
+Theorem~\ref{thm:idele-class-ray-class}) is injective. So every character of the finite group
+$\mathrm{Cl}_\mathfrak m$ (Theorem~\ref{thm:ray-class-group-finite}) is trivial on its kernel, and
+Theorem~\ref{thm:zeta-factorisation} reads $\zeta_L(s)=E(s)\prod_\psi L(s,\psi)$ for $s>1$, the product over
+all the characters $\psi$ of $\mathrm{Cl}_\mathfrak m$, with $E(s)=\prod_{\mathfrak P\mid\mathfrak m_f}
+(1-N\mathfrak P^{-s})^{-1}$ a finite product, continuous on $\Re s>0$ as $\|N\mathfrak P^{-s}\|=
+N\mathfrak P^{-\Re s}<1$.
+
+\emph{Conclusion.} For $s>1$, $(s-1)\zeta_L(s)=E(s)\cdot(s-1)L(s,1)\cdot\prod_{\psi\ne1}L(s,\psi)$, and every
+factor on the right has a limit as $s\to1^+$. If $L(1,\chi)=0$, the right side tends to $0$, while the left
+side tends to $\mathrm{res}_{s=1}\zeta_L\ne0$ (Definition~\ref{def:dedekind-zeta}, the class number formula).
+So $L(1,\chi)\ne0$.
+\end{proof}
 
 \begin{theorem}[Primes in ray classes]
 \label{thm:density-ray-classes}
