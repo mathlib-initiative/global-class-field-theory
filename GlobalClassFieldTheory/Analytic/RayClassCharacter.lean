@@ -183,7 +183,8 @@ are finite, gives the claim. (Not in NSW, which has no chapter on `L`-series.) -
 -- blueprint: thm:hecke-l-convergence
 theorem summable_absNorm_rpow_neg {σ : ℝ} (hσ : 1 < σ) :
     Summable (fun I : Ideal (𝓞 K) ↦ (Ideal.absNorm I : ℝ) ^ (-σ)) := by
-  -- the number of ideals of norm `≤ n` grows linearly (Mathlib's ideal-counting asymptotics)
+  -- the number of ideals of norm `≤ n` grows linearly (Mathlib's ideal-counting asymptotics; these
+  -- lines are the first step of the proof of `NumberField.tendsto_sub_one_mul_dedekindZeta_nhdsGT`)
   have hlim : Tendsto (fun n : ℕ ↦ (∑ k ∈ Finset.Icc 1 n,
       (Nat.card {I : Ideal (𝓞 K) // Ideal.absNorm I = k} : ℝ)) / n) atTop
       (𝓝 (dedekindZeta_residue K)) := by
