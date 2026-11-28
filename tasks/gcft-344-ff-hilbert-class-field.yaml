@@ -8,6 +8,15 @@ depends_on:
   - gcft-317-artin-map-local-finite
   - gcft-318-artin-map-local-real
   - gcft-122-idele-norm
+  - gcft-270-reciprocity-constant-field
+  - gcft-314-finite-artin-local
+  - gcft-268-idele-norm-residue
+  - gcft-300-formation-module-certify
+  - gcft-313-finite-artin
+  - gcft-292-idele-class-rep
+  - gcft-105-finite-ext-global
+  - gcft-107-infinite-place-global
+  - gcft-142-place-action-transitive
 summary: >
   Construct `galMaximalConstantExtensionEquivZHat` (+ pin `_frobenius`) and prove
   `FunctionField.artinMap_degree`.
@@ -98,4 +107,168 @@ description: |
   - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
-  @487df02). Sorry count at filing: 3 in 3 declaration(s). No worker session yet.
+  @487df02). Sorry count at filing: 3 in 3 declaration(s).
+
+  Worker session 1 (gcft-344, 2026-11-28, on main @ 8462ba9). Status left OPEN — NEEDS REVIEW: one of
+  the three pinned statements is FALSE as elaborated (below); the other two sorries are gone,
+  axiom-clean. Census 21 -> 19 (-2; target was -3); the module's remaining sorry is the false pin.
+
+  (1) `FunctionField.galMaximalConstantExtensionEquivZHat` — sorry-valued data REPLACED by the explicit
+  construction (pin taxonomy (ii), "the Ẑ isos <- values on generators"; local-cft's
+  `LocalField.galMaximalUnramifiedEquivZHat` step by step): the inverse of
+  `zHatEquivGalMaximalConstantExtension`, the continuous bijection `Ẑ -> Gal(K κ̄/K)` of the universal
+  property of the profinite completion (`ProfiniteGrp.ProfiniteCompletion.lift`) at `1 ↦ Frob_q`,
+  a homeomorphism (compact -> Hausdorff). `Frob_q = frobeniusMaximalConstantExtension K p` is the
+  UNIQUE automorphism of `K κ̄` acting as `x ↦ x^q` on the constants (`eq_frobeniusMaximalConstantExtension`),
+  its existence proved from an explicit gluing (`Subalgebra.iSupLift` of the layer `q`-Frobenii of
+  gcft-270's `exists_algEquiv_apply_eq_pow_constantFieldCard`), picked by `Classical.choose` as
+  Mathlib's `arithFrobAt` picks its Frobenius — not a choice over the iso's pin. Onto: the image is
+  compact and contains the dense `⟨Frob_q⟩` (every finite subextension lies in a layer
+  `K 𝔽_{q^r}`, whose Galois group `Frob_q` generates); injective: the layer Frobenius has order `r`
+  (`orderOf_eq_of_apply_eq_pow_constantFieldCard`: `𝔽_{q^r}` has `q^r` elements, `X^{q^m} - X` at most
+  `q^m` roots in `K 𝔽_{q^r}` for `m ∣ r`). The supremum `⨆ r, constantFieldExtension K (r + 1)` of the
+  statements is the NEW def `maximalConstantExtension K` (rfl): spelled out, instance search on
+  `Gal(K κ̄/K)` / its intermediate fields times out (`AddCommMonoid ↥E` for `E : IntermediateField K
+  ↥(⨆ ...)`, 20000 heartbeats; with the def: instant), so all helpers use the def and the pinned decls
+  convert by defeq (`galMaximalConstantExtensionEquivZHat := (zHatEquivGalMaximalConstantExtension K p).symm`).
+
+  (2) `FunctionField.artinMap_degree` — PROVED, statement byte-identical. Route = the blueprint's: on the
+  layer `L = K 𝔽_{q^n} = F_U` (open normal `U`, local-cft's `SeparableClosure.exists_openNormalSubgroup_coe_eq`
+  + Mathlib's `InfiniteGalois.fixedField_fixingSubgroup`) the image of `σ` is
+  `IdeleClassGroup.normResidueMulEquiv F_U [α]` (`IsGlobalField.map_abelianizedProj_artinMap`, gcft-317's
+  thm:artin-map-local) `= IdeleGroup.normResidueSymbol K F_U α` (`normResidueMulEquiv_mk`, NSW (8.1.11));
+  NEW `normResidueSymbol_constantFieldExtension`: `(α, K𝔽_{q^r}/K) = τ ^ deg α` (all places finite and
+  unramified, local symbols `τ ^ (v(α_v) deg v)` by gcft-270's
+  `map_restrictGal_localSymbol_constantFieldExtension` through local-cft's
+  `normResidueMulEquiv_unramified`; the proof of `normResidueSymbol_eq_one_constantFieldExtension` minus
+  `deg a = 0`); `Gal(L/K)` cyclic so `σ|_L = τ ^ deg α = τ ^ (deg α mod n)` (NEW
+  `apply_eq_pow_degree_of_of_eq_normResidueSymbol`, stated for an intermediate field `E` with
+  `hE : E = constantFieldExtension K r` so that it applies to `F_U` after `subst`).
+
+  (3) `FunctionField.galMaximalConstantExtensionEquivZHat_frobenius` — STATEMENT IS FALSE as elaborated;
+  left `sorry` (anchored), signature untouched, a code comment above the `sorry` says so. Cause: in the
+  right side `ProfiniteGrp.ProfiniteCompletion.etaFn (GrpCat.of (Multiplicative ℤ)) (Multiplicative.ofAdd 1)`
+  the expected type `↑(GrpCat.of (Multiplicative ℤ))` is unified with `Multiplicative ?α` by unfolding
+  `Multiplicative`, so `?α := ↑(GrpCat.of (Multiplicative ℤ))` and the numeral `1` is the carrier's
+  `One` (`instOneMultiplicativeOfZero` = `ofAdd (0 : ℤ)`): `pp.explicit` shows
+  `@Multiplicative.ofAdd ↑(GrpCat.of (Multiplicative Int)) (@OfNat.ofNat _ 1 (One.toOfNat1 ...))`, and
+  `etaFn _ (Multiplicative.ofAdd 1) = 1` is `map_one` (checked). So the pin claims `Frob_q ↦ 1`, the
+  IDENTITY of Ẑ (additively `0`), while `Frob_q ≠ 1` (its restriction to `K 𝔽_{q^2}` has order 2).
+  This holds for ANY multiplicative isomorphism in place of the def, i.e. no construction can satisfy
+  the pin. Counterexample, verified axiom-clean on this branch (`lake env lean`, file
+  `/tmp/gcft344/Counterexample.lean`, reproduced verbatim below): `not_pinned_frobenius_of_mulEquiv`
+  `[propext, Classical.choice, Quot.sound]` refutes the pin for every global function field and every
+  `e : Gal(K κ̄/K) ≃* Ẑ`; `false_of_pinned_frobenius : False` from the pinned theorem at `K = 𝔽₂(t)`
+  (`[propext, sorryAx, Classical.choice, Quot.sound]`, the `sorryAx` being the pin's own).
+  VERIFIED FIX (for the reviewer to authorise): replace `(Multiplicative.ofAdd 1)` by
+  `(Multiplicative.ofAdd (1 : ℤ))` in the pin — exactly local-cft's
+  `LocalField.galMaximalUnramifiedEquivZHat_frobenius`, and what the docstring ("to the topological
+  generator `1 ∈ Ẑ`") and the blueprint ("`Frob_q ↦ 1`") say. The corrected statement is proved
+  (`corrected_frobenius` in the file below, axiom-clean) by
+  `obtain rfl := eq_frobeniusMaximalConstantExtension K p hσ;
+   exact galMaximalConstantExtensionEquivZHat_frobeniusMaximalConstantExtension K p`, the latter being
+  the NEW sorry-free helper in the module stating `Frob_q ↦ etaFn (ofAdd (1 : ℤ))`. Once authorised, the
+  revision is that one-token signature change + that two-line proof, census 19 -> 18, and `\leanok` on
+  the node's statement and proof (all 32 `\lean{}` names then axiom-clean). Per the worker brief
+  ("statements are blueprint-pinned … if a statement is WRONG, stop, record the counterexample, leave
+  the task open") the signature was NOT changed here; the blueprint node's proof records the issue
+  ("Lean status (task gcft-344)").
+
+  New declarations (29, all sorry-free and axiom-clean `[propext, Classical.choice, Quot.sound]` by
+  `#print axioms`; all in thm:ff-hilbert-class-field's `\lean{}`, `-- blueprint:` anchored, NSW-cited):
+  maximalConstantExtension, constantFieldExtension_le_of_dvd, directed_constantFieldExtension,
+  constantFieldExtension_le_maximalConstantExtension, mem_maximalConstantExtension_iff,
+  algHom_ext_maximalConstantExtension, zpow_apply_inclusion_constantFieldExtension,
+  exists_le_constantFieldExtension, dvd_of_constantFieldExtension_le, isGalois_maximalConstantExtension,
+  exists_algEquiv_apply_eq_pow_maximalConstantExtension, frobeniusMaximalConstantExtension(_apply),
+  eq_frobeniusMaximalConstantExtension, exists_algEquiv_constantFieldExtension_restrict,
+  orderOf_eq_of_apply_eq_pow_constantFieldCard, zpowers_eq_top_of_apply_eq_pow_constantFieldCard,
+  exists_frobeniusMaximalConstantExtension_restrict, exists_zpow_frobeniusMaximalConstantExtension_eq,
+  dense_zpowers_frobeniusMaximalConstantExtension, zHatToGalMaximalConstantExtension(_etaFn,
+  _surjective, _injective), zHatEquivGalMaximalConstantExtension(_apply),
+  galMaximalConstantExtensionEquivZHat_frobeniusMaximalConstantExtension,
+  normResidueSymbol_constantFieldExtension, apply_eq_pow_degree_of_of_eq_normResidueSymbol (all in
+  `FunctionField`). No Mathlib-shaped helper (nothing for dashboard/upstream-suggestions.md); a possible
+  later dedup with local-cft's maximal-unramified Ẑ (a generic "directed union of cyclic layers with
+  compatible generators has Galois group Ẑ") is a PR-cut item, not filed. No debt markers (no
+  `set_option`, `erw`, `attribute [local instance]` or other seam); 0 own-module warnings.
+
+  Blueprint: thm:ff-hilbert-class-field `\lean{}` += the 29 names; NEW proof environment (route + the
+  Lean-status paragraph) with proof `\uses{thm:reciprocity-constant-field, thm:finite-artin-local,
+  def:idele-norm-residue, def:artin-map, thm:finite-artin, def:idele-class-rep, thm:finite-ext-global,
+  thm:infinite-place-global, thm:place-action-transitive}` (the reachable-only edges of the uses walk
+  made direct); depends_on += their owners (gcft-270, 314, 268, 300, 313, 292, 105, 107, 142; all
+  complete). No `\leanok` (the false pin is sorried). `blueprint_dag_check.py --lean` OK;
+  `blueprint_uses_walk.py`: 0 real unreachable pairs (its FAIL is main's pre-existing three upstream
+  names IsDecompositionField / Set.unit / Set.unitEquivUnitsInteger); PDF 112 pages / 0 undefined /
+  197 overfull (= main).
+
+  Counterexample file (`/tmp/gcft344/Counterexample.lean`), verbatim:
+    import GlobalClassFieldTheory.FunctionField.ArtinMap
+
+    open FunctionField
+
+    /-- The right side of the pinned `galMaximalConstantExtensionEquivZHat_frobenius` is `1 ∈ Ẑ`: the
+    expected type `↑(GrpCat.of (Multiplicative ℤ))` of the argument of `etaFn` makes the numeral `1` in
+    `Multiplicative.ofAdd 1` the identity of the carrier, `Multiplicative.ofAdd (0 : ℤ)`. -/
+    theorem pinned_rhs_eq_one : ProfiniteGrp.ProfiniteCompletion.etaFn (GrpCat.of (Multiplicative ℤ))
+        (Multiplicative.ofAdd 1) = 1 :=
+      map_one (ProfiniteGrp.ProfiniteCompletion.eta (GrpCat.of (Multiplicative ℤ))).hom
+
+    /-- `Frob_q ≠ 1`: its restriction to `K 𝔽_{q^2}` has order `2`. -/
+    theorem frobeniusMaximalConstantExtension_ne_one (K : Type) [Field K] [IsGlobalField K] (p : ℕ)
+        [Fact p.Prime] [CharP K p] : frobeniusMaximalConstantExtension K p ≠ 1 := by
+      intro h1
+      have := (isCyclic_constantFieldExtension K p 2 two_pos).1
+      obtain ⟨φ, hφ, hφq⟩ := exists_frobeniusMaximalConstantExtension_restrict K p (r := 2) two_pos
+      have hord := orderOf_eq_of_apply_eq_pow_constantFieldCard K p two_pos hφq
+      have : φ = 1 := AlgEquiv.ext fun x ↦ Subtype.ext ((hφ x).symm.trans (by rw [h1]; rfl))
+      rw [this, orderOf_one] at hord
+      exact absurd hord (by norm_num)
+
+    /-- The pinned statement fails for EVERY multiplicative isomorphism `e` in place of
+    `galMaximalConstantExtensionEquivZHat K p` (whatever its construction): at `σ = Frob_q`, which
+    satisfies the hypothesis, it would give `e Frob_q = 1`, hence `Frob_q = 1`. -/
+    theorem not_pinned_frobenius_of_mulEquiv (K : Type) [Field K] [IsGlobalField K] (p : ℕ)
+        [Fact p.Prime] [CharP K p]
+        (e : Gal(↥(⨆ r : ℕ, constantFieldExtension K (r + 1))/K) ≃*
+          ProfiniteGrp.ProfiniteCompletion.completion (GrpCat.of (Multiplicative ℤ))) :
+        ¬ ∀ σ : Gal(↥(⨆ r : ℕ, constantFieldExtension K (r + 1))/K),
+          (∀ x : ↥(⨆ r : ℕ, constantFieldExtension K (r + 1)),
+            (∃ n : ℕ, 0 < n ∧ x ^ (IsGlobalField.constantFieldCard K ^ n) = x) →
+              σ x = x ^ IsGlobalField.constantFieldCard K) →
+          e σ = ProfiniteGrp.ProfiniteCompletion.etaFn (GrpCat.of (Multiplicative ℤ))
+            (Multiplicative.ofAdd 1) := by
+      intro h
+      have h1 := h (frobeniusMaximalConstantExtension K p) (frobeniusMaximalConstantExtension_apply K p)
+      rw [pinned_rhs_eq_one] at h1
+      exact frobeniusMaximalConstantExtension_ne_one K p ((map_eq_one_iff e e.injective).1 h1)
+
+    /-- `𝔽₂(t)` is a global function field. -/
+    instance : IsGlobalField (RatFunc (ZMod 2)) :=
+      ⟨Or.inr ⟨2, ⟨Nat.prime_two⟩, Algebra.id _, inferInstance⟩⟩
+
+    /-- The pinned `FunctionField.galMaximalConstantExtensionEquivZHat_frobenius` (as elaborated)
+    proves `False`, at `K = 𝔽₂(t)`. -/
+    theorem false_of_pinned_frobenius : False :=
+      not_pinned_frobenius_of_mulEquiv (RatFunc (ZMod 2)) 2
+        (galMaximalConstantExtensionEquivZHat (RatFunc (ZMod 2)) 2).toMulEquiv
+        (galMaximalConstantExtensionEquivZHat_frobenius (RatFunc (ZMod 2)) 2)
+
+    #print axioms not_pinned_frobenius_of_mulEquiv
+    #print axioms false_of_pinned_frobenius
+
+    /-- The corrected statement (`(1 : ℤ)`), proved from the construction. -/
+    theorem corrected_frobenius (K : Type) [Field K] [IsGlobalField K]
+        (p : ℕ) [Fact p.Prime] [CharP K p]
+        (σ : Gal(↥(⨆ r : ℕ, constantFieldExtension K (r + 1))/K))
+        (hσ : ∀ x : ↥(⨆ r : ℕ, constantFieldExtension K (r + 1)),
+          (∃ n : ℕ, 0 < n ∧ x ^ (IsGlobalField.constantFieldCard K ^ n) = x) →
+            σ x = x ^ IsGlobalField.constantFieldCard K) :
+        galMaximalConstantExtensionEquivZHat K p σ =
+          ProfiniteGrp.ProfiniteCompletion.etaFn (GrpCat.of (Multiplicative ℤ))
+            (Multiplicative.ofAdd (1 : ℤ)) := by
+      obtain rfl := eq_frobeniusMaximalConstantExtension K p hσ
+      exact galMaximalConstantExtensionEquivZHat_frobeniusMaximalConstantExtension K p
+
+    #print axioms corrected_frobenius
