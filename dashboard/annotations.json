@@ -63,6 +63,13 @@
       "note": "SOFT (not strict): `convert hray c using 2` (l. 827) at the end of `RayClassGroup.tendsto_card_ofIdeal_eq_div`, identifying the pinned limit value `κ_K φ(𝔪_f) / (N𝔪_f · #Cl_𝔪)` with the common density `L₀ = h_K L₁ / #Cl_𝔪` (one side goal, closed by `rw [hL₀', hL₁', hvol, hD₀, hc₀, dedekindZeta_residue_def, classNumber, …]; field_simp`) (thm:ray-class-ideal-count, gcft-353). A congruence closer; a `convert`-free form would rewrite the pinned limit value to `L₀` (`rw [show … = L₀ from by rw […]; field_simp]`) before `exact hray c` — same length, not requested (NOT measured; only the three `change` sites were probed). Cleaned, if at all, with the module's other soft sites.",
       "needs": [],
       "date": "2026-11-28"
+    },
+    "GlobalClassFieldTheory.Analytic.FundamentalConeCountError::convert::isBigO_card_le_sub_vadd_realOrthant": {
+      "removable": true,
+      "cause": "idiomatic",
+      "note": "SOFT (not strict): `convert this using 2 with T` (l. 345) transporting `ZLattice.covolume.isBigO_card_le_sub_vadd'` from the Euclidean mixed space along `euclidean.toMixed K` (one side goal, split by `congr 2`: the two `Nat.card`s agree through `(toMixed K).toEquiv.subtypeEquiv`, the two volumes / covolumes through `volumePreserving_toMixed` and `ZLattice.covolume_comap`) — the error-term twin of `tendsto_card_le_div_vadd_realOrthant` (annotated above, the same closer; thm:fundamental-cone-count-error, gcft-354). MEASURED (gcft-354 worker, 2026-11-28, on the branch): the convert-free form `refine this.congr' (Eventually.of_forall fun T ↦ ?_) EventuallyEq.rfl; congr 2; …` times out (`(deterministic) timeout at isDefEq`, 200000 heartbeats: `congr 2` unifies the two `Nat.card` arguments up to the `toMixed` preimage); kept as the idiomatic closer, cleaned, if at all, at the S97 / S98 cut together with its twin.",
+      "needs": [],
+      "date": "2026-11-28"
     }
   }
 }
