@@ -210,6 +210,12 @@ notes: |
   Downstream: `thm:hecke-l-convergence` (gcft-352) can now use `RayClassGroup.ofIdeal` and `toHeckeCharacter`
   sorry-free; its two theorems remain the module's only sorries.
 
+  Follow-up suggestion (not done, outside this task's declarations): the continuity of
+  `NumberField.IdeleClassGroup.isGlobalFieldMulEquiv` (and of its inverse, by the same two lines with
+  `isGlobalFieldRingEquiv.symm`) is proved here as a local `have`; if a later analytic node needs it again
+  (restrictions of Hecke characters to the local components), a `ContinuousMulEquiv` upgrade next to
+  `isGlobalFieldMulEquiv` in `Foundations/AdeleRing.lean`, anchored to `thm:nf-adele-ring-equiv`, is the natural home.
+
   Validation (branch = main @ ef553b6 + a1f1228): `lake build` green (11132 jobs), 0 own-module warnings, 11 anchored
   `declaration uses sorry` notices; `python3 dashboard/generate.py` (sorries 11, strict 0); `python3
   scripts/sorry_census.py --set-baseline` (13 -> 11); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
