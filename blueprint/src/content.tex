@@ -9275,7 +9275,30 @@ global field. (NSW (9.1.2).)
 
 \begin{theorem}[\v{C}ebotarev for function fields]
 \label{thm:ff-chebotarev}
-\lean{FunctionField.hasDirichletDensity_frobenius_mem_conjClass}
+\lean{FunctionField.hasDirichletDensity_frobenius_mem_conjClass,
+  AddSubgroup.relIndex_eq_relIndex_inf_mul_relIndex_sup,
+  IsGlobalField.FinitePlace.ballSubgroup, IsGlobalField.FinitePlace.mem_ballSubgroup,
+  IsGlobalField.FinitePlace.map_mul_ballSubgroup,
+  IsGlobalField.FinitePlace.relIndex_ballSubgroup_neg_one_zero,
+  IsGlobalField.FinitePlace.relIndex_ballSubgroup, IsGlobalField.FinitePlace.isOpen_ballSubgroup,
+  IsGlobalField.AdeleRing.evalFinite, IsGlobalField.AdeleRing.continuous_evalFinite,
+  IsGlobalField.AdeleRing.evalFinite_single_self, IsGlobalField.AdeleRing.evalFinite_single_of_ne,
+  IsGlobalField.AdeleRing.divisorSubgroup, IsGlobalField.AdeleRing.mem_divisorSubgroup,
+  IsGlobalField.AdeleRing.divisorSubgroup_mono, IsGlobalField.AdeleRing.isOpen_divisorSubgroup,
+  IsGlobalField.AdeleRing.relIndex_divisorSubgroup_add_single,
+  IsGlobalField.AdeleRing.relIndex_divisorSubgroup_add_single_natCast,
+  IsGlobalField.divisorNorm, IsGlobalField.hasFiniteMulSupport_divisorNorm,
+  IsGlobalField.divisorNorm_zero, IsGlobalField.divisorNorm_single,
+  IsGlobalField.FinitePlace.natCard_residueField_pos, IsGlobalField.divisorNorm_add,
+  IsGlobalField.divisorNorm_pos, IsGlobalField.divisorNorm_neg, IsGlobalField.divisorNorm_sub,
+  IsGlobalField.AdeleRing.relIndex_divisorSubgroup_add, IsGlobalField.AdeleRing.relIndex_divisorSubgroup,
+  IsGlobalField.riemannRochSpace, IsGlobalField.mem_riemannRochSpace,
+  IsGlobalField.natCard_riemannRochSpace, IsGlobalField.natCard_riemannRochSpace_mul_index,
+  IsGlobalField.AdeleRing.finiteIndex_of_isOpen, IsGlobalField.finiteIndex_sup_divisorSubgroup,
+  IsGlobalField.AdeleRing.exists_mem_divisorSubgroup, IsGlobalField.exists_sup_divisorSubgroup_eq_top,
+  IsGlobalField.sup_divisorSubgroup_eq_top_of_mem, IsGlobalField.natCard_riemannRochSpace_eq,
+  IsGlobalField.AdeleRing.isCompact_divisorSubgroup, IsGlobalField.finite_riemannRochSpace,
+  IsGlobalField.exists_forall_natCard_riemannRochSpace_eq}
 \uses{def:global-dirichlet-density, thm:frobenius-compare}
 \notready
 \textbf{Optional, RESEARCH-LEVEL.} The function-field analogue of Theorem~\ref{thm:chebotarev}. (NSW (9.1.3)

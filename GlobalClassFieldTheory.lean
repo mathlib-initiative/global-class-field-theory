@@ -14,6 +14,7 @@ public import GlobalClassFieldTheory.Analytic.Continuation
 public import GlobalClassFieldTheory.Analytic.Density
 public import GlobalClassFieldTheory.Analytic.Nonvanishing
 public import GlobalClassFieldTheory.Analytic.RayClassCharacter
+public import GlobalClassFieldTheory.Analytic.RiemannRoch
 public import GlobalClassFieldTheory.Archimedean.Basic
 public import GlobalClassFieldTheory.Archimedean.InvariantMap
 public import GlobalClassFieldTheory.Cohomology.H1Trivial
@@ -107,8 +108,9 @@ this root declares nothing.
 * `Reciprocity/` — the Artin map, norm groups, the existence theorem (`chap:reciprocity`).
 * `IdealTheoretic/`, `FunctionField/` — ray class groups, conductors, the Artin map on ideals,
   Kronecker–Weber, the Hilbert class field, constant field extensions (`chap:ideal-theoretic`).
-* `Analytic/` — `L`-series of ray class characters, densities, Čebotarev; sequenced last, no
-  deliverable depends on it (`chap:analytic`).
+* `Analytic/` — `L`-series of ray class characters, densities, Čebotarev, and the adelic
+  Riemann–Roch identity for function fields; sequenced last, no deliverable depends on it
+  (`chap:analytic`).
 
 ## References
 
