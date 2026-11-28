@@ -211,8 +211,8 @@ theorem FinitePlace.isOpen_ballSubgroup (v : FinitePlace K) (n : ℤ) :
   have h : (v.ballSubgroup n : Set v.completion) =
       (fun x ↦ c⁻¹ * x) ⁻¹' (v.integers : Set v.completion) := by
     ext x
-    simp only [SetLike.mem_coe, mem_ballSubgroup, Set.mem_preimage]
-    rw [HeightOneSpectrum.mem_adicCompletionIntegers, map_mul, map_inv₀, hc]
+    rw [SetLike.mem_coe, mem_ballSubgroup, Set.mem_preimage, SetLike.mem_coe,
+      HeightOneSpectrum.mem_adicCompletionIntegers, map_mul, map_inv₀, hc]
     exact (inv_mul_le_one₀ (by simp)).symm
   rw [h]
   exact (Valued.isOpen_valuationSubring v.completion).preimage (continuous_const_mul _)
