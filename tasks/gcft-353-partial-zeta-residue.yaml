@@ -1,10 +1,13 @@
 schema_version: "1"
 id: gcft-353-partial-zeta-residue
 title: "Ch11 Analytic: Residues of partial zeta functions of ray classes"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-352-hecke-l-convergence
+  - gcft-351-ray-class-character
+  - gcft-332-ray-class-group-finite
+  - gcft-331-ray-class-group
 summary: >
   Prove `NumberField.partialZeta_residue` (pre-split part of `thm:hecke-l-continuation`).
 description: |
@@ -112,3 +115,93 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session 2026-11-28 (gcft-353) — DONE: the listed sorry is gone; census 9 -> 8 on the branch (-1, the
+  target); 7 on the merged tree with `main` @ `0778605` (main's 8, after gcft-355's -1, minus this task's 1);
+  baseline re-set on the merged tree. `NumberField.partialZeta_residue` is PROVED, statement
+  byte-identical to the scaffold (only `:=\n  sorry` -> `:= by ...`; the file gained `open scoped nonZeroDivisors`
+  and its import moved from `RayClassCharacter` to the new `RayClassCount`, which imports it). Axiom-clean:
+  `#print axioms NumberField.partialZeta_residue` -> [propext, Classical.choice, Quot.sound]; no `sorryAx` at all,
+  so no reachability trace through the pending-upstream list is needed (all those proposals landed at the
+  2026-11-23 bump anyway). The pre-split node `thm:hecke-l-continuation` stays WITHOUT `\leanok`: its other
+  declaration `RayClassCharacter.LSeries_differentiableAt_of_ne_one` is gcft-354's, still sorried. No strict marker,
+  no `set_option`, no local instance (0 strict in the whole tree); `#lint in` each of the four touched modules: 0
+  errors (15 linters).
+
+  Route (lattice-point counting in ray classes, as Mathlib counts the ideals of an ideal class; ~1600 new lines in
+  three new modules, all sorry-free and axiom-clean, wired into the root aggregator):
+  * `Analytic/LatticeCount.lean` (Mathlib-shaped, Mathlib-only imports; node `thm:lattice-translate-count`):
+    Mathlib only counts the points of a lattice `L` itself. NEW: the points of a TRANSLATE `β + L` in
+    `{x ∈ X | F x ≤ c}` (`X` a cone, `F` homogeneous of degree `dim E`) are `~ c · vol {F ≤ 1} / covol L`
+    (`ZLattice.covolume.tendsto_card_le_div_vadd'`, general form `''`). Proof = Mathlib's for `β = 0`, line by
+    line: the count of `n⁻¹ • (θ + ℤ^ι)` in `s` is the Riemann sum of `s.indicator 1` over
+    `unitPartition.prepartition n B` re-tagged at `(ν + θ) / n` (`BoxIntegral.unitPartition.shiftedPrepartition`,
+    `θ ∈ (0, 1]^ι` so each box holds exactly one grid point; still Henstock and subordinate, so
+    `AEContinuous.hasBoxIntegral` + `IntegrationParams.Riemann` apply verbatim); real variable by the floor/ceil
+    sandwich (monotone since `x • s ⊆ y • s`); general `θ` by `θ ↦ θ - ⌈θ⌉ + 1`; lattice and translate by the
+    coordinates of a basis (`ZLattice.covolume.vaddEquiv`). Mathlib's private helpers were re-proved as public,
+    anchored lemmas (`smul_setOf_le_one`, `vadd_mem_smul_iff`, `card_vadd_div_mem_eq`, `card_vadd_div_mem_mono`).
+  * `Analytic/FundamentalConeCount.lean` (Mathlib-shaped; node `thm:fundamental-cone-count`):
+    `NumberField.mixedEmbedding.realOrthant S ε` (signs `ε` at the real places of `S`), a measurable cone whose
+    frontier lies in coordinate hyperplanes (`volume_frontier_realOrthant`, via `Measure.addHaar_submodule`), the
+    orthants partition the mixed space (`sum_volume_real_inter_realOrthant`); the count of a translate of a
+    lattice in `fundamentalCone ∩ realOrthant` of norm `≤ T` (`tendsto_card_le_div_vadd_realOrthant`, transported
+    to the Euclidean mixed space as Mathlib's `Ideal.tendsto_norm_le_and_mk_eq_div_atTop` does); and
+    `fundamentalCone.card_isPrincipal_dvd_norm_le_and` (Mathlib's `card_isPrincipal_dvd_norm_le` with a
+    unit-invariant condition `P` on the generators, a two-step restriction of `integerSetEquiv`).
+  * `Analytic/RayClassCount.lean` (node `thm:ray-class-ideal-count`):
+    `NumberField.RayClassGroup.tendsto_card_ofIdeal_eq_div`: `#{𝔞 ∈ c, 𝔞 ⊆ 𝓞 K, (𝔞, 𝔪_f) = 1, N𝔞 ≤ x} / x ->
+    κ_K φ(𝔪_f) / (N𝔪_f · #Cl_𝔪)`. Steps: every ray class contains a nonzero integral ideal prime to `𝔪_f`
+    (`RayClassGroup.exists_ofIdeal_eq`: `𝔞 = I₀ (x)` with `I₀` from Mathlib's `ClassGroup.exists_mk0_eq_and_isCoprime`,
+    `x = s/t`, `t ≡ 1` by gcft-332's `exists_div_eq_of_count_nonneg`, then `(t²) 𝔞` integral); the integral ideals
+    prime to `𝔪_f` with trivial ray class are the `(α)`, `α ≡ 1 mod 𝔪_f`, `α ≫ 0` at `𝔪_∞`
+    (`Modulus.isCoprime_and_ofIdeal_eq_one_iff`); for `J` in `c⁻¹`, `𝔞 ↦ 𝔞 J` + the unit-invariant condition "the
+    residue-sign datum of `α` (`Modulus.residueSign`: residue mod `𝔪_f`, signs at `𝔪_∞`) is a unit's"
+    (`Modulus.exists_isRayOne_iff`) turn the count into `w_K⁻¹ ∑_{t ∈ unitResidueSigns}` (points of the translate
+    `β_t + J𝔪_f` in the orthant `t.2`) (`Modulus.card_ofIdeal_eq_mul_torsionOrder`,
+    `Modulus.card_integerSet_residueSign_eq`, `_mem`, `tendsto_card_integerSet_residueSign_mem_div`); with
+    `covol(J𝔪_f) = NJ N𝔪_f 2^{-r₂} √|d_K|` (Mathlib's `covolume_idealLattice`) the density `L₀` does not depend on
+    `c` (`Modulus.tendsto_div_of_card_mul_torsionOrder`). The same for the ideals prime to `𝔪_f` of an ideal class
+    (`Modulus.card_classGroup_mk0_eq_mul_torsionOrder`, `coprimeResidueSigns`) gives
+    `L₁ = φ(𝔪_f) vol(normLeOne) / (w_K N𝔪_f 2^{-r₂} √|d_K|)` (`sum_volume_coprimeResidueSigns`); both sums count
+    the same ideals (`card_ideal_eq_sum_card_fiber`), so `#Cl_𝔪 L₀ = h_K L₁ = κ_K φ(𝔪_f) / N𝔪_f`
+    (`volume_normLeOne`, `dedekindZeta_residue_def`). NO exact sequence `(𝓞/𝔪_f)ˣ × {±1}^{𝔪_∞} -> Cl_𝔪 -> Cl -> 1`
+    and NO totient formula is needed. Generic helpers in Mathlib namespaces: `Ideal.isUnit_quotient_mk_iff_isCoprime`,
+    `Ideal.isCoprime_span_singleton_of_sub_one_mem`, `Ideal.mem_of_mul_mem_of_isCoprime`,
+    `Nat.card_le_eq_sum_Icc_card_eq`.
+  * `partialZeta_residue` itself (Continuation.lean): `a_n = #{𝔞 ∈ c : N𝔞 = n}`; the partial sums are the count above
+    (`Nat.card_le_eq_sum_Icc_card_eq`), so `LSeries_tendsto_sub_mul_nhds_one_of_tendsto_sum_div_and_nonneg` (Mathlib's
+    Abelian theorem, the one behind `tendsto_sub_one_mul_dedekindZeta_nhdsGT`) gives the residue of
+    `LSeries (fun n ↦ a_n)`; for real `s > 1` this is `partialZeta 𝔪 c s` (absolute convergence by
+    `summable_absNorm_rpow_neg`, then `HasSum.tsum_fiberwise` over the finite fibres of the norm, `tsum_const`).
+  * Traps met: `Fintype {w // IsReal w}`-dependent `volume` on `mixedSpace K` needs `open scoped Classical in` on
+    every statement mentioning it (Mathlib's convention); `congr 2` on `↑(∑ Nat.card …) / x` timed out (whnf) —
+    use `congrArg (fun n : ℕ ↦ (n : ℝ) / x)`; `congrArg Subtype.val h` on an `Equiv.ofBijective`/`Finite.of_injective`
+    hypothesis `h : (fun a ↦ ⟨…⟩) a = …` must be beta-reduced (`simp only at h'`) before `Subtype.ext`; `LocallyFiniteOrder
+    (ι → ℤ)` needs the private imports `Mathlib.Data.Pi.Interval`, `Mathlib.Data.Int.Interval`.
+
+  Blueprint: three NEW `\leanok` nodes before `thm:hecke-l-continuation` (statement + `proof` both `\leanok`; every
+  name anchored with `-- blueprint: <label>`, sorry-free, axiom-clean): `thm:lattice-translate-count` (20 names, no
+  `\uses`), `thm:fundamental-cone-count` (11 names, `\uses{thm:lattice-translate-count}`),
+  `thm:ray-class-ideal-count` (24 names, `\uses{def:ray-class-character, def:ray-class-group,
+  thm:ray-class-group-finite, def:dedekind-zeta, thm:fundamental-cone-count}`, proof `\uses{thm:hecke-l-convergence}`
+  for `ofIdeal_eq_mk`/`ofIdeal_mul`); NEW `proof` environment for `thm:hecke-l-continuation` (the residues; proof
+  `\uses{thm:ray-class-ideal-count}`; no `\leanok`, pre-split). `depends_on` += gcft-351, gcft-332, gcft-331 (owners of
+  the new in-repo `\uses` edges, traced through the sorry-free new nodes; all complete).
+  `python3 scripts/blueprint_dag_check.py --lean`: OK (229 nodes, all 2080 `\leanok` names resolve, 1714 proved
+  in-repo axiom-clean). `python3 scripts/blueprint_uses_walk.py --decl` on the new names: every edge
+  `same-node`/`direct`/`reachable-only`; the walk's global FAIL line is the standing one (3 upstream names absent from
+  the probe environment; 6 aux-cache artifacts, 0 real unreachable). PDF (`latexmk -pdf print.tex`): 116 pages,
+  0 undefined references, 197 overfull boxes = the multiset of overfull widths of `main` @ `0778605` (115 pages).
+
+  Upstream: the Mathlib-shaped half (LatticeCount + FundamentalConeCount + the `Ideal` lemmas) filed as **S97** in
+  `dashboard/upstream-suggestions.md` (filed as S96; renumbered at the merge with `main` @ `0778605`, where gcft-355
+  had taken S96); no dependency-change proposal (nothing of CFT_clean or local-cft is touched — the proof uses only
+  Mathlib and the in-repo ray class groups). Note for gcft-354 (continuation of `L(s, χ)`): the classical route needs the count
+  WITH AN ERROR TERM, `#{𝔞 ∈ c : N𝔞 ≤ x} = L₀ x + O(x^{1-1/[K:ℚ]})` (a Lipschitz-parametrised frontier of
+  `normLeOne ∩ orthant`), not provided here — the counts above give only the main term; the translated-lattice
+  reduction (`Modulus.card_ofIdeal_eq_mul_torsionOrder`, `card_integerSet_residueSign_eq`) is reusable as is.
+
+  Validation (merged tree `b79ea05` = this branch + `main` @ `0778605`): `lake build` green, 0 own-module warnings;
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 7 <= 7, dashboard fresh, aggregator OK, AXIOM
+  SWEEP PASS 3704 decls / 7 sorryAx, anchoring OK, naming OK, 0 strict, pins OK).

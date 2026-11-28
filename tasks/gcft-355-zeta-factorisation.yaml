@@ -1,11 +1,16 @@
 schema_version: "1"
 id: gcft-355-zeta-factorisation
 title: "Ch11 Analytic: Factorisation ζ_L = ∏ (missing Euler factors) · ∏_χ L(s, χ)"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-339-artin-reciprocity-ideals
   - gcft-352-hecke-l-convergence
+  - gcft-338-artin-map-ideals
+  - gcft-351-ray-class-character
+  - gcft-147-decomposition-card
+  - gcft-231-chevalley-places
+  - gcft-145-local-degree
 summary: >
   Prove `NumberField.dedekindZeta_eq_prod_LSeries`.
 description: |
@@ -110,3 +115,89 @@ description: |
 notes: |
   Filed by gcft-02-nodetasks (2026-11-21) from the committed blueprint DAG + sorried scaffold (main
   @487df02). Sorry count at filing: 1 in 1 declaration(s). No worker session yet.
+
+  Worker session 2026-11-28 (gcft-355) — DONE: the listed sorry is gone; census 9 -> 8 (-1, the target), baseline
+  re-set. `NumberField.dedekindZeta_eq_prod_LSeries` is PROVED, statement byte-identical to the scaffold (only
+  `:= sorry` -> `:= by ...`; the docstring gained a paragraph sketching the proof). All 13 names of
+  `thm:zeta-factorisation` (the pinned theorem + 12 new helpers) are sorry-free and axiom-clean:
+  `#print axioms` -> [propext, Classical.choice, Quot.sound], checked one by one; no `sorryAx` at all (the Artin map on
+  ideals, its surjectivity and `artinMapIdeal_prime_eq_frobenius` are sorry-free on `main`), so no reachability trace
+  through the pending-upstream list is needed. No strict marker, no `set_option`, no local instance, no
+  `change`/`convert` (soft 0 / strict 0 in the module), no new import; `#lint in` the module: 0 errors in 14
+  declarations (15 linters); 0 lines over 100 characters.
+
+  Route (the blueprint's: compare Euler factors prime by prime via Artin reciprocity for ideals):
+  * Euler product of `ζ_L`. `NumberField.summable_norm_absNorm_cpow_neg` (`‖N𝔞^{-s}‖ = N𝔞^{-Re s}`, gcft-352's
+    `summable_absNorm_rpow_neg`), `NumberField.dedekindZeta_eq_tsum_absNorm_cpow_neg` (Mathlib's `dedekindZeta` is the
+    L-series of `n ↦ #{N𝔞 = n}`; the absolutely convergent sum over the ideals grouped by the norm,
+    `HasSum.tsum_fiberwise`, `tsum_const`, `LSeries.term_def`), `NumberField.dedekindZeta_eulerProduct_hasProd`
+    (gcft-352's `IsDedekindDomain.eulerProduct_completely_multiplicative_hasProd` applied to the `→*₀` `𝔞 ↦ N𝔞^{-s}`;
+    the analogue of Mathlib's `riemannZeta_eulerProduct_hasProd`).
+  * Regrouping over the primes of `𝓞 K`: `HasProd.finprod_fiberwise` (generic: `HasProd.sigma` along
+    `Equiv.sigmaFiberEquiv` + `hasProd_fintype` on finite fibres; Mathlib's `HasProd.tprod_fiberwise` needs a complete
+    uniform GROUP, unavailable for products in ℂ) with `IsDedekindDomain.HeightOneSpectrum.finite_setOf_under_eq`
+    (`primesOver_finite`). Applied twice: to the Euler factors of `ζ_L`, and to the finitely supported function of the
+    missing factors `G Q = if (Q.under (𝓞 K)).asIdeal ∣ 𝔪_f then E Q else 1`, whose product is the statement's first
+    finprod; at each `𝔭`: (fibre product of `E`) = (fibre product of `G`) · `H 𝔭` with `H 𝔭 = 1` at `𝔭 ∣ 𝔪_f`, and the
+    two limits agree (`HasProd.mul`, `HasProd.unique`).
+  * At `𝔭 ∤ 𝔪_f` (`NumberField.finprod_under_eq_finprod_monoidHom`): `NumberField.orderOf_artinMapIdeal_ofIdeal` — the
+    Artin symbol `τ` of `𝔭` is `of (Frob_w)` for every place `w ∣ 𝔭` (`artinMapIdeal_prime_eq_frobenius` +
+    `RayClassGroup.ofIdeal_eq_mk`), `𝔭` unramified (`Modulus.isUnramifiedIn_of_congruenceSubgroup_le_range_norm`), so
+    `orderOf τ = orderOf Frob_w` (the repo's `Group.Abelianization.equivOfIsMulCommutative`, gcft-196) `= #⟨Frob_w⟩ =
+    #G_w = [L_w : K_𝔭]` (`FinitePlace.zpowers_frobenius`, `card_decompositionGroup`);
+    `NumberField.absNorm_eq_pow_orderOf_artinMapIdeal` — `N𝔓 = N(N_{L/K} 𝔓) = N𝔭 ^ f(L_𝔓/K_𝔭)` (`Ideal.absNorm_relNorm`,
+    gcft-339's `relNorm_eq_pow_inertiaDeg_completion`) with `f = e f = [L_𝔓 : K_𝔭]`
+    (`FinitePlace.ramificationIdx_mul_inertiaDeg`, `inertiaDeg_eq_localField`);
+    `NumberField.natCard_under_mul_orderOf_artinMapIdeal` — `g · f = [L : K]` from
+    `FinitePlace.sum_finrank_completion_of_isSeparable`, the primes over `𝔭` being the places over `𝔭`
+    (`Equiv.subtypeEquiv (finitePlaceEquiv L)`, `comap_toFinitePlace`, `toFinitePlace_injective`).
+    Character side: `CommGroup.finprod_one_sub_apply_mul` (`∏_{ψ : A →* ℂˣ} (1 - ψ(τ) X) = (1 - X^d)^(#A/d)`, from
+    Mathlib's `CommGroup.card_domRestrictHom_ker`, `card_monoidHom_of_hasEnoughRootsOfUnity`,
+    `MonoidHom.card_fiber_eq_of_mem_range`, `Finset.prod_comp`) and `IsPrimitiveRoot.prod_nthRootsFinset_one_sub_mul`
+    (`∏_{η^n = 1} (1 - η X) = 1 - X^n`, evaluation of `X_pow_sub_one_eq_prod` at `X⁻¹`).
+  * Characters of `Cl_𝔪` trivial on `ker artinMapIdeal` = `ψ ∘ artinMapIdeal`, `ψ` a character of `Gal(L/K)ᵃᵇ`
+    (`MonoidHom.finprod_ker_le_ker_eq_finprod_comp`, generic, through `MonoidHom.liftOfSurjective` +
+    `artinMapIdeal_surjective`); the product of the Euler products of the finitely many `L(s, ψ ∘ φ)`
+    (`hasProd_prod` + gcft-352's `RayClassCharacter.LSeries_eulerProduct`, extended by `1` at `𝔭 ∣ 𝔪_f` with
+    `hasProd_subtype_iff_of_mulSupport_subset`). `Finite (A →* ℂˣ)` is Mathlib's instance for finite groups into a
+    domain's units.
+  * Traps: (1) the statement's condition `P.asIdeal.under (𝓞 K) ∣ 𝔪.finite` and `(P.under (𝓞 K)).asIdeal ∣ 𝔪.finite`
+    are defeq (`rfl` in isolation), but elaborating `Set.Finite.preimage'` against the set written with the former timed
+    out at `whnf` (200000 heartbeats): state the finite set in the `HeightOneSpectrum.under` preimage form and convert
+    once, at the end, by `finprod_congr fun Q ↦ finprod_eq_if.symm`. (2) `RayClassGroup 𝔪` is a non-reducible `def` of
+    the quotient: `rw [RayClassGroup.mk, QuotientGroup.mk'_apply]` produces a goal that is not type-correct at instance
+    transparency (the gcft-352 trap); close the `ofIdeal` step by `exact artinMapIdeal_prime_eq_frobenius …` after
+    `rw [RayClassGroup.ofIdeal_eq_mk]`. (3) The Mathlib `show` linter fires on a `show` that changes the goal: a shared
+    `summable_norm_absNorm_cpow_neg` stated on the explicit `‖N𝔞^{-s}‖` is passed for `Summable (‖f ·‖)` by defeq
+    instead. (4) `if_pos` / `if_neg` are deprecated in this Mathlib (`ite_eq_left` / `ite_eq_right`).
+
+  Blueprint: `thm:zeta-factorisation` — `\lean{}` += the 12 helper names (all sorry-free, anchored with
+  `-- blueprint: thm:zeta-factorisation`), `\leanok` on the statement; NEW `proof` environment with `\leanok` (Euler
+  products; decomposition of `𝔭 ∤ 𝔪_f`; characters) and proof `\uses{def:artin-map-ideals, def:ray-class-character,
+  thm:decomposition-card, thm:chevalley-places, thm:local-degree, def:relnorm-mathlib}`, so `depends_on` += their owners
+  gcft-338-artin-map-ideals, gcft-351-ray-class-character, gcft-147-decomposition-card, gcft-231-chevalley-places,
+  gcft-145-local-degree (all complete; `def:relnorm-mathlib` is a Mathlib `\leanok` node, no task). `python3
+  scripts/blueprint_uses_walk.py --decl` on the pinned theorem and the arithmetic helpers: every edge
+  `same-node`/`direct`/`reachable-only`; the walk's global FAIL line is the standing one (3 upstream `\lean{}` names
+  absent from the probe environment: `IsDecompositionField`, `Set.unit`, `Set.unitEquivUnitsInteger`; 6 aux-cache
+  artifacts, 0 real unreachable pairs). `blueprint_dag_check.py --lean`: OK — 226 nodes, 214 `\leanok` (46 reused
+  upstream, 168 proved in-repo), 11 to prove, all 2038 `\leanok` names resolve and are axiom-clean. PDF (`latexmk -pdf
+  print.tex` on a copy, against a copy of main's content.tex built the same way): 115 pages (main 114), 0 undefined
+  references, 197 overfull boxes — the same multiset of overfull widths as main @ b37ed3a.
+
+  Upstream: S96 (`dashboard/upstream-suggestions.md`, index row + section) — the five generic declarations
+  (`HasProd.finprod_fiberwise`, `MonoidHom.finprod_ker_le_ker_eq_finprod_comp`,
+  `IsPrimitiveRoot.prod_nthRootsFinset_one_sub_mul`, `CommGroup.finprod_one_sub_apply_mul`,
+  `IsDedekindDomain.HeightOneSpectrum.finite_setOf_under_eq`) and the three zeta ones (after S95), PR = verbatim move;
+  the generic five compile with no warning under Mathlib-only imports with the lakefile's `[leanOptions]`
+  (`/tmp/gcft355/ProbeS96.lean`). No dependency-change proposal (nothing here belongs in CFT_clean or local-cft). A
+  Part IV M-number is the reviewer's to assign.
+
+  Downstream: `thm:hecke-l-nonvanishing` (gcft-356) can now use `dedekindZeta_eq_prod_LSeries` (statement unchanged)
+  together with gcft-353/354's continuation and Mathlib's `tendsto_sub_one_mul_dedekindZeta_nhdsGT`.
+
+  Validation (branch = main @ b37ed3a + c35453f): `lake build` green (11132 jobs), 0 own-module warnings, 8 anchored
+  `declaration uses sorry` notices (1 in this module: `RayClassCharacter.LSeries_one_ne_zero`, gcft-356's);
+  `python3 dashboard/generate.py` (sorries 8, strict 0); `python3 scripts/sorry_census.py --set-baseline` (9 -> 8);
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 8 <= 8; AXIOM SWEEP PASS 3583 project decls / 8
+  sorryAx; anchoring OK; naming lint OK; 0 own-module warnings; 0 strict sites; pins OK).

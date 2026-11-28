@@ -14,8 +14,11 @@ public import GlobalClassFieldTheory.Analytic.Continuation
 public import GlobalClassFieldTheory.Analytic.Density
 public import GlobalClassFieldTheory.Analytic.EffectiveDivisors
 public import GlobalClassFieldTheory.Analytic.FunctionFieldZeta
+public import GlobalClassFieldTheory.Analytic.FundamentalConeCount
+public import GlobalClassFieldTheory.Analytic.LatticeCount
 public import GlobalClassFieldTheory.Analytic.Nonvanishing
 public import GlobalClassFieldTheory.Analytic.RayClassCharacter
+public import GlobalClassFieldTheory.Analytic.RayClassCount
 public import GlobalClassFieldTheory.Analytic.RiemannRoch
 public import GlobalClassFieldTheory.Archimedean.Basic
 public import GlobalClassFieldTheory.Archimedean.InvariantMap
@@ -110,9 +113,9 @@ this root declares nothing.
 * `Reciprocity/` — the Artin map, norm groups, the existence theorem (`chap:reciprocity`).
 * `IdealTheoretic/`, `FunctionField/` — ray class groups, conductors, the Artin map on ideals,
   Kronecker–Weber, the Hilbert class field, constant field extensions (`chap:ideal-theoretic`).
-* `Analytic/` — `L`-series of ray class characters, densities, Čebotarev, and the adelic
-  Riemann–Roch identity for function fields; sequenced last, no deliverable depends on it
-  (`chap:analytic`).
+* `Analytic/` — `L`-series of ray class characters, the count of the ideals of a ray class (lattice
+  points of translated lattices), densities, Čebotarev, and the adelic Riemann–Roch identity for
+  function fields; sequenced last, no deliverable depends on it (`chap:analytic`).
 
 ## References
 
