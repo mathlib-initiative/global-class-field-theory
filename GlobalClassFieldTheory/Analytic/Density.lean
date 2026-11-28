@@ -48,7 +48,20 @@ defined with the residue field cardinalities `q_v`.
     `IsPreconnected.eq_of_cexp_eq_one`, `Complex.exists_tendsto_nhdsGT_of_tendsto_exp` (a
     continuous logarithm of a function with a nonzero limit has a limit).
 * `NumberField.hasDirichletDensity_splitsCompletely`: completely split primes have density
-  `1 / [L : K]`.
+  `1 / [L : K]`. On the way:
+  * `NumberField.Modulus.isBigO_primeIdealZetaSum_add_log`,
+    `NumberField.Set.isBigO_primeIdealZetaSum_univ_add_log`: `∑_{𝔭 ∤ 𝔪} N𝔭^{-s}` and
+    `∑_𝔭 N𝔭^{-s}` are `log (1 / (s - 1)) + O(1)` as `s → 1⁺`;
+  * `NumberField.Set.hasDirichletDensity_of_isBigO`: if `c ∑_{𝔭 ∈ S} N𝔭^{-s} - ∑_𝔭 N𝔭^{-s}` is
+    bounded as `s → 1⁺`, then `S` has density `1 / c`;
+  * `NumberField.natCard_under_mul_ramificationIdxIn_mul_inertiaDegIn`,
+    `NumberField.tsum_under_absNorm_rpow_neg`, `NumberField.mem_splitsCompletelySet_iff`,
+    `NumberField.finite_setOf_ramificationIdxIn_ne_one`: the `g` primes over `𝔭` in a Galois
+    extension (`g e f = [L : K]`, all of norm `N𝔭 ^ f`; `𝔭` splits completely iff `e = f = 1`;
+    `e = 1` for almost all `𝔭`), with `IsDedekindDomain.HeightOneSpectrum.exists_under_eq`;
+  * `NumberField.isBigO_finrank_mul_primeIdealZetaSum_splitsCompletelySet_sub`:
+    `[L : K] ∑_{𝔭 ∈ cs(L/K)} N𝔭^{-s} = ∑_𝔓 N𝔓^{-s} + O(1)`, the second sum over the primes of
+    `𝓞 L`.
 
 ## Implementation notes
 
@@ -76,14 +89,30 @@ This takes `log L(s, χ) = ∑_𝔭 χ(𝔭) N𝔭^{-s} + O(1)` in place of the 
 Mathlib for Dirichlet's theorem (`Mathlib.NumberTheory.LSeries.PrimesInAP`), which would need the
 derivative of `L(s, χ)` at `s = 1`; only the limit of `L(s, χ)` as `s → 1⁺` is used.
 
+The density of the completely split primes is NSW's relation `δ_Ω(S) = δ_k(S ∩ cs(Ω|k)) [Ω : k]`
+(printed after (9.1.3), without proof) for the set `S` of all primes of `K`, proved directly for
+every finite Galois `L / K`; the abelian case is not singled out, so Artin reciprocity does not
+enter, and the analytic input is the pole of `L(s, 1)` for the trivial modulus (that is, of the
+Dedekind zeta function) of `K` and of `L`. Grouping the primes `𝔓` of `𝓞 L` over the primes `𝔭`
+of `𝓞 K` below (`HasSum.tsum_fiberwise`), the `g` primes over `𝔭` all have norm `N𝔭 ^ f`, where
+`g e f = [L : K]` (Mathlib's `Ideal.ncard_primesOver_mul_ramificationIdxIn_mul_inertiaDegIn`,
+`Ideal.absNorm_pow_inertiaDeg`): a completely split `𝔭` (`e = f = 1`) contributes
+`[L : K] N𝔭^{-s}`, a `𝔭` with `f ≥ 2` at most `[L : K] N𝔭^{-2}`, and each of the finitely many `𝔭`
+with `e ≠ 1` at most `[L : K]`; so `[L : K] ∑_{𝔭 ∈ cs(L/K)} N𝔭^{-s} = ∑_𝔓 N𝔓^{-s} + O(1)`. The
+prime zeta sums of `L` and of `K` are both `log (1 / (s - 1)) + O(1)`: the real part of the
+logarithm of the Euler product of `L(s, 1)` for the trivial modulus, as above, and
+`log ‖(s - 1) L(s, 1)‖` has a limit. So `[L : K] ∑_{𝔭 ∈ cs(L/K)} N𝔭^{-s} - ∑_𝔭 N𝔭^{-s} = O(1)`, and
+dividing by `∑_𝔭 N𝔭^{-s} → ∞` gives the density `1 / [L : K]`.
+
 Mathlib's `NumberField.Set.HasDirichletDensity` is declared in a `public section` without
 `@[expose]`, so its body is invisible to importing modules, and Mathlib proves no statement of the
 form `HasDirichletDensity S δ` beyond `hasDirichletDensity_empty`: no downstream module can
 establish a density without seeing the definition. This file therefore imports
 `Mathlib.NumberTheory.NumberField.DirichletDensity` a second time with `import all` (the Lean
-module system's mechanism, also used by Mathlib) and unfolds `Set.HasDirichletDensity` once, at
-the end of the proof of `hasDirichletDensity_rayClass`; the partial sums are handled through
-Mathlib's public `Set.primeIdealZetaSum_def` only.
+module system's mechanism, also used by Mathlib) and unfolds `Set.HasDirichletDensity` twice: at
+the end of the proof of `hasDirichletDensity_rayClass`, and in the introduction lemma
+`Set.hasDirichletDensity_of_isBigO` behind `hasDirichletDensity_splitsCompletely`; the partial
+sums are handled through Mathlib's public `Set.primeIdealZetaSum_def` only.
 
 ## References
 
@@ -674,14 +703,336 @@ theorem hasDirichletDensity_rayClass (𝔪 : Modulus K) (c : RayClassGroup 𝔪)
   field_simp
   ring
 
+/-- **The prime zeta sum is `log (1 / (s - 1)) + O(1)`.** For a modulus `𝔪`,
+`∑_{𝔭 ∤ 𝔪} N𝔭^{-s} + log (s - 1)` is bounded as `s → 1⁺`: up to `∑_𝔭 N𝔭^{-2}` the sum is the real
+part of the logarithm `∑_{𝔭 ∤ 𝔪} -log (1 - N𝔭^{-s})` of the Euler product of `L(s, 1)`
+(`RayClassCharacter.norm_tsum_neg_log_one_sub_sub_tsum_le`), i.e. `log ‖L(s, 1)‖`
+(`RayClassCharacter.exp_tsum_primes_log_eq_LSeries`, `Complex.norm_exp`), and
+`log ‖L(s, 1)‖ + log (s - 1) = log ‖(s - 1) L(s, 1)‖` tends to the logarithm of the norm of the
+nonzero residue `κ_K φ(𝔪_f) / N𝔪_f` (`RayClassCharacter.tendsto_sub_one_mul_LSeries_one_nhdsGT`).
+(Not in NSW.) -/
+-- blueprint: thm:density-split-primes
+theorem Modulus.isBigO_primeIdealZetaSum_add_log (𝔪 : Modulus K) :
+    (fun s : ℝ ↦ {P : HeightOneSpectrum (𝓞 K) | ¬ P.asIdeal ∣ 𝔪.finite}.primeIdealZetaSum s +
+      Real.log (s - 1)) =O[𝓝[>] 1] (fun _ ↦ (1 : ℝ)) := by
+  -- `(s - 1) L(s, 1)` tends to `r ≠ 0`, so `log ‖(s - 1) L(s, 1)‖` is bounded
+  have hres := RayClassCharacter.tendsto_sub_one_mul_LSeries_one_nhdsGT 𝔪
+  have hr : (dedekindZeta_residue K : ℂ) * (Nat.card (𝓞 K ⧸ 𝔪.finite)ˣ : ℂ) /
+      (Ideal.absNorm 𝔪.finite : ℂ) ≠ 0 := by
+    have hfin := Ring.HasFiniteQuotients.finiteQuotient 𝔪.finite_ne_bot
+    refine div_ne_zero (mul_ne_zero (Complex.ofReal_ne_zero.mpr (dedekindZeta_residue_ne_zero K))
+      (Nat.cast_ne_zero.mpr Nat.card_pos.ne')) (Nat.cast_ne_zero.mpr ?_)
+    exact Ideal.absNorm_eq_zero_iff.not.mpr 𝔪.finite_ne_bot
+  have hlog := (hres.norm.log (norm_ne_zero_iff.mpr hr)).isBigO_one ℝ
+  -- the prime zeta sum is the real part of the logarithm of the Euler product of `L(s, 1)`, up to
+  -- `∑_𝔭 N𝔭^{-2}`
+  have hb : (fun s : ℝ ↦
+      {P : HeightOneSpectrum (𝓞 K) | ¬ P.asIdeal ∣ 𝔪.finite}.primeIdealZetaSum s -
+      (∑' P : {P : HeightOneSpectrum (𝓞 K) // ¬ P.asIdeal ∣ 𝔪.finite}, -Complex.log
+        (1 - ((1 : RayClassCharacter 𝔪) (RayClassGroup.ofIdeal 𝔪 P.val.asIdeal) : ℂ) *
+          (Ideal.absNorm P.val.asIdeal : ℂ) ^ (-(s : ℂ)))).re) =O[𝓝[>] 1] (fun _ ↦ (1 : ℝ)) := by
+    refine Asymptotics.IsBigO.of_bound
+      (∑' P : HeightOneSpectrum (𝓞 K), (Ideal.absNorm P.asIdeal : ℝ) ^ (-2 : ℝ)) ?_
+    filter_upwards [self_mem_nhdsWithin] with s (hs : 1 < s)
+    have hbd := RayClassCharacter.norm_tsum_neg_log_one_sub_sub_tsum_le (1 : RayClassCharacter 𝔪)
+      (s := s) (by rwa [Complex.ofReal_re])
+    rw [RayClassCharacter.tsum_primes_one_eq_primeIdealZetaSum, norm_sub_rev] at hbd
+    have hre := Complex.abs_re_le_norm ((({P : HeightOneSpectrum (𝓞 K) |
+      ¬ P.asIdeal ∣ 𝔪.finite}.primeIdealZetaSum s : ℝ) : ℂ) - ∑' P : {P : HeightOneSpectrum (𝓞 K) //
+        ¬ P.asIdeal ∣ 𝔪.finite}, -Complex.log
+          (1 - ((1 : RayClassCharacter 𝔪) (RayClassGroup.ofIdeal 𝔪 P.val.asIdeal) : ℂ) *
+            (Ideal.absNorm P.val.asIdeal : ℂ) ^ (-(s : ℂ))))
+    rw [Complex.sub_re, Complex.ofReal_re] at hre
+    rw [norm_one, mul_one, Real.norm_eq_abs]
+    exact hre.trans hbd
+  refine (hb.add hlog).congr' ?_ EventuallyEq.rfl
+  filter_upwards [self_mem_nhdsWithin] with s (hs : 1 < s)
+  -- `log ‖(s - 1) L(s, 1)‖ = log (s - 1) + Re log L(s, 1)`
+  have hs1 : (s : ℂ) - 1 = ((s - 1 : ℝ) : ℂ) := by push_cast; ring
+  have hL := RayClassCharacter.exp_tsum_primes_log_eq_LSeries (1 : RayClassCharacter 𝔪)
+    (s := s) (by rwa [Complex.ofReal_re])
+  rw [norm_mul, hs1, Complex.norm_real, Real.norm_of_nonneg (sub_pos.mpr hs).le,
+    Real.log_mul (sub_pos.mpr hs).ne' (by rw [← hL]; exact (norm_pos_iff.mpr
+      (Complex.exp_ne_zero _)).ne'), ← hL, Complex.norm_exp, Real.log_exp]
+  ring
+
+/-- **The prime zeta sum of `K` is `log (1 / (s - 1)) + O(1)`.** `∑_𝔭 N𝔭^{-s} + log (s - 1)` is
+bounded as `s → 1⁺`, the sum over all height-one primes of `𝓞 K`: no prime divides the trivial
+modulus `⟨⊤, ∅⟩` (`Modulus.isBigO_primeIdealZetaSum_add_log`). So the prime zeta sums of two
+number fields differ by `O(1)` near `s = 1`. (Not in NSW.) -/
+-- blueprint: thm:density-split-primes
+theorem Set.isBigO_primeIdealZetaSum_univ_add_log :
+    (fun s : ℝ ↦ (Set.univ : Set (HeightOneSpectrum (𝓞 K))).primeIdealZetaSum s +
+      Real.log (s - 1)) =O[𝓝[>] 1] (fun _ ↦ (1 : ℝ)) := by
+  let 𝔪 : Modulus K := ⟨⊤, top_ne_bot, ∅⟩
+  have h : {P : HeightOneSpectrum (𝓞 K) | ¬ P.asIdeal ∣ 𝔪.finite} = Set.univ :=
+    Set.eq_univ_of_forall fun P hP ↦ P.isPrime.ne_top (top_le_iff.mp (Ideal.dvd_iff_le.mp hP))
+  rw [← h]
+  exact 𝔪.isBigO_primeIdealZetaSum_add_log
+
+/-- **A density from a comparison of prime zeta sums.** If `c ≠ 0` and
+`c ∑_{𝔭 ∈ S} N𝔭^{-s} - ∑_𝔭 N𝔭^{-s}` is bounded as `s → 1⁺`, then `S` has Dirichlet density
+`1 / c`: divide by `∑_𝔭 N𝔭^{-s} → ∞` (`Set.tendsto_primeIdealZetaSum_univ_atTop`). (Not in NSW; an
+introduction lemma for Mathlib's `NumberField.Set.HasDirichletDensity`, the density of NSW
+(9.1.2).) -/
+-- blueprint: thm:density-split-primes
+theorem Set.hasDirichletDensity_of_isBigO {S : Set (HeightOneSpectrum (𝓞 K))} {c : ℝ}
+    (hc : c ≠ 0)
+    (h : (fun s ↦ c * S.primeIdealZetaSum s -
+      (Set.univ : Set (HeightOneSpectrum (𝓞 K))).primeIdealZetaSum s) =O[𝓝[>] 1]
+        (fun _ ↦ (1 : ℝ))) :
+    S.HasDirichletDensity (1 / c) := by
+  -- `∑_𝔭 N𝔭^{-s} → ∞` as `s → 1⁺`
+  have hP := Set.tendsto_primeIdealZetaSum_univ_atTop (K := K)
+  -- `∑_{𝔭 ∈ S} N𝔭^{-s} / ∑_𝔭 N𝔭^{-s} = (1 + D(s) / ∑_𝔭 N𝔭^{-s}) / c → 1 / c` for the bounded
+  -- `D(s) = c ∑_{𝔭 ∈ S} N𝔭^{-s} - ∑_𝔭 N𝔭^{-s}`
+  have hDP := (tendsto_inv_atTop_zero.comp hP).zero_mul_isBoundedUnder_le
+    ((Asymptotics.isBigO_one_iff ℝ).mp h)
+  have hlim := (hDP.const_add 1).div_const c
+  rw [add_zero] at hlim
+  rw [Set.HasDirichletDensity]
+  refine hlim.congr' ?_
+  filter_upwards [hP.eventually_gt_atTop 0] with s hs
+  simp only [Function.comp_apply]
+  field_simp
+  ring
+
+/-- Every height-one prime `P` of `A` lies under a height-one prime of `B`, for a domain `B`
+integral over `A` with `A → B` injective: a prime of `B` over `P` exists
+(`Ideal.nonempty_primesOver`) and is nonzero, as `P` is (`Ideal.ne_bot_of_mem_primesOver`). (Not
+in NSW; standard.) -/
+-- blueprint: thm:density-split-primes
+theorem _root_.IsDedekindDomain.HeightOneSpectrum.exists_under_eq {A B : Type*} [CommRing A]
+    [IsDomain A] [CommRing B] [IsDomain B] [Algebra A B] [Algebra.IsIntegral A B]
+    [FaithfulSMul A B] (P : HeightOneSpectrum A) : ∃ Q : HeightOneSpectrum B, Q.under A = P := by
+  obtain ⟨⟨q, hq⟩⟩ := Ideal.nonempty_primesOver (S := B) P.asIdeal
+  exact ⟨⟨q, hq.1, Ideal.ne_bot_of_mem_primesOver P.ne_bot hq⟩,
+    HeightOneSpectrum.ext hq.2.over.symm⟩
+
+/-- **The fundamental identity in a Galois extension.** For `L / K` finite Galois and a prime `𝔭`
+of `𝓞 K`, `g e f = [L : K]`, where `g` is the number of primes of `𝓞 L` over `𝔭` and `e`, `f` are
+their common ramification index and inertia degree (Mathlib's `Ideal.ramificationIdxIn`,
+`Ideal.inertiaDegIn`): the height-one primes over `𝔭` are Mathlib's primes over `𝔭`
+(`Ideal.primesOver`), and `Ideal.ncard_primesOver_mul_ramificationIdxIn_mul_inertiaDegIn`,
+`#Gal(L/K) = [L : K]`. (NSW VIII §1, recalled from algebraic number theory:
+`∑_{𝔓 ∣ 𝔭} e(𝔓|𝔭) f(𝔓|𝔭) = [K : k]`.) -/
+-- blueprint: thm:density-split-primes
+theorem natCard_under_mul_ramificationIdxIn_mul_inertiaDegIn (L : Type) [Field L]
+    [NumberField L] [Algebra K L] [FiniteDimensional K L] [IsGalois K L]
+    (P : HeightOneSpectrum (𝓞 K)) :
+    Nat.card {Q : HeightOneSpectrum (𝓞 L) // Q.under (𝓞 K) = P} *
+      (P.asIdeal.ramificationIdxIn (𝓞 L) * P.asIdeal.inertiaDegIn (𝓞 L)) =
+        Module.finrank K L := by
+  have := P.isMaximal
+  -- the height-one primes of `𝓞 L` over `P` are the primes of `𝓞 L` over `P`
+  let e : {Q : HeightOneSpectrum (𝓞 L) // Q.under (𝓞 K) = P} ≃ P.asIdeal.primesOver (𝓞 L) :=
+    { toFun Q := ⟨Q.val.asIdeal, Q.val.isPrime, ⟨(congrArg HeightOneSpectrum.asIdeal Q.prop).symm⟩⟩
+      invFun q := ⟨⟨q.val, q.prop.1, Ideal.ne_bot_of_mem_primesOver P.ne_bot q.prop⟩,
+        HeightOneSpectrum.ext q.prop.2.over.symm⟩
+      left_inv Q := rfl
+      right_inv q := rfl }
+  rw [Nat.card_congr e, Nat.card_coe_set_eq,
+    Ideal.ncard_primesOver_mul_ramificationIdxIn_mul_inertiaDegIn P.asIdeal (𝓞 L) Gal(L/K),
+    IsGalois.card_aut_eq_finrank]
+
+/-- **The terms of the prime zeta sum of `L` above `𝔭`.** For `L / K` finite Galois, a prime `𝔭` of
+`𝓞 K` and real `s`, `∑_{𝔓 ∣ 𝔭} N𝔓^{-s} = g (N𝔭 ^ f)^{-s}`, `g` the number of primes `𝔓` of `𝓞 L`
+over `𝔭` and `f` their common inertia degree: `N𝔓 = N𝔭 ^ f(𝔓|𝔭)` (Mathlib's
+`Ideal.absNorm_pow_inertiaDeg`) and `f(𝔓|𝔭) = f` (`Ideal.inertiaDegIn_eq_inertiaDeg`). (Not in
+NSW; standard.) -/
+-- blueprint: thm:density-split-primes
+theorem tsum_under_absNorm_rpow_neg (L : Type) [Field L] [NumberField L] [Algebra K L]
+    [FiniteDimensional K L] [IsGalois K L] (P : HeightOneSpectrum (𝓞 K)) (s : ℝ) :
+    ∑' Q : (fun Q : HeightOneSpectrum (𝓞 L) ↦ Q.under (𝓞 K)) ⁻¹' {P},
+        (Ideal.absNorm Q.val.asIdeal : ℝ) ^ (-s) =
+      Nat.card {Q : HeightOneSpectrum (𝓞 L) // Q.under (𝓞 K) = P} *
+        ((Ideal.absNorm P.asIdeal : ℝ) ^ P.asIdeal.inertiaDegIn (𝓞 L)) ^ (-s) := by
+  have hQ (Q : (fun Q : HeightOneSpectrum (𝓞 L) ↦ Q.under (𝓞 K)) ⁻¹' {P}) :
+      (Ideal.absNorm Q.val.asIdeal : ℝ) ^ (-s) =
+        ((Ideal.absNorm P.asIdeal : ℝ) ^ P.asIdeal.inertiaDegIn (𝓞 L)) ^ (-s) := by
+    have hQP : Q.val.under (𝓞 K) = P := Q.prop
+    have : Q.val.asIdeal.LiesOver P.asIdeal := ⟨(congrArg HeightOneSpectrum.asIdeal hQP).symm⟩
+    rw [Ideal.inertiaDegIn_eq_inertiaDeg P.asIdeal Q.val.asIdeal Gal(L/K), ← Nat.cast_pow,
+      Ideal.absNorm_pow_inertiaDeg P.asIdeal Q.val.asIdeal]
+  rw [tsum_congr hQ, tsum_const, nsmul_eq_mul]
+  rfl
+
+/-- **Completely split primes in a Galois extension.** For `L / K` finite Galois, a prime `𝔭` of
+`𝓞 K` splits completely in `L` iff its common ramification index and inertia degree are `1`: the
+primes of `𝓞 L` over `𝔭` are conjugate (Mathlib's `Ideal.ramificationIdx_eq_of_isGaloisGroup`,
+`Ideal.inertiaDeg_eq_of_isGaloisGroup`), and there is one (`HeightOneSpectrum.exists_under_eq`).
+(NSW VIII §1, recalled from algebraic number theory.) -/
+-- blueprint: thm:density-split-primes
+theorem mem_splitsCompletelySet_iff (L : Type) [Field L] [NumberField L] [Algebra K L]
+    [FiniteDimensional K L] [IsGalois K L] (P : HeightOneSpectrum (𝓞 K)) :
+    P ∈ splitsCompletelySet K L ↔
+      P.asIdeal.ramificationIdxIn (𝓞 L) = 1 ∧ P.asIdeal.inertiaDegIn (𝓞 L) = 1 := by
+  obtain ⟨Q, hQ⟩ := HeightOneSpectrum.exists_under_eq (B := 𝓞 L) P
+  have : Q.asIdeal.LiesOver P.asIdeal := ⟨(congrArg HeightOneSpectrum.asIdeal hQ).symm⟩
+  rw [Ideal.ramificationIdxIn_eq_ramificationIdx P.asIdeal Q.asIdeal Gal(L/K),
+    Ideal.inertiaDegIn_eq_inertiaDeg P.asIdeal Q.asIdeal Gal(L/K)]
+  refine ⟨fun h ↦ h Q this, fun h Q' hQ' ↦ ?_⟩
+  rw [← Ideal.ramificationIdx_eq_of_isGaloisGroup P.asIdeal Q.asIdeal Q'.asIdeal Gal(L/K),
+    ← Ideal.inertiaDeg_eq_of_isGaloisGroup P.asIdeal Q.asIdeal Q'.asIdeal Gal(L/K)]
+  exact h
+
+/-- **Almost all primes are unramified in a Galois extension.** For `L / K` finite Galois, only
+finitely many primes `𝔭` of `𝓞 K` have common ramification index `e ≠ 1` in `L`: a prime of `𝓞 L`
+over such a `𝔭` is ramified (`Ideal.ramificationIdx_eq_one`), and only finitely many primes of
+`𝓞 L` are (`HeightOneSpectrum.finite_setOf_not_isUnramifiedAt`). (NSW VIII §1, implicit;
+standard.) -/
+-- blueprint: thm:density-split-primes
+theorem finite_setOf_ramificationIdxIn_ne_one (L : Type) [Field L] [NumberField L] [Algebra K L]
+    [FiniteDimensional K L] [IsGalois K L] :
+    {P : HeightOneSpectrum (𝓞 K) | P.asIdeal.ramificationIdxIn (𝓞 L) ≠ 1}.Finite := by
+  refine ((HeightOneSpectrum.finite_setOf_not_isUnramifiedAt (A := 𝓞 K) (B := 𝓞 L) K L).image
+    (fun Q ↦ Q.under (𝓞 K))).subset fun P hP ↦ ?_
+  obtain ⟨Q, hQ⟩ := HeightOneSpectrum.exists_under_eq (B := 𝓞 L) P
+  have : Q.asIdeal.LiesOver P.asIdeal := ⟨(congrArg HeightOneSpectrum.asIdeal hQ).symm⟩
+  refine ⟨Q, fun h ↦ hP ?_, hQ⟩
+  have : Algebra.IsUnramifiedAt (𝓞 K) Q.asIdeal := h
+  rw [Ideal.ramificationIdxIn_eq_ramificationIdx P.asIdeal Q.asIdeal Gal(L/K)]
+  exact Ideal.ramificationIdx_eq_one Q.asIdeal (𝓞 K)
+
+/-- **The prime zeta sum of `L` against the completely split primes.** For `L / K` finite Galois,
+`[L : K] ∑_{𝔭 ∈ cs(L/K)} N𝔭^{-s} - ∑_𝔓 N𝔓^{-s}` is bounded as `s → 1⁺`, the second sum over the
+height-one primes of `𝓞 L`. Grouping the `𝔓` over the primes `𝔭` below (`HasSum.tsum_fiberwise`),
+`∑_{𝔓 ∣ 𝔭} N𝔓^{-s} = g (N𝔭 ^ f)^{-s}` with `g e f = [L : K]` (`tsum_under_absNorm_rpow_neg`,
+`natCard_under_mul_ramificationIdxIn_mul_inertiaDegIn`): for `𝔭 ∈ cs(L/K)` it is
+`[L : K] N𝔭^{-s}` (`mem_splitsCompletelySet_iff`); otherwise either `f ≥ 2` and it is at most
+`[L : K] N𝔭^{-2}`, or `f = 1`, so `e ≠ 1`, and it is at most `[L : K]`, for finitely many `𝔭`
+(`finite_setOf_ramificationIdxIn_ne_one`). So for `s > 1` the difference lies between `0` and
+`[L : K] (∑_𝔭 N𝔭^{-2} + #{𝔭 : e ≠ 1})`. (NSW, the relation `δ_Ω(S) = δ_k(S ∩ cs(Ω|k)) [Ω : k]`
+printed after (9.1.3), for the set `S` of all primes and before dividing by the prime zeta
+sums.) -/
+-- blueprint: thm:density-split-primes
+theorem isBigO_finrank_mul_primeIdealZetaSum_splitsCompletelySet_sub (L : Type) [Field L]
+    [NumberField L] [Algebra K L] [FiniteDimensional K L] [IsGalois K L] :
+    (fun s : ℝ ↦ (Module.finrank K L : ℝ) * (splitsCompletelySet K L).primeIdealZetaSum s -
+      (Set.univ : Set (HeightOneSpectrum (𝓞 L))).primeIdealZetaSum s) =O[𝓝[>] 1]
+        (fun _ ↦ (1 : ℝ)) := by
+  classical
+  have hR := finite_setOf_ramificationIdxIn_ne_one (K := K) L
+  -- the number `g` of primes over `P` is at most `[L : K]`: `g e f = [L : K]`
+  have hg (P : HeightOneSpectrum (𝓞 K)) :
+      Nat.card {Q : HeightOneSpectrum (𝓞 L) // Q.under (𝓞 K) = P} ≤ Module.finrank K L := by
+    have h := natCard_under_mul_ramificationIdxIn_mul_inertiaDegIn L P
+    have he := Ideal.ramificationIdxIn_ne_zero (p := P.asIdeal) (B := 𝓞 L) Gal(L/K)
+    have hf := Ideal.inertiaDegIn_ne_zero (p := P.asIdeal) (B := 𝓞 L) Gal(L/K)
+    rw [← h]
+    exact Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero (mul_ne_zero he hf))
+  -- the bound `c(P) = [L : K] N𝔭^{-2} + [L : K] [e(P) ≠ 1]`, summable
+  set c : HeightOneSpectrum (𝓞 K) → ℝ := fun P ↦
+    Module.finrank K L * (Ideal.absNorm P.asIdeal : ℝ) ^ (-2 : ℝ) +
+      {P : HeightOneSpectrum (𝓞 K) | P.asIdeal.ramificationIdxIn (𝓞 L) ≠ 1}.indicator
+        (fun _ ↦ (Module.finrank K L : ℝ)) P with hc
+  have hcs : Summable c := by
+    refine ((summable_absNorm_heightOneSpectrum_rpow_neg one_lt_two).mul_left _).add
+      (summable_of_ne_finset_zero (s := hR.toFinset) fun P hP ↦ ?_)
+    rw [Set.Finite.mem_toFinset] at hP
+    exact Set.indicator_of_notMem hP _
+  refine Asymptotics.IsBigO.of_bound (∑' P, c P) ?_
+  filter_upwards [self_mem_nhdsWithin] with s (hs : 1 < s)
+  -- `∑_Q NQ^{-s} = ∑_P g(P) (NP ^ f(P))^{-s}`, grouping over the primes `P` below
+  set a : HeightOneSpectrum (𝓞 K) → ℝ := fun P ↦
+    Nat.card {Q : HeightOneSpectrum (𝓞 L) // Q.under (𝓞 K) = P} *
+      ((Ideal.absNorm P.asIdeal : ℝ) ^ P.asIdeal.inertiaDegIn (𝓞 L)) ^ (-s) with ha
+  have hA : HasSum a ((Set.univ : Set (HeightOneSpectrum (𝓞 L))).primeIdealZetaSum s) := by
+    have h := (summable_absNorm_heightOneSpectrum_rpow_neg (K := L) hs).hasSum.tsum_fiberwise
+      (fun Q ↦ Q.under (𝓞 K))
+    rw [Set.primeIdealZetaSum_def, tsum_univ (fun Q : HeightOneSpectrum (𝓞 L) ↦
+      (Ideal.absNorm Q.asIdeal : ℝ) ^ (-s))]
+    exact h.congr_fun fun P ↦ (tsum_under_absNorm_rpow_neg L P s).symm
+  -- `[L : K] ∑_{P ∈ cs(L/K)} NP^{-s}`
+  set b : HeightOneSpectrum (𝓞 K) → ℝ := fun P ↦ Module.finrank K L *
+    (splitsCompletelySet K L).indicator (fun P ↦ (Ideal.absNorm P.asIdeal : ℝ) ^ (-s)) P with hb
+  have hB : HasSum b (Module.finrank K L * (splitsCompletelySet K L).primeIdealZetaSum s) := by
+    refine HasSum.mul_left _ (hasSum_subtype_iff_indicator.mp ?_)
+    rw [Set.primeIdealZetaSum_def]
+    exact ((summable_absNorm_heightOneSpectrum_rpow_neg hs).subtype _).hasSum
+  -- termwise, `0 ≤ a P - b P ≤ c P`
+  have hab (P : HeightOneSpectrum (𝓞 K)) : 0 ≤ a P - b P ∧ a P - b P ≤ c P := by
+    have hN1 : (1 : ℝ) ≤ Ideal.absNorm P.asIdeal := by
+      exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Ideal.absNorm_eq_zero_iff.not.mpr P.ne_bot)
+    have hR0 : 0 ≤ {P : HeightOneSpectrum (𝓞 K) | P.asIdeal.ramificationIdxIn (𝓞 L) ≠ 1}.indicator
+        (fun _ ↦ (Module.finrank K L : ℝ)) P :=
+      Set.indicator_nonneg (fun _ _ ↦ by positivity) P
+    have hc0 : 0 ≤ c P := add_nonneg (by positivity) hR0
+    by_cases hP : P ∈ splitsCompletelySet K L
+    · -- `e = f = 1`, so `g = [L : K]` and `a P = b P`
+      obtain ⟨he, hf⟩ := (mem_splitsCompletelySet_iff L P).mp hP
+      have hgn := natCard_under_mul_ramificationIdxIn_mul_inertiaDegIn L P
+      rw [he, hf, mul_one, mul_one] at hgn
+      have h0 : a P - b P = 0 := by
+        rw [ha, hb]
+        simp only [Set.indicator_of_mem hP, hf, pow_one, hgn, sub_self]
+      rw [h0]
+      exact ⟨le_rfl, hc0⟩
+    · have hb0 : b P = 0 := by rw [hb]; simp only [Set.indicator_of_notMem hP, mul_zero]
+      rw [hb0, sub_zero]
+      have ha0 : 0 ≤ a P := by positivity
+      refine ⟨ha0, ?_⟩
+      have hgle : (Nat.card {Q : HeightOneSpectrum (𝓞 L) // Q.under (𝓞 K) = P} : ℝ) ≤
+          Module.finrank K L := by
+        exact_mod_cast hg P
+      have hf0 := Ideal.inertiaDegIn_ne_zero (p := P.asIdeal) (B := 𝓞 L) Gal(L/K)
+      by_cases hf : P.asIdeal.inertiaDegIn (𝓞 L) = 1
+      · -- `f = 1`, so `e ≠ 1`: `P` is ramified, and `a P ≤ [L : K]`
+        have hPR : P ∈ {P : HeightOneSpectrum (𝓞 K) | P.asIdeal.ramificationIdxIn (𝓞 L) ≠ 1} :=
+          fun he ↦ hP ((mem_splitsCompletelySet_iff L P).mpr ⟨he, hf⟩)
+        have h1 : ((Ideal.absNorm P.asIdeal : ℝ) ^ P.asIdeal.inertiaDegIn (𝓞 L)) ^ (-s) ≤ 1 := by
+          rw [hf, pow_one]
+          exact Real.rpow_le_one_of_one_le_of_nonpos hN1 (by linarith)
+        calc a P ≤ Module.finrank K L * 1 := by
+              rw [ha]
+              exact mul_le_mul hgle h1 (by positivity) (by positivity)
+          _ ≤ c P := by
+              rw [hc]
+              simp only [Set.indicator_of_mem hPR, mul_one]
+              have : 0 ≤ (Module.finrank K L : ℝ) * (Ideal.absNorm P.asIdeal : ℝ) ^ (-2 : ℝ) := by
+                positivity
+              linarith
+      · -- `f ≥ 2`, so `(N𝔭 ^ f)^{-s} ≤ N𝔭^{-2}`
+        have hf2 : (2 : ℝ) ≤ P.asIdeal.inertiaDegIn (𝓞 L) := by
+          have : 2 ≤ P.asIdeal.inertiaDegIn (𝓞 L) := by omega
+          exact_mod_cast this
+        have h2 : ((Ideal.absNorm P.asIdeal : ℝ) ^ P.asIdeal.inertiaDegIn (𝓞 L)) ^ (-s) ≤
+            (Ideal.absNorm P.asIdeal : ℝ) ^ (-2 : ℝ) := by
+          rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
+          exact Real.rpow_le_rpow_of_exponent_le hN1 (by nlinarith)
+        calc a P ≤ Module.finrank K L * (Ideal.absNorm P.asIdeal : ℝ) ^ (-2 : ℝ) := by
+              rw [ha]
+              exact mul_le_mul hgle h2 (by positivity) (by positivity)
+          _ ≤ c P := by
+              rw [hc]
+              linarith
+  -- so `0 ≤ ∑_Q NQ^{-s} - [L : K] ∑_{P ∈ cs(L/K)} NP^{-s} ≤ ∑_P c(P)`
+  have hAB := hA.sub hB
+  have h0 := hAB.nonneg fun P ↦ (hab P).1
+  have h1 := hasSum_le (fun P ↦ (hab P).2) hAB hcs.hasSum
+  rw [norm_one, mul_one, Real.norm_eq_abs, abs_sub_comm, abs_of_nonneg h0]
+  exact h1
+
 /-- **Completely split primes.** For `L / K` finite Galois, the primes of `K` splitting completely
-in `L` have Dirichlet density `1 / [L : K]`. (NSW (9.1.2), remark:
-`δ_Ω(S) = δ_k(S ∩ cs(Ω|k)) [Ω : k]`.) -/
+in `L` have Dirichlet density `1 / [L : K]`. (NSW (9.1.2); the relation
+`δ_Ω(S) = δ_k(S ∩ cs(Ω|k)) [Ω : k]` printed after (9.1.3), for `S` the set of all primes.)
+
+`[L : K] ∑_{𝔭 ∈ cs(L/K)} N𝔭^{-s} = ∑_𝔓 N𝔓^{-s} + O(1)` as `s → 1⁺`, the sum over the primes of
+`𝓞 L` (`isBigO_finrank_mul_primeIdealZetaSum_splitsCompletelySet_sub`), and the prime zeta sums of
+`L` and of `K` are both `log (1 / (s - 1)) + O(1)` (`Set.isBigO_primeIdealZetaSum_univ_add_log`,
+from the pole of `L(s, 1)` for the trivial modulus); so
+`[L : K] ∑_{𝔭 ∈ cs(L/K)} N𝔭^{-s} - ∑_𝔭 N𝔭^{-s} = O(1)`, and `Set.hasDirichletDensity_of_isBigO`.
+This treats every Galois `L / K` at once: no reduction to the abelian case through ray classes and
+Artin reciprocity is needed. -/
 -- blueprint: thm:density-split-primes
 theorem hasDirichletDensity_splitsCompletely (L : Type) [Field L] [NumberField L] [Algebra K L]
     [FiniteDimensional K L] [IsGalois K L] :
-    NumberField.Set.HasDirichletDensity (splitsCompletelySet K L) (1 / Module.finrank K L) :=
-  sorry
+    NumberField.Set.HasDirichletDensity (splitsCompletelySet K L) (1 / Module.finrank K L) := by
+  refine Set.hasDirichletDensity_of_isBigO (Nat.cast_ne_zero.mpr Module.finrank_pos.ne') ?_
+  refine (((isBigO_finrank_mul_primeIdealZetaSum_splitsCompletelySet_sub (K := K) L).add
+    (Set.isBigO_primeIdealZetaSum_univ_add_log (K := L))).sub
+      (Set.isBigO_primeIdealZetaSum_univ_add_log (K := K))).congr_left fun s ↦ ?_
+  ring
 
 end NumberField
 
