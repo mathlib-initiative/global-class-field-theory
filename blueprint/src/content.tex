@@ -9188,7 +9188,7 @@ Sequenced LAST (operator decision); no node of Chapters~8--10 depends on this ch
 chapter on $L$-series; it states Dirichlet densities and \v{C}ebotarev's theorem in (9.1.2)--(9.1.3) and
 refers to other texts for the proof. The research-level nodes are marked \texttt{\textbackslash notready}.
 $K$ is a number field, except from Definition~\ref{def:global-dirichlet-density} on, where it is a global field: the
-last nodes prepare and state \v{C}ebotarev's theorem for function fields (Theorem~\ref{thm:ff-chebotarev}).
+last nodes prepare and prove \v{C}ebotarev's theorem for function fields (Theorem~\ref{thm:ff-chebotarev}).
 
 \begin{definition}[Dedekind zeta functions (Mathlib)]
 \label{def:dedekind-zeta}
@@ -10057,7 +10057,8 @@ and Theorem~\ref{thm:ff-place-fibres}~(2) gives the density.
   FunctionField.summable_of_summable_sum_comap, FunctionField.isBigO_card_mul_tsum_frobenius_mem_sub,
   Nat.dvd_div_gcd_of_forall_not_pow_dvd, MonoidHom.card_filter_mem_mul_card,
   FunctionField.exists_forall_tsum_pow_dvd_le, FunctionField.tsum_union_le_and_mono,
-  nonpos_of_eventually_mul_le_of_tendsto_atTop, FunctionField.exists_forall_abs_tsum_frobenius_mem_sub_le}
+  nonpos_of_eventually_mul_le_of_tendsto_atTop, FunctionField.exists_forall_abs_tsum_frobenius_mem_sub_le,
+  FunctionField.exists_forall_abs_tsum_frobenius_mem_conjClass_sub_le}
 \uses{def:global-dirichlet-density, thm:frobenius-compare, def:global-ramification, def:place-action,
   def:idele-norm}
 \leanok
@@ -10125,70 +10126,38 @@ $\#X_C\ge\#X+\#\mathrm{res}^{-1}(C)-\#\Gal(F/K)$ with $\#\mathrm{res}^{-1}(C)/\#
 \label{thm:ff-chebotarev}
 \lean{FunctionField.hasDirichletDensity_frobenius_mem_conjClass}
 \uses{def:global-dirichlet-density, thm:frobenius-compare}
-\notready
-\textbf{Optional, RESEARCH-LEVEL.} The function-field analogue of Theorem~\ref{thm:chebotarev}. (NSW (9.1.3)
-covers function fields, referring to another text for the proof; not in scope of the deliverables.)
+\leanok
+\textbf{Optional, RESEARCH-LEVEL.} The function-field analogue of Theorem~\ref{thm:chebotarev}: for a global
+function field $K$, a finite Galois extension $L/K$ and a conjugacy class $C\subseteq\Gal(L/K)$, the places $v$
+of $K$ unramified in $L$ with $\Frob_w\in C$ for a place $w\mid v$ of $L$ have Dirichlet density $\#C/[L:K]$. (NSW
+(9.1.3) covers function fields, referring to another text for the proof; not in scope of the deliverables.)
 \end{theorem}
 \begin{proof}
-\uses{thm:ff-zeta-pole, thm:ff-effective-divisors, thm:ff-place-fibres, thm:ff-constant-field-chebotarev,
-  thm:ff-twisting, thm:frobenius-functoriality, def:ff-constant-extension, thm:reciprocity-constant-field,
-  thm:finite-ext-global, thm:almost-all-unramified, thm:place-action-transitive, def:decomposition-group,
-  def:global-ramification}
-Formalised up to step (C) (Theorems~\ref{thm:ff-zeta-pole}, \ref{thm:ff-place-fibres},
-\ref{thm:ff-constant-field-chebotarev}); the rest is the route. It is \v{C}ebotarev's twisting argument, with
-constant-field extensions in place of cyclotomic ones, and needs no $L$-function of a character. Let $\F_q$ be the constant field
-of $K$, $G=\Gal(L/K)$ and $C\subseteq G$ the class. For a global function field $E$ let $q_E$ be the order of its
-constant field, $E_m$ its constant-field extension of degree $m$ (Definition~\ref{def:ff-constant-extension}:
-cyclic of degree $m$, unramified, of local degree $m/\gcd(m,\deg w)$ at $w$) and $\delta_E$ the Dirichlet density
-of sets of places of $E$.
+\leanok
+\uses{thm:ff-zeta-pole, thm:ff-place-fibres, thm:ff-constant-field-chebotarev, thm:ff-twisting,
+  thm:frobenius-functoriality, def:ff-constant-extension}
+\v{C}ebotarev's twisting argument, with constant-field extensions in place of cyclotomic ones; no $L$-function of a
+character beyond those of the degree is needed. Let $q_K=p^k$, $G_0=[L:K]$ and $\delta=\#C/G_0$.
 
 (Z) \emph{The pole} (Theorem~\ref{thm:ff-zeta-pole}): $\sum_wq_w^{-s}=\log\frac1{s-1}+O(1)$ as $s\to1^+$ for every
-global function field $E$, in particular for every finite extension $E$ of $K$
-(Theorem~\ref{thm:finite-ext-global}). So the denominators of $\delta_E$ and $\delta_K$ are asymptotically equal,
-and the finitely many ramified places (Theorem~\ref{thm:almost-all-unramified}) and the places $w\mid v$ of $E$ with
-residue degree $f(w|v)\ge2$ (Definition~\ref{def:global-ramification}) contribute $O(1)$:
-$\sum_{f(w|v)\ge2}q_w^{-s}\le[E:K]\sum_vq_v^{-2}$.
+global function field, so these Dirichlet series all tend to $\infty$ at the same rate
+(Theorem~\ref{thm:ff-place-fibres}).
 
-(C) \emph{Constant-field \v{C}ebotarev} (Theorem~\ref{thm:ff-constant-field-chebotarev}):
-$\delta_E(\{w : \deg w\equiv j\bmod m\})=1/m$. By the count of
-Theorem~\ref{thm:ff-effective-divisors}~(4), $Z_E(t)=P(t)+A(q_Et)^{n_1}/(1-q_Et)-Bt^{n_1}/(1-t)$ with a polynomial
-$P$ and $A>0$: a rational function whose only pole in $\lvert t\rvert\le1/q_E$ is a simple pole at $t=1/q_E$. The
-Euler product (1) of Theorem~\ref{thm:ff-zeta-pole} extends to complex $\lvert t\rvert<1/q_E$, with the same error
-bound. A place of degree $d$ splits in $E_m$ into $\gcd(m,d)$ places of degree $d/\gcd(m,d)$ over the constant
-field of $E_m$, of order $q_E^m$; comparing Euler factors,
-\[\textstyle\prod_{\zeta^m=1}Z_E(\zeta t)=Z_{E_m}(t^m).\]
-The right side has a simple pole at $t=1/q_E$, and so has the factor $Z_E(t)$; hence $Z_E(\zeta/q_E)\ne0$ for
-$\zeta\ne1$, the sums $\sum_w(\zeta q_E^{-s})^{\deg w}$ for $\zeta^m=1$, $\zeta\ne1$ stay bounded as $s\to1^+$, and
-\[\textstyle\sum_{\deg w\equiv j}q_w^{-s}=\frac1m\sum_{\zeta^m=1}\zeta^{-j}\sum_w(\zeta q_E^{-s})^{\deg w}
-=\frac1m\log\frac1{s-1}+O(1).\]
+(C) \emph{Constant-field \v{C}ebotarev} (Theorem~\ref{thm:ff-constant-field-chebotarev}): the places of degree
+$\equiv a\pmod m$ have density $1/m$, for every global function field.
 
-(T) \emph{Twisting}. Let $\F_{q^{m_0}}$ be the constant field of $L$, $N$ a multiple of $m_0$, $L_N=LK_N$ and
-$\tau$ the $q$-Frobenius of $K_{m_0}$, so that
-\[\Gamma=\Gal(L_N/K)=\{(\sigma,d)\in G\times\Z/N : \sigma|_{K_{m_0}}=\tau^d\},\]
-of order $\#G\cdot N/m_0$, and for $v$ unramified in $L$ and $W\mid v$ in $L_N$, $\Frob_W=(\Frob_{W|_L},\deg v)$
-(Theorem~\ref{thm:frobenius-compare}; the second component by Theorem~\ref{thm:reciprocity-constant-field}). The
-$\Gamma$-class of $(\sigma,d)\in\Gamma$, $\sigma\in C$, is $C\times\{d\}$. Let $(\sigma,d)\in\Gamma$ with
-$\mathrm{ord}(\sigma)\mid N/\gcd(d,N)$, i.e.\ $H=\langle(\sigma,d)\rangle$ meets
-$\Gal(L_N/K_N)=\Gamma\cap(G\times\{0\})$ trivially, and let $E=L_N^H$, whose constant field has order $q^g$,
-$g=\gcd(d,N)$ (as $E\cap K_N=K_g$). For $v$ unramified in $L$, the places $w\mid v$ of $E$ correspond to the
-double cosets $H\gamma D_W$, $D_W=\langle\Frob_W\rangle$ (Theorem~\ref{thm:place-action-transitive},
-Definition~\ref{def:decomposition-group}), and $f(w|v)=1$ iff $\gamma\Frob_W\gamma^{-1}\in H$; then $q_w=q_v$ and
-$\deg w=\deg v/g$. If
-$\deg v\equiv d\bmod N$, the only element of $H$ with second component $d$ is $(\sigma,d)$, by the order condition;
-so such $w$ exist iff $\Frob_W$ is conjugate to $(\sigma,d)$, and then there are $\#Z_\Gamma(\sigma,d)/\#H$ of
-them. By (C) for $E$ (modulus $N/g$, residue $d/g$) and (Z),
-\[\delta_K(\{v : \Frob_v\in C,\ \deg v\equiv d\bmod N\})=\frac gN\cdot\frac{\#H}{\#Z_\Gamma(\sigma,d)}
-=\frac{\#C\cdot m_0}{\#G\cdot N}.\]
-The residues $d$ with $\sigma|_{K_{m_0}}=\tau^d$ number $N/m_0$, and for the others the set is empty. For
-$N=(\#G)^k$ the proportion of the former failing the order condition tends to $0$ as $k\to\infty$, and each of them
-contributes upper density at most $1/N$, by (C) for $K$. Hence the lower and the upper density of
-$\{v : \Frob_v\in C\}$ are both $\#C/\#G$.
+(T) \emph{Twisting} (Theorem~\ref{thm:ff-twisting}). For $J\ge1$ let $F=L\F_{q_L^N}$, $N=G_0^J$, the constant-field
+extension of $L$ (Definition~\ref{def:ff-constant-extension}): it is Galois over $K$, unramified over $L$, and
+contains the $p^M$ roots $R$ of $X^{p^M}-X$, $M=k_LN$, which generate it over $L$. An element $h\in\Gal(F/K)$ acting
+on $R$ as a power of the $p$-Frobenius, no nontrivial power of which fixes $R$, is the Frobenius of a set of places
+of density $\#(\text{class of }h)/\#\Gal(F/K)$: over its fixed field $E$, $F/E$ is a constant-field extension, where
+(C) applies, and Deuring's bijection $W\mapsto W|_E$ relates the places of $F$ with Frobenius $h$ to those of $E$.
+The Frobenius of a place $W\mid v$ of $F$ acts on $R$ as $x\mapsto x^{p^{k\deg v}}$ and restricts to the Frobenius of
+$W|_L$ (Theorem~\ref{thm:frobenius-functoriality}); it is as above unless $\ell^J\mid k\deg v$ for a prime
+$\ell\mid G_0$, which happens on a set of upper density $\le\varepsilon_J=\#\{\ell\mid G_0\}k/2^J$, by (C). Counting the
+good elements of $\Gal(F/K)$ and those restricting into $C$ gives
+\[\Bigl|\sum_{\Frob_v\in C}q_v^{-s}-\delta\sum_vq_v^{-s}\Bigr|\le\varepsilon_J\sum_vq_v^{-s}+O(1).\]
 
-(F) \emph{Assembly}, in the form of Definition~\ref{def:global-dirichlet-density}: $q_v^{-s}=(q^{-s})^{\deg v}$,
-the finitely many ramified places dropped, and $\Frob_w$ for one place $w\mid v$ (the $\Frob_w$, $w\mid v$, are
-conjugate).
-
-The classical route (Deuring's reduction to cyclic extensions and $L$-functions of ray class characters, as for
-Theorem~\ref{thm:chebotarev}) would need the Artin map on the ideals of a function field, which
-Chapter~\ref{chap:ideal-theoretic} does not provide (its Artin map on ideals is for number fields).
+(F) \emph{Assembly}: $\varepsilon_J\to0$ as $J\to\infty$ and $\sum_vq_v^{-s}\to\infty$, so the ratio of
+Definition~\ref{def:global-dirichlet-density} tends to $\delta$.
 \end{proof}

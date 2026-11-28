@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-361-ff-chebotarev
 title: "Ch11 Analytic: Čebotarev for function fields (optional)"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-114-global-valuation-subring-dvr
@@ -29,6 +29,12 @@ depends_on:
   - gcft-151-almost-all-unramified
   - gcft-270-reciprocity-constant-field
   - gcft-342-ff-constant-extension
+  - gcft-145-local-degree
+  - gcft-147-decomposition-card
+  - gcft-148-decomposition-equiv-local-galois
+  - gcft-229-frobenius-generate
+  - gcft-231-chevalley-places
+  - gcft-357-density-ray-classes
 summary: >
   Prove `FunctionField.hasDirichletDensity_frobenius_mem_conjClass` (optional; not in the scope of the
   deliverables).
@@ -359,3 +365,52 @@ notes: |
     aux-cache artifacts = `main`'s standing line); PDF 121 pages / 0 undefined / 197 overfull = `main`'s
     multiset (`main` 118 pages).
   * Next session: unchanged — step (C) of the route in the blueprint proof of `thm:ff-chebotarev`.
+
+  Session 4 (worker, 2026-11-28) — status COMPLETE: the listed sorry
+  `FunctionField.hasDirichletDensity_frobenius_mem_conjClass` is PROVED (statement byte-identical, `:=` →
+  `:= by`), `#print axioms` → `[propext, Classical.choice, Quot.sound]`; census 3 → 2 (the two remaining are
+  gcft-359 / gcft-360's NF `thm:chebotarev` / `thm:bauer`, untouched). Route = the blueprint's (Z)/(C)/(T)/(F),
+  with (T)/(F) organised to avoid the Galois group of the compositum: everything sorry-free, axiom-clean, in four
+  NEW modules (all wired into the root) and five NEW `\leanok` blueprint nodes (statement + proof `\leanok`):
+
+  * `Analytic/PlaceFibres.lean` (`thm:ff-place-fibres`, 9 decls): the local degree formula over the finite
+    fibre, fibre-wise summation (`hasSum_sum_comap`), `∑_v q_v^{-s} → ∞`, the FF density introduction lemma
+    `IsGlobalField.FinitePlace.hasDirichletDensity_of_isBigO`, and through `K𝔽_{q^m}` (places of degree divisible
+    by `m` split completely) `log 1/(s-1) - C ≤ m ∑_{m | deg v} q_v^{-s}`.
+  * `Analytic/ConstantFieldChebotarev.lean` (`thm:ff-constant-field-chebotarev`, 29 decls) = step (C): the complex
+    Euler product `exp ∑_v -log(1 - z^{deg v}) = Z(z)` on `|z| < 1/q` (both sides holomorphic by
+    `Complex.differentiableOn_tsum_of_summable_norm`, equal on `[0, 1/q)` by the real Euler product, identity
+    theorem), rationality `Z = P + A(qz)^N/(1-qz) - Bz^N/(1-z)` (from the effective-divisor count), `Z(ζ/q) ≠ 0`
+    for roots of unity `ζ ≠ 1` (the series `∑_j -log(1-(ζ^j t)^d)` has nonnegative real coefficients, so
+    `∑_j Re log Z(ζ^j t) ≥ m ∑_{m|deg} t^{deg} ≥ log 1/(s-1) - C`; the term `j = 0` is `≤ log 1/(s-1) + C'`, the
+    others bounded above), the continuous-logarithm lemma of gcft-357, orthogonality; result
+    `IsGlobalField.FinitePlace.hasDirichletDensity_degree_modEq` (`deg v ≡ a mod m` has density `1/m`, O(1) form
+    `isBigO_mul_tsum_degree_modEq_sub`).
+  * `Galois/FrobeniusFunctoriality.lean` (`thm:frobenius-functoriality`, chap:galois, 8 decls): uniqueness of the
+    Frobenius at an unramified place (`frobenius_eq_of_forall`, through the residue fields of the completions and
+    local-cft's `IsUnramified.galResidueHom_bijective`), `Frob_{γw} = γ Frob_w γ⁻¹`, restriction to Galois
+    subextensions, the Frobenius over an intermediate field of residue degree one; `natCard_residueField_eq_pow_inertiaDeg`
+    (moved here from PlaceFibres).
+  * `Analytic/FunctionFieldChebotarev.lean` (`thm:ff-twisting`, 30 decls) = steps (T)/(F): the `p^M` constants
+    (`x^{p^a} = x^{p^b}` on them iff `a ≡ b mod M`), `Frob_W x = x^{q_v}` on constants, multiplicativity of `e`/`f`
+    in towers, the FF density of completely split places, Čebotarev over the fixed field `E` of a "twisted"
+    element `h` (acts on the constants as a `p`-power, no nontrivial power fixes them: `F/E` is a constant-field
+    extension; `[F:E] = M/gcd(M,k_E)` by the split density, so `Frob_u = h` is one residue class of `deg_E u`),
+    the twisting argument for one element (Deuring's bijection `W ↦ W|_E`, places of residue degree ≥ 2 are O(1)),
+    for conjugation-stable sets (weights `ord(Frob_W) = f(W|v)`), the bad-degree bound (`ℓ^J | k deg v` has upper
+    density `≤ k/2^J`), Čebotarev up to `ε_J = #pf([L:K]) k/2^J` (good elements counted by an inclusion–exclusion,
+    `#X ≥ (1-ε)#Γ` derived analytically, `#res⁻¹(C)/#Γ = #C/[L:K]`), and the twist `F = L𝔽_{q_L^{[L:K]^J}}`
+    (Galois over K as the splitting field of `T·(X^{q_L^N} - X)`). The final theorem: `ε_J → 0`, `∑_v q_v^{-s} → ∞`.
+
+  Blueprint: `thm:ff-chebotarev` `\notready` dropped, `\leanok` on statement and proof, proof text rewritten to
+  the formalised route, proof `\uses{thm:ff-zeta-pole, thm:ff-place-fibres, thm:ff-constant-field-chebotarev,
+  thm:ff-twisting, thm:frobenius-functoriality, def:ff-constant-extension}`; the chapter intro says the last nodes
+  "prove" FF Čebotarev. `blueprint_dag_check.py --lean` OK (239 nodes, 233 `\leanok`, 5 to-prove; all 2333
+  `\leanok` names resolve and are axiom-clean); `blueprint_uses_walk.py` 0 real unreachable node pairs (6
+  aux-cache artifacts = main's standing line; its FAIL line is main's three non-constant `\lean` names). Debt:
+  0 strict, 0 new soft (`change`/`convert`/`erw`/`set_option`/`attribute` grep of the four modules empty), no
+  `annotations.json` change. Mathlib ask S103 filed in `dashboard/upstream-suggestions.md` (15 generic helpers,
+  not-in-Mathlib greps empty). No dependency change needed (CFT_clean / local-cft only used, never redefined).
+  `depends_on` += the owners of the new edges (filing rule; all `complete`, no scheduling effect): gcft-145
+  (`thm:local-degree`), gcft-147 (`thm:decomposition-card`), gcft-148 (`thm:decomposition-equiv-local-galois`),
+  gcft-229 (`thm:frobenius-generate`), gcft-231 (`thm:chevalley-places`), gcft-357 (`thm:density-ray-classes`).
