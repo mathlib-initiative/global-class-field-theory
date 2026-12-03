@@ -27,7 +27,7 @@ None: this file only states theorems.
 * `IsDedekindDomain.HeightOneSpectrum.continuous_algebraMap_comp_ofAbs`: the `v`-adic absolute
   value `b ^ (-v(x))` (Mathlib's `HeightOneSpectrum.adicAbv`, any base `b > 1`) induces a topology
   on `K` for which `K → K_v` is continuous; `HeightOneSpectrum.isNontrivial_adicAbv`,
-  `HeightOneSpectrum.adicAbv_le_one_iff`, `HeightOneSpectrum.adicAbv_apply`.
+  `HeightOneSpectrum.adicAbv_le_one_iff`.
 * `NumberField.InfinitePlace.not_isEquiv_of_isNonarchimedean`: an archimedean place is not
   equivalent to a nonarchimedean absolute value.
 * `IsGlobalField.FinitePlace.eq_of_isEquiv_adicAbv`: distinct finite places have inequivalent
@@ -68,13 +68,6 @@ namespace IsDedekindDomain.HeightOneSpectrum
 
 variable {R : Type*} [CommRing R] [IsDedekindDomain R] {K : Type*} [Field K] [Algebra R K]
   [IsFractionRing R K] (v : HeightOneSpectrum R) {b : ℝ≥0} (hb : 1 < b)
-
-/-- The `v`-adic absolute value of `x` is `b ^ (-v(x))`, i.e. `WithZeroMulInt.toNNReal` of the
-`v`-adic valuation. (Not in NSW; bookkeeping.) -/
--- blueprint: thm:weak-approximation
-theorem adicAbv_apply (x : K) :
-    v.adicAbv hb x = WithZeroMulInt.toNNReal (ne_zero_of_lt hb) (v.valuation K x) :=
-  rfl
 
 /-- `|x|_v ≤ 1` for the `v`-adic absolute value iff `x` is `v`-integral: `WithZeroMulInt.toNNReal`
 is strictly monotone for a base `b > 1`. (Not in NSW; standard.) -/

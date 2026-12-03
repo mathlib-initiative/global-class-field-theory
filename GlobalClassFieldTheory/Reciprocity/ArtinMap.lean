@@ -213,7 +213,13 @@ theorem denseRange_artinMap : DenseRange (artinMap K) := by
   have hs : Function.Surjective fun x : IdeleClassGroup K =>
       (SeparableClosure.ideleClassRepInvariantsEquiv K).symm (Additive.ofMul x) :=
     (SeparableClosure.ideleClassRepInvariantsEquiv K).symm.surjective.comp Additive.ofMul.surjective
-  rw [DenseRange, funext (artinMap_apply K), ← Function.comp_def, hs.range_comp]
+  -- Express `artinMap K` as a composition (definitionally) to avoid a fragile `Function.comp_def`
+  -- rewrite whose motive abstracts the dependent subtype `↥(separableClosure K _)`.
+  have key : artinMap K = recMul (formationModule K) ∘
+      fun x : IdeleClassGroup K =>
+        (SeparableClosure.ideleClassRepInvariantsEquiv K).symm (Additive.ofMul x) :=
+    funext (artinMap_apply K)
+  rw [DenseRange, key, hs.range_comp]
   exact rec_denseRange (formationModule K)
 
 /-- The **universal norms** `⋂_L N_{L/K} C_L ≤ C_K`, over the finite Galois extensions `L / K`

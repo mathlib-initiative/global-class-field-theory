@@ -197,7 +197,7 @@ theorem Subfield.closure_insert_range_frobenius_eq_top_of_notMem {K : Type*} [Fi
   have : FiniteDimensional Kp K := by
     have := IntermediateField.adjoin.finiteDimensional (hint t)
     rw [htop] at this
-    exact IntermediateField.topEquiv.toLinearEquiv.finiteDimensional
+    exact (IntermediateField.topEquiv (F := Kp) (E := K)).toLinearEquiv.finiteDimensional
   have hle : Module.finrank Kp K ≤ p := by
     rw [← IntermediateField.finrank_top', ← htop, IntermediateField.adjoin.finrank (hint t)]
     calc (minpoly Kp t).natDegree ≤ (X ^ p - C (⟨t ^ p, hpow t⟩ : Kp)).natDegree :=

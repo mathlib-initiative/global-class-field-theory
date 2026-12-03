@@ -206,11 +206,11 @@ automorphism groups `Aut_R(S) ≃* Aut_{R'}(S')`. -/
 def autCongrOfRingEquiv (e : R ≃+* R') (f : S ≃+* S')
     (hf : ∀ r, f (algebraMap R S r) = algebraMap R' S' (e r)) :
     (S ≃ₐ[R] S) ≃* (S' ≃ₐ[R'] S') where
-  toFun σ := AlgEquiv.ofRingEquiv (f := (f.symm.trans σ.toRingEquiv).trans f) fun r ↦ by
+  toFun σ := AlgEquiv.ofCommutes ((f.symm.trans σ.toRingEquiv).trans f) fun r ↦ by
     have h : f.symm (algebraMap R' S' r) = algebraMap R S (e.symm r) := by
       rw [RingEquiv.symm_apply_eq, hf, RingEquiv.apply_symm_apply]
     simp [h, hf]
-  invFun τ := AlgEquiv.ofRingEquiv (f := (f.trans τ.toRingEquiv).trans f.symm) fun r ↦ by
+  invFun τ := AlgEquiv.ofCommutes ((f.trans τ.toRingEquiv).trans f.symm) fun r ↦ by
     simp [hf, RingEquiv.symm_apply_eq]
   left_inv σ := AlgEquiv.ext fun x ↦ by simp
   right_inv τ := AlgEquiv.ext fun x ↦ by simp

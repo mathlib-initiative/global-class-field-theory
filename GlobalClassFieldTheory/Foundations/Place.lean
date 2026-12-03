@@ -211,12 +211,17 @@ def adicCompletionRingEquiv (v : HeightOneSpectrum R) :
     v.adicCompletion K ≃A[K] (toFinitePlace K v).completion :=
   have h : (v.valuation K).IsEquiv ((toFinitePlace K v).toHeightOneSpectrum.valuation K) :=
     .of_eq (valuation_toHeightOneSpectrum_toFinitePlace K v).symm
-  { toRingEquiv := ((adicCompletion.equiv K v).trans
-      (UniformSpace.Completion.mapRingEquiv (WithVal.congr _ _ (RingEquiv.refl K))
-        h.uniformContinuous_congr.continuous h.symm.uniformContinuous_congr.continuous)).trans
-      (adicCompletion.equiv K (toFinitePlace K v).toHeightOneSpectrum).symm
-    commutes' _ := adicCompletion.ext _ _
-      (UniformSpace.Completion.map_coe h.uniformContinuous_congr _)
+  -- v4.37.0-rc1: `AlgEquiv` dropped the `commutes'` field (now derived) and requires `map_smul'`;
+  -- `ContinuousAlgEquiv` flattens those fields. Build its `toAlgEquiv` via `AlgEquiv.ofCommutes`
+  -- (= the old `ofRingEquiv`): the same ring equiv and the same algebra-map compatibility proof,
+  -- with `map_smul'` derived by Mathlib. `toRingEquiv`/`toEquiv` are defeq to the inputs.
+  { toAlgEquiv := AlgEquiv.ofCommutes
+      (((adicCompletion.equiv K v).trans
+        (UniformSpace.Completion.mapRingEquiv (WithVal.congr _ _ (RingEquiv.refl K))
+          h.uniformContinuous_congr.continuous h.symm.uniformContinuous_congr.continuous)).trans
+        (adicCompletion.equiv K (toFinitePlace K v).toHeightOneSpectrum).symm)
+      (fun _ => adicCompletion.ext _ _
+        (UniformSpace.Completion.map_coe h.uniformContinuous_congr _))
     continuous_toFun := (adicCompletion.continuous_ofCompletion K _).comp
       (UniformSpace.Completion.continuous_map.comp (adicCompletion.continuous_toCompletion K v))
     continuous_invFun := (adicCompletion.continuous_ofCompletion K v).comp

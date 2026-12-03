@@ -1257,6 +1257,98 @@ theorem _root_.nonpos_of_eventually_mul_le_of_tendsto_atTop {a C : ℝ} {X : ℝ
   rw [div_lt_iff₀ ha] at hs3
   linarith
 
+omit [IsGlobalField K] in
+/-- The "good" predicate (a Frobenius-power law, plus: only the trivial power fixes the roots) is
+invariant under conjugation in `Gal(F/K)`. Extracted from
+`exists_forall_abs_tsum_frobenius_mem_sub_le` to keep that proof within the declaration-length
+limit. -/
+private theorem good_conj {F : Type} [Field F] [Algebra K F] (p M : ℕ) (γ h : Gal(F/K))
+    (hh : (∃ c : ℕ, ∀ x : F, x ^ p ^ M = x → h x = x ^ p ^ c) ∧
+      ∀ j : ℕ, (∀ x : F, x ^ p ^ M = x → (h ^ j) x = x) → h ^ j = 1) :
+    (∃ c : ℕ, ∀ x : F, x ^ p ^ M = x → (γ * h * γ⁻¹) x = x ^ p ^ c) ∧
+      ∀ j : ℕ, (∀ x : F, x ^ p ^ M = x → ((γ * h * γ⁻¹) ^ j) x = x) → (γ * h * γ⁻¹) ^ j = 1 := by
+  have hRstab (δ : Gal(F/K)) (x : F) (hx : x ^ p ^ M = x) : (δ x) ^ p ^ M = δ x := by
+    rw [← map_pow, hx]
+  obtain ⟨⟨c, hc⟩, hg⟩ := hh
+  refine ⟨⟨c, fun x hx ↦ ?_⟩, fun j hj ↦ ?_⟩
+  · rw [AlgEquiv.mul_apply, AlgEquiv.mul_apply, hc _ (hRstab γ⁻¹ x hx), map_pow,
+      ← AlgEquiv.mul_apply, mul_inv_cancel, AlgEquiv.one_apply]
+  · have hj' : h ^ j = 1 := hg j fun x hx ↦ by
+      have := hj (γ x) (hRstab γ x hx)
+      rw [conj_pow, AlgEquiv.mul_apply, AlgEquiv.mul_apply, ← AlgEquiv.mul_apply γ⁻¹ γ,
+        inv_mul_cancel, AlgEquiv.one_apply] at this
+      exact γ.injective this
+    rw [conj_pow, hj', mul_one, mul_inv_cancel]
+
+omit [IsGlobalField K] in
+/-- Membership of `res h` in a conjugacy class is invariant under conjugating `h` in `Gal(F/K)`.
+Extracted from `exists_forall_abs_tsum_frobenius_mem_sub_le`. -/
+private theorem resC_conj {F : Type} [Field F] [Algebra K F] {G : Type*} [Group G]
+    (res : Gal(F/K) →* G) (C : ConjClasses G) (γ h : Gal(F/K)) (hh : res h ∈ C.carrier) :
+    res (γ * h * γ⁻¹) ∈ C.carrier := by
+  rw [ConjClasses.mem_carrier_iff_mk_eq] at hh ⊢
+  rw [← hh, ConjClasses.mk_eq_mk_iff_isConj, map_mul, map_mul, map_inv]
+  exact (isConj_iff.2 ⟨res γ, rfl⟩).symm
+
+/-- For a place `W` of `F` lying over a place unramified in `L`, its Frobenius restricts to the
+Frobenius of `W|_L`, and — when no `ℓ ^ J` divides `k · deg(W|_K)` for the primes `ℓ ∣ [L : K]` — is
+"good": it acts on the roots with the correct power, and no nontrivial power of it fixes them.
+Extracted from `exists_forall_abs_tsum_frobenius_mem_sub_le`. -/
+private theorem frobenius_res_and_good (p : ℕ) [Fact p.Prime] [CharP K p]
+    {L F : Type} [Field L] [Field F] [Algebra K L] [Algebra L F] [Algebra K F]
+    [IsScalarTower K L F] [IsGlobalField L] [IsGlobalField F] [FiniteDimensional K L]
+    [FiniteDimensional L F] [IsGalois K L] [FiniteDimensional K F] [IsGalois K F]
+    {k kL J : ℕ} (hk : constantFieldCard K = p ^ k) (hk0 : 0 < k) (hkL : 0 < kL) (hJ : 0 < J)
+    (hR : Nat.card {x : F // x ^ p ^ (kL * Module.finrank K L ^ J) = x} =
+      p ^ (kL * Module.finrank K L ^ J))
+    (hfaith : ∀ σ : Gal(F/K), (∀ x : L, σ (algebraMap L F x) = algebraMap L F x) →
+      (∀ x : F, x ^ p ^ (kL * Module.finrank K L ^ J) = x → σ x = x) → σ = 1)
+    (hunr : ∀ v : FinitePlace K, v.IsUnramifiedIn L → v.IsUnramifiedIn F)
+    (W : FinitePlace F) (hv : (W.comap K).IsUnramifiedIn L) :
+    AlgEquiv.restrictNormalHom L (W.frobenius K) = (W.comap L).frobenius K ∧
+    ((∀ ℓ ∈ (Module.finrank K L).primeFactors, ¬ ℓ ^ J ∣ k * (W.comap K).degree) →
+      (∃ c : ℕ, ∀ x : F, x ^ p ^ (kL * Module.finrank K L ^ J) = x →
+        W.frobenius K x = x ^ p ^ c) ∧
+      ∀ j : ℕ, (∀ x : F, x ^ p ^ (kL * Module.finrank K L ^ J) = x →
+        (W.frobenius K ^ j) x = x) → W.frobenius K ^ j = 1) := by
+  have : IsGalois L F := IsGalois.tower_top_of_isGalois K L F
+  have : CharP F p := charP_of_injective_algebraMap (algebraMap K F).injective p
+  set G₀ := Module.finrank K L
+  have hG₀ : 0 < G₀ := Module.finrank_pos
+  set M := kL * G₀ ^ J
+  have hM : 0 < M := by positivity
+  set res : Gal(F/K) →* Gal(L/K) := AlgEquiv.restrictNormalHom L
+  have hvF := hunr _ hv
+  set c := k * (W.comap K).degree
+  have hc (x : F) (hx : x ^ p ^ M = x) : W.frobenius K x = x ^ p ^ c := by
+    rw [FinitePlace.frobenius_apply_of_pow_pow_eq_self K p W hvF hM hx,
+      FinitePlace.natCard_residueField_eq_pow_degree K p, hk, ← pow_mul]
+  have hres : res (W.frobenius K) = (W.comap L).frobenius K :=
+    FinitePlace.restrictNormalHom_frobenius K W hvF hv
+  have hcj (j : ℕ) (x : F) (hx : x ^ p ^ M = x) : (W.frobenius K ^ j) x = x ^ p ^ (c * j) := by
+    induction j generalizing x with
+    | zero => simp
+    | succ j ih =>
+      have hx' : (x ^ p ^ c) ^ p ^ M = x ^ p ^ c := by rw [← pow_mul, mul_comm, pow_mul, hx]
+      rw [pow_succ, AlgEquiv.mul_apply, hc x hx, ih _ hx', ← pow_mul, ← pow_add, mul_add,
+        mul_one, add_comm]
+  refine ⟨hres, fun hB ↦ ⟨⟨c, hc⟩, fun j hj ↦ ?_⟩⟩
+  have hMcj : M ∣ c * j := (forall_pow_pow_eq_self_iff_dvd hM hR _).1 fun x hx ↦ by
+    rw [← hcj j x hx, hj x hx]
+  have hc0 : c ≠ 0 := Nat.mul_ne_zero hk0.ne' (FinitePlace.degree_pos K p _).ne'
+  have hG₀j : G₀ ∣ j := (Nat.dvd_div_gcd_of_forall_not_pow_dvd hG₀ hkL hJ hc0 hB).trans
+    ((Nat.dvd_mul_iff_div_gcd_dvd hM j).1 hMcj)
+  have hresj : res (W.frobenius K ^ j) = 1 := by
+    rw [map_pow]
+    refine orderOf_dvd_iff_pow_eq_one.1 ((orderOf_dvd_natCard _).trans ?_)
+    rw [IsGalois.card_aut_eq_finrank]
+    exact hG₀j
+  refine hfaith _ (fun x ↦ ?_) hj
+  have h1 := AlgEquiv.restrictNormal_commutes (W.frobenius K ^ j) L x
+  have h2 : (W.frobenius K ^ j).restrictNormal L = 1 := hresj
+  rw [h2, AlgEquiv.one_apply] at h1
+  exact h1.symm
+
 /-- **Čebotarev up to `ε`, from a constant-field twist.** Let `L / K` be a finite Galois extension
 of global function fields of characteristic `p`, `q_K = p ^ k`, `G₀ = [L : K]`, and `F ⊇ L` finite
 Galois over `K`, in which `X ^ (p ^ M) - X` has `p ^ M` roots `R` for `M = k_L G₀ ^ J`, with
@@ -1309,32 +1401,15 @@ theorem exists_forall_abs_tsum_frobenius_mem_sub_le (p : ℕ) [Fact p.Prime] [Ch
       ∀ j : ℕ, (∀ x : F, x ^ p ^ M = x → (h ^ j) x = x) → h ^ j = 1
   set Xall : Finset Gal(F/K) := Finset.univ.filter Good
   set XC : Finset Gal(F/K) := Finset.univ.filter fun h ↦ Good h ∧ res h ∈ C.carrier
-  have hRstab (γ : Gal(F/K)) (x : F) (hx : x ^ p ^ M = x) : (γ x) ^ p ^ M = γ x := by
-    rw [← map_pow, hx]
-  have hGoodConj (γ h : Gal(F/K)) (hh : Good h) : Good (γ * h * γ⁻¹) := by
-    obtain ⟨⟨c, hc⟩, hg⟩ := hh
-    refine ⟨⟨c, fun x hx ↦ ?_⟩, fun j hj ↦ ?_⟩
-    · rw [AlgEquiv.mul_apply, AlgEquiv.mul_apply, hc _ (hRstab γ⁻¹ x hx), map_pow,
-        ← AlgEquiv.mul_apply, mul_inv_cancel, AlgEquiv.one_apply]
-    · have hj' : h ^ j = 1 := hg j fun x hx ↦ by
-        have := hj (γ x) (hRstab γ x hx)
-        rw [conj_pow, AlgEquiv.mul_apply, AlgEquiv.mul_apply, ← AlgEquiv.mul_apply γ⁻¹ γ,
-          inv_mul_cancel, AlgEquiv.one_apply] at this
-        exact γ.injective this
-      rw [conj_pow, hj', mul_one, mul_inv_cancel]
-  have hCconj (γ h : Gal(F/K)) (hh : res h ∈ C.carrier) : res (γ * h * γ⁻¹) ∈ C.carrier := by
-    rw [ConjClasses.mem_carrier_iff_mk_eq] at hh ⊢
-    rw [← hh, ConjClasses.mk_eq_mk_iff_isConj, map_mul, map_mul, map_inv]
-    exact (isConj_iff.2 ⟨res γ, rfl⟩).symm
   have hT2C := isBigO_card_mul_tsum_frobenius_mem_sub p hM hR XC
     (fun γ σ hσ ↦ by
       rw [Finset.mem_filter] at hσ ⊢
-      exact ⟨Finset.mem_univ _, hGoodConj γ σ hσ.2.1, hCconj γ σ hσ.2.2⟩)
+      exact ⟨Finset.mem_univ _, good_conj p M γ σ hσ.2.1, resC_conj res C γ σ hσ.2.2⟩)
     (fun h hh ↦ (Finset.mem_filter.1 hh).2.1)
   have hT2all := isBigO_card_mul_tsum_frobenius_mem_sub p hM hR Xall
     (fun γ σ hσ ↦ by
       rw [Finset.mem_filter] at hσ ⊢
-      exact ⟨Finset.mem_univ _, hGoodConj γ σ hσ.2⟩)
+      exact ⟨Finset.mem_univ _, good_conj p M γ σ hσ.2⟩)
     (fun h hh ↦ (Finset.mem_filter.1 hh).2)
   obtain ⟨CB, hCB⟩ := exists_forall_tsum_pow_dvd_le (K := K) p hk0 (G₀ := G₀) (J := J)
   -- the Frobenius elements of `F`
@@ -1346,37 +1421,8 @@ theorem exists_forall_abs_tsum_frobenius_mem_sub_le (p : ℕ) [Fact p.Prime] [Ch
     rwa [hW] at this
   have hFrob (W : FinitePlace F) (hv : (W.comap K).IsUnramifiedIn L) :
       res (W.frobenius K) = (W.comap L).frobenius K ∧
-      ((∀ ℓ ∈ G₀.primeFactors, ¬ ℓ ^ J ∣ k * (W.comap K).degree) → Good (W.frobenius K)) := by
-    have hvF := hunr _ hv
-    set c := k * (W.comap K).degree
-    have hc (x : F) (hx : x ^ p ^ M = x) : W.frobenius K x = x ^ p ^ c := by
-      rw [FinitePlace.frobenius_apply_of_pow_pow_eq_self K p W hvF hM hx,
-        FinitePlace.natCard_residueField_eq_pow_degree K p, hk, ← pow_mul]
-    have hres : res (W.frobenius K) = (W.comap L).frobenius K :=
-      FinitePlace.restrictNormalHom_frobenius K W hvF hv
-    have hcj (j : ℕ) (x : F) (hx : x ^ p ^ M = x) : (W.frobenius K ^ j) x = x ^ p ^ (c * j) := by
-      induction j generalizing x with
-      | zero => simp
-      | succ j ih =>
-        have hx' : (x ^ p ^ c) ^ p ^ M = x ^ p ^ c := by rw [← pow_mul, mul_comm, pow_mul, hx]
-        rw [pow_succ, AlgEquiv.mul_apply, hc x hx, ih _ hx', ← pow_mul, ← pow_add, mul_add,
-          mul_one, add_comm]
-    refine ⟨hres, fun hB ↦ ⟨⟨c, hc⟩, fun j hj ↦ ?_⟩⟩
-    have hMcj : M ∣ c * j := (forall_pow_pow_eq_self_iff_dvd hM hR _).1 fun x hx ↦ by
-      rw [← hcj j x hx, hj x hx]
-    have hc0 : c ≠ 0 := Nat.mul_ne_zero hk0.ne' (FinitePlace.degree_pos K p _).ne'
-    have hG₀j : G₀ ∣ j := (Nat.dvd_div_gcd_of_forall_not_pow_dvd hG₀ hkL hJ hc0 hB).trans
-      ((Nat.dvd_mul_iff_div_gcd_dvd hM j).1 hMcj)
-    have hresj : res (W.frobenius K ^ j) = 1 := by
-      rw [map_pow]
-      refine orderOf_dvd_iff_pow_eq_one.1 ((orderOf_dvd_natCard _).trans ?_)
-      rw [IsGalois.card_aut_eq_finrank]
-      exact hG₀j
-    refine hfaith _ (fun x ↦ ?_) hj
-    have h1 := AlgEquiv.restrictNormal_commutes (W.frobenius K ^ j) L x
-    have h2 : (W.frobenius K ^ j).restrictNormal L = 1 := hresj
-    rw [h2, AlgEquiv.one_apply] at h1
-    exact h1.symm
+      ((∀ ℓ ∈ G₀.primeFactors, ¬ ℓ ^ J ∣ k * (W.comap K).degree) → Good (W.frobenius K)) :=
+    frobenius_res_and_good p hk hk0 hkL hJ hR hfaith hunr W hv
   -- the sets of places
   set SC : Set (FinitePlace K) := {v | v.IsUnramifiedIn L ∧
     ∃ w : FinitePlace L, w.comap K = v ∧ w.frobenius K ∈ C.carrier}
@@ -1579,7 +1625,7 @@ theorem exists_forall_abs_tsum_frobenius_mem_conjClass_sub_le (p : ℕ) [Fact p.
   have hfaith : ∀ σ : Gal(F/K), (∀ x : L, σ (algebraMap L F x) = algebraMap L F x) →
       (∀ x : F, x ^ p ^ (kL * Module.finrank K L ^ J) = x → σ x = x) → σ = 1 := by
     intro σ hL hσR
-    let τ : Gal(F/L) := AlgEquiv.ofRingEquiv (f := σ.toRingEquiv) hL
+    let τ : Gal(F/L) := AlgEquiv.ofCommutes σ.toRingEquiv hL
     have hτ : τ = 1 := FunctionField.algEquiv_ext_constantFieldExtension L p hN fun x hx ↦ by
       rw [hqN] at hx
       exact hσR x hx

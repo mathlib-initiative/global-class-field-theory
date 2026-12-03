@@ -65667,6 +65667,99 @@ the listed sorry — honest and useful (the FF zeta theory is reusable), but the
 
 **Where the difficulty lies (actionable).** Nothing is sorried; the frontier is closed. (1) *Retire the CFT_clean exposure of the FF analytic chapter* — ONE door, F. K. Schmidt's `exists_divisorDegree_eq` (`Analytic/EffectiveDivisors.lean`, via `eq_one_of_forall_dvd_degree`); the analytic proof above needs the effective-divisor count and the rationality of `Z` on the degree subgroup `dℤ` FIRST (today `exists_forall_natCard_nonneg_divisorDegree_eq` may itself lean on `exists_divisorDegree_eq` — check the circularity before starting: the count must be organised over `n ∈ dℤ`, and `Z_K(t) = G(t^d)` with `Z_{K_d}(u) = G(u)^d` compared at the pole); owner: a follow-up task of the analytic chapter, optional, no deliverable depends on it; payoff: the 183 inherited sites vanish from `Analytic/` and the FF Čebotarev becomes Mathlib + local-cft. (2) *The S105 cut* — three of the fifteen helpers are the `1 − w` twins of Mathlib's `norm_log_one_add_half_le_self` / `norm_log_one_add_sub_self_le` / `mem_slitPlane_of_norm_lt_one` (inline or state as twins), `IsPrimitiveRoot.sum_range_pow_pow_eq_ite` generalises `geom_sum_eq_zero` (place it beside it), `MonoidHom.card_filter_mem_mul_card` is `card_fiber_eq_of_mem_range` summed over `Y` (say so in the PR); the `𝓝[>] 1` bookkeeping lemmas generalise to any filter `l` with `Tendsto X l atTop` — generalise before the PR; owner: the S105 cut (M89). (3) *Retire the `import all`* — unchanged (S100(a) in Mathlib, then the bump); the FF chapter adds no use. (4) *The three ready-for-`\leanok` nodes* — the operator's sweep; after it the dag check will report 0 to-prove nodes. (5) *Cosmetics for the next touch of these modules* — `natCard_residueField_eq_pow_inertiaDeg` is cited in `thm:ff-place-fibres`'s statement text but anchored under `thm:frobenius-functoriality` (add it to the former's `\lean{}` or drop the sentence); `restrictScalars_frobenius` takes `[IsGalois E L]` as an instance argument that `IsGalois.tower_top_of_isGalois` derives (drop it, as the `#lint` fix did for `[FiniteDimensional K E]`); the two redundant `open scoped Pointwise in` lines in the Bauer region of `Analytic/Chebotarev.lean` (gcft-359's note) are still there.
 
+### 2026-12-03 — toolchain + Mathlib bump (operator): Lean `v4.36.0` → `v4.37.0-rc1`, Mathlib `6c9a0a07` → `b87ed347`; `cft` `79ff3682` → `cf9c176e`, `localClassFieldTheory` `06df5981` → `2f9e9fa2`
+
+**Scope.** Operator bump, not a review — Edison 2026-12-02/03: "bump CFT_clean, lcft and gcft to the last
+commit of v4.37.rc1", the three repos staged `cft` → `lcft` → `gcft` and each pushed before the next was
+updated. This is the invasive one (a toolchain step, not a within-`v4.36.0` pin move) and it deviates from
+the standing default ("stay `v4.36.0`; bump when `v4.37.0` is stable") — done because Edison asked for rc1
+explicitly, to surface breakage early; expect the pin to move again at `v4.37.0` stable. The frozen target
+(one SHA for all three): toolchain `leanprover/lean4:v4.37.0-rc1`; Mathlib
+`b87ed347d44f50490f192d846ee639f90941fbac` (master @ 2026-12-01, the last commit still on the `v4.37.0-rc1`
+toolchain). `lean-toolchain` → rc1; `lake update cft localClassFieldTheory` pulls the two dependencies' new
+`main` (which agree transitively on `b87ed347`), the manifest's transitive URLs kept in the
+`ssh://git@github.com/` / SCP form Lake sees (Part II: the shared-closure `.git/config` race); `lake exe
+cache get` for the rc1 Mathlib oleans, no Mathlib build from source. `scripts/.dependency-pins`, the README
+pin table and the `dashboard/SUMMARY.md` Dependencies block follow the manifest. The two dependency bumps are
+their own operator entries in their own ledgers (`cft` `main` @ `cf9c176e`, `local-cft` `main` @ `2f9e9fa2`).
+
+**Breakage fixed (25 own modules, all genuine — no `set_option linter.* false`, `@[nolint]`,
+`@[allow_numeric_proj]`, no theorem/def/lemma statement or signature rewritten).** By kind:
+- *Module-system import transitivity* (v4.37: plain `import` is non-transitive, only `public import`
+  re-exports; an "unknown constant" on a decl that still exists = a missing *direct* import). Direct imports
+  added: `FunctionField/DegreeSurjective.lean` and `Reciprocity/Existence.lean`
+  (`import Mathlib.Algebra.Group.Int.TypeTags` — `Int.ofAdd_mul`, proof-body use → plain `import`);
+  `InvariantMap/CyclotomicSplitting.lean` (`public import Mathlib.Data.ZMod.Units` — `ZMod.unitsMap` in a
+  statement → `public import`); plus the import adjustments in `Analytic/Chebotarev.lean` and
+  `SecondInequality/LocalIndices.lean`.
+- *`AlgEquiv` refactor* (the `commutes'` field is gone, `map_smul'` is the new field;
+  `AlgEquiv.ofRingEquiv (f := …) …` → positional `AlgEquiv.ofCommutes (ringEquiv) (commutes)`):
+  `InvariantMap/Basic.lean` (`ofRingEquiv` → `ofCommutes`), `Cohomology/H1Trivial.lean` (`map_smul'`).
+- *`maxPowDividing` redefinition* (now `v.asIdeal ^ multiplicity v.asIdeal I`, was `Associates.count`):
+  `IdealTheoretic/CongruenceSubgroup.lean` bridges through `Ideal.count_associates_factors_eq_multiplicity`;
+  the statement of `mem_iff_forall_intValuation_le` is unchanged.
+- *Mathlib API renames*: `SecondInequality/Chevalley.lean` (`exists_mem_notMem_of_lt`),
+  `Galois/DecompositionGroup.lean` (`ramificationIdx'`), `Galois/PlacesOver.lean`.
+- *Now-duplicate lemma removed* — Mathlib v4.37 added `IsDedekindDomain.HeightOneSpectrum.adicAbv_apply`;
+  `Foundations/WeakApproximation.lean`'s local copy (an `rfl`) is deleted, its two uses now resolve to
+  Mathlib's, and the module docstring plus the `thm:weak-approximation` `\lean{}` list in
+  `blueprint/src/content.tex` drop the name (its siblings `adicAbv_le_one_iff`, `isNontrivial_adicAbv`,
+  `continuous_algebraMap_comp_ofAbs` stay ours).
+- *Genuinely-unused instance dropped* — `Analytic/Chebotarev.lean`'s `isArithFrobAt_restrictScalars_iff`
+  gets `omit [NumberField K] in` (the exported type is `{K} [Field K]` only; `NumberField K` is genuinely
+  unused — faithful hygiene, callers unaffected, the same move Edison approved for `local-cft/0002` on
+  2026-11-23).
+- *Tactic restructure* (same statement, a fragile rewrite made robust to the API shift):
+  `Reciprocity/ArtinMap.lean` (`denseRange_artinMap`: `Function.comp_def` rewrite → explicit `funext` +
+  `hs.range_comp`).
+- *`linter.style.longDeclaration` (200-code-line limit, cannot be gamed; fix = genuine extraction)*: four
+  over-long decls split into `private theorem` helpers placed before the main decl, which delegates —
+  `IdeleCohomology/SIdelesCohomology.lean` (`localComponent_cor_term`),
+  `Analytic/FunctionFieldChebotarev.lean` (`good_conj`, `resC_conj`, `frobenius_res_and_good`),
+  `InvariantMap/Reciprocity.lean` (`Rat.units_eq_sign_mul_pos`, `inv_eq_zero_aux_psi_props`,
+  `inv_eq_zero_aux_sigma`). These three modules are the longDeclaration-extraction source of the +18 project
+  decls in the axiom sweep (4131 → 4149).
+- *Remaining adaptations* (deprecation renames / coe adjustments / import-site touches, no statement
+  changed): `Foundations/{AdeleRing,IdeleNorm,Place,SUnits}.lean`, `Archimedean/InvariantMap.lean`,
+  `IdeleCohomology/BaseChange.lean`, `Analytic/{FundamentalConeCount,FundamentalConeCountError}.lean`,
+  `SecondInequality/ArtinSchreierSymbol.lean`.
+
+**Gate.** `bash scripts/global-cft-gate.sh` → **`GLOBAL-CFT GATE PASS`** on the bumped tree
+(`/tmp/bump-437/gate-dryrun.log`): `Build completed successfully (11425 jobs)`, 0 `error:`; census **0 ≤ 0**;
+dashboard fresh, census agrees (0); aggregator complete; `AXIOM SWEEP PASS — 4149 project decls scanned,
+**0 use sorryAx**` (= gcft-361's 4131 + the 18 longDeclaration helpers); blueprint anchoring OK; naming lint
+OK; **own-module warnings 0**, 0 `declaration uses sorry` notices (every `warning:` in the build log is a
+dependency's — `CFT/…`, `LocalClassFieldTheory/…`, `.lake/packages/…`); `debt tracking OK: 0 strict site(s)`;
+pins `cft=cf9c176 localClassFieldTheory=2f9e9fa mathlib=b87ed34`.
+
+**Frontier.** 0 → **0** sorries (the bump proves nothing and sorries nothing; the frontier stayed closed per
+gcft-361); 75 modules.
+
+**Debt.** strict **0 → 0**, `respectTransparency` **0/0** (no own marker added or moved). The dependencies'
+own headline figures moved with THEIR bumps, recorded in the `Dependencies` block of `dashboard/SUMMARY.md`
+at the new pins: **CFT_clean 792 → 808 strict / 431 → 433 `respectTransparency`** (its own v4.37 debt, not
+gcft's), **local-cft 0 / 0** (unchanged). Inherited exposure into the headline closures is re-measured by the
+next content review at the new pins. Dependency-owned warnings at the new pins — e.g. `local-cft`
+`Foundations/Basic.lean`'s two `ramificationIdx'_*` deprecation notices — are in `local-cft`'s ledger,
+outside this gate's `WARN_RE`.
+
+**Mirror.** `dashboard/SUMMARY.md` regenerated on the bumped tree (deterministic; the only diff is the
+Dependencies block — new pins, CFT_clean 792/431 → 808/433); the "Last synced" review paragraph is the last
+review's (the next review re-syncs it).
+
+**Lessons.** (i) The three repos bump in dependency order (`cft` → `lcft` → `gcft`) and each is pushed before
+the next is updated, so `lake update` downstream always pulls an already-green, already-pushed pin — a
+single-builder, staged bump: no swarm to drain, no live worktree to propagate the manifest into. (ii) v4.37's
+non-transitive `import` is the dominant source of breakage: an "unknown constant" on a decl that plainly
+still exists is a *missing direct import*, not a Mathlib removal — plain `import` when the constant is used
+only in proof bodies, `public import` when it appears in a statement/signature. (iii) A resolving decl name
+does not prove the local decl still exists: `adicAbv_apply` still resolved after the bump because Mathlib had
+*added* its own copy while our local duplicate had to go — remove the duplicate, let the name resolve
+upstream, and keep the blueprint `\lean{}` list in step. (iv) `lake env lean <file>` does NOT apply the
+lakefile's `leanOptions`, so a bare run is blind to the style linters (`longDeclaration`, `numericProjections`);
+use `-Dweak.linter.style.longDeclaration=true` (the `weak.` prefix is required for a library-registered
+option) or the full `lake build` as the arbiter.
+
 # Part IV — Mathlib TODOs
 
 *The Mathlib changes this repo wants: the exact change, where it goes, what it retires here. Curate — update an

@@ -177,7 +177,7 @@ theorem Algebra.algebraMap_norm_eq_prod_of_isComplement {K K' L : Type*} [Field 
       have : σ.val (algebraMap K' L y) = τ.val (algebraMap K' L y) :=
         (algebraMap L E).injective (by rw [← hφ σ y, ← hφ τ y, h])
       rw [AlgEquiv.mul_apply, ← this, ← AlgEquiv.mul_apply, inv_mul_cancel, AlgEquiv.one_apply]
-    let ρ : Gal(L/K') := { (σ.val⁻¹ * τ.val).toRingEquiv with commutes' := hfix }
+    let ρ : Gal(L/K') := AlgEquiv.ofCommutes (σ.val⁻¹ * τ.val).toRingEquiv hfix
     have hρ : AlgEquiv.restrictScalarsHom K ρ = σ.val⁻¹ * τ.val := AlgEquiv.ext fun _ => rfl
     have := hT.1 (a₁ := (⟨σ.val, σ.property⟩, ⟨_, ρ, hρ⟩))
       (a₂ := (⟨τ.val, τ.property⟩, 1)) (by simp)

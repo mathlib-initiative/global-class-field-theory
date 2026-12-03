@@ -916,49 +916,58 @@ def adeleRingEquiv [Finite Fq] :
     IsGlobalField.AdeleRing K ≃A[K]
       FiniteAdeleRing (ringOfIntegers Fq K) K ×
         ((w : FunctionField.InfinitePlace Fq K) → w.adicCompletion K) where
-  toFun x := (⟨fun v => (v.adicCompletionRingEquiv K).symm (x (Sum.inl (v.toFinitePlace K))),
-      ((Sum.inl_injective.comp (HeightOneSpectrum.toFinitePlace_injective K)).tendsto_cofinite
-        |>.eventually x.property).mono fun v hv =>
-        (HeightOneSpectrum.adicCompletionRingEquiv_symm_mem_adicCompletionIntegers_iff K v).2 hv⟩,
-    fun w => (w.adicCompletionRingEquiv K).symm (x (Sum.inl (w.toFinitePlace K))))
-  invFun y := ⟨Equiv.piCongrLeft IsGlobalField.Place.completion (placeEquiv Fq K)
-      (Sum.rec (motive := fun i => IsGlobalField.Place.completion (placeEquiv Fq K i))
-        (fun v => v.adicCompletionRingEquiv K (y.1 v))
-        (fun w => w.adicCompletionRingEquiv K (y.2 w))), by
-      rw [Filter.eventually_cofinite]
-      refine (((Filter.eventually_cofinite.1 y.1.property).image
-        fun v => placeEquiv Fq K (.inl v)).union
-        (Set.finite_range fun w => placeEquiv Fq K (.inr w))).subset fun p hp => ?_
-      obtain ⟨i, rfl⟩ := (placeEquiv Fq K).surjective p
-      rcases i with v | w
-      · refine Or.inl ⟨v, fun h => hp ?_, rfl⟩
-        exact (congrArg (· ∈ IsGlobalField.Place.integers (placeEquiv Fq K (.inl v)))
-          (Equiv.piCongrLeft_apply_apply IsGlobalField.Place.completion (placeEquiv Fq K) _
-            (.inl v))).mpr ((HeightOneSpectrum.adicCompletionRingEquiv_mem_integers_iff K v).2 h)
-      · exact Or.inr ⟨w, rfl⟩⟩
-  left_inv x := Subtype.ext <| _root_.funext fun p => by
-    obtain ⟨i, rfl⟩ := (placeEquiv Fq K).surjective p
-    refine (Equiv.piCongrLeft_apply_apply _ _ _ i).trans ?_
-    rcases i with v | w
-    · exact (v.adicCompletionRingEquiv K).apply_symm_apply _
-    · exact (w.adicCompletionRingEquiv K).apply_symm_apply _
-  right_inv y := by
-    refine Prod.ext (FiniteAdeleRing.ext K fun v => ?_) (_root_.funext fun w => ?_)
-    · exact (congrArg (v.adicCompletionRingEquiv K).symm
-        (Equiv.piCongrLeft_apply_apply _ (placeEquiv Fq K) _ (.inl v))).trans
-        ((v.adicCompletionRingEquiv K).symm_apply_apply _)
-    · exact (congrArg (w.adicCompletionRingEquiv K).symm
-        (Equiv.piCongrLeft_apply_apply _ (placeEquiv Fq K) _ (.inr w))).trans
-        ((w.adicCompletionRingEquiv K).symm_apply_apply _)
-  map_mul' x y := Prod.ext
-    (FiniteAdeleRing.ext K fun v => map_mul (v.adicCompletionRingEquiv K).symm _ _)
-    (_root_.funext fun w => map_mul (w.adicCompletionRingEquiv K).symm _ _)
-  map_add' x y := Prod.ext
-    (FiniteAdeleRing.ext K fun v => map_add (v.adicCompletionRingEquiv K).symm _ _)
-    (_root_.funext fun w => map_add (w.adicCompletionRingEquiv K).symm _ _)
-  commutes' k := Prod.ext
-    (FiniteAdeleRing.ext K fun v => AlgHomClass.commutes (v.adicCompletionRingEquiv K).symm k)
-    (_root_.funext fun w => AlgHomClass.commutes (w.adicCompletionRingEquiv K).symm k)
+  -- v4.37.0-rc1: `AlgEquiv` dropped `commutes'` (now derived) for a primitive `map_smul'`. Build
+  -- `toAlgEquiv` from the component-wise ring equivalence via `AlgEquiv.ofCommutes` (the old
+  -- `ofRingEquiv`), reusing the algebra-map compatibility proof; Mathlib derives `map_smul'`.
+  -- (Proving `map_smul'` by hand here makes the structure elaboration time out.)
+  toAlgEquiv := AlgEquiv.ofCommutes
+    { toFun := fun x =>
+        (⟨fun v => (v.adicCompletionRingEquiv K).symm (x (Sum.inl (v.toFinitePlace K))),
+          ((Sum.inl_injective.comp (HeightOneSpectrum.toFinitePlace_injective K)).tendsto_cofinite
+            |>.eventually x.property).mono fun v hv =>
+            (HeightOneSpectrum.adicCompletionRingEquiv_symm_mem_adicCompletionIntegers_iff K v).2
+              hv⟩,
+        fun w => (w.adicCompletionRingEquiv K).symm (x (Sum.inl (w.toFinitePlace K))))
+      invFun := fun y =>
+        ⟨Equiv.piCongrLeft IsGlobalField.Place.completion (placeEquiv Fq K)
+          (Sum.rec (motive := fun i => IsGlobalField.Place.completion (placeEquiv Fq K i))
+            (fun v => v.adicCompletionRingEquiv K (y.1 v))
+            (fun w => w.adicCompletionRingEquiv K (y.2 w))), by
+          rw [Filter.eventually_cofinite]
+          refine (((Filter.eventually_cofinite.1 y.1.property).image
+            fun v => placeEquiv Fq K (.inl v)).union
+            (Set.finite_range fun w => placeEquiv Fq K (.inr w))).subset fun p hp => ?_
+          obtain ⟨i, rfl⟩ := (placeEquiv Fq K).surjective p
+          rcases i with v | w
+          · refine Or.inl ⟨v, fun h => hp ?_, rfl⟩
+            exact (congrArg (· ∈ IsGlobalField.Place.integers (placeEquiv Fq K (.inl v)))
+              (Equiv.piCongrLeft_apply_apply IsGlobalField.Place.completion (placeEquiv Fq K) _
+                (.inl v))).mpr
+                  ((HeightOneSpectrum.adicCompletionRingEquiv_mem_integers_iff K v).2 h)
+          · exact Or.inr ⟨w, rfl⟩⟩
+      left_inv := fun x => Subtype.ext <| _root_.funext fun p => by
+        obtain ⟨i, rfl⟩ := (placeEquiv Fq K).surjective p
+        refine (Equiv.piCongrLeft_apply_apply _ _ _ i).trans ?_
+        rcases i with v | w
+        · exact (v.adicCompletionRingEquiv K).apply_symm_apply _
+        · exact (w.adicCompletionRingEquiv K).apply_symm_apply _
+      right_inv := fun y => by
+        refine Prod.ext (FiniteAdeleRing.ext K fun v => ?_) (_root_.funext fun w => ?_)
+        · exact (congrArg (v.adicCompletionRingEquiv K).symm
+            (Equiv.piCongrLeft_apply_apply _ (placeEquiv Fq K) _ (.inl v))).trans
+            ((v.adicCompletionRingEquiv K).symm_apply_apply _)
+        · exact (congrArg (w.adicCompletionRingEquiv K).symm
+            (Equiv.piCongrLeft_apply_apply _ (placeEquiv Fq K) _ (.inr w))).trans
+            ((w.adicCompletionRingEquiv K).symm_apply_apply _)
+      map_mul' := fun x y => Prod.ext
+        (FiniteAdeleRing.ext K fun v => map_mul (v.adicCompletionRingEquiv K).symm _ _)
+        (_root_.funext fun w => map_mul (w.adicCompletionRingEquiv K).symm _ _)
+      map_add' := fun x y => Prod.ext
+        (FiniteAdeleRing.ext K fun v => map_add (v.adicCompletionRingEquiv K).symm _ _)
+        (_root_.funext fun w => map_add (w.adicCompletionRingEquiv K).symm _ _) }
+    (fun k => Prod.ext
+      (FiniteAdeleRing.ext K fun v => AlgHomClass.commutes (v.adicCompletionRingEquiv K).symm k)
+      (_root_.funext fun w => AlgHomClass.commutes (w.adicCompletionRingEquiv K).symm k))
   continuous_toFun := by
     refine .prodMk ?_ (continuous_pi fun w => (w.adicCompletionRingEquiv K).symm.continuous.comp
       (RestrictedProduct.continuous_eval _))

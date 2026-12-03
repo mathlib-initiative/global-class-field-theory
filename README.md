@@ -50,10 +50,10 @@ lake build           # compiles CFT_clean and local-class-field-theory from sour
 bash scripts/global-cft-gate.sh
 ```
 
-- Toolchain: `leanprover/lean4:v4.36.0`
-- CFT_clean: `79ff3682002c2e8a5af3d399d23bbfef71361397` (`main`, 2026-11-23: PRs #62–#65 from this repo's proposals)
-- local-class-field-theory: `06df5981f6ba640f3faa05f481846cdcd1838f05` (`main`, 2026-11-23: PRs #2–#4 from this repo's proposals)
-- Mathlib: `6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9` (master 2026-11-19, the last `v4.36.0`-toolchain commit)
+- Toolchain: `leanprover/lean4:v4.37.0-rc1`
+- CFT_clean: `cf9c176ef394422a155aa9c4930c065e0feedce3` (`main`, 2026-12-02: bump to Lean/Mathlib v4.37.0-rc1)
+- local-class-field-theory: `2f9e9fa2b73639cb2ec7d68d085295aa9823ee81` (`main`, 2026-12-03: bump to Lean/Mathlib v4.37.0-rc1)
+- Mathlib: `b87ed347d44f50490f192d846ee639f90941fbac` (master 2026-12-01, the last `v4.37.0-rc1`-toolchain commit)
 
 The pins are mirrored in `scripts/.dependency-pins`; the gate refuses a tree whose manifest disagrees with it.
 

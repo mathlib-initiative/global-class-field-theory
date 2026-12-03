@@ -7,6 +7,7 @@ module
 
 public import GlobalClassFieldTheory.FirstInequality.Basic
 public import GlobalClassFieldTheory.FunctionField.ConstantFieldExtension
+import Mathlib.Algebra.Group.Int.TypeTags
 
 /-!
 # The degree of idèles is surjective (F. K. Schmidt)

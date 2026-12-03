@@ -657,15 +657,19 @@ theorem ramificationIdx_maximalIdeal_integer_eq (hu : Function.Surjective u) {E 
     intro h0
     rw [h0, Ideal.mem_bot] at hϖm
     exact WithZero.exp_ne_zero (hϖ.symm.trans (by rw [hϖm]; simp))
-  rw [← Ideal.ramificationIdx'_eq_ramificationIdx 𝓂[F] 𝓂[E] hbot]
-  refine Ideal.ramificationIdx'_spec ?_ fun hle ↦ ?_
+  have hmapbot : (𝓂[F]).map (algebraMap 𝒪[F] 𝒪[E]) ≠ ⊥ := fun hb ↦
+    hbot ((Ideal.map_eq_bot_iff_of_injective
+      (FaithfulSMul.algebraMap_injective 𝒪[F] 𝒪[E])).1 hb)
+  rw [Ideal.IsDedekindDomain.ramificationIdx_eq_multiplicity 𝓂[F] 𝓂[E] hmapbot]
+  refine multiplicity_eq_of_dvd_of_not_dvd (Ideal.dvd_iff_le.2 ?_) fun hdvd ↦ ?_
   · rw [Ideal.map_le_iff_le_comap]
     intro x hx
     rw [Ideal.mem_comap, mem_maximalIdeal_pow_iff huE, Valuation.HasExtension.val_algebraMap, h]
     have hx := (mem_maximalIdeal_pow_iff hu (n := 1)).1 (by simpa using hx)
     calc u x ^ n ≤ WithZero.exp (-1) ^ n := pow_le_pow_left₀ zero_le (by simpa using hx) n
       _ = WithZero.exp (-(n : ℤ)) := by rw [← WithZero.exp_nsmul, nsmul_eq_mul, mul_neg, mul_one]
-  · have := hle (Ideal.mem_map_of_mem _ hϖm)
+  · have hle := Ideal.dvd_iff_le.1 hdvd
+    have := hle (Ideal.mem_map_of_mem _ hϖm)
     rw [mem_maximalIdeal_pow_iff huE, Valuation.HasExtension.val_algebraMap, h, hϖ,
       ← WithZero.exp_nsmul, WithZero.exp_le_exp, nsmul_eq_mul, mul_neg, mul_one, neg_le_neg_iff,
       Nat.cast_le] at this
@@ -1297,8 +1301,8 @@ def extendDecompositionGroup (w : InfinitePlace L) :
     letI := AbsoluteValue.Completion.algebraOfLiesOver (w.comap (algebraMap K L)).val w.val
     MulAction.stabilizer Gal(L/K) w →* Gal(w.Completion/(w.comap (algebraMap K L)).Completion) :=
   letI := AbsoluteValue.Completion.algebraOfLiesOver (w.comap (algebraMap K L)).val w.val
-  { toFun σ := AlgEquiv.ofRingEquiv
-      (f := AbsoluteValue.Completion.congr (σ : Gal(L/K)).toRingEquiv
+  { toFun σ := AlgEquiv.ofCommutes
+      (AbsoluteValue.Completion.congr (σ : Gal(L/K)).toRingEquiv
         (apply_eq_of_mem_stabilizer σ.property)) fun x ↦ by
       rw [AbsoluteValue.Completion.algebraMap_apply_of_liesOver]
       refine congrFun (AbsoluteValue.Completion.ext

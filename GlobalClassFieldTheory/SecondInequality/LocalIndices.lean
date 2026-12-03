@@ -5,6 +5,7 @@ Authors: Global Class Field Theory contributors
 -/
 module
 
+public import Mathlib.RingTheory.RootsOfUnity.Complex
 public import GlobalClassFieldTheory.Foundations.IdeleNorm
 public import GlobalClassFieldTheory.SecondInequality.KummerTheory
 public import LocalClassFieldTheory.Existence.Kummer

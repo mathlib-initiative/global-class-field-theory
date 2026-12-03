@@ -55,9 +55,9 @@ Pinned revisions from `lake-manifest.json` (pins are operator-owned; the gate's 
 
 | package | pinned rev | strict debt | respectTransparency | sorries |
 |---|---|---:|---:|---:|
-| cft | `79ff3682002c` | 792 | 431 | n/a |
-| localClassFieldTheory | `06df5981f6ba` | 0 | 0 | 0 |
-| mathlib | `6c9a0a07bbbc` | — | — | — |
+| cft | `cf9c176ef394` | 808 | 433 | n/a |
+| localClassFieldTheory | `2f9e9fa2b736` | 0 | 0 | 0 |
+| mathlib | `b87ed347d44f` | — | — | — |
 
 Open dependency-change proposals: 0
 

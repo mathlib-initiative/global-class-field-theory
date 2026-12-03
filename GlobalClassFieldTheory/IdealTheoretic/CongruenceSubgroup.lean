@@ -516,7 +516,12 @@ theorem mem_iff_forall_intValuation_le {I : Ideal R} (hI : I ≠ ⊥) (z : R) :
       WithZero.exp (-((Associates.mk v.asIdeal).count (Associates.mk I).factors : ℤ)) := by
   conv_lhs => rw [← Ideal.iInf_maxPowDividing_eq hI]
   rw [Submodule.mem_iInf]
-  exact forall_congr' fun v ↦ (HeightOneSpectrum.intValuation_le_pow_iff_mem v z _).symm
+  refine forall_congr' fun v ↦ ?_
+  -- v4.37: `maxPowDividing I` is now defined as `v.asIdeal ^ multiplicity v.asIdeal I`; bridge the
+  -- statement's `Associates.count` exponent to `multiplicity` so `intValuation_le_pow_iff_mem`'s
+  -- exponent unifies on both sides of the iff.
+  rw [Ideal.count_associates_factors_eq_multiplicity]
+  exact (HeightOneSpectrum.intValuation_le_pow_iff_mem v z (multiplicity v.asIdeal I)).symm
 
 end IsDedekindDomain
 

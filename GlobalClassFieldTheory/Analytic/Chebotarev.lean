@@ -323,6 +323,7 @@ theorem arithFrobAt_eq_of_isArithFrobAt (L : Type) [Field L] [NumberField L] [Al
     ((IsArithFrobAt.arithFrobAt (𝓞 K) Gal(L/K) Q.asIdeal).eq_of_isUnramifiedAt hτ
       Q.asIdeal.primeCompl_le_nonZeroDivisors)
 
+omit [NumberField K] in
 /-- **Frobenius elements in a tower.** For number fields `K ⊆ M ⊆ L` with `L / K` Galois, a prime
 `𝔓` of `𝓞 L` with `N(𝔓 ∩ 𝓞 M) = N(𝔓 ∩ 𝓞 K)` and `τ ∈ Gal(L/M)`: `τ` is a Frobenius at `𝔓` over `M`
 iff it is one over `K` (the two congruences `τ x ≡ x ^ N(𝔓 ∩ 𝓞 M)` and `τ x ≡ x ^ N(𝔓 ∩ 𝓞 K)` mod

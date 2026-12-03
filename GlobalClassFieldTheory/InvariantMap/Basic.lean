@@ -314,8 +314,8 @@ theorem injective_galoisMap_two_and_range_eq_ker [IsGlobalField K] [IsGlobalFiel
       simp only [j, MonoidHom.codRestrict_apply] at this
       rwa [groupCohomology.galoisRestrictHom_self_apply,
         groupCohomology.galoisRestrictHom_self_apply] at this
-    · refine ⟨AlgEquiv.ofRingEquiv (f := (τ : Gal(N/K)).toRingEquiv)
-        fun y => (hH _).1 τ.property y, ?_⟩
+    · refine ⟨AlgEquiv.ofCommutes (τ : Gal(N/K)).toRingEquiv
+        (fun y => (hH _).1 τ.property y), ?_⟩
       ext x
       exact groupCohomology.galoisRestrictHom_self_apply K L N _ x
   let ψ : Rep.res j (Rep.res H.subtype A) ⟶ galRep L N :=

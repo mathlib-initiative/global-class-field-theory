@@ -216,8 +216,8 @@ theorem tendsto_card_le_div_vadd_realOrthant (Λ : Submodule ℤ (mixedSpace K))
       refine Nat.card_congr ((toMixed K).toEquiv.subtypeEquiv fun x ↦ ?_).symm
       simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_preimage,
         Set.mem_vadd_set_iff_neg_vadd_mem, vadd_eq_add, Λ', ZLattice.coe_comap,
-        LinearEquiv.coe_toEquiv, ContinuousLinearEquiv.coe_toLinearEquiv, LinearEquiv.coe_coe,
-        map_add, map_neg, ContinuousLinearEquiv.apply_symm_apply]
+        LinearEquiv.coe_toEquiv, ContinuousLinearEquiv.coe_toLinearEquiv,
+        LinearEquiv.coe_toLinearMap, map_add, map_neg, ContinuousLinearEquiv.apply_symm_apply]
     · rw [hset, measureReal_def, measureReal_def, (volumePreserving_toMixed K).measure_preimage
         ((measurableSet_normLeOne K).inter (measurableSet_realOrthant ε)).nullMeasurableSet,
         ZLattice.covolume_comap _ _ _ (volumePreserving_toMixed K)]

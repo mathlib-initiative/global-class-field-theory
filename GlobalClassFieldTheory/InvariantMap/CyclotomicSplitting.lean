@@ -6,6 +6,7 @@ Authors: Global Class Field Theory contributors
 module
 
 public import GlobalClassFieldTheory.InvariantMap.SumLocal
+public import Mathlib.Data.ZMod.Units
 
 import GlobalClassFieldTheory.FunctionField.ConstantFieldExtension
 import Mathlib.FieldTheory.Galois.GaloisClosure

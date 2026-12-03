@@ -361,7 +361,7 @@ theorem IsGalois.exists_mulEquiv_quotient_subgroupOf {K L : Type*} [Field K] [Fi
       right_inv := fun _ => rfl
       map_mul' := fun _ _ => rfl
       map_add' := fun _ _ => rfl
-      commutes' := fun _ => rfl }
+      map_smul' := fun _ _ => rfl }
   -- `H/N ≃* Gal(L/L^H)/N' ≃* Gal(L^{N'}/L^H) ≃* Gal(L^N/L^H)`, restriction at each step
   exact ⟨IsGalois.of_algEquiv φ, (QuotientGroup.congr (N.subgroupOf H) N' eH rfl).trans
     ((IsGalois.normalAutEquivQuotient N').trans φ.autCongr), fun σ x =>

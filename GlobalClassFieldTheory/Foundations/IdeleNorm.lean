@@ -576,7 +576,12 @@ theorem finprod_toNNReal_valuation_algebraMap_eq_inv_absNorm {x : R} (hx : x ≠
     intro v hv
     simp only [map_pow, Nat.cast_pow, ← pow_zero (Ideal.absNorm v.asIdeal : ℝ≥0)] at hv
     refine (Associates.count_ne_zero_iff_dvd h_span_nezero (irreducible v)).1 fun h ↦ hv ?_
-    congr
+    -- v4.37.0-rc1: `maxPowDividing I = v.asIdeal ^ multiplicity v.asIdeal I` (was the
+    -- `Associates.count` factorization), so `congr` now leaves the exponent as `multiplicity`;
+    -- bridge it back to the `count` of `h` via `count_associates_factors_eq_multiplicity`.
+    congr 1
+    rw [← Ideal.count_associates_factors_eq_multiplicity]
+    exact h
   have h_prod : (Ideal.absNorm (∏ᶠ v : HeightOneSpectrum R, v.maxPowDividing (Ideal.span {x})) :
       ℝ≥0) = ∏ᶠ v : HeightOneSpectrum R,
         (Ideal.absNorm (v.maxPowDividing (Ideal.span {x})) : ℝ≥0) :=

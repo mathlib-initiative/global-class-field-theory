@@ -629,7 +629,7 @@ theorem MonoidHom.eq_of_ker_le_of_apply_eq {A G : Type*} [AddGroup A] [Group G] 
     rw [MonoidHom.mem_ker, ← toAdd_eq_zero, hsub ψ hψ, sub_eq_zero] at hψ0
     rw [hψ0, hc a₀, hc₀, one_mul, hd]
   · -- otherwise compare with `a + a₀`
-    obtain ⟨x₁, hx₁, hx₁'⟩ := IsConcreteLE.not_le_iff_exists.1 hk
+    obtain ⟨x₁, hx₁, hx₁'⟩ := not_le_iff_exists_mem_notMem.1 hk
     rw [MonoidHom.mem_ker] at hx₁ hx₁'
     have hne₁ : Multiplicative.toAdd (χ a x₁) ≠ 0 := fun h => hx₁' (toAdd_eq_zero.1 h)
     have hsum (y : G) := hc (a + a₀) y

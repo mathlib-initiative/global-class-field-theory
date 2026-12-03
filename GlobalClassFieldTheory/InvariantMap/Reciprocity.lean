@@ -2622,14 +2622,15 @@ theorem normResidueSymbol_eq_one_of_dvd_sub_one {q : ℕ} [hq : Fact q.Prime] (F
     refine Units.ext ?_
     rw [ZMod.coe_unitOfCoprime, Units.val_one, ← Int.cast_natCast (R := ZMod (q ^ 1)),
       ← sub_eq_zero, ← Int.cast_one, ← Int.cast_sub, ZMod.intCast_zmod_eq_zero_iff_dvd]
-    simpa using hA
+    simpa only [pow_one] using hA
   -- the local symbol at `q` is trivial: `A` is a local norm
   obtain ⟨u, hu⟩ := FinitePlace.exists_comap_eq (L := F) (𝔭.toFinitePlace ℚ)
   have hv : v₀ = Place.comap ℚ (Sum.inl u : Place F) := by rw [hv₀, ← hu]; rfl
   subst hv
   have h1 := (Place.localSymbol_eq_one_iff_mem_range_norm (Place.comap ℚ (Sum.inl u : Place F))
     rfl (Sum.inl u) (h := Place.liesOver_comap _) _).2
-    (mem_range_norm_of_dvd_sub_one 𝔭 h𝔭 (u.comap ℚ) hu u one_ne_zero A hA0 (by simpa using hA))
+    (mem_range_norm_of_dvd_sub_one 𝔭 h𝔭 (u.comap ℚ) hu u one_ne_zero A hA0
+      (by simpa only [pow_one] using hA))
   rw [hσ, map_one, map_one, one_mul, map_restrictGal_localSymbol_eq _ _ _ (Sum.inl u)
     (hw' := Place.liesOver_comap _)]
   exact (congrArg _ h1).trans (map_one _)
@@ -3489,6 +3490,81 @@ theorem mem_range_norm_of_map_restrictGal_localSymbol_eq_one {F : Type} [Field F
 
 end IsGlobalField.Place
 
+/-- Every rational unit is `±1` times a positive unit. (Not in NSW; standard.) -/
+private theorem Rat.units_eq_sign_mul_pos (a₀ : ℚˣ) :
+    ∃ ε c : ℚˣ, (ε = 1 ∨ ε = -1) ∧ 0 < (c : ℚ) ∧ a₀ = ε * c := by
+  rcases lt_or_gt_of_ne (Units.ne_zero a₀) with h | h
+  · exact ⟨-1, -a₀, Or.inr rfl, by rw [Units.val_neg]; linarith, by rw [neg_mul_neg, one_mul]⟩
+  · exact ⟨1, a₀, Or.inl rfl, h, (one_mul _).symm⟩
+
+/-- **Character properties of `ψ = χ ∘ res`** (helper for `thm:sum-inv-zero-rat`): `ψ` kills every
+`g` whose cyclotomic character is `±1` (`hψ0`), and conversely any `x` killed by `ψ` is `σ_g` for
+such a `g` (`hψ1`). Both follow from the naturality of `H¹(-,ℚ/ℤ) ≅ Hom(-,ℚ/ℤ)` along `res`. -/
+private theorem inv_eq_zero_aux_psi_props {k : ℕ} (F M : Type)
+    [Field F] [NumberField F] [IsCyclotomicExtension {2 ^ (k + 1)} ℚ F] [IsGalois ℚ F]
+    [Field M] [NumberField M] [Algebra M F] [IsScalarTower ℚ M F] [IsGalois ℚ M]
+    [IsCyclic Gal(M/ℚ)] [IsMulCommutative Gal(F/ℚ)]
+    (res : Gal(F/ℚ) →* Gal(M/ℚ)) (χ : groupCohomology (QZMod (G := Gal(M/ℚ))) 1)
+    (ψ : groupCohomology (QZMod (G := Gal(F/ℚ))) 1)
+    (hψdef : ψ = (hOneQZInduced res).hom χ)
+    (hχ : Function.Injective ((hOneQModZIsoHom Gal(M/ℚ)).hom.hom χ))
+    (hM : ∀ g : Gal(F/ℚ), res g = 1 ↔
+      (IsCyclotomicExtension.Rat.galEquivZMod (2 ^ (k + 1)) F g = 1 ∨
+        IsCyclotomicExtension.Rat.galEquivZMod (2 ^ (k + 1)) F g = -1)) :
+    (∀ (g : Gal(F/ℚ)), (IsCyclotomicExtension.Rat.galEquivZMod (2 ^ (k + 1)) F g = 1 ∨
+          IsCyclotomicExtension.Rat.galEquivZMod (2 ^ (k + 1)) F g = -1) →
+        (hOneQModZIsoHom Gal(F/ℚ)).hom.hom ψ (Additive.ofMul (Group.Abelianization.of g)) = 0) ∧
+      (∀ (x : Group.Abelianization Gal(F/ℚ)),
+          (hOneQModZIsoHom Gal(F/ℚ)).hom.hom ψ (Additive.ofMul x) = 0 →
+        ∃ g : Gal(F/ℚ), x = Group.Abelianization.of g ∧
+          (IsCyclotomicExtension.Rat.galEquivZMod (2 ^ (k + 1)) F g = 1 ∨
+            IsCyclotomicExtension.Rat.galEquivZMod (2 ^ (k + 1)) F g = -1)) := by
+  subst hψdef
+  have hψ (x : Group.Abelianization Gal(F/ℚ)) :
+      (hOneQModZIsoHom Gal(F/ℚ)).hom.hom ((hOneQZInduced res).hom χ) (Additive.ofMul x) =
+        (hOneQModZIsoHom Gal(M/ℚ)).hom.hom χ
+          (Additive.ofMul (Group.Abelianization.map res x)) :=
+    (congrArg (fun f ↦ f.hom χ (Additive.ofMul x)) (hOneQModZIsoHom_naturality res)).symm
+  refine ⟨fun g hg => ?_, fun x hx => ?_⟩
+  · rw [hψ, Group.Abelianization.map_of, (hM g).2 hg, map_one, ofMul_one, map_zero]
+  · obtain ⟨g, rfl⟩ : ∃ g, Group.Abelianization.of g = x := Quotient.exists_rep x
+    refine ⟨g, rfl, (hM g).1 ?_⟩
+    rw [hψ, Group.Abelianization.map_of] at hx
+    have h1 := hχ (hx.trans (map_zero _).symm)
+    exact Group.Abelianization.equivOfIsMulCommutative.injective
+      ((congrArg Additive.toMul h1).trans (map_one _).symm)
+
+/-- **`ψ(σ_n σ_d⁻¹) = 0`** (helper for `thm:sum-inv-zero-rat`): when `n ≡ ±d mod 2^{k+1}` the
+product `σ_n σ_d⁻¹` has cyclotomic character `±1`, so `ψ` kills it (via `hψ0`). -/
+private theorem inv_eq_zero_aux_sigma {k : ℕ} (F : Type)
+    [Field F] [NumberField F] [IsCyclotomicExtension {2 ^ (k + 1)} ℚ F] [IsGalois ℚ F]
+    (ψ : groupCohomology (QZMod (G := Gal(F/ℚ))) 1)
+    (hψ0 : ∀ (g : Gal(F/ℚ)), (IsCyclotomicExtension.Rat.galEquivZMod (2 ^ (k + 1)) F g = 1 ∨
+        IsCyclotomicExtension.Rat.galEquivZMod (2 ^ (k + 1)) F g = -1) →
+        (hOneQModZIsoHom Gal(F/ℚ)).hom.hom ψ (Additive.ofMul (Group.Abelianization.of g)) = 0)
+    {n d : ℕ} (hn : n.Coprime 2) (hd : d.Coprime 2)
+    (hnd : (2 : ℤ) ^ (k + 1) ∣ (n : ℤ) - d ∨ (2 : ℤ) ^ (k + 1) ∣ (n : ℤ) + d) :
+    (hOneQModZIsoHom Gal(F/ℚ)).hom.hom ψ (Additive.ofMul
+      (Group.Abelianization.of ((IsCyclotomicExtension.Rat.galEquivZMod (2 ^ (k + 1)) F).symm
+        (ZMod.unitOfCoprime n (Nat.Coprime.pow_right (k + 1) hn))) *
+      (Group.Abelianization.of ((IsCyclotomicExtension.Rat.galEquivZMod (2 ^ (k + 1)) F).symm
+        (ZMod.unitOfCoprime d (Nat.Coprime.pow_right (k + 1) hd))))⁻¹)) = 0 := by
+  rw [← map_inv, ← map_mul]
+  refine hψ0 _ ?_
+  rw [map_mul, map_inv, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply]
+  rcases hnd with h | h
+  · refine Or.inl (mul_inv_eq_one.2 (Units.ext ?_))
+    rw [ZMod.coe_unitOfCoprime, ZMod.coe_unitOfCoprime]
+    have h1 := (ZMod.intCast_eq_intCast_iff_dvd_sub (d : ℤ) (n : ℤ) (2 ^ (k + 1))).2
+      (by exact_mod_cast h)
+    exact_mod_cast h1.symm
+  · refine Or.inr (mul_inv_eq_iff_eq_mul.2 (Units.ext ?_))
+    rw [Units.val_mul, Units.val_neg, Units.val_one, neg_one_mul, ZMod.coe_unitOfCoprime,
+      ZMod.coe_unitOfCoprime, eq_neg_iff_add_eq_zero]
+    have h1 := (ZMod.intCast_zmod_eq_zero_iff_dvd ((n : ℤ) + d) (2 ^ (k + 1))).2
+      (by exact_mod_cast h)
+    exact_mod_cast h1
+
 open IsGlobalField in
 /-- **The reciprocity law for the real cyclic subfield of `ℚ(ζ_{2^{k+1}})`** (Step 2 for `ℓ = 2`
 of the route of gcft-267): for `M ⊆ F = ℚ(ζ_{2^{k+1}})`, `k ≥ 1`, cyclic over `ℚ` with
@@ -3541,27 +3617,8 @@ theorem Rat.inv_eq_zero_of_galoisRestrictHom_eq_one_iff {k : ℕ} (hk : 1 ≤ k)
       Additive.ofMul (Units.map (algebraMap ℚ M : ℚ →* M) a₀) :=
     Additive.toMul.injective (Units.ext hb.symm)
   -- the character `ψ = χ ∘ res` of `Gal(F/ℚ)`: `ker ψ = ⟨σ_{-1}⟩`
-  set ψ := (hOneQZInduced res).hom χ
-  have hψ (x : Group.Abelianization Gal(F/ℚ)) :
-      (hOneQModZIsoHom Gal(F/ℚ)).hom.hom ψ (Additive.ofMul x) =
-        (hOneQModZIsoHom Gal(M/ℚ)).hom.hom χ
-          (Additive.ofMul (Group.Abelianization.map res x)) :=
-    (congrArg (fun f ↦ f.hom χ (Additive.ofMul x)) (hOneQModZIsoHom_naturality res)).symm
-  have hψ0 (g : Gal(F/ℚ)) (hg : IsCyclotomicExtension.Rat.galEquivZMod (2 ^ (k + 1)) F g = 1 ∨
-      IsCyclotomicExtension.Rat.galEquivZMod (2 ^ (k + 1)) F g = -1) :
-      (hOneQModZIsoHom Gal(F/ℚ)).hom.hom ψ (Additive.ofMul (Group.Abelianization.of g)) = 0 := by
-    rw [hψ, Group.Abelianization.map_of, (hM g).2 hg, map_one, ofMul_one, map_zero]
-  have hψ1 (x : Group.Abelianization Gal(F/ℚ))
-      (hx : (hOneQModZIsoHom Gal(F/ℚ)).hom.hom ψ (Additive.ofMul x) = 0) :
-      ∃ g : Gal(F/ℚ), x = Group.Abelianization.of g ∧
-        (IsCyclotomicExtension.Rat.galEquivZMod (2 ^ (k + 1)) F g = 1 ∨
-          IsCyclotomicExtension.Rat.galEquivZMod (2 ^ (k + 1)) F g = -1) := by
-    obtain ⟨g, rfl⟩ : ∃ g, Group.Abelianization.of g = x := Quotient.exists_rep x
-    refine ⟨g, rfl, (hM g).1 ?_⟩
-    rw [hψ, Group.Abelianization.map_of] at hx
-    have h1 := hχ (hx.trans (map_zero _).symm)
-    exact Group.Abelianization.equivOfIsMulCommutative.injective
-      ((congrArg Additive.toMul h1).trans (map_one _).symm)
+  set ψ := (hOneQZInduced res).hom χ with hψdef
+  obtain ⟨hψ0, hψ1⟩ := inv_eq_zero_aux_psi_props F M res χ ψ hψdef hχ hM
   -- the inflation of `γ` to `F` is `a ∪ δψ`
   let aF : (Rep.ofAlgebraAutOnUnits ℚ F).ρ.invariants :=
     ⟨Additive.ofMul (Units.map (algebraMap ℚ F : ℚ →* F) a₀),
@@ -3593,18 +3650,15 @@ theorem Rat.inv_eq_zero_of_galoisRestrictHom_eq_one_iff {k : ℕ} (hk : 1 ≤ k)
       fun σ ↦ Additive.toMul.injective <| Units.ext <| σ.commutes _⟩
   set δ := (groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ m1) 2).hom
     ((hTwoZIsoHOneQModZ Gal(F/ℚ)).inv.hom ψ)
+  set fδ := ((groupCohomology.functor ℤ Gal(F/ℚ) 2).map (IdeleClassGroup.shortComplex ℚ F).f).hom δ
   have hlocδ (v : Place ℚ) : (hOneQModZIsoHom Gal(F/ℚ)).hom.hom ψ (Additive.ofMul
       (Group.Abelianization.map (Place.restrictGal v (Place.over F v))
         (Place.localSymbol v (Place.over F v) (IdeleGroup.component ℚ v
           (IdeleGroup.unitEmbedding ℚ (-1)))))) = E.symm (Place.inv v (Place.over F v)
-      ((IdeleGroup.localComponent ℚ F v (Place.over F v)).hom
-        (((groupCohomology.functor ℤ Gal(F/ℚ) 2).map (IdeleClassGroup.shortComplex ℚ F).f).hom
-          δ)) : QModZ) :=
+      ((IdeleGroup.localComponent ℚ F v (Place.over F v)).hom fδ) : QModZ) :=
     char_localSymbol_eq_inv_localComponent_units (-1) m1 rfl ψ v (Place.over F v)
   have hδv (v : Place ℚ) (hv : v ≠ v₀) : (Place.inv v (Place.over F v)
-      ((IdeleGroup.localComponent ℚ F v (Place.over F v)).hom
-        (((groupCohomology.functor ℤ Gal(F/ℚ) 2).map (IdeleClassGroup.shortComplex ℚ F).f).hom
-          δ)) : QModZ) = 0 := by
+      ((IdeleGroup.localComponent ℚ F v (Place.over F v)).hom fδ) : QModZ) = 0 := by
     have hloc := hlocδ v
     by_cases hvf : v.IsFinite
     · rw [IsCyclotomicExtension.Rat.map_restrictGal_localSymbol_neg_one_eq_one (r := k + 1) F 𝔭
@@ -3621,19 +3675,13 @@ theorem Rat.inv_eq_zero_of_galoisRestrictHom_eq_one_iff {k : ℕ} (hk : 1 ≤ k)
       Nat.totient_prime_pow_succ Nat.prime_two]
     simp
   have hδ2 : 2 ^ k • (Place.inv v₀ (Place.over F v₀)
-      ((IdeleGroup.localComponent ℚ F v₀ (Place.over F v₀)).hom
-        (((groupCohomology.functor ℤ Gal(F/ℚ) 2).map (IdeleClassGroup.shortComplex ℚ F).f).hom
-          δ)) : QModZ) = 0 := by
-    have h := finrank_nsmul_inv_localComponent ℚ F (((groupCohomology.functor ℤ Gal(F/ℚ) 2).map
-      (IdeleClassGroup.shortComplex ℚ F).f).hom δ) v₀
+      ((IdeleGroup.localComponent ℚ F v₀ (Place.over F v₀)).hom fδ) : QModZ) = 0 := by
+    have h := finrank_nsmul_inv_localComponent ℚ F fδ v₀
     rwa [hfin] at h
   have hδI := Rat.inv_eq_zero_of_forall_ne_eq_zero F 𝔭 h𝔭 v₀ hv₀ δ hδ2 hδv
   have hδ0 : (Place.inv v₀ (Place.over F v₀)
-      ((IdeleGroup.localComponent ℚ F v₀ (Place.over F v₀)).hom
-        (((groupCohomology.functor ℤ Gal(F/ℚ) 2).map (IdeleClassGroup.shortComplex ℚ F).f).hom
-          δ)) : QModZ) = 0 := by
-    have h := IdeleGroup.coe_inv_apply ℚ F (((groupCohomology.functor ℤ Gal(F/ℚ) 2).map
-      (IdeleClassGroup.shortComplex ℚ F).f).hom δ)
+      ((IdeleGroup.localComponent ℚ F v₀ (Place.over F v₀)).hom fδ) : QModZ) = 0 := by
+    have h := IdeleGroup.coe_inv_apply ℚ F fδ
     rw [hδI, finsum_eq_single _ v₀ hδv] at h
     exact h.symm
   -- `ψ` kills `(-1)₂` and `(-1, F/ℚ)`, and `(-1)₂ ≠ 1`
@@ -3669,10 +3717,7 @@ theorem Rat.inv_eq_zero_of_galoisRestrictHom_eq_one_iff {k : ℕ} (hk : 1 ≤ k)
     rw [inv_localComponent_galoisUnitsMap_inf ℚ M F _ v₀, h₀, map_zero] at hloc
     exact hloc
   -- `a₀ = ε c` with `ε = ±1`, `c > 0`
-  obtain ⟨ε, c, hε, hcpos, hac⟩ : ∃ ε c : ℚˣ, (ε = 1 ∨ ε = -1) ∧ 0 < (c : ℚ) ∧ a₀ = ε * c := by
-    rcases lt_or_gt_of_ne (Units.ne_zero a₀) with h | h
-    · exact ⟨-1, -a₀, Or.inr rfl, by rw [Units.val_neg]; linarith, by rw [neg_mul_neg, one_mul]⟩
-    · exact ⟨1, a₀, Or.inl rfl, h, (one_mul _).symm⟩
+  obtain ⟨ε, c, hε, hcpos, hac⟩ := Rat.units_eq_sign_mul_pos a₀
   have hsε : (hOneQModZIsoHom Gal(F/ℚ)).hom.hom ψ (Additive.ofMul (s ε)) = 0 := by
     rcases hε with rfl | rfl
     · rw [map_one, ofMul_one, map_zero]
@@ -3713,27 +3758,8 @@ theorem Rat.inv_eq_zero_of_galoisRestrictHom_eq_one_iff {k : ℕ} (hk : 1 ≤ k)
       rw [hdecomp] at h1
       exact_mod_cast IsCyclotomicExtension.Rat.dvd_add_of_neg_mem_range_norm (s := k + 1) 𝔭 h𝔭
         (u.comap ℚ) hu u j n d hn hd _ hn0 hd0 h1
-  -- `ψ(σ_n σ_d⁻¹) = 0`: `σ_n σ_d⁻¹ = σ_{±1}`
-  have hσ : (hOneQModZIsoHom Gal(F/ℚ)).hom.hom ψ (Additive.ofMul
-      (Group.Abelianization.of ((IsCyclotomicExtension.Rat.galEquivZMod (2 ^ (k + 1)) F).symm
-        (ZMod.unitOfCoprime n (Nat.Coprime.pow_right (k + 1) hn))) *
-      (Group.Abelianization.of ((IsCyclotomicExtension.Rat.galEquivZMod (2 ^ (k + 1)) F).symm
-        (ZMod.unitOfCoprime d (Nat.Coprime.pow_right (k + 1) hd))))⁻¹)) = 0 := by
-    rw [← map_inv, ← map_mul]
-    refine hψ0 _ ?_
-    rw [map_mul, map_inv, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply]
-    rcases hnd with h | h
-    · refine Or.inl (mul_inv_eq_one.2 (Units.ext ?_))
-      rw [ZMod.coe_unitOfCoprime, ZMod.coe_unitOfCoprime]
-      have h1 := (ZMod.intCast_eq_intCast_iff_dvd_sub (d : ℤ) (n : ℤ) (2 ^ (k + 1))).2
-        (by exact_mod_cast h)
-      exact_mod_cast h1.symm
-    · refine Or.inr (mul_inv_eq_iff_eq_mul.2 (Units.ext ?_))
-      rw [Units.val_mul, Units.val_neg, Units.val_one, neg_one_mul, ZMod.coe_unitOfCoprime,
-        ZMod.coe_unitOfCoprime, eq_neg_iff_add_eq_zero]
-      have h1 := (ZMod.intCast_zmod_eq_zero_iff_dvd ((n : ℤ) + d) (2 ^ (k + 1))).2
-        (by exact_mod_cast h)
-      exact_mod_cast h1
+  -- `ψ(σ_n σ_d⁻¹) = 0` (delegated to `inv_eq_zero_aux_sigma`)
+  have hσ := inv_eq_zero_aux_sigma F ψ hψ0 hn hd hnd
   -- assemble: `ψ((a₀, F/ℚ)) = ψ((ε, F/ℚ)) + ψ(σ_n σ_d⁻¹) + ψ((c)₂) = 0`
   have hNε : (hOneQModZIsoHom Gal(F/ℚ)).hom.hom ψ (Additive.ofMul
       (IdeleGroup.normResidueSymbol ℚ F (IdeleGroup.unitEmbedding ℚ ε))) = 0 := by

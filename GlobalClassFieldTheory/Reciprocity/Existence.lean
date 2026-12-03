@@ -11,6 +11,7 @@ public import GlobalClassFieldTheory.SecondInequality.Basic
 
 import GlobalClassFieldTheory.FunctionField.DegreeSurjective
 import Mathlib.Topology.Algebra.Nonarchimedean.TotallyDisconnected
+import Mathlib.Algebra.Group.Int.TypeTags
 
 /-!
 # The existence theorem

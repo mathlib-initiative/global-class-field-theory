@@ -490,11 +490,12 @@ theorem finrank_adicCompletion_eq_ramificationIdx_mul_inertiaDeg [FiniteDimensio
         rw [hval, hπv, SubmonoidClass.coe_pow, map_pow, hπw]
       exact associated_of_dvd_dvd ((adicCompletionIntegers.integers L w).dvd_iff_le.2 h.ge)
         ((adicCompletionIntegers.integers L w).dvd_iff_le.2 h.le)
-    have hne := IsDiscreteValuationRing.not_a_field (v.adicCompletionIntegers K)
-    rw [← Ideal.ramificationIdx'_eq_ramificationIdx _ _ hne]
-    exact Ideal.ramificationIdx'_spec hmap.le (by
-      rw [hmap]
-      exact (Ideal.pow_succ_lt_pow (IsDiscreteValuationRing.not_a_field _) _).not_ge)
+    have hqne := IsDiscreteValuationRing.not_a_field (w.adicCompletionIntegers L)
+    rw [Ideal.IsDedekindDomain.ramificationIdx_eq_multiplicity
+        (IsLocalRing.maximalIdeal (v.adicCompletionIntegers K))
+        (IsLocalRing.maximalIdeal (w.adicCompletionIntegers L))
+        (by rw [hmap]; exact fun h ↦ hqne ((Ideal.pow_eq_bot he).1 h)), hmap]
+    exact multiplicity_pow_self_of_prime (Ideal.prime_of_isPrime hqne inferInstance) _
   · -- `f`: the residue fields are `A ⧸ v` and `B ⧸ w`
     rw [Ideal.inertiaDeg_eq_of_isMaximal (IsLocalRing.maximalIdeal (v.adicCompletionIntegers K)),
       Ideal.inertiaDeg_eq_of_isMaximal v.asIdeal]
