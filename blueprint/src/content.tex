@@ -10308,8 +10308,12 @@ isolated from the analytic chapter~\ref{chap:analytic}: no node here depends on 
 
 \begin{definition}[Unramified local cohomology subgroup]
 \label{def:pt-unramified-subgroup}
-\lean{ContinuousCohomology.unramifiedSubgroup}
-\uses{def:place}
+\lean{ContinuousCohomology.unramifiedSubgroup, ContinuousCohomology.unramifiedSubgroup_inl,
+  ContinuousCohomology.unramifiedSubgroup_inr, Field.absoluteGaloisGroup.inertiaSubgroup,
+  Field.absoluteGaloisGroup.mem_inertiaSubgroup_iff,
+  Field.absoluteGaloisGroup.instNormalInertiaSubgroup}
+\leanok
+\uses{def:place, thm:finite-place-local-field}
 For a place $v$ of $K$ and $i\in\N$, the \emph{unramified subgroup}
 $H^i_{\mathrm{nr}}(K_v,A)\le H^i(G_{K_v},A)$ is the image of the inflation
 $H^i(G_{K_v}/I_v,\,A^{I_v})\to H^i(G_{K_v},A)$ from the unramified quotient (the inertia subgroup $I_v$
@@ -10317,7 +10321,29 @@ acting trivially), equivalently the classes of a cocycle unramified at $v$. For 
 $v$ a given global class is unramified, and for $i\ge1$ over a nonarchimedean local field
 $H^i_{\mathrm{nr}}$ is the full inflation image; at archimedean $v$ it is taken to be the whole
 (finite, $2$-torsion) group. This is the restriction datum of the restricted product.
+
+\emph{Lean realisation.} For a nonarchimedean local field $F$ (here $F=K_v$, a local field by
+Theorem~\ref{thm:finite-place-local-field}) the inertia subgroup \texttt{inertiaSubgroup} is
+$I_F=\mathrm{Aut}(\bar F/F^{\mathrm{nr}})\le G_F=\mathrm{Aut}(\bar F/F)$, where $F^{\mathrm{nr}}$ is the
+maximal unramified extension \texttt{maximalUnramified} of local-cft: the automorphisms fixing
+$F^{\mathrm{nr}}$ pointwise (\texttt{mem\_inertiaSubgroup\_iff}). This is NSW's inertia group
+$T=G(\bar F|F^{\mathrm{nr}})$ (Chapter~VII), taken as the preimage of the fixing subgroup of $F^{\mathrm{nr}}\subseteq F^{\mathrm{sep}}$ under local-cft's
+restriction isomorphism $\mathrm{Aut}(\bar F/F)\to\Gal(F^{\mathrm{sep}}/F)$ (Mathlib's $\bar F$ is the
+algebraic closure). At a finite place $v$, $H^i_{\mathrm{nr}}(K_v,A)$ is the image of CFT\_clean's
+continuous inflation \texttt{continuousInf} along $G_{K_v}\to G_{K_v}/I_v$ with the coefficient
+inclusion $A^{I_v}\hookrightarrow A$ (\texttt{unramifiedSubgroup\_inl}; the definition writes it out as
+Mathlib's \texttt{map} of CFT\_clean's quotient map and coefficient inclusion, so that the universe of
+the carrier of $A$ stays free); at an archimedean place it is $\top$ (\texttt{unramifiedSubgroup\_inr}).
 \end{definition}
+\begin{proof}
+\leanok
+The inertia subgroup is normal, so that $G_{K_v}/I_v$ is a topological group and the inflation is
+defined: $F^{\mathrm{nr}}/F$ is Galois (\texttt{LocalField.isGalois\_maximalUnramified}), so its fixing
+subgroup is normal in $\Gal(F^{\mathrm{sep}}/F)$ (\texttt{InfiniteGalois.normal\_iff\_isGalois}), and so is
+its preimage in $\mathrm{Aut}(\bar F/F)$. An automorphism of $\bar F$ lies in $I_F$ if and only if it fixes
+$F^{\mathrm{nr}}$ pointwise, as restriction to $F^{\mathrm{sep}}$ commutes with the inclusion
+$F^{\mathrm{sep}}\subseteq\bar F$ (\texttt{AlgEquiv.restrictNormalHom\_apply}).
+\end{proof}
 
 \begin{definition}[The restricted product $P^i(K,A)$]
 \label{def:pt-restricted-product}
