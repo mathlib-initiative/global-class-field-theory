@@ -10510,14 +10510,14 @@ as a discrete $G_K$-module through the restriction $G_K\to\Gal(\Ksep/K)$
 object of this chapter to the Brauer group of the invariant-map chapter
 (Definition~\ref{def:brauer-ses}). It is the degree-$2$, $\bar K^\times$-coefficient case of the general
 $\Gal(\Ksep/K)$-versus-$\operatorname{Aut}(K^{\mathrm{alg}}/K)$ comparison, made concrete so the ABHN
-machinery is available to the $i=2$ row. The bridge holds for every field $K$, so for every global field of either
-characteristic; the Lean declaration \texttt{globalBrauerShaIso} has no \texttt{IsGlobalField}
-hypothesis.
+machinery is available to the $i=2$ row. The bridge holds for every field $K$, so for every global
+field of either characteristic; the Lean declaration \texttt{globalBrauerShaIso} has no
+\texttt{IsGlobalField} hypothesis.
 
 \emph{Lean status (task gcft-413): the coefficient was corrected at review.} The scaffold first took
-for $\bar K^\times$ the unit group of Mathlib's \emph{algebraic} closure $K^{\mathrm{alg}}$
-(\texttt{Field.absoluteGaloisGroup.unitsRep}\,$K$), and with that coefficient the statement is false for
-every global function field. In characteristic $p$, $x\mapsto x^p$ is an automorphism of the
+for $\bar K^\times$ the module \texttt{absoluteGaloisGroup.unitsRep} of local-cft, the unit group of
+the \emph{algebraic} closure $K^{\mathrm{alg}}$ of Mathlib, and with that coefficient the statement is
+false for every global function field. In characteristic $p$, $x\mapsto x^p$ is an automorphism of the
 $G_K$-module $(K^{\mathrm{alg}})^\times$, so $H^2(G_K,(K^{\mathrm{alg}})^\times)$ is uniquely
 $p$-divisible (it is the prime-to-$p$ part of $\Br K$, cf.\ NSW~(6.3.6)), whereas $\Br K$ has elements
 of order $p$ (local invariants $1/p$ and $-1/p$ at two places, Theorem~\ref{thm:abhn}). So no
@@ -10527,11 +10527,11 @@ coefficient to NSW's $(\Ksep)^\times$ and dropped the \texttt{IsGlobalField} hyp
 corrected bridge does not use. The algebraic-closure statement survives as the perfect-field
 specialisation:
 \begin{itemize}
-\item \texttt{isIso\_unitsRepResHom} (from \texttt{unitsRepHom\_surjective}): for $K$ perfect
-(among global fields: the number fields) the inclusion $(\Ksep)^\times\subseteq(K^{\mathrm{alg}})^\times$
-is an isomorphism of $\Gal(\Ksep/K)$-modules;
-\item \texttt{continuousCohomologyUnitsRepIso}: for $K$ perfect, the bridge with the coefficient
-$(K^{\mathrm{alg}})^\times$, in every degree $n\ge1$; for a number field and $n=2$ this is the
+\item \texttt{unitsRepHom\_surjective}, \texttt{isIso\_unitsRepResHom}: for $K$ perfect (among global
+fields: the number fields), the inclusion of $(\Ksep)^\times$ in $(K^{\mathrm{alg}})^\times$ is an
+isomorphism of $\Gal(\Ksep/K)$-modules;
+\item for $K$ perfect, the bridge holds with the coefficient $(K^{\mathrm{alg}})^\times$, in every
+degree $n\ge1$ (\texttt{continuousCohomologyUnitsRepIso}); for a number field and $n=2$ this is the
 original statement.
 \end{itemize}
 \end{definition}
@@ -10539,29 +10539,28 @@ original statement.
 \leanok
 \texttt{globalBrauerShaIso} is the case $n=2$ of \texttt{continuousCohomologySepUnitsRepIso}, an
 isomorphism $H^n(G_K,(\Ksep)^\times)\cong\Hhat^n(\Gal(\Ksep/K),(\Ksep)^\times)$ for every field $K$ and
-every $n\ge1$. It is the composite of three isomorphisms:
+every $n\ge1$. It is the composite of three isomorphisms of local-cft and CFT\_clean:
 \begin{enumerate}
-\item the transport of continuous cohomology along the restriction isomorphism of topological groups
-$G_K=\operatorname{Aut}(K^{\mathrm{alg}}/K)\simeq\Gal(\Ksep/K)$ (local-cft's
-\texttt{continuousCohomologyTransportDiscreteModel} along
-\texttt{absoluteGaloisGroupEquivGalSepGeneral});
-\item the comparison, in degrees $n\ge1$, of the continuous cohomology of a discrete module over the
-profinite group $\Gal(\Ksep/K)$ with the profinite Tate cohomology of CFT\_clean, the colimit of the
-finite layers $H^n(G/U,A^U)$ (local-cft's \texttt{tateProfiniteContinuousCohomologyIso}). This is the
-positive-degree half of \texttt{LocalField.continuousCohomologyShaIso} and needs no local-field
-hypothesis; the discreteness of $(\Ksep)^\times$ is \texttt{SeparableClosure.isDiscrete\_unitsRep}
-(Definition~\ref{def:units-layer-bridge});
-\item CFT\_clean's \texttt{tateProfiniteMapIso} of the coefficient isomorphism: $(\Ksep)^\times$
-pulled back along the restriction and back along its inverse is $(\Ksep)^\times$ (local-cft's
-\texttt{resSymmResHom}, the identity on elements), after \texttt{toRepDiscreteModelIso}.
+\item \texttt{continuousCohomologyTransportDiscreteModel}: the transport of continuous cohomology
+along the restriction $G_K=\operatorname{Aut}(K^{\mathrm{alg}}/K)\simeq\Gal(\Ksep/K)$, an isomorphism of
+topological groups (\texttt{absoluteGaloisGroupEquivGalSepGeneral});
+\item \texttt{tateProfiniteContinuousCohomologyIso}: in degrees $n\ge1$, the continuous cohomology of
+a discrete module over the profinite group $\Gal(\Ksep/K)$ is its profinite Tate cohomology, the
+colimit of the finite layers $H^n(G/U,A^U)$. This is the positive-degree half of
+\texttt{continuousCohomologyShaIso} and needs no local-field hypothesis; the module $(\Ksep)^\times$
+is discrete (\texttt{isDiscrete\_unitsRep}, Definition~\ref{def:units-layer-bridge});
+\item \texttt{tateProfiniteMapIso} of the coefficient isomorphism: $(\Ksep)^\times$ pulled back along
+the restriction and back along its inverse is $(\Ksep)^\times$, by the identity
+(\texttt{resSymmResHom}, after \texttt{toRepDiscreteModelIso}).
 \end{enumerate}
-In degree $2$ the target is $\Br K$ (Definition~\ref{def:brauer-ses}). For $K$ perfect, every element
-of $K^{\mathrm{alg}}$ is separable over $K$ (\texttt{Algebra.IsAlgebraic.isSeparable\_of\_perfectField}),
-so $\Ksep=K^{\mathrm{alg}}$ (\texttt{separableClosure.eq\_top\_iff}). Hence local-cft's injective
-inclusion \texttt{unitsRepResHom} is onto, so it is an isomorphism of representations
-(\texttt{unitsRepHom\_surjective}, \texttt{isIso\_unitsRepResHom}).
-\texttt{continuousCohomologyUnitsRepIso} is steps~1 and~2 for the coefficient
-$(K^{\mathrm{alg}})^\times$, followed by \texttt{tateProfiniteMapIso} of the inverse of that
+In degree $2$ the target is $\Br K$ (Definition~\ref{def:brauer-ses}).
+
+\texttt{continuousCohomologyUnitsRepIso}, the perfect case: for $K$ perfect every element of
+$K^{\mathrm{alg}}$ is separable over $K$, so $\Ksep=K^{\mathrm{alg}}$; in Mathlib these are
+\texttt{isSeparable\_of\_perfectField} and \texttt{separableClosure.eq\_top\_iff}. So local-cft's
+injective inclusion \texttt{unitsRepResHom} is onto and an isomorphism of representations
+(\texttt{unitsRepHom\_surjective}, \texttt{isIso\_unitsRepResHom}). Steps~1 and~2 for the coefficient
+$(K^{\mathrm{alg}})^\times$ are followed by \texttt{tateProfiniteMapIso} of the inverse of this
 isomorphism.
 \end{proof}
 

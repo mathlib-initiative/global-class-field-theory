@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-413-pt-gm-brauer-bridge
 title: "Poitou–Tate: the i=2 K̄ˣ Brauer–Sha bridge (checkpoint)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-401-pt-scaffold
@@ -403,3 +403,78 @@ notes: |
     #print axioms GCFT413.globalBrauerShaIso_inconsistent
     #print axioms GCFT413.correctedPerfect
     #print axioms GCFT413.correctedSep
+
+  WORKER SESSION 2 (gcft-413 revision, 2026-12-25, on the reviewer's HEAD 9ca93fb, which contains main
+  @ 82befb4 via the reviewer's merge a4a5906; main has not moved since). Status COMPLETE: the review moved
+  the pinned statement towards NSW (fix (b) above, not (a): the scope is NF and FF, and NSW's statement
+  needs no perfectness), and the one listed sorry is gone. Census 13 -> 12 (baseline re-set).
+
+  WHAT CHANGED (each item as requested by the review of fa71c2a):
+  - `ContinuousCohomology.globalBrauerShaIso`: coefficient
+    `discreteModel (Field.absoluteGaloisGroup.sepUnitsRep K)` (NSW's K̄ˣ = (Kˢᵉᵖ)ˣ), the rest of the type
+    unchanged; body `continuousCohomologySepUnitsRepIso K 2 one_le_two` (the sorry and the 4-line comment
+    removed); axiom-clean [propext, Classical.choice, Quot.sound]. With the real body, `#lint` reported
+    `unusedArguments: argument 3: [IsGlobalField K]`, so the instance was DROPPED as the review
+    instructed: `globalBrauerShaIso (K : Type) [Field K]`. The statement only gets stronger (the bridge
+    holds for every field); this is said in the docstring, the module docstring and the node. Docstring
+    rewritten: NSW's K̄ˣ, K̄ a separable closure (VI §1, VIII §1), NSW (6.3.4), every field; the
+    algebraic-closure coefficient is the perfect-field specialisation `continuousCohomologyUnitsRepIso`.
+  - `ContinuousCohomology.poitouTate_brauer_i2` (gcft-414's decl): ONLY the coefficient of its type
+    changed, to `poitouTateRow (discreteModel (Field.absoluteGaloisGroup.sepUnitsRep K)) 2 (le_refl 2)`;
+    body unchanged (`sorry`, gcft-414's); its docstring names the coefficient.
+    `tasks/gcft-414-pt-gm-i2.yaml` notes += one entry: the coefficient change, and the (unverified)
+    observation that P²(K, (Kˢᵉᵖ)ˣ) has components H²(G_{K_v}, (Kˢᵉᵖ)ˣ), to be compared with Br K_v
+    along Kˢᵉᵖ ⊆ K_vˢᵉᵖ.
+  - Module docstring: the 𝔾ₘ coefficient is (Kˢᵉᵖ)ˣ (with K̄ = Mathlib's algebraic closure and
+    G_K = Aut(K̄/K) made explicit); Main definitions:
+    `globalBrauerShaIso`: `H²_cont(G_K, (Kˢᵉᵖ)ˣ) ≅ Br K`; the Implementation-notes paragraph
+    rewritten in the past tense (the coefficient was corrected to NSW's at review and the unused
+    IsGlobalField dropped; the characteristic-p obstruction kept as the reason, now citing
+    "cf. NSW (6.3.6)" since (6.3.6) itself is about H²(K, μ)); References += VI §1, (6.3.4), VIII §1.
+  - Cosmetics: the redundant `noncomputable` on the abbrev `sepUnitsRep` dropped (the file is a
+    `noncomputable section`); the docstrings of the two comparison isos point at the corrected bridge
+    (`continuousCohomologySepUnitsRepIso` at n = 2 IS `globalBrauerShaIso`;
+    `continuousCohomologyUnitsRepIso` at n = 2 is its perfect-field specialisation).
+  - Blueprint `def:pt-gm-brauer-bridge`: statement A = K̄ˣ := (Kˢᵉᵖ)ˣ (NSW's K̄ a separable closure;
+    `sepUnitsRep`), NSW (6.3.4) cited, "holds for every field; no IsGlobalField hypothesis"; `\uses` +=
+    `def:units-layer-bridge` (the realisation leans on `SeparableClosure.unitsRep`,
+    `isDiscrete_unitsRep`, `tateProfinite`); the "Lean status (task gcft-413)" paragraph is now the
+    record of the correction (the counterexample kept as the reason; `isIso_unitsRepResHom` and
+    `continuousCohomologyUnitsRepIso` kept as the perfect-field = number-field specialisation, K^alg
+    naming Mathlib's algebraic closure); `\leanok` on the statement and a NEW `\begin{proof}\leanok`
+    with the route (transport along Aut(K^alg/K) ≃ Gal(Kˢᵉᵖ/K), comparison of continuous with profinite
+    Tate cohomology, `tateProfiniteMapIso` of `resSymmResHom`; then the perfect case). The section
+    intro "The K̄ˣ template" and `thm:pt-gm-i2` read A = (Kˢᵉᵖ)ˣ; the chapter's ambient-world paragraph
+    gains the parenthetical (in the Cartier dual of a finite A, K̄ may be the algebraic closure since
+    roots of unity are separable; K̄ˣ as a coefficient must be (Kˢᵉᵖ)ˣ).
+
+  THE COUNTEREXAMPLE AFTER THE CORRECTION (scratch files, not committed): re-running
+  `/tmp/gcft413/Counterexample.lean` (verbatim above) on the revised tree, `isEmpty_iso_of_charP` (the
+  session-1 refutation of the OLD unitsRep type) is still [propext, Classical.choice, Quot.sound], and
+  `globalBrauerShaIso_inconsistent` NO LONGER ELABORATES (type mismatch: the pin's type is now the
+  sepUnitsRep one), i.e. the inconsistency is gone. In `/tmp/gcft413/Session2.lean` the corrected pin
+  at K = 𝔽₂(t), `globalBrauerShaIso (RatFunc (ZMod 2))`, elaborates sorry-free.
+
+  VALIDATION (final tree): `lake build` green (11649 jobs; own-module output = 10 anchored
+  `declaration uses sorry` notices, GmTemplate's down from 2 to 1 = `poitouTate_brauer_i2`);
+  `#lint in GlobalClassFieldTheory.PoitouTate.GmTemplate`: 0 errors in 7 declarations; `#print axioms`:
+  the six `\lean{}` names of def:pt-gm-brauer-bridge [propext, Classical.choice, Quot.sound],
+  `poitouTate_brauer_i2` [propext, sorryAx, Classical.choice, Quot.sound] (its own sorry); 0 lines > 100
+  chars; `python3 dashboard/generate.py` (12 sorries, strict 0); `python3 scripts/sorry_census.py
+  --set-baseline` -> 12; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 12 <= 12,
+  dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4212 project decls / 10 use sorryAx — the 2 new decls
+  are `globalBrauerShaIso._proof_1/_proof_2`, the auxiliary proofs Lean abstracts from the now real
+  body —, anchoring OK, naming OK, 0 own-module warnings, 0 strict sites, pins OK: cft=cf9c176
+  localClassFieldTheory=d74da79 mathlib=b87ed34); `python3 scripts/blueprint_dag_check.py` static and
+  `--lean` OK (237 `\leanok` nodes, 191 proved in-repo, def:pt-gm-brauer-bridge among them with its six
+  names axiom-clean); PDF (latexmk, /tmp out dir) 130 pages, 0 undefined references, 204 overfull
+  boxes against 205 on 9ca93fb: none added, the node's old first-line box (71.4pt) gone, the scaffold's
+  display box in the node 153.8pt -> 151.6pt (trailing comma dropped). `scripts/blueprint_uses_walk.py`
+  still fails before classifying (the pre-existing probe breakage on Lean v4.37.0-rc1 reported by
+  gcft-402), so the edges were checked by hand: the node's decls reach only same-node project
+  constants, and the upstream anchors they use (`SeparableClosure.unitsRep`, `isDiscrete_unitsRep`,
+  `tateProfinite`) belong to def:units-layer-bridge, now in `\uses`; `poitouTate_brauer_i2` reaches
+  def:pt-gm-brauer-bridge, def:pt-row and thm:abhn, all in its `\uses`. Debt: strict 0 -> 0, soft
+  12 -> 12, annotations.json untouched; no marker, set_option, erw, change or seam. Not touched:
+  TechDebt.md and dashboard/upstream-suggestions.md (the reviewer's ledger; S107's "Retires here" —
+  "Realises def:pt-gm-brauer-bridge once its coefficient is NSW's" — now holds).
