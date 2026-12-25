@@ -90,3 +90,14 @@ notes: |
   certifies the i=2 K̄ˣ Poitou–Tate row against `IsGlobalField.brauerGroup_exact` (gcft-280), so that the
   abstract scaffold is validated against the known Albert–Brauer–Hasse–Noether reciprocity before the
   research core of the sequence in full generality.
+
+  COEFFICIENT CHANGED BY THE gcft-413 REVISION (2026-12-25, requested by the gcft-413 reviewer): the type
+  of `poitouTate_brauer_i2` now reads
+  `poitouTateRow (discreteModel (Field.absoluteGaloisGroup.sepUnitsRep K)) 2 (le_refl 2)` (NSW's K̄ˣ,
+  K̄ a SEPARABLE closure: (Kˢᵉᵖ)ˣ as an Aut(K̄/K)-module), no longer
+  `discreteModel (Field.absoluteGaloisGroup.unitsRep K)` (units of the ALGEBRAIC closure, on which only
+  the prime-to-p part of ABHN can be seen in characteristic p); it is the coefficient of the corrected,
+  now sorry-free bridge `globalBrauerShaIso`; body unchanged (`sorry`). Observation of the gcft-413
+  worker, NOT verified in Lean: `P²(K, (Kˢᵉᵖ)ˣ)` (`restrictedLocalCohomology _ 2`, built from the GLOBAL
+  coefficient restricted along G_{K_v} → G_K) has components `H²(G_{K_v}, (Kˢᵉᵖ)ˣ)`, not literally
+  `Br K_v = H²(G_{K_v}, (K_vˢᵉᵖ)ˣ)`; the two are to be compared along `Kˢᵉᵖ ⊆ K_vˢᵉᵖ`.

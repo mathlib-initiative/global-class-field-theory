@@ -12,17 +12,19 @@ public import GlobalClassFieldTheory.InvariantMap.BrauerHasseNoether
 # The 𝔾ₘ template: Poitou–Tate at `i = 2` and the Brauer group
 
 The `i = 2` tier of the global Poitou–Tate sequence, for the multiplicative-group coefficients
-`𝔾ₘ = K̄ˣ` (`Field.absoluteGaloisGroup.unitsRep`), is the Albert–Brauer–Hasse–Noether exact
-sequence. This file records the group-world bridge from the continuous cohomology
-`H²_cont(G_K, K̄ˣ)` to `IsGlobalField`'s profinite Brauer group
+`𝔾ₘ = (Kˢᵉᵖ)ˣ` (Neukirch–Schmidt–Wingberg's `K̄ˣ`, `K̄` a separable closure;
+`Field.absoluteGaloisGroup.sepUnitsRep`), is the Albert–Brauer–Hasse–Noether exact sequence. This
+file records the group-world bridge from the continuous cohomology `H²_cont(G_K, (Kˢᵉᵖ)ˣ)` to
+`IsGlobalField`'s profinite Brauer group
 `Br K = ContinuousCohomology.tateProfinite (SeparableClosure.unitsRep K) 2` (the global analogue of
 the local seam's `LocalField.continuousCohomologyShaIso`), and the compatibility of the `i = 2`
 Poitou–Tate duality row with `IsGlobalField.brauerGroup_exact`
-(Neukirch–Schmidt–Wingberg VIII §6).
+(Neukirch–Schmidt–Wingberg VIII §6). Here `K̄` is Mathlib's algebraic closure `AlgebraicClosure K`
+and `G_K = Aut(K̄/K)` is `Field.absoluteGaloisGroup K`.
 
 ## Main definitions
 
-* `ContinuousCohomology.globalBrauerShaIso`: `H²_cont(G_K, K̄ˣ) ≅ Br K`.
+* `ContinuousCohomology.globalBrauerShaIso`: `H²_cont(G_K, (Kˢᵉᵖ)ˣ) ≅ Br K`.
 * `ContinuousCohomology.continuousCohomologyUnitsRepIso`: for `K` perfect,
   `Hⁿ_cont(G_K, K̄ˣ) ≅ Ĥⁿ(Gal(Kˢᵉᵖ/K), (Kˢᵉᵖ)ˣ)` in every degree `n ≥ 1`.
 * `Field.absoluteGaloisGroup.sepUnitsRep`: `(Kˢᵉᵖ)ˣ` as a module over `G_K = Aut(K̄/K)`.
@@ -37,28 +39,32 @@ Poitou–Tate duality row with `IsGlobalField.brauerGroup_exact`
 
 ## Implementation notes
 
-`Field.absoluteGaloisGroup.unitsRep K` is a `Rep ℤ (absoluteGaloisGroup K)`, whereas
+`Field.absoluteGaloisGroup.sepUnitsRep K` is a `Rep ℤ (absoluteGaloisGroup K)`, whereas
 `continuousCohomology` consumes a `TopRep`; the faithful topological model of the discrete
-`G_K`-module `K̄ˣ` (`Field.absoluteGaloisGroup.isDiscrete_unitsRep`) is
-`ContinuousCohomology.discreteModel (Field.absoluteGaloisGroup.unitsRep K)`, used below.
+`G_K`-module `(Kˢᵉᵖ)ˣ` (`SeparableClosure.isDiscrete_unitsRep`, transported along the restriction
+`Aut(K̄/K) ≃ₜ* Gal(Kˢᵉᵖ/K)`) is
+`ContinuousCohomology.discreteModel (Field.absoluteGaloisGroup.sepUnitsRep K)`, used below.
 
 Neukirch–Schmidt–Wingberg write `K̄` for a *separable* closure (VI §1, VIII §1), so their
-`H²(K, K̄ˣ) ≅ Br K` (NSW (6.3.4)) holds for every field. Mathlib's
-`Field.absoluteGaloisGroup K` acts on the *algebraic* closure, and
-`Field.absoluteGaloisGroup.unitsRep K` is the unit group of the algebraic closure, which is
-`(Kˢᵉᵖ)ˣ` exactly when `K` is perfect (`Field.absoluteGaloisGroup.isIso_unitsRepResHom`). For a
-number field `K` the bridge `globalBrauerShaIso` is `continuousCohomologyUnitsRepIso K 2`. For a
-global function field of characteristic `p` no isomorphism of the stated type exists: `x ↦ xᵖ` is
-an automorphism of the `G_K`-module `K̄ˣ`, so `H²_cont(G_K, K̄ˣ)` is uniquely `p`-divisible (it is
-the prime-to-`p` part of `Br K`, NSW (6.3.6)), whereas `Br K` has elements of order `p` (two
-local invariants `1/p` and `-1/p`, by `IsGlobalField.brauerGroup_exact`). So `globalBrauerShaIso`
-is left an anchored hole, its statement under review. With NSW's `K̄ˣ`, the module `(Kˢᵉᵖ)ˣ`
-(`Field.absoluteGaloisGroup.sepUnitsRep`), the bridge holds for every global field
-(`continuousCohomologySepUnitsRepIso K 2`).
+`H²(K, K̄ˣ) ≅ Br K` (NSW (6.3.4)) holds for every field, with coefficient `(Kˢᵉᵖ)ˣ`
+(`Field.absoluteGaloisGroup.sepUnitsRep`): `globalBrauerShaIso` is
+`continuousCohomologySepUnitsRepIso K 2`, for every field `K`, and `poitouTate_brauer_i2` takes the
+same coefficient. The scaffold first stated both with `Field.absoluteGaloisGroup.unitsRep K`, the
+unit group of Mathlib's *algebraic* closure, on which `Field.absoluteGaloisGroup K` acts; the
+coefficient was corrected to NSW's at review (task gcft-413), and the `IsGlobalField` hypothesis of
+`globalBrauerShaIso`, unused by the corrected bridge, was dropped. The reason for the correction:
+the two modules agree when `K` is perfect (`Field.absoluteGaloisGroup.isIso_unitsRepResHom`), but
+for a global function field of characteristic `p` the original type is empty: `x ↦ xᵖ` is an
+automorphism of the `G_K`-module `K̄ˣ`, so `H²_cont(G_K, K̄ˣ)` is uniquely `p`-divisible (it is the
+prime-to-`p` part of `Br K`, cf. NSW (6.3.6)), whereas `Br K` has elements of order `p` (two local
+invariants `1/p` and `-1/p`, by `IsGlobalField.brauerGroup_exact`). The algebraic-closure bridge
+remains as the perfect-field (among global fields: number-field) specialisation
+`continuousCohomologyUnitsRepIso K 2`.
 
 ## References
 
-* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., Chapter VIII §6
+* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., Chapter VI §1 and
+  (6.3.4), Chapter VIII §1 and §6
 -/
 
 @[expose] public noncomputable section
@@ -109,7 +115,7 @@ theorem isIso_unitsRepResHom [PerfectField K] : IsIso (unitsRepResHom K) := by
 separable closure (NSW VI §1), whose second cohomology is `Br K` (NSW (6.3.4)) for every field
 `K`; it is `Field.absoluteGaloisGroup.unitsRep K` when `K` is perfect. -/
 -- blueprint: def:pt-gm-brauer-bridge
-noncomputable abbrev sepUnitsRep : Rep ℤ (absoluteGaloisGroup K) :=
+abbrev sepUnitsRep : Rep ℤ (absoluteGaloisGroup K) :=
   Rep.res (absoluteGaloisGroupEquivGalSepGeneral K).toMulEquiv.toMonoidHom
     (SeparableClosure.unitsRep K)
 
@@ -124,8 +130,9 @@ degree `2` the target is `Br K` (NSW (6.3.4)). It is the transport along restric
 and the comparison of continuous cohomology with profinite Tate cohomology
 (`ContinuousCohomology.tateProfiniteContinuousCohomologyIso`), as in local-cft's
 `LocalField.continuousCohomologyShaIso`, followed by the inverse of the isomorphism
-`(Kˢᵉᵖ)ˣ ≅ K̄ˣ` of `Gal(Kˢᵉᵖ/K)`-modules (`Field.absoluteGaloisGroup.isIso_unitsRepResHom`). For a
-number field `K` and `n = 2` it is `ContinuousCohomology.globalBrauerShaIso`. -/
+`(Kˢᵉᵖ)ˣ ≅ K̄ˣ` of `Gal(Kˢᵉᵖ/K)`-modules (`Field.absoluteGaloisGroup.isIso_unitsRepResHom`). For
+`n = 2` it is the perfect-field (among global fields: number-field) specialisation of the bridge
+`ContinuousCohomology.globalBrauerShaIso`, whose coefficient is `(Kˢᵉᵖ)ˣ`. -/
 -- blueprint: def:pt-gm-brauer-bridge
 def continuousCohomologyUnitsRepIso (K : Type) [Field K] [PerfectField K] (n : ℕ) (hn : 1 ≤ n) :
     (forgetTopModuleCat ℤ).obj
@@ -155,7 +162,8 @@ restriction `Aut(K̄/K) ≃ₜ* Gal(Kˢᵉᵖ/K)`
 continuous cohomology with profinite Tate cohomology
 (`ContinuousCohomology.tateProfiniteContinuousCohomologyIso`), followed by the identity of
 `(Kˢᵉᵖ)ˣ`, pulled back along the restriction and back along its inverse
-(`ContinuousCohomology.resSymmResHom`). -/
+(`ContinuousCohomology.resSymmResHom`). For `n = 2` it is
+`ContinuousCohomology.globalBrauerShaIso`. -/
 -- blueprint: def:pt-gm-brauer-bridge
 def continuousCohomologySepUnitsRepIso (K : Type) [Field K] (n : ℕ) (hn : 1 ≤ n) :
     (forgetTopModuleCat ℤ).obj
@@ -185,30 +193,35 @@ def continuousCohomologySepUnitsRepIso (K : Type) [Field K] (n : ℕ) (hn : 1 �
         asIso (resSymmResHom (Field.absoluteGaloisGroupEquivGalSepGeneral K)
           (SeparableClosure.unitsRep K))) n
 
-/-- **The global 𝔾ₘ group-world bridge**: for a global field `K`, the continuous cohomology
-`H²_cont(G_K, K̄ˣ)` of the multiplicative group is isomorphic to `IsGlobalField`'s profinite Brauer
-group `Br K = ContinuousCohomology.tateProfinite (SeparableClosure.unitsRep K) 2` (the global
-analogue of the local seam's `LocalField.continuousCohomologyShaIso`). The 𝔾ₘ module `K̄ˣ` is taken
-through its discrete topological model `discreteModel (Field.absoluteGaloisGroup.unitsRep K)`. -/
+/-- **The global 𝔾ₘ group-world bridge** `H²(K, K̄ˣ) ≅ Br K` (Neukirch–Schmidt–Wingberg (6.3.4)),
+`K̄` a separable closure as in NSW (VI §1, VIII §1): the continuous cohomology `H²_cont(G_K, K̄ˣ)`
+of the multiplicative group is isomorphic to the profinite Brauer group
+`Br K = ContinuousCohomology.tateProfinite (SeparableClosure.unitsRep K) 2` of `IsGlobalField` (the
+global analogue of the local seam's `LocalField.continuousCohomologyShaIso`). It holds for every
+field `K`, so in particular for every global field, of either characteristic; no `IsGlobalField`
+hypothesis is needed. The 𝔾ₘ module `K̄ˣ = (Kˢᵉᵖ)ˣ` is taken through its discrete topological
+model `discreteModel (Field.absoluteGaloisGroup.sepUnitsRep K)`; the bridge is the degree-`2` case
+of `ContinuousCohomology.continuousCohomologySepUnitsRepIso`. With the units of the algebraic
+closure (`Field.absoluteGaloisGroup.unitsRep K`) as coefficient, the bridge is the perfect-field
+specialisation `ContinuousCohomology.continuousCohomologyUnitsRepIso` (among global fields: the
+number fields); for a global field of characteristic `p` that coefficient admits no such
+isomorphism (see the module docstring). -/
 -- blueprint: def:pt-gm-brauer-bridge
-def globalBrauerShaIso (K : Type) [Field K] [IsGlobalField K] :
+def globalBrauerShaIso (K : Type) [Field K] :
     (forgetTopModuleCat ℤ).obj
-        (continuousCohomology 2 (discreteModel (Field.absoluteGaloisGroup.unitsRep K))) ≅
+        (continuousCohomology 2 (discreteModel (Field.absoluteGaloisGroup.sepUnitsRep K))) ≅
       ContinuousCohomology.tateProfinite (SeparableClosure.unitsRep K) 2 :=
-  -- Not realisable for `K` of characteristic `p > 0` (see the module docstring): `x ↦ xᵖ` makes
-  -- `H²_cont(G_K, K̄ˣ)` uniquely `p`-divisible, while `Br K` has elements of order `p`. For `K`
-  -- perfect (a number field) the bridge is `continuousCohomologyUnitsRepIso K 2 (by norm_num)`;
-  -- with NSW's `K̄ˣ = (Kˢᵉᵖ)ˣ` it is `continuousCohomologySepUnitsRepIso K 2 (by norm_num)`.
-  sorry
+  continuousCohomologySepUnitsRepIso K 2 one_le_two
 
 /-- **The `i = 2` Poitou–Tate row recovers Brauer–Hasse–Noether**: for a global field `K`, the
-`i = 2` global Poitou–Tate row for the multiplicative coefficients `𝔾ₘ = K̄ˣ` is exact, and this
-exactness is the Albert–Brauer–Hasse–Noether sequence `IsGlobalField.brauerGroup_exact`,
-transported along the group-world bridge `globalBrauerShaIso`
+`i = 2` global Poitou–Tate row for the multiplicative coefficients `𝔾ₘ = K̄ˣ`, `K̄` a separable
+closure (`Field.absoluteGaloisGroup.sepUnitsRep K`, the coefficient of `globalBrauerShaIso`), is
+exact, and this exactness is the Albert–Brauer–Hasse–Noether sequence
+`IsGlobalField.brauerGroup_exact`, transported along the group-world bridge `globalBrauerShaIso`
 (Neukirch–Schmidt–Wingberg VIII §6). -/
 -- blueprint: thm:pt-gm-i2
 theorem poitouTate_brauer_i2 (K : Type) [Field K] [IsGlobalField K] :
-    (poitouTateRow (discreteModel (Field.absoluteGaloisGroup.unitsRep K)) 2
+    (poitouTateRow (discreteModel (Field.absoluteGaloisGroup.sepUnitsRep K)) 2
       (le_refl 2)).Exact := by
   -- the i = 2 row for 𝔾ₘ, bridged to `Br K` by `globalBrauerShaIso`, is the
   -- Albert–Brauer–Hasse–Noether exact sequence `IsGlobalField.brauerGroup_exact`
