@@ -23,9 +23,16 @@ Poitou–Tate duality row with `IsGlobalField.brauerGroup_exact`
 ## Main definitions
 
 * `ContinuousCohomology.globalBrauerShaIso`: `H²_cont(G_K, K̄ˣ) ≅ Br K`.
+* `ContinuousCohomology.continuousCohomologyUnitsRepIso`: for `K` perfect,
+  `Hⁿ_cont(G_K, K̄ˣ) ≅ Ĥⁿ(Gal(Kˢᵉᵖ/K), (Kˢᵉᵖ)ˣ)` in every degree `n ≥ 1`.
+* `Field.absoluteGaloisGroup.sepUnitsRep`: `(Kˢᵉᵖ)ˣ` as a module over `G_K = Aut(K̄/K)`.
+* `ContinuousCohomology.continuousCohomologySepUnitsRepIso`: for every field `K`,
+  `Hⁿ_cont(G_K, (Kˢᵉᵖ)ˣ) ≅ Ĥⁿ(Gal(Kˢᵉᵖ/K), (Kˢᵉᵖ)ˣ)` in every degree `n ≥ 1`.
 
 ## Main statements
 
+* `Field.absoluteGaloisGroup.isIso_unitsRepResHom`: for `K` perfect, the inclusion
+  `(Kˢᵉᵖ)ˣ ⊆ K̄ˣ` is an isomorphism of `Gal(Kˢᵉᵖ/K)`-modules.
 * `ContinuousCohomology.poitouTate_brauer_i2`: the `i = 2` 𝔾ₘ row recovers Brauer–Hasse–Noether.
 
 ## Implementation notes
@@ -34,6 +41,20 @@ Poitou–Tate duality row with `IsGlobalField.brauerGroup_exact`
 `continuousCohomology` consumes a `TopRep`; the faithful topological model of the discrete
 `G_K`-module `K̄ˣ` (`Field.absoluteGaloisGroup.isDiscrete_unitsRep`) is
 `ContinuousCohomology.discreteModel (Field.absoluteGaloisGroup.unitsRep K)`, used below.
+
+Neukirch–Schmidt–Wingberg write `K̄` for a *separable* closure (VI §1, VIII §1), so their
+`H²(K, K̄ˣ) ≅ Br K` (NSW (6.3.4)) holds for every field. Mathlib's
+`Field.absoluteGaloisGroup K` acts on the *algebraic* closure, and
+`Field.absoluteGaloisGroup.unitsRep K` is the unit group of the algebraic closure, which is
+`(Kˢᵉᵖ)ˣ` exactly when `K` is perfect (`Field.absoluteGaloisGroup.isIso_unitsRepResHom`). For a
+number field `K` the bridge `globalBrauerShaIso` is `continuousCohomologyUnitsRepIso K 2`. For a
+global function field of characteristic `p` no isomorphism of the stated type exists: `x ↦ xᵖ` is
+an automorphism of the `G_K`-module `K̄ˣ`, so `H²_cont(G_K, K̄ˣ)` is uniquely `p`-divisible (it is
+the prime-to-`p` part of `Br K`, NSW (6.3.6)), whereas `Br K` has elements of order `p` (two
+local invariants `1/p` and `-1/p`, by `IsGlobalField.brauerGroup_exact`). So `globalBrauerShaIso`
+is left an anchored hole, its statement under review. With NSW's `K̄ˣ`, the module `(Kˢᵉᵖ)ˣ`
+(`Field.absoluteGaloisGroup.sepUnitsRep`), the bridge holds for every global field
+(`continuousCohomologySepUnitsRepIso K 2`).
 
 ## References
 
@@ -44,7 +65,125 @@ Poitou–Tate duality row with `IsGlobalField.brauerGroup_exact`
 
 open CategoryTheory IsGlobalField
 
+namespace Field.absoluteGaloisGroup
+
+variable (K : Type) [Field K]
+
+/-- **For `K` perfect, every unit of `K̄` is a unit of `Kˢᵉᵖ`**: the inclusion
+`ι : (Kˢᵉᵖ)ˣ ⊆ K̄ˣ` (`Field.absoluteGaloisGroup.unitsRepHom`) is onto, as every element of `K̄` is
+separable over the perfect field `K` (`Algebra.IsAlgebraic.isSeparable_of_perfectField`), so
+`Kˢᵉᵖ = K̄` (`separableClosure.eq_top_iff`; NSW VI §1). For `K` imperfect `ι` is not onto: `K̄ˣ` is
+`p`-divisible, `(Kˢᵉᵖ)ˣ` is not. -/
+-- blueprint: def:pt-gm-brauer-bridge
+theorem unitsRepHom_surjective [PerfectField K] : Function.Surjective (unitsRepHom K) := by
+  intro x
+  -- the underlying group of `K̄ˣ`
+  let u : unitsRep K ≃+ Additive (AlgebraicClosure K)ˣ := AddEquiv.refl _
+  -- `x` lies in `Kˢᵉᵖ = K̄`
+  have hmem : ((Additive.toMul (u x) : (AlgebraicClosure K)ˣ) : AlgebraicClosure K) ∈
+      separableClosure K (AlgebraicClosure K) := by
+    rw [(separableClosure.eq_top_iff K (AlgebraicClosure K)).2 inferInstance]
+    exact IntermediateField.mem_top
+  -- so it is the image of the unit `x` of `Kˢᵉᵖ`
+  exact ⟨Additive.ofMul (Units.mk0 (⟨_, hmem⟩ : SeparableClosure K) fun h0 =>
+    (Additive.toMul (u x)).ne_zero (congrArg Subtype.val h0)),
+    u.injective (Additive.toMul.injective (Units.ext ((coe_unitsRepHom_apply K _).trans rfl)))⟩
+
+/-- **For `K` perfect, `(Kˢᵉᵖ)ˣ = K̄ˣ` as `Gal(Kˢᵉᵖ/K)`-modules**: the inclusion
+`Field.absoluteGaloisGroup.unitsRepResHom`, a morphism of `Gal(Kˢᵉᵖ/K)`-modules into `K̄ˣ` on which
+`σ` acts as its preimage in `Aut(K̄/K)`, is injective
+(`Field.absoluteGaloisGroup.unitsRepHom_injective`) and onto
+(`Field.absoluteGaloisGroup.unitsRepHom_surjective`), hence an isomorphism (NSW VI §1: for `K`
+perfect the separable closure is an algebraic closure). -/
+-- blueprint: def:pt-gm-brauer-bridge
+theorem isIso_unitsRepResHom [PerfectField K] : IsIso (unitsRepResHom K) := by
+  have : Mono (unitsRepResHom K) := (Rep.mono_iff_injective _).2 fun y y' h =>
+    unitsRepHom_injective K (by rwa [unitsRepResHom_hom_apply, unitsRepResHom_hom_apply] at h)
+  have : Epi (unitsRepResHom K) := (Rep.epi_iff_surjective _).2 fun x =>
+    ⟨_, (unitsRepResHom_hom_apply K _).trans (unitsRepHom_surjective K x).choose_spec⟩
+  exact isIso_of_mono_of_epi _
+
+/-- `(Kˢᵉᵖ)ˣ`, written additively, as a `ℤ`-linear representation of the absolute Galois group
+`Aut(K̄/K)`: `τ` acts as its restriction to `Kˢᵉᵖ` (`SeparableClosure.unitsRep K` pulled back along
+`Field.absoluteGaloisGroupEquivGalSepGeneral`). This is Neukirch–Schmidt–Wingberg's `K̄ˣ`, `K̄` a
+separable closure (NSW VI §1), whose second cohomology is `Br K` (NSW (6.3.4)) for every field
+`K`; it is `Field.absoluteGaloisGroup.unitsRep K` when `K` is perfect. -/
+-- blueprint: def:pt-gm-brauer-bridge
+noncomputable abbrev sepUnitsRep : Rep ℤ (absoluteGaloisGroup K) :=
+  Rep.res (absoluteGaloisGroupEquivGalSepGeneral K).toMulEquiv.toMonoidHom
+    (SeparableClosure.unitsRep K)
+
+end Field.absoluteGaloisGroup
+
 namespace ContinuousCohomology
+
+/-- **Continuous cohomology of `K̄ˣ` is profinite Tate cohomology of `(Kˢᵉᵖ)ˣ`, for `K`
+perfect**: `Hⁿ_cont(Aut(K̄/K), K̄ˣ) ≅ Ĥⁿ(Gal(Kˢᵉᵖ/K), (Kˢᵉᵖ)ˣ)` in every degree `n ≥ 1`; in
+degree `2` the target is `Br K` (NSW (6.3.4)). It is the transport along restriction
+`Aut(K̄/K) ≃ₜ* Gal(Kˢᵉᵖ/K)` (`ContinuousCohomology.continuousCohomologyTransportDiscreteModel`)
+and the comparison of continuous cohomology with profinite Tate cohomology
+(`ContinuousCohomology.tateProfiniteContinuousCohomologyIso`), as in local-cft's
+`LocalField.continuousCohomologyShaIso`, followed by the inverse of the isomorphism
+`(Kˢᵉᵖ)ˣ ≅ K̄ˣ` of `Gal(Kˢᵉᵖ/K)`-modules (`Field.absoluteGaloisGroup.isIso_unitsRepResHom`). For a
+number field `K` and `n = 2` it is `ContinuousCohomology.globalBrauerShaIso`. -/
+-- blueprint: def:pt-gm-brauer-bridge
+def continuousCohomologyUnitsRepIso (K : Type) [Field K] [PerfectField K] (n : ℕ) (hn : 1 ≤ n) :
+    (forgetTopModuleCat ℤ).obj
+        (continuousCohomology n (discreteModel (Field.absoluteGaloisGroup.unitsRep K))) ≅
+      tateProfinite (SeparableClosure.unitsRep K) n :=
+  haveI := Field.absoluteGaloisGroup.isIso_unitsRepResHom K
+  (forgetTopModuleCat ℤ).mapIso
+      (continuousCohomologyTransportDiscreteModel (Field.absoluteGaloisGroupEquivGalSepGeneral K)
+        (discreteModel (Field.absoluteGaloisGroup.unitsRep K)) n) ≪≫
+    (tateProfiniteContinuousCohomologyIso
+      (Field.absoluteGaloisGroup.resGalSep K
+        (discreteModel (Field.absoluteGaloisGroup.unitsRep K)))
+      (isDiscrete_res_continuousMulEquiv (Field.absoluteGaloisGroupEquivGalSepGeneral K).symm
+        (Field.absoluteGaloisGroup.isDiscrete_unitsRep K)) n (by omega)).symm ≪≫
+    ClassFieldTheory.tateProfiniteMapIso
+      (asIso (Field.absoluteGaloisGroup.unitsRepResHom K) ≪≫
+        (Rep.resFunctor
+          (Field.absoluteGaloisGroupEquivGalSepGeneral K).symm.toMulEquiv.toMonoidHom).mapIso
+          (toRepDiscreteModelIso _).symm).symm n
+
+/-- **Continuous cohomology of `(Kˢᵉᵖ)ˣ` over `Aut(K̄/K)` is its profinite Tate cohomology over
+`Gal(Kˢᵉᵖ/K)`**, for every field `K`: `Hⁿ_cont(Aut(K̄/K), (Kˢᵉᵖ)ˣ) ≅ Ĥⁿ(Gal(Kˢᵉᵖ/K), (Kˢᵉᵖ)ˣ)`
+in every degree `n ≥ 1`, `(Kˢᵉᵖ)ˣ` being NSW's `K̄ˣ` (`Field.absoluteGaloisGroup.sepUnitsRep`); in
+degree `2` the target is `Br K` (NSW (6.3.4)), also for `K` imperfect. It is the transport along
+restriction `Aut(K̄/K) ≃ₜ* Gal(Kˢᵉᵖ/K)`
+(`ContinuousCohomology.continuousCohomologyTransportDiscreteModel`) and the comparison of
+continuous cohomology with profinite Tate cohomology
+(`ContinuousCohomology.tateProfiniteContinuousCohomologyIso`), followed by the identity of
+`(Kˢᵉᵖ)ˣ`, pulled back along the restriction and back along its inverse
+(`ContinuousCohomology.resSymmResHom`). -/
+-- blueprint: def:pt-gm-brauer-bridge
+def continuousCohomologySepUnitsRepIso (K : Type) [Field K] (n : ℕ) (hn : 1 ≤ n) :
+    (forgetTopModuleCat ℤ).obj
+        (continuousCohomology n (discreteModel (Field.absoluteGaloisGroup.sepUnitsRep K))) ≅
+      tateProfinite (SeparableClosure.unitsRep K) n :=
+  -- the identity of `(Kˢᵉᵖ)ˣ`, pulled back along restriction and back along its inverse
+  haveI : IsIso (resSymmResHom (Field.absoluteGaloisGroupEquivGalSepGeneral K)
+      (SeparableClosure.unitsRep K)) := by
+    have : Mono (resSymmResHom (Field.absoluteGaloisGroupEquivGalSepGeneral K)
+        (SeparableClosure.unitsRep K)) := (Rep.mono_iff_injective _).2 fun _ _ h => h
+    have : Epi (resSymmResHom (Field.absoluteGaloisGroupEquivGalSepGeneral K)
+        (SeparableClosure.unitsRep K)) := (Rep.epi_iff_surjective _).2 fun y => ⟨y, rfl⟩
+    exact isIso_of_mono_of_epi _
+  (forgetTopModuleCat ℤ).mapIso
+      (continuousCohomologyTransportDiscreteModel (Field.absoluteGaloisGroupEquivGalSepGeneral K)
+        (discreteModel (Field.absoluteGaloisGroup.sepUnitsRep K)) n) ≪≫
+    (tateProfiniteContinuousCohomologyIso
+      (Field.absoluteGaloisGroup.resGalSep K
+        (discreteModel (Field.absoluteGaloisGroup.sepUnitsRep K)))
+      (isDiscrete_res_continuousMulEquiv (Field.absoluteGaloisGroupEquivGalSepGeneral K).symm
+        (isDiscrete_res_continuousMulEquiv (Field.absoluteGaloisGroupEquivGalSepGeneral K)
+          (SeparableClosure.isDiscrete_unitsRep K))) n (by omega)).symm ≪≫
+    ClassFieldTheory.tateProfiniteMapIso
+      ((Rep.resFunctor
+          (Field.absoluteGaloisGroupEquivGalSepGeneral K).symm.toMulEquiv.toMonoidHom).mapIso
+          (toRepDiscreteModelIso _) ≪≫
+        asIso (resSymmResHom (Field.absoluteGaloisGroupEquivGalSepGeneral K)
+          (SeparableClosure.unitsRep K))) n
 
 /-- **The global 𝔾ₘ group-world bridge**: for a global field `K`, the continuous cohomology
 `H²_cont(G_K, K̄ˣ)` of the multiplicative group is isomorphic to `IsGlobalField`'s profinite Brauer
@@ -56,6 +195,10 @@ def globalBrauerShaIso (K : Type) [Field K] [IsGlobalField K] :
     (forgetTopModuleCat ℤ).obj
         (continuousCohomology 2 (discreteModel (Field.absoluteGaloisGroup.unitsRep K))) ≅
       ContinuousCohomology.tateProfinite (SeparableClosure.unitsRep K) 2 :=
+  -- Not realisable for `K` of characteristic `p > 0` (see the module docstring): `x ↦ xᵖ` makes
+  -- `H²_cont(G_K, K̄ˣ)` uniquely `p`-divisible, while `Br K` has elements of order `p`. For `K`
+  -- perfect (a number field) the bridge is `continuousCohomologyUnitsRepIso K 2 (by norm_num)`;
+  -- with NSW's `K̄ˣ = (Kˢᵉᵖ)ˣ` it is `continuousCohomologySepUnitsRepIso K 2 (by norm_num)`.
   sorry
 
 /-- **The `i = 2` Poitou–Tate row recovers Brauer–Hasse–Noether**: for a global field `K`, the

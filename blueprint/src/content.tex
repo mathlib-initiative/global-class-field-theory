@@ -10460,7 +10460,10 @@ template), landing before the research core of the sequence in full generality.
 
 \begin{definition}[The Brauer--$\mathrm{Sha}$ bridge at $i=2$]
 \label{def:pt-gm-brauer-bridge}
-\lean{ContinuousCohomology.globalBrauerShaIso}
+\lean{ContinuousCohomology.globalBrauerShaIso, Field.absoluteGaloisGroup.unitsRepHom_surjective,
+  Field.absoluteGaloisGroup.isIso_unitsRepResHom, Field.absoluteGaloisGroup.sepUnitsRep,
+  ContinuousCohomology.continuousCohomologyUnitsRepIso,
+  ContinuousCohomology.continuousCohomologySepUnitsRepIso}
 \uses{def:brauer-ses}
 For $A=\bar K^\times=$ \texttt{Field.absoluteGaloisGroup.unitsRep}\,$K$, a canonical isomorphism
 \[
@@ -10471,6 +10474,28 @@ bridging the $\bar K^\times$ continuous-cohomology object of this chapter to the
 invariant-map chapter (Definition~\ref{def:brauer-ses}). It is the degree-$2$, $\bar K^\times$-coefficient
 case of the general $\Gal(\Ksep/K)$-versus-$\Gal(\bar K/K)$ comparison, made concrete so the ABHN
 machinery is available to the $i=2$ row.
+
+\emph{Lean status (task gcft-413).} NSW write $\bar K$ for a \emph{separable} closure (VI~\S1,
+VIII~\S1), so their $H^2(K,\bar K^\times)\cong\Br K$ (NSW~(6.3.4)) holds for every field, whereas
+the Lean coefficient of the statement is the unit group of the \emph{algebraic} closure. The two
+agree exactly for $K$ perfect:
+\begin{itemize}
+\item \texttt{isIso\_unitsRepResHom} (from \texttt{unitsRepHom\_surjective}): for $K$ perfect
+(among global fields: the number fields) the inclusion $(\Ksep)^\times\subseteq\bar K^\times$ is an
+isomorphism of $\Gal(\Ksep/K)$-modules;
+\item \texttt{continuousCohomologyUnitsRepIso}: for $K$ perfect, the bridge in every degree
+$n\ge1$, the transport along $\operatorname{Aut}(\bar K/K)\simeq\Gal(\Ksep/K)$ followed by the
+comparison of continuous with profinite Tate cohomology (proved);
+\item \texttt{continuousCohomologySepUnitsRepIso}: with NSW's $\bar K^\times=(\Ksep)^\times$ as an
+$\operatorname{Aut}(\bar K/K)$-module (\texttt{sepUnitsRep}), the bridge for every field, in every
+degree $n\ge1$ (proved);
+\item for a global function field of characteristic $p$ the pinned statement is \emph{false}:
+$x\mapsto x^p$ is an automorphism of the $G_K$-module $\bar K^\times$, so $H^2(G_K,\bar K^\times)$
+is uniquely $p$-divisible (it is the prime-to-$p$ part of $\Br K$, NSW~(6.3.6)), whereas $\Br K$
+has elements of order $p$ (local invariants $1/p$ and $-1/p$ at two places,
+Theorem~\ref{thm:abhn}); no isomorphism of the stated type exists, and the declaration
+\texttt{globalBrauerShaIso} stays an anchored hole pending review of its statement.
+\end{itemize}
 \end{definition}
 
 \begin{theorem}[The $i=2$ Poitou--Tate row for $\bar K^\times$ is ABHN]
