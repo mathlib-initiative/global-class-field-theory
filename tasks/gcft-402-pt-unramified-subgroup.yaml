@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-402-pt-unramified-subgroup
 title: "Poitou–Tate: the unramified local cohomology subgroup H^i_nr(K_v, A)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-401-pt-scaffold
@@ -77,3 +77,68 @@ notes: |
 
   Pre-checkpoint 𝔾ₘ-template tier: landing this (with the rest of the tier) is the reporting checkpoint;
   the research-core tasks (405,406,408,411,412) come AFTER.
+
+  Session 1 (worker, 2026-12-25) — status COMPLETE. The listed sorry is gone: census 14 -> 13
+  (baseline re-set), `ContinuousCohomology.unramifiedSubgroup` DEFINED with its signature
+  byte-identical (still universe-polymorphic in the carrier of `A`), axiom-clean
+  [propext, Classical.choice, Quot.sound] (`#print axioms` of all six names; `#lint in` the module:
+  0 errors in 8 declarations). File: `GlobalClassFieldTheory/PoitouTate/RestrictedProduct.lean`.
+
+  The construction (the blueprint's, no `Classical.choice` witness):
+  * finite place `v = .inl w`: the image (`AddMonoidHom.range` of `.hom.toAddMonoidHom`, as Mathlib's
+    `tateShafarevich` takes kernels) of the continuous inflation
+    `H^i(G_{K_v} ⧸ I_v, A^{I_v}) → H^i(G_{K_v}, A)`, i.e. Mathlib's `ContinuousCohomology.map` along
+    CFT_clean's `QuotientTopGroup.mk I_v` with CFT_clean's coefficient inclusion `TopRep.inflιapp I_v`
+    (CFT_clean's `TopRep.relInvariantsFunctor` gives `A^{I_v}` as a `G_{K_v} ⧸ I_v`-module). This IS
+    CFT_clean's `ContinuousCohomology.continuousInf`, written out because CFT_clean states
+    `continuousInf` with `k`, `G` and the carrier in ONE universe (`.{u}` load-bearing there), while
+    the pinned signature leaves the carrier universe of `A` free; for a carrier in `Type` (the
+    universe `restrictedLocalCohomology : Type` forces) the two agree by `rfl`:
+    `ContinuousCohomology.unramifiedSubgroup_inl` (stated with `continuousInf`).
+  * archimedean place `v = .inr w`: `⊤` (the blueprint's convention), `unramifiedSubgroup_inr`
+    (`@[simp]`, `rfl`).
+  * No case split on `i`: in degree 0 the inflation is onto anyway (`(A^I)^{G/I} = A^G`), matching
+    "P^0 is the full product".
+
+  NEW helper (in-repo infrastructure, anchored `-- blueprint: def:pt-unramified-subgroup`, filed as
+  S106 in `dashboard/upstream-suggestions.md`, a local-cft dependency-change CANDIDATE — nothing
+  sorried on it, so no `upstream/` series): `Field.absoluteGaloisGroup.inertiaSubgroup K` for a
+  nonarchimedean local field `K`, `I_K = Aut(K̄/Kⁿʳ)` = the preimage of the fixing subgroup of
+  local-cft's `LocalField.maximalUnramified K Kˢᵉᵖ` under local-cft's restriction isomorphism
+  `Field.absoluteGaloisGroup.restrictSeparableClosure` (NSW's inertia group `T = G(K̄|Kⁿʳ)`, `K̄` the
+  separable closure there); `mem_inertiaSubgroup_iff` (σ ∈ I_K iff σ fixes Kⁿʳ pointwise) and
+  `instNormalInertiaSubgroup` (normal since `Kⁿʳ/K` is Galois, `LocalField.isGalois_maximalUnramified`
+  + `InfiniteGalois.normal_iff_isGalois`, pulled back by `Subgroup.normal_comap`). At `v.completion`
+  the local-field structure is the in-repo `FinitePlace.instIsNonarchimedeanLocalFieldCompletion`.
+
+  Blueprint: `def:pt-unramified-subgroup` — `\lean{}` += `unramifiedSubgroup_inl`,
+  `unramifiedSubgroup_inr`, `Field.absoluteGaloisGroup.{inertiaSubgroup, mem_inertiaSubgroup_iff,
+  instNormalInertiaSubgroup}`; statement `\uses` += `thm:finite-place-local-field` (the definition
+  body uses `FinitePlace.instIsNonarchimedeanLocalFieldCompletion`; sorry-free node, owns no task, so
+  `depends_on` unchanged); a "Lean realisation" paragraph; `\leanok` on the statement and on a new
+  `proof` environment (normality + the pointwise characterisation). The PDF builds (129 pages, 0
+  undefined references, overfull-box multiset = main's).
+
+  Effect downstream: `ContinuousCohomology.restrictedLocalCohomology` (gcft-403, `def:pt-restricted-
+  product`) is now axiom-clean too — `blueprint_dag_check.py --lean` lists it among the to-prove
+  nodes "ready for \leanok" (info line; gcft-403 certifies it). Heads-up for gcft-404 (not this
+  task's to change): `localizationCochain` is stated for an ARBITRARY topological `A`, but a global
+  class is unramified at almost all places only for DISCRETE `A` (every class is inflated from a
+  finite layer `Gal(L/K)`, and `I_v` fixes `L` for `v` unramified in `L`); for e.g.
+  `A = ∏_n ℤ/2` (product topology, trivial action), `H^1 = ∏_n Hom(G_K, ℤ/2)` contains a class
+  ramified at infinitely many places, which no choice of `H^1_nr` can put into the restricted
+  product — the chapter intro restricts to finite discrete `A`; the scaffold signature does not.
+
+  Tooling note: `scripts/blueprint_uses_walk.py` (a review tool, not a gate check) fails on the
+  current toolchain BEFORE classifying anything — its generated probe does not elaborate on Lean
+  v4.37.0-rc1 (`Invalid field notation: Type of info is not known; cannot resolve field value?`), a
+  pre-existing breakage independent of this branch; the `\uses` edges above were checked by hand
+  (`def:place` covers `Place`/`FinitePlace.completion`, `thm:finite-place-local-field` the instance).
+
+  Validation (on the committed tree `fc35a59`, the blueprint-only rewording after it changes no Lean):
+  `lake build` green (11649 jobs; own-module output = the 11 `declaration uses sorry` notices of the
+  other PoitouTate modules, none in RestrictedProduct); `python3 scripts/sorry_census.py
+  --set-baseline` 13; `python3 dashboard/generate.py` (13 sorries, 0 strict); `bash
+  scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 13 <= 13, AXIOM SWEEP PASS 4196 decls /
+  11 sorryAx, own-module warnings 0, 0 strict, pins OK); `python3 scripts/blueprint_dag_check.py
+  --lean` OK.

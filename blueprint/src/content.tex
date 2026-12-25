@@ -10323,19 +10323,17 @@ $H^i_{\mathrm{nr}}$ is the full inflation image; at archimedean $v$ it is taken 
 (finite, $2$-torsion) group. This is the restriction datum of the restricted product.
 
 \emph{Lean realisation.} For a nonarchimedean local field $F$ (here $F=K_v$, a local field by
-Theorem~\ref{thm:finite-place-local-field}) the inertia subgroup is
-$I_F=\mathrm{Aut}(\bar F/F^{\mathrm{nr}})\le G_F=\mathrm{Aut}(\bar F/F)$
-(\texttt{Field.absoluteGaloisGroup.inertiaSubgroup}), the automorphisms fixing the maximal unramified
-extension $F^{\mathrm{nr}}$ (local-cft's \texttt{LocalField.maximalUnramified}) pointwise
-(\texttt{mem\_inertiaSubgroup\_iff}): NSW's inertia group $T=G(\bar F|F^{\mathrm{nr}})$ (Chapter~VII), taken
-as the preimage of the fixing subgroup of $F^{\mathrm{nr}}\subseteq F^{\mathrm{sep}}$ under local-cft's
+Theorem~\ref{thm:finite-place-local-field}) the inertia subgroup \texttt{inertiaSubgroup} is
+$I_F=\mathrm{Aut}(\bar F/F^{\mathrm{nr}})\le G_F=\mathrm{Aut}(\bar F/F)$, where $F^{\mathrm{nr}}$ is the
+maximal unramified extension \texttt{maximalUnramified} of local-cft: the automorphisms fixing
+$F^{\mathrm{nr}}$ pointwise (\texttt{mem\_inertiaSubgroup\_iff}). This is NSW's inertia group
+$T=G(\bar F|F^{\mathrm{nr}})$ (Chapter~VII), taken as the preimage of the fixing subgroup of $F^{\mathrm{nr}}\subseteq F^{\mathrm{sep}}$ under local-cft's
 restriction isomorphism $\mathrm{Aut}(\bar F/F)\to\Gal(F^{\mathrm{sep}}/F)$ (Mathlib's $\bar F$ is the
 algebraic closure). At a finite place $v$, $H^i_{\mathrm{nr}}(K_v,A)$ is the image of CFT\_clean's
-continuous inflation \texttt{ContinuousCohomology.continuousInf} along $G_{K_v}\to G_{K_v}/I_v$ with the
-coefficient inclusion $A^{I_v}\hookrightarrow A$ (\texttt{unramifiedSubgroup\_inl}; the definition writes
-it out as Mathlib's \texttt{ContinuousCohomology.map} of CFT\_clean's quotient map and coefficient
-inclusion, so that the universe of the carrier of $A$ stays free); at an archimedean place it is
-$\top$ (\texttt{unramifiedSubgroup\_inr}).
+continuous inflation \texttt{continuousInf} along $G_{K_v}\to G_{K_v}/I_v$ with the coefficient
+inclusion $A^{I_v}\hookrightarrow A$ (\texttt{unramifiedSubgroup\_inl}; the definition writes it out as
+Mathlib's \texttt{map} of CFT\_clean's quotient map and coefficient inclusion, so that the universe of
+the carrier of $A$ stays free); at an archimedean place it is $\top$ (\texttt{unramifiedSubgroup\_inr}).
 \end{definition}
 \begin{proof}
 \leanok
