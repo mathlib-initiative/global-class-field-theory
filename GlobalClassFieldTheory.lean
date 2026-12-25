@@ -70,6 +70,12 @@ public import GlobalClassFieldTheory.InvariantMap.CyclotomicNormGroup
 public import GlobalClassFieldTheory.InvariantMap.CyclotomicSplitting
 public import GlobalClassFieldTheory.InvariantMap.Reciprocity
 public import GlobalClassFieldTheory.InvariantMap.SumLocal
+public import GlobalClassFieldTheory.PoitouTate.ExactSequence
+public import GlobalClassFieldTheory.PoitouTate.GlobalPairing
+public import GlobalClassFieldTheory.PoitouTate.GmTemplate
+public import GlobalClassFieldTheory.PoitouTate.Localization
+public import GlobalClassFieldTheory.PoitouTate.RestrictedProduct
+public import GlobalClassFieldTheory.PoitouTate.ShaDuality
 public import GlobalClassFieldTheory.Reciprocity.ArtinMap
 public import GlobalClassFieldTheory.Reciprocity.Existence
 public import GlobalClassFieldTheory.Reciprocity.NormGroups

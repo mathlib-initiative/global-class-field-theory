@@ -1,0 +1,73 @@
+schema_version: "1"
+id: gcft-401-pt-scaffold
+title: "Realise the Poitou–Tate sorried Lean scaffold and raise the sorry-baseline"
+status: complete
+priority: high
+depends_on:
+  - gcft-400-pt-blueprint
+summary: >
+  Create the 6 `GlobalClassFieldTheory/PoitouTate/` modules realising the 13 chap:poitou-tate decls as
+  blueprint-faithful statements with `sorry` bodies under `-- blueprint:` anchors, wire them into the root
+  aggregator, build green with ZERO own-module warnings, and raise the sorry-baseline from 0 to the
+  scaffold total — the sole baseline-RAISING task of the Poitou–Tate phase.
+description: |
+  The pt blueprint DAG (gcft-400) now fixes the statements and the `ContinuousCohomology.*` decl names.
+  Realise it as a typechecking sorried scaffold under `GlobalClassFieldTheory/PoitouTate/`, path-disjoint
+  from the rest of the tree.
+
+  ## Deliverables
+  1. The 6 modules `GlobalClassFieldTheory/PoitouTate/{RestrictedProduct,Localization,GlobalPairing,
+     ExactSequence,ShaDuality,GmTemplate}.lean` (module system throughout; copyright header; Mathlib-shaped
+     docstring naming blueprint chapter `chap:poitou-tate`; NSW VIII §6 references).
+  2. Each of the 13 decls has the EXACT statement its blueprint node specifies and a `sorry` body; its
+     fully-qualified name equals its `\lean{}` node; `-- blueprint: <label>` sits directly above it.
+     Signatures pin CFT_clean's `ContinuousCohomology`/profinite stack, local-cft's `LocalField.*`
+     (`cartierDualSha`, `localTatePairingSha`, `localTatePairingSha_res_perfect`) + Mathlib; `K : Type`.
+  3. Wire every new module into `GlobalClassFieldTheory.lean` so none escapes the axiom sweep
+     (`scripts/aggregator_check.py`).
+  4. `lake build` green (sorries are well-typed holes — no `error:`, and NO `warning:` on any own module),
+     then
+       python3 dashboard/generate.py
+       python3 scripts/sorry_census.py --set-baseline     # the one permitted RAISE
+     and commit `dashboard/SUMMARY.md` + `scripts/.sorry-baseline`.
+  5. `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`.
+
+  ## Honesty rules (binding)
+  - A `sorry` is the ONLY placeholder; no `native_decide`/`admit`/`sorryAx`/raw `axiom`/`unsafe`/
+    `@[implemented_by]`; no vacuous or type-degenerate statement — each must be the real NSW-faithful theorem.
+  - Mathlib naming, no umbrella namespace, zero own-module warnings, no strict debt (any unavoidable marker
+    gets a `dashboard/annotations.json` entry with its cause). Never `lake update`; never edit the pin files.
+
+  ## Baseline
+  This is the SOLE baseline-RAISING task of the Poitou–Tate phase — the only one permitted to raise the
+  census with anchored holes. Every proof task gcft-402..gcft-414 ratchets it DOWN. Report the per-node
+  sorry counts so the operator can confirm the per-task −1 targets.
+notes: |
+  Filed by the operator for the Poitou–Tate phase (NSW VIII §6), 2026-12-25, mirroring the
+  chap:poitou-tate blueprint DAG.
+
+  DONE (scaffold). Created the 6 modules under `GlobalClassFieldTheory/PoitouTate/` —
+  RestrictedProduct.lean, Localization.lean, GlobalPairing.lean, ExactSequence.lean, ShaDuality.lean,
+  GmTemplate.lean — each of the 13 blueprint decls carrying its blueprint-faithful statement with a
+  `sorry` body under a `-- blueprint: <label>` anchor, named exactly as its `\lean{}` node, all wired into
+  the root aggregator. Decl ↔ module ↔ anchor:
+    * RestrictedProduct.lean: ContinuousCohomology.unramifiedSubgroup (def:pt-unramified-subgroup),
+      ContinuousCohomology.restrictedLocalCohomology (def:pt-restricted-product);
+    * Localization.lean: ContinuousCohomology.localizationCochain (def:pt-localization-map),
+      ContinuousCohomology.tateShafarevich_eq_ker_localizationCochain (thm:pt-sha-eq-ker);
+    * GlobalPairing.lean: ContinuousCohomology.globalTatePairing (def:pt-global-pairing),
+      ContinuousCohomology.globalTatePairing_perfect (thm:pt-global-pairing-perfect);
+    * ExactSequence.lean: ContinuousCohomology.poitouTateDualityMap (def:pt-duality-map),
+      ContinuousCohomology.poitouTateRow (def:pt-row),
+      ContinuousCohomology.poitouTateRow_exact (thm:pt-nine-term);
+    * ShaDuality.lean: ContinuousCohomology.finite_tateShafarevich (thm:pt-sha-finite),
+      ContinuousCohomology.tateShafarevichDuality (thm:pt-sha-duality);
+    * GmTemplate.lean: ContinuousCohomology.globalBrauerShaIso (def:pt-gm-brauer-bridge),
+      ContinuousCohomology.poitouTate_brauer_i2 (thm:pt-gm-i2).
+  Ran `python3 scripts/sorry_census.py --set-baseline`, raising the baseline from 0 to 14 (measured census,
+  filled by the operator at convergence 2026-12-25). This is the SOLE baseline-RAISING task of the
+  Poitou–Tate phase — the only task permitted to raise the census with anchored holes; every proof task
+  gcft-402..gcft-414 ratchets the census DOWN. The 14 holes = 13 blueprint decls + 2 extra from
+  `poitouTateRow`'s three field-sorries (f, g, zero) all under the one `def:pt-row` anchor, minus the one
+  decl collapse — concretely ExactSequence 5, GlobalPairing 2, GmTemplate 2, Localization 2,
+  RestrictedProduct 1, ShaDuality 2.

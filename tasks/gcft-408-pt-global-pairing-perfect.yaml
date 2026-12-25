@@ -1,0 +1,81 @@
+schema_version: "1"
+id: gcft-408-pt-global-pairing-perfect
+title: "Poitou–Tate: perfectness of the global pairing"
+status: open
+priority: default
+depends_on:
+  - gcft-401-pt-scaffold
+  - gcft-407-pt-global-pairing
+summary: >
+  Prove `ContinuousCohomology.globalTatePairing_perfect`: the global pairing identifies `P^i(K,A')` with
+  the Pontryagin dual `P^{2-i}(K,A)^∨`, the restricted-product assembly of the per-place perfect local
+  duality `localTatePairingSha_res_perfect` (NSW VII).
+description: |
+  Proof task for blueprint node(s) `thm:pt-global-pairing-perfect` — Perfectness of the global pairing
+  (NSW VIII §6 — Global Poitou–Tate duality).
+  File(s): `GlobalClassFieldTheory/PoitouTate/GlobalPairing.lean`.
+
+  ## Sorries to ratchet down (1 textual `sorry`; census delta target −1)
+  - `ContinuousCohomology.globalTatePairing_perfect` (1)
+
+  Helper sub-goals may be split into new sorried declarations, each anchored `-- blueprint:
+  thm:pt-global-pairing-perfect` and added to this node's `\lean{}` list; the census may rise only by such
+  anchored helpers and this task's NET effect on the census must be a fall.
+
+  ## Route
+  Read the blueprint node(s) first — `thm:pt-global-pairing-perfect` in `blueprint/src/content.tex`
+  (statement, NSW reference, proof sketch); the sketch is the route.
+  The global pairing of `def:pt-global-pairing` is perfect: it identifies `P^i(K,A')` with the Pontryagin
+  dual `P^{2-i}(K,A)^∨` of continuous characters. This is the restricted-product assembly of the per-place
+  perfect local duality `LocalField.localTatePairingSha_res_perfect` (NSW VII, over the restricted
+  `G_{K_v}`-module), using that the local pairing matches the unramified subgroups `H^i_nr(K_v, A')` and
+  `H^{2-i}_nr(K_v, A)` as exact annihilators of one another, so the restricted product on one side is the
+  dual of the restricted product on the other.
+
+  ## Dependencies
+  `depends_on` mirrors the blueprint `\uses{}` edges (statement + proof) of the node(s) above, mapped
+  to the tasks that own the used nodes — traced through sorry-free nodes, which own no task — plus the
+  kernel-level sorry trace of the scaffold (every sorried declaration this task's statements reach is
+  owned by a task in its `depends_on` closure) and the few documented manual edges; `\leanok` nodes
+  (Mathlib / CFT_clean / local-cft) need no task.
+  - `gcft-401-pt-scaffold` — the sorried Poitou–Tate scaffold + the raised census baseline this task
+    ratchets down from.
+  - `gcft-407-pt-global-pairing` — `def:pt-global-pairing`: statement `\uses` of
+    `thm:pt-global-pairing-perfect` (the pairing shown perfect is the one just defined).
+  Reused upstream nodes (`\leanok`, no task): the local-cft seam
+  `LocalField.localTatePairingSha_res_perfect` (per-place perfect local duality, NSW VII 7.2.6).
+
+  ## Protocol (binding — read before starting)
+  - Fill the listed sorries in order, in the existing scaffold, using CFT_clean's PROFINITE stack and
+    local-cft's `LocalField.*` API at completions + Mathlib; read the blueprint node first — its NSW proof
+    sketch is the route.
+  - Statements are blueprint-pinned. Do not edit a signature to make it easier. If a statement is WRONG,
+    stop, record the counterexample/obstruction in `notes:`, leave the task open.
+  - Sorry-valued data is replaced by the blueprint's explicit construction, never an arbitrary
+    `Classical.choice` witness.
+  - Honesty: axiom-clean (`propext`, `Classical.choice`, `Quot.sound`); banned `native_decide`, `admit`,
+    `sorryAx`, raw `axiom`, `unsafe`, `@[implemented_by]`; zero own-module warnings fixed at source (never
+    `set_option linter.* false` / `@[nolint]` / `@[allow_numeric_proj]`); no new strict debt unless genuinely
+    necessary, then annotated in `dashboard/annotations.json` with its cause — debt is never hidden; a task
+    touching a marked declaration tries to retire the marker.
+  - Dependency changes go through `upstream/` proposals (worker brief rule 8); never copy a dependency's
+    definitions; never `lake update`; never edit the pin files.
+  - Out-of-reach goals stay `sorry` with their `-- blueprint:` anchor and a precise `notes:` obstruction;
+    new sorried helpers must be added to the `\lean{}` list of their node; the census may rise only by such
+    anchored helpers and the task's net effect must be a fall.
+  - Shared files: keep edits local to your decls; helpers immediately above their user; no reordering of
+    unrelated declarations.
+  - Blueprint status: when all Lean decls of a node are sorry-free and axiom-clean, add `\leanok` to the
+    node's statement and its `proof` environment.
+  - Ratchet and gate: `lake build` · `python3 dashboard/generate.py` · `python3 scripts/sorry_census.py
+    --set-baseline` · `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS`; commit Lean, blueprint,
+    `dashboard/SUMMARY.md`, `dashboard/annotations.json`, `scripts/.sorry-baseline`, `upstream/*`, the task file.
+  - Completion: `status: complete` only when every listed sorry is gone (axiom-clean) and the gate passes.
+notes: |
+  Filed by the operator for the Poitou–Tate phase (NSW VIII §6), 2026-12-25, mirroring the
+  chap:poitou-tate blueprint DAG. No worker session yet.
+
+  Owns the single sorried decl `ContinuousCohomology.globalTatePairing_perfect` under its
+  `-- blueprint: thm:pt-global-pairing-perfect` anchor (census −1 target).
+
+  Research core: deferred past the pre-checkpoint 𝔾ₘ tier.

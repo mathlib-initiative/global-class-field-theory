@@ -1,0 +1,55 @@
+schema_version: "1"
+id: gcft-400-pt-blueprint
+title: "Author the NSW VIII §6 Global Poitou–Tate blueprint chapter"
+status: complete
+priority: high
+depends_on: []
+summary: >
+  Author `\chapter{Global Poitou--Tate duality}` / `\label{chap:poitou-tate}` in
+  blueprint/src/content.tex — the 13-node NSW VIII §6 global-duality DAG (restricted product,
+  localization/Ш, global pairing, nine-term sequence, Sha¹–Sha² duality, K̄ˣ/Brauer checkpoint), each node
+  with \label/\lean/\uses and its NSW number; no Lean, the gate stays green (census unchanged).
+description: |
+  Blueprint-first groundwork for the Poitou–Tate phase: author the NSW VIII §6 global-duality chapter of
+  `blueprint/src/content.tex` as a 13-node dependency DAG, so the scaffold task (gcft-401) can lay down
+  the matching sorried Lean verbatim. No Lean content changes; the gate stays green (census unchanged).
+
+  ## Deliverable
+  A new `\chapter{Global Poitou--Tate duality}` / `\label{chap:poitou-tate}` appended after the analytic
+  chapter, encoding CNF/NSW Chapter VIII §6 (global duality for a finite Galois module over a global
+  field): the restricted product of local cohomologies, the localization map and the Tate–Shafarevich
+  group as its kernel, the sum-of-local-invariants global pairing and its perfectness, the nine-term
+  Poitou–Tate exact sequence, the Sha¹–Sha² duality, and the K̄ˣ/Brauer checkpoint bridge to ABHN. Each
+  node carries `\label`, `\lean{<fully-qualified decl>}` in a Mathlib object-named namespace (here
+  `ContinuousCohomology.*`), `\uses{<labels>}` statement+proof edges, the precise statement with its NSW
+  number, and no `\leanok` (the research-level nodes are to-prove).
+
+  ## The ambient world (fixed in the chapter preamble)
+  `K` a global field, `G_K = Field.absoluteGaloisGroup K = Gal(K̄/K)`, modules `A : TopRep ℤ G_K` finite
+  discrete, cohomology `ContinuousCohomology.continuousCohomology i A`, Cartier dual
+  `LocalField.cartierDualSha K A`, global Ш = Mathlib `ContinuousCohomology.tateShafarevich f A n`, the
+  per-place local-duality input the lcft seam `LocalField.localTatePairingSha_res_perfect`, places `v`
+  with `K_v = Place.completion v` and restriction `Field.absoluteGaloisGroup.map (algebraMap K K_v)`. The
+  chapter is deliberately isolated from the analytic chapter (no node uses Čebotarev density).
+
+  ## Rules & gate
+  - Keep the label convention; choose the `ContinuousCohomology.*` decl names once here and keep gcft-401
+    faithful to them. No umbrella namespace (`scripts/naming_lint.py`).
+  - This task adds no Lean, so the census stays unchanged; run `python3 scripts/blueprint_dag_check.py`
+    and confirm the pt sub-DAG is acyclic, labels unique, every `\uses` resolves, analytic stays isolated.
+  - Commit `blueprint/**` only. Never edit lakefile.toml / lean-toolchain / lake-manifest.json /
+    scripts/.dependency-pins; never `lake update`.
+notes: |
+  Filed by the operator for the Poitou–Tate phase (NSW VIII §6), 2026-12-25, mirroring the
+  chap:poitou-tate blueprint DAG. This is the provenance record for the chapter authoring; it owns the
+  chapter, not any Lean declaration.
+
+  DONE (groundwork). 13 nodes appended as `\chapter{Global Poitou--Tate duality}` /
+  `\label{chap:poitou-tate}`; `python3 scripts/blueprint_dag_check.py` (plain) OK — 13 pt nodes,
+  critical-path depth 7; `--lean` name-resolution deferred to the scaffold landing (gcft-401, which
+  realises the `ContinuousCohomology.*` names); analytic chapter stays isolated.
+
+  The 13 labels (critical-path order): def:pt-unramified-subgroup, def:pt-restricted-product,
+  def:pt-localization-map, thm:pt-sha-eq-ker, thm:pt-sha-finite, def:pt-global-pairing,
+  thm:pt-global-pairing-perfect, def:pt-duality-map, def:pt-row, thm:pt-nine-term, thm:pt-sha-duality,
+  def:pt-gm-brauer-bridge, thm:pt-gm-i2.

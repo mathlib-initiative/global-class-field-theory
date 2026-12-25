@@ -10273,3 +10273,216 @@ good elements of $\Gal(F/K)$ and those restricting into $C$ gives
 (F) \emph{Assembly}: $\varepsilon_J\to0$ as $J\to\infty$ and $\sum_vq_v^{-s}\to\infty$, so the ratio of
 Definition~\ref{def:global-dirichlet-density} tends to $\delta$.
 \end{proof}
+
+\chapter{Global Poitou--Tate duality}
+\label{chap:poitou-tate}
+
+This chapter is CNF/NSW Chapter~VIII, \S6: global duality for a finite Galois module over a global
+field, culminating in the nine-term Poitou--Tate exact sequence and the perfect pairing
+$\mathrm{Sha}^1(K,A)\times\mathrm{Sha}^2(K,A')\to\QZ$ of Tate--Shafarevich groups. It is the global
+counterpart of the local duality of \texttt{localClassFieldTheory} (NSW~VII) and the frontier that the
+whole repository was built towards; its research-level nodes carry no \texttt{\textbackslash leanok}.
+
+\emph{The ambient world.} Unlike the earlier chapters --- which work over
+$G=\Gal(L/K)$ for a finite layer and the finite-group cohomology \texttt{groupCohomology} --- the
+Tate--Shafarevich group is a profinite-cohomology object. Throughout we fix $K$ a global field, write
+$G_K=\Gal(\bar K/K)$ for its absolute Galois group (Mathlib's
+\texttt{Field.absoluteGaloisGroup}, which is \texttt{Gal}$(\bar K/K)$, canonically the profinite
+$\Gal(\Ksep/K)$ since $\bar K/\Ksep$ is purely inseparable), let $A$ range over \emph{finite discrete}
+topological representations \texttt{TopRep}\,$\Z\,G_K$, and use the continuous cohomology
+$H^i(G_K,A):=$ \texttt{ContinuousCohomology.continuousCohomology}\,$i\,A$, landing in
+\texttt{TopModuleCat}\,$\Z$. The Cartier dual $A'=\Hom(A,\bar K^\times)$ is supplied as
+\texttt{LocalField.cartierDualSha}\,$K\,A$, defined for an arbitrary field and already carrying
+\texttt{finite\_cartierDualSha}/\texttt{isDiscrete\_cartierDualSha}. For each place $v$ of $K$
+(Definition~\ref{def:place}), $K_v=$ \texttt{Place.completion}\,$v$ is the completion, the restriction
+$G_{K_v}\hookrightarrow G_K$ is \texttt{Field.absoluteGaloisGroup.map}\,$(\text{\texttt{algebraMap}}\,
+K\,K_v)$, and the per-place duality input is the local seam
+\texttt{LocalField.localTatePairingSha\_res\_perfect} (NSW~VII~7.2.6, over exactly this restricted
+$G_{K_v}$-module). The global Tate--Shafarevich group itself is \emph{already} Mathlib's
+\texttt{ContinuousCohomology.tateShafarevich}\,$f\,A\,n=\bigcap_v\ker\bigl(H^n(G_K,A)\to
+H^n(G_{K_v},A)\bigr)$ (NSW~Def.~8.6.2); this chapter builds the restricted product it embeds into, the
+pairing that makes it self-dual, and the exact sequence that governs it. The chapter is deliberately
+isolated from the analytic chapter~\ref{chap:analytic}: no node here depends on \v{C}ebotarev density.
+
+\section{The restricted product of local cohomologies}
+
+\begin{definition}[Unramified local cohomology subgroup]
+\label{def:pt-unramified-subgroup}
+\lean{ContinuousCohomology.unramifiedSubgroup}
+\uses{def:place}
+For a place $v$ of $K$ and $i\in\N$, the \emph{unramified subgroup}
+$H^i_{\mathrm{nr}}(K_v,A)\le H^i(G_{K_v},A)$ is the image of the inflation
+$H^i(G_{K_v}/I_v,\,A^{I_v})\to H^i(G_{K_v},A)$ from the unramified quotient (the inertia subgroup $I_v$
+acting trivially), equivalently the classes of a cocycle unramified at $v$. For all but finitely many
+$v$ a given global class is unramified, and for $i\ge1$ over a nonarchimedean local field
+$H^i_{\mathrm{nr}}$ is the full inflation image; at archimedean $v$ it is taken to be the whole
+(finite, $2$-torsion) group. This is the restriction datum of the restricted product.
+\end{definition}
+
+\begin{definition}[The restricted product $P^i(K,A)$]
+\label{def:pt-restricted-product}
+\lean{ContinuousCohomology.restrictedLocalCohomology}
+\uses{def:pt-unramified-subgroup, def:adele-ring}
+$P^i(K,A):={\prod'_v}\,H^i(G_{K_v},A)$ is the restricted product of the local cohomology groups with
+respect to the unramified subgroups $H^i_{\mathrm{nr}}(K_v,A)$ of
+Definition~\ref{def:pt-unramified-subgroup}: tuples $(x_v)_v$ with $x_v\in H^i_{\mathrm{nr}}(K_v,A)$ for
+all but finitely many $v$. It is modelled on the adèle ring (Definition~\ref{def:adele-ring}): the same
+$\prod'$-pattern, here applied to cohomology rather than to the completions. $P^0$ is the full product,
+$P^i$ for $i\ge3$ (number-field case) is supported on the real places. The topology is the restricted
+product topology; $P^i(K,A)$ is locally compact and Hausdorff when each $H^i(G_{K_v},A)$ is.
+\end{definition}
+
+\section{Localization and the Tate--Shafarevich group}
+
+\begin{definition}[The localization map]
+\label{def:pt-localization-map}
+\lean{ContinuousCohomology.localizationCochain}
+\uses{def:pt-restricted-product}
+The \emph{localization} $\mathrm{loc}^i\colon H^i(G_K,A)\to P^i(K,A)$ sends a global class to the tuple
+$(\res_v x)_v$ of its restrictions to the decomposition groups. It is well defined into the restricted
+product because every class is unramified almost everywhere; it is a continuous homomorphism.
+\end{definition}
+
+\begin{theorem}[$\mathrm{Sha}^i$ is the kernel of localization]
+\label{thm:pt-sha-eq-ker}
+\lean{ContinuousCohomology.tateShafarevich_eq_ker_localizationCochain}
+\uses{def:pt-localization-map}
+$\mathrm{Sha}^i(K,A)=\ker\bigl(\mathrm{loc}^i\colon H^i(G_K,A)\to P^i(K,A)\bigr)$, identifying Mathlib's
+\texttt{tateShafarevich}\,$f\,A\,i=\bigcap_v\ker(\res_v)$ (NSW~Def.~8.6.2) with the kernel of the single
+localization map of Definition~\ref{def:pt-localization-map}. The two agree because the restricted
+product injects into the full product $\prod_v H^i(G_{K_v},A)$ and \texttt{tateShafarevich} is the
+kernel of the composite into that product (\texttt{tateShafarevich\_eq\_ker\_pi}).
+\end{theorem}
+
+\begin{theorem}[Finiteness of the Tate--Shafarevich groups]
+\label{thm:pt-sha-finite}
+\lean{ContinuousCohomology.finite_tateShafarevich}
+\uses{thm:pt-sha-eq-ker}
+For $A$ finite, $\mathrm{Sha}^i(K,A)$ is finite for every $i$ (NSW~8.6.x). The proof is the classical
+reduction to the finiteness of the class group and of the $S$-unit group: a class in
+$\mathrm{Sha}^i$ is unramified outside a finite set $S$ and locally trivial everywhere, so it lives in
+the finite group $H^i(G_{K,S}/K,A)$ cut out by those global finiteness inputs. Independent of the
+nine-term sequence (which consumes this finiteness), so no cycle.
+\end{theorem}
+
+\section{The global pairing}
+
+\begin{definition}[The sum-of-local-invariants pairing]
+\label{def:pt-global-pairing}
+\lean{ContinuousCohomology.globalTatePairing}
+\uses{def:pt-restricted-product, thm:sum-inv-zero}
+For $0\le i\le2$ the \emph{global pairing}
+$\langle\,,\rangle\colon P^i(K,A')\times P^{2-i}(K,A)\to\QZ$ is the sum
+$\langle(x_v),(y_v)\rangle=\sum_v\langle x_v,y_v\rangle_v$ of the local Tate pairings
+\texttt{localTatePairingSha} over all places. The sum is finite: for almost all $v$ both arguments are
+unramified and unramified classes annihilate each other under the local pairing. Its vanishing on the
+diagonal image of the global classes is the reciprocity law $\sum_v\inv_v=0$
+(Theorem~\ref{thm:sum-inv-zero}), the engine already proved in the invariant-map chapter.
+\end{definition}
+
+\begin{theorem}[Perfectness of the global pairing]
+\label{thm:pt-global-pairing-perfect}
+\lean{ContinuousCohomology.globalTatePairing_perfect}
+\uses{def:pt-global-pairing}
+The global pairing of Definition~\ref{def:pt-global-pairing} is perfect: it identifies $P^i(K,A')$ with
+the Pontryagin dual $P^{2-i}(K,A)^\vee$ of continuous characters. This is the restricted-product
+assembly of the per-place perfect local duality \texttt{localTatePairingSha\_res\_perfect} (NSW~VII),
+using that the local pairing matches the unramified subgroups $H^i_{\mathrm{nr}}(K_v,A')$ and
+$H^{2-i}_{\mathrm{nr}}(K_v,A)$ as exact annihilators of one another, so the restricted product on one
+side is the dual of the restricted product on the other.
+\end{theorem}
+
+\section{The nine-term Poitou--Tate exact sequence}
+
+\begin{definition}[The Poitou--Tate duality map]
+\label{def:pt-duality-map}
+\lean{ContinuousCohomology.poitouTateDualityMap}
+\uses{def:pt-localization-map, def:pt-global-pairing}
+$\beta^i\colon P^i(K,A)\to H^{2-i}(G_K,A')^\vee$ is the composite ``localize the dual argument, then pair'':
+$\beta^i(x)=\bigl(c\mapsto\langle\mathrm{loc}^{2-i}(c),x\rangle\bigr)$ for $c\in H^{2-i}(G_K,A')$. It is
+the arrow of the Poitou--Tate sequence that turns a local object into a dual global one, built from the
+localization of Definition~\ref{def:pt-localization-map} and the global pairing of
+Definition~\ref{def:pt-global-pairing}.
+\end{definition}
+
+\begin{definition}[The Poitou--Tate row]
+\label{def:pt-row}
+\lean{ContinuousCohomology.poitouTateRow}
+\uses{def:pt-localization-map, def:pt-duality-map}
+For $0\le i\le2$, \texttt{poitouTateRow}\,$A\,i$ is the \texttt{ShortComplex} of \texttt{ModuleCat}\,$\Z$
+\[
+H^i(G_K,A)\xrightarrow{\ \mathrm{loc}^i\ }P^i(K,A)\xrightarrow{\ \beta^i\ }H^{2-i}(G_K,A')^\vee,
+\]
+whose composite is zero by the vanishing of the global pairing on global classes
+(Theorem~\ref{thm:sum-inv-zero} via Definition~\ref{def:pt-global-pairing}). The three rows $i=0,1,2$
+splice into the nine-term sequence.
+\end{definition}
+
+\begin{theorem}[The nine-term Poitou--Tate exact sequence]
+\label{thm:pt-nine-term}
+\lean{ContinuousCohomology.poitouTateRow_exact}
+\uses{def:pt-row, thm:pt-global-pairing-perfect, thm:pt-sha-eq-ker, thm:pt-sha-finite}
+Each Poitou--Tate row (Definition~\ref{def:pt-row}) is exact at its middle term $P^i(K,A)$, and the three
+rows splice into the exact nine-term sequence of NSW~Theorem~8.6.10 (``Poitou--Tate''):
+\[
+0\to H^0(G_K,A)\to P^0(K,A)\to H^2(G_K,A')^\vee\to H^1(G_K,A)\to P^1(K,A)\to H^1(G_K,A')^\vee
+\to H^2(G_K,A)\to P^2(K,A)\to H^0(G_K,A')^\vee\to 0.
+\]
+Exactness is the duality $\operatorname{im}\mathrm{loc}^i=\ker\beta^i$ obtained from the perfect global
+pairing (Theorem~\ref{thm:pt-global-pairing-perfect}), the identification of the $\mathrm{Sha}$ terms as
+kernels of localization (Theorem~\ref{thm:pt-sha-eq-ker}), and the finiteness
+(Theorem~\ref{thm:pt-sha-finite}) that makes the connecting dual maps land in finite groups.
+\end{theorem}
+
+\section{The $\mathrm{Sha}^1$--$\mathrm{Sha}^2$ duality}
+
+\begin{theorem}[Tate--Shafarevich duality]
+\label{thm:pt-sha-duality}
+\lean{ContinuousCohomology.tateShafarevichDuality}
+\uses{thm:pt-nine-term, thm:pt-sha-finite}
+There is a perfect pairing $\mathrm{Sha}^1(K,A)\times\mathrm{Sha}^2(K,A')\to\QZ$, equivalently an
+isomorphism
+$\mathrm{Sha}^2(K,A')\;\simeq\;\mathrm{Sha}^1(K,A)^\vee$ (NSW~Theorem~8.6.7). It is the corollary of the
+nine-term sequence (Theorem~\ref{thm:pt-nine-term}): the connecting map between the rows $i=1$ and $i=2$,
+restricted to the localization kernels, is exactly this isomorphism, finite on both sides by
+Theorem~\ref{thm:pt-sha-finite}. This is the headline global duality statement.
+\end{theorem}
+
+\section{The $\bar K^\times$ template: reconnecting to Albert--Brauer--Hasse--Noether}
+
+The repository already proves the $i=2$, $A=\bar K^\times$ instance of global duality in a different
+cohomological world --- the Brauer group $\Br K$ as \texttt{tateProfinite}\,$(\texttt{SeparableClosure.unitsRep}\,K)\,2$
+and the exact sequence $0\to\Br K\to\bigoplus_v\Br K_v\xrightarrow{\sum\inv_v}\QZ\to0$ of
+Theorem~\ref{thm:abhn}. The following two nodes are the bridge: they identify the $\bar K^\times$ Tate
+object of this chapter with that Brauer group and show the $i=2$ Poitou--Tate row \emph{is} the
+Albert--Brauer--Hasse--Noether sequence. They are the checkpoint milestone (the $i=2/\bar K^\times$
+template), landing before the research core of the sequence in full generality.
+
+\begin{definition}[The Brauer--$\mathrm{Sha}$ bridge at $i=2$]
+\label{def:pt-gm-brauer-bridge}
+\lean{ContinuousCohomology.globalBrauerShaIso}
+\uses{def:brauer-ses}
+For $A=\bar K^\times=$ \texttt{Field.absoluteGaloisGroup.unitsRep}\,$K$, a canonical isomorphism
+\[
+(\text{\texttt{forgetTopModuleCat}}\,\Z)(H^2(G_K,\bar K^\times))\ \cong\
+\texttt{ContinuousCohomology.tateProfinite}\,(\texttt{SeparableClosure.unitsRep}\,K)\,2\ =\ \Br K,
+\]
+bridging the $\bar K^\times$ continuous-cohomology object of this chapter to the Brauer group of the
+invariant-map chapter (Definition~\ref{def:brauer-ses}). It is the degree-$2$, $\bar K^\times$-coefficient
+case of the general $\Gal(\Ksep/K)$-versus-$\Gal(\bar K/K)$ comparison, made concrete so the ABHN
+machinery is available to the $i=2$ row.
+\end{definition}
+
+\begin{theorem}[The $i=2$ Poitou--Tate row for $\bar K^\times$ is ABHN]
+\label{thm:pt-gm-i2}
+\lean{ContinuousCohomology.poitouTate_brauer_i2}
+\uses{def:pt-gm-brauer-bridge, def:pt-row, thm:abhn}
+Under the bridge of Definition~\ref{def:pt-gm-brauer-bridge}, the $i=2$ Poitou--Tate row
+(Definition~\ref{def:pt-row}) for $A=\bar K^\times$,
+$H^2(G_K,\bar K^\times)\to P^2(K,\bar K^\times)\to H^0(G_K,\Z)^\vee$, is identified with the
+Albert--Brauer--Hasse--Noether sequence
+$0\to\Br K\to\bigoplus_v\Br K_v\xrightarrow{\sum\inv_v}\QZ\to0$ of Theorem~\ref{thm:abhn}: the
+restricted product $P^2(K,\bar K^\times)$ is $\bigoplus_v\Br K_v$, the global pairing is the sum of local
+invariants, and exactness of the row is exactly \texttt{brauerGroup\_exact}. This certifies the abstract
+Poitou--Tate scaffold against the known global reciprocity, and is the checkpoint deliverable.
+\end{theorem}
