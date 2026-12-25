@@ -158,6 +158,10 @@ notes: |
   amend thm:pt-nine-term / thm:pt-global-pairing-perfect at i = 0 (e.g. quotient the archimedean
   norm subgroups out of the middle term, or restrict the i = 0 statements to function fields /
   totally imaginary K). The operator's call; nothing downstream is proved yet, so either is cheap now.
+  For (a), the finiteness input is within reach in-repo: `Real.finiteDimensional_separableClosure`
+  (gcft-194) and gcft-318's `NumberField.InfinitePlace.Completion.exists_eq_algebraMap_add_algebraMap_mul`
+  (`K_vˢᵉᵖ = K_v(j)` at a real place, S90), transported to `Aut(K̄_v/K_v)` by local-cft's
+  `Field.absoluteGaloisGroupEquivGalSepGeneral`; at a complex place `G_v` is trivial and Ĥ^0 = 0.
 
   Heads-ups for the other Poitou–Tate tasks (scaffold statements, not this task's to change), in the
   spirit of gcft-402's note for gcft-404: `globalTatePairing_perfect` (gcft-408) asks the adjoint
