@@ -581,14 +581,24 @@ theorem continuous_localizationCochain (A : TopRep ℤ (Field.absoluteGaloisGrou
 
 /-- The **global Tate–Shafarevich group is the kernel of the localisation map**: for a discrete
 `G_K`-module `A`, the intersection of the kernels of the per-place localisation maps
-`H^i(G_K, A) → H^i(K_v, A)` (`ContinuousCohomology.tateShafarevich`, Neukirch–Schmidt–Wingberg
-Definition 8.6.2) is exactly the kernel of the assembled localisation map `loc^i` into the
-restricted product `P^i(K, A)` (`ContinuousCohomology.localizationCochain`, defined for discrete
-`A`). -/
+`H^i(G_K, A) → H^i(K_v, A)` (Mathlib's `ContinuousCohomology.tateShafarevich`) is exactly the
+kernel of the assembled localisation map `loc^i` into the restricted product `P^i(K, A)`
+(`ContinuousCohomology.localizationCochain`, defined for discrete `A`), which is how
+Neukirch–Schmidt–Wingberg define `Ш^i` (Definition (8.6.2): `Ш^i = ker λ^i`).
+
+Mathlib's `tateShafarevich_eq_ker_pi` presents `Ш^i(K, A)` as the kernel of the map
+`x ↦ (res_v x)_v` into the full product `∏_v H^i(K_v, A)`, which is `loc^i` followed by the
+inclusion of the restricted product into the product (`RestrictedProduct.coeAddMonoidHom`); that
+inclusion is injective, so the two kernels agree (`AddMonoidHom.ker_comp_of_injective`). NSW work
+over `G_S` for a set `S` of places; here `S` is the set of all places and `G_S = G_K`. Deviation
+from NSW, as for `ContinuousCohomology.restrictedLocalCohomology`: in degree `0` the archimedean
+components of `P^0(K, A)` are `H^0`, not NSW's `Ĥ^0`. -/
 -- blueprint: thm:pt-sha-eq-ker
 theorem tateShafarevich_eq_ker_localizationCochain (A : TopRep ℤ (Field.absoluteGaloisGroup K))
     [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) :
     tateShafarevich (Place.completion (K := K)) A i = (localizationCochain A hA i).ker :=
-  sorry
+  (tateShafarevich_eq_ker_pi _ A i).trans
+    (AddMonoidHom.ker_comp_of_injective (localizationCochain A hA i)
+      RestrictedProduct.coeAddMonoidHom DFunLike.coe_injective)
 
 end ContinuousCohomology
