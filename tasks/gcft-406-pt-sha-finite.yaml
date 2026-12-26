@@ -8,6 +8,15 @@ depends_on:
   - gcft-405-pt-sha-eq-ker
   - gcft-403-pt-restricted-product
   - gcft-142-place-action-transitive
+  - gcft-404-pt-localization-map
+  - gcft-141-place-action
+  - gcft-143-local-extension-dedekind
+  - gcft-144-local-extension-places
+  - gcft-148-decomposition-equiv-local-galois
+  - gcft-169-local-factor-induced
+  - gcft-181-idele-norm-image
+  - gcft-313-finite-artin
+  - gcft-105-finite-ext-global
 summary: >
   Prove `ContinuousCohomology.finite_tateShafarevich`: for `A` finite, `Sha^i(K,A)` is finite for every
   `i` (NSW 8.6.x), by the classical reduction to the finiteness of the class group and the S-unit group.
@@ -251,3 +260,82 @@ notes: |
   depth 6 = main's; 2393 `\leanok` names axiom-clean, the 106 NEW names of to-prove nodes realised in-repo);
   PDF (latexmk in a scratch copy) 133 pages, 0 undefined references, overfull multiset identical to main's
   (201).
+
+  Session 3 (worker, 2026-12-26, CET, on the reviewed tip 306db63 = main @ 21f3693) — DEGREE 1 PROVED; status
+  STAYS OPEN: `finite_tateShafarevich` keeps one `sorry`, now only for the degrees i >= 2 (degree 2 is the cycle
+  with thm:pt-sha-duality, degrees >= 3 need NSW (8.6.10)(ii), not a node — the operator's re-scoping is still
+  needed for the -1). Census 10 -> 10 (no sorry added or removed: the theorem's single textual `sorry` is narrowed
+  to `i + 2`); strict debt 0 -> 0; soft `change` +1 (one kept, in the bridge, documented in a comment: the group law
+  of the `def` `Field.absoluteGaloisGroup K` is composition and Mathlib has no `mul_apply` for it — `rw`/`simp`
+  with `AlgEquiv.mul_apply` do not see through the derived instance; a second `change` was retired at source by
+  restating the goal as a `have`); 0 own-module warnings; no marker touched.
+  * NEW module `GlobalClassFieldTheory/PoitouTate/ShaOneFinite.lean` (wired into the root aggregator; imported
+    privately by `ShaDuality.lean`): 24 declarations, all `-- blueprint: thm:pt-sha-finite`, all in the node's
+    `\lean{}`, `#print axioms` [propext, Classical.choice, Quot.sound], `#lint in` the module 0 errors in 24.
+    - (generic, Mathlib-shaped, S113 (a)/(b)) `TopModuleCat.homologyπ_surjective`,
+      `TopModuleCat.exists_toCycles_eq_of_homologyπ_eq_zero`, `TopModuleCat.iCycles_injective` (homology in
+      `TopModuleCat` = cycles mod boundaries, elementwise, via the explicit kernel/cokernel); continuous H^1 by
+      crossed homomorphisms for Mathlib's homogeneous model: `ContinuousCohomology.cocycleOneEval z : C(G, X)`,
+      `g ↦ z(1)(g)`, with `cocycleOneEval_mul` / `_one` / `_inv` / `_conj`, `cocycleOneEval_injective`,
+      `cocycleOneEval_cocyclesMap` (restriction is `f ∘ z(1) ∘ φ`), `π_one_surjective`,
+      `exists_cocycleOneEval_eq_sub` (zero class ⇒ principal), and the cochain formulas
+      `homogeneousCochains_{one,zero}_apply_mul`, `homogeneousCochains_d_{one,zero}_apply`, `oneCochainEval`,
+      `cocycleOneEval_apply`, `iCycles_one_apply_apply`.
+    - (local-cft candidate, S113 (c)) `Field.coe_absoluteGaloisGroupEquivGalSepGeneral_apply` ((e ρ)(y) = ρ(y)).
+    - (arithmetic, in-repo vocabulary) `IsGlobalField.Place.exists_conj_map_apply_eq_restrictGal` (every τ in a
+      local Galois group Gal(E_w/F_w) acts on E as h⁻¹ ρ h with ρ in the image of G_{K_v} → G_K: extend a
+      K_v-embedding E_w → K̄_v along E ⊆ K̄ to λ : K̄ → K̄_v; λ = ι ∘ h for the embedding ι of
+      `exists_ringHom_map_apply` (both images are the algebraic closure of K in K̄_v,
+      `Polynomial.Splits.mem_range_of_isRoot`); σ = liftNormal of κ τ κ⁻¹);
+      `IsGlobalField.Place.subsingleton_of_forall_restrictGal_eq_one` (abelian E/F with every place split
+      completely is trivial: all idèles are norms by `mem_range_norm_iff_forall`, and Gal(E/F)^ab ≅ C_F/N C_E by
+      `normResidueMulEquiv`); `IsGlobalField.le_of_forall_conj_map_mem` (open N ≤ U ≤ G_K, U/N abelian, N ⊇ every
+      U ∩ h⁻¹ D_v h ⇒ U ≤ N; transported to Gal(Kˢᵉᵖ/K) by local-cft's `absoluteGaloisGroupEquivGalSepGeneral` —
+      in characteristic p the fixed field of U in K̄ contains the perfect closure, not finite — where local-cft's
+      layer API gives F_U, F_N finite, F_N/F_U Galois, Gal ≅ U/N).
+    - `ContinuousCohomology.finite_tateShafarevich_one` — Ш¹(K, A) finite for A finite discrete (NSW (8.6.3),
+      (8.6.4), S all places; NO hypothesis on #A, a documented widening of NSW's #A ∈ ℕ(S)): U = kernel of the
+      action (open, A finite with open stabilisers); a cocycle f of a class of Ш¹ is principal on every D_v
+      (`exists_cocycleOneEval_eq_sub` through `π_map` + `cocycleOneEval_cocyclesMap`), hence 0 on U ∩ h⁻¹ D_v h
+      (`cocycleOneEval_conj`), hence 0 on U (`le_of_forall_conj_map_mem` with N = U ∩ ker f); so f factors
+      through the finite G_K ⧸ U and Ш¹ injects into the finite set of maps G_K ⧸ U → A.
+  * `ShaDuality.lean`: `finite_tateShafarevich` (signature byte-identical, the authorised corrected pin) is now
+    `rcases i with _ | _ | i`: i = 0 by `tateShafarevich_zero_eq_bot`, i = 1 by `finite_tateShafarevich_one`,
+    i + 2 the anchored `sorry` (comment: NSW (8.6.7) in degree 2, (8.6.10)(ii) in degrees >= 3); docstring and
+    module Implementation notes updated (degree 1 proved).
+  * Blueprint thm:pt-sha-finite: `\lean{}` += the 24 names (27 in all); proof `\uses` += def:pt-localization-map,
+    def:place-action, def:local-extension, thm:decomposition-equiv-local-galois, thm:local-factor-induced,
+    thm:idele-norm-image, thm:finite-artin, thm:fixed-field-global, def:absolute-galois (owners added to
+    `depends_on`, all complete; thm:fixed-field-global is sorry-free and traced to gcft-105; def:absolute-galois
+    is upstream); the degree-1 paragraph is the Lean proof; the Lean-status paragraph says degrees 0 and 1 are
+    proved and the remaining hole is i >= 2; the re-scoping sentence notes that a future degree-1 node's proof
+    is the one in `PoitouTate/ShaOneFinite.lean`. No `\leanok` (the node still has a sorry).
+  * `dashboard/upstream-suggestions.md`: S113 (index row + section): (a) TopModuleCat homology elementwise,
+    (b) continuous H¹ by crossed homomorphisms — both Mathlib-shaped (M-numbers for the reviewer), (c) the
+    local-cft candidate; one consumer each, nothing sorried on them.
+  For the operator (renewed, sharper): the degree-1 theorem now EXISTS sorry-free, so the proposed re-scoping is
+  mechanical — a node `thm:pt-sha-one-finite` with `\lean{ContinuousCohomology.finite_tateShafarevich_one, ...}`
+  (the 24 names move there), `\leanok` at once; thm:pt-sha-duality / thm:pt-nine-term `\uses` it instead of
+  this node; this node keeps degrees >= 2 (NSW (8.6.7) via thm:pt-sha-duality + the p-primary vanishing, and
+  (8.6.10)(ii), a node to add).
+  VALIDATION (on b6ac7d0 + the PDF wording fix): `lake build` green (11651 jobs; own-module output = the 8 anchored
+  `declaration uses sorry` notices); `python3 dashboard/generate.py` (10 sorries, 0 strict, soft 12 -> 13,
+  82 modules); `python3 scripts/sorry_census.py --set-baseline` -> 10 (unchanged); `bash scripts/global-cft-gate.sh`
+  -> GLOBAL-CFT GATE PASS (census 10 <= 10, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4386 project decls /
+  12 use sorryAx = main's 12, anchoring OK, naming OK, own-module warnings 0, 0 strict sites, pins OK:
+  cft=cf9c176 localClassFieldTheory=d74da79 mathlib=b87ed34); `python3 scripts/blueprint_dag_check.py --lean` OK
+  (252 nodes, 240 `\leanok`, 11 to-prove, depth 6; 2393 `\leanok` names axiom-clean; the 130 NEW names of to-prove
+  nodes all realised in-repo, was 106); `#lint in` ShaOneFinite 0 errors in 24, ShaDuality 0 errors in 4;
+  PDF (latexmk in scratch copies, branch vs main): 134 pages (main 133), 0 undefined references, overfull-hbox
+  multiset identical to main's (201; one Lean-status sentence re-worded to keep it so).
+  SYNC (session 3): `main` moved to 4761854 (gcft-407 session 5: the upstream/local-cft/0004 revision and its
+  adoption dry run, ledger) during the session; merged into the branch (merge commit after 8e7424d): ONE conflict,
+  `dashboard/upstream-suggestions.md` index rows (main's updated S111/S112 rows kept, this branch's S113 row
+  appended after them; the S113 section auto-merged at the end of the file). On the merged tree: `lake build` green
+  (11651 jobs; own-module output = the 8 anchored notices); `python3 dashboard/generate.py` (10 sorries, 0 strict,
+  1 open proposal; SUMMARY.md unchanged by the merge); `python3 scripts/sorry_census.py --set-baseline` -> 10;
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 10 <= 10, AXIOM SWEEP PASS 4386 / 12 sorryAx,
+  own-module warnings 0, 0 strict sites, pins OK). Note for the local-cft/0004 adoption (gcft-407): the new module
+  `PoitouTate/ShaOneFinite.lean` does not import `GlobalPairing` and uses none of the three names the adoption
+  deletes, so the adoption.diff applies unchanged; the dry run's AXIOM SWEEP totals grow by this branch's 31
+  declarations (24 + 7 auto-generated), sorryAx count unaffected.

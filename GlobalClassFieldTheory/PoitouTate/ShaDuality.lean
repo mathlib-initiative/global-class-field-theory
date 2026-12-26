@@ -8,6 +8,7 @@ module
 public import GlobalClassFieldTheory.PoitouTate.ExactSequence
 
 import GlobalClassFieldTheory.Galois.PlacesOver
+import GlobalClassFieldTheory.PoitouTate.ShaOneFinite
 
 /-!
 # Duality and finiteness of the global Tate–Shafarevich group
@@ -28,10 +29,14 @@ and the Tate–Shafarevich groups are finite.
 
 ## Implementation notes
 
-`ContinuousCohomology.finite_tateShafarevich` is still a `sorry`; its statement was corrected at
-review (task gcft-406). The scaffold's pin lacked `[DiscreteTopology A]`: it took `A` finite with
-open stabilisers only, whereas NSW's `Ш^i` (8.6.2) is for discrete modules. Its carrier of `A`
-was also universe-polymorphic, whereas `ContinuousCohomology.localizationCochain` and
+`ContinuousCohomology.finite_tateShafarevich` is a case split on the degree: degrees `0` and `1`
+are proved (`ContinuousCohomology.tateShafarevich_zero_eq_bot`, and
+`ContinuousCohomology.finite_tateShafarevich_one` of the module
+`GlobalClassFieldTheory.PoitouTate.ShaOneFinite`), the degrees `≥ 2` are still a `sorry`. Its
+statement was corrected at review (task gcft-406). The scaffold's pin lacked
+`[DiscreteTopology A]`: it took `A` finite with open stabilisers only, whereas NSW's `Ш^i` (8.6.2)
+is for discrete modules. Its carrier of `A` was also universe-polymorphic, whereas
+`ContinuousCohomology.localizationCochain` and
 `ContinuousCohomology.tateShafarevich_eq_ker_localizationCochain` take `A` with carrier in `Type`.
 The corrected statement takes `A : TopRep.{0}`, finite, with the discrete topology and open
 stabilisers (`hA : ContinuousCohomology.IsDiscrete (TopRep.toRep A)`), the hypotheses of
@@ -47,10 +52,10 @@ statement is false.
 
 The statement gathers four theorems of NSW: in degree `0` it is `tateShafarevich_zero_eq_bot`; in
 degree `1` NSW (8.6.3), (8.6.4) (class field theory: an abelian extension in which every place
-splits completely is trivial); in degree `2` the Poitou–Tate duality (8.6.7),
-`Ш²(K, A) ≅ Ш¹(K, A')^∨` (for function fields, the `p`-primary part in characteristic `p`
-vanishes, `cd_p G_K ≤ 1` by (6.5.10)); in degrees `≥ 3` the vanishing of NSW (8.6.10)(ii) (with
-(8.3.17) for function fields).
+splits completely is trivial), `finite_tateShafarevich_one`; in degree `2` the Poitou–Tate
+duality (8.6.7), `Ш²(K, A) ≅ Ш¹(K, A')^∨` (for function fields, the `p`-primary part in
+characteristic `p` vanishes, `cd_p G_K ≤ 1` by (6.5.10)); in degrees `≥ 3` the vanishing of
+NSW (8.6.10)(ii) (with (8.3.17) for function fields).
 
 ## References
 
@@ -128,13 +133,19 @@ theorem tateShafarevich_zero_eq_bot (A : TopRep.{0} ℤ (Field.absoluteGaloisGro
 /-- **The global Tate–Shafarevich group is finite**: for a finite discrete `G_K`-module `A`
 (discrete topology, open stabilisers), `Ш^i(K, A)` is finite in every degree `i`. In degree `0` it
 vanishes (`ContinuousCohomology.tateShafarevich_zero_eq_bot`); in degree `1` this is
-Neukirch–Schmidt–Wingberg (8.6.3), (8.6.4); in degree `2` it is NSW's corollary of the
-Poitou–Tate duality (8.6.7) (in characteristic `p` the `p`-primary part vanishes, as
-`cd_p G_K ≤ 1` by NSW (6.5.10)); in degrees `≥ 3` it vanishes by NSW (8.6.10)(ii). -/
+Neukirch–Schmidt–Wingberg (8.6.3), (8.6.4) (`ContinuousCohomology.finite_tateShafarevich_one`); in
+degree `2` it is NSW's corollary of the Poitou–Tate duality (8.6.7) (in characteristic `p` the
+`p`-primary part vanishes, as `cd_p G_K ≤ 1` by NSW (6.5.10)); in degrees `≥ 3` it vanishes by
+NSW (8.6.10)(ii). -/
 -- blueprint: thm:pt-sha-finite
 theorem finite_tateShafarevich (A : TopRep.{0} ℤ (Field.absoluteGaloisGroup K)) [Finite A]
     [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) :
     Finite (tateShafarevich (Place.completion (K := K)) A i) := by
-  sorry
+  rcases i with _ | _ | i
+  · rw [tateShafarevich_zero_eq_bot]
+    infer_instance
+  · exact finite_tateShafarevich_one A hA
+  · -- degrees `≥ 2`: NSW (8.6.7) in degree `2`, (8.6.10)(ii) in degrees `≥ 3`
+    sorry
 
 end ContinuousCohomology
