@@ -10550,30 +10550,7 @@ nine-term sequence (which consumes this finiteness), so no cycle.
   ContinuousCohomology.localTatePairingFinitePlace_eq_zero_of_mem_unramifiedSubgroup,
   ContinuousCohomology.localTatePairingInfinitePlace, ContinuousCohomology.localTatePairingPlace,
   ContinuousCohomology.eventually_localTatePairingPlace_eq_zero,
-  ContinuousCohomology.globalTatePairing_apply,
-  QuotientGroup.totallyDisconnectedSpace_of_isClosed, OpenNormalSubgroup.comap,
-  OpenNormalSubgroup.mem_comap, Rep.exists_comp_eq_of_injective, Rep.tensor_nsmul_eq_zero_of_right,
-  Rep.tensor_nsmul_eq_zero_of_left, ContinuousCohomology.isDiscrete_toRep_relInvariants,
-  ContinuousCohomology.coeffInfInf, ContinuousCohomology.continuousInf_comp_continuousInf,
-  ContinuousCohomology.coeffInfTransport,
-  ContinuousCohomology.continuousCohomologyTransportDiscreteModel_hom_eq_map,
-  ContinuousCohomology.continuousInf_comp_continuousCohomologyTransportDiscreteModel_hom,
-  ContinuousCohomology.tateProfiniteι_hom_eq_of_le, ContinuousCohomology.eqToHom_tateProfiniteι,
-  Field.absoluteGaloisGroup.isClosed_inertiaSubgroup, LocalField.integerUnitsRepHom,
-  LocalField.integerUnitsRepHom_hom_apply, LocalField.exists_integerUnitsRepIncl_eq_of_nsmul_eq_zero,
-  LocalField.tateCohomologyFunctor_map_eq_zero_of_isUnramified,
-  LocalField.profiniteLayerCup_eq_zero_of_isUnramified,
-  LocalField.localTatePairing_eq_zero_of_isUnramified_of_nonpos,
-  LocalField.localTatePairing_eq_zero_of_isUnramified_of_two_le,
-  LocalField.localTatePairing_eq_zero_of_isUnramified_of_eq_one,
-  LocalField.continuousCohomologyShaIso_succ_hom,
-  LocalField.exists_continuousCohomologyShaIso_continuousInf_eq,
-  LocalField.exists_continuousCohomologyCartierDualShaIso_continuousInf_eq,
-  LocalField.exists_le_fixedField_eq_unramifiedOfDegree,
-  LocalField.localTatePairing_tateProfiniteι_eq_zero_of_nonpos,
-  LocalField.localTatePairing_tateProfiniteι_eq_zero_of_two_le,
-  LocalField.localTatePairing_tateProfiniteι_eq_zero_of_eq_one, LocalField.localTatePairingSha_apply}
-\leanok
+  ContinuousCohomology.globalTatePairing_apply}
 \uses{def:pt-restricted-product, def:pt-unramified-subgroup, thm:sum-inv-zero,
   thm:finite-place-local-field, def:infinite-place, thm:infinite-place-global, def:arch-inv}
 For a finite discrete $G_K$-module $A$ and $0\le i\le2$ the \emph{global pairing}
@@ -10621,54 +10598,24 @@ local-cft's pairing over a nonarchimedean local field $F$, the annihilation half
 holds in every degree and without NSW's hypotheses ($A$ unramified, $\#A$ prime to the residue
 characteristic), which only the exact-annihilator half needs: the coefficient pairing
 $A'\otimes A\to\bar F^\times$ takes values in roots of unity, which are units, and the units of an
-unramified extension are cohomologically trivial (NSW~(7.1.2)(i)), the argument of NSW's proof (see
-below); equivalently, the cup product of two unramified classes is inflated from
-$H^2(G_F/I_F,\mu(F^{\mathrm{nr}}))=0$, as $G_F/I_F\cong\Zhat$ has cohomological dimension $1$.
+unramified extension are cohomologically trivial (NSW~(7.1.2)(i)), the argument of NSW's proof, read
+on finite unramified layers; equivalently, the cup product of two unramified classes is inflated
+from $H^2(G_F/I_F,\mu(F^{\mathrm{nr}}))=0$, as $G_F/I_F\cong\Zhat$ has cohomological dimension
+$1$.
 
 \emph{Lean status (task gcft-407).} The pairing is realised, on finite discrete $A$ (the hypotheses
 of local-cft's pairing; the scaffold had pinned the pairing and its perfectness,
 Theorem~\ref{thm:pt-global-pairing-perfect}, for every topological $G_K$-module $A$, a type inhabited
 by $0$ which only a junk value could have filled, and both took these hypotheses at the review of task
-gcft-407): it is the sum pairing of the local pairings at all places, and its finiteness is the local
-annihilation statement over $F$ (\texttt{localTatePairingSha\_unramified\_eq\_zero}), proved below
-in \texttt{PoitouTate/UnramifiedAnnihilation.lean}. Every name of this node is axiom-clean.
+gcft-407): it is the sum pairing of the local pairings at all places. Its one remaining hole is the
+local annihilation statement over $F$, a statement about local-cft's pairing: it is proved in
+local-cft by the dependency-change proposal \texttt{upstream/local-cft/0004-unramified-annihilation}
+(NSW's proof on finite layers: the unramified classes come from a finite unramified layer, on which
+the pairing is the invariant of the finite-layer cup product, which factors through the units of the
+layer, cohomologically trivial for an unramified extension), and stays a \texttt{sorry} here until the
+pin bump that adopts it. Every other name of this node is axiom-clean; no
+\texttt{\textbackslash leanok} until the bump.
 \end{definition}
-\begin{proof}
-\leanok
-\uses{def:pt-localization-map, def:tate-toolkit, def:local-ramification, def:absolute-galois,
-  def:units-layer-bridge}
-\emph{Unramified classes annihilate each other} (the annihilation half of NSW~(7.2.15), by NSW's
-argument on finite layers). Let $F$ be a nonarchimedean local field, $G_F=\Gal(\bar F/F)$ with inertia
-subgroup $I_F$, $G'_F=\Gal(F^{\mathrm{sep}}/F)$ with inertia subgroup $I'_F$ (the fixing subgroup of
-$F^{\mathrm{nr}}$), and $A$ a finite discrete $G_F$-module with Cartier dual $A'$. local-cft's pairing
-is CFT\_clean's profinite duality pairing over $G'_F$, read through local-cft's comparison of
-continuous cohomology over $G_F$ with profinite Tate cohomology over $G'_F$.
-
-(i) \emph{Unramified classes come from unramified finite layers.} The inertia subgroup is closed, so
-$G_F/I_F$ is profinite (the quotient of a profinite group by a closed normal subgroup is totally
-disconnected), and $A^{I_F}$ is discrete; a class of $H^n(G_F/I_F,A^{I_F})$, $n\ge1$, is therefore
-inflated from a finite layer $(G_F/I_F)/W$ (NSW~(1.2.5)), and the two inflations are the inflation
-from $G_F/V$, $V\supseteq I_F$ the preimage of $W$ (NSW~I~\S5). The comparison with $G'_F$ is the
-transport along $G_F\cong G'_F$, which carries inflation from $G_F/V$ to inflation from $G'_F/U$,
-$U\supseteq I'_F$ the image of $V$, followed by local-cft's identification of continuous inflation
-from a finite layer with CFT\_clean's colimit coprojection of that layer; for the Cartier dual, then
-local-cft's comparison of Cartier duals on the layer. The fixed field $F_U$ is a finite subextension of
-$F^{\mathrm{nr}}$, hence contained in the unramified extension $F_m$ of some degree $m$, and the class
-also comes from the smaller layer with fixed field $F_m$; two such classes come from a common one.
-
-(ii) \emph{On such a layer the pairing is the invariant of the finite-layer cup product}
-(CFT\_clean's reflections of its duality pairing, in degrees $i\le0$, $i=1$ and $i\ge2$: in degree $0$
-only the second argument needs to come from a layer, in degree $2$ only the first), and the
-finite-layer cup product factors through the map induced on Tate cohomology by the coefficient
-pairing $(A'\otimes A)^U\to C^U=F_U^\times$.
-
-(iii) \emph{That map is zero.} $A'\otimes A$ is killed by $\#A$, so the values of the coefficient map
-are roots of unity, which are units of $\mathcal O_{F_U}$; it factors through
-$\mathcal O_{F_U}^\times\subseteq F_U^\times$, which is cohomologically trivial for $F_U/F$
-unramified (NSW~(7.1.2)(i), local-cft's \texttt{IsUnramified.tateTrivial\_integerUnits}). This is
-NSW's vanishing $H^2(\Gamma,\tilde{\mathcal O}^\times)=0$, on a finite layer; no hypothesis on $A$
-beyond finiteness is used.
-\end{proof}
 
 \begin{theorem}[Perfectness of the global pairing]
 \label{thm:pt-global-pairing-perfect}
