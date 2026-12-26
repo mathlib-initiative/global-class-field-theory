@@ -10590,9 +10590,9 @@ $\mathrm{scd}_pG_K=2$, NSW~(8.3.17), and (6.5.10)), so $\mathrm{Sha}^i(K,A)=0$; 
 not a node of this chapter.
 
 \emph{Lean status (task gcft-406): the statement was corrected at review.} Degrees $0$ and $1$
-are proved (\texttt{tateShafarevich\_zero\_eq\_bot}, \texttt{finite\_tateShafarevich\_one}, task
-gcft-406, session~3); \texttt{finite\_tateShafarevich} is a case split on $i$ whose one remaining
-\texttt{sorry} is the degrees $i\ge2$. The scaffold first stated it for
+are proved: degree $0$ by \texttt{tateShafarevich\_zero\_eq\_bot}, and degree $1$ by
+\texttt{finite\_tateShafarevich\_one} (task gcft-406, session~3). The theorem itself is a case
+split on $i$ whose one remaining \texttt{sorry} is the degrees $i\ge2$. The scaffold first stated it for
 $A$ finite with open stabilisers, but without the discrete topology, and with that hypothesis it is
 false, as a \texttt{TopRep} may carry any group topology. For the indiscrete topology every
 cochain is continuous and the continuous cohomology is the abstract cohomology of $G_K$: for
