@@ -642,5 +642,20 @@ notes: |
   scripts/sorry_census.py --set-baseline` -> 10 (unchanged); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
   (census 10 <= 10, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4353 project decls / 12 use sorryAx = main's,
   anchoring OK, naming OK, 0 own-module warnings, 0 strict sites, pins OK: cft=cf9c176 localClassFieldTheory=d74da79
-  mathlib=b87ed34). `main` did not move during the session (`git merge-base --is-ancestor main HEAD` true; `main` @
-  `21f3693`), so no sync merge. Scratches: `/tmp/gcft407s5/` (local-cft dev scratch, the global dry-run scratch, logs).
+  mathlib=b87ed34) — on the work commit `924442b`. Scratches: `/tmp/gcft407s5/` (local-cft dev scratch, the global
+  dry-run scratch, logs).
+  SYNC: `main` moved during the session to `306db63` (gcft-406-pt-sha-finite: revision, notes, ledger and the reviewer's
+  sync of `21f3693`); merged as `dca3947` (`git merge --no-edit main`), NO conflict (`dashboard/upstream-suggestions.md`
+  auto-merged: this branch's S111/S112 addenda vs gcft-406's S107 addendum; `ShaDuality.lean`, `content.tex` —
+  `thm:pt-sha-finite` —, TechDebt.md and the gcft-406 task file from `main`). The dry run RE-RUN on the merged tree
+  (`dca3947` + the simulated bump + the adoption): build green (only `ShaDuality` and the root rebuilt; 7 anchored
+  notices), GLOBAL-CFT GATE PASS (census 9 <= 9, AXIOM SWEEP PASS 4345 project decls / 7 use sorryAx; main @ `306db63`:
+  4355 / 12), `blueprint_dag_check.py --lean` OK (244 `\leanok`, 10 to-prove, 69 NEW to-prove names realised), the
+  five `#print axioms` clean, PDF 134 pages (main 133) / 0 undefined / overfull multiset = main's (201);
+  `adoption.diff` regenerated from the re-run (hunks identical but for line numbers; `git apply --check` clean, no
+  offset, on `main` @ `306db63`; it had applied to the merged tree with a 58-line offset in `content.tex`), README's
+  dry-run paragraph updated. Merged-tree validation: `python3 dashboard/generate.py` -> 10 sorries (SUMMARY.md = main's),
+  baseline 10 (= main's), `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (build green, census 10 <= 10,
+  dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4355 project decls / 12 use sorryAx = main's, anchoring OK, naming OK,
+  0 own-module warnings, 8 anchored notices, 0 strict sites, pins OK: cft=cf9c176 localClassFieldTheory=d74da79
+  mathlib=b87ed34); `blueprint_dag_check.py` static OK.

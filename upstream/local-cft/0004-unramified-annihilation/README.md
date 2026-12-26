@@ -125,7 +125,7 @@ in 36 declarations, and `dashboard/SUMMARY.md` is unchanged.
 Same-named declarations cannot be imported together, so the bump and the adoption land together;
 global-class-field-theory deletes its copies (identical statements; the proofs here are the global
 ones, copied verbatim, anchors renamed). The Lean and blueprint side is `adoption.diff` (this
-directory; `git apply` on the global tree, clean on `main` @ `21f3693`):
+directory; `git apply` on the global tree, clean on `main` @ `306db63`):
 
 1. `GlobalClassFieldTheory/PoitouTate/GlobalPairing.lean`: delete the sorried
    `LocalField.localTatePairingSha_unramified_eq_zero` (its `namespace LocalField … end LocalField`
@@ -172,30 +172,34 @@ Then the bookkeeping, by hand:
    `localTatePairingFinitePlace_eq_zero_of_mem_unramifiedSubgroup`).
 
 **Dry run (gcft-407 worker session 5, 2026-12-26).** A scratch clone of the global repository at
-`main` @ `21f3693`, whose `.lake/packages/localClassFieldTheory` was a scratch of local-cft at
-`d74da79` with this series applied (head `c3e1883`, the module built there: 10 s) and whose other
-packages were the shared closure's (every manifest revision checked against its checkout before any
-`lake` run), with `lake-manifest.json` and `scripts/.dependency-pins` of the scratch set to that head
-(simulating the bump), the global prebuilt build copied, and steps 1–5 applied (`adoption.diff` =
-the scratch's adoption commit): `lake build` green (11651 jobs; only `PoitouTate/RestrictedProduct`,
-`Localization`, `GlobalPairing`, `ExactSequence`, `ShaDuality`, `GmTemplate` and the root rebuilt, in
-24 s; 7 anchored `declaration uses sorry` notices, was 8; no other own-module warning);
-`#print axioms` `[propext, Classical.choice, Quot.sound]` for `ContinuousCohomology.globalTatePairing`,
-`globalTatePairing_apply`, `eventually_localTatePairingPlace_eq_zero`,
+`main` @ `306db63` (first at `21f3693`; re-run after `main` merged gcft-406), whose
+`.lake/packages/localClassFieldTheory` was a scratch of local-cft at `d74da79` with this series
+applied (head `c3e1883`, the module built there: 10 s) and whose other packages were the shared
+closure's (every manifest revision checked against its checkout before any `lake` run), with
+`lake-manifest.json` and `scripts/.dependency-pins` of the scratch set to that head (simulating the
+bump), the global prebuilt build copied, and steps 1–5 applied (`adoption.diff` = the scratch's
+adoption commit): `lake build` green (11651 jobs; on the first run only
+`PoitouTate/RestrictedProduct`, `Localization`, `GlobalPairing`, `ExactSequence`, `ShaDuality`,
+`GmTemplate` and the root rebuilt, in 24 s; 7 anchored `declaration uses sorry` notices, was 8; no
+other own-module warning); `#print axioms` `[propext, Classical.choice, Quot.sound]` for
+`ContinuousCohomology.globalTatePairing`, `globalTatePairing_apply`,
+`eventually_localTatePairingPlace_eq_zero`,
 `localTatePairingFinitePlace_eq_zero_of_mem_unramifiedSubgroup` and local-cft's
 `LocalField.localTatePairingSha_unramified_eq_zero` (`globalTatePairing_perfect`: its own `sorryAx`,
 task gcft-408); `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS` (census 9 ≤ 9, dashboard
-fresh — 0 open proposals —, aggregator OK, `AXIOM SWEEP PASS — 4343 project decls scanned, 7 use
-sorryAx` (`main`: 4353 / 12), anchoring OK, naming OK, 0 own-module warnings, 0 strict sites, pins OK
-for the simulated pin); `python3 scripts/blueprint_dag_check.py --lean` → OK (255 nodes, 244
-`\leanok` = 49 reused upstream + 195 proved in-repo, 10 to-prove; all 2431 `\leanok` names resolve,
-372 upstream, 2059 in-repo axiom-clean; critical-path depth 4); the blueprint PDF (`latexmk`, in a
-scratch) 133 pages, 0 undefined references, 201 overfull boxes, the same multiset as `main`'s.
-`adoption.diff` applies cleanly (`git apply --check`) to `main` @ `21f3693`. If `main` moves in the
-three modules or the chapter before the bump, re-run the dry run (or `git apply --3way` and re-check):
-the hunks are docstrings, deletions and the import line. The real bump moves the pin to local-cft's
-merge commit of this PR, which may carry other changes than this series: run the global gate on the
-bumped tree before pushing it.
+fresh — 0 open proposals —, aggregator OK, `AXIOM SWEEP PASS — 4345 project decls scanned, 7 use
+sorryAx` (`main` @ `306db63`: 4355 / 12; at `21f3693`: 4343 vs 4353), anchoring OK, naming OK, 0
+own-module warnings, 0 strict sites, pins OK for the simulated pin); `python3
+scripts/blueprint_dag_check.py --lean` → OK (255 nodes, 244 `\leanok` = 49 reused upstream + 195
+proved in-repo, 10 to-prove; all 2431 `\leanok` names resolve, 372 upstream, 2059 in-repo
+axiom-clean; critical-path depth 4); the blueprint PDF (`latexmk`, in a scratch) 134 pages (`main`
+133), 0 undefined references, 201 overfull boxes, the same multiset as `main`'s. `adoption.diff`
+(the diff of the re-run, hunks identical to the first run's but for line numbers) applies cleanly
+(`git apply --check`, no offset) to `main` @ `306db63`. If `main` moves in the three modules or the
+chapter before the bump, re-run the dry run (or `git apply --3way` and re-check): the hunks are
+docstrings, deletions and the import line. The real bump moves the pin to local-cft's merge commit
+of this PR, which may carry other changes than this series: run the global gate on the bumped tree
+before pushing it.
 
 ## Verification
 

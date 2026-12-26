@@ -292,7 +292,7 @@ index ff8c926..8215f9f 100644
  
  variable {K : Type} [Field K] [IsGlobalField K]
 diff --git a/blueprint/src/content.tex b/blueprint/src/content.tex
-index cc5327c..d89bb5e 100644
+index 99f5753..04d8e95 100644
 --- a/blueprint/src/content.tex
 +++ b/blueprint/src/content.tex
 @@ -10313,11 +10313,9 @@ isolated from the analytic chapter~\ref{chap:analytic}: no node here depends on
@@ -365,7 +365,7 @@ index cc5327c..d89bb5e 100644
  subgroup $U$ contains the stabiliser of finitely many elements $y\in\bar K$ separable over $K$ (by the
  definition of the Krull topology, $U$ contains the subgroup fixing a finite extension $E\subseteq\bar K$;
  fix a basis of $E$ and raise its elements to $p$-power exponents to make them separable). Let $g$ be
-@@ -10545,12 +10535,12 @@ nine-term sequence (which consumes this finiteness), so no cycle.
+@@ -10603,12 +10593,12 @@ remove the cycle.
    NumberField.InfinitePlace.Completion.discreteTopology_absoluteGaloisGroup,
    NumberField.InfinitePlace.Completion.brauerInv,
    NumberField.InfinitePlace.Completion.brauerInv_of_isComplex,
@@ -379,7 +379,7 @@ index cc5327c..d89bb5e 100644
  \uses{def:pt-restricted-product, def:pt-unramified-subgroup, thm:sum-inv-zero,
    thm:finite-place-local-field, def:infinite-place, thm:infinite-place-global, def:arch-inv}
  For a finite discrete $G_K$-module $A$ and $0\le i\le2$ the \emph{global pairing}
-@@ -10594,8 +10584,9 @@ $\chi$ of $G_\R$.
+@@ -10652,8 +10642,9 @@ $\chi$ of $G_\R$.
  and a global field has finitely many archimedean places
  (Theorem~\ref{thm:infinite-place-global}): this is the hypothesis of the sum pairing. The comparison
  of Cartier duals commutes with inflation, which reduces the annihilation to a statement about
@@ -391,7 +391,7 @@ index cc5327c..d89bb5e 100644
  characteristic), which only the exact-annihilator half needs: the coefficient pairing
  $A'\otimes A\to\bar F^\times$ takes values in roots of unity, which are units, and the units of an
  unramified extension are cohomologically trivial (NSW~(7.1.2)(i)), the argument of NSW's proof, read
-@@ -10607,15 +10598,22 @@ $1$.
+@@ -10665,15 +10656,22 @@ $1$.
  of local-cft's pairing; the scaffold had pinned the pairing and its perfectness,
  Theorem~\ref{thm:pt-global-pairing-perfect}, for every topological $G_K$-module $A$, a type inhabited
  by $0$ which only a junk value could have filled, and both took these hypotheses at the review of task
@@ -422,7 +422,7 @@ index cc5327c..d89bb5e 100644
  
  \begin{theorem}[Perfectness of the global pairing]
  \label{thm:pt-global-pairing-perfect}
-@@ -10786,3 +10784,55 @@ restricted product $P^2(K,\bar K^\times)$ is $\bigoplus_v\Br K_v$, the global pa
+@@ -10844,3 +10842,55 @@ restricted product $P^2(K,\bar K^\times)$ is $\bigoplus_v\Br K_v$, the global pa
  invariants, and exactness of the row is exactly \texttt{brauerGroup\_exact}. This certifies the abstract
  Poitou--Tate scaffold against the known global reciprocity, and is the checkpoint deliverable.
  \end{theorem}
