@@ -1,11 +1,12 @@
 schema_version: "1"
 id: gcft-405-pt-sha-eq-ker
 title: "Poitou–Tate: Sha^i(K,A) is the kernel of localization"
-status: open
+status: complete
 priority: default
 depends_on:
   - gcft-401-pt-scaffold
   - gcft-404-pt-localization-map
+  - gcft-403-pt-restricted-product
 summary: >
   Prove `ContinuousCohomology.tateShafarevich_eq_ker_localizationCochain`: Mathlib's
   `tateShafarevich f A i = ⋂_v ker(res_v)` (NSW Def 8.6.2) equals `ker(loc^i)`, the kernel of the single
@@ -95,3 +96,50 @@ notes: |
         exact h v
       · intro h v
         exact congr($h v)
+
+  Session 1 (worker, 2026-12-26, CET) — status COMPLETE. Census 11 -> 10 (this task -1, the target: the only
+  listed decl proved; no helper added); strict debt 0 -> 0; no marker added or touched; `dashboard/annotations.json`
+  unchanged; 0 own-module warnings; no dependency proposal, no upstream suggestion (only Mathlib lemmas are used).
+
+  PROVED (axiom-clean, `#print axioms` [propext, Classical.choice, Quot.sound]), in
+  `GlobalClassFieldTheory/PoitouTate/Localization.lean`, signature byte-identical to the pin:
+      theorem tateShafarevich_eq_ker_localizationCochain (A : TopRep ℤ (Field.absoluteGaloisGroup K))
+          [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) :
+          tateShafarevich (Place.completion (K := K)) A i = (localizationCochain A hA i).ker :=
+        (tateShafarevich_eq_ker_pi _ A i).trans
+          (AddMonoidHom.ker_comp_of_injective (localizationCochain A hA i)
+            RestrictedProduct.coeAddMonoidHom DFunLike.coe_injective)
+  This is the blueprint's route verbatim rather than the elementwise proof of the notes above (both checked on this
+  tree, `lake env lean`, both axiom-clean): Mathlib's `tateShafarevich_eq_ker_pi` presents Sha as the kernel of
+  `x ↦ (res_v x)_v` into the full product, which is by definition `loc^i` followed by Mathlib's inclusion
+  `RestrictedProduct.coeAddMonoidHom` of the restricted product into the product (the composite is identified by
+  unfolding `localizationCochain`, as `exact h v` does in the elementwise proof), injective by
+  `DFunLike.coe_injective`, so the kernels agree (`AddMonoidHom.ker_comp_of_injective`). Docstring: NSW Definition
+  (8.6.2) (NSW DEFINE `Ш^i := ker λ^i`; Mathlib's `tateShafarevich` is `⋂_v ker res_v`; the theorem identifies the
+  two), the route, NSW's `G_S` with `S` = all places (`G_S = G_K`), and the degree-0 deviation inherited from
+  `restrictedLocalCohomology` (archimedean components of `P^0` are `H^0`, not NSW's `Ĥ^0`).
+  `#lint in GlobalClassFieldTheory.PoitouTate.Localization`: 0 errors in 13 declarations; 0 lines over 100
+  characters; `git diff --check` clean.
+
+  Blueprint thm:pt-sha-eq-ker: `\leanok` on the statement (statement text and `\uses{def:pt-localization-map}`
+  unchanged) and a NEW proof environment with `\leanok` and `\uses{def:pt-restricted-product}` (the proof uses that
+  a tuple of `P^i(K,A)` is determined by its components; reachable before only through def:pt-localization-map),
+  giving NSW's Definition 8.6.2, the injectivity of the inclusion `P^i → ∏_v H^i`, the kernel argument, the Lean
+  names and the degree-0 deviation. depends_on += gcft-403-pt-restricted-product (the owner of the new proof edge,
+  complete). PDF (scratch `latexmk -pdf` of blueprint/src): 132 pages (main 131), 0 undefined references, 0 LaTeX
+  errors, overfull-box multiset identical to main's (204).
+
+  Validation on the branch tree (= main @ 7da3385 + this task; main did not move during the session): `lake build`
+  green (11649 jobs; own-module output = the 8 `declaration uses sorry` notices of the PoitouTate frontier, 0
+  warnings); `python3 dashboard/generate.py` (10 sorries in 4 files, 0 strict); `python3 scripts/sorry_census.py
+  --set-baseline` 11 -> 10; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 10 <= 10, dashboard
+  fresh, aggregator OK, AXIOM SWEEP PASS 4262 decls / 8 sorryAx (9 -> 8), anchoring OK, naming OK, own-module
+  warnings 0, 0 strict sites, pins cf9c176 / d74da79 / b87ed34); `python3 scripts/blueprint_dag_check.py` static and
+  `--lean` OK (252 nodes, 240 `\leanok` (239 -> 240), 11 to-prove, all 2393 `\leanok` names resolve axiom-clean;
+  the "ready for \leanok" info line = main's three standing nodes thm:finite-place-local-field,
+  thm:isUnramified-compare, thm:idele-class-ray-class, not this task's). `python3 scripts/blueprint_uses_walk.py`
+  does not run on this toolchain (its probe fails to elaborate: `info.value?` field notation, the breakage gcft-402
+  recorded); the edges were audited by hand: the proof term mentions `localizationCochain` (statement edge),
+  `restrictedLocalCohomology` / `unramifiedSubgroup` (def:pt-restricted-product, now a direct proof edge;
+  def:pt-unramified-subgroup reachable) and Mathlib only (`tateShafarevich_eq_ker_pi`, `ker_comp_of_injective`,
+  `RestrictedProduct.coeAddMonoidHom`, `DFunLike.coe_injective`).
