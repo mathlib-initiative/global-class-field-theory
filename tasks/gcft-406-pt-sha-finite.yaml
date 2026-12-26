@@ -6,6 +6,8 @@ priority: default
 depends_on:
   - gcft-401-pt-scaffold
   - gcft-405-pt-sha-eq-ker
+  - gcft-403-pt-restricted-product
+  - gcft-142-place-action-transitive
 summary: >
   Prove `ContinuousCohomology.finite_tateShafarevich`: for `A` finite, `Sha^i(K,A)` is finite for every
   `i` (NSW 8.6.x), by the classical reduction to the finiteness of the class group and the S-unit group.
@@ -75,3 +77,177 @@ notes: |
   `-- blueprint: thm:pt-sha-finite` anchor (census −1 target).
 
   Research core: deferred past the pre-checkpoint 𝔾ₘ tier.
+
+  Session 1 (worker, 2026-12-26, CET, on main @ b5fab5d) — status LEFT OPEN for review / operator decision.
+  The listed decl's pin is WRONG (protocol: stop, record the counterexample, leave the task open; the
+  gcft-413 / gcft-404 precedent), and even the NSW-faithful correction is not closable in the present DAG
+  (degree 2 needs thm:pt-sha-duality, which uses this node; degrees >= 3 need NSW (8.6.10)(ii), not a node).
+  The degree-0 case is PROVED sorry-free. Census 10 -> 10 (nothing removed, nothing added; every new decl
+  is sorry-free); strict debt 0 -> 0, soft unchanged; no marker added or touched; 0 own-module warnings.
+  `finite_tateShafarevich`'s signature and docstring are byte-identical, body still `sorry`.
+
+  WRONG STATEMENT. `finite_tateShafarevich (A : TopRep ℤ (Field.absoluteGaloisGroup K)) [Finite A]
+  (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) : Finite (tateShafarevich (Place.completion (K := K)) A i)` has
+  open stabilisers but NOT `[DiscreteTopology A]` (the reviewer's standing caveat, TechDebt.md "The scaffold's
+  generic A ... FIFTH flag": "`finite_tateShafarevich` (which has `[Finite A]` + `IsDiscrete` but NOT
+  `DiscreteTopology`)"). A `TopRep` may carry any group topology, and Mathlib's `continuousCohomology` is built
+  from `C(G, C(G, ..., A))`: for the indiscrete topology on A every map into A is continuous (and every
+  compact-open topology on the cochain levels is indiscrete again), so the continuous cohomology is the
+  ABSTRACT group cohomology of G_K. Counterexample: K = ℚ, A = ℤ/2ℤ with the indiscrete topology and the
+  trivial action (a `TopRep ℤ G_ℚ`: addition, ℤ-action and every σ are continuous into an indiscrete space;
+  `Finite`; `IsDiscrete`: every stabiliser is G_ℚ, open), i = 1. Then H^1 = Hom_abstract(G_ℚ, ℤ/2ℤ) and
+  Ш^1 is the set of abstract homomorphisms killing the image of every G_{ℚ_v} -> G_ℚ. Let V =
+  Gal(ℚ(√p : p prime)/ℚ) ≅ ∏_p ℤ/2ℤ (Kummer theory), a continuous quotient of G_ℚ, uncountable. The image
+  of G_{ℚ_v} in V is finite (it is the Galois group of a compositum of quadratic extensions of ℚ_v, and ℚ_v
+  has finitely many: |ℚ_vˣ/ℚ_vˣ²| ≤ 8), there are countably many places, so these images generate a
+  countable subgroup W, and V ⧸ W is an uncountable 𝔽₂-vector space. Each of its (uncountably many) linear
+  forms ℓ gives ℓ ∘ (G_ℚ ↠ V ↠ V ⧸ W) ∈ Ш^1, distinct for distinct ℓ: Ш^1 is infinite. NOT
+  machine-checked: it needs the Kummer theory of ℚ(√p : p prime), the finiteness of the quadratic
+  extensions of ℚ_p and ℝ, and a Hamel-basis argument, all far from the present API; gcft-413's rule (iii)
+  ("an IsEmpty proof is the only acceptable evidence") therefore is not met by me, but the re-pin is the
+  reviewer's own standing request to the operator (five flags), so this note supplies the counterexample
+  that request lacked. (Degree 0 holds as pinned, any topology: `tateShafarevich_zero_eq_bot` below.)
+
+  PROPOSED CORRECTION (statement edit, for the reviewer to authorise; NOT applied):
+      theorem finite_tateShafarevich (A : TopRep.{0} ℤ (Field.absoluteGaloisGroup K)) [Finite A]
+          [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) :
+          Finite (tateShafarevich (Place.completion (K := K)) A i)
+  (i) `[DiscreteTopology A]`, exactly the hypothesis pair of `localizationCochain` /
+  `tateShafarevich_eq_ker_localizationCochain` / `globalTatePairing`; (ii) `TopRep.{0}`: the pin is
+  universe-polymorphic in the carrier (`finite_tateShafarevich.{u_1}`, checked with `pp.universes`), while
+  `localizationCochain`, `restrictedLocalCohomology` and the STATEMENT of thm:pt-sha-eq-ker (this node's only
+  statement `\uses`) take A with carrier in `Type`, and CFT_clean's continuous-cohomology lemmas used
+  throughout the chapter (`continuousInf`, `π_zeroIso_hom`, ...) put the carrier in the universe of the
+  group; at the pinned universe the edge to thm:pt-sha-eq-ker cannot be used without a transfer of
+  continuous cohomology along `ULift`, which does not exist. (Optional, cosmetic.) No `[NeZero (Nat.card A :
+  K)]` is needed: the corrected statement is true in characteristic p with p | #A (below).
+
+  EVEN CORRECTED, THE NODE IS NOT CLOSABLE IN THE CURRENT DAG. The statement gathers four theorems of NSW
+  (2nd ed., v2.3; read in the PDF this session):
+  * degree 0: Ш^0(K, A) = 0 for every A — PROVED here.
+  * degree 1: NSW (8.6.3) (Ш^1(G_S, ℤ/m) ≅ Hom(Cl_S(k), ℤ/m), "by class field theory"; S = all places gives
+    Cl_S = 0) and (8.6.4) (Ш^1(G_S, A') finite; for A finite A'' ≅ A). Route in this repo's API, for a future
+    task: U ≤ G_K open normal acting trivially on A (fixed field F); inflation–restriction (CFT_clean's
+    continuous `continuousInfResShortComplex`, degree ≥ 1, discrete A) sends Ш^1(K, A) to homomorphisms
+    U → A, with kernel in the finite H^1(G_K/U, A) (the layer description is gcft-404's
+    `exists_layer_continuousInf_eq_of_discreteTopology`); such a homomorphism kills U ∩ D for every
+    decomposition group D of G_K, i.e. every decomposition group of G_F, so it cuts out an abelian extension
+    of F in which every place splits completely; for a cyclic subextension M/F every idèle of F is then a
+    local norm everywhere (`IdeleGroup.mem_range_norm_iff_forall`), so N C_M = C_F, against
+    `IdeleClassGroup.range_norm_ne_top_of_isCyclic` (thm:first-inequality-corollaries) unless M = F. The
+    missing bridge is between Mathlib's `Field.absoluteGaloisGroup.map (algebraMap K K_v)` (and its images in
+    Gal(M/K)) and the repo's decomposition groups (`Place.absoluteGaloisEmbedding` /
+    `range_absoluteGaloisEmbedding` live on Gal(Kˢᵉᵖ/K); local-cft's `absoluteGaloisGroupEquivGalSepGeneral`
+    and gcft-407's `mapEmbedding` are the pieces; two K-embeddings Kˢᵉᵖ → K̄_v differ by an element of
+    Gal(Kˢᵉᵖ/K), so the two decomposition groups are conjugate), plus Gal(M/F) for F = the fixed field of U
+    as a global field (`SeparableClosure.isGlobalField_fixedField`). Multi-session; not attempted here.
+  * degree 2: NSW have the finiteness of Ш^2(G_S, A) ONLY as the dual of Ш^1(G_S, A') (Theorem 8.6.7,
+    Poitou–Tate duality = thm:pt-sha-duality), for #A ∈ ℕ(S) = {n : n ∈ 𝒪_Sˣ}, i.e. char K ∤ #A when S
+    is all places (NSW VIII §3, p. 452: ℕ(S) = {n ∈ ℕ | n ∈ Oˣ_{k,S}}, "if k is a function field, then they
+    are the numbers prime to char(k)"); the p-primary part in characteristic
+    p has H^2 = 0 since cd_p G_K ≤ 1 (NSW (6.5.10)). The blueprint's sketch ("a class in Sha^i is unramified
+    outside a finite set S ... lives in the finite group H^i(G_{K,S}/K, A)") does not give this degree: S
+    depends on the class, a class of Ш^2(K, A) is not visibly inflated from G_{K,S}, and H^2(G_S, A) finite
+    is itself NSW (8.3.20). (I also checked a direct route: Ш^2(L, μ_m) = 0 by ABHN for a splitting field L
+    containing μ_n, so Ш^2(K, A) ⊆ ker(res_{L/K}) is killed by [L:K], but the E_2^{1,1} = H^1(Gal(L/K),
+    Hom(G_L, A)) term of Hochschild–Serre is infinite and controlling it is the duality again.) As the
+    blueprint has thm:pt-sha-duality `\uses{thm:pt-nine-term, thm:pt-sha-finite}`, degree 2 here is a CYCLE;
+    the node's "Independent of the nine-term sequence ..., so no cycle" is false for i = 2 (NSW's (8.6.10)(i)
+    itself uses (8.6.7)).
+  * degrees ≥ 3: Ш^i(K, A) = 0 by NSW (8.6.10)(ii) (H^i(G_S, A) ≅ ⊕_{v real} H^i(K_v, A), its proof uses the
+    archimedean duality (7.2.17), the global duality (8.4.4) and (1.9.15); for function fields scd_p G_S = 2,
+    (8.3.17), and (6.5.10)) — a theorem that is NOT a node of the blueprint.
+  Proposed re-scoping (operator): (a) a NEW node `thm:pt-sha-one-finite` (Ш^1(K, A) finite, NSW (8.6.3),
+  (8.6.4); the route above) owned by a new task, which thm:pt-sha-duality and thm:pt-nine-term `\uses` instead
+  of thm:pt-sha-finite; (b) a NEW node `thm:pt-high-degree` (NSW (8.6.10)(ii)); (c) thm:pt-sha-finite then
+  `\uses` (a), (b) and thm:pt-sha-duality (degree 2, with Ш^2(K, A) ≅ Ш^1(K, A')^∨ for the prime-to-p part)
+  and closes as a case split on i, its proof sketch replaced by the four-degree route. Also for the reviewer:
+  NSW's (8.6.7) / (8.6.10) assume char K ∤ #A for function fields (S = all places), which the pins of
+  thm:pt-sha-duality / thm:pt-nine-term / thm:pt-global-pairing-perfect (gcft-412 / 411 / 408) do not carry.
+
+  DONE (sorry-free, `#print axioms` [propext, Classical.choice, Quot.sound] × 2; `#lint` on the module: 0
+  errors in 4 declarations; each `-- blueprint: thm:pt-sha-finite`, NSW-cited, in the node's `\lean{}`), in
+  `GlobalClassFieldTheory/PoitouTate/ShaDuality.lean` immediately above `finite_tateShafarevich`:
+  * `ContinuousCohomology.map_zero_injective (X : TopRep.{v} k G) (φ : H →ₜ* G) : Function.Injective
+    (map φ (𝟙 (TopRep.res (φ : H →* G) X)) 0).hom` — restriction is injective on H^0 (NSW I §5: it is the
+    inclusion X^G ⊆ X^{φ(H)}), read off gcft-403's naturality `map_comp_zeroIso_hom` at f = 𝟙 and the
+    injectivity of `zeroIso`; Mathlib-shaped, recorded as (c) in a worker addendum to S107 in
+    `dashboard/upstream-suggestions.md` (no new S-number);
+  * `ContinuousCohomology.tateShafarevich_zero_eq_bot (A : TopRep.{0} ℤ (Field.absoluteGaloisGroup K)) :
+    tateShafarevich (Place.completion (K := K)) A 0 = ⊥` — Ш^0 = 0 for EVERY A (no finiteness, no
+    discreteness), from a place (`Place.instNonempty`, thm:place-action-transitive; private import of
+    `Galois.PlacesOver`, no cycle) and `map_zero_injective`. `TopRep.{0}`: CFT_clean's `π_zeroIso_hom` /
+    `cocycles₀Iso_hom_kerι` (hence `map_comp_zeroIso_hom`) put the carrier in the universe of the group
+    (a carrier-polymorphic version needs those generalised first — a CFT_clean change, S107).
+  Module docstring: Main statements += the two; NEW Implementation notes (the wrong pin, its counterexample,
+  the correction, the four NSW theorems by degree), References (NSW I §2, §5, (6.5.10), (8.3.17), (8.6.2)–
+  (8.6.4), (8.6.7), (8.6.10)), Tags.
+
+  BLUEPRINT thm:pt-sha-finite: statement text untouched; `\lean{}` += the two names; NEW proof environment
+  (no `\leanok`; `\uses{def:pt-restricted-product, thm:place-action-transitive}` — the degree-0 proof's
+  inputs; depends_on += their owners gcft-403, gcft-142, both complete) with the four-degree route and a
+  "Lean status (task gcft-406)" paragraph (the counterexample, the correction, the universe point, the cycle
+  and the proposed re-scoping — in prose: no `\uses` edge to thm:pt-sha-duality, which would be a cycle).
+  `blueprint_dag_check.py --lean` OK (2393 `\leanok` names resolve axiom-clean; the 86 NEW names of to-prove
+  nodes all realised in-repo; the info line = main's three standing ready-for-`\leanok` nodes). PDF (latexmk in
+  a scratch copy): 133 pages, 0 undefined references, overfull-hbox multiset identical to main's (201 by
+  `grep -c Overfull`; three first wordings re-phrased to keep it so).
+
+  VALIDATION (this branch on main @ b5fab5d): `lake build` green (11649 jobs; own-module output = the anchored
+  `declaration uses sorry` notices only); `python3 dashboard/generate.py` (10 sorries, 0 strict; SUMMARY.md
+  unchanged); `python3 scripts/sorry_census.py --set-baseline` -> 10 (unchanged); `bash
+  scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 10 <= 10, dashboard fresh, aggregator OK, AXIOM
+  SWEEP PASS 4308 project decls / 8 use sorryAx, anchoring OK, naming OK, own-module warnings 0, 0 strict
+  sites, pins OK: cft=cf9c176 localClassFieldTheory=d74da79 mathlib=b87ed34).
+  SYNC: merged main @ 5fc5174 (gcft-407 session 3: globalTatePairing realised, S111, notes and ledger commits)
+  into the branch (merge commit after 33dcdbb): no conflict (auto-merged blueprint/src/content.tex — disjoint
+  nodes — and dashboard/upstream-suggestions.md — S111 / S110 addendum vs this branch's S107 addendum). On the
+  merged tree: `lake build` green (11649 jobs; own-module output = the anchored `declaration uses sorry`
+  notices only); `python3 dashboard/generate.py` (10 sorries, 0 strict; SUMMARY.md = main's);
+  `python3 scripts/sorry_census.py --set-baseline` -> 10 (= main's); `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 10 <= 10, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4355 project decls /
+  12 use sorryAx, anchoring OK, naming OK, own-module warnings 0, 0 strict sites, pins OK);
+  `blueprint_dag_check.py --lean` OK (2393 `\leanok` names axiom-clean, the 106 NEW names of to-prove nodes
+  realised in-repo); PDF 133 pages, 0 undefined references, overfull multiset = main's (201).
+
+  Revision (session 2, worker, 2026-12-26, CET, on the reviewed tip 2f50f3b ⊇ main @ 5fc5174) — status STAYS
+  OPEN: the deliverable −1 is not reachable in the present DAG (degree 2 is the cycle with thm:pt-sha-duality,
+  degrees >= 3 need NSW (8.6.10)(ii), not a node); the operator decides the re-scoping. The reviewer AUTHORISED
+  the correction proposed in session 1 (TechDebt.md Part II, rule (iii′): a reviewer-verified paper
+  counterexample, the correction only restoring the hypothesis the chapter preamble imposes, in the sibling
+  pins' spelling, body still `sorry`); applied as authorised, nothing more:
+  * `finite_tateShafarevich` now reads `(A : TopRep.{0} ℤ (Field.absoluteGaloisGroup K)) [Finite A]
+    [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) : Finite (tateShafarevich
+    (Place.completion (K := K)) A i)` (`#check` with `pp.universes`: `TopRep.{0, 0, 0}`, `[DiscreteTopology ↑A]`;
+    `tateShafarevich_eq_ker_localizationCochain A hA i` now applies to it, checked in a scratch file); body
+    `sorry`, anchor unchanged; no `[NeZero (Nat.card A : K)]` (the corrected statement is true in
+    characteristic p with p | #A); `hA` kept. Docstring: "for a finite discrete `G_K`-module `A` (discrete
+    topology, open stabilisers)" with the per-degree NSW numbers ((8.6.3), (8.6.4); (8.6.7) with (6.5.10) for
+    the p-part; (8.6.10)(ii)) instead of "VIII §6". Module docstring: Main statements line "for `A` finite and
+    discrete"; the Implementation notes' first paragraph is now the RECORD of the correction (gcft-404 /
+    gcft-413 style: the scaffold's pin lacked `[DiscreteTopology A]` and was carrier-polymorphic; corrected at
+    review (task gcft-406); the counterexample as the reason); the four-degree paragraph kept.
+  * blueprint thm:pt-sha-finite: STATEMENT aligned with the proof environment — "For a finite discrete
+    $G_K$-module $A$ (discrete topology, open stabilisers)", "(NSW (8.6.3), (8.6.4) in degree 1, (8.6.7) in
+    degree 2, (8.6.10)(ii) in degrees >= 3)" for "(NSW 8.6.x)", the sketch sentence and the false "Independent of
+    the nine-term sequence ..., so no cycle" replaced by one sentence pointing to the proof's four-degree route
+    and saying in PROSE that degree 2 is NSW's corollary of Theorem~\ref{thm:pt-sha-duality}, which itself uses
+    this node (no `\uses` edge, no node split); `\uses{thm:pt-sha-eq-ker}`, the three `\lean{}` names and the
+    absence of `\leanok` kept. Proof: the degree-2 sentence now says "the scaffold's sketch" (the statement no
+    longer carries it); the "Lean status (task gcft-406)" paragraph is the record of the applied correction
+    (the counterexample as its reason, the universe point, why no hypothesis on #A, the replaced sketch, the
+    re-scoping proposal in prose).
+  Census 10 -> 10; strict 0 -> 0, soft unchanged; no marker; `dashboard/upstream-suggestions.md` untouched (the
+  S107 addendum (c) stays); `dashboard/SUMMARY.md`, `annotations.json`, `scripts/.sorry-baseline` unchanged.
+  VALIDATION (on the revision commit 3044ee6; SYNC: `git merge-base --is-ancestor main HEAD` holds, main still
+  @ 5fc5174, no merge needed): `lake build` green (11649 jobs; own-module output = the 8 anchored `declaration uses
+  sorry` notices); `#print axioms` [propext, Classical.choice, Quot.sound] for both helpers; `#lint in` the
+  module: 0 errors in 4 declarations; lines <= 100 chars, `git diff --check` clean; `python3
+  dashboard/generate.py` (10 sorries, 0 strict; SUMMARY.md unchanged); `python3 scripts/sorry_census.py
+  --set-baseline` -> 10 (unchanged); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 10 <= 10,
+  dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4355 project decls / 12 use sorryAx = main's, anchoring OK,
+  naming OK, own-module warnings 0, 0 strict sites, pins OK: cft=cf9c176 localClassFieldTheory=d74da79
+  mathlib=b87ed34); `python3 scripts/blueprint_dag_check.py --lean` OK (252 nodes, 240 `\leanok`, 11 to-prove,
+  depth 6 = main's; 2393 `\leanok` names axiom-clean, the 106 NEW names of to-prove nodes realised in-repo);
+  PDF (latexmk in a scratch copy) 133 pages, 0 undefined references, overfull multiset identical to main's
+  (201).
