@@ -95,8 +95,11 @@ residue characteristic) applies at no place, while the sum must be finite at eve
 ## Statement-change policy
 
 Additive: one new file, the root import and its docstring list, two blueprint nodes, one
-`SUMMARY.md` line (scanned modules 57 → 58), one ledger entry. No existing statement changes; the
-statement-change detector lists only `+` headers of new declarations.
+`SUMMARY.md` line (scanned modules 57 → 58), one ledger entry. No existing statement changes: the
+statement-change detector's 37 lines are the 36 `+` headers of the new declarations and one
+docstring line of the new file that begins with the word `class` (a false positive of its
+keyword match); it lists no `-` line. The two own-module notices are the base's
+`Ideal.ramificationIdx'` deprecations in `Foundations/Basic.lean`.
 
 ## Adoption in global-class-field-theory at the pin bump
 
@@ -127,17 +130,32 @@ renamed):
 ## Verification
 
 Developed in a scratch clone of local-cft at `d74da79` (the global repo's shared closure, siblings
-symlinked, prebuilt build copied). On the feature commit: `bash scripts/local-cft-gate.sh` →
+symlinked, prebuilt build copied). The local-cft gate's axiom sweep (`collectAxioms` per declaration,
+2447 declarations) takes about 40 minutes on this box. On the feature commit: `bash scripts/local-cft-gate.sh` →
 `LOCAL-CFT GATE PASS` (build green, 10927 jobs; census 0 ≤ 0; dashboard fresh; aggregator OK;
 `AXIOM SWEEP PASS — 2447 project decls scanned, 0 use sorryAx`; anchoring OK; naming OK; 2
 own-module notices, the base's `Ideal.ramificationIdx'` deprecations); `#lint in
 LocalClassFieldTheory.TateDuality.UnramifiedAnnihilation`: 0 errors in 36 declarations. The same
-proof was first built and gated in global-class-field-theory (`GLOBAL-CFT GATE PASS`, census 10 → 9,
+proof was first built and gated in global-class-field-theory (commit `967f28f` of the gcft-407 branch:
+`GLOBAL-CFT GATE PASS`, census 10 → 9,
 `globalTatePairing` axiom-clean) before being moved here.
 
 `bash scripts/upstream_check.sh local-cft upstream/local-cft/0004-unramified-annihilation`
 (final block):
 
 ```
-UPSTREAM-CHECK-BLOCK-PLACEHOLDER
+=== (gate) statement-change detector (d74da79..HEAD, *.lean) ===
++theorem totallyDisconnectedSpace_of_isClosed (N : Subgroup G) [N.Normal]
+… (36 `+` header lines of the new declarations, and one docstring line of
+   `exists_continuousCohomologyCartierDualShaIso_continuousInf_eq` that begins with the word
+   `class`; no `-` line)
+STATEMENT-HEADERS CHANGED: 37
+
+UPSTREAM CHECK localClassFieldTheory upstream/local-cft/0004-unramified-annihilation: PASS
+  gate              : PASS (local-cft-gate.sh: LOCAL-CFT GATE PASS)
+  warnings (own)    : 2 (LocalClassFieldTheory/ linter notices; tracked debt, not a failure)
+  STATEMENT-HEADERS CHANGED: 37
+  patch           : 2 commit(s), 5 file(s), base d74da79f3ff0
+  scratch         : deleted (KEEP_SCRATCH=1 keeps it; the evidence is in the logs dir below)
+  logs            : /tmp/global-cft/scratch/upstream-localClassFieldTheory-1699989-0004-unramified-annihilation.logs
 ```

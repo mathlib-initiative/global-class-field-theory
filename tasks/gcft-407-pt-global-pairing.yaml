@@ -555,3 +555,22 @@ notes: |
   `\leanok` names resolve axiom-clean). local-cft scratch (`d74da79` + the series): `LOCAL-CFT GATE PASS`
   (10927 jobs, census 0 <= 0, `AXIOM SWEEP PASS — 2447 project decls, 0 sorryAx`, 2 own-module notices = the
   base's deprecations), `#lint in` the module 0 errors in 36, `#print axioms` clean.
+
+  VALIDATION. Validation commit `967f28f` (in-repo proof): `lake build` green (11651 jobs; 7 anchored
+  `declaration uses sorry` notices); `python3 dashboard/generate.py` -> 9 sorries, strict 0;
+  `python3 scripts/sorry_census.py --set-baseline` -> 9; `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 9 <= 9, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4447 project decls /
+  7 use sorryAx, anchoring OK, naming OK, 0 own-module warnings, 0 strict sites, pins OK). Move commit
+  `a824d59` (the branch's state): `lake build` green (11649 jobs; 8 anchored notices = main's);
+  `python3 dashboard/generate.py` -> 10 sorries, strict 0, 1 open dependency-change proposal;
+  `python3 scripts/sorry_census.py --set-baseline` -> 10 (= main's); `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 10 <= 10, AXIOM SWEEP PASS 4353 project decls / 12 use sorryAx = main's,
+  0 own-module warnings, 0 strict sites, pins OK: cft=cf9c176 localClassFieldTheory=d74da79 mathlib=b87ed34);
+  `blueprint_dag_check.py` static OK (252 nodes, 240 `\leanok`, 11 to-prove = main's); PDF (latexmk, in /tmp)
+  133 pages, 0 undefined references, 201 overfull boxes (= main's). The proposal:
+  `bash scripts/upstream_check.sh local-cft upstream/local-cft/0004-unramified-annihilation` -> UPSTREAM CHECK
+  PASS (LOCAL-CFT GATE PASS on `d74da79` + the 2-commit series, 10927 jobs, AXIOM SWEEP PASS 2447 project decls
+  / 0 sorryAx; 2 own-module notices = the base's; STATEMENT-HEADERS CHANGED: 37 = the 36 `+` headers of the new
+  declarations + one docstring line beginning with the word `class`, no `-` line); the final block is in the
+  README. `main` did not move during the session (`git merge-base --is-ancestor main HEAD`: true; `main` @
+  `5fc5174`), so no sync merge.
