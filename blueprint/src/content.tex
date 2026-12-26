@@ -10482,6 +10482,7 @@ finitely generated in general.
 \begin{theorem}[$\mathrm{Sha}^i$ is the kernel of localization]
 \label{thm:pt-sha-eq-ker}
 \lean{ContinuousCohomology.tateShafarevich_eq_ker_localizationCochain}
+\leanok
 \uses{def:pt-localization-map}
 For a discrete $G_K$-module $A$ (discrete topology, open stabilisers),
 $\mathrm{Sha}^i(K,A)=\ker\bigl(\mathrm{loc}^i\colon H^i(G_K,A)\to P^i(K,A)\bigr)$, identifying Mathlib's
@@ -10490,6 +10491,22 @@ localization map of Definition~\ref{def:pt-localization-map}. The two agree beca
 product injects into the full product $\prod_v H^i(G_{K_v},A)$ and \texttt{tateShafarevich} is the
 kernel of the composite into that product (\texttt{tateShafarevich\_eq\_ker\_pi}).
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{def:pt-restricted-product}
+NSW define $\mathrm{Sha}^i$ as the kernel of the localization map $\lambda^i$ (Definition~8.6.2, over
+$G_S$; here $S$ is the set of all places and $G_S=G_K$); Mathlib's \texttt{tateShafarevich} is the
+intersection of the kernels of the restrictions, and the theorem identifies the two. A tuple of
+$P^i(K,A)$ is determined by its components, so the inclusion $\iota\colon P^i(K,A)\to\prod_v
+H^i(G_{K_v},A)$ of the restricted product into the product is an injective homomorphism. The
+composite $\iota\circ\mathrm{loc}^i$ is $x\mapsto(\res_vx)_v$, whose kernel is $\mathrm{Sha}^i(K,A)$
+(\texttt{tateShafarevich\_eq\_ker\_pi}); as $\iota$ is injective, $\ker(\iota\circ\mathrm{loc}^i)=
+\ker(\mathrm{loc}^i)$. In Lean, $\iota$ is Mathlib's \texttt{RestrictedProduct.coeAddMonoidHom},
+injective by \texttt{DFunLike.coe\_injective}, and the last step is
+\texttt{AddMonoidHom.ker\_comp\_of\_injective}. (Deviation from NSW, as in
+Definition~\ref{def:pt-restricted-product}: in degree $0$ the archimedean components of $P^0(K,A)$ are
+$H^0$, not NSW's $\Hhat^0$.)
+\end{proof}
 
 \begin{theorem}[Finiteness of the Tate--Shafarevich groups]
 \label{thm:pt-sha-finite}
