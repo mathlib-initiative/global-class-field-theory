@@ -21,27 +21,36 @@ and the Tate–Shafarevich groups are finite.
 ## Main statements
 
 * `ContinuousCohomology.tateShafarevichDuality`: `Ш²(K, A') ≅ Ш¹(K, A)^∨`.
-* `ContinuousCohomology.finite_tateShafarevich`: `Ш^i(K, A)` is finite.
+* `ContinuousCohomology.finite_tateShafarevich`: `Ш^i(K, A)` is finite for `A` finite and discrete.
 * `ContinuousCohomology.tateShafarevich_zero_eq_bot`: `Ш⁰(K, A) = 0` for every `A`.
 * `ContinuousCohomology.map_zero_injective`: the restriction `H^0(G, X) → H^0(H, X)` along a
   continuous homomorphism `H → G` is injective.
 
 ## Implementation notes
 
-`ContinuousCohomology.finite_tateShafarevich` is still a `sorry`. As pinned it assumes `A` finite
-with open stabilisers but not `DiscreteTopology A`, and a `TopRep` may carry any group topology.
-For the indiscrete topology every cochain is continuous, so the continuous cohomology is the
-abstract cohomology of `G_K`; for `K = ℚ` and `A = ℤ/2ℤ` (trivial action), `Ш¹` then contains every
+`ContinuousCohomology.finite_tateShafarevich` is still a `sorry`; its statement was corrected at
+review (task gcft-406). The scaffold's pin lacked `[DiscreteTopology A]`: it took `A` finite with
+open stabilisers only, whereas NSW's `Ш^i` (8.6.2) is for discrete modules. Its carrier of `A`
+was also universe-polymorphic, whereas `ContinuousCohomology.localizationCochain` and
+`ContinuousCohomology.tateShafarevich_eq_ker_localizationCochain` take `A` with carrier in `Type`.
+The corrected statement takes `A : TopRep.{0}`, finite, with the discrete topology and open
+stabilisers (`hA : ContinuousCohomology.IsDiscrete (TopRep.toRep A)`), the hypotheses of
+`localizationCochain` since task gcft-404; it needs no hypothesis relating `#A` to `char K`.
+The reason for the correction: a `TopRep` may carry any group topology, and for the indiscrete
+topology every cochain is continuous, so the continuous cohomology is the abstract cohomology of
+`G_K`. For `K = ℚ` and `A = ℤ/2ℤ` (indiscrete, trivial action), `Ш¹` then contains every
 abstract homomorphism `G_ℚ → ℤ/2ℤ` vanishing on the decomposition groups. Their images in
 `V = Gal(ℚ(√p : p prime)/ℚ) ≅ ∏_p ℤ/2ℤ` are finite (a local field has finitely many quadratic
 extensions), so they generate a countable subgroup `W`, and each of the uncountably many linear
-forms on the uncountable `𝔽₂`-vector space `V ⧸ W` gives such a homomorphism. The NSW-faithful
-statement adds `DiscreteTopology A` (as `ContinuousCohomology.localizationCochain` does). Even so it
-gathers four theorems of NSW: in degree `0` it is `tateShafarevich_zero_eq_bot`; in degree `1`
-NSW (8.6.3), (8.6.4) (class field theory: an abelian extension in which every place splits
-completely is trivial); in degree `2` the Poitou–Tate duality (8.6.7), `Ш²(K, A) ≅ Ш¹(K, A')^∨`
-(for function fields, the `p`-primary part in characteristic `p` vanishes, `cd_p G_K ≤ 1` by
-(6.5.10)); in degrees `≥ 3` the vanishing of NSW (8.6.10)(ii) (with (8.3.17) for function fields).
+forms on the uncountable `𝔽₂`-vector space `V ⧸ W` gives such a homomorphism: the original
+statement is false.
+
+The statement gathers four theorems of NSW: in degree `0` it is `tateShafarevich_zero_eq_bot`; in
+degree `1` NSW (8.6.3), (8.6.4) (class field theory: an abelian extension in which every place
+splits completely is trivial); in degree `2` the Poitou–Tate duality (8.6.7),
+`Ш²(K, A) ≅ Ш¹(K, A')^∨` (for function fields, the `p`-primary part in characteristic `p`
+vanishes, `cd_p G_K ≤ 1` by (6.5.10)); in degrees `≥ 3` the vanishing of NSW (8.6.10)(ii) (with
+(8.3.17) for function fields).
 
 ## References
 
@@ -116,11 +125,15 @@ theorem tateShafarevich_zero_eq_bot (A : TopRep.{0} ℤ (Field.absoluteGaloisGro
   refine map_zero_injective A (Field.absoluteGaloisGroup.map (algebraMap K v.completion)) ?_
   rw [hx v, map_zero]
 
-/-- **The global Tate–Shafarevich group is finite** (Neukirch–Schmidt–Wingberg VIII §6): for a
-finite discrete `G_K`-module `A`, `Ш^i(K, A)` is finite in every degree `i`. -/
+/-- **The global Tate–Shafarevich group is finite**: for a finite discrete `G_K`-module `A`
+(discrete topology, open stabilisers), `Ш^i(K, A)` is finite in every degree `i`. In degree `0` it
+vanishes (`ContinuousCohomology.tateShafarevich_zero_eq_bot`); in degree `1` this is
+Neukirch–Schmidt–Wingberg (8.6.3), (8.6.4); in degree `2` it is NSW's corollary of the
+Poitou–Tate duality (8.6.7) (in characteristic `p` the `p`-primary part vanishes, as
+`cd_p G_K ≤ 1` by NSW (6.5.10)); in degrees `≥ 3` it vanishes by NSW (8.6.10)(ii). -/
 -- blueprint: thm:pt-sha-finite
-theorem finite_tateShafarevich (A : TopRep ℤ (Field.absoluteGaloisGroup K)) [Finite A]
-    (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) :
+theorem finite_tateShafarevich (A : TopRep.{0} ℤ (Field.absoluteGaloisGroup K)) [Finite A]
+    [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) :
     Finite (tateShafarevich (Place.completion (K := K)) A i) := by
   sorry
 

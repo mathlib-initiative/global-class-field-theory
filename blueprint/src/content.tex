@@ -10513,11 +10513,10 @@ $H^0$, not NSW's $\Hhat^0$.)
 \lean{ContinuousCohomology.finite_tateShafarevich,
   ContinuousCohomology.tateShafarevich_zero_eq_bot, ContinuousCohomology.map_zero_injective}
 \uses{thm:pt-sha-eq-ker}
-For $A$ finite, $\mathrm{Sha}^i(K,A)$ is finite for every $i$ (NSW~8.6.x). The proof is the classical
-reduction to the finiteness of the class group and of the $S$-unit group: a class in
-$\mathrm{Sha}^i$ is unramified outside a finite set $S$ and locally trivial everywhere, so it lives in
-the finite group $H^i(G_{K,S}/K,A)$ cut out by those global finiteness inputs. Independent of the
-nine-term sequence (which consumes this finiteness), so no cycle.
+For a finite discrete $G_K$-module $A$ (discrete topology, open stabilisers), $\mathrm{Sha}^i(K,A)$
+is finite for every $i$ (NSW~(8.6.3), (8.6.4) in degree $1$, (8.6.7) in degree $2$, (8.6.10)(ii)
+in degrees $\ge3$). The proof below treats the degrees $0$, $1$, $2$ and $\ge3$ separately; degree
+$2$ is NSW's corollary of Theorem~\ref{thm:pt-sha-duality}, which itself uses this node.
 \end{theorem}
 \begin{proof}
 \uses{def:pt-restricted-product, thm:place-action-transitive}
@@ -10541,34 +10540,41 @@ Theorem~\ref{thm:first-inequality-corollaries} unless $M=F$.
 \emph{Degree $2$.} NSW obtain the finiteness of $\mathrm{Sha}^2(K,A)$ as the dual of the finite
 $\mathrm{Sha}^1(K,A')$ (Theorem~8.6.7, here Theorem~\ref{thm:pt-sha-duality}), for
 $\operatorname{char}K\nmid\#A$ (NSW's $\#A\in\N(S)$, $S$ all places); the $p$-primary part in
-characteristic $p$ has $H^2=0$, as $\mathrm{cd}_pG_K\le1$ (NSW~(6.5.10)). The sketch in the
-statement does not give this degree: the set $S$ depends on the class, and a class of
-$\mathrm{Sha}^2(K,A)$ is not visibly inflated from $G_{K,S}$.
+characteristic $p$ has $H^2=0$, as $\mathrm{cd}_pG_K\le1$ (NSW~(6.5.10)). The scaffold's sketch (a
+class of $\mathrm{Sha}^i$ lies in a finite group $H^i(G_{K,S}/K,A)$) does not give this degree:
+the set $S$ depends on the class, and a class of $\mathrm{Sha}^2(K,A)$ is not visibly inflated
+from $G_{K,S}$.
 
 \emph{Degrees $\ge3$.} By NSW~(8.6.10)(ii) the localisation from $H^i(G_K,A)$ to the sum of the
 $H^i(K_v,A)$ over the real places $v$ is an isomorphism (for function fields
 $\mathrm{scd}_pG_K=2$, NSW~(8.3.17), and (6.5.10)), so $\mathrm{Sha}^i(K,A)=0$; this theorem is
 not a node of this chapter.
 
-\emph{Lean status (task gcft-406).} Only degree $0$ is proved; \texttt{finite\_tateShafarevich}
-is still a \texttt{sorry}, and its pin is wrong. It assumes $A$ finite with open stabilisers, but
-not the discrete topology, and a \texttt{TopRep} may carry any group topology. For the indiscrete
-topology every cochain is continuous and the continuous cohomology is the abstract cohomology of
-$G_K$: for $K=\Q$ and $A=\Z/2\Z$ with the trivial action, $\mathrm{Sha}^1$ contains every abstract
+\emph{Lean status (task gcft-406): the statement was corrected at review.} Only degree $0$ is
+proved; \texttt{finite\_tateShafarevich} is still a \texttt{sorry}. The scaffold first stated it for
+$A$ finite with open stabilisers, but without the discrete topology, and with that hypothesis it is
+false, as a \texttt{TopRep} may carry any group topology. For the indiscrete topology every
+cochain is continuous and the continuous cohomology is the abstract cohomology of $G_K$: for
+$K=\Q$ and $A=\Z/2\Z$ with the trivial action, $\mathrm{Sha}^1$ contains every abstract
 homomorphism $G_\Q\to\Z/2\Z$ vanishing on the decomposition groups. These have finite images in
 $V=\Gal(\Q(\sqrt p : p\text{ prime})/\Q)\cong\prod_p\Z/2\Z$ (a local field has finitely many
 quadratic extensions), which generate a countable subgroup $W$, and each of the uncountably many
 linear forms on the uncountable $\F_2$-vector space $V/W$ gives such a homomorphism, so
 $\mathrm{Sha}^1$ is infinite. (Not machine-checked: it needs the Kummer theory of
-$\Q(\sqrt p : p\text{ prime})$ and the local finiteness, far from the present API.) The
-NSW-faithful statement adds \texttt{[DiscreteTopology A]}, as for
-Definition~\ref{def:pt-localization-map}. Two further points. The pin is universe-polymorphic in
-the carrier of $A$, whereas \texttt{localizationCochain}, and with it the statement of
-Theorem~\ref{thm:pt-sha-eq-ker}, takes $A$ with carrier in \texttt{Type}, so the edge to that
-theorem cannot be used at the pinned universe. And degree $2$ needs
-Theorem~\ref{thm:pt-sha-duality}, which uses this node: a degree-$1$ node (NSW~(8.6.3), (8.6.4))
-for Theorems~\ref{thm:pt-sha-duality} and~\ref{thm:pt-nine-term} to use instead of this one, and
-a node for NSW~(8.6.10)(ii), would remove the cycle.
+$\Q(\sqrt p : p\text{ prime})$ and the local finiteness, far from the present API; the review
+checked it against the Lean definitions.) The review added \texttt{[DiscreteTopology A]}, as for
+Definition~\ref{def:pt-localization-map}, and put the carrier of $A$ in \texttt{Type}: the
+scaffold's statement was universe-polymorphic in the carrier, whereas
+\texttt{localizationCochain}, and with it the statement of Theorem~\ref{thm:pt-sha-eq-ker}, takes
+$A$ with carrier in \texttt{Type}, so the edge to that theorem could not be used at the scaffold's
+universe. No hypothesis on $\#A$ is needed: degree $1$ needs none, and in degrees $\ge2$ the
+$p$-primary part in characteristic $p$ vanishes, as $\mathrm{cd}_pG_K\le1$. The review also
+replaced the scaffold's proof sketch in the statement, and its claim that the node is independent
+of the nine-term sequence, by the four-degree route above. Even corrected, the node cannot close
+in the present blueprint: degree $2$ needs Theorem~\ref{thm:pt-sha-duality}, which uses this
+node; a degree-$1$ node (NSW~(8.6.3), (8.6.4)) for Theorems~\ref{thm:pt-sha-duality}
+and~\ref{thm:pt-nine-term} to use instead of this one, and a node for NSW~(8.6.10)(ii), would
+remove the cycle.
 \end{proof}
 
 \section{The global pairing}
