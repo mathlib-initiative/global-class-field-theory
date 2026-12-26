@@ -5655,6 +5655,22 @@ at the cut `zeroIso_naturality` should become the `φ = ContinuousMonoidHom.id G
 **Numbering:** the in-flight gcft-413 branch also files an "S107" (its reviewer's local-cft candidate); `main` @ `82befb4` ends at S106, so
 whichever branch merges second renumbers to S108 (index row, section heading, task `notes:`, `TechDebt.md` texts). Status unchanged.
 
+*Worker addendum (gcft-406, 2026-12-26, on `main` @ `b5fab5d` + gcft-406; no new S-number).* A third declaration of the same family, a
+corollary of (a), built in-repo in `PoitouTate/ShaDuality.lean` (`thm:pt-sha-finite`), axiom-clean `[propext, Classical.choice, Quot.sound]`,
+`#lint` 0 errors, nothing sorried on it:
+```lean
+-- (c) restriction is injective on `H⁰`: under `zeroIso` it is the inclusion `Xᴳ ⊆ X^{φ(H)}`
+theorem ContinuousCohomology.map_zero_injective {k : Type u} {G H : Type v} [Ring k] [TopologicalSpace k]
+    [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
+    (X : TopRep.{v} k G) (φ : H →ₜ* G) :
+    Function.Injective (map φ (𝟙 (TopRep.res (φ : H →* G) X)) 0).hom
+```
+Its consumer is `ContinuousCohomology.tateShafarevich_zero_eq_bot` (`Ш⁰(K, A) = 0` for every `A`). It moves with (a) at the cut (same file,
+same universes: the carrier in the universe of the group, as CFT_clean's `π_zeroIso_hom` / `cocycles₀Iso_hom_kerι`, which is why
+`tateShafarevich_zero_eq_bot` takes `A : TopRep.{0}`; a carrier-polymorphic version needs those two CFT_clean lemmas generalised first).
+The discrete analogue in Mathlib is the injectivity of `groupCohomology.map` in degree `0` read off `groupCohomology.map_H0Iso_hom_f`.
+Status unchanged.
+
 ### S108 — NSW's `K̄ˣ` over Mathlib's absolute Galois group; the Brauer–Sha bridge for perfect and for arbitrary fields *(filed by the reviewer at the gcft-413 review, 2026-12-25, on the reviewed HEAD `fa71c2a` merged with `main` @ `82befb4` as `a4a5906`; the five declarations built in-repo by the gcft-413 worker, axiom-clean `[propext, Classical.choice, Quot.sound]`; a local-cft dependency-change CANDIDATE, so no Part IV M-number; nothing sorried on them; renumbered S107 → S108 at the gcft-413 worker's merge of `main` @ `6dc35aa`, where gcft-403 had taken S107)*
 - **Target.** local-cft, not Mathlib: `LocalClassFieldTheory/TateDuality/AbsoluteGaloisGroupDuality.lean`, next to
   `Field.absoluteGaloisGroup.unitsRepHom_injective` / `unitsRepResHom` (the two `Field.absoluteGaloisGroup` lemmas and the abbrev) and
