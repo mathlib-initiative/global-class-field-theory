@@ -5,7 +5,9 @@ Authors: Global Class Field Theory contributors
 -/
 module
 
+public import CFT.RepresentationTheory.Homological.ContCohomology.ColimitReflect
 public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflation
+public import CFT.RepresentationTheory.Homological.ContCohomology.LowDegree
 public import GlobalClassFieldTheory.Foundations.LocalFieldAtPlace
 public import LocalClassFieldTheory.TateDuality.AbsoluteGaloisGroupDuality
 public import LocalClassFieldTheory.Unramified.MaximalUnramified
@@ -36,6 +38,8 @@ every class counts as unramified.
 * `ContinuousCohomology.localRestriction`: the restriction of `A` to the decomposition group at `v`.
 * `ContinuousCohomology.unramifiedSubgroup`: the unramified classes `H^i_{nr}(K_v, A)`.
 * `ContinuousCohomology.restrictedLocalCohomology`: the restricted product `P^i(K, A)`.
+* `ContinuousCohomology.restrictedLocalCohomologyZeroEquiv`: `P^0(K, A)` is the full product
+  `∏_v H^0(K_v, A)`, as topological groups.
 
 ## Main statements
 
@@ -47,6 +51,20 @@ every class counts as unramified.
   (`ContinuousCohomology.continuousInf`).
 * `ContinuousCohomology.unramifiedSubgroup_inr`: at an archimedean place, `H^i_{nr}(K_v, A)` is the
   whole group `H^i(K_v, A)`.
+* `ContinuousCohomology.map_comp_zeroIso_hom`: under `H^0(G, X) ≅ X^G`, the map induced on `H^0` by
+  a compatible pair `(φ, f)` is `x ↦ f x`.
+* `ContinuousCohomology.surjective_continuousInf_zero`: the inflation `H^0(G ⧸ S, X^S) → H^0(G, X)`
+  is surjective.
+* `ContinuousCohomology.unramifiedSubgroup_zero`: every class of degree `0` is unramified.
+* `ContinuousCohomology.compactSpace_restrictedLocalCohomology_zero`: `P^0(K, A)` is compact for a
+  finite `A`.
+* `ContinuousCohomology.locallyCompactSpace_restrictedLocalCohomology`: `P^i(K, A)` is locally
+  compact when the `H^i(K_v, A)` are, the unramified subgroups are open and almost all compact.
+* `ContinuousCohomology.instDiscreteTopologyContinuousCohomologyLocalRestriction`: for a discrete
+  `A`, every `H^i(K_v, A)` is discrete.
+* `ContinuousCohomology.isOpen_unramifiedSubgroup`: for a discrete `A` the unramified subgroups are
+  open, so that `P^i(K, A)` is a Hausdorff topological group (Mathlib's `RestrictedProduct`
+  instances).
 
 ## Implementation notes
 
@@ -71,12 +89,37 @@ At an archimedean place the subgroup is the whole group `H^i(K_v, A)`, the conve
 blueprint node `def:pt-unramified-subgroup`: there are finitely many archimedean places, so the
 restricted product does not depend on this choice. The definition does not distinguish the degree
 `i`: in degree `0` the inflation is onto, the `G_{K_v} ⧸ I_v`-invariants of `A^{I_v}` being the
-`G_{K_v}`-invariants of `A`, so that `P^0(K, A)` is the full product.
+`G_{K_v}`-invariants of `A` (`ContinuousCohomology.unramifiedSubgroup_zero`), so that `P^0(K, A)` is
+the full product (`ContinuousCohomology.restrictedLocalCohomologyZeroEquiv`). The surjectivity is
+read off Mathlib's `H^0(G, X) ≅ X^G` (`ContinuousCohomology.zeroIso`), made natural along a change
+of group by `ContinuousCohomology.map_comp_zeroIso_hom`, which generalises CFT_clean's
+`ContinuousCohomology.zeroIso_naturality` (the case of the identity of `G`) and follows its proof.
+
+The topology of `P^i(K, A)` is Mathlib's restricted-product topology, the topology of NSW (1.1.12)
+when the unramified subgroups are open. For a discrete `A` every `H^i(K_v, A)` is discrete
+(CFT_clean's `ContinuousCohomology.discreteTopology_continuousCohomology_of_discrete`, `G_{K_v}`
+being compact by local-cft's `Field.absoluteGaloisGroup.instCompactSpace`), so the unramified
+subgroups are open (`ContinuousCohomology.isOpen_unramifiedSubgroup`) and Mathlib's instances make
+`P^i(K, A)` a Hausdorff topological group. Local compactness is NSW (1.1.13): it needs the
+unramified subgroups compact at almost all places, that is finite for a discrete `A` — NSW's local
+finiteness theorem (7.2.9) for a finite `A`, not formalised here, hence a hypothesis of
+`ContinuousCohomology.locallyCompactSpace_restrictedLocalCohomology`; in degree `0` it holds
+outright, `P^0(K, A)` being compact for a finite `A`.
+
+**Deviation from NSW.** NSW's `P^0` takes, at the archimedean places, the modified group
+`Ĥ^0(K_v, A) = A^{G_{K_v}} / N_{G_{K_v}} A` instead of `H^0(K_v, A)` (the convention preceding
+(8.5.2)), the shape in which the archimedean local duality (7.2.17) and the exactness of the
+nine-term sequence (8.6.10) at `P^0` hold. As the blueprint node `def:pt-restricted-product` pins
+it, `ContinuousCohomology.restrictedLocalCohomology A 0` is the full product of the `H^0(K_v, A)` at
+all places. The two agree for function fields, which have no archimedean place, and in every degree
+`i ≥ 1`.
 
 ## References
 
-* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., Chapter VII (the
-  inertia group and unramified cohomology) and Chapter VIII §6
+* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., Chapter I (§1:
+  restricted products, (1.1.12), (1.1.13); §2: `H^0(G, A) = A^G`; §5: inflation), Chapter VII (the
+  inertia group and unramified cohomology) and Chapter VIII (§5: the groups `P^i`, before (8.5.2);
+  §6)
 
 ## Tags
 
@@ -187,10 +230,164 @@ theorem unramifiedSubgroup_inr (A : TopRep ℤ (Field.absoluteGaloisGroup K)) (i
 places `v` of `K`, taken with respect to the unramified subgroups `unramifiedSubgroup A i v` along
 the cofinite filter: a tuple `(x_v)_v` with `x_v ∈ H^i(K_v, A)` and `x_v` unramified for almost all
 `v`. It carries the restricted-product topology and `AddCommGroup` structure of Mathlib's
-`RestrictedProduct`, and houses the middle term of the global Poitou–Tate sequence
-(Neukirch–Schmidt–Wingberg VIII §6). -/
+`RestrictedProduct`, and houses the middle term of the global Poitou–Tate sequence. This is the
+group `P^i(G_S, A)` of Neukirch–Schmidt–Wingberg VIII §5 (defined before (8.5.2)) for `S` the set
+of all places, used in VIII §6. Deviation from NSW: in degree `0` NSW takes the modified group
+`Ĥ^0(K_v, A)` at the archimedean places, this definition `H^0(K_v, A)` at every place, as the
+blueprint node pins it; the two agree for function fields and in every degree `i ≥ 1`. -/
 -- blueprint: def:pt-restricted-product
 abbrev restrictedLocalCohomology (A : TopRep ℤ (Field.absoluteGaloisGroup K)) (i : ℕ) : Type :=
   Πʳ v : Place K, [continuousCohomology i (localRestriction A v), unramifiedSubgroup A i v]
+
+section ZeroIso
+
+universe u v
+
+variable {k : Type u} {G H : Type v} [Ring k] [TopologicalSpace k]
+  [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+  [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
+
+/-- **Naturality of `H^0(G, X) ≅ X^G` along a change of group**: for a continuous homomorphism
+`φ : H →ₜ* G` and a morphism `f : res φ X ⟶ Y` of topological `H`-representations (a compatible
+pair, Neukirch–Schmidt–Wingberg I §5), Mathlib's `ContinuousCohomology.zeroIso` identifies the map
+`map φ f 0 : H^0(G, X) → H^0(H, Y)` with `x ↦ f x` on invariants, `TopRep.invariantsResMap`
+(`H^0(G, A) = A^G`, NSW I §2). It generalises CFT_clean's `ContinuousCohomology.zeroIso_naturality`,
+the case `φ = id`, and follows its proof: on a `0`-cocycle `σ`, both sides evaluate
+`f ∘ σ ∘ φ` at `1 = φ 1`. -/
+-- blueprint: def:pt-restricted-product
+theorem map_comp_zeroIso_hom {X : TopRep.{v} k G} {Y : TopRep.{v} k H} (φ : H →ₜ* G)
+    (f : TopRep.res φ X ⟶ Y) :
+    map φ f 0 ≫ (zeroIso Y).hom = (zeroIso X).hom ≫ TopRep.invariantsResMap (φ : H →* G) f := by
+  rw [← cancel_epi (π X 0)]
+  simp only [map, π, HomologicalComplex.homologyπ_naturality_assoc, π_zeroIso_hom_assoc,
+    π_zeroIso_hom]
+  ext c
+  have hX := congr($(cocycles₀Iso_hom_kerι X).hom c)
+  have hY := congr($(cocycles₀Iso_hom_kerι Y).hom
+    ((HomologicalComplex.cyclesMap (cochainsMap φ f) 0).hom c))
+  have hc := congr($(HomologicalComplex.cyclesMap_i (cochainsMap φ f) 0).hom c)
+  simp only [TopModuleCat.hom_comp, ContinuousLinearMap.comp_apply, TopModuleCat.hom_ofHom]
+    at hX hY hc ⊢
+  have h1 := congr(($(hY.trans hc)).val 1)
+  have h2 := congr(($hX).val 1)
+  simp only [TopModuleCat.kerι, TopModuleCat.hom_ofHom] at h1 h2
+  refine h1.trans ((congrArg (fun x => f.hom x) ?_).trans (congrArg (fun x => f.hom x) h2.symm))
+  exact (ContRepresentation.coind₁Res_apply _ _ _ _).trans (congrArg _ (map_one φ))
+
+end ZeroIso
+
+section Inflation
+
+universe u
+
+variable {k G : Type u} [Ring k] [TopologicalSpace k] [Group G] [TopologicalSpace G]
+  [IsTopologicalGroup G]
+
+/-- **Inflation is onto in degree `0`**: for a normal subgroup `S` of `G`, CFT_clean's continuous
+inflation `H^0(G ⧸ S, X^S) → H^0(G, X)` (`ContinuousCohomology.continuousInf`; the inflation of
+Neukirch–Schmidt–Wingberg I §5) is surjective: under `H^0 = (-)^{invariants}`
+(`ContinuousCohomology.map_comp_zeroIso_hom`) it is the inclusion `(X^S)^{G ⧸ S} → X^G`, and a
+`G`-invariant vector is `S`-invariant and `G ⧸ S`-invariant. -/
+-- blueprint: def:pt-restricted-product
+theorem surjective_continuousInf_zero (X : TopRep.{u} k G) (S : Subgroup G) [S.Normal] :
+    Function.Surjective (continuousInf X 0 S).hom := by
+  intro y
+  have key := congr($(map_comp_zeroIso_hom (QuotientTopGroup.mk S) (coeffInf X S)).hom)
+  -- the invariant `zeroIso y ∈ X^G` is `S`-invariant, and `G ⧸ S`-invariant in `X^S`
+  obtain ⟨b, hb⟩ : ∃ b, (TopRep.invariantsResMap (QuotientTopGroup.mk S : G →* G ⧸ S)
+      (coeffInf X S)).hom b = (zeroIso X).hom y := by
+    obtain ⟨a, ha⟩ := (zeroIso X).hom y
+    refine ⟨⟨⟨a, fun n _ => ha n⟩, fun g => ?_⟩, rfl⟩
+    induction g using QuotientGroup.induction_on with
+    | H g => exact Subtype.ext (ha g)
+  refine ⟨(zeroIso _).inv b, (zeroIso X).toContinuousLinearEquiv.injective ?_⟩
+  have := congr($key ((zeroIso _).inv b))
+  simp only [TopModuleCat.hom_comp, ContinuousLinearMap.comp_apply, Iso.inv_hom_id_apply] at this
+  exact this.trans hb
+
+end Inflation
+
+/-- **Every class of degree `0` is unramified**: `H^0_{nr}(K_v, A) = H^0(K_v, A)` at every place,
+the inflation `H^0(G_{K_v} ⧸ I_v, A^{I_v}) → H^0(G_{K_v}, A)` being onto
+(`ContinuousCohomology.surjective_continuousInf_zero`) at a finite place, and the unramified
+subgroup being the whole group by definition at an archimedean place. Hence `P^0(K, A)` is the full
+product (Neukirch–Schmidt–Wingberg VIII §5, before (8.5.2)). -/
+-- blueprint: def:pt-restricted-product
+theorem unramifiedSubgroup_zero (A : TopRep.{0} ℤ (Field.absoluteGaloisGroup K)) (v : Place K) :
+    unramifiedSubgroup A 0 v = ⊤ := by
+  rcases v with w | w
+  · rw [unramifiedSubgroup_inl]
+    exact AddMonoidHom.range_eq_top.2 (surjective_continuousInf_zero _ _)
+  · rfl
+
+/-- **`P^0(K, A)` is the full product** `∏_v H^0(K_v, A)`, as topological groups: every class of
+degree `0` is unramified (`ContinuousCohomology.unramifiedSubgroup_zero`), so the coercion of the
+restricted product into the product is a bijection, continuous by definition of the
+restricted-product topology, with continuous inverse through the restricted product along the
+filter `⊤`, which carries the product topology (Neukirch–Schmidt–Wingberg VIII §5, before (8.5.2):
+the restricted product with respect to the whole groups is the product). -/
+-- blueprint: def:pt-restricted-product
+def restrictedLocalCohomologyZeroEquiv (A : TopRep ℤ (Field.absoluteGaloisGroup K)) :
+    restrictedLocalCohomology A 0 ≃ₜ+
+      ((v : Place K) → continuousCohomology 0 (localRestriction A v)) where
+  toFun := (↑)
+  invFun x := RestrictedProduct.inclusion _ _ le_top
+    ⟨x, Filter.Eventually.of_forall fun v => by simp [unramifiedSubgroup_zero]⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_add' _ _ := rfl
+  continuous_toFun := RestrictedProduct.continuous_coe
+  continuous_invFun := (RestrictedProduct.continuous_inclusion _).comp
+    (RestrictedProduct.continuous_rng_of_top.2 continuous_id)
+
+/-- **`P^0(K, A)` is compact** for a finite `A` (Neukirch–Schmidt–Wingberg VIII §5, before (8.5.2),
+and (8.6.10)): it is the full product of the `H^0(K_v, A)`
+(`ContinuousCohomology.restrictedLocalCohomologyZeroEquiv`), each finite, being `A^{G_{K_v}}`
+(`ContinuousCohomology.zeroIso`), so compact by Tychonoff. -/
+-- blueprint: def:pt-restricted-product
+theorem compactSpace_restrictedLocalCohomology_zero (A : TopRep ℤ (Field.absoluteGaloisGroup K))
+    [Finite A] : CompactSpace (restrictedLocalCohomology A 0) := by
+  have (v : Place K) : Finite (continuousCohomology 0 (localRestriction A v)) :=
+    .of_equiv _ (zeroIso (localRestriction A v)).toContinuousLinearEquiv.toEquiv.symm
+  exact (restrictedLocalCohomologyZeroEquiv A).toHomeomorph.symm.compactSpace
+
+/-- For a discrete `A`, every local cohomology group `H^i(K_v, A)` is discrete: `G_{K_v}` is compact
+(local-cft's `Field.absoluteGaloisGroup.instCompactSpace`) and the coefficients are discrete
+(CFT_clean's `ContinuousCohomology.discreteTopology_continuousCohomology_of_discrete`). This is the
+discrete topology Neukirch–Schmidt–Wingberg give the cohomology groups of a discrete module
+(VIII §5). -/
+-- blueprint: def:pt-restricted-product
+instance instDiscreteTopologyContinuousCohomologyLocalRestriction
+    (A : TopRep.{0} ℤ (Field.absoluteGaloisGroup K)) [DiscreteTopology A] (i : ℕ) (v : Place K) :
+    DiscreteTopology (continuousCohomology i (localRestriction A v)) :=
+  discreteTopology_continuousCohomology_of_discrete (localRestriction A v) i
+
+/-- For a discrete `A`, the unramified subgroups `H^i_{nr}(K_v, A)` are open, the groups
+`H^i(K_v, A)` being discrete: the hypothesis of Neukirch–Schmidt–Wingberg (1.1.12) under which
+Mathlib's `RestrictedProduct` instances make `P^i(K, A)` a topological group, Hausdorff as each
+`H^i(K_v, A)` is. -/
+-- blueprint: def:pt-restricted-product
+instance isOpen_unramifiedSubgroup (A : TopRep.{0} ℤ (Field.absoluteGaloisGroup K))
+    [DiscreteTopology A] (i : ℕ) :
+    Fact (∀ v, IsOpen (unramifiedSubgroup A i v :
+      Set (continuousCohomology i (localRestriction A v)))) :=
+  ⟨fun _ => isOpen_discrete _⟩
+
+/-- **`P^i(K, A)` is locally compact** when every `H^i(K_v, A)` is locally compact, every
+unramified subgroup `H^i_{nr}(K_v, A)` is open and almost all of them are compact
+(Neukirch–Schmidt–Wingberg (1.1.13), Mathlib's `RestrictedProduct.locallyCompactSpace_of_addGroup`).
+For a discrete `A` the first two conditions hold (`ContinuousCohomology.isOpen_unramifiedSubgroup`)
+and the third asks almost all `H^i_{nr}(K_v, A)` to be finite, which for a finite `A` follows from
+NSW's local finiteness theorem (7.2.9); in degree `0` the conclusion holds outright
+(`ContinuousCohomology.compactSpace_restrictedLocalCohomology_zero`). -/
+-- blueprint: def:pt-restricted-product
+theorem locallyCompactSpace_restrictedLocalCohomology (A : TopRep ℤ (Field.absoluteGaloisGroup K))
+    (i : ℕ) [∀ v, LocallyCompactSpace (continuousCohomology i (localRestriction A v))]
+    [Fact (∀ v, IsOpen (unramifiedSubgroup A i v :
+      Set (continuousCohomology i (localRestriction A v))))]
+    (h : ∀ᶠ v in Filter.cofinite, IsCompact (unramifiedSubgroup A i v :
+      Set (continuousCohomology i (localRestriction A v)))) :
+    LocallyCompactSpace (restrictedLocalCohomology A i) :=
+  RestrictedProduct.locallyCompactSpace_of_addGroup _ h
 
 end ContinuousCohomology

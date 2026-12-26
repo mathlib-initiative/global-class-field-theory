@@ -10351,16 +10351,71 @@ $F^{\mathrm{sep}}\subseteq\bar F$ (\texttt{AlgEquiv.restrictNormalHom\_apply}).
 
 \begin{definition}[The restricted product $P^i(K,A)$]
 \label{def:pt-restricted-product}
-\lean{ContinuousCohomology.restrictedLocalCohomology}
+\lean{ContinuousCohomology.restrictedLocalCohomology,
+  ContinuousCohomology.map_comp_zeroIso_hom, ContinuousCohomology.surjective_continuousInf_zero,
+  ContinuousCohomology.unramifiedSubgroup_zero,
+  ContinuousCohomology.restrictedLocalCohomologyZeroEquiv,
+  ContinuousCohomology.compactSpace_restrictedLocalCohomology_zero,
+  ContinuousCohomology.instDiscreteTopologyContinuousCohomologyLocalRestriction,
+  ContinuousCohomology.isOpen_unramifiedSubgroup,
+  ContinuousCohomology.locallyCompactSpace_restrictedLocalCohomology}
+\leanok
 \uses{def:pt-unramified-subgroup, def:adele-ring}
 $P^i(K,A):={\prod'_v}\,H^i(G_{K_v},A)$ is the restricted product of the local cohomology groups with
 respect to the unramified subgroups $H^i_{\mathrm{nr}}(K_v,A)$ of
 Definition~\ref{def:pt-unramified-subgroup}: tuples $(x_v)_v$ with $x_v\in H^i_{\mathrm{nr}}(K_v,A)$ for
-all but finitely many $v$. It is modelled on the adèle ring (Definition~\ref{def:adele-ring}): the same
-$\prod'$-pattern, here applied to cohomology rather than to the completions. $P^0$ is the full product,
-$P^i$ for $i\ge3$ (number-field case) is supported on the real places. The topology is the restricted
-product topology; $P^i(K,A)$ is locally compact and Hausdorff when each $H^i(G_{K_v},A)$ is.
+all but finitely many $v$. This is NSW's $P^i(G_S,A)$ (VIII~\S5, defined before (8.5.2)) for $S$ the
+set of all places, the group of \S6. It is modelled on the adèle ring (Definition~\ref{def:adele-ring}):
+the same $\prod'$-pattern, here applied to cohomology rather than to the completions. $P^0$ is the full
+product: every class of degree $0$ is unramified, the inflation
+$H^0(G_{K_v}/I_v,A^{I_v})\to H^0(G_{K_v},A)$ being onto; for $A$ finite, $P^0(K,A)$ is compact. The
+topology is the restricted product topology, that of NSW (1.1.12) when the unramified subgroups are
+open: $P^i(K,A)$ is Hausdorff when each $H^i(G_{K_v},A)$ is, and locally compact when moreover each
+$H^i(G_{K_v},A)$ is locally compact, each $H^i_{\mathrm{nr}}(K_v,A)$ is open and almost all of them are
+compact (NSW (1.1.13)). For $A$ discrete every $H^i(G_{K_v},A)$ is discrete, so the unramified subgroups
+are open and $P^i(K,A)$ is a Hausdorff topological group. (For $A$ finite NSW add that every
+$H^i(G_{K_v},A)$ is finite, by local duality (7.2.9), so that $P^1$ is locally compact and $P^2$ discrete,
+and that $P^i$ for $i\ge3$ (number-field case) is supported on the real places, as
+$\mathrm{cd}\,G_{K_v}\le2$ at the finite places; these rest on local theorems not formalised here.)
+
+\emph{Deviation from NSW.} In degree $0$, NSW's $P^0$ takes at the archimedean places the modified group
+$\Hhat^0(K_v,A)=A^{G_{K_v}}/N_{G_{K_v}}A$ instead of $H^0(K_v,A)$ (the convention stated before (8.5.2)),
+the group which the archimedean local duality (7.2.17) pairs perfectly with $H^2(K_v,A')$. This node
+takes $H^0(K_v,A)$ at every place; the two agree for function fields, which have no archimedean place,
+and in every degree $i\ge1$. With $H^0$ at a real place the local pairing is not perfect there and the
+row $i=0$ of Theorem~\ref{thm:pt-nine-term} is not exact in general: for $K=\Q$ and $A=\Z/3\Z$ the tuple
+supported at $\infty$ with component $1\in H^0(\R,\Z/3\Z)$ pairs to zero with every class, as
+$H^2(\R,\mu_3)=0$, but is not the localisation of a global class.
+
+\emph{Lean realisation.} The definition is Mathlib's restricted product of the \texttt{continuousCohomology}
+of the local restrictions \texttt{localRestriction}\,$A\,v$ along the cofinite filter, with its group
+structure and topology. In degree $0$, \texttt{unramifiedSubgroup\_zero} ($H^0_{\mathrm{nr}}=H^0$ at every
+place) gives the isomorphism of topological groups $P^0(K,A)\simeq\prod_vH^0(K_v,A)$ and the compactness
+of $P^0(K,A)$ for $A$ finite; the surjectivity of the inflation is \texttt{surjective\_continuousInf\_zero},
+for CFT\_clean's \texttt{continuousInf}, read off Mathlib's $H^0(G,X)\cong X^G$ (\texttt{zeroIso}) through
+its naturality along a change of group, \texttt{map\_comp\_zeroIso\_hom}, which generalises CFT\_clean's
+\texttt{zeroIso\_naturality}. For $A$ discrete every $H^i(K_v,A)$ is discrete by CFT\_clean's
+discreteness of the continuous cohomology of a discrete module over a compact group, $G_{K_v}$ being
+compact by local-cft; whence \texttt{isOpen\_unramifiedSubgroup} and Mathlib's restricted-product
+instances. The local compactness criterion is Mathlib's for restricted products of groups.
 \end{definition}
+\begin{proof}
+\leanok
+\emph{$P^0$.} For a normal subgroup $S$ of $G$ and a $G$-module $X$, the inflation
+$H^0(G/S,X^S)\to H^0(G,X)$ is, under $H^0(G,X)=X^G$ (NSW I~\S2), the inclusion
+$(X^S)^{G/S}\subseteq X^G$, which is onto: a $G$-invariant vector is $S$-invariant and
+$G/S$-invariant. With $S=I_v$ this is $H^0_{\mathrm{nr}}(K_v,A)=H^0(K_v,A)$ at a finite place; at an
+archimedean place the unramified subgroup is the whole group by definition. So the restricted product is
+the product, and its topology is the product topology: the restricted product along the filter $\top$
+carries the product topology and maps continuously onto the one along the cofinite filter. For $A$
+finite each $H^0(K_v,A)=A^{G_{K_v}}$ is finite, so $P^0(K,A)$ is compact by Tychonoff.
+
+\emph{Topology.} A continuous cochain on the compact group $G_{K_v}^n$ with values in a discrete module
+is locally constant, so for $A$ discrete the cochain groups and their subquotients $H^i(G_{K_v},A)$ are
+discrete, and every subgroup of them is open. By NSW (1.1.12) and (1.1.13), the restricted product of
+Hausdorff topological groups with respect to open subgroups is a Hausdorff topological group, locally
+compact when the factors are locally compact and almost all the subgroups compact.
+\end{proof}
 
 \section{Localization and the Tate--Shafarevich group}
 

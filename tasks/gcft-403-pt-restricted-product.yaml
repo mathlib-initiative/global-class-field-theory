@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-403-pt-restricted-product
 title: "Poitou–Tate: the restricted product P^i(K,A) of local cohomologies"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-401-pt-scaffold
@@ -80,3 +80,107 @@ notes: |
 
   Pre-checkpoint 𝔾ₘ-template tier: landing this (with the rest of the tier) is the reporting checkpoint;
   the research-core tasks (405,406,408,411,412) come AFTER.
+
+  Session 1 (worker, 2026-12-25) — status COMPLETE; one finding for the OPERATOR (the Ĥ^0 convention,
+  below). File: `GlobalClassFieldTheory/PoitouTate/RestrictedProduct.lean`.
+
+  The listed decl: `ContinuousCohomology.restrictedLocalCohomology` is sorry-free and axiom-clean
+  [propext, Classical.choice, Quot.sound], signature and body byte-identical to the scaffold. The
+  task file's "1 textual sorry; census delta target −1" was a miscount: the scaffold body
+  `Πʳ v : Place K, [continuousCohomology i (localRestriction A v), unramifiedSubgroup A i v]` never
+  contained a `sorry` (gcft-401's tally "RestrictedProduct 1" is `unramifiedSubgroup`'s); its only
+  sorry was the kernel-level one inherited from `unramifiedSubgroup`, removed by gcft-402. So the
+  census stays 13 -> 13 (nothing to remove, nothing added; baseline unchanged), and this task's work
+  is the node's certification: `\leanok` on `def:pt-restricted-product` (statement + a new proof
+  env), with the node's claims proved where they hold and corrected where they did not.
+
+  NEW declarations (all `-- blueprint: def:pt-restricted-product`, in its `\lean{}` list, sorry-free,
+  `#print axioms` [propext, Classical.choice, Quot.sound] each, `#lint in` the module 0 errors in 16):
+  * `map_comp_zeroIso_hom` — under Mathlib's `zeroIso : H^0(G, X) ≅ X^G`, `map φ f 0` is
+    `TopRep.invariantsResMap φ f` (x ↦ f x) for any continuous `φ : H →ₜ* G`: CFT_clean's staged
+    `zeroIso_naturality` (φ = id) generalised to a change of group, same proof (uses CFT_clean's
+    `π_zeroIso_hom`, `cocycles₀Iso_hom_kerι`; universes as CFT_clean's).
+  * `surjective_continuousInf_zero` — CFT_clean's `continuousInf X 0 S` is onto (the inclusion
+    (X^S)^{G/S} ⊆ X^G under zeroIso), any normal `S` of any topological group.
+  * `unramifiedSubgroup_zero` — `unramifiedSubgroup A 0 v = ⊤` at every place ("P^0 is the full
+    product"), for `A : TopRep.{0}` (via `unramifiedSubgroup_inl`).
+  * `restrictedLocalCohomologyZeroEquiv : restrictedLocalCohomology A 0 ≃ₜ+ ∏_v H^0(K_v, A)` (the
+    inverse through the restricted product along `⊤`, `RestrictedProduct.continuous_rng_of_top`).
+  * `compactSpace_restrictedLocalCohomology_zero` — P^0 compact for `[Finite A]` (each H^0 = A^{G_v}
+    finite via zeroIso; Tychonoff) — NSW's "(compact)" annotation of P^0, no discreteness needed.
+  * `instDiscreteTopologyContinuousCohomologyLocalRestriction` — `[DiscreteTopology A]` ⇒ every
+    H^i(K_v, A) discrete (CFT_clean's `discreteTopology_continuousCohomology_of_discrete`, G_{K_v}
+    compact by local-cft's `Field.absoluteGaloisGroup.instCompactSpace`): NSW's convention that the
+    cohomology of a discrete module is discrete.
+  * `isOpen_unramifiedSubgroup` — the `Fact (∀ v, IsOpen (H^i_nr))` instance for discrete A (mirrors
+    `Place.isOpen_integers` of the adèle ring), so Mathlib's instances give
+    `IsTopologicalAddGroup` and `T2Space` on P^i (checked by `inferInstance` in a scratch).
+  * `locallyCompactSpace_restrictedLocalCohomology` — NSW (1.1.13) for P^i: factors locally compact,
+    H^i_nr open, almost all compact (Mathlib's `RestrictedProduct.locallyCompactSpace_of_addGroup`).
+  Imports added: CFT_clean's `ContCohomology.LowDegree` and `ContCohomology.ColimitReflect` (both
+  already in the build via the CFT aggregator). S107 filed in `dashboard/upstream-suggestions.md`
+  (CFT_clean candidate: `map_comp_zeroIso_hom` + `surjective_continuousInf_zero`, next to
+  `zeroIso_naturality` / `continuousInf`; nothing sorried on it, so no `upstream/` series). Debt: 0
+  strict, 0 new markers.
+
+  Blueprint `def:pt-restricted-product`: the claim "locally compact and Hausdorff when each
+  H^i(G_{K_v}, A) is" was imprecise (false as stated: a product of infinitely many infinite discrete
+  groups, all H^i_nr = ⊤, is not locally compact) — replaced by NSW (1.1.12)/(1.1.13)'s hypotheses
+  (Hausdorff when each H^i is; topological group when the H^i_nr are open; locally compact when
+  moreover the factors are locally compact and almost all H^i_nr compact), with the discrete-A and
+  P^0 consequences; NSW's further remarks for finite A (H^i(K_v, A) finite by (7.2.9); P^i for i ≥ 3
+  supported on the real places, cd G_{K_v} ≤ 2) kept as NSW's, marked "not formalised here"; NSW
+  reference made precise (VIII §5, the groups P^i(G_S, A) defined before (8.5.2), S = all places);
+  "Deviation from NSW" and "Lean realisation" paragraphs; proof env (degree-0 inflation onto, product
+  topology, Tychonoff; discreteness of the cohomology of a discrete module over a compact group).
+  `\uses` unchanged (the new decls use only `def:pt-unramified-subgroup`'s names besides upstream
+  ones). PDF: 130 pages, 0 undefined references, overfull-box multiset = main's.
+
+  FINDING for the operator (recorded as a "Deviation from NSW" in the docstrings and the node, not
+  fixed here because the statement is blueprint-pinned and the fix is a chapter-level design change):
+  NSW's P^0 takes, at the ARCHIMEDEAN places, the modified group Ĥ^0(K_v, A) = A^{G_v} / N_{G_v} A
+  (NSW VIII §5, "Convention" right before (8.5.2); used in (8.6.10)), not H^0(K_v, A). The pinned
+  definition takes H^0 at every place. It agrees with NSW for function fields and in every degree
+  i ≥ 1, but for number fields with a real place two DOWNSTREAM statements become false:
+  * thm:pt-nine-term (`poitouTateRow_exact`, gcft-411) at i = 0: K = ℚ, A = ℤ/3ℤ (trivial action),
+    A' = μ_3. The tuple x ∈ P^0(ℚ, ℤ/3) supported at ∞ with x_∞ = 1 ∈ H^0(ℝ, ℤ/3) = ℤ/3 satisfies
+    β^0(x) = 0 for ANY choice of archimedean local pairing (its second argument lies in
+    H^2(ℝ, μ_3) = Ĥ^0(G_ℝ, μ_3) = μ_3(ℝ)/N = 0), but x is not in the image of the diagonal
+    H^0(G_ℚ, ℤ/3) = ℤ/3 → P^0. (In NSW's P^0, Ĥ^0(ℝ, ℤ/3) = (ℤ/3)/2(ℤ/3) = 0, so x = 0.)
+  * thm:pt-global-pairing-perfect (`globalTatePairing_perfect`, gcft-408) at i = 0 (and its flip at
+    i = 2): the archimedean local pairing H^0(ℝ, A') × H^2(ℝ, A) → ℚ/ℤ factors through Ĥ^0(ℝ, A'),
+    so the adjoint P^0(K, A') → P^2(K, A)^∨ kills N_{G_ℝ}A' at a real place (e.g. A' = ℤ/3).
+  Options: (a) re-pin def:pt-restricted-product to NSW's convention — the factor at (i = 0, v
+  archimedean) becomes H^0(K_v, A) ⧸ N_{G_v}A, which needs `Finite (Field.absoluteGaloisGroup
+  w.Completion)` (not in the repo or Mathlib), a norm map on a TopRep over a finite group, a
+  case-split factor type (the restriction datum of gcft-402 retyped accordingly) and the i = 0
+  localisation map composed with the quotient (a new task, owned by this node); or (b) keep P^0 and
+  amend thm:pt-nine-term / thm:pt-global-pairing-perfect at i = 0 (e.g. quotient the archimedean
+  norm subgroups out of the middle term, or restrict the i = 0 statements to function fields /
+  totally imaginary K). The operator's call; nothing downstream is proved yet, so either is cheap now.
+  For (a), the finiteness input is within reach in-repo: `Real.finiteDimensional_separableClosure`
+  (gcft-194) and gcft-318's `NumberField.InfinitePlace.Completion.exists_eq_algebraMap_add_algebraMap_mul`
+  (`K_vˢᵉᵖ = K_v(j)` at a real place, S90), transported to `Aut(K̄_v/K_v)` by local-cft's
+  `Field.absoluteGaloisGroupEquivGalSepGeneral`; at a complex place `G_v` is trivial and Ĥ^0 = 0.
+
+  Heads-ups for the other Poitou–Tate tasks (scaffold statements, not this task's to change), in the
+  spirit of gcft-402's note for gcft-404: `globalTatePairing_perfect` (gcft-408) asks the adjoint
+  `P^i(K, A') →+ (P^{2-i}(K, A) →+ ℚ/ℤ)` to be bijective onto ALL additive characters — false by
+  cardinality whenever P^{2-i} is an infinite restricted product (e.g. K = ℚ, A = ℤ/2, i = 1: the
+  algebraic dual of P^1 has cardinality 2^(2^ℵ₀) > #P^1(ℚ, μ_2) = 2^ℵ₀); NSW (8.5.2)/(1.1.13) is about
+  the Pontryagin dual of continuous characters (which `poitouTateRow` already uses). And
+  `globalTatePairing_perfect`, `poitouTateRow_exact`, `tateShafarevichDuality` carry no finiteness /
+  discreteness hypothesis on A (NSW (8.6.7), (8.6.10): A finite, #A ∈ ℕ(S)); `finite_tateShafarevich`
+  does. The topological results of this node are stated so they apply as soon as those hypotheses
+  are added (`[DiscreteTopology A]` gives open H^i_nr, a Hausdorff topological group P^i).
+
+  Validation (on the committed tree): `lake build` green (11649 jobs; own-module output = the 11
+  pre-existing `declaration uses sorry` notices of the other PoitouTate modules, none in
+  RestrictedProduct, 0 warnings); `#print axioms` of the 9 names [propext, Classical.choice,
+  Quot.sound]; `#lint in GlobalClassFieldTheory.PoitouTate.RestrictedProduct` 0 errors in 16
+  declarations; `python3 scripts/blueprint_dag_check.py --lean` OK (2374 \leanok names resolve,
+  axiom-clean; `def:pt-restricted-product` no longer in the "ready for \leanok" info line, which now
+  lists only main's three standing nodes); `python3 scripts/sorry_census.py --set-baseline` 13 (=
+  main); `python3 dashboard/generate.py` (13 sorries, 0 strict; SUMMARY.md unchanged); `bash
+  scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 13 <= 13, AXIOM SWEEP PASS 4215 decls /
+  11 sorryAx, own-module warnings 0, 0 strict, pins OK).
