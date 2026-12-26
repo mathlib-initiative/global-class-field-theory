@@ -83,3 +83,246 @@ notes: |
 
   Pre-checkpoint 𝔾ₘ-template tier: landing this (with the rest of the tier) is the reporting checkpoint;
   the research-core tasks (405,406,408,411,412) come AFTER.
+
+  WORKER SESSION 1 (gcft-407, 2026-12-26, on main @ 3b95bc7). Status left OPEN — NEEDS REVIEW /
+  OPERATOR DECISION: the one listed sorry, `ContinuousCohomology.globalTatePairing`, stays (anchored,
+  signature and docstring byte-identical, a 5-line comment in the body), because its construction
+  needs three inputs the repository does not have (below). Census 12 -> 12 (target was -1): nothing
+  removed, nothing added; every new declaration is sorry-free. What COULD be built honestly — the
+  whole finite-place half of the pairing and the summation — is built and certified.
+
+  THE CONSTRUCTION AND WHAT IS MISSING. NSW VIII §6 (with VIII §5 for P^i): the global pairing is
+  ⟨(x_v), (y_v)⟩ = ∑_v ⟨x_v, y_v⟩_v. In Lean it is
+  `RestrictedProduct.sumPairing (fun v => <local pairing at v>) hann`; the assembly TYPECHECKS against
+  the pinned target type (scratch `/tmp/gcft407/Assembly.lean`, reproduced at the end), given:
+  (1) THE A-HYPOTHESES. `LocalField.localTatePairingSha` takes `[Finite A] [DiscreteTopology A]
+      (hA : IsDiscrete A.toRep)`; the pinned `globalTatePairing (A) (i) (hi)` has none (the standing
+      caveat of the gcft-402 / gcft-403 reviews for every node downstream of the localisation map —
+      `TechDebt.md`, "The scaffold's A-hypotheses (operator / gcft-404, 405, 407–412 — BEFORE proofs
+      start)"). Fix (operator): add them to `globalTatePairing`, `globalTatePairing_perfect` (+
+      `[NeZero (Nat.card A : K)]`), `poitouTateDualityMap`, `poitouTateRow`, `poitouTateRow_exact`;
+      or define `globalTatePairing` by `if h : Finite A ∧ DiscreteTopology A ∧ IsDiscrete A.toRep
+      then … else 0` (Mathlib's junk-value convention; I did not do this unilaterally, as (2) and (3)
+      block anyway and the choice is the operator's).
+  (2) AN ARCHIMEDEAN LOCAL TATE PAIRING H^i(K_w, A') × H^{2-i}(K_w, A) → ℚ/ℤ at the infinite places
+      (NSW (7.2.17)'s setting; cup product into H^2(G_w, K̄_wˣ) = Br K_w, then inv_w). local-cft's
+      `localTatePairingSha` needs `IsNonarchimedeanLocalField`; neither the repository (Chapter 3 has
+      `Real.brauerInv` / `NumberField.InfinitePlace.inv` on finite layers Gal(L_w/K_v), no pairing)
+      nor CFT_clean / local-cft has one on Mathlib's continuous cohomology of Aut(K̄_w/K_w). It is
+      NOT zero: K = ℚ, A = ℤ/2 (A' = μ_2), i = 1, x_∞ = class of -1 in H^1(ℝ, μ_2) = ℝˣ/ℝˣ², y_∞ = the
+      nontrivial χ ∈ H^1(ℝ, ℤ/2): ⟨x_∞, y_∞⟩_∞ = χ(rec_ℝ(-1)) = χ(complex conjugation) = 1/2 (the
+      Hilbert symbol (-1, -1)_∞ = -1). So the archimedean terms cannot be dropped for number fields;
+      at a complex place every pairing H^i × H^{2-i} is between groups of which one vanishes (G_w
+      trivial), so 0 is right there, but even that needs `Subsingleton (absoluteGaloisGroup w.Completion)`
+      and the vanishing of positive-degree continuous cohomology of the trivial group (not in the
+      repository). Function fields have no infinite place (`InfinitePlace.isEmpty_of_charP`), so (2)
+      is a number-field-only gap.
+  (3) THE FINITENESS OF THE SUM: for almost every finite v the local pairing annihilates
+      H^i_nr(K_v, A') × H^{2-i}_nr(K_v, A) — the annihilation half of NSW (7.2.15). (Precision of
+      the gcft-407 review, applied in session 2: NSW (7.2.15) assumes #tor(A) prime to the residue
+      characteristic for BOTH halves, annihilation included, so the almost-everywhere statement is
+      "for every finite v with A unramified at v and v ∤ #A" — true for almost every v either way.)
+      It is the hypothesis of `sumPairing`: without it `∑ᶠ` need not be additive (a `finsum` of
+      infinite support is 0), so there is no `→+ →+` to write down. Not in local-cft. For i ∈ {0, 2} it reduces to H^2_nr(K_v, M) = 0 for a
+      finite M at EVERY finite v (the image of H^2_cont(G_{K_v}/I_v ≅ Ẑ, M^{I_v}) = 0, cd Ẑ = 1); for
+      i = 1 it needs the compatibility of local-cft's pairing (CFT_clean's profinite cup product read
+      through `continuousCohomologyShaIso`) with the inflation from G_{K_v}/I_v, and
+      H^2(Ẑ, μ_n) = 0 — research-level, and a local-cft dependency change by rule 8 (the local half),
+      with the inertia subgroup of S106.
+  Proposed re-scoping (operator): two new anchored nodes owned by new tasks, e.g.
+  `def:pt-arch-local-pairing` (the archimedean pairing; needs `Finite (absoluteGaloisGroup w.Completion)`
+  — gcft-403's note: in reach from `Real.finiteDimensional_separableClosure` + local-cft's
+  `absoluteGaloisGroupEquivGalSepGeneral` — the comparison of continuous and finite-group cohomology for
+  a finite discrete G_w, a cup product and `Real.brauerInv`) and `thm:pt-unramified-annihilation` (NSW
+  (7.2.15), annihilation half, almost every v); then `globalTatePairing A hA i hi :=
+  RestrictedProduct.sumPairing (placePairing …) (unramified-annihilation …)` is a one-liner (the scratch
+  below, with `arch` and `hann` supplied by the two nodes). Until then this task cannot reach −1.
+
+  DONE: 16 NEW declarations in `GlobalClassFieldTheory/PoitouTate/GlobalPairing.lean`, above the pin
+  (helpers immediately above their user), each anchored `-- blueprint: def:pt-global-pairing`,
+  NSW-cited, in that node's `\lean{}`; all sorry-free; `#print axioms` [propext, Classical.choice,
+  Quot.sound] × 16 (`globalTatePairing` itself: + sorryAx, its own); `#lint in` the module: 0 errors in
+  18 declarations; 0 own-module warnings (two numeric projections `x.2`/`y.2` fixed at source with
+  Mathlib's `RestrictedProduct.eventually`, seven long lines re-wrapped); no marker, no `set_option`,
+  no `erw`, no seam (strict debt 0 -> 0).
+  * The summation (Mathlib-shaped): `RestrictedProduct.hasFiniteSupport_pairing_apply` (the coordinate
+    pairings of x ∈ Πʳ[M_i, P_i], y ∈ Πʳ[N_i, Q_i] have finite support when almost every B_i
+    annihilates P_i × Q_i), `RestrictedProduct.sumPairing` (the `→+ →+` pairing (x, y) ↦ ∑ᶠ B_i(x_i,
+    y_i), `finsum_add_distrib`), `RestrictedProduct.sumPairing_apply` (rfl).
+  * The Cartier dual at a completion. The factor of P^i(K, A') at v is the cohomology of
+    `localRestriction (cartierDualSha K A) v`, the GLOBAL Cartier dual Hom(A, K̄ˣ) restricted along
+    G_{K_v} → G_K, while `localTatePairingSha K_v` (and `localTatePairingSha_res_perfect`) pair the
+    cohomology of the LOCAL Cartier dual `cartierDualSha K_v (localRestriction A v)` = Hom(A, K̄_vˣ) —
+    different modules (gcft-413's reviewer flagged the same global-vs-local mismatch for gcft-414's
+    coefficients). For A finite they agree:
+    - `Field.absoluteGaloisGroup.mapEmbedding f : F̄ →+* L̄` — the `IsAlgClosed.lift` that Mathlib's
+      `absoluteGaloisGroup.map f` restricts along (Mathlib only uses it inside a `letI`);
+      `mapEmbedding_algebraMap` — it extends f; `mapEmbedding_map_apply` — equivariance
+      ι(map f σ x) = σ(ι x) (`map_toFun_apply` + `AlgEquiv.restrictNormal_commutes`);
+      universe-polymorphic. OVERLAP NOTE for the reviewer: the in-flight gcft-404 branch (seen in its
+      scratch, not on main) proves `Field.absoluteGaloisGroup.exists_ringHom_map_apply`, the
+      EXISTENTIAL form of the same three facts (∃ ι extending f with ι(map f σ x) = σ(ι x)), anchored to
+      def:pt-localization-map; no name clash, and whichever lands second can derive it in two lines
+      from `mapEmbedding` + `mapEmbedding_algebraMap` + `mapEmbedding_map_apply` (or keep both).
+    - `unitsRepMap f : Rep.res (map f) (unitsRep F) ⟶ unitsRep L` (units map of ι, equivariant);
+      `coe_unitsRepMap_apply` (rfl); `unitsRepMap_injective`; `exists_unitsRepMap_apply_eq` (an
+      n-torsion x ∈ L̄ˣ is a root of Xⁿ - 1, which splits over the algebraically closed F̄, so x ∈
+      range ι: `Polynomial.Splits.mem_range_of_isRoot`); `isIso_ihom_map_unitsRepMap` (finite B:
+      postcomposition with F̄ˣ → L̄ˣ is an iso Hom(B, F̄ˣ|) ≅ Hom(B, L̄ˣ); mono + epi, as local-cft's
+      `isIso_ihom_map_unitsRepResHom`).
+    - `LocalField.resCartierDualRepIso f A` (local-cft's `TateCohomology.resHomRepIso` — written
+      "CFT_clean's" here in session 1, corrected in session 2 — ≪≫ `asIso` of the postcomposition) and `LocalField.resCartierDualShaIso f A : TopRep.res (map f) (cartierDualSha F A)
+      ≅ cartierDualSha L (TopRep.res (map f) A)` (CFT_clean's `discreteModelResMap` of it, the inverse
+      written out — both sides discrete), `resCartierDualShaIso_hom_apply` (rfl: φ ↦ ι ∘ φ). The analogue
+      along a field extension of local-cft's `cartierDualShaResIso` (along Aut(K̄/K) ≃ Gal(Kˢᵉᵖ/K)).
+  * The finite-place summand: `ContinuousCohomology.localRestrictionCartierDualShaIso A v i :
+    H^i(K_v, A') ≅ H^i(K_v, (A|_v)')` (CFT_clean's `functor ℤ _ i` of the above at f = algebraMap K
+    K_v, any place v) and `ContinuousCohomology.localTatePairingFinitePlace A hA v i hi` —
+    `localTatePairingSha v.completion (localRestriction A (.inl v)) …` precomposed with that iso: the
+    pairing between the factors of P^i(K, A') and P^{2-i}(K, A) at a finite place. (Elaboration note:
+    written `@localTatePairingSha v.completion _ inferInstance …`, because otherwise the field instance is
+    unified from the type of `localRestriction A (.inl v)` — `Place.instFieldCompletion (.inl v)`, a
+    match-defined instance — and `ValuativeRel`/`IsNonarchimedeanLocalField` for it are then not found.)
+  S110 (filed as S109; renumbered at the session-2 merge of main @ 7da3385, where gcft-404 had taken
+  S109 / M90) in `dashboard/upstream-suggestions.md` ((a) sumPairing → Mathlib
+  `Topology/Algebra/RestrictedProduct/Basic.lean`; (b) mapEmbedding → Mathlib
+  `FieldTheory/AbsoluteGaloisGroup.lean`; (c) the Cartier comparison → local-cft
+  `TateDuality/AbsoluteGaloisGroupDuality.lean`, to be cut with S108; nothing sorried on them, so no
+  `upstream/` series; if an in-flight branch also files S109, whichever merges second renumbers).
+
+  BLUEPRINT `def:pt-global-pairing`: `\lean{}` += the 16 names; `\uses` += `thm:finite-place-local-field`
+  (the local-field instance at v.completion; gcft-402 added the same edge to def:pt-unramified-subgroup;
+  `blueprint_dag_check` now reports the to-prove critical path through it, depth 5 -> 6 — that node is one
+  of main's three standing "ready for \leanok" nodes, not marked by me: outside this task); statement text
+  untouched; two paragraphs added: "The local pairings on the factors of P^i" (global vs local Cartier
+  dual, the comparison, the summand, sumPairing) and "Lean status (task gcft-407)" (the three missing
+  inputs, the real-place counterexample to dropping the archimedean terms); no `\leanok` (the pin is
+  sorried). PDF (latexmk in /tmp): 131 pages, 0 undefined references, overfull-hbox multiset identical
+  to main's (204; one box of a first wording removed by re-phrasing).
+
+  VALIDATION (this tree, main @ 3b95bc7 + this session): `lake build` green (11649 jobs; own-module
+  output = the 10 anchored `declaration uses sorry` notices, nothing else); `python3
+  dashboard/generate.py` (sorries 12, strict 0; SUMMARY.md unchanged); `python3 scripts/sorry_census.py
+  --set-baseline` -> 12 (unchanged); `python3 scripts/blueprint_dag_check.py --lean` OK (2380 \leanok
+  names resolve axiom-clean; the 86 NEW names of to-prove nodes all realised in-repo, none upstream);
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 12 <= 12, dashboard fresh, aggregator
+  OK, AXIOM SWEEP PASS 4275 project decls / 10 use sorryAx, anchoring OK, naming OK, 0 own-module
+  warnings, 0 strict sites, pins OK: cft=cf9c176 localClassFieldTheory=d74da79 mathlib=b87ed34).
+
+  ASSEMBLY SCRATCH `/tmp/gcft407/Assembly.lean` (compiles with `lake env lean` against this tree, no
+  sorry), verbatim:
+    import GlobalClassFieldTheory.PoitouTate.GlobalPairing
+    open CategoryTheory IsGlobalField LocalField ContinuousCohomology
+    namespace GCFT407
+    variable {K : Type} [Field K] [IsGlobalField K]
+    noncomputable def placePairing (A : TopRep ℤ (Field.absoluteGaloisGroup K))
+        [Finite A] [DiscreteTopology A] (hA : IsDiscrete A.toRep) (i : ℕ) (hi : i ≤ 2)
+        (arch : ∀ w : NumberField.InfinitePlace K,
+          continuousCohomology i (localRestriction (cartierDualSha K A) (.inr w)) →+
+            continuousCohomology (2 - i) (localRestriction A (.inr w)) →+ ClassFieldTheory.QModZ) :
+        ∀ v : Place K, continuousCohomology i (localRestriction (cartierDualSha K A) v) →+
+            continuousCohomology (2 - i) (localRestriction A v) →+ ClassFieldTheory.QModZ
+      | .inl v => localTatePairingFinitePlace A hA v i hi
+      | .inr w => arch w
+    noncomputable def globalTatePairingOf (A : TopRep ℤ (Field.absoluteGaloisGroup K))
+        [Finite A] [DiscreteTopology A] (hA : IsDiscrete A.toRep) (i : ℕ) (hi : i ≤ 2)
+        (arch : ∀ w : NumberField.InfinitePlace K,
+          continuousCohomology i (localRestriction (cartierDualSha K A) (.inr w)) →+
+            continuousCohomology (2 - i) (localRestriction A (.inr w)) →+ ClassFieldTheory.QModZ)
+        (hann : ∀ᶠ v in Filter.cofinite, ∀ x ∈ unramifiedSubgroup (cartierDualSha K A) i v,
+          ∀ y ∈ unramifiedSubgroup A (2 - i) v, placePairing A hA i hi arch v x y = 0) :
+        restrictedLocalCohomology (cartierDualSha K A) i →+
+          restrictedLocalCohomology A (2 - i) →+ ClassFieldTheory.QModZ :=
+      RestrictedProduct.sumPairing (placePairing A hA i hi arch) hann
+    end GCFT407
+
+  WORKER SESSION 2 (gcft-407 revision, 2026-12-26, on the reviewer's HEAD 59b9497 = f93e9c8 + the review's
+  ledger commit, which contained main @ 3b95bc7; main moved to 7da3385 during the session, merged: see
+  SYNC). Status stays OPEN, as the review asked and as the binding completion rule requires (the one
+  listed sorry, `globalTatePairing`, is still there): this round was a SIGNATURE MOVE ONLY, no proof. The
+  remaining two inputs are genuine mathematics for two NEW anchored nodes (TechDebt.md Part III, gcft-407
+  review, "Where the difficulty lies" (2), the operator's: `def:pt-arch-local-pairing`, NSW (7.2.17);
+  `thm:pt-unramified-annihilation`, the annihilation half of NSW (7.2.15) at almost every v). Census
+  12 -> 12 on the branch (nothing removed, nothing added); 11 on the merged tree (gcft-404's -1).
+
+  WHAT CHANGED (each item as requested by the review of f93e9c8; commit 899d558):
+  - `ContinuousCohomology.globalTatePairing (A : TopRep ℤ (Field.absoluteGaloisGroup K)) [Finite A]
+    [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) (hi : i ≤ 2)` — local-cft's
+    `localTatePairingSha` hypothesis shape, the one `localTatePairingFinitePlace` and the assembly scratch
+    already carry; target type unchanged; body `sorry` (anchored), the in-body comment reduced to the two
+    remaining inputs; docstring: for a finite discrete G_K-module A, NSW (8.5.1), (8.5.2), VIII §6;
+    local-cft's pairing at the finite places through `localRestrictionCartierDualShaIso`
+    (`localTatePairingFinitePlace`), NSW (7.2.17)'s at the archimedean places (not yet realised). No
+    unused-variable warning on the sorry body (build output checked).
+  - `ContinuousCohomology.globalTatePairing_perfect` (gcft-408's pin, same module): the same three
+    hypotheses, so that `globalTatePairing A hA i hi` elaborates; body `sorry`; docstring += "for a finite
+    discrete G_K-module A". The gcft-403 findings deliberately NOT fixed (as instructed);
+    `tasks/gcft-408-pt-global-pairing-perfect.yaml` notes += the move and the three standing items
+    (algebraic vs Pontryagin dual; `[NeZero (Nat.card A : K)]`; the i = 0 archimedean Ĥ^0).
+  - `tasks/gcft-409-pt-duality-map.yaml` notes += `poitouTateDualityMap` must carry the same three
+    hypotheses once realised (the declaration itself untouched).
+  - Module docstring: Implementation-notes item (1) is now the record of the correction (the scaffold had
+    pinned both declarations for every topological G_K-module, a type inhabited by 0 that only a junk
+    value could fill; both took local-cft's hypotheses at the gcft-407 review); items (2), (3) kept as the
+    two missing inputs. ATTRIBUTION fixed: `TateCohomology.resHomRepIso` is LOCAL-CFT's
+    (`LocalClassFieldTheory/TateDuality/AbsoluteGaloisGroupDuality.lean` l. 281, `TateCohomology`
+    namespace), not CFT_clean's — corrected in the module docstring, in `resCartierDualRepIso`'s
+    docstring ("local-cft's `TateCohomology.resHomRepIso`"), in the S110 text (+ a worker addendum there)
+    and in the session-1 notes above; CFT_clean's are `TateCohomology.homRep` / `homRepApply` and
+    `ContinuousCohomology.discreteModelResMap`.
+  - Session-1 notes, item (3): the review's precision applied in place — NSW (7.2.15) assumes #tor(A)
+    prime to the residue characteristic for BOTH halves (annihilation included): "for every finite v
+    with A unramified at v and v ∤ #A", true for almost every v either way. The same precision in the
+    blueprint node (statement, Lean-status item 3).
+  - Blueprint `def:pt-global-pairing`: statement "For a finite discrete G_K-module A and 0 ≤ i ≤ 2 …",
+    NSW (8.5.1), (8.5.2), VIII §6 cited, the local pairings named (local-cft's `localTatePairingSha` of
+    K_v at the finite places, through the Cartier-dual comparison; NSW (7.2.17)'s at the archimedean
+    places); "Lean status" list: item 1 is the record of the correction, items 2–3 kept, the closing
+    sentence says the assembly typechecks against the corrected signature; no `\leanok`.
+    `thm:pt-global-pairing-perfect`: one clause carrying the hypotheses ("For a finite discrete G_K-module
+    A and 0 ≤ i ≤ 2, …"), the rest unchanged (its Pontryagin-dual text is gcft-408's). PDF: the re-flow
+    REMOVED three of main's overfull boxes (the node's old statement paragraph had two, 29.5pt and
+    36.95pt; the perfectness theorem one, 40.2pt) and added none: 201 vs main's 204.
+  - Optional cosmetics NOT applied, neither is free: `letI` in the two tactic blocks trips Mathlib's
+    `linter.style.haveILetI` ("The goal is a proposition, so `let` is preferred over `letI`", an
+    own-module warning) — `let` stays; the type ascription `((map f σ : Gal(AlgebraicClosure F/F)) x)` in
+    `mapEmbedding_map_apply`'s statement does not elaborate ("Function expected": the ascription inserts
+    no coercion, and no `CoeFun` is found through the non-reducible `absoluteGaloisGroup F`) —
+    `DFunLike.coe (F := Gal(AlgebraicClosure F/F))` stays.
+
+  CHECKS (scratch `/tmp/gcft407s2/`, not committed): `Check.lean` — `#print axioms`: the 16 helpers
+  [propext, Classical.choice, Quot.sound], `globalTatePairing` / `globalTatePairing_perfect` [propext,
+  sorryAx, Classical.choice, Quot.sound] (their own sorry); `#lint in` the module: 0 errors in 18
+  declarations; `Assembly.lean` = the session-1 scratch + an `example` stating
+  `globalTatePairingOf A hA i hi arch hann = globalTatePairing A hA i hi ∨ True` (the `Eq` elaborates only
+  if the assembly has exactly the moved pin's type) — compiles with no output; 0 lines > 100 characters;
+  `git diff --check` clean.
+
+  VALIDATION on the revision commit 899d558 (main @ 3b95bc7 + 59b9497): `lake build` green (11649 jobs;
+  own-module output = the 10 anchored `declaration uses sorry` notices); `python3 dashboard/generate.py`
+  (12 sorries, strict 0; SUMMARY.md unchanged); `python3 scripts/sorry_census.py --set-baseline` -> 12
+  (unchanged); `blueprint_dag_check.py` static + `--lean` OK (252 nodes, 238 \leanok, 13 to-prove);
+  PDF 131 pages, 0 undefined references, 201 overfull boxes (main 204, none added).
+
+  SYNC (merge 64c9e6c of main @ 7da3385 = gcft-404's work, revision, notes and ledger commits). Conflicts
+  in the ledger files only, resolved as unions (against main: insertions only, 340 + 76 lines),
+  recorded in a TechDebt.md Part III entry ("merge of `main` @ `7da3385` … into the gcft-407 branch"):
+  `dashboard/upstream-suggestions.md` — main took S109 for gcft-404, so this task's suggestion merged
+  second and is renumbered S110 (index row + section after main's, renumbering notes); TechDebt.md — the
+  three "Last synced" paragraphs newest first, the single-valued mirror rows from main (the later sync),
+  the Part II notes and Part III entries in review order, main's M90 (gcft-404) kept and this task's
+  Part IV entry renumbered M91, the gcft-407 texts S109 -> S110 / M90 -> M91 ("filed as S109" kept,
+  collision notes marked RESOLVED). Everything else (Localization.lean, def:pt-localization-map /
+  thm:pt-sha-eq-ker, SUMMARY.md, the baseline 11, the gcft-404/405/410 task files) merged automatically;
+  GlobalPairing imports Localization but uses none of the declarations gcft-404 changed. Cut-time note:
+  main's M90 asks for a named `mapEmbedding f` + `mapEmbedding_map_apply` in place of gcft-404's
+  existential `exists_ringHom_map_apply` — that is S110 (b) / M91 (b), now on the same tree.
+  Merged-tree validation: `lake build` green (11649 jobs; 9 anchored `declaration uses sorry` notices);
+  `python3 dashboard/generate.py` -> 11 sorries, strict 0 (SUMMARY.md = main's); `python3
+  scripts/sorry_census.py --set-baseline` -> 11 (= main's); `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 11 <= 11, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4306 project
+  decls / 9 use sorryAx = 4231 + this branch's 44 + gcft-404's 31, anchoring OK, naming OK, 0 own-module
+  warnings, 0 strict sites, pins OK: cft=cf9c176 localClassFieldTheory=d74da79 mathlib=b87ed34);
+  `#print axioms` / `#lint` / assembly as above, unchanged on the merged tree; `blueprint_dag_check.py`
+  static + `--lean` OK (252 nodes, 239 \leanok = main's, 12 to-prove, all 2392 \leanok names resolve);
+  PDF 132 pages (main 131), 0 undefined references, 201 overfull boxes vs main's 204 (none added).
