@@ -10454,8 +10454,17 @@ nine-term sequence (which consumes this finiteness), so no cycle.
 
 \begin{definition}[The sum-of-local-invariants pairing]
 \label{def:pt-global-pairing}
-\lean{ContinuousCohomology.globalTatePairing}
-\uses{def:pt-restricted-product, thm:sum-inv-zero}
+\lean{ContinuousCohomology.globalTatePairing, RestrictedProduct.hasFiniteSupport_pairing_apply,
+  RestrictedProduct.sumPairing, RestrictedProduct.sumPairing_apply,
+  Field.absoluteGaloisGroup.mapEmbedding, Field.absoluteGaloisGroup.mapEmbedding_map_apply,
+  Field.absoluteGaloisGroup.unitsRepMap, Field.absoluteGaloisGroup.coe_unitsRepMap_apply,
+  Field.absoluteGaloisGroup.unitsRepMap_injective,
+  Field.absoluteGaloisGroup.exists_unitsRepMap_apply_eq,
+  Field.absoluteGaloisGroup.isIso_ihom_map_unitsRepMap, LocalField.resCartierDualRepIso,
+  LocalField.resCartierDualShaIso, LocalField.resCartierDualShaIso_hom_apply,
+  ContinuousCohomology.localRestrictionCartierDualShaIso,
+  ContinuousCohomology.localTatePairingFinitePlace}
+\uses{def:pt-restricted-product, thm:sum-inv-zero, thm:finite-place-local-field}
 For $0\le i\le2$ the \emph{global pairing}
 $\langle\,,\rangle\colon P^i(K,A')\times P^{2-i}(K,A)\to\QZ$ is the sum
 $\langle(x_v),(y_v)\rangle=\sum_v\langle x_v,y_v\rangle_v$ of the local Tate pairings
@@ -10463,6 +10472,37 @@ $\langle(x_v),(y_v)\rangle=\sum_v\langle x_v,y_v\rangle_v$ of the local Tate pai
 unramified and unramified classes annihilate each other under the local pairing. Its vanishing on the
 diagonal image of the global classes is the reciprocity law $\sum_v\inv_v=0$
 (Theorem~\ref{thm:sum-inv-zero}), the engine already proved in the invariant-map chapter.
+
+\emph{The local pairings on the factors of $P^i$.} The factor of $P^i(K,A')$ at $v$ is the
+cohomology of the \emph{global} Cartier dual $A'=\Hom(A,\bar K^\times)$ restricted to $G_{K_v}$,
+whereas local duality (NSW~(7.2.6), \texttt{localTatePairingSha}) pairs the cohomology of the
+\emph{local} Cartier dual $\Hom(A,\bar K_v^\times)$ of the restriction of $A$. For $A$ finite the two
+modules agree (\texttt{resCartierDualShaIso}): composing with the embedding
+$\iota\colon\bar K\to\bar K_v$ along which \texttt{Field.absoluteGaloisGroup.map} restricts
+(\texttt{mapEmbedding}, equivariant) is injective, and onto because the values of a homomorphism out of
+$A$ are roots of unity, all of which lie in $\iota(\bar K)$, as $\bar K$ is algebraically closed. At a
+finite place the summand is local-cft's pairing read through this identification
+(\texttt{localTatePairingFinitePlace}); the sum is \texttt{sumPairing}, the pairing
+$(x,y)\mapsto\sum_v B_v(x_v,y_v)$ of two restricted products for a family of pairings $B_v$
+annihilating the restriction subgroups at almost every $v$.
+
+\emph{Lean status (task gcft-407): the pairing itself is not yet realised.}
+\texttt{globalTatePairing} is still a \texttt{sorry}: its construction, \texttt{sumPairing} of the
+local pairings, needs three inputs that the repository does not have.
+\begin{enumerate}
+\item The hypotheses that $A$ is finite and discrete, which \texttt{localTatePairingSha} takes and the
+pinned signature lacks (as every node of this chapter downstream of the localisation map does).
+\item A local Tate pairing at the archimedean places (NSW~(7.2.17)): local-cft's is for
+nonarchimedean local fields only, and at a real place the pairing is nonzero in general (for $K=\Q$,
+$A=\Z/2\Z$ and $i=1$, $\langle-1,\chi\rangle_\infty=\tfrac12$ for the nontrivial character $\chi$ of
+$G_\R$).
+\item The finiteness of the sum: for almost all $v$ the local pairing annihilates
+$H^i_{\mathrm{nr}}(K_v,A')\times H^{2-i}_{\mathrm{nr}}(K_v,A)$, the annihilation half of
+NSW~(7.2.15), a local theorem which is not in local-cft; without it \texttt{sumPairing} does not
+apply.
+\end{enumerate}
+Given an archimedean pairing and this annihilation, the pairing is \texttt{sumPairing} of the
+finite-place pairings above and of the archimedean pairing; this assembly typechecks (task notes).
 \end{definition}
 
 \begin{theorem}[Perfectness of the global pairing]
