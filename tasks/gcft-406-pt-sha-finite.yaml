@@ -209,3 +209,45 @@ notes: |
   12 use sorryAx, anchoring OK, naming OK, own-module warnings 0, 0 strict sites, pins OK);
   `blueprint_dag_check.py --lean` OK (2393 `\leanok` names axiom-clean, the 106 NEW names of to-prove nodes
   realised in-repo); PDF 133 pages, 0 undefined references, overfull multiset = main's (201).
+
+  Revision (session 2, worker, 2026-12-26, CET, on the reviewed tip 2f50f3b ⊇ main @ 5fc5174) — status STAYS
+  OPEN: the deliverable −1 is not reachable in the present DAG (degree 2 is the cycle with thm:pt-sha-duality,
+  degrees >= 3 need NSW (8.6.10)(ii), not a node); the operator decides the re-scoping. The reviewer AUTHORISED
+  the correction proposed in session 1 (TechDebt.md Part II, rule (iii′): a reviewer-verified paper
+  counterexample, the correction only restoring the hypothesis the chapter preamble imposes, in the sibling
+  pins' spelling, body still `sorry`); applied as authorised, nothing more:
+  * `finite_tateShafarevich` now reads `(A : TopRep.{0} ℤ (Field.absoluteGaloisGroup K)) [Finite A]
+    [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) : Finite (tateShafarevich
+    (Place.completion (K := K)) A i)` (`#check` with `pp.universes`: `TopRep.{0, 0, 0}`, `[DiscreteTopology ↑A]`;
+    `tateShafarevich_eq_ker_localizationCochain A hA i` now applies to it, checked in a scratch file); body
+    `sorry`, anchor unchanged; no `[NeZero (Nat.card A : K)]` (the corrected statement is true in
+    characteristic p with p | #A); `hA` kept. Docstring: "for a finite discrete `G_K`-module `A` (discrete
+    topology, open stabilisers)" with the per-degree NSW numbers ((8.6.3), (8.6.4); (8.6.7) with (6.5.10) for
+    the p-part; (8.6.10)(ii)) instead of "VIII §6". Module docstring: Main statements line "for `A` finite and
+    discrete"; the Implementation notes' first paragraph is now the RECORD of the correction (gcft-404 /
+    gcft-413 style: the scaffold's pin lacked `[DiscreteTopology A]` and was carrier-polymorphic; corrected at
+    review (task gcft-406); the counterexample as the reason); the four-degree paragraph kept.
+  * blueprint thm:pt-sha-finite: STATEMENT aligned with the proof environment — "For a finite discrete
+    $G_K$-module $A$ (discrete topology, open stabilisers)", "(NSW (8.6.3), (8.6.4) in degree 1, (8.6.7) in
+    degree 2, (8.6.10)(ii) in degrees >= 3)" for "(NSW 8.6.x)", the sketch sentence and the false "Independent of
+    the nine-term sequence ..., so no cycle" replaced by one sentence pointing to the proof's four-degree route
+    and saying in PROSE that degree 2 is NSW's corollary of Theorem~\ref{thm:pt-sha-duality}, which itself uses
+    this node (no `\uses` edge, no node split); `\uses{thm:pt-sha-eq-ker}`, the three `\lean{}` names and the
+    absence of `\leanok` kept. Proof: the degree-2 sentence now says "the scaffold's sketch" (the statement no
+    longer carries it); the "Lean status (task gcft-406)" paragraph is the record of the applied correction
+    (the counterexample as its reason, the universe point, why no hypothesis on #A, the replaced sketch, the
+    re-scoping proposal in prose).
+  Census 10 -> 10; strict 0 -> 0, soft unchanged; no marker; `dashboard/upstream-suggestions.md` untouched (the
+  S107 addendum (c) stays); `dashboard/SUMMARY.md`, `annotations.json`, `scripts/.sorry-baseline` unchanged.
+  VALIDATION (on the revision commit 3044ee6; SYNC: `git merge-base --is-ancestor main HEAD` holds, main still
+  @ 5fc5174, no merge needed): `lake build` green (11649 jobs; own-module output = the 8 anchored `declaration uses
+  sorry` notices); `#print axioms` [propext, Classical.choice, Quot.sound] for both helpers; `#lint in` the
+  module: 0 errors in 4 declarations; lines <= 100 chars, `git diff --check` clean; `python3
+  dashboard/generate.py` (10 sorries, 0 strict; SUMMARY.md unchanged); `python3 scripts/sorry_census.py
+  --set-baseline` -> 10 (unchanged); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 10 <= 10,
+  dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4355 project decls / 12 use sorryAx = main's, anchoring OK,
+  naming OK, own-module warnings 0, 0 strict sites, pins OK: cft=cf9c176 localClassFieldTheory=d74da79
+  mathlib=b87ed34); `python3 scripts/blueprint_dag_check.py --lean` OK (252 nodes, 240 `\leanok`, 11 to-prove,
+  depth 6 = main's; 2393 `\leanok` names axiom-clean, the 106 NEW names of to-prove nodes realised in-repo);
+  PDF (latexmk in a scratch copy) 133 pages, 0 undefined references, overfull multiset identical to main's
+  (201).
