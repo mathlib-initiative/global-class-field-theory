@@ -129,9 +129,10 @@ The finiteness of the sum, the hypothesis of `RestrictedProduct.sumPairing` (wit
 classes annihilate each other under the local pairing, at every finite place. The comparison of
 Cartier duals commutes with inflation (`ContinuousCohomology.continuousInf_naturality`), which
 reduces it to the local statement `LocalField.localTatePairingSha_unramified_eq_zero` about
-local-cft's pairing; that statement is not yet proved (a `sorry`, task gcft-407). The pairing is
-`RestrictedProduct.sumPairing` of the local pairings
-(`ContinuousCohomology.globalTatePairing_apply`).
+local-cft's pairing. That statement is proved in local-cft by the dependency-change proposal
+`upstream/local-cft/0004-unramified-annihilation` (NSW's argument on finite unramified layers) and
+is a `sorry` here until the pin bump that adopts it. The pairing is `RestrictedProduct.sumPairing`
+of the local pairings (`ContinuousCohomology.globalTatePairing_apply`).
 
 ## References
 
@@ -633,13 +634,17 @@ finite discrete `G_F`-module `A` with Cartier dual `A'` and `0 ≤ i ≤ 2`, the
 `LocalField.localTatePairingSha` vanishes on the inflations of classes of `H^i(G_F ⧸ I, A'^I)` and
 of `H^{2-i}(G_F ⧸ I, A^I)`: the unramified subgroups `H^i_nr(F, A')` and `H^{2-i}_nr(F, A)`
 annihilate each other. This is the annihilation half of Neukirch–Schmidt–Wingberg (7.2.15).
-Deviation from NSW, who state (7.2.15) for `i = 1` and for `A` unramified of order prime to the
-residue characteristic: it is stated in every degree and with no hypothesis on `A`, which only the
-exact-annihilator half of (7.2.15) needs. The cup product of two unramified classes is inflated
-from `H²(G_F ⧸ I, μ(Fⁿʳ))`, the pairing `A'^I × A^I → F̄ˣ` taking values in the roots of unity of
-the maximal unramified extension `Fⁿʳ`, and `H²(G_F ⧸ I, M) = 0` for every finite `M`, as
-`G_F ⧸ I ≅ Ẑ` has cohomological dimension `1`; in degrees `i = 0, 2` the unramified classes of
-degree `2` vanish already. -/
+Deviation from NSW, who state (7.2.15) for `A` unramified and finitely generated with `#tor(A)`
+prime to the residue characteristic (and add that the two groups are mutually orthogonal
+complements, for `i = 1`, and for `0 ≤ i ≤ 2` if `A` is finite): it is stated for every finite
+discrete `A`, with no such hypothesis, which only the orthogonal-complement half needs. The proof
+is NSW's, on finite layers: the classes come from a finite unramified layer, on which the pairing
+is the invariant of the finite-layer cup product, which factors through the units of the layer,
+cohomologically trivial for an unramified extension (NSW (7.1.2)(i)); the coefficient pairing
+`A' ⊗ A → F̄ˣ` takes values in roots of unity, all of which are units. It is proved in local-cft
+by the dependency-change proposal `upstream/local-cft/0004-unramified-annihilation` (a statement
+about local-cft's pairing, so it lives there, by rule 8); this anchored copy is deleted at the pin
+bump that adopts it. -/
 -- blueprint: def:pt-global-pairing
 theorem localTatePairingSha_unramified_eq_zero (A : TopRep ℤ (Field.absoluteGaloisGroup F))
     [Finite A] [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) (hi : i ≤ 2)
@@ -651,11 +656,8 @@ theorem localTatePairingSha_unramified_eq_zero (A : TopRep ℤ (Field.absoluteGa
         ((continuousInf (cartierDualSha F A) i
           (Field.absoluteGaloisGroup.inertiaSubgroup F)).hom x)
         ((continuousInf A (2 - i) (Field.absoluteGaloisGroup.inertiaSubgroup F)).hom y) = 0 :=
-  -- Not yet proved (task gcft-407, notes): the classes come from a finite unramified layer of
-  -- `G_F`, through local-cft's `continuousCohomologyShaIso`; on it CFT_clean's pairing is
-  -- `inv` of the finite-layer cup product (`TateCohomology.dualityPairing₁_reflection` and its
-  -- `i ≤ 0`, `i ≥ 2` twins), which factors through the units of the layer, cohomologically
-  -- trivial for an unramified extension (`LocalField.IsUnramified.tateTrivial_integerUnits`).
+  -- Proved in local-cft by the proposal `upstream/local-cft/0004-unramified-annihilation`
+  -- (task gcft-407, session 4); here a `sorry` until the pin bump that adopts it (rule 8 (d)).
   sorry
 
 end LocalField

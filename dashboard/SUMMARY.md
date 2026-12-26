@@ -68,6 +68,7 @@ Pinned revisions from `lake-manifest.json` (pins are operator-owned; the gate's 
 | localClassFieldTheory | `d74da79f3ff0` | 0 | 0 | 0 |
 | mathlib | `b87ed347d44f` | — | — | — |
 
-Open dependency-change proposals: 0
+Open dependency-change proposals: 1
+- `upstream/local-cft/0004-unramified-annihilation/`
 
 _Scanned 81 module(s)._

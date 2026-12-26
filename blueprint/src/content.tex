@@ -10654,22 +10654,25 @@ and a global field has finitely many archimedean places
 of Cartier duals commutes with inflation, which reduces the annihilation to a statement about
 local-cft's pairing over a nonarchimedean local field $F$, the annihilation half of NSW~(7.2.15). It
 holds in every degree and without NSW's hypotheses ($A$ unramified, $\#A$ prime to the residue
-characteristic), which only the exact-annihilator half needs: the cup product of two unramified
-classes is inflated from $H^2(G_F/I_F,\mu(F^{\mathrm{nr}}))=0$, as $G_F/I_F\cong\Zhat$ has
-cohomological dimension $1$.
+characteristic), which only the exact-annihilator half needs: the coefficient pairing
+$A'\otimes A\to\bar F^\times$ takes values in roots of unity, which are units, and the units of an
+unramified extension are cohomologically trivial (NSW~(7.1.2)(i)), the argument of NSW's proof, read
+on finite unramified layers; equivalently, the cup product of two unramified classes is inflated
+from $H^2(G_F/I_F,\mu(F^{\mathrm{nr}}))=0$, as $G_F/I_F\cong\Zhat$ has cohomological dimension
+$1$.
 
 \emph{Lean status (task gcft-407).} The pairing is realised, on finite discrete $A$ (the hypotheses
 of local-cft's pairing; the scaffold had pinned the pairing and its perfectness,
 Theorem~\ref{thm:pt-global-pairing-perfect}, for every topological $G_K$-module $A$, a type inhabited
 by $0$ which only a junk value could have filled, and both took these hypotheses at the review of task
 gcft-407): it is the sum pairing of the local pairings at all places. Its one remaining hole is the
-local annihilation statement over $F$, still a \texttt{sorry}. It needs the compatibility of
-local-cft's pairing, CFT\_clean's profinite cup product read through local-cft's comparison of
-continuous and profinite Tate cohomology, with inflation from $G_F/I_F$: the unramified classes come
-from a finite unramified layer, on which the pairing is the invariant of the finite-layer cup
-product, which factors through the units of the layer, cohomologically trivial for an unramified
-extension (local-cft). It is a local-cft candidate. Every other name of this node is axiom-clean; no
-\texttt{\textbackslash leanok} until the hole is filled.
+local annihilation statement over $F$, a statement about local-cft's pairing: it is proved in
+local-cft by the dependency-change proposal \texttt{upstream/local-cft/0004-unramified-annihilation}
+(NSW's proof on finite layers: the unramified classes come from a finite unramified layer, on which
+the pairing is the invariant of the finite-layer cup product, which factors through the units of the
+layer, cohomologically trivial for an unramified extension), and stays a \texttt{sorry} here until the
+pin bump that adopts it. Every other name of this node is axiom-clean; no
+\texttt{\textbackslash leanok} until the bump.
 \end{definition}
 
 \begin{theorem}[Perfectness of the global pairing]

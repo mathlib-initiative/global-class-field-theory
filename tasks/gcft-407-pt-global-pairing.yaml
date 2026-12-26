@@ -463,3 +463,114 @@ notes: |
   localClassFieldTheory=d74da79 mathlib=b87ed34); `blueprint_dag_check.py --lean` OK (2393 \leanok names
   resolve, 104 NEW to-prove names realised); PDF 133 pages (main 132), 0 undefined references, overfull
   multiset identical to main's (201).
+
+  WORKER SESSION 4 (gcft-407, 2026-12-26, on `5fc5174` = `main` @ `b5fab5d` + the third review's ledger
+  commit). Status stays OPEN, by the rule that governs this last step, not for lack of a proof: the one
+  remaining hole, `LocalField.localTatePairingSha_unramified_eq_zero` (NSW (7.2.15), annihilation half),
+  is PROVED — and, as the third review ruled for S111(c) ("rule 8 applies the day it is proved: an
+  `upstream/local-cft/` series carrying local-cft's own Part III entry + regenerated `dashboard/SUMMARY.md`,
+  NOT a proof living in this repo's `LocalField` namespace"), the proof is FILED as the local-cft proposal
+  `upstream/local-cft/0004-unramified-annihilation`, while the in-repo statement stays the anchored `sorry`
+  of `def:pt-global-pairing` with a pointer (rule 8 (d)). The task completes at the pin bump that adopts
+  the proposal (its README carries the adoption diff: delete the in-repo copies; census 10 -> 9 there,
+  `globalTatePairing` axiom-clean, `def:pt-global-pairing` `\leanok`). Census 10 -> 10 on the branch (net);
+  9 at the validation commit `967f28f`.
+
+  THE PROOF (NSW's proof of (7.2.15) — the cup product of two unramified classes factors through
+  `H²(Γ, Õˣ) = 0`, (7.1.2)(i) — read on the finite layers of `G'_F = Gal(Fˢᵉᵖ/F)` through which local-cft
+  defines the pairing; the review's route (B1)–(B3); the "cheaper" `cd Ẑ = 1` route was not taken: it needs a
+  cup product on Mathlib's continuous cohomology of `G_F ⧸ I_F`, which does not exist):
+  (B1) the unramified classes come from finite unramified layers: `I_F` is closed
+    (`Field.absoluteGaloisGroup.isClosed_inertiaSubgroup`), so `G_F ⧸ I_F` is profinite
+    (`QuotientGroup.totallyDisconnectedSpace_of_isClosed`, new, general) and `A^{I_F}` discrete
+    (`ContinuousCohomology.isDiscrete_toRep_relInvariants`); a class of `Hⁿ(G_F ⧸ I_F, A^{I_F})` is inflated
+    from a finite layer `W` (gcft-404's `exists_layer_continuousInf_eq_of_discreteTopology`), the two
+    inflations are one from `G_F ⧸ V`, `V ⊇ I_F` the preimage of `W` (`continuousInf_comp_continuousInf`,
+    `coeffInfInf`); local-cft's `continuousCohomologyShaIso` is a single `map` along
+    `absoluteGaloisGroupEquivGalSepGeneral` (`continuousCohomologyTransportDiscreteModel_hom_eq_map`, `rfl`)
+    then `tateProfiniteContinuousCohomologyIso`, so it carries the inflation from `G_F ⧸ V` to the inflation
+    from `G'_F ⧸ U`, `U = OpenNormalSubgroup.comap …` the image of `V`
+    (`continuousInf_comp_continuousCohomologyTransportDiscreteModel_hom`, `coeffInfTransport`; `map_comp` /
+    `map_congr`), which local-cft's comparison identifies with the coprojection `tateProfiniteι` of the layer
+    (`tateProfiniteι_comp_tateProfiniteContinuousCohomologyIso_hom`): `exists_continuousCohomologyShaIso_
+    continuousInf_eq`, and for the Cartier dual `exists_continuousCohomologyCartierDualShaIso_continuousInf_eq`
+    (`tateProfiniteMap_comp_ι`); `U ⊇ I'_F` is shrunk to the fixing subgroup of the unramified `F_m`
+    (`exists_le_fixedField_eq_unramifiedOfDegree`: `F_U ⊆ Fⁿʳ` is finite, hence in some `F_m`,
+    `exists_le_unramifiedOfDegree` through `IntermediateField.restrict`; `tateProfiniteι_hom_eq_of_le`, the
+    cocone condition); unramified by local-cft's `isUnramified_of_eq_unramifiedOfDegree`.
+  (B2) on such a layer CFT_clean's reflections (`dualityPairing_reflection`, `dualityPairing₁_reflection`,
+    `dualityPairing₂_reflection`) give the pairing as `invLayer` of the finite-layer cup product, which factors
+    through `(tateCohomologyFunctor d).map (fixedRepMap (A' ⊗ A) C φ U)` (`profiniteLayerCup_eq_map`; for
+    `i = 1` through `profiniteLayerCupPos`, for `i = 2` with the braided pairing).
+  (B3) that map is zero: `A' ⊗ A` is killed by `#A` (`Rep.tensor_nsmul_eq_zero_of_right` / `_left`), so its
+    values in `C^U = F_Uˣ` are roots of unity, which are units (`exists_integerUnitsRepIncl_eq_of_nsmul_eq_zero`
+    from local-cft's `exists_integerUnitsRepIncl_eq`); it factors through `integerUnitsRep F F_U` along
+    `quotientUnitsHom` (`integerUnitsRepHom`, `Rep.exists_comp_eq_of_injective`), Tate-trivial for `F_U / F`
+    unramified (`IsUnramified.tateTrivial_integerUnits`, `TateTrivial.of_iso_res` along
+    `normalAutEquivQuotient`, `TateCohomology.isZero_tateCohomology_of_tateTrivial`):
+    `tateCohomologyFunctor_map_eq_zero_of_isUnramified`, `profiniteLayerCup_eq_zero_of_isUnramified`,
+    `localTatePairing_eq_zero_of_isUnramified_of_{nonpos,two_le,eq_one}`, then the `I'_F ≤ U` forms
+    `localTatePairing_tateProfiniteι_eq_zero_of_{nonpos,two_le,eq_one}` (two layers to a common one for
+    `i = 1`), and the assembly by cases `i = 0, 1, 2` (`localTatePairingSha_apply`, `rfl`;
+    `eqToHom_tateProfiniteι` for the degree casts). No `change`/`convert`/`erw`/`set_option`; the one trap: a
+    `(U : Subgroup _)` with an underscore in `QuotientTopGroup.map` timed out instance search — write the group.
+
+  COMMITS. (1) `967f28f` — VALIDATION commit: the proof in-repo, new module
+  `GlobalClassFieldTheory/PoitouTate/UnramifiedAnnihilation.lean` (32 declarations, the theorem moved there
+  from `GlobalPairing.lean`, which imported it), wired into the aggregator; `def:pt-global-pairing`: 31 names
+  added to `\lean{}`, `\leanok` on the statement and a new `\leanok` proof environment (`\uses` the
+  `\leanok` nodes `def:pt-localization-map`, `def:tate-toolkit`, `def:local-ramification`,
+  `def:absolute-galois`, `def:units-layer-bridge`); census 10 -> 9. (2) the MOVE commit: the module deleted,
+  `GlobalPairing.lean` / the aggregator / the blueprint back to their session-3 text but for: the theorem's
+  docstring (the review's nit (4) fixed — NSW state the annihilation for every `i`, for `A` f.g. unramified
+  with `#tor(A)` prime to `p`; the orthogonal-complement clause is "for `i = 1`, and `0 ≤ i ≤ 2` if `A` is
+  finite"; plus the proof sketch and the pointer to the proposal), its in-body comment (the pointer), the
+  module docstring's paragraph on the finiteness, and the blueprint's "finiteness" (NSW's units route) and
+  "Lean status" paragraphs (proved upstream, pending the bump); `upstream/local-cft/0004-unramified-
+  annihilation/` added; `dashboard/upstream-suggestions.md`: S111 row + section addenda ((c) proved and filed),
+  S106 / S109 row addenda (carried verbatim by the series); census back to 10. OPERATOR OPTION: reverting the
+  move commit alone restores the in-repo proof (it passed the gate at `967f28f`), should the in-repo form be
+  preferred until the bump.
+
+  THE PROPOSAL `upstream/local-cft/0004-unramified-annihilation/` (`series.patch` = 2 commits against local-cft
+  `d74da79`, the pin): the feature commit — new `LocalClassFieldTheory/TateDuality/UnramifiedAnnihilation.lean`
+  (1023 lines; the 32 declarations above + S106's `inertiaSubgroup` / `mem_inertiaSubgroup_iff` /
+  `instNormalInertiaSubgroup` (+ `isClosed_inertiaSubgroup`) + S109(c)'s
+  `exists_layer_continuousInf_eq_of_discreteTopology`, verbatim, anchors renamed), the root import and docstring
+  list, blueprint nodes `def:inertia-subgroup-sha` and `thm:unramified-annihilation-sha` (`\leanok` statement +
+  proof), `dashboard/SUMMARY.md` (scanned modules 57 -> 58); and the ledger commit — local-cft `TechDebt.md`
+  §V.5 entry in the shape of its global-PR entries (Placement / Scope / proof / statement vs NSW / relation to
+  the global repo / Gate / Mirror / Debt). `README.md`: what (statements), why (`def:pt-global-pairing`'s last
+  `sorryAx`; the hypothesis-free form needed for function fields with `p ∣ #A`), statement-change policy
+  (additive), the ADOPTION diff (delete the in-repo copies of the theorem — `GlobalPairing.lean` —, of S106 —
+  `RestrictedProduct.lean` — and of S109(c) — `Localization.lean`; move the names to reused-upstream nodes, as a
+  `\leanok` node may not mix the two; then `def:pt-global-pairing` takes `\leanok`), verification and the
+  `upstream_check.sh` final block. S110(c) (the Cartier dual along a field extension) is not needed by the
+  series and travels separately.
+
+  CHECKS. In-repo at `967f28f`: `#print axioms` of the theorem, `globalTatePairing`, `globalTatePairing_apply`,
+  `eventually_localTatePairingPlace_eq_zero`, the finite-place lemma and the helpers: `[propext,
+  Classical.choice, Quot.sound]`; `#lint in` the new module 0 errors in 32, `GlobalPairing` 0 errors in 37;
+  0 lines > 100 characters; `blueprint_dag_check.py` static + `--lean` OK (252 nodes, 241 `\leanok`, 2461
+  `\leanok` names resolve axiom-clean). local-cft scratch (`d74da79` + the series): `LOCAL-CFT GATE PASS`
+  (10927 jobs, census 0 <= 0, `AXIOM SWEEP PASS — 2447 project decls, 0 sorryAx`, 2 own-module notices = the
+  base's deprecations), `#lint in` the module 0 errors in 36, `#print axioms` clean.
+
+  VALIDATION. Validation commit `967f28f` (in-repo proof): `lake build` green (11651 jobs; 7 anchored
+  `declaration uses sorry` notices); `python3 dashboard/generate.py` -> 9 sorries, strict 0;
+  `python3 scripts/sorry_census.py --set-baseline` -> 9; `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 9 <= 9, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4447 project decls /
+  7 use sorryAx, anchoring OK, naming OK, 0 own-module warnings, 0 strict sites, pins OK). Move commit
+  `a824d59` (the branch's state): `lake build` green (11649 jobs; 8 anchored notices = main's);
+  `python3 dashboard/generate.py` -> 10 sorries, strict 0, 1 open dependency-change proposal;
+  `python3 scripts/sorry_census.py --set-baseline` -> 10 (= main's); `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 10 <= 10, AXIOM SWEEP PASS 4353 project decls / 12 use sorryAx = main's,
+  0 own-module warnings, 0 strict sites, pins OK: cft=cf9c176 localClassFieldTheory=d74da79 mathlib=b87ed34);
+  `blueprint_dag_check.py` static OK (252 nodes, 240 `\leanok`, 11 to-prove = main's); PDF (latexmk, in /tmp)
+  133 pages, 0 undefined references, 201 overfull boxes (= main's). The proposal:
+  `bash scripts/upstream_check.sh local-cft upstream/local-cft/0004-unramified-annihilation` -> UPSTREAM CHECK
+  PASS (LOCAL-CFT GATE PASS on `d74da79` + the 2-commit series, 10927 jobs, AXIOM SWEEP PASS 2447 project decls
+  / 0 sorryAx; 2 own-module notices = the base's; STATEMENT-HEADERS CHANGED: 37 = the 36 `+` headers of the new
+  declarations + one docstring line beginning with the word `class`, no `-` line); the final block is in the
+  README. `main` did not move during the session (`git merge-base --is-ancestor main HEAD`: true; `main` @
+  `5fc5174`), so no sync merge.
