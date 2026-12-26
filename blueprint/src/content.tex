@@ -10511,7 +10511,23 @@ $H^0$, not NSW's $\Hhat^0$.)
 \begin{theorem}[Finiteness of the Tate--Shafarevich groups]
 \label{thm:pt-sha-finite}
 \lean{ContinuousCohomology.finite_tateShafarevich,
-  ContinuousCohomology.tateShafarevich_zero_eq_bot, ContinuousCohomology.map_zero_injective}
+  ContinuousCohomology.tateShafarevich_zero_eq_bot, ContinuousCohomology.map_zero_injective,
+  ContinuousCohomology.finite_tateShafarevich_one, IsGlobalField.le_of_forall_conj_map_mem,
+  IsGlobalField.Place.exists_conj_map_apply_eq_restrictGal,
+  IsGlobalField.Place.subsingleton_of_forall_restrictGal_eq_one,
+  Field.coe_absoluteGaloisGroupEquivGalSepGeneral_apply,
+  ContinuousCohomology.cocycleOneEval, ContinuousCohomology.cocycleOneEval_apply,
+  ContinuousCohomology.cocycleOneEval_mul, ContinuousCohomology.cocycleOneEval_injective,
+  ContinuousCohomology.cocycleOneEval_cocyclesMap, ContinuousCohomology.π_one_surjective,
+  ContinuousCohomology.exists_cocycleOneEval_eq_sub, ContinuousCohomology.cocycleOneEval_one,
+  ContinuousCohomology.cocycleOneEval_inv, ContinuousCohomology.cocycleOneEval_conj,
+  ContinuousCohomology.iCycles_one_apply_apply, ContinuousCohomology.oneCochainEval,
+  ContinuousCohomology.homogeneousCochains_one_apply_mul,
+  ContinuousCohomology.homogeneousCochains_zero_apply_mul,
+  ContinuousCohomology.homogeneousCochains_d_one_apply,
+  ContinuousCohomology.homogeneousCochains_d_zero_apply,
+  TopModuleCat.homologyπ_surjective, TopModuleCat.exists_toCycles_eq_of_homologyπ_eq_zero,
+  TopModuleCat.iCycles_injective}
 \uses{thm:pt-sha-eq-ker}
 For a finite discrete $G_K$-module $A$ (discrete topology, open stabilisers), $\mathrm{Sha}^i(K,A)$
 is finite for every $i$ (NSW~(8.6.3), (8.6.4) in degree $1$, (8.6.7) in degree $2$, (8.6.10)(ii)
@@ -10519,7 +10535,10 @@ in degrees $\ge3$). The proof below treats the degrees $0$, $1$, $2$ and $\ge3$ 
 $2$ is NSW's corollary of Theorem~\ref{thm:pt-sha-duality}, which itself uses this node.
 \end{theorem}
 \begin{proof}
-\uses{def:pt-restricted-product, thm:place-action-transitive}
+\uses{def:pt-restricted-product, thm:place-action-transitive, def:pt-localization-map,
+  def:place-action, def:local-extension, thm:decomposition-equiv-local-galois,
+  thm:local-factor-induced, thm:idele-norm-image, thm:finite-artin, thm:fixed-field-global,
+  def:absolute-galois}
 The statement gathers four theorems of NSW, one for each range of degrees.
 
 \emph{Degree $0$} (\texttt{tateShafarevich\_zero\_eq\_bot}, for every $A$). By
@@ -10528,14 +10547,34 @@ the inclusion $A^{G_K}\subseteq A^{G_{K_v}}$ (NSW~I~\S5), by the naturality of $
 a change of group (Definition~\ref{def:pt-restricted-product}). As $K$ has a place
 (Theorem~\ref{thm:place-action-transitive}), $\mathrm{Sha}^0(K,A)=0$.
 
-\emph{Degree $1$} (NSW~(8.6.3), (8.6.4)). Let $U\le G_K$ be open normal, acting trivially on $A$,
-with fixed field $F$. By inflation--restriction a class of $\mathrm{Sha}^1(K,A)$ is determined, up
-to the finite group $H^1(G_K/U,A)$, by its restriction, a homomorphism $U\to A$; this homomorphism
-vanishes on $U\cap D$ for every decomposition group $D$ of $G_K$, that is on every decomposition
-group of $G_F$. It therefore cuts out an abelian extension of $F$ in which every place splits
-completely, which is trivial by class field theory: for a cyclic subextension $M/F$ every id\`ele
-of $F$ is a local norm everywhere, so $\Nm C_M=C_F$, against
-Theorem~\ref{thm:first-inequality-corollaries} unless $M=F$.
+\emph{Degree $1$} (NSW~(8.6.3), (8.6.4), for $S$ the set of all places;
+\texttt{finite\_tateShafarevich\_one}). Let $U\le G_K$ be the kernel of the action, open normal
+as $A$ is finite with open stabilisers. A class of $H^1(G_K,A)$ is the class of a continuous
+crossed homomorphism $f\colon G_K\to A$ which determines it (\texttt{cocycleOneEval}: Mathlib's
+homogeneous $1$-cocycle $c$ satisfies $c(x)(y)=c(1)(y)-c(1)(x)$, and $f=c(1)$; NSW~I~\S2). For a
+class of $\mathrm{Sha}^1(K,A)$, $f$ is principal on every decomposition group
+$D_v=\operatorname{im}(G_{K_v}\to G_K)$, $f(\rho)=\rho a_v-a_v$, hence on its conjugates
+$h^{-1}D_vh$ (\texttt{cocycleOneEval\_conj}), and so vanishes on $U\cap h^{-1}D_vh$, where $U$ acts
+trivially. On $U$, $f$ is a homomorphism; let $N=U\cap\ker f$, open, with $U/N$ abelian. Pass to
+$\Gal(\Ksep/K)$ (local-cft's isomorphism with $G_K=\operatorname{Aut}(\bar K/K)$; in
+characteristic $p$ the fixed field of $U$ in $\bar K$ is not finite over $K$) and let $F$, $E$ be
+the fixed fields of $U$ and $N$: $E/F$ is finite Galois with $\Gal(E/F)\cong U/N$
+(Definition~\ref{def:absolute-galois}). Every element of a local Galois group $\Gal(E_w/F_w)$ acts
+on $E$ as an element $h^{-1}\rho h$ with $\rho\in D_v$, $v$ below $w$
+(\texttt{exists\_conj\_map\_apply\_eq\_restrictGal}: extend a $K_v$-embedding $\kappa\colon
+E_w\to\bar K_v$ along $E\subseteq\bar K$ to $\lambda\colon\bar K\to\bar K_v$; the embedding
+$\iota\colon\bar K\to\bar K_v$ defining $G_{K_v}\to G_K$
+(\texttt{exists\_ringHom\_map\_apply}, Definition~\ref{def:pt-localization-map}) has the same image,
+the algebraic closure of $K$ in $\bar K_v$, so $\lambda=\iota\circ h$ with $h\in G_K$; take $\rho$
+the image of an extension of $\kappa\tau\kappa^{-1}$ to $\bar K_v$). This element fixes $F$, so
+lies in $U$, hence in $N$, and acts trivially on $E$: every place of $F$ splits completely in $E$
+(Theorems~\ref{thm:decomposition-equiv-local-galois} and~\ref{thm:local-factor-induced}). By class
+field theory $E=F$ (\texttt{subsingleton\_of\_forall\_restrictGal\_eq\_one}): every id\`ele of $F$
+is then a norm from $E$ (Theorem~\ref{thm:idele-norm-image}), and
+$\Gal(E/F)\cong\Gal(E/F)^{\mathrm{ab}}\cong C_F/\Nm C_E=1$ (Theorem~\ref{thm:finite-artin}). So
+$U\le N$ (\texttt{le\_of\_forall\_conj\_map\_mem}): $f$ vanishes on $U$, hence factors through the
+finite set $G_K/U$, and $\mathrm{Sha}^1(K,A)$ injects into the finite set of maps $G_K/U\to A$. NSW
+assume $\#A\in\N(S)$; the argument uses no hypothesis on $\#A$.
 
 \emph{Degree $2$.} NSW obtain the finiteness of $\mathrm{Sha}^2(K,A)$ as the dual of the finite
 $\mathrm{Sha}^1(K,A')$ (Theorem~8.6.7, here Theorem~\ref{thm:pt-sha-duality}), for
@@ -10550,8 +10589,10 @@ $H^i(K_v,A)$ over the real places $v$ is an isomorphism (for function fields
 $\mathrm{scd}_pG_K=2$, NSW~(8.3.17), and (6.5.10)), so $\mathrm{Sha}^i(K,A)=0$; this theorem is
 not a node of this chapter.
 
-\emph{Lean status (task gcft-406): the statement was corrected at review.} Only degree $0$ is
-proved; \texttt{finite\_tateShafarevich} is still a \texttt{sorry}. The scaffold first stated it for
+\emph{Lean status (task gcft-406): the statement was corrected at review.} Degrees $0$ and $1$
+are proved (\texttt{tateShafarevich\_zero\_eq\_bot}, \texttt{finite\_tateShafarevich\_one}, task
+gcft-406, session~3); \texttt{finite\_tateShafarevich} is a case split on $i$ whose one remaining
+\texttt{sorry} is the degrees $i\ge2$. The scaffold first stated it for
 $A$ finite with open stabilisers, but without the discrete topology, and with that hypothesis it is
 false, as a \texttt{TopRep} may carry any group topology. For the indiscrete topology every
 cochain is continuous and the continuous cohomology is the abstract cohomology of $G_K$: for
@@ -10572,9 +10613,11 @@ $p$-primary part in characteristic $p$ vanishes, as $\mathrm{cd}_pG_K\le1$. The 
 replaced the scaffold's proof sketch in the statement, and its claim that the node is independent
 of the nine-term sequence, by the four-degree route above. Even corrected, the node cannot close
 in the present blueprint: degree $2$ needs Theorem~\ref{thm:pt-sha-duality}, which uses this
-node; a degree-$1$ node (NSW~(8.6.3), (8.6.4)) for Theorems~\ref{thm:pt-sha-duality}
-and~\ref{thm:pt-nine-term} to use instead of this one, and a node for NSW~(8.6.10)(ii), would
-remove the cycle.
+node, and degrees $\ge3$ need NSW~(8.6.10)(ii), which is not a node. A degree-$1$ node
+(NSW~(8.6.3), (8.6.4)) for Theorems~\ref{thm:pt-sha-duality} and~\ref{thm:pt-nine-term} to use
+instead of this one, and a node for NSW~(8.6.10)(ii), would remove the cycle; the degree-$1$
+node's proof is the one above, sorry-free (\texttt{finite\_tateShafarevich\_one} and its helpers,
+in the module \texttt{PoitouTate/ShaOneFinite.lean}).
 \end{proof}
 
 \section{The global pairing}

@@ -419,6 +419,8 @@ theorem exists_conj_map_apply_eq_restrictGal {F E : Type} [Field F] [Field E] [A
   have key (x : AlgebraicClosure K) : lam (DFunLike.coe (F := Gal(AlgebraicClosure K/K))
       (h⁻¹ * Field.absoluteGaloisGroup.map (algebraMap K v.completion) σ * h) x) = σ (lam x) := by
     rw [← hh, ← hh]
+    -- `h⁻¹ ρ h` acts as `x ↦ h⁻¹ (ρ (h x))`: the group law of `Field.absoluteGaloisGroup K`, a
+    -- definition, is composition of automorphisms
     change ι (hG (hG.symm (DFunLike.coe (F := Gal(AlgebraicClosure K/K))
       (Field.absoluteGaloisGroup.map (algebraMap K v.completion) σ) (hG x)))) = _
     rw [AlgEquiv.apply_symm_apply]
@@ -581,10 +583,12 @@ theorem le_of_forall_conj_map_mem {U N : Subgroup (Field.absoluteGaloisGroup K)}
       rw [AlgEquiv.commutes] at h1
       exact h1
     have hE := (hmemN ρ).2 (hdec _ h σ ((hmemU ρ).1 hF))
-    refine AlgEquiv.ext fun y => j.injective ?_
-    change j _ = j _
-    rw [← hρ, AlgEquiv.one_apply, hj, ← Field.coe_absoluteGaloisGroupEquivGalSepGeneral_apply,
-      (mem_fixedField_iff _ _).1 y.property _ hE]
+    refine AlgEquiv.ext fun y => ?_
+    have h1 : j (Place.restrictGal w (Place.over E w) τ y) = j y := by
+      rw [← hρ, hj, ← Field.coe_absoluteGaloisGroupEquivGalSepGeneral_apply,
+        (mem_fixedField_iff _ _).1 y.property _ hE]
+    rw [AlgEquiv.one_apply]
+    exact j.injective h1
   -- so `Gal(E/F)` is trivial (class field theory), and `U ≤ N`
   have := Place.subsingleton_of_forall_restrictGal_eq_one hcomm hloc
   intro u hu

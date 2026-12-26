@@ -29,10 +29,14 @@ and the Tate–Shafarevich groups are finite.
 
 ## Implementation notes
 
-`ContinuousCohomology.finite_tateShafarevich` is still a `sorry`; its statement was corrected at
-review (task gcft-406). The scaffold's pin lacked `[DiscreteTopology A]`: it took `A` finite with
-open stabilisers only, whereas NSW's `Ш^i` (8.6.2) is for discrete modules. Its carrier of `A`
-was also universe-polymorphic, whereas `ContinuousCohomology.localizationCochain` and
+`ContinuousCohomology.finite_tateShafarevich` is a case split on the degree: degrees `0` and `1`
+are proved (`ContinuousCohomology.tateShafarevich_zero_eq_bot`, and
+`ContinuousCohomology.finite_tateShafarevich_one` of the module
+`GlobalClassFieldTheory.PoitouTate.ShaOneFinite`), the degrees `≥ 2` are still a `sorry`. Its
+statement was corrected at review (task gcft-406). The scaffold's pin lacked
+`[DiscreteTopology A]`: it took `A` finite with open stabilisers only, whereas NSW's `Ш^i` (8.6.2)
+is for discrete modules. Its carrier of `A` was also universe-polymorphic, whereas
+`ContinuousCohomology.localizationCochain` and
 `ContinuousCohomology.tateShafarevich_eq_ker_localizationCochain` take `A` with carrier in `Type`.
 The corrected statement takes `A : TopRep.{0}`, finite, with the discrete topology and open
 stabilisers (`hA : ContinuousCohomology.IsDiscrete (TopRep.toRep A)`), the hypotheses of
@@ -48,10 +52,10 @@ statement is false.
 
 The statement gathers four theorems of NSW: in degree `0` it is `tateShafarevich_zero_eq_bot`; in
 degree `1` NSW (8.6.3), (8.6.4) (class field theory: an abelian extension in which every place
-splits completely is trivial); in degree `2` the Poitou–Tate duality (8.6.7),
-`Ш²(K, A) ≅ Ш¹(K, A')^∨` (for function fields, the `p`-primary part in characteristic `p`
-vanishes, `cd_p G_K ≤ 1` by (6.5.10)); in degrees `≥ 3` the vanishing of NSW (8.6.10)(ii) (with
-(8.3.17) for function fields).
+splits completely is trivial), `finite_tateShafarevich_one`; in degree `2` the Poitou–Tate
+duality (8.6.7), `Ш²(K, A) ≅ Ш¹(K, A')^∨` (for function fields, the `p`-primary part in
+characteristic `p` vanishes, `cd_p G_K ≤ 1` by (6.5.10)); in degrees `≥ 3` the vanishing of
+NSW (8.6.10)(ii) (with (8.3.17) for function fields).
 
 ## References
 
