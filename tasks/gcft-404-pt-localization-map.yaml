@@ -1,11 +1,14 @@
 schema_version: "1"
 id: gcft-404-pt-localization-map
 title: "Poitou–Tate: the localization map loc^i : H^i(G_K,A) → P^i(K,A)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-401-pt-scaffold
   - gcft-403-pt-restricted-product
+  - gcft-402-pt-unramified-subgroup
+  - gcft-114-global-valuation-subring-dvr
+  - gcft-115-finite-place-local-field
 summary: >
   Realise `ContinuousCohomology.localizationCochain`, the localization `loc^i : H^i(G_K,A) → P^i(K,A)`
   sending a global class to the tuple `(res_v x)_v` of its local restrictions — a continuous homomorphism
@@ -76,3 +79,204 @@ notes: |
 
   Pre-checkpoint 𝔾ₘ-template tier: landing this (with the rest of the tier) is the reporting checkpoint;
   the research-core tasks (405,406,408,411,412) come AFTER.
+
+  Session 1 (worker, 2026-12-26, CET) — status LEFT OPEN for review: the listed decl's pinned signature is
+  WRONG (protocol: stop, record the counterexample, leave the task open; the precedent of gcft-221, gcft-344,
+  gcft-413). The node's mathematics — NSW (8.6.1), every class of a discrete module is unramified at almost all
+  places — is PROVED sorry-free, and the corrected definition is verified against the build (below). Census
+  13 -> 13 on the branch (12 -> 12 on the tree merged with main @ 3b95bc7: nothing removed, nothing added; baseline
+  re-set to main's 12); strict debt 0 -> 0; no marker added or touched; 0 own-module warnings.
+
+  WRONG STATEMENT. `ContinuousCohomology.localizationCochain (A : TopRep ℤ (Field.absoluteGaloisGroup K)) (i : ℕ) :
+  continuousCohomology i A →+ restrictedLocalCohomology A i` quantifies over EVERY topological `G_K`-module `A`.
+  NSW defines the localization for discrete modules only: (8.6.1) "Let A ∈ Mod_S(G_S) [discrete G_S-modules,
+  finitely generated over ℤ] ... the homomorphism res^i : H^i(G_S, M) → ∏_{p∈S} H^i(k_p, M) maps H^i(G_S, M) into
+  P^i(G_S, M)" (its proof: x is inflated from a finite layer K|k, and is unramified at the p unramified in K L_A),
+  (8.6.2) "The homomorphisms λ^i : H^i(G_S, M) → P^i(G_S, M) ... are called the localization maps. We set
+  Ш^i(G_S, M) = ker(λ^i)". For a non-discrete A the localization does not land in P^i(K, A), so no definition of
+  `localizationCochain` with this type is the localization:
+  Counterexample (gcft-402's heads-up, made precise). K = ℚ, A = ∏_{n ∈ ℕ} ℤ/2ℤ with the product topology and the
+  trivial action (a `TopRep ℤ G_ℚ`: every σ acts by the identity). Then H^1(G_ℚ, A) = Hom_cont(G_ℚ, A) =
+  ∏_n Hom_cont(G_ℚ, ℤ/2ℤ). Let χ_n be the character of ℚ(√p_n), p_n the n-th odd prime, ramified at p_n, and
+  x = (χ_n)_n. At v = p_n the unramified subgroup (`unramifiedSubgroup`, gcft-402: the image of the inflation from
+  G_v ⧸ I_v with coefficients A^{I_v} = A) consists of the homomorphisms G_v → A killing I_v, and the n-th
+  component χ_n ∘ φ_v of res_v x does not (ℚ_{p_n}(√p_n) is ramified), so res_v x ∉ H^1_nr(ℚ_{p_n}, A) for every
+  n and (res_v x)_v lies in no restricted product. The obvious junk extensions are no way out: "the localization on
+  the subgroup of classes unramified almost everywhere, 0 elsewhere" is not additive, and a complement chosen by
+  `Classical.choice` is banned by the protocol. The same works for global function fields (Artin–Schreier
+  characters ramified at distinct places). Not machine-checked: quadratic characters ramified at infinitely many
+  given places are far from the current API (the argument is the three lines above).
+
+  Proposed fix (statement edit, for the reviewer to authorise; NOT applied, per protocol): add local-cft's
+  discreteness hypotheses `[DiscreteTopology A] (hA : ContinuousCohomology.IsDiscrete (TopRep.toRep A))` (the
+  discrete topology and open stabilisers — a `TopRep` only asks each σ to act continuously, so `DiscreteTopology A`
+  alone does not give open stabilisers; local-cft's `LocalField.localTatePairingSha` /
+  `localTatePairingSha_res_perfect` take exactly these two, so the downstream Poitou–Tate nodes need them anyway)
+  to `localizationCochain`, hence to the statements mentioning `localizationCochain A i`:
+  `tateShafarevich_eq_ker_localizationCochain` (gcft-405), `poitouTateRow` / `poitouTateRow_exact` (gcft-410 /
+  411), `poitouTate_brauer_i2` (gcft-414: its module `discreteModel (Field.absoluteGaloisGroup.sepUnitsRep K)`
+  satisfies both, by `inferInstance` and by `isDiscrete_res_continuousMulEquiv
+  (Field.absoluteGaloisGroupEquivGalSepGeneral K) (SeparableClosure.isDiscrete_unitsRep K)` — checked), and,
+  as their tasks need, the dual-side `globalTatePairing*` / `poitouTateDualityMap`. The corrected body, verified
+  against the built module on the merged tree (`/tmp/gcft404/Fix.lean`, `lake env lean`, primed names; all three
+  `#print axioms` [propext, Classical.choice, Quot.sound]):
+      def localizationCochain (A : TopRep ℤ (Field.absoluteGaloisGroup K)) [DiscreteTopology A]
+          (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) :
+          continuousCohomology i A →+ restrictedLocalCohomology A i where
+        toFun x := ⟨fun v => (map (Field.absoluteGaloisGroup.map (algebraMap K v.completion))
+          (𝟙 _) i).hom x, eventually_map_mem_unramifiedSubgroup A hA i x⟩
+        map_zero' := by
+          ext v
+          exact map_zero (map (Field.absoluteGaloisGroup.map (algebraMap K v.completion)) (𝟙 _) i).hom
+        map_add' x y := by
+          ext v
+          exact map_add (map (Field.absoluteGaloisGroup.map (algebraMap K v.completion)) (𝟙 _) i).hom
+            x y
+  With it, thm:pt-sha-eq-ker (gcft-405) is immediate (verified, axiom-clean):
+      theorem tateShafarevich_eq_ker_localizationCochain (A ...) [DiscreteTopology A]
+          (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) :
+          tateShafarevich (Place.completion (K := K)) A i = (localizationCochain A hA i).ker := by
+        ext x
+        rw [mem_tateShafarevich, AddMonoidHom.mem_ker]
+        constructor
+        · intro h
+          ext v
+          exact h v
+        · intro h v
+          exact congr($h v)
+  and the node's "continuous homomorphism" is `Continuous (localizationCochain A hA i)` by
+  `have := discreteTopology_continuousCohomology_of_discrete A i; continuous_of_discreteTopology` (verified,
+  axiom-clean; G_K compact by local-cft). After the authorisation the revision is: the signature edits, this body
+  (census −1), `\leanok` on def:pt-localization-map (statement + proof; all 11 names then axiom-clean), the
+  continuity lemma if wanted, and the Lean-status paragraph of the node replaced by the realisation.
+
+  DONE (sorry-free, axiom-clean [propext, Classical.choice, Quot.sound] by `#print axioms` ×10, `#lint in` the
+  module 0 errors in 12 declarations; each `-- blueprint: def:pt-localization-map`, NSW-cited, in the node's
+  `\lean{}`), in `GlobalClassFieldTheory/PoitouTate/Localization.lean` above `localizationCochain`:
+  * `ContinuousCohomology.eventually_map_mem_unramifiedSubgroup` — NSW (8.6.1) for any discrete A (discrete
+    topology + open stabilisers), all places: ∀ x ∈ H^i(G_K, A), ∀ᶠ v in cofinite, res_v x ∈ H^i_nr(K_v, A);
+    stated with exactly the restriction `map (Field.absoluteGaloisGroup.map (algebraMap K v.completion)) (𝟙 _) i`
+    of Mathlib's `tateShafarevich`. Assembled from:
+  * `ContinuousCohomology.exists_layer_continuousInf_eq_of_discreteTopology` — NSW (1.2.5) elementwise: every class
+    of a discrete `TopRep` over a profinite group is CFT_clean's `continuousInf X n U ξ_U` for an open normal U;
+    CFT_clean's `exists_layer_continuousInf_eq` (stated for `discreteModel`) transported along the identity
+    `X ≅ discreteModel (toRep X)` (both discrete) by `map_comp` + CFT_clean's `map_congr`;
+  * `ContinuousCohomology.coeffInfRes` (def, the coefficient inclusion X^M ↪ (X|_H)^N for φ : H →ₜ* G with
+    φ(N) ⊆ M; CFT_clean's `coeffInfl` for a change of group, built for a general ring k — at k = ℤ an
+    elaboration-time `TopRep.ofHom ⟨Submodule.subtypeL …⟩` picks `AddCommGroup.toIntModule` against the TopRep's own
+    `Module ℤ` field, so the map is stated generically) and `ContinuousCohomology.continuousInf_comp_map`
+    (inflation commutes with restriction: `continuousInf X n M ≫ map φ (𝟙 _) n = map (QuotientTopGroup.map N M φ h)
+    (coeffInfRes …) n ≫ continuousInf (res φ X) n N`);
+  * `ContinuousCohomology.map_continuousInf_mem_unramifiedSubgroup` — at a finite place where I_v maps into U, the
+    restriction of a class inflated from G_K ⧸ U is in `unramifiedSubgroup` (stated for `v : Place K` with
+    `hvw : v = .inl w`: an instance on `Place.completion (Sum.inl w)` is not found, `Place` being a def — the
+    obstacle `Foundations/AdeleRing.lean` documents);
+  * `IsGlobalField.FinitePlace.eventually_map_mem_of_mem_inertiaSubgroup` (for U open, I_v maps into U at almost
+    all finite v) from `IsGlobalField.FinitePlace.eventually_map_apply_eq_of_mem_inertiaSubgroup` (for y ∈ K̄
+    separable over K with minimal polynomial g and a g + b g' = 1: at the v where the coefficients of g, a, b lie in
+    v — all but finitely many, `FinitePlace.finite_setOf_notMem` — the image of y in K̄_v is a root of a monic
+    integral polynomial with separable reduction, hence in K_vⁿʳ, which I_v fixes,
+    `Field.absoluteGaloisGroup.mem_inertiaSubgroup_iff`);
+  * `LocalField.mem_maximalUnramified_of_aeval_eq_zero` — over a nonarchimedean local field F with separable
+    closure Ω, a root in Ω of a monic g ∈ 𝒪_F[X] with a g + b g' = 1 lies in local-cft's `maximalUnramified F Ω`:
+    the splitting field E is Galois; σ trivial on the residue field fixes each root r (σ r ≡ r and g'(r) is a
+    unit, Mathlib's `IsLocalRing.eq_of_eval_eq_zero_of_not_isUnit_sub`), so local-cft's `galResidueHom` is
+    injective, hence bijective (with `galResidueHom_surjective`), f = [E:F], `IsUnramified F E` and
+    E = F_{[E:F]} ≤ Fⁿʳ (`eq_unramifiedOfDegree`); the count is the one of the in-repo
+    `LocalField.isUnramified_of_galResidueHom_injective` (SecondInequality/Chevalley.lean), inlined to keep
+    PoitouTate free of the second-inequality chain;
+  * `Field.absoluteGaloisGroup.exists_ringHom_map_apply` (Mathlib's `map f` is restriction along the embedding
+    `IsAlgClosed.lift : K̄ → L̄` it chooses: `restrictNormal_commutes`; `map` has no API lemma — its `@[simps!]`
+    generates none) and `Field.absoluteGaloisGroup.exists_finset_isSeparable_of_isOpen` (an open subgroup of
+    Aut(K̄/K) contains the stabiliser of finitely many separable elements: Krull basis + q-th powers of a basis).
+  Imports added (private, proofs only): CFT_clean's `ContCohomology.JointSurjectivity` (already in the closure) and
+  `Mathlib.RingTheory.Henselian`. Module docstring rewritten (Main definitions / statements / On the way,
+  Implementation notes incl. the deviation, References: NSW (1.2.5), (7.2.14), VIII §5, (8.6.1), (8.6.2), Tags).
+  The pinned `localizationCochain` and `tateShafarevich_eq_ker_localizationCochain` are byte-identical.
+
+  Blueprint def:pt-localization-map: `\lean{}` += the 10 names; statement `\uses` unchanged; "(NSW (8.6.1),
+  (8.6.2).)" cited; NEW proof environment (no `\leanok`: `localizationCochain` stays sorried) with `\uses
+  {def:pt-unramified-subgroup, thm:global-valuation-subring-dvr, thm:finite-place-local-field, def:local-field,
+  def:local-ramification, def:place}` — the route of NSW (8.6.1) as formalised — and a "Lean status (task
+  gcft-404)" paragraph (the counterexample, the proposed correction). depends_on += the owners of the new edges
+  gcft-402, gcft-114, gcft-115 (all complete; def:local-field / def:local-ramification are upstream `\leanok`,
+  def:place owns no task). PDF on the merged tree: 131 pages, 0 undefined references, overfull-box multiset = main's
+  (204); `blueprint_dag_check.py --lean` OK (2380 `\leanok` names resolve, axiom-clean; the "ready for \leanok"
+  info line = main's three standing nodes).
+
+  Upstream suggestion S109 (`dashboard/upstream-suggestions.md`, index row + section; numbered S108 on the branch,
+  S109 since the merge with main @ 3b95bc7, where gcft-413 had taken S108): (a) the local lemma (local-cft
+  candidate, next to `eq_unramifiedOfDegree`), (b) the two `Field.absoluteGaloisGroup` lemmas (Mathlib), (c) the
+  discrete joint surjectivity and the inflation/restriction square (CFT_clean candidates). Nothing sorried on them,
+  so no `upstream/` series.
+
+  SYNC: merged main @ 3b95bc7 (gcft-413 revision + ledger) into the branch (merge commit after 1d950c3). One conflict,
+  `dashboard/upstream-suggestions.md` (both sides added an index row and a section after S107): main's S108 kept
+  verbatim, this branch's entry renumbered S109 (row, heading, numbering notes). Auto-merged: blueprint/src/content.tex
+  (disjoint nodes), GmTemplate.lean, TechDebt.md, tasks/gcft-413/414 (main only). dashboard/SUMMARY.md regenerated on
+  the merged tree = main's; `scripts/.sorry-baseline` re-set: 12 (= main's).
+
+  Validation on the merged tree: `lake build` green (11649 jobs; own-module output = the 10 `declaration uses
+  sorry` notices of the PoitouTate frontier, 0 warnings); `python3 dashboard/generate.py` (12 sorries, 0 strict);
+  `python3 scripts/sorry_census.py --set-baseline` 12; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
+  (census 12 <= 12, AXIOM SWEEP PASS 4258 decls / 10 sorryAx, own-module warnings 0, 0 strict, pins OK); on the
+  pre-merge branch tree likewise GATE PASS (census 13 <= 13, AXIOM SWEEP 4242 / 11 sorryAx).
+
+  Session 2 (worker, 2026-12-26, CET) — the revision after the review of b612dc8 (verdict request_changes on the
+  PINNED statement, not on the session-1 work; the NSW-faithful correction authorised by the reviewer, the gcft-413
+  precedent); status COMPLETE. Census 12 -> 11 (this task -1: `localizationCochain` realised); strict debt 0 -> 0,
+  soft 12 -> 12; no marker added or touched; `dashboard/annotations.json` unchanged; 0 own-module warnings.
+
+  APPLIED (the review's REQUIRED 1-7), in `GlobalClassFieldTheory/PoitouTate/Localization.lean`:
+  1. `localizationCochain (A : TopRep ℤ (Field.absoluteGaloisGroup K)) [DiscreteTopology A]
+     (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) : continuousCohomology i A →+ restrictedLocalCohomology A i`, with the
+     session-1 body (`toFun x := ⟨fun v => (map (Field.absoluteGaloisGroup.map (algebraMap K v.completion)) (𝟙 _)
+     i).hom x, eventually_map_mem_unramifiedSubgroup A hA i x⟩`; `map_zero'` / `map_add'` by `ext v` and `map_zero` /
+     `map_add`). Docstring: NSW (8.6.1)/(8.6.2); the two hypotheses and why both (a `TopRep` only asks each σ to act
+     continuously; open stabilisers give the finite-layer description NSW (1.2.5); the counterexample's trivial
+     action has open stabilisers); the deviation from NSW's `Mod_S(G_S)` (discrete, not finitely generated: not
+     needed for the localisation, and NSW's own `A' = Hom(A, 𝒪_S^×)` is not finitely generated in general).
+  2. `tateShafarevich_eq_ker_localizationCochain` (thm:pt-sha-eq-ker, gcft-405's): SIGNATURE ONLY, + `[DiscreteTopology
+     A] (hA : IsDiscrete (TopRep.toRep A))`, `(localizationCochain A hA i).ker`; body `sorry`; docstring "for a
+     discrete `G_K`-module".
+  3. NEW `continuous_localizationCochain (A) [DiscreteTopology A] (hA) (i) : Continuous (localizationCochain A hA i)`
+     by `have := discreteTopology_continuousCohomology_of_discrete A i; continuous_of_discreteTopology` (CFT_clean;
+     `G_K` compact), anchored `-- blueprint: def:pt-localization-map`, docstring citing the node's "continuous
+     homomorphism" (not stated in NSW (8.6.2)), in the node's `\lean{}`.
+  4. Module docstring: intro "a discrete `G_K`-module"; Main definitions (the realised def) and Main statements (+ the
+     continuity lemma); the Implementation-notes paragraph is now the RECORD of the correction, in the form of
+     gcft-413's record in GmTemplate.lean (the scaffold's generic-A statement, corrected at review in this task; the
+     counterexample A = ∏ ℤ/2ℤ as the reason; why both hypotheses; the deviation). The last sentence of
+     `eventually_map_mem_unramifiedSubgroup`'s docstring now points at the realised def.
+  5. Blueprint def:pt-localization-map: statement "For a discrete $G_K$-module $A$ (discrete topology, open
+     stabilisers), ..."; `\leanok` on the statement and on the proof; `\lean{}` 11 -> 12 names (+
+     continuous_localizationCochain; all 12 axiom-clean); the "Lean status (task gcft-404)" paragraph replaced by
+     "Lean realisation and correction (task gcft-404)" (the realisation, the correction, the counterexample, why both
+     hypotheses, the deviation). thm:pt-sha-eq-ker: statement "For a discrete $G_K$-module $A$ (discrete topology, open
+     stabilisers), ...", no `\leanok` (gcft-405's).
+  6. Bookkeeping: below.
+  7. `tasks/gcft-410-pt-row.yaml` notes paragraph: `poitouTateRow`'s `f` is `localizationCochain A hA i`, so
+     `poitouTateRow` / `poitouTateRow_exact` / `poitouTate_brauer_i2` must carry the two hypotheses; the 𝔾ₘ module
+     `discreteModel (sepUnitsRep K)` satisfies both (re-checked on this tree, and `localizationCochain (discreteModel
+     (sepUnitsRep K)) _ i` elaborates); those three declarations NOT changed (gcft-410/411/414's pins, the operator's
+     re-pin). Also (REQUIRED 2) `tasks/gcft-405-pt-sha-eq-ker.yaml` notes paragraph: signature moved with the pin,
+     the proof ready (re-verified against the realised def on this tree: primed copy, `lake env lean`, axiom-clean),
+     apply with `\leanok`.
+  Optional cosmetics left, as the review allows: (a) the `hvw : v = .inl w` indirection needs `Place` as an `abbrev`
+  (Foundations), not a local fix; (b) the residue-field count shared with `isUnramified_of_galResidueHom_injective`
+  belongs upstream (S109(a)).
+
+  Checks: `#print axioms` [propext, Classical.choice, Quot.sound] for `localizationCochain`,
+  `continuous_localizationCochain` and the ten session-1 declarations (`tateShafarevich_eq_ker_localizationCochain`
+  carries `sorryAx`: gcft-405's hole); `#lint in GlobalClassFieldTheory.PoitouTate.Localization` 0 errors in 13
+  declarations; 0 lines over 100 characters; `git diff --check` clean.
+
+  Validation on the branch tree (contains main @ 3b95bc7; main did not move during the session): `lake build` green
+  (11649 jobs; own-module output = the 9 `declaration uses sorry` notices of the PoitouTate frontier, 0 warnings);
+  `python3 dashboard/generate.py` (11 sorries in 5 files, 0 strict); `python3 scripts/sorry_census.py --set-baseline`
+  12 -> 11; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 11 <= 11, dashboard fresh, aggregator
+  OK, AXIOM SWEEP PASS 4262 decls / 9 sorryAx, anchoring OK, naming OK, own-module warnings 0, 0 strict, pins
+  cf9c176 / d74da79 / b87ed34); `python3 scripts/blueprint_dag_check.py` static and `--lean` OK (252 nodes, 239
+  `\leanok` (238 -> 239), 12 to-prove, all 2392 `\leanok` names resolve axiom-clean, critical-path depth 6 -> 5: the
+  artifact through thm:finite-place-local-field is gone with this node done); PDF (scratch latexmk of blueprint/src)
+  131 pages, 0 undefined references, overfull-box multiset = main's (204).

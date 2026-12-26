@@ -183,7 +183,8 @@ notes: |
     written `@localTatePairingSha v.completion _ inferInstance …`, because otherwise the field instance is
     unified from the type of `localRestriction A (.inl v)` — `Place.instFieldCompletion (.inl v)`, a
     match-defined instance — and `ValuativeRel`/`IsNonarchimedeanLocalField` for it are then not found.)
-  S109 filed in `dashboard/upstream-suggestions.md` ((a) sumPairing → Mathlib
+  S110 (filed as S109; renumbered at the session-2 merge of main @ 7da3385, where gcft-404 had taken
+  S109 / M90) in `dashboard/upstream-suggestions.md` ((a) sumPairing → Mathlib
   `Topology/Algebra/RestrictedProduct/Basic.lean`; (b) mapEmbedding → Mathlib
   `FieldTheory/AbsoluteGaloisGroup.lean`; (c) the Cartier comparison → local-cft
   `TateDuality/AbsoluteGaloisGroupDuality.lean`, to be cut with S108; nothing sorried on them, so no

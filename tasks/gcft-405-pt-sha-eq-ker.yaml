@@ -78,3 +78,20 @@ notes: |
   `-- blueprint: thm:pt-sha-eq-ker` anchor (census −1 target).
 
   Research core: deferred past the pre-checkpoint 𝔾ₘ tier.
+
+  gcft-404 revision (2026-12-26, CET): the SIGNATURE moved with the pin at gcft-404 (reviewer-authorised NSW
+  correction: the localisation exists for discrete modules only). The statement now reads
+  `tateShafarevich_eq_ker_localizationCochain (A : TopRep ℤ (Field.absoluteGaloisGroup K)) [DiscreteTopology A]
+  (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) : tateShafarevich (Place.completion (K := K)) A i =
+  (localizationCochain A hA i).ker`, and the statement text of thm:pt-sha-eq-ker carries the same hypotheses; the body
+  is still `sorry`, for this task. The proof is ready (in gcft-404's notes), checked against the realised
+  `localizationCochain` on the gcft-404 revision tree (`lake env lean`, primed name, `#print axioms` [propext,
+  Classical.choice, Quot.sound]); apply it and add `\leanok` to thm:pt-sha-eq-ker:
+      ext x
+      rw [mem_tateShafarevich, AddMonoidHom.mem_ker]
+      constructor
+      · intro h
+        ext v
+        exact h v
+      · intro h v
+        exact congr($h v)

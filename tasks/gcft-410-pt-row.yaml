@@ -80,3 +80,13 @@ notes: |
 
   Pre-checkpoint 𝔾ₘ-template tier: landing this (with the rest of the tier) is the reporting checkpoint;
   the research-core tasks (405,406,408,411,412) come AFTER.
+
+  gcft-404 revision (2026-12-26, CET): `localizationCochain` now takes `[DiscreteTopology A]
+  (hA : IsDiscrete (TopRep.toRep A))` (reviewer-authorised NSW correction: the localisation exists for discrete
+  modules only). `poitouTateRow`'s `f` is `localizationCochain A hA i`, so `poitouTateRow` / `poitouTateRow_exact` /
+  `poitouTate_brauer_i2` must carry `[DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A))`; the 𝔾ₘ module
+  `discreteModel (sepUnitsRep K)` satisfies both (`inferInstance`; `isDiscrete_res_continuousMulEquiv
+  (Field.absoluteGaloisGroupEquivGalSepGeneral K) (SeparableClosure.isDiscrete_unitsRep K)`; both checked, and
+  `localizationCochain (discreteModel (sepUnitsRep K)) _ i` elaborates). Those three declarations were NOT changed at
+  gcft-404: they are the pins of gcft-410 / gcft-411 / gcft-414, and their re-pin is the operator's (flagged in the
+  ledger).
