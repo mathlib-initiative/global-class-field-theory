@@ -199,3 +199,13 @@ notes: |
   scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 10 <= 10, dashboard fresh, aggregator OK, AXIOM
   SWEEP PASS 4308 project decls / 8 use sorryAx, anchoring OK, naming OK, own-module warnings 0, 0 strict
   sites, pins OK: cft=cf9c176 localClassFieldTheory=d74da79 mathlib=b87ed34).
+  SYNC: merged main @ 5fc5174 (gcft-407 session 3: globalTatePairing realised, S111, notes and ledger commits)
+  into the branch (merge commit after 33dcdbb): no conflict (auto-merged blueprint/src/content.tex — disjoint
+  nodes — and dashboard/upstream-suggestions.md — S111 / S110 addendum vs this branch's S107 addendum). On the
+  merged tree: `lake build` green (11649 jobs; own-module output = the anchored `declaration uses sorry`
+  notices only); `python3 dashboard/generate.py` (10 sorries, 0 strict; SUMMARY.md = main's);
+  `python3 scripts/sorry_census.py --set-baseline` -> 10 (= main's); `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 10 <= 10, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4355 project decls /
+  12 use sorryAx, anchoring OK, naming OK, own-module warnings 0, 0 strict sites, pins OK);
+  `blueprint_dag_check.py --lean` OK (2393 `\leanok` names axiom-clean, the 106 NEW names of to-prove nodes
+  realised in-repo); PDF 133 pages, 0 undefined references, overfull multiset = main's (201).
