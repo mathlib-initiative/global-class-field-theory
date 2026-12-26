@@ -659,3 +659,34 @@ notes: |
   dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4355 project decls / 12 use sorryAx = main's, anchoring OK, naming OK,
   0 own-module warnings, 8 anchored notices, 0 strict sites, pins OK: cft=cf9c176 localClassFieldTheory=d74da79
   mathlib=b87ed34); `blueprint_dag_check.py` static OK.
+
+  WORKER SESSION 6 (gcft-407, 2026-12-26, re-dispatched on `4761854` = `main` = the fifth review's ledger commit). Status
+  stays OPEN — BLOCKED ON THE OPERATOR'S PIN BUMP, nothing else (rule 8 (d); the fifth review approved session 5 and
+  found "Nothing is left for a worker before the bump"). Nothing has changed that a worker could act on: the pin is still
+  `localClassFieldTheory = d74da79` (`scripts/.dependency-pins`, `lake-manifest.json` and the package checkout agree), so
+  `LocalField.localTatePairingSha_unramified_eq_zero` stays the anchored `sorry` of `def:pt-global-pairing`; census 10.
+  No Lean, blueprint, proposal, baseline, dashboard or annotations change: this paragraph is the session's only edit.
+  RE-CHECKED (read-only; scratch `/tmp/gcft407s6/`): (1) `series.patch` still applies to local-cft `d74da79`
+  (`git apply --cached --check` against a temporary index of the pin: clean; the shared package checkout untouched,
+  status clean, HEAD `d74da79`); both commits are authored `Global CFT worker <worker@global-cft.invalid>`;
+  `upstream_check.sh` NOT re-run — the series and its base are byte-identical to the fifth review's PASS run.
+  (2) `adoption.diff` applies cleanly, no offset, to `main` @ `4761854`, whose `GlobalClassFieldTheory/` and
+  `blueprint/` trees are identical to those of `306db63`, the dry run's base (`main` has moved since only in
+  `TechDebt.md`, `dashboard/upstream-suggestions.md`, this task file and the proposal directory), so the dry-run figures
+  carry over unchanged (adopted tree: census 9 <= 9, AXIOM SWEEP 4345 / 7 sorryAx). (3) Forward check against the one
+  in-flight branch touching `chap:poitou-tate`, gcft-406 @ `97822f6` (its session 3: new `PoitouTate/ShaOneFinite.lean`,
+  `ShaDuality.lean`, `thm:pt-sha-finite`): `adoption.diff` applies to that tree too, with a 43-line offset in four
+  `content.tex` hunks and nothing else; the branch uses none of the five names the adoption deletes, and none of its new
+  declarations shares a name with the series' 36 (the root imports both after the bump, so a clash would break it).
+  So if gcft-406 lands first, `git apply` (offsets accepted) + the gate on the bumped tree suffices, as the fifth
+  review's item (1) says.
+  VALIDATION (this tree, `main` @ `4761854` + this paragraph): `lake build` green (11649 jobs, no-op; 8 anchored
+  `declaration uses sorry` notices = main's); `python3 dashboard/generate.py` -> 10 sorries, strict 0, 1 open proposal
+  (SUMMARY.md unchanged); `python3 scripts/sorry_census.py --set-baseline` -> 10 (unchanged); `bash
+  scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 10 <= 10, dashboard fresh, aggregator OK, AXIOM SWEEP PASS
+  4355 project decls / 12 use sorryAx = main's, anchoring OK, naming OK, 0 own-module warnings, 0 strict sites, pins OK:
+  cft=cf9c176 localClassFieldTheory=d74da79 mathlib=b87ed34); `python3 scripts/blueprint_dag_check.py` OK (252 nodes,
+  240 `\leanok`, 11 to-prove = main's).
+  WHAT REMAINS (operator, unchanged): the local-cft PR of `0004` (Edison's hold on `STATEMENT-HEADERS CHANGED: 36`, all
+  additive) -> the pin bump with `adoption.diff` + the README's steps 5–7; then `status: complete` (census 10 -> 9,
+  `globalTatePairing` axiom-clean, `def:pt-global-pairing` `\leanok`).
