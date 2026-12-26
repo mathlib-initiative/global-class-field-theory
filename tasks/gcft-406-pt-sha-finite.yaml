@@ -328,3 +328,14 @@ notes: |
   nodes all realised in-repo, was 106); `#lint in` ShaOneFinite 0 errors in 24, ShaDuality 0 errors in 4;
   PDF (latexmk in scratch copies, branch vs main): 134 pages (main 133), 0 undefined references, overfull-hbox
   multiset identical to main's (201; one Lean-status sentence re-worded to keep it so).
+  SYNC (session 3): `main` moved to 4761854 (gcft-407 session 5: the upstream/local-cft/0004 revision and its
+  adoption dry run, ledger) during the session; merged into the branch (merge commit after 8e7424d): ONE conflict,
+  `dashboard/upstream-suggestions.md` index rows (main's updated S111/S112 rows kept, this branch's S113 row
+  appended after them; the S113 section auto-merged at the end of the file). On the merged tree: `lake build` green
+  (11651 jobs; own-module output = the 8 anchored notices); `python3 dashboard/generate.py` (10 sorries, 0 strict,
+  1 open proposal; SUMMARY.md unchanged by the merge); `python3 scripts/sorry_census.py --set-baseline` -> 10;
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 10 <= 10, AXIOM SWEEP PASS 4386 / 12 sorryAx,
+  own-module warnings 0, 0 strict sites, pins OK). Note for the local-cft/0004 adoption (gcft-407): the new module
+  `PoitouTate/ShaOneFinite.lean` does not import `GlobalPairing` and uses none of the three names the adoption
+  deletes, so the adoption.diff applies unchanged; the dry run's AXIOM SWEEP totals grow by this branch's 31
+  declarations (24 + 7 auto-generated), sorryAx count unaffected.
