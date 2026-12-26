@@ -1,9 +1,11 @@
 # feat(TateDuality): unramified classes annihilate each other under local Tate duality (NSW (7.2.15))
 
 Proposal `upstream/local-cft/0004-unramified-annihilation`, filed by global-class-field-theory task
-`gcft-407-pt-global-pairing` (worker session 4, 2026-12-26), against local-cft `d74da79` (the pin).
-Two commits: the feature commit and the dependency's own ledger entry (`TechDebt.md` §V.5, the
-Poitou–Tate track log; `dashboard/SUMMARY.md` regenerated in the feature commit).
+`gcft-407-pt-global-pairing` (worker session 4, 2026-12-26; revised in session 5, see *Revision*
+below), against local-cft `d74da79` (the pin). Two commits: the feature commit and the dependency's
+own ledger entry (`TechDebt.md` §V.5, the Poitou–Tate track log; `dashboard/SUMMARY.md` regenerated
+in the feature commit). The directory also holds `adoption.diff`, the global repository's side of
+the pin bump, dry-run verified (see *Adoption*).
 
 ## What
 
@@ -46,7 +48,8 @@ proof. 36 declarations, all proved, axiom-clean `[propext, Classical.choice, Quo
   degree `0 ≤ i ≤ 2` and with no hypothesis on `A` beyond finiteness — and its 31 helpers:
   Mathlib-shaped (`QuotientGroup.totallyDisconnectedSpace_of_isClosed`, `OpenNormalSubgroup.comap`,
   `OpenNormalSubgroup.mem_comap`, `Rep.exists_comp_eq_of_injective`,
-  `Rep.tensor_nsmul_eq_zero_of_right`, `Rep.tensor_nsmul_eq_zero_of_left`), CFT_clean-shaped
+  `Rep.tensor_nsmul_eq_zero_of_right`, `Rep.tensor_nsmul_eq_zero_of_left`; the three `Rep`
+  lemmas over any commutative ring `k`, with `k` and `G` in arbitrary universes), CFT_clean-shaped
   (`ContinuousCohomology.isDiscrete_toRep_relInvariants`, `coeffInfInf`,
   `continuousInf_comp_continuousInf`, `exists_layer_continuousInf_eq_of_discreteTopology`,
   `tateProfiniteι_hom_eq_of_le`, `eqToHom_tateProfiniteι`), on local-cft's transport
@@ -96,66 +99,142 @@ residue characteristic) applies at no place, while the sum must be finite at eve
 
 Additive: one new file, the root import and its docstring list, two blueprint nodes, one
 `SUMMARY.md` line (scanned modules 57 → 58), one ledger entry. No existing statement changes: the
-statement-change detector's 37 lines are the 36 `+` headers of the new declarations and one
-docstring line of the new file that begins with the word `class` (a false positive of its
-keyword match); it lists no `-` line. The two own-module notices are the base's
+statement-change detector lists exactly the 36 `+` headers of the new declarations
+(`STATEMENT-HEADERS CHANGED: 36`) and no `-` line. The two own-module notices are the base's
 `Ideal.ramificationIdx'` deprecations in `Foundations/Basic.lean`.
+
+## Revision (gcft-407 worker session 5)
+
+The cut-time cosmetics of the fourth global review, applied to the feature commit (a code diff of
+the module against the reviewed series: 7 lines; no proof, no other declaration and no other file
+changed): the `Rep` section is universe-polymorphic, `variable {k G : Type*} [CommRing k] [Group G]`
+(it read `{k G : Type}`), and `Rep.tensor_nsmul_eq_zero_of_right` / `_of_left` are stated for
+`A B : Rep k G` over any commutative ring `k` (they read `Rep ℤ G`; the module applies them at
+`k = ℤ` unchanged); and the docstrings of `exists_continuousCohomologyShaIso_continuousInf_eq` and
+`exists_continuousCohomologyCartierDualShaIso_continuousInf_eq` say that the comparison sends the
+inflation of `x` to "the image of" (it read "the class of") a finite-layer class, so that no
+docstring line begins with the keyword `class`: the statement-change detector's count is now the
+number of new declarations, 36 (it was 37 with that false positive). The ledger commit says so
+(`STATEMENT-HEADERS CHANGED: 36`; the `Rep` lemmas' generality). The theorem, the inertia subgroup and
+the joint surjectivity are byte-identical to the reviewed series, so the global side's kernel-level
+statement comparison of the fourth review stands; the module is still 1023 lines, `#lint` 0 errors
+in 36 declarations, and `dashboard/SUMMARY.md` is unchanged.
 
 ## Adoption in global-class-field-theory at the pin bump
 
-Same-named declarations cannot be imported together; at the bump global-class-field-theory deletes
-its copies (identical statements; the proofs here are the global ones, copied verbatim, anchors
-renamed):
+Same-named declarations cannot be imported together, so the bump and the adoption land together;
+global-class-field-theory deletes its copies (identical statements; the proofs here are the global
+ones, copied verbatim, anchors renamed). The Lean and blueprint side is `adoption.diff` (this
+directory; `git apply` on the global tree, clean on `main` @ `21f3693`):
 
 1. `GlobalClassFieldTheory/PoitouTate/GlobalPairing.lean`: delete the sorried
    `LocalField.localTatePairingSha_unramified_eq_zero` (its `namespace LocalField … end LocalField`
    block); `localTatePairingFinitePlace_eq_zero_of_mem_unramifiedSubgroup` then resolves to
    local-cft's theorem unchanged (same binders, called as `@…unramified_eq_zero v.completion _
-   inferInstance …`). Census −1; `globalTatePairing`, `globalTatePairing_apply`,
-   `eventually_localTatePairingPlace_eq_zero` and the finite-place lemma become axiom-clean.
+   inferInstance …`); module docstring: the theorem is local-cft's.
 2. `GlobalClassFieldTheory/PoitouTate/RestrictedProduct.lean`: delete
    `Field.absoluteGaloisGroup.inertiaSubgroup`, `mem_inertiaSubgroup_iff`,
-   `instNormalInertiaSubgroup` (global suggestion S106 — this series is its carrier).
+   `instNormalInertiaSubgroup` (global suggestion S106 — this series is its carrier), and replace
+   the imports of `LocalClassFieldTheory.TateDuality.AbsoluteGaloisGroupDuality` and
+   `LocalClassFieldTheory.Unramified.MaximalUnramified` by
+   `public import LocalClassFieldTheory.TateDuality.UnramifiedAnnihilation` (which imports both
+   publicly). The import is REQUIRED — the session-4 list of steps missed it, the dry run found it:
+   without it the module fails with `Unknown constant Field.absoluteGaloisGroup.inertiaSubgroup`, as
+   the global modules import named local-cft modules, not the root; `Localization.lean` and
+   `GlobalPairing.lean` see the new module through this public import.
 3. `GlobalClassFieldTheory/PoitouTate/Localization.lean`: delete
    `ContinuousCohomology.exists_layer_continuousInf_eq_of_discreteTopology` (its `section Discrete`;
-   global suggestion S109(c)).
-4. Blueprint (`blueprint/src/content.tex`; a `\leanok` node may not mix upstream and in-repo
-   names): move the three inertia names out of `def:pt-unramified-subgroup`'s `\lean{}`,
-   `exists_layer_continuousInf_eq_of_discreteTopology` out of `def:pt-localization-map`'s, and
-   `localTatePairingSha_unramified_eq_zero` out of `def:pt-global-pairing`'s, into reused-upstream
-   `\leanok` nodes mirroring `def:inertia-subgroup-sha` / `thm:unramified-annihilation-sha`, with
-   `\uses` edges from the three global nodes; then `def:pt-global-pairing` takes `\leanok`.
-5. `dashboard/upstream-suggestions.md`: S106, S109(c) and S111(c) adopted.
+   global suggestion S109(c)) and the private import of CFT_clean's `JointSurjectivity`, which only
+   its proof used; module docstring and one lemma docstring: the lemma is local-cft's.
+4. Blueprint (`blueprint/src/content.tex`; a `\leanok` node may not mix upstream and in-repo names,
+   and no NEW name may exist upstream): the five names leave `def:pt-unramified-subgroup`,
+   `def:pt-localization-map` and `def:pt-global-pairing` for three reused-upstream `\leanok` nodes,
+   `def:pt-inertia-subgroup` (the inertia subgroup, its two lemmas and `isClosed_inertiaSubgroup`),
+   `thm:pt-layer-inflation` (the joint surjectivity) and `thm:pt-unramified-annihilation` (the
+   theorem), in a new last section of `chap:poitou-tate`, "Inputs from local class field theory" —
+   at the end of the chapter so that no existing node is renumbered (inserted before their users, they
+   would renumber `def:pt-row` 14.9 → 14.12, and its first line then overflows by 3.8pt) —, with
+   `\uses` edges from the three global nodes (statement of `def:pt-unramified-subgroup`, proofs of
+   `def:pt-localization-map` and `def:pt-global-pairing`); `def:pt-global-pairing` takes `\leanok`
+   on its statement and a new `\leanok` proof environment (the finiteness argument), and its
+   "Lean status" paragraph says the pairing is axiom-clean.
+
+Then the bookkeeping, by hand:
+
+5. `python3 scripts/sorry_census.py --set-baseline` (10 → 9: the deleted theorem's one anchored
+   `sorry`), delete this directory `upstream/local-cft/0004-unramified-annihilation/` (the dashboard
+   counts every directory under `upstream/<pkg>/` as an open proposal: 1 → 0), `python3
+   dashboard/generate.py`;
+6. `dashboard/upstream-suggestions.md`: S106, S109(c) and S111(c) adopted (local-cft PR, pin);
+7. `tasks/gcft-407-pt-global-pairing.yaml`: `status: complete` — every declaration of the task is
+   then axiom-clean (`globalTatePairing`, `globalTatePairing_apply`,
+   `eventually_localTatePairingPlace_eq_zero`,
+   `localTatePairingFinitePlace_eq_zero_of_mem_unramifiedSubgroup`).
+
+**Dry run (gcft-407 worker session 5, 2026-12-26).** A scratch clone of the global repository at
+`main` @ `21f3693`, whose `.lake/packages/localClassFieldTheory` was a scratch of local-cft at
+`d74da79` with this series applied (head `c3e1883`, the module built there: 10 s) and whose other
+packages were the shared closure's (every manifest revision checked against its checkout before any
+`lake` run), with `lake-manifest.json` and `scripts/.dependency-pins` of the scratch set to that head
+(simulating the bump), the global prebuilt build copied, and steps 1–5 applied (`adoption.diff` =
+the scratch's adoption commit): `lake build` green (11651 jobs; only `PoitouTate/RestrictedProduct`,
+`Localization`, `GlobalPairing`, `ExactSequence`, `ShaDuality`, `GmTemplate` and the root rebuilt, in
+24 s; 7 anchored `declaration uses sorry` notices, was 8; no other own-module warning);
+`#print axioms` `[propext, Classical.choice, Quot.sound]` for `ContinuousCohomology.globalTatePairing`,
+`globalTatePairing_apply`, `eventually_localTatePairingPlace_eq_zero`,
+`localTatePairingFinitePlace_eq_zero_of_mem_unramifiedSubgroup` and local-cft's
+`LocalField.localTatePairingSha_unramified_eq_zero` (`globalTatePairing_perfect`: its own `sorryAx`,
+task gcft-408); `bash scripts/global-cft-gate.sh` → `GLOBAL-CFT GATE PASS` (census 9 ≤ 9, dashboard
+fresh — 0 open proposals —, aggregator OK, `AXIOM SWEEP PASS — 4343 project decls scanned, 7 use
+sorryAx` (`main`: 4353 / 12), anchoring OK, naming OK, 0 own-module warnings, 0 strict sites, pins OK
+for the simulated pin); `python3 scripts/blueprint_dag_check.py --lean` → OK (255 nodes, 244
+`\leanok` = 49 reused upstream + 195 proved in-repo, 10 to-prove; all 2431 `\leanok` names resolve,
+372 upstream, 2059 in-repo axiom-clean; critical-path depth 4); the blueprint PDF (`latexmk`, in a
+scratch) 133 pages, 0 undefined references, 201 overfull boxes, the same multiset as `main`'s.
+`adoption.diff` applies cleanly (`git apply --check`) to `main` @ `21f3693`. If `main` moves in the
+three modules or the chapter before the bump, re-run the dry run (or `git apply --3way` and re-check):
+the hunks are docstrings, deletions and the import line. The real bump moves the pin to local-cft's
+merge commit of this PR, which may carry other changes than this series: run the global gate on the
+bumped tree before pushing it.
 
 ## Verification
 
 Developed in a scratch clone of local-cft at `d74da79` (the global repo's shared closure, siblings
 symlinked, prebuilt build copied). The local-cft gate's axiom sweep (`collectAxioms` per declaration,
-2447 declarations) takes about 40 minutes on this box. On the feature commit: `bash scripts/local-cft-gate.sh` →
-`LOCAL-CFT GATE PASS` (build green, 10927 jobs; census 0 ≤ 0; dashboard fresh; aggregator OK;
-`AXIOM SWEEP PASS — 2447 project decls scanned, 0 use sorryAx`; anchoring OK; naming OK; 2
-own-module notices, the base's `Ideal.ramificationIdx'` deprecations); `#lint in
-LocalClassFieldTheory.TateDuality.UnramifiedAnnihilation`: 0 errors in 36 declarations. The same
-proof was first built and gated in global-class-field-theory (commit `967f28f` of the gcft-407 branch:
-`GLOBAL-CFT GATE PASS`, census 10 → 9,
-`globalTatePairing` axiom-clean) before being moved here.
+2447 declarations) takes about 35 minutes on this box. On the feature commit: `bash
+scripts/local-cft-gate.sh` → `LOCAL-CFT GATE PASS` (build green, 10927 jobs; census 0 ≤ 0; dashboard
+fresh; aggregator OK; `AXIOM SWEEP PASS — 2447 project decls scanned, 0 use sorryAx`; anchoring OK;
+naming OK; 2 own-module notices, the base's `Ideal.ramificationIdx'` deprecations); `#lint in
+LocalClassFieldTheory.TateDuality.UnramifiedAnnihilation`: 0 errors in 36 declarations (re-run on the
+session-5 revision, with `#print axioms` `[propext, Classical.choice, Quot.sound]` for the theorem
+and the three `Rep` lemmas). The same proof was first built and gated in global-class-field-theory
+(commit `967f28f` of the gcft-407 branch: `GLOBAL-CFT GATE PASS`, census 10 → 9,
+`globalTatePairing` axiom-clean) before being moved here; the adoption is dry-run verified (see
+*Adoption*).
 
-`bash scripts/upstream_check.sh local-cft upstream/local-cft/0004-unramified-annihilation`
-(final block):
+`bash scripts/upstream_check.sh local-cft upstream/local-cft/0004-unramified-annihilation` on the
+session-5 revision (final block; the session-4 run on the first version also passed, with
+`STATEMENT-HEADERS CHANGED: 37`, the docstring false positive included):
 
 ```
 === (gate) statement-change detector (d74da79..HEAD, *.lean) ===
 +theorem totallyDisconnectedSpace_of_isClosed (N : Subgroup G) [N.Normal]
-… (36 `+` header lines of the new declarations, and one docstring line of
-   `exists_continuousCohomologyCartierDualShaIso_continuousInf_eq` that begins with the word
-   `class`; no `-` line)
-STATEMENT-HEADERS CHANGED: 37
++def comap (f : G →* N) (hf : Continuous f) (H : OpenNormalSubgroup N) : OpenNormalSubgroup G where
+… (the 36 `+` header lines of the new declarations, ending with)
++theorem localTatePairingSha_unramified_eq_zero (A : TopRep ℤ (Field.absoluteGaloisGroup F))
+STATEMENT-HEADERS CHANGED: 36
 
 UPSTREAM CHECK localClassFieldTheory upstream/local-cft/0004-unramified-annihilation: PASS
   gate              : PASS (local-cft-gate.sh: LOCAL-CFT GATE PASS)
   warnings (own)    : 2 (LocalClassFieldTheory/ linter notices; tracked debt, not a failure)
-  STATEMENT-HEADERS CHANGED: 37
+  STATEMENT-HEADERS CHANGED: 36
   patch           : 2 commit(s), 5 file(s), base d74da79f3ff0
   scratch         : deleted (KEEP_SCRATCH=1 keeps it; the evidence is in the logs dir below)
-  logs            : /tmp/global-cft/scratch/upstream-localClassFieldTheory-1699989-0004-unramified-annihilation.logs
+  logs            : /tmp/global-cft/scratch/upstream-localClassFieldTheory-2024462-0004-unramified-annihilation.logs
 ```
+
+(Inside the gate: build green, 10927 jobs,
+`Built LocalClassFieldTheory.TateDuality.UnramifiedAnnihilation (10s)`; census 0 ≤ 0; dashboard
+fresh, 58 modules; aggregator OK; `AXIOM SWEEP PASS — 2447 project decls scanned, 0 use sorryAx`;
+anchoring OK; naming OK; the two own-module notices are the base's deprecations in
+`Foundations/Basic.lean`.)

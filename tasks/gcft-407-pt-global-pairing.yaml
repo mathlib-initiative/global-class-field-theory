@@ -574,3 +574,73 @@ notes: |
   declarations + one docstring line beginning with the word `class`, no `-` line); the final block is in the
   README. `main` did not move during the session (`git merge-base --is-ancestor main HEAD`: true; `main` @
   `5fc5174`), so no sync merge.
+
+  WORKER SESSION 5 (gcft-407, 2026-12-26, on `21f3693` = `main` = the fourth review's ledger commit). Status stays
+  OPEN — BLOCKED ON THE OPERATOR'S PIN BUMP, nothing else: the fourth review approved session 4 and ruled that the task
+  completes at the bump adopting `upstream/local-cft/0004-unramified-annihilation` (rule 8 (d)); the pin is still
+  `localClassFieldTheory = d74da79`, so `LocalField.localTatePairingSha_unramified_eq_zero` stays the anchored `sorry` of
+  `def:pt-global-pairing` and the census stays 10 (no in-repo Lean change this session). This session did the two
+  actionable items the fourth review left on the proposal, so that the bump is mechanical:
+  (1) THE SERIES REVISED (cut-time cosmetics of the review, "Where the difficulty lies" (3)): in the feature commit, the
+    `Rep` section `variable {k G : Type*} [CommRing k] [Group G]` (was `{k G : Type}`), `Rep.tensor_nsmul_eq_zero_of_left` /
+    `_of_right` stated for `Rep k G` over any commutative ring (were `Rep ℤ G`; applied at `k = ℤ` unchanged), and the
+    two sibling docstrings of `exists_continuousCohomologyShaIso_continuousInf_eq` /
+    `exists_continuousCohomologyCartierDualShaIso_continuousInf_eq` say "the image of a finite-layer class" (was "the class
+    of"), so that no docstring line begins with the keyword `class`; in the ledger commit (local-cft `TechDebt.md` §V.5)
+    the detector sentence now says `STATEMENT-HEADERS CHANGED: 36` and the `Rep` lemmas' generality is recorded. 7-line
+    code diff of the module (1023 lines still), no proof touched; the theorem, the inertia subgroup and the joint
+    surjectivity byte-identical to the reviewed series (so the review's `pp.all` comparison stands); local-cft's
+    `dashboard/SUMMARY.md` unchanged. Checks in a local-cft scratch (`d74da79` + the series): build green (module 10 s),
+    `#lint in` the module 0 errors in 36 declarations, `#print axioms` clean for the theorem and the three `Rep` lemmas.
+    `bash scripts/upstream_check.sh local-cft upstream/local-cft/0004-unramified-annihilation` -> UPSTREAM CHECK PASS
+    (LOCAL-CFT GATE PASS: 10927 jobs, census 0 <= 0, dashboard fresh 58 modules, AXIOM SWEEP PASS 2447 decls / 0 sorryAx,
+    anchoring OK, naming OK; own-module notices 2 = the base's deprecations; STATEMENT-HEADERS CHANGED: 36 = the 36 `+`
+    headers of the new declarations, no `-` line, the false positive gone; logs
+    `/tmp/global-cft/scratch/upstream-localClassFieldTheory-2024462-0004-unramified-annihilation.logs`). Re-authoring the
+    commits (scratch identity) stays for the cut.
+  (2) THE ADOPTION DRY RUN ON A BUMPED TREE (the review's operator item (1): "the adoption was NOT dry-run against a bumped
+    tree"), done as the earlier 0001/0002 workers did: a scratch clone of this repo at `21f3693` whose
+    `.lake/packages/localClassFieldTheory` is the local-cft scratch (head `c3e1883`), every other package the shared
+    closure's (each manifest rev checked against its checkout BEFORE any lake run, so lake never fetches into the shared
+    substrate), the scratch's `lake-manifest.json` / `scripts/.dependency-pins` moved to `c3e1883` (simulated bump; the
+    real pin files untouched), the prebuilt build copied. FINDING: the README's five steps were incomplete —
+    `PoitouTate/RestrictedProduct.lean` imports NAMED local-cft modules, not the root, so after deleting the in-repo
+    inertia subgroup it must `public import LocalClassFieldTheory.TateDuality.UnramifiedAnnihilation` (in place of
+    `AbsoluteGaloisGroupDuality` and `MaximalUnramified`, which the new module imports publicly); without it: `Unknown
+    constant Field.absoluteGaloisGroup.inertiaSubgroup` (checked). The adoption is now a file,
+    `upstream/local-cft/0004-unramified-annihilation/adoption.diff` (precedent: `cft/0002`'s), Lean + blueprint:
+    GlobalPairing — the sorried theorem's block deleted, module docstring (the theorem is local-cft's); RestrictedProduct —
+    the S106 trio deleted, the import, docstring; Localization — S109(c)'s `section Discrete` deleted and the private
+    `import CFT…ContCohomology.JointSurjectivity` (only its proof used it) dropped, docstrings; blueprint — the five names
+    out of `def:pt-unramified-subgroup` / `def:pt-localization-map` / `def:pt-global-pairing` into three reused-upstream
+    `\leanok` nodes `def:pt-inertia-subgroup` (+ `isClosed_inertiaSubgroup`), `thm:pt-layer-inflation`,
+    `thm:pt-unramified-annihilation`, in a new LAST section of `chap:poitou-tate` ("Inputs from local class field theory";
+    at the end so that no existing node renumbers: inserted before their users they push `def:pt-row` 14.9 -> 14.12, whose
+    first line then overflows by 3.8pt — measured), `\uses` edges from the three nodes, `def:pt-global-pairing` `\leanok`
+    + a `\leanok` proof environment (the finiteness argument) and its "Lean status" paragraph rewritten. The README's
+    Adoption section lists the seven steps (the diff = steps 1–4; census/dashboard/dir removal, upstream-suggestions,
+    this task's `status: complete` by hand) and the dry-run record. DRY-RUN RESULTS on the bumped scratch: `lake build`
+    green (11651 jobs, only the six PoitouTate modules and the root rebuilt, 24 s; 7 anchored `declaration uses sorry`
+    notices, was 8; no other own-module warning); `#print axioms` [propext, Classical.choice, Quot.sound] for
+    `globalTatePairing`, `globalTatePairing_apply`, `eventually_localTatePairingPlace_eq_zero`,
+    `localTatePairingFinitePlace_eq_zero_of_mem_unramifiedSubgroup` and local-cft's theorem (`globalTatePairing_perfect`:
+    its own sorryAx, gcft-408's); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 9 <= 9, dashboard
+    fresh with 0 open proposals, aggregator OK, AXIOM SWEEP PASS 4343 project decls / 7 use sorryAx (main: 4353 / 12),
+    anchoring OK, naming OK, 0 own-module warnings, 0 strict sites, pins OK for the simulated pin);
+    `blueprint_dag_check.py --lean` OK (255 nodes, 244 `\leanok` = 49 reused upstream + 195 proved in-repo, 10 to-prove,
+    all 2431 `\leanok` names resolve, critical-path depth 4); blueprint PDF (latexmk, scratch) 133 pages, 0 undefined
+    references, 201 overfull boxes = main's multiset. `git apply --check adoption.diff` clean on `main` @ `21f3693`.
+  Bookkeeping: README revised (header, What, Statement-change policy (36), a new "Revision" section, Adoption rewritten,
+  Verification with the new final block, a note that the real bump is to local-cft's merge commit — re-run the gate on
+  the bumped tree); `dashboard/upstream-suggestions.md` worker addenda (S111 row and section: the revision and the dry
+  run; S112 row: (a) now universe-polymorphic). No Lean, blueprint, baseline or annotations change in-repo.
+  WHAT REMAINS (operator): Edison's hold on the non-zero header count (36, all additive) -> the local-cft PR -> the pin
+  bump with `adoption.diff` + the README's steps 5–7; then this task is `complete` (all its declarations axiom-clean,
+  census 10 -> 9). Nothing is left for a worker before the bump.
+  VALIDATION (this branch, `21f3693` + this session): `lake build` green (11649 jobs, no-op; 8 anchored notices = main's);
+  `python3 dashboard/generate.py` (10 sorries, strict 0, 1 open proposal; SUMMARY.md unchanged); `python3
+  scripts/sorry_census.py --set-baseline` -> 10 (unchanged); `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS
+  (census 10 <= 10, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4353 project decls / 12 use sorryAx = main's,
+  anchoring OK, naming OK, 0 own-module warnings, 0 strict sites, pins OK: cft=cf9c176 localClassFieldTheory=d74da79
+  mathlib=b87ed34). `main` did not move during the session (`git merge-base --is-ancestor main HEAD` true; `main` @
+  `21f3693`), so no sync merge. Scratches: `/tmp/gcft407s5/` (local-cft dev scratch, the global dry-run scratch, logs).

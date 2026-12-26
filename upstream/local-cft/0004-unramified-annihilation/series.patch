@@ -1,4 +1,4 @@
-From 5c5148f9fe06a5e53bc9a07421fb624f4a07bd87 Mon Sep 17 00:00:00 2001
+From 0a90446905d1c1d46173c2d21e623c562f36f146 Mon Sep 17 00:00:00 2001
 From: Global CFT worker <worker@global-cft.invalid>
 Date: Sat, 26 Dec 2026 08:17:05 +0100
 Subject: [PATCH 1/2] feat(TateDuality): unramified classes annihilate each
@@ -51,7 +51,7 @@ index 3025d9d..d4f42a6 100644
  
 diff --git a/LocalClassFieldTheory/TateDuality/UnramifiedAnnihilation.lean b/LocalClassFieldTheory/TateDuality/UnramifiedAnnihilation.lean
 new file mode 100644
-index 0000000..ebe6a17
+index 0000000..108718b
 --- /dev/null
 +++ b/LocalClassFieldTheory/TateDuality/UnramifiedAnnihilation.lean
 @@ -0,0 +1,1023 @@
@@ -245,7 +245,7 @@ index 0000000..ebe6a17
 +
 +namespace Rep
 +
-+variable {k G : Type} [CommRing k] [Group G]
++variable {k G : Type*} [CommRing k] [Group G]
 +
 +/-- **A morphism landing in the image of an injective morphism factors through it**: for
 +`ι : P ⟶ Q` injective and `f : X ⟶ Q` with `f(x) ∈ ι(P)` for every `x`, there is `g : X ⟶ P` with
@@ -269,8 +269,8 @@ index 0000000..ebe6a17
 +/-- If `n` kills the second factor `B`, it kills the tensor product `A ⊗ B` of representations
 +(`n • (a ⊗ b) = a ⊗ n • b`). -/
 +-- blueprint: thm:unramified-annihilation-sha
-+theorem tensor_nsmul_eq_zero_of_right {A B : Rep ℤ G} {n : ℕ} (hB : ∀ b : B, n • b = 0)
-+    (t : (A ⊗ B : Rep ℤ G)) : n • t = 0 := by
++theorem tensor_nsmul_eq_zero_of_right {A B : Rep k G} {n : ℕ} (hB : ∀ b : B, n • b = 0)
++    (t : (A ⊗ B : Rep k G)) : n • t = 0 := by
 +  induction t using TensorProduct.inductionOn with
 +  | tmul a b => rw [← TensorProduct.tmul_smul, hB, TensorProduct.tmul_zero]
 +  | add s t hs ht => rw [smul_add, hs, ht, add_zero]
@@ -278,8 +278,8 @@ index 0000000..ebe6a17
 +/-- If `n` kills the first factor `A`, it kills the tensor product `A ⊗ B` of representations
 +(`n • (a ⊗ b) = n • a ⊗ b`). -/
 +-- blueprint: thm:unramified-annihilation-sha
-+theorem tensor_nsmul_eq_zero_of_left {A B : Rep ℤ G} {n : ℕ} (hA : ∀ a : A, n • a = 0)
-+    (t : (A ⊗ B : Rep ℤ G)) : n • t = 0 := by
++theorem tensor_nsmul_eq_zero_of_left {A B : Rep k G} {n : ℕ} (hA : ∀ a : A, n • a = 0)
++    (t : (A ⊗ B : Rep k G)) : n • t = 0 := by
 +  induction t using TensorProduct.inductionOn with
 +  | tmul a b => rw [TensorProduct.smul_tmul', hA, TensorProduct.zero_tmul]
 +  | add s t hs ht => rw [smul_add, hs, ht, add_zero]
@@ -780,7 +780,7 @@ index 0000000..ebe6a17
 +
 +/-- **Unramified classes come from finite unramified layers**: for a finite discrete
 +`Aut(F̄/F)`-module `M`, `n ≥ 1` and a class `x` of `Hⁿ(G_F ⧸ I_F, M^{I_F})`, local-cft's
-+comparison `LocalField.continuousCohomologyShaIso` sends the inflation of `x` to the class of a
++comparison `LocalField.continuousCohomologyShaIso` sends the inflation of `x` to the image of a
 +finite-layer class `ζ ∈ Hⁿ(G'_F ⧸ U, M^U)`, for an open normal subgroup `U` of
 +`G'_F = Gal(Fˢᵉᵖ/F)` containing the inertia subgroup `I'_F` (the fixing subgroup of `Fⁿʳ`).
 +
@@ -865,7 +865,7 @@ index 0000000..ebe6a17
 +/-- **Unramified classes of the Cartier dual come from finite unramified layers**: for a finite
 +discrete `Aut(F̄/F)`-module `A`, `n ≥ 1` and a class `x` of `Hⁿ(G_F ⧸ I_F, A'^{I_F})`, local-cft's
 +comparison `LocalField.continuousCohomologyCartierDualShaIso` sends the inflation of `x` to the
-+class of a finite-layer class of the Cartier dual of the `Gal(Fˢᵉᵖ/F)`-module `A`, on a layer
++image of a finite-layer class of the Cartier dual of the `Gal(Fˢᵉᵖ/F)`-module `A`, on a layer
 +`U ⊇ I'_F`: `LocalField.exists_continuousCohomologyShaIso_continuousInf_eq` for the Cartier dual,
 +then local-cft's `LocalField.cartierDualShaResIso` on the layer (CFT_clean's
 +`ContinuousCohomology.tateProfiniteMap_comp_ι`). (Neukirch–Schmidt–Wingberg (7.2.14).) -/
@@ -1191,7 +1191,7 @@ index 7fbcc92..dde6e74 100644
 2.47.3
 
 
-From e561d2b0cca83e91b7afcb332d838e815f295b12 Mon Sep 17 00:00:00 2001
+From c3e188335aa2abcbeacb292fdeb82c1a50136319 Mon Sep 17 00:00:00 2001
 From: Global CFT worker <worker@global-cft.invalid>
 Date: Sat, 26 Dec 2026 08:56:55 +0100
 Subject: [PATCH 2/2] =?UTF-8?q?docs(debt):=20TechDebt.md=20=C2=A7V.5=20ent?=
@@ -1202,14 +1202,14 @@ Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 ---
- TechDebt.md | 101 ++++++++++++++++++++++++++++++++++++++++++++++++++++
- 1 file changed, 101 insertions(+)
+ TechDebt.md | 103 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 103 insertions(+)
 
 diff --git a/TechDebt.md b/TechDebt.md
-index 5d483a8..a292434 100644
+index 5d483a8..6f823eb 100644
 --- a/TechDebt.md
 +++ b/TechDebt.md
-@@ -43069,3 +43069,104 @@ topologies of the restated duality are"); `exists_unitsRepHom_apply_eq` repeats
+@@ -43069,3 +43069,106 @@ topologies of the restated duality are"); `exists_unitsRepHom_apply_eq` repeats
  *Placement.* §V.1: a new sync header first; this review's clause in front of the sorries, soft
  (after its leading breakdown), seam and `\uses` rows. §V.3: one lesson, last. §V.5: this entry,
  last.
@@ -1302,7 +1302,8 @@ index 5d483a8..a292434 100644
 +`#lint in LocalClassFieldTheory.TateDuality.UnramifiedAnnihilation`: 0 errors in 36 declarations.
 +`#print axioms`: `[propext, Classical.choice, Quot.sound]` for the theorem, the inertia subgroup and
 +the joint surjectivity (all 36 through the sweep). The statement-change detector (`d74da79..HEAD`,
-+`*.lean`) lists only `+` headers of new declarations and no `-` line.
++`*.lean`) lists exactly the 36 `+` headers of the new declarations and no `-` line
++(`STATEMENT-HEADERS CHANGED: 36`).
 +
 +**Mirror.** `dashboard/SUMMARY.md` regenerates with one changed line, the scanned-module count
 +57 → 58 (carried by the feature commit): soft 8 in 4 files, strict 0, census 0 — unchanged; §V.1 is
@@ -1310,7 +1311,8 @@ index 5d483a8..a292434 100644
 +
 +**Debt added:** none. No `change`, `convert`, `erw`, `set_option`, `attribute`, seam or `sorry` on an
 +added line. The six Mathlib-shaped helpers are Mathlib asks (a Part IV number is the reviewer's to
-+assign); the six CFT_clean-shaped ones are CFT_clean candidates (`ContinuousInflation.lean`,
++assign; the three `Rep` lemmas hold over any commutative ring, in arbitrary universes); the six
++CFT_clean-shaped ones are CFT_clean candidates (`ContinuousInflation.lean`,
 +`JointSurjectivity.lean`, the finite-layer colimit). **Removed:** none (scanned or unscanned).
 +**Net delta vs `main@d74da79`:** strict 0 → 0, soft 8 → 8. **Frontier:** 0 → 0 (sorry-free).
 +`annotations.json`: unchanged.
