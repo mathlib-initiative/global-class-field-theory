@@ -1,7 +1,7 @@
 schema_version: "1"
 id: gcft-413-pt-gm-brauer-bridge
 title: "Poitou–Tate: the i=2 K̄ˣ Brauer–Sha bridge (checkpoint)"
-status: open
+status: complete
 priority: high
 depends_on:
   - gcft-401-pt-scaffold
@@ -84,3 +84,429 @@ notes: |
   the research-core tasks (405,406,408,411,412) come AFTER. This is one of the two checkpoint deliverables
   (the 𝔾ₘ/Brauer bridge that makes the invariant-map ABHN machinery available to the i=2 row); gcft-414
   then certifies the i=2 row against `IsGlobalField.brauerGroup_exact`.
+
+  WORKER SESSION 1 (gcft-413, 2026-12-25, on main @ e035247). Status left OPEN — NEEDS REVIEW: the
+  pinned statement of `ContinuousCohomology.globalBrauerShaIso` is FALSE for every global function
+  field (its type is EMPTY in characteristic p > 0), so the one listed sorry stays, anchored, its
+  signature untouched (protocol: "If a statement is WRONG, stop, record the counterexample/obstruction
+  in `notes:`, leave the task open"). Census 14 -> 14 (target was -1): no sorry removed, none added.
+
+  ROOT CAUSE. NSW write K̄ for a SEPARABLE closure: VI §1 ("the absolute Galois group G_K = G(K̄|K) of
+  a field K. It depends on the choice of a separable closure K̄|K"), VII §1 and VIII §1 ("k̄ a
+  separable closure of k"). So NSW's H²(K, K̄ˣ) ≅ Br(K) (6.3.4) and the sequence (8.1.16)-(8.1.17)
+  are about (Kˢᵉᵖ)ˣ, for every field. The node and the scaffold read NSW's K̄ˣ as
+  `Field.absoluteGaloisGroup.unitsRep K = Rep.ofAlgebraAutOnUnits K (AlgebraicClosure K)`, the units
+  of the ALGEBRAIC closure. The two modules agree iff K is perfect (among global fields: iff K is a
+  number field).
+
+  COUNTEREXAMPLE (math). Let K be a global field of characteristic p > 0.
+  (A) x ↦ xᵖ is an automorphism of the discrete Aut(K̄/K)-module K̄ˣ (injective: Frobenius of a
+      reduced ring; onto: K̄ is algebraically closed), i.e. p • 𝟙 is an isomorphism. Continuous
+      cohomology is additive in the coefficient (CFT_clean's `ContinuousCohomology.map_coeff_add`), so
+      p • 𝟙 is an isomorphism of H²_cont(Aut(K̄/K), K̄ˣ): this group is uniquely p-divisible. (It is
+      the prime-to-p part Br(K)(p'), cf. NSW (6.3.6).)
+  (B) Br K = tateProfinite (SeparableClosure.unitsRep K) 2 has an element of order p: K has no
+      archimedean places (`NumberField.InfinitePlace.isEmpty_of_charP`), so by
+      `IsGlobalField.brauerGroup_exact` the family with local invariants 1/p at v₁ and -1/p at v₂
+      (places over t = 0 and t = 1 of 𝔽_p(t), `FinitePlace.exists_comap_eq`) is loc(x), with x ≠ 0
+      and p • x = 0 (loc injective).
+  (C) An isomorphism in ModuleCat ℤ would carry x to a nonzero p-torsion element of a uniquely
+      p-divisible group. Hence IsEmpty (the type of `globalBrauerShaIso K`).
+  Machine-checked, in a scratch file outside the tree (not committed, following the gcft-142 /
+  gcft-221 / gcft-344 precedent; reproduced verbatim at the end of these notes):
+  `/tmp/gcft413/Counterexample.lean`, run from the worktree root with
+  `lake env lean /tmp/gcft413/Counterexample.lean` against the built module. Results:
+    'GCFT413.isEmpty_iso_of_charP' depends on axioms: [propext, Classical.choice, Quot.sound]
+      (for EVERY global field of characteristic p, the pinned type is empty);
+    'GCFT413.globalBrauerShaIso_inconsistent' depends on axioms: [propext, sorryAx, Classical.choice,
+      Quot.sound] (`False`, from the sorried pin at K = 𝔽₂(t); the sorryAx is the pin's own);
+    'GCFT413.correctedPerfect' / 'GCFT413.correctedSep' depend on axioms: [propext, Classical.choice,
+      Quot.sound] (the two corrected statements below, realised by the module's new isos).
+
+  DONE: five NEW declarations in `PoitouTate/GmTemplate.lean`, above the pin, all sorry-free and
+  axiom-clean (`#print axioms`: [propext, Classical.choice, Quot.sound] x 5), each anchored
+  `-- blueprint: def:pt-gm-brauer-bridge`, NSW-cited, and added to that node's `\lean{}`:
+  - `Field.absoluteGaloisGroup.unitsRepHom_surjective` [PerfectField K]: the inclusion
+    (Kˢᵉᵖ)ˣ ⊆ K̄ˣ is onto (`Algebra.IsAlgebraic.isSeparable_of_perfectField`,
+    `separableClosure.eq_top_iff`);
+  - `Field.absoluteGaloisGroup.isIso_unitsRepResHom` [PerfectField K]: local-cft's inclusion
+    `unitsRepResHom K` is an isomorphism of Gal(Kˢᵉᵖ/K)-modules (mono + epi in `Rep`);
+  - `ContinuousCohomology.continuousCohomologyUnitsRepIso K n hn` [PerfectField K], n ≥ 1:
+    Hⁿ_cont(Aut(K̄/K), K̄ˣ) ≅ tateProfinite (SeparableClosure.unitsRep K) n — local-cft's
+    `continuousCohomologyTransportDiscreteModel` along `absoluteGaloisGroupEquivGalSepGeneral` and
+    `tateProfiniteContinuousCohomologyIso` (the positive-degree half of
+    `LocalField.continuousCohomologyShaIso`, which needs no local-field hypothesis there), then
+    CFT_clean's `tateProfiniteMapIso` of the inverse of the iso above. For a number field and n = 2
+    this IS the pinned bridge;
+  - `Field.absoluteGaloisGroup.sepUnitsRep K` (abbrev): (Kˢᵉᵖ)ˣ as an Aut(K̄/K)-module, through
+    restriction `absoluteGaloisGroupEquivGalSepGeneral` — NSW's K̄ˣ;
+  - `ContinuousCohomology.continuousCohomologySepUnitsRepIso K n hn`, ANY field, n ≥ 1:
+    Hⁿ_cont(Aut(K̄/K), (Kˢᵉᵖ)ˣ) ≅ tateProfinite (SeparableClosure.unitsRep K) n (same route, with
+    local-cft's `resSymmResHom` as the coefficient iso).
+  The pin's body now carries a 4-line comment (not realisable in characteristic p; the two corrected
+  forms); the module docstring gains the new names under Main definitions / Main statements and an
+  Implementation-notes paragraph on the obstruction. No marker, no `set_option`, no `erw`, no seam;
+  strict debt 0 -> 0; 0 own-module warnings; `#lint in` the module: 0 errors in 7 declarations. The
+  two `Field.absoluteGaloisGroup` lemmas and the two isos are local-cft-shaped (they belong next to
+  `unitsRepHom_injective` / `LocalField.continuousCohomologyShaIso` in local-cft's
+  `TateDuality/AbsoluteGaloisGroupDuality.lean`): a PR-cut item, NOT filed as a dependency proposal
+  (nothing here needs a dependency change).
+
+  PROPOSED FIXES (for the reviewer / operator; NOT applied, signatures being pinned):
+  (b) [recommended, NSW-faithful] use NSW's K̄ˣ = (Kˢᵉᵖ)ˣ as the coefficient: in the type of
+      `globalBrauerShaIso` replace `discreteModel (Field.absoluteGaloisGroup.unitsRep K)` by
+      `discreteModel (Field.absoluteGaloisGroup.sepUnitsRep K)`; body
+      `continuousCohomologySepUnitsRepIso K 2 (by norm_num)`. True for EVERY global field.
+      `thm:pt-gm-i2` / gcft-414 (`poitouTateRow (discreteModel (unitsRep K)) 2`) would take the same
+      coefficient.
+  (a) add `[PerfectField K]` to `globalBrauerShaIso` (number fields only); body
+      `continuousCohomologyUnitsRepIso K 2 (by norm_num)`. gcft-414 would need the same hypothesis,
+      i.e. the 𝔾ₘ template would drop function fields.
+  Either revision is the one-line body (verified: `correctedSep` / `correctedPerfect` in the scratch
+  file), census 14 -> 13, the blueprint statement of def:pt-gm-brauer-bridge amended accordingly
+  (its K̄ˣ read as (Kˢᵉᵖ)ˣ, or restricted to perfect K), and `\leanok` on the node (all six `\lean{}`
+  names then axiom-clean); then this task can be set complete.
+  Observation for gcft-414 (NOT verified in Lean): `restrictedLocalCohomology A 2` is built from
+  `localRestriction A v`, the GLOBAL coefficient restricted along Aut(K̄_v/K_v) → Aut(K̄/K); for
+  A = K̄ˣ (or (Kˢᵉᵖ)ˣ) its H² is cohomology of the decomposition group with coefficients in the global
+  units, not literally H²(G_{K_v}, K̄_vˣ) = Br(K_v); matching it with the local Brauer groups of
+  `brauerGroup_exact` needs a further (henselisation-type) comparison — and with K̄ˣ in
+  characteristic p only prime-to-p parts survive, as in (A).
+
+  BLUEPRINT. def:pt-gm-brauer-bridge: `\lean{}` += the five names; a "Lean status (task gcft-413)"
+  paragraph (root cause, the three proved facts, the counterexample, open for review); statement text
+  untouched; no `\leanok` (the pin is sorried). `blueprint_dag_check.py` OK (static and `--lean`: 252
+  nodes, the 78 NEW names of to-prove nodes all realised in-repo, none upstream); PDF (latexmk, /tmp
+  out dir) 129 pages, 0 undefined references, overfull-hbox multiset identical to main's (205).
+
+  VALIDATION (this tree, main @ e035247 + this session): `lake build` green (11649 jobs; own-module
+  output = the 12 anchored `declaration uses sorry` notices of main, nothing else);
+  `python3 dashboard/generate.py` (sorries 14, strict 0; SUMMARY.md unchanged);
+  `python3 scripts/sorry_census.py --set-baseline` -> 14 (unchanged); `bash scripts/global-cft-gate.sh`
+  -> GLOBAL-CFT GATE PASS (census 14 <= 14, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4195
+  project decls / 13 use sorryAx, anchoring OK, naming OK, 0 own-module warnings, 0 strict sites, pins
+  OK: cft=cf9c176 localClassFieldTheory=d74da79 mathlib=b87ed34).
+
+  COUNTEREXAMPLE FILE `/tmp/gcft413/Counterexample.lean`, verbatim:
+    import GlobalClassFieldTheory.PoitouTate.GmTemplate
+
+    /-! Task gcft-413: the pinned `ContinuousCohomology.globalBrauerShaIso` has an EMPTY type for every
+    global field of characteristic `p > 0`; the two corrected statements are realised by the module. -/
+
+    open CategoryTheory ContinuousCohomology
+
+    namespace GCFT413
+
+    /-- (A1) In characteristic `p`, `x ↦ p • x` (multiplicatively `x ↦ xᵖ`) is bijective on `K̄ˣ`. -/
+    theorem bijective_nsmul_unitsRep (K : Type) [Field K] (p : ℕ) [hp : Fact p.Prime] [CharP K p] :
+        Function.Bijective (fun x : Field.absoluteGaloisGroup.unitsRep K => p • x) := by
+      have : CharP (AlgebraicClosure K) p :=
+        charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective p
+      let u : Field.absoluteGaloisGroup.unitsRep K ≃+ Additive (AlgebraicClosure K)ˣ := AddEquiv.refl _
+      have key (x : Field.absoluteGaloisGroup.unitsRep K) :
+          ((Additive.toMul (u (p • x)) : (AlgebraicClosure K)ˣ) : AlgebraicClosure K) =
+            ((Additive.toMul (u x) : (AlgebraicClosure K)ˣ) : AlgebraicClosure K) ^ p := by
+        rw [map_nsmul, toMul_nsmul, Units.val_pow_eq_pow_val]
+      constructor
+      · intro x y h
+        have h' := congrArg (fun z => ((Additive.toMul (u z) : (AlgebraicClosure K)ˣ) :
+          AlgebraicClosure K)) h
+        simp only [key] at h'
+        exact u.injective (Additive.toMul.injective (Units.ext (frobenius_inj _ p h')))
+      · intro y
+        obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq
+          ((Additive.toMul (u y) : (AlgebraicClosure K)ˣ) : AlgebraicClosure K) hp.out.pos
+        have hz0 : z ≠ 0 := by
+          rintro rfl
+          rw [zero_pow hp.out.ne_zero] at hz
+          exact (Additive.toMul (u y)).ne_zero hz.symm
+        refine ⟨u.symm (Additive.ofMul (Units.mk0 z hz0)), ?_⟩
+        refine u.injective (Additive.toMul.injective (Units.ext ?_))
+        show ((Additive.toMul (u (p • u.symm (Additive.ofMul (Units.mk0 z hz0)))) :
+          (AlgebraicClosure K)ˣ) : AlgebraicClosure K) = _
+        rw [key]
+        simpa using hz
+
+    /-- (A2) Continuous cohomology is additive in the coefficient morphism (CFT_clean's
+    `ContinuousCohomology.map_coeff_add`), so it carries `n • f` to `n • H(f)`. -/
+    theorem functor_map_nsmul {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+        {X Y : TopRep ℤ G} (f : X ⟶ Y) (n m : ℕ) :
+        (ContinuousCohomology.functor ℤ G m).map (n • f) =
+          n • (ContinuousCohomology.functor ℤ G m).map f := by
+      induction n with
+      | zero =>
+        rw [zero_nsmul, zero_nsmul]
+        have h := map_coeff_add (ContinuousMonoidHom.id G)
+          (0 : TopRep.res (ContinuousMonoidHom.id G : G →* G) X ⟶ Y) 0 m
+        rw [add_zero] at h
+        exact left_eq_add.mp h
+      | succ n ih =>
+        rw [succ_nsmul, succ_nsmul, ← ih]
+        exact map_coeff_add (ContinuousMonoidHom.id G) (n • f) f m
+
+    theorem topRep_nsmul_id_hom_apply {G : Type} [Monoid G] (A : TopRep ℤ G) (n : ℕ) (x : A) :
+        (n • 𝟙 A : A ⟶ A).hom x = n • x := rfl
+
+    theorem topModuleCat_nsmul_id_hom_apply (A : TopModuleCat ℤ) (n : ℕ) (x : A) :
+        (n • 𝟙 A : A ⟶ A).hom x = n • x := rfl
+
+    /-- (A3) In characteristic `p`, `Hᵐ_cont(Aut(K̄/K), K̄ˣ)` is uniquely `p`-divisible, every `m`. -/
+    theorem bijective_nsmul_continuousCohomology_unitsRep (K : Type) [Field K] (p : ℕ)
+        [Fact p.Prime] [CharP K p] (m : ℕ) :
+        Function.Bijective (fun c : continuousCohomology m
+          (discreteModel (Field.absoluteGaloisGroup.unitsRep K)) => p • c) := by
+      set X := Field.absoluteGaloisGroup.unitsRep K
+      set A := discreteModel X
+      have hbij := bijective_nsmul_unitsRep K p
+      let e : X ≃+ X := AddEquiv.ofBijective (nsmulAddMonoidHom p) hbij
+      have he (x : X) : e x = p • x := rfl
+      -- the inverse of `p •` is equivariant
+      have hequiv (g : Field.absoluteGaloisGroup K) (x : X) :
+          e.symm (X.ρ g x) = X.ρ g (e.symm x) := by
+        apply e.injective
+        rw [AddEquiv.apply_symm_apply, he, ← map_nsmul, ← he, AddEquiv.apply_symm_apply]
+      let ginv : A ⟶ A := ConcreteCategory.ofHom (C := TopRep ℤ _)
+        ⟨⟨e.symm.toAddMonoidHom.toIntLinearMap, continuous_of_discreteTopology⟩, fun g => by
+          ext x
+          exact hequiv g x⟩
+      have hginv (x : A) : ginv.hom x = e.symm x := rfl
+      have : IsIso (p • 𝟙 A) := ⟨ginv, by
+          ext x
+          show ginv.hom ((p • 𝟙 A : A ⟶ A).hom x) = x
+          rw [topRep_nsmul_id_hom_apply, hginv]
+          exact e.symm_apply_apply x, by
+          ext x
+          show (p • 𝟙 A : A ⟶ A).hom (ginv.hom x) = x
+          rw [topRep_nsmul_id_hom_apply, hginv]
+          exact e.apply_symm_apply x⟩
+      have hmap : (ContinuousCohomology.functor ℤ _ m).map (p • 𝟙 A) =
+          p • 𝟙 (continuousCohomology m A) := by
+        rw [functor_map_nsmul, CategoryTheory.Functor.map_id]
+        rfl
+      have : IsIso (p • 𝟙 (continuousCohomology m A)) := hmap ▸ inferInstance
+      have hb := ConcreteCategory.bijective_of_isIso (p • 𝟙 (continuousCohomology m A))
+      convert hb using 1
+      funext c
+      exact (topModuleCat_nsmul_id_hom_apply _ p c).symm
+
+    open Polynomial in
+    /-- (B1) A global field of characteristic `p` has two distinct places (over `t = 0` and `t = 1`
+    of `𝔽_p(t)`). -/
+    theorem exists_place_ne (K : Type) [Field K] [IsGlobalField K] (p : ℕ) [hp : Fact p.Prime]
+        [CharP K p] : ∃ v₁ v₂ : IsGlobalField.Place K, v₁ ≠ v₂ := by
+      obtain _ | ⟨p', _, _, _⟩ := IsGlobalField.out (K := K)
+      · exact absurd (CharP.cast_eq_zero K p) (Nat.cast_ne_zero.mpr hp.out.ne_zero)
+      let 𝔭₁ : IsDedekindDomain.HeightOneSpectrum (ZMod p')[X] := Polynomial.idealX (ZMod p')
+      let 𝔭₂ : IsDedekindDomain.HeightOneSpectrum (ZMod p')[X] :=
+        ⟨Ideal.span {X - C 1}, (Ideal.span_singleton_prime (X_sub_C_ne_zero 1)).2 (prime_X_sub_C 1),
+          by rw [ne_eq, Ideal.span_singleton_eq_bot]; exact X_sub_C_ne_zero 1⟩
+      have h12 : 𝔭₁ ≠ 𝔭₂ := by
+        intro h
+        have hmem : X - C 1 ∈ 𝔭₁.asIdeal := h ▸ Ideal.mem_span_singleton_self _
+        rw [Polynomial.idealX_span, Ideal.mem_span_singleton] at hmem
+        have := Polynomial.eval_dvd (x := 0) hmem
+        simp at this
+      obtain ⟨w₁, hw₁⟩ := IsGlobalField.FinitePlace.exists_comap_eq (L := K)
+        (𝔭₁.toFinitePlace (RatFunc (ZMod p')))
+      obtain ⟨w₂, hw₂⟩ := IsGlobalField.FinitePlace.exists_comap_eq (L := K)
+        (𝔭₂.toFinitePlace (RatFunc (ZMod p')))
+      refine ⟨(Sum.inl w₁ : IsGlobalField.Place K), (Sum.inl w₂ : IsGlobalField.Place K), fun h => h12
+        (IsDedekindDomain.HeightOneSpectrum.toFinitePlace_injective (RatFunc (ZMod p')) ?_)⟩
+      rw [← hw₁, ← hw₂, Sum.inl.inj h]
+
+    /-- (B2) In characteristic `p`, `Br K` has an element of order `p`: the class with local invariants
+    `1/p` at `v₁` and `-1/p` at `v₂` (`IsGlobalField.brauerGroup_exact`; no archimedean places). -/
+    theorem exists_ne_zero_nsmul_eq_zero_brauer (K : Type) [Field K] [IsGlobalField K] (p : ℕ)
+        [hp : Fact p.Prime] [CharP K p] :
+        ∃ x : ContinuousCohomology.tateProfinite (SeparableClosure.unitsRep K) 2,
+          x ≠ 0 ∧ p • x = 0 := by
+      obtain ⟨loc, hinj, -, hrange, -⟩ := IsGlobalField.brauerGroup_exact K
+      obtain ⟨v₁, v₂, hne⟩ := exists_place_ne K p
+      let q : ClassFieldTheory.QModZ := QuotientAddGroup.mk ((1 : ℚ) / p)
+      have hq : q ≠ 0 := by
+        intro h
+        rw [QuotientAddGroup.eq_zero_iff, AddSubgroup.mem_zmultiples_iff] at h
+        obtain ⟨k, hk⟩ := h
+        rw [zsmul_eq_mul, mul_one] at hk
+        have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.out.ne_zero
+        have hpk : ((p * k : ℤ) : ℚ) = 1 := by
+          push_cast
+          rw [hk, mul_one_div_cancel hp0]
+        have : (p : ℤ) * k = 1 := by exact_mod_cast hpk
+        have hdvd : (p : ℤ) ∣ 1 := ⟨k, this.symm⟩
+        have := Int.eq_one_of_dvd_one (by positivity) hdvd
+        exact hp.out.one_lt.ne' (by exact_mod_cast this)
+      have hpq : p • q = 0 := by
+        rw [← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff, nsmul_eq_mul,
+          mul_one_div_cancel (Nat.cast_ne_zero.mpr hp.out.ne_zero)]
+        exact AddSubgroup.mem_zmultiples 1
+      let y : IsGlobalField.Place K →₀ ClassFieldTheory.QModZ :=
+        Finsupp.single v₁ q + Finsupp.single v₂ (-q)
+      have hy : (y.sum fun _ q => q) = 0 := by
+        rw [Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl), Finsupp.sum_single_index rfl,
+          Finsupp.sum_single_index rfl, add_neg_cancel]
+      have : IsEmpty (NumberField.InfinitePlace K) := NumberField.InfinitePlace.isEmpty_of_charP K p
+      obtain ⟨x, hx⟩ := hrange y (fun v => isEmptyElim v) hy
+      refine ⟨x, ?_, ?_⟩
+      · rintro rfl
+        have h := congrArg (fun z => z v₁) hx
+        simp only [map_zero, Finsupp.coe_zero, Pi.zero_apply, y, Finsupp.coe_add, Pi.add_apply,
+          Finsupp.single_eq_same, Finsupp.single_eq_of_ne hne, add_zero] at h
+        exact hq h.symm
+      · apply hinj
+        rw [map_nsmul, hx, map_zero, nsmul_add, Finsupp.smul_single, Finsupp.smul_single, smul_neg,
+          hpq, neg_zero, Finsupp.single_zero, Finsupp.single_zero, add_zero]
+
+    /-- (C) THE REFUTATION: for every global field of characteristic `p > 0`, the type of the pinned
+    `globalBrauerShaIso K` is empty. -/
+    theorem isEmpty_iso_of_charP (K : Type) [Field K] [IsGlobalField K] (p : ℕ) [Fact p.Prime]
+        [CharP K p] :
+        IsEmpty ((forgetTopModuleCat ℤ).obj
+            (continuousCohomology 2 (discreteModel (Field.absoluteGaloisGroup.unitsRep K))) ≅
+          ContinuousCohomology.tateProfinite (SeparableClosure.unitsRep K) 2) := by
+      refine ⟨fun e => ?_⟩
+      obtain ⟨x, hx0, hpx⟩ := exists_ne_zero_nsmul_eq_zero_brauer K p
+      have hb := bijective_nsmul_continuousCohomology_unitsRep K p 2
+      apply hx0
+      have h1 : p • e.inv.hom x = p • 0 := by rw [← map_nsmul, hpx, map_zero, nsmul_zero]
+      have h2 : e.inv.hom x = 0 := hb.1 h1
+      simpa using congrArg e.hom.hom h2
+
+    instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
+    /-- (D) The pinned (sorried) declaration is inconsistent: at `K = 𝔽₂(t)` it yields `False`. -/
+    theorem globalBrauerShaIso_inconsistent : False := by
+      have : IsGlobalField (RatFunc (ZMod 2)) :=
+        IsGlobalField.of_functionField (ZMod 2) (RatFunc (ZMod 2))
+      exact (isEmpty_iso_of_charP (RatFunc (ZMod 2)) 2).elim
+        (ContinuousCohomology.globalBrauerShaIso (RatFunc (ZMod 2)))
+
+    /-- (E1) Proposed fix (a): the pin restricted to perfect `K` (= number fields among global
+    fields) is realised by the module's sorry-free `continuousCohomologyUnitsRepIso`. -/
+    noncomputable def correctedPerfect (K : Type) [Field K] [IsGlobalField K] [PerfectField K] :
+        (forgetTopModuleCat ℤ).obj
+            (continuousCohomology 2 (discreteModel (Field.absoluteGaloisGroup.unitsRep K))) ≅
+          ContinuousCohomology.tateProfinite (SeparableClosure.unitsRep K) 2 :=
+      continuousCohomologyUnitsRepIso K 2 (by norm_num)
+
+    /-- (E2) Proposed fix (b), NSW-faithful (NSW's `K̄` is a separable closure): the coefficient
+    `(Kˢᵉᵖ)ˣ = Field.absoluteGaloisGroup.sepUnitsRep K`, for EVERY global field. -/
+    noncomputable def correctedSep (K : Type) [Field K] [IsGlobalField K] :
+        (forgetTopModuleCat ℤ).obj
+            (continuousCohomology 2 (discreteModel (Field.absoluteGaloisGroup.sepUnitsRep K))) ≅
+          ContinuousCohomology.tateProfinite (SeparableClosure.unitsRep K) 2 :=
+      continuousCohomologySepUnitsRepIso K 2 (by norm_num)
+
+    end GCFT413
+
+    #print axioms GCFT413.isEmpty_iso_of_charP
+    #print axioms GCFT413.globalBrauerShaIso_inconsistent
+    #print axioms GCFT413.correctedPerfect
+    #print axioms GCFT413.correctedSep
+
+  WORKER SESSION 2 (gcft-413 revision, 2026-12-26, on the reviewer's HEAD 9ca93fb, which contains main
+  @ 82befb4 via the reviewer's merge a4a5906; main moved to 6dc35aa during the session, merged: see
+  SYNC). Status COMPLETE: the review moved the pinned statement towards NSW (fix (b) above, not (a):
+  the scope is NF and FF, and NSW's statement needs no perfectness), and the one listed sorry is gone.
+  Census 13 -> 12 (baseline re-set).
+
+  WHAT CHANGED (each item as requested by the review of fa71c2a):
+  - `ContinuousCohomology.globalBrauerShaIso`: coefficient
+    `discreteModel (Field.absoluteGaloisGroup.sepUnitsRep K)` (NSW's K̄ˣ = (Kˢᵉᵖ)ˣ), the rest of the type
+    unchanged; body `continuousCohomologySepUnitsRepIso K 2 one_le_two` (the sorry and the 4-line comment
+    removed); axiom-clean [propext, Classical.choice, Quot.sound]. With the real body, `#lint` reported
+    `unusedArguments: argument 3: [IsGlobalField K]`, so the instance was DROPPED as the review
+    instructed: `globalBrauerShaIso (K : Type) [Field K]`. The statement only gets stronger (the bridge
+    holds for every field); this is said in the docstring, the module docstring and the node. Docstring
+    rewritten: NSW's K̄ˣ, K̄ a separable closure (VI §1, VIII §1), NSW (6.3.4), every field; the
+    algebraic-closure coefficient is the perfect-field specialisation `continuousCohomologyUnitsRepIso`.
+  - `ContinuousCohomology.poitouTate_brauer_i2` (gcft-414's decl): ONLY the coefficient of its type
+    changed, to `poitouTateRow (discreteModel (Field.absoluteGaloisGroup.sepUnitsRep K)) 2 (le_refl 2)`;
+    body unchanged (`sorry`, gcft-414's); its docstring names the coefficient.
+    `tasks/gcft-414-pt-gm-i2.yaml` notes += one entry: the coefficient change, and the (unverified)
+    observation that P²(K, (Kˢᵉᵖ)ˣ) has components H²(G_{K_v}, (Kˢᵉᵖ)ˣ), to be compared with Br K_v
+    along Kˢᵉᵖ ⊆ K_vˢᵉᵖ.
+  - Module docstring: the 𝔾ₘ coefficient is (Kˢᵉᵖ)ˣ (with K̄ = Mathlib's algebraic closure and
+    G_K = Aut(K̄/K) made explicit); Main definitions:
+    `globalBrauerShaIso`: `H²_cont(G_K, (Kˢᵉᵖ)ˣ) ≅ Br K`; the Implementation-notes paragraph
+    rewritten in the past tense (the coefficient was corrected to NSW's at review and the unused
+    IsGlobalField dropped; the characteristic-p obstruction kept as the reason, now citing
+    "cf. NSW (6.3.6)" since (6.3.6) itself is about H²(K, μ)); References += VI §1, (6.3.4), VIII §1.
+  - Cosmetics: the redundant `noncomputable` on the abbrev `sepUnitsRep` dropped (the file is a
+    `noncomputable section`); the docstrings of the two comparison isos point at the corrected bridge
+    (`continuousCohomologySepUnitsRepIso` at n = 2 IS `globalBrauerShaIso`;
+    `continuousCohomologyUnitsRepIso` at n = 2 is its perfect-field specialisation).
+  - Blueprint `def:pt-gm-brauer-bridge`: statement A = K̄ˣ := (Kˢᵉᵖ)ˣ (NSW's K̄ a separable closure;
+    `sepUnitsRep`), NSW (6.3.4) cited, "holds for every field; no IsGlobalField hypothesis"; `\uses` +=
+    `def:units-layer-bridge` (the realisation leans on `SeparableClosure.unitsRep`,
+    `isDiscrete_unitsRep`, `tateProfinite`); the "Lean status (task gcft-413)" paragraph is now the
+    record of the correction (the counterexample kept as the reason; `isIso_unitsRepResHom` and
+    `continuousCohomologyUnitsRepIso` kept as the perfect-field = number-field specialisation, K^alg
+    naming Mathlib's algebraic closure); `\leanok` on the statement and a NEW `\begin{proof}\leanok`
+    with the route (transport along Aut(K^alg/K) ≃ Gal(Kˢᵉᵖ/K), comparison of continuous with profinite
+    Tate cohomology, `tateProfiniteMapIso` of `resSymmResHom`; then the perfect case). The section
+    intro "The K̄ˣ template" and `thm:pt-gm-i2` read A = (Kˢᵉᵖ)ˣ; the chapter's ambient-world paragraph
+    gains the parenthetical (in the Cartier dual of a finite A, K̄ may be the algebraic closure since
+    roots of unity are separable; K̄ˣ as a coefficient must be (Kˢᵉᵖ)ˣ).
+
+  THE COUNTEREXAMPLE AFTER THE CORRECTION (scratch files, not committed): re-running
+  `/tmp/gcft413/Counterexample.lean` (verbatim above) on the revised tree, `isEmpty_iso_of_charP` (the
+  session-1 refutation of the OLD unitsRep type) is still [propext, Classical.choice, Quot.sound], and
+  `globalBrauerShaIso_inconsistent` NO LONGER ELABORATES (type mismatch: the pin's type is now the
+  sepUnitsRep one), i.e. the inconsistency is gone. In `/tmp/gcft413/Session2.lean` the corrected pin
+  at K = 𝔽₂(t), `globalBrauerShaIso (RatFunc (ZMod 2))`, elaborates sorry-free.
+
+  VALIDATION (on the revision commits 32fda80 / 52d1914, main @ 82befb4): `lake build` green (11649
+  jobs; own-module output = 10 anchored `declaration uses sorry` notices, GmTemplate's down from 2 to
+  1 = `poitouTate_brauer_i2`);
+  `#lint in GlobalClassFieldTheory.PoitouTate.GmTemplate`: 0 errors in 7 declarations; `#print axioms`:
+  the six `\lean{}` names of def:pt-gm-brauer-bridge [propext, Classical.choice, Quot.sound],
+  `poitouTate_brauer_i2` [propext, sorryAx, Classical.choice, Quot.sound] (its own sorry); 0 lines > 100
+  chars; `python3 dashboard/generate.py` (12 sorries, strict 0); `python3 scripts/sorry_census.py
+  --set-baseline` -> 12; `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 12 <= 12,
+  dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4212 project decls / 10 use sorryAx — the 2 new decls
+  are `globalBrauerShaIso._proof_1/_proof_2`, the auxiliary proofs Lean abstracts from the now real
+  body —, anchoring OK, naming OK, 0 own-module warnings, 0 strict sites, pins OK: cft=cf9c176
+  localClassFieldTheory=d74da79 mathlib=b87ed34); `python3 scripts/blueprint_dag_check.py` static and
+  `--lean` OK (237 `\leanok` nodes, 191 proved in-repo, def:pt-gm-brauer-bridge among them with its six
+  names axiom-clean); PDF (latexmk, /tmp out dir) 130 pages, 0 undefined references, 204 overfull
+  boxes against 205 on 9ca93fb: none added, the node's old first-line box (71.4pt) gone, the scaffold's
+  display box in the node 153.8pt -> 151.6pt (trailing comma dropped). `scripts/blueprint_uses_walk.py`
+  still fails before classifying (the pre-existing probe breakage on Lean v4.37.0-rc1 reported by
+  gcft-402), so the edges were checked by hand: the node's decls reach only same-node project
+  constants, and the upstream anchors they use (`SeparableClosure.unitsRep`, `isDiscrete_unitsRep`,
+  `tateProfinite`) belong to def:units-layer-bridge, now in `\uses`; `poitouTate_brauer_i2` reaches
+  def:pt-gm-brauer-bridge, def:pt-row and thm:abhn, all in its `\uses`. Debt: strict 0 -> 0, soft
+  12 -> 12, annotations.json untouched; no marker, set_option, erw, change or seam. The revision commits
+  leave TechDebt.md and dashboard/upstream-suggestions.md (the reviewer's ledger) untouched; the
+  merge below touches them only to resolve its conflicts. The "Retires here" of the suggestion filed
+  for this task (S108 since the merge, S107 at filing): "Realises def:pt-gm-brauer-bridge once its
+  coefficient is NSW's" now holds.
+
+  SYNC WITH MAIN (this session): main moved from 82befb4 to 6dc35aa (gcft-403-pt-restricted-product:
+  019e862, eade2aa, c99e5d4 and the ledger commit 6dc35aa) after 52d1914, so it was merged into the
+  branch as the review asked. Lean and blueprint merged automatically (GmTemplate reaches
+  RestrictedProduct only through ExactSequence; the blueprint edits are in different nodes). The
+  conflicts were in the ledger files only, each resolved as a union:
+  - dashboard/upstream-suggestions.md: both branches had filed an "S107" (main: gcft-403's CFT_clean
+    candidate; this branch: its reviewer's local-cft candidate for the five `sepUnitsRep`
+    declarations). Main's S107 row prescribes that whichever merges second renumbers to S108, so this
+    task's entry is now S108 (index row + section heading, placed after main's S107, each with a
+    renumbering note). In its row, "its pinned coefficient `unitsRep` must become `sepUnitsRep`" now
+    reads "became ... at the gcft-413 revision".
+  - TechDebt.md, four hunks: the mirror's "Last synced" history keeps both paragraphs, newest first
+    (gcft-403's, then gcft-413's); the single-valued mirror table rows are taken from main (the later
+    sync; the next review re-syncs them to the 12 of dashboard/SUMMARY.md); Part II keeps both field
+    notes and Part III both review entries, in review order (gcft-413's, then gcft-403's). The
+    gcft-413 texts' "S107" became "S108" ("filed as S107" kept). A Part III entry records the
+    resolution (the gcft-361 worker's 2026-11-28 merge entry is the precedent). Against main, the diff
+    of the two files is insertions only (251 + 54 lines, 0 deleted).
+  Validation on the merged tree: `lake build` green (11649 jobs; own-module output = the 10 anchored
+  `declaration uses sorry` notices); `python3 dashboard/generate.py` 12 sorries, strict 0, soft 12
+  (SUMMARY.md unchanged by the merge); census 12 = baseline 12; `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 12 <= 12, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4231 project
+  decls / 10 use sorryAx = 4212 + gcft-403's 19, anchoring OK, naming OK, 0 own-module warnings, 0
+  strict sites, pins OK); `python3 scripts/blueprint_dag_check.py` static and `--lean` OK (252 nodes,
+  238 `\leanok` = 46 reused + 192 in-repo, i.e. main's 237 + def:pt-gm-brauer-bridge; 13 to-prove; all
+  2380 `\leanok` names resolve); PDF 131 pages (main 130), 0 undefined references, 204 overfull boxes
+  against main's 205 (none added).

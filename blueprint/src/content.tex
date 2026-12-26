@@ -10293,7 +10293,11 @@ topological representations \texttt{TopRep}\,$\Z\,G_K$, and use the continuous c
 $H^i(G_K,A):=$ \texttt{ContinuousCohomology.continuousCohomology}\,$i\,A$, landing in
 \texttt{TopModuleCat}\,$\Z$. The Cartier dual $A'=\Hom(A,\bar K^\times)$ is supplied as
 \texttt{LocalField.cartierDualSha}\,$K\,A$, defined for an arbitrary field and already carrying
-\texttt{finite\_cartierDualSha}/\texttt{isDiscrete\_cartierDualSha}. For each place $v$ of $K$
+\texttt{finite\_cartierDualSha}/\texttt{isDiscrete\_cartierDualSha}. (In this Cartier dual of a
+finite $A$, $\bar K$ may be the algebraic closure: only roots of unity occur, and they are separable.
+As a coefficient in its own right, however, $\bar K^\times$ is NSW's, with $\bar K$ a
+\emph{separable} closure (NSW~VI~\S1, VIII~\S1), and must be read as $(\Ksep)^\times$; see
+Definition~\ref{def:pt-gm-brauer-bridge}.) For each place $v$ of $K$
 (Definition~\ref{def:place}), $K_v=$ \texttt{Place.completion}\,$v$ is the completion, the restriction
 $G_{K_v}\hookrightarrow G_K$ is \texttt{Field.absoluteGaloisGroup.map}\,$(\text{\texttt{algebraMap}}\,
 K\,K_v)$, and the per-place duality input is the local seam
@@ -10436,8 +10440,8 @@ product because every class is unramified almost everywhere; it is a continuous 
 \begin{proof}
 \uses{def:pt-unramified-subgroup, thm:global-valuation-subring-dvr, thm:finite-place-local-field,
   def:local-field, def:local-ramification, def:place}
-\emph{Every class is unramified almost everywhere} (NSW (8.6.1)), for $A$ a discrete $G_K$-module (the
-discrete topology and open stabilisers). A class $x\in H^i(G_K,A)$ is inflated from
+\emph{Every class is unramified almost everywhere} (NSW (8.6.1)), for $A$ a discrete $G_K$-module
+(discrete topology, open stabilisers). Every class $x$ of $H^i(G_K,A)$ is inflated from
 $H^i(G_K/U,A^U)$ for an open normal subgroup $U$ (NSW (1.2.5); CFT\_clean's joint surjectivity of the
 inflations, for the discrete model of $A$, which the identity of $A$ identifies with $A$). The open
 subgroup $U$ contains the stabiliser of finitely many elements $y\in\bar K$ separable over $K$ (by the
@@ -10574,8 +10578,11 @@ Theorem~\ref{thm:pt-sha-finite}. This is the headline global duality statement.
 
 \section{The $\bar K^\times$ template: reconnecting to Albert--Brauer--Hasse--Noether}
 
-The repository already proves the $i=2$, $A=\bar K^\times$ instance of global duality in a different
-cohomological world --- the Brauer group $\Br K$ as \texttt{tateProfinite}\,$(\texttt{SeparableClosure.unitsRep}\,K)\,2$
+In this section the coefficient $\bar K^\times$ is NSW's, whose $\bar K$ is a \emph{separable} closure
+(NSW~VI~\S1, VIII~\S1): $\bar K^\times:=(\Ksep)^\times$, a discrete $G_K$-module through the restriction
+$G_K\to\Gal(\Ksep/K)$, where Mathlib's $G_K=\operatorname{Aut}(K^{\mathrm{alg}}/K)$ acts on the
+algebraic closure $K^{\mathrm{alg}}$. The repository already proves the $i=2$, $A=(\Ksep)^\times$
+instance of global duality in a different cohomological world --- the Brauer group $\Br K$ as \texttt{tateProfinite}\,$(\texttt{SeparableClosure.unitsRep}\,K)\,2$
 and the exact sequence $0\to\Br K\to\bigoplus_v\Br K_v\xrightarrow{\sum\inv_v}\QZ\to0$ of
 Theorem~\ref{thm:abhn}. The following two nodes are the bridge: they identify the $\bar K^\times$ Tate
 object of this chapter with that Brauer group and show the $i=2$ Poitou--Tate row \emph{is} the
@@ -10584,25 +10591,84 @@ template), landing before the research core of the sequence in full generality.
 
 \begin{definition}[The Brauer--$\mathrm{Sha}$ bridge at $i=2$]
 \label{def:pt-gm-brauer-bridge}
-\lean{ContinuousCohomology.globalBrauerShaIso}
-\uses{def:brauer-ses}
-For $A=\bar K^\times=$ \texttt{Field.absoluteGaloisGroup.unitsRep}\,$K$, a canonical isomorphism
+\lean{ContinuousCohomology.globalBrauerShaIso, Field.absoluteGaloisGroup.unitsRepHom_surjective,
+  Field.absoluteGaloisGroup.isIso_unitsRepResHom, Field.absoluteGaloisGroup.sepUnitsRep,
+  ContinuousCohomology.continuousCohomologyUnitsRepIso,
+  ContinuousCohomology.continuousCohomologySepUnitsRepIso}
+\leanok
+\uses{def:brauer-ses, def:units-layer-bridge}
+For $A=\bar K^\times:=(\Ksep)^\times$ --- NSW's $\bar K$ is a separable closure (VI~\S1, VIII~\S1) ---
+as a discrete $G_K$-module through the restriction $G_K\to\Gal(\Ksep/K)$
+(\texttt{Field.absoluteGaloisGroup.sepUnitsRep}\,$K$), a canonical isomorphism
 \[
 (\text{\texttt{forgetTopModuleCat}}\,\Z)(H^2(G_K,\bar K^\times))\ \cong\
-\texttt{ContinuousCohomology.tateProfinite}\,(\texttt{SeparableClosure.unitsRep}\,K)\,2\ =\ \Br K,
+\texttt{ContinuousCohomology.tateProfinite}\,(\texttt{SeparableClosure.unitsRep}\,K)\,2\ =\ \Br K
 \]
-bridging the $\bar K^\times$ continuous-cohomology object of this chapter to the Brauer group of the
-invariant-map chapter (Definition~\ref{def:brauer-ses}). It is the degree-$2$, $\bar K^\times$-coefficient
-case of the general $\Gal(\Ksep/K)$-versus-$\Gal(\bar K/K)$ comparison, made concrete so the ABHN
-machinery is available to the $i=2$ row.
+(NSW~(6.3.4): $H^2(K,\bar K^\times)\cong\Br(K)$), bridging the $\bar K^\times$ continuous-cohomology
+object of this chapter to the Brauer group of the invariant-map chapter
+(Definition~\ref{def:brauer-ses}). It is the degree-$2$, $\bar K^\times$-coefficient case of the general
+$\Gal(\Ksep/K)$-versus-$\operatorname{Aut}(K^{\mathrm{alg}}/K)$ comparison, made concrete so the ABHN
+machinery is available to the $i=2$ row. The bridge holds for every field $K$, so for every global
+field of either characteristic; the Lean declaration \texttt{globalBrauerShaIso} has no
+\texttt{IsGlobalField} hypothesis.
+
+\emph{Lean status (task gcft-413): the coefficient was corrected at review.} The scaffold first took
+for $\bar K^\times$ the module \texttt{absoluteGaloisGroup.unitsRep} of local-cft, the unit group of
+the \emph{algebraic} closure $K^{\mathrm{alg}}$ of Mathlib, and with that coefficient the statement is
+false for every global function field. In characteristic $p$, $x\mapsto x^p$ is an automorphism of the
+$G_K$-module $(K^{\mathrm{alg}})^\times$, so $H^2(G_K,(K^{\mathrm{alg}})^\times)$ is uniquely
+$p$-divisible (it is the prime-to-$p$ part of $\Br K$, cf.\ NSW~(6.3.6)), whereas $\Br K$ has elements
+of order $p$ (local invariants $1/p$ and $-1/p$ at two places, Theorem~\ref{thm:abhn}). So no
+isomorphism of that type exists; this was machine-checked for every global field of
+characteristic $p$, and the scratch proof is reproduced in the task notes. The review corrected the
+coefficient to NSW's $(\Ksep)^\times$ and dropped the \texttt{IsGlobalField} hypothesis, which the
+corrected bridge does not use. The algebraic-closure statement survives as the perfect-field
+specialisation:
+\begin{itemize}
+\item \texttt{unitsRepHom\_surjective}, \texttt{isIso\_unitsRepResHom}: for $K$ perfect (among global
+fields: the number fields), the inclusion of $(\Ksep)^\times$ in $(K^{\mathrm{alg}})^\times$ is an
+isomorphism of $\Gal(\Ksep/K)$-modules;
+\item for $K$ perfect, the bridge holds with the coefficient $(K^{\mathrm{alg}})^\times$, in every
+degree $n\ge1$ (\texttt{continuousCohomologyUnitsRepIso}); for a number field and $n=2$ this is the
+original statement.
+\end{itemize}
 \end{definition}
+\begin{proof}
+\leanok
+\texttt{globalBrauerShaIso} is the case $n=2$ of \texttt{continuousCohomologySepUnitsRepIso}, an
+isomorphism $H^n(G_K,(\Ksep)^\times)\cong\Hhat^n(\Gal(\Ksep/K),(\Ksep)^\times)$ for every field $K$ and
+every $n\ge1$. It is the composite of three isomorphisms of local-cft and CFT\_clean:
+\begin{enumerate}
+\item \texttt{continuousCohomologyTransportDiscreteModel}: the transport of continuous cohomology
+along the restriction $G_K=\operatorname{Aut}(K^{\mathrm{alg}}/K)\simeq\Gal(\Ksep/K)$, an isomorphism of
+topological groups (\texttt{absoluteGaloisGroupEquivGalSepGeneral});
+\item \texttt{tateProfiniteContinuousCohomologyIso}: in degrees $n\ge1$, the continuous cohomology of
+a discrete module over the profinite group $\Gal(\Ksep/K)$ is its profinite Tate cohomology, the
+colimit of the finite layers $H^n(G/U,A^U)$. This is the positive-degree half of
+\texttt{continuousCohomologyShaIso} and needs no local-field hypothesis; the module $(\Ksep)^\times$
+is discrete (\texttt{isDiscrete\_unitsRep}, Definition~\ref{def:units-layer-bridge});
+\item \texttt{tateProfiniteMapIso} of the coefficient isomorphism: $(\Ksep)^\times$ pulled back along
+the restriction and back along its inverse is $(\Ksep)^\times$, by the identity
+(\texttt{resSymmResHom}, after \texttt{toRepDiscreteModelIso}).
+\end{enumerate}
+In degree $2$ the target is $\Br K$ (Definition~\ref{def:brauer-ses}).
+
+\texttt{continuousCohomologyUnitsRepIso}, the perfect case: for $K$ perfect every element of
+$K^{\mathrm{alg}}$ is separable over $K$, so $\Ksep=K^{\mathrm{alg}}$; in Mathlib these are
+\texttt{isSeparable\_of\_perfectField} and \texttt{separableClosure.eq\_top\_iff}. So local-cft's
+injective inclusion \texttt{unitsRepResHom} is onto and an isomorphism of representations
+(\texttt{unitsRepHom\_surjective}, \texttt{isIso\_unitsRepResHom}). Steps~1 and~2 for the coefficient
+$(K^{\mathrm{alg}})^\times$ are followed by \texttt{tateProfiniteMapIso} of the inverse of this
+isomorphism.
+\end{proof}
 
 \begin{theorem}[The $i=2$ Poitou--Tate row for $\bar K^\times$ is ABHN]
 \label{thm:pt-gm-i2}
 \lean{ContinuousCohomology.poitouTate_brauer_i2}
 \uses{def:pt-gm-brauer-bridge, def:pt-row, thm:abhn}
 Under the bridge of Definition~\ref{def:pt-gm-brauer-bridge}, the $i=2$ Poitou--Tate row
-(Definition~\ref{def:pt-row}) for $A=\bar K^\times$,
+(Definition~\ref{def:pt-row}) for $A=\bar K^\times=(\Ksep)^\times$ (\texttt{sepUnitsRep}, the
+coefficient of the bridge),
 $H^2(G_K,\bar K^\times)\to P^2(K,\bar K^\times)\to H^0(G_K,\Z)^\vee$, is identified with the
 Albert--Brauer--Hasse--Noether sequence
 $0\to\Br K\to\bigoplus_v\Br K_v\xrightarrow{\sum\inv_v}\QZ\to0$ of Theorem~\ref{thm:abhn}: the
