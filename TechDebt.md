@@ -19,6 +19,64 @@ synced at, and losing to `dashboard/SUMMARY.md` on any disagreement.
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
+*Last synced: 2026-12-26 by the reviewer at the review of `gcft-404-pt-localization-map` (verdict **request_changes** — on the pinned
+STATEMENT of `ContinuousCohomology.localizationCochain`, not on the work; the NSW-faithful correction is authorised in the Part III entry), on
+the reviewed HEAD `b612dc8` = the worker's single work commit `1d950c3` + its own merge `b612dc8` of `main` @ `3b95bc7` (gcft-413's revision,
+S108, notes and ledger commits; one conflict, `dashboard/upstream-suggestions.md`, resolved as a union with this branch's suggestion renumbered
+S108 → S109 as `main`'s S107 row prescribes); HEAD CONTAINED `main` @ `3b95bc7` at review start and `main` did NOT move during the review
+(re-checked before this ledger commit and before the verdict) — no reviewer merge. `python3 dashboard/generate.py` → **12** sorries in **5**
+files (= `main`: this task **−0** — the listed `localizationCochain` stays `sorry` because its pinned signature is WRONG: it quantifies over
+EVERY `TopRep ℤ G_K`, while NSW (8.6.1)–(8.6.2) localise DISCRETE modules and for `A = ∏_n ℤ/2ℤ` (product topology, trivial action) the tuple
+`(res_v x)_v` of a family of quadratic characters ramified at pairwise distinct places lies in no restricted product — see Part III; the 12 are
+`PoitouTate.ExactSequence` 5, `GlobalPairing` 2, `Localization` 2, `ShaDuality` 2, `GmTemplate` 1), **81** modules scanned, strict **0**, soft
+**12** in 6 modules (= `main`; the +485/−1 of `PoitouTate/Localization.lean` grepped by me: 0 `change` / `convert` / `erw` / `set_option` /
+`attribute` / `native_decide` / `nolint` / `admit`; 7 `simp only [...]` with explicit lemma lists and 3 terminal `simp [hc]`; 0 lines over 100
+characters; `git diff --check` clean), **13** annotated keys (`annotations.json` identical to `main`'s), **0** open proposals;
+`scripts/.sorry-baseline` **12** (= `main`'s, re-set by the worker on the merged tree). `bash scripts/global-cft-gate.sh` → **`GLOBAL-CFT GATE
+PASS`** by my own run on `b612dc8` (`/tmp/rev404/gate.log`: `Build completed successfully (11649 jobs)`, 0 `error:`; census **12 ≤ 12**;
+dashboard fresh and agreeing (12); aggregator complete; `AXIOM SWEEP PASS — 4258 project decls scanned, 10 use sorryAx` (`main` 4231 / 10: +27
+constants = the ten new names and their auxiliaries, `sorryAx` users unchanged); anchoring OK; naming lint OK; **own-module warnings 0** with 10
+`declaration uses sorry` notices = the anchored frontier; `debt tracking OK: 0 strict site(s), all annotated`; pins `cft=cf9c176
+localClassFieldTheory=d74da79 mathlib=b87ed34`). By me besides: `#print axioms` ×12 (the ten new `\lean{}` names `[propext, Classical.choice,
+Quot.sound]` each; the two pinned holes `localizationCochain`, `tateShafarevich_eq_ker_localizationCochain` carry `sorryAx`), `#lint in` the
+module 0 errors in 12 declarations (14 linters), the worker's CORRECTED forms re-elaborated by me against the built module (`/tmp/rev404/Fix.lean`:
+`localizationCochain'` with `[DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A))` and the body `x ↦ ⟨fun v => (map
+(Field.absoluteGaloisGroup.map (algebraMap K v.completion)) (𝟙 _) i).hom x, eventually_map_mem_unramifiedSubgroup A hA i x⟩`,
+`tateShafarevich_eq_ker_localizationCochain'`, `continuous_localizationCochain'` — axiom-clean ×3; the 𝔾ₘ module `discreteModel (sepUnitsRep
+K)` satisfies both hypotheses, `inferInstance` / `isDiscrete_res_continuousMulEquiv …`), the two pinned declarations `diff`ed against `main`'s
+(byte-identical through `:=` and body), the node's `\lean{}` list `diff`ed against the module's `-- blueprint: def:pt-localization-map` anchors
+(11 = 11), `blueprint_dag_check.py` static + `--lean` OK (252 nodes, 238 `\leanok`, 13 to-prove, all 2380 `\leanok` names resolve;
+critical-path depth 5 → 6 — an ARTIFACT of the new proof edge `\uses{thm:finite-place-local-field}`, a node proved at gcft-115 that still
+lacks its `\leanok`, one of the standing "ready for `\leanok`" trio), the PDF rebuilt in a scratch (`latexmk -pdf`: 131 pages, 0 undefined
+references, 204 overfull boxes = `main`'s), **NSW re-read on the text** (`/tmp/gcft413/nsw.txt`, the electronic edition: the VIII §6 preamble
+"Mod_S(G_S) is the category of discrete G_S-modules which are finitely generated as ℤ-modules and whose torsion has order #tor(A) ∈ ℕ(S)";
+(8.6.1) "Let A ∈ Mod_S(G_S) and let M be equal to A or A'. Then the homomorphism res^i : H^i(G_S, M) → ∏_{p∈S} H^i(k_p, M) maps H^i(G_S, M)
+into P^i(G_S, M)", proved through the inflation from a finite layer `K|k` and the primes unramified in `K L_A`; (8.6.2) "The homomorphisms
+λ^i … which exist by (8.6.1), are called the localization maps. We set Ш^i(G_S, M) = ker(λ^i)"; (7.2.14) `H^i_nr(k, A) = im(H^i(Γ, A^T) →
+H^i(G_k, A))` — every citation of the worker's exact; NOTE that NSW's `M = A' = Hom(A, O_S^×)` is a discrete module NOT finitely generated in
+general (`A = ℤ`: `A' = O_S^×`), so "discrete" is NSW's own baseline for the localisation, not an over-generalisation), and the kernel closure
+of the ten names WALKED (`/tmp/rev404/closure.out`): **65 923** constants (Mathlib 57 705, Init 7323, Batteries 184, Aesop 3, Std 5; own 234 in
+5 modules), axioms exactly `{propext, Classical.choice, Quot.sound}`; **CFT_clean 345 constants in 15 modules** (`ColimitBridge` 175,
+`ContinuousCochain` 50, `Inflation` 38, `FunctorLimit` 16, `ContinuousInflation` 13, `TopologicalModels` 13, `FiniteLayerCocone` 10, `Colimit` 9,
+`FiniteLayers` 8, `Topology.Algebra.Group.Quotient` 6, `DiscreteContinuousComparison` 2, `Functoriality` 2, `HomologyCochainColimit` 1,
+`HomologyColimit` 1, `JointSurjectivity` 1 — the joint-surjectivity machinery behind `exists_layer_continuousInf_eq`), marker attribution BY
+DECLARATION (CFT_clean's `generate.scan_files()` ∩ closure): **0 strict sites** (`set_option` 0, `erw` 0 — the 15 modules carry none at the pin;
+their `@[implicit_reducible]` tags are CFT_clean's recommended non-debt form) and **12 soft `change`** in 3 modules (`ColimitBridge` 6:
+`contCochainSubmodule_le_range` ×5, `continuous_of_cosetConst`; `ContinuousCochain` 3: `canonicalChainInf_mem`,
+`contCochain_mem_range_contCochainInflation`, `finiteLayerCochainCocone`; `FunctorLimit` 3: `functorEquivalenceHomologyIso`,
+`preservesColimit_homologyFunctor_functorEquivalence` ×2); **local-cft 124 constants in 7 modules** (`Unramified.Basic` 39, `Foundations.Basic`
+36, `TateDuality.GaloisGroupBridge` 20, `Foundations.AdicCompletion` 14, `Unramified.MaximalUnramified` 12, `TateDuality.AbsoluteGaloisGroup` 2,
+`TateDuality.ContCohomologyBridge` 1), 0 strict (local-cft has none), **0 of its 8 soft sites** reached (`Unramified.Basic`'s
+`frobenius_restrict` is NOT in the closure — the constants reached there are `galResidueHom`, `galResidueHom_surjective`,
+`natCard_residueGal_eq_inertiaDeg` and the Hensel-type helpers). Dependency pins seen: cft `cf9c176e`, localClassFieldTheory `d74da79f`, mathlib
+`b87ed347` (= `scripts/.dependency-pins`, `lake-manifest.json`, `.lake/packages/*` HEADs); both dependency ledgers re-read at the pins
+(CFT_clean `dashboard/SUMMARY.md` @ `10e12d6c`: 808 strict / 433 `respectTransparency` / 184 `erw` / 1688 soft, Part III latest §G45;
+local-cft: 0 sorries, 0 strict, 8 soft in 4 modules, latest entry 2026-12-25 `pt-71-stage6-drop-perfectfield`) — unchanged. No
+dependency-change proposal filed, none needed (`STATEMENT-HEADERS CHANGED` n/a; `upstream/` holds `.gitkeep` only); the suggestion **S109**
+(the worker's; S108 on the branch, renumbered at its merge) gained my addendum in `dashboard/upstream-suggestions.md` and its Mathlib half (b)
+its Part IV number **M90**. The next review re-syncs this paragraph. See the `Dependencies` block of `dashboard/SUMMARY.md` for the pins and
+the dependencies' headline figures.*
+
 *Last synced: 2026-12-26 by the reviewer at the SECOND review of `gcft-413-pt-gm-brauer-bridge` (verdict **approve**), on the reviewed HEAD
 `5a5338d` = the revision commit `32fda80` (`def:pt-gm-brauer-bridge`: `ContinuousCohomology.globalBrauerShaIso` REALISED with NSW's coefficient
 `K̄ˣ = (Kˢᵉᵖ)ˣ` — `Field.absoluteGaloisGroup.sepUnitsRep` —, the unused `IsGlobalField` hypothesis dropped, body
@@ -5993,6 +6051,42 @@ same review: CFT_clean's staged `zeroIso_naturality` (`φ = id`) generalises to 
 `ContRepresentation.coind₁Res_apply` / `map_one` step (`map_comp_zeroIso_hom`), and from it "inflation is onto in degree `0`" is a six-line argument
 on invariants (`surjective_continuousInf_zero`) — the generic half of a global node is often a one-step generalisation of a dependency's staged
 lemma; file it as a dependency candidate (S107) rather than proving it ad hoc at the global level, and anchor it to the node it serves.
+
+**The scaffold's generic `A : TopRep ℤ G_K` is NOT NSW's "`G_S`-module": NSW's modules are DISCRETE, a `TopRep` only asks each `σ` to act continuously — a Poitou–Tate node whose proof passes through a finite layer must pin `[DiscreteTopology A]` AND open stabilisers (`IsDiscrete (TopRep.toRep A)`), and a wrong `def` pin with an INHABITED type is refuted by a counterexample to its defining property, not by `IsEmpty` (gcft-404 review, 2026-12-26).**
+NSW's localisation `λ^i : H^i(G_S, M) → P^i(G_S, M)` exists by (8.6.1) for `M = A` or `A' = Hom(A, O_S^×)`, `A ∈ Mod_S(G_S)` — discrete
+`G_S`-modules, finitely generated over `ℤ` — and its proof is "every class is inflated from a finite layer `K|k` (NSW (1.2.5), which needs the
+module DISCRETE), and at the primes unramified in `K L_A` the restriction is unramified". The gcft-401 scaffold pinned
+`ContinuousCohomology.localizationCochain (A : TopRep ℤ (Field.absoluteGaloisGroup K)) (i : ℕ) : continuousCohomology i A →+
+restrictedLocalCohomology A i` for EVERY topological module. Mathlib's `TopRep k G` is a topological `k`-module with
+`ρ : ContRepresentation k G V = G →* (V →L[k] V)` — each `g` acts continuously, nothing is asked of `G × V → V` — so `A = ∏_n ℤ/2ℤ` with the
+product topology and the trivial action is a `TopRep`, `H^1_cont(G_K, A) = Hom_cont(G_K, A) = ∏_n Hom_cont(G_K, ℤ/2ℤ)`, and the class
+`x = (χ_n)_n` of quadratic characters ramified at pairwise distinct finite places `v_n` (`ℚ(√p_n)`, `p_n` the `n`-th odd prime; Artin–Schreier
+characters over a function field) restricts at `v_n` to a homomorphism `G_{v_n} → A` whose `n`-th component does not kill `I_{v_n}` — outside
+`unramifiedSubgroup A 1 v_n = {f : f ∘ π = f on G_{v_n}/I_{v_n}}` for EVERY `n` —, so `(res_v x)_v` lies in no restricted product and no
+additive map of the pinned type is the blueprint's `x ↦ (res_v x)_v` (the gcft-404 worker's argument, on paper; re-derived by the reviewer
+against Mathlib's `TopRep` / `ContRepresentation` and the in-repo `unramifiedSubgroup`; a machine-checked version — characters ramified at
+infinitely many prescribed places — is far from the current API and was not demanded). The two junk escapes are closed by the protocol: `0`
+or "the localisation on the almost-everywhere-unramified classes, a `Classical.choice` complement elsewhere" is sorry-VALUED DATA in disguise
+(the task text: "sorry-valued data is replaced by the blueprint's explicit construction, never an arbitrary `Classical.choice` witness"). Rules:
+(i) in this chapter BOTH discreteness hypotheses are needed and neither implies the other — `IsDiscrete` alone fails (the trivial action on
+`∏ ℤ/2ℤ` has every stabiliser equal to `G_K`, open), `DiscreteTopology` alone fails (a discrete carrier with an arbitrary `G →* Aut(A)` has no
+finite-layer description of its cochains; CFT_clean's `exists_layer_continuousInf_eq` needs open stabilisers) — and they are exactly
+local-cft's hypotheses on `LocalField.localTatePairingSha` / `localTatePairingSha_res_perfect`, so the downstream nodes need them anyway; the
+spelling is `(A : TopRep ℤ (Field.absoluteGaloisGroup K)) [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A))`, and the 𝔾ₘ template's
+`discreteModel (Field.absoluteGaloisGroup.sepUnitsRep K)` satisfies both (`inferInstance`; `isDiscrete_res_continuousMulEquiv
+(Field.absoluteGaloisGroupEquivGalSepGeneral K) (SeparableClosure.isDiscrete_unitsRep K)`); (ii) "discrete" (not "finitely generated") is the
+NSW-faithful hypothesis for the LOCALISATION: NSW's own `M = A' = Hom(A, O_S^×)` is discrete and not finitely generated for `A = ℤ`, and the
+almost-everywhere-unramifiedness is PROVED here for every discrete `A` (`eventually_map_mem_unramifiedSubgroup`) — finiteness enters only with
+the duality theorems ((8.6.7): `A` finitely generated; (8.6.10): `A` finite); (iii) rule (iii) of the gcft-413 note ("an `IsEmpty` proof is
+the only acceptable evidence") is for THEOREM pins and for `def` pins whose type can be empty; for a `def` pin whose type is inhabited (any map
+type) the evidence is a counterexample to the blueprint's DEFINING PROPERTY, verified by the reviewer on paper when machine-checking is out of
+reach, together with the corrected form PROVED on the side — which gcft-404 session 1 delivered (NSW (8.6.1) sorry-free for every discrete
+`A`, the corrected `def` and `thm:pt-sha-eq-ker` elaborated and axiom-clean), so the one-bounce cost of rule (iv) applies; (iv) this is the
+THIRD transcription error of the gcft-401 scaffold caught by a proof task (the coefficient `K̄ˣ` at gcft-413, the `Ĥ^0` convention at gcft-403,
+the module class here): every remaining pin of the chapter — `poitouTateDualityMap`, `poitouTateRow`, `poitouTateRow_exact`,
+`globalTatePairing`, `globalTatePairing_perfect`, `tateShafarevichDuality`, `finite_tateShafarevich` (which has `[Finite A]` + `IsDiscrete`
+but NOT `DiscreteTopology`) — carries the same generic `A` and must be re-pinned by the operator against NSW's hypotheses BEFORE its task
+starts, or each will pay the bounce.
 
 # Part III — Log
 
@@ -66654,6 +66748,222 @@ gcft-401 scaffold modules lack it too); the first review's note that the five `s
 (4) **Tooling (unchanged):** `scripts/blueprint_uses_walk.py` is broken on v4.37.0-rc1 (`Lean.ImportedConsts` has no `toList`); the worker
 checked the node's `\uses` edges by hand (`def:brauer-ses`, `def:units-layer-bridge`) — operator-owned.
 
+### 2026-12-26 — task gcft-404-pt-localization-map (review of `b612dc8` = the work commit `1d950c3` + the worker's merge of `main` @ `3b95bc7`; HEAD already contained `main`; verdict request_changes — the pinned statement of `ContinuousCohomology.localizationCochain` is NOT NSW-faithful: it quantifies over every topological `G_K`-module, NSW's localisation (8.6.1)–(8.6.2) is for discrete modules, and for a non-discrete `A` no map of the pinned type is the localisation; the worker's work is correct and stays)
+
+**Scope.** `git diff --stat main...HEAD` on the reviewed HEAD `b612dc8` against `main` @ `3b95bc7`: 4 files, +735/−2 —
+`GlobalClassFieldTheory/PoitouTate/Localization.lean` +485/−1 (TEN new sorry-free declarations above the pin, all anchored
+`-- blueprint: def:pt-localization-map`; two private `import`s for proofs only — CFT_clean's `ContCohomology.JointSurjectivity` (already in the
+closure) and `Mathlib.RingTheory.Henselian`; the module docstring rewritten: Main definitions / Main statements / On the way / Implementation
+notes with the deviation / References (NSW I §2, VII §2, VIII §5–6) / Tags; the two pinned declarations `localizationCochain` and
+`tateShafarevich_eq_ker_localizationCochain` BYTE-IDENTICAL to `main`'s — re-extracted and `diff`ed by me), `blueprint/src/content.tex`
++44/−1 (`def:pt-localization-map`: `\lean{}` 1 → 11 names, "(NSW (8.6.1), (8.6.2).)" appended, a NEW `proof` environment with
+`\uses{def:pt-unramified-subgroup, thm:global-valuation-subring-dvr, thm:finite-place-local-field, def:local-field, def:local-ramification,
+def:place}` — the route of (8.6.1) as formalised — and a "Lean status (task gcft-404)" paragraph with the counterexample and the proposed
+correction; the statement text untouched; no `\leanok`), `dashboard/upstream-suggestions.md` +61 (**S109**, index row + section; S108 on the
+branch, renumbered at the worker's merge), `tasks/gcft-404-pt-localization-map.yaml` +145 (`depends_on` += gcft-402 / gcft-114 / gcft-115, the
+owners of the new proof `\uses`; the session-1 notes: the WRONG statement with its counterexample, the proposed correction with its verified
+bodies, the ten declarations, S109, the SYNC paragraph, validation). Census **12 → 12** on the merged tree (the branch alone 13 → 13; the task's
+target was −1): the listed sorry stays, for the reason below. `annotations.json`, `dashboard/SUMMARY.md`, `scripts/.sorry-baseline` identical
+to `main`'s.
+
+**What happened, and why the verdict is what it is.** The task's one sorry, `localizationCochain (A : TopRep ℤ (Field.absoluteGaloisGroup
+K)) (i : ℕ) : continuousCohomology i A →+ restrictedLocalCohomology A i`, is the blueprint's `x ↦ (res_v x)_v` into the restricted product
+`P^i(K, A)`, for EVERY topological `G_K`-module `A`. NSW (8.6.1)–(8.6.2) (re-read by me on the text, `/tmp/gcft413/nsw.txt`) define `λ^i` for
+`M = A ∈ Mod_S(G_S)` — "discrete G_S-modules which are finitely generated as ℤ-modules" — or `M = A'`, by the proof "x is inflated from a
+finite layer `K|k`; at the primes unramified in `K L_A`, `res_p x ∈ H^i_nr(k_p, A)`", which needs the module discrete (NSW (1.2.5)). Mathlib's
+`TopRep k G` carries `ρ : ContRepresentation k G V = G →* (V →L[k] V)` (each `g` acts continuously; nothing on `G × V → V`; checked by me in
+`Mathlib/RepresentationTheory/Continuous/Basic.lean` l. 66 and `TopRep.lean` l. 34), so `A = ∏_n ℤ/2ℤ` with the product topology and the
+trivial action is a `TopRep ℤ G_ℚ`; `H^1_cont(G_ℚ, A) = Hom_cont(G_ℚ, A) = ∏_n Hom_cont(G_ℚ, ℤ/2ℤ)` (trivial action: `d^0 = 0`, the continuous
+1-cocycles are the continuous homomorphisms, a continuous map into a product is a tuple of continuous maps); for `x = (χ_n)_n`, `χ_n` the
+character of `ℚ(√p_n)`, `p_n` the `n`-th odd prime, `res_{p_n} x` has `n`-th component `χ_n ∘ φ_{p_n}`, the character of the totally ramified
+`ℚ_{p_n}(√p_n) / ℚ_{p_n}`, nontrivial on `I_{p_n}`, so `res_{p_n} x ∉ unramifiedSubgroup A 1 (p_n)` (the image of `H^1(G_v/I_v, A^{I_v}) →
+H^1(G_v, A)`, i.e. the homomorphisms killing `I_v`, with `A^{I_v} = A`) for EVERY `n`: `(res_v x)_v` is in no restricted product. (Function
+fields: Artin–Schreier characters ramified at distinct places.) The worker's argument is on paper (a machine-checked version is far from the
+current API — characters ramified at infinitely many prescribed places); I re-derived it against the actual definitions and it is correct.
+Since the pinned type is inhabited, the only ways to fill it are junk — `0`, or the localisation on the almost-everywhere-unramified classes
+with a `Classical.choice` complement — both sorry-VALUED DATA in disguise, which the task text forbids. So the statement is WRONG as a
+`def` pin: no term of that type IS the localisation. The worker did exactly what the protocol and the gcft-413 precedent prescribe: left the
+signature, recorded the counterexample in `notes:` and in the node, proved NSW (8.6.1) sorry-free for every DISCRETE `A`
+(`eventually_map_mem_unramifiedSubgroup`, under `[DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A))` — local-cft's two discreteness
+hypotheses on `localTatePairingSha`), verified the corrected `def`, `thm:pt-sha-eq-ker` and the continuity against the build in a scratch, and
+left the task open. **Re-run by me**: the scratch (`/tmp/rev404/Fix.lean`, the worker's text) elaborates with exactly the three reported
+axiom lines `[propext, Classical.choice, Quot.sound]`, and the two `example`s for the 𝔾ₘ module hold. The verdict is `request_changes` because
+check (1) FAILS on the node as it stands and the NSW-faithful correction is known, verified, and the reviewer — not the worker — moves a
+pinned signature; this round asks for exactly that (see "Where the difficulty lies" (1)). Is "discrete" the right strength? Yes: NSW's own
+`M = A' = Hom(A, O_S^×)` is a discrete module that is NOT finitely generated for `A = ℤ` (`A' = O_S^×`), so NSW's localisation already covers
+non-f.g. discrete modules; finiteness enters only with the duality theorems ((8.6.7) finitely generated, (8.6.10) finite). And both hypotheses
+are needed — `IsDiscrete` alone fails on the counterexample itself (the trivial action has every stabiliser equal to `G_K`, open),
+`DiscreteTopology` alone gives no finite-layer description (CFT_clean's `exists_layer_continuousInf_eq` needs open stabilisers).
+
+**What landed (all sorry-free, `#print axioms` `[propext, Classical.choice, Quot.sound]` ×10 by my run; `#lint in` 0 errors in 12
+declarations).** (1) `LocalField.mem_maximalUnramified_of_aeval_eq_zero (F) (Ω) [IsSepClosure F Ω] {g a b : 𝒪[F][X]} (hg : g.Monic)
+(hab : a * g + b * derivative g = 1) {β : Ω} (hβ : aeval β (g.map (algebraMap 𝒪[F] F)) = 0) : β ∈ maximalUnramified F Ω` — the roots of a monic
+integral polynomial with separable reduction lie in `Fⁿʳ`: the splitting field `E ⊆ Ω` is Galois, an automorphism trivial on the residue field
+fixes each root (`σ r ≡ r`, `g'(r)` a unit of `𝒪[E]` by `b(r) g'(r) = 1`, Mathlib's `IsLocalRing.eq_of_eval_eq_zero_of_not_isUnit_sub`), so
+local-cft's `galResidueHom F E` is injective, bijective with `galResidueHom_surjective`, `f = [E : F]`, `IsUnramified F E`
+(`isUnramified_iff_inertiaDeg_eq_finrank`, `natCard_residueGal_eq_inertiaDeg`), `E = F_{[E:F]} ≤ Fⁿʳ` (`eq_unramifiedOfDegree`) — the local
+step of (8.6.1)'s proof, the count of the in-repo `LocalField.isUnramified_of_galResidueHom_injective` (SecondInequality/Chevalley.lean)
+inlined to keep `PoitouTate/` off the second-inequality chain (a one-liner to share at the cut; noted, not blocking). (2)
+`Field.absoluteGaloisGroup.exists_ringHom_map_apply (f : K →+* L) : ∃ ι : AlgebraicClosure K →+* AlgebraicClosure L, (∀ c, ι (algebraMap _ _ c)
+= algebraMap _ _ (f c)) ∧ ∀ σ x, ι (map f σ x) = σ (ι x)` — Mathlib's `map f` is restriction along the `IsAlgClosed.lift` it chooses
+(`AlgEquiv.restrictNormal_commutes`; `map` has no API lemma, its `@[simps!]` generates none). (3)
+`Field.absoluteGaloisGroup.exists_finset_isSeparable_of_isOpen (hU : IsOpen (U : Set G_K)) : ∃ s : Finset (AlgebraicClosure K), (∀ y ∈ s,
+IsSeparable K y) ∧ ∀ σ, (∀ y ∈ s, σ y = y) → σ ∈ U` — Krull basis (`krullTopology_mem_nhds_one_iff`) + `q`-th powers of a basis of the finite
+extension (`IsPurelyInseparable.pow_mem`, `iterateFrobenius_inj`). (4) `IsGlobalField.FinitePlace.eventually_map_apply_eq_of_mem_inertiaSubgroup
+(hy : IsSeparable K y) : ∀ᶠ v in cofinite, ∀ σ ∈ inertiaSubgroup v.completion, map (algebraMap K v.completion) σ y = y` — at the places where
+the coefficients of the minimal polynomial `g` and of the Bézout cofactors `a, b` are integral (`FinitePlace.finite_setOf_notMem`, gcft-114's
+node), `ι y` is a root of a monic integral polynomial with separable reduction, hence in `K_vⁿʳ` by (1), which `I_v` fixes
+(`mem_inertiaSubgroup_iff`, gcft-402's). (5) `IsGlobalField.FinitePlace.eventually_map_mem_of_mem_inertiaSubgroup (hU : IsOpen U) : ∀ᶠ v in
+cofinite, ∀ σ ∈ inertiaSubgroup v.completion, map (algebraMap K v.completion) σ ∈ U` — (3) + (4) + `Filter.eventually_all_finset`: "a finite
+extension is unramified at almost all places" in the inertia-group form. (6) `ContinuousCohomology.coeffInfRes (X : TopRep k G) (φ : H →ₜ* G)
+(N) [N.Normal] (M) [M.Normal] (h : N ≤ M.comap φ) : TopRep.res (QuotientTopGroup.map N M φ h) (X^M) ⟶ (X|_H)^N` — CFT_clean's `coeffInfl` for a
+change of group (the case `φ = id`), stated for a general ring `k` (at `k = ℤ` the `TopRep.ofHom` elaborates `AddCommGroup.toIntModule` against
+the `TopRep`'s own `Module ℤ`, the worker's documented reason). (7) `ContinuousCohomology.continuousInf_comp_map : continuousInf X n M ≫ map φ
+(𝟙 _) n = map (QuotientTopGroup.map N M φ h) (coeffInfRes X φ N M h) n ≫ continuousInf (res φ X) n N` — inflation commutes with restriction,
+`map_comp` + CFT_clean's `map_congr`, the shape of `continuousInflationMap_comp_continuousInf`. (8)
+`ContinuousCohomology.exists_layer_continuousInf_eq_of_discreteTopology (X : TopRep k G) [DiscreteTopology X] (hX : IsDiscrete (toRep X)) (n) (ξ)
+: ∃ U ξU, (continuousInf X n U).hom ξU = ξ` — NSW (1.2.5) elementwise for a discrete `TopRep` over a profinite group: CFT_clean's
+`exists_layer_continuousInf_eq` (stated for `discreteModel (toRep X)`) transported along the identity `X ≅ discreteModel (toRep X)` (continuous
+both ways, both discrete) by the naturality of inflation. (9) `ContinuousCohomology.map_continuousInf_mem_unramifiedSubgroup (A : TopRep.{0} ℤ
+G_K) (i) {v} {w} (hvw : v = .inl w) (U) [U.Normal] (hU : ∀ σ ∈ inertiaSubgroup w.completion, map … σ ∈ U) (ξ) : (map (absoluteGaloisGroup.map
+(algebraMap K v.completion)) (𝟙 _) i).hom ((continuousInf A i U).hom ξ) ∈ unramifiedSubgroup A i v` — (7) at `φ = G_{K_v} → G_K`, `N = I_v`,
+`M = U` (the `hvw` indirection because an instance on `Place.completion (Sum.inl w)` is not found through the `def Place`, the obstacle
+`Foundations/AdeleRing.lean` documents — a wart to remove when `Place` becomes an `abbrev`, not blocking). (10)
+`ContinuousCohomology.eventually_map_mem_unramifiedSubgroup (A : TopRep.{0} ℤ G_K) [DiscreteTopology A] (hA : IsDiscrete (toRep A)) (i) (x) :
+∀ᶠ v : Place K in cofinite, (map (absoluteGaloisGroup.map (algebraMap K v.completion)) (𝟙 _) i).hom x ∈ unramifiedSubgroup A i v` — NSW
+(8.6.1) for every discrete `A`, all places: (8) + (5) + (9), the archimedean places trivially (`unramifiedSubgroup_inr = ⊤`). Stated with
+EXACTLY the restriction `map (Field.absoluteGaloisGroup.map (algebraMap K v.completion)) (𝟙 _) i` of Mathlib's `tateShafarevich`, so the
+corrected `def` is a one-line `⟨fun v => …, eventually_map_mem_unramifiedSubgroup A hA i x⟩`. `\lean{}` list = the eleven anchors exactly
+(checked by me, 11 = 11).
+
+**Checks, with the PASS/FAIL line each.** (1) *Statement faithfulness to NSW* — **FAIL** (the reason for the verdict), on a PRE-EXISTING
+scaffold statement the task owns: the node `def:pt-localization-map` says "the localization sends a global class to `(res_v x)_v`; it is well
+defined into the restricted product because every class is unramified almost everywhere" for a "topological `G_K`-module `A`"; NSW (8.6.1)
+says it for DISCRETE modules; the Lean matches the node's generality, the node does not match NSW, and the mismatch is not cosmetic — the
+defining property is unsatisfiable for the `A` above, so the `def` cannot be realised without junk. The ten NEW statements are faithful: (10)
+is (8.6.1) under NSW's own hypothesis class (discrete), (8) is (1.2.5), (1)/(4)/(5) are the proof's "primes unramified in `K L_A`" step in the
+inertia-group form matching gcft-402's `unramifiedSubgroup`, (6)/(7) are NSW I §5's compatible pairs, (2)/(3) are Mathlib bookkeeping
+("(not in NSW; standard)" flagged in each docstring). `K : Type`; the group is Mathlib's `Aut(K̄/K)` (the chapter's convention, the group of
+`tateShafarevich`); the local field at a finite place through the in-repo gateway instance
+(`FinitePlace.instIsNonarchimedeanLocalFieldCompletion`, gcft-115); no `IsGlobalField` case split needed (all places, both kinds); `inv`
+normalisation n/a. (2) *The right stacks* — **PASS.** CFT_clean: `continuousInf`, `coeffInfl` (generalised, not redefined), `discreteModel`,
+`exists_layer_continuousInf_eq`, `map_congr`, `map_comp`, `QuotientTopGroup.map`; local-cft: `maximalUnramified`, `unramifiedOfDegree`,
+`eq_unramifiedOfDegree`, `galResidueHom(_surjective, _apply_mk)`, `natCard_residueGal_eq_inertiaDeg`, `isUnramified_iff_inertiaDeg_eq_finrank`,
+`valuativeRelOfFinite` / `isNonarchimedeanLocalField_of_finite` / `valuativeExtension_valuativeRelOfFinite` (the `haveI` pattern of
+`LocalField.layerInv`), `coe_smul_integer`, `restrictSeparableClosure` behind gcft-402's `inertiaSubgroup`; Mathlib: `absoluteGaloisGroup.map`,
+`restrictNormal_commutes`, `krullTopology_mem_nhds_one_iff`, `IsPurelyInseparable.pow_mem`, `IsLocalRing.eq_of_eval_eq_zero_of_not_isUnit_sub`,
+`IntermediateField.adjoin_rootSet_isSplittingField`. No second local theory; `coeffInfRes` and `exists_layer_continuousInf_eq_of_discreteTopology`
+reduce to CFT_clean's lemmas in the special case and are filed as CFT_clean candidates (S109(c)). (3) *Reference discipline* — **PASS.** NSW only —
+(1.2.5), I §5, (7.2.14), VIII §5, (8.6.1), (8.6.2) — cited in the docstrings, the module docstring and the node; every citation re-read by me
+on the text and exact; nothing lifted. (4) *Genuinely proved* — **PASS.** Ten proofs; the one `def` (`coeffInfRes`) is an explicit morphism
+(`Submodule.subtypeL … codRestrict`); no `Classical.choice`-valued data; no smuggled hypothesis — `hab : a * g + b * derivative g = 1` on (1) IS
+the separable-reduction condition, `[DiscreteTopology A]` + `IsDiscrete` on (8)/(10) ARE NSW's module class (and necessary, see above); the
+pinned `def` was NOT filled with junk. (5) *Quality* — **PASS.** `rw` / `exact` / `refine`, 7 `simp only [explicit lemmas]` (3 of them `at h`,
+mid-proof with named lemma lists — the robust form) and 3 terminal `simp [hc]`; no `erw`, no `change` / `convert`, no `set_option`, no seam;
+docstrings on all ten (bold summary, route, NSW pointer or "not in NSW; standard"); module docstring complete (Title, Main definitions, Main
+statements, Implementation notes, References, Tags — the `## Tags` section the gcft-413 review asked the scaffold modules to acquire is here);
+Mathlib naming (`eventually_map_mem_unramifiedSubgroup`, `exists_finset_isSeparable_of_isOpen`, `mem_maximalUnramified_of_aeval_eq_zero`, …);
+`#lint in` 0 errors in 12; 0 lines over 100 characters; `git diff --check` clean; **zero own-module warnings** in my gate run. Two cosmetics for
+the revision (not blocking): the `hvw : v = .inl w` indirection of (9) and the inlined count of (1) (a shared one-liner with
+`isUnramified_of_galResidueHom_injective` at the cut). (6) *Debt* — **PASS**, see below. (7) *Dependency proposals* — none filed, none
+needed (`STATEMENT-HEADERS CHANGED` n/a); S109 records the local-cft / CFT_clean / Mathlib candidates, its Mathlib half numbered **M90** by me
+(Part IV). (8) *Merge race* — HEAD already contained `main` @ `3b95bc7`; the worker's own merge resolved the one conflict
+(`upstream-suggestions.md`) as a union and renumbered S108 → S109 as `main`'s S107 row prescribes (checked: `git diff main --
+dashboard/upstream-suggestions.md` is insertions only); `main` did not move during the review; no reviewer merge.
+
+**Gate.** `GLOBAL-CFT GATE PASS` by my own run on `b612dc8` (`/tmp/rev404/gate.log`): `Build completed successfully (11649 jobs)`, 0
+`error:`; census **12 ≤ 12**; dashboard fresh and agreeing (12); aggregator OK; `AXIOM SWEEP PASS — 4258 project decls scanned, 10 use sorryAx`
+(`main` 4231 / 10; +27 = the ten new names and their auxiliaries); anchoring OK; naming OK; **own-module warnings 0** with 10 `declaration uses
+sorry` notices; `debt tracking OK: 0 strict site(s), all annotated`; pins `cft=cf9c176 localClassFieldTheory=d74da79 mathlib=b87ed34`. By me
+besides: `#print axioms` ×12, `#lint in`, the corrected forms re-elaborated (`/tmp/rev404/Fix.lean`, axiom-clean ×3), the pin `diff`ed against
+`main`'s, the `\lean{}`-vs-anchors diff (11 = 11), `blueprint_dag_check.py` static + `--lean` OK (252 nodes, 238 `\leanok`, 13 to-prove, 2380
+names resolve; depth 5 → 6, the `thm:finite-place-local-field` artifact), the PDF rebuilt in a scratch (131 pages, 0 undefined references, 204
+overfull boxes = `main`'s), the kernel closure walk and the CFT_clean marker attribution (`/tmp/rev404/closure.out`, `cft_attrib.py`), NSW
+re-read on the text.
+
+**Mirror.** Re-synced above on `b612dc8`: the "Last synced" paragraph prepended; the sorry-frontier row (12 / 5, baseline 12 = `main`'s, this
+task −0 with the reason); the soft row (12 in 6, unchanged); the `cft` and `localClassFieldTheory` rows re-read with this review's measured
+inherited exposure (pins unchanged); the proposals line (0; S109 / M90).
+
+**Debt added.** **0 strict, 0 soft** (`python3 dashboard/generate.py`: strict 0 → 0, `change (soft)` 12 → 12, files 6 → 6). No new annotation;
+`annotations.json` identical to `main`'s. No marked declaration touched (the module had none; the repo has 0 strict).
+
+**Removed.** None (nothing to remove in the touched module).
+
+**Net delta.** Sorries `main` @ `3b95bc7` 12 → **12** (this task −0; the −1 of `localizationCochain` is deferred to the revision, where it is
+a verified one-line body); strict 0 → **0**; soft 12 → **12**; annotated keys 13 → **13**; inherited CFT_clean strict sites in the ten names'
+kernel closure **0** (first measurement for this module; 12 soft `change` in 3 modules), local-cft soft sites reached **0 of 8**; proposals 0 →
+0; suggestions S108 → **S109** (M90 for its Mathlib half); pins `cf9c176e` / `d74da79f` / `b87ed347` (unchanged); `scripts/.sorry-baseline`
+12 (`main`'s); `\leanok` nodes 238 → 238 (the node waits for the corrected pin); to-prove 13 → 13; nodes 252 → 252.
+
+**Frontier.** Baseline **12**, all in `PoitouTate/`: `ExactSequence` 5 (`poitouTateDualityMap`, `poitouTateRow` ×3 field-holes,
+`poitouTateRow_exact` — FALSE as pinned at `i = 0`, gcft-403 review), `GlobalPairing` 2 (`globalTatePairing_perfect` FALSE as pinned, gcft-403
+review; gcft-407 in flight on `globalTatePairing`), `GmTemplate` 1 (`poitouTate_brauer_i2`, gcft-414), `Localization` 2
+(`localizationCochain` — WRONG as pinned, this review, correction authorised; `tateShafarevich_eq_ker_localizationCochain` — gcft-405's, its
+signature moves with the pin and its proof is ready in gcft-404's `notes:`), `ShaDuality` 2. Critical-path depth 6 along
+`thm:finite-place-local-field → def:pt-localization-map → def:pt-duality-map → def:pt-row → thm:pt-nine-term → thm:pt-sha-duality` (5 once
+`thm:finite-place-local-field` gets its `\leanok`).
+
+**Inherited.** MEASURED on the reviewed tree (`/tmp/rev404/closure.out`, the gcft-402/403/413 walker re-rooted at the ten names): **65 923**
+constants (Mathlib 57 705, Init 7323, Batteries 184, Aesop 3, Std 5; own 234 in 5 modules — `Foundations.Place` 162, `PoitouTate.Localization`
+27, `Foundations.LocalFieldAtPlace` 23, `PoitouTate.RestrictedProduct` 17, `Foundations.GlobalField` 5), axioms exactly `{propext,
+Classical.choice, Quot.sound}`; **CFT_clean 345 constants in 15 modules** (`ColimitBridge` 175, `ContinuousCochain` 50, `Inflation` 38,
+`FunctorLimit` 16, `ContinuousInflation` 13, `TopologicalModels` 13, `FiniteLayerCocone` 10, `Colimit` 9, `FiniteLayers` 8,
+`Topology.Algebra.Group.Quotient` 6, `DiscreteContinuousComparison` 2, `Functoriality` 2, `HomologyCochainColimit` 1, `HomologyColimit` 1,
+`JointSurjectivity` 1), marker attribution BY DECLARATION (CFT_clean's `generate.scan_files()` ∩ closure): **0 strict sites** — the 15 modules
+carry no `set_option` / `erw` / `native_decide` / `attribute [local …]` at the pin `cf9c176e` (their `@[implicit_reducible]` tags are CFT_clean's
+recommended non-debt form; none of the 15 is in CFT_clean's per-module debt table) — and **12 soft `change`** in 3 modules (`ColimitBridge` 6:
+`contCochainSubmodule_le_range` ×5, `continuous_of_cosetConst`; `ContinuousCochain` 3: `canonicalChainInf_mem`,
+`contCochain_mem_range_contCochainInflation`, `finiteLayerCochainCocone`; `FunctorLimit` 3: `functorEquivalenceHomologyIso`,
+`preservesColimit_homologyFunctor_functorEquivalence` ×2), all behind `exists_layer_continuousInf_eq` (the joint surjectivity of the inflation
+colimit). **local-cft 124 constants in 7 modules** (`Unramified.Basic` 39 — `galResidueHom`, `galResidueHom_surjective`,
+`natCard_residueGal_eq_inertiaDeg`, `integerMulSemiringAction`, the Hensel-type helpers —, `Foundations.Basic` 36, `TateDuality.GaloisGroupBridge`
+20, `Foundations.AdicCompletion` 14 — the gateway instance tower —, `Unramified.MaximalUnramified` 12, `TateDuality.AbsoluteGaloisGroup` 2,
+`TateDuality.ContCohomologyBridge` 1), 0 strict (local-cft has none), **0 of its 8 soft sites** reached (`Unramified.Basic::convert::frobenius_restrict`
+is NOT in the closure; `Foundations.Layers`, `H2Cyclotomic`, `InvariantMap.Order` not reached). Could the contribution have avoided leaning on
+the 12 soft CFT_clean sites? **No** — NSW (1.2.5) IS the joint surjectivity of the inflations, and CFT_clean's proof of it is where those
+`change`s live; the global repo adds nothing to them. Exposure recorded; CFT_clean's soft debt is CFT_clean's.
+
+**Lessons learnt.** No debt removed (none to remove). One Part II field note added (*The scaffold's generic `A : TopRep ℤ G_K` is NOT NSW's
+"`G_S`-module" …*): why BOTH discreteness hypotheses, why "discrete" and not "finitely generated" is NSW-faithful for the localisation, the
+refutation standard for a `def` pin with an inhabited type (a counterexample to the defining property, reviewer-verified, plus the corrected
+form proved — refining rule (iii) of the gcft-413 note), and the list of the chapter's remaining generic-`A` pins. Process: this is the THIRD
+scaffold transcription error caught by a proof task in this chapter (coefficient at gcft-413, `Ĥ^0` convention at gcft-403, module class here),
+each costing one full worker session; the gcft-413 review's request to the operator — tighten the `A`-hypotheses BEFORE gcft-404/405/407–412
+start — was not acted on and the bill came due exactly as predicted. The worker's refutation session again PROVED the corrected forms, so the
+bounce is one round with a one-line body (rule (iv) of the gcft-413 note, confirmed twice).
+
+**Where the difficulty lies (actionable).** (1) **THE REVISION (gcft-404, this round) — the authorised correction**, in
+`GlobalClassFieldTheory/PoitouTate/Localization.lean`: (a) `localizationCochain (A : TopRep ℤ (Field.absoluteGaloisGroup K)) [DiscreteTopology A]
+(hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) : continuousCohomology i A →+ restrictedLocalCohomology A i`, body the verified `where toFun x :=
+⟨fun v => (map (Field.absoluteGaloisGroup.map (algebraMap K v.completion)) (𝟙 _) i).hom x, eventually_map_mem_unramifiedSubgroup A hA i x⟩`,
+`map_zero'` / `map_add'` by `ext v; exact map_zero … / map_add …` (the task `notes:` text, re-elaborated by me); docstring: the hypotheses, NSW
+(8.6.1)/(8.6.2), the deviation ("discrete `A`, not NSW's `Mod_S(G_S)`: finite generation is not needed for the localisation"); (b)
+`tateShafarevich_eq_ker_localizationCochain (A) [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) (i) : tateShafarevich (Place.completion
+(K := K)) A i = (localizationCochain A hA i).ker` — SIGNATURE ONLY, body `sorry` unchanged (gcft-405 owns it; put the verified 8-line proof of
+the `notes:` into `tasks/gcft-405-pt-sha-eq-ker.yaml` `notes:` as "proof ready, apply with `\leanok`"); (c) ADD `theorem
+continuous_localizationCochain (A) [DiscreteTopology A] (hA) (i) : Continuous (localizationCochain A hA i)` (the node's "continuous
+homomorphism"; the verified two-liner `have := discreteTopology_continuousCohomology_of_discrete A i; continuous_of_discreteTopology`),
+anchored `-- blueprint: def:pt-localization-map`, added to the node's `\lean{}`; (d) the module docstring's Implementation-notes paragraph
+"The signature … is left `sorry`" rewritten into the RECORD of the correction (the counterexample kept as its reason); (e) in
+`blueprint/src/content.tex`, `def:pt-localization-map`: the statement text amended to "for a discrete `G_K`-module `A` (discrete topology,
+open stabilisers)", the "Lean status" paragraph turned into the record of the correction, `\leanok` on the statement AND on the `proof`
+environment (all 12 names then axiom-clean; the DAG check's `--lean` confirms); `thm:pt-sha-eq-ker`'s statement text gains the same
+hypotheses (no `\leanok`); (f) `scripts/.sorry-baseline` 12 → 11 (`--set-baseline` on the tree merged with `main`), `dashboard/SUMMARY.md`
+regenerated, `status: complete`, a session-2 `notes:` paragraph, a `notes:` line in `tasks/gcft-410-pt-row.yaml` ("`poitouTateRow`'s `f` is
+`localizationCochain A hA i`, so `poitouTateRow` / `poitouTateRow_exact` / `poitouTate_brauer_i2` must carry `[DiscreteTopology A] (hA :
+IsDiscrete (TopRep.toRep A))` — do NOT change them in gcft-404; the 𝔾ₘ module satisfies both"); (g) the two cosmetics only if free. Expected:
+census 12 → 11, `GLOBAL-CFT GATE PASS`, `\leanok` nodes 238 → 239. (2) **gcft-405** becomes a certification task (the proof is in gcft-404's
+`notes:`; `rw [mem_tateShafarevich, AddMonoidHom.mem_ker]` + `ext v`). (3) **The scaffold's generic `A` (operator; renewed with URGENCY, third
+time):** `poitouTateDualityMap`, `poitouTateRow`, `poitouTateRow_exact`, `globalTatePairing`, `globalTatePairing_perfect`,
+`tateShafarevichDuality`, `finite_tateShafarevich` all quantify over an arbitrary `A : TopRep ℤ G_K` (`finite_tateShafarevich` has `[Finite A]`
++ `IsDiscrete` but NOT `[DiscreteTopology A]` — inconsistent with the corrected pin); re-pin them to NSW's hypotheses — at least `[DiscreteTopology
+A] (hA : IsDiscrete (TopRep.toRep A))` everywhere, `[Finite A]` where NSW (8.6.7)/(8.6.10) need it — together with the two FALSE-as-pinned
+corrections of the gcft-403 review (`Ĥ^0` at archimedean places; Pontryagin vs algebraic dual) BEFORE gcft-408 / 409 / 410 / 411 / 412 start;
+gcft-407 is in flight on `globalTatePairing` and will meet the same wall. (4) **`thm:finite-place-local-field` (operator / next Foundations
+touch):** proved at gcft-115, all three names axiom-clean, still no `\leanok` — one of the standing trio the DAG check reports; it now inflates
+the critical-path depth to 6. (5) **Tooling (unchanged):** `scripts/blueprint_uses_walk.py` broken on v4.37.0-rc1 — operator-owned.
+
 # Part IV — Mathlib TODOs
 
 *The Mathlib changes this repo wants: the exact change, where it goes, what it retires here. Curate — update an
@@ -70715,3 +71025,39 @@ below and the gcft-106 task file cite the old numbers; they mean this entry.)*
 *Revision-review addendum (gcft-359, 2026-11-28, on the merged tree `707ed6d` ⊇ `main` @ `582a3fe`; verdict approve): the numbering **S104 / M88** is confirmed on the merged tree (index row, section heading, this heading and the clauses all agree; `main` holds S103 / M87 for Bauer); all 17 names + the extracted lemma re-verified axiom-clean by `#print axioms`, the kernel closure re-walked (114 756 constants, 5486 CFT_clean / 756 local-cft, attribution identical) — figures unchanged, as they must be for byte-identical declarations at unchanged pins. Status unchanged.*
 
 ### M89 — the generic helpers of the function-field Čebotarev theorem: orthogonality of the powers of a primitive root; linear congruences and gcd divisibility; the `p^M` roots of `X^{p^M} − X`; `1 − w` log bounds; the preimage of a subset under a surjective homomorphism of finite groups; the valuation of a translated valuation subring; `𝓝[>] 1` bookkeeping: (a) `Mathlib/RingTheory/RootsOfUnity/PrimitiveRoots.lean`, beside `IsPrimitiveRoot.geom_sum_eq_zero` (its `n = 1` case): `theorem IsPrimitiveRoot.sum_range_pow_pow_eq_ite {R : Type*} [CommRing R] [IsDomain R] {ζ : R} {m : ℕ} (hζ : IsPrimitiveRoot ζ m) (n : ℕ) : ∑ j ∈ Finset.range m, (ζ ^ j) ^ n = if m ∣ n then (m : R) else 0` (the orthogonality relations of the characters of `ℤ / m`, `geom_sum_mul` + `pow_eq_one_iff_dvd`); (b) `Mathlib/Data/Nat/ModEq.lean` and `Mathlib/Data/Nat/Factorization/Basic.lean`: `theorem Nat.exists_forall_mul_modEq_iff {M k c : ℕ} (hM : 0 < M) (hgc : Nat.gcd M k ∣ c) : ∃ a : ℕ, ∀ d : ℕ, k * d ≡ c [MOD M] ↔ d ≡ a [MOD M / Nat.gcd M k]` (cancel `g = gcd(M, k)` by `Nat.ModEq.mul_left_cancel_iff'`, invert `k / g` modulo the coprime `M / g` by `Nat.exists_mul_mod_eq_of_coprime` / `Nat.ModEq.cancel_left_of_coprime`), `theorem Nat.dvd_mul_iff_div_gcd_dvd {M k : ℕ} (hM : 0 < M) (d : ℕ) : M ∣ k * d ↔ M / Nat.gcd M k ∣ d`, `theorem Nat.dvd_add_sub_one_mul_iff_modEq {m d a : ℕ} (hm : 0 < m) : m ∣ d + (m - 1) * a ↔ d ≡ a [MOD m]`, `theorem Nat.dvd_div_gcd_of_forall_not_pow_dvd {G₀ k J c : ℕ} (hG₀ : 0 < G₀) (hk : 0 < k) (hJ : 0 < J) (hc : c ≠ 0) (h : ∀ ℓ ∈ G₀.primeFactors, ¬ ℓ ^ J ∣ c) : G₀ ∣ k * G₀ ^ J / Nat.gcd (k * G₀ ^ J) c` (the order condition of the twisting argument, by factorisation: at each `ℓ ∣ G₀` the `ℓ`-adic valuation of `c` is `< J`); (c) `Mathlib/FieldTheory/Finite/Basic.lean`, beside `FiniteField.orderOf_frobeniusAlgHom` (whose proof counts the same roots): `theorem forall_pow_pow_eq_self_iff_dvd {F : Type*} [Field F] {p : ℕ} [Fact p.Prime] {M : ℕ} (hM : 0 < M) (hR : Nat.card {x : F // x ^ p ^ M = x} = p ^ M) (a : ℕ) : (∀ x : F, x ^ p ^ M = x → x ^ p ^ a = x) ↔ M ∣ a` (for `0 < r < M` the `p^M` roots would be roots of `X^{p^r} − X`, `Polynomial.card_le_degree_of_subset_roots` + `natDegree_X_pow_sub_X`) and `theorem forall_pow_pow_eq_pow_pow_iff_modEq … [CharP F p] {a b : ℕ} : (∀ x : F, x ^ p ^ M = x → x ^ p ^ a = x ^ p ^ b) ↔ a ≡ b [MOD M]` (the `p^b`-th power map is injective, `iterateFrobenius`); (d) `Mathlib/Analysis/SpecialFunctions/Complex/LogBounds.lean`: `theorem Complex.norm_neg_log_one_sub_le {w : ℂ} (hw : ‖w‖ ≤ 1 / 2) : ‖-log (1 - w)‖ ≤ 3 / 2 * ‖w‖`, `theorem Complex.norm_neg_log_one_sub_sub_le {w : ℂ} (hw : ‖w‖ ≤ 1 / 2) : ‖-log (1 - w) - w‖ ≤ ‖w‖ ^ 2`, `theorem Complex.one_sub_mem_slitPlane {w : ℂ} (hw : ‖w‖ < 1) : 1 - w ∈ slitPlane` — the `1 − w` forms of Mathlib's own `norm_log_one_add_half_le_self` / `norm_log_one_add_sub_self_le` / `mem_slitPlane_of_norm_lt_one` (one-liners each; at the cut either inline them or state them as the `1 − w` twins, the Euler-product literature writing `−log(1 − z^{deg v})`); (e) `Mathlib/GroupTheory/Coset/Card.lean`, beside `MonoidHom.card_fiber_eq_of_mem_range`: `theorem MonoidHom.card_filter_mem_mul_card {Γ G : Type*} [Group Γ] [Group G] [Fintype Γ] [Fintype G] [DecidableEq G] (ρ : Γ →* G) (hρ : Function.Surjective ρ) (Y : Finset G) : (Finset.univ.filter fun g ↦ ρ g ∈ Y).card * Fintype.card G = Y.card * Fintype.card Γ` (the preimage of `Y` has `#Y · #Γ / #G` elements: `Finset.card_eq_sum_card_fiberwise` + the constant fibre size); (f) `Mathlib/RingTheory/Valuation/ValuationSubring.lean` (the pointwise-action section): `theorem ValuationSubring.valuation_pointwise_smul_lt_one_iff {L G : Type*} [Field L] [Group G] [MulSemiringAction G L] (g : G) (A : ValuationSubring L) (x : L) : (g • A).valuation x < 1 ↔ A.valuation (g⁻¹ • x) < 1` (`pointwise_smul_eq_comap` + `mem_nonunits_comap`); (g) `Mathlib/Order/Filter/AtTopBot` / `Mathlib/Analysis/Asymptotics`, stated here at `𝓝[>] 1` and to be GENERALISED to any filter `l` before the PR: `theorem eq_of_isBigO_sub_mul_of_tendsto_atTop {a b : ℝ} {X : ℝ → ℝ} (hX : Tendsto X (𝓝[>] 1) atTop) (h : (fun s ↦ (a - b) * X s) =O[𝓝[>] 1] (fun _ ↦ (1 : ℝ))) : a = b`, `theorem tendsto_atTop_of_isBigO_mul_sub {c : ℝ} (hc : 0 < c) {X Y : ℝ → ℝ} (hX : Tendsto X (𝓝[>] 1) atTop) (h : (fun s ↦ c * Y s - X s) =O[𝓝[>] 1] (fun _ ↦ (1 : ℝ))) : Tendsto Y (𝓝[>] 1) atTop`, `theorem nonpos_of_eventually_mul_le_of_tendsto_atTop {a C : ℝ} {X : ℝ → ℝ} (hX : Tendsto X (𝓝[>] 1) atTop) (h : ∀ᶠ s in 𝓝[>] 1, a * X s ≤ C) : a ≤ 0` (the density calculus of the twisting argument: two `O(1)` comparisons with the same divergent `X` pin a constant, a comparison with a divergent series is divergent, an eventually bounded multiple of a divergent function has a nonpositive coefficient). *(proposed; gcft-361-ff-chebotarev; **S105** (filed by the worker at session 4 as S103 on the task base `main` @ `d1ea077`, renumbered S105 at his merge of `main` @ `4c7ccb0`, where gcft-360 holds S103 / M87 and gcft-359 S104 / M88); numbered at the gcft-361 FOURTH review, 2026-11-28, on the reviewed HEAD `bb2e88b` ⊇ `main` @ `4c7ccb0`, whose Part IV ends at M88 and whose `upstream-suggestions.md` ends at S105 — no S/M collision; all 15 names proved here (`Analytic/ConstantFieldChebotarev.lean` ll. 85–136, `Analytic/FunctionFieldChebotarev.lean` ll. 71–230 and 567–600 / 1250–1258, `Galois/FrobeniusFunctoriality.lean` ll. 145–151), axiom-clean `[propext, Classical.choice, Quot.sound]` by the dag check's per-name report; the kernel closure of the 15 names walked alone by the reviewer (`/tmp/rev194/closure_gen.out`): 44 111 constants (Mathlib 36 947, Init 6968, Batteries 173, Aesop 1, own 22) with **0 CFT_clean / 0 local-cft constants** — pure Mathlib; the three modules RE-COMPILED from source by the reviewer under the lakefile's options with no output, `#lint in` 0 errors (27 / 28 / 8 declarations); the not-in-Mathlib greps at `6c9a0a07` re-run by the reviewer: no file for any of the 15 names; cut-time cosmetics: (d) inline or twin, (g) generalise the filter, (a) sits beside `geom_sum_eq_zero`, (e) is `card_fiber_eq_of_mem_range` summed over `Y`; nothing sorried on them — they carry the analytic and combinatorial bookkeeping of `FunctionField.hasDirichletDensity_frobenius_mem_conjClass`, proved at gcft-361 session 4)*
+
+### M90 — `Field.absoluteGaloisGroup.map f` is restriction along an embedding of algebraic closures extending `f`, and an open subgroup of `G_K` contains the stabiliser of finitely many SEPARABLE elements of `K̄` *(proposed; gcft-404-pt-localization-map; **S109(b)**)*
+- **Target.** `Mathlib/FieldTheory/AbsoluteGaloisGroup.lean`, next to `Field.absoluteGaloisGroup.map` (l. 89 at `b87ed347`; the first lemma
+  is the API that `map`'s `@[simps!]` fails to produce — `#print prefix` shows `_proof_*` only); the second needs
+  `Mathlib.FieldTheory.PurelyInseparable.Basic` (`IsPurelyInseparable.pow_mem`) and `Mathlib.FieldTheory.KrullTopology`
+  (`krullTopology_mem_nhds_one_iff`, l. 144), both already in the file's closure or one import away.
+- **Statement.** `GlobalClassFieldTheory/PoitouTate/Localization.lean`, namespace `Field.absoluteGaloisGroup`:
+  ```lean
+  theorem exists_ringHom_map_apply {K L : Type*} [Field K] [Field L] (f : K →+* L) :
+      ∃ ι : AlgebraicClosure K →+* AlgebraicClosure L,
+        (∀ c : K, ι (algebraMap K (AlgebraicClosure K) c) = algebraMap L (AlgebraicClosure L) (f c)) ∧
+        ∀ (σ : Gal(AlgebraicClosure L/L)) (x : AlgebraicClosure K),
+          ι (AlgEquiv.toAlgHom (map f σ) x) = σ (ι x)
+  theorem exists_finset_isSeparable_of_isOpen {K : Type*} [Field K]
+      {U : Subgroup (absoluteGaloisGroup K)} (hU : IsOpen (U : Set (absoluteGaloisGroup K))) :
+      ∃ s : Finset (AlgebraicClosure K), (∀ y ∈ s, IsSeparable K y) ∧
+        ∀ σ : Gal(AlgebraicClosure K/K), (∀ y ∈ s, σ y = y) → σ ∈ U
+  ```
+  (`ι` is the `IsAlgClosed.lift` that `map` chooses and the identity is `AlgEquiv.restrictNormal_commutes`; the second is the Krull basis —
+  `U` contains the fixing subgroup of a finite extension `E` — with the `K`-basis of `E` raised to `q`-th powers into `Kˢᵉᵖ`, `q` the exponential
+  characteristic, `iterateFrobenius_inj` recovering the fixedness of the basis.)
+- **Not already in Mathlib.** At `b87ed347` (re-run by the reviewer): `Field.absoluteGaloisGroup.map` is defined in `AbsoluteGaloisGroup.lean`
+  and used only in `RepresentationTheory/Homological/ContCohomology/Sha.lean` (the restriction of `tateShafarevich`); no lemma about it;
+  `krullTopology_mem_nhds_one_iff` is the finite-extension form (`∃ E, FiniteDimensional K E ∧ E.fixingSubgroup ⊆ U`), nothing in terms of
+  finitely many separable elements; `IsPurelyInseparable.pow_mem` (`PurelyInseparable/Basic.lean` l. 222) is the input.
+- **Retires here.** Nothing sorried; the two lemmas leave `PoitouTate/Localization.lean` when Mathlib takes them — they are the Mathlib-only
+  inputs of `IsGlobalField.FinitePlace.eventually_map_apply_eq_of_mem_inertiaSubgroup` / `eventually_map_mem_of_mem_inertiaSubgroup` (the
+  inertia groups map into a given open subgroup of `G_K` at almost all finite places, the arithmetic step of NSW (8.6.1)). The other halves of
+  S109 — (a) `LocalField.mem_maximalUnramified_of_aeval_eq_zero` (local-cft) and (c) `ContinuousCohomology.exists_layer_continuousInf_eq_of_discreteTopology`,
+  `coeffInfRes`, `continuousInf_comp_map` (CFT_clean) — are dependency candidates and carry no M-number.
+- **Status.** Not opened *(numbered M90 at the gcft-404 review, 2026-12-26, on the reviewed HEAD `b612dc8` ⊇ `main` @ `3b95bc7`, whose Part IV
+  ends at M89 and whose `upstream-suggestions.md` ends at S109 — no S/M collision; both names proved here, axiom-clean `[propext,
+  Classical.choice, Quot.sound]` ×2 by the reviewer's `#print axioms`, `#lint in` 0 errors; the module recompiled with 0 warnings inside the
+  gate's `lake build`; cut-time cosmetics: make the embedding `map` chooses a named `def` (`absoluteGaloisGroup.mapEmbedding f : AlgebraicClosure
+  K →+* AlgebraicClosure L`) with `@[simp] mapEmbedding_map_apply : mapEmbedding f (map f σ x) = σ (mapEmbedding f x)` in place of the
+  existential, and state the second lemma's finset as `(Module.finBasis K E).image (· ^ q ^ n i)`)*
