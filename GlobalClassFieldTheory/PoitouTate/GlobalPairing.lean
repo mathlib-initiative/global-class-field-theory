@@ -6,7 +6,7 @@ Authors: Global Class Field Theory contributors
 module
 
 public import GlobalClassFieldTheory.Archimedean.InvariantMap
-public import GlobalClassFieldTheory.PoitouTate.Localization
+public import GlobalClassFieldTheory.PoitouTate.UnramifiedAnnihilation
 
 /-!
 # The global Tate pairing
@@ -38,9 +38,9 @@ This file builds the pairing:
   (`ContinuousCohomology.localTatePairingInfinitePlace`);
 * the finiteness of the sum: at every finite place the unramified classes annihilate each other
   (`ContinuousCohomology.localTatePairingFinitePlace_eq_zero_of_mem_unramifiedSubgroup`, from the
-  local statement `LocalField.localTatePairingSha_unramified_eq_zero`, NSW (7.2.15)), and there are
-  finitely many archimedean places
-  (`ContinuousCohomology.eventually_localTatePairingPlace_eq_zero`).
+  local statement `LocalField.localTatePairingSha_unramified_eq_zero`, NSW (7.2.15), proved in
+  `GlobalClassFieldTheory.PoitouTate.UnramifiedAnnihilation`), and there are finitely many
+  archimedean places (`ContinuousCohomology.eventually_localTatePairingPlace_eq_zero`).
 
 ## Main definitions
 
@@ -82,8 +82,8 @@ This file builds the pairing:
 * `ContinuousCohomology.continuousInf_naturality`: inflation is natural in the coefficients.
 * `NumberField.InfinitePlace.Completion.discreteTopology_absoluteGaloisGroup`: the absolute Galois
   group of the completion at an infinite place is discrete.
-* `LocalField.localTatePairingSha_unramified_eq_zero`: unramified classes annihilate each other
-  under local Tate duality (NSW (7.2.15)).
+* `ContinuousCohomology.localTatePairingFinitePlace_eq_zero_of_mem_unramifiedSubgroup`: at every
+  finite place the unramified classes annihilate each other (NSW (7.2.15)).
 * `ContinuousCohomology.eventually_localTatePairingPlace_eq_zero`: almost every local pairing
   annihilates the unramified subgroups, so the sum of the global pairing is finite.
 * `ContinuousCohomology.globalTatePairing_apply`: the global pairing is the sum of the local
@@ -129,9 +129,9 @@ The finiteness of the sum, the hypothesis of `RestrictedProduct.sumPairing` (wit
 classes annihilate each other under the local pairing, at every finite place. The comparison of
 Cartier duals commutes with inflation (`ContinuousCohomology.continuousInf_naturality`), which
 reduces it to the local statement `LocalField.localTatePairingSha_unramified_eq_zero` about
-local-cft's pairing; that statement is not yet proved (a `sorry`, task gcft-407). The pairing is
-`RestrictedProduct.sumPairing` of the local pairings
-(`ContinuousCohomology.globalTatePairing_apply`).
+local-cft's pairing, proved in `GlobalClassFieldTheory.PoitouTate.UnramifiedAnnihilation` by NSW's
+argument on finite unramified layers. The pairing is `RestrictedProduct.sumPairing` of the local
+pairings (`ContinuousCohomology.globalTatePairing_apply`).
 
 ## References
 
@@ -621,44 +621,6 @@ theorem brauerInv_of_isComplex (h : w.IsComplex) : brauerInv w = 0 :=
   dite_eq_right (not_isReal_iff_isComplex.2 h)
 
 end NumberField.InfinitePlace.Completion
-
-namespace LocalField
-
-variable (F : Type) [Field F] [ValuativeRel F] [TopologicalSpace F] [IsNonarchimedeanLocalField F]
-
-open ContinuousCohomology in
-/-- **Unramified classes annihilate each other under local Tate duality**: for a nonarchimedean
-local field `F` with inertia subgroup `I ≤ G_F` (`Field.absoluteGaloisGroup.inertiaSubgroup`), a
-finite discrete `G_F`-module `A` with Cartier dual `A'` and `0 ≤ i ≤ 2`, the local Tate pairing
-`LocalField.localTatePairingSha` vanishes on the inflations of classes of `H^i(G_F ⧸ I, A'^I)` and
-of `H^{2-i}(G_F ⧸ I, A^I)`: the unramified subgroups `H^i_nr(F, A')` and `H^{2-i}_nr(F, A)`
-annihilate each other. This is the annihilation half of Neukirch–Schmidt–Wingberg (7.2.15).
-Deviation from NSW, who state (7.2.15) for `i = 1` and for `A` unramified of order prime to the
-residue characteristic: it is stated in every degree and with no hypothesis on `A`, which only the
-exact-annihilator half of (7.2.15) needs. The cup product of two unramified classes is inflated
-from `H²(G_F ⧸ I, μ(Fⁿʳ))`, the pairing `A'^I × A^I → F̄ˣ` taking values in the roots of unity of
-the maximal unramified extension `Fⁿʳ`, and `H²(G_F ⧸ I, M) = 0` for every finite `M`, as
-`G_F ⧸ I ≅ Ẑ` has cohomological dimension `1`; in degrees `i = 0, 2` the unramified classes of
-degree `2` vanish already. -/
--- blueprint: def:pt-global-pairing
-theorem localTatePairingSha_unramified_eq_zero (A : TopRep ℤ (Field.absoluteGaloisGroup F))
-    [Finite A] [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) (hi : i ≤ 2)
-    (x : continuousCohomology i ((TopRep.relInvariantsFunctor ℤ
-      (Field.absoluteGaloisGroup.inertiaSubgroup F)).obj (cartierDualSha F A)))
-    (y : continuousCohomology (2 - i) ((TopRep.relInvariantsFunctor ℤ
-      (Field.absoluteGaloisGroup.inertiaSubgroup F)).obj A)) :
-    localTatePairingSha F A hA i hi
-        ((continuousInf (cartierDualSha F A) i
-          (Field.absoluteGaloisGroup.inertiaSubgroup F)).hom x)
-        ((continuousInf A (2 - i) (Field.absoluteGaloisGroup.inertiaSubgroup F)).hom y) = 0 :=
-  -- Not yet proved (task gcft-407, notes): the classes come from a finite unramified layer of
-  -- `G_F`, through local-cft's `continuousCohomologyShaIso`; on it CFT_clean's pairing is
-  -- `inv` of the finite-layer cup product (`TateCohomology.dualityPairing₁_reflection` and its
-  -- `i ≤ 0`, `i ≥ 2` twins), which factors through the units of the layer, cohomologically
-  -- trivial for an unramified extension (`LocalField.IsUnramified.tateTrivial_integerUnits`).
-  sorry
-
-end LocalField
 
 namespace ContinuousCohomology
 
