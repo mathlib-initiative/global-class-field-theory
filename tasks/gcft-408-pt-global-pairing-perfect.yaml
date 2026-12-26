@@ -79,3 +79,21 @@ notes: |
   `-- blueprint: thm:pt-global-pairing-perfect` anchor (census −1 target).
 
   Research core: deferred past the pre-checkpoint 𝔾ₘ tier.
+
+  SIGNATURE MOVE (gcft-407 revision, 2026-12-26, at the gcft-407 review's request; no proof, body still
+  `sorry`): `globalTatePairing_perfect` now takes `[Finite A] [DiscreteTopology A] (hA : IsDiscrete
+  (TopRep.toRep A))` before `(i : ℕ) (hi : i ≤ 2)` and states bijectivity of
+  `globalTatePairing A hA i hi` and of its flip — the pairing `globalTatePairing` moved the same way
+  (local-cft's `localTatePairingSha` hypothesis shape; NSW (8.5.1), (8.5.2), VIII §6: A finite), and the
+  statement must elaborate against it. Blueprint `thm:pt-global-pairing-perfect`: "For a finite discrete
+  G_K-module A and 0 ≤ i ≤ 2, …". THREE gcft-403 findings STILL STAND on this pin, deliberately NOT fixed
+  by the move (an operator re-pin, before this task starts; TechDebt.md Part III, gcft-403 and gcft-407
+  reviews): (1) it asks both adjoints to be bijective onto the ALGEBRAIC dual `P^{2-i}(K, A) →+ ℚ/ℤ`,
+  false by cardinality for every infinite restricted product (K = ℚ, A = ℤ/2, i = 1: the algebraic dual
+  of the 2^ℵ₀-dimensional 𝔽₂-space P^1(ℚ, ℤ/2) has cardinality 2^(2^ℵ₀)) — NSW (8.5.2) is about the
+  Pontryagin dual of CONTINUOUS characters, the one `poitouTateRow`'s third term already uses; (2)
+  `[NeZero (Nat.card A : K)]` is absent — the hypothesis of local-cft's
+  `localTatePairingSha_res_perfect` (NSW's #A ∈ ℕ(S): for S = all places of a function field, p ∤ #A);
+  the pairing itself does not need it, its perfectness does; (3) at i = 0 (and for the flip at i = 2)
+  the archimedean factors need NSW's Ĥ^0 (the Convention of VIII §5, (7.2.17)): with the pinned P^0
+  (plain H^0 at v | ∞) the pairing kills N_{G_v} A' at a real place and all of A' at a complex one.

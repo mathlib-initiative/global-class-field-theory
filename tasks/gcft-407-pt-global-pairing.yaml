@@ -118,8 +118,10 @@ notes: |
       repository). Function fields have no infinite place (`InfinitePlace.isEmpty_of_charP`), so (2)
       is a number-field-only gap.
   (3) THE FINITENESS OF THE SUM: for almost every finite v the local pairing annihilates
-      H^i_nr(K_v, A') × H^{2-i}_nr(K_v, A) — the annihilation half of NSW (7.2.15) (exactness, the
-      other half, needs v ∤ #A; annihilation only needs A unramified at v, true for almost every v).
+      H^i_nr(K_v, A') × H^{2-i}_nr(K_v, A) — the annihilation half of NSW (7.2.15). (Precision of
+      the gcft-407 review, applied in session 2: NSW (7.2.15) assumes #tor(A) prime to the residue
+      characteristic for BOTH halves, annihilation included, so the almost-everywhere statement is
+      "for every finite v with A unramified at v and v ∤ #A" — true for almost every v either way.)
       It is the hypothesis of `sumPairing`: without it `∑ᶠ` need not be additive (a `finsum` of
       infinite support is 0), so there is no `→+ →+` to write down. Not in local-cft. For i ∈ {0, 2} it reduces to H^2_nr(K_v, M) = 0 for a
       finite M at EVERY finite v (the image of H^2_cont(G_{K_v}/I_v ≅ Ẑ, M^{I_v}) = 0, cd Ẑ = 1); for
@@ -168,8 +170,8 @@ notes: |
       range ι: `Polynomial.Splits.mem_range_of_isRoot`); `isIso_ihom_map_unitsRepMap` (finite B:
       postcomposition with F̄ˣ → L̄ˣ is an iso Hom(B, F̄ˣ|) ≅ Hom(B, L̄ˣ); mono + epi, as local-cft's
       `isIso_ihom_map_unitsRepResHom`).
-    - `LocalField.resCartierDualRepIso f A` (CFT_clean's `TateCohomology.resHomRepIso` ≪≫ `asIso` of the
-      postcomposition) and `LocalField.resCartierDualShaIso f A : TopRep.res (map f) (cartierDualSha F A)
+    - `LocalField.resCartierDualRepIso f A` (local-cft's `TateCohomology.resHomRepIso` — written
+      "CFT_clean's" here in session 1, corrected in session 2 — ≪≫ `asIso` of the postcomposition) and `LocalField.resCartierDualShaIso f A : TopRep.res (map f) (cartierDualSha F A)
       ≅ cartierDualSha L (TopRep.res (map f) A)` (CFT_clean's `discreteModelResMap` of it, the inverse
       written out — both sides discrete), `resCartierDualShaIso_hom_apply` (rfl: φ ↦ ι ∘ φ). The analogue
       along a field extension of local-cft's `cartierDualShaResIso` (along Aut(K̄/K) ≃ Gal(Kˢᵉᵖ/K)).

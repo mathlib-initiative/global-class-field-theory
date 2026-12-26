@@ -10466,13 +10466,16 @@ nine-term sequence (which consumes this finiteness), so no cycle.
   ContinuousCohomology.localRestrictionCartierDualShaIso,
   ContinuousCohomology.localTatePairingFinitePlace}
 \uses{def:pt-restricted-product, thm:sum-inv-zero, thm:finite-place-local-field}
-For $0\le i\le2$ the \emph{global pairing}
+For a finite discrete $G_K$-module $A$ and $0\le i\le2$ the \emph{global pairing}
 $\langle\,,\rangle\colon P^i(K,A')\times P^{2-i}(K,A)\to\QZ$ is the sum
-$\langle(x_v),(y_v)\rangle=\sum_v\langle x_v,y_v\rangle_v$ of the local Tate pairings
-\texttt{localTatePairingSha} over all places. The sum is finite: for almost all $v$ both arguments are
-unramified and unramified classes annihilate each other under the local pairing. Its vanishing on the
-diagonal image of the global classes is the reciprocity law $\sum_v\inv_v=0$
-(Theorem~\ref{thm:sum-inv-zero}), the engine already proved in the invariant-map chapter.
+$\langle(x_v),(y_v)\rangle=\sum_v\langle x_v,y_v\rangle_v$ of the local Tate pairings over all
+places (NSW~(8.5.1), (8.5.2), VIII~\S6): at a finite place, local-cft's \texttt{localTatePairingSha}
+of $K_v$, read through the comparison of the global and the local Cartier duals below; at an
+archimedean place, the pairing of NSW~(7.2.17). The sum is finite: for almost all $v$ both arguments
+are unramified and unramified classes annihilate each other under the local pairing (NSW~(7.2.15),
+at the $v$ where $A$ is unramified and $v\nmid\#A$). Its vanishing on the diagonal image of the
+global classes is the reciprocity law $\sum_v\inv_v=0$ (Theorem~\ref{thm:sum-inv-zero}), the engine
+already proved in the invariant-map chapter.
 
 \emph{The local pairings on the factors of $P^i$.} The factor of $P^i(K,A')$ at $v$ is the
 cohomology of the \emph{global} Cartier dual $A'=\Hom(A,\bar K^\times)$ restricted to $G_{K_v}$,
@@ -10489,29 +10492,33 @@ annihilating the restriction subgroups at almost every $v$.
 
 \emph{Lean status (task gcft-407): the pairing itself is not yet realised.}
 \texttt{globalTatePairing} is still a \texttt{sorry}: its construction, \texttt{sumPairing} of the
-local pairings, needs three inputs that the repository does not have.
+local pairings, needs three inputs, of which only the first is now in place.
 \begin{enumerate}
-\item The hypotheses that $A$ is finite and discrete, which \texttt{localTatePairingSha} takes and the
-pinned signature lacks (as every node of this chapter downstream of the localisation map does).
+\item The hypotheses that $A$ is finite and discrete, those of \texttt{localTatePairingSha}. The
+scaffold had pinned the pairing and its perfectness (Theorem~\ref{thm:pt-global-pairing-perfect})
+for every topological $G_K$-module $A$, a type inhabited by $0$ which only a junk value could have
+filled; both took these hypotheses at the review of task gcft-407 (a signature move, no proof).
 \item A local Tate pairing at the archimedean places (NSW~(7.2.17)): local-cft's is for
 nonarchimedean local fields only, and at a real place the pairing is nonzero in general (for $K=\Q$,
 $A=\Z/2\Z$ and $i=1$, $\langle-1,\chi\rangle_\infty=\tfrac12$ for the nontrivial character $\chi$ of
 $G_\R$).
 \item The finiteness of the sum: for almost all $v$ the local pairing annihilates
 $H^i_{\mathrm{nr}}(K_v,A')\times H^{2-i}_{\mathrm{nr}}(K_v,A)$, the annihilation half of
-NSW~(7.2.15), a local theorem which is not in local-cft; without it \texttt{sumPairing} does not
-apply.
+NSW~(7.2.15) (for $A$ unramified at $v$ and $v\nmid\#A$), a local theorem which is not in
+local-cft; without it \texttt{sumPairing} does not apply.
 \end{enumerate}
 Given an archimedean pairing and this annihilation, the pairing is \texttt{sumPairing} of the
-finite-place pairings above and of the archimedean pairing; this assembly typechecks (task notes).
+finite-place pairings above and of the archimedean pairing; this assembly typechecks against the
+corrected signature (task notes).
 \end{definition}
 
 \begin{theorem}[Perfectness of the global pairing]
 \label{thm:pt-global-pairing-perfect}
 \lean{ContinuousCohomology.globalTatePairing_perfect}
 \uses{def:pt-global-pairing}
-The global pairing of Definition~\ref{def:pt-global-pairing} is perfect: it identifies $P^i(K,A')$ with
-the Pontryagin dual $P^{2-i}(K,A)^\vee$ of continuous characters. This is the restricted-product
+For a finite discrete $G_K$-module $A$ and $0\le i\le2$, the global pairing of
+Definition~\ref{def:pt-global-pairing} is perfect: it identifies $P^i(K,A')$ with the Pontryagin
+dual $P^{2-i}(K,A)^\vee$ of continuous characters. This is the restricted-product
 assembly of the per-place perfect local duality \texttt{localTatePairingSha\_res\_perfect} (NSW~VII),
 using that the local pairing matches the unramified subgroups $H^i_{\mathrm{nr}}(K_v,A')$ and
 $H^{2-i}_{\mathrm{nr}}(K_v,A)$ as exact annihilators of one another, so the restricted product on one

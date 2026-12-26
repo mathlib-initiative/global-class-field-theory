@@ -79,3 +79,8 @@ notes: |
 
   Pre-checkpoint 𝔾ₘ-template tier: landing this (with the rest of the tier) is the reporting checkpoint;
   the research-core tasks (405,406,408,411,412) come AFTER.
+
+  `poitouTateDualityMap` must carry `[Finite A] [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A))`
+  once realised, as `globalTatePairing` now does (gcft-407 revision, 2026-12-26: the review moved
+  `globalTatePairing` and `globalTatePairing_perfect` to local-cft's hypothesis shape; β^i pairs through
+  `globalTatePairing A hA (2 - i) _`, which needs them). The declaration itself was not changed.

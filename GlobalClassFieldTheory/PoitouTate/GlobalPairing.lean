@@ -69,20 +69,24 @@ postcomposition with the embedding `K̄ˣ → K̄_vˣ` chosen by `Field.absolute
 injective, and onto because the values of a homomorphism out of `A` are roots of unity, which lie in
 the image of the algebraically closed `K̄` (`Polynomial.Splits.mem_range_of_isRoot`). This is the
 analogue, along a field extension, of local-cft's `LocalField.cartierDualShaResIso` (along
-`Aut(K̄/K) ≃ Gal(Kˢᵉᵖ/K)`), and is built the same way: CFT_clean's `TateCohomology.resHomRepIso`,
-then postcomposition, then CFT_clean's `ContinuousCohomology.discreteModelResMap`.
+`Aut(K̄/K) ≃ Gal(Kˢᵉᵖ/K)`), and is built the same way: local-cft's `TateCohomology.resHomRepIso`
+(restriction commutes with the internal hom), then postcomposition, then CFT_clean's
+`ContinuousCohomology.discreteModelResMap`.
 
 `ContinuousCohomology.globalTatePairing` itself is not yet realised (it is still a `sorry`): its
-construction is `RestrictedProduct.sumPairing` of the local pairings, which needs three inputs the
-repository does not have. (1) The hypotheses `[Finite A] [DiscreteTopology A]
-(hA : IsDiscrete A.toRep)` of `LocalField.localTatePairingSha`, absent from the pinned signature.
-(2) A local Tate pairing at the archimedean places (NSW (7.2.17)), which local-cft's nonarchimedean
-`LocalField.localTatePairingSha` does not cover: at a real place it is the cup product into
-`Br ℝ = ½ℤ/ℤ` and is nonzero in general (`K = ℚ`, `A = ℤ/2`, `i = 1`: `⟨-1, χ⟩_∞ = 1/2` for the
-nontrivial character `χ` of `G_ℝ`). (3) The finiteness of the sum: almost every local pairing
-annihilates the unramified subgroups (NSW (7.2.15), local, not in local-cft), the hypothesis of
-`RestrictedProduct.sumPairing`: without it the sum `∑ᶠ` need not be additive (a `finsum` of infinite
-support is `0`). The finite-place half of the construction is
+construction is `RestrictedProduct.sumPairing` of the local pairings. (1) It takes `A` finite and
+discrete, `[Finite A] [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A))`, the hypotheses of
+`LocalField.localTatePairingSha` and the setting of NSW (8.5.1), (8.5.2) and VIII §6. The scaffold
+had pinned it, and `ContinuousCohomology.globalTatePairing_perfect`, for every topological
+`G_K`-module `A`: a type inhabited by `0`, which only a junk value could have filled; both took
+these hypotheses at the review of task gcft-407. Two inputs the repository does not have are still
+missing. (2) A local Tate pairing at the archimedean places (NSW (7.2.17)), which local-cft's
+nonarchimedean `LocalField.localTatePairingSha` does not cover: at a real place it is the cup
+product into `Br ℝ = ½ℤ/ℤ` and is nonzero in general (`K = ℚ`, `A = ℤ/2`, `i = 1`:
+`⟨-1, χ⟩_∞ = 1/2` for the nontrivial character `χ` of `G_ℝ`). (3) The finiteness of the sum: almost
+every local pairing annihilates the unramified subgroups (NSW (7.2.15), local, not in local-cft),
+the hypothesis of `RestrictedProduct.sumPairing`: without it the sum `∑ᶠ` need not be additive (a
+`finsum` of infinite support is `0`). The finite-place half of the construction is
 `ContinuousCohomology.localTatePairingFinitePlace`.
 
 ## References
@@ -290,9 +294,9 @@ variable {F L : Type} [Field F] [Field L]
 /-- **Restriction commutes with the Cartier dual, on representations**: for a field homomorphism
 `f : F → L` and a finite topological `Aut(F̄/F)`-module `A`, the restriction of
 `Hom(A, F̄ˣ)` along `Field.absoluteGaloisGroup.map f` is `Hom(A|_{Aut(L̄/L)}, L̄ˣ)`: restriction
-commutes with the internal hom (`TateCohomology.resHomRepIso`), and postcomposition with
-`F̄ˣ → L̄ˣ` (`Field.absoluteGaloisGroup.unitsRepMap`) is an isomorphism on the homomorphisms out of
-a finite module (`Field.absoluteGaloisGroup.isIso_ihom_map_unitsRepMap`). -/
+commutes with the internal hom (local-cft's `TateCohomology.resHomRepIso`), and postcomposition
+with `F̄ˣ → L̄ˣ` (`Field.absoluteGaloisGroup.unitsRepMap`) is an isomorphism on the homomorphisms
+out of a finite module (`Field.absoluteGaloisGroup.isIso_ihom_map_unitsRepMap`). -/
 -- blueprint: def:pt-global-pairing
 def resCartierDualRepIso (f : F →+* L) (A : TopRep ℤ (Field.absoluteGaloisGroup F)) [Finite A] :
     Rep.res (Field.absoluteGaloisGroup.map f :
@@ -399,28 +403,35 @@ def localTatePairingFinitePlace (A : TopRep ℤ (Field.absoluteGaloisGroup K))
       (isDiscrete_toRep_res _ hA) i hi).comp
     (localRestrictionCartierDualShaIso A (.inl v) i).hom.hom.toAddMonoidHom
 
-/-- The **global Tate pairing** `P^i(K, A') × P^{2-i}(K, A) → ℚ/ℤ`, the finite sum over all places
-`v` of `K` of the local Tate pairings `⟨x_v, y_v⟩_v = LocalField.localTatePairingSha (K_v) …`
-(Neukirch–Schmidt–Wingberg VIII §6). Here `A' = cartierDualSha K A` is the Cartier dual of `A`. -/
+/-- The **global Tate pairing** `P^i(K, A') × P^{2-i}(K, A) → ℚ/ℤ` for a finite discrete
+`G_K`-module `A` and `0 ≤ i ≤ 2`: the finite sum `⟨(x_v), (y_v)⟩ = ∑_v ⟨x_v, y_v⟩_v` over all places
+`v` of `K` of the local Tate pairings (Neukirch–Schmidt–Wingberg (8.5.1), (8.5.2), VIII §6). Here
+`A' = cartierDualSha K A` is the Cartier dual of `A`. At a finite place the local pairing is
+local-cft's `LocalField.localTatePairingSha` of the completion, read through the comparison of the
+global and the local Cartier duals `ContinuousCohomology.localRestrictionCartierDualShaIso`
+(`ContinuousCohomology.localTatePairingFinitePlace`); at an archimedean place it is the pairing of
+NSW (7.2.17) (not yet realised). -/
 -- blueprint: def:pt-global-pairing
-def globalTatePairing (A : TopRep ℤ (Field.absoluteGaloisGroup K)) (i : ℕ) (hi : i ≤ 2) :
+def globalTatePairing (A : TopRep ℤ (Field.absoluteGaloisGroup K)) [Finite A] [DiscreteTopology A]
+    (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) (hi : i ≤ 2) :
     restrictedLocalCohomology (cartierDualSha K A) i →+
       restrictedLocalCohomology A (2 - i) →+ ClassFieldTheory.QModZ :=
-  -- Not realisable as pinned yet (task gcft-407, notes): the construction is
-  -- `RestrictedProduct.sumPairing` of `localTatePairingFinitePlace` and an archimedean local
-  -- pairing, which needs `A` finite and discrete (absent from the signature), a local Tate pairing
-  -- at the archimedean places (NSW (7.2.17); not in the repository or local-cft) and, for the
-  -- finiteness of the sum, NSW (7.2.15) at almost every place (not in local-cft).
+  -- Not yet realised (task gcft-407, notes): the construction is `RestrictedProduct.sumPairing` of
+  -- `localTatePairingFinitePlace` and an archimedean local pairing; it still needs a local Tate
+  -- pairing at the archimedean places (NSW (7.2.17); not in the repository or local-cft) and, for
+  -- the finiteness of the sum, the annihilation half of NSW (7.2.15) at almost every place (not in
+  -- local-cft).
   sorry
 
-/-- **Nondegeneracy of the global Tate pairing**: both adjoints of the global Tate pairing
-`P^i(K, A') × P^{2-i}(K, A) → ℚ/ℤ` are bijective, assembled place by place from local Tate duality
-(`LocalField.localTatePairingSha_res_perfect`), for `0 ≤ i ≤ 2`. -/
+/-- **Nondegeneracy of the global Tate pairing**: for a finite discrete `G_K`-module `A`, both
+adjoints of the global Tate pairing `P^i(K, A') × P^{2-i}(K, A) → ℚ/ℤ` are bijective, assembled
+place by place from local Tate duality (`LocalField.localTatePairingSha_res_perfect`), for
+`0 ≤ i ≤ 2`. -/
 -- blueprint: thm:pt-global-pairing-perfect
-theorem globalTatePairing_perfect (A : TopRep ℤ (Field.absoluteGaloisGroup K)) (i : ℕ)
-    (hi : i ≤ 2) :
-    Function.Bijective (globalTatePairing A i hi) ∧
-      Function.Bijective (globalTatePairing A i hi).flip := by
+theorem globalTatePairing_perfect (A : TopRep ℤ (Field.absoluteGaloisGroup K)) [Finite A]
+    [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) (hi : i ≤ 2) :
+    Function.Bijective (globalTatePairing A hA i hi) ∧
+      Function.Bijective (globalTatePairing A hA i hi).flip := by
   sorry
 
 end ContinuousCohomology
