@@ -1,0 +1,480 @@
+diff --git a/GlobalClassFieldTheory/PoitouTate/GlobalPairing.lean b/GlobalClassFieldTheory/PoitouTate/GlobalPairing.lean
+index 9728a31..abd69d8 100644
+--- a/GlobalClassFieldTheory/PoitouTate/GlobalPairing.lean
++++ b/GlobalClassFieldTheory/PoitouTate/GlobalPairing.lean
+@@ -37,8 +37,8 @@ This file builds the pairing:
+   invariant `Complex.invReal` of `ℂ/ℝ` at real places, `0` at complex places)
+   (`ContinuousCohomology.localTatePairingInfinitePlace`);
+ * the finiteness of the sum: at every finite place the unramified classes annihilate each other
+-  (`ContinuousCohomology.localTatePairingFinitePlace_eq_zero_of_mem_unramifiedSubgroup`, from the
+-  local statement `LocalField.localTatePairingSha_unramified_eq_zero`, NSW (7.2.15)), and there are
++  (`ContinuousCohomology.localTatePairingFinitePlace_eq_zero_of_mem_unramifiedSubgroup`, from
++  local-cft's `LocalField.localTatePairingSha_unramified_eq_zero`, NSW (7.2.15)), and there are
+   finitely many archimedean places
+   (`ContinuousCohomology.eventually_localTatePairingPlace_eq_zero`).
+ 
+@@ -82,8 +82,6 @@ This file builds the pairing:
+ * `ContinuousCohomology.continuousInf_naturality`: inflation is natural in the coefficients.
+ * `NumberField.InfinitePlace.Completion.discreteTopology_absoluteGaloisGroup`: the absolute Galois
+   group of the completion at an infinite place is discrete.
+-* `LocalField.localTatePairingSha_unramified_eq_zero`: unramified classes annihilate each other
+-  under local Tate duality (NSW (7.2.15)).
+ * `ContinuousCohomology.eventually_localTatePairingPlace_eq_zero`: almost every local pairing
+   annihilates the unramified subgroups, so the sum of the global pairing is finite.
+ * `ContinuousCohomology.globalTatePairing_apply`: the global pairing is the sum of the local
+@@ -128,10 +126,8 @@ The finiteness of the sum, the hypothesis of `RestrictedProduct.sumPairing` (wit
+ `∑ᶠ` need not be additive, a `finsum` of infinite support being `0`), is NSW (7.2.15): unramified
+ classes annihilate each other under the local pairing, at every finite place. The comparison of
+ Cartier duals commutes with inflation (`ContinuousCohomology.continuousInf_naturality`), which
+-reduces it to the local statement `LocalField.localTatePairingSha_unramified_eq_zero` about
+-local-cft's pairing. That statement is proved in local-cft by the dependency-change proposal
+-`upstream/local-cft/0004-unramified-annihilation` (NSW's argument on finite unramified layers) and
+-is a `sorry` here until the pin bump that adopts it. The pairing is `RestrictedProduct.sumPairing`
++reduces it to local-cft's theorem `LocalField.localTatePairingSha_unramified_eq_zero` about its
++pairing (NSW's argument on finite unramified layers). The pairing is `RestrictedProduct.sumPairing`
+ of the local pairings (`ContinuousCohomology.globalTatePairing_apply`).
+ 
+ ## References
+@@ -623,45 +619,6 @@ theorem brauerInv_of_isComplex (h : w.IsComplex) : brauerInv w = 0 :=
+ 
+ end NumberField.InfinitePlace.Completion
+ 
+-namespace LocalField
+-
+-variable (F : Type) [Field F] [ValuativeRel F] [TopologicalSpace F] [IsNonarchimedeanLocalField F]
+-
+-open ContinuousCohomology in
+-/-- **Unramified classes annihilate each other under local Tate duality**: for a nonarchimedean
+-local field `F` with inertia subgroup `I ≤ G_F` (`Field.absoluteGaloisGroup.inertiaSubgroup`), a
+-finite discrete `G_F`-module `A` with Cartier dual `A'` and `0 ≤ i ≤ 2`, the local Tate pairing
+-`LocalField.localTatePairingSha` vanishes on the inflations of classes of `H^i(G_F ⧸ I, A'^I)` and
+-of `H^{2-i}(G_F ⧸ I, A^I)`: the unramified subgroups `H^i_nr(F, A')` and `H^{2-i}_nr(F, A)`
+-annihilate each other. This is the annihilation half of Neukirch–Schmidt–Wingberg (7.2.15).
+-Deviation from NSW, who state (7.2.15) for `A` unramified and finitely generated with `#tor(A)`
+-prime to the residue characteristic (and add that the two groups are mutually orthogonal
+-complements, for `i = 1`, and for `0 ≤ i ≤ 2` if `A` is finite): it is stated for every finite
+-discrete `A`, with no such hypothesis, which only the orthogonal-complement half needs. The proof
+-is NSW's, on finite layers: the classes come from a finite unramified layer, on which the pairing
+-is the invariant of the finite-layer cup product, which factors through the units of the layer,
+-cohomologically trivial for an unramified extension (NSW (7.1.2)(i)); the coefficient pairing
+-`A' ⊗ A → F̄ˣ` takes values in roots of unity, all of which are units. It is proved in local-cft
+-by the dependency-change proposal `upstream/local-cft/0004-unramified-annihilation` (a statement
+-about local-cft's pairing, so it lives there, by rule 8); this anchored copy is deleted at the pin
+-bump that adopts it. -/
+--- blueprint: def:pt-global-pairing
+-theorem localTatePairingSha_unramified_eq_zero (A : TopRep ℤ (Field.absoluteGaloisGroup F))
+-    [Finite A] [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) (hi : i ≤ 2)
+-    (x : continuousCohomology i ((TopRep.relInvariantsFunctor ℤ
+-      (Field.absoluteGaloisGroup.inertiaSubgroup F)).obj (cartierDualSha F A)))
+-    (y : continuousCohomology (2 - i) ((TopRep.relInvariantsFunctor ℤ
+-      (Field.absoluteGaloisGroup.inertiaSubgroup F)).obj A)) :
+-    localTatePairingSha F A hA i hi
+-        ((continuousInf (cartierDualSha F A) i
+-          (Field.absoluteGaloisGroup.inertiaSubgroup F)).hom x)
+-        ((continuousInf A (2 - i) (Field.absoluteGaloisGroup.inertiaSubgroup F)).hom y) = 0 :=
+-  -- Proved in local-cft by the proposal `upstream/local-cft/0004-unramified-annihilation`
+-  -- (task gcft-407, session 4); here a `sorry` until the pin bump that adopts it (rule 8 (d)).
+-  sorry
+-
+-end LocalField
+-
+ namespace ContinuousCohomology
+ 
+ variable {K : Type} [Field K] [IsGlobalField K]
+diff --git a/GlobalClassFieldTheory/PoitouTate/Localization.lean b/GlobalClassFieldTheory/PoitouTate/Localization.lean
+index 904e007..917fbeb 100644
+--- a/GlobalClassFieldTheory/PoitouTate/Localization.lean
++++ b/GlobalClassFieldTheory/PoitouTate/Localization.lean
+@@ -7,7 +7,6 @@ module
+ 
+ public import GlobalClassFieldTheory.PoitouTate.RestrictedProduct
+ 
+-import CFT.RepresentationTheory.Homological.ContCohomology.JointSurjectivity
+ import Mathlib.RingTheory.Henselian
+ 
+ /-!
+@@ -51,9 +50,6 @@ On the way:
+   `IsGlobalField.FinitePlace.eventually_map_mem_of_mem_inertiaSubgroup`: at almost all finite
+   places `v`, the image of `I_v` in `G_K` fixes a given separable element, resp. lies in a given
+   open subgroup.
+-* `ContinuousCohomology.exists_layer_continuousInf_eq_of_discreteTopology`: with discrete
+-  coefficients, every continuous cohomology class of a profinite group is inflated from a finite
+-  layer (NSW (1.2.5)).
+ * `ContinuousCohomology.continuousInf_comp_map`: inflation commutes with restriction along a
+   compatible change of group.
+ * `ContinuousCohomology.map_continuousInf_mem_unramifiedSubgroup`: a class inflated from
+@@ -85,10 +81,12 @@ modules, finitely generated over `ℤ`) and its dual `A'`: `A` is only assumed d
+ generation is not needed for the localisation, and NSW's own `A' = Hom(A, 𝒪_S^×)` is not finitely
+ generated in general.
+ 
+-A discrete `TopRep` is compared with CFT_clean's discrete model of its underlying representation
+-through the identity, so that CFT_clean's joint surjectivity of the inflations
+-(`ContinuousCohomology.exists_layer_continuousInf_eq`) applies to it; the change of group is
+-`ContinuousCohomology.map_comp` followed by CFT_clean's `ContinuousCohomology.map_congr`.
++A class with discrete coefficients is inflated from a finite layer by local-cft's
++`ContinuousCohomology.exists_layer_continuousInf_eq_of_discreteTopology` (CFT_clean's joint
++surjectivity of the inflations `ContinuousCohomology.exists_layer_continuousInf_eq`, for the
++discrete model of the underlying representation, which the identity of the carrier identifies with
++the `TopRep`); the change of group is `ContinuousCohomology.map_comp` followed by CFT_clean's
++`ContinuousCohomology.map_congr`.
+ 
+ At a finite place `v`, the restriction `G_{K_v} → G_K` is Mathlib's
+ `Field.absoluteGaloisGroup.map`, restriction along an embedding `ι : K̄ → K̄_v`. For `y ∈ K̄`
+@@ -433,58 +431,6 @@ theorem continuousInf_comp_map (X : TopRep.{u} k G) (φ : H →ₜ* G) (N : Subg
+ 
+ end Inflation
+ 
+-section Discrete
+-
+-universe u
+-
+-variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k] [Group G]
+-  [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
+-
+-/-- **With discrete coefficients every class is inflated from a finite layer** (NSW (1.2.5),
+-elementwise): for a profinite group `G` and a topological `G`-representation `X` with the discrete
+-topology and open stabilisers (`ContinuousCohomology.IsDiscrete`), every `ξ ∈ Hⁿ_cont(G, X)` is the
+-inflation `continuousInf X n U ξ_U` of a class `ξ_U ∈ Hⁿ_cont(G ⧸ U, X^U)` for an open normal
+-subgroup `U`. This is CFT_clean's `ContinuousCohomology.exists_layer_continuousInf_eq`, stated for
+-the discrete model of the underlying representation, transported along the identity of the carrier
+-(continuous both ways, both topologies being discrete) by the naturality of inflation. -/
+--- blueprint: def:pt-localization-map
+-theorem exists_layer_continuousInf_eq_of_discreteTopology (X : TopRep.{u} k G)
+-    [DiscreteTopology X] (hX : IsDiscrete (TopRep.toRep X)) (n : ℕ)
+-    (ξ : continuousCohomology n X) :
+-    ∃ (U : OpenNormalSubgroup G) (ξU : continuousCohomology n
+-      ((TopRep.relInvariantsFunctor k (U : Subgroup G)).obj X)),
+-        (continuousInf X n (U : Subgroup G)).hom ξU = ξ := by
+-  -- `X` and the discrete model `B` of its underlying representation, through the identity
+-  let B := discreteModel (TopRep.toRep X)
+-  let e : X ⟶ B := ConcreteCategory.ofHom ⟨⟨LinearMap.id, continuous_of_discreteTopology⟩,
+-    fun _ => rfl⟩
+-  let e' : B ⟶ X := ConcreteCategory.ofHom ⟨⟨LinearMap.id, continuous_of_discreteTopology⟩,
+-    fun _ => rfl⟩
+-  have hee : map (X := X) (ContinuousMonoidHom.id G) e n ≫
+-      map (X := B) (ContinuousMonoidHom.id G) e' n = 𝟙 _ := by
+-    rw [← map_id X n]
+-    exact (map_comp _ _ _ _ n).symm.trans (map_congr (by ext; rfl) (by ext; rfl) n)
+-  -- CFT_clean's joint surjectivity of the inflations for the discrete model
+-  obtain ⟨U, ξU, hξU⟩ := exists_layer_continuousInf_eq (TopRep.toRep X) hX n
+-    ((map (X := X) (ContinuousMonoidHom.id G) e n).hom ξ)
+-  let f : (TopRep.relInvariantsFunctor k (U : Subgroup G)).obj B ⟶
+-      (TopRep.relInvariantsFunctor k (U : Subgroup G)).obj X :=
+-    (TopRep.relInvariantsFunctor k (U : Subgroup G)).map e'
+-  have hnat : map (X := (TopRep.relInvariantsFunctor k (U : Subgroup G)).obj B)
+-      (ContinuousMonoidHom.id (G ⧸ (U : Subgroup G))) f n ≫ continuousInf X n (U : Subgroup G) =
+-      continuousInf B n (U : Subgroup G) ≫ map (X := B) (ContinuousMonoidHom.id G) e' n :=
+-    (map_comp _ _ _ _ n).symm.trans
+-      ((map_congr (by ext; rfl) (by ext; rfl) n).trans (map_comp _ _ _ _ n))
+-  refine ⟨U, (map (X := (TopRep.relInvariantsFunctor k (U : Subgroup G)).obj B)
+-    (ContinuousMonoidHom.id (G ⧸ (U : Subgroup G))) f n).hom ξU, ?_⟩
+-  have h1 := congr($hnat |>.hom ξU)
+-  have h2 := congr($hee |>.hom ξ)
+-  simp only [TopModuleCat.hom_comp, ContinuousLinearMap.comp_apply, TopModuleCat.hom_id,
+-    ContinuousLinearMap.id_apply] at h1 h2
+-  rw [h1, hξU, h2]
+-
+-end Discrete
+-
+ variable {K : Type} [Field K] [IsGlobalField K]
+ 
+ /-- **A class inflated from `G_K ⧸ U` is unramified wherever the inertia maps into `U`**: at a
+@@ -511,8 +457,8 @@ theorem map_continuousInf_mem_unramifiedSubgroup (A : TopRep.{0} ℤ (Field.abso
+ for a topological `G_K`-module `A` with the discrete topology and open stabilisers (a discrete
+ `G_K`-module), the restriction of a class `x ∈ H^i(G_K, A)` to `H^i(K_v, A)` lies in the
+ unramified subgroup `H^i_nr(K_v, A)` (`ContinuousCohomology.unramifiedSubgroup`) for all but
+-finitely many places `v`. The class is inflated from a finite layer `G_K ⧸ U`
+-(`exists_layer_continuousInf_eq_of_discreteTopology`, NSW (1.2.5)); the inertia subgroup at `v`
++finitely many places `v`. The class is inflated from a finite layer `G_K ⧸ U` (local-cft's
++`exists_layer_continuousInf_eq_of_discreteTopology`, NSW (1.2.5)); the inertia subgroup at `v`
+ maps into `U` at almost all finite places (`FinitePlace.eventually_map_mem_of_mem_inertiaSubgroup`),
+ where the restriction is unramified (`map_continuousInf_mem_unramifiedSubgroup`); at the
+ archimedean places every class counts as unramified. So the localisation
+diff --git a/GlobalClassFieldTheory/PoitouTate/RestrictedProduct.lean b/GlobalClassFieldTheory/PoitouTate/RestrictedProduct.lean
+index ff8c926..8215f9f 100644
+--- a/GlobalClassFieldTheory/PoitouTate/RestrictedProduct.lean
++++ b/GlobalClassFieldTheory/PoitouTate/RestrictedProduct.lean
+@@ -9,8 +9,7 @@ public import CFT.RepresentationTheory.Homological.ContCohomology.ColimitReflect
+ public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflation
+ public import CFT.RepresentationTheory.Homological.ContCohomology.LowDegree
+ public import GlobalClassFieldTheory.Foundations.LocalFieldAtPlace
+-public import LocalClassFieldTheory.TateDuality.AbsoluteGaloisGroupDuality
+-public import LocalClassFieldTheory.Unramified.MaximalUnramified
++public import LocalClassFieldTheory.TateDuality.UnramifiedAnnihilation
+ public import Mathlib.Topology.Algebra.RestrictedProduct.TopologicalSpace
+ 
+ /-!
+@@ -33,8 +32,6 @@ every class counts as unramified.
+ 
+ ## Main definitions
+ 
+-* `Field.absoluteGaloisGroup.inertiaSubgroup`: the inertia subgroup `I_K = Aut(K̄/Kⁿʳ)` of the
+-  absolute Galois group of a nonarchimedean local field `K`.
+ * `ContinuousCohomology.localRestriction`: the restriction of `A` to the decomposition group at `v`.
+ * `ContinuousCohomology.unramifiedSubgroup`: the unramified classes `H^i_{nr}(K_v, A)`.
+ * `ContinuousCohomology.restrictedLocalCohomology`: the restricted product `P^i(K, A)`.
+@@ -43,9 +40,6 @@ every class counts as unramified.
+ 
+ ## Main statements
+ 
+-* `Field.absoluteGaloisGroup.mem_inertiaSubgroup_iff`: `σ ∈ I_K` if and only if `σ` fixes `Kⁿʳ`
+-  pointwise.
+-* `Field.absoluteGaloisGroup.instNormalInertiaSubgroup`: `I_K` is a normal subgroup of `G_K`.
+ * `ContinuousCohomology.unramifiedSubgroup_inl`: at a finite place `v`, `H^i_{nr}(K_v, A)` is the
+   image of CFT_clean's continuous inflation `H^i(G_{K_v} ⧸ I_v, A^{I_v}) → H^i(G_{K_v}, A)`
+   (`ContinuousCohomology.continuousInf`).
+@@ -68,12 +62,13 @@ every class counts as unramified.
+ 
+ ## Implementation notes
+ 
+-The inertia subgroup lives in Mathlib's absolute Galois group `Field.absoluteGaloisGroup K =
+-Aut(K̄/K)`, the group of `ContinuousCohomology.tateShafarevich`. It is the preimage, under
+-local-cft's restriction isomorphism `Aut(K̄/K) → Gal(Kˢᵉᵖ/K)`
+-(`Field.absoluteGaloisGroup.restrictSeparableClosure`), of the fixing subgroup of local-cft's
+-maximal unramified extension `Kⁿʳ = LocalField.maximalUnramified K Kˢᵉᵖ`: this is NSW's inertia
+-group `T = G(K̄|Kⁿʳ)`, `K̄` the separable closure, and it is normal because `Kⁿʳ / K` is Galois
++The inertia subgroup is local-cft's `Field.absoluteGaloisGroup.inertiaSubgroup`, in Mathlib's
++absolute Galois group `Field.absoluteGaloisGroup K = Aut(K̄/K)`, the group of
++`ContinuousCohomology.tateShafarevich`. It is the preimage, under local-cft's restriction
++isomorphism `Aut(K̄/K) → Gal(Kˢᵉᵖ/K)` (`Field.absoluteGaloisGroup.restrictSeparableClosure`), of
++the fixing subgroup of local-cft's maximal unramified extension
++`Kⁿʳ = LocalField.maximalUnramified K Kˢᵉᵖ`: this is NSW's inertia group `T = G(K̄|Kⁿʳ)`, `K̄` the
++separable closure, and it is normal because `Kⁿʳ / K` is Galois
+ (`LocalField.isGalois_maximalUnramified`).
+ 
+ The inflation is Mathlib's `ContinuousCohomology.map` along CFT_clean's quotient map
+@@ -131,47 +126,6 @@ Poitou–Tate duality, restricted product, unramified cohomology, inertia group,
+ open CategoryTheory IsGlobalField
+ open scoped RestrictedProduct
+ 
+-namespace Field.absoluteGaloisGroup
+-
+-variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
+-
+-/-- The **inertia subgroup** `I_K = Aut(K̄/Kⁿʳ)` of the absolute Galois group `G_K = Aut(K̄/K)` of a
+-nonarchimedean local field `K`: the automorphisms of `K̄` over `K` fixing the maximal unramified
+-extension `Kⁿʳ` of `K` pointwise (`Field.absoluteGaloisGroup.mem_inertiaSubgroup_iff`). This is the
+-inertia group `T = G(K̄|Kⁿʳ)` of Neukirch–Schmidt–Wingberg (Chapter VII), and `G_K ⧸ I_K`, the
+-Galois group of `Kⁿʳ / K`, is the unramified quotient. It is defined as the preimage, under
+-local-cft's restriction isomorphism `Aut(K̄/K) → Gal(Kˢᵉᵖ/K)`
+-(`Field.absoluteGaloisGroup.restrictSeparableClosure`), of the fixing subgroup of local-cft's
+-maximal unramified extension `Kⁿʳ = LocalField.maximalUnramified K Kˢᵉᵖ`. Deviation from NSW: `K̄`
+-is Mathlib's algebraic closure, not the separable closure; the restriction isomorphism identifies
+-the two absolute Galois groups. -/
+--- blueprint: def:pt-unramified-subgroup
+-def inertiaSubgroup : Subgroup (absoluteGaloisGroup K) :=
+-  (LocalField.maximalUnramified K (SeparableClosure K)).fixingSubgroup.comap
+-    (restrictSeparableClosure K : absoluteGaloisGroup K →* Gal(SeparableClosure K/K))
+-
+-/-- An automorphism `σ` of `K̄` over `K` lies in the inertia subgroup if and only if it fixes the
+-maximal unramified extension `Kⁿʳ ⊆ Kˢᵉᵖ ⊆ K̄` pointwise. -/
+--- blueprint: def:pt-unramified-subgroup
+-theorem mem_inertiaSubgroup_iff (σ : Gal(AlgebraicClosure K/K)) :
+-    σ ∈ inertiaSubgroup K ↔ ∀ x ∈ LocalField.maximalUnramified K (SeparableClosure K),
+-      σ (x : AlgebraicClosure K) = x := by
+-  refine Subgroup.mem_comap.trans <|
+-    (IntermediateField.mem_fixingSubgroup_iff _ _).trans <| forall₂_congr fun x _ => ?_
+-  rw [Subtype.ext_iff]
+-  exact Eq.congr_left (AlgEquiv.restrictNormalHom_apply _ σ x)
+-
+-/-- The inertia subgroup is normal: `Kⁿʳ / K` is Galois (`LocalField.isGalois_maximalUnramified`),
+-so its fixing subgroup is normal in `Gal(Kˢᵉᵖ/K)` (`InfiniteGalois.normal_iff_isGalois`), and so is
+-its preimage in `Aut(K̄/K)`. -/
+--- blueprint: def:pt-unramified-subgroup
+-instance instNormalInertiaSubgroup : (inertiaSubgroup K).Normal :=
+-  haveI := (InfiniteGalois.normal_iff_isGalois _).2
+-    (LocalField.isGalois_maximalUnramified K (SeparableClosure K))
+-  Subgroup.normal_comap _
+-
+-end Field.absoluteGaloisGroup
+-
+ namespace ContinuousCohomology
+ 
+ variable {K : Type} [Field K] [IsGlobalField K]
+diff --git a/blueprint/src/content.tex b/blueprint/src/content.tex
+index 99f5753..04d8e95 100644
+--- a/blueprint/src/content.tex
++++ b/blueprint/src/content.tex
+@@ -10313,11 +10313,9 @@ isolated from the analytic chapter~\ref{chap:analytic}: no node here depends on
+ \begin{definition}[Unramified local cohomology subgroup]
+ \label{def:pt-unramified-subgroup}
+ \lean{ContinuousCohomology.unramifiedSubgroup, ContinuousCohomology.unramifiedSubgroup_inl,
+-  ContinuousCohomology.unramifiedSubgroup_inr, Field.absoluteGaloisGroup.inertiaSubgroup,
+-  Field.absoluteGaloisGroup.mem_inertiaSubgroup_iff,
+-  Field.absoluteGaloisGroup.instNormalInertiaSubgroup}
++  ContinuousCohomology.unramifiedSubgroup_inr}
+ \leanok
+-\uses{def:place, thm:finite-place-local-field}
++\uses{def:place, thm:finite-place-local-field, def:pt-inertia-subgroup}
+ For a place $v$ of $K$ and $i\in\N$, the \emph{unramified subgroup}
+ $H^i_{\mathrm{nr}}(K_v,A)\le H^i(G_{K_v},A)$ is the image of the inflation
+ $H^i(G_{K_v}/I_v,\,A^{I_v})\to H^i(G_{K_v},A)$ from the unramified quotient (the inertia subgroup $I_v$
+@@ -10327,13 +10325,9 @@ $H^i_{\mathrm{nr}}$ is the full inflation image; at archimedean $v$ it is taken
+ (finite, $2$-torsion) group. This is the restriction datum of the restricted product.
+ 
+ \emph{Lean realisation.} For a nonarchimedean local field $F$ (here $F=K_v$, a local field by
+-Theorem~\ref{thm:finite-place-local-field}) the inertia subgroup \texttt{inertiaSubgroup} is
+-$I_F=\mathrm{Aut}(\bar F/F^{\mathrm{nr}})\le G_F=\mathrm{Aut}(\bar F/F)$, where $F^{\mathrm{nr}}$ is the
+-maximal unramified extension \texttt{maximalUnramified} of local-cft: the automorphisms fixing
+-$F^{\mathrm{nr}}$ pointwise (\texttt{mem\_inertiaSubgroup\_iff}). This is NSW's inertia group
+-$T=G(\bar F|F^{\mathrm{nr}})$ (Chapter~VII), taken as the preimage of the fixing subgroup of $F^{\mathrm{nr}}\subseteq F^{\mathrm{sep}}$ under local-cft's
+-restriction isomorphism $\mathrm{Aut}(\bar F/F)\to\Gal(F^{\mathrm{sep}}/F)$ (Mathlib's $\bar F$ is the
+-algebraic closure). At a finite place $v$, $H^i_{\mathrm{nr}}(K_v,A)$ is the image of CFT\_clean's
++Theorem~\ref{thm:finite-place-local-field}) the inertia subgroup $I_F\le G_F$ is local-cft's
++\texttt{inertiaSubgroup} (Definition~\ref{def:pt-inertia-subgroup}). At a finite place $v$,
++$H^i_{\mathrm{nr}}(K_v,A)$ is the image of CFT\_clean's
+ continuous inflation \texttt{continuousInf} along $G_{K_v}\to G_{K_v}/I_v$ with the coefficient
+ inclusion $A^{I_v}\hookrightarrow A$ (\texttt{unramifiedSubgroup\_inl}; the definition writes it out as
+ Mathlib's \texttt{map} of CFT\_clean's quotient map and coefficient inclusion, so that the universe of
+@@ -10341,12 +10335,9 @@ the carrier of $A$ stays free); at an archimedean place it is $\top$ (\texttt{un
+ \end{definition}
+ \begin{proof}
+ \leanok
+-The inertia subgroup is normal, so that $G_{K_v}/I_v$ is a topological group and the inflation is
+-defined: $F^{\mathrm{nr}}/F$ is Galois (\texttt{LocalField.isGalois\_maximalUnramified}), so its fixing
+-subgroup is normal in $\Gal(F^{\mathrm{sep}}/F)$ (\texttt{InfiniteGalois.normal\_iff\_isGalois}), and so is
+-its preimage in $\mathrm{Aut}(\bar F/F)$. An automorphism of $\bar F$ lies in $I_F$ if and only if it fixes
+-$F^{\mathrm{nr}}$ pointwise, as restriction to $F^{\mathrm{sep}}$ commutes with the inclusion
+-$F^{\mathrm{sep}}\subseteq\bar F$ (\texttt{AlgEquiv.restrictNormalHom\_apply}).
++The inertia subgroup is normal (Definition~\ref{def:pt-inertia-subgroup}), so that $G_{K_v}/I_v$ is a
++topological group and the inflation is defined; the descriptions at a finite and at an archimedean
++place hold by definition.
+ \end{proof}
+ 
+ \begin{definition}[The restricted product $P^i(K,A)$]
+@@ -10425,7 +10416,6 @@ compact when the factors are locally compact and almost all the subgroups compac
+   ContinuousCohomology.continuous_localizationCochain,
+   ContinuousCohomology.eventually_map_mem_unramifiedSubgroup,
+   ContinuousCohomology.map_continuousInf_mem_unramifiedSubgroup,
+-  ContinuousCohomology.exists_layer_continuousInf_eq_of_discreteTopology,
+   ContinuousCohomology.coeffInfRes, ContinuousCohomology.continuousInf_comp_map,
+   IsGlobalField.FinitePlace.eventually_map_mem_of_mem_inertiaSubgroup,
+   IsGlobalField.FinitePlace.eventually_map_apply_eq_of_mem_inertiaSubgroup,
+@@ -10442,11 +10432,11 @@ class is unramified almost everywhere; it is a continuous homomorphism. (NSW (8.
+ \begin{proof}
+ \leanok
+ \uses{def:pt-unramified-subgroup, thm:global-valuation-subring-dvr, thm:finite-place-local-field,
+-  def:local-field, def:local-ramification, def:place}
++  def:local-field, def:local-ramification, def:place, thm:pt-layer-inflation}
+ \emph{Every class is unramified almost everywhere} (NSW (8.6.1)), for $A$ a discrete $G_K$-module
+ (discrete topology, open stabilisers). Every class $x$ of $H^i(G_K,A)$ is inflated from
+-$H^i(G_K/U,A^U)$ for an open normal subgroup $U$ (NSW (1.2.5); CFT\_clean's joint surjectivity of the
+-inflations, for the discrete model of $A$, which the identity of $A$ identifies with $A$). The open
++$H^i(G_K/U,A^U)$ for an open normal subgroup $U$ (NSW (1.2.5), Theorem~\ref{thm:pt-layer-inflation}).
++The open
+ subgroup $U$ contains the stabiliser of finitely many elements $y\in\bar K$ separable over $K$ (by the
+ definition of the Krull topology, $U$ contains the subgroup fixing a finite extension $E\subseteq\bar K$;
+ fix a basis of $E$ and raise its elements to $p$-power exponents to make them separable). Let $g$ be
+@@ -10603,12 +10593,12 @@ remove the cycle.
+   NumberField.InfinitePlace.Completion.discreteTopology_absoluteGaloisGroup,
+   NumberField.InfinitePlace.Completion.brauerInv,
+   NumberField.InfinitePlace.Completion.brauerInv_of_isComplex,
+-  LocalField.localTatePairingSha_unramified_eq_zero,
+   ContinuousCohomology.localTatePairingFinitePlace_apply,
+   ContinuousCohomology.localTatePairingFinitePlace_eq_zero_of_mem_unramifiedSubgroup,
+   ContinuousCohomology.localTatePairingInfinitePlace, ContinuousCohomology.localTatePairingPlace,
+   ContinuousCohomology.eventually_localTatePairingPlace_eq_zero,
+   ContinuousCohomology.globalTatePairing_apply}
++\leanok
+ \uses{def:pt-restricted-product, def:pt-unramified-subgroup, thm:sum-inv-zero,
+   thm:finite-place-local-field, def:infinite-place, thm:infinite-place-global, def:arch-inv}
+ For a finite discrete $G_K$-module $A$ and $0\le i\le2$ the \emph{global pairing}
+@@ -10652,8 +10642,9 @@ $\chi$ of $G_\R$.
+ and a global field has finitely many archimedean places
+ (Theorem~\ref{thm:infinite-place-global}): this is the hypothesis of the sum pairing. The comparison
+ of Cartier duals commutes with inflation, which reduces the annihilation to a statement about
+-local-cft's pairing over a nonarchimedean local field $F$, the annihilation half of NSW~(7.2.15). It
+-holds in every degree and without NSW's hypotheses ($A$ unramified, $\#A$ prime to the residue
++local-cft's pairing over a nonarchimedean local field $F$, the annihilation half of NSW~(7.2.15)
++(Theorem~\ref{thm:pt-unramified-annihilation}). It holds in every degree and without NSW's
++hypotheses ($A$ unramified, $\#A$ prime to the residue
+ characteristic), which only the exact-annihilator half needs: the coefficient pairing
+ $A'\otimes A\to\bar F^\times$ takes values in roots of unity, which are units, and the units of an
+ unramified extension are cohomologically trivial (NSW~(7.1.2)(i)), the argument of NSW's proof, read
+@@ -10665,15 +10656,22 @@ $1$.
+ of local-cft's pairing; the scaffold had pinned the pairing and its perfectness,
+ Theorem~\ref{thm:pt-global-pairing-perfect}, for every topological $G_K$-module $A$, a type inhabited
+ by $0$ which only a junk value could have filled, and both took these hypotheses at the review of task
+-gcft-407): it is the sum pairing of the local pairings at all places. Its one remaining hole is the
+-local annihilation statement over $F$, a statement about local-cft's pairing: it is proved in
+-local-cft by the dependency-change proposal \texttt{upstream/local-cft/0004-unramified-annihilation}
+-(NSW's proof on finite layers: the unramified classes come from a finite unramified layer, on which
+-the pairing is the invariant of the finite-layer cup product, which factors through the units of the
+-layer, cohomologically trivial for an unramified extension), and stays a \texttt{sorry} here until the
+-pin bump that adopts it. Every other name of this node is axiom-clean; no
+-\texttt{\textbackslash leanok} until the bump.
++gcft-407): it is the sum pairing of the local pairings at all places, and its finiteness is
++local-cft's annihilation theorem over $F$ (Theorem~\ref{thm:pt-unramified-annihilation}), a statement
++about local-cft's pairing, proved here first and moved to local-cft by a dependency-change proposal.
++Every name of this node is axiom-clean.
+ \end{definition}
++\begin{proof}
++\leanok
++\uses{thm:pt-unramified-annihilation}
++The local pairings are defined at every place, as above. At a finite place $v$ the comparison of the
++global and the local Cartier duals commutes with inflation from $G_{K_v}/I_v$ (inflation is natural in
++the coefficients), so it carries unramified classes of $A'$ to unramified classes of the local Cartier
++dual, which local-cft's pairing annihilates against the unramified classes of $A$
++(Theorem~\ref{thm:pt-unramified-annihilation}); a global field has finitely many archimedean places
++(Theorem~\ref{thm:infinite-place-global}). So for almost every place the local pairing annihilates the
++unramified subgroups, and the sum pairing of the restricted products is defined.
++\end{proof}
+ 
+ \begin{theorem}[Perfectness of the global pairing]
+ \label{thm:pt-global-pairing-perfect}
+@@ -10844,3 +10842,55 @@ restricted product $P^2(K,\bar K^\times)$ is $\bigoplus_v\Br K_v$, the global pa
+ invariants, and exactness of the row is exactly \texttt{brauerGroup\_exact}. This certifies the abstract
+ Poitou--Tate scaffold against the known global reciprocity, and is the checkpoint deliverable.
+ \end{theorem}
++
++\section{Inputs from local class field theory}
++
++The three statements below concern a nonarchimedean local field $F$, with absolute Galois group
++$G_F=\mathrm{Aut}(\bar F/F)$, and local-cft's local Tate pairing. They were built in this repository
++(tasks gcft-402, gcft-404 and gcft-407) and moved to local-cft, where they belong, by a
++dependency-change proposal; they are reused here: the inertia subgroup in
++Definition~\ref{def:pt-unramified-subgroup}, the layer inflation in
++Definition~\ref{def:pt-localization-map} and the annihilation of unramified classes in
++Definition~\ref{def:pt-global-pairing}.
++
++\begin{definition}[The inertia subgroup (local-cft)]
++\label{def:pt-inertia-subgroup}
++\lean{Field.absoluteGaloisGroup.inertiaSubgroup, Field.absoluteGaloisGroup.mem_inertiaSubgroup_iff,
++  Field.absoluteGaloisGroup.instNormalInertiaSubgroup,
++  Field.absoluteGaloisGroup.isClosed_inertiaSubgroup}
++\leanok
++The \emph{inertia subgroup} $I_F=\mathrm{Aut}(\bar F/F^{\mathrm{nr}})\le G_F$, for $F^{\mathrm{nr}}$
++the maximal unramified extension of $F$ (local-cft's \texttt{maximalUnramified}): the automorphisms
++fixing $F^{\mathrm{nr}}$ pointwise, the preimage of the fixing subgroup of
++$F^{\mathrm{nr}}\subseteq F^{\mathrm{sep}}$ under local-cft's restriction isomorphism
++$\mathrm{Aut}(\bar F/F)\to\Gal(F^{\mathrm{sep}}/F)$ (Mathlib's $\bar F$ is the algebraic closure). It is normal, $F^{\mathrm{nr}}/F$ being Galois, and closed. This
++is NSW's inertia group $T=G(\bar F|F^{\mathrm{nr}})$ (Chapter~VII). (local-cft.)
++\end{definition}
++
++\begin{theorem}[Discrete classes come from finite layers (local-cft)]
++\label{thm:pt-layer-inflation}
++\lean{ContinuousCohomology.exists_layer_continuousInf_eq_of_discreteTopology}
++\leanok
++For a profinite group $G$ and a topological $G$-module $X$ with the discrete topology and open
++stabilisers, every class of $H^n_{\mathrm{cont}}(G,X)$ is the inflation of a class of
++$H^n(G/U,X^U)$ for an open normal subgroup $U$ (NSW (1.2.5)): CFT\_clean's joint surjectivity of the
++inflations, for the discrete model of the underlying representation, which the identity of the
++carrier identifies with $X$. (local-cft.)
++\end{theorem}
++
++\begin{theorem}[Unramified classes annihilate each other (local-cft)]
++\label{thm:pt-unramified-annihilation}
++\lean{LocalField.localTatePairingSha_unramified_eq_zero}
++\leanok
++\uses{def:pt-inertia-subgroup}
++For a finite discrete $G_F$-module $A$ with Cartier dual $A'$ and $0\le i\le2$, local-cft's local
++Tate pairing \texttt{localTatePairingSha} vanishes on $H^i_{\mathrm{nr}}(F,A')\times
++H^{2-i}_{\mathrm{nr}}(F,A)$, the images of the inflations from $G_F/I_F$ (NSW (7.2.14)): the
++annihilation half of NSW~(7.2.15), in every degree and with no hypothesis on $A$ beyond finiteness.
++NSW's hypotheses ($A$ unramified, finitely generated, with $\#\mathrm{tor}(A)$ prime to the residue
++characteristic) serve the orthogonal-complement half only; the unconditional form is the one the
++global pairing needs, since for a global function field of characteristic $p$ and $p\mid\#A$ NSW's
++form applies at no place. The proof is NSW's, on finite unramified layers: the coefficient pairing
++$A'\otimes A\to\bar F^\times$ takes values in roots of unity, which are units, and the units of an
++unramified extension are cohomologically trivial (NSW~(7.1.2)(i)). (local-cft.)
++\end{theorem}
