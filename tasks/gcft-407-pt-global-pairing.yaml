@@ -424,7 +424,10 @@ notes: |
   BLUEPRINT def:pt-global-pairing: \lean{} += the 20 names; \uses += def:pt-unramified-subgroup,
   def:infinite-place, thm:infinite-place-global, def:arch-inv (depends_on += their owning tasks
   gcft-402, gcft-107, gcft-193 — all complete — and gcft-115, owner of thm:finite-place-local-field,
-  whose \uses edge session 1 added without the depends_on line); statement text untouched; the session-1/2
+  whose \uses edge session 1 added without the depends_on line); statement text untouched but for one
+  parenthetical (session 2's "(NSW (7.2.15), at the v where A is unramified and v ∤ #A)" read as if those v
+  were almost all, false for a function field of characteristic p with p | #A; now "(NSW (7.2.15), whose
+  annihilation half holds at every finite place, see below)"); the session-1/2
   "Lean status" paragraph replaced by three: "The archimedean summand" (construction, NSW (7.2.17) on the
   unmodified groups, the real-place counterexample kept), "The finiteness of the sum" (every finite place,
   the reduction, the hypothesis-free (7.2.15) and why), "Lean status (task gcft-407)" (realised; the one
