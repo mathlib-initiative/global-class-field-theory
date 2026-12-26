@@ -10417,12 +10417,55 @@ compact when the factors are locally compact and almost all the subgroups compac
 
 \begin{definition}[The localization map]
 \label{def:pt-localization-map}
-\lean{ContinuousCohomology.localizationCochain}
+\lean{ContinuousCohomology.localizationCochain,
+  ContinuousCohomology.eventually_map_mem_unramifiedSubgroup,
+  ContinuousCohomology.map_continuousInf_mem_unramifiedSubgroup,
+  ContinuousCohomology.exists_layer_continuousInf_eq_of_discreteTopology,
+  ContinuousCohomology.coeffInfRes, ContinuousCohomology.continuousInf_comp_map,
+  IsGlobalField.FinitePlace.eventually_map_mem_of_mem_inertiaSubgroup,
+  IsGlobalField.FinitePlace.eventually_map_apply_eq_of_mem_inertiaSubgroup,
+  Field.absoluteGaloisGroup.exists_ringHom_map_apply,
+  Field.absoluteGaloisGroup.exists_finset_isSeparable_of_isOpen,
+  LocalField.mem_maximalUnramified_of_aeval_eq_zero}
 \uses{def:pt-restricted-product}
 The \emph{localization} $\mathrm{loc}^i\colon H^i(G_K,A)\to P^i(K,A)$ sends a global class to the tuple
 $(\res_v x)_v$ of its restrictions to the decomposition groups. It is well defined into the restricted
 product because every class is unramified almost everywhere; it is a continuous homomorphism.
+(NSW (8.6.1), (8.6.2).)
 \end{definition}
+\begin{proof}
+\uses{def:pt-unramified-subgroup, thm:global-valuation-subring-dvr, thm:finite-place-local-field,
+  def:local-field, def:local-ramification, def:place}
+\emph{Every class is unramified almost everywhere} (NSW (8.6.1)), for $A$ a discrete $G_K$-module (the
+discrete topology and open stabilisers). A class $x\in H^i(G_K,A)$ is inflated from
+$H^i(G_K/U,A^U)$ for an open normal subgroup $U$ (NSW (1.2.5); CFT\_clean's joint surjectivity of the
+inflations, for the discrete model of $A$, which the identity of $A$ identifies with $A$). The open
+subgroup $U$ contains the stabiliser of finitely many elements $y\in\bar K$ separable over $K$ (by the
+definition of the Krull topology, $U$ contains the subgroup fixing a finite extension $E\subseteq\bar K$;
+fix a basis of $E$ and raise its elements to $p$-power exponents to make them separable). Let $g$ be
+the minimal polynomial of such a $y$ and $ag+bg'=1$. At a finite place $v$ where the coefficients of
+$g$, $a$, $b$ are integral (Theorem~\ref{thm:global-valuation-subring-dvr}: all but finitely many), the
+image of $y$ under the embedding $\bar K\to\bar K_v$ defining $G_{K_v}\to G_K$ is a root of a monic
+integral polynomial with separable reduction, hence lies in $K_v^{\mathrm{nr}}$: the splitting field
+$E_v$ of that polynomial is Galois over $K_v$, an automorphism acting trivially on the residue field
+fixes every root (the roots are simple modulo $\mathfrak m_{E_v}$), so $\Gal(E_v/K_v)$ embeds in the
+Galois group of the residue field extension and $E_v/K_v$ is unramified. So at almost all $v$ the inertia
+subgroup $I_v$ of Definition~\ref{def:pt-unramified-subgroup}, which fixes $K_v^{\mathrm{nr}}$, maps
+into $U$, and there the restriction of $x$ is inflated from $G_{K_v}/I_v$ with coefficients
+$A^U\subseteq A^{I_v}$, inflation commuting with restriction along a compatible change of group:
+$\res_vx\in H^i_{\mathrm{nr}}(K_v,A)$. At the archimedean places every class is unramified by
+definition. For $A$ discrete, $H^i(G_K,A)$ is discrete, so the localization is continuous.
+
+\emph{Lean status (task gcft-404).} The pinned signature of \texttt{localizationCochain} quantifies
+over every topological $G_K$-module $A$, while NSW's localization (8.6.1)--(8.6.2) is for discrete
+modules; for a non-discrete $A$ there is no localization into $P^i(K,A)$. For $A=\prod_n\Z/2\Z$ (product
+topology, trivial action) and quadratic characters $\chi_n$ of $G_K$ ramified at pairwise distinct
+finite places $v_n$, the class $(\chi_n)_n\in H^1(G_K,A)=\prod_n\Hom_{\mathrm{cont}}(G_K,\Z/2\Z)$
+restricts at $v_n$ to a homomorphism nontrivial on $I_{v_n}$, outside $H^1_{\mathrm{nr}}(K_{v_n},A)$, for
+every $n$. The declaration stays \texttt{sorry}; the proposed correction adds local-cft's discreteness
+hypotheses \texttt{[DiscreteTopology A]} and \texttt{IsDiscrete (TopRep.toRep A)}, under which
+\texttt{eventually\_map\_mem\_unramifiedSubgroup} (the argument above, proved) defines the map.
+\end{proof}
 
 \begin{theorem}[$\mathrm{Sha}^i$ is the kernel of localization]
 \label{thm:pt-sha-eq-ker}
