@@ -13,7 +13,7 @@ import Mathlib.RingTheory.Henselian
 /-!
 # The global localisation map
 
-For a global field `K` and a topological `G_K`-module `A`, the **localisation map**
+For a global field `K` and a discrete `G_K`-module `A`, the **localisation map**
 `loc^i : H^i(G_K, A) → P^i(K, A)` assembles the per-place localisation maps
 `H^i(G_K, A) → H^i(K_v, A)` (Neukirch–Schmidt–Wingberg VIII §6). Its kernel is the global
 Tate–Shafarevich group `Ш^i(K, A) = ContinuousCohomology.tateShafarevich Place.completion A i`.
@@ -25,7 +25,8 @@ is unramified at almost all places (NSW (8.6.1)): it is inflated from a finite l
 
 ## Main definitions
 
-* `ContinuousCohomology.localizationCochain`: the localisation map `H^i(G_K, A) → P^i(K, A)`.
+* `ContinuousCohomology.localizationCochain`: for a discrete `G_K`-module `A`, the localisation
+  map `H^i(G_K, A) → P^i(K, A)`, `x ↦ (res_v x)_v` (NSW (8.6.2)).
 * `ContinuousCohomology.coeffInfRes`: for `φ : H →ₜ* G` and normal subgroups `N ≤ H`, `M ≤ G` with
   `φ(N) ⊆ M`, the coefficient inclusion `X^M ↪ (X|_H)^N`.
 
@@ -33,6 +34,7 @@ is unramified at almost all places (NSW (8.6.1)): it is inflated from a finite l
 
 * `ContinuousCohomology.eventually_map_mem_unramifiedSubgroup`: for a discrete `A`, every class
   of `H^i(G_K, A)` is unramified at almost all places (NSW (8.6.1)).
+* `ContinuousCohomology.continuous_localizationCochain`: the localisation map is continuous.
 * `ContinuousCohomology.tateShafarevich_eq_ker_localizationCochain`: `Ш^i(K, A)` is the kernel of
   the localisation map.
 
@@ -60,16 +62,28 @@ On the way:
 
 ## Implementation notes
 
-The localisation into the restricted product exists only for discrete coefficients: NSW (8.6.1)
-and (8.6.2) state it for discrete modules (`Mod_S(G_S)`). For a topological module such as
-`A = ∏_n ℤ/2ℤ` (product topology, trivial action), `H^1(G_K, A) = ∏_n Hom_cont(G_K, ℤ/2ℤ)`
-contains the class of a family of quadratic characters ramified at infinitely many distinct
-places, whose restrictions are ramified at infinitely many places. The signature of
-`ContinuousCohomology.localizationCochain` quantifies over all topological `A` and is left
-`sorry`; `ContinuousCohomology.eventually_map_mem_unramifiedSubgroup` proves the statement under
-the discreteness hypotheses of local-cft (`[DiscreteTopology A]` and open stabilisers,
-`ContinuousCohomology.IsDiscrete`), under which the localisation is
-`x ↦ ((map (Field.absoluteGaloisGroup.map (algebraMap K K_v)) (𝟙 _) i).hom x)_v`.
+The localisation is defined for discrete coefficients only, as in NSW (8.6.1) and (8.6.2):
+`ContinuousCohomology.localizationCochain` takes the two discreteness hypotheses of local-cft's
+`LocalField.localTatePairingSha`, the discrete topology `[DiscreteTopology A]` and open
+stabilisers `hA : ContinuousCohomology.IsDiscrete (TopRep.toRep A)`, and is
+`x ↦ ((map (Field.absoluteGaloisGroup.map (algebraMap K K_v)) (𝟙 _) i).hom x)_v`, which lands in
+the restricted product by `ContinuousCohomology.eventually_map_mem_unramifiedSubgroup`.
+
+The scaffold first stated `ContinuousCohomology.localizationCochain` (and
+`ContinuousCohomology.tateShafarevich_eq_ker_localizationCochain`) for every topological
+`G_K`-module `A`; the statement was corrected to NSW's discrete modules at review (task gcft-404).
+The reason for the correction: for a non-discrete `A` the tuple of restrictions need not lie in
+`P^i(K, A)`, so that no map of the original type is the localisation. For `A = ∏_n ℤ/2ℤ` with the
+product topology and the trivial action (a `TopRep`, which only asks each `σ ∈ G_K` to act
+continuously), `H^1(G_K, A) = ∏_n Hom_cont(G_K, ℤ/2ℤ)` contains the class `(χ_n)_n` of quadratic
+characters `χ_n` ramified at pairwise distinct finite places `v_n`, and its restriction at `v_n`
+is nontrivial on the inertia group, hence not unramified, for every `n`. Both hypotheses are
+needed: this `A` has open stabilisers, the action being trivial, and the discrete topology alone
+does not give the description of the classes as inflated from finite layers (NSW (1.2.5)), which
+needs open stabilisers. Deviation from NSW, who state (8.6.1) for `A ∈ Mod_S(G_S)` (discrete
+modules, finitely generated over `ℤ`) and its dual `A'`: `A` is only assumed discrete. Finite
+generation is not needed for the localisation, and NSW's own `A' = Hom(A, 𝒪_S^×)` is not finitely
+generated in general.
 
 A discrete `TopRep` is compared with CFT_clean's discrete model of its underlying representation
 through the identity, so that CFT_clean's joint surjectivity of the inflations
@@ -503,9 +517,9 @@ maps into `U` at almost all finite places (`FinitePlace.eventually_map_mem_of_me
 where the restriction is unramified (`map_continuousInf_mem_unramifiedSubgroup`); at the
 archimedean places every class counts as unramified. So the localisation
 `x ↦ (res_v x)_v` lands in the restricted product `P^i(K, A)`: this is the content of
-`def:pt-localization-map`, and the hypotheses are those under which
-`ContinuousCohomology.localizationCochain` can be defined (the localisation does not land in
-`P^i(K, A)` for every topological module `A`). -/
+`def:pt-localization-map`, used to define `ContinuousCohomology.localizationCochain`, whose
+hypotheses these are (the localisation does not land in `P^i(K, A)` for every topological module
+`A`). -/
 -- blueprint: def:pt-localization-map
 theorem eventually_map_mem_unramifiedSubgroup (A : TopRep.{0} ℤ (Field.absoluteGaloisGroup K))
     [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ)
@@ -521,24 +535,60 @@ theorem eventually_map_mem_unramifiedSubgroup (A : TopRep.{0} ℤ (Field.absolut
   · exact ⟨w, fun hw' => hw (map_continuousInf_mem_unramifiedSubgroup A i rfl _ hw' ξ), rfl⟩
   · exact (hw (AddSubgroup.mem_top _)).elim
 
-/-- The **global localisation map** `loc^i : H^i(G_K, A) → P^i(K, A)`, assembling the per-place
-localisation maps `H^i(G_K, A) → H^i(K_v, A)` induced by the restriction
-`ContinuousCohomology.map (Field.absoluteGaloisGroup.map (algebraMap K v.completion)) (𝟙 _) i` into
-the restricted product. Its kernel is the global Tate–Shafarevich group
-(`ContinuousCohomology.tateShafarevich_eq_ker_localizationCochain`). -/
--- blueprint: def:pt-localization-map
-def localizationCochain (A : TopRep ℤ (Field.absoluteGaloisGroup K)) (i : ℕ) :
-    continuousCohomology i A →+ restrictedLocalCohomology A i :=
-  sorry
+/-- The **global localisation map** `loc^i : H^i(G_K, A) → P^i(K, A)` of a discrete `G_K`-module
+`A` (NSW (8.6.2)): a class `x` goes to the tuple `(res_v x)_v` of its images under the per-place
+localisation maps `H^i(G_K, A) → H^i(K_v, A)`, the restrictions
+`ContinuousCohomology.map (Field.absoluteGaloisGroup.map (algebraMap K v.completion)) (𝟙 _) i`. The
+tuple lies in the restricted product because `res_v x` is unramified at almost all places `v`
+(`ContinuousCohomology.eventually_map_mem_unramifiedSubgroup`, NSW (8.6.1)). Its kernel is the
+global Tate–Shafarevich group (`ContinuousCohomology.tateShafarevich_eq_ker_localizationCochain`),
+and it is continuous (`ContinuousCohomology.continuous_localizationCochain`).
 
-/-- The **global Tate–Shafarevich group is the kernel of the localisation map**: the intersection
-of the kernels of the per-place localisation maps `H^i(G_K, A) → H^i(K_v, A)`
-(`ContinuousCohomology.tateShafarevich`, Neukirch–Schmidt–Wingberg Definition 8.6.2) is exactly the
-kernel of the assembled localisation map `loc^i` into the restricted product `P^i(K, A)`. -/
+`A` is discrete in the sense of local-cft's `LocalField.localTatePairingSha`: it carries the
+discrete topology (`[DiscreteTopology A]`) and has open stabilisers
+(`hA : ContinuousCohomology.IsDiscrete (TopRep.toRep A)`). Both are needed, a `TopRep` only asking
+each `σ ∈ G_K` to act continuously: open stabilisers give the description of the classes as
+inflated from finite layers (NSW (1.2.5)), and for the trivial action, all of whose stabilisers
+are open, on `∏_n ℤ/2ℤ` with the product topology the localisation of `H^1` does not land in
+`P^1(K, A)` (see the module docstring). Deviation from NSW, who define the localisation on
+`Mod_S(G_S)` (discrete modules finitely generated over `ℤ`) and on the duals `A'`: `A` is only
+assumed discrete. Finite generation is not needed for the localisation, and NSW's own
+`A' = Hom(A, 𝒪_S^×)` is not finitely generated in general. -/
+-- blueprint: def:pt-localization-map
+def localizationCochain (A : TopRep ℤ (Field.absoluteGaloisGroup K)) [DiscreteTopology A]
+    (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) :
+    continuousCohomology i A →+ restrictedLocalCohomology A i where
+  toFun x := ⟨fun v => (map (Field.absoluteGaloisGroup.map (algebraMap K v.completion))
+    (𝟙 _) i).hom x, eventually_map_mem_unramifiedSubgroup A hA i x⟩
+  map_zero' := by
+    ext v
+    exact map_zero (map (Field.absoluteGaloisGroup.map (algebraMap K v.completion)) (𝟙 _) i).hom
+  map_add' x y := by
+    ext v
+    exact map_add (map (Field.absoluteGaloisGroup.map (algebraMap K v.completion)) (𝟙 _) i).hom
+      x y
+
+/-- **The localisation map is continuous**, the "continuous homomorphism" of the blueprint node
+`def:pt-localization-map`: for a discrete `A` the group `H^i(G_K, A)` is discrete (CFT_clean's
+`ContinuousCohomology.discreteTopology_continuousCohomology_of_discrete`, `G_K` being compact), so
+every map out of it is continuous. (Not stated in NSW (8.6.2); immediate for discrete `A`.) -/
+-- blueprint: def:pt-localization-map
+theorem continuous_localizationCochain (A : TopRep ℤ (Field.absoluteGaloisGroup K))
+    [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) :
+    Continuous (localizationCochain A hA i) :=
+  have := discreteTopology_continuousCohomology_of_discrete A i
+  continuous_of_discreteTopology
+
+/-- The **global Tate–Shafarevich group is the kernel of the localisation map**: for a discrete
+`G_K`-module `A`, the intersection of the kernels of the per-place localisation maps
+`H^i(G_K, A) → H^i(K_v, A)` (`ContinuousCohomology.tateShafarevich`, Neukirch–Schmidt–Wingberg
+Definition 8.6.2) is exactly the kernel of the assembled localisation map `loc^i` into the
+restricted product `P^i(K, A)` (`ContinuousCohomology.localizationCochain`, defined for discrete
+`A`). -/
 -- blueprint: thm:pt-sha-eq-ker
 theorem tateShafarevich_eq_ker_localizationCochain (A : TopRep ℤ (Field.absoluteGaloisGroup K))
-    (i : ℕ) :
-    tateShafarevich (Place.completion (K := K)) A i = (localizationCochain A i).ker :=
+    [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) (i : ℕ) :
+    tateShafarevich (Place.completion (K := K)) A i = (localizationCochain A hA i).ker :=
   sorry
 
 end ContinuousCohomology

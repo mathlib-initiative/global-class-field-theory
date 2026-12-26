@@ -10422,6 +10422,7 @@ compact when the factors are locally compact and almost all the subgroups compac
 \begin{definition}[The localization map]
 \label{def:pt-localization-map}
 \lean{ContinuousCohomology.localizationCochain,
+  ContinuousCohomology.continuous_localizationCochain,
   ContinuousCohomology.eventually_map_mem_unramifiedSubgroup,
   ContinuousCohomology.map_continuousInf_mem_unramifiedSubgroup,
   ContinuousCohomology.exists_layer_continuousInf_eq_of_discreteTopology,
@@ -10431,13 +10432,15 @@ compact when the factors are locally compact and almost all the subgroups compac
   Field.absoluteGaloisGroup.exists_ringHom_map_apply,
   Field.absoluteGaloisGroup.exists_finset_isSeparable_of_isOpen,
   LocalField.mem_maximalUnramified_of_aeval_eq_zero}
+\leanok
 \uses{def:pt-restricted-product}
-The \emph{localization} $\mathrm{loc}^i\colon H^i(G_K,A)\to P^i(K,A)$ sends a global class to the tuple
-$(\res_v x)_v$ of its restrictions to the decomposition groups. It is well defined into the restricted
-product because every class is unramified almost everywhere; it is a continuous homomorphism.
-(NSW (8.6.1), (8.6.2).)
+For a discrete $G_K$-module $A$ (discrete topology, open stabilisers), the \emph{localization}
+$\mathrm{loc}^i\colon H^i(G_K,A)\to P^i(K,A)$ sends a global class to the tuple $(\res_v x)_v$ of its
+restrictions to the decomposition groups. It is well defined into the restricted product because every
+class is unramified almost everywhere; it is a continuous homomorphism. (NSW (8.6.1), (8.6.2).)
 \end{definition}
 \begin{proof}
+\leanok
 \uses{def:pt-unramified-subgroup, thm:global-valuation-subring-dvr, thm:finite-place-local-field,
   def:local-field, def:local-ramification, def:place}
 \emph{Every class is unramified almost everywhere} (NSW (8.6.1)), for $A$ a discrete $G_K$-module
@@ -10460,21 +10463,27 @@ $A^U\subseteq A^{I_v}$, inflation commuting with restriction along a compatible 
 $\res_vx\in H^i_{\mathrm{nr}}(K_v,A)$. At the archimedean places every class is unramified by
 definition. For $A$ discrete, $H^i(G_K,A)$ is discrete, so the localization is continuous.
 
-\emph{Lean status (task gcft-404).} The pinned signature of \texttt{localizationCochain} quantifies
-over every topological $G_K$-module $A$, while NSW's localization (8.6.1)--(8.6.2) is for discrete
-modules; for a non-discrete $A$ there is no localization into $P^i(K,A)$. For $A=\prod_n\Z/2\Z$ (product
-topology, trivial action) and quadratic characters $\chi_n$ of $G_K$ ramified at pairwise distinct
-finite places $v_n$, the class $(\chi_n)_n\in H^1(G_K,A)=\prod_n\Hom_{\mathrm{cont}}(G_K,\Z/2\Z)$
-restricts at $v_n$ to a homomorphism nontrivial on $I_{v_n}$, outside $H^1_{\mathrm{nr}}(K_{v_n},A)$, for
-every $n$. The declaration stays \texttt{sorry}; the proposed correction adds local-cft's discreteness
-hypotheses \texttt{[DiscreteTopology A]} and \texttt{IsDiscrete (TopRep.toRep A)}, under which
-\texttt{eventually\_map\_mem\_unramifiedSubgroup} (the argument above, proved) defines the map.
+\emph{Lean realisation and correction (task gcft-404).} The map is \texttt{localizationCochain},
+$x\mapsto(\res_vx)_v$, which lands in $P^i(K,A)$ by \texttt{eventually\_map\_mem\_unramifiedSubgroup}
+(the argument above); its continuity is \texttt{continuous\_localizationCochain}. The scaffold stated
+the localization for every topological $G_K$-module $A$. The statement was corrected to discrete
+modules, as in NSW (8.6.1)--(8.6.2), by local-cft's discreteness hypotheses
+\texttt{[DiscreteTopology A]} and \texttt{IsDiscrete (TopRep.toRep A)}, because for a non-discrete $A$
+there is no localization into $P^i(K,A)$: for $A=\prod_n\Z/2\Z$ (product topology, trivial action)
+and quadratic characters $\chi_n$ of $G_K$ ramified at pairwise distinct finite places $v_n$, the class
+$(\chi_n)_n\in H^1(G_K,A)=\prod_n\Hom_{\mathrm{cont}}(G_K,\Z/2\Z)$ restricts at $v_n$ to a homomorphism
+nontrivial on $I_{v_n}$, outside $H^1_{\mathrm{nr}}(K_{v_n},A)$, for every $n$. Both hypotheses are
+needed: this $A$ has open stabilisers, and the discrete topology alone does not give the description of
+the classes as inflated from finite layers. NSW's (8.6.1) is for discrete modules finitely generated
+over $\Z$ and their duals $A'$; finite generation is not needed for the localization, and $A'$ is not
+finitely generated in general.
 \end{proof}
 
 \begin{theorem}[$\mathrm{Sha}^i$ is the kernel of localization]
 \label{thm:pt-sha-eq-ker}
 \lean{ContinuousCohomology.tateShafarevich_eq_ker_localizationCochain}
 \uses{def:pt-localization-map}
+For a discrete $G_K$-module $A$ (discrete topology, open stabilisers),
 $\mathrm{Sha}^i(K,A)=\ker\bigl(\mathrm{loc}^i\colon H^i(G_K,A)\to P^i(K,A)\bigr)$, identifying Mathlib's
 \texttt{tateShafarevich}\,$f\,A\,i=\bigcap_v\ker(\res_v)$ (NSW~Def.~8.6.2) with the kernel of the single
 localization map of Definition~\ref{def:pt-localization-map}. The two agree because the restricted
