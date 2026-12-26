@@ -10585,8 +10585,26 @@ a node for NSW~(8.6.10)(ii), would remove the cycle.
   Field.absoluteGaloisGroup.isIso_ihom_map_unitsRepMap, LocalField.resCartierDualRepIso,
   LocalField.resCartierDualShaIso, LocalField.resCartierDualShaIso_hom_apply,
   ContinuousCohomology.localRestrictionCartierDualShaIso,
-  ContinuousCohomology.localTatePairingFinitePlace}
-\uses{def:pt-restricted-product, thm:sum-inv-zero, thm:finite-place-local-field}
+  ContinuousCohomology.localTatePairingFinitePlace, ContinuousCohomology.isoDiscreteModel,
+  ContinuousCohomology.tatePairingOfInv, ContinuousCohomology.continuousInf_naturality,
+  NumberField.InfinitePlace.Completion.exists_extensionEmbedding_eq_ofReal,
+  NumberField.InfinitePlace.Completion.algebraComplex,
+  NumberField.InfinitePlace.Completion.finiteDimensional_complex,
+  NumberField.InfinitePlace.Completion.isAlgClosure_complex,
+  NumberField.InfinitePlace.Completion.algebraicClosureRingEquivComplex,
+  NumberField.InfinitePlace.Completion.algebraicClosureRingEquivComplex_algebraMap,
+  NumberField.InfinitePlace.Completion.finiteDimensional_algebraicClosure,
+  NumberField.InfinitePlace.Completion.discreteTopology_absoluteGaloisGroup,
+  NumberField.InfinitePlace.Completion.brauerInv,
+  NumberField.InfinitePlace.Completion.brauerInv_of_isComplex,
+  LocalField.localTatePairingSha_unramified_eq_zero,
+  ContinuousCohomology.localTatePairingFinitePlace_apply,
+  ContinuousCohomology.localTatePairingFinitePlace_eq_zero_of_mem_unramifiedSubgroup,
+  ContinuousCohomology.localTatePairingInfinitePlace, ContinuousCohomology.localTatePairingPlace,
+  ContinuousCohomology.eventually_localTatePairingPlace_eq_zero,
+  ContinuousCohomology.globalTatePairing_apply}
+\uses{def:pt-restricted-product, def:pt-unramified-subgroup, thm:sum-inv-zero,
+  thm:finite-place-local-field, def:infinite-place, thm:infinite-place-global, def:arch-inv}
 For a finite discrete $G_K$-module $A$ and $0\le i\le2$ the \emph{global pairing}
 $\langle\,,\rangle\colon P^i(K,A')\times P^{2-i}(K,A)\to\QZ$ is the sum
 $\langle(x_v),(y_v)\rangle=\sum_v\langle x_v,y_v\rangle_v$ of the local Tate pairings over all
@@ -10594,7 +10612,7 @@ places (NSW~(8.5.1), (8.5.2), VIII~\S6): at a finite place, local-cft's \texttt{
 of $K_v$, read through the comparison of the global and the local Cartier duals below; at an
 archimedean place, the pairing of NSW~(7.2.17). The sum is finite: for almost all $v$ both arguments
 are unramified and unramified classes annihilate each other under the local pairing (NSW~(7.2.15),
-at the $v$ where $A$ is unramified and $v\nmid\#A$). Its vanishing on the diagonal image of the
+whose annihilation half holds at every finite place, see below). Its vanishing on the diagonal image of the
 global classes is the reciprocity law $\sum_v\inv_v=0$ (Theorem~\ref{thm:sum-inv-zero}), the engine
 already proved in the invariant-map chapter.
 
@@ -10611,26 +10629,41 @@ finite place the summand is local-cft's pairing read through this identification
 $(x,y)\mapsto\sum_v B_v(x_v,y_v)$ of two restricted products for a family of pairings $B_v$
 annihilating the restriction subgroups at almost every $v$.
 
-\emph{Lean status (task gcft-407): the pairing itself is not yet realised.}
-\texttt{globalTatePairing} is still a \texttt{sorry}: its construction, \texttt{sumPairing} of the
-local pairings, needs three inputs, of which only the first is now in place.
-\begin{enumerate}
-\item The hypotheses that $A$ is finite and discrete, those of \texttt{localTatePairingSha}. The
-scaffold had pinned the pairing and its perfectness (Theorem~\ref{thm:pt-global-pairing-perfect})
-for every topological $G_K$-module $A$, a type inhabited by $0$ which only a junk value could have
-filled; both took these hypotheses at the review of task gcft-407 (a signature move, no proof).
-\item A local Tate pairing at the archimedean places (NSW~(7.2.17)): local-cft's is for
-nonarchimedean local fields only, and at a real place the pairing is nonzero in general (for $K=\Q$,
-$A=\Z/2\Z$ and $i=1$, $\langle-1,\chi\rangle_\infty=\tfrac12$ for the nontrivial character $\chi$ of
-$G_\R$).
-\item The finiteness of the sum: for almost all $v$ the local pairing annihilates
-$H^i_{\mathrm{nr}}(K_v,A')\times H^{2-i}_{\mathrm{nr}}(K_v,A)$, the annihilation half of
-NSW~(7.2.15) (for $A$ unramified at $v$ and $v\nmid\#A$), a local theorem which is not in
-local-cft; without it \texttt{sumPairing} does not apply.
-\end{enumerate}
-Given an archimedean pairing and this annihilation, the pairing is \texttt{sumPairing} of the
-finite-place pairings above and of the archimedean pairing; this assembly typechecks against the
-corrected signature (task notes).
+\emph{The archimedean summand.} At an infinite place $w$ the completion $K_w$ is $\R$ or $\C$, its
+algebraic closure is $\C$ (through the embedding $K_w\to\C$) and $G_{K_w}$ is finite and discrete,
+so its continuous cohomology is group cohomology (CFT\_clean's comparison for discrete groups). The
+summand is $\langle x,y\rangle_w=\inv_w(x\cup y)$: CFT\_clean's cup product of group cohomology for
+the evaluation pairing $A'\otimes A\to\bar K_w^\times$ (on a finite layer, the profinite cup
+product of local-cft's pairing is this cup product), followed by the local invariant $\inv_w$, which
+is the invariant $\inv_\R$ of Definition~\ref{def:arch-inv} transported along $K_w\cong\R$ and
+$\bar K_w\cong\C$ at a real place, and $0$ at a complex place, as $\Br(\C)=0$. This is NSW~(7.2.17)
+on the unmodified groups $H^i$ of which $P^i$ is built: NSW pair the Tate groups, which agree with
+them in degrees $1$ and $2$, while $H^0$ maps onto $\Hhat^0$. It is not $0$ in general: for $K=\Q$,
+$A=\Z/2\Z$ and $i=1$, $\langle-1,\chi\rangle_\infty=\tfrac12$ for the nontrivial character
+$\chi$ of $G_\R$.
+
+\emph{The finiteness of the sum.} At every finite place the unramified classes annihilate each other,
+and a global field has finitely many archimedean places
+(Theorem~\ref{thm:infinite-place-global}): this is the hypothesis of the sum pairing. The comparison
+of Cartier duals commutes with inflation, which reduces the annihilation to a statement about
+local-cft's pairing over a nonarchimedean local field $F$, the annihilation half of NSW~(7.2.15). It
+holds in every degree and without NSW's hypotheses ($A$ unramified, $\#A$ prime to the residue
+characteristic), which only the exact-annihilator half needs: the cup product of two unramified
+classes is inflated from $H^2(G_F/I_F,\mu(F^{\mathrm{nr}}))=0$, as $G_F/I_F\cong\Zhat$ has
+cohomological dimension $1$.
+
+\emph{Lean status (task gcft-407).} The pairing is realised, on finite discrete $A$ (the hypotheses
+of local-cft's pairing; the scaffold had pinned the pairing and its perfectness,
+Theorem~\ref{thm:pt-global-pairing-perfect}, for every topological $G_K$-module $A$, a type inhabited
+by $0$ which only a junk value could have filled, and both took these hypotheses at the review of task
+gcft-407): it is the sum pairing of the local pairings at all places. Its one remaining hole is the
+local annihilation statement over $F$, still a \texttt{sorry}. It needs the compatibility of
+local-cft's pairing, CFT\_clean's profinite cup product read through local-cft's comparison of
+continuous and profinite Tate cohomology, with inflation from $G_F/I_F$: the unramified classes come
+from a finite unramified layer, on which the pairing is the invariant of the finite-layer cup
+product, which factors through the units of the layer, cohomologically trivial for an unramified
+extension (local-cft). It is a local-cft candidate. Every other name of this node is axiom-clean; no
+\texttt{\textbackslash leanok} until the hole is filled.
 \end{definition}
 
 \begin{theorem}[Perfectness of the global pairing]
