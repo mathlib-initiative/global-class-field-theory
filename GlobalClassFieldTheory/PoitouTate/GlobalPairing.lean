@@ -49,8 +49,9 @@ This file builds the ingredients of the pairing:
 
 * `RestrictedProduct.sumPairing_apply`: the sum pairing is the finite sum of the pairings of the
   coordinates.
-* `Field.absoluteGaloisGroup.mapEmbedding_map_apply`: the embedding `F̄ → L̄` is equivariant along
-  `Field.absoluteGaloisGroup.map f`.
+* `Field.absoluteGaloisGroup.mapEmbedding_algebraMap`,
+  `Field.absoluteGaloisGroup.mapEmbedding_map_apply`: the embedding `F̄ → L̄` extends `f` and is
+  equivariant along `Field.absoluteGaloisGroup.map f`.
 * `Field.absoluteGaloisGroup.isIso_ihom_map_unitsRepMap`: postcomposition with `F̄ˣ → L̄ˣ` is an
   isomorphism on the homomorphisms out of a finite module.
 * `LocalField.resCartierDualShaIso_hom_apply`: the comparison of Cartier duals is postcomposition
@@ -79,8 +80,9 @@ repository does not have. (1) The hypotheses `[Finite A] [DiscreteTopology A]
 `LocalField.localTatePairingSha` does not cover: at a real place it is the cup product into
 `Br ℝ = ½ℤ/ℤ` and is nonzero in general (`K = ℚ`, `A = ℤ/2`, `i = 1`: `⟨-1, χ⟩_∞ = 1/2` for the
 nontrivial character `χ` of `G_ℝ`). (3) The finiteness of the sum: almost every local pairing
-annihilates the unramified subgroups (NSW (7.2.15), local, not in local-cft), without which
-`RestrictedProduct.sumPairing` is not additive. The finite-place half of the construction is
+annihilates the unramified subgroups (NSW (7.2.15), local, not in local-cft), the hypothesis of
+`RestrictedProduct.sumPairing`: without it the sum `∑ᶠ` need not be additive (a `finsum` of infinite
+support is `0`). The finite-place half of the construction is
 `ContinuousCohomology.localTatePairingFinitePlace`.
 
 ## References
@@ -166,6 +168,15 @@ the decomposition group `G_{K_v} → G_K` (Neukirch–Schmidt–Wingberg VIII §
 def mapEmbedding (f : F →+* L) : AlgebraicClosure F →+* AlgebraicClosure L :=
   letI : Algebra F L := f.toAlgebra
   (IsAlgClosed.lift : AlgebraicClosure F →ₐ[F] AlgebraicClosure L).toRingHom
+
+/-- The embedding `F̄ → L̄` underlying `map f` extends `f : F → L`
+(`AlgHom.commutes` of `IsAlgClosed.lift`). -/
+-- blueprint: def:pt-global-pairing
+theorem mapEmbedding_algebraMap (f : F →+* L) (c : F) :
+    mapEmbedding f (algebraMap F (AlgebraicClosure F) c) =
+      algebraMap L (AlgebraicClosure L) (f c) := by
+  let : Algebra F L := f.toAlgebra
+  exact (IsAlgClosed.lift : AlgebraicClosure F →ₐ[F] AlgebraicClosure L).commutes c
 
 /-- **The embedding `F̄ → L̄` is equivariant along `map f`**: for `σ ∈ Aut(L̄/L)` and `x ∈ F̄`, the
 image of `x` under the restriction `map f σ ∈ Aut(F̄/F)` is carried to `σ(ι x)` by the embedding

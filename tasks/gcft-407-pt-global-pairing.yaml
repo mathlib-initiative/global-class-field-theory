@@ -120,8 +120,8 @@ notes: |
   (3) THE FINITENESS OF THE SUM: for almost every finite v the local pairing annihilates
       H^i_nr(K_v, A') × H^{2-i}_nr(K_v, A) — the annihilation half of NSW (7.2.15) (exactness, the
       other half, needs v ∤ #A; annihilation only needs A unramified at v, true for almost every v).
-      Without it `sumPairing` is not additive (a `finsum` of an infinite support is 0), so there is no
-      `→+ →+` to write down. Not in local-cft. For i ∈ {0, 2} it reduces to H^2_nr(K_v, M) = 0 for a
+      It is the hypothesis of `sumPairing`: without it `∑ᶠ` need not be additive (a `finsum` of
+      infinite support is 0), so there is no `→+ →+` to write down. Not in local-cft. For i ∈ {0, 2} it reduces to H^2_nr(K_v, M) = 0 for a
       finite M at EVERY finite v (the image of H^2_cont(G_{K_v}/I_v ≅ Ẑ, M^{I_v}) = 0, cd Ẑ = 1); for
       i = 1 it needs the compatibility of local-cft's pairing (CFT_clean's profinite cup product read
       through `continuousCohomologyShaIso`) with the inflation from G_{K_v}/I_v, and
@@ -136,11 +136,11 @@ notes: |
   RestrictedProduct.sumPairing (placePairing …) (unramified-annihilation …)` is a one-liner (the scratch
   below, with `arch` and `hann` supplied by the two nodes). Until then this task cannot reach −1.
 
-  DONE: 15 NEW declarations in `GlobalClassFieldTheory/PoitouTate/GlobalPairing.lean`, above the pin
+  DONE: 16 NEW declarations in `GlobalClassFieldTheory/PoitouTate/GlobalPairing.lean`, above the pin
   (helpers immediately above their user), each anchored `-- blueprint: def:pt-global-pairing`,
   NSW-cited, in that node's `\lean{}`; all sorry-free; `#print axioms` [propext, Classical.choice,
-  Quot.sound] × 15 (`globalTatePairing` itself: + sorryAx, its own); `#lint in` the module: 0 errors in
-  17 declarations; 0 own-module warnings (two numeric projections `x.2`/`y.2` fixed at source with
+  Quot.sound] × 16 (`globalTatePairing` itself: + sorryAx, its own); `#lint in` the module: 0 errors in
+  18 declarations; 0 own-module warnings (two numeric projections `x.2`/`y.2` fixed at source with
   Mathlib's `RestrictedProduct.eventually`, seven long lines re-wrapped); no marker, no `set_option`,
   no `erw`, no seam (strict debt 0 -> 0).
   * The summation (Mathlib-shaped): `RestrictedProduct.hasFiniteSupport_pairing_apply` (the coordinate
@@ -155,8 +155,13 @@ notes: |
     coefficients). For A finite they agree:
     - `Field.absoluteGaloisGroup.mapEmbedding f : F̄ →+* L̄` — the `IsAlgClosed.lift` that Mathlib's
       `absoluteGaloisGroup.map f` restricts along (Mathlib only uses it inside a `letI`);
-      `mapEmbedding_map_apply` — equivariance ι(map f σ x) = σ(ι x) (`map_toFun_apply` +
-      `AlgEquiv.restrictNormal_commutes`); universe-polymorphic.
+      `mapEmbedding_algebraMap` — it extends f; `mapEmbedding_map_apply` — equivariance
+      ι(map f σ x) = σ(ι x) (`map_toFun_apply` + `AlgEquiv.restrictNormal_commutes`);
+      universe-polymorphic. OVERLAP NOTE for the reviewer: the in-flight gcft-404 branch (seen in its
+      scratch, not on main) proves `Field.absoluteGaloisGroup.exists_ringHom_map_apply`, the
+      EXISTENTIAL form of the same three facts (∃ ι extending f with ι(map f σ x) = σ(ι x)), anchored to
+      def:pt-localization-map; no name clash, and whichever lands second can derive it in two lines
+      from `mapEmbedding` + `mapEmbedding_algebraMap` + `mapEmbedding_map_apply` (or keep both).
     - `unitsRepMap f : Rep.res (map f) (unitsRep F) ⟶ unitsRep L` (units map of ι, equivariant);
       `coe_unitsRepMap_apply` (rfl); `unitsRepMap_injective`; `exists_unitsRepMap_apply_eq` (an
       n-torsion x ∈ L̄ˣ is a root of Xⁿ - 1, which splits over the algebraically closed F̄, so x ∈
@@ -182,7 +187,7 @@ notes: |
   `TateDuality/AbsoluteGaloisGroupDuality.lean`, to be cut with S108; nothing sorried on them, so no
   `upstream/` series; if an in-flight branch also files S109, whichever merges second renumbers).
 
-  BLUEPRINT `def:pt-global-pairing`: `\lean{}` += the 15 names; `\uses` += `thm:finite-place-local-field`
+  BLUEPRINT `def:pt-global-pairing`: `\lean{}` += the 16 names; `\uses` += `thm:finite-place-local-field`
   (the local-field instance at v.completion; gcft-402 added the same edge to def:pt-unramified-subgroup;
   `blueprint_dag_check` now reports the to-prove critical path through it, depth 5 -> 6 — that node is one
   of main's three standing "ready for \leanok" nodes, not marked by me: outside this task); statement text
@@ -196,9 +201,9 @@ notes: |
   output = the 10 anchored `declaration uses sorry` notices, nothing else); `python3
   dashboard/generate.py` (sorries 12, strict 0; SUMMARY.md unchanged); `python3 scripts/sorry_census.py
   --set-baseline` -> 12 (unchanged); `python3 scripts/blueprint_dag_check.py --lean` OK (2380 \leanok
-  names resolve axiom-clean; the 85 NEW names of to-prove nodes all realised in-repo, none upstream);
+  names resolve axiom-clean; the 86 NEW names of to-prove nodes all realised in-repo, none upstream);
   `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 12 <= 12, dashboard fresh, aggregator
-  OK, AXIOM SWEEP PASS 4274 project decls / 10 use sorryAx, anchoring OK, naming OK, 0 own-module
+  OK, AXIOM SWEEP PASS 4275 project decls / 10 use sorryAx, anchoring OK, naming OK, 0 own-module
   warnings, 0 strict sites, pins OK: cft=cf9c176 localClassFieldTheory=d74da79 mathlib=b87ed34).
 
   ASSEMBLY SCRATCH `/tmp/gcft407/Assembly.lean` (compiles with `lake env lean` against this tree, no
