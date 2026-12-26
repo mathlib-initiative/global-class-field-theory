@@ -91,7 +91,7 @@ notes: |
   abstract scaffold is validated against the known Albert–Brauer–Hasse–Noether reciprocity before the
   research core of the sequence in full generality.
 
-  COEFFICIENT CHANGED BY THE gcft-413 REVISION (2026-12-25, requested by the gcft-413 reviewer): the type
+  COEFFICIENT CHANGED BY THE gcft-413 REVISION (2026-12-26, requested by the gcft-413 reviewer): the type
   of `poitouTate_brauer_i2` now reads
   `poitouTateRow (discreteModel (Field.absoluteGaloisGroup.sepUnitsRep K)) 2 (le_refl 2)` (NSW's K̄ˣ,
   K̄ a SEPARABLE closure: (Kˢᵉᵖ)ˣ as an Aut(K̄/K)-module), no longer

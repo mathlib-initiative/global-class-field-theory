@@ -404,10 +404,11 @@ notes: |
     #print axioms GCFT413.correctedPerfect
     #print axioms GCFT413.correctedSep
 
-  WORKER SESSION 2 (gcft-413 revision, 2026-12-25, on the reviewer's HEAD 9ca93fb, which contains main
-  @ 82befb4 via the reviewer's merge a4a5906; main has not moved since). Status COMPLETE: the review moved
-  the pinned statement towards NSW (fix (b) above, not (a): the scope is NF and FF, and NSW's statement
-  needs no perfectness), and the one listed sorry is gone. Census 13 -> 12 (baseline re-set).
+  WORKER SESSION 2 (gcft-413 revision, 2026-12-26, on the reviewer's HEAD 9ca93fb, which contains main
+  @ 82befb4 via the reviewer's merge a4a5906; main moved to 6dc35aa during the session, merged: see
+  SYNC). Status COMPLETE: the review moved the pinned statement towards NSW (fix (b) above, not (a):
+  the scope is NF and FF, and NSW's statement needs no perfectness), and the one listed sorry is gone.
+  Census 13 -> 12 (baseline re-set).
 
   WHAT CHANGED (each item as requested by the review of fa71c2a):
   - `ContinuousCohomology.globalBrauerShaIso`: coefficient
@@ -455,8 +456,9 @@ notes: |
   sepUnitsRep one), i.e. the inconsistency is gone. In `/tmp/gcft413/Session2.lean` the corrected pin
   at K = 𝔽₂(t), `globalBrauerShaIso (RatFunc (ZMod 2))`, elaborates sorry-free.
 
-  VALIDATION (final tree): `lake build` green (11649 jobs; own-module output = 10 anchored
-  `declaration uses sorry` notices, GmTemplate's down from 2 to 1 = `poitouTate_brauer_i2`);
+  VALIDATION (on the revision commits 32fda80 / 52d1914, main @ 82befb4): `lake build` green (11649
+  jobs; own-module output = 10 anchored `declaration uses sorry` notices, GmTemplate's down from 2 to
+  1 = `poitouTate_brauer_i2`);
   `#lint in GlobalClassFieldTheory.PoitouTate.GmTemplate`: 0 errors in 7 declarations; `#print axioms`:
   the six `\lean{}` names of def:pt-gm-brauer-bridge [propext, Classical.choice, Quot.sound],
   `poitouTate_brauer_i2` [propext, sorryAx, Classical.choice, Quot.sound] (its own sorry); 0 lines > 100
@@ -475,6 +477,36 @@ notes: |
   constants, and the upstream anchors they use (`SeparableClosure.unitsRep`, `isDiscrete_unitsRep`,
   `tateProfinite`) belong to def:units-layer-bridge, now in `\uses`; `poitouTate_brauer_i2` reaches
   def:pt-gm-brauer-bridge, def:pt-row and thm:abhn, all in its `\uses`. Debt: strict 0 -> 0, soft
-  12 -> 12, annotations.json untouched; no marker, set_option, erw, change or seam. Not touched:
-  TechDebt.md and dashboard/upstream-suggestions.md (the reviewer's ledger; S107's "Retires here" —
-  "Realises def:pt-gm-brauer-bridge once its coefficient is NSW's" — now holds).
+  12 -> 12, annotations.json untouched; no marker, set_option, erw, change or seam. The revision commits
+  leave TechDebt.md and dashboard/upstream-suggestions.md (the reviewer's ledger) untouched; the
+  merge below touches them only to resolve its conflicts. The "Retires here" of the suggestion filed
+  for this task (S108 since the merge, S107 at filing): "Realises def:pt-gm-brauer-bridge once its
+  coefficient is NSW's" now holds.
+
+  SYNC WITH MAIN (this session): main moved from 82befb4 to 6dc35aa (gcft-403-pt-restricted-product:
+  019e862, eade2aa, c99e5d4 and the ledger commit 6dc35aa) after 52d1914, so it was merged into the
+  branch as the review asked. Lean and blueprint merged automatically (GmTemplate reaches
+  RestrictedProduct only through ExactSequence; the blueprint edits are in different nodes). The
+  conflicts were in the ledger files only, each resolved as a union:
+  - dashboard/upstream-suggestions.md: both branches had filed an "S107" (main: gcft-403's CFT_clean
+    candidate; this branch: its reviewer's local-cft candidate for the five `sepUnitsRep`
+    declarations). Main's S107 row prescribes that whichever merges second renumbers to S108, so this
+    task's entry is now S108 (index row + section heading, placed after main's S107, each with a
+    renumbering note). In its row, "its pinned coefficient `unitsRep` must become `sepUnitsRep`" now
+    reads "became ... at the gcft-413 revision".
+  - TechDebt.md, four hunks: the mirror's "Last synced" history keeps both paragraphs, newest first
+    (gcft-403's, then gcft-413's); the single-valued mirror table rows are taken from main (the later
+    sync; the next review re-syncs them to the 12 of dashboard/SUMMARY.md); Part II keeps both field
+    notes and Part III both review entries, in review order (gcft-413's, then gcft-403's). The
+    gcft-413 texts' "S107" became "S108" ("filed as S107" kept). A Part III entry records the
+    resolution (the gcft-361 worker's 2026-11-28 merge entry is the precedent). Against main, the diff
+    of the two files is insertions only (251 + 54 lines, 0 deleted).
+  Validation on the merged tree: `lake build` green (11649 jobs; own-module output = the 10 anchored
+  `declaration uses sorry` notices); `python3 dashboard/generate.py` 12 sorries, strict 0, soft 12
+  (SUMMARY.md unchanged by the merge); census 12 = baseline 12; `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 12 <= 12, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4231 project
+  decls / 10 use sorryAx = 4212 + gcft-403's 19, anchoring OK, naming OK, 0 own-module warnings, 0
+  strict sites, pins OK); `python3 scripts/blueprint_dag_check.py` static and `--lean` OK (252 nodes,
+  238 `\leanok` = 46 reused + 192 in-repo, i.e. main's 237 + def:pt-gm-brauer-bridge; 13 to-prove; all
+  2380 `\leanok` names resolve); PDF 131 pages (main 130), 0 undefined references, 204 overfull boxes
+  against main's 205 (none added).
