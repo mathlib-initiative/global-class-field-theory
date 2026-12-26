@@ -7,6 +7,10 @@ depends_on:
   - gcft-401-pt-scaffold
   - gcft-403-pt-restricted-product
   - gcft-274-sum-inv-zero
+  - gcft-402-pt-unramified-subgroup
+  - gcft-115-finite-place-local-field
+  - gcft-107-infinite-place-global
+  - gcft-193-arch-inv
 summary: >
   Realise `ContinuousCohomology.globalTatePairing`, the pairing
   `P^i(K,A') × P^{2-i}(K,A) → ℚ/ℤ`, `⟨(x_v),(y_v)⟩ = ∑_v ⟨x_v,y_v⟩_v` of the local Tate pairings —
@@ -326,3 +330,133 @@ notes: |
   `#print axioms` / `#lint` / assembly as above, unchanged on the merged tree; `blueprint_dag_check.py`
   static + `--lean` OK (252 nodes, 239 \leanok = main's, 12 to-prove, all 2392 \leanok names resolve);
   PDF 132 pages (main 131), 0 undefined references, 201 overfull boxes vs main's 204 (none added).
+
+  WORKER SESSION 3 (gcft-407, 2026-12-26, on the branch HEAD c52eb8f = main @ 7da3385 + sessions 1-2;
+  main moved to b5fab5d (gcft-405) during the session, merged: see SYNC). Status stays OPEN, but the
+  frontier moved: the listed sorry is GONE — `ContinuousCohomology.globalTatePairing` is REALISED
+  (signature untouched) as `RestrictedProduct.sumPairing` of the local pairings at all places — and the
+  pairing reaches `sorryAx` through ONE new anchored hole, the local annihilation statement
+  `LocalField.localTatePairingSha_unramified_eq_zero` (NSW (7.2.15)). Census 11 -> 11 on the branch
+  (globalTatePairing -1, the local statement +1), 10 on the merged tree (gcft-405's -1): the completion
+  rule (net fall, axiom-clean) is not met, hence `open`. The operator had not filed the reviews'
+  re-scoping nodes; this session built re-scoping (a) (the archimedean pairing, NSW (7.2.17)) here,
+  sorry-free, as helpers of def:pt-global-pairing (the task description allows them), and reduced (b) to
+  a clean LOCAL statement about local-cft's pairing.
+
+  WHAT LANDED (commits 4244d20, d32cdc4): 20 NEW names in def:pt-global-pairing's \lean{}, each anchored
+  `-- blueprint: def:pt-global-pairing`, NSW-cited; 19 axiom-clean, the 20th the sorried local statement.
+  (1) The archimedean summand, sorry-free:
+    * `ContinuousCohomology.isoDiscreteModel X : X ≅ discreteModel (TopRep.toRep X)` (identity of the
+      carrier; X with the discrete topology).
+    * `ContinuousCohomology.tatePairingOfInv F inv A i hi` — for a field F with DISCRETE absolute Galois
+      group and `inv : H²(G_F, F̄ˣ) →+ ℚ/ℤ`, `(x, y) ↦ inv(x ∪ y)` on
+      `H^i(F, cartierDualSha F A) × H^{2-i}(F, A)`: CFT_clean's `groupCohomology.cupHPairing` at
+      `groupCohomology.evalPairing`, the continuous cohomology of the discrete group read as group
+      cohomology through CFT_clean's `continuousCohomologyDiscreteModelIso` (and `isoDiscreteModel` on the
+      second argument), the degree cast `i + (2 - i) = 2`. Deviation recorded: NSW (7.2.17) pair Tate
+      groups; this is on the unmodified H^i (= Ĥ^i in degrees 1, 2; H^0 → Ĥ^0, through which the cup
+      H^0 × H^2 → H^2 factors), the groups P^i is built of. Convention check: on a finite layer CFT_clean's
+      profinite cup product (local-cft's pairing at the finite places) IS cupH
+      (`ContinuousCohomology.profiniteLayerCupPos_apply`, `tateCup_explicit_pos`), so the summands use
+      one cup product (relevant for gcft-410's vanishing on the diagonal).
+    * `NumberField.InfinitePlace.Completion.exists_extensionEmbedding_eq_ofReal`, `algebraComplex`
+      (ℂ as a K_w-algebra through Mathlib's `extensionEmbedding`), `finiteDimensional_complex` (spanned
+      by 1, i), `isAlgClosure_complex`, `algebraicClosureRingEquivComplex` (+ `_algebraMap`: it extends
+      `extensionEmbedding`), the instances `finiteDimensional_algebraicClosure` and
+      `discreteTopology_absoluteGaloisGroup` (Mathlib's `krullTopology_discreteTopology_of_finiteDimensional`).
+    * `NumberField.InfinitePlace.Completion.brauerInv w` — inv_w : H²(G_{K_w}, K̄_wˣ) →+ ℚ/ℤ: at a real
+      place `Complex.invReal` (def:arch-inv, normalisation 1/2) after `groupCohomology.galoisUnitsIso`
+      along `ringEquivRealOfIsReal` and `algebraicClosureRingEquivComplex`; at a complex place 0 (Br ℂ = 0;
+      `brauerInv_of_isComplex`). `open scoped Classical in` for the `if w.IsReal` (no Decidable instance).
+    * `ContinuousCohomology.localTatePairingInfinitePlace A w i hi` — `tatePairingOfInv` of
+      `localRestriction A (.inr w)` with `brauerInv w`, precomposed with
+      `localRestrictionCartierDualShaIso A (.inr w) i` (as at finite places). No `hA` needed (G_{K_w}
+      discrete). Non-zero in general (K = ℚ, A = ℤ/2, i = 1: ⟨-1, χ⟩_∞ = 1/2).
+  (2) The assembly: `ContinuousCohomology.localTatePairingPlace A hA i hi : ∀ v, …` (match: finite ↦
+    `localTatePairingFinitePlace`, infinite ↦ `localTatePairingInfinitePlace`);
+    `eventually_localTatePairingPlace_eq_zero` (finite places by (3), the archimedean ones finitely many by
+    `IsGlobalField.finite_infinitePlace`); `globalTatePairing := RestrictedProduct.sumPairing
+    (localTatePairingPlace A hA i hi) (eventually_localTatePairingPlace_eq_zero A hA i hi)`;
+    `globalTatePairing_apply` (rfl: ⟨x, y⟩ = ∑ᶠ v, localTatePairingPlace A hA i hi v (x v) (y v)) — the
+    formula gcft-408 / gcft-409 / gcft-410 will unfold. Docstring of `globalTatePairing` updated.
+  (3) The finiteness: `localTatePairingFinitePlace_apply` (rfl; the instance-explicit unfolding through
+    `@localTatePairingSha v.completion _ inferInstance …`, needed because rw/simp cannot cross
+    `Place.completion (.inl v)` vs `v.completion`); `ContinuousCohomology.continuousInf_naturality`
+    (inflation natural in the coefficient: map_comp + CFT_clean's map_congr);
+    `localTatePairingFinitePlace_eq_zero_of_mem_unramifiedSubgroup` PROVED: the Cartier comparison is
+    `map id (resCartierDualShaIso …).hom`, which commutes with inflation, so unramified classes go to
+    unramified classes (closed by `Eq.trans` + `DFunLike.congr_fun (congrArg _ h)` — default-transparency
+    unification); and the HOLE `LocalField.localTatePairingSha_unramified_eq_zero` (sorried).
+
+  THE HOLE. Statement: for F a nonarchimedean local field, A : TopRep ℤ G_F finite discrete, i ≤ 2,
+  `localTatePairingSha F A hA i hi (continuousInf A' i I x) (continuousInf A (2 - i) I y) = 0`
+  (I = `Field.absoluteGaloisGroup.inertiaSubgroup F`). Stated in EVERY degree and with NO hypothesis on
+  A. True: i = 1, x ∪ y is inflated from H²(G_F/I, μ(Fⁿʳ)) (the pairing A'^I × A^I lands in roots of
+  unity fixed by I), which is 0 as G_F/I ≅ Ẑ has cohomological dimension 1 on torsion modules; i = 0, 2,
+  the unramified classes of degree 2 vanish (H²(G_F/I, M) = 0, M finite). NSW's hypotheses (A
+  unramified, #A prime to p) are needed only for the exact-annihilator half. The unconditional form is
+  NEEDED: for a function field of characteristic p with p | #A no place satisfies v ∤ #A, so NSW's form
+  would not give "almost every v"; the unconditional one gives every finite v.
+  ROUTE (estimated 700-1200 lines, the reason it is not in this session): (B1) unramified class -> a
+  finite unramified layer: joint surjectivity on G_F/I (gcft-404's
+  `exists_layer_continuousInf_eq_of_discreteTopology`, needing G_F/I compact and totally disconnected
+  — I closed — and A^I discrete with open stabilisers), the composite of inflations G_F/U -> G_F/I -> G_F
+  (U the preimage, open normal, ⊇ I), the transport along `absoluteGaloisGroupEquivGalSepGeneral`
+  (map_comp + map_congr, as CFT_clean's `continuousInf_comp_continuousCohomologyTransport` does for an
+  automorphism), local-cft's `tateProfiniteι_comp_tateProfiniteContinuousCohomologyIso_hom`
+  (continuousInf of the discrete model = bridge ∘ tateProfiniteι), for A' also `tateProfiniteMapIso
+  (cartierDualShaResIso F A)` against `tateProfiniteι`, and a common layer for i = 1 (colimit
+  transitions). (B2) CFT_clean's `dualityPairing_reflection` (i = 0; only y needs a layer),
+  `dualityPairing₁_reflection` (i = 1), `dualityPairing₂_reflection` (i = 2): the pairing is `invLayer` of
+  the finite-layer cup (`profiniteLayerCup` / `profiniteLayerCupPos`; `profiniteLayerCupPos_apply` = cupH
+  then `fixedRepMap` of the pairing). (B3) for U ⊇ I' (F_U / F unramified) the coefficient pairing
+  (homRep M C)^U ⊗ M^U -> C^U = F_Uˣ lands in O_{F_U}ˣ; `cupHPairing_comp` (resp. tateCup naturality)
+  factors the cup through H²(G/U, O_{F_U}ˣ) = 0, local-cft's `IsUnramified.tateTrivial_integerUnits`
+  transported through its layer bridge (`quotientUnitsHom` / `layerCoeffUnitsHom`). It is a local-cft
+  dependency change by rule 8 once proved (S111(c), with S106 and S110(c)).
+  PROPOSAL (operator): either keep the hole in gcft-407 (the task closes when it is proved), or file
+  re-scoping (b) `thm:pt-unramified-annihilation` as its own node + task owning
+  `LocalField.localTatePairingSha_unramified_eq_zero` (move the name out of def:pt-global-pairing's
+  \lean{}, \uses edge from def:pt-global-pairing) and close gcft-407 at review (its own declarations
+  then sorry-free; the node's \leanok waits for the new one, as for earlier "textually sorry-free, open
+  until the dependency lands" tasks). Re-scoping (a) `def:pt-arch-local-pairing` is no longer needed.
+
+  BLUEPRINT def:pt-global-pairing: \lean{} += the 20 names; \uses += def:pt-unramified-subgroup,
+  def:infinite-place, thm:infinite-place-global, def:arch-inv (depends_on += their owning tasks
+  gcft-402, gcft-107, gcft-193 — all complete — and gcft-115, owner of thm:finite-place-local-field,
+  whose \uses edge session 1 added without the depends_on line); statement text untouched; the session-1/2
+  "Lean status" paragraph replaced by three: "The archimedean summand" (construction, NSW (7.2.17) on the
+  unmodified groups, the real-place counterexample kept), "The finiteness of the sum" (every finite place,
+  the reduction, the hypothesis-free (7.2.15) and why), "Lean status (task gcft-407)" (realised; the one
+  hole and its route; no \leanok). S111 filed in dashboard/upstream-suggestions.md ((a) CFT_clean
+  `isoDiscreteModel`, `continuousInf_naturality`; (b) Mathlib, the K_w / K̄_w ≅ ℂ / discreteness names;
+  (c) local-cft, the sorried statement) + a worker addendum to S110 ("Retires here" moved).
+  `tatePairingOfInv` and `brauerInv` stay here (archimedean local theory is in-repo by operator decision).
+
+  CHECKS (scratch /tmp/gcft407s3, not committed): `#print axioms` — the 19 names [propext,
+  Classical.choice, Quot.sound]; `LocalField.localTatePairingSha_unramified_eq_zero` [propext, sorryAx,
+  Classical.choice, Quot.sound] (its own sorry); `localTatePairingFinitePlace_eq_zero_of_mem_unramifiedSubgroup`,
+  `eventually_localTatePairingPlace_eq_zero`, `globalTatePairing`, `globalTatePairing_apply` reach sorryAx
+  only through it. `#lint in` the module: 0 errors in 38 declarations. 0 own-module warnings (fixed at
+  source: `letI`/`haveI` in proofs -> `let`/`have` (haveILetI), `dif_neg` -> `dite_eq_right` (deprecation),
+  four long lines re-wrapped); a first `change` (soft debt +1) replaced by `RingHom.algebraMap_toAlgebra`,
+  so soft debt unchanged (12, SUMMARY.md = main's); strict debt 0 -> 0, no marker, no set_option, no erw.
+
+  VALIDATION on 4244d20 (main @ 7da3385 + this session): `lake build` green (11649 jobs; own-module output
+  = 9 anchored `declaration uses sorry` notices); `python3 dashboard/generate.py` (11 sorries, strict 0);
+  `python3 scripts/sorry_census.py --set-baseline` -> 11 (unchanged); `bash scripts/global-cft-gate.sh` ->
+  GLOBAL-CFT GATE PASS (census 11 <= 11, dashboard fresh, aggregator OK, AXIOM SWEEP PASS 4353 project decls
+  / 13 use sorryAx, anchoring OK, naming OK, 0 own-module warnings, 0 strict sites, pins OK);
+  `blueprint_dag_check.py --lean` OK (2392 \leanok names resolve; 105 NEW to-prove names all realised);
+  PDF 132 pages, 0 undefined references, overfull multiset identical to main's (201).
+
+  SYNC (merge 23870dc of main @ b5fab5d = gcft-405's work, notes and ledger commits, incl. the reviewer's
+  sync of c52eb8f into gcft-405): no conflict (Localization.lean, TechDebt.md, content.tex — disjoint
+  nodes —, SUMMARY.md, the baseline, the gcft-405 task file all merged automatically). Merged tree:
+  `lake build` green (11649 jobs; 8 anchored notices); `python3 dashboard/generate.py` -> 10 sorries,
+  strict 0 (SUMMARY.md = main's); `python3 scripts/sorry_census.py --set-baseline` -> 10 (= main's);
+  `bash scripts/global-cft-gate.sh` -> GLOBAL-CFT GATE PASS (census 10 <= 10, AXIOM SWEEP PASS 4353
+  project decls / 12 use sorryAx, 0 own-module warnings, 0 strict sites, pins OK: cft=cf9c176
+  localClassFieldTheory=d74da79 mathlib=b87ed34); `blueprint_dag_check.py --lean` OK (2393 \leanok names
+  resolve, 104 NEW to-prove names realised); PDF 133 pages (main 132), 0 undefined references, overfull
+  multiset identical to main's (201).
